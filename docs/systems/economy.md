@@ -9,9 +9,9 @@
 |---|---|
 | **Two currencies, nothing else** | **Gold** (everyday) and **Diamonds** (rare). No fuel, dust, thread, tickets or energy. Everything else in the bag is an *item*, not money. |
 | **Gold is earned by playing** | Fighting, the Vigil, chests, quests and salvage. It pays for every shop, forging, enchanting, Training and pets. |
-| **Diamonds are rare and buy one thing** | They drop at a very low rate and are sold in **diamond packs**. They buy **Radiant gear** at Marlo's Glimmer Cart, and nothing else. |
-| **One way to pay real money** | **Diamond packs are the only purchase.** No ads, no subscriptions, no VIP, no bundles, no random paid rewards. |
-| **Fair to free players** | Radiant gear is never needed. The strongest raw stats in the game (Mythic drops, Night sets) still come from monsters. Every wall is passable for free. |
+| **Diamonds are rare and buy two things** | They drop at a very low rate and are sold in **diamond packs**. They buy **Radiant gear** and **Talismans** (forging and gem protection) at Marlo's Glimmer Cart, and nothing else. |
+| **Two things sold for real money** | **Diamond packs** and **VIP** (offline cap 8 h → 16 h). Gear and cosmetics are never sold for money. No ads, no bundles, no random paid rewards. |
+| **Fair to free players** | Radiant gear and talismans are never needed. The strongest raw stats (Mythic drops, Night sets) come from monsters, forging to +10 is reachable with gold alone, and every wall is passable for free. Talismans mostly matter past +10. |
 | **Costs grow with the player** | Gold income and gold prices both scale with level, `g(L) = 1.05^(L − 1)` (the same curve as item level), so a price "feels" the same at level 10 and level 90. |
 
 ---
@@ -24,7 +24,7 @@
 | **Shadow** killed | 5 | Every kill, every battle |
 | **Elite shadow** | 25 | |
 | **Boss** | 300 | Every clear, including replays |
-| **The Vigil** | 10 per wave online · 30% of that offline | Offline cap 8 h, for everyone |
+| **The Vigil** | 10 per wave online · 30% of that offline | Offline cap 8 h, **16 h with VIP** (§2) |
 | **Chests** | 50–200 | Overworld chests, nests, boss lairs |
 | **Quests and Trust gifts back** | Fixed amounts in the script (e.g. `Gold ×500`) | |
 | **Salvage** | 20% of the item's shop price, plus 30% of the gold spent forging it | Also gives the item's race material |
@@ -39,16 +39,26 @@
 | **Shop gear** | Common 60 · Uncommon 150 · Rare 400 · Epic 1,000 · set piece 1,500 · Storied 2,500 · Allied set piece 3,000 |
 | **Forging** (per level, ×10) | +1 to +10 at Hob's: 2 · 3 · 4 · 6 · 8 · 10 · 13 · 16 · 20 · 25. +11 to +15 at Kara's: 35 · 45 · 60 · 80 · 100 |
 | **Forge transfer** | 25% of the gold already spent forging the old item |
-| **Enchanting** (setting a gem) | 20 × gem grade (Chipped 1 … Perfect 5). Taking a gem out is free. |
+| **Enchanting** (setting a gem) | 20 × gem grade (Chipped 1 … Perfect 5) |
+| **Removing a gem** | Chipped 50 · Flawed 150 · Clear 400 · Flawless 1,000 · Perfect 2,500. Can break the gem ([`items.md`](items.md#removing-gems)). |
 | **Fusing gems** (3 → 1) | Flat: 100 / 300 / 900 / 2,700 gold for Flawed / Clear / Flawless / Perfect |
 | **Training** (flat stats) | Rises per Training level; the main long-term gold sink ([`hero-builds.md`](hero-builds.md)) |
 | **Pets** | June's shop (food, treats, toys, pet gear), Hatchery upgrades, **rerolls** (stat 100 × rarity tier, trait 200 × rarity tier) |
 | **Everyday** | Herbs and ingredients at shops, Tom's bakery, Hollis's museum booth |
 
-**Pacing checks** (placeholders to test):
-- Forging a fresh Rare to +9: ~820 × g gold, about **25 minutes** of play.
+**Pacing checks** (placeholders to test). Forging can fail and reset to +0 ([`items.md`](items.md#forging-1-to-15)), so these are **expected** costs, in gold × g:
+
+| Forge from +0 to | Expected gold, no talismans | Play time (at 2,000/h) | With a Ward on every risky attempt | Expected Ward Talismans used |
+|---|---|---|---|---|
+| +5 | ~300 | 10 min | ~250 | ~0.5 |
+| +7 | ~900 | 25 min | ~560 | ~1 |
+| +9 | ~3,900 | 2 h | ~1,200 | ~6 |
+| +10 | ~10,400 | 5 h | ~1,850 | ~11 |
+| +12 | ~145,000 | not practical | ~4,800 | ~30 |
+| +15 | ~48,700,000 | not practical | ~23,000 | ~190 |
+
+- A free player can reach **+9 or +10** on their best pieces with gold alone. **+11 to +15** is where talismans come in.
 - An Epic from a shop: about **30 minutes**.
-- A full 8-slot kit forged to +10: about **4–5 hours**. Players forge their best pieces, not everything.
 
 ### Rules
 - **Gold belongs to the save.** Each of the 5 saves has its own gold.
@@ -73,7 +83,7 @@ Nothing raises diamond rates: no affix, pet, tonic or node. Chests, quests and t
 
 **Expected free income** (placeholder model): about **100 diamonds over the 60-hour story**, then about **3 per active hour** in the post-game. A free player can afford **one Radiant charm or pet piece around the end of the story**.
 
-### Diamond packs (the only purchase)
+### Diamond packs
 | Pack | Price (US, Apple tier) | Diamonds | First purchase of this pack |
 |---|---|---|---|
 | Pinch | $0.99 | 60 | ×2 |
@@ -87,6 +97,16 @@ Nothing raises diamond rates: no affix, pet, tonic or node. Chests, quests and t
 - **No timers, no "limited offer" pop-ups, no countdowns.** The first-purchase double is permanent until used.
 - The pack sheet always shows what the diamonds buy (*"A Radiant weapon is 400 diamonds."*).
 
+### VIP
+| | |
+|---|---|
+| **What it does** | Raises the **offline cap** from **8 h to 16 h**: the Vigil keeps earning XP, gold, drops and its rare diamonds for twice as long while the app is closed. Egg hatching and barn helpers use the same cap, so they run longer too. |
+| **What it doesn't do** | Nothing else: no faster Vigil, no bonus rates, no diamonds, no gear, no badge in the story. |
+| **Kind of purchase** | **One-time, permanent** (StoreKit 2 non-consumable): no subscription to check online, works fully offline, restorable with **Restore Purchases**. |
+| **Price** | $9.99 (placeholder) |
+| **Scope** | Every save on the device and every device on the same Apple ID. |
+| **Stacks with** | Bramble's Allied perk (+2 h): 10 h without VIP, 18 h with it. |
+
 ### The diamond wallet
 | Rule | |
 |---|---|
@@ -99,7 +119,9 @@ Nothing raises diamond rates: no affix, pet, tonic or node. Chests, quests and t
 |---|---|
 | **Radiant gear** for Lio and for pets (§3) | Gold, XP, levels, Mastery points, attribute points, Trust |
 | **Attuning** Radiant gear to a higher item level (§3) | Ordinary gear, set pieces, Storied items, gems, potions, meals |
+| **Talismans** for forging and gem removal (§4) | |
 | | Eggs, pets, rerolls, hatch speed-ups |
+| | **Cosmetics** (outfits, skins): earned in play, never sold |
 | | Story, regions, classes, save slots, skips, Vigil speed or offline time |
 | | Anything random |
 
@@ -206,15 +228,36 @@ No Radiant item touches egg rates, diamond rates or Trust.
 
 ---
 
-## 4. Currency UI
+## 4. Talismans
+
+Charms of folded paper and diamond dust, sold **only at Marlo's Glimmer Cart, for diamonds**. They never drop, and no quest, chest or story scene gives them. They work on hero gear and pet gear alike.
+
+| Talisman | Used when | Effect | Price | Per attempt |
+|---|---|---|---|---|
+| **Ward Talisman** | Forging | If the forge fails, the item **keeps its level** instead of going back to +0. Used up **only if the forge fails**. | 10 💎 | 1 for +3 to +7 · 3 for +8 to +11 · 8 for +12 to +15 |
+| **Luck Talisman** | Forging | **+10 points** of success chance. Used up on every attempt. | 15 💎 | Up to 3 (+30) |
+| **Gem Ward Talisman** | Removing a gem | The gem **can't break**. Used up on the removal. | 10 💎 | 1 per gem grade (Chipped 1 … Perfect 5) |
+| **Steady-Hand Talisman** | Removing a gem | **−10 points** of break chance. Used up on the removal. | 5 💎 | Up to 3 |
+
+**Rules**
+- Talismans go into the save that bought them (bag tab: **Talismans**). They never expire.
+- The forge and gem screens show the odds with and without talismans, and a **Get talismans** button that opens Marlo's stock without leaving the smithy. Every diamond spend asks once.
+- Talismans can't push forging success above **95%** (except +1 and +2, which always succeed). Nothing makes a forge certain.
+- No affix, pet, tonic, node or companion changes forge success or gem break chance. Only talismans do.
+
+---
+
+## 5. Currency UI
 - **Top bar:** gold and diamonds side by side (`💰 12,480  💎 37`). Tapping diamonds opens the pack sheet; tapping gold shows where it came from today.
 - **Prices** always show the currency icon. Diamond prices are never shown in real money inside the game, except on the pack sheet.
-- **Confirmations:** any diamond spend over 100 asks once; salvaging Radiant gear asks twice.
+- **Confirmations:** every diamond spend asks once; salvaging Radiant gear asks twice.
+- **Shop tab:** diamond packs, VIP and Marlo's stock (Radiant gear, talismans) in one place.
 
 ---
 
 ## Open questions
-- Should diamonds also buy **cosmetics** (outfits, weapon skins, follower cosmetics)? Today cosmetics are earned in play (Allied outfits, Festival).
-- The old **VIP** (24 h offline cap) is gone. Is the 8 h offline cap right for everyone, or should it rise to 12 h?
+- Should failed forges build a small **pity bonus** for free players (e.g. +2% success per failure on that item, up to +20%, reset on success)? Not in the rules yet.
+- Should the success rate also drop with **item level** (not just forge level), so late-game gear is riskier?
+- **VIP** as a one-time purchase (current rule) or a monthly subscription? One-time fits a fully offline game best.
 - Is **Attune** at 40% of the price too cheap or too dear? Without it, Radiant gear would be outgrown like everything else.
 - Should Marlo's catalog grow with content updates (new Radiant items per new arc)?

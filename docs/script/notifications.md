@@ -14,7 +14,7 @@
 
 | Trigger | When |
 |---|---|
-| **Offline cap reached** | Offline earnings hit the cap (8 h) |
+| **Offline cap reached** | Offline earnings hit the cap (8 h, or 16 h with VIP) |
 | **Vigil chest full** | Offline gear drops have filled the Vigil chest |
 | **Daily gifts ready** | Daily race gifts reset |
 | **Come back** | 2 days without opening the app |

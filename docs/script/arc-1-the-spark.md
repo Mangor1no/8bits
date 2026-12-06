@@ -318,6 +318,7 @@
 `[SHOW]` At the smithy, Lio sets a small glowing stone on the anvil: the Thornmother dropped it. Hob turns it in the light, then holds out his hand for whichever piece Lio wants it in.
 
 > **HOB**: Steel remembers what you give it.
+> **HOB**: Easy going in. Hard coming out.
 
 `[SYSTEM]` **Enchanting unlocked!** Monsters sometimes drop gems (bosses always do). Set them into gear with a free socket for special effects.
 

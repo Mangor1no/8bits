@@ -454,7 +454,7 @@ Race gear rules stay as in [`races-gear-trust.md`](races-gear-trust.md); every i
 - **Weapon types per class:** sword + shield, two-handed axe/maul, twin daggers, bow, staff, crossbow. Every race makes every weapon type (an Elf bow, an Orc bow, a Dwarf bow...), each with its race bonus and drawback.
 - **Affixes:** Common 0 · Uncommon 1 · Rare 2 · Epic 3 · Legendary 4 · Mythic 4 + a Mythic-only affix. Pool includes class-tagged affixes (+bow damage, +construct limit, +Block...).
 - **Item level:** every piece has the level of the monster that dropped it, and its stats scale with that level.
-- **Forging and enchanting** (Hob's smithy from Ch 1–2; Kara's forge past +10 from Ch 14): forge +1 to +15 for base stats, set gems for special effects. See [`items.md`](items.md#10-forging-and-enchanting).
+- **Forging and enchanting** (Hob's smithy from Ch 1–2; Kara's forge past +10 from Ch 14): forge +1 to +15 for base stats (each attempt can fail and reset to +0), set gems for special effects (removing one costs gold and can break it). Talismans bought with diamonds protect both. See [`items.md`](items.md#10-forging-and-enchanting).
 - **"Equip best"** follows the active loadout's class.
 
 ### Loadouts
@@ -534,7 +534,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 
 ## 13. Monetization rules for builds
 
-The only purchase is **diamond packs**, and diamonds only buy **Radiant gear** ([`economy.md`](economy.md)).
+Real money buys only **diamond packs** and **VIP** (offline cap 8 h → 16 h). Diamonds buy **Radiant gear** and **talismans** in game ([`economy.md`](economy.md)). Gear and cosmetics are never sold for money.
 
 | Diamonds can help a build with | Never sold, for money or diamonds |
 |---|---|

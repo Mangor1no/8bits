@@ -140,7 +140,7 @@ Every **lantern post** Lio lights (one per hub, one at each boss lair after it's
 
 Unlocks in **Ch 3**, when Lio relights the Great Lantern in the Keeper's Tower.
 
-- **What it is:** an endless ladder of waves at the tower. Lio "keeps vigil" automatically: in the background while the player explores, and while the app is closed (offline cap 8 h, the same for everyone). Boss wave every 10 waves.
+- **What it is:** an endless ladder of waves at the tower. Lio "keeps vigil" automatically: in the background while the player explores, and while the app is closed (offline cap 8 h, 16 h with VIP). Boss wave every 10 waves.
 - **Rewards:** gold, XP, gear, Art Pages, Lenses, and very rarely a diamond (boss waves, see [`economy.md`](economy.md#2-diamonds)).
 - **Vigil loadout:** the build used for the Vigil (see [`hero-builds.md`](hero-builds.md#loadouts)). You can explore with one class while the Vigil runs the other.
 - **Rekindle (prestige)** resets **Vigil wave progress** (never the story, the map or the build) for permanent power.
@@ -315,9 +315,9 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 
 ## 14. Monetization
 
-- **Diamond packs are the only purchase**; diamonds buy Radiant gear at **Marlo's Glimmer Cart** in Wickhaven's market (or the Shop tab). See [`economy.md`](economy.md).
+- **Real money buys two things:** diamond packs and **VIP** (offline cap 8 h → 16 h). Diamonds buy Radiant gear and talismans at **Marlo's Glimmer Cart** in Wickhaven's market (or the Shop tab). See [`economy.md`](economy.md).
 - **Cosmetics** (outfits, follower cosmetics such as Thorga's festival cloak or Coralie's tank covers) are earned in play, not sold.
-- **Never sold:** field abilities, fast travel, map access, Trust, recipes, save slots, Vigil speed or offline time.
+- **Never sold:** field abilities, fast travel, map access, Trust, recipes, save slots, Vigil speed. (Longer offline time is VIP's one perk.)
 
 ---
 

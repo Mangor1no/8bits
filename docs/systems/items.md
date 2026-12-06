@@ -11,7 +11,7 @@
 | **Three readable layers** | **Race** (bonus + drawback) · **Base** (weapon type, armor weight, jewelry kind) · **Rarity and affixes** (random rolls). |
 | **Two ways to get gear** | Gear **drops from defeated monsters** or is **bought in shops**. Chests and quests give gold, materials, gems and potions, never gear. **The story never gives, takes, breaks or locks gear.** |
 | **Make it yours** | Any piece can be **forged** (+1 to +15) for more stats and **enchanted** with **gems** (also dropped by monsters) for special effects. |
-| **Never lose progress** | Forge levels can be **moved** to a new item, gems come out for free, and a full bag salvages instead of deleting. |
+| **Risk, with protection** | Forging can **fail** and reset an item to +0; taking a gem out can **break** it. **Talismans** (bought with diamonds) protect against both or raise the odds. Forge levels can still be **moved** to a new item, and a full bag salvages instead of deleting. |
 | **Autopilot-friendly** | Nothing is pressed in battle. Potions sit on a **belt** and drink themselves by rules the player sets (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)). |
 | **Story on the items** | Named items (Storied) belong to people Lio meets. The flavor line is one sentence, never a lore dump. |
 | **Small art budget** | Gear **doesn't change Lio's outfit** (the story and cosmetics do). Only the **weapon** is drawn. |
@@ -462,12 +462,40 @@ Both happen at **Hob's smithy** in Wickhaven from Ch 1 (forging past +10 needs *
 | **Effect** | Each forge level adds **+5% to the item's base stats** (weapon damage, Defense, body-armor HP, jewelry implicit). +10 = +50%, +15 = +75%. Affixes don't change. |
 | **Cap** | By rarity (§6): Common +5 up to Mythic +15. **Hob forges up to +10**; past that it's "dwarf work" at Kara's forge. |
 | **Cost** | **Gold only**, rising with forge level and item level ([`economy.md`](economy.md#where-gold-goes)) |
-| **Always works** | No failure, no breaking. |
-| **Forge transfer** | Move an item's forge level onto a new item for the same slot (up to the new item's cap) for 25% of the gold already spent. Upgrading gear never throws away forging. |
+| **Success rate** | Falls as the forge level rises (table below). The rate is shown before every attempt. |
+| **Failure** | The item **loses all its forge levels** and goes back to **+0**. The gold is spent. The item itself is never destroyed. |
+| **Talismans** | A **Ward Talisman** stops a failure from resetting the item; **Luck Talismans** raise the success rate. Diamonds only, at Marlo's cart ([`economy.md`](economy.md#4-talismans)). |
+| **Forge transfer** | Move an item's forge level onto a new item for the same slot (up to the new item's cap) for 25% of the gold already spent. Always succeeds. |
 | **Dwarf gear** | Forges **30% cheaper** (the Dwarf "cheaper upgrades" bonus) |
 
+**Success rate by the level being forged to:**
+
+| Forge to | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 | +11 | +12 | +13 | +14 | +15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Success | 100% | 100% | 95% | 90% | 85% | 80% | 70% | 60% | 50% | 40% | 30% | 25% | 20% | 15% | 10% |
+| Ward Talismans needed | — | — | 1 | 1 | 1 | 1 | 1 | 3 | 3 | 3 | 3 | 8 | 8 | 8 | 8 |
+
+**Hob on a failure** (random line): *"Happens."* · *"Steel's stubborn."* · *"Again?"* **On a +10:** he puts down his whittling.
+
+**Forge screen:**
+```
+┌──────────────────────────────────┐
+│ FORGE  Ironbark Maul  +8 → +9    │
+│ Success           50%            │
+│ Cost              2,000 💰       │
+│ If it fails:      back to +0 ⚠   │
+├──────────────────────────────────┤
+│ [ ] Ward Talisman ×3   (have 4)  │
+│     keeps +8 if it fails         │
+│ [ ] Luck Talisman  0/3 (have 1)  │
+│     +10% each → 60%              │
+├──────────────────────────────────┤
+│ [Get talismans 💎]      [FORGE]  │
+└──────────────────────────────────┘
+```
+
 ### Gems (enchanting)
-Gems **drop from defeated monsters** (**2%** per kill; elites 8%; bosses 1 guaranteed). Set one in an empty socket and the item gains its effect. **Removing a gem is free** and returns it.
+Gems **drop from defeated monsters** (**2%** per kill; elites 8%; bosses 1 guaranteed). Set one in an empty socket and the item gains its effect. Setting a gem into a **filled** socket destroys the gem already there (the game asks twice). **Removing a gem costs gold and can break it** (below).
 
 **Grades:** Chipped → Flawed → Clear → Flawless → **Perfect**. Monsters drop gems up to the grade their level allows (Chipped from iLvl 1, Flawed 20, Clear 40, Flawless 60, Perfect 80). **Three gems of the same kind and grade fuse into one of the next grade** at the smithy. Effects scale ×1 / ×2 / ×3 / ×4 / ×5 by grade; values below are for **Clear**.
 
@@ -486,8 +514,21 @@ Gems **drop from defeated monsters** (**2%** per kill; elites 8%; bosses 1 guara
 
 **Enchanting cost:** gold per gem set, rising with grade; fusing costs gold too ([`economy.md`](economy.md#where-gold-goes)). **Pet gear** takes the same gems, with the jewelry effect applied to the pet.
 
+### Removing gems
+| Gem grade | Removal cost (gold × `g(iLvl)` of the item) | Chance the gem **breaks** and is lost | Gem Ward Talismans to make it safe |
+|---|---|---|---|
+| Chipped | 50 | 10% | 1 |
+| Flawed | 150 | 15% | 2 |
+| Clear | 400 | 20% | 3 |
+| Flawless | 1,000 | 30% | 4 |
+| Perfect | 2,500 | 40% | 5 |
+
+- The gold is paid either way. A broken gem is gone; the socket is left empty and the item is unharmed.
+- **Gem Ward Talismans** make the removal safe (no break). **Steady-Hand Talismans** lower the break chance by 10 points each, up to 3. Diamonds only ([`economy.md`](economy.md#4-talismans)).
+- Hob: *"Easy going in. Hard coming out."*
+
 ### Salvage
-Break an item at the smithy (or from the bag) into **gold** (20% of its shop price plus 30% of the gold spent forging it) and its **race material**. Gems inside go back to the bag.
+Break an item at the smithy (or from the bag) into **gold** (20% of its shop price plus 30% of the gold spent forging it) and its **race material**. **Gems still inside are destroyed** with it; the game warns and offers to remove them first (normal removal rules).
 
 ### Race materials
 Used for **Trust gifts** and **brewing**, so salvaging feeds friendships too.

@@ -16,7 +16,7 @@
 | Steady middle | About **40–60 minutes per level** from Arc 2 to the end of the story |
 | Mastery-point timing | First class at Ch 5; Tier III of it around Ch 12; first Capstone around Ch 15; second Capstone at the story's end; everything complete at 100 |
 
-"Active hours" include a typical player's offline Vigil: about **1 hour of play per day** plus the 8-hour offline cap.
+"Active hours" include a typical player's offline Vigil: about **1 hour of play per day** plus the 8-hour offline cap (16 h with VIP; the targets assume no VIP).
 
 ---
 
@@ -103,7 +103,7 @@ Share of each chapter's XP budget for a typical once-a-day player:
 | **Boss** (first clear) | 15% | One per chapter |
 | **Quests** (story, race, NPC, mentor) | 15% | Trust quests count here |
 | **The Vigil, while playing** | 15% | Runs in the background while exploring |
-| **The Vigil, offline** | 15% | 30% of the online Vigil rate, up to 8 h |
+| **The Vigil, offline** | 15% | 30% of the online Vigil rate, up to 8 h (16 h with VIP) |
 | Stray shadows at night | small | Optional, mostly for materials |
 
 **Memory chapters (Arc 6):** the player controls Aldric, but **Lio receives the XP** from those battles (he's living the memory) and keeps earning from the Vigil.
