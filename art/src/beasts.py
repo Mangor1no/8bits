@@ -776,7 +776,15 @@ def _trunk_half(y):
 def _oak(view, action, i):
     c = Canvas()
     talk = action == 'talk'
-    sway = [0, 0, 1, 1, 0, 0, -1, -1][i % 8] if not talk else [0, 1, 0, -1, 0, 1][i]
+    n = 8 if action == 'idle' else 6
+    ph = 2 * math.pi * i / n
+    sway = round(math.sin(ph))
+
+    def wind(y):
+        """A gust rolling down through the crown: rows lean at most 1 px, the top most,
+        the leaves near the trunk not at all."""
+        a = min(1.0, max(0.0, (38 - y) / 22))
+        return round(1.15 * a * math.sin(ph - y * 0.22))
     # roots: tapering fingers gripping the ground
     roots = {}
     for side, reach, drop in ROOTS:
@@ -814,7 +822,6 @@ def _oak(view, action, i):
     crown = {}
     order = sorted(CROWN, key=lambda q: q[1], reverse=True)      # back (low) clumps first
     for (cx, cy, r) in order:
-        sw = sway if cy < 22 else 0
         for y in range(cy - r - 1, cy + r + 2):
             for x in range(cx - r - 1, cx + r + 2):
                 d = math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.1)
@@ -822,12 +829,14 @@ def _oak(view, action, i):
                     continue
                 lum = ((x - cx) * 0.6 + (y - cy) * 0.8) / r + 0.55 * (_hash(x // 2, y // 2, 4) - 0.5)
                 k = 0 if lum < -0.6 else 1 if lum < -0.15 else 2 if lum < 0.3 else 3 if lum < 0.7 else 4
-                crown[(x + sw, y)] = LEAF[k]
-    # leave gaps where the limbs show through
+                # rustle: a few leaves turn to the light and back as the gust passes
+                if y < 38 and _hash(x, y, 11) < 0.07 and math.sin(ph - y * 0.22) > 0.3:
+                    k = max(0, k - 1)
+                crown[(x + wind(y), y)] = LEAF[k]
     c.part(crown)
     # silver leaves that chime: they catch the light in turn
     for k, (x, y) in enumerate(SILVER):
-        sw = sway if y < 22 else 0
+        sw = wind(y)
         lit = (k + i) % 4 == 0 or (talk and (k + i) % 2 == 0)
         x += sw
         c.raw({(x, y): SILV[0] if lit else SILV[1], (x + 1, y): SILV[1] if lit else SILV[2],
@@ -904,11 +913,13 @@ def _oak(view, action, i):
     c.raw(beard)
     # a leaf drifting down
     if action == 'idle':
-        lx, ly = 72 - (i % 4), 42 + i * 4
-        c.part({(lx, ly): LEAF[1], (lx + 1, ly): LEAF[2]})
+        # it flutters side to side as it falls, flat then edge-on
+        lx, ly = 72 + round(2.5 * math.sin(ph * 2)), 40 + i * 4
+        leaf = {(lx, ly): LEAF[1], (lx + 1, ly): LEAF[2]} if i % 2 == 0 else \
+            {(lx, ly): LEAF[1], (lx, ly + 1): LEAF[3]}
+        c.part(leaf)
     # amber sparkles drifting up around her, each with a soft glow
     glow = {}
-    n = 8 if action == 'idle' else 6
     for k, (mx, my0, rise) in enumerate(((14, 58, 10), (24, 68, 12), (78, 62, 11), (86, 48, 9), (8, 44, 8),
                                          (70, 72, 12), (28, 50, 9), (90, 70, 10))):
         t = ((i + k * 3) % n) / n
