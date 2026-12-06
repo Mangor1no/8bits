@@ -25,6 +25,7 @@ import npc
 import beasts
 import mossback
 import saltmere
+import frostpeak
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
 LOOKS = ['male', 'female']
@@ -185,6 +186,7 @@ REGIONS = {
     'wickhaven': (npc.PEOPLE, [beasts.FLICK_B, beasts.BISCUIT, beasts.SAL_B, beasts.OAK]),
     'mossback': (mossback.PEOPLE, [beasts.TRUFFLE]),
     'saltmere': (saltmere.PEOPLE, saltmere.RIDERS),
+    'frostpeak': (frostpeak.PEOPLE, frostpeak.RIDERS),
 }
 
 
