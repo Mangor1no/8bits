@@ -20,6 +20,7 @@ from px import sheet, hx, font
 from hero3 import RANKS
 from rpg import ACTIONS, DIRS, W, H, frames, image
 from aura import aura, AURA_RANKS, FRAMES
+import crew
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
 LOOKS = ['male', 'female']
@@ -130,7 +131,28 @@ def gifs():
         _gif(out('concepts', 'anim', f'{act}.gif'), grid, loop, ms=TIMING[act])
 
 
+def crew_assets():
+    """Companions: a sheet like the hero's (sprites/crew/<name>.png) and one GIF with every action
+    (concepts/crew/<name>.gif: rows down, left, right, up; one column per action)."""
+    for ch in crew.COMPANIONS:
+        name = ch.name.lower()
+        img = Image.new('RGBA', (W * COLS, H * 4 * len(ACTIONS)), (0, 0, 0, 0))
+        cache = {}
+        r = 0
+        for act, n, _ in ACTIONS:
+            for d in DIRS:
+                cache[(act, d)] = crew.frames(ch, act, d)
+                for c, cells in enumerate(cache[(act, d)]):
+                    img.alpha_composite(image(cells), (c * W, r * H))
+                r += 1
+        img.save(out('sprites', 'crew', f'{name}.png'))
+        grid = [[(lambda i, a=act, d=d, n=n: image(cache[(a, d)][i % n])) for act, n, _ in ACTIONS]
+                for d in DIRS]
+        _gif(out('concepts', 'crew', f'{name}.gif'), grid, 40, ms=110)
+
+
 if __name__ == '__main__':
+    crew_assets()
     hero_sheets()
     aura_sheets()
     previews()

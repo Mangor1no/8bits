@@ -111,6 +111,16 @@ HAIR_BACK_F = [(1, 12, "hhjjjjjjjjjjhh"), (1, 13, "hjjjjhjjhjjjjh"), (2, 14, "hj
                (3, 15, "hjjhjjhjjh"), (4, 16, "jjjjjjjj"), (6, 17, "rr")]
 
 
+def _edit_rows(rows, edits):
+    """edits: [(x, y, 'text')]; a space keeps the cell, '.' clears it."""
+    g = [list(r) for r in rows]
+    for x0, y0, txt in edits:
+        for i, ch in enumerate(txt):
+            if ch != ' ':
+                g[y0][x0 + i] = ch
+    return [''.join(r) for r in g]
+
+
 def _female_head(rows, extra):
     r = [list(x) + ['.'] * 2 for x in rows] + [list('.' * 18) for _ in range(5)]
     for x0, y0, s in extra:
@@ -548,10 +558,25 @@ def _side_parts_pal(rank):
     return pal
 
 
+def _is_char(look):
+    """A companion (crew.py) passes itself as `look`; the hero passes 'male' / 'female'."""
+    return not isinstance(look, str)
+
+
+def _kit(look, rank):
+    """(palette, outfit slots) for the side and back views."""
+    if _is_char(look):
+        pal = dict(look.pal)
+        for k, v in look.slots.items():
+            pal['_' + k] = v
+        pal.setdefault('_h', look.slots.get('D', '#E8B04B'))
+        return pal, look.slots
+    return _side_parts_pal(rank), SLOTS[rank]
+
+
 def _side(look, rank, p):
     """Facing right."""
-    pal = _side_parts_pal(rank)
-    s = SLOTS[rank]
+    pal, s = _kit(look, rank)
     c = Canvas()
     bob, lean = p.bob, p.lean
     ox, oy = GX + p.push, GY
@@ -569,6 +594,8 @@ def _side(look, rank, p):
     far_hand = (sh_far[0] + p.off[0], sh_far[1] + p.off[1]) if p.off else (sh_far[0] - p.swing, sh_far[1] + 4)
     c.part(_limb(sh_far, far_hand, s['a'], _darken(s['a']),
                  end='hand', end_col=_darken(s['g'], 0.15)))
+    if _is_char(look) and look.offhand:
+        look.offhand(c, 'side', far_hand, p)
     (fdx, flift), (ndx, nlift) = p.legs
 
     def leg(hipx, dx, lift, light, dark, boot, boot_d):
@@ -593,12 +620,17 @@ def _side(look, rank, p):
     if p.sword in ('windup',):
         _sword(c, hand, d, n)               # wound back: behind the body and head
     # torso, scarf, head
-    g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
+    if _is_char(look):
+        g(look.torso_side, 7 + lean, 18 - look.collar + bob)
+    else:
+        g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
     # the lantern hangs on the far hip: hidden by the body in this view
-    tail = TAILS['side_flow' if p.flow else 'side'][p.wave % 3]
+    tail = TAILS['side_flow' if p.flow else 'side'][p.wave % 3] if not _is_char(look) else ['.']
     g(tail, 6 + lean - (len(tail[0]) - 2), 15 + bob)
-    g(SCARF_SIDE, 7 + lean, 15 + bob)
-    head = HEAD_SIDE if look == 'male' else _female_head(HEAD_SIDE, HAIR_SIDE_F)
+    if not _is_char(look):
+        g(SCARF_SIDE, 7 + lean, 15 + bob)
+    head = (look.head_side if _is_char(look) else
+            HEAD_SIDE if look == 'male' else _female_head(HEAD_SIDE, HAIR_SIDE_F))
     head = _eyes(head, p.eyes, True)
     hb = bob if p.eyes != 'squeeze' else bob
     c.part(_grid(head, pal, ox + 4 + lean, oy + 1 + hb))
@@ -618,8 +650,7 @@ def _side(look, rank, p):
 
 def _back(look, rank, p):
     """Facing up (away from the camera)."""
-    pal = _side_parts_pal(rank)
-    s = SLOTS[rank]
+    pal, s = _kit(look, rank)
     c = Canvas()
     bob = p.bob
     ox, oy = GX, GY + p.push
@@ -660,18 +691,25 @@ def _back(look, rank, p):
                      end='hand', end_col=s['g']))
     if rank == 'Keeper':
         g(_hem(CAPE_BACK, rank), 6, 17 + bob)
-    g(TORSO_BACK[rank], 7, 18 + bob)
+    if _is_char(look):
+        g(look.torso_back, 7, 18 - look.collar + bob)
+    else:
+        g(TORSO_BACK[rank], 7, 18 + bob)
+    if _is_char(look) and look.offhand:
+        look.offhand(c, 'up', off_hand, p)
     if rank in ('Blaze', 'Beacon'):
         g(_hem(COAT_BACK, rank), 7, 24 + bob)
     # lantern on the right hip, hanging from the belt
-    if rank != 'Keeper':
+    if rank != 'Keeper' and not _is_char(look):
         c.part(_grid(LANTERN, pal, ox + 14 + (1 if p.swing < 0 else 0), oy + 23 + bob))
-    g(SCARF_BACK, 7, 16 + bob)
+    if not _is_char(look):
+        g(SCARF_BACK, 7, 16 + bob)
     if p.sword in BEHIND_HEAD:
         _sword(c, hand_s, d, n)                 # blade swinging away, behind the head
-    head = HEAD_BACK if look == 'male' else _female_head(HEAD_BACK, HAIR_BACK_F)
+    head = (look.head_back if _is_char(look) else
+            HEAD_BACK if look == 'male' else _female_head(HEAD_BACK, HAIR_BACK_F))
     c.part(_grid(head, pal, ox + 4, oy + 1 + bob))
-    tail = TAILS['back'][p.wave % 3]
+    tail = TAILS['back'][p.wave % 3] if not _is_char(look) else ['.']
     g(tail, 13 + (1 if p.flow else 0), 17 + bob)
     if rank == 'Keeper':
         c.part(_grid(LANTERN, pal, ox + 15 + (1 if p.swing < 0 else 0), oy + 23 + bob))
@@ -782,6 +820,8 @@ def render(look, rank, direction, p):
     if p.side and direction in ('left', 'right'):
         p = Pose(dict(p, **p.side))
     view = {'down': _front, 'right': _side, 'left': _side, 'up': _back}[direction]
+    if _is_char(look) and direction == 'down':
+        view = look.front
     if p.fall >= 2:
         base = view(look, rank, Pose(dict(p, fall=0, sword=None if direction != 'down' else 'down',
                                           eyes='blink', bob=0, legs=((0, 0), (0, 0)))))
