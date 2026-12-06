@@ -5,6 +5,8 @@
 > Feud resolved: **Dwarf ↔ Orc**
 > Script: **v0.4 — show, don't tell** · **End of launch content (cliffhanger)**
 
+**Characters introduced in this arc:** Thane Brokk, the dwarf patrol captain. *(Kara was first met at the end of Arc 4.)*
+
 **What this arc shows (not tells)**
 
 | Story idea | How the game shows it |
@@ -66,9 +68,11 @@
 
 `[SHOW]` Lio sits down in the sand next to Thorga. Then Wren sits. Then Coralie (who was going to lie down anyway). Then Bramble, very slowly.
 `[SHOW]` **The stage timer pauses.** Nothing happens. The party just sits there. Sand blows by.
-`[SHOW]` After a while, the gate grinds open. A broad dwarf woman with soot-black arms looks down at them: Kara.
+`[SHOW]` After a while, the gate grinds open. Kara looks down at them, arms crossed.
 
-> **KARA**: Bring the orc. I want to see if she's as stubborn as they say.
+> **KARA**: Told you to come, Keeper. Didn't say bring the orc.
+> **THORGA**: I'm not leaving.
+> **KARA**: …Fine. Bring her. I want to see if she's as stubborn as they say.
 
 ---
 

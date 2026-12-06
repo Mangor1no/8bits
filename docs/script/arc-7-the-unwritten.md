@@ -53,7 +53,9 @@
 
 > **ITHIEL**: That's Old Mother Oak's seed.
 > **LIO**: She asked me to bring it home.
-> **ITHIEL**: …You have his eyes.
+`[SHOW]` Pinned to his robe: a **silver leaf**, the same as the one left on the rock at the Tide Beacon.
+
+> **ITHIEL**: …You have his eyes. I saw them in Saltmere, too.
 > **LIO**: You were at the Council. You said no.
 > **ITHIEL**: …Come. There's something you need to see.
 

@@ -9,11 +9,14 @@
 - Aldric died **50 years ago**. Flick went dormant in the lantern that night.
 - Lio's parents are traders, away in the capital for the season. Lio lives with Mae.
 
+**Characters introduced in this arc:** Lio, Grandma Mae, Flick, Wren, Mayor Hollis, Farmer Henderson & Biscuit.
+*(Others arrive later: Bramble, Ashfang, Pip, Rusk, Tom in Arc 2; Coralie, Sal and the merfolk in Arc 3; Thorga, Varka and Kara in Arc 4.)*
+
 **What this arc shows (not tells)**
 
 | Story idea | How the game shows it |
 |---|---|
-| Wickhaven is closed to outsiders | The village gate sprite starts **shut**. It opens a crack after Ch 1. |
+| Wickhaven is closed to outsiders | The village gate sprite starts **shut**, with a hand-painted sign: *"NO OUTSIDERS."* It opens a crack after Ch 1. |
 | Shadows are lost creatures, not monsters | Every cleansed boss turns back into who they were and **moves into the village** (Biscuit on the porch). |
 | Aldric hid something | **Torn-out pages** in the journal; Flick's flame **shrinks** whenever Aldric comes up. |
 | The elves were wronged | **Burnt stumps** around Old Mother Oak's clearing. |
@@ -91,16 +94,15 @@
 > **FLICK**: Everything that isn't the sword.
 
 ### Stage moment (Stage 5) — The Gate
-`[SHOW]` The stage background changes to Wickhaven's **south gate, shut**. Outside it, a merfolk trader, Sal, in a water barrel on wheels. Mayor Hollis blocks the gate. Shadows creep in from the fields.
+`[SHOW]` The stage background changes to Wickhaven's **south gate, shut**. A hand-painted sign on it: *"NO OUTSIDERS."* Mayor Hollis stands in front of it. Beyond the wall, smoke rises from the Henderson farm.
 
-> **HOLLIS**: No fish-folk inside the walls!
-> **SAL**: *Merfolk.* There are monsters out here, Hollis!
+> **HOLLIS**: Nobody goes out. Nobody comes in. Rules.
+> **LIO**: The Hendersons are *out there*!
 > **HOLLIS**: Lio! Put that lantern back. It's an *artifact*.
 > **FLICK**: Hi. Not an artifact.
 > **HOLLIS**: …This is all just weather.
 
-`[SHOW]` Lio walks **outside** the gate and stands between Sal and the shadows. The stage plays on right there. When it clears, Hollis grumbles and opens the gate **a crack**. Sal rolls inside.
-`[SHOW]` From now on, the village gate sprite is **slightly open**.
+`[SHOW]` Lio climbs **over the wall** (trips on the scarf at the top, falls into a hay cart, keeps going). The stage plays on outside the walls.
 
 ### Battle banter — Stage 7
 > **LIO**: Are the shadows… people?
@@ -126,7 +128,7 @@
 > **HENDERSON**: Said when he came back, his light was the wrong color.
 > **FLICK** *(quickly)*: People see stuff. Long night.
 
-`[SHOW]` In the village, **Biscuit** now sleeps on the Hendersons' porch.
+`[SHOW]` Lio walks Henderson and Biscuit back to town. Hollis sees them coming, sighs, and opens the gate **a crack**. From now on, the village gate sprite is **slightly open**, and Biscuit sleeps on the Hendersons' porch.
 
 ### Story scene — On the Steps
 **[BG: Under the statue, night]** · **[MUSIC: quiet piano]**
@@ -175,9 +177,9 @@
 `[SYSTEM]` **Human Trust +2** · 50 Lamp Oil
 
 ### Village
-> **BAKER TOM**: Heard you fought a monster the size of a house!
-> **LIO**: It was a dog.
-> **TOM**: A *house-sized* dog!
+> **HENDERSON**: Biscuit's eaten three dinners since you brought him back.
+> **LIO**: Is that… good?
+> **HENDERSON**: It's *his* three dinners. Mine and the wife's.
 
 ---
 
@@ -194,9 +196,7 @@
 > **LIO**: Three times. It's a long scarf.
 > **FLICK**: Ooh, I like her. She's angry.
 
-`[SHOW]` Captain Rusk pins a notice to the board: **"WHISPERING WOODS — CLOSED."**
-
-> **RUSK**: Nobody goes in till I've got twenty guards.
+`[SHOW]` On the guard-yard notice board, a fresh poster: **"WHISPERING WOODS — CLOSED. SHADOWS SIGHTED. WAIT FOR ORDERS."**
 
 `[SHOW]` Wren's eyes narrow. Cut to: her wooden sword on the ground, a real one missing from the rack, the gate swinging.
 
@@ -281,9 +281,7 @@
 `[SYSTEM]` **Human Trust +3** · Wisp Treat ×1
 
 ### Village
-`[SHOW]` Wren's barracks bunk is empty, blanket folded.
-> **CAPTAIN RUSK**: She disobeyed orders. One week of latrine duty.
-> **CAPTAIN RUSK**: …And I'm putting her up for sergeant. Don't tell her.
+`[SHOW]` Wren's barracks bunk is empty, blanket folded. Someone has left a paper bag of burnt buns on it.
 
 ---
 
@@ -374,26 +372,6 @@
 `[SHOW]` The world map opens. At the top: **six Beacon slots**. One glows gold. **Five are dark.**
 `[SYSTEM]` New region: **Mossback Hills**
 
-### Campfire Talk — "First Night Out" (optional)
-**[BG: Campfire on a hill. Wickhaven's beam glows far behind.]**
-> **WREN**: You keep looking back.
-> **LIO**: We're so far from home!
-> **WREN**: It's been *two hours*.
-> **FLICK**: Aldric cried his first night out. Said it was hay fever.
-> **WREN**: Humanity's Savior cried on a camping trip?
-> **FLICK**: And the second. Family tradition.
-> **LIO**: I'm *not* crying. It's the smoke.
-> **FLICK**: That's what *he* said.
-
-`[SHOW]` Lio falls asleep. Wren stays up, looking at Flick.
-
-> **WREN**: Whatever you're hiding. Tell him before it hurts more.
-> **FLICK**: …You sound like Elise.
-
-`[SYSTEM]` **Human Trust +3** · 100 Lamp Oil
-
 ### Village after Arc 1
-`[SHOW]` The village gate is open **a little wider** than after Ch 1. Sal's cart is parked inside. Biscuit sleeps on the museum booth roof. Mae's window has a candle in it whenever Lio is away.
-> **BAKER TOM**: The Keeper Bun! Small, a bit burnt, very brave.
-> **LIO**: …That's just one of my buns.
+`[SHOW]` The village gate is still only open a crack; the *"NO OUTSIDERS"* sign is still up. Biscuit sleeps on the museum booth roof. Mae's window has a candle in it whenever Lio is away.
 > **HOLLIS** *(at the statue)*: One hero was enough for Wickhaven. …Wasn't it?

@@ -56,7 +56,7 @@ Because the deal was kept secret, humans came to believe **one human hero saved 
 | **Pip** | Human | Wren's little brother, consumed by shadows in Arc 2. |
 | **Grandma Mae** | Human | Aldric's daughter and Lio's grandmother, keeper of family stories. She was five during the last Long Night. Remembers he "came back from the Long Night with cold hands." |
 | **Mayor Hollis** | Human | Wickhaven's mayor, proud of Aldric, suspicious of outsiders. His great-grandfather ordered the burning of the elven forest; his grandfather shut Wickhaven's gates during the last Long Night. Changes over the story. |
-| **Sal** | Merfolk | Trader who has sold to Wickhaven through the gate for ten years. First outsider Lio stands up for. |
+| **Sal** | Merfolk | Saltmere trader who has sold bread-for-shells to Wickhaven through a window in its gate for ten years, never allowed inside. Introduced in Arc 3; first merfolk to enter Wickhaven. |
 | **Captain Rusk** | Human | Wickhaven's guard captain, Wren's commander. Gruff, secretly proud of her. |
 | **Old Mother Oak** | Tree spirit | Elf-planted oak in the Whispering Woods. Gives Lio a Silver Seed to return to the elves (Arc 7). |
 | **Elise** | Human | Aldric's wife, Lio's great-grandmother. Appears in the memory arc; Aldric pushed her away "to protect her." Her red scarf is Lio's 16th-birthday present. |
@@ -66,6 +66,21 @@ Because the deal was kept secret, humans came to believe **one human hero saved 
 | **Kara** | Dwarf | Forgemistress who forged Aldric's sword long ago and now forges Lio's. Companion. |
 | **Ithiel** | Elf | Archivist old enough to have known Aldric — and the one who **refused to help him**. Lives with that guilt. Companion. |
 | **The Unwritten Book** | — | The "Book of Evil." Its pages write themselves and grant power at a price. **Origin unknown** (Part 2). |
+
+### Cast introduction schedule
+
+New characters are spread over Arcs 1–4 so no arc is crowded. Every companion is on screen by Arc 4.
+
+| Arc | Introduced |
+|---|---|
+| 1 | Lio, Grandma Mae, Flick, **Wren**, Mayor Hollis, Farmer Henderson & Biscuit (boss: Old Mother Oak) |
+| 2 | **Sage Bramble**, Chief Ashfang, Pip; village: Captain Rusk, Baker Tom |
+| 3 | **Coralie**, Sal, Harbormaster Dunn, Teacher Maris, Queen Nerissa; silent cameo: **Ithiel** |
+| 4 | **Thorga**, Elder Varka, the old orc runner; first meeting: **Kara** |
+| 5 | Thane Brokk |
+| 6 | Elise, young Aldric, young Ithiel (memories) |
+| 7 | Ithiel speaks for the first time |
+| 8 | Lady Sereth |
 
 ## 6. The hidden truth (revealed gradually)
 

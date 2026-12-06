@@ -5,6 +5,8 @@
 > Feud resolved: **Human ↔ Beastkin**
 > Script: **v0.4 — show, don't tell**
 
+**Characters introduced in this arc:** Sage Bramble, Chief Ashfang, Pip; in the village: Captain Rusk, Baker Tom.
+
 **What this arc shows (not tells)**
 
 | Story idea | How the game shows it |
@@ -36,6 +38,24 @@
 > **ASHFANG**: The Sage sees no one. Least of all a human with *that* lantern.
 
 `[SYSTEM]` **Beastkin Trust unlocked.** Help the tribes to earn their trust.
+
+### Campfire Talk — "First Night Out" (optional)
+**[BG: Campfire on a hill. Wickhaven's beam glows far behind.]**
+> **WREN**: You keep looking back.
+> **LIO**: We're so far from home!
+> **WREN**: It's been *two hours*.
+> **FLICK**: Aldric cried his first night out. Said it was hay fever.
+> **WREN**: Humanity's Savior cried on a camping trip?
+> **FLICK**: And the second. Family tradition.
+> **LIO**: I'm *not* crying. It's the smoke.
+> **FLICK**: That's what *he* said.
+
+`[SHOW]` Lio falls asleep. Wren stays up, looking at Flick.
+
+> **WREN**: Whatever you're hiding. Tell him before it hurts more.
+> **FLICK**: …You sound like Elise.
+
+`[SYSTEM]` **Human Trust +3** · 100 Lamp Oil
 
 ### Battle banter — Stage 3
 `[SHOW]` Fox-kits peek out of a burrow at Lio.
@@ -93,21 +113,6 @@
 > **WREN**: Is he gonna answer or—
 > **BRAMBLE**: ……Yes.
 
-### Campfire Talk — "Rock" (optional)
-**[BG: Campfire beside Bramble]**
-> **WREN**: How old *is* he?
-> **FLICK**: Nobody knows. He was ancient when Aldric was a kid.
-> **LIO**: Was he a good teacher?
-> **FLICK**: Best there was. Aldric hated every lesson.
-> **LIO**: Why?
-> **FLICK**: Bramble kept telling him to slow down. Aldric didn't do slow.
-> **BRAMBLE** *(eyes closed)*: ……I can hear you.
-> **FLICK**: He can hear a leaf fall from a mile away. Say nice things.
-> **WREN**: …Nice shell.
-> **BRAMBLE**: ……Thank you.
-
-`[SYSTEM]` **Beastkin Trust +2** · Wisp Treat ×1
-
 ---
 
 ## Chapter 5 — Shrine of Dawn
@@ -152,6 +157,21 @@
 > **BRAMBLE**: ……Good. ……Now the hard part.
 > **LIO**: Harder than fighting *myself*?
 > **BRAMBLE**: ……Asking for help.
+
+### Campfire Talk — "Rock" (optional)
+**[BG: Campfire beside Bramble]**
+> **WREN**: How old *is* he?
+> **FLICK**: Nobody knows. He was ancient when Aldric was a kid.
+> **LIO**: Was he a good teacher?
+> **FLICK**: Best there was. Aldric hated every lesson.
+> **LIO**: Why?
+> **FLICK**: Bramble kept telling him to slow down. Aldric didn't do slow.
+> **BRAMBLE** *(eyes closed)*: ……I can hear you.
+> **FLICK**: He can hear a leaf fall from a mile away. Say nice things.
+> **WREN**: …Nice shell.
+> **BRAMBLE**: ……Thank you.
+
+`[SYSTEM]` **Beastkin Trust +2** · Wisp Treat ×1
 
 ### Story scene — Six Circles
 **[BG: Campfire, night]**
@@ -251,6 +271,19 @@
 `[SYSTEM]` **Human Trust +2** · **Beastkin Trust +2**
 
 ### Village after Arc 2
-`[SHOW]` Beastkin traders now set up a stall inside Wickhaven's gate. The gate is a little wider open. A fox kit sleeps curled up next to Biscuit.
-> **BAKER TOM**: Forty carrot buns! One beastkin bought forty!
+`[SHOW]` The gate is a little wider open. Someone has added to the sign in different paint: *"NO OUTSIDERS (except beastkin traders)."* A beastkin stall sits just inside. A fox kit sleeps curled up next to Biscuit.
+
+**New in the village: Baker Tom** (the bakery Lio used to sweep)
+> **TOM**: My sweeper! Saving the world! Who's sweeping *my* floor?
+> **TOM**: Never mind. A beastkin just bought forty carrot buns. *Forty.*
+> **TOM**: I'm naming a bun after you. Small, a bit burnt, very brave.
+> **LIO**: …That's just one of my buns.
+
+**New in the village: Captain Rusk** (Wickhaven's guard captain, huge mustache)
+> **RUSK**: Recruit Wren ran into the closed woods. Then left town without leave.
+> **RUSK**: That's one week of latrine duty when she's back.
+> **RUSK**: …And a sergeant's stripe. Don't tell her.
+> **FLICK** *(whispering)*: Love you, Mustache.
+> **RUSK**: What did the lantern just call me?
+
 > **HOLLIS**: …Mind the statue.

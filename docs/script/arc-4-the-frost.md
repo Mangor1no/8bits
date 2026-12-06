@@ -5,6 +5,8 @@
 > Feud resolved: **Orc ↔ Human**
 > Script: **v0.4 — show, don't tell**
 
+**Characters introduced in this arc:** Thorga, Elder Varka, the old orc runner (Thorga's grandfather). **First meeting:** Kara (end of Ch 12).
+
 **What this arc shows (not tells)**
 
 | Story idea | How the game shows it |
@@ -13,6 +15,7 @@
 | The runner waited for help that never came | The Ice Warden is an orc frozen **at attention, facing the road**, with a message tube still in his hand. |
 | The black knight knows Aldric's moves | When he attacks, a **page from Aldric's journal** (the Dawnbreaker Cut diagram) flashes on screen next to his swing. |
 | He still cares, somehow | Scripted: at the end of the duel he **corrects Lio's stance** instead of finishing him. |
+| Dwarves and orcs don't trade | Kara's dwarf trading party waits at the orc gate with **empty carts**; the orc guards don't move. |
 | A flame relit burns brighter | Rekindle is unlocked as a mechanic right after Lio survives his first real defeat. |
 
 ---
@@ -182,6 +185,23 @@
 > **LIO**: Why?
 > **THORGA**: Somebody has to fix your stance.
 > **FLICK**: Nickname decided. "Shield."
+
+### Story scene — Empty Carts
+**[BG: The stronghold gate, morning]**
+`[SHOW]` A dwarf trading party waits outside the orc gate with **empty carts**. Their leader is a broad dwarf woman with soot-black arms and a hammer on her back: **Kara**. The orc guards don't move.
+
+> **KARA**: I want frost-iron. I'll pay double.
+> **THORGA**: Orcs don't sell to dwarves.
+> **KARA**: Orcs don't sell to *anyone*. That's your problem.
+
+`[SHOW]` Kara notices Lio's lantern. She stops mid-argument and stares at it.
+
+> **KARA**: …I know that lantern.
+> **KARA**: Ember Mines, Keeper. Come find me. Leave *her* at home.
+> **THORGA**: She's rude.
+> **FLICK**: Oh, you two are gonna be *best* friends.
+
+`[SHOW]` The dwarves turn their empty carts around and head south. Kara looks back once — at the lantern, not at Lio.
 
 `[SYSTEM]` Rank up: **Blaze → Torch** · New region: **Ember Mines**
 

@@ -5,6 +5,8 @@
 > Feud resolved: **Human ↔ Merfolk**
 > Script: **v0.4 — show, don't tell**
 
+**Characters introduced in this arc:** Princess Coralie, Sal, Harbormaster Dunn, Teacher Maris, Queen Nerissa. **Cameo:** Ithiel (silent, unnamed).
+
 **What this arc shows (not tells)**
 
 | Story idea | How the game shows it |
@@ -14,6 +16,7 @@
 | Going alone is a pattern | Teacher Maris swam to make peace **alone** and got taken. Lio notices. |
 | Someone is watching | A **black knight** stands in the far background of three stages in Ch 8–9, before anyone mentions him. |
 | Flick knows who it is | Flick's flame **gutters out completely** for a second when the knight appears. |
+| The elves are watching too | At the Tide Beacon, a **hooded, silver-haired figure** stands at the back of the crowd and leaves before anyone notices. Only the player can spot him. |
 
 ---
 
@@ -90,8 +93,14 @@
 > **CORALIE**: Is that a CART?! Do the round things just *go around*?
 > **CORALIE**: I'm Princess Coralie and I'm *so* not supposed to be here.
 > **WREN**: A princess. Of course.
-> **LIO**: Sal from Wickhaven says hi, by the way.
-> **CORALIE**: Sal! She sends us bread! Dry, terrible human bread! I *love* it!
+
+`[SHOW]` A merfolk woman in a water barrel on wheels rolls up the dock, pulling a cart stacked with bread. A stamp on every loaf: *WICKHAVEN BAKERY.* This is **Sal**.
+
+> **CORALIE**: Sal! Did you bring the dry, terrible human bread?!
+> **SAL**: Twelve loaves, Your Highness. Bought through a window in Wickhaven's gate.
+> **LIO**: Wait. You trade with Wickhaven?
+> **SAL**: Ten years. Never once been let inside.
+> **SAL** *(squinting at the lantern)*: …Huh. You're Mae's boy, aren't you?
 
 ### Battle banter — Stage 3
 `[SHOW]` Coralie holds up a loaf of bread like treasure.
@@ -118,7 +127,7 @@
 > **CORALIE**: I know that voice.
 
 ### After the boss
-`[SHOW]` Coralie sings back: bright, wobbly, a little off-key. The shadow cracks. A silver-haired merfolk woman falls into the water. She's still clutching a **white flag of peace**.
+`[SHOW]` Coralie sings back: bright, wobbly, a little off-key. The shadow cracks. A grey-haired merfolk woman falls into the water. She's still clutching a **white flag of peace**.
 
 > **CORALIE**: Teacher Maris!
 > **MARIS**: I swam out to make peace… on my own… the fog took me.
@@ -182,6 +191,8 @@
 `[SYSTEM]` **The Tide Beacon is lit.** (3 / 6)
 `[SYSTEM]` **Feud ended: Humans ↔ Merfolk.** Discord removed.
 
+`[SHOW]` At the very back of the crowd: a hooded figure with **long silver hair**. He watches the Beacon, then Lio, for a long moment. He leaves a single **silver leaf** on the rock where he stood, and is gone. Nobody on screen notices.
+
 `[SHOW]` Coralie straps a small travel tank of seawater to her back.
 
 > **NERISSA**: Absolutely not.
@@ -210,6 +221,7 @@
 `[SYSTEM]` **Merfolk Trust +3** · Wisp Treat ×1
 
 ### Village after Arc 3
-`[SHOW]` A merfolk canal is dug alongside Wickhaven's main street. Sal's cart is parked beside it. The gate is half open.
+`[SHOW]` The gate is half open. Sal rolls in through it, **inside the walls for the first time**, and parks beside a new merfolk canal dug along the main street. The *"NO OUTSIDERS"* sign is gone; someone has used it as a plank over the canal.
+> **SAL**: Ten years through a window. Turns out the bakery smells even better inside.
 > **BAKER TOM**: Merfolk can't eat bread dry. So I invented *soup bread*.
 > **HOLLIS**: The fish— the *merfolk* may enter. Lightly supervised.
