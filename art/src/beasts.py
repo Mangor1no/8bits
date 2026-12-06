@@ -778,6 +778,10 @@ def _oak(view, action, i):
     talk = action == 'talk'
     n = 8 if action == 'idle' else 6
     ph = 2 * math.pi * i / n
+    # the leaves are drawn "on twos" (idle) or threes (talk): 4 or 2 poses, each held, so the
+    # crown stirs gently instead of churning
+    poses = 4 if action == 'idle' else 2
+    leaf_ph = 2 * math.pi * (i * poses // n) / poses
     sway = round(math.sin(ph))
 
     def drift(k):
@@ -785,10 +789,12 @@ def _oak(view, action, i):
         so the crown moves like foliage, not like one block. Outer clumps move most; the ones
         over the trunk hardly at all."""
         cx, cy, r = CROWN[k]
-        out = min(1.0, math.hypot(cx - OAX, cy - 30) / 22)
-        a = 0.45 + 0.85 * out
-        t = ph + k * 2.39                                  # golden-angle phases: no pattern
-        return round(a * math.sin(t)), round(0.6 * a * math.sin(2 * t + k))
+        if math.hypot(cx - OAX, cy - 30) < 22:
+            return 0, 0                                    # the heart of the crown stays put
+        t = leaf_ph + k * 2.39                             # golden-angle phases: no pattern
+        if math.sin(t) <= 0.3:
+            return 0, 0
+        return (1 if cx >= OAX else -1), 0                 # a 1 px lean outward, then back
 
     moves = [drift(k) for k in range(len(CROWN))]
 
