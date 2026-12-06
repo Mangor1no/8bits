@@ -144,7 +144,7 @@ Companions **do not fight**. Each gives a passive bonus that scales with their r
 | **Bramble** | Beastkin | +25% pet power | Offline earnings cap +2 hours ("patience") |
 | **Coralie** | Merfolk | −15% skill cooldowns | 10% chance for skills to cast twice |
 | **Thorga** | Orc | +20% attack | Life steal below 30% HP |
-| **Kara** | Dwarf | −20% forging cost | 10% chance a forge goes up two levels for the price of one |
+| **Kara** | Dwarf | −20% forging cost | 10% chance a successful forge goes up two levels for the price of one |
 | **Ithiel** | Elf | +15% crit chance | +1 rarity tier chance on gear drops (10%) |
 
 ---

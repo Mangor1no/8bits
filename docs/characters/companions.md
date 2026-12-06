@@ -158,7 +158,7 @@
 
 **Portrait expressions.** Neutral, happy (big laugh), sad, angry (beard bristles), surprised, **haggling** (signature: squinting, one finger raised).
 
-**Passive.** −20% forging cost. *Allied:* 10% chance a forge goes up two levels for the price of one.
+**Passive.** −20% forging cost. *Allied:* 10% chance a **successful** forge goes up two levels for the price of one (never past the item's cap).
 
 ---
 

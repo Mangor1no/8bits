@@ -122,7 +122,7 @@
 
 ### Story scene — Lesson One
 **[BG: A stone shrine facing east, dawn]**
-`[SHOW]` Lio stands ready, sword out. Bramble sits.
+`[SHOW]` Lio stands ready, weapon out. Bramble sits.
 
 > **BRAMBLE**: ……Lesson one. ……Patience.
 > **LIO**: Great! What do I do?
@@ -158,7 +158,9 @@
 > **BRAMBLE**: ……Which one is you?
 
 `[SYSTEM]` **Choose your path.** *(Your first class. It's yours for this whole journey.)*
-`[SHOW]` The chosen reflection steps out of the pool into Lio. The sparks gather in his hands as a plain weapon of that kind, glowing faintly gold.
+`[SHOW]` The chosen reflection steps out of the pool into Lio. The sparks sink into his hands and fade.
+
+`[SYSTEM]` Look for a weapon of your path: the next shadow you beat drops one, and Hob always keeps one in stock.
 
 `[SYSTEM]` **Light Arts unlocked!** First skill: **Flare Slash**
 

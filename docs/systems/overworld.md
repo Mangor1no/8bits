@@ -111,7 +111,7 @@ Meanwhile, always: the Vigil earns in the background and offline.
 | 18 | Memory: the Choice | Memory route | — | — |
 | 19 | Thornwall | Forest edge | **Sylvanreach** | Read |
 | 20 | Vault of Whispers | Dungeon (library) | Sylvanreach | Read |
-| 21 | The Hollow Gate | Dead field | — | **None** (see §8) |
+| 21 | The Hollow Gate | Dead field | — | **None** (see §10) |
 | 22 | Wickhaven at night | Town (dream, then real) | Wickhaven | All |
 | 23 | Eclipse Fields | Open field | Wickhaven | All |
 | 24 | Siege of Wickhaven | Town defense | Wickhaven | All |
@@ -269,7 +269,7 @@ The town the player returns to all game. Built like a small Stardew-style town.
 |---|---|
 | **Mae's house** | Home. Bed (sleep and save), **kitchen** (cooking), Elise's chest, the window candle, Lio's room (outfit wardrobe). Mae at the table with her teacup. |
 | **Statue square** | Aldric's statue, the notice board (side quests), Hollis's museum booth. |
-| **The gate** | The story's progress meter (see §8). Sal's window, then Sal's stall. |
+| **The gate** | The story's progress meter (see §10). Sal's window, then Sal's stall. |
 | **Tom's bakery** | Shop (healing items, buff buns). The floor Lio used to sweep. |
 | **Hob's smithy** | By the gate. Gear shop, **forging** and **enchanting with gems** (see [`items.md`](items.md#10-forging-and-enchanting)). |
 | **Guard yard** | Rusk, Wren's training post, the **Training Yard** (test pencilled Mastery points against defeated bosses). |

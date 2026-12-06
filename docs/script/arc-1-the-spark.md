@@ -321,7 +321,7 @@
 > **HOB**: Steel remembers what you give it.
 > **HOB**: Easy going in. Hard coming out.
 
-`[SYSTEM]` **Enchanting unlocked!** Monsters sometimes drop gems (bosses always do). Set them into gear with a free socket for special effects.
+`[SYSTEM]` **Enchanting unlocked!** Monsters sometimes drop gems (bosses always do). Set them into gear with a free socket for special effects. *(Uncommon and better gear has sockets; the Thornmother's drops are at least Rare, so there's always one to try.)*
 
 ---
 

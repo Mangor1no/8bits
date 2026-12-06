@@ -28,6 +28,7 @@
 | **Lenses** (skill modifiers) | **Build** | Arc 3 | Change how a Light Art works |
 | **Gear** (race bonus + drawback + affixes + uniques) | **Build** | Arc 1 | Race identity, random affixes, build-enabling uniques |
 | **Forging and gems** | **Build** | Ch 1–2 | Forge gear +1 to +15 for more stats; set gems dropped by monsters for special effects (Hob's smithy; Kara's forge past +10) |
+| **Radiant gear and talismans** (diamonds, optional) | Build | Ch 1 | Never needed: Radiant gear with chosen affixes and a build effect; talismans that protect forging and gem removal (see [`economy.md`](economy.md)) |
 | **Pets** (side system) | Side | After Ch 3 | Hatched from monster eggs; up to 3 fight beside Lio (see [`pets.md`](pets.md)) |
 | **Potions** (belt, tonics) | Side | Arc 1 | Auto-drunk by rules; short buffs (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)) |
 | **Item sets** | Build | Ch 5 | 6 per class; 4-piece bonuses change how a class plays (see [`item-sets.md`](item-sets.md)) |
@@ -208,7 +209,7 @@ The UI shows one **Power** number and DPS; a **Breakdown** panel shows the full 
 
 ## 3. The six classes
 
-The **weapon** decides which class is active in battle. Lio carries the weapons of both his classes and switches between them with loadouts (§8).
+The **weapon** decides which class is active in battle. Lio carries the weapons of both his classes and switches between them with loadouts (§9). A loadout without a weapon of its class fights with the lantern (a weak basic attack, no Weapon Arts); after each path choice the next drop is a weapon of that class, and Hob always stocks one.
 
 | Class | Weapon | Primary / secondary | Role | Element | Major race | Minor race | Mentor |
 |---|---|---|---|---|---|---|---|

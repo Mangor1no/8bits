@@ -300,7 +300,7 @@ Mythic items add one of these on top of their four affixes. Only one Mythic affi
 
 Gear comes from **two places only: defeated monsters and shops.** No exceptions: the story never gives, takes, breaks or locks gear. Chests and quests give gold, materials, gems, potions, Art Pages, Lenses and journal pages, but never gear.
 
-**Starting out:** Lio starts with every slot empty and swings the lantern (a weak basic attack). The **first monster drop of the game is always a Common weapon**, so the first fight is short.
+**Starting out:** Lio starts with every slot empty and swings the lantern (a weak basic attack). The **first monster drop of the game is always a Common weapon**, so the first fight is short. After each path choice (Ch 5, Ch 12) the next drop is a Common weapon of that class ([`drops.md`](drops.md#2-gear-drop-chance)).
 
 ### Monster drops
 Every chance and the rarity table live in **[`drops.md`](drops.md)**. In short:
@@ -320,12 +320,12 @@ Every chance and the rarity table live in **[`drops.md`](drops.md)**. In short:
 ### Shops
 | Shop | Where, when | Sells |
 |---|---|---|
-| **Hob's smithy** | Wickhaven, Ch 1 | Common–Uncommon gear of races met (restocks daily); Training and Long Night set pieces (missing pieces only, for gold); **forging, enchanting, salvage** (§10) |
+| **Hob's smithy** | Wickhaven, Ch 1 | Common–Uncommon gear of races met (restocks daily), always including a Common weapon of each of Lio's classes; Training and Long Night set pieces (missing pieces only, for gold); **forging, enchanting, salvage** (§10) |
 | **Race traders** | Each race's hub, when the race joins | That race's gear, better with **Trust**: Friendly adds Uncommon, Trusted Rare and the race's set pieces (missing pieces only), Devoted one Epic per day. Each trader also sells that race's **Storied items** once Trust is high enough (§9), and at **Allied** its Allied set. |
 | **Kara's forge** | The great forge in the Ember Mines from Ch 14; also her forge in Wickhaven's dwarf district once the dwarves move in (Arc 5) | Forging **past +10** and Night set pieces (post-game, missing pieces only) |
 | **Tom's bakery**, **Hollis's museum booth** | Wickhaven | Potions and buns; a few Storied curiosities |
 | **June's shop** | Henderson's farm | **Pet** gear and supplies only (see [`pets.md`](pets.md)) |
-| **Marlo's Glimmer Cart** | Wickhaven market, Ch 1, and the **Shop** tab anywhere | **Radiant gear** for Lio and pets, for **diamonds** only ([`economy.md`](economy.md#3-radiant-gear-the-diamond-shop)) |
+| **Marlo's Glimmer Cart** | Wickhaven market, Ch 1, and the **Shop** tab anywhere | **Radiant gear** for Lio and pets, and **talismans**, for **diamonds** only ([`economy.md`](economy.md#3-radiant-gear-the-diamond-shop)) |
 
 Every shop except Marlo's takes **gold**, which comes from monsters, the Vigil, chests, quests and salvage, so shop purchases are earned by fighting. Prices: [`economy.md`](economy.md#1-gold).
 
@@ -457,7 +457,7 @@ Both happen at **Hob's smithy** in Wickhaven from Ch 1 (forging past +10 needs *
 | **Success rate** | Depends **only on the forge level** being reached (table below), never on item level or rarity. Failures don't raise the next attempt's odds. The rate is shown before every attempt. |
 | **Failure** | The item **loses all its forge levels** and goes back to **+0**. The gold is spent. The item itself is never destroyed. |
 | **Talismans** | A **Ward Talisman** stops a failure from resetting the item; **Luck Talismans** raise the success rate. Diamonds only, at Marlo's cart ([`economy.md`](economy.md#4-talismans)). |
-| **Forge transfer** | Move an item's forge level onto a new item for the same slot (up to the new item's cap) for 25% of the gold already spent. Always succeeds. |
+| **Forge transfer** | Move an item's forge level onto a new item for the same slot (up to the new item's cap) for 25% of what that forge level cost. Always succeeds. |
 | **Dwarf gear** | Forges **30% cheaper** (the Dwarf "cheaper upgrades" bonus) |
 | **Discounts stack** | Dwarf gear, Kara's passive (−20%) and the Forgemaster Capstone (−50%) multiply: at most −72%. They lower gold only, never the odds. |
 | **No undo** | Each attempt is saved the moment it happens; reloading can't take back a failure ([`overworld.md`](overworld.md#8-saving)). |
@@ -523,7 +523,7 @@ Gems **drop from defeated monsters** (**2%** per kill; elites 8%; bosses 1 guara
 - Hob: *"Easy going in. Hard coming out."*
 
 ### Salvage
-Break an item at the smithy (or from the bag) into **gold** (20% of its shop price plus 30% of the gold spent forging it) and its **race material**. **Gems still inside are destroyed** with it; the game warns and offers to remove them first (normal removal rules).
+Break an item at the smithy (or from the bag) into **gold** (20% of its shop price plus 30% of what its current forge level cost) and its **race material**. **Gems still inside are destroyed** with it; the game warns and offers to remove them first (normal removal rules).
 
 ### Race materials
 Used for **Trust gifts** and **brewing**, so salvaging feeds friendships too.

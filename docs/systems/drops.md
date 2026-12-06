@@ -23,7 +23,7 @@ A **play day** in the model is what [`progression.md`](progression.md) assumes: 
 |---|---|---|
 | **Shadow nests** | ~4 nests: **~44 shadows + ~4 elites** | 9 nests per chapter, ~2.2 h per chapter. A nest is 3 waves of 3–5 shadows; the last wave has one **elite**. Cleared nests don't respawn. |
 | **Stray shadows** (night) | ~10 | Optional. Lure Incense brings more. |
-| **Bosses** | ~0.45 | One per chapter, first clear. Re-fights: once per in-game day (§3). |
+| **Bosses** | ~0.45 | One per chapter, first clear. Re-fights: once per in-game day (§2). |
 | **The Vigil, while playing** | ~180 waves, **18 boss waves** | +3 waves a minute in the background; every 10th wave is a boss |
 | **The Vigil, offline** | ~430 waves, **~43 boss waves** per night | 30% of the online rate, up to 8 h (16 h with VIP) |
 | **Shadow Rifts** (post-game) | ~120 kills, ~5 floor bosses | Tougher monsters, so fewer kills |
@@ -46,6 +46,8 @@ A **play day** in the model is what [`progression.md`](progression.md) assumes: 
 
 **First drop:** the first monster drop of the game is always a Common weapon.
 
+**Path weapons:** after Lio chooses a path (Ch 5 and Ch 12), the next monster drop is always a Common weapon **of that class**, so a new loadout is never stuck without one. Hob's smithy also always stocks a Common weapon of each of Lio's classes.
+
 **Scripted boss fights** (the Ch 12 draw, the Ch 18 and Ch 21 losses) count as first clears for drops when the scene ends. They can't be re-fought; they return on Night+.
 
 ---
@@ -66,7 +68,7 @@ A **play day** in the model is what [`progression.md`](progression.md) assumes: 
 ### Modifiers
 | Modifier | Effect |
 |---|---|
-| **Tier up** (elites 25%, Rift monsters 10%, Ithiel's Allied perk 10%) | After the roll, a chance to move up one rarity. Chances add up (an elite with Ithiel: 35%). |
+| **Tier up** (elites 25%, Rift monsters 10%, Ithiel's Allied perk 10%) | After the roll, a chance to move up one rarity. Chances add up (an elite with Ithiel: 35%). It never goes past the **highest rarity in that level's row** (no Legendary below level 30, no Mythic below 45). |
 | **Boss floor** | Anything below the floor becomes the floor: **Rare** for bosses of level 1–29, **Epic** for level 30+. Rift floor bosses: Epic. |
 | **+% item rarity** | Multiplies the chances of **Rare, Epic, Legendary and Mythic**; Common and Uncommon shrink to fit. Capped at **+100%**. |
 | **Night+ replays** | +25% item rarity on top of everything else, and item level = Lio's level + 2 |
@@ -173,13 +175,13 @@ Story path only (no farming, no item rarity bonus), using §1's kill model and t
 | 9 | 11 | ~145 | 40 | 34 | ~8 | **~1.6** |
 | **Story** | **60** | **~790** | **~185** | **~110** | **~16** | **~2.3** |
 
-About **13 gear drops per play day**, roughly a third of them auto-salvaged Commons. About **45 of the Rare-or-better drops are set pieces**.
+About **13 gear drops per play day** (from Ch 3, 15% of them pet gear), roughly a third of them auto-salvaged Commons. About **45 of the Rare-or-better drops are set pieces**.
 
 | Milestone | Chance |
 |---|---|
 | At least one Legendary by the end of Arc 5 | ~70% |
 | At least one Mythic by the end of the story | ~90% |
-| A full Mythic kit (8 slots) | Post-game goal: Rifts give about one Mythic every 6 hours |
+| A full Mythic kit (8 slots) | Post-game goal: Rifts give about one Mythic every 4 hours (before item rarity bonuses) |
 
 | Other drops over the story | |
 |---|---|
