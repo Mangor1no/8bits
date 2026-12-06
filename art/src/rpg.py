@@ -639,6 +639,8 @@ def _side(look, rank, p):
         if look.back_item:
             look.back_item(look, c, 'side', ox + lean, oy + bob, p)
         g(look.torso_side, 7 + lean, 18 - look.collar + bob)
+        if look.extras:
+            look.extras(look, c, 'side', ox + lean, oy + bob, p)
     else:
         g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
     # the lantern hangs on the far hip: hidden by the body in this view
@@ -710,6 +712,8 @@ def _back(look, rank, p):
         g(_hem(CAPE_BACK, rank), 6, 17 + bob)
     if _is_char(look):
         g(look.torso_back, 7, 18 - look.collar + bob)
+        if look.extras:
+            look.extras(look, c, 'up', ox, oy + bob, p)
     else:
         g(TORSO_BACK[rank], 7, 18 + bob)
     if _is_char(look) and look.offhand:
