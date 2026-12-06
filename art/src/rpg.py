@@ -317,7 +317,7 @@ class Pose(dict):
 
 
 DEFAULT = dict(bob=0, lean=0, legs=((0, 0), (0, 0)), swing=0, sword='ready', eyes='open', wave=0,
-               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None, hop=0, prev=None)
+               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None, hop=0, prev=None, off=None)
 
 # sword poses: (hand dx, dy from the shoulder, blade step, length) per view
 SWORD_POSES = {
@@ -400,7 +400,9 @@ def _front(look, rank, p):
             if ch == '.':
                 continue
             dx = dy = 0
-            if y >= 25 and 7 <= x <= 11 and not (y <= 29 and x <= 6):
+            if p.off and x <= 6 and 18 <= y <= 24:
+                dx, dy = (-1 if p.off[0] < 0 else 0), bob - (2 if p.off[0] < 0 else 1)
+            elif y >= 25 and 7 <= x <= 11 and not (y <= 29 and x <= 6):
                 dy = -lift_l
             elif y >= 25 and 12 <= x <= 18:
                 dy = -lift_r
@@ -494,7 +496,8 @@ def _side(look, rank, p):
         g(_hem(CAPE_SIDE, rank), 5 + lean, 18 + bob)
     # far arm (sleeve shade) and far leg
     sh_far = (ox + 10 + lean, oy + 19 + bob)
-    c.part(_limb(sh_far, (sh_far[0] - p.swing, sh_far[1] + 4), s['a'], _darken(s['a']),
+    far_hand = (sh_far[0] + p.off[0], sh_far[1] + p.off[1]) if p.off else (sh_far[0] - p.swing, sh_far[1] + 4)
+    c.part(_limb(sh_far, far_hand, s['a'], _darken(s['a']),
                  end='hand', end_col=_darken(s['g'], 0.15)))
     (fdx, flift), (ndx, nlift) = p.legs
 
@@ -575,8 +578,11 @@ def _back(look, rank, p):
             cells[q] = s['B'] if q[1] == ank[1] else s['N']
         c.part(cells)
     # free hand on the right (shield / bow / off-hand dagger go here)
-    c.part(_limb(sh_r, (sh_r[0] + (1 if p.swing < 0 else 0), sh_r[1] + 4 - (1 if p.swing < 0 else 0)),
-                 s['A'], s['a'], end='hand', end_col=s['g']))
+    if p.off:
+        off_hand = (sh_r[0] + (3 if p.off[0] < 0 else 2), sh_r[1] + max(1, 3 + p.off[1]))
+    else:
+        off_hand = (sh_r[0] + (1 if p.swing < 0 else 0), sh_r[1] + 4 - (1 if p.swing < 0 else 0))
+    c.part(_limb(sh_r, off_hand, s['A'], s['a'], end='hand', end_col=s['g']))
     if not p.sword or p.sword in ('ready', 'carry', 'down'):
         c.part(_limb(sh_l, (sh_l[0] - 1, sh_l[1] + 4 - (1 if p.swing > 0 else 0)), s['A'], s['a'],
                      end='hand', end_col=s['g']))
@@ -786,9 +792,14 @@ def _attack(i):
 # run attack (reference sheet): wind back, raise, sweep low, rise through with the gold trail,
 # blade high with the wide arc, follow through as the arc fades, back to running
 RUN_ATTACK_STEPS = [
-    dict(sword='ready'), dict(sword='r_back'), dict(sword='r_raised', bob=0, hop=0),
-    dict(sword='r_low', arc='r_low', bob=1, hop=0), dict(sword='r_rise', arc='r_rise', lean=3),
-    dict(sword='r_high', arc='r_high'), dict(sword='r_follow', arc='r_fade'), dict(sword='ready'),
+    dict(sword='ready'),
+    dict(sword='r_back', legs=((-2, 0), (3, 0)), off=(7, 1)),                       # step in, reach
+    dict(sword='r_raised', legs=((-1, 0), (1, 3)), off=(7, -1), bob=0, hop=1),       # knee up, gather
+    dict(sword='r_low', arc='r_low', legs=((-4, 0), (4, 0)), off=(-5, 1), bob=2, hop=0),   # wide lunge
+    dict(sword='r_rise', arc='r_rise', legs=((-4, 1), (4, 0)), off=(-6, -1), bob=1, hop=0, lean=3),
+    dict(sword='r_high', arc='r_high', legs=((-3, 3), (3, 0)), off=(-5, 2), bob=0, hop=0),  # back foot kicks up
+    dict(sword='r_follow', arc='r_fade', legs=((-1, 0), (2, 1)), off=(-3, 3), hop=0),
+    dict(sword='ready'),
 ]
 
 
