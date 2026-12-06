@@ -165,8 +165,7 @@ TORSO_BACK['Flickering'] = TORSO_BACK['Torch']
 TORSO_BACK['Keeper'] = TORSO_BACK['Beacon']
 TORSO_BACK['Wick'] = TORSO_BACK['default']
 
-# coat tails (Blaze, Beacon, Keeper): side tail hangs behind the legs, back panel over the legs
-COAT_SIDE = ["CCCc", "CCCc", "CCcc", "CCcc", "hhhh"]
+# coat back panel (Blaze, Beacon) over the top of the legs facing up; no tail in the side view
 COAT_BACK = ["CCCcCCCcCC", "CCcCCCcCCC", "hhhhhhhhhh"]   # short, so the legs and boots show
 # Keeper's cape, behind everything
 CAPE_SIDE = ["..KK", ".KKk", "KKKk", "KKkk", "KKkk", "KKkk", "KKkk", "Kkkk", "hhhh"]
@@ -370,83 +369,122 @@ def _no_hand_lantern(rows):
     return [''.join(r) for r in g]
 
 
+# blade directions in order of angle, to tilt the sword with the arm swing while running
+TILT = [(1, 0), (2, 1), (1, 1), (1, 2), (0, 1), (-1, 2), (-1, 1), (-2, 1), (-1, 0)]
+
+
+def _tilted(d, t):
+    """Turn blade step d by t notches (positive = clockwise on screen)."""
+    if not t:
+        return d
+    m = max(abs(d[0]), abs(d[1]))
+    a = math.atan2(d[1] / m, d[0] / m)
+    k = min(range(len(TILT)), key=lambda q: abs(math.atan2(TILT[q][1], TILT[q][0]) - a))
+    return TILT[max(0, min(len(TILT) - 1, k + t))]
+
+
+def _arm3(sh, hand, sleeve, hand_col, side):
+    """A 3 px front-view arm: light sleeve, a shaded inner edge, the hand at the end."""
+    cells = _limb(sh, hand, sleeve, _darken(sleeve))
+    for (x, y) in _line(sh, (hand[0], hand[1] - 1)):
+        cells.setdefault((x + (-1 if side < 0 else 2), y), sleeve)
+    for q in ((hand[0], hand[1]), (hand[0] + 1, hand[1]), (hand[0], hand[1] + 1), (hand[0] + 1, hand[1] + 1)):
+        cells[q] = hand_col
+    return cells
+
+
+def _swing_sign(p):
+    return (p.swing > 0) - (p.swing < 0)
+
+
 def _front(look, rank, p):
+    """Facing down. Head, torso and outfit come from hero3's front sprite; both arms are redrawn
+    as limbs and each leg moves as its own piece, so they swing and stride freely."""
     rows, pal, _ = _ranked_parts(look, rank)
     rows = _no_hand_lantern(rows)
+    g = [list(r) for r in rows]
     if p.eyes in ('blink', 'squeeze'):
-        rows = list(rows)
         for y in (10, 11, 12):
-            r = list(rows[y])
             for x in range(24):
-                if r[x] in 'lwdWEe':
-                    r[x] = 's'
-            rows[y] = ''.join(r)
-        r = list(rows[12])
+                if g[y][x] in 'lwdWEe':
+                    g[y][x] = 's'
         for x in (8, 9, 10, 13, 14, 15):
-            r[x] = 'l'
+            g[12][x] = 'l'
         if p.eyes == 'squeeze':
-            r11 = list(rows[11])
-            r11[8] = r11[15] = 'l'
-            r[8] = r[15] = 's'
-            rows[11] = ''.join(r11)
-        rows[12] = ''.join(r)
-    c = Canvas()
-    cells = {}
-    bob, lift_l, lift_r = p.bob, p.legs[0][1], p.legs[1][1]
-    sw = p.swing
-    sword_arm = p.sword not in ('ready', 'carry', 'down', None)
-    for y, row in enumerate(rows):
-        for x, ch in enumerate(row):
-            if ch == '.':
-                continue
-            dx = dy = 0
-            if p.off and x <= 6 and 18 <= y <= 24:
-                dx, dy = (-1 if p.off[0] < 0 else 0), bob - (2 if p.off[0] < 0 else 1)
-            elif y >= 25 and 7 <= x <= 11 and not (y <= 29 and x <= 6):
-                dy = -lift_l
-            elif y >= 25 and 12 <= x <= 18:
-                dy = -lift_r
-            elif y >= 23 and x <= 6:                  # free hand
-                dy = bob + (1 if sw > 0 else 0)
-                dx = -1 if sw > 1 else 0
-            elif 15 <= y <= 20 and x >= 19 and ch in 'Rrqo':   # scarf tail
-                dy = bob + (p.wave % 3 == 1) - (p.wave % 3 == 2) * 0
-                dx = 1 if p.flow else 0
-            elif y < 25:
-                dy = bob
-                if 17 <= x <= 20 and 18 <= y <= 24 and sw and not sword_arm:
-                    dy += 1 if sw < 0 else 0
-            if sword_arm and 17 <= x <= 21 and 18 <= y <= 24 and ch not in 'Rrq':
-                continue                              # the sword arm is redrawn below
-            if sword_arm and x == 16 and 18 <= y <= 24 and ch != '.':
-                ch = 'o' if ch not in 'Rrq' else ch
-            cells[(GX + x + dx, GY + y + dy)] = pal[ch]
-    if sword_arm and p.sword in ('raised', 'r_raised'):
-        (hdx, hdy), d, n = SWORD_POSES['down'][p.sword]
-        _sword(c, (GX + 17 + hdx, GY + 19 + bob + hdy), d, n)
-    c.raw(cells)
-    # the lantern on the right hip (viewer's left), swaying a little as he moves
-    c.part(_grid(LANTERN, pal, GX + 7 + (-1 if sw > 1 else 1 if sw < -1 else 0), GY + 23 + bob))
-    hand_col = pal.get('s')
+            g[11][8] = g[11][15] = 'l'
+            g[12][8] = g[12][15] = 's'
+    # sleeve colour, before the arms are taken out
     sleeve = None
     for ch in ('M', 'm', 'A', 'O', 'c', 't', 'i', 'F'):
         if ch in pal and any(ch in rows[y][17:20] for y in range(19, 23)):
             sleeve = pal[ch]
             break
     sleeve = sleeve or '#F2C450'
+    # take both arms out (the scarf tail stays); the torso edge gets its outline back
+    lo = 0
+    for y in range(18, 25):
+        for x in list(range(lo, 7)) + list(range(17, 22)):
+            if g[y][x] not in 'Rrq':
+                g[y][x] = '.'
+        for x in (7, 16):
+            if g[y][x] not in '.Rrq':
+                g[y][x] = 'o'
+    c = Canvas()
+    bob = p.bob
+    # legs: each one moves as a piece. Facing down, the leg in front comes toward the camera
+    # (lower on screen), the one behind goes away (higher), and a long stride spreads them.
+    def leg_shift(dx, lift, side):
+        spread = 1 if abs(dx) >= 3 else 0
+        return (side * spread, -lift + (1 if dx >= 2 else -1 if dx <= -2 else 0))
+    shifts = {'L': leg_shift(p.legs[0][0], p.legs[0][1], -1), 'R': leg_shift(p.legs[1][0], p.legs[1][1], 1)}
+    cells = {}
+    legs = {'L': {}, 'R': {}}
+    for y, row in enumerate(g):
+        for x, ch in enumerate(row):
+            if ch == '.':
+                continue
+            if y >= 25 and 6 <= x <= 17:
+                legs['L' if x <= 11 else 'R'][(x, y)] = pal[ch]
+                continue
+            dx = dy = 0
+            if 15 <= y <= 20 and x >= 19 and ch in 'Rrqo':   # scarf tail
+                dy = bob + (p.wave % 3 == 1)
+                dx = 1 if p.flow else 0
+            elif y < 25:
+                dy = bob
+            cells[(GX + x + dx, GY + y + dy)] = pal[ch]
+    for k, piece in legs.items():
+        sx, sy = shifts[k]
+        out = {(GX + x + sx, GY + y + sy): col for (x, y), col in piece.items()}
+        if sy > 0:      # stretch the top row down so the leg stays joined to the hip
+            for (x, y), col in piece.items():
+                if y == 25:
+                    for f in range(sy):
+                        out.setdefault((GX + x + sx, GY + 25 + f), col)
+        c.raw(out)
+    hand_col = pal.get('s')
     sh = (GX + 17, GY + 19 + bob)
-    if sword_arm:
-        (hdx, hdy), d, n = SWORD_POSES['down'][p.sword]
-        hand = (sh[0] + hdx, sh[1] + hdy)
-        arm = _limb(sh, hand, sleeve, _darken(sleeve), end='hand', end_col=hand_col)
-        if p.sword in ('raised', 'r_raised'):
-            c.part(arm)
-        else:
-            c.part(arm)
-            _sword(c, hand, d, n)
-    elif p.sword:
-        (hdx, hdy), d, n = SWORD_POSES['down'][p.sword]
-        _sword(c, (GX + 18, GY + 23 + bob + (1 if sw < 0 else 0)), d, n)
+    sw = _swing_sign(p)
+    (hdx, hdy), d, n = SWORD_POSES['down'][p.sword or 'down']
+    if p.sword in ('ready', 'carry', 'down', None):
+        hdy += sw                           # arm forward: hand comes toward the camera
+        d = _tilted(d, -sw)
+    hand = (sh[0] + hdx, sh[1] + hdy)
+    if p.sword in ('raised', 'r_raised'):
+        _sword(c, hand, d, n)
+    c.raw(cells)
+    # the lantern on the right hip (viewer's left), swaying a little as he moves
+    c.part(_grid(LANTERN, pal, GX + 7 - sw, GY + 23 + bob))
+    # off arm (viewer's left): swings against the sword arm; in attacks it reaches or is thrown back
+    osh = (GX + 6, GY + 19 + bob)
+    if p.off:
+        ohand = (osh[0] + (-3 if p.off[0] < 0 else 1), osh[1] + (1 if p.off[0] < 0 else 5) + min(0, p.off[1]))
+    else:
+        ohand = (osh[0] - 1 + (1 if sw > 0 else 0), osh[1] + 4 - sw)
+    c.part(_arm3(osh, ohand, sleeve, hand_col, -1))
+    c.part(_arm3(sh, hand, sleeve, hand_col, 1))
+    if p.sword not in ('raised', 'r_raised'):
+        _sword(c, hand, d, n)
     return c
 
 
@@ -513,8 +551,6 @@ def _side(look, rank, p):
         c.part(cells)
 
     leg(9, fdx, flift, s['p'], _darken(s['p']), s['N'], _darken(s['N']))
-    if rank in ('Blaze', 'Beacon', 'Keeper'):
-        g(_hem(COAT_SIDE, rank), 7 + lean // 2, 24 + bob)
     leg(12, ndx, nlift, s['P'], s['p'], s['B'], s['N'])
     sh = (ox + 13 + lean, oy + 19 + bob)
     (hdx, hdy), d, n = SWORD_POSES['right'][p.sword or 'ready']
