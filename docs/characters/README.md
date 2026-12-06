@@ -20,11 +20,24 @@
 | Pillar | Means | Avoid |
 |---|---|---|
 | **Real materials** | Wool, linen, leather, iron, timber, stone, fur, rope. Clothes are patched, armor is dented, cloaks are muddy at the hem. | Shiny anime armor, spotless costumes, modern cuts, neon. |
-| **Earthy base, warm light** | Muted browns, greens, greys and blues for the world. Saturated color is saved for **light**: lanterns, Beacons, magic. | Rainbow palettes, everything saturated at once. |
+| **Soft, warm color** | Soft, friendly, fairly saturated colors with 2–3 tones per material. The brightest, warmest pixels are still saved for **light**: lanterns, Beacons, magic. | Muddy browns everywhere; neon; pure black or pure white fills. |
 | **Light is the story** | Characters are lit by the lantern. Shadows are violet-black. Stages start dark and brighten. | Flat, evenly lit scenes. |
 | **Readable at small size** | Strong, simple silhouettes; one signature shape per character (Lio's scarf, Thorga's shield, Bramble's shell). | Busy details that turn to noise at 32 px. |
-| **Casual-friendly proportions** | Slightly large heads (about **1 : 3.5** head-to-body for humans) for expression, but not chibi. | Super-deformed chibi; realistic 1 : 7.5 proportions. |
+| **Cozy chibi proportions** | Big heads: on a 24 × 32 human the head is **15 rows**, the body 10, legs and shoes 7 (about **1 : 2**). Big low eyes, blush, no nose or mouth in the idle pose. | Realistic proportions; tiny heads; faces with too many features to read. |
 | **Every race looks like its home** | Materials and colors come from where they live (see §3). | Races that differ only by ear shape or skin color. |
+
+**Pixel style (locked with the hero sprite, [`art/concepts/hero-options.png`](../../art/concepts/hero-options.png)):** front-facing cozy chibi in the style of farm-life pixel RPGs. One near-black plum outline `#2B2230` around everything **and** on inside lines (arm against body, between the legs, the jerkin edge). Eyes are 3 × 2 px with a lash row above, a white catch-light on the outer side and the iris color below. Brows 2 rows above the lashes. Hair is big and drawn in clumps with light strands. Arms hang a little out from the body (an A-shape) and the feet stand apart.
+
+**The 24 × 32 human skeleton** (every human-size sprite starts from this):
+
+| Rows | Part |
+|---|---|
+| 0–14 | Head: hair top to chin. Brows row 8, lashes row 10, eyes rows 11–12. |
+| 15–17 | Neck, collar or scarf |
+| 18–24 | Body. Arms split from the body on row 19, widest on rows 21–22, hands on row 23. |
+| 25 | Hips |
+| 26–28 | Legs (2 px wide, 2 px apart) |
+| 29–31 | Shoes |
 
 **Reference tone:** classic high-fantasy films and illustrated folk tales: weathered travelers, stone halls, firelit taverns, misty forests. Take the *mood* and *material honesty*, not specific character designs.
 
@@ -57,13 +70,13 @@
 | Attack | 4–6 |
 | Hurt | 2 |
 | Skill / special | 6–8 |
-| Signature idle gag | 6–10 (e.g. Lio tripping on his scarf, Bramble's slow blink) |
+| Signature idle gag | 6–10 (e.g. Lio's scarf blowing into his face, Bramble's slow blink) |
 
 **Rules**
-- 1-pixel dark outline (not pure black: use the darkest shade of the character's own palette).
+- 1-pixel outline in plum-black `#2B2230` (never pure black), on the silhouette and on inside lines.
 - Light source from the **lantern** (front-left of Lio) in battle; top-left in portraits.
 - Dithering only for texture (wool, stone, fur), never for gradients on faces.
-- Max **16 colors per character sprite**, including outline and shading.
+- Max **32 colors per character sprite**, including outline, shading and the lantern.
 
 ---
 

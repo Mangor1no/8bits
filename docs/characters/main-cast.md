@@ -13,38 +13,44 @@
 | **First appears** | Arc 1, Ch 1 |
 | **Personality** | Earnest, kind, nervous rambler ("Okay. Okay okay okay."), braver than he thinks |
 | **Wants / needs** | To prove he's worthy of the family name / to accept he doesn't have to be Aldric, and let others help |
-| **Signature shape** | Small figure + **long red scarf** trailing on the ground + lantern glow at his hip |
+| **Signature shape** | Small figure + **red scarf** wrapped high, its end always flying out to the side + lantern glow at his hip |
 
 **Backstory.** Raised by Grandma Mae while his parents trade in the capital. Swept the bakery, burned every cake he ever made, grew up under the statue of a great-grandfather everyone says he looks like. The lantern chooses him on his 16th birthday.
 
 **Appearance.** Scrawny, a little short for his age. Messy chestnut hair that sticks up at the back. Freckles. Big, earnest blue eyes. Usually has flour or soot on him somewhere.
 
-**Base outfit (Arc 1).** Undyed linen shirt with rolled sleeves, brown wool vest with mismatched buttons, patched grey trousers, scuffed boots a size too big. The **red scarf** (Elise's), wrapped twice and still dragging. The plain old sword from the flour cupboard. The family lantern on his belt.
+**Base outfit (Arc 1): the lamplighter.** A mustard-yellow wool tunic, a short leather jerkin with a satchel strap across the chest, moss-green trousers, red-and-cream striped socks, scuffed brown boots a size too big. It's the old village lamplighter's kit from Mae's attic, so it fits like a hand-me-down. The **red scarf** (Elise's), wrapped twice, one end always flying out. The plain old sword from the flour cupboard. The family lantern in his left hand.
 
-**Palette.**
+**Palette** (from the sprite, [`art/src/hero3.py`](../../art/src/hero3.py)).
 | Use | Hex |
 |---|---|
-| Hair | `#6E4C30` / `#4A3222` |
-| Skin | `#E2B48C` / `#C08860` |
-| Shirt / vest | `#D8CBB0` / `#6E4C30` |
-| Trousers | `#5E6673` |
-| **Scarf** | `#9C2A2A` / `#5C1A1A` |
+| Outline (all of it, inside lines too) | `#2B2230` |
+| Hair | `#B8804E` / `#8C5634` / `#5E3624` |
+| Skin / blush | `#FFD2B6` / `#F2AA8E` / `#F7948A` |
+| **Eyes** (blue) | `#62B4F0` / `#2E64B4` / `#22304E` |
+| Tunic (mustard) | `#F8DC8A` / `#F2C450` / `#D4A030` |
+| Jerkin / strap | `#8A5A3A` / `#5A3A24` |
+| Trousers (moss) | `#5E8A50` / `#43663C` |
+| **Scarf** | `#EE6A58` / `#C23A34` / `#7E2228` |
+| Lantern light | `#FFF8D0` / `#FFD966` / `#F29A3A` |
 
 **Outfit evolution (each race adds one piece — the story's theme, worn on his body).**
 
 | Rank (arc) | New piece | From |
 |---|---|---|
 | Wick (1) | Base village clothes. *(The weapon on his sprite is always whatever is equipped.)* | Wickhaven |
-| Spark (2) | Woven beastkin **travel cloak** in hearth orange, bead on the scarf's end | Beastkin |
-| Flame (3) | **Shell clasp** on the cloak, teal sash | Merfolk |
+| Spark (2) | Woven beastkin **travel cloak** in hearth orange (hangs behind, shows past the arms), bead on the scarf's end | Beastkin |
+| Flame (3) | **Shell clasp** on the cloak, sea-teal sash at the waist | Merfolk |
 | Blaze (4) | **White wolf-fur mantle** over the shoulders | Orcs |
-| Torch (5) | Riveted dwarf pauldron, soot on the sleeves | Dwarves |
-| *Flickering (6–7)* | Same outfit, palette desaturated; lantern glow weak | — |
-| Beacon (8) | **White-and-gold Keeper's coat**, silver leaf pin | Elves + all |
-| Keeper (9) | Full Keeper's coat with **trim in all six Beacon colors**. The red scarf stays. | All six |
+| Torch (5) | Riveted dwarf pauldron on the right shoulder, soot on the sleeves and a smudge on the cheek | Dwarves |
+| *Flickering (6–7)* | Same outfit, palette desaturated (skin and eyes fade less); lantern glow small and dim | — |
+| Beacon (8) | **White-and-gold Keeper's coat** to the knee, white cape with a gold hem, silver leaf pin, pale trousers, gold boots | Elves + all |
+| Keeper (9) | Full Keeper's coat with **trim in all six Beacon colors** down the front, on the cuffs and around the hem. The red scarf stays. | All six |
+
+Concept sheet: [`art/concepts/hero-ranks.png`](../../art/concepts/hero-ranks.png).
 
 **Sprite notes.**
-- Idle: breathes, adjusts the scarf. **Signature gag:** occasionally trips on the scarf. Frequency drops each rank (Wick: often → Keeper: almost never, but it still happens once in a long while).
+- Idle: breathes, the scarf end flutters. **Signature gag:** the scarf end blows into his face or tangles round his feet, and he trips. Frequency drops each rank (Wick: often → Keeper: almost never, but it still happens once in a long while).
 - Attack: depends on class (six weapon and stance sets, see [`../systems/hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)); Flare Slash always leaves a gold arc.
 - Lantern glow radius grows with rank.
 
@@ -59,7 +65,8 @@ At the start of a new save the player picks a **look** (Male or Female) and type
 | **Default name** | Lio | Lia |
 | **Pronouns in the script** | he / him / his | she / her / her |
 | **Kin words** | grandson, great-grandson, boy | granddaughter, great-granddaughter, girl |
-| **Hair** | Messy chestnut, sticks up at the back | Messy chestnut in a short, stubby ponytail that sticks up at the back anyway |
+| **Hair** | Short, messy chestnut with a cowlick on top; ears and sideburns show | Long chestnut hair past the shoulders, a small tuft on top tied with a red band that sticks up anyway |
+| **Face** | Thicker brows | Softer brows, longer lashes |
 | **Shared** | Freckles, big blue eyes (Aldric's), flour or soot somewhere, the red scarf, every outfit piece on the rank table, every class animation | |
 
 **Name rules.**
@@ -75,7 +82,7 @@ At the start of a new save the player picks a **look** (Male or Female) and type
 | **Per save** | Each of the 5 save slots has its own hero, name and look. A Legacy start asks again. |
 | **Long names** | Anywhere space is tight (HUD nameplate, notification titles, the banner) the text shrinks to fit; the name is never cut. |
 
-**Art cost of the second look.** The battle and overworld bodies, the outfits per rank and all six class animation sets are **shared**. The head and hair sit on their own layer, so the Female look adds: one head/hair layer per rank (battle 24 × 32 and overworld 16 × 24), one set of **6 dialogue portraits**, and its own versions of the few story-only sprites of the hero (the shadow hero in Ch 5 and Ch 22, the older black-armored hero in Ch 26, the comic panels that show the hero's face).
+**Art cost of the second look.** The battle and overworld bodies, the outfits per rank and all six class animation sets are **shared**. The head and hair sit on their own layer, so the Female look adds: one head/hair layer per rank (battle 24 × 32 and overworld 16 × 24) plus a back-hair layer behind the shoulders, one set of **6 dialogue portraits**, and its own versions of the few story-only sprites of the hero (the shadow hero in Ch 5 and Ch 22, the older black-armored hero in Ch 26, the comic panels that show the hero's face).
 
 **Why it fits the story.** Mae's first gift is Elise's scarf: *"You remind me of her."* Everyone else says the hero looks like *him*, the statue. Both are true for either look; the hero's eyes are Aldric's (Ithiel: *"You have his eyes"*). The story is about a family name and a lantern, never about being a grandson or a granddaughter, and no character is a love interest, so no scene changes.
 

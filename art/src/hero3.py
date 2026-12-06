@@ -207,3 +207,146 @@ def hero(look='male', outfit='A'):
         r[16] = 'w'                     # flour on the cheek
         rows[13] = ''.join(r)
     return grid(rows, pal, glows=[(4.5, 27, 6, '#FFC850', 0.45)])
+
+
+# ---------------------------------------------------------------------------
+# Rank outfits. Lamplighter (outfit B) is the base; each race adds one piece.
+# A layer is {row: {col: pixels}}. 'under' only paints transparent pixels
+# (it sits behind the body); 'over' paints on top. '_' skips a pixel.
+# ---------------------------------------------------------------------------
+
+def paint(rows, layer, mode='over'):
+    out = list(rows)
+    for y, d in layer.items():
+        r = list(out[y])
+        for x0, px in d.items():
+            for i, ch in enumerate(px):
+                x = x0 + i
+                if ch == '_' or not 0 <= x < 24:
+                    continue
+                if mode == 'over' or r[x] == '.':
+                    r[x] = ch
+        out[y] = ''.join(r)
+    return out
+
+
+RANK_PAL = {
+    # travel cloak, hearth orange (beastkin)
+    'c': '#F08A40', 'C': '#F8B060', 'n': '#B4542A',
+    # sea-teal sash and shell clasp (merfolk)
+    't': '#46C0B0', 'U': '#2A8A82', 'S': '#FFD8CC', 'K': '#EE8E8A',
+    # white wolf fur (orcs)
+    'F': '#FBFAF6', 'G': '#D6D2DE', 'J': '#9E9AAE',
+    # riveted iron and soot (dwarves)
+    'A': '#B4BCC8', 'a': '#6E7686', 'Q': '#F2F4F8', 'D': '#4A4048',
+    # Keeper's coat
+    'O': '#FFFCF4', 'X': '#DCD4C4', '1': '#FFD45A', '2': '#C8962A', '3': '#E6EEF6',
+    # the six Beacon colors for the Keeper trim
+    '4': '#E07A3A', '5': '#3FA7A0', '6': '#7FC8E8', '7': '#D4502E', '8': '#C9D3DC',
+}
+
+CLOAK = {
+    17: {3: 'ocC', 19: 'Cco'},
+    18: {2: 'ocCc', 19: 'cCco'},
+    19: {1: 'ocCcc', 19: 'ccCco'},
+    20: {1: 'occc', 19: 'cccco'},
+    21: {1: 'occ', 21: 'cco'},
+    22: {1: 'ocn', 21: 'nco'},
+    23: {1: 'ocnn', 19: 'nnco'},
+    24: {1: 'onnnn', 18: 'nnnno'},
+    25: {1: 'oo', 18: 'ooooo'},
+}
+SCARF_BEAD = {18: {22: 'C'}}
+
+SHELL_SASH = {
+    18: {6: 'SK'},
+    22: {8: 'ttttUtt'},
+    23: {13: 'tU'},
+    24: {13: 'Uo'},
+}
+
+FUR_MANTLE = {
+    18: {3: 'oFFGF', 15: 'FGFF'},
+    19: {2: 'oFGFFGo', 14: 'oGFFGo'},
+    20: {2: 'oGFGo', 17: 'oGFGo'},
+}
+
+PAULDRON = {
+    18: {2: 'oaAAQo'},
+    19: {1: 'oAQAAAo'},
+    20: {1: 'oaaaaao'},
+    21: {2: 'ooooo'},
+}
+SOOT = {21: {18: 'D'}, 22: {17: 'D', 19: 'D'}, 23: {5: 'D'}, 13: {6: 'D'}}
+
+COAT = [
+    R({5: 'oOOORqX1O3OOXo', 19: 'rqqo'}),
+    R({5: 'oOOoRqX1OOoOXo', 20: 'oqo'}),
+    R({4: 'oOOXoRqX1OOoOOXo', 21: 'qo'}),
+    R({3: 'oOOXoOOOX1OOOoOOXo'}),
+    R({3: 'o111oXOOX1OOXo111o'}),
+    R({4: 'ossoOOOX1OOOosso'}),
+    R({5: 'oL', 7: 'oOOOX1OOOo'}),
+    R({2: 'oLLLo', 6: 'oOOOOX1OOOOo'}),
+    R({2: 'oyYyo', 6: 'o1111oo1111o'}),
+    R({2: 'oYzyo', 6: 'oooooo', 12: 'oooooo'}),
+    R({2: 'ozzzo', 7: 'opPo', 13: 'opPo'}),
+    R({3: 'oLo', 7: 'oooo', 13: 'oooo'}),
+    R({7: 'oBNo', 13: 'oBNo'}),
+    R({8: 'oo', 14: 'oo'}),
+]
+COAT_PAL = {'p': '#C9D3DC', 'P': '#8C95A3', 'B': '#C8962A', 'N': '#8A6420'}
+
+# Keeper: the front trim and the hem cycle through all six Beacon colors.
+KEEPER_TRIM = {
+    18: {12: '1'}, 19: {12: '4'}, 20: {12: '5'}, 21: {12: '6'},
+    22: {4: '456', 12: '7', 17: '678'}, 23: {12: '8'}, 24: {12: '1'}, 25: {12: '4'},
+    26: {7: '4567', 13: '5678'},
+}
+
+RANKS = ['Wick', 'Spark', 'Flame', 'Blaze', 'Torch', 'Flickering', 'Beacon', 'Keeper']
+GLOW = {'Wick': 5, 'Spark': 5.5, 'Flame': 6, 'Blaze': 6.5, 'Torch': 7,
+        'Flickering': 3, 'Beacon': 8.5, 'Keeper': 10}
+
+
+def ranked(look='male', rank='Wick'):
+    """The hero in the rank's outfit (lamplighter base + one piece per race)."""
+    body, opal = BODIES['B']
+    pal = dict(BASE)
+    pal.update(opal)
+    pal.update(RANK_PAL)
+    head = (HEAD_F + SCARF_F) if look == 'female' else (HEAD_M + SCARF)
+    i = RANKS.index(rank)
+    if rank in ('Beacon', 'Keeper'):
+        rows = list(head) + COAT
+        pal.update(COAT_PAL)
+    else:
+        rows = list(head) + list(body)
+    if look == 'female':
+        rows = long_hair(rows)
+    if rank not in ('Beacon', 'Keeper'):
+        if i >= 1:
+            rows = paint(rows, CLOAK, 'under')
+            rows = paint(rows, SCARF_BEAD)
+        if i >= 2:
+            rows = paint(rows, SHELL_SASH)
+        if i >= 3:
+            rows = paint(rows, FUR_MANTLE)
+        if i >= 4:
+            rows = paint(rows, PAULDRON)
+            rows = paint(rows, SOOT)
+    else:
+        cape = {y: {x: px.translate(str.maketrans('cCn', 'OO1')) for x, px in d.items()}
+                for y, d in CLOAK.items()}
+        rows = paint(rows, cape, 'under')
+        if rank == 'Keeper':
+            rows = paint(rows, KEEPER_TRIM)
+    glow_col, glow_a = '#FFC850', 0.45
+    if rank == 'Flickering':
+        from px import desat, mix
+        keep = set('skxfwWdEe')         # skin and eyes fade less
+        pal = {k: (desat(v, 0.25) if k in keep else desat(mix(v, '#5A5470', 0.25), 0.55))
+               for k, v in pal.items()}
+        pal['o'] = BASE['o']
+        glow_col, glow_a = '#C8A870', 0.25
+    return grid(rows, pal, glows=[(4.5, 27, GLOW[rank], glow_col, glow_a)])
