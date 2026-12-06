@@ -3,7 +3,7 @@
 > Supporting characters get a **64 × 64 portrait with 4 expressions** (neutral, happy, sad, signature) and a village or story-scene sprite. Battle sprites only where noted.
 > Each one **changes on screen** as the story moves; the "Changes" line is how the village shows the story without words.
 >
-> **Village sprites (drawn so far: Wickhaven, Mossback Hills).** Same 64 × 56 frames and anchor as the hero, drawn like Wren: a hand-drawn face and hair, an outfit with its own accents, a prop in hand. Each has **idle (10), walk (8) and talk (6)** in 4 directions; talking opens the mouth and gestures with the free hand. Sheets: `art/sprites/npc/`, previews: `art/concepts/npc/` (`lineup-<region>.png` shows everyone in a region).
+> **Village sprites (drawn so far: Wickhaven, Mossback Hills, Saltmere).** Same 64 × 56 frames and anchor as the hero, drawn like Wren: a hand-drawn face and hair, an outfit with its own accents, a prop in hand. Each has **idle (10), walk (8) and talk (6)** in 4 directions; talking opens the mouth and gestures with the free hand. Sheets: `art/sprites/npc/`, previews: `art/concepts/npc/` (`lineup-<region>.png` shows everyone in a region).
 > Creatures are drawn at the same chibi scale, a little bigger than the sizes below: **Flick** about 14 × 19 (floats, flickers, sparks trail when he moves), **Biscuit** about 22 × 20 (trots, barks, pants), **Truffle** about 18 × 15 (trots, oinks; his eyes don't agree on where to look). **Sal** sits in her barrel under a striped awning with a basket of bread (the wheels turn when she rolls, the water sloshes when she stops). **Old Mother Oak** has her own 96 × 80 frame, anchor (48, 74), one direction, idle (8) and talk (6).
 
 ---
@@ -228,6 +228,17 @@ Wolf-folk (tall, lean, grey/brown), fox-folk (small, quick, rust-red), bear-folk
 
 ### The caravan crew
 Humans and merfolk in matching **patched blue company jackets** (`#4B6A94`). Merfolk ride in water-barrel carts. Shadow form: The Lost Caravan.
+
+### Saltmere sprites
+**`art/src/saltmere.py`.** Merfolk who can't walk ride in a vehicle: the upper body is the normal walking sprite cut at the waist and seated in the vehicle, which rolls on wheels and sloshes (`beasts.Rider`, the same rig as Sal's barrel).
+
+| Sprite | Look |
+|---|---|
+| **Harbormaster Dunn** | Red knit cap with a bobble, red face, grizzled ginger beard, navy pea coat with two rows of brass buttons, rope belt, brass spyglass. Stocky. |
+| **Caravan Driver** | Human. Brown peaked felt cap, mustard scarf, patched blue company jacket, lantern on a pole. |
+| **Teacher Maris** | Grey braid with pearls, pale blue-green skin, sea-glass spectacles, ear fins, kelp shawl with the folded white flag. Rides a green-banded water barrel. |
+| **Queen Nerissa** | Tall coral crown, dark kelp hair, deep-teal scales, pearl-trimmed gown. Rides a scallop-shell carriage with a pearl lip and gilded wheels. |
+| **Caravan Merfolk** | Red bandana, blue company jacket, rope. Rides a blue company barrel with the caravan's wave sign. |
 
 ---
 

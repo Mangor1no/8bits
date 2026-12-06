@@ -606,8 +606,9 @@ OAK_ = {'O': '#9A6A42', 'o': '#7A5232', 'D': '#5A3C24', 'b': '#D89A48', 'B': '#B
         'h': '#4A3222', 'H': '#6A4A30'}
 
 
-def _barrel_front(c, x0, x1, top, bottom, slosh, view):
+def _barrel_front(c, x0, x1, top, bottom, slosh, view, pal=None):
     """Staves, two brass bands, the lip; viewed from the front or back."""
+    OAK_ = pal or globals()['OAK_']
     cells = {}
     mid = (top + bottom) / 2
     for y in range(top, bottom + 1):
@@ -714,36 +715,53 @@ def _sal_layers(view, action, i, top, bob):
     return back.px, front.px
 
 
-def _sal_frames(b, action, direction):
-    """Her upper body comes from npc.frames (already facing `direction`), lifted into the
-    barrel; the barrel and awning are drawn facing right and mirrored for left."""
+class Rider:
+    """Someone seated in or on something: their upper body comes from npc.frames (already facing
+    the direction), lifted by `lift` and cut at row `cut`; `layers(view, action, i, top, bob)`
+    returns the vehicle's cells behind and in front of them, drawn facing right (mirrored for
+    left). `extra(view, action, i, top)` adds loose pixels (splashes, snow)."""
+
+    def __init__(self, char, layers, lift, cut, rx=14, bounce=None, extra=None, walk_src='idle'):
+        self.char, self.layers, self.lift, self.cut, self.rx = char, layers, lift, cut, rx
+        self.bounce = bounce or (lambda action, i: 1 if action == 'walk' and i % 4 in (1, 2) else 0)
+        self.extra, self.walk_src = extra, walk_src
+
+
+def ride_frames(b, action, direction):
     n = dict(b.actions)[action]
-    ch = _sal_cached()
-    src = npc.frames(ch, 'idle' if action == 'walk' else action, direction)
+    r = b.rider
+    ch = r.char() if callable(r.char) else r.char
+    src = npc.frames(ch, r.walk_src if action == 'walk' else action, direction)
     out_frames = []
     for i in range(n):
-        roll = action == 'walk'
-        bob = 1 if roll and i % 4 in (1, 2) else 0
-        top = RIM - bob
+        bob = r.bounce(action, i)
+        top = r.cut - r.lift - bob
         view = 'right' if direction == 'left' else direction
-        back, front = _sal_layers(view, action, i, top, bob)
-        her = {(x, y - SAL_LIFT - bob): col for (x, y), col in src[i % len(src)].items()
-               if col != SHADOW and y < SAL_CUT}
+        back, front = r.layers(view, action, i, top, bob)
+        body = {(x, y - r.lift - bob): col for (x, y), col in src[i % len(src)].items()
+                if col != SHADOW and y < r.cut}
         fx = (lambda q: (2 * AX - 1 - q[0], q[1])) if direction == 'left' else (lambda q: q)
         px = {fx(k): _rgba(v) for k, v in back.items()}
-        px.update(her)
+        px.update(body)
         px.update({fx(k): _rgba(v) for k, v in front.items()})
-        if action == 'idle' and i in (2, 3):                 # the water sloshes over the lip
-            px[fx((AX + 4 + i, top - 3 - (i - 2) * 2))] = _rgba(OAK_['W'])
-        if roll and i % 4 == 3:
-            px[fx((AX - 14, AY - 6))] = _rgba(OAK_['W'])
+        if r.extra:
+            px.update({fx(k): _rgba(v) for k, v in r.extra(view, action, i, top).items()})
         out = {}
-        _ellipse_shadow(out, AX, AY, 14, 2.4)
+        _ellipse_shadow(out, AX, AY, r.rx, 2.4)
         for (x, y), c in px.items():
             if 0 <= x < W and 0 <= y < H:
                 out[(x, y)] = c
         out_frames.append(out)
     return out_frames
+
+
+def _sal_extra(view, action, i, top):
+    px = {}
+    if action == 'idle' and i in (2, 3):                     # the water sloshes over the lip
+        px[(AX + 4 + i, top - 3 - (i - 2) * 2)] = OAK_['W']
+    if action == 'walk' and i % 4 == 3:
+        px[(AX - 14, AY - 6)] = OAK_['W']
+    return px
 
 
 # ---------------------------------------------------------------------------
@@ -960,8 +978,8 @@ def _oak(view, action, i):
 
 
 def frames(b, action, direction):
-    if b.name == 'Sal':
-        return _sal_frames(b, action, direction)
+    if getattr(b, 'rider', None):
+        return ride_frames(b, action, direction)
     return _frames(b, action, direction)
 
 
@@ -969,6 +987,7 @@ FLICK_B = Beast('Flick', _flick, [('idle', 8), ('walk', 8), ('talk', 6)])
 BISCUIT = Beast('Biscuit', _biscuit, [('idle', 8), ('walk', 8), ('talk', 6)])
 TRUFFLE = Beast('Truffle', _truffle, [('idle', 8), ('walk', 8), ('talk', 6)])
 SAL_B = Beast('Sal', None, [('idle', 10), ('walk', 8), ('talk', 6)])
+SAL_B.rider = Rider(_sal_cached, _sal_layers, SAL_LIFT, SAL_CUT, extra=_sal_extra)
 OAK = Beast('Old Mother Oak', _oak, [('idle', 8), ('talk', 6)], dirs=('down',), size=(OW, OH),
             anchor=(OAX, OAY))
 BEASTS = [FLICK_B, BISCUIT, TRUFFLE, SAL_B, OAK]

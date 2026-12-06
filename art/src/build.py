@@ -24,6 +24,7 @@ import crew
 import npc
 import beasts
 import mossback
+import saltmere
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
 LOOKS = ['male', 'female']
@@ -159,9 +160,10 @@ def npc_assets():
     per action (idle, walk, talk), and concepts/npc/<name>.gif (rows: directions, columns: actions).
     Old Mother Oak is one direction (idle, talk) on 96 x 80 frames."""
     people = [(ch.name, npc.NPC_ACTIONS, list(DIRS), (W, H), lambda a, d, ch=ch: npc.frames(ch, a, d), image)
-              for ch in npc.PEOPLE + mossback.PEOPLE]
+              for ch in [p for ps, _ in REGIONS.values() for p in ps]]
+    all_beasts = list(beasts.BEASTS) + [b for _, bs in REGIONS.values() for b in bs if b not in beasts.BEASTS]
     creatures = [(b.name, b.actions, b.dirs, b.size, lambda a, d, b=b: beasts.frames(b, a, d),
-                  lambda cells, b=b: beasts.image(cells, b.size)) for b in beasts.BEASTS]
+                  lambda cells, b=b: beasts.image(cells, b.size)) for b in all_beasts]
     for name, actions, dirs, (w, h), fr, img_of in people + creatures:
         acts = [(a[0], a[1]) for a in actions]
         cols = max(n for _, n in acts)
@@ -182,6 +184,7 @@ def npc_assets():
 REGIONS = {
     'wickhaven': (npc.PEOPLE, [beasts.FLICK_B, beasts.BISCUIT, beasts.SAL_B, beasts.OAK]),
     'mossback': (mossback.PEOPLE, [beasts.TRUFFLE]),
+    'saltmere': (saltmere.PEOPLE, saltmere.RIDERS),
 }
 
 
