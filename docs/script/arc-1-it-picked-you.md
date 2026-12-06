@@ -34,8 +34,8 @@
 `[SHOW]` A long paper banner on the kitchen table, a paint pot, a brush. Painted so far: *"HAPPY 16TH, "*
 
 1. **Who's turning sixteen?** Two pictures of the hero, Male and Female, both in the red scarf. The player taps one; they can switch back and forth before going on.
-2. **The name.** The brush waits at the end of the banner. The player types a name; it's already filled in with **Lio** or **Lia**, and a die button suggests others. Name rules: [`main-cast.md`](../characters/main-cast.md#the-players-hero).
-3. **Paint it.** The brush paints the name in wobbly red letters and adds a "!". The **second letter dries upside down.** Nobody fixes it.
+2. **The name.** The brush waits at the end of the banner. The player types a name (letters a–z, up to 20); it's already filled in with **Lio** or **Lia**, and a die button suggests others. Name and look are settled for the whole save. Name rules: [`main-cast.md`](../characters/main-cast.md#the-players-hero).
+3. **Paint it.** The brush paints the name in wobbly red letters and adds a "!". The **second letter dries upside down** (the only letter, for a one-letter name). Nobody fixes it.
 
 `[SHOW]` The candle goes out. Morning.
 

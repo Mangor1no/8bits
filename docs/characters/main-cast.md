@@ -67,12 +67,12 @@ At the start of a new save the player picks a **look** (Male or Female) and type
 | Rule | Detail |
 |---|---|
 | **Where** | The birthday banner at the start of a new save ([Arc 1](../script/arc-1-it-picked-you.md#new-game--the-banner-before-the-first-comic-no-words)) |
-| **Length** | 2–10 characters, so it fits speech bubbles, the HUD and push notifications |
-| **Characters** | Letters (accented Latin letters included), plus at most one space, hyphen or apostrophe between letters. The first letter is capitalized automatically. |
-| **Filter** | A word list on the device (no network needed). A blocked name gets Flick: *"Let's not put that on a birthday banner."* |
-| **Cast names** | The names of the main cast (Aldric, Flick, Mae, Wren…) are refused, so no scene gets confusing: *"Taken. Trust me, it'd get weird."* |
-| **Changing it later** | The **mirror in Mae's cottage**, free, any time outside a fight. Changes the name, the look, or both. The banner in the kitchen repaints itself. |
+| **Length** | 1–20 characters |
+| **Characters** | Letters **a–z only** (upper or lower case). No spaces, digits, accents or symbols. Shown exactly as typed. |
+| **Filter** | **None.** The name is the player's; any a–z name is accepted. |
+| **Settled once set** | The name and look **can't be changed** in that save. To use a different name or look, start a **new game** (a new save slot, or a Legacy start). |
 | **Per save** | Each of the 5 save slots has its own hero, name and look. A Legacy start asks again. |
+| **Long names** | Anywhere space is tight (HUD nameplate, notification titles, the banner) the text shrinks to fit; the name is never cut. |
 
 **Art cost of the second look.** The battle and overworld bodies, the outfits per rank and all six class animation sets are **shared**. The head and hair sit on their own layer, so the Female look adds: one head/hair layer per rank (battle 24 × 32 and overworld 16 × 24), one set of **6 dialogue portraits**, and its own versions of the few story-only sprites of the hero (the shadow hero in Ch 5 and Ch 22, the older black-armored hero in Ch 26, the comic panels that show the hero's face).
 

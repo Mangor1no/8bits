@@ -98,7 +98,7 @@ The player names the hero and picks **Male** or **Female** ([`main-cast.md`](../
 - **Stage directions** (`[SHOW]`, panels) and design docs say "Lio" and "he" for short. Art draws both looks for every one of them.
 - **Write lines that don't need a token.** Other characters call the hero by name, "kid", "Keeper" or "dear". A token is the fallback, not the habit.
 - **No line, scene or relationship changes with the look.** No romance, no "be a man", no jokes about either.
-- **Names in lines:** a name can be 2–10 letters, so a line with `{Name}` keeps room for 10 (the bubble limit above still holds).
+- **Names in lines:** a name can be up to 20 letters, so a line with `{Name}` keeps room for 20 and still fits two lines of a bubble.
 
 ## Dialogue style: natural and fun
 

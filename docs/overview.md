@@ -16,7 +16,7 @@
 |---|---|
 | Genre | Exploration RPG with auto-battle and an idle layer (idle side inspired by Legend of Mushroom, Forge Master, Capybara Go!, Super Snail; exploration by Pokémon and Stardew Valley) |
 | Controls | Player moves Lio in the overworld (tap-to-move or floating joystick) and talks to NPCs. **Battles are fully autopilot**; the player's skill is in building Lio. |
-| Hero | The player **names the hero** and picks **Male or Female** on a new save (defaults Lio / Lia). Same story, lines and outfits for both; changeable at Mae's mirror. Docs say "Lio" for short. See [`characters/main-cast.md`](characters/main-cast.md#the-players-hero). |
+| Hero | The player **names the hero** and picks **Male or Female** on a new save (defaults Lio / Lia). Same story, lines and outfits for both. Name (a–z, up to 20 letters, no filter) and look are settled for that save; a new game is the only way to change them. Docs say "Lio" for short. See [`characters/main-cast.md`](characters/main-cast.md#the-players-hero). |
 | Builds | Six classes (Knight, Breaker, Assassin, Archer, Mage, Artificer). Mastery points for **two classes per save**, no respec; new builds = new save. Race Trust boosts the classes tied to that race. |
 | Saving | At lantern posts. 5 free save slots. A **Legacy** start (skip seen cutscenes, +XP) after finishing the story. |
 | Time | In-game day/night clock (24 real minutes per day). |
