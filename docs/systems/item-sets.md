@@ -33,6 +33,7 @@ Every class follows the same pattern, so players always know where to look.
 **Long Night sets** come from memories of the last Long Night, 70 years ago: the gear of the people who fought it, Human-made, because in those days no one else was asked.
 
 ### Drops and bad luck
+- **How often:** when a drop is **Rare or better** and a set can drop there, 15% of the time it's a set piece (about 45 set pieces over the story; see [`drops.md`](drops.md#4-what-the-drop-is)).
 - **Drop weighting:** before Ch 12, 70% of set drops belong to the first class and 30% to other classes (Flick: *"Ooh, a bow. Just saying."*). After Ch 12, 85% belong to the two chosen classes.
 - **Missing pieces:** shops sell **any missing piece of a set you've already found one piece of**, for gold: race traders (their race's sets), Hob's smithy (Training and Long Night sets), Kara's forge (Night sets). Bought pieces come at the shop's level. No set is ever luck-only.
 - **Set Ledger:** a page in Flick's Ledger shows every set, found pieces and silhouettes for missing ones.

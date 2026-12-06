@@ -71,6 +71,7 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 - [`systems/class-paths.md`](systems/class-paths.md) — full node-by-node skill branches for all six classes
 - [`systems/items.md`](systems/items.md) — hero items: slots, weapon and armor bases, rarity, affixes, 60 Storied items, drop sources, item level, forging and gems
 - [`systems/item-sets.md`](systems/item-sets.md) — 36 class item sets (6 per class) with 2- and 4-piece bonuses
+- [`systems/drops.md`](systems/drops.md) — every drop chance in one place: kill model, gear drop rates, rarity by monster level, set pieces, gems, eggs, diamonds, expected results per arc
 - [`systems/economy.md`](systems/economy.md) — the two currencies (gold and diamonds), gold sources and sinks, diamond drop rates, diamond packs, Radiant gear at Marlo's Glimmer Cart
 - [`systems/consumables-and-quest-items.md`](systems/consumables-and-quest-items.md) — potions (belt, tonics, brews), brewing, quest items and keepsakes
 - [`systems/pets.md`](systems/pets.md) — pets (side system, outside the story): eggs from monsters by rarity, random species incl. Wisps, rarity-rolled stats, fusing, June's Hatchery

@@ -221,7 +221,7 @@ One per hero. Each race makes three kinds; all charms can roll any trigger stren
 | Bosses | Target level **+ 2** |
 | Stray shadows at night | The region's target level |
 | **Night+ replays** (post-game) | Lio's level **+ 2**: the way to get **high-level versions of early drops** (sets, Storied items) |
-| The Vigil | The current wave's monster level (rises with the wave) |
+| The Vigil | The boss wave's monster level (rises with the wave, **never above Lio's level**) |
 | Shadow Rifts | Floor level, from 100 upward with no end |
 | Shops (no monster) | The level of the strongest region Lio has cleared, rounded down to 5 |
 
@@ -303,25 +303,17 @@ Gear comes from **two places only: defeated monsters and shops.** No exceptions:
 **Starting out:** Lio starts with every slot empty and swings the lantern (a weak basic attack). The **first monster drop of the game is always a Common weapon**, so the first fight is short.
 
 ### Monster drops
-| Monster | Gear drop chance | Notes |
-|---|---|---|
-| **Shadow** (nests, strays) | **6%** per kill | Item level = the chapter's target |
-| **Elite shadow** (crowned) | **25%** per kill | 25% chance the rarity is one tier higher |
-| **Boss** | **2 items, guaranteed** | At least Rare (at least Epic from Arc 5); 20% chance at that boss's Storied item (§9) |
-| **The Vigil** | 10% per wave while playing, 5% offline | Offline drops wait in the **Vigil chest**, filtered by auto-salvage |
-| **Shadow Rifts, Night+** | 10% per kill | Best rarity odds; item level above 100 |
+Every chance and the rarity table live in **[`drops.md`](drops.md)**. In short:
 
-**Rarity odds for drops:**
+| Monster | Gear drop |
+|---|---|
+| **Shadow** | 6% |
+| **Elite** | 25%, with a 25% chance to go one rarity up |
+| **Boss** | 2 items on first clear and Night+ (1 on a re-fight), at least Rare (at least Epic from level 30), plus a 20% roll for its Storied item |
+| **The Vigil** | Only **boss waves** drop gear: 20% playing, 10% offline. Offline drops wait in the **Vigil chest**. |
+| **Rifts** | 4% per monster; floor bosses 1 Epic+ item |
 
-| Arc | Common | Uncommon | Rare | Epic | Legendary | Mythic |
-|---|---|---|---|---|---|---|
-| 1–2 | 65% | 28% | 7% | — | — | — |
-| 3–4 | 45% | 33% | 17% | 5% | — | — |
-| 5–6 | 30% | 35% | 24% | 10% | 1% | — |
-| 7–9 | 20% | 32% | 28% | 15% | 4.5% | 0.5% |
-| Post-game | 10% | 25% | 32% | 22% | 9% | 2% |
-
-"+% item rarity" bonuses (affixes, the *Sharp Nose* pet trick, Ithiel's Allied perk) shift these odds toward the rarer end.
+**Rarity depends on the dropping monster's level** (Legendary from level 30, Mythic from 45), not on the chapter. *+% item rarity* bonuses make Rare and better more likely, up to +100%. Most players find their first Legendary in Arc 5 and their first Mythic in Arc 8–9.
 
 **Race on drops:** weighted toward the region it dropped in (60% the local race, 40% races already met). Races not yet met never drop, so early bags aren't full of gear you'd take Discord for.
 
@@ -358,7 +350,7 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Mae's Spare Spectacles** | Helm | +20% damage with the boss's weak element; weaknesses shown before the fight | Hollis's museum booth (after Ch 15) | *They're not spare.* |
 | **Biscuit's Chewed Boot** | Boots | +15% Dodge. Lio trips on his scarf twice as often (looks only) | Drop: Gloomhound Alpha (Ch 1) | *Left, specifically.* |
 | **Elise's Thimble** | Charm | The first lethal hit each battle leaves Lio at 1 HP (separate from Resolve) | Drop: Shadows of Despair (Ch 18) | *She mended everything twice.* |
-| **Pip's Lucky Pebble** | Charm | +25% gold and item rarity from chests | Drop: Shadowed Pip (Ch 6) | *It's lucky. He checked.* |
+| **Pip's Lucky Pebble** | Charm | +25% gold and gem find from chests | Drop: Shadowed Pip (Ch 6) | *It's lucky. He checked.* |
 | **Brokk's Ledger Key** | Ring | +1% all stats per 10 Storied items found | Dwarf trader (Trusted) | *Three hundred years, settled.* |
 | **The Unwritten Page** | Charm | Doubles your Mythic affix; −1 Resolve | Drop: Heart of Night Rift monsters (post-game) | *Something wants you to write on it.* |
 | **Henderson's Scarecrow Hat** | Helm | The first enemy attack each wave hits a scarecrow decoy instead | Drop: Wickhaven Outskirts monsters | *Crows still won't land on it.* |
@@ -495,7 +487,7 @@ Both happen at **Hob's smithy** in Wickhaven from Ch 1 (forging past +10 needs *
 ```
 
 ### Gems (enchanting)
-Gems **drop from defeated monsters** (**2%** per kill; elites 8%; bosses 1 guaranteed). Set one in an empty socket and the item gains its effect. Setting a gem into a **filled** socket destroys the gem already there (the game asks twice). **Removing a gem costs gold and can break it** (below).
+Gems **drop from defeated monsters** (**2%** per kill; elites 8%; bosses 1 guaranteed; Vigil boss waves 5%; grades and weights in [`drops.md`](drops.md#5-gems)). Set one in an empty socket and the item gains its effect. Setting a gem into a **filled** socket destroys the gem already there (the game asks twice). **Removing a gem costs gold and can break it** (below).
 
 **Grades:** Chipped → Flawed → Clear → Flawless → **Perfect**. Monsters drop gems up to the grade their level allows (Chipped from iLvl 1, Flawed 20, Clear 40, Flawless 60, Perfect 80). **Three gems of the same kind and grade fuse into one of the next grade** at the smithy. Effects scale ×1 / ×2 / ×3 / ×4 / ×5 by grade; values below are for **Clear**.
 

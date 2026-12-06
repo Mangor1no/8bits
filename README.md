@@ -11,6 +11,7 @@ Design docs for **Keeper of the Light** (working title): a pixel-art, fully offl
 - [Progression: level, XP, attribute growth](docs/systems/progression.md)
 - [Hero items](docs/systems/items.md)
 - [Item sets](docs/systems/item-sets.md)
+- [Drops and rarity](docs/systems/drops.md)
 - [Economy: gold and diamonds](docs/systems/economy.md)
 - [Potions and quest items](docs/systems/consumables-and-quest-items.md)
 - [Pets](docs/systems/pets.md)

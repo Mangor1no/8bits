@@ -23,7 +23,7 @@
 |---|---|---|
 | **Shadow** killed | 5 | Every kill, every battle |
 | **Elite shadow** | 25 | |
-| **Boss** | 300 | Every clear, including replays |
+| **Boss** | 300 | Every clear, including re-fights (once per in-game day) |
 | **The Vigil** | 10 per wave online · 30% of that offline | Offline cap 8 h, **16 h with VIP** (§2) |
 | **Chests** | 50–200 | Overworld chests, nests, boss lairs |
 | **Quests and Trust gifts back** | Fixed amounts in the script (e.g. `Gold ×500`) | |
@@ -31,7 +31,7 @@
 | **Pets** | Releasing a pet: 50 / 150 / 400 / 1,000 / 3,000 by rarity | June finds it a good home (§[pets](pets.md#releasing)) |
 | **Gold finders** | +% gold affixes, the *Sweeper's Eye* node, *Pockets* pet trick, Lucky Tonic, Hollis's Chain of Office | Boost every gold source above |
 
-**Target income:** about **2,000 × g(L) gold per active hour** of story play, plus the Vigil.
+**Target income:** about **2,300 × g(L) gold per active hour** (story fights ~500, the Vigil running in the background ~1,800), plus about **1,300 × g(L)** from a night offline ([`drops.md`](drops.md#8-expected-results-the-model)).
 
 ### Where gold goes
 | Sink | Price (× `g` of the item level or Lio's level) |
@@ -81,7 +81,7 @@ Diamonds are **very rare**. A sparkle and a soft chime mark the drop; Flick gasp
 
 Nothing raises diamond rates: no affix, pet, tonic or node. Chests, quests and the story never give diamonds.
 
-**Expected free income** (placeholder model): about **100 diamonds over the 60-hour story**, then about **3 per active hour** in the post-game. A free player can afford **one Radiant charm or pet piece around the end of the story**.
+**Expected free income** ([`drops.md`](drops.md#8-expected-results-the-model)): about **45 diamonds over the 60-hour story** (under 1 a day), then about **3 per active hour** in the Rifts. A free player can buy **a few Ward Talismans** during the story; a Radiant piece takes until the post-game.
 
 ### Diamond packs
 | Pack | Price (US, Apple tier) | Diamonds | First purchase of this pack |

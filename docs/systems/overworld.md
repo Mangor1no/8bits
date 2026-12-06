@@ -131,7 +131,7 @@ Every **lantern post** Lio lights (one per hub, one at each boss lair after it's
 - **Clearing a nest** cleanses it: the darkness pool becomes grass or stone, a **lantern post lights**, and the area around it brightens permanently. This is the old "stages start dark and brighten" idea, now physical: a route goes from dark to lit as you clear it.
 - **Cleansed creatures stay in the world.** The piglet Truffle trots around the Bearclan farm; Old Grumbles naps across the pass; Biscuit sleeps on the porch. Every one of them shows up on the walls in Ch 24.
 - **Nest preview:** tapping a nest shows its enemy count, element weakness/resistance and a **recommended power**. Too weak? The game suggests the Vigil, a meal, the other class loadout or a Trust quest.
-- **Boss lairs** are a marked door or clearing at the end of each area, with the boss's shadow visible before you enter.
+- **Boss lairs** are a marked door or clearing at the end of each area, with the boss's shadow visible before you enter. After the first clear, a boss can be **re-fought once per in-game day** (its lair relights at dawn) for one more drop.
 - **Respawning shadows:** cleared nests stay clean. At **night** (§6), weaker **stray shadows** wander lit routes: optional, quick fights for materials.
 
 ---

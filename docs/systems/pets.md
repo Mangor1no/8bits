@@ -33,9 +33,9 @@ Every defeated monster can drop an egg. **Each rarity has its own chance, and th
 | **Legendary** (highest) | **0.1%** |
 
 - These rates are the same for every monster: shadows, elites and bosses. **Nothing raises them**: no gear affix, trait or meal changes egg rates.
-- **The Vigil** drops eggs at **one fifth** of these rates (one tenth offline), so idle play never floods the basket.
+- **The Vigil:** only the boss of a **boss wave** (every 10th wave) counts as a monster: full rates while playing, half offline. Idle play never floods the basket.
 - At most **one egg** per monster (the game rolls Legendary first, then down).
-- **Pacing:** about **3 eggs per hour** of story play. Over the 60-hour story that's roughly 180 eggs, and about **3 Legendaries**.
+- **Pacing:** about **3 eggs per hour** of story play plus **2–3 a day** from the Vigil. Over the 60-hour story that's roughly **330 eggs** and about **6 Legendaries** (model in [`drops.md`](drops.md#8-expected-results-the-model)).
 - **Lure Incense** brings stray shadows at night: the usual way to farm eggs on the map (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)).
 
 ### Which species hatches
