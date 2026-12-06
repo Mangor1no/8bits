@@ -18,39 +18,52 @@
 | [`journal-pages.md`](journal-pages.md) | Aldric's torn journal pages (collectibles) | Across all |
 | [`notifications.md`](notifications.md) | Local push notifications (Flick and others) | Across all |
 
-## Script depth (v0.2)
+## Show, don't tell
 
-> **Status:** Arc 1 is written at full depth with the natural-dialogue pass (v0.3). Arcs 2–9 are still v0.1 (outline-level dialogue) and will be expanded to the same depth.
+**The game tells the story. Dialogue fills the gaps.** If something can be shown through gameplay, visuals or UI, it is not said out loud.
 
-The story is a main reason to play, so conversations are **long, character-driven and worth reading**. Bubbles stay short (it's a phone); scenes get longer and there are more of them.
+> **Status:** Arc 1 is written in this style (v0.4). Arcs 2–9 are still v0.1 and will be rewritten the same way.
 
-### Scene types
+### The storytelling toolkit (cheapest words first)
 
-| Scene | When | Presentation | Length | Pauses idle? |
-|---|---|---|---|---|
-| **Comic** | Big visual moments (openings, reveals, finales) | Full-screen panels | 2–8 panels | Yes |
-| **Story scene** | Chapter openings and closings | Visual-novel style: background, two character portraits, tap to advance | **20–60 bubbles** | Yes |
-| **Battle banter** | Stages 2, 4, 6, 8 | Bubbles over the battle | 3–8 bubbles each | **No** |
-| **Stage scene** | Stage 5 (one per chapter) | Short story scene | 8–20 bubbles | Yes |
-| **Boss scene** | Before and after the boss | Story scene with boss portrait | 6–15 before, 10–30 after | Yes |
-| **Campfire Talk** | Optional, unlocked by chapter or Trust | Two (or three) characters talking at a campfire | 20–50 bubbles | Yes (player chooses) |
-| **Village chat** | After each chapter | Tap an NPC in Wickhaven | 4–12 bubbles | No (village screen) |
+| Tool | Example |
+|---|---|
+| **Mechanics** | Lio fights alone in Ch 21: companion passives switch off and his stats visibly drop. The player *feels* why going alone is a mistake. |
+| **Scripted fights** | Unwinnable or drawn fights (Ch 12, 18, 21) instead of someone saying "he's too strong." |
+| **Stage visuals** | Every stage starts dark and brightens as it's cleared. Old fire scars in the Whispering Woods. A black knight standing in the background of stages before he's ever named. |
+| **The village** | Wickhaven changes on screen: the gate opens a little more each arc, cleansed enemies move in (Biscuit on the Hendersons' porch), each race's district gets built. |
+| **The statue** | Aldric's statue changes over the game: pigeon, festival flowers, a crack in Arc 7, the new inscription at the end. |
+| **Flick's flame** | Flick's size and brightness show his mood. He shrinks when he's hiding something, dims when Aldric comes up, blazes after he confesses. |
+| **Lio's sprite** | Rank-ups change his outfit; the scarf occasionally trips him in idle animations. |
+| **UI** | Six Beacon slots on the map from Ch 3 (five dark) say "you need all six" without a speech. An empty companion slot in Ch 21. Gear that sparks ⚡ when races are feuding. |
+| **Item and journal text** | Lantern Reveal finds carry one-line flavor text; Aldric's journal pages fill in backstory for players who want it. |
+| **Dialogue** | Only for jokes, personality, and moments that need a human voice. |
+
+### Length budgets
+
+| Scene | When | Length | Pauses idle? |
+|---|---|---|---|
+| **Comic** | Big visual moments | 2–5 panels, mostly no words | Yes |
+| **Story scene** | Chapter opening / closing | **6–14 bubbles** | Yes |
+| **Stage moment** | Stage 5 | **≤ 8 bubbles**, mostly visual | Yes |
+| **Battle banter** | Stages 3 and 7 | **1–3 bubbles** | No |
+| **Boss** | Before / after | **2–4** before, **4–8** after | Yes |
+| **Campfire Talk** (optional) | Unlocked by chapter or Trust | **8–14 bubbles** | Player chooses |
+| **Village chat** | Tap an NPC | **1–3 bubbles** | No |
+
+Target: **about 2 minutes of required reading per chapter.** Optional Campfire Talks hold the extra character depth for players who want it.
 
 ### Campfire Talks
 
-Optional conversations between Lio and companions, found in the **Campfire** menu once unlocked. This is where most character depth lives: backstories, jokes, relationships, small secrets.
-- Unlocked by chapter progress or by reaching a race's **Trust tier**.
-- Reward: a little Trust with that companion's race, plus a small item (Lamp Oil, a Wisp treat).
-- Never required to understand the main story, but they make it hit harder.
+Optional short conversations in the **Campfire** menu: backstory, jokes, small secrets. Unlocked by chapter progress or a race's Trust tier. Reward: a little Trust and a small item. Never needed to follow the main story.
 
 ### Rules
 
-- **Max two short lines per bubble** (~80 characters). Long speeches are split across bubbles.
-- Every scene has **Skip**, **Auto** (auto-advance) and **Log** (scroll back).
-- Every scene is replayable from the **Story** menu.
-- Banter plays over combat and never pauses the game.
-- Every character wants something in every scene. No line exists only to deliver information.
-- Enemies are **cleansed**, never killed. Every cleansed boss shows who they were.
+- **Max two short lines per bubble** (~80 characters).
+- **One line, one job.** If a line only repeats what the player can see, cut it.
+- Every scene has **Skip**, **Auto** and **Log**, and is replayable from the **Story** menu.
+- Banter never pauses the game.
+- Enemies are **cleansed**, never killed. Every cleansed boss *shows* who they were.
 
 ## Script format
 
@@ -64,6 +77,7 @@ Optional conversations between Lio and companions, found in the **Campfire** men
 ```
 
 - `*(expression)*` sets the portrait expression (happy, sad, angry, surprised, smug, quiet…).
+- `[SHOW]` lines are **story told without words**: gameplay, visuals, animation, UI or village changes. Art and design implement these; they are as important as the dialogue.
 - `[SYSTEM]` lines are UI moments (unlocks, rank-ups, Trust changes).
 - `*BOOK:*` text is the Unwritten Book. It never speaks aloud; its words **write themselves** across the screen.
 
