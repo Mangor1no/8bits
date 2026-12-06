@@ -38,11 +38,11 @@ Boss every 10 stages ──► Can't win? Upgrade, or do race quests for Trust b
 
 | Arc | Unlocks |
 |---|---|
-| 1 | Stats, **Lantern Reveal** (loot), village (Wickhaven) |
-| 2 | **Light Arts** (skills), **race Trust & quests**, first companion |
-| 3 | **Wisps** (pets) |
-| 4 | **Rekindle** (prestige reset) |
-| 5 | Gear upgrades at Kara's forge |
+| 1 | Stats, **Lantern Road** (passive map), **Lantern Reveal** (loot), village (Wickhaven) |
+| 2 | **Light Arts** (skills), **race Trust & quests**, first companion, build loadouts |
+| 3 | **Wisps** (pets), **Lenses** (skill modifiers) |
+| 4 | **Rekindle** (prestige reset), **Oaths** (specializations) |
+| 5 | Gear upgrades and affix crafting at Kara's forge |
 | 6 | Aldric as a second playable hero (Memory mode) |
 | Post-story | Night+ difficulty replays, endless Shadow Rifts, collections |
 
@@ -58,5 +58,6 @@ Boss every 10 stages ──► Can't win? Upgrade, or do race quests for Trust b
 
 - [`story-bible.md`](story-bible.md) — world, races, characters, hidden truth, 9 arcs, ending, Part 2 teaser
 - [`systems/races-gear-trust.md`](systems/races-gear-trust.md) — race gear, Discord/Concord, Trust and race quests, companions
+- [`systems/hero-builds.md`](systems/hero-builds.md) — hero builds: attributes, six elements and reactions, the Lantern Road passive map, Light Arts, Lenses, Oaths, uniques, example builds
 - [`script/`](script/README.md) — full dialogue script for all 9 arcs, journal pages, notifications
 - [`characters/`](characters/README.md) — character sheets, pixel art direction, race design language, villains and all 27 bosses
