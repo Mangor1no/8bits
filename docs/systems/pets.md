@@ -1,166 +1,179 @@
-# Pets
+# Wisps (Pets)
 
-> Status: draft v0.1. Numbers are placeholders for the balance pass.
-> Related: [`items.md`](items.md), [`consumables-and-quest-items.md`](consumables-and-quest-items.md), [`overworld.md`](overworld.md), [`hero-builds.md`](hero-builds.md) (Wisps).
+> Status: draft v0.2. Numbers are placeholders for the balance pass.
+> Related: [`items.md`](items.md), [`consumables-and-quest-items.md`](consumables-and-quest-items.md), [`overworld.md`](overworld.md), [`hero-builds.md`](hero-builds.md).
+
+**Wisps are the game's pets.** They're small light spirits that shadows hunt. Lio rescues them, and each one takes the shape of a creature it loved: a cat, an otter, a goat kid. Wisps fight beside Lio, follow him around the map and gather for him at home.
 
 ## Goals
 
 | Goal | How |
 |---|---|
-| **A friend, not a tool** | Pets are animals Lio befriends. No capturing, no fighting animals: the monsters are shadows. |
-| **Cozy** | Pets **never die** and **Bond never drops**. Nothing punishes the player for being away. |
-| **Useful in all three layers** | One pet **fights** beside Lio, **explores** with him (field talents) and others **gather** at home. |
-| **Separate from builds** | Pet power comes from the pet's level, Bond and gear, **not** Lio's attributes, so every class can use any pet. |
-| **Show, don't tell** | Pets react in story scenes. The first one is a cat Mae says isn't staying. |
+| **A friend, not a tool** | Wisps are **rescued and befriended**, never captured. Each has a name and a personality. |
+| **Cozy** | Wisps **never die** and **Bond never drops**. Nothing punishes the player for being away. |
+| **Useful in all three layers** | Wisps **fight** (3 battle slots), the **lead** Wisp **explores** with Lio (field talents), others **gather** at home. |
+| **Every class, some more than others** | Wisp power comes mostly from the Wisp's level, Bond and gear. **WIS adds +1% Wisp damage per point**, so Mages and Archers get a little more from them. |
+| **Show, don't tell** | Wisps react in story scenes. The first one hides in Lio's scarf. |
 
-### Pets, Wisps and companions
+### Wisps and companions
+| | Wisps | Companions |
+|---|---|---|
+| What | Light spirits shaped like creatures | Story characters (Wren, Bramble...) |
+| In battle | Up to 3 fight on autopilot | Passives only |
+| Overworld | The lead Wisp follows; **field talents** find extras | Follow; **field abilities** open the world |
+| Grows by | Wisp level, Bond, Wisp gear, tricks | Trust |
 
-| | Pets | Wisps | Companions |
-|---|---|---|---|
-| What | Animals with names and personalities | Light spirits, part of Lio's build | Story characters (Wren, Bramble...) |
-| In battle | 1 fights on autopilot | 3 orbit Lio and attack | Passives only |
-| Overworld | Follows Lio; **field talents** find extras | — | Follow; **field abilities** open the world |
-| Grows by | Pet level, Bond, pet gear, tricks | Level, traits | Trust |
-
-**Field talents never block the story.** Field abilities (companions) open paths; field talents (pets) only find extras.
+**Field talents never block the story.** Field abilities (companions) open paths; field talents (Wisps) only find extras.
 
 ---
 
-## 1. Getting pets
+## 1. Getting Wisps
+
+Wisps unlock in **Ch 7** (Arc 3): on the road to Saltmere, a Wisp chased by shadows hides in Lio's scarf (see [`arc-3-the-tide.md`](../script/arc-3-the-tide.md)). That's **Tuck**, the first Wisp.
 
 | Way | How | Example |
 |---|---|---|
-| **Befriend** | Find a wild animal in its spot, offer its favorite treat on **3 different days**. On the third, it follows Lio home. | Moss Hare, Hill Owl |
-| **Quest** | Help someone; the animal chooses Lio | Crumb, Honk, Woolly |
-| **Egg or cocoon** | Carry it in the **egg pouch**; Flick keeps it warm and it hatches after 30 battles (*"I'm a flame, not a hen. …Fine."*) | Marshmother egg, Silver Moth cocoon |
-| **Built** | Kara builds one at high Trust | Tick |
+| **Rescue** | Some shadow nests hold a trapped Wisp. Clear the nest and it's free; it follows Lio home. | Most region Wisps |
+| **Befriend** | A shy Wisp hides near its favorite thing. Offer **Wisp Treats** on **3 different days**. | Hoot, Dapple |
+| **Quest** | Help someone; the Wisp chooses Lio | Crumb, Honk, Woolly |
+| **Spark** | A dim Wisp, almost out. Carry it in the lantern: **Flick keeps it warm** and it brightens after 30 battles (*"Shh. I've got you. Mostly."*) | Splash, Lumen, Kindle |
+| **Built** | Kara builds a clockwork shell for a homeless Wisp | Tick |
 | **Special** | Story moments and the post-game | Pinch, Glimmer, Smudge |
 
-**Egg pouch:** 1 egg in Arc 3, 2 in Arc 5.
+**Spark slots in the lantern:** 1 in Arc 3, 2 in Arc 5.
 
 ---
 
-## 2. The roster (28 pets)
+## 2. The roster (28 Wisps)
 
 Roles: **Striker** (damage) · **Guard** (protects Lio, draws attacks) · **Mender** (heals) · **Charmer** (weakens enemies) · **Forager** (more loot, better gathering).
 
+**Favorite thing:** each Wisp is drawn to something from the creature it's shaped like. It doesn't eat it; it just likes it near. Giving it doubles Bond from treats that day.
+
 ### Wickhaven
-| Pet | Animal | Get | Role | Element | Skill | Field talent | Favorite treat |
+| Wisp | Shape | Get | Role | Element | Skill | Field talent | Favorite thing |
 |---|---|---|---|---|---|---|---|
-| **Crumb** | Barn cat | Quest, Ch 2: feed the stray in Mae's kitchen three times | Striker | Light | **Pounce**: 200% damage to the weakest enemy | Sniff | Fish scraps |
-| **Sir Pigeon** | The statue's pigeon | Befriend, Wickhaven square (after Ch 3) | Charmer | Light | **Flap**: Dazzles the front enemy for 3 s | Fetch | Tom's bread crusts |
-| **Honk** | Henderson's goose | Quest: Henderson's goose problem | Guard | Light | **Hiss**: draws every attack for 3 s, +50% Defense | Scare | Corn |
-| **Bristle** | Hedgehog | Befriend, Outskirts at night | Guard | Wild | **Curl**: reflects 30% of hits for 4 s | Dig | Mealworms |
+| **Crumb** | Barn cat | Quest, after Ch 7: a cat-shaped light keeps sneaking into Mae's kitchen | Striker | Light | **Pounce**: 200% damage to the weakest enemy | Sniff | Fish scraps |
+| **Sir Pigeon** | Pigeon | Befriend, on the statue's head | Charmer | Light | **Flap**: Dazzles the front enemy for 3 s | Fetch | Tom's bread crusts |
+| **Honk** | Goose | Quest: Henderson's "goose" problem | Guard | Light | **Hiss**: draws every attack for 3 s, +50% Defense | Scare | Corn |
+| **Bristle** | Hedgehog | Rescue, Outskirts at night | Guard | Wild | **Curl**: reflects 30% of hits for 4 s | Dig | Mealworms |
 
 ### Mossback Hills
-| Pet | Animal | Get | Role | Element | Skill | Field talent | Favorite treat |
+| Wisp | Shape | Get | Role | Element | Skill | Field talent | Favorite thing |
 |---|---|---|---|---|---|---|---|
-| **Thump** | Moss hare | Befriend | Striker | Wild | **Kick-kick-kick**: 3 hits, each Rends | Dig | Clover |
-| **Burrow** | Badger cub | Befriend | Guard | Wild | **Dig In**: can't be moved, draws attacks for 4 s | Dig | Honeycomb |
-| **Hoot** | Hill owl | Befriend at night | Charmer | Star | **Night Watch**: Marks the strongest enemy | Sight | Seed cake |
-| **Glow** | Firefly swarm | Befriend at dusk | Mender | Light | **Gentle Glow**: heal Lio 3% every 3 s for 9 s | Light | Honey drop |
+| **Thump** | Hare | Rescue | Striker | Wild | **Kick-kick-kick**: 3 hits, each Rends | Dig | Clover |
+| **Burrow** | Badger cub | Rescue | Guard | Wild | **Dig In**: can't be moved, draws attacks for 4 s | Dig | Honeycomb |
+| **Hoot** | Owl | Befriend at night | Charmer | Star | **Night Watch**: Marks the strongest enemy | Sight | Seed cake |
+| **Glow** | Firefly swarm | Befriend at dusk | Mender | Light | **Gentle Glow**: heal Lio 3% every 3 s for 9 s | Light | Honey |
 
 ### Saltmere
-| Pet | Animal | Get | Role | Element | Skill | Field talent | Favorite treat |
+| Wisp | Shape | Get | Role | Element | Skill | Field talent | Favorite thing |
 |---|---|---|---|---|---|---|---|
-| **Kelp** | Sea otter | Befriend, Saltmere docks | Striker | Tide | **Splash**: Soaks 3 enemies | Fish | Clams |
-| **Shelly** | Hermit crab | Befriend, beach | Guard | Tide | **Shell Up**: −60% damage taken for 4 s, draws attacks | Comb | Seaweed |
-| **Splash** | Blue salamander | **Marshmother's egg** (after Ch 9) | Mender | Tide | **Mud Bath**: heal 15% and cleanse | Swim-fetch | Marsh snails |
-| **Pouch** | Pelican | Befriend | Forager | Tide | **Scoop**: enemies it hits drop +50% gold | Fish | Sardines |
+| **Tuck** | Hermit crab | **First Wisp**, Ch 7: hides in Lio's scarf | Guard | Tide | **Shell Up**: −60% damage taken for 4 s, draws attacks | Comb | Lio's scarf |
+| **Kelp** | Otter | Rescue, Saltmere docks | Striker | Tide | **Splash**: Soaks 3 enemies | Fish | Clams |
+| **Splash** | Salamander | **Spark** from the Marshmother (after Ch 9) | Mender | Tide | **Mud Bath**: heal 15% and cleanse | Swim-fetch | Marsh snails |
+| **Pouch** | Pelican | Rescue | Forager | Tide | **Scoop**: enemies it hits drop +50% gold | Fish | Sardines |
 
 ### Frostpeak
-| Pet | Animal | Get | Role | Element | Skill | Field talent | Favorite treat |
+| Wisp | Shape | Get | Role | Element | Skill | Field talent | Favorite thing |
 |---|---|---|---|---|---|---|---|
-| **Nibbles** | Goat kid | Befriend | Striker | Frost | **Headbutt**: stuns for 1 s | Climb | Apple cores |
-| **Sliver** | Ice ferret | Befriend | Charmer | Frost | **Frost Bite**: 2 Chill, −15% enemy damage for 5 s | Sniff | Snow berries |
-| **Woolly** | Yak calf | Quest: an orc herder's lost calf | Guard | Frost | **Shag Coat**: absorbs Lio's next 3 hits | Carry | Hay |
-| **Puff** | Ptarmigan | Befriend | Mender | Frost | **Snow Bath**: heal 10%, +20% Defense for 5 s | Forage | Pine seeds |
+| **Nibbles** | Goat kid | Rescue | Striker | Frost | **Headbutt**: stuns for 1 s | Climb | Apple cores |
+| **Sliver** | Ferret | Befriend | Charmer | Frost | **Frost Bite**: 2 Chill, −15% enemy damage for 5 s | Sniff | Snow berries |
+| **Woolly** | Yak calf | Quest: an orc herder's "lost calf" turns out to be a Wisp | Guard | Frost | **Shag Coat**: absorbs Lio's next 3 hits | Carry | Hay |
+| **Puff** | Ptarmigan | Rescue | Mender | Frost | **Snow Bath**: heal 10%, +20% Defense for 5 s | Forage | Pine seeds |
 
 ### Cinder Desert and Ember Mines
-| Pet | Animal | Get | Role | Element | Skill | Field talent | Favorite treat |
+| Wisp | Shape | Get | Role | Element | Skill | Field talent | Favorite thing |
 |---|---|---|---|---|---|---|---|
-| **Pinch** | Scorpion (the cleansed Sandshade Scorpion) | **Special**: after Ch 13 it keeps turning up under rocks near Lio; befriend it | Striker | Ember | **Sting**: 3 Burn | Dig | Cactus fruit |
-| **Spade** | Mole | Befriend, mines | Forager | Ember | **Tunnel**: pops up behind the wave and hits the back enemy | Dig | Grubs |
-| **Tick** | Clockwork sparrow | **Built** by Kara (Dwarf Trusted) | Charmer | Ember | **Wind-up**: Lio's cooldowns −10% for 5 s | Fetch | A drop of Lamp Oil |
-| **Coal** | Cinder beetle | Befriend, desert | Guard | Ember | **Hot Shell**: attackers are Burned | Light | Charcoal |
+| **Pinch** | Scorpion | **Special**: after Ch 13, a scorpion-shaped light keeps turning up under rocks near Lio | Striker | Ember | **Sting**: 3 Burn | Dig | Cactus fruit |
+| **Spade** | Mole | Rescue, mines | Forager | Ember | **Tunnel**: pops up behind the wave and hits the back enemy | Dig | Grubs |
+| **Tick** | Sparrow | **Built**: Kara gives a Wisp a clockwork sparrow shell (Dwarf Trusted) | Charmer | Ember | **Wind-up**: Lio's cooldowns −10% for 5 s | Fetch | A drop of Lamp Oil |
+| **Coal** | Beetle | Rescue, desert | Guard | Ember | **Hot Shell**: attackers are Burned | Light | Charcoal |
 
 ### Sylvanreach
-| Pet | Animal | Get | Role | Element | Skill | Field talent | Favorite treat |
+| Wisp | Shape | Get | Role | Element | Skill | Field talent | Favorite thing |
 |---|---|---|---|---|---|---|---|
-| **Lumen** | Silver moth | Cocoon (Sylvanreach chest) | Mender | Star | **Silver Dust**: heal 8%, +10% crit chance for 5 s | Light | Moonpetal nectar |
+| **Lumen** | Moth | **Spark** in a Sylvanreach chest | Mender | Star | **Silver Dust**: heal 8%, +10% crit chance for 5 s | Light | Moonpetal |
 | **Dapple** | Fawn | Befriend (after the Elves join) | Charmer | Star | **Startle**: every enemy may falter for 3 s | Sight | Silverleaf |
-| **Murmur** | Starling flock | Befriend | Striker | Star | **Murmuration**: 8 pecks, each can crit | Fetch | Seeds |
-| **Twig** | Acorn sprite | Gift from Old Mother Oak (Arc 9) | Guard | Wild | **Rootbind**: roots hold the front enemies for 2 s | Grow | Rainwater |
+| **Murmur** | Starling flock | Rescue | Striker | Star | **Murmuration**: 8 pecks, each can crit | Fetch | Seeds |
+| **Twig** | Acorn | Gift from Old Mother Oak (Arc 9) | Guard | Wild | **Rootbind**: roots hold the front enemies for 2 s | Grow | Rainwater |
 
 ### Special
-| Pet | What | Get | Role | Element | Skill | Field talent | Favorite treat |
+| Wisp | What | Get | Role | Element | Skill | Field talent | Favorite thing |
 |---|---|---|---|---|---|---|---|
-| **Glimmer** | One Wisp from the Gloom Colossus that wouldn't leave | After Ch 23 | Striker | Light | **Flare**: a light bolt that chains to 2 enemies | Light | Sitting near Flick |
-| **Scone** | Biscuit's grand-pup | Henderson, epilogue | Guard | Light | **Herd**: pushes enemies together (area hits catch more) | Sniff | Biscuits |
-| **Kindle** | Ember's hatchling (Kara's lizard) | Egg from Kara, post-game | Striker | Ember | **Magma Spit**: 150% Ember damage, 2 Burn | Light | Coal |
-| **Smudge** | A tiny cleansed shadow | Shadow Rifts, post-game | Charmer | Takes the element of Lio's weapon | **Hush**: enemies deal −20% damage for 5 s | Sniff (Rifts) | Lantern light |
+| **Glimmer** | No shape yet: a plain ball of light | One of the thousand Wisps from the Gloom Colossus (Ch 23) that wouldn't leave | Striker | Light | **Flare**: a light bolt that chains to 2 enemies | Light | Sitting near Flick |
+| **Scone** | Sheepdog pup | Henderson, epilogue: it took Biscuit's shape, only smaller | Guard | Light | **Herd**: pushes enemies together (area hits catch more) | Sniff | Biscuits |
+| **Kindle** | Lizard | **Spark** from Kara, post-game: it took Ember's shape | Striker | Ember | **Magma Spit**: 150% Ember damage, 2 Burn | Light | Coal |
+| **Smudge** | A Wisp with one dark smudge | Shadow Rifts, post-game: a shadow that turned into a Wisp but kept a little dark | Charmer | Takes the element of Lio's weapon | **Hush**: enemies deal −20% damage for 5 s | Sniff (Rifts) | Lantern light |
 
-*Smudge is the game's theme in one pet: something lost in the dark that just wanted company.*
+*Smudge is the game's theme in one Wisp: something lost in the dark that just wanted company.*
 
 ---
 
 ## 3. Growth
 
-### Pet level
-- Pet level goes up to **Lio's level**. Pets earn XP in every battle they fight, from **pet food**, and from jobs at home (§4).
-- Stats grow like Lio's: `× 1.05^(pet level − 1)`.
+### Wisp level
+- Wisp level goes up to **Lio's level**. Wisps earn XP in every battle they fight, from **Wisp food**, and from jobs at home (§4).
+- Stats grow like Lio's: `× 1.05^(Wisp level − 1)`, plus **+1% damage per WIS** point Lio has.
 
 | Role | Attack (L1) | HP (L1) | Defense (L1) |
 |---|---|---|---|
-| Striker | 6 | 60 | 2 |
-| Guard | 3 | 120 | 5 |
-| Mender | 3 | 80 | 3 |
-| Charmer | 4 | 80 | 3 |
-| Forager | 4 | 70 | 3 |
+| Striker | 4 | 40 | 1 |
+| Guard | 2 | 80 | 3 |
+| Mender | 2 | 55 | 2 |
+| Charmer | 3 | 55 | 2 |
+| Forager | 3 | 50 | 2 |
 
-**Balance target:** a Striker pet adds about **15% of Lio's damage**; a Guard takes about **20% of the hits** aimed at Lio.
+**Balance target:** three Wisps together add about **20% of Lio's damage** for a typical build (a Striker about 8% each); a Guard takes about **15% of the hits** aimed at Lio.
 
 ### Bond (0–10 hearts)
-Bond grows from treats (favorite ×2), petting (tap the pet once a day), toys at home, grooming and battles together. **It never decreases.**
+Bond grows from **Wisp Treats** (doubled on the day you give its favorite thing), petting (tap it once a day), toys at home, grooming and battles together. **It never decreases.**
 
 | Hearts | Unlocks |
 |---|---|
-| 2 | The pet's **passive** (e.g. Crumb: +5% crit chance for Lio) |
+| 2 | The Wisp's **passive** (e.g. Crumb: +5% crit chance for Lio) |
 | 3 | **Trick slot 1** |
 | 5 | Skill +50% effect; better home jobs |
 | 7 | **Trick slot 2** |
-| 10 | **Bright**: a soft lantern glow around the pet, its skill gains an extra effect, and it brings Lio a small gift each morning |
+| 10 | **Bright**: full color, its skill gains an extra effect, and it brings Lio a small gift each morning |
 
-### Growing up
-Each pet has a **young** sprite and a **grown** sprite (from pet level 30). Bright pets get the glow on top. Pets don't age past grown.
+### How a Wisp looks
+A Wisp's shape gets clearer as Bond grows, so players can see the friendship:
+
+| Bond | Look |
+|---|---|
+| 0–4 | **Faint**: a soft silhouette of its creature in pale light |
+| 5–9 | **Clear**: the full creature sprite in its element color |
+| 10 | **Bright**: full color plus a glow and sparkle trail |
 
 ### Tricks
-Learned from **Trick Cards** (chests, nests, Henderson's shop). Each role has its own trick pool; a pet can hold 2.
+Learned from **Trick Cards** (chests, nests, Henderson). Each role has its own trick pool; a Wisp can hold 2.
 
 | Role | Tricks (examples) |
 |---|---|
 | Striker | **Sneak Attack** (first hit each wave crits) · **Pile On** (+30% damage to stunned enemies) · **Copycat** (uses Lio's weapon element) |
-| Guard | **Bodyguard** (takes 30% of hits aimed at Lio) · **Last Stand** (can't be knocked out for 5 s once per battle) · **Thorns** |
+| Guard | **Bodyguard** (takes 30% of hits aimed at Lio) · **Hold On** (can't flicker out for 5 s, once per battle) · **Thorns** |
 | Mender | **Second Helping** (heals also add +10% Defense) · **Quick Paws** (−25% skill cooldown) · **Wake Up** (Lio's Resolve revives with +15% HP) |
 | Charmer | **Distract** (enemy attacks have 10% to miss) · **Spread Out** (debuffs hit 1 more enemy) · **Showoff** (+10% Aura Art effect) |
 | Forager | **Sharp Nose** (+15% item rarity) · **Pockets** (+20% gold) · **Lucky Find** (+10% Lamp Oil) |
 
 ---
 
-## 4. Pets in battle, overworld and home
+## 4. Wisps in battle, overworld and home
 
 ### In battle
-- **One active pet** fights on autopilot: basic attacks plus its skill on cooldown.
-- If its HP runs out, it **hides behind Lio** for 10 s, then comes back at 50% HP. Pets never die.
-- Pets show their element color, so reactions read clearly (Kelp's Soak + an Ember Art = Steam).
-- **Story locks:** in Memory mode Aldric has no pet. In the Arc 7 solo chapters the pet stays at home (Lio leaves it behind; the Pen is the first thing that lights up in Ch 22).
+- **Wisp slots:** 1 at Ch 7, 2 at the end of Arc 3, **3 from Arc 5**. Each loadout has its own Wisp party (a Wisp can sit in both).
+- Wisps fight on autopilot: basic attacks plus their skill on cooldown.
+- When a Wisp's HP runs out, it **flickers out** and hides in the lantern for 10 s, then comes back at 50% HP. Wisps never die.
+- Wisps show their element color, so reactions read clearly (Kelp's Soak + an Ember Art = Steam).
+- **Story locks:** in Memory mode Aldric has no Wisps (*Carry It Alone*). In the Arc 7 solo chapters, Lio leaves them at home; the Wisp Garden is the first thing that lights up in Ch 22.
 
 ### In the overworld
-The active pet follows Lio (behind any companions). Its **field talent** works on its own:
+The **lead Wisp** (first slot) follows Lio, behind any companions. Its **field talent** works on its own:
 
 | Talent | Does |
 |---|---|
-| **Sniff** | A "!" pops over the pet when a hidden item is within 5 tiles |
+| **Sniff** | A "!" pops over the Wisp when a hidden item is within 5 tiles |
 | **Dig** | Digs up items at sparkling **dig spots** |
 | **Fetch** | Brings back items from rooftops, ledges and across gaps |
 | **Fish / Swim-fetch / Comb** | Gets ingredients and shells from water and beaches |
@@ -168,59 +181,60 @@ The active pet follows Lio (behind any companions). Its **field talent** works o
 | **Sight** | Shows hidden secrets at night |
 | **Light** | Lights a wide circle at night |
 | **Scare** | Stray shadows keep their distance |
-| **Carry** | +20 bag space while active |
-| **Grow** | Picked forage spots near the pet regrow |
+| **Carry** | +20 bag space while leading |
+| **Grow** | Picked forage spots near the Wisp regrow |
 | **Forage** | Finds herbs while walking |
 
-Some Storied items and keepsakes are hidden behind pet talents, never story items.
+Some Storied items and keepsakes are hidden behind field talents, never story items.
 
-### At home: the Pen
-A pen behind Mae's house (Mae: *"Not in the house."* Next scene: Crumb asleep on her lap).
+### At home: the Wisp Garden
+A lantern garden behind Mae's house (Arc 3). Mae: *"Not in the house."* Next scene: a Wisp asleep in her teacup.
 
 | | |
 |---|---|
-| **Helper slots** | 1 in Arc 2, 2 in Arc 4 |
+| **Helper slots** | 1 in Arc 3, 2 in Arc 4 |
 | **Helper passive** | Each helper gives **50% of its passive** to Lio |
 | **Jobs** | Each helper gathers by its talent: herbs, ingredients, materials, Lamp Oil, gold. While playing **and offline**, with the same offline cap as the Vigil. |
-| **Comfort** | Toys and furniture in the Pen raise **comfort**: faster jobs and a little daily Bond |
-| **Visiting** | Walk into the Pen to pet everyone; all 28 pets live there once befriended |
+| **Comfort** | Toys and lanterns in the Garden raise **comfort**: faster jobs and a little daily Bond |
+| **Visiting** | Walk into the Garden to pet everyone; every Wisp lives there once befriended |
 
-### Pet Journal
-A page in Flick's Ledger: every pet, silhouettes for the missing ones and a hint where to look. Every pet befriended gives **+1% max HP** to Lio; all 28 give the title **"Friend of Every Creature."**
+### Wisp Journal
+A page in Flick's Ledger: every Wisp, silhouettes for the missing ones and a hint where to look. Every Wisp befriended gives **+1% max HP** to Lio; all 28 give the title **"Friend of Every Light."**
 
 ---
 
-## 5. Pet items
+## 5. Wisp items
 
 | Item | Use | Examples | Source |
 |---|---|---|---|
-| **Pet food** | Pet XP | Kibble · Hearty Feed · Feast Bowl. Lio can cook pet food too: rustic results work just as well (*"Crumb doesn't mind."*) | Henderson's shop, cooking, nests |
-| **Treats** | Bond; each pet has a favorite (×2) | Fish scraps, clover, clams, apple cores, honeycomb, seeds... | Shops, forage, pet jobs |
-| **Toys** | Bond over time in the Pen; +comfort | Yarn ball, feather wand, chew bone, spinning top, bell | Shops, chests |
-| **Pen furniture** | +comfort; looks | Straw bed, scratching post, pond, perch, warm stone, burrow box | Shops, quests, Kara (Arc 5) |
-| **Grooming brush** | Small daily Bond; a short shine on the pet | Bristle brush, comb | Henderson |
-| **Pet gear** | Stats and effects (below) | Collars, coats, tags | Nests, chests, Lantern Reveal, Kara |
-| **Eggs and cocoons** | Hatch into pets | Marshmother egg, Silver Moth cocoon, Ember's egg | Story, chests |
+| **Wisp food** | Wisp XP. Wisps "eat" light. | Candle Stub · Lamp Oil Drop · Sunlit Honey | Shops, nests, Lantern Reveal |
+| **Wisp Treats** | Bond | Wisp Treat, Golden Wisp Treat (×3) | Quest rewards, shops, chests |
+| **Favorite things** | Doubles treat Bond that day | Fish scraps, clover, clams, apple cores, honeycomb... | Forage, shops, cooking |
+| **Toys** | Bond over time in the Garden; +comfort | Yarn ball, feather wand, spinning top, bell, mirror shard | Shops, chests |
+| **Garden decor** | +comfort; looks | Paper lanterns, perches, a pond, a warm stone, a tiny house | Shops, quests, Kara (Arc 5) |
+| **Grooming brush** | Small daily Bond; a short shine | Soft brush | Henderson |
+| **Wisp gear** | Stats and effects (below) | Glass, ribbons, bells | Nests, chests, Lantern Reveal, Kara |
+| **Sparks** | Dim Wisps that brighten in the lantern | Marshmother's spark, moth spark, Ember's spark | Story, chests |
 | **Trick Cards** | Teach a trick | *Card: Bodyguard* | Chests, nests, Henderson |
-| **Pet Whistle** | Swap the active pet anywhere, not only at the Pen | — | Quest, Arc 2 |
-| **Name tag** | Rename a pet | — | Henderson |
-| **Pet outfits** | Looks only: hats, scarves, a tiny red scarf like Lio's | — | Quests, chests |
+| **Wisp Bell** | Swap the party anywhere, not only at the Garden | — | Quest, Arc 3 |
+| **Name tag** | Rename a Wisp | — | Henderson |
+| **Wisp outfits** | Looks only: hats, bows, a tiny red scarf like Lio's | — | Quests, chests |
 
-### Pet gear (3 slots)
-Pet gear has rarity (Common to Legendary) and 0–3 affixes, but **no race**, so it never affects Lio's Concord.
+### Wisp gear (3 slots)
+Wisp gear has rarity (Common to Legendary) and 0–3 affixes, but **no race**, so it never affects Lio's Concord.
 
 | Slot | Main stat | Affix examples |
 |---|---|---|
-| **Collar** | +% pet Attack and HP | +pet crit chance, +pet attack speed, +pet element damage |
-| **Coat** | Role boost (Guard: longer taunts · Striker: +crit damage · Mender: +healing · Charmer: +debuff duration · Forager: +loot) | +pet Defense, −skill cooldown |
-| **Tag** | A trigger (e.g. *when Lio crits, the pet attacks*) | +Bond gain, +job speed |
+| **Glass** (a tinted glass shell around its light) | +% Wisp Attack and HP | +Wisp crit chance, +Wisp attack speed, +Wisp element damage |
+| **Ribbon** | Role boost (Guard: longer taunts · Striker: +crit damage · Mender: +healing · Charmer: +debuff duration · Forager: +loot) | +Wisp Defense, −skill cooldown |
+| **Bell** | A trigger (e.g. *when Lio crits, the Wisp attacks*) | +Bond gain, +job speed |
 
-Kara makes **custom tags** from Arc 5 (pick the trigger).
+Kara makes **custom bells** from Arc 5 (pick the trigger).
 
 ### Bonuses from Lio's side
-- **Beastkin gear:** its "+Wisp power" bonus also raises **pet power**.
-- **Bead String** charm: every 5th dodge, Wisps and your pet attack at once.
-- **The Wickhaven Door** (Storied): blocks also protect the pet.
+- **WIS:** +1% Wisp damage per point.
+- **Beastkin gear:** +Wisp power. **Bramble's passive:** +25% Wisp power.
+- **Items and skills:** *Bramble's Spare Staff* (Wisps use Lio's crit), *Wolf Tooth* and *Bead String* charms, *Borrowed Flame* (Mythic), the Assassin's *Pack Instinct*, the *Hollow Moon Pack* set (Wisps become spirit foxes).
 
 ---
 
@@ -228,16 +242,18 @@ Kara makes **custom tags** from Arc 5 (pick the trigger).
 
 ```
 ┌──────────────────────────────────┐
-│ PETS              Active: CRUMB  │
+│ WISPS        Party: 3/3          │
 ├──────────────────────────────────┤
-│ 🐈 Crumb   Lv 24  Striker · Light │
-│ ♥♥♥♥♥♥♡♡♡♡  (Bond 6)             │
+│ ★ Crumb  Lv 24 Striker · Light   │  ★ = lead (follows Lio)
+│ ♥♥♥♥♥♥♡♡♡♡  (Bond 6, Clear)      │
 │ Pounce ▸ 200% to the weakest     │
 │ Passive ▸ +5% crit (Lio)         │
 │ Tricks ▸ [Sneak Attack] [ — 7♥ ] │
-│ Gear ▸ Collar · Coat · Tag       │
+│ Gear ▸ Glass · Ribbon · Bell     │
+│   Kelp   Lv 22 Striker · Tide    │
+│   Tuck   Lv 23 Guard · Tide      │
 ├──────────────────────────────────┤
-│ Pen: Kelp (Fish) · Spade (Dig)   │
+│ Garden: Spade (Dig) · Glow       │
 │ Comfort ★★★☆☆ · back in 3 h 12 m │
 ├──────────────────────────────────┤
 │ [Feed] [Treat] [Pet] [Swap]      │
@@ -250,28 +266,25 @@ Kara makes **custom tags** from Arc 5 (pick the trigger).
 
 | Asset | Spec |
 |---|---|
-| Pet sprites | 16 × 16 (overworld and battle), young and grown forms: **56 sprites**, 4 directions for walking, idle and skill frames |
-| Bright glow | One shared overlay |
-| Pet outfits | Small overlays per body type (cat-sized, bird, small round, tall) rather than per pet |
-| Pen | One handcrafted map behind Mae's house, furniture as 16 × 16 props |
+| Wisp sprites | 16 × 16, one creature sprite per Wisp (**28**), 4 directions for walking, idle and skill frames |
+| Faint / Bright looks | Shaders on the same sprite (pale single color, or glow + sparkles), no extra drawing |
+| Wisp outfits | Small overlays per body size (small round, bird, four-legged, tall) rather than per Wisp |
+| Wisp Garden | One handcrafted map behind Mae's house, decor as 16 × 16 props |
 
 ---
 
 ## 8. Unlock order
 
-| Arc | Pets |
+| Arc | Wisps |
 |---|---|
-| 1 | Crumb (Ch 2), one active pet, petting, treats |
-| 2 | The Pen, helper slot 1, Pet Whistle, Wickhaven and Mossback pets |
-| 3 | Eggs and egg pouch, Trick Cards, Saltmere pets |
-| 4 | Helper slot 2, Frostpeak pets |
-| 5 | Kara's custom tags, Tick, second egg slot, desert and mine pets |
-| 7–8 | Sylvanreach pets |
+| 3 | **Tuck** (Ch 7), Wisp slot 1, then slot 2 at arc end; the Wisp Garden and helper slot 1; Sparks; Trick Cards; Wisp Bell; Saltmere Wisps; Crumb, and Wickhaven and Mossback Wisps on return visits |
+| 4 | Helper slot 2, Frostpeak Wisps |
+| 5 | **Wisp slot 3**, Kara's custom bells, Tick, second Spark slot, desert and mine Wisps |
+| 7–8 | Sylvanreach Wisps |
 | 9 + post-game | Twig, Glimmer, Scone, Kindle, Smudge |
 
 ---
 
 ## Open questions
-- Should Wisps eventually **merge into pets** (one system instead of two), or stay as part of Lio's build?
-- Is one active pet right, or should a second active pet unlock in the post-game?
-- Should Bond-10 pets get a short **Allied-style scene** (a few panels with Lio)?
+- Should Bond-10 Wisps get a short scene with Lio (a few panels)?
+- Should a 4th Wisp slot open in the post-game?

@@ -21,9 +21,9 @@
 | Family | What | Bag tab |
 |---|---|---|
 | **Gear** | 8 equipment slots (§2), including **36 class sets** ([`item-sets.md`](item-sets.md)) | Gear |
-| **Light items** | Lenses, Art Pages, Wisps (see [`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses-wisps)) | Light |
+| **Light items** | Lenses, Art Pages (see [`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses-wisps)) | Light |
 | **Potions** | Belt potions, tonics, overworld brews ([`consumables-and-quest-items.md`](consumables-and-quest-items.md#1-potions)) | Potions |
-| **Pet items** | Pet food, treats, toys, pet gear, eggs ([`pets.md`](pets.md#5-pet-items)) | Pets |
+| **Wisp items** | Wisp food, treats, toys, Wisp gear, Sparks ([`pets.md`](pets.md#5-wisp-items)) | Wisps |
 | **Materials** | Lantern Shards, Set Thread, race materials, herbs (§10) | Materials |
 | **Pantry** | Cooking ingredients and cooked meals (see [`overworld.md`](overworld.md#7-cooking)) | Pantry |
 | **Quest items** | Deliveries, keys, letters, keepsakes. No stats, never lost ([`consumables-and-quest-items.md`](consumables-and-quest-items.md#2-quest-items)) | Quest |
@@ -172,7 +172,7 @@ One per hero. Each race makes three kinds; all charms can roll any trigger stren
 | **Copper Bell** | Human | When an enemy falters: heal 2% HP |
 | **Wolf Tooth** | Beastkin | On crit: Wisps attack instantly |
 | **Carved Acorn** | Beastkin | On dodge: regenerate 2% HP |
-| **Bead String** | Beastkin | Every 5th dodge: Wisps and your pet attack at once |
+| **Bead String** | Beastkin | Every 5th dodge: all your Wisps attack at once |
 | **Conch** | Merfolk | When a Light Art casts: 10% chance to refund half its cooldown |
 | **Pearl Drop** | Merfolk | Enemies you Soak take +10% damage |
 | **Net Float** | Merfolk | When a Soaked enemy dies, the nearest enemy is Soaked |
@@ -352,7 +352,7 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Wren's Notched Sword** | Weapon | Every 5th hit is a free Shield Bash; −10% Attack | Wren's Trust quest | *One notch per lesson she got wrong.* |
 | **Aurel Guard Banner** | Charm | Rally Banner also grants +10% attack speed | Captain Rusk | *Faded. Still flies.* |
 | **Plate of the Last Watch** | Armor | +40% Block chance above 50% HP; no Block below | Siege of Wickhaven (Ch 24) | *Nobody left the wall.* |
-| **The Wickhaven Door** | Weapon | A sword and a **door**. +30% Block; blocks also protect your constructs, Wisps and pet | Siege of Wickhaven (Ch 24) | *Mae wants it back on its hinges.* |
+| **The Wickhaven Door** | Weapon | A sword and a **door**. +30% Block; blocks also protect your constructs and Wisps | Siege of Wickhaven (Ch 24) | *Mae wants it back on its hinges.* |
 | **Hollis's Parade Shield** | Weapon | Enemies falter twice as often; −15% Attack | Hollis's gate quest | *Polished. Never used. Until now.* |
 | **Wren's Briarfield Ribbon** | Charm | Each block: +1% CHA for the battle (max +30%) | Wren's Trust quest | *She tied it on for luck. Hers.* |
 | **Aurel Gift Gauntlets** | Gloves | Sweeping Cut deals 100% Light damage | Arc 6 memory chest | *A king's gift to Aldric. Never worn.* |
@@ -523,10 +523,10 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 
 ---
 
-## 13. Potions, quest items and pets
+## 13. Potions, quest items and Wisps
 
 - **Potions** (belt potions, tonics, overworld brews) and **quest items** (deliveries, keys, letters, keepsakes): [`consumables-and-quest-items.md`](consumables-and-quest-items.md).
-- **Pets** and pet items: [`pets.md`](pets.md).
+- **Wisps** (the game's pets) and Wisp items: [`pets.md`](pets.md).
 
 ---
 

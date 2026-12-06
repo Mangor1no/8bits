@@ -12,6 +12,6 @@ Design docs for **Keeper of the Light** (working title): a pixel-art, fully offl
 - [Hero items](docs/systems/items.md)
 - [Item sets](docs/systems/item-sets.md)
 - [Potions and quest items](docs/systems/consumables-and-quest-items.md)
-- [Pets](docs/systems/pets.md)
+- [Wisps (pets)](docs/systems/pets.md)
 - [Script](docs/script/README.md)
 - [Characters and art direction](docs/characters/README.md)
