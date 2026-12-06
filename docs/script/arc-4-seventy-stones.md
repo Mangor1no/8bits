@@ -1,4 +1,4 @@
-# Arc 4 — The Frost
+# Arc 4 — Seventy Stones
 
 > Race: **Orcs** · Region: **Frostpeak** · Rank: **Blaze**
 > Beacon: **Frost Beacon** · Unlocks: Rekindle (prestige)
@@ -206,7 +206,7 @@
 
 `[SYSTEM]` Rank up: **Blaze → Torch** · New region: **Ember Mines**
 
-### Campfire Talk — "Seventy Stones" (optional)
+### Campfire Talk — "One More Stone" (optional)
 **[BG: The cairns on the old road, night]**
 > **WREN**: Can I add one more stone?
 > **THORGA**: Why?

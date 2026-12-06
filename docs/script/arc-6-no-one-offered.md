@@ -1,4 +1,4 @@
-# Arc 6 — Echoes
+# Arc 6 — No One Offered
 
 > Setting: **70 years ago**, the Drowned City of **Concord** · Rank: **Torch (flickering)**
 > Unlocks: **Aldric** as a second playable hero (Memory mode)

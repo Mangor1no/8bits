@@ -5,7 +5,9 @@
 ## 1. Logline
 
 > Seventy years ago, the hero Aldric saved the world from the Long Night — alone.
-> On his 16th birthday, his great-grandson Lio learns the Night is coming back, and that the one leading it is Aldric himself.
+> Now his great-grandchild — the player's hero — turns sixteen, and learns the Night is coming back, and that the one leading it is Aldric himself.
+
+**The hero is the player's.** The player names the hero and picks Male or Female at the start ([`characters/main-cast.md`](characters/main-cast.md#the-players-hero)). The defaults are **Lio** and **Lia**; this bible says "Lio" and "he" for short. The story is the same for both.
 
 ## 2. Theme
 
@@ -48,7 +50,7 @@ Because the deal was kept secret, humans came to believe **one human hero saved 
 
 | Character | Race | Role |
 |---|---|---|
-| **Lio** (he/him) | Human | The hero. Just turned 16. Kind, a bit clumsy, living in the shadow of a famous ancestor. His sprite changes with his hero rank. |
+| **Lio / Lia** (player-named; he or she) | Human | The hero. Just turned 16. Kind, a bit clumsy, living in the shadow of a famous ancestor. Name and look (Male or Female) are the player's choice. The sprite changes with hero rank. |
 | **Aldric the Lightkeeper** | Human | Lio's great-grandfather and the legend. Secretly **the Hollow Keeper**. |
 | **The Hollow Keeper** | — | Towering shadow knight with a black lantern. Leader of the new Long Night. Aldric's soul, bound by the curse. |
 | **Flick** | Lumin (?) | Small flame spirit in the family lantern. Served Aldric. Sarcastic comic relief. **Knows the secret and has kept it for 70 years.** |
@@ -100,69 +102,69 @@ Arc:   1      2       3       4       5       6–7          8        9
 Rank: Wick → Spark → Flame → Blaze → Torch → (flickers) → Beacon → Keeper
 ```
 
-Lio's sprite changes at every rank — from farm boy in a scarf to full Keeper's cloak. In Arcs 6–7 the rank visibly flickers.
+Lio's sprite changes at every rank — from a village kid in a scarf to full Keeper's cloak. In Arcs 6–7 the rank visibly flickers.
 
 ## 8. Campaign — 9 arcs, 27 chapters, ~270 stages
 
 Each chapter = 10 stages, ending in a boss. Enemies and bosses are **cleansed**, not killed.
 
-### Arc 1 — The Spark (Humans, Wickhaven) · rank Wick
+### Arc 1 — It Picked You (Humans, Wickhaven) · rank Wick
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 1 | Wickhaven Outskirts | Gloomhound Alpha | Lio's 16th birthday: the sun flickers and the family lantern lights for him. Flick wakes. Mayor Hollis turns away a merfolk trader at the gate. |
 | 2 | Whispering Woods | The Thornmother | First shadows. Lio saves Wren, who is furious about needing saving. |
 | 3 | Ruined Keeper's Tower | Shade Sentinel | Lio relights the Great Lantern and finds the first half of Aldric's journal: *"One Beacon cannot hold the Night. It needs all six."* It mentions "my teacher, Bramble." |
 
-### Arc 2 — The Apprentice (Beastkin, Mossback Hills) · rank Spark
+### Arc 2 — Which One Is You? (Beastkin, Mossback Hills) · rank Spark
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 4 | Mossback Hills | Bramblebeast | Lio meets Sage Bramble. The tribes won't trust a human. |
 | 5 | Shrine of Dawn | The Mirror Knight | Trial against his own reflection; Lio learns Light Arts. |
 | 6 | Briarfield | Shadowed Pip | Beastkin scouts help rescue Wren's brother. **Wren's prejudice cracks.** Hearth Beacon lit. Bramble explains the Beacons — and avoids saying how Aldric won. |
 
-### Arc 3 — The Tide (Merfolk, Saltmere Coast) · rank Flame
+### Arc 3 — Through a Window (Merfolk, Saltmere Coast) · rank Flame
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 7 | Fogbound Road | The Lost Caravan | Saltmere harbor is close to war with the Coral Court. |
 | 8 | Saltmere Harbor | The Siren of Grey Water | Coralie sneaks ashore and teams up with Lio. |
 | 9 | Sunken Marsh | Bog Wyrm | Lio settles the fishing dispute. Tide Beacon lit. A hooded black knight watches from a cliff. |
 
-### Arc 4 — The Frost (Orcs, Frostpeak) · rank Blaze
+### Arc 4 — Seventy Stones (Orcs, Frostpeak) · rank Blaze
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 10 | Frozen Pass | Avalanche Troll | Lio climbs to the exiled orcs; Thorga blocks the path. |
 | 11 | Orc Stronghold | The Ice Warden | **First crack in the legend:** *"No one lit their Beacon that night. Not even the humans."* |
 | 12 | Frost Beacon | **The Black Knight** (draw) | The knight uses Aldric's own sword technique from the journal. Thorga joins. Frost Beacon lit. Unlocks Rekindle: *"A flame that is relit burns brighter."* |
 
-### Arc 5 — The Ember (Dwarves, Ember Mines) · rank Torch
+### Arc 5 — Two Pairs of Hands (Dwarves, Ember Mines) · rank Torch
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 13 | Cinder Desert | Sandshade Scorpion | The dwarves refuse to work with an orc in the party. |
 | 14 | Ember Mines | Cinder Golem | Kara and Thorga rebuild the great forge's crucible together — dwarven skill and orc frost-iron, a first in centuries. |
 | 15 | Ember Beacon | Magma Drake | **Five Beacons lit**; only the elves refuse. Lio returns to the Festival of Lanterns as a hero. **Cliffhanger:** Grandma Mae goes pale when Lio describes the knight. |
 
-### Arc 6 — Echoes (70 years ago, the Drowned City of Concord)
+### Arc 6 — No One Offered (70 years ago, the Drowned City of Concord)
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 16 | The Drowned City | Echo of the Last Night | Lio enters Aldric's memories through the Great Lantern's flame. |
 | 17 | Memory: the Council | The Long Night's Vanguard | **Player controls young Aldric.** The Council of Concord: each race refuses over its own grudge. A young Ithiel turns away. |
 | 18 | Memory: the Choice | Shadows of Despair | Aldric fights on alone and pushes Elise away. He reaches toward a glow in the dark; the memory goes black. Lio wakes holding a torn page: *"Forgive me."* |
 
-### Arc 7 — The Unwritten (Elves, Sylvanreach) · the fall
+### Arc 7 — You Didn't Ask (Elves, Sylvanreach) · the fall
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 19 | Thornwall | Thornwall Sentinel | Lio breaks through the closed elven borders. |
 | 20 | Vault of Whispers | The Codex Guardian | The Book's stand is empty. **Ithiel confesses** to refusing Aldric. **Flick confesses** to the deal. Lio, bitter: *"Everyone fails you. I'll do it alone."* He sends Flick and Wren away. |
 | 21 | The Hollow Gate | **The Hollow Keeper** (Lio loses) | The helmet cracks: **Aldric's face**. *"Go home, child. You cannot carry this alone."* Lio has made Aldric's mistake. |
 
-### Arc 8 — The Gathering Light (all races, Wickhaven) · rank Beacon
+### Arc 8 — Everyone Comes Back (all races, Wickhaven) · rank Beacon
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 22 | Wickhaven at night | Lio's Doubt (nightmare) | Wren carried him home; Flick never left his bedside. They make up. |
 | 23 | Eclipse Fields | Gloom Colossus | The Long Night falls. Lio calls a **new Council of Concord**; the races argue until Lio speaks for all of them. |
 | 24 | Siege of Wickhaven | The Night Herald | Every race arrives. **Ithiel lights the Star Beacon** — all six lit for the first time in seventy years. |
 
-### Arc 9 — The Last Light (Heart of Night) · rank Keeper
+### Arc 9 — Home for Supper (Heart of Night) · rank Keeper
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 25 | The Road into Night | The Hollow Vanguard | Six armies march into the Dark together. |

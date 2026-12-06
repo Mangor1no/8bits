@@ -1,4 +1,4 @@
-# Arc 1 — The Spark
+# Arc 1 — It Picked You
 
 > Race: **Humans** · Region: **Wickhaven** · Rank: **Wick**
 > Beacon: **The Great Lantern** · Unlocks: stats, loot drops, Hob's smithy (forging, gems), village, Campfire Talks
@@ -29,10 +29,20 @@
 
 **Boss:** Gloomhound Alpha · **Unlocks:** Loot drops, forging, Campfire Talks
 
+### New game — The Banner *(before the first comic, no words)*
+**[BG: Mae's kitchen, before dawn, one candle]**
+`[SHOW]` A long paper banner on the kitchen table, a paint pot, a brush. Painted so far: *"HAPPY 16TH, "*
+
+1. **Who's turning sixteen?** Two pictures of the hero, Male and Female, both in the red scarf. The player taps one; they can switch back and forth before going on.
+2. **The name.** The brush waits at the end of the banner. The player types a name; it's already filled in with **Lio** or **Lia**, and a die button suggests others. Name rules: [`main-cast.md`](../characters/main-cast.md#the-players-hero).
+3. **Paint it.** The brush paints the name in wobbly red letters and adds a "!". The **second letter dries upside down.** Nobody fixes it.
+
+`[SHOW]` The candle goes out. Morning.
+
 ### Comic — Dawn *(no words)*
 **PANEL 1** — Dawn over Wickhaven. A stone tower with a dark lantern on top.
 **PANEL 2** — The square: a bronze statue holding a lantern high. Plaque: *"ALDRIC — HUMANITY'S SAVIOR."* A pigeon on its head.
-**PANEL 3** — A cottage banner: *"HAPPY 16TH, LIO!"* One letter upside down.
+**PANEL 3** — The banner from the new-game screen hangs over the cottage door: *"HAPPY 16TH, LIO!"* (the player's name, second letter upside down).
 
 ### Story scene — Sixteen
 **[BG: Mae's kitchen, morning]** · **[MUSIC: warm, bouncy]**

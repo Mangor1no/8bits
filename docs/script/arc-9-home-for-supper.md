@@ -1,4 +1,4 @@
-# Arc 9 — The Last Light
+# Arc 9 — Home for Supper
 
 > Setting: **Heart of Night** · Rank: **Beacon → Keeper**
 > Finale, epilogue and Part 2 teaser.
@@ -70,6 +70,9 @@
 `[SHOW]` A book floats down, open, pages turning by themselves. Words write themselves in the air.
 
 > *BOOK:* ***Hello, Lio.***
+
+`[SHOW]` The name isn't in the Book's ink. It's in wobbly red paint, second letter upside down: the birthday banner from Ch 1. *(It has been reading the hero for a long time.)*
+
 > *BOOK:* ***Your friends will fall. I can end this now. You alone.***
 > **LIO**: And the price?
 > *BOOK:* ***Only you.***
@@ -183,7 +186,7 @@
 
 `[SHOW]` Wickhaven. The statue's crack has been repaired with a seam of gold. A stonemason finishes a new inscription while Hollis watches:
 ***"ALDRIC — ONE KEEPER AMONG MANY."***
-`[SHOW]` Below it, a second, much larger plaque, listing everyone who fought at the siege. Biscuit is on it.
+`[SHOW]` Below it, a second, much larger plaque, listing everyone who fought at the siege. Biscuit is on it. So is the hero's name, in the same small letters as everyone else's, between a baker and a fox scout. *(One Keeper among many.)*
 `[SHOW]` Mae and Lio stand at the statue. Mae takes the red scarf from Lio's neck and wraps it around the statue's bronze hands.
 
 > **MAE**: There. Warm now.
@@ -209,7 +212,7 @@
 **PANEL 5** — ***To be continued…***
 
 ### Village after the ending
-`[SHOW]` Every district is full. Biscuit sleeps on the statue's steps. Mae's window has no candle in it — because Lio's home.
+`[SHOW]` Every district is full. Biscuit sleeps on the statue's steps. Mae's window has no candle in it — because Lio's home. Inside, the old birthday banner is pinned over the stove, upside-down letter and all.
 > **BAKER TOM**: Six-race bread! A layer for every people! Nobody can lift it.
 > **MAE**: You're home for supper, Keeper.
 > **FLICK** *(notification)*: Hey. Thanks for not leaving.

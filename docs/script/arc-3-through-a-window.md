@@ -1,4 +1,4 @@
-# Arc 3 — The Tide
+# Arc 3 — Through a Window
 
 > Race: **Merfolk** · Region: **Saltmere Coast** · Rank: **Flame**
 > Beacon: **Tide Beacon**
@@ -85,7 +85,7 @@
 > **SAL**: Twelve loaves, Your Highness. Bought through a window in Wickhaven's gate.
 > **LIO**: Wait. You trade with Wickhaven?
 > **SAL**: Ten years. Never once been let inside.
-> **SAL** *(squinting at the lantern)*: …Huh. You're Mae's boy, aren't you?
+> **SAL** *(squinting at the lantern)*: …Huh. You're Mae's {boy/girl}, aren't you?
 
 ### Battle banter — Stage 3
 `[SHOW]` Coralie holds up a loaf of bread like treasure.

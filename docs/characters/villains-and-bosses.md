@@ -90,63 +90,63 @@
 
 Size: S = 48 px, M = 64 px, L = 80 px, XL = 96 px.
 
-### Arc 1 — The Spark (Wickhaven)
+### Arc 1 — It Picked You (Wickhaven)
 | Ch | Boss | Size | Shadow form | Clue left visible | Cleansed form |
 |---|---|---|---|---|---|
 | 1 | **Gloomhound Alpha** | M | A huge smoke wolf with ember eyes | A **frayed red collar** with a bell | **Biscuit**, the Hendersons' ancient sheepdog |
 | 2 | **The Thornmother** | L | A towering tangle of black thorns with a sorrowful face | **Silver leaves** among the thorns | **Old Mother Oak** |
 | 3 | **Shade Sentinel** | M | A suit of hollow armor full of shadow, guarding the ruined tower | A **leather journal** visible through the chest plate | Rusty empty armor; **Aldric's journal** |
 
-### Arc 2 — The Apprentice (Mossback Hills)
+### Arc 2 — Which One Is You? (Mossback Hills)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 4 | **Bramblebeast** | L | A huge boar wrapped in black brambles | A **curly pink tail** | **Truffle**, a tiny confused piglet |
 | 5 | **The Mirror Knight** | M | Lio, taller, in Aldric's armor, with the statue's confident smile | Lio's **freckles** under the statue's smile | Shatters into gold sparks → Flare Slash |
 | 6 | **Shadowed Pip** | S | A small boy wrapped in darkness under a well | The **wooden toy guard** painted like Wren | **Pip** |
 
-### Arc 3 — The Tide (Saltmere)
+### Arc 3 — Through a Window (Saltmere)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 7 | **The Lost Caravan** | L | A ghost wagon pulled by nothing, hands reaching from inside | **Patched blue jackets** | The human-and-merfolk caravan crew |
 | 8 | **The Siren of Grey Water** | M | A singing shadow on a black rock | A **white flag of peace** | **Teacher Maris** |
 | 9 | **Bog Wyrm** | XL | A huge serpent of mud and shadow | Small **blue salamander toes** | A **Marshmother**, a giant gentle blue salamander; water returns to the marsh |
 
-### Arc 4 — The Frost (Frostpeak)
+### Arc 4 — Seventy Stones (Frostpeak)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 10 | **Avalanche Troll** | XL | A mountain of snow and shadow with arms | A **knitted nightcap** | **Old Grumbles**, a fluffy troll who naps across the pass |
 | 11 | **The Ice Warden** | M | An orc in black ice, at attention, facing the road | A **message tube** frozen in his hand | **The old runner**, Thorga's grandfather |
 | 12 | **The Black Knight** (scripted draw) | M | — | — | — (the Hollow Keeper; see §2) |
 
-### Arc 5 — The Ember (Cinder Desert, Ember Mines)
+### Arc 5 — Two Pairs of Hands (Cinder Desert, Ember Mines)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 13 | **Sandshade Scorpion** | L | A giant scorpion of black glass and sand | — | A normal scorpion that scuttles under a rock (comic) |
 | 14 | **Cinder Golem** | XL | Black iron and lava, hammering an empty anvil | **Half-made swords** around it | **The Forge Warden**, sits by the anvil like a patient dog |
 | 15 | **Magma Drake** | XL | A dragon of molten rock and shadow coiled around the Beacon | Tiny **red wings** | **Ember**, a small magma lizard (Kara keeps it) |
 
-### Arc 6 — Echoes (Concord ruins, memory)
+### Arc 6 — No One Offered (Concord ruins, memory)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 16 | **Echo of the Last Night** | XL | A vast shadow rising in the council hall | **Six carved symbols** glowing in it | Reveals the Council Stone |
 | 17 | **The Long Night's Vanguard** *(play as Aldric)* | L | A flood of shadows through Concord's streets | — | Aldric wins, barely, alone |
 | 18 | **Shadows of Despair** *(play as Aldric, scripted loss)* | L | Shadows shaped like **Elise, little Mae and the townsfolk**, backs turned | Elise's **red scarf** | — (the Book appears) |
 
-### Arc 7 — The Unwritten (Sylvanreach)
+### Arc 7 — You Didn't Ask (Sylvanreach)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 19 | **Thornwall Sentinel** | XL | A guardian of woven thorns riddled with black rot | — | The wall's thorns relax and part |
 | 20 | **The Codex Guardian** | L | A giant of ink and loose pages (Book-style, grey-violet) | An **empty pedestal** behind it | Ink rains down: *"WHOEVER READS, PAYS."* |
 | 21 | **The Hollow Keeper** (scripted loss, solo) | L | — | — | Helmet splits (see §2) |
 
-### Arc 8 — The Gathering Light (Wickhaven)
+### Arc 8 — Everyone Comes Back (Wickhaven)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 22 | **Lio's Doubt** (nightmare) | M | A shadow Lio in front of the statue | A **burnt cake** in his hands | A scared 16-year-old Lio; Lio hugs him |
 | 23 | **Gloom Colossus** | XL+ (fills the background) | A silent shadow giant as tall as the Keeper's Tower | — | Breaks into a thousand **motes of light** |
 | 24 | **The Night Herald** | L | A tall robed shadow with a horn, floating above the black army | — | Horn shatters; the army wavers |
 
-### Arc 9 — The Last Light (Heart of Night)
+### Arc 9 — Home for Supper (Heart of Night)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 25 | **The Hollow Vanguard** | 6 × M | Six towering shadows of the leaders who refused at the Council, **including young Ithiel** and the King of Aurel | Each holds their race's **dark Beacon symbol** | They become lanterns of light drifting into the sky |

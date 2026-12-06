@@ -1,4 +1,4 @@
-# Arc 7 — The Unwritten
+# Arc 7 — You Didn't Ask
 
 > Race: **Elves** · Region: **Sylvanreach** · Rank: **Torch (flickering)**
 > The fall: Lio makes Aldric's mistake.

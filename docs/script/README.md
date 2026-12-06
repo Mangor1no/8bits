@@ -6,15 +6,15 @@
 
 | File | Content | Release |
 |---|---|---|
-| [`arc-1-the-spark.md`](arc-1-the-spark.md) | Ch 1–3 · Humans · Wickhaven | Launch |
-| [`arc-2-the-apprentice.md`](arc-2-the-apprentice.md) | Ch 4–6 · Beastkin · Mossback Hills | Launch |
-| [`arc-3-the-tide.md`](arc-3-the-tide.md) | Ch 7–9 · Merfolk · Saltmere Coast | Launch |
-| [`arc-4-the-frost.md`](arc-4-the-frost.md) | Ch 10–12 · Orcs · Frostpeak | Launch |
-| [`arc-5-the-ember.md`](arc-5-the-ember.md) | Ch 13–15 · Dwarves · Ember Mines | Launch |
-| [`arc-6-echoes.md`](arc-6-echoes.md) | Ch 16–18 · Memories · Drowned City | Update 1 |
-| [`arc-7-the-unwritten.md`](arc-7-the-unwritten.md) | Ch 19–21 · Elves · Sylvanreach | Update 1 |
-| [`arc-8-the-gathering-light.md`](arc-8-the-gathering-light.md) | Ch 22–24 · All races · Wickhaven | Update 2 |
-| [`arc-9-the-last-light.md`](arc-9-the-last-light.md) | Ch 25–27 · Heart of Night · Finale | Update 2 |
+| [`arc-1-it-picked-you.md`](arc-1-it-picked-you.md) | Ch 1–3 · Humans · Wickhaven | Launch |
+| [`arc-2-which-one-is-you.md`](arc-2-which-one-is-you.md) | Ch 4–6 · Beastkin · Mossback Hills | Launch |
+| [`arc-3-through-a-window.md`](arc-3-through-a-window.md) | Ch 7–9 · Merfolk · Saltmere Coast | Launch |
+| [`arc-4-seventy-stones.md`](arc-4-seventy-stones.md) | Ch 10–12 · Orcs · Frostpeak | Launch |
+| [`arc-5-two-pairs-of-hands.md`](arc-5-two-pairs-of-hands.md) | Ch 13–15 · Dwarves · Ember Mines | Launch |
+| [`arc-6-no-one-offered.md`](arc-6-no-one-offered.md) | Ch 16–18 · Memories · Drowned City | Update 1 |
+| [`arc-7-you-didnt-ask.md`](arc-7-you-didnt-ask.md) | Ch 19–21 · Elves · Sylvanreach | Update 1 |
+| [`arc-8-everyone-comes-back.md`](arc-8-everyone-comes-back.md) | Ch 22–24 · All races · Wickhaven | Update 2 |
+| [`arc-9-home-for-supper.md`](arc-9-home-for-supper.md) | Ch 25–27 · Heart of Night · Finale | Update 2 |
 | [`journal-pages.md`](journal-pages.md) | Aldric's torn journal pages (collectibles) | Across all |
 | [`notifications.md`](notifications.md) | Local push notifications (Flick and others) | Across all |
 
@@ -84,6 +84,22 @@ Optional short conversations in the **Campfire** menu: backstory, jokes, small s
 - `[SYSTEM]` lines are UI moments (unlocks, rank-ups, Trust changes).
 - `*BOOK:*` text is the Unwritten Book. It never speaks aloud; its words **write themselves** across the screen.
 
+### The hero's name and gender
+
+The player names the hero and picks **Male** or **Female** ([`main-cast.md`](../characters/main-cast.md#the-players-hero)). The script is written once for both.
+
+| In the script | In the game |
+|---|---|
+| **LIO** as a speaker, "Lio" inside a line | The player's chosen name (`{Name}`). Defaults: Lio (Male), Lia (Female). |
+| `{he/she}` `{him/her}` `{his/her}` `{himself/herself}` | Pronouns for the chosen look |
+| `{boy/girl}` `{grandson/granddaughter}` `{great-grandson/great-granddaughter}` | Kin words for the chosen look |
+
+- **Every line the player reads** (dialogue, `[SYSTEM]`, `*BOOK:*`, journal pages, notifications, item text) uses these tokens when it means the hero.
+- **Stage directions** (`[SHOW]`, panels) and design docs say "Lio" and "he" for short. Art draws both looks for every one of them.
+- **Write lines that don't need a token.** Other characters call the hero by name, "kid", "Keeper" or "dear". A token is the fallback, not the habit.
+- **No line, scene or relationship changes with the look.** No romance, no "be a man", no jokes about either.
+- **Names in lines:** a name can be 2–10 letters, so a line with `{Name}` keeps room for 10 (the bubble limit above still holds).
+
 ## Dialogue style: natural and fun
 
 People should sound like **people**, not like a fantasy novel. Read every line out loud: if nobody would actually say it, rewrite it.
@@ -145,7 +161,7 @@ Every main character carries these into every scene. Conflict between what they 
 
 | Character | Wants | Needs | Secret / wound | Arc in one line |
 |---|---|---|---|---|
-| **Lio** | To prove he's worthy of the family name | To accept he doesn't have to be Aldric, and to let others help | Afraid everyone will be disappointed when they see the real him | From "the statue's great-grandson" to his own kind of Keeper |
+| **Lio** | To prove he's worthy of the family name | To accept he doesn't have to be Aldric, and to let others help | Afraid everyone will be disappointed when they see the real him | From "the statue's great-grandkid" to their own kind of Keeper |
 | **Flick** | To protect Aldric's memory | To tell the truth and forgive himself | Watched Aldric make the deal and said nothing; went dormant when Aldric died | From hiding behind jokes to being honest |
 | **Wren** | To be chosen, to matter | To see she matters without a lantern picking her | Sends all her guard pay home to Briarfield; scared she's not enough to protect Pip | From rival to the friend who carries Lio home |
 | **Grandma Mae** | To keep Lio safe | To let him go, and to talk about her father honestly | Always knew something was wrong with her father's "cold hands", never asked | From keeping quiet to telling the truth (Arc 6) |

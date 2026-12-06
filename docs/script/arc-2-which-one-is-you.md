@@ -1,4 +1,4 @@
-# Arc 2 — The Apprentice
+# Arc 2 — Which One Is You?
 
 > Race: **Beastkin** · Region: **Mossback Hills** · Rank: **Spark**
 > Beacon: **Hearth Beacon** · Unlocks: Light Arts (skills), race Trust and quests

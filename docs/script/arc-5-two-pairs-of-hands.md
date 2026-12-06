@@ -1,4 +1,4 @@
-# Arc 5 — The Ember
+# Arc 5 — Two Pairs of Hands
 
 > Race: **Dwarves** · Region: **Cinder Desert & Ember Mines** · Rank: **Torch**
 > Beacon: **Ember Beacon** · Unlocks: Kara's forge (forging past +10)
@@ -118,7 +118,7 @@
 > **THORGA**: Fine. I'm doing the hammering.
 > **KARA**: Over my dead beard.
 
-### Story scene — Two Hands *(mostly visual)*
+### Story scene — Two Pairs of Hands *(mostly visual)*
 `[SHOW]` A wordless montage. Kara and Thorga arguing. Then hammering in turns. Then in rhythm. Sparks fly. Wren and Coralie fall asleep. Flick roasts a marshmallow. Thane Brokk peeks in, sees an orc and a dwarf at the same anvil, and quietly leaves.
 `[SHOW]` The new crucible is lifted into place. The great forge roars back to life: a blue-white frost-iron core, gold dwarf flames around it.
 

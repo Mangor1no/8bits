@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **Role** | Hero. The new Keeper of the Light. |
+| **Role** | Hero. The new Keeper of the Light. **The player names the hero and picks Male or Female** (see *The player's hero* below). "Lio" is the default male name; the female default is **Lia**. These docs say "Lio" and "he" for short. |
 | **Race / age** | Human, 16 |
 | **First appears** | Arc 1, Ch 1 |
 | **Personality** | Earnest, kind, nervous rambler ("Okay. Okay okay okay."), braver than he thinks |
@@ -49,6 +49,34 @@
 - Lantern glow radius grows with rank.
 
 **Portrait expressions.** Neutral, happy, sad, angry, surprised, **panicking** (signature: sweat drop, wide eyes, "okay okay okay").
+
+### The player's hero
+
+At the start of a new save the player picks a **look** (Male or Female) and types a **name**. Everything else about the hero is the same: personality, backstory, wants and needs, every line of dialogue, every relationship. The story was written for both; nothing is cut or added for one of them.
+
+| | Male | Female |
+|---|---|---|
+| **Default name** | Lio | Lia |
+| **Pronouns in the script** | he / him / his | she / her / her |
+| **Kin words** | grandson, great-grandson, boy | granddaughter, great-granddaughter, girl |
+| **Hair** | Messy chestnut, sticks up at the back | Messy chestnut in a short, stubby ponytail that sticks up at the back anyway |
+| **Shared** | Freckles, big brown eyes (Aldric's), flour or soot somewhere, the red scarf, every outfit piece on the rank table, every class animation | |
+
+**Name rules.**
+
+| Rule | Detail |
+|---|---|
+| **Where** | The birthday banner at the start of a new save ([Arc 1](../script/arc-1-it-picked-you.md#new-game--the-banner-before-the-first-comic-no-words)) |
+| **Length** | 2–10 characters, so it fits speech bubbles, the HUD and push notifications |
+| **Characters** | Letters (accented Latin letters included), plus at most one space, hyphen or apostrophe between letters. The first letter is capitalized automatically. |
+| **Filter** | A word list on the device (no network needed). A blocked name gets Flick: *"Let's not put that on a birthday banner."* |
+| **Cast names** | The names of the main cast (Aldric, Flick, Mae, Wren…) are refused, so no scene gets confusing: *"Taken. Trust me, it'd get weird."* |
+| **Changing it later** | The **mirror in Mae's cottage**, free, any time outside a fight. Changes the name, the look, or both. The banner in the kitchen repaints itself. |
+| **Per save** | Each of the 5 save slots has its own hero, name and look. A Legacy start asks again. |
+
+**Art cost of the second look.** The battle and overworld bodies, the outfits per rank and all six class animation sets are **shared**. The head and hair sit on their own layer, so the Female look adds: one head/hair layer per rank (battle 24 × 32 and overworld 16 × 24), one set of **6 dialogue portraits**, and its own versions of the few story-only sprites of the hero (the shadow hero in Ch 5 and Ch 22, the older black-armored hero in Ch 26, the comic panels that show the hero's face).
+
+**Why it fits the story.** Mae's first gift is Elise's scarf: *"You remind me of her."* Everyone else says the hero looks like *him*, the statue. Both are true for either look; the hero's eyes are Aldric's (Ithiel: *"You have his eyes"*). The story is about a family name and a lantern, never about being a grandson or a granddaughter, and no character is a love interest, so no scene changes.
 
 ---
 
