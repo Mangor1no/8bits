@@ -12,7 +12,7 @@ The story's theme — *don't carry the light alone* — is built into three conn
 
 ## 1. Race gear
 
-Every item from Lantern Reveal (and other drops) belongs to one of the six races.
+Every piece of gear (monster drops and shops) belongs to one of the six races.
 
 **Gear slots (8):** weapon, helm, armor, gloves, boots, ring, amulet, charm.
 
@@ -22,7 +22,7 @@ Every item from Lantern Reveal (and other drops) belongs to one of the six races
 | Beastkin | +pet power, +Dodge | −Skill damage | *Wolfpelt Mantle* |
 | Merfolk | +Skill damage, −Cooldowns | −Max HP | *Tidecaller Trident* |
 | Orc | +Attack, life steal at low HP | −Defense | *Frost-iron Cleaver* |
-| Dwarf | +Defense, cheaper gear upgrades | −Attack speed | *Emberforged Helm* |
+| Dwarf | +Defense, cheaper forging | −Attack speed | *Emberforged Helm* |
 | Elf | +Crit chance, +Attack speed | −Max HP | *Starleaf Bow* |
 
 Rarity tiers still apply on top: Common, Uncommon, Rare, Epic, Legendary, Mythic. Higher rarity raises the bonus more than the drawback.
@@ -126,7 +126,7 @@ Gifts are handed to that race's NPCs **in person** in the overworld; each NPC ha
 - A **race outfit** for Lio
 - The race's **district** in Wickhaven fully restored
 - An **Allied scene** with the companion
-- A race-exclusive **legendary item recipe**
+- The race's trader stocks its **Allied set** and **Allied Storied items**
 
 ### All six Allied: the Concord Light
 
@@ -144,8 +144,8 @@ Companions **do not fight**. Each gives a passive bonus that scales with their r
 | **Bramble** | Beastkin | +25% pet power | Offline earnings cap +2 hours ("patience") |
 | **Coralie** | Merfolk | −15% skill cooldowns | 10% chance for skills to cast twice |
 | **Thorga** | Orc | +20% attack | Life steal below 30% HP |
-| **Kara** | Dwarf | −20% gear upgrade cost | 10% chance for a free double upgrade |
-| **Ithiel** | Elf | +15% crit chance | +1 rarity tier chance on Lantern Reveal |
+| **Kara** | Dwarf | −20% forging cost | 10% chance a forge goes up two levels for the price of one |
+| **Ithiel** | Elf | +15% crit chance | +1 rarity tier chance on gear drops (10%) |
 
 ---
 
@@ -181,5 +181,5 @@ Companions **do not fight**. Each gives a passive bonus that scales with their r
 
 ## Open questions
 
-- Should Trust also unlock race-specific stage modifiers or shops?
+- Should Trust also unlock race-specific stage modifiers? (Shops: decided. Each race's trader improves with Trust; see [`items.md`](items.md#shops).)
 - Final numbers for Discord, Concord and passives after an economy pass.

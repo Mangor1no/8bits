@@ -1,6 +1,6 @@
 # Aldric's Journal — Torn Pages
 
-> Collectibles found through **Lantern Reveal** (rare drop) and as chapter rewards.
+> Collectibles dropped by monsters (rare) and given as chapter rewards.
 > Collected pages are kept in the **Journal** menu.
 
 ## Rules

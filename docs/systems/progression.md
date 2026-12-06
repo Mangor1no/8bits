@@ -1,7 +1,7 @@
 # Progression: Level, XP and Attribute Growth
 
 > Status: draft v0.1. Numbers come from a simple model and will be tuned in playtests.
-> Related: [`hero-builds.md`](hero-builds.md) (attributes, skill tree), [`class-paths.md`](class-paths.md), [`overworld.md`](overworld.md) (the Vigil).
+> Related: [`hero-builds.md`](hero-builds.md) (attributes, Mastery tree), [`class-paths.md`](class-paths.md), [`overworld.md`](overworld.md) (the Vigil).
 
 ## Goals
 
@@ -14,7 +14,7 @@
 | **No XP cap** | XP is never held back, banked or converted. Players who play more simply level faster. |
 | Fast start | First 3 levels in the first 10 minutes |
 | Steady middle | About **40–60 minutes per level** from Arc 2 to the end of the story |
-| Skill-point timing | First class at Ch 5; Tier III of it around Ch 12; first Mastery around Ch 15; second Mastery at the story's end; everything complete at 100 |
+| Mastery-point timing | First class at Ch 5; Tier III of it around Ch 12; first Capstone around Ch 15; second Capstone at the story's end; everything complete at 100 |
 
 "Active hours" include a typical player's offline Vigil: about **1 hour of play per day** plus the 8-hour offline cap.
 
@@ -124,7 +124,7 @@ Share of each chapter's XP budget for a typical once-a-day player:
 
 | Per level | Amount |
 |---|---|
-| **Skill point** | 1 |
+| **Mastery point** | 1 |
 | **Attribute points** | 3 (free to allocate) |
 | **Base stats** | Grow automatically (below) |
 | Small heal | Full HP on level-up (in battle too, a small moment of relief) |
@@ -155,7 +155,7 @@ Leveling never stops. After level 100, each new level is a **Keeper level**:
 
 | Per Keeper level | Amount |
 |---|---|
-| Skill points | **0** (the two-classes-per-save limit stays) |
+| Mastery points | **0** (the two-classes-per-save limit stays) |
 | Attribute points | **0** |
 | **Bonus stats** | **+1% max HP, +1% Attack, +0.5% Defense** (added to the "increased" pool) |
 | **Every 10th Keeper level: a Keeper Star** | One extra bonus, rotating: +1% crit chance → +2% attack speed → −1% cooldowns → +1% Dodge → +3% Vigil earnings, then repeat |
@@ -168,7 +168,7 @@ Leveling never stops. After level 100, each new level is a **Keeper level**:
 
 ---
 
-## 6. Skill points on the story's schedule
+## 6. Mastery points on the story's schedule
 
 Points = (level − 1) + 2 per Beacon lit + 1 per journal page found (assumes about one page every two chapters).
 
@@ -176,10 +176,10 @@ Points = (level − 1) + 2 per Beacon lit + 1 per journal page found (assumes ab
 |---|---|---|---|---|
 | Ch 5 (First Path) | ~11 | ~14 | Hearth 14 | Class choice; points start flowing into the first path |
 | Ch 12 (Second Path) | 28 | ~41 | Hearth 14 · Path 1: 27 | First path's **Tier III** (25) is open |
-| Ch 15 (launch end) | 37 | ~53 | Hearth 14 · Path 1: 39 | First **Mastery** (40) is one point away; lands in Ch 16 |
+| Ch 15 (launch end) | 37 | ~53 | Hearth 14 · Path 1: 39 | First **Capstone** (40) is one point away; lands in Ch 16 |
 | Ch 21 | 53 | ~72 | Hearth 14 · Path 1: 50 · Path 2: 8 | First path complete |
 | Ch 24 | 65 | ~88 | Hearth 14 · Path 1: 50 · Path 2: 24 | Second path Tier II |
-| Ch 27 (story end) | 80 | ~105 | Hearth 15 · Path 1: 50 · Path 2: 40 | **Second Mastery** |
+| Ch 27 (story end) | 80 | ~105 | Hearth 15 · Path 1: 50 · Path 2: 40 | **Second Capstone** |
 | Post-game | 100 | **127** | Hearth 27 · 50 · 50 | Everything. Keeper levels from here on. |
 
 Players can of course spend differently (e.g. split early between both paths after Ch 12).

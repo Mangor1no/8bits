@@ -1,7 +1,7 @@
 # Arc 1 — The Spark
 
 > Race: **Humans** · Region: **Wickhaven** · Rank: **Wick**
-> Beacon: **The Great Lantern** · Unlocks: stats, Lantern Reveal, village, Campfire Talks
+> Beacon: **The Great Lantern** · Unlocks: stats, loot drops, Hob's smithy (forging, gems), village, Campfire Talks
 > Script: **v0.4 — show, don't tell**
 
 **Timeline notes**
@@ -9,7 +9,7 @@
 - Aldric died **50 years ago**. Flick went dormant in the lantern that night.
 - Lio's parents are traders, away in the capital for the season. Lio lives with Mae.
 
-**Characters introduced in this arc:** Lio, Grandma Mae, Flick, Wren, Mayor Hollis, Farmer Henderson & Biscuit.
+**Characters introduced in this arc:** Lio, Grandma Mae, Flick, Wren, Mayor Hollis, Farmer Henderson & Biscuit, Hob the smith.
 *(Others arrive later: Bramble, Ashfang, Pip, Rusk, Tom in Arc 2; Coralie, Sal and the merfolk in Arc 3; Thorga, Varka and Kara in Arc 4.)*
 
 **What this arc shows (not tells)**
@@ -27,7 +27,7 @@
 
 ## Chapter 1 — Wickhaven Outskirts
 
-**Boss:** Gloomhound Alpha · **Unlocks:** Lantern Reveal, Campfire Talks
+**Boss:** Gloomhound Alpha · **Unlocks:** Loot drops, forging, Campfire Talks
 
 ### Comic — Dawn *(no words)*
 **PANEL 1** — Dawn over Wickhaven. A stone tower with a dark lantern on top.
@@ -93,6 +93,17 @@
 > **LIO**: What are the clever bits?
 > **FLICK**: Everything that isn't the sword.
 
+### Stage moment (Stage 4) — First Drop
+`[SHOW]` A shadow bursts into smoke. Something clatters onto the path: a dented iron helmet, a little too big.
+
+> **LIO**: It dropped a… hat?
+> **FLICK**: Shadows grab whatever's lying around. Beat 'em and it falls out. Mostly socks.
+> **LIO**: *Socks?*
+
+`[SHOW]` Lio puts the helmet on. It slides over his eyes. He pushes it up and keeps going.
+
+`[SYSTEM]` **Loot unlocked!** Defeated monsters drop gear. Stronger monsters drop stronger gear.
+
 ### Stage moment (Stage 5) — The Gate
 `[SHOW]` The stage background changes to Wickhaven's **south gate, shut**. A hand-painted sign on it: *"NO OUTSIDERS."* Mayor Hollis stands in front of it. Beyond the wall, smoke rises from the Henderson farm.
 
@@ -152,11 +163,7 @@
 
 **PANEL 3** — The statue says nothing. The pigeon is back.
 
-### Lantern Reveal unlocked
-> **FLICK**: Shine me into the dark. I'll find what's hiding. Mostly socks.
-> **LIO**: *Socks?*
-
-`[SYSTEM]` **Lantern Reveal unlocked!** · **Campfire Talks unlocked!**
+`[SYSTEM]` **Campfire Talks unlocked!**
 
 ### Campfire Talk — "Night, Flick" (optional)
 **[BG: Lio's bedroom, lantern on the windowsill]**
@@ -180,6 +187,26 @@
 > **HENDERSON**: Biscuit's eaten three dinners since you brought him back.
 > **LIO**: Is that… good?
 > **HENDERSON**: It's *his* three dinners. Mine and the wife's.
+
+### Village — The Cold Forge
+**[BG: Hob's smithy by the gate, dusty]**
+`[SHOW]` The forge by the gate is cold. Cobwebs on the anvil. A big man with burn-scarred forearms sits on an upturned bucket, whittling. On the wall, a sign: *"NO IRON. GATE'S SHUT. ASK HOLLIS."*
+`[SHOW]` Lio sets the dented helmet on the anvil. Hob looks at it. Then at the lantern.
+
+> **HOB**: Dented.
+> **LIO**: A shadow dropped it.
+> **HOB**: Good iron, though.
+
+`[SHOW]` Hob nods at the cold forge, then at Flick.
+
+> **FLICK**: No. I'm a legendary flame, not a stove.
+> **HOB**: Today you're a stove.
+
+`[SHOW]` Flick sighs and breathes one spark into the coals. The forge roars. Hob knocks the dent out in three blows and hands the helmet back. It fits now.
+
+> **HOB**: Bring me what they drop. And lamp oil. Burns hotter.
+
+`[SYSTEM]` **Hob's smithy unlocked!** Forge gear to raise its stats.
 
 ---
 
@@ -282,6 +309,12 @@
 
 ### Village
 `[SHOW]` Wren's barracks bunk is empty, blanket folded. Someone has left a paper bag of burnt buns on it.
+
+`[SHOW]` At the smithy, Lio sets a small green stone on the anvil: it rolled out of the Thornmother's roots. Hob turns it in the light, then taps it into the hilt of Lio's sword. The blade hums, faintly green.
+
+> **HOB**: Steel remembers what you give it.
+
+`[SYSTEM]` **Enchanting unlocked!** Monsters sometimes drop gems. Set them into gear for special effects.
 
 ---
 

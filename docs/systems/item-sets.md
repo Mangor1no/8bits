@@ -1,7 +1,7 @@
 # Item Sets
 
 > Status: draft v0.1. Numbers are placeholders for the balance pass.
-> Related: [`items.md`](items.md) (slots, rarity, affixes, Kara's forge), [`class-paths.md`](class-paths.md) (the Arts and Masteries these sets build on), [`races-gear-trust.md`](races-gear-trust.md) (Discord, Concord).
+> Related: [`items.md`](items.md) (slots, rarity, item level, forging, gems), [`class-paths.md`](class-paths.md) (the Arts and Capstones these sets build on), [`races-gear-trust.md`](races-gear-trust.md) (Discord, Concord).
 
 ## Rules
 
@@ -11,7 +11,7 @@
 | **Four pieces each** | Each set uses 4 of the 8 slots, and different sets use different slots. |
 | **Two bonuses** | **2 pieces:** a stat bonus that works for **any class**. **4 pieces (full set):** a bonus that changes how the class plays, active only in a loadout **of that class**. |
 | **One full set at a time** | Only one 4-piece bonus is active per loadout. A second set can still give its 2-piece bonus. |
-| **Sideways, not upward** | Set pieces scale with item level like all gear. An early set is still good at level 100: sets are **playstyles**, not tiers. |
+| **Item level** | Set pieces are normal gear: each piece's level is **the level of the monster that dropped it**, and its stats scale with that level (see [`items.md`](items.md#item-level-ilvl)). An early set dropped by early monsters is low level and gets outgrown. To keep wearing a set later, farm higher-level pieces from stronger monsters: **Night+ replays** of its region (monsters at Lio's level + 2), the Vigil or Rifts (Training sets), or a trader's restock (shop level). |
 | **Fixed races** | Each piece has a fixed race. Pieces of the **same set never cause Discord** with each other ("made to be worn together"). |
 | **Concord still works** | Four set pieces leave four free slots, so a set and a 6-race Concord can live together. The post-game Night sets spread over 4 races on purpose. |
 | **Names** | Each piece is named set + base: *Wickhaven Watch Cuirass*, *Tidecaller Court Staff*. |
@@ -23,18 +23,18 @@ Every class follows the same pattern, so players always know where to look.
 
 | # | Kind | Races | Found | Opens |
 |---|---|---|---|---|
-| 1 | **Training set** | Human | The Vigil and shadow nests | When the class's path is chosen (Ch 5 or Ch 12) |
-| 2 | **Major-race set** | The class's major race | That race's region (nests, boss, chests) and its trader at Trusted | When that race's region opens |
+| 1 | **Training set** | Human | Monsters anywhere and the Vigil | When the class's path is chosen (Ch 5 or Ch 12) |
+| 2 | **Major-race set** | The class's major race | That race's region's monsters and its trader at Trusted | When that race's region opens |
 | 3 | **Minor-race set** | The class's minor race | Same, for the minor race | When that race's region opens |
-| 4 | **Long Night set** | Human | Memory chests in Arc 6 and the Concord ruins | Arc 6 |
-| 5 | **Allied set** | Major race ×2 + minor race ×2 | **Recipe** from the major race at Allied, forged by Kara | At major-race Allied |
+| 4 | **Long Night set** | Human | Monsters in the Arc 6 memories and the Concord ruins | Arc 6 |
+| 5 | **Allied set** | Major race ×2 + minor race ×2 | **Sold** by the major race's trader at Allied | At major-race Allied |
 | 6 | **Night set** | 4 different races | Shadow Rifts and Night+ bosses | Post-game |
 
 **Long Night sets** come from memories of the last Long Night, 70 years ago: the gear of the people who fought it, Human-made, because in those days no one else was asked.
 
 ### Drops and bad luck
 - **Drop weighting:** before Ch 12, 70% of set drops belong to the first class and 30% to other classes (Flick: *"Ooh, a bow. Just saying."*). After Ch 12, 85% belong to the two chosen classes.
-- **Set Thread (Arc 5):** salvaging a set piece gives Set Thread. Kara can forge **any missing piece of a set you've already found one piece of** for Thread and race materials. No set is ever luck-only.
+- **Set Thread:** salvaging a set piece gives Set Thread. Shops sell **any missing piece of a set you've already found one piece of** for Set Thread and gold: race traders (their race's sets), Hob's smithy (Training and Long Night sets), Kara's forge (Night sets). Bought pieces come at the shop's level. No set is ever luck-only.
 - **Set Ledger:** a page in Flick's Ledger shows every set, found pieces and silhouettes for missing ones.
 - **In battle:** a full set adds a faint emblem under Lio and tints his weapon trail. No outfit change.
 

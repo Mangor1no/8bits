@@ -140,7 +140,7 @@ The **Ward** tonics pair with the boss weakness/resistance display: when a boss 
 | **Key item** | Opens, unlocks or changes the world | The Silver Seed; the gate key |
 | **Letter or note** | Readable; often shows, doesn't tell | Aldric's letters |
 | **Trade chain** | Swap along a line of NPCs | Pip's Big Trade |
-| **Collectible** | Counted sets | Torn journal pages (16), each a skill point |
+| **Collectible** | Counted sets | Torn journal pages (16), each a Mastery point |
 | **Keepsake** | Left after a quest; no stats | The empty cake tin |
 
 ### "Fragile" deliveries (show, don't tell)
@@ -154,7 +154,7 @@ Some deliveries change on the way:
 | **Silver Seed** | Key | Old Mother Oak, Ch 2 | Planted at Sylvanreach, Ch 19 | — (the sapling stays in the world) |
 | **Tin of dandelion cakes** | Delivery | Mae, Ch 3 | Bramble, Ch 4 | Empty cake tin |
 | **Aldric's journal** | Key | Shade Sentinel, Ch 3 | Holds the torn pages | — |
-| **Torn journal pages** (16) | Collectible | Hidden everywhere, Lantern Reveal | Read in the journal; +1 skill point each | — |
+| **Torn journal pages** (16) | Collectible | Hidden everywhere, rare monster drops | Read in the journal; +1 Mastery point each | — |
 | **Wooden toy guard** | Delivery | Shadowed Pip, Ch 6 | Pip | Pip's thank-you drawing |
 | **Gate key** | Key | Mayor Hollis (Human quest) | Reopens Wickhaven's trade gate | Brass gate tag |
 | **The Coral Court's pearls** | Delivery | Fogbound Road (Merfolk quest) | Queen Nerissa | A single pearl |
@@ -173,7 +173,7 @@ Pip wants to trade up. Each step is a one-line scene with that NPC.
 | 2 | Painted pebble | Sal (Saltmere) | A spiral shell |
 | 3 | Spiral shell | An orc child (Frostpeak) | A frost-iron nail |
 | 4 | Frost-iron nail | Kara (Ember Mines) | A brass spring |
-| 5 | Brass spring | Pip | **Pip's Lucky Pebble** (Storied, see [`items.md`](items.md#9-storied-items)), and the button back |
+| 5 | Brass spring | Pip | Pip's painted-pebble keepsake for the shelf, a pouch of gold, and the button back |
 
 ### The shelf in Lio's room
 Keepsakes can be placed on a shelf in Lio's bedroom (up to 24 visible). NPCs who visit comment on what's there. Mae notices the empty cake tin: *"He ate them, didn't he."*

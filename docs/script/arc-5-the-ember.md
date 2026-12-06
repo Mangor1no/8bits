@@ -1,7 +1,7 @@
 # Arc 5 — The Ember
 
 > Race: **Dwarves** · Region: **Cinder Desert & Ember Mines** · Rank: **Torch**
-> Beacon: **Ember Beacon** · Unlocks: gear upgrades (Kara's forge)
+> Beacon: **Ember Beacon** · Unlocks: Kara's forge (forging past +10)
 > Feud resolved: **Dwarf ↔ Orc**
 > Script: **v0.4 — show, don't tell** · **End of launch content (cliffhanger)**
 
@@ -78,7 +78,7 @@
 
 ## Chapter 14 — Ember Mines
 
-**Boss:** Cinder Golem · **Unlocks:** gear upgrades
+**Boss:** Cinder Golem · **Unlocks:** Kara's forge (forging past +10)
 
 ### Story scene — The Book of Grudges
 **[BG: A vast underground hall of forges and lava]**
@@ -125,7 +125,9 @@
 > **THORGA**: Yours is better.
 > **KARA**: …Two hands made it.
 
-`[SYSTEM]` **Gear upgrades unlocked** at Kara's forge!
+> **KARA**: Your Wickhaven smith stops at ten? Bring it here. Past ten is dwarf work.
+
+`[SYSTEM]` **Kara's forge open!** Gear can now be forged past +10.
 
 ---
 
@@ -198,7 +200,7 @@
 > **KARA**: Dust it every week. Don't know why.
 > **LIO**: …I think you do.
 
-`[SYSTEM]` **Dwarf Trust +3** · Gear upgrade material ×5
+`[SYSTEM]` **Dwarf Trust +3** · Ember Ore ×5
 
 ### Village after Arc 5
 `[SHOW]` A dwarf forge opens next to the orc lodge. They share a wall. Their queues keep arguing about which is longer. Mae's teacup shards are still on the statue steps; nobody's swept them up.

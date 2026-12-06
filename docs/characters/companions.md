@@ -158,7 +158,7 @@
 
 **Portrait expressions.** Neutral, happy (big laugh), sad, angry (beard bristles), surprised, **haggling** (signature: squinting, one finger raised).
 
-**Passive.** −20% gear upgrade cost. *Allied:* 10% chance for a free double upgrade.
+**Passive.** −20% forging cost. *Allied:* 10% chance a forge goes up two levels for the price of one.
 
 ---
 
@@ -190,4 +190,4 @@
 
 **Portrait expressions.** Neutral, happy (small, surprised by itself), sad, stern, surprised, **remorseful** (signature: eyes down, hand on the brooch).
 
-**Passive.** +15% crit chance. *Allied:* +1 rarity tier chance on Lantern Reveal.
+**Passive.** +15% crit chance. *Allied:* +1 rarity tier chance on gear drops (10%).

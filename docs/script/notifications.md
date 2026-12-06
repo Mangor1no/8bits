@@ -15,7 +15,7 @@
 | Trigger | When |
 |---|---|
 | **Offline cap reached** | Offline earnings hit the cap (8 h, or 24 h with VIP) |
-| **Lamp Oil full** | Lantern Reveal fuel is full |
+| **Vigil chest full** | Offline gear drops have filled the Vigil chest |
 | **Daily gifts ready** | Daily race gifts reset |
 | **Come back** | 2 days without opening the app |
 | **Event** | A built-in calendar event starts |
@@ -28,10 +28,10 @@
 - **WREN:** I cleared more stages than Lio while you were gone. Come check. *(Arc 2+)*
 - **BRAMBLE:** ……Your gold is waiting. ……Patiently. ……Like me. *(Arc 2+)*
 
-### Lamp Oil full
-- **FLICK:** Oil's full! Shine me into the dark — something shiny's hiding.
+### Vigil chest full
+- **FLICK:** The shadows dropped stuff all night. Mostly socks. Probably.
 - **FLICK:** I smell a legendary. Could be socks. Could be a sword. Only one way to find out.
-- **KARA:** Good steel's waiting to be found. Don't keep it waiting. *(Arc 5+)*
+- **KARA:** Good steel's waiting. Bring it to the forge. *(Arc 5+)*
 
 ### Daily gifts ready
 - **CORALIE:** The Coral Court loves presents! Have you visited today? *(Arc 3+)*

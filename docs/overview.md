@@ -16,7 +16,7 @@
 |---|---|
 | Genre | Exploration RPG with auto-battle and an idle layer (idle side inspired by Legend of Mushroom, Forge Master, Capybara Go!, Super Snail; exploration by Pokémon and Stardew Valley) |
 | Controls | Player moves Lio in the overworld (tap-to-move or floating joystick) and talks to NPCs. **Battles are fully autopilot**; the player's skill is in building Lio. |
-| Builds | Six classes (Knight, Breaker, Assassin, Archer, Mage, Artificer). Skill points for **two classes per save**, no respec; new builds = new save. Race Trust boosts the classes tied to that race. |
+| Builds | Six classes (Knight, Breaker, Assassin, Archer, Mage, Artificer). Mastery points for **two classes per save**, no respec; new builds = new save. Race Trust boosts the classes tied to that race. |
 | Saving | At lantern posts. 5 free save slots. |
 | Time | In-game day/night clock (24 real minutes per day). |
 | Art | Pixel art |
@@ -35,8 +35,8 @@ Explore a region ──► Talk to NPCs, take quests, find secrets
 Touch a shadow nest ──► Auto-battle ──► Nest cleansed, area lights up
        │
        ▼
-Boss lair too hard? ──► Improve the build: Vigil rewards, gear, skill tree,
-       ▲                 Trust (class affinity), meals, Kara's forge
+Boss lair too hard? ──► Improve the build: Vigil rewards, gear, Mastery tree,
+       ▲                 Trust (class affinity), meals, forging, gems
        └──── come back stronger ◄────┘
 
 Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offline.
@@ -46,11 +46,11 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 
 | Arc | Unlocks |
 |---|---|
-| 1 | Overworld (walk, talk), Wickhaven, **the Vigil** (idle, Ch 3), stats, **skill tree** (Hearth), **Lantern Reveal** (loot), belt potions; field abilities Light, Vault |
+| 1 | Overworld (walk, talk), Wickhaven, **the Vigil** (idle, Ch 3), stats, **Mastery tree** (Hearth), **loot drops**, Hob's smithy (**forging** and **gems**), belt potions; field abilities Light, Vault |
 | 2 | **First class path** (Ch 5), **Light Arts** (skills), **race Trust & quests**, first companion, followers, cooking and brewing, **class item sets**, field ability Grow |
 | 3 | **Lenses** (skill modifiers), field ability Swim |
 | 4 | **Second class path** and **Rekindle** (Ch 12), field ability Push |
-| 5 | Gear upgrades and affix crafting at Kara's forge, field ability Mine |
+| 5 | Kara's forge (forging past +10), field ability Mine |
 | 6 | Aldric as a second playable hero (Memory mode) |
 | Side system | **Pets** after Ch 3 (June's Hatchery); slots unlock by Lio's level, not chapters |
 | Post-story | Night+ difficulty replays, endless Shadow Rifts, collections |
@@ -67,13 +67,13 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 
 - [`story-bible.md`](story-bible.md) — world, races, characters, hidden truth, 9 arcs, ending, Part 2 teaser
 - [`systems/races-gear-trust.md`](systems/races-gear-trust.md) — race gear, Discord/Concord, Trust and race quests, companions
-- [`systems/progression.md`](systems/progression.md) — level and XP curve, level targets per chapter, XP sources, skill-point timing, attribute growth
+- [`systems/progression.md`](systems/progression.md) — level and XP curve, level targets per chapter, XP sources, Mastery-point timing, attribute growth
 - [`systems/class-paths.md`](systems/class-paths.md) — full node-by-node skill branches for all six classes
-- [`systems/items.md`](systems/items.md) — hero items: slots, weapon and armor bases, rarity, affixes, 60 Storied items, drop sources, Polish and Kara's forge
+- [`systems/items.md`](systems/items.md) — hero items: slots, weapon and armor bases, rarity, affixes, 60 Storied items, drop sources, item level, forging and gems
 - [`systems/item-sets.md`](systems/item-sets.md) — 36 class item sets (6 per class) with 2- and 4-piece bonuses
 - [`systems/consumables-and-quest-items.md`](systems/consumables-and-quest-items.md) — potions (belt, tonics, brews), brewing, quest items and keepsakes
 - [`systems/pets.md`](systems/pets.md) — pets (side system, outside the story): eggs from monsters by rarity, random species incl. Wisps, rarity-rolled stats, fusing, June's Hatchery
 - [`systems/overworld.md`](systems/overworld.md) — overworld: controls, map list, shadows on the map, the Vigil, NPCs and day/night, cooking, saving, field abilities, Wickhaven
-- [`systems/hero-builds.md`](systems/hero-builds.md) — hero builds: six classes, the skill tree (two paths per save), class affinity from race Trust, dual-class titles, elements and reactions, Light Arts, Lenses, gear
+- [`systems/hero-builds.md`](systems/hero-builds.md) — hero builds: six classes, the Mastery tree (two paths per save), class affinity from race Trust, dual-class titles, elements and reactions, Light Arts, Lenses, gear
 - [`script/`](script/README.md) — full dialogue script for all 9 arcs, journal pages, notifications
 - [`characters/`](characters/README.md) — character sheets, pixel art direction, race design language, villains and all 27 bosses

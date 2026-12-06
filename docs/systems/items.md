@@ -9,7 +9,9 @@
 |---|---|
 | **Items serve builds** | Every item says which build it's for: weapon type, armor weight, class-tagged affixes, Storied effects. |
 | **Three readable layers** | **Race** (bonus + drawback) · **Base** (weapon type, armor weight, jewelry kind) · **Rarity and affixes** (random rolls). |
-| **Never lose progress** | Upgrades belong to the **slot**, not the item, so swapping gear never wastes gold. A full bag salvages; it never deletes. |
+| **Two ways to get gear** | Gear **drops from defeated monsters** or is **bought in shops**. Chests and quests give gold, materials, gems and potions, never gear. |
+| **Make it yours** | Any piece can be **forged** (+1 to +15) for more stats and **enchanted** with **gems** (also dropped by monsters) for special effects. |
+| **Never lose progress** | Forge levels can be **moved** to a new item, gems come out for free, and a full bag salvages instead of deleting. |
 | **Autopilot-friendly** | Nothing is pressed in battle. Potions sit on a **belt** and drink themselves by rules the player sets (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)). |
 | **Story on the items** | Named items (Storied) belong to people Lio meets. The flavor line is one sentence, never a lore dump. |
 | **Small art budget** | Gear **doesn't change Lio's outfit** (the story and cosmetics do). Only the **weapon** is drawn. |
@@ -24,10 +26,11 @@
 | **Light items** | Lenses, Art Pages (see [`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)) | Light |
 | **Potions** | Belt potions, tonics, overworld brews ([`consumables-and-quest-items.md`](consumables-and-quest-items.md#1-potions)) | Potions |
 | **Pet items** | Eggs, pet food, treats, toys, pet gear, Pet Dust ([`pets.md`](pets.md#7-pet-items)) | Pets |
-| **Materials** | Lantern Shards, Set Thread, race materials, herbs (§10) | Materials |
+| **Gems** | 10 kinds × 5 grades, set into gear sockets (§10) | Gems |
+| **Materials** | Iron Scrap, Set Thread, race materials, herbs (§10) | Materials |
 | **Pantry** | Cooking ingredients and cooked meals (see [`overworld.md`](overworld.md#7-cooking)) | Pantry |
 | **Quest items** | Deliveries, keys, letters, keepsakes. No stats, never lost ([`consumables-and-quest-items.md`](consumables-and-quest-items.md#2-quest-items)) | Quest |
-| **Currencies** | Gold, Lamp Oil | Shown at the top, not in the bag |
+| **Currencies** | Gold; **Lamp Oil** (forge fuel) | Shown at the top, not in the bag |
 
 ---
 
@@ -145,7 +148,7 @@ Race and weight are separate: an *Orc Woven helm* is a fur-lined hood with a coo
 | **Iron Band** | +8% Attack |
 | **Silver Band** | +4% crit chance |
 | **Copper Coil** | +6% attack speed |
-| **Gem Ring** (one per element) | +12% damage of its gem's element |
+| **Element Band** (one per element) | +12% damage of its element |
 | **Bone Ring** | +2% life steal |
 | **Signet Ring** | +10% Aura Art effect |
 
@@ -190,16 +193,16 @@ One per hero. Each race makes three kinds; all charms can roll any trigger stren
 
 ## 6. Rarity
 
-| Rarity | Frame color | Affixes | Base stat multiplier | Race bonus / drawback |
-|---|---|---|---|---|
-| Common | Linen `#B8B2A6` | 0 | ×1.0 | ×1.0 / ×1.0 |
-| Uncommon | Moss `#6FAF5A` | 1 | ×1.1 | ×1.2 / ×1.05 |
-| Rare | Sea `#4A86C8` | 2 | ×1.2 | ×1.4 / ×1.1 |
-| Epic | Heather `#9A6AC8` | 3 | ×1.35 | ×1.6 / ×1.15 |
-| Legendary | Lantern gold `#E8B04B` | 4 | ×1.5 | ×1.8 / ×1.2 |
-| Mythic | Silver-white `#F2F4F7` + shimmer | 4 + 1 **Mythic affix** | ×1.7 | ×2.0 / ×1.25 |
-| **Set** | Rose `#D46A8C` | Set bonus + 2 random | ×1.4 | Fixed race per piece |
-| **Storied** | Bronze `#B8742A` | Fixed effect + 2 random | ×1.4 | Normal for its race |
+| Rarity | Frame color | Affixes | Gem sockets | Max forge | Base stat multiplier | Race bonus / drawback |
+|---|---|---|---|---|---|---|
+| Common | Linen `#B8B2A6` | 0 | 0 | +5 | ×1.0 | ×1.0 / ×1.0 |
+| Uncommon | Moss `#6FAF5A` | 1 | 1 | +7 | ×1.1 | ×1.2 / ×1.05 |
+| Rare | Sea `#4A86C8` | 2 | 1 | +9 | ×1.2 | ×1.4 / ×1.1 |
+| Epic | Heather `#9A6AC8` | 3 | 2 | +11 | ×1.35 | ×1.6 / ×1.15 |
+| Legendary | Lantern gold `#E8B04B` | 4 | 2 | +13 | ×1.5 | ×1.8 / ×1.2 |
+| Mythic | Silver-white `#F2F4F7` + shimmer | 4 + 1 **Mythic affix** | 3 | +15 | ×1.7 | ×2.0 / ×1.25 |
+| **Set** | Rose `#D46A8C` | Set bonus + 2 random | 2 | +12 | ×1.4 | Fixed race per piece |
+| **Storied** | Bronze `#B8742A` | Fixed effect + 2 random | 1 | +12 | ×1.4 | Normal for its race |
 
 **Set** items belong to one of 36 class sets ([`item-sets.md`](item-sets.md)). **Storied** items are named items with a fixed effect that changes how a build plays (§9). Neither is a "better Legendary": they're build pieces.
 
@@ -208,16 +211,21 @@ One per hero. Each race makes three kinds; all charms can roll any trigger stren
 ## 7. Item level and affixes
 
 ### Item level (iLvl)
-| Source | Item level |
-|---|---|
-| Shadow nests, stray shadows | The chapter's target level (see [`progression.md`](progression.md#1-level-targets-by-chapter)) |
-| Bosses | Target level **+ 2** |
-| Lantern Reveal, the Vigil | Lio's level |
-| Shops | Chapter target level |
-| Kara's forge (crafted) | Lio's level |
-| Shadow Rifts, Night+ | Lio's level **+ 5**, and keeps rising past 100 |
+**Every piece of gear has a level: the level of the monster that dropped it.** All of its numbers (base damage, Defense, HP, implicits, affix ranges, the requirement) scale with that level: `× 1.05^(iLvl − 1)`. A level 20 sword is a level 20 sword whatever its rarity, set or name.
 
-Item levels keep going past 100 (Keeper levels), so gear never stops improving.
+| Source | Monster level, so item level |
+|---|---|
+| Shadows in a chapter's region | The chapter's target level (see [`progression.md`](progression.md#1-level-targets-by-chapter)), ±1 |
+| Elite shadows | Target level **+ 1** |
+| Bosses | Target level **+ 2** |
+| Stray shadows at night | The region's target level |
+| **Night+ replays** (post-game) | Lio's level **+ 2**: the way to get **high-level versions of early drops** (sets, Storied items) |
+| The Vigil | The current wave's monster level (rises with the wave) |
+| Shadow Rifts | Floor level, from 100 upward with no end |
+| Shops (no monster) | The level of the strongest region Lio has cleared, rounded down to 5 |
+| Firstlight (story) | Always Lio's level (the one exception) |
+
+So gear is **outgrown**: a Rare from Ch 2 is beaten by a Common from Ch 9. Higher rarity, forging and gems make a piece last longer, but a new region always brings stronger drops. Item levels keep going past 100 (Keeper levels, Rifts), so gear never stops improving.
 
 ### Affix tiers
 Each affix rolls a tier allowed by the item level. Higher tiers have bigger ranges.
@@ -226,7 +234,7 @@ Each affix rolls a tier allowed by the item level. Higher tiers have bigger rang
 |---|---|---|---|---|---|---|---|
 | Item level | 1 | 15 | 30 | 50 | 70 | 90 | 120 (post-game) |
 
-Tooltips show the tier as pips (●●●○○○○) so players can see what's worth Sealing at Kara's forge.
+Tooltips show the tier as pips (●●●○○○○) so players can judge an item at a glance.
 
 ### Affix pool (values at tier VI)
 
@@ -258,7 +266,7 @@ An item never rolls the same affix twice.
 | | +% XP | Charm only | 6–8% |
 | | +% Lamp Oil | Ring, charm | 10–12% |
 | | +% Vigil earnings | Amulet, charm | 10–12% |
-| | +% item rarity (Lantern Reveal and chests) | Helm, charm | 8–10% |
+| | +% item rarity (monster drops) | Helm, charm | 8–10% |
 
 ### Class-tagged affixes
 Only roll on weapons of that class (and on Legendary+ amulets). They're what makes a dropped weapon feel like it was meant for your build.
@@ -290,36 +298,41 @@ Mythic items add one of these on top of their four affixes. Only one Mythic affi
 
 ## 8. Getting items
 
-| Source | When | What drops | Notes |
-|---|---|---|---|
-| **Lantern Reveal** | Arc 1 | 1 gear item per reveal, sometimes Art Pages or Lenses | Spend Lamp Oil. Odds depend on the **Lantern level** (below). |
-| **Shadow nests** | Arc 1 | End-of-nest chest: 1–2 items, Uncommon–Rare (Epic from Arc 5) | First clear only; nests don't respawn |
-| **Bosses** | Arc 1 | Guaranteed Rare (Epic from Arc 3, Legendary from Arc 7) + **20% chance** at that boss's Storied item | Night+ re-clears can drop it again |
-| **Overworld chests** | Arc 1 | Fixed contents: a guaranteed rarity, a Storied item, or a Lens | Hand-placed, many behind field abilities. Shown on the map once seen. |
-| **Race traders** | With each race | Common–Rare items of that race, refreshed daily | Better stock with **Trust**: Friendly adds Uncommon, Trusted Rare, Devoted one Epic per day |
-| **The Vigil** | Ch 3 | Items while playing and offline (iLvl = Lio's level) | Offline drops wait in the **Vigil chest**, filtered by auto-salvage |
-| **Quests** | Arc 2 | Fixed rewards, often Storied | Trust and NPC quests |
-| **Kara's forge** | Arc 5 | Crafted bases (pick slot, race, weight) | Targeted crafting; see §10 |
-| **Shadow Rifts, Night+** | Post-game | Highest rarity odds; Mythic and iLvl 100+ | Only place Mythics are common |
+Gear comes from **two places only: defeated monsters and shops.** Chests and quests give gold, Lamp Oil, materials, gems, potions, Art Pages, Lenses and journal pages, but never gear.
 
-**Race on drops:** an item's race is weighted toward the region it dropped in (60% the local race, 40% races already met). Lantern Reveal and the Vigil roll evenly across races met. Races not yet met never drop, so early bags aren't full of gear you'd take Discord for.
+### Monster drops
+| Monster | Gear drop chance | Notes |
+|---|---|---|
+| **Shadow** (nests, strays) | **6%** per kill | Item level = the chapter's target |
+| **Elite shadow** (crowned) | **25%** per kill | 25% chance the rarity is one tier higher |
+| **Boss** | **2 items, guaranteed** | At least Rare (at least Epic from Arc 5); 20% chance at that boss's Storied item (§9) |
+| **The Vigil** | 10% per wave while playing, 5% offline | Offline drops wait in the **Vigil chest**, filtered by auto-salvage |
+| **Shadow Rifts, Night+** | 10% per kill | Best rarity odds; item level above 100 |
 
-### Lantern Reveal
+**Rarity odds for drops:**
 
-Flick shines the lantern into the dark and finds something. Each reveal costs Lamp Oil (from the Vigil, nests and chests).
-
-| Lantern level | Common | Uncommon | Rare | Epic | Legendary | Mythic |
+| Arc | Common | Uncommon | Rare | Epic | Legendary | Mythic |
 |---|---|---|---|---|---|---|
-| 1 | 70% | 25% | 5% | — | — | — |
-| 5 | 50% | 33% | 14% | 3% | — | — |
-| 10 | 30% | 35% | 25% | 9% | 1% | — |
-| 15 | 15% | 30% | 33% | 17% | 4.5% | 0.5% |
-| 20 | 5% | 20% | 35% | 28% | 10% | 2% |
+| 1–2 | 65% | 28% | 7% | — | — | — |
+| 3–4 | 45% | 33% | 17% | 5% | — | — |
+| 5–6 | 30% | 35% | 24% | 10% | 1% | — |
+| 7–9 | 20% | 32% | 28% | 15% | 4.5% | 0.5% |
+| Post-game | 10% | 25% | 32% | 22% | 9% | 2% |
 
-- **Raising the Lantern level** costs gold and Lamp Oil, no timers. The maximum rises with the story: **+2 per arc** (18 at Arc 9, 20 in the post-game).
-- **Auto-reveal** (Arc 2): Flick keeps revealing while Lamp Oil lasts, salvaging by your filter. Odds are always shown.
-- Ithiel's Allied perk adds a chance to bump the rarity one tier.
-- Flick's reveal lines rotate (*"A sock. No, wait. A sword. Next to a sock."*).
+"+% item rarity" bonuses (affixes, the *Sharp Nose* pet trick, Ithiel's Allied perk) shift these odds toward the rarer end.
+
+**Race on drops:** weighted toward the region it dropped in (60% the local race, 40% races already met). Races not yet met never drop, so early bags aren't full of gear you'd take Discord for.
+
+### Shops
+| Shop | Where, when | Sells |
+|---|---|---|
+| **Hob's smithy** | Wickhaven, Ch 1 | Common–Uncommon gear of races met (restocks daily); Training and Long Night set pieces for Set Thread; **forging, enchanting, salvage** (§10) |
+| **Race traders** | Each race's hub, when the race joins | That race's gear, better with **Trust**: Friendly adds Uncommon, Trusted Rare and the race's set pieces (for Set Thread), Devoted one Epic per day. Each trader also sells that race's **Storied items** once Trust is high enough (§9), and at **Allied** its Allied set. |
+| **Kara's forge** | Wickhaven dwarf district, Ch 14 | Forging **past +10** and Night set pieces (post-game, for Set Thread) |
+| **Tom's bakery**, **Hollis's museum booth** | Wickhaven | Potions and buns; a few Storied curiosities |
+| **June's shop** | Henderson's farm | **Pet** gear and supplies only (see [`pets.md`](pets.md)) |
+
+Gold and Set Thread come from monsters, the Vigil and salvage, so every shop purchase is still earned by fighting.
 
 ---
 
@@ -327,134 +340,153 @@ Flick shines the lantern into the dark and finds something. Each reveal costs La
 
 Storied items have a **fixed effect** and **two random affixes**. Each one belongs to someone, and the tooltip says it in one line. **60 in total**: 8 per class plus 12 for anyone.
 
+**Where they come from:** every Storied item is either a **drop** or sold in a **shop**:
+- **Drop: a boss** — 20% chance on each clear (Night+ re-clears too).
+- **Drop: a region's monsters** — 0.3% chance per kill in that region.
+- **Shop** — a race trader once Trust reaches the listed tier, or a Wickhaven shop. Bought once; it can be bought again if salvaged.
+
 Found Storied items are recorded in **Flick's Ledger** (a collection page per save), with silhouettes for missing ones and a hint for where to look.
 
 ### Any class
 | Item | Slot | Effect | Source | Line |
 |---|---|---|---|---|
-| **Hollis's Chain of Office** | Amulet | +60% gold and XP; you can't crit | Human quest | *"Return it after the parade." He never asked.* |
-| **Old Grumbles' Nightcap** | Helm | +30% Vigil earnings; −10% attack speed while exploring | Old Grumbles, after Ch 10 | *Still warm.* |
-| **Mae's Spare Spectacles** | Helm | +20% damage with the boss's weak element; weaknesses shown before the fight | Mae, after Ch 15 | *They're not spare.* |
-| **Biscuit's Chewed Boot** | Boots | +15% Dodge. Lio trips on his scarf twice as often (looks only) | Henderson's farm | *Left, specifically.* |
-| **Elise's Thimble** | Charm | The first lethal hit each battle leaves Lio at 1 HP (separate from Resolve) | Elise's chest, Arc 6 | *She mended everything twice.* |
-| **Pip's Lucky Pebble** | Charm | +25% gold and item rarity from chests | Trade with Pip | *It's lucky. He checked.* |
-| **Brokk's Ledger Key** | Ring | +1% all stats per 10 Storied items found | Dwarf ledger quest | *Three hundred years, settled.* |
-| **The Unwritten Page** | Charm | Doubles your Mythic affix; −1 Resolve | Heart of Night, post-game | *Something wants you to write on it.* |
-| **Henderson's Scarecrow Hat** | Helm | The first enemy attack each wave hits a scarecrow decoy instead | Henderson's crow problem | *Crows still won't land on it.* |
-| **Tom's Oven Mitts** | Gloves | +20% Ember damage; Lio can't be Burned | Baker Tom | *Lio burned every cake anyway.* |
-| **Dunn's Tide Table** | Charm | Every 30 s the tide turns: +20% damage, then +20% Defense, and back | Harbormaster Dunn | *High water at noon. Always.* |
-| **Statue Pigeon Feather** | Charm | +10% Dodge, +10% gold | The statue, after Ch 15 | *Finally, it gave something back.* |
+| **Hollis's Chain of Office** | Amulet | +60% gold and XP; you can't crit | Human trader (Trusted) | *"Return it after the parade." He never asked.* |
+| **Old Grumbles' Nightcap** | Helm | +30% Vigil earnings; −10% attack speed while exploring | Drop: Avalanche Troll (Ch 10) | *Still warm.* |
+| **Mae's Spare Spectacles** | Helm | +20% damage with the boss's weak element; weaknesses shown before the fight | Hollis's museum booth (after Ch 15) | *They're not spare.* |
+| **Biscuit's Chewed Boot** | Boots | +15% Dodge. Lio trips on his scarf twice as often (looks only) | Drop: Gloomhound Alpha (Ch 1) | *Left, specifically.* |
+| **Elise's Thimble** | Charm | The first lethal hit each battle leaves Lio at 1 HP (separate from Resolve) | Drop: Shadows of Despair (Ch 18) | *She mended everything twice.* |
+| **Pip's Lucky Pebble** | Charm | +25% gold and item rarity from chests | Drop: Shadowed Pip (Ch 6) | *It's lucky. He checked.* |
+| **Brokk's Ledger Key** | Ring | +1% all stats per 10 Storied items found | Dwarf trader (Trusted) | *Three hundred years, settled.* |
+| **The Unwritten Page** | Charm | Doubles your Mythic affix; −1 Resolve | Drop: Heart of Night Rift monsters (post-game) | *Something wants you to write on it.* |
+| **Henderson's Scarecrow Hat** | Helm | The first enemy attack each wave hits a scarecrow decoy instead | Drop: Wickhaven Outskirts monsters | *Crows still won't land on it.* |
+| **Tom's Oven Mitts** | Gloves | +20% Ember damage; Lio can't be Burned | Tom's bakery | *Lio burned every cake anyway.* |
+| **Dunn's Tide Table** | Charm | Every 30 s the tide turns: +20% damage, then +20% Defense, and back | Merfolk trader (Trusted) | *High water at noon. Always.* |
+| **Statue Pigeon Feather** | Charm | +10% Dodge, +10% gold | Drop: stray shadows in Wickhaven at night | *Finally, it gave something back.* |
 
 ### Knight
 | Item | Slot | Effect | Source | Line |
 |---|---|---|---|---|
-| **Thorga's First Shield** | Weapon | Block chance doubled; max 1 attack per second | Orc Allied recipe | *Too big for her, once.* |
-| **Wren's Notched Sword** | Weapon | Every 5th hit is a free Shield Bash; −10% Attack | Wren's Trust quest | *One notch per lesson she got wrong.* |
-| **Aurel Guard Banner** | Charm | Rally Banner also grants +10% attack speed | Captain Rusk | *Faded. Still flies.* |
-| **Plate of the Last Watch** | Armor | +40% Block chance above 50% HP; no Block below | Siege of Wickhaven (Ch 24) | *Nobody left the wall.* |
-| **The Wickhaven Door** | Weapon | A sword and a **door**. +30% Block; blocks also protect your constructs and pets | Siege of Wickhaven (Ch 24) | *Mae wants it back on its hinges.* |
-| **Hollis's Parade Shield** | Weapon | Enemies falter twice as often; −15% Attack | Hollis's gate quest | *Polished. Never used. Until now.* |
-| **Wren's Briarfield Ribbon** | Charm | Each block: +1% CHA for the battle (max +30%) | Wren's Trust quest | *She tied it on for luck. Hers.* |
-| **Aurel Gift Gauntlets** | Gloves | Sweeping Cut deals 100% Light damage | Arc 6 memory chest | *A king's gift to Aldric. Never worn.* |
+| **Thorga's First Shield** | Weapon | Block chance doubled; max 1 attack per second | Orc trader (Allied) | *Too big for her, once.* |
+| **Wren's Notched Sword** | Weapon | Every 5th hit is a free Shield Bash; −10% Attack | Human trader (Devoted) | *One notch per lesson she got wrong.* |
+| **Aurel Guard Banner** | Charm | Rally Banner also grants +10% attack speed | Human trader (Friendly) | *Faded. Still flies.* |
+| **Plate of the Last Watch** | Armor | +40% Block chance above 50% HP; no Block below | Drop: The Night Herald (Ch 24) | *Nobody left the wall.* |
+| **The Wickhaven Door** | Weapon | A sword and a **door**. +30% Block; blocks also protect your constructs and pets | Drop: Siege of Wickhaven monsters (Ch 24) | *Mae wants it back on its hinges.* |
+| **Hollis's Parade Shield** | Weapon | Enemies falter twice as often; −15% Attack | Hollis's museum booth | *Polished. Never used. Until now.* |
+| **Wren's Briarfield Ribbon** | Charm | Each block: +1% CHA for the battle (max +30%) | Drop: Whispering Woods monsters | *She tied it on for luck. Hers.* |
+| **Aurel Gift Gauntlets** | Gloves | Sweeping Cut deals 100% Light damage | Drop: Arc 6 memory monsters | *A king's gift to Aldric. Never worn.* |
 
 ### Breaker
 | Item | Slot | Effect | Source | Line |
 |---|---|---|---|---|
-| **Kara's Practice Hammer** | Weapon | Hits always stun; stuns last twice as long | Dwarf Allied recipe | *Too heavy to practice with. That was the point.* |
-| **Aldric's Greatsword, Reforged** | Weapon | +25% damage per Allied companion; can't be equipped with none | Post-game | *Lighter now.* |
-| **Varka's Cairnstone** | Amulet | +30% Frost damage; Freeze lasts until the enemy is hit | Elder Varka | *One stone for every winter.* |
-| **Runner's Wraps** | Gloves | +1% Attack per 1% missing HP (up to +50%) | Thorga's grandfather | *He ran the whole way. Twice.* |
-| **Thorga's Training Log** | Weapon (maul) | Hits ignore 30% of enemy Defense; can't crit | Thorga's Trust quest | *Bark still on.* |
-| **Frost Banner Pole** | Weapon (axe) | War Cry also applies 3 Chill to every enemy | Orc quest: the stolen Frost Banner | *Heavier with the banner on.* |
-| **Grumbles' Mittens** | Gloves | +30% stun duration; −20% attack speed | Old Grumbles, after Ch 10 | *Size: troll.* |
-| **Bearclan Shoulder** | Armor | *Not Today* can trigger twice per battle | Mossback bear-folk | *Two bears said it fit.* |
+| **Kara's Practice Hammer** | Weapon | Hits always stun; stuns last twice as long | Dwarf trader (Allied) | *Too heavy to practice with. That was the point.* |
+| **Aldric's Greatsword, Reforged** | Weapon | +25% damage per Allied companion; can't be equipped with none | Drop: The Hollow Keeper on Night+ (post-game) | *Lighter now.* |
+| **Varka's Cairnstone** | Amulet | +30% Frost damage; Freeze lasts until the enemy is hit | Orc trader (Trusted) | *One stone for every winter.* |
+| **Runner's Wraps** | Gloves | +1% Attack per 1% missing HP (up to +50%) | Drop: The Ice Warden (Ch 11) | *He ran the whole way. Twice.* |
+| **Thorga's Training Log** | Weapon (maul) | Hits ignore 30% of enemy Defense; can't crit | Orc trader (Devoted) | *Bark still on.* |
+| **Frost Banner Pole** | Weapon (axe) | War Cry also applies 3 Chill to every enemy | Drop: Frostpeak monsters | *Heavier with the banner on.* |
+| **Grumbles' Mittens** | Gloves | +30% stun duration; −20% attack speed | Drop: Avalanche Troll (Ch 10) | *Size: troll.* |
+| **Bearclan Shoulder** | Armor | *Not Today* can trigger twice per battle | Beastkin trader (Trusted) | *Two bears said it fit.* |
 
 ### Assassin
 | Item | Slot | Effect | Source | Line |
 |---|---|---|---|---|
-| **Ashfang's Fang** | Weapon | Rend stacks to 8; Rend kills heal 3% HP | Beastkin quest | *He'll want to know how it went.* |
-| **Fox Riddle-Mask** | Helm | Fox Step leaves a decoy that enemies attack for 2 s | Fox Tribe riddle contest | *Bramble cheated. You still won.* |
-| **Smokeweaver's Hood** | Helm | Lantern Smoke lasts twice as long; you can't be targeted for 1 s after it | Arc 2 boss | *Smells of campfire.* |
-| **Truffle's Collar Bell** | Charm | Hunt reactions also apply Mark | Mossback secret | *Doesn't ring. Never did.* |
-| **Pip's Slingshot** | Charm | Every 6 s a pebble Dazzles the strongest enemy | Pip, after Ch 6 | *He aimed it at Lio first.* |
-| **Bramble's Cheat Sheet** | Charm | +25% crit chance against enemies that haven't attacked yet | Fox Tribe riddle contest (second place) | *Every answer, in tiny writing.* |
-| **Mistwood Cloak** | Armor | +20% Dodge for 3 s after each kill | Sylvanreach secret | *You only notice it when it's gone.* |
-| **Gloomhound's Old Collar** | Ring | Rend Flurry's last strike executes enemies below 10% HP | Gloomhound Alpha on Night+ | *He just wanted a walk.* |
+| **Ashfang's Fang** | Weapon | Rend stacks to 8; Rend kills heal 3% HP | Beastkin trader (Devoted) | *He'll want to know how it went.* |
+| **Fox Riddle-Mask** | Helm | Fox Step leaves a decoy that enemies attack for 2 s | Beastkin trader (Friendly) | *Bramble cheated. You still won.* |
+| **Smokeweaver's Hood** | Helm | Lantern Smoke lasts twice as long; you can't be targeted for 1 s after it | Drop: Bramblebeast (Ch 4) | *Smells of campfire.* |
+| **Truffle's Collar Bell** | Charm | Hunt reactions also apply Mark | Drop: Mossback Hills monsters | *Doesn't ring. Never did.* |
+| **Pip's Slingshot** | Charm | Every 6 s a pebble Dazzles the strongest enemy | Drop: Shadowed Pip (Ch 6) | *He aimed it at Lio first.* |
+| **Bramble's Cheat Sheet** | Charm | +25% crit chance against enemies that haven't attacked yet | Beastkin trader (Trusted) | *Every answer, in tiny writing.* |
+| **Mistwood Cloak** | Armor | +20% Dodge for 3 s after each kill | Drop: Sylvanreach monsters | *You only notice it when it's gone.* |
+| **Gloomhound's Old Collar** | Ring | Rend Flurry's last strike executes enemies below 10% HP | Drop: Gloomhound Alpha on Night+ | *He just wanted a walk.* |
 
 ### Archer
 | Item | Slot | Effect | Source | Line |
 |---|---|---|---|---|
-| **Ithiel's Quill-Bow** | Weapon | Marking Arrow fires twice | Elf Allied recipe | *Writes better than it shoots. It shoots very well.* |
-| **Sereth's Silver String** | Ring | Marking Arrow marks 2 enemies | Lady Sereth | *Plucked once, it hums for an hour.* |
-| **Rusk's Old Quiver** | Charm | Every 4th arrow is a Piercing Shot | Captain Rusk | *Patched with a guard's cloak.* |
-| **Seedwood Longbow** | Weapon | Arrows that kill grow a sapling: +5% attack speed per sapling this battle (max 5) | Old Mother Oak | *Plant what you take.* |
-| **Ithiel's Ink Bracers** | Gloves | +2% attack speed per journal page found | Ithiel's letter quest | *Ink on the cuffs.* |
-| **Gate Tower Bow** | Weapon | +50% damage to the first enemy each wave | Wickhaven gate, after Hollis reopens it | *Left on the tower, still strung.* |
-| **Starleaf Hunting Horn** | Charm | At the start of each wave, Mark the 3 farthest enemies | Elf quest: the burned seed | *One note, very far.* |
-| **Eclipse Arrowhead** | Ring | +25% Star damage; at night, +15% crit chance | Eclipse Fields (Ch 23) | *Still dark in the middle.* |
+| **Ithiel's Quill-Bow** | Weapon | Marking Arrow fires twice | Elf trader (Allied) | *Writes better than it shoots. It shoots very well.* |
+| **Sereth's Silver String** | Ring | Marking Arrow marks 2 enemies | Elf trader (Trusted) | *Plucked once, it hums for an hour.* |
+| **Rusk's Old Quiver** | Charm | Every 4th arrow is a Piercing Shot | Human trader (Trusted) | *Patched with a guard's cloak.* |
+| **Seedwood Longbow** | Weapon | Arrows that kill grow a sapling: +5% attack speed per sapling this battle (max 5) | Drop: The Thornmother (Ch 2) | *Plant what you take.* |
+| **Ithiel's Ink Bracers** | Gloves | +2% attack speed per journal page found | Elf trader (Devoted) | *Ink on the cuffs.* |
+| **Gate Tower Bow** | Weapon | +50% damage to the first enemy each wave | Hob's smithy (after the trade gate reopens) | *Left on the tower, still strung.* |
+| **Starleaf Hunting Horn** | Charm | At the start of each wave, Mark the 3 farthest enemies | Drop: Thornwall Sentinel (Ch 19) | *One note, very far.* |
+| **Eclipse Arrowhead** | Ring | +25% Star damage; at night, +15% crit chance | Drop: Gloom Colossus (Ch 23) | *Still dark in the middle.* |
 
 ### Mage
 | Item | Slot | Effect | Source | Line |
 |---|---|---|---|---|
-| **Coralie's Lost Circlet** | Helm | +15% chance for Light Arts to cast twice | Merfolk Allied recipe | *She didn't lose it. She gave it away.* |
-| **Bramble's Spare Staff** | Weapon | Pets use your crit chance and crit damage | Beastkin Allied recipe | *It's his only staff.* |
-| **Maris's Chalk** | Charm | Lenses +20% effect | Teacher Maris | *Worn down to a nub. Every word counted.* |
-| **Nerissa's Pearl** | Amulet | Soak also lowers enemy damage by 15% | Queen Nerissa | *Heavier than it looks.* |
-| **Coralie's Songbook** | Charm | Tide Song pulses twice as fast; −20% pulse damage | Coralie's Trust quest | *Every note slightly wrong. Still works.* |
-| **Marsh Lily** | Amulet | Soaked enemies can't regenerate and take +10% Frost damage | Merfolk quest: the Sunken Marsh | *Blooms again.* |
-| **Cairn Singer's Staff** | Weapon | Frost Nova leaves ice that Chills every second | Frostpeak secret | *Hums in the cold.* |
-| **Shrine of Dawn Bell** | Charm | Light Arts cast in the first 5 s of a battle deal +50% | Shrine of Dawn | *Rung once a morning.* |
+| **Coralie's Lost Circlet** | Helm | +15% chance for Light Arts to cast twice | Merfolk trader (Allied) | *She didn't lose it. She gave it away.* |
+| **Bramble's Spare Staff** | Weapon | Pets use your crit chance and crit damage | Beastkin trader (Allied) | *It's his only staff.* |
+| **Maris's Chalk** | Charm | Lenses +20% effect | Drop: The Siren of Grey Water (Ch 8) | *Worn down to a nub. Every word counted.* |
+| **Nerissa's Pearl** | Amulet | Soak also lowers enemy damage by 15% | Merfolk trader (Devoted) | *Heavier than it looks.* |
+| **Coralie's Songbook** | Charm | Tide Song pulses twice as fast; −20% pulse damage | Merfolk trader (Trusted) | *Every note slightly wrong. Still works.* |
+| **Marsh Lily** | Amulet | Soaked enemies can't regenerate and take +10% Frost damage | Drop: Bog Wyrm (Ch 9) | *Blooms again.* |
+| **Cairn Singer's Staff** | Weapon | Frost Nova leaves ice that Chills every second | Drop: Frostpeak monsters | *Hums in the cold.* |
+| **Shrine of Dawn Bell** | Charm | Light Arts cast in the first 5 s of a battle deal +50% | Drop: The Mirror Knight (Ch 5) | *Rung once a morning.* |
 
 ### Artificer
 | Item | Slot | Effect | Source | Line |
 |---|---|---|---|---|
-| **Sal's Barrel Valve** | Charm | Constructs apply Soak | Saltmere quest | *Still drips.* |
-| **Dagny's Patrol Lamp** | Ring | Constructs Dazzle what they hit | Captain Dagny | *Lit every night for forty years.* |
-| **Deepforge Repeater** | Weapon | Fires 3-bolt bursts; 40% less damage per bolt | Ember Mines boss | *Kara calls it "fussy."* |
-| **Clockwork Heart** | Amulet | Your first construct each battle can't die for 10 s | Dwarf + Orc reconciliation quest | *Two forges, one tick.* |
-| **Kara's First Rivet** | Ring | +1 construct limit; −10% bolt damage | Kara's Trust quest | *Bent. Kept anyway.* |
-| **Saltmere Bellows** | Gloves | Bellows Bomb Soaks first, so its Burn triggers Steam | Sal | *Patched with a sail.* |
-| **Shaft Nine Hardhat** | Helm | Constructs take 50% less area damage; Lio takes 10% less | Ember Mines secret | *Dented. Did its job.* |
-| **Windmill Cog** | Amulet | Every 4th construct comes out instantly with no cooldown | Henderson's windmill | *Turned for sixty years.* |
+| **Sal's Barrel Valve** | Charm | Constructs apply Soak | Merfolk trader (Friendly) | *Still drips.* |
+| **Dagny's Patrol Lamp** | Ring | Constructs Dazzle what they hit | Dwarf trader (Friendly) | *Lit every night for forty years.* |
+| **Deepforge Repeater** | Weapon | Fires 3-bolt bursts; 40% less damage per bolt | Drop: Cinder Golem (Ch 14) | *Kara calls it "fussy."* |
+| **Clockwork Heart** | Amulet | Your first construct each battle can't die for 10 s | Dwarf trader (Devoted) | *Two forges, one tick.* |
+| **Kara's First Rivet** | Ring | +1 construct limit; −10% bolt damage | Dwarf trader (Trusted) | *Bent. Kept anyway.* |
+| **Saltmere Bellows** | Gloves | Bellows Bomb Soaks first, so its Burn triggers Steam | Drop: The Lost Caravan (Ch 7) | *Patched with a sail.* |
+| **Shaft Nine Hardhat** | Helm | Constructs take 50% less area damage; Lio takes 10% less | Drop: Ember Mines monsters | *Dented. Did its job.* |
+| **Windmill Cog** | Amulet | Every 4th construct comes out instantly with no cooldown | Drop: Shade Sentinel (Ch 3) | *Turned for sixty years.* |
 
 ### Aldric's Burden (story set, any class)
-The only set not tied to a class (the 36 class sets are in [`item-sets.md`](item-sets.md)). Four pieces (helm, armor, gloves, boots) found in the Hollow Keeper's lair in Arc 7–9.
+The only set not tied to a class (the 36 class sets are in [`item-sets.md`](item-sets.md)). Four pieces (helm, armor, gloves, boots) that **drop from monsters in Arc 7–9**.
 
 | Pieces | Bonus |
 |---|---|
 | 2 | +30% Attack |
 | 4 | **+50% all stats**, then **−10% all stats per companion** whose passive is active |
 
-On paper it's the strongest set in the game, for a hero who walks alone. After Ch 22 Lio never does, so a Lio with full Trust gets almost nothing from it. After the epilogue, Kara mends it into **Aldric's Coat, Mended**: 4 pieces give **+5% all stats per Allied race**. Flick has one line when it changes: *"There. That's how he should've worn it."*
+On paper it's the strongest set in the game, for a hero who walks alone. After Ch 22 Lio never does, so a Lio with full Trust gets almost nothing from it. After the epilogue, Kara mends it for free at her forge into **Aldric's Coat, Mended**: 4 pieces give **+5% all stats per Allied race**. Flick has one line when it changes: *"There. That's how he should've worn it."*
 
 ---
 
-## 10. Upgrading
+## 10. Forging and enchanting
 
-### Polish (any lantern post, Arc 1)
-Flick polishes a **slot**, not an item. Swap gear freely: the polish stays.
+Both happen at **Hob's smithy** in Wickhaven from Ch 1 (forging past +10 needs **Kara's forge**, from Ch 14). Hero gear and pet gear use the same rules; each can only be worn by its owner (hero gear by Lio, pet gear by pets).
 
-| | |
+### Forging (+1 to +15)
+| Rule | |
 |---|---|
-| Effect | +4% to the slot item's **base stats** per Polish level (not affixes) |
-| Cost | Gold, rising per level |
-| Max level | **5 per rank** (Wick 5 → Keeper 45), then +1 per Keeper Star |
-| Dwarf gear | A Dwarf item in the slot makes its Polish **30% cheaper** (the Dwarf "cheaper upgrades" bonus) |
+| **Effect** | Each forge level adds **+5% to the item's base stats** (weapon damage, Defense, body-armor HP, jewelry implicit). +10 = +50%, +15 = +75%. Affixes don't change. |
+| **Cap** | By rarity (§6): Common +5 up to Mythic +15. **Hob forges up to +10**; past that it's "dwarf work" at Kara's forge. |
+| **Cost** | Gold + **Lamp Oil** (it burns hotter than coal) + **Iron Scrap**; from +11, also the item's race material |
+| **Always works** | No failure, no breaking. |
+| **Forge transfer** | Move an item's forge level onto a new item for the same slot (up to the new item's cap) for a small gold fee. Upgrading gear never throws away forging. |
+| **Dwarf gear** | Forges **30% cheaper** (the Dwarf "cheaper upgrades" bonus) |
+| **Firstlight** | Forges like a Legendary (cap +13), at Kara's forge from the start |
 
-Polish is shared by both loadouts, so the second one is never behind.
+### Gems (enchanting)
+Gems **drop from defeated monsters** (**2%** per kill; elites 8%; bosses 1 guaranteed). Set one in an empty socket and the item gains its effect. **Removing a gem is free** and returns it.
 
-### Kara's forge (Wickhaven dwarf district, Arc 5)
-| Action | Does | Cost |
-|---|---|---|
-| **Reforge** | Reroll one unsealed affix | Lantern Shards + the item's race material |
-| **Seal** | Lock one affix so Reforge never touches it (1 per item) | Lantern Shards |
-| **Temper** | Raise one affix's tier by one (up to the item level's max) | Shards + Ember Ore |
-| **Craft** | Make a base item: pick slot, race, weight or weapon type. Rarity rolls with the Lantern odds +1 level. | Shards + race material + gold |
-| **Recipe** | Forge a Storied item from an Allied recipe | Recipe materials |
-| **Salvage** | Break an item into Lantern Shards (more for higher rarity) and its race material | — |
+**Grades:** Chipped → Flawed → Clear → Flawless → **Perfect**. Monsters drop gems up to the grade their level allows (Chipped from iLvl 1, Flawed 20, Clear 40, Flawless 60, Perfect 80). **Three gems of the same kind and grade fuse into one of the next grade** at the smithy. Effects scale ×1 / ×2 / ×3 / ×4 / ×5 by grade; values below are for **Clear**.
+
+| Gem | Element | In a weapon | In armor (helm, body, gloves, boots) | In jewelry (ring, amulet, charm) | **Perfect bonus** (special effect) |
+|---|---|---|---|---|---|
+| **Sunstone** | Light | Adds Light damage; 6% Dazzle chance | −9% Light damage taken | +9% Light damage | Hits have 5% chance to call a sunbeam (300% Light, Dazzles all) |
+| **Amber** | Wild | Adds Wild damage; 6% Rend chance | −9% Wild damage taken | +9% Wild damage | Rend stacks 2 higher |
+| **Aquamarine** | Tide | Adds Tide damage; 6% Soak chance | −9% Tide damage taken | +9% Tide damage | Hits on Soaked enemies splash to 2 more |
+| **Ice Quartz** | Frost | Adds Frost damage; 6% Chill chance | −9% Frost damage taken | +9% Frost damage | Frozen enemies take +25% damage from Lio |
+| **Fire Garnet** | Ember | Adds Ember damage; 6% Burn chance | −9% Ember damage taken | +9% Ember damage | Burn spreads when the enemy dies |
+| **Star Sapphire** | Star | Adds Star damage; 6% Mark chance | −9% Star damage taken | +9% Star damage | Crits on Marked enemies deal +50% |
+| **Bloodstone** | — | +1.5% life steal | +6% max HP | +3% life steal | Once per battle, below 30% HP: heal 30% |
+| **Onyx** | — | +3% crit chance | +6% Defense | +15% crit damage | Crits Dazzle for 1 s |
+| **Jade** | — | +6% attack speed | +0.3% HP regen per second | −3% cooldowns | Each Light Art cast heals 2% HP |
+| **Lanternstone** | — | +9% Light Art damage | Resolve revives with +6% HP | +6 to all attributes | +1 Resolve per battle (counts once) |
+
+**Enchanting cost:** a little gold per gem set. **Pet gear** takes the same gems, with the jewelry effect applied to the pet.
+
+### Salvage
+Break an item at the smithy (or from the bag) into **Iron Scrap** (more for higher rarity and forge level) and its **race material**. Set pieces also give **Set Thread**. Gems inside go back to the bag.
 
 ### Race materials
-Used for Kara's forge **and** for Trust gifts, so salvaging feeds friendships too.
+Used for forging past +10 **and** for Trust gifts, so salvaging feeds friendships too.
 
 | Race | Material |
 |---|---|
@@ -469,12 +501,12 @@ Used for Kara's forge **and** for Trust gifts, so salvaging feeds friendships to
 
 ## 11. Firstlight
 
-Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class's weapon (see [`hero-builds.md`](hero-builds.md#firstlight-ch-14)).
+Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class's weapon (see [`hero-builds.md`](hero-builds.md#firstlight-ch-14)). **It's the one piece of gear the story gives Lio**; everything else drops or is bought.
 
 | Rule | |
 |---|---|
 | Item level | **Always Lio's level.** It never needs replacing. |
-| Rarity | Legendary; Lio picks its 4 affixes at the forge, one at a time as he lights Beacons 5–8 |
+| Rarity | Legendary, 2 gem sockets, forge cap +13. In Ch 14 Lio picks its 4 affixes from a short list that fits his class. |
 | Race | **Dwarf and Orc** at once: counts as both for Concord. No race drawback. |
 | Arc 7 | It's non-Human, so it locks with the other slots (*"You didn't ask."*). Lio fights with the old flour-cupboard sword. |
 | Ch 22 | When Lio asks for help, Kara and Thorga reforge it so it can **also take the second class's shape**: Firstlight works in both loadouts. |
@@ -492,6 +524,7 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 | **Auto-salvage filter** | By rarity (default: Common), always keeping upgrades, Storied items and set pieces you don't own yet |
 | **Lock** | Locked items are never salvaged |
 | **Shared gear** | An item can sit in both loadouts at once (the Vigil loadout too) |
+| **Hero gear vs pet gear** | Separate tabs. Hero gear can only be worn by Lio; pet gear (collar, ribbon, bell) only by pets. |
 
 ### Equipping
 - **Compare** shows the Power change for the active loadout, Discord/Concord changes and requirement penalties in one line.
@@ -502,10 +535,10 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 ### Tooltip sketch
 ```
 ┌──────────────────────────────────┐
-│ STARLEAF LONGBOW        ◆ Epic   │
+│ STARLEAF LONGBOW +6     ◆ Epic   │
 │ Elf · Bow · iLvl 37      🔒       │
 ├──────────────────────────────────┤
-│ 94 damage · 1.0 / s              │
+│ 122 damage · 1.0 / s  (+30%)     │
 │ Arrows pierce 1 enemy            │
 │ Needs 102 DEX  (you: 96 → 94%)   │
 ├──────────────────────────────────┤
@@ -516,8 +549,12 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 │ +3% crit chance        ●●○○○○○   │
 │ +1 pierce (Archer)     ●●●○○○○   │
 ├──────────────────────────────────┤
+│ ◈ Star Sapphire (Clear): +Star   │
+│   damage, 6% Mark chance         │
+│ ○ empty socket                   │
+├──────────────────────────────────┤
 │ Power +312 (Loadout 1) ↑1        │
-│ [Equip]  [Compare]  [Salvage]    │
+│ [Equip] [Forge] [Enchant] [Salv.]│
 └──────────────────────────────────┘
 ```
 
@@ -534,14 +571,14 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 
 | Arc | Items |
 |---|---|
-| 1 | Gear (8 slots), starter bases, rarities up to Rare, Lantern Reveal, Polish, overworld chests, the Vigil chest, belt potions |
-| 2 | Class weapons matter (First Path), **class sets** start dropping, race traders, Storied items, auto-reveal, charms |
-| 3 | Second weapon bases, Epic drops from bosses, Lenses |
+| 1 | Gear drops (8 slots), starter bases, rarities up to Rare, **Hob's smithy**: shop, **forging** up to +10 (Ch 1) and **gems and enchanting** (Ch 2), the Vigil chest, belt potions |
+| 2 | Class weapons matter (First Path), **class sets** start dropping, race traders, Storied items, charms |
+| 3 | Second weapon bases, Epic drops, Lenses |
 | 4 | Second loadout (Ch 12), second armor bases |
-| 5 | Third weapon bases, Kara's forge, Set Thread, Firstlight (Ch 14) |
+| 5 | Third weapon bases, Legendary drops, Firstlight and **Kara's forge** (forging past +10) in Ch 14 |
 | 6 | Long Night sets, Keeper's Locket |
-| 7 | Legendary boss drops, Aldric's Burden |
-| 8 | Allied recipes in full, Firstlight's second shape |
+| 7 | Mythic drops, Aldric's Burden |
+| 8 | Allied sets and Storied items at the traders, Firstlight's second shape |
 | Post-game | Mythics in numbers, iLvl 100+, tier VII affixes, Night sets, Aldric's Coat, Mended |
 
 ---
@@ -551,4 +588,3 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 - **Bag size:** 200 + 300 enough, or let the chest grow with the story?
 - **Armor weights:** keep three weights, or drop them (race only) for an even simpler bag?
 - **Storied drop rate:** 20% per boss clear feels right for a story game; Night+ re-clears could be the farm.
-- **Lantern Reveal on replay:** should a new save start with Lantern level 1 again? (Yes by default: every save is a fresh Keeper.)

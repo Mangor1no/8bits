@@ -1,4 +1,4 @@
-# Hero Builds: Classes and the Skill Tree
+# Hero Builds: Classes and the Mastery Tree
 
 > Status: draft v0.2. All numbers are first-pass placeholders for the economy pass.
 > Related: [`races-gear-trust.md`](races-gear-trust.md) (race gear, Concord, Trust, companions), [`overworld.md`](overworld.md).
@@ -9,7 +9,7 @@
 |---|---|
 | **Battles** | Fully **autopilot**. No input during fights. The player's skill is in **building** Lio. |
 | **Builds** | Six **classes**: Knight, Breaker (heavy hitter), Assassin, Archer, Mage, Artificer. |
-| **Skill points** | Enough to master **two classes per save**, no more. |
+| **Mastery points** | Enough to master **two classes per save**, no more. |
 | **No respec** | Points are permanent once saved. To try other classes, start a **new save**. |
 | **Trust matters** | Each class has a **major** and a **minor** race. That race's Trust boosts the class (e.g. Elf Trust powers the Archer). |
 
@@ -22,12 +22,12 @@
 | Source | Type | Unlocks | What it gives |
 |---|---|---|---|
 | **Attributes** (STR, DEX, CON, INT, WIS, CHA) | **Build** | Arc 1 | 3 free points per level; weapon scaling, requirements, milestones |
-| **Skill tree** (Hearth + two class paths) | **Build** | Arc 1 / Ch 5 / Arc 4 | Stats, class skills, notables, Masteries |
+| **Mastery tree** (Hearth + two class paths) | **Build** | Arc 1 / Ch 5 / Arc 4 | Stats, class skills, notables, Capstones |
 | **Class affinity** (race Trust) | **Build** | With each race | Bonus stats for classes tied to that race |
 | **Light Arts** (skills) | **Build** | Ch 5 | Up to 4 auto-cast skills |
 | **Lenses** (skill modifiers) | **Build** | Arc 3 | Change how a Light Art works |
 | **Gear** (race bonus + drawback + affixes + uniques) | **Build** | Arc 1 | Race identity, random affixes, build-enabling uniques |
-| **Kara's forge** | **Build** | Arc 5 | Reforge, seal and temper affixes |
+| **Forging and gems** | **Build** | Ch 1–2 | Forge gear +1 to +15 for more stats; set gems dropped by monsters for special effects (Hob's smithy; Kara's forge past +10) |
 | **Pets** (side system) | Side | After Ch 3 | Hatched from monster eggs; up to 3 fight beside Lio (see [`pets.md`](pets.md)) |
 | **Potions** (belt, tonics) | Side | Arc 1 | Auto-drunk by rules; short buffs (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)) |
 | **Item sets** | Build | Ch 5 | 6 per class; 4-piece bonuses change how a class plays (see [`item-sets.md`](item-sets.md)) |
@@ -104,7 +104,7 @@ Every attribute except CON is a primary for at least one class and a secondary f
 | Source | Amount | Notes |
 |---|---|---|
 | **Starting value** | 10 in each | |
-| **Level up** | **3 free points per level** (297 by level 100) | Player allocates. **Pencilled until saved** at a lantern post, then permanent, like skill points. |
+| **Level up** | **3 free points per level** (297 by level 100) | Player allocates. **Pencilled until saved** at a lantern post, then permanent, like Mastery points. |
 | **Class path nodes** | About +15 primary and +10 secondary per path | Built into each class path's Tier I–III |
 | **Gear affixes** | +5 to +40 per affix | The main way to reach requirements and milestones late |
 | **Meals** | +5 to +20, temporary | e.g. *Keeper Bun* +10 CON |
@@ -197,7 +197,7 @@ Fixed: **STR 260 · CON 220 · DEX 40 · INT 30 · WIS 10 · CHA 10.** The stat 
 Base damage (weapon + Light Art)
   + added flat damage
   × (1 + sum of all "increased" bonuses)     ← attributes, tree nodes, affixes, affinity, passives
-  × each "more" multiplier, separately       ← Masteries, Lenses, dual-class title
+  × each "more" multiplier, separately       ← Capstones, Lenses, dual-class title
   × crit (if it crits)
   × enemy weakness / resistance
 ```
@@ -235,7 +235,7 @@ Each class changes Lio's battle stance and attack animation, and his overworld s
 
 ---
 
-## 4. The skill tree
+## 4. The Mastery tree
 
 ```
                     ┌──────────────┐
@@ -249,7 +249,7 @@ Each class changes Lio's battle stance and attack animation, and his overworld s
   Lio can walk at most TWO class paths per save.
 ```
 
-### Skill points
+### Mastery points
 
 | Source | Points |
 |---|---|
@@ -298,22 +298,22 @@ Useful for everyone. Multi-rank nodes.
 | **I** | 0 | 14 | Weapon stat nodes, +15 primary attribute, the class's first Art |
 | **II** | 10 | 14 | +10 secondary attribute, 3 notables, the class's second Art |
 | **III** | 25 | 17 | Bigger nodes, 3 notables, the class's third Art |
-| **Mastery** | 40 | 5 | Choose **one of two** Masteries (5 ranks). The other is locked for this save. |
+| **Capstone** | 40 | 5 | Choose **one of two** Capstones (5 ranks). The other is locked for this save. |
 
-The Mastery choice means even the same two classes can play differently on another save.
+The Capstone choice means even the same two classes can play differently on another save.
 
 **Full node-by-node layouts for all six classes:** [`class-paths.md`](class-paths.md).
 
 ### Every class at a glance
 
-| Class | Arts (I / II / III) | Key notables | Mastery A | Mastery B |
+| Class | Arts (I / II / III) | Key notables | Capstone A | Capstone B |
 |---|---|---|---|---|
 | **Knight** | Shield Bash · Sweeping Cut · Rally Banner (aura: +Defense) | *Guard Drill* (+Block), *Hold the Line* (Block heals 2% HP), *Second Wind* (Resolve revives at full HP) | **Bulwark**: −25% damage taken, blocks reflect damage; −15% attack speed | **Lantern Knight**: hits add Light damage, Resolve revives with a blast of light |
 | **Breaker** | Cleave · Ground Slam (Frost, Chill) · War Cry | *Heavy Hand* (every hit stuns briefly), *Not Today* (survive a lethal hit once per battle), *Seventy Winters* (+Freeze duration) | **Unstoppable**: hits deal 80% more damage and always stun; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
 | **Assassin** | Fox Step (dash through) · Rend Flurry · Lantern Smoke (Dazzle, +Dodge) | *Thick Fur* (+Dodge), *Scent of Blood* (+Rend damage), *Low Stance* (+crit after dodging) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
 | **Archer** | Piercing Shot · Volley · Marking Arrow | *Silver Fletching*, *Never Miss*, *Light Quiver* | **Sharpshooter** | **Windrunner** |
 | **Mage** | Riptide Lance · Tide Song (aura, Soak) · Frost Nova | *Undertow* (+damage to Soaked), *Off-Key Chorus* (multi-hit refunds cooldown), *Sea Glass* (+1 Lens socket) | **Tidecaller**: Light Arts deal 100% more damage; basic attacks deal none | **Elementalist**: reactions deal +60%; each element cast boosts the next different one by 20% |
-| **Artificer** | Bellows Bomb (Ember area) · Ballista Turret · Clockwork Hound | *Riveted* (constructs +HP), *Bellows* (+Burn), *Master's Mark* (+stats on Epic+ gear) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: gear affixes +25%; Kara's forge results doubled; hits apply Burn |
+| **Artificer** | Bellows Bomb (Ember area) · Ballista Turret · Clockwork Hound | *Riveted* (constructs +HP), *Bellows* (+Burn), *Master's Mark* (+stats on Epic+ gear) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: gear affixes +25%; forging costs halved; hits apply Burn |
 
 ---
 
@@ -350,7 +350,7 @@ Race gear naturally fits the classes too: Elf gear (+crit, +attack speed) for Ar
 
 ## 6. Dual-class titles
 
-When **both** paths reach Mastery, Lio earns a **title** with an always-on bonus. Fifteen pairs, fifteen titles: a reason to replay.
+When **both** paths reach Capstone, Lio earns a **title** with an always-on bonus. Fifteen pairs, fifteen titles: a reason to replay.
 
 | Pair | Title | Bonus |
 |---|---|---|
@@ -373,7 +373,7 @@ When **both** paths reach Mastery, Lio earns a **title** with an always-on bonus
 **Aldric** (Memory mode) is a fixed **Juggernaut**: Knight + Breaker, Bulwark + Unstoppable, plus his own *Carry It Alone* (+100% damage, +50% HP; companions, Concord and pets disabled). It shows the player what a finished build looks like, and why he still lost.
 
 ### Hall of Keepers (across saves)
-A local record of every finished save: class pair, title, Masteries, final Power. Collecting titles unlocks **cosmetics only** (class outfits, portrait frames, a title banner). **No power carries between saves.**
+A local record of every finished save: class pair, title, Capstones, final Power. Collecting titles unlocks **cosmetics only** (class outfits, portrait frames, a title banner). **No power carries between saves.**
 
 ---
 
@@ -397,7 +397,7 @@ Lio auto-casts up to **4 Light Arts**, plus his basic attack.
 | **Dawnbreaker Cut** | Arc 4 (journal page, after the black knight duel) | Huge arc of light; the move Lio answers Aldric with in Ch 27 |
 | **Beacon** | Arc 8 | Aura: +10% damage and regen |
 
-Light Arts level up with **Art Pages** (Lantern Reveal, the Vigil, chests), max level 30.
+Light Arts level up with **Art Pages** (monster drops, the Vigil, chests), max level 30.
 
 ---
 
@@ -453,7 +453,8 @@ Race gear rules stay as in [`races-gear-trust.md`](races-gear-trust.md); every i
 
 - **Weapon types per class:** sword + shield, two-handed axe/maul, twin daggers, bow, staff, crossbow. Every race makes every weapon type (an Elf bow, an Orc bow, a Dwarf bow...), each with its race bonus and drawback.
 - **Affixes:** Common 0 · Uncommon 1 · Rare 2 · Epic 3 · Legendary 4 · Mythic 4 + a Mythic-only affix. Pool includes class-tagged affixes (+bow damage, +construct limit, +Block...).
-- **Kara's forge (Arc 5):** Reforge (reroll one affix) · Seal (lock one) · Temper (raise a tier) · Salvage.
+- **Item level:** every piece has the level of the monster that dropped it, and its stats scale with that level.
+- **Forging and enchanting** (Hob's smithy from Ch 1–2; Kara's forge past +10 from Ch 14): forge +1 to +15 for base stats, set gems for special effects. See [`items.md`](items.md#10-forging-and-enchanting).
 - **"Equip best"** follows the active loadout's class.
 
 ### Loadouts
@@ -469,7 +470,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 
 ## 10. Example builds (one save each)
 
-| Save | First path → Second path | Masteries | Title | Plays like |
+| Save | First path → Second path | Capstones | Title | Plays like |
 |---|---|---|---|---|
 | **The Paladin** | Knight → Mage | Lantern Knight + Elementalist | Paladin | Shield, light blasts, healing Arts. Safe, good first run. |
 | **The Stalker** | Assassin → Archer | Hunter + Sharpshooter | Stalker | Marks and bleeds; enemies melt. Fragile until the elves join. |
@@ -481,7 +482,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 **Balance targets**
 - Every **single class** must be able to finish the story on its own (the second path only opens in Arc 4).
 - Every **pair** should clear all story content. Some pairs are easier than others; none should be required.
-- Masteries: **+40–60% in their niche**, weaker outside it.
+- Capstones: **+40–60% in their niche**, weaker outside it.
 
 ---
 
@@ -500,7 +501,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 
 ```
 ┌──────────────────────────────────┐
-│  SKILL TREE        Points: 3 ✎   │  ✎ = pencilled
+│  MASTERY TREE        Points: 3 ✎   │  ✎ = pencilled
 │  Path 1: ARCHER  ████████░░ 38/50│
 │  Path 2: MAGE    ███░░░░░░░ 14/50│
 │  Hearth          ██████░░░░ 18/27│
@@ -509,7 +510,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 │        │                         │
 │   [ Keen Eye 3/5 ✎ ]──[ Never ]  │
 │        │                         │
-│   [ MASTERY: Sharpshooter | Wind ]│
+│   [ CAPSTONE: Sharpshooter | Wind ]│
 ├──────────────────────────────────┤
 │ Elf Trust: Trusted → Starfall    │
 │ Volley ready to learn (Ithiel)   │
@@ -527,7 +528,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 | 2 | **First Path** (Ch 5), Light Arts, cooking |
 | 3 | Lenses, Art slot 2 |
 | 4 | **Second Path** (Ch 12, Rekindle), Art slot 3 |
-| 5 | Kara's forge, Firstlight, Art slot 4 |
+| 5 | Kara's forge (forging past +10), Firstlight, Art slot 4 |
 | 6 | Aldric's fixed Juggernaut build (Memory mode) |
 | 7–8 | Elf affinity (Archer and Assassin payoff), Beacon Art |
 | 9 + post-game | Dual-class titles completed, Hall of Keepers, Night+ |
@@ -538,7 +539,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 
 | Allowed | Never sold |
 |---|---|
-| Lens, Art Page and forge material **bundles** (same items that drop for free) | Skill points, attribute points, classes, Masteries, Affinity Arts |
+| Lens, Art Page and forge material **bundles** (same items that drop for free) | Mastery points, attribute points, classes, Capstones, Affinity Arts |
 | **Class outfits** and **weapon skins** (element colors always stay readable) | Save slots (5, all free) |
 | VIP (24 h Vigil offline cap) | Trust |
 

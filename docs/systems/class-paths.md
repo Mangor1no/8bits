@@ -12,13 +12,13 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | **I** | 0 | **14** | Weapon damage node (5) · **primary attribute** node (3 × +5 = **+15**) · defensive or utility node · **first Art** · small node |
 | **II** | 10 | **14** | **Second Art** · **secondary attribute** node (2 × +5 = **+10**) · stat nodes · **3 notables** |
 | **III** | 25 | **17** | **Third Art** · big stat node (5) · stat nodes · **3 notables** |
-| **Mastery** | 40 | **5** | Choose **one of two** Masteries (5 ranks). The other is locked for this save. |
+| **Capstone** | 40 | **5** | Choose **one of two** Capstones (5 ranks). The other is locked for this save. |
 
-**14 + 14 + 17 + 5 = 50.** Tiers I–III hold 45 points, so a player can skip up to 5 of them and still reach Mastery at 40.
+**14 + 14 + 17 + 5 = 50.** Tiers I–III hold 45 points, so a player can skip up to 5 of them and still reach Capstone at 40.
 
-**Node types:** **Stat** (multi-rank) · **Attr** (attribute) · **Art** (a Light Art, tagged Weapon / Spell / Aura / Construct) · **Notable** (1 rank, changes how you play) · **Mastery**.
+**Node types:** **Stat** (multi-rank) · **Attr** (attribute) · **Art** (a Light Art, tagged Weapon / Spell / Aura / Construct) · **Notable** (1 rank, changes how you play) · **Capstone**.
 
-**Mastery ranks:** rank 1 gives the core rule (including its drawback); ranks 2–5 strengthen the benefit only.
+**Capstone ranks:** rank 1 gives the core rule (including its drawback); ranks 2–5 strengthen the benefit only.
 
 **Outside the tree:** each class also has an **Affinity Art**, taught by its mentor when the class's major race reaches Trusted (see [`hero-builds.md`](hero-builds.md#5-class-affinity-how-race-trust-shapes-builds)).
 
@@ -57,7 +57,7 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | III | *Notable:* **Wall of Wickhaven** | Notable | 1 | +15% Block while above 80% HP | |
 | | | | **17** | | |
 
-| Mastery | Rank 1 | Ranks 2–5 (each) | At rank 5 |
+| Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
 | **Bulwark** | −15% damage taken; blocks reflect 30% of the blocked damage; **−15% attack speed** | +2.5% damage reduction, +10% reflect | −25% damage taken, 70% reflect |
 | **Lantern Knight** | Hits add 10% Light damage; Resolve revives with a blast of light (200% weapon damage, Dazzles) | +5% Light damage, +50% blast damage | +30% Light, 400% blast |
@@ -97,7 +97,7 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | III | *Notable:* **Second Breath** | Notable | 1 | The first time HP drops below 30% in a battle, heal 15% | |
 | | | | **17** | | |
 
-| Mastery | Rank 1 | Ranks 2–5 (each) | At rank 5 |
+| Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
 | **Unstoppable** | Hits deal 40% more damage and always stun for 0.5 s; **attack-speed bonuses don't apply** | +10% more damage | 80% more damage |
 | **Last Stand** | Below 50% HP: +30% Attack, +5% life steal; **you can't be healed above 50%** | +7.5% Attack, +2.5% life steal | +60% Attack, +15% life steal |
@@ -137,7 +137,7 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | III | *Notable:* **Pack Instinct** | Notable | 1 | +5% Dodge per pet in the party | |
 | | | | **17** | | |
 
-| Mastery | Rank 1 | Ranks 2–5 (each) | At rank 5 |
+| Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
 | **Bladedancer** | Every dodge triggers a counter strike (100% weapon damage) that always crits | +25% counter damage | 200% counter damage |
 | **Hunter** | Rend stacks to 8 (base 5); non-boss enemies below 10% HP are executed; bosses take +25% Rend damage instead | +0.5 max Rend stack, +1.25% execute threshold | Rend stacks to 10, execute below 15% |
@@ -177,7 +177,7 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | III | *Notable:* **Flicker of Silver** | Notable | 1 | Crits have a 20% chance to fire an extra arrow | |
 | | | | **17** | | |
 
-| Mastery | Rank 1 | Ranks 2–5 (each) | At rank 5 |
+| Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
 | **Sharpshooter** | Crits deal ×2 on top of crit damage; **non-crits deal half damage** | +×0.25 crit multiplier | Crits ×3 |
 | **Windrunner** | +30% attack speed; arrows chain to 1 more enemy; **−20% crit damage** | +5% attack speed | +50% attack speed |
@@ -217,7 +217,7 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | III | *Notable:* **Floe Caller** | Notable | 1 | Floe reactions trigger at 1 Chill on Soaked enemies | |
 | | | | **17** | | |
 
-| Mastery | Rank 1 | Ranks 2–5 (each) | At rank 5 |
+| Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
 | **Tidecaller** | Light Arts deal 50% more damage; **basic attacks deal no damage** | +12.5% more damage | 100% more damage |
 | **Elementalist** | Reactions deal +20%; an Art of a different element than the last one cast deals +10% | +10% reactions, +2.5% chain bonus | +60% reactions, +20% chain bonus |
@@ -259,10 +259,10 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | III | *Notable:* **Crack Shot** | Notable | 1 | Crossbow bolts that hit Frozen enemies trigger Crack | |
 | | | | **17** | | |
 
-| Mastery | Rank 1 | Ranks 2–5 (each) | At rank 5 |
+| Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
 | **Siegewright** | +1 construct limit; constructs +20% damage; **Lio's own bolts −40%** | +7.5% construct damage; rank 5 adds +1 more limit | +2 limit (4 total), +50% construct damage |
-| **Forgemaster** | Gear affixes +10%; 20% chance Kara's forge results are doubled; hits apply Burn | +3.75% affixes, +20% forge chance | +25% affixes, forge results always doubled |
+| **Forgemaster** | Gear affixes +10%; forging costs 20% less; hits apply Burn | +3.75% affixes, −7.5% forging cost | +25% affixes, forging costs halved |
 
 **Affinity Art (Dwarves, Trusted):** **Forge Golem** (Construct): a small Forge Warden fights for 15 s. *Taught by Kara.*
 **Flick's Pick:** Bellows Bomb → Schematics → Repeater Mechanism → Ballista Turret → Riveted → Gearwork → Clockwork Hound → Precision Tools → Kara's Tip → Siegewright.
@@ -278,10 +278,10 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | Arts per path | 3 in the tree + 1 Affinity Art outside it | ✓ all six |
 | Notables per path | 6 (3 in Tier II, 3 in Tier III) | ✓ all six |
 | A survival option in Tier I | Every class has Block, Dodge, HP or Defense there | ✓ all six |
-| Mastery drawbacks | Most classes get one "safe" Mastery and one with a real drawback | Knight, Archer, Mage, Artificer: one of each · Breaker: both risky (its identity) · Assassin: both safe (it's already fragile) |
+| Capstone drawbacks | Most classes get one "safe" Capstone and one with a real drawback | Knight, Archer, Mage, Artificer: one of each · Breaker: both risky (its identity) · Assassin: both safe (it's already fragile) |
 | Story-flavored names | Notables reference people and places | Wickhaven, Seventy Winters, White Flag, Kara's Tip, Shoulder to Shoulder... |
 
 ## Decisions
 
-- **Every node is unique.** No node is shared between classes, and no node name repeats anywhere (class paths, Hearth, attribute milestones, Masteries). New nodes must be checked against all of them.
-- **Tier III costs 17 points.** Confirmed: by Ch 12 a first path is usually around 30 points, so Tier III is the goal of the late first half, and Mastery lands after the second path opens.
+- **Every node is unique.** No node is shared between classes, and no node name repeats anywhere (class paths, Hearth, attribute milestones, Capstones). New nodes must be checked against all of them.
+- **Tier III costs 17 points.** Confirmed: by Ch 12 a first path is usually around 30 points, so Tier III is the goal of the late first half, and Capstone lands after the second path opens.

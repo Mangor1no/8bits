@@ -37,7 +37,7 @@ Explore a region ──► Talk to NPCs, take quests, find secrets
 Touch a shadow nest ──► Auto-battle ──► Nest cleansed, area lights up
        │
        ▼
-Boss lair too hard? ──► Improve the build: Vigil rewards, gear, skill tree,
+Boss lair too hard? ──► Improve the build: Vigil rewards, gear, Mastery tree,
        ▲                 Trust (class affinity), meals, Kara's forge
        │                         │
        └──── come back stronger ◄┘
@@ -216,7 +216,7 @@ Recipes and meals are never sold. Ingredient bundles may be.
 ## 8. Saving
 
 - **Save at lantern posts.** Every lit lantern post (and Mae's bed, and inn beds) is a save point. Saving is instant: tap the post.
-- **What a save locks in:** position, story progress, items found, chests opened, Trust and **pencilled skill points** (they become permanent, see [`hero-builds.md`](hero-builds.md#no-respec-but-no-accidents)).
+- **What a save locks in:** position, story progress, items found, chests opened, Trust and **pencilled Mastery points** (they become permanent, see [`hero-builds.md`](hero-builds.md#no-respec-but-no-accidents)).
 - **Always kept, even without saving:** purchases, Vigil earnings and Rekindle progress. Money spent must never vanish, and the Vigil runs on its own.
 - **Suspend (not a save):** if iOS closes the app (a phone call, low memory), the game resumes exactly where it was **once**. The snapshot is deleted on resume, so it can't be used to undo choices.
 - **Lantern posts are frequent:** at least one per hub, one per lair, and one every few nests, so a session never loses more than a couple of minutes.
@@ -239,7 +239,7 @@ Each companion brings one **field ability** that opens paths in the overworld. T
 | **Read** | Ithiel | Arc 7 | Reads elven runes, opens sealed doors, translates old signs |
 
 - An ability works whenever its companion has joined, whoever is following. The companion pops in to do it (a 1-second animation, then back).
-- **Backtracking rewards:** every region hides secrets behind **later** abilities, so old areas are worth revisiting: chests, Lenses, and **Aldric's journal pages** (each gives 1 skill point, see [`hero-builds.md`](hero-builds.md#skill-points)).
+- **Backtracking rewards:** every region hides secrets behind **later** abilities, so old areas are worth revisiting: chests, Lenses, and **Aldric's journal pages** (each gives 1 Mastery point, see [`hero-builds.md`](hero-builds.md#mastery-points)).
 - Field abilities are **never sold**, and they never block the main story path beyond the chapter they're introduced in.
 
 ---
@@ -269,7 +269,8 @@ The town the player returns to all game. Built like a small Stardew-style town.
 | **Statue square** | Aldric's statue, the notice board (side quests), Hollis's museum booth. |
 | **The gate** | The story's progress meter (see §8). Sal's window, then Sal's stall. |
 | **Tom's bakery** | Shop (healing items, buff buns). The floor Lio used to sweep. |
-| **Guard yard** | Rusk, Wren's training post, the **Training Yard** (test pencilled skill points against defeated bosses). |
+| **Hob's smithy** | By the gate. Gear shop, **forging** and **enchanting with gems** (see [`items.md`](items.md#10-forging-and-enchanting)). |
+| **Guard yard** | Rusk, Wren's training post, the **Training Yard** (test pencilled Mastery points against defeated bosses). |
 | **Keeper's Tower** | The Great Lantern and **the Vigil**. |
 | **Henderson farm** | Biscuit, outside the gate. **June's Hatchery** and the **Pet Barn** (pets, a side system: see [`pets.md`](pets.md)). |
 | **Race districts** | Six empty lots that fill in as races join: beastkin longhouse, merfolk canal, orc lodge, dwarf forge (Kara's forge), elf grove. |

@@ -85,6 +85,18 @@
 **Shadow form.** Shadowed Pip (see bosses).
 **Changes.** Arc 4: learns to hold a shield from Thorga. Arc 5: rides on Thorga's shoulders at the Festival. Epilogue: has a tiny wooden buckler of his own.
 
+### Hob *(the smith)*
+| | |
+|---|---|
+| **Role** | Wickhaven's blacksmith. Runs the **smithy** by the gate: gear shop, **forging** and **enchanting with gems**. |
+| **Age** | 55 |
+| **First appears** | Arc 1, Ch 1 (Village) |
+
+**Look.** Big, slow, bald with a grey beard in a single braid, burn-scarred forearms, leather apron over a sleeveless wool shirt, a whittling knife always somewhere.
+**Personality.** Says as little as possible. Two-word sentences. Kind with tools, awkward with people.
+**Palette.** Apron `#6E4C30` · Shirt `#5E6673` · Beard `#C2C8D1` · Skin `#C08860`
+**Changes.** Ch 1: forge cold (*"NO IRON. GATE'S SHUT."*); Flick lights it. After Hollis reopens the trade gate, crates of iron pile up outside and his shop stocks more. Arc 5: grumbles that Kara takes the +11 jobs, then shares a pot of tea with her at the Festival.
+
 ### Elise *(memory)*
 | | |
 |---|---|

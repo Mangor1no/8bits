@@ -140,7 +140,7 @@ Roles: **Striker** (damage) · **Guard** (protects Lio, draws attacks) · **Mend
 ### Oddities
 | Region | Species | First name | Role | Element | Skill | Quirk |
 |---|---|---|---|---|---|---|
-| Ember (Epic+) | **Clockwork Sparrow** | Tick | Charmer | Ember | **Wind-up**: Lio's cooldowns −10% for 5 s | Never needs food: it levels from **Lantern Shards** instead |
+| Ember (Epic+) | **Clockwork Sparrow** | Tick | Charmer | Ember | **Wind-up**: Lio's cooldowns −10% for 5 s | Never needs food: it levels from **Iron Scrap** instead |
 | Sylvanreach (Epic+) | **Acorn Sprite** | Twig | Guard | Wild | **Rootbind**: roots hold the front enemies for 2 s | Field talent **Grow**: forage spots near it regrow |
 | Frostpeak (Epic+) | **Pebble Golem** | Cobble | Guard | Frost | **Rockwall**: blocks the next 2 hits on Lio | Can't flicker out for the first 10 s of a battle |
 | Rifts only (Epic+) | **Smudge** | Smudge | Charmer | Takes the element of Lio's weapon | **Hush**: enemies deal −20% damage for 5 s | Its element changes with Lio's weapon |
@@ -322,13 +322,13 @@ Every species (silhouettes and hints for missing ones) and the best rarity owned
 | **Warm Stone** | Instantly finishes one hatch (Common to Rare eggs) | Chests, boss first clears |
 | **Toys** and **barn decor** | Bond over time; comfort | June's shop, chests |
 | **Grooming brush** | Small daily Bond | June's shop |
-| **Pet gear** | Stats and effects (below) | Nests, chests, Lantern Reveal, June's shop |
+| **Pet gear** | Stats and effects (below) | Monster drops, June's shop |
 | **Trick Cards** | Teach a trick | Chests, nests, June's shop |
 | **Pet Whistle** | Swap the party anywhere | June, at Hatchery 2 |
 | **Pet outfits** | Looks only: hats, bows, a tiny scarf | Chests, June's shop |
 
 ### Pet gear (3 slots)
-Rarity Common to Legendary, 0–3 affixes, **no race** (never affects Lio's Concord).
+Pet gear works **exactly like hero gear**: it drops from monsters (or is bought at June's shop), has an **item level** equal to the monster's level, rarity Common to Mythic with affixes and **gem sockets**, and can be **forged** and **enchanted** at Hob's smithy (see [`items.md`](items.md#10-forging-and-enchanting)). Gems use their jewelry effect, applied to the pet. Two differences: pet gear has **no race** (it never affects Lio's Concord), and it **can only be worn by pets**, just as hero gear can only be worn by Lio.
 
 | Slot | Main stat | Affix examples |
 |---|---|---|
@@ -392,5 +392,5 @@ Rarity Common to Legendary, 0–3 affixes, **no race** (never affects Lio's Conc
 - **Pets are separate from the main story.** June Henderson introduces them; nothing in the story depends on them.
 - **Wisps are one family of pets** (light spirits). The story no longer uses the word "Wisp".
 - **Egg rates by rarity:** Common 3% · Uncommon 1.5% · Rare 0.75% · Epic 0.3% · **Legendary 0.1%** (highest rarity) per defeated monster. Nothing raises them.
-- **No eggs from Lantern Reveal.** **No fourth party slot.**
+- **Eggs only come from defeated monsters.** **No fourth party slot.**
 - **June has no quest line of her own.** She only runs the Hatchery, the Pet Barn and her shop.

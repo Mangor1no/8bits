@@ -189,7 +189,7 @@ Open questions for Part 2: Who wrote the Book? Why is it writing about Lio? What
 | Boss intro / outro lines | Every boss (1–2 lines each) |
 | Village dialogue | Walk-up NPC lines in the overworld; townsfolk and settled race NPCs change lines after each chapter |
 | In-world cutscenes | Story scenes play on the map with overworld sprites (see [`systems/overworld.md`](systems/overworld.md#12-how-the-script-maps-to-the-overworld)) |
-| **Torn journal pages** | Collectibles hidden in the overworld (many behind later field abilities) and from Lantern Reveal; dedicated collectors can piece together the twist before Arc 6 |
+| **Torn journal pages** | Collectibles hidden in the overworld (many behind later field abilities) and as rare monster drops; dedicated collectors can piece together the twist before Arc 6 |
 | Race quest dialogue | Short scenes as Trust grows (see systems doc) |
 | Local notifications | Flick's messages, e.g. *"The lantern's full of oil. Just saying. I'm not bored. I'm very bored."* |
 | Built-in events | *Festival of Lanterns*, *Longest Night* (winter solstice), *Aldric's Day* (bittersweet after the twist) |

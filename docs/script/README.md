@@ -36,7 +36,7 @@
 | **Flick's flame** | Flick's size and brightness show his mood. He shrinks when he's hiding something, dims when Aldric comes up, blazes after he confesses. |
 | **Lio's sprite** | Rank-ups change his outfit; the scarf occasionally trips him in idle animations. |
 | **UI** | Six Beacon slots on the map from Ch 3 (five dark) say "you need all six" without a speech. An empty companion slot in Ch 21. Gear that sparks ⚡ when races are feuding. |
-| **Item and journal text** | Lantern Reveal finds carry one-line flavor text; Aldric's journal pages fill in backstory for players who want it. |
+| **Item and journal text** | Item drops carry one-line flavor text; Aldric's journal pages fill in backstory for players who want it. |
 | **Dialogue** | Only for jokes, personality, and moments that need a human voice. |
 
 ### Length budgets
