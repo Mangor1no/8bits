@@ -103,7 +103,7 @@ Share of each chapter's XP budget for a typical once-a-day player:
 | **Boss** (first clear) | 15% | One per chapter |
 | **Quests** (story, race, NPC, mentor) | 15% | Trust quests count here |
 | **The Vigil, while playing** | 15% | Runs in the background while exploring |
-| **The Vigil, offline** | 15% | 30% of the online Vigil rate, up to 8 h (24 h with VIP) |
+| **The Vigil, offline** | 15% | 30% of the online Vigil rate, up to 8 h |
 | Stray shadows at night | small | Optional, mostly for materials |
 
 **Memory chapters (Arc 6):** the player controls Aldric, but **Lio receives the XP** from those battles (he's living the memory) and keeps earning from the Vigil.

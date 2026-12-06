@@ -203,7 +203,7 @@
 
 `[SHOW]` They both laugh. Flick settles back on Lio's shoulder.
 
-`[SYSTEM]` **Human Trust +3** · Lamp Oil ×300
+`[SYSTEM]` **Human Trust +3** · Gold ×3,000
 
 ### Village after Arc 8
 `[SHOW]` The gate is gone. An elf quarter begins to grow at the edge of town, silver trees and all. The crack in the statue is still there. Someone has hung a lantern from its hand, a real one.

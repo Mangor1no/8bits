@@ -34,7 +34,7 @@ Every class follows the same pattern, so players always know where to look.
 
 ### Drops and bad luck
 - **Drop weighting:** before Ch 12, 70% of set drops belong to the first class and 30% to other classes (Flick: *"Ooh, a bow. Just saying."*). After Ch 12, 85% belong to the two chosen classes.
-- **Set Thread:** salvaging a set piece gives Set Thread. Shops sell **any missing piece of a set you've already found one piece of** for Set Thread and gold: race traders (their race's sets), Hob's smithy (Training and Long Night sets), Kara's forge (Night sets). Bought pieces come at the shop's level. No set is ever luck-only.
+- **Missing pieces:** shops sell **any missing piece of a set you've already found one piece of**, for gold: race traders (their race's sets), Hob's smithy (Training and Long Night sets), Kara's forge (Night sets). Bought pieces come at the shop's level. No set is ever luck-only.
 - **Set Ledger:** a page in Flick's Ledger shows every set, found pieces and silhouettes for missing ones.
 - **In battle:** a full set adds a faint emblem under Lio and tints his weapon trail. No outfit change.
 

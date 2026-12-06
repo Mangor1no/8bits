@@ -8,7 +8,7 @@
 2. **A real story.** A 9-arc campaign (27 chapters, ~270 stages) about legacy, a fallen hero and uniting divided races. See [`story-bible.md`](story-bible.md).
 3. **Unity is the mechanic.** Race gear, Discord/Concord bonuses and race Trust make the story's message — *don't carry the light alone* — something the player feels in their stats. See [`systems/races-gear-trust.md`](systems/races-gear-trust.md).
 4. **Fully offline.** Like Stardew Valley: no account, no server, playable anywhere.
-5. **Fair optional purchases.** Packages of power-ups, items and cosmetics. Every wall is passable for free with patience.
+5. **Fair optional purchases.** Two currencies: **gold** (earned) and **diamonds** (rare drops, or bought in packs). Diamonds only buy Radiant gear; every wall is passable for free. See [`systems/economy.md`](systems/economy.md).
 
 ## Decisions so far
 
@@ -22,7 +22,7 @@
 | Art | Pixel art |
 | Platform | iOS first |
 | Connectivity | **Strictly offline.** Nothing connects except the Apple purchase sheet. No ads, no analytics, no backend. |
-| Monetization | In-app purchases only (StoreKit 2, on-device transaction verification) |
+| Monetization | **Diamond packs** are the only in-app purchase (StoreKit 2 consumables, on-device verification). Diamonds buy Radiant gear. No ads, no subscriptions. |
 | Orientation | Portrait, one-handed. Overworld fills the screen above a bottom bar; battles use the battle screen (top ~40% battle, bottom ~60% menus). |
 | Companions | Give **passive bonuses only** (do not fight). Bonus strength scales with that race's Trust. |
 
@@ -57,7 +57,7 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 
 ## Offline constraints (summary)
 
-- **Offline earnings** (the Vigil) use the device clock: capped at 8 h (24 h with VIP); clock moving backwards pauses timers.
+- **Offline earnings** (the Vigil) use the device clock: capped at 8 h; clock moving backwards pauses timers.
 - **Story, Trust and passes are tied to progress, not dates**, so changing the clock gains nothing important.
 - **Notifications** are scheduled locally on the device (Flick's messages).
 - **Events** (Festival of Lanterns, Longest Night, Aldric's Day) are built into the app and keyed to the calendar; new ones ship with app updates.
@@ -71,6 +71,7 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 - [`systems/class-paths.md`](systems/class-paths.md) — full node-by-node skill branches for all six classes
 - [`systems/items.md`](systems/items.md) — hero items: slots, weapon and armor bases, rarity, affixes, 60 Storied items, drop sources, item level, forging and gems
 - [`systems/item-sets.md`](systems/item-sets.md) — 36 class item sets (6 per class) with 2- and 4-piece bonuses
+- [`systems/economy.md`](systems/economy.md) — the two currencies (gold and diamonds), gold sources and sinks, diamond drop rates, diamond packs, Radiant gear at Marlo's Glimmer Cart
 - [`systems/consumables-and-quest-items.md`](systems/consumables-and-quest-items.md) — potions (belt, tonics, brews), brewing, quest items and keepsakes
 - [`systems/pets.md`](systems/pets.md) — pets (side system, outside the story): eggs from monsters by rarity, random species incl. Wisps, rarity-rolled stats, fusing, June's Hatchery
 - [`systems/overworld.md`](systems/overworld.md) — overworld: controls, map list, shadows on the map, the Vigil, NPCs and day/night, cooking, saving, field abilities, Wickhaven

@@ -149,14 +149,12 @@ Companions **do not fight**. Each gives a passive bonus that scales with their r
 
 ---
 
-## 5. Purchases connected to these systems
+## 5. Purchases
 
-- **Race gift bundles** (race materials) — speed up Gift quests. Offered when a race first joins.
-- **Diplomat's Satchel** (permanent) — +1 daily Gift per race.
-- **Race outfits** for Lio (cosmetic; Allied unlocks one free version per race).
-- **Race gear bundles** after a race joins the story.
+**None.** The only purchase in the game is diamond packs, and diamonds only buy Radiant gear ([`economy.md`](economy.md)). Radiant hero gear lets the player **choose its race**, so it counts for Discord and Concord like any race gear.
 
-**Trust itself is never sold directly.** Earning it is the story's point; purchases only speed up the materials.
+- **Trust, race materials and gifts are never sold.** Earning Trust is the story's point.
+- **Race outfits** for Lio are earned: Allied unlocks each race's outfit.
 
 ---
 

@@ -49,7 +49,7 @@ Every defeated monster can drop an egg. **Each rarity has its own chance, and th
 | **Incubators** | In June's Hatchery. 1 to start, up to 4 with Hatchery upgrades (§5). Eggs can be placed from the menu anywhere. |
 | **Hatch time** | Common 10 min · Uncommon 30 min · Rare 1 h · Epic 3 h · Legendary 8 h |
 | **Offline** | Hatching keeps going while the app is closed, with the Vigil's offline cap |
-| **Egg basket** | Holds **30** unhatched eggs. When full, the lowest-rarity egg turns into **Pet Dust** instead of being lost. |
+| **Egg basket** | Holds **30** unhatched eggs. When full, June buys the lowest-rarity egg for **gold** instead of it being lost. |
 | **The moment** | Tap to crack: the shell splits and the pet tumbles out. June names it. Legendary hatches get a full-screen flash. |
 
 ---
@@ -140,7 +140,7 @@ Roles: **Striker** (damage) · **Guard** (protects Lio, draws attacks) · **Mend
 ### Oddities
 | Region | Species | First name | Role | Element | Skill | Quirk |
 |---|---|---|---|---|---|---|
-| Ember (Epic+) | **Clockwork Sparrow** | Tick | Charmer | Ember | **Wind-up**: Lio's cooldowns −10% for 5 s | Never needs food: it levels from **Iron Scrap** instead |
+| Ember (Epic+) | **Clockwork Sparrow** | Tick | Charmer | Ember | **Wind-up**: Lio's cooldowns −10% for 5 s | Never needs food: it levels by eating **salvaged gear** instead |
 | Sylvanreach (Epic+) | **Acorn Sprite** | Twig | Guard | Wild | **Rootbind**: roots hold the front enemies for 2 s | Field talent **Grow**: forage spots near it regrow |
 | Frostpeak (Epic+) | **Pebble Golem** | Cobble | Guard | Frost | **Rockwall**: blocks the next 2 hits on Lio | Can't flicker out for the first 10 s of a battle |
 | Rifts only (Epic+) | **Smudge** | Smudge | Charmer | Takes the element of Lio's weapon | **Hush**: enemies deal −20% damage for 5 s | Its element changes with Lio's weapon |
@@ -217,14 +217,13 @@ Three pets of the **same species and rarity** fuse into **one of the next rarity
 - Fusing works up to **Legendary**.
 
 ### Releasing
-June finds the pet a good home on a farm down the road. Lio gets **Pet Dust**: Common 1 · Uncommon 3 · Rare 8 · Epic 20 · Legendary 60. Pets with high Bond ask "Are you sure?" twice.
+June finds the pet a good home on a farm down the road. Lio gets **gold** ([`economy.md`](economy.md#where-gold-comes-from)): Common 50 · Uncommon 150 · Rare 400 · Epic 1,000 · Legendary 3,000. Pets with high Bond ask "Are you sure?" twice.
 
-### Pet Dust
+### Rerolls (gold)
 | Use | Cost (placeholder) |
 |---|---|
-| **Reroll one stat** within its rarity range; **choose** old or new, so it never gets worse | 5 × rarity tier |
-| **Reroll one trait** (choose old or new) | 10 × rarity tier |
-| Buy food and treats from June | Small amounts |
+| **Reroll one stat** within its rarity range; **choose** old or new, so it never gets worse | 100 × rarity tier gold |
+| **Reroll one trait** (choose old or new) | 200 × rarity tier gold |
 
 ### Level and Bond
 - **Pet level** goes up to Lio's level. Pets earn XP in battle, from **pet food** and from barn jobs.
@@ -247,7 +246,7 @@ Learned from **Trick Cards** (chests, nests, June's shop). A pet holds 2 (3 with
 | Guard | **Bodyguard** (takes 30% of hits aimed at Lio) · **Hold On** (can't be knocked out for 5 s, once per battle) · **Thorns** |
 | Mender | **Second Helping** (heals also add +10% Defense) · **Quick Paws** (−25% skill cooldown) · **Wake Up** (Lio's Resolve revives with +15% HP) |
 | Charmer | **Distract** (enemy attacks have 10% to miss) · **Spread Out** (debuffs hit 1 more enemy) · **Showoff** (+10% Aura Art effect) |
-| Forager | **Sharp Nose** (+15% item rarity) · **Pockets** (+20% gold) · **Lucky Find** (+10% Lamp Oil) |
+| Forager | **Sharp Nose** (+15% item rarity) · **Pockets** (+20% gold) · **Lucky Find** (+10% gem find) |
 
 ### Hatchery and barn upgrades
 Bought from June with gold and materials. Each needs a minimum **Lio level**, never a chapter.
@@ -294,7 +293,7 @@ The **Pet Barn** on Henderson's farm. Every pet Lio owns lives there; walk in to
 
 | | |
 |---|---|
-| **Helpers** | Each helper gives **50% of its passive** to Lio and gathers by talent: herbs, ingredients, materials, Lamp Oil, gold, and now and then an egg (normal egg rates, one roll per hour). While playing and offline (Vigil cap). |
+| **Helpers** | Each helper gives **50% of its passive** to Lio and gathers by talent: herbs, ingredients, materials, gold, and now and then an egg (normal egg rates, one roll per hour). While playing and offline (Vigil cap). |
 | **Comfort** | Toys and decor raise comfort: faster jobs and a little daily Bond |
 
 ### Pet Journal (June's notebook)
@@ -318,7 +317,6 @@ Every species (silhouettes and hints for missing ones) and the best rarity owned
 | **Pet food** (Kibble · Hearty Feed · Feast Bowl) | Pet XP. Lio can cook pet food too; rustic results work just as well (*"They don't mind."*) | June's shop, cooking, nests |
 | **Treats** (normal, Golden ×3) | Bond | June's shop, chests, quests |
 | **Favorite things** | Doubles treat Bond that day | Forage, shops, cooking |
-| **Pet Dust** | Rerolls (§5) | Releasing pets, full basket |
 | **Warm Stone** | Instantly finishes one hatch (Common to Rare eggs) | Chests, boss first clears |
 | **Toys** and **barn decor** | Bond over time; comfort | June's shop, chests |
 | **Grooming brush** | Small daily Bond | June's shop |

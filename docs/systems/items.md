@@ -25,12 +25,12 @@
 | **Gear** | 8 equipment slots (§2), including **36 class sets** ([`item-sets.md`](item-sets.md)) | Gear |
 | **Light items** | Lenses, Art Pages (see [`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)) | Light |
 | **Potions** | Belt potions, tonics, overworld brews ([`consumables-and-quest-items.md`](consumables-and-quest-items.md#1-potions)) | Potions |
-| **Pet items** | Eggs, pet food, treats, toys, pet gear, Pet Dust ([`pets.md`](pets.md#7-pet-items)) | Pets |
+| **Pet items** | Eggs, pet food, treats, toys, pet gear ([`pets.md`](pets.md#7-pet-items)) | Pets |
 | **Gems** | 10 kinds × 5 grades, set into gear sockets (§10) | Gems |
-| **Materials** | Iron Scrap, Set Thread, race materials, herbs (§10) | Materials |
+| **Materials** | Race materials, herbs (§10). Items, not money. | Materials |
 | **Pantry** | Cooking ingredients and cooked meals (see [`overworld.md`](overworld.md#7-cooking)) | Pantry |
 | **Quest items** | Deliveries, keys, letters, keepsakes. No stats, never lost ([`consumables-and-quest-items.md`](consumables-and-quest-items.md#2-quest-items)) | Quest |
-| **Currencies** | Gold; **Lamp Oil** (forge fuel) | Shown at the top, not in the bag |
+| **Currencies** | **Gold** and **Diamonds**, the only two ([`economy.md`](economy.md)) | Shown at the top, not in the bag |
 
 ---
 
@@ -203,8 +203,9 @@ One per hero. Each race makes three kinds; all charms can roll any trigger stren
 | Mythic | Silver-white `#F2F4F7` + shimmer | 4 + 1 **Mythic affix** | 3 | +15 | ×1.7 | ×2.0 / ×1.25 |
 | **Set** | Rose `#D46A8C` | Set bonus + 2 random | 2 | +12 | ×1.4 | Fixed race per piece |
 | **Storied** | Bronze `#B8742A` | Fixed effect + 2 random | 1 | +12 | ×1.4 | Normal for its race |
+| **Radiant** | Diamond blue `#7FE0F0` + sparkle | Radiant effect + 4 **chosen** | 3 | +15 | ×1.5 | Chosen race, ×1.8 / ×1.2 |
 
-**Set** items belong to one of 36 class sets ([`item-sets.md`](item-sets.md)). **Storied** items are named items with a fixed effect that changes how a build plays (§9). Neither is a "better Legendary": they're build pieces.
+**Set** items belong to one of 36 class sets ([`item-sets.md`](item-sets.md)). **Storied** items are named items with a fixed effect that changes how a build plays (§9). Neither is a "better Legendary": they're build pieces. **Radiant** items are sold for diamonds at Marlo's cart ([`economy.md`](economy.md#3-radiant-gear-the-diamond-shop)); Mythic drops still have stronger raw stats.
 
 ---
 
@@ -263,7 +264,7 @@ An item never rolls the same affix twice.
 | | +1 level to one class's Arts | Amulet, Legendary and up only | +1 |
 | **Utility** | +% gold | Helm, ring, charm | 12–15% |
 | | +% XP | Charm only | 6–8% |
-| | +% Lamp Oil | Ring, charm | 10–12% |
+| | +% gem find | Ring, charm | 10–12% |
 | | +% Vigil earnings | Amulet, charm | 10–12% |
 | | +% item rarity (monster drops) | Helm, charm | 8–10% |
 
@@ -297,7 +298,7 @@ Mythic items add one of these on top of their four affixes. Only one Mythic affi
 
 ## 8. Getting items
 
-Gear comes from **two places only: defeated monsters and shops.** No exceptions: the story never gives, takes, breaks or locks gear. Chests and quests give gold, Lamp Oil, materials, gems, potions, Art Pages, Lenses and journal pages, but never gear.
+Gear comes from **two places only: defeated monsters and shops.** No exceptions: the story never gives, takes, breaks or locks gear. Chests and quests give gold, materials, gems, potions, Art Pages, Lenses and journal pages, but never gear.
 
 **Starting out:** Lio starts with every slot empty and swings the lantern (a weak basic attack). The **first monster drop of the game is always a Common weapon**, so the first fight is short.
 
@@ -327,13 +328,14 @@ Gear comes from **two places only: defeated monsters and shops.** No exceptions:
 ### Shops
 | Shop | Where, when | Sells |
 |---|---|---|
-| **Hob's smithy** | Wickhaven, Ch 1 | Common–Uncommon gear of races met (restocks daily); Training and Long Night set pieces for Set Thread; **forging, enchanting, salvage** (§10) |
-| **Race traders** | Each race's hub, when the race joins | That race's gear, better with **Trust**: Friendly adds Uncommon, Trusted Rare and the race's set pieces (for Set Thread), Devoted one Epic per day. Each trader also sells that race's **Storied items** once Trust is high enough (§9), and at **Allied** its Allied set. |
-| **Kara's forge** | Wickhaven dwarf district, Ch 14 | Forging **past +10** and Night set pieces (post-game, for Set Thread) |
+| **Hob's smithy** | Wickhaven, Ch 1 | Common–Uncommon gear of races met (restocks daily); Training and Long Night set pieces (missing pieces only, for gold); **forging, enchanting, salvage** (§10) |
+| **Race traders** | Each race's hub, when the race joins | That race's gear, better with **Trust**: Friendly adds Uncommon, Trusted Rare and the race's set pieces (missing pieces only), Devoted one Epic per day. Each trader also sells that race's **Storied items** once Trust is high enough (§9), and at **Allied** its Allied set. |
+| **Kara's forge** | Wickhaven dwarf district, Ch 14 | Forging **past +10** and Night set pieces (post-game, missing pieces only) |
 | **Tom's bakery**, **Hollis's museum booth** | Wickhaven | Potions and buns; a few Storied curiosities |
 | **June's shop** | Henderson's farm | **Pet** gear and supplies only (see [`pets.md`](pets.md)) |
+| **Marlo's Glimmer Cart** | Wickhaven market, Ch 1, and the **Shop** tab anywhere | **Radiant gear** for Lio and pets, for **diamonds** only ([`economy.md`](economy.md#3-radiant-gear-the-diamond-shop)) |
 
-Gold and Set Thread come from monsters, the Vigil and salvage, so every shop purchase is still earned by fighting.
+Every shop except Marlo's takes **gold**, which comes from monsters, the Vigil, chests, quests and salvage, so shop purchases are earned by fighting. Prices: [`economy.md`](economy.md#1-gold).
 
 ---
 
@@ -459,9 +461,9 @@ Both happen at **Hob's smithy** in Wickhaven from Ch 1 (forging past +10 needs *
 |---|---|
 | **Effect** | Each forge level adds **+5% to the item's base stats** (weapon damage, Defense, body-armor HP, jewelry implicit). +10 = +50%, +15 = +75%. Affixes don't change. |
 | **Cap** | By rarity (§6): Common +5 up to Mythic +15. **Hob forges up to +10**; past that it's "dwarf work" at Kara's forge. |
-| **Cost** | Gold + **Lamp Oil** (it burns hotter than coal) + **Iron Scrap**; from +11, also the item's race material |
+| **Cost** | **Gold only**, rising with forge level and item level ([`economy.md`](economy.md#where-gold-goes)) |
 | **Always works** | No failure, no breaking. |
-| **Forge transfer** | Move an item's forge level onto a new item for the same slot (up to the new item's cap) for a small gold fee. Upgrading gear never throws away forging. |
+| **Forge transfer** | Move an item's forge level onto a new item for the same slot (up to the new item's cap) for 25% of the gold already spent. Upgrading gear never throws away forging. |
 | **Dwarf gear** | Forges **30% cheaper** (the Dwarf "cheaper upgrades" bonus) |
 
 ### Gems (enchanting)
@@ -482,13 +484,13 @@ Gems **drop from defeated monsters** (**2%** per kill; elites 8%; bosses 1 guara
 | **Jade** | — | +6% attack speed | +0.3% HP regen per second | −3% cooldowns | Each Light Art cast heals 2% HP |
 | **Lanternstone** | — | +9% Light Art damage | Resolve revives with +6% HP | +6 to all attributes | +1 Resolve per battle (counts once) |
 
-**Enchanting cost:** a little gold per gem set. **Pet gear** takes the same gems, with the jewelry effect applied to the pet.
+**Enchanting cost:** gold per gem set, rising with grade; fusing costs gold too ([`economy.md`](economy.md#where-gold-goes)). **Pet gear** takes the same gems, with the jewelry effect applied to the pet.
 
 ### Salvage
-Break an item at the smithy (or from the bag) into **Iron Scrap** (more for higher rarity and forge level) and its **race material**. Set pieces also give **Set Thread**. Gems inside go back to the bag.
+Break an item at the smithy (or from the bag) into **gold** (20% of its shop price plus 30% of the gold spent forging it) and its **race material**. Gems inside go back to the bag.
 
 ### Race materials
-Used for forging past +10 **and** for Trust gifts, so salvaging feeds friendships too.
+Used for **Trust gifts** and **brewing**, so salvaging feeds friendships too.
 
 | Race | Material |
 |---|---|

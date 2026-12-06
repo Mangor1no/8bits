@@ -186,7 +186,7 @@ Fixed: **STR 260 · CON 220 · DEX 40 · INT 30 · WIS 10 · CHA 10.** The stat 
 | Attack (weapon damage) | Max HP | Gold found |
 | Attack speed | Defense (flat damage reduction) | XP gained |
 | Skill damage | Dodge | Vigil earnings |
-| Cooldown reduction (cap 60%) | Block (stops 60% of a hit) | Lamp Oil found |
+| Cooldown reduction (cap 60%) | Block (stops 60% of a hit) | Gem find |
 | Crit chance / crit damage | Life steal / regen | Construct and pet power |
 | Stun duration | Block chance | |
 | Element damage (6 types) | **Resolve** (revives per battle) | Ailment chance / effect |
@@ -286,7 +286,7 @@ Useful for everyone. Multi-rank nodes.
 | Sweeper's Eye | 3 | +5% gold |
 | Quick Study | 3 | +5% XP |
 | Night Owl | 3 | +5% Vigil earnings |
-| Lamp Trimmer | 2 | +5% Lamp Oil |
+| Gem Sense | 2 | +5% gem find |
 | **Left Foot Forward** (notable) | 1 | First hit of every battle always crits |
 | **Grandma's Kitchen** (notable) | 1 | Meals last 50% longer; −50% "rustic" chance |
 | **One More Step** (notable) | 1 | +1 Resolve per battle |
@@ -534,13 +534,14 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 
 ## 13. Monetization rules for builds
 
-| Allowed | Never sold |
-|---|---|
-| Lens, Art Page and forge material **bundles** (same items that drop for free) | Mastery points, attribute points, classes, Capstones, Affinity Arts |
-| **Class outfits** and **weapon skins** (element colors always stay readable) | Save slots (5, all free) |
-| VIP (24 h Vigil offline cap) | Trust |
+The only purchase is **diamond packs**, and diamonds only buy **Radiant gear** ([`economy.md`](economy.md)).
 
-**Purchases across saves:** permanent purchases (VIP, outfits, skins) apply to **every save**. Consumable bundles are delivered to the save that bought them.
+| Diamonds can help a build with | Never sold, for money or diamonds |
+|---|---|
+| **Radiant gear**: chosen affixes, a chosen race, 3 sockets and a build-shaping Radiant effect (1–3 items per class, plus any-class and pet pieces) | Mastery points, attribute points, classes, Capstones, Affinity Arts, Lenses, Art Pages |
+| | Save slots (5, all free), Trust, gold, XP |
+
+**Across saves:** the diamond wallet is shared by all saves; Radiant gear stays in the save that bought it.
 
 ---
 

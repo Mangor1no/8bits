@@ -203,7 +203,7 @@
 
 > **CORALIE**: …Mom held my hand when we lit it. First time in years.
 
-`[SYSTEM]` **Merfolk Trust +3** · Lamp Oil ×20
+`[SYSTEM]` **Merfolk Trust +3** · Gold ×200
 
 ### Village after Arc 3
 `[SHOW]` The gate is half open. Sal rolls in through it, **inside the walls for the first time**, and parks beside a new merfolk canal dug along the main street. The *"NO OUTSIDERS"* sign is gone; someone has used it as a plank over the canal.

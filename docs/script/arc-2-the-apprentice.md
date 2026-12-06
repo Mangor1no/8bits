@@ -56,7 +56,7 @@
 > **WREN**: Whatever you're hiding. Tell him before it hurts more.
 > **FLICK**: …You sound like Elise.
 
-`[SYSTEM]` **Human Trust +3** · 100 Lamp Oil
+`[SYSTEM]` **Human Trust +3** · Gold ×1,000
 
 ### Battle banter — Stage 3
 `[SHOW]` Fox-kits peek out of a burrow at Lio.
@@ -179,7 +179,7 @@
 > **WREN**: …Nice shell.
 > **BRAMBLE**: ……Thank you.
 
-`[SYSTEM]` **Beastkin Trust +2** · Lamp Oil ×20
+`[SYSTEM]` **Beastkin Trust +2** · Gold ×200
 
 ### Story scene — Six Circles
 **[BG: Campfire, night]**

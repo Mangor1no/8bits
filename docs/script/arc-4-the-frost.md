@@ -216,7 +216,7 @@
 
 > **THORGA**: That one's for the next seventy. Make sure nobody needs it.
 
-`[SYSTEM]` **Orc Trust +3** · 150 Lamp Oil
+`[SYSTEM]` **Orc Trust +3** · Gold ×1,500
 
 ### Village after Arc 4
 `[SHOW]` An orc lodge with a blue firepit appears near the gate. Pip is learning to hold a shield from Thorga. Hollis, at the statue, is reading a history book with a frown, and a bookmark at the chapter on the Long Night.

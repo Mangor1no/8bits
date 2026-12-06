@@ -26,7 +26,7 @@
 |---|---|---|---|
 | **Explore** | Walks, talks, solves small puzzles, picks fights | No | Story, NPCs, Trust, secrets, gear from stray shadows and shops |
 | **Battle** | Watches the build fight (autopilot). Picks the loadout before a fight; a **Leave** button is the only control | No | Story progress (nests and bosses) |
-| **The Vigil** | Nothing: Lio holds the line at the Keeper's Tower in waves | **Yes** | Gold, XP, Lamp Oil, gear. Idle progression and prestige (Rekindle). |
+| **The Vigil** | Nothing: Lio holds the line at the Keeper's Tower in waves | **Yes** | Gold, XP, gear, a rare diamond. Idle progression and prestige (Rekindle). |
 
 ### Core loop
 
@@ -51,7 +51,7 @@ Meanwhile, always: the Vigil earns in the background and offline.
 
 ```
 ┌──────────────────────────────┐
-│ ☀ Day 3 · Morning   💰 1,240 │  ← time of day, currency
+│ ☀ Morning  💰 1,240  💎 37   │  ← time of day, gold, diamonds
 │                              │
 │                              │
 │        OVERWORLD VIEW        │
@@ -140,8 +140,8 @@ Every **lantern post** Lio lights (one per hub, one at each boss lair after it's
 
 Unlocks in **Ch 3**, when Lio relights the Great Lantern in the Keeper's Tower.
 
-- **What it is:** an endless ladder of waves at the tower. Lio "keeps vigil" automatically: in the background while the player explores, and while the app is closed (offline cap 8 h, 24 h with VIP, as before). Boss wave every 10 waves.
-- **Rewards:** gold, XP, Lamp Oil, gear, Art Pages, Lenses.
+- **What it is:** an endless ladder of waves at the tower. Lio "keeps vigil" automatically: in the background while the player explores, and while the app is closed (offline cap 8 h, the same for everyone). Boss wave every 10 waves.
+- **Rewards:** gold, XP, gear, Art Pages, Lenses, and very rarely a diamond (boss waves, see [`economy.md`](economy.md#2-diamonds)).
 - **Vigil loadout:** the build used for the Vigil (see [`hero-builds.md`](hero-builds.md#loadouts)). You can explore with one class while the Vigil runs the other.
 - **Rekindle (prestige)** resets **Vigil wave progress** (never the story, the map or the build) for permanent power.
 - **The Vigil ticker** sits above the bottom bar: current wave, rewards per minute. Tap it to watch the Vigil fight live.
@@ -209,7 +209,7 @@ Lio cooks meals that buff him for a while. It's Stardew flavor with a build purp
 Lio is a bad cook. Every meal has a chance to come out **"rustic"**: 70% strength, a lumpy sprite and a new item description (*"Rustic Keeper Bun. Technically bread."*). Mae's deadpan reaction plays the first time. The chance drops as Lio cooks more, and the Hearth node *Grandma's Kitchen* halves it. Lio never gets it to zero.
 
 ### Never sold
-Recipes and meals are never sold. Ingredient bundles may be.
+Recipes, meals and ingredients are never sold for real money or diamonds.
 
 ---
 
@@ -217,7 +217,7 @@ Recipes and meals are never sold. Ingredient bundles may be.
 
 - **Save at lantern posts.** Every lit lantern post (and Mae's bed, and inn beds) is a save point. Saving is instant: tap the post.
 - **What a save locks in:** position, story progress, items found, chests opened, Trust and **pencilled Mastery points** (they become permanent, see [`hero-builds.md`](hero-builds.md#no-respec-but-no-accidents)).
-- **Always kept, even without saving:** purchases, Vigil earnings and Rekindle progress. Money spent must never vanish, and the Vigil runs on its own.
+- **Always kept, even without saving:** diamonds (bought or dropped), Radiant gear bought, Vigil earnings and Rekindle progress. Money spent must never vanish, and the Vigil runs on its own.
 - **Suspend (not a save):** if iOS closes the app (a phone call, low memory), the game resumes exactly where it was **once**. The snapshot is deleted on resume, so it can't be used to undo choices.
 - **Lantern posts are frequent:** at least one per hub, one per lair, and one every few nests, so a session never loses more than a couple of minutes.
 - **Save slots:** 5, all free. Each slot is a different Keeper (class pair) for that playthrough.
@@ -313,12 +313,11 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 
 ---
 
-## 14. Monetization (unchanged rules, new surfaces)
+## 14. Monetization
 
-- **More valuable cosmetics:** outfits are now seen all the time on the map; follower cosmetics (Thorga's festival cloak, Coralie's tank covers).
-- **Never sold:** field abilities, fast travel, map access, Trust, recipes, save slots.
-- **VIP** keeps the 24 h Vigil offline cap.
-- Vigil boosters, Lamp Oil and gear bundles work as before.
+- **Diamond packs are the only purchase**; diamonds buy Radiant gear at **Marlo's Glimmer Cart** in Wickhaven's market (or the Shop tab). See [`economy.md`](economy.md).
+- **Cosmetics** (outfits, follower cosmetics such as Thorga's festival cloak or Coralie's tank covers) are earned in play, not sold.
+- **Never sold:** field abilities, fast travel, map access, Trust, recipes, save slots, Vigil speed or offline time.
 
 ---
 

@@ -186,7 +186,7 @@
 
 > **FLICK** *(quietly)*: …He used to say that. Night, kid.
 
-`[SYSTEM]` **Human Trust +2** · 50 Lamp Oil
+`[SYSTEM]` **Human Trust +2** · Gold ×500
 
 ### Village
 > **HENDERSON**: Biscuit's eaten three dinners since you brought him back.
@@ -209,7 +209,7 @@
 
 `[SHOW]` Flick sighs and breathes one spark into the coals. The forge roars. Hob hands Lio the hammer and nods at the anvil: *your turn.*
 
-> **HOB**: Bring me what they drop. And lamp oil. Burns hotter.
+> **HOB**: Bring me what they drop. And coin. Coal's not free.
 
 `[SYSTEM]` **Hob's smithy unlocked!** Forge gear to raise its stats. *(Your first forge is free. Pick any item.)*
 
@@ -310,7 +310,7 @@
 > **FLICK**: I'm a candle and I'm crying.
 > **WREN**: GO TO SLEEP, FLICK.
 
-`[SYSTEM]` **Human Trust +3** · Lamp Oil ×20
+`[SYSTEM]` **Human Trust +3** · Gold ×200
 
 ### Village
 `[SHOW]` Wren's barracks bunk is empty, blanket folded. Someone has left a paper bag of burnt buns on it.
