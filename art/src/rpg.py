@@ -317,7 +317,7 @@ class Pose(dict):
 
 
 DEFAULT = dict(bob=0, lean=0, legs=((0, 0), (0, 0)), swing=0, sword='ready', eyes='open', wave=0,
-               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None, hop=0)
+               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None, hop=0, prev=None)
 
 # sword poses: (hand dx, dy from the shoulder, blade step, length) per view
 SWORD_POSES = {
@@ -348,15 +348,7 @@ SWORD_POSES['up'] = {
 BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_rise', 'r_high', 'r_follow')
 BEHIND_HEAD = ('cut1', 'r_low')      # sword in front of the hero: behind the body here
 
-# arc sweeps per view: (a0, a1) in screen degrees for each attack phase
-ARCS = {
-    'right': {'r_low': (30, 110), 'r_rise': (110, -30), 'r_high': (90, -80), 'r_fade': (60, -90),
-              'start': (-170, -110), 'full': (-150, 10), 'more': (-60, 100), 'fade': (20, 160)},
-    'down':  {'r_low': (0, 110), 'r_rise': (10, 200), 'r_high': (20, 230), 'r_fade': (90, 250),
-              'start': (-30, 30), 'full': (-10, 140), 'more': (60, 220), 'fade': (140, 270)},
-    'up':    {'r_low': (200, 260), 'r_rise': (190, 300), 'r_high': (185, 355), 'r_fade': (220, 340),
-              'start': (150, 210), 'full': (170, 320), 'more': (240, 400), 'fade': (320, 450)},
-}
+# slash arcs are drawn through the blade tip (see _swing_arc)
 
 
 # ---------------------------------------------------------------------------
@@ -657,6 +649,39 @@ def _lie(px, forward=False):
     return {(x + dx, y + dy): c for (x, y), c in out.items()}
 
 
+def _shoulder(v, p):
+    if v == 'down':
+        return (GX + 17, GY + 19 + p.bob)
+    if v == 'right':
+        return (GX + p.push + 13 + p.lean, GY + 19 + p.bob)
+    return (GX + 6, GY + p.push + 19 + p.bob)
+
+
+def _tip(v, name, p):
+    """Where the blade tip is for a sword pose: the slash arc is drawn through it."""
+    (hdx, hdy), (sx, sy), n = SWORD_POSES[v][name]
+    sh = _shoulder(v, p)
+    m = max(abs(sx), abs(sy))
+    return sh, (sh[0] + hdx + sx / m * (n + 1), sh[1] + hdy + sy / m * (n + 1))
+
+
+def _swing_arc(c, v, p):
+    """The slash follows the blade: a circle about the shoulder through the blade tip, from where
+    the tip was on the previous frame to where it is now, so the smear lies over the sword."""
+    sh, tip = _tip(v, p.sword, p)
+    _, ptip = _tip(v, p.prev or 'ready', p)
+    a1 = math.degrees(math.atan2(tip[1] - sh[1], tip[0] - sh[0]))
+    a0 = math.degrees(math.atan2(ptip[1] - sh[1], ptip[0] - sh[0]))
+    delta = (a1 - a0 + 180) % 360 - 180
+    kind = {'start': 'thin', 'full': 'gold', 'more': 'thin', 'fade': 'dots', 'r_low': 'thin',
+            'r_rise': 'gold', 'r_high': 'thin', 'r_fade': 'dots'}[p.arc]
+    least = 110 if kind == 'gold' else 70        # the gold smear always reads as a sweep
+    if abs(delta) < least:
+        delta = least if delta >= 0 else -least
+    r = math.hypot(tip[0] - sh[0], tip[1] - sh[1]) + 1
+    _arc(c, sh[0], sh[1], r, r, a1 - delta, a1, kind)
+
+
 def render(look, rank, direction, p):
     """Returns {(x, y): (r, g, b, a)} for one frame."""
     view = {'down': _front, 'right': _side, 'left': _side, 'up': _back}[direction]
@@ -682,10 +707,7 @@ def render(look, rank, direction, p):
     if p.arc:
         c2 = Canvas(); c2.px = px
         v = 'right' if direction in ('right', 'left') else direction
-        a0, a1 = ARCS[v][p.arc]
-        kind = {'start': 'thin', 'full': 'gold', 'more': 'thin', 'fade': 'dots', 'r_low': 'thin',
-                'r_rise': 'gold', 'r_high': 'thin', 'r_fade': 'dots'}[p.arc]
-        _arc(c2, AX + p.push, AY - 11, 17, 12, a0, a1, kind)
+        _swing_arc(c2, v, p)
     if p.tint:
         px = _tint(px, p.tint)
     if p.hop:
@@ -743,7 +765,7 @@ ATTACK_STEPS = [
 
 
 def _attack(i):
-    return Pose(dict(ATTACK_STEPS[i], wave=i))
+    return Pose(dict(ATTACK_STEPS[i], wave=i, prev=ATTACK_STEPS[i - 1]['sword']))
 
 
 # run attack (reference sheet): wind back, raise, sweep low, rise through with the gold trail,
@@ -756,7 +778,7 @@ RUN_ATTACK_STEPS = [
 
 
 def _run_attack(i):
-    return Pose(dict(_run(i), **RUN_ATTACK_STEPS[i]))
+    return Pose(dict(_run(i), prev=RUN_ATTACK_STEPS[i - 1]['sword'], **RUN_ATTACK_STEPS[i]))
 
 
 def _hurt(i):
