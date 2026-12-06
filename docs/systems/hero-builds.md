@@ -15,7 +15,7 @@ Power is split into **vertical** power (everyone gets it, no choices) and **buil
 
 | Source | Type | Unlocks | What it gives |
 |---|---|---|---|
-| **Training** (spend gold on Attack, HP, Defense) | Vertical | Arc 1 | Flat stats, infinite levels. The idle backbone. |
+| **Training** (spend gold on Attack, HP, Defense) | Vertical | Arc 1 | Flat stats, infinite levels. The idle backbone, fed by the Vigil. |
 | **Hero level** | Vertical + build | Arc 1 | Base stats, and **Kindling** points for the Lantern Road |
 | **The Lantern Road** (passive map) | **Build** | Arc 1 | Stats, attributes, Waystones (notables), **Landmarks** (keystones) |
 | **Light Arts** (skills) | **Build** | Arc 2 | Up to 4 auto-cast skills, each with an element and tags |
@@ -26,7 +26,7 @@ Power is split into **vertical** power (everyone gets it, no choices) and **buil
 | **Oaths** (specializations) | **Build** | Arc 4 | A companion-themed specialization with its own small tree |
 | **Companion passives** (Trust) | Vertical | Arc 2 | Passive bonuses that scale with Trust |
 | **Concord / Discord** | Build constraint | Arc 1 | Rewards for mixing races; penalties for feuding races |
-| **Rekindle** (prestige) | Vertical | Arc 4 | Permanent bonuses. **Never resets** the build, hero level, Arts or gear. |
+| **Rekindle** (prestige) | Vertical | Arc 4 | Resets **Vigil** wave progress for permanent bonuses. **Never resets** the story, the map, the build, hero level, Arts or gear. |
 
 ---
 
@@ -262,7 +262,7 @@ Crit, attack speed, delayed runes, glass cannon.
 - **Unlight one lamp:** small gold cost (refund at any time).
 - **Full reset:** gold cost that scales with level; **free once after every Rekindle** and free whenever a new region opens.
 - **Loadouts:** save a full build (Lantern Road + Light Arts + Lenses + gear + Wisps + Oath) and switch in one tap. **3 loadouts free** (unlocked at Arcs 2, 4 and 6).
-- **Night Watch loadout:** choose one loadout to switch to automatically when the app closes. Offline earnings use that loadout's clear speed. The intended pattern is **"push build" while playing, "farm build" while away**, a build decision that only an idle game has.
+- **Vigil loadout:** choose the loadout that fights **the Vigil** (the idle wave ladder, see [`overworld.md`](overworld.md#5-the-vigil-idle-layer)), in the background and while the app is closed. The intended pattern is a **"push" build for exploring and story battles, a "farm" build for the Vigil**, a build decision that only an idle game has.
 
 ---
 
@@ -416,7 +416,7 @@ Each row is a real, distinct playstyle made only from the systems above.
 | Build | Core pieces | Plays like | Best for | From |
 |---|---|---|---|---|
 | **Lanternblade** | Humans region · Flare Slash + Echo · Dawnbreaker Cut · Second Wind | Balanced Light melee, revives | Everything, beginners | Arc 2 |
-| **The Long Watch** | Long Watch Landmark · Hollis's Chain · Sweeper's Broom · Night Watch loadout | Kills slowly, earns a lot | **Offline farming only** | Arc 2 |
+| **The Long Watch** | Long Watch Landmark · Hollis's Chain · Sweeper's Broom · Vigil loadout | Kills slowly, earns a lot | **Offline farming only** | Arc 2 |
 | **Wisp Shepherd** | Shepherd · Lorekeeper Oath · Wisp Swarm + Wisp-bond · Beastkin gear · Bramble's Staff | A cloud of Wisps does the work | Safe offline pushing | Arc 4 |
 | **Tidesinger** | High Tide · Tidesinger Oath · Tide Song + Riptide Lance (Chain, Echo) · Coralie's Circlet | Pure caster, waves of water | Fast wave clear | Arc 4 |
 | **Frost Bulwark** | Hold the Gate · Shieldbearer Oath · Shield Bash + Retort · Thorga's First Shield | Barely attacks; enemies break on the shield | Hard bosses, safe | Arc 4 |

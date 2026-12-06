@@ -108,7 +108,7 @@ Each race has a **Trust** value from **0 to 100**. Lio raises it by completing q
 | **Reconciliation** (joint quest for two races) | +3 to **both** | No | *Dwarves + Orcs:* forge a blade together (after Arc 5) |
 | **Rift trial** (Shadow Rift with a race modifier) | +2 | No | *Beastkin:* clear Rift floor 10 with Wisps only |
 
-Gift caps use the device clock. Changing the clock only skips ahead a few gifts, which is not worth much.
+Gifts are handed to that race's NPCs **in person** in the overworld; each NPC has liked and loved gifts (see [`overworld.md`](overworld.md#gifts-and-trust-in-person)). Gift caps use the device clock. Changing the clock only skips ahead a few gifts, which is not worth much.
 
 **Example race quests**
 - **Humans:** convince Mayor Hollis to reopen the gate to traders; rebuild the Keeper's Tower stairs.

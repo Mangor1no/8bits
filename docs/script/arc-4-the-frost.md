@@ -179,7 +179,7 @@
 
 > **VARKA**: When a flame goes out, don't mourn it. Relight it.
 
-`[SYSTEM]` **Rekindle unlocked!** Reset your stage progress for permanent power.
+`[SYSTEM]` **Rekindle unlocked!** Reset your Vigil progress for permanent power.
 
 > **THORGA**: My people don't owe you anything. I'm coming anyway.
 > **LIO**: Why?

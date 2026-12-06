@@ -45,6 +45,8 @@
 | **Boss** | 48–96 px | Final bosses up to 96 × 96. |
 | **Dialogue portrait** | 64 × 64 bust | 6 expressions minimum: neutral, happy, sad, angry, surprised, + one signature (see each sheet). |
 | **Comic panel** | 360 × 240 | Same palette, more detail allowed. |
+| **Overworld sprite** | 16 × 24 (dwarves 16 × 20, orcs 20 × 26, Bramble 28 × 24, Flick 8 × 8) | Top-down 3/4 view, **4 directions**. Walk 4 frames per direction, idle 2, talk 2. Every named character needs one. |
+| **Overworld tiles** | 16 × 16 | One tileset per region. Camera is 2× zoom: ~11 × 17 tiles visible. |
 
 **Animation minimums (battle sprites)**
 
