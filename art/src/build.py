@@ -2,15 +2,15 @@
 
     python3 build.py            # from art/src
 
-Game-ready sprite sheets (1x, transparent, 48 x 48 cells):
-  art/sprites/hero/<look>-<rank>.png   rows = actions, columns = frames
+Game-ready sprite sheets (1x, transparent, 64 x 56 cells, anchor (32, 46)):
+  art/sprites/hero/<look>-<rank>.png   side view; rows = actions, columns = frames
   art/sprites/aura/<rank>.png          3 frames in a row
 Previews:
   art/concepts/hero-ranks.png          idle frame 0 on aura frame 0, every rank
   art/concepts/aura-rings.png          every aura frame, enlarged
   art/concepts/actions/<rank>.png      every action of one rank, both looks
   art/concepts/anim/idle.gif           all ranks idling on their auras
-  art/concepts/anim/<action>.gif       one action, all ranks, male look
+  art/concepts/anim/<action>.gif       one action, all ranks (male top, female bottom)
 """
 import os
 
@@ -18,7 +18,7 @@ from PIL import Image
 
 from px import Sprite, sheet, hx
 from hero3 import RANKS
-from anim import ACTIONS, frames, W, H
+from side import ACTIONS, frames, W, H
 from aura import aura, AURA_RANKS, FRAMES
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
@@ -75,9 +75,9 @@ def previews():
           subtitle='Idle frame 0 standing on aura frame 0. Aura circle from Blaze up.',
           **DUSK).save(out('concepts', 'hero-ranks.png'))
 
-    rows = [(rk, [(f'frame {f}', aura(rk, f)) for f in range(FRAMES)]) for rk in AURA_RANKS]
+    rows = [(rk, [(f'frame {f + 1}', aura(rk, f)) for f in range(FRAMES)]) for rk in AURA_RANKS]
     sheet('Aura rings: 3 frames per rank', rows, scale=5, floor=False,
-          subtitle='48 x 48, anchor (24, 38) between the soles. The loop is seamless.',
+          subtitle='64 x 56, anchor (32, 46) under the hero. Frame 1 > 2 > 3 > 1: the ripple grows outward.',
           **DARK).save(out('concepts', 'aura-rings.png'))
 
     for rk in RANKS:
@@ -87,7 +87,7 @@ def previews():
                 rows.append((f'{lk.title()}: {act}',
                              [(str(i), s) for i, s in enumerate(frames(lk, rk, act))]))
         sheet(f'{rk}: battle actions', rows, scale=3, floor=False, label_h=14,
-              subtitle='48 x 48 frames. Idle 4, walk 6, attack 6, hurt 2, skill 6, victory 4, KO 4.',
+              subtitle='64 x 56 frames, side view. ' + ', '.join(f'{a} {n}' for a, n in ACTIONS) + '.',
               **MID).save(out('concepts', 'actions', f'{rk.lower()}.png'))
 
 
@@ -120,17 +120,15 @@ def gifs():
     grid = [[(lambda i, lk=lk, rk=rk: stack(aura(rk, i % FRAMES),
                                             fr(lk, rk, 'idle')[i % 4]))
              for rk in RANKS] for lk in LOOKS]
-    _gif(out('concepts', 'anim', 'idle.gif'), grid, 12, ms=160)
+    _gif(out('concepts', 'anim', 'idle.gif'), grid, 12, scale=2, ms=170)
     for act, n in ACTIONS:
         if act == 'idle':
             continue
-        grid = [[(lambda i, rk=rk, act=act, n=n: stack(aura(rk, i % FRAMES),
-                                                       fr('male', rk, act)[i % n]))
-                 for rk in RANKS[:4]],
-                [(lambda i, rk=rk, act=act, n=n: stack(aura(rk, i % FRAMES),
-                                                       fr('male', rk, act)[i % n]))
-                 for rk in RANKS[4:]]]
-        _gif(out('concepts', 'anim', f'{act}.gif'), grid, n * 3, ms=130)
+        loop = n * 3 if n % 3 else n
+        grid = [[(lambda i, lk=lk, rk=rk, act=act, n=n: stack(aura(rk, i % FRAMES),
+                                                              fr(lk, rk, act)[i % n]))
+                 for rk in RANKS] for lk in LOOKS]
+        _gif(out('concepts', 'anim', f'{act}.gif'), grid, loop, scale=2, ms=110)
 
 
 if __name__ == '__main__':

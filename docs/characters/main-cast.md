@@ -49,17 +49,18 @@
 
 Sprites: [`art/src/hero3.py`](../../art/src/hero3.py). Overview: [`art/concepts/hero-ranks.png`](../../art/concepts/hero-ranks.png).
 
-**Battle animations** ([`art/src/anim.py`](../../art/src/anim.py)). One sheet per look and rank in [`art/sprites/hero/`](../../art/sprites/hero/) (`male-wick.png` … `female-keeper.png`): 48 × 48 frames, one action per row, transparent. The body sits at (12, 7) in the frame, so the point between the soles is **(24, 38)**, the same anchor as the aura. Enemies are to the right, so attacks swing right. Previews per rank in [`art/concepts/actions/`](../../art/concepts/actions/), animated GIFs in [`art/concepts/anim/`](../../art/concepts/anim/).
+**Battle animations** ([`art/src/side.py`](../../art/src/side.py)). Battle sprites are a **side view facing right** (enemies are to the right), modelled on the action-platformer hero sheets: the same chibi head and outfits turned 3/4, a long red scarf that flows behind every move, and big crescent **smear arcs** on the sword swings. One sheet per look and rank in [`art/sprites/hero/`](../../art/sprites/hero/) (`male-wick.png` … `female-keeper.png`): **64 × 56 frames**, one action per row, transparent. The ground under the hero is **(32, 46)**, the same anchor as the aura. The extra room is for the sword, the smears and the scarf. Previews per rank in [`art/concepts/actions/`](../../art/concepts/actions/), animated GIFs in [`art/concepts/anim/`](../../art/concepts/anim/). Suggested timing: 100–170 ms a frame (idle slowest, attacks fastest).
 
 | Row | Action | Frames | What happens |
 |---|---|---|---|
-| 1 | Idle | 4 | Head bobs 1 px (breathing), the scarf end flutters |
-| 2 | Walk | 6 | Walks in place: each leg lifts 1 then 2 px, the body bobs, the lantern swings |
-| 3 | Attack | 6 | Ready (sword low) → wind-up (sword raised behind the head, leaning back) → swing (arm straight out, white-gold slash arc) → follow-through → ready |
-| 4 | Hurt | 2 | Knocked back 2 px, eyes squeezed shut (> <), a sweat drop; then a white flash |
-| 5 | Skill | 6 | Lifts the lantern to head height, eyes close, light rays burst from it, then a full ring of light; lowers it |
-| 6 | Victory | 4 | Crouch, then jumps with a fist in the air and happy ^ ^ eyes |
-| 7 | KO | 4 | Staggers, drops to the knees (the lantern falls beside him), falls onto his back, dazed sparkles |
+| 1 | Idle | 4 | Ready stance, sword forward; breathes 1 px, the scarf waves, the belt lantern swings |
+| 2 | Run | 6 | Leaning forward, full stride, arms pumping, the sword trailing low behind, the scarf streaming back |
+| 3 | Attack 1 | 5 | Low backswing → overhead chop with a big gold-white crescent smear → follow-through → recover |
+| 4 | Attack 2 | 6 | Crouch low → rising upward cut with a smear sweeping up → sword high → back to ready |
+| 5 | Attack 3 | 6 | Pull back → lunging thrust with speed lines → hit sparks at the tip → recover |
+| 6 | Cast | 4 | Sword to the back hand, the lantern raised in the front hand; light rays, then a full ring of light |
+| 7 | Hurt | 3 | Knocked back with eyes squeezed shut (> <) and hit stars → white flash → recover |
+| 8 | Die | 7 | Staggers → drops to the knees (the sword falls in front) → falls onto his back and lies still |
 
 The weapon in these sheets is the plain sword. Class weapons and stances ([`hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)) swap in on the same hand positions. Still to draw: the signature scarf gag (6–10 frames) and the overworld walk cycles.
 
@@ -67,16 +68,16 @@ The weapon in these sheets is the plain sword. Class weapons and stances ([`hero
 - **Signature gag:** the scarf end blows into his face or tangles round his feet, and he trips. Frequency drops each rank (Wick: often → Keeper: almost never, but it still happens once in a long while).
 - Flare Slash always leaves a gold arc.
 - Lantern light is an engine light (not baked into the sprite); its radius grows with rank, and it turns violet at Flickering.
-- **Rank aura** (from Blaze up): a **magic circle on the ground under the hero's feet**, drawn top-down and squashed into a flat ellipse (about 40 × 16 px). It is its own layer ([`art/src/aura.py`](../../art/src/aura.py)): **3 frames per rank**, 48 × 48, anchored at (24, 38) like the hero, drawn first with the hero on top. Its back half passes behind the legs, its front half sits in front of the feet. The patterns turn by a third of their repeat each frame, so the loop is seamless. Sheets: [`art/sprites/aura/`](../../art/sprites/aura/) (`blaze.png` … `keeper.png`, 3 frames in a row). Preview: [`art/concepts/aura-rings.png`](../../art/concepts/aura-rings.png).
+- **Rank aura** (from Blaze up): a **magic circle on the ground under the hero's feet**, drawn top-down and squashed into a flat ellipse (about 40 × 16 px). It is its own layer ([`art/src/aura.py`](../../art/src/aura.py)): **3 frames per rank**, 64 × 56, anchored at (32, 46) like the hero, drawn first with the hero on top. Its back half passes behind the legs, its front half sits in front of the feet. **No two frames are the same:** in every rank a light ripple spreads out from the feet across the 3 frames (small → mid → wide), and each frame has its own beat on top (below). Played 1 → 2 → 3 → 1 it pulses. Sheets: [`art/sprites/aura/`](../../art/sprites/aura/) (`blaze.png` … `keeper.png`, 3 frames in a row). Preview: [`art/concepts/aura-rings.png`](../../art/concepts/aura-rings.png).
 
 | Rank | Aura | Animation (3 frames) |
 |---|---|---|
 | Wick, Spark, Flame | None | — |
-| Blaze | Warm dithered floor glow; orange ring with white-hot gleams; dashed inner ring; four diamond nodes on the diagonals; embers drifting inside and sparks rising | Gleams travel round the ring, the dashes turn, the diamonds take turns flaring, sparks rise |
-| Torch | Ember floor glow (solid core, dithered edge); heavy double ring; a band of flame notches before a bright inner ring; a **crown of 14 flames** licking up from the ring (tallest at the sides); sparks and star-sparks rising | The flames flicker through their sizes, the notch band turns, sparks rise |
-| *Flickering* | **Broken violet circle**: a patchy violet floor with glowing cracks running from the hero's feet; both rings snapped into arcs, two chunks slipped out of place; violet lightning crackles up from the breaks; smoke where the flames were; ember shards and violet motes | The arcs twitch, the bolts jump to new places, the cracks pulse, chunks slip |
-| Beacon | **Rune circle**: dark-gold floor glow; dark-gold outer ring, bright-gold inner ring, rune ticks between them, arrow points at the four compass points | The runes turn, the inner ring pulses, the arrows breathe outward |
-| Keeper | **Star seal**: gold floor glow; silver and gold rings around a **six-point star**, one node at each point in a Beacon color (gold, hearth orange, sea teal, ice blue, ember red, silver), sparkles in the air | The star turns (20° a frame), the sparkles twinkle |
+| Blaze | Warm dithered floor glow; orange ring with white-hot gleams; dashed inner ring; four diamond nodes on the diagonals; embers drifting inside and sparks rising | 1 flare (orange) → 2 peak (bright gold, ripple at mid) → 3 ebb (deep orange, ripple at the rim); gleams travel, sparks rise |
+| Torch | Ember floor glow (solid core, dithered edge); heavy double ring; a band of flame notches before a bright inner ring; a **crown of flames** licking up from the ring; sparks and star-sparks rising | Each frame a different crown: 1 tall flames at the sides → 2 tall at the diagonals → 3 tall at front and back, so the fire seems to run round the ring |
+| *Flickering* | **Broken violet circle**: a patchy violet floor with glowing cracks running from the hero's feet; rings snapped into arcs; violet lightning; smoke where the flames were; ember shards and violet motes | 1 nearly whole → 2 breaking (arcs jump, two bolts) → 3 almost out, with a pillar of violet light flashing up; reads as a light that keeps failing |
+| Beacon | **Rune circle**: dark-gold floor glow; dark-gold outer ring, bright-gold inner ring, rune ticks between them, arrow points at the four compass points | 1 rest → 2 four light pillars shoot up from the compass points → 3 settle; the runes turn |
+| Keeper | **Star seal**: gold floor glow; silver and gold rings around a **six-point star**, one node at each point in a Beacon color (gold, hearth orange, sea teal, ice blue, ember red, silver), sparkles in the air | The star turns; each frame a different pair of nodes sends up a beam in its own color, so the six colors take turns |
 
 **Portrait expressions.** Neutral, happy, sad, angry, surprised, **panicking** (signature: sweat drop, wide eyes, "okay okay okay").
 

@@ -66,15 +66,14 @@
 | Animation | Frames |
 |---|---|
 | Idle (breathing) | 4 |
-| Walk | 6 |
-| Attack | 4–6 |
-| Hurt | 2 |
-| Skill / special | 6–8 |
-| Victory | 4 |
-| KO | 4 |
+| Run | 6 |
+| Attack (main character: 3 different attacks) | 5–6 each |
+| Hurt | 2–3 |
+| Skill / cast | 4–8 |
+| Die / KO | 4–7 |
 | Signature idle gag | 6–10 (e.g. Lio's scarf blowing into his face, Bramble's slow blink) |
 
-**Battle frame.** Human-size battle sprites are exported in **48 × 48 frames** so raised arms, weapons and effects fit. The 24 × 32 body sits at (12, 7); the point between the soles, **(24, 38)**, is the anchor shared by every layer under or over the character (aura circles, shadows, hit effects). One sheet per character state: one action per row, frames left to right, transparent background. The hero's sheets are the first ([`art/sprites/hero/`](../../art/sprites/hero/)).
+**Battle frame.** Battle sprites are a **side view facing right** (party on the left, enemies on the right), the same chibi characters turned 3/4. Human-size ones are exported in **64 × 56 frames** so swords, smear arcs, scarves and effects fit; the ground under the character, **(32, 46)**, is the anchor shared by every layer under or over it (aura circles, shadows, hit effects). Swings use big crescent smears rather than many in-between frames. One sheet per character state: one action per row, frames left to right, transparent background. The hero's sheets are the first ([`art/sprites/hero/`](../../art/sprites/hero/)).
 
 **Rules**
 - 1-pixel outline in plum-black `#2B2230` (never pure black), on the silhouette and on inside lines.

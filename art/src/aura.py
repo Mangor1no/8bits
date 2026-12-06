@@ -1,8 +1,10 @@
 """Rank auras: a magic circle on the ground under the hero's feet (Blaze up).
 
-Each rank has 3 frames that loop. Every frame is 48 x 48 and shares the
-hero frame's anchor: the circle's centre is the point between the hero's
-soles, at (24, 38). Draw the aura first, then the hero on top.
+Each rank has 3 frames that loop, and the three are clearly different: a
+pulse ripple travels outward (inner, middle, outer), and each rank's own
+effects change a lot from frame to frame. Every frame is 64 x 56 and shares
+the hero frame's anchor: the circle's centre is the ground point under the
+hero, (32, 46). Draw the aura first, then the hero on top.
 
 The circle is designed top-down and squashed into an ellipse for ground
 perspective. Angles: 0 = right, 90 = front (nearest the viewer), 180 = left,
@@ -13,8 +15,8 @@ import math
 
 from px import Sprite
 
-W, H = 48, 48
-CX, CY = 24, 38                           # anchor: between the soles
+W, H = 64, 56
+CX, CY = 32, 46                           # anchor: ground under the hero
 SQUASH = 7 / 19                           # ground perspective
 FRAMES = 3
 AURA_RANKS = ['Blaze', 'Torch', 'Flickering', 'Beacon', 'Keeper']
@@ -144,16 +146,36 @@ def _rising(s, pts, f, cols, step=2, span=12):
             s.px(x, yy + 1, cols[1], pid=2)
 
 
+def _ripple(s, f, cols, gap=1):
+    """A pulse ring that grows from the middle to the rim over the 3 frames."""
+    rx = [8, 13, 18][f]
+    ry = max(2, round(rx * SQUASH))
+    col = cols[f]
+    for x, y, a in _ring(rx, ry):
+        if gap == 1 or int(a // 10) % gap == 0:
+            s.px(x, y, col, pid=2)
+
+
+def _pillars(s, pts, h, cols):
+    """Thin columns of light rising from points on the ring."""
+    for x, y in pts:
+        for k in range(h):
+            s.px(x, y - 1 - k, cols[0] if k < h // 2 else cols[1], pid=2)
+        s.px(x, y - 1 - h, cols[1], pid=2)
+
+
 def blaze(s, f):
     rot = f * 30                              # 4 gleams 90 deg apart
     _fill(s, 18, 6.5, [(0.5, '#5C3328', 'check'), (0.85, '#4A2C2E', 'sparse')], f)
     for x, y, a in _ring(16, 5):
         if int(((a - f * 8) % 360) // 12) % 2 == 0:   # dashes, 24 deg repeat
             s.px(x, y, '#C8602E', pid=2)
+    base = ['#F08A40', '#FFB060', '#C8602E'][f]            # flare, peak, ebb
     for x, y, a in _ring(19, 7):
         core = _in(a, [(85, 95), (265, 275), (355, 5), (175, 185)], rot)
         gleam = _in(a, [(70, 110), (250, 290), (340, 20), (160, 200)], rot)
-        s.px(x, y, '#FFF0C0' if core else '#FFD27A' if gleam else '#F08A40', pid=2)
+        s.px(x, y, '#FFF0C0' if core else '#FFD27A' if gleam else base, pid=2)
+    _ripple(s, f, ('#FFE8A0', '#F8B060', '#C8602E'))
     for k, ang in enumerate((45, 135, 225, 315)):
         x, y = _pt(19, ang)
         hot = (k + f) % 3 == 0
@@ -183,13 +205,18 @@ def torch(s, f):
         s.px(x, y, '#FFE8A0', pid=2)
     fp = {'Y': '#FFF0A0', 'y': '#FFC040', 'z': '#E8603A', 'q': '#8E2E24'}
     # each flame cycles through sizes so the crown flickers
-    crown = [(0, 3), (180, 3), (40, 2), (140, 2), (90, 1), (65, 0), (115, 0),
-             (220, 2), (320, 2), (270, 1), (245, 0), (295, 0), (15, 0), (165, 0)]
-    for i, (ang, size) in enumerate(crown):
-        wob = [0, -1, 1][(i + f) % 3]
-        sz = max(0, min(3, size + wob))
+    crowns = [
+        [(0, 3), (180, 3), (40, 2), (140, 2), (90, 1), (220, 2), (320, 2), (270, 1),
+         (65, 0), (115, 0), (245, 0), (295, 0)],                       # tall at the sides
+        [(0, 1), (180, 1), (40, 3), (140, 3), (90, 2), (220, 1), (320, 1), (270, 3),
+         (15, 0), (165, 0), (65, 2), (115, 2)],                        # tall on the diagonals
+        [(0, 2), (180, 2), (40, 1), (140, 1), (90, 3), (220, 3), (320, 3), (270, 2),
+         (245, 1), (295, 1), (15, 1), (165, 1)],                       # tall front and back
+    ]
+    for ang, sz in crowns[f]:
         x, y = _pt(20, ang)
         _stamp(s, x, y - 1, FLAMES[sz], fp)
+    _ripple(s, f, ('#FFE8A0', '#FFA040', '#E8603A'))
     _rising(s, [(-20, -13, 1), (16, -15, 1), (-17, -21, 0), (13, -22, 0), (-22, -18, 0),
                 (18, -9, 0), (-14, -26, 0), (10, -28, 1)], f, ('#FFE8A0', '#FFA040'), 3, 15)
 
@@ -200,12 +227,17 @@ def flickering(s, f):
     for p0, p1 in [((0, 0), (-8, 3)), ((-8, 3), (-13, 2)), ((0, 0), (9, -3)),
                    ((9, -3), (12, -2)), ((-1, -1), (-5, -5)), ((1, 1), (5, 5))]:
         _line(s, _rel(*p0), _rel(*p1), crack)
-    jit = [0, 4, -3][f]                       # the broken arcs twitch
-    outer = [(0, 28), (62, 110), (150, 200), (232, 262), (300, 338)]
+    jit = [0, 6, -4][f]                       # the broken arcs twitch
+    # frame 0 holds together, frame 1 breaks wider, frame 2 almost goes out
+    outer = [[(0, 28), (62, 110), (150, 200), (232, 262), (300, 338)],
+             [(5, 20), (70, 95), (160, 185), (240, 255), (310, 325)],
+             [(80, 100), (250, 262)]][f]
     for x, y, a in _ring(20, 8):
         if _in(a, outer, -jit):
             s.px(x, y, '#5A3A9A', pid=2)
-    inner = [(12, 50), (95, 140), (175, 222), (265, 300), (330, 352)]
+    inner = [[(12, 50), (95, 140), (175, 222), (265, 300), (330, 352)],
+             [(20, 40), (100, 125), (185, 210), (270, 290)],
+             [(30, 45), (200, 215)]][f]
     ends = [(e + jit) % 360 for lo, hi in inner for e in (lo, hi)]
     for x, y, a in _ring(19, 7):
         if _in(a, inner, jit):
@@ -220,7 +252,7 @@ def flickering(s, f):
     for x, y, a in _ring(15, 5):
         if int(a // 8) % 3 == f:
             s.px(x, y, '#6A4AB8', pid=2)
-    bolts = [(0, 180, 300), (60, 230), (120, 340, 200)][f]
+    bolts = [(0, 180), (60, 230, 300, 130), (110, 340)][f]
     for ang in bolts:
         x, y = _pt(20, ang)
         _stamp(s, x, y - 1, BOLT, {'w': '#F0E0FF', 'W': '#B48CFF'})
@@ -229,6 +261,11 @@ def flickering(s, f):
         _stamp(s, x, y - 1, SMOKE, {'s': '#7A5AB8', 'S': '#B49AE8'})
     _rising(s, [(-18, -11, 0), (14, -13, 0), (-13, -19, 0), (11, -20, 0), (17, -8, 0),
                 (-8, -24, 0)], f, ('#C8A8FF', '#7A5AB8'), 3, 12)
+    if f == 2:                                # the big flash as it nearly dies
+        for ang in (110, 340):
+            x, y = _pt(20, ang)
+            _pillars(s, [(x, y - 6)], 6, ('#F0E0FF', '#B48CFF'))
+    _ripple(s, f, ('#B48CFF', '#8A5AE0', '#5A3A9A'), gap=2)
     for r, ang in [(19, 100), (20, 205), (21, 30), (18, 160)]:
         x, y = _pt(r, ang + f * 15)
         s.px(x, y, '#FF8A3D', pid=2)
@@ -247,6 +284,9 @@ def beacon(s, f):
         if ang % 90:
             x, y = _pt(17, ang + f * 10)
             s.px(x, y, '#FFF3C4', pid=2)
+    if f == 1:                                # light pillars rise at the arrow points
+        _pillars(s, [_pt(19, 0), _pt(19, 180), _pt(19, 270)], 7, ('#FFF3C4', '#FFD45A'))
+    _ripple(s, f, ('#FFF3C4', '#FFE890', '#C8962A'))
     ap = {'w': '#FFFFFF' if f == 1 else '#FFF3C4', 'W': '#FFD45A'}
     push = [0, 1, 0][f]                       # the arrow points breathe outward
     x, y = _pt(19, 0);   _stamp(s, x + 2 + push, y + 1, ['W.', 'wW', 'W.'], ap)
@@ -269,7 +309,10 @@ def keeper(s, f):
     verts = [_pt(17, 270 + 60 * k + rot) for k in range(6)]
     for k in range(6):
         _line(s, verts[k], verts[(k + 2) % 6], '#FFE68A')
+    _ripple(s, f, ('#FFFFFF', '#FFE68A', '#E6EEF6'))
     for k, (x, y) in enumerate(verts):
+        if k % 3 == f:                        # two nodes send up a beam each frame
+            _pillars(s, [(x, y - 1)], 9, ('#FFFFFF', SIX[k]))
         for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, -1), (0, 1)]:
             s.px(x + dx, y + dy, '#FFFFFF' if (dx, dy) == (0, 0) else SIX[k], pid=2)
     for i, (dx, dy) in enumerate([(-20, -17), (15, -21), (-22, -6), (17, -7)]):
