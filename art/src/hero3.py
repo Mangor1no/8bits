@@ -311,6 +311,11 @@ GLOW = {'Wick': 5, 'Spark': 5.5, 'Flame': 6, 'Blaze': 6.5, 'Torch': 7,
 
 def ranked(look='male', rank='Wick'):
     """The hero in the rank's outfit (lamplighter base + one piece per race)."""
+    rows, pal, glow = _ranked_parts(look, rank)
+    return grid(rows, pal, glows=[glow])
+
+
+def _ranked_parts(look, rank):
     body, opal = BODIES['B']
     pal = dict(BASE)
     pal.update(opal)
@@ -349,4 +354,87 @@ def ranked(look='male', rank='Wick'):
                for k, v in pal.items()}
         pal['o'] = BASE['o']
         glow_col, glow_a = '#C8A870', 0.25
-    return grid(rows, pal, glows=[(4.5, 27, GLOW[rank], glow_col, glow_a)])
+    return rows, pal, (4.5, 27, GLOW[rank], glow_col, glow_a)
+
+
+# ---------------------------------------------------------------------------
+# Rank aura: a pixel ring behind the hero, from Blaze up.
+# ---------------------------------------------------------------------------
+
+import math
+
+AURA_W, AURA_H = 48, 48
+HERO_X, HERO_Y = 12, 8                    # where the 24 x 32 hero sits
+AURA_C = (24.0, 24.5)                     # ring centre (hero's middle)
+AURA_R = 18.5
+
+SIX = ['#FFD45A', '#E07A3A', '#3FA7A0', '#7FC8E8', '#D4502E', '#C9D3DC']
+
+
+def _ring(s, r, color, keep=lambda a, x, y: True):
+    cx, cy = AURA_C
+    for y in range(s.h):
+        for x in range(s.w):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+            if r - 0.5 <= d < r + 0.5:
+                a = math.degrees(math.atan2(y + 0.5 - cy, x + 0.5 - cx)) % 360
+                c = color(a) if callable(color) else color
+                if c and keep(a, x, y):
+                    s.px(x, y, c, pid=2)
+
+
+def _polar(ang, r):
+    cx, cy = AURA_C
+    t = math.radians(ang)
+    return int(cx + math.cos(t) * r), int(cy + math.sin(t) * r)
+
+
+def _rays(s, r0, spec):
+    """spec: list of (angle, length, color)."""
+    cx, cy = AURA_C
+    for ang, ln, col in spec:
+        t = math.radians(ang)
+        for i in range(ln):
+            rr = r0 + i
+            s.px(int(cx + math.cos(t) * rr), int(cy + math.sin(t) * rr), col, pid=2)
+
+
+def _aura(s, rank):
+    R0 = AURA_R
+    if rank == 'Blaze':
+        _ring(s, R0, '#F08A40')
+        _ring(s, R0 - 1, '#FFC880', keep=lambda a, x, y: (x + y) % 2 == 0)
+    elif rank == 'Torch':
+        _ring(s, R0, '#D4502E')
+        _ring(s, R0 - 1, '#FFA060')
+        for a, d in [(200, 3), (318, 2.5), (160, 2), (25, 3), (115, 2.5), (250, 2)]:
+            x, y = _polar(a, AURA_R + d)
+            s.px(x, y, '#FFD066', pid=2)
+    elif rank == 'Flickering':
+        _ring(s, R0, '#8A7E9A', keep=lambda a, x, y: int(a // 22) % 2 == 0)
+    elif rank == 'Beacon':
+        _ring(s, R0, '#FFD45A')
+        _ring(s, R0 - 1, '#FFF3C4')
+        _rays(s, R0 + 1.5, [(a, 2, '#FFD45A') for a in range(0, 360, 45)])
+    elif rank == 'Keeper':
+        _ring(s, R0, lambda a: SIX[int(((a + 90) % 360) // 60)])
+        _ring(s, R0 - 1, '#FFF8E0')
+        _rays(s, R0 + 1.5, [(a, 3 if a % 90 == 0 else 2, '#FFD45A') for a in range(0, 360, 45)])
+        for a in (22, 158, 202, 338):
+            x, y = _polar(a, AURA_R + 3)
+            for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
+                s.px(x + dx, y + dy, '#FFFFFF' if (dx, dy) == (0, 0) else '#FFE680', pid=2)
+
+
+def hero_with_aura(look='male', rank='Wick'):
+    """The ranked hero on a 48 x 48 canvas with the rank's aura behind him."""
+    from px import Sprite
+    rows, pal, (gx, gy, gr, gc, ga) = _ranked_parts(look, rank)
+    s = Sprite(AURA_W, AURA_H)
+    _aura(s, rank)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                s.px(x + HERO_X, y + HERO_Y, pal[ch], pid=1)
+    s.add_glow(gx + HERO_X, gy + HERO_Y, gr, gc, ga)
+    return s

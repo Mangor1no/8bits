@@ -53,6 +53,16 @@ Concept sheet: [`art/concepts/hero-ranks.png`](../../art/concepts/hero-ranks.png
 - Idle: breathes, the scarf end flutters. **Signature gag:** the scarf end blows into his face or tangles round his feet, and he trips. Frequency drops each rank (Wick: often → Keeper: almost never, but it still happens once in a long while).
 - Attack: depends on class (six weapon and stance sets, see [`../systems/hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)); Flare Slash always leaves a gold arc.
 - Lantern glow radius grows with rank.
+- **Rank aura** (from Blaze up): a pixel ring behind the hero, wide enough to circle the whole sprite (radius 18–19 px on a 48 × 48 layer, centred on the body). It tells ranks apart at a glance in battle and on the overworld. It sits behind everything, so the hero's outline always reads in front of it.
+
+| Rank | Aura |
+|---|---|
+| Wick, Spark, Flame | None |
+| Blaze | Hearth-orange ring with a dotted inner glow |
+| Torch | Ember-red double ring, sparks drifting outside it |
+| *Flickering* | The ring breaks into dim grey-violet dashes |
+| Beacon | Gold double ring with 8 short rays |
+| Keeper | Ring in **all six Beacon colors**, white inner ring, gold rays (longer at the 4 points of the compass), 4 sparkles |
 
 **Portrait expressions.** Neutral, happy, sad, angry, surprised, **panicking** (signature: sweat drop, wide eyes, "okay okay okay").
 
