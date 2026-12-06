@@ -271,4 +271,5 @@ Charms of folded paper and diamond dust, sold **only at Marlo's Glimmer Cart, fo
 
 ## Decisions
 - **Attune stays at 40%** of the item's diamond price. Cheaper would make buying new Radiant gear pointless; dearer would make paid gear feel outgrown like dropped gear.
+- **Free diamonds stay very rare:** about 45 over the story (confirmed). Packs and VIP Monthly are the main source.
 - **Marlo's catalog grows** with each content update (see §3) and never shrinks.

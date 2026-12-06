@@ -611,5 +611,6 @@ Used for **Trust gifts** and **brewing**, so salvaging feeds friendships too.
 
 ## Decisions
 - **Bag size:** the bag stays at 200; Lio's chest grows with the story to 600 (see §11). Auto-salvage handles the rest.
+- **Forging past +10 opens in Ch 14** at Kara's forge (confirmed): a story gate on the service, never on gear itself.
 - **Armor weights stay** (Plate, Leather, Woven). Each gives a different kind of protection and a full-weight bonus (§4), and they're the easiest way to tell a Knight's helm from a Mage's at a glance.
 - **Storied drop rate: 20% per boss clear**, every clear, Night+ included (at Night+ item level). Night+ re-clears are the intended farm, alongside the regional 0.3% and the traders.
