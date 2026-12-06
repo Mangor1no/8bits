@@ -126,11 +126,31 @@ def buckler(ch, c, view, hand, p):
 # her father's boots (too big), dark uneven self-cut hair with a cowlick. Short sword + buckler.
 # ---------------------------------------------------------------------------
 def _wren():
-    hero_front, _, _ = _ranked_parts('male', 'Wick')
-    head = [r for r in hero_front[:15]]
-    # uneven self-cut fringe, cowlick sticking up, a scab on the chin
-    head = _edit(head, [(9, 0, ".ooo.oo.o"), (8, 1, "ohhhohhoho"), (13, 0, "  .o.o"),
-                        (7, 2, "ohHhhhHhhHho"), (5, 8, "  bbb  bbb"), (11, 13, "f")])
+    # her own face: long dark hair parted to one side and falling past the shoulders, slanted
+    # frowning brows, narrow eyes under heavy lids, freckles, a scab on the chin
+    head = [
+        "........ooooooo.........",
+        "......ooHHhhHHHoo.......",
+        ".....ohHHhhhhhHHhoo.....",
+        "....ohHhhhhhhhhhHhhho...",
+        "...ohHhhhhhhhhhhhHhhjo..",
+        "...ohhhhhHhhhhhhhhhhjo..",
+        "..ohhhhhhhhhjhhhhhhhjjo.",
+        "..ohhhhjhhhjsjhhhhhhhjo.",
+        "..ohhhjssjhsssjsjsshhjo.",
+        "..ohhjbbssssssssssbbhjo.",
+        "..ohhjsbbbssssssbbbshjo.",
+        "..ohhjslllsssssslllshjo.",
+        "..ohhjsWEdsssssdEWsshjo.",
+        "..ohhjkfsfsskssfsfkshjo.",
+        "..ohhjokssssfssssskojhjo",
+        "..ohhjo.oksskksskoohjjo.",
+        "..ohjjo..ooooooooohjjo..",
+        "..ohjo.............ohjo.",
+        "..ojjo.............ojjo.",
+        "...oo...............oo..",
+    ]
+    assert all(len(r) == 24 for r in head)
     pal = dict(H3BASE)
     pal.update({'H': '#5A4232', 'h': '#3B2A20', 'j': '#24180F', 'b': '#24180F',
                 's': '#D69A6E', 'k': '#B27A52', 'x': '#C88066', 'f': '#8E4A3A',
@@ -180,8 +200,14 @@ def _wren():
         "uuuuuuuuuu",
         ".uu....uu.",
     ]
-    head_side = rpg._edit_rows(rpg.HEAD_SIDE, [(6, 0, "HH.HHH.H"), (3, 0, "hh")])
-    head_back = rpg._edit_rows(rpg.HEAD_BACK, [(6, 0, "HH.HHH.H"), (9, 13, "jj")])
+    head_side = rpg._female_head(rpg.HEAD_SIDE, [(0, 12, "hhj"), (0, 13, "hhjj"), (0, 14, "hhjj"),
+                                                  (0, 15, "hjj"), (0, 16, "hjj"), (1, 17, "jj"),
+                                                  (1, 18, "j")])
+    head_side = rpg._edit_rows(head_side, [(9, 10, "ss"), (11, 9, "lll"), (11, 10, "sWE"),
+                                           (11, 11, "sss"), (10, 8, "bbb")])
+    head_back = rpg._female_head(rpg.HEAD_BACK, [(1, 12, "hhjjjjjjjjjjhh"), (2, 13, "hjjjhhjjjhjh"),
+                                                  (5, 14, "hjjjjjj"), (6, 15, "hjjjj"), (6, 16, "hjjj"),
+                                                  (7, 17, "jjj"), (7, 18, "jj")])
     return Char('Wren', pal, slots, head, head_side, head_back, torso_front, torso_side, torso_back,
                 collar=3, offhand=buckler, blade=-1, boots=4)
 

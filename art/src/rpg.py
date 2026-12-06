@@ -696,6 +696,8 @@ def _back(look, rank, p):
     else:
         g(TORSO_BACK[rank], 7, 18 + bob)
     if _is_char(look) and look.offhand:
+        # from behind, the arm carrying an item hangs outside the body: draw it over the torso edge
+        c.part(_limb(sh_r, off_hand, s['A'], s['a'], end='hand', end_col=s['g']))
         look.offhand(c, 'up', off_hand, p)
     if rank in ('Blaze', 'Beacon'):
         g(_hem(COAT_BACK, rank), 7, 24 + bob)
