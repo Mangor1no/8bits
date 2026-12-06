@@ -76,7 +76,7 @@ Every class follows the same pattern, so players always know where to look.
 | 2 | **Briar Fang** *Thorn-wrapped, never clean.* | Beastkin | W G B R | +20% Rend damage | **Rend Flurry strikes 10 times**; each Rend stack on an enemy gives it +4% crit damage taken |
 | 3 | **Silverwood Shade** *Grey on grey on grey.* | Elf | H A Am C | +15% crit damage | After a dodge, Lio **vanishes for 1 s**; his next hit is a sure crit with +100% crit damage. Leans **Bladedancer**. |
 | 4 | **Long Night Couriers** *Every message arrived. Not every courier.* | Human | A B R C | +10% attack speed | The first enemy hit each wave gets **Mark and 3 Rend**; killing it gives +30% attack speed for 5 s |
-| 5 | **Hollow Moon Pack** *Ashfang's own pattern.* | Beastkin ×2, Elf ×2 | W H Am C | +25% Wisp damage | **Wisps become spirit foxes** that copy Fox Step; **Pack Hunt** executes below 25% HP |
+| 5 | **Hollow Moon Pack** *Ashfang's own pattern.* | Beastkin ×2, Elf ×2 | W H Am C | +25% pet damage | **Your pets become spirit foxes** that copy Fox Step; **Pack Hunt** executes below 25% HP |
 | 6 | **Last Light Hunter** *Only the dark is quieter.* | Beastkin, Elf, Orc, Merfolk | W H G R | +20% damage to enemies below 30% HP | Executed enemies **pass all their Rend to the nearest enemy, +2 stacks**. Leans **Hunter**. |
 
 ## Archer

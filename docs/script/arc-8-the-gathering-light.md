@@ -130,7 +130,7 @@
 > **CORALIE**: It doesn't even *talk*. That's worse.
 
 ### After the boss
-`[SHOW]` The giant breaks apart into a thousand shadows, and every one of them turns into a **Wisp**. The fields fill with drifting lights.
+`[SHOW]` The giant breaks apart into a thousand shadows, and every one of them turns into a **mote of light**. The fields fill with drifting lights.
 `[SHOW]` On the horizon: a black army as wide as the land.
 
 > **THORGA**: That's not a wave. That's everything.

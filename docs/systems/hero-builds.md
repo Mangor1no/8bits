@@ -28,7 +28,7 @@
 | **Lenses** (skill modifiers) | **Build** | Arc 3 | Change how a Light Art works |
 | **Gear** (race bonus + drawback + affixes + uniques) | **Build** | Arc 1 | Race identity, random affixes, build-enabling uniques |
 | **Kara's forge** | **Build** | Arc 5 | Reforge, seal and temper affixes |
-| **Wisps** (pets) | Build | Arc 3 | Up to 3 fight beside Lio; the lead Wisp finds extras in the overworld (see [`pets.md`](pets.md)) |
+| **Pets** (side system) | Side | After Ch 3 | Hatched from monster eggs; up to 3 fight beside Lio (see [`pets.md`](pets.md)) |
 | **Potions** (belt, tonics) | Side | Arc 1 | Auto-drunk by rules; short buffs (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)) |
 | **Item sets** | Build | Ch 5 | 6 per class; 4-piece bonuses change how a class plays (see [`item-sets.md`](item-sets.md)) |
 | **Meals** (cooking) | Build | Arc 2 | Temporary buffs, many class-specific (see [`overworld.md`](overworld.md#7-cooking)) |
@@ -50,7 +50,7 @@ Lio uses the classic six attributes, with their standard names and three-letter 
 | **DEX** Dexterity | Agility, reflexes, coordination | +1% damage with daggers, bows and crossbows · +0.15% attack speed · +0.05% Dodge |
 | **CON** Constitution | Endurance, health | +1% max HP · +0.1% Defense · +0.02% HP regen per second · −0.1% ailment duration on Lio |
 | **INT** Intelligence | Reasoning, knowledge | +1% construct damage and HP · +0.3% crit damage ("knows where to strike") · +0.2% Lens effect |
-| **WIS** Wisdom | Insight, perception, the mystical | +1% **Spell Art** damage · +1% Wisp damage · +0.05% cooldown reduction · +0.05% crit chance · +0.2% ailment effect |
+| **WIS** Wisdom | Insight, perception, the mystical | +1% **Spell Art** damage · +1% pet damage · +0.05% cooldown reduction · +0.05% crit chance · +0.2% ailment effect |
 | **CHA** Charisma | Force of personality, leadership | +1% **Aura Art** effect (banners, songs, auras) · +0.05% chance an enemy **falters** and skips its attack · +0.2% HP restored by Resolve |
 
 **Charisma is a battle stat here, not a social one.** It doesn't touch Trust, prices or companions: Trust is earned only through quests and gifts. Charisma is Lio's *presence*: the banner that steadies, the song that carries, the light enemies hesitate in front of.
@@ -187,7 +187,7 @@ Fixed: **STR 260 · CON 220 · DEX 40 · INT 30 · WIS 10 · CHA 10.** The stat 
 | Attack speed | Defense (flat damage reduction) | XP gained |
 | Skill damage | Dodge | Vigil earnings |
 | Cooldown reduction (cap 60%) | Block (stops 60% of a hit) | Lamp Oil found |
-| Crit chance / crit damage | Life steal / regen | Construct and Wisp power |
+| Crit chance / crit damage | Life steal / regen | Construct and pet power |
 | Stun duration | Block chance | |
 | Element damage (6 types) | **Resolve** (revives per battle) | Ailment chance / effect |
 
@@ -370,7 +370,7 @@ When **both** paths reach Mastery, Lio earns a **title** with an always-on bonus
 | Archer + Artificer | **Bolt Marshal** | Constructs use your crit chance and crit damage |
 | Mage + Artificer | **Runesmith** | Constructs cast your last Light Art at 30% damage |
 
-**Aldric** (Memory mode) is a fixed **Juggernaut**: Knight + Breaker, Bulwark + Unstoppable, plus his own *Carry It Alone* (+100% damage, +50% HP; companions, Concord and Wisps disabled). It shows the player what a finished build looks like, and why he still lost.
+**Aldric** (Memory mode) is a fixed **Juggernaut**: Knight + Breaker, Bulwark + Unstoppable, plus his own *Carry It Alone* (+100% damage, +50% HP; companions, Concord and pets disabled). It shows the player what a finished build looks like, and why he still lost.
 
 ### Hall of Keepers (across saves)
 A local record of every finished save: class pair, title, Masteries, final Power. Collecting titles unlocks **cosmetics only** (class outfits, portrait frames, a title banner). **No power carries between saves.**
@@ -401,7 +401,7 @@ Light Arts level up with **Art Pages** (Lantern Reveal, the Vigil, chests), max 
 
 ---
 
-## 8. Elements, reactions, Lenses, Wisps
+## 8. Elements, reactions, Lenses
 
 ### Six elements (one per Beacon)
 | Element | Race | Color | Ailment |
@@ -442,8 +442,8 @@ Sea-glass panes set into a Light Art. 1 socket at Art level 1, 2 at 10, 3 at 20.
 | **Last Light** | Auto-casts with 200% more damage when Resolve triggers |
 | **Element Glass** (6) | Converts 60% of damage to that element, adds its ailment, changes the Art's color |
 
-### Wisps (Arc 3)
-Wisps are the game's **pets**: light spirits shaped like creatures, hatched from **eggs** that defeated shadows drop, with stats rolled by rarity. Up to 3 fight beside Lio; each has an element, a role, a skill and tricks. They work with every class (WIS adds Wisp damage, so Mages and Archers get a little more). Full system: [`pets.md`](pets.md).
+### Pets
+Pets are a side system outside the story: eggs drop from defeated monsters, hatch into random pets with rarity-rolled stats, and up to 3 fight beside Lio. **Wisps** (light spirits) are one pet family. WIS adds +1% pet damage per point. Full system: [`pets.md`](pets.md).
 
 ---
 
@@ -457,7 +457,7 @@ Race gear rules stay as in [`races-gear-trust.md`](races-gear-trust.md); every i
 - **"Equip best"** follows the active loadout's class.
 
 ### Loadouts
-Each save has **two class loadouts** (one per path: weapon, gear, Arts, Lenses, Wisps) and one of them is the **Vigil loadout**, which fights the idle Vigil in the background and offline. A common pattern: explore with one class, let the other farm the Vigil.
+Each save has **two class loadouts** (one per path: weapon, gear, Arts, Lenses, pets) and one of them is the **Vigil loadout**, which fights the idle Vigil in the background and offline. A common pattern: explore with one class, let the other farm the Vigil.
 
 ### Firstlight (Ch 14)
 Kara and Thorga forge **Firstlight** in the shape of Lio's **first class's weapon** (a sword and shield, a maul, twin daggers, a bow, a staff or a crossbow), always with a blue frost-iron core and a gold edge. *"His was heavier."* works for all of them.
@@ -494,7 +494,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 | **Pencil, then ink** | Points stay movable until the next lantern-post save. |
 | **Training Yard** | Test pencilled points against any defeated boss. |
 | **Build card** | One screen: classes, title, Power, DPS, Toughness, elements, best use. |
-| **Visible builds** | Weapon, stance, element colors, constructs and Wisps all show in battle. |
+| **Visible builds** | Weapon, stance, element colors, constructs and pets all show in battle. |
 
 ### UI sketch
 
@@ -525,7 +525,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 |---|---|
 | 1 | Attributes, Hearth tree, Training, gear, the Vigil (Ch 3) |
 | 2 | **First Path** (Ch 5), Light Arts, cooking |
-| 3 | Lenses, Wisps, Art slot 2 |
+| 3 | Lenses, Art slot 2 |
 | 4 | **Second Path** (Ch 12, Rekindle), Art slot 3 |
 | 5 | Kara's forge, Firstlight, Art slot 4 |
 | 6 | Aldric's fixed Juggernaut build (Memory mode) |

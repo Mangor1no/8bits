@@ -1,7 +1,7 @@
 # Arc 3 — The Tide
 
 > Race: **Merfolk** · Region: **Saltmere Coast** · Rank: **Flame**
-> Beacon: **Tide Beacon** · Unlocks: Wisps (pets)
+> Beacon: **Tide Beacon**
 > Feud resolved: **Human ↔ Merfolk**
 > Script: **v0.4 — show, don't tell**
 
@@ -22,7 +22,7 @@
 
 ## Chapter 7 — Fogbound Road
 
-**Boss:** The Lost Caravan · **Unlocks:** Merfolk Trust, Wisps
+**Boss:** The Lost Caravan · **Unlocks:** Merfolk Trust
 
 ### Story scene — Saltmere
 **[BG: Saltmere harbor gate, fog]** · **[MUSIC: sea shanty, tense]**
@@ -41,27 +41,6 @@
 
 ### Battle banter — Stage 3
 > **FLICK**: Smell that? Salt, fish, and a very old argument.
-
-### Stage moment (Stage 5) — The Wisp
-`[SHOW]` A tiny ball of light hides behind a rock, shaking. A shadow circles it. Lio steps between them.
-
-> **FLICK**: A Wisp! Little light spirit. Shadows hunt 'em.
-> **FLICK**: C'mere, little guy. He's safe. He's a dork, but he's safe.
-
-`[SHOW]` The Wisp zips over and hides in Lio's scarf.
-
-`[SYSTEM]` **Wisps unlocked!**
-
-`[SHOW]` The next shadow Lio beats leaves behind a small dark egg with a light flickering inside.
-
-> **FLICK**: See? Shadows swallow 'em. Beat the shadow, sometimes you get one back.
-
-`[SYSTEM]` Defeated shadows sometimes drop **Wisp eggs**. Hatch them to collect pets.
-
-### Battle banter — Stage 7
-`[SHOW]` The Wisp peeks out of the scarf every time Lio attacks.
-
-> **WREN**: Great. Now the scarf has a tenant.
 
 ### Boss — The Lost Caravan
 `[SHOW]` A ghostly wagon made of shadow rolls out of the fog, pulled by nothing, hands reaching from inside.
@@ -224,7 +203,7 @@
 
 > **CORALIE**: …Mom held my hand when we lit it. First time in years.
 
-`[SYSTEM]` **Merfolk Trust +3** · Wisp Treat ×1
+`[SYSTEM]` **Merfolk Trust +3** · Lamp Oil ×20
 
 ### Village after Arc 3
 `[SHOW]` The gate is half open. Sal rolls in through it, **inside the walls for the first time**, and parks beside a new merfolk canal dug along the main street. The *"NO OUTSIDERS"* sign is gone; someone has used it as a plank over the canal.

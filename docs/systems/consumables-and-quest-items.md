@@ -1,7 +1,7 @@
 # Potions and Quest Items
 
 > Status: draft v0.1. Numbers are placeholders for the balance pass.
-> Related: [`items.md`](items.md) (gear), [`pets.md`](pets.md) (Wisps and Wisp items), [`overworld.md`](overworld.md#7-cooking) (cooking and meals).
+> Related: [`items.md`](items.md) (gear), [`pets.md`](pets.md) (pets and pet items), [`overworld.md`](overworld.md#7-cooking) (cooking and meals).
 
 ## Buffs at a glance
 
@@ -97,8 +97,8 @@ The **Ward** tonics pair with the boss weakness/resistance display: when a boss 
 | **Fleetfoot** | 2 h | +30% walking speed |
 | **Owl's Eye** | 3 h, night | Hidden items and dig spots shine at night |
 | **Quiet Incense** | 2 h | Stray shadows keep away |
-| **Lure Incense** | 2 h | Stray shadows come looking for you (for farming materials and Wisp eggs) |
-| **Wisp Tonic** | 2 h | Your lead Wisp's field talent works at double range ([`pets.md`](pets.md)) |
+| **Lure Incense** | 2 h | Stray shadows come looking for you (for farming materials and pet eggs) |
+| **Pet Tonic** | 2 h | Your lead pet's field talent works at double range ([`pets.md`](pets.md)) |
 
 ### Belt UI sketch
 ```

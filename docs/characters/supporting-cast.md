@@ -36,6 +36,18 @@
 **Palette.** Smock `#9A7048` · Hat `#C49A6C` · Biscuit `#C2C8D1` / `#5E6673`
 **Changes.** Biscuit sleeps on the porch after Ch 1; defends the wall in Ch 24 (barking at a shadow ten times his size).
 
+### June Henderson *(pet keeper, side system)*
+| | |
+|---|---|
+| **Role** | Henderson's granddaughter; runs the **Hatchery** and **Pet Barn**. Introduces the pet system. **Not part of the main story.** |
+| **Age** | 12 |
+| **First appears** | After Ch 3, when Lio brings her his first egg |
+
+**Look.** Freckles, copper hair in two stubby braids, her grandpa's old straw hat (far too big), patched overalls, one boot always untied, a hen usually under one arm. 16 × 22 px overworld sprite.
+**Personality.** Loud, fearless, talks to animals more than people. Keeps a notebook on every pet. Names everything after food, and always gets the last word on names.
+**Palette.** Overalls `#5E6673` · Hat `#C49A6C` · Hair `#B8742A` · Skin `#E2B48C`
+**Rule.** June only talks about pets, eggs and the farm. She never comments on the main story. Full system: [`pets.md`](../systems/pets.md).
+
 ### Captain Rusk
 | | |
 |---|---|

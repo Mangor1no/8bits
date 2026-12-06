@@ -179,7 +179,7 @@
 > **WREN**: …Nice shell.
 > **BRAMBLE**: ……Thank you.
 
-`[SYSTEM]` **Beastkin Trust +2** · Wisp Treat ×1
+`[SYSTEM]` **Beastkin Trust +2** · Lamp Oil ×20
 
 ### Story scene — Six Circles
 **[BG: Campfire, night]**

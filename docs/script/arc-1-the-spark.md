@@ -278,7 +278,7 @@
 > **FLICK**: I'm a candle and I'm crying.
 > **WREN**: GO TO SLEEP, FLICK.
 
-`[SYSTEM]` **Human Trust +3** · Wisp Treat ×1
+`[SYSTEM]` **Human Trust +3** · Lamp Oil ×20
 
 ### Village
 `[SHOW]` Wren's barracks bunk is empty, blanket folded. Someone has left a paper bag of burnt buns on it.

@@ -143,7 +143,7 @@ Size: S = 48 px, M = 64 px, L = 80 px, XL = 96 px.
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 22 | **Lio's Doubt** (nightmare) | M | A shadow Lio in front of the statue | A **burnt cake** in his hands | A scared 16-year-old Lio; Lio hugs him |
-| 23 | **Gloom Colossus** | XL+ (fills the background) | A silent shadow giant as tall as the Keeper's Tower | — | Breaks into a thousand **Wisps** |
+| 23 | **Gloom Colossus** | XL+ (fills the background) | A silent shadow giant as tall as the Keeper's Tower | — | Breaks into a thousand **motes of light** |
 | 24 | **The Night Herald** | L | A tall robed shadow with a horn, floating above the black army | — | Horn shatters; the army wavers |
 
 ### Arc 9 — The Last Light (Heart of Night)

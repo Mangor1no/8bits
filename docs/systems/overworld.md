@@ -239,7 +239,7 @@ Each companion brings one **field ability** that opens paths in the overworld. T
 | **Read** | Ithiel | Arc 7 | Reads elven runes, opens sealed doors, translates old signs |
 
 - An ability works whenever its companion has joined, whoever is following. The companion pops in to do it (a 1-second animation, then back).
-- **Backtracking rewards:** every region hides secrets behind **later** abilities, so old areas are worth revisiting: chests, elite shadows with better Wisp eggs, Lenses, and **Aldric's journal pages** (each gives 1 skill point, see [`hero-builds.md`](hero-builds.md#skill-points)).
+- **Backtracking rewards:** every region hides secrets behind **later** abilities, so old areas are worth revisiting: chests, Lenses, and **Aldric's journal pages** (each gives 1 skill point, see [`hero-builds.md`](hero-builds.md#skill-points)).
 - Field abilities are **never sold**, and they never block the main story path beyond the chapter they're introduced in.
 
 ---
@@ -271,7 +271,7 @@ The town the player returns to all game. Built like a small Stardew-style town.
 | **Tom's bakery** | Shop (healing items, buff buns). The floor Lio used to sweep. |
 | **Guard yard** | Rusk, Wren's training post, the **Training Yard** (test pencilled skill points against defeated bosses). |
 | **Keeper's Tower** | The Great Lantern and **the Vigil**. |
-| **Henderson farm** | Biscuit, outside the gate. |
+| **Henderson farm** | Biscuit, outside the gate. **June's Hatchery** and the **Pet Barn** (pets, a side system: see [`pets.md`](pets.md)). |
 | **Race districts** | Six empty lots that fill in as races join: beastkin longhouse, merfolk canal, orc lodge, dwarf forge (Kara's forge), elf grove. |
 | **Lantern post** | Fast travel. |
 

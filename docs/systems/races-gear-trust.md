@@ -19,7 +19,7 @@ Every item from Lantern Reveal (and other drops) belongs to one of the six races
 | Race gear | Bonus | Drawback | Example item |
 |---|---|---|---|
 | Human | +Gold and XP gained; **Resolve** (revive once per stage) | Lower top-end stats | *Aurel Guard Plate* |
-| Beastkin | +Wisp power, +Dodge | −Skill damage | *Wolfpelt Mantle* |
+| Beastkin | +pet power, +Dodge | −Skill damage | *Wolfpelt Mantle* |
 | Merfolk | +Skill damage, −Cooldowns | −Max HP | *Tidecaller Trident* |
 | Orc | +Attack, life steal at low HP | −Defense | *Frost-iron Cleaver* |
 | Dwarf | +Defense, cheaper gear upgrades | −Attack speed | *Emberforged Helm* |
@@ -108,7 +108,7 @@ Trust also powers **class affinity**: each class has a major and a minor race, a
 | **Respect** (equip that race's gear) | +2 | No, milestone | *Elves:* defeat a boss wearing 3 Elf items |
 | **Village** (build or upgrade their district) | +3 per level | No | *Orcs:* build the Frost-iron Lodge in Wickhaven |
 | **Reconciliation** (joint quest for two races) | +3 to **both** | No | *Dwarves + Orcs:* forge a blade together (after Arc 5) |
-| **Rift trial** (Shadow Rift with a race modifier) | +2 | No | *Beastkin:* clear Rift floor 10 with Wisps only |
+| **Rift trial** (Shadow Rift with a race modifier) | +2 | No | *Beastkin:* clear Rift floor 10 with pets only |
 
 Gifts are handed to that race's NPCs **in person** in the overworld; each NPC has liked and loved gifts (see [`overworld.md`](overworld.md#gifts-and-trust-in-person)). Gift caps use the device clock. Changing the clock only skips ahead a few gifts, which is not worth much.
 
@@ -141,7 +141,7 @@ Companions **do not fight**. Each gives a passive bonus that scales with their r
 | Companion | Race | Passive at 100% Trust | Allied signature perk |
 |---|---|---|---|
 | **Wren** | Human | +20% gold | Resolve revives +1 per stage |
-| **Bramble** | Beastkin | +25% Wisp power | Offline earnings cap +2 hours ("patience") |
+| **Bramble** | Beastkin | +25% pet power | Offline earnings cap +2 hours ("patience") |
 | **Coralie** | Merfolk | −15% skill cooldowns | 10% chance for skills to cast twice |
 | **Thorga** | Orc | +20% attack | Life steal below 30% HP |
 | **Kara** | Dwarf | −20% gear upgrade cost | 10% chance for a free double upgrade |

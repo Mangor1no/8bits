@@ -66,7 +66,7 @@
 
 **Portrait expressions.** Neutral, happy (smile very slowly), sad, stern, surprised (glasses slip), **withdrawn** (signature: head half in shell).
 
-**Passive.** +25% Wisp power. *Allied:* offline cap +2 hours ("patience").
+**Passive.** +25% pet power. *Allied:* offline cap +2 hours ("patience").
 
 ---
 

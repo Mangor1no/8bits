@@ -134,7 +134,7 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | III | Ghost Step | Stat | 4 | −8% Fox Step cooldown | −32% |
 | III | *Notable:* **Mercy Stroke** | Notable | 1 | +50% damage to enemies below 30% HP | |
 | III | *Notable:* **Silent** | Notable | 1 | The first hit on each new wave always crits and applies 3 Rend | |
-| III | *Notable:* **Pack Instinct** | Notable | 1 | +5% Dodge per Wisp equipped | |
+| III | *Notable:* **Pack Instinct** | Notable | 1 | +5% Dodge per pet in the party | |
 | | | | **17** | | |
 
 | Mastery | Rank 1 | Ranks 2–5 (each) | At rank 5 |
