@@ -393,6 +393,4 @@ Rarity Common to Legendary, 0–3 affixes, **no race** (never affects Lio's Conc
 - **Wisps are one family of pets** (light spirits). The story no longer uses the word "Wisp".
 - **Egg rates by rarity:** Common 3% · Uncommon 1.5% · Rare 0.75% · Epic 0.3% · **Legendary 0.1%** (highest rarity) per defeated monster. Nothing raises them.
 - **No eggs from Lantern Reveal.** **No fourth party slot.**
-
-## Open questions
-- Should June have a short side-quest line of her own (e.g. a lost hen per region), still outside the main story?
+- **June has no quest line of her own.** She only runs the Hatchery, the Pet Barn and her shop.
