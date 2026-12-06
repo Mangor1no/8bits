@@ -325,8 +325,10 @@ SWORD_POSES = {
         'ready': ((1, 4), (1, 1), 6), 'carry': ((-1, 4), (-2, 1), 7), 'windup': ((-2, 2), (-2, -1), 7),
         'raised': ((-3, -1), (-1, -1), 8), 'cut1': ((3, -2), (1, -1), 8), 'cut2': ((4, 1), (1, 0), 8),
         'cut3': ((3, 4), (1, 1), 8), 'follow': ((1, 5), (0, 1), 7), 'down': ((1, 4), (1, 2), 7),
-        'r_back': ((-3, 1), (-1, 0), 8), 'r_raised': ((-3, -2), (-1, -1), 9), 'r_low': ((4, 4), (2, 1), 8),
-        'r_rise': ((5, 1), (1, -1), 8), 'r_high': ((4, -1), (1, -2), 8), 'r_follow': ((5, 1), (1, 0), 8),
+        # side run attack, top to bottom: drawn back, raised behind the head, over the top,
+        # cutting through level in front, down in front, finishing low by the ground
+        'r_back': ((-3, 1), (-1, 0), 8), 'r_raised': ((-3, -2), (-1, -1), 9), 'r_low': ((3, -3), (2, -1), 8),
+        'r_rise': ((5, 0), (1, 0), 8), 'r_high': ((4, 3), (1, 1), 8), 'r_follow': ((3, 5), (1, 2), 7),
     },
     'down': {
         'ready': ((1, 4), (1, 1), 7), 'carry': ((1, 4), (1, 2), 7), 'windup': ((2, 0), (1, -1), 7),
@@ -744,9 +746,9 @@ def _swing_arc(c, v, p):
     delta = (a1 - a0 + 180) % 360 - 180
     kind = {'start': 'thin', 'full': 'gold', 'more': 'thin', 'fade': 'dots', 'r_low': 'thin',
             'r_rise': 'gold', 'r_high': 'thin', 'r_fade': 'dots'}[p.arc]
-    # the low sweep in the side view passes under the hero (back > ground > front), never over him
-    if v == 'right' and p.arc == 'r_low' and delta > 0:
-        delta -= 360
+    # the side run attack cuts downward: over the top, then down the front
+    if v == 'right' and p.arc in ('r_low', 'r_rise', 'r_high', 'r_fade') and delta < 0:
+        delta += 360
     least = 110 if kind == 'gold' else 70        # the gold smear always reads as a sweep
     if abs(delta) < least:
         delta = least if delta >= 0 else -least
