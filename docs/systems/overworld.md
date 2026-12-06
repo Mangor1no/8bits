@@ -9,9 +9,12 @@
 |---|---|
 | **Movement** | The player **walks Lio around a top-down world** (towns, routes, dungeons) like Pokémon or Stardew Valley. |
 | **NPCs** | Lio **talks to NPCs in person**: quests, gifts, shops, Trust scenes, chatter that changes every chapter. |
-| **Combat** | Stays **auto-battle**. Touching a shadow on the map starts a battle that Lio's build fights by itself. |
+| **Combat** | Fully **autopilot**. Touching a shadow on the map starts a battle that Lio's build fights by itself. No input during battles: the player's skill is in building Lio (see [`hero-builds.md`](hero-builds.md)). |
 | **Idle** | Stays, as a separate layer: **the Vigil**, an endless wave ladder that runs in the background and while the app is closed. |
 | **Orientation** | **Portrait**, one-handed. |
+| **Time** | In-game clock: 1 day = 24 real minutes of exploring. |
+| **Saving** | **At lantern posts** (and beds). See §8. |
+| **Cooking** | Yes: Mae's kitchen and campfires. See §7. |
 
 **Why this mix:** the overworld gives the story a place to live (you *walk past* the gate opening, the statue cracking, Biscuit asleep on the porch), while auto-battle and the Vigil keep the idle economy, the build system and monetization intact.
 
@@ -22,7 +25,7 @@
 | Layer | Player does | Runs offline? | Purpose |
 |---|---|---|---|
 | **Explore** | Walks, talks, solves small puzzles, picks fights | No | Story, NPCs, Trust, secrets, gear from chests |
-| **Battle** | Watches the build fight; can retreat or swap loadout before a fight | No | Story progress (nests and bosses) |
+| **Battle** | Watches the build fight (autopilot). Picks the loadout before a fight; a **Leave** button is the only control | No | Story progress (nests and bosses) |
 | **The Vigil** | Nothing: Lio holds the line at the Keeper's Tower in waves | **Yes** | Gold, XP, Lamp Oil, gear. Idle progression and prestige (Rekindle). |
 
 ### Core loop
@@ -34,8 +37,8 @@ Explore a region ──► Talk to NPCs, take quests, find secrets
 Touch a shadow nest ──► Auto-battle ──► Nest cleansed, area lights up
        │
        ▼
-Boss lair too hard? ──► Improve the build: Vigil rewards, gear, Lantern Road,
-       ▲                 Trust passives, Kara's forge
+Boss lair too hard? ──► Improve the build: Vigil rewards, gear, skill tree,
+       ▲                 Trust (class affinity), meals, Kara's forge
        │                         │
        └──── come back stronger ◄┘
 
@@ -124,10 +127,10 @@ Every **lantern post** Lio lights (one per hub, one at each boss lair after it's
 ## 4. Shadows and battles on the map
 
 - **No random encounters.** Shadows are visible on the map: smoky shapes with ember eyes, drifting near their **nest** (a pool of darkness).
-- **Touch a shadow → auto-battle.** A quick wipe transition to the battle screen (the same auto-battle and art specs as before). The player can tap **Retreat** at any time, or **Auto-continue** to fight the next nest on the route without walking.
+- **Touch a shadow → auto-battle.** A quick wipe transition to the battle screen (the same auto-battle and art specs as before). Battles are **autopilot**: the player watches. **Leave** exits a fight (no penalty but no reward); **Auto-continue** fights the next nest on the route without walking.
 - **Clearing a nest** cleanses it: the darkness pool becomes grass or stone, a **lantern post lights**, and the area around it brightens permanently. This is the old "stages start dark and brighten" idea, now physical: a route goes from dark to lit as you clear it.
 - **Cleansed creatures stay in the world.** The piglet Truffle trots around the Bearclan farm; Old Grumbles naps across the pass; Biscuit sleeps on the porch. Every one of them shows up on the walls in Ch 24.
-- **Nest preview:** tapping a nest shows its enemy count, element weakness/resistance and a **recommended power**. Too weak? The game suggests the Vigil, a loadout or a Trust quest.
+- **Nest preview:** tapping a nest shows its enemy count, element weakness/resistance and a **recommended power**. Too weak? The game suggests the Vigil, a meal, the other class loadout or a Trust quest.
 - **Boss lairs** are a marked door or clearing at the end of each area, with the boss's shadow visible before you enter.
 - **Respawning shadows:** cleared nests stay clean. At **night** (§6), weaker **stray shadows** wander lit routes: optional, quick fights for materials.
 
@@ -139,7 +142,7 @@ Unlocks in **Ch 3**, when Lio relights the Great Lantern in the Keeper's Tower.
 
 - **What it is:** an endless ladder of waves at the tower. Lio "keeps vigil" automatically: in the background while the player explores, and while the app is closed (offline cap 8 h, 24 h with VIP, as before). Boss wave every 10 waves.
 - **Rewards:** gold, XP, Lamp Oil, gear, Art Pages, Lenses.
-- **Vigil loadout:** the build used for the Vigil (see [`hero-builds.md`](hero-builds.md#respec-and-loadouts-casual-friendly)). You can explore with a "push" build while the Vigil runs a "farm" build.
+- **Vigil loadout:** the build used for the Vigil (see [`hero-builds.md`](hero-builds.md#loadouts)). You can explore with one class while the Vigil runs the other.
 - **Rekindle (prestige)** resets **Vigil wave progress** (never the story, the map or the build) for permanent power.
 - **The Vigil ticker** sits above the bottom bar: current wave, rewards per minute. Tap it to watch the Vigil fight live.
 - Flick's offline notifications describe the Vigil (*"Held the tower all night. You're welcome. Legendary."*).
@@ -149,7 +152,7 @@ Unlocks in **Ch 3**, when Lio relights the Great Lantern in the Keeper's Tower.
 ## 6. NPCs, time and Trust
 
 ### Day and night
-- **1 in-game day = 24 real minutes** of play (time only passes while exploring, not in menus or battles).
+- **In-game time:** 1 day = 24 real minutes of play. Time only passes while exploring, not in menus or battles, and never while the app is closed (the Vigil uses the device clock for offline earnings; the world clock doesn't).
 - **Day:** shops open, NPCs follow **schedules** (Tom at the bakery in the morning, Hollis at the statue at noon, Rusk drilling guards in the afternoon).
 - **Night:** NPCs go home, **stray shadows** wander lit routes (optional loot), some characters only appear at night (Mae lighting a candle in her window in Arc 7).
 - **Sleep** in Mae's house (or any inn) to skip to morning. No energy meter, no penalty for staying up.
@@ -173,7 +176,54 @@ The Trust systems from [`races-gear-trust.md`](races-gear-trust.md) move into th
 
 ---
 
-## 7. Field abilities (the world needs other races)
+## 7. Cooking
+
+Lio cooks meals that buff him for a while. It's Stardew flavor with a build purpose: many meals favor a class.
+
+### Where
+- **Mae's kitchen** in Wickhaven (full recipe list).
+- **Campfires** on the map (simple recipes only, while traveling).
+
+### Ingredients and recipes
+- **Ingredients** come from the overworld: forage spots (mushrooms, herbs, berries), gifts from cleansed creatures (Truffle digs up truffles), shops (Tom's flour, Sal's seaweed), and the Vigil.
+- **Recipes** are learned by talking to NPCs (each race teaches its dishes as Trust grows), found in the world, or **discovered by experimenting**: combine 2–3 ingredients and see what happens.
+- About **36 recipes at launch**: 6 per race plus Wickhaven classics.
+
+### Effects
+- **One meal active at a time.** It lasts for a number of battles (story fights) or hours of Vigil time.
+- **Pack a lunch:** one meal can be set aside for the Vigil while you explore.
+- Meals are also **loved gifts** for NPCs.
+
+| Example meal | Race | Effect | Best for |
+|---|---|---|---|
+| **Keeper Bun** | Humans (Tom) | +10% Defense, +1 Resolve | Knight |
+| **Smoked Ridge Fish** | Orcs (Thorga) | +15% two-handed damage | Breaker |
+| **Hunter's Stew** | Beastkin (Ashfang) | +10% Dodge, +20% Rend damage | Assassin |
+| **Silverleaf Cake** | Elves (Ithiel) | +8% crit chance | Archer |
+| **Soup Bread** | Merfolk + Humans (Tom's invention) | −10% cooldowns | Mage |
+| **Rock Roll** | Dwarves (Kara) | +20% construct HP | Artificer |
+| **Mae's Tea** | Wickhaven | +10% XP | Anyone |
+
+### Running gag: "rustic"
+Lio is a bad cook. Every meal has a chance to come out **"rustic"**: 70% strength, a lumpy sprite and a new item description (*"Rustic Keeper Bun. Technically bread."*). Mae's deadpan reaction plays the first time. The chance drops as Lio cooks more, and the Hearth node *Grandma's Kitchen* halves it. Lio never gets it to zero.
+
+### Never sold
+Recipes and meals are never sold. Ingredient bundles may be.
+
+---
+
+## 8. Saving
+
+- **Save at lantern posts.** Every lit lantern post (and Mae's bed, and inn beds) is a save point. Saving is instant: tap the post.
+- **What a save locks in:** position, story progress, items found, chests opened, Trust and **pencilled skill points** (they become permanent, see [`hero-builds.md`](hero-builds.md#no-respec-but-no-accidents)).
+- **Always kept, even without saving:** purchases, Vigil earnings and Rekindle progress. Money spent must never vanish, and the Vigil runs on its own.
+- **Suspend (not a save):** if iOS closes the app (a phone call, low memory), the game resumes exactly where it was **once**. The snapshot is deleted on resume, so it can't be used to undo choices.
+- **Lantern posts are frequent:** at least one per hub, one per lair, and one every few nests, so a session never loses more than a couple of minutes.
+- **Save slots:** 5, all free. Each slot is a different Keeper (class pair) for that playthrough.
+
+---
+
+## 9. Field abilities (the world needs other races)
 
 Each companion brings one **field ability** that opens paths in the overworld. The theme becomes a navigation rule: **Lio can't reach everything alone.**
 
@@ -188,12 +238,12 @@ Each companion brings one **field ability** that opens paths in the overworld. T
 | **Read** | Ithiel | Arc 7 | Reads elven runes, opens sealed doors, translates old signs |
 
 - An ability works whenever its companion has joined, whoever is following. The companion pops in to do it (a 1-second animation, then back).
-- **Backtracking rewards:** every region hides secrets behind **later** abilities, so old areas are worth revisiting: chests, Wisps to rescue, Lenses, and **Aldric's journal pages** (each gives 1 Kindling, see [`hero-builds.md`](hero-builds.md#kindling-sources)).
+- **Backtracking rewards:** every region hides secrets behind **later** abilities, so old areas are worth revisiting: chests, Wisps to rescue, Lenses, and **Aldric's journal pages** (each gives 1 skill point, see [`hero-builds.md`](hero-builds.md#skill-points)).
 - Field abilities are **never sold**, and they never block the main story path beyond the chapter they're introduced in.
 
 ---
 
-## 8. Show, don't tell: what the overworld adds
+## 10. Show, don't tell: what the overworld adds
 
 | Story beat | How the overworld shows it |
 |---|---|
@@ -208,17 +258,17 @@ Each companion brings one **field ability** that opens paths in the overworld. T
 
 ---
 
-## 9. Wickhaven (hub town)
+## 11. Wickhaven (hub town)
 
 The town the player returns to all game. Built like a small Stardew-style town.
 
 | Place | What's there |
 |---|---|
-| **Mae's house** | Home. Bed (sleep), Elise's chest, the window candle, Lio's room (outfit wardrobe). Mae at the table with her teacup. |
+| **Mae's house** | Home. Bed (sleep and save), **kitchen** (cooking), Elise's chest, the window candle, Lio's room (outfit wardrobe). Mae at the table with her teacup. |
 | **Statue square** | Aldric's statue, the notice board (side quests), Hollis's museum booth. |
 | **The gate** | The story's progress meter (see §8). Sal's window, then Sal's stall. |
 | **Tom's bakery** | Shop (healing items, buff buns). The floor Lio used to sweep. |
-| **Guard yard** | Rusk, Wren's training post, the **Training Yard** (build testing). |
+| **Guard yard** | Rusk, Wren's training post, the **Training Yard** (test pencilled skill points against defeated bosses). |
 | **Keeper's Tower** | The Great Lantern and **the Vigil**. |
 | **Henderson farm** | Biscuit, outside the gate. |
 | **Race districts** | Six empty lots that fill in as races join: beastkin longhouse, merfolk canal, orc lodge, dwarf forge (Kara's forge), elf grove. |
@@ -226,7 +276,7 @@ The town the player returns to all game. Built like a small Stardew-style town.
 
 ---
 
-## 10. How the script maps to the overworld
+## 12. How the script maps to the overworld
 
 The written script (v0.4) mostly stays as is. Scene types move onto the map:
 
@@ -245,7 +295,7 @@ Required reading budget stays at **~2 minutes per chapter**.
 
 ---
 
-## 11. Art impact
+## 13. Art impact
 
 New asset types (see [`../characters/README.md`](../characters/README.md) for specs):
 
@@ -254,29 +304,30 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 | **Tiles** | 16 × 16, a tileset per region (Wickhaven, forest, hills, coast, marsh, snow, desert, mines, ruins, elf forest, night) |
 | **Overworld character sprites** | 16 × 24, **4 directions**, walk (4 frames each), idle (2), talk (2) |
 | **Camera** | 2× zoom on the 360 × 640 canvas: ~11 tiles wide × ~17 tall above the bottom bar |
-| **Battle sprites, portraits, comics** | Unchanged |
+| **Lio's class variants** | Battle sprite: 6 weapon/stance sets (Knight, Breaker, Assassin, Archer, Mage, Artificer). Overworld sprite: weapon on his back. |
+| **Battle sprites, portraits, comics** | Otherwise unchanged |
 
 **Scope warning:** this is the biggest change so far. Every named character now needs a 4-direction overworld sprite, and every chapter needs a handcrafted map instead of a stage background. Rough estimate: **2–3× the art and level-design workload** of the pure idle version. A smaller launch (Arcs 1–3 instead of 1–5) may be worth considering.
 
 ---
 
-## 12. Monetization (unchanged rules, new surfaces)
+## 14. Monetization (unchanged rules, new surfaces)
 
 - **More valuable cosmetics:** outfits are now seen all the time on the map; follower cosmetics (Thorga's festival cloak, Coralie's tank covers).
-- **Never sold:** field abilities, fast travel, map access, Trust.
+- **Never sold:** field abilities, fast travel, map access, Trust, recipes, save slots.
 - **VIP** keeps the 24 h Vigil offline cap.
 - Vigil boosters, Lamp Oil and gear bundles work as before.
 
 ---
 
-## 13. Unlock order
+## 15. Unlock order
 
 | Arc | Overworld features |
 |---|---|
-| 1 | Walking, talking, Wickhaven, Light (Flick), Vault (Wren), **the Vigil** (Ch 3), day/night, fast travel |
-| 2 | Grow (Bramble), followers, gifts in person, first campfire |
+| 1 | Walking, talking, Wickhaven, Light (Flick), Vault (Wren), **the Vigil** (Ch 3), day/night, fast travel, saving at lantern posts |
+| 2 | Grow (Bramble), followers, gifts in person, first campfire, **cooking**, **First Path** (Ch 5) |
 | 3 | Swim (Coralie), Wickhaven canal district |
-| 4 | Push (Thorga) |
+| 4 | Push (Thorga), **Second Path** (Ch 12) |
 | 5 | Mine (Kara) |
 | 6 | Memory mode overworld (Aldric, no help) |
 | 7 | Read (Ithiel), then the dark solo chapter |
@@ -287,8 +338,5 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 
 ## Open questions
 
-- **A small hands-on battle input?** For example, one optional "Lantern Burst" tap per battle. It would add engagement but must never be required.
-- **Farming / cooking?** Mae's kitchen (Lio's "rustic" cooking) could make buff food. Nice Stardew flavor, but more scope.
-- **Day length:** 24 minutes per in-game day, or tie day/night to the device clock?
-- **Save model:** autosave everywhere (recommended for mobile) or save at lantern posts?
-- **Launch scope:** keep Arcs 1–5 at launch, or cut to Arcs 1–3 because of the extra map work?
+- **Launch scope:** keep Arcs 1–5 at launch, or cut to Arcs 1–3 because of the extra map work? (Deferred.)
+- Fishing as a cooking ingredient source (Coralie would love it), or keep foraging only?

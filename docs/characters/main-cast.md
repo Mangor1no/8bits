@@ -34,18 +34,18 @@
 
 | Rank (arc) | New piece | From |
 |---|---|---|
-| Wick (1) | Base village clothes, plain sword | Wickhaven |
+| Wick (1) | Base village clothes, plain sword (until he picks his class in Ch 5) | Wickhaven |
 | Spark (2) | Woven beastkin **travel cloak** in hearth orange, bead on the scarf's end | Beastkin |
 | Flame (3) | **Shell clasp** on the cloak, teal sash | Merfolk |
 | Blaze (4) | **White wolf-fur mantle** over the shoulders | Orcs |
-| Torch (5) | **Firstlight** sword (blue core, gold edge), riveted dwarf pauldron | Dwarves |
+| Torch (5) | **Firstlight** in his first class's weapon form (blue core, gold edge), riveted dwarf pauldron | Dwarves |
 | *Flickering (6–7)* | Same outfit, palette desaturated; lantern glow weak | — |
 | Beacon (8) | **White-and-gold Keeper's coat**, silver leaf pin | Elves + all |
 | Keeper (9) | Full Keeper's coat with **trim in all six Beacon colors**. The red scarf stays. | All six |
 
 **Sprite notes.**
 - Idle: breathes, adjusts the scarf. **Signature gag:** occasionally trips on the scarf. Frequency drops each rank (Wick: often → Keeper: almost never, but it still happens once in a long while).
-- Attack: earnest overhead swing; Flare Slash leaves a gold arc.
+- Attack: depends on class (six weapon and stance sets, see [`../systems/hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)); Flare Slash always leaves a gold arc.
 - Lantern glow radius grows with rank.
 
 **Portrait expressions.** Neutral, happy, sad, angry, surprised, **panicking** (signature: sweat drop, wide eyes, "okay okay okay").

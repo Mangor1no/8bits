@@ -180,6 +180,7 @@
 > **VARKA**: When a flame goes out, don't mourn it. Relight it.
 
 `[SYSTEM]` **Rekindle unlocked!** Reset your Vigil progress for permanent power.
+`[SYSTEM]` **Second Path unlocked!** Lio can learn a second class.
 
 > **THORGA**: My people don't owe you anything. I'm coming anyway.
 > **LIO**: Why?

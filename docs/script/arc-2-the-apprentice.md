@@ -16,6 +16,7 @@
 | Patience is a skill | The Ch 5 training "fight" is a stage where Lio just **sits still**; the player has to wait for a timer, not tap. |
 | Wren's prejudice cracks | Wren fights **with** a fox scout sprite in Ch 6; afterwards she carries fence posts in the village. |
 | Bramble avoids the past | Every time Aldric's victory comes up, Bramble pulls his head into his shell. |
+| Lio doesn't have to be Aldric | After the Mirror Knight (Lio in Aldric's armor), the pool shows **six** Lios. The player picks Lio's own path (first class). |
 
 ---
 
@@ -150,7 +151,14 @@
 > **LIO**: …Yeah. Probably.
 
 ### After the boss
-`[SHOW]` The reflection shatters into sparks. They pour into Lio's sword, which glows gold. Lio looks at his reflection in the pool: just Lio. Scarf and all.
+`[SHOW]` The reflection shatters into sparks. The pool goes still. Lio looks into it: just Lio. Scarf and all.
+`[SHOW]` Then the water ripples again, and **six** Lios look back: one with sword and shield, one with a huge maul, one with twin daggers, one with a bow, one with a staff, one with a crossbow and a smoking backpack.
+
+> **BRAMBLE**: ……He only ever saw one.
+> **BRAMBLE**: ……Which one is you?
+
+`[SYSTEM]` **Choose your path.** *(Your first class. It's yours for this whole journey.)*
+`[SHOW]` The chosen reflection steps out of the pool into Lio. The sparks gather in his hands as a plain weapon of that kind, glowing faintly gold.
 
 `[SYSTEM]` **Light Arts unlocked!** First skill: **Flare Slash**
 

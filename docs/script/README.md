@@ -51,7 +51,7 @@
 | **Campfire Talk** (optional) | Unlocked by chapter or Trust | **8–14 bubbles** | Player chooses |
 | **Village chat** | Tap an NPC | **1–3 bubbles** | No |
 
-> **Overworld:** stages are now shadow nests on a walkable map, and story scenes play as in-world cutscenes. See [`../systems/overworld.md`](../systems/overworld.md#10-how-the-script-maps-to-the-overworld) for how each scene type maps.
+> **Overworld:** stages are now shadow nests on a walkable map, and story scenes play as in-world cutscenes. See [`../systems/overworld.md`](../systems/overworld.md#12-how-the-script-maps-to-the-overworld) for how each scene type maps.
 
 Target: **about 2 minutes of required reading per chapter.** Optional Campfire Talks hold the extra character depth for players who want it.
 

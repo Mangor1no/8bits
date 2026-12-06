@@ -1,512 +1,448 @@
-# Hero Builds
+# Hero Builds: Classes and the Skill Tree
 
-> Status: draft v0.1. All numbers are first-pass placeholders for the economy pass.
-> Related: [`races-gear-trust.md`](races-gear-trust.md) (race gear, Concord, Trust, companions).
+> Status: draft v0.2. All numbers are first-pass placeholders for the economy pass.
+> Related: [`races-gear-trust.md`](races-gear-trust.md) (race gear, Concord, Trust, companions), [`overworld.md`](overworld.md).
 
-**Goal:** give Lio deep, Path-of-Exile-style build variety (a big passive map, skills changed by supports, keystones with drawbacks, specializations, build-defining items) **without** breaking the casual idle loop. A player who never opens the build screens should still progress through presets; a player who loves theorycrafting should find dozens of real builds.
+## Decisions
 
-**Theme rule:** every build piece comes from a race. The strongest builds mix races, so the build system says the story's message too: *don't carry the light alone.*
+| Topic | Decision |
+|---|---|
+| **Battles** | Fully **autopilot**. No input during fights. The player's skill is in **building** Lio. |
+| **Builds** | Six **classes**: Knight, Breaker (heavy hitter), Assassin, Archer, Mage, Artificer. |
+| **Skill points** | Enough to master **two classes per save**, no more. |
+| **No respec** | Points are permanent once saved. To try other classes, start a **new save**. |
+| **Trust matters** | Each class has a **major** and a **minor** race. That race's Trust boosts the class (e.g. Elf Trust powers the Archer). |
+
+**Design goal:** every save is a different Keeper. A player's first run might be a Knight/Mage "Paladin"; the next an Assassin/Archer "Stalker". Replaying the story is how you explore the builds, and the six races feel different each time because different races matter most to your build.
 
 ---
 
 ## 1. Where Lio's power comes from
 
-Power is split into **vertical** power (everyone gets it, no choices) and **build** power (choices that define how Lio plays).
-
 | Source | Type | Unlocks | What it gives |
 |---|---|---|---|
-| **Training** (spend gold on Attack, HP, Defense) | Vertical | Arc 1 | Flat stats, infinite levels. The idle backbone, fed by the Vigil. |
-| **Hero level** | Vertical + build | Arc 1 | Base stats, and **Kindling** points for the Lantern Road |
-| **The Lantern Road** (passive map) | **Build** | Arc 1 | Stats, attributes, Waystones (notables), **Landmarks** (keystones) |
-| **Light Arts** (skills) | **Build** | Arc 2 | Up to 4 auto-cast skills, each with an element and tags |
-| **Lenses** (support gems) | **Build** | Arc 3 | Change how a Light Art works |
-| **Wisps** (pets) | **Build** | Arc 3 | Extra damage and effects; core of summoner builds |
+| **Skill tree** (Hearth + two class paths) | **Build** | Arc 1 / Ch 5 / Arc 4 | Stats, class skills, notables, Masteries |
+| **Class affinity** (race Trust) | **Build** | With each race | Bonus stats for classes tied to that race |
+| **Light Arts** (skills) | **Build** | Ch 5 | Up to 4 auto-cast skills |
+| **Lenses** (skill modifiers) | **Build** | Arc 3 | Change how a Light Art works |
 | **Gear** (race bonus + drawback + affixes + uniques) | **Build** | Arc 1 | Race identity, random affixes, build-enabling uniques |
-| **Kara's forge** (crafting) | **Build** | Arc 5 | Reforge, seal and temper affixes |
-| **Oaths** (specializations) | **Build** | Arc 4 | A companion-themed specialization with its own small tree |
-| **Companion passives** (Trust) | Vertical | Arc 2 | Passive bonuses that scale with Trust |
-| **Concord / Discord** | Build constraint | Arc 1 | Rewards for mixing races; penalties for feuding races |
-| **Rekindle** (prestige) | Vertical | Arc 4 | Resets **Vigil** wave progress for permanent bonuses. **Never resets** the story, the map, the build, hero level, Arts or gear. |
+| **Kara's forge** | **Build** | Arc 5 | Reforge, seal and temper affixes |
+| **Wisps** (pets) | Build | Arc 3 | Extra damage and effects |
+| **Meals** (cooking) | Build | Arc 2 | Temporary buffs, many class-specific (see [`overworld.md`](overworld.md#7-cooking)) |
+| **Training** (gold → flat stats) | Vertical | Arc 1 | Infinite flat stats. Fed by the Vigil. |
+| **Companion passives** (Trust) | Vertical | Arc 2 | General passives (gold, cooldowns, attack...) |
+| **Rekindle** (prestige) | Vertical | Arc 4 | Resets **Vigil** progress only, for permanent stats. Never touches the tree. |
 
 ---
 
 ## 2. Attributes and stats
 
 ### Attributes
-Three attributes, raised by Lantern Road lamps, gear and Oaths. Each converts into stats.
-
-| Attribute | Per point (placeholder) | Leans toward |
+| Attribute | Per point (placeholder) | Main classes |
 |---|---|---|
-| **Might** | +0.5% max HP, +0.2% Attack, +0.05% Block | Orcs, Dwarves |
-| **Grace** | +0.2% attack speed, +0.1% Dodge, +0.05% crit chance | Elves, Beastkin |
-| **Spirit** | +0.3% skill damage, +0.3% Wisp power, +0.2% ailment effect | Merfolk, Beastkin |
-
-Humans are balanced across all three.
+| **Might** | +0.5% max HP, +0.2% Attack, +0.05% Block | Knight, Breaker |
+| **Grace** | +0.2% attack speed, +0.1% Dodge, +0.05% crit chance | Assassin, Archer |
+| **Spirit** | +0.3% skill damage, +0.3% construct and Wisp power, +0.2% ailment effect | Mage, Artificer |
 
 ### Core stats
 
 | Offense | Defense | Utility |
 |---|---|---|
-| Attack (basic attack damage) | Max HP | Gold found |
+| Attack (weapon damage) | Max HP | Gold found |
 | Attack speed | Defense (flat damage reduction) | XP gained |
-| Skill damage | Dodge (chance to avoid a hit) | Offline earnings |
-| Cooldown reduction (cap 60%) | Block (chance to stop 60% of a hit) | Lamp Oil found |
-| Crit chance / crit damage | Life steal / regen | Wisp power |
-| Element damage (6 types) | **Resolve** (revives per stage) | Ailment chance / effect |
+| Skill damage | Dodge | Vigil earnings |
+| Cooldown reduction (cap 60%) | Block (stops 60% of a hit) | Lamp Oil found |
+| Crit chance / crit damage | Life steal / regen | Construct and Wisp power |
+| Element damage (6 types) | **Resolve** (revives per battle) | Ailment chance / effect |
 
-### How damage is calculated
+### Damage formula
 
 ```
 Base damage (weapon + Light Art)
   + added flat damage
-  × (1 + sum of all "increased" bonuses)        ← tree lamps, affixes, passives
-  × each "more" multiplier, separately          ← Landmarks, Lenses, Oaths
+  × (1 + sum of all "increased" bonuses)     ← tree nodes, affixes, affinity, passives
+  × each "more" multiplier, separately       ← Masteries, Lenses, dual-class title
   × crit (if it crits)
   × enemy weakness / resistance
 ```
 
-**Increased** bonuses add together; **more** bonuses multiply. That's what makes Landmarks and Lenses feel build-defining. The player-facing UI only shows **"+X% damage"** and a DPS number; the details live in an optional "Breakdown" panel for players who want it.
+The UI shows one **Power** number and DPS; a **Breakdown** panel shows the full math for theorycrafters.
 
 ---
 
-## 3. Six elements (one per Beacon)
+## 3. The six classes
 
-Each race's Beacon color is also a damage type. Damage effects use these colors in battle, so players can **see** a build: a frost build's slashes are ice blue, a burn build leaves red embers.
+The **weapon** decides which class is active in battle. Lio carries the weapons of both his classes and switches between them with loadouts (§8).
 
-| Element | Race | Color | Ailment | Ailment effect |
-|---|---|---|---|---|
-| **Light** | Humans | Gold | **Dazzle** | Enemy misses 15% more often; +10% Light damage taken |
-| **Wild** | Beastkin | Hearth orange | **Rend** | Bleed: damage over time, stacks up to 5 |
-| **Tide** | Merfolk | Sea teal | **Soak** | Enemy slowed 20%; sets up reactions |
-| **Frost** | Orcs | Ice blue | **Chill → Freeze** | Each stack slows; 5 stacks = Frozen for 1.5 s |
-| **Ember** | Dwarves | Ember red | **Burn** | Damage over time, stacks up to 10 |
-| **Star** | Elves | Silver | **Mark** | Next crit on the enemy deals +100% crit damage and removes Mark |
+| Class | Weapon | Attribute | Role | Element | Major race | Minor race | Mentor |
+|---|---|---|---|---|---|---|---|
+| **Knight** | Sword and shield | Might | Balanced tank: Block, Resolve, steady damage | Light | **Humans** | Dwarves | Wren (and Captain Rusk) |
+| **Breaker** *(heavy hitter)* | Two-handed axe or maul | Might | Slow, huge hits; stronger when hurt | Frost | **Orcs** | Beastkin (bear-folk) | Thorga |
+| **Assassin** | Twin daggers | Grace | Fast, dodgy; bleeds and executes | Wild | **Beastkin** (fox- and wolf-folk) | Elves | Chief Ashfang |
+| **Archer** | Bow | Grace | Ranged crits, multi-shot | Star | **Elves** | Humans (Aurel longbows) | Captain Rusk, then Ithiel |
+| **Mage** | Staff | Spirit | Light Arts caster: area, cooldowns, reactions | Tide (+ Frost) | **Merfolk** | Orcs (frost shamans) | Teacher Maris and Coralie |
+| **Artificer** | Crossbow + contraptions | Spirit | Turrets, bombs and constructs fight with Lio | Ember | **Dwarves** | Merfolk (sea-glass and brass) | Kara |
 
-### Reactions (two races, one hit)
+Each race is the **major** race of one class and the **minor** race of another, so every race matters to exactly two classes.
 
-Two elements together trigger a **reaction**: the mechanical version of two races working together. Reactions trigger automatically; Waystones on the race roads (§4) make them stronger.
+### How each class looks in battle
+Each class changes Lio's battle stance and attack animation, and his overworld sprite carries the weapon on his back. The scarf, the lantern and the rank outfit pieces stay on every version.
 
-| Reaction | Trigger | Effect | Story echo |
-|---|---|---|---|
-| **Crack** | Ember hits a **Frozen** enemy | Consumes Freeze; +150% hit damage | Firstlight: orc frost-iron, dwarf fire |
-| **Floe** | Frost hits a **Soaked** enemy | Freezes at 2 Chill stacks instead of 5 | Orcs and merfolk on the frozen coast |
-| **Steam** | Ember hits a **Soaked** enemy (or Tide hits a Burning one) | Area cloud: enemies inside are Dazzled | — |
-| **Hunt** | Wild hits a **Marked** enemy | Rend stacks can crit | Beastkin and elves, the old forest |
-| **Prism** | 3+ different elements hit the same enemy within 5 s | +25% damage taken from everything for 5 s | Concord |
-
-### Boss weaknesses
-Every boss shows **one weak element (+30% taken)** and **one resisted element (−30%)** as icons before the fight. **Rule:** the weakness is always an element the player can already use at that point in the story, so a boss can be a nudge to try another build, never a hard wall.
+| Class | Battle look |
+|---|---|
+| Knight | Shield forward, short sword chops; Block flashes gold |
+| Breaker | Two-handed overhead swings, ground cracks with frost |
+| Assassin | Low stance, dashes through enemies, orange bleed slashes |
+| Archer | Stands back, fires silver arrows, crits leave star sparkles |
+| Mage | Staff raised, water and frost spells, Tide Song rings |
+| Artificer | Crossbow bolts, a turret and a clockwork hound beside him, ember bombs |
 
 ---
 
-## 4. The Lantern Road (passive map)
-
-The passive tree is drawn as a **map of the world**: Wickhaven in the center, six roads leading out to the six race regions, and a ring road connecting neighboring regions. Every node is a **lamp on a road post**. Spending a point lights it, and the light spreads along the road.
-
-| Term | Means | PoE equivalent |
-|---|---|---|
-| **Kindling** | A passive point | Passive skill point |
-| **Lamp** | Small node: +stats or +attribute | Small passive |
-| **Waystone** | Named, bigger node | Notable |
-| **Landmark** | Build-changing node with a drawback | Keystone |
-
-### Layout
+## 4. The skill tree
 
 ```
-                      ★ ELVES (Star)
-              Old Grove  /        \  Poisoned Roots
-                        /          \   (blocked until Arc 8)
-       ✦ BEASTKIN (Wild)            ♦ DWARVES (Ember)
-               |                              |
-  Fence Line   |        ☀ WICKHAVEN          |  North Tunnels
-  (Arc 2)      |      (start, center)         |  (blocked until Arc 5)
-               |                              |
-       ☀ HUMANS (Light)              ❄ ORCS (Frost)
-                        \          /
-         Saltmere Docks  \        /  Frozen Coast
-         (Arc 3)          ≈ MERFOLK (Tide)
+                    ┌──────────────┐
+                    │  HEARTH      │  ← shared trunk (27 points)
+                    │  (everyone)  │
+                    └──────┬───────┘
+     ┌──────────┬──────────┼──────────┬──────────┬──────────┐
+  KNIGHT     BREAKER   ASSASSIN    ARCHER      MAGE     ARTIFICER
+  (50 pts)   (50 pts)  (50 pts)   (50 pts)   (50 pts)   (50 pts)
+
+  Lio can walk at most TWO class paths per save.
 ```
 
-- **Center (Wickhaven, ~15 lamps):** attributes, HP, Training efficiency, and the **Great Lantern** Waystones (Concord, see below).
-- **Six regions (~25 lamps each):** each with its element, about 4 Waystones and 2 Landmarks.
-- **Six ring roads (~6 lamps each):** hybrid lamps and one hybrid Waystone that strengthens a reaction.
-- **Total:** ~200 lamps. Points available by the end of Part 1: ~**127**. A build lights about 60% of the map, so choices matter.
+### Skill points
 
-### Kindling sources
-
-| Source | Kindling |
+| Source | Points |
 |---|---|
 | Hero level 2–100 | 1 per level (99) |
 | Each Beacon lit | 2 (12) |
-| Each of Aldric's 16 journal pages found | 1 (16) |
-| **Total (Part 1)** | **127** |
+| Each of Aldric's 16 journal pages found in the overworld | 1 (16) |
+| **Total per save** | **127** |
 
-Journal pages giving points is deliberate: Lio literally learns from his great-grandfather's notes.
+**127 = Hearth 27 + two full class paths 50 + 50.** A player who skips secrets can still master two classes by skimping on Hearth. There is no third path: the tree only allows two.
 
-### Show, don't tell: the map follows the story
-- **Regions open with the story.** A region's road lights up the moment that race's Trust unlocks (Beastkin Ch 4, Merfolk Ch 7, Orcs Ch 10, Dwarves Ch 13, Elves Ch 19). Before that, the region is drawn in fog.
-- **Feud roads are physically blocked.** The ring roads between feuding races show the feud on the map: Ashfang's **fence** across the Fence Line, a **locked canal gate** at Saltmere Docks, **rockfall** in the North Tunnels, the **thorn wall** on the Poisoned Roots. When the story ends a feud, the obstacle is cleared on the map with a short animation (the fence posts walk fifty steps back).
-- **Arc 7, Ch 20–21:** every non-Human region's lamps **go dark**, matching the gear lock (*"You didn't ask."*). The points stay spent; the lamps just give nothing. Chapter 21 is balanced around this state. In Ch 22, **Ask for help** relights each region one by one.
+### When paths open (tied to the story)
 
-### Wickhaven center: the Great Lantern
-| Waystone | Effect |
+| Moment | What opens |
 |---|---|
-| **Concord Road** | +4% all damage for each region with at least 5 lit lamps (max +24%) |
-| **Many Hands** | +1% all stats per Allied race (max +6%) |
-| **Hearth and Home** | +15% max HP, +10% Training efficiency |
+| Arc 1 | **Hearth** only. Lio is just a kid with a plain sword. |
+| **Ch 5, Shrine of Dawn** | **First Path.** After the Mirror Knight, the pool shows six reflections of Lio, one per class. Bramble: *"……Which one is you?"* The player picks. |
+| **Ch 12, Rekindle** | **Second Path.** Varka relights the blue flame: *"When a flame goes out, relight it."* Any of the other five classes. |
 
-### Regions
+Both choices show a clear warning: *"This path is yours for this whole journey."*
 
-#### ☀ Humans: Wickhaven Fields (Light)
-Balanced, Resolve, gold and XP. The best start and the best farming region.
+### No respec, but no accidents
+- **Pencil, then ink.** New points are **pencilled in** and can be moved freely until Lio **saves at a lantern post**. Saving inks them in permanently. A misclick never costs a build.
+- **Preview before you commit:** every node shows its effect on Power and DPS, and the **Training Yard** in Wickhaven lets you test pencilled points against any boss you've beaten.
+- **New build = new save.** Up to **5 save slots**, all free.
 
-| Waystone | Effect |
-|---|---|
-| **Left Foot Forward** | First hit on each new wave always crits |
-| **Guard Drill** | +12% Attack, +8% Block |
-| **Baker's Dozen** | Every 13th hit deals +300% damage |
-| **Sweeper's Broom** | +20% gold, loot is picked up instantly |
+### Hearth (shared trunk, 27 points)
+Useful for everyone. Multi-rank nodes.
 
-| Landmark | Benefit | Drawback |
+| Node | Ranks | Per rank |
 |---|---|---|
-| **Second Wind** | Resolve revives at full HP and grants +40% damage for 10 s | No HP regen or life steal outside of Resolve |
-| **The Long Watch** | +50% offline earnings, +30% gold and XP | −30% damage to bosses |
+| Sturdy | 5 | +4% max HP |
+| Steady Hands | 5 | +3% Attack |
+| Thick Coat | 3 | +4% Defense |
+| Sweeper's Eye | 3 | +5% gold |
+| Quick Study | 3 | +5% XP |
+| Night Owl | 3 | +5% Vigil earnings |
+| Lamp Trimmer | 2 | +5% Lamp Oil |
+| **Left Foot Forward** (notable) | 1 | First hit of every battle always crits |
+| **Grandma's Kitchen** (notable) | 1 | Meals last 50% longer; −50% "rustic" chance |
+| **One More Step** (notable) | 1 | +1 Resolve per battle |
 
-#### ✦ Beastkin: Mossback Hills (Wild)
-Wisps, Dodge, Rend, patience.
+### Class path structure (50 points each)
 
-| Waystone | Effect |
-|---|---|
-| **Pack Tactics** | +8% Wisp power per Wisp equipped |
-| **Thick Fur** | +10% Dodge, +10% max HP |
-| **Slow Blink** | +3% damage per second in a fight (max +60%), resets each wave |
-| **Scent of Home** | Rend lasts 50% longer; kills by Rend heal 2% HP |
-
-| Landmark | Benefit | Drawback |
+| Tier | Needs (points in this path) | Contains |
 |---|---|---|
-| **Shepherd** | +2 Wisp slots, Wisps +60% power | Lio's own hits deal 40% less damage |
-| **Patience of Stone** | Slow Blink cap becomes +150% | −30% attack speed |
+| **I** | 0 | Weapon stat nodes, the class's first Art |
+| **II** | 10 | Notables, the class's second Art |
+| **III** | 25 | Bigger notables, the class's third Art |
+| **Mastery** | 40 | Choose **one of two** Masteries (5 ranks). The other is locked for this save. |
 
-#### ≈ Merfolk: Saltmere and the Coral Court (Tide)
-Light Arts, cooldowns, chains, Soak.
+The Mastery choice means even the same two classes can play differently on another save.
 
-| Waystone | Effect |
-|---|---|
-| **Undertow** | Soaked enemies take +12% skill damage |
-| **Off-Key Chorus** | A skill that hits 3+ enemies refunds 15% of its cooldown |
-| **Sea Glass** | +1 Lens socket on one Light Art of your choice |
-| **Mist Tank** | +15% skill damage while above 50% HP |
+### Full example: Archer path
 
-| Landmark | Benefit | Drawback |
-|---|---|---|
-| **High Tide** | Light Arts deal 100% more damage | Basic attacks deal no damage (pure caster) |
-| **Riptide** | −40% cooldowns | Each Light Art cast costs 3% of current HP |
-
-#### ❄ Orcs: Frostpeak (Frost)
-Attack, Block, life steal, Freeze, toughness.
-
-| Waystone | Effect |
-|---|---|
-| **Cairn Stones** | +15% max HP, +10% Defense |
-| **Shield Wall** | +10% Block; blocking Chills the attacker |
-| **Seventy Winters** | +20% Frost damage, Freeze lasts 1 s longer |
-| **Not Today** | Once per stage, a lethal hit leaves you at 1 HP |
-
-| Landmark | Benefit | Drawback |
-|---|---|---|
-| **Hold the Gate** | +30% Block; every block heals 3% HP and deals Frost damage back | Can't Dodge; −20% attack speed |
-| **Last Stand** | Below 50% HP: +60% Attack and +15% life steal | You can't be healed above 50% HP |
-
-#### ♦ Dwarves: Ember Mines (Ember)
-Heavy hits, Burn, Defense, gear.
-
-| Waystone | Effect |
-|---|---|
-| **Riveted** | +20% Defense |
-| **Bellows** | +1 max Burn stack, Burn deals +15% damage |
-| **Master's Mark** | +10% to all stats on equipped Epic or better gear |
-| **Hammer Rhythm** | Every 4th basic attack stuns for 0.5 s |
-
-| Landmark | Benefit | Drawback |
-|---|---|---|
-| **Heavy Hand** | Hits deal 80% more damage and always stun | −35% attack speed; attack-speed bonuses don't apply |
-| **Book of Grudges** | Each hit you take adds a Grudge: +2% damage (max 50 stacks), cleared when the stage ends | You take 15% more damage |
-
-#### ★ Elves: Sylvanreach (Star)
-Crit, attack speed, delayed runes, glass cannon.
-
-| Waystone | Effect |
-|---|---|
-| **Silver Leaf** | +10% crit chance |
-| **Long Memory** | +40% crit damage |
-| **Moth Light** | +15% attack speed |
-| **Living Script** | Crits apply Mark |
-
-| Landmark | Benefit | Drawback |
-|---|---|---|
-| **Starfall** | Crits deal triple damage | Non-crits deal half damage |
-| **Silver Script** | Light Arts become runes that strike 1.5 s later for 120% more damage | Delay: runes can miss enemies that already died (wasted on weak waves) |
-
-### Ring roads (hybrids)
-
-| Road | Between | Opens | Hybrid Waystone |
+| Tier | Node | Ranks | Effect (at max) |
 |---|---|---|---|
-| **Fence Line** | Humans ↔ Beastkin | Arc 2 (feud ends) | **Fifty Steps**: +10% Dodge, +10% gold |
-| **Saltmere Docks** | Merfolk ↔ Humans | Arc 3 (feud ends) | **Soup Bread**: each Light Art cast heals 1% HP |
-| **Frozen Coast** | Orcs ↔ Merfolk | Arc 4 (no feud) | **Ice Floe**: Floe reactions deal +50% damage |
-| **North Tunnels** | Dwarves ↔ Orcs | Arc 5 (feud ends) | **Two Hands Made It**: Crack reactions deal +80% damage |
-| **Old Grove** | Beastkin ↔ Elves | Arc 7 (no feud) | **Silver Seed**: Hunt reactions; Wisps can crit |
-| **Poisoned Roots** | Elves ↔ Dwarves | Arc 8 (feud ends) | **A Good Trowel**: crits apply Burn |
+| I | Bowstring | 5 | +25% bow damage |
+| I | Light Feet | 3 | +9% Dodge |
+| I | **Piercing Shot** (Art) | 1 | Arrow that passes through every enemy in a line |
+| I | Steady Aim | 3 | +9% crit chance |
+| II | **Volley** (Art) | 1 | 5 arrows in a fan |
+| II | Quick Draw | 4 | +20% attack speed |
+| II | *Notable:* **Silver Fletching** | 1 | Crits apply Mark |
+| II | *Notable:* **Rooftop Drill** | 1 | +30% damage to enemies at the back of a wave |
+| III | **Marking Arrow** (Art) | 1 | Marks every enemy hit; Marked enemies take +20% crit damage |
+| III | Keen Eye | 5 | +50% crit damage |
+| III | *Notable:* **Never Miss** | 1 | Arrows can't be dodged; +10% hit damage |
+| III | *Notable:* **Light Quiver** | 1 | Every 5th arrow is a free Piercing Shot |
+| III | Wind Reader | 3 | +15% projectile speed and +1 projectile on Volley |
+| Mastery | **Sharpshooter** | 5 | Crits deal **triple** damage; non-crits deal half |
+| Mastery | **Windrunner** | 5 | +50% attack speed; arrows chain to 1 more enemy; −20% crit damage |
 
-### Respec and loadouts (casual-friendly)
-- **Unlight one lamp:** small gold cost (refund at any time).
-- **Full reset:** gold cost that scales with level; **free once after every Rekindle** and free whenever a new region opens.
-- **Loadouts:** save a full build (Lantern Road + Light Arts + Lenses + gear + Wisps + Oath) and switch in one tap. **3 loadouts free** (unlocked at Arcs 2, 4 and 6).
-- **Vigil loadout:** choose the loadout that fights **the Vigil** (the idle wave ladder, see [`overworld.md`](overworld.md#5-the-vigil-idle-layer)), in the background and while the app is closed. The intended pattern is a **"push" build for exploring and story battles, a "farm" build for the Vigil**, a build decision that only an idle game has.
+*(Tier points add up to 50 with Mastery maxed. Exact layout is for the tree pass.)*
+
+### Every class at a glance
+
+| Class | Arts (I / II / III) | Key notables | Mastery A | Mastery B |
+|---|---|---|---|---|
+| **Knight** | Shield Bash · Sweeping Cut · Rally Banner (aura: +Defense) | *Guard Drill* (+Block), *Hold the Line* (Block heals 2% HP), *Second Wind* (Resolve revives at full HP) | **Bulwark**: −25% damage taken, blocks reflect damage; −15% attack speed | **Lantern Knight**: hits add Light damage, Resolve revives with a blast of light |
+| **Breaker** | Cleave · Ground Slam (Frost, Chill) · War Cry | *Heavy Hand* (every hit stuns briefly), *Not Today* (survive a lethal hit once per battle), *Seventy Winters* (+Freeze duration) | **Unstoppable**: hits deal 80% more damage and always stun; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
+| **Assassin** | Fox Step (dash through) · Rend Flurry · Lantern Smoke (Dazzle, +Dodge) | *Thick Fur* (+Dodge), *Scent of Blood* (+Rend damage), *Low Stance* (+crit after dodging) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
+| **Archer** | Piercing Shot · Volley · Marking Arrow | *Silver Fletching*, *Never Miss*, *Light Quiver* | **Sharpshooter** | **Windrunner** |
+| **Mage** | Riptide Lance · Tide Song (aura, Soak) · Frost Nova | *Undertow* (+damage to Soaked), *Off-Key Chorus* (multi-hit refunds cooldown), *Sea Glass* (+1 Lens socket) | **Tidecaller**: Light Arts deal 100% more damage; basic attacks deal none | **Elementalist**: reactions deal +60%; each element cast boosts the next different one by 20% |
+| **Artificer** | Bellows Bomb (Ember area) · Ballista Turret · Clockwork Hound | *Riveted* (constructs +HP), *Bellows* (+Burn), *Master's Mark* (+stats on Epic+ gear) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: gear affixes +25%; Kara's forge results doubled; hits apply Burn |
 
 ---
 
-## 5. Light Arts (skills)
+## 5. Class affinity: how race Trust shapes builds
 
-Lio auto-casts up to **4 Light Arts** on cooldown, in addition to his basic attack.
+Each class gets an **affinity bonus** from its two races. It scales with that race's Trust tier (the same scale as companion passives: Friendly 40%, Trusted 60%, Devoted 80%, Allied 100%). The minor race gives about half as much.
+
+| Class | Major race: bonus at Allied | Minor race: bonus at Allied | **Affinity Art** (major race at Trusted) |
+|---|---|---|---|
+| **Knight** | Humans: +25% Defense, +1 Resolve | Dwarves: +15% Block | **Wickhaven Stand**: Lio plants his shield; 3 s of total Block, then a light blast. *Taught by Wren.* |
+| **Breaker** | Orcs: +30% two-handed damage, +10% life steal below 50% HP | Beastkin: +15% max HP | **Avalanche Swing**: huge Frost swing that Freezes everything hit. *Taught by Thorga.* |
+| **Assassin** | Beastkin: +15% Dodge, +30% Rend damage | Elves: +10% crit chance | **Pack Hunt**: three spirit foxes dash through, executing enemies under 15% HP. *Taught by Ashfang.* |
+| **Archer** | Elves: +15% crit chance, +40% crit damage | Humans: +10% attack speed | **Starfall Volley**: a rain of silver arrows; every crit spawns another arrow. *Taught by Ithiel.* |
+| **Mage** | Merfolk: +25% skill damage, −15% cooldowns | Orcs: +20% Frost damage | **Great Wave**: a wave Soaks the whole field; always double-casts. *Taught by Teacher Maris.* |
+| **Artificer** | Dwarves: +30% construct damage, +1 construct limit | Merfolk: −15% construct cooldowns | **Forge Golem**: summons a small Forge Warden for 15 s. *Taught by Kara.* |
+
+**Affinity Arts** are learned through a short mentor quest when the major race reaches **Trusted (60)**. They're the strongest Art each class gets.
+
+### Timing (show, don't tell)
+Races join at different points in the story, so each class has a different rhythm. That's intended and is part of why replays feel different.
+
+| Class | Early help | Big payoff |
+|---|---|---|
+| Knight | Humans from Arc 1 | Steady all game |
+| Breaker | Beastkin (Arc 2) | Orcs, Arc 4 |
+| Assassin | Beastkin (Arc 2) | Elves join late as a bonus |
+| Archer | Humans from Arc 1 | **Late bloomer:** Elves in Arc 8, then Starfall Volley |
+| Mage | Merfolk (Arc 3) | Orcs (Arc 4) add Frost |
+| Artificer | Merfolk (Arc 3) | Dwarves, Arc 5 |
+
+Race gear naturally fits the classes too: Elf gear (+crit, +attack speed) for Archers, Orc gear (+Attack, low-HP life steal) for Breakers, Merfolk gear (+skill damage, −cooldowns) for Mages, and so on. Concord and Discord rules still apply (see [`races-gear-trust.md`](races-gear-trust.md)).
+
+---
+
+## 6. Dual-class titles
+
+When **both** paths reach Mastery, Lio earns a **title** with an always-on bonus. Fifteen pairs, fifteen titles: a reason to replay.
+
+| Pair | Title | Bonus |
+|---|---|---|
+| Knight + Breaker | **Juggernaut** | Blocking charges your next heavy hit: +50% damage |
+| Knight + Assassin | **Duelist** | After a block, your next strike always crits |
+| Knight + Archer | **Warden** | +15% Block; arrows apply Dazzle |
+| Knight + Mage | **Paladin** | Light Arts heal 2% HP; +20% Light damage |
+| Knight + Artificer | **Siege Knight** | Constructs draw enemy attacks; +5% Defense per construct |
+| Breaker + Assassin | **Reaver** | Heavy-hit crits apply 3 Rend |
+| Breaker + Archer | **Ironbow** | Arrows stun for 0.3 s |
+| Breaker + Mage | **Battlemage** | Each Light Art cast gives +10% Attack for 5 s (stacks 3×) |
+| Breaker + Artificer | **Demolisher** | Crack reactions spread to nearby enemies |
+| Assassin + Archer | **Stalker** | Marks also apply Rend; Hunt reactions +50% |
+| Assassin + Mage | **Spellblade** | Light Arts deal +5% per Rend stack on the target |
+| Assassin + Artificer | **Saboteur** | Every dodge drops a Bellows Bomb |
+| Archer + Mage | **Starweaver** | Arrows apply Soak; Tide spells apply Mark |
+| Archer + Artificer | **Bolt Marshal** | Constructs use your crit chance and crit damage |
+| Mage + Artificer | **Runesmith** | Constructs cast your last Light Art at 30% damage |
+
+**Aldric** (Memory mode) is a fixed **Juggernaut**: Knight + Breaker, Bulwark + Unstoppable, plus his own *Carry It Alone* (+100% damage, +50% HP; companions, Concord and Wisps disabled). It shows the player what a finished build looks like, and why he still lost.
+
+### Hall of Keepers (across saves)
+A local record of every finished save: class pair, title, Masteries, final Power. Collecting titles unlocks **cosmetics only** (class outfits, portrait frames, a title banner). **No power carries between saves.**
+
+---
+
+## 7. Light Arts
+
+Lio auto-casts up to **4 Light Arts**, plus his basic attack.
 
 | Slot | Unlocks at rank |
 |---|---|
-| 1 | Spark (Arc 2, Ch 5: Flare Slash) |
+| 1 | Spark (Arc 2, Ch 5) |
 | 2 | Flame (Arc 3) |
 | 3 | Blaze (Arc 4) |
 | 4 | Torch (Arc 5) |
 
-Light Arts are learned through the story and from **Art Pages** (Lantern Reveal, Rifts). Duplicate pages level them up (max level 30).
+- **Class Arts** (3 per class from the tree + 1 Affinity Art) need that class's weapon equipped.
+- **Story Arts** work with any weapon and change shape to match it:
 
-### Tags
-**Strike** (melee) · **Projectile** · **Area** · **Aura** (always on) · **Summon** · **Rune** (delayed)
+| Story Art | Learned | Effect |
+|---|---|---|
+| **Flare Slash** | Ch 5 | A gold arc (a sweep for melee, a flare arrow for the bow, a light bolt for staff and crossbow) |
+| **Dawnbreaker Cut** | Arc 4 (journal page, after the black knight duel) | Huge arc of light; the move Lio answers Aldric with in Ch 27 |
+| **Beacon** | Arc 8 | Aura: +10% damage and regen |
 
-### Launch list
-
-| Light Art | Element | Tags | Learned | Notes |
-|---|---|---|---|---|
-| **Flare Slash** | Light | Strike, Area | Ch 5 (Mirror Knight) | Gold arc in front of Lio. The starter. |
-| **Bramble Snare** | Wild | Area | Arc 2 (Beastkin quest) | Roots enemies, applies Rend |
-| **Wisp Swarm** | Light | Summon | Arc 3 (Wisps unlock) | Summons 3 temporary Wisps for 8 s |
-| **Tide Song** | Tide | Aura, Area | Arc 3 (Coralie) | Pulses every 2 s, Soaks everything nearby |
-| **Riptide Lance** | Tide | Projectile | Arc 3 (Lantern Reveal) | Chains between 3 enemies |
-| **Shield Bash** | Frost | Strike | Arc 4 (Thorga) | Stuns, applies 2 Chill; +Block for 3 s |
-| **Avalanche** | Frost | Area | Arc 4 (Lantern Reveal) | Big slam, slow cooldown |
-| **Forge Hammer** | Ember | Strike | Arc 5 (Kara) | One heavy hit, stuns, applies 3 Burn |
-| **Cinder Rain** | Ember | Area | Arc 5 (Lantern Reveal) | Burning ground for 4 s |
-| **Star Rune** | Star | Rune, Area | Arc 7 (Ithiel) | Delayed blast, applies Mark |
-| **Silver Volley** | Star | Projectile | Arc 8 (Lantern Reveal) | 5 arrows of light, high crit |
-| **Dawnbreaker Cut** | Light | Strike, Area | Arc 4 (journal page, after the Black Knight duel) | Huge arc of light. The black knight's move; Lio uses it to answer him in Ch 27. |
-| **Beacon** | Light | Aura | Arc 8 (rank Beacon) | +10% damage and regen while active; glowing ring under Lio |
+Light Arts level up with **Art Pages** (Lantern Reveal, the Vigil, chests), max level 30.
 
 ---
 
-## 6. Lenses (support gems)
+## 8. Elements, reactions, Lenses, Wisps
 
-**Lenses** are panes of colored sea glass set into a Light Art. Merfolk glassmakers make them, so they unlock in **Arc 3** (Sal sells the first one through the gate window, and Coralie explains them).
+### Six elements (one per Beacon)
+| Element | Race | Color | Ailment |
+|---|---|---|---|
+| **Light** | Humans | Gold | **Dazzle**: enemy misses more, takes +10% Light damage |
+| **Wild** | Beastkin | Hearth orange | **Rend**: bleed, stacks to 5 |
+| **Tide** | Merfolk | Sea teal | **Soak**: slowed 20%, sets up reactions |
+| **Frost** | Orcs | Ice blue | **Chill → Freeze** at 5 stacks |
+| **Ember** | Dwarves | Ember red | **Burn**: stacks to 10 |
+| **Star** | Elves | Silver | **Mark**: next crit +100% crit damage |
 
-**Sockets per Light Art:** 1 at level 1, 2 at level 10, 3 at level 20. The Merfolk Waystone **Sea Glass** adds +1 on one Art.
+### Reactions
+| Reaction | Trigger | Effect |
+|---|---|---|
+| **Crack** | Ember hits a Frozen enemy | +150% hit damage, consumes Freeze |
+| **Floe** | Frost hits a Soaked enemy | Freezes at 2 Chill stacks instead of 5 |
+| **Steam** | Ember + Soak | Area cloud that Dazzles |
+| **Hunt** | Wild hits a Marked enemy | Rend can crit |
+| **Prism** | 3+ elements on one enemy within 5 s | +25% damage taken for 5 s |
 
-Lenses drop from Lantern Reveal and Rifts in rarity tiers (stronger effect at higher rarity). Lens effects are **more** multipliers (§2).
+Dual-class builds are how most players reach reactions: a Mage/Artificer gets Floe and Crack; an Assassin/Archer gets Hunt.
 
-### Launch list
+**Boss weaknesses:** each boss shows one weak (+30%) and one resisted (−30%) element. The weakness is always one the player can already use.
+
+### Lenses (Arc 3)
+Sea-glass panes set into a Light Art. 1 socket at Art level 1, 2 at 10, 3 at 20.
 
 | Lens | Effect |
 |---|---|
 | **Split** | +2 projectiles / targets; 30% less damage |
-| **Echo** | Repeats the skill 0.5 s later at 60% damage |
-| **Widen** | +40% area |
-| **Focus** | 40% more damage to a single target; −30% area |
-| **Haste** | −25% cooldown; 15% less damage |
-| **Patience** | 60% more damage; +50% cooldown |
-| **Hunger** | 5% of damage dealt heals Lio |
-| **Chain** | Hits bounce to 2 more enemies |
-| **Shatter** | Frozen enemies killed by this skill explode |
-| **Wisp-bond** | Kills with this skill summon a temporary Wisp |
-| **Retort** | Casts this skill automatically when Lio is hit hard (>10% HP); no cooldown, max once per 2 s |
-| **Last Light** | Casts this skill when Resolve triggers, with 200% more damage |
-| **Light / Wild / Tide / Frost / Ember / Star Glass** (6) | Converts 60% of the skill's damage to that element and adds its ailment. **The skill's visual changes color.** |
+| **Echo** | Repeats 0.5 s later at 60% |
+| **Widen** / **Focus** | +40% area / 40% more single-target damage |
+| **Haste** / **Patience** | −25% cooldown, 15% less damage / 60% more damage, +50% cooldown |
+| **Hunger** | 5% of damage heals Lio |
+| **Chain** | Bounces to 2 more enemies |
+| **Shatter** | Frozen enemies killed by it explode |
+| **Retort** | Auto-casts when Lio takes a big hit |
+| **Last Light** | Auto-casts with 200% more damage when Resolve triggers |
+| **Element Glass** (6) | Converts 60% of damage to that element, adds its ailment, changes the Art's color |
 
-Element Glass is how one skill serves many builds: Flare Slash with Frost Glass becomes an ice-blue slash that Chills.
+### Wisps (Arc 3)
+Small light spirits that orbit Lio and attack on their own. 3 slots; each Wisp has an element and a trait. They work with every class (Artificers and Mages scale them best through Spirit).
 
 ---
 
-## 7. Wisps
+## 9. Gear for builds
 
-Wisps (Arc 3) are small light spirits that orbit Lio and attack on their own.
-- **Slots:** 3 (Shepherd Landmark +2; Lorekeeper Oath +1).
-- **Each Wisp has an element** (rescued from that race's region) and one trait (e.g. *Tide Wisp: its hits Soak*).
-- Wisp power scales with **Spirit**, Wisp power bonuses, Bramble's passive and Beastkin gear.
-- Wisps make summoner builds possible and help any build trigger reactions (a Tide Wisp Soaks for a frost build's Floe).
+Race gear rules stay as in [`races-gear-trust.md`](races-gear-trust.md). Builds add:
 
----
+- **Weapon types per class:** sword + shield, two-handed axe/maul, twin daggers, bow, staff, crossbow. Every race makes every weapon type (an Elf bow, an Orc bow, a Dwarf bow...), each with its race bonus and drawback.
+- **Affixes:** Common 0 · Uncommon 1 · Rare 2 · Epic 3 · Legendary 4 · Mythic 4 + a Mythic-only affix. Pool includes class-tagged affixes (+bow damage, +construct limit, +Block...).
+- **Kara's forge (Arc 5):** Reforge (reroll one affix) · Seal (lock one) · Temper (raise a tier) · Salvage.
+- **"Equip best"** follows the active loadout's class.
 
-## 8. Gear for builds
+### Loadouts
+Each save has **two class loadouts** (one per path: weapon, gear, Arts, Lenses, Wisps) and one of them is the **Vigil loadout**, which fights the idle Vigil in the background and offline. A common pattern: explore with one class, let the other farm the Vigil.
 
-Race gear rules stay as in [`races-gear-trust.md`](races-gear-trust.md) (race bonus + drawback, Discord, Concord). Builds add **affixes**, **uniques** and **crafting** on top.
+### Firstlight (Ch 14)
+Kara and Thorga forge **Firstlight** in the shape of Lio's **first class's weapon** (a sword and shield, a maul, twin daggers, a bow, a staff or a crossbow), always with a blue frost-iron core and a gold edge. *"His was heavier."* works for all of them.
 
-### Affixes
-| Rarity | Random affixes |
-|---|---|
-| Common | 0 |
-| Uncommon | 1 |
-| Rare | 2 |
-| Epic | 3 |
-| Legendary | 4 |
-| Mythic | 4 + one Mythic-only affix |
-
-Affix pool examples: +% element damage · +1 level to all Strike/Area/Projectile Arts · +ailment duration · +Wisp power · +attribute · +crit · +Block · +reaction damage · +Lens effect · +Resolve.
-
-**"Equip best"** follows the active loadout's priorities (e.g. "Frost, Block, HP") so casual players aren't punished by builds.
-
-### Kara's forge (Arc 5)
-| Action | Effect | Cost |
-|---|---|---|
-| **Reforge** | Reroll one chosen affix | Embers (forge material) |
-| **Seal** | Lock one affix so Reforge can't touch it | Rare material |
-| **Temper** | Raise one affix's tier | Embers + gold |
-| **Salvage** | Break an item into materials | — |
-
-Kara's passive (−20% upgrade cost) and Allied perk (double upgrades) make the Dwarves the crafter's race.
-
-### Uniques (build-enablers)
-Named items with fixed stats and one rule-breaking effect. Many come from the story's world.
-
-| Unique | Slot | Effect | Where |
+### Uniques (examples)
+| Unique | Class | Effect | Where |
 |---|---|---|---|
-| **Hollis's Chain of Office** | Amulet | +60% gold and XP. You can't crit. | Human quest |
-| **Old Grumbles' Nightcap** | Helm | +30% offline earnings; −10% attack speed while the app is open | Frostpeak Rifts |
-| **Bramble's Spare Staff** | Weapon | Wisps use your crit chance and crit damage | Beastkin Allied recipe |
-| **Coralie's Lost Circlet** | Helm | +15% chance for Light Arts to cast twice | Merfolk Allied recipe |
-| **Thorga's First Shield** | Charm | Block chance is doubled. Attack speed can't exceed 1 attack per second. | Orc Allied recipe |
-| **Kara's Practice Hammer** | Weapon | Ember hits always stun; stuns last twice as long | Dwarf Allied recipe |
-| **Ithiel's Quill** | Ring | Star Runes also cast your Light Art in slot 1 | Elf Allied recipe |
-| **Sal's Gate Window** | Charm | +1 Concord tier (counts as one more distinct race) | Saltmere Rifts |
-| **Aldric's Greatsword, Reforged** | Weapon | +25% damage per companion at Allied. **Can't be equipped with 0 Allied companions.** | Post-game: Kara and Thorga reforge it lighter, together |
-
-The Greatsword closes the loop from Arc 5 (*"Requires: one person who refuses help"*): after the ending, the same sword only works if you've let people help.
-
----
-
-## 9. Oaths (specializations)
-
-At rank **Blaze (Arc 4)**, Lio can swear an **Oath** to one companion's way of fighting. Each Oath has a small tree of 8 nodes; Lio earns up to **8 Oath points** from **Oath Trials** (a Rift trial per race, one point per floor milestone).
-
-- **Unlock:** an Oath opens when its companion reaches **Trusted (60)**. This gives Trust a direct build reward.
-- **Switching:** free while not in a stage; Oath points don't need to be re-earned.
-- **Only one Oath active** at a time, until the post-game Keeper's Oath.
-
-| Oath | Companion | Fantasy | Signature nodes (examples) |
-|---|---|---|---|
-| **Warden** | Wren | Guard, Resolve, Block | *Back to Back*: +1 Resolve per stage · *Sergeant's Stripe*: +20% damage for 5 s after blocking |
-| **Lorekeeper** | Bramble | Wisps, patience | *Garden Shell*: +1 Wisp slot · *Very Slow Blink*: Wisps deal +5% per second in a fight |
-| **Tidesinger** | Coralie | Light Arts, songs | *Encore*: double-cast chance +10% · *Off-Key*: Auras also apply Soak |
-| **Shieldbearer** | Thorga | Block, Frost, retaliation | *CLANG*: blocks reflect 50% of the hit as Frost · *Not Today, Again*: Not Today works twice per stage |
-| **Forgeheart** | Kara | Heavy hits, gear | *Tempered*: gear affixes +15% · *Two Hands*: Crack reactions also apply 3 Burn |
-| **Runescribe** | Ithiel | Crit, runes | *Inked*: runes apply 2 Marks · *Long Memory*: crit damage +60% vs Marked |
-| **Keeper** *(post-game)* | All six | Concord | Unlocks when all six races are **Allied**: choose **one** node from **each** of the other six Oaths |
+| **Hollis's Chain of Office** | Any | +60% gold and XP; you can't crit | Human quest |
+| **Thorga's First Shield** | Knight | Block chance doubled; max 1 attack per second | Orc Allied recipe |
+| **Kara's Practice Hammer** | Breaker | Hits always stun; stuns last twice as long | Dwarf Allied recipe |
+| **Ashfang's Fang** | Assassin | Rend stacks to 8; Rend kills heal 3% HP | Beastkin quest |
+| **Ithiel's Quill-Bow** | Archer | Marking Arrow fires twice | Elf Allied recipe |
+| **Coralie's Lost Circlet** | Mage | +15% chance for Light Arts to cast twice | Merfolk Allied recipe |
+| **Bramble's Spare Staff** | Mage | Wisps use your crit chance and crit damage | Beastkin Allied recipe |
+| **Sal's Barrel Valve** | Artificer | Constructs apply Soak | Saltmere quest |
+| **Old Grumbles' Nightcap** | Any | +30% Vigil earnings; −10% attack speed while exploring | Frostpeak secret |
+| **Aldric's Greatsword, Reforged** | Breaker | +25% damage per Allied companion; can't be equipped with none | Post-game |
 
 ---
 
-## 10. Example builds
+## 10. Example builds (one save each)
 
-Each row is a real, distinct playstyle made only from the systems above.
-
-| Build | Core pieces | Plays like | Best for | From |
+| Save | First path → Second path | Masteries | Title | Plays like |
 |---|---|---|---|---|
-| **Lanternblade** | Humans region · Flare Slash + Echo · Dawnbreaker Cut · Second Wind | Balanced Light melee, revives | Everything, beginners | Arc 2 |
-| **The Long Watch** | Long Watch Landmark · Hollis's Chain · Sweeper's Broom · Vigil loadout | Kills slowly, earns a lot | **Offline farming only** | Arc 2 |
-| **Wisp Shepherd** | Shepherd · Lorekeeper Oath · Wisp Swarm + Wisp-bond · Beastkin gear · Bramble's Staff | A cloud of Wisps does the work | Safe offline pushing | Arc 4 |
-| **Tidesinger** | High Tide · Tidesinger Oath · Tide Song + Riptide Lance (Chain, Echo) · Coralie's Circlet | Pure caster, waves of water | Fast wave clear | Arc 4 |
-| **Frost Bulwark** | Hold the Gate · Shieldbearer Oath · Shield Bash + Retort · Thorga's First Shield | Barely attacks; enemies break on the shield | Hard bosses, safe | Arc 4 |
-| **Last Stand** | Last Stand · Thorga's passive (life steal below 30%) · Hunger Lens · Not Today | Lives on the edge, huge damage | High-risk pushing | Arc 4 |
-| **Two Hands** | North Tunnels · Avalanche + Shatter · Cinder Rain · Forgeheart Oath (Two Hands) | Freeze, then crack with fire | Bosses and waves | Arc 5 |
-| **Forge Breaker** | Heavy Hand · Forge Hammer + Patience + Focus · Kara's Practice Hammer | One giant stunning hit every few seconds | Bosses | Arc 5 |
-| **Starfall Duelist** | Starfall · Silver Volley + Split · Living Script · Elf gear (−HP) | Glass cannon, every hit a crit | Fast pushing, fragile | Arc 8 |
-| **Concord Keeper** | Concord Road · Prism reactions via Element Glass · Concord Set gear · Sal's Gate Window · Keeper's Oath | A bit of everything, every color at once | Best overall endgame | Post-game |
+| **The Paladin** | Knight → Mage | Lantern Knight + Elementalist | Paladin | Shield, light blasts, healing Arts. Safe, good first run. |
+| **The Stalker** | Assassin → Archer | Hunter + Sharpshooter | Stalker | Marks and bleeds; enemies melt. Fragile until the elves join. |
+| **The Juggernaut** | Breaker → Knight | Unstoppable + Bulwark | Juggernaut | Aldric's build: slow, unkillable, giant hits. |
+| **The Runesmith** | Artificer → Mage | Siegewright + Tidecaller | Runesmith | A small army of constructs casting spells. Lio barely swings. |
+| **The Reaver** | Breaker → Assassin | Last Stand + Bladedancer | Reaver | Lives on low HP, dodges, counters. High risk. |
+| **The Starweaver** | Mage → Archer | Elementalist + Windrunner | Starweaver | Arrows and waves trading Soak and Mark; reaction engine. |
 
 **Balance targets**
-- A Landmark build should be **+40–60% stronger in its niche** and **−20–30% weaker outside it**.
-- A complete **Concord** build should be ~**10–15% stronger overall** than any single-race build at endgame, but less spiky. Mixing should win in the long run, never by a mile.
-- At least **6 viable builds at launch** (Arcs 1–5) and **10+ by Arc 9**.
-
-### Aldric's build (Memory mode)
-Aldric uses the same systems with the story's limits:
-- Only the **Humans region** of the Lantern Road; other regions show *"No one offered."*
-- His own Landmark, **Carry It Alone**: +100% damage and +50% HP; companion passives, Concord and Wisps are disabled.
-- After the ending, Memory-mode Aldric gets the full map (*"Everyone offered."*), and **Carry It Alone** can be turned off.
-
-It's strong on paper and great for short Memory challenges, but the math makes the point: a full Concord build outscales it.
+- Every **single class** must be able to finish the story on its own (the second path only opens in Arc 4).
+- Every **pair** should clear all story content. Some pairs are easier than others; none should be required.
+- Masteries: **+40–60% in their niche**, weaker outside it.
 
 ---
 
-## 11. Casual-friendly UX
+## 11. UX for casual players
 
 | Feature | What it does |
 |---|---|
-| **Flick's Picks** | Preset builds (the table above). Pick one and Kindling, Arts and Lenses are **auto-allocated** as you level. Players can leave the preset at any time. |
-| **Auto-light** | One tap spends all Kindling along the preset's path. |
-| **Build card** | One screen: element ring, DPS, Toughness, and tags like *Push / Boss / Farm / Offline*. |
-| **Training Yard** | Wren's practice post in Wickhaven. Test DPS against any defeated boss's shadow, no risk. |
-| **Breakdown panel** | Optional full math (increased vs more) for theorycrafters. |
-| **Visible builds** | Element colors, Lens effects, Wisp swarms and Landmark auras all show on Lio's sprite in battle. |
-| **New-region nudge** | When a region opens, Flick suggests one Waystone to try (free reset that day). |
+| **Path preview** | Before choosing a path: a short battle demo of that class and Flick's one-line pitch (*"Bow. Stand at the back. Very sensible. Very boring. I love it."*). |
+| **Flick's Picks** | Per class, a suggested route through the path. One tap pencils it in. |
+| **Pencil, then ink** | Points stay movable until the next lantern-post save. |
+| **Training Yard** | Test pencilled points against any defeated boss. |
+| **Build card** | One screen: classes, title, Power, DPS, Toughness, elements, best use. |
+| **Visible builds** | Weapon, stance, element colors, constructs and Wisps all show in battle. |
 
-### UI sketch: the Lantern Road
+### UI sketch
 
 ```
 ┌──────────────────────────────────┐
-│  THE LANTERN ROAD    Kindling: 4 │
-│                                  │
-│          ★ · · ◆ · ·             │
-│      ✦ ·/          \· ♦          │
-│      · ·    ☀ ◉ ☀    · ·         │
-│      ☀ ·\    (you)  /· ❄         │
-│          · · ◆ · · ≈             │
-│                                  │
-│  ◉ Landmark  ◆ Waystone  · Lamp  │
+│  SKILL TREE        Points: 3 ✎   │  ✎ = pencilled
+│  Path 1: ARCHER  ████████░░ 38/50│
+│  Path 2: MAGE    ███░░░░░░░ 14/50│
+│  Hearth          ██████░░░░ 18/27│
 ├──────────────────────────────────┤
-│ [Flick's Picks] [Auto-light]     │
-│ [Loadout 1 ▾]   [Reset]          │
+│   [ Silver Fletching ✓ ]         │
+│        │                         │
+│   [ Keen Eye 3/5 ✎ ]──[ Never ]  │
+│        │                         │
+│   [ MASTERY: Sharpshooter | Wind ]│
+├──────────────────────────────────┤
+│ Elf Trust: Trusted → Starfall    │
+│ Volley ready to learn (Ithiel)   │
+│ [Training Yard] [Flick's Picks]  │
 └──────────────────────────────────┘
 ```
-Pinch to zoom; tap a lamp to see its effect and the path to it.
 
 ---
 
-## 12. Unlock order by arc
+## 12. Unlock order
 
-| Arc | Build features unlocked |
+| Arc | Build features |
 |---|---|
-| 1 | Training, hero level, Lantern Road (center + Humans region), gear with race bonus/drawback |
-| 2 | Light Arts (slot 1), Beastkin region, Fence Line road, Loadout 1, Flick's Picks |
-| 3 | **Lenses**, Wisps, Merfolk region, Saltmere Docks road, Art slot 2 |
-| 4 | Orc region, Frozen Coast road, **Oaths**, Art slot 3, Loadout 2, Rekindle |
-| 5 | Dwarf region, North Tunnels road, **Kara's forge** (affix crafting), Art slot 4 |
-| 6 | Aldric's build (Memory mode), Loadout 3 |
-| 7 | Elf region, Old Grove road (then everything dims in Ch 20–21) |
-| 8 | Everything relights; Poisoned Roots road; Beacon Aura |
-| 9 + post-game | Keeper's Oath, Aldric's Greatsword (Reforged), full Aldric map, Night+ build challenges |
+| 1 | Hearth tree, Training, gear, the Vigil (Ch 3) |
+| 2 | **First Path** (Ch 5), Light Arts, cooking |
+| 3 | Lenses, Wisps, Art slot 2 |
+| 4 | **Second Path** (Ch 12, Rekindle), Art slot 3 |
+| 5 | Kara's forge, Firstlight, Art slot 4 |
+| 6 | Aldric's fixed Juggernaut build (Memory mode) |
+| 7–8 | Elf affinity (Archer and Assassin payoff), Beacon Art |
+| 9 + post-game | Dual-class titles completed, Hall of Keepers, Night+ |
 
 ---
 
 ## 13. Monetization rules for builds
 
-Builds are where players invest thought, so purchases must never make a choice for them.
-
-| Allowed | Not sold |
+| Allowed | Never sold |
 |---|---|
-| **Extra loadout slots** (beyond the 3 free) | Kindling, Oath points, Landmarks |
-| Lens and Art Page **bundles** (same items that drop for free) | Exclusive Lenses, Arts or uniques |
-| Forge material bundles | Respecs (always paid with gold) |
-| **Cosmetic Art effects** (new shapes for skill effects; the element **color** always stays, so builds stay readable) | Trust |
+| Lens, Art Page and forge material **bundles** (same items that drop for free) | Skill points, classes, Masteries, Affinity Arts |
+| **Class outfits** and **weapon skins** (element colors always stay readable) | Save slots (5, all free) |
+| VIP (24 h Vigil offline cap) | Trust |
+
+**Purchases across saves:** permanent purchases (VIP, outfits, skins) apply to **every save**. Consumable bundles are delivered to the save that bought them.
 
 ---
 
 ## Open questions
 
-- Is ~200 lamps the right size for mobile, or should Part 1 start with ~140 and grow in updates?
-- Should Night+ add **build-specific challenges** (e.g. "clear with a Wild-only build") for cosmetic rewards?
-- Should Aldric have his own separate hero level and Kindling, or share Lio's?
-- Do player-side elemental resistances add enough depth to be worth the complexity? (Not in v1.)
+- **Replay speed:** should a new save offer a "Legacy" option (skip seen cutscenes, +XP for each finished save, capped at +30%) to make replays less of a grind? It gives no tree power.
+- Is **5 save slots** the right number?
+- Six classes at launch, or start with four (Knight, Breaker, Archer, Mage) and add Assassin and Artificer in updates?

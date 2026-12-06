@@ -77,6 +77,8 @@ Early in the game mixing races is risky; by the end it is the strongest choice. 
 
 Each race has a **Trust** value from **0 to 100**. Lio raises it by completing quests for that race. Trust **never decreases**.
 
+Trust also powers **class affinity**: each class has a major and a minor race, and their Trust boosts that class (e.g. Elf Trust for the Archer). See [`hero-builds.md`](hero-builds.md#5-class-affinity-how-race-trust-shapes-builds).
+
 ### Tiers
 
 | Trust | Tier | Companion passive strength |

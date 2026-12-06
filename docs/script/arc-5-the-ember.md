@@ -14,7 +14,7 @@
 | Dwarves never forget a grudge | The **Book of Grudges** is a giant ledger on a pedestal; the entry about the orcs is underlined three times. |
 | Lio won't leave a friend behind | When the dwarves bar Thorga, the party literally **sits down outside the gate**. The stage doesn't advance until Kara comes out. |
 | Aldric carried too much | Aldric's old sword hangs in Kara's forge. In the item screen it's **too heavy to equip** ("Requires: one person who refuses help"). |
-| Two races, one blade | Lio's new sword *Firstlight* appears on his sprite with a blue (orc) core and gold (dwarf) edge. |
+| Two races, one blade | Lio's new weapon *Firstlight* (in the shape of his first class's weapon) appears on his sprite with a blue (orc) core and gold (dwarf) edge. |
 | The cliffhanger | Mae drops her teacup. **No explanation.** The statue's face is in shadow. |
 
 ---
@@ -107,10 +107,10 @@
 > **CINDER GOLEM**: *KLANG. KLANG. KLANG.*
 
 ### After the boss
-`[SHOW]` The lava cools from black to warm orange. The golem sits down by the anvil like a big, patient dog. Then — *clink* — Lio's old sword **snaps in half**.
+`[SHOW]` The lava cools from black to warm orange. The golem sits down by the anvil like a big, patient dog. Then — *clink* — Lio's old weapon **snaps in half**.
 
 > **LIO**: …Oh no.
-> **KARA**: A Keeper's blade needs frost-iron. Only orcs can smelt it.
+> **KARA**: A Keeper's weapon needs frost-iron. Only orcs can smelt it.
 
 `[SHOW]` Everyone turns to look at Thorga.
 
@@ -119,7 +119,7 @@
 
 ### Story scene — Firstlight *(mostly visual)*
 `[SHOW]` A wordless montage. Kara and Thorga arguing. Then hammering in turns. Then in rhythm. Sparks fly. Wren and Coralie fall asleep. Flick roasts a marshmallow. Thane Brokk peeks in, sees an orc and a dwarf at the same anvil, and quietly leaves.
-`[SHOW]` The finished sword: slim, blue-white steel core, gold edge. Lio's sprite updates with it.
+`[SHOW]` The finished weapon, in the shape of Lio's first class (sword and shield, maul, daggers, bow, staff or crossbow): blue-white frost-iron core, gold edge. Lio's sprite updates with it.
 
 > **KARA**: *Firstlight.* His was heavier.
 > **THORGA**: Yours is better.

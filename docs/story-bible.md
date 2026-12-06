@@ -63,7 +63,7 @@ Because the deal was kept secret, humans came to believe **one human hero saved 
 | **Sage Bramble** | Beastkin (tortoise) | 300-year-old mentor who also trained Aldric. Dry humor ("You're shorter than he was."). Knows more than he says. Companion. |
 | **Coralie** | Merfolk | Rebellious princess of the Coral Court who wants to see the surface. Companion. |
 | **Thorga** | Orc | Young shield-bearer, angry that her people were made scapegoats. Companion. |
-| **Kara** | Dwarf | Forgemistress who forged Aldric's sword long ago and now forges Lio's. Companion. |
+| **Kara** | Dwarf | Forgemistress who forged Aldric's sword long ago and now forges Lio's weapon. Companion. |
 | **Ithiel** | Elf | Archivist old enough to have known Aldric — and the one who **refused to help him**. Lives with that guilt. Companion. |
 | **The Unwritten Book** | — | The "Book of Evil." Its pages write themselves and grant power at a price. **Origin unknown** (Part 2). |
 
@@ -138,7 +138,7 @@ Each chapter = 10 stages, ending in a boss. Enemies and bosses are **cleansed**,
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 13 | Cinder Desert | Sandshade Scorpion | The dwarves refuse to work with an orc in the party. |
-| 14 | Ember Mines | Cinder Golem | Kara and Thorga forge Lio's sword together — dwarven skill and orc frost-iron, a first in centuries. |
+| 14 | Ember Mines | Cinder Golem | Kara and Thorga forge Lio's weapon, Firstlight, together — dwarven skill and orc frost-iron, a first in centuries. |
 | 15 | Ember Beacon | Magma Drake | **Five Beacons lit**; only the elves refuse. Lio returns to the Festival of Lanterns as a hero. **Cliffhanger:** Grandma Mae goes pale when Lio describes the knight. |
 
 ### Arc 6 — Echoes (70 years ago, the Drowned City of Concord)
@@ -188,7 +188,7 @@ Open questions for Part 2: Who wrote the Book? Why is it writing about Lio? What
 | Comic panels (3–4) | Chapter openings and endings |
 | Boss intro / outro lines | Every boss (1–2 lines each) |
 | Village dialogue | Walk-up NPC lines in the overworld; townsfolk and settled race NPCs change lines after each chapter |
-| In-world cutscenes | Story scenes play on the map with overworld sprites (see [`systems/overworld.md`](systems/overworld.md#10-how-the-script-maps-to-the-overworld)) |
+| In-world cutscenes | Story scenes play on the map with overworld sprites (see [`systems/overworld.md`](systems/overworld.md#12-how-the-script-maps-to-the-overworld)) |
 | **Torn journal pages** | Collectibles hidden in the overworld (many behind later field abilities) and from Lantern Reveal; dedicated collectors can piece together the twist before Arc 6 |
 | Race quest dialogue | Short scenes as Trust grows (see systems doc) |
 | Local notifications | Flick's messages, e.g. *"The lantern's full of oil. Just saying. I'm not bored. I'm very bored."* |
