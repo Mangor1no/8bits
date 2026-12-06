@@ -35,7 +35,7 @@ class Char:
     def __init__(self, name, pal, slots, head_front, head_side, head_back, torso_front, torso_side,
                  torso_back, collar=3, offhand=None, blade=0, boots=3, weapon=None, back_item=None,
                  height=0, front_outline=False, magic=None, extras=None, fore=None,
-                 reach=None, spell=None):
+                 reach=None, spell=None, bare_cast=False):
         self.name = name
         self.pal = pal                      # head letters (hero3 letters) and the front torso slots
         self.slots = slots                  # outfit slots for the side and back views
@@ -54,6 +54,7 @@ class Char:
         self.fore = fore                    # forearm colour (bracers, soot, bare skin), or None
         self.reach = reach                  # casters: weapon length past the hand (where magic starts)
         self.spell = spell                  # casters: f(canvas, view, pose, char) spell effect
+        self.bare_cast = bare_cast          # casts from the bare hand (hidden from behind)
 
     def offhand(self, c, view, hand, p):
         if self._offhand:
@@ -1134,7 +1135,7 @@ def _ithiel():
     pal.update({k: v for k, v in slots.items() if k in 'TtuDCL'})
     pal['Y'] = slots['l']
     return _char('Ithiel', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
-                 extras=ithiel_extras, reach=2, spell=light_rune, weapon=casting_hand, offhand=tome, height=3,
+                 extras=ithiel_extras, reach=2, spell=light_rune, weapon=casting_hand, offhand=tome, bare_cast=True, height=3,
                  magic=('#FFFFFF', '#FFF2C0', '#E6F0FF', '#C9D3DC'))
 
 WREN = _wren()

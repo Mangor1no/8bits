@@ -686,7 +686,12 @@ def _back(look, rank, p):
     sh_r = (ox + 17, oy + 19 + bob)
     hand_s = (sh_l[0] + hdx, sh_l[1] + hdy)
     hidden = p.sword in BACK_HIDDEN
-    if hidden:
+    # a caster with no weapon (Ithiel) casts with the hand in front of him: from behind, the
+    # body hides the arm and hand for the whole cast
+    unseen = _is_char(look) and look.bare_cast and spell_phase(p) is not None
+    if unseen:
+        hidden = True
+    elif hidden:
         # the arm reaches across the front: arm and sword sit behind the body
         c.part(_limb(sh_l, hand_s, s['a'], _darken(s['a']), end='hand', end_col=_darken(s['g'], 0.15)))
         _wpn(look, c, hand_s, d, n)
@@ -729,7 +734,7 @@ def _back(look, rank, p):
         c.part(_grid(LANTERN, pal, ox + 14 + (1 if p.swing < 0 else 0), oy + 23 + bob))
     if not _is_char(look):
         g(SCARF_BACK, 7, 16 + bob)
-    if p.sword in BEHIND_HEAD:
+    if p.sword in BEHIND_HEAD and not unseen:
         _wpn(look, c, hand_s, d, n)                 # blade swinging away, behind the head
     head = (look.head_back if _is_char(look) else
             HEAD_BACK if look == 'male' else _female_head(HEAD_BACK, HAIR_BACK_F))
@@ -826,6 +831,9 @@ def cast_point(look, v, p):
     ux, uy = sx / m, sy / m
     reach = getattr(look, 'reach', None) or n + 1
     tip = (sh[0] + hdx + ux * reach, sh[1] + hdy + uy * reach - (look.height or 0))
+    if v == 'up' and getattr(look, 'bare_cast', False):
+        # the hand is hidden in front of him: the spell rises straight ahead, over his head
+        return (GX + 12, GY + 8 - (look.height or 0)), (0, -1)
     if v == 'down':
         tip, ux = (FRONT_AXIS - tip[0], tip[1]), -ux
     return (tip[0], tip[1]), (ux, uy)
