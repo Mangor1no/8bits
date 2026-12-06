@@ -58,11 +58,11 @@ Concept sheet: [`art/concepts/hero-ranks.png`](../../art/concepts/hero-ranks.png
 | Rank | Aura |
 |---|---|
 | Wick, Spark, Flame | None |
-| Blaze | Hearth-orange ring with gleams travelling round it and small ember shards drifting inside |
-| Torch | Ember-red ring with **flame tongues** licking up from it (tall at the sides, small at the front and back), sparks rising |
-| *Flickering* | The circle **breaks apart**: four dim grey-violet arcs with pale ends and shards falling off |
-| Beacon | **Rune circle**: dark-gold outer ring, bright-gold inner ring, rune ticks between them, arrow points at the four compass points |
-| Keeper | **Star seal**: silver and gold rings around a **six-point star**, one node at each point in a Beacon color (gold, hearth orange, sea teal, ice blue, ember red, silver), sparkles in the air |
+| Blaze | Warm dithered floor glow; orange ring with white-hot gleams; dashed inner ring; four diamond nodes on the diagonals; embers drifting inside and sparks rising |
+| Torch | Ember floor glow (solid core, dithered edge); heavy double ring (dark red outside, ember with gold gleams inside); a band of flame notches between it and a bright inner ring; a **crown of 14 flames** licking up from the ring (tallest at the sides); sparks and star-sparks rising |
+| *Flickering* | **The Torch circle, burnt out**: a patchy grey floor with cracks running from the hero's feet; both rings broken into arcs, two chunks slipped out of place; the inner ring nearly gone; the flames are now curls of smoke; ash drifts up; only two embers still glow |
+| Beacon | **Rune circle**: dark-gold floor glow; dark-gold outer ring, bright-gold inner ring, rune ticks between them, arrow points at the four compass points |
+| Keeper | **Star seal**: gold floor glow; silver and gold rings around a **six-point star**, one node at each point in a Beacon color (gold, hearth orange, sea teal, ice blue, ember red, silver), sparkles in the air |
 
 **Portrait expressions.** Neutral, happy, sad, angry, surprised, **panicking** (signature: sweat drop, wide eyes, "okay okay okay").
 

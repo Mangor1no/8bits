@@ -424,6 +424,20 @@ def _in(a, spans):
     return any((lo <= a < hi) if lo < hi else (a >= lo or a < hi) for lo, hi in spans)
 
 
+def _fill(s, rx, ry, bands):
+    """Floor glow inside the circle. bands: [(outer edge as a fraction, color, pattern)]."""
+    for y in range(s.h):
+        for x in range(s.w):
+            d = math.hypot((x + 0.5 - CX) / rx, (y + 0.5 - CY) / ry)
+            for edge, col, pat in bands:
+                if d < edge:
+                    if (pat == 'solid' or (pat == 'check' and (x + y) % 2 == 0)
+                            or (pat == 'sparse' and x % 2 == 0 and (x // 2 + y) % 2 == 0)
+                            or (pat == 'patchy' and (x + y) % 2 == 0 and (x * 7 + y * 13) % 5 > 1)):
+                        s.px(x, y, col, pid=2)
+                    break
+
+
 def _line(s, p0, p1, col):
     (x0, y0), (x1, y1) = p0, p1
     dx, dy = abs(x1 - x0), -abs(y1 - y0)
@@ -450,7 +464,9 @@ def _stamp(s, x, y, art, pal):
                 s.px(x - w // 2 + i, y - (h - 1) + j, pal[ch], pid=2)
 
 
+FLAME_HUGE = ['..Y..', '..Y..', '.yYy.', '.yYy.', 'zyYyz', 'zzyzz', '.qzq.']
 FLAME_BIG = ['.Y.', '.Y.', 'yYy', 'yYy', 'zyz']
+SMOKE = ['.s', 'S.', '.s', 's.']
 FLAME_MID = ['.Y.', 'yYy', 'zyz']
 FLAME_SMALL = ['Y', 'y']
 SPARKLE = ['.w.', 'wWw', '.w.']
@@ -459,44 +475,92 @@ SIX = ['#FFD45A', '#E07A3A', '#3FA7A0', '#7FC8E8', '#D4502E', '#C9D3DC']
 
 def _aura(s, rank):
     if rank == 'Blaze':
-        # one ring with bright gleams and shards drifting inside it (ref: gleam ring)
+        # warm floor glow, gleaming ring, dashed inner ring, four diamond nodes, embers
+        _fill(s, 18, 6.5, [(0.5, '#5C3328', 'check'), (0.85, '#4A2C2E', 'sparse')])
+        for x, y, a in _ring(16, 5):
+            if int(a // 12) % 2 == 0:
+                s.px(x, y, '#C8602E', pid=2)
         for x, y, a in _ring(19, 7):
-            gleam = _in(a, [(75, 105), (255, 285), (350, 8), (172, 190)])
-            s.px(x, y, '#FFD27A' if gleam else '#F08A40', pid=2)
-        for x, y, a in _ring(16, 6):
-            if _in(a, [(30, 50), (130, 150), (210, 225), (315, 330)]):
-                s.px(x, y, '#B4542A', pid=2)
-        for r, ang in [(12, 20), (12, 160), (13, 205), (13, 335)]:
+            core = _in(a, [(85, 95), (265, 275), (355, 5), (175, 185)])
+            gleam = _in(a, [(70, 110), (250, 290), (340, 20), (160, 200)])
+            s.px(x, y, '#FFF0C0' if core else '#FFD27A' if gleam else '#F08A40', pid=2)
+        for ang in (45, 135, 225, 315):
+            x, y = _pt(19, ang)
+            _stamp(s, x, y + 1, ['.W.', 'WwW', '.W.'], {'w': '#FFF0C0', 'W': '#F08A40'})
+        for r, ang in [(11, 15), (12, 165), (9, 200), (12, 340), (6, 120), (7, 60)]:
             x, y = _pt(r, ang)
             s.px(x, y, '#F8B060', pid=2); s.px(x + 1, y - 1, '#FFD27A', pid=2)
+        for x, y in [(5, 26), (39, 24), (8, 20), (36, 19)]:
+            s.px(x, y, '#FFD27A', pid=2); s.px(x, y + 1, '#F08A40', pid=2)
     elif rank == 'Torch':
-        # ring with flame tongues licking up from it (ref: flame ring)
+        # ember floor, heavy double ring, flame-notch band, inner ring, a crown of flames
+        _fill(s, 18, 6.5, [(0.45, '#6A2C24', 'solid'), (0.7, '#5A2826', 'check'),
+                           (0.9, '#48242A', 'sparse')])
+        for x, y, a in _ring(20, 8):
+            s.px(x, y, '#8E2E24', pid=2)
         for x, y, a in _ring(19, 7):
-            s.px(x, y, '#FFC060' if _in(a, [(80, 100), (260, 280)]) else '#E8603A', pid=2)
-        for x, y, a in _ring(18, 6):
-            if _in(a, [(20, 70), (110, 160), (200, 250), (290, 340)]):
-                s.px(x, y, '#A83A28', pid=2)
-        fp = {'Y': '#FFF0A0', 'y': '#FFC040', 'z': '#E8603A'}
-        for ang, art in [(0, FLAME_BIG), (180, FLAME_BIG), (60, FLAME_MID), (120, FLAME_MID),
-                         (90, FLAME_SMALL), (225, FLAME_MID), (315, FLAME_MID), (270, FLAME_SMALL),
-                         (30, FLAME_SMALL), (150, FLAME_SMALL)]:
-            x, y = _pt(19, ang)
+            s.px(x, y, '#FFC060' if _in(a, [(80, 100), (260, 280), (350, 10), (170, 190)])
+                 else '#E8603A', pid=2)
+        for x, y, a in _ring(15, 5):
+            s.px(x, y, '#FFA040', pid=2)
+        for ang in range(0, 360, 30):
+            _line(s, _pt(15.6, ang), _pt(18.4, ang), '#FFC060')
+        for ang in range(15, 360, 30):
+            x, y = _pt(17, ang)
+            s.px(x, y, '#FFE8A0', pid=2)
+        fp = {'Y': '#FFF0A0', 'y': '#FFC040', 'z': '#E8603A', 'q': '#8E2E24'}
+        for ang, art in [(0, FLAME_HUGE), (180, FLAME_HUGE), (40, FLAME_BIG), (140, FLAME_BIG),
+                         (90, FLAME_MID), (65, FLAME_SMALL), (115, FLAME_SMALL),
+                         (220, FLAME_BIG), (320, FLAME_BIG), (270, FLAME_MID),
+                         (245, FLAME_SMALL), (295, FLAME_SMALL), (15, FLAME_SMALL), (165, FLAME_SMALL)]:
+            x, y = _pt(20, ang)
             _stamp(s, x, y - 1, art, fp)
-        for x, y in [(4, 22), (40, 20), (7, 15), (37, 26)]:
-            s.px(x, y, '#FFD066', pid=2)
+        for x, y, big in [(4, 22, 1), (40, 20, 1), (7, 14, 0), (37, 13, 0), (2, 17, 0),
+                          (42, 26, 0), (10, 9, 0), (34, 7, 1)]:
+            s.px(x, y, '#FFE8A0', pid=2)
+            if big:
+                for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+                    s.px(x + dx, y + dy, '#FFA040', pid=2)
+            else:
+                s.px(x, y + 1, '#E8603A', pid=2)
     elif rank == 'Flickering':
-        # the circle breaks apart: dim arcs and falling shards (ref: broken ring)
-        arcs = [(5, 40), (95, 135), (190, 222), (280, 318)]
+        # the Torch circle, burnt out: cracked floor, broken rings that sag and slip,
+        # dead flames turned to smoke, ash drifting up, two embers still alive
+        _fill(s, 18, 6.5, [(0.7, '#3A3244', 'patchy'), (0.9, '#332C3C', 'sparse')])
+        for p0, p1 in [((22, 35), (14, 38)), ((14, 38), (9, 37)), ((22, 35), (31, 32)),
+                       ((31, 32), (34, 33)), ((21, 34), (17, 30))]:
+            _line(s, p0, p1, '#4E4660')
+        outer = [(0, 28), (62, 110), (150, 200), (232, 262), (300, 338)]
+        for x, y, a in _ring(20, 8):
+            if _in(a, outer):
+                s.px(x, y, '#4E4660', pid=2)
+        inner = [(12, 50), (95, 140), (175, 222), (265, 300), (330, 352)]
+        ends = [e for lo, hi in inner for e in (lo, hi)]
         for x, y, a in _ring(19, 7):
-            if _in(a, arcs):
-                end = any(abs((a - e) % 360) < 6 or abs((e - a) % 360) < 6
-                          for lo, hi in arcs for e in (lo, hi))
+            if _in(a, inner):
+                end = any(min(abs(a - e), 360 - abs(a - e)) < 5 for e in ends)
                 s.px(x, y, '#C0B6D2' if end else '#7E7290', pid=2)
-        for r, ang in [(21, 60), (21, 165), (20, 245), (22, 345)]:
+        for x, y, a in _ring(19, 7):                      # a chunk that slipped
+            if _in(a, [(55, 75)]):
+                s.px(x + 1, y + 2, '#6E6480', pid=2)
+            if _in(a, [(228, 246)]):
+                s.px(x - 1, y - 2, '#6E6480', pid=2)
+        for x, y, a in _ring(15, 5):
+            if int(a // 8) % 3 == 0:
+                s.px(x, y, '#4E4660', pid=2)
+        sp = {'s': '#6E6680', 'S': '#8A82A0'}
+        for ang in (0, 180, 40, 140, 220, 320):
+            x, y = _pt(20, ang)
+            _stamp(s, x, y - 1, SMOKE, sp)
+        for x, y in [(6, 24), (38, 22), (11, 16), (33, 15), (3, 19), (41, 27), (16, 11)]:
+            s.px(x, y, '#9C92B0', pid=2)
+        for r, ang in [(19, 100), (20, 205)]:
             x, y = _pt(r, ang)
-            s.px(x, y, '#9C92B0', pid=2); s.px(x + 1, y + 1, '#7E7290', pid=2)
+            s.px(x, y, '#D07A3A', pid=2)
+            s.px(x, y - 1, '#8A4A2E', pid=2)
     elif rank == 'Beacon':
         # double ring with rune ticks and four arrow points (ref: rune circle)
+        _fill(s, 14, 4.6, [(0.6, '#5A4A2C', 'check'), (1.0, '#463A2C', 'sparse')])
         for x, y, a in _ring(19, 7):
             s.px(x, y, '#C8962A', pid=2)
         for x, y, a in _ring(15, 5):
@@ -514,6 +578,8 @@ def _aura(s, rank):
         x, y = _pt(19, 270); _stamp(s, x, y - 1, ['.W.', 'WwW'], ap)
     elif rank == 'Keeper':
         # star circle: two rings, a six-point star, one node per Beacon (ref: star seal)
+        _fill(s, 17, 6, [(0.5, '#5C5238', 'solid'), (0.75, '#4C4434', 'check'),
+                         (1.0, '#3E3832', 'sparse')])
         for x, y, a in _ring(20, 7):
             s.px(x, y, '#E6EEF6', pid=2)
         for x, y, a in _ring(18, 6):
