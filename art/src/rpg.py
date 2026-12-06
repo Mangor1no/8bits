@@ -173,6 +173,9 @@ CAPE_SIDE = ["..KK", ".KKk", "KKKk", "KKkk", "KKkk", "KKkk", "KKkk", "Kkkk", "hh
 CAPE_BACK = ["KKKKKKKKKKKK", "KKKkKKKKkKKK", "KKKkKKKKkKKK", "KKKkKKKKkKKK", "KKkKKKKKKkKK",
              "KKkKKKKKKkKK", "KKkKKKKKKkKK", "KKkKKKKKKkKK", "hhhhhhhhhhhh"]
 
+# the family lantern, hanging from the belt (3 x 4; the front view uses its own, from hero3)
+LANTERN = [".L.", "LyL", "yYy", "zzz"]
+
 # scarf wrap and the tail that sways
 SCARF_SIDE = ["RRRRRRRRr", "rRRRrrrrq"]
 SCARF_BACK = ["RRRRRRRRRR", "rrRRRrrrrq"]
@@ -319,17 +322,24 @@ DEFAULT = dict(bob=0, lean=0, legs=((0, 0), (0, 0)), swing=0, sword='ready', eye
 # sword poses: (hand dx, dy from the shoulder, blade step, length) per view
 SWORD_POSES = {
     'right': {
-        'ready': ((1, 4), (1, 1), 6), 'carry': ((-1, 4), (-2, 1), 7), 'windup': ((-3, 2), (-1, -1), 7),
-        'raised': ((-1, -4), (-2, -1), 7), 'cut1': ((3, -2), (1, -1), 8), 'cut2': ((4, 1), (1, 0), 8),
+        'ready': ((1, 4), (1, 1), 6), 'carry': ((-1, 4), (-2, 1), 7), 'windup': ((-2, 2), (-2, -1), 7),
+        'raised': ((-3, -1), (-1, -1), 8), 'cut1': ((3, -2), (1, -1), 8), 'cut2': ((4, 1), (1, 0), 8),
         'cut3': ((3, 4), (1, 1), 8), 'follow': ((1, 5), (0, 1), 7), 'down': ((1, 4), (1, 2), 7),
     },
     'down': {
         'ready': ((1, 4), (1, 1), 7), 'carry': ((1, 4), (1, 2), 7), 'windup': ((2, 0), (1, -1), 7),
-        'raised': ((0, -5), (-1, -1), 7), 'cut1': ((3, -1), (1, 0), 8), 'cut2': ((0, 5), (-1, 1), 8),
+        'raised': ((2, -5), (1, -1), 8), 'cut1': ((3, -1), (1, 0), 8), 'cut2': ((0, 5), (-1, 1), 8),
         'cut3': ((-4, 5), (-1, 0), 8), 'follow': ((-6, 4), (-1, 1), 7), 'down': ((1, 4), (0, 1), 7),
     },
 }
-SWORD_POSES['up'] = {k: ((-dx, dy), (-sx, sy), n) for k, ((dx, dy), (sx, sy), n) in SWORD_POSES['down'].items()}
+# facing up the swing goes away from the camera: wound back on the left (in view), then across
+# the front of the hero (hidden by the body), ending low on the right behind the body.
+SWORD_POSES['up'] = {
+    'ready': ((-1, 4), (-1, 1), 7), 'carry': ((-1, 4), (-1, 2), 7), 'down': ((-1, 4), (0, 1), 7),
+    'windup': ((-3, 0), (-1, -1), 7), 'raised': ((-3, -2), (-1, -2), 8), 'cut1': ((-1, -3), (1, -2), 5),
+    'cut2': ((5, 0), (1, 0), 9), 'cut3': ((8, 2), (1, 1), 8), 'follow': ((9, 4), (1, 2), 7),
+}
+BACK_HIDDEN = ('cut2', 'cut3', 'follow')      # sword in front of the hero: behind the body here
 
 # arc sweeps per view: (a0, a1) in screen degrees for each attack phase
 ARCS = {
@@ -342,8 +352,25 @@ ARCS = {
 # ---------------------------------------------------------------------------
 # Views
 # ---------------------------------------------------------------------------
+def _no_hand_lantern(rows):
+    """hero3's front sprite carries the lantern in the right hand; take it out (it hangs from the
+    belt in the field and in battle, so both hands are free) and re-outline what was behind it."""
+    g = [list(r) for r in rows]
+    for y in range(24, 32):
+        for x in range(0, 7):
+            if g[y][x] in 'LyYzo':
+                g[y][x] = '.'
+    for y in range(24, 32):
+        for x in range(0, 8):
+            if g[y][x] == '.' and any(0 <= x + a < 24 and 0 <= y + b < 32 and g[y + b][x + a] not in '.o'
+                                      for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                g[y][x] = 'o'
+    return [''.join(r) for r in g]
+
+
 def _front(look, rank, p):
     rows, pal, _ = _ranked_parts(look, rank)
+    rows = _no_hand_lantern(rows)
     if p.eyes in ('blink', 'squeeze'):
         rows = list(rows)
         for y in (10, 11, 12):
@@ -375,7 +402,7 @@ def _front(look, rank, p):
                 dy = -lift_l
             elif y >= 25 and 12 <= x <= 18:
                 dy = -lift_r
-            elif y >= 23 and x <= 6:                  # lantern hand
+            elif y >= 23 and x <= 6:                  # free hand
                 dy = bob + (1 if sw > 0 else 0)
                 dx = -1 if sw > 1 else 0
             elif 15 <= y <= 20 and x >= 19 and ch in 'Rrqo':   # scarf tail
@@ -394,6 +421,8 @@ def _front(look, rank, p):
         (hdx, hdy), d, n = SWORD_POSES['down'][p.sword]
         _sword(c, (GX + 17 + hdx, GY + 19 + bob + hdy), d, n)
     c.raw(cells)
+    # the lantern on the right hip (viewer's left), swaying a little as he moves
+    c.part(_grid(LANTERN, pal, GX + 7 + (-1 if sw > 1 else 1 if sw < -1 else 0), GY + 23 + bob))
     hand_col = pal.get('s')
     sleeve = None
     for ch in ('M', 'm', 'A', 'O', 'c', 't', 'i', 'F'):
@@ -482,21 +511,19 @@ def _side(look, rank, p):
     if rank in ('Blaze', 'Beacon', 'Keeper'):
         g(_hem(COAT_SIDE, rank), 7 + lean // 2, 24 + bob)
     leg(12, ndx, nlift, s['P'], s['p'], s['B'], s['N'])
-    # torso, scarf, head
-    g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
-    # lantern on the back of the belt
-    lant = [".L.", "LyL", "yYy", "zzz"] if True else []
-    c.part(_grid(lant, pal, ox + 6 + lean - (1 if p.swing > 1 else 0), oy + 22 + bob + (1 if p.bob else 0)))
-    tail = TAILS['side_flow' if p.flow else 'side'][p.wave % 3]
-    g(tail, 6 + lean - (len(tail[0]) - 2), 15 + bob)
-    g(SCARF_SIDE, 7 + lean, 15 + bob)
     sh = (ox + 13 + lean, oy + 19 + bob)
     (hdx, hdy), d, n = SWORD_POSES['right'][p.sword or 'ready']
     if p.sword in ('ready', 'carry', 'down'):
         hdx += p.swing
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('windup', 'raised'):
-        _sword(c, hand, d, n)
+        _sword(c, hand, d, n)               # wound back: behind the body and head
+    # torso, scarf, head
+    g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
+    # the lantern hangs on the far hip: hidden by the body in this view
+    tail = TAILS['side_flow' if p.flow else 'side'][p.wave % 3]
+    g(tail, 6 + lean - (len(tail[0]) - 2), 15 + bob)
+    g(SCARF_SIDE, 7 + lean, 15 + bob)
     head = HEAD_SIDE if look == 'male' else _female_head(HEAD_SIDE, HAIR_SIDE_F)
     head = _eyes(head, p.eyes, True)
     hb = bob if p.eyes != 'squeeze' else bob
@@ -527,11 +554,14 @@ def _back(look, rank, p):
     def g(rows, x, y, outline=True):
         c.part(_grid(rows, pal, ox + x, oy + y, prefix='_'), outline)
 
-    # sword in front of the body (seen behind the hero) when raised or cutting away
     (hdx, hdy), d, n = SWORD_POSES['up'][p.sword or 'ready']
-    sh_s = (ox + 6, oy + 19 + bob)
-    hand_s = (sh_s[0] + hdx, sh_s[1] + hdy)
-    if p.sword in ('raised', 'windup', 'cut1'):
+    sh_l = (ox + 6, oy + 19 + bob)
+    sh_r = (ox + 17, oy + 19 + bob)
+    hand_s = (sh_l[0] + hdx, sh_l[1] + hdy)
+    hidden = p.sword in BACK_HIDDEN
+    if hidden:
+        # the arm reaches across the front: arm and sword sit behind the body
+        c.part(_limb(sh_l, hand_s, s['a'], _darken(s['a']), end='hand', end_col=_darken(s['g'], 0.15)))
         _sword(c, hand_s, d, n)
     # legs
     (llx, llift), (rlx, rlift) = p.legs
@@ -542,33 +572,36 @@ def _back(look, rank, p):
         for q in ((ank[0], ank[1]), (ank[0] + 1, ank[1]), (ank[0], ank[1] + 1), (ank[0] + 1, ank[1] + 1)):
             cells[q] = s['B'] if q[1] == ank[1] else s['N']
         c.part(cells)
-    # arms at the sides (lantern hand on the right, sword hand on the left)
-    sh_l = (ox + 6, oy + 19 + bob)
-    sh_r = (ox + 17, oy + 19 + bob)
+    # free hand on the right (shield / bow / off-hand dagger go here)
     c.part(_limb(sh_r, (sh_r[0] + (1 if p.swing < 0 else 0), sh_r[1] + 4 - (1 if p.swing < 0 else 0)),
                  s['A'], s['a'], end='hand', end_col=s['g']))
-    lx, ly = sh_r[0], sh_r[1] + 6 - (1 if p.swing < 0 else 0)
-    c.part(_grid([".L.", "LyL", "yYy", "zzz"], pal, lx - 1, ly))
-    if not sword_arm:
+    if not p.sword or p.sword in ('ready', 'carry', 'down'):
         c.part(_limb(sh_l, (sh_l[0] - 1, sh_l[1] + 4 - (1 if p.swing > 0 else 0)), s['A'], s['a'],
                      end='hand', end_col=s['g']))
     if rank == 'Keeper':
         g(_hem(CAPE_BACK, rank), 6, 17 + bob)
     g(TORSO_BACK[rank], 7, 18 + bob)
-    if rank in ('Blaze', 'Beacon', 'Keeper') and rank != 'Keeper':
+    if rank in ('Blaze', 'Beacon'):
         g(_hem(COAT_BACK, rank), 7, 24 + bob)
+    # lantern on the right hip, hanging from the belt
+    if rank != 'Keeper':
+        c.part(_grid(LANTERN, pal, ox + 14 + (1 if p.swing < 0 else 0), oy + 23 + bob))
     g(SCARF_BACK, 7, 16 + bob)
+    if p.sword == 'cut1':
+        _sword(c, hand_s, d, n)                 # blade swinging away, behind the head
     head = HEAD_BACK if look == 'male' else _female_head(HEAD_BACK, HAIR_BACK_F)
     c.part(_grid(head, pal, ox + 4, oy + 1 + bob))
     tail = TAILS['back'][p.wave % 3]
     g(tail, 13 + (1 if p.flow else 0), 17 + bob)
-    if sword_arm:
-        arm = _limb(sh_l, hand_s, s['A'], s['a'], end='hand', end_col=s['g'])
-        c.part(arm)
-        if p.sword not in ('raised', 'windup', 'cut1'):
+    if rank == 'Keeper':
+        c.part(_grid(LANTERN, pal, ox + 15 + (1 if p.swing < 0 else 0), oy + 23 + bob))
+    if not hidden:
+        if p.sword and p.sword not in ('ready', 'carry', 'down'):
+            c.part(_limb(sh_l, hand_s, s['A'], s['a'], end='hand', end_col=s['g']))
+        if p.sword != 'cut1':
+            if not p.sword:
+                hand_s, d, n = (ox + 5, oy + 23 + bob), (-1, 1), 7
             _sword(c, hand_s, d, n)
-    else:
-        _sword(c, (ox + 5, oy + 23 + bob), (-1, 1), 7)
     return c
 
 
