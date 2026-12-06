@@ -2,30 +2,31 @@
 
     python3 build.py            # from art/src
 
-Game-ready sprite sheets (1x, transparent, 64 x 56 cells, anchor (32, 46)):
-  art/sprites/hero/<look>-<rank>.png   side view; rows = actions, columns = frames
+Game-ready sprite sheets (1x, transparent, 64 x 56 cells, ground anchor (32, 46)):
+  art/sprites/hero/<look>-<rank>.png   4-direction sheet: for each action four rows
+                                       (down, left, right, up), frames left to right
   art/sprites/aura/<rank>.png          3 frames in a row
 Previews:
-  art/concepts/hero-ranks.png          idle frame 0 on aura frame 0, every rank
+  art/concepts/hero-ranks.png          every rank facing down, on its aura
   art/concepts/aura-rings.png          every aura frame, enlarged
-  art/concepts/actions/<rank>.png      every action of one rank, both looks
-  art/concepts/anim/idle.gif           all ranks idling on their auras
-  art/concepts/anim/<action>.gif       one action, all ranks (male top, female bottom)
+  art/concepts/actions/<rank>.png      every action of one rank (male), 4 directions
+  art/concepts/anim/<action>.gif       one action, every rank, all 4 directions
 """
 import os
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
-from px import Sprite, sheet, hx
+from px import sheet, hx, font
 from hero3 import RANKS
-from side import ACTIONS, frames, W, H
+from rpg import ACTIONS, DIRS, W, H, frames, image
 from aura import aura, AURA_RANKS, FRAMES
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
 LOOKS = ['male', 'female']
 DARK = dict(bg='#1C1722', cell_bg='#2C2436', ink=('#F3EDE0', '#B8B2A6', '#E8B04B', '#D8CBB0'))
 DUSK = dict(bg='#2C2436', cell_bg='#4E465C', ink=('#F3EDE0', '#B8B2A6', '#E8B04B', '#D8CBB0'))
-MID = dict(bg='#8C8698', cell_bg='#A8A2B4', ink=('#1C1722', '#2B2230', '#2B2230', '#2B2230'))
+REF_BG = (190, 200, 192, 255)
+COLS = max(n for _, n, _ in ACTIONS)
 
 
 def out(*parts):
@@ -34,28 +35,22 @@ def out(*parts):
     return p
 
 
-def stack(*sprites):
-    """Composite sprites of the same size (first is at the back)."""
-    s = Sprite(W, H)
-    for sp in sprites:
-        if sp is None:
-            continue
-        for y in range(H):
-            for x in range(W):
-                c = sp.cells[y][x]
-                if c:
-                    s.cells[y][x] = c
-    return s
+def on_aura(rank, f, cells):
+    im = aura(rank, f).image(1) if rank in AURA_RANKS else Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    im.alpha_composite(image(cells))
+    return im
 
 
 def hero_sheets():
-    cols = max(n for _, n in ACTIONS)
     for look in LOOKS:
         for rank in RANKS:
-            img = Image.new('RGBA', (W * cols, H * len(ACTIONS)), (0, 0, 0, 0))
-            for r, (act, n) in enumerate(ACTIONS):
-                for c, s in enumerate(frames(look, rank, act)):
-                    img.alpha_composite(s.image(1), (c * W, r * H))
+            img = Image.new('RGBA', (W * COLS, H * 4 * len(ACTIONS)), (0, 0, 0, 0))
+            r = 0
+            for act, n, _ in ACTIONS:
+                for d in DIRS:
+                    for c, cells in enumerate(frames(look, rank, act, d)):
+                        img.alpha_composite(image(cells), (c * W, r * H))
+                    r += 1
             img.save(out('sprites', 'hero', f'{look}-{rank.lower()}.png'))
 
 
@@ -67,12 +62,30 @@ def aura_sheets():
         img.save(out('sprites', 'aura', f'{rank.lower()}.png'))
 
 
+def _label_sheet(path, title, rows, scale, bg=REF_BG):
+    """rows: [(label, [PIL images])]. Reference-style sheet: black pill labels, flat background."""
+    lab_w = 150
+    cw, ch = W * scale, H * scale
+    cols = max(len(r[1]) for r in rows)
+    im = Image.new('RGBA', (lab_w + cols * cw + 16, 56 + len(rows) * ch), bg)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 8, 360, 44), radius=18, fill=(0, 0, 0, 255))
+    d.text((18, 14), title, font=font(20, True), fill=(255, 255, 255, 255))
+    for r, (label, ims) in enumerate(rows):
+        y = 56 + r * ch
+        d.text((10, y + ch // 2 - 8), label, font=font(13, True), fill=(30, 30, 36, 255))
+        for c, fr in enumerate(ims):
+            im.alpha_composite(fr.resize((cw, ch), Image.NEAREST), (lab_w + c * cw, y))
+    im.convert('RGB').save(path)
+
+
 def previews():
-    idle0 = {(lk, rk): frames(lk, rk, 'idle')[0] for lk in LOOKS for rk in RANKS}
-    rows = [(lk.title(), [(rk, stack(aura(rk, 0), idle0[(lk, rk)])) for rk in RANKS])
-            for lk in LOOKS]
+    rows = []
+    for lk in LOOKS:
+        rows.append((lk.title(), [(rk, on_aura(rk, 0, frames(lk, rk, 'idle', 'down')[0]).resize((W * 5, H * 5), Image.NEAREST))
+                                  for rk in RANKS]))
     sheet('The hero by rank', rows, scale=5, floor=False,
-          subtitle='Idle frame 0 standing on aura frame 0. Aura circle from Blaze up.',
+          subtitle='Facing down, idle frame 1, standing on aura frame 1 (aura from Blaze up).',
           **DUSK).save(out('concepts', 'hero-ranks.png'))
 
     rows = [(rk, [(f'frame {f + 1}', aura(rk, f)) for f in range(FRAMES)]) for rk in AURA_RANKS]
@@ -82,53 +95,39 @@ def previews():
 
     for rk in RANKS:
         rows = []
-        for lk in LOOKS:
-            for act, n in ACTIONS:
-                rows.append((f'{lk.title()}: {act}',
-                             [(str(i), s) for i, s in enumerate(frames(lk, rk, act))]))
-        sheet(f'{rk}: battle actions', rows, scale=3, floor=False, label_h=14,
-              subtitle='64 x 56 frames, side view. ' + ', '.join(f'{a} {n}' for a, n in ACTIONS) + '.',
-              **MID).save(out('concepts', 'actions', f'{rk.lower()}.png'))
+        for act, n, _ in ACTIONS:
+            for d in DIRS:
+                rows.append((f'{act} - {d}', [image(c) for c in frames('male', rk, act, d)]))
+        _label_sheet(out('concepts', 'actions', f'{rk.lower()}.png'), f'{rk.upper()}  (male)', rows, 2)
 
 
-def _gif(path, grid, n, scale=3, ms=140, bg='#4E465C'):
-    """grid: rows of callables f(i) -> Sprite. Saves an animated GIF."""
-    pad = 4
+def _gif(path, grid, n, scale=2, ms=110, bg=REF_BG[:3]):
+    """grid: rows of callables f(i) -> PIL image."""
+    pad = 2
     cw, ch = W * scale, H * scale
     rows, cols = len(grid), max(len(r) for r in grid)
     shots = []
     for i in range(n):
-        im = Image.new('RGBA', (cols * (cw + pad) + pad, rows * (ch + pad) + pad), hx(bg) + (255,))
+        im = Image.new('RGBA', (cols * (cw + pad) + pad, rows * (ch + pad) + pad), bg + (255,))
         for r, row in enumerate(grid):
             for c, fn in enumerate(row):
-                im.alpha_composite(fn(i).image(scale), (pad + c * (cw + pad), pad + r * (ch + pad)))
+                im.alpha_composite(fn(i).resize((cw, ch), Image.NEAREST), (pad + c * (cw + pad), pad + r * (ch + pad)))
         shots.append(im.convert('RGB').convert('P', palette=Image.ADAPTIVE, colors=255))
-    shots[0].save(path, save_all=True, append_images=shots[1:], duration=ms, loop=0,
-                  disposal=2, optimize=False)
+    shots[0].save(path, save_all=True, append_images=shots[1:], duration=ms, loop=0, disposal=2,
+                  optimize=False)
+
+
+TIMING = {'idle': 140, 'walk': 120, 'run': 90, 'attack': 80, 'walk_attack': 90, 'run_attack': 80,
+          'hurt': 100, 'death': 140}
 
 
 def gifs():
-    cache = {}
-
-    def fr(lk, rk, act):
-        k = (lk, rk, act)
-        if k not in cache:
-            cache[k] = frames(lk, rk, act)
-        return cache[k]
-
-    # idle (4 frames) on the aura (3 frames): 12 frames loop both
-    grid = [[(lambda i, lk=lk, rk=rk: stack(aura(rk, i % FRAMES),
-                                            fr(lk, rk, 'idle')[i % 4]))
-             for rk in RANKS] for lk in LOOKS]
-    _gif(out('concepts', 'anim', 'idle.gif'), grid, 12, scale=2, ms=170)
-    for act, n in ACTIONS:
-        if act == 'idle':
-            continue
-        loop = n * 3 if n % 3 else n
-        grid = [[(lambda i, lk=lk, rk=rk, act=act, n=n: stack(aura(rk, i % FRAMES),
-                                                              fr(lk, rk, act)[i % n]))
-                 for rk in RANKS] for lk in LOOKS]
-        _gif(out('concepts', 'anim', f'{act}.gif'), grid, loop, scale=2, ms=110)
+    for act, n, _ in ACTIONS:
+        cache = {(rk, d): frames('male', rk, act, d) for rk in RANKS for d in DIRS}
+        loop = n * 3 if n % 3 else n            # loop the 3-frame aura too
+        grid = [[(lambda i, rk=rk, d=d: on_aura(rk, i % FRAMES, cache[(rk, d)][i % n])) for rk in RANKS]
+                for d in DIRS]
+        _gif(out('concepts', 'anim', f'{act}.gif'), grid, loop, ms=TIMING[act])
 
 
 if __name__ == '__main__':

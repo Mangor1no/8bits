@@ -49,20 +49,20 @@
 
 Sprites: [`art/src/hero3.py`](../../art/src/hero3.py). Overview: [`art/concepts/hero-ranks.png`](../../art/concepts/hero-ranks.png).
 
-**Battle animations** ([`art/src/side.py`](../../art/src/side.py)). Battle sprites are a **side view facing right** (enemies are to the right), modelled on the action-platformer hero sheets: the same chibi head and outfits turned 3/4, a long red scarf that flows behind every move, and big crescent **smear arcs** on the sword swings. One sheet per look and rank in [`art/sprites/hero/`](../../art/sprites/hero/) (`male-wick.png` … `female-keeper.png`): **64 × 56 frames**, one action per row, transparent. The ground under the hero is **(32, 46)**, the same anchor as the aura. The extra room is for the sword, the smears and the scarf. Previews per rank in [`art/concepts/actions/`](../../art/concepts/actions/), animated GIFs in [`art/concepts/anim/`](../../art/concepts/anim/). Suggested timing: 100–170 ms a frame (idle slowest, attacks fastest).
+**Sprite sheets** ([`art/src/rpg.py`](../../art/src/rpg.py)). The hero is a **top-down RPG chibi in 4 directions**, laid out like a standard character sheet: for every action there are four rows, **facing down, left, right, up**. Facing down is the approved front sprite ([`hero3.py`](../../art/src/hero3.py)) animated part by part; the side and back views are drawn to match, in every rank outfit (left is right mirrored). One sheet per look and rank in [`art/sprites/hero/`](../../art/sprites/hero/) (`male-wick.png` … `female-keeper.png`): **64 × 56 frames**, transparent, with a soft ground shadow; the ground under the hero is **(32, 46)**, the same anchor as the aura. The sword is in his left hand, the lantern in his right. Previews per rank in [`art/concepts/actions/`](../../art/concepts/actions/), animated GIFs (every rank, 4 directions, on the aura) in [`art/concepts/anim/`](../../art/concepts/anim/).
 
-| Row | Action | Frames | What happens |
-|---|---|---|---|
-| 1 | Idle | 4 | Ready stance, sword forward; breathes 1 px, the scarf waves, the belt lantern swings |
-| 2 | Run | 6 | Leaning forward, full stride, arms pumping, the sword trailing low behind, the scarf streaming back |
-| 3 | Attack 1 | 5 | Low backswing → overhead chop with a big gold-white crescent smear → follow-through → recover |
-| 4 | Attack 2 | 6 | Crouch low → rising upward cut with a smear sweeping up → sword high → back to ready |
-| 5 | Attack 3 | 6 | Pull back → lunging thrust with speed lines → hit sparks at the tip → recover |
-| 6 | Cast | 4 | Sword to the back hand, the lantern raised in the front hand; light rays, then a full ring of light |
-| 7 | Hurt | 3 | Knocked back with eyes squeezed shut (> <) and hit stars → white flash → recover |
-| 8 | Die | 7 | Staggers → drops to the knees (the sword falls in front) → falls onto his back and lies still |
+| Rows | Action | Frames | What happens | Suggested ms |
+|---|---|---|---|---|
+| 1–4 | Idle | 10 | Breathes (body sinks 1 px and rises), the scarf end sways, one blink | 140 |
+| 5–8 | Walk | 6 | Steps with a 1 px bob, arms swing, sword carried low | 120 |
+| 9–12 | Run | 8 | Longer strides, higher feet, leaning in, the scarf streams back | 90 |
+| 13–16 | Attack | 8 | Ready → pull back → sword raised → spin slash: a thin white-blue arc opens, a gold crescent follows the blade, the arc runs round the hero and fades → recover | 80 |
+| 17–20 | Walk attack | 6 | The same slash while walking | 90 |
+| 21–24 | Run attack | 8 | The same slash while running | 80 |
+| 25–28 | Hurt | 5 | Knocked back with eyes squeezed shut, then flashes red → bright red → dark red | 100 |
+| 29–32 | Death | 7 | Staggers, sinks to the knees, falls (red flash over 3 frames), lies still | 140 |
 
-The weapon in these sheets is the plain sword. Class weapons and stances ([`hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)) swap in on the same hand positions. Still to draw: the signature scarf gag (6–10 frames) and the overworld walk cycles.
+The weapon in these sheets is the plain sword. Class weapons and stances ([`hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)) swap in on the same hand positions. Still to draw: the lantern skill (cast), the signature scarf gag (6–10 frames), and the smaller overworld sprite if the field map uses one.
 
 **Sprite notes.**
 - **Signature gag:** the scarf end blows into his face or tangles round his feet, and he trips. Frequency drops each rank (Wick: often → Keeper: almost never, but it still happens once in a long while).

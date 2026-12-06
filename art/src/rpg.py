@@ -1,0 +1,759 @@
+"""The hero's field and battle sprites: top-down RPG chibi, 4 directions.
+
+Layout follows the classic 4-direction character sheet: for every action, row 1 faces down
+(toward the camera), row 2 faces left, row 3 faces right, row 4 faces up.
+
+  * down : the approved front sprite (hero3.py), animated by moving its parts;
+  * right: side view drawn here in the same style; left is right mirrored;
+  * up   : back view drawn here.
+
+Frames are 64 x 56 with the ground under the hero at (32, 46), the same anchor as the aura.
+Every part gets its own plum outline, drawn back to front, so overlaps keep an inside line.
+"""
+import math
+
+from hero3 import _ranked_parts, BASE as H3BASE
+
+W, H = 64, 56
+AX, AY = 32, 46
+GX, GY = AX - 12, AY - 31          # the 24 x 32 sprite box
+OUT = '#2B2230'
+DIRS = ['down', 'left', 'right', 'up']
+
+# ---------------------------------------------------------------------------
+# Rank colours for the side and back views (picked from each front outfit)
+# T t u body, D trim, L belt, l buckle, A a sleeve, g hand, P p trousers, B N boots
+# ---------------------------------------------------------------------------
+SLOTS = {
+    'Wick':       dict(T='#F2C450', t='#D4A030', u='#A87A24', D='#8A5A3A', L='#5A3A24', l='#F8DC8A',
+                       A='#F2C450', a='#D4A030', g='#FFD2B6', P='#5E8A50', p='#43663C',
+                       B='#8E5E3C', N='#5A3826'),
+    'Spark':      dict(T='#F08A40', t='#B4542A', u='#8E3E22', D='#FFF0D8', L='#7A5236', l='#F8B060',
+                       A='#A87A50', a='#7A5236', g='#FFD2B6', P='#7A5A3E', p='#5A4030',
+                       B='#8E5E3C', N='#5A3826'),
+    'Flame':      dict(T='#46C0B0', t='#2A8A82', u='#1E625C', D='#F6F2EA', L='#6AA04A', l='#F6F2EA',
+                       A='#8EE0D0', a='#46C0B0', g='#FFD2B6', P='#F6F2EA', p='#D4CCC0',
+                       B='#8E5E3C', N='#5A3826'),
+    'Blaze':      dict(T='#A8DCF4', t='#6AB0DC', u='#3E74A8', D='#FBFAF6', L='#7A5236', l='#A87A50',
+                       A='#FBFAF6', a='#D6D2DE', g='#FFD2B6', P='#4E5A78', p='#363F58',
+                       B='#D6D2DE', N='#9E9AAE', F='#FBFAF6', f='#D6D2DE', C='#6AB0DC', c='#3E74A8'),
+    'Torch':      dict(T='#A07048', t='#7A5236', u='#5A3A24', D='#D4502E', L='#5A3A24', l='#F2C450',
+                       A='#D4502E', a='#8E2E24', g='#5A3A24', P='#6A564A', p='#4A3C34',
+                       B='#B4BCC8', N='#6E7686', S='#B4BCC8', s2='#6E7686', S3='#F2F4F8'),
+    'Flickering': dict(T='#54447A', t='#3A2E52', u='#2A2240', D='#6A4AA8', L='#2E2444', l='#FF8A3D',
+                       A='#6A4AA8', a='#3E2A6A', g='#2E2444', P='#4A3E6A', p='#33294C',
+                       B='#9A90C8', N='#54497A', S='#9A90C8', s2='#54497A', S3='#D8CEFF',
+                       y='#C8A0FF', Y='#F4E8FF', z='#9A6AE0'),
+    'Beacon':     dict(T='#FFFCF4', t='#DCD4C4', u='#B4AA98', D='#FFD45A', L='#C8962A', l='#FFD45A',
+                       A='#FFFCF4', a='#DCD4C4', g='#FFD2B6', P='#C9D3DC', p='#8C95A3',
+                       B='#C8962A', N='#8A6420', C='#FFFCF4', c='#DCD4C4', h='#FFD45A'),
+    'Keeper':     dict(T='#FFFCF4', t='#DCD4C4', u='#B4AA98', D='#FFD45A', L='#C8962A', l='#FFD45A',
+                       A='#FFFCF4', a='#DCD4C4', g='#FFD2B6', P='#C9D3DC', p='#8C95A3',
+                       B='#C8962A', N='#8A6420', C='#FFFCF4', c='#DCD4C4', h='six',
+                       K='#FFFCF4', k2='#DCD4C4', S='#FFD45A', s2='#C8962A', S3='#FFF2B0'),
+}
+SIX = ['#FFD45A', '#E07A3A', '#3FA7A0', '#7FC8E8', '#D4502E', '#C9D3DC']
+
+SWORD = {'W': '#F4F7FA', 'V': '#A9B4C2', 'G': '#E8B848', 'n': '#6E4028'}
+
+
+def _side_pal(rank):
+    pal = dict(H3BASE)
+    s = SLOTS[rank]
+    # head letters keep hero3's; outfit slots use upper-case-safe keys prefixed '_'
+    for k, v in s.items():
+        pal['_' + k] = v
+    if rank == 'Flickering':
+        pal.update({'y': s['y'], 'Y': s['Y'], 'z': s['z']})
+    return pal
+
+
+# ---------------------------------------------------------------------------
+# Heads for the side (facing right) and back views. Interior only (the outline is added);
+# 16 wide, placed at box (4, 1) like the front head.
+# ---------------------------------------------------------------------------
+HEAD_SIDE = [
+    "......HH.HHH....",
+    "....hHHhhHHHh...",
+    "..hHHhhhHhhhhh..",
+    ".hHhhhhhhhHhhhj.",
+    ".hhHhhhhhhhhHhhj",
+    "hhhhhjhhhhhhhjhj",
+    "hhhhjhhhhjhjsjhj",
+    "hhhjjhhhhjsbbbsj",
+    "hhjjhhhhjsssssss",
+    "hhjjhhhkjsslllss",
+    ".hjjhhkkjssddwss",
+    ".hhjjhkkssseEWxs",
+    "..hjjjkkssssssk.",
+    "....jkkkssssk...",
+]
+HEAD_BACK = [
+    "......HH.HHH....",
+    "....hHHhhHHHhh..",
+    "..hhHHhhhHHhhhh.",
+    ".hhHHhhhhhHHhhhh",
+    ".hhHhhhjhhhHhhhj",
+    "hhhhhhjhhhhhhhjj",
+    "hhhhhjhhhjhhhhjj",
+    "hHhhjhhhhjhhhhjj",
+    "hhhjhhhhjhhhhjjj",
+    "khhjhhhjhhhhjjjk",
+    "khhjjhhjjhhjjjjk",
+    ".hjjjhjjjjhjjjj.",
+    "..jjjjjjjjjjjj..",
+    "....jkksskkj....",
+]
+# long hair for the female look: extra locks down the back (side) / over the back (back)
+HAIR_SIDE_F = [(0, 12, "hhj"), (0, 13, "hhjj"), (0, 14, "hhj"), (0, 15, "hjj"), (1, 16, "jj"),
+               (2, 2, "rr")]
+HAIR_BACK_F = [(1, 12, "hhjjjjjjjjjjhh"), (1, 13, "hjjjjhjjhjjjjh"), (2, 14, "hjjjjjjjjjjh"),
+               (3, 15, "hjjhjjhjjh"), (4, 16, "jjjjjjjj"), (6, 17, "rr")]
+
+
+def _female_head(rows, extra):
+    r = [list(x) + ['.'] * 2 for x in rows] + [list('.' * 18) for _ in range(5)]
+    for x0, y0, s in extra:
+        for i, ch in enumerate(s):
+            r[y0][x0 + i] = ch
+    return [''.join(x) for x in r]
+
+
+def _eyes(rows, kind, side):
+    """Blink / squeeze for the side head (the front uses hero3's own rows)."""
+    r = [list(x) for x in rows]
+    if side:
+        if kind == 'blink':
+            r[9][11:14] = 'sss'; r[10][11:14] = 'sss'; r[11][11:14] = 'lll'
+        elif kind == 'squeeze':
+            r[9][11:14] = 'sss'; r[10][11:14] = 'lls'; r[11][11:14] = 'sll'
+    return [''.join(x) for x in r]
+
+
+# ---------------------------------------------------------------------------
+# Torsos (interior). Side: 8 x 7 at box (8, 18). Back: 10 x 7 at box (7, 18).
+# Letters prefixed in the palette with '_' (T t u D L l and rank extras).
+# ---------------------------------------------------------------------------
+TORSO_SIDE = {
+    'default': [".TTTTTT.", "TTTTtTTD", "TTTTtTTD", "TTTTtTTD", "LLLLLLlL", "TTTTtTTT", ".uuuuuu."],
+    'Spark':   [".TTTTTT.", "TTTTTTTT", "TTtTTTtT", "TTTTTTTT", "DTDTDTDT", "D.D.D.D.", "........"],
+    'Flame':   [".TTTTTT.", "TTTTtTTD", "TTTTtTTD", "TTTTtTTD", "LLLLLLlL", "TDTDTDTD", ".uuuuuu."],
+    'Blaze':   ["FFFFFFFF", "FfFFfFFf", "TTTTtTTT", "TTTTtTTT", "LLLLLLlL", "TTTTtTTT", "TuuuuuuT"],
+    'Torch':   [".TTTTTT.", "TTTTtTTT", "TDDDDDDT", "TTTTtTlT", "LLLLLLlL", "DDDDDDDD", ".uuuuuu."],
+    'Beacon':  [".TTTTTT.", "TTTTtTDT", "TTTTtTDT", "TTTTtTDT", "LLLLLLlL", "TTTTtTDT", "TTTTtTDT"],
+}
+TORSO_SIDE = {k: [r[:4] + r[3:5] + r[4:] for r in v] for k, v in TORSO_SIDE.items()}
+TORSO_SIDE['Flickering'] = TORSO_SIDE['Torch']
+TORSO_SIDE['Keeper'] = TORSO_SIDE['Beacon']
+TORSO_SIDE['Wick'] = TORSO_SIDE['default']
+
+TORSO_BACK = {
+    'default': [".TTTTTTTT.", "TTTtTTtTTT", "TTTtTTtTTT", "TTTtTTtTTT", "LLLLLLLLLL", "TTTtTTtTTT",
+                ".uuuuuuuu."],
+    'Spark':   [".TTTTTTTT.", "TTTTTTTTTT", "TTtTTTTtTT", "TTTTTTTTTT", "DTDTDTDTDT", "D.D.D.D.D.",
+                ".........."],
+    'Flame':   [".TTTTTTTT.", "TTTtTTtTTT", "TTTtTTtTTT", "TTTtTTtTTT", "LLLLLLLLLL", "DTDTDTDTDT",
+                ".uuuuuuuu."],
+    'Blaze':   ["FFFFFFFFFF", "FfFFfFFfFF", "TTTtTTtTTT", "TTTtTTtTTT", "LLLLLLLLLL", "TTTtTTtTTT",
+                "TuuuuuuuuT"],
+    'Torch':   [".TTTTTTTT.", "TTTtTTtTTT", "DDDDDDDDDD", "TTTtTTtTTT", "LLLLLLLLLL", "DDDDDDDDDD",
+                ".uuuuuuuu."],
+    'Beacon':  [".TTTTTTTT.", "TTTtTTtTTT", "TTTtTTtTTT", "TTTtTTtTTT", "TTTtLLtTTT", "TTTtTTtTTT",
+                "TTTtTTtTTT"],
+}
+TORSO_BACK['Flickering'] = TORSO_BACK['Torch']
+TORSO_BACK['Keeper'] = TORSO_BACK['Beacon']
+TORSO_BACK['Wick'] = TORSO_BACK['default']
+
+# coat tails (Blaze, Beacon, Keeper): side tail hangs behind the legs, back panel over the legs
+COAT_SIDE = ["CCCc", "CCCc", "CCcc", "CCcc", "hhhh"]
+COAT_BACK = ["CCCcCCCcCC", "CCCcCCCcCC", "CCcCCCcCCC", "CCcCCcCCcC", "hhhhhhhhhh"]
+# Keeper's cape, behind everything
+CAPE_SIDE = ["..KK", ".KKk", "KKKk", "KKkk", "KKkk", "KKkk", "KKkk", "Kkkk", "hhhh"]
+CAPE_BACK = ["KKKKKKKKKKKK", "KKKkKKKKkKKK", "KKKkKKKKkKKK", "KKKkKKKKkKKK", "KKkKKKKKKkKK",
+             "KKkKKKKKKkKK", "KKkKKKKKKkKK", "KKkKKKKKKkKK", "hhhhhhhhhhhh"]
+
+# scarf wrap and the tail that sways
+SCARF_SIDE = ["RRRRRRRRr", "rRRRrrrrq"]
+SCARF_BACK = ["RRRRRRRRRR", "rrRRRrrrrq"]
+TAILS = {
+    'side': [["Rq", "Rr", ".Rq", ".rq"], ["Rq", "Rr", "Rq", ".rq"], ["RRq", "Rr.", ".Rq", "..q"]],
+    'side_flow': [["RRRRq", "rrqq."], ["RRRq.", "rrrqq"], ["RRRRq", ".rrqq"]],
+    'back': [["RR", "Rr", "Rr", "rq", "q."], ["RR", "Rr", "rR", "rq", ".q"], ["RR", "rR", "Rr", "qr", "q."]],
+}
+
+
+# ---------------------------------------------------------------------------
+# Canvas with per-part outlines
+# ---------------------------------------------------------------------------
+class Canvas:
+    def __init__(self):
+        self.px = {}
+
+    def part(self, cells, outline=True):
+        """cells: {(x, y): '#RRGGBB'}. Outline around the part, over what is behind it."""
+        if outline:
+            for (x, y) in cells:
+                for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if q not in cells:
+                        self.px[q] = OUT
+        self.px.update(cells)
+
+    def raw(self, cells):
+        self.px.update(cells)
+
+
+def _grid(rows, pal, x0, y0, prefix=''):
+    out = {}
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch == '.' or ch == ' ':
+                continue
+            key = prefix + ch if prefix and (prefix + ch) in pal else ch
+            out[(x0 + i, y0 + j)] = pal[key]
+    return out
+
+
+def _line(p0, p1):
+    x0, y0 = p0
+    x1, y1 = p1
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    return [(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)) for i in range(n + 1)]
+
+
+def _limb(p0, p1, light, dark, w=2, end=None, end_col=None):
+    """A short 2 px limb; `end` draws a 2 x 2 hand / a 3 x 2 boot at p1."""
+    cells = {}
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    off = (1, 0) if abs(dy) >= abs(dx) else (0, 1)
+    for (x, y) in _line(p0, p1):
+        cells[(x, y)] = light
+        if w > 1:
+            cells[(x + off[0], y + off[1])] = dark
+    if end == 'hand':
+        x, y = p1
+        for q in ((x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)):
+            cells[q] = end_col
+    return cells
+
+
+def _sword(c, hand, d, length):
+    """Sword in the hand pointing along pixel step d. Outlined so it reads on any ground."""
+    dx, dy = d
+    n = max(abs(dx), abs(dy))
+    sx, sy = dx / n, dy / n
+    x, y = hand
+    cells = {}
+    for i in range(2, length + 2):
+        bx, by = round(x + sx * i), round(y + sy * i)
+        cells[(bx, by)] = SWORD['W'] if i < length + 1 else SWORD['V']
+    # shade the lower edge of the blade where there is room
+    for (bx, by) in list(cells):
+        if abs(sx) > abs(sy):
+            q = (bx, by + 1)
+        elif abs(sx) < abs(sy):
+            q = (bx + 1, by)
+        else:
+            q = (bx + 1, by) if sx * sy > 0 else (bx + 1, by)
+        if q not in cells:
+            cells[q] = SWORD['V']
+    nx, ny = -sy, sx
+    for k in (-1, 1):
+        cells[(round(x + sx + nx * k), round(y + sy + ny * k))] = SWORD['G']
+    cells[(round(x + sx), round(y + sy))] = SWORD['G']
+    cells[(round(x), round(y))] = SWORD['n']
+    cells[(round(x - sx), round(y - sy))] = SWORD['G']
+    c.part(cells)
+
+
+# ---------------------------------------------------------------------------
+# Slash arcs: a thin white-blue circle around the hero plus a gold crescent at the blade
+# ---------------------------------------------------------------------------
+ARC_W, ARC_B, ARC_G, ARC_G2 = '#FFFFFF', '#B8D8F4', '#F2D27A', '#FFF2C0'
+
+
+def _arc(c, cx, cy, rx, ry, a0, a1, kind):
+    """kind: 'thin' (2 px white-blue), 'gold' (thick gold crescent fading into the thin arc),
+    'dots' (fading, every other pixel)."""
+    cells = {}
+    steps = int(abs(a1 - a0) * max(rx, ry) / 20) + 8
+    for i in range(steps + 1):
+        t = i / steps
+        a = math.radians(a0 + (a1 - a0) * t)
+        ca, sa = math.cos(a), math.sin(a)
+        if kind == 'dots' and (i // 2) % 2:
+            continue
+        th = 1
+        if kind == 'gold':
+            th = 1 + int(round(3 * t ** 1.5))
+        for k in range(th + 1):
+            x = round(cx + ca * (rx - k))
+            y = round(cy + sa * (ry - k * ry / rx))
+            if kind == 'gold' and t > 0.45:
+                col = ARC_W if k == 0 else (ARC_G2 if k < th - 1 else ARC_G)
+            else:
+                col = ARC_W if k == 0 else ARC_B
+            cells[(x, y)] = col
+    c.raw(cells)
+
+
+def _sparkle(c, x, y):
+    cells = {(x, y): '#FFFFFF'}
+    for d in (1, 2):
+        for q in ((x + d, y), (x - d, y), (x, y + d), (x, y - d)):
+            cells[q] = '#FFFFFF' if d == 1 else ARC_B
+    c.raw(cells)
+
+
+# ---------------------------------------------------------------------------
+# Poses. Values are shared by every direction; each view reads what it needs.
+# ---------------------------------------------------------------------------
+class Pose(dict):
+    def __getattr__(self, k):
+        return self.get(k, DEFAULT.get(k))
+
+
+DEFAULT = dict(bob=0, lean=0, legs=((0, 0), (0, 0)), swing=0, sword='ready', eyes='open', wave=0,
+               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None)
+
+# sword poses: (hand dx, dy from the shoulder, blade step, length) per view
+SWORD_POSES = {
+    'right': {
+        'ready': ((1, 4), (1, 1), 6), 'carry': ((-1, 4), (-2, 1), 7), 'windup': ((-3, 2), (-1, -1), 7),
+        'raised': ((-1, -4), (-2, -1), 7), 'cut1': ((3, -2), (1, -1), 8), 'cut2': ((4, 1), (1, 0), 8),
+        'cut3': ((3, 4), (1, 1), 8), 'follow': ((1, 5), (0, 1), 7), 'down': ((1, 4), (1, 2), 7),
+    },
+    'down': {
+        'ready': ((1, 4), (1, 1), 7), 'carry': ((1, 4), (1, 2), 7), 'windup': ((2, 0), (1, -1), 7),
+        'raised': ((0, -5), (-1, -1), 7), 'cut1': ((3, -1), (1, 0), 8), 'cut2': ((0, 5), (-1, 1), 8),
+        'cut3': ((-4, 5), (-1, 0), 8), 'follow': ((-6, 4), (-1, 1), 7), 'down': ((1, 4), (0, 1), 7),
+    },
+}
+SWORD_POSES['up'] = {k: ((-dx, dy), (-sx, sy), n) for k, ((dx, dy), (sx, sy), n) in SWORD_POSES['down'].items()}
+
+# arc sweeps per view: (a0, a1) in screen degrees for each attack phase
+ARCS = {
+    'right': {'start': (-170, -110), 'full': (-150, 10), 'more': (-60, 100), 'fade': (20, 160)},
+    'down':  {'start': (-30, 30), 'full': (-10, 140), 'more': (60, 220), 'fade': (140, 270)},
+    'up':    {'start': (150, 210), 'full': (170, 320), 'more': (240, 400), 'fade': (320, 450)},
+}
+
+
+# ---------------------------------------------------------------------------
+# Views
+# ---------------------------------------------------------------------------
+def _front(look, rank, p):
+    rows, pal, _ = _ranked_parts(look, rank)
+    if p.eyes in ('blink', 'squeeze'):
+        rows = list(rows)
+        for y in (10, 11, 12):
+            r = list(rows[y])
+            for x in range(24):
+                if r[x] in 'lwdWEe':
+                    r[x] = 's'
+            rows[y] = ''.join(r)
+        r = list(rows[12])
+        for x in (8, 9, 10, 13, 14, 15):
+            r[x] = 'l'
+        if p.eyes == 'squeeze':
+            r11 = list(rows[11])
+            r11[8] = r11[15] = 'l'
+            r[8] = r[15] = 's'
+            rows[11] = ''.join(r11)
+        rows[12] = ''.join(r)
+    c = Canvas()
+    cells = {}
+    bob, lift_l, lift_r = p.bob, p.legs[0][1], p.legs[1][1]
+    sw = p.swing
+    sword_arm = p.sword not in ('ready', 'carry', 'down', None)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == '.':
+                continue
+            dx = dy = 0
+            if y >= 25 and 7 <= x <= 11 and not (y <= 29 and x <= 6):
+                dy = -lift_l
+            elif y >= 25 and 12 <= x <= 18:
+                dy = -lift_r
+            elif y >= 23 and x <= 6:                  # lantern hand
+                dy = bob + (1 if sw > 0 else 0)
+                dx = -1 if sw > 1 else 0
+            elif 15 <= y <= 20 and x >= 19 and ch in 'Rrqo':   # scarf tail
+                dy = bob + (p.wave % 3 == 1) - (p.wave % 3 == 2) * 0
+                dx = 1 if p.flow else 0
+            elif y < 25:
+                dy = bob
+                if 17 <= x <= 20 and 18 <= y <= 24 and sw and not sword_arm:
+                    dy += 1 if sw < 0 else 0
+            if sword_arm and 17 <= x <= 21 and 18 <= y <= 24 and ch not in 'Rrq':
+                continue                              # the sword arm is redrawn below
+            if sword_arm and x == 16 and 18 <= y <= 24 and ch != '.':
+                ch = 'o' if ch not in 'Rrq' else ch
+            cells[(GX + x + dx, GY + y + dy)] = pal[ch]
+    if sword_arm and p.sword == 'raised':
+        (hdx, hdy), d, n = SWORD_POSES['down'][p.sword]
+        _sword(c, (GX + 17 + hdx, GY + 19 + bob + hdy), d, n)
+    c.raw(cells)
+    hand_col = pal.get('s')
+    sleeve = None
+    for ch in ('M', 'm', 'A', 'O', 'c', 't', 'i', 'F'):
+        if ch in pal and any(ch in rows[y][17:20] for y in range(19, 23)):
+            sleeve = pal[ch]
+            break
+    sleeve = sleeve or '#F2C450'
+    sh = (GX + 17, GY + 19 + bob)
+    if sword_arm:
+        (hdx, hdy), d, n = SWORD_POSES['down'][p.sword]
+        hand = (sh[0] + hdx, sh[1] + hdy)
+        arm = _limb(sh, hand, sleeve, _darken(sleeve), end='hand', end_col=hand_col)
+        if p.sword == 'raised':
+            c.part(arm)
+        else:
+            c.part(arm)
+            _sword(c, hand, d, n)
+    elif p.sword:
+        (hdx, hdy), d, n = SWORD_POSES['down'][p.sword]
+        _sword(c, (GX + 18, GY + 23 + bob + (1 if sw < 0 else 0)), d, n)
+    return c
+
+
+def _darken(col, t=0.25):
+    r, g, b = (int(col[i:i + 2], 16) for i in (1, 3, 5))
+    o = (0x2B, 0x22, 0x30)
+    return '#%02X%02X%02X' % tuple(int(v * (1 - t) + w * t) for v, w in zip((r, g, b), o))
+
+
+def _hem(cells_rows, rank):
+    """Paint the hem row 'h' of a coat: gold, or the six Beacon colours for the Keeper."""
+    h = SLOTS[rank].get('h')
+    out = []
+    for row in cells_rows:
+        if 'h' in row and h == 'six':
+            row = ''.join(str(i % 6) if ch == 'h' else ch for i, ch in enumerate(row))
+        out.append(row)
+    return out
+
+
+def _side_parts_pal(rank):
+    pal = _side_pal(rank)
+    s = SLOTS[rank]
+    for i, col in enumerate(SIX):
+        pal['_' + str(i)] = col
+    pal['_h'] = s.get('h', s.get('D')) if s.get('h') != 'six' else SIX[0]
+    pal['_k'] = s.get('k2', s.get('c', s['t']))
+    pal['_K'] = s.get('K', s['T'])
+    return pal
+
+
+def _side(look, rank, p):
+    """Facing right."""
+    pal = _side_parts_pal(rank)
+    s = SLOTS[rank]
+    c = Canvas()
+    bob, lean = p.bob, p.lean
+    ox, oy = GX + p.push, GY
+
+    def g(rows, x, y, outline=True):
+        c.part(_grid(rows, pal, ox + x, oy + y, prefix='_'), outline)
+
+    if p.fall:
+        return c
+    # cape (Keeper) and coat tail, furthest back
+    if rank == 'Keeper':
+        g(_hem(CAPE_SIDE, rank), 5 + lean, 18 + bob)
+    # far arm (sleeve shade) and far leg
+    sh_far = (ox + 10 + lean, oy + 19 + bob)
+    c.part(_limb(sh_far, (sh_far[0] - p.swing, sh_far[1] + 4), s['a'], _darken(s['a']),
+                 end='hand', end_col=_darken(s['g'], 0.15)))
+    (fdx, flift), (ndx, nlift) = p.legs
+
+    def leg(hipx, dx, lift, light, dark, boot, boot_d):
+        hip = (ox + hipx, oy + 25)
+        ank = (ox + hipx + dx, oy + 29 - lift)
+        cells = _limb(hip, ank, light, light)
+        cells.update({(x + 2, y): dark for (x, y) in _line(hip, ank)})
+        bx, by = ank
+        for q in ((bx, by), (bx + 1, by), (bx + 2, by), (bx, by + 1), (bx + 1, by + 1), (bx + 2, by + 1),
+                  (bx + 3, by + 1)):
+            cells[q] = boot if q[1] == by else boot_d
+        c.part(cells)
+
+    leg(9, fdx, flift, s['p'], _darken(s['p']), s['N'], _darken(s['N']))
+    if rank in ('Blaze', 'Beacon', 'Keeper'):
+        g(_hem(COAT_SIDE, rank), 7 + lean // 2, 24 + bob)
+    leg(12, ndx, nlift, s['P'], s['p'], s['B'], s['N'])
+    # torso, scarf, head
+    g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
+    # lantern on the back of the belt
+    lant = [".L.", "LyL", "yYy", "zzz"] if True else []
+    c.part(_grid(lant, pal, ox + 6 + lean - (1 if p.swing > 1 else 0), oy + 22 + bob + (1 if p.bob else 0)))
+    tail = TAILS['side_flow' if p.flow else 'side'][p.wave % 3]
+    g(tail, 6 + lean - (len(tail[0]) - 2), 15 + bob)
+    g(SCARF_SIDE, 7 + lean, 15 + bob)
+    sh = (ox + 13 + lean, oy + 19 + bob)
+    (hdx, hdy), d, n = SWORD_POSES['right'][p.sword or 'ready']
+    if p.sword in ('ready', 'carry', 'down'):
+        hdx += p.swing
+    hand = (sh[0] + hdx, sh[1] + hdy)
+    if p.sword in ('windup', 'raised'):
+        _sword(c, hand, d, n)
+    head = HEAD_SIDE if look == 'male' else _female_head(HEAD_SIDE, HAIR_SIDE_F)
+    head = _eyes(head, p.eyes, True)
+    hb = bob if p.eyes != 'squeeze' else bob
+    c.part(_grid(head, pal, ox + 4 + lean, oy + 1 + hb))
+    # near arm + sword
+    arm = _limb(sh, hand, s['A'], s['a'], end='hand', end_col=s['g'])
+    if s.get('S'):
+        arm.update({(sh[0] - 1, sh[1] - 1): s['S'], (sh[0], sh[1] - 1): s['S3'],
+                    (sh[0] + 1, sh[1] - 1): s['S'], (sh[0] - 1, sh[1]): s['s2'],
+                    (sh[0], sh[1]): s['S'], (sh[0] + 1, sh[1]): s['S'], (sh[0] + 2, sh[1]): s['s2']})
+    if p.sword in ('windup', 'raised'):
+        c.part(arm)
+    else:
+        c.part(arm)
+        _sword(c, hand, d, n)
+    return c
+
+
+def _back(look, rank, p):
+    """Facing up (away from the camera)."""
+    pal = _side_parts_pal(rank)
+    s = SLOTS[rank]
+    c = Canvas()
+    bob = p.bob
+    ox, oy = GX, GY + p.push
+    sword_arm = p.sword not in ('ready', 'carry', 'down', None)
+
+    def g(rows, x, y, outline=True):
+        c.part(_grid(rows, pal, ox + x, oy + y, prefix='_'), outline)
+
+    # sword in front of the body (seen behind the hero) when raised or cutting away
+    (hdx, hdy), d, n = SWORD_POSES['up'][p.sword or 'ready']
+    sh_s = (ox + 6, oy + 19 + bob)
+    hand_s = (sh_s[0] + hdx, sh_s[1] + hdy)
+    if p.sword in ('raised', 'windup', 'cut1'):
+        _sword(c, hand_s, d, n)
+    # legs
+    (llx, llift), (rlx, rlift) = p.legs
+    for hipx, lift in ((9, llift), (13, rlift)):
+        hip = (ox + hipx, oy + 25)
+        ank = (ox + hipx, oy + 29 - lift)
+        cells = _limb(hip, ank, s['P'], s['p'])
+        for q in ((ank[0], ank[1]), (ank[0] + 1, ank[1]), (ank[0], ank[1] + 1), (ank[0] + 1, ank[1] + 1)):
+            cells[q] = s['B'] if q[1] == ank[1] else s['N']
+        c.part(cells)
+    # arms at the sides (lantern hand on the right, sword hand on the left)
+    sh_l = (ox + 6, oy + 19 + bob)
+    sh_r = (ox + 17, oy + 19 + bob)
+    c.part(_limb(sh_r, (sh_r[0] + (1 if p.swing < 0 else 0), sh_r[1] + 4 - (1 if p.swing < 0 else 0)),
+                 s['A'], s['a'], end='hand', end_col=s['g']))
+    lx, ly = sh_r[0], sh_r[1] + 6 - (1 if p.swing < 0 else 0)
+    c.part(_grid([".L.", "LyL", "yYy", "zzz"], pal, lx - 1, ly))
+    if not sword_arm:
+        c.part(_limb(sh_l, (sh_l[0] - 1, sh_l[1] + 4 - (1 if p.swing > 0 else 0)), s['A'], s['a'],
+                     end='hand', end_col=s['g']))
+    if rank == 'Keeper':
+        g(_hem(CAPE_BACK, rank), 6, 17 + bob)
+    g(TORSO_BACK[rank], 7, 18 + bob)
+    if rank in ('Blaze', 'Beacon', 'Keeper') and rank != 'Keeper':
+        g(_hem(COAT_BACK, rank), 7, 24 + bob)
+    g(SCARF_BACK, 7, 16 + bob)
+    head = HEAD_BACK if look == 'male' else _female_head(HEAD_BACK, HAIR_BACK_F)
+    c.part(_grid(head, pal, ox + 4, oy + 1 + bob))
+    tail = TAILS['back'][p.wave % 3]
+    g(tail, 13 + (1 if p.flow else 0), 17 + bob)
+    if sword_arm:
+        arm = _limb(sh_l, hand_s, s['A'], s['a'], end='hand', end_col=s['g'])
+        c.part(arm)
+        if p.sword not in ('raised', 'windup', 'cut1'):
+            _sword(c, hand_s, d, n)
+    else:
+        _sword(c, (ox + 5, oy + 23 + bob), (-1, 1), 7)
+    return c
+
+
+# ---------------------------------------------------------------------------
+# Post effects: shadow, tint, fall
+# ---------------------------------------------------------------------------
+SHADOW = (0x1C, 0x17, 0x22, 92)
+
+
+def _tint(px, kind):
+    out = {}
+    for p, col in px.items():
+        r, g, b = (int(col[i:i + 2], 16) for i in (1, 3, 5))
+        y = 0.3 * r + 0.59 * g + 0.11 * b
+        if kind == 'red':
+            nr, ng, nb = 0.55 * r + 0.45 * min(255, y * 1.1 + 70), 0.45 * g + 0.55 * y * 0.25, 0.45 * b + 0.55 * y * 0.3
+        elif kind == 'bright':
+            nr, ng, nb = min(255, 120 + y * 0.6), 30 + y * 0.12, 44 + y * 0.12
+        else:   # 'dark' red
+            nr, ng, nb = 60 + y * 0.55, 14 + y * 0.16, 26 + y * 0.18
+        out[p] = '#%02X%02X%02X' % tuple(int(max(0, min(255, v))) for v in (nr, ng, nb))
+    return out
+
+
+def _lie(px, forward=False):
+    """Turn a standing frame onto its side, resting on the ground: head to the left, or to the
+    right when falling forward in the side view."""
+    xs = [x for x, _ in px]; ys = [y for _, y in px]
+    cx, by = (min(xs) + max(xs)) // 2, max(ys)
+    out = {}
+    for (x, y), col in px.items():
+        # rotate 90 deg counter-clockwise about the feet: up becomes left
+        if forward:
+            nx, ny = cx + (by - y), by + (x - cx)
+        else:
+            nx, ny = cx - (by - y), by - (x - cx)
+        out[(nx, ny)] = col
+    # drop onto the ground
+    ys2 = [y for _, y in out]
+    dy = AY - max(ys2)
+    xs2 = [x for x, _ in out]
+    dx = AX - (min(xs2) + max(xs2)) // 2
+    return {(x + dx, y + dy): c for (x, y), c in out.items()}
+
+
+def render(look, rank, direction, p):
+    """Returns {(x, y): (r, g, b, a)} for one frame."""
+    view = {'down': _front, 'right': _side, 'left': _side, 'up': _back}[direction]
+    if p.fall >= 2:
+        base = view(look, rank, Pose(dict(p, fall=0, sword=None if direction != 'down' else 'down',
+                                          eyes='blink', bob=0, legs=((0, 0), (0, 0)))))
+        px = _lie(base.px, forward=direction in ('right', 'left'))
+    elif p.fall == 1:
+        base = view(look, rank, Pose(dict(p, fall=0)))
+        # slump: the upper body sinks onto the knees
+        px = {}
+        for (x, y), col in base.px.items():
+            if y < GY + 26:
+                px[(x, y + 3)] = col
+            elif y >= GY + 29:
+                px[(x, y)] = col
+        px.update({k: v for k, v in px.items()})
+    else:
+        px = view(look, rank, p).px
+    if p.sparkle:
+        c2 = Canvas(); c2.px = px
+        _sparkle(c2, GX + p.sparkle[0], GY + p.sparkle[1])
+    if p.arc:
+        c2 = Canvas(); c2.px = px
+        v = 'right' if direction in ('right', 'left') else direction
+        a0, a1 = ARCS[v][p.arc]
+        kind = {'start': 'thin', 'full': 'gold', 'more': 'thin', 'fade': 'dots'}[p.arc]
+        _arc(c2, AX + p.push, AY - 11, 17, 12, a0, a1, kind)
+    if p.tint:
+        px = _tint(px, p.tint)
+    if direction == 'left':
+        px = {(2 * AX - 1 - x, y): col for (x, y), col in px.items()}
+    out = {}
+    # ground shadow
+    for y in range(-2, 3):
+        for x in range(-9, 10):
+            if (x / 9.5) ** 2 + (y / 2.6) ** 2 <= 1:
+                out[(AX + x, AY + y)] = SHADOW
+    for (x, y), col in px.items():
+        if 0 <= x < W and 0 <= y < H:
+            out[(x, y)] = tuple(int(col[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Actions (frame counts from the reference sheet)
+# ---------------------------------------------------------------------------
+def _walk_legs(i, n, amp, lift):
+    """(dx, lift) for the far and near leg over an n-frame cycle."""
+    def one(ph):
+        a = math.sin(2 * math.pi * ph)
+        up = max(0.0, math.sin(2 * math.pi * ph + math.pi / 2)) if a < 0.3 else 0
+        return (round(amp * a), round(lift * up) if a < 0 else 0)
+    return (one(i / n + 0.5), one(i / n))
+
+
+def _idle(i):
+    return Pose(bob=[0, 0, 0, 0, 1, 1, 1, 1, 1, 0][i], wave=i // 3,
+                eyes='blink' if i == 8 else 'open', swing=0)
+
+
+def _walk(i, n=6):
+    legs = _walk_legs(i, n, 2, 2)
+    return Pose(bob=[0, 1, 0, 0, 1, 0][i % 6] if n == 6 else 0, legs=legs, swing=legs[1][0] // 1,
+                wave=i, sword='carry')
+
+
+def _run(i, n=8):
+    legs = _walk_legs(i, n, 3, 3)
+    return Pose(bob=[0, 1, 1, 0, 0, 1, 1, 0][i], legs=legs, swing=legs[1][0], lean=1, wave=i, flow=True,
+                sword='carry')
+
+
+ATTACK_STEPS = [
+    dict(sword='ready'), dict(sword='windup', bob=1), dict(sword='raised', bob=0),
+    dict(sword='cut1', arc='start', lean=1), dict(sword='cut2', arc='full', lean=1),
+    dict(sword='cut3', arc='more', lean=1, bob=1), dict(sword='follow', arc='fade', bob=1),
+    dict(sword='ready'),
+]
+
+
+def _attack(i):
+    return Pose(dict(ATTACK_STEPS[i], wave=i))
+
+
+def _walk_attack(i):
+    step = [1, 2, 4, 5, 6, 7][i]
+    return Pose(dict(_walk(i), **ATTACK_STEPS[step]))
+
+
+def _run_attack(i):
+    return Pose(dict(_run(i), **ATTACK_STEPS[i]))
+
+
+def _hurt(i):
+    return Pose([dict(eyes='squeeze', push=-1), dict(eyes='squeeze', push=-2, bob=1),
+                 dict(eyes='squeeze', push=-2, tint='red'), dict(eyes='squeeze', push=-1, tint='bright'),
+                 dict(eyes='squeeze', push=0, tint='dark')][i])
+
+
+def _death(i):
+    return Pose([dict(eyes='squeeze', push=-1), dict(eyes='squeeze', push=-2, bob=1, sword='down'),
+                 dict(eyes='blink', fall=1, sword='down'), dict(fall=2, tint='red'),
+                 dict(fall=2, tint='bright'), dict(fall=2, tint='dark'), dict(fall=2)][i])
+
+
+ACTIONS = [('idle', 10, _idle), ('walk', 6, _walk), ('run', 8, _run), ('attack', 8, _attack),
+           ('walk_attack', 6, _walk_attack), ('run_attack', 8, _run_attack), ('hurt', 5, _hurt),
+           ('death', 7, _death)]
+
+
+def frames(look, rank, action, direction):
+    n, fn = {a: (n, f) for a, n, f in ACTIONS}[action]
+    return [render(look, rank, direction, fn(i)) for i in range(n)]
+
+
+def image(cells, scale=1, bg=None):
+    from PIL import Image
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0) if bg is None else bg)
+    for (x, y), c in cells.items():
+        if c[3] < 255:
+            base = im.getpixel((x, y))
+            a = c[3] / 255
+            im.putpixel((x, y), tuple(int(base[k] * (1 - a) + c[k] * a) for k in range(3)) +
+                        (max(base[3], c[3]),))
+        else:
+            im.putpixel((x, y), c)
+    return im.resize((W * scale, H * scale), Image.NEAREST) if scale > 1 else im
+
+
+if __name__ == '__main__':
+    import sys
+    from PIL import Image
+    look, rank = sys.argv[2], sys.argv[3]
+    acts = sys.argv[4].split(',')
+    sc = int(sys.argv[5]) if len(sys.argv) > 5 else 3
+    rows = [(a, d) for a in acts for d in DIRS]
+    cols = max(n for a, n, _ in ACTIONS if a in acts)
+    sheet = Image.new('RGBA', (W * sc * cols, H * sc * len(rows)), (190, 200, 192, 255))
+    for r, (a, d) in enumerate(rows):
+        for k, cells in enumerate(frames(look, rank, a, d)):
+            sheet.alpha_composite(image(cells, sc), (k * W * sc, r * H * sc))
+    sheet.save(sys.argv[1])

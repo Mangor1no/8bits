@@ -61,19 +61,21 @@
 | **Overworld sprite** | 16 × 24 (dwarves 16 × 20, orcs 20 × 26, Bramble 28 × 24, Flick 8 × 8) | Top-down 3/4 view, **4 directions**. Walk 4 frames per direction, idle 2, talk 2. Every named character needs one. |
 | **Overworld tiles** | 16 × 16 | One tileset per region. Camera is 2× zoom: ~11 × 17 tiles visible. |
 
-**Animation minimums (battle sprites)**
+**Animation set (per direction, from the reference character sheets)**
 
 | Animation | Frames |
 |---|---|
-| Idle (breathing) | 4 |
-| Run | 6 |
-| Attack (main character: 3 different attacks) | 5–6 each |
-| Hurt | 2–3 |
-| Skill / cast | 4–8 |
-| Die / KO | 4–7 |
+| Idle (breathing) | 10 |
+| Walk | 6 |
+| Run | 8 |
+| Attack | 8 |
+| Walk attack / Run attack | 6 / 8 |
+| Hurt (ends in a red flash) | 5 |
+| Death (red flash, then lying) | 7 |
+| Skill / cast | 4–8 (still to draw) |
 | Signature idle gag | 6–10 (e.g. Lio's scarf blowing into his face, Bramble's slow blink) |
 
-**Battle frame.** Battle sprites are a **side view facing right** (party on the left, enemies on the right), the same chibi characters turned 3/4. Human-size ones are exported in **64 × 56 frames** so swords, smear arcs, scarves and effects fit; the ground under the character, **(32, 46)**, is the anchor shared by every layer under or over it (aura circles, shadows, hit effects). Swings use big crescent smears rather than many in-between frames. One sheet per character state: one action per row, frames left to right, transparent background. The hero's sheets are the first ([`art/sprites/hero/`](../../art/sprites/hero/)).
+**Sprite sheet format.** Characters are **top-down RPG chibis in 4 directions**. Every action gets four rows (**down, left, right, up**; left may be right mirrored), frames left to right, transparent background, with a soft ground shadow. Human-size characters use **64 × 56 frames** so swords, slash arcs and effects fit; the ground under the character, **(32, 46)**, is the anchor shared by every layer under or over it (aura circles, hit effects). Hurt and death flash the whole sprite red; sword swings are a thin circular arc plus a gold crescent behind the blade. The hero's sheets are the first ([`art/sprites/hero/`](../../art/sprites/hero/)).
 
 **Rules**
 - 1-pixel outline in plum-black `#2B2230` (never pure black), on the silhouette and on inside lines.
