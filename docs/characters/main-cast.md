@@ -17,7 +17,7 @@
 
 **Backstory.** Raised by Grandma Mae while his parents trade in the capital. Swept the bakery, burned every cake he ever made, grew up under the statue of a great-grandfather everyone says he looks like. The lantern chooses him on his 16th birthday.
 
-**Appearance.** Scrawny, a little short for his age. Messy chestnut hair that sticks up at the back. Freckles. Big, earnest brown eyes. Usually has flour or soot on him somewhere.
+**Appearance.** Scrawny, a little short for his age. Messy chestnut hair that sticks up at the back. Freckles. Big, earnest blue eyes. Usually has flour or soot on him somewhere.
 
 **Base outfit (Arc 1).** Undyed linen shirt with rolled sleeves, brown wool vest with mismatched buttons, patched grey trousers, scuffed boots a size too big. The **red scarf** (Elise's), wrapped twice and still dragging. The plain old sword from the flour cupboard. The family lantern on his belt.
 
@@ -60,7 +60,7 @@ At the start of a new save the player picks a **look** (Male or Female) and type
 | **Pronouns in the script** | he / him / his | she / her / her |
 | **Kin words** | grandson, great-grandson, boy | granddaughter, great-granddaughter, girl |
 | **Hair** | Messy chestnut, sticks up at the back | Messy chestnut in a short, stubby ponytail that sticks up at the back anyway |
-| **Shared** | Freckles, big brown eyes (Aldric's), flour or soot somewhere, the red scarf, every outfit piece on the rank table, every class animation | |
+| **Shared** | Freckles, big blue eyes (Aldric's), flour or soot somewhere, the red scarf, every outfit piece on the rank table, every class animation | |
 
 **Name rules.**
 
