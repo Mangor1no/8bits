@@ -13,8 +13,8 @@
 |---|---|
 | Dwarves never forget a grudge | The **Book of Grudges** is a giant ledger on a pedestal; the entry about the orcs is underlined three times. |
 | Lio won't leave a friend behind | When the dwarves bar Thorga, the party literally **sits down outside the gate**. The stage doesn't advance until Kara comes out. |
-| Aldric carried too much | Aldric's old sword hangs in Kara's forge. In the item screen it's **too heavy to equip** ("Requires: one person who refuses help"). |
-| Two races, one blade | Lio's new weapon *Firstlight* (in the shape of his first class's weapon) appears on his sprite with a blue (orc) core and gold (dwarf) edge. |
+| Aldric carried too much | Aldric's old sword hangs alone on Kara's forge wall, far too heavy for anyone to lift. It's scenery, never an item. |
+| Two races, one forge | Kara and Thorga rebuild the great forge's heart together. From then on the forge on the map burns with a **blue (orc) core and gold (dwarf) flames**. |
 | The cliffhanger | Mae drops her teacup. **No explanation.** The statue's face is in shadow. |
 
 ---
@@ -90,7 +90,7 @@
 > **LIO**: Why?
 > **KARA**: Some folk think carrying everything is the same as being strong.
 
-`[SHOW]` Item screen: **Aldric's Greatsword** — *"Can't be equipped. Requires: one person who refuses help."*
+`[SHOW]` Lio reaches up and tries to lift it off its hooks. It doesn't move.
 
 ### Battle banter — Stage 3
 > **KARA** *(to Thorga)*: You hold your hammer wrong.
@@ -107,23 +107,24 @@
 > **CINDER GOLEM**: *KLANG. KLANG. KLANG.*
 
 ### After the boss
-`[SHOW]` The lava cools from black to warm orange. The golem sits down by the anvil like a big, patient dog. Then — *clink* — Lio's old weapon **snaps in half**.
+`[SHOW]` The lava cools from black to warm orange. The golem sits down by the anvil like a big, patient dog. Then — *crack* — the great crucible above the anvil **splits down the middle**. The forge fires gutter out.
 
 > **LIO**: …Oh no.
-> **KARA**: A Keeper's weapon needs frost-iron. Only orcs can smelt it.
+> **KARA**: The crucible. A thousand years old. Without it no forge in this mountain burns hot enough for real work.
+> **KARA**: Only frost-iron holds that heat. Only orcs can smelt it.
 
 `[SHOW]` Everyone turns to look at Thorga.
 
 > **THORGA**: Fine. I'm doing the hammering.
 > **KARA**: Over my dead beard.
 
-### Story scene — Firstlight *(mostly visual)*
+### Story scene — Two Hands *(mostly visual)*
 `[SHOW]` A wordless montage. Kara and Thorga arguing. Then hammering in turns. Then in rhythm. Sparks fly. Wren and Coralie fall asleep. Flick roasts a marshmallow. Thane Brokk peeks in, sees an orc and a dwarf at the same anvil, and quietly leaves.
-`[SHOW]` The finished weapon, in the shape of Lio's first class (sword and shield, maul, daggers, bow, staff or crossbow): blue-white frost-iron core, gold edge. Lio's sprite updates with it.
+`[SHOW]` The new crucible is lifted into place. The great forge roars back to life: a blue-white frost-iron core, gold dwarf flames around it.
 
-> **KARA**: *Firstlight.* His was heavier.
-> **THORGA**: Yours is better.
-> **KARA**: …Two hands made it.
+> **KARA**: Last one took one pair of hands. Mine.
+> **THORGA**: This one took two.
+> **KARA**: …Better for it.
 
 > **KARA**: Your Wickhaven smith stops at ten? Bring it here. Past ten is dwarf work.
 

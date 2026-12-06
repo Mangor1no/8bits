@@ -370,7 +370,7 @@ When **both** paths reach Capstone, Lio earns a **title** with an always-on bonu
 | Archer + Artificer | **Bolt Marshal** | Constructs use your crit chance and crit damage |
 | Mage + Artificer | **Runesmith** | Constructs cast your last Light Art at 30% damage |
 
-**Aldric** (Memory mode) is a fixed **Juggernaut**: Knight + Breaker, Bulwark + Unstoppable, plus his own *Carry It Alone* (+100% damage, +50% HP; companions, Concord and pets disabled). It shows the player what a finished build looks like, and why he still lost.
+**Aldric** (Memory mode) is a fixed **Juggernaut**: Knight + Breaker, Bulwark + Unstoppable, plus his own *Carry It Alone* (+100% damage, +50% HP; Concord and pets disabled, and companions too until after the ending). It shows the player what a finished build looks like, and why he still lost.
 
 ### Hall of Keepers (across saves)
 A local record of every finished save: class pair, title, Capstones, final Power. Collecting titles unlocks **cosmetics only** (class outfits, portrait frames, a title banner). **No power carries between saves.**
@@ -460,9 +460,6 @@ Race gear rules stay as in [`races-gear-trust.md`](races-gear-trust.md); every i
 ### Loadouts
 Each save has **two class loadouts** (one per path: weapon, gear, Arts, Lenses, pets) and one of them is the **Vigil loadout**, which fights the idle Vigil in the background and offline. A common pattern: explore with one class, let the other farm the Vigil.
 
-### Firstlight (Ch 14)
-Kara and Thorga forge **Firstlight** in the shape of Lio's **first class's weapon** (a sword and shield, a maul, twin daggers, a bow, a staff or a crossbow), always with a blue frost-iron core and a gold edge. *"His was heavier."* works for all of them.
-
 ### Uniques (Storied items)
 Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Marking Arrow fires twice). The full list, plus slots, weapon types, armor weights, rarity, affixes, drop sources and upgrading: [`items.md`](items.md).
 
@@ -528,7 +525,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 | 2 | **First Path** (Ch 5), Light Arts, cooking |
 | 3 | Lenses, Art slot 2 |
 | 4 | **Second Path** (Ch 12, Rekindle), Art slot 3 |
-| 5 | Kara's forge (forging past +10), Firstlight, Art slot 4 |
+| 5 | Kara's forge (forging past +10), Art slot 4 |
 | 6 | Aldric's fixed Juggernaut build (Memory mode) |
 | 7–8 | Elf affinity (Archer and Assassin payoff), Beacon Art |
 | 9 + post-game | Dual-class titles completed, Hall of Keepers, Night+ |

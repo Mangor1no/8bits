@@ -9,7 +9,7 @@
 |---|---|
 | **Items serve builds** | Every item says which build it's for: weapon type, armor weight, class-tagged affixes, Storied effects. |
 | **Three readable layers** | **Race** (bonus + drawback) · **Base** (weapon type, armor weight, jewelry kind) · **Rarity and affixes** (random rolls). |
-| **Two ways to get gear** | Gear **drops from defeated monsters** or is **bought in shops**. Chests and quests give gold, materials, gems and potions, never gear. |
+| **Two ways to get gear** | Gear **drops from defeated monsters** or is **bought in shops**. Chests and quests give gold, materials, gems and potions, never gear. **The story never gives, takes, breaks or locks gear.** |
 | **Make it yours** | Any piece can be **forged** (+1 to +15) for more stats and **enchanted** with **gems** (also dropped by monsters) for special effects. |
 | **Never lose progress** | Forge levels can be **moved** to a new item, gems come out for free, and a full bag salvages instead of deleting. |
 | **Autopilot-friendly** | Nothing is pressed in battle. Potions sit on a **belt** and drink themselves by rules the player sets (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)). |
@@ -223,7 +223,6 @@ One per hero. Each race makes three kinds; all charms can roll any trigger stren
 | The Vigil | The current wave's monster level (rises with the wave) |
 | Shadow Rifts | Floor level, from 100 upward with no end |
 | Shops (no monster) | The level of the strongest region Lio has cleared, rounded down to 5 |
-| Firstlight (story) | Always Lio's level (the one exception) |
 
 So gear is **outgrown**: a Rare from Ch 2 is beaten by a Common from Ch 9. Higher rarity, forging and gems make a piece last longer, but a new region always brings stronger drops. Item levels keep going past 100 (Keeper levels, Rifts), so gear never stops improving.
 
@@ -298,7 +297,9 @@ Mythic items add one of these on top of their four affixes. Only one Mythic affi
 
 ## 8. Getting items
 
-Gear comes from **two places only: defeated monsters and shops.** Chests and quests give gold, Lamp Oil, materials, gems, potions, Art Pages, Lenses and journal pages, but never gear.
+Gear comes from **two places only: defeated monsters and shops.** No exceptions: the story never gives, takes, breaks or locks gear. Chests and quests give gold, Lamp Oil, materials, gems, potions, Art Pages, Lenses and journal pages, but never gear.
+
+**Starting out:** Lio starts with every slot empty and swings the lantern (a weak basic attack). The **first monster drop of the game is always a Common weapon**, so the first fight is short.
 
 ### Monster drops
 | Monster | Gear drop chance | Notes |
@@ -443,7 +444,9 @@ The only set not tied to a class (the 36 class sets are in [`item-sets.md`](item
 | 2 | +30% Attack |
 | 4 | **+50% all stats**, then **−10% all stats per companion** whose passive is active |
 
-On paper it's the strongest set in the game, for a hero who walks alone. After Ch 22 Lio never does, so a Lio with full Trust gets almost nothing from it. After the epilogue, Kara mends it for free at her forge into **Aldric's Coat, Mended**: 4 pieces give **+5% all stats per Allied race**. Flick has one line when it changes: *"There. That's how he should've worn it."*
+On paper it's the strongest set in the game, for a hero who walks alone. A Lio who fights with companions gets almost nothing from it.
+
+Its twin, **Aldric's Coat, Mended** (same four slots), drops from **Bottomless Rifts** (post-game): 4 pieces give **+5% all stats per Allied race**. Flavor line: *"That's how he should've worn it."*
 
 ---
 
@@ -460,7 +463,6 @@ Both happen at **Hob's smithy** in Wickhaven from Ch 1 (forging past +10 needs *
 | **Always works** | No failure, no breaking. |
 | **Forge transfer** | Move an item's forge level onto a new item for the same slot (up to the new item's cap) for a small gold fee. Upgrading gear never throws away forging. |
 | **Dwarf gear** | Forges **30% cheaper** (the Dwarf "cheaper upgrades" bonus) |
-| **Firstlight** | Forges like a Legendary (cap +13), at Kara's forge from the start |
 
 ### Gems (enchanting)
 Gems **drop from defeated monsters** (**2%** per kill; elites 8%; bosses 1 guaranteed). Set one in an empty socket and the item gains its effect. **Removing a gem is free** and returns it.
@@ -499,21 +501,7 @@ Used for forging past +10 **and** for Trust gifts, so salvaging feeds friendship
 
 ---
 
-## 11. Firstlight
-
-Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class's weapon (see [`hero-builds.md`](hero-builds.md#firstlight-ch-14)). **It's the one piece of gear the story gives Lio**; everything else drops or is bought.
-
-| Rule | |
-|---|---|
-| Item level | **Always Lio's level.** It never needs replacing. |
-| Rarity | Legendary, 2 gem sockets, forge cap +13. In Ch 14 Lio picks its 4 affixes from a short list that fits his class. |
-| Race | **Dwarf and Orc** at once: counts as both for Concord. No race drawback. |
-| Arc 7 | It's non-Human, so it locks with the other slots (*"You didn't ask."*). Lio fights with the old flour-cupboard sword. |
-| Ch 22 | When Lio asks for help, Kara and Thorga reforge it so it can **also take the second class's shape**: Firstlight works in both loadouts. |
-
----
-
-## 12. Bag and equipping
+## 11. Bag and equipping
 
 ### The bag
 | Rule | |
@@ -530,7 +518,7 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 - **Compare** shows the Power change for the active loadout, Discord/Concord changes and requirement penalties in one line.
 - **Upgrade arrows** on icons say which loadout it helps: **↑1**, **↑2** or both.
 - **Equip best** (per loadout) counts requirements, Discord and Concord, set bonuses and the loadout's class.
-- **Memory mode:** Aldric has his own fixed kit (Kara's greatsword, Human-only gear). Items found in memories go to Lio's bag.
+- **Memory mode:** Aldric has no gear screen; he fights with a fixed stat block (a memory doesn't change). Items dropped in memories go to Lio's bag.
 
 ### Tooltip sketch
 ```
@@ -560,14 +548,14 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 
 ---
 
-## 13. Potions, quest items and pets
+## 12. Potions, quest items and pets
 
 - **Potions** (belt potions, tonics, overworld brews) and **quest items** (deliveries, keys, letters, keepsakes): [`consumables-and-quest-items.md`](consumables-and-quest-items.md).
 - **Pets** (a side system, with Wisps as one pet family) and pet items: [`pets.md`](pets.md).
 
 ---
 
-## 14. Unlock order
+## 13. Unlock order
 
 | Arc | Items |
 |---|---|
@@ -575,10 +563,10 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 | 2 | Class weapons matter (First Path), **class sets** start dropping, race traders, Storied items, charms |
 | 3 | Second weapon bases, Epic drops, Lenses |
 | 4 | Second loadout (Ch 12), second armor bases |
-| 5 | Third weapon bases, Legendary drops, Firstlight and **Kara's forge** (forging past +10) in Ch 14 |
+| 5 | Third weapon bases, Legendary drops, **Kara's forge** (forging past +10) in Ch 14 |
 | 6 | Long Night sets, Keeper's Locket |
 | 7 | Mythic drops, Aldric's Burden |
-| 8 | Allied sets and Storied items at the traders, Firstlight's second shape |
+| 8 | Allied sets and Storied items at the traders |
 | Post-game | Mythics in numbers, iLvl 100+, tier VII affixes, Night sets, Aldric's Coat, Mended |
 
 ---

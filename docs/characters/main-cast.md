@@ -34,11 +34,11 @@
 
 | Rank (arc) | New piece | From |
 |---|---|---|
-| Wick (1) | Base village clothes, plain sword (until he picks his class in Ch 5) | Wickhaven |
+| Wick (1) | Base village clothes. *(The weapon on his sprite is always whatever is equipped.)* | Wickhaven |
 | Spark (2) | Woven beastkin **travel cloak** in hearth orange, bead on the scarf's end | Beastkin |
 | Flame (3) | **Shell clasp** on the cloak, teal sash | Merfolk |
 | Blaze (4) | **White wolf-fur mantle** over the shoulders | Orcs |
-| Torch (5) | **Firstlight** in his first class's weapon form (blue core, gold edge), riveted dwarf pauldron | Dwarves |
+| Torch (5) | Riveted dwarf pauldron, soot on the sleeves | Dwarves |
 | *Flickering (6–7)* | Same outfit, palette desaturated; lantern glow weak | — |
 | Beacon (8) | **White-and-gold Keeper's coat**, silver leaf pin | Elves + all |
 | Keeper (9) | Full Keeper's coat with **trim in all six Beacon colors**. The red scarf stays. | All six |

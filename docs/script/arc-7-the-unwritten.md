@@ -10,7 +10,7 @@
 |---|---|
 | The elves shut out the world | A living wall of thorn trees, taller than a castle, runs across the whole stage background. |
 | Old Mother Oak's seed goes home | The **Silver Seed** from Ch 2 is used: Lio plants it, and Ithiel recognizes it instantly. |
-| Lio is turning into Aldric | After Ch 20, Lio's gear screen **locks every non-Human slot**, exactly like Aldric's in Memory mode. Same note: *"No one offered."* — except this time Lio refused them. |
+| Lio is turning into Aldric | After Ch 20, Lio's party screen **locks every companion slot**, exactly like Aldric's in Memory mode. Same note: *"No one offered."* — except this time Lio refused them. His gear is untouched. |
 | Going alone makes you weaker | Ch 21: **no companions, no passives, no Flick**. Stages **stay dark** after they're cleared. The music is a single thin melody. |
 | The black knight is Aldric | The helmet cracks. Under it: the statue's face, grey and tired. |
 
@@ -121,8 +121,8 @@
 > **LIO**: Everyone lied to him. And everyone lied to me.
 > **LIO**: He was right. I'll finish this myself.
 
-`[SHOW]` Lio sets the family lantern down on the empty pedestal. Flick stays inside it. Lio walks out of the vault with only his sword. Nobody follows, because he doesn't let them.
-`[SHOW]` Lio's gear screen: every non-Human slot **locks**. Same note as Aldric's: *"No one offered."* Beneath it, smaller: *"You didn't ask."*
+`[SHOW]` Lio sets the family lantern down on the empty pedestal. Flick stays inside it. Lio walks out of the vault alone. Nobody follows, because he doesn't let them.
+`[SHOW]` Lio's party screen: every companion slot **locks**. Same note as Aldric's: *"No one offered."* Beneath it, smaller: *"You didn't ask."*
 
 `[SYSTEM]` **Flick** has left the party.
 `[SYSTEM]` Companions have left the party.

@@ -9,7 +9,7 @@
 
 | Story idea | How the game shows it |
 |---|---|
-| Asking for help is the turning point | In Ch 22 the player must **tap each companion and choose "Ask for help."** Each one unlocks a gear slot and their passive comes back. Lio literally rebuilds his strength by asking. |
+| Asking for help is the turning point | In Ch 22 the player must **tap each companion and choose "Ask for help."** Each one unlocks their companion slot and their passive comes back. Lio literally rebuilds his strength by asking. |
 | Wickhaven finally opens up | Hollis opens the village gate **all the way**. The gate sprite is gone for good. |
 | Every kindness comes back | In the siege, **every creature Lio cleansed** appears on the walls as a defender: Biscuit, Truffle, Old Grumbles, the Marshmother, the Forge Warden, Teacher Maris, the old orc runner. |
 | All six together | On the map, the six Beacon slots light **one after another**, and their beams meet over Wickhaven. |
@@ -37,8 +37,8 @@
 > **LIO**: Yeah. So was I.
 
 ### Ask for help *(gameplay)*
-`[SHOW]` The party screen opens. Lio's gear slots are still locked: *"You didn't ask."* Each companion portrait has a button: **Ask for help.**
-`[SHOW]` The player taps each one. A short line plays for each, and a slot unlocks:
+`[SHOW]` The party screen opens. Lio's companion slots are still locked: *"You didn't ask."* Each companion portrait has a button: **Ask for help.**
+`[SHOW]` The player taps each one. A short line plays for each, and their slot unlocks:
 
 > **LIO** *(to Wren)*: I need you.
 > **WREN**: Obviously.
@@ -61,7 +61,7 @@
 
 > **FLICK**: …Whoa. I feel *less old*.
 
-`[SYSTEM]` **Flick** and all companions rejoined! Gear slots and passives restored.
+`[SYSTEM]` **Flick** and all companions rejoined! Companion slots and passives restored.
 
 ### Stage moment (Stage 5) — The Nightmare
 `[SHOW]` Lio falls asleep again. Stages 1–9 take place in a dark, dreamlike Wickhaven. Shadowy versions of his friends walk away from him. This time, **the real companions appear beside him in the dream** and walk the other way, toward him.

@@ -80,7 +80,7 @@
 > **LIO**: I only grabbed it 'cause it was on fire!
 > **FLICK**: It picked you. Congrats. Ugh.
 
-`[SHOW]` Mae opens the cupboard, moves the flour, pulls out a dusty sword, and holds it out hilt first.
+`[SHOW]` Mae unwinds the red scarf, wraps it twice around Lio's neck, and tucks the ends in. They come straight back out.
 
 > **MAE**: Home for supper.
 
@@ -88,21 +88,26 @@
 
 `[SYSTEM]` **Flick** has joined you!
 
-### Battle banter — Stage 3
-> **FLICK**: You fight on your own. I do the clever bits.
-> **LIO**: What are the clever bits?
-> **FLICK**: Everything that isn't the sword.
+### Battle banter — Stage 1
+`[SHOW]` Lio has nothing in his hands but the lantern. He swings it at a shadow. Flick yelps.
 
-### Stage moment (Stage 4) — First Drop
-`[SHOW]` A shadow bursts into smoke. Something clatters onto the path: a dented iron helmet, a little too big.
+> **FLICK**: I am a LEGENDARY FLAME, not a CLUB.
+> **LIO**: You're the only thing I've got!
 
-> **LIO**: It dropped a… hat?
+### Stage moment (Stage 2) — First Drop
+`[SHOW]` A shadow bursts into smoke. Something clatters onto the path: a rusty weapon. *(The art shows whatever actually dropped. The first drop of the game is always a weapon.)*
+
+> **LIO**: It dropped… that?
 > **FLICK**: Shadows grab whatever's lying around. Beat 'em and it falls out. Mostly socks.
 > **LIO**: *Socks?*
+> **FLICK**: Pick it up. Please. Stop swinging me.
 
-`[SHOW]` Lio puts the helmet on. It slides over his eyes. He pushes it up and keeps going.
+`[SYSTEM]` **Loot unlocked!** Defeated monsters drop gear. Stronger monsters drop stronger gear. Tap the item to equip it.
 
-`[SYSTEM]` **Loot unlocked!** Defeated monsters drop gear. Stronger monsters drop stronger gear.
+### Battle banter — Stage 3
+> **FLICK**: You do the hitting. I do the clever bits.
+> **LIO**: What are the clever bits?
+> **FLICK**: Everything that isn't hitting.
 
 ### Stage moment (Stage 5) — The Gate
 `[SHOW]` The stage background changes to Wickhaven's **south gate, shut**. A hand-painted sign on it: *"NO OUTSIDERS."* Mayor Hollis stands in front of it. Beyond the wall, smoke rises from the Henderson farm.
@@ -191,9 +196,9 @@
 ### Village — The Cold Forge
 **[BG: Hob's smithy by the gate, dusty]**
 `[SHOW]` The forge by the gate is cold. Cobwebs on the anvil. A big man with burn-scarred forearms sits on an upturned bucket, whittling. On the wall, a sign: *"NO IRON. GATE'S SHUT. ASK HOLLIS."*
-`[SHOW]` Lio sets the dented helmet on the anvil. Hob looks at it. Then at the lantern.
+`[SHOW]` Lio sets his first drop on the anvil. Hob looks at it. Then at the lantern.
 
-> **HOB**: Dented.
+> **HOB**: Rusty.
 > **LIO**: A shadow dropped it.
 > **HOB**: Good iron, though.
 
@@ -202,11 +207,11 @@
 > **FLICK**: No. I'm a legendary flame, not a stove.
 > **HOB**: Today you're a stove.
 
-`[SHOW]` Flick sighs and breathes one spark into the coals. The forge roars. Hob knocks the dent out in three blows and hands the helmet back. It fits now.
+`[SHOW]` Flick sighs and breathes one spark into the coals. The forge roars. Hob hands Lio the hammer and nods at the anvil: *your turn.*
 
 > **HOB**: Bring me what they drop. And lamp oil. Burns hotter.
 
-`[SYSTEM]` **Hob's smithy unlocked!** Forge gear to raise its stats.
+`[SYSTEM]` **Hob's smithy unlocked!** Forge gear to raise its stats. *(Your first forge is free. Pick any item.)*
 
 ---
 
@@ -310,11 +315,11 @@
 ### Village
 `[SHOW]` Wren's barracks bunk is empty, blanket folded. Someone has left a paper bag of burnt buns on it.
 
-`[SHOW]` At the smithy, Lio sets a small green stone on the anvil: it rolled out of the Thornmother's roots. Hob turns it in the light, then taps it into the hilt of Lio's sword. The blade hums, faintly green.
+`[SHOW]` At the smithy, Lio sets a small glowing stone on the anvil: the Thornmother dropped it. Hob turns it in the light, then holds out his hand for whichever piece Lio wants it in.
 
 > **HOB**: Steel remembers what you give it.
 
-`[SYSTEM]` **Enchanting unlocked!** Monsters sometimes drop gems. Set them into gear for special effects.
+`[SYSTEM]` **Enchanting unlocked!** Monsters sometimes drop gems (bosses always do). Set them into gear with a free socket for special effects.
 
 ---
 

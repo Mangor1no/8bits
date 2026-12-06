@@ -63,7 +63,7 @@ Because the deal was kept secret, humans came to believe **one human hero saved 
 | **Sage Bramble** | Beastkin (tortoise) | 300-year-old mentor who also trained Aldric. Dry humor ("You're shorter than he was."). Knows more than he says. Companion. |
 | **Coralie** | Merfolk | Rebellious princess of the Coral Court who wants to see the surface. Companion. |
 | **Thorga** | Orc | Young shield-bearer, angry that her people were made scapegoats. Companion. |
-| **Kara** | Dwarf | Forgemistress who forged Aldric's sword long ago and now forges Lio's weapon. Companion. |
+| **Kara** | Dwarf | Forgemistress who forged Aldric's sword long ago. Rebuilds the great forge with Thorga. Companion. |
 | **Ithiel** | Elf | Archivist old enough to have known Aldric — and the one who **refused to help him**. Lives with that guilt. Companion. |
 | **The Unwritten Book** | — | The "Book of Evil." Its pages write themselves and grant power at a price. **Origin unknown** (Part 2). |
 
@@ -138,7 +138,7 @@ Each chapter = 10 stages, ending in a boss. Enemies and bosses are **cleansed**,
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 13 | Cinder Desert | Sandshade Scorpion | The dwarves refuse to work with an orc in the party. |
-| 14 | Ember Mines | Cinder Golem | Kara and Thorga forge Lio's weapon, Firstlight, together — dwarven skill and orc frost-iron, a first in centuries. |
+| 14 | Ember Mines | Cinder Golem | Kara and Thorga rebuild the great forge's crucible together — dwarven skill and orc frost-iron, a first in centuries. |
 | 15 | Ember Beacon | Magma Drake | **Five Beacons lit**; only the elves refuse. Lio returns to the Festival of Lanterns as a hero. **Cliffhanger:** Grandma Mae goes pale when Lio describes the knight. |
 
 ### Arc 6 — Echoes (70 years ago, the Drowned City of Concord)

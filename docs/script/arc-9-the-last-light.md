@@ -12,7 +12,7 @@
 | The Book's offer is real temptation | The player gets an actual choice: a huge button **ACCEPT THE BOOK** with an absurd power boost. Pressing it plays a vision and then rewinds. Only **Refuse** moves forward. |
 | Together is stronger than any deal | In the final fight, every Beacon, companion passive and the full Concord bonus stack up on screen into the **biggest number in the game**, bigger than the Book's offer. |
 | Aldric is warm again | Lio takes his hand at the end, and the frost on Aldric's gauntlet **melts**. |
-| Aldric finally belongs | After the credits, Memory-mode Aldric can equip **every race's gear**: *"Everyone offered."* |
+| Aldric finally belongs | After the credits, Memory-mode Aldric's companion slots unlock: *"Everyone offered."* |
 
 ---
 
@@ -194,7 +194,7 @@
 
 `[SYSTEM]` **THE END** · *Keeper of the Light*
 `[SYSTEM]` Unlocked: **Night+** difficulty · **Bottomless Rifts** · Title: **Keeper of the Light**
-`[SYSTEM]` Memory-mode **Aldric** can now equip every race's gear: *"Everyone offered."*
+`[SYSTEM]` Memory-mode **Aldric** can now bring companions: *"Everyone offered."*
 
 ---
 

@@ -9,7 +9,7 @@
 
 | Story idea | How the game shows it |
 |---|---|
-| The races refused Aldric | In Memory mode, Aldric's gear slots **only accept Human gear**. Other races' items are greyed out: *"No one offered."* |
+| The races refused Aldric | In Memory mode, Aldric's **companion slots are empty and locked**: *"No one offered."* |
 | Aldric pushed everyone away | Each stage in Ch 17, an ally sprite (Elise, Bramble, the orc runner) appears beside Aldric — and Aldric **waves them back**. They walk off screen. |
 | He's losing | Aldric's HP **doesn't regenerate** between stages in Ch 18. The player watches it drain. |
 | The deal changed him | When Aldric touches the Book, his light turns **the wrong color**: grey-violet instead of gold, exactly as Farmer Henderson described in Ch 1. |
@@ -108,7 +108,7 @@
 > **ALDRIC**: …Then I'll do it myself.
 
 ### Memory mode
-`[SHOW]` Gear screen opens for Aldric. Only **Human gear** can be equipped. Every other race's item is greyed out with the note: *"No one offered."*
+`[SHOW]` Party screen opens for Aldric. Five companion slots, all empty and locked, each with the same note: *"No one offered."* Aldric has no gear screen: a memory doesn't change.
 
 ### Battle banter — Stage 3
 > **YOUNG FLICK**: They'll come around! They always do!
@@ -189,7 +189,7 @@
 > **LIO**: You were there.
 > **FLICK**: …Yes.
 
-`[SYSTEM]` **Aldric** is now a playable hero in **Memory mode**. *(He can only equip Human gear.)*
+`[SYSTEM]` **Aldric** is now a playable hero in **Memory mode**. *(He fights alone.)*
 `[SYSTEM]` New region: **Sylvanreach**
 
 ### Campfire Talk — "The Letters" (optional)

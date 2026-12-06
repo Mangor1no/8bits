@@ -123,7 +123,7 @@
 
 **Sprite.** 28 × 36. Ambient: walks **ahead** of the party clearing snow or brush with her shield (from Arc 4); at Allied, raises the shield over Lio when he takes a big hit (cosmetic). Scripted: the Ch 12 block (8-frame lunge + CLANG).
 
-**Evolution.** Arc 5: soot on her arms from forging Firstlight; a brass ring from Kara in her braid. Arc 8: Pip rides on her shoulders in village scenes.
+**Evolution.** Arc 5: soot on her arms from rebuilding Kara's great forge; a brass ring from Kara in her braid. Arc 8: Pip rides on her shoulders in village scenes.
 
 **Portrait expressions.** Neutral, happy (one corner of her mouth), sad (looks away), angry, surprised (rare), **unimpressed** (signature: one eyebrow).
 
@@ -142,7 +142,7 @@
 | **Wants / needs** | Perfect work / to admit she's lonely |
 | **Signature shape** | **Wide, low, beard with brass rings, hammer on her back** |
 
-**Backstory.** Forged Aldric's greatsword when she was young; he kept asking her to make it heavier. He returned it after the Night with ice-cold hands. She's dusted it every week for seventy years.
+**Backstory.** Forged Aldric's greatsword when she was young; he kept asking her to make it heavier. He returned it after the Night with ice-cold hands. She's dusted it every week for seventy years. It hangs on her wall and is never an item.
 
 **Appearance.** Short and very wide. Ruddy skin, a broad nose, sharp green eyes. A **braided red beard** with brass rings (dwarf women have beards), hair in a thick crown braid. Forearms **black with soot** to the elbow, burn scars on her hands.
 
@@ -152,7 +152,7 @@
 
 **Palette.** Skin `#C08860` · Beard / hair `#B8442A` / `#7A2A1A` · Apron `#6E4C30` · Shirt `#9C2A2A` · Brass `#D9A15A` · Soot `#2B2522`
 
-**Sprite.** 22 × 26. Ambient: taps things with her hammer to "test" them; picks up loot and bites it. Signature idle: pulls goggles down, inspects Lio's sword, tsks.
+**Sprite.** 22 × 26. Ambient: taps things with her hammer to "test" them; picks up loot and bites it. Signature idle: pulls goggles down, inspects Lio's weapon, tsks.
 
 **Evolution.** Arc 5: Ember the lizard joins. Arc 8: frost-iron rings from Thorga in her beard (one blue ring among the brass).
 

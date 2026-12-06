@@ -29,13 +29,13 @@ Rarity tiers still apply on top: Common, Uncommon, Rare, Epic, Legendary, Mythic
 
 Slots, weapon types, armor weights, affixes, Storied items, drop sources and Kara's forge are covered in [`items.md`](items.md).
 
-### Story locks on gear
+### The story never touches gear
 
-The story can lock gear slots to make a point the player feels:
-- **Arc 6 (Memory mode):** Aldric can only equip Human gear. Other races' items show *"No one offered."*
-- **Arc 7, Ch 20–21:** Lio's non-Human slots lock (*"You didn't ask."*), and companions and passives are removed.
-- **Arc 8, Ch 22:** the player taps **Ask for help** on each companion to unlock the slots again.
-- **After the ending:** Memory-mode Aldric can equip every race's gear (*"Everyone offered."*).
+Gear only comes from monster drops and shops, and the story never gives, takes, breaks or locks it. The *"No one offered."* beats use the **party screen** instead:
+- **Arc 6 (Memory mode):** Aldric's companion slots are empty and locked (*"No one offered."*).
+- **Arc 7, Ch 20–21:** Lio's companion slots lock (*"You didn't ask."*) and passives are removed. His gear is untouched.
+- **Arc 8, Ch 22:** the player taps **Ask for help** on each companion to unlock their slot again.
+- **After the ending:** Memory-mode Aldric can bring companions (*"Everyone offered."*).
 
 ---
 

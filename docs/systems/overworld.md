@@ -24,7 +24,7 @@
 
 | Layer | Player does | Runs offline? | Purpose |
 |---|---|---|---|
-| **Explore** | Walks, talks, solves small puzzles, picks fights | No | Story, NPCs, Trust, secrets, gear from chests |
+| **Explore** | Walks, talks, solves small puzzles, picks fights | No | Story, NPCs, Trust, secrets, gear from stray shadows and shops |
 | **Battle** | Watches the build fight (autopilot). Picks the loadout before a fight; a **Leave** button is the only control | No | Story progress (nests and bosses) |
 | **The Vigil** | Nothing: Lio holds the line at the Keeper's Tower in waves | **Yes** | Gold, XP, Lamp Oil, gear. Idle progression and prestige (Rekindle). |
 

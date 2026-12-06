@@ -160,7 +160,7 @@ Every main character carries these into every scene. Conflict between what they 
 - **The red scarf.** Elise's scarf, given to Lio by Grandma Mae on his 16th birthday (Ch 1). It's what he keeps tripping over. Wren teases him about it; in the epilogue, Mae wraps it around the statue's cold bronze hands.
 
 - **"Left foot forward."** — Aldric's advice to children. The Hollow Keeper says it to Lio (Arc 4); Grandma Mae recognises it (Arc 5); Aldric says it in his own memory (Arc 6); Lio says it to Pip in the epilogue.
-- **"No one offered."** — Aldric's gear can only hold Human items in Memory mode (Arc 6). Lio's gear locks the same way when he goes alone (Arc 7: *"You didn't ask."*). He unlocks it by asking each companion for help (Arc 8). After the ending, Aldric's note changes to *"Everyone offered."*
+- **"No one offered."** — Aldric's companion slots are locked in Memory mode (Arc 6). Lio's lock the same way when he goes alone (Arc 7: *"You didn't ask."*). He unlocks them by asking each companion for help (Arc 8). The story never touches gear. After the ending, Aldric's note changes to *"Everyone offered."*
 - **The empty portrait slot** — in Ch 21 Flick's slot is empty, no banter plays and cleared stages stay dark. Silence is the point.
 - **The village gate** — shut (Ch 1) → a crack → wider each arc → almost open at the Festival (Ch 15) → gone (Ch 23).
 - **The statue** — pigeon on its head (Arc 1) → face in shadow (Ch 15) → cracked (Arc 7) → repaired with a gold seam, new inscription *"One Keeper among many,"* red scarf on its hands (epilogue).
