@@ -317,7 +317,7 @@ class Pose(dict):
 
 
 DEFAULT = dict(bob=0, lean=0, legs=((0, 0), (0, 0)), swing=0, sword='ready', eyes='open', wave=0,
-               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None, hop=0, prev=None, off=None)
+               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None, hop=0, prev=None, off=None, side=None)
 
 # sword poses: (hand dx, dy from the shoulder, blade step, length) per view
 SWORD_POSES = {
@@ -758,6 +758,8 @@ def _swing_arc(c, v, p):
 
 def render(look, rank, direction, p):
     """Returns {(x, y): (r, g, b, a)} for one frame."""
+    if p.side and direction in ('left', 'right'):
+        p = Pose(dict(p, **p.side))
     view = {'down': _front, 'right': _side, 'left': _side, 'up': _back}[direction]
     if p.fall >= 2:
         base = view(look, rank, Pose(dict(p, fall=0, sword=None if direction != 'down' else 'down',
@@ -852,10 +854,16 @@ RUN_ATTACK_STEPS = [
     dict(sword='run'),
     dict(sword='r_back', legs=((-2, 0), (3, 0)), off=(7, 1)),                       # step in, reach
     dict(sword='r_raised', legs=((-1, 0), (1, 3)), off=(7, -1), bob=0, hop=1),       # knee up, gather
-    dict(sword='r_low', arc='r_low', legs=((-4, 0), (4, 0)), off=(-5, 1), bob=2, hop=0),   # wide lunge
-    dict(sword='r_rise', arc='r_rise', legs=((-4, 1), (4, 0)), off=(-6, -1), bob=1, hop=0, lean=3),
-    dict(sword='r_high', arc='r_high', legs=((-3, 3), (3, 0)), off=(-5, 2), bob=0, hop=0),  # back foot kicks up
-    dict(sword='r_follow', arc='r_fade', legs=((-1, 0), (2, 1)), off=(-3, 3), hop=0),
+    # side views cut top to bottom, so there the body stays up while the blade is high and
+    # drops into the crouch as it comes down (frames 6-7)
+    dict(sword='r_low', arc='r_low', legs=((-4, 0), (4, 0)), off=(-5, 1), bob=2, hop=0,     # wide lunge
+         side=dict(bob=0, legs=((-2, 0), (2, 1)), lean=2)),
+    dict(sword='r_rise', arc='r_rise', legs=((-4, 1), (4, 0)), off=(-6, -1), bob=1, hop=0, lean=3,
+         side=dict(bob=0, legs=((-3, 0), (3, 0)), lean=2)),
+    dict(sword='r_high', arc='r_high', legs=((-3, 3), (3, 0)), off=(-5, 2), bob=0, hop=0,   # back foot kicks up
+         side=dict(bob=2, legs=((-4, 0), (4, 0)), lean=3)),
+    dict(sword='r_follow', arc='r_fade', legs=((-1, 0), (2, 1)), off=(-3, 3), hop=0,
+         side=dict(bob=2, legs=((-4, 1), (4, 0)), lean=3)),
     dict(sword='run'),
 ]
 
