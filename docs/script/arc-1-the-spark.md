@@ -393,7 +393,7 @@
 `[SYSTEM]` **Human Trust +3** · 100 Lamp Oil
 
 ### Village after Arc 1
-`[SHOW]` The village gate is **half open**. Sal's cart is parked inside. Biscuit sleeps on the museum booth roof. Mae's window has a candle in it whenever Lio is away.
+`[SHOW]` The village gate is open **a little wider** than after Ch 1. Sal's cart is parked inside. Biscuit sleeps on the museum booth roof. Mae's window has a candle in it whenever Lio is away.
 > **BAKER TOM**: The Keeper Bun! Small, a bit burnt, very brave.
 > **LIO**: …That's just one of my buns.
 > **HOLLIS** *(at the statue)*: One hero was enough for Wickhaven. …Wasn't it?

@@ -3,6 +3,17 @@
 > Races: **All six** · Region: **Wickhaven** · Rank: **Beacon**
 > Beacon: **Star Beacon** (Elves) — all six lit
 > Feuds resolved: **Elf ↔ Human**, **Elf ↔ Dwarf**
+> Script: **v0.4 — show, don't tell**
+
+**What this arc shows (not tells)**
+
+| Story idea | How the game shows it |
+|---|---|
+| Asking for help is the turning point | In Ch 22 the player must **tap each companion and choose "Ask for help."** Each one unlocks a gear slot and their passive comes back. Lio literally rebuilds his strength by asking. |
+| Wickhaven finally opens up | Hollis opens the village gate **all the way**. The gate sprite is gone for good. |
+| Every kindness comes back | In the siege, **every creature Lio cleansed** appears on the walls as a defender: Biscuit, Truffle, Old Grumbles, the Marshmother, the Forge Warden, Teacher Maris, the old orc runner. |
+| All six together | On the map, the six Beacon slots light **one after another**, and their beams meet over Wickhaven. |
+| Lio becomes his own kind of Keeper | Rank **Beacon**: his cloak turns white and gold. The scarf stays. |
 
 ---
 
@@ -10,66 +21,64 @@
 
 **Boss:** Lio's Doubt (nightmare)
 
-### Opening
+### Story scene — Awake
+**[BG: Lio's bedroom, grey morning]**
+`[SHOW]` Lio wakes up in bed, bandaged. Wren is asleep in a chair. On the nightstand: the family lantern. Flick is inside it, very dim, facing the bed. A pile of melted-down candle stubs next to it; he's been awake a long time.
 
-**PANEL 1** — Lio's bedroom. Morning light, weak and grey. Lio wakes up in bed, bandaged. Wren is asleep in a chair. On the nightstand: the family lantern, Flick inside it, very dim.
+> **WREN** *(waking)*: You're an idiot.
+> **WREN**: I carried you down a mountain. Thorga helped. She's also mad.
+> **LIO**: How'd you find me?
+> **WREN**: Ask *him*. He wouldn't stop yelling till we followed.
 
-**PANEL 2** — Wren wakes and glares at him.
-> **WREN:** You're an idiot.
-> I carried you down a mountain.
-> Thorga helped. She's also annoyed.
+`[SHOW]` Lio looks at the lantern. Flick won't look back.
 
-**PANEL 3** —
-> **LIO:** How did you find me?
-> **WREN:** Flick. He wouldn't stop shouting until we followed him.
-> He hasn't left that nightstand in three days.
+> **FLICK**: …I should've told you.
+> **FLICK**: I should've told *him* to wait for the others. I was scared.
+> **LIO**: Yeah. So was I.
 
-**PANEL 4** — Lio turns to the lantern.
-> **FLICK:** …I should have told you.
-> I should have told *him* to wait for the others.
-> I was scared.
+### Ask for help *(gameplay)*
+`[SHOW]` The party screen opens. Lio's gear slots are still locked: *"You didn't ask."* Each companion portrait has a button: **Ask for help.**
+`[SHOW]` The player taps each one. A short line plays for each, and a slot unlocks:
 
-### Stage 1 (scene)
-> **LIO:** We were all scared, Flick.
-> That's what he did wrong. He was scared *alone*.
-> **FLICK:** …So what do we do?
-> **LIO:** First I have to stop being scared alone too.
+> **LIO** *(to Wren)*: I need you.
+> **WREN**: Obviously.
+> **LIO** *(to Thorga)*: Will you fix my stance?
+> **THORGA**: Always.
+> **LIO** *(to Coralie)*: Help?
+> **CORALIE**: I've been WAITING for you to ask!
+> **LIO** *(to Bramble)*: Bramble?
+> **BRAMBLE**: ……Took you long enough.
+> **LIO** *(to Kara)*: Kara?
+> **KARA**: Anvil's warm.
 
-*Lio closes his eyes. The battle scene shifts into a dark, dreamlike version of Wickhaven: Lio's nightmare.*
+`[SHOW]` Last: the lantern. **Ask for help.**
 
-### Stage 5 (bark)
-*Shadowy versions of his friends walk away from him in the dream.*
-> **DREAM WREN:** You don't need us. You said so.
-> **LIO:** I was wrong.
-> **DREAM THORGA:** You'll leave us like he left them.
-> **LIO:** *No.*
+> **LIO**: Flick. I need you.
+> **FLICK**: …You sure?
+> **LIO**: Night, Flick.
 
-### Boss intro — Lio's Doubt
-*A shadow Lio stands in the dream square, in front of the statue.*
-> **LIO'S DOUBT:** They'll leave. Everyone leaves.
-> Do it alone. It's safer.
-> **LIO:** It's not safer. It's just lonelier.
+`[SHOW]` Flick blazes up — bigger and brighter than he's ever been.
 
-### Boss cleansed
-*The shadow Lio flickers and becomes a scared sixteen-year-old boy, the way Lio was on his birthday. Lio hugs him. The dream fills with light.*
-> **LIO:** Then I'll ask them to stay.
+> **FLICK**: …Whoa. I feel *less old*.
 
-### Closing
+`[SYSTEM]` **Flick** and all companions rejoined! Gear slots and passives restored.
 
-**PANEL 1** — Lio, awake, picks up the lantern.
-> **LIO:** I'm sorry I left you on a shelf.
-> **FLICK:** It was a *pedestal*. Very dramatic. Ten out of ten.
+### Stage moment (Stage 5) — The Nightmare
+`[SHOW]` Lio falls asleep again. Stages 1–9 take place in a dark, dreamlike Wickhaven. Shadowy versions of his friends walk away from him. This time, **the real companions appear beside him in the dream** and walk the other way, toward him.
 
-**PANEL 2** — Lio breathes on the lantern's flame. Flick blazes up, bigger and brighter than ever.
-> **FLICK:** *(blinking)* …Whoa.
-> **LIO:** You okay?
-> **FLICK:** I feel… *less* old.
+### Boss — Lio's Doubt
+`[SHOW]` A shadow Lio stands in front of the statue.
 
-`[SYSTEM]` **Flick** rejoined the party! Companion passives restored.
+> **LIO'S DOUBT**: They'll leave. Everyone leaves.
+> **LIO**: Then I'll ask them to stay.
 
-**PANEL 3** — Lio walks into the main room. Wren, Thorga, Coralie, Kara, Bramble, Ithiel and Grandma Mae all look up.
-> **LIO:** Gather everyone. Every race.
-> We're holding a Council.
+### After the boss
+`[SHOW]` The shadow Lio shrinks back into a scared sixteen-year-old with a burnt cake. Lio hugs him. The dream fills with light.
+
+### Story scene — Call Everyone
+> **LIO**: Gather everyone. Every race.
+> **WREN**: For what?
+> **LIO**: A Council.
 
 ---
 
@@ -77,72 +86,54 @@
 
 **Boss:** Gloom Colossus
 
-### Opening
+### Comic — The Sun Goes Out *(no words)*
+**PANEL 1** — Noon. The sun goes out like a blown candle.
+**PANEL 2** — Bells ring in every town on the map.
+**PANEL 3** — In Wickhaven, people step out of their houses and look up. Mae lights the candle in her window.
 
-**PANEL 1** — Noon. The sun goes **out**, like a candle blown out. Darkness falls over everything. Bells ring in every town.
-> **FLICK:** That's it. The Long Night.
+### Story scene — The New Council
+**[BG: Wickhaven square, around the cracked statue, torchlight]**
+`[SHOW]` Leaders of all six races in a circle: Hollis, Ashfang, Nerissa, Varka, Brokk, and an elf councilor, Lady Sereth, with Ithiel behind her. Everyone talks at once; their bubbles **overlap** and fill the screen.
 
-**PANEL 2** — Wickhaven's town square, under the statue, lit by torches. Leaders of six races face each other: Mayor Hollis, Chief Ashfang, Queen Nerissa, Elder Varka, Thane Brokk, and an elven councilor, **Lady Sereth**, with Ithiel at her side.
+> **BROKK**: Orcs on our flank? Never!
+> **NERISSA**: Humans promised us our marsh before!
+> **SERETH**: The elves defend Sylvanreach. Only Sylvanreach.
+> **HOLLIS**: Wickhaven doesn't need—
 
-**PANEL 3** — Everyone talks at once.
-> **THANE BROKK:** Orcs on the left flank? Never!
-> **QUEEN NERISSA:** Humans promised our marsh before!
-> **CHIEF ASHFANG:** And your fence moved twice!
-> **LADY SERETH:** The elves will defend Sylvanreach. Only Sylvanreach.
-> **MAYOR HOLLIS:** Wickhaven doesn't need—
+`[SHOW]` Lio climbs onto the base of the cracked statue. The bubbles stop.
 
-**PANEL 4** — Lio climbs onto the edge of the statue's base. Everyone goes quiet.
+> **LIO**: Seventy years ago, you all said no. And one man went alone.
+> **LIO**: I'm not asking you to forgive each other.
+> **LIO**: Just stand next to each other. For one night.
 
-### Stage 1 (scene) — Lio's speech
-> **LIO:** Seventy years ago, you all sat at a table like this.
-> And you all said no.
+`[SHOW]` Silence. Then Varka steps forward. Then Brokk, grumbling, steps up beside her. Then Nerissa. Then Ashfang.
+`[SHOW]` Everyone looks at Hollis. He looks at the statue. Then he walks to the town gate and **pushes it all the way open**. On the village screen, the gate sprite disappears.
 
-> **LIO:** And one man said, "I'll do it myself."
-> It cost him his soul.
-> It's about to cost us the world.
+> **HOLLIS**: …Wickhaven opens its gates. All of them.
 
-> **LIO:** I'm not asking you to forgive each other.
-> I'm asking you to stand next to each other.
-> Just for one night.
+`[SHOW]` Lady Sereth says nothing. Ithiel watches her.
 
-*Silence. Then:*
-> **ELDER VARKA:** The orcs will stand.
-> **THANE BROKK:** …Then the dwarves stand beside them.
-> Someone has to keep an eye on them.
-> **QUEEN NERISSA:** The Coral Court will hold the rivers.
-> **CHIEF ASHFANG:** The Beastkin hold the hills.
+### Battle banter — Stage 3
+> **KARA**: Left flank's yours, orc!
+> **THORGA**: *Grey-green!*
 
-*Everyone turns to Mayor Hollis. He looks up at the statue for a long moment.*
-> **MAYOR HOLLIS:** …Wickhaven opens its gates.
-> *All* of them.
+### Stage moment (Stage 5) — Side by Side
+`[SHOW]` Orcs and dwarves fight shoulder to shoulder. A merfolk wave knocks back a shadow charging a beastkin. Nobody comments on it. They just do it.
 
-*Lady Sereth says nothing. Ithiel watches her.*
+### Battle banter — Stage 7
+> **FLICK**: Is anyone else seeing this?
+> **WREN**: Don't jinx it.
 
-### Stage 5 (bark)
-*Orcs and dwarves fight shoulder to shoulder in the dark fields.*
-> **KARA:** Left flank's yours, orc!
-> **THORGA:** *Grey-green!*
-> **KARA:** Left flank's yours, grey-green!
+### Boss — Gloom Colossus
+`[SHOW]` A shadow giant as tall as the Keeper's Tower strides toward Wickhaven. It doesn't make a sound.
 
-### Boss intro — Gloom Colossus
-*A giant of shadow, as tall as the Keeper's Tower, strides across the fields toward Wickhaven.*
-> **GLOOM COLOSSUS:** *…………*
-> **CORALIE:** It doesn't even *talk*. That's worse.
+> **CORALIE**: It doesn't even *talk*. That's worse.
 
-### Boss cleansed
-*The giant falls apart into a thousand shadows, each one cleansed into a tiny Wisp. The fields fill with drifting lights.*
-> **FLICK:** Look at them all…
-> **WREN:** They're beautiful.
-> **FLICK:** *(sniffing)* There's smoke in my eye.
-> **WREN:** You *are* smoke.
+### After the boss
+`[SHOW]` The giant breaks apart into a thousand shadows, and every one of them turns into a **Wisp**. The fields fill with drifting lights.
+`[SHOW]` On the horizon: a black army as wide as the land.
 
-### Closing
-
-**PANEL 1** — On the horizon, a black army as wide as the land. At its head, a herald with a horn made of shadow.
-> **THORGA:** That's not a wave. That's everything.
-
-**PANEL 2** —
-> **LIO:** Then everyone goes to the walls.
+> **THORGA**: That's not a wave. That's everything.
 
 ---
 
@@ -150,68 +141,71 @@
 
 **Boss:** The Night Herald · **Beacon:** Star Beacon
 
-### Opening
+### Comic — The Walls *(few words)*
+**PANEL 1** — Every race on Wickhaven's walls. Beastkin archers. Merfolk in the moat. Orc shields. Dwarf cannons. Human guards. Pip handing out arrows.
+**PANEL 2** — Hollis on the wall, holding a pitchfork, shaking.
+> **HOLLIS**: …For Wickhaven!
 
-**PANEL 1** — Wickhaven's walls at night. Every race on the walls: beastkin archers, merfolk in the moat, orc shields, dwarf cannons, human guards. Pip hands out arrows.
+### Stage moment (Stages 1–9) — Everyone Comes Back
+`[SHOW]` As each stage starts, a **new defender appears on the walls** — someone Lio cleansed:
+- Stage 1 — Farmer Henderson and **Biscuit**
+- Stage 2 — **Truffle** the piglet (with the whole Bearclan)
+- Stage 3 — **Old Grumbles** the troll, very sleepy, very large
+- Stage 4 — **Teacher Maris** and the caravan crew
+- Stage 5 — The **Marshmother**, in the moat
+- Stage 6 — The **Forge Warden**, carrying a cannon
+- Stage 7 — The **old orc runner**, holding the gate
+- Stage 8 — **Old Mother Oak's** silver sapling, now a tree, blocking the north road
+- Stage 9 — **Sal**, in her barrel, directing traffic
 
-**PANEL 2** — Quick cuts:
-> **CHIEF ASHFANG:** Hold the hill!
-> **QUEEN NERISSA:** Raise the river!
-> **ELDER VARKA:** Shields!
-> **THANE BROKK:** FIRE!
-> **MAYOR HOLLIS:** *(holding a pitchfork, terrified)* …For Wickhaven!
+### Battle banter — Stage 5
+> **HENDERSON**: You gave us our dog back, Keeper! Our turn!
 
-### Stage 5 (bark)
-*Every villager Lio has helped across the game appears on the walls: Farmer Henderson with Biscuit, Truffle the piglet, Teacher Maris, the caravan crew, Old Grumbles the troll, the Forge Warden.*
-> **FARMER HENDERSON:** You gave us back our dog, Keeper!
-> We're here to give something back!
-> **LIO:** *(throat tight)* …Thank you.
+### Boss — The Night Herald
+`[SHOW]` A tall figure of shadow with a horn, floating above the army.
 
-### Boss intro — The Night Herald
-*A tall figure of shadow with a horn, floating above the army.*
-> **THE NIGHT HERALD:** The Keeper falls. The light falls.
-> It *always* falls.
-> **LIO:** Not this time. I'm not holding it alone.
+> **NIGHT HERALD**: The Keeper falls. The light falls. It *always* falls.
+> **LIO**: Not this time. I'm not holding it alone.
 
-### Boss cleansed
-*The Herald's horn shatters. The army behind it wavers.*
-> **THE NIGHT HERALD:** *(fading)* …Impossible. Six races…
-> Never… together…
-> **FLICK:** Get used to it.
+### After the boss
+`[SHOW]` The Herald's horn shatters. The black army wavers.
 
-### Closing
+> **NIGHT HERALD**: …Six races… *together*…?
+> **FLICK**: Get used to it.
 
-**PANEL 1** — Ithiel stands before Lady Sereth on the walls.
-> **ITHIEL:** Seventy years ago, I said no.
-> I have lived with that every day since.
-> I will not say it twice.
+### Story scene — The Star Beacon
+`[SHOW]` On the wall, Ithiel stands in front of Lady Sereth.
 
-**PANEL 2** — Lady Sereth closes her eyes. Then nods.
+> **ITHIEL**: Seventy years ago, I said no. I won't say it twice.
 
-**PANEL 3** — Far away in Sylvanreach, the **Star Beacon** — a crystal on the top of the Great Tree — lights with silver fire.
+`[SHOW]` Sereth closes her eyes. Nods.
+`[SHOW]` Far away, a crystal on top of the Great Tree lights with silver fire. On the map, the sixth slot lights. Then **all six Beacons** blaze — gold, orange, blue-green, ice blue, red, silver — and their beams meet over Wickhaven's Great Lantern.
 
-**PANEL 4** — A full-map view. One after another, **all six Beacons** blaze: gold, orange, blue-green, ice blue, red, silver. Their beams cross the sky and meet above Wickhaven's Great Lantern.
-
-`[SYSTEM]` **The Star Beacon is lit.** (6 / 6 Beacons)
+`[SYSTEM]` **The Star Beacon is lit.** (6 / 6)
 `[SYSTEM]` **Feuds ended: Elves ↔ Humans, Elves ↔ Dwarves.** All Discord removed!
-`[SYSTEM]` **Elf Trust: Friendly.** Ithiel's passive is now active.
+`[SYSTEM]` **Elf Trust: Friendly.** Ithiel's passive is active.
 
-**PANEL 5** — Kara and Ithiel on the walls.
-> **KARA:** Our mines poisoned your roots. I'm sorry.
-> **ITHIEL:** Our walls kept out your apology. I am sorrier.
-> **KARA:** …I'll make you a trowel. A good one.
+> **KARA**: Our mines poisoned your roots. Sorry.
+> **ITHIEL**: Our walls kept out your apology. I'm sorrier.
+> **KARA**: …I'll make you a trowel. A good one.
 
-**PANEL 6** — Lio, on the tower, wrapped in the light of six Beacons. His cloak flares white and gold.
+`[SHOW]` Lio stands on the tower in the light of six Beacons. His cloak turns white and gold. The red scarf stays.
 
 `[SYSTEM]` Rank up: **Torch → Beacon**
 
----
+### Campfire Talk — "Sorry" (optional)
+**[BG: The walls after the siege]**
+> **FLICK**: Hey, kid. I'm sorry. For real.
+> **LIO**: I know.
+> **FLICK**: That's it? "I know"?
+> **LIO**: I left you on a shelf, Flick.
+> **FLICK**: It was a *pedestal*. Very dramatic. Ten out of ten.
 
-## Village after Arc 8
+`[SHOW]` They both laugh. Flick settles back on Lio's shoulder.
 
-> **MAYOR HOLLIS:** I fought on the wall! With a pitchfork!
-> …I'd like that remembered. On a small plaque.
-> **BAKER TOM:** Elves don't eat bread. Elves eat *flowers*.
-> So I made flower bread. It sold out.
-> **LADY SERETH:** *(in the elf quarter, being built)* Sylvanreach's gates are open.
-> It is… louder than I expected.
+`[SYSTEM]` **Human Trust +3** · Lamp Oil ×300
+
+### Village after Arc 8
+`[SHOW]` The gate is gone. An elf quarter begins to grow at the edge of town, silver trees and all. The crack in the statue is still there. Someone has hung a lantern from its hand, a real one.
+> **HOLLIS**: I fought on the wall! With a pitchfork! I'd like that on a plaque.
+> **SERETH**: It's… louder here than I expected.

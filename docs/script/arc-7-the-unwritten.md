@@ -2,61 +2,62 @@
 
 > Race: **Elves** · Region: **Sylvanreach** · Rank: **Torch (flickering)**
 > The fall: Lio makes Aldric's mistake.
+> Script: **v0.4 — show, don't tell**
+
+**What this arc shows (not tells)**
+
+| Story idea | How the game shows it |
+|---|---|
+| The elves shut out the world | A living wall of thorn trees, taller than a castle, runs across the whole stage background. |
+| Old Mother Oak's seed goes home | The **Silver Seed** from Ch 2 is used: Lio plants it, and Ithiel recognizes it instantly. |
+| Lio is turning into Aldric | After Ch 20, Lio's gear screen **locks every non-Human slot**, exactly like Aldric's in Memory mode. Same note: *"No one offered."* — except this time Lio refused them. |
+| Going alone makes you weaker | Ch 21: **no companions, no passives, no Flick**. Stages **stay dark** after they're cleared. The music is a single thin melody. |
+| The black knight is Aldric | The helmet cracks. Under it: the statue's face, grey and tired. |
 
 ---
 
 ## Chapter 19 — Thornwall
 
-**Boss:** Thornwall Sentinel
+**Boss:** Thornwall Sentinel · **Unlocks:** Elf Trust
 
-### Opening
+### Story scene — The Wall
+**[BG: The edge of an ancient silver forest]**
+`[SHOW]` Camp. Flick floats apart from everyone, very dim. Lio doesn't look at him.
+`[SHOW]` Ahead: a wall of living, woven thorn trees, taller than a castle, stretching to both horizons. An elf guard stands on top.
 
-**PANEL 1** — Camp on the road. Flick hovers apart from the others, dim. Lio doesn't look at him.
+> **ELF GUARD**: Sylvanreach has been closed for seventy years. It stays closed.
+> **LIO**: The Night won't stop at your wall.
+> **ELF GUARD**: Then it'll be the first thing that tried.
 
-**PANEL 2** —
-> **SAGE BRAMBLE:** ……The answers are in Sylvanreach.
-> ……The elves keep every book.
-> ……Even the ones they shouldn't.
+### Battle banter — Stage 3
+> **CORALIE**: Why would anyone close a whole forest?
+> **WREN**: Humans burned part of it.
+> **THORGA**: Everyone's got a reason to shut the door.
 
-**PANEL 3** — The edge of an ancient forest. A wall of living, woven thorn trees, taller than a castle, stretches in both directions. An elf guard stands on top.
-> **ELF GUARD:** Sylvanreach has been closed for seventy years.
-> It remains closed.
+### Stage moment (Stage 5) — Black Rot
+`[SHOW]` Black rot is spreading along the base of the thorn wall. The elf guard on top hasn't noticed. Lio points. The guard looks down — and goes pale.
 
-**PANEL 4** —
-> **LIO:** The Long Night won't stop at your wall.
-> **ELF GUARD:** Then it will be the first thing that tried.
+### Battle banter — Stage 7
+> **FLICK** *(quietly)*: Lio—
+> **LIO**: Not now.
 
-### Stage 5 (bark)
-> **CORALIE:** Why would anyone close a whole forest?
-> **WREN:** Humans burned part of it. Old Mother Oak told us.
-> **THORGA:** Everyone has a reason to close the door.
-> **LIO:** *(quietly)* …And nobody to open it.
+### Boss — Thornwall Sentinel
+`[SHOW]` A giant guardian of woven thorns, riddled with rot, tears itself out of the wall.
 
-### Boss intro — Thornwall Sentinel
-*The thorn wall shudders. Black rot spreads through it. A giant guardian of woven thorns tears itself out of the wall.*
-> **THORNWALL SENTINEL:** *NONE… ENTER… NONE… LEAVE…*
-> **ELF GUARD:** *(horrified)* The shadows are inside the wall?!
+> **SENTINEL**: *NONE ENTER… NONE LEAVE…*
 
-### Boss cleansed
-*The rot burns away. The thorns relax, uncoil, and part. A path opens into the forest for the first time in seventy years.*
-> **ELF GUARD:** …The wall opened. For you.
-> **FLICK:** *(to himself)* It wanted to, I think. For a long time.
+### After the boss
+`[SHOW]` The rot burns away. The thorns relax and part. A path opens into the forest.
+`[SHOW]` Lio kneels at the edge of the path and plants the **Silver Seed**. A silver sapling springs up.
+`[SHOW]` A tall elf in grey robes is standing on the path, staring at the sapling. Long silver hair. The young elf from the Council — **Ithiel** — barely older after seventy years.
 
-### Closing
+> **ITHIEL**: That's Old Mother Oak's seed.
+> **LIO**: She asked me to bring it home.
+> **ITHIEL**: …You have his eyes.
+> **LIO**: You were at the Council. You said no.
+> **ITHIEL**: …Come. There's something you need to see.
 
-**PANEL 1** — Under silver trees, a tall elf in grey robes waits on the path. Long silver hair. The young elf from the memory — **Ithiel** — barely older-looking after seventy years.
-
-**PANEL 2** —
-> **ITHIEL:** You have his eyes.
-> I hoped I would never see them again.
-
-**PANEL 3** —
-> **LIO:** You were at the Council. In Concord.
-> **ITHIEL:** Yes.
-> **LIO:** You said no.
-> **ITHIEL:** *(after a long silence)* …Come. There is something you need to see.
-
-`[SYSTEM]` **Elf Trust unlocked.** (Elf quests open; the elves reach Friendly in Arc 8.)
+`[SYSTEM]` **Elf Trust unlocked.** *(The elves reach Friendly in Arc 8.)*
 
 ---
 
@@ -64,72 +65,65 @@
 
 **Boss:** The Codex Guardian
 
-### Opening
+### Story scene — The Vault
+**[BG: Under the Great Tree, a library spiraling down into the dark, lit by glowing moths]**
+> **ITHIEL**: We keep every book ever written here.
+> **ITHIEL**: And one that nobody wrote. It appeared a thousand years ago. Seventy years ago, it vanished.
 
-**PANEL 1** — Under the roots of the Great Tree, a library spirals downward, lit by glowing moths. Thousands of books.
-> **ITHIEL:** Here we kept every book ever written.
-> And one that no one ever wrote.
+`[SHOW]` The deepest door. Ink seeps out from under it.
 
-**PANEL 2** —
-> **ITHIEL:** It appeared in our vault a thousand years ago.
-> No author. No beginning. Its pages wrote themselves.
-> We sealed it away. Seventy years ago, it vanished.
+> **CORALIE**: I don't like this room.
+> **THORGA**: Nobody likes this room.
 
-**PANEL 3** — The deepest door. Whispers leak out from behind it.
-> **CORALIE:** I don't like this room.
-> **THORGA:** Nobody likes this room.
+### Battle banter — Stage 3
+`[SHOW]` Text writes itself faintly across the bottom of the screen. Only the player and Lio can see it.
 
-### Stage 5 (bark)
-*The whispers grow louder. Only Lio can hear them.*
-> **WHISPERS:** *You could finish this yourself, you know.*
-> *They'll only slow you down.*
-> **WREN:** Lio? You okay?
-> **LIO:** *(shaking his head)* …Fine. I'm fine.
+> *BOOK (faint):* *You'd be faster on your own.*
 
-### Boss intro — The Codex Guardian
-*A giant made of ink and loose pages rises in front of an empty stone pedestal.*
-> **THE CODEX GUARDIAN:** *WHO… READS…?*
-> **ITHIEL:** The guardian of the Book. It has gone mad without it.
+### Stage moment (Stage 5) — Whispers
+`[SHOW]` The whispers get louder. Every time a companion speaks, faint ink writes over their bubble:
 
-### Boss cleansed
-*The ink rains down into puddles. The pedestal is empty. Carved on it: "WHOEVER READS, PAYS."*
+> **WREN**: Lio, you okay?
+> *BOOK (faint):* *She'll slow you down.*
+> **LIO**: …Fine. I'm fine.
 
-### Closing
+### Battle banter — Stage 7
+> *BOOK (faint):* *He'd have understood.*
 
-**PANEL 1** — Ithiel stands before the empty pedestal, head bowed.
-> **ITHIEL:** I was at the Council. I said no.
-> I watched him walk out of Concord alone.
+### Boss — The Codex Guardian
+`[SHOW]` A giant made of ink and loose pages rises in front of an empty stone pedestal.
 
-**PANEL 2** —
-> **ITHIEL:** I told myself elves outlive regret.
-> We don't. We only carry it longer.
+> **GUARDIAN**: *WHO… READS…?*
 
-**PANEL 3** — Flick floats forward into the light, as small as he's ever been.
-> **FLICK:** He used the Book, Lio. I was there. I saw.
-> The price was his soul. When he died… it went to the Dark.
+### After the boss
+`[SHOW]` The ink rains down. The pedestal is empty. Carved on it: ***"WHOEVER READS, PAYS."***
 
-**PANEL 4** —
-> **FLICK:** I never told anyone. I wanted them to remember him as a hero.
-> I wanted *you* to.
-> **LIO:** …And the black knight?
+### Story scene — Confessions
+`[SHOW]` Ithiel stands at the empty pedestal.
 
-**PANEL 5** —
-> **FLICK:** *(barely a whisper)* …It's him.
+> **ITHIEL**: I said no at the Council. I watched him walk out alone.
+> **ITHIEL**: I told myself elves outlive regret. We don't. We just carry it longer.
 
-**PANEL 6** — Lio stands very still.
-> **LIO:** You lied to me.
-> **FLICK:** I—
-> **LIO:** Everyone lied to *him*, and everyone lied to *me*.
+`[SHOW]` Flick floats into the light, as small as he's ever been.
 
-**PANEL 7** — Wren reaches for his arm.
-> **WREN:** Lio—
-> **LIO:** No. He was right. People let you down.
-> I'll finish this myself.
+> **FLICK**: He used the Book. I saw. The price was his soul.
+> **FLICK**: When he died, it went to the Dark.
+> **LIO**: …And the black knight?
+> **FLICK**: …It's him.
 
-**PANEL 8** — Lio sets the family lantern down on the empty pedestal. Flick stays inside it, dim. Lio takes only his sword and walks out of the vault alone.
+`[SHOW]` Lio doesn't move.
+
+> **LIO**: You knew. The whole time.
+> **FLICK**: I wanted them to remember him as a hero. I wanted *you* to.
+> **WREN**: Lio—
+> **LIO**: Everyone lied to him. And everyone lied to me.
+> **LIO**: He was right. I'll finish this myself.
+
+`[SHOW]` Lio sets the family lantern down on the empty pedestal. Flick stays inside it. Lio walks out of the vault with only his sword. Nobody follows, because he doesn't let them.
+`[SHOW]` Lio's gear screen: every non-Human slot **locks**. Same note as Aldric's: *"No one offered."* Beneath it, smaller: *"You didn't ask."*
 
 `[SYSTEM]` **Flick** has left the party.
-`[SYSTEM]` Companion passives are **disabled** for Chapter 21.
+`[SYSTEM]` Companions have left the party.
 
 ---
 
@@ -137,63 +131,42 @@
 
 **Boss:** The Hollow Keeper (scripted loss)
 
-> **Design note:** In this chapter, Flick's portrait slot is **empty**, no companion barks play, and the battle music is a single, thin melody. Silence is the point. Companion passives return after the chapter.
+> **Design note:** This chapter is played **alone**. No Flick, no companions, no passives, no Concord bonus. Lio's stats are visibly lower. **Stages stay dark after they're cleared.** Flick's portrait slot is empty. The music is one thin melody. No banter plays. The player should feel the silence.
 
-### Opening
+### Stage moment (Stages 1–9) — Alone
+`[SHOW]` A dead field. A black stone gate on the horizon. Lio walks toward it alone. Each stage he clears stays dark.
+`[SHOW]` Out of habit, Lio glances at his shoulder, where Flick usually sits. Nothing there.
 
-**PANEL 1** — The edge of the world. A huge gate of black stone stands in a dead field. Beyond it, total darkness. Lio walks toward it alone.
+### Battle banter — Stage 5
+> **LIO**: …It's quiet.
 
-**PANEL 2** —
-> **LIO:** I don't need anyone.
+`[SHOW]` That's the only line in the chapter before the boss.
 
-### Stage 5 (bark)
-*No reply. Only wind.*
-> **LIO:** …Flick would've made a joke about now.
-> *(long pause)*
-> **LIO:** …It's quiet.
+### Boss — The Hollow Keeper
+`[SHOW]` The black knight steps through the gate. His armor is cracked; shadows leak out.
 
-### Boss intro — The Hollow Keeper
-*The black knight steps through the gate, black lantern in hand. This time, his armor is cracked, and shadows pour through the cracks.*
-> **THE HOLLOW KEEPER:** You came alone.
-> **LIO:** Like you did.
-> **THE HOLLOW KEEPER:** …Yes.
-> Look where it brought me.
+> **HOLLOW KEEPER**: You came alone.
+> **LIO**: Like you did.
+> **HOLLOW KEEPER**: …Yes. Look where it got me.
 
-*Scripted: the fight cannot be won. At 15% HP, the fight ends.*
+`[SHOW]` **The fight cannot be won.** Lio lands one hit — Flare Slash, gold against black. The helmet cracks in half and falls.
+`[SHOW]` Underneath: the face from the statue. Grey. Tired. Eyes like dying embers. **Aldric.**
 
-### Boss scene (loss)
-*Lio lands one hit — Flare Slash, gold against black. The knight's helmet cracks in half and falls away.*
+> **LIO**: …Great-grandpa.
+> **ALDRIC**: Go home, kid. You can't carry this alone.
+> **ALDRIC**: I couldn't.
 
-*Underneath: a grey, tired face, an old man's face, eyes like dying embers. **Aldric.***
-> **LIO:** …Great-grandpa.
-> **ALDRIC (HOLLOW KEEPER):** Go home, child.
-> You cannot carry this alone.
+`[SHOW]` The black lantern swings. Darkness covers the screen.
 
-*A beat.*
-> **ALDRIC (HOLLOW KEEPER):** I could not.
-
-*The black lantern swings. Darkness rushes over Lio.*
-
-### Closing
-
-**PANEL 1** — Black screen.
-
-**PANEL 2** — Black screen. Small white text, centered:
-> …Lio…
-
-**PANEL 3** — Black screen. A little louder:
-> **WREN (voice):** …LIO!
+### Comic — Black *(almost no words)*
+**PANEL 1** — Black.
+**PANEL 2** — Black. A tiny line of white text in the middle: *…Lio…*
+**PANEL 3** — Black. A little louder: ***LIO!***
 
 `[SYSTEM]` Rank: **Torch** (flickering)
 `[SYSTEM]` **To be continued…** Arc 8 arrives in the next update.
 
----
-
-## Village after Arc 7
-
-> **GRANDMA MAE:** *(lighting a candle in the window every night)*
-> Just in case someone's walking home in the dark.
-> **BAKER TOM:** Nobody's bought a Keeper bun all week.
-> I keep baking them anyway.
-> **MAYOR HOLLIS:** *(quietly, to the statue)* You never asked us for help.
-> …Would we have said yes?
+### Village after Arc 7
+`[SHOW]` The statue in Wickhaven has a **crack** running down its face. Mae lights a candle in her window every night. Baker Tom keeps baking Keeper Buns; they pile up unsold on the counter.
+> **HOLLIS** *(to the cracked statue)*: You never asked us for help.
+> **HOLLIS**: …Would we have said yes?

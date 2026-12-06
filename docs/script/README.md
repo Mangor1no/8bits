@@ -22,7 +22,7 @@
 
 **The game tells the story. Dialogue fills the gaps.** If something can be shown through gameplay, visuals or UI, it is not said out loud.
 
-> **Status:** Arc 1 is written in this style (v0.4). Arcs 2–9 are still v0.1 and will be rewritten the same way.
+> **Status:** All 9 arcs are written in this style (v0.4).
 
 ### The storytelling toolkit (cheapest words first)
 
@@ -111,7 +111,7 @@ People should sound like **people**, not like a fantasy novel. Read every line o
 | Wren never says thank you | Wren | "Th— …I'm not saying it." |
 | Tripping on the scarf | Lio | Happens at the worst possible moment. |
 | "Weather" | Mayor Hollis | Any sign of doom is "weather." |
-| Flick's nicknames | Flick | Hollis = "Necklace," Rusk = "Mustache," Wren = "Angry," Bramble = "Rock." |
+| Flick's nicknames | Flick | Hollis = "Necklace," Rusk = "Mustache," Wren = "Angry," Bramble = "Rock," Thorga = "Shield." |
 | Biscuit the dog | Biscuit | Turns up somewhere unexpected every arc. |
 
 ## Companions in the story vs. the system
@@ -155,9 +155,11 @@ Every main character carries these into every scene. Conflict between what they 
 
 ## Recurring motifs
 
-- **The red scarf.** Elise's scarf, given to Lio by Grandma Mae on his 16th birthday (Ch 1). It's what he keeps tripping over. Wren teases him about it; in the epilogue, Lio and Mae leave it at the statue together.
+- **The red scarf.** Elise's scarf, given to Lio by Grandma Mae on his 16th birthday (Ch 1). It's what he keeps tripping over. Wren teases him about it; in the epilogue, Mae wraps it around the statue's cold bronze hands.
 
 - **"Left foot forward."** — Aldric's advice to children. The Hollow Keeper says it to Lio (Arc 4); Grandma Mae recognises it (Arc 5); Aldric says it in his own memory (Arc 6); Lio says it to Pip in the epilogue.
-- **The empty speech-bubble slot** — in Arc 7 Ch 21 Flick's portrait slot is empty and no companion barks play. Silence is the point.
-- **The statue's inscription** — *"Humanity's Savior"* → *"One Keeper among many."*
+- **"No one offered."** — Aldric's gear can only hold Human items in Memory mode (Arc 6). Lio's gear locks the same way when he goes alone (Arc 7: *"You didn't ask."*). He unlocks it by asking each companion for help (Arc 8). After the ending, Aldric's note changes to *"Everyone offered."*
+- **The empty portrait slot** — in Ch 21 Flick's slot is empty, no banter plays and cleared stages stay dark. Silence is the point.
+- **The village gate** — shut (Ch 1) → a crack → wider each arc → almost open at the Festival (Ch 15) → gone (Ch 23).
+- **The statue** — pigeon on its head (Arc 1) → face in shadow (Ch 15) → cracked (Arc 7) → repaired with a gold seam, new inscription *"One Keeper among many,"* red scarf on its hands (epilogue).
 - **Lights coming on** — each stage starts dark and brightens; in Arc 8 the whole map lights up at once.

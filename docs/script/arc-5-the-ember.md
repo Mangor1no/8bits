@@ -3,63 +3,72 @@
 > Race: **Dwarves** · Region: **Cinder Desert & Ember Mines** · Rank: **Torch**
 > Beacon: **Ember Beacon** · Unlocks: gear upgrades (Kara's forge)
 > Feud resolved: **Dwarf ↔ Orc**
-> **End of launch content** (cliffhanger)
+> Script: **v0.4 — show, don't tell** · **End of launch content (cliffhanger)**
+
+**What this arc shows (not tells)**
+
+| Story idea | How the game shows it |
+|---|---|
+| Dwarves never forget a grudge | The **Book of Grudges** is a giant ledger on a pedestal; the entry about the orcs is underlined three times. |
+| Lio won't leave a friend behind | When the dwarves bar Thorga, the party literally **sits down outside the gate**. The stage doesn't advance until Kara comes out. |
+| Aldric carried too much | Aldric's old sword hangs in Kara's forge. In the item screen it's **too heavy to equip** ("Requires: one person who refuses help"). |
+| Two races, one blade | Lio's new sword *Firstlight* appears on his sprite with a blue (orc) core and gold (dwarf) edge. |
+| The cliffhanger | Mae drops her teacup. **No explanation.** The statue's face is in shadow. |
 
 ---
 
 ## Chapter 13 — Cinder Desert
 
-**Boss:** Sandshade Scorpion · **Unlocks:** race Trust (Dwarves)
+**Boss:** Sandshade Scorpion · **Unlocks:** Dwarf Trust
 
-### Opening
+### Story scene — Too Hot
+**[BG: Red desert, blazing sun]** · **[MUSIC: dry, rhythmic]**
+`[SHOW]` Coralie lies across Thorga's shield like a wet noodle. Flick is **huge** and thrilled.
 
-**PANEL 1** — A red desert under a hot sky. Coralie lies limp across Thorga's shield like a wet noodle.
-> **CORALIE:** I'm drying out. Tell my mother I was brave.
-> **WREN:** You've got a full water tank.
-> **CORALIE:** Tell her I was *dramatic*, then.
+> **CORALIE**: I'm drying out. Tell my mother I was brave.
+> **WREN**: Your tank is full.
+> **CORALIE**: Tell her I was *dramatic*, then.
+> **FLICK**: Finally! Somewhere with a *decent* temperature!
 
-**PANEL 2** — Flick, enormous and happy.
-> **FLICK:** Finally! A place with a *decent temperature*!
+`[SHOW]` A dwarf patrol on armored beetles blocks the road. Their captain points at Thorga.
 
-**PANEL 3** — A dwarf patrol on armored beetles blocks the road. Their captain points at Thorga.
-> **DWARF CAPTAIN:** No orcs in dwarf lands.
-> Leave the green one.
-> **THORGA:** Grey-green.
+> **DWARF CAPTAIN**: No orcs in dwarf lands. Leave the green one.
+> **THORGA**: Grey-green.
 
 `[SYSTEM]` **Dwarf Trust unlocked.**
 
-### Stage 5 (bark)
-> **LIO:** What's the dwarves' problem with orcs, anyway?
-> **THORGA:** They say we stole the north tunnels.
-> **LIO:** Did you?
-> **THORGA:** We say they stole them first.
-> **FLICK:** And so on, for three hundred years.
+### Battle banter — Stage 3
+> **LIO**: What's the deal with dwarves and orcs?
+> **THORGA**: They say we stole the north tunnels.
+> **LIO**: Did you?
+> **THORGA**: We say they stole them first.
 
-### Boss intro — Sandshade Scorpion
-*A huge black scorpion bursts up from the sand under the dwarf patrol.*
-> **SANDSHADE SCORPION:** *SKREEEEE.*
-> **DWARF CAPTAIN:** Beetles, scatter!
+### Stage moment (Stage 5) — The Sting
+`[SHOW]` A shadow scorpion bursts from the sand under the dwarf captain. Before anyone else can move, Thorga is there. The sting hits **her shield**, inches from the captain's face.
 
-### Boss cleansed
-*The shadow burns away. A normal-sized desert scorpion scuttles off. Thorga is standing over the dwarf captain, shield raised; she took the last sting for him.*
-> **DWARF CAPTAIN:** …You blocked that. For me.
-> **THORGA:** You were in the way.
-> **DWARF CAPTAIN:** …Hmph.
+> **DWARF CAPTAIN**: …You blocked that. For me.
+> **THORGA**: You were in the way.
 
-### Closing
+### Battle banter — Stage 7
+`[SHOW]` The dwarf patrol now rides alongside the party. The captain keeps glancing at Thorga's shield.
 
-**PANEL 1** — The great gate of the Ember Mines, carved into a red cliff.
-> **DWARF CAPTAIN:** The Keeper may enter.
-> The orc waits outside.
+### Boss — Sandshade Scorpion
+> **FLICK**: Big bug. Bad bug.
+> **WREN**: Do you just say that about everything?
+> **FLICK**: It's my catchphrase. Let me have it.
 
-**PANEL 2** — Lio sits down on the sand next to Thorga.
-> **LIO:** Then we'll both wait.
-> **WREN:** *(sitting down too)* All of us.
-> **CORALIE:** *(already lying down)* I was going to lie here anyway.
+### After the boss
+`[SHOW]` A normal-sized scorpion scuttles away under a rock.
 
-**PANEL 3** — The gate opens. A broad dwarf woman with a soot-black apron and arms like anvils looks down at them. **Kara.**
-> **KARA:** Bring the orc in.
-> I want to see if she's as stubborn as they say.
+### Story scene — The Gate
+**[BG: The great gate of the Ember Mines, carved into a red cliff]**
+> **DWARF CAPTAIN**: The Keeper may enter. The orc waits outside.
+
+`[SHOW]` Lio sits down in the sand next to Thorga. Then Wren sits. Then Coralie (who was going to lie down anyway). Then Bramble, very slowly.
+`[SHOW]` **The stage timer pauses.** Nothing happens. The party just sits there. Sand blows by.
+`[SHOW]` After a while, the gate grinds open. A broad dwarf woman with soot-black arms looks down at them: Kara.
+
+> **KARA**: Bring the orc. I want to see if she's as stubborn as they say.
 
 ---
 
@@ -67,57 +76,50 @@
 
 **Boss:** Cinder Golem · **Unlocks:** gear upgrades
 
-### Opening
+### Story scene — The Book of Grudges
+**[BG: A vast underground hall of forges and lava]**
+`[SHOW]` On a pedestal, a ledger the size of a door. Thane Brokk, magnificent beard, reads it with a magnifying glass. The open page: *"Entry 4,006 — The orcs took the north tunnels. UNFORGIVEN."* Underlined three times.
+`[SHOW]` On the forge wall, hanging alone: a **huge, heavy sword**. Kara sees Lio looking at it.
 
-**PANEL 1** — A vast underground hall of forges and lava channels. On a pedestal sits an enormous book. **Thane Brokk**, a dwarf with a magnificent beard, reads from it.
-> **THANE BROKK:** The Book of Grudges. Entry four-thousand-and-six:
-> "The orcs took the north tunnels. Unforgiven."
+> **KARA**: I made that. For the man who carried your lantern.
+> **KARA**: He asked me to make it heavier. Then heavier again.
+> **LIO**: Why?
+> **KARA**: Some folk think carrying everything is the same as being strong.
 
-**PANEL 2** — Kara stares at Lio's lantern.
-> **KARA:** I know that lantern.
-> I forged a sword for the man who carried it.
-> Heaviest blade I ever made.
+`[SHOW]` Item screen: **Aldric's Greatsword** — *"Can't be equipped. Requires: one person who refuses help."*
 
-**PANEL 3** —
-> **LIO:** Why so heavy?
-> **KARA:** He wanted to carry everything himself.
-> Some folk think that's strength.
+### Battle banter — Stage 3
+> **KARA** *(to Thorga)*: You hold your hammer wrong.
+> **THORGA**: You hold your *opinions* wrong.
+> **FLICK** *(to Lio)*: Three chapters. They'll be best friends in three chapters.
 
-### Stage 5 (bark)
-> **KARA:** *(to Thorga)* You hold your hammer wrong.
-> **THORGA:** You hold your opinions wrong.
-> **FLICK:** *(to Lio)* I give it three chapters before they're best friends.
+### Stage moment (Stage 5) — The Forge Warden
+`[SHOW]` Deep in the forge, a giant of black iron and lava hammers an empty anvil over and over. Around it, unfinished swords pile up, all half-made and abandoned.
 
-### Boss intro — Cinder Golem
-*In the deepest forge, a giant of black iron and lava rises from the anvil.*
-> **CINDER GOLEM:** *KLANG. KLANG. KLANG.*
-> **KARA:** That's the Forge Warden. Old guardian of the deep forge.
-> Shadows got into it. Free it, Keeper.
+> **KARA**: The Forge Warden. Guarded the deep forge for a thousand years.
+> **KARA**: Shadows got in. Now it just… makes, and never finishes.
 
-### Boss cleansed
-*The lava cools from black to warm orange. The golem bows slowly, then sits down beside the anvil like a big, patient dog.*
-> **KARA:** Good old lump.
-> *(Lio's sword cracks in half with a sad clink.)*
-> **LIO:** …Oh no.
+### Boss — Cinder Golem
+> **CINDER GOLEM**: *KLANG. KLANG. KLANG.*
 
-### Closing
+### After the boss
+`[SHOW]` The lava cools from black to warm orange. The golem sits down by the anvil like a big, patient dog. Then — *clink* — Lio's old sword **snaps in half**.
 
-**PANEL 1** — Kara examines the broken sword.
-> **KARA:** I can forge you a new one.
-> But for a Keeper's blade I need frost-iron.
-> And only *orcs* know how to smelt frost-iron.
+> **LIO**: …Oh no.
+> **KARA**: A Keeper's blade needs frost-iron. Only orcs can smelt it.
 
-**PANEL 2** — Everyone looks at Thorga.
-> **THORGA:** …Fine. But I'm doing the hammering.
-> **KARA:** Over my dead beard.
+`[SHOW]` Everyone turns to look at Thorga.
 
-**PANEL 3** — A montage: Kara and Thorga arguing, then hammering in turns, then in rhythm. Sparks fly. Wren and Coralie fall asleep. Flick roasts a marshmallow.
+> **THORGA**: Fine. I'm doing the hammering.
+> **KARA**: Over my dead beard.
 
-**PANEL 4** — A slim, bright sword, blue-white steel with a gold edge.
-> **KARA:** We'll call it *Firstlight*.
-> Your great-grandpa's was heavier.
-> **THORGA:** Yours is better.
-> **KARA:** *(grudging)* …Two hands made it.
+### Story scene — Firstlight *(mostly visual)*
+`[SHOW]` A wordless montage. Kara and Thorga arguing. Then hammering in turns. Then in rhythm. Sparks fly. Wren and Coralie fall asleep. Flick roasts a marshmallow. Thane Brokk peeks in, sees an orc and a dwarf at the same anvil, and quietly leaves.
+`[SHOW]` The finished sword: slim, blue-white steel core, gold edge. Lio's sprite updates with it.
+
+> **KARA**: *Firstlight.* His was heavier.
+> **THORGA**: Yours is better.
+> **KARA**: …Two hands made it.
 
 `[SYSTEM]` **Gear upgrades unlocked** at Kara's forge!
 
@@ -127,78 +129,75 @@
 
 **Boss:** Magma Drake · **Beacon:** Ember Beacon · **Cliffhanger**
 
-### Opening
+### Story scene — Entry 4,006
+`[SHOW]` Thane Brokk at the Book of Grudges, quill hovering over entry 4,006. His hand is shaking. The whole hall is watching. He draws **one wobbly line** through it.
 
-**PANEL 1** — Thane Brokk at the Book of Grudges, quill trembling over entry 4,006.
-> **THANE BROKK:** In three hundred years,
-> no dwarf has ever crossed out a grudge.
+> **BROKK**: …First one in three hundred years.
+> **KARA**: That's called growth, Thane.
+> **BROKK**: Clear the drake from our Beacon. We'll light it. *With* the orcs.
 
-**PANEL 2** — He draws one shaky line through it.
-> **THANE BROKK:** …My hand is shaking.
-> **KARA:** That's called *growth*, Thane.
+### Battle banter — Stage 3
+> **WREN**: Four Beacons. Then five. We're actually doing this.
+> **CORALIE**: Then the elves!
+> **THORGA**: The elves won't answer.
 
-**PANEL 3** —
-> **THANE BROKK:** A Magma Drake nests at the Ember Beacon.
-> Clear it, and the dwarves will light our flame.
-> *(glancing at Thorga)* …With the orcs. If we must.
+### Stage moment (Stage 5) — The Map
+`[SHOW]` Camp. The world map is spread out on a rock. Four Beacon slots glow. An **arrow** thunks into the map, pinning a note to the dark Star Beacon in the far forest: *"Sylvanreach does not answer."*
 
-### Stage 5 (bark)
-> **WREN:** Four Beacons. Then five. We're actually doing this.
-> **CORALIE:** And then the elves!
-> **THORGA:** The elves won't answer.
-> **LIO:** We'll knock louder.
+> **LIO**: Then we'll knock louder.
 
-### Boss intro — Magma Drake
-*A dragon of molten rock and shadow coils around the Ember Beacon.*
-> **MAGMA DRAKE:** *RRRRRAAAAAWWWRRRR.*
-> **FLICK:** Okay, even I think that's too hot.
+### Battle banter — Stage 7
+> **FLICK**: Okay, even *I* think it's too hot now.
 
-### Boss cleansed
-*The shadow and lava crack off. A small, red, warm lizard flutters onto Kara's shoulder and purrs.*
-> **KARA:** …I'm keeping it.
+### Boss — Magma Drake
+`[SHOW]` A dragon of molten rock and shadow coils around the Ember Beacon.
 
-### Closing
+### After the boss
+`[SHOW]` The lava cracks off. A small red lizard flutters onto Kara's shoulder and purrs.
 
-**PANEL 1** — Kara and Thorga strike the Ember Beacon with their hammers at the same moment. Red-gold fire roars up.
+> **KARA**: …I'm keeping it.
 
-`[SYSTEM]` **The Ember Beacon is lit.** (5 / 6 Beacons)
+### Story scene — The Ember Beacon
+`[SHOW]` Kara and Thorga strike the Beacon with their hammers at the same moment. Red-gold fire roars up.
+
+`[SYSTEM]` **The Ember Beacon is lit.** (5 / 6)
 `[SYSTEM]` **Feud ended: Dwarves ↔ Orcs.** Discord removed.
 
-**PANEL 2** — A map of the land. Five Beacons glow. In the far forest, the sixth — the **Star Beacon** — stays dark. An elven arrow thunks into the map table with a note.
-> **NOTE:** *"Sylvanreach does not answer."*
-> **LIO:** Then we'll go to them.
+### Comic — The Festival of Lanterns *(no words)*
+**PANEL 1** — Wickhaven at night. Lanterns on every roof. The gate is **almost fully open**.
+**PANEL 2** — Beastkin, merfolk, orcs and dwarves walk the streets. Pip rides on Thorga's shoulders. Coralie tries cotton candy. Biscuit steals a sausage.
+**PANEL 3** — Hollis at the gate, stiffly shaking hands with Elder Varka. Neither is enjoying it. Both keep shaking.
+**PANEL 4** — A crowd chanting around Lio. He looks embarrassed. He looks happy.
 
-**PANEL 3** — Wickhaven, night. **The Festival of Lanterns.** Lanterns everywhere. Beastkin, merfolk, orcs and dwarves walk the streets. Mayor Hollis stands stiffly at the gate.
-> **MAYOR HOLLIS:** …Welcome. All of you.
-> Please mind the statue.
+### Story scene — The Teacup
+**[BG: Under the statue, late at night. Festival lights behind.]** · **[MUSIC: the festival fades to silence]**
+> **LIO**: There's this knight. Black armor, black lantern.
+> **LIO**: He fights with moves from the journal.
+> **MAE**: Mm-hm.
+> **LIO**: And he told me, "Left foot forward."
 
-**PANEL 4** — A street party. Pip on Thorga's shoulders. Coralie trying cotton candy. Wren laughing. Lio, for once, looks like a hero.
-> **TOWNSFOLK:** *Keeper! Keeper! Keeper!*
-
-**PANEL 5** — Later. Lio and Grandma Mae on the steps under the statue, the party glowing behind them.
-> **LIO:** There was a knight. Black armor. A black lantern.
-> He knew moves from the journal.
-
-**PANEL 6** —
-> **LIO:** And at the end, he told me:
-> "Your stance is wrong. Left foot forward."
-
-**PANEL 7** — Grandma Mae's teacup slips from her hand and shatters on the stone.
-> **GRANDMA MAE:** …That's what my father used to say.
-> To me. When I was little.
-
-**PANEL 8** — Above them, the bronze statue of Aldric, lit by festival lanterns, looks down. Its face is in shadow.
+`[SHOW]` Mae's teacup slips from her hand and **shatters** on the stone.
+`[SHOW]` She doesn't pick it up. She doesn't say anything. She just looks up at the statue.
+`[SHOW]` The camera follows her eyes. The statue's bronze face is **in shadow**. For one frame, its eyes seem to glow like dying embers. Then it's just a statue again.
 
 `[SYSTEM]` **To be continued…** Arc 6 arrives in the next update.
 
----
+### Campfire Talk — "Too Heavy" (optional)
+**[BG: Kara's forge, late]**
+> **KARA**: He came back for that sword, after the Night. Asked me to make it *lighter*.
+> **LIO**: Did you?
+> **KARA**: Tried. Couldn't get it right. He said never mind and left it here.
+> **KARA**: Hands were cold as ice when he gave it back.
 
-## Village after Arc 5
+`[SHOW]` Kara wipes the old greatsword down with a cloth, gently, like she's done it a thousand times.
 
-> **BAKER TOM:** A dwarf said my bread was "structurally sound."
-> I'm putting that on the sign.
-> **KARA:** *(at her new Wickhaven forge)* Orc and dwarf steel. Nobody believed it.
-> Now they're queuing round the block.
-> **THORGA:** *(next door, at the orc lodge)* Her queue is shorter.
-> **KARA:** *Is not.*
-> **GRANDMA MAE:** *(alone, at the statue)* …Grandpa. What did you do?
+> **KARA**: Dust it every week. Don't know why.
+> **LIO**: …I think you do.
+
+`[SYSTEM]` **Dwarf Trust +3** · Gear upgrade material ×5
+
+### Village after Arc 5
+`[SHOW]` A dwarf forge opens next to the orc lodge. They share a wall. Their queues keep arguing about which is longer. Mae's teacup shards are still on the statue steps; nobody's swept them up.
+> **KARA**: Orc-and-dwarf steel. Queue's round the block.
+> **THORGA** *(next door)*: Her queue's shorter.
+> **KARA**: *Is not.*

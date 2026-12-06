@@ -3,67 +3,110 @@
 > Race: **Beastkin** · Region: **Mossback Hills** · Rank: **Spark**
 > Beacon: **Hearth Beacon** · Unlocks: Light Arts (skills), race Trust and quests
 > Feud resolved: **Human ↔ Beastkin**
+> Script: **v0.4 — show, don't tell**
+
+**What this arc shows (not tells)**
+
+| Story idea | How the game shows it |
+|---|---|
+| Humans broke the border treaty | The border fence has visibly been **moved**: a line of old post holes fifty steps further in. |
+| Bramble is slow and old | A "hill" in the background of every stage in Ch 4 turns out to be him. He moves one step per stage. |
+| Patience is a skill | The Ch 5 training "fight" is a stage where Lio just **sits still**; the player has to wait for a timer, not tap. |
+| Wren's prejudice cracks | Wren fights **with** a fox scout sprite in Ch 6; afterwards she carries fence posts in the village. |
+| Bramble avoids the past | Every time Aldric's victory comes up, Bramble pulls his head into his shell. |
 
 ---
 
 ## Chapter 4 — Mossback Hills
 
-**Boss:** Bramblebeast · **Unlocks:** race Trust (Beastkin)
+**Boss:** Bramblebeast · **Unlocks:** Beastkin Trust
 
-### Opening
+### Story scene — The Fence
+**[BG: Rolling green hills, round burrow-houses]** · **[MUSIC: pastoral, wary]**
+`[SHOW]` A wooden fence cuts across the valley. Fifty steps further in, a line of **old, empty post holes**. Wolf-folk guards step out, spears crossed. Their leader is a grey wolf with a torn ear: Chief Ashfang.
 
-**PANEL 1** — Rolling green hills dotted with round burrow-houses. A wooden fence cuts across the valley. Half of it has clearly been moved: old post holes sit fifty steps further in.
+> **ASHFANG**: Humans signed a treaty with us once.
 
-**PANEL 2** — Wolf-folk guards step out, spears crossed. Their leader is a grey wolf with a scarred ear: **Chief Ashfang**.
-> **CHIEF ASHFANG:** Humans signed a treaty with us once.
-> Then they moved the fence.
-> **WREN:** *(muttering)* Here we go. Beastkin always—
-> **LIO:** *(elbowing her)* Wren.
+`[SHOW]` He nods at the post holes. Then at the fence.
 
-**PANEL 3** —
-> **LIO:** I'm not here for land. I'm looking for Sage Bramble.
-> **CHIEF ASHFANG:** The Sage sees no one.
-> Least of all a human with *that* lantern.
+> **ASHFANG**: Then they moved the fence.
+> **WREN** *(muttering)*: Here we go. Beastkin always—
+> **LIO**: Wren.
+> **LIO**: We're looking for Bramble.
+> **ASHFANG**: The Sage sees no one. Least of all a human with *that* lantern.
 
 `[SYSTEM]` **Beastkin Trust unlocked.** Help the tribes to earn their trust.
 
-### Stage 5 (bark)
-*Fox-folk kids peek at Lio from a burrow.*
-> **FOX KID:** Is that the human who's gonna steal our hill?
-> **LIO:** I'm the human who's gonna save your carrots.
-> **FOX KID:** …Okay that's acceptable.
-> **FLICK:** Diplomacy!
+### Battle banter — Stage 3
+`[SHOW]` Fox-kits peek out of a burrow at Lio.
 
-### Boss intro — Bramblebeast
-*A giant boar wrapped in black brambles tears through a carrot field.*
-> **BRAMBLEBEAST:** *SNOOOORRRT.*
-> **CHIEF ASHFANG:** *(appearing beside Lio)* That thing has eaten three farms.
-> If you're here, Keeper — be useful.
+> **FOX KIT**: Is that the human who's gonna steal our hill?
+> **LIO**: I'm the human who's gonna save your carrots.
+> **FOX KIT**: …Okay, that's fine.
 
-### Boss cleansed
-*The brambles burn off. Left behind: a small, round, confused piglet.*
-> **WREN:** That's… it? That was the monster?
-> **CHIEF ASHFANG:** Truffle! The Bearclan's piglet!
-> *(to Lio, grudging)* …You helped my people. Why?
-> **LIO:** Because they needed help.
-> **CHIEF ASHFANG:** *(a long look)* …Huh.
+### Stage moment (Stage 5) — The Hill
+`[SHOW]` In the background of every stage so far, the same mossy hill. Lio stops to catch his breath and leans on it. The hill **blinks**.
 
-### Closing
+> **FLICK**: Oh. Oh no. Lio, don't—
+> **LIO**: What?
 
-**PANEL 1** — A mossy hill behind Lio starts to **move**. It is not a hill.
+`[SHOW]` The hill slowly — *very* slowly — turns its head. It's a giant tortoise. Moss slides off a pair of tiny round glasses.
 
-**PANEL 2** — A giant, ancient tortoise slowly turns his head. Very slowly. Moss falls off his glasses.
-> **SAGE BRAMBLE:** ……
+> **BRAMBLE**: ……
 
-**PANEL 3** —
-> **SAGE BRAMBLE:** ……You're shorter than he was.
-> **FLICK:** Hi, Bramble.
-> **SAGE BRAMBLE:** ……Flick. ……You're late.
-> ……By about seventy years.
+`[SHOW]` He turns his head back. Goes to sleep.
 
-**PANEL 4** — Lio holds out a bag.
-> **LIO:** I brought snacks.
-> **SAGE BRAMBLE:** *(a very long pause)* ……I'll train you.
+> **FLICK**: Yep. That's him.
+
+### Battle banter — Stage 7
+> **WREN**: Your legendary teacher is a *rock*.
+> **FLICK**: A rock with opinions. Wait till he wakes up.
+
+### Boss — Bramblebeast
+`[SHOW]` A huge boar wrapped in black brambles tears through a carrot field. Ashfang appears beside Lio.
+
+> **ASHFANG**: That thing's eaten three farms.
+> **ASHFANG**: If you're here, Keeper — be useful.
+
+### After the boss
+`[SHOW]` The brambles burn off. Left behind: a small, round, very confused piglet. A bear-folk farmer runs over and scoops it up.
+
+> **WREN**: That was the *monster*?
+> **ASHFANG**: …You helped my people. Why?
+> **LIO**: They needed help?
+
+`[SHOW]` Ashfang looks at him for a long moment. Then he pulls up one fence post and walks it fifty steps forward, back into its old hole.
+
+> **ASHFANG**: One post. Don't get excited.
+
+### Story scene — Snacks
+**[BG: Bramble's hill, sunset]**
+`[SHOW]` Lio holds out Mae's tin of dandelion cakes. Bramble's eye opens. Very slowly, his head comes out of his shell.
+
+> **BRAMBLE**: ……You're shorter than he was.
+> **FLICK**: Hi, Rock.
+> **BRAMBLE**: ……Flick. ……You're late. ……By fifty years.
+> **LIO**: Will you train me?
+
+`[SHOW]` Bramble eats one cake. It takes a full minute. Lio waits. Wren doesn't.
+
+> **WREN**: Is he gonna answer or—
+> **BRAMBLE**: ……Yes.
+
+### Campfire Talk — "Rock" (optional)
+**[BG: Campfire beside Bramble]**
+> **WREN**: How old *is* he?
+> **FLICK**: Nobody knows. He was ancient when Aldric was a kid.
+> **LIO**: Was he a good teacher?
+> **FLICK**: Best there was. Aldric hated every lesson.
+> **LIO**: Why?
+> **FLICK**: Bramble kept telling him to slow down. Aldric didn't do slow.
+> **BRAMBLE** *(eyes closed)*: ……I can hear you.
+> **FLICK**: He can hear a leaf fall from a mile away. Say nice things.
+> **WREN**: …Nice shell.
+> **BRAMBLE**: ……Thank you.
+
+`[SYSTEM]` **Beastkin Trust +2** · Wisp Treat ×1
 
 ---
 
@@ -71,57 +114,62 @@
 
 **Boss:** The Mirror Knight · **Unlocks:** Light Arts
 
-### Opening
+### Story scene — Lesson One
+**[BG: A stone shrine facing east, dawn]**
+`[SHOW]` Lio stands ready, sword out. Bramble sits.
 
-**PANEL 1** — A stone shrine on a hilltop, facing east. Lio, sword drawn, ready. Bramble sits.
-> **SAGE BRAMBLE:** ……Lesson one. Patience.
-> **LIO:** Okay! What do I do?
-> **SAGE BRAMBLE:** ……Watch the sunrise.
+> **BRAMBLE**: ……Lesson one. ……Patience.
+> **LIO**: Great! What do I do?
+> **BRAMBLE**: ……Watch the sunrise.
+> **LIO**: For how long?
+> **BRAMBLE**: ……Yes.
 
-**PANEL 2** —
-> **LIO:** For how long?
-> **SAGE BRAMBLE:** ……Yes.
+### Stage moment (Stages 1–5) — The Sunrise
+`[SHOW]` **Stages 1–4 are training stages with no enemies.** Lio sits cross-legged. A sunrise timer fills slowly. The player can't speed it up; they just watch the sky change color. Wren falls asleep. Flick plays tic-tac-toe in the dirt with a fox kit.
+`[SHOW]` At stage 5, the sun clears the hills. Lio is still sitting. Bramble opens one eye.
 
-**PANEL 3** — Hours later. Lio is lying on the ground. Wren is asleep. Flick is playing tic-tac-toe with a fox kid.
-> **FLICK:** Aldric lasted twenty minutes before he quit.
-> **LIO:** *(sitting up straight again)* …I'm not quitting.
-> **SAGE BRAMBLE:** *(one eye opening)* ……Hm.
+> **FLICK**: Aldric lasted twenty minutes.
+> **BRAMBLE**: ……Hm.
 
-### Stage 5 (bark)
-> **SAGE BRAMBLE:** ……Your great-grandfather swung harder.
-> **LIO:** Thanks?
-> **SAGE BRAMBLE:** ……He also listened less.
+`[SYSTEM]` Passive unlocked: **Patience** — Offline earnings +5%.
 
-### Boss intro — The Mirror Knight
-*The shrine's mirror pool ripples. A knight steps out: Lio, but taller, in Aldric's armor, with Aldric's confident smile.*
-> **THE MIRROR KNIGHT:** You'll never be him.
-> Everyone will always compare you.
-> **LIO:** *(gripping his sword)* …I don't have to be him.
-> I just have to be here.
+### Battle banter — Stage 7
+> **BRAMBLE**: ……Your great-grandfather swung harder.
+> **LIO**: Thanks?
+> **BRAMBLE**: ……He also listened less.
 
-### Boss cleansed
-*The reflection shatters into sparks of light. They flow into Lio's sword, which glows gold.*
-> **SAGE BRAMBLE:** ……Good.
-> `[SYSTEM]` **Light Arts unlocked!** First skill: **Flare Slash**
-> **SAGE BRAMBLE:** ……Now the hard part.
-> **LIO:** Harder than fighting myself?
-> **SAGE BRAMBLE:** ……Asking for help.
+### Boss — The Mirror Knight
+`[SHOW]` The shrine's mirror pool ripples. Out steps Lio — but taller, in Aldric's armor, wearing the statue's confident smile.
 
-### Closing
+> **MIRROR KNIGHT**: Everyone will always compare you to him.
+> **LIO**: …Yeah. Probably.
 
-**PANEL 1** — Campfire. Bramble draws six circles in the dirt with one slow claw.
-> **SAGE BRAMBLE:** ……Six races. Six Beacons.
-> Humans. Beastkin. Merfolk. Orcs. Dwarves. Elves.
-> ……Lit together, they hold back the Night.
+### After the boss
+`[SHOW]` The reflection shatters into sparks. They pour into Lio's sword, which glows gold. Lio looks at his reflection in the pool: just Lio. Scarf and all.
 
-**PANEL 2** —
-> **LIO:** And seventy years ago? Did they all light them?
-> **SAGE BRAMBLE:** ……
+`[SYSTEM]` **Light Arts unlocked!** First skill: **Flare Slash**
 
-**PANEL 3** — A fox scout runs up, panting.
-> **FOX SCOUT:** Chief Ashfang! Shadows at Briarfield!
-> They took a human kid!
-> **WREN:** *(standing up, white-faced)* …Briarfield is my village.
+> **BRAMBLE**: ……Good. ……Now the hard part.
+> **LIO**: Harder than fighting *myself*?
+> **BRAMBLE**: ……Asking for help.
+
+### Story scene — Six Circles
+**[BG: Campfire, night]**
+`[SHOW]` Bramble draws six circles in the dirt with one slow claw. One glows gold when Lio holds the lantern over it (Wickhaven). The other five stay dark.
+
+> **BRAMBLE**: ……Six races. ……Six Beacons.
+> **LIO**: Did they all light them? Last time?
+
+`[SHOW]` Bramble pulls his head into his shell.
+
+> **WREN**: Did he just… hide?
+> **FLICK**: He does that.
+
+`[SHOW]` A fox scout skids into camp, panting.
+
+> **FOX SCOUT**: Chief! Shadows at Briarfield! They took a human kid!
+
+`[SHOW]` Wren is already on her feet. Her face has gone white.
 
 ---
 
@@ -129,71 +177,80 @@
 
 **Boss:** Shadowed Pip · **Beacon:** Hearth Beacon
 
-### Opening
+### Story scene — Briarfield
+**[BG: A small farm village, doors shut, windows dark]**
+`[SHOW]` One farmhouse still has a candle in the window. It's guttering.
 
-**PANEL 1** — Briarfield: a human farming village right on the border fence. Doors shut, windows dark.
-> **WREN:** Pip. My little brother. He's *nine*.
-> *(turning on the wolves)* Beastkin took him. I know it.
+> **WREN**: Pip. My little brother. He's *nine*.
+> **WREN** *(spinning on the wolves)*: Your people took him. I know it.
 
-**PANEL 2** — Chief Ashfang walks up with a dozen wolf and fox scouts.
-> **CHIEF ASHFANG:** We tracked the shadow that took your brother.
-> We came to help.
-> **WREN:** …Why?
+`[SHOW]` Ashfang walks up with a dozen wolf and fox scouts. Their noses are already down, tracking.
 
-**PANEL 3** —
-> **CHIEF ASHFANG:** Your Keeper helped us.
-> That's how it's supposed to work.
+> **ASHFANG**: We tracked the shadow that took him. We came to help.
+> **WREN**: …Why?
+> **ASHFANG**: Your Keeper helped us.
 
-### Stage 5 (bark)
-*Wren and a fox scout fight back to back.*
-> **FOX SCOUT:** Left! Left!
-> **WREN:** *My* left or *your* left?!
-> **FOX SCOUT:** We're facing the same way!
-> **WREN:** …Oh. Right. Left. Got it.
+### Battle banter — Stage 3
+`[SHOW]` Wren and a fox scout fight back to back. They keep bumping into each other.
 
-### Boss intro — Shadowed Pip
-*In the village well's shadow: a small boy, wrapped in darkness, eyes glowing.*
-> **SHADOWED PIP:** Wren…? It's so dark…
-> I can't find the way home…
-> **WREN:** I'm here, Pip. *Hold on.*
+> **FOX SCOUT**: Left!
+> **WREN**: *My* left or *your* left?!
 
-### Boss cleansed
-*The darkness peels away. Pip, crying, runs into Wren's arms.*
-> **PIP:** You came!
-> **WREN:** Of course I came, you idiot.
-> *(over his head, to Ashfang, very quietly)* …Thank you.
-> **CHIEF ASHFANG:** *(nodding once)* You're welcome, guard.
-> **FLICK:** *(whispering to Lio)* She said thank you!
-> **LIO:** *(whispering back)* I know! Don't ruin it!
+### Stage moment (Stage 5) — Back to Back
+`[SHOW]` A shadow lunges at Wren from behind. The fox scout knocks it away. Two stages later, a shadow lunges at the fox scout. **Wren** knocks it away. They look at each other. Neither says anything.
 
-### Closing
+> **FLICK** *(whispering)*: Did you see that?
+> **LIO** *(whispering)*: Don't ruin it.
 
-**PANEL 1** — A great stone hearth on the highest hill of Mossback, cold for seventy years. Beastkin elders from every tribe gather around it.
+### Battle banter — Stage 7
+> **WREN**: …Nice catch back there.
+> **FOX SCOUT**: You too, human.
 
-**PANEL 2** — Chief Ashfang and Wren light it together with Lio's lantern. Warm orange light floods the hills.
-> **CHIEF ASHFANG:** The fence goes back where it belongs.
-> **WREN:** I'll carry the posts myself.
+### Boss — Shadowed Pip
+`[SHOW]` In the shadow of the village well: a small boy wrapped in darkness. He's holding a wooden toy guard, painted to look like Wren.
 
-`[SYSTEM]` **The Hearth Beacon is lit.** (2 / 6 Beacons)
+> **SHADOWED PIP**: Wren? It's so dark… I can't find home…
+> **WREN**: Hold on, Pip. I'm right here.
+
+### After the boss
+`[SHOW]` The darkness peels away. Pip runs into Wren's arms. Over his head, Wren looks at Ashfang. Her mouth moves, but there's no sound. Ashfang nods once.
+
+> **FLICK**: Did she just—
+> **LIO**: She *mouthed* it. It counts.
+
+### Story scene — The Hearth
+**[BG: The highest hill in Mossback. A huge stone hearth, cold.]**
+`[SHOW]` Beastkin from every tribe gather. Ashfang and Wren hold the lantern together over the hearth. Warm orange fire roars up and spreads across the hills.
+
+`[SYSTEM]` **The Hearth Beacon is lit.** (2 / 6)
 `[SYSTEM]` **Feud ended: Humans ↔ Beastkin.** Discord removed.
 
-**PANEL 3** — Late night. Lio sits beside Bramble.
-> **LIO:** You never answered. Seventy years ago,
-> if the races didn't light their Beacons…
-> how did great-grandpa win?
+`[SHOW]` Down in the valley, Wren and a line of beastkin carry the fence posts **back to the old holes**.
 
-**PANEL 4** — Bramble looks at Flick. Flick looks away.
-> **SAGE BRAMBLE:** ……It's late. ……Tortoises sleep early.
+> **LIO** *(to Bramble)*: If nobody lit their Beacons last time…
+> **LIO**: …how did great-grandpa win?
 
-`[SYSTEM]` Rank up: **Spark → Flame**
-`[SYSTEM]` New region: **Saltmere Coast**
+`[SHOW]` Bramble looks at Flick. Flick looks at the ground. Bramble pulls his head into his shell.
 
----
+> **BRAMBLE** *(muffled)*: ……Tortoises sleep early.
 
-## Village after Arc 2
+`[SYSTEM]` Rank up: **Spark → Flame** · New region: **Saltmere Coast**
+`[SHOW]` Bramble joins the party. On the world map, he's always one step behind everyone else.
 
-> **BAKER TOM:** Beastkin in the bakery! One of them bought forty carrot buns.
-> Best day of my life.
-> **PIP:** When I grow up I'm gonna be a Keeper.
-> **WREN:** You're gonna be a *guard*. Like me.
-> **MAYOR HOLLIS:** *(eyeing a fox-folk merchant)* …Mind the statue.
+### Campfire Talk — "Pip" (optional)
+**[BG: Wren's family farm, night]**
+> **PIP**: Are you gonna be a Keeper too, Wren?
+> **WREN**: Nope. A sergeant.
+> **PIP**: Is that better?
+> **WREN**: *Way* better. Sergeants get to yell at Keepers.
+> **LIO**: That's not true.
+> **WREN**: It is now.
+
+`[SHOW]` Pip falls asleep holding the toy guard. Wren tucks a blanket over him. In the window, her mom lights a fresh candle.
+
+`[SYSTEM]` **Human Trust +2** · **Beastkin Trust +2**
+
+### Village after Arc 2
+`[SHOW]` Beastkin traders now set up a stall inside Wickhaven's gate. The gate is a little wider open. A fox kit sleeps curled up next to Biscuit.
+> **BAKER TOM**: Forty carrot buns! One beastkin bought forty!
+> **HOLLIS**: …Mind the statue.
