@@ -48,21 +48,22 @@ def grid(rows, pal, glows=()):
 # ---------------------------------------------------------------------------
 
 HEAD_M = [
-    R({9: 'oooooo', 17: 'oo'}),
-    R({8: 'ohhHHhho', 16: 'oHjo'}),
-    R({7: 'ohHHhhhhHjo'}),
-    R({6: 'ohHHhhhHhhjo'}),
+    # short tousled hair with a cowlick, ears showing, sideburns, thick brows
+    R({9: 'oo', 13: 'ooo'}),
+    R({8: 'oHHooHHHo'}),
+    R({7: 'ohHHhhHHHhjo'}),
     R({5: 'ohHhhhHhhhhhjo'}),
-    R({4: 'ohhhhHhhhhjhhhjo'}),
-    R({4: 'ohhhjhhsshhjhhjo'}),
-    R({4: 'ohhhjssssssjhhjo'}),
-    R({3: 'ohhjsbbbssbbbsjhho'}),
-    R({3: 'ohhjssssssssssjhho'}),
-    R({2: 'ohhhjslllsslllsjhhho'}),
-    R({1: 'ohhhhjswddssddwsjhhhho'}),
-    R({1: 'ohhhjsxWEesseEWxsjhhho'}),
-    R({2: 'ohhhjsfsfssfsfsjhhho'}),
-    R({3: 'oohjokssssssskojhoo'}),
+    R({4: 'ohHhhhhhhhHhhhjo'}),
+    R({4: 'ohhHhhhhhHhhhhjo'}),
+    R({4: 'ohhhjhhhhhjhhhjo'}),
+    R({4: 'ohhjsjhjsjhjsjho'}),
+    R({4: 'ohjsbbbssbbbsjho'}),
+    R({4: 'ohjssssssssssjho'}),
+    R({3: 'okjsslllsslllssjko'}),
+    R({3: 'osksswddssddwsskso'}),
+    R({3: 'okssxWEesseEWxssko'}),
+    R({4: 'okssssssssssssko'}),
+    R({5: 'ookssssssssk' + 'oo'}),
 ]
 
 HEAD_F = [
