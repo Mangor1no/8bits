@@ -69,7 +69,8 @@ At the start of a new save the player picks a **look** (Male or Female) and type
 | **Where** | The birthday banner at the start of a new save ([Arc 1](../script/arc-1-it-picked-you.md#new-game--the-banner-before-the-first-comic-no-words)) |
 | **Length** | 1–20 characters |
 | **Characters** | Letters **a–z only** (upper or lower case). No spaces, digits, accents or symbols. Shown exactly as typed everywhere except the birthday banner, which is painted in capitals. |
-| **Filter** | **None.** The name is the player's; any a–z name is accepted. |
+| **Filter** | **No word filter.** Any a–z name is accepted except the names below. |
+| **NPC names are refused** | The hero can't share a name with any named character in the game. The check ignores upper/lower case and matches the whole name, so *Pip* and *PIP* are refused but *Pippa* is fine. The list: **Aldric, Ashfang, Biscuit, Bramble, Brokk, Coralie, Dagny, Dunn, Elise, Flick, Grumbles, Henderson, Hob, Hollis, Ithiel, June, Kara, Mae, Maris, Marlo, Nerissa, Pip, Rusk, Sal, Sereth, Thorga, Tom, Truffle, Varka, Wren**, plus full names and titles written without spaces (*GrandmaMae*, *SageBramble*, *OldMotherOak*, *OldGrumbles*, *BakerTom*…). Every new named character is added to the list. A refused name gets Flick on the banner: *"Taken. Trust me, it'd get weird."* |
 | **Settled once set** | The name and look **can't be changed** in that save. To use a different name or look, start a **new game** (a new save slot, or a Legacy start). |
 | **Per save** | Each of the 5 save slots has its own hero, name and look. A Legacy start asks again. |
 | **Long names** | Anywhere space is tight (HUD nameplate, notification titles, the banner) the text shrinks to fit; the name is never cut. |
