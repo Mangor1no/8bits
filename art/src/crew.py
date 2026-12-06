@@ -862,34 +862,60 @@ def _thorga():
         "........oooo",   # 0
         "......oohhhh",   # 1
         ".....ohHHhhh",   # 2
-        "....ohHhhhHh",   # 3
-        "...ohHhhhhhh",   # 4
-        "...ohhhhhhss",   # 5
-        "...ohhhsssss",   # 6
-        "...ohhssssss",   # 7
-        "...ohsbbbsss",   # 8  heavy brows
-        "..okhspPPPPP",   # 9  the war paint band
-        "..okhPPlllPP",   # 10
-        "..okhPPWEdPP",   # 11 pale gold eyes
-        "...ohsssswss",   # 12 tusks
-        "...okssswmmm",   # 13 mouth
-        "....okkkkkkk",   # 14 square jaw
-        ".....ooooooo",   # 15
-    ], [(13, 12, "f"), (13, 13, "f"), (13, 14, "f"),                       # scar through the lip
-        (19, 9, "ho"), (19, 10, "ho"), (19, 11, "ho"), (18, 12, "hho"), (18, 13, "rro"),  # braid
-        (18, 14, "hho"), (18, 15, "hho"), (18, 16, "rro"), (18, 17, "hho"), (18, 18, "oo")])
-    pal = {'H': '#4A4A5C', 'h': '#26262E', 'j': '#141418', 'r': '#E8DCC0',
+        "....ohHHhhHH",   # 3
+        "...ohHhHhhhh",   # 4  centre parting
+        "...ohhHhhhhj",   # 5
+        "..ohhhhhhjss",   # 6
+        "..ohHhhsssss",   # 7
+        "..ohhhsbbbss",   # 8  brows
+        "..ohHhspPPPP",   # 9  the war paint band
+        "..ohhPllllPP",   # 10 lashes
+        "..ohhPPWEdPP",   # 11 pale gold eyes
+        "..ohHhssswss",   # 12 tusks
+        "..ohhoksswmm",   # 13 mouth
+        "..ohHhokkkkk",   # 14 chin
+        "..ohhhhooooo",   # 15
+        "..ohHhho....",   # 16 long black hair over the shoulders
+        "..ohhhjo....",   # 17
+        "..ohHhho....",   # 18
+        "...ohhjo....",   # 19
+        "....ohho....",   # 20
+        ".....oo.....",   # 21
+    ], [(13, 12, "f"), (13, 13, "f"),                                      # scar through the lip
+        (19, 16, "r"), (19, 18, "r"), (4, 17, "r")])                       # bone rings in two locks
+    pal = {'H': '#5C6690', 'h': '#2C2E3C', 'j': '#16161E', 'r': '#E8DCC0',
            's': '#8A9C7A', 'k': '#64745A', 'b': '#141418', 'P': '#3A6EA8', 'p': '#5A8ED0',
            'l': '#141418', 'W': '#FFF4C8', 'E': '#F0C850', 'd': '#7A5A18', 'e': '#7A5A18', 'w': '#F4EEE0',
-           'm': '#3E4A3A', 'f': '#C8D4B4', 'x': '#8A9C7A',
+           'm': '#5A3E46', 'f': '#C8D4B4', 'x': '#8A9C7A',
            # outfit: white wolf fur, brown quilted leather, frost-iron
            'F': '#F4F6FA', 'G': '#C8CED8', 'c': '#9AA4B4', 'T': '#7A5236', 't': '#56382A', 'u': '#3A2618',
            'q': '#A07450', 'I': '#9CDCF4', 'i': '#4B7AB0'}
-    side = rpg._female_head(rpg.HEAD_SIDE, [(0, 12, "hj"), (0, 13, "rj"), (0, 14, "hj"), (0, 15, "hj"),
-                                            (0, 16, "rj"), (0, 17, "hj")])
-    side = rpg._edit_rows(side, [(10, 10, "PPPPPP"), (11, 11, "PPP"), (13, 12, "w"), (10, 8, "bbbb")])
-    back = rpg._female_head(rpg.HEAD_BACK, [(7, 12, "hh"), (7, 13, "rr"), (7, 14, "hh"), (7, 15, "hh"),
-                                            (7, 16, "rr"), (7, 17, "hj")])
+    side = rpg._female_head(rpg.HEAD_SIDE, [(0, 12, "hhj"), (0, 13, "hHj"), (0, 14, "hhhj"), (0, 15, "hrhj"),
+                                            (0, 16, "hhj"), (0, 17, "hHj"), (1, 18, "hj")])
+    side = rpg._edit_rows(side, [(9, 10, "PP"), (14, 10, "PP"), (9, 11, "PP"), (13, 12, "w"), (11, 8, "bb"),
+                                 (12, 13, "m")])
+    back = [r + ".." for r in [                # long straight black hair down her back
+        "......HHHH......",
+        "....hHHhhHHh....",
+        "..hhHhhhhhhHhh..",
+        ".hhHhhhhhhhhHhh.",
+        ".hHhhhhjhhhhhHh.",
+        "hhHhhhhjhhhhhHhh",
+        "hhhhhhjhhhhhhhhh",
+        "khhhhhjhhhhhhhhk",
+        "khhhhjhhhjhhhhhk",
+        ".hhhhjhhhjhhhhh.",
+        ".hHhhjhhhjhhhHh.",
+        ".hhhjhhhhhjhhhh.",
+        ".hhhjhhhhhjhhrh.",
+        "..hhjhhhhhjhhh..",
+        "..hHjhhhhhjhHh..",
+        "..hhhjhhhjhhrh..",
+        "...hhjhhhjhhh...",
+        "...hhjhhhjhhh...",
+        "....hjh..hjh....",
+        ".....j....j.....",
+    ]]
     slots = dict(A='#7A5236', a='#56382A', g='#8A9C7A', P='#4A3428', p='#33241C', B='#E6E8EC', N='#9AA4B4')
     torso_front = [
         "GFFGFFFFGF",     # the wolf-fur mantle

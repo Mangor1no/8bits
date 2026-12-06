@@ -121,7 +121,7 @@
 
 **Backstory.** Granddaughter of the orc runner who waited at the gate of Concord seventy years ago. Grew up adding stones to the cairns on the old road. Guards the Frozen Pass.
 
-**Appearance.** Broad and tall, heavy shoulders and big hands. **Grey-green skin**, two small lower tusks, pale gold eyes, a scar through her lip. Black hair in one thick braid with carved bone rings. **Blue war paint** across the eyes in a line.
+**Appearance.** Broad and tall, heavy shoulders and big hands. **Grey-green skin**, two small lower tusks, pale gold eyes, a scar through her lip. **Long black hair** worn loose to the middle of her back, parted in the middle, carved bone rings threaded on two locks. **Blue war paint** across the eyes in a line.
 
 **Outfit.** **White wolf-fur mantle**, a quilted leather coat with fur trim, thick fur boots, bracers carved with snowflake patterns. A **round frost-iron shield** (blue-sheened steel, rim of rivets, a carved **cairn rune** in the center). A short bearded axe at her hip.
 
