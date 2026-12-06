@@ -32,7 +32,7 @@ class Char:
     """A companion: everything the views need."""
     def __init__(self, name, pal, slots, head_front, head_side, head_back, torso_front, torso_side,
                  torso_back, collar=3, offhand=None, blade=0, boots=3, weapon=None, back_item=None,
-                 height=0):
+                 height=0, front_outline=False):
         self.name = name
         self.pal = pal                      # head letters (hero3 letters) and the front torso slots
         self.slots = slots                  # outfit slots for the side and back views
@@ -45,6 +45,7 @@ class Char:
         self.weapon = weapon                # None: the sword; else f(char, canvas, hand, d, n)
         self.back_item = back_item          # f(char, canvas, view, ox, oy, pose): shell, tank...
         self.height = height                # taller (+) or shorter (-) than the hero, in px
+        self.front_outline = front_outline  # front head drawn interior-only, outline added
 
     def offhand(self, c, view, hand, p):
         if self._offhand:
@@ -85,7 +86,11 @@ class Char:
         pal = dict(self.pal)
         c.part(_grid(self.torso_front, pal, GX + 7, GY + 18 - self.collar + bob))
         head = self.head_front
-        if p.eyes in ('blink', 'squeeze'):
+        if self.front_outline:
+            if p.eyes in ('blink', 'squeeze'):
+                head = [r.replace('E', 'l').replace('e', 'l') for r in head]
+            c.part(_grid(head, pal, GX, GY + bob))
+        elif p.eyes in ('blink', 'squeeze'):
             head = [list(r) for r in head]
             for y in (10, 11, 12):
                 for x in range(len(head[y])):
@@ -94,7 +99,8 @@ class Char:
             for x in (8, 9, 10, 13, 14, 15):
                 head[12][x] = 'l'
             head = [''.join(r) for r in head]
-        c.raw(_grid(head, pal, GX, GY + bob))
+        if not self.front_outline:
+            c.raw(_grid(head, pal, GX, GY + bob))
         # off arm with its item (laid out on the viewer's left, mirrored to the viewer's right)
         osh = (GX + 6, GY + 19 + bob)
         if p.off:
@@ -384,17 +390,26 @@ def _torsos(front_mid='D', side_front='D'):
     return front, side, back
 
 
+# custom heads (interior only; the outline is added)
+ITHIEL_HEADS = (['..........jhhj..........', '........jhhHHhhj........', '......jhhHHHHHhhhj......', '.....jhHHHhhhhhhhhj.....', '....jhHHhhhhhhhhhhhj....', '....hHhjjjjjjjjjjhhj....', '....hHhQSSQSSQSSQhhj....', '....hHhSSQssssQSShhj....', '....hHhSsbbssbbsShhj....', '....hhhSsEesseEsShhj....', '....hhhSssskksssQhhj....', '....hhhQkssxxsskShhj....', '....jhhSSkssssQSShhj....', '....jhhSSQkkkkQSShhj....', '.....jhQSQSkkSQSQhj.....'],
+                ['......jhhj......', '....jhHHHhhj....', '...jhHHhhhhhj...', '..jhHhhhhhhhhj..', '..hHhhhhjjjjhhj.', '..hHhhhjQSSSjj..', '..hHhhjQSsssss..', '..hhhhjSsbbsss..', '..hhhhjSssEess..', '..hhhjjSssssks..', '..hhhjQSsssxs...', '..jhhjSSkssss...', '...jhjSQkkk.....', '....jjSQS.......'],
+                ['......jhhj......', '....jhHHHhhj....', '...jhHHhhhhhj...', '..jhHhhhhhhhhj..', '..hHhhhhhhhhhhj.', '..hHhhhhhhhhhhj.', '..hHhhhhhhhhhhj.', '..hhhhhhhhhhhhj.', '..hhhhhhhhhhhjj.', '..jhhhhhhhhhjjj.', '...jhhhhhhhjjj..', '....jjQSSQjjj...', '.....QSSSSQ.....', '......QSSQ......'])
+BRAMBLE_HEADS = (['........................', '........................', '..........ssss..........', '........ssssssss........', '.......sssssssssk.......', '......ssfsssssfssk......', '......sssssssssskk......', '......gggssssgggkk......', '......gEgfssfgEgkk......', '......gggssssgggkk......', '......sfsssssssfkk......', '......sffffffffffk......', '.......sskkkkkkkk.......', '........kkkfkkkk........', '.........kfkkfk.........'],
+                 ['................', '................', '.....ssss.......', '...ssssssss.....', '..sssfsssssss...', '..sssssssssssk..', '..ssfssssggggk..', '..ssssssgEEgsss.', '..sfsssssgggssss', '..ssssssssffffff', '...kssssssskkkk.', '....kkkkkkkk....', '.....kfkkfk.....', '......kkkk......'],
+                 ['................', '................', '......ssss......', '....ssssssss....', '...sssssssssk...', '..sssssssssskk..', '..ssssssssssskk.', '..sssfssssfsskk.', '..ssssssssssskk.', '..ssssssssssskk.', '...sssssssssskk.', '....kkkkkkkkkk..', '.....kfkkfkkk...', '......kkkkkk....'])
+
+
 def _bramble():
     pal = {'H': '#8E9A72', 'h': '#7A8662', 'j': '#5A6448', 'b': '#4A5440', 's': '#8E9A72', 'k': '#6E7A5A',
            'x': '#7A8662', 'f': '#4A5440', 'E': '#2B2230', 'e': '#2B2230', 'd': '#2B2230',
-           'w': '#E8DCC0', 'W': '#E8DCC0', 'l': '#4A5440', 'g': '#D9A15A'}
+           'w': '#E8DCC0', 'W': '#E8DCC0', 'l': '#4A5440', 'g': '#D9A15A', 'f': '#5A6448'}
     # bald dome, heavy lids, tiny round spectacles (gold rims)
     heads = _heads([(8, 10, "gggsgggg"), (8, 11, "gEgssgEg")], [], [],
                    side_edits=[(10, 9, "ggg"), (10, 10, "gEg")])
     slots = dict(T='#7A8662', t='#5A6448', u='#4A5440', D='#E07A3A', L='#E07A3A', l='#E8DCC0',
                  A='#7A8662', a='#5A6448', g='#8E9A72', P='#6E7A5A', p='#4A5440', B='#5A6448', N='#3E4A3A')
-    return _make('Bramble', pal, slots, heads, _torsos(), weapon=staff, back_item=mossy_shell,
-                 height=2, boots=4)
+    return _make('Bramble', pal, slots, BRAMBLE_HEADS, _torsos(), weapon=staff, back_item=mossy_shell,
+                 height=2, boots=4, front_outline=True)
 
 
 def _coralie():
@@ -451,7 +466,8 @@ def _ithiel():
     slots = dict(T='#5E6673', t='#3B4049', u='#2E3238', D='#344A2B', C='#C9D3DC', L='#6E4C30',
                  l='#C9D3DC', A='#5E6673', a='#3B4049', g='#E6E2DE', P='#5E6673', p='#3B4049',
                  B='#4A3222', N='#2E1E14')
-    return _make('Ithiel', pal, slots, heads, _torsos(), weapon=quill, height=3)
+    pal['x'] = '#B8A0A0'
+    return _make('Ithiel', pal, slots, ITHIEL_HEADS, _torsos(), weapon=quill, height=3, front_outline=True)
 
 
 WREN = _wren()
