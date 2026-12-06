@@ -344,6 +344,10 @@ SWORD_POSES['up'] = {
     'r_back': ((-3, 3), (-2, 1), 8), 'r_raised': ((-4, 0), (-2, -1), 8), 'r_low': ((-1, -4), (1, -1), 5),
     'r_rise': ((8, -3), (1, -1), 8), 'r_high': ((10, 1), (1, 1), 8), 'r_follow': ((10, 2), (1, 0), 8),
 }
+for _v, _rest in SWORD_POSES.items():
+    _h, _d, _n = _rest['ready']
+    SWORD_POSES[_v]['run'] = (_h, (0, 1) if abs(_d[0]) == abs(_d[1]) and False else
+                              ((1, 2) if _d[0] > 0 else (-1, 2)), _n)
 BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_rise', 'r_high', 'r_follow')  # arm reaches away: behind the body
 BEHIND_HEAD = ('cut1', 'r_low')      # arm up in view, blade away behind the head
 
@@ -391,6 +395,12 @@ def _arm3(sh, hand, sleeve, hand_col, side):
     for q in ((hand[0], hand[1]), (hand[0] + 1, hand[1]), (hand[0], hand[1] + 1), (hand[0] + 1, hand[1] + 1)):
         cells[q] = hand_col
     return cells
+
+
+def _blade_tilt(p):
+    """Running, the blade only dips a notch at the top of the forward swing; otherwise it stays
+    straight."""
+    return 1 if p.swing >= 3 else 0
 
 
 def _swing_sign(p):
@@ -466,9 +476,9 @@ def _front(look, rank, p):
     sh = (GX + 17, GY + 19 + bob)
     sw = _swing_sign(p)
     (hdx, hdy), d, n = SWORD_POSES['down'][p.sword or 'down']
-    if p.sword in ('ready', 'carry', 'down', None):
+    if p.sword in ('ready', 'carry', 'down', 'run', None):
         hdy += sw                           # arm forward: hand comes toward the camera
-        d = _tilted(d, -sw)
+        d = _tilted(d, -_blade_tilt(p))
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('raised', 'r_raised'):
         _sword(c, hand, d, n)
@@ -554,9 +564,9 @@ def _side(look, rank, p):
     leg(12, ndx, nlift, s['P'], s['p'], s['B'], s['N'])
     sh = (ox + 13 + lean, oy + 19 + bob)
     (hdx, hdy), d, n = SWORD_POSES['right'][p.sword or 'ready']
-    if p.sword in ('ready', 'carry', 'down'):
+    if p.sword in ('ready', 'carry', 'down', 'run'):
         hdx += p.swing
-        d = _tilted(d, -_swing_sign(p))     # the blade angle follows the arm swing
+        d = _tilted(d, -_blade_tilt(p))     # a small dip at the top of the swing
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('windup', 'raised', 'r_raised'):
         _sword(c, hand, d, n)               # wound back: behind the body and head
@@ -591,15 +601,15 @@ def _back(look, rank, p):
     c = Canvas()
     bob = p.bob
     ox, oy = GX, GY + p.push
-    sword_arm = p.sword not in ('ready', 'carry', 'down', None)
+    sword_arm = p.sword not in ('ready', 'carry', 'down', 'run', None)
 
     def g(rows, x, y, outline=True):
         c.part(_grid(rows, pal, ox + x, oy + y, prefix='_'), outline)
 
     (hdx, hdy), d, n = SWORD_POSES['up'][p.sword or 'ready']
-    if p.sword in ('ready', 'carry', 'down'):
+    if p.sword in ('ready', 'carry', 'down', 'run'):
         hdy -= _swing_sign(p)               # arm forward: hand goes away from the camera
-        d = _tilted(d, _swing_sign(p))
+        d = _tilted(d, _blade_tilt(p))
     sh_l = (ox + 6, oy + 19 + bob)
     sh_r = (ox + 17, oy + 19 + bob)
     hand_s = (sh_l[0] + hdx, sh_l[1] + hdy)
@@ -623,7 +633,7 @@ def _back(look, rank, p):
     else:
         off_hand = (sh_r[0] + (1 if p.swing < 0 else 0), sh_r[1] + 4 - (1 if p.swing < 0 else 0))
     c.part(_limb(sh_r, off_hand, s['A'], s['a'], end='hand', end_col=s['g']))
-    if not p.sword or p.sword in ('ready', 'carry', 'down'):
+    if not p.sword or p.sword in ('ready', 'carry', 'down', 'run'):
         c.part(_limb(sh_l, (sh_l[0] - 1, sh_l[1] + 4 - (1 if p.swing > 0 else 0)), s['A'], s['a'],
                      end='hand', end_col=s['g']))
     if rank == 'Keeper':
@@ -644,7 +654,7 @@ def _back(look, rank, p):
     if rank == 'Keeper':
         c.part(_grid(LANTERN, pal, ox + 15 + (1 if p.swing < 0 else 0), oy + 23 + bob))
     if not hidden:
-        if p.sword and p.sword not in ('ready', 'carry', 'down'):
+        if p.sword and p.sword not in ('ready', 'carry', 'down', 'run'):
             c.part(_limb(sh_l, hand_s, s['A'], s['a'], end='hand', end_col=s['g']))
         if p.sword not in BEHIND_HEAD:
             if not p.sword:
@@ -814,7 +824,7 @@ RUN_HOP = [0, 0, 0, 1, 0, 0, 0, 1]
 def _run(i):
     legs = RUN_LEGS[i]
     return Pose(bob=RUN_BOB[i], hop=RUN_HOP[i], legs=legs, swing=legs[1][0], lean=2, wave=i, flow=True,
-                sword='ready')
+                sword='run')
 
 
 ATTACK_STEPS = [
@@ -836,14 +846,14 @@ def _attack(i):
 # run attack (reference sheet): wind back, raise, sweep low, rise through with the gold trail,
 # blade high with the wide arc, follow through as the arc fades, back to running
 RUN_ATTACK_STEPS = [
-    dict(sword='ready'),
+    dict(sword='run'),
     dict(sword='r_back', legs=((-2, 0), (3, 0)), off=(7, 1)),                       # step in, reach
     dict(sword='r_raised', legs=((-1, 0), (1, 3)), off=(7, -1), bob=0, hop=1),       # knee up, gather
     dict(sword='r_low', arc='r_low', legs=((-4, 0), (4, 0)), off=(-5, 1), bob=2, hop=0),   # wide lunge
     dict(sword='r_rise', arc='r_rise', legs=((-4, 1), (4, 0)), off=(-6, -1), bob=1, hop=0, lean=3),
     dict(sword='r_high', arc='r_high', legs=((-3, 3), (3, 0)), off=(-5, 2), bob=0, hop=0),  # back foot kicks up
     dict(sword='r_follow', arc='r_fade', legs=((-1, 0), (2, 1)), off=(-3, 3), hop=0),
-    dict(sword='ready'),
+    dict(sword='run'),
 ]
 
 
