@@ -556,6 +556,7 @@ def _side(look, rank, p):
     (hdx, hdy), d, n = SWORD_POSES['right'][p.sword or 'ready']
     if p.sword in ('ready', 'carry', 'down'):
         hdx += p.swing
+        d = _tilted(d, -_swing_sign(p))     # the blade angle follows the arm swing
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('windup', 'raised', 'r_raised'):
         _sword(c, hand, d, n)               # wound back: behind the body and head
@@ -596,6 +597,9 @@ def _back(look, rank, p):
         c.part(_grid(rows, pal, ox + x, oy + y, prefix='_'), outline)
 
     (hdx, hdy), d, n = SWORD_POSES['up'][p.sword or 'ready']
+    if p.sword in ('ready', 'carry', 'down'):
+        hdy -= _swing_sign(p)               # arm forward: hand goes away from the camera
+        d = _tilted(d, _swing_sign(p))
     sh_l = (ox + 6, oy + 19 + bob)
     sh_r = (ox + 17, oy + 19 + bob)
     hand_s = (sh_l[0] + hdx, sh_l[1] + hdy)
