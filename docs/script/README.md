@@ -13,8 +13,8 @@
 | [`arc-5-two-pairs-of-hands.md`](arc-5-two-pairs-of-hands.md) | Ch 13–15 · Dwarves · Ember Mines | Launch |
 | [`arc-6-no-one-offered.md`](arc-6-no-one-offered.md) | Ch 16–18 · Memories · Drowned City | Update 1 |
 | [`arc-7-you-didnt-ask.md`](arc-7-you-didnt-ask.md) | Ch 19–21 · Elves · Sylvanreach | Update 1 |
-| [`arc-8-everyone-comes-back.md`](arc-8-everyone-comes-back.md) | Ch 22–24 · All races · Wickhaven | Update 2 |
-| [`arc-9-home-for-supper.md`](arc-9-home-for-supper.md) | Ch 25–27 · Heart of Night · Finale | Update 2 |
+| [`arc-8-unite-the-lights.md`](arc-8-unite-the-lights.md) | Ch 22–24 · All races · Wickhaven | Update 2 |
+| [`arc-9-once-and-for-all.md`](arc-9-once-and-for-all.md) | Ch 25–27 · Heart of Night · Finale | Update 2 |
 | [`journal-pages.md`](journal-pages.md) | Aldric's torn journal pages (collectibles) | Across all |
 | [`notifications.md`](notifications.md) | Local push notifications (Flick and others) | Across all |
 

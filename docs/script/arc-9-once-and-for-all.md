@@ -1,4 +1,4 @@
-# Arc 9 — Home for Supper
+# Arc 9 — Once and for All…
 
 > Setting: **Heart of Night** · Rank: **Beacon → Keeper**
 > Finale, epilogue and Part 2 teaser.

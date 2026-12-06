@@ -1,4 +1,4 @@
-# Arc 8 — Everyone Comes Back
+# Arc 8 — Unite the Lights
 
 > Races: **All six** · Region: **Wickhaven** · Rank: **Beacon**
 > Beacon: **Star Beacon** (Elves) — all six lit

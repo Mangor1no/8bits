@@ -139,14 +139,14 @@ Size: S = 48 px, M = 64 px, L = 80 px, XL = 96 px.
 | 20 | **The Codex Guardian** | L | A giant of ink and loose pages (Book-style, grey-violet) | An **empty pedestal** behind it | Ink rains down: *"WHOEVER READS, PAYS."* |
 | 21 | **The Hollow Keeper** (scripted loss, solo) | L | — | — | Helmet splits (see §2) |
 
-### Arc 8 — Everyone Comes Back (Wickhaven)
+### Arc 8 — Unite the Lights (Wickhaven)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 22 | **Lio's Doubt** (nightmare) | M | A shadow Lio in front of the statue | A **burnt cake** in his hands | A scared 16-year-old Lio; Lio hugs him |
 | 23 | **Gloom Colossus** | XL+ (fills the background) | A silent shadow giant as tall as the Keeper's Tower | — | Breaks into a thousand **motes of light** |
 | 24 | **The Night Herald** | L | A tall robed shadow with a horn, floating above the black army | — | Horn shatters; the army wavers |
 
-### Arc 9 — Home for Supper (Heart of Night)
+### Arc 9 — Once and for All… (Heart of Night)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
 |---|---|---|---|---|---|
 | 25 | **The Hollow Vanguard** | 6 × M | Six towering shadows of the leaders who refused at the Council, **including young Ithiel** and the King of Aurel | Each holds their race's **dark Beacon symbol** | They become lanterns of light drifting into the sky |

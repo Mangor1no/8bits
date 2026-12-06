@@ -157,14 +157,14 @@ Each chapter = 10 stages, ending in a boss. Enemies and bosses are **cleansed**,
 | 20 | Vault of Whispers | The Codex Guardian | The Book's stand is empty. **Ithiel confesses** to refusing Aldric. **Flick confesses** to the deal. Lio, bitter: *"Everyone fails you. I'll do it alone."* He sends Flick and Wren away. |
 | 21 | The Hollow Gate | **The Hollow Keeper** (Lio loses) | The helmet cracks: **Aldric's face**. *"Go home, child. You cannot carry this alone."* Lio has made Aldric's mistake. |
 
-### Arc 8 — Everyone Comes Back (all races, Wickhaven) · rank Beacon
+### Arc 8 — Unite the Lights (all races, Wickhaven) · rank Beacon
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 22 | Wickhaven at night | Lio's Doubt (nightmare) | Wren carried him home; Flick never left his bedside. They make up. |
 | 23 | Eclipse Fields | Gloom Colossus | The Long Night falls. Lio calls a **new Council of Concord**; the races argue until Lio speaks for all of them. |
 | 24 | Siege of Wickhaven | The Night Herald | Every race arrives. **Ithiel lights the Star Beacon** — all six lit for the first time in seventy years. |
 
-### Arc 9 — Home for Supper (Heart of Night) · rank Keeper
+### Arc 9 — Once and for All… (Heart of Night) · rank Keeper
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 25 | The Road into Night | The Hollow Vanguard | Six armies march into the Dark together. |
