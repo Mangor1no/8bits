@@ -40,7 +40,7 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | I | Guard Stance | Stat | 2 | +5% Defense | +10% |
 | | | | **14** | | |
 | II | **Sweeping Cut** | Art · Weapon | 1 | A wide arc that hits every enemy in front; 30% of its damage is Light | |
-| II | Training Yard | Attr | 2 | +5 STR | +10 STR |
+| II | Sword Practice | Attr | 2 | +5 STR | +10 STR |
 | II | Plate Drill | Stat | 4 | +5% max HP | +20% |
 | II | Quick Shield | Stat | 3 | −10% Shield Bash cooldown | −30% |
 | II | Light Edge | Stat | 1 | Sword hits deal +10% extra damage as Light | |
@@ -243,7 +243,7 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | I | Short Fuse | Stat | 2 | −10% Bellows Bomb cooldown | −20% |
 | | | | **14** | | |
 | II | **Ballista Turret** | Art · Construct | 1 | A turret for 12 s that fires piercing bolts | |
-| II | Steady Hands | Attr | 2 | +5 DEX | +10 DEX |
+| II | Tinker's Eye | Attr | 2 | +5 DEX | +10 DEX |
 | II | Gearwork | Stat | 4 | +6% construct damage | +24% |
 | II | Hot Coals | Stat | 4 | +6% Ember damage | +24% |
 | II | *Notable:* **Riveted** | Notable | 1 | Constructs have +40% HP | |
@@ -281,7 +281,7 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | Mastery drawbacks | Most classes get one "safe" Mastery and one with a real drawback | Knight, Archer, Mage, Artificer: one of each · Breaker: both risky (its identity) · Assassin: both safe (it's already fragile) |
 | Story-flavored names | Notables reference people and places | Wickhaven, Seventy Winters, White Flag, Kara's Tip, Shoulder to Shoulder... |
 
-## Open questions
+## Decisions
 
-- Should any notable be shared between two classes (e.g. both Assassin and Archer can take *Silent*), or should every node stay unique?
-- Is Tier III's 17-point cost too steep for the first path before the second path opens in Arc 4? (By Ch 12 a player has roughly 35–40 points: Hearth ~10, first path ~30.)
+- **Every node is unique.** No node is shared between classes, and no node name repeats anywhere (class paths, Hearth, attribute milestones, Masteries). New nodes must be checked against all of them.
+- **Tier III costs 17 points.** Confirmed: by Ch 12 a first path is usually around 30 points, so Tier III is the goal of the late first half, and Mastery lands after the second path opens.
