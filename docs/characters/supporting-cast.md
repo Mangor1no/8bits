@@ -3,7 +3,7 @@
 > Supporting characters get a **64 × 64 portrait with 4 expressions** (neutral, happy, sad, signature) and a village or story-scene sprite. Battle sprites only where noted.
 > Each one **changes on screen** as the story moves; the "Changes" line is how the village shows the story without words.
 >
-> **Village sprites (drawn so far: Wickhaven, Mossback Hills, Saltmere, Frostpeak).** Same 64 × 56 frames and anchor as the hero, drawn like Wren: a hand-drawn face and hair, an outfit with its own accents, a prop in hand. Each has **idle (10), walk (8) and talk (6)** in 4 directions; talking opens the mouth and gestures with the free hand. Sheets: `art/sprites/npc/`, previews: `art/concepts/npc/` (`lineup-<region>.png` shows everyone in a region).
+> **Village sprites (drawn so far: Wickhaven, Mossback Hills, Saltmere, Frostpeak, Ember Mines).** Same 64 × 56 frames and anchor as the hero, drawn like Wren: a hand-drawn face and hair, an outfit with its own accents, a prop in hand. Each has **idle (10), walk (8) and talk (6)** in 4 directions; talking opens the mouth and gestures with the free hand. Sheets: `art/sprites/npc/`, previews: `art/concepts/npc/` (`lineup-<region>.png` shows everyone in a region).
 > Creatures are drawn at the same chibi scale, a little bigger than the sizes below: **Flick** about 14 × 19 (floats, flickers, sparks trail when he moves), **Biscuit** about 22 × 20 (trots, barks, pants), **Truffle** about 18 × 15 (trots, oinks; his eyes don't agree on where to look). **Sal** sits in her barrel under a striped awning with a basket of bread (the wheels turn when she rolls, the water sloshes when she stops). **Old Mother Oak** has her own 96 × 80 frame, anchor (48, 74), one direction, idle (8) and talk (6).
 
 ---
@@ -314,6 +314,16 @@ Broad, weathered; fur, quilted leather, frost-iron, bone. Children are round and
 
 ### Dwarf townsfolk (crowd set)
 Short and wide, beards on everyone, soot, leather aprons, riveted plate, brass. Lanterns everywhere in their halls (warm red-gold light).
+
+### Ember Mines sprites
+**`art/src/embermines.py`.** Short (2 px under the hero), wide, bearded. Dagny rides her beetle (`beasts.Rider`): its six legs step as it walks and kick up sand.
+
+| Sprite | Look |
+|---|---|
+| **Thane Brokk** | Bald with a thin iron crown, bushy white brows, a big nose, a white beard that spreads over his chest and falls in three plaits with gold rings almost to the floor. Red plate with gold pauldrons and belt, a velvet cloak to his heels, a magnifying glass and a quill. |
+| **Captain Dagny** | Riveted steel helmet with a nose guard, a short black beard in two braids with brass beads, a sand-scarf over brass scale armour. Rides an armoured beetle: bronze riveted shell, red saddle, a dark head with amber eyes, mandibles and antennae; her crossbow hangs on the saddle. |
+| **Dwarf Miner** | Leather cap with a brass lamp, soot smudges, a bushy brown beard, grey shirt, leather apron, a pickaxe and a lantern. |
+| **Dwarf Lamp-keeper** | Green kerchief over chestnut hair, rosy cheeks, a short braided beard with a brass bead, moss-green dress, leather apron, a lantern. |
 
 ---
 

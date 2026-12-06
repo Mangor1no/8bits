@@ -26,6 +26,7 @@ import beasts
 import mossback
 import saltmere
 import frostpeak
+import embermines
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
 LOOKS = ['male', 'female']
@@ -187,6 +188,7 @@ REGIONS = {
     'mossback': (mossback.PEOPLE, [beasts.TRUFFLE]),
     'saltmere': (saltmere.PEOPLE, saltmere.RIDERS),
     'frostpeak': (frostpeak.PEOPLE, frostpeak.RIDERS),
+    'embermines': (embermines.PEOPLE, embermines.RIDERS),
 }
 
 
