@@ -240,31 +240,31 @@ def _limb(p0, p1, light, dark, w=2, end=None, end_col=None):
 
 
 def _sword(c, hand, d, length):
-    """Sword in the hand pointing along pixel step d. Outlined so it reads on any ground."""
+    """Sword in the hand pointing along pixel step d: one straight line from pommel to tip, so
+    the hilt always lines up with the blade at every angle. Outlined so it reads on any ground."""
     dx, dy = d
-    n = max(abs(dx), abs(dy))
-    sx, sy = dx / n, dy / n
-    x, y = hand
+    m = max(abs(dx), abs(dy))
+    ux, uy = dx / m, dy / m
+    hx, hy = hand
+    pts = [(round(hx + ux * i), round(hy + uy * i)) for i in range(-1, length + 2)]
+    pommel, grip, guard, blade = pts[0], pts[1], pts[2], pts[3:]
     cells = {}
-    for i in range(2, length + 2):
-        bx, by = round(x + sx * i), round(y + sy * i)
-        cells[(bx, by)] = SWORD['W'] if i < length + 1 else SWORD['V']
-    # shade the lower edge of the blade where there is room
-    for (bx, by) in list(cells):
-        if abs(sx) > abs(sy):
-            q = (bx, by + 1)
-        elif abs(sx) < abs(sy):
-            q = (bx + 1, by)
-        else:
-            q = (bx + 1, by) if sx * sy > 0 else (bx + 1, by)
-        if q not in cells:
+    for k, q in enumerate(blade):
+        cells[q] = SWORD['W'] if k < len(blade) - 1 else SWORD['V']
+    # shade one edge of the blade
+    edge = (1, 0) if abs(uy) >= abs(ux) else (0, 1)
+    for (bx, by) in blade[:-1]:
+        q = (bx + edge[0], by + edge[1])
+        if q not in cells and q not in pts:
             cells[q] = SWORD['V']
-    nx, ny = -sy, sx
+    # cross guard square to the blade
+    gx, gy = guard
+    px, py = int(round(-uy)), int(round(ux))
     for k in (-1, 1):
-        cells[(round(x + sx + nx * k), round(y + sy + ny * k))] = SWORD['G']
-    cells[(round(x + sx), round(y + sy))] = SWORD['G']
-    cells[(round(x), round(y))] = SWORD['n']
-    cells[(round(x - sx), round(y - sy))] = SWORD['G']
+        cells[(gx + px * k, gy + py * k)] = SWORD['G']
+    cells[guard] = SWORD['G']
+    cells[grip] = SWORD['n']
+    cells[pommel] = SWORD['G']
     c.part(cells)
 
 
@@ -398,9 +398,8 @@ def _arm3(sh, hand, sleeve, hand_col, side):
 
 
 def _blade_tilt(p):
-    """Running, the blade only dips a notch at the top of the forward swing; otherwise it stays
-    straight."""
-    return 1 if p.swing >= 3 else 0
+    """Running, the sword turns a notch with the arm swing: forward, then back."""
+    return (p.swing > 0) - (p.swing < 0)
 
 
 def _swing_sign(p):
@@ -566,7 +565,7 @@ def _side(look, rank, p):
     (hdx, hdy), d, n = SWORD_POSES['right'][p.sword or 'ready']
     if p.sword in ('ready', 'carry', 'down', 'run'):
         hdx += p.swing
-        d = _tilted(d, -_blade_tilt(p))     # a small dip at the top of the swing
+        d = _tilted(d, -_blade_tilt(p))     # the sword turns with the arm swing
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('windup', 'raised', 'r_raised'):
         _sword(c, hand, d, n)               # wound back: behind the body and head
