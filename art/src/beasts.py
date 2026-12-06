@@ -84,11 +84,12 @@ def image(cells, size):
     from PIL import Image
     im = Image.new('RGBA', size, (0, 0, 0, 0))
     for (x, y), c in cells.items():
-        if c[3] < 255:
-            base = im.getpixel((x, y))
-            a = c[3] / 255
-            im.putpixel((x, y), tuple(int(base[k] * (1 - a) + c[k] * a) for k in range(3)) +
-                        (max(base[3], c[3]),))
+        if c[3] < 255:                     # proper 'over' blend, so glows stay their colour
+            b = im.getpixel((x, y))
+            a, ba = c[3] / 255, b[3] / 255
+            oa = a + ba * (1 - a)
+            rgb = tuple(int((c[k] * a + b[k] * ba * (1 - a)) / oa) for k in range(3))
+            im.putpixel((x, y), rgb + (int(oa * 255),))
         else:
             im.putpixel((x, y), c)
     return im
@@ -749,10 +750,15 @@ def _sal_frames(b, action, direction):
 # Old Mother Oak
 # ---------------------------------------------------------------------------
 OW, OH, OAX, OAY = 96, 80, 48, 74
-BARK = ['#E6ECF0', '#C2C8D1', '#A6AFBC', '#8C95A3', '#6E7684']
-LEAF = ['#A8C088', '#86A06A', '#6E8A56', '#557043', '#3E5230']
-MOSS = {'M': '#557043', 'm': '#86A06A'}
-LICHEN = ['#C4D89C', '#A0BC78', '#7A9A5A']
+BARK = ['#C8986A', '#A6774E', '#86593A', '#663F2A', '#45281E']
+LEAF = ['#B8D86A', '#6EB04E', '#3E8A48', '#246646', '#163E3A']
+MOSS = {'M': '#2E6A3A', 'm': '#5E9E44'}
+LICHEN = ['#D4E4B0', '#A8C488', '#7A9A64']
+SILV = ['#FFD878', '#E8A040', '#B8742A', '#FFF3C4', '#FFE08A']   # amber glints: lit, unlit, underside, sparkle
+GLEAM = ['#E8A040', '#FFD878']
+BROW_TIP = '#8CC458'
+MOUTH = ['#3A2420', '#22140F', '#7A3A30']
+AMBER = '#FFB840'
 CROWN = [(48, 17, 13), (33, 20, 11), (63, 20, 11), (22, 29, 9), (74, 29, 9), (39, 9, 9), (57, 9, 9),
          (48, 6, 7), (30, 32, 8), (66, 32, 8), (48, 28, 10), (14, 34, 6), (82, 34, 6), (25, 14, 7),
          (71, 14, 7)]
@@ -824,10 +830,10 @@ def _oak(view, action, i):
         sw = sway if y < 22 else 0
         lit = (k + i) % 4 == 0 or (talk and (k + i) % 2 == 0)
         x += sw
-        c.raw({(x, y): '#F4F8FA' if lit else '#C2C8D1', (x + 1, y): '#C2C8D1' if lit else '#8C95A3',
-               (x, y + 1): '#8C95A3'})
+        c.raw({(x, y): SILV[0] if lit else SILV[1], (x + 1, y): SILV[1] if lit else SILV[2],
+               (x, y + 1): SILV[2]})
         if lit and (k + i) % 6 == 0:
-            c.raw({(x, y - 2): '#FFFFFF', (x - 2, y): '#FFFFFF', (x + 2, y): '#FFFFFF', (x, y - 1): '#E6ECF0'})
+            c.raw({(x, y - 2): SILV[3], (x - 2, y): SILV[3], (x + 2, y): SILV[3], (x, y - 1): SILV[4]})
     # the face in the bark
     face = {}
     fy = 46
@@ -845,7 +851,7 @@ def _oak(view, action, i):
         else:
             face[(ex, fy + 2)] = '#2B2230'
             face[(ex - side, fy + 2)] = '#2B2230'
-            face[(ex - side, fy + 1)] = '#A8D088' if talk else '#86A06A'   # a green gleam
+            face[(ex - side, fy + 1)] = GLEAM[1] if talk else GLEAM[0]   # a gleam in her eye
         face[(ex + 3 * side, fy)] = BARK[3]
         face[(ex + 3 * side, fy + 3)] = BARK[3]
         face[(ex + 2 * side, fy + 4)] = BARK[3]
@@ -858,7 +864,7 @@ def _oak(view, action, i):
             if -3 <= dx * side <= 2:
                 face[(ex + dx, yb - 1)] = MOSS['m']
             if dx * side in (-2, 0, 1):
-                face[(ex + dx, yb - 2)] = '#A8C080'
+                face[(ex + dx, yb - 2)] = BROW_TIP
     # a long knobbly nose
     for y in range(fy, fy + 9):
         face[(OAX - 2, y)] = BARK[1]
@@ -875,10 +881,10 @@ def _oak(view, action, i):
     my = fy + 11
     if talk and i in (1, 3, 4):
         for dx in range(-3, 3):
-            face[(OAX + dx, my)] = '#3A3440'
+            face[(OAX + dx, my)] = MOUTH[0]
             if -3 < dx < 2:
-                face[(OAX + dx, my + 1)] = '#2B2230'
-        face[(OAX - 1, my + 1)] = '#5A3A40'
+                face[(OAX + dx, my + 1)] = MOUTH[1]
+        face[(OAX - 1, my + 1)] = MOUTH[2]
     else:
         for dx in range(-3, 3):
             face[(OAX + dx, my - (1 if dx in (-3, 2) else 0))] = BARK[4]
@@ -900,7 +906,27 @@ def _oak(view, action, i):
     if action == 'idle':
         lx, ly = 72 - (i % 4), 42 + i * 4
         c.part({(lx, ly): LEAF[1], (lx + 1, ly): LEAF[2]})
-    return c.px, None, (OAX, OAY, 30, 3.5)
+    # amber sparkles drifting up around her, each with a soft glow
+    glow = {}
+    n = 8 if action == 'idle' else 6
+    for k, (mx, my0, rise) in enumerate(((14, 58, 10), (24, 68, 12), (78, 62, 11), (86, 48, 9), (8, 44, 8),
+                                         (70, 72, 12), (28, 50, 9), (90, 70, 10))):
+        t = ((i + k * 3) % n) / n
+        x = round(mx + 1.5 * math.sin(2 * math.pi * (t + k / 8)))
+        y = round(my0 - rise * t)
+        if (x, y) in c.px:
+            continue
+        bright = (i + k) % 3 == 0 or talk
+        c.raw({(x, y): '#FFF3C4' if bright else AMBER})
+        if bright:
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                c.px.setdefault(q, '#E8A040')
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                q = (x + dx, y + dy)
+                if q not in c.px and abs(dx) + abs(dy) <= 3:
+                    glow[q] = (AMBER, 80 if abs(dx) + abs(dy) <= 1 else 35)
+    return c.px, glow, (OAX, OAY, 30, 3.5)
 
 
 def frames(b, action, direction):

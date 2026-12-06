@@ -94,7 +94,7 @@ Size: S = 48 px, M = 64 px, L = 80 px, XL = 96 px.
 | Ch | Boss | Size | Shadow form | Clue left visible | Cleansed form |
 |---|---|---|---|---|---|
 | 1 | **Gloomhound Alpha** | M | A huge smoke wolf with ember eyes | A **frayed red collar** with a bell | **Biscuit**, the Hendersons' ancient sheepdog |
-| 2 | **The Thornmother** | L | A towering tangle of black thorns with a sorrowful face | **Silver leaves** among the thorns | **Old Mother Oak** |
+| 2 | **The Thornmother** | L | A towering tangle of black thorns with a sorrowful face | **Amber sparks** among the thorns | **Old Mother Oak** |
 | 3 | **Shade Sentinel** | M | A suit of hollow armor full of shadow, guarding the ruined tower | A **leather journal** visible through the chest plate | Rusty empty armor; **Aldric's journal** |
 
 ### Arc 2 — Which One Is You? (Mossback Hills)
