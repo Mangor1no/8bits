@@ -32,7 +32,7 @@ class Char:
     """A companion: everything the views need."""
     def __init__(self, name, pal, slots, head_front, head_side, head_back, torso_front, torso_side,
                  torso_back, collar=3, offhand=None, blade=0, boots=3, weapon=None, back_item=None,
-                 height=0, front_outline=False):
+                 height=0, front_outline=False, magic=None):
         self.name = name
         self.pal = pal                      # head letters (hero3 letters) and the front torso slots
         self.slots = slots                  # outfit slots for the side and back views
@@ -46,6 +46,7 @@ class Char:
         self.back_item = back_item          # f(char, canvas, view, ox, oy, pose): shell, tank...
         self.height = height                # taller (+) or shorter (-) than the hero, in px
         self.front_outline = front_outline  # front head drawn interior-only, outline added
+        self.magic = magic                  # casters: (core, bright, mid, dark) burst colours
 
     def offhand(self, c, view, hand, p):
         if self._offhand:
@@ -409,6 +410,7 @@ def _bramble():
     slots = dict(T='#7A8662', t='#5A6448', u='#4A5440', D='#E07A3A', L='#E07A3A', l='#E8DCC0',
                  A='#7A8662', a='#5A6448', g='#8E9A72', P='#6E7A5A', p='#4A5440', B='#5A6448', N='#3E4A3A')
     return _make('Bramble', pal, slots, BRAMBLE_HEADS, _torsos(), weapon=staff, back_item=mossy_shell,
+                 magic=('#FFFFFF', '#C8F07A', '#86A06A', '#557043'),
                  height=2, boots=4, front_outline=True)
 
 
@@ -422,7 +424,8 @@ def _coralie():
                    side_edits=[(6, 8, "F")])
     slots = dict(T='#3B6B5A', t='#2A4E42', u='#1E3A30', D='#C8D8C8', L='#F4EEE0', l='#BFE3E0',
                  A='#8EC8C0', a='#6EA8A0', g='#8EC8C0', P='#8EC8C0', p='#6EA8A0', B='#8EC8C0', N='#5E9890')
-    return _make('Coralie', pal, slots, heads, _torsos(), weapon=coral_wand, back_item=mist_tank)
+    return _make('Coralie', pal, slots, heads, _torsos(), weapon=coral_wand, back_item=mist_tank,
+                 magic=('#FFFFFF', '#BFE3E0', '#7FC8E8', '#3FA7A0'))
 
 
 def _thorga():
@@ -467,7 +470,8 @@ def _ithiel():
                  l='#C9D3DC', A='#5E6673', a='#3B4049', g='#E6E2DE', P='#5E6673', p='#3B4049',
                  B='#4A3222', N='#2E1E14')
     pal['x'] = '#B8A0A0'
-    return _make('Ithiel', pal, slots, ITHIEL_HEADS, _torsos(), weapon=quill, height=3, front_outline=True)
+    return _make('Ithiel', pal, slots, ITHIEL_HEADS, _torsos(), weapon=quill, height=3, front_outline=True,
+                 magic=('#FFFFFF', '#FFF2C0', '#E6F0FF', '#C9D3DC'))
 
 
 WREN = _wren()

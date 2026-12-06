@@ -362,8 +362,15 @@ for _v, _rest in SWORD_POSES.items():
     _h, _d, _n = _rest['ready']
     SWORD_POSES[_v]['run'] = (_h, _d, _n) if _v == 'down' else (_h, (0, 1) if abs(_d[0]) == abs(_d[1]) and False else
                               ((1, 2) if _d[0] > 0 else (-1, 2)), _n)
+# casters (staff, wand, quill): after raising it, the weapon is pointed at the target and held
+# while the magic bursts at its tip
+SWORD_POSES['right'].update({'c_point': ((5, 0), (1, 0), 8), 'c_hold': ((4, 1), (2, -1), 8)})
+SWORD_POSES['down'].update({'c_point': ((-1, 5), (1, 2), 8), 'c_hold': ((0, 4), (1, 1), 8)})
+SWORD_POSES['up'].update({'c_point': ((1, -4), (1, -2), 7), 'c_hold': ((0, -3), (1, -2), 7)})
+CAST = {'cut1': 'c_point', 'cut2': 'c_point', 'cut3': 'c_point', 'follow': 'c_hold',
+        'r_low': 'c_point', 'r_rise': 'c_point', 'r_high': 'c_point', 'r_follow': 'c_hold'}
 BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_rise', 'r_high', 'r_follow')  # arm reaches away: behind the body
-BEHIND_HEAD = ('cut1', 'r_low')      # arm up in view, blade away behind the head
+BEHIND_HEAD = ('cut1', 'r_low', 'c_point', 'c_hold')      # arm up in view, blade away behind the head
 
 # slash arcs are drawn through the blade tip (see _swing_arc)
 
@@ -801,6 +808,54 @@ UP_ARCS = {'start': (185, 235), 'full': (185, 330), 'more': (200, 360), 'fade': 
            'r_low': (185, 235), 'r_rise': (185, 330), 'r_high': (190, 360), 'r_fade': (230, 355)}
 
 
+def _magic_burst(c, v, p, cols):
+    """A caster's hit: no slash, a burst of magic at the tip of the staff / wand / quill.
+    cols: (core, bright, mid, dark). Phases grow, peak, scatter and fade like the slash arcs."""
+    core, bright, mid, dark = cols
+    if v == 'up':
+        sh, tip = _tip('up', p.sword, p)
+        sh, tip = sh, (tip[0], tip[1])
+    else:
+        sh, tip = _tip(v, p.sword, p)
+        if v == 'down':
+            tip = (FRONT_AXIS - tip[0], tip[1])
+    tx, ty = round(tip[0]), round(tip[1])
+    phase = {'start': 0, 'r_low': 0, 'full': 1, 'r_rise': 1, 'more': 2, 'r_high': 2, 'fade': 3,
+             'r_fade': 3}[p.arc]
+    cells = {}
+    def ring(r, col, step=1, gap=0):
+        n = max(8, int(6.3 * r))
+        for i in range(0, n, step):
+            if gap and (i // gap) % 2:
+                continue
+            a = 2 * math.pi * i / n
+            cells[(round(tx + r * math.cos(a)), round(ty + r * 0.8 * math.sin(a)))] = col
+    if phase == 0:
+        for q in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            cells[(tx + q[0], ty + q[1])] = bright
+        cells[(tx, ty)] = core
+    elif phase == 1:
+        ring(5, mid)
+        ring(4, bright)
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                if dx * dx + dy * dy <= 5:
+                    cells[(tx + dx, ty + dy)] = bright if dx * dx + dy * dy > 1 else core
+    elif phase == 2:
+        ring(7, mid, gap=2)
+        ring(5, bright, step=2)
+        for q in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            cells[(tx + q[0], ty + q[1])] = bright
+        cells[(tx, ty)] = core
+    else:
+        ring(8, dark, step=3)
+        ring(6, mid, step=4)
+    c.raw(cells)
+    for k, (dx, dy) in enumerate(((-6, -5), (6, -3), (-4, 6), (7, 5))):
+        if phase in (1, 2) and (k + phase) % 2 == 0:
+            _sparkle(c, tx + dx, ty + dy)
+
+
 def _swing_arc(c, v, p):
     """The slash follows the blade: a circle about the shoulder through the blade tip, from where
     the tip was on the previous frame to where it is now, so the smear lies over the sword."""
@@ -851,6 +906,8 @@ def render(look, rank, direction, p):
     """Returns {(x, y): (r, g, b, a)} for one frame."""
     if p.side and direction in ('left', 'right'):
         p = Pose(dict(p, **p.side))
+    if _is_char(look) and look.magic and p.sword in CAST:
+        p = Pose(dict(p, sword=CAST[p.sword]))
     view = {'down': _front, 'right': _side, 'left': _side, 'up': _back}[direction]
     if _is_char(look) and direction == 'down':
         view = look.front
@@ -878,7 +935,10 @@ def render(look, rank, direction, p):
     if p.arc:
         c2 = Canvas(); c2.px = px
         v = 'right' if direction in ('right', 'left') else direction
-        _swing_arc(c2, v, p)
+        if _is_char(look) and look.magic:
+            _magic_burst(c2, v, p, look.magic)
+        else:
+            _swing_arc(c2, v, p)
     if p.tint:
         px = _tint(px, p.tint)
     if p.hop:
