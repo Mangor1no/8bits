@@ -19,7 +19,7 @@ Every item from Lantern Reveal (and other drops) belongs to one of the six races
 | Race gear | Bonus | Drawback | Example item |
 |---|---|---|---|
 | Human | +Gold and XP gained; **Resolve** (revive once per stage) | Lower top-end stats | *Aurel Guard Plate* |
-| Beastkin | +Wisp (pet) power, +Dodge | −Skill damage | *Wolfpelt Mantle* |
+| Beastkin | +Wisp and pet power, +Dodge | −Skill damage | *Wolfpelt Mantle* |
 | Merfolk | +Skill damage, −Cooldowns | −Max HP | *Tidecaller Trident* |
 | Orc | +Attack, life steal at low HP | −Defense | *Frost-iron Cleaver* |
 | Dwarf | +Defense, cheaper gear upgrades | −Attack speed | *Emberforged Helm* |

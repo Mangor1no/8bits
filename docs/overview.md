@@ -46,9 +46,9 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 
 | Arc | Unlocks |
 |---|---|
-| 1 | Overworld (walk, talk), Wickhaven, **the Vigil** (idle, Ch 3), stats, **skill tree** (Hearth), **Lantern Reveal** (loot); field abilities Light, Vault |
-| 2 | **First class path** (Ch 5), **Light Arts** (skills), **race Trust & quests**, first companion, followers, cooking, field ability Grow |
-| 3 | **Wisps** (pets), **Lenses** (skill modifiers), field ability Swim |
+| 1 | Overworld (walk, talk), Wickhaven, **the Vigil** (idle, Ch 3), stats, **skill tree** (Hearth), **Lantern Reveal** (loot), belt potions, first pet (Crumb); field abilities Light, Vault |
+| 2 | **First class path** (Ch 5), **Light Arts** (skills), **race Trust & quests**, first companion, followers, cooking and brewing, **class item sets**, the pet Pen, field ability Grow |
+| 3 | **Wisps** (light spirits), **Lenses** (skill modifiers), field ability Swim |
 | 4 | **Second class path** and **Rekindle** (Ch 12), field ability Push |
 | 5 | Gear upgrades and affix crafting at Kara's forge, field ability Mine |
 | 6 | Aldric as a second playable hero (Memory mode) |
@@ -68,7 +68,10 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 - [`systems/races-gear-trust.md`](systems/races-gear-trust.md) — race gear, Discord/Concord, Trust and race quests, companions
 - [`systems/progression.md`](systems/progression.md) — level and XP curve, level targets per chapter, XP sources, skill-point timing, attribute growth
 - [`systems/class-paths.md`](systems/class-paths.md) — full node-by-node skill branches for all six classes
-- [`systems/items.md`](systems/items.md) — hero items: slots, weapons, armor weights, rarity, affixes, Storied items, drop sources, Polish and Kara's forge
+- [`systems/items.md`](systems/items.md) — hero items: slots, weapon and armor bases, rarity, affixes, 60 Storied items, drop sources, Polish and Kara's forge
+- [`systems/item-sets.md`](systems/item-sets.md) — 36 class item sets (6 per class) with 2- and 4-piece bonuses
+- [`systems/consumables-and-quest-items.md`](systems/consumables-and-quest-items.md) — potions (belt, tonics, brews), brewing, quest items and keepsakes
+- [`systems/pets.md`](systems/pets.md) — the pet system: 28 pets, Bond, tricks, the Pen, pet items
 - [`systems/overworld.md`](systems/overworld.md) — overworld: controls, map list, shadows on the map, the Vigil, NPCs and day/night, cooking, saving, field abilities, Wickhaven
 - [`systems/hero-builds.md`](systems/hero-builds.md) — hero builds: six classes, the skill tree (two paths per save), class affinity from race Trust, dual-class titles, elements and reactions, Light Arts, Lenses, gear
 - [`script/`](script/README.md) — full dialogue script for all 9 arcs, journal pages, notifications

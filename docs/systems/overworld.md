@@ -188,6 +188,7 @@ Lio cooks meals that buff him for a while. It's Stardew flavor with a build purp
 - **Ingredients** come from the overworld: forage spots (mushrooms, herbs, berries), gifts from cleansed creatures (Truffle digs up truffles), shops (Tom's flour, Sal's seaweed), and the Vigil.
 - **Recipes** are learned by talking to NPCs (each race teaches its dishes as Trust grows), found in the world, or **discovered by experimenting**: combine 2–3 ingredients and see what happens.
 - About **36 recipes at launch**: 6 per race plus Wickhaven classics.
+- **Brewing** potions uses the same kitchens and campfires from Arc 2 (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md#1-potions)).
 
 ### Effects
 - **One meal active at a time.** It lasts for a number of battles (story fights) or hours of Vigil time.

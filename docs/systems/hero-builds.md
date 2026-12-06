@@ -28,7 +28,10 @@
 | **Lenses** (skill modifiers) | **Build** | Arc 3 | Change how a Light Art works |
 | **Gear** (race bonus + drawback + affixes + uniques) | **Build** | Arc 1 | Race identity, random affixes, build-enabling uniques |
 | **Kara's forge** | **Build** | Arc 5 | Reforge, seal and temper affixes |
-| **Wisps** (pets) | Build | Arc 3 | Extra damage and effects |
+| **Wisps** (light spirits) | Build | Arc 3 | Extra damage and effects |
+| **Pet** (1 active) | Side | Ch 2 | Fights beside Lio, finds extras in the overworld (see [`pets.md`](pets.md)) |
+| **Potions** (belt, tonics) | Side | Arc 1 | Auto-drunk by rules; short buffs (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)) |
+| **Item sets** | Build | Ch 5 | 6 per class; 4-piece bonuses change how a class plays (see [`item-sets.md`](item-sets.md)) |
 | **Meals** (cooking) | Build | Arc 2 | Temporary buffs, many class-specific (see [`overworld.md`](overworld.md#7-cooking)) |
 | **Training** (gold → flat stats) | Vertical | Arc 1 | Infinite flat stats. Fed by the Vigil. |
 | **Companion passives** (Trust) | Vertical | Arc 2 | General passives (gold, cooldowns, attack...) |

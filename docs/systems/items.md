@@ -10,7 +10,7 @@
 | **Items serve builds** | Every item says which build it's for: weapon type, armor weight, class-tagged affixes, Storied effects. |
 | **Three readable layers** | **Race** (bonus + drawback) · **Base** (weapon type, armor weight, jewelry kind) · **Rarity and affixes** (random rolls). |
 | **Never lose progress** | Upgrades belong to the **slot**, not the item, so swapping gear never wastes gold. A full bag salvages; it never deletes. |
-| **Autopilot-friendly** | No potions or button-press items in battle. Meals are the only consumables, eaten before you go. |
+| **Autopilot-friendly** | Nothing is pressed in battle. Potions sit on a **belt** and drink themselves by rules the player sets (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)). |
 | **Story on the items** | Named items (Storied) belong to people Lio meets. The flavor line is one sentence, never a lore dump. |
 | **Small art budget** | Gear **doesn't change Lio's outfit** (the story and cosmetics do). Only the **weapon** is drawn. |
 
@@ -20,11 +20,13 @@
 
 | Family | What | Bag tab |
 |---|---|---|
-| **Gear** | 8 equipment slots (§2) | Gear |
+| **Gear** | 8 equipment slots (§2), including **36 class sets** ([`item-sets.md`](item-sets.md)) | Gear |
 | **Light items** | Lenses, Art Pages, Wisps (see [`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses-wisps)) | Light |
-| **Materials** | Lantern Shards, race materials, forge materials (§8) | Materials |
+| **Potions** | Belt potions, tonics, overworld brews ([`consumables-and-quest-items.md`](consumables-and-quest-items.md#1-potions)) | Potions |
+| **Pet items** | Pet food, treats, toys, pet gear, eggs ([`pets.md`](pets.md#5-pet-items)) | Pets |
+| **Materials** | Lantern Shards, Set Thread, race materials, herbs (§10) | Materials |
 | **Pantry** | Cooking ingredients and cooked meals (see [`overworld.md`](overworld.md#7-cooking)) | Pantry |
-| **Keepsakes** | Story items, journal pages, Trust gifts already given. No stats. | Keepsakes |
+| **Quest items** | Deliveries, keys, letters, keepsakes. No stats, never lost ([`consumables-and-quest-items.md`](consumables-and-quest-items.md#2-quest-items)) | Quest |
 | **Currencies** | Gold, Lamp Oil | Shown at the top, not in the bag |
 
 ---
@@ -50,19 +52,33 @@ Eight slots (as in [`races-gear-trust.md`](races-gear-trust.md#1-race-gear)). Ev
 
 ## 3. Weapons
 
-Each class uses one weapon type (the Breaker picks axe or maul). **Every race makes every type**, with its race bonus and drawback.
+Each class uses one weapon type (the Breaker picks axe or maul). Each type has **three bases**: a starter, one from Arc 3 and one from Arc 5. **Every race makes every base**, with its race bonus and drawback.
 
-| Type | Class | Scales with | Attacks / s | Damage per hit (iLvl 1) | DPS vs. baseline | Implicit |
-|---|---|---|---|---|---|---|
-| **Sword and shield** | Knight | STR | 1.2 | 8.5 | 85% | +15% Block chance |
-| **Two-handed axe** | Breaker | STR | 0.8 | 15 | 100% | +20% crit damage |
-| **Two-handed maul** | Breaker | STR | 0.7 | 17 | 99% | +25% stun duration |
-| **Twin daggers** | Assassin | DEX | 1.8 | 6.5 | 98% | +5% crit chance |
-| **Bow** | Archer | DEX | 1.0 | 12 | 100% | Arrows pierce 1 enemy |
-| **Staff** | Mage | WIS | 0.9 | 12 | 90% | +10% Spell Art damage |
-| **Crossbow** | Artificer | DEX | 0.6 | 17 | 85% | +15% construct damage |
+| Type | Class | Scales with | Base | Opens | Attacks / s | Damage per hit (iLvl 1) | Implicit |
+|---|---|---|---|---|---|---|---|
+| **Sword and shield** | Knight | STR | Arming Sword & Buckler | Arc 1 | 1.3 | 7.8 | +12% Block chance |
+| | | | Broadsword & Heater | Arc 3 | 1.2 | 8.5 | +15% Block chance |
+| | | | Longsword & Tower Shield | Arc 5 | 1.0 | 10 | +25% Block chance, −5% Dodge |
+| **Two-handed axe** | Breaker | STR | Woodsman's Axe | Arc 1 | 0.85 | 14 | +15% crit damage |
+| | | | Bearded Axe | Arc 3 | 0.8 | 15 | +20% crit damage |
+| | | | Great Axe | Arc 5 | 0.7 | 17.5 | +25% crit damage; hits 1 extra enemy |
+| **Two-handed maul** | Breaker | STR | Mallet | Arc 1 | 0.75 | 16 | +20% stun duration |
+| | | | Warhammer | Arc 3 | 0.7 | 17 | +25% stun duration |
+| | | | Great Maul | Arc 5 | 0.6 | 20.5 | +35% stun duration; knocks back |
+| **Twin daggers** | Assassin | DEX | Twin Knives | Arc 1 | 1.9 | 6.1 | +4% crit chance |
+| | | | Fang Daggers | Arc 3 | 1.8 | 6.5 | 10% chance to Rend on hit |
+| | | | Kris Pair | Arc 5 | 1.6 | 7.3 | +7% crit chance |
+| **Bow** | Archer | DEX | Shortbow | Arc 1 | 1.2 | 10 | Arrows pierce 1 enemy |
+| | | | Recurve Bow | Arc 3 | 1.0 | 12 | Pierce 1, +5% crit chance |
+| | | | Longbow | Arc 5 | 0.85 | 14.5 | Arrows pierce 2 enemies |
+| **Staff** | Mage | WIS | Walking Staff | Arc 1 | 1.0 | 10.8 | +10% Spell Art damage |
+| | | | Crook Staff | Arc 3 | 0.9 | 12 | +15% Aura Art effect |
+| | | | Orb Staff | Arc 5 | 0.8 | 13.5 | +20% Spell Art damage |
+| **Crossbow** | Artificer | DEX | Hand Crossbow | Arc 1 | 0.8 | 12.8 | +10% construct damage |
+| | | | Windlass Crossbow | Arc 3 | 0.6 | 17 | +15% construct damage |
+| | | | Arbalest | Arc 5 | 0.45 | 23 | +20% construct damage; bolts pierce |
 
-The lower DPS on the sword, staff and crossbow is paid back by the shield, spells and constructs.
+Sword, staff and crossbow damage sits about 10–15% under the others; the shield, spells and constructs make up for it. Later bases aren't simply better: they trade speed for weight, so a fast Shortbow can still beat a Longbow for some builds.
 
 ```
 Weapon damage per hit = base (table) × 1.05^(iLvl − 1) × rarity multiplier (§6)
@@ -81,7 +97,7 @@ Projections are in [`progression.md`](progression.md#7-attribute-growth). Exampl
 
 ### Race looks (weapons)
 
-The race decides the weapon's sprite and name. 6 races × 7 types = **42 weapon sprites**, plus Storied weapons.
+The race decides the weapon's trim and name. Sprites are built from **21 base silhouettes** with a **race trim** layer on top (6 per weapon type), plus unique sprites for Storied and set weapons.
 
 | Race | Look | Name pattern | Example |
 |---|---|---|---|
@@ -106,9 +122,18 @@ Each armor piece has a **weight**. There are no requirements: any class can wear
 
 Body armor also gives **max HP = 20 × 1.05^(iLvl − 1)** whatever its weight.
 
+### Armor bases
+Two bases per weight and slot. The second one (from Arc 4) has **+25% of its weight stat**.
+
+| Weight | Helm | Body | Gloves | Boots |
+|---|---|---|---|---|
+| Plate | Kettle Helm → Great Helm | Chainmail → Plate Cuirass | Mail Mitts → Gauntlets | Mail Boots → Sabatons |
+| Leather | Leather Cap → Ranger's Hood | Jerkin → Brigandine | Bracers → Grip Gloves | Soft Boots → Ranger's Boots |
+| Woven | Wool Cap → Cowl | Tunic → Robe | Wraps → Mitts | Felt Shoes → Wool-lined Boots |
+
 Race and weight are separate: an *Orc Woven helm* is a fur-lined hood with a cooldown bonus, the Orc +Attack bonus and the Orc −Defense drawback.
 
-**Gear doesn't change Lio's sprite.** His outfit follows the story ([`main-cast.md`](../characters/main-cast.md#lio)) and cosmetics. Armor is icons only: 6 races × 3 weights × 4 slots = 72 icons (16 × 16), recolored per rarity frame.
+**Gear doesn't change Lio's sprite.** His outfit follows the story ([`main-cast.md`](../characters/main-cast.md#lio)) and cosmetics. Armor is icons only: 6 races × 3 weights × 4 slots = 2 bases = 144 icons (16 × 16), recolored per rarity frame.
 
 ---
 
@@ -121,6 +146,8 @@ Race and weight are separate: an *Orc Woven helm* is a fur-lined hood with a coo
 | **Silver Band** | +4% crit chance |
 | **Copper Coil** | +6% attack speed |
 | **Gem Ring** (one per element) | +12% damage of its gem's element |
+| **Bone Ring** | +2% life steal |
+| **Signet Ring** | +10% Aura Art effect |
 
 ### Amulets (attributes)
 The amulet is the most reliable way to fix a weak attribute, especially for split dual-class builds.
@@ -133,24 +160,31 @@ The amulet is the most reliable way to fix a weak attribute, especially for spli
 | **Brass Quill** | +3 → +25 INT |
 | **Moonstone** | +3 → +25 WIS |
 | **Banner Crest** | +3 → +25 CHA |
+| **Keeper's Locket** (Arc 6) | +1 → +8 to **all** attributes |
 
 ### Charms (triggers)
-One per hero. Each race makes two kinds; all charms can roll any trigger strength by rarity.
+One per hero. Each race makes three kinds; all charms can roll any trigger strength by rarity.
 
 | Charm | Race | Trigger |
 |---|---|---|
 | **Lucky Horseshoe** | Human | When Resolve triggers: +20% Attack for 10 s |
 | **Wheat Knot** | Human | After each battle: heal 10% HP |
+| **Copper Bell** | Human | When an enemy falters: heal 2% HP |
 | **Wolf Tooth** | Beastkin | On crit: Wisps attack instantly |
 | **Carved Acorn** | Beastkin | On dodge: regenerate 2% HP |
+| **Bead String** | Beastkin | Every 5th dodge: Wisps and your pet attack at once |
 | **Conch** | Merfolk | When a Light Art casts: 10% chance to refund half its cooldown |
 | **Pearl Drop** | Merfolk | Enemies you Soak take +10% damage |
+| **Net Float** | Merfolk | When a Soaked enemy dies, the nearest enemy is Soaked |
 | **Cairn Stone** | Orc | Below 30% HP: +30% Defense |
 | **Snowflake Bead** | Orc | On stun: apply 1 Chill |
+| **Frost Feather** | Orc | On kill: +5% attack speed for 5 s (stacks 3) |
 | **Brass Gear** | Dwarf | When a construct is destroyed: it explodes for 100% of its damage |
 | **Ember in a Jar** | Dwarf | Every 10th hit: Burn the target |
+| **Brass Key** | Dwarf | Constructs start each battle half charged |
 | **Silver Leaf** | Elf | First Light Art of each battle crits |
 | **Seed in Glass** | Elf | Marked enemies take +10% damage from Wisps |
+| **Moth Wing** | Elf | On dodge: Mark the attacker |
 
 ---
 
@@ -164,9 +198,10 @@ One per hero. Each race makes two kinds; all charms can roll any trigger strengt
 | Epic | Heather `#9A6AC8` | 3 | ×1.35 | ×1.6 / ×1.15 |
 | Legendary | Lantern gold `#E8B04B` | 4 | ×1.5 | ×1.8 / ×1.2 |
 | Mythic | Silver-white `#F2F4F7` + shimmer | 4 + 1 **Mythic affix** | ×1.7 | ×2.0 / ×1.25 |
+| **Set** | Rose `#D46A8C` | Set bonus + 2 random | ×1.4 | Fixed race per piece |
 | **Storied** | Bronze `#B8742A` | Fixed effect + 2 random | ×1.4 | Normal for its race |
 
-**Storied** items are named items with a fixed effect that changes how a build plays (§9). They're not "better Legendaries": they're build pieces.
+**Set** items belong to one of 36 class sets ([`item-sets.md`](item-sets.md)). **Storied** items are named items with a fixed effect that changes how a build plays (§9). Neither is a "better Legendary": they're build pieces.
 
 ---
 
@@ -290,7 +325,7 @@ Flick shines the lantern into the dark and finds something. Each reveal costs La
 
 ## 9. Storied items
 
-Storied items have a **fixed effect** and **two random affixes**. Each one belongs to someone, and the tooltip says it in one line. About **48 at full release** (6 per class plus 12 for anyone); 32 are listed here.
+Storied items have a **fixed effect** and **two random affixes**. Each one belongs to someone, and the tooltip says it in one line. **60 in total**: 8 per class plus 12 for anyone.
 
 Found Storied items are recorded in **Flick's Ledger** (a collection page per save), with silhouettes for missing ones and a hint for where to look.
 
@@ -305,6 +340,10 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Pip's Lucky Pebble** | Charm | +25% gold and item rarity from chests | Trade with Pip | *It's lucky. He checked.* |
 | **Brokk's Ledger Key** | Ring | +1% all stats per 10 Storied items found | Dwarf ledger quest | *Three hundred years, settled.* |
 | **The Unwritten Page** | Charm | Doubles your Mythic affix; −1 Resolve | Heart of Night, post-game | *Something wants you to write on it.* |
+| **Henderson's Scarecrow Hat** | Helm | The first enemy attack each wave hits a scarecrow decoy instead | Henderson's crow problem | *Crows still won't land on it.* |
+| **Tom's Oven Mitts** | Gloves | +20% Ember damage; Lio can't be Burned | Baker Tom | *Lio burned every cake anyway.* |
+| **Dunn's Tide Table** | Charm | Every 30 s the tide turns: +20% damage, then +20% Defense, and back | Harbormaster Dunn | *High water at noon. Always.* |
+| **Statue Pigeon Feather** | Charm | +10% Dodge, +10% gold | The statue, after Ch 15 | *Finally, it gave something back.* |
 
 ### Knight
 | Item | Slot | Effect | Source | Line |
@@ -313,6 +352,10 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Wren's Notched Sword** | Weapon | Every 5th hit is a free Shield Bash; −10% Attack | Wren's Trust quest | *One notch per lesson she got wrong.* |
 | **Aurel Guard Banner** | Charm | Rally Banner also grants +10% attack speed | Captain Rusk | *Faded. Still flies.* |
 | **Plate of the Last Watch** | Armor | +40% Block chance above 50% HP; no Block below | Siege of Wickhaven (Ch 24) | *Nobody left the wall.* |
+| **The Wickhaven Door** | Weapon | A sword and a **door**. +30% Block; blocks also protect your constructs, Wisps and pet | Siege of Wickhaven (Ch 24) | *Mae wants it back on its hinges.* |
+| **Hollis's Parade Shield** | Weapon | Enemies falter twice as often; −15% Attack | Hollis's gate quest | *Polished. Never used. Until now.* |
+| **Wren's Briarfield Ribbon** | Charm | Each block: +1% CHA for the battle (max +30%) | Wren's Trust quest | *She tied it on for luck. Hers.* |
+| **Aurel Gift Gauntlets** | Gloves | Sweeping Cut deals 100% Light damage | Arc 6 memory chest | *A king's gift to Aldric. Never worn.* |
 
 ### Breaker
 | Item | Slot | Effect | Source | Line |
@@ -321,6 +364,10 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Aldric's Greatsword, Reforged** | Weapon | +25% damage per Allied companion; can't be equipped with none | Post-game | *Lighter now.* |
 | **Varka's Cairnstone** | Amulet | +30% Frost damage; Freeze lasts until the enemy is hit | Elder Varka | *One stone for every winter.* |
 | **Runner's Wraps** | Gloves | +1% Attack per 1% missing HP (up to +50%) | Thorga's grandfather | *He ran the whole way. Twice.* |
+| **Thorga's Training Log** | Weapon (maul) | Hits ignore 30% of enemy Defense; can't crit | Thorga's Trust quest | *Bark still on.* |
+| **Frost Banner Pole** | Weapon (axe) | War Cry also applies 3 Chill to every enemy | Orc quest: the stolen Frost Banner | *Heavier with the banner on.* |
+| **Grumbles' Mittens** | Gloves | +30% stun duration; −20% attack speed | Old Grumbles, after Ch 10 | *Size: troll.* |
+| **Bearclan Shoulder** | Armor | *Not Today* can trigger twice per battle | Mossback bear-folk | *Two bears said it fit.* |
 
 ### Assassin
 | Item | Slot | Effect | Source | Line |
@@ -329,6 +376,10 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Fox Riddle-Mask** | Helm | Fox Step leaves a decoy that enemies attack for 2 s | Fox Tribe riddle contest | *Bramble cheated. You still won.* |
 | **Smokeweaver's Hood** | Helm | Lantern Smoke lasts twice as long; you can't be targeted for 1 s after it | Arc 2 boss | *Smells of campfire.* |
 | **Truffle's Collar Bell** | Charm | Hunt reactions also apply Mark | Mossback secret | *Doesn't ring. Never did.* |
+| **Pip's Slingshot** | Charm | Every 6 s a pebble Dazzles the strongest enemy | Pip, after Ch 6 | *He aimed it at Lio first.* |
+| **Bramble's Cheat Sheet** | Charm | +25% crit chance against enemies that haven't attacked yet | Fox Tribe riddle contest (second place) | *Every answer, in tiny writing.* |
+| **Mistwood Cloak** | Armor | +20% Dodge for 3 s after each kill | Sylvanreach secret | *You only notice it when it's gone.* |
+| **Gloomhound's Old Collar** | Ring | Rend Flurry's last strike executes enemies below 10% HP | Gloomhound Alpha on Night+ | *He just wanted a walk.* |
 
 ### Archer
 | Item | Slot | Effect | Source | Line |
@@ -337,6 +388,10 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Sereth's Silver String** | Ring | Marking Arrow marks 2 enemies | Lady Sereth | *Plucked once, it hums for an hour.* |
 | **Rusk's Old Quiver** | Charm | Every 4th arrow is a Piercing Shot | Captain Rusk | *Patched with a guard's cloak.* |
 | **Seedwood Longbow** | Weapon | Arrows that kill grow a sapling: +5% attack speed per sapling this battle (max 5) | Old Mother Oak | *Plant what you take.* |
+| **Ithiel's Ink Bracers** | Gloves | +2% attack speed per journal page found | Ithiel's letter quest | *Ink on the cuffs.* |
+| **Gate Tower Bow** | Weapon | +50% damage to the first enemy each wave | Wickhaven gate, after Hollis reopens it | *Left on the tower, still strung.* |
+| **Starleaf Hunting Horn** | Charm | At the start of each wave, Mark the 3 farthest enemies | Elf quest: the burned seed | *One note, very far.* |
+| **Eclipse Arrowhead** | Ring | +25% Star damage; at night, +15% crit chance | Eclipse Fields (Ch 23) | *Still dark in the middle.* |
 
 ### Mage
 | Item | Slot | Effect | Source | Line |
@@ -345,6 +400,10 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Bramble's Spare Staff** | Weapon | Wisps use your crit chance and crit damage | Beastkin Allied recipe | *It's his only staff.* |
 | **Maris's Chalk** | Charm | Lenses +20% effect | Teacher Maris | *Worn down to a nub. Every word counted.* |
 | **Nerissa's Pearl** | Amulet | Soak also lowers enemy damage by 15% | Queen Nerissa | *Heavier than it looks.* |
+| **Coralie's Songbook** | Charm | Tide Song pulses twice as fast; −20% pulse damage | Coralie's Trust quest | *Every note slightly wrong. Still works.* |
+| **Marsh Lily** | Amulet | Soaked enemies can't regenerate and take +10% Frost damage | Merfolk quest: the Sunken Marsh | *Blooms again.* |
+| **Cairn Singer's Staff** | Weapon | Frost Nova leaves ice that Chills every second | Frostpeak secret | *Hums in the cold.* |
+| **Shrine of Dawn Bell** | Charm | Light Arts cast in the first 5 s of a battle deal +50% | Shrine of Dawn | *Rung once a morning.* |
 
 ### Artificer
 | Item | Slot | Effect | Source | Line |
@@ -353,9 +412,13 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Dagny's Patrol Lamp** | Ring | Constructs Dazzle what they hit | Captain Dagny | *Lit every night for forty years.* |
 | **Deepforge Repeater** | Weapon | Fires 3-bolt bursts; 40% less damage per bolt | Ember Mines boss | *Kara calls it "fussy."* |
 | **Clockwork Heart** | Amulet | Your first construct each battle can't die for 10 s | Dwarf + Orc reconciliation quest | *Two forges, one tick.* |
+| **Kara's First Rivet** | Ring | +1 construct limit; −10% bolt damage | Kara's Trust quest | *Bent. Kept anyway.* |
+| **Saltmere Bellows** | Gloves | Bellows Bomb Soaks first, so its Burn triggers Steam | Sal | *Patched with a sail.* |
+| **Shaft Nine Hardhat** | Helm | Constructs take 50% less area damage; Lio takes 10% less | Ember Mines secret | *Dented. Did its job.* |
+| **Windmill Cog** | Amulet | Every 4th construct comes out instantly with no cooldown | Henderson's windmill | *Turned for sixty years.* |
 
-### Aldric's Burden (the one set)
-Four pieces (helm, armor, gloves, boots) found in the Hollow Keeper's lair in Arc 7–9.
+### Aldric's Burden (story set, any class)
+The only set not tied to a class (the 36 class sets are in [`item-sets.md`](item-sets.md)). Four pieces (helm, armor, gloves, boots) found in the Hollow Keeper's lair in Arc 7–9.
 
 | Pieces | Bonus |
 |---|---|
@@ -426,7 +489,7 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 | Gear space | 200 items. Materials, Pantry and Light items stack without limit. |
 | **Lio's chest** | At Mae's house: 300 more gear spaces |
 | **Bag full** | New drops salvage automatically, lowest value first. Nothing is ever deleted. |
-| **Auto-salvage filter** | By rarity (default: Common), always keeping upgrades and Storied items |
+| **Auto-salvage filter** | By rarity (default: Common), always keeping upgrades, Storied items and set pieces you don't own yet |
 | **Lock** | Locked items are never salvaged |
 | **Shared gear** | An item can sit in both loadouts at once (the Vigil loadout too) |
 
@@ -460,18 +523,10 @@ Kara and Thorga forge **Firstlight** in Ch 14, in the shape of Lio's first class
 
 ---
 
-## 13. Keepsakes
+## 13. Potions, quest items and pets
 
-Story items with no stats. They sit in the Keepsakes tab, and many can be shown to NPCs for an extra line of dialogue.
-
-| Keepsake | Found | Note |
-|---|---|---|
-| Birthday banner letter | Ch 1 | The upside-down one |
-| Aldric's letters | Elise's chest, Arc 6 | Readable |
-| Silver Seed | Old Mother Oak, Whispering Woods | Pulses gently in the bag |
-| Teacup shards | Ch 15 | Mae keeps the handle |
-| Torn journal pages | Throughout | Also give skill points (see [`progression.md`](progression.md#6-skill-points-on-the-storys-schedule)) |
-| Trust gifts given | Each race | A small icon wall of what you gave whom |
+- **Potions** (belt potions, tonics, overworld brews) and **quest items** (deliveries, keys, letters, keepsakes): [`consumables-and-quest-items.md`](consumables-and-quest-items.md).
+- **Pets** and pet items: [`pets.md`](pets.md).
 
 ---
 
@@ -479,14 +534,15 @@ Story items with no stats. They sit in the Keepsakes tab, and many can be shown 
 
 | Arc | Items |
 |---|---|
-| 1 | Gear (8 slots), rarities up to Rare, Lantern Reveal, Polish, overworld chests, the Vigil chest |
-| 2 | Class weapons matter (First Path), race traders, Storied items, auto-reveal, charms |
-| 3 | Epic drops from bosses, Lenses and Wisps |
-| 4 | Second loadout (Ch 12) |
-| 5 | Kara's forge, race materials crafting, Firstlight (Ch 14) |
+| 1 | Gear (8 slots), starter bases, rarities up to Rare, Lantern Reveal, Polish, overworld chests, the Vigil chest, belt potions |
+| 2 | Class weapons matter (First Path), **class sets** start dropping, race traders, Storied items, auto-reveal, charms |
+| 3 | Second weapon bases, Epic drops from bosses, Lenses and Wisps |
+| 4 | Second loadout (Ch 12), second armor bases |
+| 5 | Third weapon bases, Kara's forge, Set Thread, Firstlight (Ch 14) |
+| 6 | Long Night sets, Keeper's Locket |
 | 7 | Legendary boss drops, Aldric's Burden |
 | 8 | Allied recipes in full, Firstlight's second shape |
-| Post-game | Mythics in numbers, iLvl 100+, tier VII affixes, Aldric's Coat, Mended |
+| Post-game | Mythics in numbers, iLvl 100+, tier VII affixes, Night sets, Aldric's Coat, Mended |
 
 ---
 
