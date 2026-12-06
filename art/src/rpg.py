@@ -812,20 +812,47 @@ UP_ARCS = {'start': (185, 235), 'full': (185, 330), 'more': (200, 360), 'fade': 
            'r_low': (185, 235), 'r_rise': (185, 330), 'r_high': (190, 360), 'r_fade': (230, 355)}
 
 
-def _magic_burst(c, v, p, cols):
+CHARGE = {'windup': -2, 'r_back': -2, 'raised': -1, 'r_raised': -1}       # casters gather the spell
+SPELL_PHASE = {'start': 0, 'r_low': 0, 'full': 1, 'r_rise': 1, 'more': 2, 'r_high': 2, 'fade': 3,
+               'r_fade': 3}
+
+
+def cast_point(look, v, p):
+    """Tip of a caster's weapon (its real reach past the hand) and the way it points, in the
+    un-mirrored layout of view v (the front is flipped here into the right hand)."""
+    (hdx, hdy), (sx, sy), n = SWORD_POSES[v][p.sword]
+    sh = _shoulder(v, p)
+    m = max(abs(sx), abs(sy))
+    ux, uy = sx / m, sy / m
+    reach = getattr(look, 'reach', None) or n + 1
+    tip = (sh[0] + hdx + ux * reach, sh[1] + hdy + uy * reach - (look.height or 0))
+    if v == 'down':
+        tip, ux = (FRONT_AXIS - tip[0], tip[1]), -ux
+    return (tip[0], tip[1]), (ux, uy)
+
+
+def spell_phase(p):
+    """-2, -1: gathering (wind-up, raised); 0-3: release, travel, hit, fade; None: no magic."""
+    if p.arc:
+        return SPELL_PHASE[p.arc]
+    return CHARGE.get(p.sword)
+
+
+def _magic_burst(c, v, p, look):
     """A caster's hit: no slash, a burst of magic at the tip of the staff / wand / quill.
-    cols: (core, bright, mid, dark). Phases grow, peak, scatter and fade like the slash arcs."""
-    core, bright, mid, dark = cols
-    if v == 'up':
-        sh, tip = _tip('up', p.sword, p)
-        sh, tip = sh, (tip[0], tip[1])
-    else:
-        sh, tip = _tip(v, p.sword, p)
-        if v == 'down':
-            tip = (FRONT_AXIS - tip[0], tip[1])
+    look.magic: (core, bright, mid, dark). Phases grow, peak, scatter and fade like the slash arcs."""
+    core, bright, mid, dark = look.magic
+    phase = spell_phase(p)
+    if phase is None:
+        return
+    tip, _ = cast_point(look, v, p)
     tx, ty = round(tip[0]), round(tip[1])
-    phase = {'start': 0, 'r_low': 0, 'full': 1, 'r_rise': 1, 'more': 2, 'r_high': 2, 'fade': 3,
-             'r_fade': 3}[p.arc]
+    if phase < 0:                       # the bud glows as he raises the staff
+        cells = {(tx, ty): core}
+        if phase == -1:
+            cells.update({(tx + 1, ty): bright, (tx - 1, ty): bright, (tx, ty - 1): bright, (tx, ty + 1): bright})
+        c.raw(cells)
+        return
     cells = {}
     def ring(r, col, step=1, gap=0):
         n = max(8, int(6.3 * r))
@@ -913,6 +940,8 @@ def render(look, rank, direction, p):
     if _is_char(look) and look.magic and p.sword in CAST:
         p = Pose(dict(p, sword=CAST[p.sword]))
     view = {'down': _front, 'right': _side, 'left': _side, 'up': _back}[direction]
+    if _is_char(look):
+        look.pose = p                    # weapons can read the pose (a staff rests upright)
     if _is_char(look) and direction == 'down':
         view = look.front
     if p.fall >= 2:
@@ -936,13 +965,13 @@ def render(look, rank, direction, p):
     if p.sparkle:
         c2 = Canvas(); c2.px = px
         _sparkle(c2, GX + p.sparkle[0], GY + p.sparkle[1])
-    if p.arc:
+    v = 'right' if direction in ('right', 'left') else direction
+    if _is_char(look) and look.magic and p.fall == 0:
         c2 = Canvas(); c2.px = px
-        v = 'right' if direction in ('right', 'left') else direction
-        if _is_char(look) and look.magic:
-            _magic_burst(c2, v, p, look.magic)
-        else:
-            _swing_arc(c2, v, p)
+        (getattr(look, 'spell', None) or _magic_burst)(c2, v, p, look)
+    elif p.arc:
+        c2 = Canvas(); c2.px = px
+        _swing_arc(c2, v, p)
     if p.tint:
         px = _tint(px, p.tint)
     if p.hop:

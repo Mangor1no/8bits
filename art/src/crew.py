@@ -6,6 +6,8 @@ and actions as the hero (rpg.py): idle, run, attack, run attack, hurt, death. A 
 side and back views are rpg.py's, fed with the companion's parts; the front view is drawn here.
 The main weapon is in the right hand (viewer's left facing down), the off-hand item in the left.
 """
+import math
+
 from hero3 import _ranked_parts, BASE as H3BASE
 import rpg
 from rpg import (Canvas, GX, GY, SWORD_POSES, _Mirror, FRONT_AXIS, _arm3, _grid, _limb, _darken,
@@ -32,7 +34,8 @@ class Char:
     """A companion: everything the views need."""
     def __init__(self, name, pal, slots, head_front, head_side, head_back, torso_front, torso_side,
                  torso_back, collar=3, offhand=None, blade=0, boots=3, weapon=None, back_item=None,
-                 height=0, front_outline=False, magic=None, extras=None, fore=None):
+                 height=0, front_outline=False, magic=None, extras=None, fore=None,
+                 reach=None, spell=None):
         self.name = name
         self.pal = pal                      # head letters (hero3 letters) and the front torso slots
         self.slots = slots                  # outfit slots for the side and back views
@@ -49,6 +52,8 @@ class Char:
         self.magic = magic                  # casters: (core, bright, mid, dark) burst colours
         self.extras = extras                # f(char, canvas, view, ox, oy, pose): worn details
         self.fore = fore                    # forearm colour (bracers, soot, bare skin), or None
+        self.reach = reach                  # casters: weapon length past the hand (where magic starts)
+        self.spell = spell                  # casters: f(canvas, view, pose, char) spell effect
 
     def offhand(self, c, view, hand, p):
         if self._offhand:
@@ -274,9 +279,17 @@ def _head_block(tip, u, along, across, col, edge=None):
     return cells
 
 
+STAFF_REACH = 7
+REST = ('ready', 'carry', 'down', 'run', None)
+
+
 def staff(ch, c, hand, d, n):
-    """Bramble's twisted root staff with a mossy knot and a green bud."""
-    cells, tip, u = _pole(hand, d, 4, n + 1, '#8A6440', '#5A3A24')
+    """Bramble's twisted root staff with a mossy knot and a green bud, gripped at the middle.
+    At rest it stands upright beside him, bud up, foot near the ground."""
+    fwd = STAFF_REACH
+    if getattr(ch, 'pose', None) is not None and ch.pose.sword in REST:
+        d, fwd = (0, -1), STAFF_REACH + 4         # taller than he is
+    cells, tip, u = _pole(hand, d, 7, fwd, '#8A6440', '#5A3A24')
     cells.update(_head_block(tip, u, 2, 1, '#557043'))
     cells[tip] = '#C8F07A'
     c.part(cells)
@@ -316,6 +329,163 @@ def quill(ch, c, hand, d, n):
     c.part(cells)
     rpg._sparkle(c, tip[0], tip[1])
 
+
+# ---------------------------------------------------------------------------
+# Spells. Phases (rpg.spell_phase): -2, -1 gather at the tip while the weapon is raised;
+# 0 release, 1 the spell flies, 2 it hits, 3 it fades. The target is a few px past the tip.
+# ---------------------------------------------------------------------------
+FLY = {'right': 10, 'down': 6, 'up': 13}
+
+
+def _spell_frame(v, p, ch):
+    ph = rpg.spell_phase(p)
+    if ph is None:
+        return None
+    (tx, ty), (ux, uy) = rpg.cast_point(ch, v, p)
+    return ph, (tx, ty), (ux, uy), (-uy, ux)
+
+
+def _at(o, u, a, w=(0, 0), k=0):
+    return (round(o[0] + u[0] * a + w[0] * k), round(o[1] + u[1] * a + w[1] * k))
+
+
+def _disc(cells, cx, cy, r, col):
+    for dx in range(-r, r + 1):
+        for dy in range(-r, r + 1):
+            if dx * dx + dy * dy <= r * r + r // 2:
+                cells[(cx + dx, cy + dy)] = col
+
+
+def _orb(cells, o, r, rim, body, hi, shine):
+    """A round blob with a dark rim, a body and a highlight up and to the left."""
+    _disc(cells, o[0], o[1], r, rim)
+    _disc(cells, o[0], o[1], r - 1, body)
+    if r >= 2:
+        _disc(cells, o[0] - 1, o[1] - 1, max(0, r - 2), hi)
+    cells[(o[0] - (r > 1), o[1] - (r > 1))] = shine
+
+
+WATER = ('#FFFFFF', '#BFE3E0', '#7FC8E8', '#3FA7A0', '#22607A')
+
+
+def water_bolt(c, v, p, ch):
+    """Coralie: sea water swirls round the bead, then a water orb flies out with a tail of
+    bubbles and bursts into a splash crown that rains back down."""
+    f = _spell_frame(v, p, ch)
+    if not f:
+        return
+    ph, tip, u, w = f
+    W0, W1, W2, W3, W4 = WATER
+    t = (round(tip[0]), round(tip[1]))
+    cells = {}
+    if ph < 0:                                   # droplets circling the bead, the orb forming
+        n, r = (4, 4) if ph == -2 else (6, 5)
+        for k in range(n):
+            a = 2 * math.pi * k / n + (p.wave or 0) * 0.9
+            q = (round(t[0] + r * math.cos(a)), round(t[1] + r * 0.8 * math.sin(a)))
+            cells[q] = W3
+            cells[(q[0], q[1] - 1)] = W1
+        _orb(cells, t, 1 if ph == -2 else 2, W4, W2, W1, W0)
+    elif ph in (0, 1):                           # the orb leaves the bead / flies with its tail
+        d = 4 if ph == 0 else FLY[v]
+        for k, (a, r) in enumerate(((d - 4, 2), (d - 7, 1))):
+            if a > 0:
+                o = _at(tip, u, a, w, (-1) ** k)
+                _orb(cells, o, r, W3, W2, W1, W1)
+        for a in range(1, d - 7):
+            cells.setdefault(_at(tip, u, a, w, (-1) ** a), W1)
+        _orb(cells, _at(tip, u, d), 3, W4, W3, W2, W0)
+        if ph == 0:                              # spray off the bead
+            for k in (2, 3):
+                for sgn in (1, -1):
+                    cells[_at(tip, u, -1, w, sgn * k)] = W1 if k == 2 else W2
+    else:
+        o = _at(tip, u, FLY[v])
+        if ph == 2:                              # splash crown on a flat ring
+            for k in range(-7, 8):
+                cells[(o[0] + k, o[1] + 2 + (abs(k) < 5))] = W4 if abs(k) > 4 else W3
+                if abs(k) < 6:
+                    cells[(o[0] + k, o[1] + 2)] = W2
+            _orb(cells, o, 2, W3, W2, W1, W0)
+            for ang in (-160, -125, -90, -55, -20):
+                a = math.radians(ang)
+                for r, col in ((3, W3), (4, W2), (6, W1)):
+                    q = (round(o[0] + r * math.cos(a)), round(o[1] + r * math.sin(a)))
+                    cells[q] = col
+                tipq = (round(o[0] + 7 * math.cos(a)), round(o[1] + 7 * math.sin(a)))
+                cells[tipq] = W0
+        else:                                    # drops fall back, a fading ring, bubbles rise
+            for k in range(-7, 8, 2):
+                cells[(o[0] + k, o[1] + 3)] = W3
+            for q in ((-6, -1), (6, 0), (-4, 1), (4, -2), (-2, -4), (2, 2)):
+                cells[(o[0] + q[0], o[1] + q[1])] = W2
+                cells[(o[0] + q[0], o[1] + q[1] - 1)] = W1
+            for q in ((-1, -7), (2, -9)):
+                _orb(cells, (o[0] + q[0], o[1] + q[1]), 1, W3, W1, W0, W0)
+    c.raw(cells)
+
+
+LIGHT = ('#FFFFFF', '#FFF2C0', '#FFD66B', '#E8B04B', '#C9D3DC', '#8EA4C8')
+RUNE = ["...x...", "..x.x..", ".x.x.x.", "x.xxx.x", ".x.x.x.", "..x.x..", "...x..."]
+
+
+def light_rune(c, v, p, ch):
+    """Ithiel: he writes a rune of light in the air with the quill, then it fires as a beam that
+    bursts into a star and scatters silver shards."""
+    f = _spell_frame(v, p, ch)
+    if not f:
+        return
+    ph, tip, u, w = f
+    L0, L1, L2, L3, L4, L5 = LIGHT
+    cells = {}
+    rc = _at(tip, u, 4)                          # the rune hangs just past the nib
+    if ph <= 0:
+        rows = RUNE[:4] if ph == -2 else RUNE     # half written, then whole
+        pts = [(rc[0] + i - 3, rc[1] + j - 3) for j, row in enumerate(rows) for i, x in enumerate(row) if x == 'x']
+        for q in pts:                            # a soft gold glow round the strokes
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                cells.setdefault((q[0] + d[0], q[1] + d[1]), L3 if ph < 0 else L2)
+        for q in pts:
+            cells[q] = L0 if ph == 0 else L1
+        if ph == -2:                             # the nib still writing
+            q = pts[-1]
+            cells[(q[0] + 1, q[1] + 1)] = L0
+    if ph in (0, 1):                             # the beam: white core, gold sides
+        d = 5 if ph == 0 else FLY[v]
+        for a2 in range(0, 2 * d + 1):
+            a = a2 / 2
+            cells[_at(tip, u, a)] = L0
+            for k in (1, -1):
+                q = _at(tip, u, a, w, k)
+                if cells.get(q) not in (L0,):
+                    cells[q] = L1
+        o = _at(tip, u, d)
+        _disc(cells, o[0], o[1], 2, L1)
+        for k in range(1, 5):
+            for q in ((k, 0), (-k, 0), (0, k), (0, -k)):
+                cells[(o[0] + q[0], o[1] + q[1])] = L0 if k <= 2 else L2
+    elif ph == 2:                                # star burst with a silver ring
+        o = _at(tip, u, FLY[v])
+        for k in range(0, 18):
+            a = 2 * math.pi * k / 18
+            cells[(round(o[0] + 6 * math.cos(a)), round(o[1] + 5 * math.sin(a)))] = L4 if k % 2 else L5
+        _disc(cells, o[0], o[1], 2, L1)
+        for k in range(8):
+            a = math.pi * k / 4
+            ln = 6 if k % 2 == 0 else 4
+            for r in range(0, ln + 1):
+                cells[(round(o[0] + r * math.cos(a)), round(o[1] + r * math.sin(a)))] = (
+                    L0 if r <= 2 else L1 if r <= 4 else L2)
+    elif ph == 3:                                # shards drift out and fade
+        o = _at(tip, u, FLY[v])
+        for k in range(6):
+            a = 2 * math.pi * k / 6 + 0.5
+            q = (round(o[0] + 7 * math.cos(a)), round(o[1] + 6 * math.sin(a)))
+            for d, col in (((0, 0), L4), ((0, -1), L0), ((1, 0), L5)):
+                cells[(q[0] + d[0], q[1] + d[1])] = col
+        cells[(o[0] + 2, o[1] + 1)] = L2
+        rpg._sparkle(c, o[0] - 1, o[1] - 2)
+    c.raw(cells)
 
 def big_shield(ch, c, view, hand, p):
     """Thorga's round frost-iron shield with the cairn rune."""
@@ -501,7 +671,7 @@ def _bramble():
               ["..tTTTT...", ".tTTTTTT..", ".TTtTTtTDD", "TTtTTtTDlT", "TTtTTtDDTT", "TTtTTlDTTT",
                "DDlDDDDlDD", "TTtTTtTTlT", ".uuuuuuuuu", "..uuuu...."],
               _torsos()[2])
-    return _make('Bramble', pal, slots, BRAMBLE_HEADS, torsos, extras=bramble_extras, weapon=staff, back_item=mossy_shell,
+    return _make('Bramble', pal, slots, BRAMBLE_HEADS, torsos, extras=bramble_extras, reach=STAFF_REACH, weapon=staff, back_item=mossy_shell,
                  magic=('#FFFFFF', '#C8F07A', '#86A06A', '#557043'),
                  height=2, boots=4, front_outline=True)
 
@@ -520,7 +690,7 @@ def _coralie():
     net = ["..DTDTDT..", ".DTDTDTDT.", "DTDtTTtDTD"]
     pearls = "LlLlLlLlLl"                                        # pearl belt
     torsos = tuple(net + t[3:6] + [pearls] + t[7:] for t in (f, sd, b))
-    return _make('Coralie', pal, slots, heads, torsos, extras=coralie_extras, fore='#8EC8C0', weapon=coral_wand, back_item=mist_tank,
+    return _make('Coralie', pal, slots, heads, torsos, extras=coralie_extras, fore='#8EC8C0', reach=6, spell=water_bolt, weapon=coral_wand, back_item=mist_tank,
                  magic=('#FFFFFF', '#BFE3E0', '#7FC8E8', '#3FA7A0'))
 
 
@@ -580,7 +750,7 @@ def _ithiel():
     torsos = (f[:8] + [hem, f[9]], sd[:8] + [hem, sd[9]], b[:8] + [hem, b[9]])
     hf, hs, hb = ITHIEL_HEADS
     hf = _edit(hf, [(2, 7, "k"), (2, 8, "sk"), (20, 8, "ks"), (21, 7, "k")])
-    return _make('Ithiel', pal, slots, (hf, hs, hb), torsos, extras=ithiel_extras, weapon=quill, height=3, front_outline=True,
+    return _make('Ithiel', pal, slots, (hf, hs, hb), torsos, extras=ithiel_extras, reach=6, spell=light_rune, weapon=quill, height=3, front_outline=True,
                  magic=('#FFFFFF', '#FFF2C0', '#E6F0FF', '#C9D3DC'))
 
 

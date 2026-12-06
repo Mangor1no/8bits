@@ -62,6 +62,8 @@
 
 **Sprite.** 48 × 40. Walks very slowly; the party line waits for him. Signature idle: **a very slow blink** (8 frames). In blizzards he becomes a moving snowdrift; in the desert a little cactus appears on his shell (cosmetic gag).
 
+**Battle sheet.** He grips the staff at the middle, never at the end; at rest it stands upright beside him, bud above his head. Attack: the bud glows as he raises the staff, then he points it and a green magic hit bursts at the tip.
+
 **Evolution.** The flowers on his shell bloom one by one as Beacons are lit (6 flowers by Arc 8). Arc 7: shell moss turns grey while the party is apart. Arc 8: a bird moves into the nest.
 
 **Portrait expressions.** Neutral, happy (smile very slowly), sad, stern, surprised (glasses slip), **withdrawn** (signature: head half in shell).
@@ -92,6 +94,8 @@
 **Palette.** Skin `#7FB8B0` / `#E2B48C` · Hair `#E8807A` / `#B85A5A` · Tunic `#3B6B5A` · Tank glass `#BFE3E0` + brass `#B8742A` · Accent `#3FA7A0`
 
 **Sprite.** 24 × 32 on land; 28 × 24 swimming (tail form). Ambient: picks up random objects, hums (tiny music notes), runs ahead then back. Signature gag: the tank runs dry, tail flop, Wren carries her.
+
+**Battle sheet: water bolt.** Sea water swirls round the wand's bead as she raises it, an orb forms; she points, the orb flies out trailing bubbles, bursts into a splash crown, and the drops rain back down.
 
 **Evolution.** Arc 4: five scarves and the knitted tank cover. Arc 5: lies across Thorga's shield in the desert. Arc 8: the circlet stays on for the siege (she finally acts like a princess). Ch 27: her song lights the arena; she gets a glow outline.
 
@@ -182,6 +186,8 @@
 **Palette.** Skin `#D8D4D0` · Hair `#C9D3DC` / `#8C95A3` · Robe `#5E6673` / `#3B4049` · Embroidery `#C9D3DC` · Tunic `#344A2B` · Rune light `#E6F0FF`
 
 **Sprite.** 24 × 36 (taller than everyone but Bramble). Ambient: reads while walking and never trips (contrast with Lio); writes floating runes that fade. At Allied: shows Lio how to hold the quill.
+
+**Battle sheet: light rune.** He writes a rune of gold light in the air with the quill (half, then whole), it flashes white and fires as a beam that bursts into an eight-point star with a silver ring, then scatters silver shards.
 
 **Evolution.**
 - Arc 3 cameo: **hood up**, face in shadow, only the silver hair visible. No name.
