@@ -3,7 +3,7 @@
 > Supporting characters get a **64 × 64 portrait with 4 expressions** (neutral, happy, sad, signature) and a village or story-scene sprite. Battle sprites only where noted.
 > Each one **changes on screen** as the story moves; the "Changes" line is how the village shows the story without words.
 >
-> **Village sprites (drawn so far: Wickhaven, Mossback Hills, Saltmere, Frostpeak, Ember Mines).** Same 64 × 56 frames and anchor as the hero, drawn like Wren: a hand-drawn face and hair, an outfit with its own accents, a prop in hand. Each has **idle (10), walk (8) and talk (6)** in 4 directions; talking opens the mouth and gestures with the free hand. Sheets: `art/sprites/npc/`, previews: `art/concepts/npc/` (`lineup-<region>.png` shows everyone in a region).
+> **Village sprites (drawn so far: Wickhaven, Mossback Hills, Saltmere, Frostpeak, Ember Mines, Sylvanreach; Aldric and the cleansed creatures are in their own line-ups).** Same 64 × 56 frames and anchor as the hero, drawn like Wren: a hand-drawn face and hair, an outfit with its own accents, a prop in hand. Each has **idle (10), walk (8) and talk (6)** in 4 directions; talking opens the mouth and gestures with the free hand. Sheets: `art/sprites/npc/`, previews: `art/concepts/npc/` (`lineup-<region>.png` shows everyone in a region).
 > Creatures are drawn at the same chibi scale, a little bigger than the sizes below: **Flick** about 14 × 19 (floats, flickers, sparks trail when he moves), **Biscuit** about 22 × 20 (trots, barks, pants), **Truffle** about 18 × 15 (trots, oinks; his eyes don't agree on where to look). **Sal** sits in her barrel under a striped awning with a basket of bread (the wheels turn when she rolls, the water sloshes when she stops). **Old Mother Oak** has her own 96 × 80 frame, anchor (48, 74), one direction, idle (8) and talk (6).
 
 ---
@@ -343,6 +343,15 @@ Short and wide, beards on everyone, soot, leather aprons, riveted plate, brass. 
 
 ### Elf townsfolk (crowd set)
 Tall, thin, quiet, grey and moss robes, silver details. They walk slowly and never in groups larger than three.
+
+### Sylvanreach sprites
+**`art/src/sylvanreach.py`.** Built on Ithiel's head (long pointed ears, a parting, long straight hair); 3 to 4 px taller than the hero.
+
+| Sprite | Look |
+|---|---|
+| **Lady Sereth** | The tallest. Silver-white hair to her waist under a circlet of silver leaves, grey eyes, a thin cool mouth. Grey gown with a moss panel and a silver girdle, falling to the floor; a silver mantle that covers her back and trails on the ground. A staff of white wood with two leaves and a closed silver bud that glints. |
+| **Elf Gardener** | Ash-gold hair with a leaf pin, a moss-green robe with a grey apron, a clay pot with a silver-leaved sapling. |
+| **Elf Harpist** | Lavender-silver hair to the shoulders, a grey robe with a moss stole edged in silver, a small silver harp under the arm. |
 
 ---
 

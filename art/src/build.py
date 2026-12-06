@@ -27,6 +27,9 @@ import mossback
 import saltmere
 import frostpeak
 import embermines
+import sylvanreach
+import aldric
+import giants
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
 LOOKS = ['male', 'female']
@@ -189,6 +192,9 @@ REGIONS = {
     'saltmere': (saltmere.PEOPLE, saltmere.RIDERS),
     'frostpeak': (frostpeak.PEOPLE, frostpeak.RIDERS),
     'embermines': (embermines.PEOPLE, embermines.RIDERS),
+    'sylvanreach': (sylvanreach.PEOPLE, []),
+    'aldric': (aldric.PEOPLE, []),
+    'cleansed': ([], giants.CREATURES),
 }
 
 
@@ -197,7 +203,7 @@ def npc_lineup():
     for region, (people, creatures) in REGIONS.items():
         ims = [image(npc.frames(ch, 'idle', 'down')[0]) for ch in people]
         ims += [beasts.image(beasts.frames(b, 'idle', 'down')[0], b.size) for b in creatures]
-        ims = [im.crop((im.getbbox()[0] - 2, 0, im.getbbox()[2] + 2, im.size[1])) for im in ims]
+        ims = [im.crop((im.getbbox()[0] - 2, 0, im.getbbox()[2] + 2, im.getbbox()[3] + 1)) for im in ims]
         scale, pad = 4, 8
         wd = sum(i.size[0] for i in ims) * scale + pad * (len(ims) + 1)
         ht = max(i.size[1] for i in ims) * scale + 2 * pad
