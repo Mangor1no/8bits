@@ -778,9 +778,13 @@ def _run(i):
 
 
 ATTACK_STEPS = [
-    dict(sword='ready'), dict(sword='windup', bob=1), dict(sword='raised', bob=0),
-    dict(sword='cut1', arc='start', lean=1), dict(sword='cut2', arc='full', lean=1),
-    dict(sword='cut3', arc='more', lean=1, bob=1), dict(sword='follow', arc='fade', bob=1),
+    dict(sword='ready'),
+    dict(sword='windup', bob=1, legs=((-3, 0), (1, 0)), off=(7, 1)),             # weight back, reach
+    dict(sword='raised', legs=((-2, 0), (2, 2)), off=(7, -1)),                    # front knee up
+    dict(sword='cut1', arc='start', lean=1, legs=((-3, 0), (3, 0)), off=(-4, 1)),  # step in
+    dict(sword='cut2', arc='full', lean=2, bob=2, legs=((-4, 0), (4, 0)), off=(-6, -1)),   # wide lunge
+    dict(sword='cut3', arc='more', lean=2, bob=1, legs=((-4, 1), (4, 0)), off=(-5, 1)),
+    dict(sword='follow', arc='fade', lean=1, bob=1, legs=((-2, 0), (3, 0)), off=(-3, 3)),  # back foot slides in
     dict(sword='ready'),
 ]
 
