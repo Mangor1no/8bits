@@ -345,8 +345,8 @@ SWORD_POSES['up'] = {
     'r_back': ((-3, 3), (-2, 1), 8), 'r_raised': ((-4, 0), (-2, -1), 8), 'r_low': ((-1, -4), (1, -1), 5),
     'r_rise': ((8, -3), (1, -1), 8), 'r_high': ((10, 1), (1, 1), 8), 'r_follow': ((10, 2), (1, 0), 8),
 }
-BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_high', 'r_follow')
-BEHIND_HEAD = ('cut1', 'r_low', 'r_rise')      # sword in front of the hero: behind the body here
+BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_rise', 'r_high', 'r_follow')  # arm reaches away: behind the body
+BEHIND_HEAD = ('cut1', 'r_low')      # arm up in view, blade away behind the head
 
 # slash arcs are drawn through the blade tip (see _swing_arc)
 
