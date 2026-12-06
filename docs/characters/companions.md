@@ -21,7 +21,7 @@
 
 **Backstory.** From Briarfield, a poor farming village on the beastkin border. Came to Wickhaven to train for the guard and sends all her pay home to her little brother Pip. Trains harder than anyone, scared she's not enough to protect him. The lantern chose the bakery sweeper over her, and she's never forgiven it (for about three chapters).
 
-**Appearance.** Wiry and tall for her age. Dark brown hair she cuts herself with a knife: short, uneven, with a cowlick. Thick eyebrows, permanent frown, a healing scab on her chin (she's always got one somewhere). Tanned skin, freckled knuckles.
+**Appearance.** Wiry and tall for her age. Dark brown hair, long, tied in a high ponytail, with side-swept bangs she trims herself with a knife. Thick eyebrows, permanent frown, a healing scab on her chin (she's always got one somewhere). Tanned skin, freckled knuckles.
 
 **Outfit.** Hand-me-down town-guard **gambeson** (quilted, blue-grey), with a faded tabard showing Wickhaven's tower-and-lantern crest. Belt with too many pouches. Boots two sizes too big (her father's) stuffed with socks. Wooden practice sword at first; a real short sword from Captain Rusk in Arc 2. Round wooden **buckler** with a painted iron rim.
 

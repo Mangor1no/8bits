@@ -31,7 +31,8 @@ def _edit(rows, edits):
 class Char:
     """A companion: everything the views need."""
     def __init__(self, name, pal, slots, head_front, head_side, head_back, torso_front, torso_side,
-                 torso_back, collar=3, offhand=None, blade=0, boots=3):
+                 torso_back, collar=3, offhand=None, blade=0, boots=3, weapon=None, back_item=None,
+                 height=0):
         self.name = name
         self.pal = pal                      # head letters (hero3 letters) and the front torso slots
         self.slots = slots                  # outfit slots for the side and back views
@@ -41,6 +42,9 @@ class Char:
         self._offhand = offhand
         self.blade = blade                  # sword length change (Wren's short sword: -1)
         self.boots = boots                  # boot width in the front view
+        self.weapon = weapon                # None: the sword; else f(char, canvas, hand, d, n)
+        self.back_item = back_item          # f(char, canvas, view, ox, oy, pose): shell, tank...
+        self.height = height                # taller (+) or shorter (-) than the hero, in px
 
     def offhand(self, c, view, hand, p):
         if self._offhand:
@@ -74,8 +78,10 @@ class Char:
             d = _tilted(d, -_blade_tilt(p))
         hand = (sh[0] + hdx, sh[1] + hdy)
         if p.sword in ('raised', 'r_raised'):
-            _sword(m, hand, d, n, guard_w=2)
-        # torso and head
+            self._wpn(m, hand, d, n)
+        # back item peeking out behind, then torso and head
+        if self.back_item:
+            self.back_item(self, c, 'down', GX, GY + bob, p)
         pal = dict(self.pal)
         c.part(_grid(self.torso_front, pal, GX + 7, GY + 18 - self.collar + bob))
         head = self.head_front
@@ -101,8 +107,14 @@ class Char:
             self._offhand(self, m, 'down', ohand, p)
         m.part(_arm3(sh, hand, s['A'], s['g'], 1))
         if p.sword not in ('raised', 'r_raised'):
-            _sword(m, hand, d, n, guard_w=2)
+            self._wpn(m, hand, d, n)
         return c
+
+    def _wpn(self, c, hand, d, n):
+        if self.weapon:
+            self.weapon(self, c, hand, d, n)
+        else:
+            _sword(c, hand, d, n, guard_w=2)
 
 
 # ---------------------------------------------------------------------------
@@ -213,8 +225,238 @@ def _wren():
                 collar=3, offhand=buckler, blade=-1, boots=4)
 
 
+# ---------------------------------------------------------------------------
+# Weapons (right hand). Each is drawn along the arm's pose like the sword.
+# ---------------------------------------------------------------------------
+def _unit(d):
+    m = max(abs(d[0]), abs(d[1]))
+    return d[0] / m, d[1] / m
+
+
+def _pole(hand, d, back, fwd, light, dark):
+    ux, uy = _unit(d)
+    p0 = (round(hand[0] - ux * back), round(hand[1] - uy * back))
+    p1 = (round(hand[0] + ux * fwd), round(hand[1] + uy * fwd))
+    return _limb(p0, p1, light, dark), p1, (ux, uy)
+
+
+def _head_block(tip, u, along, across, col, edge=None):
+    """A block at the tip of a pole: `along` px down the pole, `across` px each side."""
+    ux, uy = u
+    px, py = -uy, ux
+    cells = {}
+    for a2 in range(0, 2 * along - 1):          # half steps: a solid block at any angle
+        a = a2 / 2
+        for k2 in range(-2 * across, 2 * across + 1):
+            k = k2 / 2
+            q = (round(tip[0] - ux * a + px * k), round(tip[1] - uy * a + py * k))
+            cells[q] = edge if (edge and a == 0) else col
+    return cells
+
+
+def staff(ch, c, hand, d, n):
+    """Bramble's twisted root staff with a mossy knot and a green bud."""
+    cells, tip, u = _pole(hand, d, 4, n + 1, '#8A6440', '#5A3A24')
+    cells.update(_head_block(tip, u, 2, 1, '#557043'))
+    cells[tip] = '#C8F07A'
+    c.part(cells)
+
+
+def coral_wand(ch, c, hand, d, n):
+    """Coralie's coral wand: a short pink branch with a sea-glass bead."""
+    cells, tip, u = _pole(hand, d, 1, 5, '#F2A098', '#B85A5A')
+    cells.update(_head_block(tip, u, 2, 1, '#BFE3E0', '#FFFFFF'))
+    c.part(cells)
+
+
+def frost_axe(ch, c, hand, d, n):
+    """Thorga's short bearded axe."""
+    cells, tip, u = _pole(hand, d, 1, n - 1, '#6E4A2C', '#4A3222')
+    ux, uy = u
+    px, py = -uy, ux
+    for a2 in range(0, 6):
+        for k2 in range(2, 8):
+            a, k = a2 / 2, k2 / 2
+            cells[(round(tip[0] - ux * a + px * k), round(tip[1] - uy * a + py * k))] = (
+                '#F4F7FA' if k2 >= 7 else '#9AB8CC')
+    c.part(cells)
+
+
+def forge_hammer(ch, c, hand, d, n):
+    """Kara's forge hammer: short handle, heavy steel head."""
+    cells, tip, u = _pole(hand, d, 1, n - 2, '#8E5E3C', '#5A3A24')
+    cells.update(_head_block(tip, u, 3, 2, '#6E7686', '#B4BCC8'))
+    c.part(cells)
+
+
+def quill(ch, c, hand, d, n):
+    """Ithiel's quill: he writes light-runes in the air; the nib glows."""
+    cells, tip, u = _pole(hand, d, 1, 5, '#E6F0FF', '#C9D3DC')
+    cells.update(_head_block(tip, u, 1, 1, '#E6F0FF', '#FFFFFF'))
+    c.part(cells)
+    rpg._sparkle(c, tip[0], tip[1])
+
+
+def big_shield(ch, c, view, hand, p):
+    """Thorga's round frost-iron shield with the cairn rune."""
+    hx, hy = hand
+    if view == 'up':
+        c.part(_grid([".W", "WW", "WW", "WW", "WW", "WW", ".W"], {'W': '#2F4566'}, hx + 2, hy - 3))
+        return
+    if view == 'side':
+        rows = [".rr.", "rssr", "rSsr", "rsSr", "rssr", "rSsr", ".rr."]
+    else:
+        rows = ["..rrrrr..", ".rsssssr.", "rsSssSssr", "rssRRRssr", "rsSRwRSsr", "rssRRRssr",
+                "rsSssSssr", ".rsssssr.", "..rrrrr.."]
+    pal = {'r': '#4B6A94', 's': '#7FC8E8', 'S': '#B8E4F4', 'R': '#3A6EA8', 'w': '#E6F0FF'}
+    w, h = len(rows[0]), len(rows)
+    c.part(_grid(rows, pal, hx - w // 2 + 1, hy - h // 2 + 1))
+
+
+# ---------------------------------------------------------------------------
+# Back items: drawn behind the body facing down and in the side view, over it facing up
+# ---------------------------------------------------------------------------
+SHELL = {'S': '#6A5838', 's': '#4A3C26', 'm': '#557043', 'M': '#86A06A', 'f': '#F2C450', 'u': '#C23A34',
+         'w': '#F4EEE0'}
+
+
+def mossy_shell(ch, c, view, ox, oy, p):
+    """Bramble's huge dome shell, a small garden on top."""
+    if view == 'side':
+        rows = ["..mMm...", ".mMmMmm.", "mSSmSSm.", "SSsSSsS.", "SsSSsSS.", "SSsSSsS.", "SsSSsSS.",
+                "SSsSSsS.", ".SsSSs..", "..SSS..."]
+        c.part(_grid(rows, SHELL, ox - 1, oy + 13))
+    elif view == 'up':
+        rows = ["...mMfMm....", "..mMmMmMuM..", ".mSSmSSmSSm.", "SSsSSsSSsSSS", "SsSSsSSsSSsS",
+                "SSsSSsSSsSSS", "SsSSsSSsSSsS", "SSsSSsSSsSSS", ".SsSSsSSsSS.", "..SSsSSsSS..",
+                "....SSSS...."]
+        c.part(_grid(rows, SHELL, ox + 6, oy + 13))
+    else:
+        rows = ["mMmm..........mMm", "SSsS..........SsSS", "SsSS..........SSsS", "SSsS..........SsSS",
+                ".SS............SS."]
+        c.part(_grid(rows, SHELL, ox + 3, oy + 16))
+
+
+TANK = {'g': '#BFE3E0', 'G': '#E6F6F4', 'w': '#7FC8E8', 'b': '#B8742A', 'B': '#E8B04B'}
+
+
+def mist_tank(ch, c, view, ox, oy, p):
+    """Coralie's glass-and-brass mist tank, worn like a backpack."""
+    if view == 'side':
+        c.part(_grid(["bBb", "gGg", "gwg", "gww", "www", "bBb"], TANK, ox + 4, oy + 17))
+    elif view == 'up':
+        c.part(_grid(["BbbbbB", "gGggGg", "gGgggg", "wwwwww", "wwwwww", "BbbbbB"], TANK, ox + 9, oy + 17))
+    else:
+        c.part(_grid(["bBbbbbBb"], TANK, ox + 8, oy + 15))
+
+
+# ---------------------------------------------------------------------------
+# Building a companion from the hero's head shapes, recoloured and edited
+# ---------------------------------------------------------------------------
+def _heads(front_edits, side_extra, back_extra, side_edits=(), back_edits=()):
+    hero_front, _, _ = _ranked_parts('male', 'Wick')
+    front = _edit(list(hero_front[:15]) + ["." * 24] * 4, front_edits)
+    side = rpg._edit_rows(rpg._female_head(rpg.HEAD_SIDE, side_extra), list(side_edits))
+    back = rpg._edit_rows(rpg._female_head(rpg.HEAD_BACK, back_extra), list(back_edits))
+    return front, side, back
+
+
+def _make(name, head_pal, slots, heads, torsos, **kw):
+    pal = dict(H3BASE)
+    pal.update(head_pal)
+    for k in ('T', 't', 'u', 'D', 'C', 'L'):
+        pal[k] = slots.get(k, slots['T'])
+    pal['G'] = slots['l']
+    for k, v in slots.items():
+        pal.setdefault(k, v)
+    return Char(name, pal, slots, *heads, *torsos, **kw)
+
+
+def _torsos(front_mid='D', side_front='D'):
+    """Front / side / back torso grids (collar rows 15-17, body 18-24)."""
+    m, f = front_mid, side_front
+    front = ["..tTTTTt..", ".tTTTTTTt.", "TTt" + m * 4 + "tTT", "TTt" + m * 4 + "tTT", "TTt" + m * 4 + "tTT",
+             "TTt" + m * 4 + "tTT", "LGLLLLLLGL", "TTt" + m * 4 + "tTT", "uuu" + m * 4 + "uuu", ".uu....uu."]
+    side = ["..tTTTT...", ".tTTTTTT..", ".TTtTTtT" + f * 2, "TTtTTtTT" + f * 2, "TTtTTtTT" + f * 2,
+            "TTtTTtTT" + f * 2, "LLlLLLLlLL", "TTtTTtTT" + f * 2, ".uuuuuuu" + f * 2, "..uuuu...."]
+    back = ["..tTTTTt..", ".tTTTTTTt.", "TtTTtTTtTT", "TTtTTtTTtT", "TtTTtTTtTT", "TTtTTtTTtT",
+            "LLlLLLLlLL", "TTtTTtTTtT", "uuuuuuuuuu", ".uu....uu."]
+    return front, side, back
+
+
+def _bramble():
+    pal = {'H': '#8E9A72', 'h': '#7A8662', 'j': '#5A6448', 'b': '#4A5440', 's': '#8E9A72', 'k': '#6E7A5A',
+           'x': '#7A8662', 'f': '#4A5440', 'E': '#2B2230', 'e': '#2B2230', 'd': '#2B2230',
+           'w': '#E8DCC0', 'W': '#E8DCC0', 'l': '#4A5440', 'g': '#D9A15A'}
+    # bald dome, heavy lids, tiny round spectacles (gold rims)
+    heads = _heads([(8, 10, "gggsgggg"), (8, 11, "gEgssgEg")], [], [],
+                   side_edits=[(10, 9, "ggg"), (10, 10, "gEg")])
+    slots = dict(T='#7A8662', t='#5A6448', u='#4A5440', D='#E07A3A', L='#E07A3A', l='#E8DCC0',
+                 A='#7A8662', a='#5A6448', g='#8E9A72', P='#6E7A5A', p='#4A5440', B='#5A6448', N='#3E4A3A')
+    return _make('Bramble', pal, slots, heads, _torsos(), weapon=staff, back_item=mossy_shell,
+                 height=2, boots=4)
+
+
+def _coralie():
+    pal = {'H': '#F6B0A8', 'h': '#E8807A', 'j': '#B85A5A', 's': '#8EC8C0', 'k': '#6EA8A0', 'x': '#E8A08C',
+           'E': '#3FA7A0', 'e': '#1E6A66', 'b': '#B85A5A', 'F': '#3FA7A0', 'c': '#E8807A', 'P': '#F4EEE0'}
+    # coral curls, fin ears, a coral circlet
+    heads = _heads([(2, 9, "oFo"), (2, 10, "oFFo"), (19, 10, "oFFo"), (20, 9, "oFo"),
+                    (9, 2, "cPc")],
+                   [(0, 12, "hHj"), (0, 13, "hj")], [(2, 12, "hjhhjhhjhhjh"), (3, 13, "hjjhjjhjjh")],
+                   side_edits=[(6, 8, "F")])
+    slots = dict(T='#3B6B5A', t='#2A4E42', u='#1E3A30', D='#C8D8C8', L='#F4EEE0', l='#BFE3E0',
+                 A='#8EC8C0', a='#6EA8A0', g='#8EC8C0', P='#8EC8C0', p='#6EA8A0', B='#8EC8C0', N='#5E9890')
+    return _make('Coralie', pal, slots, heads, _torsos(), weapon=coral_wand, back_item=mist_tank)
+
+
+def _thorga():
+    pal = {'H': '#3A3A44', 'h': '#1E1E24', 'j': '#141418', 'b': '#141418', 's': '#7E8E72', 'k': '#5F6E57',
+           'x': '#5F6E57', 'E': '#E8C860', 'e': '#B8942A', 'P': '#3A6EA8', 'w': '#F4EEE0'}
+    # blue war paint across the eyes, two small lower tusks, a braid with bone rings
+    heads = _heads([(7, 10, "PPPP"), (13, 10, "PPPP"), (10, 13, "w"), (13, 13, "w")],
+                   [(0, 12, "hj"), (0, 13, "hj"), (0, 14, "wj"), (0, 15, "hj"), (0, 16, "hj"), (0, 17, "w")],
+                   [(7, 12, "hj"), (7, 13, "hj"), (7, 14, "ww"), (7, 15, "hj"), (7, 16, "hj"), (7, 17, "w")],
+                   side_edits=[(11, 9, "PPP"), (13, 12, "w")])
+    slots = dict(T='#5A3E2A', t='#4A3222', u='#3A2618', D='#E6E8EC', L='#3A2618', l='#B8BEC8',
+                 A='#5A3E2A', a='#4A3222', g='#7E8E72', P='#3A2A1E', p='#2A1E14', B='#E6E8EC', N='#B8BEC8')
+    torsos = _torsos()
+    fur = ["FFFFFFFFFF", "FFfFFFfFFF"]
+    torsos = tuple([fur + t[2:] for t in torsos])
+    slots.update(F='#E6E8EC', f='#B8BEC8')
+    return _make('Thorga', pal, slots, heads, torsos, weapon=frost_axe, offhand=big_shield, boots=4,
+                 height=1)
+
+
+def _kara():
+    pal = {'H': '#E0704A', 'h': '#B8442A', 'j': '#7A2A1A', 'b': '#7A2A1A', 's': '#E0A080', 'k': '#C07858',
+           'x': '#D08068', 'E': '#3A8A4A', 'e': '#1E5A2A', 'G': '#D9A15A', 'g': '#BFE3E0', 'R': '#D9A15A'}
+    # brass goggles on the forehead, a braided red beard with brass rings
+    heads = _heads([(6, 6, "GgGGGGgGG"), (6, 13, "hhhhhhhhhhhh"), (7, 14, "hjhhRhhjhh"),
+                    (8, 15, "ohhjhhjhho"), (9, 16, "ohRhhjo"), (10, 17, "ohhjo"), (11, 18, "oo")],
+                   [], [], side_edits=[(9, 11, "hhhhhh"), (9, 12, "hhRhhk"), (10, 13, "hhhh"),
+                                       (8, 6, "GGg")])
+    slots = dict(T='#9C2A2A', t='#7A1E1E', u='#5A1414', D='#6E4C30', L='#4A3222', l='#D9A15A',
+                 A='#9C2A2A', a='#7A1E1E', g='#2B2522', P='#4A3C34', p='#33291F', B='#6E7686', N='#4A505C')
+    return _make('Kara', pal, slots, heads, _torsos(), weapon=forge_hammer, height=-2, boots=4)
+
+
+def _ithiel():
+    pal = {'H': '#7A8290', 'h': '#5E6673', 'j': '#3B4049', 'b': '#8C95A3', 's': '#E6E2DE', 'k': '#C8C2BE',
+           'x': '#D8D0CC', 'E': '#A8B0BA', 'e': '#6E7680', 'S': '#E6EEF6', 'Q': '#C9D3DC'}
+    # grey hood over long silver hair (a strand down each side), pointed ears hidden by the hood
+    heads = _heads([(5, 9, "SQ"), (5, 10, "SQ"), (5, 11, "SQ"), (5, 12, "SQ"), (5, 13, "SQ"),
+                    (17, 9, "QS"), (17, 10, "QS"), (17, 11, "QS"), (17, 12, "QS"), (17, 13, "QS")],
+                   [(1, 12, "QS"), (1, 13, "QS"), (1, 14, "QS")], [(4, 12, "QSSQQSSQ"), (5, 13, "QSQQSQ")])
+    slots = dict(T='#5E6673', t='#3B4049', u='#2E3238', D='#344A2B', C='#C9D3DC', L='#6E4C30',
+                 l='#C9D3DC', A='#5E6673', a='#3B4049', g='#E6E2DE', P='#5E6673', p='#3B4049',
+                 B='#4A3222', N='#2E1E14')
+    return _make('Ithiel', pal, slots, heads, _torsos(), weapon=quill, height=3)
+
+
 WREN = _wren()
-COMPANIONS = [WREN]
+BRAMBLE, CORALIE, THORGA, KARA, ITHIEL = _bramble(), _coralie(), _thorga(), _kara(), _ithiel()
+COMPANIONS = [WREN, BRAMBLE, CORALIE, THORGA, KARA, ITHIEL]
 
 
 def frames(ch, action, direction):

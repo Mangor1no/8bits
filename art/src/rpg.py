@@ -574,6 +574,14 @@ def _kit(look, rank):
     return _side_parts_pal(rank), SLOTS[rank]
 
 
+def _wpn(look, c, hand, d, n, guard_w=1):
+    """The main weapon: the hero's sword, or a companion's own weapon."""
+    if _is_char(look) and look.weapon:
+        look.weapon(look, c, hand, d, n)
+    else:
+        _sword(c, hand, d, n, guard_w)
+
+
 def _side(look, rank, p):
     """Facing right."""
     pal, s = _kit(look, rank)
@@ -618,9 +626,11 @@ def _side(look, rank, p):
         d = _tilted(d, -_blade_tilt(p))     # the sword turns with the arm swing
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('windup',):
-        _sword(c, hand, d, n)               # wound back: behind the body and head
+        _wpn(look, c, hand, d, n)               # wound back: behind the body and head
     # torso, scarf, head
     if _is_char(look):
+        if look.back_item:
+            look.back_item(look, c, 'side', ox + lean, oy + bob, p)
         g(look.torso_side, 7 + lean, 18 - look.collar + bob)
     else:
         g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
@@ -644,7 +654,7 @@ def _side(look, rank, p):
         c.part(arm)
     else:
         c.part(arm)
-        _sword(c, hand, d, n)
+        _wpn(look, c, hand, d, n)
     return c
 
 
@@ -670,7 +680,7 @@ def _back(look, rank, p):
     if hidden:
         # the arm reaches across the front: arm and sword sit behind the body
         c.part(_limb(sh_l, hand_s, s['a'], _darken(s['a']), end='hand', end_col=_darken(s['g'], 0.15)))
-        _sword(c, hand_s, d, n)
+        _wpn(look, c, hand_s, d, n)
     # legs
     (llx, llift), (rlx, rlift) = p.legs
     for hipx, lift in ((9, llift), (13, rlift)):
@@ -699,6 +709,8 @@ def _back(look, rank, p):
         # from behind, the arm carrying an item hangs outside the body: draw it over the torso edge
         look.offhand(c, 'up', off_hand, p)       # the item is in front of the arm: behind it here
         c.part(_limb(sh_r, off_hand, s['A'], s['a'], end='hand', end_col=s['g']))
+    if _is_char(look) and look.back_item:
+        look.back_item(look, c, 'up', ox, oy + bob, p)
     if rank in ('Blaze', 'Beacon'):
         g(_hem(COAT_BACK, rank), 7, 24 + bob)
     # lantern on the right hip, hanging from the belt
@@ -707,7 +719,7 @@ def _back(look, rank, p):
     if not _is_char(look):
         g(SCARF_BACK, 7, 16 + bob)
     if p.sword in BEHIND_HEAD:
-        _sword(c, hand_s, d, n)                 # blade swinging away, behind the head
+        _wpn(look, c, hand_s, d, n)                 # blade swinging away, behind the head
     head = (look.head_back if _is_char(look) else
             HEAD_BACK if look == 'male' else _female_head(HEAD_BACK, HAIR_BACK_F))
     c.part(_grid(head, pal, ox + 4, oy + 1 + bob))
@@ -721,7 +733,7 @@ def _back(look, rank, p):
         if p.sword not in BEHIND_HEAD:
             if not p.sword:
                 hand_s, d, n = (ox + 5, oy + 23 + bob), (-1, 1), 7
-            _sword(c, hand_s, d, n)
+            _wpn(look, c, hand_s, d, n)
     return c
 
 
@@ -817,6 +829,24 @@ def _swing_arc(c, v, p):
     _arc(c, sh[0], sh[1], r, r, a1 - delta, a1, kind)
 
 
+def _height(px, h):
+    """h > 0: taller by h px (legs stretched at the knee); h < 0: shorter (legs squashed)."""
+    knee = GY + 27
+    out = {}
+    if h > 0:
+        for (x, y), col in px.items():
+            out[(x, y - h if y < knee else y)] = col
+        for (x, y), col in px.items():
+            if y == knee:
+                for f in range(1, h + 1):
+                    out.setdefault((x, y - f), col)
+    else:
+        for (x, y), col in px.items():
+            if y >= knee - h or y < knee:
+                out[(x, y - h if y < knee else y)] = col
+    return out
+
+
 def render(look, rank, direction, p):
     """Returns {(x, y): (r, g, b, a)} for one frame."""
     if p.side and direction in ('left', 'right'):
@@ -840,6 +870,8 @@ def render(look, rank, direction, p):
         px.update({k: v for k, v in px.items()})
     else:
         px = view(look, rank, p).px
+    if _is_char(look) and look.height and p.fall < 2:
+        px = _height(px, look.height)
     if p.sparkle:
         c2 = Canvas(); c2.px = px
         _sparkle(c2, GX + p.sparkle[0], GY + p.sparkle[1])
