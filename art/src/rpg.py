@@ -716,7 +716,7 @@ def _back(look, rank, p):
     if rank == 'Keeper':
         g(_hem(CAPE_BACK, rank), 6, 17 + bob)
     if _is_char(look):
-        g(look.torso_back, 7, 18 - look.collar + bob)
+        g(look.torso_back, 7 - look.torso_dx, 18 - look.collar + bob)
         if look.extras:
             look.extras(look, c, 'up', ox, oy + bob, p)
     else:
@@ -950,6 +950,7 @@ def render(look, rank, direction, p):
     view = {'down': _front, 'right': _side, 'left': _side, 'up': _back}[direction]
     if _is_char(look):
         look.pose = p                    # weapons can read the pose (a staff rests upright)
+        look.view = direction
     if _is_char(look) and direction == 'down':
         view = look.front
     if p.fall >= 2:

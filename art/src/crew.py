@@ -35,7 +35,7 @@ class Char:
     def __init__(self, name, pal, slots, head_front, head_side, head_back, torso_front, torso_side,
                  torso_back, collar=3, offhand=None, blade=0, boots=3, weapon=None, back_item=None,
                  height=0, front_outline=False, magic=None, extras=None, fore=None,
-                 reach=None, spell=None, bare_cast=False):
+                 reach=None, spell=None, bare_cast=False, torso_dx=0):
         self.name = name
         self.pal = pal                      # head letters (hero3 letters) and the front torso slots
         self.slots = slots                  # outfit slots for the side and back views
@@ -55,6 +55,7 @@ class Char:
         self.reach = reach                  # casters: weapon length past the hand (where magic starts)
         self.spell = spell                  # casters: f(canvas, view, pose, char) spell effect
         self.bare_cast = bare_cast          # casts from the bare hand (hidden from behind)
+        self.torso_dx = torso_dx            # wider torsos (bellies, barrel chests) start this far left
 
     def offhand(self, c, view, hand, p):
         if self._offhand:
@@ -93,7 +94,7 @@ class Char:
         if self.back_item:
             self.back_item(self, c, 'down', GX, GY + bob, p)
         pal = dict(self.pal)
-        c.part(_grid(self.torso_front, pal, GX + 7, GY + 18 - self.collar + bob))
+        c.part(_grid(self.torso_front, pal, GX + 7 - self.torso_dx, GY + 18 - self.collar + bob))
         if self.extras:
             self.extras(self, m, 'down', GX, GY + bob, p)
         head = self.head_front
