@@ -534,7 +534,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 
 ## 13. Monetization rules for builds
 
-Real money buys only **diamond packs** and **VIP** (offline cap 8 h → 16 h). Diamonds buy **Radiant gear** and **talismans** in game ([`economy.md`](economy.md)). Gear and cosmetics are never sold for money.
+Real money buys only **diamond packs** and **VIP** (VIP Pass, one-time: offline cap 8 h → 16 h; VIP Monthly, subscription: the same cap plus daily diamonds). Diamonds buy **Radiant gear** and **talismans** in game ([`economy.md`](economy.md)). Gear and cosmetics are never sold for money.
 
 | Diamonds can help a build with | Never sold, for money or diamonds |
 |---|---|

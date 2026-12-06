@@ -8,7 +8,7 @@
 2. **A real story.** A 9-arc campaign (27 chapters, ~270 stages) about legacy, a fallen hero and uniting divided races. See [`story-bible.md`](story-bible.md).
 3. **Unity is the mechanic.** Race gear, Discord/Concord bonuses and race Trust make the story's message — *don't carry the light alone* — something the player feels in their stats. See [`systems/races-gear-trust.md`](systems/races-gear-trust.md).
 4. **Fully offline.** Like Stardew Valley: no account, no server, playable anywhere.
-5. **Fair optional purchases.** Two currencies: **gold** (earned) and **diamonds** (rare drops, or bought in packs). Real money buys only **diamond packs** and **VIP** (offline cap 8 h → 16 h); gear and cosmetics are never sold. Every wall is passable for free. See [`systems/economy.md`](systems/economy.md).
+5. **Fair optional purchases.** Two currencies: **gold** (earned) and **diamonds** (rare drops, or bought in packs). Real money buys only **diamond packs** and **VIP** (one-time Pass: offline cap 8 h → 16 h; Monthly subscription: the same plus daily diamonds); gear and cosmetics are never sold. Every wall is passable for free. See [`systems/economy.md`](systems/economy.md).
 
 ## Decisions so far
 
@@ -22,7 +22,7 @@
 | Art | Pixel art |
 | Platform | iOS first |
 | Connectivity | **Strictly offline.** Nothing connects except the Apple purchase sheet. No ads, no analytics, no backend. |
-| Monetization | Two in-app purchases: **diamond packs** (consumables) and **VIP** (one-time, offline cap 8 h → 16 h), StoreKit 2 with on-device verification. Diamonds buy Radiant gear and talismans in game. No ads, no subscriptions. |
+| Monetization | In-app purchases: **diamond packs** (consumables), **VIP Pass** (one-time, offline cap 8 h → 16 h) and **VIP Monthly** (auto-renewing subscription: the same cap plus daily diamonds). StoreKit 2 with on-device verification. Diamonds buy Radiant gear and talismans in game. No ads. |
 | Orientation | Portrait, one-handed. Overworld fills the screen above a bottom bar; battles use the battle screen (top ~40% battle, bottom ~60% menus). |
 | Companions | Give **passive bonuses only** (do not fight). Bonus strength scales with that race's Trust. |
 

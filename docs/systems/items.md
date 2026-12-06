@@ -462,7 +462,7 @@ Both happen at **Hob's smithy** in Wickhaven from Ch 1 (forging past +10 needs *
 | **Effect** | Each forge level adds **+5% to the item's base stats** (weapon damage, Defense, body-armor HP, jewelry implicit). +10 = +50%, +15 = +75%. Affixes don't change. |
 | **Cap** | By rarity (§6): Common +5 up to Mythic +15. **Hob forges up to +10**; past that it's "dwarf work" at Kara's forge. |
 | **Cost** | **Gold only**, rising with forge level and item level ([`economy.md`](economy.md#where-gold-goes)) |
-| **Success rate** | Falls as the forge level rises (table below). The rate is shown before every attempt. |
+| **Success rate** | Depends **only on the forge level** being reached (table below), never on item level or rarity. Failures don't raise the next attempt's odds. The rate is shown before every attempt. |
 | **Failure** | The item **loses all its forge levels** and goes back to **+0**. The gold is spent. The item itself is never destroyed. |
 | **Talismans** | A **Ward Talisman** stops a failure from resetting the item; **Luck Talismans** raise the success rate. Diamonds only, at Marlo's cart ([`economy.md`](economy.md#4-talismans)). |
 | **Forge transfer** | Move an item's forge level onto a new item for the same slot (up to the new item's cap) for 25% of the gold already spent. Always succeeds. |

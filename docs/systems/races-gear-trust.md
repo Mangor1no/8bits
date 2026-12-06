@@ -151,7 +151,7 @@ Companions **do not fight**. Each gives a passive bonus that scales with their r
 
 ## 5. Purchases
 
-**None.** Real money buys only diamond packs and VIP; diamonds buy Radiant gear and talismans ([`economy.md`](economy.md)). Radiant hero gear lets the player **choose its race**, so it counts for Discord and Concord like any race gear.
+**None.** Real money buys only diamond packs and VIP (Pass or Monthly); diamonds buy Radiant gear and talismans ([`economy.md`](economy.md)). Radiant hero gear lets the player **choose its race**, so it counts for Discord and Concord like any race gear.
 
 - **Trust, race materials and gifts are never sold.** Earning Trust is the story's point.
 - **Race outfits** for Lio are earned: Allied unlocks each race's outfit.

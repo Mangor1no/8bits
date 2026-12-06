@@ -315,9 +315,9 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 
 ## 14. Monetization
 
-- **Real money buys two things:** diamond packs and **VIP** (offline cap 8 h → 16 h). Diamonds buy Radiant gear and talismans at **Marlo's Glimmer Cart** in Wickhaven's market (or the Shop tab). See [`economy.md`](economy.md).
+- **Real money buys two things:** diamond packs and **VIP** (VIP Pass, one-time: offline cap 8 h → 16 h; VIP Monthly, subscription: the same cap plus daily diamonds). Diamonds buy Radiant gear and talismans at **Marlo's Glimmer Cart** in Wickhaven's market (or the Shop tab). See [`economy.md`](economy.md).
 - **Cosmetics** (outfits, follower cosmetics such as Thorga's festival cloak or Coralie's tank covers) are earned in play, not sold.
-- **Never sold:** field abilities, fast travel, map access, Trust, recipes, save slots, Vigil speed. (Longer offline time is VIP's one perk.)
+- **Never sold:** field abilities, fast travel, map access, Trust, recipes, save slots, Vigil speed. (Longer offline time comes only with VIP.)
 
 ---
 
