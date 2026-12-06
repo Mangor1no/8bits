@@ -50,7 +50,13 @@
 
 `[SHOW]` The Wisp zips over and hides in Lio's scarf.
 
-`[SYSTEM]` **Wisps unlocked!** Rescue Wisps to collect pets.
+`[SYSTEM]` **Wisps unlocked!**
+
+`[SHOW]` The next shadow Lio beats leaves behind a small dark egg with a light flickering inside.
+
+> **FLICK**: See? Shadows swallow 'em. Beat the shadow, sometimes you get one back.
+
+`[SYSTEM]` Defeated shadows sometimes drop **Wisp eggs**. Hatch them to collect pets.
 
 ### Battle banter — Stage 7
 `[SHOW]` The Wisp peeks out of the scarf every time Lio attacks.

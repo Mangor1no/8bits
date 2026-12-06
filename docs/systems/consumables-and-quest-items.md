@@ -97,7 +97,7 @@ The **Ward** tonics pair with the boss weakness/resistance display: when a boss 
 | **Fleetfoot** | 2 h | +30% walking speed |
 | **Owl's Eye** | 3 h, night | Hidden items and dig spots shine at night |
 | **Quiet Incense** | 2 h | Stray shadows keep away |
-| **Lure Incense** | 2 h | Stray shadows come looking for you (for farming materials) |
+| **Lure Incense** | 2 h | Stray shadows come looking for you (for farming materials and Wisp eggs) |
 | **Wisp Tonic** | 2 h | Your lead Wisp's field talent works at double range ([`pets.md`](pets.md)) |
 
 ### Belt UI sketch

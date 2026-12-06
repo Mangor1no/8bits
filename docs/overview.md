@@ -71,7 +71,7 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 - [`systems/items.md`](systems/items.md) — hero items: slots, weapon and armor bases, rarity, affixes, 60 Storied items, drop sources, Polish and Kara's forge
 - [`systems/item-sets.md`](systems/item-sets.md) — 36 class item sets (6 per class) with 2- and 4-piece bonuses
 - [`systems/consumables-and-quest-items.md`](systems/consumables-and-quest-items.md) — potions (belt, tonics, brews), brewing, quest items and keepsakes
-- [`systems/pets.md`](systems/pets.md) — Wisps, the game's pets: 28 Wisps, Bond, tricks, the Wisp Garden, Wisp items
+- [`systems/pets.md`](systems/pets.md) — Wisps, the game's pets: eggs from monsters, random species and rarity-rolled stats, fusing, Bond, tricks, the Wisp Garden, Wisp items
 - [`systems/overworld.md`](systems/overworld.md) — overworld: controls, map list, shadows on the map, the Vigil, NPCs and day/night, cooking, saving, field abilities, Wickhaven
 - [`systems/hero-builds.md`](systems/hero-builds.md) — hero builds: six classes, the skill tree (two paths per save), class affinity from race Trust, dual-class titles, elements and reactions, Light Arts, Lenses, gear
 - [`script/`](script/README.md) — full dialogue script for all 9 arcs, journal pages, notifications

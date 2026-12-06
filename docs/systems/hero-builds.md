@@ -443,7 +443,7 @@ Sea-glass panes set into a Light Art. 1 socket at Art level 1, 2 at 10, 3 at 20.
 | **Element Glass** (6) | Converts 60% of damage to that element, adds its ailment, changes the Art's color |
 
 ### Wisps (Arc 3)
-Wisps are the game's **pets**: light spirits shaped like creatures, rescued from shadows. Up to 3 fight beside Lio; each has an element, a role, a skill and tricks. They work with every class (WIS adds Wisp damage, so Mages and Archers get a little more). Full system: [`pets.md`](pets.md).
+Wisps are the game's **pets**: light spirits shaped like creatures, hatched from **eggs** that defeated shadows drop, with stats rolled by rarity. Up to 3 fight beside Lio; each has an element, a role, a skill and tricks. They work with every class (WIS adds Wisp damage, so Mages and Archers get a little more). Full system: [`pets.md`](pets.md).
 
 ---
 

@@ -23,7 +23,7 @@
 | **Gear** | 8 equipment slots (§2), including **36 class sets** ([`item-sets.md`](item-sets.md)) | Gear |
 | **Light items** | Lenses, Art Pages (see [`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses-wisps)) | Light |
 | **Potions** | Belt potions, tonics, overworld brews ([`consumables-and-quest-items.md`](consumables-and-quest-items.md#1-potions)) | Potions |
-| **Wisp items** | Wisp food, treats, toys, Wisp gear, Sparks ([`pets.md`](pets.md#5-wisp-items)) | Wisps |
+| **Wisp items** | Wisp eggs, food, treats, toys, Wisp gear, Wisp Dust ([`pets.md`](pets.md#5-wisp-items)) | Wisps |
 | **Materials** | Lantern Shards, Set Thread, race materials, herbs (§10) | Materials |
 | **Pantry** | Cooking ingredients and cooked meals (see [`overworld.md`](overworld.md#7-cooking)) | Pantry |
 | **Quest items** | Deliveries, keys, letters, keepsakes. No stats, never lost ([`consumables-and-quest-items.md`](consumables-and-quest-items.md#2-quest-items)) | Quest |

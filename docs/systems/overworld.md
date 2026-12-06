@@ -239,7 +239,7 @@ Each companion brings one **field ability** that opens paths in the overworld. T
 | **Read** | Ithiel | Arc 7 | Reads elven runes, opens sealed doors, translates old signs |
 
 - An ability works whenever its companion has joined, whoever is following. The companion pops in to do it (a 1-second animation, then back).
-- **Backtracking rewards:** every region hides secrets behind **later** abilities, so old areas are worth revisiting: chests, Wisps to rescue, Lenses, and **Aldric's journal pages** (each gives 1 skill point, see [`hero-builds.md`](hero-builds.md#skill-points)).
+- **Backtracking rewards:** every region hides secrets behind **later** abilities, so old areas are worth revisiting: chests, elite shadows with better Wisp eggs, Lenses, and **Aldric's journal pages** (each gives 1 skill point, see [`hero-builds.md`](hero-builds.md#skill-points)).
 - Field abilities are **never sold**, and they never block the main story path beyond the chapter they're introduced in.
 
 ---
