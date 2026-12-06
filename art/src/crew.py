@@ -566,6 +566,21 @@ def _heads(front_edits, side_extra, back_extra, side_edits=(), back_edits=()):
     return front, side, back
 
 
+def _sym(half, edits=()):
+    """A 24-wide front head from its left half (mirrored), then asymmetric edits."""
+    rows = [r + r[::-1] for r in half]
+    assert all(len(r) == 24 for r in rows), [len(r) for r in rows]
+    return _edit(rows, list(edits))
+
+
+def _char(name, pal, slots, heads, torsos, **kw):
+    """A companion from hand-drawn parts: `pal` holds every letter its grids use (head, torso,
+    all three views); `slots` colour the limbs, hands and boots."""
+    full = dict(H3BASE)
+    full.update(pal)
+    return Char(name, full, slots, *heads, *torsos, **kw)
+
+
 def _make(name, head_pal, slots, heads, torsos, **kw):
     pal = dict(H3BASE)
     pal.update(head_pal)
@@ -612,7 +627,7 @@ def bramble_extras(ch, c, view, ox, oy, p):
 SATCHEL = {'s': '#6E4C30', 'S': '#8E6440', 'k': '#4A3222', 'q': '#E6F0FF', 'b': '#C9D3DC'}
 
 
-ROBE = {'T': '#5E6673', 't': '#474E59', 'u': '#3B4049', 'e': '#DDE5EE'}
+ROBE = {'T': '#5A6886', 't': '#424E6A', 'u': '#323C54', 'e': '#E8C860'}
 
 
 def _robe_panel(x0, x1, y0, rows, shift, split=None):
@@ -685,81 +700,305 @@ BRAMBLE_HEADS = (['........................', '........................', '.....
 
 
 def _bramble():
-    pal = {'H': '#8E9A72', 'h': '#7A8662', 'j': '#5A6448', 'b': '#4A5440', 's': '#8E9A72', 'k': '#6E7A5A',
-           'x': '#7A8662', 'f': '#4A5440', 'E': '#2B2230', 'e': '#2B2230', 'd': '#2B2230',
-           'w': '#E8DCC0', 'W': '#E8DCC0', 'l': '#4A5440', 'g': '#D9A15A', 'f': '#5A6448'}
-    # bald dome, heavy lids, tiny round spectacles (gold rims)
-    heads = _heads([(8, 10, "gggsgggg"), (8, 11, "gEgssgEg")], [], [],
-                   side_edits=[(10, 9, "ggg"), (10, 10, "gEg")])
-    slots = dict(T='#7A8662', t='#5A6448', u='#4A5440', D='#E07A3A', L='#E07A3A', l='#E8DCC0',
-                 A='#7A8662', a='#5A6448', g='#8E9A72', P='#6E7A5A', p='#4A5440', B='#5A6448', N='#3E4A3A')
-    torsos = (["..tTTTTt..", ".tTTTTTTt.", "TDDtTTTtTT", "TTlDDTTtTT", "TTtTlDDtTT", "TTtTTTlDDT",
-               "DDlDDDDlDD", "TTtTTTTtlT", "uuuuuuuulu", ".uu....uu."],
-              ["..tTTTT...", ".tTTTTTT..", ".TTtTTtTDD", "TTtTTtTDlT", "TTtTTtDDTT", "TTtTTlDTTT",
-               "DDlDDDDlDD", "TTtTTtTTlT", ".uuuuuuuuu", "..uuuu...."],
-              _torsos()[2])
-    return _make('Bramble', pal, slots, BRAMBLE_HEADS, torsos, extras=bramble_extras, reach=STAFF_REACH, weapon=staff, back_item=mossy_shell,
-                 magic=('#FFFFFF', '#C8F07A', '#86A06A', '#557043'),
-                 height=2, boots=4, front_outline=True)
-
+    """Tortoise sage: a small bald olive head with pale scale spots, heavy lids behind round gold
+    spectacles, a gentle beak smile. Cream belly plate, the hearth-orange sash with bone beads
+    and knotted cords, olive scaly arms; the mossy shell garden on his back."""
+    front = _sym([
+        "............",   # 0
+        "............",   # 1
+        "........oooo",   # 2
+        "......ooHHHH",   # 3
+        ".....oHHPHHH",   # 4
+        ".....oHHHHHH",   # 5
+        "....ohHHHHPH",   # 6
+        "....ohhHHHHH",   # 7
+        "....ohhhhhhh",   # 8
+        "....ohYYYYhh",   # 9  spectacles
+        "....oYLLLLYY",   # 10 heavy lids
+        "....oYcdWcYh",   # 11
+        "....ohYYYYhh",   # 12
+        "....ohxhmhhh",   # 13 smile corners
+        "....okhhhmmm",   # 14 beak
+        ".....okhhhhh",   # 15
+        "......okkkkk",   # 16
+    ])
+    pal = {'H': '#A4B47A', 'h': '#849462', 'k': '#5E6A44', 'P': '#C4D49A', 'L': '#6E7A4E', 'Y': '#E8B04B',
+           'c': '#DCEEE4', 'd': '#2B2230', 'W': '#FFFFFF', 'x': '#D0A878', 'm': '#4A5436',
+           's': '#6E7A4E', 'l': '#E8B04B',      # blinking: the lids close, the rims stay
+           'E': '#2B2230', 'e': '#2B2230', 'w': '#FFFFFF', 'b': '#5E6A44',
+           # outfit: belly plate, sash, beads, cords, shell rim
+           'Q': '#E6D69C', 'q': '#B8A86E', 'O': '#F28A3A', 'r': '#C25A22', 'B': '#F6EEDA',
+           'S': '#7A6440', 'T': '#849462', 't': '#5E6A44', 'u': '#4A5436'}
+    remap = str.maketrans({'s': 'h', 'f': 'P', 'g': 'Y', 'E': 'd'})
+    _, bside, bback = BRAMBLE_HEADS
+    side = [r.translate(remap) for r in bside]
+    back = [r.translate(remap) for r in bback]
+    slots = dict(A='#849462', a='#5E6A44', g='#A4B47A', P='#748458', p='#5E6A44', B='#5E6A44', N='#3E4A30')
+    torso_front = [
+        "hhQQQQQQhh",
+        "SQQQQQOOQS",     # the sash, from his right shoulder to his left hip
+        "SQqQQOBqQS",     # bone beads
+        "SQQQOOQQQS",
+        "SqQOBqQQqS",
+        "SQOOQQQQQS",
+        "SOBqQQqQQS",
+        "SrQQQQQQQS",     # knotted cords
+        "SrQqQQqQQS",
+        ".hh....hh.",
+    ]
+    torso_side = [
+        "..hhhhh...",
+        ".ThhhhhQQ.",
+        ".TTThOOQQQ",
+        "TTTTOBQQQQ",
+        "TTTOOQQqQQ",
+        "TTOBQQQQQQ",
+        "TOOTQQqQQQ",
+        "TrTTQQQQQQ",
+        ".rTTTQQQQ.",
+        "..hhhh....",
+    ]
+    torso_back = _torsos()[2]
+    return _char('Bramble', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
+                 extras=bramble_extras, reach=STAFF_REACH, weapon=staff, back_item=mossy_shell,
+                 magic=('#FFFFFF', '#C8F07A', '#86A06A', '#557043'), height=2, boots=4)
 
 def _coralie():
-    pal = {'H': '#F6B0A8', 'h': '#E8807A', 'j': '#B85A5A', 's': '#8EC8C0', 'k': '#6EA8A0', 'x': '#E8A08C',
-           'E': '#3FA7A0', 'e': '#1E6A66', 'b': '#B85A5A', 'F': '#3FA7A0', 'c': '#E8807A', 'P': '#F4EEE0'}
-    # coral curls, fin ears, a coral circlet
-    heads = _heads([(2, 9, "oFo"), (2, 10, "oFFo"), (19, 10, "oFFo"), (20, 9, "oFo"),
-                    (9, 2, "cPc")],
-                   [(0, 12, "hHj"), (0, 13, "hj")], [(2, 12, "hjhhjhhjhhjh"), (3, 13, "hjjhjjhjjh")],
-                   side_edits=[(6, 8, "F")])
-    slots = dict(T='#3B6B5A', t='#2A4E42', u='#1E3A30', D='#C8D8C8', L='#F4EEE0', l='#BFE3E0',
-                 A='#8EC8C0', a='#6EA8A0', g='#8EC8C0', P='#8EC8C0', p='#6EA8A0', B='#8EC8C0', N='#5E9890')
-    f, sd, b = _torsos()
-    net = ["..DTDTDT..", ".DTDTDTDT.", "DTDtTTtDTD"]
-    pearls = "LlLlLlLlLl"                                        # pearl belt
-    torsos = tuple(net + t[3:6] + [pearls] + t[7:] for t in (f, sd, b))
-    return _make('Coralie', pal, slots, heads, torsos, extras=coralie_extras, fore='#8EC8C0', reach=6, spell=water_bolt, weapon=coral_wand, back_item=mist_tank,
-                 magic=('#FFFFFF', '#BFE3E0', '#7FC8E8', '#3FA7A0'))
-
+    """Mer girl on land: a big mop of coral-pink curls under a coral circlet with a pearl, teal
+    fin-ears, big teal eyes, freckles like tiny scales, a wide smile. Kelp-green tunic, a cream
+    net shawl, a sea-glass necklace, a pearl belt; teal arms, barefoot."""
+    front = _sym([
+        "......oo.ooo",   # 0
+        "....oCHjoCHh",   # 1  curls: round clumps, lit top-left
+        "...oCHhjCHhj",   # 2
+        "..oHhjCHhjCH",   # 3
+        "..oCHjHhjCHh",   # 4
+        ".ohHhjRRRRRM",   # 5  coral circlet, a pearl in the middle
+        ".oHhHhHsssss",   # 6
+        ".ohHhHssssss",   # 7
+        "oFohHsbbssss",   # 8  fin-ears; soft brows
+        "oFFohsssssss",   # 9
+        "oFfohslllsss",   # 10
+        "oFFohsWEEdss",   # 11 big teal eyes
+        ".oFohsEEEess",   # 12
+        "..oohcxssmss",   # 13 scale freckle, blush, smile corners
+        "..oHhoksssmm",   # 14 smile
+        "..oHhHokssss",   # 15 curls down to the shoulders
+        "..oHhHHooooo",   # 16
+        "...oHhHo....",   # 17
+        "....ooo.....",   # 18
+    ])
+    pal = {'H': '#F59288', 'h': '#D2605E', 'j': '#9A3E48', 'C': '#FFC8BC', 'R': '#E8505E', 'M': '#FFFFFF',
+           'F': '#6ED4C8', 'f': '#2E9A94', 's': '#F2CDB2', 'k': '#D8A28A', 'x': '#F0A0A0', 'c': '#5EC0B4',
+           'b': '#C25A58', 'l': '#2B2230', 'W': '#FFFFFF', 'E': '#2EA6B0', 'e': '#16646C', 'd': '#16484C',
+           'w': '#FFFFFF', 'm': '#A0404A',
+           # outfit: kelp tunic, net shawl, sea-glass, pearls
+           'T': '#3E8E6A', 't': '#2A6A50', 'u': '#1E4A3A', 'N': '#F6F0E0', 'n': '#B8D0C4',
+           'a': '#7FE8DC', 'A': '#4FB8EC', 'Y': '#D8D0E4'}
+    side = rpg._female_head(rpg.HEAD_SIDE, [(0, 12, "hHh"), (0, 13, "Hhj"), (0, 14, "hHj"), (1, 15, "hj")])
+    side = rpg._edit_rows(side, [(2, 2, "HC"), (6, 1, "C"), (3, 4, "C"), (9, 4, "RRRRRR"), (15, 4, "M"),
+                                 (5, 8, "FF"), (4, 9, "FfF"), (5, 10, "Ff"), (11, 12, "c"), (14, 12, "m")])
+    back = rpg._female_head(rpg.HEAD_BACK, [(1, 12, "hHhHhHhHhHhHhH"), (1, 13, "HhjHhjHhjHhjHh"),
+                                            (2, 14, "hHhHhjhHhHhj"), (3, 15, "jhHjhHjhHj")])
+    back = rpg._edit_rows(back, [(2, 2, "C"), (6, 1, "CC"), (11, 3, "C"), (4, 5, "C"), (12, 6, "C"),
+                                 (0, 8, "F"), (0, 9, "f"), (15, 8, "F"), (15, 9, "f")])
+    slots = dict(A='#7FC4BA', a='#5EA49A', g='#8ED0C6', P='#7FC4BA', p='#5EA49A', B='#8ED0C6', N='#5EA49A')
+    torso_front = [
+        "nNnNnNnNnN",     # net shawl over the shoulders
+        "NnNaTTaNnN",     # sea-glass necklace
+        "nNTTaATTNn",
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+        "MYMYMYMYMY",     # pearl belt
+        "TTtTTTTtTT",
+        "tTtTtTtTtT",     # scalloped kelp hem
+        ".TT....TT.",
+    ]
+    torso_side = [
+        "..nNnNn...",
+        ".NnNnNnNa.",
+        ".nNnNnNTTa",
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+        "MYMYMYMYMY",
+        "TTtTTTTtTT",
+        "tTtTtTtTtT",
+        "..TTTT....",
+    ]
+    torso_back = [
+        "nNnNnNnNnN",
+        "NnNnNnNnNn",
+        "nNnNnNnNnN",
+        "TnTnTnTnTT",
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+        "MYMYMYMYMY",
+        "TTtTTTTtTT",
+        "tTtTtTtTtT",
+        ".TT....TT.",
+    ]
+    return _char('Coralie', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
+                 extras=coralie_extras, fore=None, reach=6, spell=water_bolt, weapon=coral_wand,
+                 back_item=mist_tank, magic=('#FFFFFF', '#BFE3E0', '#7FC8E8', '#3FA7A0'))
 
 def _thorga():
-    pal = {'H': '#3A3A44', 'h': '#1E1E24', 'j': '#141418', 'b': '#141418', 's': '#7E8E72', 'k': '#5F6E57',
-           'x': '#5F6E57', 'E': '#E8C860', 'e': '#B8942A', 'P': '#3A6EA8', 'w': '#F4EEE0'}
-    # blue war paint across the eyes, two small lower tusks, a braid with bone rings
-    heads = _heads([(7, 10, "PPPP"), (13, 10, "PPPP"), (10, 13, "w"), (13, 13, "w"), (12, 12, "f"),
-                    (12, 13, "f")],
-                   [(0, 12, "hj"), (0, 13, "hj"), (0, 14, "wj"), (0, 15, "hj"), (0, 16, "hj"), (0, 17, "w")],
-                   [(7, 12, "hj"), (7, 13, "hj"), (7, 14, "ww"), (7, 15, "hj"), (7, 16, "hj"), (7, 17, "w")],
-                   side_edits=[(11, 9, "PPP"), (13, 12, "w")])
-    slots = dict(T='#5A3E2A', t='#4A3222', u='#3A2618', D='#E6E8EC', L='#3A2618', l='#B8BEC8',
-                 A='#5A3E2A', a='#4A3222', g='#7E8E72', P='#3A2A1E', p='#2A1E14', B='#E6E8EC', N='#B8BEC8')
-    torsos = _torsos()
-    fur = ["FFFFFFFFFF", "FFfFFFfFFF"]
-    torsos = tuple([fur + t[2:8] + ["FfFFfFFfFF", t[9]] for t in torsos])     # fur-trimmed hem
-    slots.update(F='#E6E8EC', f='#B8BEC8')
-    pal['f'] = '#B8C4A8'                                           # scar through the lip
-    return _make('Thorga', pal, slots, heads, torsos, weapon=frost_axe, offhand=big_shield, boots=4,
-                 fore='#C8D4E0',
-                 height=1)
-
+    """Orc shield-bearer: black hair swept back into one thick braid with bone rings, a band of
+    blue war paint across pale gold eyes, small tusks, a scar through her lip. White wolf-fur
+    mantle over a quilted leather coat, frost-iron buckle, fur-trimmed hem."""
+    front = _sym([
+        "........oooo",   # 0
+        "......oohhhh",   # 1
+        ".....ohHHhhh",   # 2
+        "....ohHhhhHh",   # 3
+        "...ohHhhhhhh",   # 4
+        "...ohhhhhhss",   # 5
+        "...ohhhsssss",   # 6
+        "...ohhssssss",   # 7
+        "...ohsbbbsss",   # 8  heavy brows
+        "..okhspPPPPP",   # 9  the war paint band
+        "..okhPPlllPP",   # 10
+        "..okhPPWEdPP",   # 11 pale gold eyes
+        "...ohsssswss",   # 12 tusks
+        "...okssswmmm",   # 13 mouth
+        "....okkkkkkk",   # 14 square jaw
+        ".....ooooooo",   # 15
+    ], [(13, 12, "f"), (13, 13, "f"), (13, 14, "f"),                       # scar through the lip
+        (19, 9, "ho"), (19, 10, "ho"), (19, 11, "ho"), (18, 12, "hho"), (18, 13, "rro"),  # braid
+        (18, 14, "hho"), (18, 15, "hho"), (18, 16, "rro"), (18, 17, "hho"), (18, 18, "oo")])
+    pal = {'H': '#4A4A5C', 'h': '#26262E', 'j': '#141418', 'r': '#E8DCC0',
+           's': '#8A9C7A', 'k': '#64745A', 'b': '#141418', 'P': '#3A6EA8', 'p': '#5A8ED0',
+           'l': '#141418', 'W': '#FFF4C8', 'E': '#F0C850', 'd': '#7A5A18', 'e': '#7A5A18', 'w': '#F4EEE0',
+           'm': '#3E4A3A', 'f': '#C8D4B4', 'x': '#8A9C7A',
+           # outfit: white wolf fur, brown quilted leather, frost-iron
+           'F': '#F4F6FA', 'G': '#C8CED8', 'c': '#9AA4B4', 'T': '#7A5236', 't': '#56382A', 'u': '#3A2618',
+           'q': '#A07450', 'I': '#9CDCF4', 'i': '#4B7AB0'}
+    side = rpg._female_head(rpg.HEAD_SIDE, [(0, 12, "hj"), (0, 13, "rj"), (0, 14, "hj"), (0, 15, "hj"),
+                                            (0, 16, "rj"), (0, 17, "hj")])
+    side = rpg._edit_rows(side, [(10, 10, "PPPPPP"), (11, 11, "PPP"), (13, 12, "w"), (10, 8, "bbbb")])
+    back = rpg._female_head(rpg.HEAD_BACK, [(7, 12, "hh"), (7, 13, "rr"), (7, 14, "hh"), (7, 15, "hh"),
+                                            (7, 16, "rr"), (7, 17, "hj")])
+    slots = dict(A='#7A5236', a='#56382A', g='#8A9C7A', P='#4A3428', p='#33241C', B='#E6E8EC', N='#9AA4B4')
+    torso_front = [
+        "GFFGFFFFGF",     # the wolf-fur mantle
+        "FFGFFFFGFF",
+        "FGFFGFFGFF",
+        "cFcTqTTcFc",     # quilted leather
+        "TTqTTqTTqT",
+        "TqTTqTTqTT",
+        "uuuuIiuuuu",     # belt, frost-iron buckle
+        "TTqTTqTTqT",
+        "FGFFGFFGFF",     # fur trim
+        ".GG....GG.",
+    ]
+    torso_side = [
+        "GFFGFFF...",
+        "FFGFFFFGF.",
+        "FGFFGFFFGF",
+        "TqTTqTTqTT",
+        "TTqTTqTTqT",
+        "TqTTqTTqTT",
+        "uuuuuuuIiu",
+        "TTqTTqTTqT",
+        "FGFFGFFGFF",
+        "..GGGG....",
+    ]
+    torso_back = [
+        "GFFGFFFFGF",     # the mantle hangs down her back
+        "FFGFFGFFGF",
+        "FGFFFFGFFF",
+        "GFFGFFFFGF",
+        "cFcFFcFFcF",
+        "TcTTcTTcTT",
+        "uuuuuuuuuu",
+        "TTqTTqTTqT",
+        "FGFFGFFGFF",
+        ".GG....GG.",
+    ]
+    return _char('Thorga', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
+                 weapon=frost_axe, offhand=big_shield, boots=4, fore='#C8D8E8', height=1)
 
 def _kara():
-    pal = {'H': '#E0704A', 'h': '#B8442A', 'j': '#7A2A1A', 'b': '#7A2A1A', 's': '#E0A080', 'k': '#C07858',
-           'x': '#D08068', 'E': '#3A8A4A', 'e': '#1E5A2A', 'G': '#D9A15A', 'g': '#BFE3E0', 'R': '#D9A15A'}
-    # brass goggles on the forehead, a braided red beard with brass rings
-    heads = _heads([(7, 3, "HjHjHjHjHjH"), (5, 4, "jH"), (17, 4, "Hj"),
-                    (6, 6, "GgGGGGgGG"), (6, 13, "hhhhhhhhhhhh"), (7, 14, "hjhhRhhjhh"),
-                    (8, 15, "ohhjhhjhho"), (9, 16, "ohRhhjo"), (10, 17, "ohhjo"), (11, 18, "oo")],
-                   [], [], back_edits=[(3, 3, "HjHjHjHjHj")], side_edits=[(3, 3, "HjHjHjHjHj"),
-                                                                           (9, 11, "hhhhhh"), (9, 12, "hhRhhk"), (10, 13, "hhhh"),
-                                       (8, 6, "GGg")])
-    slots = dict(T='#9C2A2A', t='#7A1E1E', u='#5A1414', D='#6E4C30', L='#4A3222', l='#D9A15A',
-                 A='#9C2A2A', a='#7A1E1E', g='#2B2522', P='#4A3C34', p='#33291F', B='#6E7686', N='#4A505C')
-    f, sd, b = _torsos()
-    f = rpg._edit_rows(f, [(3, 4, "lDDl"), (3, 7, "DlDl")])        # riveted apron pockets
-    sd = rpg._edit_rows(sd, [(8, 4, "Dl"), (8, 7, "lD")])
-    return _make('Kara', pal, slots, heads, (f, sd, b), weapon=forge_hammer, height=-2, boots=4,
-                 extras=kara_extras, fore='#2B2522')
-
+    """Dwarf smith: a red crown braid, brass goggles with green lenses pushed up on the forehead,
+    sharp green eyes, a broad nose, ruddy cheeks, a forked red beard with brass rings. Red wool
+    shirt, sleeves rolled to soot-black forearms, a brown leather apron with brass rivets."""
+    front = _sym([
+        "........oooo",   # 0
+        "......ooRrRr",   # 1  the crown braid
+        ".....orRrRrR",   # 2
+        "....orRrRrRr",   # 3
+        "....ohHHhhHh",   # 4
+        "...ohyyyyhhh",   # 5  goggles pushed up: brass rims
+        "..oYyVvvyYYY",   # 6  green lenses, strap and bridge
+        "...ohyyyysss",   # 7
+        "...ohhssssss",   # 8
+        "...ohsbbbsss",   # 9  heavy brows
+        "...ohslllsss",   # 10
+        "..okhsWEdsss",   # 11 sharp green eyes
+        "..okhsxssssn",   # 12 ruddy cheeks, broad nose
+        "...ohZsZZZZZ",   # 13 moustache
+        "...oZZzZZZzZ",   # 14 beard
+        "...ozZZzZZzZ",   # 15
+        "....ozZzYZo.",   # 16 forked, brass rings
+        ".....ozZYo..",   # 17
+        "......ozzo..",   # 18
+        ".......oo...",   # 19
+    ])
+    pal = {'R': '#F08A5A', 'r': '#C04A2C', 'H': '#E8784E', 'h': '#B8442A', 'j': '#7A2A1A',
+           'Y': '#E8B04B', 'y': '#A8742A', 'v': '#4ABFA0', 'V': '#D8FFF0',
+           's': '#E8A882', 'k': '#C07858', 'x': '#E8806A', 'n': '#C87858', 'b': '#9A3420',
+           'l': '#2B2230', 'W': '#FFFFFF', 'E': '#3EA860', 'd': '#1E4A2A', 'e': '#1E4A2A', 'w': '#FFFFFF',
+           'Z': '#D85A36', 'z': '#9A3420',
+           # outfit
+           'T': '#C0383A', 't': '#8A2228', 'u': '#5A1418', 'A': '#8A5A3A', 'a': '#6A4228',
+           'P': '#7A4E30', 'p': '#5A3820', 'K': '#2B2522', 'q': '#E8B04B', 'Q': '#FFD66B'}
+    # side and back: her red hair with the crown braid, goggles and the beard
+    side = rpg._edit_rows(rpg.HEAD_SIDE, [(4, 0, "rRrR"), (2, 1, "RrRrRr"), (2, 5, "YYYYYYYYYYYYY"),
+                                          (12, 4, "vV"), (12, 5, "vY"), (9, 11, "hhhhhh"),
+                                          (9, 12, "ZZZZZz"), (10, 13, "zZZz")])
+    side = [r.replace('h', 'h') for r in side]
+    back = rpg._edit_rows(rpg.HEAD_BACK, [(3, 0, "RrRrRrRrRr"), (1, 1, "rRrRrRrRrRrRrR"),
+                                          (0, 5, "YYYYYYYYYYYYYYYY")])
+    slots = dict(A='#C0383A', a='#8A2228', g='#E8A882', P='#4A3C34', p='#33291F', B='#7A8494', N='#4A505C')
+    torso_front = [
+        ".tTTTTTTt.",     # red wool shirt
+        "tTTtPPtTTt",     # apron bib
+        "TTTPqPPPTT",
+        "TTtPPPPPtT",
+        "TTPqPPqPPT",     # riveted pocket
+        "TTPPPPPPPT",
+        "yyYyyyyYyy",     # belt, brass buckle
+        "TPPPPPPPPT",
+        "uPPqPPqPPu",
+        ".PPPpPPPP.",
+    ]
+    torso_side = [
+        "..tTTTT...",
+        ".tTTTTTT..",
+        ".TTtTTTPPP",
+        "TTtTTTTPqP",
+        "TTtTTTTPPP",
+        "TTtTTTPPqP",
+        "yyyyyyyyyY",
+        "TTtTTTPPPP",
+        ".uuuuuPPqP",
+        "..uuuuPPP.",
+    ]
+    torso_back = [
+        ".tTTTTTTt.",
+        "tTTtTTtTTt",
+        "TTtTyyTtTT",     # apron straps crossing
+        "TTtyTTyTtT",
+        "TTyTTTTyTT",
+        "TyTTTTTTyT",
+        "yyyyyyyyyy",
+        "TTtTTTTtTT",
+        "uuuuuuuuuu",
+        ".uu....uu.",
+    ]
+    return _char('Kara', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
+                 weapon=forge_hammer, height=-2, boots=4, extras=kara_extras, fore='#2B2522')
 
 def _ithiel():
     """Elf archivist, hood down (from Arc 7): long straight silver hair parted in the middle and
@@ -787,7 +1026,7 @@ def _ithiel():
         "....ooo.....",   # 18
     ]
     front = [r + r[::-1] for r in half]
-    pal = {'S': '#EEF2F8', 'Q': '#C9D3DC', 'q': '#8C95A3', 's': '#ECE4DE', 'k': '#CDBFB8',
+    pal = {'S': '#F2F4FA', 'Q': '#CCD2E2', 'q': '#9298B8', 'G': '#6E9A4E', 's': '#ECE4DE', 'k': '#CDBFB8',
            'x': '#E8BCB4', 'b': '#9AA4B0', 'l': '#2B2230', 'W': '#FFFFFF', 'E': '#7E98B8', 'd': '#2E3A4C',
            'e': '#4E6680', 'w': '#FFFFFF', 'H': '#EEF2F8', 'h': '#C9D3DC', 'j': '#8C95A3'}
     # side and back: the hero's head in silver, long straight hair, the ear's point showing
@@ -816,17 +1055,17 @@ def _ithiel():
         "...hjhh..hhjh...",
         "....j......j....",
     ]]
-    slots = dict(T='#5E6673', t='#474E59', u='#3B4049', D='#3E5A34', C='#DDE5EE', L='#344A2B',
-                 l='#C9D3DC', A='#5E6673', a='#3B4049', g='#ECE4DE', P='#3B4049', p='#2E3238',
-                 B='#6E4C30', N='#4A3222')
+    slots = dict(T='#5A6886', t='#424E6A', u='#323C54', D='#5A8A48', C='#F2F6FA', L='#2E6A4A',
+                 l='#E8C860', A='#5A6886', a='#424E6A', g='#ECE4DE', P='#3A3A4E', p='#2A2A3A',
+                 B='#8A5A3A', N='#5A3A24')
     torso_front = [
-        ".tTTTTTTt.",     # the hood, bunched round the neck
+        ".GGGTTGGG.",     # the hood, bunched round the neck, green lining
         "tTTtDDtTTt",
         "TTTtDCtTTT",     # silver leaf brooch
         "TTtTDDTtTT",
         "TTtTDDTtTT",
         "TTtTDDTtTT",
-        "LLLLlLLLLL",     # moss sash, silver clasp
+        "LLLLYLLLLL",     # green sash, gold clasp
         "TTtTTTTtTT",
         "TTtTTTTtTT",
         "TTtTTTTtTT",
@@ -845,7 +1084,7 @@ def _ithiel():
     ]
     torso_back = [
         "tTTTTTTTTt",     # the hood lying on his back
-        "TtTTTTTTtT",
+        "TtGGGGGGtT",
         "TTtTTTTtTT",
         "TTTtTTtTTT",
         "TTTTttTTTT",
@@ -855,7 +1094,9 @@ def _ithiel():
         "TTtTTTTtTT",
         "TTtTTTTtTT",
     ]
-    return _make('Ithiel', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
+    pal.update({k: v for k, v in slots.items() if k in 'TtuDCL'})
+    pal['Y'] = slots['l']
+    return _char('Ithiel', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
                  extras=ithiel_extras, reach=3, spell=light_rune, weapon=quill, height=3,
                  magic=('#FFFFFF', '#FFF2C0', '#E6F0FF', '#C9D3DC'))
 
