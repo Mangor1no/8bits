@@ -23,6 +23,7 @@ from aura import aura, AURA_RANKS, FRAMES
 import crew
 import npc
 import beasts
+import mossback
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
 LOOKS = ['male', 'female']
@@ -158,7 +159,7 @@ def npc_assets():
     per action (idle, walk, talk), and concepts/npc/<name>.gif (rows: directions, columns: actions).
     Old Mother Oak is one direction (idle, talk) on 96 x 80 frames."""
     people = [(ch.name, npc.NPC_ACTIONS, list(DIRS), (W, H), lambda a, d, ch=ch: npc.frames(ch, a, d), image)
-              for ch in npc.PEOPLE]
+              for ch in npc.PEOPLE + mossback.PEOPLE]
     creatures = [(b.name, b.actions, b.dirs, b.size, lambda a, d, b=b: beasts.frames(b, a, d),
                   lambda cells, b=b: beasts.image(cells, b.size)) for b in beasts.BEASTS]
     for name, actions, dirs, (w, h), fr, img_of in people + creatures:
@@ -178,21 +179,28 @@ def npc_assets():
         _gif(out('concepts', 'npc', f'{slug}.gif'), grid, 40, ms=120, size=(w, h))
 
 
+REGIONS = {
+    'wickhaven': (npc.PEOPLE, [beasts.FLICK_B, beasts.BISCUIT, beasts.SAL_B, beasts.OAK]),
+    'mossback': (mossback.PEOPLE, [beasts.TRUFFLE]),
+}
+
+
 def npc_lineup():
-    """concepts/npc/lineup.png: everyone in Wickhaven facing down, idle frame 1."""
-    ims = [image(npc.frames(ch, 'idle', 'down')[0]) for ch in npc.PEOPLE]
-    ims += [beasts.image(beasts.frames(b, 'idle', 'down')[0], b.size) for b in beasts.BEASTS]
-    ims = [im.crop((im.getbbox()[0] - 2, 0, im.getbbox()[2] + 2, im.size[1])) for im in ims]
-    scale, pad = 4, 8
-    wd = sum(i.size[0] for i in ims) * scale + pad * (len(ims) + 1)
-    ht = max(i.size[1] for i in ims) * scale + 2 * pad
-    sheet_im = Image.new('RGBA', (wd, ht), REF_BG)
-    x = pad
-    for im in ims:
-        big = im.resize((im.size[0] * scale, im.size[1] * scale), Image.NEAREST)
-        sheet_im.alpha_composite(big, (x, ht - pad - big.size[1]))
-        x += big.size[0] + pad
-    sheet_im.convert('RGB').save(out('concepts', 'npc', 'lineup.png'))
+    """concepts/npc/lineup-<region>.png: everyone in a region facing down, idle frame 1."""
+    for region, (people, creatures) in REGIONS.items():
+        ims = [image(npc.frames(ch, 'idle', 'down')[0]) for ch in people]
+        ims += [beasts.image(beasts.frames(b, 'idle', 'down')[0], b.size) for b in creatures]
+        ims = [im.crop((im.getbbox()[0] - 2, 0, im.getbbox()[2] + 2, im.size[1])) for im in ims]
+        scale, pad = 4, 8
+        wd = sum(i.size[0] for i in ims) * scale + pad * (len(ims) + 1)
+        ht = max(i.size[1] for i in ims) * scale + 2 * pad
+        sheet_im = Image.new('RGBA', (wd, ht), REF_BG)
+        x = pad
+        for im in ims:
+            big = im.resize((im.size[0] * scale, im.size[1] * scale), Image.NEAREST)
+            sheet_im.alpha_composite(big, (x, ht - pad - big.size[1]))
+            x += big.size[0] + pad
+        sheet_im.convert('RGB').save(out('concepts', 'npc', f'lineup-{region}.png'))
 
 
 if __name__ == '__main__':
