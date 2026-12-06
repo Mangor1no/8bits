@@ -20,7 +20,7 @@
 
 ## Script depth (v0.2)
 
-> **Status:** Arc 1 is written at full depth (v0.2). Arcs 2–9 are still v0.1 (outline-level dialogue) and will be expanded to the same depth.
+> **Status:** Arc 1 is written at full depth with the natural-dialogue pass (v0.3). Arcs 2–9 are still v0.1 (outline-level dialogue) and will be expanded to the same depth.
 
 The story is a main reason to play, so conversations are **long, character-driven and worth reading**. Bubbles stay short (it's a phone); scenes get longer and there are more of them.
 
@@ -67,6 +67,39 @@ Optional conversations between Lio and companions, found in the **Campfire** men
 - `[SYSTEM]` lines are UI moments (unlocks, rank-ups, Trust changes).
 - `*BOOK:*` text is the Unwritten Book. It never speaks aloud; its words **write themselves** across the screen.
 
+## Dialogue style: natural and fun
+
+People should sound like **people**, not like a fantasy novel. Read every line out loud: if nobody would actually say it, rewrite it.
+
+**Do**
+- **Contractions and casual speech.** "I'm gonna," "wait, what?", "okay, so," "nope."
+- **Interrupt and overlap.** People cut each other off (`—`), trail off (`…`), talk over each other.
+- **React before answering.** "Huh?" "Wait." "Oh no." People rarely answer the question they were asked straight away.
+- **Let jokes come from character.** Wren is funny because she's prickly, Flick because he's dramatic, Mae because she's deadpan, Lio because he panics.
+- **Subtext over speeches.** Characters dodge, change the subject, make a joke instead of saying the feeling. The player gets it.
+- **Callbacks and running gags** (see below). A joke that comes back three times is funnier the third time.
+- **Short exchanges.** Ping-pong beats monologues. If one character talks for more than 3 bubbles in a row, break it up with a reaction.
+
+**Don't**
+- No fortune-cookie lines ("Scared people are careful. Careful people come home."). **Max one sincere, quotable line per scene**, and it should land because everything around it is casual.
+- No characters explaining their own feelings in full sentences ("I feel sad because…").
+- No exposition two characters already both know ("As you know, our town has a statue…").
+- No formal words in casual mouths: kids say "weird," not "peculiar."
+- Don't let everyone be witty. Someone has to be the straight man in each scene.
+
+### Running gags
+
+| Gag | Who | Example |
+|---|---|---|
+| "The lantern is a box" | Flick, to anyone new | "I talk. The lantern's a *box*. Why does nobody get this?" |
+| "Legendary" | Flick, about himself | "The *legendary* flame, thanks." |
+| Lio's cooking is "rustic" | Lio, Mae, Wren | Burnt = "rustic." Very burnt = "extra rustic." |
+| Wren never says thank you | Wren | "Th— …I'm not saying it." |
+| Tripping on the scarf | Lio | Happens at the worst possible moment. |
+| "Weather" | Mayor Hollis | Any sign of doom is "weather." |
+| Flick's nicknames | Flick | Hollis = "Necklace," Rusk = "Mustache," Wren = "Angry," Bramble = "Rock." |
+| Biscuit the dog | Biscuit | Turns up somewhere unexpected every arc. |
+
 ## Companions in the story vs. the system
 
 Companions travel with Lio in the story as soon as they join the scene. Their **passive bonus** activates separately, when that race reaches **Friendly (40 Trust)**. See [`../systems/races-gear-trust.md`](../systems/races-gear-trust.md).
@@ -75,10 +108,10 @@ Companions travel with Lio in the story as soon as they join the scene. Their **
 
 | Character | Voice | Sample |
 |---|---|---|
-| **Lio** | Earnest, kind, a little awkward. Gets braver every arc. Never cruel, even when angry. | "I don't have to be him. I just have to be here." |
-| **Flick** | Sarcastic, quick, secretly sentimental. Deflects with jokes when hurt. | "I'm not bored. I'm *very* bored." |
-| **Wren** | Competitive, blunt, loyal. Admits she's wrong — eventually. | "I had it handled." *(She did not have it handled.)* |
-| **Grandma Mae** | Warm, wry, carries old sadness. | "Eat first. Save the world after." |
+| **Lio** | Earnest, a bit of a rambler when nervous, says "okay okay okay" when panicking. Kind to a fault. Gets braver every arc. | "Okay. Okay okay okay. Is it supposed to be on fire?" |
+| **Flick** | Motor-mouth, dramatic, calls himself legendary, gives everyone nicknames. Goes very quiet when hurt. | "I'm not bored. I'm *very* bored. I'm legendarily bored." |
+| **Wren** | Short sentences, eye-rolls, sarcastic, competitive. Soft underneath and furious when anyone notices. | "I had it handled." *(She did not have it handled.)* |
+| **Grandma Mae** | Deadpan. Never raises her voice. Lands the best jokes and the hardest truths in the same tone. | "Dear, the cake is on fire." |
 | **Mayor Hollis** | Pompous, proud of Aldric, slowly softens. | "This town has one hero, and he's bronze." |
 | **Sage Bramble** | Very slow, very dry. Long pauses (`……`). Wise in a sideways way. | "……You're shorter than he was." |
 | **Coralie** | Dramatic, curious, delighted by everything on land. | "Is that a CART? Do the round things just *go around*?" |
