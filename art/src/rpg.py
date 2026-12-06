@@ -317,7 +317,7 @@ class Pose(dict):
 
 
 DEFAULT = dict(bob=0, lean=0, legs=((0, 0), (0, 0)), swing=0, sword='ready', eyes='open', wave=0,
-               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None)
+               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None, hop=0)
 
 # sword poses: (hand dx, dy from the shoulder, blade step, length) per view
 SWORD_POSES = {
@@ -325,11 +325,15 @@ SWORD_POSES = {
         'ready': ((1, 4), (1, 1), 6), 'carry': ((-1, 4), (-2, 1), 7), 'windup': ((-2, 2), (-2, -1), 7),
         'raised': ((-3, -1), (-1, -1), 8), 'cut1': ((3, -2), (1, -1), 8), 'cut2': ((4, 1), (1, 0), 8),
         'cut3': ((3, 4), (1, 1), 8), 'follow': ((1, 5), (0, 1), 7), 'down': ((1, 4), (1, 2), 7),
+        'r_back': ((3, 0), (1, 0), 7), 'r_raised': ((-3, -1), (-2, -1), 9), 'r_low': ((4, 4), (2, 1), 8),
+        'r_rise': ((5, 1), (1, -1), 8), 'r_high': ((4, -2), (1, -1), 8), 'r_follow': ((5, 1), (1, 0), 7),
     },
     'down': {
         'ready': ((1, 4), (1, 1), 7), 'carry': ((1, 4), (1, 2), 7), 'windup': ((2, 0), (1, -1), 7),
         'raised': ((2, -5), (1, -1), 8), 'cut1': ((3, -1), (1, 0), 8), 'cut2': ((0, 5), (-1, 1), 8),
         'cut3': ((-4, 5), (-1, 0), 8), 'follow': ((-6, 4), (-1, 1), 7), 'down': ((1, 4), (0, 1), 7),
+        'r_back': ((4, -1), (1, 0), 7), 'r_raised': ((2, -5), (1, -1), 8), 'r_low': ((0, 5), (-1, 1), 8),
+        'r_rise': ((-7, 4), (-1, 0), 8), 'r_high': ((-8, 2), (-2, -1), 8), 'r_follow': ((-5, 4), (-1, 1), 7),
     },
 }
 # facing up the swing goes away from the camera: wound back on the left (in view), then across
@@ -338,14 +342,20 @@ SWORD_POSES['up'] = {
     'ready': ((-1, 4), (-1, 1), 7), 'carry': ((-1, 4), (-1, 2), 7), 'down': ((-1, 4), (0, 1), 7),
     'windup': ((-3, 0), (-1, -1), 7), 'raised': ((-3, -2), (-1, -2), 8), 'cut1': ((-1, -3), (1, -2), 5),
     'cut2': ((5, 0), (1, 0), 9), 'cut3': ((8, 2), (1, 1), 8), 'follow': ((9, 4), (1, 2), 7),
+    'r_back': ((-3, 3), (-1, 1), 7), 'r_raised': ((-3, -2), (-1, -2), 8), 'r_low': ((-1, -3), (1, -2), 5),
+    'r_rise': ((5, 0), (1, 0), 9), 'r_high': ((8, 2), (1, 1), 8), 'r_follow': ((9, 4), (1, 2), 7),
 }
-BACK_HIDDEN = ('cut2', 'cut3', 'follow')      # sword in front of the hero: behind the body here
+BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_rise', 'r_high', 'r_follow')
+BEHIND_HEAD = ('cut1', 'r_low')      # sword in front of the hero: behind the body here
 
 # arc sweeps per view: (a0, a1) in screen degrees for each attack phase
 ARCS = {
-    'right': {'start': (-170, -110), 'full': (-150, 10), 'more': (-60, 100), 'fade': (20, 160)},
-    'down':  {'start': (-30, 30), 'full': (-10, 140), 'more': (60, 220), 'fade': (140, 270)},
-    'up':    {'start': (150, 210), 'full': (170, 320), 'more': (240, 400), 'fade': (320, 450)},
+    'right': {'r_low': (30, 110), 'r_rise': (110, -30), 'r_high': (90, -80), 'r_fade': (60, -90),
+              'start': (-170, -110), 'full': (-150, 10), 'more': (-60, 100), 'fade': (20, 160)},
+    'down':  {'r_low': (0, 110), 'r_rise': (10, 200), 'r_high': (20, 230), 'r_fade': (90, 250),
+              'start': (-30, 30), 'full': (-10, 140), 'more': (60, 220), 'fade': (140, 270)},
+    'up':    {'r_low': (200, 260), 'r_rise': (190, 300), 'r_high': (185, 355), 'r_fade': (220, 340),
+              'start': (150, 210), 'full': (170, 320), 'more': (240, 400), 'fade': (320, 450)},
 }
 
 
@@ -417,7 +427,7 @@ def _front(look, rank, p):
             if sword_arm and x == 16 and 18 <= y <= 24 and ch != '.':
                 ch = 'o' if ch not in 'Rrq' else ch
             cells[(GX + x + dx, GY + y + dy)] = pal[ch]
-    if sword_arm and p.sword == 'raised':
+    if sword_arm and p.sword in ('raised', 'r_raised'):
         (hdx, hdy), d, n = SWORD_POSES['down'][p.sword]
         _sword(c, (GX + 17 + hdx, GY + 19 + bob + hdy), d, n)
     c.raw(cells)
@@ -435,7 +445,7 @@ def _front(look, rank, p):
         (hdx, hdy), d, n = SWORD_POSES['down'][p.sword]
         hand = (sh[0] + hdx, sh[1] + hdy)
         arm = _limb(sh, hand, sleeve, _darken(sleeve), end='hand', end_col=hand_col)
-        if p.sword == 'raised':
+        if p.sword in ('raised', 'r_raised'):
             c.part(arm)
         else:
             c.part(arm)
@@ -516,7 +526,7 @@ def _side(look, rank, p):
     if p.sword in ('ready', 'carry', 'down'):
         hdx += p.swing
     hand = (sh[0] + hdx, sh[1] + hdy)
-    if p.sword in ('windup', 'raised'):
+    if p.sword in ('windup', 'raised', 'r_raised'):
         _sword(c, hand, d, n)               # wound back: behind the body and head
     # torso, scarf, head
     g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
@@ -534,7 +544,7 @@ def _side(look, rank, p):
         arm.update({(sh[0] - 1, sh[1] - 1): s['S'], (sh[0], sh[1] - 1): s['S3'],
                     (sh[0] + 1, sh[1] - 1): s['S'], (sh[0] - 1, sh[1]): s['s2'],
                     (sh[0], sh[1]): s['S'], (sh[0] + 1, sh[1]): s['S'], (sh[0] + 2, sh[1]): s['s2']})
-    if p.sword in ('windup', 'raised'):
+    if p.sword in ('windup', 'raised', 'r_raised'):
         c.part(arm)
     else:
         c.part(arm)
@@ -587,7 +597,7 @@ def _back(look, rank, p):
     if rank != 'Keeper':
         c.part(_grid(LANTERN, pal, ox + 14 + (1 if p.swing < 0 else 0), oy + 23 + bob))
     g(SCARF_BACK, 7, 16 + bob)
-    if p.sword == 'cut1':
+    if p.sword in BEHIND_HEAD:
         _sword(c, hand_s, d, n)                 # blade swinging away, behind the head
     head = HEAD_BACK if look == 'male' else _female_head(HEAD_BACK, HAIR_BACK_F)
     c.part(_grid(head, pal, ox + 4, oy + 1 + bob))
@@ -598,7 +608,7 @@ def _back(look, rank, p):
     if not hidden:
         if p.sword and p.sword not in ('ready', 'carry', 'down'):
             c.part(_limb(sh_l, hand_s, s['A'], s['a'], end='hand', end_col=s['g']))
-        if p.sword != 'cut1':
+        if p.sword not in BEHIND_HEAD:
             if not p.sword:
                 hand_s, d, n = (ox + 5, oy + 23 + bob), (-1, 1), 7
             _sword(c, hand_s, d, n)
@@ -673,10 +683,13 @@ def render(look, rank, direction, p):
         c2 = Canvas(); c2.px = px
         v = 'right' if direction in ('right', 'left') else direction
         a0, a1 = ARCS[v][p.arc]
-        kind = {'start': 'thin', 'full': 'gold', 'more': 'thin', 'fade': 'dots'}[p.arc]
+        kind = {'start': 'thin', 'full': 'gold', 'more': 'thin', 'fade': 'dots', 'r_low': 'thin',
+                'r_rise': 'gold', 'r_high': 'thin', 'r_fade': 'dots'}[p.arc]
         _arc(c2, AX + p.push, AY - 11, 17, 12, a0, a1, kind)
     if p.tint:
         px = _tint(px, p.tint)
+    if p.hop:
+        px = {(x, y - p.hop): col for (x, y), col in px.items()}
     if direction == 'left':
         px = {(2 * AX - 1 - x, y): col for (x, y), col in px.items()}
     out = {}
@@ -708,16 +721,17 @@ def _idle(i):
                 eyes='blink' if i == 8 else 'open', swing=0)
 
 
-def _walk(i, n=6):
-    legs = _walk_legs(i, n, 2, 2)
-    return Pose(bob=[0, 1, 0, 0, 1, 0][i % 6] if n == 6 else 0, legs=legs, swing=legs[1][0] // 1,
-                wave=i, sword='carry')
+# run: 8 frames, two strides. contact (legs apart) > low (body sinks) > passing > airborne
+RUN_LEGS = [((-3, 0), (3, 0)), ((-2, 1), (2, 0)), ((0, 3), (0, 0)), ((3, 2), (-3, 1)),
+            ((3, 0), (-3, 0)), ((2, 0), (-2, 1)), ((0, 0), (0, 3)), ((-3, 1), (3, 2))]
+RUN_BOB = [0, 1, 0, 0, 0, 1, 0, 0]
+RUN_HOP = [0, 0, 0, 1, 0, 0, 0, 1]
 
 
-def _run(i, n=8):
-    legs = _walk_legs(i, n, 3, 3)
-    return Pose(bob=[0, 1, 1, 0, 0, 1, 1, 0][i], legs=legs, swing=legs[1][0], lean=1, wave=i, flow=True,
-                sword='carry')
+def _run(i):
+    legs = RUN_LEGS[i]
+    return Pose(bob=RUN_BOB[i], hop=RUN_HOP[i], legs=legs, swing=legs[1][0], lean=2, wave=i, flow=True,
+                sword='ready')
 
 
 ATTACK_STEPS = [
@@ -732,13 +746,17 @@ def _attack(i):
     return Pose(dict(ATTACK_STEPS[i], wave=i))
 
 
-def _walk_attack(i):
-    step = [1, 2, 4, 5, 6, 7][i]
-    return Pose(dict(_walk(i), **ATTACK_STEPS[step]))
+# run attack (reference sheet): wind back, raise, sweep low, rise through with the gold trail,
+# blade high with the wide arc, follow through as the arc fades, back to running
+RUN_ATTACK_STEPS = [
+    dict(sword='ready'), dict(sword='r_back'), dict(sword='r_raised', bob=0, hop=0),
+    dict(sword='r_low', arc='r_low', bob=1, hop=0), dict(sword='r_rise', arc='r_rise', lean=3),
+    dict(sword='r_high', arc='r_high'), dict(sword='r_follow', arc='r_fade'), dict(sword='ready'),
+]
 
 
 def _run_attack(i):
-    return Pose(dict(_run(i), **ATTACK_STEPS[i]))
+    return Pose(dict(_run(i), **RUN_ATTACK_STEPS[i]))
 
 
 def _hurt(i):
@@ -753,8 +771,8 @@ def _death(i):
                  dict(fall=2, tint='bright'), dict(fall=2, tint='dark'), dict(fall=2)][i])
 
 
-ACTIONS = [('idle', 10, _idle), ('walk', 6, _walk), ('run', 8, _run), ('attack', 8, _attack),
-           ('walk_attack', 6, _walk_attack), ('run_attack', 8, _run_attack), ('hurt', 5, _hurt),
+ACTIONS = [('idle', 10, _idle), ('run', 8, _run), ('attack', 8, _attack), ('run_attack', 8, _run_attack),
+           ('hurt', 5, _hurt),
            ('death', 7, _death)]
 
 

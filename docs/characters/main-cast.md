@@ -51,16 +51,16 @@ Sprites: [`art/src/hero3.py`](../../art/src/hero3.py). Overview: [`art/concepts/
 
 **Sprite sheets** ([`art/src/rpg.py`](../../art/src/rpg.py)). The hero is a **top-down RPG chibi in 4 directions**, laid out like a standard character sheet: for every action there are four rows, **facing down, left, right, up**. Facing down is the approved front sprite ([`hero3.py`](../../art/src/hero3.py)) animated part by part; the side and back views are drawn to match, in every rank outfit (left is right mirrored). One sheet per look and rank in [`art/sprites/hero/`](../../art/sprites/hero/) (`male-wick.png` … `female-keeper.png`): **64 × 56 frames**, transparent, with a soft ground shadow; the ground under the hero is **(32, 46)**, the same anchor as the aura. **The lantern hangs from his belt on the right hip, so both hands are free**: the weapon hand (his left; mirrored in the side view, like every 4-direction sheet) and the off hand for a shield, a bow grip or the second dagger. The lantern shows at the hip facing down and up and is hidden behind his body in the side view; its glow is the engine light either way. He only takes it in hand for lantern skills and for the weak lantern swing he fights with before his first weapon drop. Previews per rank in [`art/concepts/actions/`](../../art/concepts/actions/), animated GIFs (every rank, 4 directions, on the aura) in [`art/concepts/anim/`](../../art/concepts/anim/).
 
+There is **no walk**: the hero always runs, in the field and in battle.
+
 | Rows | Action | Frames | What happens | Suggested ms |
 |---|---|---|---|---|
 | 1–4 | Idle | 10 | Breathes (body sinks 1 px and rises), the scarf end sways, one blink | 140 |
-| 5–8 | Walk | 6 | Steps with a 1 px bob, arms swing, sword carried low | 120 |
-| 9–12 | Run | 8 | Longer strides, higher feet, leaning in, the scarf streams back | 90 |
-| 13–16 | Attack | 8 | Ready → pull back → sword raised → spin slash: a thin white-blue arc opens, a gold crescent follows the blade, the arc runs round the hero and fades → recover | 80 |
-| 17–20 | Walk attack | 6 | The same slash while walking | 90 |
-| 21–24 | Run attack | 8 | The same slash while running | 80 |
-| 25–28 | Hurt | 5 | Knocked back with eyes squeezed shut, then flashes red → bright red → dark red | 100 |
-| 29–32 | Death | 7 | Staggers, sinks to the knees, falls (red flash over 3 frames), lies still | 140 |
+| 5–8 | Run | 8 | Two strides, each contact (legs apart) → low (body sinks) → passing → airborne (body leaves the ground, the shadow stays); leaning in, sword held low, the off arm pumps, the scarf streams back | 90 |
+| 9–12 | Attack | 8 | Ready → pull back → sword raised → spin slash: a thin white-blue arc opens, a gold crescent follows the blade, the arc runs round the hero and fades → recover | 80 |
+| 13–16 | Run attack | 8 | Without breaking stride: sword drawn back → raised → swept low → rises through with a gold trail → held high inside a wide white arc → follow-through as the arc fades in dots → back to running. The arc sits under his feet facing down, in front of him in the side view, over his head facing up | 80 |
+| 17–20 | Hurt | 5 | Knocked back with eyes squeezed shut, then flashes red → bright red → dark red | 100 |
+| 21–24 | Death | 7 | Staggers, sinks to the knees, falls (red flash over 3 frames), lies still | 140 |
 
 The weapon in these sheets is the plain sword. Class weapons and stances ([`hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)) swap in on the same hand positions: weapon hand and free off hand. Facing up, every swing goes away from the camera: the weapon is wound back in view, then passes behind his body, with only the slash arc showing above him. Still to draw: the lantern skill (cast), the signature scarf gag (6–10 frames), and the smaller overworld sprite if the field map uses one.
 

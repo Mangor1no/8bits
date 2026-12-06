@@ -66,10 +66,9 @@
 | Animation | Frames |
 |---|---|
 | Idle (breathing) | 10 |
-| Walk | 6 |
-| Run | 8 |
+| Run (no walk: the hero always runs) | 8 |
 | Attack | 8 |
-| Walk attack / Run attack | 6 / 8 |
+| Run attack | 8 |
 | Hurt (ends in a red flash) | 5 |
 | Death (red flash, then lying) | 7 |
 | Skill / cast | 4–8 (still to draw) |

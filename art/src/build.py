@@ -117,7 +117,7 @@ def _gif(path, grid, n, scale=2, ms=110, bg=REF_BG[:3]):
                   optimize=False)
 
 
-TIMING = {'idle': 140, 'walk': 120, 'run': 90, 'attack': 80, 'walk_attack': 90, 'run_attack': 80,
+TIMING = {'idle': 140, 'run': 90, 'attack': 80, 'run_attack': 80,
           'hurt': 100, 'death': 140}
 
 
