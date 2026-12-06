@@ -323,11 +323,25 @@ def forge_hammer(ch, c, hand, d, n):
 
 
 def quill(ch, c, hand, d, n):
-    """Ithiel's quill: he writes light-runes in the air; the nib glows."""
-    cells, tip, u = _pole(hand, d, 1, 5, '#E6F0FF', '#C9D3DC')
-    cells.update(_head_block(tip, u, 1, 1, '#E6F0FF', '#FFFFFF'))
+    """Ithiel's quill, held like a pen: a white feather sweeping back past his hand, a short
+    gold nib in front that glows when he writes. At rest the feather stands up by his side."""
+    if getattr(ch, 'pose', None) is not None and ch.pose.sword in REST:
+        d = (0, 1)
+    ux, uy = _unit(d)
+    px, py = -uy, ux
+    cells = {}
+    for a2 in range(0, 11):                      # the vane: wide in the middle, a point at the end
+        a = a2 / 2
+        w = 0 if a < 1 else 1 if a < 4 else 0.5
+        for k2 in range(-int(2 * w), int(2 * w) + 1):
+            k = k2 / 2
+            q = (round(hand[0] - ux * a + px * k), round(hand[1] - uy * a + py * k))
+            cells[q] = '#C9D3DC' if k2 < 0 else '#F4F7FA'
+    for a in range(0, 6):                        # the shaft down the middle
+        cells[(round(hand[0] - ux * a), round(hand[1] - uy * a))] = '#9AA4B0' if a else '#E6EEF6'
+    for a in (1, 2, 3):                          # the nib
+        cells[(round(hand[0] + ux * a), round(hand[1] + uy * a))] = '#B8742A' if a < 3 else '#FFD66B'
     c.part(cells)
-    rpg._sparkle(c, tip[0], tip[1])
 
 
 # ---------------------------------------------------------------------------
@@ -598,21 +612,37 @@ def bramble_extras(ch, c, view, ox, oy, p):
 SATCHEL = {'s': '#6E4C30', 'S': '#8E6440', 'k': '#4A3222', 'q': '#E6F0FF', 'b': '#C9D3DC'}
 
 
+ROBE = {'T': '#5E6673', 't': '#474E59', 'u': '#3B4049', 'e': '#DDE5EE'}
+
+
+def _robe_panel(x0, x1, y0, rows, shift, split=None):
+    """The robe below the hips: flares a pixel at the hem and sways with the stride; `split` is
+    the x of the front slit, a dark fold line."""
+    cells = {}
+    for k in range(rows):
+        dx = round(shift * k / rows)
+        last = k == rows - 1
+        a, b = x0 - last + dx, x1 + last + dx
+        for x in range(a, b + 1):
+            cells[(x, y0 + k)] = ('e' if last and (x - a) % 3 == 1 else 'u' if last else
+                                  't' if x in (a, b) or (split is not None and x - dx in (split, split + 1)) else 'T')
+    return {q: ROBE[v] for q, v in cells.items()}
+
+
 def ithiel_extras(ch, c, view, ox, oy, p):
-    """Silver leaf brooch at the throat; leather ink satchel with scrolls and a quill on his left hip."""
+    """The long robe (split at the front so he can stride; silver leaf embroidery on the hem) and
+    the leather ink satchel with scrolls and a quill on his left hip."""
     bag = ["q.q", "SSSS", "SssS", "SssS", "kkkk"]
+    (l0, _), (l1, _) = p.legs
     if view == 'down':
-        for k in range(4):                                       # a thin silver braid each side
-            col = '#E6EEF6' if k % 2 else '#C9D3DC'
-            c.part({(ox + 8, oy + 15 + k): col}, outline=False)
-            c.part({(ox + 15, oy + 15 + k): col}, outline=False)
-        c.part({(ox + 11, oy + 16): '#C9D3DC', (ox + 12, oy + 16): '#E6F0FF', (ox + 12, oy + 17): '#C9D3DC'},
-               outline=False)
+        # drawn on the mirrored canvas: the leg at x 9 (legs[0]) lands on the right panel
+        c.part(_robe_panel(ox + 7, ox + 16, oy + 26, 3, -(l0 + l1) / 2, split=ox + 11))
         _put(c, bag, SATCHEL, ox + 4, oy + 21)
     elif view == 'up':
+        c.part(_robe_panel(ox + 7, ox + 16, oy + 26, 3, 0))
         _put(c, bag, SATCHEL, ox + 16, oy + 21)
     else:
-        c.part({(ox + 16, oy + 16): '#E6F0FF', (ox + 16, oy + 17): '#C9D3DC'}, outline=False)
+        c.part(_robe_panel(ox + 7, ox + 16, oy + 26, 3, (l0 + l1) / 2))
 
 
 TANK_HOSE = {'b': '#B8742A', 'm': '#E6F6F4', 'M': '#FFFFFF'}
@@ -649,9 +679,6 @@ def kara_extras(ch, c, view, ox, oy, p):
 
 
 # custom heads (interior only; the outline is added)
-ITHIEL_HEADS = (['..........jhhj..........', '........jhhHHhhj........', '......jhhHHHHHhhhj......', '.....jhHHHhhhhhhhhj.....', '....jhHHhhhhhhhhhhhj....', '....hHhjjjjjjjjjjhhj....', '....hHhQSSQSSQSSQhhj....', '....hHhSSQssssQSShhj....', '....hHhSsbbssbbsShhj....', '....hhhSsEesseEsShhj....', '....hhhSssskksssQhhj....', '....hhhQkssxxsskShhj....', '....jhhSSkssssQSShhj....', '....jhhSSQkkkkQSShhj....', '.....jhQSQSkkSQSQhj.....'],
-                ['......jhhj......', '....jhHHHhhj....', '...jhHHhhhhhj...', '..jhHhhhhhhhhj..', '..hHhhhhjjjjhhj.', '..hHhhhjQSSSjj..', '..hHhhjQSsssss..', '..hhhhjSsbbsss..', '..hhhhjSssEess..', '..hhhjjSssssks..', '..hhhjQSsssxs...', '..jhhjSSkssss...', '...jhjSQkkk.....', '....jjSQS.......'],
-                ['......jhhj......', '....jhHHHhhj....', '...jhHHhhhhhj...', '..jhHhhhhhhhhj..', '..hHhhhhhhhhhhj.', '..hHhhhhhhhhhhj.', '..hHhhhhhhhhhhj.', '..hhhhhhhhhhhhj.', '..hhhhhhhhhhhjj.', '..jhhhhhhhhhjjj.', '...jhhhhhhhjjj..', '....jjQSSQjjj...', '.....QSSSSQ.....', '......QSSQ......'])
 BRAMBLE_HEADS = (['........................', '........................', '..........ssss..........', '........ssssssss........', '.......sssssssssk.......', '......ssfsssssfssk......', '......sssssssssskk......', '......gggssssgggkk......', '......gEgfssfgEgkk......', '......gggssssgggkk......', '......sfsssssssfkk......', '......sffffffffffk......', '.......sskkkkkkkk.......', '........kkkfkkkk........', '.........kfkkfk.........'],
                  ['................', '................', '.....ssss.......', '...ssssssss.....', '..sssfsssssss...', '..sssssssssssk..', '..ssfssssggggk..', '..ssssssgEEgsss.', '..sfsssssgggssss', '..ssssssssffffff', '...kssssssskkkk.', '....kkkkkkkk....', '.....kfkkfk.....', '......kkkk......'],
                  ['................', '................', '......ssss......', '....ssssssss....', '...sssssssssk...', '..sssssssssskk..', '..ssssssssssskk.', '..sssfssssfsskk.', '..ssssssssssskk.', '..ssssssssssskk.', '...sssssssssskk.', '....kkkkkkkkkk..', '.....kfkkfkkk...', '......kkkkkk....'])
@@ -735,24 +762,102 @@ def _kara():
 
 
 def _ithiel():
-    pal = {'H': '#7A8290', 'h': '#5E6673', 'j': '#3B4049', 'b': '#8C95A3', 's': '#E6E2DE', 'k': '#C8C2BE',
-           'x': '#D8D0CC', 'E': '#A8B0BA', 'e': '#6E7680', 'S': '#E6EEF6', 'Q': '#C9D3DC'}
-    # grey hood over long silver hair (a strand down each side), pointed ears hidden by the hood
-    heads = _heads([(5, 9, "SQ"), (5, 10, "SQ"), (5, 11, "SQ"), (5, 12, "SQ"), (5, 13, "SQ"),
-                    (17, 9, "QS"), (17, 10, "QS"), (17, 11, "QS"), (17, 12, "QS"), (17, 13, "QS")],
-                   [(1, 12, "QS"), (1, 13, "QS"), (1, 14, "QS")], [(4, 12, "QSSQQSSQ"), (5, 13, "QSQQSQ")])
-    slots = dict(T='#5E6673', t='#3B4049', u='#2E3238', D='#344A2B', C='#C9D3DC', L='#6E4C30',
-                 l='#C9D3DC', A='#5E6673', a='#3B4049', g='#E6E2DE', P='#5E6673', p='#3B4049',
-                 B='#4A3222', N='#2E1E14')
-    pal['x'] = '#B8A0A0'
-    f, sd, b = _torsos()
-    hem = "uQuuQuuQuQ"
-    torsos = (f[:8] + [hem, f[9]], sd[:8] + [hem, sd[9]], b[:8] + [hem, b[9]])
-    hf, hs, hb = ITHIEL_HEADS
-    hf = _edit(hf, [(2, 7, "k"), (2, 8, "sk"), (20, 8, "ks"), (21, 7, "k")])
-    return _make('Ithiel', pal, slots, (hf, hs, hb), torsos, extras=ithiel_extras, reach=6, spell=light_rune, weapon=quill, height=3, front_outline=True,
+    """Elf archivist, hood down (from Arc 7): long straight silver hair parted in the middle and
+    falling past the shoulders, long pointed ears, a calm face with pale blue-grey eyes. Long grey
+    robe over a moss-green tunic, the hood bunched round his neck, a silver leaf brooch."""
+    half = [
+        "........oooo",   # 0
+        "......ooSSSS",   # 1
+        ".....oSSSSQQ",   # 2
+        "....oSSQQQQq",   # 3  centre parting
+        "....oSQQQQQq",   # 4
+        "...oSQQQQQqs",   # 5
+        "...oSQQQQqss",   # 6
+        "o..oSQQQqsss",   # 7  ear tip
+        "oo.oSQQqsbbs",   # 8  brows
+        "okooSQqsssss",   # 9
+        "okkoSQqsllls",   # 10 lashes
+        ".okoSQqsWEds",   # 11 eyes (two rows: catch-light, then the pale iris)
+        "..ooSQQsEEds",   # 12
+        "...oSQqsxsss",   # 13 blush; a thin braid down the inside of each lock
+        "...oSQQoksss",   # 14 jaw
+        "...oSQqqoooo",   # 15 chin
+        "...oSQQo....",   # 16 hair over the shoulders
+        "...oSQqo....",   # 17
+        "....ooo.....",   # 18
+    ]
+    front = [r + r[::-1] for r in half]
+    pal = {'S': '#EEF2F8', 'Q': '#C9D3DC', 'q': '#8C95A3', 's': '#ECE4DE', 'k': '#CDBFB8',
+           'x': '#E8BCB4', 'b': '#9AA4B0', 'l': '#2B2230', 'W': '#FFFFFF', 'E': '#7E98B8', 'd': '#2E3A4C',
+           'e': '#4E6680', 'w': '#FFFFFF', 'H': '#EEF2F8', 'h': '#C9D3DC', 'j': '#8C95A3'}
+    # side and back: the hero's head in silver, long straight hair, the ear's point showing
+    side = rpg._female_head(rpg.HEAD_SIDE, [(0, 12, "hhj"), (0, 13, "hhj"), (0, 14, "hhj"), (0, 15, "hhj"),
+                                            (0, 16, "hj"), (0, 17, "hj")])
+    side = rpg._edit_rows(side, [(3, 3, "o"), (3, 4, "oso"), (3, 5, "osso"), (4, 6, "osso"), (5, 7, "osks"),
+                                 (6, 8, "okss"), (7, 9, "oks"), (7, 10, "ok")])
+    back = [r + ".." for r in [               # straight silver hair to the shoulder blades
+        "......HHHH......",
+        "....hHHHHHHh....",
+        "..hhHHHhhHHHhh..",
+        ".hhHHhhhhhhHHhh.",
+        ".hhHhhhhhhhhHhh.",
+        "shhHhhjhhjhhHhhs",   # the ear tips poke through
+        "shhHhhjhhjhhhHhs",
+        "khhhhjhhhhjhhhhk",
+        "khhhhjhhhhjhhhhk",
+        ".hhhhjhhhhjhhhh.",
+        ".hhhjhhhhhhjhhh.",
+        ".hhhjhhhhhhjhhh.",
+        ".hhhjhhhhhhjhhh.",
+        "..hhjhhhhhhjhh..",
+        "..hhjhhhhhhjhh..",
+        "..hhhjhhhhjhhh..",
+        "...hhjhhhhjhh...",
+        "...hjhh..hhjh...",
+        "....j......j....",
+    ]]
+    slots = dict(T='#5E6673', t='#474E59', u='#3B4049', D='#3E5A34', C='#DDE5EE', L='#344A2B',
+                 l='#C9D3DC', A='#5E6673', a='#3B4049', g='#ECE4DE', P='#3B4049', p='#2E3238',
+                 B='#6E4C30', N='#4A3222')
+    torso_front = [
+        ".tTTTTTTt.",     # the hood, bunched round the neck
+        "tTTtDDtTTt",
+        "TTTtDCtTTT",     # silver leaf brooch
+        "TTtTDDTtTT",
+        "TTtTDDTtTT",
+        "TTtTDDTtTT",
+        "LLLLlLLLLL",     # moss sash, silver clasp
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+    ]
+    torso_side = [
+        "..tTTTTt..",
+        ".tTTTTTTt.",
+        ".TTtTTTtDD",
+        "TTtTTTTtDC",
+        "TTtTTTTtDD",
+        "TTtTTTTtDD",
+        "LLLLLLLLLL",
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+    ]
+    torso_back = [
+        "tTTTTTTTTt",     # the hood lying on his back
+        "TtTTTTTTtT",
+        "TTtTTTTtTT",
+        "TTTtTTtTTT",
+        "TTTTttTTTT",
+        "TTtTTTTtTT",
+        "LLLLLLLLLL",
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+        "TTtTTTTtTT",
+    ]
+    return _make('Ithiel', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
+                 extras=ithiel_extras, reach=3, spell=light_rune, weapon=quill, height=3,
                  magic=('#FFFFFF', '#FFF2C0', '#E6F0FF', '#C9D3DC'))
-
 
 WREN = _wren()
 BRAMBLE, CORALIE, THORGA, KARA, ITHIEL = _bramble(), _coralie(), _thorga(), _kara(), _ithiel()

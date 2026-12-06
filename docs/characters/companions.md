@@ -187,7 +187,9 @@
 
 **Sprite.** 24 × 36 (taller than everyone but Bramble). Ambient: reads while walking and never trips (contrast with Lio); writes floating runes that fade. At Allied: shows Lio how to hold the quill.
 
-**Battle sheet: light rune.** He writes a rune of gold light in the air with the quill (half, then whole), it flashes white and fires as a beam that bursts into an eight-point star with a silver ring, then scatters silver shards.
+**Battle sheet.** Hood down (as from Arc 7): long straight silver hair parted in the middle and falling past his shoulders, long pointed ears through the hair, calm pale blue-grey eyes. Ankle-length grey robe split at the front and swaying with his stride, silver leaf stitching on the hem, the hood bunched round his neck, a moss-green tunic and sash, the silver leaf brooch. The quill is a real feather held like a pen, gold nib forward; at rest he holds it upright.
+
+**Light rune.** He writes a rune of gold light in the air with the quill (half, then whole), it flashes white and fires as a beam that bursts into an eight-point star with a silver ring, then scatters silver shards.
 
 **Evolution.**
 - Arc 3 cameo: **hood up**, face in shadow, only the silver hair visible. No name.
