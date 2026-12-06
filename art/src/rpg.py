@@ -239,7 +239,7 @@ def _limb(p0, p1, light, dark, w=2, end=None, end_col=None):
     return cells
 
 
-def _sword(c, hand, d, length):
+def _sword(c, hand, d, length, guard_w=1):
     """Sword in the hand pointing along pixel step d: one straight line from pommel to tip, so
     the hilt always lines up with the blade at every angle. Outlined so it reads on any ground."""
     dx, dy = d
@@ -260,8 +260,9 @@ def _sword(c, hand, d, length):
     # cross guard square to the blade
     gx, gy = guard
     px, py = int(round(-uy)), int(round(ux))
-    for k in (-1, 1):
-        cells[(gx + px * k, gy + py * k)] = SWORD['G']
+    for k in range(-guard_w, guard_w + 1):
+        if k:
+            cells[(gx + px * k, gy + py * k)] = SWORD['G'] if abs(k) < guard_w or guard_w == 1 else SWORD['n']
     cells[guard] = SWORD['G']
     cells[grip] = SWORD['n']
     cells[pommel] = SWORD['G']
@@ -344,9 +345,10 @@ SWORD_POSES['up'] = {
     'r_back': ((-3, 3), (-2, 1), 8), 'r_raised': ((-4, 0), (-2, -1), 8), 'r_low': ((-1, -4), (1, -1), 5),
     'r_rise': ((8, -3), (1, -1), 8), 'r_high': ((10, 1), (1, 1), 8), 'r_follow': ((10, 2), (1, 0), 8),
 }
+SWORD_POSES['down']['ready'] = ((1, 4), (1, 1), 8)
 for _v, _rest in SWORD_POSES.items():
     _h, _d, _n = _rest['ready']
-    SWORD_POSES[_v]['run'] = (_h, (0, 1) if abs(_d[0]) == abs(_d[1]) and False else
+    SWORD_POSES[_v]['run'] = (_h, _d, _n) if _v == 'down' else (_h, (0, 1) if abs(_d[0]) == abs(_d[1]) and False else
                               ((1, 2) if _d[0] > 0 else (-1, 2)), _n)
 BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_rise', 'r_high', 'r_follow')  # arm reaches away: behind the body
 BEHIND_HEAD = ('cut1', 'r_low')      # arm up in view, blade away behind the head
@@ -480,7 +482,7 @@ def _front(look, rank, p):
         d = _tilted(d, -_blade_tilt(p))
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('raised', 'r_raised'):
-        _sword(c, hand, d, n)
+        _sword(c, hand, d, n, guard_w=2)
     c.raw(cells)
     # the lantern on the right hip (viewer's left), swaying a little as he moves
     c.part(_grid(LANTERN, pal, GX + 7 - sw, GY + 23 + bob))
@@ -493,7 +495,7 @@ def _front(look, rank, p):
     c.part(_arm3(osh, ohand, sleeve, hand_col, -1))
     c.part(_arm3(sh, hand, sleeve, hand_col, 1))
     if p.sword not in ('raised', 'r_raised'):
-        _sword(c, hand, d, n)
+        _sword(c, hand, d, n, guard_w=2)
     return c
 
 
