@@ -1,1 +1,7 @@
 # 8bits
+
+Design docs for **Keeper of the Light** (working title): a pixel-art, fully offline idle RPG for iOS.
+
+- [Project overview](docs/overview.md)
+- [Story bible](docs/story-bible.md)
+- [Races, gear and Trust](docs/systems/races-gear-trust.md)
