@@ -231,6 +231,8 @@ Requirements are set so an on-pace hero can use a weapon **of their level at abo
 Requirement (item level L) ≈ 0.95 × projected primary at L
 ```
 
+The Knight's sword (STR) and the Artificer's crossbow (DEX) scale with the class's **secondary**, so they use the secondary curve instead (see [`items.md`](items.md#requirements-soft)).
+
 Second-class weapons use the second class's primary, so a split pair will run them at reduced strength until gear catches up. That is the intended cost of a split build.
 
 ---

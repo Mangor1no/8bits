@@ -9,5 +9,6 @@ Design docs for **Keeper of the Light** (working title): a pixel-art, fully offl
 - [Hero builds: classes and skill tree](docs/systems/hero-builds.md)
 - [Class paths: full skill branches](docs/systems/class-paths.md)
 - [Progression: level, XP, attribute growth](docs/systems/progression.md)
+- [Hero items](docs/systems/items.md)
 - [Script](docs/script/README.md)
 - [Characters and art direction](docs/characters/README.md)

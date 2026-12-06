@@ -447,7 +447,7 @@ Small light spirits that orbit Lio and attack on their own. 3 slots; each Wisp h
 
 ## 9. Gear for builds
 
-Race gear rules stay as in [`races-gear-trust.md`](races-gear-trust.md). Builds add:
+Race gear rules stay as in [`races-gear-trust.md`](races-gear-trust.md); every item detail is in [`items.md`](items.md). Builds add:
 
 - **Weapon types per class:** sword + shield, two-handed axe/maul, twin daggers, bow, staff, crossbow. Every race makes every weapon type (an Elf bow, an Orc bow, a Dwarf bow...), each with its race bonus and drawback.
 - **Affixes:** Common 0 · Uncommon 1 · Rare 2 · Epic 3 · Legendary 4 · Mythic 4 + a Mythic-only affix. Pool includes class-tagged affixes (+bow damage, +construct limit, +Block...).
@@ -460,19 +460,8 @@ Each save has **two class loadouts** (one per path: weapon, gear, Arts, Lenses, 
 ### Firstlight (Ch 14)
 Kara and Thorga forge **Firstlight** in the shape of Lio's **first class's weapon** (a sword and shield, a maul, twin daggers, a bow, a staff or a crossbow), always with a blue frost-iron core and a gold edge. *"His was heavier."* works for all of them.
 
-### Uniques (examples)
-| Unique | Class | Effect | Where |
-|---|---|---|---|
-| **Hollis's Chain of Office** | Any | +60% gold and XP; you can't crit | Human quest |
-| **Thorga's First Shield** | Knight | Block chance doubled; max 1 attack per second | Orc Allied recipe |
-| **Kara's Practice Hammer** | Breaker | Hits always stun; stuns last twice as long | Dwarf Allied recipe |
-| **Ashfang's Fang** | Assassin | Rend stacks to 8; Rend kills heal 3% HP | Beastkin quest |
-| **Ithiel's Quill-Bow** | Archer | Marking Arrow fires twice | Elf Allied recipe |
-| **Coralie's Lost Circlet** | Mage | +15% chance for Light Arts to cast twice | Merfolk Allied recipe |
-| **Bramble's Spare Staff** | Mage | Wisps use your crit chance and crit damage | Beastkin Allied recipe |
-| **Sal's Barrel Valve** | Artificer | Constructs apply Soak | Saltmere quest |
-| **Old Grumbles' Nightcap** | Any | +30% Vigil earnings; −10% attack speed while exploring | Frostpeak secret |
-| **Aldric's Greatsword, Reforged** | Breaker | +25% damage per Allied companion; can't be equipped with none | Post-game |
+### Uniques (Storied items)
+Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Marking Arrow fires twice). The full list, plus slots, weapon types, armor weights, rarity, affixes, drop sources and upgrading: [`items.md`](items.md).
 
 ---
 

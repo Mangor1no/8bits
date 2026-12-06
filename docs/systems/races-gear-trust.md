@@ -27,7 +27,7 @@ Every item from Lantern Reveal (and other drops) belongs to one of the six races
 
 Rarity tiers still apply on top: Common, Uncommon, Rare, Epic, Legendary, Mythic. Higher rarity raises the bonus more than the drawback.
 
-Random affixes, uniques and crafting at Kara's forge are covered in [`hero-builds.md`](hero-builds.md#8-gear-for-builds).
+Slots, weapon types, armor weights, affixes, Storied items, drop sources and Kara's forge are covered in [`items.md`](items.md).
 
 ### Story locks on gear
 
