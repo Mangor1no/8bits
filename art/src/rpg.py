@@ -167,7 +167,7 @@ TORSO_BACK['Wick'] = TORSO_BACK['default']
 
 # coat tails (Blaze, Beacon, Keeper): side tail hangs behind the legs, back panel over the legs
 COAT_SIDE = ["CCCc", "CCCc", "CCcc", "CCcc", "hhhh"]
-COAT_BACK = ["CCCcCCCcCC", "CCCcCCCcCC", "CCcCCCcCCC", "CCcCCcCCcC", "hhhhhhhhhh"]
+COAT_BACK = ["CCCcCCCcCC", "CCcCCCcCCC", "hhhhhhhhhh"]   # short, so the legs and boots show
 # Keeper's cape, behind everything
 CAPE_SIDE = ["..KK", ".KKk", "KKKk", "KKkk", "KKkk", "KKkk", "KKkk", "Kkkk", "hhhh"]
 CAPE_BACK = ["KKKKKKKKKKKK", "KKKkKKKKkKKK", "KKKkKKKKkKKK", "KKKkKKKKkKKK", "KKkKKKKKKkKK",
