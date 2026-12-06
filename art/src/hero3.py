@@ -346,88 +346,194 @@ def _ranked_parts(look, rank):
         rows = paint(rows, cape, 'under')
         if rank == 'Keeper':
             rows = paint(rows, KEEPER_TRIM)
-    glow_col, glow_a = '#FFC850', 0.45
+    glow_col, glow_a = '#FFB84A', 0.3
     if rank == 'Flickering':
         from px import desat, mix
         keep = set('skxfwWdEe')         # skin and eyes fade less
         pal = {k: (desat(v, 0.25) if k in keep else desat(mix(v, '#5A5470', 0.25), 0.55))
                for k, v in pal.items()}
         pal['o'] = BASE['o']
-        glow_col, glow_a = '#C8A870', 0.25
-    return rows, pal, (4.5, 27, GLOW[rank], glow_col, glow_a)
+        glow_col, glow_a = '#C8A870', 0.15
+    return rows, pal, (4.5, 27, GLOW[rank] + 4, glow_col, glow_a)
 
 
 # ---------------------------------------------------------------------------
-# Rank aura: a pixel ring behind the hero, from Blaze up.
+# Rank aura: a magic circle on the ground under the hero's feet, from Blaze up.
+# The circle is drawn top-down and squashed to an ellipse (ground perspective).
+# Angles: 0 = right, 90 = front (nearest the viewer), 180 = left, 270 = back.
 # ---------------------------------------------------------------------------
 
 import math
 
-AURA_W, AURA_H = 48, 48
-HERO_X, HERO_Y = 12, 8                    # where the 24 x 32 hero sits
-AURA_C = (24.0, 24.5)                     # ring centre (hero's middle)
-AURA_R = 18.5
+AURA_W, AURA_H = 44, 44
+HERO_X, HERO_Y = 10, 4                    # where the 24 x 32 hero sits
+CX, CY = 22, 35                           # circle centre, at the soles
+SQUASH = 7 / 19                           # ground perspective
 
+
+def _sx(u):
+    """Continuous x offset -> pixel column, mirror-symmetric about CX."""
+    return CX + int(math.floor(u)) if u >= 0 else CX - 1 - int(math.floor(-u))
+
+
+def _sy(v):
+    return CY + int(math.floor(v)) if v >= 0 else CY - 1 - int(math.floor(-v))
+
+
+def _pt(r, ang):
+    t = math.radians(ang)
+    return _sx(r * math.cos(t)), _sy(r * SQUASH * math.sin(t))
+
+
+def _quad(rx, ry):
+    """Midpoint ellipse, one quadrant, as (x, y) offsets >= 0."""
+    pts, x, y = [], 0, ry
+    rx2, ry2 = rx * rx, ry * ry
+    d1 = ry2 - rx2 * ry + rx2 / 4
+    dx, dy = 2 * ry2 * x, 2 * rx2 * y
+    while dx < dy:
+        pts.append((x, y))
+        if d1 < 0:
+            x += 1; dx += 2 * ry2; d1 += dx + ry2
+        else:
+            x += 1; y -= 1; dx += 2 * ry2; dy -= 2 * rx2; d1 += dx - dy + ry2
+    d2 = ry2 * (x + 0.5) ** 2 + rx2 * (y - 1) ** 2 - rx2 * ry2
+    while y >= 0:
+        pts.append((x, y))
+        if d2 > 0:
+            y -= 1; dy -= 2 * rx2; d2 += rx2 - dy
+        else:
+            y -= 1; x += 1; dx += 2 * ry2; dy -= 2 * rx2; d2 += dx - dy + rx2
+    return pts
+
+
+def _ring(rx, ry):
+    """Pixels of a ground ellipse with their angle: [(x, y, angle)]."""
+    out = {}
+    for x, y in _quad(rx, ry):
+        for sx in (1, -1):
+            for sy in (1, -1):
+                px = CX + x if sx > 0 else CX - 1 - x
+                py = CY + y if sy > 0 else CY - 1 - y
+                ang = math.degrees(math.atan2(sy * y / max(ry, 1), sx * x / rx)) % 360
+                out[(px, py)] = ang
+    return [(x, y, a) for (x, y), a in out.items()]
+
+
+def _in(a, spans):
+    return any((lo <= a < hi) if lo < hi else (a >= lo or a < hi) for lo, hi in spans)
+
+
+def _line(s, p0, p1, col):
+    (x0, y0), (x1, y1) = p0, p1
+    dx, dy = abs(x1 - x0), -abs(y1 - y0)
+    sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
+    err = dx + dy
+    while True:
+        s.px(x0, y0, col, pid=2)
+        if (x0, y0) == (x1, y1):
+            break
+        e2 = 2 * err
+        if e2 >= dy:
+            err += dy; x0 += sx
+        if e2 <= dx:
+            err += dx; y0 += sy
+
+
+def _stamp(s, x, y, art, pal):
+    """Paint a small pixel shape; art rows are anchored with their last row at y."""
+    h = len(art)
+    w = len(art[0])
+    for j, row in enumerate(art):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                s.px(x - w // 2 + i, y - (h - 1) + j, pal[ch], pid=2)
+
+
+FLAME_BIG = ['.Y.', '.Y.', 'yYy', 'yYy', 'zyz']
+FLAME_MID = ['.Y.', 'yYy', 'zyz']
+FLAME_SMALL = ['Y', 'y']
+SPARKLE = ['.w.', 'wWw', '.w.']
 SIX = ['#FFD45A', '#E07A3A', '#3FA7A0', '#7FC8E8', '#D4502E', '#C9D3DC']
 
 
-def _ring(s, r, color, keep=lambda a, x, y: True):
-    cx, cy = AURA_C
-    for y in range(s.h):
-        for x in range(s.w):
-            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
-            if r - 0.5 <= d < r + 0.5:
-                a = math.degrees(math.atan2(y + 0.5 - cy, x + 0.5 - cx)) % 360
-                c = color(a) if callable(color) else color
-                if c and keep(a, x, y):
-                    s.px(x, y, c, pid=2)
-
-
-def _polar(ang, r):
-    cx, cy = AURA_C
-    t = math.radians(ang)
-    return int(cx + math.cos(t) * r), int(cy + math.sin(t) * r)
-
-
-def _rays(s, r0, spec):
-    """spec: list of (angle, length, color)."""
-    cx, cy = AURA_C
-    for ang, ln, col in spec:
-        t = math.radians(ang)
-        for i in range(ln):
-            rr = r0 + i
-            s.px(int(cx + math.cos(t) * rr), int(cy + math.sin(t) * rr), col, pid=2)
-
-
 def _aura(s, rank):
-    R0 = AURA_R
     if rank == 'Blaze':
-        _ring(s, R0, '#F08A40')
-        _ring(s, R0 - 1, '#FFC880', keep=lambda a, x, y: (x + y) % 2 == 0)
+        # one ring with bright gleams and shards drifting inside it (ref: gleam ring)
+        for x, y, a in _ring(19, 7):
+            gleam = _in(a, [(75, 105), (255, 285), (350, 8), (172, 190)])
+            s.px(x, y, '#FFD27A' if gleam else '#F08A40', pid=2)
+        for x, y, a in _ring(16, 6):
+            if _in(a, [(30, 50), (130, 150), (210, 225), (315, 330)]):
+                s.px(x, y, '#B4542A', pid=2)
+        for r, ang in [(12, 20), (12, 160), (13, 205), (13, 335)]:
+            x, y = _pt(r, ang)
+            s.px(x, y, '#F8B060', pid=2); s.px(x + 1, y - 1, '#FFD27A', pid=2)
     elif rank == 'Torch':
-        _ring(s, R0, '#D4502E')
-        _ring(s, R0 - 1, '#FFA060')
-        for a, d in [(200, 3), (318, 2.5), (160, 2), (25, 3), (115, 2.5), (250, 2)]:
-            x, y = _polar(a, AURA_R + d)
+        # ring with flame tongues licking up from it (ref: flame ring)
+        for x, y, a in _ring(19, 7):
+            s.px(x, y, '#FFC060' if _in(a, [(80, 100), (260, 280)]) else '#E8603A', pid=2)
+        for x, y, a in _ring(18, 6):
+            if _in(a, [(20, 70), (110, 160), (200, 250), (290, 340)]):
+                s.px(x, y, '#A83A28', pid=2)
+        fp = {'Y': '#FFF0A0', 'y': '#FFC040', 'z': '#E8603A'}
+        for ang, art in [(0, FLAME_BIG), (180, FLAME_BIG), (60, FLAME_MID), (120, FLAME_MID),
+                         (90, FLAME_SMALL), (225, FLAME_MID), (315, FLAME_MID), (270, FLAME_SMALL),
+                         (30, FLAME_SMALL), (150, FLAME_SMALL)]:
+            x, y = _pt(19, ang)
+            _stamp(s, x, y - 1, art, fp)
+        for x, y in [(4, 22), (40, 20), (7, 15), (37, 26)]:
             s.px(x, y, '#FFD066', pid=2)
     elif rank == 'Flickering':
-        _ring(s, R0, '#8A7E9A', keep=lambda a, x, y: int(a // 22) % 2 == 0)
+        # the circle breaks apart: dim arcs and falling shards (ref: broken ring)
+        arcs = [(5, 40), (95, 135), (190, 222), (280, 318)]
+        for x, y, a in _ring(19, 7):
+            if _in(a, arcs):
+                end = any(abs((a - e) % 360) < 6 or abs((e - a) % 360) < 6
+                          for lo, hi in arcs for e in (lo, hi))
+                s.px(x, y, '#C0B6D2' if end else '#7E7290', pid=2)
+        for r, ang in [(21, 60), (21, 165), (20, 245), (22, 345)]:
+            x, y = _pt(r, ang)
+            s.px(x, y, '#9C92B0', pid=2); s.px(x + 1, y + 1, '#7E7290', pid=2)
     elif rank == 'Beacon':
-        _ring(s, R0, '#FFD45A')
-        _ring(s, R0 - 1, '#FFF3C4')
-        _rays(s, R0 + 1.5, [(a, 2, '#FFD45A') for a in range(0, 360, 45)])
+        # double ring with rune ticks and four arrow points (ref: rune circle)
+        for x, y, a in _ring(19, 7):
+            s.px(x, y, '#C8962A', pid=2)
+        for x, y, a in _ring(15, 5):
+            s.px(x, y, '#FFD45A', pid=2)
+        for ang in range(15, 360, 30):
+            _line(s, _pt(15.6, ang), _pt(18.4, ang), '#FFE890')
+        for ang in range(0, 360, 30):
+            if ang % 90:
+                x, y = _pt(17, ang)
+                s.px(x, y, '#FFF3C4', pid=2)
+        ap = {'w': '#FFF3C4', 'W': '#FFD45A'}
+        x, y = _pt(19, 0);   _stamp(s, x + 2, y + 1, ['W.', 'wW', 'W.'], ap)
+        x, y = _pt(19, 180); _stamp(s, x - 2, y + 1, ['.W', 'Ww', '.W'], ap)
+        x, y = _pt(19, 90);  _stamp(s, x, y + 2, ['WwW', '.W.'], ap)
+        x, y = _pt(19, 270); _stamp(s, x, y - 1, ['.W.', 'WwW'], ap)
     elif rank == 'Keeper':
-        _ring(s, R0, lambda a: SIX[int(((a + 90) % 360) // 60)])
-        _ring(s, R0 - 1, '#FFF8E0')
-        _rays(s, R0 + 1.5, [(a, 3 if a % 90 == 0 else 2, '#FFD45A') for a in range(0, 360, 45)])
-        for a in (22, 158, 202, 338):
-            x, y = _polar(a, AURA_R + 3)
-            for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
-                s.px(x + dx, y + dy, '#FFFFFF' if (dx, dy) == (0, 0) else '#FFE680', pid=2)
+        # star circle: two rings, a six-point star, one node per Beacon (ref: star seal)
+        for x, y, a in _ring(20, 7):
+            s.px(x, y, '#E6EEF6', pid=2)
+        for x, y, a in _ring(18, 6):
+            s.px(x, y, '#FFD45A', pid=2)
+        for r, ang in [(8, 30), (10, 140), (6, 230), (11, 300), (4, 100), (13, 200)]:
+            x, y = _pt(r, ang)
+            s.px(x, y, '#8A7A4A', pid=2)
+        verts = [_pt(17, 270 + 60 * k) for k in range(6)]
+        for k in range(6):
+            _line(s, verts[k], verts[(k + 2) % 6], '#FFE68A')
+        for k, (x, y) in enumerate(verts):
+            c = SIX[k]
+            for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, -1), (0, 1)]:
+                s.px(x + dx, y + dy, '#FFFFFF' if (dx, dy) == (0, 0) else c, pid=2)
+        for x, y in [(4, 20), (39, 17), (2, 31), (41, 30)]:
+            _stamp(s, x, y + 1, SPARKLE, {'w': '#FFE680', 'W': '#FFFFFF'})
 
 
 def hero_with_aura(look='male', rank='Wick'):
-    """The ranked hero on a 48 x 48 canvas with the rank's aura behind him."""
+    """The ranked hero on a 44 x 44 canvas, standing in the rank's aura circle."""
     from px import Sprite
     rows, pal, (gx, gy, gr, gc, ga) = _ranked_parts(look, rank)
     s = Sprite(AURA_W, AURA_H)
@@ -436,5 +542,6 @@ def hero_with_aura(look='male', rank='Wick'):
         for x, ch in enumerate(row):
             if ch != '.':
                 s.px(x + HERO_X, y + HERO_Y, pal[ch], pid=1)
-    s.add_glow(gx + HERO_X, gy + HERO_Y, gr, gc, ga)
+    # Lantern light is an engine light in game; on a dark sheet a baked glow reads as
+    # a brown smudge, so this canvas carries none.
     return s
