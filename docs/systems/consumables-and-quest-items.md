@@ -154,7 +154,7 @@ Some deliveries change on the way:
 | **Silver Seed** | Key | Old Mother Oak, Ch 2 | Planted at Sylvanreach, Ch 19 | — (the sapling stays in the world) |
 | **Tin of dandelion cakes** | Delivery | Mae, Ch 3 | Bramble, Ch 4 | Empty cake tin |
 | **Aldric's journal** | Key | Shade Sentinel, Ch 3 | Holds the torn pages | — |
-| **Torn journal pages** (16) | Collectible | Hidden everywhere, rare monster drops | Read in the journal; +1 Mastery point each | — |
+| **Torn journal pages** (16) | Collectible | Hidden in the overworld, rare monster drops | Read in the journal; +1 Mastery point each | — |
 | **Wooden toy guard** | Delivery | Shadowed Pip, Ch 6 | Pip | Pip's thank-you drawing |
 | **Gate key** | Key | Mayor Hollis (Human quest) | Reopens Wickhaven's trade gate | Brass gate tag |
 | **The Coral Court's pearls** | Delivery | Fogbound Road (Merfolk quest) | Queen Nerissa | A single pearl |

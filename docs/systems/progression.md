@@ -9,7 +9,7 @@
 |---|---|
 | Story length | About **60 active hours** for all 27 chapters (launch content, Ch 1–15: about 27 h) |
 | Level at story end | **~80** |
-| Level 100 | Reached in the post-game (~40 more active hours: Night+, Rifts, the Vigil). The last level that gives skill and attribute points. |
+| Level 100 | Reached in the post-game (~40 more active hours: Night+, Rifts, the Vigil). The last level that gives Mastery and attribute points. |
 | **No level cap** | Past 100, **Keeper levels** go on forever and give extra stats only (§5). |
 | **No XP cap** | XP is never held back, banked or converted. Players who play more simply level faster. |
 | Fast start | First 3 levels in the first 10 minutes |
@@ -241,4 +241,4 @@ Second-class weapons use the second class's primary, so a split pair will run th
 
 - **Story length: about 60 active hours** (level ~80 at the end). Launch content (Ch 1–15) is about 27 hours.
 - **No XP cap.** No soft level cap, no XP bank. Behind-pace players still get a catch-up bonus.
-- **No level cap.** Past level 100, Keeper levels give bonus stats (no skill or attribute points), so builds stay at two classes per save.
+- **No level cap.** Past level 100, Keeper levels give bonus stats (no Mastery or attribute points), so builds stay at two classes per save.

@@ -136,4 +136,4 @@ Aldric appears in four forms. They should all read as **the same man**: big fram
 - Seen only in Mae's memories and as the freed soul at the end of Arc 9: an old man in a plain brown coat, white beard, the warm face under the statue's idealized one.
 
 ### The Hollow Keeper
-See [`villains-and-bosses.md`](villains-and-bosses.md#the-hollow-keeper).
+See [`villains-and-bosses.md`](villains-and-bosses.md#2-the-hollow-keeper).

@@ -46,7 +46,7 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 
 | Arc | Unlocks |
 |---|---|
-| 1 | Overworld (walk, talk), Wickhaven, **the Vigil** (idle, Ch 3), stats, **Mastery tree** (Hearth), **loot drops**, Hob's smithy (**forging** and **gems**), belt potions; field abilities Light, Vault |
+| 1 | Overworld (walk, talk), Wickhaven, **the Vigil** (idle, Ch 3), stats, **Mastery tree** (Hearth), **loot drops**, Hob's smithy (**forging** and **gems**), **gold and diamonds**, Marlo's Glimmer Cart (Radiant gear, talismans), belt potions; field abilities Light, Vault |
 | 2 | **First class path** (Ch 5), **Light Arts** (skills), **race Trust & quests**, first companion, followers, cooking and brewing, **class item sets**, field ability Grow |
 | 3 | **Lenses** (skill modifiers), field ability Swim |
 | 4 | **Second class path** and **Rekindle** (Ch 12), field ability Push |
@@ -68,7 +68,7 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 - [`story-bible.md`](story-bible.md) — world, races, characters, hidden truth, 9 arcs, ending, Part 2 teaser
 - [`systems/races-gear-trust.md`](systems/races-gear-trust.md) — race gear, Discord/Concord, Trust and race quests, companions
 - [`systems/progression.md`](systems/progression.md) — level and XP curve, level targets per chapter, XP sources, Mastery-point timing, attribute growth
-- [`systems/class-paths.md`](systems/class-paths.md) — full node-by-node skill branches for all six classes
+- [`systems/class-paths.md`](systems/class-paths.md) — full node-by-node Mastery tree branches for all six classes
 - [`systems/items.md`](systems/items.md) — hero items: slots, weapon and armor bases, rarity, affixes, 60 Storied items, drop sources, item level, forging and gems
 - [`systems/item-sets.md`](systems/item-sets.md) — 36 class item sets (6 per class) with 2- and 4-piece bonuses
 - [`systems/drops.md`](systems/drops.md) — every drop chance in one place: kill model, gear drop rates, rarity by monster level, set pieces, gems, eggs, diamonds, expected results per arc

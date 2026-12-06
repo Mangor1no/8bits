@@ -46,6 +46,8 @@ A **play day** in the model is what [`progression.md`](progression.md) assumes: 
 
 **First drop:** the first monster drop of the game is always a Common weapon.
 
+**Scripted boss fights** (the Ch 12 draw, the Ch 18 and Ch 21 losses) count as first clears for drops when the scene ends. They can't be re-fought; they return on Night+.
+
 ---
 
 ## 3. Rarity
@@ -93,7 +95,8 @@ After the rarity roll, the game picks the item:
 | Step | Rule |
 |---|---|
 | **Set piece?** | If the rarity is **Rare or better** and a set can drop here ([`item-sets.md`](item-sets.md)), **15%** of the time it becomes a **set piece** instead. Before Ch 12, 70% of set pieces belong to Lio's first class; after, 85% to his two classes. |
-| **Slot** | All 8 slots equally likely. |
+| **Hero or pet gear** | From Ch 3 (when pets open), **15%** of gear drops are **pet gear** (collar, ribbon or bell, equally likely); the rest is hero gear. Set pieces are always hero gear. |
+| **Slot** | All 8 hero slots equally likely. |
 | **Weapon type** | From Ch 5: **60%** a weapon of one of Lio's classes, 40% any type. Before Ch 5: any type. |
 | **Race** | 60% the region's race, 40% any race Lio has met. Races not met never drop. |
 | **Item level** | The monster's level ([`items.md`](items.md#item-level-ilvl)) |
@@ -123,7 +126,7 @@ After the rarity roll, the game picks the item:
 
 ## 6. Eggs
 
-Rates are fixed by design and **nothing raises them** ([`pets.md`](pets.md#1-eggs)).
+Rates are fixed by design and **nothing raises them** ([`pets.md`](pets.md#1-eggs)). Eggs drop **from Ch 3 on**; the first one is always a Common Cat.
 
 | Egg | Per defeated monster |
 |---|---|

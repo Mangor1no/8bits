@@ -7,7 +7,7 @@ Design docs for **Keeper of the Light** (working title): a pixel-art, fully offl
 - [Races, gear and Trust](docs/systems/races-gear-trust.md)
 - [Overworld: explore, talk, auto-battle](docs/systems/overworld.md)
 - [Hero builds: classes and Mastery tree](docs/systems/hero-builds.md)
-- [Class paths: full skill branches](docs/systems/class-paths.md)
+- [Class paths: full Mastery tree branches](docs/systems/class-paths.md)
 - [Progression: level, XP, attribute growth](docs/systems/progression.md)
 - [Hero items](docs/systems/items.md)
 - [Item sets](docs/systems/item-sets.md)

@@ -322,7 +322,7 @@ Every chance and the rarity table live in **[`drops.md`](drops.md)**. In short:
 |---|---|---|
 | **Hob's smithy** | Wickhaven, Ch 1 | Common–Uncommon gear of races met (restocks daily); Training and Long Night set pieces (missing pieces only, for gold); **forging, enchanting, salvage** (§10) |
 | **Race traders** | Each race's hub, when the race joins | That race's gear, better with **Trust**: Friendly adds Uncommon, Trusted Rare and the race's set pieces (missing pieces only), Devoted one Epic per day. Each trader also sells that race's **Storied items** once Trust is high enough (§9), and at **Allied** its Allied set. |
-| **Kara's forge** | Wickhaven dwarf district, Ch 14 | Forging **past +10** and Night set pieces (post-game, missing pieces only) |
+| **Kara's forge** | The great forge in the Ember Mines from Ch 14; also her forge in Wickhaven's dwarf district once the dwarves move in (Arc 5) | Forging **past +10** and Night set pieces (post-game, missing pieces only) |
 | **Tom's bakery**, **Hollis's museum booth** | Wickhaven | Potions and buns; a few Storied curiosities |
 | **June's shop** | Henderson's farm | **Pet** gear and supplies only (see [`pets.md`](pets.md)) |
 | **Marlo's Glimmer Cart** | Wickhaven market, Ch 1, and the **Shop** tab anywhere | **Radiant gear** for Lio and pets, for **diamonds** only ([`economy.md`](economy.md#3-radiant-gear-the-diamond-shop)) |
@@ -440,7 +440,7 @@ The only set not tied to a class (the 36 class sets are in [`item-sets.md`](item
 
 On paper it's the strongest set in the game, for a hero who walks alone. A Lio who fights with companions gets almost nothing from it.
 
-Its twin, **Aldric's Coat, Mended** (same four slots), drops from **Bottomless Rifts** (post-game): 4 pieces give **+5% all stats per Allied race**. Flavor line: *"That's how he should've worn it."*
+Its twin, **Aldric's Coat, Mended** (same four slots), drops from **Shadow Rifts** (post-game): 4 pieces give **+5% all stats per Allied race**. Flavor line: *"That's how he should've worn it."*
 
 ---
 
@@ -459,6 +459,8 @@ Both happen at **Hob's smithy** in Wickhaven from Ch 1 (forging past +10 needs *
 | **Talismans** | A **Ward Talisman** stops a failure from resetting the item; **Luck Talismans** raise the success rate. Diamonds only, at Marlo's cart ([`economy.md`](economy.md#4-talismans)). |
 | **Forge transfer** | Move an item's forge level onto a new item for the same slot (up to the new item's cap) for 25% of the gold already spent. Always succeeds. |
 | **Dwarf gear** | Forges **30% cheaper** (the Dwarf "cheaper upgrades" bonus) |
+| **Discounts stack** | Dwarf gear, Kara's passive (−20%) and the Forgemaster Capstone (−50%) multiply: at most −72%. They lower gold only, never the odds. |
+| **No undo** | Each attempt is saved the moment it happens; reloading can't take back a failure ([`overworld.md`](overworld.md#8-saving)). |
 
 **Success rate by the level being forged to:**
 
@@ -517,6 +519,7 @@ Gems **drop from defeated monsters** (**2%** per kill; elites 8%; bosses 1 guara
 
 - The gold is paid either way. A broken gem is gone; the socket is left empty and the item is unharmed.
 - **Gem Ward Talismans** make the removal safe (no break). **Steady-Hand Talismans** lower the break chance by 10 points each, up to 3. Diamonds only ([`economy.md`](economy.md#4-talismans)).
+- Saved instantly, like forging: reloading can't bring a broken gem back.
 - Hob: *"Easy going in. Hard coming out."*
 
 ### Salvage

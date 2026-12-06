@@ -211,7 +211,8 @@
 
 > **HOB**: Bring me what they drop. And coin. Coal's not free.
 
-`[SYSTEM]` **Hob's smithy unlocked!** Forge gear to raise its stats. *(Your first forge is free. Pick any item.)*
+`[SYSTEM]` **Hob's smithy unlocked!** Forge gear to raise its stats. Each forge can fail; higher levels are riskier. *(Your first forge is free and can't fail. Pick any item.)*
+`[SYSTEM]` **Marlo's Glimmer Cart** is in the market square: Radiant gear and talismans, for diamonds.
 
 ---
 
@@ -408,6 +409,7 @@
 `[SHOW]` Flick dims. Wren, at the door, heard.
 
 `[SYSTEM]` **The Great Lantern is lit.** · Rank up: **Wick → Spark**
+`[SYSTEM]` **The Vigil unlocked!** The Great Lantern keeps watch from the Keeper's Tower, even while you're away.
 `[SHOW]` The world map opens. At the top: **six Beacon slots**. One glows gold. **Five are dark.**
 `[SYSTEM]` New region: **Mossback Hills**
 

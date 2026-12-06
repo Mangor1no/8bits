@@ -255,7 +255,7 @@ Each class changes Lio's battle stance and attack animation, and his overworld s
 |---|---|
 | Hero level 2–100 | 1 per level (99), plus 3 **attribute** points per level (see §2) |
 | Each Beacon lit | 2 (12) |
-| Each of Aldric's 16 journal pages found in the overworld | 1 (16) |
+| Each of Aldric's 16 journal pages (hidden in the overworld, or a rare monster drop) | 1 (16) |
 | **Total per save** | **127** |
 
 **127 = Hearth 27 + two full class paths 50 + 50.** A player who skips secrets can still master two classes by skimping on Hearth. There is no third path: the tree only allows two.

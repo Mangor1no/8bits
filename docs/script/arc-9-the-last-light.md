@@ -193,7 +193,7 @@
 > **LIO**: Left foot forward.
 
 `[SYSTEM]` **THE END** · *Keeper of the Light*
-`[SYSTEM]` Unlocked: **Night+** difficulty · **Bottomless Rifts** · Title: **Keeper of the Light**
+`[SYSTEM]` Unlocked: **Night+** difficulty · **Shadow Rifts** · Title: **Keeper of the Light**
 `[SYSTEM]` Memory-mode **Aldric** can now bring companions: *"Everyone offered."*
 
 ---

@@ -1,6 +1,6 @@
 # Aldric's Journal — Torn Pages
 
-> Collectibles dropped by monsters (rare) and given as chapter rewards.
+> Collectibles hidden in the overworld (many behind later field abilities), and now and then a rare monster drop.
 > Collected pages are kept in the **Journal** menu.
 
 ## Rules

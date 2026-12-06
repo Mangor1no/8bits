@@ -73,7 +73,7 @@ New characters are spread over Arcs 1–4 so no arc is crowded. Every companion 
 
 | Arc | Introduced |
 |---|---|
-| 1 | Lio, Grandma Mae, Flick, **Wren**, Mayor Hollis, Farmer Henderson & Biscuit (boss: Old Mother Oak) |
+| 1 | Lio, Grandma Mae, Flick, **Wren**, Mayor Hollis, Farmer Henderson & Biscuit, Hob the smith (boss: Old Mother Oak) |
 | 2 | **Sage Bramble**, Chief Ashfang, Pip; village: Captain Rusk, Baker Tom |
 | 3 | **Coralie**, Sal, Harbormaster Dunn, Teacher Maris, Queen Nerissa; silent cameo: **Ithiel** |
 | 4 | **Thorga**, Elder Varka, the old orc runner; first meeting: **Kara** |

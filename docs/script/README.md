@@ -47,6 +47,7 @@
 | **Story scene** | Chapter opening / closing | **6–14 bubbles** | Yes |
 | **Stage moment** | Stage 5 | **≤ 8 bubbles**, mostly visual | Yes |
 | **Battle banter** | Stages 3 and 7 | **1–3 bubbles** | No |
+| **Tutorial beat** | Only where a system first appears (e.g. Ch 1 Stages 1–2: first fight, first drop) | **≤ 6 bubbles** | Yes |
 | **Boss** | Before / after | **2–4** before, **4–8** after | Yes |
 | **Campfire Talk** (optional) | Unlocked by chapter or Trust | **8–14 bubbles** | Player chooses |
 | **Village chat** | Tap an NPC | **1–3 bubbles** | No |
@@ -57,7 +58,7 @@ Target: **about 2 minutes of required reading per chapter.** Optional Campfire T
 
 ### Campfire Talks
 
-Optional short conversations in the **Campfire** menu: backstory, jokes, small secrets. Unlocked by chapter progress or a race's Trust tier. Reward: a little Trust and a small item. Never needed to follow the main story.
+Optional short conversations in the **Campfire** menu: backstory, jokes, small secrets. Unlocked by chapter progress or a race's Trust tier. Reward: a little Trust and a small non-gear item (an ingredient, a potion or a keepsake). Never needed to follow the main story.
 
 ### Rules
 

@@ -141,7 +141,8 @@ Every **lantern post** Lio lights (one per hub, one at each boss lair after it's
 Unlocks in **Ch 3**, when Lio relights the Great Lantern in the Keeper's Tower.
 
 - **What it is:** an endless ladder of waves at the tower. Lio "keeps vigil" automatically: in the background while the player explores, and while the app is closed (offline cap 8 h, 16 h with VIP). Boss wave every 10 waves.
-- **Rewards:** gold, XP, gear, Art Pages, Lenses, and very rarely a diamond (boss waves, see [`economy.md`](economy.md#2-diamonds)).
+- **Rewards:** gold and XP every wave; gear, gems, eggs and, very rarely, a diamond on **boss waves** only (see [`drops.md`](drops.md)). Art Pages and Lenses now and then.
+- **Offline bonus:** Bramble's *Patience* lesson (Ch 5) gives **+5% offline earnings** for good; his Allied perk adds +2 h to the offline cap.
 - **Vigil loadout:** the build used for the Vigil (see [`hero-builds.md`](hero-builds.md#loadouts)). You can explore with one class while the Vigil runs the other.
 - **Rekindle (prestige)** resets **Vigil wave progress** (never the story, the map or the build) for permanent power.
 - **The Vigil ticker** sits above the bottom bar: current wave, rewards per minute. Tap it to watch the Vigil fight live.
@@ -217,7 +218,8 @@ Recipes, meals and ingredients are never sold for real money or diamonds.
 
 - **Save at lantern posts.** Every lit lantern post (and Mae's bed, and inn beds) is a save point. Saving is instant: tap the post.
 - **What a save locks in:** position, story progress, items found, chests opened, Trust and **pencilled Mastery points** (they become permanent, see [`hero-builds.md`](hero-builds.md#no-respec-but-no-accidents)).
-- **Always kept, even without saving:** diamonds (bought or dropped), Radiant gear bought, Vigil earnings and Rekindle progress. Money spent must never vanish, and the Vigil runs on its own.
+- **Always kept, even without saving:** diamonds (bought or dropped), Radiant gear bought, talismans bought or used, Vigil earnings and Rekindle progress.
+- **Saved the moment they happen:** every **forge attempt** and **gem removal** (success or failure, gold and talismans spent). Closing the app or loading an older save can't undo a failed forge or a broken gem. Money spent must never vanish, and the Vigil runs on its own.
 - **Suspend (not a save):** if iOS closes the app (a phone call, low memory), the game resumes exactly where it was **once**. The snapshot is deleted on resume, so it can't be used to undo choices.
 - **Lantern posts are frequent:** at least one per hub, one per lair, and one every few nests, so a session never loses more than a couple of minutes.
 - **Save slots:** 5, all free. Each slot is a different Keeper (class pair) for that playthrough.

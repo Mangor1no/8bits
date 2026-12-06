@@ -102,12 +102,12 @@
 |---|---|
 | **Role** | Travelling peddler. Runs **Marlo's Glimmer Cart** in Wickhaven's market square: **Radiant gear** for diamonds ([`economy.md`](../systems/economy.md#3-radiant-gear-the-diamond-shop)). No story role. |
 | **Age** | 40s |
-| **First appears** | Arc 1, Ch 1 (Wickhaven market, after the gate scene) |
+| **First appears** | Arc 1, Ch 1 (Wickhaven market, after the gate scene). He was inside selling when Hollis shut the gate, and has been "stuck" ever since; he doesn't seem to mind. |
 
 **Look.** Lanky, sunburnt, a wide straw hat stuck with glittering pins, a patchwork coat with too many pockets, a monocle he only uses to look at diamonds. His cart is pulled by a grey mule called **Tuesday**, who wears a tiny bell.
 **Personality.** Cheerful, chatty, never pushy. Calls every item "a little something." Never mentions money first. When Lio finds a diamond in the wild, Marlo hears about it somehow: *"Saw that sparkle from three villages away."*
 **Palette.** Coat `#5A6E8C` / `#C46A3A` / `#6FAF5A` patches · Hat `#E0C27A` · Pins `#7FE0F0` · Skin `#D49070`
-**Rule.** Marlo never appears in story scenes and is never part of a quest. His cart is always in the same spot.
+**Rule.** Marlo never appears in story scenes and is never part of a quest. His cart is always in the same spot. When the gate reopens he stays anyway: *"Best customers in the valley. Well. Customer."*
 
 ### Elise *(memory)*
 | | |

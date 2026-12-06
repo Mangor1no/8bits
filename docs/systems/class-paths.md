@@ -1,4 +1,4 @@
-# Class Paths: Full Skill Branches
+# Class Paths: Full Mastery Tree Branches
 
 > Status: draft v0.1. All numbers are placeholders for the balance pass.
 > Rules for the tree, attributes and affinity: [`hero-builds.md`](hero-builds.md).
