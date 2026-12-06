@@ -780,11 +780,25 @@ def _oak(view, action, i):
     ph = 2 * math.pi * i / n
     sway = round(math.sin(ph))
 
-    def wind(y):
-        """A gust rolling down through the crown: rows lean at most 1 px, the top most,
-        the leaves near the trunk not at all."""
-        a = min(1.0, max(0.0, (38 - y) / 22))
-        return round(1.15 * a * math.sin(ph - y * 0.22))
+    def drift(k):
+        """Each clump of leaves sways on its own small loop, out of step with its neighbours,
+        so the crown moves like foliage, not like one block. Outer clumps move most; the ones
+        over the trunk hardly at all."""
+        cx, cy, r = CROWN[k]
+        out = min(1.0, math.hypot(cx - OAX, cy - 30) / 22)
+        a = 0.45 + 0.85 * out
+        t = ph + k * 2.39                                  # golden-angle phases: no pattern
+        return round(a * math.sin(t)), round(0.6 * a * math.sin(2 * t + k))
+
+    moves = [drift(k) for k in range(len(CROWN))]
+
+    def owner(x, y):
+        """The front clump at (x, y), for things that ride on the leaves."""
+        best = None
+        for k, (cx, cy, r) in enumerate(CROWN):
+            if math.hypot(x - cx, (y - cy) * 1.1) <= r and (best is None or cy < CROWN[best][1]):
+                best = k
+        return moves[best] if best is not None else (0, 0)
     # roots: tapering fingers gripping the ground
     roots = {}
     for side, reach, drop in ROOTS:
@@ -818,10 +832,12 @@ def _oak(view, action, i):
             for dx in range(-w, w + 1):
                 trunk[(x + dx, y)] = BARK[1 if dx < 0 else 2 if dx == 0 else 3]
     c.part(trunk)
-    # the crown: leafy clumps lit from the top-left, the top swaying in the wind
+    # the crown: leafy clumps lit from the top-left, each swaying on its own
     crown = {}
-    order = sorted(CROWN, key=lambda q: q[1], reverse=True)      # back (low) clumps first
-    for (cx, cy, r) in order:
+    order = sorted(range(len(CROWN)), key=lambda k: -CROWN[k][1])  # low clumps first, the top ones over them
+    for kk in order:
+        cx, cy, r = CROWN[kk]
+        mx, my = moves[kk]
         for y in range(cy - r - 1, cy + r + 2):
             for x in range(cx - r - 1, cx + r + 2):
                 d = math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.1)
@@ -829,16 +845,13 @@ def _oak(view, action, i):
                     continue
                 lum = ((x - cx) * 0.6 + (y - cy) * 0.8) / r + 0.55 * (_hash(x // 2, y // 2, 4) - 0.5)
                 k = 0 if lum < -0.6 else 1 if lum < -0.15 else 2 if lum < 0.3 else 3 if lum < 0.7 else 4
-                # rustle: a few leaves turn to the light and back as the gust passes
-                if y < 38 and _hash(x, y, 11) < 0.07 and math.sin(ph - y * 0.22) > 0.3:
-                    k = max(0, k - 1)
-                crown[(x + wind(y), y)] = LEAF[k]
+                crown[(x + mx, y + my)] = LEAF[k]
     c.part(crown)
     # silver leaves that chime: they catch the light in turn
     for k, (x, y) in enumerate(SILVER):
-        sw = wind(y)
+        ox, oy = owner(x, y)
         lit = (k + i) % 4 == 0 or (talk and (k + i) % 2 == 0)
-        x += sw
+        x, y = x + ox, y + oy
         c.raw({(x, y): SILV[0] if lit else SILV[1], (x + 1, y): SILV[1] if lit else SILV[2],
                (x, y + 1): SILV[2]})
         if lit and (k + i) % 6 == 0:
