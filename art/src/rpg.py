@@ -833,7 +833,7 @@ def cast_point(look, v, p):
     tip = (sh[0] + hdx + ux * reach, sh[1] + hdy + uy * reach - (look.height or 0))
     if v == 'up' and getattr(look, 'bare_cast', False):
         # the hand is hidden in front of him: the spell rises straight ahead, over his head
-        return (GX + 12, GY + 8 - (look.height or 0)), (0, -1)
+        return (GX + 12, GY + 4 - (look.height or 0)), (0, -1)
     if v == 'down':
         tip, ux = (FRONT_AXIS - tip[0], tip[1]), -ux
     return (tip[0], tip[1]), (ux, uy)
@@ -975,8 +975,15 @@ def render(look, rank, direction, p):
         _sparkle(c2, GX + p.sparkle[0], GY + p.sparkle[1])
     v = 'right' if direction in ('right', 'left') else direction
     if _is_char(look) and look.magic and p.fall == 0:
-        c2 = Canvas(); c2.px = px
-        (getattr(look, 'spell', None) or _magic_burst)(c2, v, p, look)
+        c2 = Canvas()
+        if v == 'up' and getattr(look, 'bare_cast', False):
+            # cast from the hidden hand in front of him: the magic is beyond him, so he is drawn
+            # over it and the beam comes out from behind him, not from his head
+            (getattr(look, 'spell', None) or _magic_burst)(c2, v, p, look)
+            px = {**c2.px, **px}
+        else:
+            c2.px = px
+            (getattr(look, 'spell', None) or _magic_burst)(c2, v, p, look)
     elif p.arc:
         c2 = Canvas(); c2.px = px
         _swing_arc(c2, v, p)

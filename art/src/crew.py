@@ -455,6 +455,52 @@ LIGHT = ('#FFFFFF', '#FFF2C0', '#FFD66B', '#E8B04B', '#C9D3DC', '#8EA4C8')
 RUNE = ["...x...", "..x.x..", ".x.x.x.", "x.xxx.x", ".x.x.x.", "..x.x..", "...x..."]
 
 
+def _light_rune_away(c, p, ph, ch):
+    """Facing away, his casting hand is in front of him, out of sight (this is drawn under the
+    sprite). The light gathers there and spills round his silhouette; then a bolt flies off
+    ahead, clear of his head, and bursts in the distance."""
+    L0, L1, L2, L3, L4, L5 = LIGHT
+    top = GY + 1 - ch.height + (p.bob or 0)          # top of his head
+    hand = (GX + 8, GY + 17 - ch.height)             # where the hidden hand is
+    cells = {}
+    if ph < 0:                                       # a glow peeking out round his shoulder and head
+        r = 6 if ph == -2 else 9
+        for dx in range(-r, r + 1):
+            for dy in range(-r, r + 1):
+                d2 = dx * dx + dy * dy
+                if d2 <= r * r:
+                    cells[(hand[0] + dx, hand[1] + dy)] = L1 if d2 > (r - 2) ** 2 else L0
+        if ph == -1:
+            rpg._sparkle(c, hand[0] - 7, hand[1] - 6)
+    elif ph == 0:                                    # the bolt leaves: a flash ahead of him
+        o = (GX + 11, top - 4)
+        for k in (1, 2, 3):
+            for q in ((k, 0), (-k, 0), (0, k), (0, -k)):
+                cells[(o[0] + q[0], o[1] + q[1])] = L0 if k == 1 else L1 if k == 2 else L2
+        cells[o] = L0
+    elif ph == 1:                                    # flying away, smaller
+        o = (GX + 12, top - 9)
+        for k in range(0, 4):
+            cells[(o[0], o[1] + k)] = L0 if k < 2 else L1
+            cells[(o[0] - 1, o[1] + k + 1)] = L3
+            cells[(o[0] + 1, o[1] + k + 1)] = L3
+        cells[(o[0], o[1] - 1)] = L1
+    else:                                            # a small far-off star, then shards
+        o = (GX + 12, top - 8)
+        if ph == 2:
+            for k in range(8):
+                a = math.pi * k / 4
+                for rr in range(0, (4 if k % 2 == 0 else 3) + 1):
+                    cells[(round(o[0] + rr * math.cos(a)), round(o[1] + rr * math.sin(a)))] = (
+                        L0 if rr <= 1 else L1 if rr <= 3 else L2)
+        else:
+            for k in range(5):
+                a = 2 * math.pi * k / 5 + 0.3
+                cells[(round(o[0] + 5 * math.cos(a)), round(o[1] + 4 * math.sin(a)))] = L4 if k % 2 else L3
+            rpg._sparkle(c, o[0], o[1])
+    c.raw(cells)
+
+
 def light_rune(c, v, p, ch):
     """Ithiel: he traces a rune of light in the air with his open hand, then it fires as a beam
     that bursts into a star and scatters silver shards."""
@@ -463,6 +509,10 @@ def light_rune(c, v, p, ch):
         return
     ph, tip, u, w = f
     L0, L1, L2, L3, L4, L5 = LIGHT
+    if v == 'up' and ch.bare_cast:
+        _light_rune_away(c, p, ph, ch)
+        return
+    fly = FLY[v]
     cells = {}
     rc = _at(tip, u, 4)                          # the rune hangs just past his fingers
     if ph <= 0:
@@ -477,7 +527,7 @@ def light_rune(c, v, p, ch):
             q = pts[-1]
             cells[(q[0] + 1, q[1] + 1)] = L0
     if ph in (0, 1):                             # the beam: white core, gold sides
-        d = 5 if ph == 0 else FLY[v]
+        d = 5 if ph == 0 else fly
         for a2 in range(0, 2 * d + 1):
             a = a2 / 2
             cells[_at(tip, u, a)] = L0
@@ -491,7 +541,7 @@ def light_rune(c, v, p, ch):
             for q in ((k, 0), (-k, 0), (0, k), (0, -k)):
                 cells[(o[0] + q[0], o[1] + q[1])] = L0 if k <= 2 else L2
     elif ph == 2:                                # star burst with a silver ring
-        o = _at(tip, u, FLY[v])
+        o = _at(tip, u, fly)
         for k in range(0, 18):
             a = 2 * math.pi * k / 18
             cells[(round(o[0] + 6 * math.cos(a)), round(o[1] + 5 * math.sin(a)))] = L4 if k % 2 else L5
@@ -503,7 +553,7 @@ def light_rune(c, v, p, ch):
                 cells[(round(o[0] + r * math.cos(a)), round(o[1] + r * math.sin(a)))] = (
                     L0 if r <= 2 else L1 if r <= 4 else L2)
     elif ph == 3:                                # shards drift out and fade
-        o = _at(tip, u, FLY[v])
+        o = _at(tip, u, fly)
         for k in range(6):
             a = 2 * math.pi * k / 6 + 0.5
             q = (round(o[0] + 7 * math.cos(a)), round(o[1] + 6 * math.sin(a)))
