@@ -571,7 +571,7 @@ def _side(look, rank, p):
         hdx += p.swing
         d = _tilted(d, -_blade_tilt(p))     # the sword turns with the arm swing
     hand = (sh[0] + hdx, sh[1] + hdy)
-    if p.sword in ('windup', 'raised', 'r_raised'):
+    if p.sword in ('windup',):
         _sword(c, hand, d, n)               # wound back: behind the body and head
     # torso, scarf, head
     g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
@@ -589,7 +589,7 @@ def _side(look, rank, p):
         arm.update({(sh[0] - 1, sh[1] - 1): s['S'], (sh[0], sh[1] - 1): s['S3'],
                     (sh[0] + 1, sh[1] - 1): s['S'], (sh[0] - 1, sh[1]): s['s2'],
                     (sh[0], sh[1]): s['S'], (sh[0] + 1, sh[1]): s['S'], (sh[0] + 2, sh[1]): s['s2']})
-    if p.sword in ('windup', 'raised', 'r_raised'):
+    if p.sword in ('windup',):
         c.part(arm)
     else:
         c.part(arm)
