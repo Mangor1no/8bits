@@ -550,7 +550,7 @@ Used for **Trust gifts** and **brewing**, so salvaging feeds friendships too.
 | Rule | |
 |---|---|
 | Gear space | 200 items. Materials, Pantry and Light items stack without limit. |
-| **Lio's chest** | At Mae's house: 300 more gear spaces |
+| **Lio's chest** | At Mae's house: 300 more gear spaces, **+100 at the start of Arcs 3, 5 and 7** (600 in the end). Never sold. |
 | **Bag full** | New drops salvage automatically, lowest value first. Nothing is ever deleted. |
 | **Auto-salvage filter** | By rarity (default: Common), always keeping upgrades, Storied items and set pieces you don't own yet |
 | **Lock** | Locked items are never salvaged |
@@ -614,8 +614,7 @@ Used for **Trust gifts** and **brewing**, so salvaging feeds friendships too.
 
 ---
 
-## Open questions
-
-- **Bag size:** 200 + 300 enough, or let the chest grow with the story?
-- **Armor weights:** keep three weights, or drop them (race only) for an even simpler bag?
-- **Storied drop rate:** 20% per boss clear feels right for a story game; Night+ re-clears could be the farm.
+## Decisions
+- **Bag size:** the bag stays at 200; Lio's chest grows with the story to 600 (see §11). Auto-salvage handles the rest.
+- **Armor weights stay** (Plate, Leather, Woven). Each gives a different kind of protection and a full-weight bonus (§4), and they're the easiest way to tell a Knight's helm from a Mage's at a glance.
+- **Storied drop rate: 20% per boss clear**, every clear, Night+ included (at Night+ item level). Night+ re-clears are the intended farm, alongside the regional 0.3% and the traders.

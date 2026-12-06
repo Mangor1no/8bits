@@ -139,7 +139,6 @@ So every class has **at least two sets by the end of Arc 5**, a third in Arc 6, 
 - The 2-piece bonuses are small enough that mixing two half sets stays a fair option.
 - Each class's six full-set bonuses should each make a **different** build the best: check in the Training Yard that no single set wins every boss.
 
-## Open questions
-
-- Should the Allied sets also need a **reconciliation quest** for their two races (e.g. Orc + Beastkin for Frost Banner)?
-- Should a set's **2-piece bonus** also be class-locked, to keep other classes from borrowing it?
+## Decisions
+- **No extra reconciliation quest for Allied sets.** Reaching Allied with the major race already takes that race's whole quest line; a second gate would add work without adding story.
+- **2-piece bonuses stay open to every class.** Only the 4-piece bonus is class-locked, so mixing half sets stays a real option (see Balance targets).

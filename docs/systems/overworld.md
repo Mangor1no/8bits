@@ -309,7 +309,7 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 | **Lio's class variants** | Battle sprite: 6 weapon/stance sets (Knight, Breaker, Assassin, Archer, Mage, Artificer). Overworld sprite: weapon on his back. |
 | **Battle sprites, portraits, comics** | Otherwise unchanged |
 
-**Scope warning:** this is the biggest change so far. Every named character now needs a 4-direction overworld sprite, and every chapter needs a handcrafted map instead of a stage background. Rough estimate: **2–3× the art and level-design workload** of the pure idle version. A smaller launch (Arcs 1–3 instead of 1–5) may be worth considering.
+**Scope warning:** this is the biggest change so far. Every named character now needs a 4-direction overworld sprite, and every chapter needs a handcrafted map instead of a stage background. Rough estimate: **2–3× the art and level-design workload** of the pure idle version. Launch stays at Arcs 1–5 (see Decisions); the art plan has to budget for it.
 
 ---
 
@@ -337,7 +337,6 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 
 ---
 
-## Open questions
-
-- **Launch scope:** keep Arcs 1–5 at launch, or cut to Arcs 1–3 because of the extra map work? (Deferred.)
-- Fishing as a cooking ingredient source (Coralie would love it), or keep foraging only?
+## Decisions
+- **Launch scope: Arcs 1–5** (Ch 1–15, about 27 hours). The script is written to end launch content on Arc 5's cliffhanger, and every system unlocks by Arc 5. Arcs 6–9 follow as updates.
+- **No fishing.** Foraging, shops, cleansed creatures and the Vigil already cover ingredients; fishing would be a new minigame for little gain. It can come back as a post-launch idea.

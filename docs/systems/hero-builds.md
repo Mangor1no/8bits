@@ -274,6 +274,7 @@ Both choices show a clear warning: *"This path is yours for this whole journey."
 - **Pencil, then ink.** New points are **pencilled in** and can be moved freely until Lio **saves at a lantern post**. Saving inks them in permanently. A misclick never costs a build.
 - **Preview before you commit:** every node shows its effect on Power and DPS, and the **Training Yard** in Wickhaven lets you test pencilled points against any boss you've beaten.
 - **New build = new save.** Up to **5 save slots**, all free.
+- **Legacy start.** Once a save has finished the story, a new save can start as **Legacy**: seen cutscenes can be skipped, and Lio gets **+10% XP per finished save** (up to +30%). No Mastery points, gear, gold or Trust carry over; the build starts from zero.
 
 ### Hearth (shared trunk, 27 points)
 Useful for everyone. Multi-rank nodes.
@@ -545,8 +546,7 @@ Real money buys only **diamond packs** and **VIP** (VIP Pass, one-time: offline 
 
 ---
 
-## Open questions
-
-- **Replay speed:** should a new save offer a "Legacy" option (skip seen cutscenes, +XP for each finished save, capped at +30%) to make replays less of a grind? It gives no tree power.
-- Is **5 save slots** the right number?
-- Six classes at launch, or start with four (Knight, Breaker, Archer, Mage) and add Assassin and Artificer in updates?
+## Decisions
+- **Legacy start: yes** (see *No respec, but no accidents*). It speeds up replays without giving tree power.
+- **5 save slots** stay. Six classes make 15 two-class pairs, and five slots is plenty for a player trying several; old saves can be deleted. Slots are never sold.
+- **All six classes at launch.** Sets, Storied items, Radiant gear and the story's race affinities are all built for six; cutting two would leave holes in every table.

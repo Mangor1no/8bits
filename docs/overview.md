@@ -17,11 +17,11 @@
 | Genre | Exploration RPG with auto-battle and an idle layer (idle side inspired by Legend of Mushroom, Forge Master, Capybara Go!, Super Snail; exploration by Pokémon and Stardew Valley) |
 | Controls | Player moves Lio in the overworld (tap-to-move or floating joystick) and talks to NPCs. **Battles are fully autopilot**; the player's skill is in building Lio. |
 | Builds | Six classes (Knight, Breaker, Assassin, Archer, Mage, Artificer). Mastery points for **two classes per save**, no respec; new builds = new save. Race Trust boosts the classes tied to that race. |
-| Saving | At lantern posts. 5 free save slots. |
+| Saving | At lantern posts. 5 free save slots. A **Legacy** start (skip seen cutscenes, +XP) after finishing the story. |
 | Time | In-game day/night clock (24 real minutes per day). |
 | Art | Pixel art |
 | Platform | iOS first |
-| Connectivity | **Strictly offline.** Nothing connects except the Apple purchase sheet. No ads, no analytics, no backend. |
+| Connectivity | **Strictly offline.** Nothing connects except Apple's own services (the purchase sheet, and iCloud save sync if the player has it on). No ads, no analytics, no backend. |
 | Monetization | In-app purchases: **diamond packs** (consumables), **VIP Pass** (one-time, offline cap 8 h → 16 h) and **VIP Monthly** (auto-renewing subscription: the same cap plus daily diamonds). StoreKit 2 with on-device verification. Diamonds buy Radiant gear and talismans in game. No ads. |
 | Orientation | Portrait, one-handed. Overworld fills the screen above a bottom bar; battles use the battle screen (top ~40% battle, bottom ~60% menus). |
 | Companions | Give **passive bonuses only** (do not fight). Bonus strength scales with that race's Trust. |
@@ -61,7 +61,7 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 - **Story, Trust and passes are tied to progress, not dates**, so changing the clock gains nothing important.
 - **Notifications** are scheduled locally on the device (Flick's messages).
 - **Events** (Festival of Lanterns, Longest Night, Aldric's Day) are built into the app and keyed to the calendar; new ones ship with app updates.
-- **Open question:** allow iCloud save sync? It is run by Apple and protects purchased consumables on reinstall.
+- **iCloud: yes, optional.** If the player has iCloud on, saves sync through their own iCloud (run by Apple, no game server), and the diamond wallet lives in iCloud Keychain. This protects saves and purchased diamonds on a new phone or reinstall. A Settings toggle turns save sync off.
 
 ## Documents
 

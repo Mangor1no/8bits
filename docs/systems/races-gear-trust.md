@@ -177,7 +177,6 @@ Companions **do not fight**. Each gives a passive bonus that scales with their r
 
 ---
 
-## Open questions
-
-- Should Trust also unlock race-specific stage modifiers? (Shops: decided. Each race's trader improves with Trust; see [`items.md`](items.md#shops).)
-- Final numbers for Discord, Concord and passives after an economy pass.
+## Decisions
+- **No race-specific stage modifiers from Trust.** Trust already gives companion passives, class affinity, Affinity Arts and better traders; more would be hard to read.
+- **Discord, Concord and passive numbers** are placeholders until the balance pass ([`economy.md`](economy.md)).

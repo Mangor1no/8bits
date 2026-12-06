@@ -23,7 +23,7 @@ The Vigil never uses up potions, so playing offline never drains the bag.
 ### Brewing
 - **Bramble teaches Lio to brew** in Arc 2 (*"Slowly. Slower. You're still rushing."*). Brewing happens where cooking does: Mae's kitchen and campfires (Mae: *"Not in my good pot."*).
 - A brew is **2 herbs + 1 extra** (a race material, Shadow Ash, honey...). Recipes are learned from NPCs, found, or discovered by experimenting, like meals.
-- **"Cloudy" potions:** like Lio's cooking, a brew can come out cloudy: 70% strength and a murky bottle sprite (*"Cloudy Healing Draught. Probably fine."*). Bramble's own potions (sold at the Shrine of Dawn) are never cloudy.
+- **"Cloudy" potions:** like Lio's cooking, a brew can come out cloudy (cooking and brewing share **one kitchen skill**: the chance falls as Lio does either, and *Grandma's Kitchen* halves both): 70% strength and a murky bottle sprite (*"Cloudy Healing Draught. Probably fine."*). Bramble's own potions (sold at the Shrine of Dawn) are never cloudy.
 - Potions are also sold by traders and found in chests and nests.
 
 ### Grades
@@ -180,6 +180,6 @@ Keepsakes can be placed on a shelf in Lio's bedroom (up to 24 visible). NPCs who
 
 ---
 
-## Open questions
-- Should belt potions also work in the **Vigil** (more convenient, but drains stock offline)? Default: no.
-- Should brewing get its own skill ("Lio's brewing gets better") separate from cooking?
+## Decisions
+- **Belt potions in the Vigil: no.** The Vigil never uses potions, so playing offline never drains the bag.
+- **Brewing skill: shared with cooking.** One kitchen skill covers both "rustic" meals and "cloudy" potions, so there's one number to grow, not two.

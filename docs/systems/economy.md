@@ -146,6 +146,7 @@ Nothing raises diamond rates: no affix, pet, tonic or node. Chests, quests and t
 
 - **Fixed catalog, no rotation.** Every item is always there; nothing is timed or random.
 - **What shows:** any-class and pet items from the start; a class's items once Lio has chosen that class.
+- **Grows with updates.** Each content update that adds an arc adds a few Radiant items (about one any-class, one pet and one per class). Nothing is ever removed or made cheaper later, so an early purchase never feels wasted.
 
 ### Rules
 Radiant gear follows every normal gear rule ([`items.md`](items.md)): item level, forging, gems, race, owner-only (hero Radiant gear for Lio, pet Radiant gear for pets).
@@ -268,6 +269,6 @@ Charms of folded paper and diamond dust, sold **only at Marlo's Glimmer Cart, fo
 
 ---
 
-## Open questions
-- Is **Attune** at 40% of the price too cheap or too dear? Without it, Radiant gear would be outgrown like everything else.
-- Should Marlo's catalog grow with content updates (new Radiant items per new arc)?
+## Decisions
+- **Attune stays at 40%** of the item's diamond price. Cheaper would make buying new Radiant gear pointless; dearer would make paid gear feel outgrown like dropped gear.
+- **Marlo's catalog grows** with each content update (see §3) and never shrinks.
