@@ -1,0 +1,279 @@
+# Supporting Cast
+
+> Supporting characters get a **64 × 64 portrait with 4 expressions** (neutral, happy, sad, signature) and a village or story-scene sprite. Battle sprites only where noted.
+> Each one **changes on screen** as the story moves; the "Changes" line is how the village shows the story without words.
+
+---
+
+## Wickhaven (Humans)
+
+### Mayor Hollis
+| | |
+|---|---|
+| **Role** | Mayor of Wickhaven. Gatekeeper, proud of "their" hero. |
+| **Age** | 58 |
+| **First appears** | Arc 1 |
+| **Personality** | Pompous, fussy, blames everything on "weather." Not a bad man, just scared of change. Becomes the man who opens every gate. |
+| **Secret** | His great-grandfather ordered the burning of the elven forest; his grandfather shut Wickhaven's gates in the last Long Night. |
+| **Flick's nickname** | "Necklace" |
+
+**Look.** Round belly, thin legs, balding with carefully combed side hair, big grey mutton-chop whiskers. Small eyes, red nose. A burgundy doublet a size too small, a fur-trimmed mayoral robe, and a **huge gold chain of office** with a lantern medallion (hence "Necklace").
+**Palette.** Doublet `#5C1A1A` · Robe trim `#C2C8D1` · Chain `#E8B04B` · Skin `#E2B48C` · Whiskers `#8C95A3`
+**Props.** The *"NO OUTSIDERS"* sign, a big ring of gate keys, a tour-guide hat (Aldric's Tower museum, Ch 3), a history book (Arcs 4–7), a pitchfork (siege).
+**Changes.** Arc 1: stands in front of the shut gate → Arc 4: reads a history book at the statue, frowning → Arc 5: shakes hands with Varka, stiffly → Arc 8: fights on the wall with a pitchfork → Epilogue: carves the new inscription on the statue himself, badly.
+**Signature expression.** **Flustered** (whiskers puffed, finger raised: "Weather!").
+
+### Farmer Henderson & Biscuit
+| | |
+|---|---|
+| **Role** | Farmer outside the gate; his dog was the first shadow Lio cleansed |
+| **Age** | Henderson 60; Biscuit very old |
+| **First appears** | Arc 1, Ch 1 |
+
+**Henderson.** Tall, stooped, sun-leathered, white stubble. Straw hat, patched smock, braces, muddy boots, pitchfork. Quiet; tells the "wrong color" story his father told him.
+**Biscuit.** Scruffy grey-and-white sheepdog, one ear up, one down, hair over his eyes. 16 × 12 px. **Running gag:** turns up in strange places (on the Tide Beacon, in Kara's forge, asleep in Bramble's shell garden, on the mayor's chair).
+**Shadow form.** Gloomhound Alpha (see bosses).
+**Palette.** Smock `#9A7048` · Hat `#C49A6C` · Biscuit `#C2C8D1` / `#5E6673`
+**Changes.** Biscuit sleeps on the porch after Ch 1; defends the wall in Ch 24 (barking at a shadow ten times his size).
+
+### Captain Rusk
+| | |
+|---|---|
+| **Role** | Captain of the Wickhaven guard, Wren's commander |
+| **Age** | 50 |
+| **First appears** | Arc 2 (village) |
+| **Personality** | Gruff, by-the-book, secretly proud of Wren. Punishes and promotes her in the same breath. |
+| **Flick's nickname** | "Mustache" |
+
+**Look.** Barrel-chested, bald, scarred scalp, an **enormous grey handlebar mustache**. Chainmail shirt under a faded blue-grey guard tabard, a dented kettle helmet under his arm, a long spear.
+**Palette.** Mail `#8C95A3` · Tabard `#2F4566` · Mustache `#C2C8D1` · Skin `#C08860`
+**Changes.** Arc 2: posts Wren's sergeant's stripe on the board. Arc 8: commands the wall, then hands Wren the command when she arrives.
+
+### Baker Tom
+| | |
+|---|---|
+| **Role** | Owner of the bakery Lio used to sweep. The village's comic barometer. |
+| **Age** | 45 |
+| **First appears** | Arc 2 (village) |
+| **Personality** | Cheerful, loud, a salesman at heart. Invents a new bread for every race that comes to town. |
+
+**Look.** Big, soft, rosy, flour everywhere, a ginger beard, a tall floppy baker's cap. White apron over a brown shirt, rolling pin in his belt.
+**Palette.** Apron `#E8DCC0` · Beard `#B8742A` · Cap `#F3EDE0`
+**Signature props.** His breads, one per arc: **Keeper Buns** ("small, a bit burnt, very brave") → **soup bread** (merfolk) → orc cakes → dwarf "rock rolls" → **six-race bread** (nobody can lift it).
+**Changes.** Arc 7: Keeper Buns pile up unsold. Arc 8: hands buns to defenders on the wall.
+
+### Pip
+| | |
+|---|---|
+| **Role** | Wren's little brother |
+| **Age** | 8 |
+| **First appears** | Arc 2 |
+
+**Look.** Small, gap-toothed, the same uneven haircut as Wren (she cuts it). Patched tunic, bare feet, a **wooden toy guard** painted to look like Wren.
+**Shadow form.** Shadowed Pip (see bosses).
+**Changes.** Arc 4: learns to hold a shield from Thorga. Arc 5: rides on Thorga's shoulders at the Festival. Epilogue: has a tiny wooden buckler of his own.
+
+### Elise *(memory)*
+| | |
+|---|---|
+| **Role** | Aldric's wife, Lio's great-grandmother |
+| **Age** | About 28 (in memory) |
+| **First appears** | Arc 6 (ghost in Ch 16, memory in Ch 17) |
+| **Personality** | Warm, stubborn, plain-spoken. The one who asked to help and was sent home. |
+
+**Look.** Medium height, freckles (Lio has them from her), auburn hair in a loose braid. Simple green wool dress, a work apron. The **red scarf**, new and bright, wrapped once: it was short on her.
+**Ghost form.** Translucent, desaturated, only the scarf keeps its red. Stands at a broken gate watching the road.
+**Palette.** Hair `#8A4A2A` · Dress `#557043` · Scarf `#C23A3A` (brighter than Lio's faded `#9C2A2A`)
+**Note.** The scarf is the visual thread between Elise, Mae and Lio. Keep the **same knit pattern** in all three.
+
+### The King of Aurel *(memory)*
+| | |
+|---|---|
+| **Role** | Human king at the Council seventy years ago. "We have Aldric. We need no one." |
+| **First appears** | Arc 6, Ch 17 |
+
+**Look.** Tall, thin, sharp-nosed, cold. Heavy gold crown, an ermine-trimmed cloak of human gold, rings on every finger. Never looks at the other leaders when they speak.
+**Palette.** Cloak `#E8B04B` / `#B8742A` · Ermine `#F3EDE0` · Crown `#D9A15A`
+**Note.** He appears again as one of the six shadows of the **Hollow Vanguard** (Ch 25).
+
+### Lio's parents *(mentioned only)*
+Traders in the capital, Aurel. Never on screen in Part 1; their letters arrive in Mae's kitchen (a stack that grows on the table in village view). Reserved for Part 2.
+
+---
+
+## Mossback Hills (Beastkin)
+
+### Chief Ashfang
+| | |
+|---|---|
+| **Role** | Chief of the wolf-folk tribes |
+| **Age** | 45 |
+| **First appears** | Arc 2, Ch 4 |
+| **Personality** | Proud, guarded, fair. Speaks short. Trusts actions, not words. |
+
+**Look.** Tall **grey wolf-folk**, a **torn left ear**, a grey muzzle, amber eyes. Braided mane with bone and wood beads. Hide vest, hearth-orange woven sash, a cloak of layered grass and felt, a long ash-wood spear.
+**Palette.** Fur `#8C95A3` / `#5E6673` · Sash `#E07A3A` · Hide `#9A7048` · Beads `#E8DCC0`
+**Changes.** Ch 4: moves **one** fence post back to its old hole. Each later visit, more posts have moved. Arc 5: walks Wickhaven's streets at the Festival. Arc 8: stands with the leaders.
+**Signature expression.** **One nod** (a single, slow, approving nod).
+
+### Truffle *(creature)*
+A small, round, very confused **piglet** owned by a bear-folk farmer. Shadow form: the Bramblebeast. 12 × 10 px. Defends the wall in Ch 24 with "the whole Bearclan."
+
+### Beastkin townsfolk (crowd set)
+Wolf-folk (tall, lean, grey/brown), fox-folk (small, quick, rust-red), bear-folk (huge, round, brown), tortoise-folk (slow, mossy). Shared wardrobe: grass weave, hide, beads, hearth-orange accents.
+
+---
+
+## Saltmere and the Coral Court (Merfolk)
+
+### Sal
+| | |
+|---|---|
+| **Role** | Merfolk trader; first merfolk to enter Wickhaven |
+| **Age** | 60 |
+| **First appears** | Arc 3 |
+| **Personality** | Warm, wry, patient. Sold through Wickhaven's gate window for ten years and never complained out loud. Knows Mae. |
+
+**Look.** Stout older merfolk woman, blue-grey scales, silver-streaked green hair in a bun with a fishbone pin. Older merfolk can't shift to legs, so she rides in a **wheeled oak water barrel** with brass bands and a little awning, pulling a bread cart.
+**Palette.** Skin `#6E9A98` · Hair `#557043` / `#C2C8D1` · Barrel `#6E4C30` + brass `#B8742A`
+**Sprite.** 28 × 32 barrel chair. The barrel sloshes when she stops.
+**Changes.** Arc 3: rolls **inside** the gate for the first time, parks by the new canal. Every arc after: her stall grows.
+
+### Harbormaster Dunn
+| | |
+|---|---|
+| **Role** | Human harbormaster of Saltmere |
+| **Age** | 52 |
+| **First appears** | Arc 3 |
+| **Personality** | Loud, red-faced, quick to shout, quicker to admit he was wrong once he sees proof. |
+
+**Look.** Stocky sailor, **red-faced**, a grizzled ginger beard, a red knit sailor's cap, a heavy navy pea coat (wool), rope belt, a brass spyglass.
+**Palette.** Coat `#1E2A3D` · Cap `#9C2A2A` · Beard `#B8742A` · Skin `#D49070`
+**Changes.** Arc 3: shouts across the canal → lights the Tide Beacon with Nerissa's hand beside his.
+
+### Teacher Maris
+| | |
+|---|---|
+| **Role** | Coralie's teacher; swam out alone to make peace and was taken by the fog |
+| **Age** | 70 |
+| **First appears** | Arc 3 (as the Siren of Grey Water) |
+
+**Look.** Slim older merfolk, **grey hair** in a long braid with pearls, pale blue-green skin, a scholar's kelp shawl, little round sea-glass spectacles. Always carries the **white flag of peace** afterward, folded, in her shawl.
+**Palette.** Skin `#8ABAB4` · Hair `#C2C8D1` · Shawl `#3B6B5A` · Flag `#F3EDE0`
+**Shadow form.** The Siren of Grey Water (see bosses).
+**Changes.** Arc 8: defends the wall with the caravan crew.
+
+### Queen Nerissa
+| | |
+|---|---|
+| **Role** | Queen of the Coral Court, Coralie's mother |
+| **Age** | 50 |
+| **First appears** | Arc 3 |
+| **Personality** | Regal, tired, careful. Loves Coralie but treats her like "the spare." |
+
+**Look.** Tall and still. Deep-teal scales, long dark green hair falling like kelp, a tall **coral crown**. Gown of layered kelp silk and pearls. Sits on a **shell throne** in a dried marsh palace.
+**Palette.** Skin `#3F7A78` · Hair `#1F3A2C` · Crown `#E8807A` · Gown `#3FA7A0` / `#2F5A58` · Pearls `#F3EDE0`
+**Changes.** Arc 3: on the throne → walks (via water carriage) to the Tide Beacon. Arc 8: at the leaders' circle, steps forward third.
+
+### The caravan crew
+Humans and merfolk in matching **patched blue company jackets** (`#4B6A94`). Merfolk ride in water-barrel carts. Shadow form: The Lost Caravan.
+
+---
+
+## Frostpeak (Orcs)
+
+### Elder Varka
+| | |
+|---|---|
+| **Role** | Elder of the orc clans |
+| **Age** | About 90 |
+| **First appears** | Arc 4, Ch 11 |
+| **Personality** | Calm, grave, patient, a dry sense of humor. Teaches with fire ("Relight it."). |
+
+**Look.** Old orc woman, stooped but broad, deep grey-green skin, long white hair in many thin braids with carved bone beads, small worn tusks. Many-layered fur robes, a staff topped with a blue-flame brazier. Faded blue paint lines on her chin.
+**Palette.** Skin `#4E5A48` · Hair `#E6E8EC` · Furs `#9A7048` / `#E6E8EC` · Flame `#7FC8E8`
+**Signature prop.** The little blue flame in her palm (Rekindle tutorial).
+**Changes.** Arc 5: shakes hands with Hollis at the Festival. Arc 8: first to step forward at the leaders' circle.
+
+### The old runner *(Thorga's grandfather)*
+| | |
+|---|---|
+| **Role** | The orc runner sent to Concord seventy years ago; froze waiting at the gate |
+| **Age** | About 95 |
+| **First appears** | Arc 4, Ch 11 (as the Ice Warden) · Arc 6 (young, in memory) |
+
+**Look (old).** Thin, frost-pale grey skin, a long white beard with ice still in it, a heavy blanket, an old message tube on a cord around his neck (kept, empty). Watches from a sled.
+**Look (young, Arc 6).** Lean young orc in a runner's light leather and a fur hood, the message tube on his back, frost-iron spear.
+**Shadow form.** The Ice Warden (see bosses).
+**Changes.** Arc 8: on the wall in the siege, wrapped in his blanket, still standing at attention.
+
+### Orc townsfolk (crowd set)
+Broad, weathered; fur, quilted leather, frost-iron, bone. Children are round and shy and hide behind parents (Arc 4) → ride on shoulders at the Festival (Arc 5).
+
+---
+
+## Ember Mines (Dwarves)
+
+### Thane Brokk
+| | |
+|---|---|
+| **Role** | Thane (lord) of the Ember Mines, keeper of the Book of Grudges |
+| **Age** | About 300 |
+| **First appears** | Arc 5, Ch 14 |
+| **Personality** | Grand, stubborn, theatrical. Hates change. Crosses out his first grudge in 300 years with a shaking hand. |
+
+**Look.** Short and very wide. A **magnificent white beard** that reaches the floor, braided into three plaits with gold rings, tucked into his belt. Bald head with a thin iron crown. Ornate red-and-gold plate over a padded doublet, a velvet cloak. Always holding a **magnifying glass** and a quill.
+**Palette.** Beard `#E6E2DA` · Plate `#9C2A2A` / `#D9A15A` · Cloak `#5C1A1A` · Skin `#C08860`
+**Signature prop.** The **Book of Grudges**: a ledger the size of a door on an iron pedestal.
+**Changes.** Ch 15: one wobbly line through entry 4,006. Arc 8: steps forward at the leaders' circle, grumbling.
+
+### Captain Dagny *(dwarf patrol captain)*
+| | |
+|---|---|
+| **Role** | Leader of the dwarf desert patrol |
+| **Age** | About 120 |
+| **First appears** | Arc 5, Ch 13 |
+| **Personality** | Strict, suspicious, honest. Changes her mind about orcs after Thorga takes a scorpion sting for her. |
+
+**Look.** Compact dwarf woman, a short black beard in two braids, a riveted helmet with a nose guard, sand-scarf over brass scale armor, a crossbow. Rides an **armored beetle** (bronze shell, 32 × 20 px).
+**Palette.** Armor `#B8742A` / `#6E4C30` · Beard `#2B1D14` · Sand-scarf `#C49A6C` · Beetle `#5A3A2A` / `#9A7048`
+**Changes.** After Ch 13 she keeps glancing at Thorga's shield; in Ch 24 her patrol rides with the orc clans.
+
+### Dwarf townsfolk (crowd set)
+Short and wide, beards on everyone, soot, leather aprons, riveted plate, brass. Lanterns everywhere in their halls (warm red-gold light).
+
+---
+
+## Sylvanreach (Elves)
+
+### Lady Sereth
+| | |
+|---|---|
+| **Role** | Elf councilor; holds Sylvanreach shut |
+| **Age** | About 900 |
+| **First appears** | Arc 8 |
+| **Personality** | Cold, precise, beautiful in a far-away way. Not cruel; afraid of loss after a thousand years of it. Finds Wickhaven "louder than expected." |
+
+**Look.** Very tall and very still. Pale silver-white hair worn long under a delicate **circlet of silver leaves**, grey eyes. Layered gown of grey and pale moss green, a long silver mantle that trails on the ground. A thin staff of living white wood with a silver bud at its tip that only **blooms** when the Star Beacon is lit.
+**Palette.** Hair `#E6ECF0` · Gown `#8C95A3` / `#86A06A` · Mantle `#C9D3DC` · Circlet `#C9D3DC`
+**Changes.** Arc 8: says nothing at the leaders' circle → nods to Ithiel on the wall → visits Wickhaven's new elf quarter, covering her ears at Tom's bakery.
+
+### Elf townsfolk (crowd set)
+Tall, thin, quiet, grey and moss robes, silver details. They walk slowly and never in groups larger than three.
+
+---
+
+## Spirits
+
+### Old Mother Oak
+| | |
+|---|---|
+| **Role** | Elf-planted oak spirit in the Whispering Woods. Gives Lio the Silver Seed. |
+| **Age** | About 1,000 |
+| **First appears** | Arc 1, Ch 2 (as the Thornmother) |
+
+**Look (cleansed).** A tall **silver-barked oak** with a kind, wrinkled old woman's face in the bark, moss for eyebrows, a lichen beard, and leaves that chime. Around her clearing: **burnt black stumps**, overgrown.
+**Palette.** Bark `#C2C8D1` / `#8C95A3` · Leaves `#86A06A` + silver `#E6ECF0` · Moss `#557043`
+**Shadow form.** The Thornmother (see bosses).
+**Key item.** **Silver Seed**: an acorn of silver light, 8 × 8 icon, pulses gently in the inventory.
+**Changes.** Ch 19: the seed becomes a silver sapling at the Thornwall. Ch 24: it's a tree, blocking the north road against the shadow army.

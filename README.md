@@ -6,3 +6,4 @@ Design docs for **Keeper of the Light** (working title): a pixel-art, fully offl
 - [Story bible](docs/story-bible.md)
 - [Races, gear and Trust](docs/systems/races-gear-trust.md)
 - [Script](docs/script/README.md)
+- [Characters and art direction](docs/characters/README.md)

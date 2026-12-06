@@ -1,0 +1,139 @@
+# Main Cast
+
+> Sprite sizes, palette rules and race design language: see [`README.md`](README.md).
+
+---
+
+## Lio
+
+| | |
+|---|---|
+| **Role** | Hero. The new Keeper of the Light. |
+| **Race / age** | Human, 16 |
+| **First appears** | Arc 1, Ch 1 |
+| **Personality** | Earnest, kind, nervous rambler ("Okay. Okay okay okay."), braver than he thinks |
+| **Wants / needs** | To prove he's worthy of the family name / to accept he doesn't have to be Aldric, and let others help |
+| **Signature shape** | Small figure + **long red scarf** trailing on the ground + lantern glow at his hip |
+
+**Backstory.** Raised by Grandma Mae while his parents trade in the capital. Swept the bakery, burned every cake he ever made, grew up under the statue of a great-grandfather everyone says he looks like. The lantern chooses him on his 16th birthday.
+
+**Appearance.** Scrawny, a little short for his age. Messy chestnut hair that sticks up at the back. Freckles. Big, earnest brown eyes. Usually has flour or soot on him somewhere.
+
+**Base outfit (Arc 1).** Undyed linen shirt with rolled sleeves, brown wool vest with mismatched buttons, patched grey trousers, scuffed boots a size too big. The **red scarf** (Elise's), wrapped twice and still dragging. The plain old sword from the flour cupboard. The family lantern on his belt.
+
+**Palette.**
+| Use | Hex |
+|---|---|
+| Hair | `#6E4C30` / `#4A3222` |
+| Skin | `#E2B48C` / `#C08860` |
+| Shirt / vest | `#D8CBB0` / `#6E4C30` |
+| Trousers | `#5E6673` |
+| **Scarf** | `#9C2A2A` / `#5C1A1A` |
+
+**Outfit evolution (each race adds one piece — the story's theme, worn on his body).**
+
+| Rank (arc) | New piece | From |
+|---|---|---|
+| Wick (1) | Base village clothes, plain sword | Wickhaven |
+| Spark (2) | Woven beastkin **travel cloak** in hearth orange, bead on the scarf's end | Beastkin |
+| Flame (3) | **Shell clasp** on the cloak, teal sash | Merfolk |
+| Blaze (4) | **White wolf-fur mantle** over the shoulders | Orcs |
+| Torch (5) | **Firstlight** sword (blue core, gold edge), riveted dwarf pauldron | Dwarves |
+| *Flickering (6–7)* | Same outfit, palette desaturated; lantern glow weak | — |
+| Beacon (8) | **White-and-gold Keeper's coat**, silver leaf pin | Elves + all |
+| Keeper (9) | Full Keeper's coat with **trim in all six Beacon colors**. The red scarf stays. | All six |
+
+**Sprite notes.**
+- Idle: breathes, adjusts the scarf. **Signature gag:** occasionally trips on the scarf. Frequency drops each rank (Wick: often → Keeper: almost never, but it still happens once in a long while).
+- Attack: earnest overhead swing; Flare Slash leaves a gold arc.
+- Lantern glow radius grows with rank.
+
+**Portrait expressions.** Neutral, happy, sad, angry, surprised, **panicking** (signature: sweat drop, wide eyes, "okay okay okay").
+
+---
+
+## Flick
+
+| | |
+|---|---|
+| **Role** | Lio's companion and the game's mascot. Lives in the family lantern. |
+| **Race / age** | Lumin (flame spirit), very old. Served Aldric from age 16. |
+| **First appears** | Arc 1, Ch 1 |
+| **Personality** | Motor-mouth, dramatic, calls himself "legendary," gives everyone nicknames. Goes very quiet when hurt. |
+| **Wants / needs** | To protect Aldric's memory / to tell the truth and forgive himself |
+| **Signature shape** | A **teardrop flame** with two dot eyes and stubby arms |
+
+**Backstory.** The flame inside the Keeper's lantern. Rode on Aldric's shoulder for years, saw him make the deal with the Unwritten Book, and kept the secret. Went dormant the night Aldric died, 50 years ago, and wakes when Lio picks up the lantern.
+
+**Appearance.** Apple-sized teardrop of flame. Two black dot eyes, a small mouth, tiny flickering arms. No legs; floats. Always glows softly.
+
+**Mood states (show, don't tell — this is how players read his secret).**
+
+| State | When | Size | Colors |
+|---|---|---|---|
+| **Normal** | Default | 10 × 12 | `#FFD66B` core, `#E8B04B` edge, `#FFF3C4` highlight |
+| **Blazing** | Happy, proud, Beacons lit | 16 × 18 | Brighter, extra sparks |
+| **Small / dim** | Aldric mentioned, hiding something | 6 × 8 | `#B8742A`, weak glow |
+| **Guttering** | Black knight appears | Flickers out for 1 frame | — |
+| **Gold-warm** | After Arc 9 (Aldric's light inside him) | 12 × 14 | Deeper gold `#E8B04B` with a faint red heart `#D4502E` |
+
+**The lantern.** Old hexagonal iron lantern, soot-stained, one dented corner, a little loop of red thread on the handle (Mae tied it when she was five). 10 × 14 px.
+
+**Sprite notes.** Bobs gently at Lio's shoulder. Animations: talk (mouth flicker), laugh (spins), sulk (turns away and shrinks), nap (Zzz smoke).
+
+**Portrait expressions.** Neutral, happy, sad, angry, surprised, **smug** ("legendary"), **tiny** (hiding something).
+
+---
+
+## Grandma Mae
+
+| | |
+|---|---|
+| **Role** | Lio's grandmother, Aldric's daughter |
+| **Race / age** | Human, 75 |
+| **First appears** | Arc 1, Ch 1 |
+| **Personality** | Deadpan, sharp, warm underneath. Never raises her voice. |
+| **Wants / needs** | To keep Lio safe / to let him go, and to talk about her father honestly |
+| **Signature shape** | **Tiny figure, round spectacles, teacup** |
+
+**Backstory.** Was five during the last Long Night, waiting at the window with her mother Elise. Watched her father come home "cold." Never asked him why. Keeps his letters in a chest nobody's allowed to open.
+
+**Appearance.** Very small, slightly stooped. White hair in a tight bun with a wooden pin. Round wire spectacles. Sharp grey eyes. Laugh lines.
+
+**Outfit.** Lavender wool dress, cream knitted shawl, flour-dusted apron, soft slippers. Almost always holding a teacup.
+
+**Palette.** Hair `#E6E2DA` · Dress `#7A6A8C` · Shawl `#E8DCC0` · Apron `#C2C8D1` · Skin `#E2B48C`
+
+**Props.** The teacup (breaks in Ch 15), Elise's chest (dark oak, iron corners), Aldric's letters, a candle for the window.
+
+**Sprite notes.** Mostly a village and story-scene character; small battle sprite only for the Ch 24 siege (throwing rolling pins). Idle: sips tea.
+
+**Portrait expressions.** Neutral, happy, sad, stern, surprised, **deadpan** (signature: half-lidded eyes over the teacup).
+
+---
+
+## Aldric
+
+Aldric appears in four forms. They should all read as **the same man**: big frame, strong jaw, a straight nose, the lantern.
+
+### Aldric — the statue (Arcs 1–9)
+- **Bronze statue** in Wickhaven square, about 3× life size in the village view. Idealized: chin up, lantern raised, cape flowing.
+- Plaque: *"ALDRIC — HUMANITY'S SAVIOR."*
+- **Changes over the game:** pigeon on head (Arc 1) → face in shadow (Ch 15) → crack down the face (Arc 7) → repaired with a **gold seam**, new inscription *"One Keeper among many,"* the red scarf wrapped around its hands (epilogue).
+- Palette: bronze `#8A5A2A` `#B8742A` `#D9A15A`, verdigris `#5E8A7A` in the creases.
+
+### Young Aldric — memories (Arc 6)
+| | |
+|---|---|
+| **Age** | About 30 |
+| **Personality** | Loud, warm, confident, terrible singer. Carries everything himself. |
+| **Appearance** | Tall and broad. Chestnut hair tied back, short beard, big grin, scarred knuckles. Lio's eyes. |
+| **Outfit** | Deep **burgundy Keeper's coat** with gold trim, heavy leather belt, a single dented pauldron, **Kara's huge greatsword** on his back. The iron lantern on his hip, Flick on his shoulder. |
+| **Palette** | Hair `#6E4C30` · Coat `#5C1A1A` / `#9C2A2A` · Trim `#E8B04B` · Steel `#8C95A3` |
+| **Playable notes** | Memory-mode hero. Sprite 26 × 34 (bigger than Lio). Only Human gear equippable until after the ending. After touching the Book (Ch 18), his light changes from gold to **grey-violet** `#8A7AA8`. |
+
+### Old Aldric — journal and the epilogue light
+- Seen only in Mae's memories and as the freed soul at the end of Arc 9: an old man in a plain brown coat, white beard, the warm face under the statue's idealized one.
+
+### The Hollow Keeper
+See [`villains-and-bosses.md`](villains-and-bosses.md#the-hollow-keeper).

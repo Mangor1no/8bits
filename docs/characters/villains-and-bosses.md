@@ -1,0 +1,171 @@
+# Villains and Bosses
+
+> **Core rule:** almost every enemy in the game is **something that was lost or left alone**, wrapped in shadow. Beating a boss **cleanses** it, and the cleansed form is shown right after the fight. The player should learn by Ch 1 that the monsters are victims, so Aldric being the final boss lands.
+
+---
+
+## 1. Shadow design language
+
+| Element | Rule |
+|---|---|
+| **Body** | The silhouette of the thing consumed, wrapped in drifting **violet-black smoke** (`#120E1C` `#2A1F3D` `#4A3866`). Edges are ragged and animated (2-frame smoke flicker). |
+| **Eyes** | Ember orange `#FF8A3D`, like coals. Two dots for small enemies, slits for bosses. |
+| **What's left inside** | Each shadow shows **one clue** of the real thing in its normal colors: Gloomhound's collar, the Siren's white flag, the Ice Warden's message tube. This is the "show, don't tell" hint. |
+| **Cleanse animation** | The smoke burns off from the outside in with gold sparks (8 frames), revealing the real creature, which shakes itself off. |
+| **The Book's things** | Anything touched by the Book is **grey-violet** `#8A7AA8` with **ink** details (black drips, writing on the surface) instead of smoke. |
+| **Never** | Gore, skulls as decoration, demonic horns. Scary through darkness and silence, not blood. |
+
+### Normal enemies (by region)
+| Region | Common shadows |
+|---|---|
+| Whispering Woods (Arc 1) | Shadow crows, gloom-wolves, bramble-snakes (lost birds, stray dogs, vines) |
+| Mossback Hills (Arc 2) | Thorn boars, dusk foxes, shadow scarecrows |
+| Saltmere Coast (Arc 3) | Fog crabs, drowned lanterns, net-wraiths |
+| Frostpeak (Arc 4) | Frost wolves, snow shades, ice bats |
+| Cinder Desert / Ember Mines (Arc 5) | Sand scorpions, slag imps, mine-cart shades |
+| Concord Ruins / memory (Arc 6) | **Silent shouting ghosts** of all six races (translucent, no sound), Long Night shadows |
+| Sylvanreach (Arc 7) | Ink moths, rot-treants, page wraiths |
+| The siege (Arc 8) | The black army: every enemy type from Arcs 1–7 at once |
+| Heart of Night (Arc 9) | Hollow knights (smaller copies of the Hollow Keeper), ink shades |
+
+---
+
+## 2. The Hollow Keeper
+
+| | |
+|---|---|
+| **Role** | Main villain. Leader of the new Long Night. |
+| **Who** | Aldric's soul, bound to the Dark by the Book's price |
+| **Appears** | As the **black knight**: background of Arc 3 → duel in Arc 4 (Ch 12) → helmet breaks in Arc 7 (Ch 21) → final boss Arc 9 (Ch 27) |
+| **Personality** | Tired, few words, heavy. Still Aldric underneath: corrects Lio's stance, tells him to go home. Never cruel. |
+
+**Look.**
+- **Towering knight**, about 1.5× Lio's height in battle (a 48 × 64 sprite; 96 × 96 as the final boss).
+- **Cracked black plate armor** in the shape of Aldric's old Keeper armor (same pauldron, same coat cut, now a tattered black cloak). Grey-violet light **leaks through the cracks**.
+- **T-shaped visor**, nothing visible inside but two dying-ember eyes.
+- **Frost** on the gauntlets and boots: everything he touches ices over (Mae's "cold hands").
+- The **black lantern**: the same hexagonal shape as the family lantern, but black iron with a **violet flame**. Its dented corner is on the **same side** as Flick's lantern's dent (players who look closely will notice).
+- Wields a black version of the Dawnbreaker greatsword.
+
+**Palette.** Armor `#1A1622` / `#2E2838` · Crack light `#8A7AA8` / `#B8A8D8` · Frost `#C9E4F0` · Eyes `#FF8A3D` · Lantern flame `#9A6AE0`
+
+**Stages of decay (shows the story).**
+| When | Change |
+|---|---|
+| Arc 3 | Distant silhouette only. Never in the same place twice. |
+| Arc 4 (Ch 12) | Full armor, a few hairline cracks. |
+| Arc 7 (Ch 21) | Armor badly cracked, shadows pour out. **Helmet splits**: Aldric's face, grey, tired, ember eyes. |
+| Arc 9 (Ch 27) | Helmetless on the black throne. Phase 1: full armor. Phase 2: armor flaking. Phase 3: barely holding together; his light flickers between violet and gold. |
+| Freed | Armor falls away like burnt paper: an **old man in a plain brown coat**, white beard, warm face. Frost melts from his fingers when Lio holds his hand. He turns to gold light, feet first, and drifts into Flick. |
+
+**Signature animations.** Dawnbreaker Cut (a black arc of fire, with the journal page flashing beside it); the lantern swing (screen goes dark from the edges); the stance tap (taps Lio's left foot forward with the flat of the blade).
+
+**Portrait expressions (helmet off).** Neutral (tired), sad, angry, **gentle** (signature: the ghost of the statue's smile).
+
+---
+
+## 3. The Unwritten Book
+
+| | |
+|---|---|
+| **Role** | The "Book of Evil." Grants power at a price. True antagonist of the series. |
+| **Origin** | Unknown (Part 2). Appeared in the elves' vault a thousand years ago, vanished seventy years ago. |
+| **Voice** | Never has a face or a voice actor. Speaks only in **text that writes itself** in dark ink, bold italic. Polite, patient, reasonable. Never threatens; only offers. |
+
+**Look.**
+- A large, old, **closed** book bound in pale grey-violet leather, no title, no lock. Corners capped in tarnished silver.
+- When open: the pages are **blank**, and ink writes itself across them in elegant handwriting. Ink drips upward, off the page, like smoke.
+- It floats a little above the ground, pages turning by themselves. In the Arc 9 temptation it's the only lit thing on screen.
+- When defeated it **snaps shut** and flutters away like a scared bird.
+
+**Palette.** Cover `#8A7AA8` / `#5A4A78` · Pages `#E8E2F0` · Ink `#120E1C` · Silver `#C2C8D1`
+
+**UI presence (show, don't tell).**
+- The Book's lines appear as faint ink at the **bottom of the screen**, over companion bubbles (Ch 20), not in a speech bubble.
+- The Arc 9 **ACCEPT THE BOOK** button uses the Book's palette and handwriting: it should look more beautiful than any button in the game.
+
+---
+
+## 4. Boss roster (27 chapters)
+
+Size: S = 48 px, M = 64 px, L = 80 px, XL = 96 px.
+
+### Arc 1 — The Spark (Wickhaven)
+| Ch | Boss | Size | Shadow form | Clue left visible | Cleansed form |
+|---|---|---|---|---|---|
+| 1 | **Gloomhound Alpha** | M | A huge smoke wolf with ember eyes | A **frayed red collar** with a bell | **Biscuit**, the Hendersons' ancient sheepdog |
+| 2 | **The Thornmother** | L | A towering tangle of black thorns with a sorrowful face | **Silver leaves** among the thorns | **Old Mother Oak** |
+| 3 | **Shade Sentinel** | M | A suit of hollow armor full of shadow, guarding the ruined tower | A **leather journal** visible through the chest plate | Rusty empty armor; **Aldric's journal** |
+
+### Arc 2 — The Apprentice (Mossback Hills)
+| Ch | Boss | Size | Shadow form | Clue | Cleansed |
+|---|---|---|---|---|---|
+| 4 | **Bramblebeast** | L | A huge boar wrapped in black brambles | A **curly pink tail** | **Truffle**, a tiny confused piglet |
+| 5 | **The Mirror Knight** | M | Lio, taller, in Aldric's armor, with the statue's confident smile | Lio's **freckles** under the statue's smile | Shatters into gold sparks → Flare Slash |
+| 6 | **Shadowed Pip** | S | A small boy wrapped in darkness under a well | The **wooden toy guard** painted like Wren | **Pip** |
+
+### Arc 3 — The Tide (Saltmere)
+| Ch | Boss | Size | Shadow form | Clue | Cleansed |
+|---|---|---|---|---|---|
+| 7 | **The Lost Caravan** | L | A ghost wagon pulled by nothing, hands reaching from inside | **Patched blue jackets** | The human-and-merfolk caravan crew |
+| 8 | **The Siren of Grey Water** | M | A singing shadow on a black rock | A **white flag of peace** | **Teacher Maris** |
+| 9 | **Bog Wyrm** | XL | A huge serpent of mud and shadow | Small **blue salamander toes** | A **Marshmother**, a giant gentle blue salamander; water returns to the marsh |
+
+### Arc 4 — The Frost (Frostpeak)
+| Ch | Boss | Size | Shadow form | Clue | Cleansed |
+|---|---|---|---|---|---|
+| 10 | **Avalanche Troll** | XL | A mountain of snow and shadow with arms | A **knitted nightcap** | **Old Grumbles**, a fluffy troll who naps across the pass |
+| 11 | **The Ice Warden** | M | An orc in black ice, at attention, facing the road | A **message tube** frozen in his hand | **The old runner**, Thorga's grandfather |
+| 12 | **The Black Knight** (scripted draw) | M | — | — | — (the Hollow Keeper; see §2) |
+
+### Arc 5 — The Ember (Cinder Desert, Ember Mines)
+| Ch | Boss | Size | Shadow form | Clue | Cleansed |
+|---|---|---|---|---|---|
+| 13 | **Sandshade Scorpion** | L | A giant scorpion of black glass and sand | — | A normal scorpion that scuttles under a rock (comic) |
+| 14 | **Cinder Golem** | XL | Black iron and lava, hammering an empty anvil | **Half-made swords** around it | **The Forge Warden**, sits by the anvil like a patient dog |
+| 15 | **Magma Drake** | XL | A dragon of molten rock and shadow coiled around the Beacon | Tiny **red wings** | **Ember**, a small magma lizard (Kara keeps it) |
+
+### Arc 6 — Echoes (Concord ruins, memory)
+| Ch | Boss | Size | Shadow form | Clue | Cleansed |
+|---|---|---|---|---|---|
+| 16 | **Echo of the Last Night** | XL | A vast shadow rising in the council hall | **Six carved symbols** glowing in it | Reveals the Council Stone |
+| 17 | **The Long Night's Vanguard** *(play as Aldric)* | L | A flood of shadows through Concord's streets | — | Aldric wins, barely, alone |
+| 18 | **Shadows of Despair** *(play as Aldric, scripted loss)* | L | Shadows shaped like **Elise, little Mae and the townsfolk**, backs turned | Elise's **red scarf** | — (the Book appears) |
+
+### Arc 7 — The Unwritten (Sylvanreach)
+| Ch | Boss | Size | Shadow form | Clue | Cleansed |
+|---|---|---|---|---|---|
+| 19 | **Thornwall Sentinel** | XL | A guardian of woven thorns riddled with black rot | — | The wall's thorns relax and part |
+| 20 | **The Codex Guardian** | L | A giant of ink and loose pages (Book-style, grey-violet) | An **empty pedestal** behind it | Ink rains down: *"WHOEVER READS, PAYS."* |
+| 21 | **The Hollow Keeper** (scripted loss, solo) | L | — | — | Helmet splits (see §2) |
+
+### Arc 8 — The Gathering Light (Wickhaven)
+| Ch | Boss | Size | Shadow form | Clue | Cleansed |
+|---|---|---|---|---|---|
+| 22 | **Lio's Doubt** (nightmare) | M | A shadow Lio in front of the statue | A **burnt cake** in his hands | A scared 16-year-old Lio; Lio hugs him |
+| 23 | **Gloom Colossus** | XL+ (fills the background) | A silent shadow giant as tall as the Keeper's Tower | — | Breaks into a thousand **Wisps** |
+| 24 | **The Night Herald** | L | A tall robed shadow with a horn, floating above the black army | — | Horn shatters; the army wavers |
+
+### Arc 9 — The Last Light (Heart of Night)
+| Ch | Boss | Size | Shadow form | Clue | Cleansed |
+|---|---|---|---|---|---|
+| 25 | **The Hollow Vanguard** | 6 × M | Six towering shadows of the leaders who refused at the Council, **including young Ithiel** and the King of Aurel | Each holds their race's **dark Beacon symbol** | They become lanterns of light drifting into the sky |
+| 26 | **The Book's Temptation (Shadow Lio)** | M | Lio, older, in black Keeper armor with a black lantern (Book-style ink, not smoke) | **No scarf** (the only version of Lio without it) | Cracks like dried ink; the Book flees |
+| 27 | **The Hollow Keeper** (final, 3 phases) | XL | See §2 | — | **Aldric, freed** |
+
+---
+
+## 5. Cleansed creatures as allies
+
+Everything Lio cleanses **comes back** to defend Wickhaven in the Ch 24 siege, in their cleansed form and colors. Design their cleansed sprites as reusable village NPCs.
+
+| Creature | Look (cleansed) | Size |
+|---|---|---|
+| **Biscuit** | Scruffy grey-white sheepdog | 16 × 12 |
+| **Truffle** | Round pink piglet with a muddy snout | 12 × 10 |
+| **Old Grumbles** | Huge white shaggy troll, sleepy eyes, knitted nightcap | 48 × 48 |
+| **The Marshmother** | Giant blue salamander, frilly gills, gentle smile | 64 × 32 |
+| **The Forge Warden** | Black-iron golem with warm orange lava seams, an anvil on its back | 48 × 56 |
+| **Ember** | Small red magma lizard with stubby wings, rides Kara's shoulder | 8 × 6 |
+| **Teacher Maris** and the caravan crew | See supporting cast | — |
+| **The old runner** | See supporting cast | — |
