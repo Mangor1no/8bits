@@ -223,7 +223,7 @@ The **weapon** decides which class is active in battle. Lio carries the weapons 
 Each race is the **major** race of one class and the **minor** race of another, so every race matters to exactly two classes.
 
 ### How each class looks in battle
-Each class changes Lio's battle stance and attack animation, and his overworld sprite carries the weapon on his back. The scarf, the lantern and the rank outfit stay on every version. The lantern hangs at his hip, so the off hand is free for the shield, the bow, the second dagger or a two-handed grip; he takes the lantern in hand only for lantern skills and the weak no-weapon swing.
+Each class changes Lio's battle stance and attack animation, and his overworld sprite carries the weapon on his back. The scarf, the lantern and the rank outfit stay on every version. The main weapon is in his right hand (the bow in his left, drawn with the right) and the lantern hangs at his left hip, so the off hand is free for the shield, the second dagger or a two-handed grip; he takes the lantern in hand only for lantern skills and the weak no-weapon swing.
 
 | Class | Battle look |
 |---|---|

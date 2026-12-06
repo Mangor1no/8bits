@@ -410,6 +410,21 @@ def _swing_sign(p):
     return (p.swing > 0) - (p.swing < 0)
 
 
+FRONT_AXIS = 2 * GX + 23       # mirror about the body's centre line (x' = FRONT_AXIS - x)
+
+
+class _Mirror:
+    """Draws onto a canvas mirrored left to right."""
+    def __init__(self, c, axis):
+        self.c, self.axis = c, axis
+
+    def part(self, cells, outline=True):
+        self.c.part({(self.axis - x, y): v for (x, y), v in cells.items()}, outline)
+
+    def raw(self, cells):
+        self.c.raw({(self.axis - x, y): v for (x, y), v in cells.items()})
+
+
 def _front(look, rank, p):
     """Facing down. Head, torso and outfit come from hero3's front sprite; both arms are redrawn
     as limbs and each leg moves as its own piece, so they swing and stride freely."""
@@ -476,6 +491,10 @@ def _front(look, rank, p):
                         out.setdefault((GX + x + sx, GY + 25 + f), col)
         c.raw(out)
     hand_col = pal.get('s')
+    # arms, sword and lantern are laid out with the sword on the viewer's right, then mirrored:
+    # the hero holds his weapon in his RIGHT hand (viewer's left facing down), the lantern hangs
+    # on his left hip
+    m = _Mirror(c, FRONT_AXIS)
     sh = (GX + 17, GY + 19 + bob)
     sw = _swing_sign(p)
     (hdx, hdy), d, n = SWORD_POSES['down'][p.sword or 'down']
@@ -484,20 +503,20 @@ def _front(look, rank, p):
         d = _tilted(d, -_blade_tilt(p))
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('raised', 'r_raised'):
-        _sword(c, hand, d, n, guard_w=2)
+        _sword(m, hand, d, n, guard_w=2)
     c.raw(cells)
-    # the lantern on the right hip (viewer's left), swaying a little as he moves
-    c.part(_grid(LANTERN, pal, GX + 7 - sw, GY + 23 + bob))
+    # the lantern on his left hip, swaying a little as he moves
+    m.part(_grid(LANTERN, pal, GX + 7 - sw, GY + 23 + bob))
     # off arm (viewer's left): swings against the sword arm; in attacks it reaches or is thrown back
     osh = (GX + 6, GY + 19 + bob)
     if p.off:
         ohand = (osh[0] + (-3 if p.off[0] < 0 else 1), osh[1] + (1 if p.off[0] < 0 else 5) + min(0, p.off[1]))
     else:
         ohand = (osh[0] - 1 + (1 if sw > 0 else 0), osh[1] + 4 - sw)
-    c.part(_arm3(osh, ohand, sleeve, hand_col, -1))
-    c.part(_arm3(sh, hand, sleeve, hand_col, 1))
+    m.part(_arm3(osh, ohand, sleeve, hand_col, -1))
+    m.part(_arm3(sh, hand, sleeve, hand_col, 1))
     if p.sword not in ('raised', 'r_raised'):
-        _sword(c, hand, d, n, guard_w=2)
+        _sword(m, hand, d, n, guard_w=2)
     return c
 
 
@@ -741,6 +760,8 @@ def _swing_arc(c, v, p):
         return
     sh, tip = _tip(v, p.sword, p)
     _, ptip = _tip(v, p.prev or 'ready', p)
+    if v == 'down':        # the front sword hand is mirrored (right hand, viewer's left)
+        sh, tip, ptip = [(FRONT_AXIS - x, y) for (x, y) in (sh, tip, ptip)]
     a1 = math.degrees(math.atan2(tip[1] - sh[1], tip[0] - sh[0]))
     a0 = math.degrees(math.atan2(ptip[1] - sh[1], ptip[0] - sh[0]))
     delta = (a1 - a0 + 180) % 360 - 180
@@ -788,7 +809,9 @@ def render(look, rank, direction, p):
         px = _tint(px, p.tint)
     if p.hop:
         px = {(x, y - p.hop): col for (x, y), col in px.items()}
-    if direction == 'left':
+    if direction in ('left', 'up'):
+        # left is right mirrored; the back view is drawn with the sword on the viewer's left and
+        # mirrored so it sits in his right hand (viewer's right from behind)
         px = {(2 * AX - 1 - x, y): col for (x, y), col in px.items()}
     out = {}
     # ground shadow
