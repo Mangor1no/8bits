@@ -66,6 +66,7 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 
 - [`story-bible.md`](story-bible.md) — world, races, characters, hidden truth, 9 arcs, ending, Part 2 teaser
 - [`systems/races-gear-trust.md`](systems/races-gear-trust.md) — race gear, Discord/Concord, Trust and race quests, companions
+- [`systems/class-paths.md`](systems/class-paths.md) — full node-by-node skill branches for all six classes
 - [`systems/overworld.md`](systems/overworld.md) — overworld: controls, map list, shadows on the map, the Vigil, NPCs and day/night, cooking, saving, field abilities, Wickhaven
 - [`systems/hero-builds.md`](systems/hero-builds.md) — hero builds: six classes, the skill tree (two paths per save), class affinity from race Trust, dual-class titles, elements and reactions, Light Arts, Lenses, gear
 - [`script/`](script/README.md) — full dialogue script for all 9 arcs, journal pages, notifications

@@ -7,5 +7,6 @@ Design docs for **Keeper of the Light** (working title): a pixel-art, fully offl
 - [Races, gear and Trust](docs/systems/races-gear-trust.md)
 - [Overworld: explore, talk, auto-battle](docs/systems/overworld.md)
 - [Hero builds: classes and skill tree](docs/systems/hero-builds.md)
+- [Class paths: full skill branches](docs/systems/class-paths.md)
 - [Script](docs/script/README.md)
 - [Characters and art direction](docs/characters/README.md)

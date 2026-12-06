@@ -70,10 +70,10 @@ Lio uses the classic six attributes, with their standard names and three-letter 
 | **Weapon Arts** (Shield Bash, Cleave, Volley, Flare Slash, Dawnbreaker Cut...) | The weapon's attribute |
 | **Spell Arts** (Riptide Lance, Frost Nova, Marking Arrow, Starfall Volley, Great Wave...) | WIS |
 | **Aura Arts** (Rally Banner, War Cry, Tide Song, Wickhaven Stand, Beacon) | CHA (strength of the effect) |
-| **Constructs** (Ballista Turret, Clockwork Hound, Forge Golem) | INT |
+| **Construct Arts** (Bellows Bomb, Ballista Turret, Clockwork Hound, Forge Golem) | INT |
 | Ailments (Burn, Rend, Chill...) | Damage from the Art that applied them; effect from WIS |
 
-Every Light Art is tagged **Weapon**, **Spell** or **Aura** in its tooltip.
+Every Light Art is tagged **Weapon**, **Spell**, **Aura** or **Construct** in its tooltip.
 
 ### Primary and secondary attribute per class
 
@@ -289,36 +289,16 @@ Useful for everyone. Multi-rank nodes.
 
 ### Class path structure (50 points each)
 
-| Tier | Needs (points in this path) | Contains |
-|---|---|---|
-| **I** | 0 | Weapon stat nodes, the class's first Art |
-| **II** | 10 | Notables, the class's second Art |
-| **III** | 25 | Bigger notables, the class's third Art |
-| **Mastery** | 40 | Choose **one of two** Masteries (5 ranks). The other is locked for this save. |
+| Tier | Needs (points in this path) | Points | Contains |
+|---|---|---|---|
+| **I** | 0 | 14 | Weapon stat nodes, +15 primary attribute, the class's first Art |
+| **II** | 10 | 14 | +10 secondary attribute, 3 notables, the class's second Art |
+| **III** | 25 | 17 | Bigger nodes, 3 notables, the class's third Art |
+| **Mastery** | 40 | 5 | Choose **one of two** Masteries (5 ranks). The other is locked for this save. |
 
 The Mastery choice means even the same two classes can play differently on another save.
 
-### Full example: Archer path
-
-| Tier | Node | Ranks | Effect (at max) |
-|---|---|---|---|
-| I | Bowstring | 5 | +25% bow damage |
-| I | Light Feet | 3 | +9% Dodge |
-| I | **Piercing Shot** (Art) | 1 | Arrow that passes through every enemy in a line |
-| I | Steady Aim | 3 | +9% crit chance |
-| II | **Volley** (Art) | 1 | 5 arrows in a fan |
-| II | Quick Draw | 4 | +20% attack speed |
-| II | *Notable:* **Silver Fletching** | 1 | Crits apply Mark |
-| II | *Notable:* **Rooftop Drill** | 1 | +30% damage to enemies at the back of a wave |
-| III | **Marking Arrow** (Art) | 1 | Marks every enemy hit; Marked enemies take +20% crit damage |
-| III | Keen Eye | 5 | +50% crit damage |
-| III | *Notable:* **Never Miss** | 1 | Arrows can't be dodged; +10% hit damage |
-| III | *Notable:* **Light Quiver** | 1 | Every 5th arrow is a free Piercing Shot |
-| III | Wind Reader | 3 | +15% projectile speed and +1 projectile on Volley |
-| Mastery | **Sharpshooter** | 5 | Crits deal **triple** damage; non-crits deal half |
-| Mastery | **Windrunner** | 5 | +50% attack speed; arrows chain to 1 more enemy; −20% crit damage |
-
-*(Tier points add up to 50 with Mastery maxed. Exact layout is for the tree pass.)*
+**Full node-by-node layouts for all six classes:** [`class-paths.md`](class-paths.md).
 
 ### Every class at a glance
 
