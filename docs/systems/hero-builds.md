@@ -107,7 +107,9 @@ Every attribute except CON is a primary for at least one class and a secondary f
 | **Gear affixes** | +5 to +40 per affix | The main way to reach requirements and milestones late |
 | **Meals** | +5 to +20, temporary | e.g. *Keeper Bun* +10 CON |
 
-**Typical level 100 hero:** primary **~250**, secondary **~130**, CON **~80**, the rest **10–40**.
+**Typical level 100 hero:** primary **~250**, secondary **~130**, CON **~80**, the rest **10–40**. Level curve, growth projections and milestone timing: [`progression.md`](progression.md).
+
+**Before the First Path (Ch 5),** all attribute and Hearth points stay movable, so nothing spent before choosing a class can hurt it.
 
 **Flick's Picks** auto-allocates with a ratio for each class pair (e.g. Archer/Mage: 40% DEX, 35% WIS, 10% CHA, 15% CON). Players can take over at any time.
 
