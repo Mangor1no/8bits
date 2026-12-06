@@ -21,6 +21,7 @@
 
 | Source | Type | Unlocks | What it gives |
 |---|---|---|---|
+| **Attributes** (Might, Grace, Spirit, Heart) | **Build** | Arc 1 | 3 free points per level; weapon scaling, requirements, milestones |
 | **Skill tree** (Hearth + two class paths) | **Build** | Arc 1 / Ch 5 / Arc 4 | Stats, class skills, notables, Masteries |
 | **Class affinity** (race Trust) | **Build** | With each race | Bonus stats for classes tied to that race |
 | **Light Arts** (skills) | **Build** | Ch 5 | Up to 4 auto-cast skills |
@@ -37,12 +38,124 @@
 
 ## 2. Attributes and stats
 
-### Attributes
-| Attribute | Per point (placeholder) | Main classes |
+### Four attributes
+
+| Attribute | Fantasy | Per point (placeholder) |
 |---|---|---|
-| **Might** | +0.5% max HP, +0.2% Attack, +0.05% Block | Knight, Breaker |
-| **Grace** | +0.2% attack speed, +0.1% Dodge, +0.05% crit chance | Assassin, Archer |
-| **Spirit** | +0.3% skill damage, +0.3% construct and Wisp power, +0.2% ailment effect | Mage, Artificer |
+| **Might** | Strength, heavy weapons | +1% damage with swords, axes and mauls · +0.2% max HP · +0.1% stun duration |
+| **Grace** | Speed, precision | +1% damage with bows and crossbows (daggers 0.6%) · +0.15% attack speed · +0.05% crit chance · +0.05% Dodge |
+| **Spirit** | The lantern's light | +1% **Spell Art** damage · +1% construct and Wisp damage · +0.05% cooldown reduction · +0.2% ailment effect |
+| **Heart** | Endurance, courage | +0.8% max HP · +0.1% Defense · +0.05% Block (with a shield) · +0.02% HP regen per second |
+
+In the UI each one has an icon and a plain subtitle: *Might (heavy weapons, HP)*, *Grace (speed, crits)*, *Spirit (Light Arts, constructs)*, *Heart (health, defense)*.
+
+**Why four:** with only Might, Grace and Spirit, Might was the only source of HP, so the Knight and the Breaker built identically and casters had no way to trade damage for survival. **Heart** gives every build a real choice between hitting harder and lasting longer.
+
+**Rejected: a Fortune/Luck attribute.** Gold and loot stay in the Hearth tree and on gear, so every attribute point is a combat choice.
+
+### What scales with what
+
+| Thing | Scales with |
+|---|---|
+| Sword (Knight) | Might; the **shield's Block** scales with Heart |
+| Axe / maul (Breaker) | Might |
+| Twin daggers (Assassin) | Grace (0.6% per point) **and** Might (0.4% per point) |
+| Bow (Archer) | Grace |
+| Staff (Mage) | Spirit (basic attacks are light bolts) |
+| Crossbow (Artificer) | Grace; **constructs** scale with Spirit |
+| **Weapon Arts** (Shield Bash, Cleave, Volley, Flare Slash...) | The weapon's attribute |
+| **Spell Arts** (Tide Song, Marking Arrow, Beacon, Affinity Arts of Mage and Archer...) | Spirit |
+| Ailments (Burn, Rend, Chill...) | Base damage from the Art that applied them, effect from Spirit |
+
+Every Light Art is tagged **Weapon Art** or **Spell Art** in its tooltip.
+
+### Primary and secondary attribute per class
+
+| Class | Primary | Secondary | Why |
+|---|---|---|---|
+| **Knight** | **Heart** | Might | Lasts longest; Block grows with Heart, the sword with Might |
+| **Breaker** | **Might** | Heart | Biggest hits; needs HP to take hits back (and for Last Stand) |
+| **Assassin** | **Grace** | Might | Daggers use both; the only melee Grace class |
+| **Archer** | **Grace** | Spirit | Bow damage from Grace; Marks and Starfall Volley from Spirit |
+| **Mage** | **Spirit** | Heart | All spells; robes are thin, so HP comes from Heart |
+| **Artificer** | **Spirit** | Grace | Constructs from Spirit; the crossbow from Grace |
+
+Each attribute is used by **exactly three classes**:
+
+| Attribute | Primary for | Secondary for |
+|---|---|---|
+| Might | Breaker | Knight, Assassin |
+| Grace | Assassin, Archer | Artificer |
+| Spirit | Mage, Artificer | Archer |
+| Heart | Knight | Breaker, Mage |
+
+### Where attribute points come from
+
+| Source | Amount | Notes |
+|---|---|---|
+| **Starting value** | 10 in each | |
+| **Level up** | **3 free points per level** (297 by level 100) | Player allocates. **Pencilled until saved** at a lantern post, then permanent, like skill points. |
+| **Class path nodes** | About +15 primary and +10 secondary per path | Built into each class path's Tier I–III |
+| **Gear affixes** | +5 to +40 per affix | The main way to reach requirements and milestones late |
+| **Meals** | +5 to +20, temporary | e.g. *Keeper Bun* +10 Heart |
+
+**Typical level 100 hero:** primary **~280**, secondary **~150**, the other two **10–40**.
+
+**Flick's Picks** auto-allocates with a ratio for each class pair (e.g. Archer/Mage: 50% Grace, 40% Spirit, 10% Heart). Players can take over at any time.
+
+### Weapon requirements (soft)
+
+Weapons and shields list an attribute **requirement** (e.g. *Starleaf Longbow: 120 Grace*). Below it, the item still works, at reduced strength:
+
+```
+item stats × (your attribute ÷ requirement), never below 50%
+```
+
+This is what makes the **second class** a real investment: a Mage who picks up the Archer path needs Grace before an Epic bow pays off. No item is ever greyed out.
+
+### Milestones (every 50 points)
+
+Every 50 points in an attribute unlocks a small perk. A primary attribute reaches all five; a secondary usually three. Flick comments the first time each one unlocks.
+
+| Points | Might | Grace | Spirit | Heart |
+|---|---|---|---|---|
+| **50** | *Firm Grip*: +10% stun duration | *Light Feet*: +3% Dodge | *Kindled*: −5% cooldowns | *Stubborn*: +5% max HP |
+| **100** | *Shove*: hits push enemies back, delaying their attacks | *Quick Hands*: +10% attack speed | *Bright Mind*: +1 level to all Light Arts | *Warm Hands*: regenerate 0.5% HP per second |
+| **150** | *Heavy Arms*: +10% damage to bosses | *Fox's Eye*: +5% crit chance | *Steady Glow*: ailments last 25% longer | *Not Yet*: Resolve revives with +30% HP |
+| **200** | *Unshaken*: immune to stun and knockback | *Second Step*: after a dodge, the next attack is 50% faster | *Overflow*: 10% chance a Light Art doesn't go on cooldown | *Shield Arm*: +5% Block (with a shield) or +5% Defense |
+| **250** | *Mountain's Weight*: +20% weapon damage | *Silver Wind*: +20% weapon damage | *Lantern Heart*: +20% Spell Art damage | *Big Heart*: +1 Resolve per battle |
+
+*Warm Hands* is a quiet callback: Aldric came home from the Long Night with cold hands.
+
+### Dual-class pairs and attributes
+
+| Kind of pair | Example | Attributes |
+|---|---|---|
+| **Focused** (classes share an attribute) | Knight + Breaker, Assassin + Archer, Mage + Artificer | Easy to stat; reach high milestones fast |
+| **Split** (classes share little) | Mage + Assassin, Knight + Archer | Need three attributes; fewer milestones, but more reactions and stronger-feeling titles |
+
+**Balance target:** split pairs stay within ~10% of focused pairs' Power at endgame, through path attribute nodes, soft requirements and gear affixes.
+
+### Aldric's attributes (Memory mode)
+
+Fixed: **Might 260 · Heart 220 · Grace 40 · Spirit 10.** The stat screen says it without a word: he never let the lantern help him.
+
+### UI sketch: attributes
+
+```
+┌──────────────────────────────────┐
+│  ATTRIBUTES        Free: 3 ✎     │
+│  ⚔ Might   142  (+30 gear)  [+]  │
+│     next: Heavy Arms at 150      │
+│  🏹 Grace   268  (+45 gear)  [+]  │
+│     all 5 milestones reached ✓  │
+│  ✦ Spirit  151  (+20 gear)  [+]  │
+│  ♥ Heart    60  (+10 meal)  [+]  │
+├──────────────────────────────────┤
+│ Power 18,420 → 18,610 (pencilled)│
+│ [Flick's Picks]  [Training Yard] │
+└──────────────────────────────────┘
+```
 
 ### Core stats
 
@@ -53,6 +166,7 @@
 | Skill damage | Dodge | Vigil earnings |
 | Cooldown reduction (cap 60%) | Block (stops 60% of a hit) | Lamp Oil found |
 | Crit chance / crit damage | Life steal / regen | Construct and Wisp power |
+| Stun duration | Block chance | |
 | Element damage (6 types) | **Resolve** (revives per battle) | Ailment chance / effect |
 
 ### Damage formula
@@ -60,7 +174,7 @@
 ```
 Base damage (weapon + Light Art)
   + added flat damage
-  × (1 + sum of all "increased" bonuses)     ← tree nodes, affixes, affinity, passives
+  × (1 + sum of all "increased" bonuses)     ← attributes, tree nodes, affixes, affinity, passives
   × each "more" multiplier, separately       ← Masteries, Lenses, dual-class title
   × crit (if it crits)
   × enemy weakness / resistance
@@ -74,14 +188,14 @@ The UI shows one **Power** number and DPS; a **Breakdown** panel shows the full 
 
 The **weapon** decides which class is active in battle. Lio carries the weapons of both his classes and switches between them with loadouts (§8).
 
-| Class | Weapon | Attribute | Role | Element | Major race | Minor race | Mentor |
+| Class | Weapon | Primary / secondary | Role | Element | Major race | Minor race | Mentor |
 |---|---|---|---|---|---|---|---|
-| **Knight** | Sword and shield | Might | Balanced tank: Block, Resolve, steady damage | Light | **Humans** | Dwarves | Wren (and Captain Rusk) |
-| **Breaker** *(heavy hitter)* | Two-handed axe or maul | Might | Slow, huge hits; stronger when hurt | Frost | **Orcs** | Beastkin (bear-folk) | Thorga |
-| **Assassin** | Twin daggers | Grace | Fast, dodgy; bleeds and executes | Wild | **Beastkin** (fox- and wolf-folk) | Elves | Chief Ashfang |
-| **Archer** | Bow | Grace | Ranged crits, multi-shot | Star | **Elves** | Humans (Aurel longbows) | Captain Rusk, then Ithiel |
-| **Mage** | Staff | Spirit | Light Arts caster: area, cooldowns, reactions | Tide (+ Frost) | **Merfolk** | Orcs (frost shamans) | Teacher Maris and Coralie |
-| **Artificer** | Crossbow + contraptions | Spirit | Turrets, bombs and constructs fight with Lio | Ember | **Dwarves** | Merfolk (sea-glass and brass) | Kara |
+| **Knight** | Sword and shield | Heart / Might | Balanced tank: Block, Resolve, steady damage | Light | **Humans** | Dwarves | Wren (and Captain Rusk) |
+| **Breaker** *(heavy hitter)* | Two-handed axe or maul | Might / Heart | Slow, huge hits; stronger when hurt | Frost | **Orcs** | Beastkin (bear-folk) | Thorga |
+| **Assassin** | Twin daggers | Grace / Might | Fast, dodgy; bleeds and executes | Wild | **Beastkin** (fox- and wolf-folk) | Elves | Chief Ashfang |
+| **Archer** | Bow | Grace / Spirit | Ranged crits, multi-shot | Star | **Elves** | Humans (Aurel longbows) | Captain Rusk, then Ithiel |
+| **Mage** | Staff | Spirit / Heart | Light Arts caster: area, cooldowns, reactions | Tide (+ Frost) | **Merfolk** | Orcs (frost shamans) | Teacher Maris and Coralie |
+| **Artificer** | Crossbow + contraptions | Spirit / Grace | Turrets, bombs and constructs fight with Lio | Ember | **Dwarves** | Merfolk (sea-glass and brass) | Kara |
 
 Each race is the **major** race of one class and the **minor** race of another, so every race matters to exactly two classes.
 
@@ -117,7 +231,7 @@ Each class changes Lio's battle stance and attack animation, and his overworld s
 
 | Source | Points |
 |---|---|
-| Hero level 2–100 | 1 per level (99) |
+| Hero level 2–100 | 1 per level (99), plus 3 **attribute** points per level (see §2) |
 | Each Beacon lit | 2 (12) |
 | Each of Aldric's 16 journal pages found in the overworld | 1 (16) |
 | **Total per save** | **127** |
@@ -418,7 +532,7 @@ Kara and Thorga forge **Firstlight** in the shape of Lio's **first class's weapo
 
 | Arc | Build features |
 |---|---|
-| 1 | Hearth tree, Training, gear, the Vigil (Ch 3) |
+| 1 | Attributes, Hearth tree, Training, gear, the Vigil (Ch 3) |
 | 2 | **First Path** (Ch 5), Light Arts, cooking |
 | 3 | Lenses, Wisps, Art slot 2 |
 | 4 | **Second Path** (Ch 12, Rekindle), Art slot 3 |
@@ -433,7 +547,7 @@ Kara and Thorga forge **Firstlight** in the shape of Lio's **first class's weapo
 
 | Allowed | Never sold |
 |---|---|
-| Lens, Art Page and forge material **bundles** (same items that drop for free) | Skill points, classes, Masteries, Affinity Arts |
+| Lens, Art Page and forge material **bundles** (same items that drop for free) | Skill points, attribute points, classes, Masteries, Affinity Arts |
 | **Class outfits** and **weapon skins** (element colors always stay readable) | Save slots (5, all free) |
 | VIP (24 h Vigil offline cap) | Trust |
 
