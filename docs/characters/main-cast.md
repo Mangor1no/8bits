@@ -68,7 +68,7 @@ At the start of a new save the player picks a **look** (Male or Female) and type
 |---|---|
 | **Where** | The birthday banner at the start of a new save ([Arc 1](../script/arc-1-it-picked-you.md#new-game--the-banner-before-the-first-comic-no-words)) |
 | **Length** | 1–20 characters |
-| **Characters** | Letters **a–z only** (upper or lower case). No spaces, digits, accents or symbols. Shown exactly as typed. |
+| **Characters** | Letters **a–z only** (upper or lower case). No spaces, digits, accents or symbols. Shown exactly as typed everywhere except the birthday banner, which is painted in capitals. |
 | **Filter** | **None.** The name is the player's; any a–z name is accepted. |
 | **Settled once set** | The name and look **can't be changed** in that save. To use a different name or look, start a **new game** (a new save slot, or a Legacy start). |
 | **Per save** | Each of the 5 save slots has its own hero, name and look. A Legacy start asks again. |
