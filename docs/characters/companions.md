@@ -183,15 +183,15 @@
 
 **Appearance.** Very tall and slender. Pale, slightly grey-toned skin. Pale grey eyes. **Long straight silver hair**, a thin braid on each side. Pointed ears. Ink stains on his long fingers.
 
-**Outfit.** Layered **grey hooded robe** of fine wool, the hem embroidered with silver leaf patterns. Moss-green under-tunic. Soft leather boots. A leather **ink satchel** full of scrolls and quills. A **silver leaf brooch** at the throat. He fights with **light-runes** he writes in the air with a quill.
+**Outfit.** Layered **grey hooded robe** of fine wool, the hem embroidered with silver leaf patterns. Moss-green under-tunic. Soft leather boots. A leather **ink satchel** full of scrolls and quills. A **silver leaf brooch** at the throat. He fights with **light-runes** he traces in the air with his open hand, a **spellbook** from the vault open in the other (blue leather, gold corners, a gold leaf on the cover). The quills in his satchel are for writing.
 
 **Palette.** Skin `#D8D4D0` · Hair `#C9D3DC` / `#8C95A3` · Robe `#5E6673` / `#3B4049` · Embroidery `#C9D3DC` · Tunic `#344A2B` · Rune light `#E6F0FF`
 
 **Sprite.** 24 × 36 (taller than everyone but Bramble). Ambient: reads while walking and never trips (contrast with Lio); writes floating runes that fade. At Allied: shows Lio how to hold the quill.
 
-**Battle sheet.** Hood down (as from Arc 7): long straight silver hair parted in the middle and falling past his shoulders, long pointed ears through the hair, calm pale blue-grey eyes. Ankle-length grey robe split at the front and swaying with his stride, silver leaf stitching on the hem, the hood bunched round his neck, a moss-green tunic and sash, the silver leaf brooch. The quill is a real feather held like a pen, gold nib forward; at rest he holds it upright.
+**Battle sheet.** Hood down (as from Arc 7): long straight silver hair parted in the middle and falling past his shoulders, long pointed ears through the hair, calm pale blue-grey eyes. Ankle-length grey robe split at the front and swaying with his stride, silver leaf stitching on the hem, the hood bunched round his neck, a moss-green tunic and sash, the silver leaf brooch. No weapon in his right hand: he casts from the fingertips. The spellbook is in his left hand, closed at his side; it falls open with glowing pages while he casts.
 
-**Light rune.** He writes a rune of gold light in the air with the quill (half, then whole), it flashes white and fires as a beam that bursts into an eight-point star with a silver ring, then scatters silver shards.
+**Light rune.** Light gathers at his fingertips and he traces a rune of gold light in the air (half, then whole) while the book glows open; it flashes white and fires as a beam that bursts into an eight-point star with a silver ring, then scatters silver shards.
 
 **Evolution.**
 - Arc 3 cameo: **hood up**, face in shadow, only the silver hair visible. No name.

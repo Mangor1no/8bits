@@ -322,27 +322,38 @@ def forge_hammer(ch, c, hand, d, n):
     c.part(cells)
 
 
-def quill(ch, c, hand, d, n):
-    """Ithiel's quill, held like a pen: a white feather sweeping back past his hand, a short
-    gold nib in front that glows when he writes. At rest the feather stands up by his side."""
-    if getattr(ch, 'pose', None) is not None and ch.pose.sword in REST:
-        d = (0, 1)
+def casting_hand(ch, c, hand, d, n):
+    """Ithiel casts from his open right hand: no weapon. Light gathers at the fingertips while he
+    casts; at rest the hand is empty."""
+    if getattr(ch, 'pose', None) is None or ch.pose.sword in REST:
+        return
     ux, uy = _unit(d)
-    px, py = -uy, ux
-    cells = {}
-    for a2 in range(0, 11):                      # the vane: wide in the middle, a point at the end
-        a = a2 / 2
-        w = 0 if a < 1 else 1 if a < 4 else 0.5
-        for k2 in range(-int(2 * w), int(2 * w) + 1):
-            k = k2 / 2
-            q = (round(hand[0] - ux * a + px * k), round(hand[1] - uy * a + py * k))
-            cells[q] = '#C9D3DC' if k2 < 0 else '#F4F7FA'
-    for a in range(0, 6):                        # the shaft down the middle
-        cells[(round(hand[0] - ux * a), round(hand[1] - uy * a))] = '#9AA4B0' if a else '#E6EEF6'
-    for a in (1, 2, 3):                          # the nib
-        cells[(round(hand[0] + ux * a), round(hand[1] + uy * a))] = '#B8742A' if a < 3 else '#FFD66B'
-    c.part(cells)
+    x, y = round(hand[0] + ux), round(hand[1] + uy)
+    c.raw({(x, y): '#FFFFFF', (x + 1, y): '#FFF2C0', (x - 1, y): '#FFF2C0', (x, y + 1): '#FFF2C0',
+           (x, y - 1): '#FFF2C0'})
 
+
+TOME = {'c': '#2E557A', 'C': '#4C7EA8', 'g': '#E8C860', 'p': '#F6EEDA', 'P': '#CDBE98', 'q': '#8E7E62',
+        'L': '#FFF6C8'}
+
+
+def tome(ch, c, view, hand, p):
+    """Ithiel's spellbook from the vault, in his left hand: blue leather, gold corners and a gold
+    leaf on the cover. Closed at his side; it falls open, pages glowing, while he casts."""
+    hx, hy = hand
+    casting = rpg.spell_phase(p) is not None
+    if view == 'up':                             # from behind: the back cover past his hip
+        c.part(_grid(["gcg", "cCc", "cCc", "gcg"], TOME, hx + 1, hy - 1))
+        return
+    if view == 'side':                           # the far hand: the spine and page edges
+        rows = ["Lp", "pP", "pP", "cc"] if casting else ["cp", "cp", "cp", "gp"]
+        c.part(_grid(rows, TOME, hx, hy - 1))
+        return
+    if casting:                                  # held open in front, the pages alight
+        c.part(_grid(["cpppPpppc", "cpqpPpqpc", "cLqpPpqLc", "ccccccccc"], TOME, hx - 4, hy - 1))
+        c.raw({(hx - 2, hy - 3): '#FFF2C0', (hx + 2, hy - 4): '#FFFFFF', (hx, hy - 5): '#FFF2C0'})
+    else:                                        # closed, cover out, held by the spine
+        c.part(_grid(["gccg", "cCgc", "cggc", "cCCc", "gccg"], TOME, hx - 1, hy - 1))
 
 # ---------------------------------------------------------------------------
 # Spells. Phases (rpg.spell_phase): -2, -1 gather at the tip while the weapon is raised;
@@ -444,15 +455,15 @@ RUNE = ["...x...", "..x.x..", ".x.x.x.", "x.xxx.x", ".x.x.x.", "..x.x..", "...x.
 
 
 def light_rune(c, v, p, ch):
-    """Ithiel: he writes a rune of light in the air with the quill, then it fires as a beam that
-    bursts into a star and scatters silver shards."""
+    """Ithiel: he traces a rune of light in the air with his open hand, then it fires as a beam
+    that bursts into a star and scatters silver shards."""
     f = _spell_frame(v, p, ch)
     if not f:
         return
     ph, tip, u, w = f
     L0, L1, L2, L3, L4, L5 = LIGHT
     cells = {}
-    rc = _at(tip, u, 4)                          # the rune hangs just past the nib
+    rc = _at(tip, u, 4)                          # the rune hangs just past his fingers
     if ph <= 0:
         rows = RUNE[:4] if ph == -2 else RUNE     # half written, then whole
         pts = [(rc[0] + i - 3, rc[1] + j - 3) for j, row in enumerate(rows) for i, x in enumerate(row) if x == 'x']
@@ -646,16 +657,16 @@ def _robe_panel(x0, x1, y0, rows, shift, split=None):
 
 def ithiel_extras(ch, c, view, ox, oy, p):
     """The long robe (split at the front so he can stride; silver leaf embroidery on the hem) and
-    the leather ink satchel with scrolls and a quill on his left hip."""
+    the leather ink satchel with scrolls and quills on his right hip (the tome is in his left hand)."""
     bag = ["q.q", "SSSS", "SssS", "SssS", "kkkk"]
     (l0, _), (l1, _) = p.legs
     if view == 'down':
         # drawn on the mirrored canvas: the leg at x 9 (legs[0]) lands on the right panel
         c.part(_robe_panel(ox + 7, ox + 16, oy + 26, 3, -(l0 + l1) / 2, split=ox + 11))
-        _put(c, bag, SATCHEL, ox + 4, oy + 21)
+        _put(c, bag, SATCHEL, ox + 16, oy + 21)
     elif view == 'up':
         c.part(_robe_panel(ox + 7, ox + 16, oy + 26, 3, 0))
-        _put(c, bag, SATCHEL, ox + 16, oy + 21)
+        _put(c, bag, SATCHEL, ox + 4, oy + 21)
     else:
         c.part(_robe_panel(ox + 7, ox + 16, oy + 26, 3, (l0 + l1) / 2))
 
@@ -1097,7 +1108,7 @@ def _ithiel():
     pal.update({k: v for k, v in slots.items() if k in 'TtuDCL'})
     pal['Y'] = slots['l']
     return _char('Ithiel', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
-                 extras=ithiel_extras, reach=3, spell=light_rune, weapon=quill, height=3,
+                 extras=ithiel_extras, reach=2, spell=light_rune, weapon=casting_hand, offhand=tome, height=3,
                  magic=('#FFFFFF', '#FFF2C0', '#E6F0FF', '#C9D3DC'))
 
 WREN = _wren()
