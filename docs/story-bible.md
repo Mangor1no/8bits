@@ -22,6 +22,7 @@ The theme is also a mechanic: race Trust, companions and the Concord gear bonus 
 - **The Six Beacons** — one per race. Lit together they form the **Concord Light**, the only true way to end the Night.
 - **The Keeper of the Light** — the hero who carries the flame of the Great Lantern when the Night comes.
 - **Concord** — the old shared city where the six races once met in council. It sank during the last Long Night (now *the Drowned City*).
+- **Family timeline** — The last Long Night was 70 years ago; Aldric was about 30, his daughter Mae was 5. Aldric died **50 years ago**; Flick went dormant in the lantern that night and only wakes when Lio picks it up. Mae is now 75 and raises Lio while his parents (traders) are away in the capital, Aurel.
 - **Wickhaven** — Lio's home town, built around the Keeper's Tower and the Great Lantern. The town square has a statue of Aldric inscribed *"Humanity's Savior."*
 
 ### Aldric's legend made things worse
@@ -54,8 +55,11 @@ Because the deal was kept secret, humans came to believe **one human hero saved 
 | **Wren** | Human | Rival turned best friend. Training for the town guard, annoyed the lantern chose Lio. Starts out distrusting other races. Companion. |
 | **Pip** | Human | Wren's little brother, consumed by shadows in Arc 2. |
 | **Grandma Mae** | Human | Aldric's daughter and Lio's grandmother, keeper of family stories. She was five during the last Long Night. Remembers he "came back from the Long Night with cold hands." |
-| **Mayor Hollis** | Human | Wickhaven's mayor, proud of Aldric, suspicious of outsiders. Changes over the story. |
-| **Elise** | Human | Aldric's wife, Lio's great-grandmother. Appears in the memory arc; Aldric pushed her away "to protect her." |
+| **Mayor Hollis** | Human | Wickhaven's mayor, proud of Aldric, suspicious of outsiders. His great-grandfather ordered the burning of the elven forest; his grandfather shut Wickhaven's gates during the last Long Night. Changes over the story. |
+| **Sal** | Merfolk | Trader who has sold to Wickhaven through the gate for ten years. First outsider Lio stands up for. |
+| **Captain Rusk** | Human | Wickhaven's guard captain, Wren's commander. Gruff, secretly proud of her. |
+| **Old Mother Oak** | Tree spirit | Elf-planted oak in the Whispering Woods. Gives Lio a Silver Seed to return to the elves (Arc 7). |
+| **Elise** | Human | Aldric's wife, Lio's great-grandmother. Appears in the memory arc; Aldric pushed her away "to protect her." Her red scarf is Lio's 16th-birthday present. |
 | **Sage Bramble** | Beastkin (tortoise) | 300-year-old mentor who also trained Aldric. Dry humor ("You're shorter than he was."). Knows more than he says. Companion. |
 | **Coralie** | Merfolk | Rebellious princess of the Coral Court who wants to see the surface. Companion. |
 | **Thorga** | Orc | Young shield-bearer, angry that her people were made scapegoats. Companion. |

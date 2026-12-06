@@ -18,35 +18,52 @@
 | [`journal-pages.md`](journal-pages.md) | Aldric's torn journal pages (collectibles) | Across all |
 | [`notifications.md`](notifications.md) | Local push notifications (Flick and others) | Across all |
 
-## Structure of each chapter
+## Script depth (v0.2)
 
-Each chapter is 10 stages. Story appears at fixed points so it never blocks idle play for long.
+> **Status:** Arc 1 is written at full depth (v0.2). Arcs 2–9 are still v0.1 (outline-level dialogue) and will be expanded to the same depth.
 
-| Beat | When | Format | Length |
-|---|---|---|---|
-| **Opening** | Before stage 1 | Comic, 3–4 panels | ≤ 8 bubbles |
-| **Mid-chapter bark** | Stage 5 | Speech bubbles over the battle (no pause) | 1–3 bubbles |
-| **Boss intro** | Stage 10, before fight | Boss portrait + lines | 1–3 bubbles |
-| **Boss cleansed** | After boss | Short scene | ≤ 6 bubbles |
-| **Closing** | After cleansed scene | Comic, 2–4 panels | ≤ 8 bubbles |
-| **Village** | After the arc | Townsfolk lines that change | 2–4 lines |
+The story is a main reason to play, so conversations are **long, character-driven and worth reading**. Bubbles stay short (it's a phone); scenes get longer and there are more of them.
 
-Rules:
-- **Max two short lines per bubble.** Players are idling, not reading a novel.
-- Every scene is **skippable** and replayable from the Story menu.
-- Barks play over combat and never pause the game.
-- **Arc finales** (Ch 15, 21, 24, 27) may run longer than the usual panel limits.
+### Scene types
+
+| Scene | When | Presentation | Length | Pauses idle? |
+|---|---|---|---|---|
+| **Comic** | Big visual moments (openings, reveals, finales) | Full-screen panels | 2–8 panels | Yes |
+| **Story scene** | Chapter openings and closings | Visual-novel style: background, two character portraits, tap to advance | **20–60 bubbles** | Yes |
+| **Battle banter** | Stages 2, 4, 6, 8 | Bubbles over the battle | 3–8 bubbles each | **No** |
+| **Stage scene** | Stage 5 (one per chapter) | Short story scene | 8–20 bubbles | Yes |
+| **Boss scene** | Before and after the boss | Story scene with boss portrait | 6–15 before, 10–30 after | Yes |
+| **Campfire Talk** | Optional, unlocked by chapter or Trust | Two (or three) characters talking at a campfire | 20–50 bubbles | Yes (player chooses) |
+| **Village chat** | After each chapter | Tap an NPC in Wickhaven | 4–12 bubbles | No (village screen) |
+
+### Campfire Talks
+
+Optional conversations between Lio and companions, found in the **Campfire** menu once unlocked. This is where most character depth lives: backstories, jokes, relationships, small secrets.
+- Unlocked by chapter progress or by reaching a race's **Trust tier**.
+- Reward: a little Trust with that companion's race, plus a small item (Lamp Oil, a Wisp treat).
+- Never required to understand the main story, but they make it hit harder.
+
+### Rules
+
+- **Max two short lines per bubble** (~80 characters). Long speeches are split across bubbles.
+- Every scene has **Skip**, **Auto** (auto-advance) and **Log** (scroll back).
+- Every scene is replayable from the **Story** menu.
+- Banter plays over combat and never pauses the game.
+- Every character wants something in every scene. No line exists only to deliver information.
 - Enemies are **cleansed**, never killed. Every cleansed boss shows who they were.
 
 ## Script format
 
 ```
-**PANEL 1** — Visual description in present tense.
-> **SPEAKER:** Line one.
-> Line two (same bubble).
-> *(SPEAKER, quietly)* Stage direction in italics.
+### Story scene — Title
+**[BG: Location, time of day]** · **[MUSIC: track mood]**
+*Stage direction in italics.*
+
+> **SPEAKER** *(expression)*: Line of dialogue.
+> **OTHER**: Each line is one bubble.
 ```
 
+- `*(expression)*` sets the portrait expression (happy, sad, angry, surprised, smug, quiet…).
 - `[SYSTEM]` lines are UI moments (unlocks, rank-ups, Trust changes).
 - `*BOOK:*` text is the Unwritten Book. It never speaks aloud; its words **write themselves** across the screen.
 
@@ -72,7 +89,26 @@ Companions travel with Lio in the story as soon as they join the scene. Their **
 | **The Hollow Keeper** | Few words. Archaic, weary. Old habits of care leak through. | "Your stance is wrong. Left foot forward." |
 | **The Unwritten Book** | Never speaks; writes. Polite, patient, reasonable. That's what makes it scary. | *Hello, Lio.* |
 
+## Character depth: want, need, secret
+
+Every main character carries these into every scene. Conflict between what they **want** and what they **need** drives the dialogue.
+
+| Character | Wants | Needs | Secret / wound | Arc in one line |
+|---|---|---|---|---|
+| **Lio** | To prove he's worthy of the family name | To accept he doesn't have to be Aldric, and to let others help | Afraid everyone will be disappointed when they see the real him | From "the statue's great-grandson" to his own kind of Keeper |
+| **Flick** | To protect Aldric's memory | To tell the truth and forgive himself | Watched Aldric make the deal and said nothing; went dormant when Aldric died | From hiding behind jokes to being honest |
+| **Wren** | To be chosen, to matter | To see she matters without a lantern picking her | Sends all her guard pay home to Briarfield; scared she's not enough to protect Pip | From rival to the friend who carries Lio home |
+| **Grandma Mae** | To keep Lio safe | To let him go, and to talk about her father honestly | Always knew something was wrong with her father's "cold hands", never asked | From keeping quiet to telling the truth (Arc 6) |
+| **Mayor Hollis** | To keep Wickhaven "as it always was" | To admit the legend was incomplete | His grandfather was the Wickhaven mayor who shut the gates during the last Long Night | From gatekeeper to the man who opens every gate |
+| **Sage Bramble** | Peace and quiet | To stop avoiding the past | Let Aldric leave Mossback angry and never went after him | From silent mentor to the one who says it out loud |
+| **Coralie** | Adventure, the surface, everything | To be taken seriously | Feels useless at court; her mother calls her "the spare" | From tourist to diplomat |
+| **Thorga** | Justice for her people | To let people earn forgiveness | Her grandfather was the frozen runner; she grew up on his story | From guarding the door to opening it |
+| **Kara** | Perfect work | To admit she's lonely | Made Aldric's sword too heavy because he asked, and always regretted it | From grudges to partnerships |
+| **Ithiel** | To be forgiven | To forgive himself and act | Said no at the Council; has rewritten that moment in his head every night for seventy years | From regret to lighting the Star Beacon |
+
 ## Recurring motifs
+
+- **The red scarf.** Elise's scarf, given to Lio by Grandma Mae on his 16th birthday (Ch 1). It's what he keeps tripping over. Wren teases him about it; in the epilogue, Lio and Mae leave it at the statue together.
 
 - **"Left foot forward."** — Aldric's advice to children. The Hollow Keeper says it to Lio (Arc 4); Grandma Mae recognises it (Arc 5); Aldric says it in his own memory (Arc 6); Lio says it to Pip in the epilogue.
 - **The empty speech-bubble slot** — in Arc 7 Ch 21 Flick's portrait slot is empty and no companion barks play. Silence is the point.
