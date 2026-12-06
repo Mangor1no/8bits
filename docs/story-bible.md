@@ -4,20 +4,20 @@
 
 ## 1. Logline
 
-> A hundred years ago, the hero Aldric saved the world from the Long Night — alone.
+> Seventy years ago, the hero Aldric saved the world from the Long Night — alone.
 > On his 16th birthday, his great-grandson Lio learns the Night is coming back, and that the one leading it is Aldric himself.
 
 ## 2. Theme
 
 **Great-grandpa saved the world alone, and being alone is what doomed him.**
 
-The Long Night can only be held back when **all six races light their Beacons together**. A century ago, old grudges stopped them; every race refused, Aldric stood alone, and in desperation he made a deal with the Unwritten Book. Lio has to do what Aldric couldn't: bring the races together.
+The Long Night can only be held back when **all six races light their Beacons together**. Seventy years ago, old grudges stopped them; every race refused, Aldric stood alone, and in desperation he made a deal with the Unwritten Book. Lio has to do what Aldric couldn't: bring the races together.
 
 The theme is also a mechanic: race Trust, companions and the Concord gear bonus make "letting others help carry the light" the strongest way to play. See [`systems/races-gear-trust.md`](systems/races-gear-trust.md).
 
 ## 3. World
 
-- **The Long Night** — the doomsday. Roughly once a century the Dark rises, the sun goes out and shadows swallow the land.
+- **The Long Night** — the doomsday. Every few generations (last time: seventy years ago) the Dark rises, the sun goes out and shadows swallow the land.
 - **The Dark** — a living force, not a person. It **consumes** people and creatures rather than killing them, turning them into shadows. Every enemy is someone who can be **cleansed**. This keeps the game family-friendly and makes the ending land.
 - **The Six Beacons** — one per race. Lit together they form the **Concord Light**, the only true way to end the Night.
 - **The Keeper of the Light** — the hero who carries the flame of the Great Lantern when the Night comes.
@@ -50,10 +50,10 @@ Because the deal was kept secret, humans came to believe **one human hero saved 
 | **Lio** (he/him) | Human | The hero. Just turned 16. Kind, a bit clumsy, living in the shadow of a famous ancestor. His sprite changes with his hero rank. |
 | **Aldric the Lightkeeper** | Human | Lio's great-grandfather and the legend. Secretly **the Hollow Keeper**. |
 | **The Hollow Keeper** | — | Towering shadow knight with a black lantern. Leader of the new Long Night. Aldric's soul, bound by the curse. |
-| **Flick** | Lumin (?) | Small flame spirit in the family lantern. Served Aldric. Sarcastic comic relief. **Knows the secret and has kept it for 100 years.** |
+| **Flick** | Lumin (?) | Small flame spirit in the family lantern. Served Aldric. Sarcastic comic relief. **Knows the secret and has kept it for 70 years.** |
 | **Wren** | Human | Rival turned best friend. Training for the town guard, annoyed the lantern chose Lio. Starts out distrusting other races. Companion. |
 | **Pip** | Human | Wren's little brother, consumed by shadows in Arc 2. |
-| **Grandma Mae** | Human | Aldric's granddaughter, keeper of family stories. Remembers he "came back from the Long Night with cold hands." |
+| **Grandma Mae** | Human | Aldric's daughter and Lio's grandmother, keeper of family stories. She was five during the last Long Night. Remembers he "came back from the Long Night with cold hands." |
 | **Mayor Hollis** | Human | Wickhaven's mayor, proud of Aldric, suspicious of outsiders. Changes over the story. |
 | **Elise** | Human | Aldric's wife, Lio's great-grandmother. Appears in the memory arc; Aldric pushed her away "to protect her." |
 | **Sage Bramble** | Beastkin (tortoise) | 300-year-old mentor who also trained Aldric. Dry humor ("You're shorter than he was."). Knows more than he says. Companion. |
@@ -65,11 +65,11 @@ Because the deal was kept secret, humans came to believe **one human hero saved 
 
 ## 6. The hidden truth (revealed gradually)
 
-1. A century ago the Long Night was too strong. The six races, divided by grudges, all refused to light their Beacons.
+1. Seventy years ago the Long Night was too strong. The six races, divided by grudges, all refused to light their Beacons.
 2. Aldric refused to put anyone else in danger and faced the Night **alone**.
 3. Losing, he found the **Unwritten Book**. It offered enough power to end the Night **in exchange for his soul after death**.
 4. He won. Everyone was saved, and Wickhaven built him a statue.
-5. When Aldric died, the curse claimed him. For 100 years his soul has been twisted by the Dark into **the Hollow Keeper**, and the Book has made him the leader of the **next** Long Night.
+5. When Aldric died, the curse claimed him. Ever since his soul has been twisted by the Dark into **the Hollow Keeper**, and the Book has made him the leader of the **next** Long Night.
 6. **Flick saw the deal** and stayed silent, to protect Aldric's legacy and out of shame.
 
 **The tragedy:** the coming doomsday is led by the hero who stopped the last one.
@@ -122,7 +122,7 @@ Each chapter = 10 stages, ending in a boss. Enemies and bosses are **cleansed**,
 | 14 | Ember Mines | Cinder Golem | Kara and Thorga forge Lio's sword together — dwarven skill and orc frost-iron, a first in centuries. |
 | 15 | Ember Beacon | Magma Drake | **Five Beacons lit**; only the elves refuse. Lio returns to the Festival of Lanterns as a hero. **Cliffhanger:** Grandma Mae goes pale when Lio describes the knight. |
 
-### Arc 6 — Echoes (100 years ago, the Drowned City of Concord)
+### Arc 6 — Echoes (70 years ago, the Drowned City of Concord)
 | Ch | Area | Boss | Beat |
 |---|---|---|---|
 | 16 | The Drowned City | Echo of the Last Night | Lio enters Aldric's memories through the Great Lantern's flame. |
@@ -141,7 +141,7 @@ Each chapter = 10 stages, ending in a boss. Enemies and bosses are **cleansed**,
 |---|---|---|---|
 | 22 | Wickhaven at night | Lio's Doubt (nightmare) | Wren carried him home; Flick never left his bedside. They make up. |
 | 23 | Eclipse Fields | Gloom Colossus | The Long Night falls. Lio calls a **new Council of Concord**; the races argue until Lio speaks for all of them. |
-| 24 | Siege of Wickhaven | The Night Herald | Every race arrives. **Ithiel lights the Star Beacon** — all six lit for the first time in over a century. |
+| 24 | Siege of Wickhaven | The Night Herald | Every race arrives. **Ithiel lights the Star Beacon** — all six lit for the first time in seventy years. |
 
 ### Arc 9 — The Last Light (Heart of Night) · rank Keeper
 | Ch | Area | Boss | Beat |

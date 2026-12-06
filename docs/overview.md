@@ -58,3 +58,4 @@ Boss every 10 stages ──► Can't win? Upgrade, or do race quests for Trust b
 
 - [`story-bible.md`](story-bible.md) — world, races, characters, hidden truth, 9 arcs, ending, Part 2 teaser
 - [`systems/races-gear-trust.md`](systems/races-gear-trust.md) — race gear, Discord/Concord, Trust and race quests, companions
+- [`script/`](script/README.md) — full dialogue script for all 9 arcs, journal pages, notifications
