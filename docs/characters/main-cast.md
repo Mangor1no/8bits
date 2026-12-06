@@ -34,35 +34,49 @@
 | **Scarf** | `#EE6A58` / `#C23A34` / `#7E2228` |
 | Lantern light | `#FFF8D0` / `#FFD966` / `#F29A3A` |
 
-**Outfit evolution (each race adds one piece — the story's theme, worn on his body).**
+**Outfit evolution (each rank is a whole new outfit from the race that taught it — the story's theme, worn on his body).** Every rank has its own silhouette and main color, so ranks read apart at a glance even without the aura. The red scarf and the lantern are on every one.
 
-| Rank (arc) | New piece | From |
-|---|---|---|
-| Wick (1) | Base village clothes. *(The weapon on his sprite is always whatever is equipped.)* | Wickhaven |
-| Spark (2) | Woven beastkin **travel cloak** in hearth orange (hangs behind, shows past the arms), bead on the scarf's end | Beastkin |
-| Flame (3) | **Shell clasp** on the cloak, sea-teal sash at the waist | Merfolk |
-| Blaze (4) | **White wolf-fur mantle** over the shoulders | Orcs |
-| Torch (5) | Riveted dwarf pauldron on the right shoulder, soot on the sleeves and a smudge on the cheek | Dwarves |
-| *Flickering (6–7)* | Same outfit, palette desaturated (skin and eyes fade less); lantern glow small and dim | — |
-| Beacon (8) | **White-and-gold Keeper's coat** to the knee, white cape with a gold hem, silver leaf pin, pale trousers, gold boots | Elves + all |
-| Keeper (9) | Full Keeper's coat with **trim in all six Beacon colors** down the front, on the cuffs and around the hem. The red scarf stays. | All six |
+| Rank (arc) | Outfit | Main color | From |
+|---|---|---|---|
+| Wick (1) | **Lamplighter**: mustard tunic, leather jerkin and satchel strap, moss trousers, striped socks | Mustard | Wickhaven |
+| Spark (2) | **Woven poncho** with a cream zigzag band and a tasselled point, brown sleeves, wrapped leggings, fur-cuffed boots | Hearth orange | Beastkin |
+| Flame (3) | **Sailor tunic** with white wave trim, short sleeves, kelp sash with a shell clasp, white trousers rolled to the shin, sandals | Sea teal | Merfolk |
+| Blaze (4) | **White wolf-fur mantle** over a quilted coat with a fur-trimmed hem, leather bracers, big fur boots | Ice blue + white | Orcs |
+| Torch (5) | **Riveted leather breastplate** over a tunic, iron pauldrons on both shoulders, brass buckle, gloves, iron-capped boots, soot on the cheek | Ember red + iron | Dwarves |
+| *Flickering (6–7)* | **Shadow-touched**: the Torch outfit turns violet and indigo, the brass and soot glow as ember-orange cracks, the lantern burns **violet like the Hollow Keeper's**. Skin, eyes, hair and the red scarf stay true, the last warm thing on him. High contrast on purpose: it must never blend into a stage. | Violet + ember | — |
+| Beacon (8) | **White-and-gold Keeper's coat** to the knee, white cape with a gold hem, silver leaf pin, pale trousers, gold boots | White + gold | Elves + all |
+| Keeper (9) | Full Keeper's coat with **trim in all six Beacon colors** down the front, on the cuffs and around the hem | White + all six | All six |
 
-Concept sheet: [`art/concepts/hero-ranks.png`](../../art/concepts/hero-ranks.png).
+Sprites: [`art/src/hero3.py`](../../art/src/hero3.py). Overview: [`art/concepts/hero-ranks.png`](../../art/concepts/hero-ranks.png).
+
+**Battle animations** ([`art/src/anim.py`](../../art/src/anim.py)). One sheet per look and rank in [`art/sprites/hero/`](../../art/sprites/hero/) (`male-wick.png` … `female-keeper.png`): 48 × 48 frames, one action per row, transparent. The body sits at (12, 7) in the frame, so the point between the soles is **(24, 38)**, the same anchor as the aura. Enemies are to the right, so attacks swing right. Previews per rank in [`art/concepts/actions/`](../../art/concepts/actions/), animated GIFs in [`art/concepts/anim/`](../../art/concepts/anim/).
+
+| Row | Action | Frames | What happens |
+|---|---|---|---|
+| 1 | Idle | 4 | Head bobs 1 px (breathing), the scarf end flutters |
+| 2 | Walk | 6 | Walks in place: each leg lifts 1 then 2 px, the body bobs, the lantern swings |
+| 3 | Attack | 6 | Ready (sword low) → wind-up (sword raised behind the head, leaning back) → swing (arm straight out, white-gold slash arc) → follow-through → ready |
+| 4 | Hurt | 2 | Knocked back 2 px, eyes squeezed shut (> <), a sweat drop; then a white flash |
+| 5 | Skill | 6 | Lifts the lantern to head height, eyes close, light rays burst from it, then a full ring of light; lowers it |
+| 6 | Victory | 4 | Crouch, then jumps with a fist in the air and happy ^ ^ eyes |
+| 7 | KO | 4 | Staggers, drops to the knees (the lantern falls beside him), falls onto his back, dazed sparkles |
+
+The weapon in these sheets is the plain sword. Class weapons and stances ([`hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)) swap in on the same hand positions. Still to draw: the signature scarf gag (6–10 frames) and the overworld walk cycles.
 
 **Sprite notes.**
-- Idle: breathes, the scarf end flutters. **Signature gag:** the scarf end blows into his face or tangles round his feet, and he trips. Frequency drops each rank (Wick: often → Keeper: almost never, but it still happens once in a long while).
-- Attack: depends on class (six weapon and stance sets, see [`../systems/hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)); Flare Slash always leaves a gold arc.
-- Lantern glow radius grows with rank.
-- **Rank aura** (from Blaze up): a **magic circle on the ground under the hero's feet**, drawn top-down and squashed into a flat ellipse (about 40 × 15 px, centred on the soles, on a 44 × 44 layer). Its back half passes behind the legs, its front half sits in front of the feet. It tells ranks apart at a glance in battle and on the overworld. Each circle gets a slow 4-frame loop (gleams travel round the ring, flames lick, shards drift).
+- **Signature gag:** the scarf end blows into his face or tangles round his feet, and he trips. Frequency drops each rank (Wick: often → Keeper: almost never, but it still happens once in a long while).
+- Flare Slash always leaves a gold arc.
+- Lantern light is an engine light (not baked into the sprite); its radius grows with rank, and it turns violet at Flickering.
+- **Rank aura** (from Blaze up): a **magic circle on the ground under the hero's feet**, drawn top-down and squashed into a flat ellipse (about 40 × 16 px). It is its own layer ([`art/src/aura.py`](../../art/src/aura.py)): **3 frames per rank**, 48 × 48, anchored at (24, 38) like the hero, drawn first with the hero on top. Its back half passes behind the legs, its front half sits in front of the feet. The patterns turn by a third of their repeat each frame, so the loop is seamless. Sheets: [`art/sprites/aura/`](../../art/sprites/aura/) (`blaze.png` … `keeper.png`, 3 frames in a row). Preview: [`art/concepts/aura-rings.png`](../../art/concepts/aura-rings.png).
 
-| Rank | Aura |
-|---|---|
-| Wick, Spark, Flame | None |
-| Blaze | Warm dithered floor glow; orange ring with white-hot gleams; dashed inner ring; four diamond nodes on the diagonals; embers drifting inside and sparks rising |
-| Torch | Ember floor glow (solid core, dithered edge); heavy double ring (dark red outside, ember with gold gleams inside); a band of flame notches between it and a bright inner ring; a **crown of 14 flames** licking up from the ring (tallest at the sides); sparks and star-sparks rising |
-| *Flickering* | **The Torch circle, burnt out**: a patchy grey floor with cracks running from the hero's feet; both rings broken into arcs, two chunks slipped out of place; the inner ring nearly gone; the flames are now curls of smoke; ash drifts up; only two embers still glow |
-| Beacon | **Rune circle**: dark-gold floor glow; dark-gold outer ring, bright-gold inner ring, rune ticks between them, arrow points at the four compass points |
-| Keeper | **Star seal**: gold floor glow; silver and gold rings around a **six-point star**, one node at each point in a Beacon color (gold, hearth orange, sea teal, ice blue, ember red, silver), sparkles in the air |
+| Rank | Aura | Animation (3 frames) |
+|---|---|---|
+| Wick, Spark, Flame | None | — |
+| Blaze | Warm dithered floor glow; orange ring with white-hot gleams; dashed inner ring; four diamond nodes on the diagonals; embers drifting inside and sparks rising | Gleams travel round the ring, the dashes turn, the diamonds take turns flaring, sparks rise |
+| Torch | Ember floor glow (solid core, dithered edge); heavy double ring; a band of flame notches before a bright inner ring; a **crown of 14 flames** licking up from the ring (tallest at the sides); sparks and star-sparks rising | The flames flicker through their sizes, the notch band turns, sparks rise |
+| *Flickering* | **Broken violet circle**: a patchy violet floor with glowing cracks running from the hero's feet; both rings snapped into arcs, two chunks slipped out of place; violet lightning crackles up from the breaks; smoke where the flames were; ember shards and violet motes | The arcs twitch, the bolts jump to new places, the cracks pulse, chunks slip |
+| Beacon | **Rune circle**: dark-gold floor glow; dark-gold outer ring, bright-gold inner ring, rune ticks between them, arrow points at the four compass points | The runes turn, the inner ring pulses, the arrows breathe outward |
+| Keeper | **Star seal**: gold floor glow; silver and gold rings around a **six-point star**, one node at each point in a Beacon color (gold, hearth orange, sea teal, ice blue, ember red, silver), sparkles in the air | The star turns (20° a frame), the sparkles twinkle |
 
 **Portrait expressions.** Neutral, happy, sad, angry, surprised, **panicking** (signature: sweat drop, wide eyes, "okay okay okay").
 

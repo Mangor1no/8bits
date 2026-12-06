@@ -70,7 +70,11 @@
 | Attack | 4–6 |
 | Hurt | 2 |
 | Skill / special | 6–8 |
+| Victory | 4 |
+| KO | 4 |
 | Signature idle gag | 6–10 (e.g. Lio's scarf blowing into his face, Bramble's slow blink) |
+
+**Battle frame.** Human-size battle sprites are exported in **48 × 48 frames** so raised arms, weapons and effects fit. The 24 × 32 body sits at (12, 7); the point between the soles, **(24, 38)**, is the anchor shared by every layer under or over the character (aura circles, shadows, hit effects). One sheet per character state: one action per row, frames left to right, transparent background. The hero's sheets are the first ([`art/sprites/hero/`](../../art/sprites/hero/)).
 
 **Rules**
 - 1-pixel outline in plum-black `#2B2230` (never pure black), on the silhouette and on inside lines.

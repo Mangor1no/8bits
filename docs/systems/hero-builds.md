@@ -223,7 +223,7 @@ The **weapon** decides which class is active in battle. Lio carries the weapons 
 Each race is the **major** race of one class and the **minor** race of another, so every race matters to exactly two classes.
 
 ### How each class looks in battle
-Each class changes Lio's battle stance and attack animation, and his overworld sprite carries the weapon on his back. The scarf, the lantern and the rank outfit pieces stay on every version.
+Each class changes Lio's battle stance and attack animation, and his overworld sprite carries the weapon on his back. The scarf, the lantern and the rank outfit stay on every version.
 
 | Class | Battle look |
 |---|---|

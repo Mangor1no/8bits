@@ -210,12 +210,13 @@ def hero(look='male', outfit='A'):
 
 
 # ---------------------------------------------------------------------------
-# Rank outfits. Lamplighter (outfit B) is the base; each race adds one piece.
-# A layer is {row: {col: pixels}}. 'under' only paints transparent pixels
-# (it sits behind the body); 'over' paints on top. '_' skips a pixel.
+# Rank outfits. Each rank is a whole new outfit from the race that taught it,
+# with its own silhouette and main color. The red scarf and the lantern stay.
+# Rows 18-31 of the 24 x 32 skeleton; heads and scarf are shared.
 # ---------------------------------------------------------------------------
 
 def paint(rows, layer, mode='over'):
+    """Layer {row: {col: pixels}}. 'under' only fills transparent pixels."""
     out = list(rows)
     for y, d in layer.items():
         r = list(out[y])
@@ -230,54 +231,112 @@ def paint(rows, layer, mode='over'):
     return out
 
 
-RANK_PAL = {
-    # travel cloak, hearth orange (beastkin)
-    'c': '#F08A40', 'C': '#F8B060', 'n': '#B4542A',
-    # sea-teal sash and shell clasp (merfolk)
-    't': '#46C0B0', 'U': '#2A8A82', 'S': '#FFD8CC', 'K': '#EE8E8A',
-    # white wolf fur (orcs)
-    'F': '#FBFAF6', 'G': '#D6D2DE', 'J': '#9E9AAE',
-    # riveted iron and soot (dwarves)
-    'A': '#B4BCC8', 'a': '#6E7686', 'Q': '#F2F4F8', 'D': '#4A4048',
-    # Keeper's coat
-    'O': '#FFFCF4', 'X': '#DCD4C4', '1': '#FFD45A', '2': '#C8962A', '3': '#E6EEF6',
-    # the six Beacon colors for the Keeper trim
-    '4': '#E07A3A', '5': '#3FA7A0', '6': '#7FC8E8', '7': '#D4502E', '8': '#C9D3DC',
-}
+OUTFITS = {}
 
-CLOAK = {
-    17: {3: 'ocC', 19: 'Cco'},
-    18: {2: 'ocCc', 19: 'cCco'},
-    19: {1: 'ocCcc', 19: 'ccCco'},
-    20: {1: 'occc', 19: 'cccco'},
-    21: {1: 'occ', 21: 'cco'},
-    22: {1: 'ocn', 21: 'nco'},
-    23: {1: 'ocnn', 19: 'nnco'},
-    24: {1: 'onnnn', 18: 'nnnno'},
+# Spark — beastkin: a woven hearth-orange poncho with a zigzag band and a
+# tasselled point, wrapped leggings, fur-cuffed boots.
+OUTFITS['Spark'] = ([
+    R({5: 'ocCCRqCCCCCcco', 19: 'rqqo'}),
+    R({4: 'occCCRqCCCCCCcco', 20: 'oqo'}),
+    R({3: 'oc9cc9Rq9cc9cc9cco', 21: 'qo'}),
+    R({3: 'o9c99c99c99c99c99o'}),
+    R({3: 'oVvocnnnnnnnncoVvo'}),
+    R({4: 'ossoonnnnnnoosso'}),
+    R({5: 'oLo', 9: 'o9nn9o'}),
+    R({2: 'oLLLo', 7: 'opPoooopPo'}),
+    R({2: 'oyYyo', 7: 'o9Po', 13: 'o9Po'}),
+    R({2: 'oYzyo', 7: 'opPo', 13: 'opPo'}),
+    R({2: 'ozzzo', 7: 'o9Po', 13: 'o9Po'}),
+    R({3: 'oLo', 7: 'oFGo', 13: 'oGFo'}),
+    R({7: 'oBNo', 13: 'oBNo'}),
+    R({8: 'oo', 14: 'oo'}),
+], {'c': '#F08A40', 'C': '#F8B060', 'n': '#B4542A', '9': '#FFF0D8', 'V': '#A87A50',
+    'v': '#7A5236', 'p': '#7A5A3E', 'P': '#5A4030', 'F': '#FBFAF6', 'G': '#D6D2DE'})
+
+# Flame — merfolk: a sea-teal sailor tunic with white wave trim, short sleeves,
+# a kelp sash with a shell clasp, white trousers rolled to the shin, sandals.
+OUTFITS['Flame'] = ([
+    R({5: 'oTTtRqttttttUo', 19: 'rqqo'}),
+    R({5: 'oTtoRqttttotUo', 20: 'oqo'}),
+    R({4: 'o999oRqtttto999o', 21: 'qo'}),
+    R({3: 'osskottttttttoksso'}),
+    R({3: 'osskogggSKgggoksso'}),
+    R({4: 'ossot9t99t9tosso'}),
+    R({5: 'oLo', 8: 'UUUUUUUUo'}),
+    R({2: 'oLLLo', 7: 'o99oooo99o'}),
+    R({2: 'oyYyo', 7: 'o99o', 13: 'o99o'}),
+    R({2: 'oYzyo', 7: 'otTo', 13: 'otTo'}),
+    R({2: 'ozzzo', 7: 'osko', 13: 'osko'}),
+    R({3: 'oLo', 7: 'oBBo', 13: 'oBBo'}),
+    R({7: 'osBo', 13: 'osBo'}),
+    R({8: 'oo', 14: 'oo'}),
+], {'T': '#8EE0D0', 't': '#46C0B0', 'U': '#2A8A82', '9': '#F6F2EA', 'g': '#6AA04A',
+    'S': '#FFD8CC', 'K': '#EE8E8A'})
+
+# Blaze — orcs: a white wolf-fur mantle over an ice-blue quilted coat,
+# leather bracers, a fur-trimmed hem, big fur boots.
+OUTFITS['Blaze'] = ([
+    R({3: 'oFFGFF', 9: 'Rq', 11: 'FFFFGFFG', 19: 'rqqo'}),
+    R({2: 'oFGFFGF', 9: 'Rq', 11: 'iii', 14: 'FGFFGF', 20: 'oqo'}),
+    R({2: 'oJFJFo', 8: 'iRqiIii', 15: 'oFJFJo', 21: 'qo'}),
+    R({3: 'oIIDo', 8: 'iiiDDiii', 16: 'oDIIo'}),
+    R({3: 'oVvVo', 8: 'iDiiiiDi', 16: 'oVvVo'}),
+    R({4: 'osso', 8: 'iiiDDiii', 16: 'osso'}),
+    R({5: 'oL', 7: 'oFGFFFFGFo'}),
+    R({2: 'oLLLo', 7: 'opPoooopPo'}),
+    R({2: 'oyYyo', 7: 'opPo', 13: 'opPo'}),
+    R({2: 'oYzyo', 6: 'oFGFFo', 12: 'oFFGFo'}),
+    R({2: 'ozzzo', 6: 'oGFGFo', 12: 'oFGFGo'}),
+    R({3: 'oLo', 6: 'oJJJJo', 12: 'oJJJJo'}),
+    R({6: 'ovVVvo', 12: 'ovVVvo'}),
+    R({7: 'oooo', 13: 'oooo'}),
+], {'F': '#FBFAF6', 'G': '#D6D2DE', 'J': '#9E9AAE', 'i': '#A8DCF4', 'I': '#6AB0DC',
+    'D': '#3E74A8', 'V': '#A87A50', 'v': '#7A5236', 'p': '#4E5A78', 'P': '#363F58'})
+
+# Torch — dwarves: an ember-red tunic under a riveted leather breastplate,
+# iron pauldrons on both shoulders, a brass buckle, gloves, iron-capped boots, soot.
+OUTFITS['Torch'] = ([
+    R({2: 'oAQAAo', 8: 'v', 9: 'Rq', 11: 'VV1V', 15: 'oAQAAo', 19: 'rqqo'}),
+    R({1: 'oAAaAAo', 8: 'v', 9: 'Rq', 11: 'VVVv', 15: 'oAaAAAo', 20: 'oqo'}),
+    R({1: 'oaaaaao', 8: 'v', 9: 'Rq', 11: 'VVVv', 15: 'oaaaaao', 21: 'qo'}),
+    R({3: 'oMmmo', 8: 'V1VVVV1V', 16: 'omMmo'}),
+    R({3: 'omnDo', 8: 'vvv12vvv', 16: 'oDmno'}),
+    R({4: 'oggo', 8: 'mMmmmmMm', 16: 'oggo'}),
+    R({5: 'oLo', 8: 'nnnnnnnno'}),
+    R({2: 'oLLLo', 7: 'opPoooopPo'}),
+    R({2: 'oyYyo', 7: 'opPo', 13: 'opPo'}),
+    R({2: 'oYzyo', 7: 'opPo', 13: 'opPo'}),
+    R({2: 'ozzzo', 6: 'ovVvVo', 12: 'oVvVvo'}),
+    R({3: 'oLo', 6: 'ovVVvo', 12: 'ovVVvo'}),
+    R({6: 'oAQAAo', 12: 'oAAQAo'}),
+    R({7: 'oooo', 13: 'oooo'}),
+], {'m': '#D4502E', 'M': '#F07A50', 'n': '#8E2E24', 'v': '#7A5236', 'V': '#A07048',
+    '1': '#F2C450', '2': '#B88A2A', 'A': '#B4BCC8', 'a': '#6E7686', 'Q': '#F2F4F8',
+    'g': '#5A3A24', 'D': '#4A4048', 'p': '#6A564A', 'P': '#4A3C34'})
+
+# Flickering — the Torch outfit, shadow-touched: cloth and metal turn violet,
+# brass and soot become ember-orange cracks, the lantern burns violet like the
+# Hollow Keeper's. Skin, eyes, hair and the red scarf stay true: they read
+# clearly against any stage.
+FLICKER_PAL = {'m': '#6A4AA8', 'M': '#8E6AD0', 'n': '#3E2A6A', 'v': '#3A2E52', 'V': '#54447A',
+               '1': '#FF8A3D', '2': '#C8542A', 'A': '#9A90C8', 'a': '#54497A', 'Q': '#D8CEFF',
+               'g': '#2E2444', 'D': '#FF8A3D', 'p': '#4A3E6A', 'P': '#33294C',
+               'L': '#3A3050', 'y': '#C8A0FF', 'Y': '#F4E8FF', 'z': '#9A6AE0'}
+FLICKER_CRACKS = {21: {5: '1'}, 23: {10: '1', 11: '1'}, 24: {13: '1'}, 28: {8: '1'}, 19: {17: '1'}}
+SOOT_CHEEK = {13: {6: 'D'}}
+
+# Beacon and Keeper: the white-and-gold Keeper's coat and a white cape.
+CAPE = {
+    17: {3: 'oOO', 19: 'OOo'},
+    18: {2: 'oOOO', 19: 'OOOo'},
+    19: {1: 'oOOOO', 19: 'OOOOo'},
+    20: {1: 'oOOO', 19: 'OOOOo'},
+    21: {1: 'oOO', 21: 'OOo'},
+    22: {1: 'oO1', 21: '1Oo'},
+    23: {1: 'oO11', 19: '11Oo'},
+    24: {1: 'o1111', 18: '1111o'},
     25: {1: 'oo', 18: 'ooooo'},
 }
-SCARF_BEAD = {18: {22: 'C'}}
-
-SHELL_SASH = {
-    18: {6: 'SK'},
-    22: {8: 'ttttUtt'},
-    23: {13: 'tU'},
-    24: {13: 'Uo'},
-}
-
-FUR_MANTLE = {
-    18: {3: 'oFFGF', 15: 'FGFF'},
-    19: {2: 'oFGFFGo', 14: 'oGFFGo'},
-    20: {2: 'oGFGo', 17: 'oGFGo'},
-}
-
-PAULDRON = {
-    18: {2: 'oaAAQo'},
-    19: {1: 'oAQAAAo'},
-    20: {1: 'oaaaaao'},
-    21: {2: 'ooooo'},
-}
-SOOT = {21: {18: 'D'}, 22: {17: 'D', 19: 'D'}, 23: {5: 'D'}, 13: {6: 'D'}}
 
 COAT = [
     R({5: 'oOOORqX1O3OOXo', 19: 'rqqo'}),
@@ -295,7 +354,9 @@ COAT = [
     R({7: 'oBNo', 13: 'oBNo'}),
     R({8: 'oo', 14: 'oo'}),
 ]
-COAT_PAL = {'p': '#C9D3DC', 'P': '#8C95A3', 'B': '#C8962A', 'N': '#8A6420'}
+COAT_PAL = {'O': '#FFFCF4', 'X': '#DCD4C4', '1': '#FFD45A', '2': '#C8962A', '3': '#E6EEF6',
+            '4': '#E07A3A', '5': '#3FA7A0', '6': '#7FC8E8', '7': '#D4502E', '8': '#C9D3DC',
+            'p': '#C9D3DC', 'P': '#8C95A3', 'B': '#C8962A', 'N': '#8A6420'}
 
 # Keeper: the front trim and the hem cycle through all six Beacon colors.
 KEEPER_TRIM = {
@@ -306,308 +367,38 @@ KEEPER_TRIM = {
 
 RANKS = ['Wick', 'Spark', 'Flame', 'Blaze', 'Torch', 'Flickering', 'Beacon', 'Keeper']
 GLOW = {'Wick': 5, 'Spark': 5.5, 'Flame': 6, 'Blaze': 6.5, 'Torch': 7,
-        'Flickering': 3, 'Beacon': 8.5, 'Keeper': 10}
+        'Flickering': 5, 'Beacon': 8.5, 'Keeper': 10}
 
 
 def ranked(look='male', rank='Wick'):
-    """The hero in the rank's outfit (lamplighter base + one piece per race)."""
+    """The hero in the rank's outfit."""
     rows, pal, glow = _ranked_parts(look, rank)
     return grid(rows, pal, glows=[glow])
 
 
 def _ranked_parts(look, rank):
-    body, opal = BODIES['B']
-    pal = dict(BASE)
-    pal.update(opal)
-    pal.update(RANK_PAL)
     head = (HEAD_F + SCARF_F) if look == 'female' else (HEAD_M + SCARF)
-    i = RANKS.index(rank)
-    if rank in ('Beacon', 'Keeper'):
-        rows = list(head) + COAT
-        pal.update(COAT_PAL)
+    pal = dict(BASE)
+    if rank == 'Wick':
+        body, opal = BODIES['B']
+    elif rank in ('Beacon', 'Keeper'):
+        body, opal = COAT, COAT_PAL
     else:
-        rows = list(head) + list(body)
+        body, opal = OUTFITS['Torch' if rank == 'Flickering' else rank]
+    pal.update(opal)
+    rows = list(head) + list(body)
+    for r in rows:
+        assert len(r) == 24, (rank, r)
     if look == 'female':
         rows = long_hair(rows)
-    if rank not in ('Beacon', 'Keeper'):
-        if i >= 1:
-            rows = paint(rows, CLOAK, 'under')
-            rows = paint(rows, SCARF_BEAD)
-        if i >= 2:
-            rows = paint(rows, SHELL_SASH)
-        if i >= 3:
-            rows = paint(rows, FUR_MANTLE)
-        if i >= 4:
-            rows = paint(rows, PAULDRON)
-            rows = paint(rows, SOOT)
-    else:
-        cape = {y: {x: px.translate(str.maketrans('cCn', 'OO1')) for x, px in d.items()}
-                for y, d in CLOAK.items()}
-        rows = paint(rows, cape, 'under')
-        if rank == 'Keeper':
-            rows = paint(rows, KEEPER_TRIM)
-    glow_col, glow_a = '#FFB84A', 0.3
+    if rank in ('Torch', 'Flickering'):
+        rows = paint(rows, SOOT_CHEEK)
     if rank == 'Flickering':
-        from px import desat, mix
-        keep = set('skxfwWdEe')         # skin and eyes fade less
-        pal = {k: (desat(v, 0.25) if k in keep else desat(mix(v, '#5A5470', 0.25), 0.55))
-               for k, v in pal.items()}
-        pal['o'] = BASE['o']
-        glow_col, glow_a = '#C8A870', 0.15
+        rows = paint(rows, FLICKER_CRACKS)
+        pal.update(FLICKER_PAL)
+    if rank in ('Beacon', 'Keeper'):
+        rows = paint(rows, CAPE, 'under')
+    if rank == 'Keeper':
+        rows = paint(rows, KEEPER_TRIM)
+    glow_col, glow_a = ('#B48CFF', 0.3) if rank == 'Flickering' else ('#FFB84A', 0.3)
     return rows, pal, (4.5, 27, GLOW[rank] + 4, glow_col, glow_a)
-
-
-# ---------------------------------------------------------------------------
-# Rank aura: a magic circle on the ground under the hero's feet, from Blaze up.
-# The circle is drawn top-down and squashed to an ellipse (ground perspective).
-# Angles: 0 = right, 90 = front (nearest the viewer), 180 = left, 270 = back.
-# ---------------------------------------------------------------------------
-
-import math
-
-AURA_W, AURA_H = 44, 44
-HERO_X, HERO_Y = 10, 4                    # where the 24 x 32 hero sits
-CX, CY = 22, 35                           # circle centre, at the soles
-SQUASH = 7 / 19                           # ground perspective
-
-
-def _sx(u):
-    """Continuous x offset -> pixel column, mirror-symmetric about CX."""
-    return CX + int(math.floor(u)) if u >= 0 else CX - 1 - int(math.floor(-u))
-
-
-def _sy(v):
-    return CY + int(math.floor(v)) if v >= 0 else CY - 1 - int(math.floor(-v))
-
-
-def _pt(r, ang):
-    t = math.radians(ang)
-    return _sx(r * math.cos(t)), _sy(r * SQUASH * math.sin(t))
-
-
-def _quad(rx, ry):
-    """Midpoint ellipse, one quadrant, as (x, y) offsets >= 0."""
-    pts, x, y = [], 0, ry
-    rx2, ry2 = rx * rx, ry * ry
-    d1 = ry2 - rx2 * ry + rx2 / 4
-    dx, dy = 2 * ry2 * x, 2 * rx2 * y
-    while dx < dy:
-        pts.append((x, y))
-        if d1 < 0:
-            x += 1; dx += 2 * ry2; d1 += dx + ry2
-        else:
-            x += 1; y -= 1; dx += 2 * ry2; dy -= 2 * rx2; d1 += dx - dy + ry2
-    d2 = ry2 * (x + 0.5) ** 2 + rx2 * (y - 1) ** 2 - rx2 * ry2
-    while y >= 0:
-        pts.append((x, y))
-        if d2 > 0:
-            y -= 1; dy -= 2 * rx2; d2 += rx2 - dy
-        else:
-            y -= 1; x += 1; dx += 2 * ry2; dy -= 2 * rx2; d2 += dx - dy + rx2
-    return pts
-
-
-def _ring(rx, ry):
-    """Pixels of a ground ellipse with their angle: [(x, y, angle)]."""
-    out = {}
-    for x, y in _quad(rx, ry):
-        for sx in (1, -1):
-            for sy in (1, -1):
-                px = CX + x if sx > 0 else CX - 1 - x
-                py = CY + y if sy > 0 else CY - 1 - y
-                ang = math.degrees(math.atan2(sy * y / max(ry, 1), sx * x / rx)) % 360
-                out[(px, py)] = ang
-    return [(x, y, a) for (x, y), a in out.items()]
-
-
-def _in(a, spans):
-    return any((lo <= a < hi) if lo < hi else (a >= lo or a < hi) for lo, hi in spans)
-
-
-def _fill(s, rx, ry, bands):
-    """Floor glow inside the circle. bands: [(outer edge as a fraction, color, pattern)]."""
-    for y in range(s.h):
-        for x in range(s.w):
-            d = math.hypot((x + 0.5 - CX) / rx, (y + 0.5 - CY) / ry)
-            for edge, col, pat in bands:
-                if d < edge:
-                    if (pat == 'solid' or (pat == 'check' and (x + y) % 2 == 0)
-                            or (pat == 'sparse' and x % 2 == 0 and (x // 2 + y) % 2 == 0)
-                            or (pat == 'patchy' and (x + y) % 2 == 0 and (x * 7 + y * 13) % 5 > 1)):
-                        s.px(x, y, col, pid=2)
-                    break
-
-
-def _line(s, p0, p1, col):
-    (x0, y0), (x1, y1) = p0, p1
-    dx, dy = abs(x1 - x0), -abs(y1 - y0)
-    sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
-    err = dx + dy
-    while True:
-        s.px(x0, y0, col, pid=2)
-        if (x0, y0) == (x1, y1):
-            break
-        e2 = 2 * err
-        if e2 >= dy:
-            err += dy; x0 += sx
-        if e2 <= dx:
-            err += dx; y0 += sy
-
-
-def _stamp(s, x, y, art, pal):
-    """Paint a small pixel shape; art rows are anchored with their last row at y."""
-    h = len(art)
-    w = len(art[0])
-    for j, row in enumerate(art):
-        for i, ch in enumerate(row):
-            if ch != '.':
-                s.px(x - w // 2 + i, y - (h - 1) + j, pal[ch], pid=2)
-
-
-FLAME_HUGE = ['..Y..', '..Y..', '.yYy.', '.yYy.', 'zyYyz', 'zzyzz', '.qzq.']
-FLAME_BIG = ['.Y.', '.Y.', 'yYy', 'yYy', 'zyz']
-SMOKE = ['.s', 'S.', '.s', 's.']
-FLAME_MID = ['.Y.', 'yYy', 'zyz']
-FLAME_SMALL = ['Y', 'y']
-SPARKLE = ['.w.', 'wWw', '.w.']
-SIX = ['#FFD45A', '#E07A3A', '#3FA7A0', '#7FC8E8', '#D4502E', '#C9D3DC']
-
-
-def _aura(s, rank):
-    if rank == 'Blaze':
-        # warm floor glow, gleaming ring, dashed inner ring, four diamond nodes, embers
-        _fill(s, 18, 6.5, [(0.5, '#5C3328', 'check'), (0.85, '#4A2C2E', 'sparse')])
-        for x, y, a in _ring(16, 5):
-            if int(a // 12) % 2 == 0:
-                s.px(x, y, '#C8602E', pid=2)
-        for x, y, a in _ring(19, 7):
-            core = _in(a, [(85, 95), (265, 275), (355, 5), (175, 185)])
-            gleam = _in(a, [(70, 110), (250, 290), (340, 20), (160, 200)])
-            s.px(x, y, '#FFF0C0' if core else '#FFD27A' if gleam else '#F08A40', pid=2)
-        for ang in (45, 135, 225, 315):
-            x, y = _pt(19, ang)
-            _stamp(s, x, y + 1, ['.W.', 'WwW', '.W.'], {'w': '#FFF0C0', 'W': '#F08A40'})
-        for r, ang in [(11, 15), (12, 165), (9, 200), (12, 340), (6, 120), (7, 60)]:
-            x, y = _pt(r, ang)
-            s.px(x, y, '#F8B060', pid=2); s.px(x + 1, y - 1, '#FFD27A', pid=2)
-        for x, y in [(5, 26), (39, 24), (8, 20), (36, 19)]:
-            s.px(x, y, '#FFD27A', pid=2); s.px(x, y + 1, '#F08A40', pid=2)
-    elif rank == 'Torch':
-        # ember floor, heavy double ring, flame-notch band, inner ring, a crown of flames
-        _fill(s, 18, 6.5, [(0.45, '#6A2C24', 'solid'), (0.7, '#5A2826', 'check'),
-                           (0.9, '#48242A', 'sparse')])
-        for x, y, a in _ring(20, 8):
-            s.px(x, y, '#8E2E24', pid=2)
-        for x, y, a in _ring(19, 7):
-            s.px(x, y, '#FFC060' if _in(a, [(80, 100), (260, 280), (350, 10), (170, 190)])
-                 else '#E8603A', pid=2)
-        for x, y, a in _ring(15, 5):
-            s.px(x, y, '#FFA040', pid=2)
-        for ang in range(0, 360, 30):
-            _line(s, _pt(15.6, ang), _pt(18.4, ang), '#FFC060')
-        for ang in range(15, 360, 30):
-            x, y = _pt(17, ang)
-            s.px(x, y, '#FFE8A0', pid=2)
-        fp = {'Y': '#FFF0A0', 'y': '#FFC040', 'z': '#E8603A', 'q': '#8E2E24'}
-        for ang, art in [(0, FLAME_HUGE), (180, FLAME_HUGE), (40, FLAME_BIG), (140, FLAME_BIG),
-                         (90, FLAME_MID), (65, FLAME_SMALL), (115, FLAME_SMALL),
-                         (220, FLAME_BIG), (320, FLAME_BIG), (270, FLAME_MID),
-                         (245, FLAME_SMALL), (295, FLAME_SMALL), (15, FLAME_SMALL), (165, FLAME_SMALL)]:
-            x, y = _pt(20, ang)
-            _stamp(s, x, y - 1, art, fp)
-        for x, y, big in [(4, 22, 1), (40, 20, 1), (7, 14, 0), (37, 13, 0), (2, 17, 0),
-                          (42, 26, 0), (10, 9, 0), (34, 7, 1)]:
-            s.px(x, y, '#FFE8A0', pid=2)
-            if big:
-                for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
-                    s.px(x + dx, y + dy, '#FFA040', pid=2)
-            else:
-                s.px(x, y + 1, '#E8603A', pid=2)
-    elif rank == 'Flickering':
-        # the Torch circle, burnt out: cracked floor, broken rings that sag and slip,
-        # dead flames turned to smoke, ash drifting up, two embers still alive
-        _fill(s, 18, 6.5, [(0.7, '#3A3244', 'patchy'), (0.9, '#332C3C', 'sparse')])
-        for p0, p1 in [((22, 35), (14, 38)), ((14, 38), (9, 37)), ((22, 35), (31, 32)),
-                       ((31, 32), (34, 33)), ((21, 34), (17, 30))]:
-            _line(s, p0, p1, '#4E4660')
-        outer = [(0, 28), (62, 110), (150, 200), (232, 262), (300, 338)]
-        for x, y, a in _ring(20, 8):
-            if _in(a, outer):
-                s.px(x, y, '#4E4660', pid=2)
-        inner = [(12, 50), (95, 140), (175, 222), (265, 300), (330, 352)]
-        ends = [e for lo, hi in inner for e in (lo, hi)]
-        for x, y, a in _ring(19, 7):
-            if _in(a, inner):
-                end = any(min(abs(a - e), 360 - abs(a - e)) < 5 for e in ends)
-                s.px(x, y, '#C0B6D2' if end else '#7E7290', pid=2)
-        for x, y, a in _ring(19, 7):                      # a chunk that slipped
-            if _in(a, [(55, 75)]):
-                s.px(x + 1, y + 2, '#6E6480', pid=2)
-            if _in(a, [(228, 246)]):
-                s.px(x - 1, y - 2, '#6E6480', pid=2)
-        for x, y, a in _ring(15, 5):
-            if int(a // 8) % 3 == 0:
-                s.px(x, y, '#4E4660', pid=2)
-        sp = {'s': '#6E6680', 'S': '#8A82A0'}
-        for ang in (0, 180, 40, 140, 220, 320):
-            x, y = _pt(20, ang)
-            _stamp(s, x, y - 1, SMOKE, sp)
-        for x, y in [(6, 24), (38, 22), (11, 16), (33, 15), (3, 19), (41, 27), (16, 11)]:
-            s.px(x, y, '#9C92B0', pid=2)
-        for r, ang in [(19, 100), (20, 205)]:
-            x, y = _pt(r, ang)
-            s.px(x, y, '#D07A3A', pid=2)
-            s.px(x, y - 1, '#8A4A2E', pid=2)
-    elif rank == 'Beacon':
-        # double ring with rune ticks and four arrow points (ref: rune circle)
-        _fill(s, 14, 4.6, [(0.6, '#5A4A2C', 'check'), (1.0, '#463A2C', 'sparse')])
-        for x, y, a in _ring(19, 7):
-            s.px(x, y, '#C8962A', pid=2)
-        for x, y, a in _ring(15, 5):
-            s.px(x, y, '#FFD45A', pid=2)
-        for ang in range(15, 360, 30):
-            _line(s, _pt(15.6, ang), _pt(18.4, ang), '#FFE890')
-        for ang in range(0, 360, 30):
-            if ang % 90:
-                x, y = _pt(17, ang)
-                s.px(x, y, '#FFF3C4', pid=2)
-        ap = {'w': '#FFF3C4', 'W': '#FFD45A'}
-        x, y = _pt(19, 0);   _stamp(s, x + 2, y + 1, ['W.', 'wW', 'W.'], ap)
-        x, y = _pt(19, 180); _stamp(s, x - 2, y + 1, ['.W', 'Ww', '.W'], ap)
-        x, y = _pt(19, 90);  _stamp(s, x, y + 2, ['WwW', '.W.'], ap)
-        x, y = _pt(19, 270); _stamp(s, x, y - 1, ['.W.', 'WwW'], ap)
-    elif rank == 'Keeper':
-        # star circle: two rings, a six-point star, one node per Beacon (ref: star seal)
-        _fill(s, 17, 6, [(0.5, '#5C5238', 'solid'), (0.75, '#4C4434', 'check'),
-                         (1.0, '#3E3832', 'sparse')])
-        for x, y, a in _ring(20, 7):
-            s.px(x, y, '#E6EEF6', pid=2)
-        for x, y, a in _ring(18, 6):
-            s.px(x, y, '#FFD45A', pid=2)
-        for r, ang in [(8, 30), (10, 140), (6, 230), (11, 300), (4, 100), (13, 200)]:
-            x, y = _pt(r, ang)
-            s.px(x, y, '#8A7A4A', pid=2)
-        verts = [_pt(17, 270 + 60 * k) for k in range(6)]
-        for k in range(6):
-            _line(s, verts[k], verts[(k + 2) % 6], '#FFE68A')
-        for k, (x, y) in enumerate(verts):
-            c = SIX[k]
-            for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, -1), (0, 1)]:
-                s.px(x + dx, y + dy, '#FFFFFF' if (dx, dy) == (0, 0) else c, pid=2)
-        for x, y in [(4, 20), (39, 17), (2, 31), (41, 30)]:
-            _stamp(s, x, y + 1, SPARKLE, {'w': '#FFE680', 'W': '#FFFFFF'})
-
-
-def hero_with_aura(look='male', rank='Wick'):
-    """The ranked hero on a 44 x 44 canvas, standing in the rank's aura circle."""
-    from px import Sprite
-    rows, pal, (gx, gy, gr, gc, ga) = _ranked_parts(look, rank)
-    s = Sprite(AURA_W, AURA_H)
-    _aura(s, rank)
-    for y, row in enumerate(rows):
-        for x, ch in enumerate(row):
-            if ch != '.':
-                s.px(x + HERO_X, y + HERO_Y, pal[ch], pid=1)
-    # Lantern light is an engine light in game; on a dark sheet a baked glow reads as
-    # a brown smudge, so this canvas carries none.
-    return s
