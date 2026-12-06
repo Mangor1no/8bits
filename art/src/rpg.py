@@ -325,8 +325,8 @@ SWORD_POSES = {
         'ready': ((1, 4), (1, 1), 6), 'carry': ((-1, 4), (-2, 1), 7), 'windup': ((-2, 2), (-2, -1), 7),
         'raised': ((-3, -1), (-1, -1), 8), 'cut1': ((3, -2), (1, -1), 8), 'cut2': ((4, 1), (1, 0), 8),
         'cut3': ((3, 4), (1, 1), 8), 'follow': ((1, 5), (0, 1), 7), 'down': ((1, 4), (1, 2), 7),
-        'r_back': ((3, 0), (1, 0), 7), 'r_raised': ((-3, -1), (-2, -1), 9), 'r_low': ((4, 4), (2, 1), 8),
-        'r_rise': ((5, 1), (1, -1), 8), 'r_high': ((4, -2), (1, -1), 8), 'r_follow': ((5, 1), (1, 0), 7),
+        'r_back': ((-3, 1), (-1, 0), 8), 'r_raised': ((-3, -2), (-1, -1), 9), 'r_low': ((4, 4), (2, 1), 8),
+        'r_rise': ((5, 1), (1, -1), 8), 'r_high': ((4, -1), (1, -2), 8), 'r_follow': ((5, 1), (1, 0), 8),
     },
     'down': {
         'ready': ((1, 4), (1, 1), 7), 'carry': ((1, 4), (1, 2), 7), 'windup': ((2, 0), (1, -1), 7),
@@ -342,11 +342,11 @@ SWORD_POSES['up'] = {
     'ready': ((-1, 4), (-1, 1), 7), 'carry': ((-1, 4), (-1, 2), 7), 'down': ((-1, 4), (0, 1), 7),
     'windup': ((-3, 0), (-1, -1), 7), 'raised': ((-3, -2), (-1, -2), 8), 'cut1': ((-1, -3), (1, -2), 5),
     'cut2': ((5, 0), (1, 0), 9), 'cut3': ((8, 2), (1, 1), 8), 'follow': ((9, 4), (1, 2), 7),
-    'r_back': ((-3, 3), (-1, 1), 7), 'r_raised': ((-3, -2), (-1, -2), 8), 'r_low': ((-1, -3), (1, -2), 5),
-    'r_rise': ((5, 0), (1, 0), 9), 'r_high': ((8, 2), (1, 1), 8), 'r_follow': ((9, 4), (1, 2), 7),
+    'r_back': ((-3, 3), (-2, 1), 8), 'r_raised': ((-4, 0), (-2, -1), 8), 'r_low': ((-1, -4), (1, -1), 5),
+    'r_rise': ((8, -3), (1, -1), 8), 'r_high': ((10, 1), (1, 1), 8), 'r_follow': ((10, 2), (1, 0), 8),
 }
-BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_rise', 'r_high', 'r_follow')
-BEHIND_HEAD = ('cut1', 'r_low')      # sword in front of the hero: behind the body here
+BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_high', 'r_follow')
+BEHIND_HEAD = ('cut1', 'r_low', 'r_rise')      # sword in front of the hero: behind the body here
 
 # slash arcs are drawn through the blade tip (see _swing_arc)
 
@@ -665,9 +665,21 @@ def _tip(v, name, p):
     return sh, (sh[0] + hdx + sx / m * (n + 1), sh[1] + hdy + sy / m * (n + 1))
 
 
+# facing up: the blade sweeps flat in front of him (away from the camera), seen over his head,
+# left to right (sword hand on the left)
+UP_ARCS = {'start': (185, 235), 'full': (185, 330), 'more': (200, 360), 'fade': (230, 355),
+           'r_low': (185, 235), 'r_rise': (185, 330), 'r_high': (190, 360), 'r_fade': (230, 355)}
+
+
 def _swing_arc(c, v, p):
     """The slash follows the blade: a circle about the shoulder through the blade tip, from where
     the tip was on the previous frame to where it is now, so the smear lies over the sword."""
+    if v == 'up':
+        a0, a1 = UP_ARCS[p.arc]
+        kind = {'start': 'thin', 'full': 'gold', 'more': 'thin', 'fade': 'dots', 'r_low': 'thin',
+                'r_rise': 'gold', 'r_high': 'thin', 'r_fade': 'dots'}[p.arc]
+        _arc(c, AX, GY + 11 + p.push + p.bob, 16, 11, a0, a1, kind)
+        return
     sh, tip = _tip(v, p.sword, p)
     _, ptip = _tip(v, p.prev or 'ready', p)
     a1 = math.degrees(math.atan2(tip[1] - sh[1], tip[0] - sh[0]))
@@ -675,6 +687,9 @@ def _swing_arc(c, v, p):
     delta = (a1 - a0 + 180) % 360 - 180
     kind = {'start': 'thin', 'full': 'gold', 'more': 'thin', 'fade': 'dots', 'r_low': 'thin',
             'r_rise': 'gold', 'r_high': 'thin', 'r_fade': 'dots'}[p.arc]
+    # the low sweep in the side view passes under the hero (back > ground > front), never over him
+    if v == 'right' and p.arc == 'r_low' and delta > 0:
+        delta -= 360
     least = 110 if kind == 'gold' else 70        # the gold smear always reads as a sweep
     if abs(delta) < least:
         delta = least if delta >= 0 else -least
