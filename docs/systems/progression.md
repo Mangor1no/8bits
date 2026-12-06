@@ -7,11 +7,13 @@
 
 | Goal | Target |
 |---|---|
-| Story length | About **44 active hours** for all 27 chapters (launch content, Ch 1–15: about 20 h) |
+| Story length | About **60 active hours** for all 27 chapters (launch content, Ch 1–15: about 27 h) |
 | Level at story end | **~80** |
-| Level cap | **100**, reached in the post-game (~30 more active hours: Night+, Rifts, the Vigil) |
+| Level 100 | Reached in the post-game (~40 more active hours: Night+, Rifts, the Vigil). The last level that gives skill and attribute points. |
+| **No level cap** | Past 100, **Keeper levels** go on forever and give extra stats only (§5). |
+| **No XP cap** | XP is never held back, banked or converted. Players who play more simply level faster. |
 | Fast start | First 3 levels in the first 10 minutes |
-| Steady middle | About **30–40 minutes per level** from Arc 2 to the end of the story |
+| Steady middle | About **40–60 minutes per level** from Arc 2 to the end of the story |
 | Skill-point timing | First class at Ch 5; Tier III of it around Ch 12; first Mastery around Ch 15; second Mastery at the story's end; everything complete at 100 |
 
 "Active hours" include a typical player's offline Vigil: about **1 hour of play per day** plus the 8-hour offline cap.
@@ -24,16 +26,17 @@ The story is tuned so a player who does the main path and some side content land
 
 | Arc | Chapters | Level at arc end | Active hours (cumulative) | Avg. minutes per level |
 |---|---|---|---|---|
-| 1 | 1–3 | **8** | 2 | 17 (front-loaded: first levels take 2–3 min) |
-| 2 | 4–6 | **14** | 5 | 30 |
-| 3 | 7–9 | **21** | 9 | 34 |
-| 4 | 10–12 | **28** | 14 | 43 |
-| 5 | 13–15 | **37** | 20 | 40 |
-| 6 | 16–18 | **44** | 24 | 34 |
-| 7 | 19–21 | **53** | 29 | 33 |
-| 8 | 22–24 | **65** | 36 | 35 |
-| 9 | 25–27 | **80** | 44 | 32 |
-| Post-game | — | **100** | ~74 | ~90 |
+| 1 | 1–3 | **8** | 3 | 26 (front-loaded: first levels take 2–3 min) |
+| 2 | 4–6 | **14** | 7 | 40 |
+| 3 | 7–9 | **21** | 12 | 43 |
+| 4 | 10–12 | **28** | 19 | 60 |
+| 5 | 13–15 | **37** | 27 | 53 |
+| 6 | 16–18 | **44** | 33 | 51 |
+| 7 | 19–21 | **53** | 40 | 47 |
+| 8 | 22–24 | **65** | 49 | 45 |
+| 9 | 25–27 | **80** | **60** | 44 |
+| Post-game | — | **100** | ~100 | ~120 |
+| Keeper levels | — | 100+ | endless | ~3.5 h and slowly rising |
 
 Hero **rank** (Wick → Keeper) stays story-driven and separate from level.
 
@@ -63,7 +66,11 @@ A polynomial part keeps early levels quick; the gentle exponential makes late le
 | 80 | 2,420,680 | 34,469,910 |
 | 90 | 4,485,700 | 66,982,100 |
 | 99 | 7,690,690 | 118,959,330 |
-| **100** | — | **~126.7 M** |
+| **100** | 7,921,410 | **~126.7 M** |
+| 110 | 10,645,710 | — |
+| 150 | 34,726,720 | — |
+
+Past level 99 the formula switches to **+3% per level** (`XP to next (L ≥ 100) = XP to next (99) × 1.03^(L − 99)`), so Keeper levels keep a steady, slowly lengthening rhythm instead of exploding.
 
 Large numbers are shown short in the UI (*1.2M*).
 
@@ -71,16 +78,16 @@ Large numbers are shown short in the UI (*1.2M*).
 
 | Arc | Levels | XP needed | Active hours | XP per active hour |
 |---|---|---|---|---|
-| 1 | 1 → 8 | 7.8 K | 2 | ~3.9 K |
-| 2 | 8 → 14 | 33 K | 3 | ~11 K |
-| 3 | 14 → 21 | 106 K | 4 | ~27 K |
-| 4 | 21 → 28 | 241 K | 5 | ~48 K |
-| 5 | 28 → 37 | 681 K | 6 | ~114 K |
-| 6 | 37 → 44 | 1.04 M | 4 | ~260 K |
-| 7 | 44 → 53 | 2.52 M | 5 | ~503 K |
-| 8 | 53 → 65 | 7.24 M | 7 | ~1.03 M |
-| 9 | 65 → 80 | 22.6 M | 8 | ~2.83 M |
-| Post | 80 → 100 | 92.2 M | ~30 | ~3.07 M |
+| 1 | 1 → 8 | 7.8 K | 3 | ~2.6 K |
+| 2 | 8 → 14 | 33 K | 4 | ~8.4 K |
+| 3 | 14 → 21 | 106 K | 5 | ~21 K |
+| 4 | 21 → 28 | 241 K | 7 | ~34 K |
+| 5 | 28 → 37 | 681 K | 8 | ~85 K |
+| 6 | 37 → 44 | 1.04 M | 6 | ~174 K |
+| 7 | 44 → 53 | 2.52 M | 7 | ~360 K |
+| 8 | 53 → 65 | 7.24 M | 9 | ~804 K |
+| 9 | 65 → 80 | 22.6 M | 11 | ~2.05 M |
+| Post | 80 → 100 | 92.2 M | ~40 | ~2.3 M |
 
 Enemy XP per chapter is set from this table.
 
@@ -109,9 +116,7 @@ Share of each chapter's XP budget for a typical once-a-day player:
 |---|---|
 | **Behind** (3+ levels under the current chapter's target) | **+50% XP**: *"Lio's eager to catch up."* |
 | **Far behind** (6+ levels under) | **+100% XP** |
-| **Ahead** | Soft **level cap** = the current chapter's end target **+ 2**. XP past the cap is **banked** (up to 1 level) and paid out the moment the cap rises after the next boss, so level-ups pop right after a big fight. Anything past the bank turns into gold. |
-
-This keeps skill points arriving on the story's schedule, so the class-choice moments (Ch 5 and Ch 12) land where they should.
+| **Ahead** | **No cap.** Players who grind can out-level the story. The class-choice moments still happen at Ch 5 and Ch 12 (they're story events), so extra points simply wait for the paths to open. |
 
 ---
 
@@ -123,6 +128,8 @@ This keeps skill points arriving on the story's schedule, so the class-choice mo
 | **Attribute points** | 3 (free to allocate) |
 | **Base stats** | Grow automatically (below) |
 | Small heal | Full HP on level-up (in battle too, a small moment of relief) |
+
+Past level 100, levels change: see **Keeper levels** below.
 
 ### Base stats (before attributes, gear and Training)
 
@@ -142,7 +149,26 @@ Attributes, gear, Training and passives multiply on top of these. Enemy stats pe
 
 ---
 
-## 5. Skill points on the story's schedule
+## 5. Keeper levels (past 100)
+
+Leveling never stops. After level 100, each new level is a **Keeper level**:
+
+| Per Keeper level | Amount |
+|---|---|
+| Skill points | **0** (the two-classes-per-save limit stays) |
+| Attribute points | **0** |
+| **Bonus stats** | **+1% max HP, +1% Attack, +0.5% Defense** (added to the "increased" pool) |
+| **Every 10th Keeper level: a Keeper Star** | One extra bonus, rotating: +1% crit chance → +2% attack speed → −1% cooldowns → +1% Dodge → +3% Vigil earnings, then repeat |
+| Base stats | Keep growing at +5% per level, as before |
+
+- The level number keeps counting (101, 102...) and Lio's name plate shows his Keeper Stars.
+- Flick has a line for every Keeper Star (*"Ten more. You're welcome. I did most of the work."*).
+- Keeper levels are what the long post-game (Night+, Rifts, the endless Vigil) feeds into: **the build is fixed, the hero keeps getting stronger.**
+- Keeper levels stay with their save. They never carry over to a new save.
+
+---
+
+## 6. Skill points on the story's schedule
 
 Points = (level − 1) + 2 per Beacon lit + 1 per journal page found (assumes about one page every two chapters).
 
@@ -154,13 +180,13 @@ Points = (level − 1) + 2 per Beacon lit + 1 per journal page found (assumes ab
 | Ch 21 | 53 | ~72 | Hearth 14 · Path 1: 50 · Path 2: 8 | First path complete |
 | Ch 24 | 65 | ~88 | Hearth 14 · Path 1: 50 · Path 2: 24 | Second path Tier II |
 | Ch 27 (story end) | 80 | ~105 | Hearth 15 · Path 1: 50 · Path 2: 40 | **Second Mastery** |
-| Post-game | 100 | **127** | Hearth 27 · 50 · 50 | Everything |
+| Post-game | 100 | **127** | Hearth 27 · 50 · 50 | Everything. Keeper levels from here on. |
 
 Players can of course spend differently (e.g. split early between both paths after Ch 12).
 
 ---
 
-## 6. Attribute growth
+## 7. Attribute growth
 
 ### Rules
 - **3 free attribute points per level**, plus class path nodes (+15 primary, +10 secondary per path), gear affixes and meals (see [`hero-builds.md`](hero-builds.md#where-attribute-points-come-from)).
@@ -196,7 +222,7 @@ Gear attribute affixes scale with item level. A typical hero wears about **+0.65
 | **200** | ~L77, near the story's end | — | — |
 | **250** | ~L99, the final reward | — | — |
 
-So a focused player sees a **new primary milestone every arc or two**, and the last one arrives with the level cap.
+So a focused player sees a **new primary milestone every arc or two**, and the last one arrives at level 100.
 
 ### Weapon requirements on the same curve
 Requirements are set so an on-pace hero can use a weapon **of their level at about 90% strength with the primary attribute alone**, and at 100% with a little gear help:
@@ -209,7 +235,8 @@ Second-class weapons use the second class's primary, so a split pair will run th
 
 ---
 
-## Open questions
+## Decisions
 
-- Is ~44 active hours the right story length, or should the curve be retuned for a shorter (~30 h) or longer (~60 h) campaign?
-- Should overflow past the XP bank turn into gold, or into Lamp Oil?
+- **Story length: about 60 active hours** (level ~80 at the end). Launch content (Ch 1–15) is about 27 hours.
+- **No XP cap.** No soft level cap, no XP bank. Behind-pace players still get a catch-up bonus.
+- **No level cap.** Past level 100, Keeper levels give bonus stats (no skill or attribute points), so builds stay at two classes per save.
