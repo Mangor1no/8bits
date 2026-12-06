@@ -112,6 +112,9 @@ def buckler(ch, c, view, hand, p):
     """Round wooden buckler with an iron rim, strapped to the off arm."""
     wood, wood_d, rim, boss = '#9A6A40', '#6E4A2C', '#A9B4C2', '#E8B04B'
     hx, hy = hand
+    if view == 'up':            # facing away: the buckler faces forward; its back edge peeks out
+        c.part(_grid([".W", "WW", "WW", "WW", ".W"], {'W': wood_d}, hx + 2, hy - 2))
+        return
     if view == 'side':          # seen edge-on-ish: an oval at the far arm
         rows = [".rr.", "rwWr", "rwbr", "rWWr", ".rr."]
     else:                       # seen face-on
@@ -128,27 +131,25 @@ def buckler(ch, c, view, hand, p):
 def _wren():
     # her own face: long dark hair parted to one side and falling past the shoulders, slanted
     # frowning brows, narrow eyes under heavy lids, freckles, a scab on the chin
+    # her own face: high ponytail tied at the crown and swinging behind her right shoulder,
+    # side-swept bangs, slanted frowning brows, narrow eyes under heavy lids, freckles, chin scab
     head = [
-        "........ooooooo.........",
-        "......ooHHhhHHHoo.......",
-        ".....ohHHhhhhhHHhoo.....",
-        "....ohHhhhhhhhhhHhhho...",
-        "...ohHhhhhhhhhhhhHhhjo..",
-        "...ohhhhhHhhhhhhhhhhjo..",
-        "..ohhhhhhhhhjhhhhhhhjjo.",
-        "..ohhhhjhhhjsjhhhhhhhjo.",
-        "..ohhhjssjhsssjsjsshhjo.",
-        "..ohhjbbssssssssssbbhjo.",
-        "..ohhjsbbbssssssbbbshjo.",
-        "..ohhjslllsssssslllshjo.",
-        "..ohhjsWEdsssssdEWsshjo.",
-        "..ohhjkfsfsskssfsfkshjo.",
-        "..ohhjokssssfssssskojhjo",
-        "..ohhjo.oksskksskoohjjo.",
-        "..ohjjo..ooooooooohjjo..",
-        "..ohjo.............ohjo.",
-        "..ojjo.............ojjo.",
-        "...oo...............oo..",
+        "..........ooooo.........",
+        "........oohHHHhoo.......",
+        ".......ohHHhhhHHhoooo...",
+        ".....oohHhhhhhhHhhobbo..",
+        "....ohHhhhhhhhhhHhhjohjo",
+        "....ohhHhhhhhhhhhHhjohjo",
+        "....ohhhhHHhhhhhhhhjohjo",
+        "....ohhhhhhhhhjjssjjohjo",
+        "....ohjbbsssssssbbjhohjo",
+        "....ohjssbbsssbbssjhohjo",
+        "....ohjslllssslllsjhohjo",
+        "....ohjsWEdsssdEWsjhohjo",
+        "...okhjkfsfsksfsfkjhkojo",
+        "...okhjssssskksssssjhko.",
+        ".....ohokssssssskohoo...",
+        "......oo.ooooooooo.o....",
     ]
     assert all(len(r) == 24 for r in head)
     pal = dict(H3BASE)
@@ -200,14 +201,14 @@ def _wren():
         "uuuuuuuuuu",
         ".uu....uu.",
     ]
-    head_side = rpg._female_head(rpg.HEAD_SIDE, [(0, 12, "hhj"), (0, 13, "hhjj"), (0, 14, "hhjj"),
-                                                  (0, 15, "hjj"), (0, 16, "hjj"), (1, 17, "jj"),
-                                                  (1, 18, "j")])
+    # ponytail: tied high at the back of the head, hanging to the shoulder blades
+    head_side = rpg._female_head(rpg.HEAD_SIDE, [(0, 3, "bh"), (0, 4, "hh"), (0, 12, "hj"), (0, 13, "hj"),
+                                                  (0, 14, "hj"), (0, 15, "jj"), (1, 16, "j")])
     head_side = rpg._edit_rows(head_side, [(9, 10, "ss"), (11, 9, "lll"), (11, 10, "sWE"),
                                            (11, 11, "sss"), (10, 8, "bbb")])
-    head_back = rpg._female_head(rpg.HEAD_BACK, [(1, 12, "hhjjjjjjjjjjhh"), (2, 13, "hjjjhhjjjhjh"),
-                                                  (5, 14, "hjjjjjj"), (6, 15, "hjjjj"), (6, 16, "hjjj"),
-                                                  (7, 17, "jjj"), (7, 18, "jj")])
+    head_back = rpg._female_head(rpg.HEAD_BACK, [(7, 4, "bb"), (7, 5, "hj"), (7, 12, "hjh"),
+                                                  (7, 13, "hjj"), (7, 14, "hj"), (7, 15, "hj"),
+                                                  (8, 16, "j")])
     return Char('Wren', pal, slots, head, head_side, head_back, torso_front, torso_side, torso_back,
                 collar=3, offhand=buckler, blade=-1, boots=4)
 
