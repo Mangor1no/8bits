@@ -196,7 +196,7 @@ Lio cooks meals that buff him for a while. It's Stardew flavor with a build purp
 
 | Example meal | Race | Effect | Best for |
 |---|---|---|---|
-| **Keeper Bun** | Humans (Tom) | +10 Heart, +1 Resolve | Knight |
+| **Keeper Bun** | Humans (Tom) | +10 CON, +1 Resolve | Knight |
 | **Smoked Ridge Fish** | Orcs (Thorga) | +15% two-handed damage | Breaker |
 | **Hunter's Stew** | Beastkin (Ashfang) | +10% Dodge, +20% Rend damage | Assassin |
 | **Silverleaf Cake** | Elves (Ithiel) | +8% crit chance | Archer |
