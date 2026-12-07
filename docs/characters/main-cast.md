@@ -13,13 +13,13 @@
 | **First appears** | Arc 1, Ch 1 |
 | **Personality** | Earnest, kind, nervous rambler ("Okay. Okay okay okay."), braver than he thinks |
 | **Wants / needs** | To prove he's worthy of the family name / to accept he doesn't have to be Aldric, and let others help |
-| **Signature shape** | Small figure + **red scarf** wrapped high, its end always flying out to the side + lantern glow at his hip |
+| **Signature shape** | Small figure + **short hooded capelet** over the shoulders + **red scarf** wrapped high, its long end hanging over his left shoulder and streaming out behind when he runs + lantern glow at his hip. No villager wears either. |
 
 **Backstory.** Raised by Grandma Mae while his parents trade in the capital. Swept the bakery, burned every cake he ever made, grew up under the statue of a great-grandfather everyone says he looks like. The lantern chooses him on his 16th birthday.
 
 **Appearance.** Scrawny, a little short for his age. Messy chestnut hair that sticks up at the back. Freckles. Big, earnest blue eyes. Usually has flour or soot on him somewhere.
 
-**Base outfit (Arc 1): the lamplighter.** A mustard-yellow wool tunic, a short leather jerkin with a satchel strap across the chest, moss-green trousers, red-and-cream striped socks, scuffed brown boots a size too big. It's the old village lamplighter's kit from Mae's attic, so it fits like a hand-me-down. The **red scarf** (Elise's), wrapped twice, one end always flying out. The plain old sword from the flour cupboard. The family lantern in his left hand.
+**Base outfit (Arc 1): the lamplighter.** A mustard-yellow wool tunic, a short leather jerkin with a satchel strap across the chest, moss-green trousers, red-and-cream striped socks, scuffed brown boots a size too big. It's the old village lamplighter's kit from Mae's attic, so it fits like a hand-me-down. Over it, a short **navy hooded capelet** with a gold trim, the lamplighter's foul-weather cape (he wears one at every rank: see below). The **red scarf** (Elise's), wrapped twice over the capelet, its long end hanging over his left shoulder and always flying out. The plain old sword from the flour cupboard. The family lantern on his left hip.
 
 **Palette** (from the sprite, [`art/src/hero3.py`](../../art/src/hero3.py)).
 | Use | Hex |
@@ -32,9 +32,11 @@
 | Jerkin / strap | `#8A5A3A` / `#5A3A24` |
 | Trousers (moss) | `#5E8A50` / `#43663C` |
 | **Scarf** | `#EE6A58` / `#C23A34` / `#7E2228` |
+| **Capelet** (navy, gold trim) | `#5468A8` / `#3A4A80` / `#283458` · trim `#E8B848` / `#B8862A` · hood lining `#1C2440` |
+| Mouth | `#A8484A` |
 | Lantern light | `#FFF8D0` / `#FFD966` / `#F29A3A` |
 
-**Outfit evolution (each rank is a whole new outfit from the race that taught it — the story's theme, worn on his body).** Every rank has its own silhouette and main color, so ranks read apart at a glance even without the aura. The red scarf and the lantern are on every one.
+**Outfit evolution (each rank is a whole new outfit from the race that taught it — the story's theme, worn on his body).** Every rank has its own silhouette and main color, so ranks read apart at a glance even without the aura. The red scarf, the hooded capelet and the lantern are on every one, and they mark him out from every other character. The capelet is navy with a gold trim; Blaze trims it with white fur, Flickering turns it violet with an ember trim, Beacon and Keeper wear it white and gold to match the coat.
 
 | Rank (arc) | Outfit | Main color | From |
 |---|---|---|---|
@@ -61,6 +63,8 @@ There is **no walk**: the hero always runs, in the field and in battle.
 | 13–16 | Run attack | 8 | Never rigid: the feet go into a step-in, a knee-up gather, a wide low lunge and a back-foot kick, and the off arm reaches forward while the sword goes back and is thrown back for balance as the blade comes through. Sword drawn back → raised → swept low → rises through with a gold trail → held high inside a wide white arc → follow-through as the arc fades in dots → back to running. Every slash arc lies over the sword. Facing down and in the side view it is drawn through the blade tip (a circle about the shoulder, from where the tip was to where it is). In the side view the run attack cuts top to bottom: the sword is pulled back, raised behind his head, comes over the top, cuts level through the front with the gold trail, then down the front and finishes low by the ground; he stays up while the blade is high and drops into a wide crouch on frames 6–7 as it comes down. Facing up, the blade comes out on his left, sweeps flat in front of him (seen as an arc over his head) and ends out on his right | 80 |
 | 17–20 | Hurt | 5 | Knocked back with eyes squeezed shut, then flashes red → bright red → dark red | 100 |
 | 21–24 | Death | 7 | Staggers, sinks to the knees, falls (red flash over 3 frames), lies still | 140 |
+
+**Hero-only pieces in every view:** the hooded capelet (over the shoulders; its hood lies on his back), the long scarf end (drawn as one shaded ribbon from the knot at his left shoulder: over the capelet facing down and up, trailing from the nape facing right; it sways when standing and streams out when running), and a fist closed over the sword grip in the side and back views. The face has a small mouth and freckles above the scarf; facing right the eye and mouth are the same as the front.
 
 The weapon in these sheets is the plain sword. Class weapons and stances ([`hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)) swap in on the same hand positions: weapon hand and free off hand. Facing up, every swing goes away from the camera: the weapon is wound back in view, then passes behind his body, with only the slash arc showing above him. Still to draw: the lantern skill (cast), the signature scarf gag (6–10 frames), and the smaller overworld sprite if the field map uses one.
 

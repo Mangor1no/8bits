@@ -20,6 +20,7 @@ BASE = {
     'R': '#EE6A58', 'r': '#C23A34', 'q': '#7E2228',
     'L': '#4E4656', 'y': '#FFD966', 'Y': '#FFF8D0', 'z': '#F29A3A',
     'B': '#8E5E3C', 'N': '#5A3826',
+    '%': '#A8484A',                     # mouth
 }
 
 
@@ -48,40 +49,42 @@ def grid(rows, pal, glows=()):
 # ---------------------------------------------------------------------------
 
 HEAD_M = [
-    # short tousled hair with a cowlick, ears showing, sideburns, thick brows
-    R({9: 'oo', 13: 'ooo'}),
-    R({8: 'oHHooHHHo'}),
-    R({7: 'ohHHhhHHHhjo'}),
-    R({5: 'ohHhhhHhhhhhjo'}),
-    R({4: 'ohHhhhhhhhHhhhjo'}),
-    R({4: 'ohhHhhhhhHhhhhjo'}),
-    R({4: 'ohhhjhhhhhjhhhjo'}),
-    R({4: 'ohhjsjhjsjhjsjho'}),
-    R({4: 'ohjsbbbssbbbsjho'}),
-    R({4: 'ohjssssssssssjho'}),
-    R({3: 'okjsslllsslllssjko'}),
-    R({3: 'osksswddssddwsskso'}),
-    R({3: 'okssxWEesseEWxssko'}),
-    R({4: 'okssssssssssssko'}),
-    R({5: 'ookssssssssk' + 'oo'}),
+    # short tousled hair with a cowlick, ears showing, sideburns, thick brows; freckles and a
+    # small mouth above the scarf
+    '.........oo..ooo........',   # 0
+    '........oHHooHHHo.......',   # 1
+    '.......ohHHhhHHHhjo.....',   # 2
+    '.....ohHhhhHhhhhhjo.....',   # 3
+    '....ohHhhhhhhhHhhhjo....',   # 4
+    '....ohhHhhhhhHhhhhjo....',   # 5
+    '....ohhhjhhhhhjhhhjo....',   # 6
+    '....ohhjsjhjsjhjsjho....',   # 7
+    '....ohjsbbbssbbbsjho....',   # 8
+    '....ohjssssssssssjho....',   # 9
+    '...okjsslllsslllssjko...',   # 10
+    '...osksswddssddwsskso...',   # 11
+    '...okssxWEesseEWxssko...',   # 12
+    '....okssfss%%ssfssko....',   # 13
+    '.....ooksssssssskoo.....',   # 14
 ]
 
 HEAD_F = [
-    R({9: 'oooooo', 18: 'ooo'}),
-    R({8: 'ohhHHhho', 17: 'ohHjo'}),
-    R({7: 'ohHHhhhhrr', 17: 'hhjo'}),
-    R({6: 'ohHHhhhHhhrrhjo'}),
-    R({5: 'ohHhhhHhhhhhjohjo'}),
-    R({4: 'ohhhhHhhhhjhhhjohjo'}),
-    R({4: 'ohhhhhhhhjsshhjo', 20: 'ohjo'}),
-    R({4: 'ohhhhhhjssssshjo', 20: 'oo'}),
-    R({3: 'ohhhhhjbbssbbbsjhho'}),
-    R({3: 'ohhhjssssssssssjhho'}),
-    R({2: 'ohhhhjlllsslllsjhhho'}),
-    R({1: 'ohhhhhjwddssddwjhhhhho'}),
-    R({1: 'ohhhhjsWEesseEWsjhhhho'}),
-    R({1: 'ohhhhjxsfssfsxsjhhhho'}),
-    R({2: 'ohhhjokssssssskojhhho'}),
+    # long hair, side-swept bangs, a tuft tied with a red band; freckles, a small mouth
+    '.........oooooo...ooo...',   # 0
+    '........ohhHHhho.ohHjo..',   # 1
+    '.......ohHHhhhhrrhhjo...',   # 2
+    '......ohHHhhhHhhrrhjo...',   # 3
+    '.....ohHhhhHhhhhhjohjo..',   # 4
+    '....ohhhhHhhhhjhhhjohjo.',   # 5
+    '....ohhhhhhhhjsshhjoohjo',   # 6
+    '....ohhhhhhjssssshjooo..',   # 7
+    '...ohhhhhjbbssbbbsjhho..',   # 8
+    '...ohhhjssssssssssjhho..',   # 9
+    '..ohhhhjlllsslllsjhhho..',   # 10
+    '.ohhhhhjwddssddwjhhhhho.',   # 11
+    '.ohhhhjsWEesseEWsjhhhho.',   # 12
+    '.ohhhhjxsfs%%sxsjhhhho..',   # 13
+    '..ohhhjokssssssskojhhho.',   # 14
 ]
 
 # Rows 15-17: scarf wrap with the end flying out to the right; the long-haired

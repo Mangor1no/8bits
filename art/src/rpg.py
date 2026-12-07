@@ -104,6 +104,8 @@ HEAD_BACK = [
     "..jjjjjjjjjjjj..",
     "....jkksskkj....",
 ]
+# the hero's own side head: HEAD_SIDE (the base the companions and villagers edit) with a mouth
+HERO_SIDE = [r[:13] + '%' + r[14:] if i == 12 else r for i, r in enumerate(HEAD_SIDE)]
 # long hair for the female look: extra locks down the back (side) / over the back (back)
 HAIR_SIDE_F = [(0, 12, "hhj"), (0, 13, "hhjj"), (0, 14, "hhj"), (0, 15, "hjj"), (1, 16, "jj"),
                (2, 2, "rr")]
@@ -194,6 +196,125 @@ TAILS = {
     'back': [["RR", "Rr", "Rr", "rq", "q."], ["RR", "Rr", "rR", "rq", ".q"], ["RR", "rR", "Rr", "qr", "q."]],
 }
 
+
+SCARF_COL = ('#EE6A58', '#C23A34', '#7E2228')
+
+
+def _ribbon(pts, w0=3, w1=2):
+    """A scarf tail along the path `pts` (frame coords), w0 px wide at the knot tapering to w1,
+    lit on its upper/left edge. Returns cells (outline them with Canvas.part)."""
+    segs = list(zip(pts, pts[1:]))
+    total = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in segs) or 1
+    cells, done = {}, 0.0
+    for (ax, ay), (bx, by) in segs:
+        L = math.hypot(bx - ax, by - ay) or 1
+        nx, ny = -(by - ay) / L, (bx - ax) / L          # normal
+        if ny < 0 or (ny == 0 and nx < 0):
+            nx, ny = -nx, -ny                           # point the normal down / right
+        steps = int(L * 3) + 1
+        for k in range(steps + 1):
+            t = k / steps
+            x, y = ax + (bx - ax) * t, ay + (by - ay) * t
+            w = w0 + (w1 - w0) * (done + L * t) / total
+            n = max(1, int(round(w)))
+            for j in range(n):
+                q = (int(round(x + nx * (j - (n - 1) / 2))), int(round(y + ny * (j - (n - 1) / 2))))
+                col = SCARF_COL[0] if j == 0 else SCARF_COL[2] if j == n - 1 and n > 2 else SCARF_COL[1]
+                if cells.get(q) != SCARF_COL[0]:
+                    cells[q] = col
+        done += L
+    return cells
+
+
+def _scarf_tail(view, bob, wave, flow):
+    """The long end of the red scarf, tied at his left shoulder: it hangs over the capelet on that
+    side (viewer's right facing down, viewer's left facing up) and trails behind him facing right.
+    It sways when standing (wave) and streams out when running (flow)."""
+    w = (0, 1, 0, -1)[wave % 4]
+    x, y = GX, GY + bob
+    if view == 'right':
+        if flow:
+            pts = [(x + 8, y + 16), (x + 3, y + 16 + w), (x - 1, y + 17 - w), (x - 5, y + 17 + w)]
+        else:
+            pts = [(x + 8, y + 16), (x + 5, y + 18), (x + 4 + w, y + 22), (x + 4, y + 26 + (w > 0))]
+        return _ribbon(pts, 3, 2)
+    if view == 'up':
+        # from behind: over his left shoulder and down that side, as the front shows (drawn on the
+        # right here: the back view is mirrored afterwards, so it lands on the viewer's left)
+        if flow:
+            pts = [(x + 15, y + 16), (x + 18, y + 18), (x + 21 + w, y + 21), (x + 24, y + 23 - w)]
+        else:
+            pts = [(x + 15, y + 16), (x + 18, y + 18), (x + 19 - w, y + 21), (x + 20, y + 24 + (w > 0))]
+        return _ribbon(pts, 2, 2)
+    # facing down: it falls from the knot over the capelet and out to the side (viewer's right)
+    if flow:
+        pts = [(x + 17, y + 17), (x + 20, y + 18 + w), (x + 23, y + 18 - w), (x + 26, y + 19 + w)]
+    else:
+        pts = [(x + 17, y + 17), (x + 19, y + 19), (x + 20 + w, y + 21), (x + 21, y + 24 + (w > 0))]
+    return _ribbon(pts, 2, 2)
+
+
+# The hero's hooded capelet, worn over every rank's outfit and under the red scarf: no one else
+# wears one. Light / mid / dark cloth, trim, trim shade, hood lining.
+CAPELET = {
+    'default':    ('#5468A8', '#3A4A80', '#283458', '#E8B848', '#B8862A', '#1C2440'),
+    'Blaze':      ('#5468A8', '#3A4A80', '#283458', '#FBFAF6', '#D6D2DE', '#1C2440'),
+    'Flickering': ('#4A3C6E', '#33294C', '#241C38', '#FF8A3D', '#C8542A', '#18122A'),
+    'Beacon':     ('#FFFCF4', '#E6DECE', '#C4B8A2', '#FFD45A', '#C8962A', '#B4AA98'),
+}
+CAPELET['Keeper'] = CAPELET['Beacon']
+
+
+def _capelet_cols(rank):
+    return CAPELET.get(rank, CAPELET['default'])
+
+
+def _shape(rows, cols, x0, y0):
+    """rows of letters: C c k (cloth light/mid/dark), G g (trim), n (lining)."""
+    C, c, k, G, g, n = cols
+    pal = {'C': C, 'c': c, 'k': k, 'G': G, 'g': g, 'n': n}
+    return {(x0 + i, y0 + j): pal[ch] for j, r in enumerate(rows) for i, ch in enumerate(r) if ch != '.'}
+
+
+# facing down (24-wide grid, rows 16-20): open at the front so the tunic and scarf end show
+CAPELET_FRONT = [
+    "....CCCCCCCCCCCCCCcc....",
+    "...CCCcCCCCCCCCCCcCcc...",
+    "..CCCcCCCC....CCCcCcck..",
+    "..CCcCCCc......cCCcCck..",
+    "..GgGgGG........GgGgGg..",
+]
+HOOD_FRONT = ["...kk..............kk...", "..kck..............kck.."]   # rows 14-15, behind the head
+CAPELET_SIDE = [                # rows 16-20, x 5-15
+    "..CCCCCcc..",
+    ".CCCcCCCcc.",
+    "CCCcCCCCcck",
+    "CCcCCCCcCck",
+    "GgGgGgGgGgG",
+]
+HOOD_SIDE = [                   # rows 14-18, x 4-8: the hood lies flat at the nape
+    ".CCc.",
+    "CCcnk",
+    "Ccnnk",
+    "Cccck",
+    ".kkk.",
+]
+CAPELET_BACK = [                # rows 16-21, x 2-21
+    "..CCCCCCCCCCCCCCcc..",
+    ".CCCCcCCCCCCCCcCCcc.",
+    "CCCCcCCCCCCCCCCcCcck",
+    "CCCcCCCCCCCCCCCCcCck",
+    "CCcCCCCCCCCCCCCCCcck",
+    "GgGgGgGgGgGgGgGgGgGg",
+]
+HOOD_BACK = [                   # rows 18-23, x 7-16: hanging on the back below the scarf wrap
+    "CnnnnnnnnC",
+    "CCnnnnnncc",
+    "CCCcCCcCck",
+    ".CCcCCcck.",
+    "..cCCcck..",
+    "...kkkk...",
+]
 
 # ---------------------------------------------------------------------------
 # Canvas with per-part outlines
@@ -476,13 +597,15 @@ def _front(look, rank, p):
                 g[y][x] = 'o'
     c = Canvas()
     bob = p.bob
+    cape = _capelet_cols(rank)
+    c.part(_shape(HOOD_FRONT, cape, GX, GY + 14 + bob))     # the hood's rim, behind his head
     # legs: each one moves as a piece. Facing down, the leg in front comes toward the camera
     # (lower on screen), the one behind goes away (higher), and a long stride spreads them.
     def leg_shift(dx, lift, side):
         spread = 1 if abs(dx) >= 3 else 0
         return (side * spread, -lift + (1 if dx >= 2 else -1 if dx <= -2 else 0))
     shifts = {'L': leg_shift(p.legs[0][0], p.legs[0][1], -1), 'R': leg_shift(p.legs[1][0], p.legs[1][1], 1)}
-    cells = {}
+    cells, top = {}, {}
     legs = {'L': {}, 'R': {}}
     for y, row in enumerate(g):
         for x, ch in enumerate(row):
@@ -491,13 +614,12 @@ def _front(look, rank, p):
             if y >= 25 and 6 <= x <= 17:
                 legs['L' if x <= 11 else 'R'][(x, y)] = pal[ch]
                 continue
-            dx = dy = 0
-            if 15 <= y <= 20 and x >= 19 and ch in 'Rrqo':   # scarf tail
-                dy = bob + (p.wave % 3 == 1)
-                dx = 1 if p.flow else 0
-            elif y < 25:
-                dy = bob
-            cells[(GX + x + dx, GY + y + dy)] = pal[ch]
+            if 15 <= y <= 21 and x >= 19 and ch in 'Rrqo':   # the old short scarf end: the long
+                continue                                     # tail (_scarf_tail) replaces it
+            dy = bob if y < 25 else 0
+            cells[(GX + x, GY + y + dy)] = pal[ch]
+            if y <= 17:
+                top[(GX + x, GY + y + dy)] = pal[ch]
     for k, piece in legs.items():
         sx, sy = shifts[k]
         out = {(GX + x + sx, GY + y + sy): col for (x, y), col in piece.items()}
@@ -532,6 +654,10 @@ def _front(look, rank, p):
         ohand = (osh[0] - 1 + (1 if sw > 0 else 0), osh[1] + 4 - sw)
     m.part(_arm3(osh, ohand, sleeve, hand_col, -1))
     m.part(_arm3(sh, hand, sleeve, hand_col, 1))
+    # the capelet over the shoulders, then the head and scarf wrap back on top of it
+    c.part(_shape(CAPELET_FRONT, cape, GX, GY + 16 + bob))
+    c.raw(top)
+    c.part(_scarf_tail('down', bob, p.wave, p.flow))        # the long scarf end, over the capelet
     if p.sword not in ('raised', 'r_raised'):
         _sword(m, hand, d, n, guard_w=2)
     return c
@@ -581,12 +707,18 @@ def _kit(look, rank):
     return _side_parts_pal(rank), SLOTS[rank]
 
 
-def _wpn(look, c, hand, d, n, guard_w=1):
-    """The main weapon: the hero's sword, or a companion's own weapon."""
+def _wpn(look, c, hand, d, n, guard_w=1, fist=None):
+    """The main weapon: the hero's sword, or a companion's own weapon. `fist` (a skin colour):
+    the hero's hand closes over the grip, drawn after the sword so it is seen holding it."""
     if _is_char(look) and look.weapon:
         look.weapon(look, c, hand, d, n)
     else:
         _sword(c, hand, d, n, guard_w)
+        if fist and not _is_char(look):
+            dx, dy = d
+            m = max(abs(dx), abs(dy))
+            px, py = int(round(-dy / m)), int(round(dx / m))
+            c.raw({hand: fist, (hand[0] + px, hand[1] + py): _darken(fist, 0.18)})
 
 
 def _side(look, rank, p):
@@ -604,6 +736,8 @@ def _side(look, rank, p):
     # cape (Keeper) and coat tail, furthest back
     if rank == 'Keeper':
         g(_hem(CAPE_SIDE, rank), 5 + lean, 18 + bob)
+    if not _is_char(look):
+        c.part({(x + lean + p.push, y): v for (x, y), v in _scarf_tail('right', bob, p.wave, p.flow).items()})
     # far arm (sleeve shade) and far leg
     sh_far = (ox + 10 + lean, oy + 19 + bob)
     far_hand = (sh_far[0] + p.off[0], sh_far[1] + p.off[1]) if p.off else (sh_far[0] - p.swing, sh_far[1] + 4)
@@ -633,7 +767,7 @@ def _side(look, rank, p):
         d = _tilted(d, -_blade_tilt(p))     # the sword turns with the arm swing
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('windup',):
-        _wpn(look, c, hand, d, n)               # wound back: behind the body and head
+        _wpn(look, c, hand, d, n, fist=s['g'])  # wound back: behind the body and head
     # torso, scarf, head
     if _is_char(look):
         if look.back_item:
@@ -644,14 +778,15 @@ def _side(look, rank, p):
     else:
         g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
     # the lantern hangs on the far hip: hidden by the body in this view
-    tail = TAILS['side_flow' if p.flow else 'side'][p.wave % 3] if not _is_char(look) else ['.']
-    g(tail, 6 + lean - (len(tail[0]) - 2), 15 + bob)
     if not _is_char(look):
         g(SCARF_SIDE, 7 + lean, 15 + bob)
-    head = (look.head_side if _is_char(look) else
-            HEAD_SIDE if look == 'male' else _female_head(HEAD_SIDE, HAIR_SIDE_F))
-    head = _eyes(head, p.eyes, True)
+    if _is_char(look):
+        head = _eyes(look.head_side, p.eyes, True)
+    else:
+        head = _eyes(HERO_SIDE if look == 'male' else _female_head(HERO_SIDE, HAIR_SIDE_F), p.eyes, True)
     hb = bob if p.eyes != 'squeeze' else bob
+    if not _is_char(look):
+        c.part(_shape(HOOD_SIDE, _capelet_cols(rank), ox + 4 + lean, oy + 14 + bob))
     c.part(_grid(head, pal, ox + 4 + lean, oy + 1 + hb))
     # near arm + sword
     arm = _limb(sh, hand, s['A'], s['a'], end='hand', end_col=s['g'])
@@ -659,11 +794,13 @@ def _side(look, rank, p):
         arm.update({(sh[0] - 1, sh[1] - 1): s['S'], (sh[0], sh[1] - 1): s['S3'],
                     (sh[0] + 1, sh[1] - 1): s['S'], (sh[0] - 1, sh[1]): s['s2'],
                     (sh[0], sh[1]): s['S'], (sh[0] + 1, sh[1]): s['S'], (sh[0] + 2, sh[1]): s['s2']})
-    if p.sword in ('windup',):
-        c.part(arm)
-    else:
-        c.part(arm)
-        _wpn(look, c, hand, d, n)
+    c.part(arm)
+    if not _is_char(look):
+        # the capelet over the near shoulder, the scarf wrap back on top of it
+        c.part(_shape(CAPELET_SIDE, _capelet_cols(rank), ox + 5 + lean, oy + 16 + bob))
+        g(SCARF_SIDE, 7 + lean, 15 + bob, outline=False)
+    if p.sword not in ('windup',):
+        _wpn(look, c, hand, d, n, fist=s['g'])
     return c
 
 
@@ -694,7 +831,7 @@ def _back(look, rank, p):
     elif hidden:
         # the arm reaches across the front: arm and sword sit behind the body
         c.part(_limb(sh_l, hand_s, s['a'], _darken(s['a']), end='hand', end_col=_darken(s['g'], 0.15)))
-        _wpn(look, c, hand_s, d, n)
+        _wpn(look, c, hand_s, d, n, fist=_darken(s['g'], 0.15))
     # legs
     (llx, llift), (rlx, rlift) = p.legs
     for hipx, lift in ((9, llift), (13, rlift)):
@@ -733,14 +870,18 @@ def _back(look, rank, p):
     if rank != 'Keeper' and not _is_char(look):
         c.part(_grid(LANTERN, pal, ox + 14 + (1 if p.swing < 0 else 0), oy + 23 + bob))
     if not _is_char(look):
+        cape = _capelet_cols(rank)
+        c.part(_shape(CAPELET_BACK, cape, ox + 2, oy + 16 + bob))
         g(SCARF_BACK, 7, 16 + bob)
+        c.part(_shape(HOOD_BACK, cape, ox + 7, oy + 18 + bob))     # the hood, hanging below the wrap
+        g(SCARF_BACK, 7, 16 + bob, outline=False)
     if p.sword in BEHIND_HEAD and not unseen:
-        _wpn(look, c, hand_s, d, n)                 # blade swinging away, behind the head
+        _wpn(look, c, hand_s, d, n, fist=s['g'])    # blade swinging away, behind the head
     head = (look.head_back if _is_char(look) else
             HEAD_BACK if look == 'male' else _female_head(HEAD_BACK, HAIR_BACK_F))
     c.part(_grid(head, pal, ox + 4, oy + 1 + bob))
-    tail = TAILS['back'][p.wave % 3] if not _is_char(look) else ['.']
-    g(tail, 13 + (1 if p.flow else 0), 17 + bob)
+    if not _is_char(look):
+        c.part(_scarf_tail('up', bob, p.wave, p.flow))
     if rank == 'Keeper':
         c.part(_grid(LANTERN, pal, ox + 15 + (1 if p.swing < 0 else 0), oy + 23 + bob))
     if not hidden:
@@ -749,7 +890,7 @@ def _back(look, rank, p):
         if p.sword not in BEHIND_HEAD:
             if not p.sword:
                 hand_s, d, n = (ox + 5, oy + 23 + bob), (-1, 1), 7
-            _wpn(look, c, hand_s, d, n)
+            _wpn(look, c, hand_s, d, n, fist=s['g'])
     return c
 
 
