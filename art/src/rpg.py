@@ -511,9 +511,13 @@ BEHIND_HEAD = ('cut1', 'r_low', 'c_point', 'c_hold')      # arm up in view, blad
 
 # the hero from behind, arm up in view: (hand from the capelet's edge, blade direction, length)
 HERO_BACK_RAISE = {
-    'windup': ((-2, 0), (-1, -1), 7), 'raised': ((-2, -3), (-1, -2), 8), 'cut1': ((-1, -5), (0, -1), 7),
-    'r_back': ((-2, 2), (-2, 1), 8), 'r_raised': ((-2, -2), (-2, -1), 8), 'r_low': ((-1, -5), (0, -1), 7),
+    'windup': ((-2, 0), (-1, -1), 7), 'r_back': ((-2, 2), (-2, 1), 8),
+    # raised in front of him: arm and hand hidden by the capelet and head, the blade rising past
+    # his shoulder beside the head
+    'raised': ((-1, 0), (-1, -2), 9), 'r_raised': ((-1, 0), (-1, -2), 9),
+    'cut1': ((0, 0), (0, -1), 10), 'r_low': ((0, 0), (0, -1), 10),
 }
+HERO_BACK_TUCKED = ('raised', 'r_raised', 'cut1', 'r_low')
 
 # slash arcs are drawn through the blade tip (see _swing_arc)
 
@@ -876,7 +880,7 @@ def _back(look, rank, p):
         arm_l = (ox + 3, oy + 18 + bob)
         (hdx, hdy), d, n = HERO_BACK_RAISE[p.sword]
         hand_s = (arm_l[0] + hdx, arm_l[1] + hdy)
-    hidden = p.sword in BACK_HIDDEN
+    hidden = p.sword in BACK_HIDDEN or (not _is_char(look) and p.sword in HERO_BACK_TUCKED)
     # a caster with no weapon (Ithiel) casts with the hand in front of him: from behind, the
     # body hides the arm and hand for the whole cast
     unseen = _is_char(look) and look.bare_cast and spell_phase(p) is not None
@@ -934,7 +938,7 @@ def _back(look, rank, p):
         g(SCARF_BACK, 7, 16 + bob)
         c.part(_shape(HOOD_BACK, cape, ox + 7, oy + 18 + bob))     # the hood, hanging below the wrap
         g(SCARF_BACK, 7, 16 + bob, outline=False)
-    if p.sword in BEHIND_HEAD and not unseen:
+    if p.sword in BEHIND_HEAD and not hidden:
         _wpn(look, c, hand_s, d, n, fist=s['g'])    # blade swinging away, behind the head
     if _is_char(look):
         c.part(_grid(look.head_back, pal, ox + 4, oy + 1 + bob))
