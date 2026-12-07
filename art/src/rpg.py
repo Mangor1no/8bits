@@ -104,8 +104,25 @@ HEAD_BACK = [
     "..jjjjjjjjjjjj..",
     "....jkksskkj....",
 ]
-# the hero's own side head: HEAD_SIDE (the base the companions and villagers edit) with a mouth
-HERO_SIDE = [r[:13] + '%' + r[14:] if i == 12 else r for i, r in enumerate(HEAD_SIDE)]
+# the hero's own side head (HEAD_SIDE stays the base the companions and villagers edit): a real
+# profile, 17 wide: the nose tip sticks out past the brow, a shadow under it, a blush on the
+# cheek, the mouth, and the chin stepping back
+HERO_SIDE = [
+    "......HH.HHH.....",
+    "....hHHhhHHHh....",
+    "..hHHhhhHhhhhh...",
+    ".hHhhhhhhhHhhhj..",
+    ".hhHhhhhhhhhHhhj.",
+    "hhhhhjhhhhhhhjhj.",
+    "hhhhjhhhhjhjsjhj.",
+    "hhhjjhhhhjsbbbsj.",
+    "hhjjhhhhjsssssss.",
+    "hhjjhhhkjsslllss.",
+    ".hjjhhkkjssddwsss",
+    ".hhjjhkkssseEWsk.",
+    "..hjjjkksssxx%s..",
+    "....jkkkssssk....",
+]
 # long hair for the female look: extra locks down the back (side) / over the back (back)
 HAIR_SIDE_F = [(0, 12, "hhj"), (0, 13, "hhjj"), (0, 14, "hhj"), (0, 15, "hjj"), (1, 16, "jj"),
                (2, 2, "rr")]
@@ -400,6 +417,7 @@ def _sword(c, hand, d, length, guard_w=1):
     cells[grip] = SWORD['n']
     cells[pommel] = SWORD['G']
     c.part(cells)
+    return cells
 
 
 # ---------------------------------------------------------------------------
@@ -641,7 +659,7 @@ def _front(look, rank, p):
     (hdx, hdy), d, n = SWORD_POSES['down'][p.sword or 'down']
     if p.sword in ('ready', 'carry', 'down', 'run', None):
         hdy += sw                           # arm forward: hand comes toward the camera
-        d = _tilted(d, -_blade_tilt(p))
+        d = _tilted(d, max(0, -_blade_tilt(p)))   # 45 degrees, steeper on the back swing; never flat
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('raised', 'r_raised'):
         _sword(m, hand, d, n, guard_w=2)
@@ -715,12 +733,16 @@ def _wpn(look, c, hand, d, n, guard_w=1, fist=None):
     if _is_char(look) and look.weapon:
         look.weapon(look, c, hand, d, n)
     else:
-        _sword(c, hand, d, n, guard_w)
+        blade = _sword(c, hand, d, n, guard_w)
         if fist and not _is_char(look):
-            dx, dy = d
-            m = max(abs(dx), abs(dy))
-            px, py = int(round(-dy / m)), int(round(dx / m))
-            c.raw({hand: fist, (hand[0] + px, hand[1] + py): _darken(fist, 0.18)})
+            # a fist wrapped round the grip, 3 px across it, outlined; then the guard, pommel and
+            # blade back over the fist's outline so the sword still reads through the hand
+            hx, hy = hand
+            sh = _darken(fist, 0.2)
+            f = {(hx, hy): fist, (hx + 1, hy): fist, (hx, hy + 1): sh, (hx + 1, hy + 1): sh}
+            c.part(f)
+            # the guard and pommel stick out either side of the fist; the blade over its outline
+            c.raw({q: v for q, v in blade.items() if q not in f})
 
 
 def _side(look, rank, p):
@@ -767,6 +789,8 @@ def _side(look, rank, p):
     if p.sword in ('ready', 'carry', 'down', 'run'):
         hdx += p.swing
         d = _tilted(d, -_blade_tilt(p))     # the sword turns with the arm swing
+        if not _is_char(look):
+            hdx += 2                        # the hand held out in front of him, clear of the body
     hand = (sh[0] + hdx, sh[1] + hdy)
     if p.sword in ('windup',):
         _wpn(look, c, hand, d, n, fist=s['g'])  # wound back: behind the body and head
@@ -785,7 +809,15 @@ def _side(look, rank, p):
     if _is_char(look):
         head = _eyes(look.head_side, p.eyes, True)
     else:
-        head = _eyes(HERO_SIDE if look == 'male' else _female_head(HERO_SIDE, HAIR_SIDE_F), p.eyes, True)
+        head = HERO_SIDE if look == 'male' else _female_head(HERO_SIDE, HAIR_SIDE_F)
+        if p.eyes in ('blink', 'squeeze'):          # closed: a line through the middle of the eye,
+            head = [list(r) for r in head]          # well clear of the blush and mouth below
+            for y in (9, 10, 11):
+                head[y][11:14] = 'sss'
+            head[10][11:14] = 'lll' if p.eyes == 'blink' else 'lls'
+            if p.eyes == 'squeeze':
+                head[9][13] = head[11][13] = 'l'
+            head = [''.join(r) for r in head]
     hb = bob if p.eyes != 'squeeze' else bob
     if not _is_char(look):
         c.part(_shape(HOOD_SIDE, _capelet_cols(rank), ox + 4 + lean, oy + 14 + bob))
@@ -801,6 +833,9 @@ def _side(look, rank, p):
         # the capelet over the near shoulder, the scarf wrap back on top of it
         c.part(_shape(CAPELET_SIDE, _capelet_cols(rank), ox + 5 + lean, oy + 16 + bob))
         g(SCARF_SIDE, 7 + lean, 15 + bob, outline=False)
+        below = {q: v for q, v in arm.items() if q[1] > oy + 20 + bob}   # the forearm and hand
+        if below:                                                         # come out from under it
+            c.part(below)
     if p.sword not in ('windup',):
         _wpn(look, c, hand, d, n, fist=s['g'])
     return c
