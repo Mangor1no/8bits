@@ -26,25 +26,37 @@ def greatsword(ch, c, view, ox, oy, p):
     """Kara's huge greatsword on his back: a long steel blade, a brass guard, a wrapped grip."""
     S, s, G, L = '#C8D0DA', '#8C95A3', '#E8B04B', '#5A3A24'
     if view == 'up':
-        # a straight 45-degree line from over his right shoulder down to his left hip; it stops
-        # above the knee row, where taller characters are stretched (a line crossing it kinks)
+        # a straight 45-degree line across his back: the hilt over his right shoulder beside his
+        # head, the tip at his left hip. It stops above the knee row, where taller characters are
+        # stretched (a line crossing it would kink), even when he bobs.
+        bx, by = ox + 16, oy + 16
         cells = {}
-        for k in range(11):                      # 11 rows: clear of the knee even when he bobs
-            x, y = ox + 19 - k, oy + 15 + k
-            cells[(x, y)] = S
-            cells[(x + 1, y)] = s
-        for d in (-2, -1, 1, 2):                                    # the guard, across the blade
-            cells[(ox + 20 + d, oy + 15 + d)] = G
-        cells.update({(ox + 21, oy + 14): L, (ox + 22, oy + 13): L, (ox + 23, oy + 12): G})
-        c.part(cells)
+        for k in range(10):
+            cells[(bx - k, by + k)] = S
+            cells[(bx - k + 1, by + k)] = s
+        c.part(cells)                            # the hilt is drawn over his hair: sword_hilt()
     elif view == 'side':
-        cells = {(ox + 4, oy + y): (S if y > 17 else L) for y in range(10, 31)}
-        cells.update({(ox + 5, oy + y): s for y in range(18, 31)})
-        cells.update({(ox + x, oy + 17): G for x in range(2, 8)})
+        # upright behind his back: the grip behind his head, the blade down to his hip
+        cells = {(ox + 4, oy + y): (S if y > 16 else L) for y in range(11, 27)}
+        cells.update({(ox + 5, oy + y): s for y in range(17, 26)})
+        cells.update({(ox + x, oy + 16): G for x in range(2, 8)})
+        cells[(ox + 4, oy + 10)] = G
         c.part(cells)
     else:
         c.part({(ox + 21, oy + 10): G, (ox + 21, oy + 11): L, (ox + 21, oy + 12): L, (ox + 21, oy + 13): L,
                 (ox + 20, oy + 14): G, (ox + 21, oy + 14): G, (ox + 22, oy + 14): G})
+
+
+def sword_hilt(ch, c, hand, d, n):
+    """From behind, the greatsword's hilt sits over his hair at the right shoulder (the weapon is
+    drawn after the head in the back view; the blade itself is the back item)."""
+    if getattr(ch, 'view', None) != 'up':
+        return
+    G, L = '#E8B04B', '#5A3A24'
+    bx, by = GX + 16, GY + 16 + (ch.pose.bob or 0)
+    cells = {(bx + 1 + k, by - 1 + k): G for k in (-2, -1, 0, 1, 2)}        # the guard, across the blade
+    cells.update({(bx + 2, by - 2): L, (bx + 3, by - 3): L, (bx + 4, by - 4): G})
+    c.part(cells)
 
 
 FLICK = [[".a.", "aba", "bcb", ".b."], ["a..", ".ab", "bcb", ".b."], ["..a", "ba.", "bcb", ".b."]]
@@ -143,7 +155,7 @@ def _young():
         ".CC......CC.",
     ]
     ch = _char('Young Aldric', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
-               weapon=npc.empty_hand, offhand=flick_on_shoulder, back_item=greatsword, extras=keeper_lantern, height=3, boots=4,
+               weapon=sword_hilt, offhand=flick_on_shoulder, back_item=greatsword, extras=keeper_lantern, height=3, boots=4,
                torso_dx=1)
     return _with_mouth(ch, [(9, 13, "mWWWWm"), (10, 14, "mmmm")], [(14, 12, "l")])
 
