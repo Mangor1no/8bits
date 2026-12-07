@@ -377,7 +377,9 @@ def _sword(c, hand, d, length, guard_w=1):
     m = max(abs(dx), abs(dy))
     ux, uy = dx / m, dy / m
     hx, hy = hand
-    pts = [(round(hx + ux * i), round(hy + uy * i)) for i in range(-1, length + 2)]
+    # every pixel step the same (math.floor(v + 0.5), not round(), which rounds .5 to even and
+    # makes a 2:1 blade step 2-1-3-1: a kink), so the blade is one straight line at any angle
+    pts = [(math.floor(hx + ux * i + 0.5), math.floor(hy + uy * i + 0.5)) for i in range(-1, length + 2)]
     pommel, grip, guard, blade = pts[0], pts[1], pts[2], pts[3:]
     cells = {}
     for k, q in enumerate(blade):
