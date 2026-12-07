@@ -11,6 +11,10 @@ is painted over it. Any style goes on either face; the colour is a palette swap.
   back  : interior only, drawn at the bald head's origin, then mirrored with the rest of the
           view.
 
+The newer styles are drawn as the hair's inside only (see _style): the front gets its outline
+added round the hair except against the face, a front may rise above the head's box (spikes,
+a tied tail), and a side or back layer may start up and left of the head's origin.
+
 Letters: H h j hair (light, mid, dark), r the red hair tie, b brows (they take the hair
 colour). Everything else is the face: s k skin, W shine, l lashes, w d E e eyes, x blush,
 f freckles, % mouth, o outline.
@@ -267,3 +271,242 @@ def under(rows, layer, y0):
         out[y0 + j] = ''.join(r)
     return out
 
+
+
+# ---------------------------------------------------------------------------
+# Styles drawn as the hair's inside only
+# ---------------------------------------------------------------------------
+_FACE = {(x, y) for y, r in enumerate(BALD_FRONT['male']) for x, ch in enumerate(r) if ch not in '.o'}
+
+
+def _style(front, side, back, under_rows=None):
+    """front: (top row, 24-wide rows); side, back: (x, y of the first row's first pixel against
+    the bald head's origin, rows). Returns the layers in the form the drawing code uses: the
+    front outlined and split at row 0 ('above' is drawn over the head's box), side and back with
+    their offsets ('side_at', 'back_at')."""
+    top, rows = front
+    cells = {(x, top + j): ch for j, r in enumerate(rows) for x, ch in enumerate(r) if ch != '.'}
+    out = dict(cells)
+    for (x, y) in cells:
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q not in cells and q not in _FACE and 0 <= q[0] < 24:
+                out[q] = 'o'
+    lift = max(0, -min(y for _, y in out))
+    assert max(y for _, y in out) <= 17
+    full = [''.join(out.get((x, y), '.') for x in range(24)) for y in range(-lift, 18)]
+    st = dict(front=full[lift:], above=full[:lift])
+    for view, (at_x, at_y, vrows) in (('side', side), ('back', back)):
+        st[view], st[view + '_at'] = list(vrows), (at_x, at_y)
+    if under_rows:
+        st['under'] = under_rows
+    return st
+
+
+
+# The hair's inside only: front (top row, 24-wide rows), side and back (x, y against the
+# bald head's origin, rows)
+HAIR.update({
+    # spikes swept up and back, jagged bangs
+    'spiky': _style(
+        front=(-3, [
+            '...........Hj...........',
+            '.....Hj...hHhj...Hj.....',
+            '.....hHj..HHhhj.hhj.....',
+            '....hHHhhHhhhhhhhhhj....',
+            '...hHHhhhHhhhhhhhhhhj...',
+            '...hhHhhhhhhhhHhhhhhj...',
+            '.HhhhHhhhhhhhhhhhhhhhjj.',
+            '..hhHhhhhhhhhhhhhhhhjj..',
+            '...hhhhhhhhhhhhhhhhhj...',
+            '...hhhjhhhhhhjhhhhhhj...',
+            '...hhj.jh.hj..jh.jhhj...',
+            '....hj..j..j...j..jh....',
+            '....hj............jh....',
+            '.....j............j.....',
+        ]),
+        side=(-3, -3, [
+            '.....H....H.........',
+            '....hHj..hHj..H.....',
+            '.HhhHhj.hHhhjhHj....',
+            '..hhhHhhhhHhhhHhj...',
+            '..hhhhHhhhhhhhhhhj..',
+            '..hhhhhhhhhhhhhhhhj.',
+            'Hhhhhhhhhhhhhhhhhhjj',
+            '..hhhhhhhhhhhhhhhhj.',
+            '..hhhhhhhhhhhhhhhjj.',
+            '..hhhhhhhhhj....hj..',
+            'hhjhhhhhhhhj.....j..',
+            '..hhhhhhhhhj........',
+            '...hhhhhhh.j........',
+            '...hhhhhh..j........',
+            '....hhhhj...........',
+            '..jjhhhj............',
+            '.....jjj............',
+        ]),
+        back=(-2, -3, [
+            '......H....Hj......',
+            '.....hHj..hHhj.Hj..',
+            '....hHhj.hHhhhhhj..',
+            '...hHhhhHhhhhhhhj..',
+            '..hhHhhhhhhhHhhhhj.',
+            'HhhhHhhhhhhhhHhhhjj',
+            '.hhhHhhhhhhhhhhhhj.',
+            '..hhHhhhhhhhhHhhhj.',
+            '..hhhhhhhhhhhhhhhj.',
+            'Hhhhhhhhjhhhhhhhhjj',
+            '..hhhhhhhjhhhhhhjj.',
+            '...hhhhhhjhhhhhhj..',
+            '...hhhhhjhhhhhjjj..',
+            '...hhhhjhhhhhjjjj..',
+            '....hhhjhhhhjjjj...',
+            '.....hjhhjhhjhj....',
+            '......j..j..j......',
+        ]),
+    ),
+    # pulled back into a high tail tied with a red band, a side-swept fringe
+    'ponytail': _style(
+        front=(-2, [
+            '...............Hh.......',
+            '..............hHhj......',
+            '.........hHHhhhrrj......',
+            '.......hHHhhhhhhhhhhj...',
+            '.....hHHhhhhhhhhhhhhhj..',
+            '.....hHhhhhhhhhhhhj.Hhh.',
+            '.....hhhhhhhhhhhhhj.hHh.',
+            '.....hhhhhhhhhhhhhj..Hh.',
+            '.....hhhhhhhhhhjhhj..Hh.',
+            '.....hhhhhj......hj..Hh.',
+            '.....hj...........j..Hh.',
+            '.....j...............hh.',
+            '.....................hh.',
+            '.....................hh.',
+            '.....................hj.',
+            '.....................j..',
+        ]),
+        side=(-3, 0, [
+            '..hHh...hHHhhh.....',
+            '.hhhrrhHHhhhhhh....',
+            'hhh.rrhHhhhhhhhhh..',
+            'hhj..hhhhhhhhhhhhh.',
+            'hhj.hhhhhhhhhhhhhhj',
+            'hhj.hhhhhhhhhhhhhjj',
+            'hhj.hhhhhhhh....hj.',
+            'hhj.hhhhhhhj.......',
+            'hhj.hhhhhhhj.......',
+            'hhj.hhhhj..........',
+            'hj..hhhj...........',
+            '.hj..hj............',
+            '.j.................',
+        ]),
+        back=(1, 0, [
+            '....hHHhhh....',
+            '..hHHrrrrhhh..',
+            '.hHhhhHhjhhhj.',
+            'hHhhjhHhjjhhhj',
+            'hhhhjhHhjjhhhj',
+            'hhhhjhHhhjhhhj',
+            'hhhhjhHhhjhhjj',
+            'hhhhjhHhhjhhjj',
+            'hhhhjhHhhjhjjj',
+            'hhhhjhHhhjhjjj',
+            'hhhhjhHhhjjjjj',
+            '.jhhjhHhhjjjj.',
+            '...jjhHhjjj...',
+            '.....hHhj.....',
+            '.....hhj......',
+            '.....hj.......',
+            '......j.......',
+        ]),
+    ),
+    # a rounded chin-length bob with blunt bangs, covering the ears
+    'bob': _style(
+        front=(1, [
+            '.........hHHhhh.........',
+            '.......hHHhhhhhhh.......',
+            '.....hhHHHhhhhhhhhh.....',
+            '....hHHhhhHHHHhhhhhj....',
+            '...hHhhhhhhhhhHHhhhhj...',
+            '...hhhhhhhhhhhhhhhhhj...',
+            '...hhjhjhjhjhjhjhjhhj...',
+            '...hhhj..........jhhj...',
+            '...hhhj..........jhhj...',
+            '...hhj............jhj...',
+            '...hhj............jhj...',
+            '...hhj............jhj...',
+            '....hj............jh....',
+        ]),
+        side=(-1, 0, [
+            '......hHHhhh.....',
+            '....hHHhhhhhhh...',
+            '..hhHHHHhhhhhhhj.',
+            '.hHhhhhHHHHhhhhhj',
+            'hhHhhhhhhhHHHhhhj',
+            'hhhhhhhhhhhhhhhhj',
+            'hhhhhhhhhhhjhjhj.',
+            'hhhhhhhhhj.......',
+            'hhhhhhhhhj.......',
+            'hhhhhhhhhj.......',
+            'hhhhhhhhhj.......',
+            'hhhhhhhhhj.......',
+            '.hhhhhhhhj.......',
+            '...jjjjjj........',
+        ]),
+        back=(-1, 0, [
+            '......hHHhhh......',
+            '....hHHhhhhhhh....',
+            '...hhHHHHhhhhhj...',
+            '..hHhhhhHHHHhhhj..',
+            '.hHhhhhhhhhHHHhhj.',
+            'hhhhhhhhhhhhhhhhhj',
+            'hhhhhhhhhhhhhhhhhj',
+            'hhhhhhhhhhhhhhhhjj',
+            'hhhhhhhhhhhhhhhhjj',
+            'hhjhhhjhhhjhhhjhjj',
+            'hhjhhhjhhhjhhhjhjj',
+            'hjjhhjjhhjjhhjjjjj',
+            '.jjjjjjjjjjjjjjjj.',
+        ]),
+    ),
+    # cropped close to the head
+    'buzz': _style(
+        front=(1, [
+            '.........hHHhhh.........',
+            '.......hHHhhhhhhh.......',
+            '......hHHhhhhhhhhj......',
+            '.....hHhhhhhhhhhhhj.....',
+            '.....hhhhhhhhhhhhhj.....',
+            '.....hjhjhjhjhjhjhj.....',
+            '.....hj..........hj.....',
+            '.....j............j.....',
+        ]),
+        side=(1, 1, [
+            '....hHHhhhh...',
+            '..hHHHhhhhhhh.',
+            '.hHHhhhhhhhhhj',
+            'hHhhhhhhhhhhhj',
+            'hhhhhhhhhhhhj.',
+            'hhhhhhhhjhjhj.',
+            'hhhhhhhj......',
+            'hhhhhhhj......',
+            'hhhhj.........',
+            'hhhj..........',
+            '.jj...........',
+            '..j...........',
+        ]),
+        back=(1, 1, [
+            '....hHHhhh....',
+            '..hHHHhhhhhh..',
+            '.hHHhhhhhhhhh.',
+            'hHhhhhhhhhhhhh',
+            'hhhhhhhhhhhhhj',
+            'hhhhhhhhhhhhhj',
+            'hhhhhhhhhhhhhj',
+            'hhhhhhhhhhhhjj',
+            'hhhhhhhhhhhhjj',
+            'hhhhhhhhhhhjjj',
+            '.jhjhjhjhjhjj.',
+            '...j.j.j.j....',
+        ]),
+    ),
+})
+STYLES += ['spiky', 'ponytail', 'bob', 'buzz']

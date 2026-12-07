@@ -352,7 +352,8 @@ def _hero_head(c, look, view, rows, pal, x0, y0):
     c.part(head)
     if not style:
         return
-    hair = _grid(HAIR[style][view], pal, x0, y0)
+    dx, dy = HAIR[style].get(view + '_at', (0, 0))
+    hair = _grid(HAIR[style][view], pal, x0 + dx, y0 + dy)
     c.raw(hair)
     for (x, y) in hair:
         for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
@@ -648,6 +649,11 @@ def _front(look, rank, p):
             cells[(GX + x, GY + y + dy)] = pal[ch]
             if y <= 17:
                 top[(GX + x, GY + y + dy)] = pal[ch]
+    above = HAIR[style].get('above', []) if style else []      # hair rising over the head's box
+    for j, row in enumerate(above):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                cells[(GX + x, GY + j - len(above) + bob)] = top[(GX + x, GY + j - len(above) + bob)] = pal[ch]
     for k, piece in legs.items():
         sx, sy = shifts[k]
         out = {(GX + x + sx, GY + y + sy): col for (x, y), col in piece.items()}

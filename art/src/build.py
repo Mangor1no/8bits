@@ -133,10 +133,11 @@ def previews():
     side = lambda look, d: (d, image(frames(look, 'Wick', 'idle', d)[0]).resize((W * 4, H * 4), Image.NEAREST))
     rows = [(f'{face.title()} face', [big(f'{face}/none')] + [big(f'{face}/{st}') for st in hair.STYLES])
             for face in LOOKS]
-    rows += [(f'{st.title()} hair, every view', [side(f'{hair.DEFAULT_FACE[st]}/{st}', d) for d in DIRS])
-             for st in hair.STYLES]
+    rows += [(f'{st.title()} hair, every view',
+              [side(f"{hair.DEFAULT_FACE.get(st, ['male', 'female'][i % 2])}/{st}", d) for d in DIRS])
+             for i, st in enumerate(hair.STYLES)]
     rows += [('Colours', [(col, big(f'{face}/{st}/{col}')[1]) for face, st, col in
-                          zip(['male', 'female'] * 3, ['short', 'long', 'long', 'short', 'short'], hair.COLOURS)])]
+                          zip(['male', 'female'] * 3, ['spiky', 'long', 'ponytail', 'bob', 'short'], hair.COLOURS)])]
     sheet('The hero: face + hair', rows, scale=4, floor=False,
           subtitle='The hair is its own layer: any style on either face, any colour. "none" is the bald base.',
           **DUSK).save(out('concepts', 'hero-hair.png'))
