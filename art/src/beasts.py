@@ -413,13 +413,20 @@ PIG = {'n': '#7A3A48', 'M': '#8A6A4A', 'm': '#6A4E36', 'W': '#FFFFFF', 'd': '#2B
 LOOK = [(0, 0), (0, 0), (1, 0), (1, 0), (0, 0), (-1, 0), (0, 0), (0, 0)]   # his eyes wander
 
 
-def _hoof(x, top, ground, lift, dx):
+PIG_FAR = ['#D07C8C', '#B86274', '#9E5062']
+HOOF = ['#7A5258', '#5A3A42']
+
+
+def _hoof(x, top, ground, lift, dx, far=False):
+    """A short, chunky 3 px piglet leg, lit from the left, on a dark cloven hoof. Far legs are
+    a shade darker so they read as behind."""
+    pal = PIG_FAR if far else PINK[1:]
     cells = {}
-    for y in range(top, ground - lift + 1):
-        cells[(x + dx, y)] = PINK[2]
-        cells[(x + dx + 1, y)] = PINK[3]
-    cells[(x + dx, ground - lift)] = PIG['k']
-    cells[(x + dx + 1, ground - lift)] = PIG['k']
+    gy = ground - lift
+    for y in range(top, gy):
+        for k in range(3):
+            cells[(x + dx + k, y)] = pal[k]
+    cells.update({(x + dx, gy): HOOF[0], (x + dx + 1, gy): HOOF[1], (x + dx + 2, gy): HOOF[0]})
     return cells
 
 
@@ -442,11 +449,11 @@ def _truffle(view, action, i):
     la, lb, bounce = _trot(i) if walk else (0, 0, 0)
     oink = action == 'talk' and i in (1, 2, 4)
     sniff = action == 'idle' and i in (2, 3)
-    up = -bounce - (1 if oink else 0)
+    up = 1 - bounce - (1 if oink else 0)        # sits low: short little legs
     ground = AY
     curl = (i // 2) % 2
     if view == 'right':
-        far = [_hoof(AX - 7, AY - 4 + up, ground, lb, lb), _hoof(AX + 2, AY - 4 + up, ground, la, la)]
+        far = [_hoof(AX - 8, AY - 4 + up, ground, lb, lb, True), _hoof(AX + 4, AY - 4 + up, ground, la, la, True)]
         # curly tail
         c.part({(AX - 11, AY - 10 + up): PINK[2], (AX - 11, AY - 12 + up - curl): PINK[2],
                 (AX - 12, AY - 12 + up - curl): PINK[2], (AX - 12, AY - 13 + up - curl): PINK[2],
@@ -462,8 +469,8 @@ def _truffle(view, action, i):
         c.part(body)
         for h in far:
             attach(c, h, behind=True)
-        attach(c, _hoof(AX - 4, AY - 4 + up, ground, la, la))
-        attach(c, _hoof(AX + 4, AY - 4 + up, ground, lb, lb))
+        attach(c, _hoof(AX - 6, AY - 4 + up, ground, la, la))
+        attach(c, _hoof(AX + 2, AY - 4 + up, ground, lb, lb))
         sy = AY - 11 + up + (-1 if oink else 0)
         sn = blob(AX + 11 + (0.5 if sniff else 0), sy + 1, 1.8, 2.3, SNOUT)
         c.part(sn)
@@ -482,7 +489,7 @@ def _truffle(view, action, i):
         c.raw({(AX - 6, AY - 6 + up): PIG['M'], (AX - 5, AY - 6 + up): PIG['m'], (AX - 5, AY - 7 + up): PIG['M']})
         shadow = (AX, AY, 10, 2)
     else:
-        legs = [_hoof(AX - 5, AY - 4 + up, ground, la, 0), _hoof(AX + 3, AY - 4 + up, ground, lb, 0)]
+        legs = [_hoof(AX - 5, AY - 4 + up, ground, la, 0), _hoof(AX + 2, AY - 4 + up, ground, lb, 0)]
         hx, hy = AX, AY - 13 + up
         if view == 'down':
             c.part(_pig_ear(hx, hy, -1) | _pig_ear(hx, hy, 1))
