@@ -320,15 +320,17 @@ def _biscuit(view, action, i):
     up = -bounce
     if view == 'right':
         # far legs, tail, body, near legs, head
-        c.part(_fluff_leg(AX - 9, AY - 6 + up, ground, lb, lb, GREY[1:]))
-        c.part(_fluff_leg(AX + 2, AY - 6 + up, ground, la, la, WHITE[1:]))
         c.part(blob(AX - 12 + wag, AY - 13 + up, 2.6, 2.4, WHITE, shag=1.2, seed=5))           # the pom tail
         body = blob(AX - 2, AY - 9 + up - breathe, 10.5, 6.5, GREY, shag=1.5, seed=3)
         front = blob(AX + 4, AY - 8 + up, 5.5, 6, WHITE, shag=1.2, seed=4)                  # white chest
         body.update(front)
         c.part(body)
-        c.part(_fluff_leg(AX - 6, AY - 6 + up, ground, la, la, GREY))
-        c.part(_fluff_leg(AX + 5, AY - 6 + up, ground, lb, lb, WHITE))
+        # every leg grows out of the coat: no outline where it meets the body (the far pair
+        # tucked behind it, the near pair over it)
+        attach(c, _fluff_leg(AX - 9, AY - 6 + up, ground, lb, lb, GREY[1:]), behind=True)
+        attach(c, _fluff_leg(AX + 2, AY - 6 + up, ground, la, la, WHITE[1:]), behind=True)
+        attach(c, _fluff_leg(AX - 6, AY - 6 + up, ground, la, la, GREY))
+        attach(c, _fluff_leg(AX + 5, AY - 6 + up, ground, lb, lb, WHITE))
         hx, hy = AX + 7, AY - 17 + up - hop
         head = blob(hx, hy, 7, 6.5, WHITE, shag=1.4, seed=6)
         head.update(blob(hx + 6, hy + 2.5, 3.5, 2.8, WHITE, shag=0.6, seed=7))             # muzzle
@@ -361,8 +363,8 @@ def _biscuit(view, action, i):
     elif view == 'down':
         c.part(blob(AX, AY - 9 + up - breathe, 9, 6, GREY, shag=1.5, seed=3))
         c.part(blob(AX, AY - 7 + up, 6.5, 5, WHITE, shag=1.4, seed=4))                    # chest
-        c.part(_fluff_leg(AX - 5, AY - 5 + up, ground, la, 0, WHITE[:3]))
-        c.part(_fluff_leg(AX + 2, AY - 5 + up, ground, lb, 0, WHITE[:3]))
+        attach(c, _fluff_leg(AX - 5, AY - 5 + up, ground, la, 0, WHITE[:3]))
+        attach(c, _fluff_leg(AX + 2, AY - 5 + up, ground, lb, 0, WHITE[:3]))
         hx, hy = AX, AY - 18 + up - hop
         twitch = action == 'idle' and i in (6, 7)
         # one ear up (his right, our left), one flopped down
@@ -403,9 +405,9 @@ def _biscuit(view, action, i):
                 (hx - 6, hy - 5): GREY[0], (hx - 5, hy - 5): GREY[1], (hx - 8, hy - 4): GREY[2]})
         c.part(blob(hx + 8, hy + 1, 2.3, 4.5, GREY, shag=0.8, seed=8))
         c.part(blob(hx, hy, 8.5, 7, WHITE, shag=1.6, seed=6))
-        c.part(_fluff_leg(AX - 6, AY - 5 + up, ground, la, 0, GREY[:3]))
-        c.part(_fluff_leg(AX + 3, AY - 5 + up, ground, lb, 0, GREY[:3]))
         c.part(blob(AX, AY - 9 + up - breathe, 9, 6.5, GREY, shag=1.5, seed=9))
+        attach(c, _fluff_leg(AX - 6, AY - 5 + up, ground, la, 0, GREY[:3]), behind=True)
+        attach(c, _fluff_leg(AX + 3, AY - 5 + up, ground, lb, 0, GREY[:3]), behind=True)
         for side in (-1, 1):                                  # fluffy white trousers
             c.raw({(AX + side * 5 - (side > 0) + dx, AY - 6 + up + dy): WHITE[1 + (dx + dy) % 2]
                    for dx in (-1, 0, 1) for dy in (0, 1) if (AX + side * 5 - (side > 0) + dx, AY - 6 + up + dy) in c.px})

@@ -559,8 +559,11 @@ def _tilted(d, t):
 def _arm3(sh, hand, sleeve, hand_col, side):
     """A 3 px front-view arm: light sleeve, a shaded inner edge, the hand at the end."""
     cells = _limb(sh, hand, sleeve, _darken(sleeve))
-    for (x, y) in _line(sh, (hand[0], hand[1] - 1)):
-        cells.setdefault((x + (-1 if side < 0 else 2), y), sleeve)
+    # the third sleeve column follows the same line as the other two (a line to a different end
+    # point steps at other rows and left a 1 px gap that the outline filled in black)
+    for (x, y) in _line(sh, hand):
+        if y < hand[1]:
+            cells.setdefault((x + (-1 if side < 0 else 2), y), sleeve)
     for q in ((hand[0], hand[1]), (hand[0] + 1, hand[1]), (hand[0], hand[1] + 1), (hand[0] + 1, hand[1] + 1)):
         cells[q] = hand_col
     return cells
