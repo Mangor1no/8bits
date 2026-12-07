@@ -176,6 +176,7 @@ SHADOW = ('#FF8A3D', '#B07CE8', '#6A3CA8', '#2A1F3D', '#140E20')
 FLARE = ('#FFFFFF', '#FFF6C8', '#FFE070', '#E8B848', '#A87A24')
 FLETCH = ('#FFFFFF', '#E04848', '#A02C38')
 IRON = ('#8A8A9A', '#5A5A6A', '#3A3A48')
+VENOM = ('#F4FFD0', '#C8F060', '#7CC83A', '#3E8A2E', '#1E4A22')    # Venom (no element), light -> dark
 
 
 # ---------------------------------------------------------------------------
@@ -360,21 +361,17 @@ def draw_piercing(f, head, u, i):
     f.glow(sl)
 
 
-# --- Marking Arrow (Archer III): silver stars trail it -----------------------------------
-def draw_marking(f, head, u, i):
-    tail = arrow_body(f, head, u, 12, shaft=(SILVER[2], SILVER[3]), tip=STEEL,
-                      fletch=(SILVER[0], SILVER[2], SILVER[3]), flutter=i % 2)
-    st = {}
+# --- Venom Arrow (Archer III): a green-tipped arrow, venom dripping off it ---------------
+def draw_venom(f, head, u, i):
+    tail = arrow_body(f, head, u, 12, tip=(VENOM[0], VENOM[2]), fletch=(VENOM[0], VENOM[2], VENOM[3]),
+                      flutter=i % 2)
+    trail(f, at(tail, u, -1), u, 8, (VENOM[1], VENOM[2], VENOM[3]), frame=i, gap=3, alpha=(200, 30))
+    dr = {}                                   # drops falling off behind the head
     for k in range(3):
-        d = 3 + 4 * k + (i % 3) * 1.3
-        side = 2 if k % 2 else -2
-        p = at(tail, u, -d, side)
-        if k == 0:
-            star(st, p, 2, SILVER[1], SILVER[0])
-        else:
-            st[px(p)] = fade(SILVER[0] if k == 1 else SILVER[2], 230 - 60 * k)
-    f.glow(st)
-    f.glow(star({}, at(head, u, 0.5), 1, fade(SILVER[0], 230)))
+        p = at(head, u, -3 - 4 * k - (i % 3))
+        dr[px((p[0], p[1] + 1.5 + k * 1.3 + (i % 2)))] = fade(VENOM[1] if k % 2 else VENOM[2], 240 - 50 * k)
+    f.glow(dr)
+    f.glow({px(head): VENOM[0], px(at(head, u, -1)): VENOM[1]})
 
 
 # --- arrows falling from the sky: Volley (Archer II) and Starfall Volley (Archer, Elves) ----
@@ -392,28 +389,6 @@ def draw_starfall(f, head, u, i):
     arrow_body(f, head, u, 11, shaft=(SILVER[0], SILVER[2]), tip=(SILVER[0], SILVER[1]),
                fletch=(SILVER[0], SILVER[1], SILVER[2]), flutter=i % 2)
     f.glow(star({}, at(head, u, 1), 2 if i % 2 == 0 else 1, fade(SILVER[0], 240), '#FFFFFF'))
-
-
-# --- Riptide Lance (Mage I): a spear of sea water ------------------------------------
-def draw_riptide(f, head, u, i):
-    cells = {}
-    tail = at(head, u, -16)
-    for k in (-0.6, 0.6):
-        line(cells, at(head, u, -4, k), at(tail, u, 0, k * 0.5), TIDE[2])
-    line(cells, at(head, u, -4, -0.6), at(tail, u, 3, -0.6), TIDE[1])     # the bright edge
-    tri(cells, head, at(head, u, -5, -2.2), at(head, u, -5, 2.2), TIDE[1])
-    line(cells, head, at(head, u, -4), TIDE[0])
-    # a ring of foam round the shaft behind the head
-    for k in (-2, -1, 1, 2):
-        cells[px(at(head, u, -6 - (i % 2), k))] = TIDE[0] if abs(k) == 1 else TIDE[1]
-    f.piece(cells, TIDE[4])
-    # spray and droplets behind
-    sp = {}
-    for j in range(6):
-        a = -15 - j * 1.6 - (i % 4) * 0.8
-        side = math.sin(j * 2.1 + i) * (1.5 + j * 0.4)
-        sp[px(at(head, u, a, side))] = fade(TIDE[1] if j % 2 else TIDE[2], 230 - j * 30)
-    f.glow(sp)
 
 
 # --- Bellows Bomb (Artificer I): thrown in an arc, the fuse fizzing -----------------
@@ -614,17 +589,17 @@ def imp_pierce(f, o, i):
     burst(f, o, i, 5, (SILVER[0], SILVER[0], SILVER[2], SILVER[3]), rays=6, reach=6, core=3)
 
 
-def imp_mark(f, o, i):
-    n = 6
-    if i < 2:
-        imp_pierce(f, o, i)
-        return
-    # the Mark: a silver star that settles over the struck enemy, pulsing
-    r = [0, 0, 5, 4, 4, 3][i]
-    cells = star({}, (o[0], o[1] - 6), r, SILVER[1], SILVER[0])
-    f.glow({q: fade(c, 255 if i < n - 1 else 140) for q, c in cells.items()})
-    if i in (2, 3):
-        f.glow(ring({}, (o[0], o[1] - 6), r + 2, SILVER[2], gap=1))
+def imp_venom(f, o, i):
+    """Venom Arrow's hit: a green flash and a splash of venom thrown out, dripping down."""
+    burst(f, o, i, 7, (VENOM[0], VENOM[1], VENOM[2], VENOM[3]), rays=7, reach=8, core=4, ring_at=9)
+    if 2 <= i <= 6:
+        bl = {}
+        for k in range(6):
+            a = 2 * math.pi * k / 6 + 0.5
+            r = 3 + i * 1.5
+            q = (o[0] + r * math.cos(a), o[1] + r * 0.8 * math.sin(a) + (i - 2) * 0.9)
+            disc(bl, q, max(0.6, 1.6 - (i - 2) * 0.25), VENOM[2] if k % 2 else VENOM[3])
+        f.glow({q: fade(c, 240 if i < 6 else 140) for q, c in bl.items()})
 
 
 def imp_stuck(f, o, i):
@@ -767,7 +742,7 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('shadow-hit', imp_shadow, 6),
     Impact('flare-hit', imp_flare, 7, size=40),
     Impact('pierce-hit', imp_pierce, 5),
-    Impact('mark-hit', imp_mark, 6),
+    Impact('venom-hit', imp_venom, 7, size=40),
     Impact('arrow-stuck', imp_stuck, 8, fps=10),
     Impact('starfall-hit', imp_starfall, 7, size=40),
     Impact('riptide-hit', imp_riptide, 7, size=40),
@@ -793,17 +768,14 @@ PROJECTILES = [
                4, lead=6, speed=11, impact='flare-hit'),
     Projectile('piercing-shot', 'Piercing Shot', 'Archer Art I', draw_piercing, 2, size=48, lead=10, speed=16,
                impact='pierce-hit', pierce=True, notes='passes through every enemy in a line'),
-    Projectile('marking-arrow', 'Marking Arrow', 'Archer Art III', draw_marking, 3, size=40, lead=8,
-               speed=12, impact='mark-hit', notes='the impact leaves the Mark star over the enemy'),
+    Projectile('venom-arrow', 'Venom Arrow', 'Archer Art III', draw_venom, 3, size=40, lead=8,
+               speed=12, impact='venom-hit',
+               notes='where it hits, the venom cloud opens on the ground (arts.json: venom-cloud)'),
     Projectile('volley-arrow', 'Volley arrow', 'Archer Art II', draw_volley, 2, lead=6, speed=14,
                impact='arrow-hit', notes='5 in a fan, 15 degrees apart, centred on the aim'),
     Projectile('starfall-arrow', 'Starfall arrow', 'Archer Affinity Art (Elves): Starfall Volley',
                draw_starfall, 2, size=40, lead=8, dirs=1, fixed_dir=90.0, speed=14, impact='starfall-hit',
                notes='falls straight down from the sky; every crit spawns another'),
-    Projectile('riptide-lance', 'Riptide Lance', 'Mage Art I', draw_riptide, 4, size=48, lead=9, speed=11,
-               impact='riptide-hit', chain=3,
-               notes='Tide: Soaks what it hits, then leaps from that hit to the nearest enemy not yet hit '
-                     '(within 4 tiles), up to 3 enemies in all'),
     Projectile('bellows-bomb', 'Bellows Bomb', 'Artificer Art I', draw_bomb, 8, lead=0, dirs=1, speed=7,
                impact='bomb-blast', arc=1.5,
                notes='lobbed: rises about 1.5 tiles and lands on the target; the game draws its ground shadow'),

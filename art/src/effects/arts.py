@@ -3,15 +3,15 @@
 An Art is the hero playing one of his actions (his weapon's `attack`, or the `cast` every stance
 has) plus effect sheets the game lays over him, where he aims, or on a target:
 
-- **Swing overlays** (`sweeping-cut`, `cleave`, ...) play frame for frame with his `attack`, one row
+- **Swing overlays** (`shield-bash`, `cleave`, ...) play frame for frame with his `attack`, one row
   per direction (down, left, right, up), in a big cell with his anchor at its `anchor`.
-- **Ground effects** (`ground-slam`, `frost-nova`, `beacon`, ...) are one row, centred on his
+- **Ground effects** (`ground-slam`, `whirlwind`, `frost-nova`, `beacon`, ...) are one row, centred on his
   anchor (or on the spot they are cast at), and start on his hit or release frame (index 4).
 - Effects that wrap round him come in two sheets: `-back` (drawn under him) and `-front` (over
   him). The ring on the ground splits at his feet; a swing behind him (facing up) goes on the back.
 - A few have **segments**: `start` plays once, `loop` repeats while the Art lasts, `end` once.
 
-Projectiles the Arts fire (Piercing Shot, Volley, the spirit foxes...) are in `projectiles.py`;
+Projectiles the Arts fire (Piercing Shot, Volley, Venom Arrow, the spirit foxes...) are in `projectiles.py`;
 the turret, the hound, the golem and the banner are in `summons.py`.
 """
 import math
@@ -19,7 +19,7 @@ import math
 from PIL import Image, ImageOps
 
 from effects.projectiles import (Frame, rgba, fade, vec, at, px, line, tri, disc, sparkle, star, burst,
-                                 STEEL, SILVER, FLARE)
+                                 STEEL, SILVER, FLARE, VENOM)
 
 DIRS = ['down', 'left', 'right', 'up']
 FACE = {'down': 90.0, 'right': 0.0, 'up': 270.0, 'left': 180.0}
@@ -31,8 +31,11 @@ HEARTH = ('#FFF6D8', '#FFD08A', '#FF9A3A', '#D8602A', '#8A3A1A')
 SEA = ('#FFFFFF', '#BFF0E8', '#5FD0C0', '#2E8C86', '#1E5E66')
 SLASH = ('#FFFFFF', '#E6ECF2', '#B8C4D0', '#7E8A98')
 REND = ('#FFD8D0', '#F05A50', '#B02C38', '#5A1824')
-SMOKE = ('#D8D2E6', '#ACA4C2', '#857EA0', '#5E5878')
 CRY = ('#FFFFFF', '#FFD8B0', '#FF8A5A', '#D84A3A')
+BLOOD = ('#FFE8C8', '#FF9A3A', '#F05A50', '#B02C38', '#5A1824')
+MEND = ('#FFFFFF', '#D8FFE8', '#8CF0B0', '#3CC080', '#1E7A58')     # healing
+BLIGHT = '#4A2E5A'                                       # the stain Venom leaves
+CLOUD = ('#EEF6F6', '#B8D0D8', '#7E9AA8', '#56707E')
 
 
 class Effect:
@@ -198,11 +201,6 @@ def _swing(back, front, o, i, view, r, width, cols, spread, squash=0.75, sparks=
             if (k + i) % 2 == 0:
                 sparkle(sp, q, 1 if i < 7 else 0, sparks[0], sparks[1])
         L.glow(sp)
-
-
-def draw_sweeping_cut(back, front, o, i, view):
-    """Knight II: a wide arc, part steel, part light."""
-    _swing(back, front, o, i, view, 24, 7, ('#FFFFFF', '#FFF3C4', '#C9D3DC'), 85, sparks=LIGHT)
 
 
 def draw_cleave(back, front, o, i, view):
@@ -376,36 +374,38 @@ def draw_frost_nova(back, front, o, i, view):
         front.glow(sp)
 
 
-def draw_war_cry(back, front, o, i, view):
-    """Breaker III: a roar; rings of sound roll out from his head, red-gold motes rise round him."""
-    h = (o[0], o[1] - 30)
-    for k in range(3):                 # three rings, two frames apart
-        t = i - k * 2
-        if 0 <= t <= 4:
-            r = 10 + t * 7
-            cells = {}
-            n = int(6.3 * r)
-            for j in range(n):
-                if (j // 3) % 2 and t > 1:
-                    continue
-                a = 2 * math.pi * j / n
-                for w in range(2 if t < 3 else 1):
-                    cells[px((h[0] + (r - w) * math.cos(a), h[1] + (r - w) * 0.8 * math.sin(a)))] = \
-                        fade((CRY[1] if t < 2 else CRY[2]) if w == 0 else CRY[3], 255 - t * 40)
-            front.glow(cells)
-    if 1 <= i <= 4:
-        ground_ring(back, front, o, 8 + i * 5, '#C8BCA8', alpha=200 - i * 35, gap=2)
-    if i >= 2:                         # rising chevrons: his Attack going up
-        ch = {}
-        for k in range(5):
-            a = 2 * math.pi * k / 5 + 0.4
-            x = o[0] + 17 * math.cos(a)
-            y = o[1] - 4 + 6 * math.sin(a) - (i - 2) * 4 - (k % 2) * 3
-            col = fade(CRY[2] if k % 2 else CRY[1], 255 if i < 7 else 130)
-            for d in range(3):
-                ch[px((x - d, y + d))] = col
-                ch[px((x + d, y + d))] = col
-        front.glow(ch)
+def split_glow(back, front, cells, by):
+    """Light cells: behind the hero above the line y = by, over him below it."""
+    back.glow({q: c for q, c in cells.items() if q[1] < by})
+    front.glow({q: c for q, c in cells.items() if q[1] >= by})
+
+
+def draw_whirlwind(back, front, o, i, view):
+    """Breaker III (a loop while he spins): two frost crescents chase each other round him at
+    waist height, a blur ring inside them, frost thrown off the ground and ice chips flung out."""
+    c = (o[0], o[1] - 9)
+    for k in range(2):
+        face = i * 60 + k * 180
+        split_glow(back, front, crescent(c, face, -120, 0, 27, 8, ICE, squash=0.42), c[1])
+    blur = {}
+    n = 110
+    for j in range(n):
+        if (j + i * 3) % 7 < 3:
+            continue
+        a = 2 * math.pi * j / n
+        blur[px((c[0] + 20 * math.cos(a), c[1] + 20 * 0.42 * math.sin(a)))] = fade(ICE[2], 120)
+    split_glow(back, front, blur, c[1])
+    ground_ring(back, front, o, 30, ICE[2], alpha=200, gap=3, phase=i * math.pi / 9, width=2)
+    ground_ring(back, front, o, 24, ICE[3], alpha=120, gap=2, phase=-i * math.pi / 9)
+    chips = {}
+    for k in range(6):                 # flung out along the turn
+        a = 2 * math.pi * k / 6 + i * math.radians(60)
+        r = 29 + (k % 3) * 3
+        q = (c[0] + r * math.cos(a), c[1] + r * 0.42 * math.sin(a) - (k % 2) * 3)
+        t = (-math.sin(a), 0.42 * math.cos(a))
+        chips[px(q)] = ICE[0]
+        chips[px((q[0] - t[0] * 2, q[1] - t[1] * 2))] = fade(ICE[1], 200)
+    split_glow(back, front, chips, c[1])
 
 
 def draw_tide_song(back, front, o, i, view):
@@ -429,6 +429,63 @@ def draw_tide_song(back, front, o, i, view):
         if 0 <= t <= 5:
             note(ns, (o[0] + dx + round(1.5 * math.sin(t * 1.3 + k)), o[1] + dy - t * 2), SEA[1])
     front.piece(ns, SEA[4])
+
+
+def _plus(cells, o, col, core):
+    """A healing cross, 5 px across."""
+    x, y = px(o)
+    for d in (1, 2):
+        for q in ((x - d, y), (x + d, y), (x, y - d), (x, y + d)):
+            cells[q] = core if d == 1 else col
+    cells[(x, y)] = core
+
+
+def draw_mending_rain(back, front, o, i, view):
+    """Mage I: a rain cloud gathers just over his head and follows him; the rain heals him (green
+    crosses rise) and Soaks the enemies round him. Start, loop while it lasts, end."""
+    cy = o[1] - 54
+    if i < 4:
+        s, al = (i + 1) / 4, 150 + 25 * i
+    elif i < 10:
+        s, al = 1.0, 235
+    else:
+        s, al = 1.0 - (i - 9) * 0.18, 235 - (i - 9) * 50
+    cl = {}
+    for k, (dx, dy, r) in enumerate(((-18, 2, 7), (-8, -2, 9), (4, -3, 9), (16, 1, 7), (-2, 4, 7), (10, 4, 6),
+                                     (-13, 5, 6))):
+        wob = math.sin(i * 0.9 + k) * 0.6
+        q = (o[0] + dx * s + wob, cy + dy)
+        rr = r * (0.45 + 0.55 * s)
+        disc(cl, (q[0], q[1] + 1), rr, CLOUD[3], 0.75)
+        disc(cl, q, rr - 1, CLOUD[2], 0.75)
+        disc(cl, (q[0] - 1, q[1] - 2), max(0.6, rr - 3), CLOUD[1], 0.75)
+        disc(cl, (q[0] - 2, q[1] - 3), max(0.5, rr - 5.5), CLOUD[0], 0.75)
+    front.glow({q: fade(c, al) for q, c in cl.items()})
+    if 3 <= i <= 12:                   # rain: each drop falls to its spot on the ground, then splashes
+        top = cy + 7
+        for k in range(18):
+            x = o[0] - 22 + (k * 5) % 45
+            gy = o[1] - 6 + (k * 7) % 13
+            ph = (i + k * 2) % 5
+            cells = {}
+            if ph < 4:
+                y = top + ph * (gy - top) / 4 + (k % 3) * 2
+                if y < gy - 3:
+                    line(cells, (x, y), (x, y + 3), SEA[2])
+                    cells[px((x, y + 3))] = SEA[0]
+            else:
+                for q in ((x - 2, gy), (x - 1, gy - 1), (x + 1, gy - 1), (x + 2, gy)):
+                    cells[q] = SEA[1]
+            cells = {q: fade(c, 235 if i < 11 else 130) for q, c in cells.items()}
+            (front if gy >= o[1] else back).glow(cells)
+    if 4 <= i <= 11:                   # healing: a green ring, crosses rising round him
+        ground_ring(back, front, o, 18, MEND[2], alpha=190, gap=2, phase=i * 0.3, width=2)
+        hp = {}
+        for k, dx in enumerate((-13, 11, -7, 15)):
+            ph = (i + k * 2) % 6
+            _plus(hp, (o[0] + dx, o[1] - 8 - ph * 4 - k * 3), fade(MEND[3], 250 - ph * 30),
+                  fade(MEND[1], 250 - ph * 30))
+        front.glow(hp)
 
 
 def _dome(back, front, o, rx, hgt, phase, alpha, fill):
@@ -480,6 +537,58 @@ def draw_wickhaven_stand(back, front, o, i, view):
                     gap=2 if t >= 3 else 0)
 
 
+def _shell(back, front, o, alpha, phase, crack=0):
+    """A shell of gold light round him, an egg from his feet to over his head: a faint lattice with a
+    shimmer sweeping across it and a bright rim. crack > 0: the rim breaks into shards that fall."""
+    cx, cy, rx, ry = o[0], o[1] - 17, 15, 23
+    rim = {}
+    n = 130
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        q = (cx + rx * math.cos(a), cy + ry * math.sin(a))
+        seg = k // 7
+        if crack:
+            if seg % 3 == 2:
+                continue
+            out_ = 1 + crack * (1.2 + (seg % 2))
+            q = (cx + (q[0] - cx) * (1 + crack * 0.08), q[1] + crack * crack * 0.9 * out_ / 2)
+        col = LIGHT[1] if math.sin(a - phase) > 0.2 else LIGHT[2]
+        rim[px(q)] = fade(col, alpha)
+    if not crack:
+        lat = {}
+        sweep = (phase / (2 * math.pi)) * 80 - 20
+        for y in range(int(cy - ry) + 1, int(cy + ry)):
+            for x in range(int(cx - rx) + 1, int(cx + rx)):
+                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 >= 0.9:
+                    continue
+                d = (x - cx) + (y - cy) * 0.6 - sweep
+                if abs(d) < 2.5:
+                    lat[(x, y)] = fade(LIGHT[0], alpha * 0.45)
+                elif y % 4 == 0 and (x + (y // 4 % 2) * 2) % 4 == 0:
+                    lat[(x, y)] = fade(LIGHT[2], alpha * 0.4)
+                else:
+                    lat[(x, y)] = fade(LIGHT[1], alpha * 0.1)
+        front.glow(lat)
+    front.glow(rim)
+    ground_ring(back, front, o, rx + 1, LIGHT[2], alpha=alpha * (0.5 if crack else 1), width=1)
+
+
+def draw_iron_oath(back, front, o, i, view):
+    """Knight II: a challenge. A red-gold ring runs out over the ground (every enemy it reaches turns
+    on Lio), and a shell of light closes round him: the barrier. It holds, shimmering, then shatters."""
+    if i == 0:
+        burst(front, (o[0], o[1] - 16), 1, 5, LIGHT, rays=8, reach=8, core=6)
+    if i <= 4:                         # start: the challenge ring
+        ground_ring(back, front, o, 10 + i * 8, CRY[2] if i < 3 else CRY[3], alpha=255 - i * 35, width=2)
+        ground_ring(back, front, o, 6 + i * 8, LIGHT[1], alpha=200 - i * 35, gap=2)
+        if i >= 2:
+            _shell(back, front, o, 90 + (i - 2) * 70, 0.0)
+    if 5 <= i <= 10:                   # loop: the barrier holds
+        _shell(back, front, o, 235, (i - 5) * math.pi / 3)
+    if 11 <= i <= 14:                  # end: it shatters
+        _shell(back, front, o, 230 - (i - 11) * 55, 0.0, crack=i - 10)
+
+
 def draw_beacon(back, front, o, i, view):
     """Story Art (Arc 8): a pillar of light comes down on him, then stays as an aura round his feet
     (+10% damage, regen) with motes rising out of it."""
@@ -510,36 +619,39 @@ def draw_beacon(back, front, o, i, view):
         split(back, front, o, mo, None, by=o[1] - 4)
 
 
-def draw_lantern_smoke(back, front, o, i, view):
-    """Assassin III: a cloud of smoke round him for 5 s; enemies inside are Dazzled by the lantern
-    light glinting through it."""
-    puffs = [(-22, -2, 8), (20, -3, 8), (-8, -10, 9), (10, -12, 8), (0, -24, 8), (-18, -18, 7), (18, -20, 7),
-             (-12, 4, 7), (12, 5, 7), (0, 7, 6)]
-    if i <= 4:
-        s, al, rise = 0.2 + 0.2 * i, 230, 0
-    elif i <= 10:
-        s, al, rise = 1.0, 230, 0
-    else:
-        s, al, rise = 1.0 - (i - 10) * 0.13, 230 - (i - 10) * 42, (i - 10) * 2
-    t = i - 5
-    for k, (dx, dy, r) in enumerate(puffs):
-        wob = math.sin(2 * math.pi * t / 6 + k) if i > 4 else 0
-        q = (o[0] + dx * s + wob, o[1] + dy * s - rise - abs(wob) * 0.5)
-        rr = r * (0.4 + 0.6 * s) + (wob * 0.6 if i > 4 else 0)
+def draw_blood_rush(back, front, o, i, view):
+    """Assassin III: a red flash from his feet, then hearth-red flames lick up round him, a red glow
+    clings to him and streaks race up past his sides while the rush lasts (his attacks play faster)."""
+    if i <= 3:                         # start: the flash and a ring
+        burst(front, (o[0], o[1] - 14), i + 1, 5, (BLOOD[0], BLOOD[1], BLOOD[2], BLOOD[3]), rays=10, reach=14,
+              core=6)
+        ground_ring(back, front, o, 8 + i * 5, BLOOD[2], alpha=255 - i * 40, width=2)
+    s = min(1.0, (i + 1) / 4)
+    ground_disc(back, front, o, 14, BLOOD[3], 110 * s)
+    for k in range(11):                # flame tongues round his feet
+        a = 2 * math.pi * k / 11 + 0.3
+        base = (o[0] + 13 * math.cos(a), o[1] + 13 * 0.45 * math.sin(a))
+        h = s * (11 + 3 * ((k * 5 + i * 3) % 4))
         cells = {}
-        disc(cells, q, rr, SMOKE[2], 0.8)
-        disc(cells, (q[0] - 1, q[1] - 1), rr - 1.5, SMOKE[1], 0.8)
-        disc(cells, (q[0] - 2, q[1] - 2), max(0.6, rr - 4), SMOKE[0], 0.8)
-        near = dy >= 0
-        layer = front if near else back
-        layer.glow({p: fade(c, al * (0.65 if near else 1)) for p, c in cells.items()})
-    if 2 <= i <= 12:                   # lantern glints in the smoke
-        gl = {}
-        for k in range(5):
-            a = 2 * math.pi * k / 5 + i * 0.35
-            if (k + i) % 2 == 0:
-                sparkle(gl, (o[0] + 16 * s * math.cos(a), o[1] - 10 + 9 * s * math.sin(a)), 1, LIGHT[0], LIGHT[2])
-        front.glow(gl)
+        for j in range(int(h)):
+            t = j / h
+            x = base[0] + math.sin(j * 0.5 + i * 1.3 + k) * 1.5 * t
+            half = 1.6 * (1 - t) + 0.4
+            for dxp in range(-2, 3):
+                if abs(dxp) > half:
+                    continue
+                col = BLOOD[0] if dxp == 0 and t < 0.35 else BLOOD[1] if t < 0.45 else BLOOD[2] if t < 0.75 else BLOOD[3]
+                cells[px((x + dxp, base[1] - j))] = fade(col, 245 * (1 - t * 0.6))
+        (front if math.sin(a) >= 0 else back).glow(cells)
+    if i >= 3:                         # streaks racing up past his sides
+        st = {}
+        for k, dx in enumerate((-15, -11, 11, 15)):
+            for m in range(2):
+                y0 = o[1] - 2 - ((i * 9 + k * 13 + m * 20) % 40)
+                for j in range(7):
+                    st[px((o[0] + dx, y0 - j))] = fade(BLOOD[0] if j < 2 else BLOOD[1] if j < 4 else BLOOD[2],
+                                                       230 - j * 28)
+        front.glow(st)
 
 
 def draw_starfall_zone(back, front, o, i, view):
@@ -553,6 +665,54 @@ def draw_starfall_zone(back, front, o, i, view):
         if (k + i) % 3 == 0:
             sparkle(sp, (o[0] + rr * math.cos(a), o[1] + rr * 0.45 * math.sin(a) - 6), 1, SILVER[0], SILVER[1])
     front.glow(sp)
+
+
+def draw_venom_cloud(back, front, o, i, view):
+    """Archer III: where the Venom Arrow hits, a low cloud of green gas rolls over the ground: see-
+    through puffs, wisps curling up off it, bubbles rising and popping. Start, loop, end."""
+    if i < 3:
+        s, al, rise = 0.4 + 0.2 * i, 1.0, 0
+    elif i < 9:
+        s, al, rise = 1.0, 1.0, 0
+    else:
+        s, al, rise = 1.0 - (i - 8) * 0.15, 1.0 - (i - 8) * 0.28, (i - 8) * 2
+    ground_disc(back, front, o, 24 * s, BLIGHT, 100 * al)
+    ground_ring(back, front, o, 26 * s, VENOM[1], alpha=170 * al, gap=2, phase=i * 0.25)
+    t = i - 3
+    gas, rim = {}, {}
+    for k, (dx, dy, r) in enumerate(((-15, -1, 7), (14, 0, 7), (-5, -4, 8), (6, -6, 8), (0, 1, 6), (-10, -8, 6),
+                                     (11, -9, 5), (0, -11, 6))):
+        wob = math.sin(2 * math.pi * t / 6 + k) if 3 <= i < 9 else 0
+        q = (o[0] + dx * s + wob * 1.5, o[1] + dy * s - rise)
+        rr = r * (0.5 + 0.5 * s) + wob * 0.6
+        lo = {}
+        disc(lo, q, rr, VENOM[2], 0.8)
+        for p in lo:                   # lit from above: pale top, lime body, darker underside
+            u = (q[1] - p[1]) / max(1, rr * 0.8)
+            gas[p] = VENOM[0] if u > 0.55 else VENOM[1] if u > -0.25 else VENOM[2]
+        disc(rim, q, rr + 1, VENOM[4], 0.8)
+    rim = {p: c for p, c in rim.items() if p not in gas}
+    front.glow({p: fade(c, 170 * al) for p, c in rim.items()})
+    front.glow({p: fade(c, 215 * al) for p, c in gas.items()})
+    wisp = {}                          # wisps curling up
+    for k in range(4):
+        ph = (i + k * 3) % 8
+        x0 = o[0] - 15 + k * 10
+        for j in range(5):
+            y = o[1] - 10 - ph * 2.5 - j
+            wisp[px((x0 + 2 * math.sin(j * 0.8 + ph + k), y))] = fade(VENOM[1], (200 - ph * 22 - j * 20) * al)
+    front.glow(wisp)
+    if i < 10:                         # bubbles rising and popping
+        bb = {}
+        for k in range(5):
+            ph = (i + k * 2) % 6
+            x, y = o[0] - 14 + k * 7, o[1] - 4 - ph * 3 - (k % 2) * 3
+            if ph < 5:
+                for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                    bb[px(q)] = VENOM[0] if q[1] < y else VENOM[1]
+            else:
+                sparkle(bb, (x, y), 1, VENOM[0], VENOM[1])
+        front.glow(bb)
 
 
 def draw_great_wave(back, front, o, i, view):
@@ -663,14 +823,22 @@ def fox_step_sheet():
 GROUND = dict(directional=False)
 EFFECTS = [
     Effect('shield-bash', 'Shield Bash', draw_shield_bash, 8, SWING, SWING_O, True, starts=0),
-    Effect('sweeping-cut', 'Sweeping Cut', draw_sweeping_cut, 8, SWING, SWING_O, True, starts=0),
     Effect('cleave', 'Cleave', draw_cleave, 8, SWING, SWING_O, True, starts=0),
     Effect('avalanche-swing', 'Avalanche Swing', draw_avalanche, 8, SWING, SWING_O, True, starts=0),
     Effect('flare-slash', 'Flare Slash', draw_flare_slash, 8, SWING, SWING_O, True, starts=0),
     Effect('dawnbreaker-cut', 'Dawnbreaker Cut', draw_dawnbreaker, 8, SWING, SWING_O, True, starts=0),
+    Effect('iron-oath', 'Iron Oath', draw_iron_oath, 15, (128, 112), (64, 84),
+           segments={'start': [0, 5], 'loop': [5, 11], 'end': [11, 15]},
+           notes='the ring is the taunt (3 tiles); loop the shell while the barrier holds, then the end'),
     Effect('ground-slam', 'Ground Slam', draw_ground_slam, 8, (144, 96), (72, 62)),
-    Effect('war-cry', 'War Cry', draw_war_cry, 8, (128, 112), (64, 82)),
+    Effect('whirlwind', 'Whirlwind', draw_whirlwind, 6, (128, 96), (64, 70), fps=16, segments={'loop': [0, 6]},
+           notes='loop while he spins (2 s); the hero turns a quarter every attack frame under it'),
+    Effect('blood-rush', 'Blood Rush', draw_blood_rush, 10, (112, 112), (56, 88),
+           segments={'start': [0, 4], 'loop': [4, 10]}, notes='the loop stays on him for the 6 s of the rush'),
     Effect('frost-nova', 'Frost Nova', draw_frost_nova, 10, (144, 104), (72, 68)),
+    Effect('mending-rain', 'Mending Rain', draw_mending_rain, 14, (112, 136), (56, 112),
+           segments={'start': [0, 4], 'loop': [4, 10], 'end': [10, 14]},
+           notes='the cloud follows him: loop for the 6 s of rain, then the end'),
     Effect('tide-song', 'Tide Song', draw_tide_song, 10, (144, 96), (72, 66),
            notes='one pulse: play it every 2 s for the 10 s the song lasts'),
     Effect('wickhaven-stand', 'Wickhaven Stand', draw_wickhaven_stand, 15, (128, 112), (64, 84),
@@ -678,10 +846,11 @@ EFFECTS = [
            notes='loop for the 3 s of Block, then play the end'),
     Effect('beacon', 'Beacon', draw_beacon, 12, (112, 160), (56, 136),
            segments={'start': [0, 6], 'loop': [6, 12]}, notes='the loop is the aura: keep it on him while it lasts'),
-    Effect('lantern-smoke', 'Lantern Smoke', draw_lantern_smoke, 16, (128, 96), (64, 70),
-           segments={'start': [0, 5], 'loop': [5, 11], 'end': [11, 16]}, notes='loop for 5 s'),
     Effect('starfall-zone', 'Starfall circle', draw_starfall_zone, 6, (96, 64), (48, 38), place='target-ground',
            segments={'loop': [0, 6]}, notes='on the ground where the arrows fall, while they fall'),
+    Effect('venom-cloud', 'Venom cloud', draw_venom_cloud, 12, (96, 72), (48, 48), place='target-ground',
+           segments={'start': [0, 3], 'loop': [3, 9], 'end': [9, 12]},
+           notes='on the ground where the Venom Arrow hit: loop for 4 s, then the end'),
     Effect('great-wave', 'Great Wave', draw_great_wave, 6, (176, 176), (88, 88), True, place='moving',
            segments={'loop': [0, 6]},
            notes='a wall of water: the game moves it from behind Lio across the whole field along his aim '
@@ -705,12 +874,13 @@ class Art:
 ARTS = [
     # Knight (sword and shield)
     Art('shield-bash', 'Shield Bash', 'Knight I', 'knight', 'attack', ['shield-bash'],
-        notes='the front enemy is stunned 1 s and Dazzled; play light-hit on it'),
-    Art('sweeping-cut', 'Sweeping Cut', 'Knight II', 'knight', 'attack', ['sweeping-cut'],
-        notes='hits every enemy in the arc in front; slash-hit on each'),
+        notes='the front enemy is stunned 1 s, Dazzled and taunted for 3 s; play light-hit on it'),
+    Art('iron-oath', 'Iron Oath', 'Knight II', 'knight', 'cast', ['iron-oath'],
+        notes='on the release frame the challenge ring runs out: every enemy within 3 tiles is taunted for 4 s; '
+              'the shell loops on Lio while the barrier holds (6 s, or until it breaks), then shatters'),
     Art('rally-banner', 'Rally Banner', 'Knight III', 'knight', 'cast', summon='rally-banner',
         notes='the banner is planted 1 tile in front of Lio on the release frame: plant, then wave for 8 s, '
-              'then fade; its aura ring is 2.5 tiles across'),
+              'then fade; its aura ring is 2.5 tiles across, and enemies inside it attack the banner'),
     Art('wickhaven-stand', 'Wickhaven Stand', 'Knight Affinity (Humans)', 'knight', 'cast', ['wickhaven-stand'],
         notes='Lio holds the last cast frame while the dome loops (3 s of total Block), then the end bursts '
               'and hits everything within 3 tiles'),
@@ -718,8 +888,11 @@ ARTS = [
     Art('cleave', 'Cleave', 'Breaker I', 'heavy', 'attack', ['cleave'], notes='smash-hit on every enemy in front'),
     Art('ground-slam', 'Ground Slam', 'Breaker II', 'heavy', 'attack', ['ground-slam'],
         notes='the shockwave starts on the hit frame round Lio; 2 Chill on everything within 2.5 tiles'),
-    Art('war-cry', 'War Cry', 'Breaker III', 'heavy', 'cast', ['war-cry'],
-        notes='+25% Attack for 6 s; nearby enemies falter (play their hurt)'),
+    Art('whirlwind', 'Whirlwind', 'Breaker III', 'heavy', 'attack', ['whirlwind'],
+        notes='after his wind-up (attack frames 0-3) Lio spins for 2 s: he holds his swing frame (index 4) and '
+              'turns a quarter every attack frame (from his aim, clockwise) while the whirlwind loops round him; '
+              'he can walk at half speed; everything within 1.5 tiles takes a hit every 0.4 s (smash-hit); then '
+              'frames 5-7 to finish'),
     Art('avalanche-swing', 'Avalanche Swing', 'Breaker Affinity (Orcs)', 'heavy', 'attack', ['avalanche-swing'],
         notes='Freezes everything in the arc; smash-hit on each'),
     # Assassin (twin daggers)
@@ -728,8 +901,9 @@ ARTS = [
               'and his after-images behind; slash-hit on every enemy he passes'),
     Art('rend-flurry', 'Rend Flurry', 'Assassin II', 'daggers', 'attack', ['rend-flurry'],
         notes='play his attack twice, fast (60 ms frames); the flurry plays on the target from his first hit frame'),
-    Art('lantern-smoke', 'Lantern Smoke', 'Assassin III', 'daggers', 'cast', ['lantern-smoke'],
-        notes='the cloud stays where it was cast for 5 s'),
+    Art('blood-rush', 'Blood Rush', 'Assassin III', 'daggers', 'cast', ['blood-rush'],
+        notes='+40% attack speed and +20% damage for 6 s (each kill adds 1 s): the loop stays on him and his '
+              'attacks play that much faster'),
     Art('pack-hunt', 'Pack Hunt', 'Assassin Affinity (Beastkin)', 'daggers', 'cast', projectiles=['spirit-fox'],
         notes='three spirit foxes run out from behind Lio along the aim, 150 ms apart, through every enemy '
               'in the line'),
@@ -738,15 +912,18 @@ ARTS = [
         notes='leaves from the bow, like his arrows (projectile-spawns.json)'),
     Art('volley', 'Volley', 'Archer II', 'bow', 'attack', projectiles=['volley-arrow'],
         notes='5 arrows from the bow in a fan, 15 degrees apart'),
-    Art('marking-arrow', 'Marking Arrow', 'Archer III', 'bow', 'attack', projectiles=['marking-arrow']),
+    Art('venom-arrow', 'Venom Arrow', 'Archer III', 'bow', 'attack', ['venom-cloud'], ['venom-arrow'],
+        notes='leaves from the bow; where it hits, the venom cloud opens on the ground for 4 s: 3 Venom on the '
+              'target, then 1 more every 0.5 s on everything inside'),
     Art('starfall-volley', 'Starfall Volley', 'Archer Affinity (Elves)', 'bow', 'cast', ['starfall-zone'],
         ['starfall-arrow'],
         notes='the circle opens on the target area; silver arrows fall into it for 3 s, about 5 a second'),
     # Mage (staff)
-    Art('riptide-lance', 'Riptide Lance', 'Mage I', 'staff', 'attack', projectiles=['riptide-lance'],
-        notes='leaves from the staff; leaps on to 2 more enemies (chain 3)'),
+    Art('mending-rain', 'Mending Rain', 'Mage I', 'staff', 'cast', ['mending-rain'],
+        notes='the cloud gathers over Lio on the release frame and follows him for 6 s: heals 2% max HP a '
+              'second; enemies within 2 tiles are Soaked'),
     Art('tide-song', 'Tide Song', 'Mage II', 'staff', 'cast', ['tide-song'],
-        notes='a pulse every 2 s for 10 s, centred on Lio as he moves'),
+        notes='a pulse every 2 s for 10 s, centred on Lio as he moves: Soaks everything within 2.5 tiles'),
     Art('frost-nova', 'Frost Nova', 'Mage III', 'staff', 'cast', ['frost-nova'],
         notes='3 Chill on everything within 2.5 tiles'),
     Art('great-wave', 'Great Wave', 'Mage Affinity (Merfolk)', 'staff', 'cast', ['great-wave'],
@@ -758,7 +935,7 @@ ARTS = [
     Art('ballista-turret', 'Ballista Turret', 'Artificer II', 'crossbow', 'cast', projectiles=['ballista-bolt'],
         summon='ballista-turret',
         notes='built 1 tile in front of Lio; turns to face its target and fires a ballista-bolt every 1.5 s '
-              'for 12 s, then breaks'),
+              'for 12 s (each bolt applies 1 Burn), then breaks'),
     Art('clockwork-hound', 'Clockwork Hound', 'Artificer III', 'crossbow', 'cast', summon='clockwork-hound',
         notes='wound up beside Lio, fights for 15 s (its bites Burn), then winds down'),
     Art('forge-golem', 'Forge Golem', 'Artificer Affinity (Dwarves)', 'crossbow', 'cast', summon='forge-golem',

@@ -368,7 +368,7 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **The Wickhaven Door** | Weapon | A sword and a **door**. +30% Block; blocks also protect your constructs and pets | Drop: Siege of Wickhaven monsters (Ch 24) | *Mae wants it back on its hinges.* |
 | **Hollis's Parade Shield** | Weapon | Enemies falter twice as often; −15% Attack | Hollis's museum booth | *Polished. Never used. Until now.* |
 | **Wren's Briarfield Ribbon** | Charm | Each block: +1% CHA for the battle (max +30%) | Drop: Whispering Woods monsters | *She tied it on for luck. Hers.* |
-| **Aurel Gift Gauntlets** | Gloves | Sweeping Cut deals 100% Light damage | Drop: Arc 6 memory monsters | *A king's gift to Aldric. Never worn.* |
+| **Aurel Gift Gauntlets** | Gloves | Iron Oath's barrier bursts when it breaks: 300% Light damage within 2 tiles | Drop: Arc 6 memory monsters | *A king's gift to Aldric. Never worn.* |
 
 ### Breaker
 | Item | Slot | Effect | Source | Line |
@@ -378,7 +378,7 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Varka's Cairnstone** | Amulet | +30% Frost damage; Freeze lasts until the enemy is hit | Orc trader (Trusted) | *One stone for every winter.* |
 | **Runner's Wraps** | Gloves | +1% Attack per 1% missing HP (up to +50%) | Drop: The Ice Warden (Ch 11) | *He ran the whole way. Twice.* |
 | **Thorga's Training Log** | Weapon (maul) | Hits ignore 30% of enemy Defense; can't crit | Orc trader (Devoted) | *Bark still on.* |
-| **Frost Banner Pole** | Weapon (axe) | War Cry also applies 3 Chill to every enemy | Drop: Frostpeak monsters | *Heavier with the banner on.* |
+| **Frost Banner Pole** | Weapon (axe) | Whirlwind also applies 1 Chill with every hit | Drop: Frostpeak monsters | *Heavier with the banner on.* |
 | **Grumbles' Mittens** | Gloves | +30% stun duration; −20% attack speed | Drop: Avalanche Troll (Ch 10) | *Size: troll.* |
 | **Bearclan Shoulder** | Armor | *Not Today* can trigger twice per battle | Beastkin trader (Trusted) | *Two bears said it fit.* |
 
@@ -387,7 +387,7 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 |---|---|---|---|---|
 | **Ashfang's Fang** | Weapon | Rend stacks to 8; Rend kills heal 3% HP | Beastkin trader (Devoted) | *He'll want to know how it went.* |
 | **Fox Riddle-Mask** | Helm | Fox Step leaves a decoy that enemies attack for 2 s | Beastkin trader (Friendly) | *Bramble cheated. You still won.* |
-| **Smokeweaver's Hood** | Helm | Lantern Smoke lasts twice as long; you can't be targeted for 1 s after it | Drop: Bramblebeast (Ch 4) | *Smells of campfire.* |
+| **Redrunner's Hood** | Helm | Blood Rush lasts twice as long; Lio can't be targeted for 1 s when it starts | Drop: Bramblebeast (Ch 4) | *Still warm from the last run.* |
 | **Truffle's Collar Bell** | Charm | Hunt reactions also apply Mark | Drop: Mossback Hills monsters | *Doesn't ring. Never did.* |
 | **Pip's Slingshot** | Charm | Every 6 s a pebble Dazzles the strongest enemy | Drop: Shadowed Pip (Ch 6) | *He aimed it at Lio first.* |
 | **Bramble's Cheat Sheet** | Charm | +25% crit chance against enemies that haven't attacked yet | Beastkin trader (Trusted) | *Every answer, in tiny writing.* |
@@ -397,8 +397,8 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 ### Archer
 | Item | Slot | Effect | Source | Line |
 |---|---|---|---|---|
-| **Ithiel's Quill-Bow** | Weapon | Marking Arrow fires twice | Elf trader (Allied) | *Writes better than it shoots. It shoots very well.* |
-| **Sereth's Silver String** | Ring | Marking Arrow marks 2 enemies | Elf trader (Trusted) | *Plucked once, it hums for an hour.* |
+| **Ithiel's Quill-Bow** | Weapon | Venom Arrow fires twice | Elf trader (Allied) | *Writes better than it shoots. It shoots very well.* |
+| **Sereth's Silver String** | Ring | Venom Arrow's cloud also Marks every enemy inside | Elf trader (Trusted) | *Plucked once, it hums for an hour.* |
 | **Rusk's Old Quiver** | Charm | Every 4th arrow is a Piercing Shot | Human trader (Trusted) | *Patched with a guard's cloak.* |
 | **Seedwood Longbow** | Weapon | Arrows that kill grow a sapling: +5% attack speed per sapling this battle (max 5) | Drop: The Thornmother (Ch 2) | *Plant what you take.* |
 | **Ithiel's Ink Bracers** | Gloves | +2% attack speed per journal page found | Elf trader (Devoted) | *Ink on the cuffs.* |

@@ -56,13 +56,13 @@ effect's frame size, anchor, rows, fps and segments.
 
 | Path | What |
 |---|---|
-| `arts/<name>-back.png`, `arts/<name>-front.png` | An effect round the hero, drawn under him (back) and over him (front), its anchor on his. **Swings** (`shield-bash`, `sweeping-cut`, `cleave`, `avalanche-swing`, `flare-slash`, `dawnbreaker-cut`): 192 × 160, one row per direction, played frame for frame with his attack. **Round him** (`ground-slam`, `war-cry`, `frost-nova`, `tide-song`, `wickhaven-stand`, `beacon`, `lantern-smoke`): one row, starting on his frame index 4. |
-| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `rend-flurry` (over the target), `great-wave` (a wall of water the game moves across the field; one row per direction). |
+| `arts/<name>-back.png`, `arts/<name>-front.png` | An effect round the hero, drawn under him (back) and over him (front), its anchor on his. **Swings** (`shield-bash`, `cleave`, `avalanche-swing`, `flare-slash`, `dawnbreaker-cut`): 192 × 160, one row per direction, played frame for frame with his attack. **Round him** (`iron-oath`, `ground-slam`, `whirlwind`, `blood-rush`, `frost-nova`, `mending-rain`, `tide-song`, `wickhaven-stand`, `beacon`): one row, starting on his frame index 4. |
+| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `venom-cloud` (on the ground where the Venom Arrow hit), `rend-flurry` (over the target), `great-wave` (a wall of water the game moves across the field; one row per direction). |
 | `arts/fox-step.png` | The Fox Step streak under him while he dashes: 16 directions × 4 frames, 96 × 96, centred on his anchor. |
 
 Some effects have **segments** (`start`, `loop`, `end`): play the start once, loop while the Art
-lasts, then the end. The Arts' projectiles (Piercing Shot, Volley, Marking Arrow, Starfall, Riptide
-Lance, Bellows Bomb, the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
+lasts, then the end. The Arts' projectiles (Piercing Shot, Volley, Venom Arrow, Starfall, Bellows
+Bomb, the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
 `fx/projectiles/` with the others.
 
 ## `summons/`

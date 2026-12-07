@@ -125,21 +125,22 @@ CLASSES = [('knight', 'KNIGHT'), ('breaker', 'BREAKER'), ('assassin', 'ASSASSIN'
            ('mage', 'MAGE'), ('artificer', 'ARTIFICER'), ('story', 'STORY ARTS')]
 # per Art: gap to the dummy, damage per hit
 SHOW = {
-    'shield-bash': (28, 'light-hit', 4, 240), 'sweeping-cut': (28, 'slash-hit', 4, 310),
+    'shield-bash': (28, 'light-hit', 4, 240), 'iron-oath': (44, None, None, None),
     'rally-banner': (96, None, None, None), 'wickhaven-stand': (40, 'flare-hit', 21, 520),
     'cleave': (28, 'smash-hit', 4, 380), 'ground-slam': (36, 'smash-hit', 6, 340),
-    'war-cry': (40, None, 6, None), 'avalanche-swing': (34, 'smash-hit', 4, 610),
+    'whirlwind': (30, None, None, 210), 'avalanche-swing': (34, 'smash-hit', 4, 610),
     'fox-step': (40, 'slash-hit', None, 260), 'rend-flurry': (20, None, None, 90),
-    'lantern-smoke': (34, None, None, None), 'pack-hunt': (90, 'fox-hit', None, 330),
-    'piercing-shot': (120, None, None, 420), 'volley': (120, None, None, 190), 'marking-arrow': (120, None, None, 280),
-    'starfall-volley': (110, None, None, 150), 'riptide-lance': (116, None, None, 360),
+    'blood-rush': (24, None, None, 160), 'pack-hunt': (90, 'fox-hit', None, 330),
+    'piercing-shot': (120, None, None, 420), 'volley': (120, None, None, 190), 'venom-arrow': (120, None, None, 240),
+    'starfall-volley': (110, None, None, 150), 'mending-rain': (60, None, None, None),
     'tide-song': (40, 'riptide-hit', None, 120), 'frost-nova': (34, 'smash-hit', 7, 300),
     'great-wave': (110, 'riptide-hit', None, 480), 'bellows-bomb': (120, None, None, 400),
     'ballista-turret': (130, None, None, 260), 'clockwork-hound': (120, None, None, 180),
     'forge-golem': (110, None, None, 450), 'flare-slash': (28, 'flare-hit', 4, 350),
     'dawnbreaker-cut': (30, 'flare-hit', 4, 820), 'beacon': (40, None, None, None),
 }
-GROUP = {'knight': 'knight', 'heavy': 'breaker', 'daggers': 'assassin', 'bow': 'archer', 'staff': 'mage',
+LOOPS = {'iron-oath': 2, 'whirlwind': 2, 'blood-rush': 3, 'mending-rain': 2}   # loop plays in the showcase
+GROUP = {'knight':'knight', 'heavy': 'breaker', 'daggers': 'assassin', 'bow': 'archer', 'staff': 'mage',
          'crossbow': 'artificer', 'any': 'story'}
 
 
@@ -234,6 +235,17 @@ def art_scene(a):
         seq = seq + seq
     if a.name == 'wickhaven-stand':
         seq = seq[:5] + [seq[4]] * 12 + seq[5:]
+    if a.name == 'whirlwind':                            # wind up, spin on the swing frame, finish
+        turn = {d: frames('male', RANK, 'attack', d, w) for d in ('right', 'down', 'left', 'up')}
+        spin = [turn[('right', 'down', 'left', 'up')[k % 4]] for k in range(12)]
+        seq = seq[:4] + [(fr, 4) for fr in spin] + seq[5:]
+        for k in range(3):
+            sc.hit(6 + k * 4, projectiles.IMPACTS['smash-hit'], (dx - 4, top + 28), dmg)
+    if a.name == 'blood-rush':                           # the cast, then three attacks at double speed
+        atk = frames('male', RANK, 'attack', 'right', w)
+        seq = seq + [(atk, k) for _ in range(3) for k in (0, 2, 4, 6)]
+        for k in range(3):
+            sc.hit(10 + k * 4, projectiles.IMPACTS['slash-hit'], (dx - 4, top + 28), dmg)
     hero = [(image(fr[i])) for fr, i in seq]
     hero += [image(idle[k % len(idle)]) for k in range(T - len(hero))]
     if a.name == 'fox-step':                             # he dashes past the dummy
@@ -256,7 +268,7 @@ def art_scene(a):
         if e.place == 'hero' and e.directional:
             _effect_at(sc, e, list(range(e.frames)), 0, HX, GROUND, 'right')
         elif e.place == 'hero':
-            _effect_at(sc, e, _segments(e), 4, HX, GROUND)
+            _effect_at(sc, e, _segments(e, LOOPS.get(name, 2)), 4, HX, GROUND)
             if name == 'tide-song':
                 _effect_at(sc, e, _segments(e), 16, HX, GROUND)
     if hit_t is not None:
@@ -273,7 +285,7 @@ def art_scene(a):
             sc.hit(4 + k * 2, None, (dx, top + 28), dmg)
     # shots
     sp = spawn_points(w)['attack']['right'] if w and w.stance in (armory.BOW, armory.XBOW, armory.STAFF) else None
-    if a.name in ('piercing-shot', 'marking-arrow', 'riptide-lance', 'bellows-bomb', 'volley'):
+    if a.name in ('piercing-shot', 'venom-arrow', 'bellows-bomb', 'volley'):
         pr = projectiles.BY_NAME[a.projectiles[0]]
         x0, y0 = HX - AX + sp['x'], top + sp['y']         # from the weapon, like his shots
         angles = [-30, -15, 0, 15, 30] if a.name == 'volley' else [0]
@@ -281,6 +293,9 @@ def art_scene(a):
             th = _fly(sc, pr, sp['frame'], x0, y0, deg, (dx, y0), arc=pr.arc)
             if th is not None:
                 sc.hit(th, projectiles.IMPACTS[pr.impact], (dx - 4, y0), dmg)
+                if a.name == 'venom-arrow':              # the cloud opens under the target
+                    cloud = arts.BY_NAME['venom-cloud']
+                    _effect_at(sc, cloud, _segments(cloud, 2), th, dx, GROUND)
     if a.name == 'pack-hunt':
         pr = projectiles.BY_NAME['spirit-fox']
         for k in range(3):

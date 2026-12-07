@@ -1,6 +1,6 @@
 # Class Paths: Full Mastery Tree Branches
 
-> Status: draft v0.1. All numbers are placeholders for the balance pass.
+> Status: draft v0.2 (skills rework: melee classes tank, cleave and hit fast; ranged classes cast areas, poison, burn, heal and summon). All numbers are placeholders for the balance pass.
 > Rules for the tree, attributes and affinity: [`hero-builds.md`](hero-builds.md).
 
 ## Shared structure
@@ -24,93 +24,111 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 
 **Flick's Pick** is the suggested order for players who don't want to plan. One tap pencils it in.
 
+## What each class's skills are for
+
+Every class leans on one job, so its Arts, notables and Capstones pull the same way.
+
+| | Class | Focus | Arts (I · II · III · Affinity) |
+|---|---|---|---|
+| **Melee** | Knight | **Tanking**: taunts, Block, barriers, less damage taken | Shield Bash · Iron Oath · Rally Banner · Wickhaven Stand |
+| | Breaker | **Cleave and area hits**: wide swings, shockwaves, the spin | Cleave · Ground Slam · Whirlwind · Avalanche Swing |
+| | Assassin | **Attack speed and damage**: fast hands, crits, bleeds, executes | Fox Step · Rend Flurry · Blood Rush · Pack Hunt |
+| **Ranged** | Archer | **Projectile effects and poison**: pierce, fan, ricochet, split; Venom | Piercing Shot · Volley · Venom Arrow · Starfall Volley |
+| | Mage | **Area spells and healing**: novas, pulses, waves; rain and song that heal | Mending Rain · Tide Song · Frost Nova · Great Wave |
+| | Artificer | **Burning and summoned minions**: bombs and Burn; turrets, hounds, golems | Bellows Bomb · Ballista Turret · Clockwork Hound · Forge Golem |
+
+**Venom** is the Archer's poison: an ailment, not an element ([`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)).
+
 ---
 
-## Knight
+## Knight *(tank)*
 
 > **CHA / STR** · Sword and shield · Light · Major race: Humans · Minor: Dwarves · Mentor: Wren
-> *A leader on the field. Blocks, steadies, and doesn't fall.*
+> *The wall. Pulls every blow onto himself, and doesn't fall.*
+> **Focus: tanking.** Taunts, Block, barriers, less damage taken.
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
 | I | Swordwork | Stat | 5 | +5% sword damage | +25% |
 | I | Presence | Attr | 3 | +5 CHA | +15 CHA |
 | I | Shield Arm | Stat | 3 | +3% Block | +9% |
-| I | **Shield Bash** | Art · Weapon | 1 | Stuns the front enemy for 1 s and Dazzles it | |
+| I | **Shield Bash** | Art · Weapon | 1 | Stuns the front enemy for 1 s, Dazzles it and **taunts** it for 3 s | |
 | I | Guard Stance | Stat | 2 | +5% Defense | +10% |
 | | | | **14** | | |
-| II | **Sweeping Cut** | Art · Weapon | 1 | A wide arc that hits every enemy in front; 30% of its damage is Light | |
+| II | **Iron Oath** | Art · Aura | 1 | A challenge: **taunts** every enemy within 3 tiles for 4 s, and a **barrier** of light absorbs damage equal to 20% of max HP for 6 s | |
 | II | Sword Practice | Attr | 2 | +5 STR | +10 STR |
 | II | Plate Drill | Stat | 4 | +5% max HP | +20% |
 | II | Quick Shield | Stat | 3 | −10% Shield Bash cooldown | −30% |
-| II | Light Edge | Stat | 1 | Sword hits deal +10% extra damage as Light | |
+| II | Tempered Oath | Stat | 1 | +25% Iron Oath barrier | |
 | II | *Notable:* **Guard Drill** | Notable | 1 | +8% Block; after a block, +10% damage for 3 s (stacks 3×) | |
 | II | *Notable:* **Hold the Line** | Notable | 1 | Every block heals 2% HP | |
 | II | *Notable:* **Shoulder to Shoulder** | Notable | 1 | +20% Defense while an Aura Art is active | |
 | | | | **14** | | |
-| III | **Rally Banner** | Art · Aura | 1 | Plants a banner for 8 s: +20% Defense, +10% damage | |
+| III | **Rally Banner** | Art · Aura | 1 | Plants a banner for 8 s: enemies within 2.5 tiles attack the banner instead of Lio; Lio and his pets inside get +20% Defense and regenerate 1% HP a second | |
 | III | Commander | Stat | 5 | +6% Aura Art effect | +30% |
 | III | Tower Shield | Stat | 5 | +2% Block | +10% |
 | III | Steadfast | Stat | 3 | −5% damage taken | −15% |
 | III | *Notable:* **Second Wind** | Notable | 1 | Resolve revives at full HP and grants +20% damage for 8 s | |
-| III | *Notable:* **Inspire** | Notable | 1 | An enemy that falters takes +30% damage from your next hit | |
+| III | *Notable:* **Bring It** | Notable | 1 | −3% damage taken for each enemy attacking Lio (up to 5) | |
 | III | *Notable:* **Wall of Wickhaven** | Notable | 1 | +15% Block while above 80% HP | |
 | | | | **17** | | |
 
 | Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
 | **Bulwark** | −15% damage taken; blocks reflect 30% of the blocked damage; **−15% attack speed** | +2.5% damage reduction, +10% reflect | −25% damage taken, 70% reflect |
-| **Lantern Knight** | Hits add 10% Light damage; Resolve revives with a blast of light (200% weapon damage, Dazzles) | +5% Light damage, +50% blast damage | +30% Light, 400% blast |
+| **Lantern Knight** | Hits add 10% Light damage; taunted enemies take +15% damage from Lio; Resolve revives with a blast of light (200% weapon damage, Dazzles) | +5% Light damage, +50% blast damage | +30% Light, 400% blast |
 
 **Affinity Art (Humans, Trusted):** **Wickhaven Stand** (Aura): Lio plants his shield; 3 s of total Block, then a blast of light. *Taught by Wren.*
-**Flick's Pick:** Shield Bash → Swordwork → Presence → Sweeping Cut → Hold the Line → Guard Drill → Rally Banner → Second Wind → Commander → Bulwark.
+**Flick's Pick:** Shield Bash → Shield Arm → Presence → Iron Oath → Hold the Line → Guard Drill → Rally Banner → Second Wind → Tower Shield → Bulwark.
 
 ---
 
 ## Breaker *(heavy hitter)*
 
 > **STR / CON** · Two-handed axe or maul · Frost · Major race: Orcs · Minor: Beastkin · Mentor: Thorga
-> *Slow, enormous hits. Gets more dangerous the more it bleeds.*
+> *Every swing hits everything near it. The bigger the crowd, the better.*
+> **Focus: cleave and area hits.** Wide swings, shockwaves, the spin.
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
 | I | Heavy Grip | Stat | 5 | +6% two-handed damage | +30% |
 | I | Brawn | Attr | 3 | +5 STR | +15 STR |
 | I | Weathered | Stat | 3 | +4% max HP | +12% |
-| I | **Cleave** | Art · Weapon | 1 | A wide swing that hits every enemy in front | |
-| I | Follow Through | Stat | 2 | +10% damage to stunned enemies | +20% |
+| I | **Cleave** | Art · Weapon | 1 | A huge swing that hits every enemy in front; +10% damage for each enemy hit (up to 5) | |
+| I | Wide Grip | Stat | 2 | +10% area of basic attacks and Weapon Arts | +20% |
 | | | | **14** | | |
-| II | **Ground Slam** | Art · Weapon | 1 | Frost shockwave around Lio; applies 2 Chill | |
+| II | **Ground Slam** | Art · Weapon | 1 | Frost shockwave around Lio (2.5 tiles); applies 2 Chill | |
 | II | Mountain Lungs | Attr | 2 | +5 CON | +10 CON |
 | II | Crushing Blows | Stat | 4 | +10% crit damage | +40% |
 | II | Frost-iron Edge | Stat | 4 | +6% Frost damage | +24% |
-| II | *Notable:* **Heavy Hand** | Notable | 1 | Every hit stuns for 0.2 s | |
+| II | *Notable:* **Sweeping Blows** | Notable | 1 | Basic attacks hit every enemy within reach all round Lio, not only in front | |
 | II | *Notable:* **Not Today** | Notable | 1 | Once per battle, a lethal hit leaves you at 1 HP | |
 | II | *Notable:* **Ice in the Blood** | Notable | 1 | Chilled enemies take +15% damage from you | |
 | | | | **14** | | |
-| III | **War Cry** | Art · Aura | 1 | +25% Attack for 6 s; nearby enemies falter | |
-| III | Earthshaker | Stat | 5 | +8% Cleave and Ground Slam damage | +40% |
+| III | **Whirlwind** | Art · Weapon | 1 | Lio spins for 2 s, hitting every enemy within 1.5 tiles every 0.4 s (60% weapon damage each); he can walk at half speed while spinning | |
+| III | Earthshaker | Stat | 5 | +8% Cleave, Ground Slam and Whirlwind damage | +40% |
 | III | Bear Hide | Stat | 5 | +5% max HP | +25% |
 | III | Blood Up | Stat | 3 | +6% damage while below 50% HP | +18% |
 | III | *Notable:* **Seventy Winters** | Notable | 1 | Freeze lasts 1 s longer; Frozen enemies take +20% from your hits | |
 | III | *Notable:* **Avalanche Step** | Notable | 1 | Every 5th attack is a free Ground Slam | |
-| III | *Notable:* **Second Breath** | Notable | 1 | The first time HP drops below 30% in a battle, heal 15% | |
+| III | *Notable:* **Eye of the Storm** | Notable | 1 | Whirlwind pulls enemies within 3 tiles in towards Lio and lasts 1 s longer | |
 | | | | **17** | | |
 
 | Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
-| **Unstoppable** | Hits deal 40% more damage and always stun for 0.5 s; **attack-speed bonuses don't apply** | +10% more damage | 80% more damage |
+| **Unstoppable** | Hits deal 40% more damage, always stun for 0.5 s and also hit every enemy within 1 tile of the target; **attack-speed bonuses don't apply** | +10% more damage | 80% more damage |
 | **Last Stand** | Below 50% HP: +30% Attack, +5% life steal; **you can't be healed above 50%** | +7.5% Attack, +2.5% life steal | +60% Attack, +15% life steal |
 
 **Affinity Art (Orcs, Trusted):** **Avalanche Swing** (Weapon): a huge Frost swing that Freezes everything hit. *Taught by Thorga.*
-**Flick's Pick:** Cleave → Heavy Grip → Brawn → Ground Slam → Heavy Hand → Not Today → War Cry → Earthshaker → Seventy Winters → Unstoppable.
+**Flick's Pick:** Cleave → Heavy Grip → Wide Grip → Ground Slam → Sweeping Blows → Not Today → Whirlwind → Earthshaker → Eye of the Storm → Unstoppable.
 
 ---
 
 ## Assassin
 
 > **DEX / INT** · Twin daggers · Wild · Major race: Beastkin · Minor: Elves · Mentor: Chief Ashfang
-> *In, out, and the enemy is already bleeding.*
+> *Faster with every cut. The enemy is already bleeding.*
+> **Focus: attack speed and damage.** Fast hands, crits, bleeds, executes.
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
@@ -124,17 +142,17 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | II | Cunning | Attr | 2 | +5 INT | +10 INT |
 | II | Bleed Them | Stat | 4 | +8% Rend damage | +32% |
 | II | Fast Hands | Stat | 4 | +5% attack speed | +20% |
-| II | *Notable:* **Thick Fur** | Notable | 1 | +8% Dodge, +10% max HP | |
+| II | *Notable:* **Frenzy** | Notable | 1 | Every hit gives +2% attack speed for 4 s (stacks 10×) | |
 | II | *Notable:* **Scent of Blood** | Notable | 1 | +20% damage to enemies with Rend | |
 | II | *Notable:* **Low Stance** | Notable | 1 | After a dodge, the next hit has +50% crit chance | |
 | | | | **14** | | |
-| III | **Lantern Smoke** | Art · Aura | 1 | A smoke cloud for 5 s: enemies inside are Dazzled; +15% Dodge | |
+| III | **Blood Rush** | Art · Aura | 1 | +40% attack speed and +20% damage for 6 s; every kill adds 1 s | |
 | III | Weak Spots | Stat | 5 | +10% crit damage | +50% |
 | III | Keen Edge | Stat | 4 | +2% crit chance | +8% |
-| III | Ghost Step | Stat | 4 | −8% Fox Step cooldown | −32% |
+| III | Racing Pulse | Stat | 4 | +0.5 s Blood Rush | +2 s |
 | III | *Notable:* **Mercy Stroke** | Notable | 1 | +50% damage to enemies below 30% HP | |
 | III | *Notable:* **Silent** | Notable | 1 | The first hit on each new wave always crits and applies 3 Rend | |
-| III | *Notable:* **Pack Instinct** | Notable | 1 | +5% Dodge per pet in the party | |
+| III | *Notable:* **Pack Instinct** | Notable | 1 | +5% attack speed per pet in the party | |
 | | | | **17** | | |
 
 | Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
@@ -143,76 +161,78 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | **Hunter** | Rend stacks to 8 (base 5); non-boss enemies below 10% HP are executed; bosses take +25% Rend damage instead | +0.5 max Rend stack, +1.25% execute threshold | Rend stacks to 10, execute below 15% |
 
 **Affinity Art (Beastkin, Trusted):** **Pack Hunt** (Weapon): three spirit foxes dash through, executing enemies under 15% HP. *Taught by Chief Ashfang.*
-**Flick's Pick:** Fox Step → Twin Blades → Quickness → Rend Flurry → Scent of Blood → Low Stance → Lantern Smoke → Weak Spots → Silent → Hunter.
+**Flick's Pick:** Fox Step → Twin Blades → Quickness → Rend Flurry → Frenzy → Fast Hands → Blood Rush → Weak Spots → Mercy Stroke → Hunter.
 
 ---
 
-## Archer *(revised to fit the shared structure)*
+## Archer
 
 > **DEX / WIS** · Bow · Star · Major race: Elves · Minor: Humans · Mentors: Captain Rusk, then Ithiel
-> *Stands at the back. Every shot counts.*
+> *Every arrow does something on the way in: pierces, splits, bounces, poisons.*
+> **Focus: projectile effects and poison.** Pierce, fan, ricochet and split; Venom.
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
 | I | Bowstring | Stat | 5 | +5% bow damage | +25% |
 | I | Poise | Attr | 3 | +5 DEX | +15 DEX |
 | I | Nimble | Stat | 2 | +3% Dodge | +6% |
-| I | **Piercing Shot** | Art · Weapon | 1 | An arrow that passes through every enemy in a line | |
-| I | Steady Aim | Stat | 3 | +3% crit chance | +9% |
+| I | **Piercing Shot** | Art · Weapon | 1 | An arrow that passes through every enemy in a line, applying 1 Venom to each | |
+| I | Tipped Arrows | Stat | 3 | +5% chance for arrows to apply Venom | +15% |
 | | | | **14** | | |
 | II | **Volley** | Art · Weapon | 1 | 5 arrows in a fan | |
 | II | Insight | Attr | 2 | +5 WIS | +10 WIS |
 | II | Quick Draw | Stat | 4 | +5% attack speed | +20% |
 | II | Fletcher | Stat | 4 | +6% Weapon Art damage | +24% |
 | II | *Notable:* **Silver Fletching** | Notable | 1 | Crits apply Mark | |
-| II | *Notable:* **Rooftop Drill** | Notable | 1 | +30% damage to enemies at the back of a wave | |
+| II | *Notable:* **Ricochet** | Notable | 1 | Arrows bounce once to another enemy within 3 tiles, at 60% damage | |
 | II | *Notable:* **Never Miss** | Notable | 1 | Arrows can't be dodged; +10% hit damage | |
 | | | | **14** | | |
-| III | **Marking Arrow** | Art · Spell | 1 | Marks every enemy hit; Marked enemies take +20% crit damage | |
+| III | **Venom Arrow** | Art · Weapon | 1 | An arrow that bursts into a venom cloud 2 tiles wide for 4 s: 3 Venom on the target, then 1 more every 0.5 s on every enemy inside | |
 | III | Keen Eye | Stat | 5 | +10% crit damage | +50% |
 | III | Wind Reader | Stat | 4 | +5% projectile speed; at rank 4, +1 arrow on Volley | +20%, +1 arrow |
-| III | Star-Sight | Stat | 4 | Marked enemies take +5% more crit damage | +20% |
+| III | Lingering Venom | Stat | 4 | +6% Venom damage; Venom lasts 0.5 s longer | +24%, +2 s |
 | III | *Notable:* **Light Quiver** | Notable | 1 | Every 5th arrow is a free Piercing Shot | |
-| III | *Notable:* **Deep Breath** | Notable | 1 | The first shot at each new enemy deals +30% damage | |
+| III | *Notable:* **Split Shaft** | Notable | 1 | Piercing Shot and Venom Arrow split into 3 on their first hit (the two new arrows at 40% damage) | |
 | III | *Notable:* **Flicker of Silver** | Notable | 1 | Crits have a 20% chance to fire an extra arrow | |
 | | | | **17** | | |
 
 | Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
-| **Sharpshooter** | Crits deal ×2 on top of crit damage; **non-crits deal half damage** | +×0.25 crit multiplier | Crits ×3 |
+| **Blightbow** | Every arrow applies 1 Venom; Venom stacks to 12 (base 8) | +10% Venom damage | +40% Venom damage |
 | **Windrunner** | +30% attack speed; arrows chain to 1 more enemy; **−20% crit damage** | +5% attack speed | +50% attack speed |
 
 **Affinity Art (Elves, Trusted):** **Starfall Volley** (Spell): a rain of silver arrows; every crit spawns another arrow. *Taught by Ithiel.*
-**Flick's Pick:** Piercing Shot → Bowstring → Poise → Volley → Silver Fletching → Never Miss → Marking Arrow → Keen Eye → Light Quiver → Sharpshooter.
+**Flick's Pick:** Piercing Shot → Bowstring → Tipped Arrows → Volley → Ricochet → Never Miss → Venom Arrow → Lingering Venom → Split Shaft → Blightbow.
 
 ---
 
 ## Mage
 
 > **WIS / CHA** · Staff · Tide (+ Frost) · Major race: Merfolk · Minor: Orcs · Mentors: Teacher Maris and Coralie
-> *Water, frost and song. The spells do the work.*
+> *Water, frost and song: whole crowds at once, and the tide that mends.*
+> **Focus: area spells and healing.** Novas, pulses and waves; rain and song that heal.
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
 | I | Tidewater | Stat | 5 | +6% Spell Art damage | +30% |
 | I | Lore | Attr | 3 | +5 WIS | +15 WIS |
 | I | Mist Veil | Stat | 3 | +3% Dodge | +9% |
-| I | **Riptide Lance** | Art · Spell | 1 | A water bolt that chains between 3 enemies and Soaks them | |
-| I | Salt Spray | Stat | 2 | +10% chance to apply Soak | +20% |
+| I | **Mending Rain** | Art · Spell | 1 | A rain cloud follows Lio for 6 s: heals 2% max HP a second and Soaks every enemy within 2 tiles | |
+| I | Kind Waters | Stat | 2 | +10% healing from Light Arts | +20% |
 | | | | **14** | | |
-| II | **Tide Song** | Art · Aura | 1 | Pulses every 2 s for 10 s, Soaking every enemy nearby | |
+| II | **Tide Song** | Art · Aura | 1 | Pulses every 2 s for 10 s: Soaks every enemy within 2.5 tiles and heals Lio 1% max HP per pulse | |
 | II | Voice | Attr | 2 | +5 CHA | +10 CHA |
 | II | Quick Casting | Stat | 4 | −4% cooldowns | −16% |
 | II | Cold Current | Stat | 4 | +8% Frost damage | +32% |
 | II | *Notable:* **Undertow** | Notable | 1 | Soaked enemies take +15% Spell Art damage | |
 | II | *Notable:* **Off-Key Chorus** | Notable | 1 | An Art that hits 3+ enemies refunds 15% of its cooldown | |
-| II | *Notable:* **Sea Glass** | Notable | 1 | +1 Lens socket on one Light Art of your choice | |
+| II | *Notable:* **Spring Tide** | Notable | 1 | Healing past full HP becomes a barrier (up to 20% max HP) | |
 | | | | **14** | | |
-| III | **Frost Nova** | Art · Spell | 1 | A burst of frost around Lio; applies 3 Chill | |
+| III | **Frost Nova** | Art · Spell | 1 | A burst of frost around Lio (2.5 tiles); applies 3 Chill | |
 | III | Deep Water | Stat | 5 | +8% Spell Art damage | +40% |
 | III | Chorus | Stat | 4 | +6% Aura Art effect | +24% |
-| III | Teacher's Patience | Stat | 4 | +3% crit chance on Spell Arts | +12% |
-| III | *Notable:* **Mist Tank** | Notable | 1 | +15% Spell Art damage while above 50% HP | |
+| III | Wide Water | Stat | 4 | +8% area of Spell and Aura Arts | +32% |
+| III | *Notable:* **Healing Current** | Notable | 1 | Spell Arts heal Lio 1% max HP for each enemy they hit (up to 5% a cast) | |
 | III | *Notable:* **White Flag** | Notable | 1 | Once per battle, when HP drops below 30%, every enemy is Soaked and Frozen for 2 s | |
 | III | *Notable:* **Floe Caller** | Notable | 1 | Floe reactions trigger at 1 Chill on Soaked enemies | |
 | | | | **17** | | |
@@ -220,17 +240,18 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
 | **Tidecaller** | Light Arts deal 50% more damage; **basic attacks deal no damage** | +12.5% more damage | 100% more damage |
-| **Elementalist** | Reactions deal +20%; an Art of a different element than the last one cast deals +10% | +10% reactions, +2.5% chain bonus | +60% reactions, +20% chain bonus |
+| **Tidemother** | Healing from Light Arts is 30% stronger and also heals pets; healing past full HP bursts out as Tide damage (100% of the overflow) on enemies within 2 tiles | +10% healing, +25% burst damage | +70% healing, 200% burst |
 
 **Affinity Art (Merfolk, Trusted):** **Great Wave** (Spell): a wave Soaks the whole field and always double-casts. *Taught by Teacher Maris.*
-**Flick's Pick:** Riptide Lance → Tidewater → Lore → Tide Song → Undertow → Off-Key Chorus → Frost Nova → Deep Water → Floe Caller → Elementalist.
+**Flick's Pick:** Mending Rain → Tidewater → Lore → Tide Song → Undertow → Off-Key Chorus → Frost Nova → Deep Water → Healing Current → Tidecaller.
 
 ---
 
 ## Artificer
 
 > **INT / DEX** · Crossbow + contraptions · Ember · Major race: Dwarves · Minor: Merfolk · Mentor: Kara
-> *Lio builds the army. The crossbow is just for emergencies.*
+> *Lio builds the army and sets the field alight. The crossbow is just for emergencies.*
+> **Focus: burning and summoned minions.** Bombs and Burn; turrets, hounds and golems.
 
 **Constructs:** base limit **2** active at a time. Construct damage and HP scale with INT.
 
@@ -239,33 +260,33 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | I | Repeater Mechanism | Stat | 5 | +5% crossbow damage | +25% |
 | I | Schematics | Attr | 3 | +5 INT | +15 INT |
 | I | Brass Plating | Stat | 3 | +5% Defense | +15% |
-| I | **Bellows Bomb** | Art · Construct | 1 | A thrown bomb: Ember explosion, applies 3 Burn | |
+| I | **Bellows Bomb** | Art · Construct | 1 | A thrown bomb: Ember explosion, applies 3 Burn and leaves the ground burning for 3 s (1 Burn a second to enemies on it) | |
 | I | Short Fuse | Stat | 2 | −10% Bellows Bomb cooldown | −20% |
 | | | | **14** | | |
-| II | **Ballista Turret** | Art · Construct | 1 | A turret for 12 s that fires piercing bolts | |
+| II | **Ballista Turret** | Art · Construct | 1 | A turret for 12 s that fires piercing bolts; each bolt applies 1 Burn | |
 | II | Tinker's Eye | Attr | 2 | +5 DEX | +10 DEX |
 | II | Gearwork | Stat | 4 | +6% construct damage | +24% |
 | II | Hot Coals | Stat | 4 | +6% Ember damage | +24% |
 | II | *Notable:* **Riveted** | Notable | 1 | Constructs have +40% HP | |
 | II | *Notable:* **Bellows** | Notable | 1 | +1 max Burn stack; Burn deals +15% damage | |
-| II | *Notable:* **Master's Mark** | Notable | 1 | +10% to all stats on equipped Epic or better gear | |
+| II | *Notable:* **Firebrand Crew** | Notable | 1 | Every construct hit applies 1 Burn | |
 | | | | **14** | | |
 | III | **Clockwork Hound** | Art · Construct | 1 | A brass hound fights beside Lio for 15 s; its bites apply Burn | |
 | III | Precision Tools | Stat | 5 | +8% construct damage | +40% |
 | III | Quick Assembly | Stat | 4 | −5% construct cooldowns | −20% |
-| III | Sea-glass Sights | Stat | 4 | +3% construct crit chance | +12% |
+| III | Stoked Furnaces | Stat | 4 | Burn deals its damage 6% faster | +24% |
 | III | *Notable:* **Kara's Tip** | Notable | 1 | Constructs explode for 100% of their damage when they expire | |
 | III | *Notable:* **Spare Parts** | Notable | 1 | When a construct is destroyed, Lio heals 5% HP | |
-| III | *Notable:* **Crack Shot** | Notable | 1 | Crossbow bolts that hit Frozen enemies trigger Crack | |
+| III | *Notable:* **Wildfire** | Notable | 1 | When a Burning enemy dies, its Burn stacks spread to every enemy within 2 tiles | |
 | | | | **17** | | |
 
 | Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
 | **Siegewright** | +1 construct limit; constructs +20% damage; **Lio's own bolts −40%** | +7.5% construct damage; rank 5 adds +1 more limit | +2 limit (4 total), +50% construct damage |
-| **Forgemaster** | Gear affixes +10%; forging costs 20% less; hits apply Burn | +3.75% affixes, −7.5% forging cost | +25% affixes, forging costs halved |
+| **Forgemaster** | Lio's and his constructs' hits apply Burn; Burn deals 20% more damage; forging costs 20% less | +10% Burn damage, −7.5% forging cost | +60% Burn damage, forging costs halved |
 
-**Affinity Art (Dwarves, Trusted):** **Forge Golem** (Construct): a small Forge Warden fights for 15 s. *Taught by Kara.*
-**Flick's Pick:** Bellows Bomb → Schematics → Repeater Mechanism → Ballista Turret → Riveted → Gearwork → Clockwork Hound → Precision Tools → Kara's Tip → Siegewright.
+**Affinity Art (Dwarves, Trusted):** **Forge Golem** (Construct): a small Forge Warden fights for 15 s; its slams set the ground burning. *Taught by Kara.*
+**Flick's Pick:** Bellows Bomb → Schematics → Repeater Mechanism → Ballista Turret → Riveted → Firebrand Crew → Clockwork Hound → Precision Tools → Wildfire → Siegewright.
 
 ---
 
@@ -276,6 +297,7 @@ Every class path costs exactly **50 points** to complete and follows the same sh
 | Points per path | Exactly 50 (14 / 14 / 17 / 5) | ✓ all six |
 | Attributes per path | +15 primary (Tier I), +10 secondary (Tier II) | ✓ all six |
 | Arts per path | 3 in the tree + 1 Affinity Art outside it | ✓ all six |
+| One focus per path | Every Art, most notables and at least one Capstone serve the class's focus (table above) | ✓ all six |
 | Notables per path | 6 (3 in Tier II, 3 in Tier III) | ✓ all six |
 | A survival option in Tier I | Every class has Block, Dodge, HP or Defense there | ✓ all six |
 | Capstone drawbacks | Most classes get one "safe" Capstone and one with a real drawback | Knight, Archer, Mage, Artificer: one of each · Breaker: both risky (its identity) · Assassin: both safe (it's already fragile) |

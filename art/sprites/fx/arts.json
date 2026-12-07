@@ -17,19 +17,19 @@
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "the front enemy is stunned 1 s and Dazzled; play light-hit on it"
+   "notes": "the front enemy is stunned 1 s, Dazzled and taunted for 3 s; play light-hit on it"
   },
-  "sweeping-cut": {
-   "title": "Sweeping Cut",
+  "iron-oath": {
+   "title": "Iron Oath",
    "from": "Knight II",
    "weapon": "knight",
-   "hero_action": "attack",
+   "hero_action": "cast",
    "effects": [
-    "sweeping-cut"
+    "iron-oath"
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "hits every enemy in the arc in front; slash-hit on each"
+   "notes": "on the release frame the challenge ring runs out: every enemy within 3 tiles is taunted for 4 s; the shell loops on Lio while the barrier holds (6 s, or until it breaks), then shatters"
   },
   "rally-banner": {
    "title": "Rally Banner",
@@ -39,7 +39,7 @@
    "effects": [],
    "projectiles": [],
    "summon": "rally-banner",
-   "notes": "the banner is planted 1 tile in front of Lio on the release frame: plant, then wave for 8 s, then fade; its aura ring is 2.5 tiles across"
+   "notes": "the banner is planted 1 tile in front of Lio on the release frame: plant, then wave for 8 s, then fade; its aura ring is 2.5 tiles across, and enemies inside it attack the banner"
   },
   "wickhaven-stand": {
    "title": "Wickhaven Stand",
@@ -77,17 +77,17 @@
    "summon": null,
    "notes": "the shockwave starts on the hit frame round Lio; 2 Chill on everything within 2.5 tiles"
   },
-  "war-cry": {
-   "title": "War Cry",
+  "whirlwind": {
+   "title": "Whirlwind",
    "from": "Breaker III",
    "weapon": "heavy",
-   "hero_action": "cast",
+   "hero_action": "attack",
    "effects": [
-    "war-cry"
+    "whirlwind"
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "+25% Attack for 6 s; nearby enemies falter (play their hurt)"
+   "notes": "after his wind-up (attack frames 0-3) Lio spins for 2 s: he holds his swing frame (index 4) and turns a quarter every attack frame (from his aim, clockwise) while the whirlwind loops round him; he can walk at half speed; everything within 1.5 tiles takes a hit every 0.4 s (smash-hit); then frames 5-7 to finish"
   },
   "avalanche-swing": {
    "title": "Avalanche Swing",
@@ -125,17 +125,17 @@
    "summon": null,
    "notes": "play his attack twice, fast (60 ms frames); the flurry plays on the target from his first hit frame"
   },
-  "lantern-smoke": {
-   "title": "Lantern Smoke",
+  "blood-rush": {
+   "title": "Blood Rush",
    "from": "Assassin III",
    "weapon": "daggers",
    "hero_action": "cast",
    "effects": [
-    "lantern-smoke"
+    "blood-rush"
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "the cloud stays where it was cast for 5 s"
+   "notes": "+40% attack speed and +20% damage for 6 s (each kill adds 1 s): the loop stays on him and his attacks play that much faster"
   },
   "pack-hunt": {
    "title": "Pack Hunt",
@@ -173,17 +173,19 @@
    "summon": null,
    "notes": "5 arrows from the bow in a fan, 15 degrees apart"
   },
-  "marking-arrow": {
-   "title": "Marking Arrow",
+  "venom-arrow": {
+   "title": "Venom Arrow",
    "from": "Archer III",
    "weapon": "bow",
    "hero_action": "attack",
-   "effects": [],
+   "effects": [
+    "venom-cloud"
+   ],
    "projectiles": [
-    "marking-arrow"
+    "venom-arrow"
    ],
    "summon": null,
-   "notes": null
+   "notes": "leaves from the bow; where it hits, the venom cloud opens on the ground for 4 s: 3 Venom on the target, then 1 more every 0.5 s on everything inside"
   },
   "starfall-volley": {
    "title": "Starfall Volley",
@@ -199,17 +201,17 @@
    "summon": null,
    "notes": "the circle opens on the target area; silver arrows fall into it for 3 s, about 5 a second"
   },
-  "riptide-lance": {
-   "title": "Riptide Lance",
+  "mending-rain": {
+   "title": "Mending Rain",
    "from": "Mage I",
    "weapon": "staff",
-   "hero_action": "attack",
-   "effects": [],
-   "projectiles": [
-    "riptide-lance"
+   "hero_action": "cast",
+   "effects": [
+    "mending-rain"
    ],
+   "projectiles": [],
    "summon": null,
-   "notes": "leaves from the staff; leaps on to 2 more enemies (chain 3)"
+   "notes": "the cloud gathers over Lio on the release frame and follows him for 6 s: heals 2% max HP a second; enemies within 2 tiles are Soaked"
   },
   "tide-song": {
    "title": "Tide Song",
@@ -221,7 +223,7 @@
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "a pulse every 2 s for 10 s, centred on Lio as he moves"
+   "notes": "a pulse every 2 s for 10 s, centred on Lio as he moves: Soaks everything within 2.5 tiles"
   },
   "frost-nova": {
    "title": "Frost Nova",
@@ -269,7 +271,7 @@
     "ballista-bolt"
    ],
    "summon": "ballista-turret",
-   "notes": "built 1 tile in front of Lio; turns to face its target and fires a ballista-bolt every 1.5 s for 12 s, then breaks"
+   "notes": "built 1 tile in front of Lio; turns to face its target and fires a ballista-bolt every 1.5 s for 12 s (each bolt applies 1 Burn), then breaks"
   },
   "clockwork-hound": {
    "title": "Clockwork Hound",
@@ -337,33 +339,6 @@
    "sheets": [
     "arts/shield-bash-back.png",
     "arts/shield-bash-front.png"
-   ],
-   "frame": [
-    192,
-    160
-   ],
-   "anchor": [
-    96,
-    104
-   ],
-   "frames": 8,
-   "fps": 12,
-   "rows": [
-    "down",
-    "left",
-    "right",
-    "up"
-   ],
-   "place": "hero",
-   "plays": "with the hero action, frame for frame",
-   "segments": null,
-   "notes": null
-  },
-  "sweeping-cut": {
-   "title": "Sweeping Cut",
-   "sheets": [
-    "arts/sweeping-cut-back.png",
-    "arts/sweeping-cut-front.png"
    ],
    "frame": [
     192,
@@ -494,6 +469,41 @@
    "segments": null,
    "notes": null
   },
+  "iron-oath": {
+   "title": "Iron Oath",
+   "sheets": [
+    "arts/iron-oath-back.png",
+    "arts/iron-oath-front.png"
+   ],
+   "frame": [
+    128,
+    112
+   ],
+   "anchor": [
+    64,
+    84
+   ],
+   "frames": 15,
+   "fps": 12,
+   "rows": 1,
+   "place": "hero",
+   "plays": "from hero frame 4",
+   "segments": {
+    "start": [
+     0,
+     5
+    ],
+    "loop": [
+     5,
+     11
+    ],
+    "end": [
+     11,
+     15
+    ]
+   },
+   "notes": "the ring is the taunt (3 tiles); loop the shell while the barrier holds, then the end"
+  },
   "ground-slam": {
    "title": "Ground Slam",
    "sheets": [
@@ -516,27 +526,63 @@
    "segments": null,
    "notes": null
   },
-  "war-cry": {
-   "title": "War Cry",
+  "whirlwind": {
+   "title": "Whirlwind",
    "sheets": [
-    "arts/war-cry-back.png",
-    "arts/war-cry-front.png"
+    "arts/whirlwind-back.png",
+    "arts/whirlwind-front.png"
    ],
    "frame": [
     128,
-    112
+    96
    ],
    "anchor": [
     64,
-    82
+    70
    ],
-   "frames": 8,
+   "frames": 6,
+   "fps": 16,
+   "rows": 1,
+   "place": "hero",
+   "plays": "from hero frame 4",
+   "segments": {
+    "loop": [
+     0,
+     6
+    ]
+   },
+   "notes": "loop while he spins (2 s); the hero turns a quarter every attack frame under it"
+  },
+  "blood-rush": {
+   "title": "Blood Rush",
+   "sheets": [
+    "arts/blood-rush-back.png",
+    "arts/blood-rush-front.png"
+   ],
+   "frame": [
+    112,
+    112
+   ],
+   "anchor": [
+    56,
+    88
+   ],
+   "frames": 10,
    "fps": 12,
    "rows": 1,
    "place": "hero",
    "plays": "from hero frame 4",
-   "segments": null,
-   "notes": null
+   "segments": {
+    "start": [
+     0,
+     4
+    ],
+    "loop": [
+     4,
+     10
+    ]
+   },
+   "notes": "the loop stays on him for the 6 s of the rush"
   },
   "frost-nova": {
    "title": "Frost Nova",
@@ -559,6 +605,41 @@
    "plays": "from hero frame 4",
    "segments": null,
    "notes": null
+  },
+  "mending-rain": {
+   "title": "Mending Rain",
+   "sheets": [
+    "arts/mending-rain-back.png",
+    "arts/mending-rain-front.png"
+   ],
+   "frame": [
+    112,
+    136
+   ],
+   "anchor": [
+    56,
+    112
+   ],
+   "frames": 14,
+   "fps": 12,
+   "rows": 1,
+   "place": "hero",
+   "plays": "from hero frame 4",
+   "segments": {
+    "start": [
+     0,
+     4
+    ],
+    "loop": [
+     4,
+     10
+    ],
+    "end": [
+     10,
+     14
+    ]
+   },
+   "notes": "the cloud follows him: loop for the 6 s of rain, then the end"
   },
   "tide-song": {
    "title": "Tide Song",
@@ -648,41 +729,6 @@
    },
    "notes": "the loop is the aura: keep it on him while it lasts"
   },
-  "lantern-smoke": {
-   "title": "Lantern Smoke",
-   "sheets": [
-    "arts/lantern-smoke-back.png",
-    "arts/lantern-smoke-front.png"
-   ],
-   "frame": [
-    128,
-    96
-   ],
-   "anchor": [
-    64,
-    70
-   ],
-   "frames": 16,
-   "fps": 12,
-   "rows": 1,
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "segments": {
-    "start": [
-     0,
-     5
-    ],
-    "loop": [
-     5,
-     11
-    ],
-    "end": [
-     11,
-     16
-    ]
-   },
-   "notes": "loop for 5 s"
-  },
   "starfall-zone": {
    "title": "Starfall circle",
    "sheets": [
@@ -708,6 +754,40 @@
     ]
    },
    "notes": "on the ground where the arrows fall, while they fall"
+  },
+  "venom-cloud": {
+   "title": "Venom cloud",
+   "sheets": [
+    "arts/venom-cloud.png"
+   ],
+   "frame": [
+    96,
+    72
+   ],
+   "anchor": [
+    48,
+    48
+   ],
+   "frames": 12,
+   "fps": 12,
+   "rows": 1,
+   "place": "target-ground",
+   "plays": null,
+   "segments": {
+    "start": [
+     0,
+     3
+    ],
+    "loop": [
+     3,
+     9
+    ],
+    "end": [
+     9,
+     12
+    ]
+   },
+   "notes": "on the ground where the Venom Arrow hit: loop for 4 s, then the end"
   },
   "great-wave": {
    "title": "Great Wave",

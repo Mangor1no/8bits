@@ -70,11 +70,11 @@ Lio uses the classic six attributes, with their standard names and three-letter 
 | Bow (Archer) | DEX; WIS adds crit chance |
 | Staff (Mage) | WIS (basic attacks are light bolts) |
 | Crossbow (Artificer) | DEX; **constructs** scale with INT |
-| **Weapon Arts** (Shield Bash, Cleave, Volley, Flare Slash, Dawnbreaker Cut...) | The weapon's attribute |
-| **Spell Arts** (Riptide Lance, Frost Nova, Marking Arrow, Starfall Volley, Great Wave...) | WIS |
-| **Aura Arts** (Rally Banner, War Cry, Tide Song, Wickhaven Stand, Beacon) | CHA (strength of the effect) |
+| **Weapon Arts** (Shield Bash, Cleave, Whirlwind, Volley, Venom Arrow, Flare Slash, Dawnbreaker Cut...) | The weapon's attribute |
+| **Spell Arts** (Mending Rain, Frost Nova, Starfall Volley, Great Wave...) | WIS; their healing too |
+| **Aura Arts** (Iron Oath, Rally Banner, Blood Rush, Tide Song, Wickhaven Stand, Beacon) | CHA (strength of the effect) |
 | **Construct Arts** (Bellows Bomb, Ballista Turret, Clockwork Hound, Forge Golem) | INT |
-| Ailments (Burn, Rend, Chill...) | Damage from the Art that applied them; effect from WIS |
+| Ailments (Burn, Rend, Venom, Chill...) | Damage from the Art that applied them; effect from WIS |
 
 Every Light Art is tagged **Weapon**, **Spell**, **Aura** or **Construct** in its tooltip.
 
@@ -213,12 +213,12 @@ The **weapon** decides which class is active in battle. Lio carries the weapons 
 
 | Class | Weapon | Primary / secondary | Role | Element | Major race | Minor race | Mentor |
 |---|---|---|---|---|---|---|---|
-| **Knight** | Sword and shield | CHA / STR | Balanced tank: Block, Resolve, steady damage | Light | **Humans** | Dwarves | Wren (and Captain Rusk) |
-| **Breaker** *(heavy hitter)* | Two-handed axe or maul | STR / CON | Slow, huge hits; stronger when hurt | Frost | **Orcs** | Beastkin (bear-folk) | Thorga |
-| **Assassin** | Twin daggers | DEX / INT | Fast, dodgy; bleeds and executes | Wild | **Beastkin** (fox- and wolf-folk) | Elves | Chief Ashfang |
-| **Archer** | Bow | DEX / WIS | Ranged crits, multi-shot | Star | **Elves** | Humans (Aurel longbows) | Captain Rusk, then Ithiel |
-| **Mage** | Staff | WIS / CHA | Light Arts caster: area, cooldowns, reactions | Tide (+ Frost) | **Merfolk** | Orcs (frost shamans) | Teacher Maris and Coralie |
-| **Artificer** | Crossbow + contraptions | INT / DEX | Turrets, bombs and constructs fight with Lio | Ember | **Dwarves** | Merfolk (sea-glass and brass) | Kara |
+| **Knight** | Sword and shield | CHA / STR | **Tank**: taunts, Block, barriers, Resolve | Light | **Humans** | Dwarves | Wren (and Captain Rusk) |
+| **Breaker** *(heavy hitter)* | Two-handed axe or maul | STR / CON | **Cleave and area**: huge swings that hit whole crowds; stronger when hurt | Frost | **Orcs** | Beastkin (bear-folk) | Thorga |
+| **Assassin** | Twin daggers | DEX / INT | **Attack speed and damage**: fast hits, crits, bleeds, executes | Wild | **Beastkin** (fox- and wolf-folk) | Elves | Chief Ashfang |
+| **Archer** | Bow | DEX / WIS | **Projectile effects and poison**: pierce, fan, ricochet, split; Venom | Star | **Elves** | Humans (Aurel longbows) | Captain Rusk, then Ithiel |
+| **Mage** | Staff | WIS / CHA | **Area spells and healing**: novas, pulses, waves; healing rain and song | Tide (+ Frost) | **Merfolk** | Orcs (frost shamans) | Teacher Maris and Coralie |
+| **Artificer** | Crossbow + contraptions | INT / DEX | **Burning and minions**: bombs and Burn; turrets, a hound and a golem fight with Lio | Ember | **Dwarves** | Merfolk (sea-glass and brass) | Kara |
 
 Each race is the **major** race of one class and the **minor** race of another, so every race matters to exactly two classes.
 
@@ -227,12 +227,12 @@ Each class changes Lio's battle stance and attack animation, and his overworld s
 
 | Class | Battle look |
 |---|---|
-| Knight | Shield forward, short sword chops; Block flashes gold |
-| Breaker | Two-handed overhead swings, ground cracks with frost |
-| Assassin | Low stance, dashes through enemies, orange bleed slashes |
-| Archer | Stands back, fires silver arrows, crits leave star sparkles |
-| Mage | Staff raised, water and frost spells, Tide Song rings |
-| Artificer | Crossbow bolts, a turret and a clockwork hound beside him, ember bombs |
+| Knight | Shield forward, short sword chops; Block flashes gold; a red-gold challenge ring and a shell of light |
+| Breaker | Two-handed overhead swings, ground cracks with frost, the frost whirlwind |
+| Assassin | Low stance, dashes through enemies, orange bleed slashes; red flames when the rush is on |
+| Archer | Stands back, fires silver arrows, crits leave star sparkles; green venom clouds |
+| Mage | Staff raised, water and frost spells, Tide Song rings, a rain cloud that heals |
+| Artificer | Crossbow bolts, a turret and a clockwork hound beside him, ember bombs, burning ground |
 
 ---
 
@@ -310,12 +310,12 @@ The Capstone choice means even the same two classes can play differently on anot
 
 | Class | Arts (I / II / III) | Key notables | Capstone A | Capstone B |
 |---|---|---|---|---|
-| **Knight** | Shield Bash · Sweeping Cut · Rally Banner (aura: +Defense) | *Guard Drill* (+Block), *Hold the Line* (Block heals 2% HP), *Second Wind* (Resolve revives at full HP) | **Bulwark**: −25% damage taken, blocks reflect damage; −15% attack speed | **Lantern Knight**: hits add Light damage, Resolve revives with a blast of light |
-| **Breaker** | Cleave · Ground Slam (Frost, Chill) · War Cry | *Heavy Hand* (every hit stuns briefly), *Not Today* (survive a lethal hit once per battle), *Seventy Winters* (+Freeze duration) | **Unstoppable**: hits deal 80% more damage and always stun; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
-| **Assassin** | Fox Step (dash through) · Rend Flurry · Lantern Smoke (Dazzle, +Dodge) | *Thick Fur* (+Dodge), *Scent of Blood* (+Rend damage), *Low Stance* (+crit after dodging) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
-| **Archer** | Piercing Shot · Volley · Marking Arrow | *Silver Fletching*, *Never Miss*, *Light Quiver* | **Sharpshooter** | **Windrunner** |
-| **Mage** | Riptide Lance · Tide Song (aura, Soak) · Frost Nova | *Undertow* (+damage to Soaked), *Off-Key Chorus* (multi-hit refunds cooldown), *Sea Glass* (+1 Lens socket) | **Tidecaller**: Light Arts deal 100% more damage; basic attacks deal none | **Elementalist**: reactions deal +60%; each element cast boosts the next different one by 20% |
-| **Artificer** | Bellows Bomb (Ember area) · Ballista Turret · Clockwork Hound | *Riveted* (constructs +HP), *Bellows* (+Burn), *Master's Mark* (+stats on Epic+ gear) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: gear affixes +25%; forging costs halved; hits apply Burn |
+| **Knight** (tank) | Shield Bash (taunt) · Iron Oath (taunt ring, barrier) · Rally Banner (draws attacks) | *Guard Drill* (+Block), *Hold the Line* (Block heals 2% HP), *Bring It* (less damage per attacker) | **Bulwark**: −25% damage taken, blocks reflect damage; −15% attack speed | **Lantern Knight**: hits add Light damage, taunted enemies take more, Resolve revives with a blast of light |
+| **Breaker** (cleave, area) | Cleave · Ground Slam (Frost, Chill) · Whirlwind (spin) | *Sweeping Blows* (basic attacks hit all round), *Not Today* (survive a lethal hit once per battle), *Eye of the Storm* (Whirlwind pulls enemies in) | **Unstoppable**: hits deal 80% more damage, stun and splash; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
+| **Assassin** (speed, damage) | Fox Step (dash through) · Rend Flurry · Blood Rush (+40% attack speed) | *Frenzy* (hits stack attack speed), *Scent of Blood* (+Rend damage), *Pack Instinct* (+attack speed per pet) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
+| **Archer** (projectiles, poison) | Piercing Shot (Venom) · Volley · Venom Arrow (venom cloud) | *Ricochet* (arrows bounce), *Split Shaft* (arrows split), *Silver Fletching* (crits Mark) | **Blightbow**: every arrow applies Venom; Venom stacks to 12 | **Windrunner**: +50% attack speed, arrows chain; −20% crit damage |
+| **Mage** (area, healing) | Mending Rain (heals, Soaks) · Tide Song (pulses heal and Soak) · Frost Nova | *Undertow* (+damage to Soaked), *Spring Tide* (overhealing becomes a barrier), *Healing Current* (spells heal per enemy hit) | **Tidecaller**: Light Arts deal 100% more damage; basic attacks deal none | **Tidemother**: +70% healing, pets healed too; overhealing bursts as Tide damage |
+| **Artificer** (burning, minions) | Bellows Bomb (Burn, burning ground) · Ballista Turret · Clockwork Hound | *Riveted* (constructs +HP), *Firebrand Crew* (constructs' hits Burn), *Wildfire* (Burn spreads on death) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: every hit Burns, +60% Burn damage, forging costs halved |
 
 ---
 
@@ -417,6 +417,12 @@ What each Art looks like on screen (the hero's cast, the swings, novas, auras an
 | **Ember** | Dwarves | Ember red | **Burn**: stacks to 10 |
 | **Star** | Elves | Silver | **Mark**: next crit +100% crit damage |
 
+**Venom** is the one ailment with no element. The Archer brings it (Piercing Shot, Venom Arrow, *Tipped Arrows*, *Blightbow*), and a few items do. It is poison green on the enemy (bubbles and drips).
+
+| Ailment | Color | Effect |
+|---|---|---|
+| **Venom** | Poison green | Poison damage over time, stacks to 8 (each stack adds damage, every stack refreshes on a new one); a Venomed enemy **heals 50% less**. Weaknesses and resistances don't touch it, and Element Glass doesn't convert it. |
+
 ### Reactions
 | Reaction | Trigger | Effect |
 |---|---|---|
@@ -425,8 +431,9 @@ What each Art looks like on screen (the hero's cast, the swings, novas, auras an
 | **Steam** | Ember + Soak | Area cloud that Dazzles |
 | **Hunt** | Wild hits a Marked enemy | Rend can crit |
 | **Prism** | 3+ elements on one enemy within 5 s | +25% damage taken for 5 s |
+| **Blight** | Ember hits an enemy with 5+ Venom | The venom catches fire: all its remaining damage at once, to that enemy and every enemy within 1 tile |
 
-Dual-class builds are how most players reach reactions: a Mage/Artificer gets Floe and Crack; an Assassin/Archer gets Hunt.
+Dual-class builds are how most players reach reactions: a Mage/Artificer gets Floe and Crack; an Assassin/Archer gets Hunt; an Archer/Artificer gets Blight.
 
 **Boss weaknesses:** each boss shows one weak (+30%) and one resisted (−30%) element. The weakness is always one the player can already use.
 
@@ -465,7 +472,7 @@ Race gear rules stay as in [`races-gear-trust.md`](races-gear-trust.md); every i
 Each save has **two class loadouts** (one per path: weapon, gear, Arts, Lenses, pets) and one of them is the **Vigil loadout**, which fights the idle Vigil in the background and offline. A common pattern: explore with one class, let the other farm the Vigil.
 
 ### Uniques (Storied items)
-Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Marking Arrow fires twice). The full list, plus slots, weapon types, armor weights, rarity, affixes, drop sources and upgrading: [`items.md`](items.md).
+Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Venom Arrow fires twice). The full list, plus slots, weapon types, armor weights, rarity, affixes, drop sources and upgrading: [`items.md`](items.md).
 
 ---
 
@@ -473,12 +480,12 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 
 | Save | First path → Second path | Capstones | Title | Plays like |
 |---|---|---|---|---|
-| **The Paladin** | Knight → Mage | Lantern Knight + Elementalist | Paladin | Shield, light blasts, healing Arts. Safe, good first run. |
-| **The Stalker** | Assassin → Archer | Hunter + Sharpshooter | Stalker | Marks and bleeds; enemies melt. Fragile until the elves join. |
+| **The Paladin** | Knight → Mage | Bulwark + Tidemother | Paladin | Taunts everything, then out-heals it: shield, healing rain, light. Safe, good first run. |
+| **The Stalker** | Assassin → Archer | Hunter + Blightbow | Stalker | Bleeds, venom and Marks; enemies melt. Fragile until the elves join. |
 | **The Juggernaut** | Breaker → Knight | Unstoppable + Bulwark | Juggernaut | Aldric's build: slow, unkillable, giant hits. |
 | **The Runesmith** | Artificer → Mage | Siegewright + Tidecaller | Runesmith | A small army of constructs casting spells. Lio barely swings. |
 | **The Reaver** | Breaker → Assassin | Last Stand + Bladedancer | Reaver | Lives on low HP, dodges, counters. High risk. |
-| **The Starweaver** | Mage → Archer | Elementalist + Windrunner | Starweaver | Arrows and waves trading Soak and Mark; reaction engine. |
+| **The Starweaver** | Mage → Archer | Tidecaller + Windrunner | Starweaver | Chaining arrows and waves trading Soak and Mark; reaction engine. |
 
 **Balance targets**
 - Every **single class** must be able to finish the story on its own (the second path only opens in Arc 4).
@@ -511,7 +518,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 │        │                         │
 │   [ Keen Eye 3/5 ✎ ]──[ Never ]  │
 │        │                         │
-│   [ CAPSTONE: Sharpshooter | Wind ]│
+│   [ CAPSTONE: Blightbow | Wind ] │
 ├──────────────────────────────────┤
 │ Elf Trust: Trusted → Starfall    │
 │ Volley ready to learn (Ithiel)   │

@@ -143,10 +143,10 @@
    "impact": "pierce-hit",
    "notes": "passes through every enemy in a line"
   },
-  "marking-arrow": {
-   "title": "Marking Arrow",
+  "venom-arrow": {
+   "title": "Venom Arrow",
    "used_by": "Archer Art III",
-   "sheet": "projectiles/marking-arrow.png",
+   "sheet": "projectiles/venom-arrow.png",
    "frame": [
     40,
     40
@@ -160,8 +160,8 @@
    "pierce": false,
    "chain": null,
    "lob_height_tiles": null,
-   "impact": "mark-hit",
-   "notes": "the impact leaves the Mark star over the enemy"
+   "impact": "venom-hit",
+   "notes": "where it hits, the venom cloud opens on the ground (arts.json: venom-cloud)"
   },
   "volley-arrow": {
    "title": "Volley arrow",
@@ -202,26 +202,6 @@
    "lob_height_tiles": null,
    "impact": "starfall-hit",
    "notes": "falls straight down from the sky; every crit spawns another"
-  },
-  "riptide-lance": {
-   "title": "Riptide Lance",
-   "used_by": "Mage Art I",
-   "sheet": "projectiles/riptide-lance.png",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 4,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 9,
-   "speed": 11,
-   "pierce": false,
-   "chain": 3,
-   "lob_height_tiles": null,
-   "impact": "riptide-hit",
-   "notes": "Tide: Soaks what it hits, then leaps from that hit to the nearest enemy not yet hit (within 4 tiles), up to 3 enemies in all"
   },
   "bellows-bomb": {
    "title": "Bellows Bomb",
@@ -339,13 +319,13 @@
    "frames": 5,
    "fps": 14
   },
-  "mark-hit": {
-   "sheet": "impacts/mark-hit.png",
+  "venom-hit": {
+   "sheet": "impacts/venom-hit.png",
    "frame": [
-    32,
-    32
+    40,
+    40
    ],
-   "frames": 6,
+   "frames": 7,
    "fps": 14
   },
   "arrow-stuck": {

@@ -50,7 +50,7 @@ Every class follows the same pattern, so players always know where to look.
 | # | Set | Races | Pieces | 2 pieces | Full set (4 pieces) |
 |---|---|---|---|---|---|
 | 1 | **Squire's Kit** *Briarfield training gear. Smells of hay.* | Human | H A G B | +10% Block chance | **Shield Bash** cools down 50% faster; each Bash gives +5% damage for the rest of the battle (max 10) |
-| 2 | **Wickhaven Watch** *Polished for parades, dented for real.* | Human | W A R Am | +15% Defense | Blocks build **Guard** (max 20). At 20, the next **Sweeping Cut** spends it all: +25% damage per Guard |
+| 2 | **Wickhaven Watch** *Polished for parades, dented for real.* | Human | W A R Am | +15% Defense | Blocks build **Guard** (max 20). At 20, the next **Iron Oath** spends it all: +5% barrier per Guard, and it taunts for 2 s longer |
 | 3 | **Deepforge Bulwark** *Rivets you could hang a door on.* | Dwarf | H A B Am | Block stops 70% of a hit instead of 60% | Blocked damage is **reflected as Ember damage** and Burns the attacker. Leans **Bulwark**. |
 | 4 | **Old Guard of the Long Night** *They held the gate while he went on alone.* | Human | W H A C | Resolve revives with +20% HP | Each Resolve used gives **+25% damage and +25% Block** for the rest of the battle (stacks) |
 | 5 | **Hearth Banner** *Stitched by four hands.* | Human ×2, Dwarf ×2 | G B Am C | Aura Arts +20% effect | **Rally Banner lasts the whole battle** and enemies near it falter twice as often |
@@ -65,7 +65,7 @@ Every class follows the same pattern, so players always know where to look.
 | 2 | **Cairnbreaker** *One stone for every pass crossed.* | Orc | W A G Am | +20% Frost damage | **Ground Slam Freezes** at once; Frozen enemies that die shatter and Chill everything nearby |
 | 3 | **Wolfpelt Berserker** *Still smells of the hunt.* | Beastkin | H A B R | +10% life steal below 50% HP | Every 10% HP missing gives **+8% attack speed and +3% life steal**. Leans **Last Stand**. |
 | 4 | **Long Night Vanguard** *The first line. The first to fall.* | Human | W H A B | +20% damage to bosses | Stunned enemies take **double damage from Cleave**, and Cleave always stuns. Leans **Unstoppable**. |
-| 5 | **Frost Banner** *Carried home at last.* | Orc ×2, Beastkin ×2 | G B Am C | War Cry lasts 50% longer | **War Cry Freezes every enemy for 2 s**; while it lasts, Frozen enemies take +40% damage |
+| 5 | **Frost Banner** *Carried home at last.* | Orc ×2, Beastkin ×2 | G B Am C | Whirlwind lasts 50% longer | **Whirlwind Freezes every enemy it hits for 2 s**; while it spins, Frozen enemies take +40% damage |
 | 6 | **Avalanche** *The mountain moves when you do.* | Orc, Beastkin, Dwarf, Human | W R Am C | +25% area of effect | **Avalanche Swing casts itself every 8 s**; each cast adds +10% damage to the next (max 5) |
 
 ## Assassin
@@ -86,7 +86,7 @@ Every class follows the same pattern, so players always know where to look.
 | # | Set | Races | Pieces | 2 pieces | Full set (4 pieces) |
 |---|---|---|---|---|---|
 | 1 | **Hunter's Kit** *Rabbit stew, every night.* | Human | H A G B | +8% attack speed | **Volley fires 8 arrows** |
-| 2 | **Starleaf Watch** *They've watched the same tree for 400 years.* | Elf | W H R Am | +20% crit damage to Marked enemies | **Marks never expire**; a Marked enemy that dies passes its Mark to 2 more. Leans **Sharpshooter**. |
+| 2 | **Starleaf Watch** *They've watched the same tree for 400 years.* | Elf | W H R Am | +20% crit damage to Marked enemies | **Marks never expire**; a Marked enemy that dies passes its Mark to 2 more. |
 | 3 | **Wickhaven Rooftop** *Rusk's lads, on the chimneys.* | Human | A G B C | +20% damage to the back of a wave | While no enemy has reached Lio: **+40% damage and +15% attack speed** |
 | 4 | **Long Night Lamplighters** *They lit the roads so others could walk them.* | Human | H A B Am | +15% Star damage | Every crit stores a **star** (max 10). At 10, his next Light Art also fires all ten as sure crits |
 | 5 | **Silver Choir** *Bowstrings tuned to one chord.* | Elf ×2, Human ×2 | W G R C | Starfall Volley +30% arrows | **Starfall Volley casts itself every 10 s**, and its crits Mark |
@@ -97,12 +97,12 @@ Every class follows the same pattern, so players always know where to look.
 
 | # | Set | Races | Pieces | 2 pieces | Full set (4 pieces) |
 |---|---|---|---|---|---|
-| 1 | **Apprentice's Robes** *Chalk on the sleeves.* | Human | H A G B | −8% cooldowns | **Riptide Lance chains 3 more times** |
+| 1 | **Apprentice's Robes** *Chalk on the sleeves.* | Human | H A G B | −8% cooldowns | **Mending Rain also rains on every enemy within 3 tiles: 1 Chill a second** |
 | 2 | **Tidecaller Court** *Worn at court. Ruined at sea.* | Merfolk | W H Am C | +20% Tide damage | **Soak stacks 3 times**; each stack: +15% Spell Art damage taken |
 | 3 | **Frostpeak Shaman** *Bone beads that click in the cold.* | Orc | A G B R | Frost Nova applies 5 Chill | **Frozen enemies stay Frozen while Soaked**; Frost Nova recasts when a Frozen enemy dies (once every 4 s) |
 | 4 | **Long Night Choir** *They sang so the dark would know someone was awake.* | Human | H R Am C | Tide Song lasts 50% longer | **Tide Song never ends**; every pulse heals Lio 1% |
 | 5 | **Coral Crown** *Too big for Coralie. She'll grow.* | Merfolk ×2, Orc ×2 | W A G Am | Lenses +15% effect | **Great Wave** casts at the start of each battle and every 20 s; Arts cast during it double-cast. Leans **Tidecaller**. |
-| 6 | **Prism Regalia** *All six colors, one robe.* | Merfolk, Orc, Elf, Dwarf | W A B C | +20% reaction damage | Each reaction gives a **Prism stack** (+5% element damage, max 10). At 10, the next reaction triggers **every** reaction. Leans **Elementalist**. |
+| 6 | **Prism Regalia** *All six colors, one robe.* | Merfolk, Orc, Elf, Dwarf | W A B C | +20% reaction damage | Each reaction gives a **Prism stack** (+5% element damage, max 10). At 10, the next reaction triggers **every** reaction. |
 
 ## Artificer
 > Constructs, Burn, explosions, the crossbow. Major race Dwarves, minor Merfolk.
