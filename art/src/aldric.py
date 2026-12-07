@@ -31,7 +31,7 @@ def greatsword(ch, c, view, ox, oy, p):
         # stretched (a line crossing it would kink), even when he bobs.
         bx, by = ox + 16, oy + 16
         cells = {}
-        for k in range(10):
+        for k in range(9):                       # the tip and its outline stay above the knee
             cells[(bx - k, by + k)] = S
             cells[(bx - k + 1, by + k)] = s
         c.part(cells)                            # the hilt is drawn over his hair: sword_hilt()
@@ -39,7 +39,7 @@ def greatsword(ch, c, view, ox, oy, p):
         # the same sword seen from the side: slung at a slant behind his back, the tip toward the
         # back of his legs (the hilt is drawn over his hair: sword_hilt())
         cells = {}
-        for k in range(9):
+        for k in range(8):                       # the tip and its outline stay above the knee
             x, y = ox + 6 - (k + 1) // 2, oy + 17 + k
             cells[(x, y)] = S
             cells[(x + 1, y)] = s
