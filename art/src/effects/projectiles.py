@@ -20,7 +20,6 @@ from PIL import Image
 from hero import figure
 from lib import pixellab
 from hero.figure import OUT
-from hero.armory import GOLD, EMBER
 
 # ---------------------------------------------------------------------------
 # Pixel tools
@@ -175,7 +174,6 @@ FROST = ('#FFFFFF', '#DFF4FF', '#7FC8E8', '#3FA7A0')
 SHADOW = ('#FF8A3D', '#B07CE8', '#6A3CA8', '#2A1F3D', '#140E20')
 FLARE = ('#FFFFFF', '#FFF6C8', '#FFE070', '#E8B848', '#A87A24')
 IRON = ('#8A8A9A', '#5A5A6A', '#3A3A48')
-VENOM = ('#F4FFD0', '#C8F060', '#7CC83A', '#3E8A2E', '#1E4A22')    # Venom (no element), light -> dark
 
 
 # ---------------------------------------------------------------------------
@@ -264,19 +262,6 @@ COMET_DEG = 66.0                                        # it comes down steeply 
 
 
 # --- Clockwork Mines (Artificer III): a mine tossed in a lob, tumbling ----------------------
-MINE = ('#FFE9A0', '#E8B848', '#B8862C', '#7A5420')    # brass, light -> dark
-
-
-def mine_body(cells, o, spin, light):
-    """A small brass mine: a domed disc on an iron rim, three spikes, a lamp on top."""
-    disc(cells, o, 4.2, IRON[2])
-    disc(cells, (o[0], o[1] - 0.6), 3.4, MINE[2])
-    disc(cells, (o[0] - 0.6, o[1] - 1.2), 2.2, MINE[1])
-    cells[px((o[0] - 1.2, o[1] - 2))] = MINE[0]
-    for k in range(3):                                  # spikes round the rim
-        a = spin + k * 2 * math.pi / 3
-        cells[px((o[0] + 5.2 * math.cos(a), o[1] + 4.2 * math.sin(a)))] = IRON[0]
-    cells[px((o[0], o[1] - 3))] = light
 
 
 HEARTH = ('#FFFFFF', '#FFF0C8', '#FFC870', '#FF9A3A', '#D8602A')

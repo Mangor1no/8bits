@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "venom-cloud-loop 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 1.png",
+   "frame": {
+    "x": 71,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 2.png",
+   "frame": {
+    "x": 142,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 3.png",
+   "frame": {
+    "x": 213,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 4.png",
+   "frame": {
+    "x": 0,
+    "y": 42,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 5.png",
+   "frame": {
+    "x": 71,
+    "y": 42,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 6.png",
+   "frame": {
+    "x": 142,
+    "y": 42,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 7.png",
+   "frame": {
+    "x": 213,
+    "y": 42,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 8.png",
+   "frame": {
+    "x": 0,
+    "y": 84,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 9.png",
+   "frame": {
+    "x": 71,
+    "y": 84,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 10.png",
+   "frame": {
+    "x": 142,
+    "y": 84,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-loop 11.png",
+   "frame": {
+    "x": 213,
+    "y": 84,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "venom-cloud-loop.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 284,
+   "h": 126
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 34,
+   "y": 25
+  },
+  "frameTags": [
+   {
+    "name": "venom-cloud-loop",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

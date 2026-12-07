@@ -1,0 +1,105 @@
+{
+ "frames": [
+  {
+   "filename": "venom-cloud-end 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-end 1.png",
+   "frame": {
+    "x": 71,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  },
+  {
+   "filename": "venom-cloud-end 2.png",
+   "frame": {
+    "x": 0,
+    "y": 42,
+    "w": 71,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 42
+   },
+   "pivot": {
+    "x": 0.4788732394366197,
+    "y": 0.5952380952380952
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "venom-cloud-end.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 142,
+   "h": 84
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 34,
+   "y": 25
+  },
+  "frameTags": [
+   {
+    "name": "venom-cloud-end",
+    "from": 0,
+    "to": 2,
+    "direction": "forward"
+   }
+  ]
+ }
+}

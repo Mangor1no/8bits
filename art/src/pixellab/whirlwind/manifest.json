@@ -1,0 +1,94 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "whirlwind",
+ "fps": 16,
+ "frame_ms": 63,
+ "frames": 6,
+ "loop": true,
+ "canvas": {
+  "w": 128,
+  "h": 96
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 64,
+  "y": 70
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 6,
+   "frame": {
+    "w": 59,
+    "h": 53
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 6,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -29,
+    "y": -43
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 6,
+   "frame": {
+    "w": 59,
+    "h": 53
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 6,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -29,
+    "y": -43
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 6,
+   "frame": {
+    "w": 58,
+    "h": 44
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 6,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -29,
+    "y": -34
+   }
+  }
+ ]
+}

@@ -338,7 +338,7 @@ function artPlan(art, weapon, dir) {
   }
   if (art.name === 'rend-flurry') {
     plan.hits = [];
-    for (let k = 0; k < 6; k++) plan.hits.push([T(4) + k * 100, null]);
+    for (const k of [2, 6, 8]) plan.hits.push([T(4) + k * 50, null]);   // the three cuts' spark pops
     plan.rend = T(4);
   }
   if (art.name === 'fox-step') { plan.slide = 64; plan.under.push('fox-step'); plan.hits.push([T(3), imp]); }

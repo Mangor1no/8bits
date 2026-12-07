@@ -583,7 +583,7 @@
     56,
     88
    ],
-   "frames": 10,
+   "frames": 12,
    "fps": 12,
    "rows": 1,
    "place": "hero",
@@ -596,7 +596,7 @@
     ],
     "loop": [
      4,
-     10
+     12
     ]
    },
    "notes": "the loop stays on him for the 6 s of the rush"
@@ -683,7 +683,7 @@
     38
    ],
    "frames": 6,
-   "fps": 12,
+   "fps": 10,
    "rows": 1,
    "place": "target-ground",
    "plays": null,
@@ -709,8 +709,8 @@
     48,
     48
    ],
-   "frames": 12,
-   "fps": 12,
+   "frames": 18,
+   "fps": 10,
    "rows": 1,
    "place": "target-ground",
    "plays": null,
@@ -722,11 +722,11 @@
     ],
     "loop": [
      3,
-     9
+     15
     ],
     "end": [
-     9,
-     12
+     15,
+     18
     ]
    },
    "notes": "on the ground where the Venom Arrow hit: loop for 4 s, then the end"
@@ -875,7 +875,7 @@
    "plays": null,
    "starts": null,
    "segments": null,
-   "notes": "over the target: six cuts, two frames each"
+   "notes": "over the target: three quick cuts, each with a spark pop"
   },
   "fox-step": {
    "title": "Fox Step streak",
