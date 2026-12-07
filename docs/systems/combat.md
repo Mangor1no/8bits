@@ -75,6 +75,25 @@ The weapon still decides the active class ([`hero-builds.md`](hero-builds.md#3-t
 - **Melee hits everything in the arc** on the hit frame; a target that leaves the arc before it is missed.
 - **Attack speed** shortens the whole 8-frame attack (the frames play faster), so a faster build visibly swings faster.
 
+### Rank power: every rank hits harder, and looks it
+
+Lio's **rank** (Wick → Keeper, [`progression.md`](progression.md)) is the story's measure of how bright his light has grown, so his attacks carry it. The class's own attack stays the same (the sword's arc, the axe's frost crack, the arrow); each rank wraps it in its own light, the colours of its outfit and aura ([`main-cast.md`](../characters/main-cast.md)), and every rank adds something to the one before:
+
+| Rank | On the swing or the shot | On the projectile | On the hit | Hit-stop · shake · numbers |
+|---|---|---|---|---|
+| Wick | The plain attack | — | The impact alone | 0 ms · 0 · ×1 |
+| Spark | A faint warm edge, hearth-orange sparks | A short warm streak | A few sparks | 20 ms · 0 · ×1 |
+| Flame | A warm glow round the arc, more sparks | A glowing head, a longer streak | A ring of warm light | 30 ms · 1 px · ×1.05 |
+| Blaze | An orange glow, embers rising | A wide ember trail | A flash, the ring, embers rising | 40 ms · 1 px · ×1.1 |
+| Torch | A double glow, flame tongues licking up | A trail of fire | A crown of flame round the ring | 50 ms · 2 px · ×1.15 |
+| *Flickering* | Violet light and ember shards that flicker on and off | A violet trail that keeps cutting out, sparking lightning | Violet lightning forking out, ember shards | 50 ms · 2 px · ×1.15 |
+| Beacon | Gold light, the arc's core burns white, rays | A gold trail between two rays of light | Rays and light pillars rising | 60 ms · 2 px · ×1.2 |
+| Keeper | White light with motes in all six Beacon colours | A white trail shedding six-colour sparkles | A six-point star in the six colours, rays, pillars | 70 ms · 3 px · ×1.25 |
+
+Flickering is not weaker, it is *unstable*: the same strength as Torch, but the light keeps failing, like his aura. **Hit-stop** (the frames freeze for a moment on the hit frame), **screen shake** and the **damage-number size** grow with rank too; the numbers above are starting points for the feel pass. The rank's look is cosmetic: the damage itself comes from the build.
+
+Art: three layers on top of the class's own sheets (rank power is never baked into them, so any weapon goes with any rank): a **melee / release overlay** per weapon and rank over the attack, a **trail** under each projectile the hero shoots, and a **hit overlay** over the impact or melee hit ([`art/README.md`](../../art/README.md), `rank-power.json`).
+
 ---
 
 ## 3. Auto-attack (VIP)
@@ -172,6 +191,7 @@ What real-time combat needs on top of what is already drawn ([`art/README.md`](.
 | **Hero, basic attacks** | Every class stance: idle, run, attack, run attack, hurt, death, 4 directions; frost cracks, slash arcs; the bow's loose, the crossbow's muzzle sparks and the staff's gather-and-release on the frame the shot leaves (`sprites/hero/projectile-spawns.json` says where and which way) | The **lantern swing** (no class weapon) |
 | **Hero, Light Arts** | — | A cast pose per class and the effect of every Art: 3 class Arts × 6 classes, 6 Affinity Arts, 3 Story Arts (Flare Slash in its five weapon shapes, Dawnbreaker Cut, Beacon) |
 | **Projectiles** | Every one as its own sprite (`sprites/fx/`, built by `fx.py`): arrow, crossbow bolt, the Mage's light bolt, the enemy shadow bolt, Flare arrow and Flare bolt, Piercing Shot, Marking Arrow, Volley and Starfall arrows, Riptide Lance, Bellows Bomb (a lob), Ballista bolt. Each has a flight loop in 16 directions (or one, if it only flies one way) and its own impact; speeds, piercing and lob height in `projectiles.json` | Light Art projectiles still to come with their Arts (Ithiel's and the other companions' spells too) |
+| **Rank power** | Every rank's overlay over every weapon's attack, its projectile trail and its hit (§2) | Over the Light Arts when they are drawn |
 | **Impacts** | One per projectile (above) | A hit spark per element (Light, Wild, Tide, Frost, Ember, Star) and a plain one for melee; a crit burst |
 | **Ailments and reactions** | — | Small loops on the enemy for Chill, Freeze, Burn, Soak, Rend, Dazzle, Mark; bursts for Crack, Floe, Steam, Hunt, Prism |
 | **Telegraphs** | — | Red ground circle, line and cone (filling up as the attack comes) |

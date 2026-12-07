@@ -1,0 +1,85 @@
+{
+ "about": "The hero's attacks get stronger with rank. Wick has no layers; from Spark up draw: the melee/release overlay (sprites/hero/power/<weapon>-<rank>.png, the hero grid) over weapon front; the trail under every projectile the hero shoots, its centre on the projectile's head (projectile centre + lead along the flight); the hit overlay over the impact or a melee hit.",
+ "trail": {
+  "frame": [
+   64,
+   64
+  ],
+  "frames": 4,
+  "fps": 12,
+  "rows": 16,
+  "directions": "as the projectile sheets: 22.5 degree steps from east, clockwise"
+ },
+ "hit": {
+  "frame": [
+   64,
+   64
+  ],
+  "frames": 7,
+  "fps": 14
+ },
+ "ranks": {
+  "Wick": {
+   "hitstop_ms": 0,
+   "shake_px": 0,
+   "damage_number_scale": 1.0,
+   "note": "the plain attack: no layers"
+  },
+  "Spark": {
+   "trail": "rank/spark-trail.png",
+   "hit": "rank/spark-hit.png",
+   "melee_overlay": "../hero/power/<weapon>-spark.png",
+   "hitstop_ms": 20,
+   "shake_px": 0,
+   "damage_number_scale": 1.0
+  },
+  "Flame": {
+   "trail": "rank/flame-trail.png",
+   "hit": "rank/flame-hit.png",
+   "melee_overlay": "../hero/power/<weapon>-flame.png",
+   "hitstop_ms": 30,
+   "shake_px": 1,
+   "damage_number_scale": 1.05
+  },
+  "Blaze": {
+   "trail": "rank/blaze-trail.png",
+   "hit": "rank/blaze-hit.png",
+   "melee_overlay": "../hero/power/<weapon>-blaze.png",
+   "hitstop_ms": 40,
+   "shake_px": 1,
+   "damage_number_scale": 1.1
+  },
+  "Torch": {
+   "trail": "rank/torch-trail.png",
+   "hit": "rank/torch-hit.png",
+   "melee_overlay": "../hero/power/<weapon>-torch.png",
+   "hitstop_ms": 50,
+   "shake_px": 2,
+   "damage_number_scale": 1.15
+  },
+  "Flickering": {
+   "trail": "rank/flickering-trail.png",
+   "hit": "rank/flickering-hit.png",
+   "melee_overlay": "../hero/power/<weapon>-flickering.png",
+   "hitstop_ms": 50,
+   "shake_px": 2,
+   "damage_number_scale": 1.15
+  },
+  "Beacon": {
+   "trail": "rank/beacon-trail.png",
+   "hit": "rank/beacon-hit.png",
+   "melee_overlay": "../hero/power/<weapon>-beacon.png",
+   "hitstop_ms": 60,
+   "shake_px": 2,
+   "damage_number_scale": 1.2
+  },
+  "Keeper": {
+   "trail": "rank/keeper-trail.png",
+   "hit": "rank/keeper-hit.png",
+   "melee_overlay": "../hero/power/<weapon>-keeper.png",
+   "hitstop_ms": 70,
+   "shake_px": 3,
+   "damage_number_scale": 1.25
+  }
+ }
+}

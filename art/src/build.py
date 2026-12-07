@@ -21,6 +21,10 @@ Game-ready sprite sheets (1x, transparent, 64 x 56 cells, ground anchor (32, 46)
                                        left to right, the projectile's position at the centre
   art/sprites/fx/impacts/<name>.png    its hit: frames left to right
   art/sprites/fx/projectiles.json      sizes, frame counts, fps, speeds, which impact
+  art/sprites/hero/power/<weapon>-<rank>.png  rank power over the attacks (Spark up; the hero
+                                       grid, attack and run-attack rows), drawn over weapon front
+  art/sprites/fx/rank/<rank>-trail.png / -hit.png  rank power under the hero's projectiles and
+                                       over his hits; art/sprites/fx/rank-power.json
 Previews:
   art/concepts/hero-ranks.png          every rank facing down, on its aura
   art/concepts/hero-hair.png           every hair style on both faces, and the hair colours
@@ -31,6 +35,7 @@ Previews:
   art/concepts/weapons/<stance>.gif    one stance, every action, 4 directions (shots flying)
   art/concepts/fx/projectiles.png      every projectile in 8 directions and its impact
   art/concepts/fx/projectiles.gif      every projectile flying and hitting
+  art/concepts/fx/rank-power.gif/png   the same attacks at every rank
 """
 import json
 import math
@@ -44,6 +49,7 @@ import hair
 from rpg import ACTIONS, DIRS, W, H, frames, image, layer_frames, over
 import kits
 import fx
+import power
 import rpg
 from aura import aura, AURA_RANKS, FRAMES
 import crew
@@ -270,9 +276,9 @@ def _clip_over(base, im, x, y):
         base.alpha_composite(im.crop((x0, y0, x1, y1)), (x + x0, y + y0))
 
 
-def with_shot(ims, sp, ms):
+def with_shot(ims, sp, ms, rank='Wick'):
     """The frames of one action with its shot flying out from the spawn (previews only: in the game
-    the projectile is its own sprite). sp: spawn_points()[action][direction] or None."""
+    the projectile is its own sprite), with the rank's trail. sp: spawn_points()[action][direction]."""
     if not sp:
         return ims
     pr = fx.BY_NAME[sp['shot']]
@@ -285,9 +291,104 @@ def with_shot(ims, sp, ms):
             im = im.copy()
             hx_, hy_ = sp['x'] + sp['dx'] * step * k, sp['y'] + sp['dy'] * step * k
             cx, cy = hx_ - sp['dx'] * pr.lead, hy_ - sp['dy'] * pr.lead
-            _clip_over(im, pr.frame(deg, k % pr.frames), round(cx - pr.size / 2), round(cy - pr.size / 2))
+            shot = power.shot_image(pr, deg, k, rank)
+            _clip_over(im, shot, round(cx - shot.size[0] / 2), round(cy - shot.size[1] / 2))
         out_ims.append(im)
     return out_ims
+
+
+class _NoEffects:
+    """Draw the hero with no weapon effects (no arcs, cracks, sparks or flashes)."""
+    def __enter__(self):
+        self.saved = kits.Weapon.effect, rpg._swing_arc
+        kits.Weapon.effect = lambda self, L, v, p: None
+        rpg._swing_arc = lambda c, v, p: None
+
+    def __exit__(self, *a):
+        kits.Weapon.effect, rpg._swing_arc = self.saved
+
+
+POWER_ACTIONS = ('attack', 'run_attack')
+
+
+def effect_seq(w, act, d):
+    """Weapon w's effect pixels on each frame of an action: the hero drawn with effects, less the
+    same hero drawn without them."""
+    full = frames('male/none', 'Wick', act, d, w)
+    with _NoEffects():
+        bare = frames('male/none', 'Wick', act, d, w)
+    return ([{q: c for q, c in a.items() if b.get(q) != c} for a, b in zip(full, bare)],
+            [{q for q, c in b.items() if c[3] == 255} for b in bare])
+
+
+def power_overlays(w):
+    """{rank: {(action, direction): [overlay cells per frame]}} for weapon w (None: plain sword)."""
+    slug = w.name if w else 'plain-sword'
+    seqs = {(a, d): effect_seq(w, a, d) for a in POWER_ACTIONS for d in DIRS}
+    return {rk: {k: power.melee_overlay(seq, rk, (slug,) + k, solid) for k, (seq, solid) in seqs.items()}
+            for rk in power.POWER_RANKS}
+
+
+def power_sheets():
+    """sprites/hero/power/<weapon>-<rank>.png (the hero grid, attack and run-attack rows) and
+    sprites/fx/rank/: every rank's projectile trail and hit, rank-power.json."""
+    for name, weapons in stances():
+        for w in weapons:
+            slug = w.name if w else 'plain-sword'
+            for rk, ov in power_overlays(w).items():
+                img = Image.new('RGBA', (W * COLS, H * 4 * len(ACTIONS)), (0, 0, 0, 0))
+                r = 0
+                for act, n, _ in ACTIONS:
+                    for d in DIRS:
+                        for c, cells in enumerate(ov.get((act, d), [])):
+                            img.alpha_composite(power.cells_image(cells, W, H), (c * W, r * H))
+                        r += 1
+                img.save(out('sprites', 'hero', 'power', f'{slug}-{rk.lower()}.png'))
+    for rk in power.POWER_RANKS:
+        power.trail_sheet(rk).save(out('sprites', 'fx', 'rank', f'{rk.lower()}-trail.png'))
+        power.hit_sheet(rk).save(out('sprites', 'fx', 'rank', f'{rk.lower()}-hit.png'))
+    with open(out('sprites', 'fx', 'rank-power.json'), 'w') as f:
+        json.dump(power.catalogue(), f, indent=1)
+
+
+RANK_SHOWCASE = [('Plain sword', None), ('Great axe', 'great-axe'), ('Twin knives', 'twin-knives'),
+                 ('Longbow', 'longbow'), ('Orb staff', 'orb-staff'), ('Arbalest', 'arbalest')]
+
+
+def rank_power_previews():
+    """concepts/fx/rank-power.gif: every rank (rows) attacking with a weapon of each stance (facing
+    right, on the rank's aura) and a hit; concepts/fx/rank-power.png: the key frames, still."""
+    weps = [(t, kits.WEAPONS[s] if s else None) for t, s in RANK_SHOWCASE]
+    cells = {}
+    for t, w in weps:
+        ov = power_overlays(w)
+        sp = spawn_points(w) if w else {}
+        for rk in RANKS:
+            ims = []
+            for c, base in enumerate(frames('male', rk, 'attack', 'right', w)):
+                im = on_aura(rk, c % FRAMES, base)
+                if rk in ov:
+                    im.alpha_composite(power.cells_image(ov[rk][('attack', 'right')][c], W, H))
+                ims.append(im)
+            cells[(t, rk)] = with_shot(ims, sp.get('attack', {}).get('right'), 110, rk)
+    imp = fx.IMPACTS['arrow-hit']
+    for rk in RANKS:
+        hits = []
+        for i in range(8):
+            im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            if i < imp.frames:
+                _clip_over(im, imp.frame(i), W // 2 - imp.size // 2, 30 - imp.size // 2)
+            if rk in power.POWER_RANKS and i < power.HIT_FRAMES:
+                _clip_over(im, power.hit_frame(rk, i), W // 2 - power.SIZE // 2, 30 - power.SIZE // 2)
+            hits.append(im)
+        cells[('Hit', rk)] = hits
+    cols = [t for t, _ in weps] + ['Hit']
+    grid = [[(lambda i, k=(t, rk): cells[k][i % 8]) for t in cols] for rk in RANKS]
+    _gif(out('concepts', 'fx', 'rank-power.gif'), grid, 8, ms=110)
+    keyf = {'Plain sword': 4, 'Great axe': 4, 'Twin knives': 2, 'Longbow': 5, 'Orb staff': 5, 'Arbalest': 4, 'Hit': 2}
+    rows = [(rk, [cells[(t, rk)][keyf[t]] for t in cols]) for rk in RANKS]
+    _label_sheet(out('concepts', 'fx', 'rank-power.png'),
+                 'RANK POWER  (attack facing right; last column: a hit)', rows, 3)
 
 
 WEAPON_SHOTS = [('idle', 'down', 0), ('idle', 'right', 0), ('idle', 'up', 0), ('attack', 'down', 3),
@@ -416,4 +517,6 @@ if __name__ == '__main__':
     weapon_previews()
     projectile_spawns()
     fx_assets()
+    power_sheets()
+    rank_power_previews()
     print('done')
