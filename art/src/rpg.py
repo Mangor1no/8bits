@@ -509,6 +509,12 @@ CAST = {'cut1': 'c_point', 'cut2': 'c_point', 'cut3': 'c_point', 'follow': 'c_ho
 BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_rise', 'r_high', 'r_follow')  # arm reaches away: behind the body
 BEHIND_HEAD = ('cut1', 'r_low', 'c_point', 'c_hold')      # arm up in view, blade away behind the head
 
+# the hero from behind, arm up in view: (hand from the capelet's edge, blade direction, length)
+HERO_BACK_RAISE = {
+    'windup': ((-2, 0), (-1, -1), 7), 'raised': ((-2, -3), (-1, -2), 8), 'cut1': ((-1, -5), (0, -1), 7),
+    'r_back': ((-2, 2), (-2, 1), 8), 'r_raised': ((-2, -2), (-2, -1), 8), 'r_low': ((-1, -5), (0, -1), 7),
+}
+
 # slash arcs are drawn through the blade tip (see _swing_arc)
 
 
@@ -811,19 +817,19 @@ def _side(look, rank, p):
         head = BALD_SIDE
         if p.eyes in ('blink', 'squeeze'):          # closed: a line through the middle of the eye,
             head = [list(r) for r in head]          # well clear of the blush and mouth below
-            for y in (10, 11, 12):
+            for y in (9, 10, 11):
                 head[y][11:14] = 'sss'
-            head[11][11:14] = 'lll' if p.eyes == 'blink' else 'lls'
+            head[10][11:14] = 'lll' if p.eyes == 'blink' else 'lls'
             if p.eyes == 'squeeze':
-                head[10][13] = head[12][13] = 'l'
+                head[9][13] = head[11][13] = 'l'
             head = [''.join(r) for r in head]
     hb = bob if p.eyes != 'squeeze' else bob
     if not _is_char(look):
         c.part(_shape(HOOD_SIDE, _capelet_cols(rank), ox + 4 + lean, oy + 14 + bob))
     if _is_char(look):
         c.part(_grid(head, pal, ox + 4 + lean, oy + 1 + hb))
-    else:                               # the hero's taller head, set 2 px back and 2 px higher
-        _hero_head(c, look, 'side', head, pal, ox + 2 + lean, oy - 1 + hb)
+    else:                               # the hero's taller head, set 2 px back and 1 px higher
+        _hero_head(c, look, 'side', head, pal, ox + 2 + lean, oy + hb)
     # near arm + sword
     arm = _limb(sh, hand, s['A'], s['a'], end='hand', end_col=s['g'])
     if s.get('S'):
@@ -835,9 +841,12 @@ def _side(look, rank, p):
         # the capelet over the near shoulder, the scarf wrap back on top of it
         c.part(_shape(CAPELET_SIDE, _capelet_cols(rank), ox + 5 + lean, oy + 16 + bob))
         g(SCARF_SIDE, 7 + lean, 15 + bob, outline=False)
-        below = {q: v for q, v in arm.items() if q[1] > oy + 20 + bob}   # the forearm and hand
-        if below:                                                         # come out from under it
-            c.part(below)
+        if p.sword in ('ready', 'carry', 'down', 'run'):
+            below = {q: v for q, v in arm.items() if q[1] > oy + 20 + bob}   # the forearm and hand
+            if below:                                                         # come out from under it
+                c.part(below)
+        else:
+            c.part(arm)         # swinging: the whole arm comes out over the capelet
     if p.sword not in ('windup',):
         _wpn(look, c, hand, d, n, fist=s['g'])
     return c
@@ -861,6 +870,12 @@ def _back(look, rank, p):
     sh_l = (ox + 6, oy + 19 + bob)
     sh_r = (ox + 17, oy + 19 + bob)
     hand_s = (sh_l[0] + hdx, sh_l[1] + hdy)
+    arm_l = sh_l                # where the swinging arm starts
+    if not _is_char(look) and p.sword in HERO_BACK_RAISE:
+        # the capelet hides the shoulder: the arm comes out at its edge, out and up past it
+        arm_l = (ox + 3, oy + 18 + bob)
+        (hdx, hdy), d, n = HERO_BACK_RAISE[p.sword]
+        hand_s = (arm_l[0] + hdx, arm_l[1] + hdy)
     hidden = p.sword in BACK_HIDDEN
     # a caster with no weapon (Ithiel) casts with the hand in front of him: from behind, the
     # body hides the arm and hand for the whole cast
@@ -868,7 +883,10 @@ def _back(look, rank, p):
     if unseen:
         hidden = True
     elif hidden:
-        # the arm reaches across the front: arm and sword sit behind the body
+        # the arm reaches across the front: arm and sword sit behind the body. The hero's hand
+        # stays up under the capelet, so only the blade comes out below it
+        if not _is_char(look):
+            hand_s = (hand_s[0], min(hand_s[1], oy + 19 + bob))
         c.part(_limb(sh_l, hand_s, s['a'], _darken(s['a']), end='hand', end_col=_darken(s['g'], 0.15)))
         _wpn(look, c, hand_s, d, n, fist=_darken(s['g'], 0.15))
     # legs
@@ -883,6 +901,8 @@ def _back(look, rank, p):
     # free hand on the right (shield / bow / off-hand dagger go here)
     if p.off:
         off_hand = (sh_r[0] + (3 if p.off[0] < 0 else 2), sh_r[1] + max(1, 3 + p.off[1]))
+        if not _is_char(look):              # the hero's free hand stays under the capelet
+            off_hand = (off_hand[0], min(off_hand[1], oy + 19 + bob))
     else:
         off_hand = (sh_r[0] + (1 if p.swing < 0 else 0), sh_r[1] + 4 - (1 if p.swing < 0 else 0))
     c.part(_limb(sh_r, off_hand, s['A'], s['a'], end='hand', end_col=s['g']))
@@ -926,7 +946,7 @@ def _back(look, rank, p):
         c.part(_grid(LANTERN, pal, ox + 15 + (1 if p.swing < 0 else 0), oy + 23 + bob))
     if not hidden:
         if p.sword and p.sword not in ('ready', 'carry', 'down', 'run'):
-            c.part(_limb(sh_l, hand_s, s['A'], s['a'], end='hand', end_col=s['g']))
+            c.part(_limb(arm_l, hand_s, s['A'], s['a'], end='hand', end_col=s['g']))
         if p.sword not in BEHIND_HEAD:
             if not p.sword:
                 hand_s, d, n = (ox + 5, oy + 23 + bob), (-1, 1), 7
@@ -955,25 +975,26 @@ def _tint(px, kind):
     return out
 
 
-def _lie(px, forward=False):
+def _lie(px, forward=False, ref=None):
     """Turn a standing frame onto its side, resting on the ground: head to the left, or to the
-    right when falling forward in the side view."""
-    xs = [x for x, _ in px]; ys = [y for _, y in px]
+    right when falling forward in the side view. `ref`: the frame whose size places it (the
+    hero's bald frame, so his hair layer lies exactly over the bald one)."""
+    ref = ref or px
+    xs = [x for x, _ in ref]; ys = [y for _, y in ref]
     cx, by = (min(xs) + max(xs)) // 2, max(ys)
+
+    def turn(x, y):
+        # rotate 90 deg counter-clockwise about the feet: up becomes left
+        return (cx + (by - y), by + (x - cx)) if forward else (cx - (by - y), by - (x - cx))
+    # drop onto the ground
+    moved = [turn(x, y) for (x, y) in ref]
+    dy = AY - max(y for _, y in moved)
+    dx = AX - (min(x for x, _ in moved) + max(x for x, _ in moved)) // 2
     out = {}
     for (x, y), col in px.items():
-        # rotate 90 deg counter-clockwise about the feet: up becomes left
-        if forward:
-            nx, ny = cx + (by - y), by + (x - cx)
-        else:
-            nx, ny = cx - (by - y), by - (x - cx)
-        out[(nx, ny)] = col
-    # drop onto the ground
-    ys2 = [y for _, y in out]
-    dy = AY - max(ys2)
-    xs2 = [x for x, _ in out]
-    dx = AX - (min(xs2) + max(xs2)) // 2
-    return {(x + dx, y + dy): c for (x, y), c in out.items()}
+        nx, ny = turn(x, y)
+        out[(nx + dx, ny + dy)] = col
+    return out
 
 
 def _shoulder(v, p):
@@ -1137,7 +1158,11 @@ def render(look, rank, direction, p):
     if p.fall >= 2:
         base = view(look, rank, Pose(dict(p, fall=0, sword=None if direction != 'down' else 'down',
                                           eyes='blink', bob=0, legs=((0, 0), (0, 0)))))
-        px = _lie(base.px, forward=direction in ('right', 'left'))
+        ref = None
+        if not _is_char(look) and look_parts(look)[1]:
+            ref = view(look.split('/')[0] + '/none', rank, Pose(dict(p, fall=0, sword=None if direction != 'down' else 'down',
+                                                                 eyes='blink', bob=0, legs=((0, 0), (0, 0))))).px
+        px = _lie(base.px, forward=direction in ('right', 'left'), ref=ref)
     elif p.fall == 1:
         base = view(look, rank, Pose(dict(p, fall=0)))
         # slump: the upper body sinks onto the knees
