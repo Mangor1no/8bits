@@ -4,7 +4,7 @@ import os
 from PIL import Image, ImageDraw
 
 from lib.px import font
-from hero.figure import ACTIONS, DIRS, W, H, frames, image, layer_frames
+from hero.figure import HERO_ACTIONS as ACTIONS, DIRS, W, H, frames, image, layer_frames
 from hero import armory
 from hero.aura import aura, AURA_RANKS
 

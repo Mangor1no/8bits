@@ -191,18 +191,18 @@ What real-time combat needs on top of what is already drawn ([`art/README.md`](.
 | Area | Have | Need |
 |---|---|---|
 | **Hero, basic attacks** | Every class stance: idle, run, attack, run attack, hurt, death, 4 directions; frost cracks, slash arcs; the bow's loose, the crossbow's muzzle sparks and the staff's gather-and-release on the frame the shot leaves (`sprites/hero/projectile-spawns.json` says where and which way) | The **lantern swing** (no class weapon) |
-| **Hero, Light Arts** | — | A cast pose per class and the effect of every Art: 3 class Arts × 6 classes, 6 Affinity Arts, 3 Story Arts (Flare Slash in its five weapon shapes, Dawnbreaker Cut, Beacon) |
-| **Projectiles** | Every one as its own sprite (`sprites/fx/`, built by `projectiles.py`): arrow, crossbow bolt, the Mage's light bolt, the enemy shadow bolt, Flare arrow and Flare bolt, Piercing Shot, Marking Arrow, Volley and Starfall arrows, Riptide Lance, Bellows Bomb (a lob), Ballista bolt. Each has a flight loop in 16 directions (or one, if it only flies one way) and its own impact; speeds, piercing and lob height in `projectiles.json` | Light Art projectiles still to come with their Arts (Ithiel's and the other companions' spells too) |
+| **Hero, Light Arts** | All 27 ([`arts.py`](../../art/src/effects/arts.py), formats in [`sprites/README.md`](../../art/sprites/README.md#fxarts-the-light-arts)): a **cast** action for every stance (he crouches, rises, a ball of light over his head, released on frame 5 with a ring on the ground); the swings over his attack (Shield Bash, Sweeping Cut, Cleave, Avalanche Swing, Flare Slash, Dawnbreaker Cut); the effects round him (Ground Slam, War Cry, Frost Nova, Tide Song, Wickhaven Stand, Beacon, Lantern Smoke); the Fox Step streak, Rend Flurry on the target, the Starfall circle and the Great Wave; and the summons (Rally Banner, Ballista Turret, Clockwork Hound, Forge Golem). `sprites/fx/arts.json` says what plays for each Art. Previews: every Art used on the dummy, one GIF per class (`previews/arts/`) | The ailment loops they leave on enemies (row below) |
+| **Projectiles** | Every one as its own sprite (`sprites/fx/`, built by `projectiles.py`): arrow, crossbow bolt, the Mage's light bolt, the enemy shadow bolt, Flare arrow and Flare bolt, Piercing Shot, Marking Arrow, Volley and Starfall arrows, Riptide Lance, Bellows Bomb (a lob), Ballista bolt, Pack Hunt's spirit fox. Each has a flight loop in 16 directions (or one, if it only flies one way) and its own impact; speeds, piercing, chaining (Riptide Lance leaps between 3 enemies) and lob height in `projectiles.json` | Ithiel's and the other companions' spells |
 | **Rank power** | Every rank's overlay over every weapon's attack, its projectile trail and its hit (§2) | Over the Light Arts when they are drawn |
 | **Impacts** | One per projectile (above), and a plain melee pair: `slash-hit` (swords, daggers) and `smash-hit` (axes, mauls) | A hit spark per element (Light, Wild, Tide, Frost, Ember, Star); a crit burst |
 | **Ailments and reactions** | — | Small loops on the enemy for Chill, Freeze, Burn, Soak, Rend, Dazzle, Mark; bursts for Crack, Floe, Steam, Hunt, Prism |
 | **Telegraphs** | — | Red ground circle, line and cone (filling up as the attack comes) |
 | **Nests** | — | Sleeping pool with wisps, the trigger ring, the boiling wake-up, shadows rising out of it, the leash dots, sinking back, the cleansing |
 | **Monsters** | — | Per archetype and region: idle, move, wind-up, attack, hurt, death (dissolving into wisps) and spawn (rising from the pool), 4 directions |
-| **Pets and constructs** | — | Battle sheets: idle, move, attack, skill, knocked out |
+| **Pets and constructs** | The Arts' constructs: Ballista Turret, Clockwork Hound, Forge Golem (`sprites/summons/`) | Pets' battle sheets: idle, move, attack, skill, knocked out |
 | **UI** | — | Joystick, attack button, Art buttons with cooldown wipe, AUTO toggle, potion button, HP and boss bars, wave counter, damage-number font, target rings |
 
-Suggested order: the element hit sparks (every class uses them), then telegraphs and the nest wake/spawn, then one monster of each archetype for Wickhaven, then the Light Arts class by class.
+Suggested order: the element hit sparks (every class uses them) and the ailment loops the Arts apply, then telegraphs and the nest wake/spawn, then one monster of each archetype for Wickhaven.
 
 ---
 

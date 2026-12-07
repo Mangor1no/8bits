@@ -401,6 +401,8 @@ Lio has up to **4 Light Arts**, plus his basic attack. Each Art has a button nex
 
 Light Arts level up with **Art Pages** (monster drops, the Vigil, chests), max level 30.
 
+What each Art looks like on screen (the hero's cast, the swings, novas, auras and summons): [`combat.md` §8](combat.md#8-art-and-animation-work-list) and `art/previews/arts/`.
+
 ---
 
 ## 8. Elements, reactions, Lenses

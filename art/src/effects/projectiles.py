@@ -234,8 +234,9 @@ def orb(f, o, r, cols, ink=None):
 # ---------------------------------------------------------------------------
 class Projectile:
     def __init__(self, name, title, owner, draw, frames, size=32, lead=0, dirs=16, fps=12,
-                 speed=10, impact=None, pierce=False, arc=0.0, fixed_dir=None, notes=''):
+                 speed=10, impact=None, pierce=False, arc=0.0, fixed_dir=None, notes='', chain=0):
         self.name, self.title, self.owner, self.draw = name, title, owner, draw
+        self.chain = chain
         self.frames, self.size, self.lead, self.dirs, self.fps = frames, size, lead, dirs, fps
         self.speed, self.impact, self.pierce, self.arc = speed, impact, pierce, arc
         self.fixed_dir, self.notes = fixed_dir, notes
@@ -458,6 +459,63 @@ def draw_ballista(f, head, u, i):
     f.glow(glow)
 
 
+# --- Pack Hunt's spirit foxes (Assassin Affinity): running foxes of hearth light ------------
+HEARTH = ('#FFFFFF', '#FFF0C8', '#FFC870', '#FF9A3A', '#D8602A')
+
+
+def _fox_shape(a, k, i):
+    """Is (a along the run, k across it, down positive) inside the running fox on frame i? -> shade
+    0 (bright) .. 3 (rim), or None."""
+    stride = (0, 1, 0, -1)[i % 4]
+    def ell(ca, ck, ra, rk):
+        return ((a - ca) / ra) ** 2 + ((k - ck) / rk) ** 2
+    body = ell(-1, 0.3 - abs(stride) * 0.4, 6.5, 2.7)
+    head = ell(6, -1.6, 2.8, 2.3)
+    snout = ell(9, -0.9, 1.8, 1.0)
+    tail = ell(-11 - stride * 0.5, -1.8 + stride * 0.6, 5.2, 2.2)
+    best = min(body, head, snout, tail)
+    if best <= 1:
+        if tail <= 1 and a < -14:
+            return 0                                    # the white tail tip
+        return 1 if best < 0.35 else 2 if best < 0.75 else 3
+    # ears
+    if 4.2 <= a <= 6.8 and -6 <= k <= -3 and (k + 3) >= -(6.8 - a) * 1.6 and (k + 3) >= -(a - 4.2) * 1.8:
+        return 2
+    # legs: front pair and back pair, reaching on alternate frames
+    for base, sw in ((4, stride), (-6, -stride)):
+        for side in (-1, 1):
+            la = base + sw * 2.2 * side
+            if 2 <= k <= 5.5 and abs(a - (base + (la - base) * (k - 2) / 3.5)) <= 0.7:
+                return 3 if side < 0 else 2
+    return None
+
+
+def draw_spirit_fox(f, head, u, i):
+    """A fox of light running along u; upright whichever way it runs (flipped running left)."""
+    flip = -1 if u[0] < -1e-6 else 1
+    c = at(head, u, -9)
+    cells, halo = {}, {}
+    cols = (HEARTH[0], HEARTH[1], HEARTH[2], HEARTH[3])
+    for y in range(int(c[1]) - 18, int(c[1]) + 19):
+        for x in range(int(c[0]) - 18, int(c[0]) + 19):
+            dx, dy = x - c[0], y - c[1]
+            a = dx * u[0] + dy * u[1]
+            k = (-dx * u[1] + dy * u[0]) * flip
+            s = _fox_shape(a, k, i)
+            if s is not None:
+                cells[(x, y)] = fade(cols[s], 235)
+            else:
+                for da, dk in ((1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5)):
+                    if _fox_shape(a + da, k + dk, i) is not None:
+                        halo[(x, y)] = fade(HEARTH[3], 90)
+                        break
+    eye = at(c, u, 6.8, -2.0 * flip)
+    cells[px(eye)] = fade(HEARTH[4], 255)
+    trail(f, at(c, u, -16), u, 10, (HEARTH[2], HEARTH[3], HEARTH[4]), width=1, frame=i, gap=4, alpha=(170, 20))
+    f.glow(halo)
+    f.glow(cells)
+
+
 # ---------------------------------------------------------------------------
 # Impacts
 # ---------------------------------------------------------------------------
@@ -675,6 +733,19 @@ def imp_slash(f, o, i):
         f.glow({q: fade(c, (255, 255, 150)[i]) for q, c in cells.items()})
 
 
+def imp_fox(f, o, i):
+    """A spirit fox's bite: three claw streaks of hearth light and a flash."""
+    burst(f, o, i, 6, (HEARTH[0], HEARTH[1], HEARTH[2], HEARTH[3]), rays=8, reach=8, core=4)
+    if i <= 3:
+        u = vec(-55)
+        cells = {}
+        n = (5, 9, 9, 7)[i]
+        for k in (-3, 0, 3):
+            line(cells, at(o, u, -n, k), at(o, u, n, k), HEARTH[0] if i < 2 else HEARTH[2])
+            line(cells, at(o, u, -n + 2, k + 1), at(o, u, n - 2, k + 1), HEARTH[3])
+        f.glow({q: fade(c, (255, 255, 220, 140)[i]) for q, c in cells.items()})
+
+
 def imp_smash(f, o, i):
     """A heavy hit (axe, maul): a big flash, frost shards and dust thrown out."""
     burst(f, o, i, 6, (FROST[0], FROST[0], FROST[2], FROST[3]), rays=8, reach=10, core=5, ring_at=8)
@@ -704,6 +775,7 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('ballista-hit', imp_ballista, 6, size=40),
     Impact('slash-hit', imp_slash, 5),
     Impact('smash-hit', imp_smash, 6, size=40),
+    Impact('fox-hit', imp_fox, 6, size=40),
 ]}
 
 PROJECTILES = [
@@ -723,17 +795,21 @@ PROJECTILES = [
                impact='pierce-hit', pierce=True, notes='passes through every enemy in a line'),
     Projectile('marking-arrow', 'Marking Arrow', 'Archer Art III', draw_marking, 3, size=40, lead=8,
                speed=12, impact='mark-hit', notes='the impact leaves the Mark star over the enemy'),
-    Projectile('volley-arrow', 'Volley arrow', 'Archer Art II', draw_volley, 2, lead=6, dirs=1,
-               fixed_dir=90.0, speed=14, impact='arrow-stuck',
-               notes='falls straight down from about 3 tiles up onto the target area'),
+    Projectile('volley-arrow', 'Volley arrow', 'Archer Art II', draw_volley, 2, lead=6, speed=14,
+               impact='arrow-hit', notes='5 in a fan, 15 degrees apart, centred on the aim'),
     Projectile('starfall-arrow', 'Starfall arrow', 'Archer Affinity Art (Elves): Starfall Volley',
                draw_starfall, 2, size=40, lead=8, dirs=1, fixed_dir=90.0, speed=14, impact='starfall-hit',
                notes='falls straight down from the sky; every crit spawns another'),
     Projectile('riptide-lance', 'Riptide Lance', 'Mage Art I', draw_riptide, 4, size=48, lead=9, speed=11,
-               impact='riptide-hit', pierce=True, notes='Tide: Soaks what it passes through'),
+               impact='riptide-hit', chain=3,
+               notes='Tide: Soaks what it hits, then leaps from that hit to the nearest enemy not yet hit '
+                     '(within 4 tiles), up to 3 enemies in all'),
     Projectile('bellows-bomb', 'Bellows Bomb', 'Artificer Art I', draw_bomb, 8, lead=0, dirs=1, speed=7,
                impact='bomb-blast', arc=1.5,
                notes='lobbed: rises about 1.5 tiles and lands on the target; the game draws its ground shadow'),
+    Projectile('spirit-fox', 'Spirit fox', 'Assassin Affinity Art (Beastkin): Pack Hunt', draw_spirit_fox, 4,
+               size=48, lead=10, speed=13, impact='fox-hit', pierce=True,
+               notes='three dash through, a beat apart, from behind Lio along the aim'),
     Projectile('ballista-bolt', 'Ballista bolt', 'Artificer Art II (the turret fires it)', draw_ballista, 2,
                size=48, lead=9, speed=15, impact='ballista-hit', pierce=True),
 ]
@@ -769,6 +845,7 @@ def catalogue():
             'title': p.title, 'used_by': p.owner, 'sheet': f'projectiles/{p.name}.png',
             'frame': [p.size, p.size], 'frames': p.frames, 'fps': p.fps, 'rows': len(p.angles()),
             'fixed_dir': p.fixed_dir, 'lead': p.lead, 'speed': p.speed, 'pierce': p.pierce,
+            'chain': p.chain or None,
             'lob_height_tiles': p.arc or None, 'impact': p.impact, 'notes': p.notes or None,
         } for p in PROJECTILES},
         'impacts': {imp.name: {'sheet': f'impacts/{imp.name}.png', 'frame': [imp.size, imp.size],

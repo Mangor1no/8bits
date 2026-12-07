@@ -1308,3 +1308,36 @@ WINDLASS = _add(Weapon('windlass-crossbow', 'Windlass Crossbow', XBOW, _wind_x, 
 ARBALEST = _add(Weapon('arbalest', 'Arbalest', XBOW, _arb_x, reach=_arb_r))
 
 STANCES = [KNIGHT, HEAVY, DAGGERS, BOW, STAFF, XBOW]
+
+
+# ---------------------------------------------------------------------------
+# The cast (figure.CAST_BODY): each stance's weapon on the casting body. The raised poses hold
+# the weapon up as the light gathers above him; the bow and crossbow are held ready.
+# ---------------------------------------------------------------------------
+CAST_SEQ = {
+    KNIGHT: [dict(sword=s, oh=o) for s, o in zip(figure.SWORD_CAST, ['rest', 'rest', 'guard', 'guard', 'guard',
+                                                                      'guard', 'rest', 'rest'])],
+    HEAVY: [dict(sword=s) for s in ['ready', 'lift', 'lift', 'high', 'high', 'high', 'lift', 'ready']],
+    DAGGERS: [dict(LOW, sword=s, oh=o) for s, o in zip(['ready', 'cock', 'cock', 'cross', 'cross', 'cross', 'cock', 'ready'],
+                                                       ['rest', 'rest', 'rest', 'cross', 'cross', 'cross', 'rest', 'rest'])],
+    BOW: [dict(sword=s, oh=o) for s, o in zip(['ready', 'ready', 'nock', 'draw', 'draw', 'draw', 'ready', 'ready'],
+                                              ['rest', 'rest', 'aim', 'aim', 'aim', 'aim', 'rest', 'rest'])],
+    STAFF: [dict(sword=s) for s in figure.SWORD_CAST],
+    XBOW: [dict(sword='ready') for _ in range(8)],
+}
+
+
+def _cast_action(seq):
+    def pose(i):
+        body = dict(figure.CAST_BODY[i])
+        step = dict(seq[i])
+        if 'bob' in step:           # a low stance crouches deeper
+            body['bob'] = body.get('bob', 0) + step.pop('bob')
+        if 'legs' in step:
+            step.pop('legs')
+        return Pose(dict(body, wave=i, prev=seq[i - 1]['sword'], **step))
+    return (8, pose)
+
+
+for _st, _seq in CAST_SEQ.items():
+    _st.actions['cast'] = _cast_action(_seq)

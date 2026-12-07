@@ -12,7 +12,12 @@ Previews of all of it are in [`../previews/`](../previews/).
 - **Hero and companion actions**, one block of 4 rows each, in this order: idle 10, run 8, attack 8,
   run attack 8, hurt 5, death 7. That is 24 rows, 10 columns wide, unused cells empty. There is no
   walk: the hero always runs.
-- **Suggested frame times (ms):** idle 140, run 90, attack 80, run attack 80, hurt 100, death 140.
+- **The hero has one more:** cast 8 (rows 25-28), for the Light Arts that are not a weapon move. He
+  crouches, rises onto his toes with his weapon up, a ball of light gathering over his head, and
+  releases it on frame index 4 (like an attack's hit) with a ring of light on the ground. Every
+  stance has it. Companions keep the 24 rows.
+- **Suggested frame times (ms):** idle 140, run 90, attack 80, run attack 80, hurt 100, death 140,
+  cast 90.
 
 ## `hero/`
 
@@ -22,7 +27,7 @@ Previews of all of it are in [`../previews/`](../previews/).
 | `<stance>/base/<face>-<rank>.png` | The body and that rank's outfit: no hair, no weapon. Stances: `sword` (no class), `knight`, `heavy`, `daggers`, `bow`, `staff`, `crossbow`. |
 | `<stance>/hair/<style>-<rank>.png` | One hair style alone, for either face. |
 | `weapons/<weapon>-back.png`, `weapons/<weapon>-front.png` | The weapon behind him and in front of him, with its own effects (slash arcs, cracks, the release of a shot). The same for every face, rank and hair. |
-| `power/<weapon>/<rank>.png` | Rank power over the attack and run-attack rows, from Spark up (Wick has none). |
+| `power/<weapon>/<rank>.png` | Rank power over the attack and run-attack rows, from Spark up (Wick has none). Laid out like the hero sheets (28 rows). |
 | `aura/<rank>.png` | The aura circle, Blaze up: 3 frames of 64 × 56, looping, drawn under the hero at the same anchor. |
 | `projectile-spawns.json` | For each ranged weapon, action and direction: the frame the shot leaves on, where its head starts (x, y in the cell) and which way it flies. |
 
@@ -42,6 +47,35 @@ any face, rank and hair.
 
 The hero's sheets show only the release of a shot; the game spawns the projectile at the point in
 `hero/projectile-spawns.json` and flies it itself.
+
+### `fx/arts/`: the Light Arts
+
+`fx/arts.json` lists all 27 Arts: which hero action plays (his weapon's `attack`, `run_attack` or
+the `cast`), with which weapon, and which effects, projectiles and summons go with it. Then each
+effect's frame size, anchor, rows, fps and segments.
+
+| Path | What |
+|---|---|
+| `arts/<name>-back.png`, `arts/<name>-front.png` | An effect round the hero, drawn under him (back) and over him (front), its anchor on his. **Swings** (`shield-bash`, `sweeping-cut`, `cleave`, `avalanche-swing`, `flare-slash`, `dawnbreaker-cut`): 192 × 160, one row per direction, played frame for frame with his attack. **Round him** (`ground-slam`, `war-cry`, `frost-nova`, `tide-song`, `wickhaven-stand`, `beacon`, `lantern-smoke`): one row, starting on his frame index 4. |
+| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `rend-flurry` (over the target), `great-wave` (a wall of water the game moves across the field; one row per direction). |
+| `arts/fox-step.png` | The Fox Step streak under him while he dashes: 16 directions × 4 frames, 96 × 96, centred on his anchor. |
+
+Some effects have **segments** (`start`, `loop`, `end`): play the start once, loop while the Art
+lasts, then the end. The Arts' projectiles (Piercing Shot, Volley, Marking Arrow, Starfall, Riptide
+Lance, Bellows Bomb, the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
+`fx/projectiles/` with the others.
+
+## `summons/`
+
+What the Arts put on the field, laid out like the townsfolk: one block of rows per action, one row
+per direction (down, left, right, up). Frame size, anchor, fps and actions are in `fx/arts.json`.
+
+| Sheet | Frame | Actions |
+|---|---|---|
+| `rally-banner.png` | 48 × 80, facing the camera only | plant 6, wave 6 (loop, with its aura ring), fade 6 |
+| `ballista-turret.png` | 48 × 48 | build 6, idle 4, fire 4 (the bolt leaves on frame 0, from `bolt_spawn`), break 6 |
+| `clockwork-hound.png` | 48 × 40 | wind 6, idle 4, run 6, bite 5 (its Burn on frame 2), wind-down 6 |
+| `forge-golem.png` | 64 × 64 | rise 6 (out of a molten pool), idle 4, walk 6, smash 6 (the blow on frame 2), crumble 6 |
 
 ## `companions/`
 

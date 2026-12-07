@@ -8,7 +8,7 @@ import math
 from PIL import Image
 
 from hero.outfits import RANKS
-from hero.figure import ACTIONS, DIRS, W, H, frames, image
+from hero.figure import HERO_ACTIONS as ACTIONS, DIRS, W, H, frames, image
 from hero import figure, armory, power
 from hero.aura import FRAMES
 from effects import projectiles

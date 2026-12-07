@@ -18,6 +18,7 @@
    "lead": 7,
    "speed": 12,
    "pierce": false,
+   "chain": null,
    "lob_height_tiles": null,
    "impact": "arrow-hit",
    "notes": null
@@ -37,6 +38,7 @@
    "lead": 6,
    "speed": 14,
    "pierce": false,
+   "chain": null,
    "lob_height_tiles": null,
    "impact": "bolt-hit",
    "notes": null
@@ -56,6 +58,7 @@
    "lead": 6,
    "speed": 9,
    "pierce": false,
+   "chain": null,
    "lob_height_tiles": null,
    "impact": "light-hit",
    "notes": null
@@ -75,6 +78,7 @@
    "lead": 4,
    "speed": 4.5,
    "pierce": false,
+   "chain": null,
    "lob_height_tiles": null,
    "impact": "shadow-hit",
    "notes": "slower than Lio runs, so it can be walked out of"
@@ -94,6 +98,7 @@
    "lead": 8,
    "speed": 13,
    "pierce": false,
+   "chain": null,
    "lob_height_tiles": null,
    "impact": "flare-hit",
    "notes": null
@@ -113,6 +118,7 @@
    "lead": 6,
    "speed": 11,
    "pierce": false,
+   "chain": null,
    "lob_height_tiles": null,
    "impact": "flare-hit",
    "notes": null
@@ -132,6 +138,7 @@
    "lead": 10,
    "speed": 16,
    "pierce": true,
+   "chain": null,
    "lob_height_tiles": null,
    "impact": "pierce-hit",
    "notes": "passes through every enemy in a line"
@@ -151,6 +158,7 @@
    "lead": 8,
    "speed": 12,
    "pierce": false,
+   "chain": null,
    "lob_height_tiles": null,
    "impact": "mark-hit",
    "notes": "the impact leaves the Mark star over the enemy"
@@ -165,14 +173,15 @@
    ],
    "frames": 2,
    "fps": 12,
-   "rows": 1,
-   "fixed_dir": 90.0,
+   "rows": 16,
+   "fixed_dir": null,
    "lead": 6,
    "speed": 14,
    "pierce": false,
+   "chain": null,
    "lob_height_tiles": null,
-   "impact": "arrow-stuck",
-   "notes": "falls straight down from about 3 tiles up onto the target area"
+   "impact": "arrow-hit",
+   "notes": "5 in a fan, 15 degrees apart, centred on the aim"
   },
   "starfall-arrow": {
    "title": "Starfall arrow",
@@ -189,6 +198,7 @@
    "lead": 8,
    "speed": 14,
    "pierce": false,
+   "chain": null,
    "lob_height_tiles": null,
    "impact": "starfall-hit",
    "notes": "falls straight down from the sky; every crit spawns another"
@@ -207,10 +217,11 @@
    "fixed_dir": null,
    "lead": 9,
    "speed": 11,
-   "pierce": true,
+   "pierce": false,
+   "chain": 3,
    "lob_height_tiles": null,
    "impact": "riptide-hit",
-   "notes": "Tide: Soaks what it passes through"
+   "notes": "Tide: Soaks what it hits, then leaps from that hit to the nearest enemy not yet hit (within 4 tiles), up to 3 enemies in all"
   },
   "bellows-bomb": {
    "title": "Bellows Bomb",
@@ -227,9 +238,30 @@
    "lead": 0,
    "speed": 7,
    "pierce": false,
+   "chain": null,
    "lob_height_tiles": 1.5,
    "impact": "bomb-blast",
    "notes": "lobbed: rises about 1.5 tiles and lands on the target; the game draws its ground shadow"
+  },
+  "spirit-fox": {
+   "title": "Spirit fox",
+   "used_by": "Assassin Affinity Art (Beastkin): Pack Hunt",
+   "sheet": "projectiles/spirit-fox.png",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 4,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 10,
+   "speed": 13,
+   "pierce": true,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "fox-hit",
+   "notes": "three dash through, a beat apart, from behind Lio along the aim"
   },
   "ballista-bolt": {
    "title": "Ballista bolt",
@@ -246,6 +278,7 @@
    "lead": 9,
    "speed": 15,
    "pierce": true,
+   "chain": null,
    "lob_height_tiles": null,
    "impact": "ballista-hit",
    "notes": null
@@ -371,6 +404,15 @@
   },
   "smash-hit": {
    "sheet": "impacts/smash-hit.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 6,
+   "fps": 14
+  },
+  "fox-hit": {
+   "sheet": "impacts/fox-hit.png",
    "frame": [
     40,
     40

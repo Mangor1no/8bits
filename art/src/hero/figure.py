@@ -470,7 +470,7 @@ class Pose(dict):
 
 DEFAULT = dict(bob=0, lean=0, legs=((0, 0), (0, 0)), swing=0, sword='ready', eyes='open', wave=0,
                flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None, hop=0, prev=None, off=None, side=None,
-               kit=None, oh=None, fx=None)
+               kit=None, oh=None, fx=None, cast=None)
 
 # sword poses: (hand dx, dy from the shoulder, blade step, length) per view
 SWORD_POSES = {
@@ -1329,6 +1329,8 @@ def render_layers(look, rank, direction, p):
         p.kit.effect(L, v, p)
     elif p.arc:
         _swing_arc(fx, v, p)
+    if p.cast is not None and not _is_char(look):
+        _cast_light(L, v, p)
     out = {}
     for k, px in L.items():
         if p.tint:
@@ -1456,11 +1458,85 @@ ACTIONS = [('idle', 10, _idle), ('run', 8, _run), ('attack', 8, _attack), ('run_
            ('hurt', 5, _hurt),
            ('death', 7, _death)]
 
+# cast (Light Arts that are not a weapon move: auras, novas, summons, war cries): he crouches to
+# gather, rises onto his toes with the weapon up as a ball of light swells above his head, and
+# throws it out on frame 5 (index 4, like the attacks' hit frame) in a flash and a ring of light
+# opening on the ground round his feet. The stances put their own weapon poses on this body.
+CAST_BODY = [
+    dict(),
+    dict(bob=1, legs=((-2, 0), (2, 0)), cast=0),
+    dict(bob=2, legs=((-3, 0), (3, 0)), cast=1),                 # crouch: gathering
+    dict(bob=0, hop=1, legs=((-2, 0), (2, 1)), cast=2),          # rising
+    dict(bob=0, hop=2, legs=((-1, 0), (1, 2)), cast=3),          # on his toes: the release
+    dict(bob=0, hop=1, legs=((-2, 0), (2, 1)), cast=4),
+    dict(bob=1, legs=((-2, 0), (2, 0)), cast=5),                 # landing, the light fading
+    dict(),
+]
+SWORD_CAST = ['ready', 'windup', 'windup', 'raised', 'raised', 'raised', 'windup', 'ready']
+
+
+def _cast(i):
+    return Pose(dict(CAST_BODY[i], sword=SWORD_CAST[i], wave=i, prev=SWORD_CAST[i - 1]))
+
+
+# the hero's sheets: the shared actions, and the cast (companions keep ACTIONS)
+HERO_ACTIONS = ACTIONS + [('cast', 8, _cast)]
+LIGHT = ('#FFFFFF', '#FFF3C4', '#FFD45A', '#E8A030')
+
+
+def _cast_light(L, v, p):
+    """The Light Art leaving him: a ball of light above his head (on the front layer) and, on the
+    release, a ring on the ground round his feet (its far half behind him, its near half in front)."""
+    ph = p.cast
+    if ph is None:
+        return
+    front, back = Canvas(), Canvas()
+    front.px, back.px = L['front'], L['back']
+    ox, oy = AX - 0.5, 8.5 - p.hop + p.bob
+
+    def at(x, y):                       # nearest pixel, halves rounded up (round() goes to even)
+        return (math.floor(x + 0.5), math.floor(y + 0.5))
+    r = [0.9, 1.6, 2.6, 3.8, 2.6, 1.4][ph]
+    cells = {}
+    for y in range(int(oy) - 6, int(oy) + 7):
+        for x in range(int(ox) - 6, int(ox) + 7):
+            d = math.hypot(x - ox, y - oy)
+            if d <= r:
+                cells[(x, y)] = LIGHT[0] if d <= r * 0.45 else LIGHT[1] if d <= r * 0.8 else LIGHT[2]
+    if ph in (1, 2):                    # motes drawn in to the ball
+        for k, (dx, dy) in enumerate(((-6, 3), (6, 2), (-4, -4), (5, -5), (0, 6))):
+            f = 1 - 0.35 * (ph - 1)
+            cells[at(ox + dx * f, oy + dy * f)] = LIGHT[2] if k % 2 else LIGHT[1]
+    if ph == 3:                         # the flash: rays out of the ball
+        for k in range(8):
+            a = math.pi * k / 4
+            for j in range(5, 8 if k % 2 == 0 else 7):
+                cells[at(ox + j * math.cos(a), oy + j * math.sin(a))] = LIGHT[1] if j < 6 else LIGHT[2]
+    if ph >= 4:                         # sparkles drifting off
+        for k, (dx, dy) in enumerate(((-5, -2), (5, 1), (-2, 5), (3, -5))):
+            if (k + ph) % 2 == 0:
+                cells[at(ox + dx, oy + dy + ph - 4)] = LIGHT[1]
+    front.raw(cells)
+    if ph >= 3:                         # the ring on the ground
+        rx = (9, 13, 16)[ph - 3]
+        ry = rx * 0.32
+        col = (LIGHT[1], LIGHT[2], LIGHT[3])[ph - 3]
+        n = int(rx * 6)
+        f_cells, b_cells = {}, {}
+        for k in range(n):
+            if ph == 5 and k % 2:
+                continue
+            a = 2 * math.pi * k / n
+            q = at(AX - 0.5 + rx * math.cos(a), AY + ry * math.sin(a))
+            (f_cells if math.sin(a) >= 0 else b_cells)[q] = col
+        front.raw(f_cells)
+        back.raw(b_cells)
+
 
 def _action(action, kit=None):
     if kit is not None:
         return kit.stance.actions[action]
-    return {a: (n, f) for a, n, f in ACTIONS}[action]
+    return {a: (n, f) for a, n, f in HERO_ACTIONS}[action]
 
 
 def poses(action, kit=None):

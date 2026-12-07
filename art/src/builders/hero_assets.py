@@ -5,7 +5,7 @@ from PIL import Image
 from lib.px import sheet
 from hero.outfits import RANKS
 from hero import hair
-from hero.figure import ACTIONS, DIRS, W, H, frames, image
+from hero.figure import HERO_ACTIONS as ACTIONS, DIRS, W, H, frames, image
 from hero.aura import aura, AURA_RANKS, FRAMES
 from builders.common import (LOOKS, DARK, DUSK, out, on_aura, hero_frames, sheet_img, stances, label_sheet,
                              gif)
@@ -89,7 +89,7 @@ def previews():
 
 
 TIMING = {'idle': 140, 'run': 90, 'attack': 80, 'run_attack': 80,
-          'hurt': 100, 'death': 140}
+          'hurt': 100, 'death': 140, 'cast': 90}
 
 
 def gifs():

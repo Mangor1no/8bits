@@ -16,7 +16,7 @@ From `art/src` (needs Pillow):
 
 ```
 python3 build.py                 # everything, a few minutes
-python3 build.py hero weapons    # only some parts: hero, weapons, fx, props, cast
+python3 build.py hero weapons    # only some parts: hero, weapons, fx, props, cast, arts
 ```
 
 Everything in `sprites/` and `previews/` comes out of the build, apart from one hand-kept file,
@@ -35,13 +35,15 @@ generated files by hand: change the drawing in `src/` and rebuild.
 | | `aura.py` | The rank aura circles under his feet |
 | | `power.py` | Rank power: each rank's light over the attacks, under the shots, on the hits |
 | `effects/` | `projectiles.py` | Every projectile and its impact |
+| | `arts.py` | The Light Arts: every Art's effects (swings, novas, auras, the wave...) and the list of what each Art plays |
+| | `summons.py` | What the Arts summon: the Rally Banner, the Ballista Turret, the Clockwork Hound, the Forge Golem |
 | `props/` | `dummy.py` | The training dummy |
 | `cast/` | `companions.py` | The companions, on the hero's skeleton and actions |
 | | `npc.py` | Townsfolk on the same skeleton (idle, walk, talk); Wickhaven's people |
 | | `beasts.py` | Animals and riders: Flick, Biscuit, Truffle, Sal, Old Mother Oak |
 | | `cleansed.py` | The cleansed creatures: Grumbles, the Marshmother, the Forge Warden, Ember |
 | `cast/regions/` | `mossback.py`, `saltmere.py`, `frostpeak.py`, `embermines.py`, `sylvanreach.py`, `aldric.py` | Each region's people and rides |
-| `builders/` | `hero_assets.py`, `weapon_assets.py`, `fx_assets.py`, `prop_assets.py`, `cast_assets.py` | Turn the drawings into sheets and previews; `common.py` holds the shared grid and preview tools |
+| `builders/` | `hero_assets.py`, `weapon_assets.py`, `fx_assets.py`, `prop_assets.py`, `cast_assets.py`, `art_assets.py` | Turn the drawings into sheets and previews; `common.py` holds the shared grid and preview tools |
 
 ## Previews (`previews/`)
 
@@ -51,5 +53,6 @@ generated files by hand: change the drawing in `src/` and rebuild.
 | `weapons/` | `lineup.png` (every weapon in his hands), `<stance>.gif` (one stance, every action, shots flying) |
 | `fx/` | `projectiles.png` and `.gif` (every projectile and its impact), `rank-power.png` and `.gif` (the same attacks at every rank) |
 | `props/` | `training-dummy.png`, `dummy-attacks.gif` (every class hitting the dummy, at Wick and Keeper) |
+| `arts/` | `<class>.gif` (each class's Light Arts used on the dummy: `knight`, `breaker`, `assassin`, `archer`, `mage`, `artificer`, `story`), `effects.png` (every Art effect), `summons.png` |
 | `companions/` | `<name>.gif`: every action, 4 directions |
 | `npc/` | `<region>.png` (everyone in the region), `<region>/<name>.gif` |
