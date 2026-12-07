@@ -4,10 +4,15 @@
 
 Game-ready sprite sheets (1x, transparent, 64 x 56 cells, ground anchor (32, 46)):
   art/sprites/hero/<look>-<rank>.png   4-direction sheet: for each action four rows
-                                       (down, left, right, up), frames left to right
-  art/sprites/hero/base/<face>-<rank>.png   the same sheet with no hair (male / female face)
-  art/sprites/hero/hair/<style>-<rank>.png  that style's hair alone, to draw over a base sheet
-                                       (either face): base + hair = the hero with that hair
+                                       (down, left, right, up), frames left to right; the hero
+                                       with his plain sword and each face's own hair, all in one
+  The layers the game puts together, per class stance (sword, knight, heavy, daggers, bow,
+  staff, crossbow), every sheet laid out the same way:
+  art/sprites/hero/<stance>/base/<face>-<rank>.png  the hero, no hair, no weapon
+  art/sprites/hero/<stance>/hair/<style>-<rank>.png that hair style alone (either face)
+  art/sprites/hero/weapons/<weapon>-back.png        the weapon behind him
+  art/sprites/hero/weapons/<weapon>-front.png       the weapon in front of him, with its slashes
+                                       Draw weapon back, base, hair, weapon front.
   art/sprites/aura/<rank>.png          3 frames in a row
 Previews:
   art/concepts/hero-ranks.png          every rank facing down, on its aura
@@ -15,6 +20,8 @@ Previews:
   art/concepts/aura-rings.png          every aura frame, enlarged
   art/concepts/actions/<rank>.png      every action of one rank (male), 4 directions
   art/concepts/anim/<action>.gif       one action, every rank, all 4 directions
+  art/concepts/weapons/lineup.png      every weapon base in his hands, key frames
+  art/concepts/weapons/<stance>.gif    one stance, every action, 4 directions
 """
 import os
 
@@ -23,7 +30,8 @@ from PIL import Image, ImageDraw
 from px import sheet, hx, font
 from hero3 import RANKS
 import hair
-from rpg import ACTIONS, DIRS, W, H, frames, image
+from rpg import ACTIONS, DIRS, W, H, frames, image, layer_frames, over
+import kits
 from aura import aura, AURA_RANKS, FRAMES
 import crew
 import npc
@@ -56,12 +64,17 @@ def on_aura(rank, f, cells):
     return im
 
 
-def _hero_frames(look, rank):
-    """Every frame of the sheet: [(column, row, cells)]."""
+def _hero_frames(look, rank, kit=None, layer=None):
+    """Every frame of the sheet: [(column, row, cells)]: the whole hero, or one layer of him
+    ('back', 'body', 'front')."""
     got, r = [], 0
     for act, n, _ in ACTIONS:
         for d in DIRS:
-            got += [(c, r, cells) for c, cells in enumerate(frames(look, rank, act, d))]
+            if layer is None:
+                fr = frames(look, rank, act, d, kit)
+            else:
+                fr = [L[layer] for L in layer_frames(look, rank, act, d, kit)]
+            got += [(c, r, cells) for c, cells in enumerate(fr)]
             r += 1
     return got
 
@@ -73,26 +86,44 @@ def _sheet_img(cells_list):
     return img
 
 
+def stances():
+    """[(stance name, its weapons)]: the plain sword (rpg.py's own), then the class stances."""
+    return [('sword', [None])] + [(st.name, [w for w in kits.WEAPONS.values() if w.stance is st])
+                                  for st in kits.STANCES]
+
+
 def hero_sheets():
-    """The hero with each face's own hair, and the layers the game puts together: a bald base per
-    face and a hair sheet per style. A hair sheet holds every pixel where the hero with that hair
-    differs from the bald one, so base + hair is exactly the hero with that hair, on either face."""
-    for rank in RANKS:
-        base = {face: _hero_frames(face + '/none', rank) for face in LOOKS}
-        for face in LOOKS:
-            _sheet_img(base[face]).save(out('sprites', 'hero', 'base', f'{face}-{rank.lower()}.png'))
-        for style in hair.STYLES:
-            layer = None
+    """Per stance: a base per face and rank (no hair, no weapon) and a hair sheet per style. A hair
+    sheet holds every pixel where the hero with that hair differs from the bald one, so base + hair
+    is exactly the hero with that hair, on either face. Per weapon: its back and front layers,
+    the same for every face, rank and hair. The plain-sword hero is also written whole."""
+    for name, weapons in stances():
+        kit = weapons[0]
+        for rank in RANKS:
+            base = {face: _hero_frames(face + '/none', rank, kit, 'body') for face in LOOKS}
             for face in LOOKS:
-                full = _hero_frames(f'{face}/{style}', rank)
-                diff = [(c, r, {q: v for q, v in cells.items() if b.get(q) != v})
-                        for (c, r, cells), (_, _, b) in zip(full, base[face])]
-                assert all(q in cells for (_, _, cells), (_, _, b) in zip(full, base[face]) for q in b)
-                assert layer is None or diff == layer, (rank, style, 'hair layer differs by face')
-                layer = diff
-                if style == hair.DEFAULT[face]:
-                    _sheet_img(full).save(out('sprites', 'hero', f'{face}-{rank.lower()}.png'))
-            _sheet_img(layer).save(out('sprites', 'hero', 'hair', f'{style}-{rank.lower()}.png'))
+                _sheet_img(base[face]).save(out('sprites', 'hero', name, 'base', f'{face}-{rank.lower()}.png'))
+            for style in hair.STYLES:
+                layer = None
+                for face in LOOKS:
+                    full = _hero_frames(f'{face}/{style}', rank, kit, 'body')
+                    diff = [(c, r, {q: v for q, v in cells.items() if b.get(q) != v})
+                            for (c, r, cells), (_, _, b) in zip(full, base[face])]
+                    assert all(q in cells for (_, _, cells), (_, _, b) in zip(full, base[face]) for q in b)
+                    assert layer is None or diff == layer, (name, rank, style, 'hair layer differs by face')
+                    layer = diff
+                    if name == 'sword' and style == hair.DEFAULT[face]:
+                        _sheet_img(_hero_frames(face, rank)).save(out('sprites', 'hero', f'{face}-{rank.lower()}.png'))
+                _sheet_img(layer).save(out('sprites', 'hero', name, 'hair', f'{style}-{rank.lower()}.png'))
+        # every weapon of the stance holds the same body
+        if len(weapons) > 1:
+            assert _hero_frames('male/none', 'Wick', weapons[-1], 'body') == _hero_frames('male/none', 'Wick', kit, 'body')
+        for w in weapons:
+            slug = w.name if w else 'plain-sword'
+            for side in ('back', 'front'):
+                lay = _hero_frames('male/none', 'Wick', w, side)
+                assert lay == _hero_frames('female/long', 'Keeper', w, side), (slug, side, 'weapon layer differs')
+                _sheet_img(lay).save(out('sprites', 'hero', 'weapons', f'{slug}-{side}.png'))
 
 
 def aura_sheets():
@@ -184,6 +215,29 @@ def gifs():
         _gif(out('concepts', 'anim', f'{act}.gif'), grid, loop, ms=TIMING[act])
 
 
+WEAPON_SHOTS = [('idle', 'down', 0), ('idle', 'right', 0), ('idle', 'up', 0), ('attack', 'down', 3),
+                ('attack', 'down', 4), ('attack', 'right', 2), ('attack', 'right', 4), ('attack', 'up', 4),
+                ('run_attack', 'right', 4)]
+
+
+def weapon_previews():
+    """concepts/weapons/lineup.png: every weapon base in his hands (key frames), and one GIF per
+    stance (concepts/weapons/<stance>.gif: rows down, left, right, up; one column per action)."""
+    rows = []
+    for name, weapons in stances():
+        for w in weapons:
+            title = w.title if w else 'Plain sword'
+            rows.append((title, [image(frames('male', 'Wick', a, d, w)[i]) for a, d, i in WEAPON_SHOTS]))
+    _label_sheet(out('concepts', 'weapons', 'lineup.png'), 'WEAPONS  (Wick, male)', rows, 3)
+    for name, weapons in stances():
+        if name == 'sword':
+            continue
+        w = weapons[1]
+        cache = {(a, d): [image(c) for c in frames('male', 'Wick', a, d, w)] for a, n, _ in ACTIONS for d in DIRS}
+        grid = [[(lambda i, a=a, d=d, n=n: cache[(a, d)][i % n]) for a, n, _ in ACTIONS] for d in DIRS]
+        _gif(out('concepts', 'weapons', f'{name}.gif'), grid, 40, ms=110)
+
+
 def crew_assets():
     """Companions: a sheet like the hero's (sprites/crew/<name>.png) and one GIF with every action
     (concepts/crew/<name>.gif: rows down, left, right, up; one column per action)."""
@@ -268,4 +322,5 @@ if __name__ == '__main__':
     aura_sheets()
     previews()
     gifs()
+    weapon_previews()
     print('done')

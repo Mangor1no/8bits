@@ -100,7 +100,7 @@ Projections are in [`progression.md`](progression.md#7-attribute-growth). Exampl
 
 ### Race looks (weapons)
 
-The race decides the weapon's trim and name. Sprites are built from **21 base silhouettes** with a **race trim** layer on top (6 per weapon type), plus unique sprites for Storied and set weapons.
+The race decides the weapon's trim and name. Sprites are built from **21 base silhouettes** with a **race trim** layer on top (6 per weapon type), plus unique sprites for Storied and set weapons. The 21 base silhouettes and their stance animations are drawn ([`art/src/kits.py`](../../art/src/kits.py), sheets in [`art/sprites/hero/weapons/`](../../art/sprites/hero/weapons/); see [*Weapons*](../characters/main-cast.md) in the hero's notes); the race trims are still to draw.
 
 | Race | Look | Name pattern | Example |
 |---|---|---|---|

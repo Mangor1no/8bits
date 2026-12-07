@@ -316,8 +316,12 @@ HOOD_BACK = [                   # rows 18-23, x 7-16: hanging on the back below 
 # Canvas with per-part outlines
 # ---------------------------------------------------------------------------
 class Canvas:
-    def __init__(self):
+    def __init__(self, layers=False):
         self.px = {}
+        # the hero's weapon is drawn on its own layers, behind (wb) and in front of (wf) the body,
+        # so the game can put any weapon in his hands: weapon back, body, hair, weapon front
+        self.wb = Canvas() if layers else self
+        self.wf = Canvas() if layers else self
 
     def part(self, cells, outline=True):
         """cells: {(x, y): '#RRGGBB'}. Outline around the part, over what is behind it."""
@@ -465,7 +469,8 @@ class Pose(dict):
 
 
 DEFAULT = dict(bob=0, lean=0, legs=((0, 0), (0, 0)), swing=0, sword='ready', eyes='open', wave=0,
-               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None, hop=0, prev=None, off=None, side=None)
+               flow=False, arc=None, tint=None, fall=0, push=0, sparkle=None, hop=0, prev=None, off=None, side=None,
+               kit=None, oh=None, fx=None)
 
 # sword poses: (hand dx, dy from the shoulder, blade step, length) per view
 SWORD_POSES = {
@@ -627,7 +632,7 @@ def _front(look, rank, p):
         for x in (7, 16):
             if g[y][x] not in '.Rrq':
                 g[y][x] = 'o'
-    c = Canvas()
+    c = Canvas(layers=True)
     bob = p.bob
     cape = _capelet_cols(rank)
     c.part(_shape(HOOD_FRONT, cape, GX, GY + 14 + bob))     # the hood's rim, behind his head
@@ -673,30 +678,41 @@ def _front(look, rank, p):
     m = _Mirror(c, FRONT_AXIS)
     sh = (GX + 17, GY + 19 + bob)
     sw = _swing_sign(p)
-    (hdx, hdy), d, n = SWORD_POSES['down'][p.sword or 'down']
-    if p.sword in ('ready', 'carry', 'down', 'run', None):
+    (hdx, hdy), d, n = _main_pose('down', p, 'down')
+    if p.sword in _rest(p) or p.sword is None:
         hdy += sw                           # arm forward: hand comes toward the camera
         d = _tilted(d, max(0, -_blade_tilt(p)))   # 45 degrees, steeper on the back swing; never flat
     hand = (sh[0] + hdx, sh[1] + hdy)
-    if p.sword in ('raised', 'r_raised'):
-        _sword(m, hand, d, n, guard_w=2)
+    osh = (GX + 6, GY + 19 + bob)
+    ohand = p.kit.stance.off_hand('down', p, osh, hand, d) if p.kit is not None else None
+    if ohand:
+        pass
+    elif p.off:
+        ohand = (osh[0] + (-3 if p.off[0] < 0 else 1), osh[1] + (1 if p.off[0] < 0 else 5) + min(0, p.off[1]))
+    else:
+        ohand = (osh[0] - 1 + (1 if sw > 0 else 0), osh[1] + 4 - sw)
+    _note(p, 'down', hand, d, n, ohand)
+    behind = p.kit.stance.behind('down', p) if p.kit is not None else p.sword in ('raised', 'r_raised')
+    if behind:
+        _front_wpn(c, hand, d, n, p, 'back')
     c.raw(cells)
     # the lantern on his left hip, swaying a little as he moves
     m.part(_grid(LANTERN, pal, GX + 7 - sw, GY + 23 + bob))
     # off arm (viewer's left): swings against the sword arm; in attacks it reaches or is thrown back
-    osh = (GX + 6, GY + 19 + bob)
-    if p.off:
-        ohand = (osh[0] + (-3 if p.off[0] < 0 else 1), osh[1] + (1 if p.off[0] < 0 else 5) + min(0, p.off[1]))
+    if p.kit is not None and p.kit.stance.main_first('down', p):
+        m.part(_arm3(sh, hand, sleeve, hand_col, 1))
+        m.part(_arm3(osh, ohand, sleeve, hand_col, -1))
     else:
-        ohand = (osh[0] - 1 + (1 if sw > 0 else 0), osh[1] + 4 - sw)
-    m.part(_arm3(osh, ohand, sleeve, hand_col, -1))
-    m.part(_arm3(sh, hand, sleeve, hand_col, 1))
+        m.part(_arm3(osh, ohand, sleeve, hand_col, -1))
+        m.part(_arm3(sh, hand, sleeve, hand_col, 1))
+    _off_item(c, 'down', ohand, p, mirror=True)
     # the capelet over the shoulders, then the head and scarf wrap back on top of it
     c.part(_shape(CAPELET_FRONT, cape, GX, GY + 16 + bob))
     c.raw(top)
     c.part(_scarf_tail('down', bob, p.wave, p.flow))        # the long scarf end, over the capelet
-    if p.sword not in ('raised', 'r_raised'):
-        _sword(m, hand, d, n, guard_w=2)
+    if not behind:
+        _front_wpn(c, hand, d, n, p, 'front')
+    _kit_extra(c, 'down', p)
     return c
 
 
@@ -745,10 +761,86 @@ def _kit(look, rank):
     return _side_parts_pal(rank), SLOTS[rank]
 
 
-def _wpn(look, c, hand, d, n, guard_w=1, fist=None):
-    """The main weapon: the hero's sword, or a companion's own weapon. `fist` (a skin colour):
-    the hero's hand closes over the grip, drawn after the sword so it is seen holding it."""
-    if _is_char(look) and look.weapon:
+REST_POSES = ('ready', 'carry', 'down', 'run')
+
+
+def _main_pose(view, p, default):
+    """(hand offset from the shoulder, weapon direction, length) of the main hand: the class
+    stance's own pose (kits.py), or the sword's."""
+    name = p.sword or default
+    if p.kit is not None and name in p.kit.stance.poses.get(view, {}):
+        return p.kit.stance.poses[view][name]
+    return SWORD_POSES[view][name]
+
+
+def _rest(p):
+    """Poses where the weapon hand swings with the stride."""
+    return p.kit.stance.rest if p.kit is not None else REST_POSES
+
+
+def _layer(c, layer):
+    return c.wb if layer == 'back' else c.wf
+
+
+def _put(c, layer, draw, mirror=False):
+    """Draw a weapon piece on its layer (mirrored into the right hand facing down)."""
+    t = Canvas()
+    draw(_Mirror(t, FRONT_AXIS) if mirror else t)
+    _layer(c, layer).px.update(t.px)
+    return t.px
+
+
+def _front_wpn(c, hand, d, n, p, layer):
+    if p.kit is not None:
+        _put(c, layer, lambda t: p.kit.draw(t, 'down', hand, d, n, p), mirror=True)
+    else:
+        _put(c, layer, lambda t: _sword(t, hand, d, n, guard_w=2), mirror=True)
+
+
+def _kit_extra(c, view, p):
+    """What the weapon kit adds besides the weapon in hand (the bow's quiver on his back)."""
+    if p.kit is not None and getattr(p.kit, 'extra', None):
+        p.kit.extra(c, view, p)
+
+
+def _note(p, view, hand, d, n, off):
+    """Remember where the hands are for the class's effects and the off-hand item (screen
+    coordinates of the view as drawn: facing down, already mirrored into the right hand)."""
+    if p.kit is None:
+        return
+    m = (lambda q: (FRONT_AXIS - q[0], q[1])) if view == 'down' else (lambda q: q)
+    p['_hand'], p['_off'], p['_d'], p['_n'] = m(hand), m(off) if off else None, d, n
+    p['_lay'] = (hand, off)                 # the same in the layout the view draws in
+
+
+def _off_item(c, view, hand, p, mirror=False):
+    """The class's off-hand item (shield, second dagger, the bow) on the layer the stance picks."""
+    k = p.kit
+    if k is not None and k.draw_off is not None:
+        _put(c, k.stance.off_layer(view, p), lambda t: k.draw_off(t, view, hand, p), mirror)
+
+
+def _wpn(look, c, hand, d, n, guard_w=1, fist=None, layer='front', view='right', p=None):
+    """The main weapon: the hero's sword (or class weapon), or a companion's own weapon. `fist`
+    (a skin colour): the hero's hand closes over the grip and is seen holding it. The hero's
+    weapon goes on its own layer (behind or in front of the body); the fist is his own (body)."""
+    if not _is_char(look):
+        t = Canvas()
+        if p is not None and p.kit is not None:
+            p.kit.draw(t, view, hand, d, n, p)
+        else:
+            _sword(t, hand, d, n, guard_w)
+        cells = t.px
+        if fist:
+            hx, hy = hand
+            sh = _darken(fist, 0.2)
+            f = {(hx, hy): fist, (hx + 1, hy): fist, (hx, hy + 1): sh, (hx + 1, hy + 1): sh}
+            c.part(f)
+            if layer == 'front':        # the weapon goes round the fist, the guard and pommel
+                cells = {q: v for q, v in cells.items() if q not in f}     # either side of it
+        _layer(c, layer).px.update(cells)
+        return
+    if look.weapon:
         look.weapon(look, c, hand, d, n)
     else:
         blade = _sword(c, hand, d, n, guard_w)
@@ -766,7 +858,7 @@ def _wpn(look, c, hand, d, n, guard_w=1, fist=None):
 def _side(look, rank, p):
     """Facing right."""
     pal, s = _kit(look, rank)
-    c = Canvas()
+    c = Canvas(layers=not _is_char(look))
     bob, lean = p.bob, p.lean
     ox, oy = GX + p.push, GY
 
@@ -781,12 +873,24 @@ def _side(look, rank, p):
     if not _is_char(look):
         c.part({(x + lean + p.push, y): v for (x, y), v in _scarf_tail('right', bob, p.wave, p.flow).items()})
     # far arm (sleeve shade) and far leg
+    sh = (ox + 13 + lean, oy + 19 + bob)
+    (hdx, hdy), d, n = _main_pose('right', p, 'ready')
+    if p.sword in _rest(p):
+        hdx += p.swing
+        d = _tilted(d, -_blade_tilt(p))     # the sword turns with the arm swing
+        if not _is_char(look) and (p.kit is None or p.kit.stance.hold_out):
+            hdx += 2                        # the hand held out in front of him, clear of the body
+    hand = (sh[0] + hdx, sh[1] + hdy)
     sh_far = (ox + 10 + lean, oy + 19 + bob)
-    far_hand = (sh_far[0] + p.off[0], sh_far[1] + p.off[1]) if p.off else (sh_far[0] - p.swing, sh_far[1] + 4)
+    far_hand = p.kit.stance.off_hand('right', p, sh_far, hand, d) if p.kit is not None else None
+    if not far_hand:
+        far_hand = (sh_far[0] + p.off[0], sh_far[1] + p.off[1]) if p.off else (sh_far[0] - p.swing, sh_far[1] + 4)
+    _note(p, 'right', hand, d, n, far_hand)
     c.part(_limb(sh_far, far_hand, s['a'], _darken(s['a']),
                  end='hand', end_col=_darken(s['g'], 0.15)))
     if _is_char(look) and look.offhand:
         look.offhand(c, 'side', far_hand, p)
+    _off_item(c, 'side', far_hand, p)
     (fdx, flift), (ndx, nlift) = p.legs
 
     def leg(hipx, dx, lift, light, dark, boot, boot_d):
@@ -802,16 +906,9 @@ def _side(look, rank, p):
 
     leg(9, fdx, flift, s['p'], _darken(s['p']), s['N'], _darken(s['N']))
     leg(12, ndx, nlift, s['P'], s['p'], s['B'], s['N'])
-    sh = (ox + 13 + lean, oy + 19 + bob)
-    (hdx, hdy), d, n = SWORD_POSES['right'][p.sword or 'ready']
-    if p.sword in ('ready', 'carry', 'down', 'run'):
-        hdx += p.swing
-        d = _tilted(d, -_blade_tilt(p))     # the sword turns with the arm swing
-        if not _is_char(look):
-            hdx += 2                        # the hand held out in front of him, clear of the body
-    hand = (sh[0] + hdx, sh[1] + hdy)
-    if p.sword in ('windup',):
-        _wpn(look, c, hand, d, n, fist=s['g'])  # wound back: behind the body and head
+    behind = p.kit.stance.behind('right', p) if p.kit is not None else p.sword in ('windup',)
+    if behind:
+        _wpn(look, c, hand, d, n, fist=s['g'], layer='back', p=p)  # wound back: behind the body and head
     # torso, scarf, head
     if _is_char(look):
         if look.back_item:
@@ -854,42 +951,53 @@ def _side(look, rank, p):
         # the capelet over the near shoulder, the scarf wrap back on top of it
         c.part(_shape(CAPELET_SIDE, _capelet_cols(rank), ox + 5 + lean, oy + 16 + bob))
         g(SCARF_SIDE, 7 + lean, 15 + bob, outline=False)
-        if p.sword in ('ready', 'carry', 'down', 'run'):
+        if p.sword in _rest(p):
             below = {q: v for q, v in arm.items() if q[1] > oy + 20 + bob}   # the forearm and hand
             if below:                                                         # come out from under it
                 c.part(below)
         else:
             c.part(arm)         # swinging: the whole arm comes out over the capelet
-    if p.sword not in ('windup',):
-        _wpn(look, c, hand, d, n, fist=s['g'])
+    if not behind:
+        _wpn(look, c, hand, d, n, fist=s['g'], p=p)
+    _kit_extra(c, 'right', p)
     return c
 
 
 def _back(look, rank, p):
     """Facing up (away from the camera)."""
     pal, s = _kit(look, rank)
-    c = Canvas()
+    c = Canvas(layers=not _is_char(look))
     bob = p.bob
     ox, oy = GX, GY + p.push
-    sword_arm = p.sword not in ('ready', 'carry', 'down', 'run', None)
+    kit = p.kit
 
     def g(rows, x, y, outline=True):
         c.part(_grid(rows, pal, ox + x, oy + y, prefix='_'), outline)
 
-    (hdx, hdy), d, n = SWORD_POSES['up'][p.sword or 'ready']
-    if p.sword in ('ready', 'carry', 'down', 'run'):
+    (hdx, hdy), d, n = _main_pose('up', p, 'ready')
+    if p.sword in _rest(p):
         hdy -= _swing_sign(p)               # arm forward: hand goes away from the camera
         d = _tilted(d, _blade_tilt(p))
     sh_l = (ox + 6, oy + 19 + bob)
     sh_r = (ox + 17, oy + 19 + bob)
     hand_s = (sh_l[0] + hdx, sh_l[1] + hdy)
     arm_l = sh_l                # where the swinging arm starts
-    if not _is_char(look) and p.sword in HERO_BACK_RAISE:
+    if kit is not None:
+        if p.sword in kit.stance.up_raise:
+            arm_l = (ox + 3, oy + 18 + bob)         # out at the capelet's edge
+            hand_s = (arm_l[0] + hdx, arm_l[1] + hdy)
+    elif not _is_char(look) and p.sword in HERO_BACK_RAISE:
         # the capelet hides the shoulder: the arm comes out at its edge, out and up past it
         arm_l = (ox + 3, oy + 18 + bob)
         (hdx, hdy), d, n = HERO_BACK_RAISE[p.sword]
         hand_s = (arm_l[0] + hdx, arm_l[1] + hdy)
-    hidden = p.sword in BACK_HIDDEN or (not _is_char(look) and p.sword in HERO_BACK_TUCKED)
+    kit_off = kit.stance.off_hand('up', p, sh_r, hand_s, d) if kit is not None else None
+    if kit is not None:
+        hidden = p.sword in kit.stance.up_hidden
+    else:
+        hidden = p.sword in BACK_HIDDEN or (not _is_char(look) and p.sword in HERO_BACK_TUCKED)
+    if kit is not None:
+        _note(p, 'up', hand_s, d, n, kit_off)
     # a caster with no weapon (Ithiel) casts with the hand in front of him: from behind, the
     # body hides the arm and hand for the whole cast
     unseen = _is_char(look) and look.bare_cast and spell_phase(p) is not None
@@ -898,10 +1006,10 @@ def _back(look, rank, p):
     elif hidden:
         # the arm reaches across the front: arm and sword sit behind the body. The hero's hand
         # stays up under the capelet, so only the blade comes out below it
-        if not _is_char(look):
+        if not _is_char(look) and (kit is None or kit.stance.tuck):
             hand_s = (hand_s[0], min(hand_s[1], oy + 19 + bob))
         c.part(_limb(sh_l, hand_s, s['a'], _darken(s['a']), end='hand', end_col=_darken(s['g'], 0.15)))
-        _wpn(look, c, hand_s, d, n, fist=_darken(s['g'], 0.15))
+        _wpn(look, c, hand_s, d, n, fist=_darken(s['g'], 0.15), layer='back', view='up', p=p)
     # legs
     (llx, llift), (rlx, rlift) = p.legs
     for hipx, lift in ((9, llift), (13, rlift)):
@@ -912,14 +1020,23 @@ def _back(look, rank, p):
             cells[q] = s['B'] if q[1] == ank[1] else s['N']
         c.part(cells)
     # free hand on the right (shield / bow / off-hand dagger go here)
-    if p.off:
+    off_hand = kit_off
+    if off_hand:
+        pass
+    elif p.off:
         off_hand = (sh_r[0] + (3 if p.off[0] < 0 else 2), sh_r[1] + max(1, 3 + p.off[1]))
         if not _is_char(look):              # the hero's free hand stays under the capelet
             off_hand = (off_hand[0], min(off_hand[1], oy + 19 + bob))
     else:
         off_hand = (sh_r[0] + (1 if p.swing < 0 else 0), sh_r[1] + 4 - (1 if p.swing < 0 else 0))
-    c.part(_limb(sh_r, off_hand, s['A'], s['a'], end='hand', end_col=s['g']))
-    if not p.sword or p.sword in ('ready', 'carry', 'down', 'run'):
+    if kit is not None and kit.stance.off_hidden('up', p):
+        c.part(_limb(sh_r, off_hand, s['a'], _darken(s['a']), end='hand', end_col=_darken(s['g'], 0.15)))
+    else:
+        c.part(_limb(sh_r, off_hand, s['A'], s['a'], end='hand', end_col=s['g']))
+    _off_item(c, 'up', off_hand, p)
+    if kit is not None and p.sword in _rest(p) and not hidden:
+        c.part(_limb(sh_l, hand_s, s['A'], s['a'], end='hand', end_col=s['g']))
+    elif kit is None and (not p.sword or p.sword in ('ready', 'carry', 'down', 'run')):
         c.part(_limb(sh_l, (sh_l[0] - 1, sh_l[1] + 4 - (1 if p.swing > 0 else 0)), s['A'], s['a'],
                      end='hand', end_col=s['g']))
     if rank == 'Keeper':
@@ -947,8 +1064,8 @@ def _back(look, rank, p):
         g(SCARF_BACK, 7, 16 + bob)
         c.part(_shape(HOOD_BACK, cape, ox + 7, oy + 18 + bob))     # the hood, hanging below the wrap
         g(SCARF_BACK, 7, 16 + bob, outline=False)
-    if p.sword in BEHIND_HEAD and not hidden:
-        _wpn(look, c, hand_s, d, n, fist=s['g'])    # blade swinging away, behind the head
+    if p.sword in BEHIND_HEAD and not hidden and kit is None:
+        _wpn(look, c, hand_s, d, n, fist=s['g'], layer='back', view='up', p=p)   # behind the head
     if _is_char(look):
         c.part(_grid(look.head_back, pal, ox + 4, oy + 1 + bob))
     else:
@@ -958,12 +1075,16 @@ def _back(look, rank, p):
     if rank == 'Keeper':
         c.part(_grid(LANTERN, pal, ox + 15 + (1 if p.swing < 0 else 0), oy + 23 + bob))
     if not hidden:
-        if p.sword and p.sword not in ('ready', 'carry', 'down', 'run'):
+        if p.sword and p.sword not in _rest(p):
             c.part(_limb(arm_l, hand_s, s['A'], s['a'], end='hand', end_col=s['g']))
-        if p.sword not in BEHIND_HEAD:
+        if kit is not None:
+            _wpn(look, c, hand_s, d, n, fist=s['g'], view='up', p=p,
+                 layer='back' if kit.stance.behind('up', p) else 'front')
+        elif p.sword not in BEHIND_HEAD:
             if not p.sword:
                 hand_s, d, n = (ox + 5, oy + 23 + bob), (-1, 1), 7
-            _wpn(look, c, hand_s, d, n, fist=s['g'])
+            _wpn(look, c, hand_s, d, n, fist=s['g'], view='up', p=p)
+    _kit_extra(c, 'up', p)
     return c
 
 
@@ -1156,8 +1277,10 @@ def _height(px, h):
     return out
 
 
-def render(look, rank, direction, p):
-    """Returns {(x, y): (r, g, b, a)} for one frame."""
+def render_layers(look, rank, direction, p):
+    """The frame as layers: {'back': ..., 'body': ..., 'front': ...}, each {(x, y): (r, g, b, a)}.
+    The hero's weapon is on 'back' (behind him) and 'front' (in front of him, with its slash and
+    effects); the body (with its ground shadow) holds everything else. A companion is all body."""
     if p.side and direction in ('left', 'right'):
         p = Pose(dict(p, **p.side))
     if _is_char(look) and look.magic and p.sword in CAST:
@@ -1168,31 +1291,41 @@ def render(look, rank, direction, p):
         look.view = direction
     if _is_char(look) and direction == 'down':
         view = look.front
+
+    def draw(pp, who=look, rk=rank):
+        c = view(who, rk, pp)
+        if c.wb is c:
+            return {'back': {}, 'body': c.px, 'front': {}}
+        return {'back': c.wb.px, 'body': c.px, 'front': c.wf.px}
+
     if p.fall >= 2:
-        base = view(look, rank, Pose(dict(p, fall=0, sword=None if direction != 'down' else 'down',
-                                          eyes='blink', bob=0, legs=((0, 0), (0, 0)))))
-        ref = None
-        if not _is_char(look) and look_parts(look)[1]:
-            ref = view(look.split('/')[0] + '/none', rank, Pose(dict(p, fall=0, sword=None if direction != 'down' else 'down',
-                                                                 eyes='blink', bob=0, legs=((0, 0), (0, 0))))).px
-        px = _lie(base.px, forward=direction in ('right', 'left'), ref=ref)
+        rest = None if direction != 'down' and p.kit is None else 'down'
+        stand = Pose(dict(p, fall=0, sword=rest, eyes='blink', bob=0, legs=((0, 0), (0, 0))))
+        L = draw(stand)
+        # the hero lies where the plain bald hero (male, Wick) would: every outfit, hair and
+        # weapon layer turns about the same point, so the layers still fit together
+        ref = None if _is_char(look) else draw(stand, 'male/none', 'Wick')['body']
+        L = {k: _lie(v, forward=direction in ('right', 'left'), ref=ref or L['body']) for k, v in L.items()}
     elif p.fall == 1:
-        base = view(look, rank, Pose(dict(p, fall=0)))
+        L = draw(Pose(dict(p, fall=0)))
         # slump: the upper body sinks onto the knees
-        px = {}
-        for (x, y), col in base.px.items():
-            if y < GY + 26:
-                px[(x, y + 3)] = col
-            elif y >= GY + 29:
-                px[(x, y)] = col
-        px.update({k: v for k, v in px.items()})
+        def slump(px):
+            out = {}
+            for (x, y), col in px.items():
+                if y < GY + 26:
+                    out[(x, y + 3)] = col
+                elif y >= GY + 29:
+                    out[(x, y)] = col
+            return out
+        L = {k: slump(v) for k, v in L.items()}
     else:
-        px = view(look, rank, p).px
+        L = draw(p)
     if _is_char(look) and look.height and p.fall < 2:
-        px = _height(px, look.height)
+        L['body'] = _height(L['body'], look.height)
+    fx = Canvas()
+    fx.px = L['body'] if _is_char(look) else L['front']    # effects go over the hero
     if p.sparkle:
-        c2 = Canvas(); c2.px = px
-        _sparkle(c2, GX + p.sparkle[0], GY + p.sparkle[1])
+        _sparkle(fx, GX + p.sparkle[0], GY + p.sparkle[1])
     v = 'right' if direction in ('right', 'left') else direction
     if _is_char(look) and look.magic and p.fall == 0:
         c2 = Canvas()
@@ -1200,30 +1333,52 @@ def render(look, rank, direction, p):
             # cast from the hidden hand in front of him: the magic is beyond him, so he is drawn
             # over it and the beam comes out from behind him, not from his head
             (getattr(look, 'spell', None) or _magic_burst)(c2, v, p, look)
-            px = {**c2.px, **px}
+            L['body'] = {**c2.px, **L['body']}
         else:
-            c2.px = px
+            c2.px = L['body']
             (getattr(look, 'spell', None) or _magic_burst)(c2, v, p, look)
+    elif p.kit is not None and p.fall == 0:
+        p.kit.effect(L, v, p)
     elif p.arc:
-        c2 = Canvas(); c2.px = px
-        _swing_arc(c2, v, p)
-    if p.tint:
-        px = _tint(px, p.tint)
-    if p.hop:
-        px = {(x, y - p.hop): col for (x, y), col in px.items()}
-    if direction in ('left', 'up'):
-        # left is right mirrored; the back view is drawn with the sword on the viewer's left and
-        # mirrored so it sits in his right hand (viewer's right from behind)
-        px = {(2 * AX - 1 - x, y): col for (x, y), col in px.items()}
+        _swing_arc(fx, v, p)
     out = {}
-    # ground shadow
-    for y in range(-2, 3):
-        for x in range(-9, 10):
-            if (x / 9.5) ** 2 + (y / 2.6) ** 2 <= 1:
-                out[(AX + x, AY + y)] = SHADOW
-    for (x, y), col in px.items():
-        if 0 <= x < W and 0 <= y < H:
-            out[(x, y)] = tuple(int(col[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+    for k, px in L.items():
+        if p.tint:
+            px = _tint(px, p.tint)
+        if p.hop:
+            px = {(x, y - p.hop): col for (x, y), col in px.items()}
+        if direction in ('left', 'up'):
+            # left is right mirrored; the back view is drawn with the sword on the viewer's left
+            # and mirrored so it sits in his right hand (viewer's right from behind)
+            px = {(2 * AX - 1 - x, y): col for (x, y), col in px.items()}
+        layer = {}
+        if k == 'body':      # ground shadow
+            for y in range(-2, 3):
+                for x in range(-9, 10):
+                    if (x / 9.5) ** 2 + (y / 2.6) ** 2 <= 1:
+                        layer[(AX + x, AY + y)] = SHADOW
+        for (x, y), col in px.items():
+            if 0 <= x < W and 0 <= y < H:
+                layer[(x, y)] = tuple(int(col[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+        out[k] = layer
+    return out
+
+
+def render(look, rank, direction, p):
+    """Returns {(x, y): (r, g, b, a)} for one frame: the layers put together."""
+    L = render_layers(look, rank, direction, p)
+    return over(over(L['back'], L['body']), L['front'])
+
+
+def over(dst, src):
+    """src drawn over dst, as the game draws one layer over another (the ground shadow is see-through)."""
+    out = dict(dst)
+    for q, c in src.items():
+        if c[3] < 255 and q in out:
+            b = out[q]
+            a = c[3] / 255
+            c = tuple(int(b[k] * (1 - a) + c[k] * a) for k in range(3)) + (max(b[3], c[3]),)
+        out[q] = c
     return out
 
 
@@ -1314,9 +1469,29 @@ ACTIONS = [('idle', 10, _idle), ('run', 8, _run), ('attack', 8, _attack), ('run_
            ('death', 7, _death)]
 
 
-def frames(look, rank, action, direction):
-    n, fn = {a: (n, f) for a, n, f in ACTIONS}[action]
-    return [render(look, rank, direction, fn(i)) for i in range(n)]
+def _action(action, kit=None):
+    if kit is not None:
+        return kit.stance.actions[action]
+    return {a: (n, f) for a, n, f in ACTIONS}[action]
+
+
+def poses(action, kit=None):
+    n, fn = _action(action, kit)
+    out = []
+    for i in range(n):
+        p = fn(i)
+        if kit is not None:
+            p = Pose(dict(p, kit=kit))
+        out.append(p)
+    return out
+
+
+def frames(look, rank, action, direction, kit=None):
+    return [render(look, rank, direction, p) for p in poses(action, kit)]
+
+
+def layer_frames(look, rank, action, direction, kit=None):
+    return [render_layers(look, rank, direction, p) for p in poses(action, kit)]
 
 
 def image(cells, scale=1, bg=None):
