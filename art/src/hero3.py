@@ -11,6 +11,7 @@ Skeleton (copied from the reference sheet, row by row):
 Rows are written as {column: pixels}; everything else is transparent.
 """
 from px import Sprite
+import hair
 
 BASE = {
     'o': '#2B2230', 'l': '#3E2C30',
@@ -45,61 +46,17 @@ def grid(rows, pal, glows=()):
 
 
 # ---------------------------------------------------------------------------
-# Heads (rows 0-14)
+# Heads (rows 0-14): the bald heads and the hair styles live in hair.py, so the
+# hair can be changed on its own
 # ---------------------------------------------------------------------------
 
-HEAD_M = [
-    # short tousled hair with a cowlick, ears showing, sideburns, thick brows; freckles and a
-    # small mouth above the scarf
-    '.........oo..ooo........',   # 0
-    '........oHHooHHHo.......',   # 1
-    '.......ohHHhhHHHhjo.....',   # 2
-    '.....ohHhhhHhhhhhjo.....',   # 3
-    '....ohHhhhhhhhHhhhjo....',   # 4
-    '....ohhHhhhhhHhhhhjo....',   # 5
-    '....ohhhjhhhhhjhhhjo....',   # 6
-    '....ohhjsjhjsjhjsjho....',   # 7
-    '....ohjsbbbssbbbsjho....',   # 8
-    '....ohjssssssssssjho....',   # 9
-    '...okjsslllsslllssjko...',   # 10
-    '...osksswddssddwsskso...',   # 11
-    '...okssxWEesseEWxssko...',   # 12
-    '....okssfss%%ssfssko....',   # 13
-    '.....ooksssssssskoo.....',   # 14
-]
-
-HEAD_F = [
-    # long hair, side-swept bangs, a tuft tied with a red band; freckles, a small mouth
-    '.........oooooo...ooo...',   # 0
-    '........ohhHHhho.ohHjo..',   # 1
-    '.......ohHHhhhhrrhhjo...',   # 2
-    '......ohHHhhhHhhrrhjo...',   # 3
-    '.....ohHhhhHhhhhhjohjo..',   # 4
-    '....ohhhhHhhhhjhhhjohjo.',   # 5
-    '....ohhhhhhhhjsshhjoohjo',   # 6
-    '....ohhhhhhjssssshjooo..',   # 7
-    '...ohhhhhjbbssbbbsjhho..',   # 8
-    '...ohhhjssssssssssjhho..',   # 9
-    '..ohhhhjlllsslllsjhhho..',   # 10
-    '.ohhhhhjwddssddwjhhhhho.',   # 11
-    '.ohhhhjsWEesseEWsjhhhho.',   # 12
-    '.ohhhhjxsfs%%sxsjhhhho..',   # 13
-    '..ohhhjokssssssskojhhho.',   # 14
-]
-
-# Rows 15-17: scarf wrap with the end flying out to the right; the long-haired
-# look keeps hair falling beside the scarf.
+# Rows 15-17: scarf wrap with the end flying out to the right (long hair falling
+# beside it is part of the hair layer).
 SCARF = [
     R({5: 'oRRrrrrrrrrqqo', 19: 'ooo'}),
     R({5: 'oRrqrrrrrqrrq', 18: 'rRRqo'}),
     R({5: 'oRrrrrrrrrrqqr', 19: 'rrRqo'}),
 ]
-SCARF_F = [
-    R({1: 'ohhh', 5: 'oRRrrrrrrrrqqo', 19: 'ooo'}),
-    R({1: 'ohHh', 5: 'oRrqrrrrrqrrq', 18: 'rRRqo'}),
-    R({1: 'ohHh', 5: 'oRrrrrrrrrrqqr', 19: 'rrRqo'}),
-]
-
 # ---------------------------------------------------------------------------
 # Bodies (rows 18-31)
 # ---------------------------------------------------------------------------
@@ -171,40 +128,27 @@ BODIES['D'] = ([
      'M': '#F08A44', 'm': '#B85A28', 'p': '#7A6890', 'P': '#564870'})
 
 
-# Long hair falls behind the shoulders and arms down to row 22. Only
-# transparent pixels are painted, so it always stays behind the body.
-HAIR_BACK = {
-    18: {1: 'ohhh', 19: '____', },
-    19: {1: 'ohhjo', 19: 'ohho'},
-    20: {1: 'ohjo', 19: 'ohjho'},
-    21: {1: 'oho', 19: 'ohjo'},
-    22: {1: 'oo', 20: 'oo'},
-}
+def head_rows(look):
+    """Rows 0-17 (bald head, scarf, hair over both), the hair's rows behind the body, and the
+    palette changes for the hair colour. `look` as in hair.look_parts."""
+    face, style, colour = hair.look_parts(look)
+    rows = list(hair.BALD_FRONT[face]) + list(SCARF)
+    if style:
+        rows = hair.over(rows, hair.HAIR[style]['front'])
+    return rows, (style and hair.HAIR[style].get('under')), hair.COLOURS[colour]
 
 
-def long_hair(rows):
-    out = list(rows)
-    for y, d in HAIR_BACK.items():
-        r = list(out[y])
-        for x0, px in d.items():
-            for i, ch in enumerate(px):
-                if ch != '_' and r[x0 + i] == '.':
-                    r[x0 + i] = ch
-        out[y] = ''.join(r)
-    return out
+def _with_hair_under(rows, behind):
+    return hair.under(rows, behind, 18) if behind else rows
 
 
 def hero(look='male', outfit='A'):
     body, opal = BODIES[outfit]
     pal = dict(BASE)
     pal.update(opal)
-    if look == 'female':
-        rows = HEAD_F + SCARF_F + body
-    else:
-        rows = HEAD_M + SCARF + body
-    rows = list(rows)
-    if look == 'female':
-        rows = long_hair(rows)
+    head, behind, hcol = head_rows(look)
+    pal.update(hcol)
+    rows = _with_hair_under(head + body, behind)
     if outfit == 'D':
         r = list(rows[13])
         r[16] = 'w'                     # flour on the cheek
@@ -380,8 +324,9 @@ def ranked(look='male', rank='Wick'):
 
 
 def _ranked_parts(look, rank):
-    head = (HEAD_F + SCARF_F) if look == 'female' else (HEAD_M + SCARF)
+    head, behind, hcol = head_rows(look)
     pal = dict(BASE)
+    pal.update(hcol)
     if rank == 'Wick':
         body, opal = BODIES['B']
     elif rank in ('Beacon', 'Keeper'):
@@ -392,8 +337,7 @@ def _ranked_parts(look, rank):
     rows = list(head) + list(body)
     for r in rows:
         assert len(r) == 24, (rank, r)
-    if look == 'female':
-        rows = long_hair(rows)
+    rows = _with_hair_under(rows, behind)
     if rank in ('Torch', 'Flickering'):
         rows = paint(rows, SOOT_CHEEK)
     if rank == 'Flickering':

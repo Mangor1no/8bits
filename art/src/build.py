@@ -5,9 +5,13 @@
 Game-ready sprite sheets (1x, transparent, 64 x 56 cells, ground anchor (32, 46)):
   art/sprites/hero/<look>-<rank>.png   4-direction sheet: for each action four rows
                                        (down, left, right, up), frames left to right
+  art/sprites/hero/base/<face>-<rank>.png   the same sheet with no hair (male / female face)
+  art/sprites/hero/hair/<style>-<rank>.png  that style's hair alone, to draw over a base sheet
+                                       (either face): base + hair = the hero with that hair
   art/sprites/aura/<rank>.png          3 frames in a row
 Previews:
   art/concepts/hero-ranks.png          every rank facing down, on its aura
+  art/concepts/hero-hair.png           every hair style on both faces, and the hair colours
   art/concepts/aura-rings.png          every aura frame, enlarged
   art/concepts/actions/<rank>.png      every action of one rank (male), 4 directions
   art/concepts/anim/<action>.gif       one action, every rank, all 4 directions
@@ -18,6 +22,7 @@ from PIL import Image, ImageDraw
 
 from px import sheet, hx, font
 from hero3 import RANKS
+import hair
 from rpg import ACTIONS, DIRS, W, H, frames, image
 from aura import aura, AURA_RANKS, FRAMES
 import crew
@@ -51,17 +56,43 @@ def on_aura(rank, f, cells):
     return im
 
 
+def _hero_frames(look, rank):
+    """Every frame of the sheet: [(column, row, cells)]."""
+    got, r = [], 0
+    for act, n, _ in ACTIONS:
+        for d in DIRS:
+            got += [(c, r, cells) for c, cells in enumerate(frames(look, rank, act, d))]
+            r += 1
+    return got
+
+
+def _sheet_img(cells_list):
+    img = Image.new('RGBA', (W * COLS, H * 4 * len(ACTIONS)), (0, 0, 0, 0))
+    for c, r, cells in cells_list:
+        img.alpha_composite(image(cells), (c * W, r * H))
+    return img
+
+
 def hero_sheets():
-    for look in LOOKS:
-        for rank in RANKS:
-            img = Image.new('RGBA', (W * COLS, H * 4 * len(ACTIONS)), (0, 0, 0, 0))
-            r = 0
-            for act, n, _ in ACTIONS:
-                for d in DIRS:
-                    for c, cells in enumerate(frames(look, rank, act, d)):
-                        img.alpha_composite(image(cells), (c * W, r * H))
-                    r += 1
-            img.save(out('sprites', 'hero', f'{look}-{rank.lower()}.png'))
+    """The hero with each face's own hair, and the layers the game puts together: a bald base per
+    face and a hair sheet per style. A hair sheet holds every pixel where the hero with that hair
+    differs from the bald one, so base + hair is exactly the hero with that hair, on either face."""
+    for rank in RANKS:
+        base = {face: _hero_frames(face + '/none', rank) for face in LOOKS}
+        for face in LOOKS:
+            _sheet_img(base[face]).save(out('sprites', 'hero', 'base', f'{face}-{rank.lower()}.png'))
+        for style in hair.STYLES:
+            layer = None
+            for face in LOOKS:
+                full = _hero_frames(f'{face}/{style}', rank)
+                diff = [(c, r, {q: v for q, v in cells.items() if b.get(q) != v})
+                        for (c, r, cells), (_, _, b) in zip(full, base[face])]
+                assert all(q in cells for (_, _, cells), (_, _, b) in zip(full, base[face]) for q in b)
+                assert layer is None or diff == layer, (rank, style, 'hair layer differs by face')
+                layer = diff
+                if style == hair.DEFAULT[face]:
+                    _sheet_img(full).save(out('sprites', 'hero', f'{face}-{rank.lower()}.png'))
+            _sheet_img(layer).save(out('sprites', 'hero', 'hair', f'{style}-{rank.lower()}.png'))
 
 
 def aura_sheets():
@@ -97,6 +128,18 @@ def previews():
     sheet('The hero by rank', rows, scale=5, floor=False,
           subtitle='Facing down, idle frame 1, standing on aura frame 1 (aura from Blaze up).',
           **DUSK).save(out('concepts', 'hero-ranks.png'))
+
+    big = lambda look: (look, image(frames(look, 'Wick', 'idle', 'down')[0]).resize((W * 4, H * 4), Image.NEAREST))
+    side = lambda look, d: (d, image(frames(look, 'Wick', 'idle', d)[0]).resize((W * 4, H * 4), Image.NEAREST))
+    rows = [(f'{face.title()} face', [big(f'{face}/none')] + [big(f'{face}/{st}') for st in hair.STYLES])
+            for face in LOOKS]
+    rows += [(f'{st.title()} hair, every view', [side(f'{hair.DEFAULT_FACE[st]}/{st}', d) for d in DIRS])
+             for st in hair.STYLES]
+    rows += [('Colours', [(col, big(f'{face}/{st}/{col}')[1]) for face, st, col in
+                          zip(['male', 'female'] * 3, ['short', 'long', 'long', 'short', 'short'], hair.COLOURS)])]
+    sheet('The hero: face + hair', rows, scale=4, floor=False,
+          subtitle='The hair is its own layer: any style on either face, any colour. "none" is the bald base.',
+          **DUSK).save(out('concepts', 'hero-hair.png'))
 
     rows = [(rk, [(f'frame {f + 1}', aura(rk, f)) for f in range(FRAMES)]) for rk in AURA_RANKS]
     sheet('Aura rings: 3 frames per rank', rows, scale=5, floor=False,

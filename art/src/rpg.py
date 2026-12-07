@@ -13,6 +13,7 @@ Every part gets its own plum outline, drawn back to front, so overlaps keep an i
 import math
 
 from hero3 import _ranked_parts, BASE as H3BASE
+from hair import BALD_SIDE, BALD_BACK, HAIR, COLOURS, look_parts
 
 W, H = 64, 56
 AX, AY = 32, 46
@@ -104,36 +105,8 @@ HEAD_BACK = [
     "..jjjjjjjjjjjj..",
     "....jkksskkj....",
 ]
-# the hero's own side head (HEAD_SIDE stays the base the companions and villagers edit): 16 rows,
-# 2 taller than HEAD_SIDE (a row more at the crown, a cheek row between the eye and the mouth),
-# drawn 2 px further back. A real profile, 17 wide: the nose tip sticks out past the brow, a
-# shadow under it, a blush on the cheek, the mouth, and a chin under it, just short of the nose
-HERO_SIDE = [
-    "......HH.HHH.....",
-    "....hHHhhHHHh....",
-    "..hHHhhhHhhhhh...",
-    ".hHhhhhhhhHhhhj..",
-    ".hHhhhhhhhhHhhj..",
-    ".hhHhhhhhhhhHhhj.",
-    "hhhhhjhhhhhhhjhj.",
-    "hhhhjhhhhjhjsjhj.",
-    "hhhjjhhhhjsbbbsj.",
-    "hhjjhhhhjsssssss.",
-    "hhjjhhhkjsslllss.",
-    ".hjjhhkkjssddwsss",
-    ".hhjjhkkssseEWsk.",
-    ".hhjjhkksssxxsss.",
-    "..hjjjkksssss%ss.",
-    "....jkkkssssssk..",
-]
-# her long hair for that taller head (HAIR_SIDE_F's locks, two rows lower)
-HERO_HAIR_SIDE_F = [(0, 14, "hhj"), (0, 15, "hhjj"), (0, 16, "hhj"), (0, 17, "hjj"), (1, 18, "jj"),
-                    (2, 2, "rr")]
-# long hair for the female look: extra locks down the back (side) / over the back (back)
-HAIR_SIDE_F = [(0, 12, "hhj"), (0, 13, "hhjj"), (0, 14, "hhj"), (0, 15, "hjj"), (1, 16, "jj"),
-               (2, 2, "rr")]
-HAIR_BACK_F = [(1, 12, "hhjjjjjjjjjjhh"), (1, 13, "hjjjjhjjhjjjjh"), (2, 14, "hjjjjjjjjjjh"),
-               (3, 15, "hjjhjjhjjh"), (4, 16, "jjjjjjjj"), (6, 17, "rr")]
+# The hero's own heads are in hair.py: a bald head per view and the hair styles drawn over it.
+# HEAD_SIDE and HEAD_BACK above stay the bases the companions and villagers edit.
 
 
 def _edit_rows(rows, edits):
@@ -370,6 +343,23 @@ def _grid(rows, pal, x0, y0, prefix=''):
     return out
 
 
+def _hero_head(c, look, view, rows, pal, x0, y0):
+    """The hero's bald head, then his hair over it. The hair is outlined only where it is not
+    against the head, so the two read as one head: the same pixels the old one-piece head had."""
+    _, style, colour = look_parts(look)
+    pal = dict(pal, **COLOURS[colour])
+    head = _grid(rows, pal, x0, y0)
+    c.part(head)
+    if not style:
+        return
+    hair = _grid(HAIR[style][view], pal, x0, y0)
+    c.raw(hair)
+    for (x, y) in hair:
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q not in hair and q not in head:
+                c.px[q] = OUT
+
+
 def _line(p0, p1):
     x0, y0 = p0
     x1, y1 = p1
@@ -594,6 +584,8 @@ def _front(look, rank, p):
     as limbs and each leg moves as its own piece, so they swing and stride freely."""
     rows, pal, _ = _ranked_parts(look, rank)
     rows = _no_hand_lantern(rows)
+    face, style, _ = look_parts(look)
+    plain = _ranked_parts(face + '/none', rank)[0] if style else rows     # the outfit with no hair
     g = [list(r) for r in rows]
     if p.eyes in ('blink', 'squeeze'):
         for y in (10, 11, 12):
@@ -640,8 +632,8 @@ def _front(look, rank, p):
             if y >= 25 and 6 <= x <= 17:
                 legs['L' if x <= 11 else 'R'][(x, y)] = pal[ch]
                 continue
-            if 15 <= y <= 21 and x >= 19 and ch in 'Rrqo':   # the old short scarf end: the long
-                continue                                     # tail (_scarf_tail) replaces it
+            if 15 <= y <= 21 and x >= 19 and plain[y][x] in 'Rrqo' and ch in 'Rrqo':
+                continue        # the old short scarf end: the long tail (_scarf_tail) replaces it
             dy = bob if y < 25 else 0
             cells[(GX + x, GY + y + dy)] = pal[ch]
             if y <= 17:
@@ -718,7 +710,8 @@ def _side_parts_pal(rank):
 
 
 def _is_char(look):
-    """A companion (crew.py) passes itself as `look`; the hero passes 'male' / 'female'."""
+    """A companion (crew.py) passes itself as `look`; the hero passes a string: 'male' / 'female',
+    or with a hair style and colour, 'female/short/black' (see hair.look_parts)."""
     return not isinstance(look, str)
 
 
@@ -815,7 +808,7 @@ def _side(look, rank, p):
     if _is_char(look):
         head = _eyes(look.head_side, p.eyes, True)
     else:
-        head = HERO_SIDE if look == 'male' else _female_head(HERO_SIDE, HERO_HAIR_SIDE_F)
+        head = BALD_SIDE
         if p.eyes in ('blink', 'squeeze'):          # closed: a line through the middle of the eye,
             head = [list(r) for r in head]          # well clear of the blush and mouth below
             for y in (10, 11, 12):
@@ -830,7 +823,7 @@ def _side(look, rank, p):
     if _is_char(look):
         c.part(_grid(head, pal, ox + 4 + lean, oy + 1 + hb))
     else:                               # the hero's taller head, set 2 px back and 2 px higher
-        c.part(_grid(head, pal, ox + 2 + lean, oy - 1 + hb))
+        _hero_head(c, look, 'side', head, pal, ox + 2 + lean, oy - 1 + hb)
     # near arm + sword
     arm = _limb(sh, hand, s['A'], s['a'], end='hand', end_col=s['g'])
     if s.get('S'):
@@ -923,9 +916,10 @@ def _back(look, rank, p):
         g(SCARF_BACK, 7, 16 + bob, outline=False)
     if p.sword in BEHIND_HEAD and not unseen:
         _wpn(look, c, hand_s, d, n, fist=s['g'])    # blade swinging away, behind the head
-    head = (look.head_back if _is_char(look) else
-            HEAD_BACK if look == 'male' else _female_head(HEAD_BACK, HAIR_BACK_F))
-    c.part(_grid(head, pal, ox + 4, oy + 1 + bob))
+    if _is_char(look):
+        c.part(_grid(look.head_back, pal, ox + 4, oy + 1 + bob))
+    else:
+        _hero_head(c, look, 'back', BALD_BACK, pal, ox + 4, oy + 1 + bob)
     if not _is_char(look):
         c.part(_scarf_tail('up', bob, p.wave, p.flow))
     if rank == 'Keeper':
