@@ -50,11 +50,12 @@ def greatsword(ch, c, view, ox, oy, p):
 
 
 def sword_hilt(ch, c, hand, d, n):
-    """From behind, the greatsword's hilt sits over his hair at the right shoulder (the weapon is
+    """Flick on his shoulder (every view), and from behind and the side the greatsword's hilt sits over his hair at the right shoulder (the weapon is
     drawn after the head in the back view; the blade itself is the back item)."""
     view = getattr(ch, 'view', None)
     G, L = '#E8B04B', '#5A3A24'
     bob = ch.pose.bob or 0
+    draw_flick(c, 'right' if view in ('left', 'right') else view, bob, ch.pose.wave or 0)
     if view == 'up':
         bx, by = GX + 16, GY + 16 + bob
         cells = {(bx + 1 + k, by - 1 + k): G for k in (-2, -1, 0, 1, 2)}    # the guard, across the blade
@@ -67,10 +68,6 @@ def sword_hilt(ch, c, hand, d, n):
         c.part(cells)
 
 
-FLICK = [[".a.", "aba", "bcb", ".b."], ["a..", ".ab", "bcb", ".b."], ["..a", "ba.", "bcb", ".b."]]
-FLICK_PAL = {'a': '#FFE08A', 'b': '#E8B04B', 'c': '#FFF6D8'}
-
-
 def keeper_lantern(ch, c, view, ox, oy, p):
     """The iron lantern on his hip."""
     lamp = [".kk.", "kYYk", "yYYy", "kkkk"]
@@ -81,12 +78,28 @@ def keeper_lantern(ch, c, view, ox, oy, p):
         c.part(_grid(lamp, lp, ox + 11, oy + 23))
 
 
-def flick_on_shoulder(ch, c, view, hand, p):
-    """Flick riding on his shoulder, a small gold flame (drawn after the head)."""
-    f = FLICK[(p.wave or 0) % 3]
-    bob = p.bob or 0
-    x, y = {'down': (GX + 1, GY + 14), 'side': (GX + 6, GY + 11), 'up': (GX + 15, GY + 12)}[view]
-    c.raw(_grid(f, FLICK_PAL, x, y + bob))
+def draw_flick(c, view, bob, i):
+    """Flick riding on Aldric's shoulder: a little teardrop flame (the same shape and colours as
+    Flick's own sprite, smaller), with eyes; it sways and flickers. Drawn after the head."""
+    import beasts
+    from beasts import FLICK as FC
+    sway = [0, 1, 1, 0, -1, -1][i % 6]
+    # on his right shoulder, the one without the sword hilt (the front canvas is mirrored)
+    cx, cy, look = {'down': (GX + 21.5, GY + 15.5, 0), 'right': (GX + 9.5, GY + 15.5, 1),
+                    'up': (GX + 3.5, GY + 14.5, None)}[view]
+    cy += bob
+    cells = beasts._flame(cx, cy, 3.2, 7, sway, i * 1.3)
+    c.part(cells)
+    if look is None:                             # from behind: no face
+        return
+    ey = int(cy) - 1
+    xs = (int(cx) - 2, int(cx) + 1) if look == 0 else (int(cx), int(cx) + 2)
+    face = {}
+    for x in xs:
+        face[(x, ey)] = FC['d']
+        face[(x, ey + 1)] = FC['d']
+    face[(xs[0], ey)] = FC['W']
+    c.raw(face)
 
 
 # ---------------------------------------------------------------------------
@@ -163,7 +176,7 @@ def _young():
         ".CC......CC.",
     ]
     ch = _char('Young Aldric', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
-               weapon=sword_hilt, offhand=flick_on_shoulder, back_item=greatsword, extras=keeper_lantern, height=3, boots=4,
+               weapon=sword_hilt, back_item=greatsword, extras=keeper_lantern, height=3, boots=4,
                torso_dx=1)
     return _with_mouth(ch, [(9, 13, "mWWWWm"), (10, 14, "mmmm")], [(14, 12, "l")])
 

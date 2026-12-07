@@ -198,7 +198,7 @@ Aldric appears in four forms. They should all read as **the same man**: big fram
 
 ### Aldric's walking sprites
 **`art/src/aldric.py`** (`art/sprites/npc/young-aldric.png`, `old-aldric.png`; line-up `art/concepts/npc/lineup-aldric.png`). Same skeleton and actions as the townsfolk (idle, walk, talk in 4 directions).
-- **Young Aldric:** 3 px taller than the hero and broad. Chestnut hair swept back and tied, a short beard, a big toothy grin, Lio's blue eyes. Burgundy coat open over a cream shirt with gold trim, a heavy belt, a dented steel pauldron, Kara's greatsword on his back (hilt over the shoulder from the front), the iron lantern on his hip, Flick flickering on his shoulder.
+- **Young Aldric:** 3 px taller than the hero and broad. Chestnut hair swept back and tied, a short beard, a big toothy grin, Lio's blue eyes. Burgundy coat open over a cream shirt with gold trim, a heavy belt, a dented steel pauldron, Kara's greatsword on his back (hilt over the shoulder from the front), the iron lantern on his hip. Flick (a little gold teardrop flame with eyes, swaying) rides on his right shoulder in every view; the sword hilt is over his left.
 - **Old Aldric:** thin white hair combed back, white brows and beard, smile lines, the same blue eyes, a warm smile. Plain brown coat over a cream shirt, a walking stick.
 - The statue is a set piece for the village scene, not a sprite.
 
