@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "pierce-hit 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 27,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.48148148148148145,
+    "y": 0.5
+   },
+   "duration": 63
+  },
+  {
+   "filename": "pierce-hit 1.png",
+   "frame": {
+    "x": 27,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 27,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.48148148148148145,
+    "y": 0.5
+   },
+   "duration": 63
+  },
+  {
+   "filename": "pierce-hit 2.png",
+   "frame": {
+    "x": 54,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 27,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.48148148148148145,
+    "y": 0.5
+   },
+   "duration": 63
+  },
+  {
+   "filename": "pierce-hit 3.png",
+   "frame": {
+    "x": 0,
+    "y": 24,
+    "w": 27,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 27,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.48148148148148145,
+    "y": 0.5
+   },
+   "duration": 63
+  },
+  {
+   "filename": "pierce-hit 4.png",
+   "frame": {
+    "x": 27,
+    "y": 24,
+    "w": 27,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 27,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.48148148148148145,
+    "y": 0.5
+   },
+   "duration": 63
+  },
+  {
+   "filename": "pierce-hit 5.png",
+   "frame": {
+    "x": 54,
+    "y": 24,
+    "w": 27,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 27,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.48148148148148145,
+    "y": 0.5
+   },
+   "duration": 63
+  },
+  {
+   "filename": "pierce-hit 6.png",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 27,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 27,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.48148148148148145,
+    "y": 0.5
+   },
+   "duration": 63
+  },
+  {
+   "filename": "pierce-hit 7.png",
+   "frame": {
+    "x": 27,
+    "y": 48,
+    "w": 27,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 27,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 27,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.48148148148148145,
+    "y": 0.5
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "pierce-hit.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 81,
+   "h": 72
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 13,
+   "y": 12
+  },
+  "frameTags": [
+   {
+    "name": "pierce-hit",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

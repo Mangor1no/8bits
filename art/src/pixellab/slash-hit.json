@@ -1,0 +1,209 @@
+{
+ "frames": [
+  {
+   "filename": "slash-hit 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 30
+   },
+   "pivot": {
+    "x": 0.48,
+    "y": 0.36666666666666664
+   },
+   "duration": 63
+  },
+  {
+   "filename": "slash-hit 1.png",
+   "frame": {
+    "x": 25,
+    "y": 0,
+    "w": 25,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 30
+   },
+   "pivot": {
+    "x": 0.48,
+    "y": 0.36666666666666664
+   },
+   "duration": 63
+  },
+  {
+   "filename": "slash-hit 2.png",
+   "frame": {
+    "x": 50,
+    "y": 0,
+    "w": 25,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 30
+   },
+   "pivot": {
+    "x": 0.48,
+    "y": 0.36666666666666664
+   },
+   "duration": 63
+  },
+  {
+   "filename": "slash-hit 3.png",
+   "frame": {
+    "x": 0,
+    "y": 30,
+    "w": 25,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 30
+   },
+   "pivot": {
+    "x": 0.48,
+    "y": 0.36666666666666664
+   },
+   "duration": 63
+  },
+  {
+   "filename": "slash-hit 4.png",
+   "frame": {
+    "x": 25,
+    "y": 30,
+    "w": 25,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 30
+   },
+   "pivot": {
+    "x": 0.48,
+    "y": 0.36666666666666664
+   },
+   "duration": 63
+  },
+  {
+   "filename": "slash-hit 5.png",
+   "frame": {
+    "x": 50,
+    "y": 30,
+    "w": 25,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 30
+   },
+   "pivot": {
+    "x": 0.48,
+    "y": 0.36666666666666664
+   },
+   "duration": 63
+  },
+  {
+   "filename": "slash-hit 6.png",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 25,
+    "h": 30
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 30
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 30
+   },
+   "pivot": {
+    "x": 0.48,
+    "y": 0.36666666666666664
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "slash-hit.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 75,
+   "h": 90
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 12,
+   "y": 11
+  },
+  "frameTags": [
+   {
+    "name": "slash-hit",
+    "from": 0,
+    "to": 6,
+    "direction": "forward"
+   }
+  ]
+ }
+}

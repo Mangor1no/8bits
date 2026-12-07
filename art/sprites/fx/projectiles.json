@@ -31,7 +31,7 @@
     32,
     32
    ],
-   "frames": 3,
+   "frames": 2,
    "fps": 12,
    "rows": 16,
    "fixed_dir": null,
@@ -51,7 +51,7 @@
     32,
     32
    ],
-   "frames": 4,
+   "frames": 8,
    "fps": 12,
    "rows": 16,
    "fixed_dir": null,
@@ -71,7 +71,7 @@
     32,
     32
    ],
-   "frames": 4,
+   "frames": 8,
    "fps": 12,
    "rows": 16,
    "fixed_dir": null,
@@ -111,7 +111,7 @@
     32,
     32
    ],
-   "frames": 4,
+   "frames": 8,
    "fps": 12,
    "rows": 16,
    "fixed_dir": null,
@@ -151,7 +151,7 @@
     40,
     40
    ],
-   "frames": 3,
+   "frames": 2,
    "fps": 12,
    "rows": 16,
    "fixed_dir": null,
@@ -352,7 +352,7 @@
     32
    ],
    "frames": 6,
-   "fps": 14
+   "fps": 16
   },
   "bolt-hit": {
    "sheet": "impacts/bolt-hit.png",
@@ -360,8 +360,8 @@
     32,
     32
    ],
-   "frames": 6,
-   "fps": 14
+   "frames": 8,
+   "fps": 16
   },
   "light-hit": {
    "sheet": "impacts/light-hit.png",
@@ -369,8 +369,8 @@
     32,
     32
    ],
-   "frames": 6,
-   "fps": 14
+   "frames": 8,
+   "fps": 16
   },
   "shadow-hit": {
    "sheet": "impacts/shadow-hit.png",
@@ -378,8 +378,8 @@
     32,
     32
    ],
-   "frames": 6,
-   "fps": 14
+   "frames": 8,
+   "fps": 16
   },
   "flare-hit": {
    "sheet": "impacts/flare-hit.png",
@@ -387,8 +387,8 @@
     40,
     40
    ],
-   "frames": 7,
-   "fps": 14
+   "frames": 8,
+   "fps": 16
   },
   "pierce-hit": {
    "sheet": "impacts/pierce-hit.png",
@@ -396,8 +396,8 @@
     32,
     32
    ],
-   "frames": 5,
-   "fps": 14
+   "frames": 8,
+   "fps": 16
   },
   "venom-hit": {
    "sheet": "impacts/venom-hit.png",
@@ -405,8 +405,8 @@
     40,
     40
    ],
-   "frames": 7,
-   "fps": 14
+   "frames": 8,
+   "fps": 16
   },
   "arrow-stuck": {
    "sheet": "impacts/arrow-stuck.png",
@@ -423,8 +423,8 @@
     40,
     40
    ],
-   "frames": 7,
-   "fps": 14
+   "frames": 8,
+   "fps": 16
   },
   "riptide-hit": {
    "sheet": "impacts/riptide-hit.png",
@@ -441,8 +441,8 @@
     48,
     48
    ],
-   "frames": 8,
-   "fps": 14
+   "frames": 10,
+   "fps": 12
   },
   "comet-burst": {
    "sheet": "impacts/comet-burst.png",
@@ -459,8 +459,8 @@
     40,
     40
    ],
-   "frames": 6,
-   "fps": 14
+   "frames": 8,
+   "fps": 16
   },
   "mine-blast": {
    "sheet": "impacts/mine-blast.png",
@@ -468,7 +468,7 @@
     48,
     48
    ],
-   "frames": 8,
+   "frames": 12,
    "fps": 14
   },
   "slash-hit": {
@@ -477,8 +477,8 @@
     32,
     32
    ],
-   "frames": 5,
-   "fps": 14
+   "frames": 7,
+   "fps": 16
   },
   "smash-hit": {
    "sheet": "impacts/smash-hit.png",
@@ -486,8 +486,8 @@
     40,
     40
    ],
-   "frames": 6,
-   "fps": 14
+   "frames": 8,
+   "fps": 16
   },
   "fox-hit": {
    "sheet": "impacts/fox-hit.png",
@@ -495,8 +495,8 @@
     40,
     40
    ],
-   "frames": 6,
-   "fps": 14
+   "frames": 8,
+   "fps": 16
   }
  }
 }

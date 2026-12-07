@@ -45,6 +45,9 @@ each frame's anchor on the cell's, and lays out the Great Wave's row of five. It
 | `dawn-shield` | `fx/projectiles/dawn-shield.png` (looks the same every way: centred, not turned to a head) |
 | `hallowed-ground-<start\|loop\|end>/` | `fx/arts/hallowed-ground-back.png`, `-front.png` |
 | `wickhaven-stand-<start\|loop\|end>/` | `fx/arts/wickhaven-stand-back.png`, `-front.png` |
+| `arrow`, `volley-arrow`, `venom-arrow`, `flare-arrow`, `piercing-shot`, `starfall-arrow`, `bolt`, `ballista-bolt`, `light-bolt`, `shadow-bolt`, `flare-bolt`, `spirit-fox` | `fx/projectiles/<name>.png`, drawn pointing right and turned to 16 directions |
+| `clockwork-mine`, `bellows-bomb` | `fx/projectiles/<name>.png` (tossed in an arc: centred, not turned) |
+| `arrow-hit`, `arrow-stuck`, `bolt-hit`, `light-hit`, `shadow-hit`, `flare-hit`, `pierce-hit`, `venom-hit`, `starfall-hit`, `ballista-hit`, `bomb-blast`, `mine-blast`, `slash-hit`, `smash-hit`, `fox-hit` | `fx/impacts/<name>.png` |
 
 To use a PixelLab export for another sheet, drop it in `src/pixellab/` under the sheet's name and
 give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of a draw function.

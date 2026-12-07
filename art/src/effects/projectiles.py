@@ -174,7 +174,6 @@ SILVER = ('#FFFFFF', '#E6F0FF', '#B8D8F4', '#7FA6D0')
 FROST = ('#FFFFFF', '#DFF4FF', '#7FC8E8', '#3FA7A0')
 SHADOW = ('#FF8A3D', '#B07CE8', '#6A3CA8', '#2A1F3D', '#140E20')
 FLARE = ('#FFFFFF', '#FFF6C8', '#FFE070', '#E8B848', '#A87A24')
-FLETCH = ('#FFFFFF', '#E04848', '#A02C38')
 IRON = ('#8A8A9A', '#5A5A6A', '#3A3A48')
 VENOM = ('#F4FFD0', '#C8F060', '#7CC83A', '#3E8A2E', '#1E4A22')    # Venom (no element), light -> dark
 
@@ -182,26 +181,6 @@ VENOM = ('#F4FFD0', '#C8F060', '#7CC83A', '#3E8A2E', '#1E4A22')    # Venom (no e
 # ---------------------------------------------------------------------------
 # Building blocks
 # ---------------------------------------------------------------------------
-def arrow_body(f, head, u, length, shaft=(WOOD[1], WOOD[2]), tip=STEEL, fletch=FLETCH,
-               head_len=3, head_w=1.6, flutter=0, glow_shaft=None):
-    """An arrow with its tip at `head`, flying along u: steel head, shaft, two feathers."""
-    cells = {}
-    tail = at(head, u, -length)
-    line(cells, at(head, u, -head_len + 0.5), tail, glow_shaft or shaft[0])
-    # feathers: two swept-back vanes at the tail, fluttering by a pixel
-    for side in (-1, 1):
-        w = 1.6 + (0.6 if (flutter and side == 1) else 0)
-        line(cells, at(tail, u, 3.2), at(tail, u, 0.2, side * w), fletch[1])
-        line(cells, at(tail, u, 2.0), at(tail, u, -0.8, side * w), fletch[0])
-    line(cells, at(tail, u, 3.0), tail, shaft[1])
-    # the head: a barbed triangle with a bright edge
-    tri(cells, head, at(head, u, -head_len, -head_w), at(head, u, -head_len, head_w), tip[1])
-    line(cells, head, at(head, u, -head_len + 0.5), tip[0])
-    cells[px(head)] = tip[0]
-    f.piece(cells)
-    return tail
-
-
 def trail(f, start, u, length, cols, width=0, frame=0, gap=0, alpha=(220, 40)):
     """A fading streak behind a projectile: cols run from the head end to the far end."""
     cells = {}
@@ -270,131 +249,6 @@ class Impact:
 
 
 # --- the bow's arrow ---------------------------------------------------------
-def draw_arrow(f, head, u, i):
-    tail = arrow_body(f, head, u, 12, flutter=i % 2)
-    trail(f, at(tail, u, -1), u, 6, SILVER[1:], frame=i, gap=2 if i % 2 else 0, alpha=(170, 30))
-
-
-# --- the crossbow's bolt -----------------------------------------------------
-BOLT_SHAFT = ('#6A5A50', '#3E3430')
-EMBER_FLETCH = (EMBER[0], EMBER[1], EMBER[2])
-
-
-def draw_bolt(f, head, u, i):
-    tail = arrow_body(f, head, u, 9, shaft=BOLT_SHAFT, fletch=EMBER_FLETCH, head_len=3, head_w=2.0)
-    # a short fiery trail with sparks that flicker
-    trail(f, at(tail, u, -1), u, 5, (EMBER[0], EMBER[1], EMBER[2]), frame=i, alpha=(230, 60))
-    sp = {}
-    for k, (a, side) in enumerate(((-3, 1.5), (-5, -1.5), (-7, 1))):
-        if (k + i) % 3 != 2:
-            sp[px(at(tail, u, a - (i % 2), side))] = fade(EMBER[1] if k % 2 else EMBER[0], 220 - 50 * k)
-    f.glow(sp)
-
-
-# --- the staff's light bolt (Mage basic attack) ----------------------------------
-def draw_light_bolt(f, head, u, i):
-    o = at(head, u, -3)
-    # comet tail: wide near the orb, thinning out
-    trail(f, at(o, u, -3), u, 10, (FROST[1], FROST[2], FROST[3]), width=1, frame=i, alpha=(210, 30))
-    r = 3.0 + (0.5 if i % 2 else 0)
-    f.glow(disc({}, o, r + 1.6, fade(FROST[2], 110)))          # soft halo
-    orb(f, o, r, (FROST[0], FROST[0], FROST[1], FROST[2], FROST[3]))
-    # a twinkle turning round it
-    a = math.radians(90 * i - 45)
-    f.glow(sparkle({}, (o[0] + 5.5 * math.cos(a), o[1] + 5.5 * math.sin(a)), 1, FROST[0], FROST[1]))
-
-
-# --- the enemy shadow bolt --------------------------------------------------------
-def draw_shadow_bolt(f, head, u, i):
-    o = at(head, u, -2.5)
-    # ragged smoke behind it, wobbling
-    smoke = {}
-    for j in range(1, 9):
-        wob = math.sin(j * 1.3 + i * 1.7) * (0.4 + j * 0.15)
-        for k in (-1, 0, 1):
-            if abs(k) == 1 and j > 5:
-                continue
-            q = px(at(o, u, -j - 1, k * (1.4 - j * 0.1) + wob))
-            smoke[q] = fade(SHADOW[2] if j < 4 else SHADOW[3], 230 - j * 22)
-    f.glow(smoke)
-    cells = {}
-    disc(cells, o, 3.2, SHADOW[3])
-    disc(cells, (o[0] - 0.5, o[1] - 0.5), 2.0, SHADOW[2])
-    # flickering violet licks round the edge
-    for k in range(5):
-        a = 2 * math.pi * k / 5 + i * 0.6
-        cells[px((o[0] + 3.6 * math.cos(a), o[1] + 3.6 * math.sin(a)))] = SHADOW[2] if k % 2 else SHADOW[3]
-    cells[px(o)] = SHADOW[0]                 # the ember eye
-    cells[px(at(o, u, 0, 1))] = SHADOW[0] if i % 2 else '#FFC08A'
-    f.piece(cells, SHADOW[4])
-
-
-# --- Flare Slash, the bow's shape: a gold flare arrow ------------------------------
-def draw_flare_arrow(f, head, u, i):
-    trail(f, at(head, u, -6), u, 10, (FLARE[1], FLARE[2], FLARE[3]), width=1, frame=i, alpha=(230, 40))
-    tail = arrow_body(f, head, u, 12, shaft=(FLARE[2], FLARE[3]), tip=(FLARE[0], FLARE[1]),
-                      fletch=(FLARE[0], FLARE[2], FLARE[3]), flutter=i % 2)
-    f.glow({px(at(head, u, 1)): FLARE[0], px(at(head, u, -1, 2.5)): fade(FLARE[1], 200),
-            px(at(head, u, -1, -2.5)): fade(FLARE[1], 200)} if i % 2 == 0 else
-           {px(at(head, u, 1)): FLARE[1]})
-
-
-# --- Flare Slash, the staff and crossbow shape: a gold light bolt --------------------
-def draw_flare_bolt(f, head, u, i):
-    o = at(head, u, -2)
-    trail(f, at(o, u, -2), u, 10, (FLARE[1], FLARE[2], FLARE[3]), width=1, frame=i, alpha=(220, 30))
-    orb(f, o, 2.8 + (0.4 if i % 2 else 0), (FLARE[0], FLARE[0], FLARE[1], FLARE[2], FLARE[3]))
-    tw = {}
-    for k in range(3):
-        a = math.radians(120 * k + 40 * i)
-        q = (o[0] + 5 * math.cos(a), o[1] + 5 * math.sin(a))
-        tw[px(q)] = FLARE[1]
-    f.glow(tw)
-
-
-# --- Piercing Shot (Archer I): a long silver arrow in a straight white streak -----------
-def draw_piercing(f, head, u, i):
-    trail(f, at(head, u, -14), u, 12, (SILVER[0], SILVER[1], SILVER[2]), width=1, frame=i,
-          alpha=(230, 30))
-    tail = arrow_body(f, head, u, 15, shaft=(SILVER[1], SILVER[3]), tip=STEEL, fletch=(SILVER[0], SILVER[2], SILVER[3]),
-                      head_len=4, head_w=2.0, flutter=i % 2)
-    # speed lines either side of the head
-    sl = {}
-    for side in (-3, 3):
-        for a in range(-3 - (i % 2) * 2, -9, -1):
-            if a % 3:
-                sl[px(at(head, u, a, side))] = fade(SILVER[1], 160)
-    f.glow(sl)
-
-
-# --- Venom Arrow (Archer III): a green-tipped arrow, venom dripping off it ---------------
-def draw_venom(f, head, u, i):
-    tail = arrow_body(f, head, u, 12, tip=(VENOM[0], VENOM[2]), fletch=(VENOM[0], VENOM[2], VENOM[3]),
-                      flutter=i % 2)
-    trail(f, at(tail, u, -1), u, 8, (VENOM[1], VENOM[2], VENOM[3]), frame=i, gap=3, alpha=(200, 30))
-    dr = {}                                   # drops falling off behind the head
-    for k in range(3):
-        p = at(head, u, -3 - 4 * k - (i % 3))
-        dr[px((p[0], p[1] + 1.5 + k * 1.3 + (i % 2)))] = fade(VENOM[1] if k % 2 else VENOM[2], 240 - 50 * k)
-    f.glow(dr)
-    f.glow({px(head): VENOM[0], px(at(head, u, -1)): VENOM[1]})
-
-
-# --- arrows falling from the sky: Volley (Archer II) and Starfall Volley (Archer, Elves) ----
-def draw_volley(f, head, u, i):
-    tail = arrow_body(f, head, u, 11, flutter=i % 2)
-    sl = {}
-    for side in (-2, 2):
-        for a in range(2 + (i % 2), 9, 3):
-            sl[px(at(tail, u, -a, side * 0.6))] = fade(SILVER[1], 150)
-    f.glow(sl)
-
-
-def draw_starfall(f, head, u, i):
-    trail(f, at(head, u, -11), u, 9, (SILVER[0], SILVER[1], SILVER[2]), width=1, frame=i, alpha=(230, 40))
-    arrow_body(f, head, u, 11, shaft=(SILVER[0], SILVER[2]), tip=(SILVER[0], SILVER[1]),
-               fletch=(SILVER[0], SILVER[1], SILVER[2]), flutter=i % 2)
-    f.glow(star({}, at(head, u, 1), 2 if i % 2 == 0 else 1, fade(SILVER[0], 240), '#FFFFFF'))
 
 
 def _hash(a, b, c=0):
@@ -425,117 +279,9 @@ def mine_body(cells, o, spin, light):
     cells[px((o[0], o[1] - 3))] = light
 
 
-def draw_mine(f, head, u, i):
-    o = head
-    cells = {}
-    mine_body(cells, o, i * math.pi / 3, EMBER[1] if i % 2 else '#7A2A1E')
-    f.piece(cells)
-    f.glow({px((o[0] - 4 - k, o[1] + 1 + k * 0.5)): fade(EMBER[1], 180 - k * 50) for k in range(3)})
-
-
-# --- Bellows Bomb (Artificer I): thrown in an arc, the fuse fizzing -----------------
-def draw_bomb(f, head, u, i):
-    o = head
-    cells = {}
-    disc(cells, o, 4.2, IRON[2])
-    disc(cells, (o[0] - 0.7, o[1] - 0.7), 3.0, IRON[1])
-    disc(cells, (o[0] - 1.5, o[1] - 1.5), 1.0, IRON[0])
-    # a brass band that turns as it spins
-    a = i * math.pi / 4
-    bx, by = math.cos(a), math.sin(a)
-    for t in range(-4, 5):
-        cells[px((o[0] + bx * t * 0.95, o[1] + by * t * 0.95))] = GOLD[1] if abs(t) < 4 else GOLD[2]
-    # the fuse stub on top, a spark that flickers
-    cells[px((o[0] + 2, o[1] - 4))] = '#5A3A24'
-    cells[px((o[0] + 3, o[1] - 5))] = '#5A3A24'
-    f.piece(cells)
-    s = (o[0] + 4, o[1] - 6)
-    f.glow(sparkle({}, s, 1 + (i % 2), EMBER[0], EMBER[1]))
-    if i % 2:
-        f.glow({px((s[0] + 2, s[1] - 2)): EMBER[2], px((s[0] - 1, s[1] - 3)): EMBER[1]})
-
-
-# --- Ballista Turret's bolt (Artificer II): big, heavy, ember-hot --------------------
-def draw_ballista(f, head, u, i):
-    cells = {}
-    tail = at(head, u, -18)
-    for k in (-0.5, 0.5):
-        line(cells, at(head, u, -4, k), at(tail, u, 0, k), WOOD[2])
-    line(cells, at(head, u, -4, -0.5), at(tail, u, 2, -0.5), WOOD[1])
-    tri(cells, head, at(head, u, -5, -2.8), at(head, u, -5, 2.8), STEEL[2])
-    tri(cells, head, at(head, u, -5, -1.2), at(head, u, -5, 1.2), STEEL[1])
-    cells[px(head)] = EMBER[0]
-    cells[px(at(head, u, -1))] = EMBER[1]
-    for side in (-1, 1):                   # broad iron fins
-        tri(cells, at(tail, u, 5), at(tail, u, -0.5, side * 3), at(tail, u, 1.5), IRON[1])
-    f.piece(cells)
-    trail(f, at(tail, u, -1), u, 7, (EMBER[1], EMBER[2], IRON[1]), width=1, frame=i, alpha=(200, 30))
-    glow = {}
-    for k in (-2, 2):
-        glow[px(at(head, u, -3 - (i % 2), k * 1.6))] = fade(EMBER[1], 200)
-    f.glow(glow)
-
-
-# --- Pack Hunt's spirit foxes (Assassin Affinity): running foxes of hearth light ------------
 HEARTH = ('#FFFFFF', '#FFF0C8', '#FFC870', '#FF9A3A', '#D8602A')
 
 
-def _fox_shape(a, k, i):
-    """Is (a along the run, k across it, down positive) inside the running fox on frame i? -> shade
-    0 (bright) .. 3 (rim), or None."""
-    stride = (0, 1, 0, -1)[i % 4]
-    def ell(ca, ck, ra, rk):
-        return ((a - ca) / ra) ** 2 + ((k - ck) / rk) ** 2
-    body = ell(-1, 0.3 - abs(stride) * 0.4, 6.5, 2.7)
-    head = ell(6, -1.6, 2.8, 2.3)
-    snout = ell(9, -0.9, 1.8, 1.0)
-    tail = ell(-11 - stride * 0.5, -1.8 + stride * 0.6, 5.2, 2.2)
-    best = min(body, head, snout, tail)
-    if best <= 1:
-        if tail <= 1 and a < -14:
-            return 0                                    # the white tail tip
-        return 1 if best < 0.35 else 2 if best < 0.75 else 3
-    # ears
-    if 4.2 <= a <= 6.8 and -6 <= k <= -3 and (k + 3) >= -(6.8 - a) * 1.6 and (k + 3) >= -(a - 4.2) * 1.8:
-        return 2
-    # legs: front pair and back pair, reaching on alternate frames
-    for base, sw in ((4, stride), (-6, -stride)):
-        for side in (-1, 1):
-            la = base + sw * 2.2 * side
-            if 2 <= k <= 5.5 and abs(a - (base + (la - base) * (k - 2) / 3.5)) <= 0.7:
-                return 3 if side < 0 else 2
-    return None
-
-
-def draw_spirit_fox(f, head, u, i):
-    """A fox of light running along u; upright whichever way it runs (flipped running left)."""
-    flip = -1 if u[0] < -1e-6 else 1
-    c = at(head, u, -9)
-    cells, halo = {}, {}
-    cols = (HEARTH[0], HEARTH[1], HEARTH[2], HEARTH[3])
-    for y in range(int(c[1]) - 18, int(c[1]) + 19):
-        for x in range(int(c[0]) - 18, int(c[0]) + 19):
-            dx, dy = x - c[0], y - c[1]
-            a = dx * u[0] + dy * u[1]
-            k = (-dx * u[1] + dy * u[0]) * flip
-            s = _fox_shape(a, k, i)
-            if s is not None:
-                cells[(x, y)] = fade(cols[s], 235)
-            else:
-                for da, dk in ((1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5)):
-                    if _fox_shape(a + da, k + dk, i) is not None:
-                        halo[(x, y)] = fade(HEARTH[3], 90)
-                        break
-    eye = at(c, u, 6.8, -2.0 * flip)
-    cells[px(eye)] = fade(HEARTH[4], 255)
-    trail(f, at(c, u, -16), u, 10, (HEARTH[2], HEARTH[3], HEARTH[4]), width=1, frame=i, gap=4, alpha=(170, 20))
-    f.glow(halo)
-    f.glow(cells)
-
-
-# ---------------------------------------------------------------------------
-# Impacts
-# ---------------------------------------------------------------------------
 def burst(f, o, i, n, cols, rays=8, reach=9, core=4, ring_at=None, sparkles=None, debris=None):
     """A flash that grows into rays, a ring and specks, then fades: frame i of n."""
     t = i / max(1, n - 1)
@@ -570,264 +316,48 @@ def burst(f, o, i, n, cols, rays=8, reach=9, core=4, ring_at=None, sparkles=None
         debris(f, o, i)
 
 
-def splinters(f, o, i):
-    """Two-pixel chips of wood thrown out, tumbling (a stick at a new angle each frame)."""
-    if 1 <= i <= 4:
-        d = {}
-        for k, (dx, dy) in enumerate(((-1, -1), (1, -1.4), (1.3, 0.6), (-1.2, 0.8))):
-            r = 3 + i * 1.6
-            q = (o[0] + dx * r, o[1] + dy * r + (i - 2) * 0.8 * (i > 2))
-            spin = [(1, 0), (1, 1), (0, 1), (-1, 1)][(i + k) % 4]
-            col = WOOD[1] if k % 2 else WOOD[0]
-            d[px(q)] = col
-            d[px((q[0] + spin[0], q[1] + spin[1]))] = WOOD[2]
-        f.glow({q: fade(c, 255 if i < 4 else 160) for q, c in d.items()})
-
-
-def imp_arrow(f, o, i):
-    burst(f, o, i, 6, (SILVER[0], SILVER[0], SILVER[2], SILVER[3]), rays=8, reach=8, core=3.5,
-          debris=splinters)
-
-
-def imp_bolt(f, o, i):
-    burst(f, o, i, 6, (EMBER[0], EMBER[0], EMBER[1], EMBER[2]), rays=6, reach=9, core=4,
-          sparkles=((-5, -4), (5, -2), (-3, 5)))
-    if i >= 3:              # a puff of smoke drifting up off the hit
-        f.glow(disc({}, (o[0] + 3, o[1] - i - 1), 1.2 + (i - 3) * 0.5, fade('#B8A8A8', 150 - (i - 3) * 40)))
-
-
-def imp_light(f, o, i):
-    burst(f, o, i, 6, FROST, rays=8, reach=7, core=4, ring_at=8, sparkles=((-6, -5), (6, -3), (-4, 6), (7, 5)))
-
-
-def imp_shadow(f, o, i):
-    n = 6
-    cells = {}
-    if i == 0:
-        disc(cells, o, 2.5, SHADOW[2])
-        cells[px(o)] = SHADOW[0]
-        f.piece(cells, SHADOW[4])
-        return
-    # a violet splash: blobs thrown out that sink and thin into smoke
-    for k in range(7):
-        a = 2 * math.pi * k / 7 + 0.3
-        r = 2 + i * 1.8
-        q = (o[0] + r * math.cos(a), o[1] + r * 0.8 * math.sin(a) + (i - 2) * 0.6 * (i > 2))
-        size = max(0.5, 1.8 - i * 0.3)
-        disc(cells, q, size, SHADOW[2] if k % 2 else SHADOW[3])
-    if i < 3:
-        disc(cells, o, 3 - i, SHADOW[3])
-        cells[px(o)] = SHADOW[0]
-    alpha = 255 if i < n - 2 else 150
-    f.glow({q: fade(c, alpha) for q, c in cells.items()})
-
-
-def imp_flare(f, o, i):
-    burst(f, o, i, 7, (FLARE[0], FLARE[1], FLARE[2], FLARE[3]), rays=12, reach=11, core=5, ring_at=10,
-          sparkles=((-7, -6), (7, -4), (-5, 7), (8, 6)))
-
-
-def imp_pierce(f, o, i):
-    burst(f, o, i, 5, (SILVER[0], SILVER[0], SILVER[2], SILVER[3]), rays=6, reach=6, core=3)
-
-
-def imp_venom(f, o, i):
-    """Venom Arrow's hit: a green flash and a splash of venom thrown out, dripping down."""
-    burst(f, o, i, 7, (VENOM[0], VENOM[1], VENOM[2], VENOM[3]), rays=7, reach=8, core=4, ring_at=9)
-    if 2 <= i <= 6:
-        bl = {}
-        for k in range(6):
-            a = 2 * math.pi * k / 6 + 0.5
-            r = 3 + i * 1.5
-            q = (o[0] + r * math.cos(a), o[1] + r * 0.8 * math.sin(a) + (i - 2) * 0.9)
-            disc(bl, q, max(0.6, 1.6 - (i - 2) * 0.25), VENOM[2] if k % 2 else VENOM[3])
-        f.glow({q: fade(c, 240 if i < 6 else 140) for q, c in bl.items()})
-
-
-def imp_stuck(f, o, i):
-    """An arrow from the sky sticks in the ground, quivers and fades."""
-    n = 8
-    lean = [0, 1, -1, 1, 0, 0, 0, 0][i]
-    a = math.radians(-90 + lean * 6)
-    u = (math.cos(a), math.sin(a))
-    head = (o[0], o[1] + 1)
-    tail = at(head, u, 8)
-    cells = {}
-    line(cells, head, tail, WOOD[1])
-    line(cells, at(tail, u, -1.5), at(tail, u, 1, 1.5), FLETCH[1])
-    line(cells, at(tail, u, -1.5), at(tail, u, 1, -1.5), FLETCH[1])
-    if i < n - 2:
-        f.piece(cells)
-    else:
-        f.glow({q: fade(c, 150 if i == n - 2 else 70) for q, c in cells.items()})
-    if i < 4:                                   # a dust puff at the foot
-        dust = {}
-        for k in (-1, 1):
-            for r in range(1, 2 + i):
-                dust[(px(o)[0] + k * (r + 1), px(o)[1] + 1 - (r > 2))] = fade('#C8B89A', 220 - i * 40)
-        f.glow(dust)
-
-
-def imp_starfall(f, o, i):
-    burst(f, o, i, 7, (SILVER[0], SILVER[1], SILVER[2], SILVER[3]), rays=8, reach=9, core=4, ring_at=10)
-    if 1 <= i <= 4:
-        f.glow(star({}, o, 5 - abs(i - 2), fade(SILVER[0], 240), '#FFFFFF'))
-
-
-def imp_bomb(f, o, i):
-    """Ember explosion: a white flash, a fireball, smoke rings and flying embers."""
-    n = 8
-    cells = {}
-    if i == 0:
-        disc(cells, o, 4, EMBER[0])
-        f.glow(cells)
-        return
-    if i <= 3:
-        r = [0, 7, 10, 11][i]
-        disc(cells, o, r, EMBER[2])
-        disc(cells, (o[0] - 1, o[1] - 1), r - 2.5, EMBER[1])
-        disc(cells, (o[0] - 1.5, o[1] - 1.5), max(1, r - 5.5), EMBER[0])
-        f.glow(cells)
-    # smoke puffs round the edge, rising
-    sm = {}
-    for k in range(8):
-        a = 2 * math.pi * k / 8 + 0.4
-        r = 8 + i * 1.4
-        q = (o[0] + r * math.cos(a), o[1] + r * 0.7 * math.sin(a) - i * 0.8)
-        disc(sm, q, max(0.8, 3.2 - abs(i - 4) * 0.5), '#5A4A50' if k % 2 else '#7A6A6E')
-    if i >= 2:
-        f.glow({q: fade(c, 230 if i < 6 else 140) for q, c in sm.items()})
-    # embers flying out
-    em = {}
-    for k in range(10):
-        a = 2 * math.pi * k / 10
-        r = 4 + i * 2.4
-        q = (o[0] + r * math.cos(a), o[1] + r * math.sin(a) + i * i * 0.08)
-        em[px(q)] = EMBER[0] if k % 3 == 0 else EMBER[1]
-    if i >= 2:
-        f.glow({q: fade(c, 255 if i < 6 else 150) for q, c in em.items()})
-
-
-def imp_mine(f, o, i):
-    """A clockwork mine goes off: a white flash, a fireball, a ring of fire running over the ground,
-    brass shrapnel and a puff of smoke."""
-    g = (o[0], o[1] + 6)
-    if i == 0:
-        f.glow(disc(disc({}, o, 5, EMBER[1]), o, 3, EMBER[0]))
-        return
-    if i <= 4:
-        r = (0, 7, 9, 8, 5)[i]
-        fb = {}
-        disc(fb, o, r, EMBER[2])
-        disc(fb, (o[0] - 1, o[1] - 1), r - 2.5, EMBER[1])
-        disc(fb, (o[0] - 1.5, o[1] - 1.5), max(1, r - 5), EMBER[0])
-        f.glow({q: fade(c, 255 if i < 4 else 170) for q, c in fb.items()})
-    if 1 <= i <= 6:
-        f.glow(ring({}, g, 5 + i * 2.6, fade(EMBER[1] if i < 4 else EMBER[2], 250 - i * 30), squash=0.45,
-                    gap=2 if i > 4 else 0))
-    if 2 <= i <= 7:
-        sh = {}
-        for k in range(8):
-            a = 2 * math.pi * k / 8 + 0.3
-            r = 4 + i * 2.6
-            q = (o[0] + r * math.cos(a), o[1] + r * 0.8 * math.sin(a) + (i - 2) ** 2 * 0.3)
-            sh[px(q)] = MINE[1] if k % 2 else MINE[0]
-        f.glow({q: fade(c, 255 if i < 7 else 140) for q, c in sh.items()})
-    if i >= 4:
-        sm = {}
-        disc(sm, (o[0] + 1, o[1] - 2 - (i - 4) * 2), 2.5 + (i - 4) * 0.6, '#6A5A5E')
-        f.glow({q: fade(c, 200 - (i - 4) * 45) for q, c in sm.items()})
-
-
-def imp_ballista(f, o, i):
-    burst(f, o, i, 6, (EMBER[0], STEEL[0], EMBER[1], EMBER[2]), rays=10, reach=10, core=4.5,
-          sparkles=((-6, -5), (6, -4)), debris=splinters)
-
-
-# ---------------------------------------------------------------------------
-# The catalogue
-# ---------------------------------------------------------------------------
-def imp_slash(f, o, i):
-    """A melee hit (sword, daggers): a white cut across the target, a star flash, sparks."""
-    burst(f, o, i, 5, (STEEL[0], '#FFF6C8', '#FFE070', '#E8B848'), rays=6, reach=7, core=3)
-    if i <= 2:              # the cut itself, a bright streak at an angle
-        u = vec(-30)
-        n = (4, 7, 6)[i]
-        cells = {}
-        line(cells, at(o, u, -n), at(o, u, n), STEEL[0])
-        line(cells, at(o, u, -n + 2, 1), at(o, u, n - 2, 1), '#FFE070')
-        f.glow({q: fade(c, (255, 255, 150)[i]) for q, c in cells.items()})
-
-
-def imp_fox(f, o, i):
-    """A spirit fox's bite: three claw streaks of hearth light and a flash."""
-    burst(f, o, i, 6, (HEARTH[0], HEARTH[1], HEARTH[2], HEARTH[3]), rays=8, reach=8, core=4)
-    if i <= 3:
-        u = vec(-55)
-        cells = {}
-        n = (5, 9, 9, 7)[i]
-        for k in (-3, 0, 3):
-            line(cells, at(o, u, -n, k), at(o, u, n, k), HEARTH[0] if i < 2 else HEARTH[2])
-            line(cells, at(o, u, -n + 2, k + 1), at(o, u, n - 2, k + 1), HEARTH[3])
-        f.glow({q: fade(c, (255, 255, 220, 140)[i]) for q, c in cells.items()})
-
-
-def imp_smash(f, o, i):
-    """A heavy hit (axe, maul): a big flash, frost shards and dust thrown out."""
-    burst(f, o, i, 6, (FROST[0], FROST[0], FROST[2], FROST[3]), rays=8, reach=10, core=5, ring_at=8)
-    if 1 <= i <= 4:
-        d = {}
-        for k in range(6):
-            a = 2 * math.pi * k / 6 + 0.3
-            r = 3 + i * 2.2
-            q = (o[0] + r * math.cos(a), o[1] + r * math.sin(a) * 0.7 + (i - 1) * 0.6)
-            d[px(q)] = FROST[1] if k % 2 else FROST[2]
-            d[px((q[0], q[1] - 1))] = FROST[0]
-        f.glow({q: fade(c, 255 if i < 4 else 150) for q, c in d.items()})
-
-
 IMPACTS = {imp.name: imp for imp in [
-    Impact('arrow-hit', imp_arrow, 6),
-    Impact('bolt-hit', imp_bolt, 6),
-    Impact('light-hit', imp_light, 6),
-    Impact('shadow-hit', imp_shadow, 6),
-    Impact('flare-hit', imp_flare, 7, size=40),
-    Impact('pierce-hit', imp_pierce, 5),
-    Impact('venom-hit', imp_venom, 7, size=40),
-    Impact('arrow-stuck', imp_stuck, 8, fps=10),
-    Impact('starfall-hit', imp_starfall, 7, size=40),
+    Impact('arrow-hit', 'pixellab', 6, fps=16),
+    Impact('bolt-hit', 'pixellab', 8, fps=16),
+    Impact('light-hit', 'pixellab', 8, fps=16),
+    Impact('shadow-hit', 'pixellab', 8, fps=16),
+    Impact('flare-hit', 'pixellab', 8, size=40, fps=16),
+    Impact('pierce-hit', 'pixellab', 8, fps=16),
+    Impact('venom-hit', 'pixellab', 8, size=40, fps=16),
+    Impact('arrow-stuck', 'pixellab', 8, fps=10),
+    Impact('starfall-hit', 'pixellab', 8, size=40, fps=16),
     Impact('riptide-hit', 'pixellab', 10, size=80, fps=16),
-    Impact('bomb-blast', imp_bomb, 8, size=48),
+    Impact('bomb-blast', 'pixellab', 10, size=48, fps=12),
     Impact('comet-burst', 'pixellab', 14, size=96),
-    Impact('ballista-hit', imp_ballista, 6, size=40),
-    Impact('mine-blast', imp_mine, 8, size=48),
-    Impact('slash-hit', imp_slash, 5),
-    Impact('smash-hit', imp_smash, 6, size=40),
-    Impact('fox-hit', imp_fox, 6, size=40),
+    Impact('ballista-hit', 'pixellab', 8, size=40, fps=16),
+    Impact('mine-blast', 'pixellab', 12, size=48, fps=14),
+    Impact('slash-hit', 'pixellab', 7, fps=16),
+    Impact('smash-hit', 'pixellab', 8, size=40, fps=16),
+    Impact('fox-hit', 'pixellab', 8, size=40, fps=16),
 ]}
 
 PROJECTILES = [
-    Projectile('arrow', 'Arrow', 'Archer: basic attack (bow)', draw_arrow, 2, lead=7, speed=12,
+    Projectile('arrow', 'Arrow', 'Archer: basic attack (bow)', 'pixellab', 2, lead=7, speed=12,
                impact='arrow-hit'),
-    Projectile('bolt', 'Crossbow bolt', 'Artificer: basic attack (crossbow)', draw_bolt, 3, lead=6,
+    Projectile('bolt', 'Crossbow bolt', 'Artificer: basic attack (crossbow)', 'pixellab', 2, lead=6,
                speed=14, impact='bolt-hit'),
-    Projectile('light-bolt', 'Light bolt', 'Mage: basic attack (staff)', draw_light_bolt, 4, lead=6,
+    Projectile('light-bolt', 'Light bolt', 'Mage: basic attack (staff)', 'pixellab', 8, lead=6,
                speed=9, impact='light-hit'),
-    Projectile('shadow-bolt', 'Shadow bolt', 'Shadows: the Shooter archetype', draw_shadow_bolt, 4, lead=4,
+    Projectile('shadow-bolt', 'Shadow bolt', 'Shadows: the Shooter archetype', 'pixellab', 8, lead=4,
                speed=4.5, impact='shadow-hit', notes='slower than Lio runs, so it can be walked out of'),
-    Projectile('flare-arrow', 'Flare arrow', 'Story Art Flare Slash, with a bow', draw_flare_arrow, 2,
+    Projectile('flare-arrow', 'Flare arrow', 'Story Art Flare Slash, with a bow', 'pixellab', 2,
                size=40, lead=8, speed=13, impact='flare-hit'),
-    Projectile('flare-bolt', 'Flare bolt', 'Story Art Flare Slash, with a staff or crossbow', draw_flare_bolt,
-               4, lead=6, speed=11, impact='flare-hit'),
-    Projectile('piercing-shot', 'Piercing Shot', 'Archer Art I', draw_piercing, 2, size=48, lead=10, speed=16,
+    Projectile('flare-bolt', 'Flare bolt', 'Story Art Flare Slash, with a staff or crossbow', 'pixellab',
+               8, lead=6, speed=11, impact='flare-hit'),
+    Projectile('piercing-shot', 'Piercing Shot', 'Archer Art I', 'pixellab', 2, size=48, lead=10, speed=16,
                impact='pierce-hit', pierce=True, notes='passes through every enemy in a line'),
-    Projectile('venom-arrow', 'Venom Arrow', 'Archer Art III', draw_venom, 3, size=40, lead=8,
+    Projectile('venom-arrow', 'Venom Arrow', 'Archer Art III', 'pixellab', 2, size=40, lead=8,
                speed=12, impact='venom-hit',
                notes='where it hits, the venom cloud opens on the ground (arts.json: venom-cloud)'),
-    Projectile('volley-arrow', 'Volley arrow', 'Archer Art II', draw_volley, 2, lead=6, speed=14,
+    Projectile('volley-arrow', 'Volley arrow', 'Archer Art II', 'pixellab', 2, lead=6, speed=14,
                impact='arrow-hit', notes='5 in a fan, 15 degrees apart, centred on the aim'),
     Projectile('starfall-arrow', 'Starfall arrow', 'Archer Affinity Art (Elves): Starfall Volley',
-               draw_starfall, 2, size=40, lead=8, dirs=1, fixed_dir=90.0, speed=14, impact='starfall-hit',
+               'pixellab', 2, size=40, lead=8, dirs=1, fixed_dir=90.0, speed=14, impact='starfall-hit',
                notes='falls straight down from the sky; every crit spawns another'),
     Projectile('riptide-lance', 'Riptide Lance', 'Mage Art I', 'pixellab', 8, size=128, lead=24, speed=12,
                impact='riptide-hit', chain=3,
@@ -842,17 +372,17 @@ PROJECTILES = [
                impact='light-hit',
                notes='thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies '
                      'back to him; it spins, so it looks the same every way it flies'),
-    Projectile('clockwork-mine', 'Clockwork mine', 'Artificer Art III', draw_mine, 6, size=24, lead=0, dirs=1,
+    Projectile('clockwork-mine', 'Clockwork mine', 'Artificer Art III', 'pixellab', 6, size=24, lead=0, dirs=1,
                speed=9, arc=1.5, impact='mine-blast',
                notes='5 tossed from his hand in a lob, a spread over the target area; where each lands the game '
                      'plays mine-armed (arts.json); it blows up in a mine-blast when an enemy comes within half a tile'),
-    Projectile('bellows-bomb', 'Bellows Bomb', 'Artificer Art I', draw_bomb, 8, lead=0, dirs=1, speed=7,
+    Projectile('bellows-bomb', 'Bellows Bomb', 'Artificer Art I', 'pixellab', 8, lead=0, dirs=1, speed=7,
                impact='bomb-blast', arc=1.5,
                notes='lobbed: rises about 1.5 tiles and lands on the target; the game draws its ground shadow'),
-    Projectile('spirit-fox', 'Spirit fox', 'Assassin Affinity Art (Beastkin): Pack Hunt', draw_spirit_fox, 4,
+    Projectile('spirit-fox', 'Spirit fox', 'Assassin Affinity Art (Beastkin): Pack Hunt', 'pixellab', 4,
                size=48, lead=10, speed=13, impact='fox-hit', pierce=True,
                notes='three dash through, a beat apart, from behind Lio along the aim'),
-    Projectile('ballista-bolt', 'Ballista bolt', 'Artificer Art II (the turret fires it)', draw_ballista, 2,
+    Projectile('ballista-bolt', 'Ballista bolt', 'Artificer Art II (the turret fires it)', 'pixellab', 2,
                size=48, lead=9, speed=15, impact='ballista-hit', pierce=True),
 ]
 BY_NAME = {p.name: p for p in PROJECTILES}
