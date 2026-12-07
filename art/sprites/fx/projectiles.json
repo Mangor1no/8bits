@@ -359,6 +359,24 @@
    ],
    "frames": 6,
    "fps": 14
+  },
+  "slash-hit": {
+   "sheet": "impacts/slash-hit.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 5,
+   "fps": 14
+  },
+  "smash-hit": {
+   "sheet": "impacts/smash-hit.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 6,
+   "fps": 14
   }
  }
 }

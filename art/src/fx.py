@@ -663,6 +663,32 @@ def imp_ballista(f, o, i):
 # ---------------------------------------------------------------------------
 # The catalogue
 # ---------------------------------------------------------------------------
+def imp_slash(f, o, i):
+    """A melee hit (sword, daggers): a white cut across the target, a star flash, sparks."""
+    burst(f, o, i, 5, (STEEL[0], '#FFF6C8', '#FFE070', '#E8B848'), rays=6, reach=7, core=3)
+    if i <= 2:              # the cut itself, a bright streak at an angle
+        u = vec(-30)
+        n = (4, 7, 6)[i]
+        cells = {}
+        line(cells, at(o, u, -n), at(o, u, n), STEEL[0])
+        line(cells, at(o, u, -n + 2, 1), at(o, u, n - 2, 1), '#FFE070')
+        f.glow({q: fade(c, (255, 255, 150)[i]) for q, c in cells.items()})
+
+
+def imp_smash(f, o, i):
+    """A heavy hit (axe, maul): a big flash, frost shards and dust thrown out."""
+    burst(f, o, i, 6, (FROST[0], FROST[0], FROST[2], FROST[3]), rays=8, reach=10, core=5, ring_at=8)
+    if 1 <= i <= 4:
+        d = {}
+        for k in range(6):
+            a = 2 * math.pi * k / 6 + 0.3
+            r = 3 + i * 2.2
+            q = (o[0] + r * math.cos(a), o[1] + r * math.sin(a) * 0.7 + (i - 1) * 0.6)
+            d[px(q)] = FROST[1] if k % 2 else FROST[2]
+            d[px((q[0], q[1] - 1))] = FROST[0]
+        f.glow({q: fade(c, 255 if i < 4 else 150) for q, c in d.items()})
+
+
 IMPACTS = {imp.name: imp for imp in [
     Impact('arrow-hit', imp_arrow, 6),
     Impact('bolt-hit', imp_bolt, 6),
@@ -676,6 +702,8 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('riptide-hit', imp_riptide, 7, size=40),
     Impact('bomb-blast', imp_bomb, 8, size=48),
     Impact('ballista-hit', imp_ballista, 6, size=40),
+    Impact('slash-hit', imp_slash, 5),
+    Impact('smash-hit', imp_smash, 6, size=40),
 ]}
 
 PROJECTILES = [

@@ -143,6 +143,8 @@ A **nest** is a pool of darkness on the map ([`overworld.md`](overworld.md#4-sha
 
 Flick teaches one thing at a time, on the first nest outside Wickhaven: *"See the ring? Step in and they wake up. Hit the big button. …No, the big one."* Then the joystick (*"Walk out of the red. Red is bad. That's the whole lesson."*), then the leash (*"Too many? Run past the dots. They'll sulk back home."*). Light Arts are taught when Spark unlocks (Ch 5).
 
+Before the nest, a **training dummy** stands in Wickhaven's square (a straw sack on a post with a target painted on its chest; [`art/sprites/props/training-dummy.png`](../../art/sprites/props/training-dummy.png)). Flick has the player hit it first: it flashes, rocks over on its springy post away from the blow, sheds straw and pops a damage number, and it never fights back. It stays there for trying out a new weapon or Art. Preview of every class hitting it: [`art/concepts/dummy/attacks.gif`](../../art/concepts/dummy/attacks.gif).
+
 ---
 
 ## 5. Monsters in real time
@@ -192,7 +194,7 @@ What real-time combat needs on top of what is already drawn ([`art/README.md`](.
 | **Hero, Light Arts** | — | A cast pose per class and the effect of every Art: 3 class Arts × 6 classes, 6 Affinity Arts, 3 Story Arts (Flare Slash in its five weapon shapes, Dawnbreaker Cut, Beacon) |
 | **Projectiles** | Every one as its own sprite (`sprites/fx/`, built by `fx.py`): arrow, crossbow bolt, the Mage's light bolt, the enemy shadow bolt, Flare arrow and Flare bolt, Piercing Shot, Marking Arrow, Volley and Starfall arrows, Riptide Lance, Bellows Bomb (a lob), Ballista bolt. Each has a flight loop in 16 directions (or one, if it only flies one way) and its own impact; speeds, piercing and lob height in `projectiles.json` | Light Art projectiles still to come with their Arts (Ithiel's and the other companions' spells too) |
 | **Rank power** | Every rank's overlay over every weapon's attack, its projectile trail and its hit (§2) | Over the Light Arts when they are drawn |
-| **Impacts** | One per projectile (above) | A hit spark per element (Light, Wild, Tide, Frost, Ember, Star) and a plain one for melee; a crit burst |
+| **Impacts** | One per projectile (above), and a plain melee pair: `slash-hit` (swords, daggers) and `smash-hit` (axes, mauls) | A hit spark per element (Light, Wild, Tide, Frost, Ember, Star); a crit burst |
 | **Ailments and reactions** | — | Small loops on the enemy for Chill, Freeze, Burn, Soak, Rend, Dazzle, Mark; bursts for Crack, Floe, Steam, Hunt, Prism |
 | **Telegraphs** | — | Red ground circle, line and cone (filling up as the attack comes) |
 | **Nests** | — | Sleeping pool with wisps, the trigger ring, the boiling wake-up, shadows rising out of it, the leash dots, sinking back, the cleansing |
