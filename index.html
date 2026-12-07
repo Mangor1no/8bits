@@ -417,7 +417,7 @@ function artPlan(art, weapon, dir) {
   }
   if (art.name === 'great-wave') {
     plan.wave = { starts: [release, release + 500], speed: 0.13 };
-    for (const s0 of plan.wave.starts) plan.hits.push([s0 + (gap + 40) / plan.wave.speed, 'riptide-hit']);
+    for (const s0 of plan.wave.starts) plan.hits.push([s0 + Math.max(0, gap - 28) / plan.wave.speed, 'riptide-hit']);
   }
   // summons
   if (art.summon) {
@@ -532,7 +532,7 @@ function artScene(ctx, dir, t, art, weapon, plan) {
   if (plan.wave) {
     const e = ARTS.effects['great-wave'];
     for (const s0 of plan.wave.starts) {
-      const d = (t - s0) * plan.wave.speed - 40;
+      const d = (t - s0) * plan.wave.speed + 28;     // it rises just in front of him and rolls away
       if (t >= s0 && d < 340) {
         const x = hx0 + u[0] * d, y = hy0 + u[1] * d;
         const k = Math.floor((t - s0) / 90);           // it rises over its start, then rolls

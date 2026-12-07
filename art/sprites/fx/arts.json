@@ -251,7 +251,7 @@
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "the wave rolls from behind Lio across the whole field; it always double-casts: a second wave 0.5 s behind the first"
+   "notes": "the waves rise just in front of Lio and roll away across the whole field; it always double-casts: a second row 0.5 s behind the first"
   },
   "bellows-bomb": {
    "title": "Bellows Bomb",
@@ -853,7 +853,7 @@
      12
     ]
    },
-   "notes": "a breaking wave: the game moves it from behind Lio across the whole field along his aim (about 8 tiles/s); the start is it rising from the ground as it sets off, then loop; one row per direction it rolls; its anchor is the middle of its foot"
+   "notes": "a row of five breaking waves: they rise just in front of Lio and the game moves them away from him across the whole field along his aim (about 8 tiles/s); the start is it rising from the ground as it sets off, then loop; one row per direction it rolls; its anchor is the middle of its foot"
   },
   "rend-flurry": {
    "title": "Rend Flurry",

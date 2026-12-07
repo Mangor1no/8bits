@@ -242,7 +242,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | **Tidecaller** | Light Arts deal 50% more damage; **basic attacks deal no damage** | +12.5% more damage | 100% more damage |
 | **Tidemother** | Spell Art hits heal Lio and his pets 1% max HP each; healing past full HP bursts out as Tide damage (100% of the overflow) on enemies within 2 tiles | +0.25% healing a hit, +25% burst damage | 2% a hit, 200% burst |
 
-**Affinity Art (Merfolk, Trusted):** **Great Wave** (Spell): a breaking wave as tall as Lio rolls across the whole field, Soaking everything; it always double-casts. *Taught by Teacher Maris.*
+**Affinity Art (Merfolk, Trusted):** **Great Wave** (Spell): a row of breaking waves as tall as Lio rises just in front of him and rolls across the whole field, Soaking everything; it always double-casts. *Taught by Teacher Maris.*
 **Flick's Pick:** Riptide Lance → Tidewater → Lore → Frost Comet → Undertow → Off-Key Chorus → Maelstrom → Deep Water → Healing Current → Tidecaller.
 
 ---

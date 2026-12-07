@@ -351,7 +351,7 @@ def art_scene(a):
         e = arts.BY_NAME['great-wave']
         for t0 in (4, 10):
             for k in range(T - t0):
-                cx = HX - 30 + 12 * k
+                cx = HX + 28 + 12 * k                    # it rises just in front of him
                 if cx > SCENE[0] + 90:
                     break
                 b, f = e.layers('right', k if k < 6 else 6 + (k - 6) % 6)   # it rises, then rolls

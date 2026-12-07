@@ -924,68 +924,81 @@ def draw_great_wave(back, front, o, i, view):
             for (a, z), (col, z0) in _wave(j, sc).items():
                 piece[(round(o[0] + a), round(o[1] + kk - z))] = col
             front.piece(piece, WAVE_INK)
-    elif view == 'down':                                # coming at you
-        for k in range(-half, half + 1):
-            t = taper(k)
-            if t <= 0.02:
-                continue
-            h = H * t * swell(k) + 2 * g * _nz(k // 3, 7, j)
-            yb = o[1] + 5 * g * (1 - (k / half) ** 2)   # its middle runs ahead of its shoulders
-            top = yb - h
-            ph = ((k + j * 2) % 11) / 11                # claws of foam hanging over the lip, every 11 px
-            claw = 7 * g * max(0.0, 1 - abs(ph - 0.5) * 3.2) * t
-            foam = (3 + 2 * _nz(k // 2, 3, j)) * g + claw
-            x = o[0] + k
-            for y in range(round(top), round(yb) + 1):
-                d, fr = y - top, (y - top) / max(1, h)
-                lip = foam + max(1.0, 3.5 * g)
-                if d < foam:
-                    col = WAVE[1] if claw > 1 and d > foam - 1.5 else _foam(x, y, j)
-                elif d < lip:
-                    col = WAVE[1] if d < lip - 1.5 else WAVE[2]   # the lip: clear water curling over
-                elif d < lip + max(1.0, 2.5 * g):
-                    col = WAVE[4]                       # the shadow under the lip
-                elif yb - y < 1 + 3 * g:
-                    col = _foam(x, y, j, 0.35)          # white water at its foot
-                elif _nz(k, (y + j * 4) // 5, 3) > 0.86:
-                    col = WAVE[1] if fr < 0.6 else WAVE[2]   # streaks: the face pulled down as it rises
-                else:
-                    col = WAVE[2] if fr < 0.55 else WAVE[3]
-                cells[(x, y)] = col
-        for k in range(-half - 6, half + 7, 3):         # the splash running out along the ground in front
-            t = taper(k * half / (half + 6))
-            q = (o[0] + k, o[1] + 5 * g * (1 - min(1, (k / half) ** 2)) + 2 + (k * 7 + j * 3) % 3)
-            if t > 0.2:
-                cells[px(q)] = _foam(round(q[0]), round(q[1]), j, 0.4)
-                cells[px((q[0] + 1, q[1]))] = WAVE[1]
-    else:                                               # going away: its back
-        for k in range(-half, half + 1):
-            t = taper(k)
-            if t <= 0.02:
-                continue
-            h = (H + 12 * g) * t * swell(k) + 2 * g * _nz(k // 3, 7, j)
-            yb = o[1] - 4 * g * (1 - (k / half) ** 2)   # its middle runs ahead (away from you)
-            top = yb - h
-            crest = (2.5 + 2 * _nz(k // 2, 5, j)) * g
-            x = o[0] + k
-            for y in range(round(top), round(yb) + 1):
-                d, fr = y - top, (y - top) / max(1, h)
-                if d < crest:
-                    col = _foam(x, y, j)                # foam along the crest
-                elif yb - y < 2:
-                    col = WAVE[1]                       # thin water at its foot
-                elif (d - j * 2 + round(2 * math.sin(k * 0.08))) % 8 == 0 and fr > 0.12:
-                    col = WAVE[1] if fr < 0.5 else WAVE[2]   # ridges of light rolling up its back
-                else:
-                    col = WAVE[1] if fr < 0.16 else WAVE[2] if fr < 0.55 else WAVE[3]
-                cells[(x, y)] = col
+    else:                                               # a row of five waves, like the five curls side-on
+        spread = 0.55 + 0.45 * g
+        lh = 19 * spread                                # each wave's half width (neighbours overlap)
+        order = [(-24, 4), (24, 4), (-48, 0), (48, 0), (0, 0)]   # the two set back first, the middle one last
+        if view == 'up':
+            order = [(c, -dy) for c, dy in order]
+        for c, dy in order:
+            piece = {}
+            cx = o[0] + c * spread
+            yb0 = o[1] - dy * g
+            for kk in range(-int(lh) - 1, int(lh) + 2):
+                f = abs(kk) / lh
+                if f >= 1:
+                    continue
+                t = (1 - f * f) ** 0.55                 # a rounded dome
+                k = c + kk
+                x = round(cx + kk)
+                if view == 'down':                      # coming at you
+                    h = H * t * swell(k) + 2 * g * _nz(k // 3, 7, j)
+                    yb = yb0 + 2 * g * (1 - f * f)      # its middle runs ahead of its shoulders
+                    top = yb - h
+                    cap = (2 + 1.5 * _nz(k // 2, 3, j)) * g          # foam on the crest
+                    tip = cap + 0.3 * h                 # where the curling lip ends
+                    drip = 4 * g * max(0.0, 1 - abs(((k + j) % 7) / 7 - 0.5) * 4)   # white water dripping off it
+                    edge = tip + max(1.0, 2 * g) + drip
+                    tube = edge + max(1.0, 0.16 * h)
+                    for y in range(round(top), round(yb) + 1):
+                        d, fr = y - top, (y - top) / max(1, h)
+                        if d < cap:
+                            col = _foam(x, y, j)
+                        elif d < tip:                   # the lip: clear water curling over towards you
+                            col = WAVE[1] if (d - cap) < (tip - cap) * 0.45 else WAVE[2]
+                        elif d < edge:
+                            col = _foam(x, y, j, 0.3)   # its edge: white water, dripping
+                        elif d < tube:
+                            col = WAVE[4]               # the dark tube under the lip
+                        elif yb - y < 1 + 2.5 * g:
+                            col = _foam(x, y, j, 0.35)  # white water at its foot
+                        elif _nz(k, (y + j * 4) // 5, 3) > 0.86:
+                            col = WAVE[1] if fr < 0.6 else WAVE[2]   # streaks: the face pulled down
+                        else:
+                            col = WAVE[2] if fr < 0.55 else WAVE[3]
+                        piece[(x, y)] = col
+                else:                                   # going away: its back
+                    h = (H + 10 * g) * t * swell(k) + 2 * g * _nz(k // 3, 7, j)
+                    yb = yb0 - 2 * g * (1 - f * f)
+                    top = yb - h
+                    crest = (2.5 + 2 * _nz(k // 2, 5, j)) * g
+                    for y in range(round(top), round(yb) + 1):
+                        d, fr = y - top, (y - top) / max(1, h)
+                        if d < crest:
+                            col = _foam(x, y, j)        # foam along the crest
+                        elif yb - y < 2:
+                            col = WAVE[1]               # thin water at its foot
+                        elif (d - j * 2 + round(2 * math.sin(k * 0.2))) % 7 == 0 and fr > 0.12:
+                            col = WAVE[1] if fr < 0.5 else WAVE[2]   # ridges of light rolling up its back
+                        else:
+                            col = WAVE[1] if fr < 0.16 else WAVE[2] if fr < 0.55 else WAVE[3]
+                        piece[(x, y)] = col
+            if view == 'down':                          # its splash running out along the ground in front
+                for kk in range(-int(lh) - 3, int(lh) + 4, 3):
+                    q = (cx + kk, yb0 + 3 + (kk * 7 + j * 3) % 3)
+                    piece.setdefault(px(q), _foam(round(q[0]), round(q[1]), j, 0.4))
+            front.piece(piece, WAVE_INK)
+            for m in range(3):                          # spray off its crest
+                kk = (m - 1) * lh * 0.6 + math.sin(m + j) * 2
+                lift = (H + (10 * g if view == 'up' else 0)) * swell(c) + 3 + ((m * 5 + j * 3) % 7) * g
+                front.glow({px((cx + kk, yb0 - lift)): fade(WAVE[0], 235)})
     if cells:
         front.piece(cells, WAVE_INK)
     fx = {}
     for jj in range(22):                                # spray thrown off the crest
         k = (-half + 5 + jj * 5.3 * half / 60 + 2 * math.sin(jj + j))
-        end = 1.0 if view == 'right' else taper(k)
-        if end < 0.3 or (view == 'right' and jj % 3):
+        end = 1.0
+        if view != 'right' or jj % 3:
             continue
         if view == 'right':
             a, z, kk = (2 + (jj * 7 + j * 3) % 14) * g, (WAVE_H + 3 + (jj * 5 + j * 4) % 9) * g, k
@@ -1046,7 +1059,8 @@ EFFECTS = [
            notes='on the ground where he aims: loop for 4 s, then the end'),
     Effect('great-wave', 'Great Wave', draw_great_wave, 12, (176, 196), (88, 116), True, place='moving',
            segments={'start': [0, 6], 'loop': [6, 12]},
-           notes='a breaking wave: the game moves it from behind Lio across the whole field along his aim '
+           notes='a row of five breaking waves: they rise just in front of Lio and the game moves them away from him '
+                 'across the whole field along his aim '
                  '(about 8 tiles/s); the start is it rising from the ground as it sets off, then loop; one row '
                  'per direction it rolls; its anchor is the middle of its foot'),
     Effect('rend-flurry', 'Rend Flurry', draw_rend_flurry, 12, (48, 48), (24, 24), place='target', fps=20,
@@ -1127,8 +1141,8 @@ ARTS = [
         notes='opens on the target area on the release frame for 4 s: pulls enemies within 2.5 tiles to its eye, '
               'Tide damage every 0.4 s, Soaks'),
     Art('great-wave', 'Great Wave', 'Mage Affinity (Merfolk)', 'staff', 'cast', ['great-wave'],
-        notes='the wave rolls from behind Lio across the whole field; it always double-casts: a second '
-              'wave 0.5 s behind the first'),
+        notes='the waves rise just in front of Lio and roll away across the whole field; it always '
+              'double-casts: a second row 0.5 s behind the first'),
     # Artificer (crossbow): burning and minions
     Art('bellows-bomb', 'Bellows Bomb', 'Artificer I', 'crossbow', 'attack', projectiles=['bellows-bomb'],
         notes='lobbed from the crossbow (its spawn point); bomb-blast, 3 Burn'),
