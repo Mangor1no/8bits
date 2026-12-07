@@ -12,13 +12,14 @@ has) plus effect sheets the game lays over him, where he aims, or on a target:
 - A few have **segments**: `start` plays once, `loop` repeats while the Art lasts, `end` once.
 
 Projectiles the Arts fire (Dawn Shield, Riptide Lance, Frost Comet, Venom Arrow, the spirit foxes...) are
-in `projectiles.py`; the turret, the hound and the golem are in `summons.py`.
+in `projectiles.py`; the turret and the golem are in `summons.py`.
 """
 import math
 
 from PIL import Image, ImageOps
 
 from effects.projectiles import (Frame, rgba, fade, vec, at, px, line, tri, disc, ring, sparkle, star, burst,
+                                 mine_body, EMBER, IRON,
                                  STEEL, SILVER, FLARE, FROST, VENOM)
 
 DIRS = ['down', 'left', 'right', 'up']
@@ -704,6 +705,33 @@ def draw_avalanche_rift(back, front, o, i, view):
 
 
 # ---------------------------------------------------------------------------
+# The Artificer's mines
+# ---------------------------------------------------------------------------
+def draw_mine_armed(back, front, o, i, view):
+    """Clockwork Mines: a mine where it landed. Start: it bounces, settles, its legs click out and its
+    lamp comes on; loop: the lamp blinks, a ring pulsing out on each blink, until something steps near."""
+    hop = (3, 1, 0, 0)[i] if i < 4 else 0
+    c = (o[0], o[1] - 3 - hop)
+    if i == 0:                                          # the dust it kicks up landing
+        front.glow({px((o[0] + dx, o[1] - 1)): fade('#C8BCA8', 200) for dx in (-6, -5, 5, 6)})
+    front.glow(disc({}, (o[0], o[1]), 4.5, fade('#1E1A22', 70), squash=0.45))   # its shadow
+    legs = {}
+    if i >= 2:                                          # three little legs, clicked out
+        for dx in (-5, 0, 5):
+            legs[px((o[0] + dx, o[1] - (0 if dx else 1)))] = IRON[1]
+            legs[px((o[0] + dx * 0.8, o[1] - 1 - (0 if dx else 1)))] = IRON[0]
+        front.piece(legs)
+    lit = i == 3 or (i >= 4 and i % 4 < 2)
+    body = {}
+    mine_body(body, c, 0.5, EMBER[1] if lit else '#5A2A22')
+    front.piece(body)
+    if lit:
+        front.glow({px((c[0], c[1] - 3)): EMBER[0], px((c[0], c[1] - 4)): fade(EMBER[1], 200)})
+    if i >= 4 and i % 4 == 0:
+        front.glow(ring({}, (o[0], o[1]), 8, fade(EMBER[1], 150), squash=0.45, gap=1))
+
+
+# ---------------------------------------------------------------------------
 # The Mage
 # ---------------------------------------------------------------------------
 def draw_comet_mark(back, front, o, i, view):
@@ -858,71 +886,122 @@ def _wave(i, sc):
     return _WAVE_CACHE[key]
 
 
+GROW = (0.22, 0.36, 0.52, 0.68, 0.83, 0.94)             # the start: how tall it has risen, frame by frame
+
+
+def _foam(x, y, j, light=0.25):
+    """Foam in clumps of 2 x 2: mostly white, flecked with pale water."""
+    return WAVE[0] if _nz(x // 2, y // 2, j) > light else WAVE[1]
+
+
 def draw_great_wave(back, front, o, i, view):
-    """Mage Affinity (Merfolk): a breaking wave as tall as Lio rolls along his aim: a long swell behind,
-    foam on the crest, the lip curling over a dark hollow, white water at its foot, spray off the top and
-    foam left on the ground behind. Coming at you or going away it is drawn slice by slice across the
-    wave, keeping the surface nearest the eye; side-on it is a row of its curl, receding. The anchor is
-    the middle of the wave's foot; the game moves it."""
+    """Mage Affinity (Merfolk): a breaking wave rolls along his aim. It rises out of the ground over its
+    start (frames 0-5, from a quarter of its height to full) and loops at full height (6-11), as tall as
+    Lio. Coming at you: a foam crest with claws of foam hanging over its lip, a shadow under the lip, the
+    face streaked as the water is pulled down, white water splashing at its foot. Side-on: a row of its
+    curl, receding. Going away: its glossy back, lighter where it thins towards the top, ridges rolling up
+    it, foam and spray along the crest. Foam is left on the ground behind it. The anchor is the middle of
+    the wave's foot; the game moves it."""
+    j = i % 6                                           # the loop's phase
+    g = GROW[i] if i < 6 else 1.0
     u = vec(FACE[view])
     n = (-u[1], u[0])
-    half = 60
+    half = round(60 * (0.55 + 0.45 * g))
+    H = WAVE_H * g
 
-    def taper(k):                                       # the shoulders: the last 30% runs down to nothing
-        t = min(1.0, max(0.0, (half - abs(k)) / (half * 0.3)))
-        return t * t * (3 - 2 * t)
+    def taper(k):                                       # rounded shoulders over the last 35% of each side
+        f = (abs(k) - half * 0.65) / (half * 0.35)
+        return 1.0 if f <= 0 else math.sqrt(max(0.0, 1 - f * f))
 
     def swell(k):
-        return 0.88 + 0.08 * math.sin(k * 0.11 - i * math.pi / 3) + 0.04 * math.sin(k * 0.29 + i * math.pi / 1.5)
+        return 0.88 + 0.08 * math.sin(k * 0.11 - j * math.pi / 3) + 0.04 * math.sin(k * 0.29 + j * math.pi / 1.5)
+    cells = {}
     if view == 'right':                                 # side-on: its curl, again and again into the distance
         for k in (-48, -24, 0, 24, 48):
-            sc = (0.62 + 0.38 * taper(k * 1.1) if k < 0 else 1.0) * swell(k)
-            cells = {}
-            for (a, z), (col, z0) in _wave(i, sc).items():
-                cells[(round(o[0] + a), round(o[1] + k - z))] = col
-            front.piece(cells, WAVE_INK)
-    else:
-        best = {}                                       # screen pixel -> (nearness, colour)
+            kk = k * (0.55 + 0.45 * g)
+            sc = (0.62 + 0.38 * taper(kk * 1.1) if k < 0 else 1.0) * swell(k) * g
+            piece = {}
+            for (a, z), (col, z0) in _wave(j, sc).items():
+                piece[(round(o[0] + a), round(o[1] + kk - z))] = col
+            front.piece(piece, WAVE_INK)
+    elif view == 'down':                                # coming at you
         for k in range(-half, half + 1):
-            sc = taper(k) * swell(k)
-            if sc < 0.08:
+            t = taper(k)
+            if t <= 0.02:
                 continue
-            for (a, z), (col, z0) in _wave(i, sc).items():
-                gx = o[0] + u[0] * a + n[0] * k
-                gy = o[1] + u[1] * a + n[1] * k
-                q = (round(gx), round(gy - z))
-                near = gy + z
-                b = best.get(q)
-                if b is None or b[0] < near:
-                    best[q] = (near, col)
-        front.piece({q: c for q, (_, c) in best.items()}, WAVE_INK)
+            h = H * t * swell(k) + 2 * g * _nz(k // 3, 7, j)
+            yb = o[1] + 5 * g * (1 - (k / half) ** 2)   # its middle runs ahead of its shoulders
+            top = yb - h
+            ph = ((k + j * 2) % 11) / 11                # claws of foam hanging over the lip, every 11 px
+            claw = 7 * g * max(0.0, 1 - abs(ph - 0.5) * 3.2) * t
+            foam = (3 + 2 * _nz(k // 2, 3, j)) * g + claw
+            x = o[0] + k
+            for y in range(round(top), round(yb) + 1):
+                d, fr = y - top, (y - top) / max(1, h)
+                lip = foam + max(1.0, 3.5 * g)
+                if d < foam:
+                    col = WAVE[1] if claw > 1 and d > foam - 1.5 else _foam(x, y, j)
+                elif d < lip:
+                    col = WAVE[1] if d < lip - 1.5 else WAVE[2]   # the lip: clear water curling over
+                elif d < lip + max(1.0, 2.5 * g):
+                    col = WAVE[4]                       # the shadow under the lip
+                elif yb - y < 1 + 3 * g:
+                    col = _foam(x, y, j, 0.35)          # white water at its foot
+                elif _nz(k, (y + j * 4) // 5, 3) > 0.86:
+                    col = WAVE[1] if fr < 0.6 else WAVE[2]   # streaks: the face pulled down as it rises
+                else:
+                    col = WAVE[2] if fr < 0.55 else WAVE[3]
+                cells[(x, y)] = col
+        for k in range(-half - 6, half + 7, 3):         # the splash running out along the ground in front
+            t = taper(k * half / (half + 6))
+            q = (o[0] + k, o[1] + 5 * g * (1 - min(1, (k / half) ** 2)) + 2 + (k * 7 + j * 3) % 3)
+            if t > 0.2:
+                cells[px(q)] = _foam(round(q[0]), round(q[1]), j, 0.4)
+                cells[px((q[0] + 1, q[1]))] = WAVE[1]
+    else:                                               # going away: its back
+        for k in range(-half, half + 1):
+            t = taper(k)
+            if t <= 0.02:
+                continue
+            h = (H + 12 * g) * t * swell(k) + 2 * g * _nz(k // 3, 7, j)
+            yb = o[1] - 4 * g * (1 - (k / half) ** 2)   # its middle runs ahead (away from you)
+            top = yb - h
+            crest = (2.5 + 2 * _nz(k // 2, 5, j)) * g
+            x = o[0] + k
+            for y in range(round(top), round(yb) + 1):
+                d, fr = y - top, (y - top) / max(1, h)
+                if d < crest:
+                    col = _foam(x, y, j)                # foam along the crest
+                elif yb - y < 2:
+                    col = WAVE[1]                       # thin water at its foot
+                elif (d - j * 2 + round(2 * math.sin(k * 0.08))) % 8 == 0 and fr > 0.12:
+                    col = WAVE[1] if fr < 0.5 else WAVE[2]   # ridges of light rolling up its back
+                else:
+                    col = WAVE[1] if fr < 0.16 else WAVE[2] if fr < 0.55 else WAVE[3]
+                cells[(x, y)] = col
+    if cells:
+        front.piece(cells, WAVE_INK)
     fx = {}
-    side = view == 'right'
-    for j in range(22):                                 # spray thrown off the crest and the lip
-        k = -half + 5 + j * 5.3 + 2 * math.sin(j + i)
-        end = 1.0 if side else taper(k)
-        if end < 0.3 or (side and j % 3):
+    for jj in range(22):                                # spray thrown off the crest
+        k = (-half + 5 + jj * 5.3 * half / 60 + 2 * math.sin(jj + j))
+        end = 1.0 if view == 'right' else taper(k)
+        if end < 0.3 or (view == 'right' and jj % 3):
             continue
-        a = (2 + (j * 7 + i * 3) % 14) * end
-        z = (WAVE_H + 3 + (j * 5 + i * 4) % 9) * end
-        fx[px((o[0] + u[0] * a + n[0] * k, o[1] + u[1] * a + n[1] * k - z))] = fade(WAVE[0], 235)
-    for j in range(30):                                 # white water falling off the lip down its front
-        k = -half + 4 + j * 3.9
-        end = 1.0 if side else taper(k)
-        if end < 0.4:
-            continue
-        drop = ((j * 5 + i * 3) % 6) / 6
-        a = (17 + j % 3) * end
-        z = (WAVE_H - 18) * end * (1 - drop)
-        fx[px((o[0] + u[0] * a + n[0] * k, o[1] + u[1] * a + n[1] * k - z))] = fade(WAVE[0] if j % 2 else WAVE[1], 230)
-    for j in range(60):                                 # foam left on the wet ground behind it
-        k = -half + (j * 37) % (2 * half)
-        a = -40 - (j * 13 + i * 5) % 16
+        if view == 'right':
+            a, z, kk = (2 + (jj * 7 + j * 3) % 14) * g, (WAVE_H + 3 + (jj * 5 + j * 4) % 9) * g, k
+            q = (o[0] + a, o[1] + kk - z)
+        else:
+            lift = (H + (12 * g if view == 'up' else 0)) * end + 3 + (jj * 5 + j * 4) % 8 * g
+            q = (o[0] + k + (jj % 3 - 1), o[1] - lift)
+        fx[px(q)] = fade(WAVE[0], 235)
+    for jj in range(26):                                # foam left on the wet ground behind it, in clumps
+        k = -half + _nz(jj, 1, j) * 2 * half
+        a = -(40 if view == 'right' else 2) * (0.5 + 0.5 * g) - _nz(jj, 2, j) * 18
         end = taper(k)
-        if end > 0.2:
+        if end > 0.2 and view != 'down':           # (coming at you, the wave hides the ground behind it)
             q = (o[0] + u[0] * a + n[0] * k, o[1] + u[1] * a + n[1] * k)
-            fx[px(q)] = fade(WAVE[1], 170 * end)
-            fx[px((q[0] + 1, q[1]))] = fade(WAVE[0], 130 * end)
+            for dq in ((0, 0), (1, 0), (0, 1), (-1, 1))[:2 + jj % 3]:
+                fx[px((q[0] + dq[0], q[1] + dq[1]))] = fade(WAVE[1] if dq[1] else WAVE[0], 150 * end)
     front.glow(fx)
 
 
@@ -956,15 +1035,20 @@ EFFECTS = [
     Effect('venom-cloud', 'Venom cloud', draw_venom_cloud, 12, (96, 72), (48, 48), place='target-ground',
            segments={'start': [0, 3], 'loop': [3, 9], 'end': [9, 12]},
            notes='on the ground where the Venom Arrow hit: loop for 4 s, then the end'),
+    Effect('mine-armed', 'Clockwork mine (armed)', draw_mine_armed, 8, (32, 24), (16, 18), place='target-ground',
+           fps=8, segments={'start': [0, 4], 'loop': [4, 8]},
+           notes='where each clockwork mine lands: the start once, then the loop until it blows up '
+                 '(projectiles.json: mine-blast)'),
     Effect('comet-mark', 'Frost Comet mark', draw_comet_mark, 8, (64, 32), (32, 16), place='target-ground',
            notes='on the ground where the comet will land, played once over its fall'),
     Effect('maelstrom', 'Maelstrom', draw_maelstrom, 12, (96, 64), (48, 36), place='target-ground',
            segments={'start': [0, 3], 'loop': [3, 9], 'end': [9, 12]},
            notes='on the ground where he aims: loop for 4 s, then the end'),
-    Effect('great-wave', 'Great Wave', draw_great_wave, 6, (176, 196), (88, 116), True, place='moving',
-           segments={'loop': [0, 6]},
-           notes='a wall of water: the game moves it from behind Lio across the whole field along his aim '
-                 '(about 8 tiles/s); one row per direction it rolls; its anchor is the middle of its foot'),
+    Effect('great-wave', 'Great Wave', draw_great_wave, 12, (176, 196), (88, 116), True, place='moving',
+           segments={'start': [0, 6], 'loop': [6, 12]},
+           notes='a breaking wave: the game moves it from behind Lio across the whole field along his aim '
+                 '(about 8 tiles/s); the start is it rising from the ground as it sets off, then loop; one row '
+                 'per direction it rolls; its anchor is the middle of its foot'),
     Effect('rend-flurry', 'Rend Flurry', draw_rend_flurry, 12, (48, 48), (24, 24), place='target', fps=20,
            notes='over the target: six cuts, two frames each'),
 ]
@@ -1052,8 +1136,10 @@ ARTS = [
         summon='ballista-turret',
         notes='built 1 tile in front of Lio; turns to face its target and fires a ballista-bolt every 1.5 s '
               'for 12 s (each bolt applies 1 Burn), then breaks'),
-    Art('clockwork-hound', 'Clockwork Hound', 'Artificer III', 'crossbow', 'cast', summon='clockwork-hound',
-        notes='wound up beside Lio, fights for 15 s (its bites Burn), then winds down'),
+    Art('clockwork-mines', 'Clockwork Mines', 'Artificer III', 'crossbow', 'cast', ['mine-armed'], ['clockwork-mine'],
+        notes='on the release frame Lio tosses 5 mines from his hand, a spread over the target area (2.5 tiles); '
+              'each plays mine-armed where it lands and blows up (mine-blast: 2 Burn within 1 tile) when an '
+              'enemy comes within half a tile, or after 10 s'),
     Art('forge-golem', 'Forge Golem', 'Artificer Affinity (Dwarves)', 'crossbow', 'cast', summon='forge-golem',
         notes='rises out of a molten pool beside Lio, fights for 15 s, then crumbles'),
     # Story Arts (any weapon)

@@ -277,15 +277,19 @@
    "summon": "ballista-turret",
    "notes": "built 1 tile in front of Lio; turns to face its target and fires a ballista-bolt every 1.5 s for 12 s (each bolt applies 1 Burn), then breaks"
   },
-  "clockwork-hound": {
-   "title": "Clockwork Hound",
+  "clockwork-mines": {
+   "title": "Clockwork Mines",
    "from": "Artificer III",
    "weapon": "crossbow",
    "hero_action": "cast",
-   "effects": [],
-   "projectiles": [],
-   "summon": "clockwork-hound",
-   "notes": "wound up beside Lio, fights for 15 s (its bites Burn), then winds down"
+   "effects": [
+    "mine-armed"
+   ],
+   "projectiles": [
+    "clockwork-mine"
+   ],
+   "summon": null,
+   "notes": "on the release frame Lio tosses 5 mines from his hand, a spread over the target area (2.5 tiles); each plays mine-armed where it lands and blows up (mine-blast: 2 Burn within 1 tile) when an enemy comes within half a tile, or after 10 s"
   },
   "forge-golem": {
    "title": "Forge Golem",
@@ -727,6 +731,37 @@
    },
    "notes": "on the ground where the Venom Arrow hit: loop for 4 s, then the end"
   },
+  "mine-armed": {
+   "title": "Clockwork mine (armed)",
+   "sheets": [
+    "arts/mine-armed.png"
+   ],
+   "frame": [
+    32,
+    24
+   ],
+   "anchor": [
+    16,
+    18
+   ],
+   "frames": 8,
+   "fps": 8,
+   "rows": 1,
+   "place": "target-ground",
+   "plays": null,
+   "starts": null,
+   "segments": {
+    "start": [
+     0,
+     4
+    ],
+    "loop": [
+     4,
+     8
+    ]
+   },
+   "notes": "where each clockwork mine lands: the start once, then the loop until it blows up (projectiles.json: mine-blast)"
+  },
   "comet-mark": {
    "title": "Frost Comet mark",
    "sheets": [
@@ -797,7 +832,7 @@
     88,
     116
    ],
-   "frames": 6,
+   "frames": 12,
    "fps": 12,
    "rows": [
     "down",
@@ -809,12 +844,16 @@
    "plays": null,
    "starts": null,
    "segments": {
-    "loop": [
+    "start": [
      0,
      6
+    ],
+    "loop": [
+     6,
+     12
     ]
    },
-   "notes": "a wall of water: the game moves it from behind Lio across the whole field along his aim (about 8 tiles/s); one row per direction it rolls; its anchor is the middle of its foot"
+   "notes": "a breaking wave: the game moves it from behind Lio across the whole field along his aim (about 8 tiles/s); the start is it rising from the ground as it sets off, then loop; one row per direction it rolls; its anchor is the middle of its foot"
   },
   "rend-flurry": {
    "title": "Rend Flurry",
@@ -919,52 +958,6 @@
      13
     ]
    }
-  },
-  "clockwork-hound": {
-   "title": "Clockwork Hound",
-   "sheet": "../summons/clockwork-hound.png",
-   "frame": [
-    48,
-    40
-   ],
-   "anchor": [
-    24,
-    35
-   ],
-   "directions": [
-    "down",
-    "left",
-    "right",
-    "up"
-   ],
-   "fps": 10,
-   "actions": [
-    {
-     "action": "wind",
-     "frames": 6,
-     "first_row": 0
-    },
-    {
-     "action": "idle",
-     "frames": 4,
-     "first_row": 4
-    },
-    {
-     "action": "run",
-     "frames": 6,
-     "first_row": 8
-    },
-    {
-     "action": "bite",
-     "frames": 5,
-     "first_row": 12
-    },
-    {
-     "action": "wind-down",
-     "frames": 6,
-     "first_row": 16
-    }
-   ]
   },
   "forge-golem": {
    "title": "Forge Golem",

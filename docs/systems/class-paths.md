@@ -35,7 +35,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | | Assassin | **Attack speed and damage**: fast hands, crits, bleeds, executes | Fox Step · Rend Flurry · Blood Rush · Pack Hunt |
 | **Ranged** | Archer | **Projectile effects and poison**: pierce, fan, ricochet, split; Venom | Piercing Shot · Volley · Venom Arrow · Starfall Volley |
 | | Mage | **Projectiles and area spells**: bolts that leap, comets that burst, whirlpools and waves | Riptide Lance · Frost Comet · Maelstrom · Great Wave |
-| | Artificer | **Burning and summoned minions**: bombs and Burn; turrets, hounds, golems | Bellows Bomb · Ballista Turret · Clockwork Hound · Forge Golem |
+| | Artificer | **Burning and summoned minions**: bombs, mines and Burn; turrets, golems | Bellows Bomb · Ballista Turret · Clockwork Mines · Forge Golem |
 
 **Venom** is the Archer's poison: an ailment, not an element ([`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)).
 
@@ -251,7 +251,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 
 > **INT / DEX** · Crossbow + contraptions · Ember · Major race: Dwarves · Minor: Merfolk · Mentor: Kara
 > *Lio builds the army and sets the field alight. The crossbow is just for emergencies.*
-> **Focus: burning and summoned minions.** Bombs and Burn; turrets, hounds and golems.
+> **Focus: burning and summoned minions.** Bombs, mines and Burn; turrets and golems.
 
 **Constructs:** base limit **2** active at a time. Construct damage and HP scale with INT.
 
@@ -271,7 +271,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | II | *Notable:* **Bellows** | Notable | 1 | +1 max Burn stack; Burn deals +15% damage | |
 | II | *Notable:* **Firebrand Crew** | Notable | 1 | Every construct hit applies 1 Burn | |
 | | | | **14** | | |
-| III | **Clockwork Hound** | Art · Construct | 1 | A brass hound fights beside Lio for 15 s; its bites apply Burn | |
+| III | **Clockwork Mines** | Art · Construct | 1 | Tosses 5 brass mines in a spread over the target area (2.5 tiles); each arms in 0.5 s and blows up when an enemy comes near (150% damage within 1 tile, 2 Burn), or by itself after 10 s. Mines don't count toward the construct limit | |
 | III | Precision Tools | Stat | 5 | +8% construct damage | +40% |
 | III | Quick Assembly | Stat | 4 | −5% construct cooldowns | −20% |
 | III | Stoked Furnaces | Stat | 4 | Burn deals its damage 6% faster | +24% |
@@ -286,7 +286,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | **Forgemaster** | Lio's and his constructs' hits apply Burn; Burn deals 20% more damage; forging costs 20% less | +10% Burn damage, −7.5% forging cost | +60% Burn damage, forging costs halved |
 
 **Affinity Art (Dwarves, Trusted):** **Forge Golem** (Construct): a small Forge Warden fights for 15 s; its slams set the ground burning. *Taught by Kara.*
-**Flick's Pick:** Bellows Bomb → Schematics → Repeater Mechanism → Ballista Turret → Riveted → Firebrand Crew → Clockwork Hound → Precision Tools → Wildfire → Siegewright.
+**Flick's Pick:** Bellows Bomb → Schematics → Repeater Mechanism → Ballista Turret → Riveted → Firebrand Crew → Clockwork Mines → Precision Tools → Wildfire → Siegewright.
 
 ---
 

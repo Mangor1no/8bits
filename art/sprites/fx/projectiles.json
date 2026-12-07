@@ -263,6 +263,26 @@
    "impact": "light-hit",
    "notes": "thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies back to him; it spins, so it looks the same every way it flies"
   },
+  "clockwork-mine": {
+   "title": "Clockwork mine",
+   "used_by": "Artificer Art III",
+   "sheet": "projectiles/clockwork-mine.png",
+   "frame": [
+    24,
+    24
+   ],
+   "frames": 6,
+   "fps": 12,
+   "rows": 1,
+   "fixed_dir": null,
+   "lead": 0,
+   "speed": 9,
+   "pierce": false,
+   "chain": null,
+   "lob_height_tiles": 1.5,
+   "impact": "mine-blast",
+   "notes": "5 tossed from his hand in a lob, a spread over the target area; where each lands the game plays mine-armed (arts.json); it blows up in a mine-blast when an enemy comes within half a tile"
+  },
   "bellows-bomb": {
    "title": "Bellows Bomb",
    "used_by": "Artificer Art I",
@@ -440,6 +460,15 @@
     40
    ],
    "frames": 6,
+   "fps": 14
+  },
+  "mine-blast": {
+   "sheet": "impacts/mine-blast.png",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
    "fps": 14
   },
   "slash-hit": {

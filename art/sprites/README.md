@@ -57,12 +57,12 @@ effect's frame size, anchor, rows, fps and segments.
 | Path | What |
 |---|---|
 | `arts/<name>-back.png`, `arts/<name>-front.png` | An effect round the hero, drawn under him (back) and over him (front), its anchor on his. **Swings** (`shield-charge`, `cleave`, `flare-slash`, `dawnbreaker-cut`): 192 × 160, one row per direction, played frame for frame with his attack (Shield Charge with his run attack, the game sliding him). **Avalanche Rift** (`avalanche-rift`): 224 × 224, one row per direction, from his frame index 4; the rift runs 5 tiles along his aim. **Round him** (`ground-slam`, `whirlwind`, `blood-rush`, `hallowed-ground`, `wickhaven-stand`, `beacon`): one row, starting on his frame index 4. |
-| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `venom-cloud` (on the ground where the Venom Arrow hit), `maelstrom` (the whirlpool on the ground where the Mage aims), `comet-mark` (the Frost Comet's shadow and closing ring, played once over its fall), `rend-flurry` (over the target), `great-wave` (a breaking wave the game moves across the field; one row per direction: its foam crest and hollow coming at you, a row of its curl side-on, its swell going away). |
+| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `venom-cloud` (on the ground where the Venom Arrow hit), `maelstrom` (the whirlpool on the ground where the Mage aims), `comet-mark` (the Frost Comet's shadow and closing ring, played once over its fall), `mine-armed` (a Clockwork Mine where it landed: start, then blinking till it goes off), `rend-flurry` (over the target), `great-wave` (a breaking wave the game moves across the field, rising over its start then looping; one row per direction: its foam crest and hollow coming at you, a row of its curl side-on, its swell going away). |
 | `arts/fox-step.png` | The Fox Step streak under him while he dashes: 16 directions × 4 frames, 96 × 96, centred on his anchor. |
 
 Some effects have **segments** (`start`, `loop`, `end`): play the start once, loop while the Art
 lasts, then the end. The Arts' projectiles (Dawn Shield, Riptide Lance, Frost Comet and its
-comet-burst, Piercing Shot, Volley, Venom Arrow, Starfall, Bellows Bomb, the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
+comet-burst, Piercing Shot, Volley, Venom Arrow, Starfall, Bellows Bomb, the Clockwork mine (and its mine-blast), the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
 `fx/projectiles/` with the others.
 
 ## `summons/`
@@ -73,7 +73,6 @@ per direction (down, left, right, up). Frame size, anchor, fps and actions are i
 | Sheet | Frame | Actions |
 |---|---|---|
 | `ballista-turret.png` | 48 × 48 | build 6, idle 4, fire 4 (the bolt leaves on frame 0, from `bolt_spawn`), break 6 |
-| `clockwork-hound.png` | 48 × 40 | wind 6, idle 4, run 6, bite 5 (its Burn on frame 2), wind-down 6 |
 | `forge-golem.png` | 64 × 64 | rise 6 (out of a molten pool), idle 4, walk 6, smash 6 (the blow on frame 2), crumble 6 |
 
 ## `companions/`

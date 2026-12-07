@@ -519,6 +519,30 @@ def draw_frost_comet(f, head, u, i):
     f.glow(sparkle({}, at(o, u, 9), 2 if i % 2 else 1, '#FFFFFF', FROST[1]))
 
 
+# --- Clockwork Mines (Artificer III): a mine tossed in a lob, tumbling ----------------------
+MINE = ('#FFE9A0', '#E8B848', '#B8862C', '#7A5420')    # brass, light -> dark
+
+
+def mine_body(cells, o, spin, light):
+    """A small brass mine: a domed disc on an iron rim, three spikes, a lamp on top."""
+    disc(cells, o, 4.2, IRON[2])
+    disc(cells, (o[0], o[1] - 0.6), 3.4, MINE[2])
+    disc(cells, (o[0] - 0.6, o[1] - 1.2), 2.2, MINE[1])
+    cells[px((o[0] - 1.2, o[1] - 2))] = MINE[0]
+    for k in range(3):                                  # spikes round the rim
+        a = spin + k * 2 * math.pi / 3
+        cells[px((o[0] + 5.2 * math.cos(a), o[1] + 4.2 * math.sin(a)))] = IRON[0]
+    cells[px((o[0], o[1] - 3))] = light
+
+
+def draw_mine(f, head, u, i):
+    o = head
+    cells = {}
+    mine_body(cells, o, i * math.pi / 3, EMBER[1] if i % 2 else '#7A2A1E')
+    f.piece(cells)
+    f.glow({px((o[0] - 4 - k, o[1] + 1 + k * 0.5)): fade(EMBER[1], 180 - k * 50) for k in range(3)})
+
+
 # --- Bellows Bomb (Artificer I): thrown in an arc, the fuse fizzing -----------------
 def draw_bomb(f, head, u, i):
     o = head
@@ -886,6 +910,37 @@ def imp_comet(f, o, i):
         f.glow(mi)
 
 
+def imp_mine(f, o, i):
+    """A clockwork mine goes off: a white flash, a fireball, a ring of fire running over the ground,
+    brass shrapnel and a puff of smoke."""
+    g = (o[0], o[1] + 6)
+    if i == 0:
+        f.glow(disc(disc({}, o, 5, EMBER[1]), o, 3, EMBER[0]))
+        return
+    if i <= 4:
+        r = (0, 7, 9, 8, 5)[i]
+        fb = {}
+        disc(fb, o, r, EMBER[2])
+        disc(fb, (o[0] - 1, o[1] - 1), r - 2.5, EMBER[1])
+        disc(fb, (o[0] - 1.5, o[1] - 1.5), max(1, r - 5), EMBER[0])
+        f.glow({q: fade(c, 255 if i < 4 else 170) for q, c in fb.items()})
+    if 1 <= i <= 6:
+        f.glow(ring({}, g, 5 + i * 2.6, fade(EMBER[1] if i < 4 else EMBER[2], 250 - i * 30), squash=0.45,
+                    gap=2 if i > 4 else 0))
+    if 2 <= i <= 7:
+        sh = {}
+        for k in range(8):
+            a = 2 * math.pi * k / 8 + 0.3
+            r = 4 + i * 2.6
+            q = (o[0] + r * math.cos(a), o[1] + r * 0.8 * math.sin(a) + (i - 2) ** 2 * 0.3)
+            sh[px(q)] = MINE[1] if k % 2 else MINE[0]
+        f.glow({q: fade(c, 255 if i < 7 else 140) for q, c in sh.items()})
+    if i >= 4:
+        sm = {}
+        disc(sm, (o[0] + 1, o[1] - 2 - (i - 4) * 2), 2.5 + (i - 4) * 0.6, '#6A5A5E')
+        f.glow({q: fade(c, 200 - (i - 4) * 45) for q, c in sm.items()})
+
+
 def imp_ballista(f, o, i):
     burst(f, o, i, 6, (EMBER[0], STEEL[0], EMBER[1], EMBER[2]), rays=10, reach=10, core=4.5,
           sparkles=((-6, -5), (6, -4)), debris=splinters)
@@ -947,6 +1002,7 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('bomb-blast', imp_bomb, 8, size=48),
     Impact('comet-burst', imp_comet, 12, size=80),
     Impact('ballista-hit', imp_ballista, 6, size=40),
+    Impact('mine-blast', imp_mine, 8, size=48),
     Impact('slash-hit', imp_slash, 5),
     Impact('smash-hit', imp_smash, 6, size=40),
     Impact('fox-hit', imp_fox, 6, size=40),
@@ -988,6 +1044,10 @@ PROJECTILES = [
                impact='light-hit',
                notes='thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies '
                      'back to him; it spins, so it looks the same every way it flies'),
+    Projectile('clockwork-mine', 'Clockwork mine', 'Artificer Art III', draw_mine, 6, size=24, lead=0, dirs=1,
+               speed=9, arc=1.5, impact='mine-blast',
+               notes='5 tossed from his hand in a lob, a spread over the target area; where each lands the game '
+                     'plays mine-armed (arts.json); it blows up in a mine-blast when an enemy comes within half a tile'),
     Projectile('bellows-bomb', 'Bellows Bomb', 'Artificer Art I', draw_bomb, 8, lead=0, dirs=1, speed=7,
                impact='bomb-blast', arc=1.5,
                notes='lobbed: rises about 1.5 tiles and lands on the target; the game draws its ground shadow'),

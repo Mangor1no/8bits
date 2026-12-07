@@ -301,7 +301,7 @@ function artPlan(art, weapon, dir) {
   // effects
   for (const name of art.effects) {
     const e = ARTS.effects[name];
-    if (!e || name === 'starfall-zone' || name === 'venom-cloud' || name === 'maelstrom' || name === 'comet-mark' || name === 'great-wave' || name === 'fox-step' || name === 'rend-flurry') continue;
+    if (!e || name === 'starfall-zone' || name === 'venom-cloud' || name === 'maelstrom' || name === 'comet-mark' || name === 'mine-armed' || name === 'great-wave' || name === 'fox-step' || name === 'rend-flurry') continue;
     if (name === 'flare-slash' && ['bow', 'staff', 'crossbow'].includes(st)) continue;
     const row = Array.isArray(e.rows) ? DIRS.indexOf(dir) : 0;
     if (e.place === 'hero' && Array.isArray(e.rows) && !e.starts) {     // frame for frame with the hero
@@ -371,6 +371,19 @@ function artPlan(art, weapon, dir) {
     plan.shots.push({ name: 'dawn-shield', x0, y0, deg: DEG[dir], t0: T(4), dist: toBody });
     plan.shots.push({ name: 'dawn-shield', x0: x0 + u[0] * toBody, y0: y0 + u[1] * toBody, deg: DEG[dir] + 180, t0: th, dist: toBody });
     plan.hits.push([th, 'light-hit', x0 + u[0] * toBody, y0 + u[1] * toBody]);
+  }
+  if (art.name === 'clockwork-mines') {             // tossed in a spread round the target; the two by it go off
+    const p = PROJ.projectiles['clockwork-mine'], v = p.speed * 16 / 1000;
+    const x0 = hx + u[0] * 6, y0 = hy - 30;
+    plan.mines = [];
+    [[-22, -6, 0], [-2, 3, 500], [14, -6, 900], [-12, 9, 0], [22, 6, 0]].forEach(([ox, oy, boom], m) => {
+      const gx = tx + ox, gy = ty + oy, dist = Math.hypot(gx - x0, gy - 4 - y0), t0 = release + Math.floor(m / 2) * 80;
+      const deg = Math.atan2(gy - 4 - y0, gx - x0) * 180 / Math.PI, land = t0 + dist / v;
+      plan.shots.push({ name: 'clockwork-mine', x0, y0, deg, t0, dist });
+      const mine = { x: gx, y: gy, land, boom: boom ? land + boom : null };
+      plan.mines.push(mine);
+      if (mine.boom) plan.hits.push([mine.boom, 'mine-blast', gx, gy - 6]);
+    });
   }
   if (art.name === 'frost-comet') {                 // out of the sky onto the target, then it shatters
     const p = PROJ.projectiles['frost-comet'], fd = p.fixed_dir, fall = 170, v = p.speed * 16 / 1000;
@@ -442,7 +455,7 @@ function artPlan(art, weapon, dir) {
   plan.hits = plan.hits.map(([t, imp, x, y]) => [t, imp, x ?? plan.dummy[0], y ?? plan.dummy[1] - 18]);
   const ends = [at(seq.length) + 700, ...plan.effects.map(e => { const q = e.frames[e.frames.length - 1]; return q[1] + q[2] + 300; }),
     ...plan.hits.map(h => h[0] + 700), plan.summon ? plan.summon.steps[plan.summon.steps.length - 1][2] + 400 : 0,
-    plan.zone ? plan.zone.to + 300 : 0, plan.cloud ? plan.cloud.to + 600 : 0, plan.pool ? plan.pool.to + 600 : 0, plan.wave ? plan.wave.starts[1] + 2600 : 0];
+    plan.zone ? plan.zone.to + 300 : 0, plan.cloud ? plan.cloud.to + 600 : 0, plan.pool ? plan.pool.to + 600 : 0, plan.mines ? plan.mines[0].land + 3000 : 0, plan.wave ? plan.wave.starts[1] + 2600 : 0];
   plan.len = Math.max(...ends);
   plan.heroEnd = at(seq.length);
   return plan;
@@ -475,6 +488,11 @@ function artScene(ctx, dir, t, art, weapon, plan) {
   };
   const hitTimes = plan.hits.map(h => h[0]);
   const ground_ = () => {
+    if (plan.mines) for (const m of plan.mines) {   // each mine where it landed: start, then blink till it goes off
+      if (t < m.land || (m.boom && t >= m.boom)) continue;
+      const k = Math.floor((t - m.land) / 125);
+      effectFrame(ctx, 'mine-armed', 'front', k < 4 ? k : 4 + (k - 4) % 4, 0, m.x, m.y);
+    }
     if (plan.mark && t >= plan.mark.from && t < plan.mark.to)
       effectFrame(ctx, 'comet-mark', 'front', Math.min(7, Math.floor((t - plan.mark.from) / (plan.mark.to - plan.mark.from) * 8)), 0, plan.mark.x, plan.mark.y);
     if (plan.pool) { const i = segFrame('maelstrom', plan.pool); if (i !== null) effectFrame(ctx, 'maelstrom', 'front', i, 0, plan.pool.x, plan.pool.y); }
@@ -517,7 +535,8 @@ function artScene(ctx, dir, t, art, weapon, plan) {
       const d = (t - s0) * plan.wave.speed - 40;
       if (t >= s0 && d < 340) {
         const x = hx0 + u[0] * d, y = hy0 + u[1] * d;
-        effectFrame(ctx, 'great-wave', 'front', Math.floor(t / 90) % 6, DIRS.indexOf(dir), x, y);
+        const k = Math.floor((t - s0) / 90);           // it rises over its start, then rolls
+        effectFrame(ctx, 'great-wave', 'front', k < 6 ? k : 6 + (k - 6) % 6, DIRS.indexOf(dir), x, y);
       }
     }
   }

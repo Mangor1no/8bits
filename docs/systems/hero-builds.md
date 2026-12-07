@@ -73,7 +73,7 @@ Lio uses the classic six attributes, with their standard names and three-letter 
 | **Weapon Arts** (Shield Charge, Dawn Shield, Cleave, Whirlwind, Avalanche Rift, Volley, Venom Arrow, Flare Slash, Dawnbreaker Cut...) | The weapon's attribute |
 | **Spell Arts** (Riptide Lance, Frost Comet, Maelstrom, Starfall Volley, Great Wave...) | WIS; their healing too; their pull and push (Maelstrom, Great Wave) also with CHA |
 | **Aura Arts** (Hallowed Ground, Blood Rush, Wickhaven Stand, Beacon) | CHA (strength of the effect) |
-| **Construct Arts** (Bellows Bomb, Ballista Turret, Clockwork Hound, Forge Golem) | INT |
+| **Construct Arts** (Bellows Bomb, Ballista Turret, Clockwork Mines, Forge Golem) | INT |
 | Ailments (Burn, Rend, Venom, Chill...) | Damage from the Art that applied them; effect from WIS |
 
 Every Light Art is tagged **Weapon**, **Spell**, **Aura** or **Construct** in its tooltip.
@@ -218,7 +218,7 @@ The **weapon** decides which class is active in battle. Lio carries the weapons 
 | **Assassin** | Twin daggers | DEX / INT | **Attack speed and damage**: fast hits, crits, bleeds, executes | Wild | **Beastkin** (fox- and wolf-folk) | Elves | Chief Ashfang |
 | **Archer** | Bow | DEX / WIS | **Projectile effects and poison**: pierce, fan, ricochet, split; Venom | Star | **Elves** | Humans (Aurel longbows) | Captain Rusk, then Ithiel |
 | **Mage** | Staff | WIS / CHA | **Area spells and healing**: novas, pulses, waves; healing rain and song | Tide (+ Frost) | **Merfolk** | Orcs (frost shamans) | Teacher Maris and Coralie |
-| **Artificer** | Crossbow + contraptions | INT / DEX | **Burning and minions**: bombs and Burn; turrets, a hound and a golem fight with Lio | Ember | **Dwarves** | Merfolk (sea-glass and brass) | Kara |
+| **Artificer** | Crossbow + contraptions | INT / DEX | **Burning and minions**: bombs, mines and Burn; a turret and a golem fight with Lio | Ember | **Dwarves** | Merfolk (sea-glass and brass) | Kara |
 
 Each race is the **major** race of one class and the **minor** race of another, so every race matters to exactly two classes.
 
@@ -232,7 +232,7 @@ Each class changes Lio's battle stance and attack animation, and his overworld s
 | Assassin | Low stance, dashes through enemies, orange bleed slashes; red flames when the rush is on |
 | Archer | Stands back, fires silver arrows, crits leave star sparkles; green venom clouds |
 | Mage | Staff raised, spears of water leaping between enemies, ice comets falling out of the sky and shattering, whirlpools, a breaking wave |
-| Artificer | Crossbow bolts, a turret and a clockwork hound beside him, ember bombs, burning ground |
+| Artificer | Crossbow bolts, a turret beside him, ember bombs, brass mines blinking on the ground, burning ground |
 
 ---
 
@@ -315,7 +315,7 @@ The Capstone choice means even the same two classes can play differently on anot
 | **Assassin** (speed, damage) | Fox Step (dash through) · Rend Flurry · Blood Rush (+40% attack speed) | *Frenzy* (hits stack attack speed), *Scent of Blood* (+Rend damage), *Pack Instinct* (+attack speed per pet) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
 | **Archer** (projectiles, poison) | Piercing Shot (Venom) · Volley · Venom Arrow (venom cloud) | *Ricochet* (arrows bounce), *Split Shaft* (arrows split), *Silver Fletching* (crits Mark) | **Blightbow**: every arrow applies Venom; Venom stacks to 12 | **Windrunner**: +50% attack speed, arrows chain; −20% crit damage |
 | **Mage** (projectiles, area) | Riptide Lance (chains, Soaks) · Frost Comet (falls from the sky, Freeze) · Maelstrom (pulls in) | *Undertow* (+damage to Soaked), *Spring Tide* (overhealing becomes a barrier), *Healing Current* (spells heal per enemy hit) | **Tidecaller**: Light Arts deal 100% more damage; basic attacks deal none | **Tidemother**: spell hits heal Lio and pets; overhealing bursts as Tide damage |
-| **Artificer** (burning, minions) | Bellows Bomb (Burn, burning ground) · Ballista Turret · Clockwork Hound | *Riveted* (constructs +HP), *Firebrand Crew* (constructs' hits Burn), *Wildfire* (Burn spreads on death) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: every hit Burns, +60% Burn damage, forging costs halved |
+| **Artificer** (burning, minions) | Bellows Bomb (Burn, burning ground) · Ballista Turret · Clockwork Mines (a minefield) | *Riveted* (constructs +HP), *Firebrand Crew* (constructs' hits Burn), *Wildfire* (Burn spreads on death) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: every hit Burns, +60% Burn damage, forging costs halved |
 
 ---
 

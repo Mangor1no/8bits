@@ -17,7 +17,7 @@ from builders.prop_assets import _grass, _number
 from builders.weapon_assets import spawn_points
 
 CAST_MS = 90
-SUMMON_FPS = {'ballista-turret': 10, 'clockwork-hound': 10, 'forge-golem': 8}
+SUMMON_FPS = {'ballista-turret': 10, 'forge-golem': 8}
 
 
 def slug(b):
@@ -136,7 +136,7 @@ SHOW = {
     'starfall-volley': (110, None, None, 150), 'riptide-lance': (116, None, None, 360),
     'frost-comet': (110, None, None, 520), 'maelstrom': (100, None, None, 90),
     'great-wave': (110, 'riptide-hit', None, 480), 'bellows-bomb': (120, None, None, 400),
-    'ballista-turret': (130, None, None, 260), 'clockwork-hound': (120, None, None, 180),
+    'ballista-turret': (130, None, None, 260), 'clockwork-mines': (110, None, None, 220),
     'forge-golem': (110, None, None, 450), 'flare-slash': (28, 'flare-hit', 4, 350),
     'dawnbreaker-cut': (30, 'flare-hit', 4, 820), 'beacon': (40, None, None, None),
 }
@@ -354,7 +354,7 @@ def art_scene(a):
                 cx = HX - 30 + 12 * k
                 if cx > SCENE[0] + 90:
                     break
-                b, f = e.layers('right', k % e.frames)
+                b, f = e.layers('right', k if k < 6 else 6 + (k - 6) % 6)   # it rises, then rolls
                 sc.add(t0 + k, 3, f, cx - e.anchor[0], GROUND - e.anchor[1])
                 if abs(cx - dx) < 6:
                     sc.hit(t0 + k, projectiles.IMPACTS[imp], (dx, top + 30), dmg)
@@ -376,19 +376,23 @@ def art_scene(a):
             th = _fly(sc, pr, f0, tx - summons.TAX + sx, GROUND - summons.TAY + sy, 0, (dx, GROUND - summons.TAY + sy))
             if th is not None:
                 sc.hit(th, projectiles.IMPACTS[pr.impact], (dx, GROUND - summons.TAY + sy), dmg)
-    if a.summon == 'clockwork-hound':
-        b = SUMMONS['clockwork-hound']
-        x = HX + 20
-        plan = [(t, 'wind', t - 4, x) for t in range(4, 10)]
-        stop = dx - 22
-        for t in range(10, T):
-            if x < stop:
-                x = min(stop, x + 9)
-                plan.append((t, 'run', t, x))
-            else:
-                plan.append((t, 'bite', (t - 17) % 6, x) if 17 <= t < 22 else (t, 'idle', t, x))
-        _beast(sc, b, plan, GROUND)
-        sc.hit(19, projectiles.IMPACTS['bolt-hit'], (dx - 4, top + 32), dmg)
+    if a.name == 'clockwork-mines':                      # tossed in a spread; the two by the dummy go off
+        pr = projectiles.BY_NAME['clockwork-mine']
+        e = arts.BY_NAME['mine-armed']
+        for m, (ox, oy, boom) in enumerate(((-24, -4, None), (-2, 2, 4), (14, -5, 7), (-12, 7, None), (24, 5, None))):
+            t0, n = 4 + m // 2, 6
+            x0, y0, x1, y1 = HX + 6, GROUND - 32, dx + ox, GROUND + oy
+            for k in range(n):
+                f = (k + 1) / n
+                im = pr.frame(0, k % pr.frames)
+                x, y = x0 + (x1 - x0) * f, y0 + (y1 - 4 - y0) * f - 40 * f * (1 - f)
+                sc.add(t0 + k, 4, im, x - im.size[0] / 2, y - im.size[1] / 2)
+            land = t0 + n
+            end = land + boom if boom else T
+            seq = [k if k < 4 else 4 + (k - 4) % 4 for k in range(end - land)]
+            _effect_at(sc, e, seq, land, x1, y1)
+            if boom:
+                sc.hit(end, projectiles.IMPACTS['mine-blast'], (x1, y1 - 6), dmg)
     if a.summon == 'forge-golem':
         b = SUMMONS['forge-golem']
         x = HX + 22
