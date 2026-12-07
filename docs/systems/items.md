@@ -362,13 +362,13 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | Item | Slot | Effect | Source | Line |
 |---|---|---|---|---|
 | **Thorga's First Shield** | Weapon | Block chance doubled; max 1 attack per second | Orc trader (Allied) | *Too big for her, once.* |
-| **Wren's Notched Sword** | Weapon | Every 5th hit is a free Shield Bash; −10% Attack | Human trader (Devoted) | *One notch per lesson she got wrong.* |
-| **Aurel Guard Banner** | Charm | Rally Banner also grants +10% attack speed | Human trader (Friendly) | *Faded. Still flies.* |
+| **Wren's Notched Sword** | Weapon | Every 5th hit throws a free Dawn Shield; −10% Attack | Human trader (Devoted) | *One notch per lesson she got wrong.* |
+| **Aurel Guard Banner** | Charm | Lio gets +10% attack speed inside Hallowed Ground | Human trader (Friendly) | *Faded. Still flies.* |
 | **Plate of the Last Watch** | Armor | +40% Block chance above 50% HP; no Block below | Drop: The Night Herald (Ch 24) | *Nobody left the wall.* |
 | **The Wickhaven Door** | Weapon | A sword and a **door**. +30% Block; blocks also protect your constructs and pets | Drop: Siege of Wickhaven monsters (Ch 24) | *Mae wants it back on its hinges.* |
 | **Hollis's Parade Shield** | Weapon | Enemies falter twice as often; −15% Attack | Hollis's museum booth | *Polished. Never used. Until now.* |
 | **Wren's Briarfield Ribbon** | Charm | Each block: +1% CHA for the battle (max +30%) | Drop: Whispering Woods monsters | *She tied it on for luck. Hers.* |
-| **Aurel Gift Gauntlets** | Gloves | Iron Oath's barrier bursts when it breaks: 300% Light damage within 2 tiles | Drop: Arc 6 memory monsters | *A king's gift to Aldric. Never worn.* |
+| **Aurel Gift Gauntlets** | Gloves | Shield Charge ends in a burst of light: 300% Light damage within 2 tiles | Drop: Arc 6 memory monsters | *A king's gift to Aldric. Never worn.* |
 
 ### Breaker
 | Item | Slot | Effect | Source | Line |
@@ -413,9 +413,9 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Bramble's Spare Staff** | Weapon | Pets use your crit chance and crit damage | Beastkin trader (Allied) | *It's his only staff.* |
 | **Maris's Chalk** | Charm | Lenses +20% effect | Drop: The Siren of Grey Water (Ch 8) | *Worn down to a nub. Every word counted.* |
 | **Nerissa's Pearl** | Amulet | Soak also lowers enemy damage by 15% | Merfolk trader (Devoted) | *Heavier than it looks.* |
-| **Coralie's Songbook** | Charm | Tide Song pulses twice as fast; −20% pulse damage | Merfolk trader (Trusted) | *Every note slightly wrong. Still works.* |
+| **Coralie's Songbook** | Charm | Maelstrom hits twice as fast; −20% damage a hit | Merfolk trader (Trusted) | *Every note slightly wrong. Still works.* |
 | **Marsh Lily** | Amulet | Soaked enemies can't regenerate and take +10% Frost damage | Drop: Bog Wyrm (Ch 9) | *Blooms again.* |
-| **Cairn Singer's Staff** | Weapon | Frost Nova leaves ice that Chills every second | Drop: Frostpeak monsters | *Hums in the cold.* |
+| **Cairn Singer's Staff** | Weapon | Frost Comet leaves ice that Chills every second | Drop: Frostpeak monsters | *Hums in the cold.* |
 | **Shrine of Dawn Bell** | Charm | Light Arts cast in the first 5 s of a battle deal +50% | Drop: The Mirror Knight (Ch 5) | *Rung once a morning.* |
 
 ### Artificer

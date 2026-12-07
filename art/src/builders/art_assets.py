@@ -17,7 +17,7 @@ from builders.prop_assets import _grass, _number
 from builders.weapon_assets import spawn_points
 
 CAST_MS = 90
-SUMMON_FPS = {'rally-banner': 8, 'ballista-turret': 10, 'clockwork-hound': 10, 'forge-golem': 8}
+SUMMON_FPS = {'ballista-turret': 10, 'clockwork-hound': 10, 'forge-golem': 8}
 
 
 def slug(b):
@@ -51,8 +51,9 @@ def catalogue():
             'title': e.title, 'sheets': [f'arts/{n}.png' for n in arts.effect_files(e)],
             'frame': list(e.size), 'anchor': list(e.anchor), 'frames': e.frames, 'fps': e.fps,
             'rows': arts.DIRS if e.directional else 1, 'place': e.place,
-            'plays': ('with the hero action, frame for frame' if e.place == 'hero' and e.directional else
-                      f'from hero frame {e.starts}' if e.place == 'hero' else None),
+            'plays': ('with the hero action, frame for frame' if e.place == 'hero' and e.directional and not e.starts
+                      else f'from hero frame {e.starts}' if e.place == 'hero' else None),
+            'starts': e.starts if e.place == 'hero' else None,
             'segments': e.segments, 'notes': e.notes or None}
     eff['fox-step'] = {
         'title': 'Fox Step streak', 'sheets': ['arts/fox-step.png'], 'frame': [96, 96], 'anchor': [48, 48],
@@ -125,21 +126,21 @@ CLASSES = [('knight', 'KNIGHT'), ('breaker', 'BREAKER'), ('assassin', 'ASSASSIN'
            ('mage', 'MAGE'), ('artificer', 'ARTIFICER'), ('story', 'STORY ARTS')]
 # per Art: gap to the dummy, damage per hit
 SHOW = {
-    'shield-bash': (28, 'light-hit', 4, 240), 'iron-oath': (44, None, None, None),
-    'rally-banner': (96, None, None, None), 'wickhaven-stand': (40, 'flare-hit', 21, 520),
+    'shield-charge': (64, 'light-hit', 6, 260), 'dawn-shield': (110, None, None, 230),
+    'hallowed-ground': (30, None, None, 70), 'wickhaven-stand': (40, 'flare-hit', 21, 520),
     'cleave': (28, 'smash-hit', 4, 380), 'ground-slam': (36, 'smash-hit', 6, 340),
-    'whirlwind': (30, None, None, 210), 'avalanche-swing': (34, 'smash-hit', 4, 610),
+    'whirlwind': (30, None, None, 210), 'avalanche-rift': (70, 'smash-hit', 8, 610),
     'fox-step': (40, 'slash-hit', None, 260), 'rend-flurry': (20, None, None, 90),
     'blood-rush': (24, None, None, 160), 'pack-hunt': (90, 'fox-hit', None, 330),
     'piercing-shot': (120, None, None, 420), 'volley': (120, None, None, 190), 'venom-arrow': (120, None, None, 240),
-    'starfall-volley': (110, None, None, 150), 'mending-rain': (60, None, None, None),
-    'tide-song': (40, 'riptide-hit', None, 120), 'frost-nova': (34, 'smash-hit', 7, 300),
+    'starfall-volley': (110, None, None, 150), 'riptide-lance': (116, None, None, 360),
+    'frost-comet': (110, None, None, 520), 'maelstrom': (100, None, None, 90),
     'great-wave': (110, 'riptide-hit', None, 480), 'bellows-bomb': (120, None, None, 400),
     'ballista-turret': (130, None, None, 260), 'clockwork-hound': (120, None, None, 180),
     'forge-golem': (110, None, None, 450), 'flare-slash': (28, 'flare-hit', 4, 350),
     'dawnbreaker-cut': (30, 'flare-hit', 4, 820), 'beacon': (40, None, None, None),
 }
-LOOPS = {'iron-oath': 2, 'whirlwind': 2, 'blood-rush': 3, 'mending-rain': 2}   # loop plays in the showcase
+LOOPS = {'whirlwind': 2, 'blood-rush': 3, 'hallowed-ground': 3}    # how often a loop plays in the showcase
 GROUP = {'knight':'knight', 'heavy': 'breaker', 'daggers': 'assassin', 'bow': 'archer', 'staff': 'mage',
          'crossbow': 'artificer', 'any': 'story'}
 
@@ -148,6 +149,7 @@ class Scene:
     def __init__(self):
         self.draws = {t: [] for t in range(T)}       # t -> [(z, image, x, y)]
         self.hits = []                               # (t, impact or None, (x, y), damage or None)
+        self.dummy_x = {}                            # t -> the dummy's x, where it is moved
 
     def add(self, t, z, im, x, y):
         if 0 <= t < T:
@@ -229,12 +231,14 @@ def art_scene(a):
     act = frames('male', RANK, a.action, 'right', w)
     idle = frames('male', RANK, 'idle', 'right', w)
     seq = [(act, t) for t in range(len(act))]
-    hero_x = {}
-    body = (dx, top + 28)                                # where things hit the dummy
+    hero_x, hero_y = {}, {}
     if a.name == 'rend-flurry':
         seq = seq + seq
-    if a.name == 'wickhaven-stand':
+    if a.name == 'wickhaven-stand':                      # a leap over the cast, the pull as he lands
         seq = seq[:5] + [seq[4]] * 12 + seq[5:]
+        hero_y.update({1: -6, 2: -13, 3: -9})
+        for t in range(T):
+            sc.dummy_x[t] = dx + 26 * (1 - min(1.0, max(0.0, (t - 4) / 3)))
     if a.name == 'whirlwind':                            # wind up, spin on the swing frame, finish
         turn = {d: frames('male', RANK, 'attack', d, w) for d in ('right', 'down', 'left', 'up')}
         spin = [turn[('right', 'down', 'left', 'up')[k % 4]] for k in range(12)]
@@ -248,6 +252,14 @@ def art_scene(a):
             sc.hit(10 + k * 4, projectiles.IMPACTS['slash-hit'], (dx - 4, top + 28), dmg)
     hero = [(image(fr[i])) for fr, i in seq]
     hero += [image(idle[k % len(idle)]) for k in range(T - len(hero))]
+    if a.name == 'shield-charge':                        # he rams the dummy
+        for t in range(T):
+            hero_x[t] = HX + min(1.0, max(0.0, (t - 1) / 5)) * (gap - 16)
+        e = arts.BY_NAME['shield-charge']
+        for t in range(e.frames):
+            b, f = e.layers('right', t)
+            sc.add(t, 1, b, hero_x[t] - e.anchor[0], GROUND - e.anchor[1])
+            sc.add(t, 3, f, hero_x[t] - e.anchor[0], GROUND - e.anchor[1])
     if a.name == 'fox-step':                             # he dashes past the dummy
         for t in range(T):
             f = min(1.0, max(0.0, (t - 1) / 6))
@@ -259,23 +271,35 @@ def art_scene(a):
         x = hero_x.get(t, HX)
         if AURA_RANKS and RANK in AURA_RANKS:
             sc.add(t, 0, aura(RANK, t % FRAMES).image(1), x - AX, top)
-        sc.add(t, 2, hero[t], x - AX, top)
+        sc.add(t, 2, hero[t], x - AX, top + hero_y.get(t, 0))
     # effects on the hero
     for name in a.effects:
         if name not in arts.BY_NAME:
             continue
         e = arts.BY_NAME[name]
+        if name == 'shield-charge':
+            continue                                     # drawn with him as he slides (above)
         if e.place == 'hero' and e.directional:
-            _effect_at(sc, e, list(range(e.frames)), 0, HX, GROUND, 'right')
+            _effect_at(sc, e, list(range(e.frames)), e.starts, HX, GROUND, 'right')
         elif e.place == 'hero':
             _effect_at(sc, e, _segments(e, LOOPS.get(name, 2)), 4, HX, GROUND)
-            if name == 'tide-song':
-                _effect_at(sc, e, _segments(e), 16, HX, GROUND)
     if hit_t is not None:
         sc.hit(hit_t, projectiles.IMPACTS[imp] if imp else None, (dx - 4, top + 28), dmg)
-    if a.name == 'tide-song':
-        sc.hit(8, projectiles.IMPACTS[imp], (dx, top + 30), dmg)
-        sc.hit(20, projectiles.IMPACTS[imp], (dx, top + 30), dmg)
+    if a.name == 'hallowed-ground':                      # it burns the dummy every 0.5 s
+        for t in range(9, T - 4, 6):
+            sc.hit(t, projectiles.IMPACTS['light-hit'], (dx - 2, top + 26), dmg)
+    if a.name == 'maelstrom':                            # the whirlpool on the dummy, grinding
+        e = arts.BY_NAME['maelstrom']
+        _effect_at(sc, e, _segments(e, 3), 4, dx, GROUND)
+        for t in range(8, T - 2, 5):
+            sc.hit(t, projectiles.IMPACTS['riptide-hit'], (dx, top + 32), dmg)
+    if a.name == 'dawn-shield':                          # thrown from his shield arm, back to him
+        pr = projectiles.BY_NAME['dawn-shield']
+        y0 = top + 26
+        th = _fly(sc, pr, 4, HX + 8, y0, 0, (dx, y0))
+        if th is not None:
+            sc.hit(th, projectiles.IMPACTS['light-hit'], (dx - 4, y0), dmg)
+            _fly(sc, pr, th + 1, dx - 6, y0, 180, (HX + 2, y0))
     if a.name == 'rend-flurry':
         e = arts.BY_NAME['rend-flurry']
         for k in range(e.frames):
@@ -285,14 +309,15 @@ def art_scene(a):
             sc.hit(4 + k * 2, None, (dx, top + 28), dmg)
     # shots
     sp = spawn_points(w)['attack']['right'] if w and w.stance in (armory.BOW, armory.XBOW, armory.STAFF) else None
-    if a.name in ('piercing-shot', 'venom-arrow', 'bellows-bomb', 'volley'):
+    if a.name in ('piercing-shot', 'venom-arrow', 'bellows-bomb', 'volley', 'riptide-lance', 'frost-comet'):
         pr = projectiles.BY_NAME[a.projectiles[0]]
         x0, y0 = HX - AX + sp['x'], top + sp['y']         # from the weapon, like his shots
         angles = [-30, -15, 0, 15, 30] if a.name == 'volley' else [0]
         for deg in angles:
             th = _fly(sc, pr, sp['frame'], x0, y0, deg, (dx, y0), arc=pr.arc)
             if th is not None:
-                sc.hit(th, projectiles.IMPACTS[pr.impact], (dx - 4, y0), dmg)
+                at_ = (dx, GROUND - 8) if a.name == 'frost-comet' else (dx - 4, y0)
+                sc.hit(th, projectiles.IMPACTS[pr.impact], at_, dmg)
                 if a.name == 'venom-arrow':              # the cloud opens under the target
                     cloud = arts.BY_NAME['venom-cloud']
                     _effect_at(sc, cloud, _segments(cloud, 2), th, dx, GROUND)
@@ -318,16 +343,12 @@ def art_scene(a):
                 if cx > SCENE[0] + 90:
                     break
                 b, f = e.layers('right', k % e.frames)
-                sc.add(t0 + k, 3, f, cx - e.anchor[0], GROUND - 14 - e.anchor[1])
+                sc.add(t0 + k, 3, f, cx - e.anchor[0], GROUND - e.anchor[1])
                 if abs(cx - dx) < 6:
                     sc.hit(t0 + k, projectiles.IMPACTS[imp], (dx, top + 30), dmg)
     if a.name == 'flare-slash':
         pass                                            # the melee shape (the bow and staff shapes are projectiles)
     # summons
-    if a.summon == 'rally-banner':
-        b = SUMMONS['rally-banner']
-        plan = [(t, 'plant', t - 4, HX + 22) for t in range(4, 10)] + [(t, 'wave', t - 10, HX + 22) for t in range(10, T)]
-        _beast(sc, b, plan, GROUND)
     if a.summon == 'ballista-turret':
         b = SUMMONS['ballista-turret']
         tx = HX + 26
@@ -381,7 +402,8 @@ def render_scene(a):
         lay = Image.new('RGBA', SCENE, (0, 0, 0, 0))
         last = [h for h in hits if h[0] <= t and t - h[0] < 6]
         d_im = dummy.frame('hit-right', t - last[-1][0]) if last else dummy.frame('idle', (t // 2) % 4)
-        draws = sorted(sc.draws[t] + [(2.5 if a.name == 'fox-step' else 1.5, d_im, dx - AX, top)], key=lambda d: d[0])
+        dxt = round(sc.dummy_x.get(t, dx))
+        draws = sorted(sc.draws[t] + [(2.5 if a.name == 'fox-step' else 1.5, d_im, dxt - AX, top)], key=lambda d: d[0])
         for z, sim, x, y in draws:
             clip_over(lay, sim, x, y)
         for (th, imp, (ix, iy), _) in hits:
@@ -474,8 +496,8 @@ def reference():
                 act = frames('male', RANK, a.action, d or 'down', w)
                 ims = []
                 for i in range(e.frames):
-                    k = i if e.directional else min(len(act) - 1, i + e.starts)
-                    ims.append(_with_hero(e, d, i, image(act[k]), (128, 112) if e.directional else None))
+                    k = i if e.directional and not e.starts else min(len(act) - 1, i + e.starts)
+                    ims.append(_with_hero(e, d, i, image(act[k]), (128, 112) if e.size == arts.SWING else None))
             elif e.place == 'moving':
                 ims = [_with_hero(e, d, i, None) for i in range(e.frames)]
             else:

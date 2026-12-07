@@ -131,17 +131,17 @@ const ART_GROUP = { knight: ['Knight', 'knight'], heavy: ['Breaker', 'breaker'],
 const DEFAULT_W = { knight: 'broadsword', heavy: 'great-axe', daggers: 'twin-knives', bow: 'longbow', staff: 'orb-staff',
   crossbow: 'arbalest', any: 'plain-sword' };
 // how far the dummy stands, and when it is hit (hero frame index, or a rule) for each Art
-const GAP = { melee: 30, near: 40, far: 86 };
+const GAP = { melee: 30, near: 40, far: 86, charge: 64, rift: 70 };
 const ART_SHOW = {
-  'shield-bash': ['melee', 'light-hit'], 'iron-oath': ['near', null], 'cleave': ['melee', 'smash-hit'],
-  'avalanche-swing': ['melee', 'smash-hit'], 'flare-slash': ['melee', 'flare-hit'], 'dawnbreaker-cut': ['melee', 'flare-hit'],
-  'ground-slam': ['near', 'smash-hit'], 'frost-nova': ['near', 'smash-hit'], 'whirlwind': ['melee', 'smash-hit'],
-  'tide-song': ['near', 'riptide-hit'], 'wickhaven-stand': ['near', 'flare-hit'], 'beacon': ['near', null],
-  'blood-rush': ['melee', 'slash-hit'], 'mending-rain': ['near', null], 'rally-banner': ['far', null],
+  'shield-charge': ['charge', 'light-hit'], 'dawn-shield': ['far', 'light-hit'], 'hallowed-ground': ['melee', 'light-hit'],
+  'wickhaven-stand': ['near', 'flare-hit'], 'cleave': ['melee', 'smash-hit'], 'ground-slam': ['near', 'smash-hit'],
+  'whirlwind': ['melee', 'smash-hit'], 'avalanche-rift': ['rift', 'smash-hit'], 'flare-slash': ['melee', 'flare-hit'],
+  'dawnbreaker-cut': ['melee', 'flare-hit'], 'beacon': ['near', null], 'blood-rush': ['melee', 'slash-hit'],
   'fox-step': ['near', 'slash-hit'], 'rend-flurry': ['melee', null], 'pack-hunt': ['far', 'fox-hit'],
+  'maelstrom': ['far', 'riptide-hit'],
 };
 // how many times an effect's loop plays here (the game loops it for as long as the Art lasts)
-const LOOPS = { beacon: 5, 'iron-oath': 4, whirlwind: 5, 'blood-rush': 4, 'mending-rain': 5 };
+const LOOPS = { beacon: 5, whirlwind: 5, 'blood-rush': 4, 'hallowed-ground': 6 };
 const STAGE = [288, 232], HERO = [144, 124];
 
 const $ = id => document.getElementById(id);
@@ -153,7 +153,7 @@ function img(path) {
 const ready = im => im && im.complete && !im.bad && im.naturalWidth > 0;
 
 let ARTS = null, PROJ = null, SPAWN = null;
-const state = { tab: 'hero', action: 'attack', art: 'shield-bash', t0: performance.now(), clock: 0, last: performance.now() };
+const state = { tab: 'hero', action: 'attack', art: 'shield-charge', t0: performance.now(), clock: 0, last: performance.now() };
 
 // ---------------------------------------------------------------- drawing helpers
 const FX = p => 'fx/' + p;             // the JSON files give sheet paths relative to sprites/fx/
@@ -301,10 +301,10 @@ function artPlan(art, weapon, dir) {
   // effects
   for (const name of art.effects) {
     const e = ARTS.effects[name];
-    if (!e || name === 'starfall-zone' || name === 'venom-cloud' || name === 'great-wave' || name === 'fox-step' || name === 'rend-flurry') continue;
+    if (!e || name === 'starfall-zone' || name === 'venom-cloud' || name === 'maelstrom' || name === 'great-wave' || name === 'fox-step' || name === 'rend-flurry') continue;
     if (name === 'flare-slash' && ['bow', 'staff', 'crossbow'].includes(st)) continue;
     const row = Array.isArray(e.rows) ? DIRS.indexOf(dir) : 0;
-    if (e.place === 'hero' && Array.isArray(e.rows)) {
+    if (e.place === 'hero' && Array.isArray(e.rows) && !e.starts) {     // frame for frame with the hero
       plan.effects.push({ name, row, frames: seq.slice(0, e.frames).map((q, i) => [i, at(i), q[2]]), x: 0, y: 0 });
     } else if (e.place === 'hero') {
       const fms = 1000 / e.fps, segs = e.segments || {};
@@ -313,22 +313,28 @@ function artPlan(art, weapon, dir) {
       if (segs.loop) { const n = LOOPS[name] || 5; for (let r = 0; r < n; r++) for (let i = segs.loop[0]; i < segs.loop[1]; i++) order.push(i); }
       if (segs.end) for (let i = segs.end[0]; i < segs.end[1]; i++) order.push(i);
       if (!order.length) order = Array.from({ length: e.frames }, (_, i) => i);
-      const starts = name === 'tide-song' ? [release, release + 2000] : [release];
-      for (const s0 of starts) plan.effects.push({ name, row, frames: order.map((i, k) => [i, s0 + k * fms, fms]), x: 0, y: 0 });
+      for (const s0 of [release]) plan.effects.push({ name, row, frames: order.map((i, k) => [i, s0 + k * fms, fms]), x: 0, y: 0 });
       if (name === 'wickhaven-stand') hold((segs.end[0] - 1) * fms - 3 * a.ms);
     }
   }
   const T = (i) => at(i);
   // the dummy and when it is hit
   const imp = show[1];
-  const melee = ['shield-bash', 'cleave', 'avalanche-swing', 'dawnbreaker-cut', 'rend-flurry'];
+  const melee = ['cleave', 'dawnbreaker-cut', 'rend-flurry'];
   if (melee.includes(art.name) || (art.name === 'flare-slash' && !['bow', 'staff', 'crossbow'].includes(st))) plan.hits.push([T(4), imp]);
   if (art.name === 'ground-slam') plan.hits.push([T(4) + 170, imp]);
-  if (art.name === 'frost-nova') plan.hits.push([release + 250, imp]);
+  if (art.name === 'shield-charge') { plan.slide = gap - 16; plan.hits.push([T(6), imp]); }
+  if (art.name === 'avalanche-rift') plan.hits.push([release + (gap - 14) / 8 / 2 * (1000 / 12) + 80, imp]);
+  if (art.name === 'hallowed-ground') {
+    const e = plan.effects.find(q => q.name === 'hallowed-ground'), last = e.frames[e.frames.length - 1][1];
+    for (let t = release + 300; t < last; t += 500) plan.hits.push([t, imp]);
+  }
   if (art.name === 'whirlwind') for (let k = 0; k < 5; k++) plan.hits.push([release + k * 400, imp]);
   if (art.name === 'blood-rush') for (let r = 0; r < 4; r++) plan.hits.push([T(8 + r * 8 + 4), imp]);
-  if (art.name === 'tide-song') { plan.hits.push([release + 300, imp]); plan.hits.push([release + 2300, imp]); }
-  if (art.name === 'wickhaven-stand') { const e = plan.effects[0]; const k = e.frames.findIndex(q => q[0] === 9); plan.hits.push([e.frames[k][1], imp]); }
+  if (art.name === 'wickhaven-stand') {             // a leap over the cast; landing drags the dummy in
+    plan.leap = release; plan.pull = { from: release, to: release + 250, extra: 26 };
+    const e = plan.effects[0]; const k = e.frames.findIndex(q => q[0] === 9); plan.hits.push([e.frames[k][1], imp]);
+  }
   if (art.name === 'rend-flurry') {
     plan.hits = [];
     for (let k = 0; k < 6; k++) plan.hits.push([T(4) + k * 100, null]);
@@ -340,7 +346,7 @@ function artPlan(art, weapon, dir) {
   if (sp) {
     if (art.name === 'flare-slash') shots = [[st === 'bow' ? 'flare-arrow' : 'flare-bolt', 0]];
     else if (art.name === 'volley') shots = [-30, -15, 0, 15, 30].map(d => ['volley-arrow', d]);
-    else if (['piercing-shot', 'venom-arrow', 'bellows-bomb'].includes(art.name)) shots = [[art.projectiles[0], 0]];
+    else if (['piercing-shot', 'venom-arrow', 'bellows-bomb', 'riptide-lance', 'frost-comet'].includes(art.name)) shots = [[art.projectiles[0], 0]];
   }
   if (shots.length) gap = GAP.far;
   const tx = hx + u[0] * gap, ty = hy + u[1] * gap;
@@ -353,6 +359,18 @@ function artPlan(art, weapon, dir) {
     plan.shots.push({ name, x0, y0, deg: DEG[dir] + off, t0, dist, hitDist: toBody });
     if (!off) plan.hits.push([t0 + toBody / (p.speed * 16 / 1000), p.impact, x0 + u[0] * toBody, y0 + u[1] * toBody]);
     if (name === 'venom-arrow') { const th = t0 + toBody / (p.speed * 16 / 1000); plan.cloud = { x: tx, y: ty, from: th, to: th + 4000 }; }
+  }
+  if (art.name === 'dawn-shield') {                 // thrown from his shield arm, and back to him
+    const p = PROJ.projectiles['dawn-shield'], v = p.speed * 16 / 1000;
+    const x0 = hx + u[0] * 8, y0 = hy - 20 + u[1] * 4;
+    const toBody = Math.abs((tx - x0) * u[0] + (ty - 18 - y0) * u[1]) - 4, th = T(4) + toBody / v;
+    plan.shots.push({ name: 'dawn-shield', x0, y0, deg: DEG[dir], t0: T(4), dist: toBody });
+    plan.shots.push({ name: 'dawn-shield', x0: x0 + u[0] * toBody, y0: y0 + u[1] * toBody, deg: DEG[dir] + 180, t0: th, dist: toBody });
+    plan.hits.push([th, 'light-hit', x0 + u[0] * toBody, y0 + u[1] * toBody]);
+  }
+  if (art.name === 'maelstrom') {                   // the whirlpool on the target, grinding every 0.4 s
+    plan.pool = { x: tx, y: ty, from: release, to: release + 3000 };
+    for (let t = release + 300; t < plan.pool.to; t += 400) plan.hits.push([t, imp]);
   }
   if (art.name === 'pack-hunt') {
     for (let k = 0; k < 3; k++) {
@@ -380,7 +398,7 @@ function artPlan(art, weapon, dir) {
   if (art.summon) {
     const s = ARTS.summons[art.summon], fms = 1000 / s.fps;
     const names = s.actions.map(q => q.action);
-    const near = art.summon === 'rally-banner' ? 30 : 26;
+    const near = 26;
     const sx = hx + u[0] * near + (u[1] ? 18 : 0), sy = hy + u[1] * near;
     const steps = [];
     let t = release;
@@ -405,14 +423,14 @@ function artPlan(art, weapon, dir) {
     }
     play(names[names.length - 1]);
     plan.summon = { name: art.summon, steps, x: sx, y: sy, fms };
-    if (art.summon !== 'rally-banner') gap = art.summon === 'forge-golem' ? 66 : 58;
+    gap = art.summon === 'forge-golem' ? 66 : 58;
   }
   plan.dummy = [hx + u[0] * gap, hy + u[1] * gap];
   // fix hits with no position to the dummy's body
   plan.hits = plan.hits.map(([t, imp, x, y]) => [t, imp, x ?? plan.dummy[0], y ?? plan.dummy[1] - 18]);
   const ends = [at(seq.length) + 700, ...plan.effects.map(e => { const q = e.frames[e.frames.length - 1]; return q[1] + q[2] + 300; }),
     ...plan.hits.map(h => h[0] + 700), plan.summon ? plan.summon.steps[plan.summon.steps.length - 1][2] + 400 : 0,
-    plan.zone ? plan.zone.to + 300 : 0, plan.cloud ? plan.cloud.to + 600 : 0, plan.wave ? plan.wave.starts[1] + 2600 : 0];
+    plan.zone ? plan.zone.to + 300 : 0, plan.cloud ? plan.cloud.to + 600 : 0, plan.pool ? plan.pool.to + 600 : 0, plan.wave ? plan.wave.starts[1] + 2600 : 0];
   plan.len = Math.max(...ends);
   plan.heroEnd = at(seq.length);
   return plan;
@@ -429,9 +447,23 @@ function artScene(ctx, dir, t, art, weapon, plan) {
   let slide = 0;
   if (plan.slide) slide = plan.slide * Math.min(1, Math.max(0, (t - 80) / (6 * 80)));
   const hx = hx0 + u[0] * slide, hy = hy0 + u[1] * slide;
-  const [dx, dy] = plan.dummy;
+  const lift = plan.leap && t < plan.leap ? Math.sin(Math.PI * t / plan.leap) * 14 : 0;
+  let [dx, dy] = plan.dummy;
+  if (plan.pull) {
+    const f = 1 - Math.min(1, Math.max(0, (t - plan.pull.from) / (plan.pull.to - plan.pull.from)));
+    dx += u[0] * plan.pull.extra * f; dy += u[1] * plan.pull.extra * f;
+  }
+  // an effect on the ground with a start, a loop while it lasts and an end: its frame at time t
+  const segFrame = (name, g) => {
+    const e = ARTS.effects[name], fms = 1000 / e.fps, sg = e.segments;
+    const k = Math.floor((t - g.from) / fms), n0 = sg.start[1] - sg.start[0], kEnd = Math.floor((g.to - g.from) / fms);
+    if (k < 0) return null;
+    return k < n0 ? sg.start[0] + k : k < kEnd ? sg.loop[0] + (k - n0) % (sg.loop[1] - sg.loop[0])
+      : k - kEnd < sg.end[1] - sg.end[0] ? sg.end[0] + k - kEnd : null;
+  };
   const hitTimes = plan.hits.map(h => h[0]);
   const ground_ = () => {
+    if (plan.pool) { const i = segFrame('maelstrom', plan.pool); if (i !== null) effectFrame(ctx, 'maelstrom', 'front', i, 0, plan.pool.x, plan.pool.y); }
     if (plan.zone && t >= plan.zone.from && t < plan.zone.to) effectFrame(ctx, 'starfall-zone', 'front', Math.floor(t / 100) % 6, 0, plan.zone.x, plan.zone.y);
     if (plan.under.includes('fox-step') && t > 60 && t < 8 * 80) {
       const e = ARTS.effects['fox-step'], r = Math.round(DEG[dir] / 22.5) % 16;
@@ -439,11 +471,11 @@ function artScene(ctx, dir, t, art, weapon, plan) {
     }
   };
   const layer = (which) => {
-    for (const e of plan.effects) for (const [i, s, ms] of e.frames) if (t >= s && t < s + ms) effectFrame(ctx, e.name, which, i, e.row, hx0, hy0);
+    for (const e of plan.effects) for (const [i, s, ms] of e.frames) if (t >= s && t < s + ms) effectFrame(ctx, e.name, which, i, e.row, hx, hy);
   };
   const bodies = [];
   bodies.push([dy, () => drawDummy(ctx, dx, dy, hitTimes, t, dir)]);
-  bodies.push([hy, () => { layer('back'); drawHero(ctx, weapon, action, face, f, hx, hy, { aura: $('aura').checked, power: $('power').checked }); }]);
+  bodies.push([hy, () => { layer('back'); drawHero(ctx, weapon, action, face, f, hx, hy - lift, { aura: $('aura').checked, power: $('power').checked }); }]);
   if (plan.summon) {
     const s = plan.summon;
     let cur = null;
@@ -453,12 +485,8 @@ function artScene(ctx, dir, t, art, weapon, plan) {
   ground_();
   bodies.sort((a, b) => a[0] - b[0]).forEach(b => b[1]());
   layer('front');
-  if (plan.cloud && t >= plan.cloud.from) {         // Venom Arrow's cloud: start, loop while it lasts, end
-    const e = ARTS.effects['venom-cloud'], fms = 1000 / e.fps, sg = e.segments;
-    const k = Math.floor((t - plan.cloud.from) / fms), n0 = sg.start[1] - sg.start[0];
-    const kEnd = Math.floor((plan.cloud.to - plan.cloud.from) / fms);
-    const i = k < n0 ? sg.start[0] + k : k < kEnd ? sg.loop[0] + (k - n0) % (sg.loop[1] - sg.loop[0])
-      : k - kEnd < sg.end[1] - sg.end[0] ? sg.end[0] + k - kEnd : null;
+  if (plan.cloud) {                                 // Venom Arrow's cloud, over what stands in it
+    const i = segFrame('venom-cloud', plan.cloud);
     if (i !== null) effectFrame(ctx, 'venom-cloud', 'front', i, 0, plan.cloud.x, plan.cloud.y);
   }
   if (plan.rend !== undefined) {
@@ -474,7 +502,7 @@ function artScene(ctx, dir, t, art, weapon, plan) {
     for (const s0 of plan.wave.starts) {
       const d = (t - s0) * plan.wave.speed - 40;
       if (t >= s0 && d < 340) {
-        const x = hx0 + u[0] * d, y = hy0 - 14 + u[1] * d;
+        const x = hx0 + u[0] * d, y = hy0 + u[1] * d;
         effectFrame(ctx, 'great-wave', 'front', Math.floor(t / 90) % 6, DIRS.indexOf(dir), x, y);
       }
     }

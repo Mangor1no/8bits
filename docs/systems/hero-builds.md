@@ -70,9 +70,9 @@ Lio uses the classic six attributes, with their standard names and three-letter 
 | Bow (Archer) | DEX; WIS adds crit chance |
 | Staff (Mage) | WIS (basic attacks are light bolts) |
 | Crossbow (Artificer) | DEX; **constructs** scale with INT |
-| **Weapon Arts** (Shield Bash, Cleave, Whirlwind, Volley, Venom Arrow, Flare Slash, Dawnbreaker Cut...) | The weapon's attribute |
-| **Spell Arts** (Mending Rain, Frost Nova, Starfall Volley, Great Wave...) | WIS; their healing too |
-| **Aura Arts** (Iron Oath, Rally Banner, Blood Rush, Tide Song, Wickhaven Stand, Beacon) | CHA (strength of the effect) |
+| **Weapon Arts** (Shield Charge, Dawn Shield, Cleave, Whirlwind, Avalanche Rift, Volley, Venom Arrow, Flare Slash, Dawnbreaker Cut...) | The weapon's attribute |
+| **Spell Arts** (Riptide Lance, Frost Comet, Maelstrom, Starfall Volley, Great Wave...) | WIS; their healing too; their pull and push (Maelstrom, Great Wave) also with CHA |
+| **Aura Arts** (Hallowed Ground, Blood Rush, Wickhaven Stand, Beacon) | CHA (strength of the effect) |
 | **Construct Arts** (Bellows Bomb, Ballista Turret, Clockwork Hound, Forge Golem) | INT |
 | Ailments (Burn, Rend, Venom, Chill...) | Damage from the Art that applied them; effect from WIS |
 
@@ -82,11 +82,11 @@ Every Light Art is tagged **Weapon**, **Spell**, **Aura** or **Construct** in it
 
 | Class | Primary | Secondary | Why |
 |---|---|---|---|
-| **Knight** | **CHA** | STR | A leader on the field: banners, Resolve, enemies falter. The sword and shield need STR. |
+| **Knight** | **CHA** | STR | A leader on the field: taunts, holy ground, Resolve, enemies falter. The sword and shield need STR. |
 | **Breaker** | **STR** | CON | Biggest hits; needs a deep HP pool (and Last Stand lives on it) |
 | **Assassin** | **DEX** | INT | Speed and dodges; INT finds the weak point for huge crits |
 | **Archer** | **DEX** | WIS | Bow damage and speed; WIS gives the eye for crits and powers Marks |
-| **Mage** | **WIS** | CHA | Spells from WIS; Tide Song and other auras from CHA (Coralie sings) |
+| **Mage** | **WIS** | CHA | Spells from WIS; CHA makes the sea obey: Maelstrom's pull, Great Wave's push (Coralie sings) |
 | **Artificer** | **INT** | DEX | Constructs from INT; the crossbow from DEX |
 
 Every attribute except CON is a primary for at least one class and a secondary for another:
@@ -227,11 +227,11 @@ Each class changes Lio's battle stance and attack animation, and his overworld s
 
 | Class | Battle look |
 |---|---|
-| Knight | Shield forward, short sword chops; Block flashes gold; a red-gold challenge ring and a shell of light |
-| Breaker | Two-handed overhead swings, ground cracks with frost, the frost whirlwind |
+| Knight | Shield forward, charging in behind it; Block flashes gold; a thrown shield of light; a circle of holy ground and a dome of light |
+| Breaker | Two-handed overhead swings, ground cracks with frost, the frost whirlwind, a rift of ice spikes |
 | Assassin | Low stance, dashes through enemies, orange bleed slashes; red flames when the rush is on |
 | Archer | Stands back, fires silver arrows, crits leave star sparkles; green venom clouds |
-| Mage | Staff raised, water and frost spells, Tide Song rings, a rain cloud that heals |
+| Mage | Staff raised, water bolts leaping between enemies, ice comets, whirlpools, a wall of water |
 | Artificer | Crossbow bolts, a turret and a clockwork hound beside him, ember bombs, burning ground |
 
 ---
@@ -310,11 +310,11 @@ The Capstone choice means even the same two classes can play differently on anot
 
 | Class | Arts (I / II / III) | Key notables | Capstone A | Capstone B |
 |---|---|---|---|---|
-| **Knight** (tank) | Shield Bash (taunt) · Iron Oath (taunt ring, barrier) · Rally Banner (draws attacks) | *Guard Drill* (+Block), *Hold the Line* (Block heals 2% HP), *Bring It* (less damage per attacker) | **Bulwark**: −25% damage taken, blocks reflect damage; −15% attack speed | **Lantern Knight**: hits add Light damage, taunted enemies take more, Resolve revives with a blast of light |
+| **Knight** (tank) | Shield Charge (rush, taunt) · Dawn Shield (bouncing taunt) · Hallowed Ground (taunting holy ground) | *Guard Drill* (+Block), *Hold the Line* (Block heals 2% HP), *Bring It* (less damage per attacker) | **Bulwark**: −25% damage taken, blocks reflect damage; −15% attack speed | **Lantern Knight**: hits add Light damage, taunted enemies take more, Resolve revives with a blast of light |
 | **Breaker** (cleave, area) | Cleave · Ground Slam (Frost, Chill) · Whirlwind (spin) | *Sweeping Blows* (basic attacks hit all round), *Not Today* (survive a lethal hit once per battle), *Eye of the Storm* (Whirlwind pulls enemies in) | **Unstoppable**: hits deal 80% more damage, stun and splash; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
 | **Assassin** (speed, damage) | Fox Step (dash through) · Rend Flurry · Blood Rush (+40% attack speed) | *Frenzy* (hits stack attack speed), *Scent of Blood* (+Rend damage), *Pack Instinct* (+attack speed per pet) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
 | **Archer** (projectiles, poison) | Piercing Shot (Venom) · Volley · Venom Arrow (venom cloud) | *Ricochet* (arrows bounce), *Split Shaft* (arrows split), *Silver Fletching* (crits Mark) | **Blightbow**: every arrow applies Venom; Venom stacks to 12 | **Windrunner**: +50% attack speed, arrows chain; −20% crit damage |
-| **Mage** (area, healing) | Mending Rain (heals, Soaks) · Tide Song (pulses heal and Soak) · Frost Nova | *Undertow* (+damage to Soaked), *Spring Tide* (overhealing becomes a barrier), *Healing Current* (spells heal per enemy hit) | **Tidecaller**: Light Arts deal 100% more damage; basic attacks deal none | **Tidemother**: +70% healing, pets healed too; overhealing bursts as Tide damage |
+| **Mage** (projectiles, area) | Riptide Lance (chains, Soaks) · Frost Comet (burst, Freeze) · Maelstrom (pulls in) | *Undertow* (+damage to Soaked), *Spring Tide* (overhealing becomes a barrier), *Healing Current* (spells heal per enemy hit) | **Tidecaller**: Light Arts deal 100% more damage; basic attacks deal none | **Tidemother**: spell hits heal Lio and pets; overhealing bursts as Tide damage |
 | **Artificer** (burning, minions) | Bellows Bomb (Burn, burning ground) · Ballista Turret · Clockwork Hound | *Riveted* (constructs +HP), *Firebrand Crew* (constructs' hits Burn), *Wildfire* (Burn spreads on death) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: every hit Burns, +60% Burn damage, forging costs halved |
 
 ---
@@ -325,11 +325,11 @@ Each class gets an **affinity bonus** from its two races. It scales with that ra
 
 | Class | Major race: bonus at Allied | Minor race: bonus at Allied | **Affinity Art** (major race at Trusted) |
 |---|---|---|---|
-| **Knight** | Humans: +25% Defense, +1 Resolve | Dwarves: +15% Block | **Wickhaven Stand**: Lio plants his shield; 3 s of total Block, then a light blast. *Taught by Wren.* |
-| **Breaker** | Orcs: +30% two-handed damage, +10% life steal below 50% HP | Beastkin: +15% max HP | **Avalanche Swing**: huge Frost swing that Freezes everything hit. *Taught by Thorga.* |
+| **Knight** | Humans: +25% Defense, +1 Resolve | Dwarves: +15% Block | **Wickhaven Stand**: Lio leaps in, drags every enemy within 4 tiles to him; 3 s of total Block, then a light blast. *Taught by Wren.* |
+| **Breaker** | Orcs: +30% two-handed damage, +10% life steal below 50% HP | Beastkin: +15% max HP | **Avalanche Rift**: a rift of ice spikes tears 5 tiles ahead, Freezing everything on the line. *Taught by Thorga.* |
 | **Assassin** | Beastkin: +15% Dodge, +30% Rend damage | Elves: +10% crit chance | **Pack Hunt**: three spirit foxes dash through, executing enemies under 15% HP. *Taught by Ashfang.* |
 | **Archer** | Elves: +15% crit chance, +40% crit damage | Humans: +10% attack speed | **Starfall Volley**: a rain of silver arrows; every crit spawns another arrow. *Taught by Ithiel.* |
-| **Mage** | Merfolk: +25% skill damage, −15% cooldowns | Orcs: +20% Frost damage | **Great Wave**: a wave Soaks the whole field; always double-casts. *Taught by Teacher Maris.* |
+| **Mage** | Merfolk: +25% skill damage, −15% cooldowns | Orcs: +20% Frost damage | **Great Wave**: a wall of water rolls across the whole field, Soaking it; always double-casts. *Taught by Teacher Maris.* |
 | **Artificer** | Dwarves: +30% construct damage, +1 construct limit | Merfolk: −15% construct cooldowns | **Forge Golem**: summons a small Forge Warden for 15 s. *Taught by Kara.* |
 
 **Affinity Arts** are learned through a short mentor quest when the major race reaches **Trusted (60)**. They're the strongest Art each class gets.
@@ -480,7 +480,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Veno
 
 | Save | First path → Second path | Capstones | Title | Plays like |
 |---|---|---|---|---|
-| **The Paladin** | Knight → Mage | Bulwark + Tidemother | Paladin | Taunts everything, then out-heals it: shield, healing rain, light. Safe, good first run. |
+| **The Paladin** | Knight → Mage | Bulwark + Tidemother | Paladin | Taunts everything, then out-heals it: every spell that lands heals him. Safe, good first run. |
 | **The Stalker** | Assassin → Archer | Hunter + Blightbow | Stalker | Bleeds, venom and Marks; enemies melt. Fragile until the elves join. |
 | **The Juggernaut** | Breaker → Knight | Unstoppable + Bulwark | Juggernaut | Aldric's build: slow, unkillable, giant hits. |
 | **The Runesmith** | Artificer → Mage | Siegewright + Tidecaller | Runesmith | A small army of constructs casting spells. Lio barely swings. |

@@ -1,14 +1,13 @@
-"""What the Arts put on the field: the Rally Banner, the Ballista Turret, the Clockwork Hound and
-the Forge Golem.
+"""What the Arts put on the field: the Ballista Turret, the Clockwork Hound and the Forge Golem.
 
 Each is a creature sheet like the townsfolk's (`cast/beasts.py`): one block of rows per action,
 one row per direction (down, left, right, up; left is right mirrored), its own frame size, its
-feet on its anchor. The banner only stands facing the camera, so it has one row per action.
+feet on its anchor.
 """
 import math
 
 from hero.figure import Canvas, OUT
-from hero.armory import GOLD, EMBER
+from hero.armory import EMBER
 from cast.beasts import Beast, blob, attach, _hash
 from effects.arts import LIGHT
 
@@ -16,7 +15,6 @@ WOOD = ('#C08A5A', '#9A6A42', '#6E4A2E', '#4A3020')
 IRON = ('#8A8A9A', '#6A6A78', '#4A4A56', '#33333C')
 BRASS = ('#FFE9A0', '#E8B848', '#B8862C', '#7A5420')
 STEEL = ('#F4F7FA', '#C9D3DC', '#A9B4C2', '#6E7686')
-NAVY = ('#6A7ABE', '#4A5A9E', '#34407A', '#242C58')
 LAVA = ('#FFE08A', '#FFB040', '#FF7A2A', '#C84A1A')
 ROCK = ('#6A6A78', '#4A4A56', '#33333C', '#202026')
 
@@ -65,101 +63,6 @@ def sparkle_glow(glow, x, y, col=LIGHT[0], tip=LIGHT[2], a=255, size=1):
     for d in range(1, size + 1):
         for q in ((x + d, y), (x - d, y), (x, y + d), (x, y - d)):
             glow[q] = (tip, a)
-
-
-# ---------------------------------------------------------------------------
-# Rally Banner (Knight III): planted for 8 s, its aura ring round it
-# ---------------------------------------------------------------------------
-BW, BH, BAX, BAY = 48, 80, 24, 72
-
-
-def _banner_cells(i, sway):
-    """The pole, its lantern finial and the cloth (navy, gold trim, a gold lantern on it)."""
-    pole, cloth = {}, {}
-    for y in range(BAY - 52, BAY + 1):
-        pole[(BAX - 1, y)] = WOOD[1]
-        pole[(BAX, y)] = WOOD[2]
-    for x in range(BAX - 11, BAX + 11):                 # the crossbar
-        pole[(x, BAY - 47)] = WOOD[1]
-        pole[(x, BAY - 46)] = WOOD[3]
-    for (x, y), col in (((BAX - 1, BAY - 55), GOLD[1]), ((BAX, BAY - 55), GOLD[2]), ((BAX - 2, BAY - 54), GOLD[1]),
-                        ((BAX + 1, BAY - 54), GOLD[2]), ((BAX - 1, BAY - 54), LIGHT[1]), ((BAX, BAY - 54), LIGHT[2]),
-                        ((BAX - 1, BAY - 53), GOLD[2]), ((BAX, BAY - 53), GOLD[2])):
-        pole[(x, y)] = col
-    top, bottom = BAY - 45, BAY - 20
-    for y in range(top, bottom + 1):
-        t = (y - top) / (bottom - top)
-        dx = round(math.sin(t * 3.0 + sway) * 2.2 * t)
-        for x in range(BAX - 10, BAX + 10):
-            # the swallow-tail: a V cut out of the bottom
-            if y > bottom - 6 and abs(x - BAX + 0.5) < (y - (bottom - 6)) * 1.1:
-                continue
-            edge = x in (BAX - 10, BAX + 9) or y == top
-            slope = math.cos(t * 3.0 + sway + (x - BAX) * 0.25)
-            col = GOLD[1] if edge else NAVY[0] if slope > 0.6 else NAVY[1] if slope > -0.2 else NAVY[2]
-            cloth[(x + dx, y)] = col
-    # the lantern on the cloth
-    lx, ly = BAX - 1, BAY - 37
-    emblem = ["..GG..", ".GLLG.", "GLWWLG", "GLWWLG", ".GLLG.", "..GG.."]
-    pal = {'G': GOLD[2], 'L': GOLD[1], 'W': LIGHT[1]}
-    for j, row in enumerate(emblem):
-        t = (ly + j - top) / (bottom - top)
-        dx = round(math.sin(t * 3.0 + sway) * 2.2 * t)
-        for k, ch in enumerate(row):
-            if ch != '.':
-                cloth[(lx - 2 + k + dx, ly + j)] = pal[ch]
-    return pole, cloth
-
-
-def _banner(view, action, i):
-    c = Canvas()
-    glow = {}
-    shadow = (BAX, BAY, 6, 2)
-    if action == 'plant':
-        drop = (-34, -12, 0, 0, 0, 0)[i]
-        sway = (0.0, 0.4, 1.6, 2.4, 3.0, 3.6)[i]
-        pole, cloth = _banner_cells(i, sway)
-        c.part(shifted(pole, 0, drop))
-        c.part(shifted(cloth, 0, drop))
-        if i <= 1:                                      # streaks above it as it falls
-            for x in (BAX - 6, BAX + 6):
-                for y in range(BAY - 75 + drop, BAY - 60 + drop):
-                    if 0 <= y:
-                        glow[(x, y)] = (LIGHT[1], 120)
-        if i >= 2:                                      # the thunk: a flash and the aura opening
-            r = (6, 12, 17, 20)[i - 2]
-            ground_glow(glow, BAX, BAY, r, LIGHT[2] if i < 4 else GOLD[1], 230)
-            if i == 2:
-                for k in range(6):
-                    a = math.pi * (1 + k / 5)
-                    glow[(round(BAX + 7 * math.cos(a)), round(BAY - 1 + 3 * math.sin(a)))] = ('#C8BCA8', 220)
-    elif action == 'wave':
-        pole, cloth = _banner_cells(i, 3.6 + i * math.pi / 3)
-        c.part(pole)
-        c.part(cloth)
-        ground_glow(glow, BAX, BAY, 20, GOLD[1], 220, gap=3, phase=i * math.pi / 9)
-        ground_glow(glow, BAX, BAY, 14, LIGHT[1], 110, gap=2, phase=-i * math.pi / 9)
-        for k in range(4):                              # motes rising off the ring
-            a = 2 * math.pi * k / 4 + 0.6
-            h = ((i + k * 3) % 6) * 4
-            sparkle_glow(glow, round(BAX + 18 * math.cos(a)), round(BAY + 8 * math.sin(a) - h), a=255 - h * 8,
-                         size=0 if (i + k) % 3 else 1)
-    else:                                               # fade
-        t = i / 5
-        pole, cloth = _banner_cells(i, 3.6 + i * 0.8)
-        c.part(pole)
-        c.part(cloth)
-        c.px = dissolve(c.px, t * 0.9, 1)
-        ground_glow(glow, BAX, BAY, 20 + i, GOLD[1], 200 - i * 35, gap=2)
-        for k in range(6):
-            sparkle_glow(glow, BAX - 9 + (k * 7) % 19, BAY - 20 - (k * 11) % 30 - i * 3, a=230 - i * 30, size=0)
-        if i == 5:
-            c.px = {}
-    return c.px, glow, shadow if action != 'fade' or i < 4 else None
-
-
-RALLY_BANNER = Beast('Rally Banner', _banner, [('plant', 6), ('wave', 6), ('fade', 6)], dirs=('down',),
-                     size=(BW, BH), anchor=(BAX, BAY))
 
 
 # ---------------------------------------------------------------------------
@@ -613,4 +516,4 @@ def _golem(view, action, i):
 FORGE_GOLEM = Beast('Forge Golem', _golem, [('rise', 6), ('idle', 4), ('walk', 6), ('smash', 6), ('crumble', 6)],
                     size=(GW, GH), anchor=(GAX, GAY))
 
-SUMMONS = [RALLY_BANNER, BALLISTA_TURRET, CLOCKWORK_HOUND, FORGE_GOLEM]
+SUMMONS = [BALLISTA_TURRET, CLOCKWORK_HOUND, FORGE_GOLEM]

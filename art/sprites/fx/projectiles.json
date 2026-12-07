@@ -203,6 +203,66 @@
    "impact": "starfall-hit",
    "notes": "falls straight down from the sky; every crit spawns another"
   },
+  "riptide-lance": {
+   "title": "Riptide Lance",
+   "used_by": "Mage Art I",
+   "sheet": "projectiles/riptide-lance.png",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 4,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 9,
+   "speed": 11,
+   "pierce": false,
+   "chain": 3,
+   "lob_height_tiles": null,
+   "impact": "riptide-hit",
+   "notes": "Tide: Soaks what it hits, then leaps from that hit to the nearest enemy not yet hit (within 4 tiles), up to 3 enemies in all"
+  },
+  "frost-comet": {
+   "title": "Frost Comet",
+   "used_by": "Mage Art II",
+   "sheet": "projectiles/frost-comet.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 6,
+   "fps": 12,
+   "rows": 1,
+   "fixed_dir": null,
+   "lead": 0,
+   "speed": 8,
+   "pierce": false,
+   "chain": null,
+   "lob_height_tiles": 2.5,
+   "impact": "comet-burst",
+   "notes": "lobbed from the staff: rises about 2.5 tiles and lands on the target; the burst Freezes everything within 2 tiles; the game draws its ground shadow"
+  },
+  "dawn-shield": {
+   "title": "Dawn Shield",
+   "used_by": "Knight Art II",
+   "sheet": "projectiles/dawn-shield.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 8,
+   "fps": 12,
+   "rows": 1,
+   "fixed_dir": null,
+   "lead": 0,
+   "speed": 13,
+   "pierce": false,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "light-hit",
+   "notes": "thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies back to him; it spins, so it looks the same every way it flies"
+  },
   "bellows-bomb": {
    "title": "Bellows Bomb",
    "used_by": "Artificer Art I",
@@ -362,6 +422,15 @@
     48
    ],
    "frames": 8,
+   "fps": 14
+  },
+  "comet-burst": {
+   "sheet": "impacts/comet-burst.png",
+   "frame": [
+    64,
+    64
+   ],
+   "frames": 9,
    "fps": 14
   },
   "ballista-hit": {

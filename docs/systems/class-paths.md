@@ -30,11 +30,11 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 
 | | Class | Focus | Arts (I · II · III · Affinity) |
 |---|---|---|---|
-| **Melee** | Knight | **Tanking**: taunts, Block, barriers, less damage taken | Shield Bash · Iron Oath · Rally Banner · Wickhaven Stand |
-| | Breaker | **Cleave and area hits**: wide swings, shockwaves, the spin | Cleave · Ground Slam · Whirlwind · Avalanche Swing |
+| **Melee** | Knight | **Tanking**: charges in, taunts, Block, holy ground, less damage taken | Shield Charge · Dawn Shield · Hallowed Ground · Wickhaven Stand |
+| | Breaker | **Cleave and area hits**: wide swings, shockwaves, the spin, the rift | Cleave · Ground Slam · Whirlwind · Avalanche Rift |
 | | Assassin | **Attack speed and damage**: fast hands, crits, bleeds, executes | Fox Step · Rend Flurry · Blood Rush · Pack Hunt |
 | **Ranged** | Archer | **Projectile effects and poison**: pierce, fan, ricochet, split; Venom | Piercing Shot · Volley · Venom Arrow · Starfall Volley |
-| | Mage | **Area spells and healing**: novas, pulses, waves; rain and song that heal | Mending Rain · Tide Song · Frost Nova · Great Wave |
+| | Mage | **Projectiles and area spells**: bolts that leap, comets that burst, whirlpools and waves | Riptide Lance · Frost Comet · Maelstrom · Great Wave |
 | | Artificer | **Burning and summoned minions**: bombs and Burn; turrets, hounds, golems | Bellows Bomb · Ballista Turret · Clockwork Hound · Forge Golem |
 
 **Venom** is the Archer's poison: an ailment, not an element ([`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)).
@@ -44,27 +44,27 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 ## Knight *(tank)*
 
 > **CHA / STR** · Sword and shield · Light · Major race: Humans · Minor: Dwarves · Mentor: Wren
-> *The wall. Pulls every blow onto himself, and doesn't fall.*
-> **Focus: tanking.** Taunts, Block, barriers, less damage taken.
+> *The wall that charges. Drags every blow onto himself, and doesn't fall.*
+> **Focus: tanking.** He charges in, taunts with a thrown shield, holds holy ground; Block and less damage taken.
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
 | I | Swordwork | Stat | 5 | +5% sword damage | +25% |
 | I | Presence | Attr | 3 | +5 CHA | +15 CHA |
 | I | Shield Arm | Stat | 3 | +3% Block | +9% |
-| I | **Shield Bash** | Art · Weapon | 1 | Stuns the front enemy for 1 s, Dazzles it and **taunts** it for 3 s | |
+| I | **Shield Charge** | Art · Weapon | 1 | Rushes 3 tiles behind his shield: enemies in the way are knocked aside and **taunted** for 3 s; the first one is stunned for 1 s | |
 | I | Guard Stance | Stat | 2 | +5% Defense | +10% |
 | | | | **14** | | |
-| II | **Iron Oath** | Art · Aura | 1 | A challenge: **taunts** every enemy within 3 tiles for 4 s, and a **barrier** of light absorbs damage equal to 20% of max HP for 6 s | |
+| II | **Dawn Shield** | Art · Weapon | 1 | Throws a shield of light that bounces between up to 4 enemies (100% weapon damage each), Dazzling and **taunting** each for 3 s, then flies back to him | |
 | II | Sword Practice | Attr | 2 | +5 STR | +10 STR |
 | II | Plate Drill | Stat | 4 | +5% max HP | +20% |
-| II | Quick Shield | Stat | 3 | −10% Shield Bash cooldown | −30% |
-| II | Tempered Oath | Stat | 1 | +25% Iron Oath barrier | |
+| II | Quick Shield | Stat | 3 | −10% Shield Charge cooldown | −30% |
+| II | Polished Rim | Stat | 1 | Dawn Shield bounces once more | |
 | II | *Notable:* **Guard Drill** | Notable | 1 | +8% Block; after a block, +10% damage for 3 s (stacks 3×) | |
 | II | *Notable:* **Hold the Line** | Notable | 1 | Every block heals 2% HP | |
 | II | *Notable:* **Shoulder to Shoulder** | Notable | 1 | +20% Defense while an Aura Art is active | |
 | | | | **14** | | |
-| III | **Rally Banner** | Art · Aura | 1 | Plants a banner for 8 s: enemies within 2.5 tiles attack the banner instead of Lio; Lio and his pets inside get +20% Defense and regenerate 1% HP a second | |
+| III | **Hallowed Ground** | Art · Aura | 1 | Plants his sword: a circle of light (2.5 tiles) for 8 s; enemies inside are **taunted** and take Light damage every 0.5 s (20% weapon damage); Lio inside takes 25% less damage | |
 | III | Commander | Stat | 5 | +6% Aura Art effect | +30% |
 | III | Tower Shield | Stat | 5 | +2% Block | +10% |
 | III | Steadfast | Stat | 3 | −5% damage taken | −15% |
@@ -78,8 +78,8 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | **Bulwark** | −15% damage taken; blocks reflect 30% of the blocked damage; **−15% attack speed** | +2.5% damage reduction, +10% reflect | −25% damage taken, 70% reflect |
 | **Lantern Knight** | Hits add 10% Light damage; taunted enemies take +15% damage from Lio; Resolve revives with a blast of light (200% weapon damage, Dazzles) | +5% Light damage, +50% blast damage | +30% Light, 400% blast |
 
-**Affinity Art (Humans, Trusted):** **Wickhaven Stand** (Aura): Lio plants his shield; 3 s of total Block, then a blast of light. *Taught by Wren.*
-**Flick's Pick:** Shield Bash → Shield Arm → Presence → Iron Oath → Hold the Line → Guard Drill → Rally Banner → Second Wind → Tower Shield → Bulwark.
+**Affinity Art (Humans, Trusted):** **Wickhaven Stand** (Aura): Lio leaps and crashes down shield-first, dragging every enemy within 4 tiles to him; 3 s of total Block, then a blast of light. *Taught by Wren.*
+**Flick's Pick:** Shield Charge → Shield Arm → Presence → Dawn Shield → Hold the Line → Guard Drill → Hallowed Ground → Second Wind → Tower Shield → Bulwark.
 
 ---
 
@@ -87,7 +87,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 
 > **STR / CON** · Two-handed axe or maul · Frost · Major race: Orcs · Minor: Beastkin · Mentor: Thorga
 > *Every swing hits everything near it. The bigger the crowd, the better.*
-> **Focus: cleave and area hits.** Wide swings, shockwaves, the spin.
+> **Focus: cleave and area hits.** Wide swings, shockwaves, the spin, a rift of ice.
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
@@ -119,7 +119,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | **Unstoppable** | Hits deal 40% more damage, always stun for 0.5 s and also hit every enemy within 1 tile of the target; **attack-speed bonuses don't apply** | +10% more damage | 80% more damage |
 | **Last Stand** | Below 50% HP: +30% Attack, +5% life steal; **you can't be healed above 50%** | +7.5% Attack, +2.5% life steal | +60% Attack, +15% life steal |
 
-**Affinity Art (Orcs, Trusted):** **Avalanche Swing** (Weapon): a huge Frost swing that Freezes everything hit. *Taught by Thorga.*
+**Affinity Art (Orcs, Trusted):** **Avalanche Rift** (Weapon): the axe comes down and a rift of ice tears 5 tiles ahead; spikes burst up along it, Freezing every enemy on the line, then shatter. *Taught by Thorga.*
 **Flick's Pick:** Cleave → Heavy Grip → Wide Grip → Ground Slam → Sweeping Blows → Not Today → Whirlwind → Earthshaker → Eye of the Storm → Unstoppable.
 
 ---
@@ -209,18 +209,18 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 ## Mage
 
 > **WIS / CHA** · Staff · Tide (+ Frost) · Major race: Merfolk · Minor: Orcs · Mentors: Teacher Maris and Coralie
-> *Water, frost and song: whole crowds at once, and the tide that mends.*
-> **Focus: area spells and healing.** Novas, pulses and waves; rain and song that heal.
+> *Water and frost: bolts that leap, comets that burst, whole crowds at once.*
+> **Focus: projectiles and area spells.** Lances that chain, comets that burst, whirlpools and waves. Spell hits can heal him (notables).
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
 | I | Tidewater | Stat | 5 | +6% Spell Art damage | +30% |
 | I | Lore | Attr | 3 | +5 WIS | +15 WIS |
 | I | Mist Veil | Stat | 3 | +3% Dodge | +9% |
-| I | **Mending Rain** | Art · Spell | 1 | A rain cloud follows Lio for 6 s: heals 2% max HP a second and Soaks every enemy within 2 tiles | |
-| I | Kind Waters | Stat | 2 | +10% healing from Light Arts | +20% |
+| I | **Riptide Lance** | Art · Spell | 1 | A bolt of sea water that leaps between 3 enemies (130% damage each) and Soaks them | |
+| I | Rip Current | Stat | 2 | Riptide Lance leaps to 1 more enemy | +2 |
 | | | | **14** | | |
-| II | **Tide Song** | Art · Aura | 1 | Pulses every 2 s for 10 s: Soaks every enemy within 2.5 tiles and heals Lio 1% max HP per pulse | |
+| II | **Frost Comet** | Art · Spell | 1 | Lobs a comet of ice onto the target: a burst within 2 tiles (180% damage) that Freezes for 1.5 s (bosses: 3 Chill instead) | |
 | II | Voice | Attr | 2 | +5 CHA | +10 CHA |
 | II | Quick Casting | Stat | 4 | −4% cooldowns | −16% |
 | II | Cold Current | Stat | 4 | +8% Frost damage | +32% |
@@ -228,10 +228,10 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | II | *Notable:* **Off-Key Chorus** | Notable | 1 | An Art that hits 3+ enemies refunds 15% of its cooldown | |
 | II | *Notable:* **Spring Tide** | Notable | 1 | Healing past full HP becomes a barrier (up to 20% max HP) | |
 | | | | **14** | | |
-| III | **Frost Nova** | Art · Spell | 1 | A burst of frost around Lio (2.5 tiles); applies 3 Chill | |
+| III | **Maelstrom** | Art · Spell | 1 | A whirlpool opens at the target for 4 s: pulls enemies within 2.5 tiles to its eye, Tide damage every 0.4 s (35% each), Soaks | |
 | III | Deep Water | Stat | 5 | +8% Spell Art damage | +40% |
-| III | Chorus | Stat | 4 | +6% Aura Art effect | +24% |
-| III | Wide Water | Stat | 4 | +8% area of Spell and Aura Arts | +32% |
+| III | Deep Pull | Stat | 4 | Maelstrom lasts 0.25 s longer and pulls 10% harder | +1 s, +40% |
+| III | Wide Water | Stat | 4 | +8% area of Spell Arts | +32% |
 | III | *Notable:* **Healing Current** | Notable | 1 | Spell Arts heal Lio 1% max HP for each enemy they hit (up to 5% a cast) | |
 | III | *Notable:* **White Flag** | Notable | 1 | Once per battle, when HP drops below 30%, every enemy is Soaked and Frozen for 2 s | |
 | III | *Notable:* **Floe Caller** | Notable | 1 | Floe reactions trigger at 1 Chill on Soaked enemies | |
@@ -240,10 +240,10 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
 | **Tidecaller** | Light Arts deal 50% more damage; **basic attacks deal no damage** | +12.5% more damage | 100% more damage |
-| **Tidemother** | Healing from Light Arts is 30% stronger and also heals pets; healing past full HP bursts out as Tide damage (100% of the overflow) on enemies within 2 tiles | +10% healing, +25% burst damage | +70% healing, 200% burst |
+| **Tidemother** | Spell Art hits heal Lio and his pets 1% max HP each; healing past full HP bursts out as Tide damage (100% of the overflow) on enemies within 2 tiles | +0.25% healing a hit, +25% burst damage | 2% a hit, 200% burst |
 
-**Affinity Art (Merfolk, Trusted):** **Great Wave** (Spell): a wave Soaks the whole field and always double-casts. *Taught by Teacher Maris.*
-**Flick's Pick:** Mending Rain → Tidewater → Lore → Tide Song → Undertow → Off-Key Chorus → Frost Nova → Deep Water → Healing Current → Tidecaller.
+**Affinity Art (Merfolk, Trusted):** **Great Wave** (Spell): a wall of water as tall as Lio rolls across the whole field, Soaking everything; it always double-casts. *Taught by Teacher Maris.*
+**Flick's Pick:** Riptide Lance → Tidewater → Lore → Frost Comet → Undertow → Off-Key Chorus → Maelstrom → Deep Water → Healing Current → Tidecaller.
 
 ---
 

@@ -35,8 +35,8 @@ generated files by hand: change the drawing in `src/` and rebuild.
 | | `aura.py` | The rank aura circles under his feet |
 | | `power.py` | Rank power: each rank's light over the attacks, under the shots, on the hits |
 | `effects/` | `projectiles.py` | Every projectile and its impact |
-| | `arts.py` | The Light Arts: every Art's effects (swings, novas, auras, the wave...) and the list of what each Art plays |
-| | `summons.py` | What the Arts summon: the Rally Banner, the Ballista Turret, the Clockwork Hound, the Forge Golem |
+| | `arts.py` | The Light Arts: every Art's effects (swings, rifts, auras, the whirlpool, the wave...) and the list of what each Art plays |
+| | `summons.py` | What the Arts summon: the Ballista Turret, the Clockwork Hound, the Forge Golem |
 | `props/` | `dummy.py` | The training dummy |
 | `cast/` | `companions.py` | The companions, on the hero's skeleton and actions |
 | | `npc.py` | Townsfolk on the same skeleton (idle, walk, talk); Wickhaven's people |

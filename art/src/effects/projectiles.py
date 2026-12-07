@@ -391,6 +391,85 @@ def draw_starfall(f, head, u, i):
     f.glow(star({}, at(head, u, 1), 2 if i % 2 == 0 else 1, fade(SILVER[0], 240), '#FFFFFF'))
 
 
+# --- Riptide Lance (Mage I): a spear of sea water ------------------------------------
+def draw_riptide(f, head, u, i):
+    cells = {}
+    tail = at(head, u, -16)
+    for k in (-0.6, 0.6):
+        line(cells, at(head, u, -4, k), at(tail, u, 0, k * 0.5), TIDE[2])
+    line(cells, at(head, u, -4, -0.6), at(tail, u, 3, -0.6), TIDE[1])     # the bright edge
+    tri(cells, head, at(head, u, -5, -2.2), at(head, u, -5, 2.2), TIDE[1])
+    line(cells, head, at(head, u, -4), TIDE[0])
+    # a ring of foam round the shaft behind the head
+    for k in (-2, -1, 1, 2):
+        cells[px(at(head, u, -6 - (i % 2), k))] = TIDE[0] if abs(k) == 1 else TIDE[1]
+    f.piece(cells, TIDE[4])
+    # spray and droplets behind
+    sp = {}
+    for j in range(6):
+        a = -15 - j * 1.6 - (i % 4) * 0.8
+        side = math.sin(j * 2.1 + i) * (1.5 + j * 0.4)
+        sp[px(at(head, u, a, side))] = fade(TIDE[1] if j % 2 else TIDE[2], 230 - j * 30)
+    f.glow(sp)
+
+
+# --- Dawn Shield (Knight II): a spinning shield of light ------------------------------
+def _heater(cells, o, w, h, cols):
+    """A heater shield face-on, w wide (squeezed as it spins edge-on), h tall: rim, field, a sun."""
+    for y in range(-h // 2, h // 2 + 1):
+        t = (y + h / 2) / h                          # 0 at the top, 1 at the point
+        half = w / 2 * (1.0 if t < 0.55 else max(0.0, 1 - (t - 0.55) / 0.45) ** 0.8)
+        for x in range(-int(half + 0.5), int(half + 0.5) + 1):
+            edge = abs(x) >= half - 1 or y == -h // 2
+            cells[px((o[0] + x, o[1] + y))] = cols[3] if edge else cols[1]
+    if w > 3:
+        cells[px((o[0], o[1] - 1))] = cols[0]
+        for q in ((0, -3), (0, 1), (-2, -1), (2, -1)):
+            cells[px((o[0] + q[0] * w / 9, o[1] - 1 + q[1]))] = cols[0]
+
+
+def draw_dawn_shield(f, head, u, i):
+    o = head
+    f.glow(disc({}, o, 11, fade(FLARE[2], 70)))        # its halo
+    w = 14 * max(0.3, abs(math.cos(i * math.pi / 4)))   # spinning: wide, edge-on, wide again
+    cells = {}
+    _heater(cells, o, w, 17, (FLARE[0], FLARE[1], FLARE[2], FLARE[4]))
+    f.piece(cells, None)
+    sp = {}
+    for k in range(3):                                  # motes thrown off the rim
+        a = 2 * math.pi * k / 3 + i * 0.9
+        sp[px((o[0] + 12 * math.cos(a), o[1] + 12 * math.sin(a)))] = FLARE[1]
+    f.glow(sp)
+
+
+# --- Frost Comet (Mage II): a lobbed comet of ice -------------------------------------
+def draw_frost_comet(f, head, u, i):
+    o = head
+    tail = {}                                           # a frosty tail streaming up behind it
+    for j in range(1, 12):
+        wob = math.sin(j * 0.9 + i * 1.4) * j * 0.18
+        for k in (-1, 0, 1):
+            if abs(k) == 1 and j > 7:
+                continue
+            tail[px((o[0] + k * (1.6 - j * 0.1) + wob, o[1] - 3 - j))] = fade(FROST[1] if j < 4 else FROST[2],
+                                                                            230 - j * 18)
+    f.glow(tail)
+    f.glow(disc({}, o, 7, fade(FROST[2], 90)))
+    cells = {}
+    disc(cells, o, 5, FROST[3])
+    disc(cells, (o[0] - 0.6, o[1] - 0.6), 4, FROST[2])
+    disc(cells, (o[0] - 1.4, o[1] - 1.4), 2.2, FROST[1])
+    for k in range(3):                                  # facets catching the light, turning
+        a = i * math.pi / 3 + k * 2.1
+        cells[px((o[0] + 3 * math.cos(a), o[1] + 3 * math.sin(a)))] = FROST[0]
+    f.piece(cells, '#1E4A6A')
+    sp = {}
+    for k in range(4):
+        a = 2 * math.pi * k / 4 + i * 0.7
+        sparkle(sp, (o[0] + 8 * math.cos(a), o[1] + 8 * math.sin(a)), 0 if k % 2 else 1, FROST[0], FROST[1])
+    f.glow(sp)
+
+
 # --- Bellows Bomb (Artificer I): thrown in an arc, the fuse fizzing -----------------
 def draw_bomb(f, head, u, i):
     o = head
@@ -688,6 +767,34 @@ def imp_bomb(f, o, i):
         f.glow({q: fade(c, 255 if i < 6 else 150) for q, c in em.items()})
 
 
+def imp_comet(f, o, i):
+    """Frost Comet lands: a white flash, a ring of frost rolling out, ice shards and spikes thrown up."""
+    n = 9
+    burst(f, o, min(i, 6), 7, FROST, rays=12, reach=18, core=9, ring_at=20)
+    if 1 <= i <= 7:
+        r = 6 + i * 3.5
+        f.glow(ring({}, (o[0], o[1] + 4), r, fade(FROST[1] if i < 4 else FROST[2], 240 - i * 25), squash=0.45,
+                    gap=2 if i > 4 else 0))
+    if 2 <= i <= 8:
+        sh = {}
+        for k in range(10):
+            a = 2 * math.pi * k / 10 + 0.2
+            r = 4 + i * 3
+            q = (o[0] + r * math.cos(a), o[1] + r * 0.6 * math.sin(a) - (i - 2) * 1.2 + (i - 2) ** 2 * 0.25)
+            u = (math.cos(a), 0.6 * math.sin(a))
+            line(sh, q, (q[0] + u[0] * 2.5, q[1] + u[1] * 2.5 - 1), FROST[1] if k % 2 else FROST[0])
+        f.glow({q: fade(c, 255 if i < 7 else 140) for q, c in sh.items()})
+    if 3 <= i <= 8:                         # ice spikes standing round the crater
+        sp = {}
+        for k in range(7):
+            a = 2 * math.pi * k / 7 + 0.4
+            b = (o[0] + 12 * math.cos(a), o[1] + 4 + 12 * 0.45 * math.sin(a))
+            h = (5, 8, 9, 8, 6, 3)[i - 3] - (k % 2) * 2
+            tri(sp, (b[0], b[1] - h), (b[0] - 2, b[1]), (b[0] + 2, b[1]), FROST[2])
+            line(sp, (b[0], b[1] - h), (b[0] - 1, b[1]), FROST[0])
+        f.glow({q: fade(c, 255 if i < 8 else 150) for q, c in sp.items()})
+
+
 def imp_ballista(f, o, i):
     burst(f, o, i, 6, (EMBER[0], STEEL[0], EMBER[1], EMBER[2]), rays=10, reach=10, core=4.5,
           sparkles=((-6, -5), (6, -4)), debris=splinters)
@@ -747,6 +854,7 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('starfall-hit', imp_starfall, 7, size=40),
     Impact('riptide-hit', imp_riptide, 7, size=40),
     Impact('bomb-blast', imp_bomb, 8, size=48),
+    Impact('comet-burst', imp_comet, 9, size=64),
     Impact('ballista-hit', imp_ballista, 6, size=40),
     Impact('slash-hit', imp_slash, 5),
     Impact('smash-hit', imp_smash, 6, size=40),
@@ -776,6 +884,18 @@ PROJECTILES = [
     Projectile('starfall-arrow', 'Starfall arrow', 'Archer Affinity Art (Elves): Starfall Volley',
                draw_starfall, 2, size=40, lead=8, dirs=1, fixed_dir=90.0, speed=14, impact='starfall-hit',
                notes='falls straight down from the sky; every crit spawns another'),
+    Projectile('riptide-lance', 'Riptide Lance', 'Mage Art I', draw_riptide, 4, size=48, lead=9, speed=11,
+               impact='riptide-hit', chain=3,
+               notes='Tide: Soaks what it hits, then leaps from that hit to the nearest enemy not yet hit '
+                     '(within 4 tiles), up to 3 enemies in all'),
+    Projectile('frost-comet', 'Frost Comet', 'Mage Art II', draw_frost_comet, 6, size=40, lead=0, dirs=1, speed=8,
+               impact='comet-burst', arc=2.5,
+               notes='lobbed from the staff: rises about 2.5 tiles and lands on the target; the burst Freezes '
+                     'everything within 2 tiles; the game draws its ground shadow'),
+    Projectile('dawn-shield', 'Dawn Shield', 'Knight Art II', draw_dawn_shield, 8, size=40, lead=0, dirs=1, speed=13,
+               impact='light-hit',
+               notes='thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies '
+                     'back to him; it spins, so it looks the same every way it flies'),
     Projectile('bellows-bomb', 'Bellows Bomb', 'Artificer Art I', draw_bomb, 8, lead=0, dirs=1, speed=7,
                impact='bomb-blast', arc=1.5,
                notes='lobbed: rises about 1.5 tiles and lands on the target; the game draws its ground shadow'),

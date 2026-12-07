@@ -7,39 +7,41 @@
   "attack": "the weapon's own attack, its hit on frame index 4"
  },
  "arts": {
-  "shield-bash": {
-   "title": "Shield Bash",
+  "shield-charge": {
+   "title": "Shield Charge",
    "from": "Knight I",
+   "weapon": "knight",
+   "hero_action": "run_attack",
+   "effects": [
+    "shield-charge"
+   ],
+   "projectiles": [],
+   "summon": null,
+   "notes": "the game slides Lio 3 tiles along the aim over his run attack; enemies in the way are knocked aside and taunted for 3 s (light-hit on each), the first one is stunned for 1 s"
+  },
+  "dawn-shield": {
+   "title": "Dawn Shield",
+   "from": "Knight II",
+   "weapon": "knight",
+   "hero_action": "attack",
+   "effects": [],
+   "projectiles": [
+    "dawn-shield"
+   ],
+   "summon": null,
+   "notes": "thrown from his shield arm on the hit frame: it bounces between up to 4 enemies (taunts and Dazzles each, light-hit), then flies back to him"
+  },
+  "hallowed-ground": {
+   "title": "Hallowed Ground",
+   "from": "Knight III",
    "weapon": "knight",
    "hero_action": "attack",
    "effects": [
-    "shield-bash"
+    "hallowed-ground"
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "the front enemy is stunned 1 s, Dazzled and taunted for 3 s; play light-hit on it"
-  },
-  "iron-oath": {
-   "title": "Iron Oath",
-   "from": "Knight II",
-   "weapon": "knight",
-   "hero_action": "cast",
-   "effects": [
-    "iron-oath"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "on the release frame the challenge ring runs out: every enemy within 3 tiles is taunted for 4 s; the shell loops on Lio while the barrier holds (6 s, or until it breaks), then shatters"
-  },
-  "rally-banner": {
-   "title": "Rally Banner",
-   "from": "Knight III",
-   "weapon": "knight",
-   "hero_action": "cast",
-   "effects": [],
-   "projectiles": [],
-   "summon": "rally-banner",
-   "notes": "the banner is planted 1 tile in front of Lio on the release frame: plant, then wave for 8 s, then fade; its aura ring is 2.5 tiles across, and enemies inside it attack the banner"
+   "notes": "his sword goes into the ground on the hit frame: the circle (2.5 tiles) stays for 8 s; enemies inside are taunted and take Light damage every 0.5 s; Lio inside takes 25% less damage"
   },
   "wickhaven-stand": {
    "title": "Wickhaven Stand",
@@ -51,7 +53,7 @@
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "Lio holds the last cast frame while the dome loops (3 s of total Block), then the end bursts and hits everything within 3 tiles"
+   "notes": "the game lifts Lio into a leap over his cast (frames 0-3) and he lands on the release frame: every enemy within 4 tiles is dragged in to him; he holds the last cast frame while the dome loops (3 s of total Block), then the end bursts and hits everything within 3 tiles"
   },
   "cleave": {
    "title": "Cleave",
@@ -89,17 +91,17 @@
    "summon": null,
    "notes": "after his wind-up (attack frames 0-3) Lio spins for 2 s: he holds his swing frame (index 4) and turns a quarter every attack frame (from his aim, clockwise) while the whirlwind loops round him; he can walk at half speed; everything within 1.5 tiles takes a hit every 0.4 s (smash-hit); then frames 5-7 to finish"
   },
-  "avalanche-swing": {
-   "title": "Avalanche Swing",
+  "avalanche-rift": {
+   "title": "Avalanche Rift",
    "from": "Breaker Affinity (Orcs)",
    "weapon": "heavy",
    "hero_action": "attack",
    "effects": [
-    "avalanche-swing"
+    "avalanche-rift"
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "Freezes everything in the arc; smash-hit on each"
+   "notes": "from the hit frame the rift tears 5 tiles along the aim, a spike every half tile; every enemy on the line is Frozen as its spike bursts up (smash-hit), then the spikes shatter"
   },
   "fox-step": {
    "title": "Fox Step",
@@ -201,41 +203,41 @@
    "summon": null,
    "notes": "the circle opens on the target area; silver arrows fall into it for 3 s, about 5 a second"
   },
-  "mending-rain": {
-   "title": "Mending Rain",
+  "riptide-lance": {
+   "title": "Riptide Lance",
    "from": "Mage I",
    "weapon": "staff",
-   "hero_action": "cast",
-   "effects": [
-    "mending-rain"
+   "hero_action": "attack",
+   "effects": [],
+   "projectiles": [
+    "riptide-lance"
    ],
-   "projectiles": [],
    "summon": null,
-   "notes": "the cloud gathers over Lio on the release frame and follows him for 6 s: heals 2% max HP a second; enemies within 2 tiles are Soaked"
+   "notes": "leaves from the staff; leaps on to 2 more enemies (chain 3), Soaking each"
   },
-  "tide-song": {
-   "title": "Tide Song",
+  "frost-comet": {
+   "title": "Frost Comet",
    "from": "Mage II",
    "weapon": "staff",
-   "hero_action": "cast",
-   "effects": [
-    "tide-song"
+   "hero_action": "attack",
+   "effects": [],
+   "projectiles": [
+    "frost-comet"
    ],
-   "projectiles": [],
    "summon": null,
-   "notes": "a pulse every 2 s for 10 s, centred on Lio as he moves: Soaks everything within 2.5 tiles"
+   "notes": "lobbed from the staff onto the target; the comet-burst Freezes everything within 2 tiles"
   },
-  "frost-nova": {
-   "title": "Frost Nova",
+  "maelstrom": {
+   "title": "Maelstrom",
    "from": "Mage III",
    "weapon": "staff",
    "hero_action": "cast",
    "effects": [
-    "frost-nova"
+    "maelstrom"
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "3 Chill on everything within 2.5 tiles"
+   "notes": "opens on the target area on the release frame for 4 s: pulls enemies within 2.5 tiles to its eye, Tide damage every 0.4 s, Soaks"
   },
   "great-wave": {
    "title": "Great Wave",
@@ -334,11 +336,11 @@
   }
  },
  "effects": {
-  "shield-bash": {
-   "title": "Shield Bash",
+  "shield-charge": {
+   "title": "Shield Charge",
    "sheets": [
-    "arts/shield-bash-back.png",
-    "arts/shield-bash-front.png"
+    "arts/shield-charge-back.png",
+    "arts/shield-charge-front.png"
    ],
    "frame": [
     192,
@@ -358,8 +360,9 @@
    ],
    "place": "hero",
    "plays": "with the hero action, frame for frame",
+   "starts": 0,
    "segments": null,
-   "notes": null
+   "notes": "frame for frame with his run attack; the game slides him and it with him"
   },
   "cleave": {
    "title": "Cleave",
@@ -385,33 +388,7 @@
    ],
    "place": "hero",
    "plays": "with the hero action, frame for frame",
-   "segments": null,
-   "notes": null
-  },
-  "avalanche-swing": {
-   "title": "Avalanche Swing",
-   "sheets": [
-    "arts/avalanche-swing-back.png",
-    "arts/avalanche-swing-front.png"
-   ],
-   "frame": [
-    192,
-    160
-   ],
-   "anchor": [
-    96,
-    104
-   ],
-   "frames": 8,
-   "fps": 12,
-   "rows": [
-    "down",
-    "left",
-    "right",
-    "up"
-   ],
-   "place": "hero",
-   "plays": "with the hero action, frame for frame",
+   "starts": 0,
    "segments": null,
    "notes": null
   },
@@ -439,6 +416,7 @@
    ],
    "place": "hero",
    "plays": "with the hero action, frame for frame",
+   "starts": 0,
    "segments": null,
    "notes": null
   },
@@ -466,43 +444,73 @@
    ],
    "place": "hero",
    "plays": "with the hero action, frame for frame",
+   "starts": 0,
    "segments": null,
    "notes": null
   },
-  "iron-oath": {
-   "title": "Iron Oath",
+  "avalanche-rift": {
+   "title": "Avalanche Rift",
    "sheets": [
-    "arts/iron-oath-back.png",
-    "arts/iron-oath-front.png"
+    "arts/avalanche-rift-back.png",
+    "arts/avalanche-rift-front.png"
    ],
    "frame": [
-    128,
-    112
+    224,
+    224
    ],
    "anchor": [
-    64,
-    84
+    112,
+    120
    ],
-   "frames": 15,
+   "frames": 12,
+   "fps": 12,
+   "rows": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "place": "hero",
+   "plays": "from hero frame 4",
+   "starts": 4,
+   "segments": null,
+   "notes": "from his hit frame, one row per direction: the rift runs 5 tiles along his aim"
+  },
+  "hallowed-ground": {
+   "title": "Hallowed Ground",
+   "sheets": [
+    "arts/hallowed-ground-back.png",
+    "arts/hallowed-ground-front.png"
+   ],
+   "frame": [
+    112,
+    80
+   ],
+   "anchor": [
+    56,
+    50
+   ],
+   "frames": 14,
    "fps": 12,
    "rows": 1,
    "place": "hero",
    "plays": "from hero frame 4",
+   "starts": 4,
    "segments": {
     "start": [
      0,
-     5
+     4
     ],
     "loop": [
-     5,
-     11
+     4,
+     10
     ],
     "end": [
-     11,
-     15
+     10,
+     14
     ]
    },
-   "notes": "the ring is the taunt (3 tiles); loop the shell while the barrier holds, then the end"
+   "notes": "stays where it was cast: loop for the 8 s it lasts, then the end"
   },
   "ground-slam": {
    "title": "Ground Slam",
@@ -523,6 +531,7 @@
    "rows": 1,
    "place": "hero",
    "plays": "from hero frame 4",
+   "starts": 4,
    "segments": null,
    "notes": null
   },
@@ -545,6 +554,7 @@
    "rows": 1,
    "place": "hero",
    "plays": "from hero frame 4",
+   "starts": 4,
    "segments": {
     "loop": [
      0,
@@ -572,6 +582,7 @@
    "rows": 1,
    "place": "hero",
    "plays": "from hero frame 4",
+   "starts": 4,
    "segments": {
     "start": [
      0,
@@ -583,85 +594,6 @@
     ]
    },
    "notes": "the loop stays on him for the 6 s of the rush"
-  },
-  "frost-nova": {
-   "title": "Frost Nova",
-   "sheets": [
-    "arts/frost-nova-back.png",
-    "arts/frost-nova-front.png"
-   ],
-   "frame": [
-    144,
-    104
-   ],
-   "anchor": [
-    72,
-    68
-   ],
-   "frames": 10,
-   "fps": 12,
-   "rows": 1,
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "segments": null,
-   "notes": null
-  },
-  "mending-rain": {
-   "title": "Mending Rain",
-   "sheets": [
-    "arts/mending-rain-back.png",
-    "arts/mending-rain-front.png"
-   ],
-   "frame": [
-    112,
-    136
-   ],
-   "anchor": [
-    56,
-    112
-   ],
-   "frames": 14,
-   "fps": 12,
-   "rows": 1,
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "segments": {
-    "start": [
-     0,
-     4
-    ],
-    "loop": [
-     4,
-     10
-    ],
-    "end": [
-     10,
-     14
-    ]
-   },
-   "notes": "the cloud follows him: loop for the 6 s of rain, then the end"
-  },
-  "tide-song": {
-   "title": "Tide Song",
-   "sheets": [
-    "arts/tide-song-back.png",
-    "arts/tide-song-front.png"
-   ],
-   "frame": [
-    144,
-    96
-   ],
-   "anchor": [
-    72,
-    66
-   ],
-   "frames": 10,
-   "fps": 12,
-   "rows": 1,
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "segments": null,
-   "notes": "one pulse: play it every 2 s for the 10 s the song lasts"
   },
   "wickhaven-stand": {
    "title": "Wickhaven Stand",
@@ -682,6 +614,7 @@
    "rows": 1,
    "place": "hero",
    "plays": "from hero frame 4",
+   "starts": 4,
    "segments": {
     "start": [
      0,
@@ -696,7 +629,7 @@
      15
     ]
    },
-   "notes": "loop for the 3 s of Block, then play the end"
+   "notes": "starts as he lands from his leap: loop for the 3 s of Block, then play the end"
   },
   "beacon": {
    "title": "Beacon",
@@ -717,6 +650,7 @@
    "rows": 1,
    "place": "hero",
    "plays": "from hero frame 4",
+   "starts": 4,
    "segments": {
     "start": [
      0,
@@ -747,6 +681,7 @@
    "rows": 1,
    "place": "target-ground",
    "plays": null,
+   "starts": null,
    "segments": {
     "loop": [
      0,
@@ -773,6 +708,7 @@
    "rows": 1,
    "place": "target-ground",
    "plays": null,
+   "starts": null,
    "segments": {
     "start": [
      0,
@@ -789,6 +725,41 @@
    },
    "notes": "on the ground where the Venom Arrow hit: loop for 4 s, then the end"
   },
+  "maelstrom": {
+   "title": "Maelstrom",
+   "sheets": [
+    "arts/maelstrom.png"
+   ],
+   "frame": [
+    96,
+    64
+   ],
+   "anchor": [
+    48,
+    36
+   ],
+   "frames": 12,
+   "fps": 12,
+   "rows": 1,
+   "place": "target-ground",
+   "plays": null,
+   "starts": null,
+   "segments": {
+    "start": [
+     0,
+     3
+    ],
+    "loop": [
+     3,
+     9
+    ],
+    "end": [
+     9,
+     12
+    ]
+   },
+   "notes": "on the ground where he aims: loop for 4 s, then the end"
+  },
   "great-wave": {
    "title": "Great Wave",
    "sheets": [
@@ -796,11 +767,11 @@
    ],
    "frame": [
     176,
-    176
+    196
    ],
    "anchor": [
     88,
-    88
+    116
    ],
    "frames": 6,
    "fps": 12,
@@ -812,13 +783,14 @@
    ],
    "place": "moving",
    "plays": null,
+   "starts": null,
    "segments": {
     "loop": [
      0,
      6
     ]
    },
-   "notes": "a wall of water: the game moves it from behind Lio across the whole field along his aim (about 8 tiles/s); one row per direction it rolls"
+   "notes": "a wall of water: the game moves it from behind Lio across the whole field along his aim (about 8 tiles/s); one row per direction it rolls; its anchor is the middle of its foot"
   },
   "rend-flurry": {
    "title": "Rend Flurry",
@@ -838,6 +810,7 @@
    "rows": 1,
    "place": "target",
    "plays": null,
+   "starts": null,
    "segments": null,
    "notes": "over the target: six cuts, two frames each"
   },
@@ -864,39 +837,6 @@
   }
  },
  "summons": {
-  "rally-banner": {
-   "title": "Rally Banner",
-   "sheet": "../summons/rally-banner.png",
-   "frame": [
-    48,
-    80
-   ],
-   "anchor": [
-    24,
-    72
-   ],
-   "directions": [
-    "down"
-   ],
-   "fps": 8,
-   "actions": [
-    {
-     "action": "plant",
-     "frames": 6,
-     "first_row": 0
-    },
-    {
-     "action": "wave",
-     "frames": 6,
-     "first_row": 1
-    },
-    {
-     "action": "fade",
-     "frames": 6,
-     "first_row": 2
-    }
-   ]
-  },
   "ballista-turret": {
    "title": "Ballista Turret",
    "sheet": "../summons/ballista-turret.png",
