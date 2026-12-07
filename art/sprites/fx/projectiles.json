@@ -208,15 +208,15 @@
    "used_by": "Mage Art I",
    "sheet": "projectiles/riptide-lance.png",
    "frame": [
-    48,
-    48
+    88,
+    88
    ],
    "frames": 4,
    "fps": 12,
    "rows": 16,
    "fixed_dir": null,
-   "lead": 9,
-   "speed": 11,
+   "lead": 24,
+   "speed": 12,
    "pierce": false,
    "chain": 3,
    "lob_height_tiles": null,
@@ -228,20 +228,20 @@
    "used_by": "Mage Art II",
    "sheet": "projectiles/frost-comet.png",
    "frame": [
-    40,
-    40
+    112,
+    112
    ],
    "frames": 6,
    "fps": 12,
    "rows": 1,
-   "fixed_dir": null,
-   "lead": 0,
-   "speed": 8,
+   "fixed_dir": 66.0,
+   "lead": 30,
+   "speed": 13,
    "pierce": false,
    "chain": null,
-   "lob_height_tiles": 2.5,
+   "lob_height_tiles": null,
    "impact": "comet-burst",
-   "notes": "lobbed from the staff: rises about 2.5 tiles and lands on the target; the burst Freezes everything within 2 tiles; the game draws its ground shadow"
+   "notes": "falls out of the sky onto the target: it starts about 10 tiles up and comes down at 66 degrees (down and to the right) while the comet-mark tightens on the ground; the comet-burst plays on the ground point and Freezes everything within 2 tiles"
   },
   "dawn-shield": {
    "title": "Dawn Shield",
@@ -409,10 +409,10 @@
   "riptide-hit": {
    "sheet": "impacts/riptide-hit.png",
    "frame": [
-    40,
-    40
+    64,
+    64
    ],
-   "frames": 7,
+   "frames": 9,
    "fps": 14
   },
   "bomb-blast": {
@@ -427,10 +427,10 @@
   "comet-burst": {
    "sheet": "impacts/comet-burst.png",
    "frame": [
-    64,
-    64
+    80,
+    80
    ],
-   "frames": 9,
+   "frames": 12,
    "fps": 14
   },
   "ballista-hit": {

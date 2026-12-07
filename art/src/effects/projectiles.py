@@ -391,26 +391,59 @@ def draw_starfall(f, head, u, i):
     f.glow(star({}, at(head, u, 1), 2 if i % 2 == 0 else 1, fade(SILVER[0], 240), '#FFFFFF'))
 
 
-# --- Riptide Lance (Mage I): a spear of sea water ------------------------------------
+def _hash(a, b, c=0):
+    """A fixed pseudo-random value in [0, 1) (spray, breaking edges)."""
+    return ((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) % 1000 / 1000
+
+
+# --- Riptide Lance (Mage I): a spear of sea water, two currents twisting round it ---------
 def draw_riptide(f, head, u, i):
-    cells = {}
-    tail = at(head, u, -16)
-    for k in (-0.6, 0.6):
-        line(cells, at(head, u, -4, k), at(tail, u, 0, k * 0.5), TIDE[2])
-    line(cells, at(head, u, -4, -0.6), at(tail, u, 3, -0.6), TIDE[1])     # the bright edge
-    tri(cells, head, at(head, u, -5, -2.2), at(head, u, -5, 2.2), TIDE[1])
-    line(cells, head, at(head, u, -4), TIDE[0])
-    # a ring of foam round the shaft behind the head
-    for k in (-2, -1, 1, 2):
-        cells[px(at(head, u, -6 - (i % 2), k))] = TIDE[0] if abs(k) == 1 else TIDE[1]
-    f.piece(cells, TIDE[4])
-    # spray and droplets behind
-    sp = {}
-    for j in range(6):
-        a = -15 - j * 1.6 - (i % 4) * 0.8
-        side = math.sin(j * 2.1 + i) * (1.5 + j * 0.4)
-        sp[px(at(head, u, a, side))] = fade(TIDE[1] if j % 2 else TIDE[2], 230 - j * 30)
+    L = 42                                              # head to tail
+    ph = i * math.pi / 2                                # the currents turn a quarter a frame
+    wake = {}                                           # a V of white water spreading behind it, like a bow wave
+    for side in (-1, 1):
+        for j in range(26):
+            s_ = 12 + j * 1.1
+            k = side * (4.5 + j * 0.42) + math.sin(j * 0.8 - ph) * 0.6
+            if (j + i) % 4 != 3:
+                wake[px(at(head, u, -s_, k))] = fade(TIDE[0] if j < 9 else TIDE[1], 235 - j * 8)
+    f.glow(wake)
+
+    def width(s):                                       # the shaft: thick behind the head, thin at the tail
+        return (4.4 * (1 - s / L) ** 0.6 + 0.8) * (1 + 0.22 * math.sin(s * 0.55 - ph * 2))
+    body = {}
+    for j in range(10, L * 2):                          # a stream of water, surging as it flies
+        s_ = j / 2
+        w = width(s_)
+        for kk in range(-int(w * 2), int(w * 2) + 1):
+            k = kk / 2
+            if s_ > L - 8 and _hash(round(s_), kk, i) > 0.55:
+                continue                                # the tail breaking up into drops
+            col = TIDE[1] if -w * 0.5 < k < w * 0.1 else TIDE[3] if k > w * 0.55 else TIDE[2]
+            body[px(at(head, u, -s_, k))] = col
+    f.piece(body, TIDE[4])
+    cur = {}                                            # two currents twisting round it, catching the light
+    for j in range(16, L * 2 - 10):
+        s_ = j / 2
+        for m in (0, 1):
+            a_ = s_ * 0.6 - ph + m * math.pi
+            if math.cos(a_) > 0.1:
+                cur[px(at(head, u, -s_, width(s_) * 0.95 * math.sin(a_)))] = TIDE[0]
+    f.glow(cur)
+    tip = {}                                            # the spearhead: white water, barbed like a crest
+    tri(tip, head, at(head, u, -11, -5.5), at(head, u, -11, 5.5), TIDE[1])
+    tri(tip, at(head, u, -1), at(head, u, -9, -3), at(head, u, -9, 3), TIDE[0])
+    for side in (-1, 1):                                # barbs curling back like little waves
+        line(tip, at(head, u, -10, side * 5.5), at(head, u, -14, side * 7), TIDE[1])
+        line(tip, at(head, u, -14, side * 7), at(head, u, -13, side * 5), TIDE[0])
+    f.piece(tip, TIDE[4])
+    sp = {}                                             # spray thrown off the tail, droplets falling away
+    for j in range(10):
+        a = -L - 1 - j * 1.8 - (i % 2) * 0.9
+        side = math.sin(j * 2.3 + i * 1.7) * (2 + j * 0.45)
+        sp[px(at(head, u, a, side))] = fade(TIDE[0] if j % 3 == 0 else TIDE[1], 240 - j * 20)
     f.glow(sp)
+    f.glow(sparkle({}, at(head, u, 1), 1, '#FFFFFF', TIDE[1]))
 
 
 # --- Dawn Shield (Knight II): a spinning shield of light ------------------------------
@@ -442,32 +475,48 @@ def draw_dawn_shield(f, head, u, i):
     f.glow(sp)
 
 
-# --- Frost Comet (Mage II): a lobbed comet of ice -------------------------------------
+# --- Frost Comet (Mage II): a comet of ice falling out of the sky --------------------------
+COMET_DEG = 66.0                                        # it comes down steeply from up and to the left
+ICE_INK = '#1E4A6A'
+
+
 def draw_frost_comet(f, head, u, i):
-    o = head
-    tail = {}                                           # a frosty tail streaming up behind it
-    for j in range(1, 12):
-        wob = math.sin(j * 0.9 + i * 1.4) * j * 0.18
-        for k in (-1, 0, 1):
-            if abs(k) == 1 and j > 7:
-                continue
-            tail[px((o[0] + k * (1.6 - j * 0.1) + wob, o[1] - 3 - j))] = fade(FROST[1] if j < 4 else FROST[2],
-                                                                            230 - j * 18)
+    o = at(head, u, -5)                                 # the core, just behind its leading edge
+    tail = {}                                           # a long tail of frost streaming back up the sky
+    tail = {}                                           # a long, straight tail of frost streaming back up the sky
+    for j in range(2, 46):
+        w = max(0.0, 8.5 * (1 - j / 46) ** 0.75)
+        for kk in range(-int(w * 2), int(w * 2) + 1):
+            k = kk / 2
+            r = abs(k) / max(0.5, w)
+            streak = (kk + j // 4 + i) % 6 == 0 and j > 6
+            col = FROST[0] if r < 0.3 and j < 22 else FROST[1] if r < 0.6 or streak else FROST[2]
+            al = 255 if j < 18 else 255 * (46 - j) / 28
+            tail[px(at(o, u, -j, k))] = fade(col, al * (1 if r < 0.75 else 0.75))
     f.glow(tail)
-    f.glow(disc({}, o, 7, fade(FROST[2], 90)))
-    cells = {}
-    disc(cells, o, 5, FROST[3])
-    disc(cells, (o[0] - 0.6, o[1] - 0.6), 4, FROST[2])
-    disc(cells, (o[0] - 1.4, o[1] - 1.4), 2.2, FROST[1])
-    for k in range(3):                                  # facets catching the light, turning
-        a = i * math.pi / 3 + k * 2.1
-        cells[px((o[0] + 3 * math.cos(a), o[1] + 3 * math.sin(a)))] = FROST[0]
-    f.piece(cells, '#1E4A6A')
-    sp = {}
-    for k in range(4):
-        a = 2 * math.pi * k / 4 + i * 0.7
-        sparkle(sp, (o[0] + 8 * math.cos(a), o[1] + 8 * math.sin(a)), 0 if k % 2 else 1, FROST[0], FROST[1])
-    f.glow(sp)
+    sh = {}                                             # ice chips shed along the tail
+    for k in range(6):
+        d = 10 + ((k * 7 + i * 5) % 34)
+        q = at(o, u, -d, (k % 3 - 1) * 8 + math.sin(k + i) * 1.5)
+        sh[px(q)] = FROST[0]
+        if k % 2:
+            sh[px((q[0] + 1, q[1]))] = FROST[2]
+    f.glow(sh)
+    f.glow(ring({}, o, 11, fade(FROST[2], 200), gap=1, phase=i * 0.3))   # its cold glitter
+    core = {}
+    disc(core, o, 8, FROST[3])
+    disc(core, (o[0] - 0.8, o[1] - 0.8), 6.6, FROST[2])
+    disc(core, (o[0] - 2, o[1] - 2), 3.6, FROST[1])
+    for k in range(5):                                  # crystal points jutting out, turning as it tumbles
+        a = i * math.pi / 3 + k * 2 * math.pi / 5
+        b = (o[0] + 6.5 * math.cos(a), o[1] + 6.5 * math.sin(a))
+        tri(core, (o[0] + 11.5 * math.cos(a), o[1] + 11.5 * math.sin(a)),
+            (b[0] - 2 * math.sin(a), b[1] + 2 * math.cos(a)), (b[0] + 2 * math.sin(a), b[1] - 2 * math.cos(a)),
+            FROST[1] if k % 2 else FROST[2])
+    core[px((o[0] - 2, o[1] - 2))] = FROST[0]
+    core[px((o[0] - 1, o[1] - 3))] = FROST[0]
+    f.piece(core, ICE_INK)
+    f.glow(sparkle({}, at(o, u, 9), 2 if i % 2 else 1, '#FFFFFF', FROST[1]))
 
 
 # --- Bellows Bomb (Artificer I): thrown in an arc, the fuse fizzing -----------------
@@ -712,25 +761,34 @@ def imp_starfall(f, o, i):
 
 
 def imp_riptide(f, o, i):
-    """A splash crown on a flat ring, droplets raining back."""
-    n = 7
-    cells = {}
+    """Riptide Lance hits: a burst of white water, a whirl of current round the target, a crown of
+    spray thrown out and raining back."""
+    n = 9
     if i == 0:
-        disc(cells, o, 2.5, TIDE[1])
-        cells[px(o)] = TIDE[0]
-    else:
-        ring(cells, (o[0], o[1] + 2), 2 + i * 1.6, TIDE[2] if i < 4 else TIDE[3], squash=0.45,
-             gap=2 if i >= 5 else 0)
-        if i <= 4:
-            for k, ang in enumerate((-160, -125, -90, -55, -20)):
-                a = math.radians(ang)
-                h = [0, 3, 6, 7, 5][i]
-                q = (o[0] + (2 + i) * math.cos(a), o[1] + h * math.sin(a))
-                disc(cells, q, 0.8, TIDE[1] if k % 2 else TIDE[0])
-        else:
-            for dx, dy in ((-6, -2), (5, -1), (-3, 0), (3, -3)):
-                cells[(px(o)[0] + dx, px(o)[1] + dy + (i - 5) * 2)] = TIDE[2]
-    f.glow({q: fade(c, 255 if i < n - 1 else 140) for q, c in cells.items()})
+        f.glow(disc(disc({}, o, 5, TIDE[1]), o, 3, TIDE[0]))
+        return
+    wh = {}                                             # the whirl round the target, turning
+    if i <= 7:
+        r = 9 + i * 2
+        for k in range(36):
+            a = 2 * math.pi * k / 30 + i * 0.7
+            if (k + i) % 6 < 4:
+                wh[px((o[0] + r * math.cos(a), o[1] + 4 + r * 0.42 * math.sin(a)))] = TIDE[1] if k % 2 else TIDE[2]
+        f.glow({q: fade(c, 255 if i < 6 else 150) for q, c in wh.items()})
+    if i <= 3:                                          # the burst of white water
+        bl = {}
+        r = (0, 8, 11, 9)[i]
+        disc(bl, o, r, TIDE[2])
+        disc(bl, (o[0] - 1, o[1] - 1), r - 2, TIDE[1])
+        disc(bl, (o[0] - 1.5, o[1] - 1.5), max(1, r - 4.5), TIDE[0])
+        f.piece(bl, TIDE[4]) if i < 3 else f.glow({q: fade(c, 170) for q, c in bl.items()})
+    cr = {}                                             # the crown: blobs thrown up and out, falling back
+    for k in range(9):
+        a = math.radians(-170 + k * 20)
+        r = 6 + i * 2.8
+        q = (o[0] + r * math.cos(a), o[1] + r * 0.9 * math.sin(a) + i * i * 0.4)
+        disc(cr, q, max(0.8, 2.4 - i * 0.18), TIDE[0] if k % 2 else TIDE[1])
+    f.glow({q: fade(c, 255 if i < 7 else 140) for q, c in cr.items()})
 
 
 def imp_bomb(f, o, i):
@@ -767,32 +825,65 @@ def imp_bomb(f, o, i):
         f.glow({q: fade(c, 255 if i < 6 else 150) for q, c in em.items()})
 
 
+def _crystal(cells, b, h, w, lean, cols):
+    """An ice crystal standing on b: a long six-sided prism with a pointed top, leaning by `lean`."""
+    top = (b[0] + lean * h, b[1] - h)
+    for y in range(int(h) + 1):
+        t = y / max(1, h)
+        x0 = b[0] + lean * y
+        half = w if t < 0.7 else w * (1 - t) / 0.3
+        for x in range(-int(half + 0.5), int(half + 0.5) + 1):
+            cells[px((x0 + x, b[1] - y))] = cols[2] if x > half * 0.3 else cols[1] if x > -half * 0.4 else cols[0]
+    cells[px(top)] = cols[0]
+
+
 def imp_comet(f, o, i):
-    """Frost Comet lands: a white flash, a ring of frost rolling out, ice shards and spikes thrown up."""
-    n = 9
-    burst(f, o, min(i, 6), 7, FROST, rays=12, reach=18, core=9, ring_at=20)
-    if 1 <= i <= 7:
-        r = 6 + i * 3.5
-        f.glow(ring({}, (o[0], o[1] + 4), r, fade(FROST[1] if i < 4 else FROST[2], 240 - i * 25), squash=0.45,
-                    gap=2 if i > 4 else 0))
-    if 2 <= i <= 8:
+    """Frost Comet lands and shatters: a white flash, a frost ring rolling out over the ground, a
+    cluster of ice crystals bursting up, cracking, then flying apart in shards, cold mist left."""
+    n = 12
+    g = (o[0], o[1] + 10)                               # the ground under the hit
+    if i <= 2:                                          # the flash
+        fl = {}
+        r = (7, 13, 10)[i]
+        disc(fl, o, r, fade(FROST[1], 230))
+        disc(fl, o, r * 0.6, FROST[0])
+        f.glow(fl)
+    if 1 <= i <= 10:                                    # the frost ring on the ground, and the frosted crater
+        r = min(30, 8 + i * 4)
+        f.glow(disc({}, g, min(16, 6 + i * 2), fade(FROST[2], 110 if i < 8 else 60), squash=0.45))
+        f.glow(ring({}, g, r, fade(FROST[1] if i < 6 else FROST[2], 250 - i * 18), squash=0.45,
+                    gap=2 if i > 6 else 0))
+    spikes = ((-12, 0, 13, -0.35), (-5, -3, 22, -0.12), (3, -2, 26, 0.08), (11, 0, 17, 0.3),
+              (-8, 4, 11, -0.25), (7, 4, 14, 0.2), (0, 5, 9, 0.0))
+    if 2 <= i <= 7:                                     # the crystals burst up, then crack
+        cr = {}
+        grow = min(1.0, (i - 1) / 3)
+        for dx, dy, h, lean in spikes:
+            _crystal(cr, (g[0] + dx, g[1] + dy - 6), h * grow, 2.6 if h > 15 else 2.0, lean,
+                     (FROST[0], FROST[1], FROST[2]))
+        if i >= 6:                                      # cracks of light running through them
+            for dx, dy, h, lean in spikes:
+                for y in range(2, int(h) - 2, 3):
+                    cr[px((g[0] + dx + lean * y + (1 if y % 2 else -1), g[1] + dy - 6 - y))] = '#FFFFFF'
+        f.piece(cr, ICE_INK)
+    if i >= 8:                                          # shattered: shards fly out and fall, tumbling
+        t = i - 7
         sh = {}
-        for k in range(10):
-            a = 2 * math.pi * k / 10 + 0.2
-            r = 4 + i * 3
-            q = (o[0] + r * math.cos(a), o[1] + r * 0.6 * math.sin(a) - (i - 2) * 1.2 + (i - 2) ** 2 * 0.25)
-            u = (math.cos(a), 0.6 * math.sin(a))
-            line(sh, q, (q[0] + u[0] * 2.5, q[1] + u[1] * 2.5 - 1), FROST[1] if k % 2 else FROST[0])
-        f.glow({q: fade(c, 255 if i < 7 else 140) for q, c in sh.items()})
-    if 3 <= i <= 8:                         # ice spikes standing round the crater
-        sp = {}
-        for k in range(7):
-            a = 2 * math.pi * k / 7 + 0.4
-            b = (o[0] + 12 * math.cos(a), o[1] + 4 + 12 * 0.45 * math.sin(a))
-            h = (5, 8, 9, 8, 6, 3)[i - 3] - (k % 2) * 2
-            tri(sp, (b[0], b[1] - h), (b[0] - 2, b[1]), (b[0] + 2, b[1]), FROST[2])
-            line(sp, (b[0], b[1] - h), (b[0] - 1, b[1]), FROST[0])
-        f.glow({q: fade(c, 255 if i < 8 else 150) for q, c in sp.items()})
+        for k, (dx, dy, h, lean) in enumerate(spikes):
+            for m in range(4):
+                a = math.radians(-90 + (dx * 4) + (m - 1.5) * 32)
+                y0 = h * (m + 0.5) / 4
+                q = (g[0] + dx + lean * y0 + math.cos(a) * t * 4.5,
+                     g[1] + dy - 6 - y0 + math.sin(a) * t * 3.5 + t * t * 1.1)
+                spin = [(1, 0), (1, 1), (0, 1), (-1, 1)][(t + k + m) % 4]
+                sh[px(q)] = FROST[0] if m % 2 else FROST[1]
+                sh[px((q[0] + spin[0], q[1] + spin[1]))] = FROST[2]
+        f.glow({q: fade(c, 255 if i < 11 else 150) for q, c in sh.items()})
+        mi = {}                                         # cold mist where they stood
+        for k in range(6):
+            q = (g[0] - 15 + k * 6, g[1] - 3 - t * 1.2 + (k % 2) * 2)
+            disc(mi, q, 3 + t * 0.4, fade(FROST[1], max(0, 150 - t * 30)))
+        f.glow(mi)
 
 
 def imp_ballista(f, o, i):
@@ -852,9 +943,9 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('venom-hit', imp_venom, 7, size=40),
     Impact('arrow-stuck', imp_stuck, 8, fps=10),
     Impact('starfall-hit', imp_starfall, 7, size=40),
-    Impact('riptide-hit', imp_riptide, 7, size=40),
+    Impact('riptide-hit', imp_riptide, 9, size=64),
     Impact('bomb-blast', imp_bomb, 8, size=48),
-    Impact('comet-burst', imp_comet, 9, size=64),
+    Impact('comet-burst', imp_comet, 12, size=80),
     Impact('ballista-hit', imp_ballista, 6, size=40),
     Impact('slash-hit', imp_slash, 5),
     Impact('smash-hit', imp_smash, 6, size=40),
@@ -884,14 +975,15 @@ PROJECTILES = [
     Projectile('starfall-arrow', 'Starfall arrow', 'Archer Affinity Art (Elves): Starfall Volley',
                draw_starfall, 2, size=40, lead=8, dirs=1, fixed_dir=90.0, speed=14, impact='starfall-hit',
                notes='falls straight down from the sky; every crit spawns another'),
-    Projectile('riptide-lance', 'Riptide Lance', 'Mage Art I', draw_riptide, 4, size=48, lead=9, speed=11,
+    Projectile('riptide-lance', 'Riptide Lance', 'Mage Art I', draw_riptide, 4, size=88, lead=24, speed=12,
                impact='riptide-hit', chain=3,
                notes='Tide: Soaks what it hits, then leaps from that hit to the nearest enemy not yet hit '
                      '(within 4 tiles), up to 3 enemies in all'),
-    Projectile('frost-comet', 'Frost Comet', 'Mage Art II', draw_frost_comet, 6, size=40, lead=0, dirs=1, speed=8,
-               impact='comet-burst', arc=2.5,
-               notes='lobbed from the staff: rises about 2.5 tiles and lands on the target; the burst Freezes '
-                     'everything within 2 tiles; the game draws its ground shadow'),
+    Projectile('frost-comet', 'Frost Comet', 'Mage Art II', draw_frost_comet, 6, size=112, lead=30, dirs=1,
+               fixed_dir=COMET_DEG, speed=13, impact='comet-burst',
+               notes='falls out of the sky onto the target: it starts about 10 tiles up and comes down at '
+                     f'{COMET_DEG:.0f} degrees (down and to the right) while the comet-mark tightens on the ground; '
+                     'the comet-burst plays on the ground point and Freezes everything within 2 tiles'),
     Projectile('dawn-shield', 'Dawn Shield', 'Knight Art II', draw_dawn_shield, 8, size=40, lead=0, dirs=1, speed=13,
                impact='light-hit',
                notes='thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies '

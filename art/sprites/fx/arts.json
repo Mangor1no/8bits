@@ -213,19 +213,21 @@
     "riptide-lance"
    ],
    "summon": null,
-   "notes": "leaves from the staff; leaps on to 2 more enemies (chain 3), Soaking each"
+   "notes": "leaves from the staff; from each hit it leaps on to the next enemy (chain 3): a new lance from the hit point, Soaking each"
   },
   "frost-comet": {
    "title": "Frost Comet",
    "from": "Mage II",
    "weapon": "staff",
-   "hero_action": "attack",
-   "effects": [],
+   "hero_action": "cast",
+   "effects": [
+    "comet-mark"
+   ],
    "projectiles": [
     "frost-comet"
    ],
    "summon": null,
-   "notes": "lobbed from the staff onto the target; the comet-burst Freezes everything within 2 tiles"
+   "notes": "on the release frame the comet appears high above the target and falls (frost-comet's fixed_dir) while comet-mark tightens on the ground under it; it shatters in the comet-burst (on the ground point), Freezing everything within 2 tiles"
   },
   "maelstrom": {
    "title": "Maelstrom",
@@ -724,6 +726,28 @@
     ]
    },
    "notes": "on the ground where the Venom Arrow hit: loop for 4 s, then the end"
+  },
+  "comet-mark": {
+   "title": "Frost Comet mark",
+   "sheets": [
+    "arts/comet-mark.png"
+   ],
+   "frame": [
+    64,
+    32
+   ],
+   "anchor": [
+    32,
+    16
+   ],
+   "frames": 8,
+   "fps": 12,
+   "rows": 1,
+   "place": "target-ground",
+   "plays": null,
+   "starts": null,
+   "segments": null,
+   "notes": "on the ground where the comet will land, played once over its fall"
   },
   "maelstrom": {
    "title": "Maelstrom",

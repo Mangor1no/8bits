@@ -309,18 +309,30 @@ def art_scene(a):
             sc.hit(4 + k * 2, None, (dx, top + 28), dmg)
     # shots
     sp = spawn_points(w)['attack']['right'] if w and w.stance in (armory.BOW, armory.XBOW, armory.STAFF) else None
-    if a.name in ('piercing-shot', 'venom-arrow', 'bellows-bomb', 'volley', 'riptide-lance', 'frost-comet'):
+    if a.name in ('piercing-shot', 'venom-arrow', 'bellows-bomb', 'volley', 'riptide-lance'):
         pr = projectiles.BY_NAME[a.projectiles[0]]
         x0, y0 = HX - AX + sp['x'], top + sp['y']         # from the weapon, like his shots
         angles = [-30, -15, 0, 15, 30] if a.name == 'volley' else [0]
         for deg in angles:
             th = _fly(sc, pr, sp['frame'], x0, y0, deg, (dx, y0), arc=pr.arc)
             if th is not None:
-                at_ = (dx, GROUND - 8) if a.name == 'frost-comet' else (dx - 4, y0)
-                sc.hit(th, projectiles.IMPACTS[pr.impact], at_, dmg)
+                sc.hit(th, projectiles.IMPACTS[pr.impact], (dx - 4, y0), dmg)
+                if a.name == 'riptide-lance':            # it leaps on from the hit to the next enemy
+                    _fly(sc, pr, th + 1, dx + 4, y0, -35, (SCENE[0] + 200, -200))
                 if a.name == 'venom-arrow':              # the cloud opens under the target
                     cloud = arts.BY_NAME['venom-cloud']
                     _effect_at(sc, cloud, _segments(cloud, 2), th, dx, GROUND)
+    if a.name == 'frost-comet':                          # out of the sky onto the dummy, then it shatters
+        pr = projectiles.BY_NAME['frost-comet']
+        u = vec(pr.fixed_dir)
+        land = (dx, GROUND - 2)
+        fall = 150
+        th = _fly(sc, pr, 5, land[0] - u[0] * fall, land[1] - u[1] * fall, pr.fixed_dir, land)
+        if th is not None:
+            mark = arts.BY_NAME['comet-mark']
+            steps = th - 5
+            _effect_at(sc, mark, [min(7, k * 8 // max(1, steps)) for k in range(steps)], 5, dx, GROUND)
+            sc.hit(th, projectiles.IMPACTS['comet-burst'], (dx, GROUND - 10), dmg)
     if a.name == 'pack-hunt':
         pr = projectiles.BY_NAME['spirit-fox']
         for k in range(3):

@@ -18,8 +18,8 @@ import math
 
 from PIL import Image, ImageOps
 
-from effects.projectiles import (Frame, rgba, fade, vec, at, px, line, tri, disc, sparkle, star, burst,
-                                 STEEL, SILVER, FLARE, VENOM)
+from effects.projectiles import (Frame, rgba, fade, vec, at, px, line, tri, disc, ring, sparkle, star, burst,
+                                 STEEL, SILVER, FLARE, FROST, VENOM)
 
 DIRS = ['down', 'left', 'right', 'up']
 FACE = {'down': 90.0, 'right': 0.0, 'up': 270.0, 'left': 180.0}
@@ -706,6 +706,22 @@ def draw_avalanche_rift(back, front, o, i, view):
 # ---------------------------------------------------------------------------
 # The Mage
 # ---------------------------------------------------------------------------
+def draw_comet_mark(back, front, o, i, view):
+    """Frost Comet, while it falls: its shadow on the ground growing and a ring of frost closing in on
+    the spot, so enemies can see it coming. Played once over the fall (the game stretches it)."""
+    t = i / 7
+    front.glow(disc({}, o, 3 + 13 * t, fade('#123A54', 60 + 70 * t), squash=0.45))
+    r = 26 - 14 * t
+    front.glow(ring({}, o, r, fade(FROST[1] if i % 2 else FROST[2], 180 + 60 * t), squash=0.45, gap=1,
+                    phase=i * 0.2))
+    ch = {}
+    for k in range(4):                                  # four ticks pointing in at the spot
+        a = math.pi / 4 + k * math.pi / 2
+        q = (o[0] + (r + 3) * math.cos(a), o[1] + (r + 3) * 0.45 * math.sin(a))
+        line(ch, q, (o[0] + (r - 2) * math.cos(a), o[1] + (r - 2) * 0.45 * math.sin(a)), FROST[0])
+    front.glow(ch)
+
+
 DEEP = '#123A44'
 
 
@@ -752,61 +768,162 @@ def _nz(x, y, z=0):
     return ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) % 1000 / 1000
 
 
+WAVE_H = 42                                             # the crest, in pixels above the ground (Lio is 46)
+WAVE = ('#FFFFFF', '#B8F0F4', '#5CC6DC', '#2C8AB4', '#1A5684')   # foam, light, mid, deep, the hollow
+WAVE_INK = '#0E2E4E'
+
+
+def _wave_profile(i):
+    """The wave's side profile for frame i, in (a along its travel, z up): a long swell behind, the crest,
+    a lip curling over a hollow and down to the foot in front. Returns {(a, z): colour} for the water,
+    {(a, z): colour} for the hollow (the inside of the tube), and the top of each column."""
+    from PIL import ImageDraw
+    H = WAVE_H
+    lean = 1.2 * math.sin(i * math.pi / 3)            # the lip reaching forward and drawing back
+    pts = [(-38.0, 0.0)]
+    for k in range(1, 20):                             # the swell, rising smoothly to the crest
+        t = k / 19
+        pts.append((-38 + 38 * t, H * (0.5 - 0.5 * math.cos(math.pi * t)) ** 1.15))
+    lip = [(3, H + 0.6), (7, H + 0.2), (11 + lean * 0.4, H - 2.5), (14.5 + lean, H - 6.5), (16.5 + lean, H - 11),
+           (16.5 + lean, H - 15), (15 + lean, H - 17.5),           # the lip's tip, pointing down
+           (13 + lean * 0.6, H - 15.5), (10.5, H - 13.5), (8, H - 13), (5.5, H - 14.5)]   # under the lip
+    wall = [(4, H - 18), (3.6, H - 23), (4.6, H - 29), (7, H - 34.5), (10.5, H - 38.5), (14.5, H - 41), (18, 0)]
+    A0, Z0 = 40, 2
+
+    def raster(poly):
+        im = Image.new('L', (A0 + 28, H + 6), 0)
+        ImageDraw.Draw(im).polygon([(x + A0, H + Z0 - z) for x, z in poly], fill=255)
+        return {(x - A0, H + Z0 - y) for y in range(im.size[1]) for x in range(im.size[0]) if im.getpixel((x, y))}
+    cells = {q for q in raster(pts + lip + wall) if q[1] >= 0}
+    tube = raster(lip[-5:] + [(14 + lean, H - 22), (11, H - 28)] + wall[:3]) - cells
+    top = {}
+    for (a, z) in cells:
+        top[a] = max(top.get(a, -1), z)
+    # how deep each cell is inside the water (for stripes that follow its surface)
+    depth, edge = {}, [q for q in cells if any(n not in cells for n in
+                                               ((q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)))]
+    for q in edge:
+        depth[q] = 0
+    frontier = edge
+    while frontier:
+        nxt = []
+        for (x, y) in frontier:
+            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if n in cells and n not in depth:
+                    depth[n] = depth[(x, y)] + 1
+                    nxt.append(n)
+        frontier = nxt
+    water = {}
+    for (a, z) in cells:
+        d = depth[(a, z)]
+        nz = _nz(a // 3, z // 2, i)
+        if (-8 <= a <= 10 and top[a] - z <= 2) or (a > 4 and H - 18 <= z < H - 14):
+            col = WAVE[0] if nz > 0.2 else WAVE[1]        # foam on the crest and along the lip's tip
+        elif z <= 2 and a > 10:
+            col = WAVE[0] if nz > 0.35 else WAVE[1]       # white water at the foot
+        elif a > 4 and z > H - 20 and (a, z - 1) not in cells:
+            col = WAVE[4]                                 # the lip's shadowed underside
+        elif a > 2 and z > H - 22 and z < H - 14:
+            col = WAVE[4]                                 # the hollow's back wall, in shadow
+        elif (d + (a - i * 2) // 6) % 6 == 3 and d > 1:
+            col = WAVE[1] if z > H * 0.5 else WAVE[2]     # stripes of light following the surface
+        elif a > 2:
+            col = WAVE[3]                                 # the face below the hollow
+        elif d <= 1 and (a - i * 2) % 8 == 0 and 3 < z < H - 4:
+            col = WAVE[1]                                 # ridges of light rolling up the swell
+        elif d <= 1:
+            col = WAVE[2] if z > H * 0.6 else WAVE[3] if z > H * 0.25 else WAVE[4]
+        else:
+            col = WAVE[2] if z > H * 0.45 else WAVE[3]
+        water[(a, z)] = col
+    inside = {q: (WAVE[4] if (q[0] + q[1]) % 7 else WAVE[3]) for q in tube}
+    return water, inside, top
+
+
+_WAVE_CACHE = {}
+
+
+def _wave(i, sc):
+    """The profile scaled by sc (the wave is lower towards its ends), cached: {(a, z): (colour, z0)}."""
+    key = (i, round(sc * 40))
+    if key not in _WAVE_CACHE:
+        if ('base', i) not in _WAVE_CACHE:
+            _WAVE_CACHE[('base', i)] = _wave_profile(i)
+        water, inside, _ = _WAVE_CACHE[('base', i)]
+        s_ = key[1] / 40
+        out = {}
+        for (a, z), col in list(inside.items()) + list(water.items()):
+            out[(round(a * s_), round(z * s_))] = (col, z)
+        _WAVE_CACHE[key] = out
+    return _WAVE_CACHE[key]
+
+
 def draw_great_wave(back, front, o, i, view):
-    """Mage Affinity (Merfolk): a standing wall of sea water as tall as Lio rolls along his aim. Its
-    back is a long swell, its front a steep dark face, foam boils on the crest and spills over the front
-    in white water; spray flies off the top and foam is left on the ground behind. The anchor is the
-    middle of the wave's foot; the game moves it."""
+    """Mage Affinity (Merfolk): a breaking wave as tall as Lio rolls along his aim: a long swell behind,
+    foam on the crest, the lip curling over a dark hollow, white water at its foot, spray off the top and
+    foam left on the ground behind. Coming at you or going away it is drawn slice by slice across the
+    wave, keeping the surface nearest the eye; side-on it is a row of its curl, receding. The anchor is
+    the middle of the wave's foot; the game moves it."""
     u = vec(FACE[view])
     n = (-u[1], u[0])
-    half, depth, top = 70, 26, 34
-    cols = []
-    for k in range(-half, half + 1):
-        end = max(0.0, 1 - (abs(k) / half) ** 3)
-        swell = 1 + 0.08 * math.sin(k * 0.09 + i * math.pi / 3) + 0.05 * math.sin(k * 0.23 - i * math.pi / 1.5)
-        dep = round(depth * (0.35 + 0.65 * end))        # the foot narrows towards the ends
-        for a in range(-dep - 14, 4):
-            gx, gy = o[0] + u[0] * a + n[0] * k, o[1] + u[1] * a + n[1] * k
-            cols.append((gy, a, gx, k, end, swell, dep))
-    cols.sort()
-    wall, foam = {}, {}
-    for gy, a, gx, k, end, swell, dep in cols:
-        H = top * end * swell
-        x = round(gx)
-        if a < -dep:                   # foam left on the wet ground behind it, in clumps
-            if _nz(x // 2, round(gy) // 2, i) > 0.8:
-                foam[(x, round(gy))] = fade(SEA[1], 170 * end * (1 - (-dep - a) / 14))
-            continue
-        if a > 0:                      # the lip: white water spilling over the front
-            if end < 0.4:
+    half = 60
+
+    def taper(k):                                       # the shoulders: the last 30% runs down to nothing
+        t = min(1.0, max(0.0, (half - abs(k)) / (half * 0.3)))
+        return t * t * (3 - 2 * t)
+
+    def swell(k):
+        return 0.88 + 0.08 * math.sin(k * 0.11 - i * math.pi / 3) + 0.04 * math.sin(k * 0.29 + i * math.pi / 1.5)
+    if view == 'right':                                 # side-on: its curl, again and again into the distance
+        for k in (-48, -24, 0, 24, 48):
+            sc = (0.62 + 0.38 * taper(k * 1.1) if k < 0 else 1.0) * swell(k)
+            cells = {}
+            for (a, z), (col, z0) in _wave(i, sc).items():
+                cells[(round(o[0] + a), round(o[1] + k - z))] = col
+            front.piece(cells, WAVE_INK)
+    else:
+        best = {}                                       # screen pixel -> (nearness, colour)
+        for k in range(-half, half + 1):
+            sc = taper(k) * swell(k)
+            if sc < 0.08:
                 continue
-            lo, hi = H - 3 - a * 2.5, H + 1 - a * 0.8
-            for y in range(int(gy - hi), int(gy - max(0, lo)) + 1):
-                if _nz(x // 2, y // 2, i + a) > 0.25:
-                    wall[(x, y)] = SEA[0] if _nz(y // 2, x // 2, i) > 0.4 else SEA[1]
+            for (a, z), (col, z0) in _wave(i, sc).items():
+                gx = o[0] + u[0] * a + n[0] * k
+                gy = o[1] + u[1] * a + n[1] * k
+                q = (round(gx), round(gy - z))
+                near = gy + z
+                b = best.get(q)
+                if b is None or b[0] < near:
+                    best[q] = (near, col)
+        front.piece({q: c for q, (_, c) in best.items()}, WAVE_INK)
+    fx = {}
+    side = view == 'right'
+    for j in range(22):                                 # spray thrown off the crest and the lip
+        k = -half + 5 + j * 5.3 + 2 * math.sin(j + i)
+        end = 1.0 if side else taper(k)
+        if end < 0.3 or (side and j % 3):
             continue
-        t = (a + dep) / max(1, dep)    # 0 at the back, 1 at the front foot
-        h = H * t ** 1.6
-        for y in range(int(gy - h), int(gy) + 1):
-            fr = (gy - y) / max(1, h)  # 0 at the ground, 1 at the top
-            if t > 0.82 and fr > 0.82:                 # foam boiling on the crest, in clumps
-                col = SEA[0] if _nz(x // 2, y // 2, i) > 0.35 else SEA[1]
-            elif t > 0.8:                              # the steep front face, streaked
-                col = SEA[4] if fr < 0.2 else SEA[2] if _nz(k // 2, y // 5, i) > 0.85 else SEA[3]
-            else:                                      # the swell: pale where thin, ribbed with light
-                rib = (a - i * 2) % 7 == 0
-                col = SEA[1] if t < 0.12 or (rib and fr > 0.3) else SEA[2] if t < 0.55 or fr > 0.55 else SEA[3]
-            wall[(x, y)] = col
-    for j in range(18):                # spray thrown off the crest
-        k = -half + 6 + j * 8 + 2 * math.sin(j + i)
-        end = max(0.0, 1 - (abs(k) / half) ** 3)
-        up = top * end + 2 + ((j * 5 + i * 3) % 9)
-        g = (o[0] + n[0] * k + u[0] * (1 + (j + i) % 4), o[1] + n[1] * k + u[1] * (1 + (j + i) % 4))
-        foam[px((g[0], g[1] - up))] = fade(SEA[0], 230)
-        if j % 3 == 0:
-            foam[px((g[0] + 1, g[1] - up + 1))] = fade(SEA[1], 200)
-    front.glow({q: fade(c, 240) for q, c in wall.items()})
-    front.glow(foam)
+        a = (2 + (j * 7 + i * 3) % 14) * end
+        z = (WAVE_H + 3 + (j * 5 + i * 4) % 9) * end
+        fx[px((o[0] + u[0] * a + n[0] * k, o[1] + u[1] * a + n[1] * k - z))] = fade(WAVE[0], 235)
+    for j in range(30):                                 # white water falling off the lip down its front
+        k = -half + 4 + j * 3.9
+        end = 1.0 if side else taper(k)
+        if end < 0.4:
+            continue
+        drop = ((j * 5 + i * 3) % 6) / 6
+        a = (17 + j % 3) * end
+        z = (WAVE_H - 18) * end * (1 - drop)
+        fx[px((o[0] + u[0] * a + n[0] * k, o[1] + u[1] * a + n[1] * k - z))] = fade(WAVE[0] if j % 2 else WAVE[1], 230)
+    for j in range(60):                                 # foam left on the wet ground behind it
+        k = -half + (j * 37) % (2 * half)
+        a = -40 - (j * 13 + i * 5) % 16
+        end = taper(k)
+        if end > 0.2:
+            q = (o[0] + u[0] * a + n[0] * k, o[1] + u[1] * a + n[1] * k)
+            fx[px(q)] = fade(WAVE[1], 170 * end)
+            fx[px((q[0] + 1, q[1]))] = fade(WAVE[0], 130 * end)
+    front.glow(fx)
 
 
 # ---------------------------------------------------------------------------
@@ -839,6 +956,8 @@ EFFECTS = [
     Effect('venom-cloud', 'Venom cloud', draw_venom_cloud, 12, (96, 72), (48, 48), place='target-ground',
            segments={'start': [0, 3], 'loop': [3, 9], 'end': [9, 12]},
            notes='on the ground where the Venom Arrow hit: loop for 4 s, then the end'),
+    Effect('comet-mark', 'Frost Comet mark', draw_comet_mark, 8, (64, 32), (32, 16), place='target-ground',
+           notes='on the ground where the comet will land, played once over its fall'),
     Effect('maelstrom', 'Maelstrom', draw_maelstrom, 12, (96, 64), (48, 36), place='target-ground',
            segments={'start': [0, 3], 'loop': [3, 9], 'end': [9, 12]},
            notes='on the ground where he aims: loop for 4 s, then the end'),
@@ -914,9 +1033,12 @@ ARTS = [
         notes='the circle opens on the target area; silver arrows fall into it for 3 s, about 5 a second'),
     # Mage (staff): projectiles and area damage
     Art('riptide-lance', 'Riptide Lance', 'Mage I', 'staff', 'attack', projectiles=['riptide-lance'],
-        notes='leaves from the staff; leaps on to 2 more enemies (chain 3), Soaking each'),
-    Art('frost-comet', 'Frost Comet', 'Mage II', 'staff', 'attack', projectiles=['frost-comet'],
-        notes='lobbed from the staff onto the target; the comet-burst Freezes everything within 2 tiles'),
+        notes='leaves from the staff; from each hit it leaps on to the next enemy (chain 3): a new lance from '
+              'the hit point, Soaking each'),
+    Art('frost-comet', 'Frost Comet', 'Mage II', 'staff', 'cast', ['comet-mark'], ['frost-comet'],
+        notes='on the release frame the comet appears high above the target and falls (frost-comet\'s '
+              'fixed_dir) while comet-mark tightens on the ground under it; it shatters in the comet-burst '
+              '(on the ground point), Freezing everything within 2 tiles'),
     Art('maelstrom', 'Maelstrom', 'Mage III', 'staff', 'cast', ['maelstrom'],
         notes='opens on the target area on the release frame for 4 s: pulls enemies within 2.5 tiles to its eye, '
               'Tide damage every 0.4 s, Soaks'),

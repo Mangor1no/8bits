@@ -217,10 +217,10 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | I | Tidewater | Stat | 5 | +6% Spell Art damage | +30% |
 | I | Lore | Attr | 3 | +5 WIS | +15 WIS |
 | I | Mist Veil | Stat | 3 | +3% Dodge | +9% |
-| I | **Riptide Lance** | Art · Spell | 1 | A bolt of sea water that leaps between 3 enemies (130% damage each) and Soaks them | |
+| I | **Riptide Lance** | Art · Spell | 1 | A spear of rushing sea water: it bursts on the first enemy and leaps on to the next, up to 3 (130% damage each), Soaking each | |
 | I | Rip Current | Stat | 2 | Riptide Lance leaps to 1 more enemy | +2 |
 | | | | **14** | | |
-| II | **Frost Comet** | Art · Spell | 1 | Lobs a comet of ice onto the target: a burst within 2 tiles (180% damage) that Freezes for 1.5 s (bosses: 3 Chill instead) | |
+| II | **Frost Comet** | Art · Spell | 1 | Calls a comet of ice down out of the sky onto the target (its mark shows on the ground as it falls); it shatters in a burst within 2 tiles (180% damage) that Freezes for 1.5 s (bosses: 3 Chill instead) | |
 | II | Voice | Attr | 2 | +5 CHA | +10 CHA |
 | II | Quick Casting | Stat | 4 | −4% cooldowns | −16% |
 | II | Cold Current | Stat | 4 | +8% Frost damage | +32% |
@@ -242,7 +242,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | **Tidecaller** | Light Arts deal 50% more damage; **basic attacks deal no damage** | +12.5% more damage | 100% more damage |
 | **Tidemother** | Spell Art hits heal Lio and his pets 1% max HP each; healing past full HP bursts out as Tide damage (100% of the overflow) on enemies within 2 tiles | +0.25% healing a hit, +25% burst damage | 2% a hit, 200% burst |
 
-**Affinity Art (Merfolk, Trusted):** **Great Wave** (Spell): a wall of water as tall as Lio rolls across the whole field, Soaking everything; it always double-casts. *Taught by Teacher Maris.*
+**Affinity Art (Merfolk, Trusted):** **Great Wave** (Spell): a breaking wave as tall as Lio rolls across the whole field, Soaking everything; it always double-casts. *Taught by Teacher Maris.*
 **Flick's Pick:** Riptide Lance → Tidewater → Lore → Frost Comet → Undertow → Off-Key Chorus → Maelstrom → Deep Water → Healing Current → Tidecaller.
 
 ---

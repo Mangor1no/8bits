@@ -301,7 +301,7 @@ function artPlan(art, weapon, dir) {
   // effects
   for (const name of art.effects) {
     const e = ARTS.effects[name];
-    if (!e || name === 'starfall-zone' || name === 'venom-cloud' || name === 'maelstrom' || name === 'great-wave' || name === 'fox-step' || name === 'rend-flurry') continue;
+    if (!e || name === 'starfall-zone' || name === 'venom-cloud' || name === 'maelstrom' || name === 'comet-mark' || name === 'great-wave' || name === 'fox-step' || name === 'rend-flurry') continue;
     if (name === 'flare-slash' && ['bow', 'staff', 'crossbow'].includes(st)) continue;
     const row = Array.isArray(e.rows) ? DIRS.indexOf(dir) : 0;
     if (e.place === 'hero' && Array.isArray(e.rows) && !e.starts) {     // frame for frame with the hero
@@ -346,7 +346,7 @@ function artPlan(art, weapon, dir) {
   if (sp) {
     if (art.name === 'flare-slash') shots = [[st === 'bow' ? 'flare-arrow' : 'flare-bolt', 0]];
     else if (art.name === 'volley') shots = [-30, -15, 0, 15, 30].map(d => ['volley-arrow', d]);
-    else if (['piercing-shot', 'venom-arrow', 'bellows-bomb', 'riptide-lance', 'frost-comet'].includes(art.name)) shots = [[art.projectiles[0], 0]];
+    else if (['piercing-shot', 'venom-arrow', 'bellows-bomb', 'riptide-lance'].includes(art.name)) shots = [[art.projectiles[0], 0]];
   }
   if (shots.length) gap = GAP.far;
   const tx = hx + u[0] * gap, ty = hy + u[1] * gap;
@@ -358,6 +358,10 @@ function artPlan(art, weapon, dir) {
     const t0 = T(sp.frame);
     plan.shots.push({ name, x0, y0, deg: DEG[dir] + off, t0, dist, hitDist: toBody });
     if (!off) plan.hits.push([t0 + toBody / (p.speed * 16 / 1000), p.impact, x0 + u[0] * toBody, y0 + u[1] * toBody]);
+    if (name === 'riptide-lance') {                 // it leaps on from the hit towards the next enemy
+      const th = t0 + toBody / (p.speed * 16 / 1000);
+      plan.shots.push({ name, x0: x0 + u[0] * toBody, y0: y0 + u[1] * toBody, deg: DEG[dir] - 35, t0: th, dist: 220 });
+    }
     if (name === 'venom-arrow') { const th = t0 + toBody / (p.speed * 16 / 1000); plan.cloud = { x: tx, y: ty, from: th, to: th + 4000 }; }
   }
   if (art.name === 'dawn-shield') {                 // thrown from his shield arm, and back to him
@@ -367,6 +371,14 @@ function artPlan(art, weapon, dir) {
     plan.shots.push({ name: 'dawn-shield', x0, y0, deg: DEG[dir], t0: T(4), dist: toBody });
     plan.shots.push({ name: 'dawn-shield', x0: x0 + u[0] * toBody, y0: y0 + u[1] * toBody, deg: DEG[dir] + 180, t0: th, dist: toBody });
     plan.hits.push([th, 'light-hit', x0 + u[0] * toBody, y0 + u[1] * toBody]);
+  }
+  if (art.name === 'frost-comet') {                 // out of the sky onto the target, then it shatters
+    const p = PROJ.projectiles['frost-comet'], fd = p.fixed_dir, fall = 170, v = p.speed * 16 / 1000;
+    const gx = tx, gy = ty - 2, fu = [Math.cos(fd * Math.PI / 180), Math.sin(fd * Math.PI / 180)];
+    const th = release + fall / v;
+    plan.shots.push({ name: 'frost-comet', x0: gx - fu[0] * fall, y0: gy - fu[1] * fall, deg: fd, t0: release, dist: fall });
+    plan.mark = { x: tx, y: ty, from: release, to: th };
+    plan.hits.push([th, 'comet-burst', tx, ty - 10]);
   }
   if (art.name === 'maelstrom') {                   // the whirlpool on the target, grinding every 0.4 s
     plan.pool = { x: tx, y: ty, from: release, to: release + 3000 };
@@ -463,6 +475,8 @@ function artScene(ctx, dir, t, art, weapon, plan) {
   };
   const hitTimes = plan.hits.map(h => h[0]);
   const ground_ = () => {
+    if (plan.mark && t >= plan.mark.from && t < plan.mark.to)
+      effectFrame(ctx, 'comet-mark', 'front', Math.min(7, Math.floor((t - plan.mark.from) / (plan.mark.to - plan.mark.from) * 8)), 0, plan.mark.x, plan.mark.y);
     if (plan.pool) { const i = segFrame('maelstrom', plan.pool); if (i !== null) effectFrame(ctx, 'maelstrom', 'front', i, 0, plan.pool.x, plan.pool.y); }
     if (plan.zone && t >= plan.zone.from && t < plan.zone.to) effectFrame(ctx, 'starfall-zone', 'front', Math.floor(t / 100) % 6, 0, plan.zone.x, plan.zone.y);
     if (plan.under.includes('fox-step') && t > 60 && t < 8 * 80) {

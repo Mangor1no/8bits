@@ -231,7 +231,7 @@ Each class changes Lio's battle stance and attack animation, and his overworld s
 | Breaker | Two-handed overhead swings, ground cracks with frost, the frost whirlwind, a rift of ice spikes |
 | Assassin | Low stance, dashes through enemies, orange bleed slashes; red flames when the rush is on |
 | Archer | Stands back, fires silver arrows, crits leave star sparkles; green venom clouds |
-| Mage | Staff raised, water bolts leaping between enemies, ice comets, whirlpools, a wall of water |
+| Mage | Staff raised, spears of water leaping between enemies, ice comets falling out of the sky and shattering, whirlpools, a breaking wave |
 | Artificer | Crossbow bolts, a turret and a clockwork hound beside him, ember bombs, burning ground |
 
 ---
@@ -314,7 +314,7 @@ The Capstone choice means even the same two classes can play differently on anot
 | **Breaker** (cleave, area) | Cleave · Ground Slam (Frost, Chill) · Whirlwind (spin) | *Sweeping Blows* (basic attacks hit all round), *Not Today* (survive a lethal hit once per battle), *Eye of the Storm* (Whirlwind pulls enemies in) | **Unstoppable**: hits deal 80% more damage, stun and splash; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
 | **Assassin** (speed, damage) | Fox Step (dash through) · Rend Flurry · Blood Rush (+40% attack speed) | *Frenzy* (hits stack attack speed), *Scent of Blood* (+Rend damage), *Pack Instinct* (+attack speed per pet) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
 | **Archer** (projectiles, poison) | Piercing Shot (Venom) · Volley · Venom Arrow (venom cloud) | *Ricochet* (arrows bounce), *Split Shaft* (arrows split), *Silver Fletching* (crits Mark) | **Blightbow**: every arrow applies Venom; Venom stacks to 12 | **Windrunner**: +50% attack speed, arrows chain; −20% crit damage |
-| **Mage** (projectiles, area) | Riptide Lance (chains, Soaks) · Frost Comet (burst, Freeze) · Maelstrom (pulls in) | *Undertow* (+damage to Soaked), *Spring Tide* (overhealing becomes a barrier), *Healing Current* (spells heal per enemy hit) | **Tidecaller**: Light Arts deal 100% more damage; basic attacks deal none | **Tidemother**: spell hits heal Lio and pets; overhealing bursts as Tide damage |
+| **Mage** (projectiles, area) | Riptide Lance (chains, Soaks) · Frost Comet (falls from the sky, Freeze) · Maelstrom (pulls in) | *Undertow* (+damage to Soaked), *Spring Tide* (overhealing becomes a barrier), *Healing Current* (spells heal per enemy hit) | **Tidecaller**: Light Arts deal 100% more damage; basic attacks deal none | **Tidemother**: spell hits heal Lio and pets; overhealing bursts as Tide damage |
 | **Artificer** (burning, minions) | Bellows Bomb (Burn, burning ground) · Ballista Turret · Clockwork Hound | *Riveted* (constructs +HP), *Firebrand Crew* (constructs' hits Burn), *Wildfire* (Burn spreads on death) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: every hit Burns, +60% Burn damage, forging costs halved |
 
 ---
@@ -329,7 +329,7 @@ Each class gets an **affinity bonus** from its two races. It scales with that ra
 | **Breaker** | Orcs: +30% two-handed damage, +10% life steal below 50% HP | Beastkin: +15% max HP | **Avalanche Rift**: a rift of ice spikes tears 5 tiles ahead, Freezing everything on the line. *Taught by Thorga.* |
 | **Assassin** | Beastkin: +15% Dodge, +30% Rend damage | Elves: +10% crit chance | **Pack Hunt**: three spirit foxes dash through, executing enemies under 15% HP. *Taught by Ashfang.* |
 | **Archer** | Elves: +15% crit chance, +40% crit damage | Humans: +10% attack speed | **Starfall Volley**: a rain of silver arrows; every crit spawns another arrow. *Taught by Ithiel.* |
-| **Mage** | Merfolk: +25% skill damage, −15% cooldowns | Orcs: +20% Frost damage | **Great Wave**: a wall of water rolls across the whole field, Soaking it; always double-casts. *Taught by Teacher Maris.* |
+| **Mage** | Merfolk: +25% skill damage, −15% cooldowns | Orcs: +20% Frost damage | **Great Wave**: a breaking wave rolls across the whole field, Soaking it; always double-casts. *Taught by Teacher Maris.* |
 | **Artificer** | Dwarves: +30% construct damage, +1 construct limit | Merfolk: −15% construct cooldowns | **Forge Golem**: summons a small Forge Warden for 15 s. *Taught by Kara.* |
 
 **Affinity Arts** are learned through a short mentor quest when the major race reaches **Trusted (60)**. They're the strongest Art each class gets.
