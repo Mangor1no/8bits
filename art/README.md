@@ -47,6 +47,7 @@ each frame's anchor on the cell's, and lays out the Great Wave's row of five. It
 | `wickhaven-stand-<start\|loop\|end>/` | `fx/arts/wickhaven-stand-back.png`, `-front.png` |
 | `arrow`, `volley-arrow`, `venom-arrow`, `flare-arrow`, `piercing-shot`, `starfall-arrow`, `bolt`, `ballista-bolt`, `light-bolt`, `shadow-bolt`, `flare-bolt`, `spirit-fox` | `fx/projectiles/<name>.png`, drawn pointing right and turned to 16 directions |
 | `clockwork-mine`, `bellows-bomb` | `fx/projectiles/<name>.png` (tossed in an arc: centred, not turned) |
+| `cleave-<right\|down\|up>/`, `flare-slash-…/`, `dawnbreaker-cut-…/` | `fx/arts/<name>-back.png`, `-front.png`; made round his attack facing right, down and up turned a quarter turn |
 | `ground-slam/`, `whirlwind/`, `blood-rush-<start\|loop>/`, `beacon-<start\|loop>/` | `fx/arts/<name>-back.png`, `-front.png` |
 | `starfall-zone`, `venom-cloud-<start\|loop\|end>`, `mine-armed-<start\|loop>`, `maelstrom-<start\|loop\|end>`, `rend-flurry` | `fx/arts/<name>.png` |
 | `arrow-hit`, `arrow-stuck`, `bolt-hit`, `light-hit`, `shadow-hit`, `flare-hit`, `pierce-hit`, `venom-hit`, `starfall-hit`, `ballista-hit`, `bomb-blast`, `mine-blast`, `slash-hit`, `smash-hit`, `fox-hit` | `fx/impacts/<name>.png` |

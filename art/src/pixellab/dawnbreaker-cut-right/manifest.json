@@ -1,0 +1,69 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "dawnbreaker-cut-right",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 8,
+ "loop": false,
+ "canvas": {
+  "w": 130,
+  "h": 55
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 27,
+  "y": 47
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 4,
+   "frame": {
+    "w": 89,
+    "h": 49
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 4,
+     "columns": 2,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -1,
+    "y": -44
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 4,
+   "frame": {
+    "w": 89,
+    "h": 49
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 4,
+     "columns": 2,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -1,
+    "y": -44
+   }
+  }
+ ]
+}

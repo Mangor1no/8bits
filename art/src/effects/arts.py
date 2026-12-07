@@ -29,7 +29,6 @@ FACE = {'down': 90.0, 'right': 0.0, 'up': 270.0, 'left': 180.0}
 LIGHT = ('#FFFFFF', '#FFF3C4', '#FFD45A', '#E8A030', '#A86A18')
 ICE = ('#FFFFFF', '#DFF4FF', '#9ED8F4', '#5AA8D8', '#2E6A9A')
 HEARTH = ('#FFF6D8', '#FFD08A', '#FF9A3A', '#D8602A', '#8A3A1A')
-SLASH = ('#FFFFFF', '#E6ECF2', '#B8C4D0', '#7E8A98')
 
 
 class Effect:
@@ -144,7 +143,6 @@ def split(back, front, o, cells, ink=None, by=None):
 # ---------------------------------------------------------------------------
 SWING = (192, 160)
 SWING_O = (96, 104)
-CHEST = 10                       # the swing turns round his chest, this far above his feet
 
 
 # facing down or up his blade comes across from his right hand (screen left facing down), so the
@@ -153,81 +151,6 @@ def _layer(back, front, view):
     return back if view == 'up' else front
 
 
-def _swing(back, front, o, i, view, r, width, cols, spread, squash=0.75, sparks=None):
-    face = FACE[view]
-    c = (o[0], o[1] - CHEST)
-    L = _layer(back, front, view)
-    a0, a1 = (-spread, spread) if view == 'right' else (spread, -spread)    # the way his blade goes
-    span = a1 - a0
-    shape = {3: (a0, a0 + span * 0.55, 255), 4: (a0, a1, 255), 5: (a0 + span * 0.45, a1, 235),
-             6: (a0 + span * 0.75, a1, 150)}
-    if i in shape:
-        lo, hi, al = shape[i]
-        L.glow(crescent(c, face, lo, hi, r, width, cols, squash, al, dotted=2 if i == 6 else 0))
-    if sparks and i in (5, 6, 7):
-        sp = {}
-        for k in range(4):
-            a = math.radians(face + a0 + span * (k + 0.5) / 4)
-            rr = r - width * 0.4 + (i - 5) * 2
-            q = (c[0] + rr * math.cos(a), c[1] + rr * squash * math.sin(a) - (i - 5) * 2)
-            if (k + i) % 2 == 0:
-                sparkle(sp, q, 1 if i < 7 else 0, sparks[0], sparks[1])
-        L.glow(sp)
-
-
-def draw_cleave(back, front, o, i, view):
-    """Breaker I: a wide, heavy swing, and the dust it kicks up."""
-    _swing(back, front, o, i, view, 25, 9, SLASH, 80)
-    if i in (5, 6, 7):
-        face = FACE[view]
-        L = _layer(back, front, view)
-        dust = {}
-        for k in range(5):
-            a = math.radians(face - 60 + 30 * k)
-            rr = 20 + (i - 5) * 3
-            q = (o[0] + rr * math.cos(a), o[1] + rr * 0.45 * math.sin(a) - (i - 5))
-            disc(dust, q, 2.2 - (i - 5) * 0.5, fade('#C8BCA8', 200 - (i - 5) * 60))
-        L.glow(dust)
-
-
-def draw_flare_slash(back, front, o, i, view):
-    """Story Art (melee weapons): a gold arc."""
-    _swing(back, front, o, i, view, 25, 8, (FLARE[0], FLARE[2], FLARE[3]), 80, sparks=LIGHT)
-
-
-def draw_dawnbreaker(back, front, o, i, view):
-    """Story Art: a huge arc of light that leaves his weapon and rolls on."""
-    face = FACE[view]
-    u = vec(face)
-    L = _layer(back, front, view)
-    c = (o[0], o[1] - CHEST)
-    if i in (1, 2):                    # light drawn in to the weapon
-        m = {}
-        for k in range(8):
-            a = 2 * math.pi * k / 8 + i
-            rr = (16, 9)[i - 1]
-            sparkle(m, (c[0] + u[0] * 6 + rr * math.cos(a), c[1] + u[1] * 4 + rr * 0.7 * math.sin(a)), 0,
-                    LIGHT[1], LIGHT[2])
-        front.glow(m)
-    shapes = {3: (0, 34, 12, -100, 30, 255), 4: (0, 36, 13, -105, 105, 255), 5: (12, 38, 11, -95, 95, 240),
-              6: (26, 40, 8, -85, 85, 190), 7: (40, 42, 5, -70, 70, 120)}
-    if i in shapes:
-        fwd, r, w, a0, a1, al = shapes[i]
-        cc = (c[0] + u[0] * fwd, c[1] + u[1] * fwd * 0.75)
-        L.glow(crescent(cc, face, a0, a1, r, w, LIGHT, 0.75, al, dotted=2 if i == 7 else 0))
-    if i in (4, 5):                    # rays thrown up off the blade
-        rays = {}
-        for k in range(9):
-            a = math.radians(face - 90 + 22.5 * k)
-            for j in range(4):
-                rr = 40 + j * 3 + (i - 4) * 6
-                rays[px((c[0] + rr * math.cos(a), c[1] + rr * 0.75 * math.sin(a)))] = fade(LIGHT[1], 220 - j * 45)
-        L.glow(rays)
-
-
-# ---------------------------------------------------------------------------
-# Ground effects round the hero (one row, start on his hit/release frame)
-# ---------------------------------------------------------------------------
 def split_glow(back, front, cells, by):
     """Light cells: behind the hero above the line y = by, over him below it."""
     back.glow({q: c for q, c in cells.items() if q[1] < by})
@@ -359,9 +282,9 @@ class PixellabWave:
 EFFECTS = [
     Effect('shield-charge', 'Shield Charge', 'pixellab', 8, SWING, SWING_O, True, starts=0,
            notes='frame for frame with his run attack; the game slides him and it with him'),
-    Effect('cleave', 'Cleave', draw_cleave, 8, SWING, SWING_O, True, starts=0),
-    Effect('flare-slash', 'Flare Slash', draw_flare_slash, 8, SWING, SWING_O, True, starts=0),
-    Effect('dawnbreaker-cut', 'Dawnbreaker Cut', draw_dawnbreaker, 8, SWING, SWING_O, True, starts=0),
+    Effect('cleave', 'Cleave', 'pixellab', 8, SWING, SWING_O, True, starts=0),
+    Effect('flare-slash', 'Flare Slash', 'pixellab', 8, SWING, SWING_O, True, starts=0),
+    Effect('dawnbreaker-cut', 'Dawnbreaker Cut', 'pixellab', 8, SWING, SWING_O, True, starts=0),
     Effect('avalanche-rift', 'Avalanche Rift', draw_avalanche_rift, 12, RIFT, RIFT_O, True, starts=4,
            notes='from his hit frame, one row per direction: the rift runs 5 tiles along his aim'),
     Effect('hallowed-ground', 'Hallowed Ground', 'pixellab', 0, (112, 80), (56, 50),
