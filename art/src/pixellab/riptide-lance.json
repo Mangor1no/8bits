@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "riptide-lance 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.8160919540229885,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "riptide-lance 1.png",
+   "frame": {
+    "x": 87,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.8160919540229885,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "riptide-lance 2.png",
+   "frame": {
+    "x": 174,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.8160919540229885,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "riptide-lance 3.png",
+   "frame": {
+    "x": 0,
+    "y": 38,
+    "w": 87,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.8160919540229885,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "riptide-lance 4.png",
+   "frame": {
+    "x": 87,
+    "y": 38,
+    "w": 87,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.8160919540229885,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "riptide-lance 5.png",
+   "frame": {
+    "x": 174,
+    "y": 38,
+    "w": 87,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.8160919540229885,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "riptide-lance 6.png",
+   "frame": {
+    "x": 0,
+    "y": 76,
+    "w": 87,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.8160919540229885,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "riptide-lance 7.png",
+   "frame": {
+    "x": 87,
+    "y": 76,
+    "w": 87,
+    "h": 38
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 38
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 38
+   },
+   "pivot": {
+    "x": 0.8160919540229885,
+    "y": 0.5
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "riptide-lance.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 261,
+   "h": 114
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 71,
+   "y": 19
+  },
+  "frameTags": [
+   {
+    "name": "riptide-lance",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

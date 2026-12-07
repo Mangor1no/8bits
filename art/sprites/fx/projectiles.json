@@ -208,10 +208,10 @@
    "used_by": "Mage Art I",
    "sheet": "projectiles/riptide-lance.png",
    "frame": [
-    88,
-    88
+    128,
+    128
    ],
-   "frames": 4,
+   "frames": 8,
    "fps": 12,
    "rows": 16,
    "fixed_dir": null,
@@ -231,7 +231,7 @@
     112,
     112
    ],
-   "frames": 6,
+   "frames": 8,
    "fps": 12,
    "rows": 1,
    "fixed_dir": 66.0,
@@ -429,11 +429,11 @@
   "riptide-hit": {
    "sheet": "impacts/riptide-hit.png",
    "frame": [
-    64,
-    64
+    80,
+    80
    ],
-   "frames": 9,
-   "fps": 14
+   "frames": 10,
+   "fps": 16
   },
   "bomb-blast": {
    "sheet": "impacts/bomb-blast.png",
@@ -447,10 +447,10 @@
   "comet-burst": {
    "sheet": "impacts/comet-burst.png",
    "frame": [
-    80,
-    80
+    96,
+    96
    ],
-   "frames": 12,
+   "frames": 14,
    "fps": 14
   },
   "ballista-hit": {

@@ -18,9 +18,11 @@ import math
 
 from PIL import Image, ImageOps
 
-from effects.projectiles import (Frame, rgba, fade, vec, at, px, line, tri, disc, ring, sparkle, star, burst,
+from lib import pixellab
+
+from effects.projectiles import (Frame, fade, vec, at, px, line, tri, disc, ring, sparkle, burst,
                                  mine_body, EMBER, IRON,
-                                 STEEL, SILVER, FLARE, FROST, VENOM)
+                                 SILVER, FLARE, VENOM)
 
 DIRS = ['down', 'left', 'right', 'up']
 FACE = {'down': 90.0, 'right': 0.0, 'up': 270.0, 'left': 180.0}
@@ -51,8 +53,18 @@ class Effect:
         return DIRS if self.directional else [None]
 
     def layers(self, d, i):
-        b, f = Frame(self.size), Frame(self.size)
         view = 'right' if d == 'left' else d
+        if self.draw == 'pixellab' or callable(getattr(self.draw, 'picture', None)):
+            if self.draw == 'pixellab':       # made on PixelLab: src/pixellab/<name>[-<view>]
+                src = f'{self.name}-{view}' if view else self.name
+                pic = pixellab.placed(src, i, self.size, self.anchor)
+            else:                             # PixelLab pieces laid out by draw.picture
+                pic = self.draw.picture(self.size, self.anchor, i, view)
+            ims = [Image.new('RGBA', self.size, (0, 0, 0, 0)), pic]
+            if self.place != 'hero':          # under everything that stands on the ground
+                ims.reverse()
+            return [ImageOps.mirror(im) for im in ims] if d == 'left' else ims
+        b, f = Frame(self.size), Frame(self.size)
         self.draw(b, f, self.anchor, i, view)
         ims = [b.image(), f.image()]
         if d == 'left':
@@ -734,20 +746,6 @@ def draw_mine_armed(back, front, o, i, view):
 # ---------------------------------------------------------------------------
 # The Mage
 # ---------------------------------------------------------------------------
-def draw_comet_mark(back, front, o, i, view):
-    """Frost Comet, while it falls: its shadow on the ground growing and a ring of frost closing in on
-    the spot, so enemies can see it coming. Played once over the fall (the game stretches it)."""
-    t = i / 7
-    front.glow(disc({}, o, 3 + 13 * t, fade('#123A54', 60 + 70 * t), squash=0.45))
-    r = 26 - 14 * t
-    front.glow(ring({}, o, r, fade(FROST[1] if i % 2 else FROST[2], 180 + 60 * t), squash=0.45, gap=1,
-                    phase=i * 0.2))
-    ch = {}
-    for k in range(4):                                  # four ticks pointing in at the spot
-        a = math.pi / 4 + k * math.pi / 2
-        q = (o[0] + (r + 3) * math.cos(a), o[1] + (r + 3) * 0.45 * math.sin(a))
-        line(ch, q, (o[0] + (r - 2) * math.cos(a), o[1] + (r - 2) * 0.45 * math.sin(a)), FROST[0])
-    front.glow(ch)
 
 
 DEEP = '#123A44'
@@ -791,237 +789,35 @@ def draw_maelstrom(back, front, o, i, view):
     front.glow(dr)
 
 
-def _nz(x, y, z=0):
-    """A fixed pseudo-random value in [0, 1) for a pixel (foam, speckles)."""
-    return ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) % 1000 / 1000
-
-
-WAVE_H = 42                                             # the crest, in pixels above the ground (Lio is 46)
-WAVE = ('#FFFFFF', '#B8F0F4', '#5CC6DC', '#2C8AB4', '#1A5684')   # foam, light, mid, deep, the hollow
-WAVE_INK = '#0E2E4E'
-
-
-def _wave_profile(i):
-    """The wave's side profile for frame i, in (a along its travel, z up): a long swell behind, the crest,
-    a lip curling over a hollow and down to the foot in front. Returns {(a, z): colour} for the water,
-    {(a, z): colour} for the hollow (the inside of the tube), and the top of each column."""
-    from PIL import ImageDraw
-    H = WAVE_H
-    lean = 1.2 * math.sin(i * math.pi / 3)            # the lip reaching forward and drawing back
-    pts = [(-38.0, 0.0)]
-    for k in range(1, 20):                             # the swell, rising smoothly to the crest
-        t = k / 19
-        pts.append((-38 + 38 * t, H * (0.5 - 0.5 * math.cos(math.pi * t)) ** 1.15))
-    lip = [(3, H + 0.6), (7, H + 0.2), (11 + lean * 0.4, H - 2.5), (14.5 + lean, H - 6.5), (16.5 + lean, H - 11),
-           (16.5 + lean, H - 15), (15 + lean, H - 17.5),           # the lip's tip, pointing down
-           (13 + lean * 0.6, H - 15.5), (10.5, H - 13.5), (8, H - 13), (5.5, H - 14.5)]   # under the lip
-    wall = [(4, H - 18), (3.6, H - 23), (4.6, H - 29), (7, H - 34.5), (10.5, H - 38.5), (14.5, H - 41), (18, 0)]
-    A0, Z0 = 40, 2
-
-    def raster(poly):
-        im = Image.new('L', (A0 + 28, H + 6), 0)
-        ImageDraw.Draw(im).polygon([(x + A0, H + Z0 - z) for x, z in poly], fill=255)
-        return {(x - A0, H + Z0 - y) for y in range(im.size[1]) for x in range(im.size[0]) if im.getpixel((x, y))}
-    cells = {q for q in raster(pts + lip + wall) if q[1] >= 0}
-    tube = raster(lip[-5:] + [(14 + lean, H - 22), (11, H - 28)] + wall[:3]) - cells
-    top = {}
-    for (a, z) in cells:
-        top[a] = max(top.get(a, -1), z)
-    # how deep each cell is inside the water (for stripes that follow its surface)
-    depth, edge = {}, [q for q in cells if any(n not in cells for n in
-                                               ((q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)))]
-    for q in edge:
-        depth[q] = 0
-    frontier = edge
-    while frontier:
-        nxt = []
-        for (x, y) in frontier:
-            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if n in cells and n not in depth:
-                    depth[n] = depth[(x, y)] + 1
-                    nxt.append(n)
-        frontier = nxt
-    water = {}
-    for (a, z) in cells:
-        d = depth[(a, z)]
-        nz = _nz(a // 3, z // 2, i)
-        if (-8 <= a <= 10 and top[a] - z <= 2) or (a > 4 and H - 18 <= z < H - 14):
-            col = WAVE[0] if nz > 0.2 else WAVE[1]        # foam on the crest and along the lip's tip
-        elif z <= 2 and a > 10:
-            col = WAVE[0] if nz > 0.35 else WAVE[1]       # white water at the foot
-        elif a > 4 and z > H - 20 and (a, z - 1) not in cells:
-            col = WAVE[4]                                 # the lip's shadowed underside
-        elif a > 2 and z > H - 22 and z < H - 14:
-            col = WAVE[4]                                 # the hollow's back wall, in shadow
-        elif (d + (a - i * 2) // 6) % 6 == 3 and d > 1:
-            col = WAVE[1] if z > H * 0.5 else WAVE[2]     # stripes of light following the surface
-        elif a > 2:
-            col = WAVE[3]                                 # the face below the hollow
-        elif d <= 1 and (a - i * 2) % 8 == 0 and 3 < z < H - 4:
-            col = WAVE[1]                                 # ridges of light rolling up the swell
-        elif d <= 1:
-            col = WAVE[2] if z > H * 0.6 else WAVE[3] if z > H * 0.25 else WAVE[4]
-        else:
-            col = WAVE[2] if z > H * 0.45 else WAVE[3]
-        water[(a, z)] = col
-    inside = {q: (WAVE[4] if (q[0] + q[1]) % 7 else WAVE[3]) for q in tube}
-    return water, inside, top
-
-
-_WAVE_CACHE = {}
-
-
-def _wave(i, sc):
-    """The profile scaled by sc (the wave is lower towards its ends), cached: {(a, z): (colour, z0)}."""
-    key = (i, round(sc * 40))
-    if key not in _WAVE_CACHE:
-        if ('base', i) not in _WAVE_CACHE:
-            _WAVE_CACHE[('base', i)] = _wave_profile(i)
-        water, inside, _ = _WAVE_CACHE[('base', i)]
-        s_ = key[1] / 40
-        out = {}
-        for (a, z), col in list(inside.items()) + list(water.items()):
-            out[(round(a * s_), round(z * s_))] = (col, z)
-        _WAVE_CACHE[key] = out
-    return _WAVE_CACHE[key]
-
-
-GROW = (0.22, 0.36, 0.52, 0.68, 0.83, 0.94)             # the start: how tall it has risen, frame by frame
-
-
-def _foam(x, y, j, light=0.25):
-    """Foam in clumps of 2 x 2: mostly white, flecked with pale water."""
-    return WAVE[0] if _nz(x // 2, y // 2, j) > light else WAVE[1]
-
-
-def draw_great_wave(back, front, o, i, view):
-    """Mage Affinity (Merfolk): a breaking wave rolls along his aim. It rises out of the ground over its
-    start (frames 0-5, from a quarter of its height to full) and loops at full height (6-11), as tall as
-    Lio. Coming at you: a foam crest with claws of foam hanging over its lip, a shadow under the lip, the
-    face streaked as the water is pulled down, white water splashing at its foot. Side-on: a row of its
-    curl, receding. Going away: its glossy back, lighter where it thins towards the top, ridges rolling up
-    it, foam and spray along the crest. Foam is left on the ground behind it. The anchor is the middle of
-    the wave's foot; the game moves it."""
-    j = i % 6                                           # the loop's phase
-    g = GROW[i] if i < 6 else 1.0
-    u = vec(FACE[view])
-    n = (-u[1], u[0])
-    half = round(60 * (0.55 + 0.45 * g))
-    H = WAVE_H * g
-
-    def taper(k):                                       # rounded shoulders over the last 35% of each side
-        f = (abs(k) - half * 0.65) / (half * 0.35)
-        return 1.0 if f <= 0 else math.sqrt(max(0.0, 1 - f * f))
-
-    def swell(k):
-        return 0.88 + 0.08 * math.sin(k * 0.11 - j * math.pi / 3) + 0.04 * math.sin(k * 0.29 + j * math.pi / 1.5)
-    cells = {}
-    if view == 'right':                                 # side-on: its curl, again and again into the distance
-        for k in (-48, -24, 0, 24, 48):
-            kk = k * (0.55 + 0.45 * g)
-            sc = (0.62 + 0.38 * taper(kk * 1.1) if k < 0 else 1.0) * swell(k) * g
-            piece = {}
-            for (a, z), (col, z0) in _wave(j, sc).items():
-                piece[(round(o[0] + a), round(o[1] + kk - z))] = col
-            front.piece(piece, WAVE_INK)
-    else:                                               # a row of five waves, like the five curls side-on
-        spread = 0.55 + 0.45 * g
-        lh = 19 * spread                                # each wave's half width (neighbours overlap)
-        order = [(-24, 4), (24, 4), (-48, 0), (48, 0), (0, 0)]   # the two set back first, the middle one last
-        if view == 'up':
-            order = [(c, -dy) for c, dy in order]
-        for c, dy in order:
-            piece = {}
-            cx = o[0] + c * spread
-            yb0 = o[1] - dy * g
-            for kk in range(-int(lh) - 1, int(lh) + 2):
-                f = abs(kk) / lh
-                if f >= 1:
-                    continue
-                t = (1 - f * f) ** 0.55                 # a rounded dome
-                k = c + kk
-                x = round(cx + kk)
-                if view == 'down':                      # coming at you
-                    h = H * t * swell(k) + 2 * g * _nz(k // 3, 7, j)
-                    yb = yb0 + 2 * g * (1 - f * f)      # its middle runs ahead of its shoulders
-                    top = yb - h
-                    cap = (2 + 1.5 * _nz(k // 2, 3, j)) * g          # foam on the crest
-                    tip = cap + 0.3 * h                 # where the curling lip ends
-                    drip = 4 * g * max(0.0, 1 - abs(((k + j) % 7) / 7 - 0.5) * 4)   # white water dripping off it
-                    edge = tip + max(1.0, 2 * g) + drip
-                    tube = edge + max(1.0, 0.16 * h)
-                    for y in range(round(top), round(yb) + 1):
-                        d, fr = y - top, (y - top) / max(1, h)
-                        if d < cap:
-                            col = _foam(x, y, j)
-                        elif d < tip:                   # the lip: clear water curling over towards you
-                            col = WAVE[1] if (d - cap) < (tip - cap) * 0.45 else WAVE[2]
-                        elif d < edge:
-                            col = _foam(x, y, j, 0.3)   # its edge: white water, dripping
-                        elif d < tube:
-                            col = WAVE[4]               # the dark tube under the lip
-                        elif yb - y < 1 + 2.5 * g:
-                            col = _foam(x, y, j, 0.35)  # white water at its foot
-                        elif _nz(k, (y + j * 4) // 5, 3) > 0.86:
-                            col = WAVE[1] if fr < 0.6 else WAVE[2]   # streaks: the face pulled down
-                        else:
-                            col = WAVE[2] if fr < 0.55 else WAVE[3]
-                        piece[(x, y)] = col
-                else:                                   # going away: its back
-                    h = (H + 10 * g) * t * swell(k) + 2 * g * _nz(k // 3, 7, j)
-                    yb = yb0 - 2 * g * (1 - f * f)
-                    top = yb - h
-                    crest = (2.5 + 2 * _nz(k // 2, 5, j)) * g
-                    for y in range(round(top), round(yb) + 1):
-                        d, fr = y - top, (y - top) / max(1, h)
-                        if d < crest:
-                            col = _foam(x, y, j)        # foam along the crest
-                        elif yb - y < 2:
-                            col = WAVE[1]               # thin water at its foot
-                        elif (d - j * 2 + round(2 * math.sin(k * 0.2))) % 7 == 0 and fr > 0.12:
-                            col = WAVE[1] if fr < 0.5 else WAVE[2]   # ridges of light rolling up its back
-                        else:
-                            col = WAVE[1] if fr < 0.16 else WAVE[2] if fr < 0.55 else WAVE[3]
-                        piece[(x, y)] = col
-            if view == 'down':                          # its splash running out along the ground in front
-                for kk in range(-int(lh) - 3, int(lh) + 4, 3):
-                    q = (cx + kk, yb0 + 3 + (kk * 7 + j * 3) % 3)
-                    piece.setdefault(px(q), _foam(round(q[0]), round(q[1]), j, 0.4))
-            front.piece(piece, WAVE_INK)
-            for m in range(3):                          # spray off its crest
-                kk = (m - 1) * lh * 0.6 + math.sin(m + j) * 2
-                lift = (H + (10 * g if view == 'up' else 0)) * swell(c) + 3 + ((m * 5 + j * 3) % 7) * g
-                front.glow({px((cx + kk, yb0 - lift)): fade(WAVE[0], 235)})
-    if cells:
-        front.piece(cells, WAVE_INK)
-    fx = {}
-    for jj in range(22):                                # spray thrown off the crest
-        k = (-half + 5 + jj * 5.3 * half / 60 + 2 * math.sin(jj + j))
-        end = 1.0
-        if view != 'right' or jj % 3:
-            continue
-        if view == 'right':
-            a, z, kk = (2 + (jj * 7 + j * 3) % 14) * g, (WAVE_H + 3 + (jj * 5 + j * 4) % 9) * g, k
-            q = (o[0] + a, o[1] + kk - z)
-        else:
-            lift = (H + (12 * g if view == 'up' else 0)) * end + 3 + (jj * 5 + j * 4) % 8 * g
-            q = (o[0] + k + (jj % 3 - 1), o[1] - lift)
-        fx[px(q)] = fade(WAVE[0], 235)
-    for jj in range(26):                                # foam left on the wet ground behind it, in clumps
-        k = -half + _nz(jj, 1, j) * 2 * half
-        a = -(40 if view == 'right' else 2) * (0.5 + 0.5 * g) - _nz(jj, 2, j) * 18
-        end = taper(k)
-        if end > 0.2 and view != 'down':           # (coming at you, the wave hides the ground behind it)
-            q = (o[0] + u[0] * a + n[0] * k, o[1] + u[1] * a + n[1] * k)
-            for dq in ((0, 0), (1, 0), (0, 1), (-1, 1))[:2 + jj % 3]:
-                fx[px((q[0] + dq[0], q[1] + dq[1]))] = fade(WAVE[1] if dq[1] else WAVE[0], 150 * end)
-    front.glow(fx)
-
-
 # ---------------------------------------------------------------------------
 # The effects
 # ---------------------------------------------------------------------------
 GROUND = dict(directional=False)
+class PixellabWave:
+    """The Great Wave from PixelLab: one wave per view (src/pixellab/great-wave-<front|side|back>-
+    <start|loop>), laid out as a row of five across the aim. Frames 0-5 are the rise, 6-11 the loop;
+    each wave's loop runs a little out of step with its neighbours."""
+    VIEWS = {'down': 'front', 'right': 'side', 'up': 'back'}
+    # (dx, dy, loop phase) per wave, drawn in this order (the furthest first)
+    ROWS = {
+        'down': [(-26, -4, 2), (26, -4, 4), (-52, 0, 0), (52, 0, 3), (0, 0, 1)],
+        'up': [(-26, -4, 2), (26, -4, 4), (-52, 0, 0), (52, 0, 3), (0, 0, 1)],
+        'right': [(-8, -72, 4), (-6, -54, 2), (-4, -36, 0), (-2, -18, 3), (0, 0, 1)],
+    }
+
+    @classmethod
+    def picture(cls, size, anchor, i, view):
+        base = f'great-wave-{cls.VIEWS[view]}'
+        out = Image.new('RGBA', size, (0, 0, 0, 0))
+        for dx, dy, phase in cls.ROWS[view]:
+            if i < 6:
+                im = pixellab.placed(f'{base}-start', i, size, (anchor[0] + dx, anchor[1] + dy))
+            else:
+                im = pixellab.placed(f'{base}-loop', (i - 6 + phase) % 6, size, (anchor[0] + dx, anchor[1] + dy))
+            out.alpha_composite(im)
+        return out
+
+
 EFFECTS = [
     Effect('shield-charge', 'Shield Charge', draw_shield_charge, 8, SWING, SWING_O, True, starts=0,
            notes='frame for frame with his run attack; the game slides him and it with him'),
@@ -1052,12 +848,12 @@ EFFECTS = [
            fps=8, segments={'start': [0, 4], 'loop': [4, 8]},
            notes='where each clockwork mine lands: the start once, then the loop until it blows up '
                  '(projectiles.json: mine-blast)'),
-    Effect('comet-mark', 'Frost Comet mark', draw_comet_mark, 8, (64, 32), (32, 16), place='target-ground',
+    Effect('comet-mark', 'Frost Comet mark', 'pixellab', 8, (64, 32), (32, 16), place='target-ground',
            notes='on the ground where the comet will land, played once over its fall'),
     Effect('maelstrom', 'Maelstrom', draw_maelstrom, 12, (96, 64), (48, 36), place='target-ground',
            segments={'start': [0, 3], 'loop': [3, 9], 'end': [9, 12]},
            notes='on the ground where he aims: loop for 4 s, then the end'),
-    Effect('great-wave', 'Great Wave', draw_great_wave, 12, (176, 196), (88, 116), True, place='moving',
+    Effect('great-wave', 'Great Wave', PixellabWave, 12, (176, 196), (88, 116), True, place='moving',
            segments={'start': [0, 6], 'loop': [6, 12]},
            notes='a row of five breaking waves: they rise just in front of Lio and the game moves them away from him '
                  'across the whole field along his aim '

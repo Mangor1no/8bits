@@ -18,6 +18,7 @@ import math
 from PIL import Image
 
 from hero import figure
+from lib import pixellab
 from hero.figure import OUT
 from hero.armory import GOLD, EMBER
 
@@ -171,7 +172,6 @@ STEEL = ('#FFFFFF', '#C9D3DC', '#8C98A8', '#5E6878')
 WOOD = ('#E0A868', '#B07A4A', '#7A5232')
 SILVER = ('#FFFFFF', '#E6F0FF', '#B8D8F4', '#7FA6D0')
 FROST = ('#FFFFFF', '#DFF4FF', '#7FC8E8', '#3FA7A0')
-TIDE = ('#FFFFFF', '#BFF0E8', '#5FD0C0', '#2E8C86', '#1E5E66')
 SHADOW = ('#FF8A3D', '#B07CE8', '#6A3CA8', '#2A1F3D', '#140E20')
 FLARE = ('#FFFFFF', '#FFF6C8', '#FFE070', '#E8B848', '#A87A24')
 FLETCH = ('#FFFFFF', '#E04848', '#A02C38')
@@ -236,6 +236,7 @@ def orb(f, o, r, cols, ink=None):
 class Projectile:
     def __init__(self, name, title, owner, draw, frames, size=32, lead=0, dirs=16, fps=12,
                  speed=10, impact=None, pierce=False, arc=0.0, fixed_dir=None, notes='', chain=0):
+        # draw is a drawing function, or 'pixellab': the frames come from src/pixellab/<name>
         self.name, self.title, self.owner, self.draw = name, title, owner, draw
         self.chain = chain
         self.frames, self.size, self.lead, self.dirs, self.fps = frames, size, lead, dirs, fps
@@ -246,6 +247,8 @@ class Projectile:
         return DIRS16 if self.dirs == 16 else [self.fixed_dir or 0.0]
 
     def frame(self, deg, i):
+        if self.draw == 'pixellab':
+            return pixellab.projectile_frame(self.name, i, deg, self.size, self.lead)
         f = Frame((self.size, self.size))
         c = (self.size // 2, self.size // 2)
         u = vec(deg)
@@ -258,6 +261,9 @@ class Impact:
         self.name, self.draw, self.frames, self.size, self.fps = name, draw, frames, size, fps
 
     def frame(self, i):
+        if self.draw == 'pixellab':           # made on PixelLab: src/pixellab/<name>
+            c = self.size // 2
+            return pixellab.placed(self.name, i, (self.size, self.size), (c, c))
         f = Frame((self.size, self.size))
         self.draw(f, (self.size // 2, self.size // 2), i)
         return f.image()
@@ -397,53 +403,6 @@ def _hash(a, b, c=0):
 
 
 # --- Riptide Lance (Mage I): a spear of sea water, two currents twisting round it ---------
-def draw_riptide(f, head, u, i):
-    L = 42                                              # head to tail
-    ph = i * math.pi / 2                                # the currents turn a quarter a frame
-    wake = {}                                           # a V of white water spreading behind it, like a bow wave
-    for side in (-1, 1):
-        for j in range(26):
-            s_ = 12 + j * 1.1
-            k = side * (4.5 + j * 0.42) + math.sin(j * 0.8 - ph) * 0.6
-            if (j + i) % 4 != 3:
-                wake[px(at(head, u, -s_, k))] = fade(TIDE[0] if j < 9 else TIDE[1], 235 - j * 8)
-    f.glow(wake)
-
-    def width(s):                                       # the shaft: thick behind the head, thin at the tail
-        return (4.4 * (1 - s / L) ** 0.6 + 0.8) * (1 + 0.22 * math.sin(s * 0.55 - ph * 2))
-    body = {}
-    for j in range(10, L * 2):                          # a stream of water, surging as it flies
-        s_ = j / 2
-        w = width(s_)
-        for kk in range(-int(w * 2), int(w * 2) + 1):
-            k = kk / 2
-            if s_ > L - 8 and _hash(round(s_), kk, i) > 0.55:
-                continue                                # the tail breaking up into drops
-            col = TIDE[1] if -w * 0.5 < k < w * 0.1 else TIDE[3] if k > w * 0.55 else TIDE[2]
-            body[px(at(head, u, -s_, k))] = col
-    f.piece(body, TIDE[4])
-    cur = {}                                            # two currents twisting round it, catching the light
-    for j in range(16, L * 2 - 10):
-        s_ = j / 2
-        for m in (0, 1):
-            a_ = s_ * 0.6 - ph + m * math.pi
-            if math.cos(a_) > 0.1:
-                cur[px(at(head, u, -s_, width(s_) * 0.95 * math.sin(a_)))] = TIDE[0]
-    f.glow(cur)
-    tip = {}                                            # the spearhead: white water, barbed like a crest
-    tri(tip, head, at(head, u, -11, -5.5), at(head, u, -11, 5.5), TIDE[1])
-    tri(tip, at(head, u, -1), at(head, u, -9, -3), at(head, u, -9, 3), TIDE[0])
-    for side in (-1, 1):                                # barbs curling back like little waves
-        line(tip, at(head, u, -10, side * 5.5), at(head, u, -14, side * 7), TIDE[1])
-        line(tip, at(head, u, -14, side * 7), at(head, u, -13, side * 5), TIDE[0])
-    f.piece(tip, TIDE[4])
-    sp = {}                                             # spray thrown off the tail, droplets falling away
-    for j in range(10):
-        a = -L - 1 - j * 1.8 - (i % 2) * 0.9
-        side = math.sin(j * 2.3 + i * 1.7) * (2 + j * 0.45)
-        sp[px(at(head, u, a, side))] = fade(TIDE[0] if j % 3 == 0 else TIDE[1], 240 - j * 20)
-    f.glow(sp)
-    f.glow(sparkle({}, at(head, u, 1), 1, '#FFFFFF', TIDE[1]))
 
 
 # --- Dawn Shield (Knight II): a spinning shield of light ------------------------------
@@ -477,46 +436,6 @@ def draw_dawn_shield(f, head, u, i):
 
 # --- Frost Comet (Mage II): a comet of ice falling out of the sky --------------------------
 COMET_DEG = 66.0                                        # it comes down steeply from up and to the left
-ICE_INK = '#1E4A6A'
-
-
-def draw_frost_comet(f, head, u, i):
-    o = at(head, u, -5)                                 # the core, just behind its leading edge
-    tail = {}                                           # a long tail of frost streaming back up the sky
-    tail = {}                                           # a long, straight tail of frost streaming back up the sky
-    for j in range(2, 46):
-        w = max(0.0, 8.5 * (1 - j / 46) ** 0.75)
-        for kk in range(-int(w * 2), int(w * 2) + 1):
-            k = kk / 2
-            r = abs(k) / max(0.5, w)
-            streak = (kk + j // 4 + i) % 6 == 0 and j > 6
-            col = FROST[0] if r < 0.3 and j < 22 else FROST[1] if r < 0.6 or streak else FROST[2]
-            al = 255 if j < 18 else 255 * (46 - j) / 28
-            tail[px(at(o, u, -j, k))] = fade(col, al * (1 if r < 0.75 else 0.75))
-    f.glow(tail)
-    sh = {}                                             # ice chips shed along the tail
-    for k in range(6):
-        d = 10 + ((k * 7 + i * 5) % 34)
-        q = at(o, u, -d, (k % 3 - 1) * 8 + math.sin(k + i) * 1.5)
-        sh[px(q)] = FROST[0]
-        if k % 2:
-            sh[px((q[0] + 1, q[1]))] = FROST[2]
-    f.glow(sh)
-    f.glow(ring({}, o, 11, fade(FROST[2], 200), gap=1, phase=i * 0.3))   # its cold glitter
-    core = {}
-    disc(core, o, 8, FROST[3])
-    disc(core, (o[0] - 0.8, o[1] - 0.8), 6.6, FROST[2])
-    disc(core, (o[0] - 2, o[1] - 2), 3.6, FROST[1])
-    for k in range(5):                                  # crystal points jutting out, turning as it tumbles
-        a = i * math.pi / 3 + k * 2 * math.pi / 5
-        b = (o[0] + 6.5 * math.cos(a), o[1] + 6.5 * math.sin(a))
-        tri(core, (o[0] + 11.5 * math.cos(a), o[1] + 11.5 * math.sin(a)),
-            (b[0] - 2 * math.sin(a), b[1] + 2 * math.cos(a)), (b[0] + 2 * math.sin(a), b[1] - 2 * math.cos(a)),
-            FROST[1] if k % 2 else FROST[2])
-    core[px((o[0] - 2, o[1] - 2))] = FROST[0]
-    core[px((o[0] - 1, o[1] - 3))] = FROST[0]
-    f.piece(core, ICE_INK)
-    f.glow(sparkle({}, at(o, u, 9), 2 if i % 2 else 1, '#FFFFFF', FROST[1]))
 
 
 # --- Clockwork Mines (Artificer III): a mine tossed in a lob, tumbling ----------------------
@@ -784,37 +703,6 @@ def imp_starfall(f, o, i):
         f.glow(star({}, o, 5 - abs(i - 2), fade(SILVER[0], 240), '#FFFFFF'))
 
 
-def imp_riptide(f, o, i):
-    """Riptide Lance hits: a burst of white water, a whirl of current round the target, a crown of
-    spray thrown out and raining back."""
-    n = 9
-    if i == 0:
-        f.glow(disc(disc({}, o, 5, TIDE[1]), o, 3, TIDE[0]))
-        return
-    wh = {}                                             # the whirl round the target, turning
-    if i <= 7:
-        r = 9 + i * 2
-        for k in range(36):
-            a = 2 * math.pi * k / 30 + i * 0.7
-            if (k + i) % 6 < 4:
-                wh[px((o[0] + r * math.cos(a), o[1] + 4 + r * 0.42 * math.sin(a)))] = TIDE[1] if k % 2 else TIDE[2]
-        f.glow({q: fade(c, 255 if i < 6 else 150) for q, c in wh.items()})
-    if i <= 3:                                          # the burst of white water
-        bl = {}
-        r = (0, 8, 11, 9)[i]
-        disc(bl, o, r, TIDE[2])
-        disc(bl, (o[0] - 1, o[1] - 1), r - 2, TIDE[1])
-        disc(bl, (o[0] - 1.5, o[1] - 1.5), max(1, r - 4.5), TIDE[0])
-        f.piece(bl, TIDE[4]) if i < 3 else f.glow({q: fade(c, 170) for q, c in bl.items()})
-    cr = {}                                             # the crown: blobs thrown up and out, falling back
-    for k in range(9):
-        a = math.radians(-170 + k * 20)
-        r = 6 + i * 2.8
-        q = (o[0] + r * math.cos(a), o[1] + r * 0.9 * math.sin(a) + i * i * 0.4)
-        disc(cr, q, max(0.8, 2.4 - i * 0.18), TIDE[0] if k % 2 else TIDE[1])
-    f.glow({q: fade(c, 255 if i < 7 else 140) for q, c in cr.items()})
-
-
 def imp_bomb(f, o, i):
     """Ember explosion: a white flash, a fireball, smoke rings and flying embers."""
     n = 8
@@ -847,67 +735,6 @@ def imp_bomb(f, o, i):
         em[px(q)] = EMBER[0] if k % 3 == 0 else EMBER[1]
     if i >= 2:
         f.glow({q: fade(c, 255 if i < 6 else 150) for q, c in em.items()})
-
-
-def _crystal(cells, b, h, w, lean, cols):
-    """An ice crystal standing on b: a long six-sided prism with a pointed top, leaning by `lean`."""
-    top = (b[0] + lean * h, b[1] - h)
-    for y in range(int(h) + 1):
-        t = y / max(1, h)
-        x0 = b[0] + lean * y
-        half = w if t < 0.7 else w * (1 - t) / 0.3
-        for x in range(-int(half + 0.5), int(half + 0.5) + 1):
-            cells[px((x0 + x, b[1] - y))] = cols[2] if x > half * 0.3 else cols[1] if x > -half * 0.4 else cols[0]
-    cells[px(top)] = cols[0]
-
-
-def imp_comet(f, o, i):
-    """Frost Comet lands and shatters: a white flash, a frost ring rolling out over the ground, a
-    cluster of ice crystals bursting up, cracking, then flying apart in shards, cold mist left."""
-    n = 12
-    g = (o[0], o[1] + 10)                               # the ground under the hit
-    if i <= 2:                                          # the flash
-        fl = {}
-        r = (7, 13, 10)[i]
-        disc(fl, o, r, fade(FROST[1], 230))
-        disc(fl, o, r * 0.6, FROST[0])
-        f.glow(fl)
-    if 1 <= i <= 10:                                    # the frost ring on the ground, and the frosted crater
-        r = min(30, 8 + i * 4)
-        f.glow(disc({}, g, min(16, 6 + i * 2), fade(FROST[2], 110 if i < 8 else 60), squash=0.45))
-        f.glow(ring({}, g, r, fade(FROST[1] if i < 6 else FROST[2], 250 - i * 18), squash=0.45,
-                    gap=2 if i > 6 else 0))
-    spikes = ((-12, 0, 13, -0.35), (-5, -3, 22, -0.12), (3, -2, 26, 0.08), (11, 0, 17, 0.3),
-              (-8, 4, 11, -0.25), (7, 4, 14, 0.2), (0, 5, 9, 0.0))
-    if 2 <= i <= 7:                                     # the crystals burst up, then crack
-        cr = {}
-        grow = min(1.0, (i - 1) / 3)
-        for dx, dy, h, lean in spikes:
-            _crystal(cr, (g[0] + dx, g[1] + dy - 6), h * grow, 2.6 if h > 15 else 2.0, lean,
-                     (FROST[0], FROST[1], FROST[2]))
-        if i >= 6:                                      # cracks of light running through them
-            for dx, dy, h, lean in spikes:
-                for y in range(2, int(h) - 2, 3):
-                    cr[px((g[0] + dx + lean * y + (1 if y % 2 else -1), g[1] + dy - 6 - y))] = '#FFFFFF'
-        f.piece(cr, ICE_INK)
-    if i >= 8:                                          # shattered: shards fly out and fall, tumbling
-        t = i - 7
-        sh = {}
-        for k, (dx, dy, h, lean) in enumerate(spikes):
-            for m in range(4):
-                a = math.radians(-90 + (dx * 4) + (m - 1.5) * 32)
-                y0 = h * (m + 0.5) / 4
-                q = (g[0] + dx + lean * y0 + math.cos(a) * t * 4.5,
-                     g[1] + dy - 6 - y0 + math.sin(a) * t * 3.5 + t * t * 1.1)
-                spin = [(1, 0), (1, 1), (0, 1), (-1, 1)][(t + k + m) % 4]
-                sh[px(q)] = FROST[0] if m % 2 else FROST[1]
-                sh[px((q[0] + spin[0], q[1] + spin[1]))] = FROST[2]
-        f.glow({q: fade(c, 255 if i < 11 else 150) for q, c in sh.items()})
-        mi = {}                                         # cold mist where they stood
-        for k in range(6):
-            q = (g[0] - 15 + k * 6, g[1] - 3 - t * 1.2 + (k % 2) * 2)
-            disc(mi, q, 3 + t * 0.4, fade(FROST[1], max(0, 150 - t * 30)))
-        f.glow(mi)
 
 
 def imp_mine(f, o, i):
@@ -998,9 +825,9 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('venom-hit', imp_venom, 7, size=40),
     Impact('arrow-stuck', imp_stuck, 8, fps=10),
     Impact('starfall-hit', imp_starfall, 7, size=40),
-    Impact('riptide-hit', imp_riptide, 9, size=64),
+    Impact('riptide-hit', 'pixellab', 10, size=80, fps=16),
     Impact('bomb-blast', imp_bomb, 8, size=48),
-    Impact('comet-burst', imp_comet, 12, size=80),
+    Impact('comet-burst', 'pixellab', 14, size=96),
     Impact('ballista-hit', imp_ballista, 6, size=40),
     Impact('mine-blast', imp_mine, 8, size=48),
     Impact('slash-hit', imp_slash, 5),
@@ -1031,11 +858,11 @@ PROJECTILES = [
     Projectile('starfall-arrow', 'Starfall arrow', 'Archer Affinity Art (Elves): Starfall Volley',
                draw_starfall, 2, size=40, lead=8, dirs=1, fixed_dir=90.0, speed=14, impact='starfall-hit',
                notes='falls straight down from the sky; every crit spawns another'),
-    Projectile('riptide-lance', 'Riptide Lance', 'Mage Art I', draw_riptide, 4, size=88, lead=24, speed=12,
+    Projectile('riptide-lance', 'Riptide Lance', 'Mage Art I', 'pixellab', 8, size=128, lead=24, speed=12,
                impact='riptide-hit', chain=3,
                notes='Tide: Soaks what it hits, then leaps from that hit to the nearest enemy not yet hit '
                      '(within 4 tiles), up to 3 enemies in all'),
-    Projectile('frost-comet', 'Frost Comet', 'Mage Art II', draw_frost_comet, 6, size=112, lead=30, dirs=1,
+    Projectile('frost-comet', 'Frost Comet', 'Mage Art II', 'pixellab', 8, size=112, lead=30, dirs=1,
                fixed_dir=COMET_DEG, speed=13, impact='comet-burst',
                notes='falls out of the sky onto the target: it starts about 10 tiles up and comes down at '
                      f'{COMET_DEG:.0f} degrees (down and to the right) while the comet-mark tightens on the ground; '

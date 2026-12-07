@@ -1,7 +1,8 @@
 # Art
 
-Pixel art for *Keeper of the Light*, drawn in code so every sheet can be rebuilt and tweaked.
-Style, proportions and palettes: [`docs/characters/README.md`](../docs/characters/README.md).
+Pixel art for *Keeper of the Light*. New and redrawn art is made with PixelLab (see
+[PixelLab pieces](#pixellab-pieces)); the rest is still drawn in code. Either way every sheet is
+rebuilt by `src/build.py`. Style, proportions and palettes: [`docs/characters/README.md`](../docs/characters/README.md).
 
 ```
 art/
@@ -21,13 +22,31 @@ python3 build.py hero weapons    # only some parts: hero, weapons, fx, props, ca
 
 Everything in `sprites/` and `previews/` comes out of the build, apart from one hand-kept file,
 `previews/hero/style-options.png` (the early style test that locked the look). Don't edit
-generated files by hand: change the drawing in `src/` and rebuild.
+generated files by hand: change the drawing in `src/` (or the PixelLab export) and rebuild.
+
+## PixelLab pieces
+
+`src/pixellab/<name>.png` + `<name>.json` are effects made on PixelLab (the VFX Creator, through
+the PixelLab MCP's `vfx_workbench`) and exported as they are: frames plus the anchor. They are saved
+in My effects on pixellab.ai under the same title, so they can be opened there and changed. The
+build only places them (`src/lib/pixellab.py`): it turns a projectile to its 16 directions, puts
+each frame's anchor on the cell's, and lays out the Great Wave's row of five. It draws nothing.
+
+| Export | Becomes |
+|---|---|
+| `riptide-lance`, `riptide-hit` | `fx/projectiles/riptide-lance.png`, `fx/impacts/riptide-hit.png` |
+| `frost-comet`, `comet-burst`, `comet-mark` | `fx/projectiles/frost-comet.png`, `fx/impacts/comet-burst.png`, `fx/arts/comet-mark.png` |
+| `great-wave-<front\|side\|back>-<start\|loop>` | `fx/arts/great-wave.png` (down, right/left, up) |
+
+To use a PixelLab export for another sheet, drop it in `src/pixellab/` under the sheet's name and
+give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of a draw function.
 
 ## Source map (`src/`)
 
 | Folder | Module | What it draws |
 |---|---|---|
 | `lib/` | `px.py` | Pixel tools: sprites, palettes, labelled preview sheets, fonts |
+| | `pixellab.py` | Reads the PixelLab exports in `pixellab/`; turns and places their frames |
 | `hero/` | `outfits.py` | The hero facing down: the scarf and every rank's outfit |
 | | `hair.py` | Bald heads in every view; the hair styles and colours drawn over them |
 | | `figure.py` | The hero in 4 directions (front from `outfits.py`, side and back views), every action, the capelet and scarf; the shared skeleton, canvas and pose tools |

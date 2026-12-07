@@ -6,7 +6,7 @@ keeps earning while the app is closed. Fully offline.
 
 ```
 docs/        the design: overview, story and script, characters and art direction, game systems
-art/         the pixel art, drawn in code: game-ready sprites, review previews, and the source
+art/         the pixel art (PixelLab and code): game-ready sprites, review previews, and the source
 index.html   a preview page: the hero's animations and all 27 Light Arts, played from the sprites
 ```
 
