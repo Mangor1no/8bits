@@ -3,7 +3,8 @@
     python3 pack.py [name ...]        (from art/src/pixellab/hero; no names = every spec)
 
 Each <name>.json here names a PixelLab character group, a state in it and, per action, the
-animation of that state. The script downloads the group (cached in /tmp), puts every frame on a
+animation of that state (or one per direction: {"down": ..., "right": ..., "up": ...}). An
+animation may be cut, "name[1:]", or spliced from a list of those, ["run[0:3]", "attack[3:8]"]. The script downloads the group (cached in /tmp), puts every frame on a
 112 x 112 cell (96 x 96 frames sit at (8, 8), the way PixelLab frames them), and writes
 art/sprites/hero96/<name>.png + .json and art/previews/hero96/<name>.gif.
 
@@ -38,6 +39,13 @@ def group_zip(character):
 
 
 def frames(z, state, anim, d):
+    """anim is a name, "name[a:b]" for a slice of its frames, or a list of those, joined."""
+    if isinstance(anim, list):
+        return [im for part in anim for im in frames(z, state, part, d)]
+    cut = slice(None)
+    if anim.endswith(']'):
+        anim, rng = anim[:-1].split('[')
+        cut = slice(*(int(v) if v else None for v in rng.split(':')))
     pre = f'{state}/animations/{anim}/{d}/'
     out = []
     for n in sorted(n for n in z.namelist() if n.startswith(pre) and n.endswith('.png')):
@@ -47,7 +55,7 @@ def frames(z, state, anim, d):
             cell.paste(im, ((C - im.width) // 2, (C - im.height) // 2))
             im = cell
         out.append(im)
-    return out
+    return out[cut]
 
 
 def preview(sheet, meta, path, scale=2, ticks=24):
@@ -69,7 +77,9 @@ def pack(name):
     z = group_zip(spec['character'])
     blocks, meta = [], []
     for action, anim in spec['actions']:
-        rows = {k: frames(z, spec['state'], anim, v) for k, v in DIRS.items()}
+        # anim: one animation for every direction, or {"down": ..., "right": ..., "up": ...}
+        pick = anim if isinstance(anim, dict) else dict.fromkeys(DIRS, anim)
+        rows = {k: frames(z, spec['state'], pick[k], v) for k, v in DIRS.items()}
         rows['left'] = [im.transpose(Image.FLIP_LEFT_RIGHT) for im in rows['right']]
         n = len(rows['down'])
         assert n and all(len(r) == n for r in rows.values()), (name, action, {k: len(r) for k, r in rows.items()})

@@ -30,13 +30,18 @@ The hero redrawn with PixelLab at the new scale (Sea of Stars-level detail; see
   is its own character state).
 - **Frames are 112 × 112**, the ground under him at **(56, 90)**. He stands about 66 px tall.
 - Rows as above: one block of 4 per action (down, left, right, up; left is right mirrored), in the
-  order idle 4, run 8, attack 8, run attack 8, hurt 6, death 7, cast 6, 8 columns.
+  order idle 4, run 8, attack 8, run attack 8, hurt 6, death 7 or 8, cast 6, 8 columns.
   `<name>.json` gives the frame counts and suggested frame times.
 - Previews: [`../previews/hero96/`](../previews/hero96/).
 
 | Sheet | Weapon |
 |---|---|
 | `male-wick-sword` | the plain old sword |
+| `male-wick-knight` | arming sword and round buckler |
+| `male-wick-heavy` | two-handed axe (Breaker) |
+| `male-wick-daggers` | twin daggers |
+| `male-wick-staff` | ruby-topped staff (Mage) |
+| `male-wick-bow` | longbow, held in the left hand |
 
 ## `hero/`
 

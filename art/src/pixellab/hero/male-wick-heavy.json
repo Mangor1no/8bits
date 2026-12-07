@@ -1,0 +1,46 @@
+{
+ "character": "fd780c27-43bd-4334-bde2-f224a8dc81f3",
+ "state": "Heavy2",
+ "actions": [
+  [
+   "idle",
+   "idle"
+  ],
+  [
+   "run",
+   "run"
+  ],
+  [
+   "attack",
+   {
+    "down": "attack-v3",
+    "right": "attack-east",
+    "up": "attack-v3"
+   }
+  ],
+  [
+   "run_attack",
+   {
+    "down": "run-attack",
+    "right": [
+     "run-attack[0:6]",
+     "run-attack[5:6]",
+     "run-attack[7:8]"
+    ],
+    "up": "run-attack"
+   }
+  ],
+  [
+   "hurt",
+   "hurt-v3"
+  ],
+  [
+   "death",
+   "death-v3"
+  ],
+  [
+   "cast",
+   "cast-v3"
+  ]
+ ]
+}

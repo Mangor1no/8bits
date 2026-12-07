@@ -1,0 +1,53 @@
+{
+ "cell": [
+  112,
+  112
+ ],
+ "anchor": [
+  56,
+  90
+ ],
+ "rows": [
+  "down",
+  "left",
+  "right",
+  "up"
+ ],
+ "actions": [
+  {
+   "action": "idle",
+   "frames": 4,
+   "ms": 160
+  },
+  {
+   "action": "run",
+   "frames": 8,
+   "ms": 90
+  },
+  {
+   "action": "attack",
+   "frames": 8,
+   "ms": 80
+  },
+  {
+   "action": "run_attack",
+   "frames": 8,
+   "ms": 80
+  },
+  {
+   "action": "hurt",
+   "frames": 6,
+   "ms": 100
+  },
+  {
+   "action": "death",
+   "frames": 8,
+   "ms": 140
+  },
+  {
+   "action": "cast",
+   "frames": 6,
+   "ms": 90
+  }
+ ]
+}

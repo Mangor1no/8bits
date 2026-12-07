@@ -1,0 +1,11 @@
+{
+ "character": "1af9d036-9c70-4e09-9395-f7931b411acf",
+ "state": "Daggers2",
+ "actions": [["idle", "idle"],
+             ["run", {"down": "run-v3", "right": "run-v3", "up": "run"}],
+             ["attack", {"down": "attack-v3", "right": ["attack-v3[0:7]", "attack-v3[0:1]"], "up": "attack-v3"}],
+             ["run_attack", "run-attack-v3"],
+             ["hurt", {"down": ["hurt-v3[0:3]", "hurt-v3[2::-1]"], "right": "hurt-v3", "up": "hurt-v3"}],
+             ["death", "death-v3"],
+             ["cast", {"down": ["cast-v3[0:3]", "cast-v3[4:6]", "cast-v3[5:6]"], "right": "cast-v3", "up": "cast-v3"}]]
+}
