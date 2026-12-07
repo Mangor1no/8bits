@@ -104,14 +104,16 @@ HEAD_BACK = [
     "..jjjjjjjjjjjj..",
     "....jkksskkj....",
 ]
-# the hero's own side head (HEAD_SIDE stays the base the companions and villagers edit): a real
-# profile, 17 wide: the nose tip sticks out past the brow, a shadow under it, a blush on the
-# cheek, the mouth, and a chin under it, just short of the nose
+# the hero's own side head (HEAD_SIDE stays the base the companions and villagers edit): 16 rows,
+# 2 taller than HEAD_SIDE (a row more at the crown, a cheek row between the eye and the mouth),
+# drawn 2 px further back. A real profile, 17 wide: the nose tip sticks out past the brow, a
+# shadow under it, a blush on the cheek, the mouth, and a chin under it, just short of the nose
 HERO_SIDE = [
     "......HH.HHH.....",
     "....hHHhhHHHh....",
     "..hHHhhhHhhhhh...",
     ".hHhhhhhhhHhhhj..",
+    ".hHhhhhhhhhHhhj..",
     ".hhHhhhhhhhhHhhj.",
     "hhhhhjhhhhhhhjhj.",
     "hhhhjhhhhjhjsjhj.",
@@ -120,9 +122,13 @@ HERO_SIDE = [
     "hhjjhhhkjsslllss.",
     ".hjjhhkkjssddwsss",
     ".hhjjhkkssseEWsk.",
-    "..hjjjkksssxx%ss.",
+    ".hhjjhkksssxxsss.",
+    "..hjjjkksssss%ss.",
     "....jkkkssssssk..",
 ]
+# her long hair for that taller head (HAIR_SIDE_F's locks, two rows lower)
+HERO_HAIR_SIDE_F = [(0, 14, "hhj"), (0, 15, "hhjj"), (0, 16, "hhj"), (0, 17, "hjj"), (1, 18, "jj"),
+                    (2, 2, "rr")]
 # long hair for the female look: extra locks down the back (side) / over the back (back)
 HAIR_SIDE_F = [(0, 12, "hhj"), (0, 13, "hhjj"), (0, 14, "hhj"), (0, 15, "hjj"), (1, 16, "jj"),
                (2, 2, "rr")]
@@ -809,19 +815,22 @@ def _side(look, rank, p):
     if _is_char(look):
         head = _eyes(look.head_side, p.eyes, True)
     else:
-        head = HERO_SIDE if look == 'male' else _female_head(HERO_SIDE, HAIR_SIDE_F)
+        head = HERO_SIDE if look == 'male' else _female_head(HERO_SIDE, HERO_HAIR_SIDE_F)
         if p.eyes in ('blink', 'squeeze'):          # closed: a line through the middle of the eye,
             head = [list(r) for r in head]          # well clear of the blush and mouth below
-            for y in (9, 10, 11):
+            for y in (10, 11, 12):
                 head[y][11:14] = 'sss'
-            head[10][11:14] = 'lll' if p.eyes == 'blink' else 'lls'
+            head[11][11:14] = 'lll' if p.eyes == 'blink' else 'lls'
             if p.eyes == 'squeeze':
-                head[9][13] = head[11][13] = 'l'
+                head[10][13] = head[12][13] = 'l'
             head = [''.join(r) for r in head]
     hb = bob if p.eyes != 'squeeze' else bob
     if not _is_char(look):
         c.part(_shape(HOOD_SIDE, _capelet_cols(rank), ox + 4 + lean, oy + 14 + bob))
-    c.part(_grid(head, pal, ox + 4 + lean, oy + 1 + hb))
+    if _is_char(look):
+        c.part(_grid(head, pal, ox + 4 + lean, oy + 1 + hb))
+    else:                               # the hero's taller head, set 2 px back and 2 px higher
+        c.part(_grid(head, pal, ox + 2 + lean, oy - 1 + hb))
     # near arm + sword
     arm = _limb(sh, hand, s['A'], s['a'], end='hand', end_col=s['g'])
     if s.get('S'):
