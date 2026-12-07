@@ -191,7 +191,7 @@
 
 **Battle sheet.** Hood down (as from Arc 7): long straight silver hair parted in the middle and falling past his shoulders, long pointed ears through the hair, calm pale blue-grey eyes. Ankle-length grey robe split at the front and swaying with his stride, silver leaf stitching on the hem, the hood bunched round his neck, a moss-green tunic and sash, the silver leaf brooch. No weapon in his right hand: he casts from the fingertips. The spellbook is in his left hand, closed at his side; it falls open with glowing pages while he casts.
 
-**Light rune.** Light gathers at his fingertips and he traces a rune of gold light in the air (half, then whole) while the book glows open; it flashes white and fires as a beam that bursts into an eight-point star with a silver ring, then scatters silver shards. Facing away, his casting hand is hidden in front of him: the light spills out round his shoulder, then a bolt flies off ahead, clear of his head, and bursts in the distance.
+**Light rune.** Light gathers at his fingertips and he traces a rune of gold light in the air (half, then whole) while the book glows open; it flashes white and fires as a beam that bursts into an eight-point star with a silver ring, then scatters silver shards. Facing away, he raises his casting hand at his side, out past his head, so the rune and the beam start from his fingertips in view.
 
 **Evolution.**
 - Arc 3 cameo: **hood up**, face in shadow, only the silver hair visible. No name.

@@ -509,11 +509,13 @@ for _v, _rest in SWORD_POSES.items():
 # while the magic bursts at its tip
 SWORD_POSES['right'].update({'c_point': ((5, 0), (1, 0), 8), 'c_hold': ((4, 1), (2, -1), 8)})
 SWORD_POSES['down'].update({'c_point': ((-1, 5), (1, 2), 8), 'c_hold': ((0, 4), (1, 1), 8)})
-SWORD_POSES['up'].update({'c_point': ((1, -4), (1, -2), 7), 'c_hold': ((0, -3), (1, -2), 7)})
+# facing away the caster raises the weapon (or the open hand) at the side, out past the head, so
+# the spell starts from it in view
+SWORD_POSES['up'].update({'c_point': ((-5, -7), (0, -1), 7), 'c_hold': ((-5, -6), (0, -1), 7)})
 CAST = {'cut1': 'c_point', 'cut2': 'c_point', 'cut3': 'c_point', 'follow': 'c_hold',
         'r_low': 'c_point', 'r_rise': 'c_point', 'r_high': 'c_point', 'r_follow': 'c_hold'}
 BACK_HIDDEN = ('cut2', 'cut3', 'follow', 'r_rise', 'r_high', 'r_follow')  # arm reaches away: behind the body
-BEHIND_HEAD = ('cut1', 'r_low', 'c_point', 'c_hold')      # arm up in view, blade away behind the head
+BEHIND_HEAD = ('cut1', 'r_low')      # arm up in view, blade away behind the head
 
 # the hero from behind, arm up in view: (hand from the capelet's edge, blade direction, length)
 HERO_BACK_RAISE = {
@@ -998,12 +1000,7 @@ def _back(look, rank, p):
         hidden = p.sword in BACK_HIDDEN or (not _is_char(look) and p.sword in HERO_BACK_TUCKED)
     if kit is not None:
         _note(p, 'up', hand_s, d, n, kit_off)
-    # a caster with no weapon (Ithiel) casts with the hand in front of him: from behind, the
-    # body hides the arm and hand for the whole cast
-    unseen = _is_char(look) and look.bare_cast and spell_phase(p) is not None
-    if unseen:
-        hidden = True
-    elif hidden:
+    if hidden:
         # the arm reaches across the front: arm and sword sit behind the body. The hero's hand
         # stays up under the capelet, so only the blade comes out below it
         if not _is_char(look) and (kit is None or kit.stance.tuck):
@@ -1167,9 +1164,6 @@ def cast_point(look, v, p):
     ux, uy = sx / m, sy / m
     reach = getattr(look, 'reach', None) or n + 1
     tip = (sh[0] + hdx + ux * reach, sh[1] + hdy + uy * reach - (look.height or 0))
-    if v == 'up' and getattr(look, 'bare_cast', False):
-        # the hand is hidden in front of him: the spell rises straight ahead, over his head
-        return (GX + 12, GY + 4 - (look.height or 0)), (0, -1)
     if v == 'down':
         tip, ux = (FRONT_AXIS - tip[0], tip[1]), -ux
     return (tip[0], tip[1]), (ux, uy)
@@ -1329,14 +1323,8 @@ def render_layers(look, rank, direction, p):
     v = 'right' if direction in ('right', 'left') else direction
     if _is_char(look) and look.magic and p.fall == 0:
         c2 = Canvas()
-        if v == 'up' and getattr(look, 'bare_cast', False):
-            # cast from the hidden hand in front of him: the magic is beyond him, so he is drawn
-            # over it and the beam comes out from behind him, not from his head
-            (getattr(look, 'spell', None) or _magic_burst)(c2, v, p, look)
-            L['body'] = {**c2.px, **L['body']}
-        else:
-            c2.px = L['body']
-            (getattr(look, 'spell', None) or _magic_burst)(c2, v, p, look)
+        c2.px = L['body']
+        (getattr(look, 'spell', None) or _magic_burst)(c2, v, p, look)
     elif p.kit is not None and p.fall == 0:
         p.kit.effect(L, v, p)
     elif p.arc:

@@ -604,7 +604,7 @@ DAG_POSES = {
     },
     'up': {
         'ready': ((-1, 4), (0, -1), 3), 'run': ((-1, 4), (0, 1), 3), 'cock': ((-2, -1), (-1, -1), 4),
-        'slash': ((4, 1), (1, -1), 4), 'guard2': ((2, 1), (0, -1), 4), 'stab': ((3, 0), (0, -1), 4),
+        'slash': ((4, 1), (1, -1), 4), 'guard2': ((2, 1), (0, -1), 4), 'stab': ((-2, -6), (0, -1), 4),
         'cross': ((4, 0), (1, -1), 4), 'open': ((-3, 4), (-1, 1), 4), 'lunge': ((3, 0), (0, -1), 4),
         'tuck': ((-1, 4), (0, 1), 3), 'down': ((-1, 5), (0, 1), 3),
     },
@@ -711,8 +711,9 @@ def _dag_effect(L, v, p, w):
     elif f == 'stab':
         _, tip = _dag_tip(v, p, 'm')
         tx, ty = round(tip[0]), round(tip[1])
-        if v == 'up':
-            tx, ty = AX - 1, GY + 3 + p.bob
+        if v == 'up':       # the thrust out past his head: the spark on the dagger's point
+            hand, u = p['_lay'][0], unit(p['_d'])
+            tx, ty = round(hand[0] + u[0] * (p['_n'] + 2)), round(hand[1] + u[1] * (p['_n'] + 2))
         fx.raw({(tx, ty): ORANGE[0], (tx + 1, ty): ORANGE[1], (tx - 1, ty): ORANGE[1], (tx, ty + 1): ORANGE[1],
                 (tx, ty - 1): ORANGE[1], (tx + 2, ty): ORANGE[2], (tx - 2, ty): ORANGE[2]})
     elif f.startswith('x'):
@@ -762,10 +763,10 @@ DAGGERS = Stance(
         'death': (7, lambda i: Pose(dict(_death(i), sword='down' if i else 'ready', oh='rest'))),
     },
     poses=DAG_POSES, offs=DAG_OFFS, rest=('run',), hold_out=False,
-    behind={'down': (), 'right': ('cock', 'run', 'tuck'), 'up': ('slash', 'guard2', 'stab', 'cross', 'lunge')},
+    behind={'down': (), 'right': ('cock', 'run', 'tuck'), 'up': ('slash', 'guard2', 'cross', 'lunge')},
     off_layers={'down': 'front', 'right': 'back',
                 'up': lambda p: 'back' if p.oh in ('slash', 'cross', 'lunge', 'cock2') else 'front'},
-    up_raise=('cock',), up_hidden=('slash', 'guard2', 'stab', 'cross', 'lunge'),
+    up_raise=('cock', 'stab'), up_hidden=('slash', 'guard2', 'cross', 'lunge'),
     off_hidden=('slash', 'cross', 'lunge', 'cock2'),
     effect=_dag_effect)
 DAGGERS.odirs = DAG_ODIRS
@@ -816,7 +817,7 @@ BOW_POSES = {
 BOW_OFFS = {
     'down': {'rest': (-1, 5), 'aim': (6, 4), 'low': (3, 6)},
     'right': {'rest': (5, 4), 'aim': (9, -1), 'low': (8, 2)},
-    'up': {'rest': (1, 5), 'aim': (-5, -2), 'low': (-3, 2)},
+    'up': {'rest': (1, 5), 'aim': (6, -8), 'low': (4, -2)},     # from behind: out past his head
 }
 AIM = {'down': (0, 1), 'right': (1, 0), 'up': (0, -1)}
 DRAWN = ('nock', 'draw')
@@ -854,14 +855,12 @@ def _bow_effect(L, v, p, w):
     a = AIM[v]
     if f == 'glint':
         tip = (grip[0] + a[0] * 3, grip[1] + a[1] * 3)
-        if v == 'up':
-            tip = (AX, GY + 1 + p.bob)
         _sparkle(fx, round(tip[0]), round(tip[1]))
     elif f.startswith('arrow'):
         k = int(f[-1])
         head = (grip[0] + a[0] * (12 + 8 * k), grip[1] + a[1] * (12 + 8 * k))
-        if v == 'up':
-            head = (AX - 1, GY - 5 + p.bob - 8 * k)
+        if v == 'up':       # leaving the bow, held out past his head
+            head = (grip[0], grip[1] - 13 - 8 * k)
         flight(fx, head, a, ARROW, SILVER[1:] + SILVER[2:] * 4, fade=(k == 2))
 
 
@@ -1107,6 +1106,7 @@ XBOW_POSES = {
              'down': ((-1, 5), (0, 1), 4)},
     'up': {'ready': ((-1, 4), (0, -1), 4), 'run': ((-1, 4), (0, -1), 4), 'aim': ((4, -2), (0, -1), 4),
            'fire': ((4, -3), (0, -1), 4), 'reload': ((-1, 4), (0, 1), 4), 'lower': ((3, 1), (0, -1), 4),
+           # (aim / fire / lower facing up are set below, held out past his head)
            'down': ((-1, 5), (0, 1), 4)},
 }
 XBOW_OFFS = {'down': {'span': (2, 6)}, 'right': {'span': (4, 5)}, 'up': {'span': (1, 5)}}
@@ -1146,8 +1146,6 @@ def _xbow_effect(L, v, p, w):
     n = p._n + w.reach
     muzzle = (hand[0] + u[0] * (n + 1), hand[1] + u[1] * (n + 1))
     a = AIM[v]
-    if v == 'up':
-        muzzle = (AX - 1, GY + 3 + p.bob)
     if f == 'steady':
         fx.raw({(round(muzzle[0]), round(muzzle[1])): EMBER[0]})
     elif f.startswith('bolt'):
@@ -1157,11 +1155,9 @@ def _xbow_effect(L, v, p, w):
             fx.raw({(mx, my): EMBER[0], (mx + 1, my): EMBER[1], (mx - 1, my): EMBER[1], (mx, my - 1): EMBER[1],
                     (mx, my + 1): EMBER[1], (mx + 2, my - 1): EMBER[2], (mx - 2, my + 1): EMBER[2],
                     (mx + 1, my + 2): EMBER[2]})
-        if k == 2 and v != 'up':
+        if k == 2:
             return      # he has lowered the crossbow: the bolt has already left the frame
         head = (muzzle[0] + a[0] * (10 + 8 * k), muzzle[1] + a[1] * (10 + 8 * k))
-        if v == 'up':
-            head = (muzzle[0], muzzle[1] - 4 - 8 * k)
         flight(fx, head, a, BOLT, (EMBER[0], EMBER[1], EMBER[1], EMBER[2], EMBER[2]), fade=(k == 2))
 
 
@@ -1177,8 +1173,12 @@ XBOW = Stance(
     },
     poses=XBOW_POSES, offs=XBOW_OFFS, grip={'*': 3}, rest=(), hold_out=False,
     behind={'down': (), 'right': (), 'up': ('aim', 'fire', 'lower')},
-    up_raise=(), up_hidden=('aim', 'fire', 'lower'), off_hidden=('aim', 'fire', 'lower', 'ready', 'run'),
+    up_raise=('aim', 'fire', 'lower'), up_hidden=(), off_hidden=('aim', 'fire', 'lower', 'ready', 'run'),
     effect=_xbow_effect)
+# from behind the crossbow is raised at his right shoulder, out past his head, so it shows and
+# the bolt leaves its muzzle (the arm comes out at the capelet's edge)
+XBOW.poses['up'].update({'aim': ((-2, -5), (0, -1), 4), 'fire': ((-2, -6), (0, -1), 4),
+                         'lower': ((-1, -1), (0, -1), 4)})
 # while spanning it his left hand leaves the stock for the string
 _xgrip = XBOW.off_hand
 XBOW.off_hand = lambda view, p, sh, hand, d: (
