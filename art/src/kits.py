@@ -920,8 +920,9 @@ def bow(kind):
             if p.oh == 'low':
                 aim = {'down': (0, 1), 'right': (1, 1), 'up': (0, -1)}[v]
                 aim = unit(aim)
-        else:   # at rest the bow hangs upright at his side (facing right: held low in front)
-            aim = {'down': (-1, 0), 'right': unit((1, 1)), 'up': (1, 0)}[v]
+        else:   # at rest the bow hangs upright at his side, the string toward his body (facing
+            # right: upright in front of him, its back to the front)
+            aim = {'down': (-1, 0), 'right': (1, 0), 'up': (1, 0)}[v]
         bend = 2
         pts = limb_pts(grip, aim, bend)
         cells = {}
