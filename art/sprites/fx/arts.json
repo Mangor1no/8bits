@@ -496,7 +496,7 @@
     56,
     50
    ],
-   "frames": 14,
+   "frames": 22,
    "fps": 12,
    "rows": 1,
    "place": "hero",
@@ -505,15 +505,15 @@
    "segments": {
     "start": [
      0,
-     4
+     5
     ],
     "loop": [
-     4,
-     10
+     5,
+     17
     ],
     "end": [
-     10,
-     14
+     17,
+     22
     ]
    },
    "notes": "stays where it was cast: loop for the 8 s it lasts, then the end"
@@ -615,7 +615,7 @@
     64,
     84
    ],
-   "frames": 15,
+   "frames": 30,
    "fps": 12,
    "rows": 1,
    "place": "hero",
@@ -624,15 +624,15 @@
    "segments": {
     "start": [
      0,
-     4
+     6
     ],
     "loop": [
-     4,
-     8
+     6,
+     22
     ],
     "end": [
-     8,
-     15
+     22,
+     30
     ]
    },
    "notes": "starts as he lands from his leap: loop for the 3 s of Block, then play the end"

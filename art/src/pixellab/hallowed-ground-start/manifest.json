@@ -1,0 +1,94 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "Hallowed Ground start",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 5,
+ "loop": false,
+ "canvas": {
+  "w": 112,
+  "h": 80
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 56,
+  "y": 51
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 5,
+   "frame": {
+    "w": 86,
+    "h": 40
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 5,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -43,
+    "y": -21
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 5,
+   "frame": {
+    "w": 86,
+    "h": 40
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 5,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -43,
+    "y": -21
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 1,
+   "frame": {
+    "w": 66,
+    "h": 26
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 1,
+     "columns": 1,
+     "rows": 1
+    }
+   ],
+   "offset": {
+    "x": -33,
+    "y": -20
+   }
+  }
+ ]
+}

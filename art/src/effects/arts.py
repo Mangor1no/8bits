@@ -47,6 +47,14 @@ class Effect:
         self.name, self.title, self.draw, self.frames = name, title, draw, frames
         self.size, self.anchor, self.directional, self.fps = size, anchor, directional, fps
         self.segments, self.place, self.starts, self.notes = segments, place, starts, notes
+        if draw == 'pixellab' and not directional:     # frames and segments come from its exports
+            segs = pixellab.segments(name)
+            self.frames = sum(n for _, n in segs)
+            if len(segs) > 1:
+                self.segments, at = {}, 0
+                for seg, n in segs:
+                    self.segments[seg.rsplit('-', 1)[1]] = [at, at + n]
+                    at += n
         assert anchor[0] * 2 == size[0], 'mirroring needs the anchor in the middle'
 
     def rows(self):
@@ -57,12 +65,10 @@ class Effect:
         if self.draw == 'pixellab' or callable(getattr(self.draw, 'picture', None)):
             if self.draw == 'pixellab':       # made on PixelLab: src/pixellab/<name>[-<view>]
                 src = f'{self.name}-{view}' if view else self.name
-                pic = pixellab.placed(src, i, self.size, self.anchor)
+                ims = list(pixellab.wrapped(src, i, self.size, self.anchor))
             else:                             # PixelLab pieces laid out by draw.picture
-                pic = self.draw.picture(self.size, self.anchor, i, view)
-            ims = [Image.new('RGBA', self.size, (0, 0, 0, 0)), pic]
-            if self.place != 'hero':          # under everything that stands on the ground
-                ims.reverse()
+                ims = [Image.new('RGBA', self.size, (0, 0, 0, 0)),
+                       self.draw.picture(self.size, self.anchor, i, view)]
             return [ImageOps.mirror(im) for im in ims] if d == 'left' else ims
         b, f = Frame(self.size), Frame(self.size)
         self.draw(b, f, self.anchor, i, view)
@@ -326,73 +332,6 @@ def draw_whirlwind(back, front, o, i, view):
     split_glow(back, front, chips, c[1])
 
 
-def _dome(back, front, o, rx, hgt, phase, alpha, fill):
-    """A half-sphere of light over him: its outline, meridians turning, a faint fill."""
-    sil, fc, bc = {}, {}, {}
-    for k in range(int(4 * rx)):
-        t = math.pi * k / (4 * rx)
-        sil[px((o[0] + rx * math.cos(t), o[1] - hgt * math.sin(t)))] = fade(LIGHT[1], alpha)
-    for m in range(6):                 # meridians
-        phi = phase + math.pi * m / 3
-        for k in range(24):
-            th = math.pi / 2 * k / 24
-            q = px((o[0] + rx * math.cos(th) * math.cos(phi),
-                    o[1] - hgt * math.sin(th) + rx * 0.45 * math.cos(th) * math.sin(phi)))
-            (fc if math.sin(phi) > 0 else bc)[q] = fade(LIGHT[2], alpha * (0.75 if math.sin(phi) > 0 else 0.45))
-    if fill:
-        fl = {}
-        for y in range(int(o[1] - hgt), int(o[1]) + 1):
-            for x in range(int(o[0] - rx), int(o[0] + rx) + 1):
-                if ((x - o[0]) / rx) ** 2 + ((y - o[1]) / hgt) ** 2 <= 1:
-                    fl[(x, y)] = fade(LIGHT[1], fill)
-        front.glow(fl)
-    back.glow(bc)
-    front.glow(fc)
-    front.glow(sil)
-    ground_ring(back, front, o, rx, LIGHT[2], alpha=alpha, width=2)
-
-
-def draw_wickhaven_stand(back, front, o, i, view):
-    """Knight Affinity (Humans): he leaps and lands shield-first; a ring rushes in, dragging every enemy
-    within 4 tiles to him; a dome of light closes over him (3 s of total Block), then bursts outward."""
-    if i == 0:
-        burst(front, (o[0], o[1] + 2), 1, 5, LIGHT, rays=8, reach=6, core=5)
-        du = {}                        # he lands: dust thrown out
-        for k in range(8):
-            a = 2 * math.pi * k / 8
-            disc(du, (o[0] + 12 * math.cos(a), o[1] + 5 * math.sin(a) - 1), 2.5, fade('#C8BCA8', 200))
-        split_glow(back, front, du, o[1])
-    if i <= 3:                         # the pull: a ring rushing in, chevrons pointing at him
-        r = 60 - i * 12
-        ground_ring(back, front, o, r, LIGHT[2], alpha=230, width=2, gap=2, phase=i * 0.3)
-        ch = {}
-        for k in range(10):
-            a = 2 * math.pi * k / 10 + 0.4
-            q = (o[0] + (r - 5) * math.cos(a), o[1] + (r - 5) * 0.45 * math.sin(a))
-            v = (-math.cos(a), -0.45 * math.sin(a))
-            m = math.hypot(*v)
-            v = (v[0] / m, v[1] / m)
-            line(ch, q, at(q, v, -3, 2.5), LIGHT[1])
-            line(ch, q, at(q, v, -3, -2.5), LIGHT[1])
-        split_glow(back, front, ch, o[1])
-    if 1 <= i <= 3:                    # start: the dome rises
-        _dome(back, front, o, 22, (10, 18, 26)[i - 1], 0.0, 160 + i * 30, 25)
-    if 4 <= i <= 7:                    # loop: it holds, shimmering
-        _dome(back, front, o, 22, 26, (i - 4) * math.pi / 12, 255, 35)
-        sp = {}
-        for k in range(3):
-            a = math.pi * (0.2 + 0.3 * k) + (i - 4) * 0.5
-            sparkle(sp, (o[0] + 22 * math.cos(a), o[1] - 26 * math.sin(a)), 1, LIGHT[0], LIGHT[1])
-        front.glow(sp)
-    if i == 8:                         # end: the blast
-        _dome(back, front, o, 23, 27, 0.0, 255, 140)
-    if 9 <= i <= 14:
-        t = i - 9
-        burst(front, (o[0], o[1] - 14), t + 1, 7, LIGHT, rays=12, reach=26, core=10)
-        ground_ring(back, front, o, 26 + t * 6, LIGHT[1] if t < 3 else LIGHT[3], alpha=255 - t * 35, width=2,
-                    gap=2 if t >= 3 else 0)
-
-
 def draw_beacon(back, front, o, i, view):
     """Story Art (Arc 8): a pillar of light comes down on him, then stays as an aura round his feet
     (+10% damage, regen) with motes rising out of it."""
@@ -588,86 +527,6 @@ def fox_step_sheet():
 # ---------------------------------------------------------------------------
 # The Knight
 # ---------------------------------------------------------------------------
-def draw_shield_charge(back, front, o, i, view):
-    """Knight I, frame for frame with his run attack while the game slides him 3 tiles: a bow of
-    gold light on his shield, streaks and dust behind him, and a flash when he rams."""
-    face = FACE[view]
-    u = vec(face)
-    c = (o[0], o[1] - CHEST)
-    L = _layer(back, front, view)
-    if 1 <= i <= 7:
-        sh = {}                        # the shock front bowed out ahead of the shield
-        for w in range(3):
-            r = 13 + (i % 2) - w
-            for k in range(-64, 65, 3):
-                if w == 2 and abs(k) > 40:
-                    continue
-                a = math.radians(face + k)
-                sh[px((c[0] + r * math.cos(a), c[1] + r * 0.8 * math.sin(a)))] = fade(LIGHT[w], 255 - abs(k) * 2)
-        L.glow(sh)
-        st = {}                        # streaks behind him
-        for k, side in enumerate((-9, -4, 1, 6, 10)):
-            s0 = 11 + ((k * 3 + i * 4) % 5)
-            for j in range(8 + (k * 5 + i * 3) % 6):
-                st[px(at(c, u, -s0 - j, side))] = fade(LIGHT[1] if j < 3 else LIGHT[2], 220 - j * 20)
-        (front if view == 'up' else back).glow(st)
-        du = {}                        # dust kicked up at his heels
-        for k in range(3):
-            q = at(o, u, -9 - k * 5 - (i % 2) * 2, (k - 1) * 3)
-            disc(du, (q[0], q[1] - (i % 3)), 2.4 - k * 0.5, fade('#C8BCA8', 200 - k * 55))
-        (front if view == 'up' else back).glow(du)
-    if i >= 5:                         # the ram
-        burst(L, at(c, u, 16), i - 5, 4, LIGHT, rays=10, reach=10, core=5, ring_at=10)
-
-
-def draw_hallowed_ground(back, front, o, i, view):
-    """Knight III: his sword goes into the ground; cracks of light run out to a circle 2.5 tiles
-    across and the ground inside glows, runes turning round its rim and light rising off it.
-    Enemies inside are taunted and burn. Start, loop while it lasts (8 s), end."""
-    R = 40
-    if i == 0:
-        burst(front, (o[0], o[1] - 2), 1, 5, LIGHT, rays=10, reach=10, core=6)
-    if i <= 4:                         # start: the cracks run out, the ring opens
-        reach = R * (i + 1) / 5
-        cr = {}
-        for k in range(8):
-            a = 2 * math.pi * k / 8 + 0.2
-            q0 = o
-            for j in range(1, int(reach // 4) + 1):
-                jit = 0.3 * math.sin(j * 1.9 + k * 2.7)
-                q = (o[0] + 4 * j * math.cos(a + jit), o[1] + 4 * j * 0.45 * math.sin(a + jit))
-                line(cr, q0, q, fade(LIGHT[1] if j % 2 else LIGHT[2], 240))
-                q0 = q
-        split_glow(back, front, cr, o[1])
-        ground_ring(back, front, o, reach, LIGHT[1], width=2)
-    if i >= 4:
-        al = 1.0 if i < 10 else 1 - (i - 9) * 0.22
-        t = (i - 4) % 6
-        ground_disc(back, front, o, R, LIGHT[2], 55 * al)
-        ground_ring(back, front, o, R, LIGHT[2], alpha=255 * al, width=2)
-        ground_ring(back, front, o, R - 6, LIGHT[1], alpha=190 * al, gap=3, phase=t * 0.026)
-        ground_ring(back, front, o, R * 0.5, LIGHT[1], alpha=150 * al, gap=2, phase=-t * 0.04)
-        rn = {}                        # runes round the rim, a step a frame (one rune per loop)
-        for k in range(10):
-            a = 2 * math.pi * k / 10 + t * math.pi / 30
-            x, y = px((o[0] + (R - 3) * math.cos(a), o[1] + (R - 3) * 0.45 * math.sin(a)))
-            for d in ((0, 0), (0, -1), (0, -2), (1 if k % 2 else -1, -1)):
-                rn[(x + d[0], y + d[1])] = fade(LIGHT[0], 255 * al)
-        split_glow(back, front, rn, o[1])
-        ry = {}                        # light rising off the ring
-        for k in range(12):
-            a = 2 * math.pi * k / 12 + 0.13
-            ph = (t + k * 2) % 6
-            b = (o[0] + R * math.cos(a), o[1] + R * 0.45 * math.sin(a))
-            for j in range(4):
-                ry[px((b[0], b[1] - 2 - ph * 3 - j))] = fade(LIGHT[1] if j == 0 else LIGHT[2],
-                                                            max(0, 220 - ph * 35 - j * 40) * al)
-        split_glow(back, front, ry, o[1])
-
-
-# ---------------------------------------------------------------------------
-# The Breaker's rift
-# ---------------------------------------------------------------------------
 RIFT = (224, 224)
 RIFT_O = (112, 120)
 
@@ -819,23 +678,21 @@ class PixellabWave:
 
 
 EFFECTS = [
-    Effect('shield-charge', 'Shield Charge', draw_shield_charge, 8, SWING, SWING_O, True, starts=0,
+    Effect('shield-charge', 'Shield Charge', 'pixellab', 8, SWING, SWING_O, True, starts=0,
            notes='frame for frame with his run attack; the game slides him and it with him'),
     Effect('cleave', 'Cleave', draw_cleave, 8, SWING, SWING_O, True, starts=0),
     Effect('flare-slash', 'Flare Slash', draw_flare_slash, 8, SWING, SWING_O, True, starts=0),
     Effect('dawnbreaker-cut', 'Dawnbreaker Cut', draw_dawnbreaker, 8, SWING, SWING_O, True, starts=0),
     Effect('avalanche-rift', 'Avalanche Rift', draw_avalanche_rift, 12, RIFT, RIFT_O, True, starts=4,
            notes='from his hit frame, one row per direction: the rift runs 5 tiles along his aim'),
-    Effect('hallowed-ground', 'Hallowed Ground', draw_hallowed_ground, 14, (112, 80), (56, 50),
-           segments={'start': [0, 4], 'loop': [4, 10], 'end': [10, 14]},
+    Effect('hallowed-ground', 'Hallowed Ground', 'pixellab', 0, (112, 80), (56, 50),
            notes='stays where it was cast: loop for the 8 s it lasts, then the end'),
     Effect('ground-slam', 'Ground Slam', draw_ground_slam, 8, (144, 96), (72, 62)),
     Effect('whirlwind', 'Whirlwind', draw_whirlwind, 6, (128, 96), (64, 70), fps=16, segments={'loop': [0, 6]},
            notes='loop while he spins (2 s); the hero turns a quarter every attack frame under it'),
     Effect('blood-rush', 'Blood Rush', draw_blood_rush, 10, (112, 112), (56, 88),
            segments={'start': [0, 4], 'loop': [4, 10]}, notes='the loop stays on him for the 6 s of the rush'),
-    Effect('wickhaven-stand', 'Wickhaven Stand', draw_wickhaven_stand, 15, (128, 112), (64, 84),
-           segments={'start': [0, 4], 'loop': [4, 8], 'end': [8, 15]},
+    Effect('wickhaven-stand', 'Wickhaven Stand', 'pixellab', 0, (128, 112), (64, 84),
            notes='starts as he lands from his leap: loop for the 3 s of Block, then play the end'),
     Effect('beacon', 'Beacon', draw_beacon, 12, (112, 160), (56, 136),
            segments={'start': [0, 6], 'loop': [6, 12]}, notes='the loop is the aura: keep it on him while it lasts'),

@@ -141,7 +141,7 @@ const ART_SHOW = {
   'maelstrom': ['far', 'riptide-hit'],
 };
 // how many times an effect's loop plays here (the game loops it for as long as the Art lasts)
-const LOOPS = { beacon: 5, whirlwind: 5, 'blood-rush': 4, 'hallowed-ground': 6 };
+const LOOPS = { beacon: 5, whirlwind: 5, 'blood-rush': 4, 'hallowed-ground': 6, 'wickhaven-stand': 2 };
 const STAGE = [288, 232], HERO = [144, 124];
 
 const $ = id => document.getElementById(id);
@@ -314,7 +314,7 @@ function artPlan(art, weapon, dir) {
       if (segs.end) for (let i = segs.end[0]; i < segs.end[1]; i++) order.push(i);
       if (!order.length) order = Array.from({ length: e.frames }, (_, i) => i);
       for (const s0 of [release]) plan.effects.push({ name, row, frames: order.map((i, k) => [i, s0 + k * fms, fms]), x: 0, y: 0 });
-      if (name === 'wickhaven-stand') hold((segs.end[0] - 1) * fms - 3 * a.ms);
+      if (name === 'wickhaven-stand') hold((order.length - (segs.end[1] - segs.end[0])) * fms - 3 * a.ms);   // he holds Block till the dome bursts
     }
   }
   const T = (i) => at(i);
@@ -333,7 +333,8 @@ function artPlan(art, weapon, dir) {
   if (art.name === 'blood-rush') for (let r = 0; r < 4; r++) plan.hits.push([T(8 + r * 8 + 4), imp]);
   if (art.name === 'wickhaven-stand') {             // a leap over the cast; landing drags the dummy in
     plan.leap = release; plan.pull = { from: release, to: release + 250, extra: 26 };
-    const e = plan.effects[0]; const k = e.frames.findIndex(q => q[0] === 9); plan.hits.push([e.frames[k][1], imp]);
+    const e = plan.effects[0], burst = ARTS.effects['wickhaven-stand'].segments.end[0] + 1;   // the flash as the dome bursts
+    plan.hits.push([e.frames.find(q => q[0] === burst)[1], imp]);
   }
   if (art.name === 'rend-flurry') {
     plan.hits = [];

@@ -1,0 +1,91 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "shield-charge-down",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 8,
+ "loop": false,
+ "canvas": {
+  "w": 200,
+  "h": 200
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 100,
+  "y": 119
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "depth": "whole",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 8,
+   "frame": {
+    "w": 53,
+    "h": 106
+   },
+   "offset": {
+    "x": -34,
+    "y": -75
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 8,
+     "rows": 1
+    }
+   ]
+  },
+  {
+   "name": "behind",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 8,
+   "frame": {
+    "w": 31,
+    "h": 69
+   },
+   "offset": {
+    "x": -16,
+    "y": -73
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 8,
+     "rows": 1
+    }
+   ]
+  },
+  {
+   "name": "front",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 8,
+   "frame": {
+    "w": 53,
+    "h": 106
+   },
+   "offset": {
+    "x": -34,
+    "y": -75
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 8,
+     "rows": 1
+    }
+   ]
+  }
+ ]
+}

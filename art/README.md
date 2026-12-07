@@ -28,7 +28,11 @@ generated files by hand: change the drawing in `src/` (or the PixelLab export) a
 
 `src/pixellab/<name>.png` + `<name>.json` are effects made on PixelLab (the VFX Creator, through
 the PixelLab MCP's `vfx_workbench`) and exported as they are: frames plus the anchor. They are saved
-in My effects on pixellab.ai under the same title, so they can be opened there and changed. The
+in My effects on pixellab.ai under the same title, so they can be opened there and changed. Effects
+that wrap round the hero are exported with `--game-pack` around his sprite and kept as a folder
+`src/pixellab/<name>/` (`manifest.json` plus the `whole`, `behind` and `front` sheets), which gives
+the `-back` and `-front` sheets. An effect in parts is `<name>-start`, `<name>-loop` and
+`<name>-end`, played one after the other; the sheet's frames and segments come from them. The
 build only places them (`src/lib/pixellab.py`): it turns a projectile to its 16 directions, puts
 each frame's anchor on the cell's, and lays out the Great Wave's row of five. It draws nothing.
 
@@ -37,6 +41,10 @@ each frame's anchor on the cell's, and lays out the Great Wave's row of five. It
 | `riptide-lance`, `riptide-hit` | `fx/projectiles/riptide-lance.png`, `fx/impacts/riptide-hit.png` |
 | `frost-comet`, `comet-burst`, `comet-mark` | `fx/projectiles/frost-comet.png`, `fx/impacts/comet-burst.png`, `fx/arts/comet-mark.png` |
 | `great-wave-<front\|side\|back>-<start\|loop>` | `fx/arts/great-wave.png` (down, right/left, up) |
+| `shield-charge-right/`; `-down/`, `-up/` | `fx/arts/shield-charge-back.png`, `-front.png`. Down and up are the side view turned a quarter turn about his body (the part can't be aimed) |
+| `dawn-shield` | `fx/projectiles/dawn-shield.png` (looks the same every way: centred, not turned to a head) |
+| `hallowed-ground-<start\|loop\|end>/` | `fx/arts/hallowed-ground-back.png`, `-front.png` |
+| `wickhaven-stand-<start\|loop\|end>/` | `fx/arts/wickhaven-stand-back.png`, `-front.png` |
 
 To use a PixelLab export for another sheet, drop it in `src/pixellab/` under the sheet's name and
 give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of a draw function.

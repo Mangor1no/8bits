@@ -406,35 +406,6 @@ def _hash(a, b, c=0):
 
 
 # --- Dawn Shield (Knight II): a spinning shield of light ------------------------------
-def _heater(cells, o, w, h, cols):
-    """A heater shield face-on, w wide (squeezed as it spins edge-on), h tall: rim, field, a sun."""
-    for y in range(-h // 2, h // 2 + 1):
-        t = (y + h / 2) / h                          # 0 at the top, 1 at the point
-        half = w / 2 * (1.0 if t < 0.55 else max(0.0, 1 - (t - 0.55) / 0.45) ** 0.8)
-        for x in range(-int(half + 0.5), int(half + 0.5) + 1):
-            edge = abs(x) >= half - 1 or y == -h // 2
-            cells[px((o[0] + x, o[1] + y))] = cols[3] if edge else cols[1]
-    if w > 3:
-        cells[px((o[0], o[1] - 1))] = cols[0]
-        for q in ((0, -3), (0, 1), (-2, -1), (2, -1)):
-            cells[px((o[0] + q[0] * w / 9, o[1] - 1 + q[1]))] = cols[0]
-
-
-def draw_dawn_shield(f, head, u, i):
-    o = head
-    f.glow(disc({}, o, 11, fade(FLARE[2], 70)))        # its halo
-    w = 14 * max(0.3, abs(math.cos(i * math.pi / 4)))   # spinning: wide, edge-on, wide again
-    cells = {}
-    _heater(cells, o, w, 17, (FLARE[0], FLARE[1], FLARE[2], FLARE[4]))
-    f.piece(cells, None)
-    sp = {}
-    for k in range(3):                                  # motes thrown off the rim
-        a = 2 * math.pi * k / 3 + i * 0.9
-        sp[px((o[0] + 12 * math.cos(a), o[1] + 12 * math.sin(a)))] = FLARE[1]
-    f.glow(sp)
-
-
-# --- Frost Comet (Mage II): a comet of ice falling out of the sky --------------------------
 COMET_DEG = 66.0                                        # it comes down steeply from up and to the left
 
 
@@ -867,7 +838,7 @@ PROJECTILES = [
                notes='falls out of the sky onto the target: it starts about 10 tiles up and comes down at '
                      f'{COMET_DEG:.0f} degrees (down and to the right) while the comet-mark tightens on the ground; '
                      'the comet-burst plays on the ground point and Freezes everything within 2 tiles'),
-    Projectile('dawn-shield', 'Dawn Shield', 'Knight Art II', draw_dawn_shield, 8, size=40, lead=0, dirs=1, speed=13,
+    Projectile('dawn-shield', 'Dawn Shield', 'Knight Art II', 'pixellab', 8, size=40, lead=0, dirs=1, speed=13,
                impact='light-hit',
                notes='thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies '
                      'back to him; it spins, so it looks the same every way it flies'),
