@@ -547,31 +547,27 @@ def color_arc(fx, cx, cy, r, a0, a1, cols, thick=2):
     fx.raw(cells)
 
 
-ARROW_PAL = {'e': '#FFFFFF', 'S': '#C9D3DC', 's': '#8C98A8', 'w': '#D89A5A', 'W': '#9A6234',
-             'f': '#FFFFFF', 'F': '#E04848', 'k': '#4A4A5A', 'o': '#FFB040', 'O': '#E0602A'}
-ARROW = [".e.", "eSe", "SsS", ".w.", ".w.", ".W.", ".w.", ".w.", ".W.", "FwF", "FWF", "f.f"]
-BOLT = [".e.", "eSe", "SsS", "sks", ".k.", ".k.", ".k.", "oko", "O.O"]
+# Where a shot leaves the weapon on the frame just drawn: the effects set it, build.py reads it
+# (projectile-spawns.json). (x, y) is where the projectile's head starts, in the view's own layout
+# (before the left / up mirror), and (dx, dy) the way it flies.
+SPAWN = {}
 
 
-def flight(fx, tip, u, pic, trail, fade=False):
-    """A flying arrow or bolt drawn big and outlined, its head at `tip`, pointing along u, with
-    a speed trail behind it; fading, only the trail's dots and the head are left."""
+def spawn(shot, head, u):
+    SPAWN.clear()
+    SPAWN.update(shot=shot, x=round(head[0]), y=round(head[1]), dx=u[0], dy=u[1])
+
+
+def _puff(fx, o, u, cols):
+    """A little cloud of air where the string snaps forward: two curls either side of the line."""
     cells = {}
-    if fade:
-        stamp(cells, tip, u, pic[:3], ARROW_PAL, 0, -1)
-    else:
-        stamp(cells, tip, u, pic, ARROW_PAL, 0, -1)
-    fx.part(cells)
-    tail = len(pic) if not fade else 3
-    dots = {}
-    for i, col in enumerate(trail):
-        for k in ((-1, 1) if i < 2 else (0,)):
-            if fade and i % 2:
-                continue
-            q = at(tip, u, -(tail + i), k)
-            if q not in cells:
-                dots[q] = col
-    fx.raw(dots)
+    for k in (-2, 2):
+        q = at(o, u, -1, k)
+        cells[(round(q[0]), round(q[1]))] = cols[1]
+        q = at(o, u, -2, k * 1.5)
+        cells[(round(q[0]), round(q[1]))] = cols[2]
+    cells[(round(o[0]), round(o[1]))] = cols[0]
+    fx.raw(cells)
 
 
 def streak(fx, start, u, length, cols, gap=0):
@@ -845,6 +841,8 @@ SILVER = ('#FFFFFF', '#E6F0FF', '#B8D8F4')
 
 
 def _bow_effect(L, v, p, w):
+    """The draw glints on the arrowhead; on the loose the arrow leaves the bow (the game flies it:
+    fx.py's arrow) with a puff of air off the string. The frames after it are clear."""
     fx = fx_canvas(L)
     f = p.fx or ''
     if not f:
@@ -856,12 +854,12 @@ def _bow_effect(L, v, p, w):
     if f == 'glint':
         tip = (grip[0] + a[0] * 3, grip[1] + a[1] * 3)
         _sparkle(fx, round(tip[0]), round(tip[1]))
-    elif f.startswith('arrow'):
-        k = int(f[-1])
-        head = (grip[0] + a[0] * (12 + 8 * k), grip[1] + a[1] * (12 + 8 * k))
+    elif f == 'arrow0':
+        head = (grip[0] + a[0] * 12, grip[1] + a[1] * 12)
         if v == 'up':       # leaving the bow, held out past his head
-            head = (grip[0], grip[1] - 13 - 8 * k)
-        flight(fx, head, a, ARROW, SILVER[1:] + SILVER[2:] * 4, fade=(k == 2))
+            head = (grip[0], grip[1] - 13)
+        spawn('arrow', head, a)
+        _puff(fx, (grip[0] + a[0] * 3, grip[1] + a[1] * 3), a, SILVER)
 
 
 def _bow_attack(i):
@@ -1023,17 +1021,58 @@ class _Caster:
 
 
 def _staff_effect(L, v, p, w):
-    if rpg.spell_phase(p) is None:
+    """The orb gathers light as he raises the staff and throws it on the swing: a bright flash and a
+    ring on the head where the light bolt leaves (the game flies it: fx.py's light-bolt), then a
+    few sparks fading off the head."""
+    phase = rpg.spell_phase(p)
+    if phase is None:
         return
     look = _Caster(w.reach)
     if v == 'up':
-        # the burst sits on the staff's head as this stance holds it (its own up poses)
+        # the head as this stance holds it (its own up poses)
         hand, (dx, dy) = p['_lay'][0], p['_d']
         m = max(abs(dx), abs(dy))
         r = w.reach + 2                     # the middle of the head piece, past the shaft's end
-        tip = (hand[0] + dx / m * r, hand[1] + dy / m * r)
-        look.at = tip
-    rpg._magic_burst(fx_canvas(L), v, p, look)
+        look.at = (hand[0] + dx / m * r, hand[1] + dy / m * r)
+    tip = getattr(look, 'at', None) or rpg.cast_point(look, v, p)[0]
+    core, bright, mid, dark = MAGE_MAGIC
+    tx, ty = round(tip[0]), round(tip[1])
+    fx = fx_canvas(L)
+    cells = {}
+    plus = ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
+    if phase == -2:                         # a spark wakes in the orb
+        cells[(tx, ty)] = core
+    elif phase == -1:
+        cells.update({(tx + dx, ty + dy): bright for dx, dy in plus})
+        cells[(tx, ty)] = core
+    elif phase == 0:                        # gathering: motes drawn in to the orb
+        for k, (dx, dy) in enumerate(((-4, -3), (4, -2), (-3, 4), (4, 3))):
+            cells[(tx + dx, ty + dy)] = mid if k % 2 else bright
+        cells.update({(tx + dx, ty + dy): bright for dx, dy in plus})
+        cells[(tx, ty)] = core
+    elif phase == 1:                        # the release
+        a = AIM[v]
+        spawn('light-bolt', (tip[0] + a[0] * 10, tip[1] + a[1] * 10), a)
+        for i in range(16):
+            t = 2 * math.pi * i / 16
+            cells[(round(tx + 4 * math.cos(t)), round(ty + 3.2 * math.sin(t)))] = mid if i % 2 else bright
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                if dx * dx + dy * dy <= 5:
+                    cells[(tx + dx, ty + dy)] = bright if dx * dx + dy * dy > 1 else core
+    elif phase == 2:                        # the ring thins and spreads
+        for i in range(0, 20, 2):
+            t = 2 * math.pi * i / 20
+            cells[(round(tx + 6 * math.cos(t)), round(ty + 4.8 * math.sin(t)))] = mid
+        cells.update({(tx + dx, ty + dy): bright for dx, dy in plus})
+        cells[(tx, ty)] = core
+    else:                                   # a few motes left over
+        for dx, dy in ((-5, -2), (5, 1), (-1, 5), (2, -5)):
+            cells[(tx + dx, ty + dy)] = dark
+        cells[(tx, ty)] = bright
+    fx.raw(cells)
+    if phase in (1, 2):
+        _sparkle(fx, tx + (6 if phase == 1 else -6), ty - 4)
 
 
 STAFF = Stance(
@@ -1136,6 +1175,7 @@ EMBER = ('#FFF6C8', '#FFB040', '#E0602A')
 
 
 def _xbow_effect(L, v, p, w):
+    """The bolt leaves the muzzle in a shower of sparks (the game flies it: fx.py's bolt)."""
     fx = fx_canvas(L)
     f = p.fx or ''
     if not f or p._hand is None:
@@ -1147,19 +1187,16 @@ def _xbow_effect(L, v, p, w):
     n = p._n + w.reach
     muzzle = (hand[0] + u[0] * (n + 1), hand[1] + u[1] * (n + 1))
     a = AIM[v]
+    mx, my = round(muzzle[0]), round(muzzle[1])
     if f == 'steady':
-        fx.raw({(round(muzzle[0]), round(muzzle[1])): EMBER[0]})
-    elif f.startswith('bolt'):
-        k = int(f[-1])
-        if k == 0:      # the shot: sparks at the muzzle
-            mx, my = round(muzzle[0]), round(muzzle[1])
-            fx.raw({(mx, my): EMBER[0], (mx + 1, my): EMBER[1], (mx - 1, my): EMBER[1], (mx, my - 1): EMBER[1],
-                    (mx, my + 1): EMBER[1], (mx + 2, my - 1): EMBER[2], (mx - 2, my + 1): EMBER[2],
-                    (mx + 1, my + 2): EMBER[2]})
-        if k == 2:
-            return      # he has lowered the crossbow: the bolt has already left the frame
-        head = (muzzle[0] + a[0] * (10 + 8 * k), muzzle[1] + a[1] * (10 + 8 * k))
-        flight(fx, head, a, BOLT, (EMBER[0], EMBER[1], EMBER[1], EMBER[2], EMBER[2]), fade=(k == 2))
+        fx.raw({(mx, my): EMBER[0]})
+    elif f == 'bolt0':      # the shot: sparks at the muzzle
+        fx.raw({(mx, my): EMBER[0], (mx + 1, my): EMBER[1], (mx - 1, my): EMBER[1], (mx, my - 1): EMBER[1],
+                (mx, my + 1): EMBER[1], (mx + 2, my - 1): EMBER[2], (mx - 2, my + 1): EMBER[2],
+                (mx + 1, my + 2): EMBER[2]})
+        spawn('bolt', (muzzle[0] + a[0] * 10, muzzle[1] + a[1] * 10), a)
+    elif f == 'bolt1':      # smoke curling off the muzzle
+        fx.raw({(mx + a[0] * 2, my - 1): '#B8A8A8', (mx + a[0] * 3 + 1, my - 2): '#8E8088'})
 
 
 XBOW = Stance(

@@ -169,10 +169,10 @@ What real-time combat needs on top of what is already drawn ([`art/README.md`](.
 
 | Area | Have | Need |
 |---|---|---|
-| **Hero, basic attacks** | Every class stance: idle, run, attack, run attack, hurt, death, 4 directions; arrows, bolts, frost cracks, slash arcs, the staff's burst | The **Mage's light bolt** as a projectile; the **lantern swing** (no class weapon) |
+| **Hero, basic attacks** | Every class stance: idle, run, attack, run attack, hurt, death, 4 directions; frost cracks, slash arcs; the bow's loose, the crossbow's muzzle sparks and the staff's gather-and-release on the frame the shot leaves (`sprites/hero/projectile-spawns.json` says where and which way) | The **lantern swing** (no class weapon) |
 | **Hero, Light Arts** | — | A cast pose per class and the effect of every Art: 3 class Arts × 6 classes, 6 Affinity Arts, 3 Story Arts (Flare Slash in its five weapon shapes, Dawnbreaker Cut, Beacon) |
-| **Projectiles** | Arrow, crossbow bolt | Light bolt, shadow bolt (enemy), Flare arrow, Riptide Lance, Bellows Bomb, Ballista bolt, Volley and Starfall arrows; each with a flight loop and an impact |
-| **Impacts** | — | A hit spark per element (Light, Wild, Tide, Frost, Ember, Star) and a plain one; a crit burst |
+| **Projectiles** | Every one as its own sprite (`sprites/fx/`, built by `fx.py`): arrow, crossbow bolt, the Mage's light bolt, the enemy shadow bolt, Flare arrow and Flare bolt, Piercing Shot, Marking Arrow, Volley and Starfall arrows, Riptide Lance, Bellows Bomb (a lob), Ballista bolt. Each has a flight loop in 16 directions (or one, if it only flies one way) and its own impact; speeds, piercing and lob height in `projectiles.json` | Light Art projectiles still to come with their Arts (Ithiel's and the other companions' spells too) |
+| **Impacts** | One per projectile (above) | A hit spark per element (Light, Wild, Tide, Frost, Ember, Star) and a plain one for melee; a crit burst |
 | **Ailments and reactions** | — | Small loops on the enemy for Chill, Freeze, Burn, Soak, Rend, Dazzle, Mark; bursts for Crack, Floe, Steam, Hunt, Prism |
 | **Telegraphs** | — | Red ground circle, line and cone (filling up as the attack comes) |
 | **Nests** | — | Sleeping pool with wisps, the trigger ring, the boiling wake-up, shadows rising out of it, the leash dots, sinking back, the cleansing |
@@ -180,7 +180,7 @@ What real-time combat needs on top of what is already drawn ([`art/README.md`](.
 | **Pets and constructs** | — | Battle sheets: idle, move, attack, skill, knocked out |
 | **UI** | — | Joystick, attack button, Art buttons with cooldown wipe, AUTO toggle, potion button, HP and boss bars, wave counter, damage-number font, target rings |
 
-Suggested order: the Mage's light bolt and the element hit sparks (every class uses them), then telegraphs and the nest wake/spawn, then one monster of each archetype for Wickhaven, then the Light Arts class by class.
+Suggested order: the element hit sparks (every class uses them), then telegraphs and the nest wake/spawn, then one monster of each archetype for Wickhaven, then the Light Arts class by class.
 
 ---
 

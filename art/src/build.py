@@ -14,6 +14,13 @@ Game-ready sprite sheets (1x, transparent, 64 x 56 cells, ground anchor (32, 46)
   art/sprites/hero/weapons/<weapon>-front.png       the weapon in front of him, with its slashes
                                        Draw weapon back, base, hair, weapon front.
   art/sprites/aura/<rank>.png          3 frames in a row
+  art/sprites/hero/projectile-spawns.json  per ranged weapon, action and direction: the frame
+                                       the shot leaves on, where its head starts and its way
+  art/sprites/fx/projectiles/<name>.png  a flying projectile: one row per direction (16, from
+                                       east clockwise; one row if it flies one way), frames
+                                       left to right, the projectile's position at the centre
+  art/sprites/fx/impacts/<name>.png    its hit: frames left to right
+  art/sprites/fx/projectiles.json      sizes, frame counts, fps, speeds, which impact
 Previews:
   art/concepts/hero-ranks.png          every rank facing down, on its aura
   art/concepts/hero-hair.png           every hair style on both faces, and the hair colours
@@ -21,8 +28,12 @@ Previews:
   art/concepts/actions/<rank>.png      every action of one rank (male), 4 directions
   art/concepts/anim/<action>.gif       one action, every rank, all 4 directions
   art/concepts/weapons/lineup.png      every weapon base in his hands, key frames
-  art/concepts/weapons/<stance>.gif    one stance, every action, 4 directions
+  art/concepts/weapons/<stance>.gif    one stance, every action, 4 directions (shots flying)
+  art/concepts/fx/projectiles.png      every projectile in 8 directions and its impact
+  art/concepts/fx/projectiles.gif      every projectile flying and hitting
 """
+import json
+import math
 import os
 
 from PIL import Image, ImageDraw
@@ -32,6 +43,8 @@ from hero3 import RANKS
 import hair
 from rpg import ACTIONS, DIRS, W, H, frames, image, layer_frames, over
 import kits
+import fx
+import rpg
 from aura import aura, AURA_RANKS, FRAMES
 import crew
 import npc
@@ -215,6 +228,68 @@ def gifs():
         _gif(out('concepts', 'anim', f'{act}.gif'), grid, loop, ms=TIMING[act])
 
 
+def spawn_points(w):
+    """{action: {direction: {frame, x, y, dx, dy, shot}}}: where weapon w's shot leaves, read off
+    the effects as the frames are drawn (kits.SPAWN), in sheet-cell pixels."""
+    got = {}
+    for act, n, _ in ACTIONS:
+        for d in DIRS:
+            for i, p in enumerate(rpg.poses(act, w)):
+                kits.SPAWN.clear()
+                rpg.render_layers('male/none', 'Wick', d, p)
+                if not kits.SPAWN:
+                    continue
+                s = dict(kits.SPAWN)
+                x, y, dx = s['x'], s['y'] - p.hop, s['dx']
+                if d in ('left', 'up'):     # those views are mirrored after drawing
+                    x, dx = 2 * rpg.AX - 1 - x, -dx
+                got.setdefault(act, {})[d] = dict(frame=i, x=x, y=y, dx=dx + 0, dy=s['dy'], shot=s['shot'])
+    return got
+
+
+def projectile_spawns():
+    """sprites/hero/projectile-spawns.json, for every weapon that shoots."""
+    doc = {'about': 'Where each ranged weapon\'s shot leaves the hero: the attack frame (0-based) '
+                    'it spawns on, its head (x, y) in the 64 x 56 cell, and the way it flies (dx, dy). '
+                    'Place the projectile with its centre `lead` px behind the head (projectiles.json).',
+           'weapons': {}}
+    for w in kits.WEAPONS.values():
+        sp = spawn_points(w)
+        if sp:
+            doc['weapons'][w.name] = sp
+    with open(out('sprites', 'hero', 'projectile-spawns.json'), 'w') as f:
+        json.dump(doc, f, indent=1)
+    return doc
+
+
+def _clip_over(base, im, x, y):
+    """alpha_composite that lets im hang off any edge of base."""
+    x0, y0 = max(0, -x), max(0, -y)
+    x1, y1 = min(im.size[0], base.size[0] - x), min(im.size[1], base.size[1] - y)
+    if x1 > x0 and y1 > y0:
+        base.alpha_composite(im.crop((x0, y0, x1, y1)), (x + x0, y + y0))
+
+
+def with_shot(ims, sp, ms):
+    """The frames of one action with its shot flying out from the spawn (previews only: in the game
+    the projectile is its own sprite). sp: spawn_points()[action][direction] or None."""
+    if not sp:
+        return ims
+    pr = fx.BY_NAME[sp['shot']]
+    step = pr.speed * 16 * ms / 1000
+    deg = math.degrees(math.atan2(sp['dy'], sp['dx'])) % 360
+    out_ims = []
+    for i, im in enumerate(ims):
+        k = i - sp['frame']
+        if k >= 0:
+            im = im.copy()
+            hx_, hy_ = sp['x'] + sp['dx'] * step * k, sp['y'] + sp['dy'] * step * k
+            cx, cy = hx_ - sp['dx'] * pr.lead, hy_ - sp['dy'] * pr.lead
+            _clip_over(im, pr.frame(deg, k % pr.frames), round(cx - pr.size / 2), round(cy - pr.size / 2))
+        out_ims.append(im)
+    return out_ims
+
+
 WEAPON_SHOTS = [('idle', 'down', 0), ('idle', 'right', 0), ('idle', 'up', 0), ('attack', 'down', 3),
                 ('attack', 'down', 4), ('attack', 'right', 2), ('attack', 'right', 4), ('attack', 'up', 4),
                 ('run_attack', 'right', 4)]
@@ -227,15 +302,31 @@ def weapon_previews():
     for name, weapons in stances():
         for w in weapons:
             title = w.title if w else 'Plain sword'
-            rows.append((title, [image(frames('male', 'Wick', a, d, w)[i]) for a, d, i in WEAPON_SHOTS]))
+            sp = spawn_points(w) if w else {}
+            rows.append((title, [with_shot([image(c) for c in frames('male', 'Wick', a, d, w)],
+                                           sp.get(a, {}).get(d), 110)[i] for a, d, i in WEAPON_SHOTS]))
     _label_sheet(out('concepts', 'weapons', 'lineup.png'), 'WEAPONS  (Wick, male)', rows, 3)
     for name, weapons in stances():
         if name == 'sword':
             continue
         w = weapons[1]
-        cache = {(a, d): [image(c) for c in frames('male', 'Wick', a, d, w)] for a, n, _ in ACTIONS for d in DIRS}
+        sp = spawn_points(w)
+        cache = {(a, d): with_shot([image(c) for c in frames('male', 'Wick', a, d, w)], sp.get(a, {}).get(d), 110)
+                 for a, n, _ in ACTIONS for d in DIRS}
         grid = [[(lambda i, a=a, d=d, n=n: cache[(a, d)][i % n]) for a, n, _ in ACTIONS] for d in DIRS]
         _gif(out('concepts', 'weapons', f'{name}.gif'), grid, 40, ms=110)
+
+
+def fx_assets():
+    """Projectiles and their impacts: game sheets, projectiles.json and the previews."""
+    for p in fx.PROJECTILES:
+        fx.projectile_sheet(p).save(out('sprites', 'fx', 'projectiles', f'{p.name}.png'))
+    for imp in fx.IMPACTS.values():
+        fx.impact_sheet(imp).save(out('sprites', 'fx', 'impacts', f'{imp.name}.png'))
+    with open(out('sprites', 'fx', 'projectiles.json'), 'w') as f:
+        json.dump(fx.catalogue(), f, indent=1)
+    fx.preview_sheet(out('concepts', 'fx', 'projectiles.png'))
+    fx.preview_gif(out('concepts', 'fx', 'projectiles.gif'))
 
 
 def crew_assets():
@@ -323,4 +414,6 @@ if __name__ == '__main__':
     previews()
     gifs()
     weapon_previews()
+    projectile_spawns()
+    fx_assets()
     print('done')

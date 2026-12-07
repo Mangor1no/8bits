@@ -1,0 +1,364 @@
+{
+ "directions": "rows: 16 steps of 22.5 degrees from right (east), clockwise on screen; one-row sheets fly one way (fixed_dir) or look the same every way",
+ "anchor": "frame centre = the projectile position; the head is `lead` px ahead of it",
+ "speed_units": "tiles per second (a tile is 16 px)",
+ "projectiles": {
+  "arrow": {
+   "title": "Arrow",
+   "used_by": "Archer: basic attack (bow)",
+   "sheet": "projectiles/arrow.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 2,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 7,
+   "speed": 12,
+   "pierce": false,
+   "lob_height_tiles": null,
+   "impact": "arrow-hit",
+   "notes": null
+  },
+  "bolt": {
+   "title": "Crossbow bolt",
+   "used_by": "Artificer: basic attack (crossbow)",
+   "sheet": "projectiles/bolt.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 3,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 6,
+   "speed": 14,
+   "pierce": false,
+   "lob_height_tiles": null,
+   "impact": "bolt-hit",
+   "notes": null
+  },
+  "light-bolt": {
+   "title": "Light bolt",
+   "used_by": "Mage: basic attack (staff)",
+   "sheet": "projectiles/light-bolt.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 6,
+   "speed": 9,
+   "pierce": false,
+   "lob_height_tiles": null,
+   "impact": "light-hit",
+   "notes": null
+  },
+  "shadow-bolt": {
+   "title": "Shadow bolt",
+   "used_by": "Shadows: the Shooter archetype",
+   "sheet": "projectiles/shadow-bolt.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 4,
+   "speed": 4.5,
+   "pierce": false,
+   "lob_height_tiles": null,
+   "impact": "shadow-hit",
+   "notes": "slower than Lio runs, so it can be walked out of"
+  },
+  "flare-arrow": {
+   "title": "Flare arrow",
+   "used_by": "Story Art Flare Slash, with a bow",
+   "sheet": "projectiles/flare-arrow.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 2,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 8,
+   "speed": 13,
+   "pierce": false,
+   "lob_height_tiles": null,
+   "impact": "flare-hit",
+   "notes": null
+  },
+  "flare-bolt": {
+   "title": "Flare bolt",
+   "used_by": "Story Art Flare Slash, with a staff or crossbow",
+   "sheet": "projectiles/flare-bolt.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 6,
+   "speed": 11,
+   "pierce": false,
+   "lob_height_tiles": null,
+   "impact": "flare-hit",
+   "notes": null
+  },
+  "piercing-shot": {
+   "title": "Piercing Shot",
+   "used_by": "Archer Art I",
+   "sheet": "projectiles/piercing-shot.png",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 2,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 10,
+   "speed": 16,
+   "pierce": true,
+   "lob_height_tiles": null,
+   "impact": "pierce-hit",
+   "notes": "passes through every enemy in a line"
+  },
+  "marking-arrow": {
+   "title": "Marking Arrow",
+   "used_by": "Archer Art III",
+   "sheet": "projectiles/marking-arrow.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 3,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 8,
+   "speed": 12,
+   "pierce": false,
+   "lob_height_tiles": null,
+   "impact": "mark-hit",
+   "notes": "the impact leaves the Mark star over the enemy"
+  },
+  "volley-arrow": {
+   "title": "Volley arrow",
+   "used_by": "Archer Art II",
+   "sheet": "projectiles/volley-arrow.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 2,
+   "fps": 12,
+   "rows": 1,
+   "fixed_dir": 90.0,
+   "lead": 6,
+   "speed": 14,
+   "pierce": false,
+   "lob_height_tiles": null,
+   "impact": "arrow-stuck",
+   "notes": "falls straight down from about 3 tiles up onto the target area"
+  },
+  "starfall-arrow": {
+   "title": "Starfall arrow",
+   "used_by": "Archer Affinity Art (Elves): Starfall Volley",
+   "sheet": "projectiles/starfall-arrow.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 2,
+   "fps": 12,
+   "rows": 1,
+   "fixed_dir": 90.0,
+   "lead": 8,
+   "speed": 14,
+   "pierce": false,
+   "lob_height_tiles": null,
+   "impact": "starfall-hit",
+   "notes": "falls straight down from the sky; every crit spawns another"
+  },
+  "riptide-lance": {
+   "title": "Riptide Lance",
+   "used_by": "Mage Art I",
+   "sheet": "projectiles/riptide-lance.png",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 4,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 9,
+   "speed": 11,
+   "pierce": true,
+   "lob_height_tiles": null,
+   "impact": "riptide-hit",
+   "notes": "Tide: Soaks what it passes through"
+  },
+  "bellows-bomb": {
+   "title": "Bellows Bomb",
+   "used_by": "Artificer Art I",
+   "sheet": "projectiles/bellows-bomb.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 8,
+   "fps": 12,
+   "rows": 1,
+   "fixed_dir": null,
+   "lead": 0,
+   "speed": 7,
+   "pierce": false,
+   "lob_height_tiles": 1.5,
+   "impact": "bomb-blast",
+   "notes": "lobbed: rises about 1.5 tiles and lands on the target; the game draws its ground shadow"
+  },
+  "ballista-bolt": {
+   "title": "Ballista bolt",
+   "used_by": "Artificer Art II (the turret fires it)",
+   "sheet": "projectiles/ballista-bolt.png",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 2,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 9,
+   "speed": 15,
+   "pierce": true,
+   "lob_height_tiles": null,
+   "impact": "ballista-hit",
+   "notes": null
+  }
+ },
+ "impacts": {
+  "arrow-hit": {
+   "sheet": "impacts/arrow-hit.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 6,
+   "fps": 14
+  },
+  "bolt-hit": {
+   "sheet": "impacts/bolt-hit.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 6,
+   "fps": 14
+  },
+  "light-hit": {
+   "sheet": "impacts/light-hit.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 6,
+   "fps": 14
+  },
+  "shadow-hit": {
+   "sheet": "impacts/shadow-hit.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 6,
+   "fps": 14
+  },
+  "flare-hit": {
+   "sheet": "impacts/flare-hit.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 7,
+   "fps": 14
+  },
+  "pierce-hit": {
+   "sheet": "impacts/pierce-hit.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 5,
+   "fps": 14
+  },
+  "mark-hit": {
+   "sheet": "impacts/mark-hit.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 6,
+   "fps": 14
+  },
+  "arrow-stuck": {
+   "sheet": "impacts/arrow-stuck.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 8,
+   "fps": 10
+  },
+  "starfall-hit": {
+   "sheet": "impacts/starfall-hit.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 7,
+   "fps": 14
+  },
+  "riptide-hit": {
+   "sheet": "impacts/riptide-hit.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 7,
+   "fps": 14
+  },
+  "bomb-blast": {
+   "sheet": "impacts/bomb-blast.png",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 8,
+   "fps": 14
+  },
+  "ballista-hit": {
+   "sheet": "impacts/ballista-hit.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 6,
+   "fps": 14
+  }
+ }
+}
