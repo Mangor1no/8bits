@@ -1,19 +1,55 @@
 # Art
 
-Pixel art for *Keeper of the Light*, drawn in code so it can be rebuilt and tweaked.
-Style, sizes and rules: [`docs/characters/README.md`](../docs/characters/README.md).
+Pixel art for *Keeper of the Light*, drawn in code so every sheet can be rebuilt and tweaked.
+Style, proportions and palettes: [`docs/characters/README.md`](../docs/characters/README.md).
+
+```
+art/
+├── sprites/     game-ready sheets (1x, transparent): what the game loads. Formats: sprites/README.md
+├── previews/    enlarged, labelled sheets and GIFs for review; never shipped
+└── src/         the drawings, and build.py, which writes both folders above
+```
+
+## Rebuild
+
+From `art/src` (needs Pillow):
+
+```
+python3 build.py                 # everything, a few minutes
+python3 build.py hero weapons    # only some parts: hero, weapons, fx, props, cast
+```
+
+Everything in `sprites/` and `previews/` comes out of the build, apart from one hand-kept file,
+`previews/hero/style-options.png` (the early style test that locked the look). Don't edit
+generated files by hand: change the drawing in `src/` and rebuild.
+
+## Source map (`src/`)
+
+| Folder | Module | What it draws |
+|---|---|---|
+| `lib/` | `px.py` | Pixel tools: sprites, palettes, labelled preview sheets, fonts |
+| `hero/` | `outfits.py` | The hero facing down: the scarf and every rank's outfit |
+| | `hair.py` | Bald heads in every view; the hair styles and colours drawn over them |
+| | `figure.py` | The hero in 4 directions (front from `outfits.py`, side and back views), every action, the capelet and scarf; the shared skeleton, canvas and pose tools |
+| | `armory.py` | The 21 class weapons and a stance per weapon type: poses, effects, where shots leave |
+| | `aura.py` | The rank aura circles under his feet |
+| | `power.py` | Rank power: each rank's light over the attacks, under the shots, on the hits |
+| `effects/` | `projectiles.py` | Every projectile and its impact |
+| `props/` | `dummy.py` | The training dummy |
+| `cast/` | `companions.py` | The companions, on the hero's skeleton and actions |
+| | `npc.py` | Townsfolk on the same skeleton (idle, walk, talk); Wickhaven's people |
+| | `beasts.py` | Animals and riders: Flick, Biscuit, Truffle, Sal, Old Mother Oak |
+| | `cleansed.py` | The cleansed creatures: Grumbles, the Marshmother, the Forge Warden, Ember |
+| `cast/regions/` | `mossback.py`, `saltmere.py`, `frostpeak.py`, `embermines.py`, `sylvanreach.py`, `aldric.py` | Each region's people and rides |
+| `builders/` | `hero_assets.py`, `weapon_assets.py`, `fx_assets.py`, `prop_assets.py`, `cast_assets.py` | Turn the drawings into sheets and previews; `common.py` holds the shared grid and preview tools |
+
+## Previews (`previews/`)
 
 | Folder | What |
 |---|---|
-| `src/` | The drawings. `px.py` (sprite and sheet tools), `hero3.py` (the hero's front: scarf, every rank outfit), `hair.py` (the hero's bald heads in every view and the hair styles and colours drawn over them), `rpg.py` (the hero in 4 directions: front from `hero3.py`, side and back views, every action; the hooded capelet and the long scarf end), `kits.py` (the hero's weapons: the 21 base weapons and a stance per weapon type, with their poses and effects), `aura.py` (rank aura circles), `fx.py` (projectiles and their impacts: arrows, bolts, the light and shadow bolts, the Arts' shots), `power.py` (rank power: each rank's light over the attacks, under the shots and on the hits), `dummy.py` (the training dummy), `crew.py` (the companions on the hero's skeleton: same frames, anchor and actions), `npc.py` (village people on the same skeleton: idle, walk, talk), `mossback.py` (the beastkin of Mossback Hills), `saltmere.py` (Saltmere: Dunn, the caravan, merfolk riding barrels and the shell carriage), `frostpeak.py` (the orcs; the old runner in his sled), `embermines.py` (the dwarves; Dagny on her beetle), `sylvanreach.py` (the elves), `aldric.py` (young and old Aldric), `giants.py` (the cleansed creatures: Grumbles, the Marshmother, the Forge Warden, Ember), `beasts.py` (Flick, Biscuit, Truffle, Sal in her barrel, Old Mother Oak), `build.py` (writes everything below) |
-| `sprites/hero/` | Game-ready hero sheets, one per look and rank: `male-wick.png` … `female-keeper.png`. 64 × 56 frames. Each action is 4 rows (down, left, right, up): idle 10, run 8, attack 8, run attack 8, hurt 5, death 7, so 24 rows (no walk), frames left to right. These hold the plain sword and the starting hair. The game builds the hero from layers, the same frames: per stance (`sword`, `knight`, `heavy`, `daggers`, `bow`, `staff`, `crossbow`) a bald `<stance>/base/<look>-<rank>.png` and `<stance>/hair/<style>-<rank>.png`, and per weapon `weapons/<slug>-back.png` and `weapons/<slug>-front.png`. Draw weapon back → base → hair → weapon front → rank power; any weapon and style on either look. Rank power, from Spark up, is `power/<slug>-<rank>.png` per weapon: the same grid, filled on the attack and run-attack rows (the rank's glow and particles round the weapon's arcs, sparks and flashes). Weapon previews in `concepts/weapons/` (the shots composited in flying). |
-| `sprites/crew/` | Companion sheets (`wren.png`, `bramble.png`, `coralie.png`, `thorga.png`, `kara.png`, `ithiel.png`), laid out like the hero's. Preview GIFs with every action in `concepts/crew/`. |
-| `sprites/npc/` | Village sprites (Wickhaven and Mossback Hills so far): one block of 4 rows (down, left, right, up) per action: idle 10, walk 8, talk 6. `old-mother-oak.png` is 96 × 80 frames, anchor (48, 74), one row each for idle 8 and talk 6. Previews in `concepts/npc/` (`lineup-<region>.png`, one GIF each). |
-| `sprites/fx/` | Projectiles, each its own sprite: `projectiles/<name>.png` has one row per direction (16 steps of 22.5° from east, clockwise; one row if it only flies one way) and its flight frames left to right, the projectile's position at the centre of each square frame; `impacts/<name>.png` is its hit, frames left to right. `projectiles.json` gives each one's frame size, frames, fps, speed (tiles/s), lead (head ahead of the centre), piercing, lob height and impact. The hero's sheets show only the release: `sprites/hero/projectile-spawns.json` says, per ranged weapon, action and direction, which frame the shot leaves on, where its head starts and which way it flies. Rank power (`power.py`): `rank/<rank>-trail.png` (16 directions × 4 frames, 64 × 64, drawn **under** any projectile the hero shoots with its centre on the projectile's head) and `rank/<rank>-hit.png` (7 frames, 64 × 64, over the impact or a melee hit), Spark to Keeper; `rank-power.json` has those and the suggested hit-stop, shake and damage-number size per rank. Previews in `concepts/fx/` (`rank-power.gif` shows every rank attacking with each stance). |
-| `sprites/props/` | `training-dummy.png`: the training dummy, 64 × 56 frames with the hero's anchor (32, 46) at the foot of its post; rows idle 4, then hit-right, hit-left, hit-up, hit-down 6 each (knocked the way the hero faces: a white flash, it rocks over and wobbles back, shedding straw). Previews in `concepts/dummy/` (`attacks.gif`: every class hitting it, at Wick and at Keeper). |
-| `sprites/aura/` | Game-ready aura circles, Blaze to Keeper: 3 different frames of 64 × 56 in a row, looping. |
-| `concepts/` | Preview sheets and animated GIFs for review (enlarged, labelled). Not for the game. |
-
-**Anchor.** Hero and aura frames share one anchor: the ground under the hero at **(32, 46)**. Draw the aura, then the hero, at the same position.
-
-**Rebuild.** From `art/src`: `python3 build.py` (needs Pillow).
+| `hero/` | `ranks.png` (every rank on its aura), `hair.png` (styles and colours), `aura.png`, `actions/<rank>.png` (every action, 4 directions), `anim/<action>.gif` (one action, every rank) |
+| `weapons/` | `lineup.png` (every weapon in his hands), `<stance>.gif` (one stance, every action, shots flying) |
+| `fx/` | `projectiles.png` and `.gif` (every projectile and its impact), `rank-power.png` and `.gif` (the same attacks at every rank) |
+| `props/` | `training-dummy.png`, `dummy-attacks.gif` (every class hitting the dummy, at Wick and Keeper) |
+| `companions/` | `<name>.gif`: every action, 4 directions |
+| `npc/` | `<region>.png` (everyone in the region), `<region>/<name>.gif` |

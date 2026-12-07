@@ -26,7 +26,7 @@
 | **Cozy chibi proportions** | Big heads: on a 24 × 32 human the head is **15 rows**, the body 10, legs and shoes 7 (about **1 : 2**). Big low eyes, blush, no nose or mouth in the idle pose. | Realistic proportions; tiny heads; faces with too many features to read. |
 | **Every race looks like its home** | Materials and colors come from where they live (see §3). | Races that differ only by ear shape or skin color. |
 
-**Pixel style (locked with the hero sprite, [`art/concepts/hero-options.png`](../../art/concepts/hero-options.png)):** front-facing cozy chibi in the style of farm-life pixel RPGs. One near-black plum outline `#2B2230` around everything **and** on inside lines (arm against body, between the legs, the jerkin edge). Eyes are 3 × 2 px with a lash row above, a white catch-light on the outer side and the iris color below. Brows 2 rows above the lashes. Hair is big and drawn in clumps with light strands. Arms hang a little out from the body (an A-shape) and the feet stand apart.
+**Pixel style (locked with the hero sprite, [`art/previews/hero/style-options.png`](../../art/previews/hero/style-options.png)):** front-facing cozy chibi in the style of farm-life pixel RPGs. One near-black plum outline `#2B2230` around everything **and** on inside lines (arm against body, between the legs, the jerkin edge). Eyes are 3 × 2 px with a lash row above, a white catch-light on the outer side and the iris color below. Brows 2 rows above the lashes. Hair is big and drawn in clumps with light strands. Arms hang a little out from the body (an A-shape) and the feet stand apart.
 
 **The 24 × 32 human skeleton** (every human-size sprite starts from this):
 

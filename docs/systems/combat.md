@@ -92,7 +92,7 @@ Lio's **rank** (Wick → Keeper, [`progression.md`](progression.md)) is the stor
 
 Flickering is not weaker, it is *unstable*: the same strength as Torch, but the light keeps failing, like his aura. **Hit-stop** (the frames freeze for a moment on the hit frame), **screen shake** and the **damage-number size** grow with rank too; the numbers above are starting points for the feel pass. The rank's look is cosmetic: the damage itself comes from the build.
 
-Art: three layers on top of the class's own sheets (rank power is never baked into them, so any weapon goes with any rank): a **melee / release overlay** per weapon and rank over the attack, a **trail** under each projectile the hero shoots, and a **hit overlay** over the impact or melee hit ([`art/README.md`](../../art/README.md), `rank-power.json`).
+Art: three layers on top of the class's own sheets (rank power is never baked into them, so any weapon goes with any rank): a **melee / release overlay** per weapon and rank over the attack, a **trail** under each projectile the hero shoots, and a **hit overlay** over the impact or melee hit ([`art/sprites/README.md`](../../art/sprites/README.md), `rank-power.json`).
 
 ---
 
@@ -143,7 +143,7 @@ A **nest** is a pool of darkness on the map ([`overworld.md`](overworld.md#4-sha
 
 Flick teaches one thing at a time, on the first nest outside Wickhaven: *"See the ring? Step in and they wake up. Hit the big button. …No, the big one."* Then the joystick (*"Walk out of the red. Red is bad. That's the whole lesson."*), then the leash (*"Too many? Run past the dots. They'll sulk back home."*). Light Arts are taught when Spark unlocks (Ch 5).
 
-Before the nest, a **training dummy** stands in Wickhaven's square (a straw sack on a post with a target painted on its chest; [`art/sprites/props/training-dummy.png`](../../art/sprites/props/training-dummy.png)). Flick has the player hit it first: it flashes, rocks over on its springy post away from the blow, sheds straw and pops a damage number, and it never fights back. It stays there for trying out a new weapon or Art. Preview of every class hitting it: [`art/concepts/dummy/attacks.gif`](../../art/concepts/dummy/attacks.gif).
+Before the nest, a **training dummy** stands in Wickhaven's square (a straw sack on a post with a target painted on its chest; [`art/sprites/props/training-dummy.png`](../../art/sprites/props/training-dummy.png)). Flick has the player hit it first: it flashes, rocks over on its springy post away from the blow, sheds straw and pops a damage number, and it never fights back. It stays there for trying out a new weapon or Art. Preview of every class hitting it: [`art/previews/props/dummy-attacks.gif`](../../art/previews/props/dummy-attacks.gif).
 
 ---
 
@@ -186,13 +186,13 @@ The Vigil ([`overworld.md`](overworld.md#5-the-vigil-idle-layer)) is the idle la
 
 ## 8. Art and animation work list
 
-What real-time combat needs on top of what is already drawn ([`art/README.md`](../../art/README.md)).
+What real-time combat needs on top of what is already drawn ([`art/README.md`](../../art/README.md); formats in [`art/sprites/README.md`](../../art/sprites/README.md)).
 
 | Area | Have | Need |
 |---|---|---|
 | **Hero, basic attacks** | Every class stance: idle, run, attack, run attack, hurt, death, 4 directions; frost cracks, slash arcs; the bow's loose, the crossbow's muzzle sparks and the staff's gather-and-release on the frame the shot leaves (`sprites/hero/projectile-spawns.json` says where and which way) | The **lantern swing** (no class weapon) |
 | **Hero, Light Arts** | — | A cast pose per class and the effect of every Art: 3 class Arts × 6 classes, 6 Affinity Arts, 3 Story Arts (Flare Slash in its five weapon shapes, Dawnbreaker Cut, Beacon) |
-| **Projectiles** | Every one as its own sprite (`sprites/fx/`, built by `fx.py`): arrow, crossbow bolt, the Mage's light bolt, the enemy shadow bolt, Flare arrow and Flare bolt, Piercing Shot, Marking Arrow, Volley and Starfall arrows, Riptide Lance, Bellows Bomb (a lob), Ballista bolt. Each has a flight loop in 16 directions (or one, if it only flies one way) and its own impact; speeds, piercing and lob height in `projectiles.json` | Light Art projectiles still to come with their Arts (Ithiel's and the other companions' spells too) |
+| **Projectiles** | Every one as its own sprite (`sprites/fx/`, built by `projectiles.py`): arrow, crossbow bolt, the Mage's light bolt, the enemy shadow bolt, Flare arrow and Flare bolt, Piercing Shot, Marking Arrow, Volley and Starfall arrows, Riptide Lance, Bellows Bomb (a lob), Ballista bolt. Each has a flight loop in 16 directions (or one, if it only flies one way) and its own impact; speeds, piercing and lob height in `projectiles.json` | Light Art projectiles still to come with their Arts (Ithiel's and the other companions' spells too) |
 | **Rank power** | Every rank's overlay over every weapon's attack, its projectile trail and its hit (§2) | Over the Light Arts when they are drawn |
 | **Impacts** | One per projectile (above), and a plain melee pair: `slash-hit` (swords, daggers) and `smash-hit` (axes, mauls) | A hit spark per element (Light, Wild, Tide, Frost, Ember, Star); a crit burst |
 | **Ailments and reactions** | — | Small loops on the enemy for Chill, Freeze, Burn, Soak, Rend, Dazzle, Mark; bursts for Crack, Floe, Steam, Hunt, Prism |

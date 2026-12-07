@@ -1,20 +1,16 @@
 # 8bits
 
-Design docs for **Keeper of the Light** (working title): a pixel-art, fully offline idle RPG for iOS.
+**Keeper of the Light** (working title): a pixel-art RPG for iOS. Explore a top-down world, fight
+in real time right on the map, and follow a 9-arc story about uniting divided races. An idle layer
+keeps earning while the app is closed. Fully offline.
 
-- [Project overview](docs/overview.md)
-- [Story bible](docs/story-bible.md)
-- [Races, gear and Trust](docs/systems/races-gear-trust.md)
-- [Overworld: explore, talk, fight](docs/systems/overworld.md)
-- [Combat: real time, player-controlled](docs/systems/combat.md)
-- [Hero builds: classes and Mastery tree](docs/systems/hero-builds.md)
-- [Class paths: full Mastery tree branches](docs/systems/class-paths.md)
-- [Progression: level, XP, attribute growth](docs/systems/progression.md)
-- [Hero items](docs/systems/items.md)
-- [Item sets](docs/systems/item-sets.md)
-- [Drops and rarity](docs/systems/drops.md)
-- [Economy: gold and diamonds](docs/systems/economy.md)
-- [Potions and quest items](docs/systems/consumables-and-quest-items.md)
-- [Pets](docs/systems/pets.md)
-- [Script](docs/script/README.md)
-- [Characters and art direction](docs/characters/README.md)
+```
+docs/   the design: overview, story and script, characters and art direction, game systems
+art/    the pixel art, drawn in code: game-ready sprites, review previews, and the source
+```
+
+- **Design docs:** start with the [project overview](docs/overview.md); everything else is listed in
+  [`docs/README.md`](docs/README.md).
+- **Art:** [`art/README.md`](art/README.md) explains the folders and how to rebuild;
+  [`art/sprites/README.md`](art/sprites/README.md) gives the sheet formats the game loads. To see
+  the art, look in [`art/previews/`](art/previews/).

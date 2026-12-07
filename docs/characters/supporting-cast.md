@@ -3,7 +3,7 @@
 > Supporting characters get a **64 × 64 portrait with 4 expressions** (neutral, happy, sad, signature) and a village or story-scene sprite. Battle sprites only where noted.
 > Each one **changes on screen** as the story moves; the "Changes" line is how the village shows the story without words.
 >
-> **Village sprites (drawn so far: Wickhaven, Mossback Hills, Saltmere, Frostpeak, Ember Mines, Sylvanreach; Aldric and the cleansed creatures are in their own line-ups).** Same 64 × 56 frames and anchor as the hero, drawn like Wren: a hand-drawn face and hair, an outfit with its own accents, a prop in hand. Each has **idle (10), walk (8) and talk (6)** in 4 directions; talking opens the mouth and gestures with the free hand. Sheets: `art/sprites/npc/`, previews: `art/concepts/npc/` (`lineup-<region>.png` shows everyone in a region).
+> **Village sprites (drawn so far: Wickhaven, Mossback Hills, Saltmere, Frostpeak, Ember Mines, Sylvanreach; Aldric and the cleansed creatures are in their own line-ups).** Same 64 × 56 frames and anchor as the hero, drawn like Wren: a hand-drawn face and hair, an outfit with its own accents, a prop in hand. Each has **idle (10), walk (8) and talk (6)** in 4 directions; talking opens the mouth and gestures with the free hand. Sheets: `art/sprites/npc/`, previews: `art/previews/npc/` (`lineup-<region>.png` shows everyone in a region).
 > Creatures are drawn at the same chibi scale, a little bigger than the sizes below: **Flick** about 14 × 19 (floats, flickers, sparks trail when he moves), **Biscuit** about 22 × 20 (trots, barks, pants), **Truffle** about 18 × 15 (trots, oinks; his eyes don't agree on where to look). **Sal** sits in her barrel under a striped awning with a basket of bread (the wheels turn when she rolls, the water sloshes when she stops). **Old Mother Oak** has her own 96 × 80 frame, anchor (48, 74), one direction, idle (8) and talk (6).
 
 ---
@@ -161,7 +161,7 @@ A small, round, very confused **piglet** owned by a bear-folk farmer. Shadow for
 ### Beastkin townsfolk (crowd set)
 Wolf-folk (tall, lean, grey/brown), fox-folk (small, quick, rust-red), bear-folk (huge, round, brown), tortoise-folk (slow, mossy). Shared wardrobe: grass weave, hide, beads, hearth-orange accents.
 
-**Sprites (`art/src/mossback.py`).** Each species has its own head in all views (ears, muzzle, mane; a snout in profile), and a tail that peeks out from the front, streams behind in profile and swings as they walk (bears: a stub, seen from behind; tortoises: a shell instead).
+**Sprites (`art/src/cast/regions/mossback.py`).** Each species has its own head in all views (ears, muzzle, mane; a snout in profile), and a tail that peeks out from the front, streams behind in profile and swings as they walk (bears: a stub, seen from behind; tortoises: a shell instead).
 
 | Sprite | Look |
 |---|---|
@@ -230,7 +230,7 @@ Wolf-folk (tall, lean, grey/brown), fox-folk (small, quick, rust-red), bear-folk
 Humans and merfolk in matching **patched blue company jackets** (`#4B6A94`). Merfolk ride in water-barrel carts. Shadow form: The Lost Caravan.
 
 ### Saltmere sprites
-**`art/src/saltmere.py`.** Merfolk who can't walk ride in a vehicle: the upper body is the normal walking sprite cut at the waist and seated in the vehicle, which rolls on wheels and sloshes (`beasts.Rider`, the same rig as Sal's barrel).
+**`art/src/cast/regions/saltmere.py`.** Merfolk who can't walk ride in a vehicle: the upper body is the normal walking sprite cut at the waist and seated in the vehicle, which rolls on wheels and sloshes (`beasts.Rider`, the same rig as Sal's barrel).
 
 | Sprite | Look |
 |---|---|
@@ -273,7 +273,7 @@ Humans and merfolk in matching **patched blue company jackets** (`#4B6A94`). Mer
 Broad, weathered; fur, quilted leather, frost-iron, bone. Children are round and shy and hide behind parents (Arc 4) → ride on shoulders at the Festival (Arc 5).
 
 ### Frostpeak sprites
-**`art/src/frostpeak.py`.** Grey-green skins, tusks, fur and quilted leather. The old runner sits in a sled (`beasts.Rider`): it glides without bobbing and kicks up snow behind the runners.
+**`art/src/cast/regions/frostpeak.py`.** Grey-green skins, tusks, fur and quilted leather. The old runner sits in a sled (`beasts.Rider`): it glides without bobbing and kicks up snow behind the runners.
 
 | Sprite | Look |
 |---|---|
@@ -316,7 +316,7 @@ Broad, weathered; fur, quilted leather, frost-iron, bone. Children are round and
 Short and wide, beards on everyone, soot, leather aprons, riveted plate, brass. Lanterns everywhere in their halls (warm red-gold light).
 
 ### Ember Mines sprites
-**`art/src/embermines.py`.** Short (2 px under the hero), wide, bearded. Dagny rides her beetle (`beasts.Rider`): its six legs step as it walks and kick up sand.
+**`art/src/cast/regions/embermines.py`.** Short (2 px under the hero), wide, bearded. Dagny rides her beetle (`beasts.Rider`): its six legs step as it walks and kick up sand.
 
 | Sprite | Look |
 |---|---|
@@ -345,7 +345,7 @@ Short and wide, beards on everyone, soot, leather aprons, riveted plate, brass. 
 Tall, thin, quiet, grey and moss robes, silver details. They walk slowly and never in groups larger than three.
 
 ### Sylvanreach sprites
-**`art/src/sylvanreach.py`.** Built on Ithiel's head (long pointed ears, a parting, long straight hair); 3 to 4 px taller than the hero.
+**`art/src/cast/regions/sylvanreach.py`.** Built on Ithiel's head (long pointed ears, a parting, long straight hair); 3 to 4 px taller than the hero.
 
 | Sprite | Look |
 |---|---|

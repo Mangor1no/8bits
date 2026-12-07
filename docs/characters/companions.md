@@ -7,7 +7,7 @@
 
 ---
 
-> **Sprites.** Every companion is drawn like Wren: a hand-drawn face and hair, an outfit with its own accent colours (see each Palette), three tones per material. Sheets: `art/sprites/crew/`, previews: `art/concepts/crew/`.
+> **Sprites.** Every companion is drawn like Wren: a hand-drawn face and hair, an outfit with its own accent colours (see each Palette), three tones per material. Sheets: `art/sprites/companions/`, previews: `art/previews/companions/`.
 
 ## Wren
 
