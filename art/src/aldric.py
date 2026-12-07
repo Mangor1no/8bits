@@ -26,15 +26,15 @@ def greatsword(ch, c, view, ox, oy, p):
     """Kara's huge greatsword on his back: a long steel blade, a brass guard, a wrapped grip."""
     S, s, G, L = '#C8D0DA', '#8C95A3', '#E8B04B', '#5A3A24'
     if view == 'up':
+        # a straight 45-degree line from over his right shoulder down to his left hip
         cells = {}
-        for k in range(17):
-            x, y = ox + 17 - k * 10 // 16, oy + 13 + k
+        for k in range(15):
+            x, y = ox + 19 - k, oy + 15 + k
             cells[(x, y)] = S
-            cells[(x - 1, y)] = s
-        for dx in range(-2, 3):
-            cells[(ox + 17 + dx, oy + 16 - abs(dx) // 2)] = G
-        cells[(ox + 18, oy + 13)] = L
-        cells[(ox + 18, oy + 12)] = L
+            cells[(x + 1, y)] = s
+        for d in (-2, -1, 1, 2):                                    # the guard, across the blade
+            cells[(ox + 20 + d, oy + 15 + d)] = G
+        cells.update({(ox + 21, oy + 14): L, (ox + 22, oy + 13): L, (ox + 23, oy + 12): G})
         c.part(cells)
     elif view == 'side':
         cells = {(ox + 4, oy + y): (S if y > 17 else L) for y in range(10, 31)}
