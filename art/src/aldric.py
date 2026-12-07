@@ -26,9 +26,10 @@ def greatsword(ch, c, view, ox, oy, p):
     """Kara's huge greatsword on his back: a long steel blade, a brass guard, a wrapped grip."""
     S, s, G, L = '#C8D0DA', '#8C95A3', '#E8B04B', '#5A3A24'
     if view == 'up':
-        # a straight 45-degree line from over his right shoulder down to his left hip
+        # a straight 45-degree line from over his right shoulder down to his left hip; it stops
+        # above the knee row, where taller characters are stretched (a line crossing it kinks)
         cells = {}
-        for k in range(15):
+        for k in range(11):                      # 11 rows: clear of the knee even when he bobs
             x, y = ox + 19 - k, oy + 15 + k
             cells[(x, y)] = S
             cells[(x + 1, y)] = s
