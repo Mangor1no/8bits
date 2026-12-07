@@ -19,6 +19,25 @@ Previews of all of it are in [`../previews/`](../previews/).
 - **Suggested frame times (ms):** idle 140, run 90, attack 80, run attack 80, hurt 100, death 140,
   cast 90.
 
+
+## Hero, new style (`hero96/`)
+
+The hero redrawn with PixelLab at the new scale (Sea of Stars-level detail; see
+[`../src/pixellab/hero/`](../src/pixellab/hero/)). Replaces `hero/` once every rank and stance is made.
+
+- **One sheet per look, rank and weapon stance**: `hero96/<look>-<rank>-<stance>.png`, the weapon
+  drawn in (PixelLab's swappable equipment drops the weapon when the arms move fast, so each stance
+  is its own character state).
+- **Frames are 112 × 112**, the ground under him at **(56, 90)**. He stands about 66 px tall.
+- Rows as above: one block of 4 per action (down, left, right, up; left is right mirrored), in the
+  order idle 4, run 8, attack 8, run attack 8, hurt 6, death 7, cast 6, 8 columns.
+  `<name>.json` gives the frame counts and suggested frame times.
+- Previews: [`../previews/hero96/`](../previews/hero96/).
+
+| Sheet | Weapon |
+|---|---|
+| `male-wick-sword` | the plain old sword |
+
 ## `hero/`
 
 | Path | What |
