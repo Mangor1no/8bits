@@ -106,7 +106,7 @@ HEAD_BACK = [
 ]
 # the hero's own side head (HEAD_SIDE stays the base the companions and villagers edit): a real
 # profile, 17 wide: the nose tip sticks out past the brow, a shadow under it, a blush on the
-# cheek, the mouth, and the chin stepping back
+# cheek, the mouth, and a chin under it, just short of the nose
 HERO_SIDE = [
     "......HH.HHH.....",
     "....hHHhhHHHh....",
@@ -120,8 +120,8 @@ HERO_SIDE = [
     "hhjjhhhkjsslllss.",
     ".hjjhhkkjssddwsss",
     ".hhjjhkkssseEWsk.",
-    "..hjjjkksssxx%s..",
-    "....jkkkssssk....",
+    "..hjjjkksssxx%ss.",
+    "....jkkkssssssk..",
 ]
 # long hair for the female look: extra locks down the back (side) / over the back (back)
 HAIR_SIDE_F = [(0, 12, "hhj"), (0, 13, "hhjj"), (0, 14, "hhj"), (0, 15, "hjj"), (1, 16, "jj"),
