@@ -120,14 +120,24 @@ def _halo(body, col, near=70, far=30, r1=2.3, r2=3.6):
 def attach(c, cells, behind=False):
     """Draw a limb so it grows out of what is already drawn: outlined against the empty
     background but with no outline where it meets the body. With `behind`, the body stays in
-    front and only the part of the limb that sticks out shows."""
+    front and only the part of the limb that sticks out shows. `behind` may also be a set of
+    cells (the body): the limb then goes behind those only, in front of anything else, and
+    keeps its outline over anything else."""
     before = dict(c.px)
-    if behind:
+    if behind is True:
         cells = {q: v for q, v in cells.items() if before.get(q) in (None, OUT)}
+    elif behind:
+        cells = {q: v for q, v in cells.items() if q not in behind}
     c.part(cells)
     for q, v in list(c.px.items()):
         if v == OUT and q not in cells and before.get(q) not in (None, OUT):
-            c.px[q] = before[q]
+            if not behind or behind is True or q in behind:
+                c.px[q] = before[q]
+    # an outline pixel boxed in by body and limb on the left, right and top is a notch: fill it
+    solid = lambda q: c.px.get(q) not in (None, OUT)
+    for (x, y) in {(x + a, y + b) for (x, y) in cells for a, b in ((1, 0), (-1, 0))}:
+        if c.px.get((x, y)) == OUT and solid((x - 1, y)) and solid((x + 1, y)) and solid((x, y - 1)):
+            c.px[(x, y)] = c.px[(x, y - 1)]
 
 
 def blob(cx, cy, rx, ry, pal, light=(-0.55, -0.85), shag=0.0, seed=0, bands=(-0.45, 0.1, 0.55)):
@@ -453,7 +463,7 @@ def _truffle(view, action, i):
     ground = AY
     curl = (i // 2) % 2
     if view == 'right':
-        far = [_hoof(AX - 8, AY - 4 + up, ground, lb, lb, True), _hoof(AX + 4, AY - 4 + up, ground, la, la, True)]
+        far = [_hoof(AX - 9, AY - 7 + up, ground, lb, lb, True), _hoof(AX + 5, AY - 7 + up, ground, la, la, True)]
         # curly tail
         c.part({(AX - 11, AY - 10 + up): PINK[2], (AX - 11, AY - 12 + up - curl): PINK[2],
                 (AX - 12, AY - 12 + up - curl): PINK[2], (AX - 12, AY - 13 + up - curl): PINK[2],
@@ -467,10 +477,11 @@ def _truffle(view, action, i):
         head = blob(AX + 4, AY - 11 + up, 6.5, 6, PINK)
         body.update(head)
         c.part(body)
+        torso = {q for q, v in c.px.items() if v != OUT}
         for h in far:
             attach(c, h, behind=True)
-        attach(c, _hoof(AX - 6, AY - 4 + up, ground, la, la))
-        attach(c, _hoof(AX + 2, AY - 4 + up, ground, lb, lb))
+        attach(c, _hoof(AX - 6, AY - 7 + up, ground, la, la), behind=torso)
+        attach(c, _hoof(AX + 2, AY - 7 + up, ground, lb, lb), behind=torso)
         sy = AY - 11 + up + (-1 if oink else 0)
         sn = blob(AX + 11 + (0.5 if sniff else 0), sy + 1, 1.8, 2.3, SNOUT)
         c.part(sn)
@@ -489,7 +500,7 @@ def _truffle(view, action, i):
         c.raw({(AX - 6, AY - 6 + up): PIG['M'], (AX - 5, AY - 6 + up): PIG['m'], (AX - 5, AY - 7 + up): PIG['M']})
         shadow = (AX, AY, 10, 2)
     else:
-        legs = [_hoof(AX - 5, AY - 4 + up, ground, la, 0), _hoof(AX + 2, AY - 4 + up, ground, lb, 0)]
+        legs = [_hoof(AX - 5, AY - 7 + up, ground, la, 0), _hoof(AX + 2, AY - 7 + up, ground, lb, 0)]
         hx, hy = AX, AY - 13 + up
         if view == 'down':
             c.part(_pig_ear(hx, hy, -1) | _pig_ear(hx, hy, 1))
@@ -497,7 +508,7 @@ def _truffle(view, action, i):
             whole.update(blob(hx, hy, 7.5, 6.2, PINK))           # one round piglet, no seam
             c.part(whole)
             for h in legs:
-                attach(c, h)
+                attach(c, h, behind=True)
             sy = hy + 2 + (-1 if oink else 0)
             sn = blob(hx, sy + 0.5, 3.2, 2.4, ['#FFD0D6', '#F8B0BA'], bands=(0.2,))
             rim = {q: '#B05468' for q in sn if any((q[0] + a, q[1] + b) not in sn
@@ -529,7 +540,7 @@ def _truffle(view, action, i):
             c.part(blob(hx, hy, 7.5, 6.2, PINK))
             c.part(blob(AX, AY - 8 + up, 8, 5.8, PINK))
             for h in legs:
-                attach(c, h)
+                attach(c, h, behind=True)
             ty = AY - 13 + up
             ty = AY - 10 + up
             dk = '#A04A5E'
