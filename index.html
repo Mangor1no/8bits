@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeper of the Light: hero and Light Arts preview</title>
+<style>
+  :root { --bg:#1c1722; --panel:#2c2436; --panel2:#3a3046; --ink:#f3ede0; --dim:#b8b2a6; --gold:#e8b04b; --line:#4e465c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding:14px 20px 10px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:10px 24px; align-items:baseline; }
+  header h1 { margin:0; font-size:19px; color:var(--gold); letter-spacing:.3px; }
+  header p { margin:0; color:var(--dim); font-size:13px; }
+  nav { display:flex; gap:4px; padding:10px 20px 0; }
+  nav button { background:var(--panel); color:var(--dim); border:1px solid var(--line); border-bottom:none; padding:8px 16px; border-radius:8px 8px 0 0; cursor:pointer; font:inherit; }
+  nav button.on { background:var(--panel2); color:var(--ink); font-weight:600; }
+  main { padding:0 20px 40px; }
+  .tab { display:none; background:var(--panel2); border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:14px; }
+  .tab.on { display:block; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-bottom:12px; }
+  .bar label { color:var(--dim); font-size:12px; display:flex; gap:6px; align-items:center; }
+  select, input[type=range] { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font:inherit; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; }
+  .chip { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:4px 11px; cursor:pointer; font:inherit; font-size:13px; }
+  .chip.on { background:var(--gold); color:#2b2230; border-color:var(--gold); font-weight:600; }
+  .stages { display:flex; flex-wrap:wrap; gap:10px; }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px; }
+  .stage .cap { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:1px; padding:0 2px 4px; display:flex; justify-content:space-between; }
+  canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; border-radius:4px; }
+  .arts { display:grid; grid-template-columns: 260px 1fr; gap:14px; }
+  @media (max-width: 860px) { .arts { grid-template-columns: 1fr; } }
+  .artlist h3 { margin:10px 0 4px; font-size:11px; letter-spacing:1.4px; color:var(--gold); }
+  .artlist button { display:block; width:100%; text-align:left; background:none; border:none; color:var(--ink); padding:4px 8px; border-radius:6px; cursor:pointer; font:inherit; }
+  .artlist button small { color:var(--dim); margin-left:6px; }
+  .artlist button.on { background:var(--gold); color:#2b2230; }
+  .artlist button.on small { color:#5a4a30; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:12px; }
+  .card h2 { margin:0 0 2px; font-size:18px; }
+  .card .from { color:var(--gold); font-size:12px; }
+  .card p { margin:6px 0 0; color:var(--dim); }
+  .card .tags { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px; }
+  .card .tags span { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:1px 8px; font-size:11px; color:var(--ink); }
+  .gal { display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
+  .gal figure { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px; }
+  .gal img { width:100%; image-rendering:pixelated; display:block; border-radius:4px; }
+  .gal figcaption { font-size:12px; color:var(--dim); margin-top:6px; }
+  .wide img { max-width:100%; image-rendering:pixelated; border-radius:6px; border:1px solid var(--line); }
+  .note { color:var(--dim); font-size:12px; margin-top:10px; }
+  code { color:var(--gold); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Keeper of the Light</h1>
+  <p>Hero animations and Light Arts, drawn live from the game's sprite sheets (<code>art/sprites</code>)</p>
+</header>
+<nav>
+  <button data-tab="hero" class="on">Hero</button>
+  <button data-tab="arts">Light Arts</button>
+  <button data-tab="gallery">Gallery</button>
+</nav>
+<main>
+  <div class="bar" id="common" style="padding:10px 0 0">
+    <label>Face <select id="face"><option>male</option><option>female</option></select></label>
+    <label>Hair <select id="hair"></select></label>
+    <label>Rank <select id="rank"></select></label>
+    <label>Zoom <input type="range" id="zoom" min="1" max="5" value="2"> <span id="zoomv">2x</span></label>
+    <label>Speed <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option></select></label>
+    <label>Ground <select id="ground"><option value="grass">grass</option><option value="dark">dark</option><option value="light">light</option></select></label>
+    <label><input type="checkbox" id="paused"> pause</label>
+  </div>
+
+  <section class="tab on" id="tab-hero">
+    <div class="bar">
+      <label>Weapon <select id="weapon"></select></label>
+      <label><input type="checkbox" id="aura" checked> aura</label>
+      <label><input type="checkbox" id="power" checked> rank power</label>
+      <label><input type="checkbox" id="shots" checked> shots</label>
+      <label><input type="checkbox" id="dummyOn" checked> dummy</label>
+    </div>
+    <div class="bar"><div class="chips" id="actions"></div></div>
+    <div class="stages" id="heroStages"></div>
+    <div class="note">Layers, bottom to top: aura, weapon back, body, hair, weapon front, rank power, the same order the game uses. Shots leave from <code>projectile-spawns.json</code>.</div>
+  </section>
+
+  <section class="tab" id="tab-arts">
+    <div class="arts">
+      <div class="artlist" id="artlist"></div>
+      <div>
+        <div class="card" id="artcard"></div>
+        <div class="bar"><label>Weapon <select id="artWeapon"></select></label></div>
+        <div class="stages" id="artStages"></div>
+        <h3 style="margin:16px 0 6px;font-size:13px;color:var(--gold)">The whole class on the dummy (prebuilt)</h3>
+        <div class="wide"><img id="classGif" alt=""></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-gallery">
+    <div class="gal" id="gallery"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+const A = 'art/sprites/';
+const W = 64, H = 56, AX = 32, AY = 46;
+const DIRS = ['down', 'left', 'right', 'up'];
+const VEC = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
+const DEG = { right: 0, down: 90, left: 180, up: 270 };
+const ACTIONS = [['idle', 10, 140], ['run', 8, 90], ['attack', 8, 80], ['run_attack', 8, 80], ['hurt', 5, 100],
+                 ['death', 7, 140], ['cast', 8, 90]];
+const ACT = Object.fromEntries(ACTIONS.map(([a, n, ms], i) => [a, { n, ms, i }]));
+const RANKS = ['Wick', 'Spark', 'Flame', 'Blaze', 'Torch', 'Flickering', 'Beacon', 'Keeper'];
+const AURA = ['Blaze', 'Torch', 'Flickering', 'Beacon', 'Keeper'];
+const HAIRS = ['short', 'long', 'bob', 'buzz', 'ponytail', 'spiky'];
+const CLASSES = [
+  ['No class', 'sword', ['plain-sword']],
+  ['Knight', 'knight', ['arming-sword', 'broadsword', 'longsword']],
+  ['Breaker', 'heavy', ['woodsmans-axe', 'bearded-axe', 'great-axe', 'mallet', 'warhammer', 'great-maul']],
+  ['Assassin', 'daggers', ['twin-knives', 'fang-daggers', 'kris-pair']],
+  ['Archer', 'bow', ['shortbow', 'recurve-bow', 'longbow']],
+  ['Mage', 'staff', ['walking-staff', 'crook-staff', 'orb-staff']],
+  ['Artificer', 'crossbow', ['hand-crossbow', 'windlass-crossbow', 'arbalest']],
+];
+const STANCE = {}; CLASSES.forEach(([, st, ws]) => ws.forEach(w => STANCE[w] = st));
+const ART_GROUP = { knight: ['Knight', 'knight'], heavy: ['Breaker', 'breaker'], daggers: ['Assassin', 'assassin'],
+  bow: ['Archer', 'archer'], staff: ['Mage', 'mage'], crossbow: ['Artificer', 'artificer'], any: ['Story Arts', 'story'] };
+const DEFAULT_W = { knight: 'broadsword', heavy: 'great-axe', daggers: 'twin-knives', bow: 'longbow', staff: 'orb-staff',
+  crossbow: 'arbalest', any: 'plain-sword' };
+// how far the dummy stands, and when it is hit (hero frame index, or a rule) for each Art
+const GAP = { melee: 30, near: 40, far: 86 };
+const ART_SHOW = {
+  'shield-bash': ['melee', 'light-hit'], 'sweeping-cut': ['melee', 'slash-hit'], 'cleave': ['melee', 'smash-hit'],
+  'avalanche-swing': ['melee', 'smash-hit'], 'flare-slash': ['melee', 'flare-hit'], 'dawnbreaker-cut': ['melee', 'flare-hit'],
+  'ground-slam': ['near', 'smash-hit'], 'frost-nova': ['near', 'smash-hit'], 'war-cry': ['near', null],
+  'tide-song': ['near', 'riptide-hit'], 'wickhaven-stand': ['near', 'flare-hit'], 'beacon': ['near', null],
+  'lantern-smoke': ['near', null], 'rally-banner': ['far', null], 'fox-step': ['near', 'slash-hit'],
+  'rend-flurry': ['melee', null], 'pack-hunt': ['far', 'fox-hit'],
+};
+const STAGE = [288, 232], HERO = [144, 124];
+
+const $ = id => document.getElementById(id);
+const imgs = {};
+function img(path) {
+  if (!imgs[path]) { const im = new Image(); im.src = A + path; im.onerror = () => { im.bad = true; }; imgs[path] = im; }
+  return imgs[path];
+}
+const ready = im => im && im.complete && !im.bad && im.naturalWidth > 0;
+
+let ARTS = null, PROJ = null, SPAWN = null;
+const state = { tab: 'hero', action: 'attack', art: 'shield-bash', t0: performance.now(), clock: 0, last: performance.now() };
+
+// ---------------------------------------------------------------- drawing helpers
+const FX = p => 'fx/' + p;             // the JSON files give sheet paths relative to sprites/fx/
+function blit(ctx, path, sx, sy, sw, sh, dx, dy) {
+  const im = img(path);
+  if (!ready(im)) return;
+  ctx.drawImage(im, sx, sy, sw, sh, Math.round(dx), Math.round(dy), sw, sh);
+}
+function ground(ctx) {
+  const g = $('ground').value;
+  ctx.fillStyle = g === 'grass' ? '#627c54' : g === 'dark' ? '#2c2436' : '#c8d0c4';
+  ctx.fillRect(0, 0, STAGE[0], STAGE[1]);
+  if (g === 'grass') {
+    ctx.fillStyle = '#6e8a5e';
+    for (let k = 0; k < 90; k++) {
+      const x = (k * 97) % STAGE[0], y = (k * 61 + (k * k) % 37) % STAGE[1];
+      ctx.fillRect(x, y, 1, 2); ctx.fillRect(x + 2, y + 1, 1, 1);
+    }
+  }
+}
+function look() {
+  return { face: $('face').value, hair: $('hair').value, rank: $('rank').value.toLowerCase() };
+}
+// the hero: aura, weapon back, body, hair, weapon front, rank power
+function drawHero(ctx, weapon, action, dir, f, x, y, opts, between) {
+  const L = look(), st = STANCE[weapon], a = ACT[action];
+  const row = a.i * 4 + DIRS.indexOf(dir), sx = f * W, sy = row * H, dx = x - AX, dy = y - AY;
+  const rank = $('rank').value;
+  if (opts.aura && AURA.includes(rank)) blit(ctx, `hero/aura/${L.rank}.png`, (Math.floor(state.clock / 140) % 3) * W, 0, W, H, dx, dy);
+  if (between) between('under');
+  blit(ctx, `hero/weapons/${weapon}-back.png`, sx, sy, W, H, dx, dy);
+  blit(ctx, `hero/${st}/base/${L.face}-${L.rank}.png`, sx, sy, W, H, dx, dy);
+  if (L.hair !== 'none') blit(ctx, `hero/${st}/hair/${L.hair}-${L.rank}.png`, sx, sy, W, H, dx, dy);
+  blit(ctx, `hero/weapons/${weapon}-front.png`, sx, sy, W, H, dx, dy);
+  if (opts.power && rank !== 'Wick') blit(ctx, `hero/power/${weapon}/${L.rank}.png`, sx, sy, W, H, dx, dy);
+}
+function drawDummy(ctx, x, y, hitAt, t, dir) {
+  // rows: idle 4, hit-right, hit-left, hit-up, hit-down (6 each)
+  const rows = { right: 1, left: 2, up: 3, down: 4 };
+  let row = 0, f = Math.floor(t / 160) % 4;
+  for (const h of hitAt) if (t >= h && t - h < 480) { row = rows[dir]; f = Math.min(5, Math.floor((t - h) / 80)); }
+  blit(ctx, 'props/training-dummy.png', f * W, row * H, W, H, x - AX, y - AY);
+}
+function projFrame(ctx, name, deg, k, cx, cy) {
+  const p = PROJ.projectiles[name];
+  const [s] = p.frame;
+  const r = p.rows === 1 ? 0 : Math.round(((deg % 360) + 360) % 360 / 22.5) % 16;
+  blit(ctx, FX(p.sheet), (k % p.frames) * s, r * s, s, s, cx - s / 2, cy - s / 2);
+}
+function impactFrame(ctx, name, k, x, y) {
+  const im = PROJ.impacts[name];
+  if (!im || k < 0 || k >= im.frames) return;
+  const [s] = im.frame;
+  blit(ctx, FX(im.sheet), k * s, 0, s, s, x - s / 2, y - s / 2);
+}
+function effectFrame(ctx, name, layer, i, row, x, y) {
+  const e = ARTS.effects[name];
+  const [w, h] = e.frame, [ax, ay] = e.anchor;
+  const sheet = e.sheets.length === 2 ? e.sheets[layer === 'back' ? 0 : 1] : (layer === 'front' ? e.sheets[0] : null);
+  if (!sheet) return;
+  blit(ctx, FX(sheet), i * w, row * h, w, h, x - ax, y - ay);
+}
+function summonFrame(ctx, name, action, i, dir, x, y) {
+  const s = ARTS.summons[name];
+  const a = s.actions.find(q => q.action === action);
+  const [w, h] = s.frame, [ax, ay] = s.anchor;
+  const row = a.first_row + (s.directions.length > 1 ? s.directions.indexOf(dir) : 0);
+  blit(ctx, FX(s.sheet), (i % a.frames) * w, row * h, w, h, x - ax, y - ay);
+}
+
+// a projectile flying from (x, y) along deg at its speed; returns where it is at time dt, or null
+function flight(name, x, y, deg, dt, maxDist, lobTo) {
+  const p = PROJ.projectiles[name];
+  const v = p.speed * 16 / 1000, d = v * dt;
+  if (dt < 0) return null;
+  const u = [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
+  if (d > maxDist) return null;
+  let hx = x + u[0] * d, hy = y + u[1] * d;
+  if (p.lob_height_tiles) { const f = d / maxDist; hy -= 4 * p.lob_height_tiles * 16 * f * (1 - f); }
+  const fd = p.rows === 1 ? (p.fixed_dir ?? 0) : deg;
+  const fu = [Math.cos(fd * Math.PI / 180), Math.sin(fd * Math.PI / 180)];
+  return { cx: hx - fu[0] * p.lead, cy: hy - fu[1] * p.lead, deg: fd, k: Math.floor(dt / (1000 / p.fps)) };
+}
+
+// ---------------------------------------------------------------- hero tab
+function heroScene(ctx, dir, t) {
+  ground(ctx);
+  const w = $('weapon').value, action = state.action, a = ACT[action];
+  const f = Math.floor(t / a.ms) % a.n;
+  const loopT = t % (a.n * a.ms);
+  const [hx, hy] = HERO, u = VEC[dir];
+  const sp = SPAWN.weapons[w] && SPAWN.weapons[w][action] && SPAWN.weapons[w][action][dir];
+  const showDummy = $('dummyOn').checked && (action === 'attack' || action === 'run_attack');
+  const gap = sp ? GAP.far : GAP.melee;
+  const tx = hx + u[0] * gap, ty = hy + u[1] * gap;
+  const hits = [];
+  let shot = null;
+  if (sp && $('shots').checked) {
+    const x0 = hx - AX + sp.x, y0 = hy - AY + sp.y, start = sp.frame * a.ms;
+    const dist = Math.max(10, Math.abs((tx - x0) * u[0] + (ty - 18 - y0) * u[1]) - 4);
+    const p = PROJ.projectiles[sp.shot];
+    const travel = dist / (p.speed * 16 / 1000);
+    shot = { x0, y0, start, dist, name: sp.shot };
+    hits.push(start + travel);
+  } else if (!sp && (action === 'attack' || action === 'run_attack')) hits.push(4 * a.ms);
+  const draw = [];
+  const dummyY = showDummy ? ty : null;
+  const dummy = () => drawDummy(ctx, tx, ty, hits, loopT, dir);
+  if (showDummy && ty < hy) dummy();
+  drawHero(ctx, w, action, dir, f, hx, hy, { aura: $('aura').checked, power: $('power').checked });
+  if (showDummy && ty >= hy) dummy();
+  if (shot) {
+    const q = flight(shot.name, shot.x0, shot.y0, DEG[dir], loopT - shot.start, shot.dist);
+    if (q) projFrame(ctx, shot.name, q.deg, q.k, q.cx, q.cy);
+    const p = PROJ.projectiles[shot.name];
+    const ix = shot.x0 + u[0] * shot.dist, iy = shot.y0 + u[1] * shot.dist;
+    impactFrame(ctx, p.impact, Math.floor((loopT - hits[0]) / (1000 / PROJ.impacts[p.impact].fps)), ix, iy);
+  }
+  return `${action} ${f + 1}/${a.n}`;
+}
+
+// ---------------------------------------------------------------- Light Arts tab
+function artPlan(art, weapon, dir) {
+  // the hero's frames: [action, frame, ms]
+  const act = art.hero_action, a = ACT[act];
+  let seq = [];
+  const ms = art.name === 'rend-flurry' ? 60 : a.ms;
+  for (let i = 0; i < a.n; i++) seq.push([act, i, ms]);
+  if (art.name === 'rend-flurry') seq = seq.concat(seq);
+  const plan = { seq, effects: [], shots: [], summon: null, hits: [], wave: null, under: [], slide: 0, len: 0 };
+  const at = i => seq.slice(0, i).reduce((s, q) => s + q[2], 0);     // when hero frame i starts
+  const release = at(4);
+  const u = VEC[dir], [hx, hy] = HERO;
+  const show = ART_SHOW[art.name] || ['far', null];
+  let gap = GAP[show[0]];
+  const st = STANCE[weapon];
+  const sp = SPAWN.weapons[weapon] && SPAWN.weapons[weapon]['attack'] && SPAWN.weapons[weapon]['attack'][dir];
+  const hold = (ms) => { const k = 5; const extra = Array.from({ length: Math.round(ms / a.ms) }, () => [act, 4, a.ms]); seq.splice(k, 0, ...extra); };
+  // effects
+  for (const name of art.effects) {
+    const e = ARTS.effects[name];
+    if (!e || name === 'starfall-zone' || name === 'great-wave' || name === 'fox-step' || name === 'rend-flurry') continue;
+    if (name === 'flare-slash' && ['bow', 'staff', 'crossbow'].includes(st)) continue;
+    const row = Array.isArray(e.rows) ? DIRS.indexOf(dir) : 0;
+    if (e.place === 'hero' && Array.isArray(e.rows)) {
+      plan.effects.push({ name, row, frames: seq.slice(0, e.frames).map((q, i) => [i, at(i), q[2]]), x: 0, y: 0 });
+    } else if (e.place === 'hero') {
+      const fms = 1000 / e.fps, segs = e.segments || {};
+      let order = [];
+      if (segs.start) for (let i = segs.start[0]; i < segs.start[1]; i++) order.push(i);
+      if (segs.loop) { const n = name === 'beacon' ? 5 : name === 'lantern-smoke' ? 4 : 5; for (let r = 0; r < n; r++) for (let i = segs.loop[0]; i < segs.loop[1]; i++) order.push(i); }
+      if (segs.end) for (let i = segs.end[0]; i < segs.end[1]; i++) order.push(i);
+      if (!order.length) order = Array.from({ length: e.frames }, (_, i) => i);
+      const starts = name === 'tide-song' ? [release, release + 2000] : [release];
+      for (const s0 of starts) plan.effects.push({ name, row, frames: order.map((i, k) => [i, s0 + k * fms, fms]), x: 0, y: 0 });
+      if (name === 'wickhaven-stand') hold((segs.end[0] - 1) * fms - 3 * a.ms);
+    }
+  }
+  const T = (i) => at(i);
+  // the dummy and when it is hit
+  const imp = show[1];
+  const melee = ['shield-bash', 'sweeping-cut', 'cleave', 'avalanche-swing', 'dawnbreaker-cut', 'rend-flurry'];
+  if (melee.includes(art.name) || (art.name === 'flare-slash' && !['bow', 'staff', 'crossbow'].includes(st))) plan.hits.push([T(4), imp]);
+  if (art.name === 'ground-slam') plan.hits.push([T(4) + 170, imp]);
+  if (art.name === 'frost-nova') plan.hits.push([release + 250, imp]);
+  if (art.name === 'war-cry') plan.hits.push([release + 300, null]);
+  if (art.name === 'tide-song') { plan.hits.push([release + 300, imp]); plan.hits.push([release + 2300, imp]); }
+  if (art.name === 'wickhaven-stand') { const e = plan.effects[0]; const k = e.frames.findIndex(q => q[0] === 9); plan.hits.push([e.frames[k][1], imp]); }
+  if (art.name === 'rend-flurry') {
+    plan.hits = [];
+    for (let k = 0; k < 6; k++) plan.hits.push([T(4) + k * 100, null]);
+    plan.rend = T(4);
+  }
+  if (art.name === 'fox-step') { plan.slide = 64; plan.under.push('fox-step'); plan.hits.push([T(3), imp]); }
+  // shots from the weapon
+  let shots = [];
+  if (sp) {
+    if (art.name === 'flare-slash') shots = [[st === 'bow' ? 'flare-arrow' : 'flare-bolt', 0]];
+    else if (art.name === 'volley') shots = [-30, -15, 0, 15, 30].map(d => ['volley-arrow', d]);
+    else if (['piercing-shot', 'marking-arrow', 'riptide-lance', 'bellows-bomb'].includes(art.name)) shots = [[art.projectiles[0], 0]];
+  }
+  if (shots.length) gap = GAP.far;
+  const tx = hx + u[0] * gap, ty = hy + u[1] * gap;
+  for (const [name, off] of shots) {
+    const p = PROJ.projectiles[name];
+    const x0 = hx - AX + sp.x, y0 = hy - AY + sp.y;
+    const toBody = Math.abs((tx - x0) * u[0] + (ty - 18 - y0) * u[1]) - 4;
+    const dist = off ? 200 : (p.pierce ? 260 : toBody);
+    const t0 = T(sp.frame);
+    plan.shots.push({ name, x0, y0, deg: DEG[dir] + off, t0, dist, hitDist: toBody });
+    if (!off) plan.hits.push([t0 + toBody / (p.speed * 16 / 1000), p.impact, x0 + u[0] * toBody, y0 + u[1] * toBody]);
+  }
+  if (art.name === 'pack-hunt') {
+    for (let k = 0; k < 3; k++) {
+      const side = (k - 1) * 4, px = [-u[1], u[0]];
+      const x0 = hx - u[0] * 24 + px[0] * side, y0 = hy - 8 - u[1] * 24 + px[1] * side;
+      const toBody = Math.abs((tx - x0) * u[0] + (ty - 18 - y0) * u[1]);
+      const t0 = release + k * 150;
+      plan.shots.push({ name: 'spirit-fox', x0, y0, deg: DEG[dir], t0, dist: 300 });
+      plan.hits.push([t0 + toBody / (PROJ.projectiles['spirit-fox'].speed * 16 / 1000), 'fox-hit', x0 + u[0] * toBody, y0 + u[1] * toBody]);
+    }
+  }
+  if (art.name === 'starfall-volley') {
+    plan.zone = { x: tx, y: ty, from: release, to: release + 2600 };
+    [[-8, 0], [6, 4], [-2, -4], [9, 2], [-6, 3], [3, -2]].forEach(([ox, oy], k) => {
+      const gx = tx + ox, gy = ty - 6 + oy, t0 = release + 200 + k * 380;
+      plan.shots.push({ name: 'starfall-arrow', x0: gx, y0: gy - 150, deg: 90, t0, dist: 150 });
+      plan.hits.push([t0 + 150 / (PROJ.projectiles['starfall-arrow'].speed * 16 / 1000), 'starfall-hit', gx, gy]);
+    });
+  }
+  if (art.name === 'great-wave') {
+    plan.wave = { starts: [release, release + 500], speed: 0.13 };
+    for (const s0 of plan.wave.starts) plan.hits.push([s0 + (gap + 40) / plan.wave.speed, 'riptide-hit']);
+  }
+  // summons
+  if (art.summon) {
+    const s = ARTS.summons[art.summon], fms = 1000 / s.fps;
+    const names = s.actions.map(q => q.action);
+    const near = art.summon === 'rally-banner' ? 30 : 26;
+    const sx = hx + u[0] * near + (u[1] ? 18 : 0), sy = hy + u[1] * near;
+    const steps = [];
+    let t = release;
+    const play = (action, times = 1) => { const n = s.actions.find(q => q.action === action).frames; for (let r = 0; r < times; r++) for (let i = 0; i < n; i++) { steps.push([action, i, t]); t += fms; } };
+    play(names[0]);
+    play(names[1], 2);
+    if (names.length > 3) {
+      const atkT = t;
+      play(names[2] === 'idle' ? names[2] : names[art.summon === 'ballista-turret' ? 2 : names.length - 2]);
+      if (art.summon === 'ballista-turret') {
+        const b = s.bolt_spawn[dir];
+        const x0 = sx - s.anchor[0] + b[0], y0 = sy - s.anchor[1] + b[1];
+        const toBody = Math.abs((tx - x0) * u[0] + (ty - 18 - y0) * u[1]) - 2;
+        plan.shots.push({ name: 'ballista-bolt', x0, y0, deg: DEG[dir], t0: atkT, dist: 260 });
+        plan.hits.push([atkT + toBody / (PROJ.projectiles['ballista-bolt'].speed * 16 / 1000), 'ballista-hit', x0 + u[0] * toBody, y0 + u[1] * toBody]);
+      } else {
+        plan.hits.push([atkT + 2 * fms, art.summon === 'forge-golem' ? 'smash-hit' : 'bolt-hit']);
+      }
+      play(names[1], 2);
+    } else {
+      play(names[1], 3);
+    }
+    play(names[names.length - 1]);
+    plan.summon = { name: art.summon, steps, x: sx, y: sy, fms };
+    if (art.summon !== 'rally-banner') gap = art.summon === 'forge-golem' ? 66 : 58;
+  }
+  plan.dummy = [hx + u[0] * gap, hy + u[1] * gap];
+  // fix hits with no position to the dummy's body
+  plan.hits = plan.hits.map(([t, imp, x, y]) => [t, imp, x ?? plan.dummy[0], y ?? plan.dummy[1] - 18]);
+  const ends = [at(seq.length) + 700, ...plan.effects.map(e => { const q = e.frames[e.frames.length - 1]; return q[1] + q[2] + 300; }),
+    ...plan.hits.map(h => h[0] + 700), plan.summon ? plan.summon.steps[plan.summon.steps.length - 1][2] + 400 : 0,
+    plan.zone ? plan.zone.to + 300 : 0, plan.wave ? plan.wave.starts[1] + 2600 : 0];
+  plan.len = Math.max(...ends);
+  plan.heroEnd = at(seq.length);
+  return plan;
+}
+
+function artScene(ctx, dir, t, art, weapon, plan) {
+  ground(ctx);
+  t = t % plan.len;
+  const [hx0, hy0] = HERO, u = VEC[dir];
+  // the hero's frame
+  let action = 'idle', f = Math.floor(t / 140) % 10, acc = 0;
+  for (const [a, i, ms] of plan.seq) { if (t < acc + ms) { action = a; f = i; break; } acc += ms; }
+  if (t >= plan.heroEnd) { action = 'idle'; f = Math.floor((t - plan.heroEnd) / 140) % 10; }
+  let slide = 0;
+  if (plan.slide) slide = plan.slide * Math.min(1, Math.max(0, (t - 80) / (6 * 80)));
+  const hx = hx0 + u[0] * slide, hy = hy0 + u[1] * slide;
+  const [dx, dy] = plan.dummy;
+  const hitTimes = plan.hits.map(h => h[0]);
+  const ground_ = () => {
+    if (plan.zone && t >= plan.zone.from && t < plan.zone.to) effectFrame(ctx, 'starfall-zone', 'front', Math.floor(t / 100) % 6, 0, plan.zone.x, plan.zone.y);
+    if (plan.under.includes('fox-step') && t > 60 && t < 8 * 80) {
+      const e = ARTS.effects['fox-step'], r = Math.round(DEG[dir] / 22.5) % 16;
+      blit(ctx, FX(e.sheets[0]), (Math.floor(t / 80) % 4) * 96, r * 96, 96, 96, hx - 48, hy - 48);
+    }
+  };
+  const layer = (which) => {
+    for (const e of plan.effects) for (const [i, s, ms] of e.frames) if (t >= s && t < s + ms) effectFrame(ctx, e.name, which, i, e.row, hx0, hy0);
+  };
+  const bodies = [];
+  bodies.push([dy, () => drawDummy(ctx, dx, dy, hitTimes, t, dir)]);
+  bodies.push([hy, () => { layer('back'); drawHero(ctx, weapon, action, dir, f, hx, hy, { aura: $('aura').checked, power: $('power').checked }); }]);
+  if (plan.summon) {
+    const s = plan.summon;
+    let cur = null;
+    for (const st of s.steps) if (t >= st[2] && t < st[2] + s.fms) cur = st;
+    if (cur) bodies.push([s.y + 0.5, () => summonFrame(ctx, s.name, cur[0], cur[1], dir, s.x, s.y)]);
+  }
+  ground_();
+  bodies.sort((a, b) => a[0] - b[0]).forEach(b => b[1]());
+  layer('front');
+  if (plan.rend !== undefined) {
+    const e = ARTS.effects['rend-flurry'], k = Math.floor((t - plan.rend) / 50);
+    if (k >= 0 && k < e.frames) effectFrame(ctx, 'rend-flurry', 'front', k, 0, dx, dy - 18);
+  }
+  for (const s of plan.shots) {
+    const q = flight(s.name, s.x0, s.y0, s.deg, t - s.t0, s.dist);
+    if (q) projFrame(ctx, s.name, q.deg, q.k, q.cx, q.cy);
+  }
+  if (plan.wave) {
+    const e = ARTS.effects['great-wave'];
+    for (const s0 of plan.wave.starts) {
+      const d = (t - s0) * plan.wave.speed - 40;
+      if (t >= s0 && d < 340) {
+        const x = hx0 + u[0] * d, y = hy0 - 14 + u[1] * d;
+        effectFrame(ctx, 'great-wave', 'front', Math.floor(t / 90) % 6, DIRS.indexOf(dir), x, y);
+      }
+    }
+  }
+  for (const [th, imp, x, y] of plan.hits) if (imp && PROJ.impacts[imp]) impactFrame(ctx, imp, Math.floor((t - th) / (1000 / PROJ.impacts[imp].fps)), x, y);
+  return `${(t / 1000).toFixed(1)} s`;
+}
+
+// ---------------------------------------------------------------- UI
+function stages(id) {
+  const box = $(id);
+  box.innerHTML = '';
+  const z = +$('zoom').value;
+  return DIRS.map(d => {
+    const div = document.createElement('div');
+    div.className = 'stage';
+    div.innerHTML = `<div class="cap"><span>${d}</span><span class="info"></span></div>`;
+    const c = document.createElement('canvas');
+    c.width = STAGE[0]; c.height = STAGE[1];
+    c.style.width = STAGE[0] * z + 'px'; c.style.height = STAGE[1] * z + 'px';
+    div.appendChild(c); box.appendChild(div);
+    const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    return { dir: d, ctx, info: div.querySelector('.info') };
+  });
+}
+let heroSt = [], artSt = [], plans = {};
+function rebuild() {
+  heroSt = stages('heroStages');
+  artSt = stages('artStages');
+  plans = {};
+  $('zoomv').textContent = $('zoom').value + 'x';
+}
+function fillSelect(sel, groups, value) {
+  sel.innerHTML = '';
+  for (const [label, items] of groups) {
+    const og = document.createElement('optgroup'); og.label = label;
+    for (const [v, t] of items) { const o = document.createElement('option'); o.value = v; o.textContent = t; og.appendChild(o); }
+    sel.appendChild(og);
+  }
+  if (value) sel.value = value;
+}
+const pretty = s => s.replace(/-/g, ' ');
+
+function setupArts() {
+  const list = $('artlist');
+  const groups = {};
+  for (const [name, a] of Object.entries(ARTS.arts)) (groups[a.weapon] = groups[a.weapon] || []).push([name, a]);
+  list.innerHTML = '';
+  for (const st of ['knight', 'heavy', 'daggers', 'bow', 'staff', 'crossbow', 'any']) {
+    const h = document.createElement('h3'); h.textContent = ART_GROUP[st][0].toUpperCase(); list.appendChild(h);
+    for (const [name, a] of groups[st]) {
+      const b = document.createElement('button');
+      b.dataset.art = name;
+      b.innerHTML = `${a.title}<small>${a.from.replace('Story Art ', '').replace(/^[A-Za-z]+ /, '')}</small>`;
+      b.onclick = () => selectArt(name);
+      list.appendChild(b);
+    }
+  }
+  selectArt(state.art);
+}
+function selectArt(name) {
+  state.art = name;
+  const a = ARTS.arts[name];
+  a.name = name;
+  document.querySelectorAll('#artlist button').forEach(b => b.classList.toggle('on', b.dataset.art === name));
+  const tags = [`hero: ${a.hero_action.replace('_', ' ')}`, ...a.effects.map(e => 'effect: ' + e), ...a.projectiles.map(p => 'projectile: ' + p)];
+  if (a.summon) tags.push('summon: ' + a.summon);
+  $('artcard').innerHTML = `<h2>${a.title}</h2><div class="from">${a.from}${a.weapon !== 'any' ? ' &middot; needs the ' + ART_GROUP[a.weapon][0] + "'s weapon" : ' &middot; any weapon'}</div>` +
+    (a.notes ? `<p>${a.notes}</p>` : '') + `<div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>`;
+  const ws = a.weapon === 'any' ? CLASSES.map(([l, , w]) => [l, w.map(x => [x, pretty(x)])])
+                                : CLASSES.filter(([, st]) => st === a.weapon).map(([l, , w]) => [l, w.map(x => [x, pretty(x)])]);
+  fillSelect($('artWeapon'), ws, DEFAULT_W[a.weapon]);
+  $('classGif').src = `art/previews/arts/${ART_GROUP[a.weapon][1]}.gif`;
+  plans = {};
+  state.t0 = state.clock;
+}
+
+function setupGallery() {
+  const items = [
+    ['hero/anim/attack.gif', 'Attack, every rank'], ['hero/anim/cast.gif', 'Cast, every rank'], ['hero/anim/idle.gif', 'Idle, every rank'],
+    ['hero/anim/run.gif', 'Run'], ['hero/anim/run_attack.gif', 'Run attack'], ['hero/anim/hurt.gif', 'Hurt'], ['hero/anim/death.gif', 'Death'],
+    ['props/dummy-attacks.gif', 'Every class on the dummy, Wick and Keeper'], ['fx/rank-power.gif', 'Rank power'],
+    ['fx/projectiles.gif', 'Projectiles and impacts'],
+    ...['knight', 'heavy', 'daggers', 'bow', 'staff', 'crossbow'].map(s => [`weapons/${s}.gif`, `Weapons: ${s}`]),
+    ...['knight', 'breaker', 'assassin', 'archer', 'mage', 'artificer', 'story'].map(s => [`arts/${s}.gif`, `Light Arts: ${s}`]),
+    ['arts/effects.png', 'Every Light Art effect'], ['arts/summons.png', 'What the Arts summon'],
+    ['hero/ranks.png', 'Every rank'], ['hero/hair.png', 'Hair styles'], ['weapons/lineup.png', 'Every weapon'],
+  ];
+  $('gallery').innerHTML = items.map(([p, c]) => `<figure><a href="art/previews/${p}" target="_blank"><img loading="lazy" src="art/previews/${p}" alt="${c}"></a><figcaption>${c}</figcaption></figure>`).join('');
+}
+
+function tick(now) {
+  const dt = now - state.last; state.last = now;
+  if (!$('paused').checked) state.clock += dt * +$('speed').value;
+  const t = state.clock - state.t0;
+  if (state.tab === 'hero') for (const s of heroSt) s.info.textContent = heroScene(s.ctx, s.dir, t);
+  if (state.tab === 'arts') {
+    const a = ARTS.arts[state.art], w = $('artWeapon').value;
+    for (const s of artSt) {
+      const key = `${state.art}|${w}|${s.dir}`;
+      const plan = plans[key] || (plans[key] = artPlan(a, w, s.dir));
+      s.info.textContent = artScene(s.ctx, s.dir, t, a, w, plan);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+async function main() {
+  const get = p => fetch(A + p).then(r => r.json());
+  [ARTS, PROJ, SPAWN] = await Promise.all([get('fx/arts.json'), get('fx/projectiles.json'), get('hero/projectile-spawns.json')]);
+  fillSelect($('hair'), [['Hair', [...HAIRS.map(h => [h, h]), ['none', 'bald']]]], 'short');
+  fillSelect($('rank'), [['Rank', RANKS.map(r => [r, r])]], 'Torch');
+  fillSelect($('weapon'), CLASSES.map(([l, , ws]) => [l, ws.map(w => [w, pretty(w)])]), 'broadsword');
+  $('face').onchange = () => { $('hair').value = $('face').value === 'male' ? 'short' : 'long'; };
+  $('actions').innerHTML = ACTIONS.map(([a]) => `<button class="chip${a === state.action ? ' on' : ''}" data-a="${a}">${a.replace('_', ' ')}</button>`).join('');
+  $('actions').onclick = e => { const a = e.target.dataset.a; if (!a) return; state.action = a; state.t0 = state.clock;
+    document.querySelectorAll('#actions .chip').forEach(b => b.classList.toggle('on', b.dataset.a === a)); };
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+    state.tab = b.dataset.tab;
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + state.tab));
+    $('common').style.display = state.tab === 'gallery' ? 'none' : 'flex';
+    state.t0 = state.clock;
+  });
+  $('zoom').oninput = rebuild;
+  $('artWeapon').onchange = () => { plans = {}; state.t0 = state.clock; };
+  $('weapon').onchange = () => { state.t0 = state.clock; };
+  rebuild();
+  setupArts();
+  setupGallery();
+  requestAnimationFrame(tick);
+}
+main().catch(e => { document.querySelector('main').insertAdjacentHTML('afterbegin', `<p style="color:#f88">Could not load the sprite data (${e}). Serve this folder over http, e.g. <code>python3 -m http.server</code>.</p>`); });
+})();
+</script>
+</body>
+</html>

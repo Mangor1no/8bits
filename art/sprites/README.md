@@ -50,7 +50,7 @@ The hero's sheets show only the release of a shot; the game spawns the projectil
 
 ### `fx/arts/`: the Light Arts
 
-`fx/arts.json` lists all 27 Arts: which hero action plays (his weapon's `attack`, `run_attack` or
+`fx/arts.json` (sheet paths relative to `fx/`) lists all 27 Arts: which hero action plays (his weapon's `attack`, `run_attack` or
 the `cast`), with which weapon, and which effects, projectiles and summons go with it. Then each
 effect's frame size, anchor, rows, fps and segments.
 

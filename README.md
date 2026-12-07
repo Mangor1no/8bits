@@ -5,8 +5,9 @@ in real time right on the map, and follow a 9-arc story about uniting divided ra
 keeps earning while the app is closed. Fully offline.
 
 ```
-docs/   the design: overview, story and script, characters and art direction, game systems
-art/    the pixel art, drawn in code: game-ready sprites, review previews, and the source
+docs/        the design: overview, story and script, characters and art direction, game systems
+art/         the pixel art, drawn in code: game-ready sprites, review previews, and the source
+index.html   a preview page: the hero's animations and all 27 Light Arts, played from the sprites
 ```
 
 - **Design docs:** start with the [project overview](docs/overview.md); everything else is listed in
@@ -14,3 +15,8 @@ art/    the pixel art, drawn in code: game-ready sprites, review previews, and t
 - **Art:** [`art/README.md`](art/README.md) explains the folders and how to rebuild;
   [`art/sprites/README.md`](art/sprites/README.md) gives the sheet formats the game loads. To see
   the art, look in [`art/previews/`](art/previews/).
+- **Preview page:** [`index.html`](index.html) plays the hero (any face, hair, rank, weapon and
+  action, in all four directions) and every Light Art on the training dummy, straight from
+  `art/sprites/`. It needs to be served over http: run `python3 -m http.server` in this folder and
+  open `http://localhost:8000`, or publish the branch with GitHub Pages (root folder; `.nojekyll`
+  is there so the files are served as they are).

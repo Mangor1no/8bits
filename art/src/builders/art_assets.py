@@ -66,10 +66,11 @@ def catalogue():
         for act, n in b.actions:
             rows.append({'action': act, 'frames': n, 'first_row': r})
             r += len(b.dirs)
-        summ[name] = {'title': b.name, 'sheet': f'summons/{name}.png', 'frame': list(b.size),
+        summ[name] = {'title': b.name, 'sheet': f'../summons/{name}.png', 'frame': list(b.size),
                       'anchor': list(b.anchor), 'directions': b.dirs, 'fps': SUMMON_FPS[name], 'actions': rows}
     summ['ballista-turret']['bolt_spawn'] = {d: list(p) for d, p in summons.TURRET_SPAWN.items()}
     return {
+        'paths': 'every sheet path is relative to this file (sprites/fx/)',
         'layers': 'an effect with -back and -front sheets wraps round the hero: back under him, front over him',
         'anchor': "the effect cell's anchor goes on the hero's anchor (his feet), or on the spot named by place",
         'hero': {'cast': f'every stance has a cast action (rows 25-28 of the hero sheets), 8 frames at '

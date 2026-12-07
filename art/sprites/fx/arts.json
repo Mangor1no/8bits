@@ -1,4 +1,5 @@
 {
+ "paths": "every sheet path is relative to this file (sprites/fx/)",
  "layers": "an effect with -back and -front sheets wraps round the hero: back under him, front over him",
  "anchor": "the effect cell's anchor goes on the hero's anchor (his feet), or on the spot named by place",
  "hero": {
@@ -785,7 +786,7 @@
  "summons": {
   "rally-banner": {
    "title": "Rally Banner",
-   "sheet": "summons/rally-banner.png",
+   "sheet": "../summons/rally-banner.png",
    "frame": [
     48,
     80
@@ -818,7 +819,7 @@
   },
   "ballista-turret": {
    "title": "Ballista Turret",
-   "sheet": "summons/ballista-turret.png",
+   "sheet": "../summons/ballista-turret.png",
    "frame": [
     48,
     48
@@ -877,7 +878,7 @@
   },
   "clockwork-hound": {
    "title": "Clockwork Hound",
-   "sheet": "summons/clockwork-hound.png",
+   "sheet": "../summons/clockwork-hound.png",
    "frame": [
     48,
     40
@@ -923,7 +924,7 @@
   },
   "forge-golem": {
    "title": "Forge Golem",
-   "sheet": "summons/forge-golem.png",
+   "sheet": "../summons/forge-golem.png",
    "frame": [
     64,
     64
