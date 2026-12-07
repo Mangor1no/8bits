@@ -164,7 +164,7 @@ Everything Lio cleanses **comes back** to defend Wickhaven in the Ch 24 siege, i
 | **Biscuit** | Scruffy grey-white sheepdog | 16 × 12 |
 | **Truffle** | Round pink piglet with a muddy snout | 12 × 10 |
 | **Old Grumbles** | Huge white shaggy troll, sleepy eyes, knitted nightcap | 48 × 48 |
-| **The Marshmother** | Giant blue salamander, frilly gills, gentle smile | 64 × 32 |
+| **The Marshmother** | Giant round blue salamander, frilly gills, lily on her head, big eyes, gentle smile | 64 × 32 |
 | **The Forge Warden** | Black-iron golem with warm orange lava seams, an anvil on its back | 48 × 56 |
 | **Ember** | Small red magma lizard with stubby wings, rides Kara's shoulder | 8 × 6 |
 | **Teacher Maris** and the caravan crew | See supporting cast | — |
@@ -172,6 +172,6 @@ Everything Lio cleanses **comes back** to defend Wickhaven in the Ch 24 siege, i
 
 **Sprites (`art/src/giants.py`).** Grumbles, the Marshmother and the Forge Warden idle and talk facing down and to the side (left is the right view mirrored), on their own frames: Grumbles 64 × 64, the Marshmother 96 × 48, the Warden 64 × 72. Ember (32 × 24 frame) also walks and has a back view. Line-up: `art/concepts/npc/lineup-cleansed.png`.
 - **Old Grumbles:** a huge shaggy white troll with long arms and grey knuckles, a grey-blue face with a big round nose, small tusks and half-shut sleepy eyes that open a little now and then. A red-and-cream striped knitted nightcap with a ribbed band, flopping over to a pompom that sways as he breathes.
-- **The Marshmother:** a long blue salamander with darker spots, a pale belly, stubby toed legs, a long tail that sways, and three pink feathery gills either side of her head that wave. Beady eyes, pink cheeks, a wide gentle smile.
+- **The Marshmother:** a soft, round blue salamander, closer to a giant axolotl: pale freckles, a pale belly, stubby toed legs, a long finned tail that sways, and three pink feathery gills either side of her head that wave. A water lily sits on her head. Big round glossy eyes, pink cheeks, a long gentle smile.
 - **The Forge Warden:** a black-iron golem with round plates, heavy fists and a small head sunk between its shoulders. Orange lava seams and eyes that pulse brighter and dimmer with a soft glow; a grille mouth that glows when it speaks; an anvil on its back, sparks rising off it.
 - **Ember:** a small red magma lizard with glowing yellow belly spots, stubby cream wings that flap, a faint warm glow; it puffs smoke when it "talks".

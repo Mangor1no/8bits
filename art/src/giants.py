@@ -5,8 +5,8 @@ Ember, being small and always about, also walks and has a back view.
 """
 import math
 
-from rpg import Canvas
-from beasts import Beast, blob, _halo, _hash
+from rpg import Canvas, _grid
+from beasts import Beast, blob, attach, _halo, _hash
 
 D = '#2B2230'                       # eye / mouth dark
 
@@ -133,92 +133,170 @@ def _grumbles(view, action, i):
 # The Marshmother: a giant gentle blue salamander with frilly gills
 # ---------------------------------------------------------------------------
 MW, MH, MAX, MAY = 96, 48, 48, 42
-BLUE = ['#A8DCF4', '#6AB0DC', '#4682BC', '#2E5A92']
-BELLY = ['#D8F0F8', '#B8E0F0', '#98C8E0', '#78A8C8']
-GILL = ['#FFC8D4', '#F49AB0', '#D8708E', '#A84A6A']
-SPOT = '#2E5A92'
+# wet blue skin: sheen, light, mid, dark, deep; a pale belly; soft freckles
+SKIN_M = ['#C8ECFA', '#86C6EC', '#5296D0', '#3A70AE', '#2A5288']
+BELLY = ['#EAF6F2', '#CCE6EA', '#A6CCDC']
+FRECKLE = '#DDF4FF'
+FIN = ['#BFE4F6', '#94CCEA']
+GILL = ['#FFE0E8', '#FAB2C6', '#EC88A6', '#C2607E']
+LILY = {'P': '#6AAA4C', 'p': '#467F3A', 'F': '#FFF6FA', 'f': '#F6C4D6', 'c': '#F0CC5A'}
+EYE = {'i': '#26304E', 'W': '#FFFFFF', 'L': '#2A5288', 'l': '#1C2440'}
 
 
-def _gill(c, x, y, dx, dy, wave, length=6):
-    """A feathery gill: a pink stalk with little fronds either side."""
+def _gill(c, x, y, ang, bend, length, wave):
+    """One feathery gill: a tapered coral stroke curving out from the head, little frills on its
+    outer edge, paler toward the tip; it waves."""
     cells = {}
+    a, px, py = ang, float(x), float(y)
     for k in range(length):
-        px = x + dx * k + (wave if k > 2 else 0)
-        py = y + dy * k
-        cells[(round(px), round(py))] = GILL[1]
-        if k % 2 == 1:
-            cells[(round(px - dy), round(py + dx))] = GILL[0]
-            cells[(round(px + dy), round(py - dx))] = GILL[2]
+        a += bend + 0.07 * wave * (k > 1)
+        px += math.cos(a)
+        py += math.sin(a)
+        t = k / max(1, length - 1)
+        q = (round(px), round(py))
+        cells[q] = GILL[2] if t < 0.5 else GILL[1]
+        nx, ny = -math.sin(a), math.cos(a)
+        if t < 0.55:                                   # thick at the root
+            cells.setdefault((round(px - nx), round(py - ny)), GILL[3])
+        if k >= 2 and k % 2 == 0:                      # frills on the outer edge
+            cells.setdefault((round(px + nx * 1.2), round(py + ny * 1.2)), GILL[0])
     c.part(cells)
+
+
+def _lily(c, x, y):
+    c.part(_grid([".pPPPPp.", "pPPpPPPp", ".ppPPpp."], LILY, x - 4, y))
+    c.part(_grid([".f.", "fFf", "FcF"], LILY, x - 1, y - 2))
+
+
+def _taper(cells, pts, r0, r1, pal, seed):
+    """A tapered limb or tail along points: a shaded blob stamped at each point."""
+    for k, (x, y) in enumerate(pts):
+        t = k / max(1, len(pts) - 1)
+        cells.update(blob(x, y, r0 + (r1 - r0) * t, (r0 + (r1 - r0) * t) * 0.9, pal, seed=seed + k))
+
+
+def _sheen(c, cells, n=2):
+    """A wet highlight along the top edge of a shaded shape."""
+    tops = {}
+    for (x, y) in cells:
+        if x not in tops or y < tops[x]:
+            tops[x] = y
+    for x, y in tops.items():
+        if (x + y) % 5 and (x, y + 1) in cells:
+            c.px[(x, y + 1)] = SKIN_M[0]
+
+
+BLUE4 = SKIN_M[1:]
+FAR4 = [SKIN_M[2], SKIN_M[3], SKIN_M[4], SKIN_M[4]]
+
+
+EYE_LO = '#5A7EB8'
+
+
+def _big_eye(f, x, y, blink, lash):
+    """A big round glossy eye (3 x 4): a white catch-light, a pale blue glint at the bottom, a
+    little lash flicking out level at the top; closed, a soft downward curve. `lash`: -1 or +1."""
+    if blink:
+        f.update({(x, y + 1): EYE['l'], (x + 1, y + 2): EYE['l'], (x + 2, y + 1): EYE['l']})
+        f[(x - 1 if lash < 0 else x + 3, y + 1)] = EYE['l']
+        return
+    f.update({(x, y): EYE['i'], (x + 1, y): EYE['i'], (x + 2, y): EYE['i'],
+              (x, y + 1): EYE['W'], (x + 1, y + 1): EYE['W'], (x + 2, y + 1): EYE['i'],
+              (x, y + 2): EYE['W'], (x + 1, y + 2): EYE['i'], (x + 2, y + 2): EYE['i'],
+              (x, y + 3): EYE['i'], (x + 1, y + 3): EYE_LO, (x + 2, y + 3): EYE['i']})
+    f[(x - 1 if lash < 0 else x + 3, y)] = EYE['l']
 
 
 def _marsh(view, action, i):
     c = Canvas()
-    wave = [0, 0, 1, 1, 0, 0, -1, -1][i % 8] if action == 'idle' else [0, 1, 0, -1, 0, 1][i % 6]
+    n = 8 if action == 'idle' else 6
+    ph = 2 * math.pi * i / n
+    wave = math.sin(ph)
+    breathe = 1 if action == 'idle' and i in (3, 4, 5) else 0
     talk = action == 'talk' and i in (1, 3, 4)
-    blink = action == 'idle' and i == 5
-    if view == 'down':
-        c.part(blob(MAX, 20, 10, 6, BLUE[1:] + BLUE[-1:], seed=31))                   # her back, behind
-        tail = {}
-        for k in range(12):
-            _stamp(tail, MAX + 13 + k * 1.3, 18 - k * 0.4 + wave * (k > 6), 3.5 - k * 0.25, BLUE[2])
-        c.part(tail)
-        for side in (-1, 1):
-            for k, (gy, gdy) in enumerate(((20, -0.6), (25, -0.1), (30, 0.4))):
-                _gill(c, MAX + side * 15, gy, side * 1.0, gdy, wave * side, 6 - (k == 2))
-        for lx in (MAX - 13, MAX + 12):                                                   # front legs
-            c.part(blob(lx, MAY - 4, 3.5, 4.5, BLUE, seed=lx))
-            c.raw({(lx - 2, MAY - 1): BLUE[3], (lx, MAY): BLUE[3], (lx + 2, MAY - 1): BLUE[3]})
-        c.part(blob(MAX, 28, 17, 9.5, BLUE, seed=32))
-        c.raw(blob(MAX, 32, 11, 5, BELLY, seed=33))
+    blink = action == 'idle' and i == 6
+    if view == 'right':
+        shape = {}
+        _taper(shape, [(31 - k * 1.7, 32 - k * 0.2 + 2.2 * math.sin(ph - k * 0.45) * k / 14) for k in range(15)],
+               7, 1.6, BLUE4, 60)
+        tail_cells = set(shape)
+        shape.update(blob(45, 32 - breathe, 17, 8.5, BLUE4, seed=61))
+        shape.update(blob(70, 29 - breathe, 12.5, 9, BLUE4, seed=64))
+        fin = {}
+        for (x, y) in tail_cells:
+            if (x, y - 1) not in shape and x < 28:
+                fin[(x, y - 1)] = FIN[0]
+                if x % 3:
+                    fin[(x, y - 2)] = FIN[1]
+        c.raw(fin)
+        c.part(shape)
+        for lx in (40, 60):                                                       # far feet
+            attach(c, blob(lx, MAY - 3, 3, 4, FAR4, seed=lx), behind=True)
+        c.raw(blob(47, 37 - breathe, 14, 2.5, BELLY, seed=62))
+        c.raw(blob(72, 35 - breathe, 8, 2.2, BELLY, seed=65))
+        _freckles_on(c, shape, 63, 0.03)
+        for lx in (36, 56):                                                       # near feet
+            attach(c, blob(lx, MAY - 3, 3.4, 4.2, BLUE4, seed=lx + 1))
+            c.raw({(lx - 2, MAY): SKIN_M[4], (lx, MAY + 1): SKIN_M[4], (lx + 2, MAY): SKIN_M[4]})
+        for k, (gy, ang) in enumerate(((22, -2.2), (26, -2.75), (30, 2.95))):
+            _gill(c, 61, gy - breathe, ang, 0.07 * (1 - k), 9 - k, wave)
+        _lily(c, 68, 18 - breathe)
         f = {}
-        for sx in (MAX - 8, MAX + 7):
-            if blink:
-                f[(sx - 1, 25)] = D
-                f[(sx, 25)] = D
-            else:
-                f.update({(sx - 1, 24): D, (sx, 24): D, (sx - 1, 25): D, (sx, 25): D, (sx - 1, 24): '#FFFFFF'})
-            f[(sx - 1 + (sx > MAX) * 2, 27)] = GILL[1]                                     # blush
-        for x in range(MAX - 7, MAX + 7):                                                   # a wide smile
-            y = 30 + (abs(x - MAX + 0.5) < 5)
-            f[(x, y)] = BLUE[3]
-            if talk and abs(x - MAX + 0.5) < 4:
-                f[(x, y + 1)] = '#7A3A48'
-                f[(x, y + 2)] = BLUE[3]
-        f.update({(MAX - 3, 21): SPOT, (MAX + 4, 20): SPOT, (MAX - 10, 30): SPOT, (MAX + 11, 31): SPOT})
+        ey = 25 - breathe
+        _big_eye(f, 73, ey, blink, 1)
+        f.update({(76, ey + 5): GILL[1], (77, ey + 5): GILL[1]})                   # blush
+        for x in range(68, 81):                                                   # a long soft smile
+            f[(x, ey + 7 - (x >= 79) + (x <= 69))] = EYE['l']
+        f[(82, ey + 1)] = SKIN_M[4]                                               # nostril
+        if talk:
+            f.update({(x, ey + 8): '#8A3A58' for x in range(71, 78)})
+            f.update({(x, ey + 9): SKIN_M[4] for x in range(72, 77)})
         c.raw(f)
-        shadow = (MAX, MAY, 22, 3)
+        shadow = (48, MAY, 30, 3)
     else:
         tail = {}
-        for k in range(26):
-            t = k / 25
-            _stamp(tail, 30 - k * 1.05, 33 - t * 4 + wave * t * 3, 5.5 * (1 - t) + 0.8, BLUE[1] if t < 0.5 else BLUE[2])
+        _taper(tail, [(58 + k * 1.5, 25 - k * 0.6 + 1.5 * math.sin(ph - k * 0.5) * k / 12) for k in range(13)],
+               4.5, 1.1, FAR4, 70)
+        tail.update(blob(MAX, 22, 13, 7, FAR4, seed=71))
         c.part(tail)
-        for lx in (34, 56):                                                               # far legs
-            c.part(blob(lx + 2, MAY - 3, 2.5, 4, BLUE[2:] + BLUE[-1:] * 2, seed=lx))
-        c.part(blob(46, 32, 20, 8, BLUE, seed=41))
-        c.raw(blob(47, 37, 15, 3, BELLY, seed=42))
-        for k, (gx, gy) in enumerate(((60, 22), (58, 26), (57, 30))):
-            _gill(c, gx, gy, -0.8, -0.7 + k * 0.6, wave, 6 - k)
-        c.part(blob(69, 31, 11, 7.5, BLUE, seed=43))
-        for lx in (34, 56):                                                               # near legs
-            c.part(blob(lx, MAY - 3, 3, 4.5, BLUE, seed=lx + 1))
-            c.raw({(lx - 2, MAY): BLUE[3], (lx, MAY + 1): BLUE[3], (lx + 2, MAY): BLUE[3]})
+        _freckles_on(c, tail, 72, 0.03)
+        for side in (-1, 1):                                                      # gills
+            for k, (gy, ang) in enumerate(((22, -2.4), (26, -2.85), (30, 2.9))):
+                a = ang if side < 0 else math.pi - ang
+                _gill(c, MAX + side * 15 - (side > 0), gy - breathe, a, -0.07 * side * (1 - k), 9 - k, wave * side)
+        head = blob(MAX, 29 - breathe, 17, 10.5, BLUE4, seed=73)
+        c.part(head)
+        c.raw(blob(MAX, 37 - breathe, 10, 2.2, BELLY, seed=74))
+        for side in (-1, 1):                                                      # front feet
+            fx = MAX + side * 13 - (side > 0)
+            attach(c, blob(fx, MAY - 3, 3.8, 4.2, BLUE4, seed=fx))
+            c.raw({(fx - 2, MAY): SKIN_M[4], (fx, MAY + 1): SKIN_M[4], (fx + 2, MAY): SKIN_M[4]})
+        _freckles_on(c, head, 75, 0.025)
+        _lily(c, MAX, 18 - breathe)
         f = {}
-        if blink:
-            f.update({(70, 28): D, (71, 28): D})
-        else:
-            f.update({(70, 27): '#FFFFFF', (71, 27): D, (70, 28): D, (71, 28): D})
-        f[(74, 31)] = GILL[1]
-        for x in range(63, 79):                                                           # the smile
-            f[(x, 34 - (x > 75))] = BLUE[3]
+        ey = 25 - breathe
+        for side in (-1, 1):
+            ex = MAX + side * 8 - 1 - (side > 0)
+            _big_eye(f, ex, ey, blink, side)
+            f.update({(ex + k, ey + 5): GILL[1] for k in range(3)})               # blush
+        for x in range(MAX - 6, MAX + 6):                                         # a soft smile
+            f[(x, ey + 7 + (abs(x - MAX + 0.5) < 4))] = EYE['l']
+        f.update({(MAX - 2, ey + 3): SKIN_M[4], (MAX + 1, ey + 3): SKIN_M[4]})    # nostrils
         if talk:
-            f.update({(x, 35): '#7A3A48' for x in range(66, 76)})
-            f.update({(x, 36): BLUE[3] for x in range(67, 75)})
-        f.update({(40, 25): SPOT, (48, 25): SPOT, (55, 26): SPOT, (32, 29): SPOT, (66, 26): SPOT, (24, 30): SPOT})
+            f.update({(x, ey + 9): '#8A3A58' for x in range(MAX - 3, MAX + 3)})
+            f.update({(x, ey + 10): SKIN_M[4] for x in range(MAX - 2, MAX + 2)})
         c.raw(f)
-        shadow = (MAX, MAY, 26, 3)
+        shadow = (MAX, MAY, 22, 3)
     return c.px, None, shadow
+
+
+def _freckles_on(c, cells, seed, rate):
+    """Soft pale freckles on the upper part of a shape."""
+    ys = [y for _, y in cells]
+    y0, y1 = min(ys), max(ys)
+    for (x, y) in cells:
+        if y < y0 + (y1 - y0) * 0.6 and _hash(x, y, seed) < rate and c.px.get((x, y)) in SKIN_M[1:3]:
+            c.px[(x, y)] = FRECKLE
 
 
 # ---------------------------------------------------------------------------
@@ -261,16 +339,15 @@ def _warden(view, action, i):
     glow_cells = {}
     if view == 'down':
         _anvil(c, FAX - 8, 17)                                                              # on its back
-        for lx in (FAX - 8, FAX + 7):
-            leg = blob(lx, FAY - 6, 5, 7, IRON, seed=lx)
-            c.part(leg)
         for ax in (FAX - 21, FAX + 20):
             c.part(blob(ax, FAY - 24, 6, 12, IRON, seed=ax))
             fist = blob(ax, FAY - 11, 6, 5, IRON, seed=ax + 3)
-            c.part(fist)
+            attach(c, fist)
             glow_cells.update(_seams(fist, [((ax - 3, FAY - 12), (ax + 3, FAY - 12))], hot))
         body = blob(FAX, FAY - 28, 16, 15, IRON, seed=51)
         c.part(body)
+        for lx in (FAX - 8, FAX + 7):                                                      # legs out of the hips
+            attach(c, blob(lx, FAY - 8, 5, 9, IRON, seed=lx), behind=True)
         for sx in (FAX - 13, FAX + 12):                                                    # shoulder plates
             c.part(blob(sx, FAY - 40, 7, 5, IRON, seed=sx))
         head = blob(FAX, FAY - 43, 7.5, 6.5, IRON, seed=52)
@@ -288,16 +365,16 @@ def _warden(view, action, i):
         glow_cells.update(mouth)
         shadow = (FAX, FAY, 20, 3)
     else:
-        c.part(blob(FAX - 4, FAY - 6, 5, 7, IRON[1:] + IRON[-1:], seed=61))
         _anvil(c, FAX - 22, FAY - 47, flip=True)
         body = blob(FAX - 2, FAY - 28, 13, 15, IRON, seed=62)
         c.part(body)
+        attach(c, blob(FAX - 4, FAY - 8, 5, 9, IRON[1:] + IRON[-1:], seed=61), behind=True)
         head = blob(FAX + 8, FAY - 41, 6.5, 6, IRON, seed=63)
         c.part(head)
-        c.part(blob(FAX + 4, FAY - 6, 5, 7, IRON, seed=64))
+        attach(c, blob(FAX + 4, FAY - 8, 5, 9, IRON, seed=64))
         c.part(blob(FAX + 6, FAY - 25, 6, 12, IRON, seed=65))
         fist = blob(FAX + 8, FAY - 11, 6, 5, IRON, seed=66)
-        c.part(fist)
+        attach(c, fist)
         glow_cells.update(_seams(body, [((FAX - 2, FAY - 38), (FAX - 6, FAY - 28)), ((FAX - 6, FAY - 28), (FAX - 3, FAY - 18)),
                                         ((FAX - 12, FAY - 30), (FAX - 7, FAY - 27))], hot))
         glow_cells.update(_seams(fist, [((FAX + 5, FAY - 12), (FAX + 11, FAY - 12))], hot))
