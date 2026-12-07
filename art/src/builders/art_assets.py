@@ -100,6 +100,19 @@ def sheets():
         json.dump(catalogue(), fh, indent=1)
 
 
+def page_data():
+    """previews/page-data.js: the catalogues the preview page (index.html) reads, as one static
+    script, so the page works opened straight from disk with no server."""
+    def load(*parts):
+        with open(out('sprites', *parts)) as fh:
+            return json.load(fh)
+    data = {'arts': load('fx', 'arts.json'), 'projectiles': load('fx', 'projectiles.json'),
+            'spawns': load('hero', 'projectile-spawns.json')}
+    with open(out('previews', 'page-data.js'), 'w') as fh:
+        fh.write('// Written by art/src/build.py (arts): the catalogues index.html plays from.\n')
+        fh.write('window.PAGE_DATA = ' + json.dumps(data, separators=(',', ':')) + ';\n')
+
+
 # ---------------------------------------------------------------------------
 # The showcase: every Art used on the dummy
 # ---------------------------------------------------------------------------
@@ -470,5 +483,6 @@ def reference():
 
 def build():
     sheets()
+    page_data()
     reference()
     showcase()

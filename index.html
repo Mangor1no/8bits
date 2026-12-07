@@ -101,6 +101,7 @@
   </section>
 </main>
 
+<script src="art/previews/page-data.js"></script>
 <script>
 (() => {
 'use strict';
@@ -564,8 +565,10 @@ function tick(now) {
 }
 
 async function main() {
-  const get = p => fetch(A + p).then(r => r.json());
-  [ARTS, PROJ, SPAWN] = await Promise.all([get('fx/arts.json'), get('fx/projectiles.json'), get('hero/projectile-spawns.json')]);
+  // the catalogues come in a static script (art/previews/page-data.js), so this page needs no server
+  const D = window.PAGE_DATA;
+  if (!D) throw new Error('art/previews/page-data.js is missing: rebuild the art (python3 build.py arts)');
+  [ARTS, PROJ, SPAWN] = [D.arts, D.projectiles, D.spawns];
   fillSelect($('hair'), [['Hair', [...HAIRS.map(h => [h, h]), ['none', 'bald']]]], 'short');
   fillSelect($('rank'), [['Rank', RANKS.map(r => [r, r])]], 'Torch');
   fillSelect($('weapon'), CLASSES.map(([l, , ws]) => [l, ws.map(w => [w, pretty(w)])]), 'broadsword');
@@ -588,7 +591,7 @@ async function main() {
   setupGallery();
   requestAnimationFrame(tick);
 }
-main().catch(e => { document.querySelector('main').insertAdjacentHTML('afterbegin', `<p style="color:#f88">Could not load the sprite data (${e}). Serve this folder over http, e.g. <code>python3 -m http.server</code>.</p>`); });
+main().catch(e => { document.querySelector('main').insertAdjacentHTML('afterbegin', `<p style="color:#f88">Could not start: ${e}</p>`); });
 })();
 </script>
 </body>

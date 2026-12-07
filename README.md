@@ -17,6 +17,6 @@ index.html   a preview page: the hero's animations and all 27 Light Arts, played
   the art, look in [`art/previews/`](art/previews/).
 - **Preview page:** [`index.html`](index.html) plays the hero (any face, hair, rank, weapon and
   action, in all four directions) and every Light Art on the training dummy, straight from
-  `art/sprites/`. It needs to be served over http: run `python3 -m http.server` in this folder and
-  open `http://localhost:8000`, or publish the branch with GitHub Pages (root folder; `.nojekyll`
-  is there so the files are served as they are).
+  `art/sprites/`. It is all static files: open it from disk in a browser, or publish the branch with
+  GitHub Pages (root folder; `.nojekyll` is there so the files are served as they are). Its data
+  is `art/previews/page-data.js`, written by the art build.
