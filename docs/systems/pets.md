@@ -268,7 +268,7 @@ Bought from June with gold and materials. Each needs a minimum **Lio level**, ne
 ## 6. Pets in battle, on the map and at the barn
 
 ### In battle
-- **Up to 3 pets** fight on autopilot: basic attacks plus their skill on cooldown. Each loadout has its own party (a pet can sit in both).
+- **Up to 3 pets** fight on their own in the real-time fight ([`combat.md`](combat.md#6-pets-constructs-companions-and-potions)): they follow Lio, attack the nearest enemy and use their skill on cooldown. Each loadout has its own party (a pet can sit in both).
 - When a pet's HP runs out, it's **knocked out**: it hides behind Lio for 10 s, then comes back at 50% HP. Pets never die.
 
 ### On the map

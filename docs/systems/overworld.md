@@ -1,4 +1,4 @@
-# Overworld: Explore, Talk, Auto-Battle
+# Overworld: Explore, Talk, Fight
 
 > Status: draft v0.1. Numbers are placeholders.
 > Related: [`hero-builds.md`](hero-builds.md), [`races-gear-trust.md`](races-gear-trust.md), [`../script/README.md`](../script/README.md).
@@ -9,14 +9,14 @@
 |---|---|
 | **Movement** | The player **walks Lio around a top-down world** (towns, routes, dungeons) like Pokémon or Stardew Valley. |
 | **NPCs** | Lio **talks to NPCs in person**: quests, gifts, shops, Trust scenes, chatter that changes every chapter. |
-| **Combat** | Fully **autopilot**. Touching a shadow on the map starts a battle that Lio's build fights by itself. No input during battles: the player's skill is in building Lio (see [`hero-builds.md`](hero-builds.md)). |
+| **Combat** | **Real time, on the map, controlled by the player**: move, attack, cast Light Arts. Monsters rise out of their **nests** when Lio walks into the nest's trigger zone. VIP owners get an **auto-attack** button (Lio attacks and casts by himself; the player still moves him). Full rules: [`combat.md`](combat.md). |
 | **Idle** | Stays, as a separate layer: **the Vigil**, an endless wave ladder that runs in the background and while the app is closed. |
 | **Orientation** | **Portrait**, one-handed. |
 | **Time** | In-game clock: 1 day = 24 real minutes of exploring. |
 | **Saving** | **At lantern posts** (and beds). See §8. |
 | **Cooking** | Yes: Mae's kitchen and campfires. See §7. |
 
-**Why this mix:** the overworld gives the story a place to live (you *walk past* the gate opening, the statue cracking, Biscuit asleep on the porch), while auto-battle and the Vigil keep the idle economy, the build system and monetization intact.
+**Why this mix:** the overworld gives the story a place to live (you *walk past* the gate opening, the statue cracking, Biscuit asleep on the porch), fighting on the map makes the nests and every class physical, and the Vigil keeps the idle economy, the build system and monetization intact.
 
 ---
 
@@ -25,7 +25,7 @@
 | Layer | Player does | Runs offline? | Purpose |
 |---|---|---|---|
 | **Explore** | Walks, talks, solves small puzzles, picks fights | No | Story, NPCs, Trust, secrets, gear from stray shadows and shops |
-| **Battle** | Watches the build fight (autopilot). Picks the loadout before a fight; a **Leave** button is the only control | No | Story progress (nests and bosses) |
+| **Battle** | Fights on the map in real time: moves, attacks, casts Arts (VIP: auto-attack). Walks out of the nest's area to escape | No | Story progress (nests and bosses) |
 | **The Vigil** | Nothing: Lio holds the line at the Keeper's Tower in waves | **Yes** | Gold, XP, gear, a rare diamond. Idle progression and prestige (Rekindle). |
 
 ### Core loop
@@ -34,7 +34,7 @@
 Explore a region ──► Talk to NPCs, take quests, find secrets
        │                         │
        ▼                         ▼
-Touch a shadow nest ──► Auto-battle ──► Nest cleansed, area lights up
+Step into a nest's zone ──► Fight ──► Nest cleansed, area lights up
        │
        ▼
 Boss lair too hard? ──► Improve the build: Vigil rewards, gear, Mastery tree,
@@ -76,6 +76,8 @@ Meanwhile, always: the Vigil earns in the background and offline.
 | **Inspect** | Long-press anything: **Flick comments on it** (one line). Cheap humor and hints. |
 | **Auto-walk** | Tap a quest in the log → Lio walks to the next marker. |
 | **Menus** | Bottom bar: Bag, Build, Map, Quests. Settings in the top corner. |
+
+In a fight the bottom bar slides away for the combat buttons (joystick, attack, Light Arts, potion, auto): see [`combat.md`](combat.md#1-controls-portrait-two-thumbs).
 
 ---
 
@@ -126,11 +128,11 @@ Every **lantern post** Lio lights (one per hub, one at each boss lair after it's
 
 ## 4. Shadows and battles on the map
 
-- **No random encounters.** Shadows are visible on the map: smoky shapes with ember eyes, drifting near their **nest** (a pool of darkness).
-- **Touch a shadow → auto-battle.** A quick wipe transition to the battle screen (the same auto-battle and art specs as before). Battles are **autopilot**: the player watches. **Leave** exits a fight (no penalty but no reward); **Auto-continue** fights the next nest on the route without walking.
+- **No random encounters.** Shadows sleep inside their **nest** (a pool of darkness, violet wisps drifting over it). A faint dark ring round it is the **trigger zone**.
+- **Step into the zone → they rise and attack.** The fight happens right there on the map, in real time, with no transition: 3 waves rise out of the pool one after another. Lio can run out of the nest's area to escape; the shadows go back and the nest resets. Controls, waves, leash and defeat: [`combat.md`](combat.md).
 - **Clearing a nest** cleanses it: the darkness pool becomes grass or stone, a **lantern post lights**, and the area around it brightens permanently. This is the old "stages start dark and brighten" idea, now physical: a route goes from dark to lit as you clear it.
 - **Cleansed creatures stay in the world.** The piglet Truffle trots around the Bearclan farm; Old Grumbles naps across the pass; Biscuit sleeps on the porch. Every one of them shows up on the walls in Ch 24.
-- **Nest preview:** tapping a nest shows its enemy count, element weakness/resistance and a **recommended power**. Too weak? The game suggests the Vigil, a meal, the other class loadout or a Trust quest.
+- **Nest preview:** long-pressing a nest from outside its zone shows its enemy count, element weakness/resistance and a **recommended power**. Too weak? The game suggests the Vigil, a meal, the other class loadout or a Trust quest.
 - **Boss lairs** are a marked door or clearing at the end of each area, with the boss's shadow visible before you enter. After the first clear, a boss can be **re-fought once per in-game day** (its lair relights at dawn) for one more drop.
 - **Respawning shadows:** cleared nests stay clean. At **night** (§6), weaker **stray shadows** wander lit routes: optional, quick fights for materials.
 
@@ -153,7 +155,7 @@ Unlocks in **Ch 3**, when Lio relights the Great Lantern in the Keeper's Tower.
 ## 6. NPCs, time and Trust
 
 ### Day and night
-- **In-game time:** 1 day = 24 real minutes of play. Time only passes while exploring, not in menus or battles, and never while the app is closed (the Vigil uses the device clock for offline earnings; the world clock doesn't).
+- **In-game time:** 1 day = 24 real minutes of play. Time only passes while exploring and fighting on the map, not in menus, and never while the app is closed (the Vigil uses the device clock for offline earnings; the world clock doesn't).
 - **Day:** shops open, NPCs follow **schedules** (Tom at the bakery in the morning, Hollis at the statue at noon, Rusk drilling guards in the afternoon).
 - **Night:** NPCs go home, **stray shadows** wander lit routes (optional loot), some characters only appear at night (Mae lighting a candle in her window in Arc 7).
 - **Sleep** in Mae's house (or any inn) to skip to morning. No energy meter, no penalty for staying up.
@@ -308,8 +310,9 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 | **Tiles** | 16 × 16, a tileset per region (Wickhaven, forest, hills, coast, marsh, snow, desert, mines, ruins, elf forest, night) |
 | **Overworld character sprites** | 16 × 24, **4 directions**, walk (4 frames each), idle (2), talk (2) |
 | **Camera** | 2× zoom on the 360 × 640 canvas: ~11 tiles wide × ~17 tall above the bottom bar |
-| **Lio's class variants** | Battle sprite: 6 weapon/stance sets (Knight, Breaker, Assassin, Archer, Mage, Artificer). Overworld sprite: weapon on his back. |
-| **Battle sprites, portraits, comics** | Otherwise unchanged |
+| **Lio's class variants** | 6 weapon/stance sets (Knight, Breaker, Assassin, Archer, Mage, Artificer). Fights happen on the map, so the sprite that explores is the sprite that fights. |
+| **Combat effects, monsters, nests** | See [`combat.md`](combat.md#8-art-and-animation-work-list) |
+| **Portraits, comics** | Otherwise unchanged |
 
 **Scope warning:** this is the biggest change so far. Every named character now needs a 4-direction overworld sprite, and every chapter needs a handcrafted map instead of a stage background. Rough estimate: **2–3× the art and level-design workload** of the pure idle version. Launch stays at Arcs 1–5 (see Decisions); the art plan has to budget for it.
 
@@ -317,7 +320,7 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 
 ## 14. Monetization
 
-- **Real money buys two things:** diamond packs and **VIP** (VIP Pass, one-time: offline cap 8 h → 16 h; VIP Monthly, subscription: the same cap plus daily diamonds). Diamonds buy Radiant gear and talismans at **Marlo's Glimmer Cart** in Wickhaven's market (or the Shop tab). See [`economy.md`](economy.md).
+- **Real money buys two things:** diamond packs and **VIP** (VIP Lifetime, one-time: offline cap 8 h → 16 h and the auto-attack button; VIP Monthly, subscription: the same plus daily diamonds). Diamonds buy Radiant gear and talismans at **Marlo's Glimmer Cart** in Wickhaven's market (or the Shop tab). See [`economy.md`](economy.md).
 - **Cosmetics** (outfits, follower cosmetics such as Thorga's festival cloak or Coralie's tank covers) are earned in play, not sold.
 - **Never sold:** field abilities, fast travel, map access, Trust, recipes, save slots, Vigil speed. (Longer offline time comes only with VIP.)
 

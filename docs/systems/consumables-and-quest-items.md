@@ -5,13 +5,13 @@
 
 ## Buffs at a glance
 
-Battles are autopilot, so every consumable works **without a button press in battle**.
+Fights are real time and the player's hands are busy ([`combat.md`](combat.md)), so consumables need **at most one button in battle**: meals and tonics are taken before, and belt potions drink themselves by rule (or with the potion button).
 
 | Kind | Used | Lasts | How many at once | In the Vigil? |
 |---|---|---|---|---|
 | **Meal** (cooking) | Eaten before going out | A number of battles | 1 (+1 packed lunch for the Vigil) | Packed lunch only |
 | **Tonic** | Drunk from the bag | **10 battles** | **2** (different tonics) | No |
-| **Belt potion** | **Drinks itself** in battle when its rule triggers | One use | **3 belt slots**, each once per battle | No |
+| **Belt potion** | **Drinks itself** in battle when its rule triggers, or with the **potion button** | One use | **3 belt slots**, each once per battle | No |
 | **Overworld brew** | Drunk from the bag | In-game hours | 1 of each | No |
 
 The Vigil never uses up potions, so playing offline never drains the bag.
@@ -51,7 +51,7 @@ Bramble's **Grow** field ability makes picked herb spots regrow the next morning
 
 ### Belt potions (auto-use in battle)
 
-The belt has 1 slot in Arc 1, 2 in Arc 3 and 3 in Arc 5. Each slot holds a stack of one potion and **a rule** for when to drink it. Flick sets sensible defaults; players can change the rule.
+The belt has 1 slot in Arc 1, 2 in Arc 3 and 3 in Arc 5. Each slot holds a stack of one potion and **a rule** for when to drink it. The **potion button** in the combat controls drinks the first slot by hand; any slot still drinks at most once per battle either way. Flick sets sensible defaults; players can change the rule.
 
 **Rules:** HP below 25 / 40 / 60% · battle start · **boss battle start** · each new wave · when an ailment hits Lio · when Resolve triggers · when a construct is destroyed · after 10 / 20 s. Every slot also has a **Bosses only** switch to save stock.
 

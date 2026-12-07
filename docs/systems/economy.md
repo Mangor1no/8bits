@@ -10,7 +10,7 @@
 | **Two currencies, nothing else** | **Gold** (everyday) and **Diamonds** (rare). No fuel, dust, thread, tickets or energy. Everything else in the bag is an *item*, not money. |
 | **Gold is earned by playing** | Fighting, the Vigil, chests, quests and salvage. It pays for every shop, forging, enchanting, Training and pets. |
 | **Diamonds are rare and buy two things** | They drop at a very low rate and are sold in **diamond packs**. They buy **Radiant gear** and **Talismans** (forging and gem protection) at Marlo's Glimmer Cart, and nothing else. |
-| **What real money buys** | **Diamond packs** and **VIP**, in two kinds: **VIP Pass** (one-time: offline cap 8 h → 16 h) and **VIP Monthly** (subscription: the same cap plus diamonds every day). Gear and cosmetics are never sold for money. No ads, no bundles, no random paid rewards. |
+| **What real money buys** | **Diamond packs** and **VIP**, in two kinds: **VIP Lifetime** (one-time: offline cap 8 h → 16 h and the **auto-attack** button) and **VIP Monthly** (subscription: the same plus diamonds every day). Gear and cosmetics are never sold for money. No ads, no bundles, no random paid rewards. |
 | **Fair to free players** | Radiant gear and talismans are never needed. The strongest raw stats (Mythic drops, Night sets) come from monsters, forging to +10 is reachable with gold alone, and every wall is passable for free. Talismans mostly matter past +10. |
 | **Costs grow with the player** | Gold income and gold prices both scale with level, `g(L) = 1.05^(L − 1)` (the same curve as item level), so a price "feels" the same at level 10 and level 90. |
 
@@ -99,9 +99,10 @@ Nothing raises diamond rates: no affix, pet, tonic or node. Chests, quests and t
 - The pack sheet always shows what the diamonds buy (*"A Radiant weapon is 400 diamonds."*).
 
 ### VIP (two kinds)
-| | **VIP Pass** (one-time) | **VIP Monthly** (subscription) |
+| | **VIP Lifetime** (one-time) | **VIP Monthly** (subscription) |
 |---|---|---|
 | **Offline cap** | **8 h → 16 h** | **8 h → 16 h** while subscribed |
+| **Auto-attack** | **Yes**: the AUTO button in fights ([`combat.md`](combat.md#3-auto-attack-vip)) | **Yes**, while subscribed |
 | **Diamonds** | — | **+100 💎** when it starts or renews, then **+20 💎 every day** (about 700 a month) |
 | **StoreKit 2 type** | Non-consumable: works fully offline, restorable with **Restore Purchases** | Auto-renewable subscription, managed and cancelled in Apple's settings |
 | **Price** (placeholder) | $9.99 once | $4.99 a month |
@@ -109,9 +110,10 @@ Nothing raises diamond rates: no affix, pet, tonic or node. Chests, quests and t
 
 **Both kinds**
 - The **offline cap** covers everything that runs while the app is closed: the Vigil (XP, gold, drops, its rare diamonds), egg hatching and barn helpers.
-- **Owning both** doesn't stack the cap (16 h is the most VIP gives). The Pass is for players who only want the longer cap; Monthly is the better deal for players who also want diamonds.
+- **Owning both** doesn't stack the cap (16 h is the most VIP gives). Lifetime is for players who want the longer cap and auto-attack for good with one payment; Monthly is the better deal for players who also want diamonds.
 - **Stacks with** Bramble's Allied perk (+2 h): 10 h without VIP, 18 h with it.
-- **What VIP never does:** faster Vigil, better drop rates, forge success, gear, Trust or anything in the story.
+- **What VIP never does:** faster Vigil, better drop rates, forge success, gear, Trust or anything in the story. **Auto-attack** deals exactly the same damage as playing by hand; it saves effort, not time or power.
+- **When Monthly lapses**, the AUTO button locks again at the next fight; nothing else changes.
 
 **VIP Monthly's daily diamonds**
 - Delivered **automatically** the first time the app opens each day (device clock), with a small Flick line (*"Daily sparkle. Don't spend it all on talismans. …Okay, spend some."*).
@@ -266,7 +268,7 @@ Charms of folded paper and diamond dust, sold **only at Marlo's Glimmer Cart, fo
 - **Top bar:** gold and diamonds side by side (`💰 12,480  💎 37`). Tapping diamonds opens the pack sheet; tapping gold shows where it came from today.
 - **Prices** always show the currency icon. Diamond prices are never shown in real money inside the game, except on the pack sheet.
 - **Confirmations:** every diamond spend asks once; salvaging Radiant gear asks twice.
-- **Shop tab:** diamond packs, VIP Pass, VIP Monthly and Marlo's stock (Radiant gear, talismans) in one place.
+- **Shop tab:** diamond packs, VIP Lifetime, VIP Monthly and Marlo's stock (Radiant gear, talismans) in one place.
 
 ---
 

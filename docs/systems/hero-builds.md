@@ -7,7 +7,7 @@
 
 | Topic | Decision |
 |---|---|
-| **Battles** | Fully **autopilot**. No input during fights. The player's skill is in **building** Lio. |
+| **Battles** | **Real time, player-controlled**: the player moves Lio, attacks and casts his Light Arts ([`combat.md`](combat.md)). The build decides the numbers; VIP owners can switch on auto-attack. |
 | **Builds** | Six **classes**: Knight, Breaker (heavy hitter), Assassin, Archer, Mage, Artificer. |
 | **Mastery points** | Enough to master **two classes per save**, no more. |
 | **No respec** | Points are permanent once saved. To try other classes, start a **new save**. |
@@ -24,7 +24,7 @@
 | **Attributes** (STR, DEX, CON, INT, WIS, CHA) | **Build** | Arc 1 | 3 free points per level; weapon scaling, requirements, milestones |
 | **Mastery tree** (Hearth + two class paths) | **Build** | Arc 1 / Ch 5 / Arc 4 | Stats, class skills, notables, Capstones |
 | **Class affinity** (race Trust) | **Build** | With each race | Bonus stats for classes tied to that race |
-| **Light Arts** (skills) | **Build** | Ch 5 | Up to 4 auto-cast skills |
+| **Light Arts** (skills) | **Build** | Ch 5 | Up to 4 skills, cast with their buttons |
 | **Lenses** (skill modifiers) | **Build** | Arc 3 | Change how a Light Art works |
 | **Gear** (race bonus + drawback + affixes + uniques) | **Build** | Arc 1 | Race identity, random affixes, build-enabling uniques |
 | **Forging and gems** | **Build** | Ch 1–2 | Forge gear +1 to +15 for more stats; set gems dropped by monsters for special effects (Hob's smithy; Kara's forge past +10) |
@@ -381,7 +381,7 @@ A local record of every finished save: class pair, title, Capstones, final Power
 
 ## 7. Light Arts
 
-Lio auto-casts up to **4 Light Arts**, plus his basic attack.
+Lio has up to **4 Light Arts**, plus his basic attack. Each Art has a button next to the attack button: tap to cast at the target, or drag to aim ([`combat.md`](combat.md#1-controls-portrait-two-thumbs)). With VIP auto-attack on, he casts them off cooldown by himself.
 
 | Slot | Unlocks at rank |
 |---|---|
@@ -536,7 +536,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Mark
 
 ## 13. Monetization rules for builds
 
-Real money buys only **diamond packs** and **VIP** (VIP Pass, one-time: offline cap 8 h → 16 h; VIP Monthly, subscription: the same cap plus daily diamonds). Diamonds buy **Radiant gear** and **talismans** in game ([`economy.md`](economy.md)). Gear and cosmetics are never sold for money.
+Real money buys only **diamond packs** and **VIP** (VIP Lifetime, one-time: offline cap 8 h → 16 h and the auto-attack button; VIP Monthly, subscription: the same plus daily diamonds). Diamonds buy **Radiant gear** and **talismans** in game ([`economy.md`](economy.md)). Gear and cosmetics are never sold for money.
 
 | Diamonds can help a build with | Never sold, for money or diamonds |
 |---|---|

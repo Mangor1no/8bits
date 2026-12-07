@@ -1,7 +1,7 @@
 # Companions
 
 > Companions **don't fight**. They give passives (see [`../systems/races-gear-trust.md`](../systems/races-gear-trust.md#4-companions-passive-only)).
-> On the battle screen they walk in a line behind Lio and do **ambient actions** that show their personality and their Trust level. They only get combat animations for scripted story moments (Thorga's block in Ch 12, Coralie's song in Ch 27).
+> On the map they walk in a line behind Lio; when a nest wakes they step back to the edge of its zone and do **ambient actions** that show their personality and their Trust level ([`combat.md`](../systems/combat.md#6-pets-constructs-companions-and-potions)). They only get combat animations for scripted story moments (Thorga's block in Ch 12, Coralie's song in Ch 27).
 >
 > **Trust shows on the sprite.** At Wary/Neutral the companion walks **apart** from the party; at Friendly they walk in line; at Allied they walk **next to Lio** and have a unique idle with him.
 

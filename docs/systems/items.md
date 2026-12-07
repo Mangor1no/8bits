@@ -12,7 +12,7 @@
 | **Two ways to get gear** | Gear **drops from defeated monsters** or is **bought in shops**. Chests and quests give gold, materials, gems and potions, never gear. **The story never gives, takes, breaks or locks gear.** |
 | **Make it yours** | Any piece can be **forged** (+1 to +15) for more stats and **enchanted** with **gems** (also dropped by monsters) for special effects. |
 | **Risk, with protection** | Forging can **fail** and reset an item to +0; taking a gem out can **break** it. **Talismans** (bought with diamonds) protect against both or raise the odds. Forge levels can still be **moved** to a new item, and a full bag salvages instead of deleting. |
-| **Autopilot-friendly** | Nothing is pressed in battle. Potions sit on a **belt** and drink themselves by rules the player sets (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)). |
+| **Hands free for the fight** | Potions sit on a **belt**: one button drinks the first slot, and each slot also drinks itself by a rule the player sets (see [`consumables-and-quest-items.md`](consumables-and-quest-items.md)). |
 | **Story on the items** | Named items (Storied) belong to people Lio meets. The flavor line is one sentence, never a lore dump. |
 | **Small art budget** | Gear **doesn't change Lio's outfit** (the story and cosmetics do). Only the **weapon** is drawn. |
 

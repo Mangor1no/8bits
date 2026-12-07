@@ -4,7 +4,7 @@
 
 ## Pillars
 
-1. **Explore by hand, fight on auto.** The player walks Lio around a top-down world and talks to NPCs (like Pokémon or Stardew Valley). Battles are automatic: the build does the fighting. An idle layer, **the Vigil**, keeps earning in the background and while the app is closed. See [`systems/overworld.md`](systems/overworld.md).
+1. **Explore and fight by hand.** The player walks Lio around a top-down world and talks to NPCs (like Pokémon or Stardew Valley), and fights in real time right on the map: move, attack, cast Light Arts. Monsters rise out of their nests when Lio steps into the nest's zone. The build decides how hard he hits; VIP adds an auto-attack button. See [`systems/combat.md`](systems/combat.md). An idle layer, **the Vigil**, keeps earning in the background and while the app is closed. See [`systems/overworld.md`](systems/overworld.md).
 2. **A real story.** A 9-arc campaign (27 chapters, ~270 stages) about legacy, a fallen hero and uniting divided races. See [`story-bible.md`](story-bible.md).
 3. **Unity is the mechanic.** Race gear, Discord/Concord bonuses and race Trust make the story's message — *don't carry the light alone* — something the player feels in their stats. See [`systems/races-gear-trust.md`](systems/races-gear-trust.md).
 4. **Fully offline.** Like Stardew Valley: no account, no server, playable anywhere.
@@ -14,8 +14,8 @@
 
 | Topic | Decision |
 |---|---|
-| Genre | Exploration RPG with auto-battle and an idle layer (idle side inspired by Legend of Mushroom, Forge Master, Capybara Go!, Super Snail; exploration by Pokémon and Stardew Valley) |
-| Controls | Player moves Lio in the overworld (tap-to-move or floating joystick) and talks to NPCs. **Battles are fully autopilot**; the player's skill is in building Lio. |
+| Genre | Exploration action RPG with real-time combat and an idle layer (idle side inspired by Legend of Mushroom, Forge Master, Capybara Go!, Super Snail; exploration by Pokémon and Stardew Valley) |
+| Controls | Exploring: tap-to-move or floating joystick, talk to NPCs. **Fighting: the player controls movement, attacks and Light Arts** (two thumbs: joystick left, attack and Art buttons right). **VIP Monthly and VIP Lifetime** get an **auto-attack** button: Lio attacks and casts by himself while the player still moves him. See [`systems/combat.md`](systems/combat.md). |
 | Hero | The player **names the hero** and picks **Male or Female** on a new save (defaults Lio / Lia). Same story, lines and outfits for both. Name (a–z, up to 20 letters, no word filter, can't match an NPC's name) and look are settled for that save; a new game is the only way to change them. The hair is a separate layer: its style and colour can be changed in the save, on either look. Docs say "Lio" for short. See [`characters/main-cast.md`](characters/main-cast.md#the-players-hero). |
 | Builds | Six classes (Knight, Breaker, Assassin, Archer, Mage, Artificer). Mastery points for **two classes per save**, no respec; new builds = new save. Race Trust boosts the classes tied to that race. |
 | Saving | At lantern posts. 5 free save slots. A **Legacy** start (skip seen cutscenes, +XP) after finishing the story. |
@@ -23,8 +23,8 @@
 | Art | Pixel art |
 | Platform | iOS first |
 | Connectivity | **Strictly offline.** Nothing connects except Apple's own services (the purchase sheet, and iCloud save sync if the player has it on). No ads, no analytics, no backend. |
-| Monetization | In-app purchases: **diamond packs** (consumables), **VIP Pass** (one-time, offline cap 8 h → 16 h) and **VIP Monthly** (auto-renewing subscription: the same cap plus daily diamonds). StoreKit 2 with on-device verification. Diamonds buy Radiant gear and talismans in game. No ads. |
-| Orientation | Portrait, one-handed. Overworld fills the screen above a bottom bar; battles use the battle screen (top ~40% battle, bottom ~60% menus). |
+| Monetization | In-app purchases: **diamond packs** (consumables), **VIP Lifetime** (one-time: offline cap 8 h → 16 h and the auto-attack button) and **VIP Monthly** (auto-renewing subscription: the same plus daily diamonds). StoreKit 2 with on-device verification. Diamonds buy Radiant gear and talismans in game. No ads. |
+| Orientation | Portrait. Exploring is one-handed (overworld above a bottom bar); fights happen on the same map with two-thumb combat buttons in place of the bottom bar. |
 | Companions | Give **passive bonuses only** (do not fight). Bonus strength scales with that race's Trust. |
 
 ## Core loop
@@ -33,7 +33,7 @@
 Explore a region ──► Talk to NPCs, take quests, find secrets
        │                         │
        ▼                         ▼
-Touch a shadow nest ──► Auto-battle ──► Nest cleansed, area lights up
+Step into a nest's zone ──► Fight (real time) ──► Nest cleansed, area lights up
        │
        ▼
 Boss lair too hard? ──► Improve the build: Vigil rewards, gear, Mastery tree,
@@ -76,6 +76,7 @@ Meanwhile, always: the Vigil (idle wave ladder) earns in the background and offl
 - [`systems/economy.md`](systems/economy.md) — the two currencies (gold and diamonds), gold sources and sinks, diamond drop rates, diamond packs, Radiant gear at Marlo's Glimmer Cart
 - [`systems/consumables-and-quest-items.md`](systems/consumables-and-quest-items.md) — potions (belt, tonics, brews), brewing, quest items and keepsakes
 - [`systems/pets.md`](systems/pets.md) — pets (side system, outside the story): eggs from monsters by rarity, random species incl. Wisps, rarity-rolled stats, fusing, June's Hatchery
+- [`systems/combat.md`](systems/combat.md) — real-time combat: two-thumb controls, class attacks, VIP auto-attack, nests and trigger zones (leash and reset), monster archetypes and telegraphs, the animation work list
 - [`systems/overworld.md`](systems/overworld.md) — overworld: controls, map list, shadows on the map, the Vigil, NPCs and day/night, cooking, saving, field abilities, Wickhaven
 - [`systems/hero-builds.md`](systems/hero-builds.md) — hero builds: six classes, the Mastery tree (two paths per save), class affinity from race Trust, dual-class titles, elements and reactions, Light Arts, Lenses, gear
 - [`script/`](script/README.md) — full dialogue script for all 9 arcs, journal pages, notifications
