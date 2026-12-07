@@ -547,6 +547,33 @@ def color_arc(fx, cx, cy, r, a0, a1, cols, thick=2):
     fx.raw(cells)
 
 
+ARROW_PAL = {'e': '#FFFFFF', 'S': '#C9D3DC', 's': '#8C98A8', 'w': '#D89A5A', 'W': '#9A6234',
+             'f': '#FFFFFF', 'F': '#E04848', 'k': '#4A4A5A', 'o': '#FFB040', 'O': '#E0602A'}
+ARROW = [".e.", "eSe", "SsS", ".w.", ".w.", ".W.", ".w.", ".w.", ".W.", "FwF", "FWF", "f.f"]
+BOLT = [".e.", "eSe", "SsS", "sks", ".k.", ".k.", ".k.", "oko", "O.O"]
+
+
+def flight(fx, tip, u, pic, trail, fade=False):
+    """A flying arrow or bolt drawn big and outlined, its head at `tip`, pointing along u, with
+    a speed trail behind it; fading, only the trail's dots and the head are left."""
+    cells = {}
+    if fade:
+        stamp(cells, tip, u, pic[:3], ARROW_PAL, 0, -1)
+    else:
+        stamp(cells, tip, u, pic, ARROW_PAL, 0, -1)
+    fx.part(cells)
+    tail = len(pic) if not fade else 3
+    dots = {}
+    for i, col in enumerate(trail):
+        for k in ((-1, 1) if i < 2 else (0,)):
+            if fade and i % 2:
+                continue
+            q = at(tip, u, -(tail + i), k)
+            if q not in cells:
+                dots[q] = col
+    fx.raw(dots)
+
+
 def streak(fx, start, u, length, cols, gap=0):
     """A flying arrow or bolt: a bright head and a fading tail behind it."""
     cells = {}
@@ -832,10 +859,10 @@ def _bow_effect(L, v, p, w):
         _sparkle(fx, round(tip[0]), round(tip[1]))
     elif f.startswith('arrow'):
         k = int(f[-1])
-        start = (grip[0] + a[0] * (3 + 9 * k), grip[1] + a[1] * (3 + 9 * k))
+        head = (grip[0] + a[0] * (12 + 8 * k), grip[1] + a[1] * (12 + 8 * k))
         if v == 'up':
-            start = (AX - 1 + (0 if k else 0), GY + 2 + p.bob - 9 * k)
-        streak(fx, start, a, [10, 12, 8][k], SILVER, gap=(k == 2))
+            head = (AX - 1, GY - 5 + p.bob - 8 * k)
+        flight(fx, head, a, ARROW, SILVER[1:] + SILVER[2:] * 4, fade=(k == 2))
 
 
 def _bow_attack(i):
@@ -998,7 +1025,15 @@ class _Caster:
 def _staff_effect(L, v, p, w):
     if rpg.spell_phase(p) is None:
         return
-    rpg._magic_burst(fx_canvas(L), v, p, _Caster(w.reach))
+    look = _Caster(w.reach)
+    if v == 'up':
+        # the burst sits on the staff's head as this stance holds it (its own up poses)
+        hand, (dx, dy) = p['_lay'][0], p['_d']
+        m = max(abs(dx), abs(dy))
+        r = w.reach + 2                     # the middle of the head piece, past the shaft's end
+        tip = (hand[0] + dx / m * r, hand[1] + dy / m * r)
+        look.at = tip
+    rpg._magic_burst(fx_canvas(L), v, p, look)
 
 
 STAFF = Stance(
@@ -1011,31 +1046,50 @@ STAFF = Stance(
         'hurt': (5, lambda i: Pose(dict(_hurt(i), sword='ready'))),
         'death': (7, lambda i: Pose(dict(_death(i), sword='down' if i else 'ready'))),
     },
-    behind={'down': ('raised', 'r_raised'), 'right': ('windup',), 'up': ('c_point', 'c_hold')},
-    up_raise=tuple(rpg.HERO_BACK_RAISE), up_hidden=('c_point', 'c_hold'),
+    behind={'down': ('raised', 'r_raised'), 'right': ('windup',), 'up': ()},
+    up_raise=tuple(rpg.HERO_BACK_RAISE) + ('c_point', 'c_hold'), up_hidden=(),
     effect=_staff_effect)
 STAFF.poses['up'] = {k: v for k, v in rpg.HERO_BACK_RAISE.items() if k in ('windup', 'raised', 'r_back', 'r_raised')}
+# facing up he casts with the staff held high in front of the camera, out past his head, the orb
+# over it: the staff stays in view and the magic bursts at its head
+STAFF.poses['up']['ready'] = ((-5, -3), (0, -1), 9)    # held up at his side, clear of the capelet
+STAFF.poses['up'].update({'c_point': ((-2, -6), (0, -1), 9), 'c_hold': ((-2, -5), (0, -1), 9)})
 
 
 def staff(kind):
-    """walking: a plain staff with a knob; crook: its head curls over; orb: a glowing orb held in
-    three prongs."""
+    """walking: a wooden staff with a teal grip wrap, a gold-capped ruby knob and a red ribbon;
+    crook: pale birch whose head curls over, leaves sprouting from it and a gold bell hanging
+    from the curl; orb: a violet staff with gold bands, a glowing orb held in gold prongs."""
     reach = {'walking': 8, 'crook': 9, 'orb': 9}[kind]
+    pal = {'g': GOLD[0], 'G': GOLD[1], 'b': GOLD[2], 'R': '#FF5A6A', 'r': '#C8283C', 'q': '#8E1A2C',
+           't': '#5FD0C0', 'T': '#2E8C86', 'w': '#F0DCAC', 'W': '#C8A46C', 'L': '#7CD05A', 'l': '#3E9A3C',
+           'o': '#7FC8E8', 'O': '#E8FAFF', 'v': '#B07CE8', 'V': '#6A3CA8'}
+    shafts = {'walking': (WOOD[0], WOOD[2]), 'crook': (pal['w'], pal['W']), 'orb': (pal['v'], pal['V'])}
+    bands = {'walking': {-1: 'T', 0: 't', 1: 'T', 2: 't'},           # the cloth grip
+             'crook': {3: 'l', 6: 'L'},                                # a vine winding up it
+             'orb': {-3: 'G', 2: 'G', 5: 'g'}}                         # gold bands
+    heads = {
+        'walking': ([".g.", "gRg", "RrR", "brb", ".b."], 3, -1),
+        'crook': ([".ww.", "wL.w", "Ll.W", "r..g", "...b"], 3, 0),
+        'orb': (["G.G.G", "GvOvG", ".oOo.", ".vov.", "..b.."], 4, -2),
+    }
 
     def draw(c, view, hand, d, n, p):
         fwd, back = reach, 6
         if p.sword in STAFF.rest or p.sword in ('down', None):
             d, fwd, back = (0, -1), reach + 3, 7         # standing upright beside him
         u = unit(d)
-        cells = shaft({}, hand, u, -back, fwd, WOOD[0], WOOD[2])
+        light, dark = shafts[kind]
+        cells = shaft({}, hand, u, -back, fwd, light, dark)
+        for a, ch in bands[kind].items():
+            cells[at(hand, u, a)] = pal[ch]
+        cells[at(hand, u, -back)] = GOLD[2]             # a gold ferrule at the foot
         tip = at(hand, u, fwd)
-        if kind == 'walking':
-            stamp(cells, tip, u, [".k.", "kWk", ".k."], HEAD_PAL, 1, -1)
-        elif kind == 'crook':
-            stamp(cells, tip, u, [".WW.", "W..W", "...W", "...k"], HEAD_PAL, 3, 0)
-        else:
-            pal = {'p': GOLD[2], 'o': '#7FC8E8', 'O': '#DFF4FF', 'g': GOLD[1]}
-            stamp(cells, tip, u, ["g.g", "oOo", "ooo", ".g."], pal, 3, -1)
+        pic, a_top, k_left = heads[kind]
+        stamp(cells, tip, u, pic, pal, a_top, k_left)
+        if kind == 'walking':                           # a red ribbon tied under the knob
+            for a, k in ((-2, 1), (-3, 1), (-4, 2)):
+                cells[at(tip, u, a, k)] = pal['R'] if a > -4 else pal['r']
         c.part(cells)
     return draw, reach
 
@@ -1103,8 +1157,12 @@ def _xbow_effect(L, v, p, w):
             fx.raw({(mx, my): EMBER[0], (mx + 1, my): EMBER[1], (mx - 1, my): EMBER[1], (mx, my - 1): EMBER[1],
                     (mx, my + 1): EMBER[1], (mx + 2, my - 1): EMBER[2], (mx - 2, my + 1): EMBER[2],
                     (mx + 1, my + 2): EMBER[2]})
-        start = (muzzle[0] + a[0] * (2 + 9 * k), muzzle[1] + a[1] * (2 + 9 * k))
-        streak(fx, start, a, [8, 12, 8][k], (STEEL[0], EMBER[1], EMBER[2]), gap=(k == 2))
+        if k == 2 and v != 'up':
+            return      # he has lowered the crossbow: the bolt has already left the frame
+        head = (muzzle[0] + a[0] * (10 + 8 * k), muzzle[1] + a[1] * (10 + 8 * k))
+        if v == 'up':
+            head = (muzzle[0], muzzle[1] - 4 - 8 * k)
+        flight(fx, head, a, BOLT, (EMBER[0], EMBER[1], EMBER[1], EMBER[2], EMBER[2]), fade=(k == 2))
 
 
 XBOW = Stance(

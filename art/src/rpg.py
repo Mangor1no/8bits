@@ -1189,7 +1189,7 @@ def _magic_burst(c, v, p, look):
     phase = spell_phase(p)
     if phase is None:
         return
-    tip, _ = cast_point(look, v, p)
+    tip = getattr(look, 'at', None) or cast_point(look, v, p)[0]
     tx, ty = round(tip[0]), round(tip[1])
     if phase < 0:                       # the bud glows as he raises the staff
         cells = {(tx, ty): core}
