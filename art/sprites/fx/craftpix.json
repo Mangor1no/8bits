@@ -1,0 +1,54 @@
+{
+ "effects": {
+  "cp-bomb": {
+   "name": "cp-bomb",
+   "frame": [
+    83,
+    75
+   ],
+   "anchor": [
+    36,
+    36
+   ],
+   "frames": 10,
+   "fps": 16,
+   "loop": false,
+   "duration": 0.625,
+   "dirs": null,
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "front": "craftpix/cp-bomb-front.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "desc": "The Artificer's big bomb: a star flash, a fireball that cools to a ring of smoke (CraftPix explosion pack)."
+  },
+  "cp-venom-burst": {
+   "name": "cp-venom-burst",
+   "frame": [
+    94,
+    92
+   ],
+   "anchor": [
+    46,
+    45
+   ],
+   "frames": 10,
+   "fps": 14,
+   "loop": false,
+   "duration": 0.7142857142857143,
+   "dirs": null,
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "front": "craftpix/cp-venom-burst-front.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "desc": "Venom Bloom contagion: a ring of venom gas bursting out of the fallen enemy (CraftPix explosion pack)."
+  }
+ }
+}

@@ -143,6 +143,14 @@ paving worn to sand at the edges, the back wall with its foot at y = 32, banners
 same pixels pulled toward violet and darkened. `column-a.png`, `column-b.png` (and `-dusk`): the broken columns
 drawn on the two pillar spots, their foot on the spot; on temple ground a pillar blocks only the column's 12 × 6 foot.
 
+## `fx/craftpix/` (from CraftPix)
+
+Two effects from the *11 Free Pixel Art Explosion Sprites* pack, halved to our scale (each 2 × 2 block becomes its
+commonest colour, so it stays pixel art) and listed in `fx/craftpix.json` in `vfx.json`'s format; the page plays them
+like the pixelfx ones (`page-data.js` merges both). `cp-bomb` (Circle_explosion): the Bouncing Bomb's last, big
+blast. `cp-venom-burst` (Explosion_gas_circle, pulled to our venom green): Venom Bloom's contagion when an
+Envenomed enemy dies. The small bounces and every other effect stay pixelfx.
+
 ## `enemies/` (from CraftPix)
 
 `orc.png` (Orc1) and `orc-big.png` (Orc3, the big foe): 64 × 64 cells, the feet on the anchor (32, 43), the head

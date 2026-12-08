@@ -41,7 +41,7 @@ The arena floor and the orc foes come from [CraftPix](https://craftpix.net/freeb
 our look (the benchmark is the *Free Ruined Temple Top-Down Location* pack). Their licence lets us use and change them
 in the game but not hand the raw files on, so the packs are **not in the repo**: download them (a free CraftPix account)
 and unzip each into the git-ignored `vendor/craftpix/<pack>/` (`ruined-temple/`, `orc/`, …). `python3 build.py craftpix`
-then bakes only finished game art from them: `sprites/arena/` and `sprites/enemies/`
+then bakes only finished game art from them: `sprites/arena/`, `sprites/enemies/` and `sprites/fx/craftpix/`
 ([src/builders/craftpix_assets.py](src/builders/craftpix_assets.py)). Without the packs that part is skipped and the
 committed sheets stay as they are.
 

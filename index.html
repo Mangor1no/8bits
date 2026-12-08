@@ -715,7 +715,7 @@ function cbHand() {                               // shots leave from just in fr
 // older impact names that a pixelfx effect now plays
 const VFX_ALIAS = { 'shield-bash': 'dawn-hit', 'icebreak': 'ice-burst', 'breaking-spout': 'tide-geyser', 'fang-cross': 'blood-cuts',
   'tide-step': 'tide-hit', 'riptide-hit': 'tide-hit', 'pierce-hit': 'star-hit', 'flare-hit': 'dawn-hit', 'ballista-hit': 'ember-hit',
-  'mine-blast': 'bomb-pop', 'bomb-blast': 'bomb-pop', 'fox-hit': 'blood-hit', 'comet-burst': 'ice-burst', 'avalanche-drop': 'frost-erupt' };
+  'mine-blast': 'bomb-pop', 'bomb-blast': 'bomb-pop', 'cp-bomb': 'bomb-pop', 'fox-hit': 'blood-hit', 'comet-burst': 'ice-burst', 'avalanche-drop': 'frost-erupt' };
 function cbImpact(name, x, y, delay = 0) {        // a pixelfx effect when one has the name (placed on the ground below the hit)
   const v = VFX[name] ? name : VFX[VFX_ALIAS[name]] ? VFX_ALIAS[name] : null;
   if (v) { cbVfx(v, x, y + 14, { delay, dir: VFX[v].dirs ? dir8(Math.atan2(y - (cb.hero.y - 14), x - cb.hero.x) * 180 / Math.PI) : null }); return; }
@@ -858,7 +858,8 @@ function cbKill(e, h) {
   cb.killsSince = (cb.killsSince || 0) + 1;
   if (cb.redFox && cb.g < cb.redFox.until) { cb.redFox.until += 1000; if (cb.redFox.fx) cb.redFox.fx.until = cb.redFox.until; }
   if (e.venom > 0) {                                 // Venom Bloom contagion
-    cbEffect('venom-cloud', e.x, e.y, { ground: true, loop: true, until: cb.g + 1800, fps: 10 });
+    if (VFX['cp-venom-burst']) cbVfx('cp-venom-burst', e.x, e.y);      // a ring of gas as wide as the contagion's reach
+    else cbEffect('venom-cloud', e.x, e.y, { ground: true, loop: true, until: cb.g + 1800, fps: 10 });
     cbAt(cb.g + 150, () => { for (const o of alive()) if (dist(o, e) < 30) { o.venom += 3; cbHit(o, { what: 'Contagion', dmg: 60, tier: 'light', el: 'venom', src: [e.x, e.y] }); } });
   }
   if (cb.onKill) cb.onKill(e);
@@ -1666,7 +1667,7 @@ const ART = {
       } });
       cbAt(g0 + ms, () => {
         const big = n === last;
-        cbImpact(big ? 'bomb-blast' : 'bomb-pop', tx, ty - 14);
+        cbImpact(big ? 'cp-bomb' : 'bomb-pop', tx, ty - 14);     // the last bounce: the CraftPix circle blast
         if (big) cb.shake = { from: cb.real, ms: 200, amp: 3 };
         for (const e of alive()) if (Math.hypot(e.x - tx, e.y - ty) < (big ? 32 : 20)) cbHit(e, { what: big ? `${a.name} blast` : 'Bomb bounce', dmg: (big ? a.final_damage : a.damage) * 100, tier: big ? 'heavy' : 'light', m: { applies: big ? '2 Burn' : '' }, src: [tx, ty] });
         if (!big) hop(tx, ty, deg, T(a.hop_tiles), n + 1, last, child);
