@@ -5,36 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keeper of the Light: hero and Light Arts preview</title>
 <style>
-  :root { --bg:#1c1722; --panel:#2c2436; --panel2:#3a3046; --ink:#f3ede0; --dim:#b8b2a6; --gold:#e8b04b; --line:#4e465c; }
+  :root { --bg:#1c1722; --panel:#2c2436; --panel2:#352c40; --ink:#f3ede0; --dim:#b8b2a6; --gold:#e8b04b; --line:#4e465c; }
   * { box-sizing: border-box; }
+  html { scrollbar-gutter: stable; }                      /* no sideways jump when the page grows a scrollbar */
   body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  header { padding:14px 20px 10px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:10px 24px; align-items:baseline; }
-  header h1 { margin:0; font-size:19px; color:var(--gold); letter-spacing:.3px; }
-  header p { margin:0; color:var(--dim); font-size:13px; }
-  nav { display:flex; gap:4px; padding:10px 20px 0; }
-  nav button { background:var(--panel); color:var(--dim); border:1px solid var(--line); border-bottom:none; padding:8px 16px; border-radius:8px 8px 0 0; cursor:pointer; font:inherit; }
-  nav button.on { background:var(--panel2); color:var(--ink); font-weight:600; }
-  main { padding:0 20px 40px; }
-  .tab { display:none; background:var(--panel2); border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:14px; }
+  header { position:sticky; top:0; z-index:10; background:rgba(28,23,34,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+  .head { max-width:1480px; margin:0 auto; padding:10px 20px; display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; }
+  .brand { display:flex; flex-direction:column; margin-right:auto; }
+  header h1 { margin:0; font-size:18px; color:var(--gold); letter-spacing:.3px; }
+  header p { margin:0; color:var(--dim); font-size:12px; }
+  nav { display:flex; gap:2px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:3px; }
+  nav button { background:none; color:var(--dim); border:none; padding:6px 16px; border-radius:7px; cursor:pointer; font:inherit; font-weight:500; }
+  nav button:hover { color:var(--ink); }
+  nav button.on { background:var(--gold); color:#2b2230; font-weight:600; }
+  main { max-width:1480px; margin:0 auto; padding:12px 20px 40px; }
+  .tab { display:none; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:14px; }
   .tab.on { display:block; }
   .bar { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-bottom:12px; }
-  .bar label { color:var(--dim); font-size:12px; display:flex; gap:6px; align-items:center; }
+  .bar label { color:var(--dim); font-size:12px; display:flex; gap:6px; align-items:center; white-space:nowrap; }
+  #common { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  #zoomv { display:inline-block; width:2.2em; font-variant-numeric:tabular-nums; }
   select, input[type=range] { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font:inherit; }
+  #common select { background:var(--panel2); }
+  input[type=range] { padding:0; width:110px; accent-color:var(--gold); }
+  input[type=checkbox] { accent-color:var(--gold); }
   .chips { display:flex; flex-wrap:wrap; gap:4px; }
   .chip { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:4px 11px; cursor:pointer; font:inherit; font-size:13px; }
+  .chip:hover { border-color:var(--dim); }
   .chip.on { background:var(--gold); color:#2b2230; border-color:var(--gold); font-weight:600; }
-  .stages { display:flex; flex-wrap:wrap; gap:10px; }
+  .stages { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; }
   .stage { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px; }
-  .stage .cap { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:1px; padding:0 2px 4px; display:flex; justify-content:space-between; }
+  .stage .cap { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:1px; padding:0 2px 4px; display:flex; gap:10px; justify-content:space-between;
+                white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .stage .cap span:last-child { overflow:hidden; text-overflow:ellipsis; }
   canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; border-radius:4px; }
-  .arts { display:grid; grid-template-columns: 260px 1fr; gap:14px; }
+  .arts { display:grid; grid-template-columns: 240px 1fr; gap:14px; align-items:start; }
   @media (max-width: 860px) { .arts { grid-template-columns: 1fr; } }
-  .artlist h3 { margin:10px 0 4px; font-size:11px; letter-spacing:1.4px; color:var(--gold); }
+  .artlist { position:sticky; top:76px; max-height:calc(100vh - 96px); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:4px 6px 8px; }
+  .artlist h3 { margin:10px 4px 4px; font-size:11px; letter-spacing:1.4px; color:var(--gold); }
   .artlist button { display:block; width:100%; text-align:left; background:none; border:none; color:var(--ink); padding:4px 8px; border-radius:6px; cursor:pointer; font:inherit; }
+  .artlist button:hover { background:var(--panel2); }
   .artlist button small { color:var(--dim); margin-left:6px; }
   .artlist button.on { background:var(--gold); color:#2b2230; }
   .artlist button.on small { color:#5a4a30; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:12px; }
+  #artcard { min-height:112px; }
   .card h2 { margin:0 0 2px; font-size:18px; }
   .card .from { color:var(--gold); font-size:12px; }
   .card p { margin:6px 0 0; color:var(--dim); }
@@ -42,26 +57,32 @@
   .card .tags span { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:1px 8px; font-size:11px; color:var(--ink); }
   .gal { display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
   .gal figure { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px; }
-  .gal img { width:100%; image-rendering:pixelated; display:block; border-radius:4px; }
+  .gal img { width:100%; height:300px; object-fit:contain; image-rendering:pixelated; display:block; border-radius:4px; background:var(--bg); }
   .gal figcaption { font-size:12px; color:var(--dim); margin-top:6px; }
-  .wide img { max-width:100%; image-rendering:pixelated; border-radius:6px; border:1px solid var(--line); }
+  .wide img { display:block; width:100%; max-width:672px; aspect-ratio:672/850; image-rendering:pixelated; border-radius:6px; border:1px solid var(--line); }
+  .combat { display:grid; grid-template-columns:max-content minmax(280px, 1fr); gap:10px; align-items:start; }
+  @media (max-width: 900px) { .combat { grid-template-columns:1fr; } }
+  .side { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px; min-width:0; }
+  .side .cap { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:1px; padding:2px 0 4px; }
+  #cbLog { font:12px/1.5 ui-monospace,monospace; color:var(--dim); white-space:pre; overflow:hidden; height:calc(16 * 1.5 * 12px); }
+  #cbArts { font-size:12px; line-height:1.5; color:var(--dim); display:grid; gap:6px; }
   .note { color:var(--dim); font-size:12px; margin-top:10px; }
   code { color:var(--gold); }
 </style>
 </head>
 <body>
-<header>
-  <h1>Keeper of the Light</h1>
-  <p>Hero animations and Light Arts, drawn live from the game's sprite sheets (<code>art/sprites</code>)</p>
-</header>
-<nav>
-  <button data-tab="hero" class="on">Hero</button>
-  <button data-tab="arts">Light Arts</button>
-  <button data-tab="combat">Combat</button>
-  <button data-tab="gallery">Gallery</button>
-</nav>
+<header><div class="head">
+  <div class="brand"><h1>Keeper of the Light</h1>
+  <p>Hero animations and Light Arts, drawn live from the game's sprite sheets (<code>art/sprites</code>)</p></div>
+  <nav>
+    <button data-tab="hero" class="on">Hero</button>
+    <button data-tab="arts">Light Arts</button>
+    <button data-tab="combat">Combat</button>
+    <button data-tab="gallery">Gallery</button>
+  </nav>
+</div></header>
 <main>
-  <div class="bar" id="common" style="padding:10px 0 0">
+  <div class="bar" id="common">
     <label>Face <select id="face"><option>male</option><option>female</option></select></label>
     <label>Hair <select id="hair"></select></label>
     <label>Rank <select id="rank"></select></label>
@@ -92,7 +113,7 @@
         <div class="bar"><label>Weapon <select id="artWeapon"></select></label></div>
         <div class="stages" id="artStages"></div>
         <h3 style="margin:16px 0 6px;font-size:13px;color:var(--gold)">The whole class on the dummy (prebuilt)</h3>
-        <div class="wide"><img id="classGif" alt=""></div>
+        <div class="wide"><img id="classGif" alt="" width="672" height="850"></div>
       </div>
     </div>
   </section>
@@ -121,9 +142,9 @@
       <label><input type="checkbox" id="cbSwings" checked> foes swing</label>
       <label><input type="checkbox" id="cbFast" checked> short cooldowns</label>
     </div>
-    <div class="stages"><div class="stage"><div class="cap"><span>arena</span><span id="cbInfo"></span></div><canvas id="cbCanvas" style="touch-action:none"></canvas></div>
-      <div class="stage" style="min-width:280px;max-width:380px"><div class="cap"><span>hits</span></div><div id="cbLog" style="font:12px/1.5 ui-monospace,monospace;color:var(--dim);white-space:pre-wrap"></div>
-        <div class="cap" style="margin-top:12px"><span>Arts</span></div><div id="cbArts" style="font-size:12px;line-height:1.5;color:var(--dim);display:grid;gap:6px"></div></div></div>
+    <div class="combat"><div class="stage"><div class="cap"><span>arena</span><span id="cbInfo"></span></div><canvas id="cbCanvas" style="touch-action:none"></canvas></div>
+      <div class="side"><div class="cap">hits</div><div id="cbLog"></div>
+        <div class="cap" style="margin-top:12px">Arts</div><div id="cbArts"></div></div></div>
     <div class="note">Hit-stop, shake, flashes and knockback follow the tiers in <code>arts.json</code> &rarr; <code>hit_tiers</code>. The two pillars (broken columns on the temple ground) and the arena edge are walls (Crash, pins, bounces). The first foe is a big one (the armoured orc): it can't be thrown or yanked. Foes: orcs or training dummies. The temple arena, the orcs and the bomb and venom bursts come from CraftPix packs (<code>build.py craftpix</code>).</div>
   </section>
 
@@ -180,6 +201,7 @@ const ART_SHOW = {
 // how many times an effect's loop plays here (the game loops it for as long as the Art lasts)
 const LOOPS = { beacon: 5, whirlwind: 5, 'blood-rush': 4, 'hallowed-ground': 6, 'wickhaven-stand': 2 };
 const STAGE = [288, 232], HERO = [144, 124];
+const HERO_CROP = [40, 4, 208, 216];  // the hero tab shows only this part of a stage (x, y, w, h): room for a shot and the dummy
 
 const $ = id => document.getElementById(id);
 const imgs = {};
@@ -2215,25 +2237,27 @@ function setupCombat() {
 }
 
 // ---------------------------------------------------------------- UI
-function stages(id, dirs = DIRS) {
+function stages(id, dirs = DIRS, crop = [0, 0, ...STAGE]) {
   const box = $(id);
   box.innerHTML = '';
-  const z = +$('zoom').value;
+  const z = +$('zoom').value, [cx, cy, w, h] = crop;
   return dirs.map(d => {
     const div = document.createElement('div');
     div.className = 'stage';
     div.innerHTML = `<div class="cap"><span>${d}</span><span class="info"></span></div>`;
     const c = document.createElement('canvas');
-    c.width = STAGE[0]; c.height = STAGE[1];
-    c.style.width = STAGE[0] * z + 'px'; c.style.height = STAGE[1] * z + 'px';
+    c.width = w; c.height = h;
+    c.style.width = w * z + 'px'; c.style.height = h * z + 'px';
+    div.style.width = w * z + 14 + 'px';                     // the caption can't widen it
     div.appendChild(c); box.appendChild(div);
     const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    ctx.translate(-cx, -cy);
     return { dir: d, ctx, info: div.querySelector('.info') };
   });
 }
 let heroSt = [], artSt = [], plans = {};
 function rebuild() {
-  heroSt = stages('heroStages', HERO_VIEW);
+  heroSt = stages('heroStages', HERO_VIEW, HERO_CROP);
   artSt = stages('artStages');
   plans = {};
   $('zoomv').textContent = $('zoom').value + 'x';
@@ -2317,6 +2341,39 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
+// ---------------------------------------------------------------- remember where you were (tab, controls, scroll) across reloads
+const SAVE_KEY = 'kotl-preview';
+const SAVED_IDS = ['face', 'hair', 'rank', 'zoom', 'speed', 'ground', 'weapon', 'aura', 'power', 'shots', 'dummyOn',
+                   'artWeapon', 'cbClass', 'cbWeapon', 'cbFeel', 'cbFoe', 'cbSwings', 'cbFast'];
+const TABS = ['hero', 'arts', 'combat', 'gallery'];
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { saved = {}; }
+saved.controls = saved.controls || {}; saved.scroll = saved.scroll || {};
+function save() {
+  for (const id of SAVED_IDS) { const el = $(id); if (el) saved.controls[id] = el.type === 'checkbox' ? el.checked : el.value; }
+  Object.assign(saved, { tab: state.tab, action: state.action, art: state.art });
+  saved.scroll[state.tab] = window.scrollY;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); } catch (e) { /* private mode: just don't remember */ }
+}
+function restore(id) {                                   // put a saved value back if the control still offers it
+  const el = $(id), v = saved.controls[id];
+  if (!el || v === undefined) return;
+  if (el.type === 'checkbox') el.checked = v;
+  else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === v)) el.value = v;
+}
+function showTab(tab) {
+  if (showTab.done && state.tab !== tab) saved.scroll[state.tab] = window.scrollY;
+  showTab.done = true;
+  state.tab = tab;
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + tab));
+  $('common').style.display = tab === 'gallery' ? 'none' : 'flex';
+  state.t0 = state.clock;
+  history.replaceState(null, '', '#' + tab);
+  window.scrollTo(0, saved.scroll[tab] || 0);
+  save();
+}
+
 async function main() {
   // the catalogues come in a static script (art/previews/page-data.js), so this page needs no server
   const D = window.PAGE_DATA;
@@ -2326,24 +2383,35 @@ async function main() {
   fillSelect($('hair'), [['Hair', [...HAIRS.map(h => [h, h]), ['none', 'bald']]]], 'short');
   fillSelect($('rank'), [['Rank', RANKS.map(r => [r, r])]], 'Torch');
   fillSelect($('weapon'), CLASSES.map(([l, , ws]) => [l, ws.map(w => [w, pretty(w)])]), 'broadsword');
+  for (const id of ['face', 'hair', 'rank', 'zoom', 'speed', 'ground', 'weapon', 'aura', 'power', 'shots', 'dummyOn', 'cbFeel', 'cbFoe', 'cbSwings', 'cbFast']) restore(id);
+  if (ACTIONS.some(([a]) => a === saved.action)) state.action = saved.action;
+  if (saved.art && ARTS.arts[saved.art]) state.art = saved.art;
   $('face').onchange = () => { $('hair').value = $('face').value === 'male' ? 'short' : 'long'; };
   $('actions').innerHTML = ACTIONS.map(([a]) => `<button class="chip${a === state.action ? ' on' : ''}" data-a="${a}">${a.replace('_', ' ')}</button>`).join('');
   $('actions').onclick = e => { const a = e.target.dataset.a; if (!a) return; state.action = a; state.t0 = state.clock;
     document.querySelectorAll('#actions .chip').forEach(b => b.classList.toggle('on', b.dataset.a === a)); };
-  document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-    state.tab = b.dataset.tab;
-    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + state.tab));
-    $('common').style.display = state.tab === 'gallery' ? 'none' : 'flex';
-    state.t0 = state.clock;
-  });
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   $('zoom').oninput = () => { rebuild(); setupCombat(); };
   $('artWeapon').onchange = () => { plans = {}; state.t0 = state.clock; };
   $('weapon').onchange = () => { state.t0 = state.clock; };
   rebuild();
   setupArts();
+  restore('artWeapon');
   setupGallery();
   setupCombat();
+  if (saved.controls.cbClass && saved.controls.cbClass !== $('cbClass').value && ARTS.moves[saved.controls.cbClass]) {
+    $('cbClass').value = saved.controls.cbClass; cbClassChanged();
+  }
+  restore('cbWeapon');
+  // events that change a control, the action or the Art all end in a save; so do scrolling and leaving
+  document.addEventListener('change', save); document.addEventListener('input', save);
+  document.addEventListener('click', () => setTimeout(save));
+  let scrollT = 0; window.addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(save, 200); });
+  window.addEventListener('pagehide', save);
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) && h !== state.tab) showTab(h); });
+  history.scrollRestoration = 'manual';
+  const fromHash = location.hash.slice(1);
+  showTab(TABS.includes(fromHash) ? fromHash : TABS.includes(saved.tab) ? saved.tab : 'hero');
   requestAnimationFrame(tick);
 }
 main().catch(e => { document.querySelector('main').insertAdjacentHTML('afterbegin', `<p style="color:#f88">Could not start: ${e}</p>`); });
