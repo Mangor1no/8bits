@@ -68,20 +68,20 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 
 | Slot | Art | Cooldown | What it does | Surged (3 Vow) |
 |---|---|---|---|---|
-| I | **Chain of Dawn** | 6 s | A chain of light hooks the first enemy and yanks it to his feet, Dazzled and taunted 3 s; a big enemy pulls him to it instead | Three hooks in a fan drag three enemies in |
-| II | **Dawn Shield** | 8 s | Bounces between 4 enemies (Dazzle, taunt), then hangs where it stopped; recast (or 2 s later) it flies home through everything on the way | It hangs for 4 s spinning like a saw, then comes home |
-| III | **Sanctuary Bell** | 12 s | A bell of light drops from the top of the screen 3 tiles ahead and rings: taunts everything within 3 tiles to it; every blow on it rings it again | It rings by itself every second, and each ring heals Lio 3% |
-| Affinity | **Wickhaven Stand** | 20 s | Art moment; Wren's spirit raises a row of ghostly shields across his facing: nothing gets through for 2.5 s, then the wall marches 3 tiles, pushing every enemy (into walls: Crash) and bursts in light | The wall marches twice |
+| I | **Chain of Dawn** | 6 s | Three chains of light, each locking onto an enemy in front of him, drag them into a pile at his feet, Dazzled and taunted 3 s; they land in a shockwave of light (a big enemy pulls him to it instead): the set-up for a Dawn Wheel | Five chains |
+| II | **Dawn Shield** | 8 s | His shield flies as a spinning disc of sunlight, bouncing between 5 enemies (Dazzle, taunt), then hangs where it stopped; recast (or 2 s later) it flies home through everything on the way | It hangs for 4 s spinning like a saw, then comes home |
+| III | **Sanctuary Bell** | 12 s | A bell of light crashes down on the nearest enemy in a pillar of light (crushing, stuns 0.6 s) and rings: taunts everything within 3 tiles to it while a sun turns on the floor under it; every blow on it rings it again | It rings by itself every second, and each ring heals Lio 3% |
+| Affinity | **Wickhaven Stand** | 20 s | Art moment; Wren's spirit raises a wall of seven shields of light across his facing: nothing gets through for 2.5 s, then the wall marches 3 tiles, pushing every enemy (into walls: Crash), and pillars of light fall on it as it bursts | The wall marches twice |
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
 | I | Swordwork | Stat | 5 | +5% sword damage | +25% |
 | I | Presence | Attr | 3 | +5 CHA | +15 CHA |
 | I | Shield Arm | Stat | 3 | +3% Block | +9% |
-| I | **Chain of Dawn** | Art · Weapon | 1 | A chain of light hooks the first enemy and yanks it to his feet, Dazzled and taunted 3 s; a big enemy pulls him to it instead | |
+| I | **Chain of Dawn** | Art · Weapon | 1 | Three chains of light, each locking onto an enemy in front of him, drag them into a pile at his feet, Dazzled and taunted 3 s; they land in a shockwave of light (a big enemy pulls him to it instead): the set-up for a Dawn Wheel | |
 | I | Guard Stance | Stat | 2 | +5% Defense | +10% |
 | | | | **14** | | |
-| II | **Dawn Shield** | Art · Weapon | 1 | Bounces between 4 enemies (Dazzle, taunt), then hangs where it stopped; recast (or 2 s later) it flies home through everything on the way | |
+| II | **Dawn Shield** | Art · Weapon | 1 | His shield flies as a spinning disc of sunlight, bouncing between 5 enemies (Dazzle, taunt), then hangs where it stopped; recast (or 2 s later) it flies home through everything on the way | |
 | II | Sword Practice | Attr | 2 | +5 STR | +10 STR |
 | II | Plate Drill | Stat | 4 | +5% max HP | +20% |
 | II | Quick Shield | Stat | 3 | −10% Chain of Dawn cooldown | −30% |
@@ -90,7 +90,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | II | *Notable:* **Hold the Line** | Notable | 1 | Every block heals 2% HP | |
 | II | *Notable:* **Shoulder to Shoulder** | Notable | 1 | +20% Defense while an Aura Art is active | |
 | | | | **14** | | |
-| III | **Sanctuary Bell** | Art · Aura | 1 | A bell of light drops from the top of the screen 3 tiles ahead and rings: taunts everything within 3 tiles to it; every blow on it rings it again | |
+| III | **Sanctuary Bell** | Art · Aura | 1 | A bell of light crashes down on the nearest enemy in a pillar of light (crushing, stuns 0.6 s) and rings: taunts everything within 3 tiles to it while a sun turns on the floor under it; every blow on it rings it again | |
 | III | Commander | Stat | 5 | +6% Aura Art effect | +30% |
 | III | Tower Shield | Stat | 5 | +2% Block | +10% |
 | III | Steadfast | Stat | 3 | −5% damage taken | −15% |
@@ -104,7 +104,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | **Bulwark** | −15% damage taken; blocks reflect 30% of the blocked damage; **−15% attack speed** | +2.5% damage reduction, +10% reflect | −25% damage taken, 70% reflect |
 | **Lantern Knight** | Hits add 10% Light damage; taunted enemies take +15% damage from Lio; Resolve revives with a blast of light (200% weapon damage, Dazzles) | +5% Light damage, +50% blast damage | +30% Light, 400% blast |
 
-**Affinity Art (Humans, Trusted):** **Wickhaven Stand** (Aura): Art moment; Wren's spirit raises a row of ghostly shields across his facing: nothing gets through for 2.5 s, then the wall marches 3 tiles, pushing every enemy (into walls: Crash) and bursts in light. *Taught by Wren.*
+**Affinity Art (Humans, Trusted):** **Wickhaven Stand** (Aura): Art moment; Wren's spirit raises a wall of seven shields of light across his facing: nothing gets through for 2.5 s, then the wall marches 3 tiles, pushing every enemy (into walls: Crash), and pillars of light fall on it as it bursts. *Taught by Wren.*
 **Flick's Pick:** Chain of Dawn → Shield Arm → Presence → Dawn Shield → Hold the Line → Guard Drill → Sanctuary Bell → Second Wind → Tower Shield → Bulwark.
 
 ---

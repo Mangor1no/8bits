@@ -270,6 +270,96 @@
    "place": "ground",
    "desc": "A heavy, soft thud: a white-hot lumpy blob cools to cream in a warm pool of light, inked wedges jab out and snap back, a squashed ring of dust puffs swells and drifts, clods drop."
   },
+  "dawn-bell": {
+   "name": "Dawn bell",
+   "frame": [
+    52,
+    68
+   ],
+   "anchor": [
+    26,
+    60
+   ],
+   "frames": 32,
+   "fps": 20,
+   "loop": true,
+   "duration": 1.6,
+   "dirs": null,
+   "cols": 32,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/dawn-bell-front.png",
+    "light": "vfx/dawn-bell-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A great bell of gold light standing on the floor, runes running round its lip."
+  },
+  "dawn-disc": {
+   "name": "Dawn disc",
+   "frame": [
+    89,
+    50
+   ],
+   "anchor": [
+    64,
+    25
+   ],
+   "frames": 10,
+   "fps": 20,
+   "loop": true,
+   "duration": 0.5,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/dawn-disc-front.png",
+    "light": "vfx/dawn-disc-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A sawblade of crackling energy spinning flat out as it flies: hooked teeth bright on their leading edges, a white hub, spiral arms churning, sparks flung off the teeth."
+  },
+  "dawn-ground": {
+   "name": "Dawn ground",
+   "frame": [
+    89,
+    60
+   ],
+   "anchor": [
+    44,
+    30
+   ],
+   "frames": 60,
+   "fps": 20,
+   "loop": true,
+   "duration": 3,
+   "dirs": null,
+   "cols": 46,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/dawn-ground-back.png",
+    "front": null,
+    "light": "vfx/dawn-ground-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A turning sun of light drawn flat on the floor under the bell."
+  },
   "dawn-hit": {
    "name": "Dawn hit",
    "frame": [
@@ -296,6 +386,33 @@
    "cues": {},
    "place": "ground",
    "desc": "A critical hit: a jagged starburst slams in white and overshoots, a ring breaks into flying arcs, sparks streak off, shards tumble to the floor under a big flare."
+  },
+  "dawn-pane": {
+   "name": "Dawn pane",
+   "frame": [
+    36,
+    54
+   ],
+   "anchor": [
+    18,
+    46
+   ],
+   "frames": 24,
+   "fps": 20,
+   "loop": true,
+   "duration": 1.2,
+   "dirs": null,
+   "cols": 24,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/dawn-pane-back.png",
+    "front": "vfx/dawn-pane-front.png",
+    "light": "vfx/dawn-pane-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A tall shield of gold light standing on the floor, its rim breathing, motes rising."
   },
   "dawn-pillar": {
    "name": "Dawn pillar",
@@ -352,6 +469,33 @@
    },
    "place": "ground",
    "desc": "A glint marks the spot, then a bolt of light drops like a hammer: a white flash, a shockwave over the floor, stone chips flying and cracks that glow and cool."
+  },
+  "dawn-wheel": {
+   "name": "Dawn wheel",
+   "frame": [
+    172,
+    104
+   ],
+   "anchor": [
+    75,
+    84
+   ],
+   "frames": 17,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/dawn-wheel-back.png",
+    "front": "vfx/dawn-wheel-front.png",
+    "light": "vfx/dawn-wheel-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The blade whirls once round the waist on a tilted plane, behind the body and back in front; the closed ring flares white, dissolves into a dotted trace and throws sparks."
   },
   "ember-hit": {
    "name": "Ember hit",

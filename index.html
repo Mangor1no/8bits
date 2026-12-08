@@ -255,6 +255,8 @@ function effectFrame(ctx, name, layer, i, row, x, y) {
 // an effect drawn with pixelfx (sprites/fx/vfx.json): layer back (behind characters), front (over them) or light
 // (added on top of the finished scene). k = frame; dir = one of its eight directions when it has them.
 const DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
+// how strong the pixelfx effects read: their added light, the field dimming under Arts, the hit flashes
+const VFX_TONE = { light: 0.6, dim: 0.7, flash: 0.6 };
 const dir8 = deg => DIR8[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 function vfxFrame(ctx, name, layer, k, dir, x, y) {
   const v = VFX[name];
@@ -270,7 +272,7 @@ function vfxFrame(ctx, name, layer, k, dir, x, y) {
   const dx = Math.round(x - v.anchor[0]), dy = Math.round(y - v.anchor[1]);
   const fade = v.loop ? 1 : Math.min(1, (v.frames - k) / 4);     // cut one-shots end softly
   if (layer !== 'light') { ctx.globalAlpha = fade; ctx.drawImage(im, sx, sy, w, h, dx, dy, w, h); ctx.globalAlpha = 1; return; }
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.globalAlpha = fade;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.globalAlpha = fade * VFX_TONE.light;
   ctx.drawImage(im, sx, sy, w, h, dx, dy, w * s, h * s);
   ctx.restore();
 }
@@ -701,10 +703,8 @@ function cbShotDeg(hx, hy, tiles) {
   if (!e) return cb.hero.aim;
   const [bx, by] = body(e); return Math.atan2(by - hy, bx - hx) * 180 / Math.PI;
 }
-function cbHand() {
-  const h = cb.hero, sp = SPAWN.weapons[cbWeapon()], a = sp && sp.attack && sp.attack[h.face];
-  if (a) return [h.x - AX + a.x, h.y - AY + a.y];
-  const [ux, uy] = uv(h.aim); return [h.x + ux * 10, h.y - 14 + uy * 6];
+function cbHand() {                               // shots leave from the middle of his body
+  const h = cb.hero; return [h.x, h.y - 14];
 }
 // older impact names that a pixelfx effect now plays
 const VFX_ALIAS = { 'shield-bash': 'dawn-hit', 'icebreak': 'ice-burst', 'breaking-spout': 'tide-geyser', 'fang-cross': 'blood-cuts',
@@ -932,7 +932,7 @@ function cbDo(m, opt = {}) {
   } else if (m.kind === 'melee') {
     cbAim(3);
     const reach = T(m.reach_tiles) + 8, arc = m.arc_deg;
-    if (m.effect) cbEffect(m.effect, h.x, h.y, { follow: true, fps: 24, to: 5 });
+    if (m.effect && VFX[m.effect]) cbVfx(m.effect, h.x, h.y, { follow: true }); else if (m.effect) cbEffect(m.effect, h.x, h.y, { follow: true, fps: 24, to: 5 });
     let n = 0;
     for (const e of alive()) {
       const d = dist(h, e);
@@ -1177,29 +1177,49 @@ function cbArt(i) {
 const ART = {
   // Knight
   'chain-of-dawn'(a, s) {
-    const h = cb.hero;
-    for (const off of s ? [-22, 0, 22] : [0]) {
-      const [hx, hy] = cbHand();
-      cbShot({ name: 'dawn-hook', x: hx, y: hy, deg: cbShotDeg(hx, hy, a.range_tiles) + off, range: T(a.range_tiles), chain: true, onHit: (e, sh) => {
+    const h = cb.hero, [hx, hy] = cbHand(), deg0 = cbShotDeg(hx, hy, a.range_tiles), hooked = [];
+    // each chain locks onto its own enemy in front of him (nearest first); any left over fan out
+    const n = s ? 5 : 3, front = alive().filter(e => dist(e, h) <= T(a.range_tiles) && Math.abs(angDiff(angTo(h, e), deg0)) <= 75)
+      .sort((p, q) => dist(p, h) - dist(q, h)).slice(0, n);
+    const degs = front.map(e => { const [bx, by] = body(e); return Math.atan2(by - hy, bx - hx) * 180 / Math.PI; });
+    for (let k = 0; degs.length < n; k++) degs.push(deg0 + [-28, 28, -56, 56, 0][k]);
+    let pulledIn = false;
+    cbDim(900, 0.3);
+    for (const deg of degs) {
+      cbShot({ name: 'dawn-hook', x: hx, y: hy, deg, range: T(a.range_tiles), chain: true, onHit: (e, sh) => {
         cbImpact('dawn-hit', e.x, e.y - 14);
         cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', m: { applies: 'Dazzle, taunt' }, src: [e.x, e.y], kb: 0 });
         if (e.big) {                                 // a big one pulls him to it
+          if (pulledIn) return; pulledIn = true;
           const [ux, uy] = uv(angTo(h, e)), d = Math.max(0, dist(h, e) - 18);
-          cbSlide(h.x + ux * d, h.y + uy * d, 160); cb.chainTo = { e, until: cb.g + 160 };
-          cbLog('  the big one pulls him in');
-        } else {
-          const [ux, uy] = uv(angTo(h, e));
-          e.yank = { g0: cb.g, ms: 170, fx: e.x, fy: e.y, tx: h.x + ux * 18, ty: h.y + uy * 18 };
+          cbSlide(h.x + ux * d, h.y + uy * d, 180); cbLog('  the big one pulls him in');
+          return;
         }
+        const k = hooked.length; hooked.push(e);
+        const [ux, uy] = uv(h.aim + [0, -50, 50, -100, 100][k % 5]);   // a pile round his feet, in front
+        e.yank = { g0: cb.g, ms: 200, fx: e.x, fy: e.y, tx: h.x + ux * 17, ty: h.y + uy * 13 };
       } });
     }
+    cbAt(cb.g + 470, () => {                         // they land: a shockwave of light round him
+      if (!hooked.length && !pulledIn) return;
+      cbImpact('bell-ring', h.x, h.y - 14);
+      cb.shake = { from: cb.real, ms: 200, amp: 3 };
+      for (const o of alive()) if (dist(o, h) < T(1.8)) cbHit(o, { what: 'Chains slam', dmg: a.slam_damage * 100, tier: 'heavy', el: 'gold', m: { applies: 'Dazzle' }, src: [h.x, h.y], kb: 0 });
+      if (hooked.length > 1) cbLog(`  ${hooked.length} dragged in: set up for the Dawn Wheel`);
+    });
   },
   'dawn-shield'(a, s) {
     const h = cb.hero, [hx, hy] = cbHand();
-    const sh = { x: hx, y: hy + 14, state: 'fly', hit: new Set(), n: 0, target: cbNearest(h, T(7)), until: cb.g + 20000 };
+    const sh = { x: hx, y: hy + 14, state: 'fly', hit: new Set(), n: 0, target: cbNearest(h, T(7)), until: cb.g + 20000, px: hx, py: hy + 14 };
+    sh.fx = VFX['dawn-disc'] ? cbVfx('dawn-disc', sh.x, sh.y - 14, { until: cb.g + 20000 }) : null;
     const speed = 13 * 16 / 1000;
     const goHome = () => { if (sh.state !== 'home') { sh.state = 'home'; sh.homeHit = new Set(); delete cb.recast['dawn-shield']; } };
     sh.update = (dt) => {
+      if (sh.fx) {                                   // the disc of light follows it, its trail behind
+        if (Math.hypot(sh.x - sh.px, sh.y - sh.py) > 0.3) sh.fx.dir = dir8(Math.atan2(sh.y - sh.py, sh.x - sh.px) * 180 / Math.PI);
+        sh.px = sh.x; sh.py = sh.y; sh.fx.x = sh.x; sh.fx.y = sh.y - 14;
+        if (sh.until <= cb.g) sh.fx.until = cb.g;
+      }
       if (sh.state === 'fly') {
         if (!sh.target || sh.target.dead) { const [ux, uy] = uv(h.aim); sh.x += ux * speed * dt; sh.y += uy * speed * dt; if (dist(sh, h) > T(5)) sh.hang(); return; }
         const d = dist(sh, sh.target), k = Math.min(1, speed * dt / d);
@@ -1218,17 +1238,17 @@ const ART = {
         const d = dist(sh, h), k = Math.min(1, speed * 1.4 * dt / Math.max(d, 1));
         sh.x += (h.x - sh.x) * k; sh.y += (h.y - sh.y) * k;
         for (const e of alive()) if (!sh.homeHit.has(e) && dist(e, sh) < 12) { sh.homeHit.add(e); cbImpact('dawn-hit', e.x, e.y - 14); cbHit(e, { what: 'Dawn Shield home', dmg: a.return_damage * 100, tier: 'heavy', el: 'gold', src: [sh.x, sh.y] }); }
-        if (d < 6) sh.until = 0;
+        if (d < 6) { sh.until = 0; if (sh.fx) sh.fx.until = cb.g; }
       }
     };
     sh.hang = () => { sh.state = 'hang'; sh.hangUntil = cb.g + (s ? 4000 : a.auto_ms); cb.recast['dawn-shield'] = goHome; cbLog('  the shield hangs: Art II again calls it home'); };
-    sh.draw = ctx => projFrame(ctx, 'dawn-shield', 0, Math.floor(cb.g / 60) % 8, sh.x, sh.y - 14);
+    if (!sh.fx) sh.draw = ctx => projFrame(ctx, 'dawn-shield', 0, Math.floor(cb.g / 60) % 8, sh.x, sh.y - 14);
     sh.sortY = () => sh.y;
     cb.objs.push(sh);
   },
   'sanctuary-bell'(a, s) {
-    const h = cb.hero, tgt = cbNearest(h, T(5)), [ux, uy] = uv(h.aim);
-    let x = tgt ? tgt.x : h.x + ux * T(a.at_tiles), y = tgt ? tgt.y + 4 : h.y + uy * T(a.at_tiles);
+    const h = cb.hero, tgt = cbNearest(h, T(6)), [ux, uy] = uv(h.aim);
+    let x = tgt ? tgt.x : h.x + ux * T(a.at_tiles), y = tgt ? tgt.y + 2 : h.y + uy * T(a.at_tiles);   // right on top of them
     x = Math.max(30, Math.min(CB.W - 30, x)); y = Math.max(CB.TOP + 40, Math.min(CB.H - 14, y));
     const g0 = cb.g, ms = 1000 / 16;
     const bell = { x, y, g0, until: g0 + a.lasts_s * 1000, ringG: -1e9, ringNext: g0 + 1000, bell: true };
@@ -1239,18 +1259,29 @@ const ART = {
     };
     cbVfx('dawn-pillar', x, y, { delay: 2 * ms }); cbDim(1600, 0.4);
     cbAt(g0 + 4 * ms, () => {
-      cb.shake = { from: cb.real, ms: 200, amp: 3 }; cbVfx('bell-ring', x, y);
+      cb.shake = { from: cb.real, ms: 260, amp: 4 }; cb.stopUntil = Math.max(cb.stopUntil, cb.real + 80);
+      cbVfx('bell-ring', x, y); cbImpact('judgement', x, y - 14);
+      if (VFX['dawn-ground']) cbVfx('dawn-ground', x, y, { until: bell.until });
+      for (const e of alive()) if (dist(e, bell) <= T(a.crush_tiles)) cbHit(e, { what: 'Bell lands', dmg: a.crush_damage * 100, tier: 'crushing', el: 'gold', src: [x, y - 20], stun: a.stun_ms, kb: 0 });
       for (const e of alive()) if (dist(e, bell) <= T(a.area_tiles)) { e.tauntTo = bell; e.tauntUntil = bell.until; cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', src: [x, y] }); }
       cbLog('  every enemy within 3 tiles is taunted to the bell');
     });
     bell.update = () => { if (s && cb.g >= bell.ringNext) { bell.ringNext = cb.g + 1000; bell.ring('auto'); } };
     bell.blocks = (px, py, e) => e && Math.hypot(px - x, py - y) < 12;
     bell.struck = () => { if (cb.g - bell.ringG > 400) bell.ring('struck'); };
+    const bv = VFX['dawn-bell'];
+    const bellAt = () => {                           // it falls from the sky, then shakes when it rings
+      const fall = Math.max(0, 1 - (cb.g - g0) / (4 * ms)), r = cb.g - bell.ringG;
+      return [x + (r >= 0 && r < 300 ? Math.round(Math.sin(r / 25) * 2 * (1 - r / 300)) : 0), y - Math.round(160 * fall * fall)];
+    };
+    const bk = () => Math.floor((cb.g - g0) * (bv ? bv.fps : 16) / 1000);
     bell.draw = ctx => {
+      if (bv) { const [bx, by] = bellAt(); vfxFrame(ctx, 'dawn-bell', 'back', bk(), null, bx, by); vfxFrame(ctx, 'dawn-bell', 'front', bk(), null, bx, by); return; }
       let f = Math.floor((cb.g - g0) / ms);
       if (f > 9) { const r = Math.floor((cb.g - bell.ringG) / ms); f = r >= 0 && r < 6 ? 4 + r : 13; }
       effectFrame(ctx, 'sanctuary-bell', 'front', f, 0, x, y);
     };
+    bell.lights = () => bv ? [['dawn-bell', bk(), ...bellAt()]] : [];
     bell.sortY = () => y;
     cb.objs.push(bell);
   },
@@ -1273,7 +1304,7 @@ const ART = {
       }
       if (!w.smites && cb.g >= g0 + a.hold_ms + marchMs - 500) {   // pillars of light fall on the line as it arrives
         w.smites = true;
-        for (let i = 0; i < a.shields; i += 2) cbVfx('dawn-smite', w.cx + ux * march + px * (i * 13 - half), w.cy + uy * march + py * (i * 13 - half), { delay: i * 15 });
+        for (const i of [1, 3, 5]) cbVfx('dawn-smite', w.cx + ux * march + px * (i * 13 - half), w.cy + uy * march + py * (i * 13 - half), { delay: i * 15 });
       }
       if (k >= 1 && !w.burst) {
         w.burst = true; cb.shake = { from: cb.real, ms: 260, amp: 4 };
@@ -1282,7 +1313,12 @@ const ART = {
       }
     };
     w.shields = () => Array.from({ length: a.shields }, (_, i) => [w.cx + ux * w.off + px * (i * 13 - half), w.cy + uy * w.off + py * (i * 13 - half), i]);
-    w.drawList = () => w.until - cb.g < 150 ? [] : w.shields().map(([x, y, i]) => ({ y, draw: ctx => effectFrame(ctx, 'ghost-shield', 'front', (Math.floor(cb.g / 100) + i * 3) % 8, 0, x, y) }));
+    const pane = VFX['dawn-pane'], pk = i => Math.floor(cb.g * (pane ? pane.fps : 10) / 1000) + i * 5;
+    w.drawList = () => w.until - cb.g < 150 ? [] : w.shields().map(([x, y, i]) => ({ y, draw: ctx => {
+      if (!pane) { effectFrame(ctx, 'ghost-shield', 'front', (Math.floor(cb.g / 100) + i * 3) % 8, 0, x, y); return; }
+      vfxFrame(ctx, 'dawn-pane', 'back', pk(i), null, x, y); vfxFrame(ctx, 'dawn-pane', 'front', pk(i), null, x, y);
+    } }));
+    w.lights = () => !pane || w.until - cb.g < 150 ? [] : w.shields().map(([x, y, i]) => ['dawn-pane', pk(i), x, y]);
     cb.objs.push(w);
   },
   // Breaker
@@ -1542,8 +1578,8 @@ const ART = {
     const inArea = (o, c, r) => ((o.x - c.x) / r) ** 2 + ((o.y - c.y) / (r * 0.6)) ** 2 <= 1;   // the ground ellipse it draws
     targets.forEach((e, i) => cbAt(cb.g + i * 300, () => {
       const [ux, uy] = uv(h.aim), spot = e && !e.dead ? { x: e.x, y: e.y } : { x: h.x + ux * T(4), y: h.y + uy * T(4) };
-      cbVfx(a.vfx, spot.x, spot.y);
-      cbDim(VFX[a.vfx] ? VFX[a.vfx].cues.hit * 1000 + 1400 : 1800, 0.45);
+      cbVfx('frost-comet', spot.x, spot.y);
+      cbDim(VFX['frost-comet'] ? VFX['frost-comet'].cues.hit * 1000 + 1400 : 1800, 0.45);
       cbAt(cb.g + a.mark_ms, () => {
         cb.shake = { from: cb.real, ms: 220, amp: 4 }; cb.stopUntil = Math.max(cb.stopUntil, cb.real + 90);
         const whirl = cb.objs.find(o => o.whirl && dist(o, spot) < 44);
@@ -1978,7 +2014,7 @@ function cbDraw() {
   cbField(ctx);
   if (cb.dim && g < cb.dim.until) {                  // an Art dims the field so its light reads
     const k = Math.min(1, (g - cb.dim.from) / 200, (cb.dim.until - g) / 300);
-    ctx.globalAlpha = cb.dim.amt * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
+    ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
   }
   const vx = a => a.follow ? h.x : a.x, vy = a => a.follow ? h.y : a.y;
   for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'back', cbVfxK(a), a.dir, vx(a), vy(a));
@@ -2018,8 +2054,14 @@ function cbDraw() {
   for (const a of cb.anims) if (!a.imp && !a.vfx && !a.ground && !a.follow) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(ctx, a.name, 'front', f, a.row, a.x, a.y); }
   for (const o of cb.objs) if (o.over && o.draw) o.draw(ctx);
   // the Chain of Dawn's links, back to his shield hand
-  const chainLinks = (x0, y0, x1, y1) => { const n = Math.floor(Math.hypot(x1 - x0, y1 - y0) / 3); for (let i = 0; i < n; i++) { const k = i / n; ctx.fillStyle = i % 2 ? '#ffd45a' : '#a8701e'; ctx.fillRect(Math.round(x0 + (x1 - x0) * k), Math.round(y0 + (y1 - y0) * k), 2, 2); } };
-  const [hx0, hy0] = [h.x, h.y - 16];
+  const chainLinks = (x0, y0, x1, y1) => {          // a chain of light: a glow along it, then gold links
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(240,170,60,0.35)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,236,170,0.55)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    const n = Math.floor(Math.hypot(x1 - x0, y1 - y0) / 3), sh = Math.floor(g / 40);
+    for (let i = 0; i < n; i++) { const k = i / n; ctx.fillStyle = (i + sh) % 4 === 0 ? '#ffffff' : i % 2 ? '#ffe070' : '#d08c24'; ctx.fillRect(Math.round(x0 + (x1 - x0) * k), Math.round(y0 + (y1 - y0) * k), 2, 2); }
+  };
+  const [hx0, hy0] = [h.x, h.y - 14];
   for (const s of cb.shots) if (s.chain) chainLinks(hx0, hy0, s.x, s.y);
   for (const e of cb.enemies) if (e.yank) chainLinks(hx0, hy0, e.x, e.y - 14);
   for (const s of cb.shots) {
@@ -2031,6 +2073,7 @@ function cbDraw() {
   for (const a of cb.anims) if (a.imp) impactFrame(ctx, a.name, Math.floor((g - a.g0) / (1000 / PROJ.impacts[a.name].fps)), a.x, a.y);
   for (const a of cb.anims) if (a.vfx && !a.under) vfxFrame(ctx, a.name, 'front', cbVfxK(a), a.dir, vx(a), vy(a));
   for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a));
+  for (const o of cb.objs) if (o.lights) for (const [n, k, x, y] of o.lights()) vfxFrame(ctx, n, 'light', k, null, x, y);
   if (cb.charging && M.charge.effect) { const [sx, sy] = cbHand(); effectFrame(ctx, M.charge.effect, 'front', Math.floor(g / 66) % 8, 0, sx, sy); }
   for (const n of cb.nums) {
     const e = g - n.g0; if (e > 800) continue;
@@ -2053,8 +2096,8 @@ function cbDraw() {
     ctx.font = 'bold 9px ui-monospace, monospace'; ctx.fillStyle = '#ffffff'; ctx.fillText(cb.moment.name.toUpperCase(), bx + 4, 54);
     ctx.globalAlpha = 1;
   }
-  if (cb.flash && cb.real < cb.flash.until) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1; }
-  if (cb.tint && cb.real < cb.tint.until) { ctx.globalAlpha = 0.22; ctx.fillStyle = cb.tint.colour; ctx.fillRect(-8, -8, CB.W + 16, CB.H + 16); ctx.globalAlpha = 1; }
+  if (cb.flash && cb.real < cb.flash.until) { ctx.globalAlpha = 0.35 * VFX_TONE.flash; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1; }
+  if (cb.tint && cb.real < cb.tint.until) { ctx.globalAlpha = 0.22 * VFX_TONE.flash; ctx.fillStyle = cb.tint.colour; ctx.fillRect(-8, -8, CB.W + 16, CB.H + 16); ctx.globalAlpha = 1; }
   // the HUD: gauge, Step charges, counter, the four Arts
   for (let k = 0; k < 3; k++) {
     const x = 10 + k * 10, y = 8, on = k < cb.gauge, glow = cb.gauge === 3 && Math.floor(cb.real / 150) % 2;

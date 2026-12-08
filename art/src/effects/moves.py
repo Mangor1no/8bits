@@ -70,7 +70,7 @@ MOVES = {
             _melee('Shield Bash', 1.8, 1.5, 120, 'shield-bash', from_frame=0, ms=70, tier='heavy',
                    knockback_tiles=1, stun_ms=500, applies='Dazzle', gauge=1, finisher=True,
                    crowd={'min_enemies': 3, 'name': 'Dawn Wheel', 'arc_deg': 360, 'reach_tiles': 1.6,
-                          'damage': 1.5, 'effect': 'whirlwind', 'impact_on_target': 'slash-hit',
+                          'damage': 1.5, 'effect': 'dawn-wheel', 'impact_on_target': 'slash-hit',
                           'applies': 'Dazzle'},
                    notes='picks itself: Shield Bash on one enemy, Dawn Wheel (a full circle cut) with 3 or more '
                          'in reach'),
@@ -92,28 +92,34 @@ MOVES = {
                      'impact': 'judgement', 'tier': 'crushing', 'damage_bonus': 0.8, 'stun_ms': 1000},
         'arts': [
             {'id': 'chain-of-dawn', 'name': 'Chain of Dawn', 'slot': 'I', 'cooldown_s': 6, 'action': 'cast',
-             'projectiles': ['dawn-hook'], 'range_tiles': 5, 'damage': 0.8, 'tier': 'heavy',
-             'does': 'a chain of light hooks the first enemy and yanks it to his feet, Dazzled and taunted 3 s; '
-                     'a big enemy pulls him to it instead',
-             'surged': 'three hooks in a fan drag three enemies in'},
+             'projectiles': ['dawn-hook'], 'vfx': ['dawn-hit', 'bell-ring'], 'range_tiles': 7,
+             'damage': 0.8, 'slam_damage': 0.6, 'tier': 'heavy',
+             'does': 'three chains of light, each locking onto an enemy in front of him, drag them into a pile at '
+                     'his feet, Dazzled and taunted 3 s; they land in a shockwave of light (a big enemy pulls him '
+                     'to it instead): the set-up for a Dawn Wheel',
+             'surged': 'five chains'},
             {'id': 'dawn-shield', 'name': 'Dawn Shield', 'slot': 'II', 'cooldown_s': 8, 'action': 'attack',
-             'projectiles': ['dawn-shield'], 'bounces': 4, 'damage': 1.0, 'return_damage': 0.8,
-             'recast': True, 'auto_ms': 2000,
-             'does': 'bounces between 4 enemies (Dazzle, taunt), then hangs where it stopped; recast (or 2 s '
-                     'later) it flies home through everything on the way',
+             'projectiles': ['dawn-shield'], 'vfx': ['dawn-disc', 'dawn-hit'], 'bounces': 5, 'damage': 1.2,
+             'return_damage': 0.9, 'recast': True, 'auto_ms': 2000,
+             'does': 'his shield flies as a spinning disc of sunlight, bouncing between 5 enemies (Dazzle, '
+                     'taunt), then hangs where it stopped; recast (or 2 s later) it flies home through everything '
+                     'on the way',
              'surged': 'it hangs for 4 s spinning like a saw, then comes home'},
             {'id': 'sanctuary-bell', 'name': 'Sanctuary Bell', 'slot': 'III', 'cooldown_s': 12, 'action': 'cast',
-             'effects': ['sanctuary-bell', 'judgement'], 'at_tiles': 3, 'area_tiles': 3, 'damage': 1.2,
-             'ring_damage': 0.6, 'lasts_s': 6, 'tier': 'heavy',
-             'does': 'a bell of light drops from the top of the screen 3 tiles ahead and rings: taunts everything '
-                     'within 3 tiles to it; every blow on it rings it again',
+             'effects': ['sanctuary-bell'], 'vfx': ['dawn-bell', 'dawn-pillar', 'judgement', 'bell-ring', 'dawn-ground'],
+             'at_tiles': 3, 'area_tiles': 3, 'crush_tiles': 1.5, 'crush_damage': 1.6, 'stun_ms': 600,
+             'damage': 1.2, 'ring_damage': 0.6, 'lasts_s': 6, 'tier': 'heavy',
+             'does': 'a bell of light crashes down on the nearest enemy in a pillar of light (crushing, stuns '
+                     '0.6 s) and rings: taunts everything within 3 tiles to it while a sun turns on the floor under '
+                     'it; every blow on it rings it again',
              'surged': 'it rings by itself every second, and each ring heals Lio 3%'},
             {'id': 'wickhaven-stand', 'name': 'Wickhaven Stand', 'slot': 'Affinity', 'cooldown_s': 20,
-             'action': 'cast', 'effects': ['ghost-shield'], 'mentor': 'companions/wren.png', 'shields': 7,
-             'hold_ms': 2500, 'march_tiles': 3, 'damage': 1.5, 'tier': 'crushing',
-             'does': "Art moment; Wren's spirit raises a row of ghostly shields across his facing: nothing "
-                     'gets through for 2.5 s, then the wall marches 3 tiles, pushing every enemy (into walls: '
-                     'Crash) and bursts in light',
+             'action': 'cast', 'effects': ['ghost-shield'], 'vfx': ['dawn-pane', 'dawn-smite', 'dawn-hit'],
+             'mentor': 'companions/wren.png', 'shields': 7, 'hold_ms': 2500, 'march_tiles': 3, 'damage': 1.8,
+             'tier': 'crushing',
+             'does': "Art moment; Wren's spirit raises a wall of seven shields of light across his facing: "
+                     'nothing gets through for 2.5 s, then the wall marches 3 tiles, pushing every enemy (into '
+                     'walls: Crash), and pillars of light fall on it as it bursts',
              'surged': 'the wall marches twice'},
         ],
     },
@@ -303,7 +309,7 @@ MOVES = {
                      '+30% each leap; Soaks; cast into a Maelstrom it makes a waterspout',
              'surged': 'leaps 6 times'},
             {'id': 'frost-comet', 'name': 'Frost Comet', 'slot': 'II', 'cooldown_s': 8, 'action': 'cast',
-             'vfx': 'frost-comet', 'effects': ['glacier-breaker'],
+             'vfx': ['frost-comet'], 'effects': ['glacier-breaker'],
              'mark_ms': 620, 'area_tiles': 3.5, 'damage': 1.8, 'freeze_ms': 1500, 'tier': 'crushing',
              'does': 'its shadow marks the ground, then the comet falls and Freezes; on a Maelstrom it freezes '
                      'the whirlpool into a ring of ice that shatters outward',
