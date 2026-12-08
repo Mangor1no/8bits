@@ -17,7 +17,7 @@ From `art/src` (needs Pillow):
 
 ```
 python3 build.py                 # everything, a few minutes
-python3 build.py hero weapons    # only some parts: hero, weapons, fx, props, cast, arts
+python3 build.py hero weapons    # only some parts: hero, weapons, fx, props, cast, arts, vfx, craftpix
 ```
 
 Everything in `sprites/` and `previews/` comes out of the build, apart from one hand-kept file,
@@ -34,6 +34,16 @@ element colours (`_wrap.js`, `_pal.js`); Frost Comet's landing, the snow and wav
 dash and the bell ring are drawn for the game's top-down camera (areas on the floor, not lines).
 `python3 build.py vfx` (needs Node 18+) exports them to `sprites/fx/vfx/` (see
 [sprites/README.md](sprites/README.md#fxvfx-effects-drawn-with-pixelfx)).
+
+## CraftPix packs (the temple arena, the orcs)
+
+The arena floor and the orc foes come from [CraftPix](https://craftpix.net/freebies/) freebie packs, picked to match
+our look (the benchmark is the *Free Ruined Temple Top-Down Location* pack). Their licence lets us use and change them
+in the game but not hand the raw files on, so the packs are **not in the repo**: download them (a free CraftPix account)
+and unzip each into the git-ignored `vendor/craftpix/<pack>/` (`ruined-temple/`, `orc/`, …). `python3 build.py craftpix`
+then bakes only finished game art from them: `sprites/arena/` and `sprites/enemies/`
+([src/builders/craftpix_assets.py](src/builders/craftpix_assets.py)). Without the packs that part is skipped and the
+committed sheets stay as they are.
 
 ## PixelLab pieces
 

@@ -136,6 +136,19 @@ idle 10, walk 8, talk 6. `wickhaven/old-mother-oak.png` is the exception: 96 × 
 anchor (48, 74), one row each for idle 8 and talk 6. Riders and large creatures use their own
 frame size and anchor (see `art/src/cast/beasts.py`).
 
+## `arena/` (from CraftPix, see [art/README.md](../README.md#craftpix-packs-the-temple-arena-the-orcs))
+
+`temple.png`, `temple-dusk.png`: the whole arena, 240 × 304 (the page's `CB`), baked from the Ruined Temple pack:
+paving worn to sand at the edges, the back wall with its foot at y = 32, banners, pots, a tree. The dusk one is the
+same pixels pulled toward violet and darkened. `column-a.png`, `column-b.png` (and `-dusk`): the broken columns
+drawn on the two pillar spots, their foot on the spot; on temple ground a pillar blocks only the column's 12 × 6 foot.
+
+## `enemies/` (from CraftPix)
+
+`orc.png` (Orc1) and `orc-big.png` (Orc3, the big foe): 64 × 64 cells, the feet on the anchor (32, 43), the head
+29 (big: 36) px above. Rows, each in the directions down, left, right, up: idle 4, walk 6, attack 8 (0-1 wind-up,
+held while the telegraph fills, 2-7 the swing once it lands), hurt 6, death 8.
+
 ## `props/`
 
 `training-dummy.png`: 64 × 56 frames, the foot of its post on the anchor (32, 46). Rows: idle 4,
