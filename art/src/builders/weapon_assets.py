@@ -8,7 +8,7 @@ import math
 from PIL import Image
 
 from hero.outfits import RANKS
-from hero.figure import HERO_ACTIONS as ACTIONS, DIRS, W, H, frames, image
+from hero.figure import HERO_ACTIONS as ACTIONS, DIRS, DIRS8, W, H, frames, image
 from hero import figure, armory, power
 from hero.aura import FRAMES
 from effects import projectiles
@@ -20,7 +20,7 @@ def spawn_points(w):
     the effects as the frames are drawn (armory.SPAWN), in sheet-cell pixels."""
     got = {}
     for act, n, _ in ACTIONS:
-        for d in DIRS:
+        for d in DIRS8:
             for i, p in enumerate(figure.poses(act, w)):
                 armory.SPAWN.clear()
                 figure.render_layers('male/none', 'Wick', d, p)
@@ -28,7 +28,7 @@ def spawn_points(w):
                     continue
                 s = dict(armory.SPAWN)
                 x, y, dx = s['x'], s['y'] - p.hop, s['dx']
-                if d in ('left', 'up'):     # those views are mirrored after drawing
+                if d in ('left', 'up', 'down-left', 'up-left'):     # those views are mirrored after drawing
                     x, dx = 2 * figure.AX - 1 - x, -dx
                 got.setdefault(act, {})[d] = dict(frame=i, x=x, y=y, dx=dx + 0, dy=s['dy'], shot=s['shot'])
     return got
@@ -97,7 +97,7 @@ def effect_seq(w, act, d):
 def power_overlays(w):
     """{rank: {(action, direction): [overlay cells per frame]}} for weapon w (None: plain sword)."""
     slug = w.name if w else 'plain-sword'
-    seqs = {(a, d): effect_seq(w, a, d) for a in POWER_ACTIONS for d in DIRS}
+    seqs = {(a, d): effect_seq(w, a, d) for a in POWER_ACTIONS for d in DIRS8}
     return {rk: {k: power.melee_overlay(seq, rk, (slug,) + k, solid) for k, (seq, solid) in seqs.items()}
             for rk in power.POWER_RANKS}
 
@@ -109,10 +109,10 @@ def power_sheets():
         for w in weapons:
             slug = w.name if w else 'plain-sword'
             for rk, ov in power_overlays(w).items():
-                img = Image.new('RGBA', (W * COLS, H * 4 * len(ACTIONS)), (0, 0, 0, 0))
+                img = Image.new('RGBA', (W * COLS, H * len(DIRS8) * len(ACTIONS)), (0, 0, 0, 0))
                 r = 0
                 for act, n, _ in ACTIONS:
-                    for d in DIRS:
+                    for d in DIRS8:
                         for c, cells in enumerate(ov.get((act, d), [])):
                             img.alpha_composite(power.cells_image(cells, W, H), (c * W, r * H))
                         r += 1

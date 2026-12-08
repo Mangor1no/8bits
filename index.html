@@ -99,23 +99,31 @@
 
   <section class="tab" id="tab-combat">
     <div class="card">
-      <h2 id="cbTitle">Combo, charge, Step</h2>
-      <div class="from">docs/systems/combat.md &sect;2 &middot; class-paths.md: each class's Basics</div>
+      <h2 id="cbTitle">Combo, charge, Step and Arts</h2>
+      <div class="from">docs/systems/combo-brainstorm.md &sect;0 &middot; combat.md &sect;2 &middot; art/src/effects/moves.py</div>
       <p id="cbHelpText"></p>
     </div>
     <div class="bar">
       <button class="chip" id="cbAttack">Attack (hold to charge)</button>
       <button class="chip" id="cbStep">Step</button>
-      <button class="chip on" id="cbDemo">Demo loop</button>
+      <button class="chip" id="cbArt0">1</button>
+      <button class="chip" id="cbArt1">2</button>
+      <button class="chip" id="cbArt2">3</button>
+      <button class="chip" id="cbArt3">4</button>
+      <button class="chip on" id="cbDemo">Demo (bot)</button>
       <button class="chip" id="cbReset">Reset</button>
-      <label>Hit feel <select id="cbFeel"><option value="new">v0.2: tiers (new)</option><option value="old">v0.1: flat (old)</option></select></label>
-      <label><input type="checkbox" id="cbSwings" checked> dummy swings</label>
+    </div>
+    <div class="bar">
       <label>Class <select id="cbClass"></select></label>
       <label>Weapon <select id="cbWeapon"></select></label>
+      <label>Hit feel <select id="cbFeel"><option value="new">v0.2: tiers (new)</option><option value="old">v0.1: flat (old)</option></select></label>
+      <label><input type="checkbox" id="cbSwings" checked> dummies swing</label>
+      <label><input type="checkbox" id="cbFast" checked> short cooldowns</label>
     </div>
-    <div class="stages"><div class="stage"><div class="cap"><span>sandbox</span><span id="cbInfo"></span></div><canvas id="cbCanvas"></canvas></div>
-      <div class="stage" style="min-width:260px;max-width:340px"><div class="cap"><span>hits</span></div><div id="cbLog" style="font:12px/1.5 ui-monospace,monospace;color:var(--dim);white-space:pre-wrap"></div></div></div>
-    <div class="note">Hit-stop, shake, flashes and knockback here follow the tiers in <code>arts.json</code> &rarr; <code>hit_tiers</code>; the game will do the same. Switch Hit feel to v0.1 to compare with the old flat feel.</div>
+    <div class="stages"><div class="stage"><div class="cap"><span>arena</span><span id="cbInfo"></span></div><canvas id="cbCanvas" style="touch-action:none"></canvas></div>
+      <div class="stage" style="min-width:280px;max-width:380px"><div class="cap"><span>hits</span></div><div id="cbLog" style="font:12px/1.5 ui-monospace,monospace;color:var(--dim);white-space:pre-wrap"></div>
+        <div class="cap" style="margin-top:12px"><span>Arts</span></div><div id="cbArts" style="font-size:12px;line-height:1.5;color:var(--dim);display:grid;gap:6px"></div></div></div>
+    <div class="note">Hit-stop, shake, flashes and knockback follow the tiers in <code>arts.json</code> &rarr; <code>hit_tiers</code>. The stone pillars and the arena edge are walls (Crash, pins, bounces). The first dummy is a big one: it can't be thrown or yanked.</div>
   </section>
 
   <section class="tab" id="tab-gallery">
@@ -130,8 +138,14 @@
 const A = 'art/sprites/';
 const W = 64, H = 56, AX = 32, AY = 46;
 const DIRS = ['down', 'left', 'right', 'up'];
+// the hero's sheets have eight: the four, then the diagonals (rows in this order in every action's block)
+const HERO_DIRS = ['down', 'left', 'right', 'up', 'down-left', 'down-right', 'up-left', 'up-right'];
+const HERO_VIEW = ['down', 'down-right', 'right', 'up-right', 'up', 'up-left', 'left', 'down-left'];   // round the compass, for the Hero tab
 const VEC = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
+const R2 = Math.SQRT1_2;
+Object.assign(VEC, { 'down-right': [R2, R2], 'down-left': [-R2, R2], 'up-right': [R2, -R2], 'up-left': [-R2, -R2] });
 const DEG = { right: 0, down: 90, left: 180, up: 270 };
+Object.assign(DEG, { 'down-right': 45, 'down-left': 135, 'up-left': 225, 'up-right': 315 });
 const ACTIONS = [['idle', 10, 140], ['run', 8, 90], ['attack', 8, 80], ['run_attack', 8, 80], ['hurt', 5, 100],
                  ['death', 7, 140], ['cast', 8, 90]];
 const ACT = Object.fromEntries(ACTIONS.map(([a, n, ms], i) => [a, { n, ms, i }]));
@@ -174,7 +188,7 @@ function img(path) {
 }
 const ready = im => im && im.complete && !im.bad && im.naturalWidth > 0;
 
-let ARTS = null, PROJ = null, SPAWN = null;
+let ARTS = null, PROJ = null, SPAWN = null, VFX = {};
 const state = { tab: 'hero', action: 'attack', art: 'shield-charge', t0: performance.now(), clock: 0, last: performance.now() };
 
 // ---------------------------------------------------------------- drawing helpers
@@ -202,7 +216,7 @@ function look() {
 // the hero: aura, weapon back, body, hair, weapon front, rank power
 function drawHero(ctx, weapon, action, dir, f, x, y, opts, between) {
   const L = look(), st = STANCE[weapon], a = ACT[action];
-  const row = a.i * 4 + DIRS.indexOf(dir), sx = f * W, sy = row * H, dx = x - AX, dy = y - AY;
+  const row = a.i * HERO_DIRS.length + Math.max(0, HERO_DIRS.indexOf(dir)), sx = f * W, sy = row * H, dx = x - AX, dy = y - AY;
   const rank = $('rank').value;
   if (opts.aura && AURA.includes(rank)) blit(ctx, `hero/aura/${L.rank}.png`, (Math.floor(state.clock / 140) % 3) * W, 0, W, H, dx, dy);
   if (between) between('under');
@@ -237,6 +251,28 @@ function effectFrame(ctx, name, layer, i, row, x, y) {
   const sheet = e.sheets.length === 2 ? e.sheets[layer === 'back' ? 0 : 1] : (layer === 'front' ? e.sheets[0] : null);
   if (!sheet) return;
   blit(ctx, FX(sheet), i * w, row * h, w, h, x - ax, y - ay);
+}
+// an effect drawn with pixelfx (sprites/fx/vfx.json): layer back (behind characters), front (over them) or light
+// (added on top of the finished scene). k = frame; dir = one of its eight directions when it has them.
+const DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
+const dir8 = deg => DIR8[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+function vfxFrame(ctx, name, layer, k, dir, x, y) {
+  const v = VFX[name];
+  if (!v || k < 0) return;
+  if (v.loop) k %= v.frames; else if (k >= v.frames) return;
+  const sheet = v.sheets[layer];
+  if (!sheet) return;
+  const im = img(FX(sheet));
+  if (!ready(im)) return;
+  const d = v.dirs ? Math.max(0, v.dirs.indexOf(dir)) : 0, s = layer === 'light' ? v.light_scale : 1;
+  const w = Math.ceil(v.frame[0] / s), h = Math.ceil(v.frame[1] / s);
+  const sx = (k % v.cols) * w, sy = (d * v.rows_per_dir + Math.floor(k / v.cols)) * h;
+  const dx = Math.round(x - v.anchor[0]), dy = Math.round(y - v.anchor[1]);
+  const fade = v.loop ? 1 : Math.min(1, (v.frames - k) / 4);     // cut one-shots end softly
+  if (layer !== 'light') { ctx.globalAlpha = fade; ctx.drawImage(im, sx, sy, w, h, dx, dy, w, h); ctx.globalAlpha = 1; return; }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.globalAlpha = fade;
+  ctx.drawImage(im, sx, sy, w, h, dx, dy, w * s, h * s);
+  ctx.restore();
 }
 function summonFrame(ctx, name, action, i, dir, x, y) {
   const s = ARTS.summons[name];
@@ -283,7 +319,7 @@ function heroScene(ctx, dir, t) {
   } else if (!sp && (action === 'attack' || action === 'run_attack')) hits.push(4 * a.ms);
   const draw = [];
   const dummyY = showDummy ? ty : null;
-  const dummy = () => drawDummy(ctx, tx, ty, hits, loopT, dir);
+  const dummy = () => drawDummy(ctx, tx, ty, hits, loopT, dir.includes('-') ? dir.split('-')[1] : dir);   // its hit rows are four-way
   if (showDummy && ty < hy) dummy();
   drawHero(ctx, w, action, dir, f, hx, hy, { aura: $('aura').checked, power: $('power').checked });
   if (showDummy && ty >= hy) dummy();
@@ -567,9 +603,12 @@ function artScene(ctx, dir, t, art, weapon, plan) {
   return `${(t / 1000).toFixed(1)} s`;
 }
 
-// ---------------------------------------------------------------- Combat tab: every class's basics (combat.md §2)
-// Driven by ARTS.moves (art/src/effects/moves.py): combo, charge, Step, gauge, reaction per stance.
-const CB = { W: 288, H: 170, RANGED: 100, MELEE: 136, DUMMY: [160, 120], WALL: 184, Y: 120 };
+// ---------------------------------------------------------------- Combat tab: an arena for every class's basics and Arts
+// Driven by ARTS.flow and ARTS.moves (art/src/effects/moves.py; combo-brainstorm.md §0). Lio moves freely (WASD or
+// arrows, or hold the mouse on the field), dummies close in and swing (the red ring), stone pillars and the arena
+// edge are walls. Attack J/Space (hold to charge), Step K/Shift, Arts 1-4. The demo plays a bot.
+const CB = { W: 240, H: 304, TOP: 22 };
+const PILLARS = [[40, 108, 24, 14], [176, 196, 24, 14]];         // x, y (the foot), w, h
 const DIGITS = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'],
   3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
   6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'],
@@ -578,311 +617,1253 @@ const OLD_TIERS = {                                 // v0.1: one small flash, a 
   light: { flash_frames: 1, knockback_px: 2, hitstop_ms: 0, shake_px: 0, shake_ms: 0, screen_tint: null, number_scale: 1 },
   heavy: { flash_frames: 1, knockback_px: 3, hitstop_ms: 40, shake_px: 0, shake_ms: 0, screen_tint: null, number_scale: 1 },
   crushing: { flash_frames: 1, knockback_px: 4, hitstop_ms: 40, shake_px: 0, shake_ms: 0, screen_tint: null, number_scale: 1 } };
-const ELEMENT = { light: '#fff6d8', tide: '#5fd0c0', frost: '#a8ecff', gold: '#ffd45a', hearth: '#ff9a3a', star: '#c8e0ff', ember: '#ff9a2a' };
+const ELEMENT = { light: '#fff6d8', tide: '#5fd0c0', frost: '#a8ecff', gold: '#ffd45a', hearth: '#ff9a3a', star: '#c8e0ff',
+  ember: '#ff9a2a', venom: '#b4d857', blood: '#ff5a5a' };
 const CB_EL = { staff: 'light', knight: 'gold', heavy: 'frost', daggers: 'hearth', bow: 'star', crossbow: 'ember' };
-// each class's scripted rhythm: [ms, verb]; every one ends on its reaction
-const C3 = t => [[t, 'tap'], [t + 450, 'tap'], [t + 900, 'tap']];
-const DEMOS = {
-  staff: { len: 8600, s: [...C3(0), [1600, 'swing'], [2330, 'step'], [2700, 'step'], [2950, 'down'], [3150, 'up'], ...C3(3650), [5600, 'swing'], [6250, 'down'], [7300, 'up']] },
-  knight: { len: 7400, s: [...C3(0), [1700, 'down'], [2700, 'up'], [3500, 'swing'], [4230, 'step'], ...C3(4700)] },
-  heavy: { len: 6200, s: [...C3(0), [1700, 'swing'], [2430, 'step'], [3300, 'down'], [4300, 'up']] },
-  daggers: { len: 7600, s: [...C3(0), ...C3(1400), ...C3(2800), [4200, 'swing'], [4930, 'step'], [5300, 'down'], [6300, 'up']] },
-  bow: { len: 6000, s: [...C3(0), [1600, 'swing'], [2330, 'step'], [2800, 'down'], [3000, 'up'], ...C3(3800)] },
-  crossbow: { len: 7000, s: [[0, 'down'], [1000, 'up'], ...C3(1500), [3200, 'swing'], [3930, 'step'], ...C3(4300)] },
+const T = n => n * 16;
+const uv = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const angTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+const angDiff = (a, b) => ((a - b) % 360 + 540) % 360 - 180;
+const dirOf8 = deg => ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'][Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+const dirOf = deg => { const a = ((deg % 360) + 360) % 360; return a >= 315 || a < 45 ? 'right' : a < 135 ? 'down' : a < 225 ? 'left' : 'up'; };
+const segDist = (p, a, b) => {                       // distance from p to the segment a-b, and how far along it is
+  const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L));
+  return [Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy), t];
 };
 let cb = null, cbCtx = null, cbOff = null, cbDemo = true;
+const cbKeys = new Set();
+let cbPointer = null;
 
 const cbStance = () => $('cbClass').value;
 const cbMoves = () => ARTS.moves[cbStance()];
 const cbWeapon = () => $('cbWeapon').value;
-const cbMelee = () => cbMoves().combo[0].kind === 'melee';
-const cbHome = () => cbMelee() ? CB.MELEE : CB.RANGED;
+const cbMelee = () => ['knight', 'heavy', 'daggers'].includes(cbStance());
+const cbFlow = () => ARTS.flow;
+const cbTiers = () => $('cbFeel').value === 'old' ? OLD_TIERS : ARTS.hit_tiers;
+const cbCd = () => $('cbFast').checked ? 0.35 : 1;
+const cbAt = (g, fn) => cb.events.push({ g, fn });
+function cbLog(s) { cb.log.unshift(s); cb.log.length = Math.min(cb.log.length, 16); $('cbLog').textContent = cb.log.join('\n'); }
+
+// ---- the field
+const inPillar = (x, y, pad = 0) => PILLARS.some(([px, py, pw, ph]) => x > px - pad && x < px + pw + pad && y > py - ph - pad && y < py + pad);
+const inArena = (x, y, pad = 0) => x >= 10 + pad && x <= CB.W - 10 - pad && y >= CB.TOP + 14 + pad && y <= CB.H - 6 - pad;
+const blocked = (x, y, pad = 0) => !inArena(x, y, pad) || inPillar(x, y, pad);
+const blockedFor = (e, x, y) => blocked(x, y, 2) || cb.objs.some(o => o.blocks && o.blocks(x, y, e));
+function cbClampMove(o, nx, ny, test) {             // move with sliding along walls
+  if (!test(nx, ny)) { o.x = nx; o.y = ny; return true; }
+  if (!test(nx, o.y)) { o.x = nx; return false; }
+  if (!test(o.x, ny)) { o.y = ny; return false; }
+  return false;
+}
+
+// ---- reset
+const SPOTS = [[120, 70], [64, 150], [186, 132], [92, 212], [160, 92]];
+function cbEnemy(i) {
+  const [x, y] = SPOTS[i % SPOTS.length];
+  const big = i === 0;
+  return { id: i, x, y, hp: big ? 2400 : 1100, max: big ? 2400 : 1100, big, face: [0, 1], kb: null, hits: [], hitDir: 'right',
+    flashUntil: 0, soakUntil: 0, chill: 0, frozenUntil: 0, freezeAt: 0, dazzleUntil: 0, rend: 0, marked: false, burn: 0, venom: 0,
+    stunUntil: 0, pinnedUntil: 0, tauntTo: null, tauntUntil: 0, statueUntil: 0, dead: false, diedAt: 0, swing: null,
+    nextSwing: 1800 + i * 700, slowUntil: 0, lift: null, yank: null, carried: null, lastVenomTick: 0 };
+}
 function cbReset() {
   const M = cbMoves();
-  cb = { g: 0, real: 0, stopUntil: 0, slowUntil: 0, shake: null, tint: null, demoAt: 0, demoK: 0,
-    hero: { x: cbHome(), y: CB.Y, seq: null, t0: 0, busyUntil: 0, hidden: null, slide: null, hurtAt: -1e9 },
-    dummy: { x: CB.DUMMY[0], y: CB.DUMMY[1], kb: null, hits: [], flashUntil: 0, soakUntil: 0, chill: 0, frozenUntil: 0, freezeAt: 0,
-      dazzleUntil: 0, rend: 0, marked: false, burn: 0 },
-    combo: 0, comboUntil: -1, gauge: 0, steps: M.step.charges, primed: false, down: null, charging: null, fullShown: false,
-    events: [], fx: [], shots: [], nums: [], grounds: [], swings: [], lastStep: -1e9, nextSwing: 3000, log: cb ? cb.log : [] };
+  cb = { g: 0, real: 0, stopUntil: 0, slowUntil: 0, shake: null, tint: null, flash: null, moment: null, timestopUntil: 0,
+    dark: null, moon: null, move: [0, 0],
+    hero: { x: 120, y: 262, aim: -90, face: 'up', seq: null, t0: 0, busyUntil: 0, rootUntil: 0, slide: null, hidden: null,
+      hurtAt: -1e9, inv: 0, mode: null, modeUntil: 0, ride: null, moving: false, spinDir: 0 },
+    enemies: [0, 1, 2, 3, 4].map(cbEnemy),
+    combo: 0, comboUntil: -1, gauge: 0, steps: M.step.charges, counter: false, down: null, charging: null, fullShown: false,
+    queued: false, cds: {}, recast: {}, events: [], anims: [], shots: [], nums: [], objs: [], ghosts: [], spirits: [],
+    redFox: null, foxFreeUntil: 0, lastStep: -1e9, lastMine: null, mines: [], turrets: [], botNext: 0, botArt: 0, botArtAt: 1500,
+    botCharge: 0, log: cb ? cb.log : [] };
 }
-const cbTiers = () => $('cbFeel').value === 'old' ? OLD_TIERS : ARTS.hit_tiers;
-const cbAt = (g, fn) => cb.events.push({ g, fn });
-function cbLog(s) { cb.log.unshift(s); cb.log.length = Math.min(cb.log.length, 14); $('cbLog').textContent = cb.log.join('\n'); }
-function cbSpawn() {
-  const sp = SPAWN.weapons[cbWeapon()];
-  if (!sp) return [cb.hero.x + 14, cb.hero.y - 20];           // melee: just in front of him
-  return [cb.hero.x - AX + sp.attack.right.x, cb.hero.y - AY + sp.attack.right.y];
+
+// ---- small helpers
+const alive = () => cb.enemies.filter(e => !e.dead);
+const body = e => [e.x, e.y - 14 - (e.lift ? cbLiftH(e) : 0)];
+function cbLiftH(e) { const k = (cb.g - e.lift.g0) / e.lift.ms; return k >= 1 ? 0 : Math.round(e.lift.h * 4 * k * (1 - k)); }
+function cbNearest(from, range, not) {
+  let best = null, bd = 1e9;
+  for (const e of alive()) { const d = dist(from, e); if (d <= range && d < bd && !(not && not.has(e))) { bd = d; best = e; } }
+  return best;
 }
-const cbBody = () => [cb.dummy.x, cb.dummy.y - 16];
+function cbAim(tiles) {                              // auto-aim: the nearest enemy in range, else his facing
+  const h = cb.hero, e = cbNearest(h, T(tiles));
+  if (e) { h.aim = angTo(h, e); h.face = dirOf8(h.aim); }
+  return e;
+}
+// the angle from the weapon (hx, hy) to the nearest enemy's body in range, else his aim: shots leave the hand, not his feet
+function cbShotDeg(hx, hy, tiles) {
+  const e = cbNearest(cb.hero, T(tiles));
+  if (!e) return cb.hero.aim;
+  const [bx, by] = body(e); return Math.atan2(by - hy, bx - hx) * 180 / Math.PI;
+}
+function cbHand() {
+  const h = cb.hero, sp = SPAWN.weapons[cbWeapon()], a = sp && sp.attack && sp.attack[h.face];
+  if (a) return [h.x - AX + a.x, h.y - AY + a.y];
+  const [ux, uy] = uv(h.aim); return [h.x + ux * 10, h.y - 14 + uy * 6];
+}
+// older impact names that a pixelfx effect now plays
+const VFX_ALIAS = { 'shield-bash': 'dawn-hit', 'icebreak': 'ice-burst', 'breaking-spout': 'tide-geyser', 'fang-cross': 'blood-cuts',
+  'tide-step': 'tide-hit', 'riptide-hit': 'tide-hit', 'pierce-hit': 'star-hit', 'flare-hit': 'dawn-hit', 'ballista-hit': 'ember-hit',
+  'mine-blast': 'bomb-pop', 'bomb-blast': 'bomb-pop', 'fox-hit': 'blood-hit', 'comet-burst': 'ice-burst', 'avalanche-drop': 'frost-erupt' };
+function cbImpact(name, x, y, delay = 0) {        // a pixelfx effect when one has the name (placed on the ground below the hit)
+  const v = VFX[name] ? name : VFX[VFX_ALIAS[name]] ? VFX_ALIAS[name] : null;
+  if (v) { cbVfx(v, x, y + 14, { delay }); return; }
+  if (PROJ.impacts[name]) cb.anims.push({ imp: true, name, x, y, g0: cb.g + delay }); }
+function cbVfx(name, x, y, o = {}) {           // a pixelfx effect at (x, y) on the ground; returns its anim
+  const v = VFX[name]; if (!v) return null;
+  const a = { vfx: true, name, x, y, g0: cb.g + (o.delay || 0), dir: o.dir || null, follow: !!o.follow, hold: !!o.hold, under: !!o.under,
+    until: o.until ?? cb.g + (o.delay || 0) + (v.loop ? 1e9 : v.frames * 1000 / v.fps) };
+  cb.anims.push(a); return a;
+}
+const cbVfxK = a => { const v = VFX[a.name], k = Math.floor((cb.g - a.g0) * v.fps / 1000); return a.hold && !v.loop ? Math.min(k, v.frames - 1) : k; };
+function cbDim(ms, amt = 0.5) { cb.dim = { from: cb.g, until: cb.g + ms, amt }; }
+function cbEffect(name, x, y, o = {}) {
+  const e = ARTS.effects[name]; if (!e) return null;
+  const a = { name, x, y, g0: cb.g + (o.delay || 0), fps: o.fps || e.fps, from: o.from || 0, to: o.to ?? e.frames - 1,
+    loop: !!o.loop, until: o.until, row: o.row || 0, ground: !!o.ground, follow: !!o.follow, hold: !!o.hold, layer: o.layer || 'both' };
+  cb.anims.push(a); return a;
+}
 function cbPlay(action, from, to, ms) {
   const seq = [];
   for (let i = from; i <= to; i++) seq.push([action, i, ms]);
   cb.hero.seq = seq; cb.hero.t0 = cb.g; cb.charging = null;
 }
-function cbSlide(to, ms) { cbSettle(); const h = cb.hero; h.slide = { g0: cb.g, from: h.x, to, ms }; }
-function cbSettle() { const h = cb.hero; if (h.slide && cb.g >= h.slide.g0 + h.slide.ms) { h.x = h.slide.to; h.slide = null; } }
-// a shot from the weapon; `hit` lands when it reaches the dummy (the shot flying straight only)
-function cbShoot(name, off, hit, range, impact) {
-  const p = PROJ.projectiles[name], v = p.speed * 16 / 1000, [x0, y0] = cbSpawn();
-  const toBody = cbBody()[0] - 6 - x0, reach = range * 16;
-  cb.shots.push({ name, x0, y0, deg: off, t0: cb.g, dist: p.pierce ? Math.max(toBody + 60, reach) : Math.min(reach, off ? reach : toBody) });
-  if (!off && hit && toBody <= reach) cbAt(cb.g + toBody / v, () => { cb.fx.push({ name: impact || p.impact, x: x0 + toBody, y: y0, g0: cb.g }); cbHit(hit); });
-  else if (!off && hit) cbLog(`${hit.what}: out of range (${range} tiles)`);
+function cbSlide(tx, ty, ms, o = {}) {
+  const h = cb.hero; cbSettle();
+  h.slide = { g0: cb.g, fx: h.x, fy: h.y, tx, ty, ms, ...o };
 }
-// ---- statuses and reactions, per class (class-paths.md: each class's reaction)
-const has = (m, s) => (m.applies || '').includes(s);
+function cbSettle() {
+  const h = cb.hero; if (!h.slide) return;
+  const s = h.slide, k = Math.min(1, (cb.g - s.g0) / s.ms), e = s.ease === false ? k : 1 - (1 - k) ** 2;
+  const nx = s.fx + (s.tx - s.fx) * e, ny = s.fy + (s.ty - s.fy) * e;
+  if (blocked(nx, ny, 4)) { h.slide = null; if (s.onEnd) s.onEnd(); return; }
+  h.x = nx; h.y = ny;
+  if (k >= 1) { h.slide = null; if (s.onEnd) s.onEnd(); }
+}
+
+// ---- hits, statuses and the class reactions
+const has = (m, s) => (m && m.applies || '').includes(s);
+function cbFreeze(e, ms) { e.frozenUntil = cb.g + ms; e.freezeAt = cb.g; e.chill = 0; }
 const REACT = {
-  staff(h, d, n) {
-    if (h.el === 'tide' && cb.g < d.frozenUntil) {
-      h.tier = 'crushing'; h.dmg = Math.round(h.dmg * 2.2); d.frozenUntil = 0; d.chill = 0;
-      cb.fx.push({ name: 'icebreak', x: d.x, y: d.y - 14, g0: cb.g }); n.push('ICEBREAK +120%');
+  staff(h, e, n) {
+    if (h.el === 'tide' && cb.g < e.frozenUntil) {
+      h.tier = 'crushing'; h.dmg = Math.round(h.dmg * 2.2); e.frozenUntil = 0;
+      cbImpact('icebreak', e.x, e.y - 14); n.push('ICEBREAK +120%');
     }
-    if (has(h.m, 'Soak')) { if (cb.g >= d.soakUntil) n.push('Soaked'); d.soakUntil = cb.g + 4000; }
+    if (has(h.m, 'Soak')) { if (cb.g >= e.soakUntil) n.push('Soaked'); e.soakUntil = cb.g + 4000; }
     if (has(h.m, 'Chill')) {
-      d.chill += 2;
-      const soaked = cb.g < d.soakUntil;
-      if (d.chill >= (soaked ? 2 : 5)) { d.frozenUntil = cb.g + 1500; d.freezeAt = cb.g; d.chill = 0; h.tier = 'crushing'; n.push(soaked ? 'Floe: FROZEN' : 'FROZEN'); }
-      else n.push(`Chill ${d.chill}`);
+      e.chill += 2;
+      const soaked = cb.g < e.soakUntil;
+      if (e.chill >= (soaked ? 2 : 5)) { cbFreeze(e, 1500); h.tier = 'crushing'; n.push(soaked ? 'Floe: FROZEN' : 'FROZEN'); }
+      else n.push(`Chill ${e.chill}`);
     }
   },
-  knight(h, d, n) {
-    if ((h.m.finisher || h.full) && cb.g < d.dazzleUntil) {
-      h.tier = 'crushing'; h.dmg = Math.round(h.dmg * 1.8); d.dazzleUntil = 0;
-      cb.fx.push({ name: 'judgement', x: d.x, y: d.y + 2, g0: cb.g }); n.push('JUDGEMENT +80% · stun 1 s');
-    } else if (has(h.m, 'Dazzle')) { d.dazzleUntil = cb.g + 3000; n.push('Dazzled'); }
+  knight(h, e, n) {
+    const dazzled = cb.g < e.dazzleUntil;
+    if (dazzled && !h.crit && !h.echo) { h.dmg *= 2; n.push('CRIT (Dazzled)'); }
+    if ((h.finisher || h.full) && dazzled) {
+      h.tier = 'crushing'; h.dmg = Math.round(h.dmg * 1.8); e.dazzleUntil = 0; e.stunUntil = cb.g + 1000;
+      cbImpact('judgement', e.x, e.y + 2); n.push('JUDGEMENT +80% · stun 1 s');
+    } else if (has(h.m, 'Dazzle')) { e.dazzleUntil = cb.g + 3000; n.push('Dazzled'); }
+    if (has(h.m, 'taunt')) { e.tauntTo = cb.hero; e.tauntUntil = cb.g + 3000; }
   },
-  heavy(h, d, n) {
-    const c = has(h.m, '3 Chill') ? 3 : has(h.m, '2 Chill') ? 2 : 0;
+  heavy(h, e, n) {
+    const c = has(h.m, '3 Chill') ? 3 : has(h.m, '2 Chill') ? 2 : has(h.m, '1 Chill') ? 1 : 0;
     if (c) {
-      const freeze = d.chill > 0 && (has(h.m, 'Chilled: Freeze') || h.primedFreeze) || d.chill + c >= 5;
-      if (freeze) { d.frozenUntil = cb.g + 1500; d.freezeAt = cb.g; d.chill = 0; h.tier = 'crushing'; n.push('FROZEN'); }
-      else { d.chill += c; n.push(`Chill ${d.chill}`); }
-    }
-    if ((h.m.knockback_tiles || 0) >= 1) {                   // thrown into the wall behind it
-      cbAt(cb.g + 90, () => {
-        cb.fx.push({ name: 'crash', x: CB.WALL - 6, y: d.y - 16, g0: cb.g });
-        cbHit({ what: 'Crash', tier: 'crushing', dmg: Math.round(h.dmg * 0.6), el: h.el, m: {}, note: 'into the wall · stun 0.5 s' });
-      });
+      const freeze = e.chill > 0 && has(h.m, 'Chilled: Freeze') || e.chill + c >= 5;
+      if (freeze) { cbFreeze(e, 1500); h.tier = 'crushing'; n.push('FROZEN'); }
+      else { e.chill += c; n.push(`Chill ${e.chill}`); }
     }
   },
-  daggers(h, d, n) {
-    const rending = d.rend > 0;
-    if ((h.m.finisher || h.full) && d.rend >= 5) {
-      h.tier = 'crushing'; h.dmg = Math.round(h.dmg + d.rend * 30 * 1.5); d.rend = 0;
-      cb.fx.push({ name: 'bloodlet', x: d.x, y: d.y - 16, g0: cb.g }); n.push('BLOODLET: every Rend at once +50%');
+  daggers(h, e, n) {
+    const behind = h.src && (e.face[0] * (h.src[0] - e.x) + e.face[1] * (h.src[1] - e.y)) < -0.3 * Math.hypot(h.src[0] - e.x, h.src[1] - e.y);
+    if ((h.finisher || h.full) && e.rend >= 5) {
+      h.tier = 'crushing'; h.dmg = Math.round(h.dmg + e.rend * 30 * 1.5); e.rend = 0;
+      cbImpact('bloodlet', e.x, e.y - 16); n.push('BLOODLET: every Rend at once +50%');
     }
-    if (has(h.m, '2 Rend')) { d.rend = Math.min(9, d.rend + 2); n.push(`Rend ${d.rend}`); }
-    if (h.full && !h.crit && (d.marked || rending)) { h.dmg *= 2; n.push('CRIT'); }   // crits don't stack
+    const r = has(h.m, '2 Rend') ? 2 : has(h.m, '1 Rend') ? 1 : 0;
+    if (r) { e.rend = Math.min(9, e.rend + r); n.push(`Rend ${e.rend}`); }
+    if (behind && !h.crit) { h.dmg *= 2; n.push('CRIT (behind)'); }
   },
-  bow(h, d, n) {
-    if ((h.m.name === 'Starshot' || h.m.name === 'Comet Draw') && d.marked) {
-      h.tier = 'crushing'; h.dmg = Math.round(h.dmg * 1.6); d.marked = false;
-      cb.fx.push({ name: 'starburst', x: d.x, y: d.y - 16, g0: cb.g }); n.push('STARBURST +60% · 3 shards');
-      if (h.m.name === 'Comet Draw') { h.dmg *= 2; n.push('CRIT'); }
-    } else if (has(h.m, 'Mark')) { d.marked = true; n.push('Marked'); }
+  bow(h, e, n) {
+    if ((h.what === 'Starshot' || h.what === 'Comet Draw') && e.marked) {
+      h.tier = 'crushing'; h.dmg = Math.round(h.dmg * 1.6); e.marked = false;
+      cbImpact('starburst', e.x, e.y - 16); n.push('STARBURST +60% · 3 shards');
+      cbAt(cb.g + 120, () => { for (const o of alive().filter(o => o !== e && dist(o, e) < T(3)).slice(0, 3))
+        cbHit(o, { what: 'Star shard', dmg: 60, tier: 'light', el: 'star', src: [e.x, e.y] }); });
+    } else if (has(h.m, 'Mark')) { e.marked = true; n.push('Marked'); }
+    if (!h.crit && (h.pierceIdx > 0 || (e.marked && h.what !== 'Starshot'))) { h.dmg *= 2; n.push(h.pierceIdx > 0 ? 'CRIT (through the line)' : 'CRIT (Marked)'); }
   },
-  crossbow(h, d, n) {
-    if ((h.m.finisher || h.full) && d.burn >= 8) {
-      h.tier = 'crushing'; h.dmg += 200; d.burn = 0;
-      cb.fx.push({ name: 'overheat', x: d.x, y: d.y - 14, g0: cb.g }); n.push('OVERHEAT 200% · Burn spreads');
-    } else if (has(h.m, '2 Burn')) { d.burn += 2; n.push(`Burn ${d.burn}`); }
+  crossbow(h, e, n) {
+    if ((h.finisher || h.full) && e.burn >= 8) {
+      h.tier = 'crushing'; h.dmg += 200; e.burn = 0;
+      cbImpact('overheat', e.x, e.y - 14); n.push('OVERHEAT 200% · Burn spreads');
+      for (const o of alive()) if (o !== e && dist(o, e) < T(1.5)) { o.burn += 3; }
+    } else if (has(h.m, '2 Burn')) { e.burn += 2; n.push(`Burn ${e.burn}`); }
   },
 };
-function cbHit(h) {
-  const d = cb.dummy, T = cbTiers(), M = cbMoves(), notes = [];
+// one hit on one enemy. h: { what, dmg (in % of a weapon hit), tier, el, m (for `applies`), src [x, y], kb (tiles),
+// crash (a knockback that can Crash), finisher, full, crit, gauge, pierceIdx, quiet (no log), echo }
+function cbHit(e, h) {
+  if (!e || e.dead) return;
+  const T0 = cbTiers(), M = cbMoves(), notes = [];
+  h = { ...h };
   h.el = h.el || CB_EL[cbStance()];
+  h.dmg = Math.round(h.dmg);
   if (h.note) notes.push(h.note);
-  if (h.crit) { h.dmg *= 2; notes.push('CRIT (Primed)'); }
-  REACT[cbStance()](h, d, notes);
-  if (h.gauge && cb.gauge < 3) { cb.gauge++; notes.push(`${M.gauge.name} ${cb.gauge}/3${cb.gauge === 3 ? ': next Art Surges' : ''}`); }
-  const t = T[h.tier];
-  d.flashUntil = cb.g + t.flash_frames * 50;
-  d.kb = { g0: cb.g, px: t.knockback_px };
-  d.hits.push(cb.g);
-  if (t.hitstop_ms) cb.stopUntil = cb.real + t.hitstop_ms;
-  if (t.shake_px) cb.shake = { from: cb.real, ms: t.shake_ms, amp: t.shake_px };
-  if (t.screen_tint) cb.tint = { until: cb.real + 50, colour: ELEMENT[h.el] };
-  cb.nums.push({ v: h.dmg, x: d.x + (Math.random() * 8 - 4), y: d.y - 34, g0: cb.g, el: h.el, big: t.number_scale > 1.1 });
-  cbLog(`${h.what.padEnd(15)} ${h.tier.padEnd(8)} ${String(h.dmg).padStart(3)}${notes.length ? '  · ' + notes.join(' · ') : ''}`);
-}
-// ---- doing one move (combo hit, half or full charge) on its release frame
-function cbDo(m, opt = {}) {
-  const el = m.name === 'Spray' || m.name === 'Breaking Spout' ? 'tide' : m.name === 'Deep Lance' ? 'frost' : CB_EL[cbStance()];
-  const base = { what: m.name, tier: opt.tier || m.tier, dmg: Math.round(m.damage * 100), el, m, gauge: !!m.gauge, full: !!opt.full,
-    crit: opt.crit, primedFreeze: opt.freeze };
-  const d = cb.dummy, h = cb.hero;
-  cbSettle();
-  if (m.kind !== 'shot' && cbMelee() && Math.abs(h.x - cbHome()) > 4 && !h.slide) {   // a melee move steps in first
-    cbSlide(cbHome(), 100); cbAt(cb.g + 100, () => cbDo(m, opt)); return;
+  if (h.crit) { h.dmg *= 2; notes.push('CRIT (counter)'); }
+  if (cb.g < e.statueUntil) {                        // Avalanche statues shatter, and break their neighbours
+    e.statueUntil = 0; e.frozenUntil = 0; h.tier = 'crushing'; h.dmg += 150;
+    cbImpact('icebreak', e.x, e.y - 14); notes.push('SHATTER');
+    cbAt(cb.g + 90, () => { for (const o of alive()) if (o !== e && dist(o, e) < 34) cbHit(o, { what: 'Shatter', dmg: 150, tier: 'heavy', el: 'frost', src: [e.x, e.y] }); });
   }
+  if (cb.g < e.pinnedUntil && !h.crit) { h.dmg *= 2; notes.push('CRIT (pinned: Crash)'); }
+  REACT[cbStance()](h, e, notes);
+  if (h.gauge && cb.gauge < 3) { cb.gauge++; notes.push(`${M.gauge.name} ${cb.gauge}/3${cb.gauge === 3 ? ': next Art Surges' : ''}`); }
+  const t = T0[h.tier] || T0.light;
+  e.flashUntil = cb.g + t.flash_frames * 50;
+  const src = h.src || [cb.hero.x, cb.hero.y];
+  const ang = Math.atan2(e.y - src[1], e.x - src[0]) * 180 / Math.PI;
+  e.hitDir = dirOf(ang); e.hits.push(cb.g);
+  const px = (h.kb ? T(h.kb) : 0) + t.knockback_px;
+  const frozen = cb.g < e.frozenUntil || cb.g < e.pinnedUntil;
+  if (px > 1 && !e.big && !frozen && !e.carried) { const [ux, uy] = uv(ang); e.kb = { vx: ux * px * 6, vy: uy * px * 6, until: cb.g + 170, crash: h.crash || (cbStance() === 'heavy' && px >= 16), from: h }; }
+  if (h.stun) e.stunUntil = Math.max(e.stunUntil, cb.g + h.stun);
+  if (t.hitstop_ms) cb.stopUntil = Math.max(cb.stopUntil, cb.real + t.hitstop_ms);
+  if (t.shake_px) cb.shake = { from: cb.real, ms: t.shake_ms, amp: t.shake_px };
+  if (t.screen_tint) cb.tint = { until: cb.real + 50, colour: ELEMENT[h.el] || '#ffffff' };
+  e.hp -= h.dmg;
+  const [bx, by] = body(e);
+  cb.nums.push({ v: h.dmg, x: bx + (Math.random() * 8 - 4), y: by - 20, g0: cb.g, el: h.el, big: t.number_scale > 1.1 });
+  if (!h.quiet) cbLog(`${h.what.padEnd(15)} ${h.tier.padEnd(8)} ${String(h.dmg).padStart(4)}${notes.length ? '  · ' + notes.join(' · ') : ''}`);
+  if (cb.redFox && cb.g < cb.redFox.until && h.basic && !h.echo) {      // the shadow fox repeats it
+    for (let k = 0; k < cb.redFox.clones; k++) cbAt(cb.g + 110 + k * 70, () => { if (!e.dead) { cbImpact('shadow-hit', e.x, e.y - 14); cbHit(e, { ...h, what: 'Red Fox echo', dmg: h.dmg * 0.6, crit: false, gauge: 0, echo: true, quiet: true }); } });
+  }
+  if (e.hp <= 0) cbKill(e, h);
+}
+function cbKill(e, h) {
+  e.dead = true; e.diedAt = cb.g; e.swing = null; e.carried = null;
+  cbLog(`  ✕ ${e.big ? 'big dummy' : 'dummy'} down`);
+  cb.killsSince = (cb.killsSince || 0) + 1;
+  if (cb.redFox && cb.g < cb.redFox.until) { cb.redFox.until += 1000; if (cb.redFox.fx) cb.redFox.fx.until = cb.redFox.until; }
+  if (e.venom > 0) {                                 // Venom Bloom contagion
+    cbEffect('venom-cloud', e.x, e.y, { ground: true, loop: true, until: cb.g + 1800, fps: 10 });
+    cbAt(cb.g + 150, () => { for (const o of alive()) if (dist(o, e) < 30) { o.venom += 3; cbHit(o, { what: 'Contagion', dmg: 60, tier: 'light', el: 'venom', src: [e.x, e.y] }); } });
+  }
+  if (cb.onKill) cb.onKill(e);
+  cbAt(cb.g + 2600, () => {                          // a new dummy walks in from the top
+    Object.assign(e, cbEnemy(e.id), { x: 30 + Math.random() * 180, y: CB.TOP + 24, nextSwing: cb.g + 2000 });
+  });
+}
+function cbCrash(e, other, h) {
+  e.kb = null;
+  cbImpact('crash', e.x, e.y - 14);
+  const dmg = Math.round(((h && h.dmg) || 100) * 0.6);
+  const crit = cbStance() === 'heavy';
+  cbHit(e, { what: 'Crash', dmg: crit ? dmg * 2 : dmg, tier: 'crushing', el: CB_EL[cbStance()], stun: 500,
+    note: other ? `into another enemy${crit ? ' · CRIT' : ''}` : `into the wall${crit ? ' · CRIT' : ''}` });
+  if (other && !other.dead) cbHit(other, { what: 'Crash', dmg, tier: 'heavy', stun: 500, src: [e.x, e.y], quiet: true });
+}
+
+// ---- projectiles: fly from (x, y) along deg; hit enemies (and the Arts' objects) on the way
+function cbShot(o) {
+  const p = PROJ.projectiles[o.name];
+  const s = { pierce: false, range: T(7), hits: new Set(), t0: cb.g, ...o, x0: o.x, y0: o.y, travelled: 0,
+    v: (o.speed || p.speed) * 16 / 1000, idx: 0 };
+  cb.shots.push(s); return s;
+}
+function cbShotStep(s, dt) {
+  const [ux, uy] = uv(s.deg);
+  let left = s.v * dt;
+  while (left > 0 && !s.done) {
+    const d = Math.min(3, left); left -= d;
+    s.x += ux * d; s.y += uy * d; s.travelled += d;
+    if (s.carry) for (const e of s.carry) { e.x = s.x - ux * 6; e.y = s.y + 16 - uy * 6; }
+    if (s.travelled >= s.range) { s.done = true; if (s.onEnd) s.onEnd(s, false); break; }
+    if (!s.ghost && blocked(s.x, s.y + 16, 0)) { s.done = true; if (s.onEnd) s.onEnd(s, true); else cbImpact('arrow-hit', s.x, s.y); break; }
+    for (const ob of cb.objs) if (ob.struck && !s.hits.has(ob) && Math.hypot(ob.x - s.x, ob.y - 14 - s.y) < 10) { s.hits.add(ob); ob.struck(); }
+    if (!s.onHit) continue;                          // a shot that only lands where it is aimed flies over bodies
+    for (const e of alive()) {
+      if (s.hits.has(e) || s.carry && s.carry.includes(e)) continue;
+      const [bx, by] = body(e);
+      if (Math.hypot(bx - s.x, by - s.y) < (s.radius || 11)) {
+        s.hits.add(e);
+        if (s.onHit) s.onHit(e, s, s.idx++);
+        if (s.pierce === false || (typeof s.pierce === 'number' && s.idx > s.pierce)) { s.done = true; break; }
+      }
+    }
+  }
+}
+
+// ---- one move (combo hit, half or full charge) on its release frame
+function cbDo(m, opt = {}) {
+  const h = cb.hero, st = cbStance();
+  const el = m.name === 'Spray' || m.name === 'Breaking Spout' ? 'tide' : m.name === 'Deep Lance' ? 'frost' : CB_EL[st];
+  const base = { what: m.name, tier: opt.tier || m.tier, dmg: m.damage * 100, el, m, gauge: !!m.gauge, full: !!opt.full,
+    finisher: !!m.finisher, crit: opt.crit, basic: true, kb: m.knockback_tiles || 0, stun: m.stun_ms };
+  cbSettle();
   if (m.kind === 'shot') {
-    const range = m.range_tiles || (m.pierce === true ? 12 : 7);
-    const fan = m.fan || [0], ps = m.projectiles || [];   // one shot per fan angle (or per projectile)
-    for (let k = 0; k < Math.max(fan.length, ps.length); k++) {
-      const p = ps[k] || ps[0], off = fan[k] || 0;
-      const go = () => cbShoot(p, off, off ? null : { ...base }, range, m.impact);
-      if (m.gap_ms && k) cbAt(cb.g + m.gap_ms * k, go); else go();
-    }
-    if (m.leave) {                                     // Firebrand: a line of fire along its path
-      const [x0] = cbSpawn();
-      for (let x = x0 + 12; x <= x0 + 96; x += 32) cb.grounds.push({ name: m.leave, x, y: h.y, g0: cb.g, until: cb.g + m.leave_ms, burns: true, fps: 12 });
-    }
-    if (opt.twice) cbAt(cb.g + 160, () => cbShoot(m.projectiles[0], 0, { ...base, what: m.name + ' ×2' }, range, m.impact));
-  } else if (m.kind === 'melee') {
-    const hits = m.hits || 1;
-    for (let k = 0; k < hits; k++) cbAt(cb.g + k * 70, () => {
-      if (Math.abs(d.x - h.x) > m.reach_tiles * 16 + 8) { cbLog(`${m.name}: out of reach`); return; }
-      cb.fx.push({ name: m.impact_on_target, x: d.x, y: d.y - 16, g0: cb.g });
-      cbHit({ ...base, what: hits > 1 ? `${m.name} ${k + 1}` : m.name });
+    const tgt = cbAim(m.range_tiles || 7);
+    const range = T(m.range_tiles || (m.pierce ? 12 : 7));
+    (m.fan || [0]).forEach((off, k) => {
+      const [hx, hy] = cbHand();
+      cbShot({ name: (m.projectiles || ['arrow'])[k] || m.projectiles[0], x: hx, y: hy, deg: cbShotDeg(hx, hy, m.range_tiles || 7) + off, range,
+        pierce: m.pierce ? true : false,
+        onHit: (e, s, idx) => {
+          cbImpact(m.impact || PROJ.projectiles[s.name].impact, s.x, s.y);
+          if (m.area_tiles) for (const o of alive()) if (o !== e && dist(o, e) <= T(m.area_tiles)) cbHit(o, { ...base, what: m.name + ' blast', gauge: false, src: [e.x, e.y], quiet: true });
+          cbHit(e, { ...base, src: [h.x, h.y], pierceIdx: idx, gauge: base.gauge && idx === 0 });
+        } });
     });
+    if (m.leave) {                                   // Firebrand: a line of fire along its path
+      const [hx] = cbHand(), [ux, uy] = uv(h.aim);
+      for (let d = 14; d <= range; d += 24) {
+        const x = h.x + ux * d, y = h.y + uy * d;
+        if (!blocked(x, y)) cb.objs.push(cbFireLine(x, y, m.leave_ms));
+      }
+    }
+    if (opt.twice) cbAt(cb.g + 160, () => cbDo(m, { ...opt, twice: false }));
+    void tgt;
+  } else if (m.kind === 'melee') {
+    cbAim(3);
+    const reach = T(m.reach_tiles) + 8, arc = m.arc_deg;
+    if (m.effect) cbEffect(m.effect, h.x, h.y, { follow: true, fps: 24, to: 5 });
+    let n = 0;
+    for (const e of alive()) {
+      const d = dist(h, e);
+      if (d <= reach && (arc >= 360 || Math.abs(angDiff(angTo(h, e), h.aim)) <= arc / 2 + 10)) {
+        cbImpact(m.impact_on_target, e.x, e.y - 14);
+        cbHit(e, { ...base, src: [h.x, h.y], gauge: base.gauge && n === 0 }); n++;
+      }
+    }
+    for (const o of cb.objs) if (o.struck && dist(h, o) <= reach) o.struck();
+    if (!n && !opt.quiet) cbLog(`${m.name.padEnd(15)} (nothing in reach)`);
   } else if (m.kind === 'ground') {
-    let x = d.x;
-    if (m.leap_tiles) { x = Math.min(h.x + m.leap_tiles * 16, d.x - 14); cbSlide(x, 160); }
-    else if (!m.under_target) x = h.x + (m.ahead_tiles || 1.5) * 16;
+    const tgt = m.under_target ? cbAim(7) : cbAim(3);
+    let x, y;
+    const [ux, uy] = uv(h.aim);
+    if (m.leap_tiles) {
+      const d = tgt ? Math.max(0, Math.min(T(m.leap_tiles), dist(h, tgt) - 14)) : T(m.leap_tiles);
+      cbSlide(h.x + ux * d, h.y + uy * d, 160);
+    }
     const go = () => {
-      cb.fx.push({ name: m.impact_on_target, x, y: d.y + 2, g0: cb.g });
-      if (Math.abs(d.x - x) <= (m.area_tiles || 1) * 16 + 6) cbAt(cb.g + 90, () => cbHit(base));
-      else cbLog(`${m.name}: missed`);
+      if (m.leap_tiles) { x = h.x; y = h.y; } else if (tgt && m.under_target) { x = tgt.x; y = tgt.y; } else { x = h.x + ux * T(m.ahead_tiles || 1.5); y = h.y + uy * T(m.ahead_tiles || 1.5); }
+      cbImpact(m.impact_on_target, x, y - 10);
+      let n = 0;
+      for (const e of alive()) if (Math.hypot(e.x - x, e.y - y) <= T(m.area_tiles || 1) + 6) { cbHit(e, { ...base, src: [x, y], gauge: base.gauge && n === 0 }); n++; }
+      for (const o of cb.objs) if (o.struck && Math.hypot(o.x - x, o.y - y) <= T(m.area_tiles || 1) + 6) o.struck();
+      if (!n) cbLog(`${m.name.padEnd(15)} (nothing there)`);
     };
     if (m.leap_tiles) cbAt(cb.g + 160, go); else go();
-  } else if (m.kind === 'dash') {
-    const to = h.x + m.tiles * 16, ms = 60 * m.tiles;
-    cbSlide(to, ms);
-    (m.projectiles || []).forEach(p => cb.shots.push({ name: p, x0: h.x + 8, y0: h.y - 18, deg: 0, t0: cb.g, dist: m.tiles * 16 + 16 }));
-    if (m.trail) cb.grounds.push({ name: m.trail, x: h.x, y: h.y, g0: cb.g, until: cb.g + ms + 60, fps: 12, follow: true });
-    if (!(d.x > h.x && d.x <= to + 8)) cbLog(`${m.name}: missed`);
-    else cbAt(cb.g + ms * (d.x - h.x) / (to - h.x), () => {
-      cb.fx.push({ name: m.impact_on_target, x: d.x, y: d.y - 16, g0: cb.g }); cbHit(base);
-    });
-    cbAt(cb.g + ms + 350, () => cbSlide(cbHome(), 200));
-  }
+  } else if (m.kind === 'dash') cbDash(m, base);
 }
+// a dash along the aim: hits what he passes; `through` ends past the first enemy, `carry` takes them along
+function cbDash(m, base) {
+  const h = cb.hero, tgt = cbAim(m.tiles + 1.5);
+  let len = T(m.tiles);
+  if (m.through && tgt) len = Math.max(len, dist(h, tgt) + 18);
+  const [ux, uy] = uv(h.aim), a = { x: h.x, y: h.y }, b = { x: h.x + ux * len, y: h.y + uy * len };
+  const ms = 30 + len * 3;
+  const hit = new Set(), carried = [];
+  if (m.leave) cbImpact(m.leave, h.x, h.y - 6);
+  if (m.trail && VFX['fox-dash']) cbVfx('fox-dash', h.x, h.y, { dir: dir8(h.aim) });
+  else if (m.trail) cbEffect(m.trail, h.x, h.y, { follow: true, loop: true, until: cb.g + ms + 40, row: Math.round(((h.aim % 360) + 360) % 360 / 22.5) % 16, ground: true });
+  h.inv = Math.max(h.inv, cb.g + ms);
+  cbSlide(b.x, b.y, ms, { ease: false, onEnd: () => {
+    for (const e of carried) { e.carried = null; if (!e.dead) { e.kb = { vx: ux * 90, vy: uy * 90, until: cb.g + 170, crash: true, from: base }; } }
+  } });
+  cb.dashTick = () => {                              // checked every frame while he slides
+    for (const e of alive()) {
+      if (hit.has(e)) continue;
+      const [d] = segDist(e, a, { x: h.x, y: h.y });
+      if (d < 13) {
+        hit.add(e);
+        cbImpact(m.impact_on_target, e.x, e.y - 14);
+        cbHit(e, { ...base, src: [h.x - ux * 8, h.y - uy * 8], kb: 0, gauge: base.gauge && hit.size === 1 });
+        if (m.carry && !e.big && !e.dead) { e.carried = { ux, uy, n: carried.length }; carried.push(e); }
+      }
+    }
+    for (const o of cb.objs) if (o.struck && Math.hypot(o.x - h.x, o.y - h.y) < 14) o.struck();
+    for (const e of carried) {                       // what he carries Crashes into walls and other enemies
+      if (e.dead || !e.carried) continue;
+      const nx = h.x + ux * (14 + 6 * e.carried.n), ny = h.y + uy * (14 + 6 * e.carried.n);
+      const other = alive().find(o => o !== e && !carried.includes(o) && Math.hypot(o.x - nx, o.y - ny) < 12);
+      if (blocked(nx, ny, 2) || other) { e.carried = null; cbCrash(e, other, base); }
+      else { e.x = nx; e.y = ny; }
+    }
+  };
+  return ms;
+}
+
 // ---- the three verbs
 function cbTap() {
-  if (cb.g < cb.hero.busyUntil) { cbAt(cb.hero.busyUntil, cbTap); return; }
-  const M = cbMoves(), h = cb.hero;
+  const h = cb.hero, M = cbMoves();
+  if (h.mode === 'titan') { cbTitanPunch(); return; }
+  if (h.mode === 'blizzard') return;
+  if (cb.g < h.busyUntil) { if (!cb.queued) { cb.queued = true; cbAt(h.busyUntil, () => { cb.queued = false; cbTap(); }); } return; }
+  if (cb.counter) { cb.counter = false; cbCounter(); return; }
   if (cb.g > cb.comboUntil) cb.combo = 0;
   const k = cb.combo; cb.combo = (k + 1) % 3;
-  const m = M.combo[k];
-  // melee: he steps in to reach the dummy first
-  let lead = 0;
-  if (m.kind === 'melee' && Math.abs(cb.dummy.x - h.x) > m.reach_tiles * 16 + 8) { cbSlide(cbHome(), 100); lead = 100; }
-  if (!m.finisher) {                                // hits 1 and 2: the attack from frame 1, quick
-    cbAt(cb.g + lead, () => cbPlay(m.action, m.from_frame, 7, m.ms));
-    const rel = cb.g + lead + 3 * m.ms;
-    h.busyUntil = rel + 60; cb.comboUntil = rel + M.combo_window_ms;
-    cbAt(rel, () => cbDo(m));
-  } else {                                          // the finisher: the whole action
-    const primed = cb.primed; cb.primed = false;
-    const fast = primed && cbStance() === 'staff';
-    cbAt(cb.g + lead, () => cbPlay(m.action, fast ? 3 : m.from_frame, 7, m.ms));
-    const rel = cb.g + lead + (fast ? m.ms : 4 * m.ms);
-    h.busyUntil = rel + 60; cb.comboUntil = -1;
-    const st = cbStance();
-    cbAt(rel, () => cbDo(m, { tier: primed && st === 'knight' ? 'crushing' : null, crit: primed && st === 'daggers',
-      freeze: primed && st === 'heavy', twice: primed && st === 'crossbow' }));
-  }
+  let m = M.combo[k];
+  if (m.crowd && alive().filter(e => dist(h, e) <= T(m.crowd.reach_tiles) + 8).length >= m.crowd.min_enemies) m = { ...m, ...m.crowd };
+  const pre = (m.finisher ? 4 : 3) * m.ms;
+  if (m.kind !== 'shot') cbAim(m.kind === 'dash' ? m.tiles + 1.5 : 3); else cbAim(m.range_tiles || 7);
+  cbPlay(m.action, m.from_frame, 7, m.ms);
+  const rel = cb.g + pre;
+  h.busyUntil = rel + 40;
+  cb.comboUntil = m.finisher ? -1 : rel + M.combo_window_ms;
+  cbAt(rel, () => cbDo(m));
 }
-const cbInstant = () => cb.primed && (cbStance() === 'staff' || cbStance() === 'bow');
+function cbCounter() {                               // after a Perfect Step: at once, and it crits
+  const M = cbMoves(), st = cbStance(), h = cb.hero;
+  const m = st === 'staff' || st === 'bow' ? M.charge.full : M.combo[2];
+  cbLog(`COUNTER         ${m.name}`);
+  cbPlay(m.action || 'attack', 3, 7, 50); h.busyUntil = cb.g + 120; cb.combo = 0; cb.comboUntil = -1;
+  cbDo(m, { crit: true, full: m === M.charge.full });
+}
 function cbDown() {
   if (cb.down) return;
   cb.down = { g: cb.g }; cb.fullShown = false;
   const start = () => {
-    if (!cb.down) return;
+    if (!cb.down || cb.charging) return;
     if (cb.g < cb.hero.busyUntil) { cbAt(cb.hero.busyUntil, start); return; }
-    cb.charging = { t0: cb.g, from: cbInstant() ? cb.g - 900 : cb.down.g }; cb.hero.seq = null;
+    cb.charging = { t0: cb.g, from: cb.down.g }; cb.hero.seq = null;
   };
-  if (cbInstant()) start(); else cbAt(cb.g + 300, start);
+  cbAt(cb.g + cbFlow().tap_or_hold_ms, start);
 }
 function cbUp() {
   if (!cb.down) return;
-  cb.down = null;
-  if (!cb.charging) { cbTap(); return; }
-  const C = cbMoves().charge, held = cb.g - cb.charging.from;
+  const held = cb.g - cb.down.g; cb.down = null;
+  const h = cb.hero, C = cbMoves().charge;
+  if (!cb.charging || held < C.half.at_ms) { cb.charging = null; cbTap(); return; }
   cb.charging = null;
-  cbPlay(C.action, C.release_frame, 7, 90);
-  cb.hero.busyUntil = cb.g + 90; cb.comboUntil = -1;
-  if (held >= C.full.at_ms) {
-    const st = cbStance(), primed = cb.primed && st === 'daggers';
-    if (cbInstant() || primed) cb.primed = false;
-    cbDo(C.full, { full: true, crit: primed });
-  } else cbDo(C.half);
+  if (h.mode === 'titan') { cbTitanBreath(); return; }
+  cbPlay(C.action, C.release_frame, 7, 70);
+  h.busyUntil = cb.g + 120; cb.comboUntil = -1; cb.combo = 0;
+  if (held >= C.full.at_ms) cbDo(C.full, { full: true }); else cbDo(C.half);
 }
 function cbStep() {
-  const S = cbMoves().step;
+  const h = cb.hero, M = cbMoves(), S = M.step, st = cbStance();
+  if (h.mode === 'titan') { cbTitanHop(); return; }
   if (cb.steps <= 0) { cbLog(`${S.name}: no charges`); return; }
   cb.steps--; cbAt(cb.g + S.recharge_ms, () => { cb.steps = Math.min(S.charges, cb.steps + 1); });
-  const h = cb.hero, from = h.x, home = cbHome(), to = from >= home - 4 ? from - S.tiles * 16 : home;
-  h.seq = null; cb.charging = null; cb.down = null; h.busyUntil = cb.g;
-  h.slide = { g0: cb.g, from, to, ms: S.ms };
-  if (S.name === 'Tide Step' || S.name === 'Shadow Step') h.hidden = { from: cb.g, to: cb.g + 170 };
-  const lift = n => ({ 'shadow-step': 14, 'smoke-hop': 14 })[n] || 0;   // clouds sit on his middle, dust at his feet
-  if (S.leave) cb.fx.push({ name: S.leave, x: from, y: h.y - lift(S.leave), g0: cb.g });
-  if (S.arrive) cbAt(cb.g + 120, () => cb.fx.push({ name: S.arrive, x: to, y: h.y - lift(S.arrive), g0: cb.g }));
-  if (S.puddle) cb.grounds.push({ name: S.puddle, x: from, y: h.y, g0: cb.g, until: cb.g + S.puddle_ms, fps: 10 });
-  if (S.shot && to < from) cbAt(cb.g + 120, () => cbShoot(S.shot.projectiles[0], 0, { what: 'Backflip arrow', tier: 'light', dmg: 50, m: {} }, 9));
-  cb.lastStep = cb.g;
+  const mv = cb.move, moving = Math.hypot(mv[0], mv[1]) > 0.2;
+  const deg = S.backwards || !moving ? h.aim + 180 : Math.atan2(mv[1], mv[0]) * 180 / Math.PI;
+  const [ux, uy] = uv(deg), from = { x: h.x, y: h.y };
+  h.seq = null; cb.charging = null; cb.down = null; h.busyUntil = cb.g; cb.queued = false;
+  if (cb.combo > 0) cb.comboUntil = cb.g + S.ms + cbFlow().combo_carries_ms;     // the combo carries on
+  cb.lastStep = cb.g; cb.stepFrom = from; h.inv = Math.max(h.inv, cb.g + S.untouchable_ms);
+  if (st === 'staff' || st === 'daggers') h.hidden = { from: cb.g, to: cb.g + 170 };
+  const lift = n => ({ 'shadow-step': 14, 'smoke-hop': 14 })[n] || 0;
+  if (S.leave) cbImpact(S.leave, from.x, from.y - lift(S.leave));
+  cbSlide(from.x + ux * T(S.tiles), from.y + uy * T(S.tiles), S.ms, { onEnd: () => { if (S.arrive) cbImpact(S.arrive, h.x, h.y - lift(S.arrive)); } });
+  const A = S.attack || {};
+  if (st === 'knight' || st === 'heavy') {          // the shield edge / the shoulder hits what he passes
+    const hit = new Set();
+    cb.dashTick = () => {
+      for (const e of alive()) if (!hit.has(e) && segDist(e, from, h)[0] < A.width_px) {
+        hit.add(e);
+        if (st === 'heavy') { const [px, py] = uv(deg + 90), sgn = (e.x - h.x) * px + (e.y - h.y) * py >= 0 ? 1 : -1;
+          e.kb = { vx: px * sgn * 70, vy: py * sgn * 70, until: cb.g + 170, crash: true, from: { dmg: 50 } }; }
+        cbImpact(st === 'knight' ? 'light-hit' : 'smash-hit', e.x, e.y - 14);
+        cbHit(e, { what: S.name, dmg: A.damage * 100, tier: 'light', m: { applies: A.applies }, src: [h.x, h.y], kb: 0 });
+      }
+    };
+  } else if (st === 'daggers') {
+    cbAt(cb.g + 60, () => { for (const e of alive()) if (dist(e, from) < A.radius_px) cbHit(e, { what: 'Shadow puff', dmg: A.damage * 100, tier: 'light', m: { applies: A.applies }, src: [from.x, from.y] }); });
+  } else if (st === 'bow') {
+    cbAt(cb.g + 120, () => { const e = cbAim(8); const [hx, hy] = cbHand();
+      cbShot({ name: 'arrow', x: hx, y: hy, deg: cbShotDeg(hx, hy, 8), range: T(8), onHit: (e2, s) => { cbImpact('arrow-hit', s.x, s.y); cbHit(e2, { what: 'Backflip arrow', dmg: A.damage * 100, tier: 'light', src: [h.x, h.y] }); } }); void e; });
+  } else if (st === 'staff') {
+    cb.objs.push(cbPuddle(from.x, from.y, A.puddle_ms));
+  } else if (st === 'crossbow') {
+    const mine = cbMine(from.x, from.y, A); cb.objs.push(mine); cb.lastMine = mine;
+    cb.mines.push(mine); while (cb.mines.filter(q => !q.done).length > A.max) { const q = cb.mines.find(q => !q.done); q.done = true; }
+  }
 }
-function cbSwing() {                               // the dummy winds up a hit on where Lio stands
-  const s = { x: cb.hero.x, y: cb.hero.y, g0: cb.g, hit: cb.g + 800 };
-  cb.swings.push(s);
-  cbAt(s.hit, () => {
-    const M = cbMoves(), S = M.step, away = Math.abs(cb.hero.x - s.x) > 14, since = cb.g - cb.lastStep;
-    if (since <= S.untouchable_ms) {
-      if (since <= S.perfect_window_ms) {
-        cb.slowUntil = cb.real + 400; cb.primed = true;
-        cb.fx.push({ name: S.perfect_effect || 'light-hit', x: s.x, y: cb.hero.y - 16, g0: cb.g });
-        if (cb.gauge < 3) cb.gauge++;
-        cbLog(`PERFECT: ${S.perfect.padEnd(14)} slow-mo · Primed · ${M.gauge.name} ${cb.gauge}/3`);
-        if (S.perfect === 'Brace') { cb.primed = true; cbAt(cb.g + 120, () => { cbPlay(M.charge.action, M.charge.release_frame, 7, 90); cbSlide(cbHome(), 120); cbAt(cb.g + 130, () => cbDo(M.charge.half)); }); }
-        if (S.perfect_drop) cb.fx.push({ name: 'mine-blast', x: s.x + 16, y: s.y - 6, g0: cb.g + 300 });
-      } else cbLog(`${S.name.padEnd(15)}  dodged`);
-    } else if (away) cbLog('Swing            missed (moved away)');
-    else {
-      cb.hero.hurtAt = cb.g;
-      cb.nums.push({ v: 35, x: cb.hero.x, y: cb.hero.y - 34, g0: cb.g, el: 'hurt', big: false });
-      cbLog('Swing            hit Lio for 35');
+// the dummies wind up a hit on where Lio (or what taunted them) stands
+function cbSwingLands(e) {
+  const s = e.swing; e.swing = null;
+  e.nextSwing = cb.g + 1900 + Math.random() * 900;
+  if (e.dead) return;
+  if (s.bell && !s.bell.done) { s.bell.ring('struck'); return; }
+  const h = cb.hero, M = cbMoves(), S = M.step;
+  const near = Math.hypot(h.x - s.x, h.y - s.y) < 16;
+  const since = cb.g - cb.lastStep;
+  if (since <= S.untouchable_ms && cb.stepFrom && Math.hypot(s.x - cb.stepFrom.x, s.y - cb.stepFrom.y) < 22) {
+    if (since <= S.perfect_window_ms) cbPerfect(e, s);
+    else cbLog(`${S.name.padEnd(15)}  dodged`);
+  } else if (!near || cb.g < h.inv) { if (!near) return; cbLog('Swing            missed (untouchable)'); }
+  else {
+    h.hurtAt = cb.g;
+    cb.nums.push({ v: 35, x: h.x, y: h.y - 34, g0: cb.g, el: 'hurt', big: false });
+    cbLog('Swing            hit Lio for 35');
+  }
+}
+function cbPerfect(e, s) {
+  const M = cbMoves(), S = M.step, st = cbStance(), h = cb.hero;
+  cb.slowUntil = cb.real + 400;
+  cbImpact(S.perfect_effect || 'light-hit', s.x, h.y - 16);
+  if (cb.gauge < 3) cb.gauge++;
+  cbLog(`PERFECT: ${S.perfect.padEnd(14)} slow-mo · counter ready · ${M.gauge.name} ${cb.gauge}/3`);
+  cb.counter = true;
+  if (st === 'knight') e.stunUntil = cb.g + S.stagger_ms;
+  if (st === 'heavy') { cb.counter = false; cbAt(cb.g + 90, () => { cbPlay('cast', 4, 7, 60); cbDo(M.charge.half, { crit: true }); }); }
+  if (st === 'daggers') cbAt(cb.g + 80, () => {     // Ghost: he is behind the attacker
+    const [fx, fy] = e.face; const x = e.x - fx * 16, y = e.y - fy * 16;
+    if (!blocked(x, y, 4)) { cbImpact('shadow-step', h.x, h.y - 14); h.slide = null; h.x = x; h.y = y; h.aim = angTo(h, e); h.face = dirOf8(h.aim); cbImpact('shadow-step', x, y - 14); }
+  });
+  if (st === 'crossbow' && cb.lastMine && !cb.lastMine.done) cb.lastMine.blow();
+}
+
+// ---- things the moves and Arts leave on the field
+function cbPuddle(x, y, ms) {
+  const a = cbEffect('tide-puddle', x, y, { ground: true, loop: true, until: cb.g + ms, fps: 10 });
+  return { x, y, until: cb.g + ms, ground: true, update() {
+    for (const e of alive()) if (dist(e, this) < 18) { e.slowUntil = cb.g + 200; if (cb.g >= e.soakUntil) { e.soakUntil = cb.g + 4000; cbLog('  puddle        · Soaked'); } }
+  }, anim: a };
+}
+function cbFireLine(x, y, ms) {
+  cbEffect('fire-line', x, y, { ground: true, loop: true, until: cb.g + ms, fps: 12 });
+  return { x, y, until: cb.g + ms, ground: true, ticks: {}, update() {
+    for (const e of alive()) if (Math.abs(e.x - x) < 14 && Math.abs(e.y - y) < 10) {
+      const k = Math.floor(cb.g / 500); if (this.ticks[e.id] !== k) { this.ticks[e.id] = k; e.burn++; }
     }
+  } };
+}
+function cbMine(x, y, A) {
+  const g0 = cb.g;
+  const m = { x, y, ground: true, until: g0 + 20000, done: false, update() {
+    if (this.done) { this.until = 0; return; }
+    if (cb.g < g0 + A.arm_ms) return;
+    if (alive().some(e => dist(e, this) < 14)) this.blow();
+  }, blow() {
+    if (this.done) return; this.done = true; this.until = 0;
+    cbImpact('mine-blast', x, y - 8);
+    for (const e of alive()) if (dist(e, this) < 22) cbHit(e, { what: 'Mine', dmg: A.damage * 100, tier: 'heavy', m: { applies: A.applies }, src: [x, y] });
+  }, draw(ctx) { if (cb.g >= g0 + A.arm_ms) effectFrame(ctx, 'mine-armed', 'front', Math.floor(cb.g / 125) % 8, 0, x, y); else projFrame(ctx, 'clockwork-mine', 0, 0, x, y - 4); } };
+  return m;
+}
+
+// ---- the Arts
+function cbArt(i) {
+  const M = cbMoves(), a = M.arts[i], h = cb.hero;
+  if (!a) return;
+  if (cb.recast[a.id]) { const f = cb.recast[a.id]; delete cb.recast[a.id]; f(); return; }
+  const free = a.id === 'fox-step' && cb.g < cb.foxFreeUntil;
+  if (cb.g < (cb.cds[a.id] || 0) && !free) { cbLog(`${a.name}: ready in ${((cb.cds[a.id] - cb.g) / 1000).toFixed(1)} s`); return; }
+  if (h.mode === 'titan' && a.id !== 'forge-titan') { cbLog(`${a.name}: not from the mech`); return; }
+  const surged = cb.gauge >= 3;
+  if (surged) { cb.gauge = 0; cb.flash = { until: cb.real + cbFlow().surge_flash_ms }; }
+  cb.cds[a.id] = cb.g + a.cooldown_s * 1000 * cbCd();
+  h.seq = null; cb.charging = null; cb.down = null; cb.combo = 0; cb.comboUntil = -1;
+  cbAim(a.range_tiles || a.reach_tiles || 7);
+  const rel = 200;
+  cbPlay(a.action, 0, 7, 50); h.busyUntil = cb.g + rel + 60; h.rootUntil = cb.g + Math.min(rel, cbFlow().max_root_ms);
+  cbLog(`★ ${a.name}${surged ? ' (SURGED)' : ''}`);
+  if (a.slot === 'Affinity') {                       // the Art moment, and the mentor's spirit
+    cb.stopUntil = Math.max(cb.stopUntil, cb.real + cbFlow().art_moment_ms);
+    cb.moment = { until: cb.real + cbFlow().art_moment_ms, name: a.name };
+    const top = a.id === 'avalanche';
+    cb.spirits.push({ path: a.mentor, x: top ? CB.W / 2 : h.x - 14, y: top ? CB.TOP + 40 : h.y - 6, real0: cb.real, ms: 2200 });
+  }
+  cbAt(cb.g + rel, () => ART[a.id](a, surged));
+}
+const ART = {
+  // Knight
+  'chain-of-dawn'(a, s) {
+    const h = cb.hero;
+    for (const off of s ? [-22, 0, 22] : [0]) {
+      const [hx, hy] = cbHand();
+      cbShot({ name: 'dawn-hook', x: hx, y: hy, deg: cbShotDeg(hx, hy, a.range_tiles) + off, range: T(a.range_tiles), chain: true, onHit: (e, sh) => {
+        cbImpact('dawn-hit', e.x, e.y - 14);
+        cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', m: { applies: 'Dazzle, taunt' }, src: [e.x, e.y], kb: 0 });
+        if (e.big) {                                 // a big one pulls him to it
+          const [ux, uy] = uv(angTo(h, e)), d = Math.max(0, dist(h, e) - 18);
+          cbSlide(h.x + ux * d, h.y + uy * d, 160); cb.chainTo = { e, until: cb.g + 160 };
+          cbLog('  the big one pulls him in');
+        } else {
+          const [ux, uy] = uv(angTo(h, e));
+          e.yank = { g0: cb.g, ms: 170, fx: e.x, fy: e.y, tx: h.x + ux * 18, ty: h.y + uy * 18 };
+        }
+      } });
+    }
+  },
+  'dawn-shield'(a, s) {
+    const h = cb.hero, [hx, hy] = cbHand();
+    const sh = { x: hx, y: hy + 14, state: 'fly', hit: new Set(), n: 0, target: cbNearest(h, T(7)), until: cb.g + 20000 };
+    const speed = 13 * 16 / 1000;
+    const goHome = () => { if (sh.state !== 'home') { sh.state = 'home'; sh.homeHit = new Set(); delete cb.recast['dawn-shield']; } };
+    sh.update = (dt) => {
+      if (sh.state === 'fly') {
+        if (!sh.target || sh.target.dead) { const [ux, uy] = uv(h.aim); sh.x += ux * speed * dt; sh.y += uy * speed * dt; if (dist(sh, h) > T(5)) sh.hang(); return; }
+        const d = dist(sh, sh.target), k = Math.min(1, speed * dt / d);
+        sh.x += (sh.target.x - sh.x) * k; sh.y += (sh.target.y - sh.y) * k;
+        if (d < 8) {
+          const e = sh.target; sh.hit.add(e); sh.n++;
+          cbImpact('dawn-hit', e.x, e.y - 14);
+          cbHit(e, { what: a.name, dmg: a.damage * 100, tier: 'heavy', el: 'gold', m: { applies: 'Dazzle, taunt' }, src: [sh.x - 4, sh.y] });
+          sh.target = sh.n < a.bounces ? cbNearest(e, T(4), sh.hit) : null;
+          if (!sh.target) sh.hang();
+        }
+      } else if (sh.state === 'hang') {
+        if (s && cb.g >= (sh.sawAt || 0)) { sh.sawAt = cb.g + 300; for (const e of alive()) if (dist(e, sh) < 16) { cbImpact('slash-hit', e.x, e.y - 14); cbHit(e, { what: 'Shield saw', dmg: 40, tier: 'light', el: 'gold', src: [sh.x, sh.y], quiet: true }); } }
+        if (cb.g >= sh.hangUntil) goHome();
+      } else {
+        const d = dist(sh, h), k = Math.min(1, speed * 1.4 * dt / Math.max(d, 1));
+        sh.x += (h.x - sh.x) * k; sh.y += (h.y - sh.y) * k;
+        for (const e of alive()) if (!sh.homeHit.has(e) && dist(e, sh) < 12) { sh.homeHit.add(e); cbImpact('dawn-hit', e.x, e.y - 14); cbHit(e, { what: 'Dawn Shield home', dmg: a.return_damage * 100, tier: 'heavy', el: 'gold', src: [sh.x, sh.y] }); }
+        if (d < 6) sh.until = 0;
+      }
+    };
+    sh.hang = () => { sh.state = 'hang'; sh.hangUntil = cb.g + (s ? 4000 : a.auto_ms); cb.recast['dawn-shield'] = goHome; cbLog('  the shield hangs: Art II again calls it home'); };
+    sh.draw = ctx => projFrame(ctx, 'dawn-shield', 0, Math.floor(cb.g / 60) % 8, sh.x, sh.y - 14);
+    sh.sortY = () => sh.y;
+    cb.objs.push(sh);
+  },
+  'sanctuary-bell'(a, s) {
+    const h = cb.hero, tgt = cbNearest(h, T(5)), [ux, uy] = uv(h.aim);
+    let x = tgt ? tgt.x : h.x + ux * T(a.at_tiles), y = tgt ? tgt.y + 4 : h.y + uy * T(a.at_tiles);
+    x = Math.max(30, Math.min(CB.W - 30, x)); y = Math.max(CB.TOP + 40, Math.min(CB.H - 14, y));
+    const g0 = cb.g, ms = 1000 / 16;
+    const bell = { x, y, g0, until: g0 + a.lasts_s * 1000, ringG: -1e9, ringNext: g0 + 1000, bell: true };
+    bell.ring = why => {
+      bell.ringG = cb.g; cbVfx('bell-ring', x, y);
+      for (const e of alive()) if (dist(e, bell) < T(2)) cbHit(e, { what: 'Bell rings', dmg: a.ring_damage * 100, tier: 'light', el: 'gold', src: [x, y], quiet: why !== 'struck' });
+      if (s) cbLog('  the bell rings · Lio healed 3%'); else if (why === 'struck') cbLog('  the bell rings (struck)');
+    };
+    cbVfx('dawn-pillar', x, y, { delay: 2 * ms }); cbDim(1600, 0.4);
+    cbAt(g0 + 4 * ms, () => {
+      cb.shake = { from: cb.real, ms: 200, amp: 3 }; cbVfx('bell-ring', x, y);
+      for (const e of alive()) if (dist(e, bell) <= T(a.area_tiles)) { e.tauntTo = bell; e.tauntUntil = bell.until; cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', src: [x, y] }); }
+      cbLog('  every enemy within 3 tiles is taunted to the bell');
+    });
+    bell.update = () => { if (s && cb.g >= bell.ringNext) { bell.ringNext = cb.g + 1000; bell.ring('auto'); } };
+    bell.blocks = (px, py, e) => e && Math.hypot(px - x, py - y) < 12;
+    bell.struck = () => { if (cb.g - bell.ringG > 400) bell.ring('struck'); };
+    bell.draw = ctx => {
+      let f = Math.floor((cb.g - g0) / ms);
+      if (f > 9) { const r = Math.floor((cb.g - bell.ringG) / ms); f = r >= 0 && r < 6 ? 4 + r : 13; }
+      effectFrame(ctx, 'sanctuary-bell', 'front', f, 0, x, y);
+    };
+    bell.sortY = () => y;
+    cb.objs.push(bell);
+  },
+  'wickhaven-stand'(a, s) {
+    const h = cb.hero, aim = h.aim, [ux, uy] = uv(aim), [px, py] = uv(aim + 90);
+    const g0 = cb.g, march = T(a.march_tiles) * (s ? 2 : 1), marchMs = 900 * (s ? 2 : 1);
+    const w = { cx: h.x + ux * 22, cy: h.y + uy * 22, g0, until: g0 + a.hold_ms + marchMs + 200, off: 0, pushed: new Set() };
+    const half = (a.shields - 1) / 2 * 13;
+    cbDim(a.hold_ms + marchMs + 600, 0.45);
+    const rel = e => [(e.x - w.cx) * ux + (e.y - w.cy) * uy - w.off, (e.x - w.cx) * px + (e.y - w.cy) * py];
+    w.update = () => {
+      const k = Math.max(0, Math.min(1, (cb.g - g0 - a.hold_ms) / marchMs));
+      w.off = march * k;
+      for (const e of alive()) {
+        const [d, l] = rel(e);
+        if (Math.abs(l) > half + 8 || d < -8 || d > 12) continue;
+        const nx = e.x + ux * (12 - d), ny = e.y + uy * (12 - d);   // held in front of the wall, and pushed with it
+        if (blocked(nx, ny, 2)) { if (!w.pushed.has(e) && k > 0) { w.pushed.add(e); cbCrash(e, null, { dmg: a.damage * 100 }); } }
+        else { e.x = nx; e.y = ny; }
+      }
+      if (!w.smites && cb.g >= g0 + a.hold_ms + marchMs - 500) {   // pillars of light fall on the line as it arrives
+        w.smites = true;
+        for (let i = 0; i < a.shields; i += 2) cbVfx('dawn-smite', w.cx + ux * march + px * (i * 13 - half), w.cy + uy * march + py * (i * 13 - half), { delay: i * 15 });
+      }
+      if (k >= 1 && !w.burst) {
+        w.burst = true; cb.shake = { from: cb.real, ms: 260, amp: 4 };
+        for (const e of alive()) { const [d, l] = rel(e); if (Math.abs(l) < half + 12 && Math.abs(d) < 26) cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', m: { applies: 'Dazzle' }, src: [e.x - ux * 10, e.y - uy * 10] }); }
+        w.until = cb.g + 150;
+      }
+    };
+    w.shields = () => Array.from({ length: a.shields }, (_, i) => [w.cx + ux * w.off + px * (i * 13 - half), w.cy + uy * w.off + py * (i * 13 - half), i]);
+    w.drawList = () => w.until - cb.g < 150 ? [] : w.shields().map(([x, y, i]) => ({ y, draw: ctx => effectFrame(ctx, 'ghost-shield', 'front', (Math.floor(cb.g / 100) + i * 3) % 8, 0, x, y) }));
+    cb.objs.push(w);
+  },
+  // Breaker
+  'glacier-cleave'(a, s) {
+    const h = cb.hero;
+    if (VFX['glacier-cleave']) cbVfx('glacier-cleave', h.x, h.y, { dir: dir8(h.aim), follow: true }); else cbEffect('cleave', h.x, h.y, { follow: true, row: DIRS.indexOf(dirOf(h.aim)), from: 3, to: 7, fps: 20 });
+    let n = 0;
+    for (const e of alive()) if (dist(h, e) <= T(a.reach_tiles) + 8 && Math.abs(angDiff(angTo(h, e), h.aim)) <= a.arc_deg / 2 + 10) {
+      cbImpact('smash-hit', e.x, e.y - 14); cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', m: { applies: '2 Chill' }, src: [h.x, h.y], gauge: false }); n++;
+    }
+    const k = s ? 9 : a.pillars, span = s ? 200 : 140;
+    for (let i = 0; i < k; i++) {
+      const deg = h.aim - span / 2 + span * i / (k - 1), [ux, uy] = uv(deg);
+      const x = h.x + ux * 34, y = h.y + uy * 30;
+      if (blocked(x, y, 2)) continue;
+      cb.objs.push(cbIcePillar(x, y, cb.g + i * 30, a));
+    }
+  },
+  'frost-quake'(a, s) {
+    const h = cb.hero, [ux, uy] = uv(h.aim), tgt = cbNearest(h, T(3));
+    const d = tgt ? Math.max(0, Math.min(T(a.leap_tiles), dist(h, tgt) - 10)) : T(a.leap_tiles);
+    cbSlide(h.x + ux * d, h.y + uy * d, 180);
+    cbAt(cb.g + 180, () => {
+      if (VFX['frost-slam']) cbVfx('frost-slam', h.x, h.y); else cbEffect('ground-slam', h.x, h.y, { fps: 14 });
+      cb.shake = { from: cb.real, ms: 220, amp: 3 };
+      for (const e of alive()) if (dist(h, e) <= T(a.area_tiles)) cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', src: [h.x, h.y] });
+      const n = s ? 12 : a.cracks, x0 = h.x, y0 = h.y, g0 = cb.g, seed = Math.random() * 1000;
+      const cracks = Array.from({ length: n }, (_, i) => {
+        const deg = h.aim + i * 360 / n; const pts = [[x0, y0]];
+        for (let j = 1; j <= 6; j++) { const [cx, cy] = uv(deg + Math.sin(seed + i * 7 + j * 3) * 18); pts.push([x0 + cx * j * 10.5, y0 + cy * j * 8]); }
+        return pts;
+      });
+      cb.objs.push({ ground: true, until: g0 + 1100, draw(ctx) {
+        const grow = Math.min(1, (cb.g - g0) / 200);
+        ctx.fillStyle = '#e8fbff';
+        for (const pts of cracks) for (let j = 1; j < pts.length * grow; j++) {
+          const [ax, ay] = pts[j - 1], [bx, by] = pts[j];
+          for (let t = 0; t <= 1; t += 0.12) { const x = Math.round(ax + (bx - ax) * t), y = Math.round(ay + (by - ay) * t); ctx.fillStyle = '#2e6a9a'; ctx.fillRect(x - 1, y, 3, 1); ctx.fillStyle = '#a8ecff'; ctx.fillRect(x, y, 1, 1); }
+        }
+      } });
+      for (const pts of cracks) for (const j of [3, 6]) if (!blocked(...pts[j])) cbVfx('frost-erupt', pts[j][0], pts[j][1], { delay: a.erupt_ms - 500 + j * 12 });
+      cbAt(g0 + a.erupt_ms, () => {
+        const hit = new Set();
+        for (const pts of cracks) for (const j of [3, 6]) {
+          const [x, y] = pts[j]; if (blocked(x, y)) continue;
+          if (!VFX['frost-erupt']) cbImpact('avalanche-drop', x, y - 14);
+          for (const e of alive()) if (!hit.has(e) && Math.hypot(e.x - x, e.y - y) < 15) { hit.add(e); cbHit(e, { what: 'Quake spikes', dmg: a.erupt_damage * 100, tier: 'heavy', el: 'frost', m: { applies: '2 Chill' }, src: [x0, y0] }); }
+        }
+        cb.shake = { from: cb.real, ms: 160, amp: 2 };
+      });
+    });
+  },
+  'blizzard'(a, s) {
+    const h = cb.hero;
+    h.mode = 'blizzard'; h.modeUntil = cb.g + a.lasts_s * 1000;
+    const st = { size: s ? 2 : 0, hits: 0, next: cb.g, until: h.modeUntil };
+    if (VFX.blizzard) cbVfx('blizzard', h.x, h.y, { follow: true, until: h.modeUntil }); else cbEffect('whirlwind', h.x, h.y, { follow: true, loop: true, until: h.modeUntil, fps: 16 });
+    st.update = () => {
+      const r = a.sizes_px[st.size];
+      for (const e of alive()) { const d = dist(e, h); if (d < r + 20 && d > 8 && !e.big) { const [ux, uy] = uv(angTo(e, h)); const nx = e.x + ux * 0.6, ny = e.y + uy * 0.6; if (!blockedFor(e, nx, ny)) { e.x = nx; e.y = ny; } } }
+      if (cb.g >= st.next) {
+        st.next = cb.g + a.tick_ms;
+        for (const e of alive()) if (dist(e, h) <= r + 6) {
+          cbHit(e, { what: 'Blizzard', dmg: a.damage * 100, tier: 'light', el: 'frost', src: [h.x, h.y], quiet: true });
+          if (++st.hits >= a.grow_every && st.size < 2) { st.size++; st.hits = 0; cbLog(`  the storm grows (${st.size + 1}/3)`); }
+        }
+      }
+      if (cb.g >= h.modeUntil && !st.done) {
+        st.done = true; h.mode = null; st.until = 0;
+        cbImpact('ice-burst', h.x, h.y - 14);
+        for (const e of alive()) if (dist(e, h) <= r + 14) cbHit(e, { what: 'Blizzard burst', dmg: a.end_damage * 100, tier: a.tier, el: 'frost', kb: 2, crash: true, src: [h.x, h.y] });
+      }
+    };
+    st.draw = ctx => {                               // the snow round him
+      const r = a.sizes_px[st.size], n = 10 + st.size * 6;
+      for (let k = 0; k < n; k++) {
+        const ang = cb.g * 0.012 + k * 6.283 / n, rr = r * (0.6 + 0.4 * ((k * 37) % 10) / 10);
+        const x = Math.round(h.x + Math.cos(ang) * rr), y = Math.round(h.y - 10 + Math.sin(ang) * rr * 0.55);
+        ctx.fillStyle = k % 3 ? '#e8fbff' : '#a8ecff'; ctx.fillRect(x, y, k % 4 ? 1 : 2, k % 4 ? 1 : 2);
+      }
+    };
+    st.over = true;
+    cb.objs.push(st);
+  },
+  'avalanche'(a, s) {
+    const g0 = cb.g, hitDown = new Set(), hitUp = new Set();
+    cbDim(a.roll_ms * (s ? 2 : 1) + 900, 0.4);
+    const roll = (from, to, t0, set, row) => ({ until: t0 + a.roll_ms + 100, over: true, update() {
+      const k = (cb.g - t0) / a.roll_ms; if (k < 0) return;
+      this.fy = from + (to - from) * Math.min(1, k);
+      if (VFX['snow-front']) { if (!this.fx) this.fx = cbVfx('snow-front', CB.W / 2, this.fy, { until: t0 + a.roll_ms + 100 }); this.fx.y = this.fy + (to > from ? 0 : 20); }
+      for (const e of alive()) if (!set.has(e) && Math.abs(e.y - this.fy) < 10) {
+        set.add(e);
+        cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', src: [e.x, e.y - (to - from) * 0.1], note: 'buried: a statue', kb: 0 });
+        if (!e.dead) { e.statueUntil = cb.g + a.statue_s * 1000; cbFreeze(e, a.statue_s * 1000); }
+      }
+    }, draw(ctx) {
+      if (this.fy === undefined) return;
+      const f = Math.floor(cb.g / 83) % 8;
+      ctx.globalAlpha = 0.3; ctx.fillStyle = '#eef8ff';
+      if (to > from) ctx.fillRect(0, CB.TOP, CB.W, Math.max(0, this.fy - CB.TOP - 20)); else ctx.fillRect(0, this.fy, CB.W, CB.H - this.fy);
+      ctx.globalAlpha = 1;
+      if (!VFX['snow-front']) for (let x = 12; x < CB.W + 20; x += 38) effectFrame(ctx, 'avalanche-front', 'front', (f + x) % 8, 0, x, Math.round(this.fy));
+      void row;
+    } });
+    cb.objs.push(roll(CB.TOP, CB.H + 30, g0, hitDown));
+    cb.shake = { from: cb.real, ms: a.roll_ms, amp: 2 };
+    if (s) cb.objs.push(roll(CB.H + 30, CB.TOP, g0 + a.roll_ms + 300, hitUp));
+  },
+  // Assassin
+  'fox-step'(a, s) {
+    const h = cb.hero;
+    if (s) { cb.foxFreeUntil = cb.g + 4000; cbLog('  no cooldown for 4 s'); }
+    const kills0 = cb.killsSince || 0;
+    const ms = cbDash({ name: a.name, tiles: a.tiles, through: true, trail: 'fox-step', impact_on_target: 'blood-hit' },
+      { what: a.name, tier: a.tier, dmg: a.damage * 100, el: 'hearth' });
+    cbAt(cb.g + ms + 10, () => { if ((cb.killsSince || 0) > kills0) { cb.cds['fox-step'] = cb.g; cbLog('  a kill: Fox Step RESETS'); } });
+    void h;
+  },
+  'thousand-cuts'(a, s) {
+    const h = cb.hero, targets = alive().filter(e => dist(e, h) <= T(a.reach_tiles) + 8).sort((p, q) => dist(p, h) - dist(q, h));
+    if (!targets.length) { cbLog('  nobody within 3 tiles'); return; }
+    const stop = a.stop_ms, cuts = a.cuts * (s ? 2 : 1);
+    cb.timestopUntil = cb.g + stop; h.inv = cb.g + stop + 100; cbDim(stop + 700, 0.35);
+    const step = stop / (targets.length + 1);
+    targets.forEach((e, i) => cbAt(cb.g + step * (i + 1), () => {
+      cb.ghosts.push({ x: h.x, y: h.y, face: h.face, g0: cb.g, ms: stop + 500 });
+      const [ux, uy] = uv(angTo(h, e)), x = e.x + ux * 12, y = e.y + uy * 10;
+      if (!blocked(x, y, 4)) { h.slide = null; h.x = x; h.y = y; }
+      h.aim = angTo(h, e) + 180; h.face = dirOf8(angTo(h, e)); cbPlay('attack', 3, 5, 40);
+    }));
+    cbAt(cb.g + stop, () => {
+      cbLog('  …every cut lands at once');
+      for (const e of targets) { cbImpact('blood-cuts', e.x, e.y - 14); cbImpact('blood-hit', e.x, e.y - 14, 120); cbHit(e, { what: a.name, dmg: a.damage * 100 * cuts, tier: a.tier, el: 'blood', m: { applies: cuts >= 2 ? '2 Rend' : '1 Rend' }, src: [h.x, h.y] }); e.rend = Math.min(9, e.rend + cuts - 2); }
+      cb.stopUntil = cb.real + 160;
+      if (s) cbAt(cb.g + 400, () => { for (const gh of cb.ghosts) { const e = cbNearest(gh, T(3)); if (e) { cbImpact('slash-hit', e.x, e.y - 14); cbHit(e, { what: 'After-image', dmg: 60, tier: 'light', el: 'blood', src: [gh.x, gh.y], quiet: true }); } } });
+    });
+  },
+  'red-fox'(a, s) {
+    cb.redFox = { until: cb.g + a.lasts_s * 1000, clones: s ? 2 : 1 };
+    cbImpact('shadow-step', cb.hero.x, cb.hero.y - 14);
+    cb.redFox.fx = cbVfx('red-fox', cb.hero.x, cb.hero.y, { follow: true, under: true, until: cb.redFox.until });
+    cbLog('  a shadow fox runs beside him: every hit lands twice');
+  },
+  'pack-hunt'(a, s) {
+    const h = cb.hero;
+    cb.moon = { until: cb.g + 3500 }; cbDim(3500, 0.5);
+    let sent = 0;
+    const send = (fx, fy, not) => {
+      if (sent >= a.max_foxes) return;
+      const e = alive().filter(o => !not.has(o)).sort((p, q) => p.hp / p.max - q.hp / q.max)[0];
+      if (!e) return;
+      sent++;
+      const deg = Math.atan2(e.y - 14 - fy, e.x - fx) * 180 / Math.PI;
+      cbShot({ name: 'spirit-fox', x: fx, y: fy, deg, range: Math.hypot(e.x - fx, e.y - 14 - fy) + 30, pierce: true, ghost: true, onHit: (o) => {
+        if (o.hp / o.max < a.execute_below) {
+          cbImpact('execute', o.x, o.y - 14); cb.stopUntil = cb.real + 90; cb.tint = { until: cb.real + 90, colour: '#ff2a2a' };
+          cbHit(o, { what: 'EXECUTE', dmg: o.hp, tier: 'crushing', el: 'blood', src: [fx, fy] });
+        } else { cbImpact('blood-hit', o.x, o.y - 14); cbHit(o, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'blood', src: [fx, fy] }); }
+        if (o.dead) cbAt(cb.g + 120, () => send(o.x, o.y - 14, new Set([o])));
+      } });
+    };
+    const n = s ? 5 : a.foxes, used = new Set();
+    for (let i = 0; i < n; i++) cbAt(cb.g + i * 110, () => { const [hx, hy] = cbHand(); send(hx, hy, used); });
+  },
+  // Archer
+  'pinning-shot'(a, s) {
+    const h = cb.hero, [hx, hy] = cbHand(), carry = [];
+    const shot = cbShot({ name: 'piercing-shot', x: hx, y: hy, deg: cbShotDeg(hx, hy, a.range_tiles), range: T(a.range_tiles), pierce: true, carry, onHit: (e, sh, idx) => {
+      cbImpact('star-hit', e.x, e.y - 14);
+      cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'star', src: [h.x, h.y], pierceIdx: idx, kb: 0 });
+      if (!e.dead && !e.big && (s || carry.length === 0)) { carry.push(e); e.carried = { by: 'arrow' }; }
+    }, onEnd: (sh, wall) => {
+      for (const e of carry) { e.carried = null; if (e.dead) continue; e.pinnedUntil = cb.g + a.pin_ms; e.stunUntil = cb.g + a.pin_ms; cbImpact('arrow-stuck', e.x, e.y - 14); cbLog(`  PINNED${wall ? ' to the wall' : ''}: stunned 1.5 s, hits on it crit`); }
+    } });
+    void shot;
+  },
+  'split-arrow'(a, s) {
+    const h = cb.hero, gens = a.generations + (s ? 1 : 0);
+    const fire = (x, y, deg, gen, not) => cbShot({ name: 'volley-arrow', x, y, deg, range: T(gen ? 4 : 8), hits: new Set(not), onHit: (e, sh) => {
+      cbImpact('star-spark', e.x, e.y - 14);
+      cbHit(e, { what: gen ? `Split arrow ${gen}` : a.name, dmg: a.damage * 100, tier: 'light', el: 'star', src: [sh.x - 4, sh.y + 14], quiet: gen > 0 });
+      if (gen < gens) for (const off of [-30, 0, 30]) fire(sh.x, sh.y, deg + off, gen + 1, [e]);
+    } });
+    const [hx, hy] = cbHand(); fire(hx, hy, cbShotDeg(hx, hy, 8), 0, []);
+  },
+  'venom-bloom'(a, s) {
+    const h = cb.hero, tgt = cbNearest(h, T(6)), [ux, uy] = uv(h.aim);
+    const spot = tgt ? { x: tgt.x, y: tgt.y } : { x: h.x + ux * T(4), y: h.y + uy * T(4) };
+    const [hx, hy] = cbHand();
+    const d = Math.hypot(spot.x - hx, spot.y - 14 - hy);
+    cbShot({ name: 'venom-arrow', x: hx, y: hy, deg: Math.atan2(spot.y - 14 - hy, spot.x - hx) * 180 / Math.PI, range: d, ghost: true, onEnd: () => {
+      cbImpact('venom-hit', spot.x, spot.y - 6);
+      const plant = (x, y) => {
+        if (blocked(x, y)) return;
+        if (VFX['venom-bloom']) { cbVfx('venom-bloom', x, y, { hold: true, until: cb.g + a.lasts_s * 1000 }); cbVfx('venom-cloud', x, y + 2, { until: cb.g + a.lasts_s * 1000 }); }
+        else cbEffect('venom-flower', x, y, { ground: true, loop: true, until: cb.g + a.lasts_s * 1000 });
+        cb.objs.push({ x, y, ground: true, until: cb.g + a.lasts_s * 1000, next: cb.g + 200, update() {
+          if (cb.g < this.next) return; this.next = cb.g + a.spit_ms;
+          const e = cbNearest(this, T(a.reach_tiles)); if (!e) return;
+          cbImpact('venom-hit', e.x, e.y - 12); e.venom++;
+          cbHit(e, { what: 'Venom spit', dmg: a.damage * 100, tier: 'light', el: 'venom', src: [x, y], note: `Venom ${e.venom}`, quiet: e.venom > 1 });
+        } });
+      };
+      plant(spot.x, spot.y); if (s) plant(spot.x + 26, spot.y + 6);
+    } });
+  },
+  'starfall'(a, s) {
+    const h = cb.hero, [hx, hy] = cbHand();
+    cbShot({ name: 'starshot', x: hx, y: hy, deg: -90, range: 400, ghost: true });
+    cb.dark = { from: cb.g + 500, until: cb.g + a.delay_ms + 1600 + (s ? 900 : 0) };
+    cbVfx('star-rain', CB.W / 2, CB.H / 2 + 20, { delay: 400 });
+    let extra = 0;
+    const comet = e => {
+      if (!e || e.dead) return;
+      if (VFX['star-smite']) {                       // a pillar of starlight falls on it
+        const x = e.x, y = e.y; cbVfx('star-smite', x, y);
+        cbAt(cb.g + VFX['star-smite'].cues.hit * 1000, () => {
+          if (e.dead) return;
+          const marked = e.marked;
+          cbHit(e, { what: 'Starfall', dmg: a.damage * 100 * (marked ? 1.6 : 1), tier: a.tier, el: 'star', src: [e.x, e.y - 30], crit: marked, note: marked ? 'Marked +60%' : '' });
+          if (marked && extra < 6) { extra++; const o = alive()[Math.floor(Math.random() * alive().length)]; cbAt(cb.g + 150, () => comet(o)); }
+        });
+        return;
+      }
+      const x0 = e.x + 28, y0 = CB.TOP - 20, d = Math.hypot(e.x - x0, e.y - 14 - y0);
+      cbShot({ name: 'starshot', x: x0, y: y0, deg: Math.atan2(e.y - 14 - y0, e.x - x0) * 180 / Math.PI, range: d, ghost: true, onEnd: () => {
+        if (e.dead) return;
+        const marked = e.marked;
+        cbImpact('starburst', e.x, e.y - 14);
+        cbHit(e, { what: 'Starfall', dmg: a.damage * 100 * (marked ? 1.6 : 1), tier: a.tier, el: 'star', src: [e.x, e.y - 30], crit: marked, note: marked ? 'Marked +60%' : '' });
+        if (marked && extra < 6) { extra++; const o = alive()[Math.floor(Math.random() * alive().length)]; cbAt(cb.g + 150, () => comet(o)); }
+      } });
+    };
+    const wave = t => cbAt(cb.g + t, () => alive().sort((p, q) => q.marked - p.marked).forEach((e, i) => cbAt(cb.g + i * 90, () => comet(e))));
+    wave(a.delay_ms); if (s) wave(a.delay_ms + 900);
+    void h;
+  },
+  // Mage
+  'riptide-lance'(a, s) {
+    const h = cb.hero, leaps = s ? 6 : a.leaps, hit = new Set();
+    const go = (x, y, e, k) => {
+      if (!e || k >= leaps) return;
+      const deg = Math.atan2(e.y - 14 - y, e.x - x) * 180 / Math.PI;
+      cbShot({ name: 'riptide-lance', x, y, deg, range: Math.hypot(e.x - x, e.y - 14 - y) + 4, ghost: true, onEnd: () => {
+        if (e.dead) return; hit.add(e);
+        cbImpact(k === leaps - 1 ? 'tide-geyser' : 'tide-hit', e.x, e.y - 14);
+        cbHit(e, { what: k ? `Riptide leap ${k}` : a.name, dmg: (a.damage + a.grows * k) * 100, tier: a.tier, el: 'tide', m: { applies: 'Soak' }, src: [x, y + 14] });
+        const whirl = cb.objs.find(o => o.whirl && dist(o, e) < 40); if (whirl) whirl.spout();
+        go(e.x, e.y - 14, cbNearest(e, T(a.reach_tiles), hit), k + 1);
+      } });
+    };
+    const [hx, hy] = cbHand(); go(hx, hy, cbNearest(h, T(7)), 0);
+  },
+  'frost-comet'(a, s) {
+    const h = cb.hero, targets = s ? alive().sort((p, q) => dist(p, h) - dist(q, h)).slice(0, 3) : [cbNearest(h, T(7))];
+    const inArea = (o, c, r) => ((o.x - c.x) / r) ** 2 + ((o.y - c.y) / (r * 0.6)) ** 2 <= 1;   // the ground ellipse it draws
+    targets.forEach((e, i) => cbAt(cb.g + i * 300, () => {
+      const [ux, uy] = uv(h.aim), spot = e && !e.dead ? { x: e.x, y: e.y } : { x: h.x + ux * T(4), y: h.y + uy * T(4) };
+      cbVfx(a.vfx, spot.x, spot.y);
+      cbDim(VFX[a.vfx] ? VFX[a.vfx].cues.hit * 1000 + 1400 : 1800, 0.45);
+      cbAt(cb.g + a.mark_ms, () => {
+        cb.shake = { from: cb.real, ms: 220, amp: 4 }; cb.stopUntil = Math.max(cb.stopUntil, cb.real + 90);
+        const whirl = cb.objs.find(o => o.whirl && dist(o, spot) < 44);
+        if (whirl) {                                  // the whirlpool freezes into a ring of ice
+          cbImpact('glacier-breaker', whirl.x, whirl.y - 10); whirl.until = cb.g; cbLog('  the Maelstrom FREEZES into a ring of ice');
+          for (const o of alive()) if (dist(o, whirl) < T(3)) { cbFreeze(o, a.freeze_ms); cbHit(o, { what: 'Frozen ring', dmg: 200, tier: 'crushing', el: 'frost', src: [whirl.x, whirl.y] }); }
+        }
+        for (const o of alive()) if (inArea(o, spot, T(a.area_tiles))) { cbHit(o, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', src: [spot.x, spot.y] }); if (!o.dead) { cbFreeze(o, a.freeze_ms); } }
+      });
+    }));
+  },
+  'maelstrom'(a, s) {
+    const h = cb.hero, tgt = cbNearest(h, T(6)), [ux, uy] = uv(h.aim), [px, py] = uv(h.aim + 90);
+    const make = (x, y) => {
+      x = Math.max(24, Math.min(CB.W - 24, x)); y = Math.max(CB.TOP + 30, Math.min(CB.H - 14, y));
+      const w = { x, y, whirl: true, ground: true, until: cb.g + a.lasts_s * 1000, next: cb.g + a.tick_ms };
+      w.anim = VFX.maelstrom ? cbVfx('maelstrom', x, y, { until: w.until }) : cbEffect('maelstrom', x, y, { ground: true, loop: true, until: w.until });
+      w.update = (dt) => {
+        if (w.mate && !w.mate.done) { const d = dist(w, w.mate); if (d > 30) { w.x += (w.mate.x - w.x) / d * 0.01 * dt; w.y += (w.mate.y - w.y) / d * 0.01 * dt; w.anim.x = w.x; w.anim.y = w.y; } }
+        for (const e of alive()) { const d = dist(e, w); if (d < T(a.pull_tiles) && d > 3 && !e.big) { e.x += (w.x - e.x) / d * 0.035 * dt; e.y += (w.y - e.y) / d * 0.035 * dt; } }
+        if (cb.g >= w.next) { w.next = cb.g + a.tick_ms; for (const e of alive()) if (dist(e, w) < T(a.pull_tiles)) cbHit(e, { what: 'Maelstrom', dmg: a.damage * 100, tier: 'light', el: 'tide', m: { applies: 'Soak' }, src: [w.x, w.y], quiet: true }); }
+        if (cb.g >= w.until - 20 && !w.done) w.collapse(false);
+      };
+      w.collapse = spout => {
+        if (w.done) return; w.done = true; w.until = cb.g; w.anim.until = cb.g;
+        cbImpact('tide-geyser', w.x, w.y - 14);
+        for (const e of alive()) if (dist(e, w) < T(2)) {
+          if (spout) { e.lift = { g0: cb.g, ms: 700, h: 34 }; cbHit(e, { what: 'Waterspout', dmg: 120, tier: 'heavy', el: 'tide', src: [w.x, w.y], kb: 0 });
+            cbAt(cb.g + 700, () => { if (!e.dead) { cbImpact('tide-hit', e.x, e.y - 8); cbHit(e, { what: 'Waterspout lands', dmg: 200, tier: 'crushing', el: 'tide', src: [e.x, e.y - 20], kb: 0 }); } }); }
+          else cbHit(e, { what: 'Maelstrom collapse', dmg: a.collapse_damage * 100, tier: a.tier, el: 'tide', kb: 1, src: [w.x, w.y] });
+        }
+      };
+      w.spout = () => { cbLog('  Lance into the eye: WATERSPOUT'); w.collapse(true); };
+      cb.objs.push(w); return w;
+    };
+    const x = tgt ? tgt.x : h.x + ux * T(3), y = tgt ? tgt.y : h.y + uy * T(3);
+    const w1 = make(x, y);
+    if (s) { const w2 = make(x + px * T(3), y + py * T(3)); w1.mate = w2; w2.mate = w1; }
+  },
+  'great-wave'(a, s) {
+    const h = cb.hero;
+    const wave = (from, to, t0, row) => {
+      const hit = new Set();
+      return { until: t0 + a.roll_ms + 100, over: true, update() {
+        const k = (cb.g - t0) / a.roll_ms; if (k < 0) return;
+        this.fy = from + (to - from) * Math.min(1, k); this.k = k;
+        if (VFX['wave-front']) { if (!this.fx) this.fx = cbVfx('wave-front', CB.W / 2, this.fy, { until: t0 + a.roll_ms + 100 }); this.fx.y = this.fy + (to < from ? 0 : -20); }
+        for (const e of alive()) if (!hit.has(e) && Math.abs(e.y - this.fy) < 12) {
+          hit.add(e); const up = to < from ? -1 : 1;
+          cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'tide', m: { applies: 'Soak' }, src: [e.x, e.y - up * 20], kb: a.push_tiles });
+        }
+        if (!this.rode && to < from && Math.abs(h.y - this.fy) < 8) { this.rode = true; h.ride = { g0: cb.g, ms: 500 }; h.inv = cb.g + 500; cbSlide(h.x, h.y - 16, 500); cbLog('  Lio rides the crest'); }
+      }, draw(ctx) {
+        if (this.fy === undefined) return;
+        const f = Math.floor((cb.g - t0) / 83), fr = f < 6 ? f : 6 + (f - 6) % 6;
+        if (!VFX['wave-front']) for (const x of [56, 184]) effectFrame(ctx, 'great-wave', 'front', fr, row, x, Math.round(this.fy) + 40 * (to < from ? 1 : -1));
+      } };
+    };
+    cbDim(a.roll_ms * (s ? 2 : 1) + 900, 0.4);
+    cb.objs.push(wave(CB.H + 30, CB.TOP - 10, cb.g, DIRS.indexOf('up')));
+    if (s) cb.objs.push(wave(CB.TOP - 10, CB.H + 30, cb.g + a.roll_ms + 200, DIRS.indexOf('down')));
+  },
+  // Artificer
+  'bouncing-bomb'(a, s) {
+    const h = cb.hero, [hx, hy] = cbHand();
+    const hop = (x, y, deg, len, n, last, child) => {
+      let [ux, uy] = uv(deg);
+      let tx = x + ux * len, ty = y + uy * len;
+      if (blocked(tx, ty, 4)) {                       // bounce off the wall
+        if (blocked(tx, y, 4)) ux = -ux; if (blocked(x, ty, 4)) uy = -uy;
+        deg = Math.atan2(uy, ux) * 180 / Math.PI; tx = x + ux * len; ty = y + uy * len;
+        if (blocked(tx, ty, 4)) { tx = x; ty = y; }
+      }
+      const g0 = cb.g, ms = 260;
+      cb.objs.push({ until: g0 + ms, over: true, draw(ctx) {
+        const k = Math.min(1, (cb.g - g0) / ms);
+        projFrame(ctx, 'bellows-bomb', 0, Math.floor(cb.g / 60) % 8, x + (tx - x) * k, y + (ty - y) * k - 10 - 22 * 4 * k * (1 - k));
+      } });
+      cbAt(g0 + ms, () => {
+        const big = n === last;
+        cbImpact(big ? 'bomb-blast' : 'bomb-pop', tx, ty - 14);
+        if (big) cb.shake = { from: cb.real, ms: 200, amp: 3 };
+        for (const e of alive()) if (Math.hypot(e.x - tx, e.y - ty) < (big ? 32 : 20)) cbHit(e, { what: big ? `${a.name} blast` : 'Bomb bounce', dmg: (big ? a.final_damage : a.damage) * 100, tier: big ? 'heavy' : 'light', m: { applies: big ? '2 Burn' : '' }, src: [tx, ty] });
+        if (!big) hop(tx, ty, deg, T(a.hop_tiles), n + 1, last, child);
+        else if (s && !child) for (const off of [-50, 0, 50]) hop(tx, ty, deg + off, T(1.2), 0, 0, true);
+      });
+    };
+    hop(hx, hy + 14, h.aim, T(3), 0, a.bounces);
+  },
+  'ballista-turret'(a, s) {
+    const h = cb.hero, [ux, uy] = uv(h.aim);
+    let x = h.x + ux * 20, y = h.y + uy * 20; if (blocked(x, y, 6)) { x = h.x; y = h.y + 2; }
+    const live = cb.turrets.filter(t => cb.g < t.until);
+    if (live.length >= a.max) live[0].until = cb.g;
+    const g0 = cb.g;
+    const t = { x, y, g0, until: g0 + a.lasts_s * 1000, next: g0 + 600, dir: 'down', firing: -1e9, surged: s };
+    t.update = () => {
+      if (cb.g < t.next) return; t.next = cb.g + a.fire_ms;
+      const e = cbNearest(t, T(7)); if (!e) return;
+      const deg = Math.atan2(e.y - 14 - (y - 18), e.x - x) * 180 / Math.PI; t.dir = dirOf(deg); t.firing = cb.g;
+      const sp = ARTS.summons['ballista-turret'].bolt_spawn[t.dir];
+      cbShot({ name: 'ballista-bolt', x: x - 24 + sp[0], y: y - 42 + sp[1], deg, range: T(7), pierce: true, onHit: (o, sh) => { cbImpact('ember-hit', o.x, o.y - 14); o.burn++; cbHit(o, { what: 'Turret bolt', dmg: a.damage * 100, tier: 'light', src: [x, y], quiet: true }); } });
+    };
+    t.blocks = (px, py, e) => e && Math.hypot(px - x, py - y) < 9;
+    t.draw = ctx => {
+      const e = cb.g - g0;
+      if (e < 600) summonFrame(ctx, 'ballista-turret', 'build', Math.floor(e / 100), t.dir, x, y);
+      else if (cb.g - t.firing < 400) summonFrame(ctx, 'ballista-turret', 'fire', Math.floor((cb.g - t.firing) / 100), t.dir, x, y);
+      else summonFrame(ctx, 'ballista-turret', 'idle', Math.floor(cb.g / 150), t.dir, x, y);
+    };
+    t.sortY = () => y;
+    cb.turrets.push(t); cb.objs.push(t);
+    if (cb.turrets.filter(q => cb.g < q.until).length === 2 && !cb.beam) {   // the fire beam between two turrets
+      cb.beam = { until: 1e12, over: true, next: 0, update() {
+        const [p, q] = cb.turrets.filter(z => cb.g < z.until);
+        if (!q) { this.until = 0; cb.beam = null; return; }
+        if (cb.g < this.next) return; this.next = cb.g + a.beam_tick_ms / (p.surged || q.surged ? 2 : 1);
+        for (const e of alive()) if (segDist(e, p, q)[0] < 7) { e.burn++; cbHit(e, { what: 'Fire beam', dmg: 20, tier: 'light', src: [e.x, e.y - 4], quiet: true }); }
+      }, draw(ctx) {
+        const [p, q] = cb.turrets.filter(z => cb.g < z.until); if (!q) return;
+        const n = Math.ceil(dist(p, q) / 2);
+        for (let i = 0; i <= n; i++) {
+          const k = i / n, x2 = Math.round(p.x + (q.x - p.x) * k), y2 = Math.round(p.y - 16 + (q.y - p.y) * k + Math.sin(cb.g / 60 + i) * 0.8);
+          ctx.fillStyle = (i + Math.floor(cb.g / 70)) % 3 ? '#ff9a2a' : '#ffe08a'; ctx.fillRect(x2, y2 - 1, 2, 3);
+          if (i % 2) { ctx.fillStyle = '#c8401a'; ctx.fillRect(x2, y2 + 2, 2, 1); }
+        }
+      } };
+      cb.objs.push(cb.beam); cbLog('  two turrets: a beam of fire joins them');
+    }
+  },
+  'chain-mines'(a, s) {
+    const h = cb.hero, [ux, uy] = uv(h.aim), mines = [];
+    for (let i = 0; i < a.mines; i++) {
+      const d = T(1.5 + i), x = h.x + ux * d, y = h.y + uy * d;
+      if (blocked(x, y, 2)) break;
+      const g0 = cb.g + i * 60, m = { x, y, i, ground: true, until: g0 + 20000, blown: 0 };
+      m.update = () => { if (cb.g < g0 + 500 || m.blown) return; if (alive().some(e => dist(e, m) < 14)) chain(i, 0, 0); };
+      m.draw = ctx => { if (cb.g < g0 + 300) { const k = (cb.g - g0) / 300; if (k > 0) projFrame(ctx, 'clockwork-mine', 0, 0, h.x + (x - h.x) * k, y - 4 - 20 * 4 * k * (1 - k)); } else if (!m.blown || m.blown < (s ? 2 : 1)) effectFrame(ctx, 'mine-armed', 'front', Math.floor(cb.g / 125) % 8, 0, x, y); };
+      mines.push(m); cb.objs.push(m);
+    }
+    let loops = 0;
+    const blast = m => {
+      m.blown++; cbImpact('bomb-pop', m.x, m.y - 14);
+      for (const e of alive()) if (dist(e, m) < 22) cbHit(e, { what: `Chain mine ${m.i + 1}`, dmg: a.damage * 100, tier: a.tier, m: { applies: '2 Burn' }, src: [m.x, m.y] });
+    };
+    const chain = (i, dir, pass) => {                // domino: both ways from the first
+      const m = mines[i]; if (!m || m.blown !== pass) return;
+      blast(m);
+      if (dir <= 0) cbAt(cb.g + a.chain_ms, () => chain(i - 1, -1, pass));
+      if (dir >= 0) cbAt(cb.g + a.chain_ms, () => chain(i + 1, 1, pass));
+      if (s && loops === 0 && mines.every(q => q.blown)) { loops = 1; cbLog('  the chain runs back'); cbAt(cb.g + 300, () => chain(mines.length - 1, -1, 1)); }
+      if (mines.every(q => q.blown > loops)) for (const q of mines) q.until = cb.g + 100;
+    };
+  },
+  'forge-titan'(a, s) {
+    const h = cb.hero;
+    h.mode = 'titan'; h.modeUntil = cb.g + a.lasts_s * 1000; h.titan0 = cb.g; h.titanSmash = -1e9; h.titanSurged = s;
+    cb.shake = { from: cb.real, ms: 250, amp: 4 };
+    cbImpact('titan-drop', h.x, h.y - 14); cbDim(1400, 0.4);
+    cbLog('  he climbs into the forge mech (10 s): tap = punch, hold = fire breath, Step = rocket hop');
+  },
+};
+function cbIcePillar(x, y, g0, a) {
+  const p = { x, y, until: g0 + a.wall_s * 1000, sortY: () => y };
+  p.blocks = (px, py, e) => e && Math.hypot(px - x, py - y) < 9;
+  p.struck = () => {
+    if (p.until <= cb.g) return; p.until = cb.g;
+    cbImpact('ice-burst', x, y - 14);
+    for (const e of alive()) if (Math.hypot(e.x - x, e.y - y) < 26) cbHit(e, { what: 'Ice shards', dmg: a.shatter_damage * 100, tier: 'heavy', el: 'frost', m: { applies: '1 Chill' }, src: [x, y] });
+  };
+  p.draw = ctx => { const f = Math.min(7, Math.floor((cb.g - g0) / 62)); if (f >= 0) effectFrame(ctx, 'ice-pillar', 'front', f, 0, x, y); };
+  return p;
+}
+// the Forge Titan's own verbs
+function cbTitanPunch() {
+  const h = cb.hero; if (cb.g < h.busyUntil) return;
+  cbAim(3); h.titanSmash = cb.g; h.busyUntil = cb.g + 420;
+  cbAt(cb.g + 210, () => {
+    cb.shake = { from: cb.real, ms: 120, amp: 2 };
+    cbImpact('bomb-pop', h.x + uv(h.aim)[0] * 18, h.y + uv(h.aim)[1] * 14 - 14);
+    for (const e of alive()) if (dist(h, e) <= T(2) + 6 && Math.abs(angDiff(angTo(h, e), h.aim)) <= 100) cbHit(e, { what: 'Titan punch', dmg: 200, tier: 'heavy', el: 'ember', m: { applies: '2 Burn' }, src: [h.x, h.y], kb: 1 });
   });
 }
-// ---- one frame of the sandbox
+function cbTitanBreath() {
+  const h = cb.hero; cbAim(6);
+  cbVfx('titan-breath', h.x, h.y - 2, { dir: dir8(h.aim), follow: true, until: cb.g + 700 });
+  cbDo({ name: 'Fire breath', kind: 'shot', damage: 2.3, tier: 'crushing', projectiles: ['firebrand-bolt'], fan: [0], pierce: true, range_tiles: 6, leave: 'fire-line', leave_ms: 3000 });
+  h.titanSmash = cb.g; h.busyUntil = cb.g + 300;
+}
+function cbTitanHop() {
+  const h = cb.hero, mv = cb.move, moving = Math.hypot(mv[0], mv[1]) > 0.2;
+  const deg = moving ? Math.atan2(mv[1], mv[0]) * 180 / Math.PI : h.aim;
+  const [ux, uy] = uv(deg);
+  cbImpact('smoke-hop', h.x, h.y - 10); h.inv = cb.g + 300;
+  cbSlide(h.x + ux * T(3), h.y + uy * T(3), 300, { onEnd: () => {
+    cbImpact('bomb-pop', h.x, h.y - 14); cb.shake = { from: cb.real, ms: 150, amp: 3 };
+    for (const e of alive()) if (dist(e, h) < 26) cbHit(e, { what: 'Rocket hop', dmg: 100, tier: 'heavy', el: 'ember', src: [h.x, h.y], kb: 1 });
+  } });
+}
+
+// ---- the bot that plays the demo
+function cbBot() {
+  const h = cb.hero, M = cbMoves(), melee = cbMelee();
+  const threat = cb.enemies.find(e => e.swing && !e.swing.bell && e.swing.hit - cb.g < 120 && e.swing.hit - cb.g > 30 && Math.hypot(e.swing.x - h.x, e.swing.y - h.y) < 18);
+  if (threat && cb.steps > 0 && cb.g - cb.lastStep > 400) { cb.move = [0, 0]; cbStep(); return; }
+  const e = cbNearest(h, 999);
+  if (!e) { cb.move = [0, 0]; return; }
+  const want = h.mode === 'titan' ? 20 : melee ? 18 : 72, d = dist(h, e), [ux, uy] = uv(angTo(h, e));
+  const strafe = Math.sin(cb.g / 900) * 0.6;
+  cb.move = d > want + 8 ? [ux - uy * strafe * 0.4, uy + ux * strafe * 0.4] : d < want - 16 ? [-ux + -uy * strafe, -uy + ux * strafe] : [-uy * strafe * 0.5, ux * strafe * 0.5];
+  if (cb.g >= cb.botArtAt && !h.mode) {             // the four Arts in turn, skipping any still cooling down
+    const i = cb.botArt % 4, ready = cb.g >= (cb.cds[M.arts[i].id] || 0);
+    if (!ready) cb.botArt++;
+    else if (d < T(5) || !melee) { cb.botArt++; cb.botArtAt = cb.g + 2600; cbArt(i); return; }
+  }
+  if (d <= (melee ? 34 : T(7)) && cb.g >= cb.botNext) {
+    cb.botNext = cb.g + 230;
+    if (++cb.botCharge % 7 === 0) { cbDown(); cbAt(cb.g + 640, cbUp); cb.botNext = cb.g + 900; }
+    else if (!cb.down) cbTap();
+  }
+}
+
+// ---- one frame
 function cbFrame(dt) {
   cb.real += dt;
-  let gdt = cb.real < cb.stopUntil ? 0 : dt * (cb.real < cb.slowUntil ? 0.3 : 1);
-  const g1 = cb.g + gdt, D = DEMOS[cbStance()];
-  if (cbDemo) {                                    // the scripted rhythm, looping
-    while (cb.demoK < D.s.length && cb.demoAt + D.s[cb.demoK][0] <= g1) {
-      const [, what] = D.s[cb.demoK++];
-      ({ tap: cbTap, down: cbDown, up: cbUp, step: cbStep, swing: cbSwing })[what]();
+  const gdt = cb.real < cb.stopUntil ? 0 : dt * (cb.real < cb.slowUntil ? 0.3 : 1);
+  const g1 = cb.g + gdt, h = cb.hero;
+  if (gdt > 0) {
+    // input
+    if (cbDemo) cbBot();
+    else {
+      let mx = 0, my = 0;
+      if (cbKeys.has('KeyA') || cbKeys.has('ArrowLeft')) mx--; if (cbKeys.has('KeyD') || cbKeys.has('ArrowRight')) mx++;
+      if (cbKeys.has('KeyW') || cbKeys.has('ArrowUp')) my--; if (cbKeys.has('KeyS') || cbKeys.has('ArrowDown')) my++;
+      if (cbPointer) { const dx = cbPointer[0] - h.x, dy = cbPointer[1] - h.y, d = Math.hypot(dx, dy); if (d > 4) { mx = dx / d; my = dy / d; } }
+      const L = Math.hypot(mx, my); cb.move = L ? [mx / L, my / L] : [0, 0];
     }
-    if (g1 - cb.demoAt >= D.len) { cbReset(); cbLog('—— demo again ——'); return; }
-  } else if ($('cbSwings').checked && g1 >= cb.nextSwing) { cbSwing(); cb.nextSwing = g1 + 3200; }
-  for (;;) {                                       // events in order, each at its own time
+  }
+  for (;;) {                                         // events in order, each at its own time
     cb.events.sort((a, b) => a.g - b.g);
     if (!cb.events.length || cb.events[0].g > g1) break;
     const e = cb.events.shift();
     cb.g = Math.max(cb.g, e.g);
     e.fn();
-    if (cb.real < cb.stopUntil) { gdt = 0; break; }   // a hit froze time: the rest waits
+    if (cb.real < cb.stopUntil) break;               // a hit froze time: the rest waits
   }
   if (cb.real >= cb.stopUntil) cb.g = Math.max(cb.g, g1);
-  // fire on the ground burns what stands in it, 1 Burn every 0.5 s
-  const fire = cb.grounds.find(p => p.burns && cb.g < p.until && Math.abs(p.x - cb.dummy.x) <= 20);
-  if (fire) {
-    const k = Math.floor((cb.g - fire.g0) / 500);
-    if (k > (fire.ticks ?? -1)) { fire.ticks = k; cb.dummy.burn++; }
+  const step = cb.real < cb.stopUntil ? 0 : gdt;
+  if (!step) return;
+  // Lio moves: full speed, 70% in a combo, 50% charging, still while an Art roots him
+  if (h.slide) { cbSettle(); if (cb.dashTick) cb.dashTick(); } else cb.dashTick = null;
+  const run = 64 / 1000;
+  let sp = h.mode === 'titan' ? 0.8 : h.mode === 'blizzard' ? 0.8 : cb.charging ? cbFlow().move_while_charging : h.seq ? cbFlow().move_while_attacking : 1;
+  if (cb.g < h.rootUntil || h.slide || cb.g < cb.timestopUntil) sp = 0;
+  const [mx, my] = cb.move;
+  h.moving = sp > 0 && Math.hypot(mx, my) > 0.2;
+  if (h.moving) {
+    cbClampMove(h, h.x + mx * run * sp * step, h.y + my * run * sp * step, (x, y) => blocked(x, y, 4));
+    if (!h.seq && !cb.charging) { h.aim = Math.atan2(my, mx) * 180 / Math.PI; h.face = dirOf8(h.aim); }
   }
+  if (h.mode === 'titan' && cb.g >= h.modeUntil) {
+    h.mode = null; cbLog('  the mech crumbles');
+    if (h.titanSurged) { cbImpact('titan-drop', h.x, h.y - 14); cb.shake = { from: cb.real, ms: 300, amp: 5 }; for (const e of alive()) if (dist(e, h) < T(3)) cbHit(e, { what: 'Titan blows up', dmg: 300, tier: 'crushing', el: 'ember', kb: 1.5, src: [h.x, h.y] }); }
+    h.crumble = cb.g;
+  }
+  // the dummies
+  const frozenTime = cb.g < cb.timestopUntil;
+  for (const e of cb.enemies) {
+    if (e.dead) continue;
+    if (frozenTime) { if (e.swing) e.swing.hit += step; e.nextSwing += step; continue; }
+    if (e.yank) { const k = Math.min(1, (cb.g - e.yank.g0) / e.yank.ms); e.x = e.yank.fx + (e.yank.tx - e.yank.fx) * k; e.y = e.yank.fy + (e.yank.ty - e.yank.fy) * k; if (k >= 1) e.yank = null; continue; }
+    if (e.carried) continue;
+    if (e.kb && cb.g < e.kb.until) {                 // knocked back: walls and other enemies stop it (a Crash if it can)
+      const nx = e.x + e.kb.vx * step / 1000, ny = e.y + e.kb.vy * step / 1000;
+      const other = e.kb.crash && alive().find(o => o !== e && Math.hypot(o.x - nx, o.y - ny) < 11);
+      if (blocked(nx, ny, 2) || other) { if (e.kb.crash) cbCrash(e, other, e.kb.from); e.kb = null; }
+      else { e.x = nx; e.y = ny; }
+      continue;
+    }
+    if (e.venom > 0 && cb.g - e.lastVenomTick >= 500) { e.lastVenomTick = cb.g; e.hp -= e.venom * 8; cb.nums.push({ v: e.venom * 8, x: e.x + 6, y: e.y - 36, g0: cb.g, el: 'venom', big: false }); if (e.hp <= 0) cbKill(e, {}); continue; }
+    if (cb.g < e.frozenUntil || cb.g < e.stunUntil || cb.g < e.pinnedUntil || cb.g < e.statueUntil || e.lift) {
+      if (e.lift && cb.g - e.lift.g0 > e.lift.ms) e.lift = null;
+      if (e.swing) e.swing.hit += step;
+      continue;
+    }
+    if (e.swing) { if (cb.g >= e.swing.hit) cbSwingLands(e); continue; }
+    const target = e.tauntTo && cb.g < e.tauntUntil && !(e.tauntTo.done || e.tauntTo.until <= cb.g) ? e.tauntTo : h;
+    const d = dist(e, target);
+    const ang = angTo(e, target), [ux, uy] = uv(ang);
+    e.face = [e.face[0] + (ux - e.face[0]) * 0.03 * step / 16, e.face[1] + (uy - e.face[1]) * 0.03 * step / 16];
+    const fl = Math.hypot(e.face[0], e.face[1]) || 1; e.face = [e.face[0] / fl, e.face[1] / fl];
+    if (d > 20) {
+      const v = (e.big ? 14 : 20) / 1000 * (cb.g < e.slowUntil ? 0.5 : 1) * step;
+      let nx = e.x + ux * v, ny = e.y + uy * v;
+      for (const o of alive()) if (o !== e && Math.hypot(o.x - nx, o.y - ny) < 12) { nx -= (o.x - e.x) * 0.02; ny -= (o.y - e.y) * 0.02; }
+      cbClampMove(e, nx, ny, (x, y) => blockedFor(e, x, y));
+    } else if (cb.g >= e.nextSwing && (target !== h || $('cbSwings').checked)) {
+      e.swing = { g0: cb.g, hit: cb.g + 800, x: target.x, y: target.y, bell: target.bell ? target : null };
+    }
+  }
+  // shots, objects, the Red Fox
+  for (const s of cb.shots) if (!s.done && !frozenTime) cbShotStep(s, step);
+  for (const o of cb.objs) if (o.update && cb.g < o.until && !frozenTime) o.update(step);
   if (cb.charging && !cb.fullShown && cb.g - cb.charging.from >= cbMoves().charge.full.at_ms) {
-    const [sx, sy] = cbSpawn();
-    cb.fullShown = true; cb.fx.push({ name: 'light-hit', x: sx, y: sy, g0: cb.g });
+    const [sx, sy] = cbHand(); cb.fullShown = true; cbImpact('light-hit', sx, sy);
   }
+  cb.shots = cb.shots.filter(s => !s.done);
+  cb.objs = cb.objs.filter(o => cb.g < o.until);
+  cb.anims = cb.anims.filter(a => a.until ? cb.g < a.until : cb.g - a.g0 < 2500);
+  cb.nums = cb.nums.filter(n => cb.g - n.g0 < 900);
+  cb.ghosts = cb.ghosts.filter(gh => cb.g - gh.g0 < gh.ms);
+  cb.spirits = cb.spirits.filter(sp => cb.real - sp.real0 < sp.ms);
 }
+
+// ---- drawing
 function cbDigits(ctx, n, x, y, col, s) {
   const str = String(n), w = (str.length * 4 - 1) * s;
   let cx = Math.round(x - w / 2);
   for (const ch of str) {
-    const g = DIGITS[ch];
+    const g = DIGITS[ch]; if (!g) { cx += 4 * s; continue; }
     for (const pass of [0, 1]) for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g[r][c] === '1') {
       ctx.fillStyle = pass ? col : '#0c1529';
       if (pass) ctx.fillRect(cx + c * s, y + r * s, s, s);
@@ -891,109 +1872,216 @@ function cbDigits(ctx, n, x, y, col, s) {
     cx += 4 * s;
   }
 }
-function cbStatus() {
-  const d = cb.dummy, g = cb.g, s = [];
-  if (g < d.frozenUntil) s.push('Frozen'); else if (g < d.soakUntil) s.push('Soaked');
-  if (d.chill) s.push(`Chill ${d.chill}`);
-  if (g < d.dazzleUntil) s.push('Dazzled');
-  if (d.rend) s.push(`Rend ${d.rend}`);
-  if (d.marked) s.push('Marked');
-  if (d.burn) s.push(`Burn ${d.burn}`);
-  return s;
+function cbField(ctx) {
+  const g = $('ground').value;
+  ctx.fillStyle = g === 'grass' ? '#627c54' : g === 'dark' ? '#2c2436' : '#c8d0c4';
+  ctx.fillRect(0, 0, CB.W, CB.H);
+  if (g === 'grass') { ctx.fillStyle = '#6e8a5e'; for (let k = 0; k < 140; k++) { const x = (k * 97) % CB.W, y = (k * 61 + (k * k) % 37) % CB.H; ctx.fillRect(x, y, 1, 2); ctx.fillRect(x + 2, y + 1, 1, 1); } }
+  // the arena wall: a stone rim, taller at the top
+  ctx.fillStyle = '#3a3546'; ctx.fillRect(0, 0, CB.W, CB.TOP + 10); ctx.fillRect(0, 0, 8, CB.H); ctx.fillRect(CB.W - 8, 0, 8, CB.H); ctx.fillRect(0, CB.H - 4, CB.W, 4);
+  ctx.fillStyle = '#5a5568'; ctx.fillRect(0, CB.TOP + 4, CB.W, 6); ctx.fillRect(6, CB.TOP + 4, 2, CB.H); ctx.fillRect(CB.W - 8, CB.TOP + 4, 2, CB.H);
+  ctx.fillStyle = '#7a7590'; for (let x = 0; x < CB.W; x += 12) ctx.fillRect(x + ((x / 12) % 2) * 6, CB.TOP + 4, 5, 1);
+}
+function cbPillar(ctx, [x, y, w, h]) {
+  ctx.fillStyle = '#0c1529'; ctx.fillRect(x - 1, y - h - 13, w + 2, h + 14);
+  ctx.fillStyle = '#5a5568'; ctx.fillRect(x, y - 12, w, 12);                 // its face
+  ctx.fillStyle = '#7a7590'; ctx.fillRect(x, y - h - 12, w, h);              // its top
+  ctx.fillStyle = '#9a95b0'; ctx.fillRect(x, y - h - 12, w, 1);
+  ctx.fillStyle = '#4a4558'; for (let k = 0; k < 3; k++) ctx.fillRect(x + 3 + k * 8, y - 9 + (k % 2) * 4, 4, 1);
+}
+function cbDrawDummy(ctx, e) {
+  const g = cb.g, oc = cbOff.getContext('2d');
+  if (e.dead) { const k = (g - e.diedAt) / 500; if (k >= 1) return; ctx.globalAlpha = 1 - k; }
+  oc.clearRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
+  const frozen = g < e.frozenUntil || g < e.statueUntil;
+  drawDummy(oc, AX, AY, frozen ? [] : e.hits, frozen ? e.freezeAt : g, e.hitDir);
+  const tint = g < e.flashUntil ? ['#ffffff', 1] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.3]
+    : g < e.soakUntil ? ['#5fd0c0', 0.28] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
+    : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.rend ? ['#c02a2a', Math.min(0.45, 0.08 * e.rend)]
+    : e.chill ? ['#a8ecff', 0.15 * e.chill] : e.big ? ['#5a3a20', 0.35] : null;
+  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, W, H); oc.globalAlpha = 1; }
+  const lift = e.lift ? cbLiftH(e) : 0;
+  if (lift) { ctx.fillStyle = 'rgba(12,21,41,0.35)'; ctx.fillRect(Math.round(e.x) - 6, Math.round(e.y) - 1, 12, 3); }
+  ctx.drawImage(cbOff, Math.round(e.x - AX), Math.round(e.y - AY - lift));
+  ctx.globalAlpha = 1;
+  if (e.dead) return;
+  const w = e.big ? 22 : 16, x = Math.round(e.x - w / 2), y = Math.round(e.y - 44 - lift);   // its HP
+  ctx.fillStyle = '#0c1529'; ctx.fillRect(x - 1, y - 1, w + 2, 4);
+  ctx.fillStyle = '#e0503a'; ctx.fillRect(x, y, Math.max(0, Math.round(w * e.hp / e.max)), 2);
+  if (e.marked) { ctx.fillStyle = Math.floor(cb.real / 200) % 2 ? '#ffffff' : '#c8e0ff'; ctx.fillRect(e.x, y - 6, 1, 3); ctx.fillRect(e.x - 1, y - 5, 3, 1); }
+  if (g < e.tauntUntil) { ctx.fillStyle = '#ffd45a'; ctx.fillRect(x + w + 2, y - 3, 1, 3); ctx.fillRect(x + w + 2, y + 1, 1, 1); }
+}
+function cbHeroPose() {
+  const h = cb.hero, g = cb.g, M = cbMoves();
+  let action = h.moving ? 'run' : 'idle', f = Math.floor(g / (h.moving ? 90 : 140)) % (h.moving ? 8 : 10), dir = h.face;
+  if (cb.charging) { const e = g - cb.charging.t0; action = M.charge.action; f = e < 360 ? Math.floor(e / 90) : 2 + Math.floor((e - 360) / 90) % 2; }
+  else if (h.seq) {
+    let acc = h.t0, done = true;
+    for (const [a, i, ms] of h.seq) { if (g < acc + ms) { action = a; f = i; done = false; break; } acc += ms; }
+    if (done) h.seq = null;
+    if (action === 'attack' && h.moving) action = 'run_attack';
+  }
+  if (h.mode === 'blizzard') { action = 'attack'; f = 4; dir = DIRS[[2, 0, 1, 3][Math.floor(g / 70) % 4]]; }
+  if (g - h.hurtAt < 300) { action = 'hurt'; f = Math.min(4, Math.floor((g - h.hurtAt) / 60)); }
+  return [action, f, dir];
+}
+function cbDrawHero(ctx, x, y, alpha = 1, tint = null) {
+  const h = cb.hero, [action, f, dir] = cbHeroPose();
+  const d4 = dirOf(h.aim);                           // the mech has four directions
+  if (h.mode === 'titan') {                          // the forge mech instead of him
+    const e = cb.g - h.titan0;
+    if (e < 600) { summonFrame(ctx, 'forge-golem', 'rise', Math.floor(e / 100), d4, x, y); return; }
+    const sm = cb.g - h.titanSmash;
+    if (sm < 420) summonFrame(ctx, 'forge-golem', 'smash', Math.floor(sm / 70), d4, x, y);
+    else summonFrame(ctx, 'forge-golem', h.moving ? 'walk' : 'idle', Math.floor(cb.g / 110), d4, x, y);
+    return;
+  }
+  if (h.crumble && cb.g - h.crumble < 600) summonFrame(ctx, 'forge-golem', 'crumble', Math.floor((cb.g - h.crumble) / 100), d4, x - 14, y);
+  if (!tint && alpha === 1) { drawHero(ctx, cbWeapon(), action, dir, f, x, y, { aura: $('aura').checked, power: $('power').checked }); return; }
+  const oc = cbOff.getContext('2d');
+  oc.clearRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
+  drawHero(oc, cbWeapon(), action, dir, f, AX, AY, { aura: false, power: false });
+  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, W, H); oc.globalAlpha = 1; oc.globalCompositeOperation = 'source-over'; }
+  ctx.globalAlpha = alpha; ctx.drawImage(cbOff, Math.round(x - AX), Math.round(y - AY)); ctx.globalAlpha = 1;
+}
+function cbSpirit(ctx, sp) {                         // a mentor's spirit: their own idle frames, as a glowing silhouette
+  const k = (cb.real - sp.real0) / sp.ms, a = k < 0.15 ? k / 0.15 : k > 0.75 ? (1 - k) / 0.25 : 1;
+  const im = img(sp.path); if (!ready(im)) return;
+  const oc = cbOff.getContext('2d');
+  oc.clearRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
+  oc.drawImage(im, (Math.floor(cb.real / 140) % 10) * W, 0, W, H, 0, 0, W, H);
+  oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = 0.65; oc.fillStyle = cbMoves().gauge.colour; oc.fillRect(0, 0, W, H);
+  oc.globalAlpha = 1; oc.globalCompositeOperation = 'source-over';
+  const x = Math.round(sp.x - AX), y = Math.round(sp.y - AY - 6 * a);
+  ctx.globalAlpha = 0.75 * a;
+  ctx.drawImage(cbOff, x, y);
+  ctx.globalAlpha = 1;
+}
+function cbAnimFrame(a) {
+  const ms = 1000 / a.fps, k = Math.floor((cb.g - a.g0) / ms);
+  if (k < 0) return -1;
+  const n = a.to - a.from + 1;
+  if (a.loop) return a.from + k % n;
+  if (k >= n) return a.hold ? a.to : -1;
+  return a.from + k;
 }
 function cbDraw() {
-  const ctx = cbCtx, g = cb.g, h = cb.hero, d = cb.dummy, M = cbMoves(), st = cbStance();
+  const ctx = cbCtx, g = cb.g, h = cb.hero, M = cbMoves();
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (cb.shake && cb.real - cb.shake.from < cb.shake.ms) {
     const k = 1 - (cb.real - cb.shake.from) / cb.shake.ms, a = Math.round(cb.shake.amp * k);
     ctx.translate(Math.round((Math.random() * 2 - 1) * a), Math.round((Math.random() * 2 - 1) * a));
   }
-  ctx.fillStyle = '#1c1722'; ctx.fillRect(-8, -8, CB.W + 16, CB.H + 16);
-  ground(ctx);
-  if (st === 'heavy') {                            // the wall the Breaker knocks things into (Crash)
-    ctx.fillStyle = '#0c1529'; ctx.fillRect(CB.WALL - 1, CB.Y - 41, 12, 43);
-    ctx.fillStyle = '#5a5568'; ctx.fillRect(CB.WALL, CB.Y - 40, 10, 41);
-    ctx.fillStyle = '#7a7590'; for (let y = CB.Y - 40; y < CB.Y; y += 8) ctx.fillRect(CB.WALL + (y % 16 ? 0 : 5), y, 5, 1);
+  const grey = g < cb.timestopUntil;
+  if (grey) ctx.filter = 'grayscale(1) brightness(0.8)';
+  cbField(ctx);
+  if (cb.dim && g < cb.dim.until) {                  // an Art dims the field so its light reads
+    const k = Math.min(1, (g - cb.dim.from) / 200, (cb.dim.until - g) / 300);
+    ctx.globalAlpha = cb.dim.amt * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
   }
-  for (const p of cb.grounds) if (g < p.until) {
-    const e = ARTS.effects[p.name], k = Math.floor((g - p.g0) / (1000 / p.fps));
-    if (!p.follow) effectFrame(ctx, p.name, 'front', k % e.frames, 0, p.x, p.y);
+  const vx = a => a.follow ? h.x : a.x, vy = a => a.follow ? h.y : a.y;
+  for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'back', cbVfxK(a), a.dir, vx(a), vy(a));
+  if (cb.moon && g < cb.moon.until) {                // Pack Hunt's red moon over the wall
+    const k = Math.min(1, (g - (cb.moon.until - 3500)) / 400);
+    ctx.fillStyle = '#5a0a14'; ctx.beginPath(); ctx.arc(CB.W / 2, CB.TOP - 2 + 12 * (1 - k), 13, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c0202a'; ctx.beginPath(); ctx.arc(CB.W / 2, CB.TOP - 2 + 12 * (1 - k), 11, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff5a5a'; ctx.fillRect(CB.W / 2 - 5, CB.TOP - 8 + 12 * (1 - k), 3, 2);
   }
-  for (const s of cb.swings) if (g >= s.g0 && g < s.hit) {        // the telegraph: a ring filling in
-    const f = (g - s.g0) / (s.hit - s.g0);
-    ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.35)';
-    ctx.beginPath(); ctx.ellipse(s.x, s.y, 14, 6, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(s.x, s.y, 14 * f, 6 * f, 0, 0, Math.PI * 2); ctx.fill();
+  // on the ground
+  for (const a of cb.anims) if (!a.imp && !a.vfx && a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(ctx, a.name, 'front', f, a.row, a.follow ? h.x : a.x, a.follow ? h.y : a.y); }
+  for (const o of cb.objs) if (o.ground && o.draw) o.draw(ctx);
+  for (const e of cb.enemies) if (e.swing && !e.dead) {                  // the telegraph: a ring filling in
+    const s = e.swing, f = Math.min(1, (g - s.g0) / (s.hit - s.g0));
+    ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(Math.round(s.x) + 0.5, Math.round(s.y) + 0.5, 14, 6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(Math.round(s.x), Math.round(s.y), 14 * f, 6 * f, 0, 0, Math.PI * 2); ctx.fill();
   }
-  // the dummy: knockback, status tints, the white hit flash
-  let kb = 0;
-  if (d.kb) { const e = g - d.kb.g0; kb = d.kb.px * (e < 90 ? 1 - (1 - e / 90) ** 2 : Math.max(0, 1 - (e - 90) / 400)); }
-  if (st === 'heavy') kb = Math.min(kb, CB.WALL - 12 - d.x);
-  const frozen = g < d.frozenUntil;
-  const oc = cbOff.getContext('2d');
-  oc.clearRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
-  drawDummy(oc, AX, AY, frozen ? [] : d.hits, frozen ? d.freezeAt : g, 'right');
-  const tint = g < d.flashUntil ? ['#ffffff', 1] : frozen ? ['#a8ecff', 0.6] : g < d.soakUntil ? ['#5fd0c0', 0.28]
-    : g < d.dazzleUntil ? ['#ffd45a', 0.3] : d.burn ? ['#f05a1c', Math.min(0.5, 0.06 * d.burn)] : d.rend ? ['#c02a2a', Math.min(0.45, 0.08 * d.rend)]
-    : d.chill ? ['#a8ecff', 0.15 * d.chill] : null;
-  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, W, H); oc.globalAlpha = 1; }
-  const drawD = () => ctx.drawImage(cbOff, Math.round(d.x + kb - AX), d.y - AY);
-  // the hero: charging, a move, or idle; hidden while he is spray or smoke
-  let hx = h.x;
-  if (h.slide) { const e = Math.min(1, (g - h.slide.g0) / h.slide.ms); hx = h.slide.from + (h.slide.to - h.slide.from) * (1 - (1 - e) ** 2); if (e >= 1) { h.x = h.slide.to; h.slide = null; } }
-  let action = 'idle', f = Math.floor(g / 140) % 10;
-  if (cb.charging) { const e = g - cb.charging.t0; action = M.charge.action; f = e < 360 ? Math.floor(e / 90) : 2 + Math.floor((e - 360) / 90) % 2; }
-  else if (h.seq) {
-    let acc = h.t0, done = true;
-    for (const [a, i, ms] of h.seq) { if (g < acc + ms) { action = a; f = i; done = false; break; } acc += ms; }
-    if (done) h.seq = null;
-  }
+  // everything standing, back to front
+  const list = [];
+  for (const p of PILLARS) list.push({ y: p[1], draw: c => cbPillar(c, p) });
+  for (const e of cb.enemies) list.push({ y: e.y, draw: c => cbDrawDummy(c, e) });
+  for (const o of cb.objs) { if (o.drawList) list.push(...o.drawList()); else if (o.sortY && o.draw) list.push({ y: o.sortY(), draw: c => o.draw(c) }); }
+  const ride = h.ride && g - h.ride.g0 < h.ride.ms ? 10 : 0;
   const hidden = h.hidden && g >= h.hidden.from && g < h.hidden.to;
-  drawD();
-  for (const p of cb.grounds) if (p.follow && g < p.until) effectFrame(ctx, p.name, 'front', Math.floor((g - p.g0) / 80) % 4, 0, Math.round(hx), h.y);
-  if (!hidden) {
-    if (g - h.hurtAt < 300) { action = 'hurt'; f = Math.min(4, Math.floor((g - h.hurtAt) / 60)); }
-    drawHero(ctx, cbWeapon(), action, 'right', f, Math.round(hx), h.y, { aura: $('aura').checked, power: $('power').checked });
-  }
-  if (d.marked) {                                  // the Mark: a small star over its head
-    ctx.fillStyle = '#0c1529'; ctx.fillRect(d.x - 2, d.y - 47, 5, 5);
-    ctx.fillStyle = Math.floor(cb.real / 200) % 2 ? '#ffffff' : '#c8e0ff'; ctx.fillRect(d.x, d.y - 46, 1, 3); ctx.fillRect(d.x - 1, d.y - 45, 3, 1);
-  }
-  if (cb.charging && M.charge.effect) { const [sx, sy] = cbSpawn(); effectFrame(ctx, M.charge.effect, 'front', Math.floor(g / 66) % 8, 0, sx, sy); }
+  list.push({ y: h.y, hero: true, draw: c => {
+    for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'back', f, a.row, h.x, h.y); }
+    if (cb.redFox && g < cb.redFox.until) for (let k = 0; k < cb.redFox.clones; k++) cbDrawHero(c, Math.round(h.x + (k ? 12 : -12)), Math.round(h.y + 4), 0.65, ['#5a0a14', 0.75]);
+    if (!hidden) cbDrawHero(c, Math.round(h.x), Math.round(h.y - ride));
+    for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'front', f, a.row, h.x, h.y); }
+  } });
+  for (const gh of cb.ghosts) list.push({ y: gh.y, draw: c => { const sv = h.face; h.face = gh.face; cbDrawHero(c, gh.x, gh.y, 0.55 * (1 - (g - gh.g0) / gh.ms), ['#ff2a2a', 0.7]); h.face = sv; } });
+  list.sort((a, b) => a.y - b.y);
+  for (const it of list) { if (grey && it.hero) ctx.filter = 'none'; it.draw(ctx); if (grey && it.hero) ctx.filter = 'grayscale(1) brightness(0.8)'; }
+  ctx.filter = 'none';
+  for (const sp of cb.spirits) cbSpirit(ctx, sp);
+  for (const a of cb.anims) if (!a.imp && !a.vfx && !a.ground && !a.follow) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(ctx, a.name, 'front', f, a.row, a.x, a.y); }
+  for (const o of cb.objs) if (o.over && o.draw) o.draw(ctx);
+  // the Chain of Dawn's links, back to his shield hand
+  const chainLinks = (x0, y0, x1, y1) => { const n = Math.floor(Math.hypot(x1 - x0, y1 - y0) / 3); for (let i = 0; i < n; i++) { const k = i / n; ctx.fillStyle = i % 2 ? '#ffd45a' : '#a8701e'; ctx.fillRect(Math.round(x0 + (x1 - x0) * k), Math.round(y0 + (y1 - y0) * k), 2, 2); } };
+  const [hx0, hy0] = [h.x, h.y - 16];
+  for (const s of cb.shots) if (s.chain) chainLinks(hx0, hy0, s.x, s.y);
+  for (const e of cb.enemies) if (e.yank) chainLinks(hx0, hy0, e.x, e.y - 14);
   for (const s of cb.shots) {
-    const q = flight(s.name, s.x0, s.y0, s.deg, g - s.t0, s.dist);
-    if (q) projFrame(ctx, s.name, q.deg, q.k, q.cx, q.cy);
+    const p = PROJ.projectiles[s.name], [ux, uy] = uv(s.deg), k = Math.floor((g - s.t0) / (1000 / p.fps));
+    const fd = p.rows === 1 ? (p.fixed_dir ?? 0) : s.deg, [fx, fy] = uv(fd);
+    projFrame(ctx, s.name, fd, k, s.x - fx * p.lead, s.y - fy * p.lead);
+    void ux; void uy;
   }
-  for (const e of cb.fx) impactFrame(ctx, e.name, Math.floor((g - e.g0) / (1000 / PROJ.impacts[e.name].fps)), e.x, e.y);
+  for (const a of cb.anims) if (a.imp) impactFrame(ctx, a.name, Math.floor((g - a.g0) / (1000 / PROJ.impacts[a.name].fps)), a.x, a.y);
+  for (const a of cb.anims) if (a.vfx && !a.under) vfxFrame(ctx, a.name, 'front', cbVfxK(a), a.dir, vx(a), vy(a));
+  for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a));
+  if (cb.charging && M.charge.effect) { const [sx, sy] = cbHand(); effectFrame(ctx, M.charge.effect, 'front', Math.floor(g / 66) % 8, 0, sx, sy); }
   for (const n of cb.nums) {
     const e = g - n.g0; if (e > 800) continue;
-    const s = n.big && $('cbFeel').value === 'new' ? 2 : 1;
-    const pop = e < 80 && s === 2 ? 3 : s;
-    cbDigits(ctx, n.v, n.x, Math.round(n.y - Math.min(14, e * 0.04)), n.el === 'hurt' ? '#ff6a5a' : ELEMENT[n.el], pop);
+    const s = n.big && $('cbFeel').value === 'new' ? 2 : 1, pop = e < 80 && s === 2 ? 3 : s;
+    cbDigits(ctx, n.v, n.x, Math.round(n.y - Math.min(14, e * 0.04)), n.el === 'hurt' ? '#ff6a5a' : ELEMENT[n.el] || '#ffffff', pop);
   }
-  // gauge pips and Step charges
+  if (cb.dark && g >= cb.dark.from && g < cb.dark.until) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#0c1529'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1; }
+  // the Art moment: the field dims, he is outlined, the name slides in
+  if (cb.moment && cb.real < cb.moment.until + 400) {
+    const live = cb.real < cb.moment.until;
+    if (live) {
+      ctx.globalAlpha = 0.6; ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
+      const col = M.gauge.colour;
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) cbDrawHero(ctx, Math.round(h.x) + dx, Math.round(h.y) + dy, 1, [col, 1]);
+      cbDrawHero(ctx, Math.round(h.x), Math.round(h.y));
+    }
+    const k = Math.min(1, (cb.real - (cb.moment.until - cbFlow().art_moment_ms)) / 120), bx = Math.round(-120 + 132 * k);
+    ctx.globalAlpha = live ? 1 : Math.max(0, 1 - (cb.real - cb.moment.until) / 400);
+    ctx.fillStyle = '#0c1529'; ctx.fillRect(bx - 2, 44, 124, 15); ctx.fillStyle = M.gauge.colour; ctx.fillRect(bx - 2, 58, 124, 1);
+    ctx.font = 'bold 9px ui-monospace, monospace'; ctx.fillStyle = '#ffffff'; ctx.fillText(cb.moment.name.toUpperCase(), bx + 4, 54);
+    ctx.globalAlpha = 1;
+  }
+  if (cb.flash && cb.real < cb.flash.until) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1; }
+  if (cb.tint && cb.real < cb.tint.until) { ctx.globalAlpha = 0.22; ctx.fillStyle = cb.tint.colour; ctx.fillRect(-8, -8, CB.W + 16, CB.H + 16); ctx.globalAlpha = 1; }
+  // the HUD: gauge, Step charges, counter, the four Arts
   for (let k = 0; k < 3; k++) {
-    const x = 10 + k * 10, y = 10, on = k < cb.gauge, glow = cb.gauge === 3 && Math.floor(cb.real / 150) % 2;
+    const x = 10 + k * 10, y = 8, on = k < cb.gauge, glow = cb.gauge === 3 && Math.floor(cb.real / 150) % 2;
     ctx.fillStyle = '#0c1529'; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.fill();
     ctx.fillStyle = on ? (glow ? '#ffffff' : M.gauge.colour) : '#2e3a48'; ctx.beginPath(); ctx.moveTo(x, y - 3); ctx.lineTo(x + 3, y); ctx.lineTo(x, y + 3); ctx.lineTo(x - 3, y); ctx.fill();
   }
-  for (let k = 0; k < M.step.charges; k++) { ctx.fillStyle = k < cb.steps ? '#e8e0f0' : '#2e3a48'; ctx.fillRect(8 + k * 8, 20, 6, 2); }
-  if (cb.primed) { ctx.fillStyle = '#e8b04b'; ctx.fillRect(8, 25, 14, 2); }
-  if (cb.tint && cb.real < cb.tint.until) { ctx.globalAlpha = 0.22; ctx.fillStyle = cb.tint.colour; ctx.fillRect(-8, -8, CB.W + 16, CB.H + 16); ctx.globalAlpha = 1; }
+  for (let k = 0; k < M.step.charges; k++) { ctx.fillStyle = k < cb.steps ? '#e8e0f0' : '#2e3a48'; ctx.fillRect(8 + k * 8, 16, 6, 2); }
+  if (cb.counter) { ctx.fillStyle = Math.floor(cb.real / 120) % 2 ? '#ffffff' : '#e8b04b'; ctx.fillRect(40, 16, 14, 2); }
+  M.arts.forEach((a, i) => {
+    const x = CB.W - 4 - (4 - i) * 16, y = 3, left = Math.max(0, (cb.cds[a.id] || 0) - g), full = a.cooldown_s * 1000 * cbCd();
+    ctx.fillStyle = '#0c1529'; ctx.fillRect(x, y, 14, 14);
+    ctx.fillStyle = cb.recast[a.id] ? '#ffffff' : left ? '#2e3a48' : M.gauge.colour; ctx.fillRect(x + 1, y + 1, 12, 12);
+    if (left) { ctx.fillStyle = '#5a6478'; ctx.fillRect(x + 1, y + 1 + Math.round(12 * (1 - left / full)), 12, Math.round(12 * left / full)); }
+    ctx.font = 'bold 7px ui-monospace, monospace'; ctx.fillStyle = '#0c1529'; ctx.fillText(['I', 'II', 'III', 'A'][i], x + (i === 2 ? 2 : i === 1 ? 4 : 5), y + 10);
+  });
   ctx.restore();
-  cb.fx = cb.fx.filter(e => g - e.g0 < 1200); cb.nums = cb.nums.filter(n => g - n.g0 < 900);
-  cb.shots = cb.shots.filter(s => g - s.t0 < 1500); cb.grounds = cb.grounds.filter(p => g < p.until);
-  cb.swings = cb.swings.filter(s => g < s.hit + 100);
-  const sts = cbStatus();
-  $('cbInfo').textContent = `combo ${cb.combo + 1}/3 · ${M.gauge.name} ${cb.gauge}/3 · Step ${cb.steps}/${M.step.charges}${cb.primed ? ' · Primed' : ''}${sts.length ? ' · ' + sts.join(' · ') : ''}`;
+  const sts = cb.enemies.filter(e => !e.dead).length;
+  $('cbInfo').textContent = `combo ${cb.combo + 1}/3 · ${M.gauge.name} ${cb.gauge}/3 · Step ${cb.steps}/${M.step.charges}${cb.counter ? ' · COUNTER' : ''}${h.mode ? ' · ' + h.mode : ''} · ${sts} dummies`;
 }
 function cbHelp() {
-  const M = cbMoves(), C = M.combo, S = M.step;
-  $('cbTitle').textContent = `${M.class}: combo, charge, Step`;
-  $('cbHelpText').innerHTML = `<b>Attack</b> (button, <code>J</code> or <code>Space</code>): tap for the combo (${C.map(m => m.name).join(', ')}), hold for the charge (${M.charge.half.name} at half, <b>${M.charge.full.name}</b> at full).
-    <b>Step</b> (<code>K</code>): ${S.name}, ${S.charges} charges; Step just before the dummy's swing lands for a Perfect Step (<b>${S.perfect}</b>: ${S.primed}).
-    Reaction: <b>${M.reaction.name}</b> (${M.reaction.trigger}). Finishers, full charges and Perfect Steps fill <b>${M.gauge.name}</b>.`;
+  const M = cbMoves(), C = M.combo, S = M.step, A = M.arts;
+  $('cbTitle').textContent = `${M.class}: combo, charge, Step and Arts`;
+  $('cbHelpText').innerHTML = `<b>Move</b> <code>WASD</code>/arrows (or hold the mouse on the field) &middot; <b>Attack</b> <code>J</code>/<code>Space</code>: tap for the combo (${C.map(m => m.name).join(', ')}${C[2].crowd ? ` or ${C[2].crowd.name} on a crowd` : ''}), hold for ${M.charge.half.name} / <b>${M.charge.full.name}</b>.
+    <b>Step</b> <code>K</code>/<code>Shift</code>: ${S.name} (${S.attack ? S.attack.what : ''}); it cancels anything and the combo carries on. Step as a swing lands: <b>${S.perfect}</b>, and the next tap is a counter that crits.
+    <b>Arts</b> <code>1</code>-<code>4</code>: ${A.map(a => `<b>${a.name}</b>`).join(', ')}. Position: ${M.position}. Reaction: <b>${M.reaction.name}</b>. Finishers, full charges and Perfect Steps fill <b>${M.gauge.name}</b>; at 3 the next Art is Surged.`;
+  A.forEach((a, i) => { $('cbArt' + i).textContent = `${i + 1} ${a.name}`; $('cbArt' + i).title = `${a.does}\nSurged: ${a.surged}`; });
+  $('cbArts').innerHTML = A.map(a => `<div><b>${a.slot === 'Affinity' ? 'Affinity' : a.slot}. ${a.name}</b> (${a.cooldown_s} s): ${a.does}. <i>Surged:</i> ${a.surged}.</div>`).join('');
 }
 function cbClassChanged() {
   const st = cbStance(), ws = CLASSES.find(c => c[1] === st)[2];
@@ -1011,7 +2099,7 @@ function setupCombat() {
   cbOff = document.createElement('canvas'); cbOff.width = W; cbOff.height = H;
   if (!$('cbClass').options.length) {
     $('cbClass').innerHTML = Object.entries(ARTS.moves).map(([st, m]) => `<option value="${st}">${m.class}</option>`).join('');
-    $('cbClass').value = 'staff';
+    $('cbClass').value = 'knight';
     $('cbClass').onchange = cbClassChanged;
     cbClassChanged();
   }
@@ -1021,26 +2109,38 @@ function setupCombat() {
   btn.onpointerdown = e => { e.preventDefault(); manual(); cbDown(); };
   btn.onpointerup = btn.onpointerleave = () => cbUp();
   $('cbStep').onclick = () => { manual(); cbStep(); };
+  for (let i = 0; i < 4; i++) $('cbArt' + i).onclick = () => { manual(); cbArt(i); };
   $('cbDemo').onclick = () => { cbDemo = !cbDemo; $('cbDemo').classList.toggle('on', cbDemo); cbReset(); };
   $('cbReset').onclick = () => cbReset();
+  const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * CB.W, (e.clientY - r.top) / r.height * CB.H]; };
+  c.onpointerdown = e => { manual(); cbPointer = at(e); c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (cbPointer) cbPointer = at(e); };
+  c.onpointerup = c.onpointercancel = () => { cbPointer = null; };
   if (setupCombat.keys) return;
   setupCombat.keys = true;
+  const MOVE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
   window.addEventListener('keydown', e => {
-    if (state.tab !== 'combat' || e.repeat) return;
+    if (state.tab !== 'combat') return;
+    if (MOVE.includes(e.code)) { e.preventDefault(); if (!e.repeat) manual(); cbKeys.add(e.code); return; }
+    if (e.repeat) return;
     if (e.code === 'KeyJ' || e.code === 'Space') { e.preventDefault(); manual(); cbDown(); }
-    if (e.code === 'KeyK') { e.preventDefault(); manual(); cbStep(); }
+    if (e.code === 'KeyK' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); manual(); cbStep(); }
+    const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
+    if (n >= 0) { e.preventDefault(); manual(); cbArt(n); }
   });
   window.addEventListener('keyup', e => {
+    cbKeys.delete(e.code);
     if (state.tab === 'combat' && (e.code === 'KeyJ' || e.code === 'Space')) cbUp();
   });
+  window.addEventListener('blur', () => cbKeys.clear());
 }
 
 // ---------------------------------------------------------------- UI
-function stages(id) {
+function stages(id, dirs = DIRS) {
   const box = $(id);
   box.innerHTML = '';
   const z = +$('zoom').value;
-  return DIRS.map(d => {
+  return dirs.map(d => {
     const div = document.createElement('div');
     div.className = 'stage';
     div.innerHTML = `<div class="cap"><span>${d}</span><span class="info"></span></div>`;
@@ -1054,7 +2154,7 @@ function stages(id) {
 }
 let heroSt = [], artSt = [], plans = {};
 function rebuild() {
-  heroSt = stages('heroStages');
+  heroSt = stages('heroStages', HERO_VIEW);
   artSt = stages('artStages');
   plans = {};
   $('zoomv').textContent = $('zoom').value + 'x';
@@ -1143,6 +2243,7 @@ async function main() {
   const D = window.PAGE_DATA;
   if (!D) throw new Error('art/previews/page-data.js is missing: rebuild the art (python3 build.py arts)');
   [ARTS, PROJ, SPAWN] = [D.arts, D.projectiles, D.spawns];
+  VFX = D.vfx ? D.vfx.effects : {};
   fillSelect($('hair'), [['Hair', [...HAIRS.map(h => [h, h]), ['none', 'bald']]]], 'short');
   fillSelect($('rank'), [['Rank', RANKS.map(r => [r, r])]], 'Torch');
   fillSelect($('weapon'), CLASSES.map(([l, , ws]) => [l, ws.map(w => [w, pretty(w)])]), 'broadsword');

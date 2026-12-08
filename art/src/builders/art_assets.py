@@ -1,6 +1,7 @@
 """Light Arts: their effect sheets, the summons, arts.json, and previews of every Art used on the
 training dummy."""
 import json
+import os
 
 from PIL import Image, ImageDraw
 
@@ -82,6 +83,7 @@ def catalogue():
                           'notes': a.notes or None} for a in arts.ARTS},
         'effects': eff,
         'summons': summ,
+        'flow': moves.FLOW,
         'moves': moves.MOVES,
         'hit_tiers': moves.HIT_TIERS,
     }
@@ -111,6 +113,8 @@ def page_data():
             return json.load(fh)
     data = {'arts': load('fx', 'arts.json'), 'projectiles': load('fx', 'projectiles.json'),
             'spawns': load('hero', 'projectile-spawns.json')}
+    if os.path.exists(out('sprites', 'fx', 'vfx.json')):
+        data['vfx'] = load('fx', 'vfx.json')
     with open(out('previews', 'page-data.js'), 'w') as fh:
         fh.write('// Written by art/src/build.py (arts): the catalogues index.html plays from.\n')
         fh.write('window.PAGE_DATA = ' + json.dumps(data, separators=(',', ':')) + ';\n')

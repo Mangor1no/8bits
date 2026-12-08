@@ -363,6 +363,26 @@
    "impact": "flare-hit",
    "notes": "6 tiles through everything; fire-line (arts.json) burns along its path for 3 s"
   },
+  "dawn-hook": {
+   "title": "Chain of Dawn",
+   "used_by": "Knight Art I",
+   "sheet": "projectiles/dawn-hook.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "fps": 15,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 12,
+   "speed": 20,
+   "pierce": false,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "light-hit",
+   "notes": "the barbed head of a chain of light: 5 tiles, hooks the first enemy and yanks it to him (a big one pulls him to it); the game draws the chain links back to his shield hand"
+  },
   "dawn-shield": {
    "title": "Dawn Shield",
    "used_by": "Knight Art II",

@@ -7,12 +7,14 @@ Previews of all of it are in [`../previews/`](../previews/).
 
 - **Character frames are 64 × 56.** The ground under the character, **(32, 46)**, is the anchor for
   every layer drawn with it (aura, rank power, the dummy, hit effects).
-- **Four directions**, one row each, always in this order: **down, left, right, up**. Left is right
-  mirrored.
-- **Hero and companion actions**, one block of 4 rows each, in this order: idle 10, run 8, attack 8,
-  run attack 8, hurt 5, death 7. That is 24 rows, 10 columns wide, unused cells empty. There is no
-  walk: the hero always runs.
-- **The hero has one more:** cast 8 (rows 25-28), for the Light Arts that are not a weapon move. He
+- **Directions**, one row each. Companions, people and creatures have **four**, always in this
+  order: **down, left, right, up**. **The hero has eight**: those four, then **down-left, down-right,
+  up-left, up-right** (three-quarter views; the left ones are the right ones mirrored).
+- **Hero and companion actions**, one block of rows each (8 for the hero, 4 for companions), in this
+  order: idle 10, run 8, attack 8, run attack 8, hurt 5, death 7. Companions: 24 rows, 10 columns
+  wide, unused cells empty. There is no walk: the hero always runs.
+- **The hero has one more action:** cast 8, so his sheets are 7 blocks of 8 rows (56 rows), for the
+  Light Arts that are not a weapon move. He
   crouches, rises onto his toes with his weapon up, a ball of light gathering over his head, and
   releases it on frame index 4 (like an attack's hit) with a ring of light on the ground. Every
   stance has it. Companions keep the 24 rows.
@@ -27,7 +29,7 @@ Previews of all of it are in [`../previews/`](../previews/).
 | `<stance>/base/<face>-<rank>.png` | The body and that rank's outfit: no hair, no weapon. Stances: `sword` (no class), `knight`, `heavy`, `daggers`, `bow`, `staff`, `crossbow`. |
 | `<stance>/hair/<style>-<rank>.png` | One hair style alone, for either face. |
 | `weapons/<weapon>-back.png`, `weapons/<weapon>-front.png` | The weapon behind him and in front of him, with its own effects (slash arcs, cracks, the release of a shot). The same for every face, rank and hair. |
-| `power/<weapon>/<rank>.png` | Rank power over the attack and run-attack rows, from Spark up (Wick has none). Laid out like the hero sheets (28 rows). |
+| `power/<weapon>/<rank>.png` | Rank power over the attack and run-attack rows, from Spark up (Wick has none). Laid out like the hero sheets (56 rows). |
 | `aura/<rank>.png` | The aura circle, Blaze up: 3 frames of 64 × 56, looping, drawn under the hero at the same anchor. |
 | `projectile-spawns.json` | For each ranged weapon, action and direction: the frame the shot leaves on, where its head starts (x, y in the cell) and which way it flies. |
 
@@ -81,6 +83,35 @@ the ground where he stood or lands), `arts/tide-puddle.png` (a loop on the groun
 their `moves` (impacts placed with their anchor on the cell centre: on the target's body for hits,
 on the ground for `judgement`, `avalanche-drop`, `glacier-breaker` and `step-dust`), plus
 `arts/fire-line.png`. The preview page's Combat tab plays every class (pick it in Class).
+
+`fx/arts.json` also has `flow`: the rules every class shares (he moves at `move_while_attacking` and
+`move_while_charging` of his speed, no root longer than `max_root_ms`, the Step cancels anything and
+the combo carries on for `combo_carries_ms`, the Art moment's and Surge flash's lengths, the auto-aim
+reach). Each stance's `step` has an `attack` (what the Step itself hits with) and each finisher may
+have a `crowd` version it swaps to. Each stance's `arts` lists its four Arts (I, II, III, Affinity):
+the action he plays, the effects, projectiles and summons used, the numbers, `does` and `surged`
+(the text), `recast`/`auto_ms` for Arts with an optional second press, and `mentor` (the sheet whose
+idle frame is drawn as the mentor's spirit) for the Affinity Art. New effects for them:
+`projectiles/dawn-hook.png`, `arts/sanctuary-bell.png`, `arts/ghost-shield.png`, `arts/ice-pillar.png`,
+`arts/avalanche-front.png` and `arts/venom-flower.png`.
+
+### `fx/vfx/`: effects drawn with pixelfx
+
+Every Art's big effect, the class reactions and the hits are drawn by code with pixelfx
+([`src/pixelfx/`](../src/pixelfx/), MIT) and exported by `python3 build.py vfx`. Each effect has up to
+three sheets, laid out alike (a grid of `cols` frames per row, `rows_per_dir` rows per direction):
+
+| Path | What |
+|---|---|
+| `vfx/<name>-back.png` | What goes behind characters (the far half of rings, floor frost, back crystals). |
+| `vfx/<name>-front.png` | What goes in front of them. |
+| `vfx/<name>-light.png` | Its light, kept at half size (`light_scale`): draw it scaled up and smoothed, **added** over the finished scene (canvas `lighter`, an additive blend in an engine). Premultiplied, it is the light itself. |
+
+`fx/vfx.json` gives each effect its `frame` size, `anchor` (on the ground under it), `frames`, `fps`,
+`loop`, `dirs` (null, or eight directions drawn from facing right: right, down-right, down,
+down-left, left, up-left, up, up-right), `cols`, `rows_per_dir`, `light_scale` and `cues` (seconds into
+the effect when something happens, e.g. `hit`). An effect that is cut short fades over its last 4
+frames. The game dims the field while an Art plays, so their light reads.
 
 ## `summons/`
 

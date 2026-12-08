@@ -14,12 +14,23 @@ import math
 
 from hero.outfits import _ranked_parts, BASE as H3BASE
 from hero.hair import BALD_SIDE, BALD_BACK, HAIR, COLOURS, look_parts
+from hero import diag
 
 W, H = 64, 56
 AX, AY = 32, 46
 GX, GY = AX - 12, AY - 31          # the 24 x 32 sprite box
 OUT = '#2B2230'
 DIRS = ['down', 'left', 'right', 'up']
+DIAGONALS = ['down-left', 'down-right', 'up-left', 'up-right']
+DIRS8 = DIRS + DIAGONALS
+# each hair style's three-quarter layers: its own when drawn, else the nearest view it has
+for _st, _h in HAIR.items():
+    _h.setdefault('dr', diag.HAIR_DIAG.get(_st, {}).get('dr', _h['side']))
+    _h.setdefault('ur', diag.HAIR_DIAG.get(_st, {}).get('ur', _h['back']))
+    if 'side_at' in _h and _st not in diag.HAIR_DIAG:
+        _h.setdefault('dr_at', _h['side_at'])
+    if 'back_at' in _h and _st not in diag.HAIR_DIAG:
+        _h.setdefault('ur_at', _h['back_at'])
 
 # ---------------------------------------------------------------------------
 # Rank colours for the side and back views (picked from each front outfit)
@@ -1085,6 +1096,104 @@ def _back(look, rank, p):
     return c
 
 
+def _diag(look, rank, p, front):
+    """Facing down-right (front=True) or up-right: the side view's limbs and weapon (see diag.py),
+    with the head, hair, torso and capelet in three-quarter."""
+    pal, s = _kit(look, rank)
+    c = Canvas(layers=True)
+    bob, lean = p.bob, p.lean
+    ox, oy = GX + p.push, GY
+    cape = _capelet_cols(rank)
+
+    def g(rows, x, y, outline=True):
+        c.part(_grid(rows, pal, ox + x, oy + y, prefix='_'), outline)
+
+    if p.fall:
+        return c
+    if rank == 'Keeper':
+        g(_hem(CAPE_SIDE if front else CAPE_BACK, rank), (5 if front else 3) + lean, (18 if front else 17) + bob)
+    c.part({(x + lean + p.push, y): v for (x, y), v in _scarf_tail('right', bob, p.wave, p.flow).items()})
+    sh = (ox + 13 + lean, oy + 19 + bob)
+    (hdx, hdy), d, n = _main_pose('right', p, 'ready')
+    if p.sword in _rest(p):
+        hdx += p.swing
+        d = _tilted(d, -_blade_tilt(p))
+        if p.kit is None or p.kit.stance.hold_out:
+            hdx += 2
+    hand = (sh[0] + hdx, sh[1] + hdy)
+    sh_far = (ox + 9 + lean, oy + 19 + bob)
+    far_hand = p.kit.stance.off_hand('right', p, sh_far, hand, d) if p.kit is not None else None
+    if not far_hand:
+        far_hand = (sh_far[0] + p.off[0], sh_far[1] + p.off[1]) if p.off else (sh_far[0] - p.swing - 1, sh_far[1] + 4)
+    _note(p, 'right', hand, d, n, far_hand)
+    c.part(_limb(sh_far, far_hand, s['a'] if front else s['A'], _darken(s['a']),
+                 end='hand', end_col=_darken(s['g'], 0.15) if not front else s['g']))
+    _off_item(c, 'side', far_hand, p)
+    (fdx, flift), (ndx, nlift) = p.legs
+
+    def leg(hipx, dx, lift, light, dark, boot, boot_d):
+        hip = (ox + hipx, oy + 25)
+        ank = (ox + hipx + dx, oy + 29 - lift)
+        cells = _limb(hip, ank, light, light)
+        cells.update({(x + 2, y): dark for (x, y) in _line(hip, ank)})
+        bx, by = ank
+        foot = ((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (3, 1)) if front else ((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1))
+        for (fx, fy) in foot:
+            cells[(bx + fx, by + fy)] = boot if fy == 0 else boot_d
+        c.part(cells)
+
+    # the stride is shorter turned three-quarter on: some of it goes into and out of the screen
+    k = 0.7
+    leg(8 if front else 12, round(fdx * k), flift, s['p'], _darken(s['p']), s['N'], _darken(s['N']))
+    leg(12 if front else 8, round(ndx * k), nlift, s['P'], s['p'], s['B'], s['N'])
+    behind = p.kit.stance.behind('right', p) if p.kit is not None else p.sword in ('windup',)
+    if behind:
+        _wpn(look, c, hand, d, n, fist=s['g'], layer='back', p=p)
+    if front:
+        c.part(_shape(diag.HOOD_DR, cape, ox + 3 + lean, oy + 14 + bob))
+        g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
+        if rank != 'Keeper':        # the lantern on his far (left) hip, just showing past the body
+            c.part(_grid(LANTERN, pal, ox + 16 + lean - (1 if p.swing > 0 else 0), oy + 23 + bob))
+    else:
+        g(TORSO_BACK[rank], 7 + lean, 18 + bob)
+        if rank in ('Blaze', 'Beacon'):
+            g(_hem(COAT_BACK, rank), 7 + lean, 24 + bob)
+    face = look.split('/')[0]
+    if front:
+        head = [list(r) for r in diag.BALD_DR[face]]
+        if p.eyes in ('blink', 'squeeze'):
+            for y in (9, 10, 11):
+                for x in range(17):
+                    if head[y][x] in 'lwdWEe':
+                        head[y][x] = 's'
+            for x in (7, 8, 9, 13, 14):
+                head[10][x] = 'l'
+        head = [''.join(r) for r in head]
+        c.part(_shape(diag.CAPELET_DR, cape, ox + 3 + lean, oy + 16 + bob))
+        _hero_head(c, look, 'dr', head, pal, ox + 3 + lean, oy + bob)
+        g(diag.SCARF_DR, 5 + lean, 14 + bob)
+    else:
+        c.part(_shape(diag.CAPELET_UR, cape, ox + 3 + lean, oy + 16 + bob))
+        g(diag.SCARF_UR, 7 + lean, 16 + bob)
+        c.part(_shape(diag.HOOD_UR, cape, ox + 6 + lean, oy + 18 + bob))
+        g(diag.SCARF_UR, 7 + lean, 16 + bob, outline=False)
+        _hero_head(c, look, 'ur', diag.BALD_UR, pal, ox + 4 + lean, oy + 1 + bob)
+    arm = _limb(sh, hand, s['A'], s['a'], end='hand', end_col=s['g'])
+    if s.get('S'):
+        arm.update({(sh[0] - 1, sh[1] - 1): s['S'], (sh[0], sh[1] - 1): s['S3'],
+                    (sh[0] + 1, sh[1] - 1): s['S'], (sh[0] - 1, sh[1]): s['s2'],
+                    (sh[0], sh[1]): s['S'], (sh[0] + 1, sh[1]): s['S'], (sh[0] + 2, sh[1]): s['s2']})
+    if p.sword in _rest(p):
+        below = {q: v for q, v in arm.items() if q[1] > oy + 20 + bob}
+        c.part(below or arm)
+    else:
+        c.part(arm)
+    if not behind:
+        _wpn(look, c, hand, d, n, fist=s['g'], p=p)
+    _kit_extra(c, 'right', p)
+    return c
+
+
 # ---------------------------------------------------------------------------
 # Post effects: shadow, tint, fall
 # ---------------------------------------------------------------------------
@@ -1275,11 +1384,15 @@ def render_layers(look, rank, direction, p):
     """The frame as layers: {'back': ..., 'body': ..., 'front': ...}, each {(x, y): (r, g, b, a)}.
     The hero's weapon is on 'back' (behind him) and 'front' (in front of him, with its slash and
     effects); the body (with its ground shadow) holds everything else. A companion is all body."""
-    if p.side and direction in ('left', 'right'):
+    if _is_char(look) and direction in DIAGONALS:
+        direction = direction.split('-')[1] if direction.startswith('up') is False else 'up'   # companions: 4 views
+    if p.side and direction in ('left', 'right') + tuple(DIAGONALS):
         p = Pose(dict(p, **p.side))
     if _is_char(look) and look.magic and p.sword in CAST:
         p = Pose(dict(p, sword=CAST[p.sword]))
-    view = {'down': _front, 'right': _side, 'left': _side, 'up': _back}[direction]
+    view = {'down': _front, 'right': _side, 'left': _side, 'up': _back,
+            'down-right': lambda lk, rk, pp: _diag(lk, rk, pp, True), 'down-left': lambda lk, rk, pp: _diag(lk, rk, pp, True),
+            'up-right': lambda lk, rk, pp: _diag(lk, rk, pp, False), 'up-left': lambda lk, rk, pp: _diag(lk, rk, pp, False)}[direction]
     if _is_char(look):
         look.pose = p                    # weapons can read the pose (a staff rests upright)
         look.view = direction
@@ -1299,7 +1412,7 @@ def render_layers(look, rank, direction, p):
         # the hero lies where the plain bald hero (male, Wick) would: every outfit, hair and
         # weapon layer turns about the same point, so the layers still fit together
         ref = None if _is_char(look) else draw(stand, 'male/none', 'Wick')['body']
-        L = {k: _lie(v, forward=direction in ('right', 'left'), ref=ref or L['body']) for k, v in L.items()}
+        L = {k: _lie(v, forward=direction not in ('down', 'up'), ref=ref or L['body']) for k, v in L.items()}
     elif p.fall == 1:
         L = draw(Pose(dict(p, fall=0)))
         # slump: the upper body sinks onto the knees
@@ -1320,7 +1433,7 @@ def render_layers(look, rank, direction, p):
     fx.px = L['body'] if _is_char(look) else L['front']    # effects go over the hero
     if p.sparkle:
         _sparkle(fx, GX + p.sparkle[0], GY + p.sparkle[1])
-    v = 'right' if direction in ('right', 'left') else direction
+    v = 'right' if direction not in ('down', 'up') else direction
     if _is_char(look) and look.magic and p.fall == 0:
         c2 = Canvas()
         c2.px = L['body']
@@ -1337,7 +1450,7 @@ def render_layers(look, rank, direction, p):
             px = _tint(px, p.tint)
         if p.hop:
             px = {(x, y - p.hop): col for (x, y), col in px.items()}
-        if direction in ('left', 'up'):
+        if direction in ('left', 'up', 'down-left', 'up-left'):
             # left is right mirrored; the back view is drawn with the sword on the viewer's left
             # and mirrored so it sits in his right hand (viewer's right from behind)
             px = {(2 * AX - 1 - x, y): col for (x, y), col in px.items()}

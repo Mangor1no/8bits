@@ -324,6 +324,20 @@ EFFECTS = [
     Effect('fire-line', 'Firebrand fire line', 'pixellab', 0, (40, 28), (20, 22), place='left-behind', fps=12,
            notes="along the Firebrand Bolt's path, one every 2 tiles (each is a 1 tile strip): loop for 3 s; "
                  'enemies in it take Burn'),
+    Effect('sanctuary-bell', 'Sanctuary Bell', 'pixellab', 0, (112, 136), (56, 110), place='target-ground', fps=16,
+           notes='frames 0-3 the bell falls, 4-9 it lands and rings (play these again for every ring), 10-13 it '
+                 'stands: hold the last frame while it lasts'),
+    Effect('ghost-shield', 'Wickhaven Stand ghost shield', 'pixellab', 0, (32, 44), (16, 40), place='target-ground',
+           fps=10, notes='one shield of the ghostly wall: the game sets 7 in a row across his facing, a loop each, '
+                         'and marches the row forward'),
+    Effect('ice-pillar', 'Glacier Cleave ice', 'pixellab', 0, (36, 56), (18, 46), place='target-ground', fps=16,
+           notes='one piece of the ice wall his swing leaves: the game sets 5 along the arc; hold the last frame '
+                 'for 4 s; icebreak when it shatters'),
+    Effect('avalanche-front', 'Avalanche front', 'pixellab', 0, (64, 56), (32, 44), place='moving', fps=12,
+           notes='the rolling front of the avalanche, a loop: the game lays copies every 40 px across the screen '
+                 '(they overlap) and rolls the row down from the top'),
+    Effect('venom-flower', 'Venom Bloom flower', 'pixellab', 0, (48, 44), (24, 30), place='target-ground', fps=12,
+           notes='a loop where the arrow landed, for 5 s; it spits Venom at enemies within 2 tiles'),
     Effect('rend-flurry', 'Rend Flurry', 'pixellab', 0, (48, 48), (24, 24), place='target', fps=20,
            notes='over the target: three quick cuts, each with a spark pop'),
 ]

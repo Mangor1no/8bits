@@ -10,16 +10,18 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
   props     the training dummy, and the hero attacking it
   cast      companions, and every region's people and creatures
   arts      the Light Arts: effect sheets, the summons, arts.json, every Art used on the dummy
+  vfx       the effects drawn with pixelfx (pixelfx/src/fx/8bits): sprites/fx/vfx/, vfx.json (needs Node)
 
 What each sheet holds and how the game puts them together: art/sprites/README.md.
 """
 import sys
 import time
 
-from builders import hero_assets, weapon_assets, fx_assets, prop_assets, cast_assets, art_assets
+from builders import hero_assets, weapon_assets, fx_assets, prop_assets, cast_assets, art_assets, vfx_assets
 
 PARTS = {'hero': hero_assets.build, 'weapons': weapon_assets.build, 'fx': fx_assets.build,
-         'props': prop_assets.build, 'cast': cast_assets.build, 'arts': art_assets.build}
+         'props': prop_assets.build, 'cast': cast_assets.build, 'arts': art_assets.build,
+         'vfx': vfx_assets.build}
 
 if __name__ == '__main__':
     wanted = sys.argv[1:] or list(PARTS)

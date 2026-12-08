@@ -49,11 +49,11 @@ Every class follows the same pattern, so players always know where to look.
 
 | # | Set | Races | Pieces | 2 pieces | Full set (4 pieces) |
 |---|---|---|---|---|---|
-| 1 | **Squire's Kit** *Briarfield training gear. Smells of hay.* | Human | H A G B | +10% Block chance | **Shield Charge** cools down 50% faster; each Charge gives +5% damage for the rest of the battle (max 10) |
+| 1 | **Squire's Kit** *Briarfield training gear. Smells of hay.* | Human | H A G B | +10% Block chance | **Chain of Dawn** cools down 50% faster; each Charge gives +5% damage for the rest of the battle (max 10) |
 | 2 | **Wickhaven Watch** *Polished for parades, dented for real.* | Human | W A R Am | +15% Defense | Blocks build **Guard** (max 20). At 20, the next **Dawn Shield** spends it all: +5% damage and 1 more bounce per 4 Guard, and it taunts for 2 s longer |
 | 3 | **Deepforge Bulwark** *Rivets you could hang a door on.* | Dwarf | H A B Am | Block stops 70% of a hit instead of 60% | Blocked damage is **reflected as Ember damage** and Burns the attacker. Leans **Bulwark**. |
 | 4 | **Old Guard of the Long Night** *They held the gate while he went on alone.* | Human | W H A C | Resolve revives with +20% HP | Each Resolve used gives **+25% damage and +25% Block** for the rest of the battle (stacks) |
-| 5 | **Hearth Banner** *Stitched by four hands.* | Human ×2, Dwarf ×2 | G B Am C | Aura Arts +20% effect | **Hallowed Ground lasts the whole battle** and enemies inside it falter twice as often |
+| 5 | **Hearth Banner** *Stitched by four hands.* | Human ×2, Dwarf ×2 | G B Am C | Aura Arts +20% effect | **Sanctuary Bell lasts the whole battle** and enemies inside it falter twice as often |
 | 6 | **Dawnwarden** *Bright enough to argue with the dark.* | Human, Dwarf, Elf, Merfolk | W H R Am | +30% Light damage | Every 10th block calls down a **pillar of light**: 300% weapon damage, Dazzles every enemy. Leans **Lantern Knight**. |
 
 ## Breaker
@@ -61,12 +61,12 @@ Every class follows the same pattern, so players always know where to look.
 
 | # | Set | Races | Pieces | 2 pieces | Full set (4 pieces) |
 |---|---|---|---|---|---|
-| 1 | **Woodcutter's Kit** *The axe was for trees. Mostly.* | Human | H A G B | +15% stun duration | **Cleave hits twice**; the second hit deals 50% |
-| 2 | **Cairnbreaker** *One stone for every pass crossed.* | Orc | W A G Am | +20% Frost damage | **Ground Slam Freezes** at once; Frozen enemies that die shatter and Chill everything nearby |
+| 1 | **Woodcutter's Kit** *The axe was for trees. Mostly.* | Human | H A G B | +15% stun duration | **Glacier Cleave hits twice**; the second hit deals 50% |
+| 2 | **Cairnbreaker** *One stone for every pass crossed.* | Orc | W A G Am | +20% Frost damage | **Frost Quake Freezes** at once; Frozen enemies that die shatter and Chill everything nearby |
 | 3 | **Wolfpelt Berserker** *Still smells of the hunt.* | Beastkin | H A B R | +10% life steal below 50% HP | Every 10% HP missing gives **+8% attack speed and +3% life steal**. Leans **Last Stand**. |
-| 4 | **Long Night Vanguard** *The first line. The first to fall.* | Human | W H A B | +20% damage to bosses | Stunned enemies take **double damage from Cleave**, and Cleave always stuns. Leans **Unstoppable**. |
-| 5 | **Frost Banner** *Carried home at last.* | Orc ×2, Beastkin ×2 | G B Am C | Whirlwind lasts 50% longer | **Whirlwind Freezes every enemy it hits for 2 s**; while it spins, Frozen enemies take +40% damage |
-| 6 | **Avalanche** *The mountain moves when you do.* | Orc, Beastkin, Dwarf, Human | W R Am C | +25% area of effect | **Avalanche Rift casts itself every 8 s**; each cast adds +10% damage to the next (max 5) |
+| 4 | **Long Night Vanguard** *The first line. The first to fall.* | Human | W H A B | +20% damage to bosses | Stunned enemies take **double damage from Glacier Cleave**, and Glacier Cleave always stuns. Leans **Unstoppable**. |
+| 5 | **Frost Banner** *Carried home at last.* | Orc ×2, Beastkin ×2 | G B Am C | Blizzard lasts 50% longer | **Blizzard Freezes every enemy it hits for 2 s**; while it spins, Frozen enemies take +40% damage |
+| 6 | **Avalanche** *The mountain moves when you do.* | Orc, Beastkin, Dwarf, Human | W R Am C | +25% area of effect | **Avalanche casts itself every 8 s**; each cast adds +10% damage to the next (max 5) |
 
 ## Assassin
 > Dodges, Rend, crits, executes. Major race Beastkin, minor Elves.
@@ -74,7 +74,7 @@ Every class follows the same pattern, so players always know where to look.
 | # | Set | Races | Pieces | 2 pieces | Full set (4 pieces) |
 |---|---|---|---|---|---|
 | 1 | **Poacher's Kit** *Soft boots, quiet buckles.* | Human | H A G B | +5% Dodge | **Fox Step resets** when it kills |
-| 2 | **Briar Fang** *Thorn-wrapped, never clean.* | Beastkin | W G B R | +20% Rend damage | **Rend Flurry strikes 10 times**; each Rend stack on an enemy gives it +4% crit damage taken |
+| 2 | **Briar Fang** *Thorn-wrapped, never clean.* | Beastkin | W G B R | +20% Rend damage | **Thousand Cuts strikes 10 times**; each Rend stack on an enemy gives it +4% crit damage taken |
 | 3 | **Silverwood Shade** *Grey on grey on grey.* | Elf | H A Am C | +15% crit damage | After a dodge, Lio **vanishes for 1 s**; his next hit is a sure crit with +100% crit damage. Leans **Bladedancer**. |
 | 4 | **Long Night Couriers** *Every message arrived. Not every courier.* | Human | A B R C | +10% attack speed | The first enemy hit each wave gets **Mark and 3 Rend**; killing it gives +30% attack speed for 5 s |
 | 5 | **Hollow Moon Pack** *Ashfang's own pattern.* | Beastkin ×2, Elf ×2 | W H Am C | +25% pet damage | **Your pets become spirit foxes** that copy Fox Step; **Pack Hunt** executes below 25% HP |
@@ -85,11 +85,11 @@ Every class follows the same pattern, so players always know where to look.
 
 | # | Set | Races | Pieces | 2 pieces | Full set (4 pieces) |
 |---|---|---|---|---|---|
-| 1 | **Hunter's Kit** *Rabbit stew, every night.* | Human | H A G B | +8% attack speed | **Volley fires 8 arrows** |
+| 1 | **Hunter's Kit** *Rabbit stew, every night.* | Human | H A G B | +8% attack speed | **Split Arrow fires 8 arrows** |
 | 2 | **Starleaf Watch** *They've watched the same tree for 400 years.* | Elf | W H R Am | +20% crit damage to Marked enemies | **Marks never expire**; a Marked enemy that dies passes its Mark to 2 more. |
 | 3 | **Wickhaven Rooftop** *Rusk's lads, on the chimneys.* | Human | A G B C | +20% damage to the back of a wave | While no enemy has reached Lio: **+40% damage and +15% attack speed** |
 | 4 | **Long Night Lamplighters** *They lit the roads so others could walk them.* | Human | H A B Am | +15% Star damage | Every crit stores a **star** (max 10). At 10, his next Light Art also fires all ten as sure crits |
-| 5 | **Silver Choir** *Bowstrings tuned to one chord.* | Elf ×2, Human ×2 | W G R C | Starfall Volley +30% arrows | **Starfall Volley casts itself every 10 s**, and its crits Mark |
+| 5 | **Silver Choir** *Bowstrings tuned to one chord.* | Elf ×2, Human ×2 | W G R C | Starfall +30% arrows | **Starfall casts itself every 10 s**, and its crits Mark |
 | 6 | **Windward** *The wind does half the aiming.* | Elf, Human, Beastkin, Dwarf | W A B R | +15% attack speed | Arrows **chain to 2 more enemies**, each chain +20% damage. Leans **Windrunner**. |
 
 ## Mage
@@ -109,11 +109,11 @@ Every class follows the same pattern, so players always know where to look.
 
 | # | Set | Races | Pieces | 2 pieces | Full set (4 pieces) |
 |---|---|---|---|---|---|
-| 1 | **Tinker's Apron** *More pockets than sense.* | Human | H A G B | +20% construct HP | **Bellows Bomb throws 3 bombs** |
+| 1 | **Tinker's Apron** *More pockets than sense.* | Human | H A G B | +20% construct HP | **Bouncing Bomb throws 3 bombs** |
 | 2 | **Emberforged Siege** *Built for walls. Works on shadows.* | Dwarf | W A G Am | +20% Ember damage | **Ballista Turret lasts the whole battle**; its bolts are Ember and Burn |
 | 3 | **Saltmere Pipework** *Leaks. On purpose.* | Merfolk | H B R C | +15% construct attack speed | Constructs **vent Steam every 3 s** around themselves (Dazzles; Ember + Soak reactions) |
 | 4 | **Long Night Clockwork** *Wound once, still ticking.* | Human | A G R Am | +10% construct damage per active construct | Constructs that expire **rebuild themselves once** at 50% HP |
-| 5 | **Forge Warden** *Kara's masterpiece. She says it's "fine."* | Dwarf ×2, Merfolk ×2 | W H A C | Forge Golem lasts 50% longer | **Forge Golem stays the whole battle** and draws attacks; Lio's bolts near it deal +50% and Burn. Leans **Siegewright**. |
+| 5 | **Forge Warden** *Kara's masterpiece. She says it's "fine."* | Dwarf ×2, Merfolk ×2 | W H A C | Forge Titan lasts 50% longer | **Forge Titan stays the whole battle** and draws attacks; Lio's bolts near it deal +50% and Burn. Leans **Siegewright**. |
 | 6 | **Grand Workshop** *Every tool, one belt.* | Dwarf, Merfolk, Human, Orc | W B R Am | Gear affixes +10% | Every 15 s Lio **builds a free construct** from his Arts (beyond the limit). Leans **Forgemaster**. |
 
 ---

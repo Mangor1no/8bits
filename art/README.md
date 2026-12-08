@@ -24,6 +24,17 @@ Everything in `sprites/` and `previews/` comes out of the build, apart from one 
 `previews/hero/style-options.png` (the early style test that locked the look). Don't edit
 generated files by hand: change the drawing in `src/` (or the PixelLab export) and rebuild.
 
+## Effects drawn with pixelfx
+
+The Arts' effects, the class reactions and the hits are drawn by code with
+[pixelfx](https://github.com/patch-gg/pixelfx) (MIT, vendored in [`src/pixelfx/`](src/pixelfx/README.md)),
+to the bar of the PixelHit *Pixel Effects Pack*: big, lit, dense effects with an additive light layer.
+Our own effects are `src/pixelfx/src/fx/8bits/*.js`: most wrap a library effect in the class's
+element colours (`_wrap.js`, `_pal.js`); Frost Comet's landing, the snow and wave fronts, the fox
+dash and the bell ring are drawn for the game's top-down camera (areas on the floor, not lines).
+`python3 build.py vfx` (needs Node 18+) exports them to `sprites/fx/vfx/` (see
+[sprites/README.md](sprites/README.md#fxvfx-effects-drawn-with-pixelfx)).
+
 ## PixelLab pieces
 
 **Rules for every PixelLab generation** (checked frame by frame at 3x before anything is packed):
@@ -63,6 +74,12 @@ each frame's anchor on the cell's, and lays out the Great Wave's row of five. It
 | `dawn-thrust`, `starshot`, `comet-draw`, `firebrand-bolt` | `fx/projectiles/<name>.png`: the Knight's and Archer's and Artificer's full charges, the Archer's finisher, turned to 16 directions |
 | `shield-bash`, `judgement`, `parry`, `avalanche-drop`, `glacier-breaker`, `crash`, `step-dust`, `fang-cross`, `shadow-step`, `bloodlet`, `starburst`, `smoke-hop`, `overheat` | `fx/impacts/<name>.png`: the other five classes' finishers, full charges, Steps, Perfect Steps and reactions (`moves` in `fx/arts.json` says which is which) |
 | `fire-line` | `fx/arts/fire-line.png`: the burning strip Firebrand Bolt leaves on the ground (a loop) |
+| `dawn-hook` | `fx/projectiles/dawn-hook.png`: Chain of Dawn's barbed hook of light (the engine draws the chain back to his hand), 16 directions |
+| `sanctuary-bell` | `fx/arts/sanctuary-bell.png`: the bell falls (frames 0–3), lands and rings (4–9, replayed for each ring), then stands (10–13, hold the last); anchor on the ground under it |
+| `ghost-shield` | `fx/arts/ghost-shield.png`: one ghostly gold shield, a loop; Wickhaven Stand sets a row of seven |
+| `ice-pillar` | `fx/arts/ice-pillar.png`: Glacier Cleave's pillar rising out of the ground (hold the last frame) |
+| `avalanche-front` | `fx/arts/avalanche-front.png`: a loop of rolling snow; Avalanche tiles copies every ~40 px into a front that sweeps the screen |
+| `venom-flower` | `fx/arts/venom-flower.png`: Venom Bloom's flower, a loop on the ground |
 | `starfall-zone`, `venom-cloud-<start\|loop\|end>`, `mine-armed-<start\|loop>`, `maelstrom-<start\|loop\|end>`, `rend-flurry` | `fx/arts/<name>.png` |
 | `arrow-hit`, `arrow-stuck`, `bolt-hit`, `light-hit`, `shadow-hit`, `flare-hit`, `pierce-hit`, `venom-hit`, `starfall-hit`, `ballista-hit`, `bomb-blast`, `mine-blast`, `slash-hit`, `smash-hit`, `fox-hit` | `fx/impacts/<name>.png` |
 

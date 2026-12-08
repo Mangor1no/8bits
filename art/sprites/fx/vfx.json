@@ -1,0 +1,1200 @@
+{
+ "effects": {
+  "arrow-hit": {
+   "name": "Arrow hit",
+   "frame": [
+    114,
+    70
+   ],
+   "anchor": [
+    26,
+    55
+   ],
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/arrow-hit-front.png",
+    "light": "vfx/arrow-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
+  },
+  "bell-ring": {
+   "name": "Bell ring",
+   "frame": [
+    123,
+    90
+   ],
+   "anchor": [
+    61,
+    50
+   ],
+   "frames": 17,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/bell-ring-back.png",
+    "front": "vfx/bell-ring-front.png",
+    "light": "vfx/bell-ring-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ring of light racing out over the floor, motes lifting off it."
+  },
+  "blizzard": {
+   "name": "Blizzard",
+   "frame": [
+    94,
+    113
+   ],
+   "anchor": [
+    50,
+    99
+   ],
+   "frames": 40,
+   "fps": 20,
+   "loop": true,
+   "duration": 2,
+   "dirs": null,
+   "cols": 40,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/blizzard-back.png",
+    "front": "vfx/blizzard-front.png",
+    "light": "vfx/blizzard-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A swirling snow tornado: wind bands spin up a leaning funnel, flakes and ice crystals orbit in front and behind, snow boils at its foot and cold light fills its throat."
+  },
+  "blood-cuts": {
+   "name": "Blood cuts",
+   "frame": [
+    106,
+    86
+   ],
+   "anchor": [
+    8,
+    68
+   ],
+   "frames": 20,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.95,
+   "dirs": null,
+   "cols": 20,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/blood-cuts-front.png",
+    "light": "vfx/blood-cuts-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A flurry of small quick crescents at every angle in front of the fighter, each with a flick of sparks, finished by one big cut that glints and bursts."
+  },
+  "blood-hit": {
+   "name": "Blood hit",
+   "frame": [
+    164,
+    124
+   ],
+   "anchor": [
+    69,
+    94
+   ],
+   "frames": 19,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.9,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/blood-hit-front.png",
+    "light": "vfx/blood-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A critical hit: a jagged starburst slams in white and overshoots, a ring breaks into flying arcs, sparks streak off, shards tumble to the floor under a big flare."
+  },
+  "bloodlet": {
+   "name": "Bloodlet",
+   "frame": [
+    247,
+    220
+   ],
+   "anchor": [
+    124,
+    178
+   ],
+   "frames": 27,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.3,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/bloodlet-back.png",
+    "front": "vfx/bloodlet-front.png",
+    "light": "vfx/bloodlet-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Motes swirl into a pulsing core, a black star cuts across a violet-white flash, and a black sphere burns at the rim, throws lit shards and smoke, then collapses."
+  },
+  "bolt-hit": {
+   "name": "Bolt hit",
+   "frame": [
+    114,
+    70
+   ],
+   "anchor": [
+    26,
+    55
+   ],
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/bolt-hit-front.png",
+    "light": "vfx/bolt-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
+  },
+  "bomb-blast": {
+   "name": "Bomb blast",
+   "frame": [
+    285,
+    195
+   ],
+   "anchor": [
+    147,
+    151
+   ],
+   "frames": 31,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.5,
+   "dirs": null,
+   "cols": 14,
+   "rows_per_dir": 3,
+   "sheets": {
+    "back": "vfx/bomb-blast-back.png",
+    "front": "vfx/bomb-blast-front.png",
+    "light": "vfx/bomb-blast-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch."
+  },
+  "bomb-pop": {
+   "name": "Bomb pop",
+   "frame": [
+    166,
+    164
+   ],
+   "anchor": [
+    81,
+    129
+   ],
+   "frames": 21,
+   "fps": 20,
+   "loop": false,
+   "duration": 1,
+   "dirs": null,
+   "cols": 21,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/bomb-pop-back.png",
+    "front": "vfx/bomb-pop-front.png",
+    "light": "vfx/bomb-pop-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch."
+  },
+  "crash": {
+   "name": "Crash",
+   "frame": [
+    88,
+    77
+   ],
+   "anchor": [
+    46,
+    61
+   ],
+   "frames": 19,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.9,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/crash-front.png",
+    "light": "vfx/crash-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A heavy, soft thud: a white-hot lumpy blob cools to cream in a warm pool of light, inked wedges jab out and snap back, a squashed ring of dust puffs swells and drifts, clods drop."
+  },
+  "dawn-hit": {
+   "name": "Dawn hit",
+   "frame": [
+    164,
+    124
+   ],
+   "anchor": [
+    69,
+    94
+   ],
+   "frames": 19,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.9,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/dawn-hit-front.png",
+    "light": "vfx/dawn-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A critical hit: a jagged starburst slams in white and overshoots, a ring breaks into flying arcs, sparks streak off, shards tumble to the floor under a big flare."
+  },
+  "dawn-pillar": {
+   "name": "Dawn pillar",
+   "frame": [
+    192,
+    228
+   ],
+   "anchor": [
+    96,
+    204
+   ],
+   "frames": 49,
+   "fps": 20,
+   "loop": false,
+   "duration": 2.4,
+   "dirs": null,
+   "cols": 21,
+   "rows_per_dir": 3,
+   "sheets": {
+    "back": "vfx/dawn-pillar-back.png",
+    "front": "vfx/dawn-pillar-front.png",
+    "light": "vfx/dawn-pillar-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Light breaks through from above: a sun opens at the top and a fan of shafts converges on the mark, pulsing, while a sigil burns on the floor; then the fan folds shut."
+  },
+  "dawn-smite": {
+   "name": "Dawn smite",
+   "frame": [
+    180,
+    175
+   ],
+   "anchor": [
+    90,
+    147
+   ],
+   "frames": 33,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.6,
+   "dirs": null,
+   "cols": 22,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/dawn-smite-back.png",
+    "front": "vfx/dawn-smite-front.png",
+    "light": "vfx/dawn-smite-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.5
+   },
+   "place": "ground",
+   "desc": "A glint marks the spot, then a bolt of light drops like a hammer: a white flash, a shockwave over the floor, stone chips flying and cracks that glow and cool."
+  },
+  "ember-hit": {
+   "name": "Ember hit",
+   "frame": [
+    114,
+    70
+   ],
+   "anchor": [
+    26,
+    55
+   ],
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/ember-hit-front.png",
+    "light": "vfx/ember-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
+  },
+  "execute": {
+   "name": "Execute",
+   "frame": [
+    247,
+    221
+   ],
+   "anchor": [
+    124,
+    179
+   ],
+   "frames": 37,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.8,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 3,
+   "sheets": {
+    "back": "vfx/execute-back.png",
+    "front": "vfx/execute-front.png",
+    "light": "vfx/execute-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Motes swirl into a pulsing core, a black star cuts across a violet-white flash, and a black sphere burns at the rim, throws lit shards and smoke, then collapses."
+  },
+  "fox-dash": {
+   "name": "Fox dash",
+   "frame": [
+    153,
+    156
+   ],
+   "anchor": [
+    58,
+    94
+   ],
+   "frames": 19,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.9,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/fox-dash-front.png",
+    "light": "vfx/fox-dash-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A streak of fox-fire along a dash: a white-hot line, flames peeling off it, embers."
+  },
+  "frost-comet": {
+   "name": "Frost comet",
+   "frame": [
+    240,
+    220
+   ],
+   "anchor": [
+    120,
+    170
+   ],
+   "frames": 85,
+   "fps": 20,
+   "loop": false,
+   "duration": 4.2,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 5,
+   "sheets": {
+    "back": "vfx/frost-comet-back.png",
+    "front": "vfx/frost-comet-front.png",
+    "light": "vfx/frost-comet-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.62
+   },
+   "place": "ground",
+   "desc": "A frost sigil marks the ground, an ice comet streaks down onto it and the landing freezes a whole area."
+  },
+  "frost-erupt": {
+   "name": "Frost erupt",
+   "frame": [
+    90,
+    90
+   ],
+   "anchor": [
+    45,
+    62
+   ],
+   "frames": 41,
+   "fps": 20,
+   "loop": false,
+   "duration": 2,
+   "dirs": null,
+   "cols": 41,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/frost-erupt-back.png",
+    "front": "vfx/frost-erupt-front.png",
+    "light": "vfx/frost-erupt-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.5
+   },
+   "place": "ground",
+   "desc": "A small patch of floor bursting into ice spikes."
+  },
+  "frost-slam": {
+   "name": "Frost slam",
+   "frame": [
+    205,
+    146
+   ],
+   "anchor": [
+    100,
+    102
+   ],
+   "frames": 29,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.4,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/frost-slam-back.png",
+    "front": "vfx/frost-slam-front.png",
+    "light": "vfx/frost-slam-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Something lands hard: the floor flashes and cracks, two crescent shock waves race out along it, a dust wave and a tall dust cloud rise, rocks erupt, bounce and settle."
+  },
+  "glacier-breaker": {
+   "name": "Glacier breaker",
+   "frame": [
+    130,
+    100
+   ],
+   "anchor": [
+    65,
+    66
+   ],
+   "frames": 33,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.6,
+   "dirs": null,
+   "cols": 31,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/glacier-breaker-back.png",
+    "front": "vfx/glacier-breaker-front.png",
+    "light": "vfx/glacier-breaker-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ring of floor round the landing freezes into ice spikes."
+  },
+  "glacier-cleave": {
+   "name": "Glacier cleave",
+   "frame": [
+    146,
+    125
+   ],
+   "anchor": [
+    45,
+    83
+   ],
+   "frames": 25,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.2,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 25,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/glacier-cleave-back.png",
+    "front": "vfx/glacier-cleave-front.png",
+    "light": "vfx/glacier-cleave-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A glint over the head, then a thick ember arc accelerates over the top into the floor: a white slam, glowing cracks, dust rolling both ways, grit and rising embers."
+  },
+  "ice-burst": {
+   "name": "Ice burst",
+   "frame": [
+    182,
+    110
+   ],
+   "anchor": [
+    54,
+    88
+   ],
+   "frames": 27,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.3,
+   "dirs": null,
+   "cols": 22,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/ice-burst-back.png",
+    "front": "vfx/ice-burst-front.png",
+    "light": "vfx/ice-burst-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A block of ice takes a hit from the left: it jolts, cracks race over its faces, it flashes white and bursts into chunks that tumble, bounce and skid off in a roll of ice dust."
+  },
+  "judgement": {
+   "name": "Judgement",
+   "frame": [
+    180,
+    174
+   ],
+   "anchor": [
+    90,
+    146
+   ],
+   "frames": 25,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.2,
+   "dirs": null,
+   "cols": 22,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/judgement-back.png",
+    "front": "vfx/judgement-front.png",
+    "light": "vfx/judgement-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A glint marks the spot, then a bolt of light drops like a hammer: a white flash, a shockwave over the floor, stone chips flying and cracks that glow and cool."
+  },
+  "light-hit": {
+   "name": "Light hit",
+   "frame": [
+    114,
+    70
+   ],
+   "anchor": [
+    26,
+    55
+   ],
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/light-hit-front.png",
+    "light": "vfx/light-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
+  },
+  "maelstrom": {
+   "name": "Maelstrom",
+   "frame": [
+    118,
+    76
+   ],
+   "anchor": [
+    59,
+    38
+   ],
+   "frames": 60,
+   "fps": 20,
+   "loop": true,
+   "duration": 3,
+   "dirs": null,
+   "cols": 34,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": null,
+    "front": "vfx/maelstrom-front.png",
+    "light": "vfx/maelstrom-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Seen from above, dark water winds into a vortex: foam arms spiral in, darkening as they're drawn down into a deep eye with a lit far rim, flecks of foam circling in after them."
+  },
+  "overheat": {
+   "name": "Overheat",
+   "frame": [
+    218,
+    200
+   ],
+   "anchor": [
+    106,
+    156
+   ],
+   "frames": 29,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.4,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/overheat-back.png",
+    "front": "vfx/overheat-front.png",
+    "light": "vfx/overheat-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch."
+  },
+  "parry": {
+   "name": "Parry",
+   "frame": [
+    170,
+    95
+   ],
+   "anchor": [
+    82,
+    79
+   ],
+   "frames": 21,
+   "fps": 20,
+   "loop": false,
+   "duration": 1,
+   "dirs": null,
+   "cols": 21,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/parry-front.png",
+    "light": "vfx/parry-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two blades clash: their edges flash in an X, a white four-point star rings out, a ring breaks into arcs and a fan of gold sparks sprays up and rains down."
+  },
+  "red-fox": {
+   "name": "Red fox",
+   "frame": [
+    88,
+    98
+   ],
+   "anchor": [
+    44,
+    88
+   ],
+   "frames": 48,
+   "fps": 20,
+   "loop": true,
+   "duration": 2.4,
+   "dirs": null,
+   "cols": 46,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/red-fox-back.png",
+    "front": "vfx/red-fox-front.png",
+    "light": "vfx/red-fox-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Inside-out fire on the floor: a black heart wrapped in violet flame with pale skin and tips, shedding embers and dark smoke."
+  },
+  "slash-hit": {
+   "name": "Slash hit",
+   "frame": [
+    113,
+    68
+   ],
+   "anchor": [
+    25,
+    55
+   ],
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/slash-hit-front.png",
+    "light": "vfx/slash-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
+  },
+  "smash-hit": {
+   "name": "Smash hit",
+   "frame": [
+    88,
+    77
+   ],
+   "anchor": [
+    46,
+    61
+   ],
+   "frames": 17,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/smash-hit-front.png",
+    "light": "vfx/smash-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A heavy, soft thud: a white-hot lumpy blob cools to cream in a warm pool of light, inked wedges jab out and snap back, a squashed ring of dust puffs swells and drifts, clods drop."
+  },
+  "snow-front": {
+   "name": "Snow front",
+   "frame": [
+    270,
+    71
+   ],
+   "anchor": [
+    135,
+    56
+   ],
+   "frames": 37,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.8,
+   "dirs": null,
+   "cols": 15,
+   "rows_per_dir": 3,
+   "sheets": {
+    "back": "vfx/snow-front-back.png",
+    "front": "vfx/snow-front-front.png",
+    "light": "vfx/snow-front-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A wall of churning snow as wide as the arena, chunks of ice tumbling ahead of it."
+  },
+  "star-hit": {
+   "name": "Star hit",
+   "frame": [
+    164,
+    124
+   ],
+   "anchor": [
+    69,
+    94
+   ],
+   "frames": 19,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.9,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/star-hit-front.png",
+    "light": "vfx/star-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A critical hit: a jagged starburst slams in white and overshoots, a ring breaks into flying arcs, sparks streak off, shards tumble to the floor under a big flare."
+  },
+  "star-rain": {
+   "name": "Star rain",
+   "frame": [
+    170,
+    154
+   ],
+   "anchor": [
+    96,
+    132
+   ],
+   "frames": 51,
+   "fps": 20,
+   "loop": false,
+   "duration": 2.5,
+   "dirs": null,
+   "cols": 24,
+   "rows_per_dir": 3,
+   "sheets": {
+    "back": "vfx/star-rain-back.png",
+    "front": "vfx/star-rain-front.png",
+    "light": "vfx/star-rain-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Stars streak down on long trails across an area, each landing with a white flash, a ring across the floor and a kick of sparks."
+  },
+  "star-smite": {
+   "name": "Star smite",
+   "frame": [
+    180,
+    175
+   ],
+   "anchor": [
+    90,
+    147
+   ],
+   "frames": 33,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.6,
+   "dirs": null,
+   "cols": 22,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/star-smite-back.png",
+    "front": "vfx/star-smite-front.png",
+    "light": "vfx/star-smite-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.5
+   },
+   "place": "ground",
+   "desc": "A glint marks the spot, then a bolt of light drops like a hammer: a white flash, a shockwave over the floor, stone chips flying and cracks that glow and cool."
+  },
+  "star-spark": {
+   "name": "Star spark",
+   "frame": [
+    114,
+    70
+   ],
+   "anchor": [
+    26,
+    55
+   ],
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/star-spark-front.png",
+    "light": "vfx/star-spark-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
+  },
+  "starburst": {
+   "name": "Starburst",
+   "frame": [
+    180,
+    174
+   ],
+   "anchor": [
+    90,
+    146
+   ],
+   "frames": 25,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.2,
+   "dirs": null,
+   "cols": 22,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/starburst-back.png",
+    "front": "vfx/starburst-front.png",
+    "light": "vfx/starburst-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A glint marks the spot, then a bolt of light drops like a hammer: a white flash, a shockwave over the floor, stone chips flying and cracks that glow and cool."
+  },
+  "tide-geyser": {
+   "name": "Tide geyser",
+   "frame": [
+    160,
+    123
+   ],
+   "anchor": [
+    84,
+    101
+   ],
+   "frames": 33,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.6,
+   "dirs": null,
+   "cols": 25,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/tide-geyser-back.png",
+    "front": "vfx/tide-geyser-front.png",
+    "light": "vfx/tide-geyser-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A pool heaves and burbles faster and faster, then blasts a white column of water skyward with a churning foam head; it rains back down in drops and steam, slumps and sputters out."
+  },
+  "tide-hit": {
+   "name": "Tide hit",
+   "frame": [
+    127,
+    92
+   ],
+   "anchor": [
+    67,
+    70
+   ],
+   "frames": 29,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.4,
+   "dirs": null,
+   "cols": 29,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/tide-hit-back.png",
+    "front": "vfx/tide-hit-front.png",
+    "light": "vfx/tide-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A stone drops into still water: a white hit, a crown that tears into droplets arcing out to plink down with rings, a jet that bounces back, foam and drifting mist."
+  },
+  "titan-breath": {
+   "name": "Titan breath",
+   "frame": [
+    166,
+    136
+   ],
+   "anchor": [
+    23,
+    80
+   ],
+   "frames": 30,
+   "fps": 20,
+   "loop": true,
+   "duration": 1.5,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 24,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": null,
+    "front": "vfx/titan-breath-front.png",
+    "light": "vfx/titan-breath-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A roaring cone of fire streaming right from the mouth: white-hot at the lips, billowing out and cooling to red and smoke at its edges, sparks thrown out ahead."
+  },
+  "titan-drop": {
+   "name": "Titan drop",
+   "frame": [
+    301,
+    231
+   ],
+   "anchor": [
+    156,
+    203
+   ],
+   "frames": 37,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.8,
+   "dirs": null,
+   "cols": 13,
+   "rows_per_dir": 3,
+   "sheets": {
+    "back": "vfx/titan-drop-back.png",
+    "front": "vfx/titan-drop-front.png",
+    "light": "vfx/titan-drop-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A huge ground blast in three beats: a white dome, a rolling fireball that climbs into a mushrooming smoke column, heavy rocks, and fires left burning."
+  },
+  "venom-bloom": {
+   "name": "Venom bloom",
+   "frame": [
+    116,
+    120
+   ],
+   "anchor": [
+    57,
+    108
+   ],
+   "frames": 45,
+   "fps": 20,
+   "loop": false,
+   "duration": 2.2,
+   "dirs": null,
+   "cols": 35,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/venom-bloom-back.png",
+    "front": "vfx/venom-bloom-front.png",
+    "light": "vfx/venom-bloom-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A sprout pushes up and unfurls, a bud swells and opens round a glowing golden heart in a flare of healing light; its petals lift away one by one as motes."
+  },
+  "venom-cloud": {
+   "name": "Venom cloud",
+   "frame": [
+    108,
+    58
+   ],
+   "anchor": [
+    54,
+    44
+   ],
+   "frames": 80,
+   "fps": 20,
+   "loop": true,
+   "duration": 4,
+   "dirs": null,
+   "cols": 37,
+   "rows_per_dir": 3,
+   "sheets": {
+    "back": "vfx/venom-cloud-back.png",
+    "front": "vfx/venom-cloud-front.png",
+    "light": "vfx/venom-cloud-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A miasma hugging the floor: ragged sheets of gas lit yellow-green from within, fading to violet, creep out in tongues that curl over at their tips; plumes twist up as ribbons."
+  },
+  "wave-front": {
+   "name": "Wave front",
+   "frame": [
+    270,
+    68
+   ],
+   "anchor": [
+    135,
+    50
+   ],
+   "frames": 37,
+   "fps": 20,
+   "loop": false,
+   "duration": 1.8,
+   "dirs": null,
+   "cols": 15,
+   "rows_per_dir": 3,
+   "sheets": {
+    "back": "vfx/wave-front-back.png",
+    "front": "vfx/wave-front-front.png",
+    "light": "vfx/wave-front-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A breaking wave as wide as the arena: a translucent wall of water, foam on its crest, spray thrown ahead."
+  }
+ }
+}

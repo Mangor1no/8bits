@@ -363,12 +363,12 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 |---|---|---|---|---|
 | **Thorga's First Shield** | Weapon | Block chance doubled; max 1 attack per second | Orc trader (Allied) | *Too big for her, once.* |
 | **Wren's Notched Sword** | Weapon | Every 5th hit throws a free Dawn Shield; −10% Attack | Human trader (Devoted) | *One notch per lesson she got wrong.* |
-| **Aurel Guard Banner** | Charm | Lio gets +10% attack speed inside Hallowed Ground | Human trader (Friendly) | *Faded. Still flies.* |
+| **Aurel Guard Banner** | Charm | Lio gets +10% attack speed inside Sanctuary Bell | Human trader (Friendly) | *Faded. Still flies.* |
 | **Plate of the Last Watch** | Armor | +40% Block chance above 50% HP; no Block below | Drop: The Night Herald (Ch 24) | *Nobody left the wall.* |
 | **The Wickhaven Door** | Weapon | A sword and a **door**. +30% Block; blocks also protect your constructs and pets | Drop: Siege of Wickhaven monsters (Ch 24) | *Mae wants it back on its hinges.* |
 | **Hollis's Parade Shield** | Weapon | Enemies falter twice as often; −15% Attack | Hollis's museum booth | *Polished. Never used. Until now.* |
 | **Wren's Briarfield Ribbon** | Charm | Each block: +1% CHA for the battle (max +30%) | Drop: Whispering Woods monsters | *She tied it on for luck. Hers.* |
-| **Aurel Gift Gauntlets** | Gloves | Shield Charge ends in a burst of light: 300% Light damage within 2 tiles | Drop: Arc 6 memory monsters | *A king's gift to Aldric. Never worn.* |
+| **Aurel Gift Gauntlets** | Gloves | Chain of Dawn ends in a burst of light: 300% Light damage within 2 tiles | Drop: Arc 6 memory monsters | *A king's gift to Aldric. Never worn.* |
 
 ### Breaker
 | Item | Slot | Effect | Source | Line |
@@ -378,7 +378,7 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Varka's Cairnstone** | Amulet | +30% Frost damage; Freeze lasts until the enemy is hit | Orc trader (Trusted) | *One stone for every winter.* |
 | **Runner's Wraps** | Gloves | +1% Attack per 1% missing HP (up to +50%) | Drop: The Ice Warden (Ch 11) | *He ran the whole way. Twice.* |
 | **Thorga's Training Log** | Weapon (maul) | Hits ignore 30% of enemy Defense; can't crit | Orc trader (Devoted) | *Bark still on.* |
-| **Frost Banner Pole** | Weapon (axe) | Whirlwind also applies 1 Chill with every hit | Drop: Frostpeak monsters | *Heavier with the banner on.* |
+| **Frost Banner Pole** | Weapon (axe) | Blizzard also applies 1 Chill with every hit | Drop: Frostpeak monsters | *Heavier with the banner on.* |
 | **Grumbles' Mittens** | Gloves | +30% stun duration; −20% attack speed | Drop: Avalanche Troll (Ch 10) | *Size: troll.* |
 | **Bearclan Shoulder** | Armor | *Not Today* can trigger twice per battle | Beastkin trader (Trusted) | *Two bears said it fit.* |
 
@@ -387,19 +387,19 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 |---|---|---|---|---|
 | **Ashfang's Fang** | Weapon | Rend stacks to 8; Rend kills heal 3% HP | Beastkin trader (Devoted) | *He'll want to know how it went.* |
 | **Fox Riddle-Mask** | Helm | Fox Step leaves a decoy that enemies attack for 2 s | Beastkin trader (Friendly) | *Bramble cheated. You still won.* |
-| **Redrunner's Hood** | Helm | Blood Rush lasts twice as long; Lio can't be targeted for 1 s when it starts | Drop: Bramblebeast (Ch 4) | *Still warm from the last run.* |
+| **Redrunner's Hood** | Helm | Red Fox lasts twice as long; Lio can't be targeted for 1 s when it starts | Drop: Bramblebeast (Ch 4) | *Still warm from the last run.* |
 | **Truffle's Collar Bell** | Charm | Hunt reactions also apply Mark | Drop: Mossback Hills monsters | *Doesn't ring. Never did.* |
 | **Pip's Slingshot** | Charm | Every 6 s a pebble Dazzles the strongest enemy | Drop: Shadowed Pip (Ch 6) | *He aimed it at Lio first.* |
 | **Bramble's Cheat Sheet** | Charm | +25% crit chance against enemies that haven't attacked yet | Beastkin trader (Trusted) | *Every answer, in tiny writing.* |
 | **Mistwood Cloak** | Armor | +20% Dodge for 3 s after each kill | Drop: Sylvanreach monsters | *You only notice it when it's gone.* |
-| **Gloomhound's Old Collar** | Ring | Rend Flurry's last strike executes enemies below 10% HP | Drop: Gloomhound Alpha on Night+ | *He just wanted a walk.* |
+| **Gloomhound's Old Collar** | Ring | Thousand Cuts's last strike executes enemies below 10% HP | Drop: Gloomhound Alpha on Night+ | *He just wanted a walk.* |
 
 ### Archer
 | Item | Slot | Effect | Source | Line |
 |---|---|---|---|---|
-| **Ithiel's Quill-Bow** | Weapon | Venom Arrow fires twice | Elf trader (Allied) | *Writes better than it shoots. It shoots very well.* |
-| **Sereth's Silver String** | Ring | Venom Arrow's cloud also Marks every enemy inside | Elf trader (Trusted) | *Plucked once, it hums for an hour.* |
-| **Rusk's Old Quiver** | Charm | Every 4th arrow is a Piercing Shot | Human trader (Trusted) | *Patched with a guard's cloak.* |
+| **Ithiel's Quill-Bow** | Weapon | Venom Bloom fires twice | Elf trader (Allied) | *Writes better than it shoots. It shoots very well.* |
+| **Sereth's Silver String** | Ring | Venom Bloom's cloud also Marks every enemy inside | Elf trader (Trusted) | *Plucked once, it hums for an hour.* |
+| **Rusk's Old Quiver** | Charm | Every 4th arrow is a Pinning Shot | Human trader (Trusted) | *Patched with a guard's cloak.* |
 | **Seedwood Longbow** | Weapon | Arrows that kill grow a sapling: +5% attack speed per sapling this battle (max 5) | Drop: The Thornmother (Ch 2) | *Plant what you take.* |
 | **Ithiel's Ink Bracers** | Gloves | +2% attack speed per journal page found | Elf trader (Devoted) | *Ink on the cuffs.* |
 | **Gate Tower Bow** | Weapon | +50% damage to the first enemy each wave | Hob's smithy (after the trade gate reopens) | *Left on the tower, still strung.* |
@@ -426,7 +426,7 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Deepforge Repeater** | Weapon | Fires 3-bolt bursts; 40% less damage per bolt | Drop: Cinder Golem (Ch 14) | *Kara calls it "fussy."* |
 | **Clockwork Heart** | Amulet | Your first construct each battle can't die for 10 s | Dwarf trader (Devoted) | *Two forges, one tick.* |
 | **Kara's First Rivet** | Ring | +1 construct limit; −10% bolt damage | Dwarf trader (Trusted) | *Bent. Kept anyway.* |
-| **Saltmere Bellows** | Gloves | Bellows Bomb Soaks first, so its Burn triggers Steam | Drop: The Lost Caravan (Ch 7) | *Patched with a sail.* |
+| **Saltmere Bellows** | Gloves | Bouncing Bomb Soaks first, so its Burn triggers Steam | Drop: The Lost Caravan (Ch 7) | *Patched with a sail.* |
 | **Shaft Nine Hardhat** | Helm | Constructs take 50% less area damage; Lio takes 10% less | Drop: Ember Mines monsters | *Dented. Did its job.* |
 | **Windmill Cog** | Amulet | Every 4th construct comes out instantly with no cooldown | Drop: Shade Sentinel (Ch 3) | *Turned for sixty years.* |
 

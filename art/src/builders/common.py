@@ -4,7 +4,7 @@ import os
 from PIL import Image, ImageDraw
 
 from lib.px import font
-from hero.figure import HERO_ACTIONS as ACTIONS, DIRS, W, H, frames, image, layer_frames
+from hero.figure import HERO_ACTIONS as ACTIONS, DIRS, DIRS8, W, H, frames, image, layer_frames
 from hero import armory
 from hero.aura import aura, AURA_RANKS
 
@@ -44,7 +44,7 @@ def hero_frames(look, rank, kit=None, layer=None):
     ('back', 'body', 'front')."""
     got, r = [], 0
     for act, n, _ in ACTIONS:
-        for d in DIRS:
+        for d in DIRS8:
             if layer is None:
                 fr = frames(look, rank, act, d, kit)
             else:
@@ -55,7 +55,7 @@ def hero_frames(look, rank, kit=None, layer=None):
 
 
 def sheet_img(cells_list):
-    img = Image.new('RGBA', (W * COLS, H * 4 * len(ACTIONS)), (0, 0, 0, 0))
+    img = Image.new('RGBA', (W * COLS, H * len(DIRS8) * len(ACTIONS)), (0, 0, 0, 0))
     for c, r, cells in cells_list:
         img.alpha_composite(image(cells), (c * W, r * H))
     return img

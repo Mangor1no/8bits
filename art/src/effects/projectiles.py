@@ -390,6 +390,10 @@ PROJECTILES = [
     Projectile('firebrand-bolt', 'Firebrand Bolt', 'Artificer: full charge (crossbow)', 'pixellab', 12, size=72,
                lead=33, speed=14, fps=15, impact='flare-hit', pierce=True,
                notes='6 tiles through everything; fire-line (arts.json) burns along its path for 3 s'),
+    Projectile('dawn-hook', 'Chain of Dawn', 'Knight Art I', 'pixellab', 4, size=32, lead=12, fps=15, speed=20,
+               impact='light-hit',
+               notes='the barbed head of a chain of light: 5 tiles, hooks the first enemy and yanks it to him (a big '
+                     'one pulls him to it); the game draws the chain links back to his shield hand'),
     Projectile('dawn-shield', 'Dawn Shield', 'Knight Art II', 'pixellab', 8, size=40, lead=0, dirs=1, speed=13,
                impact='light-hit',
                notes='thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies '

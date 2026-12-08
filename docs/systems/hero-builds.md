@@ -70,10 +70,10 @@ Lio uses the classic six attributes, with their standard names and three-letter 
 | Bow (Archer) | DEX; WIS adds crit chance |
 | Staff (Mage) | WIS (basic attacks are light bolts) |
 | Crossbow (Artificer) | DEX; **constructs** scale with INT |
-| **Weapon Arts** (Shield Charge, Dawn Shield, Cleave, Whirlwind, Avalanche Rift, Volley, Venom Arrow, Flare Slash, Dawnbreaker Cut...) | The weapon's attribute |
-| **Spell Arts** (Riptide Lance, Frost Comet, Maelstrom, Starfall Volley, Great Wave...) | WIS; their healing too; their pull and push (Maelstrom, Great Wave) also with CHA |
-| **Aura Arts** (Hallowed Ground, Blood Rush, Wickhaven Stand, Beacon) | CHA (strength of the effect) |
-| **Construct Arts** (Bellows Bomb, Ballista Turret, Clockwork Mines, Forge Golem) | INT |
+| **Weapon Arts** (Chain of Dawn, Dawn Shield, Glacier Cleave, Blizzard, Avalanche, Split Arrow, Venom Bloom, Flare Slash, Dawnbreaker Cut...) | The weapon's attribute |
+| **Spell Arts** (Riptide Lance, Frost Comet, Maelstrom, Starfall, Great Wave...) | WIS; their healing too; their pull and push (Maelstrom, Great Wave) also with CHA |
+| **Aura Arts** (Sanctuary Bell, Red Fox, Wickhaven Stand, Beacon) | CHA (strength of the effect) |
+| **Construct Arts** (Bouncing Bomb, Ballista Turret, Chain Mines, Forge Titan) | INT |
 | Ailments (Burn, Rend, Venom, Chill...) | Damage from the Art that applied them; effect from WIS |
 
 Every Light Art is tagged **Weapon**, **Spell**, **Aura** or **Construct** in its tooltip.
@@ -310,12 +310,12 @@ The Capstone choice means even the same two classes can play differently on anot
 
 | Class | Arts (I / II / III) | Key notables | Capstone A | Capstone B |
 |---|---|---|---|---|
-| **Knight** (tank) | Shield Charge (rush, taunt) · Dawn Shield (bouncing taunt) · Hallowed Ground (taunting holy ground) | *Guard Drill* (+Block), *Hold the Line* (Block heals 2% HP), *Bring It* (less damage per attacker) | **Bulwark**: −25% damage taken, blocks reflect damage; −15% attack speed | **Lantern Knight**: hits add Light damage, taunted enemies take more, Resolve revives with a blast of light |
-| **Breaker** (cleave, area) | Cleave · Ground Slam (Frost, Chill) · Whirlwind (spin) | *Sweeping Blows* (basic attacks hit all round), *Not Today* (survive a lethal hit once per battle), *Eye of the Storm* (Whirlwind pulls enemies in) | **Unstoppable**: hits deal 80% more damage, stun and splash; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
-| **Assassin** (speed, damage) | Fox Step (dash through) · Rend Flurry · Blood Rush (+40% attack speed) | *Frenzy* (hits stack attack speed), *Scent of Blood* (+Rend damage), *Pack Instinct* (+attack speed per pet) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
-| **Archer** (projectiles, poison) | Piercing Shot (Venom) · Volley · Venom Arrow (venom cloud) | *Ricochet* (arrows bounce), *Split Shaft* (arrows split), *Silver Fletching* (crits Mark) | **Blightbow**: every arrow applies Venom; Venom stacks to 12 | **Windrunner**: +50% attack speed, arrows chain; −20% crit damage |
+| **Knight** (tank) | Chain of Dawn (rush, taunt) · Dawn Shield (bouncing taunt) · Sanctuary Bell (taunting holy ground) | *Guard Drill* (+Block), *Hold the Line* (Block heals 2% HP), *Bring It* (less damage per attacker) | **Bulwark**: −25% damage taken, blocks reflect damage; −15% attack speed | **Lantern Knight**: hits add Light damage, taunted enemies take more, Resolve revives with a blast of light |
+| **Breaker** (cleave, area) | Glacier Cleave · Frost Quake (Frost, Chill) · Blizzard (spin) | *Sweeping Blows* (basic attacks hit all round), *Not Today* (survive a lethal hit once per battle), *Eye of the Storm* (Blizzard pulls enemies in) | **Unstoppable**: hits deal 80% more damage, stun and splash; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
+| **Assassin** (speed, damage) | Fox Step (dash through) · Thousand Cuts · Red Fox (+40% attack speed) | *Frenzy* (hits stack attack speed), *Scent of Blood* (+Rend damage), *Pack Instinct* (+attack speed per pet) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
+| **Archer** (projectiles, poison) | Pinning Shot (Venom) · Split Arrow · Venom Bloom (venom cloud) | *Ricochet* (arrows bounce), *Split Shaft* (arrows split), *Silver Fletching* (crits Mark) | **Blightbow**: every arrow applies Venom; Venom stacks to 12 | **Windrunner**: +50% attack speed, arrows chain; −20% crit damage |
 | **Mage** (projectiles, area) | Riptide Lance (chains, Soaks) · Frost Comet (falls from the sky, Freeze) · Maelstrom (pulls in, collapses) | *Undertow* (+damage to Soaked), *Spring Tide* (overhealing becomes a barrier), *Healing Current* (spells heal per enemy hit) | **Tidecaller**: Light Arts deal 100% more damage; combo hits 1–2 deal none, finishers give 2 Swell | **Tidemother**: spell hits heal Lio and pets; overhealing bursts as Tide damage |
-| **Artificer** (burning, minions) | Bellows Bomb (Burn, burning ground) · Ballista Turret · Clockwork Mines (a minefield) | *Riveted* (constructs +HP), *Firebrand Crew* (constructs' hits Burn), *Wildfire* (Burn spreads on death) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: every hit Burns, +60% Burn damage, forging costs halved |
+| **Artificer** (burning, minions) | Bouncing Bomb (Burn, burning ground) · Ballista Turret · Chain Mines (a minefield) | *Riveted* (constructs +HP), *Firebrand Crew* (constructs' hits Burn), *Wildfire* (Burn spreads on death) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: every hit Burns, +60% Burn damage, forging costs halved |
 
 ---
 
@@ -326,11 +326,11 @@ Each class gets an **affinity bonus** from its two races. It scales with that ra
 | Class | Major race: bonus at Allied | Minor race: bonus at Allied | **Affinity Art** (major race at Trusted) |
 |---|---|---|---|
 | **Knight** | Humans: +25% Defense, +1 Resolve | Dwarves: +15% Block | **Wickhaven Stand**: Lio leaps in, drags every enemy within 4 tiles to him; 3 s of total Block, then a light blast. *Taught by Wren.* |
-| **Breaker** | Orcs: +30% two-handed damage, +10% life steal below 50% HP | Beastkin: +15% max HP | **Avalanche Rift**: a rift of ice spikes tears 5 tiles ahead, Freezing everything on the line. *Taught by Thorga.* |
+| **Breaker** | Orcs: +30% two-handed damage, +10% life steal below 50% HP | Beastkin: +15% max HP | **Avalanche**: a rift of ice spikes tears 5 tiles ahead, Freezing everything on the line. *Taught by Thorga.* |
 | **Assassin** | Beastkin: +15% Dodge, +30% Rend damage | Elves: +10% crit chance | **Pack Hunt**: three spirit foxes dash through, executing enemies under 15% HP. *Taught by Ashfang.* |
-| **Archer** | Elves: +15% crit chance, +40% crit damage | Humans: +10% attack speed | **Starfall Volley**: a rain of silver arrows; every crit spawns another arrow. *Taught by Ithiel.* |
+| **Archer** | Elves: +15% crit chance, +40% crit damage | Humans: +10% attack speed | **Starfall**: a rain of silver arrows; every crit spawns another arrow. *Taught by Ithiel.* |
 | **Mage** | Merfolk: +25% skill damage, −15% cooldowns | Orcs: +20% Frost damage | **Great Wave**: a breaking wave rolls across the whole field, Soaking it; always double-casts. *Taught by Teacher Maris.* |
-| **Artificer** | Dwarves: +30% construct damage, +1 construct limit | Merfolk: −15% construct cooldowns | **Forge Golem**: summons a small Forge Warden for 15 s. *Taught by Kara.* |
+| **Artificer** | Dwarves: +30% construct damage, +1 construct limit | Merfolk: −15% construct cooldowns | **Forge Titan**: summons a small Forge Warden for 15 s. *Taught by Kara.* |
 
 **Affinity Arts** are learned through a short mentor quest when the major race reaches **Trusted (60)**. They're the strongest Art each class gets.
 
@@ -342,7 +342,7 @@ Races join at different points in the story, so each class has a different rhyth
 | Knight | Humans from Arc 1 | Steady all game |
 | Breaker | Beastkin (Arc 2) | Orcs, Arc 4 |
 | Assassin | Beastkin (Arc 2) | Elves join late as a bonus |
-| Archer | Humans from Arc 1 | **Late bloomer:** Elves in Arc 8, then Starfall Volley |
+| Archer | Humans from Arc 1 | **Late bloomer:** Elves in Arc 8, then Starfall |
 | Mage | Merfolk (Arc 3) | Orcs (Arc 4) add Frost |
 | Artificer | Merfolk (Arc 3) | Dwarves, Arc 5 |
 
@@ -367,7 +367,7 @@ When **both** paths reach Capstone, Lio earns a **title** with an always-on bonu
 | Breaker + Artificer | **Demolisher** | Crack reactions spread to nearby enemies |
 | Assassin + Archer | **Stalker** | Marks also apply Rend; Hunt reactions +50% |
 | Assassin + Mage | **Spellblade** | Light Arts deal +5% per Rend stack on the target |
-| Assassin + Artificer | **Saboteur** | Every dodge drops a Bellows Bomb |
+| Assassin + Artificer | **Saboteur** | Every dodge drops a Bouncing Bomb |
 | Archer + Mage | **Starweaver** | Arrows apply Soak; Tide spells apply Mark |
 | Archer + Artificer | **Bolt Marshal** | Constructs use your crit chance and crit damage |
 | Mage + Artificer | **Runesmith** | Constructs cast your last Light Art at 30% damage |
@@ -417,7 +417,7 @@ What each Art looks like on screen (the hero's cast, the swings, novas, auras an
 | **Ember** | Dwarves | Ember red | **Burn**: stacks to 10 |
 | **Star** | Elves | Silver | **Mark**: next crit +100% crit damage |
 
-**Venom** is the one ailment with no element. The Archer brings it (Piercing Shot, Venom Arrow, *Tipped Arrows*, *Blightbow*), and a few items do. It is poison green on the enemy (bubbles and drips).
+**Venom** is the one ailment with no element. The Archer brings it (Pinning Shot, Venom Bloom, *Tipped Arrows*, *Blightbow*), and a few items do. It is poison green on the enemy (bubbles and drips).
 
 | Ailment | Color | Effect |
 |---|---|---|
@@ -428,7 +428,7 @@ What each Art looks like on screen (the hero's cast, the swings, novas, auras an
 |---|---|---|
 | **Crack** | Ember hits a Frozen enemy | +150% hit damage, consumes Freeze |
 | **Icebreak** | Tide hits a Frozen enemy | +120% hit damage, ice shards hit everything within 1 tile for 50%, consumes Freeze (the Mage's own: Soak, Floe, then break the ice) |
-| **Judgement** | A Knight finisher or Dawn Thrust hits a Dazzled enemy | A pillar of light: +80% damage, stun 1 s, consumes Dazzle |
+| **Judgement** | A Knight finisher or Dawn Burst hits a Dazzled enemy | A pillar of light: +80% damage, stun 1 s, consumes Dazzle |
 | **Crash** | A Breaker knockback drives an enemy into another enemy or a wall | Both take 60% of the hit again and are stunned 0.5 s |
 | **Bloodlet** | An Assassin finisher or Pounce hits an enemy with 5 Rend | All its Rend bursts at once, +50% |
 | **Starburst** | Starshot or Comet Draw hits a Marked enemy | +60% damage, consumes Mark; 3 starlight shards split off (60% each) |
@@ -478,7 +478,7 @@ Race gear rules stay as in [`races-gear-trust.md`](races-gear-trust.md); every i
 Each save has **two class loadouts** (one per path: weapon, gear, Arts, Lenses, pets) and one of them is the **Vigil loadout**, which fights the idle Vigil in the background and offline. A common pattern: explore with one class, let the other farm the Vigil.
 
 ### Uniques (Storied items)
-Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Venom Arrow fires twice). The full list, plus slots, weapon types, armor weights, rarity, affixes, drop sources and upgrading: [`items.md`](items.md).
+Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Venom Bloom fires twice). The full list, plus slots, weapon types, armor weights, rarity, affixes, drop sources and upgrading: [`items.md`](items.md).
 
 ---
 
@@ -527,7 +527,7 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Veno
 │   [ CAPSTONE: Blightbow | Wind ] │
 ├──────────────────────────────────┤
 │ Elf Trust: Trusted → Starfall    │
-│ Volley ready to learn (Ithiel)   │
+│ Split Arrow ready to learn (Ithiel)   │
 │ [Training Yard] [Flick's Picks]  │
 └──────────────────────────────────┘
 ```

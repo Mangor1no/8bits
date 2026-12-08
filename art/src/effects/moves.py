@@ -1,217 +1,376 @@
-"""The class basics: combo, charge and Step, and the hit-feel tiers (docs/systems/combat.md §2).
+"""The class basics and Arts: combo, charge, Step, gauge, reaction and the four Arts, plus the hit-feel
+tiers (docs/systems/combat.md §2, docs/systems/combo-brainstorm.md §0).
 
-Written into arts.json as `moves` and `hit_tiers`, one set per hero stance (class-paths.md: Basics).
+Written into arts.json as `flow`, `moves` and `hit_tiers`, one set of moves per hero stance.
+
+The direction (combo-brainstorm.md §0): aggressive, free-flowing play; positioning, hitting and dodging
+first; nothing that roots him for long or asks for precise inputs. `FLOW` holds the rules every class
+shares. Only the Breaker and the Assassin dash in their combos.
 
 Every hit has a `kind`:
 - shot: fires `projectiles` from the weapon's spawn point (`fan` = degrees off the aim, one each);
 - melee: hits everything within `reach_tiles` in an `arc_deg` arc in front; `impact_on_target` plays on each;
 - ground: `impact_on_target` erupts under the target (or `ahead_tiles` in front if there is none) and hits
   everything within `area_tiles` of it;
-- dash: he moves `tiles` along the aim and hits everything he passes (`impact_on_target` on each).
-The charge reuses `cast` (hold 0-3, loop 2-3, release on 4) and the combo reuses `attack` for every class
-(combat.md: animation reuse); no new hero frames.
+- dash: he moves `tiles` along the aim and hits everything he passes (`impact_on_target` on each);
+  `through` = he ends past the first enemy (behind it); `carry` = what he hits moves with him.
+The charge reuses `cast` (hold 0-3, loop 2-3, release on 4) and the combo reuses `attack` (`run_attack`
+while he moves) for every class (combat.md: animation reuse); no new hero frames.
+
+Each Art: `slot` (I, II, III, Affinity), `cooldown_s`, what it looks like (`effects`, `projectiles`,
+`summon`), its numbers, `recast` (press again for its second act; it happens by itself after
+`auto_ms`), `surged` (what 3 gauge pips add) and, for the Affinity Art, the `mentor` whose spirit shows.
+The preview page's Combat tab plays every one; the behaviour is described in `does`.
 """
 
-# Hit feel: what the game does on a hit of each tier (combat.md: Hit feel)
+# The rules every class shares (combo-brainstorm.md §0)
+FLOW = {
+    'move_while_attacking': 0.7,      # run speed while a combo hit plays (run_attack frames)
+    'move_while_charging': 0.5,       # run speed while charging
+    'max_root_ms': 300,               # no Art stands him still for longer
+    'step_cancels': True,             # the Step cancels any attack or charge at any time
+    'combo_carries_ms': 400,          # a tap this soon after a Step carries the combo on
+    'tap_or_hold_ms': 150,            # held longer than this, the attack starts charging
+    'perfect_counter': 'his next tap comes out at once as his finisher (Mage and Archer: their full '
+                       'charge) and crits',
+    'art_moment_ms': 250,             # the Affinity Art's freeze: the field dims, he is outlined
+    'surge_flash_ms': 100,
+    'auto_aim_tiles': {'melee': 3, 'ranged': 7},
+}
+
 HIT_TIERS = {
     'light': {'flash_frames': 1, 'knockback_px': 2, 'hitstop_ms': 0, 'shake_px': 0, 'shake_ms': 0,
               'screen_tint': None, 'number_scale': 1.0},
-    'heavy': {'flash_frames': 2, 'knockback_px': 16, 'hitstop_ms': 60, 'shake_px': 2, 'shake_ms': 120,
+    'heavy': {'flash_frames': 2, 'knockback_px': 10, 'hitstop_ms': 50, 'shake_px': 2, 'shake_ms': 120,
               'screen_tint': None, 'number_scale': 1.2},
-    'crushing': {'flash_frames': 2, 'knockback_px': 24, 'hitstop_ms': 100, 'shake_px': 4, 'shake_ms': 200,
+    'crushing': {'flash_frames': 2, 'knockback_px': 16, 'hitstop_ms': 80, 'shake_px': 4, 'shake_ms': 200,
                  'screen_tint': 'element', 'number_scale': 1.4},
 }
 
-# Each move: which hero action plays (from which frame, how fast), what it fires or plays, its tier
+CHARGE = {'action': 'cast', 'hold_frames': [0, 3], 'loop_frames': [2, 3], 'release_frame': 4}
+STEP = {'ms': 220, 'untouchable_ms': 200, 'charges': 2, 'recharge_ms': 1500, 'perfect_window_ms': 150}
+
+
+def _melee(name, dmg, reach, arc, impact, **kw):
+    return {'name': name, 'kind': 'melee', 'action': 'attack', 'from_frame': 1, 'ms': 55, 'damage': dmg,
+            'tier': 'light', 'reach_tiles': reach, 'arc_deg': arc, 'impact_on_target': impact, **kw}
+
+
+def _shot(name, dmg, projectile, **kw):
+    return {'name': name, 'kind': 'shot', 'action': 'attack', 'from_frame': 1, 'ms': 55, 'damage': dmg,
+            'tier': 'light', 'projectiles': [projectile], 'fan': [0], **kw}
+
+
 MOVES = {
-    'staff': {
-        'class': 'Mage',
-        'combo': [
-            {'name': 'Light bolt', 'kind': 'shot', 'action': 'attack', 'from_frame': 1, 'ms': 60, 'damage': 1.0,
-             'tier': 'light', 'projectiles': ['light-bolt'], 'fan': [0]},
-            {'name': 'Spray', 'kind': 'shot', 'action': 'attack', 'from_frame': 1, 'ms': 60, 'damage': 0.4,
-             'tier': 'light', 'projectiles': ['spray-drop'], 'fan': [-15, 0, 15], 'range_tiles': 4,
-             'applies': 'Soak'},
-            {'name': 'Breaking Spout', 'kind': 'ground', 'action': 'cast', 'from_frame': 0, 'ms': 80, 'damage': 1.8,
-             'tier': 'heavy', 'impact_on_target': 'breaking-spout', 'under_target': True, 'area_tiles': 1,
-             'ahead_tiles': 3,
-             'applies': 'Soak',
-             'gauge': 1, 'finisher': True,
-             'notes': 'erupts under the target (or 3 tiles ahead) on the release frame; throws them back 1 tile'},
-        ],
-        'combo_window_ms': 450,
-        'charge': {
-            'action': 'cast', 'hold_frames': [0, 3], 'loop_frames': [2, 3], 'release_frame': 4,
-            'effect': 'deep-charge',
-            'half': {'name': 'Swollen bolt', 'kind': 'shot', 'at_ms': 300, 'damage': 1.5, 'tier': 'heavy',
-                     'projectiles': ['light-bolt'], 'pierce': 1},
-            'full': {'name': 'Deep Lance', 'kind': 'shot', 'at_ms': 900, 'damage': 2.5, 'tier': 'crushing',
-                     'projectiles': ['deep-lance'],
-                     'applies': '2 Chill (Soaked: Freeze)', 'gauge': 1},
-        },
-        'step': {'name': 'Tide Step', 'tiles': 2.5, 'ms': 250, 'untouchable_ms': 200, 'charges': 2,
-                 'recharge_ms': 1500, 'leave': 'tide-step', 'arrive': 'tide-step', 'puddle': 'tide-puddle',
-                 'puddle_ms': 3000, 'perfect_window_ms': 150,
-                 'perfect': 'Primed', 'primed': 'next finisher or charge comes out at once, at full'},
-        'gauge': {'name': 'Swell', 'pips': 3, 'colour': '#5fd0c0',
-                  'surge': 'the next Art is Surged (class-paths.md: Surged Arts)'},
-        'reaction': {'name': 'Icebreak', 'trigger': 'Tide hit on a Frozen enemy', 'impact': 'icebreak',
-                     'tier': 'crushing', 'damage_bonus': 1.2, 'splash_tiles': 1, 'splash_damage': 0.5},
-    },
     'knight': {
         'class': 'Knight',
         'combo': [
-            {'name': 'Slash', 'kind': 'melee', 'action': 'attack', 'from_frame': 1, 'ms': 60, 'damage': 1.0,
-             'tier': 'light', 'reach_tiles': 1.5, 'arc_deg': 150, 'impact_on_target': 'slash-hit'},
-            {'name': 'Backslash', 'kind': 'melee', 'action': 'attack', 'from_frame': 1, 'ms': 60, 'damage': 1.0,
-             'tier': 'light', 'reach_tiles': 1.5, 'arc_deg': 150, 'impact_on_target': 'slash-hit'},
-            {'name': 'Shield Bash', 'kind': 'melee', 'action': 'attack', 'from_frame': 0, 'ms': 80,
-             'damage': 1.8, 'tier': 'heavy', 'reach_tiles': 1.5, 'arc_deg': 120, 'impact_on_target': 'shield-bash',
-             'knockback_tiles': 1, 'stun_ms': 500, 'applies': 'Dazzle', 'gauge': 1, 'finisher': True},
+            _melee('Slash', 1.0, 1.5, 150, 'slash-hit'),
+            _melee('Backslash', 1.0, 1.5, 150, 'slash-hit'),
+            _melee('Shield Bash', 1.8, 1.5, 120, 'shield-bash', from_frame=0, ms=70, tier='heavy',
+                   knockback_tiles=1, stun_ms=500, applies='Dazzle', gauge=1, finisher=True,
+                   crowd={'min_enemies': 3, 'name': 'Dawn Wheel', 'arc_deg': 360, 'reach_tiles': 1.6,
+                          'damage': 1.5, 'effect': 'whirlwind', 'impact_on_target': 'slash-hit',
+                          'applies': 'Dazzle'},
+                   notes='picks itself: Shield Bash on one enemy, Dawn Wheel (a full circle cut) with 3 or more '
+                         'in reach'),
         ],
         'combo_window_ms': 450,
-        'charge': {
-            'action': 'cast', 'hold_frames': [0, 3], 'loop_frames': [2, 3], 'release_frame': 4,
-            'effect': None,
-            'half': {'name': 'Overhead', 'kind': 'melee', 'at_ms': 300, 'damage': 1.5, 'tier': 'heavy',
-                     'reach_tiles': 1.5, 'arc_deg': 90, 'impact_on_target': 'smash-hit'},
-            'full': {'name': 'Dawn Thrust', 'kind': 'dash', 'at_ms': 900, 'damage': 2.5, 'tier': 'crushing',
-                     'tiles': 2, 'projectiles': ['dawn-thrust'], 'impact_on_target': 'light-hit',
-                     'applies': 'Dazzle, taunt 3 s', 'gauge': 1},
-        },
-        'step': {'name': 'Guard Step', 'tiles': 2, 'ms': 250, 'untouchable_ms': 200, 'charges': 2,
-                 'recharge_ms': 1500, 'leave': 'step-dust', 'arrive': None, 'perfect_window_ms': 150,
-                 'perfect': 'Parry', 'perfect_effect': 'parry', 'stagger_ms': 1000,
-                 'primed': 'next finisher is crushing and stuns 1.5 s'},
-        'gauge': {'name': 'Vow', 'pips': 3, 'colour': '#ffd45a',
-                  'surge': 'the next Art is Surged (class-paths.md: Surged Arts)'},
-        'reaction': {'name': 'Judgement', 'trigger': 'finisher or Dawn Thrust on a Dazzled enemy',
-                     'impact': 'judgement', 'tier': 'crushing', 'damage_bonus': 0.8, 'stun_ms': 1000,
-                     'ends': 'Dazzle'},
+        'charge': {**CHARGE, 'effect': None,
+                   'half': {'name': 'Overhead', 'kind': 'melee', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
+                            'reach_tiles': 1.5, 'arc_deg': 90, 'impact_on_target': 'smash-hit'},
+                   'full': {'name': 'Dawn Burst', 'kind': 'shot', 'at_ms': 600, 'damage': 2.4,
+                            'tier': 'crushing', 'projectiles': ['dawn-thrust'], 'fan': [0], 'pierce': True,
+                            'range_tiles': 3, 'impact': 'light-hit', 'applies': 'Dazzle, taunt 3 s', 'gauge': 1,
+                            'notes': 'the spear of light flies 3 tiles from where he stands: no lunge'}},
+        'step': {**STEP, 'name': 'Guard Step', 'tiles': 2, 'leave': 'step-dust',
+                 'attack': {'what': 'shield clip', 'damage': 0.4, 'applies': 'Dazzle', 'width_px': 14},
+                 'perfect': 'Parry', 'perfect_effect': 'parry', 'stagger_ms': 1000},
+        'position': 'crits on Dazzled enemies',
+        'gauge': {'name': 'Vow', 'pips': 3, 'colour': '#ffd45a'},
+        'reaction': {'name': 'Judgement', 'trigger': 'finisher or Dawn Burst on a Dazzled enemy',
+                     'impact': 'judgement', 'tier': 'crushing', 'damage_bonus': 0.8, 'stun_ms': 1000},
+        'arts': [
+            {'id': 'chain-of-dawn', 'name': 'Chain of Dawn', 'slot': 'I', 'cooldown_s': 6, 'action': 'cast',
+             'projectiles': ['dawn-hook'], 'range_tiles': 5, 'damage': 0.8, 'tier': 'heavy',
+             'does': 'a chain of light hooks the first enemy and yanks it to his feet, Dazzled and taunted 3 s; '
+                     'a big enemy pulls him to it instead',
+             'surged': 'three hooks in a fan drag three enemies in'},
+            {'id': 'dawn-shield', 'name': 'Dawn Shield', 'slot': 'II', 'cooldown_s': 8, 'action': 'attack',
+             'projectiles': ['dawn-shield'], 'bounces': 4, 'damage': 1.0, 'return_damage': 0.8,
+             'recast': True, 'auto_ms': 2000,
+             'does': 'bounces between 4 enemies (Dazzle, taunt), then hangs where it stopped; recast (or 2 s '
+                     'later) it flies home through everything on the way',
+             'surged': 'it hangs for 4 s spinning like a saw, then comes home'},
+            {'id': 'sanctuary-bell', 'name': 'Sanctuary Bell', 'slot': 'III', 'cooldown_s': 12, 'action': 'cast',
+             'effects': ['sanctuary-bell', 'judgement'], 'at_tiles': 3, 'area_tiles': 3, 'damage': 1.2,
+             'ring_damage': 0.6, 'lasts_s': 6, 'tier': 'heavy',
+             'does': 'a bell of light drops from the top of the screen 3 tiles ahead and rings: taunts everything '
+                     'within 3 tiles to it; every blow on it rings it again',
+             'surged': 'it rings by itself every second, and each ring heals Lio 3%'},
+            {'id': 'wickhaven-stand', 'name': 'Wickhaven Stand', 'slot': 'Affinity', 'cooldown_s': 20,
+             'action': 'cast', 'effects': ['ghost-shield'], 'mentor': 'companions/wren.png', 'shields': 7,
+             'hold_ms': 2500, 'march_tiles': 3, 'damage': 1.5, 'tier': 'crushing',
+             'does': "Art moment; Wren's spirit raises a row of ghostly shields across his facing: nothing "
+                     'gets through for 2.5 s, then the wall marches 3 tiles, pushing every enemy (into walls: '
+                     'Crash) and bursts in light',
+             'surged': 'the wall marches twice'},
+        ],
     },
     'heavy': {
         'class': 'Breaker',
         'combo': [
-            {'name': 'Chop', 'kind': 'melee', 'action': 'attack', 'from_frame': 1, 'ms': 60, 'damage': 1.0,
-             'tier': 'light', 'reach_tiles': 1.5, 'arc_deg': 90, 'impact_on_target': 'smash-hit'},
-            {'name': 'Sweep', 'kind': 'melee', 'action': 'attack', 'from_frame': 1, 'ms': 60, 'damage': 1.0,
-             'tier': 'light', 'reach_tiles': 1.5, 'arc_deg': 180, 'impact_on_target': 'slash-hit',
-             'knockback_tiles': 0.5},
-            {'name': 'Avalanche Drop', 'kind': 'ground', 'action': 'attack', 'from_frame': 0, 'ms': 80,
-             'damage': 2.0, 'tier': 'heavy', 'impact_on_target': 'avalanche-drop', 'ahead_tiles': 1.5,
-             'area_tiles': 1.2, 'knockback_tiles': 1, 'applies': '2 Chill', 'gauge': 1, 'finisher': True,
-             'notes': 'always 1.5 tiles in front of him, not under the target'},
+            _melee('Chop', 1.0, 1.5, 90, 'smash-hit'),
+            _melee('Sweep', 1.0, 1.5, 180, 'slash-hit', knockback_tiles=0.5),
+            {'name': 'Shoulder Charge', 'kind': 'dash', 'action': 'run_attack', 'from_frame': 0, 'ms': 60,
+             'damage': 1.8, 'tier': 'heavy', 'tiles': 2, 'carry': True, 'impact_on_target': 'smash-hit',
+             'trail': None, 'leave': 'step-dust', 'applies': '1 Chill', 'gauge': 1, 'finisher': True,
+             'notes': 'dashes 2 tiles shoulder first, carrying what he hits; what he slams into a wall or '
+                      'another enemy Crashes'},
         ],
         'combo_window_ms': 450,
-        'charge': {
-            'action': 'cast', 'hold_frames': [0, 3], 'loop_frames': [2, 3], 'release_frame': 4,
-            'effect': None, 'unstoppable': True,
-            'half': {'name': 'Heavy chop', 'kind': 'melee', 'at_ms': 300, 'damage': 1.6, 'tier': 'heavy',
-                     'reach_tiles': 1.5, 'arc_deg': 90, 'impact_on_target': 'smash-hit', 'knockback_tiles': 1},
-            'full': {'name': 'Glacier Breaker', 'kind': 'ground', 'at_ms': 900, 'damage': 2.8,
-                     'tier': 'crushing', 'leap_tiles': 1.5, 'impact_on_target': 'glacier-breaker',
-                     'at': 'where he lands', 'area_tiles': 2, 'knockback_tiles': 1.5,
-                     'applies': '3 Chill (Chilled: Freeze)', 'gauge': 1},
-        },
-        'step': {'name': 'Shoulder Check', 'tiles': 2, 'ms': 250, 'untouchable_ms': 200, 'charges': 2,
-                 'recharge_ms': 1500, 'leave': 'step-dust', 'arrive': None, 'shoves': True,
-                 'perfect_window_ms': 150, 'perfect': 'Brace', 'perfect_effect': 'smash-hit',
-                 'primed': 'a free half charge answers at once; next finisher Freezes what it Chills'},
-        'gauge': {'name': 'Rime', 'pips': 3, 'colour': '#5cc8f0',
-                  'surge': 'the next Art is Surged (class-paths.md: Surged Arts)'},
+        'charge': {**CHARGE, 'effect': None, 'unstoppable': True,
+                   'half': {'name': 'Heavy chop', 'kind': 'melee', 'at_ms': 250, 'damage': 1.6, 'tier': 'heavy',
+                            'reach_tiles': 1.5, 'arc_deg': 90, 'impact_on_target': 'smash-hit',
+                            'knockback_tiles': 1},
+                   'full': {'name': 'Glacier Breaker', 'kind': 'ground', 'at_ms': 600, 'damage': 2.6,
+                            'tier': 'crushing', 'leap_tiles': 1.5, 'impact_on_target': 'glacier-breaker',
+                            'area_tiles': 2, 'knockback_tiles': 1.5, 'applies': '3 Chill (Chilled: Freeze)',
+                            'gauge': 1}},
+        'step': {**STEP, 'name': 'Shoulder Check', 'tiles': 2, 'leave': 'step-dust',
+                 'attack': {'what': 'shoulder check', 'damage': 0.5, 'knock_aside_tiles': 0.75, 'width_px': 16},
+                 'perfect': 'Brace', 'perfect_effect': 'smash-hit', 'counter': 'a free Heavy chop at once'},
+        'position': 'anything carried or knocked into a wall or another enemy Crashes, and a Crash always crits',
+        'gauge': {'name': 'Rime', 'pips': 3, 'colour': '#5cc8f0'},
         'reaction': {'name': 'Crash', 'trigger': 'an enemy he knocks back hits another enemy or a wall',
                      'impact': 'crash', 'tier': 'crushing', 'damage_again': 0.6, 'stun_ms': 500},
+        'arts': [
+            {'id': 'glacier-cleave', 'name': 'Glacier Cleave', 'slot': 'I', 'cooldown_s': 6, 'action': 'attack',
+             'effects': ['cleave', 'ice-pillar', 'icebreak'], 'reach_tiles': 2.5, 'arc_deg': 180, 'damage': 1.6,
+             'tier': 'heavy', 'pillars': 5, 'wall_s': 4, 'shatter_damage': 0.8,
+             'does': 'a huge swing; its arc freezes into a wall of ice for 4 s that blocks enemies; hit a pillar '
+                     'and it shatters outward in shards',
+             'surged': 'the wall is a full half ring (9 pillars)'},
+            {'id': 'frost-quake', 'name': 'Frost Quake', 'slot': 'II', 'cooldown_s': 8, 'action': 'cast',
+             'effects': ['ground-slam', 'avalanche-drop'], 'leap_tiles': 1.5, 'area_tiles': 2, 'damage': 1.4,
+             'cracks': 6, 'crack_tiles': 4, 'erupt_ms': 500, 'erupt_damage': 1.0, 'tier': 'heavy',
+             'does': 'he leaps and lands; cracks race out in a 6-point star, and 0.5 s later they burst into '
+                     'spikes (2 Chill)',
+             'surged': 'twelve cracks'},
+            {'id': 'blizzard', 'name': 'Blizzard', 'slot': 'III', 'cooldown_s': 12, 'action': 'attack',
+             'effects': ['whirlwind'], 'lasts_s': 4, 'tick_ms': 300, 'damage': 0.4, 'sizes_px': [18, 26, 34],
+             'grow_every': 4, 'end_damage': 1.5, 'tier': 'heavy',
+             'does': 'a transform: he spins as a storm that moves with him and pulls enemies in; it grows with '
+                     'every few hits (3 sizes) and ends by hurling everything outward',
+             'surged': 'starts at the biggest size'},
+            {'id': 'avalanche', 'name': 'Avalanche', 'slot': 'Affinity', 'cooldown_s': 20, 'action': 'cast',
+             'effects': ['avalanche-front', 'icebreak'], 'mentor': 'companions/thorga.png', 'roll_ms': 1600,
+             'damage': 2.0, 'statue_s': 4, 'shatter_damage': 1.5, 'tier': 'crushing',
+             'does': "Art moment; Thorga's spirit roars at the top of the screen and a wall of snow rolls down "
+                     'the whole field: everything it buries is a frozen statue that shatters when hit, '
+                     'breaking its neighbours too',
+             'surged': 'a second avalanche rolls back up'},
+        ],
     },
     'daggers': {
         'class': 'Assassin',
         'combo': [
-            {'name': 'Twin cuts', 'kind': 'melee', 'action': 'attack', 'from_frame': 1, 'ms': 50, 'damage': 0.6,
-             'hits': 2, 'tier': 'light', 'reach_tiles': 1, 'arc_deg': 120, 'impact_on_target': 'slash-hit'},
-            {'name': 'Stab', 'kind': 'melee', 'action': 'attack', 'from_frame': 1, 'ms': 50, 'damage': 0.8,
-             'tier': 'light', 'reach_tiles': 1, 'arc_deg': 60, 'impact_on_target': 'slash-hit'},
-            {'name': 'Fang Cross', 'kind': 'melee', 'action': 'attack', 'from_frame': 0, 'ms': 70,
-             'damage': 1.6, 'tier': 'heavy', 'reach_tiles': 1, 'arc_deg': 90, 'impact_on_target': 'fang-cross',
-             'applies': '2 Rend', 'gauge': 1, 'finisher': True},
+            _melee('Cut', 0.7, 1, 120, 'slash-hit', ms=45),
+            _melee('Cut', 0.7, 1, 120, 'slash-hit', ms=45),
+            {'name': 'Fang Dash', 'kind': 'dash', 'action': 'run_attack', 'from_frame': 0, 'ms': 55,
+             'damage': 1.6, 'tier': 'heavy', 'tiles': 2, 'through': True, 'trail': 'fox-step',
+             'impact_on_target': 'fang-cross', 'applies': '2 Rend', 'gauge': 1, 'finisher': True,
+             'notes': 'through the target to its back, cutting an X; hits from behind always crit'},
         ],
         'combo_window_ms': 450,
-        'charge': {
-            'action': 'cast', 'hold_frames': [0, 3], 'loop_frames': [2, 3], 'release_frame': 4,
-            'effect': None,
-            'half': {'name': 'Lunge', 'kind': 'dash', 'at_ms': 300, 'damage': 1.4, 'tier': 'heavy', 'tiles': 1.5,
-                     'impact_on_target': 'slash-hit'},
-            'full': {'name': 'Pounce', 'kind': 'dash', 'at_ms': 900, 'damage': 2.4, 'tier': 'crushing',
-                     'tiles': 3, 'trail': 'fox-step', 'impact_on_target': 'fox-hit',
-                     'crit_if': 'Marked or Rending', 'gauge': 1},
-        },
-        'step': {'name': 'Shadow Step', 'tiles': 3, 'ms': 250, 'untouchable_ms': 200, 'charges': 3,
-                 'recharge_ms': 1500, 'leave': 'shadow-step', 'arrive': 'shadow-step', 'perfect_window_ms': 150,
-                 'perfect': 'Ghost', 'perfect_effect': 'shadow-step', 'lose_ms': 1000, 'primed': 'his next hit is a sure crit'},
-        'gauge': {'name': 'Frenzy', 'pips': 3, 'colour': '#ff9a3a',
-                  'surge': 'the next Art is Surged (class-paths.md: Surged Arts)'},
+        'charge': {**CHARGE, 'effect': None,
+                   'half': {'name': 'Lunge', 'kind': 'dash', 'at_ms': 250, 'damage': 1.4, 'tier': 'heavy',
+                            'tiles': 1.5, 'impact_on_target': 'slash-hit'},
+                   'full': {'name': 'Pounce', 'kind': 'dash', 'at_ms': 600, 'damage': 2.4, 'tier': 'crushing',
+                            'tiles': 3, 'through': True, 'trail': 'fox-step', 'impact_on_target': 'fox-hit',
+                            'gauge': 1}},
+        'step': {**STEP, 'name': 'Shadow Step', 'tiles': 3, 'charges': 3, 'leave': 'shadow-step',
+                 'arrive': 'shadow-step',
+                 'attack': {'what': 'shadow puff', 'damage': 0.4, 'applies': '1 Rend', 'radius_px': 18},
+                 'perfect': 'Ghost', 'perfect_effect': 'shadow-step', 'counter': 'he reappears behind the attacker'},
+        'position': 'hits from behind always crit',
+        'gauge': {'name': 'Frenzy', 'pips': 3, 'colour': '#ff9a3a'},
         'reaction': {'name': 'Bloodlet', 'trigger': 'finisher or Pounce on an enemy with 5 Rend',
                      'impact': 'bloodlet', 'tier': 'crushing', 'damage': 'all remaining Rend at once, +50%'},
+        'arts': [
+            {'id': 'fox-step', 'name': 'Fox Step', 'slot': 'I', 'cooldown_s': 5, 'action': 'run_attack',
+             'effects': ['fox-step'], 'tiles': 4, 'damage': 1.5, 'tier': 'heavy',
+             'does': 'dashes 4 tiles through the line, hitting each; a kill resets it',
+             'surged': 'no cooldown for 4 s'},
+            {'id': 'thousand-cuts', 'name': 'Thousand Cuts', 'slot': 'II', 'cooldown_s': 10, 'action': 'attack',
+             'effects': ['fang-cross', 'bloodlet'], 'reach_tiles': 3, 'stop_ms': 500, 'cuts': 3,
+             'damage': 0.6, 'tier': 'crushing',
+             'does': 'time stops (0.5 s, the field goes grey): he blinks between every enemy within 3 tiles, '
+                     'leaving red after-images, then every cut lands at once (1 Rend each)',
+             'surged': 'twice the cuts, and the after-images strike once more'},
+            {'id': 'red-fox', 'name': 'Red Fox', 'slot': 'III', 'cooldown_s': 14, 'action': 'cast',
+             'lasts_s': 6, 'echo': 0.6, 'kill_adds_s': 1,
+             'does': 'a transform: a shadow fox clone runs beside him and repeats every attack (60%); a kill adds '
+                     '1 s',
+             'surged': 'two clones'},
+            {'id': 'pack-hunt', 'name': 'Pack Hunt', 'slot': 'Affinity', 'cooldown_s': 20, 'action': 'cast',
+             'projectiles': ['spirit-fox'], 'mentor': 'npc/mossback/ashfang.png', 'foxes': 3, 'max_foxes': 8,
+             'damage': 1.5, 'execute_below': 0.15, 'tier': 'crushing',
+             'does': "Art moment; a red moon rises, Ashfang's spirit howls and spirit foxes run through the "
+                     'enemies; each executes one under 15% HP with its own freeze, and every kill sends another fox',
+             'surged': 'five foxes'},
+        ],
     },
     'bow': {
         'class': 'Archer',
         'combo': [
-            {'name': 'Arrow', 'kind': 'shot', 'action': 'attack', 'from_frame': 1, 'ms': 60, 'damage': 1.0,
-             'tier': 'light', 'projectiles': ['arrow'], 'fan': [0], 'range_tiles': 7},
-            {'name': 'Twin arrow', 'kind': 'shot', 'action': 'attack', 'from_frame': 1, 'ms': 60, 'damage': 0.7,
-             'tier': 'light', 'projectiles': ['arrow', 'arrow'], 'fan': [0, 0], 'gap_ms': 90, 'range_tiles': 7},
-            {'name': 'Starshot', 'kind': 'shot', 'action': 'attack', 'from_frame': 0, 'ms': 80, 'damage': 1.7,
-             'tier': 'heavy', 'projectiles': ['starshot'], 'fan': [0], 'pierce': True, 'applies': 'Mark',
-             'gauge': 1, 'finisher': True},
+            _shot('Arrow', 1.0, 'arrow', range_tiles=7),
+            _shot('Arrow', 1.0, 'arrow', range_tiles=7),
+            _shot('Starshot', 1.7, 'starshot', from_frame=0, ms=70, tier='heavy', pierce=True, applies='Mark',
+                  gauge=1, finisher=True, range_tiles=9),
         ],
         'combo_window_ms': 450,
-        'charge': {
-            'action': 'cast', 'hold_frames': [0, 3], 'loop_frames': [2, 3], 'release_frame': 4,
-            'effect': None,
-            'half': {'name': 'Drawn arrow', 'kind': 'shot', 'at_ms': 300, 'damage': 1.5, 'tier': 'heavy',
-                     'projectiles': ['piercing-shot'], 'pierce': 1},
-            'full': {'name': 'Comet Draw', 'kind': 'shot', 'at_ms': 900, 'damage': 2.6, 'tier': 'crushing',
-                     'projectiles': ['comet-draw'], 'pierce': True, 'crit_if': 'Marked', 'gauge': 1},
-        },
-        'step': {'name': 'Backflip', 'tiles': 2.5, 'backwards': True, 'ms': 250, 'untouchable_ms': 200,
-                 'charges': 2, 'recharge_ms': 1500, 'leave': 'step-dust', 'arrive': None,
-                 'shot': {'projectiles': ['arrow'], 'damage': 0.5, 'at': 'nearest enemy'},
-                 'perfect_window_ms': 150, 'perfect': 'Hawk Eye',
-                 'primed': 'his next charge is drawn at once, at full'},
-        'gauge': {'name': 'Focus', 'pips': 3, 'colour': '#c8e0ff',
-                  'surge': 'the next Art is Surged (class-paths.md: Surged Arts)'},
+        'charge': {**CHARGE, 'effect': None,
+                   'half': {'name': 'Drawn arrow', 'kind': 'shot', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
+                            'projectiles': ['piercing-shot'], 'fan': [0], 'pierce': True},
+                   'full': {'name': 'Comet Draw', 'kind': 'shot', 'at_ms': 600, 'damage': 2.6, 'tier': 'crushing',
+                            'projectiles': ['comet-draw'], 'fan': [0], 'pierce': True, 'range_tiles': 14,
+                            'gauge': 1}},
+        'step': {**STEP, 'name': 'Backflip', 'tiles': 2.5, 'backwards': True, 'leave': 'step-dust',
+                 'attack': {'what': 'backflip arrow', 'damage': 0.5, 'projectile': 'arrow'},
+                 'perfect': 'Hawk Eye', 'perfect_effect': 'starfall-hit', 'counter': 'a Comet Draw at once'},
+        'position': 'arrows fire at full power on the run; a piercing shot crits every enemy after the first; '
+                    'Marked enemies crit',
+        'gauge': {'name': 'Focus', 'pips': 3, 'colour': '#c8e0ff'},
         'reaction': {'name': 'Starburst', 'trigger': 'Comet Draw or Starshot on a Marked enemy',
                      'impact': 'starburst', 'tier': 'crushing', 'damage_bonus': 0.6, 'shards': 3,
-                     'shard_damage': 0.6, 'ends': 'Mark'},
+                     'shard_damage': 0.6},
+        'arts': [
+            {'id': 'pinning-shot', 'name': 'Pinning Shot', 'slot': 'I', 'cooldown_s': 6, 'action': 'attack',
+             'projectiles': ['piercing-shot'], 'effects': ['arrow-stuck'], 'range_tiles': 9, 'damage': 1.6,
+             'pin_ms': 1500, 'tier': 'heavy',
+             'does': 'a heavy arrow pierces the line and carries the first enemy back until it hits a wall: '
+                     'pinned (stunned 1.5 s); hits on a pinned enemy count as a Crash',
+             'surged': 'carries every enemy on the line'},
+            {'id': 'split-arrow', 'name': 'Split Arrow', 'slot': 'II', 'cooldown_s': 7, 'action': 'attack',
+             'projectiles': ['volley-arrow'], 'splits': 3, 'generations': 2, 'damage': 0.9, 'tier': 'light',
+             'does': 'one arrow; on its first hit it splits into 3, and each of those splits again',
+             'surged': 'one more generation'},
+            {'id': 'venom-bloom', 'name': 'Venom Bloom', 'slot': 'III', 'cooldown_s': 10, 'action': 'attack',
+             'projectiles': ['venom-arrow'], 'effects': ['venom-flower', 'venom-cloud'], 'lasts_s': 5,
+             'spit_ms': 600, 'reach_tiles': 2.5, 'damage': 0.3,
+             'does': 'the arrow plants a flower that spits Venom at enemies nearby for 5 s; an enemy that dies '
+                     'Envenomed bursts into a cloud that Envenoms its neighbours (contagion)',
+             'surged': 'two flowers'},
+            {'id': 'starfall', 'name': 'Starfall', 'slot': 'Affinity', 'cooldown_s': 20, 'action': 'cast',
+             'projectiles': ['starshot'], 'effects': ['starburst'], 'mentor': 'companions/ithiel.png',
+             'delay_ms': 900, 'damage': 1.8, 'tier': 'crushing',
+             'does': "Art moment; one arrow straight up out of the screen, Ithiel's spirit draws beside him, the "
+                     'sky darkens and a comet falls on every enemy on screen (Marked ones first, +60%); every '
+                     'crit sends another',
+             'surged': 'a second wave'},
+        ],
+    },
+    'staff': {
+        'class': 'Mage',
+        'combo': [
+            _shot('Light bolt', 1.0, 'light-bolt'),
+            _shot('Spray', 0.4, 'spray-drop', fan=[-15, 0, 15], range_tiles=4, applies='Soak'),
+            {'name': 'Breaking Spout', 'kind': 'ground', 'action': 'cast', 'from_frame': 0, 'ms': 70,
+             'damage': 1.8, 'tier': 'heavy', 'impact_on_target': 'breaking-spout', 'under_target': True,
+             'area_tiles': 1, 'ahead_tiles': 3, 'applies': 'Soak', 'gauge': 1, 'finisher': True,
+             'knockback_tiles': 1},
+        ],
+        'combo_window_ms': 450,
+        'charge': {**CHARGE, 'effect': 'deep-charge',
+                   'half': {'name': 'Swollen bolt', 'kind': 'shot', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
+                            'projectiles': ['light-bolt'], 'fan': [0], 'pierce': True},
+                   'full': {'name': 'Deep Lance', 'kind': 'shot', 'at_ms': 600, 'damage': 2.5, 'tier': 'crushing',
+                            'projectiles': ['deep-lance'], 'fan': [0], 'pierce': True,
+                            'applies': '2 Chill (Soaked: Freeze)', 'gauge': 1}},
+        'step': {**STEP, 'name': 'Tide Step', 'tiles': 2.5, 'leave': 'tide-step', 'arrive': 'tide-step',
+                 'attack': {'what': 'puddle', 'puddle': 'tide-puddle', 'puddle_ms': 3000, 'applies': 'Soak, slow'},
+                 'perfect': 'Primed', 'perfect_effect': 'tide-step', 'counter': 'an instant Deep Lance'},
+        'position': 'reactions: Soaked then Frozen is Icebreak',
+        'gauge': {'name': 'Swell', 'pips': 3, 'colour': '#5fd0c0'},
+        'reaction': {'name': 'Icebreak', 'trigger': 'Tide hit on a Frozen enemy', 'impact': 'icebreak',
+                     'tier': 'crushing', 'damage_bonus': 1.2},
+        'arts': [
+            {'id': 'riptide-lance', 'name': 'Riptide Lance', 'slot': 'I', 'cooldown_s': 5, 'action': 'cast',
+             'projectiles': ['riptide-lance'], 'effects': ['riptide-hit'], 'leaps': 3, 'reach_tiles': 4,
+             'damage': 1.3, 'grows': 0.3, 'tier': 'heavy',
+             'does': 'the water spear bursts on the first enemy and leaps on to the next, up to 3, growing '
+                     '+30% each leap; Soaks; cast into a Maelstrom it makes a waterspout',
+             'surged': 'leaps 6 times'},
+            {'id': 'frost-comet', 'name': 'Frost Comet', 'slot': 'II', 'cooldown_s': 8, 'action': 'cast',
+             'vfx': 'frost-comet', 'effects': ['glacier-breaker'],
+             'mark_ms': 620, 'area_tiles': 3.5, 'damage': 1.8, 'freeze_ms': 1500, 'tier': 'crushing',
+             'does': 'its shadow marks the ground, then the comet falls and Freezes; on a Maelstrom it freezes '
+                     'the whirlpool into a ring of ice that shatters outward',
+             'surged': 'three comets in a row'},
+            {'id': 'maelstrom', 'name': 'Maelstrom', 'slot': 'III', 'cooldown_s': 12, 'action': 'cast',
+             'effects': ['maelstrom', 'breaking-spout'], 'lasts_s': 4, 'pull_tiles': 2.5, 'tick_ms': 400,
+             'damage': 0.35, 'collapse_damage': 1.5, 'tier': 'heavy',
+             'does': 'a whirlpool pulls enemies to its eye and Soaks them, then collapses in a spout',
+             'surged': 'two whirlpools that pull toward each other'},
+            {'id': 'great-wave', 'name': 'Great Wave', 'slot': 'Affinity', 'cooldown_s': 20, 'action': 'cast',
+             'effects': ['great-wave'], 'mentor': 'npc/saltmere/maris.png', 'roll_ms': 1600, 'damage': 1.5,
+             'push_tiles': 1.5, 'tier': 'crushing',
+             'does': "Art moment; Maris's spirit raises both hands and a wave rises from the bottom of the "
+                     'screen and rolls up the whole field with Lio riding its crest: everything is Soaked and '
+                     'pushed',
+             'surged': 'a second wave rolls back down'},
+        ],
     },
     'crossbow': {
         'class': 'Artificer',
         'combo': [
-            {'name': 'Bolt', 'kind': 'shot', 'action': 'attack', 'from_frame': 1, 'ms': 60, 'damage': 1.0,
-             'tier': 'light', 'projectiles': ['bolt'], 'fan': [0], 'range_tiles': 6},
-            {'name': 'Bolt', 'kind': 'shot', 'action': 'attack', 'from_frame': 1, 'ms': 60, 'damage': 1.0,
-             'tier': 'light', 'projectiles': ['bolt'], 'fan': [0], 'range_tiles': 6},
-            {'name': 'Scatter Charge', 'kind': 'shot', 'action': 'attack', 'from_frame': 0, 'ms': 80,
-             'damage': 1.7, 'tier': 'heavy', 'projectiles': ['bolt'], 'fan': [0], 'impact': 'bomb-blast',
-             'area_tiles': 1, 'applies': '2 Burn', 'gauge': 1, 'finisher': True},
+            _shot('Bolt', 1.0, 'bolt', range_tiles=6),
+            _shot('Bolt', 1.0, 'bolt', range_tiles=6),
+            _shot('Scatter Charge', 1.7, 'bolt', from_frame=0, ms=70, tier='heavy', impact='bomb-blast',
+                  area_tiles=1, applies='2 Burn', gauge=1, finisher=True, range_tiles=6),
         ],
         'combo_window_ms': 450,
-        'charge': {
-            'action': 'cast', 'hold_frames': [0, 3], 'loop_frames': [2, 3], 'release_frame': 4,
-            'effect': None,
-            'half': {'name': 'Cranked bolt', 'kind': 'shot', 'at_ms': 300, 'damage': 1.5, 'tier': 'heavy',
-                     'projectiles': ['bolt'], 'pierce': 1},
-            'full': {'name': 'Firebrand Bolt', 'kind': 'shot', 'at_ms': 900, 'damage': 2.3, 'tier': 'crushing',
-                     'projectiles': ['firebrand-bolt'], 'pierce': True, 'range_tiles': 6, 'leave': 'fire-line',
-                     'leave_ms': 3000, 'applies': '1 Burn every 0.5 s in the fire', 'gauge': 1},
-        },
-        'step': {'name': 'Smoke Hop', 'tiles': 2.5, 'ms': 250, 'untouchable_ms': 200, 'charges': 2,
-                 'recharge_ms': 1500, 'leave': 'smoke-hop', 'arrive': 'step-dust', 'applies': 'Dazzle in the smoke',
-                 'perfect_window_ms': 150, 'perfect': 'Countermeasure', 'perfect_effect': 'smoke-hop',
-                 'perfect_drop': 'clockwork-mine',
-                 'primed': 'his next finisher bursts twice'},
-        'gauge': {'name': 'Heat', 'pips': 3, 'colour': '#f05a1c',
-                  'surge': 'the next Art is Surged (class-paths.md: Surged Arts)'},
+        'charge': {**CHARGE, 'effect': None,
+                   'half': {'name': 'Cranked bolt', 'kind': 'shot', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
+                            'projectiles': ['bolt'], 'fan': [0], 'pierce': True},
+                   'full': {'name': 'Firebrand Bolt', 'kind': 'shot', 'at_ms': 600, 'damage': 2.3,
+                            'tier': 'crushing', 'projectiles': ['firebrand-bolt'], 'fan': [0], 'pierce': True,
+                            'range_tiles': 6, 'leave': 'fire-line', 'leave_ms': 3000,
+                            'applies': '1 Burn every 0.5 s in the fire', 'gauge': 1}},
+        'step': {**STEP, 'name': 'Smoke Hop', 'tiles': 2.5, 'leave': 'smoke-hop', 'arrive': 'step-dust',
+                 'attack': {'what': 'mine', 'drop': 'clockwork-mine', 'arm_ms': 400, 'damage': 1.2,
+                            'applies': '2 Burn', 'max': 3},
+                 'perfect': 'Countermeasure', 'perfect_effect': 'smoke-hop', 'counter': 'the mine blows at once'},
+        'position': 'enemies that chase him walk into his mines and fire lines',
+        'gauge': {'name': 'Heat', 'pips': 3, 'colour': '#f05a1c'},
         'reaction': {'name': 'Overheat', 'trigger': 'finisher or Firebrand Bolt on an enemy with 8+ Burn',
-                     'impact': 'overheat', 'tier': 'crushing', 'damage': 2.0, 'area_tiles': 1.5,
-                     'spreads': 'half its Burn'},
+                     'impact': 'overheat', 'tier': 'crushing', 'damage': 2.0, 'area_tiles': 1.5},
+        'arts': [
+            {'id': 'bouncing-bomb', 'name': 'Bouncing Bomb', 'slot': 'I', 'cooldown_s': 6, 'action': 'attack',
+             'projectiles': ['bellows-bomb'], 'effects': ['bomb-blast', 'mine-blast'], 'bounces': 3,
+             'hop_tiles': 1.5, 'damage': 0.6, 'final_damage': 1.5, 'tier': 'heavy',
+             'does': 'the bomb bounces 3 times, a small blast on each bounce and a big one at the end; it '
+                     'bounces off walls',
+             'surged': 'it splits into 3 bombs at the last bounce'},
+            {'id': 'ballista-turret', 'name': 'Ballista Turret', 'slot': 'II', 'cooldown_s': 6, 'action': 'cast',
+             'summon': 'ballista-turret', 'projectiles': ['ballista-bolt'], 'lasts_s': 12, 'fire_ms': 800,
+             'damage': 0.6, 'max': 2, 'beam_tick_ms': 300,
+             'does': 'a turret fires piercing bolts (1 Burn); place two and a beam of fire joins them, burning '
+                     'what crosses it',
+             'surged': 'the beam pulses and burns twice as fast'},
+            {'id': 'chain-mines', 'name': 'Chain Mines', 'slot': 'III', 'cooldown_s': 10, 'action': 'attack',
+             'projectiles': ['clockwork-mine'], 'effects': ['mine-armed', 'mine-blast'], 'mines': 5,
+             'damage': 1.5, 'chain_ms': 120, 'tier': 'heavy',
+             'does': 'five mines in a line ahead; when one blows it sets off the next, and the next: a running '
+                     'chain of blasts',
+             'surged': 'the chain runs back once more'},
+            {'id': 'forge-titan', 'name': 'Forge Titan', 'slot': 'Affinity', 'cooldown_s': 24, 'action': 'cast',
+             'summon': 'forge-golem', 'mentor': 'companions/kara.png', 'lasts_s': 10, 'damage': 2.0,
+             'tier': 'heavy',
+             'does': "Art moment; Kara's spirit throws a lever and a forge mech drops from the top of the screen; "
+                     'he pilots it for 10 s: huge punches, a rocket hop for his Step, fire breath for his charge',
+             'surged': 'it ends by blowing up'},
+        ],
     },
 }
