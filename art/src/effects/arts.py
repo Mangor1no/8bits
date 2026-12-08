@@ -316,6 +316,11 @@ EFFECTS = [
                  'across the whole field along his aim '
                  '(about 8 tiles/s); the start is it rising from the ground as it sets off, then loop; one row '
                  'per direction it rolls; its anchor is the middle of its foot'),
+    Effect('tide-puddle', 'Tide Step puddle', 'pixellab', 0, (48, 24), (24, 12), place='left-behind', fps=10,
+           notes='where Lio stood when he Tide Stepped: loop for 3 s; enemies in it are Soaked'),
+    Effect('deep-charge', 'Deep Lance charge', 'pixellab', 0, (40, 40), (20, 20), place='staff-head', fps=15,
+           notes='on the staff head (the staff attack spawn point) while the attack is held: loop; at full '
+                 'charge the game flashes it white for 2 frames'),
     Effect('rend-flurry', 'Rend Flurry', 'pixellab', 0, (48, 48), (24, 24), place='target', fps=20,
            notes='over the target: three quick cuts, each with a spark pop'),
 ]

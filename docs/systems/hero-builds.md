@@ -314,7 +314,7 @@ The Capstone choice means even the same two classes can play differently on anot
 | **Breaker** (cleave, area) | Cleave · Ground Slam (Frost, Chill) · Whirlwind (spin) | *Sweeping Blows* (basic attacks hit all round), *Not Today* (survive a lethal hit once per battle), *Eye of the Storm* (Whirlwind pulls enemies in) | **Unstoppable**: hits deal 80% more damage, stun and splash; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
 | **Assassin** (speed, damage) | Fox Step (dash through) · Rend Flurry · Blood Rush (+40% attack speed) | *Frenzy* (hits stack attack speed), *Scent of Blood* (+Rend damage), *Pack Instinct* (+attack speed per pet) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
 | **Archer** (projectiles, poison) | Piercing Shot (Venom) · Volley · Venom Arrow (venom cloud) | *Ricochet* (arrows bounce), *Split Shaft* (arrows split), *Silver Fletching* (crits Mark) | **Blightbow**: every arrow applies Venom; Venom stacks to 12 | **Windrunner**: +50% attack speed, arrows chain; −20% crit damage |
-| **Mage** (projectiles, area) | Riptide Lance (chains, Soaks) · Frost Comet (falls from the sky, Freeze) · Maelstrom (pulls in) | *Undertow* (+damage to Soaked), *Spring Tide* (overhealing becomes a barrier), *Healing Current* (spells heal per enemy hit) | **Tidecaller**: Light Arts deal 100% more damage; basic attacks deal none | **Tidemother**: spell hits heal Lio and pets; overhealing bursts as Tide damage |
+| **Mage** (projectiles, area) | Riptide Lance (chains, Soaks) · Frost Comet (falls from the sky, Freeze) · Maelstrom (pulls in, collapses) | *Undertow* (+damage to Soaked), *Spring Tide* (overhealing becomes a barrier), *Healing Current* (spells heal per enemy hit) | **Tidecaller**: Light Arts deal 100% more damage; combo hits 1–2 deal none, finishers give 2 Swell | **Tidemother**: spell hits heal Lio and pets; overhealing bursts as Tide damage |
 | **Artificer** (burning, minions) | Bellows Bomb (Burn, burning ground) · Ballista Turret · Clockwork Mines (a minefield) | *Riveted* (constructs +HP), *Firebrand Crew* (constructs' hits Burn), *Wildfire* (Burn spreads on death) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: every hit Burns, +60% Burn damage, forging costs halved |
 
 ---
@@ -427,6 +427,7 @@ What each Art looks like on screen (the hero's cast, the swings, novas, auras an
 | Reaction | Trigger | Effect |
 |---|---|---|
 | **Crack** | Ember hits a Frozen enemy | +150% hit damage, consumes Freeze |
+| **Icebreak** | Tide hits a Frozen enemy | +120% hit damage, ice shards hit everything within 1 tile for 50%, consumes Freeze (the Mage's own: Soak, Floe, then break the ice) |
 | **Floe** | Frost hits a Soaked enemy | Freezes at 2 Chill stacks instead of 5 |
 | **Steam** | Ember + Soak | Area cloud that Dazzles |
 | **Hunt** | Wild hits a Marked enemy | Rend can crit |

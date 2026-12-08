@@ -243,6 +243,46 @@
    "impact": "comet-burst",
    "notes": "falls out of the sky onto the target: it starts about 10 tiles up and comes down at 66 degrees (down and to the right) while the comet-mark tightens on the ground; the comet-burst plays on the ground point and Freezes everything within 2 tiles"
   },
+  "spray-drop": {
+   "title": "Spray",
+   "used_by": "Mage: combo hit 2 (staff)",
+   "sheet": "projectiles/spray-drop.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 6,
+   "speed": 11,
+   "pierce": false,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "riptide-hit",
+   "notes": "three in a 30 degree fan from the staff (its spawn point), 4 tiles; each Soaks"
+  },
+  "deep-lance": {
+   "title": "Deep Lance",
+   "used_by": "Mage: full charge (staff)",
+   "sheet": "projectiles/deep-lance.png",
+   "frame": [
+    144,
+    144
+   ],
+   "frames": 8,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 44,
+   "speed": 16,
+   "pierce": true,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "icebreak",
+   "notes": "a lance of sea-ice from the staff along 7 tiles, through everything; icebreak plays on each enemy it passes (2 Chill; a Soaked one Freezes at once)"
+  },
   "dawn-shield": {
    "title": "Dawn Shield",
    "used_by": "Knight Art II",
@@ -497,6 +537,33 @@
    ],
    "frames": 8,
    "fps": 16
+  },
+  "breaking-spout": {
+   "sheet": "impacts/breaking-spout.png",
+   "frame": [
+    176,
+    176
+   ],
+   "frames": 12,
+   "fps": 20
+  },
+  "icebreak": {
+   "sheet": "impacts/icebreak.png",
+   "frame": [
+    112,
+    112
+   ],
+   "frames": 12,
+   "fps": 20
+  },
+  "tide-step": {
+   "sheet": "impacts/tide-step.png",
+   "frame": [
+    112,
+    112
+   ],
+   "frames": 8,
+   "fps": 20
   }
  }
 }

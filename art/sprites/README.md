@@ -65,6 +65,18 @@ lasts, then the end. The Arts' projectiles (Dawn Shield, Riptide Lance, Frost Co
 comet-burst, Piercing Shot, Volley, Venom Arrow, Starfall, Bellows Bomb, the Clockwork mine (and its mine-blast), the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
 `fx/projectiles/` with the others.
 
+### The class basics: combo, charge, Step
+
+`fx/arts.json` also has `moves` (per stance: the three combo hits, the charge, the Step, the gauge and
+the class reaction: which hero action and frames play, what is fired or played, the damage and hit
+tier) and `hit_tiers` (light, heavy, crushing: the white flash, knockback, hit-stop, shake, screen
+tint and damage-number size the game applies on a hit). Only the Mage (`staff`) has them so far. Its
+pieces: `projectiles/spray-drop.png`, `projectiles/deep-lance.png`, `impacts/breaking-spout.png`
+(anchor on the ground under the target), `impacts/icebreak.png`, `impacts/tide-step.png` (anchor on
+the ground where he stood or lands), `arts/tide-puddle.png` (a loop on the ground) and
+`arts/deep-charge.png` (a loop over his head while he charges). The preview page's Combat tab plays
+them.
+
 ## `summons/`
 
 What the Arts put on the field, laid out like the townsfolk: one block of rows per action, one row

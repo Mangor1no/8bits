@@ -319,6 +319,10 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('slash-hit', 'pixellab', 7, fps=16),
     Impact('smash-hit', 'pixellab', 8, size=40, fps=16),
     Impact('fox-hit', 'pixellab', 8, size=40, fps=16),
+    # the Mage's combo, charge and Step (combat.md: combo, charge and Step)
+    Impact('breaking-spout', 'pixellab', 12, size=176, fps=20),
+    Impact('icebreak', 'pixellab', 12, size=112, fps=20),
+    Impact('tide-step', 'pixellab', 8, size=112, fps=20),
 ]}
 
 PROJECTILES = [
@@ -353,6 +357,13 @@ PROJECTILES = [
                notes='falls out of the sky onto the target: it starts about 10 tiles up and comes down at '
                      f'{COMET_DEG:.0f} degrees (down and to the right) while the comet-mark tightens on the ground; '
                      'the comet-burst plays on the ground point and Freezes everything within 2 tiles'),
+    Projectile('spray-drop', 'Spray', 'Mage: combo hit 2 (staff)', 'pixellab', 4, size=32, lead=6, speed=11,
+               impact='riptide-hit',
+               notes='three in a 30 degree fan from the staff (its spawn point), 4 tiles; each Soaks'),
+    Projectile('deep-lance', 'Deep Lance', 'Mage: full charge (staff)', 'pixellab', 8, size=144, lead=44,
+               speed=16, impact='icebreak', pierce=True,
+               notes='a lance of sea-ice from the staff along 7 tiles, through everything; icebreak plays on '
+                     'each enemy it passes (2 Chill; a Soaked one Freezes at once)'),
     Projectile('dawn-shield', 'Dawn Shield', 'Knight Art II', 'pixellab', 8, size=40, lead=0, dirs=1, speed=13,
                impact='light-hit',
                notes='thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies '

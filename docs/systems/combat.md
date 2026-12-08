@@ -1,6 +1,6 @@
 # Combat: Real-Time, Player-Controlled
 
-> Status: draft v0.1. Numbers are placeholders for the balance pass.
+> Status: draft v0.2 (combos, charge and Step; hit feel tiers; the Mage is the pilot class). Numbers are placeholders for the balance pass.
 > Related: [`overworld.md`](overworld.md) (the map, nests, the Vigil), [`hero-builds.md`](hero-builds.md) (classes, Light Arts, elements), [`consumables-and-quest-items.md`](consumables-and-quest-items.md) (belt potions), [`pets.md`](pets.md), [`economy.md`](economy.md#vip-two-kinds) (VIP), [`drops.md`](drops.md).
 
 ## Decisions
@@ -11,7 +11,8 @@
 | **Where** | **On the map**, where the monsters are. There is no separate battle screen and no transition: the fight happens in the overworld, around the nest. |
 | **Monsters** | Live in **nests**. Walking into a nest's **trigger zone** makes them rise out of it and attack (§4). |
 | **Running away** | **Leash and reset**: monsters chase Lio to the edge of the nest's area, then go back, heal and sink into the nest. The player can always escape (§4). |
-| **Controls** | **Two thumbs**: floating joystick on the left, a big attack button on the right with the four Light Art buttons around it, a potion button (§1). |
+| **Controls** | **Two thumbs**: floating joystick on the left, a big attack button on the right with the four Light Art buttons and the Step button around it, a potion button (§1). |
+| **Depth** | Every class shares three verbs: a **3-hit combo** with a finisher, a **charged attack** (hold), and a **Step** with a Perfect Step. A **class gauge** fills from playing them well and Surges the next Art. Hits land in **tiers** (light, heavy, crushing) with hit-stop, knockback and shake (§2). The **Mage** is the pilot; the other five get their versions once its feel is approved. |
 | **Auto-attack** | A button for **VIP Monthly and VIP Lifetime** owners: Lio attacks the nearest enemy and casts his Arts off cooldown by himself; **the player still moves him** (§3). It is never stronger than playing by hand. |
 | **The Vigil** | **Unchanged.** The idle wave ladder still fights by itself in the background and while the app is closed; it is a simulation, not the map (§7). |
 | **A "battle"** | One nest or lair fight: from the moment the trigger zone wakes the nest until it is cleansed, Lio falls or the nest resets. Everything that says "per battle" (belt potions, *Not Today*, Resolve) counts this. |
@@ -25,6 +26,7 @@
 ```
 ┌──────────────────────────────┐
 │ ♥ ███████████░░  Lv 23  ✦    │  ← Lio's HP · level · Resolve ready
+│ ◆◆◇  Swell                   │  ← class gauge (§2)
 │ [Burn][Haste]      Wave 2/3  │  ← buffs · nest wave counter
 │ ═════ THE MARSHMOTHER ═════  │  ← boss bar (lairs only)
 │                              │
@@ -34,7 +36,7 @@
 │                              │
 │                    (Art2)    │
 │              (Art1)    (Art3)│
-│  ( ◯ )             ( ⚔ )     │  ← joystick · ATTACK
+│  ( ◯ )        (»)  ( ⚔ )     │  ← joystick · STEP · ATTACK
 │ [🧪3]   [AUTO]       (Art4)  │  ← potion · auto (VIP)
 └──────────────────────────────┘
 ```
@@ -44,8 +46,9 @@ When a nest wakes, the bottom bar (Bag, Build, Map, Quests) slides away and the 
 | Control | How |
 |---|---|
 | **Move** | Floating **joystick**: appears where the left thumb lands. Lio runs (there is no walk in a fight). Tap-to-move is off while a nest is awake, so a stray tap never walks him into a wave. |
-| **Attack** | **Tap** the attack button for one attack; **hold** it to keep attacking at Lio's attack speed. |
-| **Attack while moving** | Moving and attacking at once plays the **run attack**: Lio keeps going at **70%** speed. Standing still plays the full attack. Both deal the same damage. |
+| **Attack** | **Tap** for the next hit of the **combo**: up to 3 hits, the third is the class's **finisher** (§2). Keep tapping to keep chaining. **Hold** for a **charged attack**: release to fire it. |
+| **Attack while moving** | Combo hits 1 and 2 while moving play the **run attack**: Lio keeps going at **70%** speed, same damage. The finisher and the charged release always plant his feet. Charging, he walks at 40%. |
+| **Step** | A quick move of **2.5 tiles** the way the joystick points (away from the target if it's centred), untouchable for most of it. **2 charges**, each back in 1.5 s. It cancels an attack's or a charge's recovery. Step just before a hit lands for a **Perfect Step** (§2). |
 | **Aim** | **Soft lock**: Lio turns to the nearest enemy in front of him within his weapon's range; it gets a thin ring under its feet. **Tap an enemy** to lock onto it instead (a bright ring); tap empty ground or let it die to unlock. |
 | **Light Arts** | Tap an **Art button** to cast at the locked or nearest target. **Drag** from the button to aim it by hand (a line, cone or circle shows where it lands) and release to cast. A clock-wipe shows the cooldown; a greyed button means no target in range. |
 | **Potion** | Tap to drink the first **belt potion**. The belt's rules still drink by themselves (§5). |
@@ -53,11 +56,43 @@ When a nest wakes, the bottom bar (Bag, Build, Map, Quests) slides away and the 
 | **Left-handed** | Settings swap the sides: joystick right, attack and Arts left. |
 | **Pause** | The corner menu pauses the fight (the game is offline and single-player, so pausing is always allowed). |
 
-**Feel.** Every hit shows: the struck enemy flashes white for 1 frame and is pushed back 2–4 px; heavy hits and crits freeze the frame for ~40 ms; damage numbers pop (white, gold for crits, the element's colour for element damage). After Lio is hit he flashes and can't be hit again for **0.5 s**.
+**Feel.** Every hit lands with a **tier** (§2, *Hit feel*): light hits flash and nudge, heavy hits freeze the frame and knock back, crushing hits shake the screen. Damage numbers pop (white, gold for crits, the element's colour for element damage). After Lio is hit he flashes and can't be hit again for **0.5 s**.
 
 ---
 
 ## 2. How each class fights
+
+### Combo, charge and Step: the same three verbs for every class
+
+**Why:** one repeated attack plus Arts on cooldown left nothing to master. Three verbs that every class shares, each with its own look and payoff per class, give the player timing to learn: when to finish the combo, when to commit to a charge, when to Step. The build still decides the numbers.
+
+| Verb | How it works | Why it matters |
+|---|---|---|
+| **Combo** | Tap attack for up to **3 hits**. After each hit's hit frame a **0.45 s window** opens: tap in it for the next hit, or the combo resets to hit 1. Hits 1–2 are quick (×1.0 damage). Hit 3 is the **finisher** (×1.8): slower, plants his feet, knocks back and lands heavy (below). | The finisher is the class's signature beat, and it feeds the class gauge. |
+| **Charge** | **Hold** attack. After 0.3 s the weapon starts gathering light. Release at **half** charge (0.3–0.9 s, ×1.5, heavy) or **full** (0.9 s+, the weapon flashes; ×2.5, crushing, the class's full-charge effect). Step cancels the charge. | A commitment: strong but slow, and you're exposed while it gathers. |
+| **Step** | The Step button (§1): 2.5 tiles in 0.25 s, untouchable for 0.2 s of it, 2 charges. Every class's Step looks its own. | Dodging becomes a skill; telegraphs (§5) get answered, not just walked out of. |
+| **Perfect Step** | Step within **0.15 s** before an enemy hit would land on him: time slows to 30% for 0.4 s, a gold flash rings him, and his next attack or Art is **Primed** (the class's own bonus). | The reward for reading a telegraph late and right. |
+| **Weaving** | An Art can be cast in the recovery of any attack or Step: it cancels it. Combo, Step, Art, combo again is the intended rhythm. | Arts stop being "press when ready" and become part of the chain. |
+| **Class gauge** | Three pips that tie the basics to the Arts. They fill from the class's finisher, full charge and Perfect Step; at three, the **next Art is Surged** (a bigger version) and spends them. Each class's gauge has its own name and look. | Playing the basics well makes the Arts bigger. |
+
+The **Dodge** stat (a chance to avoid a hit outright) stays as it is; Step is the button, Dodge the passive. Effects that say "on dodge" (*Bladedancer*) also trigger on a Perfect Step.
+
+**Animation:** the verbs reuse each stance's drawn actions, so no new body frames are needed. Combo hits 1–2 play the attack from its frame index 1 at 60 ms a frame; the finisher plays the full attack at 80 ms with the finisher's effects over it; the charge holds the cast's gather (frame indices 0–3, looping 2–3) and releases on index 4; Step hides or blurs him under the class's Step effect.
+
+### Hit feel
+
+Every hit has a **tier**. The numbers are starting points for the feel pass; rank power's hit-stop and shake (below) add on top.
+
+| Tier | Used for | On the enemy | Hit-stop | Screen | Damage number |
+|---|---|---|---|---|---|
+| **Light** | Combo hits 1–2, damage over time, small Art ticks | White flash 1 frame, pushed 2 px | — | — | Normal |
+| **Heavy** | Finishers, half charge, most Art hits | White flash 2 frames, knocked back **1 tile** | **60 ms** | Shake 2 px, 120 ms | ×1.2 |
+| **Crushing** | Full charge, reactions (Icebreak, Crack, Blight, Floe's Freeze), Surged Arts | White flash 2 frames, knocked back **1.5 tiles**, a burst of debris in its element | **100 ms** | Shake 4 px, 200 ms; one frame of the element's colour over the screen | ×1.4, bounces |
+| **Last hit** | The last enemy of a wave or a boss | — | Time slows to 30% for 0.3 s | Zoom in 5% and back | — |
+
+Settings have **Screen shake** (full, half, off) and **Flashes** (on, soft) for comfort; hit-stop always stays, it is how the hit is read.
+
+### Each class's basic attack
 
 The weapon still decides the active class ([`hero-builds.md`](hero-builds.md#3-the-six-classes)), and each class's stance is the one drawn in its sheets ([`main-cast.md`](../characters/main-cast.md)). The **hit frame** is the frame of the 8-frame attack where the damage lands (counted from 1); it is the moment to sync the sound and the hit-stop.
 
@@ -67,13 +102,25 @@ The weapon still decides the active class ([`hero-builds.md`](hero-builds.md#3-t
 | **Breaker** | Axe or maul | Overhead slam: the frost crack hits a small area in front of him | 1.5 tiles, area 1.2 tiles | 5 |
 | **Assassin** | Twin daggers | Two quick slashes (one per hand), a stab, then both blades thrown apart in an X: four small hits | 1 tile | 3, 4, 5, 7 |
 | **Archer** | Bow | An **arrow** (projectile) that flies until it hits | 7 tiles | 5 (released) |
-| **Mage** | Staff | A **light bolt** (projectile) from the staff's head | 6 tiles | 5 (released) |
+| **Mage** | Staff | The **Tidecall** combo: a light bolt, a fan of Spray, then the Breaking Spout finisher erupting under the target ([`class-paths.md`](class-paths.md#mage)) | 6 tiles | 5 (released) |
 | **Artificer** | Crossbow | A **bolt** (projectile), faster than an arrow | 6 tiles | 4 (released) |
 | *No class weapon* | The lantern | A weak swing (no Weapon Arts) | 1 tile | — |
 
 - **Projectiles are real**: they travel, can miss an enemy that moves, and stop at walls. They are fast enough that a standing target is always hit.
 - **Melee hits everything in the arc** on the hit frame; a target that leaves the arc before it is missed.
 - **Attack speed** shortens the whole 8-frame attack (the frames play faster), so a faster build visibly swings faster.
+
+**Combos, charges, Steps and gauges per class.** The **Mage** has its full set ([`class-paths.md`](class-paths.md#mage)):
+
+| | Mage |
+|---|---|
+| **Combo** (*Tidecall*) | 1 · a light bolt. 2 · **Spray**: three droplets in a fan, 4 tiles, 40% each, Soak. 3 · **Breaking Spout** (finisher): a geyser erupts under the target (or 3 tiles ahead), hitting everything within 1 tile, heavy, throws them back, Soaks |
+| **Charge** (*Deep Lance*) | Half: a big bolt that pierces one enemy. Full: a lance of sea-ice that pierces everything along 7 tiles, crushing, 2 Chill (a Soaked enemy Freezes at once: Floe) |
+| **Step** (*Tide Step*) | He bursts into spray and re-forms 2.5 tiles away; the spot he left is a puddle for 3 s that Soaks enemies in it. **Primed**: his next finisher or Deep Lance comes out at once, at full charge |
+| **Gauge** (*Swell*) | +1 per finisher that hits, full Deep Lance that hits, Perfect Tide Step. At 3 the next Art is **Surged** |
+| **The loop** | Soak (Spray, Riptide Lance, Maelstrom, the puddle) → Chill (Deep Lance, Frost Comet) → **Freeze** (Floe) → **Icebreak** (any Tide hit on the Frozen enemy: Breaking Spout, Riptide Lance) |
+
+Knight, Breaker, Assassin, Archer and Artificer keep their single attack until the Mage pilot is approved; then each gets its combo, charge, Step and gauge in the same shape.
 
 ### Rank power: every rank hits harder, and looks it
 
@@ -102,7 +149,7 @@ Art: three layers on top of the class's own sheets (rank power is never baked in
 |---|---|
 | **Who** | **VIP Monthly** (while subscribed) and **VIP Lifetime** (one-time) owners, on every save and device of the Apple ID ([`economy.md`](economy.md#vip-two-kinds)). |
 | **The button** | **AUTO**, under the attack button. A toggle, remembered per save. While on, it glows and slowly turns. |
-| **What it does** | Lio **attacks the nearest enemy in range** and **casts each Light Art as soon as it is off cooldown** and has a target (auras when enemies are close, constructs when a fight is on). He faces his targets by himself. |
+| **What it does** | Lio **attacks the nearest enemy in range** (the full combo, finisher included) and **casts each Light Art as soon as it is off cooldown** and has a target (auras when enemies are close, constructs when a fight is on). He faces his targets by himself. It **never charges and never Steps**, so it fills the class gauge only from finishers. |
 | **What it doesn't do** | **Move.** The player still steers Lio: walking into the zone, dodging telegraphs, kiting. If no enemy is in range, he simply holds. It never drinks potions beyond the belt's own rules, and it does nothing outside fights. |
 | **Taking over** | Pressing attack or an Art while auto is on does that action now; auto carries on after it. |
 | **Power** | Exactly the same damage, cooldowns and drops as playing by hand. A skilled player who times Arts well does better than auto. |
@@ -191,6 +238,7 @@ What real-time combat needs on top of what is already drawn ([`art/README.md`](.
 | Area | Have | Need |
 |---|---|---|
 | **Hero, basic attacks** | Every class stance: idle, run, attack, run attack, hurt, death, 4 directions; frost cracks, slash arcs; the bow's loose, the crossbow's muzzle sparks and the staff's gather-and-release on the frame the shot leaves (`sprites/hero/projectile-spawns.json` says where and which way) | The **lantern swing** (no class weapon) |
+| **Combo, charge and Step** (§2) | **Mage (pilot):** Spray droplet, Breaking Spout geyser, Deep Lance (ice lance) and its charge glow, Icebreak shatter, Tide Step burst and puddle (PixelLab, `src/pixellab/`); the moves and hit tiers in `sprites/fx/arts.json` (`moves`, `hit_tiers`); playable in the preview page's **Combat** tab | The other five classes' finishers, full charges, Steps and gauges, once the Mage's feel is approved; a Perfect Step ring; the gauge pips in the HUD |
 | **Hero, Light Arts** | All 27 ([`arts.py`](../../art/src/effects/arts.py), formats in [`sprites/README.md`](../../art/sprites/README.md#fxarts-the-light-arts)): a **cast** action for every stance (he crouches, rises, a ball of light over his head, released on frame 5 with a ring on the ground); the swings over his attack (Shield Charge, Cleave, Flare Slash, Dawnbreaker Cut) and the Avalanche Rift; the effects round him (Ground Slam, the Whirlwind he spins inside, Blood Rush's flames, Hallowed Ground, Wickhaven Stand's pull and dome, Beacon); the Fox Step streak, Rend Flurry on the target, the Venom Arrow's cloud, the Maelstrom, the Frost Comet's mark on the ground, the Starfall circle and the Great Wave; and the summons (Ballista Turret, Forge Golem); the Clockwork Mines, tossed and armed on the ground. `sprites/fx/arts.json` says what plays for each Art. Previews: every Art used on the dummy, one GIF per class (`previews/arts/`) | The ailment loops they leave on enemies (row below) |
 | **Projectiles** | Every one as its own sprite (`sprites/fx/`, built by `projectiles.py`): arrow, crossbow bolt, the Mage's light bolt, the enemy shadow bolt, Flare arrow and Flare bolt, Dawn Shield, Riptide Lance (chains), Frost Comet (falls out of the sky, with its comet-burst), Piercing Shot, Venom Arrow, Volley and Starfall arrows, Bellows Bomb (a lob), Ballista bolt, Pack Hunt's spirit fox. Each has a flight loop in 16 directions (or one, if it only flies one way) and its own impact; speeds, piercing and lob height in `projectiles.json` | Ithiel's and the other companions' spells |
 | **Rank power** | Every rank's overlay over every weapon's attack, its projectile trail and its hit (§2) | Over the Light Arts when they are drawn |
@@ -208,6 +256,7 @@ Suggested order: the element hit sparks (every class uses them) and the ailment 
 
 ## Open questions
 
-- **A dodge roll?** Not in v0.1: movement and telegraphs carry the dodging. Worth testing with the Assassin's dodge-based notables.
-- **Combos?** v0.1 has one attack per class. A 2–3 hit chain would need more attack frames per stance.
+- **Step distance and charges** (2.5 tiles, 2 charges, 1.5 s) are guesses until the sandbox is played on a phone.
+- **Combos without new frames:** the combo reuses each stance's attack and cast. If hits 1–2 read too alike in play, a second attack row per stance is the fix.
+- **Gauge per class** for the other five: to be designed after the Mage pilot.
 - **Difficulty settings:** longer telegraphs as an accessibility option.

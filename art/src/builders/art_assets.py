@@ -8,7 +8,7 @@ from lib.px import font
 from hero.figure import W, H, AX, AY, frames, image
 from hero import armory
 from hero.aura import aura, AURA_RANKS, FRAMES
-from effects import arts, projectiles, summons
+from effects import arts, moves, projectiles, summons
 from effects.projectiles import vec
 from cast import beasts
 from props import dummy
@@ -82,6 +82,8 @@ def catalogue():
                           'notes': a.notes or None} for a in arts.ARTS},
         'effects': eff,
         'summons': summ,
+        'moves': moves.MOVES,
+        'hit_tiers': moves.HIT_TIERS,
     }
 
 

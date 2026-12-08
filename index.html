@@ -57,6 +57,7 @@
 <nav>
   <button data-tab="hero" class="on">Hero</button>
   <button data-tab="arts">Light Arts</button>
+  <button data-tab="combat">Combat (Mage)</button>
   <button data-tab="gallery">Gallery</button>
 </nav>
 <main>
@@ -94,6 +95,28 @@
         <div class="wide"><img id="classGif" alt=""></div>
       </div>
     </div>
+  </section>
+
+  <section class="tab" id="tab-combat">
+    <div class="card">
+      <h2>Mage pilot: combo, charge, Step</h2>
+      <div class="from">docs/systems/combat.md &sect;2 &middot; class-paths.md: Mage</div>
+      <p><b>Attack</b> (button, <code>J</code> or <code>Space</code>): tap for the combo (light bolt, Spray, Breaking Spout), hold for the charge (Deep Lance at full).
+      <b>Step</b> (<code>K</code>): Tide Step, 2 charges; Step just before the dummy's swing lands for a Perfect Step.
+      Soak, then Chill to Freeze (Floe), then hit the ice with Tide for <b>Icebreak</b>. Finishers, full charges and Perfect Steps fill <b>Swell</b>.</p>
+    </div>
+    <div class="bar">
+      <button class="chip" id="cbAttack">Attack (hold to charge)</button>
+      <button class="chip" id="cbStep">Step</button>
+      <button class="chip on" id="cbDemo">Demo loop</button>
+      <button class="chip" id="cbReset">Reset</button>
+      <label>Hit feel <select id="cbFeel"><option value="new">v0.2: tiers (new)</option><option value="old">v0.1: flat (old)</option></select></label>
+      <label><input type="checkbox" id="cbSwings" checked> dummy swings</label>
+      <label>Staff <select id="cbWeapon"><option>orb-staff</option><option>crook-staff</option><option>walking-staff</option></select></label>
+    </div>
+    <div class="stages"><div class="stage"><div class="cap"><span>sandbox</span><span id="cbInfo"></span></div><canvas id="cbCanvas"></canvas></div>
+      <div class="stage" style="min-width:260px;max-width:340px"><div class="cap"><span>hits</span></div><div id="cbLog" style="font:12px/1.5 ui-monospace,monospace;color:var(--dim);white-space:pre-wrap"></div></div></div>
+    <div class="note">Hit-stop, shake, flashes and knockback here follow the tiers in <code>arts.json</code> &rarr; <code>hit_tiers</code>; the game will do the same. Switch Hit feel to v0.1 to compare with the old flat feel.</div>
   </section>
 
   <section class="tab" id="tab-gallery">
@@ -545,6 +568,292 @@ function artScene(ctx, dir, t, art, weapon, plan) {
   return `${(t / 1000).toFixed(1)} s`;
 }
 
+// ---------------------------------------------------------------- Combat tab: the Mage pilot (combat.md §2)
+const CB = { W: 288, H: 170, HOME: [100, 120], DUMMY: [160, 120], STEP: 40 };
+const DIGITS = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'],
+  3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
+  6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'],
+  9: ['111', '101', '111', '001', '111'] };
+const OLD_TIERS = {                                 // v0.1: one small flash, a nudge, 40 ms stop on heavy hits only
+  light: { flash_frames: 1, knockback_px: 2, hitstop_ms: 0, shake_px: 0, shake_ms: 0, screen_tint: null, number_scale: 1 },
+  heavy: { flash_frames: 1, knockback_px: 3, hitstop_ms: 40, shake_px: 0, shake_ms: 0, screen_tint: null, number_scale: 1 },
+  crushing: { flash_frames: 1, knockback_px: 4, hitstop_ms: 40, shake_px: 0, shake_ms: 0, screen_tint: null, number_scale: 1 } };
+const ELEMENT = { light: '#fff6d8', tide: '#5fd0c0', frost: '#a8ecff' };
+const DEMO = [[0, 'tap'], [450, 'tap'], [900, 'tap'], [1600, 'swing'], [2330, 'step'], [2700, 'step'], [2950, 'down'], [3150, 'up'],
+  [3650, 'tap'], [4000, 'tap'], [4450, 'tap'], [5600, 'swing'], [6250, 'down'], [7300, 'up']];
+const DEMO_LEN = 8600;
+let cb = null, cbCtx = null, cbOff = null, cbDemo = true;
+
+function cbReset() {
+  cb = { g: 0, real: 0, stopUntil: 0, slowUntil: 0, shake: null, tint: null, demoAt: 0, demoK: 0,
+    hero: { x: CB.HOME[0], y: CB.HOME[1], seq: null, t0: 0, busyUntil: 0, hidden: null, slide: null, hurtAt: -1e9 },
+    dummy: { x: CB.DUMMY[0], y: CB.DUMMY[1], kb: null, hits: [], flashUntil: 0, soakUntil: 0, chill: 0, frozenUntil: 0, freezeAt: 0 },
+    combo: 0, comboUntil: -1, swell: 0, steps: 2, primed: false, down: null, charging: null, fullShown: false,
+    events: [], fx: [], shots: [], nums: [], puddles: [], swings: [], lastStep: -1e9, nextSwing: 3000, log: [] };
+}
+const cbTiers = () => $('cbFeel').value === 'old' ? OLD_TIERS : ARTS.hit_tiers;
+const cbAt = (g, fn) => cb.events.push({ g, fn });
+function cbLog(s) { cb.log.unshift(s); cb.log.length = Math.min(cb.log.length, 14); $('cbLog').textContent = cb.log.join('\n'); }
+const cbWeapon = () => $('cbWeapon').value;
+function cbSpawn() {
+  const sp = SPAWN.weapons[cbWeapon()].attack.right;
+  return [cb.hero.x - AX + sp.x, cb.hero.y - AY + sp.y];
+}
+const cbBody = () => [cb.dummy.x, cb.dummy.y - 16];
+function cbPlay(action, from, to, ms) {
+  const seq = [];
+  for (let i = from; i <= to; i++) seq.push([action, i, ms]);
+  cb.hero.seq = seq; cb.hero.t0 = cb.g; cb.charging = null;
+}
+// a shot from the staff; `hit` lands when it reaches the dummy (the middle shot of a fan only)
+function cbShoot(name, off, hit, range) {
+  const p = PROJ.projectiles[name], v = p.speed * 16 / 1000, [x0, y0] = cbSpawn();
+  const toBody = cbBody()[0] - 6 - x0;
+  const reach = range * 16;
+  cb.shots.push({ name, x0, y0, deg: off, t0: cb.g, dist: p.pierce ? Math.max(toBody + 60, reach) : Math.min(reach, off ? reach : toBody) });
+  if (!off && hit && toBody <= reach) cbAt(cb.g + toBody / v, () => { cb.fx.push({ name: p.impact, x: x0 + toBody, y: y0, g0: cb.g }); cbHit(hit); });
+  else if (!off && hit) cbLog(`${hit.what}: out of range (${range} tiles)`);
+}
+function cbHit(h) {
+  const d = cb.dummy, T = cbTiers();
+  let tier = h.tier, dmg = h.dmg, el = h.el, notes = [];
+  if (el === 'tide' && cb.g < d.frozenUntil) {      // Icebreak: Tide on the ice
+    tier = 'crushing'; dmg = Math.round(dmg * 2.2); d.frozenUntil = 0; d.chill = 0;
+    cb.fx.push({ name: 'icebreak', x: d.x, y: d.y - 14, g0: cb.g }); notes.push('ICEBREAK +120%');
+  }
+  if (h.soak) { if (cb.g >= d.soakUntil) notes.push('Soaked'); d.soakUntil = cb.g + 4000; }
+  if (h.chill) {
+    d.chill += h.chill;
+    const soaked = cb.g < d.soakUntil;
+    if (d.chill >= (soaked ? 2 : 5)) { d.frozenUntil = cb.g + 1500; d.freezeAt = cb.g; d.chill = 0; tier = 'crushing'; notes.push(soaked ? 'Floe: FROZEN' : 'FROZEN'); }
+    else notes.push(`Chill ${d.chill}`);
+  }
+  if (h.gauge && cb.swell < 3) { cb.swell++; notes.push(`Swell ${cb.swell}/3${cb.swell === 3 ? ': next Art Surges' : ''}`); }
+  const t = T[tier];
+  d.flashUntil = cb.g + t.flash_frames * 50;
+  d.kb = { g0: cb.g, px: t.knockback_px };
+  d.hits.push(cb.g);
+  if (t.hitstop_ms) cb.stopUntil = cb.real + t.hitstop_ms;
+  if (t.shake_px) cb.shake = { from: cb.real, ms: t.shake_ms, amp: t.shake_px };
+  if (t.screen_tint) cb.tint = { until: cb.real + 50, colour: ELEMENT[el] };
+  cb.nums.push({ v: dmg, x: d.x + (Math.random() * 8 - 4), y: d.y - 34, g0: cb.g, el, big: t.number_scale > 1.1 });
+  cbLog(`${h.what.padEnd(15)} ${tier.padEnd(8)} ${String(dmg).padStart(3)} ${el}${notes.length ? '  · ' + notes.join(' · ') : ''}`);
+}
+// ---- the three verbs
+function cbTap() {
+  if (cb.g < cb.hero.busyUntil) { cbAt(cb.hero.busyUntil, cbTap); return; }
+  if (cb.g > cb.comboUntil) cb.combo = 0;
+  const k = cb.combo; cb.combo = (k + 1) % 3;
+  if (k < 2) {                                     // hits 1 and 2: the attack from frame 1, quick
+    cbPlay('attack', 1, 7, 60);
+    const rel = cb.g + 3 * 60;
+    cb.hero.busyUntil = rel + 60; cb.comboUntil = rel + 450;
+    if (k === 0) cbAt(rel, () => cbShoot('light-bolt', 0, { what: 'Light bolt', tier: 'light', dmg: 100, el: 'light' }, 6));
+    else cbAt(rel, () => [-15, 0, 15].forEach(o => cbShoot('spray-drop', o, { what: 'Spray', tier: 'light', dmg: 40, el: 'tide', soak: true }, 4)));
+  } else {                                         // the finisher: Breaking Spout under the target
+    const fast = cb.primed; cb.primed = false;
+    cbPlay('cast', fast ? 3 : 0, 7, 80);
+    const rel = cb.g + (fast ? 80 : 4 * 80);
+    cb.hero.busyUntil = rel + 60; cb.comboUntil = -1;
+    cbAt(rel, () => {
+      cb.fx.push({ name: 'breaking-spout', x: cb.dummy.x, y: cb.dummy.y + 2, g0: cb.g });
+      cbAt(cb.g + 100, () => cbHit({ what: 'Breaking Spout', tier: 'heavy', dmg: 180, el: 'tide', soak: true, gauge: true }));
+    });
+  }
+}
+function cbDown() {
+  if (cb.down) return;
+  cb.down = { g: cb.g }; cb.fullShown = false;
+  const start = () => {
+    if (!cb.down) return;
+    if (cb.g < cb.hero.busyUntil) { cbAt(cb.hero.busyUntil, start); return; }
+    cb.charging = { t0: cb.g, from: cb.primed ? cb.g - 900 : cb.down.g }; cb.hero.seq = null;
+  };
+  if (cb.primed) start(); else cbAt(cb.g + 300, start);
+}
+function cbUp() {
+  if (!cb.down) return;
+  cb.down = null;
+  if (!cb.charging) { cbTap(); return; }
+  const held = cb.g - cb.charging.from;
+  cb.charging = null;
+  cbPlay('cast', 4, 7, 90);
+  cb.hero.busyUntil = cb.g + 90; cb.comboUntil = -1;
+  if (held >= 900) { cb.primed = false; cbShoot('deep-lance', 0, { what: 'Deep Lance', tier: 'crushing', dmg: 250, el: 'frost', chill: 2, gauge: true }, 7); }
+  else cbShoot('light-bolt', 0, { what: 'Swollen bolt', tier: 'heavy', dmg: 150, el: 'light' }, 6);
+}
+function cbStep() {
+  if (cb.steps <= 0) { cbLog('Step: no charges'); return; }
+  cb.steps--; cbAt(cb.g + 1500, () => { cb.steps = Math.min(2, cb.steps + 1); });
+  const h = cb.hero, from = h.x, to = from >= CB.HOME[0] ? from - CB.STEP : CB.HOME[0];
+  h.seq = null; cb.charging = null; cb.down = null; h.busyUntil = cb.g;
+  h.slide = { g0: cb.g, from, to, ms: 250 }; h.hidden = { from: cb.g, to: cb.g + 170 };
+  cb.fx.push({ name: 'tide-step', x: from, y: h.y, g0: cb.g });
+  cbAt(cb.g + 120, () => cb.fx.push({ name: 'tide-step', x: to, y: h.y, g0: cb.g }));
+  cb.puddles.push({ x: from, y: h.y, g0: cb.g, until: cb.g + 3000 });
+  cb.lastStep = cb.g;
+}
+function cbSwing() {                               // the dummy winds up a hit on where Lio stands
+  const s = { x: cb.hero.x, y: cb.hero.y, g0: cb.g, hit: cb.g + 800 };
+  cb.swings.push(s);
+  cbAt(s.hit, () => {
+    const away = Math.abs(cb.hero.x - s.x) > 14, since = cb.g - cb.lastStep;
+    if (since <= 200) {
+      if (since <= 150) {
+        cb.slowUntil = cb.real + 400; cb.primed = true;
+        cb.fx.push({ name: 'light-hit', x: cb.hero.x, y: cb.hero.y - 16, g0: cb.g });
+        if (cb.swell < 3) cb.swell++;
+        cbLog(`PERFECT STEP     slow-mo · Primed · Swell ${cb.swell}/3`);
+      } else cbLog('Step             dodged');
+    } else if (away) cbLog('Swing            missed (moved away)');
+    else {
+      cb.hero.hurtAt = cb.g;
+      cb.nums.push({ v: 35, x: cb.hero.x, y: cb.hero.y - 34, g0: cb.g, el: 'hurt', big: false });
+      cbLog('Swing            hit Lio for 35');
+    }
+  });
+}
+// ---- one frame of the sandbox
+function cbFrame(dt) {
+  const realDt = dt;
+  cb.real += realDt;
+  let gdt = cb.real < cb.stopUntil ? 0 : realDt * (cb.real < cb.slowUntil ? 0.3 : 1);
+  const g1 = cb.g + gdt;
+  if (cbDemo) {                                    // the scripted rhythm, looping
+    while (cb.demoK < DEMO.length && cb.demoAt + DEMO[cb.demoK][0] <= g1) {
+      const [, what] = DEMO[cb.demoK++];
+      ({ tap: cbTap, down: cbDown, up: cbUp, step: cbStep, swing: cbSwing })[what]();
+    }
+    if (g1 - cb.demoAt >= DEMO_LEN) {
+      const keep = cb.log; cbReset(); cb.log = keep; cbLog('—— demo again ——');
+      return;
+    }
+  } else if ($('cbSwings').checked && g1 >= cb.nextSwing) { cbSwing(); cb.nextSwing = g1 + 3200; }
+  // events in order, each at its own time
+  for (;;) {
+    cb.events.sort((a, b) => a.g - b.g);
+    if (!cb.events.length || cb.events[0].g > g1) break;
+    const e = cb.events.shift();
+    cb.g = Math.max(cb.g, e.g);
+    e.fn();
+    if (cb.real < cb.stopUntil) { gdt = 0; break; }   // a hit froze time: the rest waits
+  }
+  if (cb.real >= cb.stopUntil) cb.g = Math.max(cb.g, g1);
+  if (cb.charging && !cb.fullShown && cb.g - cb.charging.from >= 900) {
+    cb.fullShown = true; cb.fx.push({ name: 'light-hit', x: cb.hero.x + 2, y: cb.hero.y - 44, g0: cb.g });
+  }
+}
+function cbDigits(ctx, n, x, y, col, s) {
+  const str = String(n), w = (str.length * 4 - 1) * s;
+  let cx = Math.round(x - w / 2);
+  for (const ch of str) {
+    const g = DIGITS[ch];
+    for (const pass of [0, 1]) for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g[r][c] === '1') {
+      ctx.fillStyle = pass ? col : '#0c1529';
+      if (pass) ctx.fillRect(cx + c * s, y + r * s, s, s);
+      else ctx.fillRect(cx + c * s - 1, y + r * s - 1, s + 2, s + 2);
+    }
+    cx += 4 * s;
+  }
+}
+function cbDraw() {
+  const ctx = cbCtx, g = cb.g, h = cb.hero, d = cb.dummy;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (cb.shake && cb.real - cb.shake.from < cb.shake.ms) {
+    const k = 1 - (cb.real - cb.shake.from) / cb.shake.ms, a = Math.round(cb.shake.amp * k);
+    ctx.translate(Math.round((Math.random() * 2 - 1) * a), Math.round((Math.random() * 2 - 1) * a));
+  }
+  ctx.fillStyle = '#1c1722'; ctx.fillRect(-8, -8, CB.W + 16, CB.H + 16);
+  ground(ctx);
+  for (const p of cb.puddles) if (g < p.until) effectFrame(ctx, 'tide-puddle', 'front', Math.floor((g - p.g0) / 100) % 8, 0, p.x, p.y);
+  for (const s of cb.swings) if (g >= s.g0 && g < s.hit) {        // the telegraph: a ring filling in
+    const f = (g - s.g0) / (s.hit - s.g0);
+    ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.35)';
+    ctx.beginPath(); ctx.ellipse(s.x, s.y, 14, 6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(s.x, s.y, 14 * f, 6 * f, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // the dummy: knockback, Soak / Chill / Freeze tints, the white hit flash
+  let kb = 0;
+  if (d.kb) { const e = g - d.kb.g0; kb = d.kb.px * (e < 90 ? 1 - (1 - e / 90) ** 2 : Math.max(0, 1 - (e - 90) / 400)); }
+  const frozen = g < d.frozenUntil;
+  const oc = cbOff.getContext('2d');
+  oc.clearRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
+  drawDummy(oc, AX, AY, frozen ? [] : d.hits, frozen ? d.freezeAt : g, 'right');
+  const tint = g < d.flashUntil ? ['#ffffff', 1] : frozen ? ['#a8ecff', 0.6] : g < d.soakUntil ? ['#5fd0c0', 0.28] : d.chill ? ['#a8ecff', 0.15 * d.chill] : null;
+  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, W, H); oc.globalAlpha = 1; }
+  const drawD = () => ctx.drawImage(cbOff, Math.round(d.x + kb - AX), d.y - AY);
+  // the hero: charging, a move, or idle; hidden while he is spray
+  let hx = h.x;
+  if (h.slide) { const e = Math.min(1, (g - h.slide.g0) / h.slide.ms); hx = h.slide.from + (h.slide.to - h.slide.from) * (1 - (1 - e) ** 2); if (e >= 1) { h.x = h.slide.to; h.slide = null; } }
+  let action = 'idle', f = Math.floor(g / 140) % 10;
+  if (cb.charging) { const e = g - cb.charging.t0; action = 'cast'; f = e < 360 ? Math.floor(e / 90) : 2 + Math.floor((e - 360) / 90) % 2; }
+  else if (h.seq) {
+    let acc = h.t0, done = true;
+    for (const [a, i, ms] of h.seq) { if (g < acc + ms) { action = a; f = i; done = false; break; } acc += ms; }
+    if (done) h.seq = null;
+  }
+  const hidden = h.hidden && g >= h.hidden.from && g < h.hidden.to;
+  const drawH = () => {
+    if (hidden) return;
+    if (g - h.hurtAt < 300) { action = 'hurt'; f = Math.min(4, Math.floor((g - h.hurtAt) / 60)); }
+    drawHero(ctx, cbWeapon(), action, 'right', f, Math.round(hx), h.y, { aura: $('aura').checked, power: $('power').checked });
+  };
+  drawD(); drawH();
+  if (cb.charging) effectFrame(ctx, 'deep-charge', 'front', Math.floor(g / 66) % 8, 0, Math.round(hx) + 2, h.y - 44);
+  for (const s of cb.shots) {
+    const q = flight(s.name, s.x0, s.y0, s.deg, g - s.t0, s.dist);
+    if (q) projFrame(ctx, s.name, q.deg, q.k, q.cx, q.cy);
+  }
+  for (const e of cb.fx) impactFrame(ctx, e.name, Math.floor((g - e.g0) / (1000 / PROJ.impacts[e.name].fps)), e.x, e.y);
+  for (const n of cb.nums) {
+    const e = g - n.g0; if (e > 800) continue;
+    const s = n.big && $('cbFeel').value === 'new' ? 2 : 1;
+    const pop = e < 80 && s === 2 ? 3 : s;
+    cbDigits(ctx, n.v, n.x, Math.round(n.y - Math.min(14, e * 0.04)), n.el === 'hurt' ? '#ff6a5a' : ELEMENT[n.el], pop);
+  }
+  // Swell pips and Step charges
+  for (let k = 0; k < 3; k++) {
+    const x = 10 + k * 10, y = 10, on = k < cb.swell, glow = cb.swell === 3 && Math.floor(cb.real / 150) % 2;
+    ctx.fillStyle = '#0c1529'; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.fill();
+    ctx.fillStyle = on ? (glow ? '#ffffff' : '#5fd0c0') : '#2e3a48'; ctx.beginPath(); ctx.moveTo(x, y - 3); ctx.lineTo(x + 3, y); ctx.lineTo(x, y + 3); ctx.lineTo(x - 3, y); ctx.fill();
+  }
+  for (let k = 0; k < 2; k++) { ctx.fillStyle = k < cb.steps ? '#bff0e8' : '#2e3a48'; ctx.fillRect(8 + k * 8, 20, 6, 2); }
+  if (cb.primed) { ctx.fillStyle = '#e8b04b'; ctx.fillRect(8, 25, 14, 2); }
+  if (cb.tint && cb.real < cb.tint.until) { ctx.globalAlpha = 0.22; ctx.fillStyle = cb.tint.colour; ctx.fillRect(-8, -8, CB.W + 16, CB.H + 16); ctx.globalAlpha = 1; }
+  ctx.restore();
+  cb.fx = cb.fx.filter(e => g - e.g0 < 1200); cb.nums = cb.nums.filter(n => g - n.g0 < 900);
+  cb.shots = cb.shots.filter(s => g - s.t0 < 1500); cb.puddles = cb.puddles.filter(p => g < p.until);
+  cb.swings = cb.swings.filter(s => g < s.hit + 100);
+  $('cbInfo').textContent = `combo ${cb.combo + 1}/3 · Swell ${cb.swell}/3 · Step ${cb.steps}/2${cb.primed ? ' · Primed' : ''}${frozen ? ' · Frozen' : g < d.soakUntil ? ' · Soaked' : ''}`;
+}
+function setupCombat() {
+  const c = $('cbCanvas');
+  c.width = CB.W; c.height = CB.H;
+  const z = Math.max(2, +$('zoom').value);
+  c.style.width = CB.W * z + 'px'; c.style.height = CB.H * z + 'px';
+  cbCtx = c.getContext('2d'); cbCtx.imageSmoothingEnabled = false;
+  cbOff = document.createElement('canvas'); cbOff.width = W; cbOff.height = H;
+  if (!cb) cbReset();
+  const manual = () => { if (cbDemo) { cbDemo = false; $('cbDemo').classList.remove('on'); cbReset(); cbLog('—— your turn ——'); } };
+  const btn = $('cbAttack');
+  btn.onpointerdown = e => { e.preventDefault(); manual(); cbDown(); };
+  btn.onpointerup = btn.onpointerleave = () => cbUp();
+  $('cbStep').onclick = () => { manual(); cbStep(); };
+  $('cbDemo').onclick = () => { cbDemo = !cbDemo; $('cbDemo').classList.toggle('on', cbDemo); cbReset(); };
+  $('cbReset').onclick = () => cbReset();
+  if (setupCombat.keys) return;
+  setupCombat.keys = true;
+  window.addEventListener('keydown', e => {
+    if (state.tab !== 'combat' || e.repeat) return;
+    if (e.code === 'KeyJ' || e.code === 'Space') { e.preventDefault(); manual(); cbDown(); }
+    if (e.code === 'KeyK') { e.preventDefault(); manual(); cbStep(); }
+  });
+  window.addEventListener('keyup', e => {
+    if (state.tab === 'combat' && (e.code === 'KeyJ' || e.code === 'Space')) cbUp();
+  });
+}
+
 // ---------------------------------------------------------------- UI
 function stages(id) {
   const box = $(id);
@@ -641,6 +950,10 @@ function tick(now) {
       s.info.textContent = artScene(s.ctx, s.dir, t, a, w, plan);
     }
   }
+  if (state.tab === 'combat' && cb) {
+    if (!$('paused').checked) cbFrame(Math.min(dt, 50) * +$('speed').value);
+    cbDraw();
+  }
   requestAnimationFrame(tick);
 }
 
@@ -663,12 +976,13 @@ async function main() {
     $('common').style.display = state.tab === 'gallery' ? 'none' : 'flex';
     state.t0 = state.clock;
   });
-  $('zoom').oninput = rebuild;
+  $('zoom').oninput = () => { rebuild(); setupCombat(); };
   $('artWeapon').onchange = () => { plans = {}; state.t0 = state.clock; };
   $('weapon').onchange = () => { state.t0 = state.clock; };
   rebuild();
   setupArts();
   setupGallery();
+  setupCombat();
   requestAnimationFrame(tick);
 }
 main().catch(e => { document.querySelector('main').insertAdjacentHTML('afterbegin', `<p style="color:#f88">Could not start: ${e}</p>`); });

@@ -1,6 +1,6 @@
 # Class Paths: Full Mastery Tree Branches
 
-> Status: draft v0.2 (skills rework: melee classes tank, cleave and hit fast; ranged classes cast areas, poison, burn, heal and summon). All numbers are placeholders for the balance pass.
+> Status: draft v0.3 (the Mage is the pilot for combos, charge, Step and the class gauge, see [`combat.md`](combat.md#combo-charge-and-step-the-same-three-verbs-for-every-class); the other classes follow). v0.2 was the skills rework: melee classes tank, cleave and hit fast; ranged classes cast areas, poison, burn, heal and summon). All numbers are placeholders for the balance pass.
 > Rules for the tree, attributes and affinity: [`hero-builds.md`](hero-builds.md).
 
 ## Shared structure
@@ -211,6 +211,32 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 > **WIS / CHA** · Staff · Tide (+ Frost) · Major race: Merfolk · Minor: Orcs · Mentors: Teacher Maris and Coralie
 > *Water and frost: bolts that leap, comets that burst, whole crowds at once.*
 > **Focus: projectiles and area spells.** Lances that chain, comets that burst, whirlpools and waves. Spell hits can heal him (notables).
+> **The loop:** Soak them, Chill them, they Freeze, then break the ice. Every verb below feeds it.
+
+### Basics: combo, charge, Step, Swell
+
+| Verb | Name | What it does | Hit feel |
+|---|---|---|---|
+| Combo 1 | Light bolt | A bolt from the staff's head, 6 tiles | Light |
+| Combo 2 | **Spray** | Three droplets in a 30° fan, 4 tiles, 40% damage each, **Soak** | Light |
+| Combo 3 | **Breaking Spout** (finisher) | A geyser erupts under the target (or 3 tiles ahead if there is none): 180% Tide damage to everything within 1 tile, throws them back 1 tile, **Soaks**. +1 Swell if it hits | Heavy |
+| Charge, half | Swollen bolt | A big bolt that pierces one enemy, 150% | Heavy |
+| Charge, full | **Deep Lance** | A lance of sea-ice along 7 tiles, piercing everything: 250% Frost damage, **2 Chill** (Soaked: Freezes at once, Floe). +1 Swell if it hits | Crushing |
+| Step | **Tide Step** | He bursts into spray and re-forms 2.5 tiles away. The spot he left is a **puddle** for 3 s that Soaks enemies standing in it. | — |
+| Perfect Step | Primed | Slow time; +1 Swell; his next finisher or charge comes out **at once, at full** | — |
+| Gauge | **Swell** (3 pips, sea-teal) | At 3, the next Art is **Surged** (below) and the pips are spent. Swell fades one pip every 6 s out of a fight. | — |
+
+**Icebreak** (the Mage's reaction, [`hero-builds.md`](hero-builds.md#reactions)): any Tide hit on a Frozen enemy shatters the ice: +120% damage to it, shards hit everything within 1 tile for 50%, the Freeze ends. Breaking Spout and Riptide Lance are the usual hammers. Crushing feel.
+
+### Surged Arts
+
+| Art | Surged (3 Swell) |
+|---|---|
+| **Riptide Lance** | Leaps to **6** enemies and never loses damage; each one it leaves gets a puddle under it |
+| **Frost Comet** | **Three** comets on the target's area, one after another (0.25 s apart) |
+| **Maelstrom** | Twice as wide (5 tiles); its **collapse** Freezes everything Soaked inside |
+| **Great Wave** | A third wave of **ice** follows the two of water: it Chills 3 and Icebreaks what the first two Froze |
+
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
@@ -228,7 +254,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | II | *Notable:* **Off-Key Chorus** | Notable | 1 | An Art that hits 3+ enemies refunds 15% of its cooldown | |
 | II | *Notable:* **Spring Tide** | Notable | 1 | Healing past full HP becomes a barrier (up to 20% max HP) | |
 | | | | **14** | | |
-| III | **Maelstrom** | Art · Spell | 1 | A whirlpool opens at the target for 4 s: pulls enemies within 2.5 tiles to its eye, Tide damage every 0.4 s (35% each), Soaks | |
+| III | **Maelstrom** | Art · Spell | 1 | A whirlpool opens at the target for 4 s: pulls enemies within 2.5 tiles to its eye, Tide damage every 0.4 s (35% each), Soaks. It ends in a **collapse**: a spout of water bursts from the eye (150%, heavy, throws everything out 1 tile) | |
 | III | Deep Water | Stat | 5 | +8% Spell Art damage | +40% |
 | III | Deep Pull | Stat | 4 | Maelstrom lasts 0.25 s longer and pulls 10% harder | +1 s, +40% |
 | III | Wide Water | Stat | 4 | +8% area of Spell Arts | +32% |
@@ -239,11 +265,13 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 
 | Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
-| **Tidecaller** | Light Arts deal 50% more damage; **basic attacks deal no damage** | +12.5% more damage | 100% more damage |
+| **Tidecaller** | Light Arts deal 50% more damage; **combo hits 1–2 deal no damage**, but Breaking Spout and Deep Lance give **2 Swell** instead of 1 | +12.5% more damage | 100% more damage |
 | **Tidemother** | Spell Art hits heal Lio and his pets 1% max HP each; healing past full HP bursts out as Tide damage (100% of the overflow) on enemies within 2 tiles | +0.25% healing a hit, +25% burst damage | 2% a hit, 200% burst |
 
 **Affinity Art (Merfolk, Trusted):** **Great Wave** (Spell): a row of breaking waves as tall as Lio rises just in front of him and rolls across the whole field, Soaking everything; it always double-casts. *Taught by Teacher Maris.*
 **Flick's Pick:** Riptide Lance → Tidewater → Lore → Frost Comet → Undertow → Off-Key Chorus → Maelstrom → Deep Water → Healing Current → Tidecaller.
+
+**Why the basics matter here:** before, a Mage stood still and waited on cooldowns. Now Spray and the puddle Soak, Deep Lance and Frost Comet Freeze (Floe), and Breaking Spout or Riptide Lance break the ice; finishers and full charges fill Swell, and Swell makes the next Art Surge. The tree's numbers are unchanged.
 
 ---
 

@@ -57,6 +57,9 @@ each frame's anchor on the cell's, and lays out the Great Wave's row of five. It
 | `clockwork-mine`, `bellows-bomb` | `fx/projectiles/<name>.png` (tossed in an arc: centred, not turned) |
 | `cleave-<right\|down\|up>/`, `flare-slash-…/`, `dawnbreaker-cut-…/` | `fx/arts/<name>-back.png`, `-front.png`; made round his attack facing right, down and up turned a quarter turn |
 | `ground-slam/`, `whirlwind/`, `blood-rush-<start\|loop>/`, `beacon-<start\|loop>/` | `fx/arts/<name>-back.png`, `-front.png` |
+| `spray-drop`, `deep-lance` | `fx/projectiles/<name>.png`: the Mage's combo hit 2 and full charge, turned to 16 directions |
+| `breaking-spout`, `icebreak`, `tide-step` | `fx/impacts/<name>.png`: the Mage's finisher geyser, the Icebreak reaction (also Deep Lance's hit), the Tide Step burst |
+| `tide-puddle`, `deep-charge` | `fx/arts/<name>.png`: the puddle Tide Step leaves, the glow on the staff head while the attack is held |
 | `starfall-zone`, `venom-cloud-<start\|loop\|end>`, `mine-armed-<start\|loop>`, `maelstrom-<start\|loop\|end>`, `rend-flurry` | `fx/arts/<name>.png` |
 | `arrow-hit`, `arrow-stuck`, `bolt-hit`, `light-hit`, `shadow-hit`, `flare-hit`, `pierce-hit`, `venom-hit`, `starfall-hit`, `ballista-hit`, `bomb-blast`, `mine-blast`, `slash-hit`, `smash-hit`, `fox-hit` | `fx/impacts/<name>.png` |
 
