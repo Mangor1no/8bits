@@ -292,12 +292,12 @@ CAPELET_FRONT = [
     "..GgGgGG........GgGgGg..",
 ]
 HOOD_FRONT = ["...kk..............kk...", "..kck..............kck.."]   # rows 14-15, behind the head
-CAPELET_SIDE = [                # rows 16-20, x 5-15
+CAPELET_SIDE = [                # rows 16-20, x 5-15: open at the chest, like the front one
     "..CCCCCcc..",
-    ".CCCcCCCcc.",
-    "CCCcCCCCcck",
-    "CCcCCCCcCck",
-    "GgGgGgGgGgG",
+    ".CCCcCCCcck",
+    "CCCcCCCcck.",
+    "CCcCCCcck..",
+    "GgGgGgGg...",
 ]
 HOOD_SIDE = [                   # rows 14-18, x 4-8: the hood lies flat at the nape
     ".CCc.",
@@ -735,6 +735,89 @@ def _darken(col, t=0.25):
     return '#%02X%02X%02X' % tuple(int(v * (1 - t) + w * t) for v, w in zip((r, g, b), o))
 
 
+# ---------------------------------------------------------------------------
+# The side and three-quarter views take their torso, trousers and boots from the front outfit
+# (outfits.py), so every rank keeps its breastplate, buckle, sash and boots from every side
+# ---------------------------------------------------------------------------
+_FRONT_CACHE = {}
+
+
+def _lum(col):
+    return sum(int(col[i:i + 2], 16) * w for i, w in ((1, 0.3), (3, 0.59), (5, 0.11)))
+
+
+def _front_outfit(look, rank):
+    """(torso, legs) read off the front sprite. torso: 7 rows (18-24) of the chest's 8 colours,
+    the scarf end and inner lines filled from beside them. legs: for rows 25-30 a (light, dark) pair."""
+    face = look.split('/')[0]
+    key = (face, rank)
+    if key not in _FRONT_CACHE:
+        rows, pal, _ = _ranked_parts(face + '/none', rank)
+        torso = []
+        for y in range(18, 25):
+            row = []
+            for x in range(8, 16):
+                ch = rows[y][x]
+                if ch in 'Rrqo.':           # the scarf end / an inner line: the nearest cloth beside it
+                    for dx in (1, -1, 2, -2, 3, -3, 4):
+                        c2 = rows[y][x + dx] if 8 <= x + dx < 16 else 'o'
+                        if c2 not in 'Rrqo.':
+                            ch = c2
+                            break
+                row.append(pal.get(ch, pal.get('o')))
+            torso.append(row)
+        legs, last = {}, None
+        for y in range(25, 31):
+            cols = [pal[ch] for ch in rows[y][7:11] if ch not in 'o.']
+            if cols:
+                last = (max(cols, key=_lum), min(cols, key=_lum))
+            legs[y] = last
+        _FRONT_CACHE[key] = (torso, legs)
+    return _FRONT_CACHE[key]
+
+
+def _torso_from_front(look, rank, x0, y0, view):
+    """The chest turned: 'side' shows his right side with the middle of the chest (the buckle) at the
+    front edge, the far half gone and a shaded back; 'dr' shows most of the front, his right side
+    in shade at the left."""
+    torso, _ = _front_outfit(look, rank)
+    pick = [-1, 0, 0, 1, 1, 2, 3, 4, 5] if view == 'side' else [-1, 0, 1, 2, 3, 4, 5, 6, 7]
+    cells = {}
+    for j, row in enumerate(torso):
+        for i, k in enumerate(pick):
+            col = _darken(row[0], 0.35) if k < 0 else row[k]
+            if view == 'side' and i <= 2:
+                col = _darken(col, 0.2)     # the back, turned from the light
+            if (j == 0 or j == len(torso) - 1) and i in (0, len(pick) - 1):
+                continue                    # round the corners
+            cells[(x0 + i, y0 + j)] = col
+    return cells
+
+
+def _hero_leg(look, rank, hip, ank, foot, far=False):
+    """One of the hero's legs, coloured row by row like the front outfit's: trousers, boot shaft,
+    boot cap. foot: the boot's cells (dx, dy) from the ankle (dy 0 = the cap row, 1 = the sole)."""
+    span = max(1, ank[1] - hip[1])
+    cells = {}
+    for (x, y) in _line(hip, ank):
+        fy = 25 + round((y - hip[1]) / span * 3.4)
+        for dx, light in ((0, True), (1, True), (2, False)):
+            cells[(x + dx, y)] = _leg_cols(look, rank, fy, light)
+    bx, by = ank
+    for (fx, fy) in foot:
+        cells[(bx + fx, by + fy)] = _leg_cols(look, rank, 29 + fy, fy == 0 or fx == 0)
+    if far:
+        cells = {q: _darken(v, 0.22) for q, v in cells.items()}
+    return cells
+
+
+def _leg_cols(look, rank, y, light):
+    """A leg pixel's colour on row y (25 hip .. 30 boot), from the front outfit's legs."""
+    _, legs = _front_outfit(look, rank)
+    pair = legs[max(25, min(30, y))]
+    return pair[0] if light else pair[1]
+
+
 def _hem(cells_rows, rank):
     """Paint the hem row 'h' of a coat: gold, or the six Beacon colours for the Keeper."""
     h = SLOTS[rank].get('h')
@@ -909,6 +992,10 @@ def _side(look, rank, p):
     def leg(hipx, dx, lift, light, dark, boot, boot_d):
         hip = (ox + hipx, oy + 25)
         ank = (ox + hipx + dx, oy + 29 - lift)
+        if not _is_char(look):
+            c.part(_hero_leg(look, rank, hip, ank, ((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (3, 1)),
+                             far=light == s['p']))
+            return
         cells = _limb(hip, ank, light, light)
         cells.update({(x + 2, y): dark for (x, y) in _line(hip, ank)})
         bx, by = ank
@@ -930,7 +1017,7 @@ def _side(look, rank, p):
         if look.extras:
             look.extras(look, c, 'side', ox + lean, oy + bob, p)
     else:
-        g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
+        c.part(_torso_from_front(look, rank, ox + 7 + lean, oy + 18 + bob, 'side'))
     # the lantern hangs on the far hip: hidden by the body in this view
     if not _is_char(look):
         g(SCARF_SIDE, 7 + lean, 15 + bob)
@@ -953,8 +1040,9 @@ def _side(look, rank, p):
         c.part(_grid(head, pal, ox + 4 + lean, oy + 1 + hb))
     else:                               # the hero's taller head, set 2 px back and 1 px higher
         _hero_head(c, look, 'side', head, pal, ox + 2 + lean, oy + hb)
-    # near arm + sword
-    arm = _limb(sh, hand, s['A'], s['a'], end='hand', end_col=s['g'])
+    # near arm + sword: the hero's is a full sleeve and hand, as in the front view
+    arm = _limb(sh, hand, s['A'], s['a'], end='hand', end_col=s['g']) if _is_char(look) else \
+        _arm3(sh, hand, s['A'], s['g'], 1)
     if s.get('S'):
         arm.update({(sh[0] - 1, sh[1] - 1): s['S'], (sh[0], sh[1] - 1): s['S3'],
                     (sh[0] + 1, sh[1] - 1): s['S'], (sh[0] - 1, sh[1]): s['s2'],
@@ -1023,6 +1111,9 @@ def _back(look, rank, p):
     for hipx, lift in ((9, llift), (13, rlift)):
         hip = (ox + hipx, oy + 25)
         ank = (ox + hipx, oy + 29 - lift)
+        if not _is_char(look):
+            c.part(_hero_leg(look, rank, hip, ank, ((0, 0), (1, 0), (0, 1), (1, 1))))
+            continue
         cells = _limb(hip, ank, s['P'], s['p'])
         for q in ((ank[0], ank[1]), (ank[0] + 1, ank[1]), (ank[0], ank[1] + 1), (ank[0] + 1, ank[1] + 1)):
             cells[q] = s['B'] if q[1] == ank[1] else s['N']
@@ -1037,13 +1128,18 @@ def _back(look, rank, p):
             off_hand = (off_hand[0], min(off_hand[1], oy + 19 + bob))
     else:
         off_hand = (sh_r[0] + (1 if p.swing < 0 else 0), sh_r[1] + 4 - (1 if p.swing < 0 else 0))
+    hang = []                   # the hero's arms that hang free: drawn again below the capelet's hem
     if kit is not None and kit.stance.off_hidden('up', p):
         c.part(_limb(sh_r, off_hand, s['a'], _darken(s['a']), end='hand', end_col=_darken(s['g'], 0.15)))
     else:
         c.part(_limb(sh_r, off_hand, s['A'], s['a'], end='hand', end_col=s['g']))
+        if not _is_char(look) and not p.off and not kit_off:
+            hang.append(_arm3(sh_r, off_hand, s['A'], s['g'], 1))
     _off_item(c, 'up', off_hand, p)
     if kit is not None and p.sword in _rest(p) and not hidden:
         c.part(_limb(sh_l, hand_s, s['A'], s['a'], end='hand', end_col=s['g']))
+        if not _is_char(look):
+            hang.append(_arm3(sh_l, hand_s, s['A'], s['g'], -1))
     elif kit is None and (not p.sword or p.sword in ('ready', 'carry', 'down', 'run')):
         c.part(_limb(sh_l, (sh_l[0] - 1, sh_l[1] + 4 - (1 if p.swing > 0 else 0)), s['A'], s['a'],
                      end='hand', end_col=s['g']))
@@ -1072,6 +1168,10 @@ def _back(look, rank, p):
         g(SCARF_BACK, 7, 16 + bob)
         c.part(_shape(HOOD_BACK, cape, ox + 7, oy + 18 + bob))     # the hood, hanging below the wrap
         g(SCARF_BACK, 7, 16 + bob, outline=False)
+        for arm in hang:
+            below = {q: v for q, v in arm.items() if q[1] > oy + 21 + bob}
+            if below:
+                c.part(below)
     if p.sword in BEHIND_HEAD and not hidden and kit is None:
         _wpn(look, c, hand_s, d, n, fist=s['g'], layer='back', view='up', p=p)   # behind the head
     if _is_char(look):
@@ -1138,6 +1238,9 @@ def _diag(look, rank, p, front):
         cells.update({(x + 2, y): dark for (x, y) in _line(hip, ank)})
         bx, by = ank
         foot = ((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (3, 1)) if front else ((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1))
+        if True:
+            c.part(_hero_leg(look, rank, hip, ank, foot, far=light == s['p']))
+            return
         for (fx, fy) in foot:
             cells[(bx + fx, by + fy)] = boot if fy == 0 else boot_d
         c.part(cells)
@@ -1151,7 +1254,7 @@ def _diag(look, rank, p, front):
         _wpn(look, c, hand, d, n, fist=s['g'], layer='back', p=p)
     if front:
         c.part(_shape(diag.HOOD_DR, cape, ox + 3 + lean, oy + 14 + bob))
-        g(TORSO_SIDE[rank], 7 + lean, 18 + bob)
+        c.part(_torso_from_front(look, rank, ox + 7 + lean, oy + 18 + bob, 'dr'))
         if rank != 'Keeper':        # the lantern on his far (left) hip, just showing past the body
             c.part(_grid(LANTERN, pal, ox + 16 + lean - (1 if p.swing > 0 else 0), oy + 23 + bob))
     else:
@@ -1178,7 +1281,7 @@ def _diag(look, rank, p, front):
         c.part(_shape(diag.HOOD_UR, cape, ox + 6 + lean, oy + 18 + bob))
         g(diag.SCARF_UR, 7 + lean, 16 + bob, outline=False)
         _hero_head(c, look, 'ur', diag.BALD_UR, pal, ox + 4 + lean, oy + 1 + bob)
-    arm = _limb(sh, hand, s['A'], s['a'], end='hand', end_col=s['g'])
+    arm = _arm3(sh, hand, s['A'], s['g'], 1)
     if s.get('S'):
         arm.update({(sh[0] - 1, sh[1] - 1): s['S'], (sh[0], sh[1] - 1): s['S3'],
                     (sh[0] + 1, sh[1] - 1): s['S'], (sh[0] - 1, sh[1]): s['s2'],
