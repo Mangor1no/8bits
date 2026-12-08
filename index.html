@@ -256,7 +256,7 @@ function effectFrame(ctx, name, layer, i, row, x, y) {
 // (added on top of the finished scene). k = frame; dir = one of its eight directions when it has them.
 const DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
 // how strong the pixelfx effects read: their added light, the field dimming under Arts, the hit flashes
-const VFX_TONE = { light: 0.6, dim: 0.7, flash: 0.6 };
+const VFX_TONE = { light: 0.55, dim: 0.7, flash: 0.3, shake: 0.5, shakeMax: 2, hitFlash: 0.6 };
 const dir8 = deg => DIR8[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 function vfxFrame(ctx, name, layer, k, dir, x, y) {
   const v = VFX[name];
@@ -703,8 +703,8 @@ function cbShotDeg(hx, hy, tiles) {
   if (!e) return cb.hero.aim;
   const [bx, by] = body(e); return Math.atan2(by - hy, bx - hx) * 180 / Math.PI;
 }
-function cbHand() {                               // shots leave from the middle of his body
-  const h = cb.hero; return [h.x, h.y - 14];
+function cbHand() {                               // shots leave from just in front of him, at the middle of his body
+  const h = cb.hero, [ux, uy] = uv(h.aim); return [h.x + ux * 10, h.y - 14 + uy * 7];
 }
 // older impact names that a pixelfx effect now plays
 const VFX_ALIAS = { 'shield-bash': 'dawn-hit', 'icebreak': 'ice-burst', 'breaking-spout': 'tide-geyser', 'fang-cross': 'blood-cuts',
@@ -712,7 +712,7 @@ const VFX_ALIAS = { 'shield-bash': 'dawn-hit', 'icebreak': 'ice-burst', 'breakin
   'mine-blast': 'bomb-pop', 'bomb-blast': 'bomb-pop', 'fox-hit': 'blood-hit', 'comet-burst': 'ice-burst', 'avalanche-drop': 'frost-erupt' };
 function cbImpact(name, x, y, delay = 0) {        // a pixelfx effect when one has the name (placed on the ground below the hit)
   const v = VFX[name] ? name : VFX[VFX_ALIAS[name]] ? VFX_ALIAS[name] : null;
-  if (v) { cbVfx(v, x, y + 14, { delay }); return; }
+  if (v) { cbVfx(v, x, y + 14, { delay, dir: VFX[v].dirs ? dir8(Math.atan2(y - (cb.hero.y - 14), x - cb.hero.x) * 180 / Math.PI) : null }); return; }
   if (PROJ.impacts[name]) cb.anims.push({ imp: true, name, x, y, g0: cb.g + delay }); }
 function cbVfx(name, x, y, o = {}) {           // a pixelfx effect at (x, y) on the ground; returns its anim
   const v = VFX[name]; if (!v) return null;
@@ -1931,7 +1931,7 @@ function cbDrawDummy(ctx, e) {
   oc.clearRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
   const frozen = g < e.frozenUntil || g < e.statueUntil;
   drawDummy(oc, AX, AY, frozen ? [] : e.hits, frozen ? e.freezeAt : g, e.hitDir);
-  const tint = g < e.flashUntil ? ['#ffffff', 1] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.3]
+  const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.3]
     : g < e.soakUntil ? ['#5fd0c0', 0.28] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.rend ? ['#c02a2a', Math.min(0.45, 0.08 * e.rend)]
     : e.chill ? ['#a8ecff', 0.15 * e.chill] : e.big ? ['#5a3a20', 0.35] : null;
@@ -2006,7 +2006,7 @@ function cbDraw() {
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (cb.shake && cb.real - cb.shake.from < cb.shake.ms) {
-    const k = 1 - (cb.real - cb.shake.from) / cb.shake.ms, a = Math.round(cb.shake.amp * k);
+    const k = 1 - (cb.real - cb.shake.from) / cb.shake.ms, a = Math.round(Math.min(VFX_TONE.shakeMax, cb.shake.amp * VFX_TONE.shake) * k);
     ctx.translate(Math.round((Math.random() * 2 - 1) * a), Math.round((Math.random() * 2 - 1) * a));
   }
   const grey = g < cb.timestopUntil;

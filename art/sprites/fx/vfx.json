@@ -14,7 +14,16 @@
    "fps": 20,
    "loop": false,
    "duration": 0.5,
-   "dirs": null,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
    "cols": 11,
    "rows_per_dir": 1,
    "sheets": {
@@ -112,7 +121,7 @@
    "name": "Blood hit",
    "frame": [
     164,
-    124
+    136
    ],
    "anchor": [
     69,
@@ -122,7 +131,16 @@
    "fps": 20,
    "loop": false,
    "duration": 0.9,
-   "dirs": null,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
    "cols": 19,
    "rows_per_dir": 1,
    "sheets": {
@@ -176,7 +194,16 @@
    "fps": 20,
    "loop": false,
    "duration": 0.5,
-   "dirs": null,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
    "cols": 11,
    "rows_per_dir": 1,
    "sheets": {
@@ -192,20 +219,20 @@
   "bomb-blast": {
    "name": "Bomb blast",
    "frame": [
-    285,
-    195
+    177,
+    175
    ],
    "anchor": [
-    147,
-    151
+    89,
+    137
    ],
-   "frames": 31,
+   "frames": 23,
    "fps": 20,
    "loop": false,
-   "duration": 1.5,
+   "duration": 1.1,
    "dirs": null,
-   "cols": 14,
-   "rows_per_dir": 3,
+   "cols": 23,
+   "rows_per_dir": 1,
    "sheets": {
     "back": "vfx/bomb-blast-back.png",
     "front": "vfx/bomb-blast-front.png",
@@ -219,19 +246,19 @@
   "bomb-pop": {
    "name": "Bomb pop",
    "frame": [
-    166,
-    164
+    129,
+    130
    ],
    "anchor": [
-    81,
-    129
+    78,
+    107
    ],
-   "frames": 21,
+   "frames": 17,
    "fps": 20,
    "loop": false,
-   "duration": 1,
+   "duration": 0.8,
    "dirs": null,
-   "cols": 21,
+   "cols": 17,
    "rows_per_dir": 1,
    "sheets": {
     "back": "vfx/bomb-pop-back.png",
@@ -364,7 +391,7 @@
    "name": "Dawn hit",
    "frame": [
     164,
-    124
+    136
    ],
    "anchor": [
     69,
@@ -374,7 +401,16 @@
    "fps": 20,
    "loop": false,
    "duration": 0.9,
-   "dirs": null,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
    "cols": 19,
    "rows_per_dir": 1,
    "sheets": {
@@ -511,7 +547,16 @@
    "fps": 20,
    "loop": false,
    "duration": 0.5,
-   "dirs": null,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
    "cols": 11,
    "rows_per_dir": 1,
    "sheets": {
@@ -738,20 +783,20 @@
   "ice-burst": {
    "name": "Ice burst",
    "frame": [
-    182,
-    110
+    94,
+    78
    ],
    "anchor": [
-    54,
-    88
+    49,
+    50
    ],
-   "frames": 27,
+   "frames": 25,
    "fps": 20,
    "loop": false,
-   "duration": 1.3,
+   "duration": 1.2,
    "dirs": null,
-   "cols": 22,
-   "rows_per_dir": 2,
+   "cols": 25,
+   "rows_per_dir": 1,
    "sheets": {
     "back": "vfx/ice-burst-back.png",
     "front": "vfx/ice-burst-front.png",
@@ -760,7 +805,7 @@
    "light_scale": 2,
    "cues": {},
    "place": "ground",
-   "desc": "A block of ice takes a hit from the left: it jolts, cracks race over its faces, it flashes white and bursts into chunks that tumble, bounce and skid off in a roll of ice dust."
+   "desc": "A block of ice shattering from above: a cold flash, shards scattering all round, glints, mist."
   },
   "judgement": {
    "name": "Judgement",
@@ -803,7 +848,16 @@
    "fps": 20,
    "loop": false,
    "duration": 0.5,
-   "dirs": null,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
    "cols": 11,
    "rows_per_dir": 1,
    "sheets": {
@@ -846,20 +900,20 @@
   "overheat": {
    "name": "Overheat",
    "frame": [
-    218,
-    200
+    167,
+    167
    ],
    "anchor": [
-    106,
-    156
+    87,
+    134
    ],
-   "frames": 29,
+   "frames": 23,
    "fps": 20,
    "loop": false,
-   "duration": 1.4,
+   "duration": 1.1,
    "dirs": null,
-   "cols": 18,
-   "rows_per_dir": 2,
+   "cols": 23,
+   "rows_per_dir": 1,
    "sheets": {
     "back": "vfx/overheat-back.png",
     "front": "vfx/overheat-front.png",
@@ -938,7 +992,16 @@
    "fps": 20,
    "loop": false,
    "duration": 0.5,
-   "dirs": null,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
    "cols": 11,
    "rows_per_dir": 1,
    "sheets": {
@@ -1009,7 +1072,7 @@
    "name": "Star hit",
    "frame": [
     164,
-    124
+    136
    ],
    "anchor": [
     69,
@@ -1019,7 +1082,16 @@
    "fps": 20,
    "loop": false,
    "duration": 0.9,
-   "dirs": null,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
    "cols": 19,
    "rows_per_dir": 1,
    "sheets": {
@@ -1102,7 +1174,16 @@
    "fps": 20,
    "loop": false,
    "duration": 0.5,
-   "dirs": null,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
    "cols": 11,
    "rows_per_dir": 1,
    "sheets": {
@@ -1235,20 +1316,20 @@
   "titan-drop": {
    "name": "Titan drop",
    "frame": [
-    301,
-    231
+    216,
+    195
    ],
    "anchor": [
-    156,
-    203
+    106,
+    151
    ],
-   "frames": 37,
+   "frames": 27,
    "fps": 20,
    "loop": false,
-   "duration": 1.8,
+   "duration": 1.3,
    "dirs": null,
-   "cols": 13,
-   "rows_per_dir": 3,
+   "cols": 18,
+   "rows_per_dir": 2,
    "sheets": {
     "back": "vfx/titan-drop-back.png",
     "front": "vfx/titan-drop-front.png",
@@ -1257,7 +1338,7 @@
    "light_scale": 2,
    "cues": {},
    "place": "ground",
-   "desc": "A huge ground blast in three beats: a white dome, a rolling fireball that climbs into a mushrooming smoke column, heavy rocks, and fires left burning."
+   "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch."
   },
   "venom-bloom": {
    "name": "Venom bloom",
