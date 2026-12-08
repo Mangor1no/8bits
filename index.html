@@ -266,6 +266,59 @@ function projFrame(ctx, name, deg, k, cx, cy) {
   const r = p.rows === 1 ? 0 : Math.round(((deg % 360) + 360) % 360 / 22.5) % 16;
   blit(ctx, FX(p.sheet), (k % p.frames) * s, r * s, s, s, cx - s / 2, cy - s / 2);
 }
+// The Archer's special shots fly as the plain arrow (it reads well at this size) with a code-drawn tail: the tail grows out
+// of the bow instead of a long sprite sliding through Lio, it tapers and fades, and the shots shed sparks, drips or
+// speed lines that stay where they were dropped, so the flight has life without the shape going stiff.
+const ARROW_FX = {
+  'starshot':      { len: 24, w: 2, core: [255, 255, 255], glow: [150, 205, 255], spark: [225, 245, 255], flare: 3, sparks: true },
+  'piercing-shot': { len: 30, w: 1, core: [255, 250, 230], glow: [230, 200, 120], spark: [255, 240, 190], flare: 2, lines: true },
+  'comet-draw':    { len: 60, w: 4, core: [255, 255, 255], glow: [100, 170, 255], spark: [215, 238, 255], flare: 5, sparks: true },
+  'venom-arrow':   { len: 12, w: 1, core: [215, 255, 150], glow: [110, 190, 60], spark: [150, 225, 90], flare: 1, drips: true },
+  'volley-arrow':  { len: 10, w: 1, core: [255, 255, 255], glow: [200, 215, 230] },
+};
+const hash01 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// a shot by its tip (x, y): `d` is how far it has flown, `ms` how long
+function shotFrame(ctx, name, deg, k, x, y, d, ms) {
+  const p = PROJ.projectiles[name], fx = ARROW_FX[name];
+  const u = [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
+  if (!fx) { projFrame(ctx, name, deg, k, x - u[0] * p.lead, y - u[1] * p.lead); return; }
+  const n = [-u[1], u[0]], L = Math.min(fx.len, d), v = p.speed * 16 / 1000;
+  const dot = (px, py, c, a, sz = 1) => { ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`; ctx.fillRect(Math.round(px), Math.round(py), sz, sz); };
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 2; i < L; i++) {                     // the tail: glow, then the core, both tapering and fading
+    const f = 1 - i / fx.len, bx = x - u[0] * i, by = y - u[1] * i, w = Math.max(0, fx.w * f);
+    for (let j = -Math.ceil(w) - 1; j <= Math.ceil(w) + 1; j++) {
+      const a = Math.abs(j) <= w * 0.5 ? 0.9 * f : Math.abs(j) <= w + 1 ? 0.45 * f : 0;
+      if (a <= 0.04) continue;
+      const core = Math.abs(j) <= w * 0.5;          // the glow keeps its colour on pale ground; only the core adds light
+      ctx.globalCompositeOperation = core ? 'lighter' : 'source-over';
+      dot(bx + n[0] * j, by + n[1] * j, core ? fx.core : fx.glow, core ? a : a * 0.8);
+    }
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  if (fx.sparks || fx.drips) {                      // dropped every 5 px of flight; each lives 300 ms where it fell
+    for (let a = Math.floor(d / 5) * 5; a > 0 && a > d - v * 300; a -= 5) {
+      const age = (d - a) / v, life = 1 - age / 300, h = hash01(a + deg);
+      const side = (h - 0.5) * 2 * (fx.w + 2), bx = x - u[0] * (d - a) + n[0] * side, by = y - u[1] * (d - a) + n[1] * side;
+      if (fx.drips) dot(bx, by + age * age * 0.00007, fx.spark, 0.9 * life, h > 0.6 ? 2 : 1);
+      else dot(bx + n[0] * side * age / 300, by + n[1] * side * age / 300, h > 0.7 ? fx.core : fx.spark, life, h > 0.85 ? 2 : 1);
+    }
+  }
+  if (fx.lines && d > 12) for (const j of [-3, 3]) {  // two speed lines beside the shaft
+    const off = (Math.floor(ms / 40) + (j > 0 ? 2 : 0)) % 4;
+    for (let i = 8 + off; i < Math.min(L, 22 + off); i++) dot(x - u[0] * i + n[0] * j, y - u[1] * i + n[1] * j, fx.glow, 0.5 * (1 - i / 24));
+  }
+  ctx.restore();
+  projFrame(ctx, 'arrow', deg, k, x - u[0] * PROJ.projectiles.arrow.lead, y - u[1] * PROJ.projectiles.arrow.lead);
+  if (fx.flare) {                                   // a twinkle on the head
+    const r = fx.flare + (Math.floor(ms / 60) % 2), hx = x - u[0], hy = y - u[1];
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = -r; i <= r; i++) { const a = 1 - Math.abs(i) / (r + 1); dot(hx + i, hy, fx.core, a); if (i) dot(hx, hy + i, fx.core, a); }
+    dot(hx - 1, hy - 1, fx.glow, 0.6, 3);
+    ctx.restore();
+  }
+}
 function impactFrame(ctx, name, k, x, y) {
   const im = PROJ.impacts[name];
   if (!im || k < 0 || k >= im.frames) return;
@@ -322,7 +375,7 @@ function flight(name, x, y, deg, dt, maxDist, lobTo) {
   if (p.lob_height_tiles) { const f = d / maxDist; hy -= 4 * p.lob_height_tiles * 16 * f * (1 - f); }
   const fd = p.rows === 1 ? (p.fixed_dir ?? 0) : deg;
   const fu = [Math.cos(fd * Math.PI / 180), Math.sin(fd * Math.PI / 180)];
-  return { cx: hx - fu[0] * p.lead, cy: hy - fu[1] * p.lead, deg: fd, k: Math.floor(dt / (1000 / p.fps)) };
+  return { cx: hx - fu[0] * p.lead, cy: hy - fu[1] * p.lead, deg: fd, k: Math.floor(dt / (1000 / p.fps)), x: hx, y: hy, d, ms: dt };
 }
 
 // ---------------------------------------------------------------- hero tab
@@ -354,7 +407,7 @@ function heroScene(ctx, dir, t) {
   if (showDummy && ty >= hy) dummy();
   if (shot) {
     const q = flight(shot.name, shot.x0, shot.y0, DEG[dir], loopT - shot.start, shot.dist);
-    if (q) projFrame(ctx, shot.name, q.deg, q.k, q.cx, q.cy);
+    if (q) shotFrame(ctx, shot.name, q.deg, q.k, q.x, q.y, q.d, q.ms);
     const p = PROJ.projectiles[shot.name];
     const ix = shot.x0 + u[0] * shot.dist, iy = shot.y0 + u[1] * shot.dist;
     impactFrame(ctx, p.impact, Math.floor((loopT - hits[0]) / (1000 / PROJ.impacts[p.impact].fps)), ix, iy);
@@ -615,7 +668,7 @@ function artScene(ctx, dir, t, art, weapon, plan) {
   }
   for (const s of plan.shots) {
     const q = flight(s.name, s.x0, s.y0, s.deg, t - s.t0, s.dist);
-    if (q) projFrame(ctx, s.name, q.deg, q.k, q.cx, q.cy);
+    if (q) shotFrame(ctx, s.name, q.deg, q.k, q.x, q.y, q.d, q.ms);
   }
   if (plan.wave) {
     const e = ARTS.effects['great-wave'];
@@ -2125,7 +2178,8 @@ function cbDraw() {
   for (const s of cb.shots) {
     const p = PROJ.projectiles[s.name], [ux, uy] = uv(s.deg), k = Math.floor((g - s.t0) / (1000 / p.fps));
     const fd = p.rows === 1 ? (p.fixed_dir ?? 0) : s.deg, [fx, fy] = uv(fd);
-    projFrame(ctx, s.name, fd, k, s.x - fx * p.lead, s.y - fy * p.lead);
+    if (p.rows === 1) projFrame(ctx, s.name, fd, k, s.x - fx * p.lead, s.y - fy * p.lead);
+    else shotFrame(ctx, s.name, s.deg, k, s.x, s.y, s.travelled, g - s.t0);
     void ux; void uy;
   }
   for (const a of cb.anims) if (a.imp) impactFrame(ctx, a.name, Math.floor((g - a.g0) / (1000 / PROJ.impacts[a.name].fps)), a.x, a.y);
