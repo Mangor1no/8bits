@@ -1,6 +1,0 @@
-{
- "character": "5db70a25-5d56-40e4-a08c-d54678243f31",
- "state": "Bow",
- "actions": [["idle", "idle"], ["run", "run"], ["attack", "attack"], ["run_attack", "run-attack"],
-             ["hurt", "hurt"], ["death", "death"], ["cast", "cast"]]
-}

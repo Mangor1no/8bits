@@ -30,15 +30,9 @@ generated files by hand: change the drawing in `src/` (or the PixelLab export) a
 
 - **No blurry assets.** No smeared, mushy or anti-aliased frames, no motion-smear blobs, no
   half-transparent ghosting. A frame that is not clean pixel art is re-rolled or replaced.
-- **No morphing on actions** (none at all is the goal). Weapons, shields, the lantern, the scarf and
-  the outfit keep their shape, size, colour and hand in every frame: a weapon never vanishes, flips
-  end for end, changes hands, melts into the body or changes length.
-- Props are built into the character state (one state per weapon stance), not swappable equipment,
-  which drops them in fast moves. Body moves with short weapons use skeleton-v3; long weapons (axe,
-  staff) use v3 with a prompt per direction that says the weapon stays fully visible, head at the far
-  end, and that his body keeps its normal colours.
-- Every stance keeps the red scarf and the lantern on his left hip (hidden only by his own body in
-  the side view).
+- **No morphing on actions** (none at all is the goal). Anything carried or worn keeps its shape,
+  size, colour and hand in every frame: it never vanishes, flips end for end, changes hands, floats
+  free of the hand, melts into the body or changes length.
 
 `src/pixellab/<name>.png` + `<name>.json` are effects made on PixelLab (the VFX Creator, through
 the PixelLab MCP's `vfx_workbench`) and exported as they are: frames plus the anchor. They are saved

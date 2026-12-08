@@ -1,8 +1,0 @@
-{
- "character": "2c88e9cc-a92b-4f68-83a2-175f6cc342a5",
- "state": "Knight2",
- "actions": [["idle", "idle"], ["run", "run"],
-             ["attack", {"down": "attack-v3", "right": "attack-east", "up": "attack-v3"}],
-             ["run_attack", {"down": ["run[0:3]", "attack-v3[3:8]"], "right": "run-attack-v3", "up": "run-attack-v3"}],
-             ["hurt", "hurt-v3"], ["death", "death-v3"], ["cast", "cast-v3"]]
-}

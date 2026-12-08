@@ -1,6 +1,0 @@
-{
- "character": "ddc9bc0a-68d7-4e21-9c8f-262c4373ebf2",
- "state": "Sword",
- "actions": [["idle", "idle"], ["run", "run"], ["attack", "attack"], ["run_attack", "run-attack"],
-             ["hurt", "hurt"], ["death", "death"], ["cast", "cast"]]
-}
