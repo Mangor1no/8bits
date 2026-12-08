@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "glacier-breaker 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 1.png",
+   "frame": {
+    "x": 148,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 2.png",
+   "frame": {
+    "x": 296,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 3.png",
+   "frame": {
+    "x": 444,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 4.png",
+   "frame": {
+    "x": 0,
+    "y": 97,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 5.png",
+   "frame": {
+    "x": 148,
+    "y": 97,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 6.png",
+   "frame": {
+    "x": 296,
+    "y": 97,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 7.png",
+   "frame": {
+    "x": 444,
+    "y": 97,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 8.png",
+   "frame": {
+    "x": 0,
+    "y": 194,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 9.png",
+   "frame": {
+    "x": 148,
+    "y": 194,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 10.png",
+   "frame": {
+    "x": 296,
+    "y": 194,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  },
+  {
+   "filename": "glacier-breaker 11.png",
+   "frame": {
+    "x": 444,
+    "y": 194,
+    "w": 148,
+    "h": 97
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 97
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 97
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6804123711340206
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "glacier-breaker.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 592,
+   "h": 291
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 74,
+   "y": 66
+  },
+  "frameTags": [
+   {
+    "name": "glacier-breaker",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

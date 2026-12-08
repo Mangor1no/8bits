@@ -1,0 +1,287 @@
+{
+ "frames": [
+  {
+   "filename": "judgement 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 122
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8688524590163934
+   },
+   "duration": 56
+  },
+  {
+   "filename": "judgement 1.png",
+   "frame": {
+    "x": 72,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 122
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8688524590163934
+   },
+   "duration": 56
+  },
+  {
+   "filename": "judgement 2.png",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 122
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8688524590163934
+   },
+   "duration": 56
+  },
+  {
+   "filename": "judgement 3.png",
+   "frame": {
+    "x": 216,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 122
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8688524590163934
+   },
+   "duration": 56
+  },
+  {
+   "filename": "judgement 4.png",
+   "frame": {
+    "x": 0,
+    "y": 122,
+    "w": 72,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 122
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8688524590163934
+   },
+   "duration": 56
+  },
+  {
+   "filename": "judgement 5.png",
+   "frame": {
+    "x": 72,
+    "y": 122,
+    "w": 72,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 122
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8688524590163934
+   },
+   "duration": 56
+  },
+  {
+   "filename": "judgement 6.png",
+   "frame": {
+    "x": 144,
+    "y": 122,
+    "w": 72,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 122
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8688524590163934
+   },
+   "duration": 56
+  },
+  {
+   "filename": "judgement 7.png",
+   "frame": {
+    "x": 216,
+    "y": 122,
+    "w": 72,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 122
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8688524590163934
+   },
+   "duration": 56
+  },
+  {
+   "filename": "judgement 8.png",
+   "frame": {
+    "x": 0,
+    "y": 244,
+    "w": 72,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 122
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8688524590163934
+   },
+   "duration": 56
+  },
+  {
+   "filename": "judgement 9.png",
+   "frame": {
+    "x": 72,
+    "y": 244,
+    "w": 72,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 122
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8688524590163934
+   },
+   "duration": 56
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "judgement.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 288,
+   "h": 366
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 36,
+   "y": 106
+  },
+  "frameTags": [
+   {
+    "name": "judgement",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ]
+ }
+}

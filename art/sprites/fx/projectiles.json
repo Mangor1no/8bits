@@ -283,6 +283,86 @@
    "impact": "icebreak",
    "notes": "a lance of sea-ice from the staff along 7 tiles, through everything; icebreak plays on each enemy it passes (2 Chill; a Soaked one Freezes at once)"
   },
+  "dawn-thrust": {
+   "title": "Dawn Thrust",
+   "used_by": "Knight: full charge (sword)",
+   "sheet": "projectiles/dawn-thrust.png",
+   "frame": [
+    64,
+    64
+   ],
+   "frames": 4,
+   "fps": 15,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 30,
+   "speed": 14,
+   "pierce": true,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "light-hit",
+   "notes": "a spear of light out ahead of his lunge: it flies 2 tiles with him and is gone; Dazzles and taunts what it passes"
+  },
+  "starshot": {
+   "title": "Starshot",
+   "used_by": "Archer: combo finisher (bow)",
+   "sheet": "projectiles/starshot.png",
+   "frame": [
+    44,
+    44
+   ],
+   "frames": 4,
+   "fps": 15,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 18,
+   "speed": 15,
+   "pierce": true,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "starfall-hit",
+   "notes": "pierces the line; Marks each enemy it passes"
+  },
+  "comet-draw": {
+   "title": "Comet Draw",
+   "used_by": "Archer: full charge (bow)",
+   "sheet": "projectiles/comet-draw.png",
+   "frame": [
+    104,
+    104
+   ],
+   "frames": 6,
+   "fps": 15,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 48,
+   "speed": 18,
+   "pierce": true,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "comet-burst",
+   "notes": "across the whole screen, through everything"
+  },
+  "firebrand-bolt": {
+   "title": "Firebrand Bolt",
+   "used_by": "Artificer: full charge (crossbow)",
+   "sheet": "projectiles/firebrand-bolt.png",
+   "frame": [
+    72,
+    72
+   ],
+   "frames": 12,
+   "fps": 15,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 33,
+   "speed": 14,
+   "pierce": true,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "flare-hit",
+   "notes": "6 tiles through everything; fire-line (arts.json) burns along its path for 3 s"
+  },
   "dawn-shield": {
    "title": "Dawn Shield",
    "used_by": "Knight Art II",
@@ -564,6 +644,123 @@
    ],
    "frames": 8,
    "fps": 20
+  },
+  "shield-bash": {
+   "sheet": "impacts/shield-bash.png",
+   "frame": [
+    80,
+    80
+   ],
+   "frames": 8,
+   "fps": 16
+  },
+  "judgement": {
+   "sheet": "impacts/judgement.png",
+   "frame": [
+    216,
+    216
+   ],
+   "frames": 10,
+   "fps": 18
+  },
+  "parry": {
+   "sheet": "impacts/parry.png",
+   "frame": [
+    72,
+    72
+   ],
+   "frames": 9,
+   "fps": 20
+  },
+  "avalanche-drop": {
+   "sheet": "impacts/avalanche-drop.png",
+   "frame": [
+    96,
+    96
+   ],
+   "frames": 12,
+   "fps": 18
+  },
+  "glacier-breaker": {
+   "sheet": "impacts/glacier-breaker.png",
+   "frame": [
+    152,
+    152
+   ],
+   "frames": 12,
+   "fps": 16
+  },
+  "crash": {
+   "sheet": "impacts/crash.png",
+   "frame": [
+    80,
+    80
+   ],
+   "frames": 8,
+   "fps": 20
+  },
+  "step-dust": {
+   "sheet": "impacts/step-dust.png",
+   "frame": [
+    64,
+    64
+   ],
+   "frames": 8,
+   "fps": 14
+  },
+  "fang-cross": {
+   "sheet": "impacts/fang-cross.png",
+   "frame": [
+    80,
+    80
+   ],
+   "frames": 10,
+   "fps": 18
+  },
+  "shadow-step": {
+   "sheet": "impacts/shadow-step.png",
+   "frame": [
+    72,
+    72
+   ],
+   "frames": 7,
+   "fps": 16
+  },
+  "bloodlet": {
+   "sheet": "impacts/bloodlet.png",
+   "frame": [
+    80,
+    80
+   ],
+   "frames": 8,
+   "fps": 20
+  },
+  "starburst": {
+   "sheet": "impacts/starburst.png",
+   "frame": [
+    80,
+    80
+   ],
+   "frames": 9,
+   "fps": 20
+  },
+  "smoke-hop": {
+   "sheet": "impacts/smoke-hop.png",
+   "frame": [
+    72,
+    72
+   ],
+   "frames": 7,
+   "fps": 16
+  },
+  "overheat": {
+   "sheet": "impacts/overheat.png",
+   "frame": [
+    80,
+    80
+   ],
+   "frames": 10,
+   "fps": 18
   }
  }
 }

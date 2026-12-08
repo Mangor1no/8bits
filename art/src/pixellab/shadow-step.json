@@ -1,0 +1,209 @@
+{
+ "frames": [
+  {
+   "filename": "shadow-step 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 53
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 53
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 53
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.6037735849056604
+   },
+   "duration": 63
+  },
+  {
+   "filename": "shadow-step 1.png",
+   "frame": {
+    "x": 66,
+    "y": 0,
+    "w": 66,
+    "h": 53
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 53
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 53
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.6037735849056604
+   },
+   "duration": 63
+  },
+  {
+   "filename": "shadow-step 2.png",
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 66,
+    "h": 53
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 53
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 53
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.6037735849056604
+   },
+   "duration": 63
+  },
+  {
+   "filename": "shadow-step 3.png",
+   "frame": {
+    "x": 0,
+    "y": 53,
+    "w": 66,
+    "h": 53
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 53
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 53
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.6037735849056604
+   },
+   "duration": 63
+  },
+  {
+   "filename": "shadow-step 4.png",
+   "frame": {
+    "x": 66,
+    "y": 53,
+    "w": 66,
+    "h": 53
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 53
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 53
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.6037735849056604
+   },
+   "duration": 63
+  },
+  {
+   "filename": "shadow-step 5.png",
+   "frame": {
+    "x": 132,
+    "y": 53,
+    "w": 66,
+    "h": 53
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 53
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 53
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.6037735849056604
+   },
+   "duration": 63
+  },
+  {
+   "filename": "shadow-step 6.png",
+   "frame": {
+    "x": 0,
+    "y": 106,
+    "w": 66,
+    "h": 53
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 53
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 53
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.6037735849056604
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "shadow-step.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 198,
+   "h": 159
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 35,
+   "y": 32
+  },
+  "frameTags": [
+   {
+    "name": "shadow-step",
+    "from": 0,
+    "to": 6,
+    "direction": "forward"
+   }
+  ]
+ }
+}

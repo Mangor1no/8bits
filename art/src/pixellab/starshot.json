@@ -1,0 +1,131 @@
+{
+ "frames": [
+  {
+   "filename": "starshot 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 22
+   },
+   "pivot": {
+    "x": 0.7692307692307693,
+    "y": 0.5
+   },
+   "duration": 67
+  },
+  {
+   "filename": "starshot 1.png",
+   "frame": {
+    "x": 52,
+    "y": 0,
+    "w": 52,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 22
+   },
+   "pivot": {
+    "x": 0.7692307692307693,
+    "y": 0.5
+   },
+   "duration": 67
+  },
+  {
+   "filename": "starshot 2.png",
+   "frame": {
+    "x": 0,
+    "y": 22,
+    "w": 52,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 22
+   },
+   "pivot": {
+    "x": 0.7692307692307693,
+    "y": 0.5
+   },
+   "duration": 67
+  },
+  {
+   "filename": "starshot 3.png",
+   "frame": {
+    "x": 52,
+    "y": 22,
+    "w": 52,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 22
+   },
+   "pivot": {
+    "x": 0.7692307692307693,
+    "y": 0.5
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "starshot.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 104,
+   "h": 44
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 40,
+   "y": 11
+  },
+  "frameTags": [
+   {
+    "name": "starshot",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ]
+ }
+}

@@ -70,12 +70,17 @@ comet-burst, Piercing Shot, Volley, Venom Arrow, Starfall, Bellows Bomb, the Clo
 `fx/arts.json` also has `moves` (per stance: the three combo hits, the charge, the Step, the gauge and
 the class reaction: which hero action and frames play, what is fired or played, the damage and hit
 tier) and `hit_tiers` (light, heavy, crushing: the white flash, knockback, hit-stop, shake, screen
-tint and damage-number size the game applies on a hit). Only the Mage (`staff`) has them so far. Its
+tint and damage-number size the game applies on a hit). Every stance has its set. Each combo hit and
+charge has a `kind`: `shot` (projectiles from the weapon's spawn point), `melee` (a reach and an arc;
+its impact plays on each enemy hit), `ground` (an impact on the ground under the target, or a set
+distance ahead) or `dash` (he moves along the aim and hits what he passes). The Mage's
 pieces: `projectiles/spray-drop.png`, `projectiles/deep-lance.png`, `impacts/breaking-spout.png`
 (anchor on the ground under the target), `impacts/icebreak.png`, `impacts/tide-step.png` (anchor on
 the ground where he stood or lands), `arts/tide-puddle.png` (a loop on the ground) and
-`arts/deep-charge.png` (a loop over his head while he charges). The preview page's Combat tab plays
-them.
+`arts/deep-charge.png` (a loop over his head while he charges). The other classes' are named in
+their `moves` (impacts placed with their anchor on the cell centre: on the target's body for hits,
+on the ground for `judgement`, `avalanche-drop`, `glacier-breaker` and `step-dust`), plus
+`arts/fire-line.png`. The preview page's Combat tab plays every class (pick it in Class).
 
 ## `summons/`
 

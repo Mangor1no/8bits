@@ -1,0 +1,287 @@
+{
+ "frames": [
+  {
+   "filename": "overheat 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.49333333333333335
+   },
+   "duration": 56
+  },
+  {
+   "filename": "overheat 1.png",
+   "frame": {
+    "x": 72,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.49333333333333335
+   },
+   "duration": 56
+  },
+  {
+   "filename": "overheat 2.png",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.49333333333333335
+   },
+   "duration": 56
+  },
+  {
+   "filename": "overheat 3.png",
+   "frame": {
+    "x": 216,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.49333333333333335
+   },
+   "duration": 56
+  },
+  {
+   "filename": "overheat 4.png",
+   "frame": {
+    "x": 0,
+    "y": 75,
+    "w": 72,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.49333333333333335
+   },
+   "duration": 56
+  },
+  {
+   "filename": "overheat 5.png",
+   "frame": {
+    "x": 72,
+    "y": 75,
+    "w": 72,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.49333333333333335
+   },
+   "duration": 56
+  },
+  {
+   "filename": "overheat 6.png",
+   "frame": {
+    "x": 144,
+    "y": 75,
+    "w": 72,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.49333333333333335
+   },
+   "duration": 56
+  },
+  {
+   "filename": "overheat 7.png",
+   "frame": {
+    "x": 216,
+    "y": 75,
+    "w": 72,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.49333333333333335
+   },
+   "duration": 56
+  },
+  {
+   "filename": "overheat 8.png",
+   "frame": {
+    "x": 0,
+    "y": 150,
+    "w": 72,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.49333333333333335
+   },
+   "duration": 56
+  },
+  {
+   "filename": "overheat 9.png",
+   "frame": {
+    "x": 72,
+    "y": 150,
+    "w": 72,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 75
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.49333333333333335
+   },
+   "duration": 56
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "overheat.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 288,
+   "h": 225
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 36,
+   "y": 37
+  },
+  "frameTags": [
+   {
+    "name": "overheat",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ]
+ }
+}

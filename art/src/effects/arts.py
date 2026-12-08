@@ -321,6 +321,9 @@ EFFECTS = [
     Effect('deep-charge', 'Deep Lance charge', 'pixellab', 0, (40, 40), (20, 20), place='staff-head', fps=15,
            notes='on the staff head (the staff attack spawn point) while the attack is held: loop; at full '
                  'charge the game flashes it white for 2 frames'),
+    Effect('fire-line', 'Firebrand fire line', 'pixellab', 0, (40, 28), (20, 22), place='left-behind', fps=12,
+           notes="along the Firebrand Bolt's path, one every 2 tiles (each is a 1 tile strip): loop for 3 s; "
+                 'enemies in it take Burn'),
     Effect('rend-flurry', 'Rend Flurry', 'pixellab', 0, (48, 48), (24, 24), place='target', fps=20,
            notes='over the target: three quick cuts, each with a spark pop'),
 ]

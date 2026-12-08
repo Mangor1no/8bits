@@ -1,0 +1,183 @@
+{
+ "frames": [
+  {
+   "filename": "comet-draw 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 32
+   },
+   "pivot": {
+    "x": 0.8076923076923077,
+    "y": 0.5
+   },
+   "duration": 67
+  },
+  {
+   "filename": "comet-draw 1.png",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 104,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 32
+   },
+   "pivot": {
+    "x": 0.8076923076923077,
+    "y": 0.5
+   },
+   "duration": 67
+  },
+  {
+   "filename": "comet-draw 2.png",
+   "frame": {
+    "x": 208,
+    "y": 0,
+    "w": 104,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 32
+   },
+   "pivot": {
+    "x": 0.8076923076923077,
+    "y": 0.5
+   },
+   "duration": 67
+  },
+  {
+   "filename": "comet-draw 3.png",
+   "frame": {
+    "x": 0,
+    "y": 32,
+    "w": 104,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 32
+   },
+   "pivot": {
+    "x": 0.8076923076923077,
+    "y": 0.5
+   },
+   "duration": 67
+  },
+  {
+   "filename": "comet-draw 4.png",
+   "frame": {
+    "x": 104,
+    "y": 32,
+    "w": 104,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 32
+   },
+   "pivot": {
+    "x": 0.8076923076923077,
+    "y": 0.5
+   },
+   "duration": 67
+  },
+  {
+   "filename": "comet-draw 5.png",
+   "frame": {
+    "x": 208,
+    "y": 32,
+    "w": 104,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 32
+   },
+   "pivot": {
+    "x": 0.8076923076923077,
+    "y": 0.5
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "comet-draw.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 312,
+   "h": 64
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 84,
+   "y": 16
+  },
+  "frameTags": [
+   {
+    "name": "comet-draw",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ]
+ }
+}

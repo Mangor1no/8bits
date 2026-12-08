@@ -899,6 +899,28 @@
    "segments": null,
    "notes": "on the staff head (the staff attack spawn point) while the attack is held: loop; at full charge the game flashes it white for 2 frames"
   },
+  "fire-line": {
+   "title": "Firebrand fire line",
+   "sheets": [
+    "arts/fire-line.png"
+   ],
+   "frame": [
+    40,
+    28
+   ],
+   "anchor": [
+    20,
+    22
+   ],
+   "frames": 8,
+   "fps": 12,
+   "rows": 1,
+   "place": "left-behind",
+   "plays": null,
+   "starts": null,
+   "segments": null,
+   "notes": "along the Firebrand Bolt's path, one every 2 tiles (each is a 1 tile strip): loop for 3 s; enemies in it take Burn"
+  },
   "rend-flurry": {
    "title": "Rend Flurry",
    "sheets": [
@@ -1056,6 +1078,7 @@
    "combo": [
     {
      "name": "Light bolt",
+     "kind": "shot",
      "action": "attack",
      "from_frame": 1,
      "ms": 60,
@@ -1070,6 +1093,7 @@
     },
     {
      "name": "Spray",
+     "kind": "shot",
      "action": "attack",
      "from_frame": 1,
      "ms": 60,
@@ -1088,13 +1112,16 @@
     },
     {
      "name": "Breaking Spout",
+     "kind": "ground",
      "action": "cast",
      "from_frame": 0,
      "ms": 80,
      "damage": 1.8,
      "tier": "heavy",
      "impact_on_target": "breaking-spout",
+     "under_target": true,
      "area_tiles": 1,
+     "ahead_tiles": 3,
      "applies": "Soak",
      "gauge": 1,
      "finisher": true,
@@ -1115,6 +1142,8 @@
     "release_frame": 4,
     "effect": "deep-charge",
     "half": {
+     "name": "Swollen bolt",
+     "kind": "shot",
      "at_ms": 300,
      "damage": 1.5,
      "tier": "heavy",
@@ -1124,6 +1153,8 @@
      "pierce": 1
     },
     "full": {
+     "name": "Deep Lance",
+     "kind": "shot",
      "at_ms": 900,
      "damage": 2.5,
      "tier": "crushing",
@@ -1146,6 +1177,7 @@
     "puddle": "tide-puddle",
     "puddle_ms": 3000,
     "perfect_window_ms": 150,
+    "perfect": "Primed",
     "primed": "next finisher or charge comes out at once, at full"
    },
    "gauge": {
@@ -1162,6 +1194,607 @@
     "damage_bonus": 1.2,
     "splash_tiles": 1,
     "splash_damage": 0.5
+   }
+  },
+  "knight": {
+   "class": "Knight",
+   "combo": [
+    {
+     "name": "Slash",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 60,
+     "damage": 1.0,
+     "tier": "light",
+     "reach_tiles": 1.5,
+     "arc_deg": 150,
+     "impact_on_target": "slash-hit"
+    },
+    {
+     "name": "Backslash",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 60,
+     "damage": 1.0,
+     "tier": "light",
+     "reach_tiles": 1.5,
+     "arc_deg": 150,
+     "impact_on_target": "slash-hit"
+    },
+    {
+     "name": "Shield Bash",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 0,
+     "ms": 80,
+     "damage": 1.8,
+     "tier": "heavy",
+     "reach_tiles": 1.5,
+     "arc_deg": 120,
+     "impact_on_target": "shield-bash",
+     "knockback_tiles": 1,
+     "stun_ms": 500,
+     "applies": "Dazzle",
+     "gauge": 1,
+     "finisher": true
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [
+     0,
+     3
+    ],
+    "loop_frames": [
+     2,
+     3
+    ],
+    "release_frame": 4,
+    "effect": null,
+    "half": {
+     "name": "Overhead",
+     "kind": "melee",
+     "at_ms": 300,
+     "damage": 1.5,
+     "tier": "heavy",
+     "reach_tiles": 1.5,
+     "arc_deg": 90,
+     "impact_on_target": "smash-hit"
+    },
+    "full": {
+     "name": "Dawn Thrust",
+     "kind": "dash",
+     "at_ms": 900,
+     "damage": 2.5,
+     "tier": "crushing",
+     "tiles": 2,
+     "projectiles": [
+      "dawn-thrust"
+     ],
+     "impact_on_target": "light-hit",
+     "applies": "Dazzle, taunt 3 s",
+     "gauge": 1
+    }
+   },
+   "step": {
+    "name": "Guard Step",
+    "tiles": 2,
+    "ms": 250,
+    "untouchable_ms": 200,
+    "charges": 2,
+    "recharge_ms": 1500,
+    "leave": "step-dust",
+    "arrive": null,
+    "perfect_window_ms": 150,
+    "perfect": "Parry",
+    "perfect_effect": "parry",
+    "stagger_ms": 1000,
+    "primed": "next finisher is crushing and stuns 1.5 s"
+   },
+   "gauge": {
+    "name": "Vow",
+    "pips": 3,
+    "colour": "#ffd45a",
+    "surge": "the next Art is Surged (class-paths.md: Surged Arts)"
+   },
+   "reaction": {
+    "name": "Judgement",
+    "trigger": "finisher or Dawn Thrust on a Dazzled enemy",
+    "impact": "judgement",
+    "tier": "crushing",
+    "damage_bonus": 0.8,
+    "stun_ms": 1000,
+    "ends": "Dazzle"
+   }
+  },
+  "heavy": {
+   "class": "Breaker",
+   "combo": [
+    {
+     "name": "Chop",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 60,
+     "damage": 1.0,
+     "tier": "light",
+     "reach_tiles": 1.5,
+     "arc_deg": 90,
+     "impact_on_target": "smash-hit"
+    },
+    {
+     "name": "Sweep",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 60,
+     "damage": 1.0,
+     "tier": "light",
+     "reach_tiles": 1.5,
+     "arc_deg": 180,
+     "impact_on_target": "slash-hit",
+     "knockback_tiles": 0.5
+    },
+    {
+     "name": "Avalanche Drop",
+     "kind": "ground",
+     "action": "attack",
+     "from_frame": 0,
+     "ms": 80,
+     "damage": 2.0,
+     "tier": "heavy",
+     "impact_on_target": "avalanche-drop",
+     "ahead_tiles": 1.5,
+     "area_tiles": 1.2,
+     "knockback_tiles": 1,
+     "applies": "2 Chill",
+     "gauge": 1,
+     "finisher": true,
+     "notes": "always 1.5 tiles in front of him, not under the target"
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [
+     0,
+     3
+    ],
+    "loop_frames": [
+     2,
+     3
+    ],
+    "release_frame": 4,
+    "effect": null,
+    "unstoppable": true,
+    "half": {
+     "name": "Heavy chop",
+     "kind": "melee",
+     "at_ms": 300,
+     "damage": 1.6,
+     "tier": "heavy",
+     "reach_tiles": 1.5,
+     "arc_deg": 90,
+     "impact_on_target": "smash-hit",
+     "knockback_tiles": 1
+    },
+    "full": {
+     "name": "Glacier Breaker",
+     "kind": "ground",
+     "at_ms": 900,
+     "damage": 2.8,
+     "tier": "crushing",
+     "leap_tiles": 1.5,
+     "impact_on_target": "glacier-breaker",
+     "at": "where he lands",
+     "area_tiles": 2,
+     "knockback_tiles": 1.5,
+     "applies": "3 Chill (Chilled: Freeze)",
+     "gauge": 1
+    }
+   },
+   "step": {
+    "name": "Shoulder Check",
+    "tiles": 2,
+    "ms": 250,
+    "untouchable_ms": 200,
+    "charges": 2,
+    "recharge_ms": 1500,
+    "leave": "step-dust",
+    "arrive": null,
+    "shoves": true,
+    "perfect_window_ms": 150,
+    "perfect": "Brace",
+    "perfect_effect": "smash-hit",
+    "primed": "a free half charge answers at once; next finisher Freezes what it Chills"
+   },
+   "gauge": {
+    "name": "Rime",
+    "pips": 3,
+    "colour": "#5cc8f0",
+    "surge": "the next Art is Surged (class-paths.md: Surged Arts)"
+   },
+   "reaction": {
+    "name": "Crash",
+    "trigger": "an enemy he knocks back hits another enemy or a wall",
+    "impact": "crash",
+    "tier": "crushing",
+    "damage_again": 0.6,
+    "stun_ms": 500
+   }
+  },
+  "daggers": {
+   "class": "Assassin",
+   "combo": [
+    {
+     "name": "Twin cuts",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 50,
+     "damage": 0.6,
+     "hits": 2,
+     "tier": "light",
+     "reach_tiles": 1,
+     "arc_deg": 120,
+     "impact_on_target": "slash-hit"
+    },
+    {
+     "name": "Stab",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 50,
+     "damage": 0.8,
+     "tier": "light",
+     "reach_tiles": 1,
+     "arc_deg": 60,
+     "impact_on_target": "slash-hit"
+    },
+    {
+     "name": "Fang Cross",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 0,
+     "ms": 70,
+     "damage": 1.6,
+     "tier": "heavy",
+     "reach_tiles": 1,
+     "arc_deg": 90,
+     "impact_on_target": "fang-cross",
+     "applies": "2 Rend",
+     "gauge": 1,
+     "finisher": true
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [
+     0,
+     3
+    ],
+    "loop_frames": [
+     2,
+     3
+    ],
+    "release_frame": 4,
+    "effect": null,
+    "half": {
+     "name": "Lunge",
+     "kind": "dash",
+     "at_ms": 300,
+     "damage": 1.4,
+     "tier": "heavy",
+     "tiles": 1.5,
+     "impact_on_target": "slash-hit"
+    },
+    "full": {
+     "name": "Pounce",
+     "kind": "dash",
+     "at_ms": 900,
+     "damage": 2.4,
+     "tier": "crushing",
+     "tiles": 3,
+     "trail": "fox-step",
+     "impact_on_target": "fox-hit",
+     "crit_if": "Marked or Rending",
+     "gauge": 1
+    }
+   },
+   "step": {
+    "name": "Shadow Step",
+    "tiles": 3,
+    "ms": 250,
+    "untouchable_ms": 200,
+    "charges": 3,
+    "recharge_ms": 1500,
+    "leave": "shadow-step",
+    "arrive": "shadow-step",
+    "perfect_window_ms": 150,
+    "perfect": "Ghost",
+    "perfect_effect": "shadow-step",
+    "lose_ms": 1000,
+    "primed": "his next hit is a sure crit"
+   },
+   "gauge": {
+    "name": "Frenzy",
+    "pips": 3,
+    "colour": "#ff9a3a",
+    "surge": "the next Art is Surged (class-paths.md: Surged Arts)"
+   },
+   "reaction": {
+    "name": "Bloodlet",
+    "trigger": "finisher or Pounce on an enemy with 5 Rend",
+    "impact": "bloodlet",
+    "tier": "crushing",
+    "damage": "all remaining Rend at once, +50%"
+   }
+  },
+  "bow": {
+   "class": "Archer",
+   "combo": [
+    {
+     "name": "Arrow",
+     "kind": "shot",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 60,
+     "damage": 1.0,
+     "tier": "light",
+     "projectiles": [
+      "arrow"
+     ],
+     "fan": [
+      0
+     ],
+     "range_tiles": 7
+    },
+    {
+     "name": "Twin arrow",
+     "kind": "shot",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 60,
+     "damage": 0.7,
+     "tier": "light",
+     "projectiles": [
+      "arrow",
+      "arrow"
+     ],
+     "fan": [
+      0,
+      0
+     ],
+     "gap_ms": 90,
+     "range_tiles": 7
+    },
+    {
+     "name": "Starshot",
+     "kind": "shot",
+     "action": "attack",
+     "from_frame": 0,
+     "ms": 80,
+     "damage": 1.7,
+     "tier": "heavy",
+     "projectiles": [
+      "starshot"
+     ],
+     "fan": [
+      0
+     ],
+     "pierce": true,
+     "applies": "Mark",
+     "gauge": 1,
+     "finisher": true
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [
+     0,
+     3
+    ],
+    "loop_frames": [
+     2,
+     3
+    ],
+    "release_frame": 4,
+    "effect": null,
+    "half": {
+     "name": "Drawn arrow",
+     "kind": "shot",
+     "at_ms": 300,
+     "damage": 1.5,
+     "tier": "heavy",
+     "projectiles": [
+      "piercing-shot"
+     ],
+     "pierce": 1
+    },
+    "full": {
+     "name": "Comet Draw",
+     "kind": "shot",
+     "at_ms": 900,
+     "damage": 2.6,
+     "tier": "crushing",
+     "projectiles": [
+      "comet-draw"
+     ],
+     "pierce": true,
+     "crit_if": "Marked",
+     "gauge": 1
+    }
+   },
+   "step": {
+    "name": "Backflip",
+    "tiles": 2.5,
+    "backwards": true,
+    "ms": 250,
+    "untouchable_ms": 200,
+    "charges": 2,
+    "recharge_ms": 1500,
+    "leave": "step-dust",
+    "arrive": null,
+    "shot": {
+     "projectiles": [
+      "arrow"
+     ],
+     "damage": 0.5,
+     "at": "nearest enemy"
+    },
+    "perfect_window_ms": 150,
+    "perfect": "Hawk Eye",
+    "primed": "his next charge is drawn at once, at full"
+   },
+   "gauge": {
+    "name": "Focus",
+    "pips": 3,
+    "colour": "#c8e0ff",
+    "surge": "the next Art is Surged (class-paths.md: Surged Arts)"
+   },
+   "reaction": {
+    "name": "Starburst",
+    "trigger": "Comet Draw or Starshot on a Marked enemy",
+    "impact": "starburst",
+    "tier": "crushing",
+    "damage_bonus": 0.6,
+    "shards": 3,
+    "shard_damage": 0.6,
+    "ends": "Mark"
+   }
+  },
+  "crossbow": {
+   "class": "Artificer",
+   "combo": [
+    {
+     "name": "Bolt",
+     "kind": "shot",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 60,
+     "damage": 1.0,
+     "tier": "light",
+     "projectiles": [
+      "bolt"
+     ],
+     "fan": [
+      0
+     ],
+     "range_tiles": 6
+    },
+    {
+     "name": "Bolt",
+     "kind": "shot",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 60,
+     "damage": 1.0,
+     "tier": "light",
+     "projectiles": [
+      "bolt"
+     ],
+     "fan": [
+      0
+     ],
+     "range_tiles": 6
+    },
+    {
+     "name": "Scatter Charge",
+     "kind": "shot",
+     "action": "attack",
+     "from_frame": 0,
+     "ms": 80,
+     "damage": 1.7,
+     "tier": "heavy",
+     "projectiles": [
+      "bolt"
+     ],
+     "fan": [
+      0
+     ],
+     "impact": "bomb-blast",
+     "area_tiles": 1,
+     "applies": "2 Burn",
+     "gauge": 1,
+     "finisher": true
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [
+     0,
+     3
+    ],
+    "loop_frames": [
+     2,
+     3
+    ],
+    "release_frame": 4,
+    "effect": null,
+    "half": {
+     "name": "Cranked bolt",
+     "kind": "shot",
+     "at_ms": 300,
+     "damage": 1.5,
+     "tier": "heavy",
+     "projectiles": [
+      "bolt"
+     ],
+     "pierce": 1
+    },
+    "full": {
+     "name": "Firebrand Bolt",
+     "kind": "shot",
+     "at_ms": 900,
+     "damage": 2.3,
+     "tier": "crushing",
+     "projectiles": [
+      "firebrand-bolt"
+     ],
+     "pierce": true,
+     "range_tiles": 6,
+     "leave": "fire-line",
+     "leave_ms": 3000,
+     "applies": "1 Burn every 0.5 s in the fire",
+     "gauge": 1
+    }
+   },
+   "step": {
+    "name": "Smoke Hop",
+    "tiles": 2.5,
+    "ms": 250,
+    "untouchable_ms": 200,
+    "charges": 2,
+    "recharge_ms": 1500,
+    "leave": "smoke-hop",
+    "arrive": "step-dust",
+    "applies": "Dazzle in the smoke",
+    "perfect_window_ms": 150,
+    "perfect": "Countermeasure",
+    "perfect_effect": "smoke-hop",
+    "perfect_drop": "clockwork-mine",
+    "primed": "his next finisher bursts twice"
+   },
+   "gauge": {
+    "name": "Heat",
+    "pips": 3,
+    "colour": "#f05a1c",
+    "surge": "the next Art is Surged (class-paths.md: Surged Arts)"
+   },
+   "reaction": {
+    "name": "Overheat",
+    "trigger": "finisher or Firebrand Bolt on an enemy with 8+ Burn",
+    "impact": "overheat",
+    "tier": "crushing",
+    "damage": 2.0,
+    "area_tiles": 1.5,
+    "spreads": "half its Burn"
    }
   }
  },

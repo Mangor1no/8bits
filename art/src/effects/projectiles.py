@@ -323,6 +323,20 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('breaking-spout', 'pixellab', 12, size=176, fps=20),
     Impact('icebreak', 'pixellab', 12, size=112, fps=20),
     Impact('tide-step', 'pixellab', 8, size=112, fps=20),
+    # the other five classes' basics (class-paths.md: Basics); placed with their anchor on the cell centre
+    Impact('shield-bash', 'pixellab', 8, size=80, fps=16),        # Knight finisher, on the target
+    Impact('judgement', 'pixellab', 10, size=216, fps=18),        # Knight reaction: its anchor on the target's feet
+    Impact('parry', 'pixellab', 9, size=72, fps=20),              # Knight Perfect Step, on him
+    Impact('avalanche-drop', 'pixellab', 12, size=96, fps=18),    # Breaker finisher, 1 tile ahead, on the ground
+    Impact('glacier-breaker', 'pixellab', 12, size=152, fps=16),  # Breaker full charge, where he lands
+    Impact('crash', 'pixellab', 8, size=80, fps=20),              # Breaker reaction, between the two bodies
+    Impact('step-dust', 'pixellab', 8, size=64, fps=14),          # Guard Step, Shoulder Check, Backflip: at his feet
+    Impact('fang-cross', 'pixellab', 10, size=80, fps=18),        # Assassin finisher, on the target
+    Impact('shadow-step', 'pixellab', 7, size=72, fps=16),        # Assassin Step, where he was
+    Impact('bloodlet', 'pixellab', 8, size=80, fps=20),           # Assassin reaction, on the target
+    Impact('starburst', 'pixellab', 9, size=80, fps=20),          # Archer reaction, on the Marked target
+    Impact('smoke-hop', 'pixellab', 7, size=72, fps=16),          # Artificer Step, where he was
+    Impact('overheat', 'pixellab', 10, size=80, fps=18),          # Artificer reaction, on the target
 ]}
 
 PROJECTILES = [
@@ -364,6 +378,18 @@ PROJECTILES = [
                speed=16, impact='icebreak', pierce=True,
                notes='a lance of sea-ice from the staff along 7 tiles, through everything; icebreak plays on '
                      'each enemy it passes (2 Chill; a Soaked one Freezes at once)'),
+    Projectile('dawn-thrust', 'Dawn Thrust', 'Knight: full charge (sword)', 'pixellab', 4, size=64, lead=30, fps=15,
+               speed=14, impact='light-hit', pierce=True,
+               notes='a spear of light out ahead of his lunge: it flies 2 tiles with him and is gone; Dazzles and '
+                     'taunts what it passes'),
+    Projectile('starshot', 'Starshot', 'Archer: combo finisher (bow)', 'pixellab', 4, size=44, lead=18, fps=15, speed=15,
+               impact='starfall-hit', pierce=True, notes='pierces the line; Marks each enemy it passes'),
+    Projectile('comet-draw', 'Comet Draw', 'Archer: full charge (bow)', 'pixellab', 6, size=104, lead=48, fps=15,
+               speed=18, impact='comet-burst', pierce=True,
+               notes='across the whole screen, through everything'),
+    Projectile('firebrand-bolt', 'Firebrand Bolt', 'Artificer: full charge (crossbow)', 'pixellab', 12, size=72,
+               lead=33, speed=14, fps=15, impact='flare-hit', pierce=True,
+               notes='6 tiles through everything; fire-line (arts.json) burns along its path for 3 s'),
     Projectile('dawn-shield', 'Dawn Shield', 'Knight Art II', 'pixellab', 8, size=40, lead=0, dirs=1, speed=13,
                impact='light-hit',
                notes='thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies '

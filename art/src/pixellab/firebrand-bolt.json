@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "firebrand-bolt 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 1.png",
+   "frame": {
+    "x": 72,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 2.png",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 3.png",
+   "frame": {
+    "x": 216,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 4.png",
+   "frame": {
+    "x": 0,
+    "y": 26,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 5.png",
+   "frame": {
+    "x": 72,
+    "y": 26,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 6.png",
+   "frame": {
+    "x": 144,
+    "y": 26,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 7.png",
+   "frame": {
+    "x": 216,
+    "y": 26,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 8.png",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 9.png",
+   "frame": {
+    "x": 72,
+    "y": 52,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 10.png",
+   "frame": {
+    "x": 144,
+    "y": 52,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  },
+  {
+   "filename": "firebrand-bolt 11.png",
+   "frame": {
+    "x": 216,
+    "y": 52,
+    "w": 72,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.8055555555555556,
+    "y": 0.5384615384615384
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "firebrand-bolt.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 288,
+   "h": 78
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 58,
+   "y": 14
+  },
+  "frameTags": [
+   {
+    "name": "firebrand-bolt",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

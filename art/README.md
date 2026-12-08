@@ -60,6 +60,9 @@ each frame's anchor on the cell's, and lays out the Great Wave's row of five. It
 | `spray-drop`, `deep-lance` | `fx/projectiles/<name>.png`: the Mage's combo hit 2 and full charge, turned to 16 directions |
 | `breaking-spout`, `icebreak`, `tide-step` | `fx/impacts/<name>.png`: the Mage's finisher geyser, the Icebreak reaction (also Deep Lance's hit), the Tide Step burst |
 | `tide-puddle`, `deep-charge` | `fx/arts/<name>.png`: the puddle Tide Step leaves, the glow on the staff head while the attack is held |
+| `dawn-thrust`, `starshot`, `comet-draw`, `firebrand-bolt` | `fx/projectiles/<name>.png`: the Knight's and Archer's and Artificer's full charges, the Archer's finisher, turned to 16 directions |
+| `shield-bash`, `judgement`, `parry`, `avalanche-drop`, `glacier-breaker`, `crash`, `step-dust`, `fang-cross`, `shadow-step`, `bloodlet`, `starburst`, `smoke-hop`, `overheat` | `fx/impacts/<name>.png`: the other five classes' finishers, full charges, Steps, Perfect Steps and reactions (`moves` in `fx/arts.json` says which is which) |
+| `fire-line` | `fx/arts/fire-line.png`: the burning strip Firebrand Bolt leaves on the ground (a loop) |
 | `starfall-zone`, `venom-cloud-<start\|loop\|end>`, `mine-armed-<start\|loop>`, `maelstrom-<start\|loop\|end>`, `rend-flurry` | `fx/arts/<name>.png` |
 | `arrow-hit`, `arrow-stuck`, `bolt-hit`, `light-hit`, `shadow-hit`, `flare-hit`, `pierce-hit`, `venom-hit`, `starfall-hit`, `ballista-hit`, `bomb-blast`, `mine-blast`, `slash-hit`, `smash-hit`, `fox-hit` | `fx/impacts/<name>.png` |
 

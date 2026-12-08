@@ -1,6 +1,6 @@
 # Class Paths: Full Mastery Tree Branches
 
-> Status: draft v0.3 (the Mage is the pilot for combos, charge, Step and the class gauge, see [`combat.md`](combat.md#combo-charge-and-step-the-same-three-verbs-for-every-class); the other classes follow). v0.2 was the skills rework: melee classes tank, cleave and hit fast; ranged classes cast areas, poison, burn, heal and summon). All numbers are placeholders for the balance pass.
+> Status: draft v0.4 (every class has its combo, charge, Step, gauge and reaction, see [`combat.md`](combat.md#combo-charge-and-step-the-same-three-verbs-for-every-class); the Mage was the pilot). v0.2 was the skills rework: melee classes tank, cleave and hit fast; ranged classes cast areas, poison, burn, heal and summon). All numbers are placeholders for the balance pass.
 > Rules for the tree, attributes and affinity: [`hero-builds.md`](hero-builds.md).
 
 ## Shared structure
@@ -46,6 +46,29 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 > **CHA / STR** · Sword and shield · Light · Major race: Humans · Minor: Dwarves · Mentor: Wren
 > *The wall that charges. Drags every blow onto himself, and doesn't fall.*
 > **Focus: tanking.** He charges in, taunts with a thrown shield, holds holy ground; Block and less damage taken.
+> **The loop:** pull them onto you, Dazzle them, then pass Judgement. Hold the line by timing the Parry.
+
+### Basics: combo, charge, Step, Vow
+
+| Verb | Name | What it does | Hit feel |
+|---|---|---|---|
+| Combo 1–2 | Slash, Backslash | Two quick cuts in a 150° arc, 1.5 tiles | Light |
+| Combo 3 | **Shield Bash** (finisher) | He drives his shield into everything in front of him (1.5 tiles): 180%, stuns 0.5 s, knocks back 1 tile, **Dazzles**. +1 Vow if it hits | Heavy |
+| Charge, half | Overhead | A downward cut, 150%, 1.5 tiles | Heavy |
+| Charge, full | **Dawn Thrust** | He lunges 2 tiles along his aim behind a spear of light: 250% to everything it passes, **Dazzles and taunts** them for 3 s. +1 Vow if it hits | Crushing |
+| Step | **Guard Step** | 2 tiles behind his raised shield; he can't be pushed while it lasts | — |
+| Perfect Step | **Parry** | The blow rings off his shield in a gold flash: no damage, the attacker is staggered for 1 s; +1 Vow; **Primed**: his next finisher is crushing and stuns 1.5 s | — |
+| Gauge | **Vow** (3 pips, gold) | At 3, the next Art is **Surged** | — |
+
+**Judgement** (the Knight's reaction): a finisher or Dawn Thrust on a **Dazzled** enemy: a pillar of light falls on it, +80% damage, stun 1 s, the Dazzle ends. Crushing feel.
+
+| Art | Surged (3 Vow) |
+|---|---|
+| **Shield Charge** | Every enemy in the way is stunned 2 s, not just the first |
+| **Dawn Shield** | Bounces between 8 enemies and leaves each one Dazzled |
+| **Hallowed Ground** | Twice as wide; it heals twice as fast |
+| **Wickhaven Stand** | Block lasts twice as long and the dome bursts for double |
+
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
@@ -88,6 +111,29 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 > **STR / CON** · Two-handed axe or maul · Frost · Major race: Orcs · Minor: Beastkin · Mentor: Thorga
 > *Every swing hits everything near it. The bigger the crowd, the better.*
 > **Focus: cleave and area hits.** Wide swings, shockwaves, the spin, a rift of ice.
+> **The loop:** Chill them, knock them into each other, and finish with the slam that Freezes the crowd.
+
+### Basics: combo, charge, Step, Rime
+
+| Verb | Name | What it does | Hit feel |
+|---|---|---|---|
+| Combo 1–2 | Chop, Sweep | An overhead chop, then a 180° sweep, 1.5 tiles | Light |
+| Combo 3 | **Avalanche Drop** (finisher) | He brings the axe down: ice bursts from the ground 1.5 tiles in front of him, 200% within 1.2 tiles, **2 Chill**, knocks back 1 tile. +1 Rime if it hits | Heavy |
+| Charge, half | Heavy chop | 160%, knocks back 1 tile | Heavy |
+| Charge, full | **Glacier Breaker** | He leaps 1.5 tiles and lands axe-first: a ring of ice 2 tiles wide, 280%, **3 Chill** (a Chilled enemy Freezes), throws everything out 1.5 tiles. **He can't be interrupted while charging.** +1 Rime | Crushing |
+| Step | **Shoulder Check** | 2 tiles; enemies in the way are shoved aside | — |
+| Perfect Step | **Brace** | He takes the blow on the haft: no damage, and the slam answers by itself (a free half charge); +1 Rime; **Primed**: next finisher Freezes what it Chills | — |
+| Gauge | **Rime** (3 pips, ice blue) | At 3, the next Art is **Surged** | — |
+
+**Crash** (the Breaker's reaction): an enemy he knocks back into another enemy or a wall: both take 60% of the hit again and are stunned 0.5 s. Crushing feel. The sweep and the finishers make it happen; packed nests are where it pays.
+
+| Art | Surged (3 Rime) |
+|---|---|
+| **Cleave** | A second, wider cleave follows a beat later |
+| **Ground Slam** | The shockwave goes twice as far and Freezes what it Chills |
+| **Whirlwind** | Pulls everything within 3 tiles in as it starts |
+| **Avalanche Rift** | The rift is twice as long and leaves ice that Chills for 4 s |
+
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
@@ -129,6 +175,29 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 > **DEX / INT** · Twin daggers · Wild · Major race: Beastkin · Minor: Elves · Mentor: Chief Ashfang
 > *Faster with every cut. The enemy is already bleeding.*
 > **Focus: attack speed and damage.** Fast hands, crits, bleeds, executes.
+> **The loop:** stack Rend fast, step out of the hit, then bleed them all at once.
+
+### Basics: combo, charge, Step, Frenzy
+
+| Verb | Name | What it does | Hit feel |
+|---|---|---|---|
+| Combo 1–2 | Twin cuts, Stab | One cut from each hand, then a stab: 3 small hits, 1 tile | Light |
+| Combo 3 | **Fang Cross** (finisher) | Both blades cut an X through the target: 160%, **2 Rend**. +1 Frenzy if it hits | Heavy |
+| Charge, half | Lunge | A 1.5-tile stab, 140% | Heavy |
+| Charge, full | **Pounce** | He dashes 3 tiles straight through the target and everything in the line: 240% each, **always crits a Marked or Rending enemy**. +1 Frenzy | Crushing |
+| Step | **Shadow Step** | Longer than the others: **3 tiles, 3 charges** | — |
+| Perfect Step | **Ghost** | He's gone in smoke: enemies lose him for 1 s; +1 Frenzy; **Primed**: his next hit is a sure crit | — |
+| Gauge | **Frenzy** (3 pips, hearth orange) | At 3, the next Art is **Surged** | — |
+
+**Bloodlet** (the Assassin's reaction): a finisher or Pounce on an enemy with **5 Rend**: every stack bursts at once (all its remaining bleed as one hit, +50%). Crushing feel.
+
+| Art | Surged (3 Frenzy) |
+|---|---|
+| **Fox Step** | Dashes through twice, there and back |
+| **Rend Flurry** | Twice the cuts; each adds Rend |
+| **Blood Rush** | Lasts twice as long |
+| **Pack Hunt** | Six foxes instead of three |
+
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
@@ -170,6 +239,29 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 > **DEX / WIS** · Bow · Star · Major race: Elves · Minor: Humans · Mentors: Captain Rusk, then Ithiel
 > *Every arrow does something on the way in: pierces, splits, bounces, poisons.*
 > **Focus: projectile effects and poison.** Pierce, fan, ricochet and split; Venom.
+> **The loop:** Mark them, keep your distance, then pop the Mark with a full draw.
+
+### Basics: combo, charge, Step, Focus
+
+| Verb | Name | What it does | Hit feel |
+|---|---|---|---|
+| Combo 1–2 | Arrow, Twin arrow | One arrow, then two in quick succession, 7 tiles | Light |
+| Combo 3 | **Starshot** (finisher) | A silver arrow that pierces everything in its line: 170%, **Marks**. +1 Focus if it hits | Heavy |
+| Charge, half | Drawn arrow | 150%, pierces one enemy | Heavy |
+| Charge, full | **Comet Draw** | A lance of starlight across the whole screen, through everything: 260%, crits a Marked enemy. +1 Focus | Crushing |
+| Step | **Backflip** | 2.5 tiles **backwards**, and he looses an arrow at the nearest enemy in mid-air (50%) | — |
+| Perfect Step | **Hawk Eye** | Slow time; +1 Focus; **Primed**: his next charge is drawn at once, at full | — |
+| Gauge | **Focus** (3 pips, silver) | At 3, the next Art is **Surged** | — |
+
+**Starburst** (the Archer's reaction): Comet Draw or Starshot on a **Marked** enemy pops the Mark: +60% and three shards of starlight split off to the nearest enemies (60% each). Crushing feel.
+
+| Art | Surged (3 Focus) |
+|---|---|
+| **Piercing Shot** | Three abreast |
+| **Volley** | Ten arrows, a full half-circle |
+| **Venom Arrow** | The cloud is twice as wide and starts at 5 Venom |
+| **Starfall Volley** | Lasts twice as long |
+
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
@@ -280,6 +372,29 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 > **INT / DEX** · Crossbow + contraptions · Ember · Major race: Dwarves · Minor: Merfolk · Mentor: Kara
 > *Lio builds the army and sets the field alight. The crossbow is just for emergencies.*
 > **Focus: burning and summoned minions.** Bombs, mines and Burn; turrets and golems.
+> **The loop:** stack Burn with bolts and blasts, keep them off you with mines, then make them Overheat.
+
+### Basics: combo, charge, Step, Heat
+
+| Verb | Name | What it does | Hit feel |
+|---|---|---|---|
+| Combo 1–2 | Bolt, Bolt | Two quick bolts, 6 tiles | Light |
+| Combo 3 | **Scatter Charge** (finisher) | A bolt with a charge strapped on: it bursts on the hit, 170% within 1 tile, **2 Burn**. +1 Heat if it hits | Heavy |
+| Charge, half | Cranked bolt | 150%, pierces one enemy | Heavy |
+| Charge, full | **Firebrand Bolt** | A white-hot bolt through everything along 6 tiles: 230%, and it leaves a **line of fire** on the ground for 3 s (1 Burn every 0.5 s). +1 Heat | Crushing |
+| Step | **Smoke Hop** | 2.5 tiles; a smoke puff where he stood **Dazzles** what's in it | — |
+| Perfect Step | **Countermeasure** | He leaves a primed mine where the blow fell (a Clockwork mine, even without the Art); +1 Heat; **Primed**: his next finisher bursts twice | — |
+| Gauge | **Heat** (3 pips, ember red) | At 3, the next Art is **Surged** | — |
+
+**Overheat** (the Artificer's reaction): a finisher or Firebrand Bolt on an enemy with **8+ Burn**: it explodes (200%, within 1.5 tiles) and half its Burn jumps to everything caught. Crushing feel.
+
+| Art | Surged (3 Heat) |
+|---|---|
+| **Bellows Bomb** | Three bombs in a spread |
+| **Ballista Turret** | Fires twice as fast |
+| **Clockwork Mines** | Ten mines |
+| **Forge Golem** | Twice as big, twice the time |
+
 
 **Constructs:** base limit **2** active at a time. Construct damage and HP scale with INT.
 

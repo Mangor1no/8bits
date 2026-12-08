@@ -428,13 +428,18 @@ What each Art looks like on screen (the hero's cast, the swings, novas, auras an
 |---|---|---|
 | **Crack** | Ember hits a Frozen enemy | +150% hit damage, consumes Freeze |
 | **Icebreak** | Tide hits a Frozen enemy | +120% hit damage, ice shards hit everything within 1 tile for 50%, consumes Freeze (the Mage's own: Soak, Floe, then break the ice) |
+| **Judgement** | A Knight finisher or Dawn Thrust hits a Dazzled enemy | A pillar of light: +80% damage, stun 1 s, consumes Dazzle |
+| **Crash** | A Breaker knockback drives an enemy into another enemy or a wall | Both take 60% of the hit again and are stunned 0.5 s |
+| **Bloodlet** | An Assassin finisher or Pounce hits an enemy with 5 Rend | All its Rend bursts at once, +50% |
+| **Starburst** | Starshot or Comet Draw hits a Marked enemy | +60% damage, consumes Mark; 3 starlight shards split off (60% each) |
+| **Overheat** | An Artificer finisher or Firebrand Bolt hits an enemy with 8+ Burn | It explodes (200% within 1.5 tiles); half its Burn jumps to everything caught |
 | **Floe** | Frost hits a Soaked enemy | Freezes at 2 Chill stacks instead of 5 |
 | **Steam** | Ember + Soak | Area cloud that Dazzles |
 | **Hunt** | Wild hits a Marked enemy | Rend can crit |
 | **Prism** | 3+ elements on one enemy within 5 s | +25% damage taken for 5 s |
 | **Blight** | Ember hits an enemy with 5+ Venom | The venom catches fire: all its remaining damage at once, to that enemy and every enemy within 1 tile |
 
-Dual-class builds are how most players reach reactions: a Mage/Artificer gets Floe and Crack; an Assassin/Archer gets Hunt; an Archer/Artificer gets Blight.
+Each class has one reaction of its own (Judgement, Crash, Bloodlet, Starburst, Icebreak, Overheat: [`class-paths.md`](class-paths.md)), set up by its combo, charge and Step. Dual-class builds are how most players reach the cross-element ones: a Mage/Artificer gets Floe and Crack; an Assassin/Archer gets Hunt; an Archer/Artificer gets Blight.
 
 **Boss weaknesses:** each boss shows one weak (+30%) and one resisted (−30%) element. The weakness is always one the player can already use.
 

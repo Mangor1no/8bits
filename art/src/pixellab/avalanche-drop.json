@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "avalanche-drop 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 1.png",
+   "frame": {
+    "x": 65,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 2.png",
+   "frame": {
+    "x": 130,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 3.png",
+   "frame": {
+    "x": 195,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 4.png",
+   "frame": {
+    "x": 0,
+    "y": 71,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 5.png",
+   "frame": {
+    "x": 65,
+    "y": 71,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 6.png",
+   "frame": {
+    "x": 130,
+    "y": 71,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 7.png",
+   "frame": {
+    "x": 195,
+    "y": 71,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 8.png",
+   "frame": {
+    "x": 0,
+    "y": 142,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 9.png",
+   "frame": {
+    "x": 65,
+    "y": 142,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 10.png",
+   "frame": {
+    "x": 130,
+    "y": 142,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  },
+  {
+   "filename": "avalanche-drop 11.png",
+   "frame": {
+    "x": 195,
+    "y": 142,
+    "w": 65,
+    "h": 71
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 65,
+    "h": 71
+   },
+   "sourceSize": {
+    "w": 65,
+    "h": 71
+   },
+   "pivot": {
+    "x": 0.5076923076923077,
+    "y": 0.6619718309859155
+   },
+   "duration": 56
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "avalanche-drop.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 260,
+   "h": 213
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 33,
+   "y": 47
+  },
+  "frameTags": [
+   {
+    "name": "avalanche-drop",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

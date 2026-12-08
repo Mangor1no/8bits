@@ -1,0 +1,209 @@
+{
+ "frames": [
+  {
+   "filename": "smoke-hop 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 58
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.5517241379310345
+   },
+   "duration": 63
+  },
+  {
+   "filename": "smoke-hop 1.png",
+   "frame": {
+    "x": 66,
+    "y": 0,
+    "w": 66,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 58
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.5517241379310345
+   },
+   "duration": 63
+  },
+  {
+   "filename": "smoke-hop 2.png",
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 66,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 58
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.5517241379310345
+   },
+   "duration": 63
+  },
+  {
+   "filename": "smoke-hop 3.png",
+   "frame": {
+    "x": 0,
+    "y": 58,
+    "w": 66,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 58
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.5517241379310345
+   },
+   "duration": 63
+  },
+  {
+   "filename": "smoke-hop 4.png",
+   "frame": {
+    "x": 66,
+    "y": 58,
+    "w": 66,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 58
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.5517241379310345
+   },
+   "duration": 63
+  },
+  {
+   "filename": "smoke-hop 5.png",
+   "frame": {
+    "x": 132,
+    "y": 58,
+    "w": 66,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 58
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.5517241379310345
+   },
+   "duration": 63
+  },
+  {
+   "filename": "smoke-hop 6.png",
+   "frame": {
+    "x": 0,
+    "y": 116,
+    "w": 66,
+    "h": 58
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 58
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 58
+   },
+   "pivot": {
+    "x": 0.5303030303030303,
+    "y": 0.5517241379310345
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "smoke-hop.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 198,
+   "h": 174
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 35,
+   "y": 32
+  },
+  "frameTags": [
+   {
+    "name": "smoke-hop",
+    "from": 0,
+    "to": 6,
+    "direction": "forward"
+   }
+  ]
+ }
+}
