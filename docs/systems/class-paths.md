@@ -34,10 +34,10 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | | Breaker | **Cleave and area hits**: wide swings, ice walls, quakes, the storm, the avalanche | Glacier Cleave · Frost Quake · Blizzard · Avalanche |
 | | Assassin | **Attack speed and damage**: fast hands, crits, bleeds, executes | Fox Step · Thousand Cuts · Red Fox · Pack Hunt |
 | **Ranged** | Archer | **Projectile effects and poison**: pierce, fan, ricochet, split; Venom | Pinning Shot · Split Arrow · Venom Bloom · Starfall |
-| | Mage | **Projectiles and area spells**: bolts that leap, comets that burst, whirlpools and waves | Riptide Lance · Frost Comet · Maelstrom · Great Wave |
+| | Mage | **Projectiles and area spells**: arcane bolts, lightning that leaps, falls and gathers | Chain Lightning · Thunderfall · Ball Lightning · Tempest |
 | | Artificer | **Burning and summoned minions**: bombs, mines and Burn; turrets, golems | Bouncing Bomb · Ballista Turret · Chain Mines · Forge Titan |
 
-**Venom** is the Archer's poison: an ailment, not an element ([`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)).
+**Venom** is the Archer's poison: an ailment, not an element. **Arcane** is the Mage's own element, tied to no race ([`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)).
 
 ---
 
@@ -312,70 +312,78 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 
 ## Mage
 
-> **WIS / CHA** · Staff · Tide (+ Frost) · Major race: Merfolk · Minor: Orcs · Mentors: Teacher Maris and Coralie
-> *Water and frost: bolts that leap, comets that burst, whole crowds at once.*
-> **Focus: projectiles and area spells.** Lances that chain, comets that burst, whirlpools and waves. Spell hits can heal him (notables).
-> **The loop:** Soak them, Chill them, they Freeze, then break the ice. Every verb below feeds it.
+> **WIS / CHA** · Staff · Arcane (the Mage's own element) · Major race: Merfolk · Minor: Orcs · Mentors: Teacher Maris and Coralie
+> *Arcane and lightning: bolts that leap, bolts that fall, whole crowds at once.*
+> **Focus: projectiles and area spells.** Violet bolts and sparks for the basics; lightning for the big hits: a chain
+> that leaps, a bolt from the sky, a ball that drags them in. Spell hits can heal him (notables).
+> **The loop:** stack Static on them, Charge them at 5, then Overload them. Every verb below feeds it.
 
-### Basics: combo, charge, Step, Swell
+**Arcane** belongs to no Beacon and no race, the way Venom belongs to the Archer
+([`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)): violet, and its ailment is **Static**. Tide stays the
+Merfolk's element in the world. Maris teaches the Mage because she is the teacher, not because of the water.
+
+### Basics: combo, charge, Step, Arcana
 
 | Verb | Name | What it does | Hit feel |
 |---|---|---|---|
-| Combo 1 | Light bolt | A shot, 100% | Light |
-| Combo 2 | Spray | 3 shots in a fan, 4 tiles, 40%, Soak | Light |
-| Combo 3 | **Breaking Spout** (finisher) | Under the target: area 1 tiles, 180%, Soak, knocks back 1 tile, +1 gauge if it hits | Heavy |
-| Charge, half (250 ms) | Swollen bolt | A shot, pierces, 150% | Heavy |
-| Charge, full (600 ms) | **Deep Lance** | A shot, pierces, 250%, 2 Chill (Soaked: Freeze), +1 gauge if it hits | Crushing |
-| Step | **Tide Step** | 2.5 tiles, untouchable 0.2 s, 2 charges; cancels anything and the combo carries on. It attacks: puddle, Soak, slow | — |
-| Perfect Step | **Primed** | Slow time; +1 Swell; the next tap is the **counter**: an instant Deep Lance | — |
-| Position | — | Reactions: Soaked then Frozen is Icebreak | — |
-| Gauge | **Swell** (3 pips) | At 3, the next Art is **Surged** | — |
+| Combo 1 | Arcane bolt | A shot, 100% | Light |
+| Combo 2 | Spark Fan | 3 sparks in a fan, 4 tiles, 40%, 1 Static each | Light |
+| Combo 3 | **Rune Burst** (finisher) | Under the target: a dome of arcane light, area 1 tile, 180%, 2 Static, knocks back 1 tile, +1 gauge if it hits | Heavy |
+| Charge, half (250 ms) | Charged bolt | A shot, pierces, 150% | Heavy |
+| Charge, full (600 ms) | **Lightning Lance** | A spear of lightning, pierces, 250%, 2 Static, +1 gauge if it hits | Crushing |
+| Step | **Blink** | 2.5 tiles, untouchable 0.2 s, 2 charges; cancels anything and the combo carries on. It attacks: a rune stays where he stood for 3 s, 1 Static a second and a slow on what stands on it | — |
+| Perfect Step | **Primed** | Slow time; +1 Arcana; the next tap is the **counter**: an instant Lightning Lance | — |
+| Position | — | Reactions: 5 Static, then any Static hit is Overload | — |
+| Gauge | **Arcana** (3 pips) | At 3, the next Art is **Surged** | — |
 
-**Icebreak** (the Mage's reaction, [`hero-builds.md`](hero-builds.md#reactions)): any Tide hit on a Frozen enemy shatters the ice: +120% damage to it, shards hit everything within 1 tile for 50%, the Freeze ends. Breaking Spout and Riptide Lance are the usual hammers. Crushing feel.
+**Static** stacks to 5 and fades 5 s after the last stack. At 5 the enemy is **Charged** (it crackles violet).
+**Overload** (the Mage's reaction, [`hero-builds.md`](hero-builds.md#reactions)): the next hit that adds Static to a
+Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 2 tiles for 50% of the hit, stunned
+0.5 s, Static back to 0. Rune Burst, Lightning Lance and Thunderfall are the usual triggers. Crushing feel.
 
 ### Arts
 
-| Slot | Art | Cooldown | What it does | Surged (3 Swell) |
+| Slot | Art | Cooldown | What it does | Surged (3 Arcana) |
 |---|---|---|---|---|
-| I | **Riptide Lance** | 5 s | The water spear bursts on the first enemy and leaps on to the next, up to 3, growing +30% each leap; Soaks; cast into a Maelstrom it makes a waterspout | Leaps 6 times |
-| II | **Frost Comet** | 8 s | Its shadow marks the ground, then the comet falls and Freezes; on a Maelstrom it freezes the whirlpool into a ring of ice that shatters outward | Three comets in a row |
-| III | **Maelstrom** | 12 s | A whirlpool pulls enemies to its eye and Soaks them, then collapses in a spout | Two whirlpools that pull toward each other |
-| Affinity | **Great Wave** | 20 s | Art moment; Maris's spirit raises both hands and a wave rises from the bottom of the screen and rolls up the whole field with Lio riding its crest: everything is Soaked and pushed | A second wave rolls back down |
+| I | **Chain Lightning** | 5 s | A bolt from the staff strikes the nearest enemy and leaps on to the next, up to 3, growing +30% each leap (1 Static each); cast at a Ball Lightning, it leaps to everything the ball holds | Leaps 6 times |
+| II | **Thunderfall** | 8 s | A rune ring marks the ground under the target, then a bolt falls on it: everything in it is stunned 1 s (2 Static); on a Ball Lightning it bursts the orb in a ring of lightning | Three bolts in a row |
+| III | **Ball Lightning** | 12 s | A crackling orb drifts out and hangs in the air, pulling enemies in and zapping the three nearest (1 Static), then bursts | Two orbs that pull toward each other, lightning arcing between them |
+| Affinity | **Tempest** | 20 s | Art moment; Maris's spirit raises both hands, the sky goes black over the field and lightning hammers it: a bolt on every enemy and more around them (3 Static, stunned 0.5 s) | A second storm |
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
-| I | Tidewater | Stat | 5 | +6% Spell Art damage | +30% |
+| I | Spellcraft | Stat | 5 | +6% Spell Art damage | +30% |
 | I | Lore | Attr | 3 | +5 WIS | +15 WIS |
-| I | Mist Veil | Stat | 3 | +3% Dodge | +9% |
-| I | **Riptide Lance** | Art · Spell | 1 | The water spear bursts on the first enemy and leaps on to the next, up to 3, growing +30% each leap; Soaks; cast into a Maelstrom it makes a waterspout | |
-| I | Rip Current | Stat | 2 | Riptide Lance leaps to 1 more enemy | +2 |
+| I | Blur | Stat | 3 | +3% Dodge | +9% |
+| I | **Chain Lightning** | Art · Spell | 1 | A bolt from the staff strikes the nearest enemy and leaps on to the next, up to 3, growing +30% each leap (1 Static each); cast at a Ball Lightning, it leaps to everything the ball holds | |
+| I | Long Arc | Stat | 2 | Chain Lightning leaps to 1 more enemy | +2 |
 | | | | **14** | | |
-| II | **Frost Comet** | Art · Spell | 1 | Its shadow marks the ground, then the comet falls and Freezes; on a Maelstrom it freezes the whirlpool into a ring of ice that shatters outward | |
+| II | **Thunderfall** | Art · Spell | 1 | A rune ring marks the ground under the target, then a bolt falls on it: everything in it is stunned 1 s (2 Static); on a Ball Lightning it bursts the orb in a ring of lightning | |
 | II | Voice | Attr | 2 | +5 CHA | +10 CHA |
 | II | Quick Casting | Stat | 4 | −4% cooldowns | −16% |
-| II | Cold Current | Stat | 4 | +8% Frost damage | +32% |
-| II | *Notable:* **Undertow** | Notable | 1 | Soaked enemies take +15% Spell Art damage | |
+| II | Live Wire | Stat | 4 | +8% Arcane damage | +32% |
+| II | *Notable:* **Conductor** | Notable | 1 | Enemies with Static take +15% Spell Art damage | |
 | II | *Notable:* **Off-Key Chorus** | Notable | 1 | An Art that hits 3+ enemies refunds 15% of its cooldown | |
-| II | *Notable:* **Spring Tide** | Notable | 1 | Healing past full HP becomes a barrier (up to 20% max HP) | |
+| II | *Notable:* **Overflow** | Notable | 1 | Healing past full HP becomes a barrier (up to 20% max HP) | |
 | | | | **14** | | |
-| III | **Maelstrom** | Art · Spell | 1 | A whirlpool pulls enemies to its eye and Soaks them, then collapses in a spout | |
-| III | Deep Water | Stat | 5 | +8% Spell Art damage | +40% |
-| III | Deep Pull | Stat | 4 | Maelstrom lasts 0.25 s longer and pulls 10% harder | +1 s, +40% |
-| III | Wide Water | Stat | 4 | +8% area of Spell Arts | +32% |
-| III | *Notable:* **Healing Current** | Notable | 1 | Spell Arts heal Lio 1% max HP for each enemy they hit (up to 5% a cast) | |
-| III | *Notable:* **White Flag** | Notable | 1 | Once per battle, when HP drops below 30%, every enemy is Soaked and Frozen for 2 s | |
-| III | *Notable:* **Floe Caller** | Notable | 1 | Floe reactions trigger at 1 Chill on Soaked enemies | |
+| III | **Ball Lightning** | Art · Spell | 1 | A crackling orb drifts out and hangs in the air, pulling enemies in and zapping the three nearest (1 Static), then bursts | |
+| III | Deep Arcana | Stat | 5 | +8% Spell Art damage | +40% |
+| III | Strong Pull | Stat | 4 | Ball Lightning lasts 0.25 s longer and pulls 10% harder | +1 s, +40% |
+| III | Wide Arc | Stat | 4 | +8% area of Spell Arts | +32% |
+| III | *Notable:* **Life Spark** | Notable | 1 | Spell Arts heal Lio 1% max HP for each enemy they hit (up to 5% a cast) | |
+| III | *Notable:* **White Flag** | Notable | 1 | Once per battle, when HP drops below 30%, lightning strikes every enemy: stunned 2 s, 5 Static | |
+| III | *Notable:* **Short Fuse** | Notable | 1 | Enemies are Charged at 3 Static instead of 5 | |
 | | | | **17** | | |
 
 | Capstone | Rank 1 | Ranks 2–5 (each) | At rank 5 |
 |---|---|---|---|
-| **Tidecaller** | Light Arts deal 50% more damage; **combo hits 1–2 deal no damage**, but Breaking Spout and Deep Lance give **2 Swell** instead of 1 | +12.5% more damage | 100% more damage |
-| **Tidemother** | Spell Art hits heal Lio and his pets 1% max HP each; healing past full HP bursts out as Tide damage (100% of the overflow) on enemies within 2 tiles | +0.25% healing a hit, +25% burst damage | 2% a hit, 200% burst |
+| **Stormcaller** | Light Arts deal 50% more damage; **combo hits 1–2 deal no damage**, but Rune Burst and Lightning Lance give **2 Arcana** instead of 1 | +12.5% more damage | 100% more damage |
+| **Wellspring** | Spell Art hits heal Lio and his pets 1% max HP each; healing past full HP bursts out as Arcane damage (100% of the overflow) on enemies within 2 tiles | +0.25% healing a hit, +25% burst damage | 2% a hit, 200% burst |
 
-**Affinity Art (Merfolk, Trusted):** **Great Wave** (Spell): Art moment; Maris's spirit raises both hands and a wave rises from the bottom of the screen and rolls up the whole field with Lio riding its crest: everything is Soaked and pushed. *Taught by Teacher Maris.*
-**Flick's Pick:** Riptide Lance → Tidewater → Lore → Frost Comet → Undertow → Off-Key Chorus → Maelstrom → Deep Water → Healing Current → Tidecaller.
+**Affinity Art (Merfolk, Trusted):** **Tempest** (Spell): Art moment; Maris's spirit raises both hands, the sky goes black over the field and lightning hammers it: a bolt on every enemy and more around them. *Taught by Teacher Maris.*
+**Flick's Pick:** Chain Lightning → Spellcraft → Lore → Thunderfall → Conductor → Off-Key Chorus → Ball Lightning → Deep Arcana → Life Spark → Stormcaller.
 
-**Why the basics matter here:** before, a Mage stood still and waited on cooldowns. Now Spray and the puddle Soak, Deep Lance and Frost Comet Freeze (Floe), and Breaking Spout or Riptide Lance break the ice; finishers and full charges fill Swell, and Swell makes the next Art Surge. The tree's numbers are unchanged.
+**Why the basics matter here:** before, a Mage stood still and waited on cooldowns. Now Spark Fan, the Blink rune and Rune Burst stack Static, Lightning Lance and Thunderfall land the Overload, and finishers and full charges fill Arcana, which makes the next Art Surge. The tree's numbers are unchanged.
 
 ---
 

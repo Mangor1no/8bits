@@ -1010,7 +1010,7 @@ def quiver(kind):
 # ===========================================================================
 STAFF_STEPS = [dict(st, sword=figure.CAST.get(st['sword'], st['sword'])) for st in ATTACK_STEPS]
 STAFF_RUN_STEPS = [dict(st, sword=figure.CAST.get(st['sword'], st['sword'])) for st in RUN_ATTACK_STEPS]
-MAGE_MAGIC = ('#FFFFFF', '#DFF4FF', '#7FC8E8', '#3FA7A0')
+MAGE_MAGIC = ('#FFFFFF', '#ECC8FF', '#C684FF', '#9A48EC')     # Arcane (projectiles.py: ARC)
 
 
 class _Caster:
@@ -1022,7 +1022,7 @@ class _Caster:
 
 def _staff_effect(L, v, p, w):
     """The orb gathers light as he raises the staff and throws it on the swing: a bright flash and a
-    ring on the head where the light bolt leaves (the game flies it: projectiles.py's light-bolt), then a
+    ring on the head where the arcane bolt leaves (the game flies it: projectiles.py's arcane-bolt), then a
     few sparks fading off the head."""
     phase = figure.spell_phase(p)
     if phase is None:
@@ -1052,7 +1052,7 @@ def _staff_effect(L, v, p, w):
         cells[(tx, ty)] = core
     elif phase == 1:                        # the release
         a = AIM[v]
-        spawn('light-bolt', (tip[0] + a[0] * 10, tip[1] + a[1] * 10), a)
+        spawn('arcane-bolt', (tip[0] + a[0] * 10, tip[1] + a[1] * 10), a)
         for i in range(16):
             t = 2 * math.pi * i / 16
             cells[(round(tx + 4 * math.cos(t)), round(ty + 3.2 * math.sin(t)))] = mid if i % 2 else bright

@@ -11,7 +11,7 @@ has) plus effect sheets the game lays over him, where he aims, or on a target:
   him). The ring on the ground splits at his feet; a swing behind him (facing up) goes on the back.
 - A few have **segments**: `start` plays once, `loop` repeats while the Art lasts, `end` once.
 
-Projectiles the Arts fire (Dawn Shield, Riptide Lance, Frost Comet, Venom Arrow, the spirit foxes...) are
+Projectiles the Arts fire (Dawn Shield, Venom Arrow, the spirit foxes...) are
 in `projectiles.py`; the turret and the golem are in `summons.py`.
 """
 import math
@@ -254,30 +254,6 @@ def draw_avalanche_rift(back, front, o, i, view):
 
 
 GROUND = dict(directional=False)
-class PixellabWave:
-    """The Great Wave from PixelLab: one wave per view (src/pixellab/great-wave-<front|side|back>-
-    <start|loop>), laid out as a row of five across the aim. Frames 0-5 are the rise, 6-11 the loop;
-    each wave's loop runs a little out of step with its neighbours."""
-    VIEWS = {'down': 'front', 'right': 'side', 'up': 'back'}
-    # (dx, dy, loop phase) per wave, drawn in this order (the furthest first)
-    ROWS = {
-        'down': [(-26, -4, 2), (26, -4, 4), (-52, 0, 0), (52, 0, 3), (0, 0, 1)],
-        'up': [(-26, -4, 2), (26, -4, 4), (-52, 0, 0), (52, 0, 3), (0, 0, 1)],
-        'right': [(-8, -72, 4), (-6, -54, 2), (-4, -36, 0), (-2, -18, 3), (0, 0, 1)],
-    }
-
-    @classmethod
-    def picture(cls, size, anchor, i, view):
-        base = f'great-wave-{cls.VIEWS[view]}'
-        out = Image.new('RGBA', size, (0, 0, 0, 0))
-        for dx, dy, phase in cls.ROWS[view]:
-            if i < 6:
-                im = pixellab.placed(f'{base}-start', i, size, (anchor[0] + dx, anchor[1] + dy))
-            else:
-                im = pixellab.placed(f'{base}-loop', (i - 6 + phase) % 6, size, (anchor[0] + dx, anchor[1] + dy))
-            out.alpha_composite(im)
-        return out
-
 
 EFFECTS = [
     Effect('shield-charge', 'Shield Charge', 'pixellab', 8, SWING, SWING_O, True, starts=0,
@@ -306,21 +282,6 @@ EFFECTS = [
            fps=8,
            notes='where each clockwork mine lands: the start once, then the loop until it blows up '
                  '(projectiles.json: mine-blast)'),
-    Effect('comet-mark', 'Frost Comet mark', 'pixellab', 8, (64, 32), (32, 16), place='target-ground',
-           notes='on the ground where the comet will land, played once over its fall'),
-    Effect('maelstrom', 'Maelstrom', 'pixellab', 0, (96, 64), (48, 36), place='target-ground',
-           notes='on the ground where he aims: loop for 4 s, then the end'),
-    Effect('great-wave', 'Great Wave', PixellabWave, 12, (176, 196), (88, 116), True, place='moving',
-           segments={'start': [0, 6], 'loop': [6, 12]},
-           notes='a row of five breaking waves: they rise just in front of Lio and the game moves them away from him '
-                 'across the whole field along his aim '
-                 '(about 8 tiles/s); the start is it rising from the ground as it sets off, then loop; one row '
-                 'per direction it rolls; its anchor is the middle of its foot'),
-    Effect('tide-puddle', 'Tide Step puddle', 'pixellab', 0, (48, 24), (24, 12), place='left-behind', fps=10,
-           notes='where Lio stood when he Tide Stepped: loop for 3 s; enemies in it are Soaked'),
-    Effect('deep-charge', 'Deep Lance charge', 'pixellab', 0, (40, 40), (20, 20), place='staff-head', fps=15,
-           notes='on the staff head (the staff attack spawn point) while the attack is held: loop; at full '
-                 'charge the game flashes it white for 2 frames'),
     Effect('fire-line', 'Firebrand fire line', 'pixellab', 0, (40, 28), (20, 22), place='left-behind', fps=12,
            notes="along the Firebrand Bolt's path, one every 2 tiles (each is a 1 tile strip): loop for 3 s; "
                  'enemies in it take Burn'),
@@ -404,20 +365,18 @@ ARTS = [
     Art('starfall-volley', 'Starfall Volley', 'Archer Affinity (Elves)', 'bow', 'cast', ['starfall-zone'],
         ['starfall-arrow'],
         notes='the circle opens on the target area; silver arrows fall into it for 3 s, about 5 a second'),
-    # Mage (staff): projectiles and area damage
-    Art('riptide-lance', 'Riptide Lance', 'Mage I', 'staff', 'attack', projectiles=['riptide-lance'],
-        notes='leaves from the staff; from each hit it leaps on to the next enemy (chain 3): a new lance from '
-              'the hit point, Soaking each'),
-    Art('frost-comet', 'Frost Comet', 'Mage II', 'staff', 'cast', ['comet-mark'], ['frost-comet'],
-        notes='on the release frame the comet appears high above the target and falls (frost-comet\'s '
-              'fixed_dir) while comet-mark tightens on the ground under it; it shatters in the comet-burst '
-              '(on the ground point), Freezing everything within 2 tiles'),
-    Art('maelstrom', 'Maelstrom', 'Mage III', 'staff', 'cast', ['maelstrom'],
-        notes='opens on the target area on the release frame for 4 s: pulls enemies within 2.5 tiles to its eye, '
-              'Tide damage every 0.4 s, Soaks'),
-    Art('great-wave', 'Great Wave', 'Mage Affinity (Merfolk)', 'staff', 'cast', ['great-wave'],
-        notes='the waves rise just in front of Lio and roll away across the whole field; it always '
-              'double-casts: a second row 0.5 s behind the first'),
+    # Mage (staff): Arcane, lightning for the big hits. Its effects are CraftPix's, baked by build.py craftpix
+    # (sprites/fx/craftpix.json); the bolts between enemies are drawn by the game.
+    Art('chain-lightning', 'Chain Lightning', 'Mage I', 'staff', 'attack', ['cp-arcane-pop'],
+        notes='a bolt from the staff to the nearest enemy, then from each one hit to the next (chain 3), 90 ms '
+              'apart; the game draws the bolts; cp-arcane-pop on each'),
+    Art('thunderfall', 'Thunderfall', 'Mage II', 'staff', 'cast', ['cp-rune-ring', 'cp-thunder'],
+        notes='cp-rune-ring turns on the ground under the target for 0.6 s, then cp-thunder falls on it'),
+    Art('ball-lightning', 'Ball Lightning', 'Mage III', 'staff', 'cast', ['cp-arcane-orb', 'cp-arcane-burst'],
+        notes='cp-arcane-orb drifts out to the target area and loops there for 4 s, pulling and zapping; then '
+              'cp-arcane-burst'),
+    Art('tempest', 'Tempest', 'Mage Affinity (Merfolk)', 'staff', 'cast', ['cp-thunder'],
+        notes='the field goes dark; cp-thunder on every enemy and around them over 1.6 s'),
     # Artificer (crossbow): burning and minions
     Art('bellows-bomb', 'Bellows Bomb', 'Artificer I', 'crossbow', 'attack', projectiles=['bellows-bomb'],
         notes='lobbed from the crossbow (its spawn point); bomb-blast, 3 Burn'),

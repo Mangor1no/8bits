@@ -632,35 +632,6 @@
    "place": "ground",
    "desc": "A streak of fox-fire along a dash: a white-hot line, flames peeling off it, embers."
   },
-  "frost-comet": {
-   "name": "Frost comet",
-   "frame": [
-    240,
-    220
-   ],
-   "anchor": [
-    120,
-    170
-   ],
-   "frames": 85,
-   "fps": 20,
-   "loop": false,
-   "duration": 4.2,
-   "dirs": null,
-   "cols": 17,
-   "rows_per_dir": 5,
-   "sheets": {
-    "back": "vfx/frost-comet-back.png",
-    "front": "vfx/frost-comet-front.png",
-    "light": "vfx/frost-comet-light.png"
-   },
-   "light_scale": 2,
-   "cues": {
-    "hit": 0.62
-   },
-   "place": "ground",
-   "desc": "A frost sigil marks the ground, an ice comet streaks down onto it and the landing freezes a whole area."
-  },
   "frost-erupt": {
    "name": "Frost erupt",
    "frame": [
@@ -869,33 +840,6 @@
    "cues": {},
    "place": "ground",
    "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
-  },
-  "maelstrom": {
-   "name": "Maelstrom",
-   "frame": [
-    118,
-    76
-   ],
-   "anchor": [
-    59,
-    38
-   ],
-   "frames": 60,
-   "fps": 20,
-   "loop": true,
-   "duration": 3,
-   "dirs": null,
-   "cols": 34,
-   "rows_per_dir": 2,
-   "sheets": {
-    "back": null,
-    "front": "vfx/maelstrom-front.png",
-    "light": "vfx/maelstrom-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "Seen from above, dark water winds into a vortex: foam arms spiral in, darkening as they're drawn down into a deep eye with a lit far rim, flecks of foam circling in after them."
   },
   "overheat": {
    "name": "Overheat",
@@ -1223,60 +1167,6 @@
    "place": "ground",
    "desc": "A glint marks the spot, then a bolt of light drops like a hammer: a white flash, a shockwave over the floor, stone chips flying and cracks that glow and cool."
   },
-  "tide-geyser": {
-   "name": "Tide geyser",
-   "frame": [
-    160,
-    123
-   ],
-   "anchor": [
-    84,
-    101
-   ],
-   "frames": 33,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.6,
-   "dirs": null,
-   "cols": 25,
-   "rows_per_dir": 2,
-   "sheets": {
-    "back": "vfx/tide-geyser-back.png",
-    "front": "vfx/tide-geyser-front.png",
-    "light": "vfx/tide-geyser-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A pool heaves and burbles faster and faster, then blasts a white column of water skyward with a churning foam head; it rains back down in drops and steam, slumps and sputters out."
-  },
-  "tide-hit": {
-   "name": "Tide hit",
-   "frame": [
-    127,
-    92
-   ],
-   "anchor": [
-    67,
-    70
-   ],
-   "frames": 29,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.4,
-   "dirs": null,
-   "cols": 29,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": "vfx/tide-hit-back.png",
-    "front": "vfx/tide-hit-front.png",
-    "light": "vfx/tide-hit-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A stone drops into still water: a white hit, a crown that tears into droplets arcing out to plink down with rings, a jet that bounces back, foam and drifting mist."
-  },
   "titan-breath": {
    "name": "Titan breath",
    "frame": [
@@ -1393,33 +1283,6 @@
    "cues": {},
    "place": "ground",
    "desc": "A miasma hugging the floor: ragged sheets of gas lit yellow-green from within, fading to violet, creep out in tongues that curl over at their tips; plumes twist up as ribbons."
-  },
-  "wave-front": {
-   "name": "Wave front",
-   "frame": [
-    270,
-    68
-   ],
-   "anchor": [
-    135,
-    50
-   ],
-   "frames": 37,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.8,
-   "dirs": null,
-   "cols": 15,
-   "rows_per_dir": 3,
-   "sheets": {
-    "back": "vfx/wave-front-back.png",
-    "front": "vfx/wave-front-front.png",
-    "light": "vfx/wave-front-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A breaking wave as wide as the arena: a translucent wall of water, foam on its crest, spray thrown ahead."
   }
  }
 }

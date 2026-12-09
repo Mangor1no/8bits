@@ -68,10 +68,10 @@ Lio uses the classic six attributes, with their standard names and three-letter 
 | Axe / maul (Breaker) | STR |
 | Twin daggers (Assassin) | DEX; INT adds crit damage |
 | Bow (Archer) | DEX; WIS adds crit chance |
-| Staff (Mage) | WIS (basic attacks are light bolts) |
+| Staff (Mage) | WIS (basic attacks are arcane bolts) |
 | Crossbow (Artificer) | DEX; **constructs** scale with INT |
 | **Weapon Arts** (Chain of Dawn, Dawn Shield, Glacier Cleave, Blizzard, Avalanche, Split Arrow, Venom Bloom, Flare Slash, Dawnbreaker Cut...) | The weapon's attribute |
-| **Spell Arts** (Riptide Lance, Frost Comet, Maelstrom, Starfall, Great Wave...) | WIS; their healing too; their pull and push (Maelstrom, Great Wave) also with CHA |
+| **Spell Arts** (Chain Lightning, Thunderfall, Ball Lightning, Starfall, Tempest...) | WIS; their healing too; their pull (Ball Lightning) and stuns (Thunderfall, Tempest) also with CHA |
 | **Aura Arts** (Sanctuary Bell, Red Fox, Wickhaven Stand, Beacon) | CHA (strength of the effect) |
 | **Construct Arts** (Bouncing Bomb, Ballista Turret, Chain Mines, Forge Titan) | INT |
 | Ailments (Burn, Rend, Venom, Chill...) | Damage from the Art that applied them; effect from WIS |
@@ -86,7 +86,7 @@ Every Light Art is tagged **Weapon**, **Spell**, **Aura** or **Construct** in it
 | **Breaker** | **STR** | CON | Biggest hits; needs a deep HP pool (and Last Stand lives on it) |
 | **Assassin** | **DEX** | INT | Speed and dodges; INT finds the weak point for huge crits |
 | **Archer** | **DEX** | WIS | Bow damage and speed; WIS gives the eye for crits and powers Marks |
-| **Mage** | **WIS** | CHA | Spells from WIS; CHA makes the sea obey: Maelstrom's pull, Great Wave's push (Coralie sings) |
+| **Mage** | **WIS** | CHA | Spells from WIS; CHA makes the storm obey: Ball Lightning's pull, Thunderfall's and Tempest's stuns (Coralie sings) |
 | **Artificer** | **INT** | DEX | Constructs from INT; the crossbow from DEX |
 
 Every attribute except CON is a primary for at least one class and a secondary for another:
@@ -217,7 +217,7 @@ The **weapon** decides which class is active in battle. Lio carries the weapons 
 | **Breaker** *(heavy hitter)* | Two-handed axe or maul | STR / CON | **Cleave and area**: huge swings that hit whole crowds; stronger when hurt | Frost | **Orcs** | Beastkin (bear-folk) | Thorga |
 | **Assassin** | Twin daggers | DEX / INT | **Attack speed and damage**: fast hits, crits, bleeds, executes | Wild | **Beastkin** (fox- and wolf-folk) | Elves | Chief Ashfang |
 | **Archer** | Bow | DEX / WIS | **Projectile effects and poison**: pierce, fan, ricochet, split; Venom | Star | **Elves** | Humans (Aurel longbows) | Captain Rusk, then Ithiel |
-| **Mage** | Staff | WIS / CHA | **Area spells and healing**: novas, pulses, waves; healing rain and song | Tide (+ Frost) | **Merfolk** | Orcs (frost shamans) | Teacher Maris and Coralie |
+| **Mage** | Staff | WIS / CHA | **Area spells and healing**: arcane bolts, chain and falling lightning, a pulling orb; healing song | Arcane (its own) | **Merfolk** | Orcs (storm shamans) | Teacher Maris and Coralie |
 | **Artificer** | Crossbow + contraptions | INT / DEX | **Burning and minions**: bombs, mines and Burn; a turret and a golem fight with Lio | Ember | **Dwarves** | Merfolk (sea-glass and brass) | Kara |
 
 Each race is the **major** race of one class and the **minor** race of another, so every race matters to exactly two classes.
@@ -231,7 +231,7 @@ Each class changes Lio's battle stance and attack animation, and his overworld s
 | Breaker | Two-handed overhead swings, ground cracks with frost, the frost whirlwind, a rift of ice spikes |
 | Assassin | Low stance, dashes through enemies, orange bleed slashes; red flames when the rush is on |
 | Archer | Stands back, fires silver arrows, crits leave star sparkles; green venom clouds |
-| Mage | Staff raised, spears of water leaping between enemies, ice comets falling out of the sky and shattering, whirlpools, a breaking wave |
+| Mage | Staff raised, violet bolts and sparks, lightning leaping between enemies, bolts falling out of the sky onto rune rings, a crackling orb dragging them in, a black sky full of lightning |
 | Artificer | Crossbow bolts, a turret beside him, ember bombs, brass mines blinking on the ground, burning ground |
 
 ---
@@ -314,7 +314,7 @@ The Capstone choice means even the same two classes can play differently on anot
 | **Breaker** (cleave, area) | Glacier Cleave · Frost Quake (Frost, Chill) · Blizzard (spin) | *Sweeping Blows* (basic attacks hit all round), *Not Today* (survive a lethal hit once per battle), *Eye of the Storm* (Blizzard pulls enemies in) | **Unstoppable**: hits deal 80% more damage, stun and splash; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
 | **Assassin** (speed, damage) | Fox Step (dash through) · Thousand Cuts · Red Fox (+40% attack speed) | *Frenzy* (hits stack attack speed), *Scent of Blood* (+Rend damage), *Pack Instinct* (+attack speed per pet) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
 | **Archer** (projectiles, poison) | Pinning Shot (Venom) · Split Arrow · Venom Bloom (venom cloud) | *Ricochet* (arrows bounce), *Split Shaft* (arrows split), *Silver Fletching* (crits Mark) | **Blightbow**: every arrow applies Venom; Venom stacks to 12 | **Windrunner**: +50% attack speed, arrows chain; −20% crit damage |
-| **Mage** (projectiles, area) | Riptide Lance (chains, Soaks) · Frost Comet (falls from the sky, Freeze) · Maelstrom (pulls in, collapses) | *Undertow* (+damage to Soaked), *Spring Tide* (overhealing becomes a barrier), *Healing Current* (spells heal per enemy hit) | **Tidecaller**: Light Arts deal 100% more damage; combo hits 1–2 deal none, finishers give 2 Swell | **Tidemother**: spell hits heal Lio and pets; overhealing bursts as Tide damage |
+| **Mage** (projectiles, area) | Chain Lightning (leaps, Static) · Thunderfall (falls from the sky, stuns) · Ball Lightning (pulls in, zaps, bursts) | *Conductor* (+damage to enemies with Static), *Overflow* (overhealing becomes a barrier), *Life Spark* (spells heal per enemy hit) | **Stormcaller**: Light Arts deal 100% more damage; combo hits 1–2 deal none, finishers give 2 Arcana | **Wellspring**: spell hits heal Lio and pets; overhealing bursts as Arcane damage |
 | **Artificer** (burning, minions) | Bouncing Bomb (Burn, burning ground) · Ballista Turret · Chain Mines (a minefield) | *Riveted* (constructs +HP), *Firebrand Crew* (constructs' hits Burn), *Wildfire* (Burn spreads on death) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: every hit Burns, +60% Burn damage, forging costs halved |
 
 ---
@@ -329,7 +329,7 @@ Each class gets an **affinity bonus** from its two races. It scales with that ra
 | **Breaker** | Orcs: +30% two-handed damage, +10% life steal below 50% HP | Beastkin: +15% max HP | **Avalanche**: a rift of ice spikes tears 5 tiles ahead, Freezing everything on the line. *Taught by Thorga.* |
 | **Assassin** | Beastkin: +15% Dodge, +30% Rend damage | Elves: +10% crit chance | **Pack Hunt**: three spirit foxes dash through, executing enemies under 15% HP. *Taught by Ashfang.* |
 | **Archer** | Elves: +15% crit chance, +40% crit damage | Humans: +10% attack speed | **Starfall**: a rain of silver arrows; every crit spawns another arrow. *Taught by Ithiel.* |
-| **Mage** | Merfolk: +25% skill damage, −15% cooldowns | Orcs: +20% Frost damage | **Great Wave**: a breaking wave rolls across the whole field, Soaking it; always double-casts. *Taught by Teacher Maris.* |
+| **Mage** | Merfolk: +25% skill damage, −15% cooldowns | Orcs: +20% Arcane damage | **Tempest**: the sky goes black and lightning hammers the whole field, a bolt on every enemy (3 Static, stunned); always double-casts. *Taught by Teacher Maris.* |
 | **Artificer** | Dwarves: +30% construct damage, +1 construct limit | Merfolk: −15% construct cooldowns | **Forge Titan**: summons a small Forge Warden for 15 s. *Taught by Kara.* |
 
 **Affinity Arts** are learned through a short mentor quest when the major race reaches **Trusted (60)**. They're the strongest Art each class gets.
@@ -343,7 +343,7 @@ Races join at different points in the story, so each class has a different rhyth
 | Breaker | Beastkin (Arc 2) | Orcs, Arc 4 |
 | Assassin | Beastkin (Arc 2) | Elves join late as a bonus |
 | Archer | Humans from Arc 1 | **Late bloomer:** Elves in Arc 8, then Starfall |
-| Mage | Merfolk (Arc 3) | Orcs (Arc 4) add Frost |
+| Mage | Merfolk (Arc 3) | Orcs (Arc 4): their storm shamans add Arcane damage |
 | Artificer | Merfolk (Arc 3) | Dwarves, Arc 5 |
 
 Race gear naturally fits the classes too: Elf gear (+crit, +attack speed) for Archers, Orc gear (+Attack, low-HP life steal) for Breakers, Merfolk gear (+skill damage, −cooldowns) for Mages, and so on. Concord and Discord rules still apply (see [`races-gear-trust.md`](races-gear-trust.md)).
@@ -368,7 +368,7 @@ When **both** paths reach Capstone, Lio earns a **title** with an always-on bonu
 | Assassin + Archer | **Stalker** | Marks also apply Rend; Hunt reactions +50% |
 | Assassin + Mage | **Spellblade** | Light Arts deal +5% per Rend stack on the target |
 | Assassin + Artificer | **Saboteur** | Every dodge drops a Bouncing Bomb |
-| Archer + Mage | **Starweaver** | Arrows apply Soak; Tide spells apply Mark |
+| Archer + Mage | **Starweaver** | Arrows apply Static; Arcane spells apply Mark |
 | Archer + Artificer | **Bolt Marshal** | Constructs use your crit chance and crit damage |
 | Mage + Artificer | **Runesmith** | Constructs cast your last Light Art at 30% damage |
 
@@ -417,6 +417,10 @@ What each Art looks like on screen (the hero's cast, the swings, novas, auras an
 | **Ember** | Dwarves | Ember red | **Burn**: stacks to 10 |
 | **Star** | Elves | Silver | **Mark**: next crit +100% crit damage |
 
+**Arcane** is the Mage's own element: it belongs to no Beacon and no race (Tide stays the Merfolk's). Violet; its
+ailment is **Static**: stacks to 5 and fades 5 s after the last stack; at 5 the enemy is **Charged**, and the next
+Static hit **Overloads** it (the Mage's reaction, below). Element damage and Element Glass stay the six of the Beacons.
+
 **Venom** is the one ailment with no element. The Archer brings it (Pinning Shot, Venom Bloom, *Tipped Arrows*, *Blightbow*), and a few items do. It is poison green on the enemy (bubbles and drips).
 
 | Ailment | Color | Effect |
@@ -427,19 +431,21 @@ What each Art looks like on screen (the hero's cast, the swings, novas, auras an
 | Reaction | Trigger | Effect |
 |---|---|---|
 | **Crack** | Ember hits a Frozen enemy | +150% hit damage, consumes Freeze |
-| **Icebreak** | Tide hits a Frozen enemy | +120% hit damage, ice shards hit everything within 1 tile for 50%, consumes Freeze (the Mage's own: Soak, Floe, then break the ice) |
+| **Icebreak** | Tide hits a Frozen enemy | +120% hit damage, ice shards hit everything within 1 tile for 50%, consumes Freeze |
+| **Overload** | A Static hit on a Charged enemy (5 Static) | +120% hit damage, lightning arcs to every enemy within 2 tiles for 50%, stun 0.5 s, Static back to 0 (the Mage's own) |
 | **Judgement** | A Knight finisher or Dawn Burst hits a Dazzled enemy | A pillar of light: +80% damage, stun 1 s, consumes Dazzle |
 | **Crash** | A Breaker knockback drives an enemy into another enemy or a wall | Both take 60% of the hit again and are stunned 0.5 s |
 | **Bloodlet** | An Assassin finisher or Pounce hits an enemy with 5 Rend | All its Rend bursts at once, +50% |
 | **Starburst** | Starshot or Comet Draw hits a Marked enemy | +60% damage, consumes Mark; 3 starlight shards split off (60% each) |
 | **Overheat** | An Artificer finisher or Firebrand Bolt hits an enemy with 8+ Burn | It explodes (200% within 1.5 tiles); half its Burn jumps to everything caught |
 | **Floe** | Frost hits a Soaked enemy | Freezes at 2 Chill stacks instead of 5 |
+| **Conduct** | Arcane hits a Soaked enemy | Lightning runs through the water: every Soaked enemy within 3 tiles takes 40% of the hit and 1 Static |
 | **Steam** | Ember + Soak | Area cloud that Dazzles |
 | **Hunt** | Wild hits a Marked enemy | Rend can crit |
 | **Prism** | 3+ elements on one enemy within 5 s | +25% damage taken for 5 s |
 | **Blight** | Ember hits an enemy with 5+ Venom | The venom catches fire: all its remaining damage at once, to that enemy and every enemy within 1 tile |
 
-Each class has one reaction of its own (Judgement, Crash, Bloodlet, Starburst, Icebreak, Overheat: [`class-paths.md`](class-paths.md)), set up by its combo, charge and Step. Dual-class builds are how most players reach the cross-element ones: a Mage/Artificer gets Floe and Crack; an Assassin/Archer gets Hunt; an Archer/Artificer gets Blight.
+Each class has one reaction of its own (Judgement, Crash, Bloodlet, Starburst, Overload, Overheat: [`class-paths.md`](class-paths.md)), set up by its combo, charge and Step. Dual-class builds are how most players reach the cross-element ones: a Breaker/Artificer gets Crack; an Assassin/Archer gets Hunt; an Archer/Artificer gets Blight. Soak and Tide come from Merfolk gear and Element Glass: a Mage carrying them gets Conduct, a Breaker gets Floe and Icebreak.
 
 **Boss weaknesses:** each boss shows one weak (+30%) and one resisted (−30%) element. The weakness is always one the player can already use.
 
@@ -486,12 +492,12 @@ Named items with a fixed, build-changing effect (e.g. *Ithiel's Quill-Bow*: Veno
 
 | Save | First path → Second path | Capstones | Title | Plays like |
 |---|---|---|---|---|
-| **The Paladin** | Knight → Mage | Bulwark + Tidemother | Paladin | Taunts everything, then out-heals it: every spell that lands heals him. Safe, good first run. |
+| **The Paladin** | Knight → Mage | Bulwark + Wellspring | Paladin | Taunts everything, then out-heals it: every spell that lands heals him. Safe, good first run. |
 | **The Stalker** | Assassin → Archer | Hunter + Blightbow | Stalker | Bleeds, venom and Marks; enemies melt. Fragile until the elves join. |
 | **The Juggernaut** | Breaker → Knight | Unstoppable + Bulwark | Juggernaut | Aldric's build: slow, unkillable, giant hits. |
-| **The Runesmith** | Artificer → Mage | Siegewright + Tidecaller | Runesmith | A small army of constructs casting spells. Lio barely swings. |
+| **The Runesmith** | Artificer → Mage | Siegewright + Stormcaller | Runesmith | A small army of constructs casting spells. Lio barely swings. |
 | **The Reaver** | Breaker → Assassin | Last Stand + Bladedancer | Reaver | Lives on low HP, dodges, counters. High risk. |
-| **The Starweaver** | Mage → Archer | Tidecaller + Windrunner | Starweaver | Chaining arrows and waves trading Soak and Mark; reaction engine. |
+| **The Starweaver** | Mage → Archer | Stormcaller + Windrunner | Starweaver | Chaining arrows and lightning trading Static and Mark; reaction engine. |
 
 **Balance targets**
 - Every **single class** must be able to finish the story on its own (the second path only opens in Arc 4).

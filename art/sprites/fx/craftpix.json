@@ -49,6 +49,210 @@
    "cues": {},
    "place": "ground",
    "desc": "Venom Bloom contagion: a ring of venom gas bursting out of the fallen enemy (CraftPix explosion pack)."
+  },
+  "cp-arcane-orb": {
+   "name": "cp-arcane-orb",
+   "frame": [
+    45,
+    37
+   ],
+   "anchor": [
+    26,
+    38
+   ],
+   "frames": 2,
+   "fps": 6,
+   "loop": true,
+   "duration": 0.3333333333333333,
+   "dirs": null,
+   "cols": 2,
+   "rows_per_dir": 1,
+   "sheets": {
+    "front": "craftpix/cp-arcane-orb-front.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "desc": "Ball Lightning: a violet orb with rings round it, held over the floor (anchor on the floor under it); loops"
+  },
+  "cp-arcane-burst": {
+   "name": "cp-arcane-burst",
+   "frame": [
+    88,
+    87
+   ],
+   "anchor": [
+    46,
+    49
+   ],
+   "frames": 7,
+   "fps": 16,
+   "loop": false,
+   "duration": 0.4375,
+   "dirs": null,
+   "cols": 7,
+   "rows_per_dir": 1,
+   "sheets": {
+    "front": "craftpix/cp-arcane-burst-front.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "desc": "Overload, and Ball Lightning collapsing: the orb swells and bursts into shards"
+  },
+  "cp-rune-burst": {
+   "name": "cp-rune-burst",
+   "frame": [
+    97,
+    51
+   ],
+   "anchor": [
+    46,
+    32
+   ],
+   "frames": 10,
+   "fps": 18,
+   "loop": false,
+   "duration": 0.5555555555555556,
+   "dirs": null,
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "front": "craftpix/cp-rune-burst-front.png"
+   },
+   "light_scale": 1,
+   "cues": {
+    "hit": 0.17
+   },
+   "place": "ground",
+   "desc": "Rune Burst (the combo finisher): a dome of arcane light bursts out of the floor under the target"
+  },
+  "cp-thunder": {
+   "name": "cp-thunder",
+   "frame": [
+    22,
+    101
+   ],
+   "anchor": [
+    11,
+    94
+   ],
+   "frames": 12,
+   "fps": 18,
+   "loop": false,
+   "duration": 0.6666666666666666,
+   "dirs": null,
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "front": "craftpix/cp-thunder-front.png"
+   },
+   "light_scale": 1,
+   "cues": {
+    "hit": 0.1111111111111111
+   },
+   "place": "ground",
+   "desc": "Thunderfall and Tempest: a bolt slams down onto the floor (strikes on frame 3), holds, thins away; anchor on the floor where it lands"
+  },
+  "cp-rune-ring": {
+   "name": "cp-rune-ring",
+   "frame": [
+    72,
+    40
+   ],
+   "anchor": [
+    36,
+    20
+   ],
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "front": "craftpix/cp-rune-ring-front.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "desc": "Thunderfall's mark: a spiked rune ring turning on the floor where the bolt will fall; loops"
+  },
+  "cp-rune-ring-small": {
+   "name": "cp-rune-ring-small",
+   "frame": [
+    36,
+    20
+   ],
+   "anchor": [
+    18,
+    10
+   ],
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "front": "craftpix/cp-rune-ring-small-front.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "desc": "Blink's rune: the ring at half size, left where he stood; loops"
+  },
+  "cp-blink": {
+   "name": "cp-blink",
+   "frame": [
+    35,
+    29
+   ],
+   "anchor": [
+    18,
+    22
+   ],
+   "frames": 8,
+   "fps": 18,
+   "loop": false,
+   "duration": 0.4444444444444444,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "front": "craftpix/cp-blink-front.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "desc": "Blink (the Mage's Step), where he leaves and where he lands: a puff of arcane light"
+  },
+  "cp-arcane-pop": {
+   "name": "cp-arcane-pop",
+   "frame": [
+    22,
+    26
+   ],
+   "anchor": [
+    11,
+    13
+   ],
+   "frames": 4,
+   "fps": 16,
+   "loop": false,
+   "duration": 0.25,
+   "dirs": null,
+   "cols": 4,
+   "rows_per_dir": 1,
+   "sheets": {
+    "front": "craftpix/cp-arcane-pop-front.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "desc": "An Arcane shot landing: a small orb of light pops into a ring and sparks"
   }
  }
 }

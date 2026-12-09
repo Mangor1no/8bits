@@ -182,6 +182,9 @@ want the Archer to move even less, it becomes a **Sidestep** (a short roll sidew
 
 ### Mage: weaves the tide, no change in spirit
 
+> *Superseded (2026-12-09): the Mage is now Arcane and lightning, not water and frost. Its current kit is in
+> [`class-paths.md`](class-paths.md#mage); this section is kept as the record of how the water kit was shaped.*
+
 **Option A: Tide weave** *(recommended)*. v1 already had no dashes. Add the shared tools:
 - **Tap:** Light bolt, Spray, **Breaking Spout**.
 - **Pause branch:** **Undertow**: a whirlpool under the target that pulls enemies within 1.5 tiles
@@ -343,6 +346,9 @@ Each Art: **the fantasy**, what you see in three beats, the **twist**, and the *
 | **Affinity: Starfall** (Ithiel) | **Art moment.** He fires one arrow **straight up out of the screen**. Ithiel's spirit draws beside him. A second of silence, the sky darkens; **a silver comet falls on every enemy on screen**, Marked ones first and hardest. | Every crit spawns another comet. | Two waves of comets. |
 
 ### Mage: the tide comes in
+
+> *Superseded (2026-12-09): the Mage is now Arcane and lightning, not water and frost. Its current kit is in
+> [`class-paths.md`](class-paths.md#mage); this section is kept as the record of how the water kit was shaped.*
 
 His Arts already have wind-ups and aftermaths. The rework links them, so the order you cast them
 in matters.

@@ -411,7 +411,7 @@
      "y": 59,
      "dx": 0,
      "dy": 1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "left": {
      "frame": 4,
@@ -419,7 +419,7 @@
      "y": 36,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "right": {
      "frame": 4,
@@ -427,7 +427,7 @@
      "y": 36,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up": {
      "frame": 4,
@@ -435,7 +435,7 @@
      "y": 9,
      "dx": 0,
      "dy": -1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 4,
@@ -443,7 +443,7 @@
      "y": 36,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-right": {
      "frame": 4,
@@ -451,7 +451,7 @@
      "y": 36,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-left": {
      "frame": 4,
@@ -459,7 +459,7 @@
      "y": 36,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 4,
@@ -467,7 +467,7 @@
      "y": 36,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     }
    },
    "run_attack": {
@@ -477,7 +477,7 @@
      "y": 58,
      "dx": 0,
      "dy": 1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "left": {
      "frame": 4,
@@ -485,7 +485,7 @@
      "y": 34,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "right": {
      "frame": 4,
@@ -493,7 +493,7 @@
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up": {
      "frame": 4,
@@ -501,7 +501,7 @@
      "y": 8,
      "dx": 0,
      "dy": -1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 4,
@@ -509,7 +509,7 @@
      "y": 34,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-right": {
      "frame": 4,
@@ -517,7 +517,7 @@
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-left": {
      "frame": 4,
@@ -525,7 +525,7 @@
      "y": 34,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 4,
@@ -533,7 +533,7 @@
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     }
    }
   },
@@ -545,7 +545,7 @@
      "y": 60,
      "dx": 0,
      "dy": 1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "left": {
      "frame": 4,
@@ -553,7 +553,7 @@
      "y": 36,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "right": {
      "frame": 4,
@@ -561,7 +561,7 @@
      "y": 36,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up": {
      "frame": 4,
@@ -569,7 +569,7 @@
      "y": 8,
      "dx": 0,
      "dy": -1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 4,
@@ -577,7 +577,7 @@
      "y": 36,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-right": {
      "frame": 4,
@@ -585,7 +585,7 @@
      "y": 36,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-left": {
      "frame": 4,
@@ -593,7 +593,7 @@
      "y": 36,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 4,
@@ -601,7 +601,7 @@
      "y": 36,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     }
    },
    "run_attack": {
@@ -611,7 +611,7 @@
      "y": 59,
      "dx": 0,
      "dy": 1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "left": {
      "frame": 4,
@@ -619,7 +619,7 @@
      "y": 34,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "right": {
      "frame": 4,
@@ -627,7 +627,7 @@
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up": {
      "frame": 4,
@@ -635,7 +635,7 @@
      "y": 7,
      "dx": 0,
      "dy": -1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 4,
@@ -643,7 +643,7 @@
      "y": 34,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-right": {
      "frame": 4,
@@ -651,7 +651,7 @@
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-left": {
      "frame": 4,
@@ -659,7 +659,7 @@
      "y": 34,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 4,
@@ -667,7 +667,7 @@
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     }
    }
   },
@@ -679,7 +679,7 @@
      "y": 60,
      "dx": 0,
      "dy": 1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "left": {
      "frame": 4,
@@ -687,7 +687,7 @@
      "y": 36,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "right": {
      "frame": 4,
@@ -695,7 +695,7 @@
      "y": 36,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up": {
      "frame": 4,
@@ -703,7 +703,7 @@
      "y": 8,
      "dx": 0,
      "dy": -1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 4,
@@ -711,7 +711,7 @@
      "y": 36,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-right": {
      "frame": 4,
@@ -719,7 +719,7 @@
      "y": 36,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-left": {
      "frame": 4,
@@ -727,7 +727,7 @@
      "y": 36,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 4,
@@ -735,7 +735,7 @@
      "y": 36,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     }
    },
    "run_attack": {
@@ -745,7 +745,7 @@
      "y": 59,
      "dx": 0,
      "dy": 1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "left": {
      "frame": 4,
@@ -753,7 +753,7 @@
      "y": 34,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "right": {
      "frame": 4,
@@ -761,7 +761,7 @@
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up": {
      "frame": 4,
@@ -769,7 +769,7 @@
      "y": 7,
      "dx": 0,
      "dy": -1,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 4,
@@ -777,7 +777,7 @@
      "y": 34,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "down-right": {
      "frame": 4,
@@ -785,7 +785,7 @@
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-left": {
      "frame": 4,
@@ -793,7 +793,7 @@
      "y": 34,
      "dx": -1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 4,
@@ -801,7 +801,7 @@
      "y": 34,
      "dx": 1,
      "dy": 0,
-     "shot": "light-bolt"
+     "shot": "arcane-bolt"
     }
    }
   },

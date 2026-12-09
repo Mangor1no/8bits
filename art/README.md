@@ -30,7 +30,7 @@ The Arts' effects, the class reactions and the hits are drawn by code with
 [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, vendored in [`src/pixelfx/`](src/pixelfx/README.md)),
 to the bar of the PixelHit *Pixel Effects Pack*: big, lit, dense effects with an additive light layer.
 Our own effects are `src/pixelfx/src/fx/8bits/*.js`: most wrap a library effect in the class's
-element colours (`_wrap.js`, `_pal.js`); Frost Comet's landing, the snow and wave fronts, the fox
+element colours (`_wrap.js`, `_pal.js`); the frost areas, the snow front, the fox
 dash and the bell ring are drawn for the game's top-down camera (areas on the floor, not lines).
 `python3 build.py vfx` (needs Node 18+) exports them to `sprites/fx/vfx/` (see
 [sprites/README.md](sprites/README.md#fxvfx-effects-drawn-with-pixelfx)).
@@ -44,6 +44,14 @@ and unzip each into the git-ignored `vendor/craftpix/<pack>/` (`ruined-temple/`,
 then bakes only finished game art from them: `sprites/arena/`, `sprites/enemies/` and `sprites/fx/craftpix/`
 ([src/builders/craftpix_assets.py](src/builders/craftpix_assets.py)). Without the packs that part is skipped and the
 committed sheets stay as they are.
+
+The **Mage's Arcane effects** come from two of those freebies, recoloured to the violet Arcane ramp and given our
+outline (`_mage_fx` in the same builder): the *Explosions* pack's blue orb (Ball Lightning, and its burst for
+Overload), its dome burst (Rune Burst) and its lightning (Thunderfall, Tempest), and the *Pixel Magic Sprite Effects*
+pack (`vendor/craftpix/magic-effects/`) rune ring (Thunderfall's mark, Blink's rune), puff (Blink) and pop (the
+shots' hits). They go to `sprites/fx/craftpix/cp-*.png` and `craftpix.json`, which the page plays like pixelfx's.
+The Mage's shots (arcane bolt, spark, Lightning Lance) are drawn in `src/effects/projectiles.py`; the lightning
+between enemies and the staff's charge glow are drawn by the game.
 
 ## Bosses
 
@@ -73,24 +81,20 @@ that wrap round the hero are exported with `--game-pack` around his sprite and k
 the `-back` and `-front` sheets. An effect in parts is `<name>-start`, `<name>-loop` and
 `<name>-end`, played one after the other; the sheet's frames and segments come from them. The
 build only places them (`src/lib/pixellab.py`): it turns a projectile to its 16 directions, puts
-each frame's anchor on the cell's, and lays out the Great Wave's row of five. It draws nothing.
+each frame's anchor on the cell's. It draws nothing.
 
 | Export | Becomes |
 |---|---|
-| `riptide-lance`, `riptide-hit` | `fx/projectiles/riptide-lance.png`, `fx/impacts/riptide-hit.png` |
-| `frost-comet`, `comet-burst`, `comet-mark` | `fx/projectiles/frost-comet.png`, `fx/impacts/comet-burst.png`, `fx/arts/comet-mark.png` |
-| `great-wave-<front\|side\|back>-<start\|loop>` | `fx/arts/great-wave.png` (down, right/left, up) |
+| `comet-burst` | `fx/impacts/comet-burst.png` (the Archer's Comet Draw) |
 | `shield-charge-right/`; `-down/`, `-up/` | `fx/arts/shield-charge-back.png`, `-front.png`. Down and up are the side view turned a quarter turn about his body (the part can't be aimed) |
 | `dawn-shield` | `fx/projectiles/dawn-shield.png` (looks the same every way: centred, not turned to a head) |
 | `hallowed-ground-<start\|loop\|end>/` | `fx/arts/hallowed-ground-back.png`, `-front.png` |
 | `wickhaven-stand-<start\|loop\|end>/` | `fx/arts/wickhaven-stand-back.png`, `-front.png` |
-| `arrow`, `volley-arrow`, `venom-arrow`, `flare-arrow`, `piercing-shot`, `starfall-arrow`, `bolt`, `ballista-bolt`, `light-bolt`, `shadow-bolt`, `flare-bolt`, `spirit-fox` | `fx/projectiles/<name>.png`, drawn pointing right and turned to 16 directions |
+| `arrow`, `volley-arrow`, `venom-arrow`, `flare-arrow`, `piercing-shot`, `starfall-arrow`, `bolt`, `ballista-bolt`, `shadow-bolt`, `flare-bolt`, `spirit-fox` | `fx/projectiles/<name>.png`, drawn pointing right and turned to 16 directions |
 | `clockwork-mine`, `bellows-bomb` | `fx/projectiles/<name>.png` (tossed in an arc: centred, not turned) |
 | `cleave-<right\|down\|up>/`, `flare-slash-…/`, `dawnbreaker-cut-…/` | `fx/arts/<name>-back.png`, `-front.png`; made round his attack facing right, down and up turned a quarter turn |
 | `ground-slam/`, `whirlwind/`, `blood-rush-<start\|loop>/`, `beacon-<start\|loop>/` | `fx/arts/<name>-back.png`, `-front.png` |
-| `spray-drop`, `deep-lance` | `fx/projectiles/<name>.png`: the Mage's combo hit 2 and full charge, turned to 16 directions |
-| `breaking-spout`, `icebreak`, `tide-step` | `fx/impacts/<name>.png`: the Mage's finisher geyser, the Icebreak reaction (also Deep Lance's hit), the Tide Step burst |
-| `tide-puddle`, `deep-charge` | `fx/arts/<name>.png`: the puddle Tide Step leaves, the glow on the staff head while the attack is held |
+| `icebreak` | `fx/impacts/icebreak.png`: ice shattering (the Breaker's pillars and statues) |
 | `dawn-thrust`, `starshot`, `comet-draw`, `firebrand-bolt` | `fx/projectiles/<name>.png`: the Knight's and Archer's and Artificer's full charges, the Archer's finisher, turned to 16 directions |
 | `shield-bash`, `judgement`, `parry`, `avalanche-drop`, `glacier-breaker`, `crash`, `step-dust`, `fang-cross`, `shadow-step`, `bloodlet`, `starburst`, `smoke-hop`, `overheat` | `fx/impacts/<name>.png`: the other five classes' finishers, full charges, Steps, Perfect Steps and reactions (`moves` in `fx/arts.json` says which is which) |
 | `fire-line` | `fx/arts/fire-line.png`: the burning strip Firebrand Bolt leaves on the ground (a loop) |
@@ -100,7 +104,7 @@ each frame's anchor on the cell's, and lays out the Great Wave's row of five. It
 | `ice-pillar` | `fx/arts/ice-pillar.png`: Glacier Cleave's pillar rising out of the ground (hold the last frame) |
 | `avalanche-front` | `fx/arts/avalanche-front.png`: a loop of rolling snow; Avalanche tiles copies every ~40 px into a front that sweeps the screen |
 | `venom-flower` | `fx/arts/venom-flower.png`: Venom Bloom's flower, a loop on the ground |
-| `starfall-zone`, `venom-cloud-<start\|loop\|end>`, `mine-armed-<start\|loop>`, `maelstrom-<start\|loop\|end>`, `rend-flurry` | `fx/arts/<name>.png` |
+| `starfall-zone`, `venom-cloud-<start\|loop\|end>`, `mine-armed-<start\|loop>`, `rend-flurry` | `fx/arts/<name>.png` |
 | `arrow-hit`, `arrow-stuck`, `bolt-hit`, `light-hit`, `shadow-hit`, `flare-hit`, `pierce-hit`, `venom-hit`, `starfall-hit`, `ballista-hit`, `bomb-blast`, `mine-blast`, `slash-hit`, `smash-hit`, `fox-hit` | `fx/impacts/<name>.png` |
 
 To use a PixelLab export for another sheet, drop it in `src/pixellab/` under the sheet's name and

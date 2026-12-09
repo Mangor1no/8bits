@@ -254,11 +254,45 @@ def _hash(a, b, c=0):
     return ((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) % 1000 / 1000
 
 
-# --- Riptide Lance (Mage I): a spear of sea water, two currents twisting round it ---------
+# --- the Mage's Arcane shots ------------------------------------------------------------
+ARC = ('#FFFFFF', '#ECC8FF', '#C684FF', '#9A48EC', '#6B2CC0')
+ARC_INK = '#2B1252'
+
+
+def draw_arcane_bolt(f, o, u, i):
+    """A violet orb with a white heart, a short tail of motes behind it; it pulses (4 frames)."""
+    trail(f, at(o, u, -3), u, 7 + (i % 2), (ARC[2], ARC[3], ARC[4]), width=1, frame=i, gap=3, alpha=(200, 50))
+    orb(f, o, 3 + (1 if i % 4 == 1 else 0), ARC, ARC_INK)
+
+
+def draw_arcane_spark(f, o, u, i):
+    """A small spinning four-point star of arcane light (Spark Fan)."""
+    cells = star({}, o, 2 + i % 2, ARC[2], ARC[0])
+    f.piece(cells, ARC_INK)
+    trail(f, at(o, u, -3), u, 5, (ARC[2], ARC[4]), frame=i, gap=2, alpha=(180, 40))
+
+
+def draw_lightning_lance(f, o, u, i):
+    """A jagged spear of lightning, re-struck every frame: white core, violet edge, dark ink."""
+    pts = [o]
+    for k in range(1, 7):
+        side = (_hash(k, i, 7) - 0.5) * 5 if k < 6 else 0
+        pts.append(at(o, u, -4 * k, side))
+    core, edge = {}, {}
+    for a, b in zip(pts, pts[1:]):
+        line(core, a, b, ARC[0])
+        for d in (-1, 1):
+            line(edge, at(a, u, 0, d), at(b, u, 0, d), ARC[2])
+    f.piece({**{q: c for q, c in edge.items() if q not in core}, **core}, ARC_INK)
+    f.glow(sparkle({}, o, 2, ARC[0], ARC[1]))
+
+
+def draw_arcane_hit(f, o, i):
+    """An Arcane shot landing (for the previews; the game plays CraftPix's cp-arcane-pop)."""
+    burst(f, o, i, 6, ARC, rays=6, reach=8, core=3, ring_at=6)
 
 
 # --- Dawn Shield (Knight II): a spinning shield of light ------------------------------
-COMET_DEG = 66.0                                        # it comes down steeply from up and to the left
 
 
 # --- Clockwork Mines (Artificer III): a mine tossed in a lob, tumbling ----------------------
@@ -311,7 +345,6 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('venom-hit', 'pixellab', 8, size=40, fps=16),
     Impact('arrow-stuck', 'pixellab', 8, fps=10),
     Impact('starfall-hit', 'pixellab', 8, size=40, fps=16),
-    Impact('riptide-hit', 'pixellab', 10, size=80, fps=16),
     Impact('bomb-blast', 'pixellab', 10, size=48, fps=12),
     Impact('comet-burst', 'pixellab', 14, size=96),
     Impact('ballista-hit', 'pixellab', 8, size=40, fps=16),
@@ -319,10 +352,8 @@ IMPACTS = {imp.name: imp for imp in [
     Impact('slash-hit', 'pixellab', 7, fps=16),
     Impact('smash-hit', 'pixellab', 8, size=40, fps=16),
     Impact('fox-hit', 'pixellab', 8, size=40, fps=16),
-    # the Mage's combo, charge and Step (combat.md: combo, charge and Step)
-    Impact('breaking-spout', 'pixellab', 12, size=176, fps=20),
+    Impact('arcane-hit', draw_arcane_hit, 6, size=32, fps=16),       # the Mage's shots (the game: cp-arcane-pop)
     Impact('icebreak', 'pixellab', 12, size=112, fps=20),
-    Impact('tide-step', 'pixellab', 8, size=112, fps=20),
     # the other five classes' basics (class-paths.md: Basics); placed with their anchor on the cell centre
     Impact('shield-bash', 'pixellab', 8, size=80, fps=16),        # Knight finisher, on the target
     Impact('judgement', 'pixellab', 10, size=216, fps=18),        # Knight reaction: its anchor on the target's feet
@@ -344,8 +375,13 @@ PROJECTILES = [
                impact='arrow-hit'),
     Projectile('bolt', 'Crossbow bolt', 'Artificer: basic attack (crossbow)', 'pixellab', 2, lead=6,
                speed=14, impact='bolt-hit'),
-    Projectile('light-bolt', 'Light bolt', 'Mage: basic attack (staff)', 'pixellab', 8, lead=6,
-               speed=9, impact='light-hit'),
+    Projectile('arcane-bolt', 'Arcane bolt', 'Mage: combo hit 1 and half charge (staff)', draw_arcane_bolt, 4,
+               lead=6, speed=10, impact='arcane-hit'),
+    Projectile('arcane-spark', 'Spark Fan', 'Mage: combo hit 2 (staff)', draw_arcane_spark, 2, lead=4, speed=12,
+               impact='arcane-hit', notes='three in a 30 degree fan from the staff, 4 tiles; 1 Static each'),
+    Projectile('lightning-lance', 'Lightning Lance', 'Mage: full charge (staff)', draw_lightning_lance, 4,
+               size=48, lead=14, speed=18, impact='arcane-hit', pierce=True,
+               notes='a spear of lightning from the staff along 12 tiles, through everything; 2 Static on each'),
     Projectile('shadow-bolt', 'Shadow bolt', 'Shadows: the Shooter archetype', 'pixellab', 8, lead=4,
                speed=4.5, impact='shadow-hit', notes='slower than Lio runs, so it can be walked out of'),
     Projectile('flare-arrow', 'Flare arrow', 'Story Art Flare Slash, with a bow', 'pixellab', 2,
@@ -362,22 +398,6 @@ PROJECTILES = [
     Projectile('starfall-arrow', 'Starfall arrow', 'Archer Affinity Art (Elves): Starfall Volley',
                'pixellab', 2, size=40, lead=8, dirs=1, fixed_dir=90.0, speed=14, impact='starfall-hit',
                notes='falls straight down from the sky; every crit spawns another'),
-    Projectile('riptide-lance', 'Riptide Lance', 'Mage Art I', 'pixellab', 8, size=128, lead=24, speed=12,
-               impact='riptide-hit', chain=3,
-               notes='Tide: Soaks what it hits, then leaps from that hit to the nearest enemy not yet hit '
-                     '(within 4 tiles), up to 3 enemies in all'),
-    Projectile('frost-comet', 'Frost Comet', 'Mage Art II', 'pixellab', 8, size=112, lead=30, dirs=1,
-               fixed_dir=COMET_DEG, speed=13, impact='comet-burst',
-               notes='falls out of the sky onto the target: it starts about 10 tiles up and comes down at '
-                     f'{COMET_DEG:.0f} degrees (down and to the right) while the comet-mark tightens on the ground; '
-                     'the comet-burst plays on the ground point and Freezes everything within 2 tiles'),
-    Projectile('spray-drop', 'Spray', 'Mage: combo hit 2 (staff)', 'pixellab', 4, size=32, lead=6, speed=11,
-               impact='riptide-hit',
-               notes='three in a 30 degree fan from the staff (its spawn point), 4 tiles; each Soaks'),
-    Projectile('deep-lance', 'Deep Lance', 'Mage: full charge (staff)', 'pixellab', 8, size=144, lead=44,
-               speed=16, impact='icebreak', pierce=True,
-               notes='a lance of sea-ice from the staff along 7 tiles, through everything; icebreak plays on '
-                     'each enemy it passes (2 Chill; a Soaked one Freezes at once)'),
     Projectile('dawn-thrust', 'Dawn Thrust', 'Knight: full charge (sword)', 'pixellab', 4, size=64, lead=30, fps=15,
                speed=14, impact='light-hit', pierce=True,
                notes='a spear of light out ahead of his lunge: it flies 2 tiles with him and is gone; Dazzles and '

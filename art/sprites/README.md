@@ -59,12 +59,11 @@ effect's frame size, anchor, rows, fps and segments.
 | Path | What |
 |---|---|
 | `arts/<name>-back.png`, `arts/<name>-front.png` | An effect round the hero, drawn under him (back) and over him (front), its anchor on his. **Swings** (`shield-charge`, `cleave`, `flare-slash`, `dawnbreaker-cut`): 192 × 160, one row per direction, played frame for frame with his attack (Shield Charge with his run attack, the game sliding him). **Avalanche Rift** (`avalanche-rift`): 224 × 224, one row per direction, from his frame index 4; the rift runs 5 tiles along his aim. **Round him** (`ground-slam`, `whirlwind`, `blood-rush`, `hallowed-ground`, `wickhaven-stand`, `beacon`): one row, starting on his frame index 4. |
-| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `venom-cloud` (on the ground where the Venom Arrow hit), `maelstrom` (the whirlpool on the ground where the Mage aims), `comet-mark` (the Frost Comet's shadow and closing ring, played once over its fall), `mine-armed` (a Clockwork Mine where it landed: start, then blinking till it goes off), `rend-flurry` (over the target), `great-wave` (a breaking wave the game moves across the field, rising over its start then looping; one row per direction: its foam crest and hollow coming at you, a row of its curl side-on, its swell going away). |
+| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `venom-cloud` (on the ground where the Venom Arrow hit), `mine-armed` (a Clockwork Mine where it landed: start, then blinking till it goes off), `rend-flurry` (over the target). The Mage's effects are CraftPix's, in `craftpix/` (`craftpix.json`). |
 | `arts/fox-step.png` | The Fox Step streak under him while he dashes: 16 directions × 4 frames, 96 × 96, centred on his anchor. |
 
 Some effects have **segments** (`start`, `loop`, `end`): play the start once, loop while the Art
-lasts, then the end. The Arts' projectiles (Dawn Shield, Riptide Lance, Frost Comet and its
-comet-burst, Piercing Shot, Volley, Venom Arrow, Starfall, Bellows Bomb, the Clockwork mine (and its mine-blast), the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
+lasts, then the end. The Arts' projectiles (Dawn Shield, Piercing Shot, Volley, Venom Arrow, Starfall, Bellows Bomb, the Clockwork mine (and its mine-blast), the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
 `fx/projectiles/` with the others.
 
 ### The class basics: combo, charge, Step
@@ -76,10 +75,10 @@ tint and damage-number size the game applies on a hit). Every stance has its set
 charge has a `kind`: `shot` (projectiles from the weapon's spawn point), `melee` (a reach and an arc;
 its impact plays on each enemy hit), `ground` (an impact on the ground under the target, or a set
 distance ahead) or `dash` (he moves along the aim and hits what he passes). The Mage's
-pieces: `projectiles/spray-drop.png`, `projectiles/deep-lance.png`, `impacts/breaking-spout.png`
-(anchor on the ground under the target), `impacts/icebreak.png`, `impacts/tide-step.png` (anchor on
-the ground where he stood or lands), `arts/tide-puddle.png` (a loop on the ground) and
-`arts/deep-charge.png` (a loop over his head while he charges). The other classes' are named in
+pieces: `projectiles/arcane-bolt.png`, `projectiles/arcane-spark.png`, `projectiles/lightning-lance.png`
+(drawn in code), and from `craftpix/`: `cp-rune-burst` (the finisher, on the ground under the target),
+`cp-blink` (where he Blinks from and to), `cp-rune-ring-small` (the rune he leaves), `cp-arcane-pop`
+(the shots' hits) and `cp-arcane-burst` (Overload); the staff's charge glow is drawn by the game. The other classes' are named in
 their `moves` (impacts placed with their anchor on the cell centre: on the target's body for hits,
 on the ground for `judgement`, `avalanche-drop`, `glacier-breaker` and `step-dust`), plus
 `arts/fire-line.png`. The preview page's Combat tab plays every class (pick it in Class).

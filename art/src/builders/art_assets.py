@@ -143,9 +143,7 @@ SHOW = {
     'fox-step': (40, 'slash-hit', None, 260), 'rend-flurry': (20, None, None, 90),
     'blood-rush': (24, None, None, 160), 'pack-hunt': (90, 'fox-hit', None, 330),
     'piercing-shot': (120, None, None, 420), 'volley': (120, None, None, 190), 'venom-arrow': (120, None, None, 240),
-    'starfall-volley': (110, None, None, 150), 'riptide-lance': (116, None, None, 360),
-    'frost-comet': (110, None, None, 520), 'maelstrom': (100, None, None, 90),
-    'great-wave': (110, 'riptide-hit', None, 480), 'bellows-bomb': (120, None, None, 400),
+    'starfall-volley': (110, None, None, 150), 'bellows-bomb': (120, None, None, 400),
     'ballista-turret': (130, None, None, 260), 'clockwork-mines': (110, None, None, 220),
     'forge-golem': (110, None, None, 450), 'flare-slash': (28, 'flare-hit', 4, 350),
     'dawnbreaker-cut': (30, 'flare-hit', 4, 820), 'beacon': (40, None, None, None),
@@ -298,11 +296,6 @@ def art_scene(a):
     if a.name == 'hallowed-ground':                      # it burns the dummy every 0.5 s
         for t in range(9, T - 4, 6):
             sc.hit(t, projectiles.IMPACTS['light-hit'], (dx - 2, top + 26), dmg)
-    if a.name == 'maelstrom':                            # the whirlpool on the dummy, grinding
-        e = arts.BY_NAME['maelstrom']
-        _effect_at(sc, e, _segments(e, 3), 4, dx, GROUND)
-        for t in range(8, T - 2, 5):
-            sc.hit(t, projectiles.IMPACTS['riptide-hit'], (dx, top + 32), dmg)
     if a.name == 'dawn-shield':                          # thrown from his shield arm, back to him
         pr = projectiles.BY_NAME['dawn-shield']
         y0 = top + 26
@@ -319,7 +312,7 @@ def art_scene(a):
             sc.hit(4 + k * 2, None, (dx, top + 28), dmg)
     # shots
     sp = spawn_points(w)['attack']['right'] if w and w.stance in (armory.BOW, armory.XBOW, armory.STAFF) else None
-    if a.name in ('piercing-shot', 'venom-arrow', 'bellows-bomb', 'volley', 'riptide-lance'):
+    if a.name in ('piercing-shot', 'venom-arrow', 'bellows-bomb', 'volley'):
         pr = projectiles.BY_NAME[a.projectiles[0]]
         x0, y0 = HX - AX + sp['x'], top + sp['y']         # from the weapon, like his shots
         angles = [-30, -15, 0, 15, 30] if a.name == 'volley' else [0]
@@ -327,22 +320,9 @@ def art_scene(a):
             th = _fly(sc, pr, sp['frame'], x0, y0, deg, (dx, y0), arc=pr.arc)
             if th is not None:
                 sc.hit(th, projectiles.IMPACTS[pr.impact], (dx - 4, y0), dmg)
-                if a.name == 'riptide-lance':            # it leaps on from the hit to the next enemy
-                    _fly(sc, pr, th + 1, dx + 4, y0, -35, (SCENE[0] + 200, -200))
                 if a.name == 'venom-arrow':              # the cloud opens under the target
                     cloud = arts.BY_NAME['venom-cloud']
                     _effect_at(sc, cloud, _segments(cloud, 2), th, dx, GROUND)
-    if a.name == 'frost-comet':                          # out of the sky onto the dummy, then it shatters
-        pr = projectiles.BY_NAME['frost-comet']
-        u = vec(pr.fixed_dir)
-        land = (dx, GROUND - 2)
-        fall = 150
-        th = _fly(sc, pr, 5, land[0] - u[0] * fall, land[1] - u[1] * fall, pr.fixed_dir, land)
-        if th is not None:
-            mark = arts.BY_NAME['comet-mark']
-            steps = th - 5
-            _effect_at(sc, mark, [min(7, k * 8 // max(1, steps)) for k in range(steps)], 5, dx, GROUND)
-            sc.hit(th, projectiles.IMPACTS['comet-burst'], (dx, GROUND - 10), dmg)
     if a.name == 'pack-hunt':
         pr = projectiles.BY_NAME['spirit-fox']
         for k in range(3):
@@ -357,17 +337,6 @@ def art_scene(a):
             th = _fly(sc, pr, 6 + k * 3, tgt[0], -10, 90, tgt, pierce=False)
             if th is not None:
                 sc.hit(th, projectiles.IMPACTS['starfall-hit'], tgt, dmg)
-    if a.name == 'great-wave':
-        e = arts.BY_NAME['great-wave']
-        for t0 in (4, 10):
-            for k in range(T - t0):
-                cx = HX + 28 + 12 * k                    # it rises just in front of him
-                if cx > SCENE[0] + 90:
-                    break
-                b, f = e.layers('right', k if k < 6 else 6 + (k - 6) % 6)   # it rises, then rolls
-                sc.add(t0 + k, 3, f, cx - e.anchor[0], GROUND - e.anchor[1])
-                if abs(cx - dx) < 6:
-                    sc.hit(t0 + k, projectiles.IMPACTS[imp], (dx, top + 30), dmg)
     if a.name == 'flare-slash':
         pass                                            # the melee shape (the bow and staff shapes are projectiles)
     # summons
@@ -529,8 +498,6 @@ def reference():
             else:
                 ims = [_with_hero(e, d, i, None) for i in range(e.frames)]
             rows.append((e.title + (f' ({d})' if d else ''), a.source if a else '', ims))
-        if e.name == 'great-wave':
-            pass
     rows.append(('Fox Step streak', 'Assassin I (8 of 16 directions)',
                  [arts.fox_step_frame(deg, 0) for deg in range(0, 360, 45)]))
     _strip(out('previews', 'arts', 'effects.png'), 'LIGHT ARTS: every effect (left = right mirrored)', rows, 2)

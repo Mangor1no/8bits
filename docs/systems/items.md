@@ -413,9 +413,9 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Bramble's Spare Staff** | Weapon | Pets use your crit chance and crit damage | Beastkin trader (Allied) | *It's his only staff.* |
 | **Maris's Chalk** | Charm | Lenses +20% effect | Drop: The Siren of Grey Water (Ch 8) | *Worn down to a nub. Every word counted.* |
 | **Nerissa's Pearl** | Amulet | Soak also lowers enemy damage by 15% | Merfolk trader (Devoted) | *Heavier than it looks.* |
-| **Coralie's Songbook** | Charm | Maelstrom hits twice as fast; −20% damage a hit | Merfolk trader (Trusted) | *Every note slightly wrong. Still works.* |
+| **Coralie's Songbook** | Charm | Ball Lightning zaps twice as fast; −20% damage a zap | Merfolk trader (Trusted) | *Every note slightly wrong. Still works.* |
 | **Marsh Lily** | Amulet | Soaked enemies can't regenerate and take +10% Frost damage | Drop: Bog Wyrm (Ch 9) | *Blooms again.* |
-| **Cairn Singer's Staff** | Weapon | Frost Comet leaves ice that Chills every second | Drop: Frostpeak monsters | *Hums in the cold.* |
+| **Cairn Singer's Staff** | Weapon | Thunderfall leaves a charged scorch that adds 1 Static every second | Drop: Frostpeak monsters | *Hums in the cold.* |
 | **Shrine of Dawn Bell** | Charm | Light Arts cast in the first 5 s of a battle deal +50% | Drop: The Mirror Knight (Ch 5) | *Rung once a morning.* |
 
 ### Artificer

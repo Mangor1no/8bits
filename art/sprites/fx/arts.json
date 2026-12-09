@@ -203,55 +203,55 @@
    "summon": null,
    "notes": "the circle opens on the target area; silver arrows fall into it for 3 s, about 5 a second"
   },
-  "riptide-lance": {
-   "title": "Riptide Lance",
+  "chain-lightning": {
+   "title": "Chain Lightning",
    "from": "Mage I",
    "weapon": "staff",
    "hero_action": "attack",
-   "effects": [],
-   "projectiles": [
-    "riptide-lance"
+   "effects": [
+    "cp-arcane-pop"
    ],
+   "projectiles": [],
    "summon": null,
-   "notes": "leaves from the staff; from each hit it leaps on to the next enemy (chain 3): a new lance from the hit point, Soaking each"
+   "notes": "a bolt from the staff to the nearest enemy, then from each one hit to the next (chain 3), 90 ms apart; the game draws the bolts; cp-arcane-pop on each"
   },
-  "frost-comet": {
-   "title": "Frost Comet",
+  "thunderfall": {
+   "title": "Thunderfall",
    "from": "Mage II",
    "weapon": "staff",
    "hero_action": "cast",
    "effects": [
-    "comet-mark"
+    "cp-rune-ring",
+    "cp-thunder"
    ],
-   "projectiles": [
-    "frost-comet"
-   ],
+   "projectiles": [],
    "summon": null,
-   "notes": "on the release frame the comet appears high above the target and falls (frost-comet's fixed_dir) while comet-mark tightens on the ground under it; it shatters in the comet-burst (on the ground point), Freezing everything within 2 tiles"
+   "notes": "cp-rune-ring turns on the ground under the target for 0.6 s, then cp-thunder falls on it"
   },
-  "maelstrom": {
-   "title": "Maelstrom",
+  "ball-lightning": {
+   "title": "Ball Lightning",
    "from": "Mage III",
    "weapon": "staff",
    "hero_action": "cast",
    "effects": [
-    "maelstrom"
+    "cp-arcane-orb",
+    "cp-arcane-burst"
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "opens on the target area on the release frame for 4 s: pulls enemies within 2.5 tiles to its eye, Tide damage every 0.4 s, Soaks"
+   "notes": "cp-arcane-orb drifts out to the target area and loops there for 4 s, pulling and zapping; then cp-arcane-burst"
   },
-  "great-wave": {
-   "title": "Great Wave",
+  "tempest": {
+   "title": "Tempest",
    "from": "Mage Affinity (Merfolk)",
    "weapon": "staff",
    "hero_action": "cast",
    "effects": [
-    "great-wave"
+    "cp-thunder"
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "the waves rise just in front of Lio and roll away across the whole field; it always double-casts: a second row 0.5 s behind the first"
+   "notes": "the field goes dark; cp-thunder on every enemy and around them over 1.6 s"
   },
   "bellows-bomb": {
    "title": "Bellows Bomb",
@@ -761,143 +761,6 @@
     ]
    },
    "notes": "where each clockwork mine lands: the start once, then the loop until it blows up (projectiles.json: mine-blast)"
-  },
-  "comet-mark": {
-   "title": "Frost Comet mark",
-   "sheets": [
-    "arts/comet-mark.png"
-   ],
-   "frame": [
-    64,
-    32
-   ],
-   "anchor": [
-    32,
-    16
-   ],
-   "frames": 8,
-   "fps": 12,
-   "rows": 1,
-   "place": "target-ground",
-   "plays": null,
-   "starts": null,
-   "segments": null,
-   "notes": "on the ground where the comet will land, played once over its fall"
-  },
-  "maelstrom": {
-   "title": "Maelstrom",
-   "sheets": [
-    "arts/maelstrom.png"
-   ],
-   "frame": [
-    96,
-    64
-   ],
-   "anchor": [
-    48,
-    36
-   ],
-   "frames": 12,
-   "fps": 12,
-   "rows": 1,
-   "place": "target-ground",
-   "plays": null,
-   "starts": null,
-   "segments": {
-    "start": [
-     0,
-     3
-    ],
-    "loop": [
-     3,
-     9
-    ],
-    "end": [
-     9,
-     12
-    ]
-   },
-   "notes": "on the ground where he aims: loop for 4 s, then the end"
-  },
-  "great-wave": {
-   "title": "Great Wave",
-   "sheets": [
-    "arts/great-wave.png"
-   ],
-   "frame": [
-    176,
-    196
-   ],
-   "anchor": [
-    88,
-    116
-   ],
-   "frames": 12,
-   "fps": 12,
-   "rows": [
-    "down",
-    "left",
-    "right",
-    "up"
-   ],
-   "place": "moving",
-   "plays": null,
-   "starts": null,
-   "segments": {
-    "start": [
-     0,
-     6
-    ],
-    "loop": [
-     6,
-     12
-    ]
-   },
-   "notes": "a row of five breaking waves: they rise just in front of Lio and the game moves them away from him across the whole field along his aim (about 8 tiles/s); the start is it rising from the ground as it sets off, then loop; one row per direction it rolls; its anchor is the middle of its foot"
-  },
-  "tide-puddle": {
-   "title": "Tide Step puddle",
-   "sheets": [
-    "arts/tide-puddle.png"
-   ],
-   "frame": [
-    48,
-    24
-   ],
-   "anchor": [
-    24,
-    12
-   ],
-   "frames": 8,
-   "fps": 10,
-   "rows": 1,
-   "place": "left-behind",
-   "plays": null,
-   "starts": null,
-   "segments": null,
-   "notes": "where Lio stood when he Tide Stepped: loop for 3 s; enemies in it are Soaked"
-  },
-  "deep-charge": {
-   "title": "Deep Lance charge",
-   "sheets": [
-    "arts/deep-charge.png"
-   ],
-   "frame": [
-    40,
-    40
-   ],
-   "anchor": [
-    20,
-    20
-   ],
-   "frames": 8,
-   "fps": 15,
-   "rows": 1,
-   "place": "staff-head",
-   "plays": null,
-   "starts": null,
-   "segments": null,
-   "notes": "on the staff head (the staff attack spawn point) while the attack is held: loop; at full charge the game flashes it white for 2 frames"
   },
   "fire-line": {
    "title": "Firebrand fire line",
@@ -2025,7 +1888,7 @@
    "class": "Mage",
    "combo": [
     {
-     "name": "Light bolt",
+     "name": "Arcane bolt",
      "kind": "shot",
      "action": "attack",
      "from_frame": 1,
@@ -2033,14 +1896,14 @@
      "damage": 1.0,
      "tier": "light",
      "projectiles": [
-      "light-bolt"
+      "arcane-bolt"
      ],
      "fan": [
       0
      ]
     },
     {
-     "name": "Spray",
+     "name": "Spark Fan",
      "kind": "shot",
      "action": "attack",
      "from_frame": 1,
@@ -2048,7 +1911,7 @@
      "damage": 0.4,
      "tier": "light",
      "projectiles": [
-      "spray-drop"
+      "arcane-spark"
      ],
      "fan": [
       -15,
@@ -2056,21 +1919,21 @@
       15
      ],
      "range_tiles": 4,
-     "applies": "Soak"
+     "applies": "1 Static"
     },
     {
-     "name": "Breaking Spout",
+     "name": "Rune Burst",
      "kind": "ground",
      "action": "cast",
      "from_frame": 0,
      "ms": 70,
      "damage": 1.8,
      "tier": "heavy",
-     "impact_on_target": "breaking-spout",
+     "impact_on_target": "cp-rune-burst",
      "under_target": true,
      "area_tiles": 1,
      "ahead_tiles": 3,
-     "applies": "Soak",
+     "applies": "2 Static",
      "gauge": 1,
      "finisher": true,
      "knockback_tiles": 1
@@ -2088,15 +1951,15 @@
      3
     ],
     "release_frame": 4,
-    "effect": "deep-charge",
+    "effect": "arcane-charge",
     "half": {
-     "name": "Swollen bolt",
+     "name": "Charged bolt",
      "kind": "shot",
      "at_ms": 250,
      "damage": 1.5,
      "tier": "heavy",
      "projectiles": [
-      "light-bolt"
+      "arcane-bolt"
      ],
      "fan": [
       0
@@ -2104,19 +1967,19 @@
      "pierce": true
     },
     "full": {
-     "name": "Deep Lance",
+     "name": "Lightning Lance",
      "kind": "shot",
      "at_ms": 600,
      "damage": 2.5,
      "tier": "crushing",
      "projectiles": [
-      "deep-lance"
+      "lightning-lance"
      ],
      "fan": [
       0
      ],
      "pierce": true,
-     "applies": "2 Chill (Soaked: Freeze)",
+     "applies": "2 Static",
      "gauge": 1
     }
    },
@@ -2126,109 +1989,111 @@
     "charges": 2,
     "recharge_ms": 1500,
     "perfect_window_ms": 150,
-    "name": "Tide Step",
+    "name": "Blink",
     "tiles": 2.5,
-    "leave": "tide-step",
-    "arrive": "tide-step",
+    "leave": "cp-blink",
+    "arrive": "cp-blink",
     "attack": {
-     "what": "puddle",
-     "puddle": "tide-puddle",
-     "puddle_ms": 3000,
-     "applies": "Soak, slow"
+     "what": "rune",
+     "rune": "cp-rune-ring-small",
+     "rune_ms": 3000,
+     "applies": "1 Static, slow"
     },
     "perfect": "Primed",
-    "perfect_effect": "tide-step",
-    "counter": "an instant Deep Lance"
+    "perfect_effect": "cp-blink",
+    "counter": "an instant Lightning Lance"
    },
-   "position": "reactions: Soaked then Frozen is Icebreak",
+   "position": "reactions: 5 Static, then any Static hit is Overload",
    "gauge": {
-    "name": "Swell",
+    "name": "Arcana",
     "pips": 3,
-    "colour": "#5fd0c0"
+    "colour": "#c684ff"
    },
    "reaction": {
-    "name": "Icebreak",
-    "trigger": "Tide hit on a Frozen enemy",
-    "impact": "icebreak",
+    "name": "Overload",
+    "trigger": "a Static hit on an enemy already at 5 Static",
+    "impact": "cp-arcane-burst",
     "tier": "crushing",
-    "damage_bonus": 1.2
+    "damage_bonus": 1.2,
+    "arc_tiles": 2,
+    "arc_damage": 0.5,
+    "stun_ms": 500
    },
    "arts": [
     {
-     "id": "riptide-lance",
-     "name": "Riptide Lance",
+     "id": "chain-lightning",
+     "name": "Chain Lightning",
      "slot": "I",
      "cooldown_s": 5,
      "action": "cast",
-     "projectiles": [
-      "riptide-lance"
-     ],
      "effects": [
-      "riptide-hit"
+      "cp-arcane-pop"
      ],
      "leaps": 3,
-     "reach_tiles": 4,
+     "reach_tiles": 5,
+     "leap_tiles": 4,
+     "leap_ms": 90,
      "damage": 1.3,
      "grows": 0.3,
      "tier": "heavy",
-     "does": "the water spear bursts on the first enemy and leaps on to the next, up to 3, growing +30% each leap; Soaks; cast into a Maelstrom it makes a waterspout",
+     "does": "a bolt from the staff strikes the nearest enemy and leaps on to the next, up to 3, growing +30% each leap (1 Static each); cast at a Ball Lightning, it leaps to everything the ball holds",
      "surged": "leaps 6 times"
     },
     {
-     "id": "frost-comet",
-     "name": "Frost Comet",
+     "id": "thunderfall",
+     "name": "Thunderfall",
      "slot": "II",
      "cooldown_s": 8,
      "action": "cast",
-     "vfx": [
-      "frost-comet"
-     ],
      "effects": [
-      "glacier-breaker"
+      "cp-rune-ring",
+      "cp-thunder"
      ],
-     "mark_ms": 620,
-     "area_tiles": 3.5,
+     "mark_ms": 600,
+     "area_tiles": 2,
      "damage": 1.8,
-     "freeze_ms": 1500,
+     "stun_ms": 1000,
      "tier": "crushing",
-     "does": "its shadow marks the ground, then the comet falls and Freezes; on a Maelstrom it freezes the whirlpool into a ring of ice that shatters outward",
-     "surged": "three comets in a row"
+     "does": "a rune ring marks the ground under the target, then a bolt falls on it: everything in it is stunned 1 s (2 Static); on a Ball Lightning it bursts the orb in a ring of lightning",
+     "surged": "three bolts in a row"
     },
     {
-     "id": "maelstrom",
-     "name": "Maelstrom",
+     "id": "ball-lightning",
+     "name": "Ball Lightning",
      "slot": "III",
      "cooldown_s": 12,
      "action": "cast",
      "effects": [
-      "maelstrom",
-      "breaking-spout"
+      "cp-arcane-orb",
+      "cp-arcane-burst"
      ],
      "lasts_s": 4,
      "pull_tiles": 2.5,
      "tick_ms": 400,
+     "zaps": 3,
      "damage": 0.35,
-     "collapse_damage": 1.5,
+     "burst_damage": 1.5,
      "tier": "heavy",
-     "does": "a whirlpool pulls enemies to its eye and Soaks them, then collapses in a spout",
-     "surged": "two whirlpools that pull toward each other"
+     "does": "a crackling orb drifts out and hangs in the air, pulling enemies in and zapping the three nearest (1 Static); then it bursts",
+     "surged": "two orbs that pull toward each other, lightning arcing between them"
     },
     {
-     "id": "great-wave",
-     "name": "Great Wave",
+     "id": "tempest",
+     "name": "Tempest",
      "slot": "Affinity",
      "cooldown_s": 20,
      "action": "cast",
      "effects": [
-      "great-wave"
+      "cp-thunder"
      ],
      "mentor": "npc/saltmere/maris.png",
-     "roll_ms": 1600,
+     "storm_ms": 1600,
+     "strikes": 10,
      "damage": 1.5,
-     "push_tiles": 1.5,
+     "stun_ms": 500,
      "tier": "crushing",
-     "does": "Art moment; Maris's spirit raises both hands and a wave rises from the bottom of the screen and rolls up the whole field with Lio riding its crest: everything is Soaked and pushed",
-     "surged": "a second wave rolls back down"
+     "does": "Art moment; Maris's spirit raises both hands, the sky goes black over the field and lightning hammers it: a bolt on every enemy and more around them (3 Static, stunned 0.5 s)",
+     "surged": "a second storm"
     }
    ]
   },

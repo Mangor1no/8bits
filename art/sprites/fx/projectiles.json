@@ -43,25 +43,65 @@
    "impact": "bolt-hit",
    "notes": null
   },
-  "light-bolt": {
-   "title": "Light bolt",
-   "used_by": "Mage: basic attack (staff)",
-   "sheet": "projectiles/light-bolt.png",
+  "arcane-bolt": {
+   "title": "Arcane bolt",
+   "used_by": "Mage: combo hit 1 and half charge (staff)",
+   "sheet": "projectiles/arcane-bolt.png",
    "frame": [
     32,
     32
    ],
-   "frames": 8,
+   "frames": 4,
    "fps": 12,
    "rows": 16,
    "fixed_dir": null,
    "lead": 6,
-   "speed": 9,
+   "speed": 10,
    "pierce": false,
    "chain": null,
    "lob_height_tiles": null,
-   "impact": "light-hit",
+   "impact": "arcane-hit",
    "notes": null
+  },
+  "arcane-spark": {
+   "title": "Spark Fan",
+   "used_by": "Mage: combo hit 2 (staff)",
+   "sheet": "projectiles/arcane-spark.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 2,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 4,
+   "speed": 12,
+   "pierce": false,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "arcane-hit",
+   "notes": "three in a 30 degree fan from the staff, 4 tiles; 1 Static each"
+  },
+  "lightning-lance": {
+   "title": "Lightning Lance",
+   "used_by": "Mage: full charge (staff)",
+   "sheet": "projectiles/lightning-lance.png",
+   "frame": [
+    48,
+    48
+   ],
+   "frames": 4,
+   "fps": 12,
+   "rows": 16,
+   "fixed_dir": null,
+   "lead": 14,
+   "speed": 18,
+   "pierce": true,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "arcane-hit",
+   "notes": "a spear of lightning from the staff along 12 tiles, through everything; 2 Static on each"
   },
   "shadow-bolt": {
    "title": "Shadow bolt",
@@ -202,86 +242,6 @@
    "lob_height_tiles": null,
    "impact": "starfall-hit",
    "notes": "falls straight down from the sky; every crit spawns another"
-  },
-  "riptide-lance": {
-   "title": "Riptide Lance",
-   "used_by": "Mage Art I",
-   "sheet": "projectiles/riptide-lance.png",
-   "frame": [
-    128,
-    128
-   ],
-   "frames": 8,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 24,
-   "speed": 12,
-   "pierce": false,
-   "chain": 3,
-   "lob_height_tiles": null,
-   "impact": "riptide-hit",
-   "notes": "Tide: Soaks what it hits, then leaps from that hit to the nearest enemy not yet hit (within 4 tiles), up to 3 enemies in all"
-  },
-  "frost-comet": {
-   "title": "Frost Comet",
-   "used_by": "Mage Art II",
-   "sheet": "projectiles/frost-comet.png",
-   "frame": [
-    112,
-    112
-   ],
-   "frames": 8,
-   "fps": 12,
-   "rows": 1,
-   "fixed_dir": 66.0,
-   "lead": 30,
-   "speed": 13,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "comet-burst",
-   "notes": "falls out of the sky onto the target: it starts about 10 tiles up and comes down at 66 degrees (down and to the right) while the comet-mark tightens on the ground; the comet-burst plays on the ground point and Freezes everything within 2 tiles"
-  },
-  "spray-drop": {
-   "title": "Spray",
-   "used_by": "Mage: combo hit 2 (staff)",
-   "sheet": "projectiles/spray-drop.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 4,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 6,
-   "speed": 11,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "riptide-hit",
-   "notes": "three in a 30 degree fan from the staff (its spawn point), 4 tiles; each Soaks"
-  },
-  "deep-lance": {
-   "title": "Deep Lance",
-   "used_by": "Mage: full charge (staff)",
-   "sheet": "projectiles/deep-lance.png",
-   "frame": [
-    144,
-    144
-   ],
-   "frames": 8,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 44,
-   "speed": 16,
-   "pierce": true,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "icebreak",
-   "notes": "a lance of sea-ice from the staff along 7 tiles, through everything; icebreak plays on each enemy it passes (2 Chill; a Soaked one Freezes at once)"
   },
   "dawn-thrust": {
    "title": "Dawn Thrust",
@@ -566,15 +526,6 @@
    "frames": 8,
    "fps": 16
   },
-  "riptide-hit": {
-   "sheet": "impacts/riptide-hit.png",
-   "frame": [
-    80,
-    80
-   ],
-   "frames": 10,
-   "fps": 16
-  },
   "bomb-blast": {
    "sheet": "impacts/bomb-blast.png",
    "frame": [
@@ -638,14 +589,14 @@
    "frames": 8,
    "fps": 16
   },
-  "breaking-spout": {
-   "sheet": "impacts/breaking-spout.png",
+  "arcane-hit": {
+   "sheet": "impacts/arcane-hit.png",
    "frame": [
-    176,
-    176
+    32,
+    32
    ],
-   "frames": 12,
-   "fps": 20
+   "frames": 6,
+   "fps": 16
   },
   "icebreak": {
    "sheet": "impacts/icebreak.png",
@@ -654,15 +605,6 @@
     112
    ],
    "frames": 12,
-   "fps": 20
-  },
-  "tide-step": {
-   "sheet": "impacts/tide-step.png",
-   "frame": [
-    112,
-    112
-   ],
-   "frames": 8,
    "fps": 20
   },
   "shield-bash": {
