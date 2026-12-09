@@ -1822,6 +1822,7 @@ function cbBot(onlyStep) {
   const h = cb.hero, M = cbMoves(), melee = cbMelee();
   const threat = cb.enemies.find(e => e.swing && !e.swing.bell && e.swing.hit - cb.g < 120 && e.swing.hit - cb.g > 30 && Math.hypot(e.swing.x - h.x, e.swing.y - h.y) < 18);
   const bossHit = cb.enemies.find(e => e.boss && e.act && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && cbBossIn(e, e.act, h.x, h.y))
+    || cb.enemies.find(e => e.act && e.act.kind === 'throw' && e.act.sx != null && Math.hypot(e.act.sx - h.x, e.act.sy - h.y) < 24)
     || cb.enemies.find(e => e.shadow && e.act && e.act.hit && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && e.act.inArea && e.act.inArea(h.x, h.y));
   const ground = cb.objs.find(o => o.thorn && !o.burst && o.dmg && o.hit - cb.g < 130 && o.hit - cb.g > 20 && o.inArea(h.x, h.y));
   if ((threat || bossHit || ground) && cb.steps > 0 && cb.g - cb.lastStep > 400) { cb.move = [0, 0]; cbStep(); return; }
@@ -2517,6 +2518,16 @@ function cbSentinelStep(e, step) {
           if (e.phase === 2) a.quake = true;
         }
       }
+    } else if (a.kind === 'whirl' && !a.struck && cb.g >= a.hit) {
+      a.struck = true; cbImpact('slash-hit', e.x, e.y - 14); cb.shake = { from: cb.real, ms: 160, amp: 3 };
+      cbBossStrikes(e, a, 'Whirl', B.whirl.dmg);
+    } else if (a.kind === 'throw' && cb.g >= a.hit) {  // the blade flies out along the line and back to its hand
+      const k = (cb.g - a.hit) / B.blade.fly, [ux, uy] = uv(a.ang), at = k <= 1 ? k : Math.max(0, 2 - k), leg = k <= 1 ? 0 : 1;
+      if (k >= 2) a.sx = null;
+      else {
+        a.sx = a.x + ux * a.len * at; a.sy = a.y + uy * a.len * at;
+        if (!a['leg' + leg] && cbBossIn(e, a, h.x, h.y)) { a['leg' + leg] = true; cbBossStrikes(e, a, 'Shade Blade', B.blade.dmg); }
+      }
     } else if (a.kind === 'quake' && !a.struck && cb.g >= a.hit) {
       a.struck = true; cbImpact('shadow-hit', e.x, e.y - 10); cb.shake = { from: cb.real, ms: 300, amp: 4 }; cb.dark = { from: cb.g, until: cb.g + 250 };
       cbBossStrikes(e, a, 'Quake', B.quake.dmg);
@@ -2529,14 +2540,17 @@ function cbSentinelStep(e, step) {
     return;
   }
   if (e.phase === 1 && e.hp <= e.max / 2) {
-    e.phase = 2; cbLog(`${B.name}: THE KEEPER IS GONE. THE STORY IS FINISHED. (faster; every Rush ends in a Quake)`);
+    e.phase = 2; cbLog(`${B.name}: THE KEEPER IS GONE. THE STORY IS FINISHED. (faster, Whirls every other swing; every Rush ends in a Quake)`);
     cbSentinelStart(e, 'quake'); return;
   }
   const d = dist(e, h), ang = angTo(e, h);
   e.aim = ang;
   if (cb.g >= e.nextMove && cbFoesSwing()) {
-    if (d < B.cleave.reach - 8) { cbSentinelStart(e, 'cleave'); return; }
+    if (d < B.cleave.reach - 8) {                     // up close: Cleaves, and every third (second) swing a Whirl
+      e.swings = (e.swings || 0) + 1; cbSentinelStart(e, e.swings % B.whirl.every[p] ? 'cleave' : 'whirl'); return;
+    }
     if (d > 56 && d < T(10) && cb.g >= e.nextPounce) { cbSentinelStart(e, 'rush'); return; }
+    if (d > B.blade.min && cb.g >= (e.nextThrow ?? 0)) { cbSentinelStart(e, 'throw'); return; }   // keeping away: the Shade Blade
   }
   if (d > B.cleave.reach - 14) {
     const v = B.speed[p] / 1000 * (cb.g < e.slowUntil ? 0.5 : 1) * step, [ux, uy] = uv(ang);
@@ -2556,6 +2570,15 @@ function cbSentinelStart(e, kind) {
     const pillar = len < R.len && inArena(e.x + ux * (len + 4), e.y + uy * (len + 4), 6);
     e.act = { kind, g0: g, hit: g + R.tele[p], end: g + R.tele[p] + R.ms + 400, ang, x: e.x, y: e.y, len, w: R.w, pillar };
     e.nextPounce = g + R.every[p];
+  } else if (kind === 'whirl') {
+    const t = B.whirl.tele[p];
+    e.act = { kind, g0: g, hit: g + t, end: g + t + 520, x: e.x, y: e.y, r: B.whirl.r, ang };
+  } else if (kind === 'throw') {                     // the blade flies over columns, to the arena's edge
+    const R = B.blade, [ux, uy] = uv(ang);
+    const far = Math.min(R.len, dist(e, h) + T(2));   // past Lio
+    let len = 0; while (len < far && inArena(e.x + ux * (len + 4), e.y + uy * (len + 4), 4)) len += 4;
+    e.act = { kind, g0: g, hit: g + R.tele[p], end: g + R.tele[p] + R.fly * 2 + 260, ang, x: e.x, y: e.y, len, w: R.w };
+    e.nextThrow = g + R.every[p];
   } else e.act = { kind, g0: g, hit: g + B.quake.tele, end: g + B.quake.tele + 450, x: e.x, y: e.y, r: B.quake.r, ang: e.aim };
 }
 let cbSentinelOff = null;
@@ -2573,6 +2596,14 @@ function cbDrawSentinel(ctx, e) {
     if (t < a.hit) push = -4 * Math.min(1, (t - a.g0) / Math.min(300, a.hit - a.g0));
     else if (a.dazed) { wob = Math.round(Math.sin(t / 70) * 2); f = 0; }
     else { anim = 'walk'; f = Math.floor(t / 55); }
+  } else if (a && a.kind === 'whirl') {             // winds up, then spins round once with the blade out
+    anim = 'cleave';
+    if (t < a.hit) { f = Math.min(3, Math.floor((t - a.g0) / ((a.hit - a.g0) / 4))); wob = Math.round(Math.sin(t / 30)); }
+    else if (t < a.hit + 280) { f = 5; deg = a.ang + (t - a.hit) / 280 * 360; }
+    else f = Math.min(7, 6 + Math.floor((t - a.hit - 280) / 120));
+  } else if (a && a.kind === 'throw') {             // the cleave's swing, flinging the blade
+    if (t < a.hit) { anim = 'cleave'; f = Math.min(3, Math.floor((t - a.g0) / ((a.hit - a.g0) / 4))); }
+    else if (t < a.hit + 300) { anim = 'cleave'; f = 4 + Math.floor((t - a.hit) / 100); }
   } else if (a && a.kind === 'quake') { if (t < a.hit) wob = Math.round(Math.sin(t / 22) * (t - a.g0) / (a.hit - a.g0) * 2); }
   else if (t - e.hurtShownAt < 160) push = -2 * (1 - (t - e.hurtShownAt) / 160);
   else if (e.moving) { anim = 'walk'; f = Math.floor(t / B.anims.walk[2]); }
@@ -2588,6 +2619,27 @@ function cbDrawSentinel(ctx, e) {
   ctx.fillStyle = 'rgba(12,21,41,0.35)';
   ctx.beginPath(); ctx.ellipse(Math.round(e.x), Math.round(e.y) + 1, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
   ctx.drawImage(cbSentinelOff, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy);
+  if (a && a.kind === 'whirl' && t >= a.hit && t < a.hit + 360) {   // the spin's smear
+    const k = (t - a.hit) / 360;
+    ctx.save(); ctx.globalAlpha = 0.8 * (1 - k); ctx.lineWidth = 2; ctx.strokeStyle = '#8a6cc8';
+    ctx.beginPath(); ctx.ellipse(e.x, e.y - 12, a.r * (0.7 + 0.3 * k), a.r * 0.62 * (0.7 + 0.3 * k), 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#d8c8ff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(e.x, e.y - 12, a.r * (0.62 + 0.3 * k), a.r * 0.55 * (0.62 + 0.3 * k), 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  if (a && a.kind === 'throw' && a.sx != null) {     // the Shade Blade: a spinning sword of smoke, its shadow on the ground
+    const x = Math.round(a.sx), y = Math.round(a.sy);
+    ctx.fillStyle = 'rgba(12,21,41,0.35)'; ctx.beginPath(); ctx.ellipse(x, y + 1, 12, 3, 0, 0, Math.PI * 2); ctx.fill();
+    for (let i = 1; i <= 4; i++) {                   // smoke left behind it
+      const [ux, uy] = uv(a.ang), back = ((cb.g - a.hit) / B.blade.fly <= 1 ? -1 : 1) * i * 4;
+      ctx.fillStyle = `rgba(74,56,102,${(0.6 - i * 0.12).toFixed(2)})`; ctx.fillRect(Math.round(x + ux * back) - 1, Math.round(y - 12 + uy * back) - 1, 2, 2);
+    }
+    ctx.save(); ctx.translate(x, y - 12); ctx.rotate(g / 45);
+    ctx.globalAlpha = 0.35; ctx.fillStyle = '#8a6cc8'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;   // the spin's blur
+    ctx.fillStyle = '#1e1530'; ctx.fillRect(-14, -3, 24, 6); ctx.fillRect(10, -6, 3, 12); ctx.fillRect(13, -2, 4, 4);
+    ctx.fillStyle = '#6a4fa8'; ctx.fillRect(-13, -2, 22, 4); ctx.fillStyle = '#d8c8ff'; ctx.fillRect(-12, -2, 20, 1); ctx.fillRect(-14, -1, 1, 2);
+    ctx.fillStyle = '#3a2a5c'; ctx.fillRect(11, -5, 1, 10); ctx.fillRect(13, -1, 3, 2);
+    ctx.restore();
+  }
   if (a && a.dazed) for (let i = 0; i < 3; i++) {     // dazed: stars round its helmet
     const s = t / 260 + i * 2.1, x = e.x + Math.cos(s) * 9, y = e.y - 82 + Math.sin(s) * 3;
     ctx.fillStyle = '#ffd45a'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); ctx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
@@ -2619,6 +2671,8 @@ const BOSS_FIGHT = {
     cleave: { reach: 54, half: 65, tele: [760, 560], dmg: 55 },
     rush: { len: T(9), w: 11, tele: [900, 700], ms: 450, dmg: 50, every: [5000, 3800], daze: 1800 },
     quake: { r: 60, tele: 800, dmg: 35 },
+    whirl: { r: 44, tele: [900, 700], dmg: 50, every: [3, 2] },
+    blade: { len: T(14), w: 6, tele: [800, 620], fly: 420, dmg: 40, every: [5200, 4000], min: T(4.5) },
     cleansed: { anim: 'cleansed', under: 'armour', who: "nothing: rusty empty armour, and in its chest plate Aldric's journal" } },
 };
 let BOSSES = {};                                     // bosses.json and BOSS_FIGHT together (main)
@@ -2636,7 +2690,8 @@ function cbBossIn(e, a, x, y) {
     const d = Math.hypot(x - a.x, y - a.y);
     return d <= a.reach && Math.abs(angDiff(Math.atan2(y - a.y, x - a.x) * 180 / Math.PI, a.ang)) <= a.half;
   }
-  if (a.kind === 'pounce' || a.kind === 'rush') {    // near the segment it leaps along
+  if (a.kind === 'throw' && a.sx != null) return Math.hypot(x - a.sx, y - a.sy) <= 13;   // the blade in flight
+  if (a.kind === 'pounce' || a.kind === 'rush' || a.kind === 'throw') {    // near the segment it leaps along
     const [ux, uy] = uv(a.ang), px = x - a.x, py = y - a.y, k = Math.max(0, Math.min(a.len + a.w, px * ux + py * uy));   // and where it lands
     return Math.hypot(px - ux * k, py - uy * k) <= a.w;
   }
@@ -2728,7 +2783,7 @@ function cbBossTelegraph(ctx, e) {
     const r0 = a.half * Math.PI / 180, c = a.ang * Math.PI / 180;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach, c - r0, c + r0); ctx.closePath(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach * f, c - r0, c + r0); ctx.closePath(); ctx.fill();
-  } else if (a.kind === 'pounce' || a.kind === 'rush') {
+  } else if (a.kind === 'pounce' || a.kind === 'rush' || a.kind === 'throw') {
     ctx.translate(a.x, a.y); ctx.rotate(a.ang * Math.PI / 180);
     ctx.strokeRect(0, -a.w + 0.5, a.len + a.w, a.w * 2); ctx.fillRect(0, -a.w, (a.len + a.w) * f, a.w * 2);
   } else {
@@ -3246,6 +3301,8 @@ const FOES = [
     look: "Shade Sentinel: a suit of hollow armour full of shadow, guarding the ruined tower, ember eyes in the empty helm. Through a crack in its chest plate, a leather journal. Beaten, the armour falls empty and the journal is Aldric's.",
     moves: [['Cleave', 'it raises the greatsword; a wide red cone (0.76 s; 0.56 s)', '55', 'get beside or behind it; Step through the swing'],
       ['Shield Rush', 'a red line to the first wall or column (0.9 s; 0.7 s)', 'it charges the line behind its shield: 50', 'step off the line; stand in front of a column and it crashes into it, dazed for 1.8 s'],
+      ['Whirl', 'every third swing up close (every second at half HP): it winds up and a red ring opens round it (0.9 s; 0.7 s)', 'a full spin, the blade out: 50', 'getting beside it is no use now; Step out of the ring, then hit it while it recovers'],
+      ['Shade Blade', 'when you keep away: a thin red line, out over the columns (0.8 s; 0.62 s)', 'a spinning sword of smoke flies out along the line and back to its hand: 40 each way', 'step off the line and stay off it until the blade is back'],
       ['Quake', 'a red ring round it (0.8 s): at half HP, then at the end of every Rush', '35', 'after you dodge a Rush, keep running']] },
 ];
 const foeShow = { cb: null, key: '' };

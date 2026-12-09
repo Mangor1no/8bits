@@ -97,11 +97,17 @@ Size: S = 48 px, M = 64 px, L = 80 px, XL = 96 px.
 | 2 | **The Thornmother** | L | A towering tangle of black thorns with a sorrowful face | **Amber sparks** among the thorns | **Old Mother Oak** |
 | 3 | **Shade Sentinel** | M | A suit of hollow armor full of shadow, guarding the ruined tower | A **leather journal** visible through the chest plate | Rusty empty armor; **Aldric's journal** |
 
+**How many abilities a boss has.** Every boss has at least 3 and at most 6 abilities (an ability is an attack or a
+behaviour with its own warning, such as a summon), and the count rises with the arc and with how hard the boss is meant to be: Arc 1
+**3-5** (the Gloomhound 3, the Thornmother 5: Lash, Bramble, Snare, Weep, Crows; the Shade Sentinel, the arc's last boss, 5:
+Cleave, Whirl, Shield Rush, Shade Blade, Quake), Arc 2 **4-5**, Arc 3 **4-6**, Arc 4 and the finale **5-6**. Each boss's set
+should cover every range it fights at (close, mid, far), so neither hugging it nor running away is safe.
+
 **Playable in the preview page** (Combat tab, and the Foes tab with each move and how to beat it; `index.html`
 `BOSS_FIGHT`). Everything they do is telegraphed in red and can be walked or Stepped out of; numbers are first guesses.
 - **Gloomhound Alpha:** runs Lio down. Bite (red cone), Pounce (red line); at half HP it Howls (red ring), goes faster and Pounces twice.
 - **The Thornmother:** rooted; the fight is about space. Thorn Lash (wide red cone) up close; Bramble lines (red lines from her roots; the thorns run along them, a fan of three in phase 2); Root snares (red circles opening under Lio one after another, 3, then 4) when he keeps away; at half HP she Weeps (a wide red ring) and shadow crows come out of the thorns, again every 16 s and whenever Lio hugs her trunk. Cleansed: Old Mother Oak.
-- **Shade Sentinel:** walks Lio down, slow and heavy. Cleave (red cone, a big sword swing) up close; Shield Rush (a red line, then it charges along it), and if Lio stands so the rush ends in a column it crashes into it and is **dazed** for about 2 s, the time to punish it; at half HP it Quakes (a red ring), gets faster and every Rush ends in a Quake. Cleansed: rusty empty armour, and in its chest plate Aldric's journal.
+- **Shade Sentinel:** walks Lio down, slow and heavy. Cleave (red cone, a big sword swing) up close, and every third swing (every second in phase 2) a Whirl (a red ring, a full spin) so standing beside it stops being safe; Shade Blade when Lio keeps away (a red line; a spinning sword of smoke flies out over the columns and back, hitting each way); Shield Rush (a red line, then it charges along it), and if Lio stands so the rush ends in a column it crashes into it and is **dazed** for about 2 s, the time to punish it; at half HP it Quakes (a red ring), gets faster and every Rush ends in a Quake. Cleansed: rusty empty armour, and in its chest plate Aldric's journal.
 
 ### Arc 2 — Which One Is You? (Mossback Hills)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
