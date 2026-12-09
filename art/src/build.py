@@ -12,6 +12,7 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
   arts      the Light Arts: effect sheets, the summons, arts.json, every Art used on the dummy
   vfx       the effects drawn with pixelfx (pixelfx/src/fx/8bits): sprites/fx/vfx/, vfx.json (needs Node)
   craftpix  the temple arena and the orc foes, from the CraftPix packs in art/vendor/craftpix/ (skipped without them)
+  mobs      the region shadows drawn with PixelLab, from pixellab/mobs/ (added to shadows.json)
   bosses    the bosses' sheets, from their PixelLab strips in pixellab/bosses/ (bosses.json)
 
 What each sheet holds and how the game puts them together: art/sprites/README.md.
@@ -19,11 +20,11 @@ What each sheet holds and how the game puts them together: art/sprites/README.md
 import sys
 import time
 
-from builders import hero_assets, weapon_assets, fx_assets, prop_assets, cast_assets, art_assets, vfx_assets, craftpix_assets, boss_assets
+from builders import hero_assets, weapon_assets, fx_assets, prop_assets, cast_assets, art_assets, vfx_assets, craftpix_assets, boss_assets, mob_assets
 
 PARTS = {'hero': hero_assets.build, 'weapons': weapon_assets.build, 'fx': fx_assets.build,
          'props': prop_assets.build, 'cast': cast_assets.build, 'arts': art_assets.build,
-         'vfx': vfx_assets.build, 'craftpix': craftpix_assets.build,
+         'vfx': vfx_assets.build, 'craftpix': craftpix_assets.build, 'mobs': mob_assets.build,
          'bosses': boss_assets.build}
 
 if __name__ == '__main__':

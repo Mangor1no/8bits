@@ -18,6 +18,41 @@
 ### Normal enemies (by region)
 | Region | Common shadows |
 |---|---|
+| Whispering Woods (Arc 1) | Shadow crows, gloom-wolves, bramble-snakes (lost birds, stray dogs, vines); murk and cinder slimes |
+| Mossback Hills (Arc 2) | Thorn boars, dusk foxes, shadow scarecrows, dusk hares |
+| Saltmere Coast (Arc 3) | Fog crabs, drowned lanterns, net-wraiths |
+| Frostpeak (Arc 4) | Frost wolves, snow shades, ice bats |
+| Cinder Desert / Ember Mines (Arc 5) | Sand scorpions, slag imps, mine shades (the miners of the mine-cart roads) |
+| Concord Ruins / memory (Arc 6) | **Silent shouting ghosts** of all six races (translucent, no sound), Long Night shadows |
+| Sylvanreach (Arc 7) | Ink moths, rot-treants, page wraiths, rot stags, ink slimes |
+| The siege (Arc 8) | The black army: every enemy type from Arcs 1–7 at once |
+| Heart of Night (Arc 9) | Hollow knights (smaller copies of the Hollow Keeper), ink shades |
+
+**Playable** (Combat tab: a "shadows" arena per region, and the siege; Foes tab: every kind with its moves; `index.html`
+`SHADOW_FIGHT`, `SHADOW_GROUPS`). Every kind fights one of five ways (Rusher: runs in and bites; Brute: slow, a slam in
+front of it; Shooter: keeps its distance and spits bolts; Caster: hangs back, sinks and bursts up under Lio; Swarm: flies,
+circles and dives). Arc 1's first five (gloom-wolf, shadow crow, thorn boar, murk and cinder slimes) are those five ways;
+every other kind also has **one ability of its own**, no two alike (checked with the bosses', in their own namespace):
+
+| Shadow | Ability | | Shadow | Ability |
+|---|---|---|---|---|
+| bramble-snake | Thorn Whip (one line) | | sand scorpion | Burrow (comes up under Lio) |
+| dusk fox | Zigzag (three dashes, each re-aimed) | | slag imp | Slag Glob (a slow bolt leaving burning slag) |
+| dusk hare | Hop Hop Hop (three hops at Lio) | | mine shade | Cave-in (rocks falling toward Lio) |
+| shadow scarecrow | Straw Burst (straw out every way) | | Long Night shade | Two Cuts (two cones) |
+| fog crab | Fog Surge (a ring rolling out) | | silent ghost | Hush (a closing mark on Lio) |
+| drowned lantern | Lantern Glare (a sweeping beam) | | ink moth | Ink Dust (two rings rippling out) |
+| net-wraith | Fishing Net (a tether; a column breaks it) | | rot-treant | Root Grab (drags Lio in, then snaps) |
+| frost wolf | Frost Howl (a ring round it) | | rot stag | Antler Charge (a line) |
+| snow shade | Snowball (bounces off the walls) | | page wraith | Written Lines (lines in sequence) |
+| ice bat | Ice Shards (a fan of three) | | ink slime | Ink Blot (follows Lio, then stays) |
+| hollow knight | Shield Wall (hit it from behind) | | ink shade | Ink Step (a dash leaving ink) |
+
+Art: the CraftPix hunt animals, slimes, orcs, swordsmen and vampires recoloured onto each region's shadow ramp
+(`art/src/builders/craftpix_assets.py`), and PixelLab for the snake, scarecrow, crab, lantern, bat, scorpion, moth and treant
+(`art/src/builders/mob_assets.py`; hurt and death drawn in code).
+
+---|---|
 | Whispering Woods (Arc 1) | Shadow crows, gloom-wolves, bramble-snakes (lost birds, stray dogs, vines) |
 | Mossback Hills (Arc 2) | Thorn boars, dusk foxes, shadow scarecrows |
 | Saltmere Coast (Arc 3) | Fog crabs, drowned lanterns, net-wraiths |
@@ -115,6 +150,8 @@ each time, not copies.
 
 **Playable in the preview page** (Combat tab, and the Foes tab with each move and how to beat it; `index.html`
 `BOSS_FIGHT`). Everything they do is telegraphed in red and can be walked or Stepped out of; numbers are first guesses.
+All 27 bosses are playable. Arc 1's three are below; from Arc 2 on each boss is data (`BOSS_FIGHT`: its abilities, phases,
+script), and the Foes tab lists every ability's tell, hit and how to beat it.
 - **Gloomhound Alpha:** runs Lio down. Bite (red cone), Pounce (red line); at half HP it Howls (red ring), goes faster and Pounces twice.
 - **The Thornmother:** rooted; the fight is about space. Thorn Lash (wide red cone) up close; Bramble lines (red lines from her roots; the thorns run along them, a fan of three in phase 2); Root snares (red circles opening under Lio one after another, 3, then 4) when he keeps away; at half HP she Weeps (a wide red ring) and shadow crows come out of the thorns, again every 16 s and whenever Lio hugs her trunk. Cleansed: Old Mother Oak.
 - **Shade Sentinel:** walks Lio down, slow and heavy. Cleave (red cone, a big sword swing) up close, and every third swing (every second in phase 2) a Whirl (a red ring, a full spin) so standing beside it stops being safe; Shade Blade when Lio keeps away (a red line; a spinning sword of smoke flies out over the columns and back, hitting each way); Shield Rush (a red line, then it charges along it), and if Lio stands so the rush ends in a column it crashes into it and is **dazed** for about 2 s, the time to punish it; at half HP it Quakes (a red ring), gets faster and every Rush ends in a Quake. Cleansed: rusty empty armour, and in its chest plate Aldric's journal.

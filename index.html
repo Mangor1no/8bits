@@ -159,7 +159,7 @@
       <label>Class <select id="cbClass"></select></label>
       <label>Weapon <select id="cbWeapon"></select></label>
       <label>Hit feel <select id="cbFeel"><option value="new">v0.2: tiers (new)</option><option value="old">v0.1: flat (old)</option></select></label>
-      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="woods">shadows: Whispering Woods</option><option value="hills">shadows: Mossback Hills</option><option value="saltmere">shadows: Saltmere</option><option value="frostpeak">shadows: Frostpeak</option><option value="mines">shadows: Ember Mines</option><option value="concord">shadows: Concord (memory)</option><option value="sylvanreach">shadows: Sylvanreach</option><option value="heart">shadows: Heart of Night</option><option value="gloomhound">boss: Gloomhound Alpha</option><option value="thornmother">boss: The Thornmother</option><option value="sentinel">boss: Shade Sentinel</option></select></label>
+      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="woods">shadows: Whispering Woods</option><option value="hills">shadows: Mossback Hills</option><option value="saltmere">shadows: Saltmere</option><option value="frostpeak">shadows: Frostpeak</option><option value="desert">shadows: Cinder Desert</option><option value="mines">shadows: Ember Mines</option><option value="concord">shadows: Concord (memory)</option><option value="sylvanreach">shadows: Sylvanreach</option><option value="siege">shadows: the siege of Wickhaven</option><option value="heart">shadows: Heart of Night</option><option value="gloomhound">boss: Gloomhound Alpha</option><option value="thornmother">boss: The Thornmother</option><option value="sentinel">boss: Shade Sentinel</option></select></label>
       <label><input type="checkbox" id="cbSwings" checked> foes swing</label>
       <label><input type="checkbox" id="cbFast" checked> short cooldowns</label>
     </div>
@@ -2101,17 +2101,75 @@ const SHADOW_FIGHT = {
     ability: { id: 'lines', name: 'Written Lines', shape: 'lines', seq: 400, n: 3, len: T(8), w: 6, tele: 800, dmg: 30, look: 'ink', every: 6500, cast: 700,
       tell: 'a red line runs at you, then another at where you went', hits: 'ink writes along each line: 30', beat: 'keep sidestepping' },
     card: { where: 'Sylvanreach archive', look: 'A reader who stayed too long: a wraith of ink and torn pages.' } },
+  'bramble-snake': { name: 'bramble-snake', arch: 'Rusher', hp: 480, speed: 40, r: 6, top: 16,
+    bite: { tele: 380, reach: 15, lunge: 12, area: 10, dmg: 18, rest: [1100, 1700] },
+    ability: { id: 'whip', name: 'Thorn Whip', shape: 'lines', n: 1, len: T(5), w: 6, tele: 700, dmg: 22, look: 'thorns', near: T(5), far: 24, every: 5500,
+      tell: 'it rears back; one red line at you (0.7 s)', hits: 'a thorny lash along the line: 22', beat: 'step off the line, then it is open' },
+    card: { where: 'Whispering Woods', look: 'A snake of black vines and thorns: the vines of the Woods, gone to shadow.' } },
+  'dusk-fox': { name: 'dusk fox', arch: 'Rusher', hp: 700, speed: 52, r: 6, top: 20,
+    bite: { tele: 360, reach: 15, lunge: 12, area: 10, dmg: 22, rest: [1000, 1500] },
+    ability: { id: 'zigzag', name: 'Zigzag', shape: 'charge', bounces: 2, rebound: 260, len: T(5), w: 10, ms: 300, tele: 750, dmg: 26, far: 36, near: T(7), every: 6000,
+      tell: 'it crouches low; a red line, and a new line at you after each run', hits: 'three quick dashes: 26 each', beat: 'side-step each line; it stops, dizzy, after the third' },
+    card: { where: 'Mossback Hills', look: 'A fox of the hills at dusk: violet smoke lit rose-orange by the setting sun.' } },
+  'shadow-scarecrow': { name: 'shadow scarecrow', arch: 'Caster', hp: 1100, speed: 18, r: 7, top: 30, keep: [T(4), T(6)],
+    burst: { tele: 1000, sink: 300, r: 18, dmg: 26, rest: [2800, 3800] },
+    ability: { id: 'straw', name: 'Straw Burst', shape: 'missiles', radial: true, n: 8, speed: 90, r: 4, look: 'gold', tele: 900, dmg: 18, every: 6500,
+      tell: 'it shudders on its pole; straw bristles all over it (0.9 s)', hits: 'straw flies out every way: 18', beat: 'stand between two straws, or far off' },
+    card: { where: 'Mossback Hills, the old farms', look: 'A scarecrow the shadows wear: rags and straw on a pole, hopping between the fields.' } },
+  'fog-crab': { name: 'fog crab', arch: 'Brute', hp: 2200, speed: 18, r: 9, top: 22, big: true,
+    slam: { tele: 850, rx: 20, ahead: 14, dmg: 45, rest: [1400, 2100] },
+    ability: { id: 'surge', name: 'Fog Surge', shape: 'wave', r: 90, ms: 900, w: 7, tele: 800, dmg: 28, look: 'water', near: T(5), every: 6500,
+      tell: 'it clacks its claws; fog swells round it (0.8 s)', hits: 'a ring of fog rolls out: 28', beat: 'Step through the ring as it reaches you' },
+    card: { where: 'Saltmere Coast', look: 'A crab of grey sea-fog with ember eyes on stalks; it walks out of the mist on the beach.' } },
+  'drowned-lantern': { name: 'drowned lantern', arch: 'Swarm', hp: 420, speed: 40, r: 6, top: 26, fly: 12,
+    peck: { dmg: 9, every: [1500, 2400], dive: 1.6 },
+    ability: { id: 'glare', name: 'Lantern Glare', shape: 'beam', arc: 90, len: T(6), w: 4, ms: 700, tele: 900, dmg: 22, look: 'water', near: T(6), every: 6000,
+      tell: 'its flame flares blue; a red line sweeps from it', hits: 'a cold beam sweeps across: 22', beat: 'get under it, or past the end of the sweep' },
+    card: { where: 'Saltmere Coast, the grey water', look: 'A ship\'s lantern lost at sea, still burning a cold blue, drifting in shadow.' } },
+  'ice-bat': { name: 'ice bat', arch: 'Swarm', hp: 380, speed: 66, r: 6, top: 22, fly: 15,
+    peck: { dmg: 10, every: [1200, 2000], dive: 2.0 },
+    ability: { id: 'shards', name: 'Ice Shards', shape: 'missiles', n: 3, spread: 20, speed: 120, r: 4, look: 'ice', tele: 650, dmg: 16, far: T(2), every: 5000,
+      tell: 'it hangs still; three thin red lines (0.65 s)', hits: 'three ice shards in a fan: 16', beat: 'step out of the fan sideways' },
+    card: { where: 'Frostpeak, the ice caves', look: 'A bat of frost and shadow; they hang in the ice caves and drop in flocks.' } },
+  'sand-scorpion': { name: 'sand scorpion', arch: 'Rusher', hp: 900, speed: 40, r: 7, top: 20,
+    bite: { tele: 420, reach: 16, lunge: 10, area: 11, dmg: 26, rest: [1100, 1700] },
+    ability: { id: 'dig', name: 'Burrow', shape: 'leap', r: 18, height: 0, air: 700, burrow: true, tele: 1100, dmg: 30, look: 'rock', far: 40, every: 6500,
+      tell: 'it digs in; a red circle follows you, then stops', hits: 'it bursts up out of the sand: 30', beat: 'keep moving; it is slow to dig out' },
+    card: { where: 'Cinder Desert', look: 'A small cousin of the Sandshade Scorpion, sand and shadow.' } },
+  'slag-imp': { name: 'slag imp', arch: 'Shooter', hp: 1200, speed: 26, r: 7, top: 26, keep: [T(4), T(5.5)],
+    spit: { tele: 500, dmg: 24, rest: [1500, 2300] },
+    ability: { id: 'glob', name: 'Slag Glob', shape: 'missiles', trail: 'fire', trailMs: 2500, trailDmg: 10, n: 1, speed: 70, r: 6, look: 'fire', tele: 700, dmg: 26, every: 6000,
+      tell: 'it scoops glowing slag; a red line (0.7 s)', hits: 'a slow glob that leaves burning slag behind it: 26, and 10 a tick in the slag', beat: 'step aside, and do not walk its trail' },
+    card: { where: 'The Ember Mines, the slag heaps', look: 'An imp of black slag cracked with fire, with a scrap-iron blade.' } },
+  'ink-moth': { name: 'ink moth', arch: 'Swarm', hp: 360, speed: 56, r: 6, top: 22, fly: 14,
+    peck: { dmg: 9, every: [1300, 2200], dive: 1.8 },
+    ability: { id: 'dust', name: 'Ink Dust', shape: 'ripple', n: 2, w: 10, gap2: 20, every2: 400, tele: 800, dmg: 18, look: 'ink', near: T(5), every: 6500,
+      tell: 'its wings beat hard; dust swirls round it (0.8 s)', hits: 'two rings of ink dust ripple out: 18 each', beat: 'Step through a ring, or stay far off' },
+    card: { where: 'Sylvanreach archive', look: 'Moths of ink with page-pattern wings; they gather where the Book has been read.' } },
+  'rot-treant': { name: 'rot-treant', arch: 'Brute', hp: 3200, speed: 14, r: 9, top: 30, big: true,
+    slam: { tele: 950, rx: 22, ahead: 16, dmg: 55, rest: [1500, 2200] },
+    ability: { id: 'roots', name: 'Root Grab', shape: 'pull', r: 44, pull: 0.03, tele: 1100, dmg: 35, look: 'thorns', near: T(5), every: 7500,
+      tell: 'its roots spread; a red ring round it, and Lio is dragged in (1.1 s)', hits: 'the roots snap shut: 35', beat: 'walk out against the drag, or Step out' },
+    card: { where: 'Sylvanreach; the Thornwall', look: 'A small tree of black rot that pulled itself out of the forest round the Thornwall.' } },
+  'ink-shade': { name: 'ink shade', arch: 'Rusher', hp: 1800, speed: 46, r: 6, top: 26,
+    bite: { tele: 400, reach: 18, lunge: 12, area: 12, dmg: 32, rest: [1000, 1500] },
+    ability: { id: 'inkstep', name: 'Ink Step', shape: 'charge', trail: 'ink', trailMs: 3000, trailDmg: 10, len: T(7), w: 10, ms: 380, tele: 800, dmg: 34, far: 40, near: T(8), every: 6000,
+      tell: 'it melts into a puddle; a red line (0.8 s)', hits: 'it runs the line as ink: 34, and the ink stays 3 s', beat: 'step off the line, and off the ink' },
+    card: { where: 'The Heart of Night', look: "The Book's own soldiers: shapes of near-black ink with a violet sheen." } },
 };
 const ELITE = { hp: 2.5, charge: { tele: 1000, len: T(5), w: 9, ms: 260, dmg: 40, every: [4500, 6500] } };
 const SHADOW_GROUPS = {                              // [kind, elite]: the arena's waves by region
-  woods: [['gloom-wolf', true], ['gloom-wolf'], ['shadow-crow'], ['shadow-crow'], ['shadow-crow'], ['murk-slime'], ['cinder-slime']],
-  hills: [['thorn-boar'], ['thorn-boar'], ['gloom-wolf'], ['gloom-wolf'], ['murk-slime'], ['murk-slime'], ['dusk-hare'], ['dusk-hare'], ['dusk-hare']],
-  saltmere: [['net-wraith'], ['net-wraith'], ['murk-slime'], ['murk-slime'], ['shadow-crow'], ['shadow-crow']],
-  frostpeak: [['frost-wolf', true], ['frost-wolf'], ['frost-wolf'], ['snow-shade'], ['shadow-crow'], ['shadow-crow']],
-  mines: [['mine-shade'], ['mine-shade'], ['cinder-slime'], ['cinder-slime'], ['gloom-wolf']],
+  woods: [['gloom-wolf', true], ['gloom-wolf'], ['shadow-crow'], ['shadow-crow'], ['shadow-crow'], ['murk-slime'], ['cinder-slime'], ['bramble-snake'], ['bramble-snake']],
+  hills: [['thorn-boar'], ['dusk-fox'], ['dusk-fox'], ['shadow-scarecrow'], ['gloom-wolf'], ['murk-slime'], ['dusk-hare'], ['dusk-hare'], ['dusk-hare']],
+  saltmere: [['fog-crab'], ['fog-crab'], ['net-wraith'], ['drowned-lantern'], ['drowned-lantern'], ['drowned-lantern'], ['murk-slime']],
+  frostpeak: [['frost-wolf', true], ['frost-wolf'], ['frost-wolf'], ['snow-shade'], ['ice-bat'], ['ice-bat'], ['ice-bat']],
+  desert: [['sand-scorpion'], ['sand-scorpion'], ['sand-scorpion'], ['slag-imp'], ['slag-imp'], ['cinder-slime']],
+  mines: [['mine-shade'], ['mine-shade'], ['slag-imp'], ['cinder-slime'], ['cinder-slime'], ['gloom-wolf']],
   concord: [['long-night-shade'], ['long-night-shade'], ['long-night-shade'], ['silent-ghost'], ['silent-ghost']],
-  sylvanreach: [['rot-stag'], ['rot-stag'], ['page-wraith'], ['ink-slime'], ['ink-slime']],
-  heart: [['hollow-knight'], ['hollow-knight'], ['long-night-shade'], ['long-night-shade'], ['ink-slime'], ['page-wraith']],
+  sylvanreach: [['rot-treant'], ['rot-stag'], ['page-wraith'], ['ink-moth'], ['ink-moth'], ['ink-moth'], ['ink-slime']],
+  siege: [['thorn-boar'], ['fog-crab'], ['snow-shade'], ['gloom-wolf', true], ['dusk-fox'], ['sand-scorpion'], ['long-night-shade'], ['murk-slime'], ['slag-imp'],
+    ['silent-ghost'], ['shadow-crow'], ['ice-bat'], ['ink-moth']],
+  heart: [['hollow-knight'], ['hollow-knight'], ['ink-shade'], ['ink-shade'], ['ink-slime'], ['page-wraith']],
 };
 let SHADOWS = {};                                    // shadows.json (main)
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -2325,7 +2383,10 @@ function cbDrawShadow(ctx, e) {
   let anim = 'idle', f = 0, deg = e.aim;
   const loop = name => { anim = name; f = Math.floor((t + e.seed) / A[name][2]); };
   if (e.dead) { anim = 'death'; f = fly && g - e.diedAt < 250 ? 0 : Math.min(A.death[1] - 1, Math.floor((g - e.diedAt - (fly ? 250 : 0)) / A.death[2])); if (fly && g - e.diedAt < 250) anim = 'hurt'; }
-  else if (a && a.kind === 'bite') { deg = a.ang; if (t < a.hit) { anim = 'idle'; f = 0; } else { anim = 'run'; f = 3; } }
+  else if (a && a.A && A.attack && !['charge', 'leap'].includes(a.kind)) {   // its own ability: the attack, timed to land on the hit
+    deg = a.ang; anim = 'attack'; f = Math.max(0, Math.floor((t - a.hit + Math.min(a.hit - a.g0, A.attack[1] * A.attack[2] * 0.5)) / A.attack[2]));
+  }
+  else if (a && a.kind === 'bite') { deg = a.ang; if (t < a.hit) { anim = 'idle'; f = 0; } else { anim = A.run ? 'run' : 'walk'; f = 3; } }
   else if (a && a.kind === 'slam') { deg = a.ang; anim = 'attack'; f = t < a.hit ? Math.min(1, Math.floor((t - a.g0) / 300)) : Math.min(4, 2 + Math.floor((t - a.hit) / 90)); }
   else if (a && a.kind === 'charge') { deg = a.ang; if (t < a.hit) { anim = A.idle ? 'idle' : 'walk'; f = 0; } else loop(A.run ? 'run' : 'walk'); }
   else if (a && a.kind === 'spit' && t < a.hit + 180) { deg = a.ang; anim = 'attack'; f = t < a.hit ? (t - a.g0 < (a.hit - a.g0) / 2 ? 0 : 1) : 2 + Math.floor((t - a.hit) / 90); }
@@ -4690,10 +4751,11 @@ async function main() {
     const base = F => ({ Rusher: ['Bite', 'its eyes flare; a short lunge', F.bite && F.bite.dmg, 'Step as it lunges, or keep moving'],
       Brute: ['Slam', 'a red circle in front of it', F.slam && F.slam.dmg, 'walk out of the circle, then punish the recovery'],
       Shooter: ['Shadow bolt', 'the bolt glows in it (0.5 s)', F.spit && F.spit.dmg, 'side-step the bolt, then chase it down'],
-      Caster: ['Burst', 'it sinks; a red circle under you', F.burst && F.burst.dmg, 'leave the circle'] })[F.arch];
+      Caster: ['Burst', 'it sinks; a red circle under you', F.burst && F.burst.dmg, 'leave the circle'],
+      Swarm: ['Dive', 'none: they are weak', F.peck && F.peck.dmg, 'kill them fast; sweeping Arts take the flock'] })[F.arch];
     const cards = Object.entries(SHADOW_FIGHT).filter(([k, F]) => F.card && SHADOWS[k]).map(([k, F]) => {
       const [n, tell, dmg, beat] = base(F), A = F.ability;
-      return { id: k, group: k === 'dusk-hare' ? [[k], [k], [k], [k]] : [[k], [k]], where: F.card.where, look: F.card.look,
+      return { id: k, group: k === 'dusk-hare' || F.fly ? [[k], [k], [k], [k]] : [[k], [k]], where: F.card.where, look: F.card.look,
         moves: [[n, tell, String(dmg), beat], [A.name, A.tell, A.hits, A.beat]] };
     });
     FOES.splice(FOES.findIndex(f => f.boss), 0, ...cards);

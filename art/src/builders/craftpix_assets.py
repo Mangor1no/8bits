@@ -315,6 +315,12 @@ WATER = [(0x08, 0x10, 0x1A), (0x10, 0x1C, 0x2A), (0x1A, 0x2C, 0x40), (0x26, 0x40
          (0x9A, 0xD0, 0xE8)]
 PALE = [(0x1A, 0x16, 0x24), (0x2E, 0x2A, 0x3E), (0x4A, 0x46, 0x60), (0x6E, 0x6A, 0x88), (0x96, 0x92, 0xB0), (0xBE, 0xBC, 0xD4),
         (0xE8, 0xE6, 0xF4)]
+DUSK = [(0x14, 0x0C, 0x18), (0x26, 0x16, 0x2C), (0x3C, 0x22, 0x40), (0x58, 0x30, 0x50), (0x7C, 0x42, 0x5C), (0xA8, 0x5C, 0x62),
+        (0xE0, 0x9A, 0x7A)]                         # the hills at dusk: violet into a rose-orange glow
+SLAG = [(0x16, 0x0A, 0x0A), (0x2A, 0x12, 0x10), (0x44, 0x1C, 0x16), (0x62, 0x28, 0x1A), (0x8A, 0x3A, 0x1E), (0xC8, 0x5A, 0x28),
+        (0xFF, 0xB0, 0x50)]                         # slag: black crust, glowing at the seams
+INKBLACK = [(0x03, 0x02, 0x05), (0x06, 0x05, 0x0A), (0x0A, 0x08, 0x10), (0x0E, 0x0B, 0x16), (0x14, 0x10, 0x20), (0x22, 0x1A, 0x34),
+            (0x7A, 0x5C, 0xB8)]                     # the Book's own ink: near black, a violet sheen at the edges
 _hum = lambda idle, walk, attack, hurt, death: [('idle', idle, 150), ('walk', walk, 110), ('attack', attack, 80), ('hurt', hurt, 70),
                                                 ('death', death, 100)]
 # kind: (where the pack's sheet for an animation is, its cell, [(our animation, the pack's, ms)], how its eyes are found)
@@ -343,6 +349,9 @@ SHADOWS = {
     'hollow-knight': (_sword(3), 64, _hum('Idle', 'Walk', 'attack', 'Hurt', 'Death'), 'none', INK),
     'net-wraith': (_vamp(1), 64, _hum('Idle', 'Walk', 'Attack', 'Hurt', 'Death'), 'none', WATER),
     'silent-ghost': (_vamp(2), 64, _hum('Idle', 'Walk', 'Attack', 'Hurt', 'Death'), 'none', PALE),
+    'dusk-fox': (_hunt('Fox'), 32, [('idle', 'Idle', 150), ('run', 'Run', 70), ('hurt', 'Hurt', 70), ('death', 'Death', 100)], 'fox', DUSK),
+    'slag-imp': (_orcs(2), 64, _hum('idle', 'walk', 'attack', 'hurt', 'death'), 'none', SLAG),
+    'ink-shade': (_sword(2), 64, _hum('Idle', 'Walk', 'attack', 'Hurt', 'Death'), 'none', INKBLACK),
     'page-wraith': (_vamp(3), 64, _hum('Idle', 'Walk', 'Attack', 'Hurt', 'Death'), 'none', INK),
 }
 
@@ -430,6 +439,8 @@ def _shadows():
                            'dirs': DIRS, 'anims': table, 'eyes': eyes}     # eyes: [anim][dir][frame] = pupils
     with open(out('sprites', 'enemies', 'shadows.json'), 'w') as fh:
         json.dump(catalogue, fh, indent=1)
+    from builders import mob_assets                      # the PixelLab shadows go in the same catalogue
+    mob_assets.build()
 
 def build():
     if not os.path.isdir(os.path.join(VENDOR, 'ruined-temple')):
