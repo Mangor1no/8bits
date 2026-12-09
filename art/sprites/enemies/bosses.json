@@ -36,6 +36,48 @@
    ]
   }
  },
+ "sentinel": {
+  "name": "Shade Sentinel",
+  "chapter": 3,
+  "sheet": "enemies/sentinel.png",
+  "cell": 128,
+  "anchor": [
+   64,
+   101
+  ],
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    1,
+    700
+   ],
+   "walk": [
+    8,
+    6,
+    120
+   ],
+   "cleave": [
+    16,
+    7,
+    90
+   ],
+   "cleansed": [
+    24,
+    1,
+    1000
+   ]
+  }
+ },
  "thornmother": {
   "name": "The Thornmother",
   "chapter": 2,

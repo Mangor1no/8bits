@@ -101,6 +101,7 @@ Size: S = 48 px, M = 64 px, L = 80 px, XL = 96 px.
 `BOSS_FIGHT`). Everything they do is telegraphed in red and can be walked or Stepped out of; numbers are first guesses.
 - **Gloomhound Alpha:** runs Lio down. Bite (red cone), Pounce (red line); at half HP it Howls (red ring), goes faster and Pounces twice.
 - **The Thornmother:** rooted; the fight is about space. Thorn Lash (wide red cone) up close; Bramble lines (red lines from her roots; the thorns run along them, a fan of three in phase 2); Root snares (red circles opening under Lio one after another, 3, then 4) when he keeps away; at half HP she Weeps (a wide red ring) and shadow crows come out of the thorns, again every 16 s and whenever Lio hugs her trunk. Cleansed: Old Mother Oak.
+- **Shade Sentinel:** walks Lio down, slow and heavy. Cleave (red cone, a big sword swing) up close; Shield Rush (a red line, then it charges along it), and if Lio stands so the rush ends in a column it crashes into it and is **dazed** for about 2 s, the time to punish it; at half HP it Quakes (a red ring), gets faster and every Rush ends in a Quake. Cleansed: rusty empty armour, and in its chest plate Aldric's journal.
 
 ### Arc 2 — Which One Is You? (Mossback Hills)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |

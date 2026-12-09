@@ -30,6 +30,14 @@ BOSSES = {
         'anims': [('idle', 120), ('run', 90), ('howl', 110)],
         'stray': lambda r, g, b: g > r + 30 and g > 90,          # cyan or green on a violet-black wolf
     },
+    'sentinel': {
+        'name': 'Shade Sentinel', 'chapter': 3, 'cell': 128, 'anchor': [64, 101],
+        # an armed knight, so the template clips (which drop the sword and shield) are out: the idle is its
+        # 8 rotations (the game breathes it), the walk and cleave are v3 clips, centred on 128 cells; the
+        # cleansed heap of empty armour (a 1-direction object) is the same in every row
+        'anims': [('idle', 700), ('walk', 120), ('cleave', 90), ('cleansed', 1000)],
+        'stray': lambda r, g, b: False,
+    },
     'thornmother': {
         'name': 'The Thornmother', 'chapter': 2, 'cell': 96, 'anchor': [48, 84],
         # rooted, so one view, facing Lio's side of the clearing (a 1-direction PixelLab object, v3 clips):

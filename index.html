@@ -159,7 +159,7 @@
       <label>Class <select id="cbClass"></select></label>
       <label>Weapon <select id="cbWeapon"></select></label>
       <label>Hit feel <select id="cbFeel"><option value="new">v0.2: tiers (new)</option><option value="old">v0.1: flat (old)</option></select></label>
-      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="woods">shadows: Whispering Woods</option><option value="hills">shadows: Mossback Hills</option><option value="gloomhound">boss: Gloomhound Alpha</option><option value="thornmother">boss: The Thornmother</option></select></label>
+      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="woods">shadows: Whispering Woods</option><option value="hills">shadows: Mossback Hills</option><option value="gloomhound">boss: Gloomhound Alpha</option><option value="thornmother">boss: The Thornmother</option><option value="sentinel">boss: Shade Sentinel</option></select></label>
       <label><input type="checkbox" id="cbSwings" checked> foes swing</label>
       <label><input type="checkbox" id="cbFast" checked> short cooldowns</label>
     </div>
@@ -2492,6 +2492,111 @@ function cbDrawThorn(ctx, e) {
     ctx.fillStyle = `rgba(255,${i % 2 ? 176 : 210},${i % 2 ? 80 : 122},${(0.9 * Math.sin(s * Math.PI)).toFixed(2)})`; ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
   }
 }
+// ---- Shade Sentinel (Ch 3): hollow armour full of shadow guarding the ruined tower, Aldric's journal in its chest. A PixelLab
+// character (8 directions: idle, walk, cleave; bosses.json). It walks Lio down and Cleaves (a wide red cone), and from
+// range charges behind its shield along a red line (Shield Rush). Baited into a column, it crashes and stands dazed: the
+// time to hit it. From half HP every Rush ends in a Quake, a red ring where it stops. Cleansed: the armour falls empty.
+function cbSentinelStep(e, step) {
+  const B = BOSSES[e.boss], h = cb.hero, a = e.act, p = e.phase - 1;
+  e.shownHp += (e.hp - e.shownHp) * Math.min(1, step / 260);
+  e.moving = false;
+  if (a) {
+    if (a.kind === 'cleave' && !a.struck && cb.g >= a.hit) {
+      a.struck = true; cbImpact('slash-hit', a.x + uv(a.ang)[0] * 30, a.y + uv(a.ang)[1] * 30 - 8); cbBossStrikes(e, a, 'Cleave', B.cleave.dmg);
+    } else if (a.kind === 'rush' && cb.g >= a.hit && !a.stopped) {
+      const R = B.rush, k = Math.min(1, (cb.g - a.hit) / R.ms), [ux, uy] = uv(a.ang);
+      e.x = a.x + ux * a.len * k; e.y = a.y + uy * a.len * k; e.moving = true;
+      if (!a.struck && dist(e, h) < a.w + 8) { a.struck = true; cbBossStrikes(e, a, 'Shield Rush', R.dmg); }
+      if (k >= 1) {
+        a.stopped = true;
+        if (a.pillar) {                              // into the column: it crashes and stands dazed
+          a.dazed = true; a.end = cb.g + R.daze; cb.shake = { from: cb.real, ms: 260, amp: 4 };
+          cbImpact('smash-hit', e.x + ux * 10, e.y + uy * 6 - 14); cbLog(`${B.name}: crashes into the column · DAZED`);
+        } else {
+          a.end = cb.g + 300;
+          if (e.phase === 2) a.quake = true;
+        }
+      }
+    } else if (a.kind === 'quake' && !a.struck && cb.g >= a.hit) {
+      a.struck = true; cbImpact('shadow-hit', e.x, e.y - 10); cb.shake = { from: cb.real, ms: 300, amp: 4 }; cb.dark = { from: cb.g, until: cb.g + 250 };
+      cbBossStrikes(e, a, 'Quake', B.quake.dmg);
+    }
+    if (a.kind !== 'rush' || cb.g < a.hit) e.aim = a.ang ?? e.aim;
+    if (cb.g >= a.end) {
+      e.act = null; e.nextMove = cb.g + (e.phase === 2 ? 380 : 650);
+      if (a.quake) cbSentinelStart(e, 'quake');
+    }
+    return;
+  }
+  if (e.phase === 1 && e.hp <= e.max / 2) {
+    e.phase = 2; cbLog(`${B.name}: THE KEEPER IS GONE. THE STORY IS FINISHED. (faster; every Rush ends in a Quake)`);
+    cbSentinelStart(e, 'quake'); return;
+  }
+  const d = dist(e, h), ang = angTo(e, h);
+  e.aim = ang;
+  if (cb.g >= e.nextMove && cbFoesSwing()) {
+    if (d < B.cleave.reach - 8) { cbSentinelStart(e, 'cleave'); return; }
+    if (d > 56 && d < T(10) && cb.g >= e.nextPounce) { cbSentinelStart(e, 'rush'); return; }
+  }
+  if (d > B.cleave.reach - 14) {
+    const v = B.speed[p] / 1000 * (cb.g < e.slowUntil ? 0.5 : 1) * step, [ux, uy] = uv(ang);
+    cbClampMove(e, e.x + ux * v, e.y + uy * v, (x, y) => blocked(x, y, 8));
+    e.moving = true;
+  }
+}
+function cbSentinelStart(e, kind) {
+  const B = BOSSES[e.boss], h = cb.hero, p = e.phase - 1, ang = angTo(e, h), g = cb.g;
+  e.moving = false;
+  if (kind === 'cleave') {
+    const t = B.cleave.tele[p];
+    e.act = { kind, g0: g, hit: g + t, end: g + t + 420, ang, x: e.x, y: e.y - 6, reach: B.cleave.reach, half: B.cleave.half };
+  } else if (kind === 'rush') {                      // the line runs to the first wall or column, past Lio
+    const R = B.rush, [ux, uy] = uv(ang);
+    let len = 0; while (len < R.len && !blocked(e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
+    const pillar = len < R.len && inArena(e.x + ux * (len + 4), e.y + uy * (len + 4), 6);
+    e.act = { kind, g0: g, hit: g + R.tele[p], end: g + R.tele[p] + R.ms + 400, ang, x: e.x, y: e.y, len, w: R.w, pillar };
+    e.nextPounce = g + R.every[p];
+  } else e.act = { kind, g0: g, hit: g + B.quake.tele, end: g + B.quake.tele + 450, x: e.x, y: e.y, r: B.quake.r, ang: e.aim };
+}
+let cbSentinelOff = null;
+function cbDrawSentinel(ctx, e) {
+  const B = BOSSES[e.boss], g = cb.g, a = e.act, c = B.cell;
+  if (!cbSentinelOff) { cbSentinelOff = document.createElement('canvas'); cbSentinelOff.width = cbSentinelOff.height = c; }
+  const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
+  const hurtAt = e.hits.length ? e.hits[e.hits.length - 1] : -1e9;
+  if (!a && hurtAt > e.hurtShownAt + 600) e.hurtShownAt = hurtAt;
+  let anim = 'idle', f = Math.floor(t / B.anims.idle[2]), push = 0, wob = 0, deg = e.aim;
+  if (a && a.kind === 'cleave') {                    // up as the cone fills, across as it lands
+    anim = 'cleave'; f = t < a.hit ? Math.min(3, Math.floor((t - a.g0) / ((a.hit - a.g0) / 4))) : Math.min(7, 4 + Math.floor((t - a.hit) / 90));
+  } else if (a && a.kind === 'rush') {
+    deg = a.ang;
+    if (t < a.hit) push = -4 * Math.min(1, (t - a.g0) / Math.min(300, a.hit - a.g0));
+    else if (a.dazed) { wob = Math.round(Math.sin(t / 70) * 2); f = 0; }
+    else { anim = 'walk'; f = Math.floor(t / 55); }
+  } else if (a && a.kind === 'quake') { if (t < a.hit) wob = Math.round(Math.sin(t / 22) * (t - a.g0) / (a.hit - a.g0) * 2); }
+  else if (t - e.hurtShownAt < 160) push = -2 * (1 - (t - e.hurtShownAt) / 160);
+  else if (e.moving) { anim = 'walk'; f = Math.floor(t / B.anims.walk[2]); }
+  const [pux, puy] = uv(deg), ox = Math.round(pux * push) + wob, oy = Math.round(puy * push) + (anim === 'idle' && !a ? Math.floor(t / 650) % 2 : 0);   // it breathes
+  const [row0, n] = B.anims[anim], d = B.dirs.indexOf(cbBossDeg(B, deg));
+  const oc = cbSentinelOff.getContext('2d');
+  oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
+  blit(oc, B.sheet, (anim === 'cleave' ? Math.min(f, n - 1) : f % n) * c, (row0 + d) * c, c, c, 0, 0);
+  const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6]
+    : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
+    : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
+  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
+  ctx.fillStyle = 'rgba(12,21,41,0.35)';
+  ctx.beginPath(); ctx.ellipse(Math.round(e.x), Math.round(e.y) + 1, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.drawImage(cbSentinelOff, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy);
+  if (a && a.dazed) for (let i = 0; i < 3; i++) {     // dazed: stars round its helmet
+    const s = t / 260 + i * 2.1, x = e.x + Math.cos(s) * 9, y = e.y - 82 + Math.sin(s) * 3;
+    ctx.fillStyle = '#ffd45a'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); ctx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
+  }
+  for (let i = 0; i < (e.phase === 2 ? 8 : 4); i++) {   // shadow leaking from its joints
+    const s = (g / 1200 + i / 8) % 1, x = e.x + Math.sin(i * 2.7 + g / 450) * 10, y = e.y - 30 - (i % 3) * 14 - s * 18;
+    ctx.fillStyle = `rgba(${i % 2 ? '74,56,102' : '42,31,61'},${(0.7 * (1 - s)).toFixed(2)})`; ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
+  }
+}
 // ---- bosses. Gloomhound Alpha (Ch 1): the smoke wolf that was Biscuit, the Hendersons' old sheepdog. Its sheet and frames
 // come from bosses.json (PixelLab idle, run and howl, packed by build.py bosses); the bite, the pounce and its flinch are
 // those frames moved by the game: pulled back, lunged on the run's stride, thrown in an arc.
@@ -2510,6 +2615,11 @@ const BOSS_FIGHT = {
     ring: { r: 76, tele: 1200, dmg: 40, every: 7000 },
     crows: { every: 16000, max: 3 },
     cleansed: { anim: 'cleansed', under: 'thorns', who: 'Old Mother Oak, the last tree the elves planted' } },
+  sentinel: { r: 12, hp: 26000, speed: [22, 30], at: [CB.W / 2, 96], custom: true,
+    cleave: { reach: 54, half: 65, tele: [760, 560], dmg: 55 },
+    rush: { len: T(9), w: 11, tele: [900, 700], ms: 450, dmg: 50, every: [5000, 3800], daze: 1800 },
+    quake: { r: 60, tele: 800, dmg: 35 },
+    cleansed: { anim: 'cleansed', under: 'armour', who: "nothing: rusty empty armour, and in its chest plate Aldric's journal" } },
 };
 let BOSSES = {};                                     // bosses.json and BOSS_FIGHT together (main)
 const cbBossDeg = (B, deg) => B.dirs.length === 1 ? B.dirs[0] : B.dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
@@ -2522,11 +2632,11 @@ function cbBoss(kind) {
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
   if (a.kind === 'slam') return false;              // what a slam does is on the ground (cbThornGround)
-  if (a.kind === 'bite' || a.kind === 'lash') {
+  if (a.kind === 'bite' || a.kind === 'lash' || a.kind === 'cleave') {
     const d = Math.hypot(x - a.x, y - a.y);
     return d <= a.reach && Math.abs(angDiff(Math.atan2(y - a.y, x - a.x) * 180 / Math.PI, a.ang)) <= a.half;
   }
-  if (a.kind === 'pounce') {                         // near the segment it leaps along
+  if (a.kind === 'pounce' || a.kind === 'rush') {    // near the segment it leaps along
     const [ux, uy] = uv(a.ang), px = x - a.x, py = y - a.y, k = Math.max(0, Math.min(a.len + a.w, px * ux + py * uy));   // and where it lands
     return Math.hypot(px - ux * k, py - uy * k) <= a.w;
   }
@@ -2565,6 +2675,7 @@ function cbBossStart(e, kind) {
 }
 function cbBossStep(e, step) {
   if (BOSSES[e.boss].rooted) { cbThornStep(e, step); return; }
+  if (e.boss === 'sentinel') { cbSentinelStep(e, step); return; }
   const B = BOSSES[e.boss], h = cb.hero, a = e.act;
   e.shownHp += (e.hp - e.shownHp) * Math.min(1, step / 260);
   if (a) {
@@ -2613,11 +2724,11 @@ function cbBossTelegraph(ctx, e) {
   const f = Math.max(0, Math.min(1, (cb.g - a.g0) / (a.hit - a.g0)));
   ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.3)'; ctx.lineWidth = 1;
   if (a.kind === 'slam') { ctx.restore(); return; }
-  if (a.kind === 'bite' || a.kind === 'lash') {
+  if (a.kind === 'bite' || a.kind === 'lash' || a.kind === 'cleave') {
     const r0 = a.half * Math.PI / 180, c = a.ang * Math.PI / 180;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach, c - r0, c + r0); ctx.closePath(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach * f, c - r0, c + r0); ctx.closePath(); ctx.fill();
-  } else if (a.kind === 'pounce') {
+  } else if (a.kind === 'pounce' || a.kind === 'rush') {
     ctx.translate(a.x, a.y); ctx.rotate(a.ang * Math.PI / 180);
     ctx.strokeRect(0, -a.w + 0.5, a.len + a.w, a.w * 2); ctx.fillRect(0, -a.w, (a.len + a.w) * f, a.w * 2);
   } else {
@@ -2632,6 +2743,7 @@ function cbDrawBoss(ctx, e) {
   if (!cbBossOff) { cbBossOff = document.createElement('canvas'); cbBossOff.width = cbBossOff.height = c; }
   if (e.dead) { cbDrawCleanse(ctx, e); return; }
   if (B.rooted) { cbDrawThorn(ctx, e); return; }
+  if (e.boss === 'sentinel') { cbDrawSentinel(ctx, e); return; }
   const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
   const hurtAt = e.hits.length ? e.hits[e.hits.length - 1] : -1e9;
   if (!a && hurtAt > e.hurtShownAt + 600) e.hurtShownAt = hurtAt;      // a flinch now and then, not on every hit
@@ -3130,6 +3242,11 @@ const FOES = [
       ['Bramble lines', 'red lines run from her roots at Lio (1.0 s; 0.82 s)', 'thorns burst along them: 45; three in a fan in phase 2', 'step sideways off the line'],
       ['Root snares', 'red circles open under Lio one after another (0.9 s each)', 'thorns burst up: 30 each; 4 in phase 2', 'keep moving: each lands where Lio was'],
       ['Weep', 'a red ring all round her (1.2 s) at half HP, every 16 s after, and when Lio hugs her trunk', '40, and up to three shadow crows burst out of the thorns', 'walk out of the ring; kill the crows fast']] },
+  { id: 'sentinel', boss: true, where: "Chapter 3, the Ruined Keeper's Tower",
+    look: "Shade Sentinel: a suit of hollow armour full of shadow, guarding the ruined tower, ember eyes in the empty helm. Through a crack in its chest plate, a leather journal. Beaten, the armour falls empty and the journal is Aldric's.",
+    moves: [['Cleave', 'it raises the greatsword; a wide red cone (0.76 s; 0.56 s)', '55', 'get beside or behind it; Step through the swing'],
+      ['Shield Rush', 'a red line to the first wall or column (0.9 s; 0.7 s)', 'it charges the line behind its shield: 50', 'step off the line; stand in front of a column and it crashes into it, dazed for 1.8 s'],
+      ['Quake', 'a red ring round it (0.8 s): at half HP, then at the end of every Rush', '35', 'after you dodge a Rush, keep running']] },
 ];
 const foeShow = { cb: null, key: '' };
 let foeCtx = null;
@@ -3250,7 +3367,7 @@ async function main() {
   SHADOWS = D.shadows || {};
   if (!Object.keys(SHADOWS).length) for (const k of Object.keys(SHADOW_GROUPS)) $('cbFoe').querySelector(`[value=${k}]`).remove();
   for (const [k, b] of Object.entries(D.bosses || {})) if (BOSS_FIGHT[k]) BOSSES[k] = { ...b, ...BOSS_FIGHT[k], ax: b.anchor[0], ay: b.anchor[1] };
-  for (const k of ['gloomhound', 'thornmother']) if (!BOSSES[k]) $('cbFoe').querySelector(`[value=${k}]`).remove();
+  for (const k of ['gloomhound', 'thornmother', 'sentinel']) if (!BOSSES[k]) $('cbFoe').querySelector(`[value=${k}]`).remove();
   fillSelect($('hair'), [['Hair', [...HAIRS.map(h => [h, h]), ['none', 'bald']]]], 'short');
   fillSelect($('rank'), [['Rank', RANKS.map(r => [r, r])]], 'Torch');
   fillSelect($('weapon'), CLASSES.map(([l, , ws]) => [l, ws.map(w => [w, pretty(w)])]), 'broadsword');

@@ -71,6 +71,9 @@ So far: **Gloomhound Alpha** (Ch 1; idle, run, howl) and **The Thornmother** (Ch
 she is a 1-direction PixelLab object (`'dirs': ['south']`; idle, lash, slam, weep, v3 clips), and her cleansed form,
 **Old Mother Oak** (its idle packed ping-pong as the `cleansed` animation), is in the same sheet; the thorns that burst
 from the ground in her fight are drawn by the game.
+The **Shade Sentinel** (Ch 3) carries a sword and shield, which the template clips drop, so its idle is the 8
+rotations (the game breathes it) and its walk and cleave are v3 clips in all 8 directions, centred on 128-px cells (frames
+that smear or recolour the sword dropped or redrawn); its cleansed heap of empty armour is one image in every row.
 
 ## PixelLab pieces
 
