@@ -35,12 +35,12 @@ dash and the bell ring are drawn for the game's top-down camera (areas on the fl
 `python3 build.py vfx` (needs Node 18+) exports them to `sprites/fx/vfx/` (see
 [sprites/README.md](sprites/README.md#fxvfx-effects-drawn-with-pixelfx)).
 
-## CraftPix packs (the temple arena, the orcs)
+## CraftPix packs (the temple arena, effects)
 
-The arena floor and the orc foes come from [CraftPix](https://craftpix.net/freebies/) freebie packs, picked to match
+The arena floor and some effects come from [CraftPix](https://craftpix.net/freebies/) freebie packs, picked to match
 our look (the benchmark is the *Free Ruined Temple Top-Down Location* pack). Their licence lets us use and change them
 in the game but not hand the raw files on, so the packs are **not in the repo**: download them (a free CraftPix account)
-and unzip each into the git-ignored `vendor/craftpix/<pack>/` (`ruined-temple/`, `orc/`, …). `python3 build.py craftpix`
+and unzip each into the git-ignored `vendor/craftpix/<pack>/` (`ruined-temple/`, `explosions/`, …). `python3 build.py craftpix`
 then bakes only finished game art from them: `sprites/arena/`, `sprites/enemies/` and `sprites/fx/craftpix/`
 ([src/builders/craftpix_assets.py](src/builders/craftpix_assets.py)). Without the packs that part is skipped and the
 committed sheets stay as they are.
@@ -54,23 +54,21 @@ between enemies and the staff's charge glow are drawn by the game. No free pack 
 cave pack's are skull pentagrams), so the runes are ours: `src/effects/runes.py` draws them (`build.py fx`) to
 `sprites/fx/runes/` and `runes.json`: the big one for Storm Rune, the small one for Blink's rune and Rune Burst.
 
-The **shadow foes** come from two more freebies, *Hunt Animals* (`vendor/craftpix/hunt-animals/`) and *Slime Mobs*
-(`vendor/craftpix/slime-mobs/`): `_shadows` recolours each to the violet-black shadow ramp with ember eyes and packs
-`sprites/enemies/<kind>.png` and `shadows.json`: the gloom-wolf (fox), shadow crow (black grouse), thorn boar, murk
-slime and cinder slime. The skull-and-bones slime is left out (no skulls on shadows).
 
-## LPC (the shadow people, in 8 directions)
+## LPC (the shadow people and the orcs, in 8 directions)
 
 The humanoid shadows (hollow knight, Long Night shade, ink shade, snow shade, mine shade, slag imp, net wraith, silent
-ghost, page wraith, shadow scarecrow) are built from the
+ghost, page wraith) and the practice orcs are built from the
 [Universal LPC Spritesheet Character Generator](https://github.com/liberatedpixelcup/Universal-LPC-Spritesheet-Character-Generator)'s
 layers. Clone it (a sparse checkout of `spritesheets/`, `sheet_definitions/` and `sources/` is enough) into the
-git-ignored `vendor/lpc/`; `python3 build.py lpc` (also run by `craftpix`) then composes each kind from its LPC items
+git-ignored `vendor/lpc/`; `python3 build.py mobs` then composes each kind from its LPC items
 (`KINDS` in [src/builders/lpc_assets.py](src/builders/lpc_assets.py)) as the generator would, wraps it in shadow (the
 region's ramp, ember eyes from LPC's eye layer), scales it to Lio's size with an outline-keeping downscale
 ([src/builders/shrink.py](src/builders/shrink.py)) and adds the four diagonals (the front or back body, narrowed and
 turned, under the side view's head). The LPC art is CC0 / CC-BY / CC-BY-SA / OGA-BY / GPL: unlike CraftPix it may be
-changed and shared, but **every author must be credited**. The build writes the credits for the items used to
+changed and shared, but **every author must be credited**. The other shadows (the beasts, slimes, flyers, snake, crab,
+scorpion, treant and scarecrow) are modelled in 3D in code (`src/builders/creatures.py`, `src/lib/sculpt.py`; it
+needs numpy: `pip install pillow numpy`). The build writes the credits for the items used to
 [LPC-CREDITS.md](LPC-CREDITS.md) and `sprites/enemies/lpc-credits.json`; the game's credits must show them.
 
 ## Bosses

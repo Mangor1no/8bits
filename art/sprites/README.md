@@ -161,36 +161,32 @@ like the pixelfx ones (`page-data.js` merges both). `cp-bomb` (Circle_explosion)
 blast. `cp-venom-burst` (Explosion_gas_circle, pulled to our venom green): Venom Bloom's contagion when an
 Envenomed enemy dies. The small bounces and every other effect stay pixelfx.
 
-## `enemies/` (from CraftPix)
+## `enemies/` (every foe faces 8 ways)
 
-`orc.png` (Orc1) and `orc-big.png` (Orc3, the big foe): 64 × 64 cells, the feet on the anchor (32, 43), the head
-29 (big: 36) px above. Rows, each in the directions down, left, right, up: idle 4, walk 6, attack 8 (0-1 wind-up,
-held while the telegraph fills, 2-7 the swing once it lands), hurt 6, death 8.
+Every foe's sheet has one row per animation **per direction**, the eight directions in the order
+`right, down-right, down, down-left, left, up-left, up, up-right` (the game picks the nearest of the eight).
 
-**The shadows** (`build.py craftpix`, `_shadows`): CraftPix freebies recoloured to the shadow ramp (violet-black,
-its darkest the outline) with ember eyes, one archetype each (`docs/systems/combat.md` §5). From the *Hunt Animals*
-pack (32 × 32 cells): `gloom-wolf.png` (the fox; Rusher), `shadow-crow.png` (the black grouse; Swarm, flies) and
-`thorn-boar.png` (the boar; Brute). From the *Slime Mobs* pack (64 × 64 cells): `murk-slime.png` (Slime1; Shooter)
-and `cinder-slime.png` (Slime3, its fire kept on an ember ramp; Caster). Each sheet's rows are its animations in the
-directions down, left, right, up; `shadows.json` gives per kind the cell, the feet anchor, `{animation: [first row,
-frames, ms]}` and `eyes` (`[animation][direction][frame]` = the ember pupils' pixels, which the game flares as a
-Rusher winds up). The smoke curling off them, the Elite's violet aura and the death puff are drawn by the game.
+`orc.png` (the plain orc) and `orc-big.png` (the big foe), the arena's practice foes, built from LPC layers in their own
+colours (`build.py mobs`, `lpc_assets.ORCS`): 64 × 64 cells, the feet on the anchor (32, 43). Blocks of 8 rows: idle 4,
+walk 8, attack 8 (0-1 wind-up, held while the telegraph fills, 2-7 the swing once it lands), hurt 6, death 8.
 
-The later regions' shadows (same layout): more CraftPix sheets on a region's ramp (frost, ink, near-black ink, water,
-pale, dusk, slag): `dusk-hare`, `rot-stag` (Hunt Animals), `frost-wolf`, `dusk-fox` (the fox again), `ink-slime` (Slime2),
-and seven drawn with PixelLab
-(`build.py mobs`, `builders/mob_assets.py`, from the strips in `art/src/pixellab/mobs/<kind>/{move,attack}.png`, 48 × 48
-cells, one facing; a side view is mirrored for left): `bramble-snake`, `fog-crab`, `drowned-lantern`,
-`ice-bat`, `sand-scorpion`, `ink-moth`, `rot-treant`; their idle, hurt (flash and shake) and death (coming apart into
-smoke) are drawn from the first frame. No `eyes` for these: the glow is in the drawing.
+**The shadows** (`build.py mobs`; one archetype each, `docs/systems/combat.md` §5). `shadows.json` gives per kind the
+sheet, its square `cell`, the feet `anchor`, `dirs` (the eight), `anims` `{animation: [first row, frames, ms]}` and
+`eyes` (`[animation][direction][frame]` = the ember pixels, which the game flares as a Rusher winds up). Animations:
+idle, run or walk (fly for flyers), attack (the hit lands in its middle; a Caster's burst: 1 sunk, 2 rising, 3+ the
+burst), hurt 4 (a flash and a shake) and death (it falls, then comes apart into smoke). The smoke curling off them,
+the Elite's violet aura, the ground shadow and a flyer's height are drawn by the game. Every kind keeps the ember
+eyes and a dark coloured outline, but has its own shape and colours, so no two read alike.
 
-**The shadow people, from LPC, in 8 directions** (`build.py lpc`, `builders/lpc_assets.py`, credits in
-[art/LPC-CREDITS.md](../LPC-CREDITS.md)): `hollow-knight`, `long-night-shade`, `ink-shade`, `snow-shade`, `mine-shade`,
-`slag-imp`, `net-wraith`, `silent-ghost`, `page-wraith`, `shadow-scarecrow`. Their `dirs` are the eight
-`right, down-right, down, down-left, left, up-left, up, up-right`, one row each per animation (the game picks the
-nearest of the eight); each kind has its own square `cell` (a long weapon's swing makes it bigger) and feet `anchor`.
-Animations: idle 2, walk 8, attack (its LPC slash, thrust, spellcast or pickaxe swing), hurt 4 (a flash and a shake),
-death 7 (it staggers and slumps, then goes to smoke); `eyes` as for the CraftPix shadows.
+- **The people, from LPC** (`builders/lpc_assets.py`, credits in [art/LPC-CREDITS.md](../LPC-CREDITS.md)):
+  `hollow-knight`, `long-night-shade`, `ink-shade`, `snow-shade` (a troll), `mine-shade`, `slag-imp` (winged, horned,
+  tailed), `net-wraith`, and `silent-ghost` and `page-wraith`, which float, their legs thinning into wisps. Each is LPC
+  items recoloured to the region's ramp, scaled to Lio's height and given its diagonals in code.
+- **The creatures, modelled in 3D** (`builders/creatures.py` on `lib/sculpt.py`: each is built of ellipsoids and
+  limbs, rendered from any angle in flat light bands with coloured outlines): the four-legged `gloom-wolf`,
+  `frost-wolf`, `dusk-fox`, `thorn-boar`, `dusk-hare` (it hops), `rot-stag`; the slimes `murk-slime`, `cinder-slime`
+  (sinks and bursts up in flame), `ink-slime`; the flyers `shadow-crow`, `ice-bat`, `ink-moth`, `drowned-lantern`;
+  and `bramble-snake`, `fog-crab`, `sand-scorpion`, `rot-treant` and `shadow-scarecrow` (it hops on its pole).
 
 ## `props/`
 

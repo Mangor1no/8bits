@@ -12,14 +12,14 @@ Each kind goes into sprites/enemies/shadows.json like the others: rows anim x 8 
 listed with its authors and licences in sprites/enemies/lpc-credits.json (the game's credits read it).
 """
 import json
+import math
 import os
 import re
 
 from PIL import Image
 
 from .common import out
-from . import craftpix_assets as cp
-from . import mob_assets as mob
+from . import shadow_common as cp
 
 LPC = os.path.join(os.path.dirname(__file__), '..', '..', 'vendor', 'lpc')
 SHEETS = os.path.join(LPC, 'spritesheets')
@@ -207,7 +207,7 @@ EYES = Layer('eyes/human/adult/default', 999, head=True)     # where the eyes ar
 
 def _ramp_of(frames_by_anim, shade):
     cols = {c[:3] for by in frames_by_anim.values() for fs in by.values() for f in fs for c in f.getdata() if c[3]}
-    return cp._ramp(cols, shade)
+    return cp.ramp_of(cols, shade)
 
 
 def _shade(im, ramp_of):
@@ -230,7 +230,7 @@ def _pupils(mask, figure):
     for y in range(mask.height):
         for x in range(mask.width):
             c = mp[x, y]
-            if c[3] and cp._lum(c) > 80 and fp[x, y][3]:
+            if c[3] and cp.lum(c) > 80 and fp[x, y][3]:
                 res.append((x, y))
     return res
 
@@ -238,7 +238,29 @@ def _pupils(mask, figure):
 from .shrink import shrink
 
 
-def build_kind(kind, spec):
+def _hash(x, y):
+    h = (x * 374761393 + y * 668265263) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return (h ^ (h >> 16)) / 2 ** 32
+
+
+def _float(im, i, n, feet, k):
+    """A ghost: lifted off the ground, bobbing, its lower body thinning away into wisps (no legs)."""
+    lift = 4 + round(1.5 * math.sin(i / max(1, n) * 2 * math.pi))
+    res = Image.new('RGBA', im.size)
+    res.alpha_composite(im, (0, -lift))
+    px = res.load()
+    fade0, fade1 = feet - lift - round(20 * k), feet - lift
+    for y in range(max(0, fade0), min(im.height, fade1 + 1)):
+        q = (y - fade0) / max(1, fade1 - fade0)            # 0 at the waist .. 1 at the hem
+        for x in range(im.width):
+            if px[x, y][3] and _hash(x, y + i * 7) < q * 1.15:
+                px[x, y] = (0, 0, 0, 0)
+    return res
+
+
+def render_kind(kind, spec):
+    """Every animation in eight directions, shaded and scaled: ({anim: {dir: [frames]}}, eyes, feet, canvas size)."""
     layers = _layers(spec['items'], spec.get('body', 'male'))
     anims = {
         'idle': _seq('idle') if spec.get('idle', True) else _seq('walk', [0]),
@@ -247,57 +269,64 @@ def build_kind(kind, spec):
         'death': _seq('hurt', range(4)),            # the stagger and slump; not the fall (head-on, it reads as a skull)
     }
     frames = {a: _eight(layers, s) for a, s in anims.items()}
-    masks = {a: _eight([EYES], s) for a, s in anims.items()} if spec.get('eyes', True) else None
-    ramp_of = _ramp_of(frames, spec['shade'])
+    shade = spec.get('shade')
+    masks = {a: _eight([EYES], s) for a, s in anims.items()} if shade and spec.get('eyes', True) else None
+    ramp_of = _ramp_of(frames, shade) if shade else None
     k = spec.get('scale', 0.72)
+    feet = None
     shaded, eyes = {}, {}
     for a, by in frames.items():
         shaded[a], eyes[a] = {}, {}
         for d, fs in by.items():
             shaded[a][d], eyes[a][d] = [], []
             for i, f in enumerate(fs):
-                im = shrink(_shade(f, ramp_of), k)
+                im = shrink(_shade(f, ramp_of) if ramp_of else f, k)
+                if feet is None:
+                    feet = im.getbbox()[3]
                 pupils = sorted({(int(x * k), int(y * k)) for x, y in _pupils(masks[a][d][i], f)}) if masks and a != 'death' else []
                 px = im.load()
                 for x, y in pupils:
                     px[x, y] = (*cp.EMBER, 255)
+                if spec.get('float'):
+                    im = _float(im, i, len(fs), feet, k)
+                    pupils = [(x, y - 4 - round(1.5 * math.sin(i / max(1, len(fs)) * 2 * math.pi))) for x, y in pupils]
                 shaded[a][d].append(im)
                 eyes[a][d].append(pupils)
     # hurt from the idle frame (a flash and a shake), death goes to smoke after the fall
-    shaded['hurt'] = {d: mob._hurt(fs[0]) for d, fs in shaded['idle'].items()}
+    shaded['hurt'] = {d: cp.hurt(fs[0]) for d, fs in shaded['idle'].items()}
     eyes['hurt'] = {d: [ps[0], [(x - 1, y) for x, y in ps[0]], [(x + 1, y) for x, y in ps[0]], ps[0]] for d, ps in eyes['idle'].items()}
     for d, fs in shaded['death'].items():
-        smoke = mob._death(fs[-1], sum(map(ord, kind)))
+        smoke = cp.death(fs[-1], sum(map(ord, kind)))
         shaded['death'][d] = fs + smoke[2:]
         eyes['death'][d] = eyes['death'][d] + [[]] * 4
-    # crop every frame to one cell round the figure, its feet on the anchor
     S = shaded['idle']['down'][0].width
-    boxes = [f.getbbox() for by in shaded.values() for fs in by.values() for f in fs if f.getbbox()]
-    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
-    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
-    cx = S // 2
-    half = max(cx - x0, x1 - cx)
-    cell = (max(2 * half, y1 - y0) + 3) // 4 * 4
-    top = y1 - cell
-    left = cx - cell // 2
-    feet = shaded['idle']['down'][0].getbbox()[3]
-    order = ['idle', 'walk', 'attack', 'hurt', 'death']
+    return shaded, eyes, feet, S, sorted({l.credit for l in layers if l.credit})
+
+
+def build_kind(kind, spec):
+    from .creatures import pack
+    shaded, eyes, feet, S, credits = render_kind(kind, spec)
     ms = {'idle': 400, 'walk': 100, 'attack': 80, 'hurt': 70, 'death': 110, **spec.get('ms', {})}
-    width = max(len(fs) for by in shaded.values() for fs in by.values())
-    sheet = Image.new('RGBA', (width * cell, cell * 8 * len(order)))
-    table, eyes_out = {}, {}
-    for a_i, a in enumerate(order):
-        n = len(shaded[a]['down'])
-        table[a] = [a_i * 8, n, ms[a]]
-        eyes_out[a] = []
+    return pack(kind, shaded, eyes, ms, (S, S, S // 2, feet)), credits
+
+
+def build_orc(name, spec):
+    """The arena's practice orcs (not shadows): LPC's own colours, in the old CraftPix orc layout the game reads
+    (ORC in index.html): 64 x 64 cells, the feet on (32, 43), rows idle 4, walk 8, attack 8 (0-1 the wind-up held while
+    the telegraph fills, 2-7 the swing), hurt 6, death 8, each in the eight directions."""
+    shaded, _, feet, S, credits = render_kind(name, spec)
+    cell, ax, ay = 64, 32, 43
+    pick = {'idle': ('idle', [0, 0, 1, 1]), 'walk': ('walk', list(range(8))), 'attack': ('attack', [0, 1, 1, 2, 3, 4, 5, 5]),
+            'hurt': ('hurt', [0, 1, 2, 3, 3, 3]), 'death': ('death', list(range(8)))}
+    sheet = Image.new('RGBA', (8 * cell, cell * 8 * len(pick)))
+    for r, (a, (src, idx)) in enumerate(pick.items()):
         for d_i, d in enumerate(DIR8):
-            for f_i, f in enumerate(shaded[a][d]):
-                sheet.alpha_composite(f.crop((left, top, left + cell, top + cell)), (f_i * cell, (a_i * 8 + d_i) * cell))
-            eyes_out[a].append([[[x - left, y - top] for x, y in p] for p in eyes[a][d]])
-    sheet.save(out('sprites', 'enemies', f'{kind}.png'))
-    credits = sorted({l.credit for l in layers if l.credit})
-    return {'sheet': f'enemies/{kind}.png', 'cell': cell, 'anchor': [cell // 2, feet - 1 - top], 'dirs': DIR8,
-            'anims': table, 'eyes': eyes_out}, credits
+            fs = shaded[src][d]
+            for f_i, j in enumerate(idx):
+                fr = fs[min(j, len(fs) - 1)]
+                sheet.alpha_composite(fr.crop((S // 2 - ax, feet - 1 - ay, S // 2 - ax + cell, feet - 1 - ay + cell)), (f_i * cell, (r * 8 + d_i) * cell))
+    sheet.save(out('sprites', 'enemies', f'{name}.png'))
+    return credits
 
 
 # kind: body type, the region's ramp, the attack (an LPC animation, or a custom one such as the pickaxe's tool_axe),
@@ -312,19 +341,24 @@ KINDS = {
  'ink-shade': dict(body='male', shade=cp.INKBLACK, attack='slash',
    items=['body', 'heads_human_male_gaunt', 'legs_pants', 'feet_shoes_basic', 'torso_clothes_longsleeve', 'hat_hood_cloth', 'cape_tattered', 'weapon_sword_saber']),
  'snow-shade': dict(body='muscular', shade=cp.FROST, scale=0.85, attack='slash',
-   items=['body', 'heads_orc_male', 'legs_pants', 'feet_boots_fold', 'shoulders_mantal', 'hat_helmet_barbarian', 'weapon_blunt_club']),
+   items=['body', 'heads_troll', 'legs_pants', 'feet_boots_fold', 'shoulders_mantal', 'hat_helmet_horned', 'weapon_blunt_club']),
  'mine-shade': dict(body='muscular', shade=cp.SHADE, scale=0.85, attack='tool_axe',
    items=['body', 'heads_orc_male', 'legs_pants', 'feet_boots_basic', 'torso_aprons_overalls', 'hat_helmet_kettle', 'tool_pickaxe']),
  'slag-imp': dict(body='teen', shade=cp.SLAG, attack='slash',
-   items=['body', 'heads_goblin', 'legs_shorts', 'torso_clothes_sleeveless', 'weapon_sword_dagger']),
+   items=['body', 'heads_goblin', 'head_horns_curled', 'wings_bat', 'tail_lizard', 'legs_shorts', 'weapon_sword_dagger']),
  'net-wraith': dict(body='male', shade=cp.WATER, attack='thrust',
    items=['body', 'heads_human_male_elderly', 'legs_pantaloons', 'feet_sandals', 'torso_clothes_vest_open', 'hat_cap_leather', 'weapon_polearm_trident']),
- 'silent-ghost': dict(body='female', shade=cp.PALE, attack='spellcast',
+ 'silent-ghost': dict(body='female', shade=cp.PALE, attack='spellcast', float=True,
    items=['body', 'heads_human_female', 'hair_relm_xlong', 'torso_clothes_robe']),
- 'page-wraith': dict(body='female', shade=cp.INK, attack='spellcast',
+ 'page-wraith': dict(body='female', shade=cp.INK, attack='spellcast', float=True,
    items=['body', 'heads_human_male_gaunt', 'torso_clothes_robe', 'hat_hood_cloth', 'weapon_magic_simple']),
- 'shadow-scarecrow': dict(body='male', shade=cp.SHADE, attack='spellcast',
-   items=['body', 'heads_jack', 'legs_pantaloons', 'torso_clothes_longsleeve2', 'hat_tricorne', 'hat_tricorne_thatch']),
+}
+# the arena's practice orcs (build_orc): Orc1, and Orc3 the big one
+ORCS = {
+ 'orc': dict(body='male', attack='slash', scale=0.72,
+   items=['body', 'heads_orc_male', 'legs_pants', 'feet_boots_basic', 'torso_armour_leather', 'weapon_blunt_mace']),
+ 'orc-big': dict(body='muscular', attack='slash', scale=0.85,
+   items=['body', 'heads_orc_male', 'legs_pants', 'feet_boots_fold', 'shoulders_pauldrons', 'arms_bracers', 'hat_helmet_barbarian_nasal', 'weapon_blunt_waraxe']),
 }
 
 
@@ -357,6 +391,12 @@ def build(only=None):
         catalogue[kind], items[kind] = build_kind(kind, spec)
         layers[kind] = _layers(spec['items'], spec.get('body', 'male'))
         print('lpc', kind, catalogue[kind]['cell'])
+    for name, spec in ORCS.items():
+        if only and name not in only:
+            continue
+        items[name] = build_orc(name, spec)
+        layers[name] = _layers(spec['items'], spec.get('body', 'male'))
+        print('lpc', name)
     with open(path, 'w') as fh:
         json.dump(catalogue, fh, indent=1)
     if not only:

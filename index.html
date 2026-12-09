@@ -2016,9 +2016,9 @@ function cbPillar(ctx, [x, y, w, h]) {
   ctx.fillStyle = '#9a95b0'; ctx.fillRect(x, y - h - 12, w, 1);
   ctx.fillStyle = '#4a4558'; for (let k = 0; k < 3; k++) ctx.fillRect(x + 3 + k * 8, y - 9 + (k % 2) * 4, 4, 1);
 }
-// an orc (CraftPix Orc pack, repacked by build.py craftpix): 64 x 64 cells, rows = animation x (down, left, right, up)
-const ORC = { cell: 64, ax: 32, ay: 43, top: { small: 29, big: 36 }, dirs: ['down', 'left', 'right', 'up'],
-  anims: { idle: [0, 4, 150], walk: [1, 6, 110], attack: [2, 8, 70], hurt: [3, 6, 60], death: [4, 8, 90] } };
+// an orc (built from LPC layers by build.py mobs, lpc_assets ORCS): 64 x 64 cells, rows = animation x the 8 directions
+const ORC = { cell: 64, ax: 32, ay: 43, top: { small: 34, big: 40 }, dirs: ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'],
+  anims: { idle: [0, 4, 300], walk: [1, 8, 100], attack: [2, 8, 70], hurt: [3, 6, 60], death: [4, 8, 100] } };
 let cbFoeOff = null;
 function drawOrc(ctx, e, t) {
   if (e.x !== e.lastX || e.y !== e.lastY) { e.walkUntil = cb.g + 120; e.lastX = e.x; e.lastY = e.y; }
@@ -2029,8 +2029,8 @@ function drawOrc(ctx, e, t) {
   else if (t - (e.swungAt ?? -1e9) < 6 * ORC.anims.attack[2]) { anim = 'attack'; f = 2 + Math.floor((t - e.swungAt) / ORC.anims.attack[2]); }
   else if (t - hurtAt < 6 * ORC.anims.hurt[2]) { anim = 'hurt'; f = Math.floor((t - hurtAt) / ORC.anims.hurt[2]); }
   else if (cb.g < (e.walkUntil || 0)) { anim = 'walk'; f = Math.floor(t / ORC.anims.walk[2]); }
-  const [row, n] = ORC.anims[anim], d = ORC.dirs.indexOf(dirOf(deg)), c = ORC.cell;
-  blit(ctx, e.big ? 'enemies/orc-big.png' : 'enemies/orc.png', (f % n) * c, (row * 4 + d) * c, c, c, 0, 0);
+  const [row, n] = ORC.anims[anim], d = ORC.dirs.indexOf(dir8(deg)), c = ORC.cell;
+  blit(ctx, e.big ? 'enemies/orc-big.png' : 'enemies/orc.png', (f % n) * c, (row * 8 + d) * c, c, c, 0, 0);
 }
 // ---- the shadows (combat.md §5, villains-and-bosses.md §1): CraftPix's hunt animals wrapped in violet-black smoke with
 // ember eyes (build.py craftpix: shadows.json). Each has one archetype. The gloom-wolf is a Rusher: it runs at Lio, its eyes
@@ -2041,29 +2041,29 @@ function drawOrc(ctx, e, t) {
 // into the ground, a red circle opens under Lio (1.0 s) and it bursts up out of it in flames, then has to crawl away.
 // Fair crowds: at most 3 attack at once (Shooters and Casters too); the others circle and wait their turn.
 const SHADOW_FIGHT = {
-  'gloom-wolf': { name: 'gloom-wolf', arch: 'Rusher', hp: 650, speed: 44, r: 7, top: 22,
+  'gloom-wolf': { name: 'gloom-wolf', arch: 'Rusher', hp: 650, speed: 44, r: 7, top: 32,
     bite: { tele: 400, reach: 16, lunge: 12, area: 11, dmg: 22, rest: [1100, 1700] } },
-  'shadow-crow': { name: 'shadow crow', arch: 'Swarm', hp: 240, speed: 62, r: 6, top: 20, fly: 13,
+  'shadow-crow': { name: 'shadow crow', arch: 'Swarm', hp: 240, speed: 62, r: 6, top: 14, fly: 13,
     peck: { dmg: 7, every: [1300, 2200], dive: 1.9 } },
-  'thorn-boar': { name: 'thorn boar', arch: 'Brute', hp: 2400, speed: 13, r: 10, top: 22, big: true,
+  'thorn-boar': { name: 'thorn boar', arch: 'Brute', hp: 2400, speed: 13, r: 10, top: 25, big: true,
     slam: { tele: 900, rx: 22, ahead: 16, dmg: 55, rest: [1500, 2200] } },
   'murk-slime': { name: 'murk slime', arch: 'Shooter', hp: 520, speed: 24, r: 6, top: 18, keep: [T(4), T(5.5)],
     spit: { tele: 500, dmg: 18, rest: [1500, 2300] } },
-  'cinder-slime': { name: 'cinder slime', arch: 'Caster', hp: 760, speed: 18, r: 6, top: 20, keep: [T(5), T(7)],
+  'cinder-slime': { name: 'cinder slime', arch: 'Caster', hp: 760, speed: 18, r: 6, top: 18, keep: [T(5), T(7)],
     burst: { tele: 1000, sink: 300, r: 20, dmg: 35, rest: [2800, 3800] } },
   // ---- the later regions' shadows: each keeps one of the five ways of fighting above and has ONE ability of its own
   // (the generic boss engine's shapes; no two kinds share one, gbCheckSigs). `card` is its Foes tab entry.
-  'dusk-hare': { name: 'dusk hare', arch: 'Rusher', hp: 420, speed: 60, r: 5, top: 16,
+  'dusk-hare': { name: 'dusk hare', arch: 'Rusher', hp: 420, speed: 60, r: 5, top: 17,
     bite: { tele: 320, reach: 14, lunge: 10, area: 9, dmg: 14, rest: [900, 1400] },
     ability: { id: 'hop', name: 'Hop Hop Hop', shape: 'leap', hops: 3, rebound: 260, r: 12, height: 14, air: 240, tele: 600, dmg: 16, look: 'shadow', far: 30, every: 5200,
       tell: 'it crouches; a small red circle under you, three times', hits: 'it lands on each: 16', beat: 'keep walking; it is light, two hits kill it' },
     card: { where: 'Mossback Hills', look: 'A hare of violet smoke, quick and twitchy. Harmless alone; they come in fours.' } },
-  'rot-stag': { name: 'rot stag', arch: 'Rusher', hp: 1700, speed: 40, r: 8, top: 24,
+  'rot-stag': { name: 'rot stag', arch: 'Rusher', hp: 1700, speed: 40, r: 8, top: 28,
     bite: { tele: 450, reach: 18, lunge: 14, area: 12, dmg: 30, rest: [1200, 1800] },
     ability: { id: 'antlers', name: 'Antler Charge', shape: 'charge', len: T(7), w: 10, ms: 420, tele: 900, dmg: 40, far: 40, near: T(8), every: 6000,
       tell: 'it lowers its antlers; a red line (0.9 s)', hits: 'it charges the line: 40', beat: 'step off the line, then hit it while it turns' },
     card: { where: 'Sylvanreach', look: 'A stag of shadow with black rot in its antlers, from the forest round the Thornwall.' } },
-  'frost-wolf': { name: 'frost wolf', arch: 'Rusher', hp: 1100, speed: 48, r: 7, top: 22,
+  'frost-wolf': { name: 'frost wolf', arch: 'Rusher', hp: 1100, speed: 48, r: 7, top: 34,
     bite: { tele: 380, reach: 16, lunge: 12, area: 11, dmg: 28, rest: [1000, 1600] },
     ability: { id: 'howl', name: 'Frost Howl', shape: 'ring', r: 36, tele: 800, dmg: 30, look: 'ice', near: 34, every: 7000,
       tell: 'it throws its head back; a red ring round it (0.8 s)', hits: 'frost bursts round it: 30', beat: 'step out of the ring, then back in to punish' },
@@ -2073,7 +2073,7 @@ const SHADOW_FIGHT = {
     ability: { id: 'blot', name: 'Ink Blot', shape: 'circles', follow: 900, lock: 350, linger: 3000, ldmg: 10, r: 14, dmg: 28, look: 'ink', every: 6500,
       tell: 'a red circle follows you, then stops (0.35 s)', hits: 'ink drops there: 28, and the blot stays 3 s', beat: 'walk out when it stops' },
     card: { where: 'Sylvanreach archive, the Heart of Night', look: "A slime of the Book's ink that keeps its distance." } },
-  'snow-shade': { name: 'snow shade', arch: 'Brute', hp: 2800, speed: 16, r: 9, top: 44, big: true,
+  'snow-shade': { name: 'snow shade', arch: 'Brute', hp: 2800, speed: 16, r: 9, top: 48, big: true,
     slam: { tele: 900, rx: 22, ahead: 16, dmg: 55, rest: [1500, 2200] },
     ability: { id: 'snowball', name: 'Snowball', shape: 'missiles', bounce: 2, n: 1, speed: 110, r: 6, look: 'ice', tele: 700, dmg: 30, far: T(3), every: 5000,
       tell: 'it scoops snow; a thin red line (0.7 s)', hits: 'a snowball that bounces off the walls twice: 30', beat: 'sidestep, and watch the bounce' },
@@ -2088,7 +2088,7 @@ const SHADOW_FIGHT = {
     ability: { id: 'twocuts', name: 'Two Cuts', shape: 'cone', combo: 2, comboGap: 320, offset: 25, reach: 30, half: 45, tele: 520, dmg: 28, near: 28, every: 5000,
       tell: 'it raises its sword; a red cone, then one from the other side', hits: 'two cuts: 28 each', beat: 'Step through the second' },
     card: { where: "Concord (the Long Night, in memory); Wickhaven's walls (Ch 24)", look: 'A soldier of the Long Night: a swordsman of smoke.' } },
-  'hollow-knight': { name: 'hollow knight', arch: 'Brute', hp: 3400, speed: 22, r: 7, top: 42, big: true,
+  'hollow-knight': { name: 'hollow knight', arch: 'Brute', hp: 3400, speed: 22, r: 7, top: 41, big: true,
     slam: { tele: 800, rx: 20, ahead: 16, dmg: 55, rest: [1300, 2000] },
     ability: { id: 'shield', name: 'Shield Wall', shape: 'guard', ms: 2400, near: T(4), every: 7000,
       tell: 'it raises its shield (a pale arc on that side)', hits: 'hits from the front do a tenth for 2.4 s', beat: 'get behind it' },
@@ -2098,47 +2098,47 @@ const SHADOW_FIGHT = {
     ability: { id: 'net', name: 'Fishing Net', shape: 'tether', ms: 3000, dmg: 10, at: 18, look: 'water', far: T(2), every: 7000,
       tell: 'it casts a net: a chain of water to you', hits: '10 every 0.6 s while it holds', beat: 'put a column between you and it' },
     card: { where: 'Saltmere, the grey water', look: "A drowned fisher's shadow, still holding its net." } },
-  'silent-ghost': { name: 'silent ghost', arch: 'Caster', hp: 1300, speed: 22, r: 6, top: 37, keep: [T(5), T(7)],
+  'silent-ghost': { name: 'silent ghost', arch: 'Caster', hp: 1300, speed: 22, r: 6, top: 41, keep: [T(5), T(7)],
     burst: { tele: 1000, sink: 300, r: 20, dmg: 34, rest: [2800, 3800] },
     ability: { id: 'hush', name: 'Hush', shape: 'mark', r: 18, tele: 1400, dmg: 35, look: 'ink', far: T(2), every: 7000,
       tell: 'a pale ring settles round you and follows you, closing (1.4 s)', hits: 'it bursts: 35', beat: 'Step as it closes' },
     card: { where: 'Concord ruins (in memory)', look: 'A pale ghost of Concord, one of the six peoples; it never makes a sound.' } },
-  'page-wraith': { name: 'page wraith', arch: 'Shooter', hp: 1500, speed: 24, r: 6, top: 37, keep: [T(4), T(6)],
+  'page-wraith': { name: 'page wraith', arch: 'Shooter', hp: 1500, speed: 24, r: 6, top: 41, keep: [T(4), T(6)],
     spit: { tele: 500, dmg: 28, rest: [1500, 2300] },
     ability: { id: 'lines', name: 'Written Lines', shape: 'lines', seq: 400, n: 3, len: T(8), w: 6, tele: 800, dmg: 30, look: 'ink', every: 6500, cast: 700,
       tell: 'a red line runs at you, then another at where you went', hits: 'ink writes along each line: 30', beat: 'keep sidestepping' },
     card: { where: 'Sylvanreach archive', look: 'A reader who stayed too long: a wraith of ink and torn pages.' } },
-  'bramble-snake': { name: 'bramble-snake', arch: 'Rusher', hp: 480, speed: 40, r: 6, top: 16,
+  'bramble-snake': { name: 'bramble-snake', arch: 'Rusher', hp: 480, speed: 40, r: 6, top: 20,
     bite: { tele: 380, reach: 15, lunge: 12, area: 10, dmg: 18, rest: [1100, 1700] },
     ability: { id: 'whip', name: 'Thorn Whip', shape: 'lines', n: 1, len: T(5), w: 6, tele: 700, dmg: 22, look: 'thorns', near: T(5), far: 24, every: 5500,
       tell: 'it rears back; one red line at you (0.7 s)', hits: 'a thorny lash along the line: 22', beat: 'step off the line, then it is open' },
     card: { where: 'Whispering Woods', look: 'A snake of black vines and thorns: the vines of the Woods, gone to shadow.' } },
-  'dusk-fox': { name: 'dusk fox', arch: 'Rusher', hp: 700, speed: 52, r: 6, top: 20,
+  'dusk-fox': { name: 'dusk fox', arch: 'Rusher', hp: 700, speed: 52, r: 6, top: 32,
     bite: { tele: 360, reach: 15, lunge: 12, area: 10, dmg: 22, rest: [1000, 1500] },
     ability: { id: 'zigzag', name: 'Zigzag', shape: 'charge', bounces: 2, rebound: 260, len: T(5), w: 10, ms: 300, tele: 750, dmg: 26, far: 36, near: T(7), every: 6000,
       tell: 'it crouches low; a red line, and a new line at you after each run', hits: 'three quick dashes: 26 each', beat: 'side-step each line; it stops, dizzy, after the third' },
     card: { where: 'Mossback Hills', look: 'A fox of the hills at dusk: violet smoke lit rose-orange by the setting sun.' } },
-  'shadow-scarecrow': { name: 'shadow scarecrow', arch: 'Caster', hp: 1100, speed: 18, r: 7, top: 40, keep: [T(4), T(6)],
+  'shadow-scarecrow': { name: 'shadow scarecrow', arch: 'Caster', hp: 1100, speed: 18, r: 7, top: 29, keep: [T(4), T(6)],
     burst: { tele: 1000, sink: 300, r: 18, dmg: 26, rest: [2800, 3800] },
     ability: { id: 'straw', name: 'Straw Burst', shape: 'missiles', radial: true, n: 8, speed: 90, r: 4, look: 'gold', tele: 900, dmg: 18, every: 6500,
       tell: 'it shudders on its pole; straw bristles all over it (0.9 s)', hits: 'straw flies out every way: 18', beat: 'stand between two straws, or far off' },
     card: { where: 'Mossback Hills, the old farms', look: 'A scarecrow the shadows wear: rags and straw on a pole, hopping between the fields.' } },
-  'fog-crab': { name: 'fog crab', arch: 'Brute', hp: 2200, speed: 18, r: 9, top: 22, big: true,
+  'fog-crab': { name: 'fog crab', arch: 'Brute', hp: 2200, speed: 18, r: 9, top: 13, big: true,
     slam: { tele: 850, rx: 20, ahead: 14, dmg: 45, rest: [1400, 2100] },
     ability: { id: 'surge', name: 'Fog Surge', shape: 'wave', r: 90, ms: 900, w: 7, tele: 800, dmg: 28, look: 'water', near: T(5), every: 6500,
       tell: 'it clacks its claws; fog swells round it (0.8 s)', hits: 'a ring of fog rolls out: 28', beat: 'Step through the ring as it reaches you' },
     card: { where: 'Saltmere Coast', look: 'A crab of grey sea-fog with ember eyes on stalks; it walks out of the mist on the beach.' } },
-  'drowned-lantern': { name: 'drowned lantern', arch: 'Swarm', hp: 420, speed: 40, r: 6, top: 26, fly: 12,
+  'drowned-lantern': { name: 'drowned lantern', arch: 'Swarm', hp: 420, speed: 40, r: 6, top: 22, fly: 12,
     peck: { dmg: 9, every: [1500, 2400], dive: 1.6 },
     ability: { id: 'glare', name: 'Lantern Glare', shape: 'beam', arc: 90, len: T(6), w: 4, ms: 700, tele: 900, dmg: 22, look: 'water', near: T(6), every: 6000,
       tell: 'its flame flares blue; a red line sweeps from it', hits: 'a cold beam sweeps across: 22', beat: 'get under it, or past the end of the sweep' },
     card: { where: 'Saltmere Coast, the grey water', look: 'A ship\'s lantern lost at sea, still burning a cold blue, drifting in shadow.' } },
-  'ice-bat': { name: 'ice bat', arch: 'Swarm', hp: 380, speed: 66, r: 6, top: 22, fly: 15,
+  'ice-bat': { name: 'ice bat', arch: 'Swarm', hp: 380, speed: 66, r: 6, top: 13, fly: 15,
     peck: { dmg: 10, every: [1200, 2000], dive: 2.0 },
     ability: { id: 'shards', name: 'Ice Shards', shape: 'missiles', n: 3, spread: 20, speed: 120, r: 4, look: 'ice', tele: 650, dmg: 16, far: T(2), every: 5000,
       tell: 'it hangs still; three thin red lines (0.65 s)', hits: 'three ice shards in a fan: 16', beat: 'step out of the fan sideways' },
     card: { where: 'Frostpeak, the ice caves', look: 'A bat of frost and shadow; they hang in the ice caves and drop in flocks.' } },
-  'sand-scorpion': { name: 'sand scorpion', arch: 'Rusher', hp: 900, speed: 40, r: 7, top: 20,
+  'sand-scorpion': { name: 'sand scorpion', arch: 'Rusher', hp: 900, speed: 40, r: 7, top: 27,
     bite: { tele: 420, reach: 16, lunge: 10, area: 11, dmg: 26, rest: [1100, 1700] },
     ability: { id: 'dig', name: 'Burrow', shape: 'leap', r: 18, height: 0, air: 700, burrow: true, tele: 1100, dmg: 30, look: 'rock', far: 40, every: 6500,
       tell: 'it digs in; a red circle follows you, then stops', hits: 'it bursts up out of the sand: 30', beat: 'keep moving; it is slow to dig out' },
@@ -2148,12 +2148,12 @@ const SHADOW_FIGHT = {
     ability: { id: 'glob', name: 'Slag Glob', shape: 'missiles', trail: 'fire', trailMs: 2500, trailDmg: 10, n: 1, speed: 70, r: 6, look: 'fire', tele: 700, dmg: 26, every: 6000,
       tell: 'it scoops glowing slag; a red line (0.7 s)', hits: 'a slow glob that leaves burning slag behind it: 26, and 10 a tick in the slag', beat: 'step aside, and do not walk its trail' },
     card: { where: 'The Ember Mines, the slag heaps', look: 'An imp of black slag cracked with fire, with a scrap-iron blade.' } },
-  'ink-moth': { name: 'ink moth', arch: 'Swarm', hp: 360, speed: 56, r: 6, top: 22, fly: 14,
+  'ink-moth': { name: 'ink moth', arch: 'Swarm', hp: 360, speed: 56, r: 6, top: 14, fly: 14,
     peck: { dmg: 9, every: [1300, 2200], dive: 1.8 },
     ability: { id: 'dust', name: 'Ink Dust', shape: 'ripple', n: 2, w: 10, gap2: 20, every2: 400, tele: 800, dmg: 18, look: 'ink', near: T(5), every: 6500,
       tell: 'its wings beat hard; dust swirls round it (0.8 s)', hits: 'two rings of ink dust ripple out: 18 each', beat: 'Step through a ring, or stay far off' },
     card: { where: 'Sylvanreach archive', look: 'Moths of ink with page-pattern wings; they gather where the Book has been read.' } },
-  'rot-treant': { name: 'rot-treant', arch: 'Brute', hp: 3200, speed: 14, r: 9, top: 30, big: true,
+  'rot-treant': { name: 'rot-treant', arch: 'Brute', hp: 3200, speed: 14, r: 9, top: 31, big: true,
     slam: { tele: 950, rx: 22, ahead: 16, dmg: 55, rest: [1500, 2200] },
     ability: { id: 'roots', name: 'Root Grab', shape: 'pull', r: 44, pull: 0.03, tele: 1100, dmg: 35, look: 'thorns', near: T(5), every: 7500,
       tell: 'its roots spread; a red ring round it, and Lio is dragged in (1.1 s)', hits: 'the roots snap shut: 35', beat: 'walk out against the drag, or Step out' },

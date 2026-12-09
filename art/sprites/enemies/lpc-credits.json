@@ -37,7 +37,8 @@
    "net-wraith",
    "silent-ghost",
    "page-wraith",
-   "shadow-scarecrow"
+   "orc",
+   "orc-big"
   ],
   "credits": [
    {
@@ -313,7 +314,8 @@
  "feet_boots_basic": {
   "used_by": [
    "long-night-shade",
-   "mine-shade"
+   "mine-shade",
+   "orc"
   ],
   "credits": [
    {
@@ -367,7 +369,9 @@
    "long-night-shade",
    "ink-shade",
    "snow-shade",
-   "mine-shade"
+   "mine-shade",
+   "orc",
+   "orc-big"
   ],
   "credits": [
    {
@@ -396,7 +400,8 @@
  },
  "torso_armour_leather": {
   "used_by": [
-   "long-night-shade"
+   "long-night-shade",
+   "orc"
   ],
   "credits": [
    {
@@ -573,7 +578,8 @@
  },
  "feet_boots_fold": {
   "used_by": [
-   "snow-shade"
+   "snow-shade",
+   "orc-big"
   ],
   "credits": [
    {
@@ -594,58 +600,55 @@
    }
   ]
  },
- "hat_helmet_barbarian": {
+ "hat_helmet_horned": {
   "used_by": [
    "snow-shade"
   ],
   "credits": [
    {
-    "file": "hat/helmet/barbarian",
-    "notes": "original version by bluecarrot16, color reduction by Napsio (Vitruvian Studio)",
+    "file": "hat/helmet/horned",
+    "notes": "",
     "authors": [
      "bluecarrot16",
-     "JaidynReiman",
-     "Napsio (Vitruvian Studio)"
+     "Shaun Williams",
+     "Matthew Krohn (makrohn)",
+     "Johannes Sjölund (wulax)",
+     "Sander Frenken (castelonia)"
     ],
     "licenses": [
-     "CC-BY 3.0",
-     "CC-BY 4.0",
-     "OGA-BY 3.0",
-     "GPL 2.0",
+     "CC-BY-SA 3.0",
      "GPL 3.0"
     ],
     "urls": [
-     "https://opengameart.org/content/lpc-helmets",
+     "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+     "https://opengameart.org/content/lpc-full-plate-golden-armor",
+     "https://opengameart.org/content/lpc-full-plate-golden-armor-0",
+     "https://opengameart.org/content/lpc-helmets-mega-pack",
      "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
     ]
    }
   ]
  },
- "heads_orc_male": {
+ "heads_troll": {
   "used_by": [
-   "snow-shade",
-   "mine-shade"
+   "snow-shade"
   ],
   "credits": [
    {
-    "file": "head/heads/orc/male",
-    "notes": "Sinbad the ogre design by Zi Ye, original 4-direction sprite by Redshrike, additional hurt/cast animations by makrohn, headless version by bluecarrot16",
+    "file": "head/heads/troll",
+    "notes": "original \"Muscleman/Ogre/Minotaur\" by Reemax, modified to \"Troll\" by AntumDeluge, edited to LPC style and converted to modular head by bluecarrot16",
     "authors": [
      "bluecarrot16",
-     "Matthew Krohn (makrohn)",
-     "Stephen Challener (Redshrike)",
-     "Zi Ye"
+     "AntumDeluge",
+     "Tuomo Untinen (reemax)"
     ],
     "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
+     "CC-BY 3.0"
     ],
     "urls": [
-     "https://opengameart.org/content/four-characters-my-lpc-entries",
-     "https://opengameart.org/content/sinbad-the-ogre",
-     "https://opengameart.org/content/lpc-male-sheets",
-     "https://opengameart.org/content/lpc-character-bases"
+     "https://opengameart.org/content/musclemanogreminotaur",
+     "https://opengameart.org/content/trolls-0",
+     "https://opengameart.org/content/lpc-folk"
     ]
    }
   ]
@@ -719,6 +722,36 @@
    }
   ]
  },
+ "heads_orc_male": {
+  "used_by": [
+   "mine-shade",
+   "orc",
+   "orc-big"
+  ],
+  "credits": [
+   {
+    "file": "head/heads/orc/male",
+    "notes": "Sinbad the ogre design by Zi Ye, original 4-direction sprite by Redshrike, additional hurt/cast animations by makrohn, headless version by bluecarrot16",
+    "authors": [
+     "bluecarrot16",
+     "Matthew Krohn (makrohn)",
+     "Stephen Challener (Redshrike)",
+     "Zi Ye"
+    ],
+    "licenses": [
+     "OGA-BY 3.0",
+     "CC-BY-SA 3.0",
+     "GPL 3.0"
+    ],
+    "urls": [
+     "https://opengameart.org/content/four-characters-my-lpc-entries",
+     "https://opengameart.org/content/sinbad-the-ogre",
+     "https://opengameart.org/content/lpc-male-sheets",
+     "https://opengameart.org/content/lpc-character-bases"
+    ]
+   }
+  ]
+ },
  "tool_pickaxe": {
   "used_by": [
    "mine-shade"
@@ -765,6 +798,28 @@
     "urls": [
      "https://opengameart.org/content/lpc-revised-character-basics",
      "http://opengameart.org/content/lpc-clothing-updates"
+    ]
+   }
+  ]
+ },
+ "head_horns_curled": {
+  "used_by": [
+   "slag-imp"
+  ],
+  "credits": [
+   {
+    "file": "head/horns/curled",
+    "notes": "",
+    "authors": [
+     "Nila122"
+    ],
+    "licenses": [
+     "OGA-BY 3.0",
+     "GPL 3.0",
+     "CC-BY-SA 3.0"
+    ],
+    "urls": [
+     "https://opengameart.org/content/lpc-lizard-headgear"
     ]
    }
   ]
@@ -820,22 +875,18 @@
    }
   ]
  },
- "torso_clothes_sleeveless": {
+ "tail_lizard": {
   "used_by": [
    "slag-imp"
   ],
   "credits": [
    {
-    "file": "torso/clothes/sleeveless/sleeveless/male",
-    "notes": "",
+    "file": "body/tail/lizard",
+    "notes": "edited for v3 bases and recolored by bluecarrot16, additional animations added by JaidynReiman",
     "authors": [
-     "bluecarrot16",
-     "Matthew Krohn (makrohn)",
-     "JaidynReiman",
-     "Marcel van de Steeg (MadMarcel)",
      "Nila122",
-     "Johannes Sjölund (wulax)",
-     "Stephen Challener (Redshrike)"
+     "bluecarrot16",
+     "JaidynReiman"
     ],
     "licenses": [
      "OGA-BY 3.0",
@@ -843,10 +894,7 @@
      "GPL 3.0"
     ],
     "urls": [
-     "https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle",
-     "https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more",
-     "https://opengameart.org/content/more-lpc-clothes-and-hair",
-     "https://opengameart.org/content/lpc-pirates"
+     "https://opengameart.org/content/drakes-and-lizardfolk"
     ]
    }
   ]
@@ -872,6 +920,27 @@
     "urls": [
      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
      "https://opengameart.org/content/lpc-extended-weapon-animations"
+    ]
+   }
+  ]
+ },
+ "wings_bat": {
+  "used_by": [
+   "slag-imp"
+  ],
+  "credits": [
+   {
+    "file": "body/wings/bat",
+    "notes": "Original by ElizaWy, added to most remaining frames by JaidynReiman",
+    "authors": [
+     "ElizaWy",
+     "JaidynReiman"
+    ],
+    "licenses": [
+     "OGA-BY 3.0"
+    ],
+    "urls": [
+     "https://opengameart.org/content/lpc-wings-new-animations"
     ]
    }
   ]
@@ -956,8 +1025,7 @@
  },
  "legs_pantaloons": {
   "used_by": [
-   "net-wraith",
-   "shadow-scarecrow"
+   "net-wraith"
   ],
   "credits": [
    {
@@ -1121,93 +1189,125 @@
    }
   ]
  },
- "hat_tricorne": {
+ "weapon_blunt_mace": {
   "used_by": [
-   "shadow-scarecrow"
+   "orc"
   ],
   "credits": [
    {
-    "file": "hat/pirate/tricorne",
-    "notes": "Pirate Hat by Bluecarrot16, layers and added animations by JaidynReiman",
+    "file": "weapon/blunt/mace",
+    "notes": "",
     "authors": [
+     "Johannes Sjölund (wulax)",
      "bluecarrot16"
     ],
     "licenses": [
-     "OGA-BY 3.0"
+     "OGA-BY 3.0",
+     "CC-BY-SA 3.0"
     ],
     "urls": [
-     "https://opengameart.org/content/lpc-pirates",
-     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
+     "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+     "https://opengameart.org/content/lpc-extended-weapon-animations"
     ]
    }
   ]
  },
- "hat_tricorne_thatch": {
+ "arms_bracers": {
   "used_by": [
-   "shadow-scarecrow"
+   "orc-big"
   ],
   "credits": [
    {
-    "file": "hat/pirate/tricorne",
-    "notes": "Pirate Hat by Bluecarrot16, layers and added animations by JaidynReiman",
+    "file": "arms/bracers",
+    "notes": "original by wulax, adjustments by Makrohn, climb/emote/jump/sit/run by JaidynReiman",
     "authors": [
-     "bluecarrot16"
+     "Matthew Krohn (makrohn)",
+     "Johannes Sjölund (wulax)",
+     "JaidynReiman"
     ],
     "licenses": [
-     "OGA-BY 3.0"
+     "OGA-BY 3.0",
+     "CC-BY-SA 3.0",
+     "GPL 3.0"
     ],
     "urls": [
-     "https://opengameart.org/content/lpc-pirates",
-     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
+     "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites"
     ]
    }
   ]
  },
- "heads_jack": {
+ "hat_helmet_barbarian_nasal": {
   "used_by": [
-   "shadow-scarecrow"
+   "orc-big"
   ],
   "credits": [
    {
-    "file": "head/heads/jack",
-    "notes": "original pumpkin by Joshua Taylor, modified to head by bluecarrot16",
+    "file": "hat/helmet/barbarian_nasal",
+    "notes": "original version by bluecarrot16, color reduction by Napsio (Vitruvian Studio)",
     "authors": [
      "bluecarrot16",
-     "Joshua Taylor"
+     "JaidynReiman",
+     "Napsio (Vitruvian Studio)"
+    ],
+    "licenses": [
+     "CC-BY 3.0",
+     "CC-BY 4.0",
+     "OGA-BY 3.0",
+     "GPL 2.0",
+     "GPL 3.0"
+    ],
+    "urls": [
+     "https://opengameart.org/content/lpc-helmets",
+     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
+    ]
+   }
+  ]
+ },
+ "shoulders_pauldrons": {
+  "used_by": [
+   "orc-big"
+  ],
+  "credits": [
+   {
+    "file": "shoulders/pauldrons",
+    "notes": "adapted to female base by makrohn, adapted to v3 bases by bluecarrot16, climb/jump/sit/emote/run/revised combat by JaidynReiman",
+    "authors": [
+     "Matthew Krohn (makrohn)",
+     "Johannes Sjölund (wulax)",
+     "bluecarrot16",
+     "JaidynReiman"
+    ],
+    "licenses": [
+     "OGA-BY 3.0",
+     "CC-BY-SA 3.0",
+     "GPL 3.0"
+    ],
+    "urls": [
+     "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+     "http://opengameart.org/content/lpc-clothing-updates"
+    ]
+   }
+  ]
+ },
+ "weapon_blunt_waraxe": {
+  "used_by": [
+   "orc-big"
+  ],
+  "credits": [
+   {
+    "file": "weapon/blunt/waraxe",
+    "notes": "",
+    "authors": [
+     "Benjamin K. Smith (BenCreating)",
+     "bluecarrot16",
+     "Sander Frenken (castelonia)"
     ],
     "licenses": [
      "CC-BY-SA 3.0",
      "GPL 3.0"
     ],
     "urls": [
-     "https://opengameart.org/content/fruit-and-veggie-inventory",
-     "https://opengameart.org/content/lpc-folk"
-    ]
-   }
-  ]
- },
- "torso_clothes_longsleeve2": {
-  "used_by": [
-   "shadow-scarecrow"
-  ],
-  "credits": [
-   {
-    "file": "torso/clothes/longsleeve/longsleeve2",
-    "notes": "original by ElizaWy; spellcast/thrust/shoot/hurt/male adapted from original by JaidynReiman",
-    "authors": [
-     "ElizaWy",
-     "JaidynReiman",
-     "Stephen Challener (Redshrike)",
-     "Johannes Sjölund (wulax)"
-    ],
-    "licenses": [
-     "OGA-BY 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-revised-character-basics",
-     "https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing",
-     "https://opengameart.org/content/lpc-expanded-sit-run-jump-more",
-     "https://opengameart.org/content/lpc-expanded-simple-shirts"
+     "https://opengameart.org/content/lpc-medieval-weapons"
     ]
    }
   ]
