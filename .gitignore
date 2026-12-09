@@ -3,3 +3,4 @@ __pycache__/
 # CraftPix packs: licence forbids redistributing the raw files
 /craftpix-net-*.zip
 /art/vendor/craftpix/
+/art/vendor/lpc/

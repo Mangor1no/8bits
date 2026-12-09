@@ -98,14 +98,14 @@ BOSSES = {
         'stray': lambda r, g, b: False,
     },
     'lios-doubt': {
-        'name': "Lio's Doubt", 'chapter': 22, 'cell': 64, 'anchor': [32, 54], 'dirs': ['east', 'south', 'west', 'north'],
+        'name': "Lio's Doubt", 'chapter': 22, 'cell': 64, 'anchor': [32, 54], 'dirs': ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'],
         # not PixelLab: Lio himself from hero/figure.py turned to shadow by builders/doubt.py (run it first),
         # with a burnt cake in his hands
         'anims': [('idle', 110), ('walk', 90), ('attack', 70)],
         'stray': lambda r, g, b: False,
     },
     'shadow-lio': {
-        'name': 'Shadow Lio', 'chapter': 26, 'cell': 64, 'anchor': [32, 54], 'dirs': ['east', 'south', 'west', 'north'],
+        'name': 'Shadow Lio', 'chapter': 26, 'cell': 64, 'anchor': [32, 54], 'dirs': ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'],
         # Lio older in the Keeper armour, in the Book's ink: hero/figure.py's Keeper rank, recoloured by builders/doubt.py
         'anims': [('idle', 110), ('walk', 90), ('attack', 65)],
         'stray': lambda r, g, b: False,
@@ -188,6 +188,34 @@ BOSSES = {
 }
 
 
+MIRROR = {'east': 'west', 'south-east': 'south-west', 'north-east': 'north-west'}
+MIRROR.update({v: k for k, v in MIRROR.items()})
+
+
+def _strip(boss, a, d, spec, dirs):
+    """One animation facing d. PixelLab gave the bosses expanded to 8 directions their first facing's animations and
+    new ones for one side; the other side is that side mirrored. A direction with no animation of its own idles on its
+    rotation (rot/<dir>.png), breathing; failing that it plays the first facing's."""
+    path = lambda a, d: os.path.join(SRC, boss, a, f'{d}.png')
+    if os.path.exists(path(a, d)):
+        return _clean(Image.open(path(a, d)).convert('RGBA'), spec['stray'])
+    if d in MIRROR and os.path.exists(path(a, MIRROR[d])):
+        return _clean(Image.open(path(a, MIRROR[d])).convert('RGBA'), spec['stray']).transpose(Image.FLIP_LEFT_RIGHT)
+    for dd in (d, MIRROR.get(d)):
+        if a in ('idle', 'walk') and dd and os.path.exists(path('rot', dd)):
+            im = _clean(Image.open(path('rot', dd)).convert('RGBA'), spec['stray'])
+            if dd != d:
+                im = im.transpose(Image.FLIP_LEFT_RIGHT)
+            h = im.height
+            res = Image.new('RGBA', (h * 4, h))           # breathing: settled, then a pixel lower and back
+            for i, dy in enumerate((0, 0, 1, 1)):
+                res.alpha_composite(im, (i * h, dy))
+            return res
+    face = spec.get('face', dirs[0])
+    print(f'  bosses: {boss} has no {a} facing {d}, playing its {face} one')
+    return _clean(Image.open(path(a, face)).convert('RGBA'), spec['stray'])
+
+
 def _clean(im, stray):
     px = im.load()
     w, h = im.size
@@ -210,8 +238,29 @@ def build():
     for boss, spec in BOSSES.items():
         c = spec['cell']
         dirs = spec.get('dirs', BOSS_DIRS)
-        strips = {(a, d): _clean(Image.open(os.path.join(SRC, boss, a, f'{d}.png')).convert('RGBA'), spec['stray'])
-                  for a, _ in spec['anims'] for d in dirs}
+        strips = {(a, d): _strip(boss, a, d, spec, dirs) for a, _ in spec['anims'] for d in dirs}
+        big = max(im.height for im in strips.values())   # a canvas PixelLab grew for the new directions: every view centred in it
+        if big > c:                                   # where the first drawing sits in the grown canvas (fetched, not assumed)
+            ix, iy = spec.get('inset', ((big - c) // 2, (big - c) // 2))
+            for k, im in strips.items():
+                if im.height < big:
+                    n = im.width // im.height
+                    res = Image.new('RGBA', (n * big, big))
+                    for i in range(n):
+                        res.alpha_composite(im.crop((i * c, 0, (i + 1) * c, c)), (i * big + ix, iy))
+                    strips[k] = res
+            spec = dict(spec, anchor=[spec['anchor'][0] + ix, spec['anchor'][1] + iy])
+            c = big
+        for a, _ in spec['anims']:                       # every direction plays as many frames as its first facing
+            n = strips[(a, spec.get('face', dirs[0]))].width // c
+            for d in dirs:
+                im = strips[(a, d)]
+                if im.width // c != n:
+                    res = Image.new('RGBA', (n * c, c))
+                    for i in range(n):
+                        j = i % (im.width // c)
+                        res.alpha_composite(im.crop((j * c, 0, (j + 1) * c, c)), (i * c, 0))
+                    strips[(a, d)] = res
         cols = max(s.width // c for s in strips.values())
         sheet = Image.new('RGBA', (cols * c, c * len(dirs) * len(spec['anims'])), (0, 0, 0, 0))
         anims, row = {}, 0

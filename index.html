@@ -2409,7 +2409,7 @@ function cbDrawShadow(ctx, e) {
   else if (t - hurtAt < A.hurt[1] * A.hurt[2]) { anim = 'hurt'; f = Math.floor((t - hurtAt) / A.hurt[2]); }
   else if (e.moving) loop(A.run ? 'run' : 'walk');
   else loop('idle');
-  const [row0, n] = A[anim], di = S.dirs.indexOf(dirOf(deg)), fi = anim === 'death' || anim === 'attack' ? Math.min(f, n - 1) : f % n;
+  const [row0, n] = A[anim], di = S.dirs.length > 4 ? S.dirs.indexOf(dir8(deg)) : S.dirs.indexOf(dirOf(deg)), fi = anim === 'death' || anim === 'attack' ? Math.min(f, n - 1) : f % n;
   if (hide) {                                        // under the ground: a dark hole where it went down, ember sparks at the circle
     ctx.fillStyle = 'rgba(14,10,22,0.6)'; ctx.beginPath(); ctx.ellipse(Math.round(a.from.x), Math.round(a.from.y), 6, 2.5, 0, 0, Math.PI * 2); ctx.fill();
     const k = Math.max(0, (t - (a.hit - 600)) / 600);

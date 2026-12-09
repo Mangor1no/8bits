@@ -13,7 +13,8 @@ C = 64                                               # the cell: the 64 x 56 her
 RAMP = [(14, 10, 22), (42, 31, 61), (74, 56, 102), (128, 110, 174)]   # GB_LOOK.shadow, dark to light
 INK = [(8, 6, 12), (26, 20, 36), (50, 42, 68), (138, 122, 168)]        # the Book's ink: GB_LOOK.ink, black armour
 EMBER = (255, 138, 61)
-DIRS = {'south': 'down', 'west': 'left', 'east': 'right', 'north': 'up'}
+DIRS = {'south': 'down', 'west': 'left', 'east': 'right', 'north': 'up',
+        'south-east': 'down-right', 'south-west': 'down-left', 'north-east': 'up-right', 'north-west': 'up-left'}
 ANIMS = [('idle', 'idle'), ('walk', 'run'), ('attack', 'attack')]
 
 
@@ -32,10 +33,10 @@ def shade(im, ramp=RAMP, gamma=1.0):
 
 def cake(im, d, i):
     """A small burnt cake in his hands (not when he faces away, and not mid-swing)."""
-    if d == 'north':
+    if d.startswith('north'):
         return
     bob = (i // 3) % 2
-    cx = {'south': AX - 3, 'west': AX - 9, 'east': AX + 3}[d]
+    cx = {'south': AX - 3, 'west': AX - 9, 'east': AX + 3, 'south-east': AX, 'south-west': AX - 6}[d]
     cy = AY - 15 + 8 + bob
     for x in range(6):
         for y in range(4):
