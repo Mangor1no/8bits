@@ -176,6 +176,15 @@ directions down, left, right, up; `shadows.json` gives per kind the cell, the fe
 frames, ms]}` and `eyes` (`[animation][direction][frame]` = the ember pupils' pixels, which the game flares as a
 Rusher winds up). The smoke curling off them, the Elite's violet aura and the death puff are drawn by the game.
 
+The later regions' shadows (same layout): more CraftPix sheets on a region's ramp (frost, ink, near-black ink, water,
+pale, dusk, slag): `dusk-hare`, `rot-stag` (Hunt Animals), `frost-wolf`, `dusk-fox` (the fox again), `ink-slime` (Slime2),
+`snow-shade`, `slag-imp`, `mine-shade` (Orcs 1-3), `long-night-shade`, `ink-shade`, `hollow-knight` (Swordsmen 1-3),
+`net-wraith`, `silent-ghost`, `page-wraith` (Vampires 1-3), 64 × 64 for the people. And eight drawn with PixelLab
+(`build.py mobs`, `builders/mob_assets.py`, from the strips in `art/src/pixellab/mobs/<kind>/{move,attack}.png`, 48 × 48
+cells, one facing; a side view is mirrored for left): `bramble-snake`, `shadow-scarecrow`, `fog-crab`, `drowned-lantern`,
+`ice-bat`, `sand-scorpion`, `ink-moth`, `rot-treant`; their idle, hurt (flash and shake) and death (coming apart into
+smoke) are drawn from the first frame. No `eyes` for these: the glow is in the drawing.
+
 ## `props/`
 
 `training-dummy.png`: 64 × 56 frames, the foot of its post on the anchor (32, 46). Rows: idle 4,
