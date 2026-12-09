@@ -20,7 +20,6 @@ SMOKE = [(0x0E, 0x0A, 0x16), (0x2A, 0x1F, 0x3D), (0x4A, 0x38, 0x66), (0x80, 0x6E
 # kind: (side view?, flies?, move ms, attack ms)
 MOBS = {
     'bramble-snake': (True, False, 90, 70),
-    'shadow-scarecrow': (False, False, 110, 90),
     'fog-crab': (False, False, 80, 80),
     'drowned-lantern': (False, True, 120, 80),
     'ice-bat': (False, True, 70, 70),

@@ -413,7 +413,10 @@ def _ramp(cols, ramp):
 
 def _shadows():
     catalogue = {}
+    from builders import lpc_assets
     for kind, (src, cell, anims, how, *tint) in SHADOWS.items():
+        if kind in lpc_assets.KINDS:                     # rebuilt from LPC layers, in 8 directions
+            continue
         shade = tint[0] if tint else SHADE
         ims = {a: Image.open(src(pa)).convert('RGBA') for a, pa, _ in anims}
         # every colour the animal has, ranked by brightness, spread over the ramp (its darkest is the outline); a cinder
@@ -439,8 +442,9 @@ def _shadows():
                            'dirs': DIRS, 'anims': table, 'eyes': eyes}     # eyes: [anim][dir][frame] = pupils
     with open(out('sprites', 'enemies', 'shadows.json'), 'w') as fh:
         json.dump(catalogue, fh, indent=1)
-    from builders import mob_assets                      # the PixelLab shadows go in the same catalogue
+    from builders import mob_assets                      # the PixelLab and LPC shadows go in the same catalogue
     mob_assets.build()
+    lpc_assets.build()
 
 def build():
     if not os.path.isdir(os.path.join(VENDOR, 'ruined-temple')):

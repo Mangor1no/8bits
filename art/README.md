@@ -59,6 +59,20 @@ The **shadow foes** come from two more freebies, *Hunt Animals* (`vendor/craftpi
 `sprites/enemies/<kind>.png` and `shadows.json`: the gloom-wolf (fox), shadow crow (black grouse), thorn boar, murk
 slime and cinder slime. The skull-and-bones slime is left out (no skulls on shadows).
 
+## LPC (the shadow people, in 8 directions)
+
+The humanoid shadows (hollow knight, Long Night shade, ink shade, snow shade, mine shade, slag imp, net wraith, silent
+ghost, page wraith, shadow scarecrow) are built from the
+[Universal LPC Spritesheet Character Generator](https://github.com/liberatedpixelcup/Universal-LPC-Spritesheet-Character-Generator)'s
+layers. Clone it (a sparse checkout of `spritesheets/`, `sheet_definitions/` and `sources/` is enough) into the
+git-ignored `vendor/lpc/`; `python3 build.py lpc` (also run by `craftpix`) then composes each kind from its LPC items
+(`KINDS` in [src/builders/lpc_assets.py](src/builders/lpc_assets.py)) as the generator would, wraps it in shadow (the
+region's ramp, ember eyes from LPC's eye layer), scales it to Lio's size with an outline-keeping downscale
+([src/builders/shrink.py](src/builders/shrink.py)) and adds the four diagonals (the front or back body, narrowed and
+turned, under the side view's head). The LPC art is CC0 / CC-BY / CC-BY-SA / OGA-BY / GPL: unlike CraftPix it may be
+changed and shared, but **every author must be credited**. The build writes the credits for the items used to
+[LPC-CREDITS.md](LPC-CREDITS.md) and `sprites/enemies/lpc-credits.json`; the game's credits must show them.
+
 ## Bosses
 
 Each boss (`docs/characters/villains-and-bosses.md` §4) is a PixelLab character: its frames are kept as one strip per

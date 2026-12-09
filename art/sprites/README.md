@@ -178,12 +178,19 @@ Rusher winds up). The smoke curling off them, the Elite's violet aura and the de
 
 The later regions' shadows (same layout): more CraftPix sheets on a region's ramp (frost, ink, near-black ink, water,
 pale, dusk, slag): `dusk-hare`, `rot-stag` (Hunt Animals), `frost-wolf`, `dusk-fox` (the fox again), `ink-slime` (Slime2),
-`snow-shade`, `slag-imp`, `mine-shade` (Orcs 1-3), `long-night-shade`, `ink-shade`, `hollow-knight` (Swordsmen 1-3),
-`net-wraith`, `silent-ghost`, `page-wraith` (Vampires 1-3), 64 × 64 for the people. And eight drawn with PixelLab
+and seven drawn with PixelLab
 (`build.py mobs`, `builders/mob_assets.py`, from the strips in `art/src/pixellab/mobs/<kind>/{move,attack}.png`, 48 × 48
-cells, one facing; a side view is mirrored for left): `bramble-snake`, `shadow-scarecrow`, `fog-crab`, `drowned-lantern`,
+cells, one facing; a side view is mirrored for left): `bramble-snake`, `fog-crab`, `drowned-lantern`,
 `ice-bat`, `sand-scorpion`, `ink-moth`, `rot-treant`; their idle, hurt (flash and shake) and death (coming apart into
 smoke) are drawn from the first frame. No `eyes` for these: the glow is in the drawing.
+
+**The shadow people, from LPC, in 8 directions** (`build.py lpc`, `builders/lpc_assets.py`, credits in
+[art/LPC-CREDITS.md](../LPC-CREDITS.md)): `hollow-knight`, `long-night-shade`, `ink-shade`, `snow-shade`, `mine-shade`,
+`slag-imp`, `net-wraith`, `silent-ghost`, `page-wraith`, `shadow-scarecrow`. Their `dirs` are the eight
+`right, down-right, down, down-left, left, up-left, up, up-right`, one row each per animation (the game picks the
+nearest of the eight); each kind has its own square `cell` (a long weapon's swing makes it bigger) and feet `anchor`.
+Animations: idle 2, walk 8, attack (its LPC slash, thrust, spellcast or pickaxe swing), hurt 4 (a flash and a shake),
+death 7 (it staggers and slumps, then goes to smoke); `eyes` as for the CraftPix shadows.
 
 ## `props/`
 

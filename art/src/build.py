@@ -20,12 +20,12 @@ What each sheet holds and how the game puts them together: art/sprites/README.md
 import sys
 import time
 
-from builders import hero_assets, weapon_assets, fx_assets, prop_assets, cast_assets, art_assets, vfx_assets, craftpix_assets, boss_assets, mob_assets
+from builders import hero_assets, weapon_assets, fx_assets, prop_assets, cast_assets, art_assets, vfx_assets, craftpix_assets, boss_assets, mob_assets, lpc_assets
 
 PARTS = {'hero': hero_assets.build, 'weapons': weapon_assets.build, 'fx': fx_assets.build,
          'props': prop_assets.build, 'cast': cast_assets.build, 'arts': art_assets.build,
          'vfx': vfx_assets.build, 'craftpix': craftpix_assets.build, 'mobs': mob_assets.build,
-         'bosses': boss_assets.build}
+         'bosses': boss_assets.build, 'lpc': lpc_assets.build}
 
 if __name__ == '__main__':
     wanted = sys.argv[1:] or list(PARTS)
