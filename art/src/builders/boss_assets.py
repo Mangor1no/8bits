@@ -59,6 +59,31 @@ BOSSES = {
         'anims': [('idle', 700), ('walk', 110), ('slash', 85)],
         'stray': lambda r, g, b: False,
     },
+    'avalanche-troll': {
+        'name': 'Avalanche Troll', 'chapter': 10, 'cell': 124, 'anchor': [62, 116],
+        # standard-mode PixelLab character: rotations as the idle, template walk and throw; the throw's
+        # flawed frames dropped (a stray flame, a ball popping in), west mirrored from east
+        'anims': [('idle', 700), ('walk', 130), ('throw', 95)],
+        'stray': lambda r, g, b: False,
+    },
+    'ice-warden': {
+        'name': 'The Ice Warden', 'chapter': 11, 'cell': 96, 'anchor': [49, 91], 'dirs': ['south'],
+        # 1-direction object: he stands at attention facing the road and never turns. v3 idle and spear thrust
+        'anims': [('idle', 140), ('thrust', 85)],
+        'stray': lambda r, g, b: False,
+    },
+    'cinder-golem': {
+        'name': 'Cinder Golem', 'chapter': 14, 'cell': 128, 'anchor': [70, 118], 'dirs': ['south'],
+        # 1-direction object at its anvil; the slam stops at the spark flash (later frames lost the hammer)
+        'anims': [('idle', 130), ('slam', 95)],
+        'stray': lambda r, g, b: False,
+    },
+    'magma-drake': {
+        'name': 'Magma Drake', 'chapter': 15, 'cell': 128, 'anchor': [64, 118], 'dirs': ['south'],
+        # 1-direction object coiled round the Ember Beacon; the breath's smeared last frame dropped
+        'anims': [('idle', 130), ('breath', 95)],
+        'stray': lambda r, g, b: False,
+    },
     'caravan': {
         'name': 'The Lost Caravan', 'chapter': 7, 'cell': 112, 'anchor': [56, 100], 'dirs': ['south'],
         # 1-direction PixelLab object (a ghost wagon rolls on, it does not turn): v3 idle and lurch

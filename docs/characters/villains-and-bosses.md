@@ -103,6 +103,16 @@ behaviour with its own warning, such as a summon), and the count rises with the 
 Cleave, Whirl, Shield Rush, Shade Blade, Quake), Arc 2 **4-5**, Arc 3 **4-6**, Arc 4 and the finale **5-6**. Each boss's set
 should cover every range it fights at (close, mid, far), so neither hugging it nor running away is safe.
 
+**Every ability is unique.** No two abilities in the game, across all bosses (and, separately, all mobs), work the same
+way. An ability's mechanic is its shape (cone, ring, line, circles, missiles, charge, leap, wave, pull, beam, wall, mark,
+guard, orbit, safe spot, ripple, summon) plus its variants (a combo, a lunge, a thrust; a ring with a safe middle or a second
+band; missiles that bounce, come back, split, home, spiral, fan all round or leave a trail; lines in a cross, in sequence or
+wall to wall; circles that follow Lio, fall in a checkerboard, walk toward him or linger; charges that ricochet or leave a
+trail; leaps that chain or send out a shock; waves with a gap, closing in or coming twice; a pull or a push). The pair is the
+ability's signature, and the preview page checks that no two share one (`gbCheckSigs`, `window.GB_DUPES`). Summons are told
+apart by what they summon. The Hollow Keeper is one knight fighting three times, so his moves are one list he shows more of
+each time, not copies.
+
 **Playable in the preview page** (Combat tab, and the Foes tab with each move and how to beat it; `index.html`
 `BOSS_FIGHT`). Everything they do is telegraphed in red and can be walked or Stepped out of; numbers are first guesses.
 - **Gloomhound Alpha:** runs Lio down. Bite (red cone), Pounce (red line); at half HP it Howls (red ring), goes faster and Pounces twice.

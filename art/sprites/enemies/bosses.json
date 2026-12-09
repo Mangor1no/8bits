@@ -184,6 +184,118 @@
    ]
   }
  },
+ "avalanche-troll": {
+  "name": "Avalanche Troll",
+  "chapter": 10,
+  "sheet": "enemies/avalanche-troll.png",
+  "cell": 124,
+  "anchor": [
+   62,
+   116
+  ],
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    1,
+    700
+   ],
+   "walk": [
+    8,
+    8,
+    130
+   ],
+   "throw": [
+    16,
+    5,
+    95
+   ]
+  }
+ },
+ "ice-warden": {
+  "name": "The Ice Warden",
+  "chapter": 11,
+  "sheet": "enemies/ice-warden.png",
+  "cell": 96,
+  "anchor": [
+   49,
+   91
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    9,
+    140
+   ],
+   "thrust": [
+    1,
+    7,
+    85
+   ]
+  }
+ },
+ "cinder-golem": {
+  "name": "Cinder Golem",
+  "chapter": 14,
+  "sheet": "enemies/cinder-golem.png",
+  "cell": 128,
+  "anchor": [
+   70,
+   118
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    9,
+    130
+   ],
+   "slam": [
+    1,
+    5,
+    95
+   ]
+  }
+ },
+ "magma-drake": {
+  "name": "Magma Drake",
+  "chapter": 15,
+  "sheet": "enemies/magma-drake.png",
+  "cell": 128,
+  "anchor": [
+   64,
+   118
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    9,
+    130
+   ],
+   "breath": [
+    1,
+    5,
+    95
+   ]
+  }
+ },
  "caravan": {
   "name": "The Lost Caravan",
   "chapter": 7,
