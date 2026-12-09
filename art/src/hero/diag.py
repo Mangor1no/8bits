@@ -52,20 +52,20 @@ BALD_DR = {
     ],
 }
 # three-quarter back: the back of the head, with the cheek and the ear's edge showing on the right
-BALD_UR = [
+BALD_UR = [                 # the back view's round head; only the near ear and a sliver of cheek show, at the right
     '................',
     '.....ssssss.....',
     '...sWWsssssss...',
     '..sWssssssssss..',
     '.ssssssssssssss.',
-    '.sssssssssssssss',
-    '.sssssssssssssss',
-    '.ssssssssssssssk',
-    '.ssssssssssksssk',
-    'kssssssssskksssk',
-    'kssssssssskssskk',
-    '..kssssssssssk..',
-    '...ksssssskkk...',
+    '.ssssssssssssss.',
+    '.ssssssssssssss.',
+    '.ssssssssssssss.',
+    '.ssssssssssssss.',
+    '.ssssssssssssks.',
+    '.ssssssssssssks.',
+    '..ssssssssssss..',
+    '...sssssssssk...',
     '.....kksskk.....',
 ]
 
@@ -87,20 +87,21 @@ HAIR_DIAG = {
             'hhj..............',
             '.h...............',
         ],
-        ur=[
+        ur=[                                 # the back's hair, opened at the right for the near ear
             '......HH.HHH....',
             '....hHHhhHHHhh..',
             '..hhHHhhhHHhhhh.',
             '.hhHHhhhhhHHhhhh',
             '.hhHhhhjhhhHhhhj',
             'hhhhhhjhhhhhhhjj',
-            'hhhhhjhhhjhhhjjj',
-            'hHhhjhhhhjhhhjj.',
-            'hhhjhhhhjhhhjj..',
-            '.hhjhhhjhhhjj...',
-            '.hhjjhhjjhjj....',
-            '.hjjjhjjjjj.....',
-            '..jjjjjjjj......',
+            'hhhhhjhhhjhhhhjj',
+            'hHhhjhhhhjhhhhjj',
+            'hhhjhhhhjhhhhjj.',
+            'hhhjhhhjhhhhj...',
+            'hhhjjhhjjhhjj...',
+            '.hjjjhjjjjhjj...',
+            '..jjjjjjjjjj....',
+            '....j......j....',
         ],
     ),
     'long': dict(
@@ -173,5 +174,5 @@ HOOD_UR = [                     # rows 18-23, x 6-14: hanging on the back, a lit
     "..cCcck..",
     "...kkk...",
 ]
-SCARF_DR = [".RRRRRRRRRr.", "RRRRRRRRRrrq", ".rrRRRrrrqq."]   # wrapped round the neck, the knot at the front
+SCARF_DR = ["RRRRRRRRRrr.", ".rrRRRrrrqq."]   # wrapped round the neck, 2 rows like the front view's
 SCARF_UR = ["RRRRRRRRRR", "rrRRRrrrrq"]

@@ -1274,7 +1274,7 @@ def _diag(look, rank, p, front):
         head = [''.join(r) for r in head]
         c.part(_shape(diag.CAPELET_DR, cape, ox + 3 + lean, oy + 16 + bob))
         _hero_head(c, look, 'dr', head, pal, ox + 3 + lean, oy + bob)
-        g(diag.SCARF_DR, 5 + lean, 15 + bob)           # under the chin, so the mouth shows
+        g(diag.SCARF_DR, 5 + lean, 16 + bob)           # below the chin, so the mouth and chin show
     else:
         c.part(_shape(diag.CAPELET_UR, cape, ox + 3 + lean, oy + 16 + bob))
         g(diag.SCARF_UR, 7 + lean, 16 + bob)
