@@ -271,6 +271,7 @@ function projFrame(ctx, name, deg, k, cx, cy) {
 // lines that stay where they were dropped, so the flight has life without the shape going stiff. The head is the plain
 // arrow or bolt (they read well at this size), the light-bolt orb, or a shard drawn pixel by pixel at the exact angle.
 const ICE_SHARD = { len: 22, w: 4.2, mid: 0.34, out: '#163a66', hi: '#f2fbff', mid2: '#86c6f4', lo: '#3c7cc4' };
+const TIDE_SHARD = { len: 18, w: 2.6, mid: 0.3, out: '#0f3c55', hi: '#ecffff', mid2: '#62d2e2', lo: '#2b8ab2' };
 const DAWN_SHARD = { len: 17, w: 3, mid: 0.3, out: '#8a4a14', hi: '#fffbe6', mid2: '#ffd864', lo: '#e39c2c' };
 const SHOT_FX = {
   'starshot':      { len: 24, w: 2, core: [255, 255, 255], glow: [150, 205, 255], spark: [225, 245, 255], flare: 3, sparks: true },
@@ -278,7 +279,14 @@ const SHOT_FX = {
   'comet-draw':    { len: 60, w: 4, core: [255, 255, 255], glow: [100, 170, 255], spark: [215, 238, 255], flare: 5, sparks: true },
   'venom-arrow':   { len: 12, w: 1, core: [215, 255, 150], glow: [110, 190, 60], spark: [150, 225, 90], flare: 1, drips: true },
   'volley-arrow':  { len: 10, w: 1, core: [255, 255, 255], glow: [200, 215, 230] },
-  // the charges of the other weapons
+  // the other weapons' shots, Arts and charges
+  'light-bolt':     { head: 'light-bolt', back: 5, len: 14, w: 1, core: [235, 255, 255], glow: [90, 200, 235], spark: [190, 240, 255], sparks: true },
+  'spray-drop':     { head: 'spray-drop', back: 5, len: 10, w: 1, core: [230, 255, 255], glow: [70, 180, 210], spark: [150, 225, 240], drips: true },
+  'riptide-lance':  { head: TIDE_SHARD, len: 44, w: 2, wave: 1.6, core: [235, 255, 255], glow: [60, 190, 220], spark: [170, 235, 245], flare: 2, drips: true },
+  'flare-arrow':    { head: 'flare-arrow', len: 30, w: 2, core: [255, 252, 225], glow: [255, 190, 70], spark: [255, 232, 150], flare: 2, sparks: true },
+  'flare-bolt':     { head: 'flare-bolt', back: 6, len: 24, w: 2, glowA: 1.4, core: [255, 244, 200], glow: [250, 140, 40], spark: [255, 200, 90], embers: true },
+  'ballista-bolt':  { head: 'ballista-bolt', back: 10, len: 40, w: 2, glowA: 1.3, core: [255, 236, 200], glow: [235, 120, 40], spark: [255, 180, 80], embers: true, lines: true },
+  'spirit-fox':     { head: 'spirit-fox', side: true, ghosts: 3, back: 10, len: 26, w: 2, core: [255, 245, 225], glow: [255, 170, 90], spark: [255, 225, 170], sparks: true },
   'dawn-thrust':    { head: DAWN_SHARD, len: 30, w: 2, core: [255, 250, 225], glow: [255, 196, 80], spark: [255, 236, 160], flare: 3, lines: true },
   'deep-lance':     { head: ICE_SHARD, len: 52, w: 3, core: [240, 252, 255], glow: [90, 165, 240], spark: [205, 236, 255], flare: 3, sparks: true },
   'firebrand-bolt': { head: 'bolt', blaze: 3.6, glowA: 1.9, len: 38, w: 4, core: [255, 244, 190], glow: [250, 110, 30], spark: [255, 190, 70], flare: 2, embers: true, flicker: true },
@@ -323,7 +331,8 @@ function shotFrame(ctx, name, deg, k, x, y, d, ms, look, fade = 1) {
   const dot = (px, py, c, a, sz = 1) => { ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`; ctx.fillRect(Math.round(px), Math.round(py), sz, sz); };
   ctx.save();
   for (let i = 2 + (fx.back || 0); i < L; i++) {    // the tail: glow, then the core, both tapering and fading
-    const f = (1 - i / fx.len) * fade, bx = x - u[0] * i, by = y - u[1] * i;
+    const wv = fx.wave ? Math.sin(i * 0.35 - ms / 35) * fx.wave * Math.min(1, i / 12) : 0;   // a riptide's tail ripples
+    const f = (1 - i / fx.len) * fade, bx = x - u[0] * i + n[0] * wv, by = y - u[1] * i + n[1] * wv;
     const w = Math.max(0, fx.w * (1 - i / fx.len) * (fx.flicker ? 0.75 + 0.4 * Math.sin(ms / 45 + i * 0.6) : 1));
     for (let j = -Math.ceil(w) - 1; j <= Math.ceil(w) + 1; j++) {
       const a = Math.abs(j) <= w * 0.5 ? 0.9 * f : Math.abs(j) <= w + 1 ? 0.45 * f : 0;
@@ -354,7 +363,17 @@ function shotFrame(ctx, name, deg, k, x, y, d, ms, look, fade = 1) {
   const head = fx.head || 'arrow';
   if (fx.blaze) blazeHead(ctx, x - u[0] * 9, y - u[1] * 9, u, fx.blaze, ms);
   if (typeof head === 'object') shardHead(ctx, x, y, u, head);
-  else { const hp = PROJ.projectiles[head]; projFrame(ctx, head, deg, k, x - u[0] * hp.lead, y - u[1] * hp.lead); }
+  else {
+    const hp = PROJ.projectiles[head];
+    // a running animal keeps to its sideways rows (tilted at most a step) instead of turning on its nose
+    const hd = fx.side ? (u[0] >= 0 ? Math.max(-22.5, Math.min(22.5, deg)) : 180 + Math.max(-22.5, Math.min(22.5, angDiff(deg, 180)))) : deg;
+    for (let gi = fx.ghosts || 0; gi > 0; gi--) {   // its after-images, fading behind it
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.32 / gi;   // spirit light, not a smear
+      projFrame(ctx, head, hd, k + gi, x - u[0] * (hp.lead + gi * 9), y - u[1] * (hp.lead + gi * 9));
+      ctx.restore();
+    }
+    projFrame(ctx, head, hd, k, x - u[0] * hp.lead, y - u[1] * hp.lead);
+  }
   if (fx.flare) {                                   // a twinkle on the head
     const r = fx.flare + (Math.floor(ms / 60) % 2), hx = x - u[0], hy = y - u[1];
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
