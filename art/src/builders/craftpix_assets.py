@@ -302,6 +302,21 @@ EMBER_RAMP = [(0x5A, 0x22, 0x16), (0x8A, 0x3A, 0x1E), (0xC8, 0x5A, 0x28), EMBER,
 _hunt = lambda folder: lambda pa: os.path.join(VENDOR, 'hunt-animals', 'PNG', 'Without_shadow', folder, f'{folder}_{pa}.png')
 _slime = lambda k: lambda pa: os.path.join(VENDOR, 'slime-mobs', 'PNG', f'Slime{k}', 'Without_shadow',
                                            f'Slime{k}_{pa}_without_shadow.png')
+_cp = lambda pack, folder, pre: lambda pa: os.path.join(VENDOR, pack, 'PNG', folder, 'Without_shadow', f'{pre}_{pa}_without_shadow.png')
+_sword = lambda n: _cp('swordsman', f'Swordsman_lvl{n}', f'Swordsman_lvl{n}')
+_vamp = lambda n: _cp('vampire', f'Vampires{n}', f'Vampires{n}')
+_orcs = lambda n: _cp('orc', f'Orc{n}', f'orc{n}')
+# the later regions' shadows keep the violet-black of the Long Night but lean toward where they are
+FROST = [(0x10, 0x12, 0x22), (0x1A, 0x20, 0x36), (0x28, 0x32, 0x50), (0x3A, 0x4A, 0x70), (0x52, 0x6A, 0x96), (0x7E, 0x9C, 0xC4),
+         (0xC8, 0xE4, 0xF4)]
+INK = [(0x08, 0x06, 0x0C), (0x14, 0x10, 0x1C), (0x22, 0x1C, 0x2E), (0x34, 0x2C, 0x44), (0x4C, 0x42, 0x60), (0x6E, 0x62, 0x88),
+       (0xA8, 0x98, 0xC8)]
+WATER = [(0x08, 0x10, 0x1A), (0x10, 0x1C, 0x2A), (0x1A, 0x2C, 0x40), (0x26, 0x40, 0x5A), (0x38, 0x5C, 0x7A), (0x58, 0x88, 0xA4),
+         (0x9A, 0xD0, 0xE8)]
+PALE = [(0x1A, 0x16, 0x24), (0x2E, 0x2A, 0x3E), (0x4A, 0x46, 0x60), (0x6E, 0x6A, 0x88), (0x96, 0x92, 0xB0), (0xBE, 0xBC, 0xD4),
+        (0xE8, 0xE6, 0xF4)]
+_hum = lambda idle, walk, attack, hurt, death: [('idle', idle, 150), ('walk', walk, 110), ('attack', attack, 80), ('hurt', hurt, 70),
+                                                ('death', death, 100)]
 # kind: (where the pack's sheet for an animation is, its cell, [(our animation, the pack's, ms)], how its eyes are found)
 SHADOWS = {
     'gloom-wolf': (_hunt('Fox'), 32, [('idle', 'Idle', 150), ('run', 'Run', 80), ('hurt', 'Hurt', 70), ('death', 'Death', 100)],
@@ -316,6 +331,19 @@ SHADOWS = {
     # the Caster: a slime still smouldering from the old burning of the Woods; it sinks and erupts under Lio (Slime3)
     'cinder-slime': (_slime(3), 64, [('idle', 'Idle', 140), ('walk', 'Walk', 110), ('attack', 'Attack', 80), ('hurt', 'Hurt', 70),
                                      ('death', 'Death', 90)], 'magma'),
+    # ---- the later regions (an optional fifth entry: the ramp, when it is not the plain violet-black)
+    'dusk-hare': (_hunt('Hare'), 32, [('idle', 'Idle', 150), ('run', 'Run', 70), ('hurt', 'Hurt', 70), ('death', 'Death', 100)], 'none'),
+    'rot-stag': (_hunt('Deer'), 32, [('idle', 'Idle', 160), ('run', 'Run', 80), ('hurt', 'Hurt', 70), ('death', 'Death', 100)], 'none'),
+    'frost-wolf': (_hunt('Fox'), 32, [('idle', 'Idle', 150), ('run', 'Run', 75), ('hurt', 'Hurt', 70), ('death', 'Death', 100)], 'fox', FROST),
+    'ink-slime': (_slime(2), 64, [('idle', 'Idle', 140), ('walk', 'Walk', 110), ('attack', 'Attack', 75), ('hurt', 'Hurt', 70),
+                                  ('death', 'Death', 90)], 'slime', INK),
+    'snow-shade': (_orcs(1), 64, _hum('idle', 'walk', 'attack', 'hurt', 'death'), 'none', FROST),
+    'mine-shade': (_orcs(3), 64, _hum('idle', 'walk', 'attack', 'hurt', 'death'), 'none'),
+    'long-night-shade': (_sword(1), 64, _hum('Idle', 'Walk', 'attack', 'Hurt', 'Death'), 'none'),
+    'hollow-knight': (_sword(3), 64, _hum('Idle', 'Walk', 'attack', 'Hurt', 'Death'), 'none', INK),
+    'net-wraith': (_vamp(1), 64, _hum('Idle', 'Walk', 'Attack', 'Hurt', 'Death'), 'none', WATER),
+    'silent-ghost': (_vamp(2), 64, _hum('Idle', 'Walk', 'Attack', 'Hurt', 'Death'), 'none', PALE),
+    'page-wraith': (_vamp(3), 64, _hum('Idle', 'Walk', 'Attack', 'Hurt', 'Death'), 'none', INK),
 }
 
 
@@ -376,13 +404,14 @@ def _ramp(cols, ramp):
 
 def _shadows():
     catalogue = {}
-    for kind, (src, cell, anims, how) in SHADOWS.items():
+    for kind, (src, cell, anims, how, *tint) in SHADOWS.items():
+        shade = tint[0] if tint else SHADE
         ims = {a: Image.open(src(pa)).convert('RGBA') for a, pa, _ in anims}
         # every colour the animal has, ranked by brightness, spread over the ramp (its darkest is the outline); a cinder
         # slime's fire goes on the ember ramp instead
         cols = {c[:3] for im in ims.values() for c in im.getdata() if c[3]}
         fire = {c for c in cols if how == 'magma' and _warm(c)}
-        ramp_of = {**_ramp(cols - fire, SHADE), **(_ramp(fire, EMBER_RAMP) if fire else {})}
+        ramp_of = {**_ramp(cols - fire, shade), **(_ramp(fire, EMBER_RAMP) if fire else {})}
         width = max(im.width for im in ims.values())
         sheet = Image.new('RGBA', (width, cell * 4 * len(anims)))
         table, eyes = {}, {}

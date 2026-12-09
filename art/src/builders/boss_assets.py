@@ -97,6 +97,67 @@ BOSSES = {
         'anims': [('idle', 700), ('walk', 120), ('slash', 90)],
         'stray': lambda r, g, b: False,
     },
+    'lios-doubt': {
+        'name': "Lio's Doubt", 'chapter': 22, 'cell': 64, 'anchor': [32, 54], 'dirs': ['east', 'south', 'west', 'north'],
+        # not PixelLab: Lio himself from hero/figure.py turned to shadow by builders/doubt.py (run it first),
+        # with a burnt cake in his hands
+        'anims': [('idle', 110), ('walk', 90), ('attack', 70)],
+        'stray': lambda r, g, b: False,
+    },
+    'shadow-lio': {
+        'name': 'Shadow Lio', 'chapter': 26, 'cell': 64, 'anchor': [32, 54], 'dirs': ['east', 'south', 'west', 'north'],
+        # Lio older in the Keeper armour, in the Book's ink: hero/figure.py's Keeper rank, recoloured by builders/doubt.py
+        'anims': [('idle', 110), ('walk', 90), ('attack', 65)],
+        'stray': lambda r, g, b: False,
+    },
+    'echo': {
+        'name': 'Echo of the Last Night', 'chapter': 16, 'cell': 128, 'anchor': [64, 120], 'dirs': ['south'],
+        # 1-direction PixelLab object, v3 idle: a vast shadow in the council hall; the six symbols fade out of the last two idle frames, so those are dropped
+        'anims': [('idle', 130)],
+        'stray': lambda r, g, b: False,
+    },
+    'vanguard': {
+        'name': "The Long Night's Vanguard", 'chapter': 17, 'cell': 112, 'anchor': [56, 100], 'dirs': ['south'],
+        # 1-direction PixelLab object, v3 idle: a flood of shadow soldiers under a black banner; it drifts, it does not turn
+        'anims': [('idle', 130)],
+        'stray': lambda r, g, b: False,
+    },
+    'despair': {
+        'name': 'Shadows of Despair', 'chapter': 18, 'cell': 112, 'anchor': [56, 102], 'dirs': ['south'],
+        # 1-direction PixelLab object, v3 idle: Elise, little Mae and a townsman with their backs turned; the last frame's hat changed, dropped
+        'anims': [('idle', 130)],
+        'stray': lambda r, g, b: False,
+    },
+    'thornwall': {
+        'name': 'Thornwall Sentinel', 'chapter': 19, 'cell': 128, 'anchor': [66, 120], 'dirs': ['south'],
+        # 1-direction PixelLab object, v3 idle: a guardian of woven thorns and wall stones, rooted
+        'anims': [('idle', 130)],
+        'stray': lambda r, g, b: False,
+    },
+    'codex': {
+        'name': 'The Codex Guardian', 'chapter': 20, 'cell': 112, 'anchor': [56, 104], 'dirs': ['south'],
+        # 1-direction PixelLab object, v3 idle: a floating giant of ink and pages
+        'anims': [('idle', 130)],
+        'stray': lambda r, g, b: False,
+    },
+    'colossus': {
+        'name': 'Gloom Colossus', 'chapter': 23, 'cell': 128, 'anchor': [62, 120], 'dirs': ['south'],
+        # 1-direction PixelLab object, v3 idle: a silent shadow giant, rooted at the top of the field
+        'anims': [('idle', 130)],
+        'stray': lambda r, g, b: False,
+    },
+    'herald': {
+        'name': 'The Night Herald', 'chapter': 24, 'cell': 112, 'anchor': [56, 104], 'dirs': ['south'],
+        # 1-direction PixelLab object, v3 idle: a floating robed shadow with a horn
+        'anims': [('idle', 130)],
+        'stray': lambda r, g, b: False,
+    },
+    'hollow-vanguard': {
+        'name': 'The Hollow Vanguard', 'chapter': 25, 'cell': 128, 'anchor': [64, 121], 'dirs': ['south'],
+        # 1-direction PixelLab object, v3 idle: six leaders who refused at the Council, in a row
+        'anims': [('idle', 130)],
+        'stray': lambda r, g, b: False,
+    },
     'caravan': {
         'name': 'The Lost Caravan', 'chapter': 7, 'cell': 112, 'anchor': [56, 100], 'dirs': ['south'],
         # 1-direction PixelLab object (a ghost wagon rolls on, it does not turn): v3 idle and lurch
@@ -143,6 +204,8 @@ def _clean(im, stray):
 
 
 def build():
+    from builders import doubt                       # Lio's Doubt's strips are drawn, not generated
+    doubt.build()
     catalogue = {}
     for boss, spec in BOSSES.items():
         c = spec['cell']

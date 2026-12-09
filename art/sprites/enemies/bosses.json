@@ -361,6 +361,232 @@
    ]
   }
  },
+ "lios-doubt": {
+  "name": "Lio's Doubt",
+  "chapter": 22,
+  "sheet": "enemies/lios-doubt.png",
+  "cell": 64,
+  "anchor": [
+   32,
+   54
+  ],
+  "dirs": [
+   "east",
+   "south",
+   "west",
+   "north"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    10,
+    110
+   ],
+   "walk": [
+    4,
+    8,
+    90
+   ],
+   "attack": [
+    8,
+    8,
+    70
+   ]
+  }
+ },
+ "shadow-lio": {
+  "name": "Shadow Lio",
+  "chapter": 26,
+  "sheet": "enemies/shadow-lio.png",
+  "cell": 64,
+  "anchor": [
+   32,
+   54
+  ],
+  "dirs": [
+   "east",
+   "south",
+   "west",
+   "north"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    10,
+    110
+   ],
+   "walk": [
+    4,
+    8,
+    90
+   ],
+   "attack": [
+    8,
+    8,
+    65
+   ]
+  }
+ },
+ "echo": {
+  "name": "Echo of the Last Night",
+  "chapter": 16,
+  "sheet": "enemies/echo.png",
+  "cell": 128,
+  "anchor": [
+   64,
+   120
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    7,
+    130
+   ]
+  }
+ },
+ "vanguard": {
+  "name": "The Long Night's Vanguard",
+  "chapter": 17,
+  "sheet": "enemies/vanguard.png",
+  "cell": 112,
+  "anchor": [
+   56,
+   100
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    9,
+    130
+   ]
+  }
+ },
+ "despair": {
+  "name": "Shadows of Despair",
+  "chapter": 18,
+  "sheet": "enemies/despair.png",
+  "cell": 112,
+  "anchor": [
+   56,
+   102
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    8,
+    130
+   ]
+  }
+ },
+ "thornwall": {
+  "name": "Thornwall Sentinel",
+  "chapter": 19,
+  "sheet": "enemies/thornwall.png",
+  "cell": 128,
+  "anchor": [
+   66,
+   120
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    9,
+    130
+   ]
+  }
+ },
+ "codex": {
+  "name": "The Codex Guardian",
+  "chapter": 20,
+  "sheet": "enemies/codex.png",
+  "cell": 112,
+  "anchor": [
+   56,
+   104
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    9,
+    130
+   ]
+  }
+ },
+ "colossus": {
+  "name": "Gloom Colossus",
+  "chapter": 23,
+  "sheet": "enemies/colossus.png",
+  "cell": 128,
+  "anchor": [
+   62,
+   120
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    9,
+    130
+   ]
+  }
+ },
+ "herald": {
+  "name": "The Night Herald",
+  "chapter": 24,
+  "sheet": "enemies/herald.png",
+  "cell": 112,
+  "anchor": [
+   56,
+   104
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    9,
+    130
+   ]
+  }
+ },
+ "hollow-vanguard": {
+  "name": "The Hollow Vanguard",
+  "chapter": 25,
+  "sheet": "enemies/hollow-vanguard.png",
+  "cell": 128,
+  "anchor": [
+   64,
+   121
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    9,
+    130
+   ]
+  }
+ },
  "caravan": {
   "name": "The Lost Caravan",
   "chapter": 7,
