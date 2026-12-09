@@ -159,7 +159,7 @@
       <label>Class <select id="cbClass"></select></label>
       <label>Weapon <select id="cbWeapon"></select></label>
       <label>Hit feel <select id="cbFeel"><option value="new">v0.2: tiers (new)</option><option value="old">v0.1: flat (old)</option></select></label>
-      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="woods">shadows: Whispering Woods</option><option value="hills">shadows: Mossback Hills</option><option value="saltmere">shadows: Saltmere</option><option value="frostpeak">shadows: Frostpeak</option><option value="desert">shadows: Cinder Desert</option><option value="mines">shadows: Ember Mines</option><option value="concord">shadows: Concord (memory)</option><option value="sylvanreach">shadows: Sylvanreach</option><option value="siege">shadows: the siege of Wickhaven</option><option value="heart">shadows: Heart of Night</option><option value="gloomhound">boss: Gloomhound Alpha</option><option value="thornmother">boss: The Thornmother</option><option value="sentinel">boss: Shade Sentinel</option></select></label>
+      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="woods">shadows: Whispering Woods</option><option value="hills">shadows: Mossback Hills</option><option value="saltmere">shadows: Saltmere</option><option value="frostpeak">shadows: Frostpeak</option><option value="desert">shadows: Cinder Desert</option><option value="mines">shadows: Ember Mines</option><option value="concord">shadows: Concord (memory)</option><option value="sylvanreach">shadows: Sylvanreach</option><option value="siege">shadows: the siege of Wickhaven</option><option value="heart">shadows: Heart of Night</option></select></label>
       <label><input type="checkbox" id="cbSwings" checked> foes swing</label>
       <label><input type="checkbox" id="cbFast" checked> short cooldowns</label>
     </div>
@@ -1892,6 +1892,10 @@ function cbFrame(dt) {
   const run = 64 / 1000;
   let sp = h.mode === 'titan' ? 0.8 : h.mode === 'blizzard' ? 0.8 : cb.charging ? cbFlow().move_while_charging : h.seq ? cbFlow().move_while_attacking : 1;
   if (cb.g < h.rootUntil || h.slide || cb.g < cb.timestopUntil) sp = 0;
+  if (h.held && cb.g < h.held.until) { h.x = h.held.by.x; h.y = h.held.by.y + 2; sp = 0; }
+  if (cb.current && cb.g >= cb.current.from && cb.g < cb.current.until && !h.held) {
+    const [ux, uy] = uv(cb.current.ang), v = cb.current.v * step; cbClampMove(h, h.x + ux * v, h.y + uy * v, (x, y) => blocked(x, y, 4));
+  }
   if (h.knock && cb.g < h.knock.until) {              // thrown back by a boss's hit: fast, then easing off; he can't steer until it ends
     const K = h.knock, k = (K.until - cb.g) / K.ms, v = K.v * k * k * 2 * step / K.ms, [ux, uy] = uv(K.ang);
     cbClampMove(h, h.x + ux * v, h.y + uy * v, (x, y) => blocked(x, y, 4)); sp = 0;
@@ -2821,7 +2825,11 @@ function gbStart(e, A, opt = {}) {
   e.moving = false; e.aim = ang; e.gbLift = 0;
   const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y };
   if (A.shape === 'cone') Object.assign(a, { y: e.y - 6, reach: A.reach, half: A.half, combo: gbv(A.combo, p) ?? 1, side: 1 });
-  else if (A.shape === 'ring' || A.shape === 'pull') Object.assign(a, { r: A.r, r0: A.donut || 0 });
+  else if (A.shape === 'ring' || A.shape === 'pull') {
+    const left = A.escalate ? opt.again ?? A.escalate - 1 : 0, k = A.escalate ? A.escalate - 1 - left : 0;   // escalate: each ring wider
+    Object.assign(a, { r: A.r * (1 + 0.35 * k), r0: A.donut || 0, again: left });
+    if (A.roam) a.end = a.hit + (gbv(A.ms, p) ?? 2400) + (A.after ?? 450);
+  }
   else if (A.shape === 'guard') {
     Object.assign(a, { hit: g + 250, end: g + A.ms, struck: true }); e.guardUntil = g + A.ms; e.guardBack = !!A.back;
     cbLog(`${B.name}: ${A.name} · ${A.back ? 'hit it from the front' : 'hit it from behind'}`);
@@ -2844,12 +2852,18 @@ function gbStart(e, A, opt = {}) {
     else if (A.shape === 'half') gbHalf(e, A, p);
     else { gbRipple(e, A, p); if (A.double) cbAt(g + A.double, () => { if (!e.dead) gbRipple(e, { ...A, double: 0 }, p); }); }
   }
+  else if (A.shape === 'charge' && A.loop) {       // a lap round Lio: the circle it will drive is drawn on the ground
+    const R = Math.max(T(3), Math.min(T(4.5), dist(e, h)));
+    Object.assign(a, { loop: true, cx: h.x, cy: h.y, R, a0: angTo(h, e), dir: Math.random() < 0.5 ? 1 : -1, w: A.w, len: 0, ms: gbv(A.ms, p), end: a.hit + gbv(A.ms, p) + (A.after ?? 400), again: 0 });
+  }
   else if (A.shape === 'charge') {                   // to the first wall or column, past Lio
-    const [ux, uy] = uv(ang); let len = 0;
-    while (len < A.len && !blocked(e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
-    Object.assign(a, { len, w: A.w, end: a.hit + A.ms + (A.after ?? 400), again: opt.again ?? (gbv(A.bounces, p) ?? 0),
-      pillar: !!A.daze && len < A.len && inArena(e.x + ux * (len + 4), e.y + uy * (len + 4), 6) });
-  } else if (A.shape === 'leap') {                   // onto where Lio stands now (or the nearest free spot short of it)
+    Object.assign(a, { w: A.w, end: a.hit + A.ms + (A.after ?? 400), again: opt.again ?? (gbv(A.bounces, p) ?? 0) });
+    gbChargeLen(e, a, A);
+    if (A.flank) Object.assign(a, { flank: true, lock: a.hit - (A.lockMs ?? 380), fdir: Math.random() < 0.5 ? 1 : -1,   // flank: runs round behind him first
+      R: Math.max(T(3.2), Math.min(T(4.5), dist(e, h))), a0: angTo(h, e) });
+  }
+  else if (A.shape === 'mirror') { const ms = gbv(A.ms, p) ?? 2200; Object.assign(a, { hit: g + ms, end: g + ms + (A.tele2 ?? 550) + 350 }); }
+  else if (A.shape === 'current') { gbCurrent(e, A, p); Object.assign(a, { hit: g + 300, end: g + Math.min(tele, 700), struck: true }); } else if (A.shape === 'leap') {                   // onto where Lio stands now (or the nearest free spot short of it)
     let tx = h.x, ty = h.y; const [ux, uy] = uv(angTo(h, e));
     for (let i = 0; i < 20 && blocked(tx, ty, 8); i++) { tx += ux * 4; ty += uy * 4; }
     Object.assign(a, { x: tx, y: ty, fx: e.x, fy: e.y, r: A.r, air: Math.min(A.air ?? 420, tele - 100), again: opt.again ?? ((gbv(A.hops, p) ?? 1) - 1) });
@@ -2864,6 +2878,47 @@ function gbStart(e, A, opt = {}) {
   }
   e.act = a;
 }
+function gbChargeLen(e, a, A) {                     // how far a charge runs from here: to the first wall or column
+  const [ux, uy] = uv(a.ang); let len = 0;
+  while (len < A.len && !blocked(e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
+  a.len = len; a.x = e.x; a.y = e.y; a.pillar = !!A.daze && len < A.len && inArena(e.x + ux * (len + 4), e.y + uy * (len + 4), 6);
+}
+const gbMid = () => ({ x: CB.W / 2, y: (CB.TOP + CB.H) / 2 + 8 });
+function gbCurrent(e, A, p) {                         // the water runs one way across the whole arena, dragging Lio with it
+  const g0 = cb.g, ms = gbv(A.ms, p) ?? 3000, side = e.currentSide = -(e.currentSide || -1), ang = side > 0 ? 0 : 180, v = (gbv(A.drift, p) ?? 30) / 1000;
+  cb.current = { from: g0 + 500, until: g0 + 500 + ms, ang, v };
+  const o = { ground: true, until: g0 + 500 + ms + 300 }, col = GB_LOOK[A.look || 'water'];
+  o.draw = ctx => {
+    const k = Math.min(1, (cb.g - g0) / 500) * Math.min(1, (o.until - cb.g) / 300), run = (cb.g - g0) * (cb.g < g0 + 500 ? 0.02 : v * 2.2);
+    ctx.save(); ctx.fillStyle = col[1]; ctx.globalAlpha = 0.12 * k; ctx.fillRect(0, CB.TOP, CB.W, CB.H - CB.TOP);   // the floor goes under water
+    ctx.strokeStyle = col[2]; ctx.lineWidth = 2;
+    for (let i = 0; i < 44; i++) {                    // streaks running with the current
+      const y = CB.TOP + 10 + (i * 37) % (CB.H - CB.TOP - 16), x0 = ((i * 71 + run) % (CB.W + 40)) - 20, x = side > 0 ? x0 : CB.W - x0;
+      ctx.globalAlpha = 0.7 * k * (0.55 + 0.45 * Math.sin(i * 1.7 + cb.g / 300));
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - side * 14, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - side * 4, y - 3); ctx.stroke();
+    }
+    ctx.restore();
+  };
+  cb.objs.push(o);
+  cbLog(`${gbOwner(e).name}: ${A.name} · the current runs ${side > 0 ? 'east' : 'west'}`);
+}
+function gbGulp(e, A) {                               // swallowed: gone inside it, chewed, then spat out across the arena
+  const h = cb.hero, g = cb.g, hold = A.hold ?? 1100, B = gbOwner(e);
+  h.hidden = { from: g, to: g + hold }; h.held = { by: e, until: g + hold }; h.knock = null;
+  cbLog(`${B.name}: ${A.name} · SWALLOWS Lio`);
+  for (let i = 1; i <= 2; i++) cbAt(g + i * hold / 3, () => {
+    if (e.dead || !h.held) return;
+    const v = A.chew ?? 12; cb.nums.push({ v, x: e.x, y: e.y - 40, g0: cb.g, el: 'hurt' }); cb.shake = { from: cb.real, ms: 120, amp: 2 }; cbLog(`${A.name.padEnd(15)}  chews Lio for ${v}`);
+  });
+  cbAt(g + hold, () => {
+    h.held = null; h.hidden = null;
+    const m = gbMid(), ang = angTo(e, m) + (Math.random() - 0.5) * 50;
+    h.x = e.x; h.y = e.y + 3; h.inv = cb.g + 700;
+    h.knock = { ang, v: 110, ms: 520, until: cb.g + 520 }; h.toss = { g0: cb.g, ms: 520, hgt: 24 };
+    cbImpact('shadow-hit', h.x, h.y - 14); cb.shake = { from: cb.real, ms: 220, amp: 3 }; cbLog(`${B.name}: spits Lio out`);
+  });
+}
 function gbGround(e, A, p) {
   const h = cb.hero, g = cb.g, tele = gbv(A.tele, p) ?? 900, look = A.look || 'thorns';
   if (A.shape === 'lines') {
@@ -2873,6 +2928,7 @@ function gbGround(e, A, p) {
       const a2 = ang ?? angTo({ x: fx, y: fy }, cb.hero), [ux, uy] = uv(a2); let len = 0;
       while (len < (A.len ?? T(10)) && inArena(fx + ux * (len + 4), fy + uy * (len + 4), 0)) len += 4;
       cbThornGround(e, 'line', { x: fx + ux * 10, y: fy + uy * 10, ang: a2, len: Math.max(20, len - 10), w: A.w ?? 7, tele, what: A.name, dmg: A.dmg, look });
+      if (A.linger) cbAt(cb.g + tele + 60, () => { if (!e.dead) for (let d = 16; d < len - 4; d += 15) gbPuddle(e, fx + ux * (10 + d), fy + uy * (10 + d), 7, A.linger, A.ldmg ?? 10, look, A.name); });
     });
     const ang = angTo({ x: fx, y: fy }, h);
     if (A.edge) for (let k = 0; k < (A.seq ? fan : 1); k++) cbAt(g + k * (A.seq || 0), () => {   // wall to wall through where Lio stands, across and down
@@ -2914,6 +2970,56 @@ function gbGround(e, A, p) {
 }
 function gbAct(e, a, step) {                         // what an attack does once it lands
   const B = gbOwner(e), A = a.A, h = cb.hero, g = cb.g;
+  if (a.kind === 'mirror') {                         // it moves as his reflection, across the middle of the arena; then cuts straight through it at him
+    if (g < a.hit) {
+      const m = gbMid(), tx = 2 * m.x - h.x, ty = 2 * m.y - h.y, d = Math.hypot(tx - e.x, ty - e.y), v = (A.follow2 ?? 0.11) * step;
+      if (d > 1) { const was = [e.x, e.y]; cbClampMove(e, e.x + (tx - e.x) / d * Math.min(d, v), e.y + (ty - e.y) / d * Math.min(d, v), (x, y) => blocked(x, y, 8)); e.moving = e.x !== was[0] || e.y !== was[1]; }
+      e.aim = a.ang = angTo(e, h); return;
+    }
+    if (!a.struck) {
+      a.struck = true; const ang = angTo(e, h), [ux, uy] = uv(ang); let len = 0;
+      while (len < T(16) && inArena(e.x + ux * (len + 4), e.y - 4 + uy * (len + 4), 0)) len += 4;
+      cbThornGround(e, 'line', { x: e.x + ux * 8, y: e.y - 4 + uy * 8, ang, len: Math.max(20, len - 8), w: A.w ?? 7, tele: A.tele2 ?? 550, what: A.name, dmg: A.dmg, look: A.look || 'gold' });
+      a.ang = ang;
+    }
+    e.aim = a.ang; return;
+  }
+  if (a.kind === 'ring' && A.roam && g >= a.hit) {   // spinning, it walks him down: the ring goes with it
+    if (g < a.hit + (gbv(A.ms, e.phase - 1) ?? 2400)) {
+      const v = (A.roamSpeed ?? 38) / 1000 * step, [ux, uy] = uv(angTo(e, h));
+      if (dist(e, h) > 4) cbClampMove(e, e.x + ux * v, e.y + uy * v, (x, y) => blocked(x, y, 8));
+      a.x = e.x; a.y = e.y; e.moving = true;
+      if (g >= (a.tick ?? 0)) { a.tick = g + (A.tick ?? 420); cbBossStrikes(e, a, A.name, A.dmg); }
+    }
+    return;
+  }
+  if (a.kind === 'charge' && a.flank && g < a.hit) { // runs a half circle round him, then turns and comes from behind
+    a.running = g < a.lock;
+    if (a.running) {
+      const k = Math.min(1, (g - a.g0) / Math.max(1, a.lock - a.g0 - 120)), [cx, cy] = uv(a.a0 + a.fdir * 165 * k);
+      const tx = h.x + cx * a.R, ty = h.y + cy * a.R * 0.8, d = Math.hypot(tx - e.x, ty - e.y), v = 0.22 * step;
+      if (d > 1) cbClampMove(e, e.x + (tx - e.x) / d * Math.min(d, v), e.y + (ty - e.y) / d * Math.min(d, v), (x, y) => blocked(x, y, 8));
+      e.moving = true; a.ang = angTo(e, h); gbChargeLen(e, a, A);
+    }
+    e.aim = a.ang; return;
+  }
+  if (a.kind === 'charge' && a.loop) {               // the lap: rolls to the circle, drives once round it, a trail behind
+    const pt = th => { const [c, s2] = uv(th); return [Math.max(14, Math.min(CB.W - 14, a.cx + c * a.R)), Math.max(CB.TOP + 26, Math.min(CB.H - 14, a.cy + s2 * a.R * 0.8))]; };
+    if (g < a.hit) {
+      const [tx, ty] = pt(a.a0), d = Math.hypot(tx - e.x, ty - e.y), v = 0.12 * step;
+      if (d > 1) { e.x += (tx - e.x) / d * Math.min(d, v); e.y += (ty - e.y) / d * Math.min(d, v); e.moving = true; }
+      return;
+    }
+    if (!a.stopped) {
+      const k = Math.min(1, (g - a.hit) / a.ms), [x, y] = pt(a.a0 + a.dir * 360 * k);
+      if (Math.hypot(x - e.x, y - e.y) > 0.5) a.ang = angTo(e, { x, y });
+      e.x = x; e.y = y; e.moving = true;
+      if (A.trail && (!a.lt || Math.hypot(e.x - a.lt[0], e.y - a.lt[1]) > 14)) { a.lt = [e.x, e.y]; gbPuddle(e, e.x, e.y, 10, A.trailMs ?? 3000, A.trailDmg ?? 12, A.trail, A.name); }
+      if (!a.struck && dist(e, h) < a.w + 8) { a.struck = true; cbBossStrikes(e, { kind: 'ring', A, x: e.x, y: e.y, r: a.w + 18 }, A.name, A.dmg); }
+      if (k >= 1) { a.stopped = true; a.end = g + (A.after ?? 300); }
+    }
+    return;
+  }
   if (a.kind === 'cone' || a.kind === 'ring') {
     if (!a.struck && g >= a.hit) {
       a.struck = true;
@@ -2951,7 +3057,7 @@ function gbAct(e, a, step) {                         // what an attack does once
     }
     if (!a.struck && g >= a.hit && A.double) gbBand(e, e.x, e.y, a.r, a.r * 1.7, A.double, A);
     if (!a.struck && g >= a.hit && A.shock) gbWave(e, { look: A.look, ...A.shock, name: A.name + ' shock' });
-    if (!a.struck && g >= a.hit) { a.struck = true; cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; cbBossStrikes(e, a, A.name, A.dmg); }
+    if (!a.struck && g >= a.hit) { a.struck = true; cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; if (cbBossStrikes(e, a, A.name, A.dmg) && A.grab) gbGulp(e, A); }
   } else if (a.kind === 'charge' && g >= a.hit && !a.stopped) {
     const k = Math.min(1, (g - a.hit) / A.ms), [ux, uy] = uv(a.ang);
     e.x = a.x + ux * a.len * k; e.y = a.y + uy * a.len * k; e.moving = true;
@@ -3051,7 +3157,7 @@ function gbStep(e, step) {
     gbAct(e, a, step);
     if (g >= a.end) {
       e.act = null; e.gbLift = 0; e.nextMove = g + gbv(B.rest ?? [650, 420], p);
-      if (a.again > 0 && !a.pillar) { gbStart(e, a.A, { again: a.again - 1, tele: a.A.rebound ?? 450 }); return; }
+      if (a.again > 0 && !a.pillar) { gbStart(e, a.A, { again: a.again - 1, tele: gbv(a.A.rebound, p) ?? 450 }); return; }
       const then = gbv(a.A.then, p); if (then && gbAbility(B, then)) gbStart(e, gbAbility(B, then));
     }
     return;
@@ -3096,7 +3202,7 @@ function gbDraw(ctx, e) {
   let anim = 'idle', f = Math.floor(t / B.anims.idle[2]), push = 0, wob = 0, deg = e.aim, hold = false;
   if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
-    if ((a.kind === 'charge' && t >= a.hit && !a.stopped) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) { anim = MOVE; f = Math.floor(t / 55); deg = a.kind === 'charge' ? a.ang : angTo({ x: a.fx, y: a.fy }, a); }
+    if ((a.kind === 'charge' && (t >= a.hit && !a.stopped || a.running || a.loop && e.moving)) || (a.kind === 'mirror' && t < a.hit && e.moving) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) { anim = MOVE; f = Math.floor(t / 55); deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.kind === 'mirror' ? e.aim : a.ang; }
     else if (a.dazed) { wob = Math.round(Math.sin(t / 70) * 2); f = 0; }
     else if (name) {                                 // wind up over the telegraph to its strike frame, then play out
       const n = B.anims[name][1], hf = Math.min(n - 1, A.hitFrame ?? Math.floor(n / 2)), ms = B.anims[name][2];
@@ -3105,7 +3211,8 @@ function gbDraw(ctx, e) {
       if (f < 0) f = 0;
     } else if (t < a.hit) { wob = Math.round(Math.sin(t / 30) * Math.min(1, (t - a.g0) / (a.hit - a.g0)) * 2); push = -3 * Math.min(1, (t - a.g0) / 300); }
     else push = Math.max(0, 6 - (t - a.hit) / 40);
-    if (a.kind === 'charge' && t < a.hit) {         // lowers itself, paws, leans back: then goes
+    if (a.A.roam && t >= a.hit && t < a.end - (A.after ?? 450)) { anim = gbStrikeAnim(B) || MOVE; hold = true; f = Math.max(0, Math.min(B.anims[anim][1] - 1, A.hitFrame ?? Math.floor(B.anims[anim][1] / 2))); deg = (t * 0.9) % 360; push = 0; wob = 0; }
+    if (a.kind === 'charge' && t < a.hit && !a.running && !a.loop) {         // lowers itself, paws, leans back: then goes
       push = -4 * Math.min(1, (t - a.g0) / 300); deg = a.ang;
       const sa = gbStrikeAnim(B); if (sa && !A.anim) { anim = sa; hold = true; f = Math.min(1, Math.floor((t - a.g0) / 260)); wob = t > a.hit - 300 ? Math.round(Math.sin(t / 25)) : 0; }
     }
@@ -3159,6 +3266,22 @@ function gbDraw(ctx, e) {
 }
 // what the generic boss's attacks show before they land (the cone, line and ring shapes are drawn by cbBossTelegraph)
 function gbTele(ctx, e, a, f) {
+  if (a.kind === 'charge' && a.loop) {
+    ctx.lineWidth = a.w * 2; ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.ellipse(a.cx, a.cy, a.R, a.R * 0.8, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.ellipse(a.cx, a.cy, a.R, a.R * 0.8, 0, a.a0 * Math.PI / 180, (a.a0 + a.dir * 360 * f) * Math.PI / 180, a.dir < 0); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineWidth = 1; return true;
+  }
+  if (a.kind === 'mirror') {                          // a gold thread from it to him through the middle, tightening
+    const m = gbMid(), h = cb.hero, x0 = e.x, y0 = e.y - 10, x1 = h.x, y1 = h.y - 10;
+    ctx.strokeStyle = `rgba(255,224,138,${(0.35 + 0.5 * f).toFixed(2)})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    for (let i = 0; i < 3; i++) {                     // lights running along it both ways
+      const k = ((cb.g / 700) + i / 3) % 1;
+      ctx.fillStyle = '#fff6d0'; ctx.fillRect(Math.round(x0 + (x1 - x0) * k) - 1, Math.round(y0 + (y1 - y0) * k) - 1, 2, 2);
+      ctx.fillRect(Math.round(x1 + (x0 - x1) * k) - 1, Math.round(y1 + (y0 - y1) * k) - 1, 2, 2);
+    }
+    ctx.fillStyle = '#ffe08a'; ctx.save(); ctx.translate(Math.round(m.x), Math.round(m.y)); ctx.rotate(Math.PI / 4); ctx.fillRect(-2, -2, 4, 4); ctx.restore(); return true;
+  }
   if (a.kind === 'missiles') {
     for (let i = 0; i < a.n; i++) {
       ctx.save(); ctx.translate(a.x, a.y); ctx.rotate((a.ang + (i - (a.n - 1) / 2) * (a.A.spread ?? 18)) * Math.PI / 180);
@@ -3196,13 +3319,10 @@ function gbBandTele(ctx, x, y, r0, r1, f) {
 //   new shapes: beam (a line that sweeps an arc), wall (a wall crossing the arena with a gap in it), mark (a ring rides on
 //   Lio, then bursts: Step at the end), guard (its shield up: hits from the front do 10%)
 const GB_MODS = ['combo', 'lunge', 'thrust', 'donut', 'double', 'bounce', 'boomerang', 'split', 'home', 'radial', 'spiral', 'trail',
-  'cross', 'seq', 'edge', 'follow', 'grid', 'linger', 'daze', 'bounces', 'hops', 'shock', 'burrow', 'gap', 'inward', 'push', 'back', 'vert'];
+  'cross', 'seq', 'edge', 'follow', 'grid', 'linger', 'daze', 'bounces', 'hops', 'shock', 'burrow', 'gap', 'inward', 'push', 'back', 'vert',
+  'flank', 'roam', 'launch', 'escalate', 'loop', 'grab'];
 const gbSig = A => A.shape === 'summon' ? 'summon:' + (A.kinds || []).join(',') : [A.shape, A.shape === 'circles' ? A.at || 'lio' : '', ...GB_MODS.filter(m => A[m] && (m !== 'gap' || A.shape === 'wave'))].filter(Boolean).join('+');
-const GB_RESERVED = {                                // the hand-made bosses' abilities, so nothing copies them
-  'cone': 'Gloomhound Bite', 'leap': 'Gloomhound Pounce', 'ring': 'Gloomhound Howl', 'cone+wide': 'Thornmother Lash',
-  'lines': 'Thornmother Bramble', 'circles+lio': 'Thornmother Root snare', 'ring+summon': 'Thornmother Weep',
-  'cone+heavy': 'Sentinel Cleave', 'ring+every3': 'Sentinel Whirl', 'charge+daze': 'Sentinel Shield Rush',
-  'missiles+boomerang': 'Sentinel Shade Blade', 'ring+after-charge': 'Sentinel Quake' };
+const GB_RESERVED = {};                              // (Arc 1's bosses were hand-made; now they are data like the rest)
 function gbCheckSigs() {
   const seen = { ...GB_RESERVED }, dupes = [];
   const own = new Set();
@@ -3555,24 +3675,57 @@ const KEEPER_MOVES = [
     tell: 'he plants the sword and leans in; a red line', hits: 'he charges, turns at the wall and charges again (three times at the end), a ring at every stop: 45 and 25', beat: 'step off each line, Step each ring' },
 ];
 const BOSS_FIGHT = {
-  gloomhound: { r: 14, hp: 16000, speed: [34, 44],
-    bite: { reach: 46, half: 42, tele: [620, 460], dmg: 45 },
-    pounce: { len: T(6), w: 13, tele: [900, 640], leap: 300, dmg: 70, every: [4200, 3000] },
-    howl: { r: 64, tele: 1000, dmg: 30, every: 9000 },
+  // ---- Arc 1 (Wickhaven), 3-5 abilities each. Each boss has one move nothing else has (its signature), and its moves chain.
+  gloomhound: { r: 14, hp: 16000, speed: [40, 52], move: 'chase', stop: 30, rest: [520, 380], top: 26, motes: 'smoke',
+    where: 'Chapter 1, Wickhaven green',
+    look: "Gloomhound Alpha: a huge smoke wolf with ember eyes and a frayed red collar with a bell. It hunts like a wolf: it circles, it gets behind you, it calls its pack. Beaten, it is cleansed into Biscuit, the Hendersons' old sheepdog.",
+    phase2: { say: 'HOWLS · the pack answers (faster; gloom-wolves join the hunt)', open: 'howl' },
+    abilities: [
+      { id: 'bite', name: 'Bite', shape: 'cone', lunge: 12, reach: 40, half: 42, tele: [560, 440], dmg: 45, near: 40, wt: 3,
+        tell: 'its ember eyes flare; a red cone in front of it (0.56 s)', hits: 'it lunges and bites: 45', beat: 'get beside it, or Step through the cone' },
+      { id: 'pounce', name: 'Pounce', shape: 'leap', r: 18, height: 16, air: 320, tele: [850, 650], dmg: 60, far: 50, every: [4200, 3200], then: 'bite', wt: 2,
+        tell: 'it crouches; a red circle where you stand (0.85 s)', hits: 'it lands on you: 60, and bites at once', beat: 'move off the circle, then get away from the Bite that follows' },
+      { id: 'stalk', name: 'The Hunt', shape: 'charge', flank: true, len: T(8), w: 11, ms: 380, tele: [1300, 1050], lockMs: 400, dmg: 55, near: T(7), every: [6500, 5000], wt: 2,
+        tell: 'it breaks off and runs a half circle round you; its line turns to follow, then locks (0.4 s) from behind you', hits: 'it lunges along the line: 55', beat: 'turn with it and Step sideways as the line locks' },
+      { id: 'howl', name: 'Howl', shape: 'ring', r: 60, tele: 1000, dmg: 30, look: 'shadow', anim: 'howl', near: 56, every: 9000, then: [null, 'pack'],
+        tell: 'it throws its head back; a red ring round it (1.0 s)', hits: 'the howl blasts out: 30', beat: 'walk out of the ring' },
+      { id: 'pack', name: 'Call the Pack', shape: 'summon', kinds: ['gloom-wolf'], n: 2, max: 2, cast: 700, phase: 2, every: 16000, say: 'two gloom-wolves come out of the trees',
+        tell: 'from half HP, after a Howl', hits: 'two gloom-wolves join the hunt', beat: 'kill them while the Alpha is circling' },
+    ],
     cleansed: { sheet: 'npc/wickhaven/biscuit.png', who: "Biscuit, the Hendersons' old sheepdog" } },
-  thornmother: { r: 20, hp: 22000, rooted: true, at: [CB.W / 2, 104], rest: [750, 480],
-    lash: { reach: 64, half: 70, tele: [800, 620], dmg: 50 },
-    bramble: { len: T(11), w: 7, spread: 26, fan: [1, 3], tele: [1000, 820], dmg: 45, every: [0, 0] },
-    snare: { r: 14, tele: 900, gap: [600, 450], n: [3, 4], dmg: 30, every: [6000, 4500] },
-    ring: { r: 76, tele: 1200, dmg: 40, every: 7000 },
-    crows: { every: 16000, max: 3 },
+  thornmother: { r: 20, hp: 22000, move: 'rooted', at: [CB.W / 2, 104], rest: [640, 440], top: 40, motes: 'smoke',
+    where: 'Chapter 2, the heart of the Whispering Woods',
+    look: 'The Thornmother: a towering tangle of black thorns with a sorrowful face, amber sparks glowing among the thorns. She never moves: she grows the arena against you, hedge by hedge. Beaten, the thorns burn off and Old Mother Oak stands there, the last tree the elves planted.',
+    phase2: { say: 'WEEPS · the thorns grow wild (three bramble hedges at once; crows)', open: 'weep' },
+    abilities: [
+      { id: 'lash', name: 'Thorn Lash', shape: 'cone', combo: 2, comboGap: 420, offset: 20, double: 600, reach: 64, half: 60, tele: [800, 620], dmg: 50, near: 70, anim: 'lash', wt: 3,
+        tell: 'she draws her thorns back; a wide red cone from one side, then the other, then a band beyond the second', hits: 'two lashes: 50 each, and the second cracks out further', beat: 'Step through the first; stay close to her trunk for the crack' },
+      { id: 'bramble', name: 'Bramble Hedges', shape: 'lines', n: [1, 3], spread: 30, linger: 4500, ldmg: 10, len: T(11), w: 7, tele: [1000, 820], dmg: 45, look: 'thorns', anim: 'slam', every: [3000, 2400], cast: 700, wt: 3,
+        tell: 'she slams the ground; red lines run from her roots at you', hits: 'thorns burst along them: 45, and stay as hedges for 4.5 s (10 to walk through)', beat: 'step off the lines, and keep a way out: the hedges wall you in' },
+      { id: 'roots', name: 'Creeping Roots', shape: 'circles', at: 'walk', n: [5, 7], gap: [190, 150], r: 14, tele: 700, dmg: 35, look: 'thorns', every: [4800, 3800], cast: 600, wt: 2,
+        tell: 'her roots dig in; red circles open one after another from her toward you', hits: 'thorns burst up along the root: 35 each', beat: 'step off the root\'s path; it bends toward where you were' },
+      { id: 'weep', name: 'Weep', shape: 'ring', donut: 22, r: 80, tele: 1200, dmg: 40, look: 'thorns', anim: 'weep', every: 7000, then: [null, 'crows'],
+        tell: 'she weeps; a red ring all round her (1.2 s), with a clear patch at her trunk', hits: 'thorns everywhere round her but at her feet: 40', beat: 'run IN and hug her trunk, or get far out' },
+      { id: 'crows', name: 'Crows', shape: 'summon', kinds: ['shadow-crow', 'bramble-snake'], n: 3, max: 3, cast: 700, phase: 2, every: 16000, say: 'crows and bramble-snakes burst out of the thorns',
+        tell: 'from half HP, after she Weeps', hits: 'shadow crows and bramble-snakes', beat: 'sweeping Arts take the crows; the snakes are slow' },
+    ],
     cleansed: { anim: 'cleansed', under: 'thorns', who: 'Old Mother Oak, the last tree the elves planted' } },
-  sentinel: { r: 12, hp: 26000, speed: [22, 30], at: [CB.W / 2, 96], custom: true,
-    cleave: { reach: 54, half: 65, tele: [760, 560], dmg: 55 },
-    rush: { len: T(9), w: 11, tele: [900, 700], ms: 450, dmg: 50, every: [5000, 3800], daze: 1800 },
-    quake: { r: 60, tele: 800, dmg: 35 },
-    whirl: { r: 44, tele: [900, 700], dmg: 50, every: [3, 2] },
-    blade: { len: T(14), w: 6, tele: [800, 620], fly: 420, dmg: 40, every: [5200, 4000], min: T(4.5) },
+  sentinel: { r: 12, hp: 26000, speed: [24, 32], move: 'chase', stop: 36, at: [CB.W / 2, 96], rest: [560, 400], top: 34, motes: 'smoke',
+    where: "Chapter 3, the Ruined Keeper's Tower",
+    look: "Shade Sentinel: a suit of hollow armour full of shadow, guarding the ruined tower, ember eyes in the empty helm. Slow, heavy, and it never stops coming. Through a crack in its chest plate, a leather journal. Beaten, the armour falls empty and the journal is Aldric's.",
+    phase2: { say: 'THE ARMOUR SPLITS · shadow pours out (faster; every Cleave ends in a Whirlwind)', open: 'whirl' },
+    abilities: [
+      { id: 'cleave', name: 'Cleave', shape: 'cone', reach: 54, half: 65, tele: [760, 560], dmg: 55, near: 52, anim: 'cleave', then: [null, 'whirl'], wt: 3,
+        tell: 'it lifts the greatsword; a wide red cone (0.76 s)', hits: 'a huge swing: 55', beat: 'get behind it; Step through the cone and punish the recovery' },
+      { id: 'whirl', name: 'Whirlwind', shape: 'ring', roam: true, ms: [2200, 2800], roamSpeed: 36, tick: 420, r: 40, tele: [900, 700], dmg: 30, near: T(5), every: [7000, 5500], wt: 2,
+        tell: 'it plants its feet and swings back; a red ring round it (0.9 s)', hits: 'it spins and walks you down, the ring with it: 30 every 0.4 s inside', beat: 'outwalk it (it is slower than you), round a column; hit it when it stops, dizzy' },
+      { id: 'rush', name: 'Shield Rush', shape: 'charge', daze: 1800, len: T(9), w: 11, ms: 450, tele: [900, 700], dmg: 50, far: 50, near: T(10), every: [5000, 3800], then: 'quake', wt: 2,
+        tell: 'it raises its shield; a red line (0.9 s)', hits: 'it rushes the line: 50, then stamps a Quake', beat: 'stand in front of a column: it crashes in and is DAZED' },
+      { id: 'blade', name: 'Shade Blade', shape: 'missiles', boomerang: true, n: 1, speed: 150, r: 5, range: T(8), look: 'shadow', tele: [800, 620], dmg: 40, far: T(4.5), every: [5200, 4000], anim: 'cleave',
+        tell: 'when you keep away: a thin red line', hits: 'it throws its blade: 40 out, 40 back', beat: 'sidestep it, and again as it comes back' },
+      { id: 'quake', name: 'Quake', shape: 'wave', double: 500, push: 30, r: 120, ms: 1000, w: 7, tele: 600, dmg: 30, look: 'rock', auto: false,
+        tell: 'after a Shield Rush it stamps (0.6 s)', hits: 'two shockwaves roll out: 30 each, and blow you back', beat: 'Step through each wave as it reaches you' },
+    ],
     cleansed: { anim: 'cleansed', under: 'armour', who: "nothing: rusty empty armour, and in its chest plate Aldric's journal" } },
 
   // ---- Arc 3 (Saltmere), 4-6 abilities each
@@ -3585,8 +3738,8 @@ const BOSS_FIGHT = {
         tell: 'the canvas bulges; four red lines run out from all sides of the wagon (0.95 s)', hits: 'shadow hands grab along the lines: 40', beat: 'stand between two lines, close to the wagon' },
       { id: 'cargo', name: 'Lost Cargo', shape: 'missiles', bounce: 2, n: [2, 3], spread: 30, speed: 110, r: 6, look: 'rock', tele: [750, 600], dmg: 35, far: T(3), every: [3600, 2800], wt: 2,
         tell: 'crates rattle on the roof; thin red lines (0.75 s)', hits: 'crates that bounce off the walls twice: 35 each', beat: 'watch the walls; a column stops them' },
-      { id: 'runaway', name: 'Runaway', shape: 'charge', trail: 'shadow', trailMs: 3500, trailDmg: 12, len: T(12), w: 16, ms: 650, tele: [1000, 800], dmg: 60, far: 60, near: T(12), every: [5500, 4200], anim: 'attack', hitFrame: 2, wt: 2,
-        tell: 'the wheels spin in place; a wide red line (1.0 s)', hits: 'the wagon rolls the line: 60, and leaves a trail of cold fog that hurts (12 every 0.7 s)', beat: 'step off, and do not cross its trail' },
+      { id: 'loop', name: 'Wagon Loop', shape: 'charge', loop: true, trail: 'shadow', trailMs: 4500, trailDmg: 12, w: 14, ms: [1700, 1350], tele: [1000, 800], dmg: 55, near: T(7), every: [6000, 4800], anim: 'attack', hitFrame: 2, wt: 3,
+        tell: 'the wheels spin; a red circle round you, the way it will drive', hits: 'the wagon drives a lap round you: 55 if it runs you over, and a ring of cold fog stays 4.5 s (12 to cross)', beat: 'get out of the circle before it closes, or Step across the fog' },
       { id: 'lantern', name: 'Lantern Swing', shape: 'beam', arc: 140, len: T(8), w: 5, ms: 800, tele: [900, 700], dmg: 40, look: 'gold', near: T(5), every: 4500, wt: 3,
         tell: 'a lantern swings back; the arc it will sweep is outlined in red (0.9 s)', hits: 'a beam of lantern light sweeps the arc: 40', beat: 'get behind the line it starts from, or Step through the beam' },
       { id: 'crew', name: 'Lost Crew', shape: 'summon', kinds: ['net-wraith', 'murk-slime'], n: 2, max: 2, cast: 900, phase: 2, every: 15000, say: 'the lost crew climbs down',
@@ -3600,8 +3753,8 @@ const BOSS_FIGHT = {
     abilities: [
       { id: 'song', name: 'Siren Song', shape: 'pull', r: 50, pull: 0.035, tele: [1400, 1200], dmg: 45, look: 'water', every: [6500, 5000], then: [null, 'breaker'], anim: 'sing', wt: 2,
         tell: 'she sings; a red ring round the rock and you are pulled toward it (1.4 s)', hits: 'the water slams round the rock: 45', beat: 'walk away against the pull, or Step out' },
-      { id: 'tide', name: 'Tide Lines', shape: 'lines', edge: true, lag: 350, w: 6, tele: [1000, 850], dmg: 40, look: 'water', every: [3200, 2600], cast: 700, anim: 'attack', hitFrame: 4, wt: 3,
-        tell: 'she sweeps her arm; red lines cross the whole bay through where you stand, across then down (1.0 s)', hits: 'waves race wall to wall: 40', beat: 'step off the first line, then off the second' },
+      { id: 'current', name: 'Undertow', shape: 'current', ms: [3200, 3800], drift: [30, 38], tele: 800, look: 'water', every: [9000, 7500], then: 'spray', anim: 'sing', wt: 2,
+        tell: 'she sings low; the water starts to run across the arena one way (streaks on the ground, 0.5 s)', hits: 'for 3-4 s the current drags you sideways, while her Spray comes', beat: 'walk against it, or let it carry you round the spray; columns stop you being dragged' },
       { id: 'spray', name: 'Spray', shape: 'missiles', spiral: true, spiralGap: 60, turn: 24, n: [10, 15], speed: 120, r: 4, look: 'water', tele: [700, 560], dmg: 20, every: [5000, 4000], anim: 'attack', hitFrame: 4, wt: 2,
         tell: 'she flicks the water and starts to spin it (0.7 s)', hits: 'a turning stream of spray all round the rock: 20 each', beat: 'move round with the stream, between its arms' },
       { id: 'riptide', name: 'Whirlpools', shape: 'circles', at: 'around', near: 70, linger: 3500, ldmg: 15, n: [3, 4], gap: [200, 160], r: 16, tele: 900, dmg: 35, look: 'water', every: [5000, 4000], cast: 700, wt: 3,
@@ -3625,8 +3778,8 @@ const BOSS_FIGHT = {
         tell: 'it sinks into the mud; a red circle under you, the ground ripples toward it (1.5 s)', hits: 'it bursts up out of the circle: 55', beat: 'leave the circle; hit it as it comes up' },
       { id: 'tail', name: 'Tail Sweep', shape: 'pull', push: 0.25, ms: 450, r: 60, tele: [900, 700], dmg: 45, near: 52, every: 4500, wt: 4,
         tell: 'when you are at its coils: the tail lifts; a red ring (0.9 s)', hits: 'swept away across the mud; a wall or column at your back: 45', beat: 'Step out before it lands, or stand with open ground behind you' },
-      { id: 'geysers', name: 'Mud Geysers', shape: 'circles', at: 'walk', n: [5, 7], gap: [180, 140], r: 15, tele: 800, dmg: 35, look: 'rock', every: [4500, 3600], cast: 700, wt: 2,
-        tell: 'it slaps the mud; red circles walk out from it toward you (0.8 s each)', hits: 'mud geysers one after another down the line: 35', beat: 'step off the line they walk along' },
+      { id: 'gulp', name: 'Gulp', shape: 'pull', grab: true, hold: 1100, chew: 12, r: 46, pull: 0.04, tele: [1300, 1100], dmg: 30, near: T(4), every: [7000, 5500], anim: 'snap', hitFrame: 4, wt: 2,
+        tell: 'it opens its jaws wide; a red ring round its mouth and you are sucked in (1.3 s)', hits: 'it swallows you: 30, chews twice (12 each), and spits you across the swamp', beat: 'walk away against the pull, or Step out as it closes' },
       { id: 'surge', name: 'Swamp Surge', shape: 'wall', dir: 'y', gapW: 30, ms: 1600, tele: 900, dmg: 40, look: 'water', phase: 2, every: 7000,
         tell: 'from half HP: it rears up; a red line along the far side with a gap in it (0.9 s)', hits: 'a wall of marsh water rolls across the whole marsh: 40', beat: 'walk into the gap before it reaches you' },
     ],
@@ -3932,17 +4085,17 @@ const BOSS_FIGHT = {
     abilities: [KEEPER_MOVES[0], KEEPER_MOVES[5], KEEPER_MOVES[1], KEEPER_MOVES[4], KEEPER_MOVES[6], KEEPER_MOVES[7]],
     cleansed: { sheet: 'npc/aldric/old-aldric.png', under: 'black armour', who: 'Aldric, freed: an old man in a plain brown coat; the frost melts from his fingers' } },
   // ---- Arc 2 (Mossback Hills), 4-5 abilities each
-  bramblebeast: { r: 16, hp: 30000, speed: [30, 40], move: 'chase', stop: 40, rest: [600, 420], top: 34,
+  bramblebeast: { r: 16, hp: 30000, speed: [32, 42], move: 'chase', stop: 40, rest: [500, 360], top: 34,
     where: 'Chapter 4, the Mossback Hills: the trampled turnip fields',
     look: 'Bramblebeast: a huge boar of shadow wrapped in black brambles, tusks pale as bone. At its back, a curly pink tail that no shadow could make. Cleansed: Truffle, a tiny confused piglet.',
     phase2: { say: 'SQUEALS · the brambles on its back stand up (faster, more thorns; the thorn boars come)', open: 'squeal' },
     abilities: [
-      { id: 'gore', name: 'Gore', shape: 'cone', lunge: 18, reach: 46, half: 45, tele: [620, 480], dmg: 55, near: 44, wt: 3,
-        tell: 'it drops its head, tusks forward; a red cone (0.62 s; 0.48 s)', hits: 'it lunges a step into the cone: 55', beat: 'Step to its side, not back: it closes the gap' },
-      { id: 'stampede', name: 'Stampede', shape: 'charge', len: T(11), w: 14, ms: 520, tele: [900, 700], dmg: 60, daze: 1700, bounces: [1, 2], rebound: 420, far: 56, near: T(12), every: [4600, 3600], wt: 3,
+      { id: 'gore', name: 'Gore Toss', shape: 'cone', launch: true, reach: 46, half: 45, tele: [620, 480], dmg: 55, near: 44, wt: 3,
+        tell: 'it lowers its tusks; a red cone (0.62 s)', hits: 'it tosses Lio into the air: 55, and he lands hard a long way off', beat: 'get beside it; Step through the cone' },
+      { id: 'stampede', name: 'Stampede', shape: 'charge', len: T(11), w: 14, ms: 520, tele: [900, 700], dmg: 60, daze: 1700, bounces: [1, 2], rebound: 420, far: 56, near: T(12), every: [4600, 3600], then: 'gore', wt: 3,
         tell: 'it paws the ground; a wide red line to the first wall or column (0.9 s)', hits: 'it charges, turns at the wall and charges you again (twice in phase 2): 60', beat: 'step off each line; bait it into a column and the stampede ends there, dazed (1.7 s)' },
-      { id: 'volley', name: 'Thorn Volley', shape: 'missiles', n: [3, 5], spread: 16, speed: 140, r: 4, look: 'thorns', tele: [700, 560], dmg: 30, far: T(4), every: [3600, 2800], wt: 2,
-        tell: 'the brambles on its back bristle; thin red lines fan out (0.7 s)', hits: 'thorns shot off its back: 30 each', beat: 'stand between the lines, or close in' },
+      { id: 'quills', name: 'Quill Burst', shape: 'missiles', radial: true, trail: 'thorns', trailMs: 3000, trailDmg: 8, n: [6, 8], speed: 110, range: T(6), r: 4, look: 'thorns', tele: [800, 650], dmg: 30, every: [4600, 3600], wt: 2,
+        tell: 'its brambles bristle; thin red lines out every way (0.8 s)', hits: 'quills fly out all round: 30, and leave lines of thorns for 3 s (8 to cross)', beat: 'stand between two lines; the thorn lines wall off the field for a while' },
       { id: 'wallow', name: 'Bramble Wallow', shape: 'ring', double: 700, r: 44, tele: [900, 760], dmg: 40, look: 'thorns', near: 34, every: 5000, wt: 4,
         tell: 'when you stay at its side: it rolls; a red ring round it (0.9 s)', hits: 'thorns round it: 40, then a wider band of thorns 0.7 s later: 40', beat: 'Step out of the first ring and straight back in: the second one is the outside' },
       { id: 'squeal', name: 'Squeal', shape: 'summon', kinds: ['thorn-boar'], n: 2, max: 2, cast: 900, phase: 2, every: 15000, say: 'SQUEALS · the thorn boars come running',
@@ -3956,26 +4109,26 @@ const BOSS_FIGHT = {
     abilities: [
       { id: 'slash', name: 'Statue Slash', shape: 'cone', combo: [2, 3], comboGap: 380, offset: 25, reach: 48, half: 55, tele: [600, 480], dmg: 40, near: 44, anim: 'slash', hitFrame: 3, wt: 3,
         tell: 'it raises the sword; a red cone, then the next from the other side (0.6 s, then 0.38 s each)', hits: 'your own combo, mirrored: 2 cuts, 3 in phase 2, 40 each', beat: 'Step through the last cut: a Perfect Step counters' },
-      { id: 'blink', name: 'Mirror Step', shape: 'leap', hops: [2, 3], rebound: 520, r: 22, height: 10, air: 220, tele: [800, 600], dmg: 35, every: [4500, 3500], fx: 'dawn-hit', look: 'gold', wt: 2,
+      { id: 'blink', name: 'Mirror Step', shape: 'leap', hops: [2, 3], rebound: 520, r: 22, height: 10, air: 220, tele: [800, 600], dmg: 35, every: [4500, 3500], fx: 'dawn-hit', look: 'gold', then: [null, 'slash'], wt: 2,
         tell: 'it fades to gold light; a red circle where you stand (0.8 s), then another', hits: 'it lands on the spot, then blinks again: 35 each (2 blinks, 3 in phase 2)', beat: 'keep walking: every circle is where you were' },
-      { id: 'glare', name: "Statue's Glare", shape: 'missiles', home: 9, homeMs: 1300, n: [1, 2], spread: 30, speed: 120, r: 4, look: 'gold', tele: [650, 520], dmg: 35, far: T(3.5), every: [3200, 2600], anim: 'slash', hitFrame: 3,
-        tell: 'it points the sword; thin red lines (0.65 s)', hits: 'blades of gold light that turn after you for 1.3 s: 35 each', beat: 'run until they stop turning, then sidestep, or let a column take them' },
+      { id: 'dance', name: 'Mirror Dance', shape: 'mirror', ms: [2400, 2000], tele2: 520, w: 7, dmg: 45, look: 'gold', anim: 'slash', every: [7000, 5500], wt: 3,
+        tell: 'it steps back and copies you: it moves as your reflection across the middle of the arena, a gold thread between you; then a red line through the middle (0.52 s)', hits: 'it cuts along the line: 45', beat: 'lead it next to a column (its reflection is blocked), then step off the line' },
       { id: 'bash', name: 'Mirror Shield', shape: 'guard', ms: 2600, every: [7000, 5500], near: T(6), wt: 2,
         tell: 'it raises the shield and stands its ground; a pale arc on the shield side', hits: 'no damage: hits from the front do a tenth for 2.6 s', beat: 'get behind it: its back is open the whole time' },
       { id: 'reflect', name: 'Reflection', shape: 'wave', r: 130, ms: 1100, w: 7, tele: 900, dmg: 40, look: 'gold', phase: 2, every: 7000,
         tell: 'from half HP: it lifts the shield and a ring gathers round it (0.9 s)', hits: 'a ring of gold light rolls outward: 40', beat: 'Step through the ring as it reaches you' },
     ],
     cleansed: { under: 'statue armour', who: 'gold sparks: it was only ever the statue. Lio learns Flare Slash' } },
-  pip: { r: 9, hp: 26000, speed: [26, 34], move: 'keep', keep: [T(3.5), T(6)], rest: [650, 450], top: 14,
+  pip: { r: 9, hp: 26000, speed: [28, 36], move: 'keep', keep: [T(3.5), T(6)], rest: [560, 400], top: 14,
     where: 'Chapter 6, Mossback Hills: the bottom of the old well',
     look: "Shadowed Pip: a small boy wrapped in darkness like a blanket, hiding under the well. He hugs a wooden toy guard painted like Wren. He is scared, not cruel: every attack is a tantrum or a nightmare. Cleansed: Pip.",
     phase2: { say: 'CRIES · the well water rises (more splashes, his nightmares come out)', open: 'cry' },
     abilities: [
-      { id: 'tantrum', name: 'Tantrum', shape: 'ring', donut: 18, r: 56, tele: [800, 640], dmg: 35, look: 'shadow', near: 48, wt: 4,
-        tell: 'when you are close: he stamps; a red ring round him with a pale circle at its middle (0.8 s)', hits: 'everything round him but the middle: 35', beat: 'step IN: right next to him is safe' },
+      { id: 'tantrum', name: 'Tantrum', shape: 'ring', escalate: 3, rebound: [420, 340], r: 40, tele: [800, 640], dmg: 30, look: 'shadow', near: 56, wt: 4,
+        tell: 'he stamps; a red ring round him, then a wider one, then wider again, each faster', hits: 'three bursts of shadow: 30 each', beat: 'back off a ring at a time, or Step through each' },
       { id: 'splash', name: 'Splash', shape: 'circles', at: 'rain', n: [3, 5], gap: [260, 200], r: 13, spread: T(2.5), tele: 900, dmg: 30, look: 'water', far: 40, every: [3600, 2800], cast: 700,
         tell: 'he throws his arms up; red circles round you (0.9 s each)', hits: 'well water crashes down: 30', beat: 'keep moving through the gaps' },
-      { id: 'hands', name: 'Shadow Hands', shape: 'lines', seq: 420, n: [2, 3], len: T(10), w: 7, tele: [850, 720], dmg: 40, look: 'shadow', far: 50, every: [3000, 2400], cast: 1100,
+      { id: 'hands', name: 'Shadow Hands', shape: 'lines', seq: 420, n: [2, 3], len: T(10), w: 7, tele: [850, 720], dmg: 40, look: 'shadow', far: 50, every: [3000, 2400], cast: 1100, then: [null, 'splash'],
         tell: 'he hides his face; a red line runs at you, then another at where you went (0.85 s each)', hits: 'shadow hands grab along each line: 40', beat: 'keep sidestepping: each line aims where you are now' },
       { id: 'cry', name: 'Cry', shape: 'wave', gap: 70, r: 120, ms: 1200, w: 7, tele: 900, dmg: 35, look: 'water', every: [8000, 6000], far: 30,
         tell: 'he wails; a ring gathers round him (0.9 s)', hits: 'a ring of sorrow rolls outward, a gap in it: 35', beat: 'find the gap and stand in it, or Step through' },
@@ -3997,7 +4150,7 @@ function cbBoss(kind) {
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
   if (a.kind === 'slam') return false;              // what a slam does is on the ground (cbThornGround)
-  if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half'].includes(a.kind)) return false;   // their objects strike
+  if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'mirror', 'current'].includes(a.kind)) return false;   // their objects strike
   if (a.r0 && Math.hypot((x - a.x) / a.r0, (y - a.y) / (a.r0 * 0.62)) <= 1) return false;   // a donut's safe middle
   if (a.kind === 'bite' || a.kind === 'lash' || a.kind === 'cleave' || a.kind === 'cone') {
     const d = Math.hypot(x - a.x, y - a.y);
@@ -4014,16 +4167,17 @@ function cbBossIn(e, a, x, y) {
 function cbBossStrikes(e, a, what, dmg) {
   const h = cb.hero, S = cbMoves().step, since = cb.g - cb.lastStep;
   const inside = cbBossIn(e, a, h.x, h.y), from = since <= S.untouchable_ms && cb.stepFrom && cbBossIn(e, a, cb.stepFrom.x, cb.stepFrom.y);
-  if (!inside && !from) return;
+  if (!inside && !from) return false;
   if (since <= S.untouchable_ms) {
     if (since <= S.perfect_window_ms) cbPerfect(e, { x: h.x, y: h.y }); else cbLog(`${S.name.padEnd(15)}  dodged ${what}`);
-    return;
+    return false;
   }
-  if (cb.g < h.inv) { cbLog(`${what.padEnd(15)}  missed (untouchable)`); return; }
+  if (cb.g < h.inv) { cbLog(`${what.padEnd(15)}  missed (untouchable)`); return false; }
   h.hurtAt = cb.g;
   cb.nums.push({ v: dmg, x: h.x, y: h.y - 34, g0: cb.g, el: 'hurt', big: true });
   cbHeroStruck(e, a, dmg);
   cbLog(`${what.padEnd(15)}  hit Lio for ${dmg}`);
+  return true;
 }
 function cbHeroStruck(e, a, dmg) {                   // the weight of a boss's hit: a freeze, a flash on Lio, and he is thrown
   const h = cb.hero, heavy = dmg >= 50;
@@ -4032,8 +4186,13 @@ function cbHeroStruck(e, a, dmg) {                   // the weight of a boss's h
     const side = Math.sign(Math.sin((angTo(a, h) - a.ang) * Math.PI / 180)) || 1;
     ang = a.ang + side * 75;
   }
-  const charge = a && a.kind === 'charge', v = charge ? 46 : heavy ? 30 : 18, ms = charge ? 320 : heavy ? 260 : 200;
+  const charge = a && a.kind === 'charge', launch = a && a.A && a.A.launch;
+  const v = launch ? 90 : charge ? 46 : heavy ? 30 : 18, ms = launch ? 620 : charge ? 320 : heavy ? 260 : 200;
   h.knock = { ang, v, ms, until: cb.g + ms };
+  if (launch) {                                      // tossed: up, over, and down hard
+    h.toss = { g0: cb.g, ms, hgt: 34 };
+    cbAt(cb.g + ms, () => { cbImpact('smash-hit', cb.hero.x, cb.hero.y - 4); cb.shake = { from: cb.real, ms: 160, amp: 2 }; });
+  }
   h.inv = Math.max(h.inv, cb.g + 260);                // one swing can't land twice
   cb.stopUntil = Math.max(cb.stopUntil, cb.real + (heavy ? 95 : 65));
   cb.shake = { from: cb.real, ms: heavy ? 260 : 180, amp: heavy ? 4 : 3 };
@@ -4103,7 +4262,15 @@ function cbBossStep(e, step) {
 }
 // its telegraphs on the ground: red, filling in as the attack comes
 function cbBossTelegraph(ctx, e) {
-  const a = e.act; if (!a || e.dead || cb.g >= a.hit) return;
+  const a = e.act; if (!a || e.dead) return;
+  if (a.A && a.A.roam && cb.g >= a.hit && cb.g < a.end - (a.A.after ?? 450)) {   // the whirl: a red ring that goes where it goes, blades spinning in it
+    ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.18)';
+    ctx.beginPath(); ctx.ellipse(e.x, e.y, a.r, a.r * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(230,226,255,0.8)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) { const s0 = cb.g / 60 + i * 2.1; ctx.beginPath(); ctx.ellipse(e.x, e.y - 10, a.r * 0.8, a.r * 0.45, 0, s0, s0 + 0.9); ctx.stroke(); }
+    ctx.restore(); return;
+  }
+  if (cb.g >= a.hit) return;
   const f = Math.max(0, Math.min(1, (cb.g - a.g0) / (a.hit - a.g0)));
   ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.3)'; ctx.lineWidth = 1;
   if (a.kind === 'slam' || (a.A && gbTele(ctx, e, a, f))) { ctx.restore(); return; }
@@ -4344,11 +4511,13 @@ function cbDraw() {
   for (const p of PILLARS) list.push({ y: p[1], draw: c => cbPillar(c, p) });
   for (const e of cb.enemies) list.push({ y: e.y, draw: c => cbDrawDummy(c, e) });
   for (const o of cb.objs) { if (o.drawList) list.push(...o.drawList()); else if (o.sortY && o.draw) list.push({ y: o.sortY(), draw: c => o.draw(c) }); }
-  const ride = h.ride && g - h.ride.g0 < h.ride.ms ? 10 : 0;
+  const tk = h.toss && g - h.toss.g0 < h.toss.ms ? (g - h.toss.g0) / h.toss.ms : -1;
+  const ride = (h.ride && g - h.ride.g0 < h.ride.ms ? 10 : 0) + (tk >= 0 ? Math.round(h.toss.hgt * 4 * tk * (1 - tk)) : 0);
   const hidden = h.hidden && g >= h.hidden.from && g < h.hidden.to;
   list.push({ y: h.y, hero: true, draw: c => {
     for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'back', f, a.row, h.x, h.y); }
     if (cb.redFox && g < cb.redFox.until) for (let k = 0; k < cb.redFox.clones; k++) cbDrawHero(c, Math.round(h.x + (k ? 12 : -12)), Math.round(h.y + 4), 0.65, ['#5a0a14', 0.75]);
+    if (tk >= 0 && !hidden) { c.fillStyle = 'rgba(14,10,22,0.45)'; c.beginPath(); c.ellipse(Math.round(h.x), Math.round(h.y), 7 - 3 * Math.sin(tk * Math.PI), 2.5, 0, 0, Math.PI * 2); c.fill(); }   // in the air: his shadow stays on the ground
     if (!hidden) cbDrawHero(c, Math.round(h.x), Math.round(h.y - ride));
     for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'front', f, a.row, h.x, h.y); }
   } });
@@ -4623,24 +4792,6 @@ const FOES = [
     look: 'An Elite: a gloom-wolf in a violet aura, with 2.5x the HP and one special on top of its Bite.',
     moves: [['Bite', 'its ember eyes flare (0.4 s)', 'a lunge and a bite: 22', 'as the gloom-wolf'],
       ['Charge', 'a red line (1.0 s)', 'it runs the line: 40', 'step off the line; Step through it for a Perfect']] },
-  { id: 'gloomhound', boss: true, where: 'Chapter 1, Wickhaven green',
-    look: "Gloomhound Alpha: a huge smoke wolf with ember eyes and a frayed red collar with a bell. Beaten, it is cleansed into Biscuit, the Hendersons' old sheepdog.",
-    moves: [['Bite', 'a red cone (0.62 s; 0.46 s in phase 2)', '45', 'get behind or beside it; Step through the cone'],
-      ['Pounce', 'a red line (0.9 s; 0.64 s)', 'it leaps the line: 70', 'step off the line; in phase 2 it pounces twice'],
-      ['Howl', 'a red ring (1.0 s), at half HP and then every 9 s', '30, and the smoke thickens: faster, double Pounce', 'walk out of the ring']] },
-  { id: 'thornmother', boss: true, where: 'Chapter 2, the heart of the Whispering Woods',
-    look: 'The Thornmother: a towering tangle of black thorns with a sorrowful face, amber sparks glowing among the thorns. She is rooted and never moves. Beaten, the thorns burn off and Old Mother Oak stands there, the last tree the elves planted.',
-    moves: [['Thorn Lash', 'a wide red cone in front of her (0.8 s; 0.62 s)', '50', 'stay out of reach, or Step through it and punish the swing'],
-      ['Bramble lines', 'red lines run from her roots at Lio (1.0 s; 0.82 s)', 'thorns burst along them: 45; three in a fan in phase 2', 'step sideways off the line'],
-      ['Root snares', 'red circles open under Lio one after another (0.9 s each)', 'thorns burst up: 30 each; 4 in phase 2', 'keep moving: each lands where Lio was'],
-      ['Weep', 'a red ring all round her (1.2 s) at half HP, every 16 s after, and when Lio hugs her trunk', '40, and up to three shadow crows burst out of the thorns', 'walk out of the ring; kill the crows fast']] },
-  { id: 'sentinel', boss: true, where: "Chapter 3, the Ruined Keeper's Tower",
-    look: "Shade Sentinel: a suit of hollow armour full of shadow, guarding the ruined tower, ember eyes in the empty helm. Through a crack in its chest plate, a leather journal. Beaten, the armour falls empty and the journal is Aldric's.",
-    moves: [['Cleave', 'it raises the greatsword; a wide red cone (0.76 s; 0.56 s)', '55', 'get beside or behind it; Step through the swing'],
-      ['Shield Rush', 'a red line to the first wall or column (0.9 s; 0.7 s)', 'it charges the line behind its shield: 50', 'step off the line; stand in front of a column and it crashes into it, dazed for 1.8 s'],
-      ['Whirl', 'every third swing up close (every second at half HP): it winds up and a red ring opens round it (0.9 s; 0.7 s)', 'a full spin, the blade out: 50', 'getting beside it is no use now; Step out of the ring, then hit it while it recovers'],
-      ['Shade Blade', 'when you keep away: a thin red line, out over the columns (0.8 s; 0.62 s)', 'a spinning sword of smoke flies out along the line and back to its hand: 40 each way', 'step off the line and stay off it until the blade is back'],
-      ['Quake', 'a red ring round it (0.8 s): at half HP, then at the end of every Rush', '35', 'after you dodge a Rush, keep running']] },
 ];
 const foeShow = { cb: null, key: '' };
 let foeCtx = null;
@@ -4769,7 +4920,6 @@ async function main() {
   for (const [k, F] of Object.entries(BOSS_FIGHT)) if (F.art && D.bosses && D.bosses[F.art]) {   // the same knight again: his sheet, this fight
     const b = D.bosses[F.art]; BOSSES[k] = { ...b, ...F, ax: b.anchor[0], ay: b.anchor[1] };
   }
-  for (const k of ['gloomhound', 'thornmother', 'sentinel']) if (!BOSSES[k]) $('cbFoe').querySelector(`[value=${k}]`).remove();
   gbCheckSigs();
   {                                                  // the later regions' shadows carry their own Foes card
     const base = F => ({ Rusher: ['Bite', 'its eyes flare; a short lunge', F.bite && F.bite.dmg, 'Step as it lunges, or keep moving'],

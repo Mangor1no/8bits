@@ -152,9 +152,17 @@ each time, not copies.
 `BOSS_FIGHT`). Everything they do is telegraphed in red and can be walked or Stepped out of; numbers are first guesses.
 All 27 bosses are playable. Arc 1's three are below; from Arc 2 on each boss is data (`BOSS_FIGHT`: its abilities, phases,
 script), and the Foes tab lists every ability's tell, hit and how to beat it.
-- **Gloomhound Alpha:** runs Lio down. Bite (red cone), Pounce (red line); at half HP it Howls (red ring), goes faster and Pounces twice.
-- **The Thornmother:** rooted; the fight is about space. Thorn Lash (wide red cone) up close; Bramble lines (red lines from her roots; the thorns run along them, a fan of three in phase 2); Root snares (red circles opening under Lio one after another, 3, then 4) when he keeps away; at half HP she Weeps (a wide red ring) and shadow crows come out of the thorns, again every 16 s and whenever Lio hugs her trunk. Cleansed: Old Mother Oak.
-- **Shade Sentinel:** walks Lio down, slow and heavy. Cleave (red cone, a big sword swing) up close, and every third swing (every second in phase 2) a Whirl (a red ring, a full spin) so standing beside it stops being safe; Shade Blade when Lio keeps away (a red line; a spinning sword of smoke flies out over the columns and back, hitting each way); Shield Rush (a red line, then it charges along it), and if Lio stands so the rush ends in a column it crashes into it and is **dazed** for about 2 s, the time to punish it; at half HP it Quakes (a red ring), gets faster and every Rush ends in a Quake. Cleansed: rusty empty armour, and in its chest plate Aldric's journal.
+- **Gloomhound Alpha:** a hunter. Bite up close; Pounce chains straight into a Bite; **The Hunt** (its signature): it runs a half circle round Lio, its line following him, then locks and lunges from behind. At half HP it Howls and two gloom-wolves join.
+- **The Thornmother:** rooted; she shapes the arena. Thorn Lash (two lashes and a whip-crack band); **Bramble Hedges** (her signature): thorn lines that stay as hedges for 4.5 s, walling Lio in; Creeping Roots (eruptions walking from her toward him); Weep (thorns all round her except at her trunk: run in, not out); from half HP crows and bramble-snakes. Cleansed: Old Mother Oak.
+- **Shade Sentinel:** slow, heavy, never stops. Cleave; **Whirlwind** (its signature): it spins and walks Lio down, the ring going with it; Shield Rush (crashes into columns, DAZED) chaining into a Quake (two shockwaves that blow him back); Shade Blade, thrown out and back. From half HP every Cleave ends in a Whirlwind.
+
+**Signatures (Arcs 1-3).** Each boss has one move no other has: the Gloomhound's Hunt (flanking charge), the Thornmother's
+hedges, the Sentinel's Whirlwind (a walking ring), the Bramblebeast's Gore Toss (Lio thrown into the air), the Mirror
+Knight's Mirror Dance (it moves as Lio's reflection across the arena's middle, then cuts through it), Pip's Tantrum (three
+rings, each wider and faster), the Caravan's Wagon Loop (a lap round Lio leaving a ring of fog), the Siren's Undertow (a
+current drags Lio across the arena while her Spray comes) and the Bog Wyrm's Gulp (swallowed, chewed, spat out). Moves chain
+(`then`) so the fights flow: a Pounce into a Bite, a Stampede into a Gore, a Shield Rush into a Quake, Shadow Hands into a
+Splash. A boss's hit throws Lio back (a charge throws him aside), with a hit-stop.
 
 ### Arc 2 — Which One Is You? (Mossback Hills)
 | Ch | Boss | Size | Shadow form | Clue | Cleansed |
