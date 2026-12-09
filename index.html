@@ -1822,6 +1822,7 @@ function cbBot(onlyStep) {
   const h = cb.hero, M = cbMoves(), melee = cbMelee();
   const threat = cb.enemies.find(e => e.swing && !e.swing.bell && e.swing.hit - cb.g < 120 && e.swing.hit - cb.g > 30 && Math.hypot(e.swing.x - h.x, e.swing.y - h.y) < 18);
   const bossHit = cb.enemies.find(e => e.boss && e.act && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && cbBossIn(e, e.act, h.x, h.y))
+    || cb.objs.find(o => o.gbBolt && !o.gone && Math.hypot(o.x - h.x, o.y - h.y) < 22)
     || cb.enemies.find(e => e.act && e.act.kind === 'throw' && e.act.sx != null && Math.hypot(e.act.sx - h.x, e.act.sy - h.y) < 24)
     || cb.enemies.find(e => e.shadow && e.act && e.act.hit && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && e.act.inArea && e.act.inArea(h.x, h.y));
   const ground = cb.objs.find(o => o.thorn && !o.burst && o.dmg && o.hit - cb.g < 130 && o.hit - cb.g > 20 && o.inArea(h.x, h.y));
@@ -2376,25 +2377,25 @@ function cbThornGround(e, shape, opt) {             // a red line or circle on t
     const spots = [];
     if (shape === 'line') { const [ux, uy] = uv(o.ang); for (let s = 10; s < o.len; s += 7) spots.push([o.x + ux * s + (hash01(o.seed + s) - 0.5) * 6, o.y + uy * s + (hash01(o.seed + s + 9) - 0.5) * 4, s / THORN_RUN]); }
     else for (let i = 0; i < 7; i++) { const a = hash01(o.seed + i) * Math.PI * 2, r = (i ? 0.35 + 0.55 * hash01(o.seed + i + 20) : 0) * o.r; spots.push([o.x + Math.cos(a) * r, o.y + Math.sin(a) * r * 0.62, i * 15]); }
-    return spots.map(([x, y, delay], i) => ({ y, draw: ctx => cbThornSpike(ctx, x, y, cb.g - o.hit - delay, 10 + hash01(o.seed + i * 3) * (shape === 'line' ? 6 : 8), i) }));
+    return spots.map(([x, y, delay], i) => ({ y, draw: ctx => cbThornSpike(ctx, x, y, cb.g - o.hit - delay, 10 + hash01(o.seed + i * 3) * (shape === 'line' ? 6 : 8), i, GB_LOOK[o.look || 'thorns']) }));
   };
   cb.objs.push(o);
   return o;
 }
-function cbThornSpike(ctx, x, y, t, h, i) {         // one thorn: shoots up, holds, sinks back
+function cbThornSpike(ctx, x, y, t, h, i, pal = GB_LOOK.thorns) {         // one thorn: shoots up, holds, sinks back
   if (t < 0 || t > 600) return;
   const k = t < 60 ? t / 60 : t < 380 ? 1 : 1 - (t - 380) / 220, H = Math.round(h * k), X = Math.round(x), Y = Math.round(y), lean = i % 3 - 1;
   if (H < 2) return;
   ctx.fillStyle = 'rgba(14,10,22,0.45)'; ctx.fillRect(X - 4, Y, 9, 2);
   for (let r = 0; r < H; r++) {                      // widest at the root, a point at the top, leaning a little; lit from the left
     const w = Math.max(0, Math.round(3.5 * (1 - r / H))), cx = X + Math.round(lean * r / H * 3);
-    ctx.fillStyle = '#0e0a16'; ctx.fillRect(cx - w - 1, Y - r, w * 2 + 3, 1);
-    ctx.fillStyle = '#3a2d54'; ctx.fillRect(cx - w, Y - r, w * 2 + 1, 1);
-    ctx.fillStyle = '#806eae'; ctx.fillRect(cx - w, Y - r, 1, 1);
-    if (w > 1) { ctx.fillStyle = '#1a1428'; ctx.fillRect(cx + w, Y - r, 1, 1); }
+    ctx.fillStyle = pal[0]; ctx.fillRect(cx - w - 1, Y - r, w * 2 + 3, 1);
+    ctx.fillStyle = pal[1]; ctx.fillRect(cx - w, Y - r, w * 2 + 1, 1);
+    ctx.fillStyle = pal[2]; ctx.fillRect(cx - w, Y - r, 1, 1);
+    if (w > 1) { ctx.fillStyle = pal[0]; ctx.globalAlpha = 0.6; ctx.fillRect(cx + w, Y - r, 1, 1); ctx.globalAlpha = 1; }
   }
-  ctx.fillStyle = '#0e0a16'; ctx.fillRect(X + lean * 3, Y - H - 1, 1, 1);
-  if (i % 2 === 0) { ctx.fillStyle = '#ffd27a'; ctx.fillRect(X + lean * 3, Y - H, 1, 1); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(X + lean * 3, Y - H + 1, 1, 1); }
+  ctx.fillStyle = pal[0]; ctx.fillRect(X + lean * 3, Y - H - 1, 1, 1);
+  if (i % 2 === 0) { ctx.fillStyle = pal[3]; ctx.fillRect(X + lean * 3, Y - H, 1, 1); ctx.fillStyle = pal[2]; ctx.fillRect(X + lean * 3, Y - H + 1, 1, 1); }
   if (t < 140 && i % 3 === 0) { ctx.fillStyle = `rgba(255,210,122,${(1 - t / 140).toFixed(2)})`; ctx.fillRect(X + lean * 3 + 2, Y - H - 2, 1, 1); }   // an amber spark flies off
 }
 function cbThornStep(e, step) {
@@ -2649,6 +2650,272 @@ function cbDrawSentinel(ctx, e) {
     ctx.fillStyle = `rgba(${i % 2 ? '74,56,102' : '42,31,61'},${(0.7 * (1 - s)).toFixed(2)})`; ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
   }
 }
+// ---- the generic boss: a boss written as data (BOSS_FIGHT[k].abilities). Each ability has a shape, its numbers, when it is
+// used and the sheet animation it plays; this walks the boss, picks what it does, telegraphs it in red, strikes and draws it.
+// Shapes: cone (in front of it), ring (round itself), circles (red circles under Lio one after another, or rained round
+// him), lines (run along the ground from it), charge (along a red line; into a column it is dazed), leap (onto where Lio
+// stood), missiles (a fan of bolts along red lines), wave (a ring that rolls outward: Step through it), pull (drags Lio in,
+// then a ring), summon (shadows join the fight). Numbers given as [phase 1, phase 2] or one for both.
+const GB_LOOK = {                                    // what bursts out of the ground: [outline, body, light, spark]
+  thorns: ['#0e0a16', '#3a2d54', '#806eae', '#ffd27a'], ice: ['#16243a', '#5a86b8', '#d8f2ff', '#ffffff'],
+  fire: ['#2a0e08', '#c8401c', '#ffb04a', '#fff0a0'], ink: ['#08060c', '#2a2238', '#8a7aa8', '#c8b8e8'],
+  rock: ['#1a1410', '#5a4a3a', '#a89070', '#ffd27a'], sand: ['#2a1e10', '#a07a44', '#e8c888', '#fff0c0'],
+  water: ['#0a1a2a', '#2a6a9a', '#9ad8f0', '#ffffff'], shadow: ['#0e0a16', '#2a1f3d', '#4a3866', '#ff8a3d'],
+  gold: ['#2a1a08', '#b8862a', '#ffe08a', '#ffffff'] };
+const GB_MOTE = { smoke: ['74,56,102', '42,31,61'], embers: ['255,138,61', '255,210,122'], snow: ['216,242,255', '168,200,232'],
+  ink: ['42,34,56', '138,122,168'], water: ['154,216,240', '42,106,154'], sand: ['232,200,136', '160,122,68'], gold: ['255,224,138', '184,134,42'] };
+const gbv = (v, p) => Array.isArray(v) ? v[p] : v;
+const gbAbility = (B, id) => B.abilities.find(A => A.id === id);
+function gbStart(e, A) {
+  const B = BOSSES[e.boss], h = cb.hero, p = e.phase - 1, g = cb.g, tele = gbv(A.tele, p) ?? 800, ang = angTo(e, h);
+  e.cd[A.id] = g + (gbv(A.every, p) ?? 0); e.moving = false; e.aim = ang; e.gbLift = 0;
+  const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y };
+  if (A.shape === 'cone') Object.assign(a, { y: e.y - 6, reach: A.reach, half: A.half });
+  else if (A.shape === 'ring' || A.shape === 'pull') a.r = A.r;
+  else if (A.shape === 'charge') {                   // to the first wall or column, past Lio
+    const [ux, uy] = uv(ang); let len = 0;
+    while (len < A.len && !blocked(e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
+    Object.assign(a, { len, w: A.w, end: a.hit + A.ms + (A.after ?? 400),
+      pillar: !!A.daze && len < A.len && inArena(e.x + ux * (len + 4), e.y + uy * (len + 4), 6) });
+  } else if (A.shape === 'leap') {                   // onto where Lio stands now (or the nearest free spot short of it)
+    let tx = h.x, ty = h.y; const [ux, uy] = uv(angTo(h, e));
+    for (let i = 0; i < 20 && blocked(tx, ty, 8); i++) { tx += ux * 4; ty += uy * 4; }
+    Object.assign(a, { x: tx, y: ty, fx: e.x, fy: e.y, r: A.r, air: Math.min(A.air ?? 420, tele - 100) });
+  } else if (A.shape === 'missiles') Object.assign(a, { n: gbv(A.n, p) ?? 1, w: 4, len: A.range ?? T(11), y: e.y - 4 });
+  else if (A.shape === 'wave') Object.assign(a, { r: 16 });
+  else {                                             // circles, lines, summon: the boss casts, the ground answers
+    const cast = A.cast ?? 700; Object.assign(a, { hit: g + Math.round(cast * 0.6), end: g + cast, struck: true });
+    gbGround(e, A, p);
+  }
+  e.act = a;
+}
+function gbGround(e, A, p) {
+  const h = cb.hero, g = cb.g, tele = gbv(A.tele, p) ?? 900, look = A.look || 'thorns';
+  if (A.shape === 'lines') {
+    const fan = gbv(A.n, p) ?? 1, fx = e.x, fy = e.y - 4, ang = angTo({ x: fx, y: fy }, h);
+    for (let i = 0; i < fan; i++) {
+      const a2 = ang + (i - (fan - 1) / 2) * (A.spread ?? 26), [ux, uy] = uv(a2); let len = 0;
+      while (len < (A.len ?? T(10)) && inArena(fx + ux * (len + 4), fy + uy * (len + 4), 0)) len += 4;
+      cbThornGround(e, 'line', { x: fx + ux * 10, y: fy + uy * 10, ang: a2, len: Math.max(20, len - 10), w: A.w ?? 7, tele, what: A.name, dmg: A.dmg, look });
+    }
+  } else if (A.shape === 'circles') {
+    const n = gbv(A.n, p) ?? 1, gap = gbv(A.gap, p) ?? 450;
+    for (let i = 0; i < n; i++) cbAt(g + 150 + i * gap, () => {
+      if (e.dead || !e.boss) return;
+      let x = cb.hero.x, y = cb.hero.y;
+      if (A.at === 'rain') { const s = A.spread ?? T(3); x += (Math.random() - 0.5) * 2 * s; y += (Math.random() - 0.5) * 1.4 * s; }
+      else if (A.at === 'around') { const an = Math.random() * Math.PI * 2, r = (A.near ?? 60) * (0.4 + 0.6 * Math.random()); x = e.x + Math.cos(an) * r; y = e.y + Math.sin(an) * r * 0.62; }
+      x = Math.max(16, Math.min(CB.W - 16, x)); y = Math.max(CB.TOP + 20, Math.min(CB.H - 10, y));
+      cbThornGround(e, 'circle', { x, y, r: A.r ?? 14, tele, what: A.name, dmg: A.dmg, look });
+    });
+  } else if (A.shape === 'summon') {
+    cbAt(g + Math.round((A.cast ?? 700) * 0.6), () => {
+      if (e.dead) return;
+      const kinds = (A.kinds || []).filter(k => SHADOWS[k] && SHADOW_FIGHT[k]); if (!kinds.length) return;
+      const have = alive().filter(o => o.summoned).length, n = Math.min(gbv(A.n, p) ?? 2, (A.max ?? 3) - have);
+      for (let i = 0; i < n; i++) {
+        const c = cbShadow(kinds[i % kinds.length], 10 + cb.enemies.length, false), an = (i / Math.max(1, n)) * Math.PI * 2 + 0.6;
+        Object.assign(c, { x: Math.max(20, Math.min(CB.W - 20, e.x + Math.cos(an) * 26)), y: Math.max(CB.TOP + 24, Math.min(CB.H - 20, e.y + Math.sin(an) * 16)), summoned: true, nextSwing: cb.g + 1500 });
+        cb.enemies.push(c);
+      }
+      if (n > 0) { cbImpact('shadow-hit', e.x, e.y - 10); cbLog(`${BOSSES[e.boss].name}: ${A.say || A.name}`); }
+    });
+  }
+}
+function gbAct(e, a, step) {                         // what an attack does once it lands
+  const B = BOSSES[e.boss], A = a.A, h = cb.hero, g = cb.g;
+  if (a.kind === 'cone' || a.kind === 'ring') {
+    if (!a.struck && g >= a.hit) {
+      a.struck = true;
+      if (a.kind === 'cone') cbImpact(A.fx || 'slash-hit', a.x + uv(a.ang)[0] * a.reach * 0.55, a.y + uv(a.ang)[1] * a.reach * 0.55 - 6);
+      else { cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; if (A.look) cbThornGround(e, 'circle', { x: e.x, y: e.y, r: a.r, tele: 0, what: A.name, dmg: 0, look: A.look }); }
+      cbBossStrikes(e, a, A.name, A.dmg);
+    }
+  } else if (a.kind === 'pull') {                    // the drag: walking away outruns it, Stepping is free
+    if (g < a.hit && g > a.g0 + 200 && g - cb.lastStep > cbMoves().step.untouchable_ms) {
+      const v = (A.pull ?? 0.03) * step, [ux, uy] = uv(angTo(h, e));
+      if (dist(h, e) > 18) cbClampMove(h, h.x + ux * v, h.y + uy * v, (x, y) => blocked(x, y, 4));
+    }
+    if (!a.struck && g >= a.hit) { a.struck = true; cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; cbBossStrikes(e, a, A.name, A.dmg); }
+  } else if (a.kind === 'charge' && g >= a.hit && !a.stopped) {
+    const k = Math.min(1, (g - a.hit) / A.ms), [ux, uy] = uv(a.ang);
+    e.x = a.x + ux * a.len * k; e.y = a.y + uy * a.len * k; e.moving = true;
+    if (!a.struck && dist(e, h) < a.w + 8) { a.struck = true; cbBossStrikes(e, a, A.name, A.dmg); }
+    if (k >= 1) {
+      a.stopped = true;
+      if (a.pillar) { a.dazed = true; a.end = g + A.daze; cb.shake = { from: cb.real, ms: 260, amp: 4 }; cbImpact('smash-hit', e.x + ux * 10, e.y + uy * 6 - 14); cbLog(`${B.name}: crashes into the column · DAZED`); }
+      else a.end = g + (A.after ?? 300);
+    }
+  } else if (a.kind === 'leap') {
+    if (g >= a.hit - a.air && g < a.hit) {
+      const k = (g - (a.hit - a.air)) / a.air;
+      e.x = a.fx + (a.x - a.fx) * k; e.y = a.fy + (a.y - a.fy) * k; e.gbLift = Math.round((A.height ?? 30) * 4 * k * (1 - k));
+    }
+    if (!a.struck && g >= a.hit) {
+      a.struck = true; e.x = a.x; e.y = a.y; e.gbLift = 0; cb.shake = { from: cb.real, ms: 300, amp: 4 };
+      cbImpact(A.fx || 'smash-hit', a.x, a.y - 6); if (A.look) cbThornGround(e, 'circle', { x: a.x, y: a.y, r: a.r, tele: 0, what: A.name, dmg: 0, look: A.look });
+      cbBossStrikes(e, a, A.name, A.dmg);
+    }
+  } else if (a.kind === 'missiles' && !a.struck && g >= a.hit) {
+    a.struck = true;
+    for (let i = 0; i < a.n; i++) gbBolt(e, A, a.x, a.y, a.ang + (i - (a.n - 1) / 2) * (A.spread ?? 18));
+  } else if (a.kind === 'wave' && !a.struck && g >= a.hit) { a.struck = true; gbWave(e, A); }
+  if ((a.kind !== 'charge' || g < a.hit) && a.kind !== 'leap') e.aim = a.ang ?? e.aim;
+}
+function gbBolt(e, A, x, y, ang) {                   // a bolt: flies straight, breaks on walls and columns, hits Lio once
+  const col = GB_LOOK[A.look || 'shadow'], v = (A.speed ?? 150) / 1000, o = { gbBolt: true, x, y, ang, until: cb.g + 4000, gone: false };
+  o.update = step => {
+    if (o.gone) return;
+    const [ux, uy] = uv(ang); o.x += ux * v * step; o.y += uy * v * step;
+    if (!inArena(o.x, o.y, -4) || (!A.ghost && inPillar(o.x, o.y, 0))) { o.gone = true; o.until = cb.g; cbImpact('shadow-hit', o.x, o.y - 10); return; }
+    if (cbStrikeHero(e, (hx, hy) => Math.hypot(hx - o.x, hy - o.y) <= (A.r ?? 7) + 4, A.name, A.dmg)) { o.gone = true; o.until = cb.g; }
+  };
+  o.drawList = () => o.gone ? [] : [{ y: o.y, draw: ctx => {
+    const X = Math.round(o.x), Y = Math.round(o.y) - 12, r = A.r ?? 5, [ux, uy] = uv(ang);
+    ctx.fillStyle = 'rgba(12,21,41,0.3)'; ctx.fillRect(X - r, Math.round(o.y), r * 2, 2);
+    for (let i = 1; i <= 3; i++) { ctx.globalAlpha = 0.5 - i * 0.12; ctx.fillStyle = col[2]; ctx.fillRect(Math.round(X - ux * i * 4) - 1, Math.round(Y - uy * i * 4) - 1, 3, 3); }
+    ctx.globalAlpha = 1; ctx.fillStyle = col[0]; ctx.fillRect(X - r, Y - r + 1, r * 2, r * 2 - 2); ctx.fillRect(X - r + 1, Y - r, r * 2 - 2, r * 2);
+    ctx.fillStyle = col[1]; ctx.fillRect(X - r + 1, Y - r + 1, r * 2 - 2, r * 2 - 2);
+    ctx.fillStyle = col[2]; ctx.fillRect(X - r + 2, Y - r + 2, Math.max(1, r - 1), Math.max(1, r - 1));
+    ctx.fillStyle = col[3]; ctx.fillRect(X - r + 2, Y - r + 2, 1, 1);
+  } }];
+  cb.objs.push(o);
+}
+function gbWave(e, A) {                              // a ring rolling outward along the ground; it is hit-once, Step through it
+  const col = GB_LOOK[A.look || 'shadow'], g0 = cb.g, o = { ground: true, x: e.x, y: e.y, until: g0 + A.ms, done: false };
+  const R = () => 16 + (cb.g - g0) / A.ms * (A.r - 16);
+  const on = (x, y) => Math.abs(Math.hypot(x - o.x, (y - o.y) / 0.62) - R()) <= (A.w ?? 7);
+  o.update = () => { if (!o.done && !e.dead && on(cb.hero.x, cb.hero.y)) o.done = cbStrikeHero(e, on, A.name, A.dmg); };
+  o.draw = ctx => {
+    const r = R(), k = (cb.g - g0) / A.ms, w = A.w ?? 7;
+    ctx.save(); ctx.globalAlpha = 0.75 * (1 - k * 0.6);
+    ctx.lineWidth = w; ctx.strokeStyle = col[1]; ctx.beginPath(); ctx.ellipse(o.x, o.y, r, r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = col[2]; ctx.beginPath(); ctx.ellipse(o.x, o.y, r + w / 2, (r + w / 2) * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#e0503a'; ctx.beginPath(); ctx.ellipse(o.x, o.y, r - w / 2, (r - w / 2) * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  };
+  cb.objs.push(o); cb.shake = { from: cb.real, ms: 200, amp: 2 };
+}
+function gbStep(e, step) {
+  const B = BOSSES[e.boss], h = cb.hero, a = e.act, p = e.phase - 1, g = cb.g;
+  e.shownHp += (e.hp - e.shownHp) * Math.min(1, step / 260);
+  e.moving = false; e.cd = e.cd || {};
+  if (a) {
+    gbAct(e, a, step);
+    if (g >= a.end) {
+      e.act = null; e.gbLift = 0; e.nextMove = g + gbv(B.rest ?? [650, 420], p);
+      const then = gbv(a.A.then, p); if (then && gbAbility(B, then)) gbStart(e, gbAbility(B, then));
+    }
+    return;
+  }
+  if (e.phase === 1 && e.hp <= e.max / 2 && B.phase2) {
+    e.phase = 2; cbLog(`${B.name}: ${B.phase2.say}`);
+    const A = gbAbility(B, B.phase2.open); if (A) { gbStart(e, A); return; }
+  }
+  const d = dist(e, h);
+  e.aim = B.dirs.length === 1 ? 90 : angTo(e, h);
+  if (g >= e.nextMove && cbFoesSwing()) {
+    const ok = B.abilities.filter(A => (A.phase ?? 1) <= e.phase && (e.cd[A.id] ?? 0) <= g && d <= (A.near ?? 1e9) && d >= (A.far ?? 0)
+      && !(A.shape === 'summon' && alive().filter(o => o.summoned).length >= (A.max ?? 3)) && A.auto !== false);
+    if (ok.length) {
+      let r = Math.random() * ok.reduce((s, A) => s + (A.wt ?? 1), 0), pick = ok[0];
+      for (const A of ok) { r -= A.wt ?? 1; if (r <= 0) { pick = A; break; } }
+      gbStart(e, pick); return;
+    }
+  }
+  const mv = B.move || 'chase', sp = (gbv(B.speed, p) ?? 0) / 1000 * (g < e.slowUntil ? 0.5 : 1) * step, ang = angTo(e, h), [ux, uy] = uv(ang);
+  const test = mv === 'float' ? (x, y) => !inArena(x, y, 8) : (x, y) => blocked(x, y, 8);
+  if (mv === 'rooted' || !sp) return;
+  let dx = 0, dy = 0;
+  if (mv === 'chase') { if (d > (B.stop ?? 40)) { dx = ux; dy = uy; } }
+  else {                                             // keep (and float): hold a band of distance, drifting round him
+    const [lo, hi] = B.keep || [T(3), T(5)];
+    if (d < lo) { dx = -ux; dy = -uy; } else if (d > hi) { dx = ux; dy = uy; }
+    else { e.orbit = e.orbit || 1; dx = -uy * e.orbit * 0.6; dy = ux * e.orbit * 0.6; if (Math.random() < step / 3000) e.orbit = -e.orbit; }
+  }
+  if (dx || dy) { const before = [e.x, e.y]; cbClampMove(e, e.x + dx * sp, e.y + dy * sp, test); e.moving = e.x !== before[0] || e.y !== before[1]; if (!e.moving && mv !== 'chase') e.orbit = -(e.orbit || 1); }
+}
+const gbOff = {};
+function gbDraw(ctx, e) {
+  const B = BOSSES[e.boss], g = cb.g, a = e.act, c = B.cell;
+  const off = gbOff[c] || (gbOff[c] = Object.assign(document.createElement('canvas'), { width: c, height: c }));
+  const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
+  const hurtAt = e.hits.length ? e.hits[e.hits.length - 1] : -1e9;
+  if (!a && hurtAt > e.hurtShownAt + 600) e.hurtShownAt = hurtAt;
+  const MOVE = B.anims.walk ? 'walk' : B.anims.run ? 'run' : 'idle';
+  let anim = 'idle', f = Math.floor(t / B.anims.idle[2]), push = 0, wob = 0, deg = e.aim, hold = false;
+  if (a) {
+    const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : null;
+    if ((a.kind === 'charge' && t >= a.hit && !a.stopped) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) { anim = MOVE; f = Math.floor(t / 55); deg = a.kind === 'charge' ? a.ang : angTo({ x: a.fx, y: a.fy }, a); }
+    else if (a.dazed) { wob = Math.round(Math.sin(t / 70) * 2); f = 0; }
+    else if (name) {                                 // wind up over the telegraph to its strike frame, then play out
+      const n = B.anims[name][1], hf = Math.min(n - 1, A.hitFrame ?? Math.floor(n / 2)), ms = B.anims[name][2];
+      anim = name; hold = true;
+      f = t < a.hit ? Math.min(hf - 1, Math.floor((t - a.g0) / Math.max(1, (a.hit - a.g0) / Math.max(1, hf)))) : Math.min(n - 1, hf + Math.floor((t - a.hit) / ms));
+      if (f < 0) f = 0;
+    } else if (t < a.hit) { wob = Math.round(Math.sin(t / 30) * Math.min(1, (t - a.g0) / (a.hit - a.g0)) * 2); push = -3 * Math.min(1, (t - a.g0) / 300); }
+    else push = Math.max(0, 6 - (t - a.hit) / 40);
+    if (a.kind === 'charge' && t < a.hit) push = -4 * Math.min(1, (t - a.g0) / 300);
+  } else if (t - e.hurtShownAt < 160) push = -2 * (1 - (t - e.hurtShownAt) / 160);
+  else if (e.moving) { anim = MOVE; f = Math.floor(t / B.anims[MOVE][2]); }
+  const bob = B.move === 'float' ? Math.round(Math.sin(t / 420) * 2) - (B.hover ?? 6) : (anim === 'idle' && B.anims.idle[1] === 1 && !a ? Math.floor(t / 650) % 2 : 0);
+  const [pux, puy] = uv(deg), ox = Math.round(pux * push) + wob, oy = Math.round(puy * push * 0.6) + bob - (e.gbLift || 0);
+  const [row0, n] = B.anims[anim], d = Math.max(0, B.dirs.indexOf(cbBossDeg(B, deg)));
+  const oc = off.getContext('2d');
+  oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
+  blit(oc, B.sheet, (hold ? Math.min(f, n - 1) : f % n) * c, (row0 + d) * c, c, c, 0, 0);
+  const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6]
+    : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
+    : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
+  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
+  const sw = B.shadowW ?? Math.round(c * 0.17);
+  let vis = 1;
+  if (a && a.A.burrow) {                             // Burrow: sinks out of sight, a ripple runs to the circle, bursts up there
+    const sink = a.hit - a.air;
+    vis = t < sink ? Math.max(0, Math.min(1, (sink - t) / 300)) : t < a.hit ? 0 : Math.min(1, (t - a.hit) / 160);
+    if (t > sink - 300 && t < a.hit + 200) for (let i = 0; i < 6; i++) {
+      const s2 = (t / 140 + i / 6) % 1, an = i * 1.05;
+      ctx.fillStyle = `rgba(90,74,58,${(0.8 * (1 - s2)).toFixed(2)})`;
+      ctx.fillRect(Math.round(e.x + Math.cos(an) * (6 + s2 * 14)), Math.round(e.y + Math.sin(an) * (3 + s2 * 6)), 3, 2);
+    }
+    if (!vis) return;
+  }
+  ctx.globalAlpha = vis;
+  ctx.fillStyle = 'rgba(12,21,41,0.35)';
+  ctx.beginPath(); ctx.ellipse(Math.round(e.x), Math.round(e.y) + 1, Math.max(4, sw - (e.gbLift || 0) / 3), Math.max(2, sw * 0.3 - (e.gbLift || 0) / 10), 0, 0, Math.PI * 2); ctx.fill();
+  ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy);
+  ctx.globalAlpha = 1;
+  if (vis < 1) return;
+  if (e.phase === 2 || (a && !a.dazed && t < a.hit)) {     // its eyes and edges burn brighter as it winds up, and in phase 2
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = e.phase === 2 ? 0.18 + 0.1 * Math.sin(g / 90) : 0.12;
+    ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy); ctx.restore();
+  }
+  if (a && a.dazed) for (let i = 0; i < 3; i++) {
+    const s = t / 260 + i * 2.1, x = e.x + Math.cos(s) * 9, y = e.y - B.ay + (B.top ?? 20) + Math.sin(s) * 3;
+    ctx.fillStyle = '#ffd45a'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); ctx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
+  }
+  const mote = GB_MOTE[B.motes || 'smoke'], H = B.ay - (B.top ?? 20);
+  for (let i = 0; i < (e.phase === 2 ? 10 : 5); i++) {     // its element drifting off it
+    const s = (g / 1300 + i / 10) % 1, x = e.x + Math.sin(i * 2.7 + g / 450) * sw * 0.8, y = e.y - H * (0.3 + 0.6 * hash01(i)) - s * 18 + oy;
+    ctx.fillStyle = `rgba(${mote[i % 2]},${(0.7 * (1 - s)).toFixed(2)})`; ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
+  }
+}
+// what the generic boss's attacks show before they land (the cone, line and ring shapes are drawn by cbBossTelegraph)
+function gbTele(ctx, e, a, f) {
+  if (a.kind === 'missiles') {
+    for (let i = 0; i < a.n; i++) {
+      ctx.save(); ctx.translate(a.x, a.y); ctx.rotate((a.ang + (i - (a.n - 1) / 2) * (a.A.spread ?? 18)) * Math.PI / 180);
+      ctx.strokeStyle = '#e0503a'; ctx.globalAlpha = 0.4 + 0.6 * f; ctx.beginPath(); ctx.moveTo(8, 0.5); ctx.lineTo(8 + a.len * f, 0.5); ctx.stroke(); ctx.restore();
+    }
+    return true;
+  }
+  if (a.kind === 'wave') {                           // it gathers: a ring pulsing round it, the wave about to roll
+    const r = 10 + 8 * f; ctx.strokeStyle = '#e0503a'; ctx.beginPath(); ctx.ellipse(a.x, a.y, r, r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.ellipse(a.x, a.y, a.A.r, a.A.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    return true;
+  }
+  return ['circles', 'lines', 'summon'].includes(a.kind);
+}
 // ---- bosses. Gloomhound Alpha (Ch 1): the smoke wolf that was Biscuit, the Hendersons' old sheepdog. Its sheet and frames
 // come from bosses.json (PixelLab idle, run and howl, packed by build.py bosses); the bite, the pounce and its flinch are
 // those frames moved by the game: pulled back, lunged on the run's stride, thrown in an arc.
@@ -2674,24 +2941,136 @@ const BOSS_FIGHT = {
     whirl: { r: 44, tele: [900, 700], dmg: 50, every: [3, 2] },
     blade: { len: T(14), w: 6, tele: [800, 620], fly: 420, dmg: 40, every: [5200, 4000], min: T(4.5) },
     cleansed: { anim: 'cleansed', under: 'armour', who: "nothing: rusty empty armour, and in its chest plate Aldric's journal" } },
+
+  // ---- Arc 3 (Saltmere), 4-6 abilities each
+  caravan: { r: 22, hp: 36000, speed: [16, 22], move: 'chase', stop: 60, rest: [700, 480], top: 30, motes: 'water',
+    where: 'Chapter 7, the Saltmere coast road, in the fog',
+    look: 'The Lost Caravan: a ghost wagon pulled by nothing, rolling on its own through the fog, hands reaching out from under the canvas. Patched blue jackets hang off the hands. Cleansed: the human-and-merfolk caravan crew.',
+    phase2: { say: 'THE WHEELS SCREAM · the crew reaches out (more hands; the lost crew climbs down)', open: 'crew' },
+    abilities: [
+      { id: 'hands', name: 'Grasping Hands', shape: 'lines', n: [2, 3], spread: 30, len: T(10), w: 7, tele: [950, 800], dmg: 40, look: 'shadow', far: 40, every: [2600, 2000], cast: 800, wt: 3,
+        tell: 'the canvas bulges; red lines run out from under the wagon (0.95 s)', hits: 'shadow hands grab along the lines: 40', beat: 'step between the lines' },
+      { id: 'cargo', name: 'Lost Cargo', shape: 'missiles', n: [2, 3], spread: 22, speed: 120, r: 6, look: 'rock', tele: [750, 600], dmg: 35, far: T(3), every: [3200, 2600], wt: 2,
+        tell: 'crates rattle on the roof; thin red lines (0.75 s)', hits: 'crates flung at you: 35 each', beat: 'stand behind a column: crates break on it' },
+      { id: 'runaway', name: 'Runaway', shape: 'charge', len: T(12), w: 16, ms: 650, tele: [1000, 800], dmg: 60, daze: 1800, far: 60, near: T(12), every: [5500, 4200], wt: 2,
+        tell: 'the wheels spin in place; a wide red line (1.0 s)', hits: 'the wagon rolls the line: 60', beat: 'step off; into a column it stalls (1.8 s)' },
+      { id: 'lantern', name: 'Lantern Swing', shape: 'ring', r: 56, tele: [850, 700], dmg: 40, look: 'water', near: 48, every: 4000, wt: 4,
+        tell: 'when you are close: its lanterns swing out; a red ring (0.85 s)', beat: 'Step out, then back in to hit the wheels' },
+      { id: 'crew', name: 'Lost Crew', shape: 'summon', kinds: ['net-wraith', 'murk-slime'], n: 2, max: 2, cast: 900, phase: 2, every: 15000, say: 'the lost crew climbs down',
+        tell: 'from half HP: the wagon stops and the canvas lifts', hits: 'two of the lost crew fight for it', beat: 'they burn off when the wagon is cleansed' },
+    ],
+    cleansed: { sheet: 'npc/saltmere/caravan-driver.png', under: 'fog', who: 'the caravan crew, humans and merfolk, home at last' } },
+  siren: { r: 14, hp: 38000, move: 'rooted', at: [CB.W / 2, 96], rest: [700, 460], top: 24, motes: 'water',
+    where: 'Chapter 8, Saltmere: a black rock in the grey water',
+    look: 'The Siren of Grey Water: a singing shadow on a black rock in the bay, her song pulling sailors in. In her hand, a white flag of peace. Cleansed: Teacher Maris.',
+    phase2: { say: 'THE SONG BREAKS · the water rises (the drowned lanterns come; every Song ends in a Breaker)', open: 'lanterns' },
+    abilities: [
+      { id: 'song', name: 'Siren Song', shape: 'pull', r: 50, pull: 0.035, tele: [1400, 1200], dmg: 45, look: 'water', every: [6500, 5000], then: [null, 'breaker'], anim: 'sing', wt: 2,
+        tell: 'she sings; a red ring round the rock and you are pulled toward it (1.4 s)', hits: 'the water slams round the rock: 45', beat: 'walk away against the pull, or Step out' },
+      { id: 'tide', name: 'Tide Lines', shape: 'lines', n: [2, 3], spread: 28, len: T(12), w: 7, tele: [900, 760], dmg: 40, look: 'water', every: [2400, 1900], cast: 700, anim: 'attack', wt: 3,
+        tell: 'she sweeps her arm; red lines run out over the water (0.9 s)', hits: 'waves race along the lines: 40', beat: 'step off the lines' },
+      { id: 'spray', name: 'Spray', shape: 'missiles', n: [3, 5], spread: 14, speed: 150, r: 4, look: 'water', tele: [700, 560], dmg: 25, far: T(3), every: [2800, 2200], anim: 'attack', wt: 2,
+        tell: 'she flicks the water; thin red lines (0.7 s)', hits: 'bolts of spray: 25 each', beat: 'walk between them' },
+      { id: 'riptide', name: 'Riptide', shape: 'ring', r: 52, tele: [800, 650], dmg: 40, look: 'water', near: 46, every: 3500, wt: 5,
+        tell: 'when you are at the rock: the water boils round it; a red ring (0.8 s)', beat: 'Step out' },
+      { id: 'breaker', name: 'Breaker', shape: 'wave', r: 140, ms: 1200, w: 7, tele: 900, dmg: 35, look: 'water', far: 40, every: [8000, 6000],
+        tell: 'she raises both arms; a ring gathers (0.9 s)', hits: 'a wave rolls outward: 35', beat: 'Step through it' },
+      { id: 'lanterns', name: 'Drowned Lanterns', shape: 'summon', kinds: ['drowned-lantern', 'murk-slime'], n: 2, max: 2, cast: 900, phase: 2, every: 15000, say: 'drowned lanterns rise from the water',
+        tell: 'from half HP: the bay goes dark', hits: 'two drowned lanterns', beat: 'pop them, then back to her' },
+    ],
+    cleansed: { sheet: 'npc/saltmere/maris.png', under: 'grey water', who: 'Teacher Maris, the white flag still in her hand' } },
+  'bog-wyrm': { r: 24, hp: 42000, move: 'rooted', at: [CB.W / 2, 100], rest: [650, 420], top: 30, motes: 'water',
+    where: 'Chapter 9, the Saltmere marsh, where the water went',
+    look: 'Bog Wyrm: a huge serpent of mud and shadow coiled in the dried marsh. Where it grips the mud: small blue salamander toes. Cleansed: a Marshmother, a giant gentle blue salamander, and the water comes back.',
+    phase2: { say: 'THE MARSH HEAVES · it burrows faster (every Burrow ends in a Surge)', open: 'surge' },
+    abilities: [
+      { id: 'snap', name: 'Snap', shape: 'cone', reach: 64, half: 45, tele: [700, 540], dmg: 60, near: 58, anim: 'snap', wt: 4,
+        tell: 'it rears back; a long red cone (0.7 s)', beat: 'Step to the side; its neck is open after' },
+      { id: 'spit', name: 'Mud Spit', shape: 'missiles', n: [3, 5], spread: 16, speed: 130, r: 6, look: 'rock', tele: [750, 600], dmg: 30, far: T(3), every: [2600, 2000], anim: 'snap', wt: 2,
+        tell: 'its throat swells; thin red lines (0.75 s)', hits: 'gobs of mud: 30 each', beat: 'walk between them; they break on columns' },
+      { id: 'burrow', name: 'Burrow', shape: 'leap', r: 34, height: 0, air: 900, burrow: true, tele: [1500, 1200], dmg: 55, look: 'rock', far: 50, every: [6500, 5000], then: [null, 'surge'],
+        tell: 'it sinks into the mud; a red circle under you, the ground ripples toward it (1.5 s)', hits: 'it bursts up out of the circle: 55', beat: 'leave the circle; hit it as it comes up' },
+      { id: 'tail', name: 'Tail Sweep', shape: 'ring', r: 60, tele: [900, 700], dmg: 45, look: 'rock', near: 50, every: 4500, wt: 4,
+        tell: 'when you are at its coils: the tail lifts; a red ring (0.9 s)', beat: 'Step out' },
+      { id: 'geysers', name: 'Mud Geysers', shape: 'circles', at: 'rain', n: [4, 6], gap: [220, 170], r: 15, spread: T(3), tele: 950, dmg: 35, look: 'rock', every: [5000, 4000], cast: 700, wt: 2,
+        tell: 'it slaps the mud; red circles round you (0.95 s each)', hits: 'mud geysers: 35', beat: 'keep moving through the gaps' },
+      { id: 'surge', name: 'Swamp Surge', shape: 'wave', r: 150, ms: 1300, w: 8, tele: 900, dmg: 40, look: 'water', phase: 2, every: 7000,
+        tell: 'from half HP: it rears up and a ring gathers (0.9 s)', hits: 'a surge of marsh water rolls outward: 40', beat: 'Step through it' },
+    ],
+    cleansed: { sheet: 'npc/cleansed/the-marshmother.png', under: 'mud', who: 'a Marshmother, a giant gentle blue salamander; the water comes back to the marsh' } },
+  // ---- Arc 2 (Mossback Hills), 4-5 abilities each
+  bramblebeast: { r: 16, hp: 30000, speed: [30, 40], move: 'chase', stop: 40, rest: [600, 420], top: 34,
+    where: 'Chapter 4, the Mossback Hills: the trampled turnip fields',
+    look: 'Bramblebeast: a huge boar of shadow wrapped in black brambles, tusks pale as bone. At its back, a curly pink tail that no shadow could make. Cleansed: Truffle, a tiny confused piglet.',
+    phase2: { say: 'SQUEALS · the brambles on its back stand up (faster, more thorns; the thorn boars come)', open: 'squeal' },
+    abilities: [
+      { id: 'gore', name: 'Gore', shape: 'cone', reach: 50, half: 50, tele: [620, 480], dmg: 55, near: 44, wt: 3,
+        tell: 'it drops its head, tusks forward; a red cone (0.62 s; 0.48 s)', beat: 'Step to its side and hit its flank' },
+      { id: 'stampede', name: 'Stampede', shape: 'charge', len: T(11), w: 14, ms: 520, tele: [900, 700], dmg: 60, daze: 1700, far: 56, near: T(12), every: [4200, 3200], wt: 3,
+        tell: 'it paws the ground; a wide red line to the first wall or column (0.9 s; 0.7 s)', hits: 'it charges the line: 60', beat: 'step off the line; with a column behind you it knocks itself silly (1.7 s)' },
+      { id: 'volley', name: 'Thorn Volley', shape: 'missiles', n: [3, 5], spread: 16, speed: 140, r: 4, look: 'thorns', tele: [700, 560], dmg: 30, far: T(4), every: [3600, 2800], wt: 2,
+        tell: 'the brambles on its back bristle; thin red lines fan out (0.7 s)', hits: 'thorns shot off its back: 30 each', beat: 'stand between the lines, or close in' },
+      { id: 'wallow', name: 'Bramble Wallow', shape: 'ring', r: 54, tele: [900, 760], dmg: 40, look: 'thorns', near: 34, every: 5000, wt: 4,
+        tell: 'when you stay at its side: it rolls in the brambles; a red ring round it (0.9 s)', beat: 'Step out of the ring, then back in' },
+      { id: 'squeal', name: 'Squeal', shape: 'summon', kinds: ['thorn-boar'], n: 2, max: 2, cast: 900, phase: 2, every: 15000, say: 'SQUEALS · the thorn boars come running',
+        tell: 'at half HP, then every 15 s: it squeals', hits: 'two thorn boars join in', beat: 'keep the big one between you and them; they go when it is cleansed' },
+    ],
+    cleansed: { sheet: 'npc/mossback/truffle.png', under: 'brambles', who: 'Truffle, a tiny confused piglet' } },
+  'mirror-knight': { r: 12, hp: 32000, speed: [34, 44], move: 'chase', stop: 38, rest: [560, 380], motes: 'gold', top: 18,
+    where: "Chapter 5, Mossback Hills: the statue square, at night",
+    look: "The Mirror Knight: Lio, taller, in Aldric's armour, with the statue's cold confident smile: everything the town wanted him to be. Under the smile, his own freckles. Beaten, he shatters into gold sparks and Lio learns Flare Slash.",
+    phase2: { say: 'THE SMILE CRACKS · it fights like you now (faster; every Mirror Step ends in a Slash)', open: 'reflect' },
+    abilities: [
+      { id: 'slash', name: 'Statue Slash', shape: 'cone', reach: 50, half: 60, tele: [600, 460], dmg: 50, near: 44, anim: 'slash', hitFrame: 3, wt: 3,
+        tell: 'it raises the sword; a red cone (0.6 s; 0.46 s)', beat: 'Step through it: a Perfect Step makes it stagger' },
+      { id: 'blink', name: 'Mirror Step', shape: 'leap', r: 22, height: 10, air: 220, tele: [800, 600], dmg: 40, every: [4000, 3000], fx: 'dawn-hit', look: 'gold', then: [null, 'slash'],
+        tell: 'it fades to gold light; a red circle where you stand (0.8 s)', hits: 'it lands on the spot: 40', beat: 'walk out of the circle: you get a free hit as it lands' },
+      { id: 'glare', name: "Statue's Glare", shape: 'missiles', n: [1, 3], spread: 20, speed: 170, r: 4, look: 'gold', tele: [650, 520], dmg: 35, far: T(3.5), every: [3000, 2400], anim: 'slash', hitFrame: 3,
+        tell: 'it points the sword; thin red lines (0.65 s)', hits: 'blades of gold light: 35 each', beat: 'sidestep; the blades break on columns' },
+      { id: 'bash', name: 'Shield Charge', shape: 'charge', len: T(9), w: 11, ms: 420, tele: [850, 650], dmg: 45, daze: 1500, far: 50, near: T(10), every: [5000, 4000],
+        tell: 'it lowers the shield; a red line (0.85 s)', hits: 'it charges: 45', beat: 'step off the line; into a column, it stands dazed (1.5 s)' },
+      { id: 'reflect', name: 'Reflection', shape: 'wave', r: 130, ms: 1100, w: 7, tele: 900, dmg: 40, look: 'gold', phase: 2, every: 7000,
+        tell: 'from half HP: it lifts the shield and a ring gathers round it (0.9 s)', hits: 'a ring of gold light rolls outward: 40', beat: 'Step through the ring as it reaches you' },
+    ],
+    cleansed: { under: 'statue armour', who: 'gold sparks: it was only ever the statue. Lio learns Flare Slash' } },
+  pip: { r: 9, hp: 26000, speed: [26, 34], move: 'keep', keep: [T(3.5), T(6)], rest: [650, 450], top: 14,
+    where: 'Chapter 6, Mossback Hills: the bottom of the old well',
+    look: "Shadowed Pip: a small boy wrapped in darkness like a blanket, hiding under the well. He hugs a wooden toy guard painted like Wren. He is scared, not cruel: every attack is a tantrum or a nightmare. Cleansed: Pip.",
+    phase2: { say: 'CRIES · the well water rises (more splashes, his nightmares come out)', open: 'cry' },
+    abilities: [
+      { id: 'tantrum', name: 'Tantrum', shape: 'ring', r: 42, tele: [700, 560], dmg: 35, look: 'shadow', near: 40, wt: 4,
+        tell: 'when you get close: he stamps; a red ring round him (0.7 s)', beat: 'Step out, then chase him again' },
+      { id: 'splash', name: 'Splash', shape: 'circles', at: 'rain', n: [3, 5], gap: [260, 200], r: 13, spread: T(2.5), tele: 900, dmg: 30, look: 'water', far: 40, every: [3600, 2800], cast: 700,
+        tell: 'he throws his arms up; red circles round you (0.9 s each)', hits: 'well water crashes down: 30', beat: 'keep moving through the gaps' },
+      { id: 'hands', name: 'Shadow Hands', shape: 'lines', n: [1, 2], spread: 34, len: T(10), w: 7, tele: [900, 760], dmg: 40, look: 'shadow', far: 50, every: [3000, 2400], cast: 800,
+        tell: 'he hides his face; red lines run out from him (0.9 s)', hits: 'shadow hands grab along the lines: 40', beat: 'step off the lines' },
+      { id: 'cry', name: 'Cry', shape: 'wave', r: 120, ms: 1200, w: 7, tele: 900, dmg: 35, look: 'water', every: [8000, 6000], far: 30,
+        tell: 'he wails; a ring gathers round him (0.9 s)', hits: 'a ring of sorrow rolls outward: 35', beat: 'Step through the ring' },
+      { id: 'nightmares', name: 'Nightmares', shape: 'summon', kinds: ['shadow-crow'], n: 2, max: 2, cast: 900, phase: 2, every: 14000, say: 'his nightmares fly out of the dark',
+        tell: 'from half HP: he curls up and shakes', hits: 'two shadow crows', beat: 'swat them, then go back to Pip' },
+    ],
+    cleansed: { sheet: 'npc/wickhaven/pip.png', under: 'blanket of shadow', who: 'Pip, holding his toy guard' } },
 };
 let BOSSES = {};                                     // bosses.json and BOSS_FIGHT together (main)
-const cbBossDeg = (B, deg) => B.dirs.length === 1 ? B.dirs[0] : B.dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+const DIR_DEG = { east: 0, 'south-east': 45, south: 90, 'south-west': 135, west: 180, 'north-west': 225, north: 270, 'north-east': 315 };
+const cbBossDeg = (B, deg) => B.dirs.length === 1 ? B.dirs[0]          // the sheet's direction nearest the angle (1, 4 or 8 of them)
+  : B.dirs.reduce((best, d) => Math.abs(angDiff(deg, DIR_DEG[d])) < Math.abs(angDiff(deg, DIR_DEG[best])) ? d : best, B.dirs[0]);
 function cbBoss(kind) {
   const B = BOSSES[kind], e = cbEnemy(0);
   return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
     act: null, nextMove: 1400, nextPounce: 2600, nextHowl: 0, moving: false, hurtShownAt: -1e9,
-    nextSnare: 3500, nextRing: 0, nextCrows: 1e12 }, B.at ? { x: B.at[0], y: B.at[1] } : {});
+    nextSnare: 3500, nextRing: 0, nextCrows: 1e12, cd: {}, gbLift: 0, swings: 0, nextThrow: 3200 }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
   if (a.kind === 'slam') return false;              // what a slam does is on the ground (cbThornGround)
-  if (a.kind === 'bite' || a.kind === 'lash' || a.kind === 'cleave') {
+  if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon'].includes(a.kind)) return false;   // their objects strike
+  if (a.kind === 'bite' || a.kind === 'lash' || a.kind === 'cleave' || a.kind === 'cone') {
     const d = Math.hypot(x - a.x, y - a.y);
     return d <= a.reach && Math.abs(angDiff(Math.atan2(y - a.y, x - a.x) * 180 / Math.PI, a.ang)) <= a.half;
   }
   if (a.kind === 'throw' && a.sx != null) return Math.hypot(x - a.sx, y - a.sy) <= 13;   // the blade in flight
-  if (a.kind === 'pounce' || a.kind === 'rush' || a.kind === 'throw') {    // near the segment it leaps along
+  if (a.kind === 'pounce' || a.kind === 'rush' || a.kind === 'throw' || a.kind === 'charge') {    // near the segment it leaps along
     const [ux, uy] = uv(a.ang), px = x - a.x, py = y - a.y, k = Math.max(0, Math.min(a.len + a.w, px * ux + py * uy));   // and where it lands
     return Math.hypot(px - ux * k, py - uy * k) <= a.w;
   }
@@ -2729,6 +3108,7 @@ function cbBossStart(e, kind) {
   }
 }
 function cbBossStep(e, step) {
+  if (BOSSES[e.boss].abilities) { gbStep(e, step); return; }
   if (BOSSES[e.boss].rooted) { cbThornStep(e, step); return; }
   if (e.boss === 'sentinel') { cbSentinelStep(e, step); return; }
   const B = BOSSES[e.boss], h = cb.hero, a = e.act;
@@ -2778,12 +3158,12 @@ function cbBossTelegraph(ctx, e) {
   const a = e.act; if (!a || e.dead || cb.g >= a.hit) return;
   const f = Math.max(0, Math.min(1, (cb.g - a.g0) / (a.hit - a.g0)));
   ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.3)'; ctx.lineWidth = 1;
-  if (a.kind === 'slam') { ctx.restore(); return; }
-  if (a.kind === 'bite' || a.kind === 'lash' || a.kind === 'cleave') {
+  if (a.kind === 'slam' || (a.A && gbTele(ctx, e, a, f))) { ctx.restore(); return; }
+  if (a.kind === 'bite' || a.kind === 'lash' || a.kind === 'cleave' || a.kind === 'cone') {
     const r0 = a.half * Math.PI / 180, c = a.ang * Math.PI / 180;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach, c - r0, c + r0); ctx.closePath(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach * f, c - r0, c + r0); ctx.closePath(); ctx.fill();
-  } else if (a.kind === 'pounce' || a.kind === 'rush' || a.kind === 'throw') {
+  } else if (a.kind === 'pounce' || a.kind === 'rush' || a.kind === 'throw' || a.kind === 'charge') {
     ctx.translate(a.x, a.y); ctx.rotate(a.ang * Math.PI / 180);
     ctx.strokeRect(0, -a.w + 0.5, a.len + a.w, a.w * 2); ctx.fillRect(0, -a.w, (a.len + a.w) * f, a.w * 2);
   } else {
@@ -2797,6 +3177,7 @@ function cbDrawBoss(ctx, e) {
   const B = BOSSES[e.boss], g = cb.g, a = e.act, c = B.cell;
   if (!cbBossOff) { cbBossOff = document.createElement('canvas'); cbBossOff.width = cbBossOff.height = c; }
   if (e.dead) { cbDrawCleanse(ctx, e); return; }
+  if (B.abilities) { gbDraw(ctx, e); return; }
   if (B.rooted) { cbDrawThorn(ctx, e); return; }
   if (e.boss === 'sentinel') { cbDrawSentinel(ctx, e); return; }
   const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
@@ -2840,12 +3221,13 @@ function cbDrawCleanse(ctx, e) {
   const B = BOSSES[e.boss], C = B.cleansed, k = cb.g - e.diedAt, c = B.cell;
   const x = Math.round(e.x), y = Math.round(e.y), d = B.dirs.indexOf(cbBossDeg(B, e.aim));
   if (k < 1300) {
-    const oc = cbBossOff.getContext('2d'), q = Math.min(1, k / 1100);
+    const off = gbOff[c] || (gbOff[c] = Object.assign(document.createElement('canvas'), { width: c, height: c }));
+    const oc = off.getContext('2d'), q = Math.min(1, k / 1100);
     oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
     blit(oc, B.sheet, 0, (B.anims.idle[0] + d) * c, c, c, 0, 0);
     oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = 0.25 + 0.75 * q; oc.fillStyle = q > 0.7 ? '#fff6d8' : '#ffd45a'; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1;
     ctx.globalAlpha = k < 1000 ? 1 : 1 - (k - 1000) / 300;
-    ctx.drawImage(cbBossOff, x - B.ax + (k < 900 ? Math.round(Math.sin(k / 30)) : 0), y - B.ay);
+    ctx.drawImage(off, x - B.ax + (k < 900 ? Math.round(Math.sin(k / 30)) : 0), y - B.ay);
     ctx.globalAlpha = 1;
   }
   if (k < 1600) {                                    // sparks rising, smoke flying off
@@ -2862,8 +3244,9 @@ function cbDrawCleanse(ctx, e) {
   }
   if (k >= 1100) {                                   // Biscuit, idle, facing Lio
     ctx.globalAlpha = Math.min(1, (k - 1100) / 300);
-    if (C.anim) { const [r0, n, ms] = B.anims[C.anim]; blit(ctx, B.sheet, (Math.floor(k / ms) % n) * c, r0 * c, c, c, x - B.ax, y - B.ay); }
-    else {
+    if (C.anim) { const [r0, n, ms] = B.anims[C.anim]; blit(ctx, B.sheet, (Math.floor(k / ms) % n) * c, (r0 + (B.anims[C.anim].dirs === 1 ? 0 : Math.max(0, d))) * c, c, c, x - B.ax, y - B.ay); }
+    else if (C.still) { const [sheet, w, h, n = 1, ms = 150] = C.still; blit(ctx, sheet, (Math.floor(k / ms) % n) * w, 0, w, h, x - Math.round(w / 2), y - h + 2); }
+    else if (C.sheet) {
       const row = ['down', 'left', 'right', 'up'].indexOf(dirOf(angTo(e, cb.hero)));
       blit(ctx, C.sheet, (Math.floor(k / 140) % 8) * W, row * H, W, H, x - AX, y - AY);
     }
@@ -3311,12 +3694,17 @@ const foeName = f => f.boss ? (BOSSES[f.id] ? BOSSES[f.id].name : f.id) : (f.id 
 function setupFoes() {
   const list = $('foelist'), have = f => f.boss ? !!BOSSES[f.id] : !!SHADOWS[f.group[0][0]];
   list.innerHTML = '';
-  for (const [title, boss] of [['Shadows (Arc 1)', false], ['Bosses', true]]) {
+  const arcOf = f => f.boss ? Math.ceil(BOSSES[f.id].chapter / 3) : f.arc || 1;
+  const groups = [];
+  for (const boss of [false, true]) for (let arc = 1; arc <= 9; arc++) groups.push([`${boss ? 'Bosses' : 'Shadows'} · Arc ${arc}`, boss, arc]);
+  for (const [title, boss, arc] of groups) {
+    const fs = FOES.filter(q => !!q.boss === boss && have(q) && arcOf(q) === arc).sort((p, q) => boss ? BOSSES[p.id].chapter - BOSSES[q.id].chapter : 0);
+    if (!fs.length) continue;
     const h = document.createElement('h3'); h.textContent = title.toUpperCase(); list.appendChild(h);
-    for (const f of FOES.filter(q => !!q.boss === boss && have(q))) {
+    for (const f of fs) {
       const b = document.createElement('button');
       b.dataset.foe = f.id;
-      b.innerHTML = `${foeName(f)}<small>${f.boss ? 'boss' : f.id === 'elite-wolf' ? 'Elite' : SHADOW_FIGHT[f.id].arch}</small>`;
+      b.innerHTML = `${foeName(f)}<small>${f.boss ? 'Ch ' + BOSSES[f.id].chapter : f.id === 'elite-wolf' ? 'Elite' : SHADOW_FIGHT[f.id].arch}</small>`;
       b.onclick = () => selectFoe(f.id);
       list.appendChild(b);
     }
@@ -3332,7 +3720,7 @@ function selectFoe(id) {
   const f = FOES.find(q => q.id === id), F = f.boss ? BOSSES[id] : SHADOW_FIGHT[f.group[0][0]];
   document.querySelectorAll('#foelist button').forEach(b => b.classList.toggle('on', b.dataset.foe === id));
   const hp = f.boss ? F.hp : Math.round(F.hp * (f.group[0][1] ? ELITE.hp : 1));
-  const tags = f.boss ? [`HP ${hp}`, 'phase change at 50%', 'control lasts 0.4 s, then 2.5 s immune', `size ${BOSSES[id].cell} px`]
+  const tags = f.boss ? [`Chapter ${F.chapter}`, `${(F.abilities || f.moves).length} abilities`, `HP ${hp}`, 'phase change at 50%', 'control lasts 0.4 s, then 2.5 s immune', `size ${BOSSES[id].cell} px`]
     : [`${f.id === 'elite-wolf' ? 'Elite ' : ''}${F.arch}`, `HP ${hp}`, `speed ${F.speed}`, ...(F.fly ? ['flies'] : []), ...(F.big ? ['big: no throws'] : [])];
   $('foecard').innerHTML = `<h2>${foeName(f)}</h2><div class="from">${f.where}</div><p>${f.look}</p>` +
     `<div class="moves">${f.moves.map(([n, tell, hit, beat]) => `<div><b>${n}</b><span><i>Tell:</i> ${tell}</span><span><i>Hit:</i> ${hit}</span><span><i>Beat it:</i> ${beat}</span></div>`).join('')}</div>` +
@@ -3425,6 +3813,10 @@ async function main() {
   if (!Object.keys(SHADOWS).length) for (const k of Object.keys(SHADOW_GROUPS)) $('cbFoe').querySelector(`[value=${k}]`).remove();
   for (const [k, b] of Object.entries(D.bosses || {})) if (BOSS_FIGHT[k]) BOSSES[k] = { ...b, ...BOSS_FIGHT[k], ax: b.anchor[0], ay: b.anchor[1] };
   for (const k of ['gloomhound', 'thornmother', 'sentinel']) if (!BOSSES[k]) $('cbFoe').querySelector(`[value=${k}]`).remove();
+  for (const [k, B] of Object.entries(BOSSES).sort((p, q) => p[1].chapter - q[1].chapter)) if (B.abilities) {    // the data bosses
+    $('cbFoe').insertAdjacentHTML('beforeend', `<option value="${k}">boss: ${B.name} (Ch ${B.chapter})</option>`);
+    FOES.push({ id: k, boss: true, where: B.where, look: B.look, moves: B.abilities.map(A => [A.name, A.tell, A.hits ?? String(A.dmg), A.beat]) });
+  }
   fillSelect($('hair'), [['Hair', [...HAIRS.map(h => [h, h]), ['none', 'bald']]]], 'short');
   fillSelect($('rank'), [['Rank', RANKS.map(r => [r, r])]], 'Torch');
   fillSelect($('weapon'), CLASSES.map(([l, , ws]) => [l, ws.map(w => [w, pretty(w)])]), 'broadsword');

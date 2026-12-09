@@ -38,6 +38,27 @@ BOSSES = {
         'anims': [('idle', 700), ('walk', 120), ('cleave', 90), ('cleansed', 1000)],
         'stray': lambda r, g, b: False,
     },
+    'bramblebeast': {
+        'name': 'Bramblebeast', 'chapter': 4, 'cell': 104, 'anchor': [52, 80],
+        # a bear-template quadruped (standard mode): its rotations stand as the idle (the game breathes it),
+        # the template run, and the template's angry rear-and-stamp as the gore
+        'anims': [('idle', 700), ('run', 85), ('gore', 80)],
+        'stray': lambda r, g, b: False,
+    },
+    'pip': {
+        'name': 'Shadowed Pip', 'chapter': 6, 'cell': 68, 'anchor': [34, 57],
+        # a small standard-mode character: rotations as the idle (the game breathes it) and the template walk
+        'anims': [('idle', 700), ('walk', 110)],
+        'stray': lambda r, g, b: False,
+    },
+    'mirror-knight': {
+        'name': 'The Mirror Knight', 'chapter': 5, 'cell': 136, 'anchor': [68, 114],
+        # v3 character: rotations as the idle, v3 walk, and a v3 slash cut to six clean frames a direction
+        # (wind-up, the cut, recovery; the frames whose sword smeared into two dropped, south-west mirrored
+        # from south-east because its body turned mid-swing)
+        'anims': [('idle', 700), ('walk', 110), ('slash', 85)],
+        'stray': lambda r, g, b: False,
+    },
     'thornmother': {
         'name': 'The Thornmother', 'chapter': 2, 'cell': 96, 'anchor': [48, 84],
         # rooted, so one view, facing Lio's side of the clearing (a 1-direction PixelLab object, v3 clips):

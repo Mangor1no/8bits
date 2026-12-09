@@ -78,6 +78,112 @@
    ]
   }
  },
+ "bramblebeast": {
+  "name": "Bramblebeast",
+  "chapter": 4,
+  "sheet": "enemies/bramblebeast.png",
+  "cell": 104,
+  "anchor": [
+   52,
+   80
+  ],
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    1,
+    700
+   ],
+   "run": [
+    8,
+    6,
+    85
+   ],
+   "gore": [
+    16,
+    9,
+    80
+   ]
+  }
+ },
+ "pip": {
+  "name": "Shadowed Pip",
+  "chapter": 6,
+  "sheet": "enemies/pip.png",
+  "cell": 68,
+  "anchor": [
+   34,
+   57
+  ],
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    1,
+    700
+   ],
+   "walk": [
+    8,
+    6,
+    110
+   ]
+  }
+ },
+ "mirror-knight": {
+  "name": "The Mirror Knight",
+  "chapter": 5,
+  "sheet": "enemies/mirror-knight.png",
+  "cell": 136,
+  "anchor": [
+   68,
+   114
+  ],
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    1,
+    700
+   ],
+   "walk": [
+    8,
+    6,
+    110
+   ],
+   "slash": [
+    16,
+    6,
+    85
+   ]
+  }
+ },
  "thornmother": {
   "name": "The Thornmother",
   "chapter": 2,
