@@ -699,7 +699,7 @@ const REACT = {
 // one hit on one enemy. h: { what, dmg (in % of a weapon hit), tier, el, m (for `applies`), src [x, y], kb (tiles),
 // crash (a knockback that can Crash), finisher, full, crit, gauge, pierceIdx, quiet (no log), echo }
 function cbHit(e, h) {
-  if (!e || e.dead) return;
+  if (!e || e.dead || e.scripted) return;               // a scripted end: he cannot be touched now
   const T0 = cbTiers(), M = cbMoves(), notes = [];
   h = { ...h };
   h.el = h.el || CB_EL[cbStance()];
@@ -1920,7 +1920,7 @@ function cbFrame(dt) {
       else { e.x = nx; e.y = ny; }
       continue;
     }
-    if (e.venom > 0 && cb.g - e.lastVenomTick >= 500) { e.lastVenomTick = cb.g; e.hp -= e.venom * 8; cb.nums.push({ v: e.venom * 8, x: e.x + 6, y: e.y - 36, g0: cb.g, el: 'venom', big: false }); if (e.hp <= 0) cbKill(e, {}); continue; }
+    if (e.venom > 0 && !e.scripted && cb.g - e.lastVenomTick >= 500) { e.lastVenomTick = cb.g; e.hp -= e.venom * 8; cb.nums.push({ v: e.venom * 8, x: e.x + 6, y: e.y - 36, g0: cb.g, el: 'venom', big: false }); if (e.hp <= 0) cbKill(e, {}); continue; }
     if (e.boss) {                                    // a boss shrugs off control: held 0.4 s at most, then 2.5 s when nothing holds it
       e.lift = null;
       const held = Math.max(e.frozenUntil, e.stunUntil, e.pinnedUntil, e.statueUntil);
@@ -3256,13 +3256,13 @@ function gbRipple(e, A, p) {                         // bands bursting outward o
 // the Hollow Keeper's moves: Aldric's journal, Lio's own moves, done better. The same knight fights three times
 // (Ch 12 a draw, Ch 21 a loss, Ch 27 the end), and each time shows more of them: one move list, not copies
 const KEEPER_MOVES = [
-  { id: 'journal', name: 'Journal Combo', shape: 'cone', combo: [3, 3], lunge: 14, comboGap: 300, offset: 22, reach: 46, half: 50, tele: [560, 460], dmg: 40, near: 44, anim: 'slash', hitFrame: 3, wt: 4,
+  { id: 'journal', name: 'Journal Combo', shape: 'cone', combo: [3, 3], lunge: 14, comboGap: 300, offset: 22, reach: 46, half: 50, tele: [560, 460], dmg: 40, near: 44, anim: 'slash', hitFrame: 4, wt: 4,
     tell: 'left foot forward; a red cone, and the next one already turning', hits: "Lio's own three-cut combo, each cut a step closer: 40 each", beat: 'Step through the third cut: a Perfect Step counters' },
   { id: 'dash', name: 'Dawn Dash', shape: 'charge', shock: { r: 90, ms: 800, w: 6, dmg: 25 }, len: T(9), w: 12, ms: 380, tele: [750, 600], dmg: 45, far: 60, near: T(11), every: [4400, 3600], wt: 3,
     tell: 'he leans in; a red line (0.75 s)', hits: 'he dashes the line: 45, and the stop throws out a ring of shadow: 25', beat: 'step off the line, then Step through the ring' },
   { id: 'star', name: 'Falling Star', shape: 'leap', hops: [2, 2, 3], shock: { r: 80, ms: 700, w: 6, dmg: 20 }, rebound: 480, r: 22, height: 26, air: 360, tele: [900, 700], dmg: 40, look: 'shadow', far: 50, every: [6000, 5000], wt: 2,
     tell: 'he jumps; a red circle where you stand, then another', hits: 'he lands sword-first: 40, and a ring rolls out: 20 (twice)', beat: 'keep walking; Step the rings' },
-  { id: 'flare', name: 'Black Flare', shape: 'missiles', home: 7, homeMs: 900, boomerang: true, range: T(8), n: 1, speed: 150, r: 7, look: 'shadow', tele: [700, 560], dmg: 40, far: T(3), every: [3600, 3000], anim: 'slash', hitFrame: 3,
+  { id: 'flare', name: 'Black Flare', shape: 'missiles', home: 7, homeMs: 900, boomerang: true, range: T(8), n: 1, speed: 150, r: 7, look: 'shadow', tele: [700, 560], dmg: 40, far: T(3), every: [3600, 3000], anim: 'slash', hitFrame: 4,
     tell: "a red line: he swings at the air, your own Flare Slash, in black", hits: 'a black crescent that bends after you, then comes back to his hand: 40 each way', beat: 'sidestep late, and again on its way back' },
   { id: 'lantern', name: 'Black Lantern', shape: 'ripple', inward: true, n: [3, 4], w: 14, gap2: 14, every2: 300, tele: 900, dmg: 40, look: 'shadow', every: [7000, 5600], wt: 2,
     tell: 'he lifts the black lantern; red bands round him, the outer one first', hits: 'the dark is drawn in, band after band: 40', beat: 'wait in a gap; each band goes in turn' },

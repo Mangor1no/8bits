@@ -296,6 +296,71 @@
    ]
   }
  },
+ "sandshade-scorpion": {
+  "name": "Sandshade Scorpion",
+  "chapter": 13,
+  "sheet": "enemies/sandshade-scorpion.png",
+  "cell": 100,
+  "anchor": [
+   50,
+   84
+  ],
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    1,
+    700
+   ],
+   "walk": [
+    8,
+    8,
+    90
+   ]
+  }
+ },
+ "black-knight": {
+  "name": "The Black Knight",
+  "chapter": 12,
+  "sheet": "enemies/black-knight.png",
+  "cell": 152,
+  "anchor": [
+   76,
+   127
+  ],
+  "dirs": [
+   "east",
+   "south",
+   "west",
+   "north"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    1,
+    700
+   ],
+   "walk": [
+    4,
+    8,
+    120
+   ],
+   "slash": [
+    8,
+    6,
+    90
+   ]
+  }
+ },
  "caravan": {
   "name": "The Lost Caravan",
   "chapter": 7,

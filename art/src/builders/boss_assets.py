@@ -84,6 +84,19 @@ BOSSES = {
         'anims': [('idle', 130), ('breath', 95)],
         'stray': lambda r, g, b: False,
     },
+    'sandshade-scorpion': {
+        'name': 'Sandshade Scorpion', 'chapter': 13, 'cell': 100, 'anchor': [50, 84],
+        # 8-direction PixelLab object: rotations as the idle, a v3 scuttle in all 8
+        'anims': [('idle', 700), ('walk', 90)],
+        'stray': lambda r, g, b: False,
+    },
+    'black-knight': {
+        'name': 'The Black Knight', 'chapter': 12, 'cell': 152, 'anchor': [76, 127], 'dirs': ['east', 'south', 'west', 'north'],
+        # the Hollow Keeper (v3 character, 4 directions): rotations as the idle, v3 walk and slash; west is east
+        # mirrored (the west clips turned to the camera mid-swing), the north slash stops before a magenta smear
+        'anims': [('idle', 700), ('walk', 120), ('slash', 90)],
+        'stray': lambda r, g, b: False,
+    },
     'caravan': {
         'name': 'The Lost Caravan', 'chapter': 7, 'cell': 112, 'anchor': [56, 100], 'dirs': ['south'],
         # 1-direction PixelLab object (a ghost wagon rolls on, it does not turn): v3 idle and lurch
