@@ -1892,6 +1892,10 @@ function cbFrame(dt) {
   const run = 64 / 1000;
   let sp = h.mode === 'titan' ? 0.8 : h.mode === 'blizzard' ? 0.8 : cb.charging ? cbFlow().move_while_charging : h.seq ? cbFlow().move_while_attacking : 1;
   if (cb.g < h.rootUntil || h.slide || cb.g < cb.timestopUntil) sp = 0;
+  if (h.knock && cb.g < h.knock.until) {              // thrown back by a boss's hit: fast, then easing off; he can't steer until it ends
+    const K = h.knock, k = (K.until - cb.g) / K.ms, v = K.v * k * k * 2 * step / K.ms, [ux, uy] = uv(K.ang);
+    cbClampMove(h, h.x + ux * v, h.y + uy * v, (x, y) => blocked(x, y, 4)); sp = 0;
+  }
   const [mx, my] = cb.move;
   h.moving = sp > 0 && Math.hypot(mx, my) > 0.2;
   if (h.moving) {
@@ -2952,7 +2956,8 @@ function gbAct(e, a, step) {                         // what an attack does once
     const k = Math.min(1, (g - a.hit) / A.ms), [ux, uy] = uv(a.ang);
     e.x = a.x + ux * a.len * k; e.y = a.y + uy * a.len * k; e.moving = true;
     if (A.trail && (!a.lt || Math.hypot(e.x - a.lt[0], e.y - a.lt[1]) > 16)) { a.lt = [e.x, e.y]; gbPuddle(e, e.x, e.y, 10, A.trailMs ?? 3000, A.trailDmg ?? 12, A.trail, A.name); }
-    if (!a.struck && dist(e, h) < a.w + 8) { a.struck = true; cbBossStrikes(e, a, A.name, A.dmg); }
+    const front = { x: e.x + ux * (e.r ?? 12) * 0.8, y: e.y + uy * (e.r ?? 12) * 0.5 };   // its head or shield, not its middle
+    if (!a.struck && dist(front, h) < a.w * 0.6 + 8) { a.struck = true; cbBossStrikes(e, a, A.name, A.dmg); }
     if (k >= 1) {
       a.stopped = true;
       if (A.shock && !a.pillar) gbWave(e, { look: A.look, ...A.shock, name: A.name + ' shock' });
@@ -3079,6 +3084,8 @@ function gbStep(e, step) {
   if (dx || dy) { const before = [e.x, e.y]; cbClampMove(e, e.x + dx * sp, e.y + dy * sp, test); e.moving = e.x !== before[0] || e.y !== before[1]; if (!e.moving && mv !== 'chase') e.orbit = -(e.orbit || 1); }
 }
 const gbOff = {};
+const GB_STRIKES = ['attack', 'slash', 'gore', 'cleave', 'lash', 'snap', 'slam', 'strike', 'swing', 'stab'];
+const gbStrikeAnim = B => B.strikeAnim !== undefined ? B.strikeAnim : (B.strikeAnim = GB_STRIKES.find(k => B.anims[k]) || null);
 function gbDraw(ctx, e) {
   const B = BOSSES[e.boss], g = cb.g, a = e.act, c = B.cell;
   const off = gbOff[c] || (gbOff[c] = Object.assign(document.createElement('canvas'), { width: c, height: c }));
@@ -3088,7 +3095,7 @@ function gbDraw(ctx, e) {
   const MOVE = B.anims.walk ? 'walk' : B.anims.run ? 'run' : 'idle';
   let anim = 'idle', f = Math.floor(t / B.anims.idle[2]), push = 0, wob = 0, deg = e.aim, hold = false;
   if (a) {
-    const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : null;
+    const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
     if ((a.kind === 'charge' && t >= a.hit && !a.stopped) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) { anim = MOVE; f = Math.floor(t / 55); deg = a.kind === 'charge' ? a.ang : angTo({ x: a.fx, y: a.fy }, a); }
     else if (a.dazed) { wob = Math.round(Math.sin(t / 70) * 2); f = 0; }
     else if (name) {                                 // wind up over the telegraph to its strike frame, then play out
@@ -3098,7 +3105,10 @@ function gbDraw(ctx, e) {
       if (f < 0) f = 0;
     } else if (t < a.hit) { wob = Math.round(Math.sin(t / 30) * Math.min(1, (t - a.g0) / (a.hit - a.g0)) * 2); push = -3 * Math.min(1, (t - a.g0) / 300); }
     else push = Math.max(0, 6 - (t - a.hit) / 40);
-    if (a.kind === 'charge' && t < a.hit) push = -4 * Math.min(1, (t - a.g0) / 300);
+    if (a.kind === 'charge' && t < a.hit) {         // lowers itself, paws, leans back: then goes
+      push = -4 * Math.min(1, (t - a.g0) / 300); deg = a.ang;
+      const sa = gbStrikeAnim(B); if (sa && !A.anim) { anim = sa; hold = true; f = Math.min(1, Math.floor((t - a.g0) / 260)); wob = t > a.hit - 300 ? Math.round(Math.sin(t / 25)) : 0; }
+    }
   } else if (t - e.hurtShownAt < 160) push = -2 * (1 - (t - e.hurtShownAt) / 160);
   else if (e.moving) { anim = MOVE; f = Math.floor(t / B.anims[MOVE][2]); }
   const bob = B.move === 'float' ? Math.round(Math.sin(t / 420) * 2) - (B.hover ?? 6) : (anim === 'idle' && B.anims.idle[1] === 1 && !a ? Math.floor(t / 650) % 2 : 0);
@@ -4012,8 +4022,22 @@ function cbBossStrikes(e, a, what, dmg) {
   if (cb.g < h.inv) { cbLog(`${what.padEnd(15)}  missed (untouchable)`); return; }
   h.hurtAt = cb.g;
   cb.nums.push({ v: dmg, x: h.x, y: h.y - 34, g0: cb.g, el: 'hurt', big: true });
-  cb.shake = { from: cb.real, ms: 160, amp: 3 };
+  cbHeroStruck(e, a, dmg);
   cbLog(`${what.padEnd(15)}  hit Lio for ${dmg}`);
+}
+function cbHeroStruck(e, a, dmg) {                   // the weight of a boss's hit: a freeze, a flash on Lio, and he is thrown
+  const h = cb.hero, heavy = dmg >= 50;
+  let ang = angTo(e, h);
+  if (a && a.kind === 'charge') {                    // a charge throws him aside, off its path, and forward with it
+    const side = Math.sign(Math.sin((angTo(a, h) - a.ang) * Math.PI / 180)) || 1;
+    ang = a.ang + side * 75;
+  }
+  const charge = a && a.kind === 'charge', v = charge ? 46 : heavy ? 30 : 18, ms = charge ? 320 : heavy ? 260 : 200;
+  h.knock = { ang, v, ms, until: cb.g + ms };
+  h.inv = Math.max(h.inv, cb.g + 260);                // one swing can't land twice
+  cb.stopUntil = Math.max(cb.stopUntil, cb.real + (heavy ? 95 : 65));
+  cb.shake = { from: cb.real, ms: heavy ? 260 : 180, amp: heavy ? 4 : 3 };
+  cbImpact(heavy ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);
 }
 function cbBossStart(e, kind) {
   const B = BOSSES[e.boss], h = cb.hero, p = e.phase - 1, ang = angTo(e, h);
