@@ -159,7 +159,7 @@
       <label>Class <select id="cbClass"></select></label>
       <label>Weapon <select id="cbWeapon"></select></label>
       <label>Hit feel <select id="cbFeel"><option value="new">v0.2: tiers (new)</option><option value="old">v0.1: flat (old)</option></select></label>
-      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="woods">shadows: Whispering Woods</option><option value="hills">shadows: Mossback Hills</option><option value="gloomhound">boss: Gloomhound Alpha</option></select></label>
+      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="woods">shadows: Whispering Woods</option><option value="hills">shadows: Mossback Hills</option><option value="gloomhound">boss: Gloomhound Alpha</option><option value="thornmother">boss: The Thornmother</option></select></label>
       <label><input type="checkbox" id="cbSwings" checked> foes swing</label>
       <label><input type="checkbox" id="cbFast" checked> short cooldowns</label>
     </div>
@@ -743,7 +743,7 @@ function cbKill(e, h) {
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
     const B = BOSSES[e.boss]; e.act = null;
     cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5); cb.slowUntil = cb.real + 700;
-    cbLog(`  ✦ ${B.name} is cleansed: under the smoke, ${B.cleansed.who}`);
+    cbLog(`  ✦ ${B.name} is cleansed: under the ${B.cleansed.under || 'smoke'}, ${B.cleansed.who}`);
   } else cbLog(`  ✕ ${e.shadow ? cbShadowName(e) : (e.big ? 'big ' : '') + (cbFoe() === 'orc' ? 'orc' : 'dummy')} down`);
   cb.killsSince = (cb.killsSince || 0) + 1;
   if (cb.redFox && cb.g < cb.redFox.until) { cb.redFox.until += 1000; if (cb.redFox.fx) cb.redFox.fx.until = cb.redFox.until; }
@@ -753,6 +753,12 @@ function cbKill(e, h) {
     cbAt(cb.g + 150, () => { for (const o of alive()) if (dist(o, e) < 30) { o.venom += 3; cbHit(o, { what: 'Contagion', dmg: 60, tier: 'light', el: 'venom', src: [e.x, e.y] }); } });
   }
   if (cb.onKill) cb.onKill(e);
+  if (e.boss) {                                      // her summons burn off with her; the fight starts again after a while
+    for (const o of alive()) if (o.summoned) cbKill(o, h);
+    cbAt(cb.g + 7000, () => { if (e.dead) Object.assign(e, cbBoss(e.boss)); cb.enemies = cb.enemies.filter(o => !o.summoned); });
+    return;
+  }
+  if (e.summoned) return;
   cbAt(cb.g + 2600, () => {                          // a new dummy walks in from the top
     Object.assign(e, e.shadow ? cbShadow(e.shadow, e.id, e.elite) : cbEnemy(e.id), { x: 30 + Math.random() * 180, y: CB.TOP + 24, nextSwing: cb.g + 2000 });
   });
@@ -1817,7 +1823,8 @@ function cbBot(onlyStep) {
   const threat = cb.enemies.find(e => e.swing && !e.swing.bell && e.swing.hit - cb.g < 120 && e.swing.hit - cb.g > 30 && Math.hypot(e.swing.x - h.x, e.swing.y - h.y) < 18);
   const bossHit = cb.enemies.find(e => e.boss && e.act && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && cbBossIn(e, e.act, h.x, h.y))
     || cb.enemies.find(e => e.shadow && e.act && e.act.hit && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && e.act.inArea && e.act.inArea(h.x, h.y));
-  if ((threat || bossHit) && cb.steps > 0 && cb.g - cb.lastStep > 400) { cb.move = [0, 0]; cbStep(); return; }
+  const ground = cb.objs.find(o => o.thorn && !o.burst && o.dmg && o.hit - cb.g < 130 && o.hit - cb.g > 20 && o.inArea(h.x, h.y));
+  if ((threat || bossHit || ground) && cb.steps > 0 && cb.g - cb.lastStep > 400) { cb.move = [0, 0]; cbStep(); return; }
   if (onlyStep) { cb.move = [0, 0]; return; }
   const e = cbNearest(h, 999);
   if (!e) { cb.move = [0, 0]; return; }
@@ -2322,6 +2329,169 @@ function cbDrawShadow(ctx, e) {
   if (e.marked) { ctx.fillStyle = Math.floor(cb.real / 200) % 2 ? '#ffffff' : '#c8e0ff'; ctx.fillRect(e.x, by - 6, 1, 3); ctx.fillRect(e.x - 1, by - 5, 3, 1); }
   if (g < e.tauntUntil) { ctx.fillStyle = '#ffd45a'; ctx.fillRect(bx + w + 2, by - 3, 1, 3); ctx.fillRect(bx + w + 2, by + 1, 1, 1); }
 }
+// ---- The Thornmother (Ch 2): Old Mother Oak, the last of the elves' trees, wrapped in black thorns. A 1-direction PixelLab
+// object (idle, lash, slam, weep; bosses.json). She is rooted, so the fight is about space: up close she Lashes a wide red
+// cone; from anywhere she drives her arms into the ground and Bramble lines of thorns burst along red lines at Lio (a fan
+// of three in phase 2); when he keeps his distance, Root snares open red circles under him one after another. At half HP
+// she Weeps: a wide red ring round her, and shadow crows come out of the thorns; she Weeps again whenever Lio hugs her.
+// Thorns that burst from the ground are drawn here (black spikes with violet edges and an amber tip).
+const THORN_RUN = 1.1;                              // px per ms the thorns run along a Bramble line
+function cbThornGround(e, shape, opt) {             // a red line or circle on the ground; at the hit, thorns burst up out of it
+  const g0 = cb.g, hit = g0 + opt.tele, o = Object.assign({ thorn: true, ground: true, g0, hit, until: hit + 650, burst: false, shape, seed: Math.floor(Math.random() * 999) }, opt);
+  o.inArea = (x, y) => shape === 'line' ? segDist({ x, y }, o, { x: o.x + uv(o.ang)[0] * o.len, y: o.y + uv(o.ang)[1] * o.len })[0] <= o.w
+    : ((x - o.x) / o.r) ** 2 + ((y - o.y) / (o.r * 0.62)) ** 2 <= 1;
+  o.update = () => {
+    if (o.burst || cb.g < o.hit || e.dead) return;
+    if (shape === 'line') {                          // a line strikes Lio when its running thorns reach him
+      const [, k] = segDist({ x: cb.hero.x, y: cb.hero.y }, o, { x: o.x + uv(o.ang)[0] * o.len, y: o.y + uv(o.ang)[1] * o.len });
+      if (k * o.len > (cb.g - o.hit) * THORN_RUN + 6) return;
+    }
+    o.burst = true;
+    if (shape === 'circle') cb.shake = { from: cb.real, ms: 120, amp: 2 };
+    cbStrikeHero(e, o.inArea, o.what, o.dmg);
+  };
+  o.draw = ctx => {                                  // the telegraph, filling; then the ground cracked where they burst
+    if (cb.g >= o.hit) {
+      const fade = Math.max(0, 1 - (cb.g - o.hit) / 650);
+      ctx.fillStyle = `rgba(14,10,22,${(0.5 * fade).toFixed(2)})`;
+      if (shape === 'line') { const [ux, uy] = uv(o.ang); for (let s2 = 4; s2 < o.len; s2 += 2) ctx.fillRect(Math.round(o.x + ux * s2 + Math.sin(s2 / 3 + o.seed) * 1.5), Math.round(o.y + uy * s2), 2, 1); }
+      else { ctx.beginPath(); ctx.ellipse(o.x, o.y, o.r * 0.8, o.r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
+      return;
+    }
+    if (e.dead) return;
+    const f = Math.max(0, Math.min(1, (cb.g - g0) / (o.hit - g0)));
+    ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.3)'; ctx.lineWidth = 1;
+    if (shape === 'line') {
+      ctx.translate(o.x, o.y); ctx.rotate(o.ang * Math.PI / 180);
+      ctx.strokeRect(0, -o.w + 0.5, o.len, o.w * 2); ctx.fillRect(0, -o.w, o.len * f, o.w * 2);
+    } else {
+      ctx.beginPath(); ctx.ellipse(o.x, o.y, o.r, o.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(o.x, o.y, o.r * f, o.r * 0.62 * f, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  };
+  o.drawList = () => {                               // the thorns: a line bursts from her end outward, a circle all at once
+    if (cb.g < o.hit - 40) return [];
+    const spots = [];
+    if (shape === 'line') { const [ux, uy] = uv(o.ang); for (let s = 10; s < o.len; s += 7) spots.push([o.x + ux * s + (hash01(o.seed + s) - 0.5) * 6, o.y + uy * s + (hash01(o.seed + s + 9) - 0.5) * 4, s / THORN_RUN]); }
+    else for (let i = 0; i < 7; i++) { const a = hash01(o.seed + i) * Math.PI * 2, r = (i ? 0.35 + 0.55 * hash01(o.seed + i + 20) : 0) * o.r; spots.push([o.x + Math.cos(a) * r, o.y + Math.sin(a) * r * 0.62, i * 15]); }
+    return spots.map(([x, y, delay], i) => ({ y, draw: ctx => cbThornSpike(ctx, x, y, cb.g - o.hit - delay, 10 + hash01(o.seed + i * 3) * (shape === 'line' ? 6 : 8), i) }));
+  };
+  cb.objs.push(o);
+  return o;
+}
+function cbThornSpike(ctx, x, y, t, h, i) {         // one thorn: shoots up, holds, sinks back
+  if (t < 0 || t > 600) return;
+  const k = t < 60 ? t / 60 : t < 380 ? 1 : 1 - (t - 380) / 220, H = Math.round(h * k), X = Math.round(x), Y = Math.round(y), lean = i % 3 - 1;
+  if (H < 2) return;
+  ctx.fillStyle = 'rgba(14,10,22,0.45)'; ctx.fillRect(X - 4, Y, 9, 2);
+  for (let r = 0; r < H; r++) {                      // widest at the root, a point at the top, leaning a little; lit from the left
+    const w = Math.max(0, Math.round(3.5 * (1 - r / H))), cx = X + Math.round(lean * r / H * 3);
+    ctx.fillStyle = '#0e0a16'; ctx.fillRect(cx - w - 1, Y - r, w * 2 + 3, 1);
+    ctx.fillStyle = '#3a2d54'; ctx.fillRect(cx - w, Y - r, w * 2 + 1, 1);
+    ctx.fillStyle = '#806eae'; ctx.fillRect(cx - w, Y - r, 1, 1);
+    if (w > 1) { ctx.fillStyle = '#1a1428'; ctx.fillRect(cx + w, Y - r, 1, 1); }
+  }
+  ctx.fillStyle = '#0e0a16'; ctx.fillRect(X + lean * 3, Y - H - 1, 1, 1);
+  if (i % 2 === 0) { ctx.fillStyle = '#ffd27a'; ctx.fillRect(X + lean * 3, Y - H, 1, 1); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(X + lean * 3, Y - H + 1, 1, 1); }
+  if (t < 140 && i % 3 === 0) { ctx.fillStyle = `rgba(255,210,122,${(1 - t / 140).toFixed(2)})`; ctx.fillRect(X + lean * 3 + 2, Y - H - 2, 1, 1); }   // an amber spark flies off
+}
+function cbThornStep(e, step) {
+  const B = BOSSES[e.boss], h = cb.hero, a = e.act, p = e.phase - 1;
+  e.shownHp += (e.hp - e.shownHp) * Math.min(1, step / 260);
+  e.aim = 90; e.moving = false;
+  if (a) {
+    if (!a.struck && cb.g >= a.hit) {
+      a.struck = true;
+      if (a.kind === 'lash') { cbImpact('slash-hit', a.x + uv(a.ang)[0] * 34, a.y + uv(a.ang)[1] * 34 - 6); cbBossStrikes(e, a, 'Thorn Lash', B.lash.dmg); }
+      else if (a.kind === 'ring') {
+        cbImpact('shadow-hit', e.x, e.y - 30); cb.shake = { from: cb.real, ms: 320, amp: 4 }; cb.dark = { from: cb.g, until: cb.g + 300 };
+        cbThornGround(e, 'circle', { x: e.x, y: e.y, r: B.ring.r, tele: 0, what: 'Weeping thorns', dmg: 0 });     // thorns all round her
+        cbBossStrikes(e, a, 'Weep', B.ring.dmg);
+        if (a.crows && SHADOWS['shadow-crow']) {     // shadow crows burst out of the thorns
+          const have = alive().filter(o => o.summoned).length;
+          for (let i = 0; i < Math.min(2, B.crows.max - have); i++) {
+            const c = cbShadow('shadow-crow', 10 + cb.enemies.length, false);
+            Object.assign(c, { x: e.x + (i ? 20 : -20), y: e.y - 20, summoned: true, nextSwing: cb.g + 1500 });
+            cb.enemies.push(c);
+          }
+          cbLog(`${B.name}: the dark is quiet… (shadow crows come out of the thorns)`);
+        }
+      }
+    }
+    if (cb.g >= a.end) { e.act = null; e.nextMove = cb.g + B.rest[p]; }
+    return;
+  }
+  if (e.phase === 1 && e.hp <= e.max / 2) {          // half HP: she weeps, the crows come, and she grows quicker
+    e.phase = 2; cbLog(`${B.name}: WEEPS · Bramble lines in threes, Root snares come faster, crows`);
+    cbThornStart(e, 'ring', true); return;
+  }
+  if (e.phase === 2 && cb.g >= e.nextCrows) { e.nextCrows = cb.g + B.crows.every; if (cbFoesSwing()) { cbThornStart(e, 'ring', true); return; } }
+  if (cb.g < e.nextMove || !cbFoesSwing()) return;
+  const d = dist(e, h);
+  if (d < 30 && cb.g >= e.nextRing) cbThornStart(e, 'ring', false);       // hugging her trunk
+  else if (d < B.lash.reach - 4) cbThornStart(e, 'lash');
+  else if (d > 70 && cb.g >= e.nextSnare) cbThornStart(e, 'snare');
+  else cbThornStart(e, 'bramble');
+}
+function cbThornStart(e, kind, crows) {
+  const B = BOSSES[e.boss], h = cb.hero, p = e.phase - 1, A = B.anims, g = cb.g;
+  const fx = e.x, fy = e.y - 6;                      // her roots, where the thorns run from
+  if (kind === 'lash') {
+    const t = B.lash.tele[p];
+    e.act = { kind, g0: g, hit: g + t, end: g + t + A.lash[2] * 4, ang: angTo({ x: fx, y: fy }, h), x: fx, y: fy, reach: B.lash.reach, half: B.lash.half };
+  } else if (kind === 'ring') {
+    e.act = { kind, g0: g, hit: g + B.ring.tele, end: g + B.ring.tele + 500, x: e.x, y: e.y, r: B.ring.r, crows };
+    e.nextRing = g + B.ring.every;
+  } else {                                           // both arms into the ground: thorns run along lines, or snares open under Lio
+    const land = kind === 'bramble' ? B.bramble.tele[p] : 200 + B.snare.tele;      // the arms go into the ground as the first thorns burst
+    e.act = { kind: 'slam', g0: g, hit: g + land, end: g + land + A.slam[2] * 5, struck: true };
+    if (kind === 'bramble') {
+      const R = B.bramble, ang = angTo({ x: fx, y: fy }, h), fan = R.fan[p];
+      for (let i = 0; i < fan; i++) {
+        const a2 = ang + (i - (fan - 1) / 2) * R.spread, [ux, uy] = uv(a2);
+        let len = 0; while (len < R.len && !blocked(fx + ux * (len + 4), fy + uy * (len + 4), 0)) len += 4;      // up to a wall or a column
+        cbThornGround(e, 'line', { x: fx + ux * 12, y: fy + uy * 12, ang: a2, len: Math.max(20, len - 12), w: R.w, tele: R.tele[p], what: 'Bramble line', dmg: R.dmg });
+      }
+      e.nextBramble = g + R.every[p];
+    } else {
+      const S = B.snare;
+      for (let i = 0; i < S.n[p]; i++) cbAt(g + 200 + i * S.gap[p], () => { if (!e.dead && e.boss) cbThornGround(e, 'circle', { x: cb.hero.x, y: cb.hero.y, r: S.r, tele: S.tele, what: 'Root snare', dmg: S.dmg }); });
+      e.nextSnare = g + S.every[p];
+    }
+  }
+}
+let cbThornOff = null;
+function cbDrawThorn(ctx, e) {
+  const B = BOSSES[e.boss], g = cb.g, a = e.act, c = B.cell;
+  if (!cbThornOff) { cbThornOff = document.createElement('canvas'); cbThornOff.width = cbThornOff.height = c; }
+  const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
+  const hurtAt = e.hits.length ? e.hits[e.hits.length - 1] : -1e9;
+  if (!a && hurtAt > e.hurtShownAt + 600) e.hurtShownAt = hurtAt;
+  let anim = 'idle', f = Math.floor(t / B.anims.idle[2]), shakeX = 0;
+  if (a && a.kind === 'lash') { const s = a.hit - B.anims.lash[2] * 5; anim = 'lash'; f = t < s ? 0 : Math.min(8, Math.floor((t - s) / B.anims.lash[2])); }
+  else if (a && a.kind === 'slam') {                 // arms up as the red fills, down into the ground (frame 4) as it bursts
+    const ms = B.anims.slam[2]; anim = 'slam';
+    f = t < a.hit - ms * 4 ? Math.min(2, Math.floor((t - a.g0) / ms)) : Math.min(8, 4 + Math.floor((t - a.hit) / ms));
+    if (t >= a.hit - ms * 4 && t < a.hit) f = 2 + Math.floor((t - (a.hit - ms * 4)) / (ms * 2));
+  }
+  else if (a && a.kind === 'ring') { anim = 'weep'; const s = a.hit - B.anims.weep[2] * 5; f = t < s ? 0 : Math.min(8, Math.floor((t - s) / B.anims.weep[2])); if (t < a.hit) shakeX = Math.round(Math.sin(t / 25) * (t - a.g0) / (a.hit - a.g0)); }
+  else if (t - e.hurtShownAt < 160) shakeX = Math.round(Math.sin((t - e.hurtShownAt) / 20) * 2);       // a shudder
+  const [row0, n] = B.anims[anim], oc = cbThornOff.getContext('2d');
+  oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
+  blit(oc, B.sheet, (anim === 'idle' ? f % n : Math.min(f, n - 1)) * c, row0 * c, c, c, 0, 0);
+  const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6]
+    : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
+    : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
+  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
+  ctx.fillStyle = 'rgba(12,10,22,0.4)';
+  ctx.beginPath(); ctx.ellipse(Math.round(e.x), Math.round(e.y) + 1, 30, 7, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.drawImage(cbThornOff, Math.round(e.x - B.ax + shakeX), Math.round(e.y - B.ay));
+  for (let i = 0; i < (e.phase === 2 ? 12 : 6); i++) {        // amber sparks drifting up out of the thorns (the clue)
+    const s = (g / 1600 + hash01(i) ) % 1, x = e.x + (hash01(i + 7) - 0.5) * 56 + Math.sin(g / 500 + i) * 3, y = e.y - 30 - hash01(i + 3) * 40 - s * 24;
+    ctx.fillStyle = `rgba(255,${i % 2 ? 176 : 210},${i % 2 ? 80 : 122},${(0.9 * Math.sin(s * Math.PI)).toFixed(2)})`; ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+  }
+}
 // ---- bosses. Gloomhound Alpha (Ch 1): the smoke wolf that was Biscuit, the Hendersons' old sheepdog. Its sheet and frames
 // come from bosses.json (PixelLab idle, run and howl, packed by build.py bosses); the bite, the pounce and its flinch are
 // those frames moved by the game: pulled back, lunged on the run's stride, thrown in an arc.
@@ -2333,17 +2503,26 @@ const BOSS_FIGHT = {
     pounce: { len: T(6), w: 13, tele: [900, 640], leap: 300, dmg: 70, every: [4200, 3000] },
     howl: { r: 64, tele: 1000, dmg: 30, every: 9000 },
     cleansed: { sheet: 'npc/wickhaven/biscuit.png', who: "Biscuit, the Hendersons' old sheepdog" } },
+  thornmother: { r: 20, hp: 22000, rooted: true, at: [CB.W / 2, 104], rest: [750, 480],
+    lash: { reach: 64, half: 70, tele: [800, 620], dmg: 50 },
+    bramble: { len: T(11), w: 7, spread: 26, fan: [1, 3], tele: [1000, 820], dmg: 45, every: [0, 0] },
+    snare: { r: 14, tele: 900, gap: [600, 450], n: [3, 4], dmg: 30, every: [6000, 4500] },
+    ring: { r: 76, tele: 1200, dmg: 40, every: 7000 },
+    crows: { every: 16000, max: 3 },
+    cleansed: { anim: 'cleansed', under: 'thorns', who: 'Old Mother Oak, the last tree the elves planted' } },
 };
 let BOSSES = {};                                     // bosses.json and BOSS_FIGHT together (main)
-const cbBossDeg = (B, deg) => B.dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+const cbBossDeg = (B, deg) => B.dirs.length === 1 ? B.dirs[0] : B.dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 function cbBoss(kind) {
   const B = BOSSES[kind], e = cbEnemy(0);
   return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
-    act: null, nextMove: 1400, nextPounce: 2600, nextHowl: 0, moving: false, hurtShownAt: -1e9 });
+    act: null, nextMove: 1400, nextPounce: 2600, nextHowl: 0, moving: false, hurtShownAt: -1e9,
+    nextSnare: 3500, nextRing: 0, nextCrows: 1e12 }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
-  if (a.kind === 'bite') {
+  if (a.kind === 'slam') return false;              // what a slam does is on the ground (cbThornGround)
+  if (a.kind === 'bite' || a.kind === 'lash') {
     const d = Math.hypot(x - a.x, y - a.y);
     return d <= a.reach && Math.abs(angDiff(Math.atan2(y - a.y, x - a.x) * 180 / Math.PI, a.ang)) <= a.half;
   }
@@ -2385,6 +2564,7 @@ function cbBossStart(e, kind) {
   }
 }
 function cbBossStep(e, step) {
+  if (BOSSES[e.boss].rooted) { cbThornStep(e, step); return; }
   const B = BOSSES[e.boss], h = cb.hero, a = e.act;
   e.shownHp += (e.hp - e.shownHp) * Math.min(1, step / 260);
   if (a) {
@@ -2432,7 +2612,8 @@ function cbBossTelegraph(ctx, e) {
   const a = e.act; if (!a || e.dead || cb.g >= a.hit) return;
   const f = Math.max(0, Math.min(1, (cb.g - a.g0) / (a.hit - a.g0)));
   ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.3)'; ctx.lineWidth = 1;
-  if (a.kind === 'bite') {
+  if (a.kind === 'slam') { ctx.restore(); return; }
+  if (a.kind === 'bite' || a.kind === 'lash') {
     const r0 = a.half * Math.PI / 180, c = a.ang * Math.PI / 180;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach, c - r0, c + r0); ctx.closePath(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach * f, c - r0, c + r0); ctx.closePath(); ctx.fill();
@@ -2450,6 +2631,7 @@ function cbDrawBoss(ctx, e) {
   const B = BOSSES[e.boss], g = cb.g, a = e.act, c = B.cell;
   if (!cbBossOff) { cbBossOff = document.createElement('canvas'); cbBossOff.width = cbBossOff.height = c; }
   if (e.dead) { cbDrawCleanse(ctx, e); return; }
+  if (B.rooted) { cbDrawThorn(ctx, e); return; }
   const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
   const hurtAt = e.hits.length ? e.hits[e.hits.length - 1] : -1e9;
   if (!a && hurtAt > e.hurtShownAt + 600) e.hurtShownAt = hurtAt;      // a flinch now and then, not on every hit
@@ -2513,8 +2695,11 @@ function cbDrawCleanse(ctx, e) {
   }
   if (k >= 1100) {                                   // Biscuit, idle, facing Lio
     ctx.globalAlpha = Math.min(1, (k - 1100) / 300);
-    const row = ['down', 'left', 'right', 'up'].indexOf(dirOf(angTo(e, cb.hero)));
-    blit(ctx, C.sheet, (Math.floor(k / 140) % 8) * W, row * H, W, H, x - AX, y - AY);
+    if (C.anim) { const [r0, n, ms] = B.anims[C.anim]; blit(ctx, B.sheet, (Math.floor(k / ms) % n) * c, r0 * c, c, c, x - B.ax, y - B.ay); }
+    else {
+      const row = ['down', 'left', 'right', 'up'].indexOf(dirOf(angTo(e, cb.hero)));
+      blit(ctx, C.sheet, (Math.floor(k / 140) % 8) * W, row * H, W, H, x - AX, y - AY);
+    }
     ctx.globalAlpha = 1;
   }
 }
@@ -2939,6 +3124,12 @@ const FOES = [
     moves: [['Bite', 'a red cone (0.62 s; 0.46 s in phase 2)', '45', 'get behind or beside it; Step through the cone'],
       ['Pounce', 'a red line (0.9 s; 0.64 s)', 'it leaps the line: 70', 'step off the line; in phase 2 it pounces twice'],
       ['Howl', 'a red ring (1.0 s), at half HP and then every 9 s', '30, and the smoke thickens: faster, double Pounce', 'walk out of the ring']] },
+  { id: 'thornmother', boss: true, where: 'Chapter 2, the heart of the Whispering Woods',
+    look: 'The Thornmother: a towering tangle of black thorns with a sorrowful face, amber sparks glowing among the thorns. She is rooted and never moves. Beaten, the thorns burn off and Old Mother Oak stands there, the last tree the elves planted.',
+    moves: [['Thorn Lash', 'a wide red cone in front of her (0.8 s; 0.62 s)', '50', 'stay out of reach, or Step through it and punish the swing'],
+      ['Bramble lines', 'red lines run from her roots at Lio (1.0 s; 0.82 s)', 'thorns burst along them: 45; three in a fan in phase 2', 'step sideways off the line'],
+      ['Root snares', 'red circles open under Lio one after another (0.9 s each)', 'thorns burst up: 30 each; 4 in phase 2', 'keep moving: each lands where Lio was'],
+      ['Weep', 'a red ring all round her (1.2 s) at half HP, every 16 s after, and when Lio hugs her trunk', '40, and up to three shadow crows burst out of the thorns', 'walk out of the ring; kill the crows fast']] },
 ];
 const foeShow = { cb: null, key: '' };
 let foeCtx = null;
@@ -3059,7 +3250,7 @@ async function main() {
   SHADOWS = D.shadows || {};
   if (!Object.keys(SHADOWS).length) for (const k of Object.keys(SHADOW_GROUPS)) $('cbFoe').querySelector(`[value=${k}]`).remove();
   for (const [k, b] of Object.entries(D.bosses || {})) if (BOSS_FIGHT[k]) BOSSES[k] = { ...b, ...BOSS_FIGHT[k], ax: b.anchor[0], ay: b.anchor[1] };
-  if (!Object.keys(BOSSES).length) $('cbFoe').querySelector('[value=gloomhound]').remove();
+  for (const k of ['gloomhound', 'thornmother']) if (!BOSSES[k]) $('cbFoe').querySelector(`[value=${k}]`).remove();
   fillSelect($('hair'), [['Hair', [...HAIRS.map(h => [h, h]), ['none', 'bald']]]], 'short');
   fillSelect($('rank'), [['Rank', RANKS.map(r => [r, r])]], 'Torch');
   fillSelect($('weapon'), CLASSES.map(([l, , ws]) => [l, ws.map(w => [w, pretty(w)])]), 'broadsword');

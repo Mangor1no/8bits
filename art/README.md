@@ -67,7 +67,10 @@ that hold their shape). `python3 build.py bosses` ([src/builders/boss_assets.py]
 stray pixels and packs `sprites/enemies/<boss>.png` and `sprites/enemies/bosses.json` (cell, feet anchor, directions,
 `{animation: [first row, frames, ms]}`), plus `previews/enemies/<boss>.gif`. The game makes the attacks the templates
 don't have (a bite, a pounce, a flinch) by moving those frames, rather than ship v3 clips that turn the creature round.
-So far: **Gloomhound Alpha** (Ch 1; idle, run, howl).
+So far: **Gloomhound Alpha** (Ch 1; idle, run, howl) and **The Thornmother** (Ch 2). The Thornmother is rooted, so
+she is a 1-direction PixelLab object (`'dirs': ['south']`; idle, lash, slam, weep, v3 clips), and her cleansed form,
+**Old Mother Oak** (its idle packed ping-pong as the `cleansed` animation), is in the same sheet; the thorns that burst
+from the ground in her fight are drawn by the game.
 
 ## PixelLab pieces
 

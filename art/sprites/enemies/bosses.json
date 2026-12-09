@@ -35,5 +35,45 @@
     110
    ]
   }
+ },
+ "thornmother": {
+  "name": "The Thornmother",
+  "chapter": 2,
+  "sheet": "enemies/thornmother.png",
+  "cell": 96,
+  "anchor": [
+   48,
+   84
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    8,
+    130
+   ],
+   "lash": [
+    1,
+    9,
+    80
+   ],
+   "slam": [
+    2,
+    9,
+    85
+   ],
+   "weep": [
+    3,
+    9,
+    110
+   ],
+   "cleansed": [
+    4,
+    14,
+    140
+   ]
+  }
  }
 }

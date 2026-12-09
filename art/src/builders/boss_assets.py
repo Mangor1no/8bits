@@ -30,6 +30,15 @@ BOSSES = {
         'anims': [('idle', 120), ('run', 90), ('howl', 110)],
         'stray': lambda r, g, b: g > r + 30 and g > 90,          # cyan or green on a violet-black wolf
     },
+    'thornmother': {
+        'name': 'The Thornmother', 'chapter': 2, 'cell': 96, 'anchor': [48, 84],
+        # rooted, so one view, facing Lio's side of the clearing (a 1-direction PixelLab object, v3 clips):
+        # idle, the vine lash, both arms slammed into the ground, the weeping wail; and the cleansed
+        # Old Mother Oak's idle (ping-pong), drawn after her
+        'dirs': ['south'],
+        'anims': [('idle', 130), ('lash', 80), ('slam', 85), ('weep', 110), ('cleansed', 140)],
+        'stray': lambda r, g, b: False,
+    },
 }
 
 
@@ -52,22 +61,23 @@ def build():
     catalogue = {}
     for boss, spec in BOSSES.items():
         c = spec['cell']
+        dirs = spec.get('dirs', BOSS_DIRS)
         strips = {(a, d): _clean(Image.open(os.path.join(SRC, boss, a, f'{d}.png')).convert('RGBA'), spec['stray'])
-                  for a, _ in spec['anims'] for d in BOSS_DIRS}
+                  for a, _ in spec['anims'] for d in dirs}
         cols = max(s.width // c for s in strips.values())
-        sheet = Image.new('RGBA', (cols * c, c * len(BOSS_DIRS) * len(spec['anims'])), (0, 0, 0, 0))
+        sheet = Image.new('RGBA', (cols * c, c * len(dirs) * len(spec['anims'])), (0, 0, 0, 0))
         anims, row = {}, 0
         for a, ms in spec['anims']:
-            n = strips[(a, BOSS_DIRS[0])].width // c
+            n = strips[(a, dirs[0])].width // c
             anims[a] = [row, n, ms]
-            for d in BOSS_DIRS:
+            for d in dirs:
                 sheet.paste(strips[(a, d)], (0, row * c))
                 row += 1
         sheet.save(out('sprites', 'enemies', f'{boss}.png'))
         catalogue[boss] = {'name': spec['name'], 'chapter': spec['chapter'], 'sheet': f'enemies/{boss}.png',
-                           'cell': c, 'anchor': spec['anchor'], 'dirs': BOSS_DIRS, 'anims': anims}
+                           'cell': c, 'anchor': spec['anchor'], 'dirs': dirs, 'anims': anims}
         frame = lambda a, d, i: strips[(a, d)].crop(((i % (strips[(a, d)].width // c)) * c, 0, (i % (strips[(a, d)].width // c)) * c + c, c))
-        grid = [[(lambda i, a=a, d=d: frame(a, d, i)) for a, _ in spec['anims']] for d in BOSS_DIRS]
+        grid = [[(lambda i, a=a, d=d: frame(a, d, i)) for a, _ in spec['anims']] for d in dirs]
         gif(out('previews', 'enemies', f'{boss}.gif'), grid, 24, scale=1, ms=110, size=(c, c))
     with open(out('sprites', 'enemies', 'bosses.json'), 'w') as fh:
         json.dump(catalogue, fh, indent=1)
