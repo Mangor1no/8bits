@@ -59,6 +59,24 @@ BOSSES = {
         'anims': [('idle', 700), ('walk', 110), ('slash', 85)],
         'stray': lambda r, g, b: False,
     },
+    'caravan': {
+        'name': 'The Lost Caravan', 'chapter': 7, 'cell': 112, 'anchor': [56, 100], 'dirs': ['south'],
+        # 1-direction PixelLab object (a ghost wagon rolls on, it does not turn): v3 idle and lurch
+        'anims': [('idle', 120), ('attack', 80)],
+        'stray': lambda r, g, b: False,
+    },
+    'siren': {
+        'name': 'The Siren of Grey Water', 'chapter': 8, 'cell': 96, 'anchor': [50, 84], 'dirs': ['south'],
+        # 1-direction object on her rock: v3 idle, the song (arms up), the arm sweep that throws the spray
+        'anims': [('idle', 130), ('sing', 120), ('attack', 80)],
+        'stray': lambda r, g, b: False,
+    },
+    'bog-wyrm': {
+        'name': 'Bog Wyrm', 'chapter': 9, 'cell': 128, 'anchor': [64, 108], 'dirs': ['south'],
+        # 1-direction object coiled in its mud pool: v3 sway and snap (it burrows by fading out in the game)
+        'anims': [('idle', 130), ('snap', 80)],
+        'stray': lambda r, g, b: False,
+    },
     'thornmother': {
         'name': 'The Thornmother', 'chapter': 2, 'cell': 96, 'anchor': [48, 84],
         # rooted, so one view, facing Lio's side of the clearing (a 1-direction PixelLab object, v3 clips):

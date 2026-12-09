@@ -184,6 +184,86 @@
    ]
   }
  },
+ "caravan": {
+  "name": "The Lost Caravan",
+  "chapter": 7,
+  "sheet": "enemies/caravan.png",
+  "cell": 112,
+  "anchor": [
+   56,
+   100
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    8,
+    120
+   ],
+   "attack": [
+    1,
+    8,
+    80
+   ]
+  }
+ },
+ "siren": {
+  "name": "The Siren of Grey Water",
+  "chapter": 8,
+  "sheet": "enemies/siren.png",
+  "cell": 96,
+  "anchor": [
+   50,
+   84
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    8,
+    130
+   ],
+   "sing": [
+    1,
+    8,
+    120
+   ],
+   "attack": [
+    2,
+    8,
+    80
+   ]
+  }
+ },
+ "bog-wyrm": {
+  "name": "Bog Wyrm",
+  "chapter": 9,
+  "sheet": "enemies/bog-wyrm.png",
+  "cell": 128,
+  "anchor": [
+   64,
+   108
+  ],
+  "dirs": [
+   "south"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    8,
+    130
+   ],
+   "snap": [
+    1,
+    8,
+    80
+   ]
+  }
+ },
  "thornmother": {
   "name": "The Thornmother",
   "chapter": 2,
