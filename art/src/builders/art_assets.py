@@ -117,6 +117,8 @@ def page_data():
         data['vfx'] = load('fx', 'vfx.json')
     if os.path.exists(out('sprites', 'fx', 'craftpix.json')):          # CraftPix effects (build.py craftpix)
         data.setdefault('vfx', {'effects': {}})['effects'].update(load('fx', 'craftpix.json')['effects'])
+    if os.path.exists(out('sprites', 'enemies', 'bosses.json')):        # the bosses (build.py bosses)
+        data['bosses'] = load('enemies', 'bosses.json')
     with open(out('previews', 'page-data.js'), 'w') as fh:
         fh.write('// Written by art/src/build.py (arts): the catalogues index.html plays from.\n')
         fh.write('window.PAGE_DATA = ' + json.dumps(data, separators=(',', ':')) + ';\n')

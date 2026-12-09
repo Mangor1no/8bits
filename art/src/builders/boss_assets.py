@@ -1,0 +1,74 @@
+"""The bosses (villains-and-bosses.md §4), drawn with PixelLab and kept as one strip per animation and
+direction in src/pixellab/bosses/<boss>/<animation>/<direction>.png. This packs them into the game's sheets:
+
+    sprites/enemies/<boss>.png   one block of 8 rows per animation, a row per direction (BOSS_DIRS), one
+                                 column per frame
+    sprites/enemies/bosses.json  per boss: name, cell, anchor (its feet), directions, animations
+                                 {name: [first row, frames, ms]}; the preview page reads it from page-data.js
+    previews/enemies/<boss>.gif  every animation (columns) in every direction (rows)
+
+Stray pixels PixelLab leaves in a colour the boss doesn't have (a cyan streak on a violet wolf) are
+painted over with the colour most of their neighbours have.
+"""
+import json
+import os
+from collections import Counter
+
+from PIL import Image
+
+from builders.common import out, gif
+from builders import art_assets
+
+SRC = os.path.join(os.path.dirname(__file__), '..', 'pixellab', 'bosses')
+BOSS_DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']
+
+BOSSES = {
+    'gloomhound': {
+        'name': 'Gloomhound Alpha', 'chapter': 1, 'cell': 96, 'anchor': [48, 77],
+        # the dog template's idle, running and bark clips (its v3 bite turned the wolf round, so the game
+        # makes the bite and the pounce from these)
+        'anims': [('idle', 120), ('run', 90), ('howl', 110)],
+        'stray': lambda r, g, b: g > r + 30 and g > 90,          # cyan or green on a violet-black wolf
+    },
+}
+
+
+def _clean(im, stray):
+    px = im.load()
+    w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if not a or not stray(r, g, b):
+                continue
+            near = [px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                    if (dx or dy) and 0 <= x + dx < w and 0 <= y + dy < h]
+            near = [c for c in near if c[3] and not stray(*c[:3])]
+            px[x, y] = Counter(near).most_common(1)[0][0] if near else (0, 0, 0, 0)
+    return im
+
+
+def build():
+    catalogue = {}
+    for boss, spec in BOSSES.items():
+        c = spec['cell']
+        strips = {(a, d): _clean(Image.open(os.path.join(SRC, boss, a, f'{d}.png')).convert('RGBA'), spec['stray'])
+                  for a, _ in spec['anims'] for d in BOSS_DIRS}
+        cols = max(s.width // c for s in strips.values())
+        sheet = Image.new('RGBA', (cols * c, c * len(BOSS_DIRS) * len(spec['anims'])), (0, 0, 0, 0))
+        anims, row = {}, 0
+        for a, ms in spec['anims']:
+            n = strips[(a, BOSS_DIRS[0])].width // c
+            anims[a] = [row, n, ms]
+            for d in BOSS_DIRS:
+                sheet.paste(strips[(a, d)], (0, row * c))
+                row += 1
+        sheet.save(out('sprites', 'enemies', f'{boss}.png'))
+        catalogue[boss] = {'name': spec['name'], 'chapter': spec['chapter'], 'sheet': f'enemies/{boss}.png',
+                           'cell': c, 'anchor': spec['anchor'], 'dirs': BOSS_DIRS, 'anims': anims}
+        frame = lambda a, d, i: strips[(a, d)].crop(((i % (strips[(a, d)].width // c)) * c, 0, (i % (strips[(a, d)].width // c)) * c + c, c))
+        grid = [[(lambda i, a=a, d=d: frame(a, d, i)) for a, _ in spec['anims']] for d in BOSS_DIRS]
+        gif(out('previews', 'enemies', f'{boss}.gif'), grid, 24, scale=1, ms=110, size=(c, c))
+    with open(out('sprites', 'enemies', 'bosses.json'), 'w') as fh:
+        json.dump(catalogue, fh, indent=1)
+    art_assets.page_data()

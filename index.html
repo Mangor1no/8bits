@@ -140,14 +140,14 @@
       <label>Class <select id="cbClass"></select></label>
       <label>Weapon <select id="cbWeapon"></select></label>
       <label>Hit feel <select id="cbFeel"><option value="new">v0.2: tiers (new)</option><option value="old">v0.1: flat (old)</option></select></label>
-      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option></select></label>
+      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="gloomhound">boss: Gloomhound Alpha</option></select></label>
       <label><input type="checkbox" id="cbSwings" checked> foes swing</label>
       <label><input type="checkbox" id="cbFast" checked> short cooldowns</label>
     </div>
     <div class="combat"><div class="stage"><div class="cap"><span>arena</span><span id="cbInfo"></span></div><canvas id="cbCanvas" style="touch-action:none"></canvas></div>
       <div class="side"><div class="cap">hits</div><div id="cbLog"></div>
         <div class="cap" style="margin-top:12px">Arts</div><div id="cbArts"></div></div></div>
-    <div class="note">Hit-stop, shake, flashes and knockback follow the tiers in <code>arts.json</code> &rarr; <code>hit_tiers</code>. The two pillars (broken columns on the temple ground) and the arena edge are walls (Crash, pins, bounces). The first foe is a big one (the armoured orc): it can't be thrown or yanked. Foes: orcs or training dummies. The temple arena, the orcs and the bomb and venom bursts come from CraftPix packs (<code>build.py craftpix</code>).</div>
+    <div class="note">Hit-stop, shake, flashes and knockback follow the tiers in <code>arts.json</code> &rarr; <code>hit_tiers</code>. The two pillars (broken columns on the temple ground) and the arena edge are walls (Crash, pins, bounces). The first foe is a big one (the armoured orc): it can't be thrown or yanked. Foes: orcs, training dummies, or a boss: <b>Gloomhound Alpha</b> (Ch 1) Bites (a red cone), Pounces (a red line) and at half HP Howls (a red ring) and speeds up; it shrugs off stuns after 0.4 s, and beaten it is cleansed back into Biscuit (PixelLab, <code>build.py bosses</code>). The temple arena, the orcs and the bomb and venom bursts come from CraftPix packs (<code>build.py craftpix</code>).</div>
   </section>
 
   <section class="tab" id="tab-gallery">
@@ -540,7 +540,7 @@ function cbReset() {
     dark: null, moon: null, move: [0, 0],
     hero: { x: 120, y: 262, aim: -90, face: 'up', seq: null, t0: 0, busyUntil: 0, rootUntil: 0, slide: null, hidden: null,
       hurtAt: -1e9, inv: 0, mode: null, modeUntil: 0, ride: null, moving: false, spinDir: 0 },
-    enemies: [0, 1, 2, 3, 4].map(cbEnemy),
+    enemies: BOSSES[cbFoe()] ? [cbBoss(cbFoe())] : [0, 1, 2, 3, 4].map(cbEnemy),
     combo: 0, comboUntil: -1, gauge: 0, steps: M.step.charges, counter: false, down: null, charging: null, fullShown: false,
     queued: false, cds: {}, recast: {}, events: [], anims: [], shots: [], nums: [], objs: [], ghosts: [], spirits: [],
     redFox: null, foxFreeUntil: 0, lastStep: -1e9, lastMine: null, mines: [], turrets: [], botNext: 0, botArt: 0, botArtAt: 1500,
@@ -549,7 +549,7 @@ function cbReset() {
 
 // ---- small helpers
 const alive = () => cb.enemies.filter(e => !e.dead);
-const body = e => [e.x, e.y - 14 - (e.lift ? cbLiftH(e) : 0)];
+const body = e => [e.x, e.y - (e.boss ? 24 : 14) - (e.lift ? cbLiftH(e) : 0)];
 function cbLiftH(e) { const k = (cb.g - e.lift.g0) / e.lift.ms; return k >= 1 ? 0 : Math.round(e.lift.h * 4 * k * (1 - k)); }
 function cbNearest(from, range, not) {
   let best = null, bd = 1e9;
@@ -713,7 +713,11 @@ function cbHit(e, h) {
 }
 function cbKill(e, h) {
   e.dead = true; e.diedAt = cb.g; e.swing = null; e.carried = null;
-  cbLog(`  ✕ ${e.big ? 'big ' : ''}${cbFoe() === 'orc' ? 'orc' : 'dummy'} down`);
+  if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
+    const B = BOSSES[e.boss]; e.act = null;
+    cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5); cb.slowUntil = cb.real + 700;
+    cbLog(`  ✦ ${B.name} is cleansed: under the smoke, ${B.cleansed.who}`);
+  } else cbLog(`  ✕ ${e.big ? 'big ' : ''}${cbFoe() === 'orc' ? 'orc' : 'dummy'} down`);
   cb.killsSince = (cb.killsSince || 0) + 1;
   if (cb.redFox && cb.g < cb.redFox.until) { cb.redFox.until += 1000; if (cb.redFox.fx) cb.redFox.fx.until = cb.redFox.until; }
   if (e.venom > 0) {                                 // Venom Bloom contagion
@@ -758,7 +762,7 @@ function cbShotStep(s, dt) {
     for (const e of alive()) {
       if (s.hits.has(e) || s.carry && s.carry.includes(e)) continue;
       const [bx, by] = body(e);
-      if (Math.hypot(bx - s.x, by - s.y) < (s.radius || 11)) {
+      if (Math.hypot(bx - s.x, by - s.y) < (s.radius || 11) + (e.r || 0)) {
         s.hits.add(e);
         if (s.onHit) s.onHit(e, s, s.idx++);
         if (s.pierce === false || (typeof s.pierce === 'number' && s.idx > s.pierce)) { s.done = true; break; }
@@ -803,7 +807,7 @@ function cbDo(m, opt = {}) {
     let n = 0;
     for (const e of alive()) {
       const d = dist(h, e);
-      if (d <= reach && (arc >= 360 || Math.abs(angDiff(angTo(h, e), h.aim)) <= arc / 2 + 10)) {
+      if (d <= reach + (e.r || 0) && (arc >= 360 || Math.abs(angDiff(angTo(h, e), h.aim)) <= arc / 2 + 10)) {
         cbImpact(m.impact_on_target, e.x, e.y - 14);
         cbHit(e, { ...base, src: [h.x, h.y], gauge: base.gauge && n === 0 }); n++;
       }
@@ -1693,10 +1697,11 @@ function cbTitanHop() {
 function cbBot() {
   const h = cb.hero, M = cbMoves(), melee = cbMelee();
   const threat = cb.enemies.find(e => e.swing && !e.swing.bell && e.swing.hit - cb.g < 120 && e.swing.hit - cb.g > 30 && Math.hypot(e.swing.x - h.x, e.swing.y - h.y) < 18);
-  if (threat && cb.steps > 0 && cb.g - cb.lastStep > 400) { cb.move = [0, 0]; cbStep(); return; }
+  const bossHit = cb.enemies.find(e => e.boss && e.act && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && cbBossIn(e, e.act, h.x, h.y));
+  if ((threat || bossHit) && cb.steps > 0 && cb.g - cb.lastStep > 400) { cb.move = [0, 0]; cbStep(); return; }
   const e = cbNearest(h, 999);
   if (!e) { cb.move = [0, 0]; return; }
-  const want = h.mode === 'titan' ? 20 : melee ? 18 : 72, d = dist(h, e), [ux, uy] = uv(angTo(h, e));
+  const want = (h.mode === 'titan' ? 20 : melee ? 18 : 72) + (e.r || 0), d = dist(h, e), [ux, uy] = uv(angTo(h, e));
   const strafe = Math.sin(cb.g / 900) * 0.6;
   cb.move = d > want + 8 ? [ux - uy * strafe * 0.4, uy + ux * strafe * 0.4] : d < want - 16 ? [-ux + -uy * strafe, -uy + ux * strafe] : [-uy * strafe * 0.5, ux * strafe * 0.5];
   if (cb.g >= cb.botArtAt && !h.mode) {             // the four Arts in turn, skipping any still cooling down
@@ -1704,7 +1709,7 @@ function cbBot() {
     if (!ready) cb.botArt++;
     else if (d < T(5) || !melee) { cb.botArt++; cb.botArtAt = cb.g + 2600; cbArt(i); return; }
   }
-  if (d <= (melee ? 34 : T(7)) && cb.g >= cb.botNext) {
+  if (d <= (melee ? 34 : T(7)) + (e.r || 0) && cb.g >= cb.botNext) {
     cb.botNext = cb.g + 230;
     if (++cb.botCharge % 7 === 0) { cbDown(); cbAt(cb.g + 640, cbUp); cb.botNext = cb.g + 900; }
     else if (!cb.down) cbTap();
@@ -1770,11 +1775,21 @@ function cbFrame(dt) {
       continue;
     }
     if (e.venom > 0 && cb.g - e.lastVenomTick >= 500) { e.lastVenomTick = cb.g; e.hp -= e.venom * 8; cb.nums.push({ v: e.venom * 8, x: e.x + 6, y: e.y - 36, g0: cb.g, el: 'venom', big: false }); if (e.hp <= 0) cbKill(e, {}); continue; }
+    if (e.boss) {                                    // a boss shrugs off control: held 0.4 s at most, then 2.5 s when nothing holds it
+      e.lift = null;
+      const held = Math.max(e.frozenUntil, e.stunUntil, e.pinnedUntil, e.statueUntil);
+      if (held > cb.g && !e.ccEnd && cb.g >= (e.ccImmuneUntil || 0)) { e.ccEnd = cb.g + 400; e.ccImmuneUntil = e.ccEnd + 2500; }
+      if (held > cb.g && (!e.ccEnd || cb.g >= e.ccEnd)) e.frozenUntil = e.stunUntil = e.pinnedUntil = e.statueUntil = 0;
+      if (e.ccEnd && cb.g >= e.ccEnd) e.ccEnd = null;
+    }
     if (cb.g < e.frozenUntil || cb.g < e.stunUntil || cb.g < e.pinnedUntil || cb.g < e.statueUntil || e.lift) {
       if (e.lift && cb.g - e.lift.g0 > e.lift.ms) e.lift = null;
       if (e.swing) e.swing.hit += step;
+      if (e.act) { e.act.g0 += step; e.act.hit += step; e.act.end += step; }   // a held boss holds its attack too
       continue;
     }
+    if (e.boss) { cbBossStep(e, step); continue; }
+    if (cbEnv) continue;                             // the Arts showcase's foes stand where they were put
     if (e.swing) { if (cb.g >= e.swing.hit) cbSwingLands(e); continue; }
     const target = e.tauntTo && cb.g < e.tauntUntil && !(e.tauntTo.done || e.tauntTo.until <= cb.g) ? e.tauntTo : h;
     const d = dist(e, target);
@@ -1861,7 +1876,221 @@ function drawOrc(ctx, e, t) {
   const [row, n] = ORC.anims[anim], d = ORC.dirs.indexOf(dirOf(deg)), c = ORC.cell;
   blit(ctx, e.big ? 'enemies/orc-big.png' : 'enemies/orc.png', (f % n) * c, (row * 4 + d) * c, c, c, 0, 0);
 }
+// ---- bosses. Gloomhound Alpha (Ch 1): the smoke wolf that was Biscuit, the Hendersons' old sheepdog. Its sheet and frames
+// come from bosses.json (PixelLab idle, run and howl, packed by build.py bosses); the bite, the pounce and its flinch are
+// those frames moved by the game: pulled back, lunged on the run's stride, thrown in an arc.
+// Its pattern: it runs Lio down and Bites (a red cone), Pounces along a red line, and at half HP Howls (a red ring) and
+// goes faster, Pouncing twice. Everything it does is telegraphed and can be walked or Stepped out of. Beaten, it is cleansed.
+const BOSS_FIGHT = {
+  gloomhound: { r: 14, hp: 16000, speed: [34, 44],
+    bite: { reach: 46, half: 42, tele: [620, 460], dmg: 45 },
+    pounce: { len: T(6), w: 13, tele: [900, 640], leap: 300, dmg: 70, every: [4200, 3000] },
+    howl: { r: 64, tele: 1000, dmg: 30, every: 9000 },
+    cleansed: { sheet: 'npc/wickhaven/biscuit.png', who: "Biscuit, the Hendersons' old sheepdog" } },
+};
+let BOSSES = {};                                     // bosses.json and BOSS_FIGHT together (main)
+const cbBossDeg = (B, deg) => B.dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+function cbBoss(kind) {
+  const B = BOSSES[kind], e = cbEnemy(0);
+  return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
+    act: null, nextMove: 1400, nextPounce: 2600, nextHowl: 0, moving: false, hurtShownAt: -1e9 });
+}
+// is (x, y) inside what this attack will hit?
+function cbBossIn(e, a, x, y) {
+  if (a.kind === 'bite') {
+    const d = Math.hypot(x - a.x, y - a.y);
+    return d <= a.reach && Math.abs(angDiff(Math.atan2(y - a.y, x - a.x) * 180 / Math.PI, a.ang)) <= a.half;
+  }
+  if (a.kind === 'pounce') {                         // near the segment it leaps along
+    const [ux, uy] = uv(a.ang), px = x - a.x, py = y - a.y, k = Math.max(0, Math.min(a.len + a.w, px * ux + py * uy));   // and where it lands
+    return Math.hypot(px - ux * k, py - uy * k) <= a.w;
+  }
+  return Math.hypot((x - a.x) / a.r, (y - a.y) / (a.r * 0.62)) <= 1;      // the howl's ring, flattened like the ground
+}
+// it strikes: Lio is hit unless he stepped (or is stepping) out of it
+function cbBossStrikes(e, a, what, dmg) {
+  const h = cb.hero, S = cbMoves().step, since = cb.g - cb.lastStep;
+  const inside = cbBossIn(e, a, h.x, h.y), from = since <= S.untouchable_ms && cb.stepFrom && cbBossIn(e, a, cb.stepFrom.x, cb.stepFrom.y);
+  if (!inside && !from) return;
+  if (since <= S.untouchable_ms) {
+    if (since <= S.perfect_window_ms) cbPerfect(e, { x: h.x, y: h.y }); else cbLog(`${S.name.padEnd(15)}  dodged ${what}`);
+    return;
+  }
+  if (cb.g < h.inv) { cbLog(`${what.padEnd(15)}  missed (untouchable)`); return; }
+  h.hurtAt = cb.g;
+  cb.nums.push({ v: dmg, x: h.x, y: h.y - 34, g0: cb.g, el: 'hurt', big: true });
+  cb.shake = { from: cb.real, ms: 160, amp: 3 };
+  cbLog(`${what.padEnd(15)}  hit Lio for ${dmg}`);
+}
+function cbBossStart(e, kind) {
+  const B = BOSSES[e.boss], h = cb.hero, p = e.phase - 1, ang = angTo(e, h);
+  e.aim = ang; e.moving = false;
+  if (kind === 'bite') {
+    const t = B.bite.tele[p];
+    e.act = { kind, g0: cb.g, hit: cb.g + t, end: cb.g + t + 420, ang, x: e.x, y: e.y - 6, reach: B.bite.reach, half: B.bite.half };
+  } else if (kind === 'pounce') {
+    const t = B.pounce.tele[p], len = Math.max(24, Math.min(B.pounce.len, dist(e, h) - 16));   // it lands at his feet, not on him
+    e.act = { kind, g0: cb.g, hit: cb.g + t, end: cb.g + t + B.pounce.leap + 520, ang, x: e.x, y: e.y, len, w: B.pounce.w,
+      again: e.phase === 2 && !e.act?.again };
+    e.nextPounce = cb.g + B.pounce.every[p];
+  } else {
+    e.act = { kind, g0: cb.g, hit: cb.g + B.howl.tele, end: cb.g + B.howl.tele + 500, x: e.x, y: e.y, r: B.howl.r };
+    e.nextHowl = cb.g + B.howl.every;
+  }
+}
+function cbBossStep(e, step) {
+  const B = BOSSES[e.boss], h = cb.hero, a = e.act;
+  e.shownHp += (e.hp - e.shownHp) * Math.min(1, step / 260);
+  if (a) {
+    if (a.kind === 'pounce' && cb.g >= a.hit) {      // the leap: a fixed arc along its line
+      const k = Math.min(1, (cb.g - a.hit) / B.pounce.leap), [ux, uy] = uv(a.ang);
+      const nx = a.x + ux * a.len * k, ny = a.y + uy * a.len * k;
+      if (!blocked(nx, ny, 6)) { e.x = nx; e.y = ny; }
+      if (!a.struck && k >= 0.35) { a.struck = true; cbBossStrikes(e, a, 'Pounce', B.pounce.dmg); }
+      if (k >= 1 && !a.landed) { a.landed = true; cbImpact('smash-hit', e.x, e.y - 8); cb.shake = { from: cb.real, ms: 180, amp: 3 }; }
+    } else if (!a.struck && cb.g >= a.hit) {
+      a.struck = true;
+      if (a.kind === 'bite') { cbImpact('slash-hit', a.x + uv(a.ang)[0] * 28, a.y + uv(a.ang)[1] * 28 - 6); cbBossStrikes(e, a, 'Bite', B.bite.dmg); }
+      else { cbImpact('shadow-hit', e.x, e.y - 20); cb.shake = { from: cb.real, ms: 300, amp: 4 }; cb.dark = { from: cb.g, until: cb.g + 300 };
+        cbBossStrikes(e, a, 'Howl', B.howl.dmg); }
+    }
+    if (a.kind !== 'pounce' || cb.g < a.hit) e.aim = a.ang;
+    if (cb.g >= a.end) {
+      e.act = null; e.nextMove = cb.g + (e.phase === 2 ? 350 : 650);
+      if (a.again) { cbBossStart(e, 'pounce'); e.act.again = false; }
+    }
+    return;
+  }
+  if (e.phase === 1 && e.hp <= e.max / 2) {          // half HP: it howls and the smoke thickens
+    e.phase = 2; cbLog(`${B.name}: HOWLS · the smoke thickens (faster, double Pounce)`);
+    cbBossStart(e, 'howl'); return;
+  }
+  const d = dist(e, h), ang = angTo(e, h);
+  e.aim = ang;
+  if (cb.g >= e.nextMove && $('cbSwings').checked) {
+    if (d < B.bite.reach - 6) { cbBossStart(e, 'bite'); return; }
+    if (e.phase === 2 && cb.g >= e.nextHowl && d < B.howl.r) { cbBossStart(e, 'howl'); return; }
+    if (d > 50 && d < T(9) && cb.g >= e.nextPounce) { cbBossStart(e, 'pounce'); return; }
+  }
+  e.moving = d > B.bite.reach - 14;
+  if (d < 24) {                                      // too close to bite: it gives itself room
+    const v = B.speed[0] / 1000 * step, [ux, uy] = uv(ang);
+    cbClampMove(e, e.x - ux * v, e.y - uy * v, (x, y) => blocked(x, y, 8));
+  } else if (e.moving) {
+    const v = B.speed[e.phase - 1] / 1000 * (cb.g < e.slowUntil ? 0.5 : 1) * step, [ux, uy] = uv(ang);
+    cbClampMove(e, e.x + ux * v, e.y + uy * v, (x, y) => blocked(x, y, 8));
+  }
+}
+// its telegraphs on the ground: red, filling in as the attack comes
+function cbBossTelegraph(ctx, e) {
+  const a = e.act; if (!a || e.dead || cb.g >= a.hit) return;
+  const f = Math.max(0, Math.min(1, (cb.g - a.g0) / (a.hit - a.g0)));
+  ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.3)'; ctx.lineWidth = 1;
+  if (a.kind === 'bite') {
+    const r0 = a.half * Math.PI / 180, c = a.ang * Math.PI / 180;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach, c - r0, c + r0); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach * f, c - r0, c + r0); ctx.closePath(); ctx.fill();
+  } else if (a.kind === 'pounce') {
+    ctx.translate(a.x, a.y); ctx.rotate(a.ang * Math.PI / 180);
+    ctx.strokeRect(0, -a.w + 0.5, a.len + a.w, a.w * 2); ctx.fillRect(0, -a.w, (a.len + a.w) * f, a.w * 2);
+  } else {
+    ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r, a.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r * f, a.r * 0.62 * f, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+let cbBossOff = null;
+function cbDrawBoss(ctx, e) {
+  const B = BOSSES[e.boss], g = cb.g, a = e.act, c = B.cell;
+  if (!cbBossOff) { cbBossOff = document.createElement('canvas'); cbBossOff.width = cbBossOff.height = c; }
+  if (e.dead) { cbDrawCleanse(ctx, e); return; }
+  const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
+  const hurtAt = e.hits.length ? e.hits[e.hits.length - 1] : -1e9;
+  if (!a && hurtAt > e.hurtShownAt + 600) e.hurtShownAt = hurtAt;      // a flinch now and then, not on every hit
+  let anim = 'idle', f = Math.floor(t / B.anims.idle[2]), lift = 0, push = 0;      // push: along its aim, + forward
+  if (a && a.kind === 'bite') {                      // pulls back as the cone fills, lunges and snaps, settles
+    if (t < a.hit) push = -4 * Math.min(1, (t - a.g0) / (a.hit - a.g0));
+    else { const k = (t - a.hit) / 70; push = k < 1 ? -4 + 14 * k : Math.max(0, 10 - (k - 1) * 3); anim = 'run'; f = k < 3 ? 3 : 0; }
+  } else if (a && a.kind === 'pounce') {             // crouches back, then flies the line on the run's stride
+    if (t < a.hit) push = -5 * Math.min(1, (t - a.g0) / Math.min(300, a.hit - a.g0));
+    else { const k = Math.min(1, (t - a.hit) / B.pounce.leap); anim = 'run'; f = Math.floor((t - a.hit) / 45); lift = Math.round(18 * 4 * k * (1 - k)); }
+  } else if (a && a.kind === 'howl') { anim = 'howl'; f = Math.floor((t - a.g0) / B.anims.howl[2]); }
+  else if (t - e.hurtShownAt < 180) push = -3 * (1 - (t - e.hurtShownAt) / 180);   // a flinch
+  else if (e.moving) { anim = 'run'; f = Math.floor(t / B.anims.run[2]); }
+  const [pux, puy] = uv(e.aim), ox = Math.round(pux * push), oy = Math.round(puy * push);
+  const [row0, n] = B.anims[anim], d = B.dirs.indexOf(cbBossDeg(B, e.aim));
+  const oc = cbBossOff.getContext('2d');
+  oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
+  blit(oc, B.sheet, (f % n) * c, (row0 + d) * c, c, c, 0, 0);
+  const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6]
+    : g < e.soakUntil ? ['#5fd0c0', 0.28] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
+    : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
+  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
+  ctx.fillStyle = 'rgba(12,21,41,0.35)';            // its shadow stays on the ground when it leaps
+  ctx.beginPath(); ctx.ellipse(Math.round(e.x), Math.round(e.y) + 1, 20 - lift / 3, 5 - lift / 12, 0, 0, Math.PI * 2); ctx.fill();
+  if (e.phase === 2) {                               // the thicker smoke: wisps curling up off it
+    for (let i = 0; i < 10; i++) {
+      const s = (g / 1100 + i / 10) % 1, x = e.x + Math.sin(i * 2.3 + g / 400) * (14 + i % 3 * 4) * (1 - s * 0.4), y = e.y - 10 - lift - s * 46;
+      ctx.fillStyle = `rgba(${i % 3 ? '74,56,102' : '42,31,61'},${(0.75 * (1 - s)).toFixed(2)})`; ctx.fillRect(Math.round(x), Math.round(y), i % 4 ? 2 : 3, i % 4 ? 2 : 3);
+    }
+  }
+  ctx.drawImage(cbBossOff, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay - lift) + oy);
+  if (e.phase === 2 || (a && a.kind === 'howl')) {   // its ember eyes burn brighter
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + 0.2 * Math.sin(g / 90);
+    ctx.drawImage(cbBossOff, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay - lift) + oy); ctx.restore();
+  }
+}
+// beaten: the smoke burns off from the outside in with gold sparks, a flash, and the creature it was is left sitting there
+function cbDrawCleanse(ctx, e) {
+  const B = BOSSES[e.boss], C = B.cleansed, k = cb.g - e.diedAt, c = B.cell;
+  const x = Math.round(e.x), y = Math.round(e.y), d = B.dirs.indexOf(cbBossDeg(B, e.aim));
+  if (k < 1300) {
+    const oc = cbBossOff.getContext('2d'), q = Math.min(1, k / 1100);
+    oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
+    blit(oc, B.sheet, 0, (B.anims.idle[0] + d) * c, c, c, 0, 0);
+    oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = 0.25 + 0.75 * q; oc.fillStyle = q > 0.7 ? '#fff6d8' : '#ffd45a'; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1;
+    ctx.globalAlpha = k < 1000 ? 1 : 1 - (k - 1000) / 300;
+    ctx.drawImage(cbBossOff, x - B.ax + (k < 900 ? Math.round(Math.sin(k / 30)) : 0), y - B.ay);
+    ctx.globalAlpha = 1;
+  }
+  if (k < 1600) {                                    // sparks rising, smoke flying off
+    for (let i = 0; i < 26; i++) {
+      const s = ((k / 900) + hash01(i) * 0.6) % 1, a = hash01(i + 40) * Math.PI * 2, r = 6 + s * 30;
+      const gold = i % 3 !== 0;
+      ctx.fillStyle = gold ? `rgba(255,${200 + (i % 3) * 20},90,${(1 - s).toFixed(2)})` : `rgba(74,56,102,${(0.8 * (1 - s)).toFixed(2)})`;
+      ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y - 22 + Math.sin(a) * r * 0.6 - (gold ? s * 26 : 0)), gold && i % 5 ? 1 : 2, gold && i % 5 ? 1 : 2);
+    }
+  }
+  if (k >= 1000 && k < 1400) {                       // the flash
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - (k - 1000) / 400; ctx.fillStyle = '#fff6d8';
+    ctx.beginPath(); ctx.ellipse(x, y - 18, 30, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  if (k >= 1100) {                                   // Biscuit, idle, facing Lio
+    ctx.globalAlpha = Math.min(1, (k - 1100) / 300);
+    const row = ['down', 'left', 'right', 'up'].indexOf(dirOf(angTo(e, cb.hero)));
+    blit(ctx, C.sheet, (Math.floor(k / 140) % 8) * W, row * H, W, H, x - AX, y - AY);
+    ctx.globalAlpha = 1;
+  }
+}
+// the boss bar along the bottom of the field: its name, its HP (a pale trail where it was), a notch at half
+function cbBossBar(ctx) {
+  const e = cb.enemies.find(o => o.boss); if (!e) return;
+  const B = BOSSES[e.boss], w = 150, x = Math.round((CB.W - w) / 2), y = CB.H - 12;
+  const gone = e.dead ? Math.max(0, 1 - (cb.g - e.diedAt) / 1500) : 1; if (!gone) return;
+  ctx.globalAlpha = gone;
+  ctx.font = 'bold 7px ui-monospace, monospace'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#0c1529'; ctx.fillText(B.name.toUpperCase(), CB.W / 2 + 1, y - 3);
+  ctx.fillStyle = e.phase === 2 ? '#ff8a3d' : '#e8e0f0'; ctx.fillText(B.name.toUpperCase(), CB.W / 2, y - 4);
+  ctx.textAlign = 'start';
+  ctx.fillStyle = '#0c1529'; ctx.fillRect(x - 1, y - 1, w + 2, 6);
+  ctx.fillStyle = '#e8e0f0'; ctx.fillRect(x, y, Math.max(0, Math.round(w * e.shownHp / e.max)), 4);
+  ctx.fillStyle = '#c0302a'; ctx.fillRect(x, y, Math.max(0, Math.round(w * e.hp / e.max)), 4);
+  ctx.fillStyle = '#e8564a'; ctx.fillRect(x, y, Math.max(0, Math.round(w * e.hp / e.max)), 1);
+  ctx.fillStyle = '#0c1529'; ctx.fillRect(x + w / 2, y - 1, 1, 6);
+  ctx.globalAlpha = 1;
+}
 function cbDrawDummy(ctx, e) {
+  if (e.boss) { cbDrawBoss(ctx, e); return; }
   const g = cb.g, orc = cbFoe() === 'orc';
   if (orc && !cbFoeOff) { cbFoeOff = document.createElement('canvas'); cbFoeOff.width = cbFoeOff.height = ORC.cell; }
   const off = orc ? cbFoeOff : cbOff, oc = off.getContext('2d'), [ax, ay] = orc ? [ORC.ax, ORC.ay] : [AX, AY];
@@ -1973,6 +2202,7 @@ function cbDraw() {
     ctx.beginPath(); ctx.ellipse(Math.round(s.x) + 0.5, Math.round(s.y) + 0.5, 14, 6, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(Math.round(s.x), Math.round(s.y), 14 * f, 6 * f, 0, 0, Math.PI * 2); ctx.fill();
   }
+  for (const e of cb.enemies) if (e.boss) cbBossTelegraph(ctx, e);
   // everything standing, back to front
   const list = [];
   for (const p of PILLARS) list.push({ y: p[1], draw: c => cbPillar(c, p) });
@@ -2054,9 +2284,10 @@ function cbDraw() {
     if (left) { ctx.fillStyle = '#5a6478'; ctx.fillRect(x + 1, y + 1 + Math.round(12 * (1 - left / full)), 12, Math.round(12 * left / full)); }
     ctx.font = 'bold 7px ui-monospace, monospace'; ctx.fillStyle = '#0c1529'; ctx.fillText(['I', 'II', 'III', 'A'][i], x + (i === 2 ? 2 : i === 1 ? 4 : 5), y + 10);
   });
+  cbBossBar(ctx);
   ctx.restore();
-  const sts = cb.enemies.filter(e => !e.dead).length;
-  if (!cbEnv) $('cbInfo').textContent = `combo ${cb.combo + 1}/3 · ${M.gauge.name} ${cb.gauge}/3 · Step ${cb.steps}/${M.step.charges}${cb.counter ? ' · COUNTER' : ''}${h.mode ? ' · ' + h.mode : ''} · ${sts} ${cbFoe() === 'orc' ? 'orcs' : 'dummies'}`;
+  const sts = cb.enemies.filter(e => !e.dead).length, boss = BOSSES[cbFoe()];
+  if (!cbEnv) $('cbInfo').textContent = `combo ${cb.combo + 1}/3 · ${M.gauge.name} ${cb.gauge}/3 · Step ${cb.steps}/${M.step.charges}${cb.counter ? ' · COUNTER' : ''}${h.mode ? ' · ' + h.mode : ''} · ${boss ? `${boss.name}${sts ? '' : ' cleansed'}` : `${sts} ${cbFoe() === 'orc' ? 'orcs' : 'dummies'}`}`;
 }
 function cbHelp() {
   const M = cbMoves(), C = M.combo, S = M.step, A = M.arts;
@@ -2297,6 +2528,8 @@ async function main() {
   if (!D) throw new Error('art/previews/page-data.js is missing: rebuild the art (python3 build.py arts)');
   [ARTS, PROJ, SPAWN] = [D.arts, D.projectiles, D.spawns];
   VFX = D.vfx ? D.vfx.effects : {};
+  for (const [k, b] of Object.entries(D.bosses || {})) if (BOSS_FIGHT[k]) BOSSES[k] = { ...b, ...BOSS_FIGHT[k], ax: b.anchor[0], ay: b.anchor[1] };
+  if (!Object.keys(BOSSES).length) $('cbFoe').querySelector('[value=gloomhound]').remove();
   fillSelect($('hair'), [['Hair', [...HAIRS.map(h => [h, h]), ['none', 'bald']]]], 'short');
   fillSelect($('rank'), [['Rank', RANKS.map(r => [r, r])]], 'Torch');
   fillSelect($('weapon'), CLASSES.map(([l, , ws]) => [l, ws.map(w => [w, pretty(w)])]), 'broadsword');
@@ -2320,6 +2553,7 @@ async function main() {
     $('cbClass').value = saved.controls.cbClass; cbClassChanged();
   }
   restore('cbWeapon');
+  $('cbFoe').onchange = () => { cbReset(); cbLog(`—— ${BOSSES[cbFoe()] ? BOSSES[cbFoe()].name : cbFoe() === 'orc' ? 'orcs' : 'dummies'} ——`); };
   // events that change a control, the action or the Art all end in a save; so do scrolling and leaving
   document.addEventListener('change', save); document.addEventListener('input', save);
   document.addEventListener('click', () => setTimeout(save));

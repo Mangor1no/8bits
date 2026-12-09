@@ -1,0 +1,39 @@
+{
+ "gloomhound": {
+  "name": "Gloomhound Alpha",
+  "chapter": 1,
+  "sheet": "enemies/gloomhound.png",
+  "cell": 96,
+  "anchor": [
+   48,
+   77
+  ],
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    8,
+    120
+   ],
+   "run": [
+    8,
+    6,
+    90
+   ],
+   "howl": [
+    16,
+    6,
+    110
+   ]
+  }
+ }
+}

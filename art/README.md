@@ -17,7 +17,7 @@ From `art/src` (needs Pillow):
 
 ```
 python3 build.py                 # everything, a few minutes
-python3 build.py hero weapons    # only some parts: hero, weapons, fx, props, cast, arts, vfx, craftpix
+python3 build.py hero weapons    # only some parts: hero, weapons, fx, props, cast, arts, vfx, craftpix, bosses
 ```
 
 Everything in `sprites/` and `previews/` comes out of the build, apart from one hand-kept file,
@@ -44,6 +44,16 @@ and unzip each into the git-ignored `vendor/craftpix/<pack>/` (`ruined-temple/`,
 then bakes only finished game art from them: `sprites/arena/`, `sprites/enemies/` and `sprites/fx/craftpix/`
 ([src/builders/craftpix_assets.py](src/builders/craftpix_assets.py)). Without the packs that part is skipped and the
 committed sheets stay as they are.
+
+## Bosses
+
+Each boss (`docs/characters/villains-and-bosses.md` §4) is a PixelLab character: its frames are kept as one strip per
+animation and direction in `src/pixellab/bosses/<boss>/<animation>/<direction>.png` (8 directions, the template clips
+that hold their shape). `python3 build.py bosses` ([src/builders/boss_assets.py](src/builders/boss_assets.py)) cleans
+stray pixels and packs `sprites/enemies/<boss>.png` and `sprites/enemies/bosses.json` (cell, feet anchor, directions,
+`{animation: [first row, frames, ms]}`), plus `previews/enemies/<boss>.gif`. The game makes the attacks the templates
+don't have (a bite, a pounce, a flinch) by moving those frames, rather than ship v3 clips that turn the creature round.
+So far: **Gloomhound Alpha** (Ch 1; idle, run, howl).
 
 ## PixelLab pieces
 
