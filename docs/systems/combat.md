@@ -216,6 +216,13 @@ Every shadow has one **archetype**. The region's look ([`villains-and-bosses.md`
 - **Fair crowds:** at most **3 enemies attack at once**; the others circle at a short distance and step in when one is done. Shooters and casters count too.
 - **Everything dangerous is telegraphed** and can be walked out of. Damage that can't be avoided is small.
 - **Bosses** mix archetype attacks with their own pattern and get a phase change at 50% HP ([`villains-and-bosses.md`](../characters/villains-and-bosses.md#4-boss-roster-27-chapters)).
+- **Playable now** (preview page, **Combat** tab: Foes *shadows: Whispering Woods* and *shadows: Mossback Hills*; the
+  **Foes** tab shows each one alone with its moves and how to beat it): Rusher **gloom-wolf** (the eyes flare 0.4 s,
+  a lunge and bite), Swarm **shadow crow** (flies over the columns, circles, dives for a peck), Brute **thorn boar**
+  (red circle 0.9 s, slam), Shooter **murk slime** (keeps 4-5.5 tiles, the bolt glows 0.5 s, a slow shadow bolt),
+  Caster **cinder slime** (sinks, a red circle under Lio 1.0 s, bursts up out of it, then crawls away) and the
+  **Elite** gloom-wolf (violet aura, 2.5x HP, a charge along a red line 1.0 s). The three nearest may attack; the
+  rest circle at about 3.5 tiles. Art: CraftPix freebies recoloured (`art/README.md`). Numbers are first guesses.
 - **Ailments show on the enemy:** Chill frost on the feet, Burn embers, Soak drips, Static violet crackle (flashing when Charged), Rend red ticks, Venom green bubbles, Dazzle a gold halo, Mark a silver star, Taunt a red ring that points at Lio ([`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)).
 
 ---
@@ -252,7 +259,7 @@ What real-time combat needs on top of what is already drawn ([`art/README.md`](.
 | **Ailments and reactions** | — | Small loops on the enemy for Chill, Freeze, Burn, Soak, Rend, Venom, Dazzle, Mark, Taunt; bursts for Crack, Floe, Steam, Hunt, Prism, Blight; Burning ground (Bellows Bomb); a heal pop (green crosses) on Lio |
 | **Telegraphs** | — | Red ground circle, line and cone (filling up as the attack comes) |
 | **Nests** | — | Sleeping pool with wisps, the trigger ring, the boiling wake-up, shadows rising out of it, the leash dots, sinking back, the cleansing |
-| **Monsters** | — | Per archetype and region: idle, move, wind-up, attack, hurt, death (dissolving into wisps) and spawn (rising from the pool), 4 directions |
+| **Monsters** | Arc 1's five shadows, one per archetype (§5): gloom-wolf, shadow crow, thorn boar, murk slime, cinder slime; idle, move, attack, hurt, death in 4 directions; smoke, Elite aura and eye flare drawn by the game | Per archetype and region: idle, move, wind-up, attack, hurt, death (dissolving into wisps) and spawn (rising from the pool), 4 directions |
 | **Pets and constructs** | The Arts' constructs: Ballista Turret, Forge Golem (`sprites/summons/`); Clockwork Mines (`sprites/fx/`) | Pets' battle sheets: idle, move, attack, skill, knocked out |
 | **UI** | — | Joystick, attack button, Art buttons with cooldown wipe, AUTO toggle, potion button, HP and boss bars, wave counter, damage-number font, target rings |
 

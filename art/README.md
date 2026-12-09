@@ -54,6 +54,11 @@ between enemies and the staff's charge glow are drawn by the game. No free pack 
 cave pack's are skull pentagrams), so the runes are ours: `src/effects/runes.py` draws them (`build.py fx`) to
 `sprites/fx/runes/` and `runes.json`: the big one for Storm Rune, the small one for Blink's rune and Rune Burst.
 
+The **shadow foes** come from two more freebies, *Hunt Animals* (`vendor/craftpix/hunt-animals/`) and *Slime Mobs*
+(`vendor/craftpix/slime-mobs/`): `_shadows` recolours each to the violet-black shadow ramp with ember eyes and packs
+`sprites/enemies/<kind>.png` and `shadows.json`: the gloom-wolf (fox), shadow crow (black grouse), thorn boar, murk
+slime and cinder slime. The skull-and-bones slime is left out (no skulls on shadows).
+
 ## Bosses
 
 Each boss (`docs/characters/villains-and-bosses.md` §4) is a PixelLab character: its frames are kept as one strip per

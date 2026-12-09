@@ -119,6 +119,8 @@ def page_data():
         data.setdefault('vfx', {'effects': {}})['effects'].update(load('fx', 'craftpix.json')['effects'])
     if os.path.exists(out('sprites', 'fx', 'runes.json')):             # the Mage's rune circles (build.py fx)
         data.setdefault('vfx', {'effects': {}})['effects'].update(load('fx', 'runes.json')['effects'])
+    if os.path.exists(out('sprites', 'enemies', 'shadows.json')):       # the shadows (build.py craftpix)
+        data['shadows'] = load('enemies', 'shadows.json')
     if os.path.exists(out('sprites', 'enemies', 'bosses.json')):        # the bosses (build.py bosses)
         data['bosses'] = load('enemies', 'bosses.json')
     with open(out('previews', 'page-data.js'), 'w') as fh:

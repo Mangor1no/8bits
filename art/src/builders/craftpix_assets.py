@@ -6,6 +6,9 @@ in the git-ignored art/vendor/craftpix/ (see art/README.md). This builds only fi
   sprites/arena/column-{a,b}[-dusk].png             the two broken columns that stand in for the pillars
   sprites/enemies/orc.png, orc-big.png              64 x 64 cells; rows: idle, walk, attack, hurt, death,
                                                     each in the directions down, left, right, up
+  sprites/enemies/<shadow>.png, shadows.json        the hunt animals wrapped in shadow: gloom-wolf (fox),
+                                                    shadow-crow (black grouse), thorn-boar (boar); 32 x 32 cells,
+                                                    rows animation x (down, left, right, up), ember eyes
   sprites/fx/craftpix/*.png, sprites/fx/craftpix.json   effects from the explosion pack, halved to our scale,
                                                     in vfx.json's format (the page plays them like pixelfx's):
                                                     the bomb and venom bursts, and the Mage's Arcane set (the
@@ -287,6 +290,118 @@ def _mage_fx():
     return fx
 
 
+
+# ---- the shadows: CraftPix's hunt animals wrapped in shadow (villains-and-bosses.md §1): the same drawing, each
+# colour moved by its brightness onto the violet-black smoke ramp, the eyes turned to embers. Arc 1's gloom-wolves
+# (the fox, a stray dog's size) and shadow crows (the black grouse, flying), and Arc 2's thorn boars.
+SHADE = [(0x0E, 0x0A, 0x16), (0x1A, 0x14, 0x28), (0x2A, 0x1F, 0x3D), (0x3A, 0x2D, 0x54), (0x4A, 0x38, 0x66),
+         (0x62, 0x50, 0x8A), (0x80, 0x6E, 0xAE)]
+EMBER, EMBER_HOT = (0xFF, 0x8A, 0x3D), (0xFF, 0xD2, 0x7A)
+EMBER_RAMP = [(0x5A, 0x22, 0x16), (0x8A, 0x3A, 0x1E), (0xC8, 0x5A, 0x28), EMBER, (0xFF, 0xB0, 0x50), EMBER_HOT,
+              (0xFF, 0xF0, 0xC0)]
+_hunt = lambda folder: lambda pa: os.path.join(VENDOR, 'hunt-animals', 'PNG', 'Without_shadow', folder, f'{folder}_{pa}.png')
+_slime = lambda k: lambda pa: os.path.join(VENDOR, 'slime-mobs', 'PNG', f'Slime{k}', 'Without_shadow',
+                                           f'Slime{k}_{pa}_without_shadow.png')
+# kind: (where the pack's sheet for an animation is, its cell, [(our animation, the pack's, ms)], how its eyes are found)
+SHADOWS = {
+    'gloom-wolf': (_hunt('Fox'), 32, [('idle', 'Idle', 150), ('run', 'Run', 80), ('hurt', 'Hurt', 70), ('death', 'Death', 100)],
+                   'fox'),
+    'shadow-crow': (_hunt('Black_grouse'), 32, [('fly', 'Flight', 70), ('hurt', 'Hurt', 70), ('death', 'Death', 100)],
+                    'grouse'),
+    'thorn-boar': (_hunt('Boar'), 32, [('idle', 'Idle', 160), ('walk', 'Walk', 110), ('attack', 'Attack', 90),
+                                       ('hurt', 'Hurt', 70), ('death', 'Death', 110)], 'boar'),
+    # the Shooter: a slime of murk that spits shadow bolts (Slime1, the green one, with ember eyes)
+    'murk-slime': (_slime(1), 64, [('idle', 'Idle', 140), ('walk', 'Walk', 110), ('attack', 'Attack', 70), ('hurt', 'Hurt', 70),
+                                   ('death', 'Death', 90)], 'slime'),
+    # the Caster: a slime still smouldering from the old burning of the Woods; it sinks and erupts under Lio (Slime3)
+    'cinder-slime': (_slime(3), 64, [('idle', 'Idle', 140), ('walk', 'Walk', 110), ('attack', 'Attack', 80), ('hurt', 'Hurt', 70),
+                                     ('death', 'Death', 90)], 'magma'),
+}
+
+
+def _lum(c):
+    return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+
+def _eyes(im, how):
+    """The pixels that are its eyes: {(x, y): 'pupil' | 'shine'}."""
+    px, w, h = im.load(), im.width, im.height
+    rgb = lambda x, y: px[x, y][:3] if 0 <= x < w and 0 <= y < h and px[x, y][3] else None
+    n4 = lambda x, y: [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    eyes = {}
+    for y in range(h):
+        for x in range(w):
+            c = rgb(x, y)
+            if how == 'fox' and c == (60, 61, 91):                   # the eye's blue-grey shine, only ever in an eye
+                eyes[(x, y)] = 'shine'
+                for q in n4(x, y):
+                    if rgb(*q) == (45, 44, 63):
+                        eyes[q] = 'pupil'
+            elif how == 'boar' and c == (50, 52, 60):                # the pupil, and its white catchlight beside it
+                eyes[(x, y)] = 'pupil'
+                for q in n4(x, y):
+                    if rgb(*q) in ((239, 247, 253), (191, 208, 222)):
+                        eyes[q] = 'shine'
+            elif how == 'slime' and c == (23, 23, 48) and all(rgb(*q) for q in n4(x, y)) \
+                    and any(rgb(*q) in ((210, 221, 232), (206, 255, 192), (101, 227, 249)) for q in n4(x, y) + [(x + 1, y + 1), (x - 1, y - 1)]):
+                eyes[(x, y)] = 'pupil'                               # a dark eye with a catchlight beside it
+            elif how == 'grouse' and c == (35, 33, 45) and all(rgb(*q) for q in n4(x, y)):
+                comb = any((rgb(x + i, y + j) or (0, 0, 0))[0] > 80 and (rgb(x + i, y + j) or (0, 0, 0))[1] < 40
+                           for i in range(-3, 4) for j in range(-4, 1))
+                if comb:                                              # a dark dot just under the red comb
+                    eyes[(x, y)] = 'pupil'
+    return eyes
+
+
+def _shadowed(im, how, ramp_of):
+    eyes = _eyes(im, how)
+    res = im.copy()
+    px = res.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            e = eyes.get((x, y))
+            px[x, y] = (*(EMBER if e == 'pupil' else EMBER_HOT if e == 'shine' else ramp_of[(r, g, b)]), a)
+    return res
+
+
+_warm = lambda c: c[0] > 120 and c[0] - c[2] > 60                     # a cinder slime's fire
+
+def _ramp(cols, ramp):
+    cols = sorted(cols, key=_lum)
+    return {c: ramp[min(len(ramp) - 1, int(i * len(ramp) / len(cols)))] for i, c in enumerate(cols)}
+
+
+def _shadows():
+    catalogue = {}
+    for kind, (src, cell, anims, how) in SHADOWS.items():
+        ims = {a: Image.open(src(pa)).convert('RGBA') for a, pa, _ in anims}
+        # every colour the animal has, ranked by brightness, spread over the ramp (its darkest is the outline); a cinder
+        # slime's fire goes on the ember ramp instead
+        cols = {c[:3] for im in ims.values() for c in im.getdata() if c[3]}
+        fire = {c for c in cols if how == 'magma' and _warm(c)}
+        ramp_of = {**_ramp(cols - fire, SHADE), **(_ramp(fire, EMBER_RAMP) if fire else {})}
+        width = max(im.width for im in ims.values())
+        sheet = Image.new('RGBA', (width, cell * 4 * len(anims)))
+        table, eyes = {}, {}
+        for k, (a, pa, ms) in enumerate(anims):
+            im, n = ims[a], ims[a].width // cell
+            table[a] = [k * 4, n, ms]
+            eyes[a] = []
+            for d, dname in enumerate(DIRS):
+                row = im.crop((0, SRC_ROW[dname] * cell, n * cell, (SRC_ROW[dname] + 1) * cell))
+                sheet.alpha_composite(_shadowed(row, how, ramp_of), (0, (k * 4 + d) * cell))
+                eyes[a].append([sorted([x, y] for (x, y), w in _eyes(row.crop((i * cell, 0, (i + 1) * cell, cell)), how).items()
+                                       if w == 'pupil') for i in range(n)])
+        sheet.save(out('sprites', 'enemies', f'{kind}.png'))
+        feet = max(im.getbbox()[3] for im in [ims[anims[0][0]].crop((0, 0, cell, cell))])
+        catalogue[kind] = {'sheet': f'enemies/{kind}.png', 'cell': cell, 'anchor': [cell // 2, feet - 1],
+                           'dirs': DIRS, 'anims': table, 'eyes': eyes}     # eyes: [anim][dir][frame] = pupils
+    with open(out('sprites', 'enemies', 'shadows.json'), 'w') as fh:
+        json.dump(catalogue, fh, indent=1)
+
 def build():
     if not os.path.isdir(os.path.join(VENDOR, 'ruined-temple')):
         print(f'craftpix: skipped, the packs are not in {VENDOR} (see art/README.md)')
@@ -294,6 +409,8 @@ def build():
     _temple()
     _orc(1, 'orc')
     _orc(3, 'orc-big')
+    if os.path.isdir(os.path.join(VENDOR, 'hunt-animals')):
+        _shadows()
     if os.path.isdir(os.path.join(VENDOR, 'explosions')):
         _effects()
         from builders import art_assets

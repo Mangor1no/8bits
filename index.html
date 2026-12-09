@@ -53,6 +53,10 @@
   .card h2 { margin:0 0 2px; font-size:18px; }
   .card .from { color:var(--gold); font-size:12px; }
   .card p { margin:6px 0 0; color:var(--dim); }
+  .moves > div { display:grid; grid-template-columns: 100px 1fr 1fr 1.3fr; gap:8px; padding:5px 0; border-top:1px solid var(--line); font-size:12px; color:var(--dim); }
+  .moves > div:first-child { margin-top:8px; }
+  .moves b { color:var(--ink); }
+  @media (max-width: 860px) { .moves > div { grid-template-columns: 1fr; gap:2px; } }
   .card .tags { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px; }
   .card .tags span { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:1px 8px; font-size:11px; color:var(--ink); }
   .gal { display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
@@ -78,6 +82,7 @@
     <button data-tab="hero" class="on">Hero</button>
     <button data-tab="arts">Light Arts</button>
     <button data-tab="combat">Combat</button>
+    <button data-tab="foes">Foes</button>
     <button data-tab="gallery">Gallery</button>
   </nav>
 </div></header>
@@ -120,6 +125,20 @@
     </div>
   </section>
 
+  <section class="tab" id="tab-foes">
+    <div class="arts">
+      <div class="artlist" id="foelist"></div>
+      <div>
+        <div class="card" id="foecard"></div>
+        <div class="bar"><label>Lio <select id="foeLio"><option value="stand">stands still</option><option value="step">Steps through each attack</option><option value="fight">fights back (demo bot)</option></select></label>
+          <label>Class <select id="foeClass"><option value="knight">Knight</option><option value="heavy">Breaker</option><option value="daggers">Assassin</option><option value="bow">Archer</option><option value="staff">Mage</option><option value="crossbow">Artificer</option></select></label></div>
+        <div class="combat"><div class="stage"><div class="cap"><span>it fights Lio live</span><span id="foeInfo"></span></div><canvas id="foeCanvas"></canvas></div>
+          <div class="side"><div class="cap">what happens</div><div id="foeLog"></div></div></div>
+        <div class="note">The Combat tab's engine, with only this foe on the field. Every attack is telegraphed (combat.md &sect;5); a Step as it lands is a Perfect Step. Killed shadows come back after a moment; HP and damage are first numbers, to be tuned in play.</div>
+      </div>
+    </div>
+  </section>
+
   <section class="tab" id="tab-combat">
     <div class="card">
       <h2 id="cbTitle">Combo, charge, Step and Arts</h2>
@@ -140,7 +159,7 @@
       <label>Class <select id="cbClass"></select></label>
       <label>Weapon <select id="cbWeapon"></select></label>
       <label>Hit feel <select id="cbFeel"><option value="new">v0.2: tiers (new)</option><option value="old">v0.1: flat (old)</option></select></label>
-      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="gloomhound">boss: Gloomhound Alpha</option></select></label>
+      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="woods">shadows: Whispering Woods</option><option value="hills">shadows: Mossback Hills</option><option value="gloomhound">boss: Gloomhound Alpha</option></select></label>
       <label><input type="checkbox" id="cbSwings" checked> foes swing</label>
       <label><input type="checkbox" id="cbFast" checked> short cooldowns</label>
     </div>
@@ -543,7 +562,7 @@ function cbReset() {
     dark: null, moon: null, move: [0, 0],
     hero: { x: 120, y: 262, aim: -90, face: 'up', seq: null, t0: 0, busyUntil: 0, rootUntil: 0, slide: null, hidden: null,
       hurtAt: -1e9, inv: 0, mode: null, modeUntil: 0, ride: null, moving: false, spinDir: 0 },
-    enemies: BOSSES[cbFoe()] ? [cbBoss(cbFoe())] : [0, 1, 2, 3, 4].map(cbEnemy),
+    enemies: BOSSES[cbFoe()] ? [cbBoss(cbFoe())] : cbShadowGroup() ? cbShadowGroup().map(([k, el], i) => cbShadow(k, i, el)) : [0, 1, 2, 3, 4].map(cbEnemy),
     combo: 0, comboUntil: -1, gauge: 0, steps: M.step.charges, counter: false, down: null, charging: null, fullShown: false,
     queued: false, cds: {}, recast: {}, events: [], anims: [], shots: [], nums: [], objs: [], bolts: [], ghosts: [], spirits: [],
     redFox: null, foxFreeUntil: 0, lastStep: -1e9, lastMine: null, mines: [], turrets: [], botNext: 0, botArt: 0, botArtAt: 1500,
@@ -720,11 +739,12 @@ function cbHit(e, h) {
 }
 function cbKill(e, h) {
   e.dead = true; e.diedAt = cb.g; e.swing = null; e.carried = null;
+  if (e.shadow) e.act = null;
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
     const B = BOSSES[e.boss]; e.act = null;
     cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5); cb.slowUntil = cb.real + 700;
     cbLog(`  ✦ ${B.name} is cleansed: under the smoke, ${B.cleansed.who}`);
-  } else cbLog(`  ✕ ${e.big ? 'big ' : ''}${cbFoe() === 'orc' ? 'orc' : 'dummy'} down`);
+  } else cbLog(`  ✕ ${e.shadow ? cbShadowName(e) : (e.big ? 'big ' : '') + (cbFoe() === 'orc' ? 'orc' : 'dummy')} down`);
   cb.killsSince = (cb.killsSince || 0) + 1;
   if (cb.redFox && cb.g < cb.redFox.until) { cb.redFox.until += 1000; if (cb.redFox.fx) cb.redFox.fx.until = cb.redFox.until; }
   if (e.venom > 0) {                                 // Venom Bloom contagion
@@ -734,7 +754,7 @@ function cbKill(e, h) {
   }
   if (cb.onKill) cb.onKill(e);
   cbAt(cb.g + 2600, () => {                          // a new dummy walks in from the top
-    Object.assign(e, cbEnemy(e.id), { x: 30 + Math.random() * 180, y: CB.TOP + 24, nextSwing: cb.g + 2000 });
+    Object.assign(e, e.shadow ? cbShadow(e.shadow, e.id, e.elite) : cbEnemy(e.id), { x: 30 + Math.random() * 180, y: CB.TOP + 24, nextSwing: cb.g + 2000 });
   });
 }
 function cbCrash(e, other, h) {
@@ -1792,11 +1812,13 @@ function cbTitanHop() {
 }
 
 // ---- the bot that plays the demo
-function cbBot() {
+function cbBot(onlyStep) {
   const h = cb.hero, M = cbMoves(), melee = cbMelee();
   const threat = cb.enemies.find(e => e.swing && !e.swing.bell && e.swing.hit - cb.g < 120 && e.swing.hit - cb.g > 30 && Math.hypot(e.swing.x - h.x, e.swing.y - h.y) < 18);
-  const bossHit = cb.enemies.find(e => e.boss && e.act && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && cbBossIn(e, e.act, h.x, h.y));
+  const bossHit = cb.enemies.find(e => e.boss && e.act && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && cbBossIn(e, e.act, h.x, h.y))
+    || cb.enemies.find(e => e.shadow && e.act && e.act.hit && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && e.act.inArea && e.act.inArea(h.x, h.y));
   if ((threat || bossHit) && cb.steps > 0 && cb.g - cb.lastStep > 400) { cb.move = [0, 0]; cbStep(); return; }
+  if (onlyStep) { cb.move = [0, 0]; return; }
   const e = cbNearest(h, 999);
   if (!e) { cb.move = [0, 0]; return; }
   const want = (h.mode === 'titan' ? 20 : melee ? 18 : 72) + (e.r || 0), d = dist(h, e), [ux, uy] = uv(angTo(h, e));
@@ -1821,7 +1843,8 @@ function cbFrame(dt) {
   const g1 = cb.g + gdt, h = cb.hero;
   if (gdt > 0) {
     // input
-    if (cbEnv) cb.move = [0, 0];
+    if (cbEnv && cbEnv.live && cbEnv.lio !== 'stand') cbBot(cbEnv.lio === 'step');
+    else if (cbEnv) cb.move = [0, 0];
     else if (cbDemo) cbBot();
     else {
       let mx = 0, my = 0;
@@ -1860,6 +1883,10 @@ function cbFrame(dt) {
   }
   // the dummies
   const frozenTime = cb.g < cb.timestopUntil;
+  if (cb.g >= (cb.tokensAt || 0)) {                 // fair crowds: the three nearest shadows may attack, the rest circle
+    cb.tokensAt = cb.g + 400;
+    alive().filter(e => e.shadow).sort((p, q) => dist(p, h) - dist(q, h)).forEach((e, k) => { e.token = k < 3 || !!e.act; });
+  }
   for (const e of cb.enemies) {
     if (e.dead) continue;
     if (frozenTime) { if (e.swing) e.swing.hit += step; e.nextSwing += step; continue; }
@@ -1887,7 +1914,8 @@ function cbFrame(dt) {
       continue;
     }
     if (e.boss) { cbBossStep(e, step); continue; }
-    if (cbEnv) continue;                             // the Arts showcase's foes stand where they were put
+    if (cbEnv && !cbEnv.live) continue;              // the Arts showcase's foes stand where they were put
+    if (e.shadow) { cbShadowStep(e, step); continue; }
     if (e.swing) { if (cb.g >= e.swing.hit) cbSwingLands(e); continue; }
     const target = e.tauntTo && cb.g < e.tauntUntil && !(e.tauntTo.done || e.tauntTo.until <= cb.g) ? e.tauntTo : h;
     const d = dist(e, target);
@@ -1974,6 +2002,325 @@ function drawOrc(ctx, e, t) {
   else if (cb.g < (e.walkUntil || 0)) { anim = 'walk'; f = Math.floor(t / ORC.anims.walk[2]); }
   const [row, n] = ORC.anims[anim], d = ORC.dirs.indexOf(dirOf(deg)), c = ORC.cell;
   blit(ctx, e.big ? 'enemies/orc-big.png' : 'enemies/orc.png', (f % n) * c, (row * 4 + d) * c, c, c, 0, 0);
+}
+// ---- the shadows (combat.md §5, villains-and-bosses.md §1): CraftPix's hunt animals wrapped in violet-black smoke with
+// ember eyes (build.py craftpix: shadows.json). Each has one archetype. The gloom-wolf is a Rusher: it runs at Lio, its eyes
+// flare (0.4 s) and it lunges and bites. The shadow crow is a Swarm: it flies in a pack, circles and dives for a weak peck
+// with no warning. The thorn boar is a Brute: slow, it slams a red circle in front of it (0.9 s). An Elite (violet aura)
+// adds a charge along a red line (1.0 s). The murk slime is a Shooter: it keeps 4-5 tiles off, backing away from Lio, and
+// spits a slow shadow bolt that glows in its mouth first (0.5 s). The cinder slime is a Caster: from the back it sinks
+// into the ground, a red circle opens under Lio (1.0 s) and it bursts up out of it in flames, then has to crawl away.
+// Fair crowds: at most 3 attack at once (Shooters and Casters too); the others circle and wait their turn.
+const SHADOW_FIGHT = {
+  'gloom-wolf': { name: 'gloom-wolf', arch: 'Rusher', hp: 650, speed: 44, r: 7, top: 22,
+    bite: { tele: 400, reach: 16, lunge: 12, area: 11, dmg: 22, rest: [1100, 1700] } },
+  'shadow-crow': { name: 'shadow crow', arch: 'Swarm', hp: 240, speed: 62, r: 6, top: 20, fly: 13,
+    peck: { dmg: 7, every: [1300, 2200], dive: 1.9 } },
+  'thorn-boar': { name: 'thorn boar', arch: 'Brute', hp: 2400, speed: 13, r: 10, top: 22, big: true,
+    slam: { tele: 900, rx: 22, ahead: 16, dmg: 55, rest: [1500, 2200] } },
+  'murk-slime': { name: 'murk slime', arch: 'Shooter', hp: 520, speed: 24, r: 6, top: 18, keep: [T(4), T(5.5)],
+    spit: { tele: 500, dmg: 18, rest: [1500, 2300] } },
+  'cinder-slime': { name: 'cinder slime', arch: 'Caster', hp: 760, speed: 18, r: 6, top: 20, keep: [T(5), T(7)],
+    burst: { tele: 1000, sink: 300, r: 20, dmg: 35, rest: [2800, 3800] } },
+};
+const ELITE = { hp: 2.5, charge: { tele: 1000, len: T(5), w: 9, ms: 260, dmg: 40, every: [4500, 6500] } };
+const SHADOW_GROUPS = {                              // [kind, elite]: the arena's waves by region
+  woods: [['gloom-wolf', true], ['gloom-wolf'], ['shadow-crow'], ['shadow-crow'], ['shadow-crow'], ['murk-slime'], ['cinder-slime']],
+  hills: [['thorn-boar'], ['thorn-boar'], ['gloom-wolf'], ['gloom-wolf'], ['murk-slime'], ['murk-slime']],
+};
+let SHADOWS = {};                                    // shadows.json (main)
+const rnd = (a, b) => a + Math.random() * (b - a);
+const cbShadowGroup = () => !Object.keys(SHADOWS).length ? null : cbFoe().startsWith('show:') ? FOES.find(f => 'show:' + f.id === cbFoe()).group : SHADOW_GROUPS[cbFoe()];
+const cbFoesSwing = () => cbEnv ? !!cbEnv.live : $('cbSwings').checked;
+function cbShadow(kind, i, elite) {
+  const F = SHADOW_FIGHT[kind], e = cbEnemy(i), hp = Math.round(F.hp * (elite ? ELITE.hp : 1));
+  return Object.assign(e, { shadow: kind, elite: !!elite, hp, max: hp, big: !!F.big, r: F.r, act: null, aim: 90, moving: false, token: false,
+    nextSwing: 1400 + i * 450 + Math.random() * 800, nextCharge: 3000 + Math.random() * 1500, orbit: Math.random() < 0.5 ? 1 : -1,
+    orbAng: Math.random() * 360, seed: Math.floor(Math.random() * 1000) },
+    i >= SPOTS.length ? { x: 36 + (i * 67) % 168, y: CB.TOP + 26 + (i % 2) * 14 } : {});
+}
+const cbShadowName = e => (e.elite ? 'elite ' : '') + SHADOW_FIGHT[e.shadow].name;
+// Lio in what a shadow's attack covers: a Step through it dodges, a Perfect Step counters
+function cbStrikeHero(e, inArea, what, dmg) {
+  const h = cb.hero, S = cbMoves().step, since = cb.g - cb.lastStep;
+  const inside = inArea(h.x, h.y), from = since <= S.untouchable_ms && cb.stepFrom && inArea(cb.stepFrom.x, cb.stepFrom.y);
+  if (!inside && !from) return false;
+  if (since <= S.untouchable_ms) {
+    if (since <= S.perfect_window_ms) cbPerfect(e, { x: h.x, y: h.y }); else cbLog(`${S.name.padEnd(15)}  dodged ${what}`);
+    return true;
+  }
+  if (cb.g < h.inv) { cbLog(`${what.padEnd(15)}  missed (untouchable)`); return true; }
+  h.hurtAt = cb.g;
+  cb.nums.push({ v: dmg, x: h.x, y: h.y - 34, g0: cb.g, el: 'hurt', big: dmg >= 40 });
+  if (dmg >= 40) cb.shake = { from: cb.real, ms: 150, amp: 2 };
+  cbLog(`${what.padEnd(15)}  hit Lio for ${dmg}`);
+  return true;
+}
+function cbShadowMove(e, tx, ty, v, step) {
+  const F = SHADOW_FIGHT[e.shadow], d = Math.hypot(tx - e.x, ty - e.y);
+  e.aim = Math.atan2(ty - e.y, tx - e.x) * 180 / Math.PI; e.face = uv(e.aim);
+  if (d < 1) return;
+  const s = Math.min(d, v / 1000 * (cb.g < e.slowUntil ? 0.5 : 1) * step);
+  let nx = e.x + (tx - e.x) / d * s, ny = e.y + (ty - e.y) / d * s;
+  for (const o of alive()) if (o !== e && !!o.shadow && !!SHADOW_FIGHT[o.shadow].fly === !!F.fly && Math.hypot(o.x - nx, o.y - ny) < e.r + (o.r || 6)) { nx -= (o.x - e.x) * 0.04; ny -= (o.y - e.y) * 0.04; }
+  if (F.fly) { if (inArena(nx, ny, 2)) { e.x = nx; e.y = ny; } }        // crows fly over the columns
+  else cbClampMove(e, nx, ny, (x, y) => blockedFor(e, x, y));
+  e.moving = true;
+}
+function cbShadowStep(e, step) {
+  const F = SHADOW_FIGHT[e.shadow], h = cb.hero, a = e.act;
+  e.moving = false;
+  if (a) { cbShadowAct(e, a, step); return; }
+  const taunted = e.tauntTo && cb.g < e.tauntUntil && !(e.tauntTo.done || e.tauntTo.until <= cb.g);
+  const target = taunted ? e.tauntTo : h, d = dist(e, target), swings = cbFoesSwing() && !taunted;
+  if (F.fly) {                                       // the crows: a ring round Lio, close in for those whose turn it is, then a dive
+    if (swings && e.token && cb.g >= e.nextSwing && d < T(4)) { e.act = { kind: 'dive', g0: cb.g, end: cb.g + 700 }; return; }
+    const R = e.token ? T(1.8) : T(3.4);
+    e.orbAng += e.orbit * (F.speed / R) * 57 * step / 1000;
+    const [ox, oy] = uv(e.orbAng);
+    cbShadowMove(e, target.x + ox * R, target.y - 8 + oy * R * 0.7, F.speed * 0.8, step);
+    return;
+  }
+  if (F.keep) {                                      // Shooters and Casters: hold their distance, back off if Lio closes in
+    const [near, far] = F.keep, away = angTo(target, e);
+    if (swings && e.token && cb.g >= e.nextSwing && d < far + T(2)) {
+      if (F.spit) e.act = { kind: 'spit', g0: cb.g, hit: cb.g + F.spit.tele, end: cb.g + F.spit.tele + 350, ang: angTo(e, target) };
+      else e.act = { kind: 'burst', g0: cb.g, hit: cb.g + F.burst.tele, end: cb.g + F.burst.tele + 560, x: target.x, y: target.y, r: F.burst.r, from: { x: e.x, y: e.y },
+        inArea(px, py) { return ((px - this.x) / this.r) ** 2 + ((py - this.y) / (this.r * 0.62)) ** 2 <= 1; } };
+      return;
+    }
+    if (d < near) { const [ux, uy] = uv(away + e.orbit * 30); cbShadowMove(e, e.x + ux * 20, e.y + uy * 20, F.speed * 1.2, step); }
+    else if (d > far) cbShadowMove(e, target.x, target.y, F.speed, step);
+    else {                                           // in its band: drift round Lio, facing him
+      e.orbAng = away + e.orbit * 14 * step / 1000;
+      const [ox, oy] = uv(e.orbAng), R = (near + far) / 2;
+      cbShadowMove(e, target.x + ox * R, target.y + oy * R, F.speed * 0.5, step);
+      e.aim = angTo(e, target); e.face = uv(e.aim);
+    }
+    return;
+  }
+  const reach = F.slam ? F.slam.ahead + 6 : F.bite.reach;
+  if (e.elite && swings && e.token && cb.g >= e.nextCharge && d > T(2) && d < T(6)) {      // the Elite's charge
+    const C = ELITE.charge, ang = angTo(e, target);
+    e.aim = ang; e.face = uv(ang);
+    e.act = { kind: 'charge', g0: cb.g, hit: cb.g + C.tele, end: cb.g + C.tele + C.ms + 300, x: e.x, y: e.y, ang, len: C.len, w: C.w,
+      inArea(x, y) { const [ux, uy] = uv(this.ang); return segDist({ x, y }, this, { x: this.x + ux * this.len, y: this.y + uy * this.len })[0] < this.w; } };
+    return;
+  }
+  if (!e.token && !taunted) {                        // not its turn: circle at a distance
+    e.orbAng = angTo(target, e) + e.orbit * 25 * step / 1000;
+    const [ox, oy] = uv(e.orbAng), R = T(3.5);
+    if (Math.abs(d - R) > 6 || Math.random() < 0.5) cbShadowMove(e, target.x + ox * R, target.y + oy * R, F.speed * 0.6, step);
+    return;
+  }
+  if (d > reach) cbShadowMove(e, target.x, target.y, F.speed, step);
+  else {
+    e.aim = angTo(e, target); e.face = uv(e.aim);
+    if (!swings || cb.g < e.nextSwing) return;
+    const [ux, uy] = uv(e.aim);
+    if (F.slam) {
+      const S = F.slam, x = e.x + ux * S.ahead, y = e.y + uy * S.ahead;
+      e.act = { kind: 'slam', g0: cb.g, hit: cb.g + S.tele, end: cb.g + S.tele + 500, ang: e.aim, x, y, r: S.rx,
+        inArea: (px, py) => ((px - x) / S.rx) ** 2 + ((py - y) / (S.rx * 0.62)) ** 2 <= 1 };
+    } else {
+      const B = F.bite, x = e.x + ux * (B.lunge + 6), y = e.y + uy * (B.lunge + 6);
+      e.act = { kind: 'bite', g0: cb.g, hit: cb.g + B.tele, end: cb.g + B.tele + 520, ang: e.aim, x0: e.x, y0: e.y,
+        inArea: (px, py) => Math.hypot(px - x, py - y) < B.area };
+    }
+  }
+}
+function cbShadowAct(e, a, step) {
+  const F = SHADOW_FIGHT[e.shadow], h = cb.hero, done = () => { e.act = null; };
+  if (a.kind === 'bite') {
+    const B = F.bite;
+    if (cb.g >= a.hit) {
+      const k = Math.min(1, (cb.g - a.hit) / 110), [ux, uy] = uv(a.ang);
+      cbClampMove(e, a.x0 + ux * B.lunge * k, a.y0 + uy * B.lunge * k, (x, y) => blockedFor(e, x, y));
+      if (!a.struck) { a.struck = true; if (cbStrikeHero(e, a.inArea, 'Bite', B.dmg)) cbImpact('shadow-hit', h.x, h.y - 14); }
+    }
+    if (cb.g >= a.end) { done(); e.nextSwing = cb.g + rnd(...B.rest); }
+  } else if (a.kind === 'slam') {
+    const S = F.slam;
+    if (cb.g >= a.hit && !a.struck) {
+      a.struck = true;
+      cb.shake = { from: cb.real, ms: 200, amp: 3 };
+      if (VFX['smash-hit']) cbVfx('smash-hit', a.x, a.y); else cbImpact('smash-hit', a.x, a.y - 10);
+      cbStrikeHero(e, a.inArea, 'Slam', S.dmg);
+    }
+    if (cb.g >= a.end) { done(); e.nextSwing = cb.g + rnd(...S.rest); }
+  } else if (a.kind === 'charge') {
+    const C = ELITE.charge;
+    if (cb.g >= a.hit && cb.g < a.hit + C.ms) {
+      const k = (cb.g - a.hit) / C.ms, [ux, uy] = uv(a.ang);
+      cbClampMove(e, a.x + ux * a.len * k, a.y + uy * a.len * k, (x, y) => blockedFor(e, x, y));
+      e.moving = true;
+      if (!a.struck && Math.hypot(h.x - e.x, h.y - e.y) < a.w + 6) { a.struck = true; cbStrikeHero(e, (x, y) => Math.hypot(x - e.x, y - e.y) < a.w + 8, 'Elite charge', C.dmg); }
+    }
+    if (cb.g >= a.end) { done(); e.nextCharge = cb.g + rnd(...C.every); e.nextSwing = cb.g + 600; }
+  } else if (a.kind === 'spit') {                   // the bolt glows in its mouth, then flies where Lio is now
+    if (!a.struck) a.ang = angTo(e, h);
+    e.aim = a.ang; e.face = uv(a.ang);
+    if (cb.g >= a.hit && !a.struck) { a.struck = true; cbShadowBolt(e, a.ang); }
+    if (cb.g >= a.end) { done(); e.nextSwing = cb.g + rnd(...F.spit.rest); }
+  } else if (a.kind === 'burst') {                   // it has sunk; at the hit it bursts up under the red circle
+    if (cb.g >= a.hit && !a.struck) {
+      a.struck = true; e.x = a.x; e.y = a.y;
+      cb.shake = { from: cb.real, ms: 140, amp: 2 };
+      cbStrikeHero(e, (x, y) => a.inArea(x, y), 'Cinder burst', F.burst.dmg);
+    }
+    if (cb.g >= a.end) { done(); e.nextSwing = cb.g + rnd(...F.burst.rest); }
+  } else if (a.kind === 'dive') {                    // a crow drops on Lio, pecks once, and flies back up
+    const P = F.peck;
+    if (!a.struck) {
+      cbShadowMove(e, h.x, h.y, F.speed * P.dive, step);
+      if (dist(e, h) < 10) {
+        a.struck = true; a.end = cb.g + 450; a.away = angTo(h, e) + rnd(-50, 50);
+        cbStrikeHero(e, (x, y) => Math.hypot(x - e.x, y - e.y) < 12, 'Peck', P.dmg);
+      }
+    } else { const [ux, uy] = uv(a.away); cbShadowMove(e, e.x + ux * 20, e.y + uy * 20, F.speed, step); }
+    if (cb.g >= a.end) { done(); e.nextSwing = cb.g + rnd(...P.every); }
+  }
+}
+// a Shooter's shadow bolt: slower than Lio runs, so it can be walked out of; a Step through it dodges as ever
+function cbShadowBolt(e, ang) {
+  const P = PROJ.projectiles['shadow-bolt'], v = P.speed * 16 / 1000, [ux, uy] = uv(ang), g0 = cb.g;
+  const b = { x: e.x + ux * 6, y: e.y - 8 + uy * 4, until: g0 + 4000, done: false,
+    update(step) {
+      if (this.done) return;
+      this.x += ux * v * step; this.y += uy * v * step;
+      if (blocked(this.x, this.y + 8, 0)) { this.done = true; this.until = cb.g; cbImpact(P.impact, this.x, this.y); return; }
+      const hx = cb.hero.x, hy = cb.hero.y - 10;
+      if (Math.hypot(this.x - hx, this.y - hy) < 7) {
+        this.done = true; this.until = cb.g;
+        if (cbStrikeHero(e, () => true, 'Shadow bolt', SHADOW_FIGHT[e.shadow].spit.dmg)) cbImpact(P.impact, this.x, this.y);
+      }
+    },
+    sortY() { return this.y + 8; },
+    draw(ctx) {
+      ctx.fillStyle = 'rgba(12,10,22,0.3)'; ctx.beginPath(); ctx.ellipse(Math.round(this.x), Math.round(this.y + 9), 3, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+      projFrame(ctx, 'shadow-bolt', ang, Math.floor((cb.g - g0) / (1000 / P.fps)), Math.round(this.x), Math.round(this.y));
+    } };
+  cb.objs.push(b);
+}
+function cbShadowTelegraph(ctx, e) {
+  const a = e.act; if (!a || e.dead || !a.hit || cb.g >= a.hit || a.kind === 'spit') return;
+  const f = Math.max(0, Math.min(1, (cb.g - a.g0) / (a.hit - a.g0)));
+  ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.3)'; ctx.lineWidth = 1;
+  if (a.kind === 'slam' || a.kind === 'burst') {
+    ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r, a.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r * f, a.r * 0.62 * f, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (a.kind === 'charge') {
+    ctx.translate(a.x, a.y); ctx.rotate(a.ang * Math.PI / 180);
+    ctx.strokeRect(0, -a.w + 0.5, a.len + a.w, a.w * 2); ctx.fillRect(0, -a.w, (a.len + a.w) * f, a.w * 2);
+  }
+  ctx.restore();
+}
+// how high a shadow is off the ground (the crows fly; a dying crow falls)
+function cbShadowLift(e) {
+  const F = SHADOW_FIGHT[e.shadow]; if (!F.fly) return 0;
+  if (e.dead) return Math.max(0, F.fly * (1 - (cb.g - e.diedAt) / 250));
+  const bob = Math.round(Math.sin((cb.g + e.seed * 7) / 160) * 2);
+  if (e.act && e.act.kind === 'dive') return e.act.struck ? 6 + bob : Math.max(4, F.fly - (cb.g - e.act.g0) / 40);
+  return F.fly + bob;
+}
+const cbShadowCv = {};                              // offscreen canvases by cell size: [sprite, its glow]
+function cbDrawShadow(ctx, e) {
+  const S = SHADOWS[e.shadow], F = SHADOW_FIGHT[e.shadow], A = S.anims, g = cb.g, c = S.cell, a = e.act;
+  if (!cbShadowCv[c]) cbShadowCv[c] = [0, 1].map(() => { const cv = document.createElement('canvas'); cv.width = cv.height = c; return cv; });
+  const [cbShadowOff, cbShadowGlow] = cbShadowCv[c];
+  let px0 = e.x, py0 = e.y, sink = 0, hide = false;      // where it is drawn, how far into the ground, or not at all
+  const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
+  const hurtAt = e.hits.length ? e.hits[e.hits.length - 1] : -1e9, fly = !!F.fly;
+  let anim = 'idle', f = 0, deg = e.aim;
+  const loop = name => { anim = name; f = Math.floor((t + e.seed) / A[name][2]); };
+  if (e.dead) { anim = 'death'; f = fly && g - e.diedAt < 250 ? 0 : Math.min(A.death[1] - 1, Math.floor((g - e.diedAt - (fly ? 250 : 0)) / A.death[2])); if (fly && g - e.diedAt < 250) anim = 'hurt'; }
+  else if (a && a.kind === 'bite') { deg = a.ang; if (t < a.hit) { anim = 'idle'; f = 0; } else { anim = 'run'; f = 3; } }
+  else if (a && a.kind === 'slam') { deg = a.ang; anim = 'attack'; f = t < a.hit ? Math.min(1, Math.floor((t - a.g0) / 300)) : Math.min(4, 2 + Math.floor((t - a.hit) / 90)); }
+  else if (a && a.kind === 'charge') { deg = a.ang; if (t < a.hit) { anim = A.idle ? 'idle' : 'walk'; f = 0; } else loop(A.run ? 'run' : 'walk'); }
+  else if (a && a.kind === 'spit' && t < a.hit + 180) { deg = a.ang; anim = 'attack'; f = t < a.hit ? (t - a.g0 < (a.hit - a.g0) / 2 ? 0 : 1) : 2 + Math.floor((t - a.hit) / 90); }
+  else if (a && a.kind === 'burst') {                // sinks, is gone, sprouts under the circle and bursts up
+    anim = 'attack'; deg = angTo(a.from, a);
+    const sinkMs = F.burst.sink;
+    if (t < a.g0 + sinkMs) { f = 1; sink = (t - a.g0) / sinkMs; }
+    else if (t < a.hit - 160) hide = true;
+    else if (t < a.hit) { f = t < a.hit - 80 ? 1 : 2; px0 = a.x; py0 = a.y; }
+    else f = Math.min(A.attack[1] - 1, 3 + Math.floor((t - a.hit) / A.attack[2]));
+  }
+  else if (fly) loop('fly');
+  else if (t - hurtAt < A.hurt[1] * A.hurt[2]) { anim = 'hurt'; f = Math.floor((t - hurtAt) / A.hurt[2]); }
+  else if (e.moving) loop(A.run ? 'run' : 'walk');
+  else loop('idle');
+  const [row0, n] = A[anim], di = S.dirs.indexOf(dirOf(deg)), fi = anim === 'death' || anim === 'attack' ? Math.min(f, n - 1) : f % n;
+  if (hide) {                                        // under the ground: a dark hole where it went down, ember sparks at the circle
+    ctx.fillStyle = 'rgba(14,10,22,0.6)'; ctx.beginPath(); ctx.ellipse(Math.round(a.from.x), Math.round(a.from.y), 6, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    const k = Math.max(0, (t - (a.hit - 600)) / 600);
+    for (let i = 0; k > 0 && i < 6; i++) {
+      const s2 = (g / 300 + i / 6) % 1, sx = a.x + Math.sin(i * 2.1 + g / 200) * 10 * k, sy = a.y + Math.cos(i * 1.7) * 3 - s2 * 8;
+      ctx.fillStyle = `rgba(255,${i % 2 ? 138 : 210},${i % 2 ? 61 : 122},${(k * (1 - s2)).toFixed(2)})`; ctx.fillRect(Math.round(sx), Math.round(sy), 1, 1);
+    }
+    return;
+  }
+  const oc = cbShadowOff.getContext('2d');
+  oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
+  blit(oc, S.sheet, fi * c, (row0 + di) * c, c, c, 0, 0);
+  const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6] : g < e.pinnedUntil ? ['#c8e0ff', 0.3]
+    : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
+    : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.rend ? ['#c02a2a', Math.min(0.45, 0.08 * e.rend)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
+  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
+  const lift = cbShadowLift(e) + (e.lift ? cbLiftH(e) : 0), [ax, ay] = S.anchor;
+  const x = Math.round(px0 - ax), y = Math.round(py0 - ay - lift + sink * (F.top + 2));
+  let fade = 1;
+  if (e.dead) { const k = (g - e.diedAt) / 1100; if (k >= 1) return; fade = 1 - Math.max(0, (k - 0.55) / 0.45); }
+  ctx.fillStyle = `rgba(12,10,22,${(fly ? 0.28 : 0.35) * fade})`;          // its shadow on the ground
+  ctx.beginPath(); ctx.ellipse(Math.round(px0), Math.round(py0) + 1, fly ? 5 : F.big ? 11 : 8, fly ? 2 : 3, 0, 0, Math.PI * 2); ctx.fill();
+  if (e.elite && !e.dead) {                          // an Elite: a violet aura round it, pulsing
+    const p = 0.5 + 0.5 * Math.sin(g / 180);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(154,106,224,${(0.18 + 0.12 * p).toFixed(2)})`;
+    ctx.beginPath(); ctx.ellipse(e.x, e.y, 13 + p * 2, 5 + p, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    const gc = cbShadowGlow.getContext('2d');
+    gc.clearRect(0, 0, c, c); gc.globalCompositeOperation = 'source-over'; gc.drawImage(cbShadowOff, 0, 0);
+    gc.globalCompositeOperation = 'source-atop'; gc.fillStyle = '#9a6ae0'; gc.fillRect(0, 0, c, c);
+    ctx.globalAlpha = 0.55 + 0.35 * p;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.drawImage(cbShadowGlow, x + dx, y + dy);
+    ctx.globalAlpha = 1;
+  }
+  ctx.globalAlpha = fade;
+  if (sink) { const keep = Math.max(0, Math.round(py0 - y)); if (keep > 0) ctx.drawImage(cbShadowOff, 0, 0, c, keep, x, y, c, keep); }   // cut off at the ground
+  else ctx.drawImage(cbShadowOff, x, y);
+  ctx.globalAlpha = 1;
+  if (a && a.kind === 'spit' && t < a.hit) {         // the bolt glows in its mouth
+    const k = (t - a.g0) / (a.hit - a.g0), [ux, uy] = uv(a.ang), mx = Math.round(px0 + ux * 5), my = Math.round(py0 - 9 + uy * 3), r = 1 + k * 3;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = `rgba(154,106,224,${(0.3 + 0.4 * k).toFixed(2)})`; ctx.beginPath(); ctx.arc(mx, my, r + 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(236,200,255,${(0.5 + 0.5 * k).toFixed(2)})`; ctx.beginPath(); ctx.arc(mx, my, r * 0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // the ember eyes: a faint glow always, flaring as a Rusher winds up its bite
+  const eyes = !e.dead && !frozen && S.eyes && S.eyes[anim] && S.eyes[anim][di] && S.eyes[anim][di][fi];
+  if (eyes && eyes.length) {
+    const flare = a && a.kind === 'bite' && t < a.hit ? Math.min(1, (t - a.g0) / (a.hit - a.g0)) : a && a.kind === 'charge' && t < a.hit ? 0.7 : 0;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const [px, py] of eyes) {
+      ctx.fillStyle = `rgba(255,138,61,${(0.22 + 0.5 * flare).toFixed(2)})`; ctx.fillRect(x + px - 1, y + py - 1, 3, 3);
+      if (flare > 0.2) { ctx.fillStyle = `rgba(255,210,122,${(0.35 * flare).toFixed(2)})`; ctx.fillRect(x + px - 2, y + py - 2, 5, 5); }
+    }
+    ctx.restore();
+  }
+  // smoke curling off it; when it falls, the smoke lifts away in a last puff
+  const motes = e.dead ? 9 : F.big ? 5 : 3, life = e.dead ? 700 : 1000;
+  for (let i = 0; i < motes; i++) {
+    const s = e.dead ? Math.min(1, (g - e.diedAt) / life + i * 0.03) : ((g + e.seed * 13) / life + i / motes) % 1;
+    if (e.dead && s >= 1) continue;
+    const mx = px0 + Math.sin(i * 2.3 + e.seed + g / 380) * (F.big ? 9 : 6) * (1 - s * 0.3), my = py0 - lift - (F.top * 0.45) - s * (e.dead ? 22 : 14) - i % 2 * 3;
+    ctx.fillStyle = `rgba(${i % 3 ? '74,56,102' : '42,31,61'},${((e.dead ? 0.8 : 0.55) * (1 - s)).toFixed(2)})`;
+    ctx.fillRect(Math.round(mx), Math.round(my), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
+  }
+  if (e.dead) return;
+  const w = F.big || e.elite ? 20 : 14, bx = Math.round(e.x - w / 2), by = Math.round(e.y - F.top - 4 - lift);   // its HP
+  ctx.fillStyle = '#0c1529'; ctx.fillRect(bx - 1, by - 1, w + 2, 4);
+  ctx.fillStyle = e.elite ? '#b48aff' : '#e0503a'; ctx.fillRect(bx, by, Math.max(0, Math.round(w * e.hp / e.max)), 2);
+  if (e.marked) { ctx.fillStyle = Math.floor(cb.real / 200) % 2 ? '#ffffff' : '#c8e0ff'; ctx.fillRect(e.x, by - 6, 1, 3); ctx.fillRect(e.x - 1, by - 5, 3, 1); }
+  if (g < e.tauntUntil) { ctx.fillStyle = '#ffd45a'; ctx.fillRect(bx + w + 2, by - 3, 1, 3); ctx.fillRect(bx + w + 2, by + 1, 1, 1); }
 }
 // ---- bosses. Gloomhound Alpha (Ch 1): the smoke wolf that was Biscuit, the Hendersons' old sheepdog. Its sheet and frames
 // come from bosses.json (PixelLab idle, run and howl, packed by build.py bosses); the bite, the pounce and its flinch are
@@ -2066,7 +2413,7 @@ function cbBossStep(e, step) {
   }
   const d = dist(e, h), ang = angTo(e, h);
   e.aim = ang;
-  if (cb.g >= e.nextMove && $('cbSwings').checked) {
+  if (cb.g >= e.nextMove && cbFoesSwing()) {
     if (d < B.bite.reach - 6) { cbBossStart(e, 'bite'); return; }
     if (e.phase === 2 && cb.g >= e.nextHowl && d < B.howl.r) { cbBossStart(e, 'howl'); return; }
     if (d > 50 && d < T(9) && cb.g >= e.nextPounce) { cbBossStart(e, 'pounce'); return; }
@@ -2190,6 +2537,7 @@ function cbBossBar(ctx) {
 }
 function cbDrawDummy(ctx, e) {
   if (e.boss) { cbDrawBoss(ctx, e); return; }
+  if (e.shadow) { cbDrawShadow(ctx, e); return; }
   const g = cb.g, orc = cbFoe() === 'orc';
   if (orc && !cbFoeOff) { cbFoeOff = document.createElement('canvas'); cbFoeOff.width = cbFoeOff.height = ORC.cell; }
   const off = orc ? cbFoeOff : cbOff, oc = off.getContext('2d'), [ax, ay] = orc ? [ORC.ax, ORC.ay] : [AX, AY];
@@ -2301,7 +2649,7 @@ function cbDraw() {
     ctx.beginPath(); ctx.ellipse(Math.round(s.x) + 0.5, Math.round(s.y) + 0.5, 14, 6, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(Math.round(s.x), Math.round(s.y), 14 * f, 6 * f, 0, 0, Math.PI * 2); ctx.fill();
   }
-  for (const e of cb.enemies) if (e.boss) cbBossTelegraph(ctx, e);
+  for (const e of cb.enemies) if (e.boss) cbBossTelegraph(ctx, e); else if (e.shadow) cbShadowTelegraph(ctx, e);
   // everything standing, back to front
   const list = [];
   for (const p of PILLARS) list.push({ y: p[1], draw: c => cbPillar(c, p) });
@@ -2564,6 +2912,84 @@ function artShowFrame(dt) {
   } finally { [cb, cbCtx, cbEnv] = outer; }
 }
 
+// ---------------------------------------------------------------- Foes tab: the bestiary. Each shadow and boss, what it does
+// and how to beat it, fought live by the Combat tab's engine: Lio stands, Steps through each attack, or fights back
+const FOES = [
+  { id: 'gloom-wolf', group: [['gloom-wolf'], ['gloom-wolf']], where: 'Whispering Woods, Mossback Hills',
+    look: 'A fox-sized wolf of violet-black smoke with ember eyes; the first shadow Lio meets in the woods.',
+    moves: [['Bite', 'its ember eyes flare (0.4 s)', 'it lunges a short way and bites: 22', 'Step as the eyes flare, or keep moving: it has to stop to bite']] },
+  { id: 'shadow-crow', group: [['shadow-crow'], ['shadow-crow'], ['shadow-crow'], ['shadow-crow']], where: 'Whispering Woods',
+    look: 'Black grouse gone to smoke, flying in packs. They circle Lio and drop on him one at a time; they fly over the columns.',
+    moves: [['Peck', 'none: they are weak', 'a dive and a peck: 7', 'kill them fast (240 HP); sweeping Arts take the whole pack']] },
+  { id: 'thorn-boar', group: [['thorn-boar']], where: 'Mossback Hills',
+    look: 'A boar wrapped in black brambles, slow and heavy. Too big to be thrown or carried.',
+    moves: [['Slam', 'a red circle in front of it (0.9 s)', 'a heavy slam: 55', 'walk out of the circle, then punish it while it recovers']] },
+  { id: 'murk-slime', group: [['murk-slime'], ['murk-slime']], where: 'Whispering Woods, Mossback Hills',
+    look: 'A slime of murk that keeps its distance: 4-5 tiles off, backing away if Lio closes in.',
+    moves: [['Shadow bolt', 'the bolt glows in its mouth (0.5 s)', 'a slow bolt at where Lio is: 18', 'side-step the bolt (it is slower than Lio runs), then chase the slime down']] },
+  { id: 'cinder-slime', group: [['cinder-slime']], where: 'Whispering Woods (the old burning)',
+    look: 'A slime still smouldering from the burning of the woods. It hangs back, sinks into the ground and bursts up under Lio.',
+    moves: [['Cinder burst', 'it sinks; a red circle opens under Lio (1.0 s) with embers rising', 'it erupts out of the circle in flames: 35', 'leave the circle; it comes up next to you and is slow to crawl away']] },
+  { id: 'elite-wolf', group: [['gloom-wolf', true]], where: 'Whispering Woods (one per nest)',
+    look: 'An Elite: a gloom-wolf in a violet aura, with 2.5x the HP and one special on top of its Bite.',
+    moves: [['Bite', 'its ember eyes flare (0.4 s)', 'a lunge and a bite: 22', 'as the gloom-wolf'],
+      ['Charge', 'a red line (1.0 s)', 'it runs the line: 40', 'step off the line; Step through it for a Perfect']] },
+  { id: 'gloomhound', boss: true, where: 'Chapter 1, Wickhaven green',
+    look: "Gloomhound Alpha: a huge smoke wolf with ember eyes and a frayed red collar with a bell. Beaten, it is cleansed into Biscuit, the Hendersons' old sheepdog.",
+    moves: [['Bite', 'a red cone (0.62 s; 0.46 s in phase 2)', '45', 'get behind or beside it; Step through the cone'],
+      ['Pounce', 'a red line (0.9 s; 0.64 s)', 'it leaps the line: 70', 'step off the line; in phase 2 it pounces twice'],
+      ['Howl', 'a red ring (1.0 s), at half HP and then every 9 s', '30, and the smoke thickens: faster, double Pounce', 'walk out of the ring']] },
+];
+const foeShow = { cb: null, key: '' };
+let foeCtx = null;
+const foeName = f => f.boss ? (BOSSES[f.id] ? BOSSES[f.id].name : f.id) : (f.id === 'elite-wolf' ? 'Elite gloom-wolf' : SHADOW_FIGHT[f.id].name.replace(/^./, c => c.toUpperCase()));
+function setupFoes() {
+  const list = $('foelist'), have = f => f.boss ? !!BOSSES[f.id] : !!SHADOWS[f.group[0][0]];
+  list.innerHTML = '';
+  for (const [title, boss] of [['Shadows (Arc 1)', false], ['Bosses', true]]) {
+    const h = document.createElement('h3'); h.textContent = title.toUpperCase(); list.appendChild(h);
+    for (const f of FOES.filter(q => !!q.boss === boss && have(q))) {
+      const b = document.createElement('button');
+      b.dataset.foe = f.id;
+      b.innerHTML = `${foeName(f)}<small>${f.boss ? 'boss' : f.id === 'elite-wolf' ? 'Elite' : SHADOW_FIGHT[f.id].arch}</small>`;
+      b.onclick = () => selectFoe(f.id);
+      list.appendChild(b);
+    }
+  }
+  const c = $('foeCanvas'); c.width = CB.W; c.height = CB.H;
+  const z = Math.max(2, +$('zoom').value);
+  c.style.width = CB.W * z + 'px'; c.style.height = CB.H * z + 'px';
+  foeCtx = c.getContext('2d'); foeCtx.imageSmoothingEnabled = false;
+  selectFoe(FOES.some(f => f.id === state.foe && have(f)) ? state.foe : FOES.find(have).id);
+}
+function selectFoe(id) {
+  state.foe = id;
+  const f = FOES.find(q => q.id === id), F = f.boss ? BOSSES[id] : SHADOW_FIGHT[f.group[0][0]];
+  document.querySelectorAll('#foelist button').forEach(b => b.classList.toggle('on', b.dataset.foe === id));
+  const hp = f.boss ? F.hp : Math.round(F.hp * (f.group[0][1] ? ELITE.hp : 1));
+  const tags = f.boss ? [`HP ${hp}`, 'phase change at 50%', 'control lasts 0.4 s, then 2.5 s immune', `size ${BOSSES[id].cell} px`]
+    : [`${f.id === 'elite-wolf' ? 'Elite ' : ''}${F.arch}`, `HP ${hp}`, `speed ${F.speed}`, ...(F.fly ? ['flies'] : []), ...(F.big ? ['big: no throws'] : [])];
+  $('foecard').innerHTML = `<h2>${foeName(f)}</h2><div class="from">${f.where}</div><p>${f.look}</p>` +
+    `<div class="moves">${f.moves.map(([n, tell, hit, beat]) => `<div><b>${n}</b><span><i>Tell:</i> ${tell}</span><span><i>Hit:</i> ${hit}</span><span><i>Beat it:</i> ${beat}</span></div>`).join('')}</div>` +
+    `<div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>`;
+  foeShow.key = '';
+}
+function foeShowFrame(dt) {
+  const f = FOES.find(q => q.id === state.foe), lio = $('foeLio').value;
+  const outer = [cb, cbCtx, cbEnv];
+  cbEnv = { stance: $('foeClass').value, weapon: STANCE_PICK[$('foeClass').value], foe: f.boss ? f.id : 'show:' + f.id, log: 'foeLog', live: true, lio };
+  cbCtx = foeCtx;
+  const key = `${f.id}|${cbEnv.stance}`;
+  if (foeShow.key !== key) { foeShow.key = key; cb = null; cbReset(); foeShow.cb = cb; cb.hero.y = f.boss ? 220 : 196; cbLog(`—— ${foeName(f)} ——`); }
+  cb = foeShow.cb;
+  try {
+    cbFrame(dt);
+    cbDraw();
+    const foes = cb.enemies.filter(e => !e.dead);
+    $('foeInfo').textContent = foes.map(e => e.act ? e.act.kind : e.moving ? 'moving' : 'waiting').join(' · ');
+  } finally { [cb, cbCtx, cbEnv] = outer; }
+}
+
 function setupGallery() {
   const items = [
     ['hero/anim/attack.gif', 'Attack, every rank'], ['hero/anim/cast.gif', 'Cast, every rank'], ['hero/anim/idle.gif', 'Idle, every rank'],
@@ -2582,6 +3008,7 @@ function tick(now) {
   if (!$('paused').checked) state.clock += dt * +$('speed').value;
   const t = state.clock - state.t0;
   if (state.tab === 'hero') for (const s of heroSt) s.info.textContent = heroScene(s.ctx, s.dir, t);
+  if (state.tab === 'foes' && foeCtx && !$('paused').checked) foeShowFrame(Math.min(dt, 50) * +$('speed').value);
   if (state.tab === 'arts' && artCtx && !$('paused').checked) artShowFrame(Math.min(dt, 50) * +$('speed').value);
   if (state.tab === 'combat' && cb) {
     if (!$('paused').checked) cbFrame(Math.min(dt, 50) * +$('speed').value);
@@ -2594,13 +3021,13 @@ function tick(now) {
 const SAVE_KEY = 'kotl-preview';
 const SAVED_IDS = ['face', 'hair', 'rank', 'zoom', 'speed', 'ground', 'weapon', 'aura', 'power', 'shots', 'dummyOn',
                    'artWeapon', 'artFoe', 'artSurge', 'cbClass', 'cbWeapon', 'cbFeel', 'cbFoe', 'cbSwings', 'cbFast'];
-const TABS = ['hero', 'arts', 'combat', 'gallery'];
+const TABS = ['hero', 'arts', 'combat', 'foes', 'gallery'];
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { saved = {}; }
 saved.controls = saved.controls || {}; saved.scroll = saved.scroll || {};
 function save() {
   for (const id of SAVED_IDS) { const el = $(id); if (el) saved.controls[id] = el.type === 'checkbox' ? el.checked : el.value; }
-  Object.assign(saved, { tab: state.tab, action: state.action, art: state.art });
+  Object.assign(saved, { tab: state.tab, action: state.action, art: state.art, foe: state.foe });
   saved.scroll[state.tab] = window.scrollY;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); } catch (e) { /* private mode: just don't remember */ }
 }
@@ -2629,6 +3056,8 @@ async function main() {
   if (!D) throw new Error('art/previews/page-data.js is missing: rebuild the art (python3 build.py arts)');
   [ARTS, PROJ, SPAWN] = [D.arts, D.projectiles, D.spawns];
   VFX = D.vfx ? D.vfx.effects : {};
+  SHADOWS = D.shadows || {};
+  if (!Object.keys(SHADOWS).length) for (const k of Object.keys(SHADOW_GROUPS)) $('cbFoe').querySelector(`[value=${k}]`).remove();
   for (const [k, b] of Object.entries(D.bosses || {})) if (BOSS_FIGHT[k]) BOSSES[k] = { ...b, ...BOSS_FIGHT[k], ax: b.anchor[0], ay: b.anchor[1] };
   if (!Object.keys(BOSSES).length) $('cbFoe').querySelector('[value=gloomhound]').remove();
   fillSelect($('hair'), [['Hair', [...HAIRS.map(h => [h, h]), ['none', 'bald']]]], 'short');
@@ -2642,19 +3071,22 @@ async function main() {
   $('actions').onclick = e => { const a = e.target.dataset.a; if (!a) return; state.action = a; state.t0 = state.clock;
     document.querySelectorAll('#actions .chip').forEach(b => b.classList.toggle('on', b.dataset.a === a)); };
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
-  $('zoom').oninput = () => { rebuild(); setupCombat(); setupArtCanvas(); };
+  $('zoom').oninput = () => { rebuild(); setupCombat(); setupArtCanvas(); setupFoes(); };
   $('weapon').onchange = () => { state.t0 = state.clock; };
   rebuild();
   setupArts();
   restore('artWeapon'); restore('artFoe'); restore('artSurge');
   setupArtCanvas();
+  if (saved.foe) state.foe = saved.foe;
+  setupFoes();
+  restore('foeLio'); restore('foeClass');
   setupGallery();
   setupCombat();
   if (saved.controls.cbClass && saved.controls.cbClass !== $('cbClass').value && ARTS.moves[saved.controls.cbClass]) {
     $('cbClass').value = saved.controls.cbClass; cbClassChanged();
   }
   restore('cbWeapon');
-  $('cbFoe').onchange = () => { cbReset(); cbLog(`—— ${BOSSES[cbFoe()] ? BOSSES[cbFoe()].name : cbFoe() === 'orc' ? 'orcs' : 'dummies'} ——`); };
+  $('cbFoe').onchange = () => { cbReset(); cbLog(`—— ${BOSSES[cbFoe()] ? BOSSES[cbFoe()].name : $('cbFoe').selectedOptions[0].textContent} ——`); };
   // events that change a control, the action or the Art all end in a save; so do scrolling and leaving
   document.addEventListener('change', save); document.addEventListener('input', save);
   document.addEventListener('click', () => setTimeout(save));

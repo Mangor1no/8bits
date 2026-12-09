@@ -167,6 +167,15 @@ Envenomed enemy dies. The small bounces and every other effect stay pixelfx.
 29 (big: 36) px above. Rows, each in the directions down, left, right, up: idle 4, walk 6, attack 8 (0-1 wind-up,
 held while the telegraph fills, 2-7 the swing once it lands), hurt 6, death 8.
 
+**The shadows** (`build.py craftpix`, `_shadows`): CraftPix freebies recoloured to the shadow ramp (violet-black,
+its darkest the outline) with ember eyes, one archetype each (`docs/systems/combat.md` §5). From the *Hunt Animals*
+pack (32 × 32 cells): `gloom-wolf.png` (the fox; Rusher), `shadow-crow.png` (the black grouse; Swarm, flies) and
+`thorn-boar.png` (the boar; Brute). From the *Slime Mobs* pack (64 × 64 cells): `murk-slime.png` (Slime1; Shooter)
+and `cinder-slime.png` (Slime3, its fire kept on an ember ramp; Caster). Each sheet's rows are its animations in the
+directions down, left, right, up; `shadows.json` gives per kind the cell, the feet anchor, `{animation: [first row,
+frames, ms]}` and `eyes` (`[animation][direction][frame]` = the ember pupils' pixels, which the game flares as a
+Rusher winds up). The smoke curling off them, the Elite's violet aura and the death puff are drawn by the game.
+
 ## `props/`
 
 `training-dummy.png`: 64 × 56 frames, the foot of its post on the anchor (32, 46). Rows: idle 4,
