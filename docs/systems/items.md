@@ -415,7 +415,7 @@ Found Storied items are recorded in **Flick's Ledger** (a collection page per sa
 | **Nerissa's Pearl** | Amulet | Soak also lowers enemy damage by 15% | Merfolk trader (Devoted) | *Heavier than it looks.* |
 | **Coralie's Songbook** | Charm | Ball Lightning zaps twice as fast; −20% damage a zap | Merfolk trader (Trusted) | *Every note slightly wrong. Still works.* |
 | **Marsh Lily** | Amulet | Soaked enemies can't regenerate and take +10% Frost damage | Drop: Bog Wyrm (Ch 9) | *Blooms again.* |
-| **Cairn Singer's Staff** | Weapon | Thunderfall leaves a charged scorch that adds 1 Static every second | Drop: Frostpeak monsters | *Hums in the cold.* |
+| **Cairn Singer's Staff** | Weapon | Storm Rune lasts 1 s longer and pulls what stands on it toward its middle | Drop: Frostpeak monsters | *Hums in the cold.* |
 | **Shrine of Dawn Bell** | Charm | Light Arts cast in the first 5 s of a battle deal +50% | Drop: The Mirror Knight (Ch 5) | *Rung once a morning.* |
 
 ### Artificer

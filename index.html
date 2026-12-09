@@ -403,7 +403,7 @@ function vfxFrame(ctx, name, layer, k, dir, x, y) {
   const w = Math.ceil(v.frame[0] / s), h = Math.ceil(v.frame[1] / s);
   const sx = (k % v.cols) * w, sy = (d * v.rows_per_dir + Math.floor(k / v.cols)) * h;
   const dx = Math.round(x - v.anchor[0]), dy = Math.round(y - v.anchor[1]);
-  const fade = v.loop ? 1 : Math.min(1, (v.frames - k) / 4);     // cut one-shots end softly
+  const fade = v.loop || v.soft_end === false ? 1 : Math.min(1, (v.frames - k) / 4);     // cut one-shots end softly (not those a loop takes over from)
   if (layer !== 'light') { ctx.globalAlpha = fade; ctx.drawImage(im, sx, sy, w, h, dx, dy, w, h); ctx.globalAlpha = 1; return; }
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.globalAlpha = fade * VFX_TONE.light;
   ctx.drawImage(im, sx, sy, w, h, dx, dy, w * s, h * s);
@@ -693,6 +693,7 @@ function cbHit(e, h) {
     cbImpact('icebreak', e.x, e.y - 14); notes.push('SHATTER');
     cbAt(cb.g + 90, () => { for (const o of alive()) if (o !== e && dist(o, e) < 34) cbHit(o, { what: 'Shatter', dmg: 150, tier: 'heavy', el: 'frost', src: [e.x, e.y] }); });
   }
+  if (h.basic && (h.finisher || h.full)) for (const o of cb.objs) if (o.rune && !o.done && o.inside(e)) o.fire('set off by ' + h.what);
   if (cb.g < e.pinnedUntil && !h.crit) { h.dmg *= 2; notes.push('CRIT (pinned: Crash)'); }
   REACT[cbStance()](h, e, notes);
   if (h.gauge && cb.gauge < 3) { cb.gauge++; notes.push(`${M.gauge.name} ${cb.gauge}/3${cb.gauge === 3 ? ': next Art Surges' : ''}`); }
@@ -831,6 +832,7 @@ function cbDo(m, opt = {}) {
     const go = () => {
       if (m.leap_tiles) { x = h.x; y = h.y; } else if (tgt && m.under_target) { x = tgt.x; y = tgt.y; } else { x = h.x + ux * T(m.ahead_tiles || 1.5); y = h.y + uy * T(m.ahead_tiles || 1.5); }
       cbImpact(m.impact_on_target, x, y - 10);
+      if (m.rune_flash) cbVfx(m.rune_flash, x, y);     // Rune Burst: a rune goes off on the floor under it
       let n = 0;
       for (const e of alive()) if (Math.hypot(e.x - x, e.y - y) <= T(m.area_tiles || 1) + 6) { cbHit(e, { ...base, src: [x, y], gauge: base.gauge && n === 0 }); n++; }
       for (const o of cb.objs) if (o.struck && Math.hypot(o.x - x, o.y - y) <= T(m.area_tiles || 1) + 6) o.struck();
@@ -1000,10 +1002,13 @@ function cbPerfect(e, s) {
 
 // ---- things the moves and Arts leave on the field
 function cbRune(x, y, ms) {                          // Blink's rune: Static and a slow on what stands on it
-  cbVfx('cp-rune-ring-small', x, y, { until: cb.g + ms });
+  const draw = VFX['rune-s-draw'] ? VFX['rune-s-draw'].duration * 1000 : 0, rx = 22, ry = 13;
+  cbVfx('rune-s-draw', x, y);                        // it traces itself on, turns, and fades when it runs out
+  cbVfx('rune-s', x, y, { delay: draw, until: cb.g + ms });
+  cbVfx('rune-s-out', x, y, { delay: ms });
   const next = new Map();
   return { x, y, until: cb.g + ms, ground: true, update() {
-    for (const e of alive()) if (Math.abs(e.x - x) < 18 && Math.abs(e.y - y) < 9) {
+    for (const e of alive()) if (((e.x - x) / rx) ** 2 + ((e.y - y) / ry) ** 2 <= 1) {
       e.slowUntil = cb.g + 200;
       if (cb.g >= (next.get(e) || 0)) { next.set(e, cb.g + 1000); cbImpact('arcane-hit', e.x, e.y - 14); cbHit(e, { what: 'Blink rune', dmg: 20, tier: 'light', m: { applies: '1 Static' }, src: [x, y] }); }
     }
@@ -1503,23 +1508,52 @@ const ART = {
     };
     go(hx, hy, cbNearest(h, T(a.reach_tiles)), 0);
   },
-  'thunderfall'(a, s) {
-    const h = cb.hero, near = alive().sort((p, q) => dist(p, h) - dist(q, h));
-    const targets = s ? [0, 1, 2].map(i => near[i % Math.max(1, near.length)] || null) : [near[0] && dist(near[0], h) < T(7) ? near[0] : null];
-    const inArea = (o, c, r) => ((o.x - c.x) / r) ** 2 + ((o.y - c.y) / (r * 0.6)) ** 2 <= 1;   // the ring on the ground
+  'storm-rune'(a, s) {
+    // a rune circle drawn on the floor under the target: it slows and adds Static, then lightning falls into it.
+    // Rune Burst or Lightning Lance landing on it sets it off at once. Surged: three in a row, going off one by one.
+    const h = cb.hero, near = alive().sort((p, q) => dist(p, h) - dist(q, h)), [ux, uy] = uv(h.aim), R = T(a.area_tiles);
+    const first = near[0] && dist(near[0], h) < T(7) ? { x: near[0].x, y: near[0].y } : { x: h.x + ux * T(4), y: h.y + uy * T(4) };
+    const spots = (s ? [0, 1, 2] : [0]).map(k => ({
+      x: Math.max(R, Math.min(CB.W - R, first.x + ux * k * R * 2)),
+      y: Math.max(CB.TOP + R * 0.6 + 8, Math.min(CB.H - R * 0.6, first.y + uy * k * R * 1.2)) }));
+    const drawMs = VFX['rune-draw'] ? VFX['rune-draw'].duration * 1000 : 300, hotMs = 500;
     const lead = VFX['cp-thunder'] ? VFX['cp-thunder'].cues.hit * 1000 : 110;
-    targets.forEach((e, i) => cbAt(cb.g + i * 320, () => {
-      const [ux, uy] = uv(h.aim), spot = e && !e.dead ? { x: e.x, y: e.y } : { x: h.x + ux * T(4), y: h.y + uy * T(4) };
-      cbVfx('cp-rune-ring', spot.x, spot.y, { until: cb.g + a.mark_ms + 150 });
-      cbDim(a.mark_ms + 800, 0.4);
-      cbAt(cb.g + a.mark_ms - lead, () => cbVfx('cp-thunder', spot.x, spot.y));
-      cbAt(cb.g + a.mark_ms, () => {
-        cb.shake = { from: cb.real, ms: 220, amp: 4 }; cb.stopUntil = Math.max(cb.stopUntil, cb.real + 90);
-        const ball = cb.objs.find(o => o.ball && !o.done && dist(o, spot) < T(a.area_tiles) + 8);
-        if (ball) { cbLog('  the bolt bursts the Ball Lightning: a RING of lightning'); ball.burst(true); }
-        for (const o of alive()) if (inArea(o, spot, T(a.area_tiles))) cbHit(o, { what: a.name, dmg: a.damage * 100, tier: a.tier, m: { applies: '2 Static' }, stun: a.stun_ms, src: [spot.x, spot.y] });
-      });
-    }));
+    const runes = spots.map(({ x, y }, i) => {
+      const r = { x, y, rune: true, ground: true, done: false, next: new Map(), fireAt: cb.g + a.arm_ms + i * 250 };
+      r.until = r.fireAt + 800;
+      r.inside = o => ((o.x - x) / R) ** 2 + ((o.y - y) / (R * 0.6)) ** 2 <= 1;
+      r.anims = [cbVfx('rune-draw', x, y), cbVfx('rune', x, y, { delay: drawMs, until: r.fireAt - hotMs }),
+                 cbVfx('rune-hot', x, y, { delay: r.fireAt - hotMs - cb.g, until: r.fireAt })].filter(Boolean);
+      r.update = () => {
+        if (r.done) return;
+        for (const e of alive()) if (r.inside(e)) {
+          e.slowUntil = cb.g + 200;
+          if (cb.g >= (r.next.get(e) || 0)) { r.next.set(e, cb.g + a.tick_ms); cbHit(e, { what: a.name, dmg: a.tick_damage * 100, tier: 'light', m: { applies: '1 Static' }, src: [x, y], quiet: true, kb: 0 }); }
+        }
+        if (cb.g >= r.fireAt) r.fire();
+      };
+      r.struck = () => r.fire('set off by Rune Burst');
+      r.fire = why => {
+        if (r.done) return;
+        r.done = true; r.until = cb.g + 800;
+        for (const an of r.anims) an.until = cb.g;
+        if (why) cbLog(`  the Storm Rune is ${why}`);
+        cbVfx('rune-fire', x, y);
+        cbVfx('cp-thunder', x, y);
+        for (let k = 0; k < 6; k++) { const t = (k / 6) * Math.PI * 2 - Math.PI / 2; cbBolt(x + Math.cos(t) * R, y + Math.sin(t) * R * 0.6, x, y - 4, 170); }
+        cbDim(700, 0.4);
+        cbAt(cb.g + lead, () => {
+          cb.shake = { from: cb.real, ms: 220, amp: 4 }; cb.stopUntil = Math.max(cb.stopUntil, cb.real + 90);
+          const ball = cb.objs.find(o => o.ball && !o.done && r.inside(o));
+          if (ball) { cbLog('  the rune bursts the Ball Lightning: a RING of lightning'); ball.burst(true); }
+          for (const o of alive()) if (r.inside(o)) cbHit(o, { what: a.name, dmg: a.damage * 100, tier: a.tier, m: { applies: '2 Static' }, stun: a.stun_ms, src: [x, y] });
+        });
+        const nx = runes.find(o => !o.done);           // Surged: the next one goes off after it
+        if (nx) nx.fireAt = Math.min(nx.fireAt, cb.g + 250);
+      };
+      return r;
+    });
+    cb.objs.push(...runes);
   },
   'ball-lightning'(a, s) {
     const h = cb.hero, tgt = cbNearest(h, T(6)), [ux, uy] = uv(h.aim), [px, py] = uv(h.aim + 90), R = T(a.pull_tiles);

@@ -215,18 +215,21 @@
    "summon": null,
    "notes": "a bolt from the staff to the nearest enemy, then from each one hit to the next (chain 3), 90 ms apart; the game draws the bolts; cp-arcane-pop on each"
   },
-  "thunderfall": {
-   "title": "Thunderfall",
+  "storm-rune": {
+   "title": "Storm Rune",
    "from": "Mage II",
    "weapon": "staff",
    "hero_action": "cast",
    "effects": [
-    "cp-rune-ring",
+    "rune-draw",
+    "rune",
+    "rune-hot",
+    "rune-fire",
     "cp-thunder"
    ],
    "projectiles": [],
    "summon": null,
-   "notes": "cp-rune-ring turns on the ground under the target for 0.6 s, then cp-thunder falls on it"
+   "notes": "rune-draw under the target, then rune turning for 2.5 s (rune-hot for the last 0.5 s), then rune-fire and cp-thunder falling into it"
   },
   "ball-lightning": {
    "title": "Ball Lightning",
@@ -1930,6 +1933,7 @@
      "damage": 1.8,
      "tier": "heavy",
      "impact_on_target": "cp-rune-burst",
+     "rune_flash": "rune-s-fire",
      "under_target": true,
      "area_tiles": 1,
      "ahead_tiles": 3,
@@ -1995,7 +1999,7 @@
     "arrive": "cp-blink",
     "attack": {
      "what": "rune",
-     "rune": "cp-rune-ring-small",
+     "rune": "rune-s",
      "rune_ms": 3000,
      "applies": "1 Static, slow"
     },
@@ -2040,22 +2044,27 @@
      "surged": "leaps 6 times"
     },
     {
-     "id": "thunderfall",
-     "name": "Thunderfall",
+     "id": "storm-rune",
+     "name": "Storm Rune",
      "slot": "II",
      "cooldown_s": 8,
      "action": "cast",
      "effects": [
-      "cp-rune-ring",
+      "rune-draw",
+      "rune",
+      "rune-hot",
+      "rune-fire",
       "cp-thunder"
      ],
-     "mark_ms": 600,
      "area_tiles": 2,
+     "arm_ms": 2500,
+     "tick_ms": 1000,
+     "tick_damage": 0.2,
      "damage": 1.8,
      "stun_ms": 1000,
      "tier": "crushing",
-     "does": "a rune ring marks the ground under the target, then a bolt falls on it: everything in it is stunned 1 s (2 Static); on a Ball Lightning it bursts the orb in a ring of lightning",
-     "surged": "three bolts in a row"
+     "does": "a rune circle traces itself on the floor under the target; for 2.5 s it slows what stands on it and adds 1 Static a second, then it goes off and lightning falls into it: 180% to everything on it, stunned 1 s (2 Static). Rune Burst or Lightning Lance landing on it sets it off at once; going off under a Ball Lightning, it bursts the orb in a ring of lightning",
+     "surged": "three runes in a row, going off one after another"
     },
     {
      "id": "ball-lightning",

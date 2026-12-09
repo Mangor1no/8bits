@@ -76,8 +76,8 @@ charge has a `kind`: `shot` (projectiles from the weapon's spawn point), `melee`
 its impact plays on each enemy hit), `ground` (an impact on the ground under the target, or a set
 distance ahead) or `dash` (he moves along the aim and hits what he passes). The Mage's
 pieces: `projectiles/arcane-bolt.png`, `projectiles/arcane-spark.png`, `projectiles/lightning-lance.png`
-(drawn in code), and from `craftpix/`: `cp-rune-burst` (the finisher, on the ground under the target),
-`cp-blink` (where he Blinks from and to), `cp-rune-ring-small` (the rune he leaves), `cp-arcane-pop`
+(drawn in code), from `runes/`: `rune-s` (the rune he leaves, and Rune Burst's flash), and from `craftpix/`: `cp-rune-burst` (the finisher, on the ground under the target),
+`cp-blink` (where he Blinks from and to), `cp-arcane-pop`
 (the shots' hits) and `cp-arcane-burst` (Overload); the staff's charge glow is drawn by the game. The other classes' are named in
 their `moves` (impacts placed with their anchor on the cell centre: on the target's body for hits,
 on the ground for `judgement`, `avalanche-drop`, `glacier-breaker` and `step-dust`), plus
@@ -141,6 +141,17 @@ frame size and anchor (see `art/src/cast/beasts.py`).
 paving worn to sand at the edges, the back wall with its foot at y = 32, banners, pots, a tree. The dusk one is the
 same pixels pulled toward violet and darkened. `column-a.png`, `column-b.png` (and `-dusk`): the broken columns
 drawn on the two pillar spots, their foot on the spot; on temple ground a pillar blocks only the column's 12 × 6 foot.
+
+## `fx/runes/`: the Mage's rune circles (drawn in code)
+
+Drawn by `src/effects/runes.py` (no free pack has one that fits) and listed in `fx/runes.json` in `vfx.json`'s
+format, each with a `back` sheet (on the floor, under everyone) and a `light` sheet (a soft glow added on top); the
+anchor is the circle's middle on the floor. A circle seen from above (0.6 as tall as wide): an outer ring with a
+dark edge and four nodes, a band of glyphs, an inner ring, a hexagram and a bright heart. `rune` (64 wide, Storm
+Rune) and `rune-s` (44 wide, Blink's rune and Rune Burst's flash), each as `-draw` (traces itself on, 0.33 s; it
+doesn't fade at its end, the loop takes over), the plain name (turning: nodes round, hexagram the other way, a light
+along the glyphs; loops), `-hot` (`rune` only: every glyph flickering white just before it goes off), `-fire`
+(white, then spreading and fading, the glyphs floating up) and `-out` (fading away).
 
 ## `fx/craftpix/` (from CraftPix)
 

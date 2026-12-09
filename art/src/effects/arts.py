@@ -366,12 +366,14 @@ ARTS = [
         ['starfall-arrow'],
         notes='the circle opens on the target area; silver arrows fall into it for 3 s, about 5 a second'),
     # Mage (staff): Arcane, lightning for the big hits. Its effects are CraftPix's, baked by build.py craftpix
-    # (sprites/fx/craftpix.json); the bolts between enemies are drawn by the game.
+    # (sprites/fx/craftpix.json), and the rune circles, drawn in effects/runes.py (sprites/fx/runes.json); the
+    # bolts between enemies are drawn by the game.
     Art('chain-lightning', 'Chain Lightning', 'Mage I', 'staff', 'attack', ['cp-arcane-pop'],
         notes='a bolt from the staff to the nearest enemy, then from each one hit to the next (chain 3), 90 ms '
               'apart; the game draws the bolts; cp-arcane-pop on each'),
-    Art('thunderfall', 'Thunderfall', 'Mage II', 'staff', 'cast', ['cp-rune-ring', 'cp-thunder'],
-        notes='cp-rune-ring turns on the ground under the target for 0.6 s, then cp-thunder falls on it'),
+    Art('storm-rune', 'Storm Rune', 'Mage II', 'staff', 'cast', ['rune-draw', 'rune', 'rune-hot', 'rune-fire', 'cp-thunder'],
+        notes='rune-draw under the target, then rune turning for 2.5 s (rune-hot for the last 0.5 s), then rune-fire '
+              'and cp-thunder falling into it'),
     Art('ball-lightning', 'Ball Lightning', 'Mage III', 'staff', 'cast', ['cp-arcane-orb', 'cp-arcane-burst'],
         notes='cp-arcane-orb drifts out to the target area and loops there for 4 s, pulling and zapping; then '
               'cp-arcane-burst'),

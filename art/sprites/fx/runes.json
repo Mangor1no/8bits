@@ -1,0 +1,247 @@
+{
+ "effects": {
+  "rune-draw": {
+   "name": "rune-draw",
+   "frame": [
+    74,
+    62
+   ],
+   "anchor": [
+    37,
+    38
+   ],
+   "frames": 8,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.3333333333333333,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "runes/rune-draw.png",
+    "light": "runes/rune-draw-light.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "soft_end": false,
+   "desc": "Storm Rune (Mage II): traces itself on the floor: the rings sweep round from the top, then the glyphs light up"
+  },
+  "rune": {
+   "name": "rune",
+   "frame": [
+    74,
+    62
+   ],
+   "anchor": [
+    37,
+    38
+   ],
+   "frames": 12,
+   "fps": 10,
+   "loop": true,
+   "duration": 1.2,
+   "dirs": null,
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "runes/rune.png",
+    "light": "runes/rune-light.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "soft_end": true,
+   "desc": "Storm Rune (Mage II): turning on the floor: nodes round the ring, the hexagram the other way, a light along the glyphs; loops"
+  },
+  "rune-hot": {
+   "name": "rune-hot",
+   "frame": [
+    74,
+    62
+   ],
+   "anchor": [
+    37,
+    38
+   ],
+   "frames": 4,
+   "fps": 14,
+   "loop": true,
+   "duration": 0.2857142857142857,
+   "dirs": null,
+   "cols": 4,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "runes/rune-hot.png",
+    "light": "runes/rune-hot-light.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "soft_end": true,
+   "desc": "Storm Rune (Mage II): about to go off: every glyph white, flickering; loops"
+  },
+  "rune-fire": {
+   "name": "rune-fire",
+   "frame": [
+    74,
+    62
+   ],
+   "anchor": [
+    37,
+    38
+   ],
+   "frames": 9,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.45,
+   "dirs": null,
+   "cols": 9,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "runes/rune-fire.png",
+    "light": "runes/rune-fire-light.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "soft_end": true,
+   "desc": "Storm Rune (Mage II): goes off: white, then the rings spread and fade and the glyphs float up"
+  },
+  "rune-out": {
+   "name": "rune-out",
+   "frame": [
+    74,
+    62
+   ],
+   "anchor": [
+    37,
+    38
+   ],
+   "frames": 5,
+   "fps": 14,
+   "loop": false,
+   "duration": 0.35714285714285715,
+   "dirs": null,
+   "cols": 5,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "runes/rune-out.png",
+    "light": "runes/rune-out-light.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "soft_end": true,
+   "desc": "Storm Rune (Mage II): fades away without going off"
+  },
+  "rune-s-draw": {
+   "name": "rune-s-draw",
+   "frame": [
+    54,
+    50
+   ],
+   "anchor": [
+    27,
+    32
+   ],
+   "frames": 8,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.3333333333333333,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "runes/rune-s-draw.png",
+    "light": "runes/rune-s-draw-light.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "soft_end": false,
+   "desc": "Blink's rune and Rune Burst's flash: traces itself on the floor: the rings sweep round from the top, then the glyphs light up"
+  },
+  "rune-s": {
+   "name": "rune-s",
+   "frame": [
+    54,
+    50
+   ],
+   "anchor": [
+    27,
+    32
+   ],
+   "frames": 12,
+   "fps": 10,
+   "loop": true,
+   "duration": 1.2,
+   "dirs": null,
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "runes/rune-s.png",
+    "light": "runes/rune-s-light.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "soft_end": true,
+   "desc": "Blink's rune and Rune Burst's flash: turning on the floor: nodes round the ring, the hexagram the other way, a light along the glyphs; loops"
+  },
+  "rune-s-fire": {
+   "name": "rune-s-fire",
+   "frame": [
+    54,
+    50
+   ],
+   "anchor": [
+    27,
+    32
+   ],
+   "frames": 9,
+   "fps": 20,
+   "loop": false,
+   "duration": 0.45,
+   "dirs": null,
+   "cols": 9,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "runes/rune-s-fire.png",
+    "light": "runes/rune-s-fire-light.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "soft_end": true,
+   "desc": "Blink's rune and Rune Burst's flash: goes off: white, then the rings spread and fade and the glyphs float up"
+  },
+  "rune-s-out": {
+   "name": "rune-s-out",
+   "frame": [
+    54,
+    50
+   ],
+   "anchor": [
+    27,
+    32
+   ],
+   "frames": 5,
+   "fps": 14,
+   "loop": false,
+   "duration": 0.35714285714285715,
+   "dirs": null,
+   "cols": 5,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "runes/rune-s-out.png",
+    "light": "runes/rune-s-out-light.png"
+   },
+   "light_scale": 1,
+   "cues": {},
+   "place": "ground",
+   "soft_end": true,
+   "desc": "Blink's rune and Rune Burst's flash: fades away without going off"
+  }
+ }
+}

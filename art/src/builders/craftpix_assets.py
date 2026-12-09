@@ -180,7 +180,7 @@ def _effects():
 
 
 # The Mage's Arcane effects (class-paths.md: Mage): the explosion pack's blue orb, dome burst and lightning, pulled to
-# violet, and the magic pack's flat rune ring, puff and pop, given our outline and a lit side.
+# violet, and the magic pack's flat puff and pop, given our outline and a lit side.
 ARCANE = [(0x14, 0x0a, 0x26), (0x2b, 0x12, 0x52), (0x48, 0x1c, 0x88), (0x6b, 0x2c, 0xc0), (0x9a, 0x48, 0xec),
           (0xc6, 0x84, 0xff), (0xec, 0xc8, 0xff), (0xff, 0xff, 0xff)]
 
@@ -226,15 +226,6 @@ def _cells(path, cell):
     return [im.crop((k * cell, 0, k * cell + cell, cell)) for k in range(im.width // cell)]
 
 
-def _squash(im, k):
-    """Laid on the floor: the rows thinned to k of their height (every row kept that a whole step lands on)."""
-    h = max(1, round(im.height * k))
-    res = Image.new('RGBA', (im.width, h))
-    for y in range(h):
-        res.alpha_composite(im.crop((0, int(y / k), im.width, int(y / k) + 1)), (0, y))
-    return res
-
-
 def _pack(name, frames, fps, anchor, desc, loop=False, cues=None):
     """Frames (all one size) into a sheet in vfx.json's format, trimmed to what they ever draw; anchor in the frame."""
     box = None
@@ -270,7 +261,7 @@ def _mage_fx():
     fx['cp-rune-burst'] = _pack('cp-rune-burst', oval, 18, (o[0], o[1] + 8),
                                 'Rune Burst (the combo finisher): a dome of arcane light bursts out of the floor '
                                 'under the target', cues={'hit': 0.17})
-    # Thunderfall: the bolt comes down (beginning), holds (cycle), thins away (end); the floor splash under it
+    # Storm Rune and Tempest: the bolt comes down (beginning), holds (cycle), thins away (end); the floor splash under it
     L = os.path.join(ex, 'Lightning')
     bolt = _frames(L, [f'Lightning_beginning{i}.png' for i in range(1, 6)] +
                    [f'Lightning_cycle{i}.png' for i in (1, 2, 3, 4)] + [f'Lightning_end{i}.png' for i in range(1, 4)])
@@ -285,14 +276,8 @@ def _mage_fx():
         f.alpha_composite(b, (0, 0))
         frames.append(_violet(_half(f)))
     fx['cp-thunder'] = _pack('cp-thunder', frames, 18, (frames[0].width // 2, (bh - 4) // 2),
-                             'Thunderfall and Tempest: a bolt slams down onto the floor (strikes on frame 3), holds, '
+                             'Storm Rune and Tempest: a bolt slams down onto the floor (strikes on frame 3), holds, '
                              'thins away; anchor on the floor where it lands', cues={'hit': 2 / 18})
-    ring = [_violet(_squash(f, 0.55), 2) for f in _cells(os.path.join(mg, '2.png'), 72)]
-    fx['cp-rune-ring'] = _pack('cp-rune-ring', ring, 10, (36, round(36 * 0.55)),
-                               'Thunderfall\'s mark: a spiked rune ring turning on the floor where the bolt will '
-                               'fall; loops', loop=True)
-    fx['cp-rune-ring-small'] = _pack('cp-rune-ring-small', [_half(f) for f in ring], 10, (18, round(18 * 0.55)),
-                                     'Blink\'s rune: the ring at half size, left where he stood; loops', loop=True)
     puff = [_shade_flat(_half(f)) for f in _cells(os.path.join(mg, '9.png'), 72)]
     fx['cp-blink'] = _pack('cp-blink', puff, 18, (19, 31),
                            'Blink (the Mage\'s Step), where he leaves and where he lands: a puff of arcane light')

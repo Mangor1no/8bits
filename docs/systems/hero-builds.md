@@ -71,7 +71,7 @@ Lio uses the classic six attributes, with their standard names and three-letter 
 | Staff (Mage) | WIS (basic attacks are arcane bolts) |
 | Crossbow (Artificer) | DEX; **constructs** scale with INT |
 | **Weapon Arts** (Chain of Dawn, Dawn Shield, Glacier Cleave, Blizzard, Avalanche, Split Arrow, Venom Bloom, Flare Slash, Dawnbreaker Cut...) | The weapon's attribute |
-| **Spell Arts** (Chain Lightning, Thunderfall, Ball Lightning, Starfall, Tempest...) | WIS; their healing too; their pull (Ball Lightning) and stuns (Thunderfall, Tempest) also with CHA |
+| **Spell Arts** (Chain Lightning, Storm Rune, Ball Lightning, Starfall, Tempest...) | WIS; their healing too; their pull (Ball Lightning) and stuns (Storm Rune, Tempest) also with CHA |
 | **Aura Arts** (Sanctuary Bell, Red Fox, Wickhaven Stand, Beacon) | CHA (strength of the effect) |
 | **Construct Arts** (Bouncing Bomb, Ballista Turret, Chain Mines, Forge Titan) | INT |
 | Ailments (Burn, Rend, Venom, Chill...) | Damage from the Art that applied them; effect from WIS |
@@ -86,7 +86,7 @@ Every Light Art is tagged **Weapon**, **Spell**, **Aura** or **Construct** in it
 | **Breaker** | **STR** | CON | Biggest hits; needs a deep HP pool (and Last Stand lives on it) |
 | **Assassin** | **DEX** | INT | Speed and dodges; INT finds the weak point for huge crits |
 | **Archer** | **DEX** | WIS | Bow damage and speed; WIS gives the eye for crits and powers Marks |
-| **Mage** | **WIS** | CHA | Spells from WIS; CHA makes the storm obey: Ball Lightning's pull, Thunderfall's and Tempest's stuns (Coralie sings) |
+| **Mage** | **WIS** | CHA | Spells from WIS; CHA makes the storm obey: Ball Lightning's pull, Storm Rune's and Tempest's stuns (Coralie sings) |
 | **Artificer** | **INT** | DEX | Constructs from INT; the crossbow from DEX |
 
 Every attribute except CON is a primary for at least one class and a secondary for another:
@@ -314,7 +314,7 @@ The Capstone choice means even the same two classes can play differently on anot
 | **Breaker** (cleave, area) | Glacier Cleave · Frost Quake (Frost, Chill) · Blizzard (spin) | *Sweeping Blows* (basic attacks hit all round), *Not Today* (survive a lethal hit once per battle), *Eye of the Storm* (Blizzard pulls enemies in) | **Unstoppable**: hits deal 80% more damage, stun and splash; attack-speed bonuses don't apply | **Last Stand**: below 50% HP, +60% Attack and +15% life steal; can't be healed above 50% |
 | **Assassin** (speed, damage) | Fox Step (dash through) · Thousand Cuts · Red Fox (+40% attack speed) | *Frenzy* (hits stack attack speed), *Scent of Blood* (+Rend damage), *Pack Instinct* (+attack speed per pet) | **Bladedancer**: every dodge triggers a free crit counter | **Hunter**: Rend stacks to 10; enemies below 15% HP are executed |
 | **Archer** (projectiles, poison) | Pinning Shot (Venom) · Split Arrow · Venom Bloom (venom cloud) | *Ricochet* (arrows bounce), *Split Shaft* (arrows split), *Silver Fletching* (crits Mark) | **Blightbow**: every arrow applies Venom; Venom stacks to 12 | **Windrunner**: +50% attack speed, arrows chain; −20% crit damage |
-| **Mage** (projectiles, area) | Chain Lightning (leaps, Static) · Thunderfall (falls from the sky, stuns) · Ball Lightning (pulls in, zaps, bursts) | *Conductor* (+damage to enemies with Static), *Overflow* (overhealing becomes a barrier), *Life Spark* (spells heal per enemy hit) | **Stormcaller**: Light Arts deal 100% more damage; combo hits 1–2 deal none, finishers give 2 Arcana | **Wellspring**: spell hits heal Lio and pets; overhealing bursts as Arcane damage |
+| **Mage** (projectiles, area) | Chain Lightning (leaps, Static) · Storm Rune (a rune circle that slows, then calls a bolt down; stuns) · Ball Lightning (pulls in, zaps, bursts) | *Conductor* (+damage to enemies with Static), *Overflow* (overhealing becomes a barrier), *Life Spark* (spells heal per enemy hit) | **Stormcaller**: Light Arts deal 100% more damage; combo hits 1–2 deal none, finishers give 2 Arcana | **Wellspring**: spell hits heal Lio and pets; overhealing bursts as Arcane damage |
 | **Artificer** (burning, minions) | Bouncing Bomb (Burn, burning ground) · Ballista Turret · Chain Mines (a minefield) | *Riveted* (constructs +HP), *Firebrand Crew* (constructs' hits Burn), *Wildfire* (Burn spreads on death) | **Siegewright**: +2 construct limit, constructs +50% damage; Lio's own bolts −40% | **Forgemaster**: every hit Burns, +60% Burn damage, forging costs halved |
 
 ---

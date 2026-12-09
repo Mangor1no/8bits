@@ -152,57 +152,7 @@
     "hit": 0.1111111111111111
    },
    "place": "ground",
-   "desc": "Thunderfall and Tempest: a bolt slams down onto the floor (strikes on frame 3), holds, thins away; anchor on the floor where it lands"
-  },
-  "cp-rune-ring": {
-   "name": "cp-rune-ring",
-   "frame": [
-    72,
-    40
-   ],
-   "anchor": [
-    36,
-    20
-   ],
-   "frames": 8,
-   "fps": 10,
-   "loop": true,
-   "duration": 0.8,
-   "dirs": null,
-   "cols": 8,
-   "rows_per_dir": 1,
-   "sheets": {
-    "front": "craftpix/cp-rune-ring-front.png"
-   },
-   "light_scale": 1,
-   "cues": {},
-   "place": "ground",
-   "desc": "Thunderfall's mark: a spiked rune ring turning on the floor where the bolt will fall; loops"
-  },
-  "cp-rune-ring-small": {
-   "name": "cp-rune-ring-small",
-   "frame": [
-    36,
-    20
-   ],
-   "anchor": [
-    18,
-    10
-   ],
-   "frames": 8,
-   "fps": 10,
-   "loop": true,
-   "duration": 0.8,
-   "dirs": null,
-   "cols": 8,
-   "rows_per_dir": 1,
-   "sheets": {
-    "front": "craftpix/cp-rune-ring-small-front.png"
-   },
-   "light_scale": 1,
-   "cues": {},
-   "place": "ground",
-   "desc": "Blink's rune: the ring at half size, left where he stood; loops"
+   "desc": "Storm Rune and Tempest: a bolt slams down onto the floor (strikes on frame 3), holds, thins away; anchor on the floor where it lands"
   },
   "cp-blink": {
    "name": "cp-blink",

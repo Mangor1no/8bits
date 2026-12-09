@@ -99,7 +99,7 @@ Every class follows the same pattern, so players always know where to look.
 |---|---|---|---|---|---|
 | 1 | **Apprentice's Robes** *Chalk on the sleeves.* | Human | H A G B | −8% cooldowns | **Chain Lightning adds 2 Static to every enemy it leaps to** |
 | 2 | **Tidecaller Court** *Worn at court. Ruined at sea.* | Merfolk | W H Am C | +20% Arcane damage | **Arcane hits Soak**, so they Conduct (lightning runs through every Soaked enemy within 3 tiles) |
-| 3 | **Frostpeak Shaman** *Bone beads that click in the cold.* | Orc | A G B R | Thunderfall's ring 50% wider | **An Overload leaves its enemy Charged again** (once each); Thunderfall recasts when a Charged enemy dies (once every 4 s) |
+| 3 | **Frostpeak Shaman** *Bone beads that click in the cold.* | Orc | A G B R | Storm Rune 50% wider | **An Overload leaves its enemy Charged again** (once each); Storm Rune recasts when a Charged enemy dies (once every 4 s) |
 | 4 | **Long Night Choir** *They sang so the dark would know someone was awake.* | Human | H R Am C | Ball Lightning lasts 50% longer | **Ball Lightning follows Lio's target**; every enemy it pulls in heals Lio 1% |
 | 5 | **Coral Crown** *Too big for Coralie. She'll grow.* | Merfolk ×2, Orc ×2 | W A G Am | Lenses +15% effect | **Tempest** casts at the start of each battle and every 20 s; Arts cast during it double-cast. Leans **Stormcaller**. |
 | 6 | **Prism Regalia** *All six colors, one robe.* | Merfolk, Orc, Elf, Dwarf | W A B C | +20% reaction damage | Each reaction gives a **Prism stack** (+5% element damage, max 10). At 10, the next reaction triggers **every** reaction. |

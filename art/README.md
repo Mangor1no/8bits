@@ -47,11 +47,12 @@ committed sheets stay as they are.
 
 The **Mage's Arcane effects** come from two of those freebies, recoloured to the violet Arcane ramp and given our
 outline (`_mage_fx` in the same builder): the *Explosions* pack's blue orb (Ball Lightning, and its burst for
-Overload), its dome burst (Rune Burst) and its lightning (Thunderfall, Tempest), and the *Pixel Magic Sprite Effects*
-pack (`vendor/craftpix/magic-effects/`) rune ring (Thunderfall's mark, Blink's rune), puff (Blink) and pop (the
-shots' hits). They go to `sprites/fx/craftpix/cp-*.png` and `craftpix.json`, which the page plays like pixelfx's.
+Overload), its dome burst (Rune Burst) and its lightning (Storm Rune, Tempest), and the *Pixel Magic Sprite Effects*
+pack (`vendor/craftpix/magic-effects/`) puff (Blink) and pop (the shots' hits). They go to `sprites/fx/craftpix/cp-*.png` and `craftpix.json`, which the page plays like pixelfx's.
 The Mage's shots (arcane bolt, spark, Lightning Lance) are drawn in `src/effects/projectiles.py`; the lightning
-between enemies and the staff's charge glow are drawn by the game.
+between enemies and the staff's charge glow are drawn by the game. No free pack has a rune circle that fits (the
+cave pack's are skull pentagrams), so the runes are ours: `src/effects/runes.py` draws them (`build.py fx`) to
+`sprites/fx/runes/` and `runes.json`: the big one for Storm Rune, the small one for Blink's rune and Rune Burst.
 
 ## Bosses
 

@@ -1,7 +1,7 @@
 """Projectiles and their impacts: game sheets, projectiles.json and the previews."""
 import json
 
-from effects import projectiles
+from effects import projectiles, runes
 from builders.common import out
 
 
@@ -14,3 +14,4 @@ def build():
         json.dump(projectiles.catalogue(), f, indent=1)
     projectiles.preview_sheet(out('previews', 'fx', 'projectiles.png'))
     projectiles.preview_gif(out('previews', 'fx', 'projectiles.gif'))
+    runes.build()                                   # the Mage's rune circles (sprites/fx/runes.json)

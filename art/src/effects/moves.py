@@ -283,7 +283,7 @@ MOVES = {
             _shot('Arcane bolt', 1.0, 'arcane-bolt'),
             _shot('Spark Fan', 0.4, 'arcane-spark', fan=[-15, 0, 15], range_tiles=4, applies='1 Static'),
             {'name': 'Rune Burst', 'kind': 'ground', 'action': 'cast', 'from_frame': 0, 'ms': 70,
-             'damage': 1.8, 'tier': 'heavy', 'impact_on_target': 'cp-rune-burst', 'under_target': True,
+             'damage': 1.8, 'tier': 'heavy', 'impact_on_target': 'cp-rune-burst', 'rune_flash': 'rune-s-fire', 'under_target': True,
              'area_tiles': 1, 'ahead_tiles': 3, 'applies': '2 Static', 'gauge': 1, 'finisher': True,
              'knockback_tiles': 1},
         ],
@@ -295,7 +295,7 @@ MOVES = {
                             'projectiles': ['lightning-lance'], 'fan': [0], 'pierce': True,
                             'applies': '2 Static', 'gauge': 1}},
         'step': {**STEP, 'name': 'Blink', 'tiles': 2.5, 'leave': 'cp-blink', 'arrive': 'cp-blink',
-                 'attack': {'what': 'rune', 'rune': 'cp-rune-ring-small', 'rune_ms': 3000, 'applies': '1 Static, slow'},
+                 'attack': {'what': 'rune', 'rune': 'rune-s', 'rune_ms': 3000, 'applies': '1 Static, slow'},
                  'perfect': 'Primed', 'perfect_effect': 'cp-blink', 'counter': 'an instant Lightning Lance'},
         'position': 'reactions: 5 Static, then any Static hit is Overload',
         'gauge': {'name': 'Arcana', 'pips': 3, 'colour': '#c684ff'},
@@ -309,12 +309,14 @@ MOVES = {
              'does': 'a bolt from the staff strikes the nearest enemy and leaps on to the next, up to 3, growing '
                      '+30% each leap (1 Static each); cast at a Ball Lightning, it leaps to everything the ball holds',
              'surged': 'leaps 6 times'},
-            {'id': 'thunderfall', 'name': 'Thunderfall', 'slot': 'II', 'cooldown_s': 8, 'action': 'cast',
-             'effects': ['cp-rune-ring', 'cp-thunder'], 'mark_ms': 600, 'area_tiles': 2, 'damage': 1.8,
-             'stun_ms': 1000, 'tier': 'crushing',
-             'does': 'a rune ring marks the ground under the target, then a bolt falls on it: everything in it is '
-                     'stunned 1 s (2 Static); on a Ball Lightning it bursts the orb in a ring of lightning',
-             'surged': 'three bolts in a row'},
+            {'id': 'storm-rune', 'name': 'Storm Rune', 'slot': 'II', 'cooldown_s': 8, 'action': 'cast',
+             'effects': ['rune-draw', 'rune', 'rune-hot', 'rune-fire', 'cp-thunder'], 'area_tiles': 2,
+             'arm_ms': 2500, 'tick_ms': 1000, 'tick_damage': 0.2, 'damage': 1.8, 'stun_ms': 1000, 'tier': 'crushing',
+             'does': 'a rune circle traces itself on the floor under the target; for 2.5 s it slows what stands on '
+                     'it and adds 1 Static a second, then it goes off and lightning falls into it: 180% to everything '
+                     'on it, stunned 1 s (2 Static). Rune Burst or Lightning Lance landing on it sets it off at once; '
+                     'going off under a Ball Lightning, it bursts the orb in a ring of lightning',
+             'surged': 'three runes in a row, going off one after another'},
             {'id': 'ball-lightning', 'name': 'Ball Lightning', 'slot': 'III', 'cooldown_s': 12, 'action': 'cast',
              'effects': ['cp-arcane-orb', 'cp-arcane-burst'], 'lasts_s': 4, 'pull_tiles': 2.5, 'tick_ms': 400,
              'zaps': 3, 'damage': 0.35, 'burst_damage': 1.5, 'tier': 'heavy',
