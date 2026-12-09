@@ -1,8 +1,9 @@
 # Art
 
-Pixel art for *Keeper of the Light*. New and redrawn art is made with PixelLab (see
-[PixelLab pieces](#pixellab-pieces)); the rest is still drawn in code. Either way every sheet is
-rebuilt by `src/build.py`. Style, proportions and palettes: [`docs/characters/README.md`](../docs/characters/README.md).
+Pixel art for *Keeper of the Light*. Most of it is drawn in code; the foes and bosses are modelled in 3D in code
+(`src/lib/sculpt.py`) or built from the LPC generator's layers (see [LPC](#lpc-the-shadow-people-and-the-orcs-in-8-directions)),
+and some older effects came from PixelLab (see [PixelLab pieces](#pixellab-pieces)). Every sheet is rebuilt by
+`src/build.py`. Style, proportions and palettes: [`docs/characters/README.md`](../docs/characters/README.md).
 
 ```
 art/
@@ -73,19 +74,29 @@ needs numpy: `pip install pillow numpy`). The build writes the credits for the i
 
 ## Bosses
 
-Each boss (`docs/characters/villains-and-bosses.md` §4) is a PixelLab character: its frames are kept as one strip per
-animation and direction in `src/pixellab/bosses/<boss>/<animation>/<direction>.png` (8 directions, the template clips
-that hold their shape). `python3 build.py bosses` ([src/builders/boss_assets.py](src/builders/boss_assets.py)) cleans
-stray pixels and packs `sprites/enemies/<boss>.png` and `sprites/enemies/bosses.json` (cell, feet anchor, directions,
-`{animation: [first row, frames, ms]}`), plus `previews/enemies/<boss>.gif`. The game makes the attacks the templates
-don't have (a bite, a pounce, a flinch) by moving those frames, rather than ship v3 clips that turn the creature round.
-So far: **Gloomhound Alpha** (Ch 1; idle, run, howl) and **The Thornmother** (Ch 2). The Thornmother is rooted, so
-she is a 1-direction PixelLab object (`'dirs': ['south']`; idle, lash, slam, weep, v3 clips), and her cleansed form,
-**Old Mother Oak** (its idle packed ping-pong as the `cleansed` animation), is in the same sheet; the thorns that burst
-from the ground in her fight are drawn by the game.
-The **Shade Sentinel** (Ch 3) carries a sword and shield, which the template clips drop, so its idle is the 8
-rotations (the game breathes it) and its walk and cleave are v3 clips in all 8 directions, centred on 128-px cells (frames
-that smear or recolour the sword dropped or redrawn); its cleansed heap of empty armour is one image in every row.
+Every boss (`docs/characters/villains-and-bosses.md` §4) faces 8 directions. `python3 build.py bosses`
+([src/builders/boss_assets.py](src/builders/boss_assets.py)) builds them and packs `sprites/enemies/<boss>.png` and
+`sprites/enemies/bosses.json` (cell, feet anchor, top, ground-shadow width, the 8 directions,
+`{animation: [first row, frames, ms]}`), plus `previews/enemies/<boss>.gif`. Each attack animation has its strike in the
+middle (the game holds the wind-up while the telegraph fills, `hitFrame` in `BOSS_FIGHT` where it differs). They come
+from three places:
+
+- **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
+  boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): Gloomhound Alpha
+  (its red collar and bell; idle, run, howl, bite), the Thornmother (her sorrowful face; idle, lash, slam, weep, and
+  Old Mother Oak as `cleansed`), the Bramblebeast (its curly pink tail; the gore toss), the Lost Caravan, the Bog Wyrm
+  (blue salamander toes), the Avalanche Troll (its knitted nightcap; the throw), the Sandshade Scorpion, the Cinder
+  Golem at its anvil among half-made swords, the Magma Drake coiled round the Beacon (tiny red wings), the Echo of the
+  Last Night (the six symbols), the Thornwall Sentinel, the Codex Guardian (Book-style, grey-violet and ink) and the
+  Gloom Colossus. Things that stay put in the world (the anvil, the Beacon) do not turn with the boss.
+- **From LPC layers** ([src/builders/boss_people.py](src/builders/boss_people.py), credited in
+  [LPC-CREDITS.md](LPC-CREDITS.md)): the Shade Sentinel (steel round a body of shadow, the journal through its chest
+  plate; its cleansed heap of armour is modelled), the Mirror Knight, Shadowed Pip (his wooden toy guard), the Siren on
+  her rock with the white flag, the Ice Warden (the message tube), the Black Knight / Hollow Keeper (T-visor, frosted
+  gauntlets, the black lantern), the Night Herald (the horn), and the groups: the Long Night's Vanguard under its black
+  banner, the Shadows of Despair (backs always turned to Lio; Elise's red scarf) and the six of the Hollow Vanguard.
+- **Lio himself**: Lio's Doubt and Shadow Lio are `hero/figure.py` turned to shadow by `src/builders/doubt.py`, kept as
+  strips in `src/pixellab/bosses/<boss>/` (the folder's old name; nothing in it is from PixelLab).
 
 ## PixelLab pieces
 

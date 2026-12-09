@@ -61,7 +61,7 @@ def quad(p, anim, t):
     gait = 0.0
     ph = t
     bob = 0.0
-    head_dy, head_dz, jaw, crouch, pitch, roll, sink = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+    head_dy, head_dz, jaw, crouch, pitch, roll, sink, look = 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
     if anim == 'run':
         gait = 1.0
         bob = abs(S(t)) * p.get('bob', 1.0)
@@ -87,6 +87,19 @@ def quad(p, anim, t):
         if p.get('ram'):                             # the boar and the stag drive with the head down
             head_dz -= jaw * 2
             pitch = -jaw * 6
+    elif anim == 'howl':                             # sits back, the head thrown up, the mouth open
+        k = ease(min(1.0, t / 0.35)) * (1 - ease(max(0.0, (t - 0.8) / 0.2)))
+        crouch, pitch, look, jaw, head_dz, head_dy = 1.2 * k, 14 * k, 42 * k, 0.8 * k, 2.5 * k, -1.5 * k
+    elif anim == 'gore':                             # head down, a lunge, then the tusks tossed up; recover
+        if t < 0.4:
+            q = ease(t / 0.4)
+            crouch, head_dz, head_dy, pitch, look = 1.5 * q, -2.5 * q, -1.5 * q, -6 * q, -18 * q
+        elif t < 0.6:
+            q = ease((t - 0.4) / 0.2)
+            crouch, head_dy, head_dz, pitch, look = 1.5 * (1 - q), -1.5 + 7 * q, -2.5 + 6.5 * q, -6 + 14 * q, -18 + 58 * q
+        else:
+            q = ease((t - 0.6) / 0.4)
+            head_dy, head_dz, pitch, look = 5.5 * (1 - q), 4 * (1 - q), 8 * (1 - q), 40 * (1 - q)
     z = legh + bh + bob - crouch - sink
     m = []
     # body: hindquarters, middle, chest
@@ -97,8 +110,10 @@ def quad(p, anim, t):
     # head
     hx, hy, hz = 0, L * 0.5 + p['neck'] + head_dy, z + p['headz'] + head_dz
     hr = p['head']
+    i0 = None
     if p['neck'] > 1:
         m += limb((0, L * 0.4, z + bh * 0.5), (0, hy - hr * 0.5, hz - hr * 0.3), bw * 0.65, hr * 0.7, p.get('mane', fur), 'neck')
+    i0 = len(m)
     m.append(ell((hx, hy, hz), (hr * 0.95, hr, hr * 0.88), fur, 'head', roll=roll * 0.5))
     sn, snl = p['snout'], p['snoutl']
     sz = hz - hr * 0.3 - p.get('snoutdrop', 0)
@@ -111,8 +126,13 @@ def quad(p, anim, t):
     m.append(ell((0, hy + hr * 0.7 + snl * 1.45, sz + 0.2), (sn * 0.55, 0.7, sn * 0.5), ramp('#06040A', '#0E0A16', '#1A1428'), 'nose', bias=0.3))
     ex, ey, ez = p.get('eye', (hr * 0.5, hr * 0.6, hr * 0.25))
     for sx in (1, -1):
-        m.append(ell((sx * ex, hy + ey, hz + ez), (0.75, 0.55, 0.55), p.get('eyecol', EMBER), 'eye', glow=True, bias=0.9))
+        m.append(ell((sx * ex, hy + ey, hz + ez), p.get('eyer', (0.75, 0.55, 0.55)), p.get('eyecol', EMBER), 'eye', glow=True, bias=0.9,
+                     roll=sx * p.get('eyetilt', 0)))
     for part in p.get('head_parts', lambda *a: [])(hy, hz, hr, jaw):
+        m.append(part) if not isinstance(part, list) else m.extend(part)
+    if look:                                         # the whole head tipped up (or down) about the neck
+        m[i0:] = turn(m[i0:], pitch=look, about=(0, hy - hr * 0.6, hz - hr * 0.2))
+    for part in p.get('neck_parts', lambda *a: [])(hy, hz, hr, z, L):
         m.append(part) if not isinstance(part, list) else m.extend(part)
     # tail
     tw = S(t * (2 if anim == 'idle' else 1)) * (1.5 if anim != 'death' else 0)
@@ -130,6 +150,8 @@ def quad(p, anim, t):
         foot = (side * lw * 1.05, fy + sw + (crouch * 0.6 if front else -crouch * 0.4), 0.9 + lift * 0.7)
         part = ('legL' if side > 0 else 'legR') + ('f' if front else 'b')
         _leg(m, hip, foot, p['legr'][0], p['legr'][1], p.get('legcol', fur), part, not front, p.get('paw'), p.get('hoof'))
+    if p.get('wrap'):                                # things wound round the body, moving with it
+        m += p['wrap'](z, L, bw, bh, pitch)
     return m
 
 
@@ -639,7 +661,15 @@ SAND = ramp('#1A120A', '#33241A', '#4E3826', '#6E5034', '#946E48', '#BC9462')
 SAND_DARK = ramp('#0E0A06', '#1E160E', '#2E2216', '#40301E', '#56422A', '#6E5634')
 
 
-def scorpion(anim, t):
+def scorpion_model(SAND=None, SAND_DARK=None, eyer=0.5, glints=False, legk=1.0, segs=7):
+    SAND = SAND or globals()['SAND']
+    SAND_DARK = SAND_DARK or globals()['SAND_DARK']
+    def model(anim, t):
+        return _scorpion(anim, t, SAND, SAND_DARK, eyer, glints, legk, segs)
+    return model
+
+
+def _scorpion(anim, t, SAND, SAND_DARK, eyer, glints, legk, segs):
     z, strike, pinch = 3.0, 0.0, 0.3
     if anim == 'attack':
         strike = ease(t / 0.5) if t < 0.5 else 1 - ease((t - 0.5) / 0.5)
@@ -648,7 +678,9 @@ def scorpion(anim, t):
     m = [ell((0, 0, z), (3.6, 5.2, 2.2), SAND, 'body'),
          ell((0, 4.4, z + 0.3), (2.8, 2.4, 1.8), SAND, 'head')]
     for sx in (1, -1):
-        m.append(ell((sx * 1.0, 6.2, z + 1.6), 0.5, EMBER, 'eye', glow=True, bias=1.0))
+        m.append(ell((sx * 1.0, 6.2, z + 1.6), eyer, EMBER, 'eye', glow=True, bias=1.0, roll=sx * -14 if glints else 0))
+        if glints:                                   # black glass: a cold glint on the shell
+            m.append(ell((sx * 1.6 - 0.8, -1.0 + sx, z + 2.0), (0.9, 0.5, 0.3), ramp('#B8C8E8'), 'glint', glow=True, bias=0.2))
         for k, ly in enumerate((2.6, 0.9, -0.8, -2.5)):
             ph = t * 2 + k / 4 + (0.5 if sx < 0 else 0)
             lift = max(0.0, S(ph)) * 1.4 * walk
@@ -656,23 +688,25 @@ def scorpion(anim, t):
             hip = (sx * 3.0, ly, z - 0.3)
             kn = (sx * 6.0, ly + sw * 0.5, z + 1.6 + lift)
             ft = (sx * 7.4, ly + sw - 0.4, 0.5 + lift * 0.4)
-            m += limb(hip, kn, 0.7, 0.55, SAND_DARK, 'leg', step=0.5) + limb(kn, ft, 0.55, 0.35, SAND_DARK, 'leg', step=0.5)
+            m += limb(hip, kn, 0.7 * legk, 0.55 * legk, SAND_DARK, 'leg', step=0.5) + limb(kn, ft, 0.55 * legk, 0.35 * legk, SAND_DARK, 'leg', step=0.5)
         sh, el = (sx * 2.2, 5.2, z), (sx * 4.6, 7.8, z + 0.6)
         pc = (sx * 3.4, 10.2 + strike * 0.8, z + 0.8)
         m += limb(sh, el, 0.9, 0.9, SAND, 'arm', step=0.5) + limb(el, pc, 0.9, 1.1, SAND, 'arm', step=0.5)
         m.append(ell((pc[0], pc[1] + 1.0, pc[2]), (1.6, 2.0, 1.1), SAND, 'claw'))
         m.append(ell((pc[0] - sx * 0.8, pc[1] + 2.6, pc[2]), (0.7, 1.4, 0.6), SAND, 'claw', yaw=-sx * (10 + pinch * 30)))
     # the tail: segments arching up and over, the sting striking forward
-    segs = 7
     for i in range(segs + 1):
         u = i / segs
         ang = math.pi * (0.15 + 0.85 * u) * (1 + strike * 0.35)
         rr = 6.0
         y = -4.6 - rr * math.sin(ang) * 0.9 + strike * u * u * 4
         zz = z + rr * (1 - math.cos(ang)) * 0.95 + 0.5
-        m.append(ell((0, y, zz), 1.6 - u * 0.6, SAND, 'tail'))
+        m.append(ell((0, y, zz), (1.6 - u * 0.6) * (1 + (legk - 1) * 0.4), SAND, 'tail'))
     m.append(ell((0, y + 1.5, zz - 0.4), (0.7, 1.6, 0.7), ramp('#3A0E10', '#7A1E22', '#C83A2A', '#FF6A3D'), 'sting', pitch=-50))
     return fall(m, t, 1, z + 2, flip=True) if anim == 'death' else m
+
+
+scorpion = scorpion_model()
 
 
 # ---- the rot-treant: a small tree of black rot on two root-legs, branch arms with leaves

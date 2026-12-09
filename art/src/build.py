@@ -13,7 +13,7 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
   vfx       the effects drawn with pixelfx (pixelfx/src/fx/8bits): sprites/fx/vfx/, vfx.json (needs Node)
   craftpix  the temple arena and the orc foes, from the CraftPix packs in art/vendor/craftpix/ (skipped without them)
   mobs      every shadow (shadows.json): the people from LPC (lpc_assets), the creatures modelled in 3D (creatures)
-  bosses    the bosses' sheets, from their PixelLab strips in pixellab/bosses/ (bosses.json)
+  bosses    every boss in 8 directions: modelled (boss_models), from LPC (boss_people), Lio drawn (doubt) (bosses.json)
 
 What each sheet holds and how the game puts them together: art/sprites/README.md.
 """

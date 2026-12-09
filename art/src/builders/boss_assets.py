@@ -1,18 +1,27 @@
-"""The bosses (villains-and-bosses.md §4), drawn with PixelLab and kept as one strip per animation and
-direction in src/pixellab/bosses/<boss>/<animation>/<direction>.png. This packs them into the game's sheets:
+"""The bosses (villains-and-bosses.md §4), every one in 8 directions, packed into the game's sheets:
 
-    sprites/enemies/<boss>.png   one block of 8 rows per animation, a row per direction (BOSS_DIRS), one
-                                 column per frame
-    sprites/enemies/bosses.json  per boss: name, cell, anchor (its feet), directions, animations
-                                 {name: [first row, frames, ms]}; the preview page reads it from page-data.js
+    sprites/enemies/<boss>.png   one block of 8 rows per animation, a row per direction (BOSS_DIRS, from east round
+                                 to north-east), one column per frame
+    sprites/enemies/bosses.json  per boss: name, chapter, sheet, cell, anchor (its feet), top (the empty rows above
+                                 its head), shadowW (its ground shadow's half-width), dirs, anims {name: [first row,
+                                 frames, ms]}; the page reads it from page-data.js
     previews/enemies/<boss>.gif  every animation (columns) in every direction (rows)
 
-Stray pixels PixelLab leaves in a colour the boss doesn't have (a cyan streak on a violet wolf) are
-painted over with the colour most of their neighbours have.
+Where they come from:
+  boss_models.py   the bosses that are not people, modelled in 3D (lib/sculpt.py): the Gloomhound, the Thornmother,
+                   the Bramblebeast, the Lost Caravan, the Bog Wyrm, the Avalanche Troll, the Sandshade Scorpion, the
+                   Cinder Golem, the Magma Drake, the Echo, the Thornwall Sentinel, the Codex Guardian, the Colossus
+  boss_people.py   the people, from the LPC generator's layers: the Shade Sentinel, the Mirror Knight, Shadowed Pip,
+                   the Siren, the Ice Warden, the Black Knight (the Hollow Keeper), the Vanguard, the Shadows of
+                   Despair, the Night Herald, the Hollow Vanguard
+  doubt.py         Lio's Doubt and Shadow Lio: Lio himself (hero/figure.py) turned to shadow, as strips in
+                   pixellab/bosses/<boss>/<anim>/<dir>.png (the folder's old name; nothing in it comes from PixelLab)
+
+The attack animations have the strike at their middle frame (the game holds the wind-up while the telegraph fills,
+then plays the rest once it lands).
 """
 import json
 import os
-from collections import Counter
 
 from PIL import Image
 
@@ -22,260 +31,122 @@ from builders import art_assets
 SRC = os.path.join(os.path.dirname(__file__), '..', 'pixellab', 'bosses')
 BOSS_DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']
 
-BOSSES = {
-    'gloomhound': {
-        'name': 'Gloomhound Alpha', 'chapter': 1, 'cell': 96, 'anchor': [48, 77],
-        # the dog template's idle, running and bark clips (its v3 bite turned the wolf round, so the game
-        # makes the bite and the pounce from these)
-        'anims': [('idle', 120), ('run', 90), ('howl', 110)],
-        'stray': lambda r, g, b: g > r + 30 and g > 90,          # cyan or green on a violet-black wolf
-    },
-    'sentinel': {
-        'name': 'Shade Sentinel', 'chapter': 3, 'cell': 128, 'anchor': [64, 101],
-        # an armed knight, so the template clips (which drop the sword and shield) are out: the idle is its
-        # 8 rotations (the game breathes it), the walk and cleave are v3 clips, centred on 128 cells; the
-        # cleansed heap of empty armour (a 1-direction object) is the same in every row
-        'anims': [('idle', 700), ('walk', 120), ('cleave', 90), ('cleansed', 1000)],
-        'stray': lambda r, g, b: False,
-    },
-    'bramblebeast': {
-        'name': 'Bramblebeast', 'chapter': 4, 'cell': 104, 'anchor': [52, 80],
-        # a bear-template quadruped (standard mode): its rotations stand as the idle (the game breathes it),
-        # the template run, and the template's angry rear-and-stamp as the gore
-        'anims': [('idle', 700), ('run', 85), ('gore', 80)],
-        'stray': lambda r, g, b: False,
-    },
-    'pip': {
-        'name': 'Shadowed Pip', 'chapter': 6, 'cell': 68, 'anchor': [34, 57],
-        # a small standard-mode character: rotations as the idle (the game breathes it) and the template walk
-        'anims': [('idle', 700), ('walk', 110)],
-        'stray': lambda r, g, b: False,
-    },
-    'mirror-knight': {
-        'name': 'The Mirror Knight', 'chapter': 5, 'cell': 136, 'anchor': [68, 114],
-        # v3 character: rotations as the idle, v3 walk, and a v3 slash cut to six clean frames a direction
-        # (wind-up, the cut, recovery; the frames whose sword smeared into two dropped, south-west mirrored
-        # from south-east because its body turned mid-swing)
-        'anims': [('idle', 700), ('walk', 110), ('slash', 85)],
-        'stray': lambda r, g, b: False,
-    },
-    'avalanche-troll': {
-        'name': 'Avalanche Troll', 'chapter': 10, 'cell': 124, 'anchor': [62, 116],
-        # standard-mode PixelLab character: rotations as the idle, template walk and throw; the throw's
-        # flawed frames dropped (a stray flame, a ball popping in), west mirrored from east
-        'anims': [('idle', 700), ('walk', 130), ('throw', 95)],
-        'stray': lambda r, g, b: False,
-    },
-    'ice-warden': {
-        'name': 'The Ice Warden', 'chapter': 11, 'cell': 96, 'anchor': [49, 91], 'dirs': ['south'],
-        # 1-direction object: he stands at attention facing the road and never turns. v3 idle and spear thrust
-        'anims': [('idle', 140), ('thrust', 85)],
-        'stray': lambda r, g, b: False,
-    },
-    'cinder-golem': {
-        'name': 'Cinder Golem', 'chapter': 14, 'cell': 128, 'anchor': [70, 118], 'dirs': ['south'],
-        # 1-direction object at its anvil; the slam stops at the spark flash (later frames lost the hammer)
-        'anims': [('idle', 130), ('slam', 95)],
-        'stray': lambda r, g, b: False,
-    },
-    'magma-drake': {
-        'name': 'Magma Drake', 'chapter': 15, 'cell': 128, 'anchor': [64, 118], 'dirs': ['south'],
-        # 1-direction object coiled round the Ember Beacon; the breath's smeared last frame dropped
-        'anims': [('idle', 130), ('breath', 95)],
-        'stray': lambda r, g, b: False,
-    },
-    'sandshade-scorpion': {
-        'name': 'Sandshade Scorpion', 'chapter': 13, 'cell': 100, 'anchor': [50, 84],
-        # 8-direction PixelLab object: rotations as the idle, a v3 scuttle in all 8
-        'anims': [('idle', 700), ('walk', 90)],
-        'stray': lambda r, g, b: False,
-    },
-    'black-knight': {
-        'name': 'The Black Knight', 'chapter': 12, 'cell': 152, 'anchor': [76, 127], 'dirs': ['east', 'south', 'west', 'north'],
-        # the Hollow Keeper (v3 character, 4 directions): rotations as the idle, v3 walk and slash; west is east
-        # mirrored (the west clips turned to the camera mid-swing), the north slash stops before a magenta smear
-        'anims': [('idle', 700), ('walk', 120), ('slash', 90)],
-        'stray': lambda r, g, b: False,
-    },
-    'lios-doubt': {
-        'name': "Lio's Doubt", 'chapter': 22, 'cell': 64, 'anchor': [32, 54], 'dirs': ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'],
-        # not PixelLab: Lio himself from hero/figure.py turned to shadow by builders/doubt.py (run it first),
-        # with a burnt cake in his hands
-        'anims': [('idle', 110), ('walk', 90), ('attack', 70)],
-        'stray': lambda r, g, b: False,
-    },
-    'shadow-lio': {
-        'name': 'Shadow Lio', 'chapter': 26, 'cell': 64, 'anchor': [32, 54], 'dirs': ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'],
-        # Lio older in the Keeper armour, in the Book's ink: hero/figure.py's Keeper rank, recoloured by builders/doubt.py
-        'anims': [('idle', 110), ('walk', 90), ('attack', 65)],
-        'stray': lambda r, g, b: False,
-    },
-    'echo': {
-        'name': 'Echo of the Last Night', 'chapter': 16, 'cell': 128, 'anchor': [64, 120], 'dirs': ['south'],
-        # 1-direction PixelLab object, v3 idle: a vast shadow in the council hall; the six symbols fade out of the last two idle frames, so those are dropped
-        'anims': [('idle', 130)],
-        'stray': lambda r, g, b: False,
-    },
-    'vanguard': {
-        'name': "The Long Night's Vanguard", 'chapter': 17, 'cell': 112, 'anchor': [56, 100], 'dirs': ['south'],
-        # 1-direction PixelLab object, v3 idle: a flood of shadow soldiers under a black banner; it drifts, it does not turn
-        'anims': [('idle', 130)],
-        'stray': lambda r, g, b: False,
-    },
-    'despair': {
-        'name': 'Shadows of Despair', 'chapter': 18, 'cell': 112, 'anchor': [56, 102], 'dirs': ['south'],
-        # 1-direction PixelLab object, v3 idle: Elise, little Mae and a townsman with their backs turned; the last frame's hat changed, dropped
-        'anims': [('idle', 130)],
-        'stray': lambda r, g, b: False,
-    },
-    'thornwall': {
-        'name': 'Thornwall Sentinel', 'chapter': 19, 'cell': 128, 'anchor': [66, 120], 'dirs': ['south'],
-        # 1-direction PixelLab object, v3 idle: a guardian of woven thorns and wall stones, rooted
-        'anims': [('idle', 130)],
-        'stray': lambda r, g, b: False,
-    },
-    'codex': {
-        'name': 'The Codex Guardian', 'chapter': 20, 'cell': 112, 'anchor': [56, 104], 'dirs': ['south'],
-        # 1-direction PixelLab object, v3 idle: a floating giant of ink and pages
-        'anims': [('idle', 130)],
-        'stray': lambda r, g, b: False,
-    },
-    'colossus': {
-        'name': 'Gloom Colossus', 'chapter': 23, 'cell': 128, 'anchor': [62, 120], 'dirs': ['south'],
-        # 1-direction PixelLab object, v3 idle: a silent shadow giant, rooted at the top of the field
-        'anims': [('idle', 130)],
-        'stray': lambda r, g, b: False,
-    },
-    'herald': {
-        'name': 'The Night Herald', 'chapter': 24, 'cell': 112, 'anchor': [56, 104], 'dirs': ['south'],
-        # 1-direction PixelLab object, v3 idle: a floating robed shadow with a horn
-        'anims': [('idle', 130)],
-        'stray': lambda r, g, b: False,
-    },
-    'hollow-vanguard': {
-        'name': 'The Hollow Vanguard', 'chapter': 25, 'cell': 128, 'anchor': [64, 121], 'dirs': ['south'],
-        # 1-direction PixelLab object, v3 idle: six leaders who refused at the Council, in a row
-        'anims': [('idle', 130)],
-        'stray': lambda r, g, b: False,
-    },
-    'caravan': {
-        'name': 'The Lost Caravan', 'chapter': 7, 'cell': 112, 'anchor': [56, 100], 'dirs': ['south'],
-        # 1-direction PixelLab object (a ghost wagon rolls on, it does not turn): v3 idle and lurch
-        'anims': [('idle', 120), ('attack', 80)],
-        'stray': lambda r, g, b: False,
-    },
-    'siren': {
-        'name': 'The Siren of Grey Water', 'chapter': 8, 'cell': 96, 'anchor': [50, 84], 'dirs': ['south'],
-        # 1-direction object on her rock: v3 idle, the song (arms up), the arm sweep that throws the spray
-        'anims': [('idle', 130), ('sing', 120), ('attack', 80)],
-        'stray': lambda r, g, b: False,
-    },
-    'bog-wyrm': {
-        'name': 'Bog Wyrm', 'chapter': 9, 'cell': 128, 'anchor': [64, 108], 'dirs': ['south'],
-        # 1-direction object coiled in its mud pool: v3 sway and snap (it burrows by fading out in the game)
-        'anims': [('idle', 130), ('snap', 80)],
-        'stray': lambda r, g, b: False,
-    },
-    'thornmother': {
-        'name': 'The Thornmother', 'chapter': 2, 'cell': 96, 'anchor': [48, 84],
-        # rooted, so one view, facing Lio's side of the clearing (a 1-direction PixelLab object, v3 clips):
-        # idle, the vine lash, both arms slammed into the ground, the weeping wail; and the cleansed
-        # Old Mother Oak's idle (ping-pong), drawn after her
-        'dirs': ['south'],
-        'anims': [('idle', 130), ('lash', 80), ('slam', 85), ('weep', 110), ('cleansed', 140)],
-        'stray': lambda r, g, b: False,
-    },
+BOSSES = {                                           # name and chapter (villains-and-bosses.md §4)
+    'gloomhound': ('Gloomhound Alpha', 1),
+    'sentinel': ('Shade Sentinel', 3),
+    'bramblebeast': ('Bramblebeast', 4),
+    'pip': ('Shadowed Pip', 6),
+    'mirror-knight': ('The Mirror Knight', 5),
+    'avalanche-troll': ('Avalanche Troll', 10),
+    'ice-warden': ('The Ice Warden', 11),
+    'cinder-golem': ('Cinder Golem', 14),
+    'magma-drake': ('Magma Drake', 15),
+    'sandshade-scorpion': ('Sandshade Scorpion', 13),
+    'black-knight': ('The Black Knight', 12),
+    'lios-doubt': ("Lio's Doubt", 22),
+    'shadow-lio': ('Shadow Lio', 26),
+    'echo': ('Echo of the Last Night', 16),
+    'vanguard': ("The Long Night's Vanguard", 17),
+    'despair': ('Shadows of Despair', 18),
+    'thornwall': ('Thornwall Sentinel', 19),
+    'codex': ('The Codex Guardian', 20),
+    'colossus': ('Gloom Colossus', 23),
+    'herald': ('The Night Herald', 24),
+    'hollow-vanguard': ('The Hollow Vanguard', 25),
+    'caravan': ('The Lost Caravan', 7),
+    'siren': ('The Siren of Grey Water', 8),
+    'bog-wyrm': ('Bog Wyrm', 9),
+    'thornmother': ('The Thornmother', 2),
 }
 
 
-MIRROR = {'east': 'west', 'south-east': 'south-west', 'north-east': 'north-west'}
-MIRROR.update({v: k for k, v in MIRROR.items()})
-
-
-def _strip(boss, a, d, spec, dirs):
-    """One animation facing d. PixelLab gave the bosses expanded to 8 directions their first facing's animations and
-    new ones for one side; the other side is that side mirrored. A direction with no animation of its own idles on its
-    rotation (rot/<dir>.png), breathing; failing that it plays the first facing's."""
-    path = lambda a, d: os.path.join(SRC, boss, a, f'{d}.png')
-    if os.path.exists(path(a, d)):
-        return _clean(Image.open(path(a, d)).convert('RGBA'), spec['stray'])
-    if d in MIRROR and os.path.exists(path(a, MIRROR[d])):
-        return _clean(Image.open(path(a, MIRROR[d])).convert('RGBA'), spec['stray']).transpose(Image.FLIP_LEFT_RIGHT)
-    for dd in (d, MIRROR.get(d)):
-        if a in ('idle', 'walk') and dd and os.path.exists(path('rot', dd)):
-            im = _clean(Image.open(path('rot', dd)).convert('RGBA'), spec['stray'])
-            if dd != d:
-                im = im.transpose(Image.FLIP_LEFT_RIGHT)
+def _strips(boss):
+    """Lio's Doubt and Shadow Lio: doubt.py's strips, one per animation and direction."""
+    frames = {}
+    for a in sorted(os.listdir(os.path.join(SRC, boss))):
+        if not os.path.isdir(os.path.join(SRC, boss, a)):
+            continue
+        frames[a] = {}
+        for d, bd in zip(DIR8, BOSS_DIRS):
+            im = Image.open(os.path.join(SRC, boss, a, f'{bd}.png')).convert('RGBA')
             h = im.height
-            res = Image.new('RGBA', (h * 4, h))           # breathing: settled, then a pixel lower and back
-            for i, dy in enumerate((0, 0, 1, 1)):
-                res.alpha_composite(im, (i * h, dy))
-            return res
-    face = spec.get('face', dirs[0])
-    print(f'  bosses: {boss} has no {a} facing {d}, playing its {face} one')
-    return _clean(Image.open(path(a, face)).convert('RGBA'), spec['stray'])
+            frames[a][d] = [im.crop((i * h, 0, (i + 1) * h, h)) for i in range(im.width // h)]
+    return frames
 
 
-def _clean(im, stray):
-    px = im.load()
-    w, h = im.size
-    for y in range(h):
-        for x in range(w):
-            r, g, b, a = px[x, y]
-            if not a or not stray(r, g, b):
-                continue
-            near = [px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1)
-                    if (dx or dy) and 0 <= x + dx < w and 0 <= y + dy < h]
-            near = [c for c in near if c[3] and not stray(*c[:3])]
-            px[x, y] = Counter(near).most_common(1)[0][0] if near else (0, 0, 0, 0)
-    return im
+def frames_of(boss):
+    """({anim: {dir: [images]}}, (W, H, ox, oy) the feet, [(anim, frames, ms)])."""
+    from builders import boss_models as BM, boss_people as BP
+    from builders.creatures import FACING
+    from lib.sculpt import render
+    if boss in BM.MODELS:
+        model, sc, anims = BM.MODELS[boss]
+        W, H, ox, oy = 320, 320, 160, 250
+        fr = {a: {d: [render(model(a, i / n, FACING[d]), FACING[d], (W, H), (ox, oy), sc) for i in range(n)] for d in DIR8}
+              for a, n, _ in anims}
+        return fr, (W, H, ox, oy), anims
+    if boss in BP.PEOPLE:
+        fn, anims = BP.PEOPLE[boss]
+        fr, canvas = fn()
+        return fr, canvas, anims
+    fr = _strips(boss)                                   # doubt.py's (64 cells, the feet at (32, 54))
+    ms = {'idle': 110, 'walk': 90, 'attack': 70 if boss == 'lios-doubt' else 65}
+    return fr, (64, 64, 32, 54), [(a, len(fr[a]['down']), ms[a]) for a in ('idle', 'walk', 'attack')]
 
 
-def build():
+def pack(boss, fr, canvas, anims):
+    W, H, ox, oy = canvas
+    boxes = [f.getbbox() for by in fr.values() for fs in by.values() for f in fs if f.getbbox()]
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    half = max(ox - x0, x1 - ox)
+    cell = (max(2 * half, y1 - y0) + 3) // 4 * 4
+    top, left = y1 - cell, ox - cell // 2
+    cols = max(len(fs) for by in fr.values() for fs in by.values())
+    names = [a for a, _, _ in anims]
+    sheet = Image.new('RGBA', (cols * cell, cell * 8 * len(names)))
+    table = {}
+    for a_i, (a, n, ms) in enumerate(anims):
+        table[a] = [a_i * 8, n, ms]
+        for d_i, d in enumerate(DIR8):
+            fs = fr[a][d]
+            for f_i in range(n):
+                sheet.alpha_composite(fs[f_i % len(fs)].crop((left, top, left + cell, top + cell)), (f_i * cell, (a_i * 8 + d_i) * cell))
+    sheet.save(out('sprites', 'enemies', f'{boss}.png'))
+    idle_top = min(f.getbbox()[1] for fs in fr[names[0]].values() for f in fs if f.getbbox()) - top
+    foot = fr[names[0]]['down'][0].crop((left, top, left + cell, top + cell))   # the ground shadow: as wide as its footing
+    bb = foot.getbbox()
+    low = foot.crop((0, bb[3] - max(3, (bb[3] - bb[1]) // 4), cell, bb[3])).getbbox() or bb
+    shadow_w = max(6, round((low[2] - low[0]) * 0.45))
+    name, chapter = BOSSES[boss]
+    grid = [[(lambda i, a=a, d_i=d_i, n=n: sheet.crop(((i % n) * cell, (table[a][0] + d_i) * cell, (i % n + 1) * cell,
+                                                        (table[a][0] + d_i + 1) * cell))) for a, n, _ in anims] for d_i in range(8)]
+    gif(out('previews', 'enemies', f'{boss}.gif'), grid, 24, scale=1, ms=110, size=(cell, cell))
+    return {'name': name, 'chapter': chapter, 'sheet': f'enemies/{boss}.png', 'cell': cell, 'anchor': [cell // 2, oy - 1 - top],
+            'top': idle_top, 'shadowW': shadow_w, 'dirs': BOSS_DIRS, 'anims': table}
+
+
+DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
+
+
+def build(only=None):
     from builders import doubt                       # Lio's Doubt's strips are drawn, not generated
-    doubt.build()
+    if not only or set(only) & {'lios-doubt', 'shadow-lio'}:
+        doubt.build()
+    path = out('sprites', 'enemies', 'bosses.json')
     catalogue = {}
-    for boss, spec in BOSSES.items():
-        c = spec['cell']
-        dirs = spec.get('dirs', BOSS_DIRS)
-        strips = {(a, d): _strip(boss, a, d, spec, dirs) for a, _ in spec['anims'] for d in dirs}
-        big = max(im.height for im in strips.values())   # a canvas PixelLab grew for the new directions: every view centred in it
-        if big > c:                                   # where the first drawing sits in the grown canvas (fetched, not assumed)
-            ix, iy = spec.get('inset', ((big - c) // 2, (big - c) // 2))
-            for k, im in strips.items():
-                if im.height < big:
-                    n = im.width // im.height
-                    res = Image.new('RGBA', (n * big, big))
-                    for i in range(n):
-                        res.alpha_composite(im.crop((i * c, 0, (i + 1) * c, c)), (i * big + ix, iy))
-                    strips[k] = res
-            spec = dict(spec, anchor=[spec['anchor'][0] + ix, spec['anchor'][1] + iy])
-            c = big
-        for a, _ in spec['anims']:                       # every direction plays as many frames as its first facing
-            n = strips[(a, spec.get('face', dirs[0]))].width // c
-            for d in dirs:
-                im = strips[(a, d)]
-                if im.width // c != n:
-                    res = Image.new('RGBA', (n * c, c))
-                    for i in range(n):
-                        j = i % (im.width // c)
-                        res.alpha_composite(im.crop((j * c, 0, (j + 1) * c, c)), (i * c, 0))
-                    strips[(a, d)] = res
-        cols = max(s.width // c for s in strips.values())
-        sheet = Image.new('RGBA', (cols * c, c * len(dirs) * len(spec['anims'])), (0, 0, 0, 0))
-        anims, row = {}, 0
-        for a, ms in spec['anims']:
-            n = strips[(a, dirs[0])].width // c
-            anims[a] = [row, n, ms]
-            for d in dirs:
-                sheet.paste(strips[(a, d)], (0, row * c))
-                row += 1
-        sheet.save(out('sprites', 'enemies', f'{boss}.png'))
-        catalogue[boss] = {'name': spec['name'], 'chapter': spec['chapter'], 'sheet': f'enemies/{boss}.png',
-                           'cell': c, 'anchor': spec['anchor'], 'dirs': dirs, 'anims': anims}
-        frame = lambda a, d, i: strips[(a, d)].crop(((i % (strips[(a, d)].width // c)) * c, 0, (i % (strips[(a, d)].width // c)) * c + c, c))
-        grid = [[(lambda i, a=a, d=d: frame(a, d, i)) for a, _ in spec['anims']] for d in dirs]
-        gif(out('previews', 'enemies', f'{boss}.gif'), grid, 24, scale=1, ms=110, size=(c, c))
-    with open(out('sprites', 'enemies', 'bosses.json'), 'w') as fh:
+    if only and os.path.exists(path):
+        with open(path) as fh:
+            catalogue = json.load(fh)
+    for boss in BOSSES:
+        if only and boss not in only:
+            continue
+        fr, canvas, anims = frames_of(boss)
+        catalogue[boss] = pack(boss, fr, canvas, anims)
+        print('boss', boss, catalogue[boss]['cell'], {a: v[1] for a, v in catalogue[boss]['anims'].items()})
+    with open(path, 'w') as fh:
         json.dump(catalogue, fh, indent=1)
+    from builders import lpc_assets
+    if os.path.isdir(lpc_assets.SHEETS):
+        lpc_assets.write_credits()                   # the LPC items the bosses use are credited with the rest
     art_assets.page_data()

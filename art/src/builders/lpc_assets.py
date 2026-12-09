@@ -25,7 +25,7 @@ LPC = os.path.join(os.path.dirname(__file__), '..', '..', 'vendor', 'lpc')
 SHEETS = os.path.join(LPC, 'spritesheets')
 DEFS = os.path.join(LPC, 'sheet_definitions')
 ROW = {'n': 0, 'w': 1, 's': 2, 'e': 3}
-FRAMES = {'walk': 9, 'slash': 6, 'thrust': 8, 'spellcast': 7, 'shoot': 13, 'hurt': 6, 'idle': 2, 'backslash': 13,
+FRAMES = {'jump': 5, 'sit': 3, 'walk': 9, 'slash': 6, 'thrust': 8, 'spellcast': 7, 'shoot': 13, 'hurt': 6, 'idle': 2, 'backslash': 13,
           'halfslash': 7, 'run': 8, 'combat_idle': 2}
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
 CANVAS = 192                                         # every frame is composed on this, the 64 px figure in the middle
@@ -61,13 +61,15 @@ def _customs():
     return _custom
 
 
-def _png(path):
-    """A sheet: path.png, or the preferred colour in the folder path/."""
+def _png(path, colour=None):
+    """A sheet: path.png, or the preferred colour (or the one asked for) in the folder path/."""
+    if colour and os.path.isfile(os.path.join(path, colour + '.png')):
+        return os.path.join(path, colour + '.png')
     if os.path.isfile(path + '.png'):
         return path + '.png'
     if os.path.isdir(path):
         fs = sorted(f for f in os.listdir(path) if f.endswith('.png'))
-        for p in PREFER:
+        for p in ((colour,) if colour else ()) + PREFER:
             if p + '.png' in fs:
                 return os.path.join(path, p + '.png')
         if fs:
@@ -85,6 +87,7 @@ def _open(p):
 class Layer:
     def __init__(self, path, z, custom=None, head=False, credit=None):
         self.path, self.z, self.custom, self.head, self.credit = path.rstrip('/'), z, custom, head, credit
+        self.colour = None
 
 
 def _layers(items, body):
@@ -116,15 +119,15 @@ def _frame(layer, anim, d, i, col=None, custom=None):
             j = next((j for j, f in enumerate(rows[ROW[d]]) if f == (anim, d, i)), None)
             if j is None:
                 return None
-        p = _png(os.path.join(SHEETS, layer.path))
+        p = _png(os.path.join(SHEETS, layer.path), layer.colour)
         if not p:
             return None
         im = _open(p)
         fr = im.crop((j * size, ROW[d] * size, (j + 1) * size, (ROW[d] + 1) * size))
     else:
-        p = _png(os.path.join(SHEETS, layer.path, anim))
+        p = _png(os.path.join(SHEETS, layer.path, anim), layer.colour)
         if not p and not layer.path.startswith(('weapon/', 'tools/', 'shield/')):
-            p, i = _png(os.path.join(SHEETS, layer.path, 'walk')), 0      # an item with no such animation: standing
+            p, i = _png(os.path.join(SHEETS, layer.path, 'walk'), layer.colour), 0      # an item with no such animation: standing
         if not p:
             return None
         im = _open(p)
@@ -139,12 +142,14 @@ def _frame(layer, anim, d, i, col=None, custom=None):
     return res
 
 
-def _compose(layers, anim, d, i, col=None, custom=None, part=None):
+def _compose(layers, anim, d, i, col=None, custom=None, part=None, fx=None):
     res = Image.new('RGBA', (CANVAS, CANVAS))
     for l in layers:
         if part is not None and l.head != part:
             continue
         fr = _frame(l, anim, d, i, col, custom)
+        if fr is not None and fx:                   # each layer's own colours (the bosses: armour, cloth, shadow)
+            fr = fx(l, fr)
         if fr is not None:
             res.alpha_composite(fr)
     return res
@@ -171,21 +176,21 @@ EIGHT = {'right': ('e', 'e', None), 'down-right': ('s', 'e', 1), 'down': ('s', '
          'left': ('w', 'w', None), 'up-left': ('n', 'n', -1), 'up': ('n', 'n', None), 'up-right': ('n', 'n', 1)}
 
 
-def _eight(layers, seq):
+def _eight(layers, seq, fx=None):
     """seq(d) -> [(anim, d, i, col, custom)] per LPC direction; returns {DIR8 name: [frames]}."""
     res = {}
     for name, (bv, hv, sign) in EIGHT.items():
         frames = []
         for k, (anim, _, i, col, custom) in enumerate(seq(bv)):
             if sign is None:
-                frames.append(_compose(layers, anim, bv, i, col, custom))
+                frames.append(_compose(layers, anim, bv, i, col, custom, fx=fx))
                 continue
-            body = _squish(_compose(layers, anim, bv, i, col, custom, part=False), 0.86, sign)
+            body = _squish(_compose(layers, anim, bv, i, col, custom, part=False, fx=fx), 0.86, sign)
             if bv == 'n':                            # from behind: the back of the head, turned
-                head = _squish(_compose(layers, anim, 'n', i, col, custom, part=True), 0.92, 2 * sign)
+                head = _squish(_compose(layers, anim, 'n', i, col, custom, part=True, fx=fx), 0.92, 2 * sign)
             else:
                 h = seq(hv)[k]
-                head = _compose(layers, h[0], hv, h[2], h[3], h[4], part=True)
+                head = _compose(layers, h[0], hv, h[2], h[3], h[4], part=True, fx=fx)
             body.alpha_composite(head)
             frames.append(body)
         res[name] = frames
@@ -384,26 +389,36 @@ def build(only=None):
     path = out('sprites', 'enemies', 'shadows.json')
     with open(path) as fh:
         catalogue = json.load(fh)
-    items, layers = {}, {}
     for kind, spec in KINDS.items():
         if only and kind not in only:
             continue
-        catalogue[kind], items[kind] = build_kind(kind, spec)
-        layers[kind] = _layers(spec['items'], spec.get('body', 'male'))
+        catalogue[kind], _ = build_kind(kind, spec)
         print('lpc', kind, catalogue[kind]['cell'])
     for name, spec in ORCS.items():
         if only and name not in only:
             continue
-        items[name] = build_orc(name, spec)
-        layers[name] = _layers(spec['items'], spec.get('body', 'male'))
+        build_orc(name, spec)
         print('lpc', name)
     with open(path, 'w') as fh:
         json.dump(catalogue, fh, indent=1)
-    if not only:
-        cr = _credits(items, layers)
-        with open(out('sprites', 'enemies', 'lpc-credits.json'), 'w') as fh:
-            json.dump(cr, fh, indent=1, ensure_ascii=False)
-        _credits_md(cr)
+    write_credits()
+
+
+def write_credits():
+    """lpc-credits.json and LPC-CREDITS.md for every LPC item in the game: the shadows, the orcs and the bosses
+    (boss_people: every items=[...] list in it)."""
+    items, layers = {}, {}
+    for kind, spec in {**KINDS, **ORCS}.items():
+        items[kind] = spec['items']
+        layers[kind] = _layers(spec['items'], spec.get('body', 'male'))
+    src = open(os.path.join(os.path.dirname(__file__), 'boss_people.py')).read()
+    boss = sorted({it for m in re.finditer(r"items=\[([^\]]*)\]", src) for it in re.findall(r"'([a-z0-9_]+)'", m.group(1))})
+    items['bosses'] = boss
+    layers['bosses'] = [l for body in ('male', 'female', 'muscular', 'child') for l in _layers(boss, body)]
+    cr = _credits(items, layers)
+    with open(out('sprites', 'enemies', 'lpc-credits.json'), 'w') as fh:
+        json.dump(cr, fh, indent=1, ensure_ascii=False)
+    _credits_md(cr)
 
 
 def _credits_md(cr):
@@ -411,7 +426,8 @@ def _credits_md(cr):
     lines = ['# LPC art credits', '',
              'Sprites in `sprites/enemies/` listed below are built from the',
              '[Universal LPC Spritesheet Character Generator](https://github.com/liberatedpixelcup/Universal-LPC-Spritesheet-Character-Generator)',
-             "layers, recoloured, scaled and given diagonal directions (`src/builders/lpc_assets.py`). Generated by the build:",
+             "layers, recoloured, scaled and given diagonal directions (`src/builders/lpc_assets.py`, and the bosses in",
+             "`src/builders/boss_people.py`). Generated by the build:",
              'do not edit by hand. Licences: CC0, CC-BY, CC-BY-SA, OGA-BY, GPL (as listed per item; where several are',
              'listed, any one of them may be chosen).', '']
     for it, v in sorted(cr.items()):

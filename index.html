@@ -166,7 +166,7 @@
     <div class="combat"><div class="stage"><div class="cap"><span>arena</span><span id="cbInfo"></span></div><canvas id="cbCanvas" style="touch-action:none"></canvas></div>
       <div class="side"><div class="cap">hits</div><div id="cbLog"></div>
         <div class="cap" style="margin-top:12px">Arts</div><div id="cbArts"></div></div></div>
-    <div class="note">Hit-stop, shake, flashes and knockback follow the tiers in <code>arts.json</code> &rarr; <code>hit_tiers</code>. The two pillars (broken columns on the temple ground) and the arena edge are walls (Crash, pins, bounces). The first foe is a big one (the armoured orc): it can't be thrown or yanked. Foes: orcs, training dummies, or a boss: <b>Gloomhound Alpha</b> (Ch 1) Bites (a red cone), Pounces (a red line) and at half HP Howls (a red ring) and speeds up; it shrugs off stuns after 0.4 s, and beaten it is cleansed back into Biscuit (PixelLab, <code>build.py bosses</code>). The temple arena, the orcs and the bomb and venom bursts come from CraftPix packs (<code>build.py craftpix</code>).</div>
+    <div class="note">Hit-stop, shake, flashes and knockback follow the tiers in <code>arts.json</code> &rarr; <code>hit_tiers</code>. The two pillars (broken columns on the temple ground) and the arena edge are walls (Crash, pins, bounces). The first foe is a big one (the armoured orc): it can't be thrown or yanked. Foes: orcs, training dummies, or a boss: <b>Gloomhound Alpha</b> (Ch 1) Bites (a red cone), Pounces (a red line) and at half HP Howls (a red ring) and speeds up; it shrugs off stuns after 0.4 s, and beaten it is cleansed back into Biscuit. Every boss and foe faces 8 ways (<code>build.py bosses</code>, <code>build.py mobs</code>: modelled in 3D, or built from LPC layers). The temple arena and the bomb and venom bursts come from CraftPix packs (<code>build.py craftpix</code>).</div>
   </section>
 
   <section class="tab" id="tab-gallery">
@@ -2032,8 +2032,8 @@ function drawOrc(ctx, e, t) {
   const [row, n] = ORC.anims[anim], d = ORC.dirs.indexOf(dir8(deg)), c = ORC.cell;
   blit(ctx, e.big ? 'enemies/orc-big.png' : 'enemies/orc.png', (f % n) * c, (row * 8 + d) * c, c, c, 0, 0);
 }
-// ---- the shadows (combat.md §5, villains-and-bosses.md §1): CraftPix's hunt animals wrapped in violet-black smoke with
-// ember eyes (build.py craftpix: shadows.json). Each has one archetype. The gloom-wolf is a Rusher: it runs at Lio, its eyes
+// ---- the shadows (combat.md §5, villains-and-bosses.md §1): violet-black shadows with ember eyes, every one in 8
+// directions (build.py mobs: shadows.json; the people from LPC layers, the creatures modelled in 3D). Each has one archetype. The gloom-wolf is a Rusher: it runs at Lio, its eyes
 // flare (0.4 s) and it lunges and bites. The shadow crow is a Swarm: it flies in a pack, circles and dives for a weak peck
 // with no warning. The thorn boar is a Brute: slow, it slams a red circle in front of it (0.9 s). An Elite (violet aura)
 // adds a charge along a red line (1.0 s). The murk slime is a Shooter: it keeps 4-5 tiles off, backing away from Lio, and
@@ -3393,24 +3393,24 @@ function gbArc(e, x, y, ang, half, r0, r1, ms, A) {  // after a cut: the arc of 
   cb.objs.push(o);
 }
 // ---- bosses. Gloomhound Alpha (Ch 1): the smoke wolf that was Biscuit, the Hendersons' old sheepdog. Its sheet and frames
-// come from bosses.json (PixelLab idle, run and howl, packed by build.py bosses); the bite, the pounce and its flinch are
-// those frames moved by the game: pulled back, lunged on the run's stride, thrown in an arc.
+// come from bosses.json (build.py bosses: modelled in 3D, in 8 directions: idle, run, howl and its bite); the pounce and
+// its flinch are those frames moved by the game: lunged on the run's stride, thrown in an arc.
 // Its pattern: it runs Lio down and Bites (a red cone), Pounces along a red line, and at half HP Howls (a red ring) and
 // goes faster, Pouncing twice. Everything it does is telegraphed and can be walked or Stepped out of. Beaten, it is cleansed.
 // the Hollow Keeper's moves: Aldric's journal, Lio's own moves, done better. The same knight fights three times
 // (Ch 12 a draw, Ch 21 a loss, Ch 27 the end), and each time shows more of them: one move list, not copies
 const KEEPER_MOVES = [
-  { id: 'journal', name: 'Journal Combo', shape: 'cone', combo: [3, 3], lunge: 14, comboGap: 300, offset: 22, reach: 46, half: 50, tele: [560, 460], dmg: 40, near: 44, anim: 'slash', hitFrame: 4, wt: 4,
+  { id: 'journal', name: 'Journal Combo', shape: 'cone', combo: [3, 3], lunge: 14, comboGap: 300, offset: 22, reach: 46, half: 50, tele: [560, 460], dmg: 40, near: 44, anim: 'slash', hitFrame: 3, wt: 4,
     tell: 'left foot forward; a red cone, and the next one already turning', hits: "Lio's own three-cut combo, each cut a step closer: 40 each", beat: 'Step through the third cut: a Perfect Step counters' },
   { id: 'dash', name: 'Dawn Dash', shape: 'charge', shock: { r: 90, ms: 800, w: 6, dmg: 25 }, len: T(9), w: 12, ms: 380, tele: [750, 600], dmg: 45, far: 60, near: T(11), every: [4400, 3600], wt: 3,
     tell: 'he leans in; a red line (0.75 s)', hits: 'he dashes the line: 45, and the stop throws out a ring of shadow: 25', beat: 'step off the line, then Step through the ring' },
   { id: 'star', name: 'Falling Star', shape: 'leap', hops: [2, 2, 3], shock: { r: 80, ms: 700, w: 6, dmg: 20 }, rebound: 480, r: 22, height: 26, air: 360, tele: [900, 700], dmg: 40, look: 'shadow', far: 50, every: [6000, 5000], wt: 2,
     tell: 'he jumps; a red circle where you stand, then another', hits: 'he lands sword-first: 40, and a ring rolls out: 20 (twice)', beat: 'keep walking; Step the rings' },
-  { id: 'flare', name: 'Black Flare', shape: 'missiles', home: 7, homeMs: 900, boomerang: true, range: T(8), n: 1, speed: 150, r: 7, look: 'shadow', tele: [700, 560], dmg: 40, far: T(3), every: [3600, 3000], anim: 'slash', hitFrame: 4,
+  { id: 'flare', name: 'Black Flare', shape: 'missiles', home: 7, homeMs: 900, boomerang: true, range: T(8), n: 1, speed: 150, r: 7, look: 'shadow', tele: [700, 560], dmg: 40, far: T(3), every: [3600, 3000], anim: 'slash', hitFrame: 3,
     tell: "a red line: he swings at the air, your own Flare Slash, in black", hits: 'a black crescent that bends after you, then comes back to his hand: 40 each way', beat: 'sidestep late, and again on its way back' },
   { id: 'lantern', name: 'Black Lantern', shape: 'ripple', inward: true, n: [3, 4], w: 14, gap2: 14, every2: 300, tele: 900, dmg: 40, look: 'shadow', every: [7000, 5600], wt: 2,
     tell: 'he lifts the black lantern; red bands round him, the outer one first', hits: 'the dark is drawn in, band after band: 40', beat: 'wait in a gap; each band goes in turn' },
-  { id: 'cut', name: 'Dawnbreaker Cut', shape: 'cone', double: 450, reach: 50, half: 40, tele: [700, 560], dmg: 50, look: 'shadow', near: 48, anim: 'slash', hitFrame: 4, wt: 3,
+  { id: 'cut', name: 'Dawnbreaker Cut', shape: 'cone', double: 450, reach: 50, half: 40, tele: [700, 560], dmg: 50, look: 'shadow', near: 48, anim: 'slash', hitFrame: 3, wt: 3,
     tell: 'the black greatsword goes back; a red cone, and a band of red beyond it', hits: 'the cut: 50, and its black arc of fire flies on through the band: 50', beat: 'Step to the side: backing off walks into the arc' },
   { id: 'swing', name: 'Lantern Swing', shape: 'dark', inward: true, ms: [2600, 2200], r: 60, dmg: 60, every: [9000, 7500], wt: 2,
     tell: 'he swings the black lantern: the dark closes in from the edges toward you', hits: 'when your light goes out: 60', beat: 'Step as the light closes' },
@@ -3419,7 +3419,7 @@ const KEEPER_MOVES = [
 ];
 const BOSS_FIGHT = {
   // ---- Arc 1 (Wickhaven), 3-5 abilities each. Each boss has one move nothing else has (its signature), and its moves chain.
-  gloomhound: { r: 14, hp: 16000, speed: [40, 52], move: 'chase', stop: 30, rest: [520, 380], top: 26, motes: 'smoke',
+  gloomhound: { r: 14, hp: 16000, speed: [40, 52], move: 'chase', stop: 30, rest: [520, 380], motes: 'smoke',
     where: 'Chapter 1, Wickhaven green',
     look: "Gloomhound Alpha: a huge smoke wolf with ember eyes and a frayed red collar with a bell. It hunts like a wolf: it circles, it gets behind you, it calls its pack. Beaten, it is cleansed into Biscuit, the Hendersons' old sheepdog.",
     phase2: { say: 'HOWLS · the pack answers (faster; gloom-wolves join the hunt)', open: 'howl' },
@@ -3436,7 +3436,7 @@ const BOSS_FIGHT = {
         tell: 'from half HP, after a Howl', hits: 'two gloom-wolves join the hunt', beat: 'kill them while the Alpha is circling' },
     ],
     cleansed: { sheet: 'npc/wickhaven/biscuit.png', who: "Biscuit, the Hendersons' old sheepdog" } },
-  thornmother: { r: 20, hp: 22000, move: 'rooted', at: [CB.W / 2, 104], rest: [640, 440], top: 40, motes: 'smoke',
+  thornmother: { r: 20, hp: 22000, move: 'rooted', at: [CB.W / 2, 104], rest: [640, 440], motes: 'smoke',
     where: 'Chapter 2, the heart of the Whispering Woods',
     look: 'The Thornmother: a towering tangle of black thorns with a sorrowful face, amber sparks glowing among the thorns. She never moves: she grows the arena against you, hedge by hedge. Beaten, the thorns burn off and Old Mother Oak stands there, the last tree the elves planted.',
     phase2: { say: 'WEEPS · the thorns grow wild (three bramble hedges at once; crows)', open: 'weep' },
@@ -3453,7 +3453,7 @@ const BOSS_FIGHT = {
         tell: 'from half HP, after she Weeps', hits: 'shadow crows and bramble-snakes', beat: 'sweeping Arts take the crows; the snakes are slow' },
     ],
     cleansed: { anim: 'cleansed', under: 'thorns', who: 'Old Mother Oak, the last tree the elves planted' } },
-  sentinel: { r: 12, hp: 26000, speed: [24, 32], move: 'chase', stop: 36, at: [CB.W / 2, 96], rest: [560, 400], top: 34, motes: 'smoke',
+  sentinel: { r: 12, hp: 26000, speed: [24, 32], move: 'chase', stop: 36, at: [CB.W / 2, 96], rest: [560, 400], motes: 'smoke',
     where: "Chapter 3, the Ruined Keeper's Tower",
     look: "Shade Sentinel: a suit of hollow armour full of shadow, guarding the ruined tower, ember eyes in the empty helm. Slow, heavy, and it never stops coming. Through a crack in its chest plate, a leather journal. Beaten, the armour falls empty and the journal is Aldric's.",
     phase2: { say: 'THE ARMOUR SPLITS · shadow pours out (faster; every Cleave ends in a Whirlwind)', open: 'whirl' },
@@ -3472,7 +3472,7 @@ const BOSS_FIGHT = {
     cleansed: { anim: 'cleansed', under: 'armour', who: "nothing: rusty empty armour, and in its chest plate Aldric's journal" } },
 
   // ---- Arc 3 (Saltmere), 4-6 abilities each
-  caravan: { r: 22, hp: 36000, speed: [16, 22], move: 'chase', stop: 60, rest: [700, 480], top: 30, motes: 'water',
+  caravan: { r: 22, hp: 36000, speed: [16, 22], move: 'chase', stop: 60, rest: [700, 480], motes: 'water',
     where: 'Chapter 7, the Saltmere coast road, in the fog',
     look: 'The Lost Caravan: a ghost wagon pulled by nothing, rolling on its own through the fog, hands reaching out from under the canvas. Patched blue jackets hang off the hands. Cleansed: the human-and-merfolk caravan crew.',
     phase2: { say: 'THE WHEELS SCREAM · the crew reaches out (more hands; the lost crew climbs down)', open: 'crew' },
@@ -3481,7 +3481,7 @@ const BOSS_FIGHT = {
         tell: 'the canvas bulges; four red lines run out from all sides of the wagon (0.95 s)', hits: 'shadow hands grab along the lines: 40', beat: 'stand between two lines, close to the wagon' },
       { id: 'cargo', name: 'Lost Cargo', shape: 'missiles', bounce: 2, n: [2, 3], spread: 30, speed: 110, r: 6, look: 'rock', tele: [750, 600], dmg: 35, far: T(3), every: [3600, 2800], wt: 2,
         tell: 'crates rattle on the roof; thin red lines (0.75 s)', hits: 'crates that bounce off the walls twice: 35 each', beat: 'watch the walls; a column stops them' },
-      { id: 'loop', name: 'Wagon Loop', shape: 'charge', loop: true, trail: 'shadow', trailMs: 4500, trailDmg: 12, w: 14, ms: [1700, 1350], tele: [1000, 800], dmg: 55, near: T(7), every: [6000, 4800], anim: 'attack', hitFrame: 2, wt: 3,
+      { id: 'loop', name: 'Wagon Loop', shape: 'charge', loop: true, trail: 'shadow', trailMs: 4500, trailDmg: 12, w: 14, ms: [1700, 1350], tele: [1000, 800], dmg: 55, near: T(7), every: [6000, 4800], anim: 'attack', hitFrame: 4, wt: 3,
         tell: 'the wheels spin; a red circle round you, the way it will drive', hits: 'the wagon drives a lap round you: 55 if it runs you over, and a ring of cold fog stays 4.5 s (12 to cross)', beat: 'get out of the circle before it closes, or Step across the fog' },
       { id: 'lantern', name: 'Lantern Swing', shape: 'beam', arc: 140, len: T(8), w: 5, ms: 800, tele: [900, 700], dmg: 40, look: 'gold', near: T(5), every: 4500, wt: 3,
         tell: 'a lantern swings back; the arc it will sweep is outlined in red (0.9 s)', hits: 'a beam of lantern light sweeps the arc: 40', beat: 'get behind the line it starts from, or Step through the beam' },
@@ -3489,7 +3489,7 @@ const BOSS_FIGHT = {
         tell: 'from half HP: the wagon stops and the canvas lifts', hits: 'two of the lost crew fight for it', beat: 'they burn off when the wagon is cleansed' },
     ],
     cleansed: { sheet: 'npc/saltmere/caravan-driver.png', under: 'fog', who: 'the caravan crew, humans and merfolk, home at last' } },
-  siren: { r: 14, hp: 38000, move: 'rooted', at: [CB.W / 2, 96], rest: [700, 460], top: 24, motes: 'water',
+  siren: { r: 14, hp: 38000, move: 'rooted', at: [CB.W / 2, 96], rest: [700, 460], motes: 'water',
     where: 'Chapter 8, Saltmere: a black rock in the grey water',
     look: 'The Siren of Grey Water: a singing shadow on a black rock in the bay, her song pulling sailors in. In her hand, a white flag of peace. Cleansed: Teacher Maris.',
     phase2: { say: 'THE SONG BREAKS · the water rises (the drowned lanterns come; every Song ends in a Breaker)', open: 'lanterns' },
@@ -3498,7 +3498,7 @@ const BOSS_FIGHT = {
         tell: 'she sings; a red ring round the rock and you are pulled toward it (1.4 s)', hits: 'the water slams round the rock: 45', beat: 'walk away against the pull, or Step out' },
       { id: 'current', name: 'Undertow', shape: 'current', ms: [3200, 3800], drift: [30, 38], tele: 800, look: 'water', every: [9000, 7500], then: 'spray', anim: 'sing', wt: 2,
         tell: 'she sings low; the water starts to run across the arena one way (streaks on the ground, 0.5 s)', hits: 'for 3-4 s the current drags you sideways, while her Spray comes', beat: 'walk against it, or let it carry you round the spray; columns stop you being dragged' },
-      { id: 'spray', name: 'Spray', shape: 'missiles', spiral: true, spiralGap: 60, turn: 24, n: [10, 15], speed: 120, r: 4, look: 'water', tele: [700, 560], dmg: 20, every: [5000, 4000], anim: 'attack', hitFrame: 4, wt: 2,
+      { id: 'spray', name: 'Spray', shape: 'missiles', spiral: true, spiralGap: 60, turn: 24, n: [10, 15], speed: 120, r: 4, look: 'water', tele: [700, 560], dmg: 20, every: [5000, 4000], anim: 'attack', hitFrame: 3, wt: 2,
         tell: 'she flicks the water and starts to spin it (0.7 s)', hits: 'a turning stream of spray all round the rock: 20 each', beat: 'move round with the stream, between its arms' },
       { id: 'riptide', name: 'Whirlpools', shape: 'circles', at: 'around', near: 70, linger: 3500, ldmg: 15, n: [3, 4], gap: [200, 160], r: 16, tele: 900, dmg: 35, look: 'water', every: [5000, 4000], cast: 700, wt: 3,
         tell: 'the water boils round the rock; red circles near her (0.9 s)', hits: 'whirlpools burst up: 35, and keep turning 3.5 s (15 every 0.7 s)', beat: 'leave the circles and find a dry spot to hit her from' },
@@ -3508,7 +3508,7 @@ const BOSS_FIGHT = {
         tell: 'from half HP: the bay goes dark', hits: 'two drowned lanterns', beat: 'pop them, then back to her' },
     ],
     cleansed: { sheet: 'npc/saltmere/maris.png', under: 'grey water', who: 'Teacher Maris, the white flag still in her hand' } },
-  'bog-wyrm': { r: 24, hp: 42000, move: 'rooted', at: [CB.W / 2, 100], rest: [650, 420], top: 30, motes: 'water',
+  'bog-wyrm': { r: 24, hp: 42000, move: 'rooted', at: [CB.W / 2, 100], rest: [650, 420], motes: 'water',
     where: 'Chapter 9, the Saltmere marsh, where the water went',
     look: 'Bog Wyrm: a huge serpent of mud and shadow coiled in the dried marsh. Where it grips the mud: small blue salamander toes. Cleansed: a Marshmother, a giant gentle blue salamander, and the water comes back.',
     phase2: { say: 'THE MARSH HEAVES · it burrows faster (every Burrow ends in a Surge)', open: 'surge' },
@@ -3528,12 +3528,12 @@ const BOSS_FIGHT = {
     ],
     cleansed: { sheet: 'npc/cleansed/the-marshmother.png', under: 'mud', who: 'a Marshmother, a giant gentle blue salamander; the water comes back to the marsh' } },
   // ---- Arc 4 (Frostpeak), 5-6 abilities each
-  'avalanche-troll': { r: 18, hp: 48000, speed: [24, 32], move: 'chase', stop: 44, rest: [700, 480], top: 30, motes: 'snow',
+  'avalanche-troll': { r: 18, hp: 48000, speed: [24, 32], move: 'chase', stop: 44, rest: [700, 480], motes: 'snow',
     where: 'Chapter 10, the Frozen Pass, under the seventy cairns',
     look: 'Avalanche Troll: a mountain of snow and shadow that stood up and has arms. On its head, a red-and-white knitted nightcap. Cleansed: Old Grumbles, a fluffy troll who naps across the pass every winter.',
     phase2: { say: 'THE NIGHTCAP SLIPS · it is properly awake now (faster; the mountain comes down)', open: 'avalanche' },
     abilities: [
-      { id: 'snowball', name: 'Snowball', shape: 'missiles', trail: 'ice', trailMs: 3000, trailDmg: 10, n: [1, 2], spread: 34, speed: 95, r: 8, look: 'ice', range: T(12), tele: [800, 640], dmg: 40, far: T(3), every: [3800, 3000], anim: 'throw', hitFrame: 3, wt: 3,
+      { id: 'snowball', name: 'Snowball', shape: 'missiles', trail: 'ice', trailMs: 3000, trailDmg: 10, n: [1, 2], spread: 34, speed: 95, r: 8, look: 'ice', range: T(12), tele: [800, 640], dmg: 40, far: T(3), every: [3800, 3000], anim: 'throw', hitFrame: 4, wt: 3,
         tell: 'it scoops up snow; thin red lines (0.8 s)', hits: 'a rolling snowball (two in phase 2): 40, leaving a strip of black ice that bites (10 every 0.7 s)', beat: 'sidestep, and do not stand on its track' },
       { id: 'avalanche', name: 'Avalanche', shape: 'circles', grid: true, cell: T(2), gridGap: 250, tele: [1100, 900], dmg: 45, look: 'ice', every: [8000, 6000], cast: 800, wt: 2,
         tell: 'it pounds its chest; half the ground is marked in red squares (1.1 s)', hits: 'snow crashes onto every marked square: 45, then onto the other half', beat: 'stand on an unmarked square, then cross to a burst one before the second half lands' },
@@ -3545,7 +3545,7 @@ const BOSS_FIGHT = {
         tell: 'it curls into a ball; a wide red line (0.95 s)', hits: 'it rolls the whole line: 55', beat: 'step off the line; it uncurls slowly at the end' },
     ],
     cleansed: { sheet: 'npc/cleansed/old-grumbles.png', under: 'snow', who: 'Old Grumbles, a huge fluffy troll; he yawns and falls asleep across the path like a pillow' } },
-  'ice-warden': { r: 12, hp: 50000, move: 'rooted', at: [CB.W / 2, 92], rest: [620, 420], top: 18, motes: 'snow',
+  'ice-warden': { r: 12, hp: 50000, move: 'rooted', at: [CB.W / 2, 92], rest: [620, 420], motes: 'snow',
     where: "Chapter 11, the orc stronghold's frozen gate",
     look: "The Ice Warden: an orc guard in black ice, still standing at attention, facing the road. A brass message tube is frozen in his hand. Cleansed: the old runner, Thorga's grandfather.",
     phase2: { say: '"HOLD THE GATE… SOMEONE WILL COME…" · the cold gets worse (a freezing beam)', open: 'gale' },
@@ -3565,7 +3565,7 @@ const BOSS_FIGHT = {
     ],
     cleansed: { sheet: 'npc/frostpeak/old-runner.png', under: 'ice', who: 'the old runner, kneeling and shaking. The message tube drops open: "Concord says: tomorrow."' } },
   // ---- Arc 5 (Cinder Desert, Ember Mines), 5-6 abilities each
-  'sandshade-scorpion': { r: 16, hp: 54000, speed: [36, 46], move: 'chase', stop: 42, rest: [560, 380], top: 26, motes: 'sand',
+  'sandshade-scorpion': { r: 16, hp: 54000, speed: [36, 46], move: 'chase', stop: 42, rest: [560, 380], motes: 'sand',
     where: 'Chapter 13, the Cinder Desert, the dwarf patrol road',
     look: 'Sandshade Scorpion: a giant scorpion of black volcanic glass and blowing sand, smoke leaking between its plates. Cleansed: a normal-sized scorpion that scuttles off under a rock.',
     phase2: { say: 'THE GLASS CRACKS · the sand starts to blow (quicksand, a closing storm)', open: 'storm' },
@@ -3584,12 +3584,12 @@ const BOSS_FIGHT = {
         tell: 'from half HP: it raises its tail; a ring of sand rises at the walls with one opening (0.9 s)', hits: 'the storm closes in on it: 40', beat: 'run to the opening as it comes, or Step through' },
     ],
     cleansed: { gone: false, under: 'glass', who: 'a normal-sized scorpion, which scuttles under a rock' } },
-  'cinder-golem': { r: 22, hp: 58000, move: 'rooted', at: [CB.W / 2, 100], rest: [640, 440], top: 26, motes: 'embers',
+  'cinder-golem': { r: 22, hp: 58000, move: 'rooted', at: [CB.W / 2, 100], rest: [640, 440], motes: 'embers',
     where: 'Chapter 14, the Ember Mines, at the great anvil',
     look: 'Cinder Golem: black iron and lava, hammering an empty anvil. It makes and never finishes: half-made swords lie all round it. Cleansed: the Forge Warden, who sits by the anvil like a big patient dog.',
     phase2: { say: 'KLANG. KLANG. KLANG. · the forge runs too hot (only one cool spot is safe)', open: 'overheat' },
     abilities: [
-      { id: 'klang', name: 'KLANG', shape: 'lines', cross: 4, seq: 520, n: [2, 3], turn: 45, len: T(10), w: 7, tele: [850, 700], dmg: 40, look: 'fire', every: [3400, 2800], cast: 700, anim: 'slam', hitFrame: 3, wt: 4,
+      { id: 'klang', name: 'KLANG', shape: 'lines', cross: 4, seq: 520, n: [2, 3], turn: 45, len: T(10), w: 7, tele: [850, 700], dmg: 40, look: 'fire', every: [3400, 2800], cast: 700, anim: 'slam', hitFrame: 5, wt: 4,
         tell: 'it raises the hammer; four red lines from the anvil, then four more turned between them', hits: 'cracks of fire run along each set: 40', beat: 'stand between two lines, then shift as the next set turns' },
       { id: 'pour', name: 'Molten Pour', shape: 'circles', at: 'rain', n: [4, 6], gap: [160, 120], r: 14, linger: 3000, ldmg: 12, tele: 900, dmg: 35, look: 'fire', every: [5200, 4200], cast: 700, wt: 3,
         tell: 'the crucible tips; red circles here and there (0.9 s)', hits: 'molten iron splashes down: 35, and the pools burn 3 s (12 every 0.7 s)', beat: 'keep out of the pools; they cool' },
@@ -3603,12 +3603,12 @@ const BOSS_FIGHT = {
         tell: 'from half HP: the whole forge glows red; one cool circle (1.7 s)', hits: 'everything outside the circle burns: 60', beat: 'run to the circle' },
     ],
     cleansed: { sheet: 'npc/cleansed/the-forge-warden.png', under: 'slag', who: 'the Forge Warden, who sits down by the anvil like a big patient dog' } },
-  'magma-drake': { r: 22, hp: 62000, move: 'rooted', at: [CB.W / 2, 96], rest: [600, 420], top: 30, motes: 'embers',
+  'magma-drake': { r: 22, hp: 62000, move: 'rooted', at: [CB.W / 2, 96], rest: [600, 420], motes: 'embers',
     where: 'Chapter 15, the Ember Beacon',
     look: 'Magma Drake: a dragon of molten rock and shadow coiled around the Ember Beacon. On its back, two tiny red wings, far too small for it. Cleansed: Ember, a small magma lizard (Kara keeps it).',
     phase2: { say: 'THE BEACON FLARES · it breathes harder (the floor breaks open)', open: 'eruption' },
     abilities: [
-      { id: 'breath', name: 'Flame Breath', shape: 'cone', linger: 2500, ldmg: 12, reach: 64, half: 32, tele: [800, 640], dmg: 50, look: 'fire', near: 60, anim: 'breath', hitFrame: 3, wt: 4,
+      { id: 'breath', name: 'Flame Breath', shape: 'cone', linger: 2500, ldmg: 12, reach: 64, half: 32, tele: [800, 640], dmg: 50, look: 'fire', near: 60, anim: 'breath', hitFrame: 5, wt: 4,
         tell: 'it rears back, smoke at its jaws; a red cone (0.8 s)', hits: 'fire down the cone: 50, and the ground there burns 2.5 s', beat: 'step out of the cone, and stay out of the burning patch' },
       { id: 'vents', name: 'Lava Vents', shape: 'circles', at: 'walk', linger: 2500, ldmg: 12, n: [5, 6], gap: [170, 130], r: 14, tele: 800, dmg: 35, look: 'fire', every: [5000, 4000], cast: 700, wt: 3,
         tell: 'it slaps its tail; red circles walk out toward you', hits: 'lava bursts up one after another: 35, and keeps burning 2.5 s', beat: 'step off their line early: it stays hot' },
@@ -3623,14 +3623,14 @@ const BOSS_FIGHT = {
     ],
     cleansed: { sheet: 'npc/cleansed/ember.png', under: 'cooling rock', who: 'Ember, a small magma lizard, who flutters onto Kara\'s shoulder and purrs' } },
   // ---- the Black Knight: the Hollow Keeper, the first time (Ch 12, a draw the story writes)
-  'black-knight': { r: 12, hp: 40000, speed: [36, 46], move: 'chase', stop: 38, rest: [520, 380], top: 18, motes: 'smoke',
+  'black-knight': { r: 12, hp: 40000, speed: [36, 46], move: 'chase', stop: 38, rest: [520, 380], motes: 'smoke',
     where: 'Chapter 12, the road down from the orc stronghold',
     look: "The Black Knight: tall dark plate, a black greatsword, a black lantern at his belt. He fights with moves from Aldric's journal, Lio's own moves, done better. The fight is a draw: at half his HP he stops.",
     script: { at: 0.5, kind: 'draw', lines: ['The knight lowers his sword.', '"Left foot forward."', 'He walks into the dark. Lio\'s left foot is back.'] },
     abilities: KEEPER_MOVES.slice(0, 5),
     cleansed: { gone: true, who: 'a draw. He is gone, and he knew your stance' } },
   // ---- Arc 6 (Concord, in memory), 5-6 abilities each
-  echo: { r: 22, hp: 66000, move: 'rooted', at: [CB.W / 2, 92], rest: [620, 420], top: 36, motes: 'smoke',
+  echo: { r: 22, hp: 66000, move: 'rooted', at: [CB.W / 2, 92], rest: [620, 420], motes: 'smoke',
     where: 'Chapter 16, the Concord council hall, in memory',
     look: 'Echo of the Last Night: a vast shadow rising in the council hall, the memory of the Long Night itself. In it, six carved symbols glow: the six peoples who were asked. Beaten, it reveals the Council Stone.',
     phase2: { say: '"EVERY LIGHT… GOES OUT… EVENTUALLY…" · the six symbols burn (an eclipse)', open: 'eclipse' },
@@ -3649,7 +3649,7 @@ const BOSS_FIGHT = {
         tell: 'from half HP: a red ring round it, a pale circle at its middle (1.1 s)', hits: 'the dark between: 50, and a ring rolls out from it: 30', beat: 'step right in to the middle, then Step through the ring' },
     ],
     cleansed: { under: 'dark', who: 'the shadow sinks, and where it stood: the Council Stone, six names carved in it' } },
-  vanguard: { r: 20, hp: 68000, speed: [26, 34], move: 'float', keep: [T(3), T(5)], rest: [600, 420], top: 30, motes: 'smoke',
+  vanguard: { r: 20, hp: 68000, speed: [26, 34], move: 'float', keep: [T(3), T(5)], rest: [600, 420], motes: 'smoke',
     where: "Chapter 17, Concord's streets, the Long Night (you are Aldric)",
     look: "The Long Night's Vanguard: shadows flooding Concord's streets, a crowd of helmets and spears under a black banner. In the story Aldric holds it alone, and wins, barely.",
     phase2: { say: 'THE BANNER RISES · more of them come through the streets', open: 'banners' },
@@ -3666,7 +3666,7 @@ const BOSS_FIGHT = {
         tell: 'at half HP, then every 14 s: the banner waves', hits: 'three shadows join in', beat: 'they burn off with the flood' },
     ],
     cleansed: { under: 'dawn', who: 'the flood breaks. Aldric stands alone in the street; he won, barely' } },
-  despair: { r: 14, hp: 60000, speed: [20, 28], move: 'float', keep: [T(2.5), T(4)], rest: [640, 460], top: 24, motes: 'smoke',
+  despair: { r: 14, hp: 60000, speed: [20, 28], move: 'float', keep: [T(2.5), T(4)], rest: [640, 460], motes: 'smoke',
     where: 'Chapter 18, Concord, the end of the Long Night (you are Aldric)',
     look: "Shadows of Despair: shadows shaped like everyone Aldric loves, Elise, little Mae, the townsfolk, all with their backs to him. Elise's red scarf is the one colour. The fight cannot be won: at half HP Aldric falls.",
     script: { at: 0.5, kind: 'loss', lines: ['"You\'re alone. You were always alone."', '"…I know."', 'Aldric falls to his knees. His lantern is almost out.', 'In the black, a book floats open. DO YOU WANT TO SAVE THEM?'] },
@@ -3684,7 +3684,7 @@ const BOSS_FIGHT = {
     ],
     cleansed: { gone: true, who: 'Aldric\'s hand touches the page. His light turns grey-violet. One swing; the shadows vanish; dawn.' } },
   // ---- Arc 7 (Sylvanreach), 5-6 abilities each
-  thornwall: { r: 24, hp: 74000, move: 'rooted', at: [CB.W / 2, 96], rest: [600, 420], top: 34, motes: 'smoke',
+  thornwall: { r: 24, hp: 74000, move: 'rooted', at: [CB.W / 2, 96], rest: [600, 420], motes: 'smoke',
     where: 'Chapter 19, the Thornwall round Sylvanreach',
     look: 'Thornwall Sentinel: a giant guardian of woven thorns torn out of the wall, black rot all through it, old wall stones caught in its vines. Beaten, the thorns relax and part.',
     phase2: { say: '"NONE ENTER… NONE LEAVE…" · the rot spreads (thorn rain, and the treants wake)', open: 'rain' },
@@ -3703,7 +3703,7 @@ const BOSS_FIGHT = {
         tell: 'at half HP, then every 16 s', hits: 'two rot treants join in', beat: 'they go when it is cleansed' },
     ],
     cleansed: { under: 'rot', who: 'the thorns relax and part: the way into Sylvanreach is open' } },
-  codex: { r: 18, hp: 72000, speed: [22, 30], move: 'float', keep: [T(3.5), T(5.5)], rest: [580, 400], top: 34, motes: 'ink',
+  codex: { r: 18, hp: 72000, speed: [22, 30], move: 'float', keep: [T(3.5), T(5.5)], rest: [580, 400], motes: 'ink',
     where: 'Chapter 20, the Sylvanreach archive, in front of an empty pedestal',
     look: 'The Codex Guardian: a giant of ink and loose pages, an open book for a chest, rising in front of an empty stone pedestal. Beaten, ink rains down and writes: WHOEVER READS, PAYS.',
     phase2: { say: '"WHO… READS…?" · it rewrites the room (only unwritten ground is safe)', open: 'redact' },
@@ -3729,7 +3729,7 @@ const BOSS_FIGHT = {
     abilities: [KEEPER_MOVES[0], KEEPER_MOVES[1], KEEPER_MOVES[2], KEEPER_MOVES[3], KEEPER_MOVES[5], KEEPER_MOVES[6]],
     cleansed: { gone: true, who: '…Lio… LIO!' } },
   // ---- Arc 8 (Wickhaven), 5-6 abilities each
-  'lios-doubt': { r: 8, hp: 76000, speed: [44, 56], move: 'chase', stop: 32, rest: [460, 320], top: 16, motes: 'smoke',
+  'lios-doubt': { r: 8, hp: 76000, speed: [44, 56], move: 'chase', stop: 32, rest: [460, 320], motes: 'smoke',
     where: 'Chapter 22, in front of the statue (a nightmare)',
     look: "Lio's Doubt: a shadow Lio in front of the statue, holding a burnt cake. Beaten: a scared 16-year-old Lio, and Lio hugs him.",
     phase2: { say: '"THEY\'LL LEAVE. EVERYONE LEAVES." · "Then I\'ll ask them to stay."', open: 'hold' },
@@ -3746,7 +3746,7 @@ const BOSS_FIGHT = {
         tell: 'two chains of shadow from his hands to you', hits: '10 each every 0.6 s while they hold', beat: 'a column breaks a chain; it takes the right spot to break both' },
     ],
     cleansed: { under: 'smoke', who: 'a scared 16-year-old Lio, and Lio hugs him' } },
-  colossus: { r: 28, hp: 84000, move: 'rooted', at: [CB.W / 2, 86], rest: [700, 500], top: 40, motes: 'smoke',
+  colossus: { r: 28, hp: 84000, move: 'rooted', at: [CB.W / 2, 86], rest: [700, 500], motes: 'smoke',
     where: 'Chapter 23, the fields outside Wickhaven',
     look: "Gloom Colossus: a silent shadow giant as tall as the Keeper's Tower, striding on Wickhaven. It does not make a sound. Beaten, it breaks into a thousand motes of light.",
     phase2: { say: 'IT DOES NOT MAKE A SOUND · it uses both hands now', open: 'twohands' },
@@ -3763,7 +3763,7 @@ const BOSS_FIGHT = {
         tell: 'its chest glows; red lines all round (0.8 s)', hits: 'motes fly out in every direction and drift after you 1.2 s: 15 each', beat: 'stand in a gap; they cannot turn far' },
     ],
     cleansed: { under: 'smoke', who: 'it breaks into a thousand motes of light, and they drift down over the fields' } },
-  herald: { r: 16, hp: 82000, speed: [24, 32], move: 'float', keep: [T(3.5), T(6)], rest: [600, 420], top: 30, motes: 'smoke',
+  herald: { r: 16, hp: 82000, speed: [24, 32], move: 'float', keep: [T(3.5), T(6)], rest: [600, 420], motes: 'smoke',
     where: 'Chapter 24, above the black army at the gates of Wickhaven',
     look: 'The Night Herald: a tall robed shadow with a horn, floating above the black army. "The Keeper falls. The light falls. It always falls." Beaten, the horn shatters and the army wavers.',
     phase2: { say: '"IT ALWAYS FALLS." · the horn calls the army', open: 'army' },
@@ -3781,7 +3781,7 @@ const BOSS_FIGHT = {
     ],
     cleansed: { under: 'smoke', who: 'the horn shatters, and the black army wavers' } },
   // ---- Arc 9 (Heart of Night), 6 abilities each
-  'hollow-vanguard': { r: 30, hp: 96000, move: 'rooted', at: [CB.W / 2, 92], rest: [560, 400], top: 40, motes: 'smoke',
+  'hollow-vanguard': { r: 30, hp: 96000, move: 'rooted', at: [CB.W / 2, 92], rest: [560, 400], motes: 'smoke',
     where: 'Chapter 25, the road into the Heart of Night',
     look: 'The Hollow Vanguard: six towering shadows of the leaders who refused at the Council, young Ithiel and the King of Aurel among them, each holding their people\'s dark Beacon symbol. "We said no… we said no…" Each of the six fights its own way.',
     phase2: { say: '"WE SAID NO… WE SAID NO…" · Ithiel steps forward to face his own echo', open: 'arrows' },
@@ -3800,7 +3800,7 @@ const BOSS_FIGHT = {
         tell: 'shadow beasts leap out round you, red wedges in front of them; then more', hits: 'each one bites toward you: 30; a second pack 0.9 s later', beat: 'step out between them, twice' },
     ],
     cleansed: { under: 'smoke', who: 'the six shadows become lanterns of light and drift up into the sky' } },
-  'shadow-lio': { r: 8, hp: 100000, speed: [48, 60], move: 'chase', stop: 34, rest: [420, 300], top: 16, motes: 'ink',
+  'shadow-lio': { r: 8, hp: 100000, speed: [48, 60], move: 'chase', stop: 34, rest: [420, 300], motes: 'ink',
     where: "Chapter 26, inside the Book",
     look: 'Shadow Lio, the Book\'s temptation: Lio, older, in black Keeper armour with a black lantern, Lio if he had said yes. The only Lio without a scarf. Beaten, he cracks like dried ink.',
     phase2: { say: '"NO MORE WAITING FOR ANYONE. NO MORE ASKING." · "I like asking. It\'s how I got here."', open: 'turn' },
@@ -3819,7 +3819,7 @@ const BOSS_FIGHT = {
         tell: 'from half HP: red lines along the edges, each with a gap (0.9 s)', hits: 'walls of ink sweep across, down, then across again: 40 each', beat: 'walk into each gap in turn' },
     ],
     cleansed: { under: 'ink', who: 'he cracks like dried ink, and the Book flees' } },
-  'hollow-keeper': { art: 'black-knight', name: 'The Hollow Keeper', chapter: 27, r: 12, hp: 120000, speed: [42, 54], move: 'chase', stop: 38, rest: [460, 320], top: 18, motes: 'smoke',
+  'hollow-keeper': { art: 'black-knight', name: 'The Hollow Keeper', chapter: 27, r: 12, hp: 120000, speed: [42, 54], move: 'chase', stop: 38, rest: [460, 320], motes: 'smoke',
     where: 'Chapter 27, the black throne in the Heart of Night',
     look: "The Hollow Keeper, last time. Three phases: the Sword (the Dawnbreaker Cut, answered with the same move), the Black Lantern (the arena goes dark; only Flick's light), the Concord Light (everything at once). Freed: Aldric, an old man in a plain brown coat.",
     phase2: { at: 0.66, say: 'THE BLACK LANTERN · the arena goes dark; only Flick\'s light remains', open: 'swing' },
@@ -3828,7 +3828,7 @@ const BOSS_FIGHT = {
     abilities: [KEEPER_MOVES[0], KEEPER_MOVES[5], KEEPER_MOVES[1], KEEPER_MOVES[4], KEEPER_MOVES[6], KEEPER_MOVES[7]],
     cleansed: { sheet: 'npc/aldric/old-aldric.png', under: 'black armour', who: 'Aldric, freed: an old man in a plain brown coat; the frost melts from his fingers' } },
   // ---- Arc 2 (Mossback Hills), 4-5 abilities each
-  bramblebeast: { r: 16, hp: 30000, speed: [32, 42], move: 'chase', stop: 40, rest: [500, 360], top: 34,
+  bramblebeast: { r: 16, hp: 30000, speed: [32, 42], move: 'chase', stop: 40, rest: [500, 360],
     where: 'Chapter 4, the Mossback Hills: the trampled turnip fields',
     look: 'Bramblebeast: a huge boar of shadow wrapped in black brambles, tusks pale as bone. At its back, a curly pink tail that no shadow could make. Cleansed: Truffle, a tiny confused piglet.',
     phase2: { say: 'SQUEALS · the brambles on its back stand up (faster, more thorns; the thorn boars come)', open: 'squeal' },
@@ -3845,7 +3845,7 @@ const BOSS_FIGHT = {
         tell: 'at half HP, then every 15 s: it squeals', hits: 'two thorn boars join in', beat: 'keep the big one between you and them; they go when it is cleansed' },
     ],
     cleansed: { sheet: 'npc/mossback/truffle.png', under: 'brambles', who: 'Truffle, a tiny confused piglet' } },
-  'mirror-knight': { r: 12, hp: 32000, speed: [34, 44], move: 'chase', stop: 38, rest: [560, 380], motes: 'gold', top: 18,
+  'mirror-knight': { r: 12, hp: 32000, speed: [34, 44], move: 'chase', stop: 38, rest: [560, 380], motes: 'gold',
     where: "Chapter 5, Mossback Hills: the statue square, at night",
     look: "The Mirror Knight: Lio, taller, in Aldric's armour, with the statue's cold confident smile: everything the town wanted him to be. Under the smile, his own freckles. Beaten, he shatters into gold sparks and Lio learns Flare Slash.",
     phase2: { say: 'THE SMILE CRACKS · it fights like you now (faster; three cuts, three blinks)', open: 'reflect' },
@@ -3862,7 +3862,7 @@ const BOSS_FIGHT = {
         tell: 'from half HP: it lifts the shield and a ring gathers round it (0.9 s)', hits: 'a ring of gold light rolls outward: 40', beat: 'Step through the ring as it reaches you' },
     ],
     cleansed: { under: 'statue armour', who: 'gold sparks: it was only ever the statue. Lio learns Flare Slash' } },
-  pip: { r: 9, hp: 26000, speed: [28, 36], move: 'keep', keep: [T(3.5), T(6)], rest: [560, 400], top: 14,
+  pip: { r: 9, hp: 26000, speed: [28, 36], move: 'keep', keep: [T(3.5), T(6)], rest: [560, 400],
     where: 'Chapter 6, Mossback Hills: the bottom of the old well',
     look: "Shadowed Pip: a small boy wrapped in darkness like a blanket, hiding under the well. He hugs a wooden toy guard painted like Wren. He is scared, not cruel: every attack is a tantrum or a nightmare. Cleansed: Pip.",
     phase2: { say: 'CRIES · the well water rises (more splashes, his nightmares come out)', open: 'cry' },

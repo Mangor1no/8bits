@@ -32,13 +32,14 @@ def ramp(*cols):
 
 
 class Shape:
-    __slots__ = ('c', 'm', 'ramp', 'part', 'glow', 'bias', 'pat', 'r')
+    __slots__ = ('c', 'm', 'ramp', 'part', 'glow', 'bias', 'pat', 'r', 'kind')
 
-    def __init__(self, c, axes, ramp, part, glow=False, bias=0.0, pat=None):
+    def __init__(self, c, axes, ramp, part, glow=False, bias=0.0, pat=None, kind='ell'):
         self.c = np.array(c, float)
         self.m = np.array(axes, float)               # 3 x 3: the columns are the semi-axes
-        self.ramp, self.part, self.glow, self.bias, self.pat = ramp, part, glow, bias, pat
-        self.r = float(max(np.linalg.norm(self.m, axis=0)))
+        self.ramp, self.part, self.glow, self.bias, self.pat, self.kind = ramp, part, glow, bias, pat, kind
+        cols = np.linalg.norm(self.m, axis=0)
+        self.r = float(max(cols) if kind == 'ell' else np.sqrt((cols ** 2).sum()))
 
 
 def _rot(yaw=0.0, pitch=0.0, roll=0.0):
@@ -55,6 +56,18 @@ def ell(c, r, ramp, part='body', yaw=0, pitch=0, roll=0, glow=False, bias=0.0, p
     if not isinstance(r, (tuple, list)):
         r = (r, r, r)
     return Shape(c, _rot(yaw, pitch, roll) @ np.diag(r), ramp, part, glow, bias, pat)
+
+
+def box(c, r, ramp, part='block', yaw=0, pitch=0, roll=0, glow=False, bias=0.0, pat=None):
+    """A box at c with half-sizes r = (across, along, up): stones, planks, anvils, books."""
+    if not isinstance(r, (tuple, list)):
+        r = (r, r, r)
+    return Shape(c, _rot(yaw, pitch, roll) @ np.diag(r), ramp, part, glow, bias, pat, 'box')
+
+
+def cyl(c, r, ramp, part='post', yaw=0, pitch=0, roll=0, glow=False, bias=0.0, pat=None):
+    """A cylinder at c, radii r = (across, along, half-height), its axis up before it is turned: posts, wheels, pillars."""
+    return Shape(c, _rot(yaw, pitch, roll) @ np.diag(r), ramp, part, glow, bias, pat, 'cyl')
 
 
 def disc(c, r, ramp, part='wing', yaw=0, pitch=0, roll=0, thick=0.5, glow=False, bias=0.0, pat=None):
@@ -77,6 +90,52 @@ def flat(model):
         elif s is not None:
             res.append(s)
     return res
+
+
+def _slab(p, d, k):
+    """Where the ray p + t d crosses |x_k| <= 1: (t low, t high)."""
+    with np.errstate(divide='ignore', invalid='ignore'):
+        if abs(d[k]) < 1e-12:
+            inside = np.abs(p[..., k]) <= 1
+            return np.where(inside, -np.inf, np.inf), np.where(inside, np.inf, -np.inf)
+        a, b = (-1 - p[..., k]) / d[k], (1 - p[..., k]) / d[k]
+        return np.minimum(a, b), np.maximum(a, b)
+
+
+def _hit_flat(kind, p, d):
+    """Box or cylinder in its unit space: (t of the side nearest the camera, hit, the unit-space normal there)."""
+    if kind == 'box':
+        lo, hi = zip(*(_slab(p, d, k) for k in range(3)))
+        tn, tf = np.maximum.reduce(lo), np.minimum.reduce(hi)
+        hit = tn <= tf
+        t = np.where(hit, tf, 0)
+        axis = np.argmin(np.stack(hi, -1), -1)       # the face it leaves through, toward the camera
+        nu = np.zeros(p.shape)
+        for k in range(3):
+            nu[..., k] = np.where(axis == k, np.sign(d[k]) if d[k] else 1.0, 0)
+        return t, hit, nu
+    A = d[0] ** 2 + d[1] ** 2                         # cylinder: round in x, y; flat ends at z = -1, 1
+    zl, zh = _slab(p, d, 2)
+    if A < 1e-12:
+        inside = (p[..., 0] ** 2 + p[..., 1] ** 2) <= 1
+        sl, sh = np.where(inside, -np.inf, np.inf), np.where(inside, np.inf, -np.inf)
+    else:
+        B = 2 * (p[..., 0] * d[0] + p[..., 1] * d[1])
+        C = p[..., 0] ** 2 + p[..., 1] ** 2 - 1
+        disc_ = B * B - 4 * A * C
+        ok = disc_ >= 0
+        r = np.sqrt(np.where(ok, disc_, 0))
+        sl, sh = np.where(ok, (-B - r) / (2 * A), np.inf), np.where(ok, (-B + r) / (2 * A), -np.inf)
+    tn, tf = np.maximum(sl, zl), np.minimum(sh, zh)
+    hit = tn <= tf
+    t = np.where(hit, tf, 0)
+    side = sh <= zh
+    q = p + t[..., None] * d
+    nu = np.zeros(p.shape)
+    nu[..., 0] = np.where(side, q[..., 0], 0)
+    nu[..., 1] = np.where(side, q[..., 1], 0)
+    nu[..., 2] = np.where(side, 0, np.sign(d[2]) if d[2] else 1.0)
+    return t, hit, nu
 
 
 def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, light=None):
@@ -111,65 +170,84 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
         P0 = np.stack([px, py * _se, -py * _ce], -1) - c
         p = P0 @ Mi.T
         d = Mi @ D
-        A = d @ d
-        B = 2 * (p @ d)
-        C = (p * p).sum(-1) - 1
-        disc_ = B * B - 4 * A * C
-        hit = disc_ >= 0
-        if not hit.any():
-            continue
-        t = (-B + np.sqrt(np.where(hit, disc_, 0))) / (2 * A)       # the near side (larger t is nearer)
+        if s.kind == 'ell':
+            A = d @ d
+            B = 2 * (p @ d)
+            C = (p * p).sum(-1) - 1
+            disc_ = B * B - 4 * A * C
+            hit = disc_ >= 0
+            if not hit.any():
+                continue
+            t = (-B + np.sqrt(np.where(hit, disc_, 0))) / (2 * A)       # the near side (larger t is nearer)
+        else:
+            t, hit, nu = _hit_flat(s.kind, p, d)
+            if not hit.any():
+                continue
         better = hit & (t + s.bias > depth[y0:y1, x0:x1])
         if not better.any():
             continue
-        q = p + t[..., None] * d                     # the unit-sphere point
+        q = p + t[..., None] * d                     # the unit-shape point
+        if s.kind != 'ell':
+            q = nu
         n = q @ Mi                                   # the gradient: the surface normal in world space
         n = n / np.linalg.norm(n, axis=-1, keepdims=True)
         sub = (slice(y0, y1), slice(x0, x1))
         depth[sub] = np.where(better, t + s.bias, depth[sub])
         norm[sub] = np.where(better[..., None], n, norm[sub])
         owner[sub] = np.where(better, k, owner[sub])
-    # shade
+    # shade (per pixel, by its shape's ramp; vectorised over shapes' ramp tables)
     img = np.zeros((H, W, 4), np.uint8)
-    lit = np.clip(norm @ Lt, -1, 1)
-    band = np.zeros((H, W), int)
-    for y, x in zip(*np.nonzero(owner >= 0)):
-        s = shapes[owner[y, x]]
-        if s.glow:
-            col = s.ramp[-1] if isinstance(s.ramp, list) else s.ramp
-        else:
-            n = len(s.ramp)
-            nz = norm[y, x, 2]
-            v = 0.48 + 0.62 * lit[y, x] - (0.18 if nz < -0.35 else 0)     # 0..1, the underside darker
-            i = int(v * (n - 1) + 0.5)
-            if s.pat:
-                i += s.pat(x, y)
-            i = max(1, min(n - 1, i))                # the darkest is kept for the outline
-            band[y, x] = i
-            col = s.ramp[i]
-        img[y, x] = (*col, 255)
+    solid = owner >= 0
+    K = len(shapes)
+    L = max(len(s.ramp) if isinstance(s.ramp, list) else 1 for s in shapes) if K else 1
+    table = np.zeros((max(K, 1), L, 3), np.uint8)
+    nlen = np.ones(max(K, 1), int)
+    glow = np.zeros(max(K, 1), bool)
+    for k, s in enumerate(shapes):
+        rp = s.ramp if isinstance(s.ramp, list) else [s.ramp]
+        table[k, :len(rp)] = rp
+        table[k, len(rp):] = rp[-1]
+        nlen[k] = len(rp)
+        glow[k] = s.glow
+    own = np.where(solid, owner, 0)
+    lit = np.clip(norm @ (LIGHT if light is None else light), -1, 1)
+    n = nlen[own]
+    v = 0.48 + 0.62 * lit - np.where(norm[..., 2] < -0.35, 0.18, 0)
+    band = (v * (n - 1) + 0.5).astype(int)
+    pats = [k for k, s in enumerate(shapes) if s.pat]
+    if pats:
+        for y, x in zip(*np.nonzero(np.isin(owner, pats))):
+            band[y, x] += shapes[owner[y, x]].pat(x, y)
+    band = np.clip(band, 1, np.maximum(1, n - 1))   # the darkest is kept for the outline
+    band = np.where(glow[own], n - 1, band)
+    img[..., :3] = table[own, band]
+    img[..., 3] = np.where(solid, 255, 0)
     if inner:                                        # a line where one part passes in front of another
-        for y, x in zip(*np.nonzero(owner >= 0)):
-            s = shapes[owner[y, x]]
-            if s.glow:
-                continue
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                X, Y = x + dx, y + dy
-                if 0 <= X < W and 0 <= Y < H and owner[Y, X] >= 0:
-                    o = shapes[owner[Y, X]]
-                    if o.part != s.part and depth[Y, X] > depth[y, x] + 1.5:
-                        img[y, x] = (*s.ramp[max(0, band[y, x] - 2) if len(s.ramp) > 4 else 0], 255)
-                        break
+        parts = {}
+        pid = np.array([parts.setdefault(s.part, len(parts)) for s in shapes] or [0])[own]
+        line = np.zeros((H, W), bool)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            o2 = np.roll(owner, (-dy, -dx), (0, 1))
+            p2 = np.roll(pid, (-dy, -dx), (0, 1))
+            d2 = np.roll(depth, (-dy, -dx), (0, 1))
+            valid = np.ones((H, W), bool)
+            if dy == 1: valid[-1, :] = False
+            if dy == -1: valid[0, :] = False
+            if dx == 1: valid[:, -1] = False
+            if dx == -1: valid[:, 0] = False
+            line |= valid & (o2 >= 0) & (p2 != pid) & (d2 > depth + 1.5)
+        line &= solid & ~glow[own]
+        ib = np.where(n > 4, np.maximum(0, band - 2), 0)
+        img[..., :3] = np.where(line[..., None], table[own, ib], img[..., :3])
     if outline:                                      # the silhouette, in each part's darkest colour
-        solid = owner >= 0
         edge = solid & ~(np.roll(solid, 1, 0) & np.roll(solid, -1, 0) & np.roll(solid, 1, 1) & np.roll(solid, -1, 1))
         edge[0, :] |= solid[0, :]; edge[-1, :] |= solid[-1, :]; edge[:, 0] |= solid[:, 0]; edge[:, -1] |= solid[:, -1]
-        for y, x in zip(*np.nonzero(edge)):
-            s = shapes[owner[y, x]]
-            if not s.glow:
-                img[y, x] = (*s.ramp[0], 255)
+        edge &= ~glow[own]
+        img[..., :3] = np.where(edge[..., None], table[own, 0], img[..., :3])
+    img[~solid] = 0
     res = Image.fromarray(img, 'RGBA')
-    res.info['eyes'] = [(int(x), int(y)) for y, x in zip(*np.nonzero(owner >= 0)) if shapes[owner[y, x]].part == 'eye']
+    eye = np.array([s.part == 'eye' for s in shapes] or [False])
+    res.info['eyes'] = [(int(x), int(y)) for y, x in zip(*np.nonzero(solid & eye[own]))]
     return res
 
 

@@ -3,11 +3,13 @@
   "name": "Gloomhound Alpha",
   "chapter": 1,
   "sheet": "enemies/gloomhound.png",
-  "cell": 96,
+  "cell": 124,
   "anchor": [
-   48,
-   77
+   62,
+   87
   ],
+  "top": 23,
+  "shadowW": 14,
   "dirs": [
    "east",
    "south-east",
@@ -33,6 +35,11 @@
     16,
     6,
     110
+   ],
+   "attack": [
+    24,
+    8,
+    70
    ]
   }
  },
@@ -40,11 +47,13 @@
   "name": "Shade Sentinel",
   "chapter": 3,
   "sheet": "enemies/sentinel.png",
-  "cell": 128,
+  "cell": 100,
   "anchor": [
-   64,
-   101
+   50,
+   85
   ],
+  "top": 34,
+  "shadowW": 14,
   "dirs": [
    "east",
    "south-east",
@@ -58,17 +67,17 @@
   "anims": {
    "idle": [
     0,
-    1,
-    700
+    4,
+    400
    ],
    "walk": [
     8,
-    6,
-    120
+    8,
+    110
    ],
    "cleave": [
     16,
-    7,
+    6,
     90
    ],
    "cleansed": [
@@ -85,8 +94,10 @@
   "cell": 104,
   "anchor": [
    52,
-   80
+   77
   ],
+  "top": 26,
+  "shadowW": 14,
   "dirs": [
    "east",
    "south-east",
@@ -100,8 +111,8 @@
   "anims": {
    "idle": [
     0,
-    1,
-    700
+    6,
+    130
    ],
    "run": [
     8,
@@ -119,11 +130,13 @@
   "name": "Shadowed Pip",
   "chapter": 6,
   "sheet": "enemies/pip.png",
-  "cell": 68,
+  "cell": 52,
   "anchor": [
-   34,
-   57
+   26,
+   48
   ],
+  "top": 5,
+  "shadowW": 9,
   "dirs": [
    "east",
    "south-east",
@@ -137,12 +150,17 @@
   "anims": {
    "idle": [
     0,
-    1,
-    700
+    4,
+    400
    ],
    "walk": [
     8,
-    6,
+    8,
+    110
+   ],
+   "attack": [
+    16,
+    5,
     110
    ]
   }
@@ -151,11 +169,13 @@
   "name": "The Mirror Knight",
   "chapter": 5,
   "sheet": "enemies/mirror-knight.png",
-  "cell": 136,
+  "cell": 164,
   "anchor": [
-   68,
-   114
+   82,
+   145
   ],
+  "top": 95,
+  "shadowW": 11,
   "dirs": [
    "east",
    "south-east",
@@ -169,12 +189,12 @@
   "anims": {
    "idle": [
     0,
-    1,
-    700
+    4,
+    400
    ],
    "walk": [
     8,
-    6,
+    8,
     110
    ],
    "slash": [
@@ -188,11 +208,13 @@
   "name": "Avalanche Troll",
   "chapter": 10,
   "sheet": "enemies/avalanche-troll.png",
-  "cell": 124,
+  "cell": 120,
   "anchor": [
-   62,
-   116
+   60,
+   70
   ],
+  "top": 15,
+  "shadowW": 33,
   "dirs": [
    "east",
    "south-east",
@@ -206,8 +228,8 @@
   "anims": {
    "idle": [
     0,
-    1,
-    700
+    6,
+    160
    ],
    "walk": [
     8,
@@ -216,8 +238,8 @@
    ],
    "throw": [
     16,
-    5,
-    95
+    8,
+    90
    ]
   }
  },
@@ -225,86 +247,13 @@
   "name": "The Ice Warden",
   "chapter": 11,
   "sheet": "enemies/ice-warden.png",
-  "cell": 96,
+  "cell": 64,
   "anchor": [
-   49,
-   91
+   32,
+   62
   ],
-  "dirs": [
-   "south"
-  ],
-  "anims": {
-   "idle": [
-    0,
-    9,
-    140
-   ],
-   "thrust": [
-    1,
-    7,
-    85
-   ]
-  }
- },
- "cinder-golem": {
-  "name": "Cinder Golem",
-  "chapter": 14,
-  "sheet": "enemies/cinder-golem.png",
-  "cell": 128,
-  "anchor": [
-   70,
-   118
-  ],
-  "dirs": [
-   "south"
-  ],
-  "anims": {
-   "idle": [
-    0,
-    9,
-    130
-   ],
-   "slam": [
-    1,
-    5,
-    95
-   ]
-  }
- },
- "magma-drake": {
-  "name": "Magma Drake",
-  "chapter": 15,
-  "sheet": "enemies/magma-drake.png",
-  "cell": 128,
-  "anchor": [
-   64,
-   118
-  ],
-  "dirs": [
-   "south"
-  ],
-  "anims": {
-   "idle": [
-    0,
-    9,
-    130
-   ],
-   "breath": [
-    1,
-    5,
-    95
-   ]
-  }
- },
- "sandshade-scorpion": {
-  "name": "Sandshade Scorpion",
-  "chapter": 13,
-  "sheet": "enemies/sandshade-scorpion.png",
-  "cell": 100,
-  "anchor": [
-   50,
-   84
-  ],
+  "top": 16,
+  "shadowW": 11,
   "dirs": [
    "east",
    "south-east",
@@ -318,13 +267,120 @@
   "anims": {
    "idle": [
     0,
-    1,
-    700
+    4,
+    400
+   ],
+   "thrust": [
+    8,
+    8,
+    85
+   ]
+  }
+ },
+ "cinder-golem": {
+  "name": "Cinder Golem",
+  "chapter": 14,
+  "sheet": "enemies/cinder-golem.png",
+  "cell": 116,
+  "anchor": [
+   58,
+   83
+  ],
+  "top": 20,
+  "shadowW": 31,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    6,
+    140
+   ],
+   "slam": [
+    8,
+    8,
+    90
+   ]
+  }
+ },
+ "magma-drake": {
+  "name": "Magma Drake",
+  "chapter": 15,
+  "sheet": "enemies/magma-drake.png",
+  "cell": 148,
+  "anchor": [
+   74,
+   114
+  ],
+  "top": 31,
+  "shadowW": 21,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    8,
+    130
+   ],
+   "breath": [
+    8,
+    8,
+    90
+   ]
+  }
+ },
+ "sandshade-scorpion": {
+  "name": "Sandshade Scorpion",
+  "chapter": 13,
+  "sheet": "enemies/sandshade-scorpion.png",
+  "cell": 80,
+  "anchor": [
+   40,
+   55
+  ],
+  "top": 13,
+  "shadowW": 13,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    6,
+    140
    ],
    "walk": [
     8,
     8,
-    90
+    80
+   ],
+   "attack": [
+    16,
+    8,
+    75
    ]
   }
  },
@@ -332,30 +388,36 @@
   "name": "The Black Knight",
   "chapter": 12,
   "sheet": "enemies/black-knight.png",
-  "cell": 152,
+  "cell": 164,
   "anchor": [
-   76,
-   127
+   82,
+   145
   ],
+  "top": 95,
+  "shadowW": 11,
   "dirs": [
    "east",
+   "south-east",
    "south",
+   "south-west",
    "west",
-   "north"
+   "north-west",
+   "north",
+   "north-east"
   ],
   "anims": {
    "idle": [
     0,
-    1,
-    700
+    4,
+    400
    ],
    "walk": [
-    4,
     8,
-    120
+    8,
+    110
    ],
    "slash": [
-    8,
+    16,
     6,
     90
    ]
@@ -365,11 +427,13 @@
   "name": "Lio's Doubt",
   "chapter": 22,
   "sheet": "enemies/lios-doubt.png",
-  "cell": 64,
+  "cell": 48,
   "anchor": [
-   32,
-   54
+   24,
+   38
   ],
+  "top": 7,
+  "shadowW": 12,
   "dirs": [
    "east",
    "south-east",
@@ -402,11 +466,13 @@
   "name": "Shadow Lio",
   "chapter": 26,
   "sheet": "enemies/shadow-lio.png",
-  "cell": 64,
+  "cell": 48,
   "anchor": [
-   32,
-   54
+   24,
+   38
   ],
+  "top": 7,
+  "shadowW": 12,
   "dirs": [
    "east",
    "south-east",
@@ -439,19 +505,33 @@
   "name": "Echo of the Last Night",
   "chapter": 16,
   "sheet": "enemies/echo.png",
-  "cell": 128,
+  "cell": 116,
   "anchor": [
-   64,
-   120
+   58,
+   88
   ],
+  "top": 14,
+  "shadowW": 34,
   "dirs": [
-   "south"
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
   ],
   "anims": {
    "idle": [
     0,
-    7,
-    130
+    8,
+    140
+   ],
+   "attack": [
+    8,
+    8,
+    80
    ]
   }
  },
@@ -459,19 +539,38 @@
   "name": "The Long Night's Vanguard",
   "chapter": 17,
   "sheet": "enemies/vanguard.png",
-  "cell": 112,
+  "cell": 88,
   "anchor": [
-   56,
-   100
+   44,
+   80
   ],
+  "top": 10,
+  "shadowW": 27,
   "dirs": [
-   "south"
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
   ],
   "anims": {
    "idle": [
     0,
-    9,
-    130
+    4,
+    380
+   ],
+   "walk": [
+    8,
+    8,
+    110
+   ],
+   "attack": [
+    16,
+    8,
+    85
    ]
   }
  },
@@ -479,19 +578,33 @@
   "name": "Shadows of Despair",
   "chapter": 18,
   "sheet": "enemies/despair.png",
-  "cell": 112,
+  "cell": 60,
   "anchor": [
-   56,
-   102
+   30,
+   58
   ],
+  "top": 9,
+  "shadowW": 21,
   "dirs": [
-   "south"
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
   ],
   "anims": {
    "idle": [
     0,
+    4,
+    420
+   ],
+   "walk": [
     8,
-    130
+    8,
+    120
    ]
   }
  },
@@ -499,19 +612,38 @@
   "name": "Thornwall Sentinel",
   "chapter": 19,
   "sheet": "enemies/thornwall.png",
-  "cell": 128,
+  "cell": 120,
   "anchor": [
-   66,
-   120
+   60,
+   80
   ],
+  "top": 19,
+  "shadowW": 32,
   "dirs": [
-   "south"
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
   ],
   "anims": {
    "idle": [
     0,
-    9,
-    130
+    8,
+    140
+   ],
+   "attack": [
+    8,
+    8,
+    80
+   ],
+   "slam": [
+    16,
+    8,
+    85
    ]
   }
  },
@@ -519,93 +651,22 @@
   "name": "The Codex Guardian",
   "chapter": 20,
   "sheet": "enemies/codex.png",
-  "cell": 112,
+  "cell": 100,
   "anchor": [
-   56,
-   104
+   50,
+   76
   ],
+  "top": 11,
+  "shadowW": 29,
   "dirs": [
-   "south"
-  ],
-  "anims": {
-   "idle": [
-    0,
-    9,
-    130
-   ]
-  }
- },
- "colossus": {
-  "name": "Gloom Colossus",
-  "chapter": 23,
-  "sheet": "enemies/colossus.png",
-  "cell": 128,
-  "anchor": [
-   62,
-   120
-  ],
-  "dirs": [
-   "south"
-  ],
-  "anims": {
-   "idle": [
-    0,
-    9,
-    130
-   ]
-  }
- },
- "herald": {
-  "name": "The Night Herald",
-  "chapter": 24,
-  "sheet": "enemies/herald.png",
-  "cell": 112,
-  "anchor": [
-   56,
-   104
-  ],
-  "dirs": [
-   "south"
-  ],
-  "anims": {
-   "idle": [
-    0,
-    9,
-    130
-   ]
-  }
- },
- "hollow-vanguard": {
-  "name": "The Hollow Vanguard",
-  "chapter": 25,
-  "sheet": "enemies/hollow-vanguard.png",
-  "cell": 128,
-  "anchor": [
-   64,
-   121
-  ],
-  "dirs": [
-   "south"
-  ],
-  "anims": {
-   "idle": [
-    0,
-    9,
-    130
-   ]
-  }
- },
- "caravan": {
-  "name": "The Lost Caravan",
-  "chapter": 7,
-  "sheet": "enemies/caravan.png",
-  "cell": 112,
-  "anchor": [
-   56,
-   100
-  ],
-  "dirs": [
-   "south"
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
   ],
   "anims": {
    "idle": [
@@ -614,7 +675,148 @@
     120
    ],
    "attack": [
-    1,
+    8,
+    8,
+    80
+   ]
+  }
+ },
+ "colossus": {
+  "name": "Gloom Colossus",
+  "chapter": 23,
+  "sheet": "enemies/colossus.png",
+  "cell": 160,
+  "anchor": [
+   80,
+   107
+  ],
+  "top": 6,
+  "shadowW": 41,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    8,
+    150
+   ],
+   "attack": [
+    8,
+    8,
+    90
+   ]
+  }
+ },
+ "herald": {
+  "name": "The Night Herald",
+  "chapter": 24,
+  "sheet": "enemies/herald.png",
+  "cell": 52,
+  "anchor": [
+   26,
+   54
+  ],
+  "top": 0,
+  "shadowW": 13,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    4,
+    420
+   ],
+   "attack": [
+    8,
+    7,
+    110
+   ]
+  }
+ },
+ "hollow-vanguard": {
+  "name": "The Hollow Vanguard",
+  "chapter": 25,
+  "sheet": "enemies/hollow-vanguard.png",
+  "cell": 120,
+  "anchor": [
+   60,
+   113
+  ],
+  "top": 71,
+  "shadowW": 45,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    4,
+    420
+   ],
+   "attack": [
+    8,
+    7,
+    110
+   ]
+  }
+ },
+ "caravan": {
+  "name": "The Lost Caravan",
+  "chapter": 7,
+  "sheet": "enemies/caravan.png",
+  "cell": 140,
+  "anchor": [
+   70,
+   106
+  ],
+  "top": 38,
+  "shadowW": 20,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    8,
+    120
+   ],
+   "walk": [
+    8,
+    8,
+    100
+   ],
+   "attack": [
+    16,
     8,
     80
    ]
@@ -624,28 +826,37 @@
   "name": "The Siren of Grey Water",
   "chapter": 8,
   "sheet": "enemies/siren.png",
-  "cell": 96,
+  "cell": 72,
   "anchor": [
-   50,
-   84
+   36,
+   64
   ],
+  "top": 2,
+  "shadowW": 17,
   "dirs": [
-   "south"
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
   ],
   "anims": {
    "idle": [
     0,
-    8,
-    130
+    4,
+    400
    ],
    "sing": [
-    1,
     8,
+    7,
     120
    ],
    "attack": [
-    2,
-    8,
+    16,
+    6,
     80
    ]
   }
@@ -654,13 +865,22 @@
   "name": "Bog Wyrm",
   "chapter": 9,
   "sheet": "enemies/bog-wyrm.png",
-  "cell": 128,
+  "cell": 120,
   "anchor": [
-   64,
-   108
+   60,
+   85
   ],
+  "top": 20,
+  "shadowW": 29,
   "dirs": [
-   "south"
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
   ],
   "anims": {
    "idle": [
@@ -669,7 +889,7 @@
     130
    ],
    "snap": [
-    1,
+    8,
     8,
     80
    ]
@@ -679,13 +899,22 @@
   "name": "The Thornmother",
   "chapter": 2,
   "sheet": "enemies/thornmother.png",
-  "cell": 96,
+  "cell": 140,
   "anchor": [
-   48,
-   84
+   70,
+   101
   ],
+  "top": 28,
+  "shadowW": 25,
   "dirs": [
-   "south"
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
   ],
   "anims": {
    "idle": [
@@ -694,23 +923,23 @@
     130
    ],
    "lash": [
-    1,
+    8,
     9,
     80
    ],
    "slam": [
-    2,
+    16,
     9,
     85
    ],
    "weep": [
-    3,
+    24,
     9,
     110
    ],
    "cleansed": [
-    4,
-    14,
+    32,
+    12,
     140
    ]
   }

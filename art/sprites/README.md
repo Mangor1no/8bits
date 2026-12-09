@@ -188,6 +188,10 @@ eyes and a dark coloured outline, but has its own shape and colours, so no two r
   (sinks and bursts up in flame), `ink-slime`; the flyers `shadow-crow`, `ice-bat`, `ink-moth`, `drowned-lantern`;
   and `bramble-snake`, `fog-crab`, `sand-scorpion`, `rot-treant` and `shadow-scarecrow` (it hops on its pole).
 
+**The bosses** (`build.py bosses`, see [art/README.md](../README.md#bosses)): `<boss>.png` and `bosses.json`, the
+same layout: per boss its sheet, square `cell`, feet `anchor`, `top` (the empty rows above its head), `shadowW`, `dirs`
+(the eight, `east` round to `north-east`) and `anims` `{animation: [first row, frames, ms]}`, a block of 8 rows each.
+
 ## `props/`
 
 `training-dummy.png`: 64 × 56 frames, the foot of its post on the anchor (32, 46). Rows: idle 4,
