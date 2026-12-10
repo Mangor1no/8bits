@@ -50,6 +50,16 @@
   ]
  },
  {
+  "id": "concord",
+  "name": "Concord, Seventy Years Ago",
+  "region": "concord",
+  "bosses": [
+   "echo",
+   "vanguard",
+   "despair"
+  ]
+ },
+ {
   "id": "sylvanreach",
   "name": "Thornwall",
   "region": "sylvanreach",
@@ -57,6 +67,26 @@
    "thornwall",
    "codex",
    "keeper-21"
+  ]
+ },
+ {
+  "id": "wickhaven-night",
+  "name": "Wickhaven at Night",
+  "region": "wickhaven",
+  "bosses": [
+   "lios-doubt",
+   "colossus",
+   "herald"
+  ]
+ },
+ {
+  "id": "heart-of-night",
+  "name": "The Heart of Night",
+  "region": "heart-of-night",
+  "bosses": [
+   "hollow-vanguard",
+   "shadow-lio",
+   "hollow-keeper"
   ]
  }
 ]

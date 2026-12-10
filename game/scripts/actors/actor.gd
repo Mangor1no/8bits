@@ -34,6 +34,7 @@ func make_sprite(sheet: Texture2D, cell: Vector2i, anchor: Vector2i, shadow_size
 	sprite.offset = -Vector2(anchor)
 	var mat := ShaderMaterial.new()
 	mat.shader = FLASH
+	mat.set_shader_parameter("tod", Game.tod)
 	sprite.material = mat
 	if shadow_size.x > 0:
 		shadow = make_shadow(shadow_size)

@@ -129,3 +129,129 @@ class Weather extends Node2D:
 			elif sin(t * 2.0 + f["ph"]) > 0.2:
 				var c := Color8(0xFF, 0xE8, 0x7A) if sin(t * 6.0 + f["ph"]) > 0.0 else Color8(0xC8, 0xF0, 0x7A)
 				draw_rect(Rect2(round(f["x"]), round(f["y"]), 1, 1), c)
+
+
+class LightMap extends Sprite2D:
+	## Light and dark by recursive shadowcasting (pixel-lighting): each light sees cells out to its radius,
+	## walls (the feet of trunks, rocks, crystals) cast shadow, and the light falls off as (1 - d/r)^0.8 in 6
+	## hard bands. Drawn over the world as a multiply. Cells are 2 px so Lio's lantern can recast as he walks.
+	## Fog of war: cells he has never seen stay black, explored ones dim; exploring never shrinks.
+	const CELL := 2
+	const OCTANTS := [[1, 0, 0, 1], [0, 1, 1, 0], [0, -1, 1, 0], [-1, 0, 0, 1], [-1, 0, 0, -1], [0, -1, -1, 0], [0, 1, -1, 0], [1, 0, 0, -1]]
+	var gw := 0
+	var gh := 0
+	var walls := PackedByteArray()
+	var stat := PackedColorArray()                   # the fixed lights, per cell
+	var explored := PackedByteArray()
+	var lantern := {}                                 # cell -> its colour from Lio's lantern
+	var fog := false
+	var ambient := Color(0.22, 0.2, 0.32)
+	var lantern_colour := Color(1.0, 0.82, 0.48)
+	var lantern_r := 28
+	var img: Image
+	var last := Vector2i(-999, -999)
+
+	func setup(size: Vector2, wall_rects: Array, lights: Array, amb: Color, use_fog: bool) -> void:
+		gw = int(ceil(size.x / CELL))
+		gh = int(ceil(size.y / CELL))
+		ambient = amb
+		fog = use_fog
+		walls.resize(gw * gh)
+		explored.resize(gw * gh)
+		stat.resize(gw * gh)
+		stat.fill(ambient)
+		for r in wall_rects:
+			for y in range(int(r[1]) / CELL, int(r[1] + r[3]) / CELL + 1):
+				for x in range(int(r[0]) / CELL, int(r[0] + r[2]) / CELL + 1):
+					if x >= 0 and y >= 0 and x < gw and y < gh:
+						walls[y * gw + x] = 1
+		for l in lights:
+			var col := Color(l[3])
+			var seen := cast(int(l[0]) / CELL, int(l[1]) / CELL, int(l[2]) / CELL)
+			for i in seen:
+				var c: Color = ambient + col * seen[i]
+				stat[i] = Color(maxf(stat[i].r, c.r), maxf(stat[i].g, c.g), maxf(stat[i].b, c.b))
+		img = Image.create(gw, gh, false, Image.FORMAT_RGBA8)
+		for y in gh:
+			for x in gw:
+				img.set_pixel(x, y, _colour(y * gw + x))
+		texture = ImageTexture.create_from_image(img)
+		centered = false
+		scale = Vector2(CELL, CELL)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+		material = m
+		z_index = 60
+
+	func _colour(i: int) -> Color:
+		if fog and explored[i] == 0:
+			return Color.BLACK
+		var c: Color = stat[i] if not fog or lantern.has(i) or stat[i] != ambient else ambient * Color(0.62, 0.62, 0.7)
+		if lantern.has(i):
+			var l: Color = lantern[i]
+			c = Color(maxf(c.r, l.r), maxf(c.g, l.g), maxf(c.b, l.b))
+		return Color(minf(c.r, 1.0), minf(c.g, 1.0), minf(c.b, 1.0))
+
+	func follow(at: Vector2) -> void:
+		## Recast Lio's lantern when he moves to another cell; redraw only the cells that changed.
+		var cell := Vector2i(int(at.x) / CELL, int(at.y) / CELL)
+		if cell == last:
+			return
+		last = cell
+		var old := lantern.keys()
+		lantern.clear()
+		var seen := cast(cell.x, cell.y, lantern_r)
+		for i in seen:
+			lantern[i] = ambient + lantern_colour * seen[i]
+			explored[i] = 1
+		for i in old + lantern.keys():
+			img.set_pixel(i % gw, i / gw, _colour(i))
+		(texture as ImageTexture).update(img)
+
+	func cast(cx: int, cy: int, r: int) -> Dictionary:
+		## Recursive shadowcasting over 8 octants with a stack; returns cell -> light (6 bands).
+		var out := {}
+		if cx < 0 or cy < 0 or cx >= gw or cy >= gh or r <= 0:
+			return out
+		out[cy * gw + cx] = 1.0
+		for o in OCTANTS:
+			var stack := [[1, 1.0, 0.0]]
+			while not stack.is_empty():
+				var s: Array = stack.pop_back()
+				var row: int = s[0]
+				var start: float = s[1]
+				var end: float = s[2]
+				if start < end:
+					continue
+				var new_start := 0.0
+				for j in range(row, r + 1):
+					var dy := -j
+					var blocked := false
+					for dx in range(-j, 1):
+						var left := (dx - 0.5) / (dy + 0.5)
+						var right := (dx + 0.5) / (dy - 0.5)
+						if start < right:
+							continue
+						if end > left:
+							break
+						var x: int = cx + dx * o[0] + dy * o[1]
+						var y: int = cy + dx * o[2] + dy * o[3]
+						var inb := x >= 0 and y >= 0 and x < gw and y < gh
+						if inb and dx * dx + dy * dy < r * r:
+							var t := pow(clampf(1.0 - sqrt(float(dx * dx + dy * dy)) / r, 0.0, 1.0), 0.8)
+							out[y * gw + x] = ceilf(t * 6.0) / 6.0
+						var wall := not inb or walls[y * gw + x] == 1
+						if blocked:
+							if wall:
+								new_start = right
+							else:
+								blocked = false
+								start = new_start
+						elif wall and j < r:
+							blocked = true
+							stack.append([j + 1, start, left])
+							new_start = right
+					if blocked:
+						break
+		return out

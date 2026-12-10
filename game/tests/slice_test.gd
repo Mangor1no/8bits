@@ -129,7 +129,7 @@ func _ready() -> void:
 	l.hud.open_travel("mae-house")
 	await frames(2)
 	var tr: Travel = get_tree().root.get_children().filter(func(n): return n is Travel)[0]
-	check(tr.areas.size() == 6, "the lantern posts reach six areas (%d)" % tr.areas.size())
+	check(tr.areas.size() == 9, "the lantern posts reach nine areas (%d)" % tr.areas.size())
 	tr.go("")
 	await frames(2)
 	check(not get_tree().paused, "'Stay here' closes the travel menu")
@@ -147,7 +147,20 @@ func _ready() -> void:
 		if d.has("lava"):
 			check(l.get_children().any(func(n): return n is Sprite2D and n.material is ShaderMaterial and n.material.shader.resource_path.ends_with("lava.gdshader")), "%s: the lava cycles" % a["name"])
 		if d.has("dark"):
-			check(l.get_children().any(func(n): return n is CanvasModulate) and l.lantern != null, "%s: dark, lit by fires and Lio's lantern" % a["name"])
+			check(l.lightmap != null and not l.lightmap.lantern.is_empty(), "%s: dark, lit by shadowcast fires and Lio's lantern (%d cells)" % [a["name"], l.lightmap.lantern.size()])
+		if d.has("fog"):
+			var seen0: int = l.lightmap.explored.count(1)
+			hero = get_tree().get_first_node_in_group("hero")
+			hero.touch_move = Vector2.UP
+			await frames(60)
+			hero.touch_move = Vector2.ZERO
+			check(l.lightmap.explored.count(1) > seen0 and l.lightmap.explored.count(0) > l.lightmap.explored.size() / 2,
+				"%s: the fog of war lifts as he explores (%d -> %d cells)" % [a["name"], seen0, l.lightmap.explored.count(1)])
+		if d.has("fixed_time"):
+			var lio: Hero = get_tree().get_first_node_in_group("hero")
+			check(Game.tod == 3 and lio.sprite.material.get_shader_parameter("tod") == 3, "%s: night, on the ground and on Lio" % a["name"])
+		if d.has("times"):
+			check(d["times"]["rows"].size() == 5 and l.ground.texture == Game.tex(d["times"]["ground"][Game.tod]), "%s: the ground shows the time of day's row" % a["name"])
 		if roaming.size() > 0:
 			var rf: Foe = roaming[0]
 			var want: String = "knockdown" if rf.info["anims"].has("knockdown") else "dissolve"
@@ -192,6 +205,18 @@ func _ready() -> void:
 	await frames(10)
 	check(gh.anim == "dissolve", "the boss dissolves")
 	check(await wait_for("overworld.gd", 900) and level().area_id == "frostpeak", "a won lair sends him back to the Frozen Pass")
+
+	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
+	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106
+	var lm := Scenery.LightMap.new()
+	lm.gw = 11
+	lm.gh = 11
+	lm.walls.resize(121)
+	var cast_counts := [lm.cast(5, 5, 3).size(), lm.cast(5, 5, 4).size(), lm.cast(5, 5, 5).size()]
+	lm.walls[5 * 11 + 7] = 1
+	var walled := lm.cast(5, 5, 6)
+	check(cast_counts == [25, 45, 69] and walled.size() == 106 and not walled.has(5 * 11 + 8), "shadowcasting matches %s, %d" % [cast_counts, walled.size()])
+	lm.free()
 
 	print("TESTS %s: %d failed" % ["PASSED" if fails == 0 else "FAILED", fails])
 	get_tree().quit(fails)

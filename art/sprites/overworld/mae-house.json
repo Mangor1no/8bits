@@ -2483,5 +2483,35 @@
    "dir": "down"
   }
  ],
- "source": "CraftPix \"Main Character's Home\" (Exterior.tmx); licence: use in the game, no raw files"
+ "source": "CraftPix \"Main Character's Home\" (Exterior.tmx); licence: use in the game, no raw files",
+ "times": {
+  "rows": [
+   "day",
+   "dusk",
+   "blue",
+   "night",
+   "dawn"
+  ],
+  "ground": [
+   "overworld/mae-house-ground.png",
+   "overworld/mae-house-ground-dusk.png",
+   "overworld/mae-house-ground-blue.png",
+   "overworld/mae-house-ground-night.png",
+   "overworld/mae-house-ground-dawn.png"
+  ],
+  "props": [
+   "overworld/mae-house-props.png",
+   "overworld/mae-house-props-dusk.png",
+   "overworld/mae-house-props-blue.png",
+   "overworld/mae-house-props-night.png",
+   "overworld/mae-house-props-dawn.png"
+  ],
+  "seconds": [
+   60,
+   14,
+   10,
+   40,
+   14
+  ]
+ }
 }

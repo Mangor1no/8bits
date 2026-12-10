@@ -90,6 +90,16 @@ REGIONS = {
                   (ROCKS, 'Rock2_[345]_no_shadow'), (BUSHES, 'Burned_tree*')],
         'fires': 4, 'dark': '#3a2e48', 'foes': ['slag-imp', 'cinder-slime', 'mine-shade', 'sand-scorpion'], 'people': 'embermines',
     },
+    'concord': {
+        'name': 'Concord, Seventy Years Ago', 'seed': 16, 'path_x': 12,
+        'grass': ['#5a5240', '#6e6650', '#837a62', '#988e74', '#ada288', '#c4b8a0'],
+        'dirt': ['#6a604e', '#7c7260', '#908672', '#a49a86'],
+        'tint': ['#3c3428', '#564c3c', '#706450', '#8c7e66', '#a89a80', '#c8bca0', '#e6dcc4'],
+        'border': [(TREES, 'Flower_tree*'), (TREES, 'Tree[123]')],
+        'big': [(RUINS, 'White_ruins[12]'), (RUINS, 'Yellow_ruins[12]'), (FOREST, 'Tree_idol_human')],
+        'small': [(RUINS, 'White_ruins[45]'), (RUINS, 'Yellow_ruins[45]'), (BUSHES, 'Bush_simple*'), (BUSHES, 'Bush_pink_flowers*')],
+        'foes': ['page-wraith', 'silent-ghost', 'ink-shade', 'net-wraith'], 'people': 'aldric',
+    },
     'sylvanreach': {
         'name': 'Thornwall', 'seed': 19, 'path_x': 13,
         'grass': ['#1c3632', '#26463c', '#305846', '#3e6c50', '#52825e', '#6c9a70'],
@@ -100,7 +110,21 @@ REGIONS = {
                   (BUSHES, 'Bush_blue_flowers*'), (RUINS, 'Blue-gray_ruins[45]')],
         'tufts': 90, 'weather': 'fireflies', 'foes': ['rot-treant', 'rot-stag', 'shadow-crow', 'ink-moth'], 'people': 'sylvanreach',
     },
+    'heart-of-night': {
+        'name': 'The Heart of Night', 'seed': 26, 'path_x': 12,
+        'grass': ['#0a0810', '#100c18', '#16121f', '#1e1828', '#2a2236', '#3a2f4a'],
+        'dirt': ['#05040a', '#0a0810', '#100c18', '#16121f'],
+        'border': [(TREES, 'Burned_tree*'), (CRYSTALS, 'Black_crystal[12]'), (CRYSTALS, 'Violet_crystal[12]')],
+        'big': [(CRYSTALS, 'Violet_crystal1'), (CRYSTALS, 'Black_crystal1'), (CAVE, '64/Dark_totem_dark_shadow5'),
+                (CAVE, '64/Dinosaur_skeleton__head_dark_shadow')],
+        'small': [(CRYSTALS, 'Violet_crystal[34]'), (CRYSTALS, 'Black_crystal[34]'), (CAVE, '32/Human_skeleton_dark_shadow'),
+                  (BUSHES, 'Burned_tree*')],
+        'glow': '#9a6ad8', 'dark': '#1a1426', 'fog': True,
+        'foes': ['hollow-knight', 'long-night-shade', 'ink-slime', 'net-wraith'], 'people': 'none',
+    },
 }
+ORDER = ['mae-house', 'mossback', 'saltmere', 'frostpeak', 'embermines', 'concord', 'sylvanreach', 'wickhaven-night',
+         'heart-of-night']
 
 
 # Each area's three lairs, by chapter (docs/systems/overworld.md): the lantern post's menu lists them.
@@ -200,13 +224,14 @@ class Area:
     def ground(self):
         m = self.m
         pieces = {g: m.tile(g) for g in GRASS_OF_MASK.values()}
-        gcols = [p[:3] for im in pieces.values() for p in im.getdata() if p[3]]
+        detail_tiles = [m.tile(g) for name, cells in m.layers if name in DETAILS for g in set(cells.values())]
+        gcols = [p[:3] for im in list(pieces.values()) + detail_tiles for p in im.getdata() if p[3]]
         dirt = m.tile(DIRT)
         dcols = [p[:3] for p in dirt.getdata() if p[3]]
         gmap, dmap = _ramp_map(gcols, self.cfg['grass']), _ramp_map(dcols, self.cfg['dirt'])
         pieces = {g: _recolour(im, gmap) for g, im in pieces.items()}
         dirt = _recolour(dirt, dmap)
-        details = [_recolour(m.tile(g), gmap) for name, cells in m.layers if name in DETAILS for g in set(cells.values())]
+        details = [_recolour(t, gmap) for t in detail_tiles]
         self.details = details
         img = Image.new('RGBA', (W, H))
         for ty in range(ROWS):
@@ -372,6 +397,9 @@ class Area:
     def scatter(self):
         cfg, rng = self.cfg, self.rng
         border, big, small = _props(cfg['border']), _props(cfg['big']), _props(cfg['small'])
+        if 'tint' in cfg:                              # a memory: every prop in the same sepia ramp
+            border, big, small = ([_recolour(im, _ramp_map([p[:3] for p in im.getdata() if p[3]], cfg['tint'])) for im in pool]
+                                  for pool in (border, big, small))
         for x in range(8, W, 36):                      # the edge of the area: a wall of big things
             self.place(rng.choice(border), x + rng.randint(-4, 4), rng.randint(44, 66))
         for y in range(110, H - 30, 46):
@@ -382,7 +410,9 @@ class Area:
             if len(self.props) > 60:
                 break
             pool = big if rng.random() < 0.3 else small
-            self.place(rng.choice(pool), rng.randint(30, W - 30), rng.randint(90, H - 30), gap=10)
+            x, y = rng.randint(30, W - 30), rng.randint(90, H - 30)
+            if self.place(rng.choice(pool), x, y, gap=10) and 'glow' in cfg and pool is small and rng.random() < 0.4:
+                self.lights.append([x, y - 8, 44, cfg['glow']])
         if 'shore' in cfg:                             # shells and corals along the tide line
             shore = _props(cfg['shore'])
             d = ndimage.distance_transform_edt(~self.wet)
@@ -462,6 +492,8 @@ class Area:
                                                                'pos': [round(x), round(y)], 'dir': 'down'})
                     break
         foes = []
+        if 'fog' in self.cfg:
+            self.data['fog'] = True
         for kind in self.cfg['foes']:
             for _ in range(80):
                 x, y = rng.randint(50, W - 50), rng.randint(110, H - 240)
@@ -532,7 +564,10 @@ def build():
     m = Map(os.path.join(VENDOR, 'main-characters-home', 'Tiled_files', 'Exterior.tmx'))
     with open(os.path.join(ROOT, 'sprites', 'npc', 'cast.json')) as f:
         cast = json.load(f)
-    areas = [{'id': 'mae-house', 'name': "Mae's Cottage", 'region': 'wickhaven', 'bosses': LAIRS['mae-house']}]
+    from builders import daynight
+    daynight.build()
+    areas = [{'id': 'mae-house', 'name': "Mae's Cottage", 'region': 'wickhaven', 'bosses': LAIRS['mae-house']},
+             {'id': 'wickhaven-night', 'name': 'Wickhaven at Night', 'region': 'wickhaven', 'bosses': LAIRS['wickhaven-night']}]
     for rid, cfg in REGIONS.items():
         a = Area(rid, cfg, m)
         a.path()
@@ -549,5 +584,6 @@ def build():
         a.people_and_foes(cast)
         a.write()
         areas.append({'id': rid, 'name': cfg['name'], 'region': rid, 'bosses': LAIRS.get(rid, [])})
+    areas.sort(key=lambda a: ORDER.index(a['id']))
     with open(out('sprites', 'overworld', 'areas.json'), 'w') as f:
         json.dump(areas, f, indent=1)

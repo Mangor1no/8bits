@@ -14,6 +14,7 @@ var area_id := ""                                    # a boss id for a lair figh
 
 
 func _ready() -> void:
+	Game.tod = 0
 	var floor_ := Sprite2D.new()
 	floor_.texture = Game.tex("arena/temple.png")
 	floor_.centered = false

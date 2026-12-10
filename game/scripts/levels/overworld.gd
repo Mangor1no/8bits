@@ -11,12 +11,18 @@ const LAVA := preload("res://shaders/lava.gdshader")
 
 var area_id := "mae-house"
 var tall := []                                        # [sprite, Rect2 (top-left, size), base, amount]
-var lantern: PointLight2D
+var lightmap: Scenery.LightMap
+var ground: Sprite2D
+var atlas: Texture2D
+var times := {}                                       # the cottage's palette rows (art daynight.py)
+var tod_shown := -1
 
 
 func _ready() -> void:
 	var d: Dictionary = Game.data("overworld/%s.json" % area_id)
-	var ground := Sprite2D.new()
+	Game.tod = ["day", "dusk", "blue", "night", "dawn"].find(d.get("fixed_time", "day"))
+	times = d.get("times", {})
+	ground = Sprite2D.new()
 	ground.texture = Game.tex(d["ground"])
 	ground.centered = false
 	ground.z_index = -10
@@ -26,7 +32,7 @@ func _ready() -> void:
 	if d.has("lava"):
 		_lava(d["lava"])
 	setup_world()
-	var atlas := Game.tex(d["props_sheet"])
+	atlas = Game.tex(d["props_sheet"])
 	for p in d["props"]:
 		_prop(p, atlas)
 	for b in d["blocks"]:
@@ -126,25 +132,17 @@ func _lava(l: Dictionary) -> void:
 
 
 func _darkness(d: Dictionary) -> void:
-	## A dark area: the world multiplied by a violet dusk, lit by stepped lights (fires, lava, the post) and
-	## Lio's own lantern.
-	var cm := CanvasModulate.new()
-	cm.color = Color(d["dark"])
-	add_child(cm)
-	for l in d.get("lights", []):
-		var light := PointLight2D.new()
-		light.texture = Scenery.stepped_light(int(l[2]))
-		light.color = Color(l[3])
-		light.energy = 1.1
-		light.position = Vector2(l[0], l[1])
-		light.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		add_child(light)
-	lantern = PointLight2D.new()
-	lantern.texture = Scenery.stepped_light(56)
-	lantern.color = Color("#ffd27a")
-	lantern.energy = 0.9
-	lantern.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(lantern)
+	## A dark area, lit by shadowcasting (Scenery.LightMap): fires, lava and glowing crystals are fixed lights,
+	## Lio's lantern follows him, and the feet of tall things cast shadow. With "fog", unseen ground is black.
+	var walls := []
+	for p in d["props"]:
+		var r: Array = p["rect"]
+		if int(r[3]) >= 24 and not p.has("anim"):
+			var h := minf(16.0, r[3] * 0.4)
+			walls.append([p["pos"][0] + r[2] * 0.2, float(p["base"]) - h, r[2] * 0.6, h])
+	lightmap = Scenery.LightMap.new()
+	lightmap.setup(Vector2(d["size"][0], d["size"][1]), walls, d.get("lights", []), Color(d["dark"]).lightened(0.12), d.get("fog", false))
+	add_child(lightmap)
 
 
 func _person(p: Dictionary) -> void:
@@ -181,11 +179,43 @@ func _post(at: Vector2) -> void:
 	a.body_entered.connect(func(body): if body is Hero: hud.open_travel(area_id))
 
 
+func _time_of_day() -> void:
+	## Step through the palette rows (no blending: each row is its own set of colours).
+	if not times.is_empty():
+		var secs: Array = times["seconds"]
+		var total := 0
+		for s in secs:
+			total += int(s)
+		var t := (Game.now() / 1000) % total
+		var i := 0
+		while t >= int(secs[i]):
+			t -= int(secs[i])
+			i += 1
+		Game.tod = i
+	if Game.tod == tod_shown:
+		return
+	tod_shown = Game.tod
+	if not times.is_empty():
+		ground.texture = Game.tex(times["ground"][Game.tod])
+		var sheet := Game.tex(times["props"][Game.tod])
+		for c in world.get_children():
+			if c is Sprite2D and c.texture == atlas:
+				c.texture = sheet
+			elif c is Scenery.Tuft:
+				c.tex = sheet
+		atlas = sheet
+	for c in world.get_children():
+		var s: Sprite2D = c.sprite if c is Actor else c if c is Townsfolk else null
+		if s and s.material is ShaderMaterial:
+			s.material.set_shader_parameter("tod", Game.tod)
+
+
 func _process(dt: float) -> void:
 	if not is_instance_valid(hero):
 		return
-	if lantern:
-		lantern.position = hero.global_position + Vector2(0, -14)
+	_time_of_day()
+	if lightmap:
+		lightmap.follow(hero.global_position + Vector2(0, -6))
 	var feet := hero.global_position
 	for t in tall:
 		var r: Rect2 = t[1]
@@ -216,6 +246,10 @@ class Townsfolk extends Sprite2D:
 		if entry.has("anims"):
 			idle = entry["anims"].get("idle", entry["anims"].values()[0])
 		add_child(Actor.make_shadow(Vector2i(19, 5) if int(fr[0]) <= 64 else Vector2i(27, 7)))
+		var m := ShaderMaterial.new()
+		m.shader = Actor.FLASH
+		m.set_shader_parameter("tod", Game.tod)
+		material = m
 
 	func _process(_dt: float) -> void:
 		var rows_per: int = entry.get("dirs", [0, 0, 0, 0]).size()
