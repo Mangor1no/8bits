@@ -169,8 +169,43 @@ def _hit_super(p, d, P, steps=24, refine=10):
     return b, hit
 
 
-def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, light=None):
-    """The model facing `facing` degrees, on a size (w, h) image with the model's ground origin at `origin`."""
+def _hueshift(rp):
+    """A ramp with its darks pulled toward cool violet and its lights toward warm gold, a little more saturated in the
+    middle, plus one extra highlight colour past its lightest: the hand-painted look (no grey ramps)."""
+    import colorsys
+    n = len(rp)
+    res = []
+    for i, c in enumerate(rp):
+        f = i / max(1, n - 1)
+        h, sat, v = colorsys.rgb_to_hsv(*(x / 255 for x in c))
+        target, amt = (0.72, (0.5 - f) * 0.16) if f < 0.5 else (0.13, (f - 0.5) * 0.14)
+        dh = ((target - h + 0.5) % 1.0) - 0.5
+        h = (h + dh * amt * (1.0 if sat > 0.08 else 0.3)) % 1.0
+        sat = min(1.0, sat * (1.12 if 0.2 < f < 0.8 else 1.0) + (0.04 if f < 0.4 else 0))
+        res.append(tuple(int(round(x * 255)) for x in colorsys.hsv_to_rgb(h, sat, min(1.0, v * (1 + 0.06 * f)))))
+    h, sat, v = colorsys.rgb_to_hsv(*(x / 255 for x in res[-1]))
+    dh = ((0.13 - h + 0.5) % 1.0) - 0.5
+    hi = colorsys.hsv_to_rgb((h + dh * 0.12) % 1.0, sat * 0.72, min(1.0, v * 1.22 + 0.08))
+    res.append(tuple(int(round(x * 255)) for x in hi))
+    return res
+
+
+def _hash3(c, k):
+    h = (c[..., 0] * 374761393 + c[..., 1] * 668265263 + c[..., 2] * 2147483647 + k * 1274126177) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65536.0
+
+
+NO_TEX = {'eye', 'shine', 'mouth', 'nose', 'tusk', 'claw', 'gem'}
+
+
+def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, light=None, finish=None):
+    """The model facing `facing` degrees, on a size (w, h) image with the model's ground origin at `origin`.
+
+    finish (the shadows and bosses: True or a dict) adds the hand-finished touches: hue-shifted ramps, a texture fixed to
+    each surface (so it moves with it, never swims), a bright rim where the light catches an edge and reflected light
+    on the shadow side, a lighter outline on the lit side (selective outline) and the eyes' glow spilling onto the
+    face. finish={'tex': 0.12, 'grain': 1.2, 'tex_parts': {part: amount}} tunes the texture."""
     W, H = size
     ox, oy = origin
     shapes = flat(model)
@@ -183,6 +218,7 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
     depth = np.full((H, W), -1e9)
     norm = np.zeros((H, W, 3))
     owner = np.full((H, W), -1, int)
+    loc = np.zeros((H, W, 3))                        # where on its shape each pixel is (the texture sticks to it)
     Lt = LIGHT if light is None else light
     for k, s in enumerate(shapes):
         c = to_world @ s.c
@@ -225,6 +261,7 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
         if not better.any():
             continue
         q = p + t[..., None] * d                     # the unit-shape point
+        hp = q * (np.linalg.norm(s.m, axis=0) * scale)
         if s.kind != 'ell':
             q = nu
         elif P != 2.0:                               # the superellipsoid's gradient
@@ -235,6 +272,7 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
         depth[sub] = np.where(better, t + s.bias + lift, depth[sub])
         norm[sub] = np.where(better[..., None], n, norm[sub])
         owner[sub] = np.where(better, k, owner[sub])
+        loc[sub] = np.where(better[..., None], hp, loc[sub])
     # shade (per pixel, by its shape's ramp; vectorised over shapes' ramp tables)
     img = np.zeros((H, W, 4), np.uint8)
     solid = owner >= 0
@@ -243,16 +281,33 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
     table = np.zeros((max(K, 1), L, 3), np.uint8)
     nlen = np.ones(max(K, 1), int)
     glow = np.zeros(max(K, 1), bool)
+    if finish:
+        table = np.zeros((max(K, 1), L + 1, 3), np.uint8)
+    hil = np.zeros(max(K, 1), bool)                  # has an extra highlight colour at index n
     for k, s in enumerate(shapes):
         rp = s.ramp if isinstance(s.ramp, list) else [s.ramp]
-        table[k, :len(rp)] = rp
-        table[k, len(rp):] = rp[-1]
-        nlen[k] = len(rp)
+        if finish and not s.glow and len(rp) >= 3:
+            rp = _hueshift(rp)
+            table[k, :len(rp)] = rp
+            table[k, len(rp):] = rp[-1]
+            nlen[k] = len(rp) - 1
+            hil[k] = True
+        else:
+            table[k, :len(rp)] = rp
+            table[k, len(rp):] = rp[-1]
+            nlen[k] = len(rp)
         glow[k] = s.glow
     own = np.where(solid, owner, 0)
     lit = np.clip(norm @ (LIGHT if light is None else light), -1, 1)
     n = nlen[own]
     v = 0.48 + 0.62 * lit - np.where(norm[..., 2] < -0.35, 0.18, 0)
+    F = finish if isinstance(finish, dict) else {}
+    if finish:                                       # the texture: noise fixed to the surface breaks up the band edges
+        amp = np.array([0.0 if (s.glow or s.part in NO_TEX) else F.get('tex_parts', {}).get(s.part, F.get('tex', 0.12))
+                        for s in shapes] or [0.0])
+        g = F.get('grain', 1.2)
+        cell = np.floor(loc / np.array([g, g, g * 0.6])).astype(np.int64)
+        v = v + amp[own] * (_hash3(cell, own) - 0.5) * 2
     band = (v * (n - 1) + 0.5).astype(int)
     pats = [k for k, s in enumerate(shapes) if s.pat]
     if pats:
@@ -260,6 +315,19 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
             band[y, x] += shapes[owner[y, x]].pat(x, y)
     band = np.clip(band, 1, np.maximum(1, n - 1))   # the darkest is kept for the outline
     band = np.where(glow[own], n - 1, band)
+    if finish:
+        edge0 = solid & ~(np.roll(solid, 1, 0) & np.roll(solid, -1, 0) & np.roll(solid, 1, 1) & np.roll(solid, -1, 1))
+        body = solid & ~edge0
+        near = body & (np.roll(edge0, 1, 0) | np.roll(edge0, -1, 0) | np.roll(edge0, 1, 1) | np.roll(edge0, -1, 1))
+        ok = ~glow[own]
+        # reflected light: a band lighter just inside the edge on the shadow side, so the form turns away
+        refl = near & ok & (lit < -0.05) & (norm[..., 2] > -0.6)
+        band = np.where(refl, np.minimum(band + 1, np.maximum(1, n - 2)), band)
+        # the rim the light catches: the extra highlight colour on the lit upper edge
+        rim = near & ok & hil[own] & (lit > 0.62) & (norm[..., 2] > 0.05)
+        band = np.where(rim, n, band)
+        top = body & ok & hil[own] & (lit > 0.9)     # and a glint on the most lit spot of each round form
+        band = np.where(top, n, band)
     img[..., :3] = table[own, band]
     img[..., 3] = np.where(solid, 255, 0)
     if inner:                                        # a line where one part passes in front of another
@@ -283,7 +351,29 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
         edge = solid & ~(np.roll(solid, 1, 0) & np.roll(solid, -1, 0) & np.roll(solid, 1, 1) & np.roll(solid, -1, 1))
         edge[0, :] |= solid[0, :]; edge[-1, :] |= solid[-1, :]; edge[:, 0] |= solid[:, 0]; edge[:, -1] |= solid[:, -1]
         edge &= ~glow[own]
-        img[..., :3] = np.where(edge[..., None], table[own, 0], img[..., :3])
+        oc = table[own, 0]
+        if finish:                                   # selective outline: lighter where the light falls on the edge
+            oc = np.where(((lit > 0.35) & (norm[..., 2] > 0))[..., None], table[own, 1], oc)
+        img[..., :3] = np.where(edge[..., None], oc, img[..., :3])
+    if finish and F.get('spill', True):              # the eyes' glow spills onto the pixels round them
+        eyes = solid & glow[own]
+        ring = np.zeros((H, W), bool)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                ring |= np.roll(np.roll(eyes, dy, 0), dx, 1)
+        ring &= solid & ~glow[own]
+        if ring.any():
+            ys, xs = np.nonzero(ring)
+            src = np.zeros((H, W, 3))
+            cnt = np.zeros((H, W))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    e = np.roll(np.roll(eyes, dy, 0), dx, 1)
+                    c = np.roll(np.roll(img[..., :3].astype(float), dy, 0), dx, 1)
+                    src += np.where(e[..., None], c, 0)
+                    cnt += e
+            col = src[ys, xs] / np.maximum(1, cnt[ys, xs])[:, None]
+            img[ys, xs, :3] = (img[ys, xs, :3] * 0.62 + col * 0.38).astype(np.uint8)
     img[~solid] = 0
     res = Image.fromarray(img, 'RGBA')
     eye = np.array([s.part == 'eye' for s in shapes] or [False])

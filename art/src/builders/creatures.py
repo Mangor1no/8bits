@@ -330,14 +330,21 @@ def pack(kind, frames, eyes, ms, canvas):
             'anims': table, 'eyes': eyes_out}
 
 
+FINISH = {'tex': 0.07, 'grain': 1.8}               # the modelled kinds get the hand-finished touches (sculpt.render)
+
+
 def build_kind(kind):
+    from builders import craftpix_shadows as CS
+    if kind in CS.KINDS:                             # redrawn from the hand-drawn packs (see craftpix_shadows)
+        frames, eyes, ms, canvas = CS.frames_of(kind)
+        return pack(kind, frames, eyes, ms, canvas)
     mdl, sc = model_of(kind), scale_of(kind)
     canvas = (160, 160, 80, 120)
     frames, eyes, ms = {}, {}, {}
     for a, n, t in ANIMS.get(kind, GROUND):
         frames[a], eyes[a], ms[a] = {}, {}, t
         for d in DIR8:
-            fs = [render(mdl(a, i / n), FACING[d], canvas[:2], canvas[2:], sc) for i in range(n)]
+            fs = [render(mdl(a, i / n), FACING[d], canvas[:2], canvas[2:], sc, finish=FINISH) for i in range(n)]
             frames[a][d], eyes[a][d] = fs, [f.info['eyes'] for f in fs]
     base = 'idle' if 'idle' in frames else 'fly'
     frames['hurt'] = {d: cp.hurt(fs[0]) for d, fs in frames[base].items()}
@@ -358,8 +365,12 @@ def build(only=None):
     path = out('sprites', 'enemies', 'shadows.json')
     with open(path) as fh:
         catalogue = json.load(fh)
+    from builders import craftpix_shadows as CS
     for kind in kinds():
         if only and kind not in only:
+            continue
+        if kind in CS.KINDS and not CS.available(kind):
+            print('creature', kind, 'kept: the CraftPix packs are not here (art/vendor/craftpix)')
             continue
         catalogue[kind] = build_kind(kind)
         print('creature', kind, catalogue[kind]['cell'])

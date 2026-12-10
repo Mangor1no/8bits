@@ -80,12 +80,12 @@ def _strips(boss):
 def frames_of(boss):
     """({anim: {dir: [images]}}, (W, H, ox, oy) the feet, [(anim, frames, ms)])."""
     from builders import boss_models as BM, boss_people as BP
-    from builders.creatures import FACING
+    from builders.creatures import FACING, FINISH
     from lib.sculpt import render
     if boss in BM.MODELS:
         model, sc, anims = BM.MODELS[boss]
         W, H, ox, oy = 320, 320, 160, 250
-        fr = {a: {d: [render(model(a, i / n, FACING[d]), FACING[d], (W, H), (ox, oy), sc) for i in range(n)] for d in DIR8}
+        fr = {a: {d: [render(model(a, i / n, FACING[d]), FACING[d], (W, H), (ox, oy), sc, finish=FINISH) for i in range(n)] for d in DIR8}
               for a, n, _ in anims}
         return fr, (W, H, ox, oy), anims
     if boss in BP.PEOPLE:
