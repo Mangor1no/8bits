@@ -6,6 +6,8 @@ const TILE := 16
 
 var hero_hp := 100
 var tod := 0                                          # time of day: 0 day, 1 dusk, 2 blue hour, 3 night, 4 dawn
+var bag: Array = []                                   # item indices into extras.json ui.items
+var crt: CanvasLayer
 var return_area := "mae-house"                     # where a lair fight sends him back to
 ## The UI font: Planes_ValMore, a pixel font drawn on a grid of 68 units in 1000, so at 15 px one font pixel
 ## is one game pixel. Antialiasing, hinting and sub-pixel positioning are off (pixel-perfect rule 6).
@@ -15,6 +17,8 @@ var font: FontFile
 var _json := {}
 var _cover: ColorRect
 var _busy := false
+var _dither: ShaderMaterial
+var _iris_mat: ShaderMaterial
 var camera: Camera2D
 var _shake := {"from": 0, "ms": 0, "amp": 0.0}
 
@@ -47,6 +51,9 @@ func _ready() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/iris.gdshader")
 	_cover.material = mat
+	_dither = ShaderMaterial.new()
+	_dither.shader = load("res://shaders/dither.gdshader")
+	_iris_mat = mat
 	_cover.visible = false
 	layer.add_child(_cover)
 
@@ -77,12 +84,13 @@ func tex(path: String) -> Texture2D:
 	return load(SPRITES + path)
 
 
-func go(level: String, spawn: String, area := "") -> void:
+func go(level: String, spawn: String, area := "", style := "iris") -> void:
 	## Cover (iris closing on the hero), swap the level while black, uncover. Ticks follow the
 	## screen-transitions article: 33 cover, 9 black, 33 uncover, 9 wait; the game is paused throughout.
 	if _busy:
 		return
 	_busy = true
+	_cover.material = _dither if style == "dither" else _iris_mat
 	var main := get_tree().current_scene
 	if main.get_child_count() > 0:
 		get_tree().paused = true
@@ -105,6 +113,7 @@ func go(level: String, spawn: String, area := "") -> void:
 
 
 func _iris(from: float, to: float) -> void:
+	## The cover: an iris closing on the hero, or (style "dither") a Bayer dither in 2 x 2 game-pixel blocks.
 	_cover.visible = true
 	var mat: ShaderMaterial = _cover.material
 	var c := Vector2(0.5, 0.5)
@@ -114,7 +123,40 @@ func _iris(from: float, to: float) -> void:
 	mat.set_shader_parameter("center", c)
 	for i in range(34):
 		mat.set_shader_parameter("progress", lerpf(from, to, i / 33.0))
+		if mat == _iris_mat:
+			mat.set_shader_parameter("center", c)
 		await get_tree().process_frame
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V:
+		toggle_crt()
+
+
+func toggle_crt() -> void:
+	## The CRT look (camera-and-screen): drawn at the window's real pixels, so the stretch switches to
+	## canvas_items while it is on (art still integer-scaled and unsmoothed); off by default.
+	var root := get_tree().root
+	if crt:
+		crt.queue_free()
+		crt = null
+		root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+		return
+	var win := Vector2(root.size)
+	if minf(win.x / 360.0, win.y / 640.0) < 2.0:
+		print("CRT: the window is under 2x the game; scanlines need room (camera-and-screen)")
+		return
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	crt = CanvasLayer.new()
+	crt.layer = 120
+	var r := ColorRect.new()
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/crt.gdshader")
+	r.material = m
+	crt.add_child(r)
+	add_child(crt)
 
 
 func shake(amp: float, ms: int) -> void:

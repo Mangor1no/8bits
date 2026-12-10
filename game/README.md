@@ -36,6 +36,8 @@ copies it into the git-ignored `assets/fonts/`). Without the packs, numbers fall
 | Guard Step (2 charges) | K / Shift | blue button |
 | Character showcase | C | "Cast", top right |
 | Fast travel | walk up to a lantern post, or T | walk up to a lantern post |
+| The bag | B | "Bag", top right |
+| CRT look (2x window and up) | V | |
 
 **The areas.** Mae's cottage, and a first area for every region, each built from the CraftPix packs by
 `scripts/art regions` (`art/src/builders/regions.py`) and alive with the technique skills:
@@ -62,6 +64,12 @@ near a light his shadow slants away from it. Tall props open a dithered see-thro
 walks behind them; every prop and person casts a multiply shadow. Shadows die as the art re-process baked
 them (`scripts/art reprocess`): upright shades and beasts are knocked down and blink out, the rest dissolve
 from the hit point in an ember edge.
+
+The game opens on a **title screen** of parallax layers drifting at their own speeds. In Mae's yard
+laundry flaps on a line and a flock of birds wheels over the meadow; the chest by the door holds the bag's
+first loot (a reveal, item by item, by rarity); potions in the bag slosh. Fish school in the Mossback pond,
+a sprite-stacked boat sails the Fogbound Road, cave spiders walk the Ember Mines on IK legs, lantern flames
+and the Heart of Night's rune circle cycle their colours.
 
 **The showcase** (`scripts/ui/showcase.gd`) shows everyone in the game by group: the heroes (Lio and Lia,
 every rank), the companions, the townsfolk and creatures of every region, the shadows and the 27 bosses.

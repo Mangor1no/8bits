@@ -33,7 +33,7 @@ func wait_for(script_name: String, max_frames := 600) -> bool:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# a script error stops this coroutine without quitting: fail after 90 s instead of hanging
-	get_tree().create_timer(240.0, true).timeout.connect(func():
+	get_tree().create_timer(360.0, true).timeout.connect(func():
 		print("FAIL the test did not finish (a script error?)\nTESTS FAILED: timeout")
 		get_tree().quit(1))
 	check(await wait_for("overworld.gd"), "the game opens at Mae's cottage")
@@ -63,8 +63,9 @@ func _ready() -> void:
 	sc.open_detail(26)
 	sc.do("anim")
 	sc.do("turn")
-	await frames(2)
-	check(sc.stage_sprite != null and sc.stage_sprite.texture != null, "a boss stands on the stage (%s)" % sc.current()["name"])
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(sc.stage_sprite != null and sc.stage_sprite.texture != null, "a boss stands on the stage (%s; %s, %s, %s)" % [sc.current()["name"], sc.stage_sprite, sc.stage_sprite.texture if sc.stage_sprite else null, sc.anim_names()[sc.anim_i]])
 	sc.do("close")
 	await frames(2)
 	check(not get_tree().paused, "closing the showcase resumes the game")
@@ -81,6 +82,36 @@ func _ready() -> void:
 	hero.position = chest.rest + Vector2(-14, 4)
 	await frames(8)
 	check(chest.frame == 2 and chest.position.y < chest.rest.y, "the chest bumps, its lid lifting")
+	await frames(30)
+	var bags: Array = get_tree().root.get_children().filter(func(n): return n is Bag)
+	check(bags.size() == 1 and get_tree().paused and bags[0].reveal_from == 0 and bags[0].items.size() == 8, "the chest's loot opens the bag's reveal (%d items)" % (bags[0].items.size() if bags.size() else 0))
+	if bags.size():
+		var bag: Bag = bags[0]
+		await frames(110)
+		var leaned := bag.potions.values().any(func(p): return absf(p.lean) > 0.001 or absf(p.bob) > 0.01)
+		check(bag.sparks.size() >= 20 and bag.potions.size() == 3 and leaned, "every item lands with its rarity's sparkles; the potions slosh (%d sparkles)" % bag.sparks.size())
+		var liquid: int = bag.potions[0]._liquid().size()
+		check(liquid == bag.potions[0].amount or absf(liquid - bag.potions[0].amount) <= 2, "a potion keeps its volume as it leans (%d of %d px)" % [liquid, bag.potions[0].amount])
+		bag.close()
+		await frames(2)
+	check(not get_tree().paused, "closing the bag resumes the game")
+	# the birds over the meadow, the laundry on its line, the camera's look-ahead and pull toward the post
+	var flock: Scenery.Flock = l.get_children().filter(func(n): return n is Scenery.Flock)[0]
+	var bird0: Vector2 = flock.agents[0][0]
+	var laundry: Scenery.Laundry = l.world.get_children().filter(func(n): return n is Scenery.Laundry)[0]
+	var hang: float = laundry.pts.slice(21).map(func(p): return p[0].y).max() - laundry.a.y
+	hero.position = laundry.a + Vector2(20, 30)
+	hero.touch_move = Vector2.RIGHT
+	await frames(40)
+	hero.touch_move = Vector2.ZERO
+	var swung := laundry.pts.slice(21).any(func(p): return absf(p[0].x - p[1].x) > 0.01)
+	check(flock.agents[0][0].distance_to(bird0) > 10 and flock.agents.size() == 14, "a flock of 14 birds wheels over the meadow")
+	check(hang > 20 and swung, "the laundry hangs (%.0f px) and moves as he passes" % hang)
+	check(level().camera.lead.length() > 5, "the camera leads the way he walks (%.0f px)" % level().camera.lead.length())
+	hero.position = Vector2(180, 342)                 # 36 px from the post: in its pull, clear of its travel trigger
+	await frames(90)
+	check(level().camera.pull.length() > 2, "the lantern post draws the camera (%.0f px)" % level().camera.pull.length())
+
 	var rooster: Scenery.Critter = l.world.get_children().filter(func(n): return n is Scenery.Critter)[0]
 	hero.position = rooster.home + Vector2(-30, 0)
 	await frames(30)
@@ -169,6 +200,28 @@ func _ready() -> void:
 			check(l.get_children().any(func(n): return n is Sprite2D and n.material is ShaderMaterial and n.material.shader.resource_path.ends_with("lava.gdshader")), "%s: the lava cycles" % a["name"])
 		if d.has("dark"):
 			check(l.lightmap != null and not l.lightmap.lantern.is_empty(), "%s: dark, lit by shadowcast fires and Lio's lantern (%d cells)" % [a["name"], l.lightmap.lantern.size()])
+		if d.has("flock") and d["flock"]["kind"] == "fish":
+			var school: Scenery.Flock = l.get_children().filter(func(n): return n is Scenery.Flock)[0]
+			await frames(60)
+			check(school.agents.all(func(f): return school._wet(f[0])), "%s: a school of %d fish keeps to the pond" % [a["name"], school.agents.size()])
+		if d.has("spiders"):
+			var spd: Scenery.Spider = l.world.get_children().filter(func(n): return n is Scenery.Spider)[0]
+			var both := 0
+			var stepped := 0
+			for i in 120:
+				await frames(1)
+				var up: Array = spd.legs.filter(func(x): return x[5] >= 0.0)
+				stepped += up.size()
+				if up.any(func(x): return x[6] == 0) and up.any(func(x): return x[6] == 1):
+					both += 1
+			check(stepped > 0 and both < 12, "%s: cave spiders walk on IK legs, the groups taking turns (both up %d of 120 ticks)" % [a["name"], both])
+		if d.has("boat"):
+			var boat: Scenery.Boat = l.get_children().filter(func(n): return n is Scenery.Boat)[0]
+			var b0 := boat.position
+			await frames(60)
+			check(boat.position.distance_to(b0) > 5 and boat.region_rect.size.x == boat.cell, "%s: a sprite-stacked boat sails the coast" % a["name"])
+		if d.has("rune"):
+			check(l.get_children().any(func(n): return n is Sprite2D and n.texture == Game.tex("extras/rune-index.png") and n.material is ShaderMaterial), "%s: the rune circle cycles" % a["name"])
 		if d.has("dark") and not d.get("lights", []).is_empty():
 			var lp: Array = d["lights"][0]
 			hero = get_tree().get_first_node_in_group("hero")
@@ -298,6 +351,30 @@ func _ready() -> void:
 	var walled := lm.cast(5, 5, 6)
 	check(cast_counts == [25, 45, 69] and walled.size() == 106 and not walled.has(5 * 11 + 8), "shadowcasting matches %s, %d" % [cast_counts, walled.size()])
 	lm.free()
+
+	# the dithered travel, the CRT look, the title screen
+	Game.go("overworld", "post", "mossback", "dither")
+	await frames(3)
+	check(Game._cover.material == Game._dither, "lantern travel covers the screen with the Bayer dither")
+	await wait_for("overworld.gd", 900)
+	var win := Vector2(get_tree().root.size)
+	var big := minf(win.x / 360.0, win.y / 640.0) >= 2.0
+	Game.toggle_crt()
+	await frames(2)
+	if big:
+		check(Game.crt != null and get_tree().root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS, "V turns on the CRT look at the window's own pixels")
+		Game.toggle_crt()
+		await frames(2)
+		check(Game.crt == null and get_tree().root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT, "and off again")
+	else:
+		check(Game.crt == null, "the CRT look waits for a window 2x the game or bigger (this one is %s)" % [win])
+	Game.go("title", "start")
+	check(await wait_for("title.gd", 900), "the title screen")
+	var ttl = level()
+	var r0: Rect2 = ttl.layers[1][0].region_rect
+	await frames(120)
+	check(ttl.layers.size() == 6 and ttl.layers[1][0].region_rect.position.x != r0.position.x and ttl.layers[0][0].region_rect.position.x < ttl.layers[5][0].region_rect.position.x,
+		"its six parallax layers drift at their own speeds")
 
 	print("TESTS %s: %d failed" % ["PASSED" if fails == 0 else "FAILED", fails])
 	get_tree().quit(fails)

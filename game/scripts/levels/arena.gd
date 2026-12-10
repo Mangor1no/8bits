@@ -40,6 +40,7 @@ func _ready() -> void:
 		world.add_child(boss)
 		add_camera(Rect2(0, 0, W, H), boss.title)
 		hud.boss = boss
+		camera.pois.append(boss)
 		return
 	add_camera(Rect2(0, 0, W, H), "The Ruined Temple")
 	await get_tree().create_timer(0.6).timeout

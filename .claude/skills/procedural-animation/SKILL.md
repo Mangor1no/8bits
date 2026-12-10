@@ -12,6 +12,13 @@ https://www.spritecook.ai/blog/boids-flocking-birds-fish-2d-game and
 https://www.spritecook.ai/blog/sprite-stacking-pixel-art. Follow `pixel-perfect`. These notes
 override the prompts.
 
+## In the game now (2026-12-10)
+- **Boids** (`Scenery.Flock`): 14 birds over Mae's meadow, 10 fish in the Mossback pond (kept to its water, fleeing Lio at the edge); separation / alignment / cohesion, a goal on a smooth swing, facing held 12 ticks.
+- **Verlet cloth** (`Scenery.Laundry`): a heavy rope between poles in Mae's yard with a quilt and a sheet as 9 x 9 grids of 3 px; links fixed in place pass by pass, minimum-only diagonals, settled 300 steps before play, stepped at 1/120 s, pushed by Lio and the gusts.
+- **IK legs** (`Scenery.Spider`): cave spiders in the Ember Mines; two alternating groups (never both up in the test), 0.19 s steps landing speed x 0.19 + 0.6 x step radius ahead, knees by two-bone IK with a fixed bend side.
+- **Potion slosh** (`Bag.Potion`): potions in the bag lean and bob on the two springs from the window's motion, keep their pixel count, flat below half a pixel.
+- **Sprite stacking**: `art/src/builders/extras.py` builds a boat from 18 slices and bakes it at 16 headings (RotSprite per slice, squash 0.75, one outline); `Scenery.Boat` sails the Fogbound Road's coast.
+
 ## Our choices
 - Simulate in floats at a fixed step (1/60 s, or 1/120 s for cloth), draw from points rounded to
   whole pixels, and redraw the plum outline after filling.

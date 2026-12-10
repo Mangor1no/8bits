@@ -2486,9 +2486,31 @@
    "pos": [
     128,
     520
-   ]
+   ],
+   "loot": true
   }
  ],
+ "flock": {
+  "kind": "birds",
+  "centre": [
+   216,
+   170
+  ],
+  "swing": [
+   150,
+   40
+  ]
+ },
+ "laundry": {
+  "from": [
+   170,
+   600
+  ],
+  "to": [
+   250,
+   600
+  ]
+ },
  "id": "wickhaven-night",
  "fixed_time": "night",
  "foes": [

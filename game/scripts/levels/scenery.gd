@@ -466,6 +466,9 @@ class Lantern extends Node2D:
 		post.offset = Vector2(-size[0] / 2, -size[1])
 		add_child(post)
 		head = Sprite2D.new()
+		var fm := ShaderMaterial.new()
+		fm.shader = load("res://shaders/flame.gdshader")
+		head.material = fm
 		head.texture = Game.tex(info["swing"])
 		head.centered = false
 		head.region_enabled = true
@@ -488,6 +491,7 @@ class Lantern extends Node2D:
 
 
 class Chest extends Sprite2D:
+	signal looted
 	## A chest that bumps once each time Lio reaches it (18 ticks): 3 ticks low, 6 up 3 px with the lid open,
 	## 4 up 1 px with the lid half open, 3 landing, 2 at rest; dust on tick 10. Its box reaches 10 px left and
 	## 2 px down toward him.
@@ -496,6 +500,8 @@ class Chest extends Sprite2D:
 	var bump_at := -10000
 	var rest := Vector2.ZERO
 	var dusted := false
+	var loot := false
+	var looted_once := false
 
 	func _process(_dt: float) -> void:
 		var hero := get_tree().get_first_node_in_group("hero") as Node2D
@@ -522,6 +528,9 @@ class Chest extends Sprite2D:
 		if k >= 10 and k < 18 and not dusted:
 			dusted = true
 			FX.impact(get_parent(), "step-dust", position)
+		if k >= 18 and loot and not looted_once and Game.now() - bump_at < 2000:
+			looted_once = true                       # the first time: what's inside comes out (hud-ui reveal)
+			looted.emit()
 		frame = lid
 		position = rest - Vector2(0, lift)
 
@@ -586,3 +595,304 @@ class Critter extends Node2D:
 		var row: int = (int(info["walk"]) if v.length() > 1 else int(info["idle"])) + dir
 		sprite.frame = row * sprite.hframes + (t / (100 if v.length() > 1 else 160)) % sprite.hframes
 		sprite.position = sprite.position.round()
+
+
+class Flock extends Node2D:
+	## Boids (procedural-animation): separation, alignment and cohesion among neighbours, plus a goal that
+	## swings along a smooth path (so the flock never bunches at a wall) and soft walls. Birds: 14 over the
+	## meadow, flapping, high above everything. Fish: 10 in the pond, kept to its water, fleeing Lio's shadow
+	## when he stands at the edge. Facing flips only after 12 ticks the other way.
+	var kind := "birds"
+	var centre := Vector2.ZERO
+	var swing := Vector2(150, 40)
+	var water: Image
+	var tex: Texture2D
+	var agents := []                                 # [pos, vel, facing, hold, phase]
+	var tick := 0
+
+	func _ready() -> void:
+		var n := 14 if kind == "birds" else 10
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3
+		for i in n:
+			agents.append([centre + Vector2(rng.randf_range(-20, 20), rng.randf_range(-12, 12)), Vector2(rng.randf_range(-10, 10), 0), 1, 0, rng.randf() * TAU])
+		z_index = 40 if kind == "birds" else -8
+
+	func _wet(p: Vector2) -> bool:
+		if water == null:
+			return true
+		var x := int(p.x)
+		var y := int(p.y)
+		return x >= 0 and y >= 0 and x < water.get_width() and y < water.get_height() and water.get_pixel(x, y).a > 0.5
+
+	func _physics_process(dt: float) -> void:
+		tick += 1
+		var birds := kind == "birds"
+		var radius := 30.0 if birds else 34.0
+		var space := 12.0
+		var w_sep := 1.5 if birds else 1.8
+		var w_ali := 0.9 if birds else 2.5
+		var w_coh := 0.4 if birds else 0.7
+		var w_goal := 2.4 if birds else 1.3
+		var vmax := 70.0 if birds else 40.0
+		var acc := 300.0 if birds else 160.0
+		var period := 6.0 if birds else 12.0
+		var t := Game.now() / 1000.0
+		var u := TAU / period * fposmod(t, period)
+		var goal := centre + Vector2(swing.x * cos(u), swing.y * sin(u))
+		var hero := get_tree().get_first_node_in_group("hero") as Node2D
+		for a in agents:
+			var p: Vector2 = a[0]
+			var v: Vector2 = a[1]
+			var force := Vector2.ZERO
+			var away := Vector2.ZERO
+			var heading := Vector2.ZERO
+			var middle := Vector2.ZERO
+			var count := 0
+			for b in agents:
+				if b == a:
+					continue
+				var d: Vector2 = p - b[0]
+				var l2 := d.length_squared()
+				if l2 < radius * radius:
+					count += 1
+					heading += b[1]
+					middle += b[0]
+				if l2 < space * space and l2 > 0.01:
+					away += d / l2
+			var steer := func(dir: Vector2, speed: float) -> Vector2:
+				return (dir.normalized() * speed - v).limit_length(acc)
+			if away != Vector2.ZERO:
+				force += w_sep * steer.call(away, vmax)
+			if count > 0:
+				force += w_ali * steer.call(heading / count, vmax)
+				force += w_coh * steer.call(middle / count - p, vmax)
+			var to := goal - p
+			force += w_goal * (to * minf(1.0, maxf(to.length() - 18.0, 0.0) * 1.5 / maxf(1.0, to.length())) - v).limit_length(acc)
+			if not birds and hero and hero.global_position.distance_to(p) < 40:
+				force += 3.5 * steer.call(p - hero.global_position, vmax * 1.5)
+			v = (v + force.limit_length(2 * acc) * dt).limit_length(vmax)
+			if v.length() < 12.0:
+				v = v.normalized() * 12.0 if v.length() > 0.01 else Vector2(12, 0)
+			var np := p + v * dt
+			if not birds and not _wet(np):
+				v = -v * 0.5
+				np = p
+			a[0] = np
+			a[1] = v
+			var face := 1 if v.x > 0 else -1
+			if face != a[2]:
+				a[3] += 1
+				if a[3] >= 12 and absf(v.x) > 6:
+					a[2] = face
+					a[3] = 0
+			else:
+				a[3] = 0
+		queue_redraw()
+
+	func _draw() -> void:
+		var frames := 3 if kind == "birds" else 2
+		var fw := tex.get_width() / frames
+		for a in agents:
+			var f := int((Game.now() / (90 if kind == "birds" else 160) + int(a[4] * 10))) % frames
+			var p: Vector2 = (a[0] as Vector2).round()
+			var src := Rect2(f * fw, 0, fw, tex.get_height())
+			var dst := Rect2(p.x - fw / 2.0, p.y, fw * a[2], tex.get_height())
+			if a[2] < 0:
+				dst = Rect2(p.x + fw / 2.0, p.y, -fw, tex.get_height())
+			draw_texture_rect_region(tex, dst, src)
+
+
+class Laundry extends Node2D:
+	## Verlet cloth on a line (procedural-animation): a heavy rope pinned at two poles, a quilt and a sheet hung
+	## from it as 9 x 9 grids of 3 px, links fixed in place pass by pass (never summed), diagonals and
+	## two-apart links minimum-only so it folds instead of acting like a board; wind gusts and Lio's push move
+	## it. Stepped at 1/120 s; drawn from points snapped to whole pixels.
+	const DT := 1.0 / 120.0
+	var a := Vector2.ZERO
+	var b := Vector2.ZERO
+	var pts := []                                    # [pos, old, inv_mass]
+	var links := []                                  # [i, j, length, min_only]
+	var cloths := []                                 # [texture, grid of point indices 9 x 9]
+
+	func setup(from: Vector2, to: Vector2, textures: Array) -> void:
+		a = from
+		b = to
+		var n := 21
+		for i in n:
+			var u := i / float(n - 1)
+			var p := from.lerp(to, u) + Vector2(0, 8.0 * u * (1.0 - u))
+			pts.append([p, p, 0.0 if i == 0 or i == n - 1 else 0.06])
+		var seg := from.distance_to(to) / (n - 1) * 1.01
+		for i in n - 1:
+			links.append([i, i + 1, seg, false])
+		for c in textures.size():
+			var top0 := 3 + c * 9
+			var grid := []
+			for y in 9:
+				var row := []
+				for x in 9:
+					if y == 0:
+						row.append(top0 + x)
+					else:
+						var p: Vector2 = pts[top0 + x][0] + Vector2(0, y * 3)
+						pts.append([p, p, 1.0])
+						row.append(pts.size() - 1)
+				grid.append(row)
+			for y in 9:
+				for x in 9:
+					if x < 8: links.append([grid[y][x], grid[y][x + 1], 3.0, false])
+					if y < 8: links.append([grid[y][x], grid[y + 1][x], 3.0, false])
+					if x < 8 and y < 8:
+						links.append([grid[y][x], grid[y + 1][x + 1], 3.0 * sqrt(2.0) * 0.7, true])
+						links.append([grid[y][x + 1], grid[y + 1][x], 3.0 * sqrt(2.0) * 0.7, true])
+					if y < 7: links.append([grid[y][x], grid[y + 2][x], 3.0 * 1.35, true])
+					if x < 7: links.append([grid[y][x], grid[y][x + 2], 3.0 * 1.45, true])
+			cloths.append([textures[c], grid])
+		for k in 300:                                # settle before play: no starting swing
+			_step(Vector2.ZERO, null)
+			for p in pts:
+				p[1] = p[0]
+
+	func _step(wind: Vector2, hero: Node2D) -> void:
+		for p in pts:
+			if p[2] == 0.0:
+				continue
+			var pos: Vector2 = p[0]
+			var v: Vector2 = pos - p[1]
+			p[1] = pos
+			var acc := Vector2(3.0 * (wind.x - v.x / DT), 380.0 - 3.0 * v.y / DT)
+			p[0] = pos + v + acc * DT * DT
+		if hero:
+			var f := hero.global_position
+			for p in pts:
+				if p[2] > 0.0 and absf(p[0].x - f.x) < 7 and p[0].y > f.y - 46 and p[0].y < f.y:
+					p[0].x += 0.12 * p[2] * signf(p[0].x - f.x)
+		for pass_ in 8:
+			for l in links:
+				var pa: Array = pts[l[0]]
+				var pb: Array = pts[l[1]]
+				var d: Vector2 = pb[0] - pa[0]
+				var dist := d.length()
+				var w: float = pa[2] + pb[2]
+				if dist < 0.0001 or w == 0.0 or (l[3] and dist >= l[2]):
+					continue
+				var k: float = (dist - l[2]) / (dist * w)
+				pa[0] += d * k * pa[2]
+				pb[0] -= d * k * pb[2]
+
+	func _physics_process(_dt: float) -> void:
+		var hero := get_tree().get_first_node_in_group("hero") as Node2D
+		var t := Game.now() / 1000.0
+		var wind := Vector2(Wind.field(a, t, 1.0) * 115.0, 0)
+		_step(wind, hero)
+		_step(wind, hero)
+		queue_redraw()
+
+	func _draw() -> void:
+		draw_rect(Rect2(a + Vector2(-1, -2), Vector2(2, 24)), Color8(0x5a, 0x40, 0x30))
+		draw_rect(Rect2(b + Vector2(-1, -2), Vector2(2, 24)), Color8(0x5a, 0x40, 0x30))
+		for i in 20:
+			draw_line((pts[i][0] as Vector2).round(), (pts[i + 1][0] as Vector2).round(), Color8(0xd8, 0xc8, 0xa0), 1.0)
+		for c in cloths:
+			var tex: Texture2D = c[0]
+			var grid: Array = c[1]
+			for y in 8:
+				for x in 8:
+					var q := [grid[y][x], grid[y][x + 1], grid[y + 1][x + 1], grid[y + 1][x]]
+					var poly := PackedVector2Array()
+					for i in q:
+						poly.append((pts[i][0] as Vector2).round())
+					var uv := PackedVector2Array([Vector2(x, y) / 8.0, Vector2(x + 1, y) / 8.0, Vector2(x + 1, y + 1) / 8.0, Vector2(x, y + 1) / 8.0])
+					draw_colored_polygon(poly, Color.WHITE, uv, tex)
+
+
+class Spider extends Node2D:
+	## A cave spider on IK legs (procedural-animation): 8 legs in two alternating groups; a planted foot stays
+	## put until its rest point is 12 px off and the other group is down; a step takes 0.19 s with a small lift;
+	## the knee comes from two-bone IK by the law of cosines with its bend side fixed per leg.
+	var body: Texture2D
+	var legs := []                                   # [hip, rest, foot, from, to, t (-1 planted), group, bend]
+	var home := Vector2.ZERO
+	var goal := Vector2.ZERO
+	var next_goal := 0
+	const THIGH := 7.0
+	const SHIN := 10.0
+
+	func _ready() -> void:
+		home = position
+		goal = position
+		var hips := [Vector2(-3, -2), Vector2(-3, 0), Vector2(-3, 2), Vector2(-2, 4)]
+		var rests := [Vector2(-8, -5), Vector2(-9, -1), Vector2(-9, 3), Vector2(-7, 7)]
+		for side in [-1, 1]:
+			for i in 4:
+				var hip := Vector2(hips[i].x * -side, hips[i].y)
+				var rest := Vector2(rests[i].x * -side, rests[i].y)
+				legs.append([hip, rest, position + rest, Vector2.ZERO, Vector2.ZERO, -1.0, (i + (1 if side > 0 else 0)) % 2, side])
+		z_index = 0
+
+	func _physics_process(dt: float) -> void:
+		var t := Game.now()
+		if t >= next_goal or position.distance_to(goal) < 2:
+			goal = home + Vector2(randf_range(-50, 50), randf_range(-30, 30))
+			next_goal = t + randi_range(1800, 3600)
+		var to := goal - position
+		if to.length() > 2:
+			position += to.normalized() * 22.0 * dt
+		for g in [0, 1]:
+			var other_down := legs.all(func(l): return l[6] == g or l[5] < 0.0)
+			for l in legs:
+				if l[6] != g:
+					continue
+				if l[5] >= 0.0:
+					l[5] += dt / 0.19
+					if l[5] >= 1.0:
+						l[5] = -1.0
+						l[2] = l[4]
+					else:
+						var e: float = l[5] * l[5] * (3.0 - 2.0 * l[5])
+						l[2] = (l[3] as Vector2).lerp(l[4], e) - Vector2(0, 3.0 * sin(PI * l[5]))
+				else:
+					var ahead := to.normalized() * (22.0 * 0.19 + 0.6 * 6.0) if to.length() > 2 else Vector2.ZERO
+					var target: Vector2 = position + l[1] + ahead
+					var reach := THIGH + SHIN
+					var stretched: bool = (l[2] as Vector2).distance_to(position + l[0]) > 0.97 * reach
+					if (l[2] as Vector2).distance_to(position + l[1]) > 6.0 and (other_down or stretched):
+						l[3] = l[2]
+						l[4] = target
+						l[5] = 0.0
+		queue_redraw()
+
+	func _draw() -> void:
+		var col := Color8(0x2a, 0x1f, 0x3d)
+		for l in legs:
+			var hip: Vector2 = l[0]
+			var foot: Vector2 = (l[2] as Vector2) - position
+			var d := clampf(hip.distance_to(foot), absf(SHIN - THIGH) + 0.01, THIGH + SHIN - 0.01)
+			var c := clampf((THIGH * THIGH + d * d - SHIN * SHIN) / (2.0 * THIGH * d), -1.0, 1.0)
+			var knee: Vector2 = hip + Vector2.from_angle((foot - hip).angle() + l[7] * acos(c)) * THIGH - Vector2(0, 3)
+			draw_line(hip.round(), knee.round(), col, 1.0)
+			draw_line(knee.round(), foot.round(), col, 1.0)
+		draw_texture(body, Vector2(-body.get_width() / 2, -body.get_height() / 2 - 2))
+
+
+class Boat extends Sprite2D:
+	## A sprite-stacked boat (procedural-animation), baked at 16 headings: it sails a loop along the coast,
+	## showing the heading nearest its course, bobbing 1 px.
+	var path := []
+	var speed := 14.0
+	var leg := 0
+	var cell := 44
+	var tall := 56
+	var headings := 16
+
+	func _physics_process(dt: float) -> void:
+		var to: Vector2 = path[(leg + 1) % path.size()] - position
+		if to.length() < 3:
+			leg = (leg + 1) % path.size()
+			return
+		position += to.normalized() * speed * dt
+		var k := posmod(roundi((to.angle() - PI / 2.0) / (TAU / headings)), headings)
+		region_rect = Rect2(k * cell, 0, cell, tall)
+		offset = Vector2(-cell / 2, -tall + 8 + (1 if (Game.now() / 600) % 2 == 0 else 0))
+		position = position

@@ -34,6 +34,9 @@ their backs). `previews/enemies/deaths.png` shows them.
 **Day and night** (`src/builders/daynight.py`, run by the regions part after `overworld`): the cottage's ground and
 props as palette rows (dusk, blue hour, night, dawn) in OKLab with lamplit window glass, and Wickhaven at Night.
 
+**Extras** (`build.py extras`, `src/builders/extras.py`): the rune circle, the title's parallax layers, the bag's
+frame and icons, the potion bottle, the sprite-stacked boat, laundry, the spider, birds and fish.
+
 **The region areas** (`build.py regions`, `src/builders/regions.py`): a first area for each region (and the three
 special ones: Concord in sepia, Wickhaven at Night, the Heart of Night), built from
 the CraftPix packs: the cottage pack's grass/dirt pieces as a dual-grid autotile recoloured to the region,

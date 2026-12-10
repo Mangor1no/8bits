@@ -7,6 +7,7 @@ var world: Node2D
 var hero: Hero
 var blocks: StaticBody2D
 var hud: Hud
+var camera: FollowCamera
 
 
 func setup_world() -> void:
@@ -52,6 +53,7 @@ func add_camera(bounds: Rect2, title := "") -> void:
 	cam.target = hero
 	cam.bounds = bounds
 	add_child(cam)
+	camera = cam
 	hud = Hud.new()
 	hud.hero = hero
 	add_child(hud)

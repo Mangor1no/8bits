@@ -17,6 +17,12 @@ func _ready() -> void:
 	get_tree().create_timer(240.0, true).timeout.connect(func(): get_tree().quit(1))
 	await get_tree().create_timer(1.4).timeout
 	await shot("1-cottage")
+	var lv0: Level = get_tree().current_scene.get_child(0)
+	lv0.hud.open_bag(true)
+	await get_tree().create_timer(2.0).timeout
+	await shot("0-bag-reveal")
+	get_tree().root.get_children().filter(func(x): return x is Bag)[0].close()
+	await get_tree().process_frame
 	var l: Level = get_tree().current_scene.get_child(0)
 	l.hud.open_showcase()
 	await get_tree().process_frame
@@ -90,4 +96,13 @@ func _ready() -> void:
 				break
 		await shot("%d-boss-%s" % [n, bid])
 		n += 1
+	Game.go("title", "start")
+	await get_tree().create_timer(2.5).timeout
+	await shot("%d-title" % n)
+	n += 1
+	Game.toggle_crt()
+	await get_tree().create_timer(0.5).timeout
+	if Game.crt:
+		await shot("%d-title-crt" % n)
+		Game.toggle_crt()
 	get_tree().quit()

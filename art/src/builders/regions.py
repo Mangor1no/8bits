@@ -131,6 +131,15 @@ ORDER = ['mae-house', 'mossback', 'saltmere', 'frostpeak', 'embermines', 'concor
          'heart-of-night']
 
 
+# The remaining techniques, placed per area: fish in the pond, a sprite-stacked boat on the sea, cave spiders on
+# IK legs, the rune circle's colour cycling.
+EXTRAS = {
+    'mossback': {'flock': {'kind': 'fish', 'centre': [118, 300], 'swing': [40, 14]}},
+    'saltmere': {'boat': {'path': [[352, 120], [380, 330], [356, 560]]}},
+    'embermines': {'spiders': [[90, 470], [320, 520], [250, 140]]},
+    'heart-of-night': {'rune': [216, 330]},
+}
+
 # Each area's three lairs, by chapter (docs/systems/overworld.md): the lantern post's menu lists them.
 LAIRS = {
     'mae-house': ['gloomhound', 'thornmother', 'sentinel'],
@@ -1041,7 +1050,9 @@ def build():
         cottage = json.load(f)
     _mark_post(cottage)
     cottage['critters'] = [{'kind': 'rooster', 'pos': [180, 528]}, {'kind': 'rooster', 'pos': [292, 520]}]
-    cottage['chests'] = [{'pos': [128, 520]}]
+    cottage['chests'] = [{'pos': [128, 520], 'loot': True}]
+    cottage['flock'] = {'kind': 'birds', 'centre': [216, 170], 'swing': [150, 40]}
+    cottage['laundry'] = {'from': [170, 600], 'to': [250, 600]}
     with open(out('sprites', 'overworld', 'mae-house.json'), 'w') as f:
         json.dump(cottage, f, indent=1)
     daynight.build()
@@ -1068,6 +1079,7 @@ def build():
         with open(out('sprites', 'overworld', f'{rid}.json')) as f:
             d = json.load(f)
         _mark_post(d)
+        d.update(EXTRAS.get(rid, {}))
         with open(out('sprites', 'overworld', f'{rid}.json'), 'w') as f:
             json.dump(d, f, indent=1)
         areas.append({'id': rid, 'name': cfg['name'], 'region': rid, 'bosses': LAIRS.get(rid, [])})

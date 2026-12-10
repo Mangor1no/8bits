@@ -72,7 +72,7 @@ func go(id: String) -> void:
 		Game.return_area = here if here != "" else "mae-house"
 		Game.go("arena", "start", id.substr(5))
 	elif id != "" and id != here:
-		Game.go("overworld", "post", id)
+		Game.go("overworld", "post", id, "dither")
 
 
 func _input(event: InputEvent) -> void:

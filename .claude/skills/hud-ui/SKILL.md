@@ -9,6 +9,10 @@ description: HUD and menus in pixel art. Covers a health bar with damage trail, 
 and https://www.spritecook.ai/blog/pixel-art-inventory-ui-loot-window. Follow `pixel-perfect`.
 These notes override the prompts.
 
+## In the game now (2026-12-10)
+- The HP bar's damage trail, shake and flash (`hud.gd`), and the bosses' bar.
+- **The bag** (`game/scripts/ui/bag.gd`, B or "Bag"): a nine-slice window (corners fixed, edges and middle tiled), 5 x 3 slots of 34 px in rarity colours with the notch, icons from `extras.py`. The cottage's chest opens it as the **loot reveal**: the window rises 6 px, items land 150 ms apart with the rarity's sparkles and rings, legendary flashes white. The sliver trick is not used (this bar shows its number).
+
 ## Our choices
 - The UI is drawn at base resolution (360 × 640) in the same pixel size as the world, with pixel
   fonts at their native size. Bar shake is 2–3 px (the article's 28 px was on a 1160 px bar),

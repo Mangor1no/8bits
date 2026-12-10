@@ -3157,5 +3157,21 @@
    "#ffd27a"
   ]
  ],
- "source": "CraftPix packs (trees, bushes, rocks, crystals, ruins, forest, seabed, fields, home); licence: use in the game, no raw files"
+ "source": "CraftPix packs (trees, bushes, rocks, crystals, ruins, forest, seabed, fields, home); licence: use in the game, no raw files",
+ "boat": {
+  "path": [
+   [
+    352,
+    120
+   ],
+   [
+    380,
+    330
+   ],
+   [
+    356,
+    560
+   ]
+  ]
+ }
 }

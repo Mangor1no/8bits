@@ -1,0 +1,126 @@
+{
+ "rune": {
+  "index": "extras/rune-index.png",
+  "ramp": "extras/rune-ramp.png",
+  "steps_per_s": 12
+ },
+ "title": [
+  {
+   "sheet": "extras/title-sky.png",
+   "speed": 0.03
+  },
+  {
+   "sheet": "extras/title-peaks.png",
+   "speed": 0.08
+  },
+  {
+   "sheet": "extras/title-range.png",
+   "speed": 0.19
+  },
+  {
+   "sheet": "extras/title-hills.png",
+   "speed": 0.38
+  },
+  {
+   "sheet": "extras/title-trees.png",
+   "speed": 0.6
+  },
+  {
+   "sheet": "extras/title-ground.png",
+   "speed": 1.0
+  }
+ ],
+ "ui": {
+  "frame": "extras/frame.png",
+  "border": 16,
+  "plate": "extras/plate.png",
+  "button": "extras/button.png",
+  "icons": "extras/icons.png",
+  "items": [
+   {
+    "name": "Healing Draught",
+    "rarity": "common",
+    "potion": "#d84040"
+   },
+   {
+    "name": "Lantern Oil",
+    "rarity": "uncommon",
+    "potion": "#e0a040"
+   },
+   {
+    "name": "Moonwater",
+    "rarity": "rare",
+    "potion": "#4a90d8"
+   },
+   {
+    "name": "Ember Shard",
+    "rarity": "rare",
+    "potion": null
+   },
+   {
+    "name": "Frost Shard",
+    "rarity": "epic",
+    "potion": null
+   },
+   {
+    "name": "Amber Cap",
+    "rarity": "uncommon",
+    "potion": null
+   },
+   {
+    "name": "Star Crystal",
+    "rarity": "legendary",
+    "potion": null
+   },
+   {
+    "name": "Night Pearl",
+    "rarity": "epic",
+    "potion": null
+   }
+  ],
+  "bottle": "extras/bottle.png",
+  "bottle_mask": "extras/bottle-mask.png",
+  "rarity": {
+   "common": [
+    "#5e6878",
+    "#8b96a6",
+    "#26212e"
+   ],
+   "uncommon": [
+    "#3a7d3a",
+    "#6cbf4a",
+    "#1c2a22"
+   ],
+   "rare": [
+    "#2f6fc4",
+    "#64b3f0",
+    "#1b2440"
+   ],
+   "epic": [
+    "#6d3aa8",
+    "#a974e0",
+    "#261c3a"
+   ],
+   "legendary": [
+    "#d9a440",
+    "#f2d16b",
+    "#33261a"
+   ]
+  }
+ },
+ "boat": {
+  "sheet": "extras/boat.png",
+  "cell": 44,
+  "height": 56,
+  "headings": 16
+ },
+ "cloth": {
+  "quilt": "extras/quilt.png",
+  "sheet": "extras/sheet.png"
+ },
+ "critters": {
+  "spider": "extras/spider.png",
+  "bird": "extras/bird.png",
+  "fish": "extras/fish.png"
+ }
+}

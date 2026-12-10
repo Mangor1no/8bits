@@ -5148,5 +5148,16 @@
    "#ffd27a"
   ]
  ],
- "source": "CraftPix packs (trees, bushes, rocks, crystals, ruins, forest, seabed, fields, home); licence: use in the game, no raw files"
+ "source": "CraftPix packs (trees, bushes, rocks, crystals, ruins, forest, seabed, fields, home); licence: use in the game, no raw files",
+ "flock": {
+  "kind": "fish",
+  "centre": [
+   118,
+   300
+  ],
+  "swing": [
+   40,
+   14
+  ]
+ }
 }

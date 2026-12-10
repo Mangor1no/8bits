@@ -1914,5 +1914,19 @@
   ]
  ],
  "dark": "#3a2e48",
- "source": "CraftPix packs (trees, bushes, rocks, crystals, ruins, forest, seabed, fields, home); licence: use in the game, no raw files"
+ "source": "CraftPix packs (trees, bushes, rocks, crystals, ruins, forest, seabed, fields, home); licence: use in the game, no raw files",
+ "spiders": [
+  [
+   90,
+   470
+  ],
+  [
+   320,
+   520
+  ],
+  [
+   250,
+   140
+  ]
+ ]
 }

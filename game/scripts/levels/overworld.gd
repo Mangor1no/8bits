@@ -91,6 +91,7 @@ func _ready() -> void:
 		var lan := Scenery.Lantern.new()
 		lan.setup(Vector2(d["post"][0], d["post"][1]), Game.data("overworld/react.json")["post"])
 		world.add_child(lan)
+	_extras(d)
 	var react: Dictionary = Game.data("overworld/react.json")
 	for c in d.get("critters", []):
 		var cr := Scenery.Critter.new()
@@ -105,6 +106,8 @@ func _ready() -> void:
 		ch.rest = Vector2(c["pos"][0], c["pos"][1])
 		ch.position = ch.rest
 		ch.box = Rect2(ch.rest + Vector2(-12 - 10, -14), Vector2(24 + 10, 14 + 2))
+		ch.loot = c.get("loot", false) and Game.bag.is_empty()
+		ch.looted.connect(func(): hud.open_bag(true))
 		world.add_child(ch)
 		block([c["pos"][0] - 9, c["pos"][1] - 6, 18, 6])
 	var at: Array = d["spawns"].get(spawn_name, d["spawns"]["start"])
@@ -119,6 +122,8 @@ func _ready() -> void:
 		layer.add_child(w)
 		add_child(layer)
 	add_camera(Rect2(Vector2.ZERO, Vector2(d["size"][0], d["size"][1])), d.get("name", ""))
+	if d.has("post"):                                  # the lantern post draws the camera a little
+		camera.pois.append(Vector2(d["post"][0], d["post"][1]))
 
 
 func _prop(p: Dictionary, atlas: Texture2D) -> void:
@@ -319,6 +324,57 @@ func _time_of_day() -> void:
 		var s: Sprite2D = c.sprite if c is Actor else c if c is Townsfolk else null
 		if s and s.material is ShaderMaterial:
 			s.material.set_shader_parameter("tod", Game.tod)
+
+
+func _extras(d: Dictionary) -> void:
+	## The procedural-animation and color-cycling pieces an area asks for (art builders/extras.py).
+	var ex: Dictionary = Game.data("extras/extras.json")
+	if d.has("flock"):
+		var f := Scenery.Flock.new()
+		f.kind = d["flock"]["kind"]
+		f.centre = Vector2(d["flock"]["centre"][0], d["flock"]["centre"][1])
+		f.swing = Vector2(d["flock"]["swing"][0], d["flock"]["swing"][1])
+		f.tex = Game.tex(ex["critters"]["bird" if f.kind == "birds" else "fish"])
+		if f.kind == "fish" and d.has("water"):
+			f.water = Game.tex(d["water"]["map"]).get_image()
+		add_child(f)
+	if d.has("laundry"):
+		var l := Scenery.Laundry.new()
+		l.setup(Vector2(d["laundry"]["from"][0], d["laundry"]["from"][1]), Vector2(d["laundry"]["to"][0], d["laundry"]["to"][1]),
+			[Game.tex(ex["cloth"]["quilt"]), Game.tex(ex["cloth"]["sheet"])])
+		world.add_child(l)
+		block([d["laundry"]["from"][0] - 2, d["laundry"]["from"][1] + 18, 4, 4])
+		block([d["laundry"]["to"][0] - 2, d["laundry"]["to"][1] + 18, 4, 4])
+	for at in d.get("spiders", []):
+		var sp := Scenery.Spider.new()
+		sp.body = Game.tex(ex["critters"]["spider"])
+		sp.position = Vector2(at[0], at[1])
+		world.add_child(sp)
+	if d.has("boat"):
+		var bt := Scenery.Boat.new()
+		bt.texture = Game.tex(ex["boat"]["sheet"])
+		bt.cell = int(ex["boat"]["cell"])
+		bt.tall = int(ex["boat"]["height"])
+		bt.headings = int(ex["boat"]["headings"])
+		bt.centered = false
+		bt.region_enabled = true
+		bt.region_rect = Rect2(0, 0, bt.cell, bt.tall)
+		for p in d["boat"]["path"]:
+			bt.path.append(Vector2(p[0], p[1]))
+		bt.position = bt.path[0]
+		bt.z_index = -8
+		add_child(bt)
+	if d.has("rune"):                                  # a rune circle, a light running round it (colour cycling)
+		var r := Sprite2D.new()
+		r.texture = Game.tex(ex["rune"]["index"])
+		r.position = Vector2(d["rune"][0], d["rune"][1])
+		r.z_index = -9
+		var m := ShaderMaterial.new()
+		m.shader = LAVA
+		m.set_shader_parameter("ramp", Game.tex(ex["rune"]["ramp"]))
+		m.set_shader_parameter("steps_per_s", float(ex["rune"]["steps_per_s"]))
+		r.material = m
+		add_child(r)
 
 
 func _with_lantern(cols: Variant) -> Array:

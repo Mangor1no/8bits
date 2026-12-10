@@ -16,3 +16,4 @@ arena/temple.png
 arena/column-a.png
 arena/column-b.png
 overworld/*
+extras/*

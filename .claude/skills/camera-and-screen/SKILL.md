@@ -12,6 +12,12 @@ https://www.spritecook.ai/blog/2d-parallax-background-atmospheric-perspective an
 https://www.spritecook.ai/blog/crt-shader-pixel-art. Follow `pixel-perfect`. These notes override
 the prompts.
 
+## In the game now (2026-12-10)
+- `FollowCamera`: dead zone, look-ahead (32 px, rate 3.4), points of interest (lantern posts, bosses: 0.6 x smoothstep 60 -> 24 px), rounded, shake added.
+- Transitions: the iris for lairs and level changes, the **Bayer dither** for lantern travel (`shaders/dither.gdshader`).
+- **Title screen** (`levels/title.gd`): six parallax layers baked by `extras.py` (sky 0.03 ... ground 1.0, tiling 720 px), the far ones hazed toward the sky behind their rows and stepped into bands.
+- **CRT** (V): `shaders/crt.gdshader` at the window's real pixels (the stretch switches to canvas_items while it is on); only from 2x up.
+
 ## Our choices
 - Camera: the article's view is 128 × 128. Scale to ours (the 360 px wide portrait view, or the
   combat stage's 240 × 304). The overworld uses a dead zone plus look-ahead; boss fights use a

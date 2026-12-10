@@ -68,7 +68,7 @@ case "$cmd" in
     godot --import >/dev/null 2>&1 || true
     # a hard limit too: a test script that fails to compile never starts its own watchdog
     ensure_image
-    docker run --rm -v "$ROOT":/work -w /work/game --entrypoint timeout "$IMAGE" 400 godot --headless -- --test 2>&1 \
+    docker run --rm -v "$ROOT":/work -w /work/game --entrypoint timeout "$IMAGE" 500 godot --headless -- --test 2>&1 \
       | tee /tmp/kotl-godot.log | grep -E 'PASS|FAIL|ERROR|SCRIPT' || true
     check_log /tmp/kotl-godot.log
     grep -q 'TESTS PASSED' /tmp/kotl-godot.log ;;
@@ -77,7 +77,7 @@ case "$cmd" in
     rm -rf "$ROOT/.shots" && mkdir -p "$ROOT/.shots"
     # Xvfb started by hand: xvfb-run waits forever after Godot quits in this image.
     docker run --rm -v "$ROOT":/work -w /work/game --entrypoint sh "$IMAGE" -c \
-      "Xvfb :99 -screen 0 720x1280x24 >/dev/null 2>&1 & sleep 1; DISPLAY=:99 timeout 120 godot --rendering-driver opengl3 --resolution 360x640 -- --shots 2>&1" \
+      "Xvfb :99 -screen 0 720x1280x24 >/dev/null 2>&1 & sleep 1; DISPLAY=:99 timeout 120 godot --rendering-driver opengl3 --resolution 720x1280 -- --shots 2>&1" \
       | grep -E 'SHOT|SCRIPT ERROR|Parse Error' || true
     ls "$ROOT/.shots" ;;
   web)

@@ -10,6 +10,7 @@ const TRAIL := Color8(255, 236, 186)
 const ATTACK_AT := Vector2(306, 560)
 const STEP_AT := Vector2(258, 604)
 const CAST_BUTTON := Rect2(310, 0, 50, 22)
+const BAG_BUTTON := Rect2(268, 0, 40, 22)
 
 var hero: Hero
 var view: Control
@@ -78,6 +79,7 @@ func _draw_hud() -> void:
 	for i in 2:
 		view.draw_rect(Rect2(at + Vector2(i * 5, 9), Vector2(3, 3)), Color8(120, 200, 255) if i < hero.step_charges else EMPTY)
 	FX.draw_text(view, "Cast", Vector2(335, 4), Color8(0xFF, 0xD2, 0x7A), true)
+	FX.draw_text(view, "Bag", Vector2(288, 4), Color8(0xFF, 0xD2, 0x7A), true)
 	# touch controls
 	_button(ATTACK_AT, 20, Color8(0xFF, 0xB2, 0x38))
 	_button(STEP_AT, 13, Color8(0x78, 0xC8, 0xFF))
@@ -125,6 +127,23 @@ func open_showcase() -> void:
 	get_tree().root.add_child(s)
 
 
+func open_bag(reveal := false) -> void:
+	## The bag (ui/bag.gd). With reveal, everything not yet in it is added and lands one by one.
+	if get_tree().paused:
+		return
+	var b := Bag.new()
+	var all: Array = Game.data("extras/extras.json")["ui"]["items"]
+	if reveal:
+		b.reveal_from = Game.bag.size()
+		for i in all.size():
+			if not i in Game.bag:
+				Game.bag.append(i)
+	b.items = Game.bag.duplicate()
+	get_tree().paused = true
+	b.closed.connect(func(): get_tree().paused = false)
+	get_tree().root.add_child(b)
+
+
 func open_travel(here := "") -> void:
 	## The lantern posts' fast travel (ui/travel.gd); the game waits behind it.
 	if get_tree().paused:
@@ -143,6 +162,10 @@ func _input(event: InputEvent) -> void:
 		open_showcase()
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B:
+		open_bag()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
 		var here = get_parent().get("area_id")
 		open_travel(here if here != null else "")
@@ -150,6 +173,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var p: Vector2 = event.position
+		if event.pressed and BAG_BUTTON.has_point(p):
+			open_bag()
+			get_viewport().set_input_as_handled()
+			return
 		if event.pressed and CAST_BUTTON.has_point(p):
 			open_showcase()
 			get_viewport().set_input_as_handled()
