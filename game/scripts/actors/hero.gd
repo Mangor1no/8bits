@@ -1,0 +1,218 @@
+class_name Hero
+extends Actor
+## Lio. Runs in 8 directions; the Knight's combo (Slash, Backslash, Shield Bash) and the Guard Step,
+## with numbers from art/sprites/fx/arts.json (moves.knight, flow, hit_tiers).
+
+const CELL := Vector2i(64, 56)
+const ANCHOR := Vector2i(32, 46)
+## Sheet rows per action block are down, left, right, up, down-left, down-right, up-left, up-right.
+const ROW_OF_DIR8 := [2, 5, 0, 4, 1, 6, 3, 7]
+const ACTIONS := {"idle": [0, 10, 140], "run": [1, 8, 90], "attack": [2, 8, 80], "run_attack": [3, 8, 80],
+	"hurt": [4, 5, 100], "death": [5, 7, 140], "cast": [6, 8, 90]}
+const SPEED := 76.0                                    # px/s
+const BASE_DAMAGE := 10
+const HIT_FRAME := 3                                   # the frame a swing lands on
+const IFRAMES_MS := 800
+
+var moves: Dictionary
+var flow: Dictionary
+var tiers: Dictionary
+var combo_i := -1
+var combo_end := 0
+var swing: Dictionary = {}
+var swing_hit := false
+var queued := false
+var step_until := 0
+var step_vec := Vector2.ZERO
+var step_charges := 2
+var step_recharge_at := 0
+var safe_until := 0
+var hurt_until := 0
+var touch_move := Vector2.ZERO
+var touch_attack := false
+var touch_step := false
+
+
+func _ready() -> void:
+	add_to_group("hero")
+	var all: Dictionary = Game.data("fx/arts.json")
+	moves = all["moves"]["knight"]
+	flow = all["flow"]
+	tiers = all["hit_tiers"]
+	max_hp = 100
+	hp = Game.hero_hp
+	# The hero sheets carry their own ground shadow for now (sprite-shadows: to be drawn here instead).
+	make_sprite(Game.tex("hero/full/male-wick.png"), CELL, ANCHOR, 0)
+	var shape := CollisionShape2D.new()
+	var r := RectangleShape2D.new()
+	r.size = Vector2(10, 6)
+	shape.shape = r
+	shape.position = Vector2(0, -3)
+	add_child(shape)
+	dir = 2
+	play("idle")
+
+
+func _physics_process(_dt: float) -> void:
+	if frozen():
+		return
+	update_hit_reactions()
+	var t := Game.now()
+	if step_charges < 2 and t >= step_recharge_at:
+		step_charges += 1
+		step_recharge_at = t + int(moves["step"]["recharge_ms"])
+	if dead:
+		_animate()
+		if anim_time() > 7 * 140 + 600 and not is_queued_for_deletion():
+			Game.hero_hp = max_hp
+			Game.go("overworld", "start")
+		return
+	var input := Input.get_vector("left", "right", "up", "down") + touch_move
+	input = input.limit_length(1.0)
+	var attack := Input.is_action_just_pressed("attack") or touch_attack
+	var do_step := Input.is_action_just_pressed("step") or touch_step
+	touch_attack = false
+	touch_step = false
+
+	if do_step and step_charges > 0 and t >= hurt_until:
+		_start_step(input)
+	if t < step_until:
+		velocity = step_vec
+		move_and_slide()
+		play("run")
+		_animate()
+		return
+
+	if attack:
+		queued = true
+	if t < hurt_until:
+		velocity = Vector2.ZERO
+	elif not swing.is_empty():
+		_update_swing(input)
+	elif queued:
+		_start_swing(input)
+	else:
+		velocity = input * SPEED
+		if input.length() > 0.1:
+			dir = dir8(input)
+			play("run")
+		else:
+			play("idle")
+	move_and_slide()
+	_animate()
+	_iframe_look()
+
+
+func _start_step(input: Vector2) -> void:
+	var s: Dictionary = moves["step"]
+	var v := input if input.length() > 0.1 else Vector2.from_angle(dir * PI / 4.0)
+	step_vec = v.normalized() * float(s["tiles"]) * Game.TILE / (float(s["ms"]) / 1000.0)
+	step_until = Game.now() + int(s["ms"])
+	safe_until = maxi(safe_until, Game.now() + int(s["untouchable_ms"]))
+	step_charges -= 1
+	if step_charges == 1:
+		step_recharge_at = Game.now() + int(s["recharge_ms"])
+	swing = {}
+	queued = false
+	dir = dir8(v)
+	var imp: Dictionary = Game.data("fx/projectiles.json")["impacts"]
+	if imp.has("step-dust"):
+		FX.impact(get_parent(), "step-dust", global_position)
+
+
+func _start_swing(input: Vector2) -> void:
+	var t := Game.now()
+	queued = false
+	combo_i = combo_i + 1 if t - combo_end < int(moves["combo_window_ms"]) and combo_i < 2 else 0
+	swing = moves["combo"][combo_i]
+	swing_hit = false
+	# auto-aim: face the nearest foe within reach (flow.auto_aim_tiles.melee)
+	var best: Node2D = null
+	var reach := float(flow["auto_aim_tiles"]["melee"]) * Game.TILE
+	for f in get_tree().get_nodes_in_group("foe"):
+		if not f.dead and f.global_position.distance_to(global_position) < reach:
+			if best == null or f.global_position.distance_to(global_position) < best.global_position.distance_to(global_position):
+				best = f
+	if best:
+		dir = dir8(best.global_position - global_position)
+	elif input.length() > 0.1:
+		dir = dir8(input)
+	var moving := input.length() > 0.1 and combo_i < 2
+	anim = ""
+	play("run_attack" if moving else "attack")
+	anim_from -= int(swing["from_frame"]) * int(swing["ms"])
+
+
+func _update_swing(input: Vector2) -> void:
+	var ms: int = int(swing["ms"])
+	var f := anim_time() / ms
+	velocity = input * SPEED * float(flow["move_while_attacking"])
+	if not swing_hit and f >= HIT_FRAME:
+		swing_hit = true
+		_land(swing)
+	if f >= 8:
+		swing = {}
+		combo_end = Game.now()
+		if combo_i >= 2:
+			combo_i = -1
+		play("idle")
+
+
+func _land(m: Dictionary) -> void:
+	var reach := float(m["reach_tiles"]) * Game.TILE
+	var half_arc := deg_to_rad(float(m["arc_deg"]) / 2.0)
+	var facing := Vector2.from_angle(dir * PI / 4.0)
+	var tier: Dictionary = tiers[m["tier"]]
+	for f in get_tree().get_nodes_in_group("foe"):
+		if f.dead:
+			continue
+		var to: Vector2 = f.global_position - global_position
+		if to.length() <= reach + 6 and absf(facing.angle_to(to)) <= half_arc:
+			var t2 := tier.duplicate()
+			t2["knockback_px"] = float(t2["knockback_px"]) + float(m.get("knockback_tiles", 0)) * Game.TILE * 0.5
+			f.take_hit(roundi(BASE_DAMAGE * float(m["damage"])), global_position, t2, int(m.get("stun_ms", 250)))
+			FX.impact(get_parent(), m.get("impact_on_target", "slash-hit"), f.global_position + Vector2(0, -12))
+			stop_until = maxi(stop_until, Game.now() + int(tier["hitstop_ms"]))
+
+
+func take_hit(damage: int, from: Vector2, tier: Dictionary, stun_ms := 0) -> void:
+	if dead or Game.now() < safe_until:
+		return                                         # i-frames: ignored, and the timer is not restarted
+	super(damage, from, tier, stun_ms)
+	Game.hero_hp = hp
+	safe_until = Game.now() + IFRAMES_MS
+	hurt_until = Game.now() + 300
+	swing = {}
+	queued = false
+	if not dead:
+		anim = ""
+		play("hurt")
+
+
+func on_death() -> void:
+	anim = ""
+	play("death")
+
+
+func _animate() -> void:
+	var a: Array = ACTIONS[anim]
+	var ms: int = int(swing["ms"]) if (anim == "attack" or anim == "run_attack") and not swing.is_empty() else a[2]
+	var f := anim_time() / ms
+	if anim == "idle" or anim == "run":
+		f = f % int(a[1])
+	else:
+		f = mini(f, int(a[1]) - 1)
+	if anim == "hurt" and Game.now() >= hurt_until:
+		play("idle")
+	set_frame(int(a[0]) * 8 + ROW_OF_DIR8[dir], f)
+
+
+func _iframe_look() -> void:
+	## i-frames: a red tint that keeps the outline, on 5 ticks and off 5 (combat-hit-feel, look 4).
+	var t := Game.now()
+	if t < safe_until and t >= flash_until and t >= step_until:
+		var m: ShaderMaterial = sprite.material
+		var on := ((safe_until - t) / 83) % 2 == 0
+		m.set_shader_parameter("tint", Vector3(240, 46, 46) / 255.0)
+		m.set_shader_parameter("keep_outline", true)
+		m.set_shader_parameter("amount", 0.45 if on else 0.0)

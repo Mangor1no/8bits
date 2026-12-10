@@ -14,7 +14,8 @@ Follow `pixel-perfect`. These notes override the prompt.
   colours, so don't use them.
 - Behind walls and big bosses: the **outline** look, in a colour used nowhere else (a lightened
   plum, or Flick's warm light).
-- Canvas: draw the object to an offscreen canvas, punch the Bayer pattern (indexed by **world**
-  pixels), then draw it. For clipped looks, use `destination-in` with the object's frame.
+- Godot: a shader on each tall prop discards pixels by the Bayer pattern (indexed by **world**
+  pixels). The clipped looks use `clip_children` as in the prompt. Props are `Level.prop()` sprites
+  in the y-sorted `world`, with their origin at their base.
 - Every character frame needs a 1 px clear border (check with `pixel_audit.py`), and every tall
   object needs its own sprite with its origin at its base.

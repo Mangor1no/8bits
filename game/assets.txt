@@ -1,0 +1,15 @@
+# The built sprites the game uses, as paths or globs under art/sprites/.
+# scripts/godot copies only these into game/assets/sprites/, so the web build carries only what it needs.
+# Add a line when the game starts loading something new.
+hero/full/male-wick.png
+enemies/shadows.json
+enemies/gloom-wolf.png
+enemies/hollow-knight.png
+fx/arts.json
+fx/projectiles.json
+fx/impacts/*.png
+arena/temple.png
+arena/column-a.png
+arena/column-b.png
+overworld/*
+npc/wickhaven/mae.png

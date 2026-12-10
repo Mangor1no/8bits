@@ -10,13 +10,17 @@ and https://www.spritecook.ai/blog/invincibility-frames-2d-blink-flash. Follow `
 including its repo facts. These notes override the prompts.
 
 ## Where it lives
-- `art/sprites/fx/arts.json` → `hit_tiers` {light, heavy, crushing}: `flash_frames`,
+- **Game (Godot):** `game/scripts/actors/actor.gd` already does per-fighter hit stop (`stop_until`),
+  a 2-frame pure-white flash (`shaders/flash.gdshader`), knockback eased after the freeze, and the
+  decaying, rounded shake (`Game.shake_offset`). Kills freeze 150 ms. `hero.gd` has 800 ms i-frames
+  (look 4: a red tint with the outline kept). Damage numbers are in `fx.gd`.
+- **Preview page:** `art/sprites/fx/arts.json` → `hit_tiers` {light, heavy, crushing}: `flash_frames`,
   `knockback_px`, `hitstop_ms`, `shake_px`, `shake_ms`, `screen_tint`, `number_scale`. The page
   reads them as `T0` where a hit lands (around `index.html:725-745`). The Arts' bespoke moments also
   set `cb.stopUntil`, `cb.shake`, `cb.slowUntil` and `cb.tint` directly.
 - The hero's hurt timing is `hurtAt`. Invulnerability is `h.inv` (game ms).
 
-## Known gaps (2026-12-10)
+## Known gaps in the preview page (2026-12-10)
 - `cb.stopUntil` freezes the **whole stage**. The prompt's rule is to freeze only the attacker and
   target and keep effects running, so move to a `stopUntil` per fighter.
 - The flash is a 60% tint (`VFX_TONE.hitFlash`). It should be 2 frames of pure white that keep the

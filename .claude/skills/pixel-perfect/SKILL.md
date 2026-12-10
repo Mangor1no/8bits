@@ -20,13 +20,20 @@ build a technique: fetch the article, take that prompt block as the task, and ap
 notes and the facts below. **Where they disagree, these win.** The prompt's "look at my project
 first" step is already answered here:
 
-- **Engine:** `index.html` is a Canvas 2D page with no shaders. Per-pixel work is done on an
-  offscreen canvas at art resolution with `ImageData`. Anything static is **baked** in the Python
-  art build (`art/src`, Pillow plus numpy/scipy, `python3 build.py <part>`). Generated files in
-  `art/sprites` and `art/previews` are never edited by hand.
-- **Time:** the prompts count 60 Hz ticks. The page counts ms: `cb.g` is game time, `cb.real` is
-  real time. 1 tick ≈ 16.7 ms.
-- **Resolution:** the game is 360 × 640 portrait at ×3; the combat stage is `CB = {W: 240, H: 304}`.
+- **Engine:** the game is **Godot 4.7.2, GDScript**, in `game/` (run headless in Docker via
+  `scripts/godot`: `import`, `run`, `test`, `web`). Shaders are available, and the copy prompts are
+  written Godot-first, so follow their Godot path. Use the **Compatibility** renderer (it must run on
+  the web and on phones). Anything static is still **baked** in the Python art build (`art/src`,
+  Pillow plus numpy/scipy, `python3 build.py <part>`). Files in `art/sprites` and `art/previews` are
+  generated, never edited by hand. The game loads only the sprites listed in `game/assets.txt`.
+  `index.html` is the older Canvas 2D **preview page** for the art (no shaders, ms timings in
+  `cb.g`/`cb.real`).
+- **Time:** the game runs physics at 60 Hz, so a prompt's ticks map directly. `Game.now()` is in ms.
+- **Code layout:** `game/scripts/game.gd` (the `Game` autoload: input, data, level changes with the
+  iris, shake), `actors/actor.gd` (hit stop, flash, knockback, multiply blob shadow), `actors/hero.gd`,
+  `actors/foe.gd`, `levels/*.gd`, `ui/hud.gd`, `fx.gd`, `follow_camera.gd`, `shaders/`.
+  `game/tests/slice_test.gd` plays the slice headless, so extend it with each technique's checks.
+- **Resolution:** the game is 360 × 640 portrait, integer-scaled (×3 on a phone); the arena is 240 × 304.
 - **Sizes:** humans 24 × 32 (skeleton in `docs/characters/README.md`), normal enemies 16–32, bosses
   48–96 facing 8 directions (`bosses.json`). Scale a prompt's distances by our sprite height
   divided by its sprite height.
@@ -37,17 +44,31 @@ first" step is already answered here:
   colours.** If no ramp fits, ask before inventing one.
 - **Art sources:** our own drawing code, LPC (credit every author), CraftPix (never commit raw
   files) and older PixelLab work. Skip a prompt's SpriteCook-generation steps.
-- **Finish:** check the result in the preview page, then commit and push to the branch and
-  gh-pages.
+- **Finish:** `scripts/godot test` passes, `scripts/godot web` rebuilds `play/`, look at it in a
+  browser, then commit and push to the branch and gh-pages (the build is served at `/play/`).
 
 ## The eight rules (in this repo's terms)
 
-1. **Nearest filtering everywhere.** Set `ctx.imageSmoothingEnabled = false` on *every* 2D context, offscreen ones included. Display canvases use CSS `image-rendering: pixelated`. An offscreen canvas made later starts with smoothing **on**, so set it again each time. Known exception: the additive light layer (`index.html` around line 427) turns smoothing on for soft glow on purpose. Don't copy that to sprites.
-2. **One base resolution, scaled by a whole number.** The game canvas is 360 × 640, shown at ×3 (1080 × 1920); the combat stage is `CB = {W: 240, H: 304}`. Scale = `max(1, min(floor(winW/baseW), floor(winH/baseH)))`. Fill the leftover space with black bars and never stretch into it. A 5.45× scale gives columns 5 and 6 px wide that crawl as things move.
-3. **Snap at draw time.** Keep positions as floats in the simulation, then `Math.round` them when drawing, for the camera and every sprite. Shake, knockback and bobbing offsets are rounded too. A sub-pixel camera makes the player shimmer.
-4. **One pixel size; everything at scale 1.** No `ctx.scale()`, and no `drawImage` to a size other than the source's. Mirroring is fine. UI, fonts, particles and effects use the same game pixel as the world: a HUD drawn at 2× over a 1× world shows two pixel sizes.
-5. **No runtime rotation** except 90° steps. If a sprite must turn (a tilting body, a thrown weapon, a lantern swinging), bake the angles in `art/src` with a RotSprite-style rotate. Upscale 8× nearest (Scale2x three times), rotate, then sample the centre of each 8 × 8 block. Bake 16, 32 or 64 angles and show the nearest one. Pre-drawn poses beat rotation for small props.
-6. **Pixel fonts at their native size**, with no antialiasing.
+1. **Nearest filtering everywhere.** In Godot, the project default is Nearest
+   (`textures/canvas_textures/default_texture_filter=0`), but a node or material set to Linear by
+   hand overrides it, so check. Import sprites Lossless with no mipmaps. In the preview page, set
+   `ctx.imageSmoothingEnabled = false` on every 2D context, offscreen ones included.
+2. **One base resolution, scaled by a whole number.** Godot: viewport 360 × 640, stretch mode
+   `viewport`, scale mode `integer`. The leftover space shows as bars; never stretch into it. A 5.45×
+   scale gives columns 5 and 6 px wide that crawl as things move.
+3. **Snap.** `snap_2d_transforms_to_pixel` and `snap_2d_vertices_to_pixel` are on. Still round the
+   camera (`FollowCamera` does) and every hand-made offset: shake, knockback, bobbing. A sub-pixel
+   camera makes the player shimmer.
+4. **One pixel size; everything at scale 1.** No node `scale` other than ±1 (flips), including the
+   total scale under scaled parents. No fractional `Camera2D.zoom`. UI, fonts, particles and effects
+   use the same game pixel as the world: a HUD drawn at 2× over a 1× world shows two pixel sizes.
+5. **No runtime rotation** except 90° steps. If a sprite must turn (a tilting body, a thrown weapon,
+   a lantern swinging), bake the angles in `art/src` with a RotSprite-style rotate: upscale 8× nearest
+   (Scale2x three times), rotate, then sample the centre of each 8 × 8 block. Bake 16, 32 or 64 angles
+   and show the nearest one. Pre-drawn poses beat rotation for small props.
+6. **Pixel fonts at their native size**, with no antialiasing. Godot's default font is antialiased,
+   so don't use `Label` with it: numbers use the 3 × 5 digits in `game/scripts/fx.gd` until we have a
+   bitmap font.
 7. **Particles live on the same grid.** They are 1–3 px squares at rounded positions, not sub-pixel dots.
 8. **Measure the pixel size of every new asset** before it goes into `art/sprites/` (see the audit below).
 
@@ -57,7 +78,8 @@ Alpha fades and tints add colours the art never had: one dungeon fade-out added 
 
 - **Swapping to an index or ramp**: a darker tone from the same ramp, a palette lookup table, a colour-cycling ring.
 - **Dither** (a 4 × 4 or 8 × 8 Bayer threshold) or **stepped** changes (4 steps rather than 33).
-- **Multiply** with one fixed shade (`globalCompositeOperation = 'multiply'`) for shadows and light falloff.
+- **Multiply** with one fixed shade (Godot `CanvasItemMaterial.BLEND_MODE_MUL`; preview page
+  `globalCompositeOperation = 'multiply'`) for shadows and light falloff.
 - Only then real alpha, and say so in the code.
 
 Bayer 4 × 4: `[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]`, threshold = `(v + 0.5) / 16`, indexed by `floor(worldPos) mod 4`, so the pattern stays fixed to the world and doesn't swim with the sprite.
@@ -79,5 +101,6 @@ Run `python3 .claude/skills/pixel-perfect/scripts/pixel_audit.py <png or folder>
 
 - Screenshot at a non-integer window: every game pixel is the same whole size, and the bars are black.
 - Zoom in on sprite edges: no in-between colours.
-- Search the change for `imageSmoothingEnabled = true`, `ctx.scale(`, `ctx.rotate(` and fractional `drawImage` sizes, and justify any you find.
+- Search the change for `TEXTURE_FILTER_LINEAR`, `filter_linear`, `scale =`, `rotation`, `zoom =` (and
+  in the preview page `imageSmoothingEnabled = true`, `ctx.scale(`, `ctx.rotate(`), and justify any you find.
 - `pixel_audit.py` on the new sheets: `pixel_size 1`, `soft_alpha 0`, clear border.

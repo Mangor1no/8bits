@@ -7,9 +7,13 @@ keeps earning while the app is closed. Fully offline.
 ```
 docs/        the design: overview, story and script, characters and art direction, game systems
 art/         the pixel art (PixelLab and code): game-ready sprites, review previews, and the source
+game/        the game, in Godot 4.7.2 (run headless in Docker by scripts/godot)
+play/        the game's web build (gh-pages serves it at /play/)
 index.html   a preview page: the hero's animations and all 27 Light Arts, played from the sprites
 ```
 
+- **The game:** [`game/README.md`](game/README.md): `scripts/godot test` plays the slice headless,
+  `scripts/godot web` rebuilds `play/`.
 - **Design docs:** start with the [project overview](docs/overview.md); everything else is listed in
   [`docs/README.md`](docs/README.md).
 - **Art:** [`art/README.md`](art/README.md) explains the folders and how to rebuild;

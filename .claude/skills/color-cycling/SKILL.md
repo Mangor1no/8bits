@@ -12,8 +12,8 @@ Follow `pixel-perfect`. These notes override the prompt.
 - Colours: build the rings from `SLAG` (`shadow_common.py`: black crust glowing at the seams) and
   the ember colours, not the prompt's lava hexes.
 - **Bake** the index map (R = start, G = ramp row, B = ring length, A = cycles) and the ramp table
-  in Python as lossless PNGs. At runtime, decode them once into typed arrays, then on each new step
-  (12 a second) write the looked-up colours into an `ImageData`.
+  in Python as lossless PNGs. At runtime, the prompt's shader does the lookup (`texelFetch`, nearest, no mipmaps; Godot import
+  Lossless with `fix_alpha_border` off), with the step as a uniform advanced 12 times a second.
 - Use the non-negative ring formula `(start + ring − step % ring) % ring`. Ring lengths must divide
   the loop length.
 - Other uses here: Beacon and lantern flames, rune circles pulsing (`src/effects/runes.py`), slag

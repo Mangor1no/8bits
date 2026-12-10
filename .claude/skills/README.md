@@ -6,8 +6,8 @@ the tileset posts on https://www.spritecook.ai/blog, read 2026-12-10) to this re
 Each article ends with a **copy prompt for your agent**, which is the spec: numbers, pseudocode,
 pitfalls, checks. The skills are thin wrappers. They say which article to use, where it fits in
 this repo, and which choices we've made. `pixel-perfect` holds the repo facts every prompt's
-"look at my project first" step needs: a Canvas 2D page with no shaders and times in ms, a Python
-art build for anything baked, our sizes and our ramps. Where a wrapper and a prompt disagree, the
+"look at my project first" step needs: the Godot 4.7.2 game in `game/` (run in Docker by
+`scripts/godot`), the Python art build for anything baked, our sizes and our ramps. Where a wrapper and a prompt disagree, the
 wrapper wins.
 
 | Skill | Use it for |

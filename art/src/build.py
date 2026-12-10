@@ -14,26 +14,33 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
   craftpix  the temple arena and the orc foes, from the CraftPix packs in art/vendor/craftpix/ (skipped without them)
   mobs      every shadow (shadows.json): the people from LPC (lpc_assets), the creatures modelled in 3D (creatures)
   bosses    every boss in 8 directions: modelled (boss_models), from LPC (boss_people), Lio drawn (doubt) (bosses.json)
+  overworld overworld areas baked from CraftPix Tiled maps: ground, y-sorted props, blocks (skipped without the packs)
 
 What each sheet holds and how the game puts them together: art/sprites/README.md.
 """
 import sys
 import time
 
-from builders import hero_assets, weapon_assets, fx_assets, prop_assets, cast_assets, art_assets, vfx_assets, craftpix_assets, boss_assets, lpc_assets, creatures
+import importlib
 
-PARTS = {'hero': hero_assets.build, 'weapons': weapon_assets.build, 'fx': fx_assets.build,
-         'props': prop_assets.build, 'cast': cast_assets.build, 'arts': art_assets.build,
-         'vfx': vfx_assets.build, 'craftpix': craftpix_assets.build, 'mobs': creatures.build_all,
-         'bosses': boss_assets.build, 'lpc': lpc_assets.build, 'creatures': creatures.build}
+PARTS = {'hero': 'hero_assets', 'weapons': 'weapon_assets', 'fx': 'fx_assets', 'props': 'prop_assets',
+         'cast': 'cast_assets', 'arts': 'art_assets', 'vfx': 'vfx_assets', 'craftpix': 'craftpix_assets',
+         'mobs': 'creatures:build_all', 'bosses': 'boss_assets', 'lpc': 'lpc_assets', 'creatures': 'creatures',
+         'overworld': 'overworld_assets'}    # each builder is imported only when its part runs (some need numpy)
+
+
+def part(name):
+    mod, _, fn = PARTS[name].partition(':')
+    return getattr(importlib.import_module('builders.' + mod), fn or 'build')
+
 
 if __name__ == '__main__':
     wanted = sys.argv[1:] or list(PARTS)
     unknown = [p for p in wanted if p not in PARTS]
     if unknown:
         sys.exit(f'unknown part(s): {", ".join(unknown)}; pick from {", ".join(PARTS)}')
-    for part in wanted:
+    for name in wanted:
         t = time.time()
-        PARTS[part]()
-        print(f'{part}: {time.time() - t:.0f} s', flush=True)
+        part(name)()
+        print(f'{name}: {time.time() - t:.0f} s', flush=True)
     print('done')

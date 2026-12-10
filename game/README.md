@@ -1,0 +1,41 @@
+# The game (Godot 4.7.2)
+
+*Keeper of the Light* in Godot: GDScript, the Compatibility renderer, 360 × 640 portrait with integer
+scaling. Godot runs headless in Docker, so nothing needs installing but Docker:
+
+```
+scripts/godot import    # copy the sprites listed in game/assets.txt from art/sprites, import them
+scripts/godot test      # play the slice headless (tests/slice_test.gd); fails on any FAIL or script error
+scripts/godot run 5     # run the main scene for 5 s headless
+scripts/godot web       # export the web build to play/ (gh-pages serves it at /play/)
+scripts/godot serve     # play it locally at http://localhost:8060
+```
+
+The first run builds the image (`docker/godot/Dockerfile`: Godot plus the web and iOS export templates).
+To open the editor, install Godot 4.7.2 on the Mac and open `game/project.godot` after `scripts/godot import`.
+The final iOS build needs Xcode on the Mac.
+
+## The slice so far
+
+Lio starts at Grandma Mae's cottage on the edge of Wickhaven (baked from a CraftPix Tiled map by
+`python3 art/src/build.py overworld`). The road east leads through an iris to the temple arena, where
+two gloom wolves and a hollow knight wait. Clear them and the road leads home.
+
+| Controls | Keyboard | Touch |
+|---|---|---|
+| Run (8 directions) | WASD / arrows | drag anywhere on the left |
+| Attack (the Knight's 3-hit combo) | J / Space | orange button |
+| Guard Step (2 charges) | K / Shift | blue button |
+
+## Layout
+
+| Path | What |
+|---|---|
+| `scripts/game.gd` | The `Game` autoload: input, JSON data, level changes behind the iris, screen shake |
+| `scripts/actors/` | `actor.gd` (hit stop, flash, knockback, multiply shadow), `hero.gd`, `foe.gd` |
+| `scripts/levels/` | `level.gd` (y-sorted world, blocks, camera, HUD), `overworld.gd`, `arena.gd` |
+| `scripts/ui/hud.gd` | HP bar with a damage trail, touch controls |
+| `scripts/fx.gd`, `follow_camera.gd`, `shaders/` | Damage numbers and impacts, the dead-zone camera, flash and iris |
+| `assets.txt` | Which built sprites the game loads. `assets/sprites/` is a git-ignored copy |
+
+Techniques come from the project skills in `.claude/skills/` (start with `pixel-perfect`).

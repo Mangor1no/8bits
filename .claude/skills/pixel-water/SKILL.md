@@ -16,8 +16,8 @@ rivers). Wading and rings: https://www.spritecook.ai/blog/2d-trail-render-textur
   shadow ramp, so lighten it for living water). The prompt's 10 hex colours are only an example.
   Ask before inventing a new ramp.
 - **Bake** masks, depth and the distance field in Python (`scipy.ndimage.distance_transform_edt`)
-  at art resolution. Each frame, write indices into an `ImageData`. Redraw only when the loop's
-  frame changes.
+  at art resolution. At runtime, a canvas shader writes the tones (the prompt's Godot path), and
+  the palette lookup happens last.
 - Coasts: keep the ±3 px wobble (without it, the bands copy the coast's stair steps), and take the
   wobble from world position so chunks match.
 - No light pixels on the back bank, and no light line all round the shore.

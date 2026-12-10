@@ -22,5 +22,5 @@ the prompts.
   them. Work in game pixels, pause the game, and draw the cover above the HUD.
 - Parallax and haze are for backdrops only (the title screen, comic panels, Vigil vistas): the game
   is top-down. **Bake** the haze into the layers in Python.
-- CRT: an optional, off-by-default display setting. It needs WebGL (Canvas 2D can't do it), only at
+- CRT: an optional, off-by-default display setting. A full-screen shader pass, only at
   ×4 or more, and with a lighter glow on phones.

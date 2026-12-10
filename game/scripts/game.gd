@@ -1,0 +1,116 @@
+extends Node
+## Autoload "Game": input actions, data loading, level changes behind an iris, camera shake.
+
+const SPRITES := "res://assets/sprites/"
+const TILE := 16
+
+var hero_hp := 100
+var _json := {}
+var _cover: ColorRect
+var _busy := false
+var camera: Camera2D
+var _shake := {"from": 0, "ms": 0, "amp": 0.0}
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_bind("left", [KEY_A, KEY_LEFT])
+	_bind("right", [KEY_D, KEY_RIGHT])
+	_bind("up", [KEY_W, KEY_UP])
+	_bind("down", [KEY_S, KEY_DOWN])
+	_bind("attack", [KEY_J, KEY_SPACE])
+	_bind("step", [KEY_K, KEY_SHIFT])
+	var layer := CanvasLayer.new()
+	layer.layer = 100                                   # over the HUD too
+	add_child(layer)
+	_cover = ColorRect.new()
+	_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/iris.gdshader")
+	_cover.material = mat
+	_cover.visible = false
+	layer.add_child(_cover)
+
+
+func _bind(action: String, keys: Array) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for k in keys:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = k
+		InputMap.action_add_event(action, ev)
+
+
+func now() -> int:
+	return Time.get_ticks_msec()
+
+
+func data(path: String) -> Variant:
+	## A JSON file under assets/sprites, cached.
+	if not _json.has(path):
+		var f := FileAccess.open(SPRITES + path, FileAccess.READ)
+		assert(f != null, "missing " + path)
+		_json[path] = JSON.parse_string(f.get_as_text())
+	return _json[path]
+
+
+func tex(path: String) -> Texture2D:
+	return load(SPRITES + path)
+
+
+func go(level: String, spawn: String) -> void:
+	## Cover (iris closing on the hero), swap the level while black, uncover. Ticks follow the
+	## screen-transitions article: 33 cover, 9 black, 33 uncover, 9 wait; the game is paused throughout.
+	if _busy:
+		return
+	_busy = true
+	var main := get_tree().current_scene
+	if main.get_child_count() > 0:
+		get_tree().paused = true
+		await _iris(0.0, 1.0)
+		await get_tree().create_timer(0.15, true).timeout
+	for c in main.get_children():
+		c.queue_free()
+	await get_tree().process_frame
+	var node: Node = load("res://scripts/levels/%s.gd" % level).new()
+	node.spawn_name = spawn
+	main.add_child(node)
+	await get_tree().process_frame
+	await _iris(1.0, 0.0)
+	await get_tree().create_timer(0.15, true).timeout
+	_cover.visible = false
+	get_tree().paused = false
+	_busy = false
+
+
+func _iris(from: float, to: float) -> void:
+	_cover.visible = true
+	var mat: ShaderMaterial = _cover.material
+	var c := Vector2(0.5, 0.5)
+	var hero := get_tree().get_first_node_in_group("hero") as Node2D
+	if hero:
+		c = hero.get_global_transform_with_canvas().origin / get_viewport().get_visible_rect().size
+	mat.set_shader_parameter("center", c)
+	for i in range(34):
+		mat.set_shader_parameter("progress", lerpf(from, to, i / 33.0))
+		await get_tree().process_frame
+
+
+func shake(amp: float, ms: int) -> void:
+	if amp > 0 and ms > 0 and amp >= _shake.amp * _shake_left():
+		_shake = {"from": now(), "ms": ms, "amp": amp}
+
+
+func _shake_left() -> float:
+	return clampf(1.0 - float(now() - int(_shake.from)) / maxf(1.0, float(_shake.ms)), 0.0, 1.0)
+
+
+func shake_offset() -> Vector2:
+	## Decaying shake in whole pixels; x alternates sides (combat-hit-feel). Exactly 0 when done.
+	var k := _shake_left()
+	if k <= 0.0:
+		return Vector2.ZERO
+	var a: float = _shake.amp * k * k
+	var step: int = int((now() - _shake.from) / 17)
+	return Vector2(round(a) * (1 if step % 2 == 0 else -1), round(a * randf_range(-0.6, 0.6)))

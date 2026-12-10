@@ -13,13 +13,13 @@ notes override the prompts.
 ## Our choices
 - "Light is the story": stages start dark and brighten, shadows are violet-black, and the warmest
   pixels are kept for light. Night ambient should lean violet.
-- **Day and night**: there are no shaders, so **bake** a recoloured copy of each sheet per table
-  row (day, dusk, blue hour, night, dawn) in `art/src`. At runtime, step between rows. Don't mix
-  them live (that adds colours). Lit windows, Beacons and Flick get their own colours in the table.
+- **Day and night**: follow the prompt's Godot path: an index texture plus a lookup-table shader,
+  with the table built in `art/src` from our ramps. Prefer stepping between rows, or 1–2 in-between
+  rows, to a live mix (a live mix adds colours). Lit windows, Beacons and Flick get their own colours in the table.
   The UI is never recoloured.
 - **Shadowcasting**: use it for lantern posts, torches in mines and caves, and the fog over
   **darkness pools and nests**. Clearing a nest marks its area explored and lit for good, which is
   the overworld's "routes go from dark to lit". Apply the light in its 6 hard bands with `multiply`.
   Cast per pixel on art that doesn't sit on the tile grid.
-- **Normal maps**: an `ImageData` pass per frame is costly, so keep it to bosses and the hero near a
-  light, or bake it for fixed lights.
+- **Normal maps**: bake them in `art/src` per sheet. Light them in a canvas shader (`light()`) with
+  the stepped bands. Mind the cost on phones with the Compatibility renderer.
