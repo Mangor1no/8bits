@@ -85,7 +85,7 @@ def frames_of(boss):
     if boss in BM.MODELS:
         model, sc, anims = BM.MODELS[boss]
         W, H, ox, oy = 320, 320, 160, 250
-        fr = {a: {d: [render(model(a, i / n, FACING[d]), FACING[d], (W, H), (ox, oy), sc, finish=FINISH) for i in range(n)] for d in DIR8}
+        fr = {a: {d: [render(model(a, i / n, FACING[d]), FACING[d], (W, H), (ox, oy), sc, finish=dict(FINISH, mats=BM.MATS)) for i in range(n)] for d in DIR8}
               for a, n, _ in anims}
         return fr, (W, H, ox, oy), anims
     if boss in BP.PEOPLE:

@@ -157,6 +157,13 @@ MOUTH = ramp('#1A0608', '#3A0E10', '#5A1418', '#7A1E22')
 DARK = ramp('#020204', '#06050A')
 
 
+def _compact(p, facing):
+    """A long beast seen from the front or the back is drawn shorter, as a hand-drawn front view would be (a long
+    body foreshortened up the screen reads as a pill)."""
+    k = 0.62 + 0.38 * abs(math.cos(math.radians(facing)))
+    return dict(p, len=p['len'] * k)
+
+
 # ---- Gloomhound Alpha: a huge smoke wolf; a frayed red collar with a bell
 def _collar(hy, hz, hr, z, L):
     a = np.array((0, L * 0.4, z + 2.5))
@@ -171,22 +178,22 @@ def _collar(hy, hz, hr, z, L):
 def _ruff(z, L, bw, bh, pitch):
     """Ragged smoke-fur along its back and round its chest."""
     res = []
-    for k in range(9):
-        y = L * (0.5 - k * 0.11)
-        res.append(ell(((k % 2 - 0.5) * 1.8, y, z + bh * 0.82), (1.4, 2.4, 1.5), HOUND_DEEP, 'fur', pitch=-38, pat=grain(k)))
-    for k in range(5):
-        x = (k - 2) * 1.6
-        res.append(ell((x, L * 0.52, z - bh * 0.5 + abs(k - 2) * 0.4), (1.3, 1.4, 2.2), HOUND_DEEP, 'fur', pitch=25))
+    for k in range(6):                               # a shaggy hackle over the shoulders, swept back
+        y = L * (0.42 - k * 0.07)
+        res.append(ell((0, y, z + bh * 0.9 - k * 0.15), (bw * 0.55, 2.2, 1.6), HOUND_DEEP, 'fur', pitch=-30))
+    for k in range(5):                               # the chest ruff
+        x = (k - 2) * 1.8
+        res.append(ell((x, L * 0.55, z - bh * 0.35 + abs(k - 2) * 0.5), (1.6, 1.6, 2.6), HOUND_DEEP, 'fur', pitch=20))
     return res
 
 
 HOUND = dict(WOLF, len=21, legh=7, bw=6.0, bh=5.2, neck=2.0, headz=5.0, head=4.6, snout=2.2, snoutl=3.6, stride=4.6,
              legr=(2.7, 1.5), paw=1.8, fur=HOUND_FUR, mane=HOUND_DEEP, tail=_bushy(HOUND_DEEP, 1.3, -0.4, 2.6),
-             head_parts=_ears(HOUND_FUR, h=3.4, w=1.6, spread=2.4), eyer=SLIT, eyetilt=-16, neck_parts=_collar, wrap=_ruff)
+             head_parts=_ears(HOUND_FUR, h=3.6, w=1.7, spread=2.4, tilt=16), eyer=SLIT, eyetilt=-16, neck_parts=_collar, wrap=_ruff)
 
 
 def gloomhound(anim, t, facing):
-    return quad(HOUND, anim, t)
+    return quad(_compact(HOUND, facing), anim, t)
 
 
 MODELS['gloomhound'] = (gloomhound, 2.35, [('idle', 8, 120), ('run', 6, 90), ('howl', 6, 110), ('attack', 8, 70)])
@@ -230,7 +237,7 @@ BEAST = dict(BOAR, len=26, legh=5.5, bw=8.0, bh=6.6, head=5.4, snout=2.9, snoutl
 
 
 def bramblebeast(anim, t, facing):
-    return quad(BEAST, anim, t)
+    return quad(_compact(BEAST, facing), anim, t)
 
 
 MODELS['bramblebeast'] = (bramblebeast, 2.0, [('idle', 6, 130), ('run', 6, 85), ('gore', 9, 80)])
@@ -789,3 +796,12 @@ def armour_heap(facing):
          box((-1.5, -8.0, 0.6), (8.5, 0.6, 0.3), STEEL, 'sword', yaw=-20),
          box((-8.6, -5.4, 0.8), (0.6, 2.4, 0.5), RUST, 'guard', yaw=-20)]
     return still(m, facing)
+
+
+# ---- the hand-drawn surfaces each palette gets (sculpt.render finish 'mats')
+MATS = {id(r): k for k, rs in (('fur', (HOUND_FUR, HOUND_DEEP, BOAR_FUR, TROLL)),
+                               ('rock', (GOLEM, STONE, WALLSTONE, ANVIL)),
+                               ('scale', (WYRM, BASALT, SALAMANDER)),
+                               ('bark', (BRAMBLE, THORNMOTHER, WOOD, OAK_BARK)),
+                               ('smoke', (SMOKE,)),
+                               ('cloth', (CANVAS, COVER)), ('leaf', (OAK_LEAF,))) for r in rs}

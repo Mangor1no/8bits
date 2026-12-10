@@ -330,7 +330,7 @@ def pack(kind, frames, eyes, ms, canvas):
             'anims': table, 'eyes': eyes_out}
 
 
-FINISH = {'tex': 0.07, 'grain': 1.8}               # the modelled kinds get the hand-finished touches (sculpt.render)
+FINISH = {'tex': 0.07, 'grain': 1.8, 'merge': {'fur': 'body', 'chest': 'body', 'hips': 'body', 'coil': 'neck'}}               # the modelled kinds get the hand-finished touches (sculpt.render)
 
 
 def build_kind(kind):
@@ -827,3 +827,8 @@ def build_all():
     build()
     from . import art_assets
     art_assets.page_data()                           # the page reads shadows.json through page-data.js
+
+
+# the hand-drawn surfaces the modelled kinds' palettes get (sculpt.render finish 'mats')
+FINISH['mats'] = {id(r): k for k, rs in (('bark', (BARK, POLE)), ('leaf', (LEAF, WEED)), ('cloth', (RAGS, SACK)),
+                                         ('scale', (FOG, FOG_CLAW, SAND, SAND_DARK, VINE))) for r in rs}

@@ -196,6 +196,106 @@ def _hash3(c, k):
     return ((h ^ (h >> 16)) & 0xFFFF) / 65536.0
 
 
+def _voronoi(loc, size, seed):
+    """3D cells on a surface: for each point its cell id, the distance to the nearest seed and the gap to the second
+    (a small gap is a crease between two cells) and where it sits from its seed."""
+    S = np.asarray(size, float)
+    base = np.floor(loc / S).astype(np.int64)
+    d1 = np.full(loc.shape[:-1], 1e9)
+    d2 = np.full(loc.shape[:-1], 1e9)
+    cid = np.zeros(loc.shape[:-1], np.int64)
+    rel = np.zeros(loc.shape)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                c = base + np.array([dx, dy, dz])
+                j = np.stack([_hash3(c, seed + i) for i in range(3)], -1)
+                pt = (c + 0.15 + 0.7 * j) * S
+                dv = (loc - pt) / S * S.mean()
+                d = np.sqrt((dv ** 2).sum(-1))
+                closer = d < d1
+                d2 = np.where(closer, d1, np.minimum(d2, d))
+                d1 = np.where(closer, d, d1)
+                k = (c[..., 0] * 73856093) ^ (c[..., 1] * 19349663) ^ (c[..., 2] * 83492791)
+                cid = np.where(closer, k, cid)
+                rel = np.where(closer[..., None], dv, rel)
+    return cid, d1, d2 - d1, rel
+
+
+def _materials(F, shapes, own, solid, loc, norm, lit, band, n, glow):
+    """Hand-drawn surfaces fixed to the model (F['mats']: ramp id or part name -> material):
+      rock    carved facets, each a tone of its own, with chiselled creases and a lit chip on their upper edges
+      scale   small overlapping plates, dark along their lower edges, a highlight on their upper edges
+      fur     clumped strands (light and dark streaks) and a ragged edge
+      bark    deep vertical grooves
+      smoke   curling lighter and darker swirls and a ragged edge
+      cloth   soft folds
+      leaf    leaf clusters with a ragged edge
+    Returns the new bands and the pixels to knock out of the silhouette (ragged edges)."""
+    mats = F.get('mats', {})
+    kind = np.array([mats.get(id(s.ramp), mats.get(s.part, '')) if not s.glow else '' for s in shapes] or [''], object)
+    M = kind[own]
+    cut = np.zeros(band.shape, bool)
+    edge = solid & ~(np.roll(solid, 1, 0) & np.roll(solid, -1, 0) & np.roll(solid, 1, 1) & np.roll(solid, -1, 1))
+    top = np.maximum(1, n - 1)
+    for mat in set(kind) - {''}:
+        m = solid & (M == mat)
+        if not m.any():
+            continue
+        ys, xs = np.nonzero(m)
+        L = loc[ys, xs]
+        o = own[ys, xs]
+        b = band[ys, xs].copy()
+        if mat == 'leaf':                            # leaf clusters: round clumps, dark under, a lit leaf on top
+            cid, d1, gap, rel = _voronoi(L, (3.6, 3.6, 2.8), 61)
+            tone = _hash3(np.stack([cid, o, cid >> 3], -1), 9)
+            b += np.where(tone < 0.25, -1, np.where(tone > 0.85, 1, 0))
+            b = np.where((gap < 0.8) & (rel[:, 2] < -0.1), np.maximum(1, b - 2), b)
+            b = np.where((gap < 1.0) & (rel[:, 2] > 0.7) & (lit[ys, xs] > 0.0), np.minimum(top[ys, xs], b + 1), b)
+            ee = edge[ys, xs] & (norm[ys, xs, 2] > -0.3) & (_hash3(np.floor(L / 2.4).astype(np.int64), 67) < 0.4)
+            cut[ys[ee], xs[ee]] = True
+        elif mat in ('rock', 'scale'):
+            big = mat == 'rock'
+            cid, d1, gap, rel = _voronoi(L, (5.5, 5.5, 4.5) if big else (4.2, 4.2, 3.2), 17 if big else 29)
+            tone = _hash3(np.stack([cid, o, cid >> 7], -1), 5)
+            if big:
+                b += np.where(tone < 0.28, -1, np.where(tone > 0.8, 1, 0))
+                crease = gap < 0.85
+                b = np.where(crease, np.maximum(1, b - 2), b)
+                chip = (gap >= 0.85) & (gap < 1.7) & (rel[:, 2] > 0.6) & (lit[ys, xs] > 0.05)
+                b = np.where(chip, np.minimum(top[ys, xs], b + 1), b)
+            else:
+                low = (gap < 0.75) & (rel[:, 2] < -0.3)
+                b = np.where(low, np.maximum(1, b - 1), b)
+                hi = (gap < 0.75) & (rel[:, 2] > 0.6) & (lit[ys, xs] > 0.2)
+                b = np.where(hi, np.minimum(top[ys, xs], b + 1), b)
+        elif mat in ('fur', 'smoke'):
+            if mat == 'fur':                         # tufts: long cells, dark along their lower tips, lit on top
+                cid, d1, gap, rel = _voronoi(L, (2.8, 2.8, 4.6), 41)
+                tone = _hash3(np.stack([cid, o, cid >> 5], -1), 7)
+                b += np.where(tone < 0.2, -1, 0)
+                tip = (gap < 0.8) & (rel[:, 2] < -0.2)
+                b = np.where(tip, np.maximum(1, b - 2), b)
+                hi = (gap < 0.9) & (rel[:, 2] > 0.8) & (lit[ys, xs] > 0.15)
+                b = np.where(hi, np.minimum(top[ys, xs], b + 1), b)
+            else:
+                w = np.sin(L[:, 2] * 0.42 + L[:, 0] * 0.3 + np.sin(L[:, 1] * 0.35 + L[:, 2] * 0.2) * 2.2)
+                b += np.where(w > 0.7, 1, np.where(w < -0.62, -1, 0))
+            # a ragged silhouette: notches cut into the edge where it faces up or out
+            ee = edge[ys, xs] & (norm[ys, xs, 2] > -0.3)
+            c2 = np.floor(L / (2.2 if mat == 'fur' else 3.0)).astype(np.int64)
+            notch = ee & (_hash3(c2, 53) < 0.42)
+            cut[ys[notch], xs[notch]] = True
+        elif mat == 'bark':
+            g = np.abs(((L[:, 0] + L[:, 1]) / 2.6 + np.sin(L[:, 2] * 0.3) * 0.6) % 1.0 - 0.5)
+            b = np.where(g < 0.12, np.maximum(1, b - 2), np.where(g > 0.42, b + 1, b))
+        elif mat == 'cloth':
+            f = np.sin((L[:, 0] + L[:, 1]) * 0.55 + L[:, 2] * 0.12)
+            b += np.where(f > 0.7, 1, np.where(f < -0.75, -1, 0))
+        band[ys, xs] = np.clip(b, 1, top[ys, xs])
+    return band, cut
+
+
 NO_TEX = {'eye', 'shine', 'mouth', 'nose', 'tusk', 'claw', 'gem'}
 
 
@@ -303,7 +403,8 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
     v = 0.48 + 0.62 * lit - np.where(norm[..., 2] < -0.35, 0.18, 0)
     F = finish if isinstance(finish, dict) else {}
     if finish:                                       # the texture: noise fixed to the surface breaks up the band edges
-        amp = np.array([0.0 if (s.glow or s.part in NO_TEX) else F.get('tex_parts', {}).get(s.part, F.get('tex', 0.12))
+        mats = F.get('mats', {})
+        amp = np.array([0.0 if (s.glow or s.part in NO_TEX or id(s.ramp) in mats or s.part in mats) else F.get('tex_parts', {}).get(s.part, F.get('tex', 0.12))
                         for s in shapes] or [0.0])
         g = F.get('grain', 1.2)
         cell = np.floor(loc / np.array([g, g, g * 0.6])).astype(np.int64)
@@ -314,6 +415,21 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
         for y, x in zip(*np.nonzero(np.isin(owner, pats))):
             band[y, x] += shapes[owner[y, x]].pat(x, y)
     band = np.clip(band, 1, np.maximum(1, n - 1))   # the darkest is kept for the outline
+    if finish:                                       # clean clusters: a lone pixel of a band in its shape takes its neighbours'
+        for _ in range(2):
+            nb = []
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                same = np.roll(owner, (dy, dx), (0, 1)) == owner
+                nb.append(np.where(same, np.roll(band, (dy, dx), (0, 1)), -99))
+            nb = np.stack(nb)
+            alone = solid & ~glow[own] & (nb != band[None]).all(0) & ((nb != -99).sum(0) >= 3)
+            fill = np.where(nb == -99, 0, nb).max(0)
+            vals = np.sort(np.where(nb == -99, 99, nb), 0)
+            fill = np.where(vals[1] == vals[2], vals[1], np.where(vals[0] == vals[1], vals[0], fill))
+            band = np.where(alone & (fill != 99), fill, band)
+    if finish and F.get('mats'):
+        band, cut = _materials(F, shapes, own, solid, loc, norm, lit, band, n, glow)
+        solid = solid & ~cut
     band = np.where(glow[own], n - 1, band)
     if finish:
         edge0 = solid & ~(np.roll(solid, 1, 0) & np.roll(solid, -1, 0) & np.roll(solid, 1, 1) & np.roll(solid, -1, 1))
@@ -332,7 +448,8 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
     img[..., 3] = np.where(solid, 255, 0)
     if inner:                                        # a line where one part passes in front of another
         parts = {}
-        pid = np.array([parts.setdefault(s.part, len(parts)) for s in shapes] or [0])[own]
+        merge = (finish if isinstance(finish, dict) else {}).get('merge', {})     # parts drawn as one (no line between)
+        pid = np.array([parts.setdefault(merge.get(s.part, s.part), len(parts)) for s in shapes] or [0])[own]
         line = np.zeros((H, W), bool)
         for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
             o2 = np.roll(owner, (-dy, -dx), (0, 1))

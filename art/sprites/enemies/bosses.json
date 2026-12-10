@@ -6,9 +6,9 @@
   "cell": 128,
   "anchor": [
    64,
-   90
+   99
   ],
-  "top": 26,
+  "top": 40,
   "shadowW": 14,
   "dirs": [
    "east",
@@ -106,9 +106,9 @@
   "cell": 104,
   "anchor": [
    52,
-   77
+   83
   ],
-  "top": 26,
+  "top": 39,
   "shadowW": 15,
   "dirs": [
    "east",
