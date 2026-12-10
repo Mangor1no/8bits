@@ -300,12 +300,12 @@
   "dawn-bell": {
    "name": "Dawn bell",
    "frame": [
-    52,
-    68
+    76,
+    71
    ],
    "anchor": [
-    26,
-    60
+    38,
+    63
    ],
    "frames": 32,
    "fps": 20,
@@ -426,11 +426,11 @@
   "dawn-pane": {
    "name": "Dawn pane",
    "frame": [
-    36,
+    44,
     54
    ],
    "anchor": [
-    18,
+    22,
     46
    ],
    "frames": 24,

@@ -152,19 +152,19 @@ MOVES = {
                      'impact': 'crash', 'tier': 'crushing', 'damage_again': 0.6, 'stun_ms': 500},
         'arts': [
             {'id': 'glacier-cleave', 'name': 'Glacier Cleave', 'slot': 'I', 'cooldown_s': 6, 'action': 'attack',
-             'effects': ['cleave', 'ice-pillar', 'icebreak'], 'reach_tiles': 2.5, 'arc_deg': 180, 'damage': 1.6,
+             'effects': ['cleave', 'ice-pillar', 'icebreak'], 'reach_tiles': 3.5, 'arc_deg': 180, 'damage': 1.6,
              'tier': 'heavy', 'pillars': 5, 'wall_s': 4, 'shatter_damage': 0.8,
              'does': 'a huge swing; its arc freezes into a wall of ice for 4 s that blocks enemies; hit a pillar '
                      'and it shatters outward in shards',
              'surged': 'the wall is a full half ring (9 pillars)'},
             {'id': 'frost-quake', 'name': 'Frost Quake', 'slot': 'II', 'cooldown_s': 8, 'action': 'cast',
-             'effects': ['ground-slam', 'avalanche-drop'], 'leap_tiles': 1.5, 'area_tiles': 2, 'damage': 1.4,
+             'effects': ['ground-slam', 'avalanche-drop'], 'leap_tiles': 1.5, 'area_tiles': 3, 'damage': 1.4,
              'cracks': 6, 'crack_tiles': 4, 'erupt_ms': 500, 'erupt_damage': 1.0, 'tier': 'heavy',
-             'does': 'he leaps and lands; cracks race out in a 6-point star, and 0.5 s later they burst into '
-                     'spikes (2 Chill)',
+             'does': 'he leaps and lands (3 tiles round him); cracks race out in a 6-point star, and 0.5 s later '
+                     'spikes burst all along them (2 Chill)',
              'surged': 'twelve cracks'},
             {'id': 'blizzard', 'name': 'Blizzard', 'slot': 'III', 'cooldown_s': 12, 'action': 'attack',
-             'effects': ['whirlwind'], 'lasts_s': 4, 'tick_ms': 300, 'damage': 0.4, 'sizes_px': [18, 26, 34],
+             'effects': ['whirlwind'], 'lasts_s': 4, 'tick_ms': 300, 'damage': 0.4, 'sizes_px': [28, 38, 48],
              'grow_every': 4, 'end_damage': 1.5, 'tier': 'heavy',
              'does': 'a transform: he spins as a storm that moves with him and pulls enemies in; it grows with '
                      'every few hits (3 sizes) and ends by hurling everything outward',
@@ -264,8 +264,9 @@ MOVES = {
              'surged': 'one more generation'},
             {'id': 'venom-bloom', 'name': 'Venom Bloom', 'slot': 'III', 'cooldown_s': 10, 'action': 'attack',
              'projectiles': ['venom-arrow'], 'effects': ['venom-flower', 'venom-cloud'], 'lasts_s': 5,
-             'spit_ms': 600, 'reach_tiles': 2.5, 'damage': 0.3,
-             'does': 'the arrow plants a flower that spits Venom at enemies nearby for 5 s; an enemy that dies '
+             'spit_ms': 600, 'reach_tiles': 3.25, 'damage': 0.3,
+             'does': 'the arrow plants a flower in a cloud of venom 6.5 tiles wide: for 5 s everything in the cloud '
+                     'takes Venom every 0.6 s; an enemy that dies '
                      'Envenomed bursts into a cloud that Envenoms its neighbours (contagion)',
              'surged': 'two flowers'},
             {'id': 'starfall', 'name': 'Starfall', 'slot': 'Affinity', 'cooldown_s': 20, 'action': 'cast',
@@ -358,7 +359,7 @@ MOVES = {
         'arts': [
             {'id': 'bouncing-bomb', 'name': 'Bouncing Bomb', 'slot': 'I', 'cooldown_s': 6, 'action': 'attack',
              'projectiles': ['bellows-bomb'], 'effects': ['bomb-blast', 'mine-blast'], 'bounces': 3,
-             'hop_tiles': 1.5, 'damage': 0.6, 'final_damage': 1.5, 'tier': 'heavy',
+             'hop_tiles': 1.5, 'damage': 0.6, 'final_damage': 1.5, 'blast_tiles': 1.75, 'final_blast_tiles': 2.75, 'tier': 'heavy',
              'does': 'the bomb bounces 3 times, a small blast on each bounce and a big one at the end; it '
                      'bounces off walls',
              'surged': 'it splits into 3 bombs at the last bounce'},
@@ -370,7 +371,7 @@ MOVES = {
              'surged': 'the beam pulses and burns twice as fast'},
             {'id': 'chain-mines', 'name': 'Chain Mines', 'slot': 'III', 'cooldown_s': 10, 'action': 'attack',
              'projectiles': ['clockwork-mine'], 'effects': ['mine-armed', 'mine-blast'], 'mines': 5,
-             'damage': 1.5, 'chain_ms': 120, 'tier': 'heavy',
+             'damage': 1.5, 'chain_ms': 120, 'blast_tiles': 1.75, 'tier': 'heavy',
              'does': 'five mines in a line ahead; when one blows it sets off the next, and the next: a running '
                      'chain of blasts',
              'surged': 'the chain runs back once more'},

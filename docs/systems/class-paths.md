@@ -137,7 +137,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | Slot | Art | Cooldown | What it does | Surged (3 Rime) |
 |---|---|---|---|---|
 | I | **Glacier Cleave** | 6 s | A huge swing; its arc freezes into a wall of ice for 4 s that blocks enemies; hit a pillar and it shatters outward in shards | The wall is a full half ring (9 pillars) |
-| II | **Frost Quake** | 8 s | He leaps and lands; cracks race out in a 6-point star, and 0.5 s later they burst into spikes (2 Chill) | Twelve cracks |
+| II | **Frost Quake** | 8 s | He leaps and lands (3 tiles round him); cracks race out in a 6-point star, and 0.5 s later spikes burst all along them (2 Chill) | Twelve cracks |
 | III | **Blizzard** | 12 s | A transform: he spins as a storm that moves with him and pulls enemies in; it grows with every few hits (3 sizes) and ends by hurling everything outward | Starts at the biggest size |
 | Affinity | **Avalanche** | 20 s | Art moment; Thorga's spirit roars at the top of the screen and a wall of snow rolls down the whole field: everything it buries is a frozen statue that shatters when hit, breaking its neighbours too | A second avalanche rolls back up |
 
@@ -149,7 +149,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | I | **Glacier Cleave** | Art · Weapon | 1 | A huge swing; its arc freezes into a wall of ice for 4 s that blocks enemies; hit a pillar and it shatters outward in shards | |
 | I | Wide Grip | Stat | 2 | +10% area of basic attacks and Weapon Arts | +20% |
 | | | | **14** | | |
-| II | **Frost Quake** | Art · Weapon | 1 | He leaps and lands; cracks race out in a 6-point star, and 0.5 s later they burst into spikes (2 Chill) | |
+| II | **Frost Quake** | Art · Weapon | 1 | He leaps and lands (3 tiles round him); cracks race out in a 6-point star, and 0.5 s later spikes burst all along them (2 Chill) | |
 | II | Mountain Lungs | Attr | 2 | +5 CON | +10 CON |
 | II | Crushing Blows | Stat | 4 | +10% crit damage | +40% |
 | II | Frost-iron Edge | Stat | 4 | +6% Frost damage | +24% |
@@ -272,7 +272,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 |---|---|---|---|---|
 | I | **Pinning Shot** | 6 s | A heavy arrow pierces the line and carries the first enemy back until it hits a wall: pinned (stunned 1.5 s); hits on a pinned enemy count as a Crash | Carries every enemy on the line |
 | II | **Split Arrow** | 7 s | One arrow; on its first hit it splits into 3, and each of those splits again | One more generation |
-| III | **Venom Bloom** | 10 s | The arrow plants a flower that spits Venom at enemies nearby for 5 s; an enemy that dies Envenomed bursts into a cloud that Envenoms its neighbours (contagion) | Two flowers |
+| III | **Venom Bloom** | 10 s | The arrow plants a flower in a cloud of venom (6.5 tiles wide): for 5 s everything in the cloud takes Venom every 0.6 s; an enemy that dies Envenomed bursts into a cloud that Envenoms its neighbours (contagion) | Two flowers |
 | Affinity | **Starfall** | 20 s | Art moment; one arrow straight up out of the screen, Ithiel's spirit draws beside him, the sky darkens and a comet falls on every enemy on screen (Marked ones first, +60%); every crit sends another | A second wave |
 
 | Tier | Node | Type | Ranks | Per rank | At max |
@@ -291,7 +291,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | II | *Notable:* **Ricochet** | Notable | 1 | Arrows bounce once to another enemy within 3 tiles, at 60% damage | |
 | II | *Notable:* **Never Miss** | Notable | 1 | Arrows can't be dodged; +10% hit damage | |
 | | | | **14** | | |
-| III | **Venom Bloom** | Art · Weapon | 1 | The arrow plants a flower that spits Venom at enemies nearby for 5 s; an enemy that dies Envenomed bursts into a cloud that Envenoms its neighbours (contagion) | |
+| III | **Venom Bloom** | Art · Weapon | 1 | The arrow plants a flower in a cloud of venom (6.5 tiles wide): for 5 s everything in the cloud takes Venom every 0.6 s; an enemy that dies Envenomed bursts into a cloud that Envenoms its neighbours (contagion) | |
 | III | Keen Eye | Stat | 5 | +10% crit damage | +50% |
 | III | Wind Reader | Stat | 4 | +5% projectile speed; at rank 4, +1 arrow on Split Arrow | +20%, +1 arrow |
 | III | Lingering Venom | Stat | 4 | +6% Venom damage; Venom lasts 0.5 s longer | +24%, +2 s |

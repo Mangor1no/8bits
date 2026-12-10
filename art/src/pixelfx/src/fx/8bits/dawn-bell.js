@@ -4,19 +4,19 @@
 import { fit, rand, TAU, WHITE } from "../../core/index.js";
 import { GOLD } from "./_pal.js";
 export const meta = { name: "Dawn bell", desc: "A great bell of gold light standing on the floor, runes running round its lip.",
-  tags: ["holy", "8bits"], size: [52, 72], origin: [26, 64], duration: 1.6, loop: true, fps: 30, bg: "ground",
+  tags: ["holy", "8bits"], size: [76, 78], origin: [38, 70], duration: 1.6, loop: true, fps: 30, bg: "ground",
   options: { palette: GOLD, seed: 4 } };
-const H = 40, LIP = 14;
+const H = 42, LIP = 21;                 // a big, heavy bell: as wide at the lip as it is tall to the crown
 // half-width at a height above the lip's floor: a flared lip, near-straight sides, a round crown
 function half(h) {
   if (h < 2) return LIP - h * 0.8;
-  if (h < 8) return 12.4 - 2.9 * Math.sin(((h - 2) / 6) * Math.PI / 2);
-  if (h < 28) return 9.5 - (h - 8) * 0.045;
-  return 8.6 * Math.sqrt(Math.max(0, 1 - ((h - 28) / 12) ** 2));
+  if (h < 8) return 19.4 - 3.6 * Math.sin(((h - 2) / 6) * Math.PI / 2);
+  if (h < 28) return 15.8 - (h - 8) * 0.07;
+  return 14.4 * Math.sqrt(Math.max(0, 1 - ((h - 28) / 14) ** 2));
 }
 export function drawBack(p, t, o) {
   const C = fit(o.palette, 8), u = t / meta.duration;
-  p.glow(0, -H / 2, 40, C[4], 0.4 + 0.08 * Math.sin(u * TAU));
+  p.glow(0, -H / 2, 50, C[4], 0.4 + 0.08 * Math.sin(u * TAU));
 }
 export function draw(p, t, o) {
   const C = fit(o.palette, 8), u = t / meta.duration;
@@ -42,12 +42,12 @@ export function draw(p, t, o) {
     if (x % 3 === 0) p.px(x, -6, run < 0.25 ? WHITE : C[5]);
   }
   // the clapper, glowing under the lip
-  p.px(0, -1, WHITE); p.px(-1, -1, C[6]); p.px(1, -1, C[6]); p.px(0, -2, C[6]);
+  for (let x = -2; x <= 2; x++) p.px(x, -1, Math.abs(x) < 2 ? WHITE : C[6]); for (let x = -1; x <= 1; x++) p.px(x, -2, C[6]);
   p.glow(0, -2, 10, WHITE, 0.4 + 0.3 * breathe);
   // motes lifting off the crown, seamless
   for (let i = 0; i < 7; i++) {
-    const k = (u * 2 + i / 7) % 1, x = (rand(i, 3) - 0.5) * 14, y = -H - k * 22;
+    const k = (u * 2 + i / 7) % 1, x = (rand(i, 3) - 0.5) * 24, y = -H - k * 22;
     p.dot(x + Math.sin((k + i) * TAU) * 2, y, k < 0.5 ? WHITE : C[6], 1 - k);
   }
-  p.glowLine(0, -2, 0, -H, 14, C[5], 0.25 + 0.15 * breathe);
+  p.glowLine(0, -2, 0, -H, 22, C[5], 0.25 + 0.15 * breathe);
 }
