@@ -176,6 +176,9 @@ func _ready() -> void:
 			await frames(3)
 			check(l.light_shadow != null and l.light_shadow.visible and not hero.shadow.visible and l.light_shadow.transform.y != Vector2(0, 1),
 				"%s: near a light his shadow is a sheared silhouette %s" % [a["name"], l.light_shadow.transform.y if l.light_shadow else Vector2.ZERO])
+		if a["id"] == "concord":
+			var fence: int = d["props"].filter(func(p): return p["rect"][2] == 8 and p["rect"][3] == 16).size()
+			check(fence >= 20, "%s: WFC fenced the ruins' yards (%d pieces)" % [a["name"], fence])
 		if d.has("props_normal"):
 			var lit: Array = l.lit_props
 			check(lit.size() > 30 and lit.all(func(x): return x[0].shader.resource_path.ends_with("prop.gdshader") and int(x[0].get_shader_parameter("light_n")) > 1),

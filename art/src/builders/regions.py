@@ -56,7 +56,7 @@ REGIONS = {
         'big': [(TREES, 'Autumn_tree2'), (TREES, 'Moss_tree3'), (ROCKS, 'Rock1_1_no_shadow'), (ROCKS, 'Rock2_1_no_shadow')],
         'small': [(BUSHES, 'Autumn_bush*'), (BUSHES, 'Fern*'), (BUSHES, 'Bush_orange_flowers*'), (FOREST, 'Chanterelles*'),
                   (ROCKS, 'Rock1_[345]_no_shadow')],
-        'tufts': 70, 'wind': True, 'foes': ['thorn-boar', 'dusk-hare', 'bramble-snake', 'thorn-boar'], 'people': 'mossback',
+        'tufts': 70, 'wind': True, 'wang': True, 'foes': ['thorn-boar', 'dusk-hare', 'bramble-snake', 'thorn-boar'], 'people': 'mossback',
     },
     'saltmere': {
         'name': 'The Fogbound Road', 'seed': 7, 'path_x': 8,
@@ -102,7 +102,7 @@ REGIONS = {
         'border': [(TREES, 'Flower_tree*'), (TREES, 'Tree[123]')],
         'big': [(RUINS, 'White_ruins[12]'), (RUINS, 'Yellow_ruins[12]'), (FOREST, 'Tree_idol_human')],
         'small': [(RUINS, 'White_ruins[45]'), (RUINS, 'Yellow_ruins[45]'), (BUSHES, 'Bush_simple*'), (BUSHES, 'Bush_pink_flowers*')],
-        'wind': True, 'foes': ['page-wraith', 'silent-ghost', 'ink-shade', 'net-wraith'], 'people': 'aldric',
+        'wind': True, 'wfc': True, 'foes': ['page-wraith', 'silent-ghost', 'ink-shade', 'net-wraith'], 'people': 'aldric',
     },
     'sylvanreach': {
         'name': 'Thornwall', 'seed': 19, 'path_x': 13,
@@ -246,6 +246,93 @@ def split_tree(im):
     return Image.fromarray(trunk, 'RGBA'), Image.fromarray(inside, 'RGBA'), out_clumps
 
 
+def wang_tiles(fill, patch):
+    """tiles-and-mapgen: 16 edge-matched Wang tiles from the grass fill. An edge of colour 1 carries a patch
+    of detail centred on the edge's middle; each tile draws its half, so the neighbour sharing the edge draws
+    the other half and the patch is whole. Index = top + 2 right + 4 bottom + 8 left."""
+    t = fill.width
+    tiles = []
+    for i in range(16):
+        big = Image.new('RGBA', (t * 3, t * 3))
+        for bit, (cx, cy) in ((1, (t // 2, 0)), (2, (t, t // 2)), (4, (t // 2, t)), (8, (0, t // 2))):
+            if i & bit:
+                big.alpha_composite(patch, (t + cx - patch.width // 2, t + cy - patch.height // 2))
+        im = fill.copy()
+        im.alpha_composite(big.crop((t, t, 2 * t, 2 * t)))
+        tiles.append(im)
+    return tiles
+
+
+class WFC:
+    """tiles-and-mapgen: wave function collapse. Modules have a weight and four sockets; neighbours must fit
+    socket to socket. Pick the lowest-entropy open cell in the frontier (with a little noise), collapse it by
+    weight, propagate with a stack; a contradiction restarts with the next seed."""
+
+    def __init__(self, w, h, modules, fits, allowed, seed):
+        self.w, self.h, self.mods = w, h, modules
+        self.fits = fits
+        self.allowed_at = allowed                       # (x, y) -> set of module indices allowed there
+        self.seed = seed
+
+    def _ok(self, a, b, d):
+        sa, sb = self.mods[a]['sock'][d], self.mods[b]['sock'][(d + 2) % 4]
+        return (sa, sb) in self.fits or (sb, sa) in self.fits
+
+    def run(self, tries=30):
+        for attempt in range(tries):
+            out = self._run(random.Random(self.seed * 1000 + attempt))
+            if out is not None:
+                return out
+        return None
+
+    def _run(self, rng):
+        n = len(self.mods)
+        dom = {(x, y): set(self.allowed_at(x, y)) for y in range(self.h) for x in range(self.w)}
+        dirs = ((0, -1), (1, 0), (0, 1), (-1, 0))     # N E S W
+        def entropy(c):
+            ws = [self.mods[m]['w'] for m in dom[c]]
+            W_ = sum(ws)
+            return math.log(W_) - sum(w * math.log(w) for w in ws) / W_ if W_ > 0 else 0
+        def propagate(stack):
+            while stack:
+                c = stack.pop()
+                for d, (dx, dy) in enumerate(dirs):
+                    nb = (c[0] + dx, c[1] + dy)
+                    if nb not in dom:
+                        continue
+                    keep = {b for b in dom[nb] if any(self._ok(a, b, d) for a in dom[c])}
+                    if not keep:
+                        return False
+                    if keep != dom[nb]:
+                        dom[nb] = keep
+                        stack.append(nb)
+            return True
+        if not propagate(list(dom)):
+            return None
+        frontier = set()
+        while True:
+            open_cells = [c for c in (frontier or dom) if len(dom[c]) > 1]
+            if not open_cells:
+                open_cells = [c for c in dom if len(dom[c]) > 1]
+                if not open_cells:
+                    return {c: next(iter(v)) for c, v in dom.items()}
+            c = min(open_cells, key=lambda q: entropy(q) + rng.random() * 0.3)
+            ms = sorted(dom[c])
+            r = rng.random() * sum(self.mods[m]['w'] for m in ms)
+            for m in ms:
+                r -= self.mods[m]['w']
+                if r < 0:
+                    break
+            dom[c] = {m}
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    q = (c[0] + dx, c[1] + dy)
+                    if q in dom:
+                        frontier.add(q)
+            if not propagate([c]):
+                return None
+
+
 def normal_map(im):
     """pixel-lighting: a normal map from the outline. Height rises over a bevel from the edge (a quarter
     circle), plus a little surface detail from the pixels' own brightness, blurred 0.7 px; the normal is the
@@ -336,12 +423,25 @@ class Area:
         dirt = _recolour(dirt, dmap)
         details = [_recolour(t, gmap) for t in detail_tiles]
         self.details = details
+        wang = None
+        if self.cfg.get('wang'):                       # Wang tiles break up the open grass (seeded coin flips per edge)
+            patch_src = max(details, key=lambda t: sum(1 for p in t.getdata() if p[3]))
+            patch = patch_src.crop(patch_src.getbbox())
+            wang = wang_tiles(pieces[GRASS_OF_MASK[15]], patch)
+            er = random.Random(self.cfg['seed'] + 99)
+            self.rng_edges = {(k, x, y): er.random() < 0.3 for k in 'hv' for x in range(COLS + 2) for y in range(ROWS + 2)}
+            self.wang_count = 16
         img = Image.new('RGBA', (W, H))
         for ty in range(ROWS):
             for tx in range(COLS):
                 q = ((1, (tx, ty)), (2, (tx + 1, ty)), (4, (tx, ty + 1)), (8, (tx + 1, ty + 1)))
                 mask = sum(b for b, c in q if self.grass[c])
                 img.alpha_composite(dirt, (tx * T, ty * T))
+                if mask == 15 and wang:
+                    e = lambda key: 1 if self.rng_edges.get(key) else 0
+                    idx = e(('h', tx, ty)) + 2 * e(('v', tx + 1, ty)) + 4 * e(('h', tx, ty + 1)) + 8 * e(('v', tx, ty))
+                    img.alpha_composite(wang[idx], (tx * T, ty * T))
+                    continue
                 if mask:
                     img.alpha_composite(pieces[GRASS_OF_MASK.get(mask, GRASS_OF_MASK[15])], (tx * T, ty * T))
                 if mask == 15 and self.free[ty * T + 8, tx * T + 8] and self.rng.random() < 0.10:
@@ -662,6 +762,81 @@ class Area:
                 self.lights.append([x, y - 6, 64, '#ffc070'])
                 placed += 1
 
+    def wfc_details(self):
+        """tiles-and-mapgen, the details pass: the open ground split into 8 px spots, laid out by wave function
+        collapse. Fence pieces chain left end -> middles -> right end (runs of at least four, never stacked);
+        flowers only beside the ruins; pebbles only on the path; tall tufts more likely beside it."""
+        if not self.cfg.get('wfc'):
+            return
+        S = 8
+        sw, sh = W // S, (H - 100) // S
+        y0 = 92
+        m = self.m
+        def rail(g):                                   # the horizontal fence tile: the most rail across its middle
+            a = np.array(m.tile(g))[..., 3] > 0
+            return a[5:11].sum() if a[:, 0].any() and a[:, -1].any() else -1
+        fence_tile = m.tile(max({g for n, c in m.layers if n == 'Fence' for g in c.values()}, key=rail))
+        gmap = _ramp_map([p[:3] for p in fence_tile.getdata() if p[3]], self.cfg['tint']) if 'tint' in self.cfg else None
+        if gmap:
+            fence_tile = _recolour(fence_tile, gmap)
+        left, right = fence_tile.crop((0, 0, 8, 16)), fence_tile.crop((8, 0, 16, 16))
+        flower = [t.crop(t.getbbox()) for t in self.details if t.getbbox() and t.crop(t.getbbox()).width <= 10][:4]
+        pebble = [im for im in _props([(ROCKS, 'Rock*_5_no_shadow')])][:2]
+        if gmap:
+            pebble = [_recolour(p, _ramp_map([q[:3] for q in p.getdata() if q[3]], self.cfg['tint'])) for p in pebble]
+        mods = [{'name': 'empty', 'w': 2.6, 'sock': 'nnnn'},
+                {'name': 'flower', 'w': 2.2, 'sock': 'nnnn'},
+                {'name': 'pebble', 'w': 0.18, 'sock': 'nnnn'},
+                {'name': 'tuft', 'w': 0.15, 'sock': 'nnnn'},
+                {'name': 'fence-l', 'w': 1.2, 'sock': ['f', 'a1', 'f', 'n']},
+                {'name': 'fence-m1', 'w': 1.2, 'sock': ['f', 'b1', 'f', 'a2']},
+                {'name': 'fence-m2', 'w': 1.2, 'sock': ['f', 'c1', 'f', 'b2']},
+                {'name': 'fence-r', 'w': 1.2, 'sock': ['f', 'n', 'f', 'c2']}]
+        fits = {('n', 'n'), ('n', 'f'), ('a1', 'a2'), ('b1', 'b2'), ('c1', 'a2'), ('c1', 'c2')}
+        ruins = np.zeros((H, W), bool)
+        for im, x, y, base, blocks, sw_ in self.props:
+            if im.height >= 30:
+                ruins[max(0, base - 12):min(H, base + 12), max(0, x - 8):min(W, x + im.width + 8)] = True
+        on_path = ~self.free & ~self.wet & ~ndimage.binary_dilation(ruins, iterations=2)
+        path_px = np.zeros((H, W), bool)
+        for j, cx in enumerate(self.path_cols):
+            path_px[max(0, j * T):min(H, j * T + T), max(0, cx * T + 6):min(W, (cx + 3) * T - 6)] = True
+        def allowed(sx, sy):
+            x0, y = sx * S, y0 + sy * S
+            cell = (slice(y, y + S), slice(x0, x0 + S))
+            if self.wet[cell].any():
+                return {0}
+            if path_px[cell].mean() > 0.5:
+                return {0, 2}
+            if not self.free[cell].all():
+                return {0, 1} if ruins[cell].any() else {0}
+            near_path = path_px[max(0, y - S):y + 2 * S, max(0, x0 - S):x0 + 2 * S].any()
+            near_ruin = ruins[max(0, y - 3 * S):y + 4 * S, max(0, x0 - 3 * S):x0 + 4 * S].any()
+            return {0, 3} | ({4, 5, 6, 7} if near_ruin else set()) | ({1} if ruins[cell].any() else set())
+        solved = WFC(sw, sh, mods, fits, allowed, self.cfg['seed']).run()
+        if solved is None:
+            print(f'regions: {self.id} WFC found no layout')
+            return
+        counts = {}
+        for (sx, sy), k in solved.items():
+            name = mods[k]['name']
+            counts[name] = counts.get(name, 0) + 1
+            x, y = sx * S, y0 + sy * S
+            if name == 'flower' and flower:
+                f = flower[(sx * 7 + sy) % len(flower)]
+                self.img.alpha_composite(f, (x + (S - f.width) // 2, y + max(0, S - f.height)))
+            elif name == 'pebble' and pebble:
+                p = pebble[(sx + sy) % len(pebble)]
+                self.img.alpha_composite(p, (x + (S - p.width) // 2, y + max(0, S - p.height)))
+            elif name == 'tuft' and flower:
+                f = flower[(sx * 3 + sy + 1) % len(flower)]
+                self.img.alpha_composite(f, (x + (S - f.width) // 2, y + max(0, S - f.height)))
+            elif name.startswith('fence'):
+                piece = left if name in ('fence-l', 'fence-m2') else right
+                self.props.append((piece, x, y + S - 16, y + S, [[x, y + S - 4, S, 4]], 0))
+        self.wfc_counts = counts
+        print(f'regions: {self.id} WFC details: ' + ', '.join(f'{v} {k}' for k, v in sorted(counts.items())))
+
     def tufts(self):
         n = self.cfg.get('tufts', 0)
         if not n:
@@ -884,6 +1059,7 @@ def build():
         a.light_banks()
         a.fires()
         a.scatter()
+        a.wfc_details()
         a.tufts()
         a.reflections()
         a.snow_stages()

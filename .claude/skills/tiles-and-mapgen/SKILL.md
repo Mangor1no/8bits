@@ -19,7 +19,9 @@ override the prompts.
 - Rule-based layouts (roads meet doors, flowers by houses): **WFC**, seeded so a seed replays.
 
 ## In the game now (2026-12-10)
-- `art/src/builders/regions.py` builds every region's ground on the dual grid from the cottage pack's 13 grass/dirt pieces (`GRASS_OF_MASK`), recoloured per region; paths step at most one tile a row, so the missing diagonal pieces are never needed. Wang tiles and WFC are not used yet.
+- `art/src/builders/regions.py` builds every region's ground on the dual grid from the cottage pack's 13 grass/dirt pieces (`GRASS_OF_MASK`), recoloured per region; paths step at most one tile a row, so the missing diagonal pieces are never needed.
+- **Wang tiles** in Mossback Hills' open grass (`regions.py` `wang_tiles`: 16 edge-matched tiles, a clover patch centred on each colour-1 edge so neighbours draw its halves; seeded coin flips per edge, 30%).
+- **WFC** lays out Concord's details (`regions.py` `WFC`, `wfc_details`): 8 px spots, fence pieces chained by sockets a1/a2, b1/b2, c1/c2 (runs of four or more, never stacked, only near the ruins), flowers beside the ruins, pebbles on the path; lowest entropy in the frontier, a restart on contradiction.
 
 ## Our choices
 - The arena floor now comes from CraftPix *Ruined Temple* (the style bar). Our own tiles must match
