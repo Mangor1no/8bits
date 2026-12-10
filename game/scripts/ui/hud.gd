@@ -100,11 +100,27 @@ func open_showcase() -> void:
 	get_tree().root.add_child(s)
 
 
+func open_travel(here := "") -> void:
+	## The lantern posts' fast travel (ui/travel.gd); the game waits behind it.
+	if get_tree().paused:
+		return
+	var t := Travel.new()
+	t.here = here
+	get_tree().paused = true
+	t.closed.connect(func(): get_tree().paused = false)
+	get_tree().root.add_child(t)
+
+
 func _input(event: InputEvent) -> void:
 	if not is_instance_valid(hero):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_C:
 		open_showcase()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
+		var here = get_parent().get("area_id")
+		open_travel(here if here != null else "")
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventScreenTouch:

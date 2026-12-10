@@ -198,6 +198,23 @@ eyes and a dark coloured outline, but has its own shape and colours, so no two r
 same layout: per boss its sheet, square `cell`, feet `anchor`, `top` (the empty rows above its head), `shadowW`, `dirs`
 (the eight, `east` round to `north-east`) and `anims` `{animation: [first row, frames, ms]}`, a block of 8 rows each.
 
+## `enemies/deaths/` (the re-process, `build.py reprocess`)
+
+`<kind>-dissolve.png` for every shadow and boss (20 frames, 40 ms; one row per direction, like the kind's own
+sheet) and `<kind>-knockdown.png` for upright shades and four-legged beasts (4 frames, 50 ms). They are listed
+in `shadows.json` / `bosses.json` as anims with a fourth entry, the sheet: `"dissolve": [0, 20, 40,
+"enemies/deaths/gloom-wolf-dissolve.png"]`.
+
+## `overworld/` (areas)
+
+`<area>.json` per area (`mae-house` from `build.py overworld`, the regions from `build.py regions`), and
+`areas.json`, the list the lantern posts travel between. An area: `size`, `ground`, `props_sheet`, `props`
+(`rect` in the sheet, `pos` top-left, `base` line for y-sorting, `blocks`, `shadow` width, optional `anim`),
+`blocks`, `spawns`, `post`, `people` (cast.json entries plus `pos` and `dir`), `foes` (`kind`, `pos`), and
+when present `water` (`map`: distance to land / 32 in red, water in alpha; `colours`: deep, mid, shallow,
+shoal, wave, foam), `lava` (`index`: ring start, row, length in R, G, B; `ramp`), `tufts`, `lights`
+(`[x, y, radius, colour]`), `dark` and `weather`.
+
 ## `props/`
 
 `training-dummy.png`: 64 × 56 frames, the foot of its post on the anchor (32, 46). Rows: idle 4,

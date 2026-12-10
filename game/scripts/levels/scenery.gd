@@ -1,0 +1,131 @@
+class_name Scenery
+extends RefCounted
+## Living scenery for the areas, each from a technique skill: tall grass (foliage-and-props), snowfall and
+## fireflies (snow-ice-trails), stepped lights (pixel-lighting), animated props.
+
+
+static func stepped_light(radius: int) -> ImageTexture:
+	## A light in 6 hard bands, falloff (1 - d/r)^0.8 (pixel-lighting): no smooth gradient.
+	var size := radius * 2
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y in size:
+		for x in size:
+			var d := Vector2(x + 0.5 - radius, y + 0.5 - radius).length()
+			var t := pow(clampf(1.0 - d / radius, 0.0, 1.0), 0.8)
+			var v := ceilf(t * 6.0) / 6.0
+			img.set_pixel(x, y, Color(1, 1, 1, v))
+	return ImageTexture.create_from_image(img)
+
+
+class Tuft extends Node2D:
+	## One tall-grass tuft (16 x 18 or so): leans away when Lio walks beside it on a spring (2.6 Hz, damping
+	## 0.22), is pressed flat (to a third) when he walks through it and stands back up over 0.7 s, rustles
+	## once when touched. Rows shift by lean * ((h-1-row)/(h-1))^1.6, rounded, so the base never moves.
+	var tex: Texture2D
+	var src := Rect2()
+	var lean := 0.0
+	var vel := 0.0
+	var side := 0
+	var press := 0.0
+	var rustle_at := -10000
+	var phase := randf() * TAU
+
+	func _physics_process(dt: float) -> void:
+		var hero := get_tree().get_first_node_in_group("hero") as Node2D
+		var target := 0.0
+		if hero:
+			var dx := global_position.x - hero.global_position.x
+			var dy := global_position.y - hero.global_position.y
+			if absf(dx) < 12 and dy > -4 and dy < 10:
+				if side == 0:
+					side = 1 if dx > 0 or (dx == 0 and phase > PI) else -1
+				target = side * 7.0 * minf(1.0, (12.0 - absf(dx)) / 6.0) * minf(1.0, (10.0 - absf(dy - 3)) / 5.0)
+				if dy > -1 and absf(dx) < 9:
+					target = clampf(target, -2.0, 2.0)
+				if absf(target) > 1.5 and Game.now() - rustle_at > 700:
+					rustle_at = Game.now()
+			else:
+				side = 0
+			if absf(dx) < 7 and dy > -10 and dy <= -1:
+				press = minf(1.0, press + dt / 0.12)
+			else:
+				press = maxf(0.0, press - dt / 0.7)
+		var w := TAU * 2.6
+		vel += (w * w * (target - lean) - 2.0 * 0.22 * w * vel) * dt
+		lean = clampf(lean + vel * dt, -8.0, 8.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		var h := int(src.size.y)
+		var e := press * press * (3.0 - 2.0 * press)
+		var nh := maxi(1, int(h * (1.0 - 0.67 * e) + 0.5))
+		var k := float(Game.now() - rustle_at) / 1000.0
+		var shake := 1.3 * sin(k * 55.0 + phase) * (1.0 - k / 0.35) if k < 0.35 else 0.0
+		var L := lean + shake
+		var shade := Color(0.78, 0.8, 0.86) if press > 0.6 else Color(0.88, 0.9, 0.93) if press > 0.3 else Color.WHITE
+		for r in nh:
+			var sr := int(r * (h - 1) / float(maxi(1, nh - 1)) + 0.5) if nh > 1 else h - 1
+			var s := int(floor(L * pow((nh - 1 - r) / float(maxi(1, nh - 1)), 1.6) + 0.5)) if absf(L) >= 0.5 else 0
+			draw_texture_rect_region(tex, Rect2(-src.size.x / 2 + s, -nh + r, src.size.x, 1),
+				Rect2(src.position.x, src.position.y + sr, src.size.x, 1), shade)
+
+
+class AnimProp extends Sprite2D:
+	## A prop that plays a strip of frames (the campfires), from its own sheet.
+	var frames := 1
+	var ms := 110
+
+	func _process(_dt: float) -> void:
+		var w := texture.get_width() / frames
+		region_rect = Rect2(((Game.now() / ms) % frames) * w, 0, w, texture.get_height())
+
+
+class Weather extends Node2D:
+	## "snow": three layers of flakes (24, 34, 48 px/s), each landing on its own row and resting 0.55 s;
+	## "fireflies": a few warm points drifting and blinking. Drawn over the world in screen space.
+	var kind := "snow"
+	var flakes := []
+
+	func _ready() -> void:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7
+		if kind == "snow":
+			for layer in [[70, 24.0, Color8(0xCD, 0xD6, 0xE8), 1], [50, 34.0, Color8(0xF0, 0xF4, 0xFC), 1], [20, 48.0, Color.WHITE, 2]]:
+				for i in layer[0]:
+					flakes.append({"x": rng.randf() * 360.0, "y": rng.randf() * 640.0, "speed": layer[1] * rng.randf_range(0.85, 1.15),
+						"land": rng.randf_range(80, 640), "sway": rng.randf_range(1.5, 4.0), "hz": rng.randf_range(0.3, 0.7),
+						"c": layer[2], "s": layer[3], "rest": -1.0, "ph": rng.randf() * TAU})
+		else:
+			for i in 26:
+				flakes.append({"x": rng.randf() * 360.0, "y": rng.randf() * 640.0, "vx": rng.randf_range(-6, 6),
+					"vy": rng.randf_range(-4, 4), "ph": rng.randf() * TAU})
+
+	func _process(dt: float) -> void:
+		var t := Game.now() / 1000.0
+		for f in flakes:
+			if kind == "snow":
+				if f["rest"] >= 0.0:
+					f["rest"] += dt
+					if f["rest"] > 0.55:
+						f["rest"] = -1.0
+						f["y"] = -4.0
+						f["x"] = fposmod(f["x"] + 37.0, 360.0)
+				else:
+					f["y"] += f["speed"] * dt
+					f["x"] = fposmod(f["x"] + 4.0 * dt, 360.0)
+					if f["y"] >= f["land"]:
+						f["rest"] = 0.0
+			else:
+				f["x"] = fposmod(f["x"] + (f["vx"] + 3.0 * sin(t + f["ph"])) * dt, 360.0)
+				f["y"] = fposmod(f["y"] + (f["vy"] + 3.0 * cos(t * 0.7 + f["ph"])) * dt, 640.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := Game.now() / 1000.0
+		for f in flakes:
+			if kind == "snow":
+				var x: float = round(f["x"] + f["sway"] * sin(TAU * f["hz"] * t + f["ph"]))
+				draw_rect(Rect2(x, round(f["y"]), f["s"], f["s"]), f["c"])
+			elif sin(t * 2.0 + f["ph"]) > 0.2:
+				var c := Color8(0xFF, 0xE8, 0x7A) if sin(t * 6.0 + f["ph"]) > 0.0 else Color8(0xC8, 0xF0, 0x7A)
+				draw_rect(Rect2(round(f["x"]), round(f["y"]), 1, 1), c)

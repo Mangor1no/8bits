@@ -10,6 +10,9 @@ https://www.spritecook.ai/blog/2d-shadowcasting-torchlight-fog-of-war and
 https://www.spritecook.ai/blog/pixel-art-normal-maps-from-outline. Follow `pixel-perfect`. These
 notes override the prompts.
 
+## In the game now (2026-12-10)
+- The Ember Mines are dark: a `CanvasModulate` in violet dusk, lit by `PointLight2D`s with 6-band stepped textures (`Scenery.stepped_light`) at the campfires, along the lava and on Lio's lantern. Day/night tables and shadowcasting are not built yet.
+
 ## Our choices
 - "Light is the story": stages start dark and brighten, shadows are violet-black, and the warmest
   pixels are kept for light. Night ambient should lean violet.

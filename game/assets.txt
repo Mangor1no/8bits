@@ -3,6 +3,7 @@
 # Add a line when the game starts loading something new.
 hero/full/*.png
 enemies/*.png
+enemies/deaths/*.png
 enemies/shadows.json
 enemies/bosses.json
 companions/*.png

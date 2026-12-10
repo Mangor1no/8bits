@@ -8,6 +8,9 @@ description: Keeping Lio (or any actor) visible when he walks behind trees, wall
 **Spec:** the copy prompt in https://www.spritecook.ai/blog/2d-see-through-fade-dither-cutout-silhouette.
 Follow `pixel-perfect`. These notes override the prompt.
 
+## In the game now (2026-12-10)
+- Every prop 40 px or taller gets `game/shaders/seethrough.gdshader` (the dither hole, Bayer indexed by world pixels, eased over 0.2 s); `overworld.gd` switches it on when Lio's feet are behind the prop's base and inside its width.
+
 ## Our choices
 - The article tunes for a 20 × 36 character. Ours is 24 × 32, so scale radii by about 0.9.
 - Trees and roofs: the **dither hole** (no new colours). Fade and fade circle add thousands of

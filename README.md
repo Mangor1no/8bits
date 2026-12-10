@@ -12,7 +12,8 @@ play/        the game's web build (gh-pages serves it at /play/)
 index.html   a preview page: the hero's animations and all 27 Light Arts, played from the sprites
 ```
 
-- **The game:** `scripts/play` builds it if needed and opens it in the browser.
+- **The game:** `scripts/play` builds it if needed and opens it in the browser. `scripts/art <parts>` runs
+  the art build in Docker (with numpy and scipy) for the parts the Mac's Python can't.
   [`game/README.md`](game/README.md) has the rest: `scripts/godot test` plays the slice headless,
   `scripts/godot shots` renders screenshots, `scripts/godot web` rebuilds `play/`.
 - **Design docs:** start with the [project overview](docs/overview.md); everything else is listed in

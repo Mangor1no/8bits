@@ -75,7 +75,7 @@ func tex(path: String) -> Texture2D:
 	return load(SPRITES + path)
 
 
-func go(level: String, spawn: String) -> void:
+func go(level: String, spawn: String, area := "") -> void:
 	## Cover (iris closing on the hero), swap the level while black, uncover. Ticks follow the
 	## screen-transitions article: 33 cover, 9 black, 33 uncover, 9 wait; the game is paused throughout.
 	if _busy:
@@ -91,6 +91,8 @@ func go(level: String, spawn: String) -> void:
 	await get_tree().process_frame
 	var node: Node = load("res://scripts/levels/%s.gd" % level).new()
 	node.spawn_name = spawn
+	if area != "":
+		node.set("area_id", area)
 	main.add_child(node)
 	await get_tree().process_frame
 	await _iris(1.0, 0.0)

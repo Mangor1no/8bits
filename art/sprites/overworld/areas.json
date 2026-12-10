@@ -1,0 +1,32 @@
+[
+ {
+  "id": "mae-house",
+  "name": "Mae's Cottage",
+  "region": "wickhaven"
+ },
+ {
+  "id": "mossback",
+  "name": "Mossback Hills",
+  "region": "mossback"
+ },
+ {
+  "id": "saltmere",
+  "name": "The Fogbound Road",
+  "region": "saltmere"
+ },
+ {
+  "id": "frostpeak",
+  "name": "The Frozen Pass",
+  "region": "frostpeak"
+ },
+ {
+  "id": "embermines",
+  "name": "The Ember Mines",
+  "region": "embermines"
+ },
+ {
+  "id": "sylvanreach",
+  "name": "Thornwall",
+  "region": "sylvanreach"
+ }
+]

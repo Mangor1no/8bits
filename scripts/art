@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Run the art build (art/src/build.py) in Docker, with numpy and scipy available.
+#   scripts/art                    every part
+#   scripts/art reprocess mobs     only some parts (see art/src/build.py)
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+IMAGE=kotl-art:1
+docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -t "$IMAGE" "$ROOT/docker/art"
+exec docker run --rm -v "$ROOT":/work "$IMAGE" "$@"

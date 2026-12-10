@@ -1,11 +1,18 @@
 class_name Foe
 extends Actor
 ## A shadow from art/sprites/enemies/shadows.json: chases the hero, winds up and strikes, reels when hit,
-## and plays its death (it falls and comes apart into smoke) before it goes.
+## and dies in the style the art re-process baked for it (enemy-deaths skill): upright shades and beasts
+## are knocked down and blink out, everything else dissolves from the hit point in an ember edge.
 
+const DEFAULT := {"hp": 40, "speed": 40.0, "damage": 8, "reach": 20.0, "cooldown": 1200}
 const STATS := {
 	"gloom-wolf": {"hp": 40, "speed": 46.0, "damage": 8, "reach": 20.0, "cooldown": 1100},
+	"frost-wolf": {"hp": 44, "speed": 46.0, "damage": 9, "reach": 20.0, "cooldown": 1100},
 	"hollow-knight": {"hp": 60, "speed": 32.0, "damage": 12, "reach": 22.0, "cooldown": 1400},
+	"rot-stag": {"hp": 70, "speed": 30.0, "damage": 12, "reach": 24.0, "cooldown": 1500},
+	"rot-treant": {"hp": 80, "speed": 22.0, "damage": 14, "reach": 24.0, "cooldown": 1600},
+	"murk-slime": {"hp": 30, "speed": 24.0}, "cinder-slime": {"hp": 30, "speed": 24.0}, "ink-slime": {"hp": 30, "speed": 24.0},
+	"shadow-crow": {"hp": 24, "speed": 54.0}, "ice-bat": {"hp": 24, "speed": 54.0}, "ink-moth": {"hp": 22, "speed": 50.0},
 }
 
 var kind := "gloom-wolf"
@@ -14,16 +21,32 @@ var stats: Dictionary
 var next_attack := 0
 var striking := false
 var struck := false
+var base_sheet: Texture2D
+var death_anim := "death"
+var rest_anim := "idle"
+## Roaming (the overworld): 0 = always hunts the hero (the arena). Otherwise it idles and wanders near home,
+## hunts once he comes within `aggro` px, and goes home past `leash` px.
+var aggro := 0.0
+var leash := 170.0
+var home := Vector2.ZERO
+var wander_to := Vector2.ZERO
+var next_wander := 0
 
 
 func _ready() -> void:
 	add_to_group("foe")
 	info = Game.data("enemies/shadows.json")[kind]
-	stats = STATS.get(kind, STATS["gloom-wolf"])
+	stats = DEFAULT.duplicate()
+	stats.merge(STATS.get(kind, {}), true)
+	rest_anim = "idle" if info["anims"].has("idle") else "fly"
+	home = position
+	wander_to = position
 	max_hp = stats["hp"]
 	hp = max_hp
 	var cell := int(info["cell"])
-	make_sprite(Game.tex(info["sheet"]), Vector2i(cell, cell), Vector2i(int(info["anchor"][0]), int(info["anchor"][1])), Vector2i(17, 5))
+	base_sheet = Game.tex(info["sheet"])
+	make_sprite(base_sheet, Vector2i(cell, cell), Vector2i(int(info["anchor"][0]), int(info["anchor"][1])), Vector2i(17, 5))
+	death_anim = "knockdown" if info["anims"].has("knockdown") else "dissolve" if info["anims"].has("dissolve") else "death"
 	var shape := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
 	r.size = Vector2(12, 6)
@@ -32,11 +55,14 @@ func _ready() -> void:
 	add_child(shape)
 	dir = 2
 	next_attack = Game.now() + 800
-	play("idle")
+	play(rest_anim)
 
 
 func _move_anim() -> String:
-	return "run" if info["anims"].has("run") else "walk"
+	for a in ["run", "walk", "fly"]:
+		if info["anims"].has(a):
+			return a
+	return rest_anim
 
 
 func _physics_process(_dt: float) -> void:
@@ -46,16 +72,25 @@ func _physics_process(_dt: float) -> void:
 	var t := Game.now()
 	var a: Array = info["anims"][anim]
 	if dead:
-		if anim_time() > int(a[1]) * int(a[2]) + 200:
+		var length := int(a[1]) * int(a[2])
+		var gone_at := 1040 if anim == "knockdown" else length + 120
+		if anim_time() > gone_at:
 			died.emit()
 			queue_free()
+			return
 		_frame(a, false)
+		# knocked down: lie still, then blink out (4 ticks off, 4 on, from 0.6 s)
+		sprite.visible = not (anim == "knockdown" and anim_time() > 600 and (anim_time() / 67) % 2 == 0)
 		return
 	var hero := get_tree().get_first_node_in_group("hero") as Hero
 	if anim == "hurt" and t >= stun_until:
-		play("idle")
-	if anim == "hurt" or hero == null or hero.dead:
+		play(rest_anim)
+	var hunting := hero != null and not hero.dead and (aggro <= 0.0 or
+		(hero.global_position.distance_to(global_position) < aggro and home.distance_to(global_position) < leash))
+	if anim == "hurt":
 		velocity = Vector2.ZERO
+	elif hero == null or hero.dead or (not hunting and not striking):
+		_roam(t)
 	elif striking:
 		velocity = Vector2.ZERO
 		var hit_at := int(a[1]) / 2
@@ -67,7 +102,7 @@ func _physics_process(_dt: float) -> void:
 		if anim_time() >= int(a[1]) * int(a[2]):
 			striking = false
 			next_attack = t + int(stats["cooldown"])
-			play("idle")
+			play(rest_anim)
 	else:
 		var to := hero.global_position - global_position
 		dir = dir8(to)
@@ -82,12 +117,35 @@ func _physics_process(_dt: float) -> void:
 			play(_move_anim())
 		else:
 			velocity = Vector2.ZERO
-			play("idle")
+			play(rest_anim)
 	move_and_slide()
-	_frame(info["anims"][anim], anim == "idle" or anim == _move_anim())
+	_frame(info["anims"][anim], anim == rest_anim or anim == _move_anim())
+
+
+func _roam(t: int) -> void:
+	## Idle a while, then amble to a nearby spot; head home if he led it too far.
+	if home.distance_to(global_position) > leash * 0.8:
+		wander_to = home
+	elif t >= next_wander:
+		wander_to = home + Vector2(randf_range(-40, 40), randf_range(-30, 30))
+		next_wander = t + randi_range(2200, 4200)
+	var to := wander_to - global_position
+	if to.length() > 3:
+		dir = dir8(to)
+		velocity = to.normalized() * float(stats["speed"]) * 0.45
+		play(_move_anim())
+	else:
+		velocity = Vector2.ZERO
+		play(rest_anim)
 
 
 func _frame(a: Array, loop: bool) -> void:
+	## An animation may live on its own sheet (the baked deaths): a 4th entry, the sheet's path.
+	var tex: Texture2D = Game.tex(a[3]) if a.size() > 3 else base_sheet
+	if sprite.texture != tex:
+		sprite.texture = tex
+		sprite.hframes = tex.get_width() / int(info["cell"])
+		sprite.vframes = tex.get_height() / int(info["cell"])
 	var f := anim_time() / int(a[2])
 	f = f % int(a[1]) if loop else mini(f, int(a[1]) - 1)
 	set_frame(int(a[0]) + dir, f)
@@ -101,6 +159,6 @@ func on_hit() -> void:
 
 func on_death() -> void:
 	anim = ""
-	play("death")
+	play(death_anim)
 	if shadow:
 		shadow.visible = false

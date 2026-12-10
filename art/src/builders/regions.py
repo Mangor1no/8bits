@@ -1,0 +1,539 @@
+"""A first area for every region, built from the CraftPix packs with the technique skills (.claude/skills).
+
+  sprites/overworld/<id>-ground.png   flat ground: the cottage pack's grass/dirt autotile pieces (a dual grid,
+                                      tiles-and-mapgen) recoloured to the region's ramps, a winding path, baked
+                                      ice, lava banks lit in 3 hard bands (color-cycling)
+  sprites/overworld/<id>-props.png    standing things from the packs' shadow-less sets, packed
+  sprites/overworld/<id>-water.png    distance from land, 8 bits (d / 32), on water pixels only: the game's
+                                      water shader draws depth bands, waves and foam from it (pixel-water)
+  sprites/overworld/<id>-lava.png     the lava index map: R ring start, G ramp row, B ring length (color-cycling)
+  sprites/overworld/<id>-lava-ramp.png  the lava rings, one per row
+  sprites/overworld/<id>.json         size, props (atlas rect, position, base line, blocking feet, shadow width),
+                                      blocks, spawns, the lantern post, townsfolk (from npc/cast.json), roaming
+                                      foes (the region's shadows), tall-grass tufts, lights, weather
+  sprites/overworld/areas.json        every area the lantern posts travel between
+
+Needs numpy and scipy (scripts/art regions) and the CraftPix packs in art/vendor/craftpix.
+"""
+import glob
+import json
+import math
+import os
+import random
+
+import numpy as np
+from PIL import Image, ImageFilter
+from scipy import ndimage
+
+from builders.common import ROOT, out
+from builders.overworld_assets import DIRT, GRASS_OF_MASK, VENDOR, DETAILS
+from lib.tmx import Map
+
+W, H, T = 432, 656, 16
+COLS, ROWS = W // T, H // T
+P = lambda *p: os.path.join(VENDOR, *p)
+TREES = P('trees', 'PNG', 'Assets_separately', 'Trees')
+BUSHES = P('bushes', 'PNG', 'Assets')
+CRYSTALS = P('crystals', 'PNG', 'Assets')
+RUINS = P('ruins', 'PNG', 'Assets')
+FOREST = P('forest-objects', 'PNG', 'Assets_no_shadow')
+ROCKS = P('rocks-and-stones', 'PNG', 'Objects_separately')
+SEABED = P('seabed-objects', 'PNG', 'Objects_separately')
+CAVE = P('cave-objects', 'PNG', 'Objects_separately')
+LAMP = P('fields-tileset', '2 Objects', '7 Decor', 'Lamp1.png')
+CAMPFIRE = P('fields-tileset', '3 Animated Objects', '2 Campfire', '2.png')      # 6 burning frames, 32 x 32
+
+REGIONS = {
+    'mossback': {
+        'name': 'Mossback Hills', 'seed': 4, 'path_x': 13,
+        'grass': ['#34452a', '#475c2e', '#5e7335', '#7a8a40', '#98a04e', '#bab768'],
+        'dirt': ['#5a4232', '#6e523c', '#846548', '#9a7a58', '#b39270'],
+        'water': {'kind': 'pond', 'at': (118, 300), 'r': (70, 44),
+                  'colours': ['#1d3a44', '#2e6468', '#3f8484', '#5d9fa6', '#8fc8c0', '#d8f0e4']},
+        'border': [(TREES, 'Autumn_tree*'), (TREES, 'Moss_tree*'), (TREES, 'Fruit_tree*')],
+        'big': [(TREES, 'Autumn_tree2'), (TREES, 'Moss_tree3'), (ROCKS, 'Rock1_1_no_shadow'), (ROCKS, 'Rock2_1_no_shadow')],
+        'small': [(BUSHES, 'Autumn_bush*'), (BUSHES, 'Fern*'), (BUSHES, 'Bush_orange_flowers*'), (FOREST, 'Chanterelles*'),
+                  (ROCKS, 'Rock1_[345]_no_shadow')],
+        'tufts': 70, 'foes': ['thorn-boar', 'dusk-hare', 'bramble-snake', 'thorn-boar'], 'people': 'mossback',
+    },
+    'saltmere': {
+        'name': 'The Fogbound Road', 'seed': 7, 'path_x': 8,
+        'grass': ['#a88a58', '#bd9e68', '#cfb27a', '#ddc28c', '#e9d4a4', '#f4e6c4'],
+        'dirt': ['#8a7660', '#9c8870', '#ae9a80', '#c0ac92'],
+        'water': {'kind': 'sea', 'coast': 0.62,
+                  'colours': ['#1c4a80', '#226296', '#348cb0', '#60bec4', '#96d6da', '#ecf6f4']},
+        'border': [(TREES, 'Palm_tree1_*'), (TREES, 'Palm_tree2_*')],
+        'big': [(ROCKS, 'Rock3_1_no_shadow'), (ROCKS, 'Rock4_1_no_shadow'), (RUINS, 'Sand_ruins[12]')],
+        'small': [(SEABED, '*shell*shadow1'), (SEABED, '*coral*shadow3'), (BUSHES, 'Bush_simple1_*'),
+                  (ROCKS, 'Rock3_[345]_no_shadow'), (RUINS, 'Sand_ruins[45]')],
+        'shore': [(SEABED, '*coral*shadow2'), (SEABED, 'Anchor_shadow1'), (SEABED, '*shell*shadow2')],
+        'foes': ['fog-crab', 'drowned-lantern', 'fog-crab', 'net-wraith'], 'people': 'saltmere',
+    },
+    'frostpeak': {
+        'name': 'The Frozen Pass', 'seed': 10, 'path_x': 12,
+        'grass': ['#7e90b8', '#9cb0d4', '#bccce6', '#d8e2f2', '#eef3fb', '#f8faff'],
+        'dirt': ['#6a7088', '#7e869e', '#949cb4', '#aab2c8'],
+        'ice': {'at': (310, 250), 'r': (74, 46)},
+        'border': [(TREES, 'Snow_tree*'), (TREES, 'Snow_christmass_tree*')],
+        'big': [(RUINS, 'Snow_ruins[12]'), (CRYSTALS, 'Blue_crystal1'), (CRYSTALS, 'White_crystal1')],
+        'small': [(BUSHES, 'Snow_bush*'), (CRYSTALS, 'Blue_crystal[34]'), (CRYSTALS, 'White_crystal[34]'), (RUINS, 'Snow_ruins[45]')],
+        'weather': 'snow', 'foes': ['frost-wolf', 'snow-shade', 'ice-bat', 'frost-wolf'], 'people': 'frostpeak',
+    },
+    'embermines': {
+        'name': 'The Ember Mines', 'seed': 13, 'path_x': 12,
+        'grass': ['#2a2430', '#362e3c', '#443a48', '#544858', '#665868', '#7a6a7a'],
+        'dirt': ['#3c2a2c', '#4c3434', '#5c403c', '#6e4c44'],
+        'lava': {'y': 0.40, 'amp': 30, 'half': 13},
+        'border': [(TREES, 'Burned_tree*'), (CRYSTALS, 'Dark_red_ crystal[12]'), (CRYSTALS, 'Black_crystal[12]')],
+        'big': [(CRYSTALS, 'Red_crystal1'), (CRYSTALS, 'Red_crystal2'), (ROCKS, 'Rock2_1_no_shadow')],
+        'small': [(CRYSTALS, 'Red_crystal[34]'), (CRYSTALS, 'Dark_red_ crystal[34]'), (CRYSTALS, 'Yellow_crystal[34]'),
+                  (ROCKS, 'Rock2_[345]_no_shadow'), (BUSHES, 'Burned_tree*')],
+        'fires': 4, 'dark': '#3a2e48', 'foes': ['slag-imp', 'cinder-slime', 'mine-shade', 'sand-scorpion'], 'people': 'embermines',
+    },
+    'sylvanreach': {
+        'name': 'Thornwall', 'seed': 19, 'path_x': 13,
+        'grass': ['#1c3632', '#26463c', '#305846', '#3e6c50', '#52825e', '#6c9a70'],
+        'dirt': ['#3c3240', '#4c4048', '#5c5054', '#6e6262'],
+        'border': [(FOREST, 'Willow*'), (FOREST, 'Curved_tree*'), (TREES, 'Tree[123]'), (FOREST, 'Mega_tree1')],
+        'big': [(FOREST, 'Luminous_tree*'), (FOREST, 'Light_balls_tree*'), (RUINS, 'Blue-gray_ruins[12]'), (FOREST, 'Tree_idol_deer')],
+        'small': [(FOREST, 'Beige_green_mushroom[23]'), (FOREST, 'White-red_mushroom[23]'), (BUSHES, 'Fern*'),
+                  (BUSHES, 'Bush_blue_flowers*'), (RUINS, 'Blue-gray_ruins[45]')],
+        'tufts': 90, 'weather': 'fireflies', 'foes': ['rot-treant', 'rot-stag', 'shadow-crow', 'ink-moth'], 'people': 'sylvanreach',
+    },
+}
+
+
+def _hex(c):
+    c = c.lstrip('#')
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _lum(c):
+    return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+
+def _ramp_map(colours, ramp):
+    cols = sorted(set(colours), key=_lum)
+    ramp = [_hex(r) for r in ramp]
+    return {c: ramp[min(len(ramp) - 1, int(i * len(ramp) / len(cols)))] for i, c in enumerate(cols)}
+
+
+def _recolour(im, mapping):
+    px = im.load()
+    out_im = im.copy()
+    o = out_im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a and (r, g, b) in mapping:
+                o[x, y] = (*mapping[(r, g, b)], a)
+    return out_im
+
+
+def _props(specs):
+    found = []
+    for folder, pat in specs:
+        for f in sorted(glob.glob(os.path.join(folder, pat + '.png'))):
+            im = Image.open(f).convert('RGBA')
+            bb = im.getbbox()
+            if bb:
+                found.append(im.crop(bb))
+    return found
+
+
+def _foot(im):
+    """Blocking feet: the bottom rows, 60% as wide as the pixels there, centred on them."""
+    a = np.array(im.getchannel('A')) > 0
+    band = max(4, min(8, im.height // 6))
+    rows = a[-band:]
+    xs = np.nonzero(rows.any(axis=0))[0]
+    if len(xs) == 0:
+        return None
+    mid = (xs.min() + xs.max() + 1) / 2
+    w = max(4, round((xs.max() + 1 - xs.min()) * 0.6))
+    return [round(mid - w / 2), im.height - band, w, band]
+
+
+class Area:
+    def __init__(self, rid, cfg, m):
+        self.id, self.cfg, self.m = rid, cfg, m
+        self.rng = random.Random(cfg['seed'])
+        self.grass = {(i, j): True for i in range(COLS + 1) for j in range(ROWS + 1)}
+        self.free = np.ones((H, W), bool)            # where things may still go
+        self.wet = np.zeros((H, W), bool)            # water or lava: not walkable
+        self.props, self.blocks, self.lights = [], [], []
+        self.anims = {}                              # prop index -> its animation (campfires)
+        self.data = {'id': rid, 'name': cfg['name'], 'size': [W, H], 'tile': T}
+
+    # ------------------------------------------------------------------ ground
+    def path(self):
+        cx = self.cfg['path_x']
+        self.path_cols = []
+        for j in range(ROWS + 1):
+            want = self.cfg['path_x'] + round(2.4 * math.sin(j / 4.3 + self.cfg['seed']))
+            cx += (want > cx) - (want < cx)
+            self.path_cols.append(cx)
+            for i in range(cx, cx + 3):
+                self.grass[(i, j)] = False
+        for j, cx in enumerate(self.path_cols):      # keep things off the path (and a step either side)
+            y0, y1 = max(0, j * T - 8), min(H, j * T + T + 8)
+            self.free[y0:y1, max(0, cx * T - 18):min(W, (cx + 3) * T + 18)] = False
+
+    def path_x(self, y):
+        j = min(len(self.path_cols) - 1, max(0, int(y // T)))
+        return (self.path_cols[j] + 1.5) * T
+
+    def ground(self):
+        m = self.m
+        pieces = {g: m.tile(g) for g in GRASS_OF_MASK.values()}
+        gcols = [p[:3] for im in pieces.values() for p in im.getdata() if p[3]]
+        dirt = m.tile(DIRT)
+        dcols = [p[:3] for p in dirt.getdata() if p[3]]
+        gmap, dmap = _ramp_map(gcols, self.cfg['grass']), _ramp_map(dcols, self.cfg['dirt'])
+        pieces = {g: _recolour(im, gmap) for g, im in pieces.items()}
+        dirt = _recolour(dirt, dmap)
+        details = [_recolour(m.tile(g), gmap) for name, cells in m.layers if name in DETAILS for g in set(cells.values())]
+        self.details = details
+        img = Image.new('RGBA', (W, H))
+        for ty in range(ROWS):
+            for tx in range(COLS):
+                q = ((1, (tx, ty)), (2, (tx + 1, ty)), (4, (tx, ty + 1)), (8, (tx + 1, ty + 1)))
+                mask = sum(b for b, c in q if self.grass[c])
+                img.alpha_composite(dirt, (tx * T, ty * T))
+                if mask:
+                    img.alpha_composite(pieces[GRASS_OF_MASK.get(mask, GRASS_OF_MASK[15])], (tx * T, ty * T))
+                if mask == 15 and self.free[ty * T + 8, tx * T + 8] and self.rng.random() < 0.10:
+                    img.alpha_composite(self.rng.choice(details), (tx * T, ty * T))
+        self.img = img
+
+    # ------------------------------------------------------------------ water, ice, lava
+    def _blob(self, cx, cy, rx, ry):
+        yy, xx = np.mgrid[0:H, 0:W]
+        ang = np.arctan2(yy - cy, xx - cx)
+        wob = 1 + 0.12 * np.sin(3 * ang + self.cfg['seed']) + 0.07 * np.sin(5 * ang + 1.3)
+        return ((xx - cx) / (rx * wob)) ** 2 + ((yy - cy) / (ry * wob)) ** 2 <= 1
+
+    def _set_dirt_under(self, mask):
+        for (i, j) in list(self.grass):
+            x, y = min(W - 1, i * T), min(H - 1, j * T)
+            if mask[max(0, y - 2):y + 3, max(0, x - 2):x + 3].any():
+                self.grass[(i, j)] = False
+
+    def water(self):
+        w = self.cfg.get('water')
+        if not w:
+            return
+        if w['kind'] == 'pond':
+            mask = self._blob(*w['at'], *w['r'])
+        else:
+            yy, xx = np.mgrid[0:H, 0:W]
+            coast = W * w['coast'] + 18 * np.sin(yy / 57.0) + 9 * np.sin(yy / 23.0 + 1)
+            mask = xx > coast
+        self.wet |= mask
+        self.free &= ~ndimage.binary_dilation(mask, iterations=10)
+        self._set_dirt_under(mask)
+        d = ndimage.distance_transform_edt(mask)
+        noise = np.array(Image.fromarray((np.random.RandomState(self.cfg['seed']).rand(H, W) * 255).astype(np.uint8))
+                         .filter(ImageFilter.GaussianBlur(8)), float)
+        noise = (noise - noise.mean()) / max(1e-6, noise.std()) * 2.0
+        v = np.clip((d + noise) / 32.0, 1 / 255, 1.0)
+        arr = np.zeros((H, W, 4), np.uint8)
+        arr[..., 0] = (v * 255).astype(np.uint8)
+        arr[..., 3] = np.where(mask, 255, 0)
+        Image.fromarray(arr, 'RGBA').save(out('sprites', 'overworld', f'{self.id}-water.png'))
+        self.data['water'] = {'map': f'overworld/{self.id}-water.png', 'kind': w['kind'], 'colours': w['colours']}
+
+    def ice(self):
+        c = self.cfg.get('ice')
+        if not c:
+            return
+        mask = self._blob(*c['at'], *c['r'])
+        self._set_dirt_under(mask)
+        self.ice_mask = mask
+        self.free &= ~ndimage.binary_dilation(mask, iterations=6)
+
+    def paint_ice(self):
+        if not hasattr(self, 'ice_mask'):
+            return
+        tones = [_hex(t) for t in ('#426280', '#6890ac', '#92bace', '#bedce9', '#eaf6fb')]
+        mask = self.ice_mask
+        d = ndimage.distance_transform_edt(mask)
+        rng = np.random.RandomState(3)
+        noise = ndimage.uniform_filter(rng.rand(H, W), 5)
+        px = self.img.load()
+        ys, xs = np.nonzero(mask)
+        for y, x in zip(ys, xs):
+            dd = d[y, x] + 1.2 * (noise[y, x] - 0.5) * 4
+            t = 4 if dd < 2 else 3 if dd < 6 else 2 if dd < 14 else 1
+            if dd > 3 and ((x - 1.4 * y) % 46 < 1.5 or (x - 1.4 * y + 5) % 46 < 0.8):
+                t = 4                                 # glare streaks
+            px[int(x), int(y)] = (*tones[t], 255)
+        cy, cx = np.mean(ys), np.mean(xs)               # five cracks, random walks out from the middle
+        for k in range(5):
+            x, y, a = cx + rng.randint(-20, 20), cy + rng.randint(-10, 10), rng.rand() * 6.28
+            for _ in range(rng.randint(12, 25)):
+                x, y, a = x + math.cos(a), y + 0.5 * math.sin(a), a + rng.uniform(-0.6, 0.6)
+                if 0 <= int(y) < H and 0 <= int(x) < W and mask[int(y), int(x)]:
+                    px[int(x), int(y)] = (*tones[0], 255)
+
+    def lava(self):
+        c = self.cfg.get('lava')
+        if not c:
+            return
+        yy, xx = np.mgrid[0:H, 0:W]
+        mid = H * c['y'] + c['amp'] * np.sin(xx / 61.0 + 0.7) + 8 * np.sin(xx / 23.0)
+        half = c['half'] + 3 * np.sin(xx / 17.0)
+        mask = np.abs(yy - mid) < half
+        bx = self.path_x(H * c['y'])
+        mask &= ~(np.abs(xx - bx) < 22)               # a rock bridge where the path crosses
+        self.wet |= mask
+        self.free &= ~ndimage.binary_dilation(mask, iterations=10)
+        self._set_dirt_under(mask)
+        self.lava_mask = mask
+        d = ndimage.distance_transform_edt(mask)
+        rng = np.random.RandomState(5)
+        jitter = ndimage.uniform_filter(rng.rand(H, W), 7)
+        row = np.where(d < 3, 0, np.where(d < 7, 1, 2))
+        start = ((xx // 3) + (jitter * 24).astype(int) + row * 5) % 12
+        arr = np.zeros((H, W, 4), np.uint8)
+        arr[..., 0], arr[..., 1], arr[..., 2] = start, row, 12
+        arr[..., 3] = np.where(mask, 255, 0)
+        Image.fromarray(arr, 'RGBA').save(out('sprites', 'overworld', f'{self.id}-lava.png'))
+        rings = [['#622826'] * 4 + ['#b0281c'] * 5 + ['#de481e'] * 2 + ['#622826'],
+                 ['#b0281c'] * 3 + ['#de481e'] * 4 + ['#f67422'] * 3 + ['#fc922c'] * 2,
+                 ['#f67422'] * 3 + ['#fc922c'] * 4 + ['#ffb238'] * 3 + ['#ffde60', '#fff0a0']]
+        ramp = Image.new('RGBA', (12, 3))
+        for r, ring in enumerate(rings):
+            for i, col in enumerate(ring):
+                ramp.putpixel((i, r), (*_hex(col), 255))
+        ramp.save(out('sprites', 'overworld', f'{self.id}-lava-ramp.png'))
+        self.data['lava'] = {'index': f'overworld/{self.id}-lava.png', 'ramp': f'overworld/{self.id}-lava-ramp.png',
+                             'steps_per_s': 12}
+        for x in range(20, W, 70):                     # the river glows
+            ys = np.nonzero(mask[:, x])[0]
+            if len(ys):
+                self.lights.append([x, int(ys.mean()), 70, '#ff8a3d'])
+
+    def light_banks(self):
+        """Rock beside the lava moves toward red-brown in 3 hard bands (85%, 60%, 35%)."""
+        if not hasattr(self, 'lava_mask'):
+            return
+        d = ndimage.distance_transform_edt(~self.lava_mask)
+        px = self.img.load()
+        warm = (0x8a, 0x3a, 0x1e)
+        for amt, lo, hi in ((0.85, 0, 3), (0.6, 3, 6), (0.35, 6, 10)):
+            ys, xs = np.nonzero((d > lo) & (d <= hi))
+            for y, x in zip(ys, xs):
+                r, g, b, a = px[int(x), int(y)]
+                px[int(x), int(y)] = (round(r + (warm[0] - r) * amt * 0.5), round(g + (warm[1] - g) * amt * 0.5),
+                                      round(b + (warm[2] - b) * amt * 0.5), a)
+
+    def blocks_from(self, mask):
+        """Not-walkable pixels as rects: 8 px cells more than half covered, merged along each row."""
+        cell = 8
+        for cy in range(0, H, cell):
+            run = None
+            for cx in range(0, W + cell, cell):
+                hit = cx < W and mask[cy:cy + cell, cx:cx + cell].mean() > 0.5
+                if hit and run is None:
+                    run = cx
+                elif not hit and run is not None:
+                    self.blocks.append([run, cy, cx - run, cell])
+                    run = None
+
+    # ------------------------------------------------------------------ props
+    def place(self, im, bx, by, gap=6, block=True, shadow=True):
+        x, y = round(bx - im.width / 2), round(by - im.height)
+        x = max(-im.width // 3, min(W - 2 * im.width // 3, x))
+        fx0, fx1 = max(0, x + im.width // 4), min(W, x + 3 * im.width // 4)
+        fy0, fy1 = max(0, by - 10), min(H, by + 2)
+        if fx1 <= fx0 or fy1 <= fy0 or not self.free[fy0:fy1, fx0:fx1].all():
+            return False
+        self.free[max(0, by - 14 - gap):min(H, by + gap), max(0, x - gap):min(W, x + im.width + gap)] = False
+        f = _foot(im) if block else None
+        blocks = [[x + f[0], y + f[1], f[2], f[3]]] if f else []
+        self.props.append((im, x, y, by, blocks, max(8, im.width // 2) if shadow else 0))
+        return True
+
+    def scatter(self):
+        cfg, rng = self.cfg, self.rng
+        border, big, small = _props(cfg['border']), _props(cfg['big']), _props(cfg['small'])
+        for x in range(8, W, 36):                      # the edge of the area: a wall of big things
+            self.place(rng.choice(border), x + rng.randint(-4, 4), rng.randint(44, 66))
+        for y in range(110, H - 30, 46):
+            self.place(rng.choice(border), rng.randint(6, 28), y + rng.randint(-8, 8))
+            if 'water' not in cfg or cfg['water']['kind'] != 'sea':
+                self.place(rng.choice(border), W - rng.randint(6, 28), y + rng.randint(-8, 8))
+        for _ in range(200):
+            if len(self.props) > 60:
+                break
+            pool = big if rng.random() < 0.3 else small
+            self.place(rng.choice(pool), rng.randint(30, W - 30), rng.randint(90, H - 30), gap=10)
+        if 'shore' in cfg:                             # shells and corals along the tide line
+            shore = _props(cfg['shore'])
+            d = ndimage.distance_transform_edt(~self.wet)
+            ys, xs = np.nonzero((d > 6) & (d < 14))
+            for k in rng.sample(range(len(ys)), min(400, len(ys))):
+                if sum(1 for p in self.props if p[0] in shore) >= 8:
+                    break
+                self.place(rng.choice(shore), int(xs[k]), int(ys[k]), gap=18, block=False)
+
+    def fires(self):
+        n = self.cfg.get('fires', 0)
+        if not n:
+            return
+        sheet = Image.open(CAMPFIRE).convert('RGBA')
+        n_frames = sheet.width // 32
+        boxes = [sheet.crop((i * 32, 0, i * 32 + 32, 32)).getbbox() for i in range(n_frames)]
+        box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+        strip = Image.new('RGBA', ((box[2] - box[0]) * n_frames, box[3] - box[1]))
+        for i in range(n_frames):
+            strip.alpha_composite(sheet.crop((i * 32 + box[0], box[1], i * 32 + box[2], box[3])), ((box[2] - box[0]) * i, 0))
+        strip.save(out('sprites', 'overworld', 'campfire.png'))
+        frame = strip.crop((0, 0, box[2] - box[0], box[3] - box[1]))
+        placed = 0
+        for _ in range(300):
+            if placed >= n:
+                break
+            x, y = self.rng.randint(40, W - 40), self.rng.randint(120, H - 60)
+            if self.place(frame, x, y, gap=24, shadow=False):
+                self.anims[len(self.props) - 1] = {'sheet': 'overworld/campfire.png', 'frames': n_frames, 'ms': 110}
+                self.lights.append([x, y - 6, 64, '#ffc070'])
+                placed += 1
+
+    def tufts(self):
+        n = self.cfg.get('tufts', 0)
+        if not n:
+            return
+        sprites = []
+        for t in self.details:                          # tall blades from the cottage pack's grass details
+            bb = t.getbbox()
+            if bb and bb[3] - bb[1] >= 9 and bb[2] - bb[0] <= 14:
+                sprites.append(t.crop(bb))
+        sprites = sprites[:6] or [t.crop(t.getbbox()) for t in self.details[:4] if t.getbbox()]
+        at = []
+        for _ in range(n * 6):
+            if len(at) >= n:
+                break
+            cx, cy = self.rng.randint(30, W - 30), self.rng.randint(90, H - 30)
+            for k in range(self.rng.randint(3, 6)):    # tufts grow in clumps, about 13 px apart in rows 8 px apart
+                x, y = cx + (k % 3) * 13 + self.rng.randint(-2, 2), cy + (k // 3) * 8
+                if 0 < x < W and 0 < y < H and self.free[min(H - 1, y), min(W - 1, x)] and not self.wet[min(H - 1, y), min(W - 1, x)]:
+                    at.append([x, y, self.rng.randrange(len(sprites))])
+        self.tuft_sprites, self.tuft_at = sprites, at
+
+    def post_and_spawn(self):
+        y = H - 64
+        px = self.path_x(y)
+        lamp = Image.open(LAMP).convert('RGBA')
+        self.free[max(0, y - 40):min(H, y + 20), max(0, int(px - 60)):min(W, int(px + 70))] = True
+        self.place(lamp, px + 34, y, gap=4)
+        self.data['post'] = [round(px + 34), y]
+        self.lights.append([round(px + 34), y - 30, 56, '#ffd27a'])
+        self.data['spawns'] = {'post': [round(px), y + 8], 'start': [round(px), y + 8]}
+        self.free[max(0, y - 70):min(H, y + 40), max(0, int(px - 80)):min(W, int(px + 90))] = False
+
+    def people_and_foes(self, cast):
+        rng = self.rng
+        people = [p for p in cast['people'] if p['region'] == self.cfg['people']][:5]
+        placed = []
+        y0 = H - 150
+        for k, p in enumerate(people):
+            for _ in range(60):
+                x = self.path_x(y0) + rng.choice([-1, 1]) * rng.randint(40, 120)
+                y = y0 + rng.randint(-50, 40)
+                if 20 < x < W - 20 and not self.wet[int(y), int(x)] and all(abs(x - a) + abs(y - b) > 36 for a, b in placed):
+                    placed.append((x, y))
+                    self.data.setdefault('people', []).append({**{k2: p[k2] for k2 in ('name', 'sheet', 'frame', 'anchor', 'dirs', 'anims')},
+                                                               'pos': [round(x), round(y)], 'dir': 'down'})
+                    break
+        foes = []
+        for kind in self.cfg['foes']:
+            for _ in range(80):
+                x, y = rng.randint(50, W - 50), rng.randint(110, H - 240)
+                if not self.wet[y, x] and all(abs(x - a) + abs(y - b) > 70 for a, b, _k in foes):
+                    foes.append((x, y, kind))
+                    break
+        self.data['foes'] = [{'kind': k, 'pos': [x, y]} for x, y, k in foes]
+
+    # ------------------------------------------------------------------ write
+    def write(self):
+        rid, data = self.id, self.data
+        self.blocks_from(self.wet)
+        props = self.props
+        tufts = getattr(self, 'tuft_sprites', [])
+        items = [p[0] for p in props] + tufts
+        order = sorted(range(len(items)), key=lambda i: -items[i].height)
+        aw, x, y, row, places = 512, 0, 0, 0, [None] * len(items)
+        for i in order:
+            im = items[i]
+            if x + im.width > aw:
+                x, y, row = 0, y + row + 1, 0
+            places[i] = (x, y)
+            x, row = x + im.width + 1, max(row, im.height)
+        atlas = Image.new('RGBA', (aw, y + row))
+        for i, im in enumerate(items):
+            atlas.alpha_composite(im, places[i])
+        atlas.save(out('sprites', 'overworld', f'{rid}-props.png'))
+        self.img.save(out('sprites', 'overworld', f'{rid}-ground.png'))
+        data['ground'] = f'overworld/{rid}-ground.png'
+        data['props_sheet'] = f'overworld/{rid}-props.png'
+        data['props'] = [{'rect': [*places[i], im.width, im.height], 'pos': [px, py], 'base': base, 'blocks': blocks,
+                          'shadow': sw, **({'anim': self.anims[i]} if i in self.anims else {})}
+                         for i, (im, px, py, base, blocks, sw) in enumerate(props)]
+        if tufts:
+            n = len(props)
+            data['tufts'] = {'sprites': [[*places[n + i], im.width, im.height] for i, im in enumerate(tufts)],
+                             'at': self.tuft_at}
+        data['blocks'] = self.blocks + [[-8, -8, W + 16, 8], [-8, H, W + 16, 8], [-8, 0, 8, H], [W, 0, 8, H]]
+        data['lights'] = self.lights
+        for k in ('weather', 'dark'):
+            if k in self.cfg:
+                data[k] = self.cfg[k]
+        data['source'] = 'CraftPix packs (trees, bushes, rocks, crystals, ruins, forest, seabed, fields, home); licence: use in the game, no raw files'
+        with open(out('sprites', 'overworld', f'{rid}.json'), 'w') as f:
+            json.dump(data, f, indent=1)
+        # a review image with the water and lava drawn flat
+        prev = self.img.copy()
+        if 'water' in data:
+            wm = Image.open(out('sprites', 'overworld', f'{rid}-water.png')).getchannel('A')
+            prev.paste(Image.new('RGBA', prev.size, (*_hex(data['water']['colours'][1]), 255)), mask=wm)
+        if 'lava' in data:
+            lm = Image.open(out('sprites', 'overworld', f'{rid}-lava.png')).getchannel('A')
+            prev.paste(Image.new('RGBA', prev.size, (0xf6, 0x74, 0x22, 255)), mask=lm)
+        for im, px, py, *_ in sorted(props, key=lambda p: p[3]):
+            prev.alpha_composite(im, (px, py))
+        for x, y, i in getattr(self, 'tuft_at', []):
+            t = tufts[i]
+            prev.alpha_composite(t, (x - t.width // 2, y - t.height))
+        prev.save(out('previews', 'overworld', f'{rid}.png'))
+        print(f'regions: {rid} ({data["name"]}): {len(props)} props, {len(data.get("people", []))} people, '
+              f'{len(data["foes"])} foes, {len(self.blocks)} water/lava blocks')
+
+
+def build():
+    if not os.path.isdir(os.path.join(VENDOR, 'trees')):
+        print(f'regions: skipped, the CraftPix packs are not in {VENDOR}')
+        return
+    m = Map(os.path.join(VENDOR, 'main-characters-home', 'Tiled_files', 'Exterior.tmx'))
+    with open(os.path.join(ROOT, 'sprites', 'npc', 'cast.json')) as f:
+        cast = json.load(f)
+    areas = [{'id': 'mae-house', 'name': "Mae's Cottage", 'region': 'wickhaven'}]
+    for rid, cfg in REGIONS.items():
+        a = Area(rid, cfg, m)
+        a.path()
+        a.water()
+        a.ice()
+        a.lava()
+        a.post_and_spawn()
+        a.ground()
+        a.paint_ice()
+        a.light_banks()
+        a.fires()
+        a.scatter()
+        a.tufts()
+        a.people_and_foes(cast)
+        a.write()
+        areas.append({'id': rid, 'name': cfg['name'], 'region': rid})
+    with open(out('sprites', 'overworld', 'areas.json'), 'w') as f:
+        json.dump(areas, f, indent=1)

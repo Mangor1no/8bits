@@ -10,6 +10,9 @@ https://www.spritecook.ai/blog/pixel-art-trees-wind-animation and
 https://www.spritecook.ai/blog/2d-interactive-props-react-to-player. Follow `pixel-perfect`. These
 notes override the prompts.
 
+## In the game now (2026-12-10)
+- Tall grass in Mossback Hills and Thornwall (`Scenery.Tuft`: lean on the 2.6 Hz spring, trample to a third over 0.12 s, recover over 0.7 s, rustle). Trees in wind and reactive props are not built yet. Campfires animate (`Scenery.AnimProp`).
+
 ## Our choices
 - The articles' player is 32 px tall, the same as ours, so use their distances as given.
 - Trees: **bake** the clump split (watershed) in `art/src` into `trunk`, `inside` and `clump_NN`

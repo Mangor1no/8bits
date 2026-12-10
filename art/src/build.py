@@ -14,6 +14,9 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
   craftpix  the temple arena and the orc foes, from the CraftPix packs in art/vendor/craftpix/ (skipped without them)
   mobs      every shadow (shadows.json): the people from LPC (lpc_assets), the creatures modelled in 3D (creatures)
   bosses    every boss in 8 directions: modelled (boss_models), from LPC (boss_people), Lio drawn (doubt) (bosses.json)
+  regions   a first area for every region from the CraftPix packs (needs numpy, scipy: scripts/art regions)
+  reprocess the skills' passes over the built character sheets: palette-only smoke, no baked shadows, dissolve
+            and knockdown deaths (after mobs and bosses; needs numpy: scripts/art reprocess)
   overworld overworld areas baked from CraftPix Tiled maps: ground, y-sorted props, blocks (skipped without the packs)
 
 What each sheet holds and how the game puts them together: art/sprites/README.md.
@@ -26,7 +29,7 @@ import importlib
 PARTS = {'hero': 'hero_assets', 'weapons': 'weapon_assets', 'fx': 'fx_assets', 'props': 'prop_assets',
          'cast': 'cast_assets', 'arts': 'art_assets', 'vfx': 'vfx_assets', 'craftpix': 'craftpix_assets',
          'mobs': 'creatures:build_all', 'bosses': 'boss_assets', 'lpc': 'lpc_assets', 'creatures': 'creatures',
-         'overworld': 'overworld_assets'}    # each builder is imported only when its part runs (some need numpy)
+         'overworld': 'overworld_assets', 'regions': 'regions', 'reprocess': 'reprocess'}    # each builder is imported only when its part runs (some need numpy)
 
 
 def part(name):

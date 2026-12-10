@@ -41,6 +41,18 @@
     32,
     8,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/hollow-knight-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/hollow-knight-knockdown.png"
    ]
   },
   "eyes": {
@@ -1910,6 +1922,18 @@
     32,
     8,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/long-night-shade-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/long-night-shade-knockdown.png"
    ]
   },
   "eyes": {
@@ -3655,6 +3679,18 @@
     32,
     8,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/ink-shade-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/ink-shade-knockdown.png"
    ]
   },
   "eyes": {
@@ -5400,6 +5436,18 @@
     32,
     8,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/snow-shade-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/snow-shade-knockdown.png"
    ]
   },
   "eyes": {
@@ -7285,6 +7333,18 @@
     32,
     8,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/mine-shade-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/mine-shade-knockdown.png"
    ]
   },
   "eyes": {
@@ -9494,6 +9554,18 @@
     32,
     8,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/slag-imp-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/slag-imp-knockdown.png"
    ]
   },
   "eyes": {
@@ -11239,6 +11311,12 @@
     32,
     8,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/net-wraith-dissolve.png"
    ]
   },
   "eyes": {
@@ -13130,6 +13208,12 @@
     32,
     8,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/silent-ghost-dissolve.png"
    ]
   },
   "eyes": {
@@ -14758,6 +14842,12 @@
     32,
     8,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/page-wraith-dissolve.png"
    ]
   },
   "eyes": {
@@ -16386,6 +16476,18 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/gloom-wolf-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/gloom-wolf-knockdown.png"
    ]
   },
   "eyes": {
@@ -18986,6 +19088,18 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/frost-wolf-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/frost-wolf-knockdown.png"
    ]
   },
   "eyes": {
@@ -21207,6 +21321,18 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/dusk-fox-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/dusk-fox-knockdown.png"
    ]
   },
   "eyes": {
@@ -23708,6 +23834,18 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/thorn-boar-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/thorn-boar-knockdown.png"
    ]
   },
   "eyes": {
@@ -24117,6 +24255,18 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/dusk-hare-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/dusk-hare-knockdown.png"
    ]
   },
   "eyes": {
@@ -26009,6 +26159,18 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/rot-stag-dissolve.png"
+   ],
+   "knockdown": [
+    0,
+    4,
+    50,
+    "enemies/deaths/rot-stag-knockdown.png"
    ]
   },
   "eyes": {
@@ -26978,6 +27140,12 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/murk-slime-dissolve.png"
    ]
   },
   "eyes": {
@@ -32160,6 +32328,12 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/cinder-slime-dissolve.png"
    ]
   },
   "eyes": {
@@ -37447,6 +37621,12 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/ink-slime-dissolve.png"
    ]
   },
   "eyes": {
@@ -42244,6 +42424,12 @@
     24,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/shadow-crow-dissolve.png"
    ]
   },
   "eyes": {
@@ -45021,6 +45207,12 @@
     24,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/ice-bat-dissolve.png"
    ]
   },
   "eyes": {
@@ -47216,6 +47408,12 @@
     24,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/ink-moth-dissolve.png"
    ]
   },
   "eyes": {
@@ -50091,6 +50289,12 @@
     24,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/drowned-lantern-dissolve.png"
    ]
   },
   "eyes": {
@@ -50434,6 +50638,12 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/bramble-snake-dissolve.png"
    ]
   },
   "eyes": {
@@ -56087,6 +56297,12 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/fog-crab-dissolve.png"
    ]
   },
   "eyes": {
@@ -63622,6 +63838,12 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/sand-scorpion-dissolve.png"
    ]
   },
   "eyes": {
@@ -67229,6 +67451,12 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/rot-treant-dissolve.png"
    ]
   },
   "eyes": {
@@ -69884,6 +70112,12 @@
     32,
     10,
     100
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/shadow-scarecrow-dissolve.png"
    ]
   },
   "eyes": {

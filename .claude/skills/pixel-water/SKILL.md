@@ -10,6 +10,9 @@ description: Water that is painted into the ground rather than pasted on. Covers
 rivers). Wading and rings: https://www.spritecook.ai/blog/2d-trail-render-texture-snow-grass-water
 (see `snow-ice-trails`). Follow `pixel-perfect`. These notes override the prompts.
 
+## In the game now (2026-12-10)
+- `game/shaders/water.gdshader` draws bands, waves and foam from the distance maps `art/src/builders/regions.py` bakes (`overworld/<area>-water.png`): the pond in Mossback Hills, the sea on the Fogbound Road. Pond reflections and ripples are not built yet.
+
 ## Our choices
 - Every water pixel is a **tone index**. Colours are looked up once at the end, never blended.
 - Palette: build the water tones from our region ramps (`WATER` in `shadow_common.py` is a dark

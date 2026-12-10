@@ -33,7 +33,7 @@ func wait_for(script_name: String, max_frames := 600) -> bool:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# a script error stops this coroutine without quitting: fail after 90 s instead of hanging
-	get_tree().create_timer(90.0, true).timeout.connect(func():
+	get_tree().create_timer(240.0, true).timeout.connect(func():
 		print("FAIL the test did not finish (a script error?)\nTESTS FAILED: timeout")
 		get_tree().quit(1))
 	check(await wait_for("overworld.gd"), "the game opens at Mae's cottage")
@@ -123,6 +123,46 @@ func _ready() -> void:
 	check(await wait_for("overworld.gd", 900), "the cleared arena sends him home")
 	hero = get_tree().get_first_node_in_group("hero")
 	check(hero != null and hero.position == Vector2(410, 576), "he comes back on the east road")
+
+	# the lantern post's travel menu, then every region's first area
+	l = level()
+	l.hud.open_travel("mae-house")
+	await frames(2)
+	var tr: Travel = get_tree().root.get_children().filter(func(n): return n is Travel)[0]
+	check(tr.areas.size() == 6, "the lantern posts reach six areas (%d)" % tr.areas.size())
+	tr.go("")
+	await frames(2)
+	check(not get_tree().paused, "'Stay here' closes the travel menu")
+	for a in Game.data("overworld/areas.json"):
+		Game.go("overworld", "post", a["id"])
+		check(await wait_for("overworld.gd", 900) and level().area_id == a["id"], "travelled to %s" % a["name"])
+		await frames(10)
+		l = level()
+		var d: Dictionary = Game.data("overworld/%s.json" % a["id"])
+		var roaming := get_tree().get_nodes_in_group("foe")
+		check(l.world.get_child_count() > 30 and roaming.size() == d.get("foes", []).size(),
+			"%s: %d things, %d shadows roaming" % [a["name"], l.world.get_child_count(), roaming.size()])
+		if d.has("water"):
+			check(l.get_children().any(func(n): return n is Sprite2D and n.material is ShaderMaterial and n.material.shader.resource_path.ends_with("water.gdshader")), "%s: the water shader runs" % a["name"])
+		if d.has("lava"):
+			check(l.get_children().any(func(n): return n is Sprite2D and n.material is ShaderMaterial and n.material.shader.resource_path.ends_with("lava.gdshader")), "%s: the lava cycles" % a["name"])
+		if d.has("dark"):
+			check(l.get_children().any(func(n): return n is CanvasModulate) and l.lantern != null, "%s: dark, lit by fires and Lio's lantern" % a["name"])
+		if roaming.size() > 0:
+			var rf: Foe = roaming[0]
+			var want: String = "knockdown" if rf.info["anims"].has("knockdown") else "dissolve"
+			rf.take_hit(999, rf.position + Vector2(0, 10), {"hitstop_ms": 0}, 0)
+			await frames(12)
+			check(rf.anim == want, "%s: a %s dies by %s" % [a["name"], rf.kind, want])
+	# the sea stops him
+	Game.go("overworld", "post", "saltmere")
+	await wait_for("overworld.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.position = Vector2(250, 500)
+	hero.touch_move = Vector2.RIGHT
+	await frames(120)
+	hero.touch_move = Vector2.ZERO
+	check(hero.position.x < 300, "the sea stops him at the shore (x %.0f)" % hero.position.x)
 
 	print("TESTS %s: %d failed" % ["PASSED" if fails == 0 else "FAILED", fails])
 	get_tree().quit(fails)

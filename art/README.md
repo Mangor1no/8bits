@@ -21,6 +21,21 @@ python3 build.py                 # everything, a few minutes
 python3 build.py hero weapons    # only some parts: hero, weapons, fx, props, cast, arts, vfx, craftpix, bosses
 ```
 
+Parts that need numpy and scipy (`mobs`, `bosses`, `regions`, `reprocess`) run in Docker from the repo root:
+`scripts/art regions reprocess` (the image is `docker/art/Dockerfile`).
+
+**Re-processing with the technique skills** (`build.py reprocess`, `src/builders/reprocess.py`, after `mobs`
+and `bosses`): translucent pixels (death smoke, glows) become opaque pixels thinned by a 4 × 4 Bayer
+pattern, so no new colours; any ground shadow still baked into a sheet goes (the game draws them); and each
+shadow and boss gets baked deaths in `sprites/enemies/deaths/`: a dissolve from the hit point with an ember
+edge, and for upright shades and four-legged beasts a knockdown (RotSprite-rotated, beasts rolling onto
+their backs). `previews/enemies/deaths.png` shows them.
+
+**The region areas** (`build.py regions`, `src/builders/regions.py`): a first area for each region, built from
+the CraftPix packs: the cottage pack's grass/dirt pieces as a dual-grid autotile recoloured to the region,
+a winding path, water and lava with distance fields, the packs' shadow-less props, townsfolk, roaming shadows
+and a lantern post. Previews in `previews/overworld/`.
+
 Everything in `sprites/` and `previews/` comes out of the build, apart from one hand-kept file,
 `previews/hero/style-options.png` (the early style test that locked the look). Don't edit
 generated files by hand: change the drawing in `src/` (or the PixelLab export) and rebuild.

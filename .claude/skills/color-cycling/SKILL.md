@@ -8,6 +8,9 @@ description: Palette-index colour cycling, the classic way to make lava, slag se
 **Spec:** the copy prompt in https://www.spritecook.ai/blog/pixel-art-lava-color-cycling.
 Follow `pixel-perfect`. These notes override the prompt.
 
+## In the game now (2026-12-10)
+- The Ember Mines' lava river: `regions.py` bakes the index map and the 3-ring ramp; `game/shaders/lava.gdshader` turns the rings 12 times a second. The rock banks are lit in 3 hard bands.
+
 ## Our choices
 - Colours: build the rings from `SLAG` (`shadow_common.py`: black crust glowing at the seams) and
   the ember colours, not the prompt's lava hexes.

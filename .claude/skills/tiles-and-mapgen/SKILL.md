@@ -18,6 +18,9 @@ override the prompts.
   table for **our** sheet's layout (SpriteCook's is `[12,15,8,9,0,11,14,7,13,4,1,10,3,2,5,6]`).
 - Rule-based layouts (roads meet doors, flowers by houses): **WFC**, seeded so a seed replays.
 
+## In the game now (2026-12-10)
+- `art/src/builders/regions.py` builds every region's ground on the dual grid from the cottage pack's 13 grass/dirt pieces (`GRASS_OF_MASK`), recoloured per region; paths step at most one tile a row, so the missing diagonal pieces are never needed. Wang tiles and WFC are not used yet.
+
 ## Our choices
 - The arena floor now comes from CraftPix *Ruined Temple* (the style bar). Our own tiles must match
   it.

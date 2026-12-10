@@ -200,6 +200,11 @@ def _mae_house():
     ground, H = full, H + nh
     props = [(im, x, y + nh, base + nh, [[b[0], b[1] + nh, b[2], b[3]] for b in blocks])
              for im, x, y, base, blocks in props] + north_props
+    # the lantern post at the end of the meadow path: fast travel to every region (regions.py)
+    lamp = Image.open(os.path.join(VENDOR, 'fields-tileset', '2 Objects', '7 Decor', 'Lamp1.png')).convert('RGBA')
+    post = (150, 322)
+    props.append((lamp, post[0] - lamp.width // 2, post[1] - lamp.height, post[1],
+                  [[post[0] - 3, post[1] - 5, 6, 5]]))
 
     # pack the props into rows
     props.sort(key=lambda p: -p[0].height)
@@ -223,7 +228,8 @@ def _mae_house():
         'props': [{'rect': [ax, ay, im.width, im.height], 'pos': [px_, py_], 'base': base, 'blocks': blocks}
                   for (im, px_, py_, base, blocks), (ax, ay) in zip(props, places)],
         'blocks': edge,
-        'spawns': {'start': [241, 236 + nh], 'from_arena': [410, 240 + nh]},
+        'spawns': {'start': [241, 236 + nh], 'from_arena': [410, 240 + nh], 'post': [post[0] + 26, post[1] + 10]},
+        'post': list(post), 'name': "Mae's Cottage", 'lights': [],
         'exits': [{'rect': [W - 2, road[0], 10, road[1] - road[0]], 'to': 'arena', 'spawn': 'start'}],
         'people': [{'sheet': 'npc/wickhaven/mae.png', 'pos': [262, 176 + nh], 'dir': 'down'}],
         'source': 'CraftPix "Main Character\'s Home" (Exterior.tmx); licence: use in the game, no raw files',

@@ -14,7 +14,7 @@ func shot(name: String) -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	get_tree().create_timer(90.0, true).timeout.connect(func(): get_tree().quit(1))
+	get_tree().create_timer(240.0, true).timeout.connect(func(): get_tree().quit(1))
 	await get_tree().create_timer(1.4).timeout
 	await shot("1-cottage")
 	var l: Level = get_tree().current_scene.get_child(0)
@@ -51,4 +51,15 @@ func _ready() -> void:
 		hero.touch_attack = true
 		await get_tree().create_timer(0.32).timeout
 		await shot("4-hit")
+	var n := 8
+	for a in Game.data("overworld/areas.json"):
+		if a["id"] == "mae-house":
+			continue
+		Game.go("overworld", "post", a["id"])
+		await get_tree().create_timer(2.0).timeout
+		var h: Hero = get_tree().get_first_node_in_group("hero")
+		h.position = Vector2(h.position.x, h.position.y - 120)
+		await get_tree().create_timer(0.8).timeout
+		await shot("%d-%s" % [n, a["id"]])
+		n += 1
 	get_tree().quit()

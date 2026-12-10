@@ -14,6 +14,9 @@ frames of the body turning to smoke from the edges, rising and thinning) for eve
 plays them as animation rows. New styles can be **baked** as frames in Python, or drawn per pixel
 on an offscreen canvas at sprite size (cheap at 32 px, the same size as the article's enemy).
 
+## In the game now (2026-12-10)
+- Baked by `art/src/builders/reprocess.py` (`scripts/art reprocess`): `enemies/deaths/<kind>-dissolve.png` for every shadow and boss (ember edge, embers rising), `-knockdown.png` for upright shades and four-legged beasts (beasts roll onto their backs: a side-on quadruped rotated 90° stands on its nose). `game/scripts/actors/foe.gd` plays them: knockdown, then blink out at 0.6–1.04 s; otherwise dissolve.
+
 ## Our choices
 - Shadows (the Long Night given form): **dissolve**, with the edge in the ember ramp
   (`EMBER #FF8A3D`, `EMBER_HOT #FFD27A`) instead of white and grey, and embers rising. Or **ghost**.

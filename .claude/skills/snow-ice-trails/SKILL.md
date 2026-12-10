@@ -9,6 +9,9 @@ description: Winter and ground marks. Covers snow that settles in discrete stage
 https://www.spritecook.ai/blog/2d-trail-render-texture-snow-grass-water. Follow `pixel-perfect`.
 These notes override the prompts.
 
+## In the game now (2026-12-10)
+- The Frozen Pass: snow ground (recoloured ramps), a frozen pond baked with ice tones, glare streaks and cracks, and three layers of snowfall that land on their own rows (`Scenery.Weather`). Staged settling and the trail canvas are not built yet.
+
 ## Our choices
 - Snow and ice tones come from `FROST` and `PALE` (`shadow_common.py`), not the prompt's hexes.
 - **Bake** a stage per pixel in Python. At runtime, switch stages in one frame (no fades). The

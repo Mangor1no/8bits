@@ -40,6 +40,12 @@
     24,
     8,
     70
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/gloomhound-dissolve.png"
    ]
   }
  },
@@ -84,6 +90,12 @@
     24,
     1,
     1000
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/sentinel-dissolve.png"
    ]
   }
  },
@@ -123,6 +135,12 @@
     16,
     9,
     80
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/bramblebeast-dissolve.png"
    ]
   }
  },
@@ -162,6 +180,12 @@
     16,
     5,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/pip-dissolve.png"
    ]
   }
  },
@@ -201,6 +225,12 @@
     16,
     6,
     85
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/mirror-knight-dissolve.png"
    ]
   }
  },
@@ -240,6 +270,12 @@
     16,
     8,
     90
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/avalanche-troll-dissolve.png"
    ]
   }
  },
@@ -274,6 +310,12 @@
     8,
     8,
     85
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/ice-warden-dissolve.png"
    ]
   }
  },
@@ -308,6 +350,12 @@
     8,
     8,
     90
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/cinder-golem-dissolve.png"
    ]
   }
  },
@@ -342,6 +390,12 @@
     8,
     8,
     90
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/magma-drake-dissolve.png"
    ]
   }
  },
@@ -381,6 +435,12 @@
     16,
     8,
     75
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/sandshade-scorpion-dissolve.png"
    ]
   }
  },
@@ -420,6 +480,12 @@
     16,
     6,
     90
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/black-knight-dissolve.png"
    ]
   }
  },
@@ -459,6 +525,12 @@
     16,
     8,
     70
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/lios-doubt-dissolve.png"
    ]
   }
  },
@@ -498,6 +570,12 @@
     16,
     8,
     65
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/shadow-lio-dissolve.png"
    ]
   }
  },
@@ -532,6 +610,12 @@
     8,
     8,
     80
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/echo-dissolve.png"
    ]
   }
  },
@@ -571,6 +655,12 @@
     16,
     8,
     85
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/vanguard-dissolve.png"
    ]
   }
  },
@@ -605,6 +695,12 @@
     8,
     8,
     120
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/despair-dissolve.png"
    ]
   }
  },
@@ -644,6 +740,12 @@
     16,
     8,
     85
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/thornwall-dissolve.png"
    ]
   }
  },
@@ -678,6 +780,12 @@
     8,
     8,
     80
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/codex-dissolve.png"
    ]
   }
  },
@@ -712,6 +820,12 @@
     8,
     8,
     90
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/colossus-dissolve.png"
    ]
   }
  },
@@ -746,6 +860,12 @@
     8,
     7,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/herald-dissolve.png"
    ]
   }
  },
@@ -780,6 +900,12 @@
     8,
     7,
     110
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/hollow-vanguard-dissolve.png"
    ]
   }
  },
@@ -819,6 +945,12 @@
     16,
     8,
     80
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/caravan-dissolve.png"
    ]
   }
  },
@@ -858,6 +990,12 @@
     16,
     6,
     80
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/siren-dissolve.png"
    ]
   }
  },
@@ -892,6 +1030,12 @@
     8,
     8,
     80
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/bog-wyrm-dissolve.png"
    ]
   }
  },
@@ -941,6 +1085,12 @@
     32,
     12,
     140
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/thornmother-dissolve.png"
    ]
   }
  },
@@ -995,6 +1145,12 @@
     40,
     6,
     90
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/keeper-21-dissolve.png"
    ]
   }
  },
@@ -1071,6 +1227,12 @@
     6,
     90,
     "enemies/hollow-keeper-5.png"
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/hollow-keeper-dissolve.png"
    ]
   }
  }

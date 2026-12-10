@@ -63,7 +63,10 @@ case "$cmd" in
     godot --quit-after $((secs * 60)) 2>&1 | tee /tmp/kotl-godot.log | tail -20
     check_log /tmp/kotl-godot.log ;;
   test)
-    godot -- --test 2>&1 | tee /tmp/kotl-godot.log | grep -E 'PASS|FAIL|ERROR|SCRIPT' || true
+    # a hard limit too: a test script that fails to compile never starts its own watchdog
+    ensure_image
+    docker run --rm -v "$ROOT":/work -w /work/game --entrypoint timeout "$IMAGE" 400 godot --headless -- --test 2>&1 \
+      | tee /tmp/kotl-godot.log | grep -E 'PASS|FAIL|ERROR|SCRIPT' || true
     check_log /tmp/kotl-godot.log
     grep -q 'TESTS PASSED' /tmp/kotl-godot.log ;;
   shots)
