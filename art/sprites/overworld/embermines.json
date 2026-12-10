@@ -217,6 +217,7 @@
    ]
   }
  ],
+ "props_normal": "overworld/embermines-props-normal.png",
  "ground": "overworld/embermines-ground.png",
  "props_sheet": "overworld/embermines-props.png",
  "props": [
@@ -240,7 +241,8 @@
      5
     ]
    ],
-   "shadow": 10
+   "shadow": 10,
+   "post": true
   },
   {
    "rect": [

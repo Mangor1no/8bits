@@ -444,3 +444,145 @@ class Bush extends Sprite2D:
 		var rr := Rect2(r[0], r[1], r[2], r[3]) if not r.is_empty() else rest
 		region_rect = rr
 		offset = Vector2(round(rest.size.x / 2.0 - rr.size.x / 2.0), -rr.size.y)
+
+
+class Lantern extends Node2D:
+	## A lantern post whose lantern swings on its hook (foliage-and-props): a damped spring (0.95 swings a
+	## second, damping 0.16) kicked +-2.4 rad/s as Lio walks past the post; shown as six pre-drawn poses,
+	## pose = clamp(round(angle / 0.11), -3, 2). The post itself never moves.
+	var info: Dictionary
+	var angle := 0.0
+	var speed := 0.0
+	var last_side := 0
+	var head: Sprite2D
+
+	func setup(at: Vector2, i: Dictionary) -> void:
+		info = i
+		var size: Array = info["size"]
+		position = at
+		var post := Sprite2D.new()
+		post.texture = Game.tex(info["sheet"])
+		post.centered = false
+		post.offset = Vector2(-size[0] / 2, -size[1])
+		add_child(post)
+		head = Sprite2D.new()
+		head.texture = Game.tex(info["swing"])
+		head.centered = false
+		head.region_enabled = true
+		head.position = Vector2(-size[0] / 2 + info["hook"][0] - 12, -size[1] + info["hook"][1] - 3)
+		add_child(head)
+
+	func _physics_process(dt: float) -> void:
+		var hero := get_tree().get_first_node_in_group("hero") as Node2D
+		if hero and absf(hero.global_position.y - global_position.y) < 50:
+			var side := 1 if hero.global_position.x > global_position.x else -1
+			if last_side != 0 and side != last_side:
+				speed += 2.4 * side
+			last_side = side
+		var w := TAU * 0.95
+		speed += (-w * w * angle - 2.0 * 0.16 * w * speed) * dt
+		angle += speed * dt
+		var pose := clampi(roundi(angle / 0.11), -3, 2)
+		var c: int = info["cell"]
+		head.region_rect = Rect2((pose + 3) * c, 0, c, c)
+
+
+class Chest extends Sprite2D:
+	## A chest that bumps once each time Lio reaches it (18 ticks): 3 ticks low, 6 up 3 px with the lid open,
+	## 4 up 1 px with the lid half open, 3 landing, 2 at rest; dust on tick 10. Its box reaches 10 px left and
+	## 2 px down toward him.
+	var box := Rect2()
+	var inside := false
+	var bump_at := -10000
+	var rest := Vector2.ZERO
+	var dusted := false
+
+	func _process(_dt: float) -> void:
+		var hero := get_tree().get_first_node_in_group("hero") as Node2D
+		if hero:
+			var f := hero.global_position
+			var now := f.x - 9 < box.end.x and box.position.x < f.x + 9 and f.y - 26 < box.end.y and box.position.y < f.y
+			if now and not inside:
+				bump_at = Game.now()
+				dusted = false
+			inside = now
+		var k := (Game.now() - bump_at) / 17
+		var lift := 0
+		var lid := 0
+		if k < 3:
+			lift = -1
+		elif k < 9:
+			lift = 3
+			lid = 2
+		elif k < 13:
+			lift = 1
+			lid = 1
+		elif k < 16:
+			lift = -1
+		if k >= 10 and k < 18 and not dusted:
+			dusted = true
+			FX.impact(get_parent(), "step-dust", position)
+		frame = lid
+		position = rest - Vector2(0, lift)
+
+
+class Critter extends Node2D:
+	## A rooster pecking about (foliage-and-props): scared when Lio comes within 58 px (with y counted 1.4x),
+	## it flees at 92 px/s easing out over 0.75 s, waits at least 1 s and until he is 70 px off, then walks home
+	## at 30 px/s.
+	var info: Dictionary
+	var sprite: Sprite2D
+	var home := Vector2.ZERO
+	var state := "idle"
+	var state_at := 0
+	var flee_dir := Vector2.ZERO
+	var dir := 0
+
+	func setup(at: Vector2, i: Dictionary) -> void:
+		info = i
+		position = at
+		home = at
+		sprite = Sprite2D.new()
+		sprite.texture = Game.tex(info["sheet"])
+		sprite.hframes = sprite.texture.get_width() / int(info["cell"])
+		sprite.vframes = sprite.texture.get_height() / int(info["cell"])
+		sprite.offset = Vector2(0, -int(info["cell"]) / 2 + 4)
+		add_child(Actor.make_shadow(Vector2i(9, 3)))
+		add_child(sprite)
+
+	func _physics_process(dt: float) -> void:
+		var hero := get_tree().get_first_node_in_group("hero") as Node2D
+		var t := Game.now()
+		var d := 1000.0
+		if hero:
+			var dv := global_position - hero.global_position
+			d = sqrt(dv.x * dv.x + (1.4 * dv.y) * (1.4 * dv.y))
+			if state != "flee" and d < 58:
+				state = "flee"
+				state_at = t
+				flee_dir = dv.normalized() if dv.length() > 0.1 else Vector2.RIGHT
+		var v := Vector2.ZERO
+		match state:
+			"flee":
+				var u := float(t - state_at) / 750.0
+				if u >= 1.0:
+					state = "wait"
+					state_at = t
+				else:
+					v = flee_dir * 92.0 * maxf(0.0, 1.0 - u)
+			"wait":
+				if t - state_at > 1000 and d > 70:
+					state = "home"
+			"home":
+				var to := home - global_position
+				if to.length() < 0.6:
+					global_position = home
+					state = "idle"
+				else:
+					v = to.normalized() * 30.0
+		position += v * dt
+		if v.length() > 1:
+			dir = 2 if v.x > 0 and absf(v.x) > absf(v.y) else 3 if absf(v.x) > absf(v.y) else 0 if v.y > 0 else 1
+		var row: int = (int(info["walk"]) if v.length() > 1 else int(info["idle"])) + dir
+		sprite.frame = row * sprite.hframes + (t / (100 if v.length() > 1 else 160)) % sprite.hframes
+		sprite.position = sprite.position.round()

@@ -155,7 +155,8 @@
      5
     ]
    ],
-   "shadow": 10
+   "shadow": 10,
+   "post": true
   },
   {
    "rect": [

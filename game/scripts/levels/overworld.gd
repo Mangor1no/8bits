@@ -9,12 +9,16 @@ const SEE_THROUGH := preload("res://shaders/seethrough.gdshader")
 const WATER := preload("res://shaders/water.gdshader")
 const LAVA := preload("res://shaders/lava.gdshader")
 const SNOW_STAGE := preload("res://shaders/snowstage.gdshader")
+const PROP := preload("res://shaders/prop.gdshader")
 
 var area_id := "mae-house"
 var tall := []                                        # [sprite, Rect2 (top-left, size), base, amount]
 var lightmap: Scenery.LightMap
 var light_shadow: Sprite2D                                     # Lio's light-driven shadow in the dark
 var light_points := []
+var lit_props := []                                  # [material, world centre] for the normal-mapped props
+var normals: Texture2D
+var light_list := []
 var ground: Sprite2D
 var atlas: Texture2D
 var times := {}                                       # the cottage's palette rows (art daynight.py)
@@ -56,6 +60,10 @@ func _ready() -> void:
 		_lava(d["lava"])
 	setup_world()
 	atlas = Game.tex(d["props_sheet"])
+	if d.has("props_normal"):
+		normals = Game.tex(d["props_normal"])
+		for l in d.get("lights", []):
+			light_list.append([Vector3(l[0], l[1], 26.0), Color(l[3]), float(l[2]) * 1.4])
 	for p in d["props"]:
 		_prop(p, atlas)
 	for b in d["blocks"]:
@@ -80,6 +88,25 @@ func _ready() -> void:
 			world.add_child(tuft)
 	if d.has("post"):
 		_post(Vector2(d["post"][0], d["post"][1]))
+		var lan := Scenery.Lantern.new()
+		lan.setup(Vector2(d["post"][0], d["post"][1]), Game.data("overworld/react.json")["post"])
+		world.add_child(lan)
+	var react: Dictionary = Game.data("overworld/react.json")
+	for c in d.get("critters", []):
+		var cr := Scenery.Critter.new()
+		cr.setup(Vector2(c["pos"][0], c["pos"][1]), react[c["kind"]])
+		world.add_child(cr)
+	for c in d.get("chests", []):
+		var ch := Scenery.Chest.new()
+		var info: Dictionary = react["chest"]
+		ch.texture = Game.tex(info["sheet"])
+		ch.hframes = int(info["frames"])
+		ch.offset = Vector2(0, -12)
+		ch.rest = Vector2(c["pos"][0], c["pos"][1])
+		ch.position = ch.rest
+		ch.box = Rect2(ch.rest + Vector2(-12 - 10, -14), Vector2(24 + 10, 14 + 2))
+		world.add_child(ch)
+		block([c["pos"][0] - 9, c["pos"][1] - 6, 18, 6])
 	var at: Array = d["spawns"].get(spawn_name, d["spawns"]["start"])
 	add_hero(Vector2(at[0], at[1]), 2 if spawn_name != "from_arena" else 4)
 	if d.has("dark"):
@@ -96,6 +123,10 @@ func _ready() -> void:
 
 func _prop(p: Dictionary, atlas: Texture2D) -> void:
 	var r: Array = p["rect"]
+	if p.get("post", false):                           # drawn by the swinging lantern (Scenery.Lantern)
+		for b in p["blocks"]:
+			block(b)
+		return
 	var top := Vector2(p["pos"][0], p["pos"][1])
 	var base := float(p["base"])
 	var s: Node2D
@@ -146,7 +177,30 @@ func _prop(p: Dictionary, atlas: Texture2D) -> void:
 		s.add_child(sh)
 	for b in p["blocks"]:
 		block(b)
-	if int(r[3]) >= 40:                                # tall enough to hide Lio: the see-through hole
+	if normals and not p.has("anim"):                 # in the dark: lit through its normal map
+		var m := ShaderMaterial.new()
+		m.shader = PROP
+		m.set_shader_parameter("normals", normals)
+		s.material = m
+		var centre := top + Vector2(r[2], r[3]) / 2.0
+		var near := light_list.duplicate()
+		near.sort_custom(func(a, b): return Vector2(a[0].x, a[0].y).distance_to(centre) < Vector2(b[0].x, b[0].y).distance_to(centre))
+		near = near.slice(0, 7)
+		var pos := [Vector3.ZERO]
+		var col := [Vector3.ZERO]
+		var rad := [1.0]
+		for l in near:
+			pos.append(l[0])
+			col.append(Vector3(l[1].r, l[1].g, l[1].b))
+			rad.append(l[2])
+		m.set_shader_parameter("light_pos", pos)
+		m.set_shader_parameter("light_col", col)
+		m.set_shader_parameter("light_r", rad)
+		m.set_shader_parameter("light_n", pos.size())
+		lit_props.append([m, centre, pos])
+		if int(r[3]) >= 40:
+			tall.append([m, Rect2(top, Vector2(r[2], r[3])), base, 0.0])
+	elif int(r[3]) >= 40:                              # tall enough to hide Lio: the see-through hole
 		var m := ShaderMaterial.new()
 		m.shader = SEE_THROUGH
 		s.material = m
@@ -267,6 +321,12 @@ func _time_of_day() -> void:
 			s.material.set_shader_parameter("tod", Game.tod)
 
 
+func _with_lantern(cols: Variant) -> Array:
+	var a: Array = Array(cols)
+	a[0] = Vector3(1.0, 0.82, 0.48)
+	return a
+
+
 func _light_skew() -> void:
 	## sprite-shadows, dynamic: near a fire or crystal, Lio's shadow is his own silhouette sheared away from
 	## the light's ground point (light behind him: it falls toward the camera; beside: short); one shadow only.
@@ -320,10 +380,20 @@ func _process(dt: float) -> void:
 	_time_of_day()
 	if not snow.is_empty():
 		ground.material.set_shader_parameter("stage", float(_snow_stage()))
+	var feet := hero.global_position
 	if lightmap:
 		lightmap.follow(hero.global_position + Vector2(0, -6))
 		_light_skew()
-	var feet := hero.global_position
+	for lp in lit_props:                               # Lio's lantern is light 0 for the props near him
+		var near: bool = lp[1].distance_to(feet) < 110.0
+		var pos: Array = lp[2]
+		pos[0] = Vector3(feet.x, feet.y - 14.0, 26.0) if near else Vector3(-9999, -9999, 26)
+		lp[0].set_shader_parameter("light_pos", pos)
+		if near:
+			lp[0].set_shader_parameter("light_col", _with_lantern(lp[0].get_shader_parameter("light_col")))
+			var rr: Array = lp[0].get_shader_parameter("light_r")
+			rr[0] = 80.0
+			lp[0].set_shader_parameter("light_r", rr)
 	for t in tall:
 		var r: Rect2 = t[1]
 		var behind: bool = feet.y < t[2] - 2 and feet.y > r.position.y + 8 and feet.x > r.position.x + 3 and feet.x < r.end.x - 3

@@ -51,6 +51,7 @@
    ]
   }
  ],
+ "props_normal": "overworld/heart-of-night-props-normal.png",
  "ground": "overworld/heart-of-night-ground.png",
  "props_sheet": "overworld/heart-of-night-props.png",
  "props": [
@@ -74,7 +75,8 @@
      5
     ]
    ],
-   "shadow": 10
+   "shadow": 10,
+   "post": true
   },
   {
    "rect": [

@@ -12,7 +12,8 @@ notes override the prompts.
 
 ## In the game now (2026-12-10)
 - **Day and night**: `art/src/builders/daynight.py` bakes the cottage's ground and props at dusk, blue hour, night and dawn (OKLab; night is the skill's formula; window glass lamplit), the game steps through the rows (`overworld.gd` `_time_of_day`), and `game/shaders/flash.gdshader` (`tod`) shifts characters the same way. Wickhaven at Night holds the night row.
-- **Shadowcasting** (`Scenery.LightMap`): recursive shadowcasting on 2 px cells, 6 hard bands, the feet of tall props as walls, fixed lights (fires, lava, crystals) and Lio's lantern recast as he walks; fog of war in the Heart of Night. The test checks the skill's 25 / 45 / 69 / 106 cells. Normal maps are not built yet.
+- **Shadowcasting** (`Scenery.LightMap`): recursive shadowcasting on 2 px cells, 6 hard bands, the feet of tall props as walls, fixed lights (fires, lava, crystals) and Lio's lantern recast as he walks; fog of war in the Heart of Night. The test checks the skill's 25 / 45 / 69 / 106 cells.
+- **Normal maps**: `regions.py` `normal_map` bakes `<area>-props-normal.png` for the dark areas (bevel from the outline, detail from brightness); `game/shaders/prop.gdshader` lights each prop in 6 bands from its nearest fires, lava and crystals and from Lio's lantern (and carries the see-through hole).
 
 ## Our choices
 - "Light is the story": stages start dark and brighten, shadows are violet-black, and the warmest

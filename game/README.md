@@ -56,8 +56,9 @@ Every area has a lantern post (fast travel), its region's townsfolk (`npc/cast.j
 shadows roaming near home (they hunt Lio within 90 px). The post's menu also lists the area's three
 **lairs**: each a boss fight in the temple arena (`scripts/actors/boss.gd`: every one of the 27 bosses,
 telegraphed strikes, phases for the Keepers, a boss bar), won back to where he came from. Bushes squash
-as he walks through them; fliers hover over smaller shadows; near a light in the dark his shadow slants
-away from it. Tall props open a dithered see-through hole when he
+as he walks through them, lantern posts swing as he passes, the cottage's chest bumps and Mae's roosters
+flee and come home; fliers hover over smaller shadows; in the dark, props are lit through normal maps and
+near a light his shadow slants away from it. Tall props open a dithered see-through hole when he
 walks behind them; every prop and person casts a multiply shadow. Shadows die as the art re-process baked
 them (`scripts/art reprocess`): upright shades and beasts are knocked down and blink out, the rest dissolve
 from the hit point in an ember edge.

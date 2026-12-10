@@ -69,6 +69,27 @@ func _ready() -> void:
 	await frames(2)
 	check(not get_tree().paused, "closing the showcase resumes the game")
 
+	# the props that react: the lantern swings as he passes, the chest bumps, a rooster flees and comes home
+	var lan: Scenery.Lantern = l.world.get_children().filter(func(n): return n is Scenery.Lantern)[0]
+	hero.position = lan.position + Vector2(-30, 30)     # below the post's travel trigger
+	hero.touch_move = Vector2.RIGHT
+	await frames(40)
+	hero.touch_move = Vector2.ZERO
+	await frames(10)
+	check(absf(lan.angle) > 0.05 and lan.head.region_rect.position.x != 3 * 24, "the lantern swings as he passes (%.2f rad)" % lan.angle)
+	var chest: Scenery.Chest = l.world.get_children().filter(func(n): return n is Scenery.Chest)[0]
+	hero.position = chest.rest + Vector2(-14, 4)
+	await frames(8)
+	check(chest.frame == 2 and chest.position.y < chest.rest.y, "the chest bumps, its lid lifting")
+	var rooster: Scenery.Critter = l.world.get_children().filter(func(n): return n is Scenery.Critter)[0]
+	hero.position = rooster.home + Vector2(-30, 0)
+	await frames(30)
+	var fled := rooster.global_position.distance_to(rooster.home)
+	hero.position = rooster.home + Vector2(-150, 60)
+	await frames(240)
+	check(fled > 15 and rooster.state in ["home", "idle"], "a rooster flees (%.0f px) and walks home" % fled)
+	hero.position = Vector2(241, 572)
+
 	# walking: holding right moves him and he faces right
 	var x0 := hero.position.x
 	hero.touch_move = Vector2.RIGHT
@@ -155,6 +176,10 @@ func _ready() -> void:
 			await frames(3)
 			check(l.light_shadow != null and l.light_shadow.visible and not hero.shadow.visible and l.light_shadow.transform.y != Vector2(0, 1),
 				"%s: near a light his shadow is a sheared silhouette %s" % [a["name"], l.light_shadow.transform.y if l.light_shadow else Vector2.ZERO])
+		if d.has("props_normal"):
+			var lit: Array = l.lit_props
+			check(lit.size() > 30 and lit.all(func(x): return x[0].shader.resource_path.ends_with("prop.gdshader") and int(x[0].get_shader_parameter("light_n")) > 1),
+				"%s: %d props lit through their normal maps by the nearest lights" % [a["name"], lit.size()])
 		for ff in get_tree().get_nodes_in_group("foe"):
 			if ff is Foe and ff.rest_anim == "fly" and not ff.dead:
 				check(ff.sprite.position.y < -5 and ff.shadow.texture.get_width() < 17, "%s: a %s hovers over a smaller shadow" % [a["name"], ff.kind])

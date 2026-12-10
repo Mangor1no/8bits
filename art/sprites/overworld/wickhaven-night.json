@@ -740,7 +740,8 @@
      6,
      5
     ]
-   ]
+   ],
+   "post": true
   },
   {
    "rect": [
@@ -2464,6 +2465,30 @@
  "exits": [],
  "people": [],
  "source": "CraftPix \"Main Character's Home\" (Exterior.tmx); licence: use in the game, no raw files",
+ "critters": [
+  {
+   "kind": "rooster",
+   "pos": [
+    180,
+    528
+   ]
+  },
+  {
+   "kind": "rooster",
+   "pos": [
+    292,
+    520
+   ]
+  }
+ ],
+ "chests": [
+  {
+   "pos": [
+    128,
+    520
+   ]
+  }
+ ],
  "id": "wickhaven-night",
  "fixed_time": "night",
  "foes": [

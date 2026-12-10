@@ -1,0 +1,32 @@
+{
+ "post": {
+  "sheet": "overworld/lamp-post.png",
+  "swing": "overworld/lamp-swing.png",
+  "cell": 24,
+  "hook": [
+   16,
+   6
+  ],
+  "size": [
+   20,
+   35
+  ]
+ },
+ "chest": {
+  "sheet": "overworld/chest.png",
+  "cell": 32,
+  "frames": 5
+ },
+ "rooster": {
+  "sheet": "overworld/rooster.png",
+  "cell": 32,
+  "idle": 0,
+  "walk": 4,
+  "dirs": [
+   "down",
+   "up",
+   "right",
+   "left"
+  ]
+ }
+}

@@ -41,6 +41,8 @@ ROCKS = P('rocks-and-stones', 'PNG', 'Objects_separately')
 SEABED = P('seabed-objects', 'PNG', 'Objects_separately')
 CAVE = P('cave-objects', 'PNG', 'Objects_separately')
 LAMP = P('fields-tileset', '2 Objects', '7 Decor', 'Lamp1.png')
+ROOSTER = P('farm-animals', 'PNG', 'Without_shadow', 'Rooster_animation_without_shadow.png')
+CHEST = P('dungeon', 'PNG', 'doors_lever_chest_animation.png')
 CAMPFIRE = P('fields-tileset', '3 Animated Objects', '2 Campfire', '2.png')      # 6 burning frames, 32 x 32
 
 REGIONS = {
@@ -242,6 +244,31 @@ def split_tree(im):
         box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
         out_clumps.append((Image.fromarray(c, 'RGBA').crop(box), int(box[0]), int(box[1]), float(xs.mean()), float(ys.mean())))
     return Image.fromarray(trunk, 'RGBA'), Image.fromarray(inside, 'RGBA'), out_clumps
+
+
+def normal_map(im):
+    """pixel-lighting: a normal map from the outline. Height rises over a bevel from the edge (a quarter
+    circle), plus a little surface detail from the pixels' own brightness, blurred 0.7 px; the normal is the
+    height's slope. Sprites about 30 px wide: bevel 5, top 12, detail 1.5 (smaller things a smaller bevel)."""
+    a = np.array(im).astype(float)
+    inside = a[..., 3] > 127
+    if not inside.any():
+        return Image.new('RGBA', im.size, (128, 128, 255, 0))
+    bevel = 5.0 if im.width >= 24 else 3.0
+    top = 12.0 * bevel / 5.0
+    d = ndimage.distance_transform_edt(np.pad(inside, 1))[1:-1, 1:-1]
+    r = np.clip(d / bevel, 0, 1)
+    lum = (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]) / 255
+    h = top * np.sqrt(1 - (1 - r) ** 2) + 1.5 * (lum - lum[inside].mean())
+    h[~inside] = 0
+    h = ndimage.gaussian_filter(h, 0.7)
+    gy, gx = np.gradient(h)
+    n = np.stack([-gx, gy, np.ones_like(h)], axis=-1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    out_arr = np.zeros(a.shape, np.uint8)
+    out_arr[..., :3] = np.round((n * 0.5 + 0.5) * 255).astype(np.uint8)
+    out_arr[..., 3] = np.where(inside, 255, 0)
+    return Image.fromarray(out_arr, 'RGBA')
 
 
 def squash_frames(im):
@@ -728,6 +755,12 @@ class Area:
         for i, im in enumerate(items):
             atlas.alpha_composite(im, places[i])
         atlas.save(out('sprites', 'overworld', f'{rid}-props.png'))
+        if 'dark' in self.cfg:                         # normals for the stepped light on props in the dark
+            normals = Image.new('RGBA', atlas.size, (128, 128, 255, 0))
+            for i, im in enumerate(items):
+                normals.alpha_composite(normal_map(im), places[i])
+            normals.save(out('sprites', 'overworld', f'{rid}-props-normal.png'))
+            data['props_normal'] = f'overworld/{rid}-props-normal.png'
         self.img.save(out('sprites', 'overworld', f'{rid}-ground.png'))
         data['ground'] = f'overworld/{rid}-ground.png'
         data['props_sheet'] = f'overworld/{rid}-props.png'
@@ -780,6 +813,46 @@ class Area:
               f'{len(data["foes"])} foes, {len(self.blocks)} water/lava blocks')
 
 
+def react_props():
+    """foliage-and-props: the props that react, as pre-drawn frames. The lantern post split into the post and
+    its lantern in six poses (RotSprite about the hook, 0.11 rad apart); the chest's lid frames; the rooster's
+    idle and walk rows (down, up, right, left)."""
+    from builders.reprocess import rotsprite
+    lamp = np.array(Image.open(LAMP).convert('RGBA'))
+    h, w = lamp.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    head = (xx >= 14) & (yy >= 7) & (yy <= 16) & (lamp[..., 3] > 0)
+    post = lamp.copy()
+    post[head] = 0
+    Image.fromarray(post, 'RGBA').save(out('sprites', 'overworld', 'lamp-post.png'))
+    cell = np.zeros((24, 24, 4), np.uint8)               # the lantern on a canvas with its hook at (12, 3)
+    ys, xs = np.nonzero(head)
+    hook = (16, 6)
+    for y, x in zip(ys, xs):
+        cell[y - hook[1] + 3, x - hook[0] + 12] = lamp[y, x]
+    poses = [rotsprite(cell, -math.degrees(k * 0.11), (12, 3)) for k in range(-3, 3)]
+    strip = np.concatenate(poses, axis=1)
+    Image.fromarray(strip, 'RGBA').save(out('sprites', 'overworld', 'lamp-swing.png'))
+    chest = Image.open(CHEST).convert('RGBA').crop((0, 128, 160, 160))
+    chest.save(out('sprites', 'overworld', 'chest.png'))
+    Image.open(ROOSTER).convert('RGBA').save(out('sprites', 'overworld', 'rooster.png'))
+    data = {'post': {'sheet': 'overworld/lamp-post.png', 'swing': 'overworld/lamp-swing.png', 'cell': 24,
+                     'hook': [hook[0], hook[1]], 'size': [w, h]},
+            'chest': {'sheet': 'overworld/chest.png', 'cell': 32, 'frames': 5},
+            'rooster': {'sheet': 'overworld/rooster.png', 'cell': 32, 'idle': 0, 'walk': 4, 'dirs': ['down', 'up', 'right', 'left']}}
+    with open(out('sprites', 'overworld', 'react.json'), 'w') as f:
+        json.dump(data, f, indent=1)
+    return data
+
+
+def _mark_post(data):
+    """The lantern post's prop is drawn by the game's swinging lantern instead (it keeps its blocks)."""
+    px, py = data['post']
+    for p in data['props']:
+        if p['base'] == py and abs(p['pos'][0] + p['rect'][2] / 2 - px) <= 2 and p['rect'][3] == 35:
+            p['post'] = True
+
+
 def build():
     if not os.path.isdir(os.path.join(VENDOR, 'trees')):
         print(f'regions: skipped, the CraftPix packs are not in {VENDOR}')
@@ -788,6 +861,14 @@ def build():
     with open(os.path.join(ROOT, 'sprites', 'npc', 'cast.json')) as f:
         cast = json.load(f)
     from builders import daynight
+    react_props()
+    with open(out('sprites', 'overworld', 'mae-house.json')) as f:
+        cottage = json.load(f)
+    _mark_post(cottage)
+    cottage['critters'] = [{'kind': 'rooster', 'pos': [180, 528]}, {'kind': 'rooster', 'pos': [292, 520]}]
+    cottage['chests'] = [{'pos': [128, 520]}]
+    with open(out('sprites', 'overworld', 'mae-house.json'), 'w') as f:
+        json.dump(cottage, f, indent=1)
     daynight.build()
     areas = [{'id': 'mae-house', 'name': "Mae's Cottage", 'region': 'wickhaven', 'bosses': LAIRS['mae-house']},
              {'id': 'wickhaven-night', 'name': 'Wickhaven at Night', 'region': 'wickhaven', 'bosses': LAIRS['wickhaven-night']}]
@@ -808,6 +889,11 @@ def build():
         a.snow_stages()
         a.people_and_foes(cast)
         a.write()
+        with open(out('sprites', 'overworld', f'{rid}.json')) as f:
+            d = json.load(f)
+        _mark_post(d)
+        with open(out('sprites', 'overworld', f'{rid}.json'), 'w') as f:
+            json.dump(d, f, indent=1)
         areas.append({'id': rid, 'name': cfg['name'], 'region': rid, 'bosses': LAIRS.get(rid, [])})
     areas.sort(key=lambda a: ORDER.index(a['id']))
     with open(out('sprites', 'overworld', 'areas.json'), 'w') as f:
