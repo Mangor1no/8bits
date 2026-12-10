@@ -26,7 +26,7 @@ first" step is already answered here:
   the web and on phones). Anything static is still **baked** in the Python art build (`art/src`,
   Pillow plus numpy/scipy, `python3 build.py <part>`). Files in `art/sprites` and `art/previews` are
   generated, never edited by hand. The game loads only the sprites listed in `game/assets.txt`.
-  `index.html` is the older Canvas 2D **preview page** for the art (no shaders, ms timings in
+  `index.html` (code in `page/js/`) is the older Canvas 2D **preview page** for the art (no shaders, ms timings in
   `cb.g`/`cb.real`).
 - **Time:** the game runs physics at 60 Hz, so a prompt's ticks map directly. `Game.now()` is in ms.
 - **Code layout:** `game/scripts/game.gd` (the `Game` autoload: input, data, level changes with the

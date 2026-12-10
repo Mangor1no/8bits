@@ -1,6 +1,6 @@
 ---
 name: combat-hit-feel
-description: How a hit should feel in Keeper of the Light. Covers hit stop that freezes only the two fighters, a pure-white flash, eased knockback, decaying screen shake, impact spark, hit particles, damage numbers, kill slow-mo, and invincibility frames. Use when tuning hit_tiers in arts.json, cbHit or anything in index.html that runs when a hit lands or the hero is hurt.
+description: How a hit should feel in Keeper of the Light. Covers hit stop that freezes only the two fighters, a pure-white flash, eased knockback, decaying screen shake, impact spark, hit particles, damage numbers, kill slow-mo, and invincibility frames. Use when tuning hit_tiers in arts.json, cbHit or anything in the preview page (page/js) that runs when a hit lands or the hero is hurt.
 ---
 
 # Hit feel and i-frames
@@ -18,7 +18,7 @@ including its repo facts. These notes override the prompts.
   hit stop and a 3 px shake on Lio.
 - **Preview page:** `art/sprites/fx/arts.json` → `hit_tiers` {light, heavy, crushing}: `flash_frames`,
   `knockback_px`, `hitstop_ms`, `shake_px`, `shake_ms`, `screen_tint`, `number_scale`. The page
-  reads them as `T0` where a hit lands (around `index.html:725-745`). The Arts' bespoke moments also
+  reads them as `T0` where a hit lands (`cbHit` in `page/js/combat-engine.js`). The Arts' bespoke moments also
   set `cb.stopUntil`, `cb.shake`, `cb.slowUntil` and `cb.tint` directly.
 - The hero's hurt timing is `hurtAt`. Invulnerability is `h.inv` (game ms).
 

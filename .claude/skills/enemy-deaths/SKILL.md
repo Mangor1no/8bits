@@ -1,6 +1,6 @@
 ---
 name: enemy-deaths
-description: Six ways an enemy dies, with exact timings. Covers a death animation, flash and poof, knockdown, dissolve from the hit point with embers, sinking into the floor, and a ghost rising. Use when making or changing how a shadow, beast, orc or boss dies, either the baked death frames in art/src (shadow_common.death) or the death played in index.html.
+description: Six ways an enemy dies, with exact timings. Covers a death animation, flash and poof, knockdown, dissolve from the hit point with embers, sinking into the floor, and a ghost rising. Use when making or changing how a shadow, beast, orc or boss dies, either the baked death frames in art/src (shadow_common.death) or the death played in the preview page (page/js).
 ---
 
 # Enemy deaths

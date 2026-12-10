@@ -9,7 +9,7 @@ docs/        the design: overview, story and script, characters and art directio
 art/         the pixel art (PixelLab and code): game-ready sprites, review previews, and the source
 game/        the game, in Godot 4.7.2 (run headless in Docker by scripts/godot)
 play/        the game's web build (gh-pages serves it at /play/)
-index.html   a preview page: the hero's animations and all 27 Light Arts, played from the sprites
+index.html   the preview page (its code in page/): every character, map, Light Art and fight, from the sprites
 ```
 
 - **The game:** `scripts/play` builds it if needed and opens it in the browser. `scripts/art <parts>` runs
@@ -21,8 +21,12 @@ index.html   a preview page: the hero's animations and all 27 Light Arts, played
 - **Art:** [`art/README.md`](art/README.md) explains the folders and how to rebuild;
   [`art/sprites/README.md`](art/sprites/README.md) gives the sheet formats the game loads. To see
   the art, look in [`art/previews/`](art/previews/).
-- **Preview page:** [`index.html`](index.html) plays the hero (any face, hair, rank, weapon and
-  action, in all four directions) and every Light Art on the training dummy, straight from
-  `art/sprites/`. It is all static files: open it from disk in a browser, or publish the branch with
+- **Preview page:** [`index.html`](index.html) shows the whole game's art live, straight from `art/sprites/`:
+  **Characters** (everyone in one roster: heroes, companions, townsfolk, the cleansed, every shadow and boss, the
+  summons; each in every animation and direction), **Maps** (each area built as the game builds it, water and lava
+  running the game's shaders, its people and shadows standing in it), **Hero** (any face, hair, rank, weapon and
+  action), **Light Arts**, **Combat** (the arena sim), **Foes** (the bestiary, fought live) and **Gallery** (every
+  preview picture). Its code is plain scripts in `page/js/` sharing one scope, loaded in order by `index.html`
+  (`core.js` first, `main.js` last), and its styles `page/style.css`. It is all static files: open it from disk in a browser, or publish the branch with
   GitHub Pages (root folder; `.nojekyll` is there so the files are served as they are). Its data
   is `art/previews/page-data.js`, written by the art build.

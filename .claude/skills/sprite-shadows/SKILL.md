@@ -12,7 +12,7 @@ Follow `pixel-perfect`. These notes override the prompt.
 - The sheets carry **no** ground shadow any more (`hero/figure.py` `BAKE_SHADOW = False`, also
   used by `cast/beasts.py`). The game draws a multiply blob for Lio, foes and townsfolk
   (`Actor.make_shadow`, `BLEND_MODE_MUL`, shade `#9088B0`, 19 × 5 for people, `z_index -1`). The
-  preview page draws the same with `groundShadow()` in `index.html`.
+  preview page draws the same with `groundShadow()` in `page/js/core.js`.
 - The page's foe, small-creature and in-air shadows use `groundShadow()` too.
 - Lift: fliers hover ~10 px over a shadow 30% smaller and lighter (`foe.gd`). Dynamic skew: in the dark
   areas, near a fire or crystal, Lio's shadow is his own silhouette (`game/shaders/silhouette.gdshader`)
