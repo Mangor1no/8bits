@@ -1724,26 +1724,30 @@ const ART = {
     }
   },
   'chain-mines'(a, s) {
-    const h = cb.hero, [ux, uy] = uv(h.aim), mines = [];
-    for (let i = 0; i < a.mines; i++) {
-      const d = T(1.5 + i), x = h.x + ux * d, y = h.y + uy * d;
-      if (blocked(x, y, 2)) break;
-      const g0 = cb.g + i * 60, m = { x, y, i, ground: true, until: g0 + 20000, blown: 0 };
-      m.update = () => { if (cb.g < g0 + 500 || m.blown) return; if (alive().some(e => dist(e, m) < 14)) chain(i, 0, 0); };
-      m.draw = ctx => { if (cb.g < g0 + 300) { const k = (cb.g - g0) / 300; if (k > 0) projFrame(ctx, 'clockwork-mine', 0, 0, h.x + (x - h.x) * k, y - 4 - 20 * 4 * k * (1 - k)); } else if (!m.blown || m.blown < (s ? 2 : 1)) effectFrame(ctx, 'mine-armed', 'front', Math.floor(cb.g / 125) % 8, 0, x, y); };
+    // a cluster on the ground: one on the target (the nearest enemy, or 3 tiles ahead) and the rest round it; a blast
+    // sets off the mines next to it, so the chain ripples out through the cluster
+    const h = cb.hero, [ux, uy] = uv(h.aim), tgt = cbNearest(h, T(6)), mines = [];
+    const cx = tgt ? tgt.x : h.x + ux * T(3), cy = tgt ? tgt.y : h.y + uy * T(3), R = T(a.spread_tiles);
+    const spots = [[0, 0], ...Array.from({ length: a.mines - 1 }, (_, k) => { const [rx, ry] = uv(h.aim + 45 + k * 360 / (a.mines - 1)); return [rx * R, ry * R * 0.7]; })];
+    spots.forEach(([dx, dy], i) => {
+      const x = cx + dx, y = cy + dy;
+      if (blocked(x, y, 2)) return;
+      const g0 = cb.g + i * 60, m = { x, y, i: mines.length, ground: true, until: g0 + 20000, blown: 0 }, x0 = h.x, y0 = h.y;
+      m.update = () => { if (cb.g < g0 + 500 || m.blown) return; if (alive().some(e => dist(e, m) < 14 + (e.r || 0))) chain(m, 0); };
+      m.draw = ctx => { if (cb.g < g0 + 300) { const k = (cb.g - g0) / 300; if (k > 0) projFrame(ctx, 'clockwork-mine', 0, 0, x0 + (x - x0) * k, y0 + (y - y0) * k - 4 - 20 * 4 * k * (1 - k)); } else if (!m.blown || m.blown < (s ? 2 : 1)) effectFrame(ctx, 'mine-armed', 'front', Math.floor(cb.g / 125) % 8, 0, x, y); };
       mines.push(m); cb.objs.push(m);
-    }
-    let loops = 0;
+    });
     const blast = m => {
       m.blown++; cbImpact('bomb-pop', m.x, m.y - 14);
       for (const e of alive()) if (dist(e, m) < T(a.blast_tiles) + (e.r || 0)) cbHit(e, { what: `Chain mine ${m.i + 1}`, dmg: a.damage * 100, tier: a.tier, m: { applies: '2 Burn' }, src: [m.x, m.y] });
     };
-    const chain = (i, dir, pass) => {                // domino: both ways from the first
-      const m = mines[i]; if (!m || m.blown !== pass) return;
+    let loops = 0;
+    const chain = (m, pass) => {                     // it blows, then its neighbours, then theirs
+      if (m.blown !== pass) return;
       blast(m);
-      if (dir <= 0) cbAt(cb.g + a.chain_ms, () => chain(i - 1, -1, pass));
-      if (dir >= 0) cbAt(cb.g + a.chain_ms, () => chain(i + 1, 1, pass));
-      if (s && loops === 0 && mines.every(q => q.blown)) { loops = 1; cbLog('  the chain runs back'); cbAt(cb.g + 300, () => chain(mines.length - 1, -1, 1)); }
+      const next = mines.filter(q => q.blown === pass && dist(q, m) <= R * 1.45);
+      cbAt(cb.g + a.chain_ms, () => next.forEach(q => chain(q, pass)));
+      if (s && loops === 0 && mines.every(q => q.blown)) { loops = 1; cbLog('  the chain runs back'); cbAt(cb.g + 300, () => chain(m, 1)); }
       if (mines.every(q => q.blown > loops)) for (const q of mines) q.until = cb.g + 100;
     };
   },

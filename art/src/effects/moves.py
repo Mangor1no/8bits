@@ -371,9 +371,9 @@ MOVES = {
              'surged': 'the beam pulses and burns twice as fast'},
             {'id': 'chain-mines', 'name': 'Chain Mines', 'slot': 'III', 'cooldown_s': 10, 'action': 'attack',
              'projectiles': ['clockwork-mine'], 'effects': ['mine-armed', 'mine-blast'], 'mines': 5,
-             'damage': 1.5, 'chain_ms': 120, 'blast_tiles': 1.75, 'tier': 'heavy',
-             'does': 'five mines in a line ahead; when one blows it sets off the next, and the next: a running '
-                     'chain of blasts',
+             'damage': 1.5, 'chain_ms': 120, 'blast_tiles': 1.75, 'spread_tiles': 1.75, 'tier': 'heavy',
+             'does': 'five mines in a cluster on the target (one on it, four round it); when one blows it sets off '
+                     'the ones next to it: a chain of blasts rippling through the cluster',
              'surged': 'the chain runs back once more'},
             {'id': 'forge-titan', 'name': 'Forge Titan', 'slot': 'Affinity', 'cooldown_s': 24, 'action': 'cast',
              'summon': 'forge-golem', 'mentor': 'companions/kara.png', 'lasts_s': 10, 'damage': 2.0,

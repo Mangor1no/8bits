@@ -416,7 +416,7 @@ Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 
 |---|---|---|---|---|
 | I | **Bouncing Bomb** | 6 s | The bomb bounces 3 times, a small blast on each bounce and a big one at the end; it bounces off walls | It splits into 3 bombs at the last bounce |
 | II | **Ballista Turret** | 6 s | A turret fires piercing bolts (1 Burn); place two and a beam of fire joins them, burning what crosses it | The beam pulses and burns twice as fast |
-| III | **Chain Mines** | 10 s | Five mines in a line ahead; when one blows it sets off the next, and the next: a running chain of blasts | The chain runs back once more |
+| III | **Chain Mines** | 10 s | Five mines in a cluster on the target (one on it, four round it); when one blows it sets off the ones next to it: a chain of blasts rippling through the cluster | The chain runs back once more |
 | Affinity | **Forge Titan** | 24 s | Art moment; Kara's spirit throws a lever and a forge mech drops from the top of the screen; he pilots it for 10 s: huge punches, a rocket hop for his Step, fire breath for his charge | It ends by blowing up |
 
 | Tier | Node | Type | Ranks | Per rank | At max |
@@ -435,7 +435,7 @@ Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 
 | II | *Notable:* **Bellows** | Notable | 1 | +1 max Burn stack; Burn deals +15% damage | |
 | II | *Notable:* **Firebrand Crew** | Notable | 1 | Every construct hit applies 1 Burn | |
 | | | | **14** | | |
-| III | **Chain Mines** | Art · Construct | 1 | Five mines in a line ahead; when one blows it sets off the next, and the next: a running chain of blasts | |
+| III | **Chain Mines** | Art · Construct | 1 | Five mines in a cluster on the target (one on it, four round it); when one blows it sets off the ones next to it: a chain of blasts rippling through the cluster | |
 | III | Precision Tools | Stat | 5 | +8% construct damage | +40% |
 | III | Quick Assembly | Stat | 4 | −5% construct cooldowns | −20% |
 | III | Stoked Furnaces | Stat | 4 | Burn deals its damage 6% faster | +24% |
