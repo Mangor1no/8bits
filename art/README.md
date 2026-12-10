@@ -79,8 +79,10 @@ Every boss (`docs/characters/villains-and-bosses.md` §4) faces 8 directions. `p
 `sprites/enemies/bosses.json` (cell, feet anchor, top, ground-shadow width, the 8 directions,
 `{animation: [first row, frames, ms]}`), plus `previews/enemies/<boss>.gif`. Each attack animation has its strike in the
 middle (the game holds the wind-up while the telegraph fills, `hitFrame` in `BOSS_FIGHT` where it differs). A boss can
-have rows per stage of its fight: `<anim>2` and `<anim>3` in its phases, `<anim>X` once its script has played. They come
-from three places:
+have rows per stage of its fight: `<anim>2` and `<anim>3` in its phases, `<anim>X` once its script has played. A big
+boss is split over several sheets of at most ~8 MP (`<boss>-2.png`, …; the row's 4th entry names its sheet). LPC art may
+be changed and redrawn (its authors stay credited): `boss_people.redraw` draws a figure 1.5x larger and crisp (Scale3x,
+then each 2 x 2 block takes its most common colour), no blur and no new colours. They come from three places:
 
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): Gloomhound Alpha
@@ -96,8 +98,8 @@ from three places:
   her rock with the white flag, the Ice Warden (the message tube), the Hollow Keeper in his three stages
   (villains-and-bosses.md §2; T-visor, frosted gauntlets, the black lantern, the black greatsword, light through the
   cracks): `black-knight` (Ch 12, a few hairline cracks), `keeper-21` (Ch 21, badly cracked and smoking; its `…X` rows
-  are the helmet split, Aldric's grey face) and `hollow-keeper` (Ch 27, helmetless; `…2` rows flaking in phase 2, `…3`
-  barely holding, the light flickering violet and gold), the Night Herald (the horn), and the groups: the Long Night's Vanguard under its black
+  are the helmet split, Aldric's grey face) and `hollow-keeper` (Ch 27, helmetless, redrawn 1.5x as the final boss; `…2`
+  rows flaking in phase 2, `…3` barely holding, the light flickering violet and gold), the Night Herald (the horn), and the groups: the Long Night's Vanguard under its black
   banner, the Shadows of Despair (backs always turned to Lio; Elise's red scarf) and the six of the Hollow Vanguard.
 - **Lio himself**: Lio's Doubt and Shadow Lio are `hero/figure.py` turned to shadow by `src/builders/doubt.py`, kept as
   strips in `src/pixellab/bosses/<boss>/` (the folder's old name; nothing in it is from PixelLab).

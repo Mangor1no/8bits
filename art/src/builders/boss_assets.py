@@ -4,7 +4,8 @@
                                  to north-east), one column per frame
     sprites/enemies/bosses.json  per boss: name, chapter, sheet, cell, anchor (its feet), top (the empty rows above
                                  its head), shadowW (its ground shadow's half-width), dirs, anims {name: [first row,
-                                 frames, ms]}; the page reads it from page-data.js
+                                 frames, ms, and its sheet if not the first: a big boss's later pages,
+                                 <boss>-2.png, ...]}; the page reads it from page-data.js
     previews/enemies/<boss>.gif  every animation (columns) in every direction (rows)
 
 Where they come from:
@@ -96,6 +97,9 @@ def frames_of(boss):
     return fr, (64, 64, 32, 54), [(a, len(fr[a]['down']), ms[a]) for a in ('idle', 'walk', 'attack')]
 
 
+PAGE = 2896 * 2896                                   # the most pixels in one sheet
+
+
 def pack(boss, fr, canvas, anims):
     W, H, ox, oy = canvas
     boxes = [f.getbbox() for by in fr.values() for fs in by.values() for f in fs if f.getbbox()]
@@ -104,24 +108,38 @@ def pack(boss, fr, canvas, anims):
     half = max(ox - x0, x1 - ox)
     cell = (max(2 * half, y1 - y0) + 3) // 4 * 4
     top, left = y1 - cell, ox - cell // 2
-    cols = max(len(fs) for by in fr.values() for fs in by.values())
     names = [a for a, _, _ in anims]
-    sheet = Image.new('RGBA', (cols * cell, cell * 8 * len(names)))
-    table = {}
-    for a_i, (a, n, ms) in enumerate(anims):
-        table[a] = [a_i * 8, n, ms]
-        for d_i, d in enumerate(DIR8):
-            fs = fr[a][d]
-            for f_i in range(n):
-                sheet.alpha_composite(fs[f_i % len(fs)].crop((left, top, left + cell, top + cell)), (f_i * cell, (a_i * 8 + d_i) * cell))
-    sheet.save(out('sprites', 'enemies', f'{boss}.png'))
+    pages, page = [], []                             # a big boss is split over several sheets (<boss>.png, <boss>-2.png,
+    for a, n, ms in anims:                           # ...), each at most PAGE px, so phones can hold them
+        if page and (len(page) + 1) * 8 * cell * max(n, *(m for _, m, _ in page)) * cell > PAGE:
+            pages.append(page)
+            page = []
+        page.append((a, n, ms))
+    pages.append(page)
+    table, sheets = {}, {}
+    for p_i, page in enumerate(pages):
+        cols = max(n for _, n, _ in page)
+        sheet = Image.new('RGBA', (cols * cell, cell * 8 * len(page)))
+        name = f'{boss}.png' if p_i == 0 else f'{boss}-{p_i + 1}.png'
+        for a_i, (a, n, ms) in enumerate(page):
+            table[a] = [a_i * 8, n, ms] + ([f'enemies/{name}'] if p_i else [])
+            sheets[a] = sheet
+            for d_i, d in enumerate(DIR8):
+                fs = fr[a][d]
+                for f_i in range(n):
+                    sheet.alpha_composite(fs[f_i % len(fs)].crop((left, top, left + cell, top + cell)), (f_i * cell, (a_i * 8 + d_i) * cell))
+        sheet.save(out('sprites', 'enemies', name))
+    import glob
+    for old in glob.glob(out('sprites', 'enemies', f'{boss}-[0-9]*.png')):        # pages a smaller build no longer has
+        if int(old.rsplit('-', 1)[1][:-4]) > len(pages):
+            os.remove(old)
     idle_top = min(f.getbbox()[1] for fs in fr[names[0]].values() for f in fs if f.getbbox()) - top
     foot = fr[names[0]]['down'][0].crop((left, top, left + cell, top + cell))   # the ground shadow: as wide as its footing
     bb = foot.getbbox()
     low = foot.crop((0, bb[3] - max(3, (bb[3] - bb[1]) // 4), cell, bb[3])).getbbox() or bb
     shadow_w = max(6, round((low[2] - low[0]) * 0.45))
     name, chapter = BOSSES[boss]
-    grid = [[(lambda i, a=a, d_i=d_i, n=n: sheet.crop(((i % n) * cell, (table[a][0] + d_i) * cell, (i % n + 1) * cell,
+    grid = [[(lambda i, a=a, d_i=d_i, n=n: sheets[a].crop(((i % n) * cell, (table[a][0] + d_i) * cell, (i % n + 1) * cell,
                                                         (table[a][0] + d_i + 1) * cell))) for a, n, _ in anims] for d_i in range(8)]
     gif(out('previews', 'enemies', f'{boss}.gif'), grid, 24, scale=1, ms=110, size=(cell, cell))
     return {'name': name, 'chapter': chapter, 'sheet': f'enemies/{boss}.png', 'cell': cell, 'anchor': [cell // 2, oy - 1 - top],

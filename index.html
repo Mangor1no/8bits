@@ -2934,7 +2934,8 @@ function gbStep(e, step) {
 }
 const gbOff = {};
 const GB_STRIKES = ['attack', 'slash', 'gore', 'cleave', 'lash', 'snap', 'slam', 'strike', 'swing', 'stab'];
-// a boss's rows can change with the fight: <anim>2 / <anim>3 in its phases, <anim>X once its script has played (the
+// a boss's rows can be on a later page of its sheet (their 4th entry: a big boss is split over several images), and
+// can change with the fight: <anim>2 / <anim>3 in its phases, <anim>X once its script has played (the
 // Hollow Keeper: cracked, flaking, flickering; the helmet split). The rows have the same frames as the plain ones.
 const gbStage = (B, e) => e.scripted && B.anims.idleX ? 'X' : e.phase > 1 && B.anims['idle' + e.phase] ? String(e.phase) : '';
 const gbRows = (B, e, anim) => B.anims[anim + gbStage(B, e)] || B.anims[anim];
@@ -2967,10 +2968,10 @@ function gbDraw(ctx, e) {
   else if (e.moving) { anim = MOVE; f = Math.floor(t / B.anims[MOVE][2]); }
   const bob = B.move === 'float' ? Math.round(Math.sin(t / 420) * 2) - (B.hover ?? 6) : (anim === 'idle' && B.anims.idle[1] === 1 && !a ? Math.floor(t / 650) % 2 : 0);
   const [pux, puy] = uv(deg), ox = Math.round(pux * push) + wob, oy = Math.round(puy * push * 0.6) + bob - (e.gbLift || 0);
-  const [row0, n] = gbRows(B, e, anim), d = Math.max(0, B.dirs.indexOf(cbBossDeg(B, deg)));
+  const R = gbRows(B, e, anim), [row0, n] = R, d = Math.max(0, B.dirs.indexOf(cbBossDeg(B, deg)));
   const oc = off.getContext('2d');
   oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
-  blit(oc, B.sheet, (hold ? Math.min(f, n - 1) : f % n) * c, (row0 + d) * c, c, c, 0, 0);
+  blit(oc, R[3] || B.sheet, (hold ? Math.min(f, n - 1) : f % n) * c, (row0 + d) * c, c, c, 0, 0);
   const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6]
     : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
@@ -3823,7 +3824,7 @@ const BOSS_FIGHT = {
         tell: 'from half HP: red lines along the edges, each with a gap (0.9 s)', hits: 'walls of ink sweep across, down, then across again: 40 each', beat: 'walk into each gap in turn' },
     ],
     cleansed: { under: 'ink', who: 'he cracks like dried ink, and the Book flees' } },
-  'hollow-keeper': { name: 'The Hollow Keeper', chapter: 27, r: 12, hp: 120000, speed: [42, 54], move: 'chase', stop: 38, rest: [460, 320], motes: 'smoke',
+  'hollow-keeper': { name: 'The Hollow Keeper', chapter: 27, r: 16, hp: 120000, speed: [42, 54], move: 'chase', stop: 46, rest: [460, 320], motes: 'smoke',
     where: 'Chapter 27, the black throne in the Heart of Night',
     look: "The Hollow Keeper, last time. Three phases: the Sword (the Dawnbreaker Cut, answered with the same move), the Black Lantern (the arena goes dark; only Flick's light), the Concord Light (everything at once). Freed: Aldric, an old man in a plain brown coat.",
     phase2: { at: 0.66, say: 'THE BLACK LANTERN · the arena goes dark; only Flick\'s light remains', open: 'swing' },
@@ -3978,7 +3979,7 @@ function cbDrawCleanse(ctx, e) {
   const B = BOSSES[e.boss], C = B.cleansed, k = cb.g - e.diedAt, c = B.cell;
   const x = Math.round(e.x), y = Math.round(e.y), d = B.dirs.indexOf(cbBossDeg(B, e.aim));
   if (C.gone) {                                      // not cleansed: it walks off into its own smoke
-    if (k < 1600) { const [r0, n, ms] = gbRows(B, e, 'idle'); ctx.globalAlpha = 1 - k / 1600; blit(ctx, B.sheet, (Math.floor(k / ms) % n) * c, (r0 + Math.max(0, d)) * c, c, c, x - B.ax, y - B.ay - Math.round(k / 80)); ctx.globalAlpha = 1; }
+    if (k < 1600) { const [r0, n, ms, sh] = gbRows(B, e, 'idle'); ctx.globalAlpha = 1 - k / 1600; blit(ctx, sh || B.sheet, (Math.floor(k / ms) % n) * c, (r0 + Math.max(0, d)) * c, c, c, x - B.ax, y - B.ay - Math.round(k / 80)); ctx.globalAlpha = 1; }
     for (let i = 0; i < 18 && k < 2000; i++) { const s = ((k / 1200) + hash01(i) * 0.6) % 1, a = hash01(i + 40) * Math.PI * 2, r = 6 + s * 26;
       ctx.fillStyle = `rgba(${i % 2 ? '74,56,102' : '42,31,61'},${(0.8 * (1 - s) * (1 - k / 2000)).toFixed(2)})`; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y - 20 + Math.sin(a) * r * 0.6 - s * 20), 2, 2); }
     return;
@@ -3987,7 +3988,7 @@ function cbDrawCleanse(ctx, e) {
     const off = gbOff[c] || (gbOff[c] = Object.assign(document.createElement('canvas'), { width: c, height: c }));
     const oc = off.getContext('2d'), q = Math.min(1, k / 1100);
     oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
-    blit(oc, B.sheet, 0, (gbRows(B, e, "idle")[0] + d) * c, c, c, 0, 0);
+    const I = gbRows(B, e, 'idle'); blit(oc, I[3] || B.sheet, 0, (I[0] + d) * c, c, c, 0, 0);
     oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = 0.25 + 0.75 * q; oc.fillStyle = q > 0.7 ? '#fff6d8' : '#ffd45a'; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1;
     ctx.globalAlpha = k < 1000 ? 1 : 1 - (k - 1000) / 300;
     ctx.drawImage(off, x - B.ax + (k < 900 ? Math.round(Math.sin(k / 30)) : 0), y - B.ay);
@@ -4007,7 +4008,7 @@ function cbDrawCleanse(ctx, e) {
   }
   if (k >= 1100) {                                   // Biscuit, idle, facing Lio
     ctx.globalAlpha = Math.min(1, (k - 1100) / 300);
-    if (C.anim) { const [r0, n, ms] = B.anims[C.anim]; blit(ctx, B.sheet, (Math.floor(k / ms) % n) * c, (r0 + (B.anims[C.anim].dirs === 1 ? 0 : Math.max(0, d))) * c, c, c, x - B.ax, y - B.ay); }
+    if (C.anim) { const [r0, n, ms, sh] = B.anims[C.anim]; blit(ctx, sh || B.sheet, (Math.floor(k / ms) % n) * c, (r0 + (B.anims[C.anim].dirs === 1 ? 0 : Math.max(0, d))) * c, c, c, x - B.ax, y - B.ay); }
     else if (C.still) { const [sheet, w, h, n = 1, ms = 150] = C.still; blit(ctx, sheet, (Math.floor(k / ms) % n) * w, 0, w, h, x - Math.round(w / 2), y - h + 2); }
     else if (C.sheet) {
       const row = ['down', 'left', 'right', 'up'].indexOf(dirOf(angTo(e, cb.hero)));

@@ -114,18 +114,49 @@ def figure(spec, anims):
             for i, f in enumerate(fs):
                 if spec.get('paint'):
                     spec['paint'](name, d, i, f)
-                im = L.shrink(f, k) if k != 1 else f
+                im = redraw(f, k) if k > 1 else L.shrink(f, k) if k != 1 else f
                 if feet is None:
                     feet = im.getbbox()[3]
                 if masks:
                     px = im.load()
-                    for x, y in {(int(x * k), int(y * k)) for x, y in L._pupils(masks[d][i], f)}:
-                        px[x, y] = (*EMBER, 255)
+                    for x, y in L._pupils(masks[d][i], f):        # each pupil as large as the figure is scaled
+                        for X in range(int(x * k), max(int(x * k) + 1, int((x + 1) * k))):
+                            px[X, int(y * k)] = (*EMBER, 255)
                 if spec.get('float'):
                     im = L._float(im, i, len(fs), feet, k)
                 out.append(im)
             res[name][d] = out
     return res, feet
+
+
+def redraw(im, k=1.5):
+    """LPC art redrawn larger, crisp: Scale3x (edges and diagonals kept sharp, no new colours), then every 2 x 2 block
+    takes its most common colour (ties: the darker, so outlines hold): 1.5x. k=3 stops after Scale3x."""
+    import numpy as np
+    a = np.asarray(im.convert('RGBA'), dtype=np.uint8)
+    v = a.view(np.uint32)[..., 0]
+    v = np.where(a[..., 3] == 0, 0, v)                # every clear pixel the same
+    p = np.pad(v, 1, mode='edge')
+    A, B, C = p[:-2, :-2], p[:-2, 1:-1], p[:-2, 2:]
+    D, E, F = p[1:-1, :-2], p[1:-1, 1:-1], p[1:-1, 2:]
+    G, H, I = p[2:, :-2], p[2:, 1:-1], p[2:, 2:]
+    db, bf, dh, hf = (D == B) & (D != H) & (B != F), (B == F) & (B != D) & (F != H), (D == H) & (D != B) & (H != F), (H == F) & (D != H) & (B != F)
+    out = [[np.where(db, D, E), np.where(db & (E != C) | bf & (E != A), B, E), np.where(bf, F, E)],
+           [np.where(db & (E != G) | dh & (E != A), D, E), E, np.where(bf & (E != I) | hf & (E != C), F, E)],
+           [np.where(dh, D, E), np.where(dh & (E != I) | hf & (E != G), H, E), np.where(hf, F, E)]]
+    h, w = v.shape
+    big = np.zeros((h * 3, w * 3), np.uint32)
+    for y in range(3):
+        for x in range(3):
+            big[y::3, x::3] = out[y][x]
+    if k != 3:
+        blocks = np.stack([big[0::2, 0::2], big[0::2, 1::2], big[1::2, 0::2], big[1::2, 1::2]], -1)
+        cnt = (blocks[..., :, None] == blocks[..., None, :]).sum(-1)
+        rgba = blocks.view(np.uint8).reshape(*blocks.shape, 4).astype(np.float64)
+        lum = np.where(rgba[..., 3] == 0, 1e6, rgba[..., 0] * 0.3 + rgba[..., 1] * 0.59 + rgba[..., 2] * 0.11)
+        pick = np.argmax(cnt * 1e7 - lum, -1)
+        big = np.take_along_axis(blocks, pick[..., None], -1)[..., 0]
+    return Image.fromarray(np.ascontiguousarray(big).view(np.uint8).reshape(*big.shape, 4).copy(), 'RGBA').copy()
 
 
 def aura(im, col, r=2, seed=0):
@@ -354,7 +385,7 @@ KEEPER_ITEMS = ['body', 'legs_armour', 'feet_armour', 'torso_armour_plate', 'arm
 _CREDITED_KEEPER = dict(items=['cape_tattered', 'weapon_sword_longsword', 'heads_human_male', 'heads_human_male_elderly', 'hair_balding', 'beards_beard', 'hat_helmet_barbuta'])
 
 
-def _keeper(post, helm=True, aldric=False, smoke=1, suffix=''):
+def _keeper(post, helm=True, aldric=False, smoke=1, suffix='', scale=1.0):
     """One stage of the Hollow Keeper: idle, walk and slash, named with suffix (the game picks rows by phase)."""
     heads = ['heads_human_male_elderly', 'hair_balding', 'beards_beard'] if aldric else ['heads_human_male']
     parts = {'arms_armour': KEEPER_FROST, 'feet_armour': KEEPER_FROST, 'cape': CLOAK, 'weapon': BLADE}
@@ -362,7 +393,7 @@ def _keeper(post, helm=True, aldric=False, smoke=1, suffix=''):
         parts.update({'heads': ALDRIC, 'hair': ALDRIC_HAIR, 'beards': ALDRIC_HAIR, 'body': VOID})
     else:
         parts.update({'body': VOID, 'heads': VOID})
-    spec = dict(body='muscular', shade=KEEPER, paint=_lantern, parts=parts, post=post, hold=True,
+    spec = dict(body='muscular', shade=KEEPER, paint=_lantern, parts=parts, post=post, hold=True, scale=scale,
                 items=KEEPER_ITEMS + heads + (['hat_helmet_barbuta'] if helm else []))
     fr, feet = figure(spec, _seqs({'slash': ('slash', None)}))
     out = {}
@@ -383,14 +414,15 @@ def keeper_21():                                     # Ch 21: badly cracked, sha
     return {**fr, **un}, (192, 192, 96, feet)
 
 
-def hollow_keeper():                                 # Ch 27: helmetless on the black throne, three phases
-    heavy = {'torso_armour_plate': 7, 'shoulders_pauldrons': 3, 'legs_armour': 4, 'arms_armour': 3, 'feet_armour': 1}
-    fr, feet = _keeper(_decay(heavy, {'torso_armour_plate': 1}), helm=False, aldric=True, smoke=2)
+def hollow_keeper():                                 # Ch 27: helmetless on the black throne, three phases; the final
+    heavy = {'torso_armour_plate': 7, 'shoulders_pauldrons': 3, 'legs_armour': 4, 'arms_armour': 3, 'feet_armour': 1}   # boss,
+    k = 1.5                                          # redrawn 1.5x the Black Knight (villains-and-bosses.md §2: 96 px to his 64)
+    fr, feet = _keeper(_decay(heavy, {'torso_armour_plate': 1}), helm=False, aldric=True, smoke=2, scale=k)
     p2, _ = _keeper(_decay(heavy, {'torso_armour_plate': 5, 'shoulders_pauldrons': 2, 'legs_armour': 3, 'arms_armour': 2}),
-                    helm=False, aldric=True, smoke=3, suffix='2')
+                    helm=False, aldric=True, smoke=3, suffix='2', scale=k)
     p3, _ = _keeper(_decay(heavy, {'torso_armour_plate': 10, 'shoulders_pauldrons': 4, 'legs_armour': 6, 'arms_armour': 4, 'feet_armour': 2},
-                           flicker=True), helm=False, aldric=True, smoke=3, suffix='3')
-    return {**fr, **p2, **p3}, (192, 192, 96, feet)
+                           flicker=True), helm=False, aldric=True, smoke=3, suffix='3', scale=k)
+    return {**fr, **p2, **p3}, (288, 288, 144, feet)
 
 
 KEEPER_ANIMS = [('idle', 4, 400), ('walk', 8, 110), ('slash', 6, 90)]
