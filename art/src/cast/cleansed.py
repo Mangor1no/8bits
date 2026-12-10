@@ -300,9 +300,11 @@ def _freckles_on(c, cells, seed, rate):
 
 
 # ---------------------------------------------------------------------------
-# The Forge Warden: a stone golem built of slabs (each outlined on its own, like stacked rocks), a small
-# head sunk between boulder shoulders, fists hanging to its knees; mottled warm stone with weathered brown
-# patches, ember eyes and forge-hot seams between the slabs.
+# The Forge Warden: a stone golem built of rocks, each outlined on its own like stacked boulders: a small
+# head (brow ridge, deep ember eyes, a jaw that drops to talk) sunk between boulder shoulders, fists with
+# lava between the fingers hanging to its knees. Every rock is cut into a few flat facets with chiselled
+# creases, rolls away from the light at its bevelled edge, casts a contact shadow on the rock behind it and
+# is mottled with weathered brown and pitting. The forge shows in the eyes, a chest crack and the fingers.
 # ---------------------------------------------------------------------------
 FW, FH, FAX, FAY = 64, 72, 32, 66
 STONE = ['#D2C8AA', '#A89F88', '#7E786D', '#5B5751', '#423F3B']   # light -> dark
@@ -312,48 +314,128 @@ LAVA = ['#FFE08A', '#FFB040', '#FF7A2A', '#C84A1A']
 IRON = STONE + RUST + FAR                                           # what the forge glow may tint
 
 
-def _slab(x0, y0, x1, y1, seed, pal=STONE, round_=4.0):
-    """A stone block filling x0..x1, y0..y1 (inclusive), corners rounded by |u|^round_ + |v|^round_ <= 1,
-    lit from the upper left in flat bands, mottled with light chips, brown weathering and a little dither."""
-    cx, cy = (x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2
-    rx, ry = (x1 - x0 + 1) / 2, (y1 - y0 + 1) / 2
-    cells = {}
+def _step(col, d):
+    """col one shade darker (d = 1) or lighter (d = -1) in its own ramp."""
+    for pal in (STONE, FAR):
+        if col in pal:
+            return pal[max(0, min(len(pal) - 1, pal.index(col) + d))]
+    if col in RUST:
+        return {(0, 1): RUST[1], (1, 1): STONE[4], (0, -1): STONE[1], (1, -1): RUST[0]}[(RUST.index(col), d)]
+    return col
+
+
+def _rock(x0, y0, x1, y1, seed, pal=STONE, p=2.6, taper=0.0, chip=0.12, facets=None):
+    """A rock filling about x0..x1, y0..y1: a superellipse (p) with chipped edges, wider at the top when
+    taper > 0; cut into flat facets with chiselled creases; the bevel rolls away from the upper-left light;
+    mottled. The texture is tied to the rock, so it doesn't swim when the rock moves."""
+    w, h = x1 - x0 + 1, y1 - y0 + 1
+    cx, cy, rx, ry = (x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2, w / 2, h / 2
+    n = facets or max(2, min(5, w * h // 70))
+    pts = [(1 + _hash(k, 1, seed) * (w - 2), 1 + _hash(k, 2, seed) * (h - 2), (_hash(k, 3, seed) - 0.5) * 0.9)
+           for k in range(n)]
+    shape, fac = {}, {}
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
             u, v = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
-            if abs(u) ** round_ + abs(v) ** round_ > 1:
+            u = u / (1 - taper * v * 0.5)
+            d = (abs(u) ** p + abs(v) ** p) ** (1 / p)
+            if d > 1 - chip * _hash((x - x0) // 2, (y - y0) // 2, seed + 5):
                 continue
-            val = -0.35 * u - 1.0 * v + 0.55 * (_hash(x // 4, y // 3, seed) - 0.5)
-            k = 0 if val > 0.62 else 1 if val > 0.15 else 2 if val > -0.5 else 3 if val > -1.0 else 4
-            if v > 0.72 or (u > 0.8 and v > -0.3):
-                k = max(k, 3)                                   # the underside and the far edge in shade
-            col = pal[k]
-            if pal is STONE and 1 <= k <= 3 and _hash(x // 4, y // 3, seed + 7) > 0.8:
-                col = RUST[0 if k <= 2 else 1]
-            elif k == 2 and _hash(x // 5, y // 4, seed + 9) > 0.8 and (x + y) % 2 == 0:
-                col = pal[3]                                    # pitted stone
-            cells[(x, y)] = col
+            lx, ly = x - x0 + 0.5, y - y0 + 0.5
+            shape[(x, y)] = (u, v, d)
+            fac[(x, y)] = min(range(n), key=lambda i: (lx - pts[i][0]) ** 2 + ((ly - pts[i][1]) * 1.3) ** 2)
+    cells = {}
+    for (x, y), (u, v, d) in shape.items():
+        lx, ly = x - x0, y - y0
+        val = -0.45 * u - 0.8 * v + pts[fac[(x, y)]][2] + 0.3 * (_hash(lx // 3, ly // 2, seed + 3) - 0.5)
+        if d > 0.7:
+            val += (-0.5 * u - 0.8 * v) * 0.9 * (d - 0.7) / 0.3
+        k = 0 if val > 0.75 else 1 if val > 0.2 else 2 if val > -0.45 else 3 if val > -1.05 else 4
+        if (x, y - 1) not in shape and v < 0.3:
+            k = max(0, k - 1)                                   # the top edge catches the light
+        col = pal[k]
+        if pal is STONE and 1 <= k <= 3 and _hash(lx // 4, ly // 3, seed + 7) > 0.82:
+            col = RUST[0 if k <= 2 else 1]
+        elif k == 2 and _hash(lx // 5, ly // 4, seed + 9) > 0.8 and (lx + ly) % 2 == 0:
+            col = pal[3]                                        # pitted
+        cells[(x, y)] = col
+    lit, dark = set(), set()
+    for (x, y), k in fac.items():                               # creases: a lit lip above/left, a dark cut
+        for q in ((x + 1, y), (x, y + 1)):
+            if q in fac and fac[q] != k:
+                lit.add((x, y))
+                dark.add(q)
+    for q in lit - dark:
+        cells[q] = _step(cells[q], -1)
+    for q in dark:
+        cells[q] = _step(_step(cells[q], 1), 1)
     return cells
 
 
+def _put(c, cells):
+    """Outline the rock over what's behind it, after a contact shadow on the rocks it overlaps."""
+    shade = set()
+    for (x, y) in cells:
+        for q in ((x + 1, y + 2), (x, y + 2), (x + 2, y + 1), (x + 2, y + 2)):
+            if q not in cells and c.px.get(q) in IRON:
+                shade.add(q)
+    for q in shade:
+        c.px[q] = _step(c.px[q], 1)
+    c.part(cells)
+    return cells
+
+
+def _grooves(c, cells, xs, y0, y1, glow, hot):
+    """Fingers or toes: a dark groove at each x from y0 to y1, a lit edge left of it, lava in the fingers."""
+    for gx in xs:
+        for y in range(y0, y1 + 1):
+            if (gx, y) in cells:
+                c.px[(gx, y)] = STONE[4]
+                if (gx - 1, y) in cells:
+                    c.px[(gx - 1, y)] = _step(c.px[(gx - 1, y)], -1)
+    if glow is not None:                                        # lava seeps down the middle groove only
+        gx, my = xs[len(xs) // 2], (y0 + y1) // 2
+        cols = (LAVA[1], LAVA[2], LAVA[3]) if hot else (LAVA[2], LAVA[3], LAVA[3])
+        glow.update({(gx, my - 1 + k): cols[k] for k in range(3) if (gx, my - 1 + k) in cells})
+
+
 def _hot(cells, pts, hot):
-    """Forge-hot seam pixels at pts (only where they fall on the stone)."""
+    """Forge-hot pixels at pts (only where they fall on the stone)."""
     return {q: (LAVA[1 - hot] if n % 2 else LAVA[0 if hot else 2]) for n, q in enumerate(pts) if q in cells}
 
 
-def _face(x, y, talk, w=12):
-    """Eyes and mouth on a head whose left edge is x, top y (front view)."""
-    f = {}
-    for ex in (x + 2, x + w - 4):                               # deep sockets, an ember in each
-        f.update({(ex - 1, y + 4): STONE[4], (ex, y + 4): STONE[4], (ex + 1, y + 4): STONE[4], (ex + 2, y + 4): STONE[4],
-                  (ex - 1, y + 5): STONE[4], (ex + 2, y + 5): STONE[4]})
-        f.update({(ex, y + 5): LAVA[0], (ex + 1, y + 5): LAVA[1]})
-    for dx in range(2, w - 2):                                  # a grin of square teeth
-        f[(x + dx, y + 8)] = STONE[0] if dx % 2 else STONE[4]
+def _pebble(c, x, y):
+    c.raw({(x, y): STONE[0], (x + 1, y): STONE[1], (x, y + 1): STONE[2], (x + 1, y + 1): STONE[4]})
+
+
+def _head(c, hx, hy, talk, glow, side=False):
+    """Jaw, then the skull over it: brow ridge, sockets with ember eyes, a nose ridge, square teeth.
+    Talking drops the jaw two pixels onto a lava-lit throat. Side view faces right."""
+    w = 11 if side else 13
+    jaw = 2 if talk else 0
+    jx0 = hx + (3 if side else 1)
+    _put(c, _rock(jx0, hy + 7 + jaw, hx + w - (0 if side else 1), hy + 12 + jaw, 82, p=3.2, chip=0.05, facets=2))
+    skull = _put(c, _rock(hx, hy, hx + w, hy + 10, 80, p=2.5, chip=0.08, facets=2))
+    m0, m1 = (hx + 5, hx + w - 1) if side else (hx + 3, hx + w - 3)
+    for x in range(m0, m1 + 1):                                 # the mouth: teeth on the jaw's top row
         if talk:
-            f[(x + dx, y + 9)] = STONE[4] if dx in (2, w - 3) else LAVA[3] if dx % 3 else STONE[4]
-            f[(x + dx, y + 10)] = STONE[1] if dx % 2 == 0 else STONE[4]
-    return f
+            c.raw({(x, hy + 11): STONE[0] if x % 2 else STONE[4], (x, hy + 12): STONE[4],
+                   (x, hy + 13): STONE[1] if x % 2 == 0 else STONE[4]})
+            if x % 3 == 0:
+                glow[(x, hy + 12)] = LAVA[3]
+        else:
+            c.raw({(x, hy + 11): STONE[0] if x % 2 else STONE[4]})
+    eyes = [hx + w - 4] if side else [hx + 2, hx + w - 4]
+    for x in range(hx + (4 if side else 2), hx + w - (0 if side else 1)):
+        if (x, hy + 3) in skull:
+            c.px[(x, hy + 3)] = STONE[0] if x % 3 else STONE[1]    # the brow ridge
+            c.px[(x, hy + 4)] = STONE[4]                           # its shadow
+    for ex in eyes:
+        c.raw({(ex - 1, hy + 5): STONE[4], (ex + 2, hy + 5): STONE[4], (ex, hy + 6): STONE[3], (ex + 1, hy + 6): STONE[3]})
+        glow.update({(ex, hy + 5): LAVA[0], (ex + 1, hy + 5): LAVA[1]})
+    nx = hx + w - 1 if side else hx + w // 2
+    c.raw({(nx, hy + 6): STONE[0], (nx, hy + 7): STONE[1], (nx + 1, hy + 7): STONE[4]} if not side else
+          {(nx, hy + 6): STONE[1], (nx + 1, hy + 6): STONE[2], (nx + 1, hy + 7): STONE[4]})
 
 
 def _warden(view, action, i):
@@ -361,70 +443,63 @@ def _warden(view, action, i):
     hot = 1 if (action == 'idle' and i in (2, 3, 4)) or (action == 'talk' and i in (1, 3, 4)) else 0
     talk = action == 'talk' and i in (1, 3, 4)
     up = -1 if (action == 'idle' and i in (3, 4, 5)) or talk else 0   # it breathes: the top half lifts
-    glow_cells = {}
+    glow = {}
     if view == 'down':
-        c.part(_slab(FAX - 10, FAY - 22, FAX + 9, FAY - 12, 30))                         # hips
+        _put(c, _rock(FAX - 10, FAY - 22, FAX + 9, FAY - 12, 30, p=3))                  # hips
         for lx, sd in ((FAX - 15, 1), (FAX + 5, 2)):                                     # legs, set wide
-            c.part(_slab(lx, FAY - 17, lx + 10, FAY - 7, 10 + sd))
-            c.part(_slab(lx - 2 + (sd == 2), FAY - 7, lx + 11 + (sd == 2), FAY - 1, 20 + sd))
-        c.part(_slab(FAX - 11, FAY - 29 + up, FAX + 10, FAY - 18 + up, 31))            # belly
+            _put(c, _rock(lx, FAY - 18, lx + 10, FAY - 7, 10 + sd, taper=0.2))
+            fx0 = lx - 2 + (sd == 2)
+            foot = _put(c, _rock(fx0, FAY - 8, fx0 + 13, FAY - 1, 20 + sd, p=3, chip=0.06, facets=2))
+            _grooves(c, foot, (fx0 + 4, fx0 + 9), FAY - 4, FAY - 1, None, hot)
+        belly = _put(c, _rock(FAX - 11, FAY - 30 + up, FAX + 10, FAY - 18 + up, 31, p=3, facets=3))
+        for x in range(FAX - 9, FAX + 9):                                                # a band of strata
+            if (x, FAY - 22 + up) in belly and _hash(x - FAX, 0, 33) > 0.2:
+                c.px[(x, FAY - 22 + up)] = STONE[3]
+                c.px[(x, FAY - 23 + up)] = _step(c.px[(x, FAY - 23 + up)], -1)
+        _pebble(c, FAX - 6, FAY - 27 + up)
+        _pebble(c, FAX + 5, FAY - 26 + up)
         chest = {}
-        for px0, sd in ((FAX - 14, 3), (FAX + 1, 4)):                                    # two chest slabs
-            sl = _slab(px0, FAY - 43 + up, px0 + 13, FAY - 28 + up, 40 + sd)
-            c.part(sl)
-            chest.update(sl)
-        crack = [(FAX - 8, FAY - 36), (FAX - 7, FAY - 35), (FAX - 7, FAY - 34), (FAX - 6, FAY - 33), (FAX - 5, FAY - 33)]
+        for px0, sd in ((FAX - 14, 3), (FAX + 1, 4)):                                    # two chest plates
+            chest.update(_put(c, _rock(px0, FAY - 44 + up, px0 + 13, FAY - 28 + up, 40 + sd, taper=0.25)))
+        crack = [(FAX - 8, FAY - 38), (FAX - 7, FAY - 37), (FAX - 7, FAY - 36), (FAX - 6, FAY - 35), (FAX - 6, FAY - 34),
+                 (FAX - 5, FAY - 33)]
         crack = [(x, y + up) for x, y in crack]
         c.raw({q: STONE[4] for q in crack if q in chest})
-        glow_cells.update(_hot(chest, crack[1:4], hot))
+        c.raw({(x + 1, y): _step(c.px[(x + 1, y)], -1) for x, y in crack if (x + 1, y) in chest and (x + 1, y) not in crack})
+        glow.update(_hot(chest, crack[1:5], hot))
         for side in (-1, 1):                                                             # arms
             ax = FAX + side * 23 - (side > 0)
-            c.part(_slab(ax - 5, FAY - 35 + up, ax + 5, FAY - 22, 50 + side))           # forearm
-            fist = _slab(ax - 7, FAY - 25, ax + 7, FAY - 10, 60 + side)
-            c.part(fist)
-            glow_cells.update(_hot(fist, [(ax - 4 + k, FAY - 20) for k in range(0, 10, 3)], hot))
-            sx0 = FAX - 26 if side < 0 else FAX + 7
-            c.part(_slab(sx0, FAY - 50 + up, sx0 + 19, FAY - 33 + up, 70 + side))      # shoulder boulder
-        hx, hy = FAX - 7, FAY - 52 + up                                                  # the head, sunk low
-        c.part(_slab(hx, hy, hx + 13, hy + 12, 80))
-        c.part({(hx + dx, hy + 2): STONE[1] for dx in range(2, 12)}, outline=False)     # the brow
-        face = _face(hx + 1, hy, talk)
-        c.raw({k: v for k, v in face.items() if v not in LAVA})
-        glow_cells.update({k: v for k, v in face.items() if v in LAVA})
+            _put(c, _rock(ax - 5, FAY - 36 + up, ax + 5, FAY - 22, 50 + side, taper=-0.3, facets=2))   # forearm
+            fist = _put(c, _rock(ax - 7, FAY - 26, ax + 7, FAY - 10, 60 + side, p=2.8, facets=3))
+            _grooves(c, fist, (ax - 3, ax + 1, ax + 4), FAY - 18, FAY - 11, glow, hot)
+            sx0 = FAX - 27 if side < 0 else FAX + 7
+            _put(c, _rock(sx0, FAY - 51 + up, sx0 + 20, FAY - 33 + up, 70 + side, p=2.3, chip=0.15))  # shoulder
+        _head(c, FAX - 7, FAY - 53 + up, talk, glow)
         shadow = (FAX, FAY, 24, 3)
     else:                                                                                # facing right, hunched
-        c.part(_slab(FAX - 11, FAY - 18, FAX - 2, FAY - 1, 11, FAR))                    # far leg
-        c.part(_slab(FAX + 3, FAY - 25, FAX + 15, FAY - 11, 61, FAR))                  # far fist, a step behind
-        c.part(_slab(FAX - 12, FAY - 40 + up, FAX + 7, FAY - 15, 32))                  # the back and belly
-        c.part(_slab(FAX - 4, FAY - 18, FAX + 5, FAY - 6, 12))                         # near leg
-        c.part(_slab(FAX - 5, FAY - 7, FAX + 8, FAY - 1, 22))                          # near foot
-        c.part(_slab(FAX - 11, FAY - 50 + up, FAX + 8, FAY - 32 + up, 71))            # near shoulder boulder
-        hx, hy = FAX + 4, FAY - 45 + up                                                 # head thrust forward, low
-        c.part(_slab(hx, hy, hx + 11, hy + 11, 81))
-        c.part({(hx + dx, hy + 2): STONE[1] for dx in range(2, 11)}, outline=False)
-        c.raw({(hx + 7, hy + 4): STONE[4], (hx + 8, hy + 4): STONE[4], (hx + 9, hy + 4): STONE[4], (hx + 10, hy + 4): STONE[4],
-               (hx + 7, hy + 5): STONE[4]})
-        glow_cells.update({(hx + 8, hy + 5): LAVA[0], (hx + 9, hy + 5): LAVA[1]})
-        for dx in range(5, 11):
-            c.raw({(hx + dx, hy + 8): STONE[0] if dx % 2 else STONE[4]})
-            if talk:
-                c.raw({(hx + dx, hy + 9): STONE[4], (hx + dx, hy + 10): STONE[1] if dx % 2 == 0 else STONE[4]})
-                if dx % 3:
-                    glow_cells[(hx + dx, hy + 9)] = LAVA[3]
-        c.part(_slab(FAX - 3, FAY - 36 + up, FAX + 7, FAY - 22, 51))                   # near forearm
-        fist = _slab(FAX - 3, FAY - 24, FAX + 11, FAY - 9, 62)
-        c.part(fist)
-        glow_cells.update(_hot(fist, [(FAX + 1 + k, FAY - 19) for k in range(0, 10, 3)], hot))
+        _put(c, _rock(FAX - 11, FAY - 18, FAX - 2, FAY - 1, 11, FAR, taper=0.2))        # far leg
+        far = _put(c, _rock(FAX + 3, FAY - 26, FAX + 15, FAY - 11, 61, FAR, p=2.8))     # far fist, a step behind
+        _grooves(c, far, (FAX + 12,), FAY - 18, FAY - 12, None, hot)
+        _put(c, _rock(FAX - 12, FAY - 41 + up, FAX + 7, FAY - 15, 32, p=2.8, facets=4))  # back and belly
+        _pebble(c, FAX - 8, FAY - 22 + up)
+        _put(c, _rock(FAX - 4, FAY - 18, FAX + 5, FAY - 7, 12, taper=0.2))            # near leg
+        foot = _put(c, _rock(FAX - 5, FAY - 8, FAX + 9, FAY - 1, 22, p=3, chip=0.06, facets=2))
+        _grooves(c, foot, (FAX + 5,), FAY - 4, FAY - 1, None, hot)
+        _put(c, _rock(FAX - 11, FAY - 51 + up, FAX + 8, FAY - 32 + up, 71, p=2.3, chip=0.15))   # near shoulder
+        _head(c, FAX + 4, FAY - 46 + up, talk, glow, side=True)                          # thrust forward, low
+        _put(c, _rock(FAX - 3, FAY - 37 + up, FAX + 7, FAY - 22, 51, taper=-0.3, facets=2))   # near forearm
+        fist = _put(c, _rock(FAX - 3, FAY - 25, FAX + 11, FAY - 9, 62, p=2.8, facets=3))
+        _grooves(c, fist, (FAX + 2, FAX + 6), FAY - 17, FAY - 10, glow, hot)
         shadow = (FAX, FAY, 20, 3)
-    c.raw({k: v for k, v in glow_cells.items() if v in LAVA})
-    c.raw({k: v for k, v in glow_cells.items() if v not in LAVA})
-    hotset = {k for k, v in glow_cells.items() if v in LAVA}
-    glow = _halo(hotset, LAVA[1], near=60 if hot else 40, far=20 if hot else 12, r1=1.5, r2=2.6)
-    glow = {k: v for k, v in glow.items() if k not in c.px or c.px[k] in IRON}
-    if action == 'idle' and i in (5, 6, 7):                     # an ember drifts up off a hot knuckle
-        sx = FAX + 18 if view == 'down' else FAX + 6
-        c.raw({(sx + (i == 7), FAY - 24 - (i - 5) * 3): LAVA[0 if i < 7 else 1]})
-    return c.px, glow, shadow
+    c.raw({k: v for k, v in glow.items() if v not in LAVA})
+    c.raw({k: v for k, v in glow.items() if v in LAVA})
+    hotset = {k for k, v in glow.items() if v in LAVA}
+    halo = _halo(hotset, LAVA[1], near=60 if hot else 40, far=20 if hot else 12, r1=1.5, r2=2.6)
+    halo = {k: v for k, v in halo.items() if k not in c.px or c.px[k] in IRON}
+    if action == 'idle' and i in (5, 6, 7):                     # an ember drifts up off a hot hand
+        sx = FAX + 19 if view == 'down' else FAX + 4
+        c.raw({(sx + (i == 7), FAY - 20 - (i - 5) * 3): LAVA[0 if i < 7 else 1]})
+    return c.px, halo, shadow
 
 
 # ---------------------------------------------------------------------------
