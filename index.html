@@ -22,13 +22,13 @@
 </div></header>
 <main>
   <div class="bar" id="common">
-    <label data-not="maps gallery">Face <select id="face"><option>male</option><option>female</option></select></label>
-    <label data-not="maps chars gallery">Hair <select id="hair"></select></label>
-    <label data-not="maps gallery">Rank <select id="rank"></select></label>
     <label>Zoom <input type="range" id="zoom" min="1" max="5" value="2"> <span id="zoomv">2x</span></label>
     <label>Speed <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option></select></label>
-    <label data-not="maps gallery">Ground <select id="ground"><option value="grass">grass</option><option value="dark">dark</option><option value="light">light</option><option value="temple" selected>temple</option><option value="temple-dusk">temple at dusk</option></select></label>
     <label><input type="checkbox" id="paused"> pause</label>
+    <label data-not="maps gallery">Face <select id="face"><option>male</option><option>female</option></select></label>
+    <label data-not="maps gallery">Rank <select id="rank"></select></label>
+    <label data-not="maps chars gallery">Hair <select id="hair"></select></label>
+    <label data-not="maps gallery">Ground <select id="ground"><option value="grass">grass</option><option value="dark">dark</option><option value="light">light</option><option value="temple" selected>temple</option><option value="temple-dusk">temple at dusk</option></select></label>
   </div>
 
   <section class="tab" id="tab-chars">
@@ -80,12 +80,12 @@
     <div class="arts">
       <div class="artlist" id="artlist"></div>
       <div>
-        <div class="card" id="artcard"></div>
         <div class="bar"><label>Weapon <select id="artWeapon"></select></label>
           <label>Foes <select id="artFoe"><option value="orc">orcs</option><option value="dummy">dummies</option></select></label>
           <label><input type="checkbox" id="artSurge"> Surged</label></div>
         <div class="combat"><div class="stage"><div class="cap"><span>cast on a loop, turning each time</span><span id="artInfo"></span></div><canvas id="artCanvas"></canvas></div>
           <div class="side"><div class="cap">hits</div><div id="artLog"></div></div></div>
+        <div class="card" id="artcard"></div>
         <div class="note">The same engine as the Combat tab plays the Art (its effects, shots, hits, hit-stop and shake), on a clean field each cast. Its foes stand still and never fall.</div>
       </div>
     </div>
@@ -95,11 +95,11 @@
     <div class="arts">
       <div class="artlist" id="foelist"></div>
       <div>
-        <div class="card" id="foecard"></div>
         <div class="bar"><label>Lio <select id="foeLio"><option value="stand">stands still</option><option value="step">Steps through each attack</option><option value="fight">fights back (demo bot)</option></select></label>
           <label>Class <select id="foeClass"><option value="knight">Knight</option><option value="heavy">Breaker</option><option value="daggers">Assassin</option><option value="bow">Archer</option><option value="staff">Mage</option><option value="crossbow">Artificer</option></select></label></div>
         <div class="combat"><div class="stage"><div class="cap"><span>it fights Lio live</span><span id="foeInfo"></span></div><canvas id="foeCanvas"></canvas></div>
           <div class="side"><div class="cap">what happens</div><div id="foeLog"></div></div></div>
+        <div class="card" id="foecard"></div>
         <div class="note">The Combat tab's engine, with only this foe on the field. Every attack is telegraphed (combat.md &sect;5); a Step as it lands is a Perfect Step. Killed shadows come back after a moment; HP and damage are first numbers, to be tuned in play.</div>
       </div>
     </div>

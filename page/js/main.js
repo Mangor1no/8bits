@@ -46,7 +46,7 @@ function showTab(tab) {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + tab));
   $('common').style.display = tab === 'gallery' ? 'none' : 'flex';
-  document.querySelectorAll('#common [data-not]').forEach(l => { l.style.display = l.dataset.not.split(' ').includes(tab) ? 'none' : ''; });
+  document.querySelectorAll('#common [data-not]').forEach(l => { l.style.visibility = l.dataset.not.split(' ').includes(tab) ? 'hidden' : ''; });   // hidden in place: nothing slides
   state.t0 = state.clock;
   history.replaceState(null, '', '#' + tab);
   window.scrollTo(0, saved.scroll[tab] || 0);

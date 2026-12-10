@@ -40,7 +40,7 @@ function selectMap(id) {
   const d = MAPS.data[id], a = MAPS.areas.find(q => q.id === id);
   document.querySelectorAll('#maplist button').forEach(b => b.classList.toggle('on', b.dataset.map === id));
   const T = d.times;
-  $('mapTimeL').style.display = T ? '' : 'none';
+  $('mapTimeL').style.visibility = T ? '' : 'hidden';      // kept in place, so the checkboxes beside it don't slide
   if (T) { $('mapTime').innerHTML = T.rows.map((r, i) => `<option value="${i}">${r}</option>`).join(''); restore('mapTime'); }
   const c = $('mapCanvas'), z = Math.max(1, Math.min(2, +$('zoom').value));
   c.width = d.size[0]; c.height = d.size[1]; c.style.width = d.size[0] * z + 'px'; c.style.height = d.size[1] * z + 'px';
@@ -53,9 +53,9 @@ function selectMap(id) {
   const bosses = (a.bosses || []).filter(k => window.PAGE_DATA.bosses && window.PAGE_DATA.bosses[k]);
   $('mapcard').innerHTML = `<h2>${a.name}</h2><div class="from">${REGION_NAME[a.region] || titled(a.region)} · ${d.size[0]}×${d.size[1]} px` +
     `${d.fixed_time ? ` · always ${d.fixed_time}` : ''}${d.dark ? ' · dark' : ''}${d.weather ? ` · ${d.weather}` : ''}</div>` +
-    (people.length ? `<div class="maprow"><i>People</i>${people.map(p => chip('char:npc-' + slug(p.name), p.name)).join('')}</div>` : '') +
-    (Object.keys(kinds).length ? `<div class="maprow"><i>Shadows</i>${Object.entries(kinds).map(([k, n]) => chip(FOES.some(f => f.id === k) ? 'foe:' + k : 'char:shadow-' + k, `${titled(k)}${n > 1 ? ' ×' + n : ''}`)).join('')}</div>` : '') +
-    (bosses.length ? `<div class="maprow"><i>Bosses</i>${bosses.map(k => chip(BOSSES[k] ? 'foe:' + k : 'char:boss-' + k, `${window.PAGE_DATA.bosses[k].name} (Ch ${window.PAGE_DATA.bosses[k].chapter})`)).join('')}</div>` : '') +
+    `<div class="maprow"><i>People</i>${people.map(p => chip('char:npc-' + slug(p.name), p.name)).join('') || '<span class="note">no one</span>'}</div>` +
+    `<div class="maprow"><i>Shadows</i>${Object.entries(kinds).map(([k, n]) => chip(FOES.some(f => f.id === k) ? 'foe:' + k : 'char:shadow-' + k, `${titled(k)}${n > 1 ? ' ×' + n : ''}`)).join('') || '<span class="note">none</span>'}</div>` +
+    `<div class="maprow"><i>Bosses</i>${bosses.map(k => chip(BOSSES[k] ? 'foe:' + k : 'char:boss-' + k, `${window.PAGE_DATA.bosses[k].name} (Ch ${window.PAGE_DATA.bosses[k].chapter})`)).join('') || '<span class="note">none</span>'}</div>` +
     (d.source ? `<p>${d.source}</p>` : '');
   $('mapcard').onclick = ev => {
     const g = ev.target.dataset.go;

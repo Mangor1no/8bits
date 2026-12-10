@@ -55,7 +55,7 @@ function buildRoster(D) {
   add('Bosses', Object.entries(D.bosses || {}).sort((p, q) => p[1].chapter - q[1].chapter).map(([k, b]) => {
     const B = BOSSES[k];
     return { key: 'boss-' + k, name: b.name, sub: `Chapter ${b.chapter}`, sheet: b.sheet, fw: b.cell, fh: b.cell, ax: b.anchor[0], ay: b.anchor[1],
-      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, info: B && B.look ? `${B.look}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
+      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, info: B && B.look ? `${B.look}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
   }));
   add('Summons', Object.entries(ARTS.summons || {}).map(([k, s]) => ({
     key: 'summon-' + k, name: s.title || titled(k), sub: 'Summoned by a Light Art', sheet: FX(s.sheet), fw: s.frame[0], fh: s.frame[1],
@@ -96,7 +96,15 @@ function fillGround(ctx, w, h) {
   ctx.fillStyle = g === 'grass' ? '#627c54' : g === 'dark' ? '#2c2436' : '#c8d0c4';
   ctx.fillRect(0, 0, w, h);
 }
-const cardZoom = e => e.fh <= 72 ? 2 : 1;
+// the part of a frame worth showing: a boss's cell is drawn big for its attacks, but its figure (from `top` to its
+// feet) is often much smaller: show that, with a margin for swings, so it isn't lost in empty space
+function charView_(e) {
+  if (e.top == null) return { x: 0, y: 0, w: e.fw, h: e.fh };
+  const tall = e.ay - e.top, y = Math.max(0, e.top - 14), y1 = Math.min(e.fh, e.ay + 8);
+  const half = Math.min(e.fw / 2, Math.max(30, Math.round(tall * 0.9))), x = Math.max(0, Math.round(e.ax - half));
+  return { x, y, w: Math.min(e.fw - x, Math.round(half * 2)), h: y1 - y };
+}
+const cardZoom = e => charView_(e).h <= 72 ? 2 : 1;
 
 function setupChars() {
   ROSTER = buildRoster(window.PAGE_DATA);
@@ -121,7 +129,8 @@ function drawRoster() {
     for (const e of show) {
       const b = document.createElement('button'), cv = document.createElement('canvas'), z = cardZoom(e);
       b.className = 'who' + (e.key === charView.key ? ' on' : ''); b.dataset.key = e.key;
-      cv.width = e.fw; cv.height = e.fh; cv.style.width = e.fw * z + 'px'; cv.style.height = e.fh * z + 'px';
+      const v = charView_(e);
+      cv.width = v.w; cv.height = v.h; cv.style.width = v.w * z + 'px'; cv.style.height = v.h * z + 'px';
       b.appendChild(cv);
       b.insertAdjacentHTML('beforeend', `<b>${e.name}</b><small>${e.sub}</small>`);
       b.onclick = () => { selectChar(e.key); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -149,15 +158,16 @@ function selectChar(key, toTop = true) {
   $('charAnims').innerHTML = Object.keys(e.anims).map(a => `<button class="chip${a === charView.anim ? ' on' : ''}" data-a="${a}">${titled(a)} <small>${e.anims[a][1]}</small></button>`).join('');
   $('charAnims').onclick = ev => { const a = ev.target.closest('[data-a]'); if (!a) return; charView.anim = a.dataset.a; state.t0 = state.clock;
     document.querySelectorAll('#charAnims .chip').forEach(b => b.classList.toggle('on', b.dataset.a === charView.anim)); };
-  const z = Math.max(1, Math.min(+$('zoom').value, Math.floor(320 / e.fh)));
+  // every stage is the same box (style.css .cstage): the biggest whole zoom that fits; only the few huge bosses shrink
+  const v = charView_(e), BW = 176, BH = 218, fit = Math.min(BW / v.w, BH / v.h), z = fit >= 1 ? Math.max(1, Math.min(+$('zoom').value, Math.floor(fit))) : fit;
   const dirs = [...e.dirs].sort((p, q) => compassOf(p) - compassOf(q));
   $('charStages').innerHTML = ''; charView.stages = [];
   for (const d of dirs) {
     const st = document.createElement('div'), cv = document.createElement('canvas');
-    st.className = 'stage';
-    st.innerHTML = `<div class="cap"><span>${COMPASS_ALIAS[d] || d}</span><span></span></div>`;
-    cv.width = e.fw; cv.height = e.fh; cv.style.width = e.fw * z + 'px'; cv.style.height = e.fh * z + 'px';
-    st.appendChild(cv); $('charStages').appendChild(st);
+    st.className = 'stage cstage';
+    st.innerHTML = `<div class="cap"><span>${COMPASS_ALIAS[d] || d}</span><span></span></div><div class="box"></div>`;
+    cv.width = v.w; cv.height = v.h; cv.style.width = Math.round(v.w * z) + 'px'; cv.style.height = Math.round(v.h * z) + 'px';
+    st.querySelector('.box').appendChild(cv); $('charStages').appendChild(st);
     const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
     charView.stages.push({ ctx, dir: d, info: st.querySelector('.cap span:last-child') });
   }
@@ -166,18 +176,19 @@ function selectChar(key, toTop = true) {
 }
 function charsFrame(t) {
   const e = charFind(charView.key);
+  const v = e && charView_(e);
   if (e) for (const s of charView.stages) {
-    s.ctx.clearRect(0, 0, e.fw, e.fh); fillGround(s.ctx, e.fw, e.fh);
-    groundShadow(s.ctx, e.ax, e.ay);
-    drawChar(s.ctx, e, charView.anim, s.dir, t, e.ax, e.ay);
+    s.ctx.clearRect(0, 0, v.w, v.h); fillGround(s.ctx, v.w, v.h);
+    groundShadow(s.ctx, e.ax - v.x, e.ay - v.y);
+    drawChar(s.ctx, e, charView.anim, s.dir, t, e.ax - v.x, e.ay - v.y);
     const A = e.anims[charView.anim] || e.anims.idle;
     s.info.textContent = `${Math.floor(t / A[2]) % A[1] + 1}/${A[1]}`;
   }
   for (const c of charView.cards) {
     if (!c.visible) continue;
-    const e = c.e;
-    c.ctx.clearRect(0, 0, e.fw, e.fh); fillGround(c.ctx, e.fw, e.fh);
-    groundShadow(c.ctx, e.ax, e.ay);
-    drawChar(c.ctx, e, 'idle', e.dirs.includes(e.front) ? e.front : e.dirs[0], state.clock + c.phase, e.ax, e.ay);
+    const e = c.e, cv = c.v || (c.v = charView_(e));
+    c.ctx.clearRect(0, 0, cv.w, cv.h); fillGround(c.ctx, cv.w, cv.h);
+    groundShadow(c.ctx, e.ax - cv.x, e.ay - cv.y);
+    drawChar(c.ctx, e, 'idle', e.dirs.includes(e.front) ? e.front : e.dirs[0], state.clock + c.phase, e.ax - cv.x, e.ay - cv.y);
   }
 }
