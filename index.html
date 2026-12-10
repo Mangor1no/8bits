@@ -430,7 +430,7 @@ function effectFrame(ctx, name, layer, i, row, x, y) {
 // (added on top of the finished scene). k = frame; dir = one of its eight directions when it has them.
 const DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
 // how strong the pixelfx effects read: their added light, the field dimming under Arts, the hit flashes
-const VFX_TONE = { light: 0.55, dim: 0.7, flash: 0.3, shake: 0.5, shakeMax: 2, hitFlash: 0.6 };
+const VFX_TONE = { light: 0.55, dim: 0.7, flash: 0.3, shake: 0.5, shakeMax: 2, hitFlash: 1 };
 const dir8 = deg => DIR8[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 function vfxFrame(ctx, name, layer, k, dir, x, y) {
   const v = VFX[name];
@@ -750,9 +750,12 @@ function cbHit(e, h) {
   e.hitDir = dirOf(ang); e.hits.push(cb.g);
   const px = (h.kb ? T(h.kb) : 0) + t.knockback_px;
   const frozen = cb.g < e.frozenUntil || cb.g < e.pinnedUntil;
-  if (px > 1 && !e.big && !frozen && !e.carried) { const [ux, uy] = uv(ang); e.kb = { vx: ux * px * 6, vy: uy * px * 6, until: cb.g + 170, crash: h.crash || (cbStance() === 'heavy' && px >= 16), from: h }; }
+  if (px > 1 && !e.big && !frozen && !e.carried) { const [ux, uy] = uv(ang); e.kb = { vx: ux * px * 6, vy: uy * px * 6, until: cb.g + 170 + (t.hitstop_ms || 0), crash: h.crash || (cbStance() === 'heavy' && px >= 16), from: h }; }
   if (h.stun) e.stunUntil = Math.max(e.stunUntil, cb.g + h.stun);
-  if (t.hitstop_ms) cb.stopUntil = Math.max(cb.stopUntil, cb.real + t.hitstop_ms);
+  if (t.hitstop_ms) {                                // hit stop freezes only the two fighters; effects run on (combat-hit-feel)
+    e.stopUntil = Math.max(e.stopUntil || 0, cb.real + t.hitstop_ms);
+    cb.hero.stopUntil = Math.max(cb.hero.stopUntil || 0, cb.real + t.hitstop_ms);
+  }
   if (t.shake_px) cb.shake = { from: cb.real, ms: t.shake_ms, amp: t.shake_px };
   if (t.screen_tint) cb.tint = { until: cb.real + 50, colour: ELEMENT[h.el] || '#ffffff' };
   e.hp -= h.dmg;
@@ -1921,6 +1924,7 @@ function cbFrame(dt) {
   const run = 64 / 1000;
   let sp = h.mode === 'titan' ? 0.8 : h.mode === 'blizzard' ? 0.8 : cb.charging ? cbFlow().move_while_charging : h.seq ? cbFlow().move_while_attacking : 1;
   if (cb.g < h.rootUntil || h.slide || cb.g < cb.timestopUntil) sp = 0;
+  if (cb.real < (h.stopUntil || 0)) sp = 0;         // his own hit stop
   if (h.held && cb.g < h.held.until) { h.x = h.held.by.x; h.y = h.held.by.y + 2; sp = 0; }
   if (cb.current && cb.g >= cb.current.from && cb.g < cb.current.until && !h.held) {
     const [ux, uy] = uv(cb.current.ang), v = cb.current.v * step; cbClampMove(h, h.x + ux * v, h.y + uy * v, (x, y) => blocked(x, y, 4));
@@ -1949,6 +1953,7 @@ function cbFrame(dt) {
   for (const e of cb.enemies) {
     if (e.dead) continue;
     if (frozenTime) { if (e.swing) e.swing.hit += step; e.nextSwing += step; continue; }
+    if (cb.real < (e.stopUntil || 0)) { if (e.swing) e.swing.hit += step; e.nextSwing += step; if (e.kb) e.kb.until += step; continue; }   // its own hit stop
     if (e.yank) { const k = Math.min(1, (cb.g - e.yank.g0) / e.yank.ms); e.x = e.yank.fx + (e.yank.tx - e.yank.fx) * k; e.y = e.yank.fy + (e.yank.ty - e.yank.fy) * k; if (k >= 1) e.yank = null; continue; }
     if (e.carried) continue;
     if (e.kb && cb.g < e.kb.until) {                 // knocked back: walls and other enemies stop it (a Crash if it can)

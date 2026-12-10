@@ -151,7 +151,10 @@ SHOW = {
     'ballista-turret': (130, None, None, 260), 'clockwork-mines': (110, None, None, 220),
     'forge-golem': (110, None, None, 450), 'flare-slash': (28, 'flare-hit', 4, 350),
     'dawnbreaker-cut': (30, 'flare-hit', 4, 820), 'beacon': (40, None, None, None),
+    'chain-lightning': (110, None, None, 240), 'storm-rune': (100, None, None, 300),
+    'ball-lightning': (110, None, None, 280), 'tempest': (60, None, None, 520),
 }
+SHOW_DEFAULT = (100, None, None, 250)                # an Art not staged above still gets a showcase
 LOOPS = {'whirlwind': 2, 'blood-rush': 3, 'hallowed-ground': 3}    # how often a loop plays in the showcase
 GROUP = {'knight':'knight', 'heavy': 'breaker', 'daggers': 'assassin', 'bow': 'archer', 'staff': 'mage',
          'crossbow': 'artificer', 'any': 'story'}
@@ -235,7 +238,7 @@ def _beast(sc, b, plan, y):
 
 
 def art_scene(a):
-    gap, imp, hit_t, dmg = SHOW[a.name]
+    gap, imp, hit_t, dmg = SHOW.get(a.name, SHOW_DEFAULT)
     sc = Scene()
     dx = HX + gap
     top = GROUND - AY

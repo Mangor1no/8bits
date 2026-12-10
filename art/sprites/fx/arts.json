@@ -2331,7 +2331,7 @@
   "light": {
    "flash_frames": 1,
    "knockback_px": 2,
-   "hitstop_ms": 0,
+   "hitstop_ms": 33,
    "shake_px": 0,
    "shake_ms": 0,
    "screen_tint": null,

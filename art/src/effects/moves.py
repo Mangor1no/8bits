@@ -39,7 +39,7 @@ FLOW = {
 }
 
 HIT_TIERS = {
-    'light': {'flash_frames': 1, 'knockback_px': 2, 'hitstop_ms': 0, 'shake_px': 0, 'shake_ms': 0,
+    'light': {'flash_frames': 1, 'knockback_px': 2, 'hitstop_ms': 33, 'shake_px': 0, 'shake_ms': 0,
               'screen_tint': None, 'number_scale': 1.0},
     'heavy': {'flash_frames': 2, 'knockback_px': 10, 'hitstop_ms': 50, 'shake_px': 2, 'shake_ms': 120,
               'screen_tint': None, 'number_scale': 1.2},

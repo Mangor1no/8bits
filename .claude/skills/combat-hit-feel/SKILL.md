@@ -22,13 +22,11 @@ including its repo facts. These notes override the prompts.
   set `cb.stopUntil`, `cb.shake`, `cb.slowUntil` and `cb.tint` directly.
 - The hero's hurt timing is `hurtAt`. Invulnerability is `h.inv` (game ms).
 
-## Known gaps in the preview page (2026-12-10)
-- `cb.stopUntil` freezes the **whole stage**. The prompt's rule is to freeze only the attacker and
-  target and keep effects running, so move to a `stopUntil` per fighter.
-- The flash is a 60% tint (`VFX_TONE.hitFlash`). It should be 2 frames of pure white that keep the
-  alpha. In Canvas, fill white with `source-atop` on an offscreen copy.
-- Our values are far below the prompt's: hit stop 0 / 40 / 40 ms, knockback 2–4 px, no shake on
-  tier hits. Knockback must start *after* the freeze.
+## The preview page (2026-12-10)
+- A tier hit freezes only the struck enemy and Lio (`e.stopUntil`, `h.stopUntil`); Arts' moments still
+  freeze the stage on purpose. Knockback waits out the freeze. The flash is pure white
+  (`VFX_TONE.hitFlash: 1`, `source-atop`, alpha kept). Light hits stop 33 ms (2 ticks: fast multi-hit
+  attacks get fewer freeze ticks), heavy 50, crushing 80; kills 150 in the game.
 
 ## Our choices
 - Scale: the prompt's fighters are 50–70 px. Halve the distances for normal fighters (knockback
