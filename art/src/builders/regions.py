@@ -103,6 +103,20 @@ REGIONS = {
 }
 
 
+# Each area's three lairs, by chapter (docs/systems/overworld.md): the lantern post's menu lists them.
+LAIRS = {
+    'mae-house': ['gloomhound', 'thornmother', 'sentinel'],
+    'mossback': ['bramblebeast', 'mirror-knight', 'pip'],
+    'saltmere': ['caravan', 'siren', 'bog-wyrm'],
+    'frostpeak': ['avalanche-troll', 'ice-warden', 'black-knight'],
+    'embermines': ['sandshade-scorpion', 'cinder-golem', 'magma-drake'],
+    'concord': ['echo', 'vanguard', 'despair'],
+    'sylvanreach': ['thornwall', 'codex', 'keeper-21'],
+    'wickhaven-night': ['lios-doubt', 'colossus', 'herald'],
+    'heart-of-night': ['hollow-vanguard', 'shadow-lio', 'hollow-keeper'],
+}
+
+
 def _hex(c):
     c = c.lstrip('#')
     return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
@@ -518,7 +532,7 @@ def build():
     m = Map(os.path.join(VENDOR, 'main-characters-home', 'Tiled_files', 'Exterior.tmx'))
     with open(os.path.join(ROOT, 'sprites', 'npc', 'cast.json')) as f:
         cast = json.load(f)
-    areas = [{'id': 'mae-house', 'name': "Mae's Cottage", 'region': 'wickhaven'}]
+    areas = [{'id': 'mae-house', 'name': "Mae's Cottage", 'region': 'wickhaven', 'bosses': LAIRS['mae-house']}]
     for rid, cfg in REGIONS.items():
         a = Area(rid, cfg, m)
         a.path()
@@ -534,6 +548,6 @@ def build():
         a.tufts()
         a.people_and_foes(cast)
         a.write()
-        areas.append({'id': rid, 'name': cfg['name'], 'region': rid})
+        areas.append({'id': rid, 'name': cfg['name'], 'region': rid, 'bosses': LAIRS.get(rid, [])})
     with open(out('sprites', 'overworld', 'areas.json'), 'w') as f:
         json.dump(areas, f, indent=1)

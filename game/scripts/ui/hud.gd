@@ -23,6 +23,11 @@ var stick_origin := Vector2.ZERO
 var stick_at := Vector2.ZERO
 var title := ""
 var title_at := 0
+var boss: Boss
+var boss_trail := 1.0
+var boss_from := 1.0
+var boss_hit_at := -10000
+var boss_hp := -1
 
 
 func _ready() -> void:
@@ -68,6 +73,7 @@ func _draw_hud() -> void:
 	var k := Game.now() - title_at
 	if title != "" and k >= 0 and k < 2200 and not (k > 1900 and (k / 80) % 2 == 1):
 		FX.draw_text(view, title, Vector2(180, 30), Color8(0xFF, 0xD2, 0x7A), true)
+	_boss_bar()
 	# step charges
 	for i in 2:
 		view.draw_rect(Rect2(at + Vector2(i * 5, 9), Vector2(3, 3)), Color8(120, 200, 255) if i < hero.step_charges else EMPTY)
@@ -78,6 +84,25 @@ func _draw_hud() -> void:
 	if stick_id >= 0:
 		view.draw_circle(stick_origin, 22, Color(1, 1, 1, 0.12))
 		view.draw_circle(stick_at, 9, Color(1, 1, 1, 0.35))
+
+
+func _boss_bar() -> void:
+	## The boss's name and HP under Lio's: the same damage trail (hud-ui), red, 300 px.
+	if not is_instance_valid(boss) or boss.dead:
+		return
+	var f: float = float(boss.hp) / boss.max_hp
+	if boss_hp >= 0 and boss.hp < boss_hp:
+		boss_from = maxf(boss_trail, f)
+		boss_hit_at = Game.now()
+	boss_hp = boss.hp
+	var u := clampf((Game.now() - boss_hit_at - 200) / 250.0, 0.0, 1.0)
+	boss_trail = maxf(lerpf(boss_from, f, u * u * (3.0 - 2.0 * u)), f)
+	var r := Rect2(30, 66, 300, 6)
+	FX.draw_text(view, boss.title, Vector2(180, 48), Color8(0xFF, 0xD2, 0x7A), true)
+	view.draw_rect(r, OUTLINE)
+	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(298, 4)), EMPTY)
+	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(roundi(298 * boss_trail), 4)), TRAIL)
+	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(roundi(298 * f), 4)), Color8(0xB0, 0x28, 0x1C))
 
 
 func show_title(text: String, delay_ms := 0) -> void:

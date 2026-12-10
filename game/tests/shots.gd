@@ -62,4 +62,18 @@ func _ready() -> void:
 		await get_tree().create_timer(0.8).timeout
 		await shot("%d-%s" % [n, a["id"]])
 		n += 1
+	for bid in ["gloomhound", "magma-drake", "hollow-keeper"]:
+		Game.return_area = "mae-house"
+		Game.go("arena", "start", bid)
+		await get_tree().create_timer(1.6).timeout
+		var b: Boss = get_tree().get_first_node_in_group("boss")
+		var hh: Hero = get_tree().get_first_node_in_group("hero")
+		hh.safe_until = Game.now() + 100000
+		hh.position = b.position + Vector2(10, 40)
+		for i in 40:
+			await get_tree().create_timer(0.05).timeout
+			if b.state == "windup" and b.marker.progress > 0.5:
+				break
+		await shot("%d-boss-%s" % [n, bid])
+		n += 1
 	get_tree().quit()

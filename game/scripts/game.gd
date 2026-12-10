@@ -5,6 +5,7 @@ const SPRITES := "res://assets/sprites/"
 const TILE := 16
 
 var hero_hp := 100
+var return_area := "mae-house"                     # where a lair fight sends him back to
 ## The UI font: Planes_ValMore, a pixel font drawn on a grid of 68 units in 1000, so at 15 px one font pixel
 ## is one game pixel. Antialiasing, hinting and sub-pixel positioning are off (pixel-perfect rule 6).
 const FONT_PATH := "res://assets/fonts/planes-valmore.ttf"

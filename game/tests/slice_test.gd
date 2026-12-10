@@ -164,5 +164,34 @@ func _ready() -> void:
 	hero.touch_move = Vector2.ZERO
 	check(hero.position.x < 300, "the sea stops him at the shore (x %.0f)" % hero.position.x)
 
+	# every boss: into the arena from a lair, a few seconds of fight, then the phases and a win
+	var bosses: Dictionary = Game.data("enemies/bosses.json")
+	var struck := 0
+	for bid in bosses:
+		Game.return_area = "saltmere"
+		Game.go("arena", "start", bid)
+		await wait_for("arena.gd", 900)
+		var boss: Boss = get_tree().get_first_node_in_group("boss")
+		hero = get_tree().get_first_node_in_group("hero")
+		hero.safe_until = Game.now() + 100000             # keep him standing through the tour
+		hero.position = boss.position + Vector2(0, 30)
+		await frames(110)
+		if boss.state in ["windup", "strike", "rest", "move"] and boss.marker != null:
+			struck += 1
+		if bid == "hollow-keeper" or bid == "keeper-21":
+			boss.safe_until = 0
+			boss.take_hit(int(boss.max_hp * 0.55), hero.position, {"hitstop_ms": 0}, 0)
+			check(boss.phase == 1 and boss._name("idle") != "idle", "%s changes form (%s)" % [boss.title, boss._name("idle")])
+	check(struck == bosses.size(), "all %d bosses fight in the arena (%d did)" % [bosses.size(), struck])
+	Game.return_area = "frostpeak"
+	Game.go("arena", "start", "gloomhound")
+	await wait_for("arena.gd", 900)
+	var gh: Boss = get_tree().get_first_node_in_group("boss")
+	check(gh.title == "Gloomhound Alpha" and level().hud.boss == gh, "the boss bar names the Gloomhound Alpha")
+	gh.take_hit(9999, gh.position + Vector2(0, 20), {"hitstop_ms": 0}, 0)
+	await frames(10)
+	check(gh.anim == "dissolve", "the boss dissolves")
+	check(await wait_for("overworld.gd", 900) and level().area_id == "frostpeak", "a won lair sends him back to the Frozen Pass")
+
 	print("TESTS %s: %d failed" % ["PASSED" if fails == 0 else "FAILED", fails])
 	get_tree().quit(fails)

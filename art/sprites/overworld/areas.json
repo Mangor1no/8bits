@@ -2,31 +2,61 @@
  {
   "id": "mae-house",
   "name": "Mae's Cottage",
-  "region": "wickhaven"
+  "region": "wickhaven",
+  "bosses": [
+   "gloomhound",
+   "thornmother",
+   "sentinel"
+  ]
  },
  {
   "id": "mossback",
   "name": "Mossback Hills",
-  "region": "mossback"
+  "region": "mossback",
+  "bosses": [
+   "bramblebeast",
+   "mirror-knight",
+   "pip"
+  ]
  },
  {
   "id": "saltmere",
   "name": "The Fogbound Road",
-  "region": "saltmere"
+  "region": "saltmere",
+  "bosses": [
+   "caravan",
+   "siren",
+   "bog-wyrm"
+  ]
  },
  {
   "id": "frostpeak",
   "name": "The Frozen Pass",
-  "region": "frostpeak"
+  "region": "frostpeak",
+  "bosses": [
+   "avalanche-troll",
+   "ice-warden",
+   "black-knight"
+  ]
  },
  {
   "id": "embermines",
   "name": "The Ember Mines",
-  "region": "embermines"
+  "region": "embermines",
+  "bosses": [
+   "sandshade-scorpion",
+   "cinder-golem",
+   "magma-drake"
+  ]
  },
  {
   "id": "sylvanreach",
   "name": "Thornwall",
-  "region": "sylvanreach"
+  "region": "sylvanreach",
+  "bosses": [
+   "thornwall",
+   "codex",
+   "keeper-21"
+  ]
  }
 ]

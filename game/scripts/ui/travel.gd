@@ -36,15 +36,31 @@ func _process(_dt: float) -> void:
 
 func _draw_ui() -> void:
 	buttons.clear()
-	FX.draw_text(view, "The lantern posts", Vector2(180, 120), GOLD, true)
-	FX.draw_text(view, "Where to?", Vector2(180, 140), DIM, true)
+	FX.draw_text(view, "The lantern posts", Vector2(180, 40), GOLD, true)
+	var y := 66
 	for i in areas.size():
 		var a: Dictionary = areas[i]
-		var r := Rect2(60, 180 + i * 40, 240, 30)
+		var r := Rect2(60, y, 240, 26)
 		view.draw_rect(r, Color8(0x3A, 0x2D, 0x54) if a["id"] == here else Color8(0x1E, 0x19, 0x26))
-		FX.draw_text(view, a["name"], r.position + Vector2(r.size.x / 2, 8), INK if a["id"] != here else GOLD, true)
+		FX.draw_text(view, a["name"], r.position + Vector2(r.size.x / 2, 6), INK if a["id"] != here else GOLD, true)
 		buttons.append([r, a["id"]])
-	var stay := Rect2(60, 200 + areas.size() * 40, 240, 30)
+		y += 30
+	var mine: Array = []
+	for a in areas:
+		if a["id"] == here:
+			mine = a.get("bosses", [])
+	if not mine.is_empty():
+		y += 10
+		FX.draw_text(view, "The lairs nearby", Vector2(180, y), GOLD, true)
+		y += 22
+		var bj: Dictionary = Game.data("enemies/bosses.json")
+		for b in mine:
+			var r := Rect2(40, y, 280, 26)
+			view.draw_rect(r, Color8(0x2E, 0x14, 0x1C))
+			FX.draw_text(view, "%d  %s" % [int(bj[b]["chapter"]), bj[b]["name"]], r.position + Vector2(r.size.x / 2, 6), Color8(0xFF, 0xB0, 0x8A), true)
+			buttons.append([r, "boss:" + b])
+			y += 30
+	var stay := Rect2(60, y + 8, 240, 26)
 	FX.draw_text(view, "Stay here", stay.position + Vector2(stay.size.x / 2, 8), DIM, true)
 	buttons.append([stay, ""])
 
@@ -52,7 +68,10 @@ func _draw_ui() -> void:
 func go(id: String) -> void:
 	closed.emit()
 	queue_free()
-	if id != "" and id != here:
+	if id.begins_with("boss:"):
+		Game.return_area = here if here != "" else "mae-house"
+		Game.go("arena", "start", id.substr(5))
+	elif id != "" and id != here:
 		Game.go("overworld", "post", id)
 
 
