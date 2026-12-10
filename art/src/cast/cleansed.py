@@ -300,95 +300,130 @@ def _freckles_on(c, cells, seed, rate):
 
 
 # ---------------------------------------------------------------------------
-# The Forge Warden: a black-iron golem with lava seams, an anvil on its back
+# The Forge Warden: a stone golem built of slabs (each outlined on its own, like stacked rocks), a small
+# head sunk between boulder shoulders, fists hanging to its knees; mottled warm stone with weathered brown
+# patches, ember eyes and forge-hot seams between the slabs.
 # ---------------------------------------------------------------------------
 FW, FH, FAX, FAY = 64, 72, 32, 66
-IRON = ['#6A6A78', '#4A4A56', '#33333C', '#202026']
+STONE = ['#D2C8AA', '#A89F88', '#7E786D', '#5B5751', '#423F3B']   # light -> dark
+RUST = ['#8E6C4C', '#6B4F39']                                       # weathered patches
+FAR = ['#8C8576', '#6A655C', '#504D48', '#3C3A37', '#2F2D2B']      # the far side, a step darker
 LAVA = ['#FFE08A', '#FFB040', '#FF7A2A', '#C84A1A']
-ANVIL = ['#8C95A3', '#6E7686', '#4A505C', '#2E3238']
+IRON = STONE + RUST + FAR                                           # what the forge glow may tint
 
 
-def _seams(cells, lines, hot):
-    lit = {}
-    for (x0, y0), (x1, y1) in lines:
-        n = max(abs(x1 - x0), abs(y1 - y0), 1)
-        for k in range(n + 1):
-            x = round(x0 + (x1 - x0) * k / n)
-            y = round(y0 + (y1 - y0) * k / n)
-            if (x, y) in cells:
-                lit[(x, y)] = LAVA[1 - hot] if k % 3 else LAVA[0 if hot else 2]
-    return lit
-
-
-def _anvil(c, x, y, flip=False):
-    rows = ["HHHHHHHHHHHHHH..", ".HHHHHHHHHHHHHhh", "...hhhhhhhhhh...", ".....mmmmmm.....",
-            "....mmmmmmmm....", "...dddddddddd..."]
-    pal = {'H': ANVIL[0], 'h': ANVIL[1], 'm': ANVIL[2], 'd': ANVIL[3]}
+def _slab(x0, y0, x1, y1, seed, pal=STONE, round_=4.0):
+    """A stone block filling x0..x1, y0..y1 (inclusive), corners rounded by |u|^round_ + |v|^round_ <= 1,
+    lit from the upper left in flat bands, mottled with light chips, brown weathering and a little dither."""
+    cx, cy = (x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2
+    rx, ry = (x1 - x0 + 1) / 2, (y1 - y0 + 1) / 2
     cells = {}
-    for j, r in enumerate(rows):
-        for k, ch in enumerate(r[::-1] if flip else r):
-            if ch != '.':
-                cells[(x + k, y + j)] = pal[ch]
-    c.part(cells)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            u, v = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            if abs(u) ** round_ + abs(v) ** round_ > 1:
+                continue
+            val = -0.35 * u - 1.0 * v + 0.55 * (_hash(x // 4, y // 3, seed) - 0.5)
+            k = 0 if val > 0.62 else 1 if val > 0.15 else 2 if val > -0.5 else 3 if val > -1.0 else 4
+            if v > 0.72 or (u > 0.8 and v > -0.3):
+                k = max(k, 3)                                   # the underside and the far edge in shade
+            col = pal[k]
+            if pal is STONE and 1 <= k <= 3 and _hash(x // 4, y // 3, seed + 7) > 0.8:
+                col = RUST[0 if k <= 2 else 1]
+            elif k == 2 and _hash(x // 5, y // 4, seed + 9) > 0.8 and (x + y) % 2 == 0:
+                col = pal[3]                                    # pitted stone
+            cells[(x, y)] = col
+    return cells
+
+
+def _hot(cells, pts, hot):
+    """Forge-hot seam pixels at pts (only where they fall on the stone)."""
+    return {q: (LAVA[1 - hot] if n % 2 else LAVA[0 if hot else 2]) for n, q in enumerate(pts) if q in cells}
+
+
+def _face(x, y, talk, w=12):
+    """Eyes and mouth on a head whose left edge is x, top y (front view)."""
+    f = {}
+    for ex in (x + 2, x + w - 4):                               # deep sockets, an ember in each
+        f.update({(ex - 1, y + 4): STONE[4], (ex, y + 4): STONE[4], (ex + 1, y + 4): STONE[4], (ex + 2, y + 4): STONE[4],
+                  (ex - 1, y + 5): STONE[4], (ex + 2, y + 5): STONE[4]})
+        f.update({(ex, y + 5): LAVA[0], (ex + 1, y + 5): LAVA[1]})
+    for dx in range(2, w - 2):                                  # a grin of square teeth
+        f[(x + dx, y + 8)] = STONE[0] if dx % 2 else STONE[4]
+        if talk:
+            f[(x + dx, y + 9)] = STONE[4] if dx in (2, w - 3) else LAVA[3] if dx % 3 else STONE[4]
+            f[(x + dx, y + 10)] = STONE[1] if dx % 2 == 0 else STONE[4]
+    return f
 
 
 def _warden(view, action, i):
     c = Canvas()
     hot = 1 if (action == 'idle' and i in (2, 3, 4)) or (action == 'talk' and i in (1, 3, 4)) else 0
     talk = action == 'talk' and i in (1, 3, 4)
+    up = -1 if (action == 'idle' and i in (3, 4, 5)) or talk else 0   # it breathes: the top half lifts
     glow_cells = {}
     if view == 'down':
-        _anvil(c, FAX - 8, 17)                                                              # on its back
-        for ax in (FAX - 21, FAX + 20):
-            c.part(blob(ax, FAY - 24, 6, 12, IRON, seed=ax))
-            fist = blob(ax, FAY - 11, 6, 5, IRON, seed=ax + 3)
-            attach(c, fist)
-            glow_cells.update(_seams(fist, [((ax - 3, FAY - 12), (ax + 3, FAY - 12))], hot))
-        body = blob(FAX, FAY - 28, 16, 15, IRON, seed=51)
-        c.part(body)
-        for lx in (FAX - 8, FAX + 7):                                                      # legs out of the hips
-            attach(c, blob(lx, FAY - 8, 5, 9, IRON, seed=lx), behind=True)
-        for sx in (FAX - 13, FAX + 12):                                                    # shoulder plates
-            c.part(blob(sx, FAY - 40, 7, 5, IRON, seed=sx))
-        head = blob(FAX, FAY - 43, 7.5, 6.5, IRON, seed=52)
-        c.part(head)
-        lines = [((FAX, FAY - 38), (FAX - 1, FAY - 30)), ((FAX - 1, FAY - 30), (FAX + 2, FAY - 22)),
-                 ((FAX - 9, FAY - 32), (FAX - 3, FAY - 28)), ((FAX + 10, FAY - 25), (FAX + 4, FAY - 24)),
-                 ((FAX - 12, FAY - 20), (FAX - 7, FAY - 17))]
-        glow_cells.update(_seams(body, lines, hot))
-        eyes = {(FAX - 4, FAY - 44): LAVA[0], (FAX - 3, FAY - 44): LAVA[1], (FAX + 2, FAY - 44): LAVA[1],
-                (FAX + 3, FAY - 44): LAVA[0]}
-        mouth = {(FAX + dx, FAY - 40): (LAVA[1 if talk else 3] if dx % 2 == 0 else IRON[3]) for dx in range(-3, 3)}
-        if talk:
-            mouth.update({(FAX + dx, FAY - 39): LAVA[2] for dx in range(-2, 2)})
-        glow_cells.update(eyes)
-        glow_cells.update(mouth)
+        c.part(_slab(FAX - 10, FAY - 22, FAX + 9, FAY - 12, 30))                         # hips
+        for lx, sd in ((FAX - 15, 1), (FAX + 5, 2)):                                     # legs, set wide
+            c.part(_slab(lx, FAY - 17, lx + 10, FAY - 7, 10 + sd))
+            c.part(_slab(lx - 2 + (sd == 2), FAY - 7, lx + 11 + (sd == 2), FAY - 1, 20 + sd))
+        c.part(_slab(FAX - 11, FAY - 29 + up, FAX + 10, FAY - 18 + up, 31))            # belly
+        chest = {}
+        for px0, sd in ((FAX - 14, 3), (FAX + 1, 4)):                                    # two chest slabs
+            sl = _slab(px0, FAY - 43 + up, px0 + 13, FAY - 28 + up, 40 + sd)
+            c.part(sl)
+            chest.update(sl)
+        crack = [(FAX - 8, FAY - 36), (FAX - 7, FAY - 35), (FAX - 7, FAY - 34), (FAX - 6, FAY - 33), (FAX - 5, FAY - 33)]
+        crack = [(x, y + up) for x, y in crack]
+        c.raw({q: STONE[4] for q in crack if q in chest})
+        glow_cells.update(_hot(chest, crack[1:4], hot))
+        for side in (-1, 1):                                                             # arms
+            ax = FAX + side * 23 - (side > 0)
+            c.part(_slab(ax - 5, FAY - 35 + up, ax + 5, FAY - 22, 50 + side))           # forearm
+            fist = _slab(ax - 7, FAY - 25, ax + 7, FAY - 10, 60 + side)
+            c.part(fist)
+            glow_cells.update(_hot(fist, [(ax - 4 + k, FAY - 20) for k in range(0, 10, 3)], hot))
+            sx0 = FAX - 26 if side < 0 else FAX + 7
+            c.part(_slab(sx0, FAY - 50 + up, sx0 + 19, FAY - 33 + up, 70 + side))      # shoulder boulder
+        hx, hy = FAX - 7, FAY - 52 + up                                                  # the head, sunk low
+        c.part(_slab(hx, hy, hx + 13, hy + 12, 80))
+        c.part({(hx + dx, hy + 2): STONE[1] for dx in range(2, 12)}, outline=False)     # the brow
+        face = _face(hx + 1, hy, talk)
+        c.raw({k: v for k, v in face.items() if v not in LAVA})
+        glow_cells.update({k: v for k, v in face.items() if v in LAVA})
+        shadow = (FAX, FAY, 24, 3)
+    else:                                                                                # facing right, hunched
+        c.part(_slab(FAX - 11, FAY - 18, FAX - 2, FAY - 1, 11, FAR))                    # far leg
+        c.part(_slab(FAX + 3, FAY - 25, FAX + 15, FAY - 11, 61, FAR))                  # far fist, a step behind
+        c.part(_slab(FAX - 12, FAY - 40 + up, FAX + 7, FAY - 15, 32))                  # the back and belly
+        c.part(_slab(FAX - 4, FAY - 18, FAX + 5, FAY - 6, 12))                         # near leg
+        c.part(_slab(FAX - 5, FAY - 7, FAX + 8, FAY - 1, 22))                          # near foot
+        c.part(_slab(FAX - 11, FAY - 50 + up, FAX + 8, FAY - 32 + up, 71))            # near shoulder boulder
+        hx, hy = FAX + 4, FAY - 45 + up                                                 # head thrust forward, low
+        c.part(_slab(hx, hy, hx + 11, hy + 11, 81))
+        c.part({(hx + dx, hy + 2): STONE[1] for dx in range(2, 11)}, outline=False)
+        c.raw({(hx + 7, hy + 4): STONE[4], (hx + 8, hy + 4): STONE[4], (hx + 9, hy + 4): STONE[4], (hx + 10, hy + 4): STONE[4],
+               (hx + 7, hy + 5): STONE[4]})
+        glow_cells.update({(hx + 8, hy + 5): LAVA[0], (hx + 9, hy + 5): LAVA[1]})
+        for dx in range(5, 11):
+            c.raw({(hx + dx, hy + 8): STONE[0] if dx % 2 else STONE[4]})
+            if talk:
+                c.raw({(hx + dx, hy + 9): STONE[4], (hx + dx, hy + 10): STONE[1] if dx % 2 == 0 else STONE[4]})
+                if dx % 3:
+                    glow_cells[(hx + dx, hy + 9)] = LAVA[3]
+        c.part(_slab(FAX - 3, FAY - 36 + up, FAX + 7, FAY - 22, 51))                   # near forearm
+        fist = _slab(FAX - 3, FAY - 24, FAX + 11, FAY - 9, 62)
+        c.part(fist)
+        glow_cells.update(_hot(fist, [(FAX + 1 + k, FAY - 19) for k in range(0, 10, 3)], hot))
         shadow = (FAX, FAY, 20, 3)
-    else:
-        _anvil(c, FAX - 22, FAY - 47, flip=True)
-        body = blob(FAX - 2, FAY - 28, 13, 15, IRON, seed=62)
-        c.part(body)
-        attach(c, blob(FAX - 4, FAY - 8, 5, 9, IRON[1:] + IRON[-1:], seed=61), behind=True)
-        head = blob(FAX + 8, FAY - 41, 6.5, 6, IRON, seed=63)
-        c.part(head)
-        attach(c, blob(FAX + 4, FAY - 8, 5, 9, IRON, seed=64))
-        c.part(blob(FAX + 6, FAY - 25, 6, 12, IRON, seed=65))
-        fist = blob(FAX + 8, FAY - 11, 6, 5, IRON, seed=66)
-        attach(c, fist)
-        glow_cells.update(_seams(body, [((FAX - 2, FAY - 38), (FAX - 6, FAY - 28)), ((FAX - 6, FAY - 28), (FAX - 3, FAY - 18)),
-                                        ((FAX - 12, FAY - 30), (FAX - 7, FAY - 27))], hot))
-        glow_cells.update(_seams(fist, [((FAX + 5, FAY - 12), (FAX + 11, FAY - 12))], hot))
-        glow_cells.update({(FAX + 10, FAY - 42): LAVA[0], (FAX + 11, FAY - 42): LAVA[1]})
-        glow_cells.update({(FAX + 9 + dx, FAY - 38): (LAVA[1 if talk else 3] if dx % 2 == 0 else IRON[3])
-                           for dx in range(0, 5)})
-        shadow = (FAX, FAY, 18, 3)
-    c.raw(glow_cells)
-    glow = _halo(set(glow_cells), LAVA[1], near=60 if hot else 40, far=20 if hot else 12, r1=1.5, r2=2.6)
+    c.raw({k: v for k, v in glow_cells.items() if v in LAVA})
+    c.raw({k: v for k, v in glow_cells.items() if v not in LAVA})
+    hotset = {k for k, v in glow_cells.items() if v in LAVA}
+    glow = _halo(hotset, LAVA[1], near=60 if hot else 40, far=20 if hot else 12, r1=1.5, r2=2.6)
     glow = {k: v for k, v in glow.items() if k not in c.px or c.px[k] in IRON}
-    # a spark rising off the anvil now and then
-    if action == 'idle' and i in (5, 6, 7):
-        sx = FAX + 6 if view == 'down' else FAX - 14
-        c.raw({(sx + (i == 7), 9 - (i - 5) * 3 + (0 if view == 'down' else 10)): LAVA[0 if i < 7 else 1]})
+    if action == 'idle' and i in (5, 6, 7):                     # an ember drifts up off a hot knuckle
+        sx = FAX + 18 if view == 'down' else FAX + 6
+        c.raw({(sx + (i == 7), FAY - 24 - (i - 5) * 3): LAVA[0 if i < 7 else 1]})
     return c.px, glow, shadow
 
 
