@@ -5,7 +5,7 @@
 #   scripts/play --rebuild    always rebuild first
 #   scripts/play --no-build   play the build in play/ as it is
 #   scripts/play --no-open    don't open the browser (just serve)
-#   scripts/play --native     run it in a Godot window instead (needs Godot 4.7 installed on this Mac)
+#   scripts/play --native     run it in a Godot window instead (Godot 4.7: Godot.app here, in Applications, or on PATH)
 #   PORT=9000 scripts/play    serve on another port (default 8060)
 #
 # The build runs in Docker (scripts/godot web). Ctrl-C stops the server.
@@ -27,7 +27,9 @@ done
 
 if [ "$native" = 1 ]; then
   godot_bin=$(command -v godot || command -v godot4 || true)
-  [ -z "$godot_bin" ] && [ -x /Applications/Godot.app/Contents/MacOS/Godot ] && godot_bin=/Applications/Godot.app/Contents/MacOS/Godot
+  for app in "$ROOT/Godot.app" /Applications/Godot.app "$HOME/Applications/Godot.app"; do
+    [ -z "$godot_bin" ] && [ -x "$app/Contents/MacOS/Godot" ] && godot_bin="$app/Contents/MacOS/Godot"
+  done
   if [ -z "$godot_bin" ]; then
     echo "Godot isn't installed on this Mac (brew install --cask godot). Without it: scripts/play" >&2
     exit 1
