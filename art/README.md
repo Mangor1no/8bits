@@ -31,7 +31,11 @@ shadow and boss gets baked deaths in `sprites/enemies/deaths/`: a dissolve from 
 edge, and for upright shades and four-legged beasts a knockdown (RotSprite-rotated, beasts rolling onto
 their backs). `previews/enemies/deaths.png` shows them.
 
-**The region areas** (`build.py regions`, `src/builders/regions.py`): a first area for each region, built from
+**Day and night** (`src/builders/daynight.py`, run by the regions part after `overworld`): the cottage's ground and
+props as palette rows (dusk, blue hour, night, dawn) in OKLab with lamplit window glass, and Wickhaven at Night.
+
+**The region areas** (`build.py regions`, `src/builders/regions.py`): a first area for each region (and the three
+special ones: Concord in sepia, Wickhaven at Night, the Heart of Night), built from
 the CraftPix packs: the cottage pack's grass/dirt pieces as a dual-grid autotile recoloured to the region,
 a winding path, water and lava with distance fields, the packs' shadow-less props, townsfolk, roaming shadows
 and a lantern post. Previews in `previews/overworld/`.

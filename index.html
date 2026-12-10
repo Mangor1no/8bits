@@ -2382,7 +2382,7 @@ function cbShadowBolt(e, ang) {
     },
     sortY() { return this.y + 8; },
     draw(ctx) {
-      ctx.fillStyle = 'rgba(12,10,22,0.3)'; ctx.beginPath(); ctx.ellipse(Math.round(this.x), Math.round(this.y + 9), 3, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+      groundShadow(ctx, this.x, this.y + 9, 3, 1.5);
       projFrame(ctx, 'shadow-bolt', ang, Math.floor((cb.g - g0) / (1000 / P.fps)), Math.round(this.x), Math.round(this.y));
     } };
   cb.objs.push(b);
@@ -2441,7 +2441,7 @@ function cbDrawShadow(ctx, e) {
   else loop('idle');
   const [row0, n] = A[anim], di = S.dirs.length > 4 ? S.dirs.indexOf(dir8(deg)) : S.dirs.indexOf(dirOf(deg)), fi = anim === 'death' || anim === 'attack' ? Math.min(f, n - 1) : f % n;
   if (hide) {                                        // under the ground: a dark hole where it went down, ember sparks at the circle
-    ctx.fillStyle = 'rgba(14,10,22,0.6)'; ctx.beginPath(); ctx.ellipse(Math.round(a.from.x), Math.round(a.from.y), 6, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    groundShadow(ctx, a.from.x, a.from.y, 6, 2.5);
     const k = Math.max(0, (t - (a.hit - 600)) / 600);
     for (let i = 0; k > 0 && i < 6; i++) {
       const s2 = (g / 300 + i / 6) % 1, sx = a.x + Math.sin(i * 2.1 + g / 200) * 10 * k, sy = a.y + Math.cos(i * 1.7) * 3 - s2 * 8;
@@ -2460,8 +2460,7 @@ function cbDrawShadow(ctx, e) {
   const x = Math.round(px0 - ax), y = Math.round(py0 - ay - lift + sink * (F.top + 2));
   let fade = 1;
   if (e.dead) { const k = (g - e.diedAt) / 1100; if (k >= 1) return; fade = 1 - Math.max(0, (k - 0.55) / 0.45); }
-  ctx.fillStyle = `rgba(12,10,22,${(fly ? 0.28 : 0.35) * fade})`;          // its shadow on the ground
-  ctx.beginPath(); ctx.ellipse(Math.round(px0), Math.round(py0) + 1, fly ? 5 : F.big ? 11 : 8, fly ? 2 : 3, 0, 0, Math.PI * 2); ctx.fill();
+  if (fade > 0.5) groundShadow(ctx, px0, py0 + 1, fly ? 5 : F.big ? 11 : 8, fly ? 2 : 3);   // its shadow on the ground (a multiply; gone as it fades)
   if (e.elite && !e.dead) {                          // an Elite: a violet aura round it, pulsing
     const p = 0.5 + 0.5 * Math.sin(g / 180);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(154,106,224,${(0.18 + 0.12 * p).toFixed(2)})`;
@@ -2563,7 +2562,7 @@ function cbThornSpike(ctx, x, y, t, h, i, pal = GB_LOOK.thorns) {         // one
   if (t < 0 || t > 600) return;
   const k = t < 60 ? t / 60 : t < 380 ? 1 : 1 - (t - 380) / 220, H = Math.round(h * k), X = Math.round(x), Y = Math.round(y), lean = i % 3 - 1;
   if (H < 2) return;
-  ctx.fillStyle = 'rgba(14,10,22,0.45)'; ctx.fillRect(X - 4, Y, 9, 2);
+  groundShadow(ctx, X, Y + 1, 4.5, 1);
   for (let r = 0; r < H; r++) {                      // widest at the root, a point at the top, leaning a little; lit from the left
     const w = Math.max(0, Math.round(3.5 * (1 - r / H))), cx = X + Math.round(lean * r / H * 3);
     ctx.fillStyle = pal[0]; ctx.fillRect(cx - w - 1, Y - r, w * 2 + 3, 1);
@@ -4192,7 +4191,7 @@ function cbDraw() {
   list.push({ y: h.y, hero: true, draw: c => {
     for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'back', f, a.row, h.x, h.y); }
     if (cb.redFox && g < cb.redFox.until) for (let k = 0; k < cb.redFox.clones; k++) cbDrawHero(c, Math.round(h.x + (k ? 12 : -12)), Math.round(h.y + 4), 0.65, ['#5a0a14', 0.75]);
-    if (tk >= 0 && !hidden) { c.fillStyle = 'rgba(14,10,22,0.45)'; c.beginPath(); c.ellipse(Math.round(h.x), Math.round(h.y), 7 - 3 * Math.sin(tk * Math.PI), 2.5, 0, 0, Math.PI * 2); c.fill(); }   // in the air: his shadow stays on the ground
+    if (tk >= 0 && !hidden) groundShadow(c, h.x, h.y, Math.round(7 - 3 * Math.sin(tk * Math.PI)), 2.5);   // in the air: his shadow stays on the ground
     if (!hidden) cbDrawHero(c, Math.round(h.x), Math.round(h.y - ride));
     for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'front', f, a.row, h.x, h.y); }
   } });

@@ -351,3 +351,96 @@ class Footprints extends Node2D:
 			draw_rect(Rect2(at + Vector2(-1, 0), Vector2(3, 2)), INSIDE)
 			if age < 1000:
 				draw_rect(Rect2(at + Vector2(0, 0), Vector2(1, 2)), DEEP)
+
+
+class Wind extends RefCounted:
+	## The wind field (foliage-and-props): six gusts on a 20 s pattern travel across the map along
+	## x + 0.25 y; a wave with a 1.54 s period and 69 px wavelength makes neighbours move together.
+	## [enter s, speed px/s, centre y, half height (0 = all), length px, strength]
+	const GUSTS := [[18.6, 65, 0, 0, 44, 1.25], [19.8, 65, 0, 0, 26, 0.5], [1.5, 60, 95, 45, 30, 0.6],
+		[6.0, 55, 150, 60, 34, 0.75], [7.3, 55, 145, 65, 30, 0.9], [8.5, 50, 50, 55, 30, 0.55]]
+
+	static func field(p: Vector2, t: float, spread: float) -> float:
+		var along := p.x + 0.25 * p.y
+		var sum := 0.0
+		for g in GUSTS:
+			var path: float = g[1] * 20.0
+			var d := fposmod(along - g[1] * (t - g[0]) + path / 2.0, path) - path / 2.0
+			var a: float = g[5] * exp(-pow(d / (g[4] * spread), 2.0))
+			if g[3] > 0:
+				a *= exp(-pow((fposmod(p.y, 200.0) - g[2]) / (g[3] * (1.6 if spread > 1.0 else 1.0)), 2.0))
+			sum += a
+		return sum
+
+	static func pose(p: Vector2, weight: float, t: float) -> Vector2:
+		## A clump's offset in whole pixels: it walks rest -> up -> up-right -> right -> back.
+		var gust := field(p, t, 1.0)
+		var breeze := minf(1.0, 1.6 * field(p, t, 2.2))
+		var a := TAU * (t / 1.54 - (p.x + 0.25 * p.y) / 69.0)
+		var dx := weight * (0.9 * breeze + 1.3 * gust) * (0.5 - 0.5 * cos(a))
+		var dy := -weight * (0.75 * breeze + 0.5 * gust) * maxf(sin(a), 0.0)
+		return Vector2(round(dx), round(dy))
+
+
+class WindTree extends Node2D:
+	## A tree split by the art build: inside layer, still trunk, leaf clumps that step through 1 px poses
+	## ten times a second (never every frame: that reads as jitter).
+	var clumps := []                                 # [sprite, rest position, weight, world centre]
+	var next_pose := 0
+
+	func build(p: Dictionary, atlas: Texture2D, mat: Material) -> void:
+		var top := Vector2(p["pos"][0], p["pos"][1])
+		var base := float(p["base"])
+		position = Vector2(top.x, base)
+		var w: Dictionary = p["wind"]
+		for key in ["inside", "trunk"]:
+			add_child(_sprite(atlas, w[key], Vector2(0, top.y - base), mat))
+		for c in w["clumps"]:
+			var rest := Vector2(c[4], top.y + c[5] - base)
+			var s := _sprite(atlas, c, rest, mat)
+			add_child(s)
+			clumps.append([s, rest, float(c[6]), position + rest + Vector2(c[2], c[3]) / 2.0])
+
+	func _sprite(atlas: Texture2D, r: Array, at: Vector2, mat: Material) -> Sprite2D:
+		var s := Sprite2D.new()
+		s.texture = atlas
+		s.centered = false
+		s.region_enabled = true
+		s.region_rect = Rect2(r[0], r[1], r[2], r[3])
+		s.position = at
+		s.material = mat
+		return s
+
+	func _process(_dt: float) -> void:
+		if Game.now() < next_pose:
+			return
+		next_pose = Game.now() + 100
+		var t := Game.now() / 1000.0
+		for c in clumps:
+			c[0].position = c[1] + Wind.pose(c[3], c[2], t)
+
+
+class Bush extends Sprite2D:
+	## A bush that squashes when Lio walks into it and springs back when he leaves (pre-drawn frames from the
+	## art build, 4 ticks each, scaled from the base), reacting only on entering and leaving.
+	var frames := []
+	var rest := Rect2()
+	var box := Rect2()
+	var inside := false
+	var seq := []
+	var seq_at := 0
+
+	func _process(_dt: float) -> void:
+		var hero := get_tree().get_first_node_in_group("hero") as Node2D
+		if hero:
+			var f := hero.global_position
+			var now := f.x - 9 < box.end.x and box.position.x < f.x + 9 and f.y - 26 < box.end.y and box.position.y < f.y
+			if now != inside:
+				inside = now
+				seq = [0, 1, 2] if now else [3, 4]
+				seq_at = Game.now()
+		var k := (Game.now() - seq_at) / 67
+		var r: Array = frames[seq[k]] if k < seq.size() else []
+		var rr := Rect2(r[0], r[1], r[2], r[3]) if not r.is_empty() else rest
+		region_rect = rr
+		offset = Vector2(round(rest.size.x / 2.0 - rr.size.x / 2.0), -rr.size.y)

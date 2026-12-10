@@ -56,6 +56,9 @@ func _ready() -> void:
 	dir = 2
 	next_attack = Game.now() + 800
 	play(rest_anim)
+	if rest_anim == "fly":                             # a flier hovers ~10 px up: its shadow 30% smaller, 35% lighter at 20 px
+		var q := 10.0 / 20.0
+		shadow.texture = Actor.blob(roundi(17 * (1.0 - 0.3 * q)), 4, 1.0 - 0.35 * q)
 
 
 func _move_anim() -> String:
@@ -120,6 +123,8 @@ func _physics_process(_dt: float) -> void:
 			play(rest_anim)
 	move_and_slide()
 	_frame(info["anims"][anim], anim == rest_anim or anim == _move_anim())
+	if rest_anim == "fly":
+		sprite.position.y = -round(8.0 + 2.0 * sin(Game.now() / 300.0))
 
 
 func _roam(t: int) -> void:

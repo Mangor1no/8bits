@@ -11,7 +11,8 @@ https://www.spritecook.ai/blog/pixel-art-normal-maps-from-outline. Follow `pixel
 notes override the prompts.
 
 ## In the game now (2026-12-10)
-- The Ember Mines are dark: a `CanvasModulate` in violet dusk, lit by `PointLight2D`s with 6-band stepped textures (`Scenery.stepped_light`) at the campfires, along the lava and on Lio's lantern. Day/night tables and shadowcasting are not built yet.
+- **Day and night**: `art/src/builders/daynight.py` bakes the cottage's ground and props at dusk, blue hour, night and dawn (OKLab; night is the skill's formula; window glass lamplit), the game steps through the rows (`overworld.gd` `_time_of_day`), and `game/shaders/flash.gdshader` (`tod`) shifts characters the same way. Wickhaven at Night holds the night row.
+- **Shadowcasting** (`Scenery.LightMap`): recursive shadowcasting on 2 px cells, 6 hard bands, the feet of tall props as walls, fixed lights (fires, lava, crystals) and Lio's lantern recast as he walks; fog of war in the Heart of Night. The test checks the skill's 25 / 45 / 69 / 106 cells. Normal maps are not built yet.
 
 ## Our choices
 - "Light is the story": stages start dark and brighten, shadows are violet-black, and the warmest

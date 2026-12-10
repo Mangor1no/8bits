@@ -42,15 +42,22 @@ copies it into the git-ignored `assets/fonts/`). Without the packs, numbers fall
 
 | Area | Region | What it shows |
 |---|---|---|
-| Mae's Cottage | Wickhaven | the cottage map, the meadow, the road east to the temple arena |
-| Mossback Hills | Mossback | a pond (distance-field water), tall grass that leans and flattens, boars and hares |
-| The Fogbound Road | Saltmere | the coast: depth bands, waves rolling in, foam; corals and shells on the tide line |
-| The Frozen Pass | Frostpeak | snow ground, a frozen pond with glare and cracks, snowfall, frost wolves |
-| The Ember Mines | Ember Mines | dark: stepped torchlight from campfires, the lava and Lio's lantern; lava by colour cycling |
-| Thornwall | Sylvanreach | a dusk forest with fireflies and tall grass, rot treants |
+| Mae's Cottage | Wickhaven | the cottage, the meadow, the road east to the temple arena; day, dusk, blue hour, night and dawn in turn |
+| Mossback Hills | Mossback | a pond with the far bank's reflections, ripples and glints; tall grass; trees in the wind |
+| The Fogbound Road | Saltmere | the coast: depth bands, waves rolling in, foam; corals and shells on the tide line; palms in the wind |
+| The Frozen Pass | Frostpeak | snow settling in stages on a bare winter ground, boot prints, a frozen pond, snowfall |
+| The Ember Mines | Ember Mines | dark, lit by shadowcasting from the fires, the lava and Lio's lantern; colour-cycled lava |
+| Concord, Seventy Years Ago | (memory) | a sepia memory town, young Aldric, wraiths |
+| Thornwall | Sylvanreach | a dusk forest with fireflies, tall grass and trees in the wind |
+| Wickhaven at Night | Wickhaven | the cottage held at night, windows lit, the Long Night's shadows about |
+| The Heart of Night | (the end) | ink-black, glowing crystals, fog of war that lifts only where Lio has been |
 
 Every area has a lantern post (fast travel), its region's townsfolk (`npc/cast.json`) and its region's
-shadows roaming near home (they hunt Lio within 90 px). Tall props open a dithered see-through hole when he
+shadows roaming near home (they hunt Lio within 90 px). The post's menu also lists the area's three
+**lairs**: each a boss fight in the temple arena (`scripts/actors/boss.gd`: every one of the 27 bosses,
+telegraphed strikes, phases for the Keepers, a boss bar), won back to where he came from. Bushes squash
+as he walks through them; fliers hover over smaller shadows; near a light in the dark his shadow slants
+away from it. Tall props open a dithered see-through hole when he
 walks behind them; every prop and person casts a multiply shadow. Shadows die as the art re-process baked
 them (`scripts/art reprocess`): upright shades and beasts are knocked down and blink out, the rest dissolve
 from the hit point in an ember edge.
@@ -66,10 +73,10 @@ hero's ranks (R), step to the next (←/→). Its data comes from the art build:
 | Path | What |
 |---|---|
 | `scripts/game.gd` | The `Game` autoload: input, JSON data, level changes behind the iris, screen shake |
-| `scripts/actors/` | `actor.gd` (hit stop, flash, knockback, multiply shadow), `hero.gd`, `foe.gd` |
-| `scripts/levels/` | `level.gd` (y-sorted world, blocks, camera, HUD), `overworld.gd` (any area), `arena.gd`, `scenery.gd` (tall grass, weather, stepped lights, animated props) |
+| `scripts/actors/` | `actor.gd` (hit stop, flash, knockback, multiply shadow), `hero.gd`, `foe.gd`, `boss.gd` |
+| `scripts/levels/` | `level.gd` (y-sorted world, blocks, camera, HUD), `overworld.gd` (any area), `arena.gd` (waves or a boss), `scenery.gd` (tall grass, wind and trees, bushes, weather, ripples, footprints, the shadowcast light map, animated props) |
 | `scripts/ui/` | `hud.gd` (HP bar with a damage trail, touch controls), `showcase.gd`, `travel.gd` |
-| `scripts/fx.gd`, `follow_camera.gd`, `shaders/` | Damage numbers and impacts, the dead-zone camera; shaders: flash, iris, water, lava, see-through |
+| `scripts/fx.gd`, `follow_camera.gd`, `shaders/` | Damage numbers and impacts, the dead-zone camera; shaders: flash (+ time of day), iris, water (+ reflections), lava, see-through, snow stages, silhouette |
 | `assets.txt` | Which built sprites the game loads. `assets/sprites/` is a git-ignored copy |
 
 Techniques come from the project skills in `.claude/skills/` (start with `pixel-perfect`).

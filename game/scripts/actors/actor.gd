@@ -42,10 +42,11 @@ func make_sprite(sheet: Texture2D, cell: Vector2i, anchor: Vector2i, shadow_size
 	add_child(sprite)
 
 
-static func make_shadow(size: Vector2i) -> Sprite2D:
-	## The ground shadow, a multiply on the feet (sprite-shadows). Sheets no longer carry one.
+static func make_shadow(size: Vector2i, strength := 1.0) -> Sprite2D:
+	## The ground shadow, a multiply on the feet (sprite-shadows). Sheets no longer carry one. A lifted
+	## thing's shadow is smaller and lighter (strength < 1 mixes the shade toward white).
 	var s := Sprite2D.new()
-	s.texture = blob(size.x, size.y)
+	s.texture = blob(size.x, size.y, strength)
 	var m := CanvasItemMaterial.new()
 	m.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
 	s.material = m
@@ -53,7 +54,7 @@ static func make_shadow(size: Vector2i) -> Sprite2D:
 	return s
 
 
-static func blob(w: int, h: int) -> ImageTexture:
+static func blob(w: int, h: int, strength := 1.0) -> ImageTexture:
 	## A pixel ellipse in the shadow shade, white (no change under multiply) outside it.
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	img.fill(Color(1, 1, 1, 0))
@@ -64,7 +65,7 @@ static func blob(w: int, h: int) -> ImageTexture:
 			var dx := (x + 0.5 - rx) / rx
 			var dy := (y + 0.5 - ry) / ry
 			if dx * dx + dy * dy <= 1.0:
-				img.set_pixel(x, y, SHADOW_SHADE)
+				img.set_pixel(x, y, Color.WHITE.lerp(SHADOW_SHADE, strength))
 	return ImageTexture.create_from_image(img)
 
 

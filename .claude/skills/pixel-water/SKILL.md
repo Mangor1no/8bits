@@ -11,7 +11,7 @@ rivers). Wading and rings: https://www.spritecook.ai/blog/2d-trail-render-textur
 (see `snow-ice-trails`). Follow `pixel-perfect`. These notes override the prompts.
 
 ## In the game now (2026-12-10)
-- `game/shaders/water.gdshader` draws bands, waves and foam from the distance maps `art/src/builders/regions.py` bakes (`overworld/<area>-water.png`): the pond in Mossback Hills, the sea on the Fogbound Road. Pond reflections and ripples are not built yet.
+- `game/shaders/water.gdshader` draws bands, waves and foam from the distance maps `art/src/builders/regions.py` bakes (`overworld/<area>-water.png`): the pond in Mossback Hills, the sea on the Fogbound Road. The pond's far-bank trees are baked into the map's green channel (flipped, squashed to 55%, three dark tones; the shader wobbles their rows by whole pixels, darker wins). `Scenery.Ripples` plays ripple rings and glints on a 5 s loop at new spots each loop.
 
 ## Our choices
 - Every water pixel is a **tone index**. Colours are looked up once at the end, never blended.

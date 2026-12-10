@@ -13,6 +13,8 @@ const SNOW_STAGE := preload("res://shaders/snowstage.gdshader")
 var area_id := "mae-house"
 var tall := []                                        # [sprite, Rect2 (top-left, size), base, amount]
 var lightmap: Scenery.LightMap
+var light_shadow: Sprite2D                                     # Lio's light-driven shadow in the dark
+var light_points := []
 var ground: Sprite2D
 var atlas: Texture2D
 var times := {}                                       # the cottage's palette rows (art daynight.py)
@@ -96,8 +98,34 @@ func _prop(p: Dictionary, atlas: Texture2D) -> void:
 	var r: Array = p["rect"]
 	var top := Vector2(p["pos"][0], p["pos"][1])
 	var base := float(p["base"])
-	var s: Sprite2D
-	if p.has("anim"):
+	var s: Node2D
+	if p.has("wind"):
+		var m := ShaderMaterial.new()
+		m.shader = SEE_THROUGH
+		var wt := Scenery.WindTree.new()
+		wt.build(p, atlas, m)
+		world.add_child(wt)
+		var sh := Actor.make_shadow(Vector2i(maxi(8, int(p.get("shadow", 0))), maxi(3, int(p.get("shadow", 0)) / 4)))
+		sh.position = Vector2(r[2] / 2.0, -1)
+		wt.add_child(sh)
+		for b in p["blocks"]:
+			block(b)
+		tall.append([m, Rect2(top, Vector2(r[2], r[3])), base, 0.0])
+		return
+	if p.has("squash"):
+		var bush := Scenery.Bush.new()
+		bush.texture = atlas
+		bush.centered = false
+		bush.region_enabled = true
+		bush.rest = Rect2(r[0], r[1], r[2], r[3])
+		bush.region_rect = bush.rest
+		bush.frames = p["squash"]
+		bush.position = Vector2(top.x, base)
+		bush.offset = Vector2(0, -r[3])
+		bush.box = Rect2(top + Vector2(3, 3), Vector2(r[2] - 6, r[3] - 6))
+		world.add_child(bush)
+		s = bush
+	elif p.has("anim"):
 		var a := Scenery.AnimProp.new()
 		a.texture = Game.tex(p["anim"]["sheet"])
 		a.frames = int(p["anim"]["frames"])
@@ -122,7 +150,7 @@ func _prop(p: Dictionary, atlas: Texture2D) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = SEE_THROUGH
 		s.material = m
-		tall.append([s, Rect2(top, Vector2(r[2], r[3])), base, 0.0])
+		tall.append([m, Rect2(top, Vector2(r[2], r[3])), base, 0.0])
 
 
 func _water(w: Dictionary) -> void:
@@ -167,6 +195,8 @@ func _darkness(d: Dictionary) -> void:
 		if int(r[3]) >= 24 and not p.has("anim"):
 			var h := minf(16.0, r[3] * 0.4)
 			walls.append([p["pos"][0] + r[2] * 0.2, float(p["base"]) - h, r[2] * 0.6, h])
+	for l in d.get("lights", []):
+		light_points.append(Vector2(l[0], l[1]))
 	lightmap = Scenery.LightMap.new()
 	lightmap.setup(Vector2(d["size"][0], d["size"][1]), walls, d.get("lights", []), Color(d["dark"]).lightened(0.12), d.get("fog", false))
 	add_child(lightmap)
@@ -237,6 +267,44 @@ func _time_of_day() -> void:
 			s.material.set_shader_parameter("tod", Game.tod)
 
 
+func _light_skew() -> void:
+	## sprite-shadows, dynamic: near a fire or crystal, Lio's shadow is his own silhouette sheared away from
+	## the light's ground point (light behind him: it falls toward the camera; beside: short); one shadow only.
+	var feet := hero.global_position
+	var best := Vector2.INF
+	for p in light_points:
+		if p.distance_to(feet) < best.distance_to(feet):
+			best = p
+	var near := best.distance_to(feet) < 90.0
+	hero.shadow.visible = not near
+	if not near:
+		if light_shadow:
+			light_shadow.visible = false
+		return
+	if light_shadow == null:
+		light_shadow = Sprite2D.new()
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/silhouette.gdshader")
+		light_shadow.material = m
+		light_shadow.z_index = -1
+		light_shadow.centered = false
+		world.add_child(light_shadow)
+	light_shadow.visible = true
+	light_shadow.texture = hero.sprite.texture
+	light_shadow.hframes = hero.sprite.hframes
+	light_shadow.vframes = hero.sprite.vframes
+	light_shadow.frame = hero.sprite.frame
+	light_shadow.offset = hero.sprite.offset
+	var g := (feet + Vector2(0, -3)) - best
+	g.y *= 1.5
+	var dd := g.length() + 1e-6
+	var side := absf(g.y) / dd
+	var length := minf(0.25 + 0.02 * dd, 0.75) * (0.35 + 0.65 * side)
+	var kx := g.x / dd * length
+	var ky := minf(g.y / dd * length / 1.5 + 0.10 * (1.0 - side), 0.28)
+	light_shadow.transform = Transform2D(Vector2(1, 0), Vector2(-kx, -ky), feet.round())
+
+
 func _snow_stage() -> int:
 	var t := (Game.now() - snow_from) / 1000.0
 	var st := 0
@@ -254,12 +322,13 @@ func _process(dt: float) -> void:
 		ground.material.set_shader_parameter("stage", float(_snow_stage()))
 	if lightmap:
 		lightmap.follow(hero.global_position + Vector2(0, -6))
+		_light_skew()
 	var feet := hero.global_position
 	for t in tall:
 		var r: Rect2 = t[1]
 		var behind: bool = feet.y < t[2] - 2 and feet.y > r.position.y + 8 and feet.x > r.position.x + 3 and feet.x < r.end.x - 3
 		t[3] = clampf(t[3] + (dt / 0.2 if behind else -dt / 0.2), 0.0, 1.0)
-		var m: ShaderMaterial = t[0].material
+		var m: ShaderMaterial = t[0]
 		m.set_shader_parameter("amount", t[3])
 		if t[3] > 0.0:
 			m.set_shader_parameter("hole", feet + Vector2(0, -16))

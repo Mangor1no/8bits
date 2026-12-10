@@ -54,7 +54,7 @@ REGIONS = {
         'big': [(TREES, 'Autumn_tree2'), (TREES, 'Moss_tree3'), (ROCKS, 'Rock1_1_no_shadow'), (ROCKS, 'Rock2_1_no_shadow')],
         'small': [(BUSHES, 'Autumn_bush*'), (BUSHES, 'Fern*'), (BUSHES, 'Bush_orange_flowers*'), (FOREST, 'Chanterelles*'),
                   (ROCKS, 'Rock1_[345]_no_shadow')],
-        'tufts': 70, 'foes': ['thorn-boar', 'dusk-hare', 'bramble-snake', 'thorn-boar'], 'people': 'mossback',
+        'tufts': 70, 'wind': True, 'foes': ['thorn-boar', 'dusk-hare', 'bramble-snake', 'thorn-boar'], 'people': 'mossback',
     },
     'saltmere': {
         'name': 'The Fogbound Road', 'seed': 7, 'path_x': 8,
@@ -67,7 +67,7 @@ REGIONS = {
         'small': [(SEABED, '*shell*shadow1'), (SEABED, '*coral*shadow3'), (BUSHES, 'Bush_simple1_*'),
                   (ROCKS, 'Rock3_[345]_no_shadow'), (RUINS, 'Sand_ruins[45]')],
         'shore': [(SEABED, '*coral*shadow2'), (SEABED, 'Anchor_shadow1'), (SEABED, '*shell*shadow2')],
-        'foes': ['fog-crab', 'drowned-lantern', 'fog-crab', 'net-wraith'], 'people': 'saltmere',
+        'wind': True, 'foes': ['fog-crab', 'drowned-lantern', 'fog-crab', 'net-wraith'], 'people': 'saltmere',
     },
     'frostpeak': {
         'name': 'The Frozen Pass', 'seed': 10, 'path_x': 12,
@@ -100,7 +100,7 @@ REGIONS = {
         'border': [(TREES, 'Flower_tree*'), (TREES, 'Tree[123]')],
         'big': [(RUINS, 'White_ruins[12]'), (RUINS, 'Yellow_ruins[12]'), (FOREST, 'Tree_idol_human')],
         'small': [(RUINS, 'White_ruins[45]'), (RUINS, 'Yellow_ruins[45]'), (BUSHES, 'Bush_simple*'), (BUSHES, 'Bush_pink_flowers*')],
-        'foes': ['page-wraith', 'silent-ghost', 'ink-shade', 'net-wraith'], 'people': 'aldric',
+        'wind': True, 'foes': ['page-wraith', 'silent-ghost', 'ink-shade', 'net-wraith'], 'people': 'aldric',
     },
     'sylvanreach': {
         'name': 'Thornwall', 'seed': 19, 'path_x': 13,
@@ -110,7 +110,7 @@ REGIONS = {
         'big': [(FOREST, 'Luminous_tree*'), (FOREST, 'Light_balls_tree*'), (RUINS, 'Blue-gray_ruins[12]'), (FOREST, 'Tree_idol_deer')],
         'small': [(FOREST, 'Beige_green_mushroom[23]'), (FOREST, 'White-red_mushroom[23]'), (BUSHES, 'Fern*'),
                   (BUSHES, 'Bush_blue_flowers*'), (RUINS, 'Blue-gray_ruins[45]')],
-        'tufts': 90, 'weather': 'fireflies', 'foes': ['rot-treant', 'rot-stag', 'shadow-crow', 'ink-moth'], 'people': 'sylvanreach',
+        'tufts': 90, 'wind': True, 'weather': 'fireflies', 'foes': ['rot-treant', 'rot-stag', 'shadow-crow', 'ink-moth'], 'people': 'sylvanreach',
     },
     'heart-of-night': {
         'name': 'The Heart of Night', 'seed': 26, 'path_x': 12,
@@ -179,6 +179,79 @@ def _props(specs):
             if bb:
                 found.append(im.crop(bb))
     return found
+
+
+def split_tree(im):
+    """foliage-and-props: a tree split for the wind. Leaves are the opaque pixels that are neither wood
+    (hue 5-40, saturation > 0.22, luma < 125) nor bark (saturation < 0.16, luma > 95), in the upper 78%;
+    clumps are a watershed of the blurred luma from peaks at least 5 px apart; clumps under 25 px or sitting
+    in the trunk's part go back to the trunk. The inside layer (clump pixels 2 px in, x 0.55) sits under the
+    clumps, so a clump that steps aside never shows a hole. Returns (trunk, inside, [(clump, ox, oy, cx, cy)])
+    or None when there are no leaves (snow, bare or burned trees)."""
+    import colorsys
+    from skimage.feature import peak_local_max
+    from skimage.segmentation import watershed
+    a = np.array(im).astype(float)
+    solid = a[..., 3] > 0
+    h, w = solid.shape
+    luma = 0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]
+    hsv = np.array([colorsys.rgb_to_hsv(*(a[y, x, :3] / 255)) if solid[y, x] else (0, 0, 0)
+                    for y in range(h) for x in range(w)]).reshape(h, w, 3)
+    hue, sat = hsv[..., 0] * 360, hsv[..., 1]
+    rows = np.nonzero(solid.any(axis=1))[0]
+    top, bottom = rows.min(), rows.max()
+    lower = np.zeros_like(solid)                       # wood and bark only count where trunks are: an autumn
+    lower[int(top + 0.5 * (bottom - top)):] = True     # canopy's dark orange leaves are not wood
+    wood = (hue >= 5) & (hue <= 40) & (sat > 0.22) & (luma < 125) & lower
+    bark = (sat < 0.16) & (luma > 95) & lower
+    upper = np.zeros_like(solid)
+    upper[:int(top + 0.78 * (bottom - top))] = True
+    leaves = solid & ~wood & ~bark & upper & (sat > 0.2)
+    if leaves.sum() < 60:
+        return None
+    blurred = ndimage.gaussian_filter(luma, 1.6)
+    peaks = peak_local_max(blurred, min_distance=5, labels=leaves.astype(int))
+    if len(peaks) < 2:
+        return None
+    markers = np.zeros((h, w), int)
+    for i, (y, x) in enumerate(peaks, 1):
+        markers[y, x] = i
+    labels = watershed(-blurred, markers, mask=leaves)
+    clumps = []
+    keep = np.zeros_like(solid)
+    for i in range(1, len(peaks) + 1):
+        m = labels == i
+        if m.sum() < 25 or np.nonzero(m)[0].mean() > bottom - 0.4 * (bottom - top):
+            continue
+        keep |= m
+        clumps.append(m)
+    if len(clumps) < 2:
+        return None
+    arr = np.array(im)
+    trunk = arr.copy()
+    trunk[keep] = 0
+    inner = ndimage.binary_erosion(keep, iterations=2)
+    inside = np.zeros_like(arr)
+    inside[inner] = arr[inner]
+    inside[inner, :3] = (arr[inner, :3] * 0.55).astype(np.uint8)
+    out_clumps = []
+    for m in clumps:
+        ys, xs = np.nonzero(m)
+        c = np.zeros_like(arr)
+        c[m] = arr[m]
+        box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+        out_clumps.append((Image.fromarray(c, 'RGBA').crop(box), int(box[0]), int(box[1]), float(xs.mean()), float(ys.mean())))
+    return Image.fromarray(trunk, 'RGBA'), Image.fromarray(inside, 'RGBA'), out_clumps
+
+
+def squash_frames(im):
+    """foliage-and-props: a bush's squash as pre-drawn frames, scaled from its base (nearest): walking in
+    (1.14, 0.86), (0.90, 1.10), (1.05, 0.95); walking out (1.07, 0.93), (0.95, 1.05)."""
+    frames = []
+    for sx, sy in ((1.14, 0.86), (0.90, 1.10), (1.05, 0.95), (1.07, 0.93), (0.95, 1.05)):
+        fw, fh = max(1, round(im.width * sx)), max(1, round(im.height * sy))
+        frames.append(im.resize((fw, fh), Image.NEAREST))
+    return frames
 
 
 def _foot(im):
@@ -625,7 +698,24 @@ class Area:
         self.blocks_from(self.wet)
         props = self.props
         tufts = getattr(self, 'tuft_sprites', [])
-        items = [p[0] for p in props] + tufts
+        extras, wind, squash = [], {}, {}
+        for i, (im, px, py, base, blocks, sw) in enumerate(props):
+            if i in self.anims:
+                continue
+            if self.cfg.get('wind') and im.height >= 44 and im.width >= 36:
+                split = split_tree(im)
+                if split:
+                    trunk, inside, clumps = split
+                    k = len(extras)
+                    extras += [trunk, inside] + [c[0] for c in clumps]
+                    wind[i] = (k, clumps)
+            elif 12 <= im.height <= 40 and im.width <= 40 and im.width >= 10:
+                a = np.array(im)
+                g = a[..., 1][a[..., 3] > 0].mean() > a[..., 0][a[..., 3] > 0].mean() * 1.1
+                if g:
+                    squash[i] = len(extras)
+                    extras += squash_frames(im)
+        items = [p[0] for p in props] + tufts + extras
         order = sorted(range(len(items)), key=lambda i: -items[i].height)
         aw, x, y, row, places = 512, 0, 0, 0, [None] * len(items)
         for i in order:
@@ -641,9 +731,24 @@ class Area:
         self.img.save(out('sprites', 'overworld', f'{rid}-ground.png'))
         data['ground'] = f'overworld/{rid}-ground.png'
         data['props_sheet'] = f'overworld/{rid}-props.png'
-        data['props'] = [{'rect': [*places[i], im.width, im.height], 'pos': [px, py], 'base': base, 'blocks': blocks,
-                          'shadow': sw, **({'anim': self.anims[i]} if i in self.anims else {})}
-                         for i, (im, px, py, base, blocks, sw) in enumerate(props)]
+        e0 = len(props) + len(tufts)
+        rect = lambda j: [*places[e0 + j], extras[j].width, extras[j].height]
+        data['props'] = []
+        for i, (im, px, py, base, blocks, sw) in enumerate(props):
+            p = {'rect': [*places[i], im.width, im.height], 'pos': [px, py], 'base': base, 'blocks': blocks, 'shadow': sw}
+            if i in self.anims:
+                p['anim'] = self.anims[i]
+            if i in wind:
+                k, clumps = wind[i]
+                cx = sum(c[3] for c in clumps) / len(clumps)
+                cy = sum(c[4] for c in clumps) / len(clumps)
+                half = max(1.0, max(abs(c[3] - cx) for c in clumps), max(abs(c[4] - cy) for c in clumps))
+                p['wind'] = {'trunk': rect(k), 'inside': rect(k + 1),
+                             'clumps': [[*rect(k + 2 + n), c[1], c[2], round(0.35 + 0.65 * min(1.0, math.hypot(c[3] - cx, c[4] - cy) / half), 2)]
+                                        for n, c in enumerate(clumps)]}
+            if i in squash:
+                p['squash'] = [rect(squash[i] + n) for n in range(5)]
+            data['props'].append(p)
         if tufts:
             n = len(props)
             data['tufts'] = {'sprites': [[*places[n + i], im.width, im.height] for i, im in enumerate(tufts)],
@@ -670,6 +775,7 @@ class Area:
             t = tufts[i]
             prev.alpha_composite(t, (x - t.width // 2, y - t.height))
         prev.save(out('previews', 'overworld', f'{rid}.png'))
+        print(f'regions: {rid}: {len(wind)} trees in the wind, {len(squash)} bushes that squash')
         print(f'regions: {rid} ({data["name"]}): {len(props)} props, {len(data.get("people", []))} people, '
               f'{len(data["foes"])} foes, {len(self.blocks)} water/lava blocks')
 

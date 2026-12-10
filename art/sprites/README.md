@@ -212,8 +212,11 @@ in `shadows.json` / `bosses.json` as anims with a fourth entry, the sheet: `"dis
 (`rect` in the sheet, `pos` top-left, `base` line for y-sorting, `blocks`, `shadow` width, optional `anim`),
 `blocks`, `spawns`, `post`, `people` (cast.json entries plus `pos` and `dir`), `foes` (`kind`, `pos`), and
 when present `water` (`map`: distance to land / 32 in red, water in alpha; `colours`: deep, mid, shallow,
-shoal, wave, foam), `lava` (`index`: ring start, row, length in R, G, B; `ramp`), `tufts`, `lights`
-(`[x, y, radius, colour]`), `dark` and `weather`.
+shoal, wave, foam; a pond's green channel holds its baked reflections, tone x 60), `lava` (`index`: ring
+start, row, length in R, G, B; `ramp`), `tufts`, `lights` (`[x, y, radius, colour]`), `dark`, `fog` (fog of
+war), `weather`, `snow_stages` (`bare` ground, `stage` map in red, `at_s`), `times` (the cottage's palette rows:
+`rows`, `ground`, `props`, `seconds`) or `fixed_time`. A prop may carry `wind` (`trunk`, `inside`, `clumps`:
+rect, offset, weight) or `squash` (five frames). `areas.json` gives each area's three `bosses` (its lairs).
 
 ## `props/`
 

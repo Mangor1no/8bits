@@ -13,7 +13,9 @@ including its repo facts. These notes override the prompts.
 - **Game (Godot):** `game/scripts/actors/actor.gd` already does per-fighter hit stop (`stop_until`),
   a 2-frame pure-white flash (`shaders/flash.gdshader`), knockback eased after the freeze, and the
   decaying, rounded shake (`Game.shake_offset`). Kills freeze 150 ms. `hero.gd` has 800 ms i-frames
-  (look 4: a red tint with the outline kept). Damage numbers are in `fx.gd`.
+  (look 4: a red tint with the outline kept). Damage numbers are in `fx.gd`. Bosses (`boss.gd`) take
+  no knockback, telegraph every strike with a ground marker filling in 4 hard steps, and land 80 ms of
+  hit stop and a 3 px shake on Lio.
 - **Preview page:** `art/sprites/fx/arts.json` → `hit_tiers` {light, heavy, crushing}: `flash_frames`,
   `knockback_px`, `hitstop_ms`, `shake_px`, `shake_ms`, `screen_tint`, `number_scale`. The page
   reads them as `T0` where a hit lands (around `index.html:725-745`). The Arts' bespoke moments also

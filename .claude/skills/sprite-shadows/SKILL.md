@@ -13,9 +13,10 @@ Follow `pixel-perfect`. These notes override the prompt.
   used by `cast/beasts.py`). The game draws a multiply blob for Lio, foes and townsfolk
   (`Actor.make_shadow`, `BLEND_MODE_MUL`, shade `#9088B0`, 19 × 5 for people, `z_index -1`). The
   preview page draws the same with `groundShadow()` in `index.html`.
-- Still to do: some effect shadows in the page are black at partial opacity (`rgba(12,10,22,0.3)`,
-  `rgba(14,10,22,0.6)`, around `index.html` 2363, 2422, 2442). Lift for jumps and flyers, and the
-  dynamic (light-driven) skew, are not built yet. Bosses already have
+- The page's foe, small-creature and in-air shadows use `groundShadow()` too.
+- Lift: fliers hover ~10 px over a shadow 30% smaller and lighter (`foe.gd`). Dynamic skew: in the dark
+  areas, near a fire or crystal, Lio's shadow is his own silhouette (`game/shaders/silhouette.gdshader`)
+  sheared away from the light by the skill's `light_skew` rule (`overworld.gd` `_light_skew`). Bosses already have
   a shadow width in `sprites/enemies/bosses.json`.
 
 ## Our choices

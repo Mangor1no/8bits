@@ -148,6 +148,17 @@ func _ready() -> void:
 			check(l.get_children().any(func(n): return n is Sprite2D and n.material is ShaderMaterial and n.material.shader.resource_path.ends_with("lava.gdshader")), "%s: the lava cycles" % a["name"])
 		if d.has("dark"):
 			check(l.lightmap != null and not l.lightmap.lantern.is_empty(), "%s: dark, lit by shadowcast fires and Lio's lantern (%d cells)" % [a["name"], l.lightmap.lantern.size()])
+		if d.has("dark") and not d.get("lights", []).is_empty():
+			var lp: Array = d["lights"][0]
+			hero = get_tree().get_first_node_in_group("hero")
+			hero.position = Vector2(lp[0] + 20, lp[1] + 30)
+			await frames(3)
+			check(l.light_shadow != null and l.light_shadow.visible and not hero.shadow.visible and l.light_shadow.transform.y != Vector2(0, 1),
+				"%s: near a light his shadow is a sheared silhouette %s" % [a["name"], l.light_shadow.transform.y if l.light_shadow else Vector2.ZERO])
+		for ff in get_tree().get_nodes_in_group("foe"):
+			if ff is Foe and ff.rest_anim == "fly" and not ff.dead:
+				check(ff.sprite.position.y < -5 and ff.shadow.texture.get_width() < 17, "%s: a %s hovers over a smaller shadow" % [a["name"], ff.kind])
+				break
 		if d.has("fog"):
 			var seen0: int = l.lightmap.explored.count(1)
 			hero = get_tree().get_first_node_in_group("hero")
@@ -165,6 +176,25 @@ func _ready() -> void:
 						refl += 1
 			var rp: Array = l.get_children().filter(func(n): return n is Scenery.Ripples)
 			check(refl > 50 and rp.size() == 1 and rp[0].events.size() == 22, "%s: the pond reflects the bank (%d px) and ripples and glints" % [a["name"], refl * 4])
+		var trees: Array = l.world.get_children().filter(func(n): return n is Scenery.WindTree)
+		if d.has("tufts") or a["id"] == "saltmere" or a["id"] == "concord":
+			var moved := 0
+			var biggest := 0.0
+			for t in range(0, 200):
+				for tr2 in trees.slice(0, 6):
+					for c in tr2.clumps:
+						var pz := Scenery.Wind.pose(c[3], c[2], t * 0.1)
+						biggest = maxf(biggest, pz.length())
+						if pz != Vector2.ZERO:
+							moved += 1
+			check(trees.size() > 5 and moved > 0 and biggest <= 3.0, "%s: %d trees sway in the wind, clumps up to %.1f px" % [a["name"], trees.size(), biggest])
+		var bushes: Array = l.world.get_children().filter(func(n): return n is Scenery.Bush)
+		if bushes.size() > 0:
+			var bsh: Scenery.Bush = bushes[0]
+			hero = get_tree().get_first_node_in_group("hero")
+			hero.position = Vector2(bsh.box.get_center().x, bsh.box.end.y + 3)
+			await frames(3)
+			check(bsh.inside and bsh.seq == [0, 1, 2] and bsh.region_rect != bsh.rest, "%s: a bush squashes as he walks in" % a["name"])
 		if d.has("snow_stages"):
 			var st0: int = l._snow_stage()
 			await frames(170)

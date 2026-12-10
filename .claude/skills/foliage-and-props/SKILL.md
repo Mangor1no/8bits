@@ -11,7 +11,7 @@ https://www.spritecook.ai/blog/2d-interactive-props-react-to-player. Follow `pix
 notes override the prompts.
 
 ## In the game now (2026-12-10)
-- Tall grass in Mossback Hills and Thornwall (`Scenery.Tuft`: lean on the 2.6 Hz spring, trample to a third over 0.12 s, recover over 0.7 s, rustle). Trees in wind and reactive props are not built yet. Campfires animate (`Scenery.AnimProp`).
+- Tall grass in Mossback Hills and Thornwall (`Scenery.Tuft`). **Trees in wind**: `regions.py` `split_tree` (watershed clumps, inside layer, still trunk) for the leafy regions; `Scenery.WindTree` steps the clumps through 1 px poses 10 times a second under six travelling gusts (`Scenery.Wind`). **Bushes** squash on entering and leaving from baked frames (`squash_frames`, `Scenery.Bush`). Campfires animate. Not built yet: lantern swing, chests, critters.
 
 ## Our choices
 - The articles' player is 32 px tall, the same as ours, so use their distances as given.
