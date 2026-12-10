@@ -43,6 +43,8 @@ BOSSES = {                                           # name and chapter (villain
     'magma-drake': ('Magma Drake', 15),
     'sandshade-scorpion': ('Sandshade Scorpion', 13),
     'black-knight': ('The Black Knight', 12),
+    'keeper-21': ('The Hollow Keeper', 21),
+    'hollow-keeper': ('The Hollow Keeper', 27),
     'lios-doubt': ("Lio's Doubt", 22),
     'shadow-lio': ('Shadow Lio', 26),
     'echo': ('Echo of the Last Night', 16),

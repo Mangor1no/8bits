@@ -88,6 +88,7 @@ class Layer:
     def __init__(self, path, z, custom=None, head=False, credit=None):
         self.path, self.z, self.custom, self.head, self.credit = path.rstrip('/'), z, custom, head, credit
         self.colour = None
+        self.hold = False                            # a weapon held at rest too (its walk pose when it has no idle)
 
 
 def _layers(items, body):
@@ -126,7 +127,7 @@ def _frame(layer, anim, d, i, col=None, custom=None):
         fr = im.crop((j * size, ROW[d] * size, (j + 1) * size, (ROW[d] + 1) * size))
     else:
         p = _png(os.path.join(SHEETS, layer.path, anim), layer.colour)
-        if not p and not layer.path.startswith(('weapon/', 'tools/', 'shield/')):
+        if not p and (not layer.path.startswith(('weapon/', 'tools/', 'shield/')) or getattr(layer, 'hold', False) and anim == 'idle'):
             p, i = _png(os.path.join(SHEETS, layer.path, 'walk'), layer.colour), 0      # an item with no such animation: standing
         if not p:
             return None
@@ -149,7 +150,7 @@ def _compose(layers, anim, d, i, col=None, custom=None, part=None, fx=None):
             continue
         fr = _frame(l, anim, d, i, col, custom)
         if fr is not None and fx:                   # each layer's own colours (the bosses: armour, cloth, shadow)
-            fr = fx(l, fr)
+            fr = fx(l, fr, d, i)
         if fr is not None:
             res.alpha_composite(fr)
     return res

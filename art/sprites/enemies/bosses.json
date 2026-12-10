@@ -391,10 +391,10 @@
   "cell": 164,
   "anchor": [
    82,
-   145
+   144
   ],
-  "top": 95,
-  "shadowW": 11,
+  "top": 91,
+  "shadowW": 12,
   "dirs": [
    "east",
    "south-east",
@@ -941,6 +941,129 @@
     32,
     12,
     140
+   ]
+  }
+ },
+ "keeper-21": {
+  "name": "The Hollow Keeper",
+  "chapter": 21,
+  "sheet": "enemies/keeper-21.png",
+  "cell": 168,
+  "anchor": [
+   84,
+   146
+  ],
+  "top": 91,
+  "shadowW": 14,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    4,
+    400
+   ],
+   "walk": [
+    8,
+    8,
+    110
+   ],
+   "slash": [
+    16,
+    6,
+    90
+   ],
+   "idleX": [
+    24,
+    4,
+    400
+   ],
+   "walkX": [
+    32,
+    8,
+    110
+   ],
+   "slashX": [
+    40,
+    6,
+    90
+   ]
+  }
+ },
+ "hollow-keeper": {
+  "name": "The Hollow Keeper",
+  "chapter": 27,
+  "sheet": "enemies/hollow-keeper.png",
+  "cell": 168,
+  "anchor": [
+   84,
+   146
+  ],
+  "top": 92,
+  "shadowW": 13,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    4,
+    400
+   ],
+   "walk": [
+    8,
+    8,
+    110
+   ],
+   "slash": [
+    16,
+    6,
+    90
+   ],
+   "idle2": [
+    24,
+    4,
+    400
+   ],
+   "walk2": [
+    32,
+    8,
+    110
+   ],
+   "slash2": [
+    40,
+    6,
+    90
+   ],
+   "idle3": [
+    48,
+    4,
+    400
+   ],
+   "walk3": [
+    56,
+    8,
+    110
+   ],
+   "slash3": [
+    64,
+    6,
+    90
    ]
   }
  }

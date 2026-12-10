@@ -106,6 +106,11 @@ listed, any one of them may be chosen).
   <http://opengameart.org/content/lpc-clothing-updates>
   <https://opengameart.org/content/lpc-expanded-socks-shoes>
 
+## hair_balding (used by bosses)
+
+- `hair/balding`: ElizaWy. Licences: OGA-BY 3.0.
+  <https://opengameart.org/content/lpc-hair>
+
 ## hair_long (used by bosses)
 
 - `hair/long`: JaidynReiman, Manuel Riecke (MrBeast). Licences: CC-BY-SA 3.0, GPL 3.0.
@@ -295,7 +300,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
   <https://opengameart.org/content/lpc-character-bases>
 
-## heads_human_male_elderly (used by net-wraith)
+## heads_human_male_elderly (used by net-wraith, bosses)
 
 - `head/heads/human/male_elderly`: Benjamin K. Smith (BenCreating), Eliza Wyatt (ElizaWy), Stephen Challener (Redshrike). Licences: OGA-BY 3.0, CC-BY 3.0.
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>

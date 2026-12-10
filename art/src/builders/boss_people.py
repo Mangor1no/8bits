@@ -78,6 +78,7 @@ def figure(spec, anims):
     layers = L._layers(spec['items'], spec.get('body', 'male'))
     for l in layers:
         l.colour = spec.get('colours', {}).get(l.credit)
+        l.hold = spec.get('hold', False)
     parts = spec.get('parts', {})
     group = lambda l: next((p for p in parts if (l.credit or '').startswith(p)), None)
     ramps = {}
@@ -91,11 +92,13 @@ def figure(spec, anims):
                 cols |= _colours(l)
         ramps[g] = _Ramp(cp.ramp_of(cols, rp))
 
-    def fx(layer, fr):
+    def fx(layer, fr, d, i):
         g = group(layer)
-        if g not in ramps:
-            return fr
-        return L._shade(fr, ramps[g])
+        if g in ramps:
+            fr = L._shade(fr, ramps[g])
+        if spec.get('post'):                         # cracks, holes, a split helmet (the Hollow Keeper's stages)
+            fr = spec['post'](layer, fr, d, i)
+        return fr
 
     k = spec.get('scale', 1.0)
     res = {}
@@ -263,27 +266,137 @@ def ice_warden():
 PEOPLE['ice-warden'] = (ice_warden, [('idle', 4, 400), ('thrust', 8, 85)])
 
 
-def black_knight():
-    def paint(anim, d, i, im):                       # the black lantern at his hip, its violet flame
-        if d in ('up', 'up-left', 'up-right'):
-            return
-        f = math.radians(FACING[d])
-        x = int(96 + math.sin(f) * 9 + math.cos(f) * 2)
-        y = 99 + (1 if anim == 'walk' and i % 4 in (1, 2) else 0)
-        px = im.load()
-        for yy in range(y, y + 6):
-            for xx in range(x - 2, x + 2):
-                px[xx, yy] = (*CLOAK[0], 255) if xx in (x - 2, x + 1) or yy in (y, y + 5) else (*VIOLET_FLAME, 255)
-        px[x - 1, y - 1] = px[x, y - 1] = (*CLOAK[1], 255)
-    spec = dict(body='muscular', shade=KEEPER, paint=paint,
-                parts={'arms_armour': KEEPER_FROST, 'feet_armour': KEEPER_FROST, 'cape': CLOAK, 'body': VOID, 'heads': VOID},
-                items=['body', 'heads_human_male', 'legs_armour', 'feet_armour', 'torso_armour_plate', 'arms_armour', 'shoulders_pauldrons',
-                       'hat_helmet_barbuta', 'cape_tattered', 'weapon_sword_longsword'])
+# ---- the Hollow Keeper, in his stages (villains-and-bosses.md §2): the Black Knight (Ch 12, a few hairline cracks), the
+# Hollow Keeper at Sylvanreach (Ch 21, badly cracked, shadow pouring out; his helmet splits: Aldric's grey face), and on
+# the black throne (Ch 27, helmetless: phase 1 cracked, 2 flaking, 3 barely holding, his light flickering violet/gold)
+CRACK = [(0x8A, 0x7A, 0xA8), (0xB8, 0xA8, 0xD8)]      # grey-violet light through the cracks
+GOLD = [(0xC8, 0x8A, 0x2A), (0xFF, 0xD4, 0x5A)]
+BLADE = ramp('#030205', '#08060C', '#100C18', '#1A1428', '#2E2442', '#8A62D0')        # the black Dawnbreaker, a violet edge
+ALDRIC = ramp('#2E2C36', '#4A4854', '#686672', '#86848F', '#A4A2AC', '#BEBCC6')       # his face, grey and tired
+ALDRIC_HAIR = ramp('#3A3844', '#5E5C6A', '#8A8896', '#B4B2BE', '#D6D4DE', '#ECEAF2')  # white hair and beard
+ARMOUR = ('torso_armour_plate', 'legs_armour', 'arms_armour', 'shoulders_pauldrons', 'hat_helmet', 'feet_armour')
+
+
+def _scars(key, w, h, n_cracks, n_holes):
+    """A layer's cracks (lines) and holes (blobs), in px from its middle; the same for every frame of that layer."""
+    import random, zlib
+    rnd = random.Random(zlib.crc32(key.encode()))
+    hx, hy = max(2, w / 2 - 1.5), max(2, h / 2 - 1.5)
+    cracks, holes = {}, set()
+    for _ in range(n_cracks):
+        x, y = rnd.uniform(-hx, hx) * 0.7, rnd.uniform(-hy, hy) * 0.7
+        a = rnd.uniform(0, math.tau)
+        steps = rnd.randint(3, 7)
+        for k in range(steps + 1):
+            cracks[(round(x), round(y))] = 1 if 0 < k < steps else 0     # its middle brighter than its ends
+            a += rnd.uniform(-0.8, 0.8)
+            x, y = max(-hx, min(hx, x + math.cos(a))), max(-hy, min(hy, y + math.sin(a)))
+    for _ in range(n_holes):
+        x, y, r = rnd.uniform(-hx, hx), rnd.uniform(-hy, hy), rnd.choice((0.8, 1.2, 1.6))
+        holes |= {(round(x) + dx, round(y) + dy) for dx in range(-2, 3) for dy in range(-2, 3) if dx * dx + dy * dy <= r * r}
+    return cracks, holes
+
+
+def _decay(cracks, holes=None, flicker=False, split=False):
+    """post(layer, frame, LPC dir, i): armour cracked (cracks: n per layer), holed (holes: n per layer: the shadow
+    inside showing), the crack light gold on odd frames (flicker), the helmet broken in half (split)."""
+    holes = holes or {}
+
+    def post(layer, fr, d, i):
+        key = layer.credit or ''
+        part = next((p for p in ARMOUR if key.startswith(p)), None)
+        if not part:
+            return fr
+        bb = fr.getbbox()
+        if not bb:
+            return fr
+        fr = fr.copy()
+        px = fr.load()
+        cx, cy = (bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2
+        if split and part == 'hat_helmet':           # half of it gone: the face shows
+            cut = {'s': lambda x: x >= cx, 'n': lambda x: x < cx, 'e': lambda x: x >= cx - 1, 'w': lambda x: x <= cx}[d]
+            for y in range(bb[1], bb[3]):
+                for x in range(bb[0], bb[2]):
+                    if cut(x):
+                        px[x, y] = (0, 0, 0, 0)
+                    elif px[x, y][3] and (cut(x + 1) or cut(x - 1)):
+                        px[x, y] = (*CRACK[1], 255)
+        light = GOLD if flicker and i % 2 else CRACK
+        cr, ho = _scars(key, bb[2] - bb[0], bb[3] - bb[1], cracks.get(part, 0), holes.get(part, 0))
+        for (dx, dy) in ho:
+            x, y = cx + dx, cy + dy
+            if 0 <= x < fr.width and 0 <= y < fr.height and px[x, y][3]:
+                rim = any((dx + a, dy + b) not in ho for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                px[x, y] = (*(light[0] if rim else VOID[2]), 255)
+        for (dx, dy), bright in cr.items():
+            x, y = cx + dx, cy + dy
+            if 0 <= x < fr.width and 0 <= y < fr.height and px[x, y][3]:
+                px[x, y] = (*light[bright], 255)
+        return fr
+    return post
+
+
+def _lantern(anim, d, i, im):                        # the black lantern at his hip, its violet flame
+    if d in ('up', 'up-left', 'up-right'):
+        return
+    f = math.radians(FACING[d])
+    x = int(96 + math.sin(f) * 9 + math.cos(f) * 2)
+    y = 99 + (1 if anim.startswith('walk') and i % 4 in (1, 2) else 0)
+    px = im.load()
+    for yy in range(y, y + 6):
+        for xx in range(x - 2, x + 2):
+            px[xx, yy] = (*CLOAK[0], 255) if xx in (x - 2, x + 1) or yy in (y, y + 5) else (*VIOLET_FLAME, 255)
+    px[x - 1, y - 1] = px[x, y - 1] = (*CLOAK[1], 255)
+
+
+KEEPER_ITEMS = ['body', 'legs_armour', 'feet_armour', 'torso_armour_plate', 'arms_armour', 'shoulders_pauldrons', 'cape_tattered',
+                'weapon_sword_longsword']
+_CREDITED_KEEPER = dict(items=['cape_tattered', 'weapon_sword_longsword', 'heads_human_male', 'heads_human_male_elderly', 'hair_balding', 'beards_beard', 'hat_helmet_barbuta'])
+
+
+def _keeper(post, helm=True, aldric=False, smoke=1, suffix=''):
+    """One stage of the Hollow Keeper: idle, walk and slash, named with suffix (the game picks rows by phase)."""
+    heads = ['heads_human_male_elderly', 'hair_balding', 'beards_beard'] if aldric else ['heads_human_male']
+    parts = {'arms_armour': KEEPER_FROST, 'feet_armour': KEEPER_FROST, 'cape': CLOAK, 'weapon': BLADE}
+    if aldric:
+        parts.update({'heads': ALDRIC, 'hair': ALDRIC_HAIR, 'beards': ALDRIC_HAIR, 'body': VOID})
+    else:
+        parts.update({'body': VOID, 'heads': VOID})
+    spec = dict(body='muscular', shade=KEEPER, paint=_lantern, parts=parts, post=post, hold=True,
+                items=KEEPER_ITEMS + heads + (['hat_helmet_barbuta'] if helm else []))
     fr, feet = figure(spec, _seqs({'slash': ('slash', None)}))
+    out = {}
+    for a, by in fr.items():
+        out[a + suffix] = {d: [aura(f, VOID[1], smoke, j) for j, f in enumerate(fs)] for d, fs in by.items()}
+    return out, feet
+
+
+def black_knight():                                  # Ch 12: full armour, a few hairline cracks
+    fr, feet = _keeper(_decay({'torso_armour_plate': 2, 'shoulders_pauldrons': 1, 'legs_armour': 1, 'hat_helmet': 1}))
     return fr, (192, 192, 96, feet)
 
 
-PEOPLE['black-knight'] = (black_knight, [('idle', 4, 400), ('walk', 8, 110), ('slash', 6, 90)])
+def keeper_21():                                     # Ch 21: badly cracked, shadow pouring out; then the helmet splits
+    heavy = {'torso_armour_plate': 7, 'shoulders_pauldrons': 3, 'legs_armour': 4, 'arms_armour': 3, 'hat_helmet': 3, 'feet_armour': 1}
+    fr, feet = _keeper(_decay(heavy, {'torso_armour_plate': 1}), smoke=3)
+    un, _ = _keeper(_decay(heavy, {'torso_armour_plate': 1}, split=True), aldric=True, smoke=3, suffix='X')
+    return {**fr, **un}, (192, 192, 96, feet)
+
+
+def hollow_keeper():                                 # Ch 27: helmetless on the black throne, three phases
+    heavy = {'torso_armour_plate': 7, 'shoulders_pauldrons': 3, 'legs_armour': 4, 'arms_armour': 3, 'feet_armour': 1}
+    fr, feet = _keeper(_decay(heavy, {'torso_armour_plate': 1}), helm=False, aldric=True, smoke=2)
+    p2, _ = _keeper(_decay(heavy, {'torso_armour_plate': 5, 'shoulders_pauldrons': 2, 'legs_armour': 3, 'arms_armour': 2}),
+                    helm=False, aldric=True, smoke=3, suffix='2')
+    p3, _ = _keeper(_decay(heavy, {'torso_armour_plate': 10, 'shoulders_pauldrons': 4, 'legs_armour': 6, 'arms_armour': 4, 'feet_armour': 2},
+                           flicker=True), helm=False, aldric=True, smoke=3, suffix='3')
+    return {**fr, **p2, **p3}, (192, 192, 96, feet)
+
+
+KEEPER_ANIMS = [('idle', 4, 400), ('walk', 8, 110), ('slash', 6, 90)]
+PEOPLE['black-knight'] = (black_knight, KEEPER_ANIMS)
+PEOPLE['keeper-21'] = (keeper_21, KEEPER_ANIMS + [(a + 'X', n, ms) for a, n, ms in KEEPER_ANIMS])
+PEOPLE['hollow-keeper'] = (hollow_keeper, KEEPER_ANIMS + [(a + k, n, ms) for k in '23' for a, n, ms in KEEPER_ANIMS])
 
 
 def _rock(facing):
