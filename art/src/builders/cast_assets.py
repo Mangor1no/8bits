@@ -1,5 +1,9 @@
 """Everyone who is not the hero: the companions (on the hero's skeleton and actions) and the people
-and creatures of every region (idle, walk, talk), with their preview GIFs and region lineups."""
+and creatures of every region (idle, walk, talk), with their preview GIFs and region lineups, and
+sprites/npc/cast.json: per sheet its name, region, frame size, feet anchor, directions and animations
+(the game's character showcase reads it)."""
+import json
+
 from PIL import Image
 
 from hero.figure import ACTIONS, DIRS, W, H, image
@@ -19,6 +23,10 @@ REGIONS = {
 }
 
 
+MS = {'idle': 140, 'run': 90, 'attack': 80, 'run_attack': 80, 'hurt': 100, 'death': 140, 'walk': 120, 'talk': 130}
+CAST = {'companions': [], 'people': []}
+
+
 def companion_assets():
     """sprites/companions/<name>.png, laid out like the hero's sheets, and
     previews/companions/<name>.gif (rows down, left, right, up; one column per action)."""
@@ -34,6 +42,8 @@ def companion_assets():
                     img.alpha_composite(image(cells), (c * W, r * H))
                 r += 1
         img.save(out('sprites', 'companions', f'{name}.png'))
+        CAST['companions'].append(_entry(ch.name, '', f'companions/{name}.png', (W, H), (32, 46), DIRS,
+                                         [(act, n) for act, n, _ in ACTIONS]))
         grid = [[(lambda i, a=act, d=d, n=n: image(cache[(a, d)][i % n])) for act, n, _ in ACTIONS]
                 for d in DIRS]
         gif(out('previews', 'companions', f'{name}.gif'), grid, 40, ms=110)
@@ -49,12 +59,22 @@ def _creatures(creatures):
              lambda cells, b=b: beasts.image(cells, b.size)) for b in creatures]
 
 
+def _entry(name, region, sheet, size, anchor, dirs, acts):
+    anims, row = {}, 0
+    for act, n in acts:
+        anims[act] = [row, n, MS.get(act, 120)]
+        row += len(dirs)
+    return {'name': name, 'region': region, 'sheet': sheet, 'frame': list(size), 'anchor': list(anchor),
+            'dirs': list(dirs), 'anims': anims}
+
+
 def npc_assets():
     """Per region: sprites/npc/<region>/<name>.png, one block of 4 rows (down, left, right, up) per
     action (idle, walk, talk), and previews/npc/<region>/<name>.gif (rows: directions, columns:
     actions). Old Mother Oak is one direction (idle, talk) on 96 x 80 frames."""
     for region, (people, creatures) in REGIONS.items():
-        for name, actions, dirs, (w, h), fr, img_of in _people(people) + _creatures(creatures):
+        anchors = [(32, 46)] * len(people) + [tuple(b.anchor) for b in creatures]
+        for (name, actions, dirs, (w, h), fr, img_of), anchor in zip(_people(people) + _creatures(creatures), anchors):
             acts = [(a[0], a[1]) for a in actions]
             cols = max(n for _, n in acts)
             img = Image.new('RGBA', (w * cols, h * len(dirs) * len(acts)), (0, 0, 0, 0))
@@ -67,6 +87,7 @@ def npc_assets():
                     r += 1
             slug = name.lower().replace(' ', '-')
             img.save(out('sprites', 'npc', region, f'{slug}.png'))
+            CAST['people'].append(_entry(name, region, f'npc/{region}/{slug}.png', (w, h), anchor, dirs, acts))
             grid = [[(lambda i, a=act, d=d, n=n: cache[(a, d)][i % n]) for act, n in acts] for d in dirs]
             gif(out('previews', 'npc', region, f'{slug}.gif'), grid, 40, ms=120, size=(w, h))
 
@@ -90,6 +111,10 @@ def npc_lineups():
 
 
 def build():
+    CAST['companions'].clear()
+    CAST['people'].clear()
     companion_assets()
     npc_assets()
     npc_lineups()
+    with open(out('sprites', 'npc', 'cast.json'), 'w') as f:
+        json.dump(CAST, f, indent=1)

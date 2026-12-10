@@ -9,6 +9,7 @@ const FILL := Color8(228, 52, 60)
 const TRAIL := Color8(255, 236, 186)
 const ATTACK_AT := Vector2(306, 560)
 const STEP_AT := Vector2(258, 604)
+const CAST_BUTTON := Rect2(310, 0, 50, 22)
 
 var hero: Hero
 var view: Control
@@ -70,6 +71,7 @@ func _draw_hud() -> void:
 	# step charges
 	for i in 2:
 		view.draw_rect(Rect2(at + Vector2(i * 5, 9), Vector2(3, 3)), Color8(120, 200, 255) if i < hero.step_charges else EMPTY)
+	FX.draw_text(view, "Cast", Vector2(335, 4), Color8(0xFF, 0xD2, 0x7A), true)
 	# touch controls
 	_button(ATTACK_AT, 20, Color8(0xFF, 0xB2, 0x38))
 	_button(STEP_AT, 13, Color8(0x78, 0xC8, 0xFF))
@@ -88,11 +90,29 @@ func _button(c: Vector2, r: float, col: Color) -> void:
 	view.draw_circle(c, r, Color(col, 0.55))
 
 
+func open_showcase() -> void:
+	## Everyone in the game (ui/showcase.gd); the game waits behind it.
+	if get_tree().paused:
+		return
+	var s := Showcase.new()
+	get_tree().paused = true
+	s.closed.connect(func(): get_tree().paused = false)
+	get_tree().root.add_child(s)
+
+
 func _input(event: InputEvent) -> void:
 	if not is_instance_valid(hero):
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_C:
+		open_showcase()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch:
 		var p: Vector2 = event.position
+		if event.pressed and CAST_BUTTON.has_point(p):
+			open_showcase()
+			get_viewport().set_input_as_handled()
+			return
 		if event.pressed:
 			if p.distance_to(ATTACK_AT) < 26:
 				hero.touch_attack = true

@@ -1,0 +1,1942 @@
+{
+ "companions": [
+  {
+   "name": "Wren",
+   "region": "",
+   "sheet": "companions/wren.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "run": [
+     4,
+     8,
+     90
+    ],
+    "attack": [
+     8,
+     8,
+     80
+    ],
+    "run_attack": [
+     12,
+     8,
+     80
+    ],
+    "hurt": [
+     16,
+     5,
+     100
+    ],
+    "death": [
+     20,
+     7,
+     140
+    ]
+   }
+  },
+  {
+   "name": "Bramble",
+   "region": "",
+   "sheet": "companions/bramble.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "run": [
+     4,
+     8,
+     90
+    ],
+    "attack": [
+     8,
+     8,
+     80
+    ],
+    "run_attack": [
+     12,
+     8,
+     80
+    ],
+    "hurt": [
+     16,
+     5,
+     100
+    ],
+    "death": [
+     20,
+     7,
+     140
+    ]
+   }
+  },
+  {
+   "name": "Coralie",
+   "region": "",
+   "sheet": "companions/coralie.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "run": [
+     4,
+     8,
+     90
+    ],
+    "attack": [
+     8,
+     8,
+     80
+    ],
+    "run_attack": [
+     12,
+     8,
+     80
+    ],
+    "hurt": [
+     16,
+     5,
+     100
+    ],
+    "death": [
+     20,
+     7,
+     140
+    ]
+   }
+  },
+  {
+   "name": "Thorga",
+   "region": "",
+   "sheet": "companions/thorga.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "run": [
+     4,
+     8,
+     90
+    ],
+    "attack": [
+     8,
+     8,
+     80
+    ],
+    "run_attack": [
+     12,
+     8,
+     80
+    ],
+    "hurt": [
+     16,
+     5,
+     100
+    ],
+    "death": [
+     20,
+     7,
+     140
+    ]
+   }
+  },
+  {
+   "name": "Kara",
+   "region": "",
+   "sheet": "companions/kara.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "run": [
+     4,
+     8,
+     90
+    ],
+    "attack": [
+     8,
+     8,
+     80
+    ],
+    "run_attack": [
+     12,
+     8,
+     80
+    ],
+    "hurt": [
+     16,
+     5,
+     100
+    ],
+    "death": [
+     20,
+     7,
+     140
+    ]
+   }
+  },
+  {
+   "name": "Ithiel",
+   "region": "",
+   "sheet": "companions/ithiel.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "run": [
+     4,
+     8,
+     90
+    ],
+    "attack": [
+     8,
+     8,
+     80
+    ],
+    "run_attack": [
+     12,
+     8,
+     80
+    ],
+    "hurt": [
+     16,
+     5,
+     100
+    ],
+    "death": [
+     20,
+     7,
+     140
+    ]
+   }
+  }
+ ],
+ "people": [
+  {
+   "name": "Mae",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/mae.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Hollis",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/hollis.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Henderson",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/henderson.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "June",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/june.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Rusk",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/rusk.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Tom",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/tom.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Pip",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/pip.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Hob",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/hob.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Marlo",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/marlo.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Elise",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/elise.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "King",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/king.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Flick",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/flick.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Biscuit",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/biscuit.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Sal",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/sal.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Old Mother Oak",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/old-mother-oak.png",
+   "frame": [
+    96,
+    80
+   ],
+   "anchor": [
+    48,
+    74
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     140
+    ],
+    "talk": [
+     1,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Ashfang",
+   "region": "mossback",
+   "sheet": "npc/mossback/ashfang.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Fox Scout",
+   "region": "mossback",
+   "sheet": "npc/mossback/fox-scout.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Fox Kit",
+   "region": "mossback",
+   "sheet": "npc/mossback/fox-kit.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Bear Farmer",
+   "region": "mossback",
+   "sheet": "npc/mossback/bear-farmer.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Wolf Villager",
+   "region": "mossback",
+   "sheet": "npc/mossback/wolf-villager.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Fox Trader",
+   "region": "mossback",
+   "sheet": "npc/mossback/fox-trader.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Tortoise Elder",
+   "region": "mossback",
+   "sheet": "npc/mossback/tortoise-elder.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Truffle",
+   "region": "mossback",
+   "sheet": "npc/mossback/truffle.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Dunn",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/dunn.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Caravan Driver",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/caravan-driver.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Maris",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/maris.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Nerissa",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/nerissa.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Caravan Merfolk",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/caravan-merfolk.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Elder Varka",
+   "region": "frostpeak",
+   "sheet": "npc/frostpeak/elder-varka.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Young Runner",
+   "region": "frostpeak",
+   "sheet": "npc/frostpeak/young-runner.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Orc Villager",
+   "region": "frostpeak",
+   "sheet": "npc/frostpeak/orc-villager.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Orc Child",
+   "region": "frostpeak",
+   "sheet": "npc/frostpeak/orc-child.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Old Runner",
+   "region": "frostpeak",
+   "sheet": "npc/frostpeak/old-runner.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Thane Brokk",
+   "region": "embermines",
+   "sheet": "npc/embermines/thane-brokk.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Dwarf Miner",
+   "region": "embermines",
+   "sheet": "npc/embermines/dwarf-miner.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Dwarf Lamp-keeper",
+   "region": "embermines",
+   "sheet": "npc/embermines/dwarf-lamp-keeper.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Captain Dagny",
+   "region": "embermines",
+   "sheet": "npc/embermines/captain-dagny.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Lady Sereth",
+   "region": "sylvanreach",
+   "sheet": "npc/sylvanreach/lady-sereth.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Elf Gardener",
+   "region": "sylvanreach",
+   "sheet": "npc/sylvanreach/elf-gardener.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Elf Harpist",
+   "region": "sylvanreach",
+   "sheet": "npc/sylvanreach/elf-harpist.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Young Aldric",
+   "region": "aldric",
+   "sheet": "npc/aldric/young-aldric.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Old Aldric",
+   "region": "aldric",
+   "sheet": "npc/aldric/old-aldric.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     10,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Old Grumbles",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/old-grumbles.png",
+   "frame": [
+    64,
+    64
+   ],
+   "anchor": [
+    32,
+    60
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     140
+    ],
+    "talk": [
+     3,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "The Marshmother",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/the-marshmother.png",
+   "frame": [
+    96,
+    48
+   ],
+   "anchor": [
+    48,
+    42
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     140
+    ],
+    "talk": [
+     3,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "The Forge Warden",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/the-forge-warden.png",
+   "frame": [
+    64,
+    72
+   ],
+   "anchor": [
+    32,
+    66
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     140
+    ],
+    "talk": [
+     3,
+     6,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Ember",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/ember.png",
+   "frame": [
+    32,
+    24
+   ],
+   "anchor": [
+    16,
+    20
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     140
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ]
+   }
+  }
+ ]
+}

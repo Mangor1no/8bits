@@ -12,8 +12,9 @@ play/        the game's web build (gh-pages serves it at /play/)
 index.html   a preview page: the hero's animations and all 27 Light Arts, played from the sprites
 ```
 
-- **The game:** [`game/README.md`](game/README.md): `scripts/godot test` plays the slice headless,
-  `scripts/godot web` rebuilds `play/`.
+- **The game:** `scripts/play` builds it if needed and opens it in the browser.
+  [`game/README.md`](game/README.md) has the rest: `scripts/godot test` plays the slice headless,
+  `scripts/godot shots` renders screenshots, `scripts/godot web` rebuilds `play/`.
 - **Design docs:** start with the [project overview](docs/overview.md); everything else is listed in
   [`docs/README.md`](docs/README.md).
 - **Art:** [`art/README.md`](art/README.md) explains the folders and how to rebuild;

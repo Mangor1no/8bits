@@ -133,6 +133,8 @@ full sheets.
 
 ## `npc/<region>/`
 
+`npc/cast.json` lists every sheet here and every companion: name, region, frame size, feet anchor,
+directions and `anims` `{animation: [first row, frames, ms]}` (the game's character showcase reads it).
 One sheet per person or creature, filed by region (`wickhaven`, `mossback`, `saltmere`,
 `frostpeak`, `embermines`, `sylvanreach`, `aldric`, `cleansed`). One block of 4 rows per action:
 idle 10, walk 8, talk 6. `wickhaven/old-mother-oak.png` is the exception: 96 × 80 frames,

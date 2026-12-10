@@ -7,3 +7,8 @@ __pycache__/
 
 # screenshots from scripts/godot shots
 .shots/
+
+# a local Godot download, never committed (over GitHub's 100 MB limit)
+/Godot.app/
+/Godot_v*.zip
+.DS_Store

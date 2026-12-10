@@ -14,8 +14,27 @@ func shot(name: String) -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().create_timer(90.0, true).timeout.connect(func(): get_tree().quit(1))
 	await get_tree().create_timer(1.4).timeout
 	await shot("1-cottage")
+	var l: Level = get_tree().current_scene.get_child(0)
+	l.hud.open_showcase()
+	await get_tree().process_frame
+	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
+	sc.do("tab:2")
+	await get_tree().create_timer(0.3).timeout
+	await shot("5-showcase-folk")
+	sc.do("tab:4")
+	sc.open_detail(26)
+	await get_tree().create_timer(0.3).timeout
+	await shot("6-showcase-boss")
+	sc.do("tab:0")
+	sc.open_detail(0)
+	sc.do("rank"); sc.do("rank"); sc.do("rank"); sc.do("turn")
+	await get_tree().create_timer(0.3).timeout
+	await shot("7-showcase-hero")
+	sc.do("close")
+	await get_tree().process_frame
 	var hero: Hero = get_tree().get_first_node_in_group("hero")
 	hero.position = Vector2(200, 200)
 	await get_tree().create_timer(1.2).timeout

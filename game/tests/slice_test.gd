@@ -32,6 +32,10 @@ func wait_for(script_name: String, max_frames := 600) -> bool:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# a script error stops this coroutine without quitting: fail after 90 s instead of hanging
+	get_tree().create_timer(90.0, true).timeout.connect(func():
+		print("FAIL the test did not finish (a script error?)\nTESTS FAILED: timeout")
+		get_tree().quit(1))
 	check(await wait_for("overworld.gd"), "the game opens at Mae's cottage")
 	var l: Node = level()
 	var hero: Hero = get_tree().get_first_node_in_group("hero")
@@ -41,6 +45,29 @@ func _ready() -> void:
 	check(int(Game.data("overworld/mae-house.json")["size"][1]) >= 640, "the area is at least a screen tall")
 	check(l.world.get_child_count() > 80, "the cottage's props are placed (%d)" % l.world.get_child_count())
 	check(l.blocks.get_child_count() > 60, "the props block movement (%d shapes)" % l.blocks.get_child_count())
+
+	# the character showcase: everyone, by group; the game waits behind it
+	l.hud.open_showcase()
+	await frames(2)
+	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
+	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
+	check(get_tree().paused and counts == [2, 6, 46, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	var missing := []
+	for t in Showcase.TABS:
+		for e in sc.groups[t]:
+			for s in e["sheets"]:
+				if not ResourceLoader.exists(Game.SPRITES + s[1]):
+					missing.append(s[1])
+	check(missing.is_empty(), "every character's sheet is in the build %s" % [missing])
+	sc.do("tab:4")
+	sc.open_detail(26)
+	sc.do("anim")
+	sc.do("turn")
+	await frames(2)
+	check(sc.stage_sprite != null and sc.stage_sprite.texture != null, "a boss stands on the stage (%s)" % sc.current()["name"])
+	sc.do("close")
+	await frames(2)
+	check(not get_tree().paused, "closing the showcase resumes the game")
 
 	# walking: holding right moves him and he faces right
 	var x0 := hero.position.x

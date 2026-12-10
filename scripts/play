@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Play Keeper of the Light.
+#
+#   scripts/play              rebuild the web build if anything changed, serve it, open it in the browser
+#   scripts/play --rebuild    always rebuild first
+#   scripts/play --no-build   play the build in play/ as it is
+#   scripts/play --no-open    don't open the browser (just serve)
+#   scripts/play --native     run it in a Godot window instead (needs Godot 4.7 installed on this Mac)
+#   PORT=9000 scripts/play    serve on another port (default 8060)
+#
+# The build runs in Docker (scripts/godot web). Ctrl-C stops the server.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+PORT=${PORT:-8060}
+build=auto open_browser=1 native=0
+for arg in "$@"; do
+  case "$arg" in
+    --rebuild) build=always ;;
+    --no-build) build=never ;;
+    --no-open) open_browser=0 ;;
+    --native) native=1 ;;
+    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    *) echo "unknown option: $arg (see --help)" >&2; exit 2 ;;
+  esac
+done
+
+if [ "$native" = 1 ]; then
+  godot_bin=$(command -v godot || command -v godot4 || true)
+  [ -z "$godot_bin" ] && [ -x /Applications/Godot.app/Contents/MacOS/Godot ] && godot_bin=/Applications/Godot.app/Contents/MacOS/Godot
+  if [ -z "$godot_bin" ]; then
+    echo "Godot isn't installed on this Mac (brew install --cask godot). Without it: scripts/play" >&2
+    exit 1
+  fi
+  "$ROOT/scripts/godot" import >/dev/null          # copies the sprites and the font in, and imports them
+  exec "$godot_bin" --path "$ROOT/game"
+fi
+
+# Rebuild when the game, the sprites it loads or the build settings are newer than the last export.
+stale() {
+  [ -f "$ROOT/play/index.pck" ] || return 0
+  [ -n "$(find "$ROOT/game" "$ROOT/art/sprites" "$ROOT/scripts/godot" \
+      \( -path "$ROOT/game/.godot" -o -path "$ROOT/game/assets" \) -prune -o \
+      -type f -newer "$ROOT/play/index.pck" -print -quit)" ]
+}
+if [ "$build" = always ] || { [ "$build" = auto ] && stale; }; then
+  echo "Building the web version (Docker)..."
+  "$ROOT/scripts/godot" web >/dev/null
+fi
+[ -f "$ROOT/play/index.html" ] || { echo "No build in play/: run without --no-build" >&2; exit 1; }
+
+if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "Port $PORT is busy: PORT=<another> scripts/play" >&2
+  exit 1
+fi
+python3 -m http.server "$PORT" --directory "$ROOT/play" >/dev/null 2>&1 &
+server=$!
+trap 'kill $server 2>/dev/null' EXIT INT TERM
+for _ in $(seq 50); do
+  curl -fs "http://localhost:$PORT/" >/dev/null 2>&1 && break
+  sleep 0.1
+done
+
+url="http://localhost:$PORT/"
+echo "Keeper of the Light: $url"
+lan=$(ipconfig getifaddr en0 2>/dev/null || true)
+[ -n "$lan" ] && echo "On a phone on the same Wi-Fi: http://$lan:$PORT/"
+echo "Keys: WASD/arrows run, J/Space attack, K/Shift Step. Ctrl-C to stop."
+[ "$open_browser" = 1 ] && open "$url"
+wait $server

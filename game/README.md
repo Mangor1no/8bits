@@ -4,6 +4,8 @@
 scaling. Godot runs headless in Docker, so nothing needs installing but Docker:
 
 ```
+scripts/play            # play it: rebuilds the web version if anything changed, serves it, opens the browser
+                        #   (--rebuild, --no-build, --no-open, --native for a Godot window, PORT=9000)
 scripts/godot import    # copy the sprites listed in game/assets.txt from art/sprites, import them
 scripts/godot test      # play the slice headless (tests/slice_test.gd); fails on any FAIL or script error
 scripts/godot run 5     # run the main scene for 5 s headless
@@ -32,6 +34,13 @@ copies it into the git-ignored `assets/fonts/`). Without the packs, numbers fall
 | Run (8 directions) | WASD / arrows | drag anywhere on the left |
 | Attack (the Knight's 3-hit combo) | J / Space | orange button |
 | Guard Step (2 charges) | K / Shift | blue button |
+| Character showcase | C | "Cast", top right |
+
+**The showcase** (`scripts/ui/showcase.gd`) shows everyone in the game by group: the heroes (Lio and Lia,
+every rank), the companions, the townsfolk and creatures of every region, the shadows and the 27 bosses.
+Each animates in place at 1×. Tap one for its own stage: turn it (K), play each move (J), cycle the
+hero's ranks (R), step to the next (←/→). Its data comes from the art build: `npc/cast.json`,
+`enemies/shadows.json`, `enemies/bosses.json`.
 
 ## Layout
 
