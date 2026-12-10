@@ -3565,7 +3565,7 @@ const BOSS_FIGHT = {
       { id: 'surge', name: 'Swamp Surge', shape: 'wall', dir: 'y', gapW: 30, ms: 1600, tele: 900, dmg: 40, look: 'water', phase: 2, every: 7000,
         tell: 'from half HP: it rears up; a red line along the far side with a gap in it (0.9 s)', hits: 'a wall of marsh water rolls across the whole marsh: 40', beat: 'walk into the gap before it reaches you' },
     ],
-    cleansed: { sheet: 'npc/cleansed/the-marshmother.png', under: 'mud', who: 'a Marshmother, a giant gentle blue salamander; the water comes back to the marsh' } },
+    cleansed: { sheet: 'npc/cleansed/the-marshmother.png', frame: [96, 48, 48, 42], dirs: ['down', 'left', 'right'], under: 'mud', who: 'a Marshmother, a giant gentle blue salamander; the water comes back to the marsh' } },
   // ---- Arc 4 (Frostpeak), 5-6 abilities each
   'avalanche-troll': { r: 18, hp: 48000, speed: [24, 32], move: 'chase', stop: 44, rest: [700, 480], motes: 'snow',
     where: 'Chapter 10, the Frozen Pass, under the seventy cairns',
@@ -3583,7 +3583,7 @@ const BOSS_FIGHT = {
       { id: 'roll', name: 'Snow Roll', shape: 'charge', len: T(12), w: 18, ms: 600, tele: [950, 750], dmg: 55, far: 70, near: T(13), every: [5200, 4200], wt: 2,
         tell: 'it curls into a ball; a wide red line (0.95 s)', hits: 'it rolls the whole line: 55', beat: 'step off the line; it uncurls slowly at the end' },
     ],
-    cleansed: { sheet: 'npc/cleansed/old-grumbles.png', under: 'snow', who: 'Old Grumbles, a huge fluffy troll; he yawns and falls asleep across the path like a pillow' } },
+    cleansed: { sheet: 'npc/cleansed/old-grumbles.png', frame: [64, 64, 32, 60], dirs: ['down', 'left', 'right'], under: 'snow', who: 'Old Grumbles, a huge fluffy troll; he yawns and falls asleep across the path like a pillow' } },
   'ice-warden': { r: 12, hp: 50000, move: 'rooted', at: [CB.W / 2, 92], rest: [620, 420], motes: 'snow',
     where: "Chapter 11, the orc stronghold's frozen gate",
     look: "The Ice Warden: an orc guard in black ice, still standing at attention, facing the road. A brass message tube is frozen in his hand. Cleansed: the old runner, Thorga's grandfather.",
@@ -3641,7 +3641,7 @@ const BOSS_FIGHT = {
       { id: 'overheat', name: 'Overheat', shape: 'safe', r: 24, away: T(4), tele: [1700, 1400], dmg: 60, look: 'fire', phase: 2, every: 9000,
         tell: 'from half HP: the whole forge glows red; one cool circle (1.7 s)', hits: 'everything outside the circle burns: 60', beat: 'run to the circle' },
     ],
-    cleansed: { sheet: 'npc/cleansed/the-forge-warden.png', under: 'slag', who: 'the Forge Warden, who sits down by the anvil like a big patient dog' } },
+    cleansed: { sheet: 'npc/cleansed/the-forge-warden.png', frame: [64, 72, 32, 66], dirs: ['down', 'left', 'right'], under: 'slag', who: 'the Forge Warden, who sits down by the anvil like a big patient dog' } },
   'magma-drake': { r: 22, hp: 62000, move: 'rooted', at: [CB.W / 2, 96], rest: [600, 420], motes: 'embers',
     where: 'Chapter 15, the Ember Beacon',
     look: 'Magma Drake: a dragon of molten rock and shadow coiled around the Ember Beacon. On its back, two tiny red wings, far too small for it. Cleansed: Ember, a small magma lizard (Kara keeps it).',
@@ -3660,7 +3660,7 @@ const BOSS_FIGHT = {
       { id: 'eruption', name: 'Eruption', shape: 'circles', grid: true, linger: 3000, ldmg: 12, pools: 6, cell: T(2.5), tele: [1200, 1000], dmg: 50, look: 'fire', phase: 2, every: 9000, cast: 900,
         tell: 'from half HP: the floor cracks in a checkerboard (1.2 s)', hits: 'lava bursts from every marked square: 50, then the others; some keep burning', beat: 'stand on an unmarked square; move to a burst one, but not a burning one' },
     ],
-    cleansed: { sheet: 'npc/cleansed/ember.png', under: 'cooling rock', who: 'Ember, a small magma lizard, who flutters onto Kara\'s shoulder and purrs' } },
+    cleansed: { sheet: 'npc/cleansed/ember.png', frame: [32, 24, 16, 20], under: 'cooling rock', who: 'Ember, a small magma lizard, who flutters onto Kara\'s shoulder and purrs' } },
   // ---- the Black Knight: the Hollow Keeper, the first time (Ch 12, a draw the story writes)
   'black-knight': { r: 12, hp: 40000, speed: [36, 46], move: 'chase', stop: 38, rest: [520, 380], motes: 'smoke',
     where: 'Chapter 12, the road down from the orc stronghold',
@@ -4045,9 +4045,11 @@ function cbDrawCleanse(ctx, e) {
     if (C.anim) { const [r0, n, ms, sh] = B.anims[C.anim]; blit(ctx, sh || B.sheet, (Math.floor(k / ms) % n) * c, (r0 + (B.anims[C.anim].dirs === 1 ? 0 : Math.max(0, d))) * c, c, c, x - B.ax, y - B.ay); }
     else if (C.still) { const [sheet, w, h, n = 1, ms = 150] = C.still; blit(ctx, sheet, (Math.floor(k / ms) % n) * w, 0, w, h, x - Math.round(w / 2), y - h + 2); }
     else if (C.sheet) {
-      const row = ['down', 'left', 'right', 'up'].indexOf(dirOf(angTo(e, cb.hero)));
+      // a cleansed creature's sheet has its own frame (w, h, anchor) and directions (no back view for most)
+      const [fw, fh, ax, ay] = C.frame || [W, H, AX, AY], dirs = C.dirs || ['down', 'left', 'right', 'up'];
+      const row = Math.max(0, dirs.indexOf(dirOf(angTo(e, cb.hero))));
       groundShadow(ctx, x, y);
-      blit(ctx, C.sheet, (Math.floor(k / 140) % 8) * W, row * H, W, H, x - AX, y - AY);
+      blit(ctx, C.sheet, (Math.floor(k / 140) % 8) * fw, row * fh, fw, fh, x - ax, y - ay);
     }
     ctx.globalAlpha = 1;
   }
