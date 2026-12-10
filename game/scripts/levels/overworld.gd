@@ -8,6 +8,7 @@ extends Level
 const SEE_THROUGH := preload("res://shaders/seethrough.gdshader")
 const WATER := preload("res://shaders/water.gdshader")
 const LAVA := preload("res://shaders/lava.gdshader")
+const SNOW_STAGE := preload("res://shaders/snowstage.gdshader")
 
 var area_id := "mae-house"
 var tall := []                                        # [sprite, Rect2 (top-left, size), base, amount]
@@ -16,6 +17,9 @@ var ground: Sprite2D
 var atlas: Texture2D
 var times := {}                                       # the cottage's palette rows (art daynight.py)
 var tod_shown := -1
+var snow := {}                                        # the Frozen Pass's settling snow
+var snow_from := 0
+var stage_img: Image
 
 
 func _ready() -> void:
@@ -27,6 +31,23 @@ func _ready() -> void:
 	ground.centered = false
 	ground.z_index = -10
 	add_child(ground)
+	if d.has("snow_stages"):
+		snow = d["snow_stages"]
+		snow_from = Game.now()
+		var sm := ShaderMaterial.new()
+		sm.shader = SNOW_STAGE
+		sm.set_shader_parameter("bare", Game.tex(snow["bare"]))
+		sm.set_shader_parameter("stages", Game.tex(snow["stage"]))
+		ground.material = sm
+		stage_img = Game.tex(snow["stage"]).get_image()
+		var fp := Scenery.Footprints.new()
+		fp.z_index = -8
+		fp.on_snow = func(at: Vector2) -> bool:
+			var x := clampi(int(at.x), 0, stage_img.get_width() - 1)
+			var y := clampi(int(at.y), 0, stage_img.get_height() - 1)
+			var s := int(round(stage_img.get_pixel(x, y).r * 255.0))
+			return s > 0 and s <= _snow_stage()
+		add_child(fp)
 	if d.has("water"):
 		_water(d["water"])
 	if d.has("lava"):
@@ -116,6 +137,12 @@ func _water(w: Dictionary) -> void:
 		m.set_shader_parameter(names[i], Color(w["colours"][i]))
 	s.material = m
 	add_child(s)
+	var rp := Scenery.Ripples.new()
+	rp.water = s.texture.get_image()
+	rp.light = Color(w["colours"][5])
+	rp.pale = Color(w["colours"][4])
+	rp.z_index = -8
+	add_child(rp)
 
 
 func _lava(l: Dictionary) -> void:
@@ -210,10 +237,21 @@ func _time_of_day() -> void:
 			s.material.set_shader_parameter("tod", Game.tod)
 
 
+func _snow_stage() -> int:
+	var t := (Game.now() - snow_from) / 1000.0
+	var st := 0
+	for at in snow.get("at_s", []):
+		if t >= float(at):
+			st += 1
+	return st
+
+
 func _process(dt: float) -> void:
 	if not is_instance_valid(hero):
 		return
 	_time_of_day()
+	if not snow.is_empty():
+		ground.material.set_shader_parameter("stage", float(_snow_stage()))
 	if lightmap:
 		lightmap.follow(hero.global_position + Vector2(0, -6))
 	var feet := hero.global_position

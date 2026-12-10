@@ -20,6 +20,16 @@
    600
   ]
  },
+ "snow_stages": {
+  "bare": "overworld/frostpeak-ground-bare.png",
+  "stage": "overworld/frostpeak-snow-stage.png",
+  "at_s": [
+   2.5,
+   5.0,
+   8.0,
+   11.0
+  ]
+ },
  "people": [
   {
    "name": "Elder Varka",

@@ -255,3 +255,99 @@ class LightMap extends Sprite2D:
 					if blocked:
 						break
 		return out
+
+
+class Ripples extends Node2D:
+	## The pond's life (pixel-water): rings where drops land (5 frames of 0.2 s, radii (1,0) to (8,4), the
+	## last two only their outer halves) and glints that grow 1 -> 3 -> 5 px and break up over 0.6 s, at new
+	## spots each loop, on a 5 s loop.
+	var water: Image
+	var light := Color.WHITE
+	var pale := Color.WHITE
+	var spots := []
+	var events := []
+	var loop := -1
+
+	func _ready() -> void:
+		for y in range(0, water.get_height(), 2):
+			for x in range(0, water.get_width(), 2):
+				var p := water.get_pixel(x, y)
+				if p.a > 0.5 and p.r * 32.0 > 5.0 and p.g == 0.0:
+					spots.append(Vector2(x, y))
+
+	func _process(_dt: float) -> void:
+		var t := Game.now() / 1000.0
+		var l := int(t / 5.0)
+		if l != loop and not spots.is_empty():
+			loop = l
+			events.clear()
+			var rng := RandomNumberGenerator.new()
+			rng.seed = l
+			for i in 20:
+				events.append(["glint", spots[rng.randi() % spots.size()], l * 5.0 + rng.randf() * 4.4])
+			for i in 2:
+				events.append(["ring", spots[rng.randi() % spots.size()], l * 5.0 + rng.randf() * 4.0])
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := Game.now() / 1000.0
+		for e in events:
+			var age: float = t - e[2]
+			var p: Vector2 = e[1]
+			if e[0] == "glint" and age >= 0.0 and age < 0.6:
+				var u := age / 0.6
+				var w: int = [1, 3, 5, 4, 2][mini(4, int(u / 0.2))]
+				for i in w:
+					if w == 4 and i == 1:
+						continue
+					draw_rect(Rect2(p.x - w / 2 + i, p.y, 1, 1), pale if i in [0, w - 1] and w > 1 else light)
+			elif e[0] == "ring" and age >= 0.0 and age < 1.0:
+				var k := mini(4, int(age / 0.2))
+				var r: Vector2 = [Vector2(1, 0), Vector2(2, 1), Vector2(4, 2), Vector2(6, 3), Vector2(8, 4)][k]
+				for a in 48:
+					var q := (p + Vector2(cos(a * TAU / 48) * r.x, sin(a * TAU / 48) * r.y)).round()
+					if k >= 3 and absf(q.y - p.y) < r.y / 2.0:
+						continue
+					draw_rect(Rect2(q, Vector2.ONE), light if k < 3 else pale)
+
+
+class Footprints extends Node2D:
+	## Boot prints in snow (snow-ice-trails): a dent on each contact frame of his run (frames 2 and 5 of 8),
+	## a lip of fresh snow above, the wall in shadow on its top row, deep in the middle while it is new; deep
+	## for 1 s, a dent until 1.8 s, gone at 2.8 s. Only where the snow has settled.
+	const LIP := Color8(0xFA, 0xFD, 0xFF)
+	const WALL := Color8(0x64, 0x7C, 0xBA)
+	const INSIDE := Color8(0xBA, 0xD0, 0xF4)
+	const DEEP := Color8(0x92, 0xAC, 0xE0)
+	var prints := []
+	var last_frame := -1
+	var near := true
+	var on_snow: Callable
+
+	func _process(_dt: float) -> void:
+		var hero := get_tree().get_first_node_in_group("hero") as Hero
+		if hero and hero.anim == "run":
+			var f := (hero.anim_time() / 90) % 8
+			if f != last_frame and (f == 2 or f == 5):
+				near = not near
+				var at := (hero.global_position + Vector2(-2 if near else 2, -1)).round()
+				if on_snow.call(at):
+					prints.append([at, Game.now()])
+			last_frame = f
+		var t := Game.now()
+		while not prints.is_empty() and t - prints[0][1] > 2800:
+			prints.pop_front()
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := Game.now()
+		for p in prints:
+			var age: int = t - p[1]
+			if age > 1800:
+				continue
+			var at: Vector2 = p[0]
+			draw_rect(Rect2(at + Vector2(-1, -2), Vector2(3, 1)), LIP)
+			draw_rect(Rect2(at + Vector2(-1, -1), Vector2(3, 1)), WALL)
+			draw_rect(Rect2(at + Vector2(-1, 0), Vector2(3, 2)), INSIDE)
+			if age < 1000:
+				draw_rect(Rect2(at + Vector2(0, 0), Vector2(1, 2)), DEEP)

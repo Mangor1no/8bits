@@ -74,6 +74,8 @@ REGIONS = {
         'grass': ['#7e90b8', '#9cb0d4', '#bccce6', '#d8e2f2', '#eef3fb', '#f8faff'],
         'dirt': ['#6a7088', '#7e869e', '#949cb4', '#aab2c8'],
         'ice': {'at': (310, 250), 'r': (74, 46)},
+        'bare': {'grass': ['#3e4a3c', '#4c5a48', '#5c6a56', '#6e7c66', '#828e78', '#98a08a'],
+                 'dirt': ['#4c4a50', '#5c5a60', '#6e6c72', '#828088']},
         'border': [(TREES, 'Snow_tree*'), (TREES, 'Snow_christmass_tree*')],
         'big': [(RUINS, 'Snow_ruins[12]'), (CRYSTALS, 'Blue_crystal1'), (CRYSTALS, 'White_crystal1')],
         'small': [(BUSHES, 'Snow_bush*'), (CRYSTALS, 'Blue_crystal[34]'), (CRYSTALS, 'White_crystal[34]'), (RUINS, 'Snow_ruins[45]')],
@@ -229,6 +231,7 @@ class Area:
         dirt = m.tile(DIRT)
         dcols = [p[:3] for p in dirt.getdata() if p[3]]
         gmap, dmap = _ramp_map(gcols, self.cfg['grass']), _ramp_map(dcols, self.cfg['dirt'])
+        raw_pieces, raw_dirt = dict(pieces), dirt
         pieces = {g: _recolour(im, gmap) for g, im in pieces.items()}
         dirt = _recolour(dirt, dmap)
         details = [_recolour(t, gmap) for t in detail_tiles]
@@ -244,6 +247,20 @@ class Area:
                 if mask == 15 and self.free[ty * T + 8, tx * T + 8] and self.rng.random() < 0.10:
                     img.alpha_composite(self.rng.choice(details), (tx * T, ty * T))
         self.img = img
+        if 'bare' in self.cfg:                         # the same ground before the snow came (snow-ice-trails)
+            b = self.cfg['bare']
+            bg, bd = _ramp_map(gcols, b['grass']), _ramp_map(dcols, b['dirt'])
+            bpieces = {g: _recolour(im, bg) for g, im in raw_pieces.items()}
+            bdirt = _recolour(raw_dirt, bd)
+            bare = Image.new('RGBA', (W, H))
+            for ty in range(ROWS):
+                for tx in range(COLS):
+                    q = ((1, (tx, ty)), (2, (tx + 1, ty)), (4, (tx, ty + 1)), (8, (tx + 1, ty + 1)))
+                    mask = sum(bb for bb, c in q if self.grass[c])
+                    bare.alpha_composite(bdirt, (tx * T, ty * T))
+                    if mask:
+                        bare.alpha_composite(bpieces[GRASS_OF_MASK.get(mask, GRASS_OF_MASK[15])], (tx * T, ty * T))
+            self.bare = bare
 
     # ------------------------------------------------------------------ water, ice, lava
     def _blob(self, cx, cy, rx, ry):
@@ -299,21 +316,23 @@ class Area:
         d = ndimage.distance_transform_edt(mask)
         rng = np.random.RandomState(3)
         noise = ndimage.uniform_filter(rng.rand(H, W), 5)
-        px = self.img.load()
+        pxs = [self.img.load()] + ([self.bare.load()] if hasattr(self, 'bare') else [])
         ys, xs = np.nonzero(mask)
         for y, x in zip(ys, xs):
             dd = d[y, x] + 1.2 * (noise[y, x] - 0.5) * 4
             t = 4 if dd < 2 else 3 if dd < 6 else 2 if dd < 14 else 1
             if dd > 3 and ((x - 1.4 * y) % 46 < 1.5 or (x - 1.4 * y + 5) % 46 < 0.8):
                 t = 4                                 # glare streaks
-            px[int(x), int(y)] = (*tones[t], 255)
+            for px in pxs:
+                px[int(x), int(y)] = (*tones[t], 255)
         cy, cx = np.mean(ys), np.mean(xs)               # five cracks, random walks out from the middle
         for k in range(5):
             x, y, a = cx + rng.randint(-20, 20), cy + rng.randint(-10, 10), rng.rand() * 6.28
             for _ in range(rng.randint(12, 25)):
                 x, y, a = x + math.cos(a), y + 0.5 * math.sin(a), a + rng.uniform(-0.6, 0.6)
                 if 0 <= int(y) < H and 0 <= int(x) < W and mask[int(y), int(x)]:
-                    px[int(x), int(y)] = (*tones[0], 255)
+                    for px in pxs:
+                        px[int(x), int(y)] = (*tones[0], 255)
 
     def lava(self):
         c = self.cfg.get('lava')
@@ -367,6 +386,96 @@ class Area:
                 px[int(x), int(y)] = (round(r + (warm[0] - r) * amt * 0.5), round(g + (warm[1] - g) * amt * 0.5),
                                       round(b + (warm[2] - b) * amt * 0.5), a)
 
+    def snow_stages(self):
+        """The stage each pixel's snow arrives in (snow-ice-trails): 1 small clusters on open ground, 2 those
+        grown and new ones, 3 most open ground, 4 the rest, sheltered spots last; 0 never (the trodden path,
+        the ice). Seeds favour open ground: weight (1 - shelter)^2 + 0.03."""
+        if not hasattr(self, 'bare'):
+            return
+        rng = np.random.RandomState(self.cfg['seed'])
+        shelter = np.zeros((H, W))
+        for im, x, y, base, blocks, sw in self.props:
+            if im.height >= 40:
+                shelter[max(0, base - 18):min(H, base + 10), max(0, x):min(W, x + im.width)] = 1
+        shelter = ndimage.gaussian_filter(shelter, 6)
+        shelter = shelter / max(1e-6, shelter.max()) * 0.9
+        weight = (1 - shelter) ** 2 + 0.03
+        flat = weight.ravel() / weight.sum()
+        noise = ndimage.gaussian_filter(rng.rand(H, W), 1.2) - 0.5
+        def clusters(n, r0, r1, grow=1.0):
+            seeds = np.zeros((H, W), bool)
+            radius = np.zeros((H, W))
+            for i in rng.choice(H * W, n, p=flat):
+                y, x = divmod(int(i), W)
+                seeds[y, x] = True
+                radius[y, x] = rng.uniform(r0, r1) * grow
+            d, (iy, ix) = ndimage.distance_transform_edt(~seeds, return_indices=True)
+            return (d + noise * 2.5) / np.maximum(radius[iy, ix], 0.5)
+        first = clusters(270, 0.7, 2.6)
+        second = clusters(440, 0.8, 2.8)
+        stage = np.full((H, W), 4, np.uint8)
+        stage[(shelter < 0.45) & (noise > 0.0)] = 3
+        stage[(first / 3.2 <= 1) | (second / 2.2 <= 1)] = 3
+        stage[(first / 2.4 <= 1) | (second / 1.6 <= 1)] = 2
+        stage[first <= 1] = 1
+        never = np.zeros((H, W), bool)
+        for j, cx in enumerate(self.path_cols):          # the trodden path keeps clear
+            never[max(0, j * T - 4):min(H, j * T + T + 4), max(0, cx * T + 4):min(W, (cx + 3) * T - 4)] = True
+        if hasattr(self, 'ice_mask'):
+            never |= self.ice_mask
+        stage[never] = 0
+        arr = np.zeros((H, W, 4), np.uint8)
+        arr[..., 0] = stage
+        arr[..., 3] = 255
+        Image.fromarray(arr, 'RGBA').save(out('sprites', 'overworld', f'{self.id}-snow-stage.png'))
+        self.bare.save(out('sprites', 'overworld', f'{self.id}-ground-bare.png'))
+        self.data['snow_stages'] = {'bare': f'overworld/{self.id}-ground-bare.png', 'stage': f'overworld/{self.id}-snow-stage.png',
+                                    'at_s': [2.5, 5.0, 8.0, 11.0]}
+        print(f'regions: {self.id} snow stages: ' + ', '.join(f'{k} {np.mean(stage == k) * 100:.0f}%' for k in range(5)))
+
+    def reflections(self):
+        """Trees and bushes on the pond's far bank, flipped about their base, squashed to 55%, in three
+        dark tones by brightness (pixel-water); stored in the water map's green channel, darker wins."""
+        w = self.cfg.get('water')
+        if not w or w['kind'] != 'pond':
+            return
+        path = out('sprites', 'overworld', f'{self.id}-water.png')
+        arr = np.array(Image.open(path))
+        water = arr[..., 3] > 0
+        far = np.full(W, -1)
+        for x in range(W):
+            ys = np.nonzero(water[:, x])[0]
+            if len(ys):
+                far[x] = ys.min()
+        lums = []
+        for im, *_ in self.props:
+            a = np.array(im)
+            lums += list((0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2])[a[..., 3] > 0])
+        dark_cut = np.percentile(lums, 15) if lums else 40
+        refl = np.zeros((H, W), np.uint8)
+        count = 0
+        for im, x, y, base, blocks, sw in self.props:
+            cx = min(W - 1, max(0, x + im.width // 2))
+            if far[cx] < 0 or not (far[cx] - 30 <= base <= far[cx] + 6):
+                continue
+            a = np.array(im)
+            lum = 0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]
+            count += 1
+            r = 0
+            while int(r / 0.55) < im.height:
+                sy = im.height - 1 - int(r / 0.55)
+                yy = base + r
+                if 0 <= yy < H:
+                    for sx in range(im.width):
+                        xx = x + sx
+                        if 0 <= xx < W and a[sy, sx, 3] and water[yy, xx]:
+                            tone = 1 if lum[sy, sx] < dark_cut else 2 if lum[sy, sx] < 110 else 3
+                            refl[yy, xx] = tone if refl[yy, xx] == 0 else min(refl[yy, xx], tone)
+                r += 1
+        arr[..., 1] = refl * 60
+        Image.fromarray(arr, 'RGBA').save(path)
+        print(f'regions: {self.id} pond reflects {count} props')
+
     def blocks_from(self, mask):
         """Not-walkable pixels as rects: 8 px cells more than half covered, merged along each row."""
         cell = 8
@@ -381,12 +490,12 @@ class Area:
                     run = None
 
     # ------------------------------------------------------------------ props
-    def place(self, im, bx, by, gap=6, block=True, shadow=True):
+    def place(self, im, bx, by, gap=6, block=True, shadow=True, force=False):
         x, y = round(bx - im.width / 2), round(by - im.height)
         x = max(-im.width // 3, min(W - 2 * im.width // 3, x))
         fx0, fx1 = max(0, x + im.width // 4), min(W, x + 3 * im.width // 4)
         fy0, fy1 = max(0, by - 10), min(H, by + 2)
-        if fx1 <= fx0 or fy1 <= fy0 or not self.free[fy0:fy1, fx0:fx1].all():
+        if fx1 <= fx0 or fy1 <= fy0 or (not force and not self.free[fy0:fy1, fx0:fx1].all()):
             return False
         self.free[max(0, by - 14 - gap):min(H, by + gap), max(0, x - gap):min(W, x + im.width + gap)] = False
         f = _foot(im) if block else None
@@ -397,6 +506,14 @@ class Area:
     def scatter(self):
         cfg, rng = self.cfg, self.rng
         border, big, small = _props(cfg['border']), _props(cfg['big']), _props(cfg['small'])
+        w = cfg.get('water')
+        if w and w['kind'] == 'pond':                  # trees on the far bank, for the pond to reflect
+            cx, cy = w['at']
+            rx, ry = w['r']
+            for k, fx in enumerate((cx - rx * 0.55, cx, cx + rx * 0.5)):
+                col = self.wet[:, int(fx)]
+                top = int(np.nonzero(col)[0].min()) if col.any() else cy - ry
+                self.place((border if k != 1 else small)[k % len(border if k != 1 else small)], int(fx), top - 3, force=True)
         if 'tint' in cfg:                              # a memory: every prop in the same sepia ramp
             border, big, small = ([_recolour(im, _ramp_map([p[:3] for p in im.getdata() if p[3]], cfg['tint'])) for im in pool]
                                   for pool in (border, big, small))
@@ -581,6 +698,8 @@ def build():
         a.fires()
         a.scatter()
         a.tufts()
+        a.reflections()
+        a.snow_stages()
         a.people_and_foes(cast)
         a.write()
         areas.append({'id': rid, 'name': cfg['name'], 'region': rid, 'bosses': LAIRS.get(rid, [])})

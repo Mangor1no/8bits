@@ -62,6 +62,20 @@ func _ready() -> void:
 		await get_tree().create_timer(0.8).timeout
 		await shot("%d-%s" % [n, a["id"]])
 		n += 1
+		var lv = get_tree().current_scene.get_child(0)
+		if a["id"] == "mossback":
+			h.position = Vector2(200, 330)
+			await get_tree().create_timer(0.5).timeout
+			await shot("%d-pond" % n)
+			n += 1
+		if a["id"] == "frostpeak":
+			lv.snow_from = Game.now() - 20000
+			h.position = Vector2(70, 420)
+			h.touch_move = Vector2.UP
+			await get_tree().create_timer(1.0).timeout
+			h.touch_move = Vector2.ZERO
+			await shot("%d-snow-settled" % n)
+			n += 1
 	for bid in ["gloomhound", "magma-drake", "hollow-keeper"]:
 		Game.return_area = "mae-house"
 		Game.go("arena", "start", bid)

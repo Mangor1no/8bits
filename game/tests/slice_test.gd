@@ -156,6 +156,29 @@ func _ready() -> void:
 			hero.touch_move = Vector2.ZERO
 			check(l.lightmap.explored.count(1) > seen0 and l.lightmap.explored.count(0) > l.lightmap.explored.size() / 2,
 				"%s: the fog of war lifts as he explores (%d -> %d cells)" % [a["name"], seen0, l.lightmap.explored.count(1)])
+		if d.has("water") and d["water"]["kind"] == "pond":
+			var wimg: Image = Game.tex(d["water"]["map"]).get_image()
+			var refl := 0
+			for y in range(0, wimg.get_height(), 2):
+				for x in range(0, wimg.get_width(), 2):
+					if wimg.get_pixel(x, y).g > 0.0:
+						refl += 1
+			var rp: Array = l.get_children().filter(func(n): return n is Scenery.Ripples)
+			check(refl > 50 and rp.size() == 1 and rp[0].events.size() == 22, "%s: the pond reflects the bank (%d px) and ripples and glints" % [a["name"], refl * 4])
+		if d.has("snow_stages"):
+			var st0: int = l._snow_stage()
+			await frames(170)
+			var st1: int = l._snow_stage()
+			l.snow_from = Game.now() - 20000                # skip ahead: all the snow has settled
+			await frames(2)
+			hero = get_tree().get_first_node_in_group("hero")
+			hero.position = Vector2(70, 380)
+			hero.touch_move = Vector2.UP
+			await frames(70)
+			hero.touch_move = Vector2.ZERO
+			var fp: Array = l.get_children().filter(func(n): return n is Scenery.Footprints)
+			check(st0 == 0 and st1 >= 1 and l._snow_stage() == 4 and fp.size() == 1 and fp[0].prints.size() >= 2,
+				"%s: snow settles in stages (%d -> %d -> 4) and his boots leave %d prints" % [a["name"], st0, st1, fp[0].prints.size() if fp.size() else 0])
 		if d.has("fixed_time"):
 			var lio: Hero = get_tree().get_first_node_in_group("hero")
 			check(Game.tod == 3 and lio.sprite.material.get_shader_parameter("tod") == 3, "%s: night, on the ground and on Lio" % a["name"])
