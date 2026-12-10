@@ -140,6 +140,11 @@ def attach(c, cells, behind=False):
             c.px[(x, y)] = c.px[(x, y - 1)]
 
 
+# How square a blob is: |dx|^p + |dy|^p <= 1. 2 is a true ellipse; ~3 a rounded box, closer to the hand-drawn
+# and LPC characters' chunkier shapes (see lib/sculpt.py SQUARE for the modelled ones).
+BLOB_SQUARE = 3.0
+
+
 def blob(cx, cy, rx, ry, pal, light=(-0.55, -0.85), shag=0.0, seed=0, bands=(-0.45, 0.1, 0.55)):
     """A filled ellipse shaded by a light from the top-left: pal is light -> dark (len(bands)+1).
     shag roughens the edge (fur)."""
@@ -147,7 +152,7 @@ def blob(cx, cy, rx, ry, pal, light=(-0.55, -0.85), shag=0.0, seed=0, bands=(-0.
     for y in range(int(cy - ry) - 2, int(cy + ry) + 3):
         for x in range(int(cx - rx) - 2, int(cx + rx) + 3):
             dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
-            d = math.hypot(dx, dy)
+            d = (abs(dx) ** BLOB_SQUARE + abs(dy) ** BLOB_SQUARE) ** (1 / BLOB_SQUARE)
             edge = 1 + shag * (_hash(x, y, seed) - 0.5) * 2 / max(rx, ry)
             if d > edge:
                 continue

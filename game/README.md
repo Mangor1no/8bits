@@ -18,6 +18,20 @@ The first run builds the image (`docker/godot/Dockerfile`: Godot plus the web an
 To open the editor, install Godot 4.7.2 on the Mac and open `game/project.godot` after `scripts/godot import`.
 The final iOS build needs Xcode on the Mac.
 
+## On an iPhone
+
+Quickest: open https://mangor1no.github.io/8bits/play/ in Safari on the phone (Share > Add to Home Screen
+gives it a full-screen icon). Touch works: a joystick wherever the left half is touched, Attack and Step bottom right.
+
+As a real app (needs Xcode from the App Store, and your Apple ID added in Xcode > Settings > Accounts; a free
+Personal Team is enough for your own phone, though its apps expire after 7 days):
+
+    TEAM_ID=ABCDE12345 BUNDLE_ID=com.yourname.keeper scripts/ios
+
+Godot exports the Xcode project in Docker to build/ios/ (git-ignored) and Xcode opens it. Plug the phone in,
+pick it at the top of Xcode, press Run. On the phone the first time: Settings > Privacy & Security >
+Developer Mode on; after the install, Settings > General > VPN & Device Management > trust your certificate.
+
 ## The slice so far
 
 Lio starts at Grandma Mae's cottage on the edge of Wickhaven, under a meadow with a path winding

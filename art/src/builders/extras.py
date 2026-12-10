@@ -312,8 +312,30 @@ def critters():
             'fish': _save(fish, 'fish.png')}
 
 
+def app_icon():
+    """The app icon, 1024 px: Lio and his lantern's glow on the dusk, the sprite at exactly 20x (whole-number
+    scaling keeps it pixel art). Godot makes every iOS size from it."""
+    lio = Image.open(os.path.join(ROOT, 'sprites', 'hero', 'full', 'male-wick.png')).convert('RGBA').crop((0, 0, 64, 56))
+    lio = lio.crop(lio.getbbox())
+    small = Image.new('RGBA', (51, 51))
+    px = small.load()
+    for y in range(51):
+        for x in range(51):
+            px[x, y] = (*_sky_row(int(y / 51 * 640), 640), 255)
+            r = math.hypot(x - 25, y - 30)
+            for k, rad in enumerate((22, 16, 11)):           # the lantern's light in three hard steps
+                if r < rad:
+                    c = _hex(('#58305a', '#a85c62', '#e9a878')[k])
+                    px[x, y] = (*c, 255)
+    small.alpha_composite(lio, ((51 - lio.width) // 2, 46 - lio.height))
+    big = small.resize((1020, 1020), Image.NEAREST)
+    icon = Image.new('RGBA', (1024, 1024), (*_hex(SKY[0]), 255))
+    icon.alpha_composite(big, (2, 2))
+    return _save(icon.convert('RGB').convert('RGBA'), 'app-icon.png')
+
+
 def build():
-    data = {'rune': rune(), 'title': title(), 'ui': ui(), 'boat': boat(), 'cloth': cloth(), 'critters': critters()}
+    data = {'icon': app_icon(),'rune': rune(), 'title': title(), 'ui': ui(), 'boat': boat(), 'cloth': cloth(), 'critters': critters()}
     with open(out('sprites', 'extras', 'extras.json'), 'w') as f:
         json.dump(data, f, indent=1)
     print(f'extras: rune, {len(data["title"])} title layers, {len(data["ui"]["items"])} items, boat x16, cloth, critters')

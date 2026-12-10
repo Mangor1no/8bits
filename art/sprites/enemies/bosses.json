@@ -3,12 +3,12 @@
   "name": "Gloomhound Alpha",
   "chapter": 1,
   "sheet": "enemies/gloomhound.png",
-  "cell": 124,
+  "cell": 128,
   "anchor": [
-   62,
-   87
+   64,
+   90
   ],
-  "top": 23,
+  "top": 26,
   "shadowW": 14,
   "dirs": [
    "east",
@@ -56,9 +56,9 @@
   "cell": 100,
   "anchor": [
    50,
-   85
+   84
   ],
-  "top": 34,
+  "top": 33,
   "shadowW": 14,
   "dirs": [
    "east",
@@ -109,7 +109,7 @@
    77
   ],
   "top": 26,
-  "shadowW": 14,
+  "shadowW": 15,
   "dirs": [
    "east",
    "south-east",
@@ -241,9 +241,9 @@
   "cell": 120,
   "anchor": [
    60,
-   70
+   69
   ],
-  "top": 15,
+  "top": 14,
   "shadowW": 33,
   "dirs": [
    "east",
@@ -366,10 +366,10 @@
   "cell": 148,
   "anchor": [
    74,
-   114
+   113
   ],
-  "top": 31,
-  "shadowW": 21,
+  "top": 30,
+  "shadowW": 22,
   "dirs": [
    "east",
    "south-east",
@@ -489,6 +489,150 @@
    ]
   }
  },
+ "keeper-21": {
+  "name": "The Hollow Keeper",
+  "chapter": 21,
+  "sheet": "enemies/keeper-21.png",
+  "cell": 168,
+  "anchor": [
+   84,
+   146
+  ],
+  "top": 91,
+  "shadowW": 14,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    4,
+    400
+   ],
+   "walk": [
+    8,
+    8,
+    110
+   ],
+   "slash": [
+    16,
+    6,
+    90
+   ],
+   "idleX": [
+    24,
+    4,
+    400
+   ],
+   "walkX": [
+    0,
+    8,
+    110,
+    "enemies/keeper-21-2.png"
+   ],
+   "slashX": [
+    8,
+    6,
+    90,
+    "enemies/keeper-21-2.png"
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/keeper-21-dissolve.png"
+   ]
+  }
+ },
+ "hollow-keeper": {
+  "name": "The Hollow Keeper",
+  "chapter": 27,
+  "sheet": "enemies/hollow-keeper.png",
+  "cell": 252,
+  "anchor": [
+   126,
+   221
+  ],
+  "top": 140,
+  "shadowW": 18,
+  "dirs": [
+   "east",
+   "south-east",
+   "south",
+   "south-west",
+   "west",
+   "north-west",
+   "north",
+   "north-east"
+  ],
+  "anims": {
+   "idle": [
+    0,
+    4,
+    400
+   ],
+   "walk": [
+    8,
+    8,
+    110
+   ],
+   "slash": [
+    0,
+    6,
+    90,
+    "enemies/hollow-keeper-2.png"
+   ],
+   "idle2": [
+    8,
+    4,
+    400,
+    "enemies/hollow-keeper-2.png"
+   ],
+   "walk2": [
+    0,
+    8,
+    110,
+    "enemies/hollow-keeper-3.png"
+   ],
+   "slash2": [
+    8,
+    6,
+    90,
+    "enemies/hollow-keeper-3.png"
+   ],
+   "idle3": [
+    0,
+    4,
+    400,
+    "enemies/hollow-keeper-4.png"
+   ],
+   "walk3": [
+    8,
+    8,
+    110,
+    "enemies/hollow-keeper-4.png"
+   ],
+   "slash3": [
+    0,
+    6,
+    90,
+    "enemies/hollow-keeper-5.png"
+   ],
+   "dissolve": [
+    0,
+    20,
+    40,
+    "enemies/deaths/hollow-keeper-dissolve.png"
+   ]
+  }
+ },
  "lios-doubt": {
   "name": "Lio's Doubt",
   "chapter": 22,
@@ -499,7 +643,7 @@
    38
   ],
   "top": 7,
-  "shadowW": 12,
+  "shadowW": 10,
   "dirs": [
    "east",
    "south-east",
@@ -544,7 +688,7 @@
    38
   ],
   "top": 7,
-  "shadowW": 12,
+  "shadowW": 10,
   "dirs": [
    "east",
    "south-east",
@@ -588,7 +732,7 @@
    58,
    88
   ],
-  "top": 14,
+  "top": 12,
   "shadowW": 34,
   "dirs": [
    "east",
@@ -758,7 +902,7 @@
    50,
    76
   ],
-  "top": 11,
+  "top": 10,
   "shadowW": 29,
   "dirs": [
    "east",
@@ -793,12 +937,12 @@
   "name": "Gloom Colossus",
   "chapter": 23,
   "sheet": "enemies/colossus.png",
-  "cell": 160,
+  "cell": 164,
   "anchor": [
-   80,
-   107
+   82,
+   109
   ],
-  "top": 6,
+  "top": 8,
   "shadowW": 41,
   "dirs": [
    "east",
@@ -916,9 +1060,9 @@
   "cell": 140,
   "anchor": [
    70,
-   106
+   105
   ],
-  "top": 38,
+  "top": 37,
   "shadowW": 20,
   "dirs": [
    "east",
@@ -961,9 +1105,9 @@
   "cell": 72,
   "anchor": [
    36,
-   64
+   63
   ],
-  "top": 2,
+  "top": 1,
   "shadowW": 17,
   "dirs": [
    "east",
@@ -1006,10 +1150,10 @@
   "cell": 120,
   "anchor": [
    60,
-   85
+   84
   ],
-  "top": 20,
-  "shadowW": 29,
+  "top": 18,
+  "shadowW": 30,
   "dirs": [
    "east",
    "south-east",
@@ -1048,7 +1192,7 @@
    70,
    101
   ],
-  "top": 28,
+  "top": 27,
   "shadowW": 25,
   "dirs": [
    "east",
@@ -1082,157 +1226,16 @@
     110
    ],
    "cleansed": [
-    32,
+    0,
     12,
-    140
+    140,
+    "enemies/thornmother-2.png"
    ],
    "dissolve": [
     0,
     20,
     40,
     "enemies/deaths/thornmother-dissolve.png"
-   ]
-  }
- },
- "keeper-21": {
-  "name": "The Hollow Keeper",
-  "chapter": 21,
-  "sheet": "enemies/keeper-21.png",
-  "cell": 168,
-  "anchor": [
-   84,
-   146
-  ],
-  "top": 91,
-  "shadowW": 14,
-  "dirs": [
-   "east",
-   "south-east",
-   "south",
-   "south-west",
-   "west",
-   "north-west",
-   "north",
-   "north-east"
-  ],
-  "anims": {
-   "idle": [
-    0,
-    4,
-    400
-   ],
-   "walk": [
-    8,
-    8,
-    110
-   ],
-   "slash": [
-    16,
-    6,
-    90
-   ],
-   "idleX": [
-    24,
-    4,
-    400
-   ],
-   "walkX": [
-    32,
-    8,
-    110
-   ],
-   "slashX": [
-    40,
-    6,
-    90
-   ],
-   "dissolve": [
-    0,
-    20,
-    40,
-    "enemies/deaths/keeper-21-dissolve.png"
-   ]
-  }
- },
- "hollow-keeper": {
-  "name": "The Hollow Keeper",
-  "chapter": 27,
-  "sheet": "enemies/hollow-keeper.png",
-  "cell": 252,
-  "anchor": [
-   126,
-   221
-  ],
-  "top": 140,
-  "shadowW": 18,
-  "dirs": [
-   "east",
-   "south-east",
-   "south",
-   "south-west",
-   "west",
-   "north-west",
-   "north",
-   "north-east"
-  ],
-  "anims": {
-   "idle": [
-    0,
-    4,
-    400
-   ],
-   "walk": [
-    8,
-    8,
-    110
-   ],
-   "slash": [
-    0,
-    6,
-    90,
-    "enemies/hollow-keeper-2.png"
-   ],
-   "idle2": [
-    8,
-    4,
-    400,
-    "enemies/hollow-keeper-2.png"
-   ],
-   "walk2": [
-    0,
-    8,
-    110,
-    "enemies/hollow-keeper-3.png"
-   ],
-   "slash2": [
-    8,
-    6,
-    90,
-    "enemies/hollow-keeper-3.png"
-   ],
-   "idle3": [
-    0,
-    4,
-    400,
-    "enemies/hollow-keeper-4.png"
-   ],
-   "walk3": [
-    8,
-    8,
-    110,
-    "enemies/hollow-keeper-4.png"
-   ],
-   "slash3": [
-    0,
-    6,
-    90,
-    "enemies/hollow-keeper-5.png"
-   ],
-   "dissolve": [
-    0,
-    20,
-    40,
-    "enemies/deaths/hollow-keeper-dissolve.png"
    ]
   }
  }

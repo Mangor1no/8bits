@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Export the game as an Xcode project for a real iPhone (Godot runs in Docker; Xcode builds and signs on this Mac).
+#
+#   TEAM_ID=ABCDE12345 BUNDLE_ID=com.yourname.keeper scripts/ios
+#
+# TEAM_ID: your Apple Team ID, 10 characters (Xcode > Settings > Accounts > your Apple ID > the team; a free
+# "Personal Team" works for your own phone). BUNDLE_ID: any reverse-domain id unique to you.
+# The project lands in build/ios/ (git-ignored) and opens in Xcode: pick your iPhone at the top, press Run.
+# NO_OPEN=1 skips opening Xcode.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+: "${TEAM_ID:?set TEAM_ID to your Apple Team ID (10 characters)}"
+: "${BUNDLE_ID:=com.example.keeperofthelight}"
+
+"$ROOT/scripts/godot" import >/dev/null                        # sprites and font copied in and imported
+
+# The team and bundle ids go into the presets only for the export, never into the repo.
+cfg="$ROOT/game/export_presets.cfg"
+cp "$cfg" "$cfg.bak"
+trap 'mv "$cfg.bak" "$cfg"' EXIT
+sed -i.tmp -e "s|^application/app_store_team_id=.*|application/app_store_team_id=\"$TEAM_ID\"|" \
+           -e "s|^application/bundle_identifier=.*|application/bundle_identifier=\"$BUNDLE_ID\"|" "$cfg"
+rm -f "$cfg.tmp"
+rm -rf "$ROOT/build/ios" && mkdir -p "$ROOT/build/ios"
+docker run --rm -v "$ROOT":/work -w /work/game kotl-godot:4.7.2 --headless \
+  --export-debug iOS ../build/ios/KeeperOfTheLight.ipa 2>&1 | grep -E "^(ERROR|WARNING)" | grep -v "boot_splash\|can only be built on macOS\|completed with warnings" || true
+[ -d "$ROOT/build/ios/KeeperOfTheLight.xcodeproj" ] || { echo "export failed" >&2; exit 1; }
+echo "Xcode project: build/ios/KeeperOfTheLight.xcodeproj"
+[ "${NO_OPEN:-0}" = 1 ] || open "$ROOT/build/ios/KeeperOfTheLight.xcodeproj"

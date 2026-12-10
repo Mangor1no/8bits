@@ -17,6 +17,10 @@ import numpy as np
 from PIL import Image
 
 ELEV = 50                                            # the camera's angle above the ground
+# How square the round shapes are: an `ell` is the superellipsoid |x|^p + |y|^p + |z|^p <= 1. p = 2 is a true
+# ellipsoid (smooth, blobby); p ~ 3 is a rounded box, so bodies, heads and limbs get flatter faces, squarer
+# silhouettes and harder shade steps, like the hand-drawn and LPC characters beside them.
+SQUARE = 3.0
 _se, _ce = math.sin(math.radians(ELEV)), math.cos(math.radians(ELEV))
 LIGHT = np.array([-0.55, 0.35, 0.76])                # from the upper left, a little toward the viewer
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
@@ -138,6 +142,33 @@ def _hit_flat(kind, p, d):
     return t, hit, nu
 
 
+def _hit_super(p, d, P, steps=24, refine=10):
+    """The ray p + t d against |x|^P + |y|^P + |z|^P <= 1 in unit space: march from the near side of its
+    bounding box (larger t is nearer) to the first point inside, then bisect. (t, hit)."""
+    lo, hi = zip(*(_slab(p, d, k) for k in range(3)))
+    tn, tf = np.maximum.reduce(lo), np.minimum.reduce(hi)
+    box = tn <= tf
+    tn = np.where(box, tn, 0.0)
+    tf = np.where(box, tf, 0.0)
+    f = lambda t: (np.abs(p + t[..., None] * d) ** P).sum(-1) - 1
+    t_out = tf.copy()
+    t_in = np.full(tf.shape, np.nan)
+    for k in range(1, steps + 1):
+        t = tf - (tf - tn) * k / steps
+        inside = (f(t) <= 0) & np.isnan(t_in) & box
+        t_in = np.where(inside, t, t_in)
+        t_out = np.where(np.isnan(t_in), t, t_out)
+    hit = ~np.isnan(t_in)
+    a = np.where(hit, t_out, 0.0)                    # outside
+    b = np.where(hit, t_in, 0.0)                     # inside
+    for _ in range(refine):
+        m = (a + b) / 2
+        ins = f(m) <= 0
+        b = np.where(ins, m, b)
+        a = np.where(ins, a, m)
+    return b, hit
+
+
 def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, light=None):
     """The model facing `facing` degrees, on a size (w, h) image with the model's ground origin at `origin`."""
     W, H = size
@@ -170,7 +201,10 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
         P0 = np.stack([px, py * _se, -py * _ce], -1) - c
         p = P0 @ Mi.T
         d = Mi @ D
-        if s.kind == 'ell':
+        small = s.part == 'eye' or s.glow or s.r < 2.5   # eyes, flames and specks stay round, and sit
+        P = 2.0 if small else SQUARE                     # a touch forward so a squarer head can't swallow them
+        lift = 2.0 if small and SQUARE != 2.0 else 0.0
+        if s.kind == 'ell' and P == 2.0:
             A = d @ d
             B = 2 * (p @ d)
             C = (p * p).sum(-1) - 1
@@ -179,20 +213,26 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
             if not hit.any():
                 continue
             t = (-B + np.sqrt(np.where(hit, disc_, 0))) / (2 * A)       # the near side (larger t is nearer)
+        elif s.kind == 'ell':
+            t, hit = _hit_super(p, d, P)
+            if not hit.any():
+                continue
         else:
             t, hit, nu = _hit_flat(s.kind, p, d)
             if not hit.any():
                 continue
-        better = hit & (t + s.bias > depth[y0:y1, x0:x1])
+        better = hit & (t + s.bias + lift > depth[y0:y1, x0:x1])
         if not better.any():
             continue
         q = p + t[..., None] * d                     # the unit-shape point
         if s.kind != 'ell':
             q = nu
+        elif P != 2.0:                               # the superellipsoid's gradient
+            q = np.sign(q) * np.abs(q) ** (P - 1)
         n = q @ Mi                                   # the gradient: the surface normal in world space
         n = n / np.linalg.norm(n, axis=-1, keepdims=True)
         sub = (slice(y0, y1), slice(x0, x1))
-        depth[sub] = np.where(better, t + s.bias, depth[sub])
+        depth[sub] = np.where(better, t + s.bias + lift, depth[sub])
         norm[sub] = np.where(better[..., None], n, norm[sub])
         owner[sub] = np.where(better, k, owner[sub])
     # shade (per pixel, by its shape's ramp; vectorised over shapes' ramp tables)

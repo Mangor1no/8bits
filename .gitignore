@@ -12,3 +12,6 @@ __pycache__/
 /Godot.app/
 /Godot_v*.zip
 .DS_Store
+
+# native exports (scripts/ios)
+/build/
