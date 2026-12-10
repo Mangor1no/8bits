@@ -1301,6 +1301,10 @@ def _diag(look, rank, p, front):
 # Post effects: shadow, tint, fall
 # ---------------------------------------------------------------------------
 SHADOW = (0x1C, 0x17, 0x22, 92)
+# Ground shadows are not baked into the sheets: the game and the preview page draw them under each
+# character as a multiply (skill sprite-shadows), so they can lift, follow a light and keep the ground's
+# colours. Turn this on only for a quick look at frames on their own.
+BAKE_SHADOW = False
 
 
 def _tint(px, kind):
@@ -1558,7 +1562,7 @@ def render_layers(look, rank, direction, p):
             # and mirrored so it sits in his right hand (viewer's right from behind)
             px = {(2 * AX - 1 - x, y): col for (x, y), col in px.items()}
         layer = {}
-        if k == 'body':      # ground shadow
+        if k == 'body' and BAKE_SHADOW:      # ground shadow
             for y in range(-2, 3):
                 for x in range(-9, 10):
                     if (x / 9.5) ** 2 + (y / 2.6) ** 2 <= 1:

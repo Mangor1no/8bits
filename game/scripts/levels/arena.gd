@@ -29,7 +29,7 @@ func _ready() -> void:
 	block([W, 0, 8, H])
 	block([0, H, W, 8])
 	add_hero(Vector2(120, 262), 6)
-	add_camera(Rect2(0, 0, W, H))
+	add_camera(Rect2(0, 0, W, H), "The Ruined Temple")
 	await get_tree().create_timer(0.6).timeout
 	for w in WAVE:
 		var f := Foe.new()
@@ -44,5 +44,6 @@ func _on_foe_died() -> void:
 	alive -= 1
 	if alive == 0 and not cleared:
 		cleared = true
+		hud.show_title("Cleared!")
 		await get_tree().create_timer(1.2).timeout
 		Game.go("overworld", "from_arena")

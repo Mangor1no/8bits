@@ -7,6 +7,7 @@ scaling. Godot runs headless in Docker, so nothing needs installing but Docker:
 scripts/godot import    # copy the sprites listed in game/assets.txt from art/sprites, import them
 scripts/godot test      # play the slice headless (tests/slice_test.gd); fails on any FAIL or script error
 scripts/godot run 5     # run the main scene for 5 s headless
+scripts/godot shots     # render it for real (Xvfb + Mesa in the container) and save screenshots to .shots/
 scripts/godot web       # export the web build to play/ (gh-pages serves it at /play/)
 scripts/godot serve     # play it locally at http://localhost:8060
 ```
@@ -17,9 +18,14 @@ The final iOS build needs Xcode on the Mac.
 
 ## The slice so far
 
-Lio starts at Grandma Mae's cottage on the edge of Wickhaven (baked from a CraftPix Tiled map by
-`python3 art/src/build.py overworld`). The road east leads through an iris to the temple arena, where
-two gloom wolves and a hollow knight wait. Clear them and the road leads home.
+Lio starts at Grandma Mae's cottage on the edge of Wickhaven, under a meadow with a path winding
+north towards the village (both baked from the CraftPix *Main Character's Home* pack by
+`python3 art/src/build.py overworld`: the cottage from its Tiled map, the meadow autotiled from its
+grass pieces). The road east leads through an iris to the temple arena, where two gloom wolves and a
+hollow knight wait. Clear them and the road leads home.
+
+Text uses the UI font, Planes_ValMore at 15 px (from the CraftPix magic-effects pack; `scripts/godot`
+copies it into the git-ignored `assets/fonts/`). Without the packs, numbers fall back to 3 × 5 digits.
 
 | Controls | Keyboard | Touch |
 |---|---|---|

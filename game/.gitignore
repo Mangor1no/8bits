@@ -1,3 +1,5 @@
 .godot/
 # synced from art/sprites by scripts/godot (the art build is the source)
 assets/sprites/
+# copied from the CraftPix pack by scripts/godot (its licence forbids handing the raw file on)
+assets/fonts/

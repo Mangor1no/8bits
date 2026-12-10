@@ -5,6 +5,11 @@ const SPRITES := "res://assets/sprites/"
 const TILE := 16
 
 var hero_hp := 100
+## The UI font: Planes_ValMore, a pixel font drawn on a grid of 68 units in 1000, so at 15 px one font pixel
+## is one game pixel. Antialiasing, hinting and sub-pixel positioning are off (pixel-perfect rule 6).
+const FONT_PATH := "res://assets/fonts/planes-valmore.ttf"
+const FONT_SIZE := 15
+var font: FontFile
 var _json := {}
 var _cover: ColorRect
 var _busy := false
@@ -14,6 +19,17 @@ var _shake := {"from": 0, "ms": 0, "amp": 0.0}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if ResourceLoader.exists(FONT_PATH):
+		font = (load(FONT_PATH) as FontFile).duplicate()
+		font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+		font.hinting = TextServer.HINTING_NONE
+		font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		font.generate_mipmaps = false
+		font.clear_cache()
+		var theme := Theme.new()
+		theme.default_font = font
+		theme.default_font_size = FONT_SIZE
+		get_tree().root.theme = theme
 	_bind("left", [KEY_A, KEY_LEFT])
 	_bind("right", [KEY_D, KEY_RIGHT])
 	_bind("up", [KEY_W, KEY_UP])

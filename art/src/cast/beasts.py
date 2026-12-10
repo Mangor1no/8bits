@@ -62,7 +62,7 @@ def _frames(b, action, direction):
         view = 'right' if direction == 'left' else direction
         px, glow, shadow = b.draw(view, action, i)
         out = {}
-        if shadow:
+        if shadow and figure.BAKE_SHADOW:
             _ellipse_shadow(out, *shadow)
         layer = {}
         for (x, y), (col, a) in (glow or {}).items():
@@ -784,7 +784,8 @@ def ride_frames(b, action, direction):
         if r.extra:
             px.update({fx(k): _rgba(v) for k, v in r.extra(view, action, i, top).items()})
         out = {}
-        _ellipse_shadow(out, AX, AY, r.rx, 2.4)
+        if figure.BAKE_SHADOW:
+            _ellipse_shadow(out, AX, AY, r.rx, 2.4)
         for (x, y), c in px.items():
             if 0 <= x < W and 0 <= y < H:
                 out[(x, y)] = c

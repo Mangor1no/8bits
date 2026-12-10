@@ -5,8 +5,10 @@ FROM debian:bookworm-slim
 ARG GODOT_VERSION=4.7.2
 ARG TARGETARCH
 
+# xvfb and Mesa's software OpenGL let `scripts/godot shots` render real frames (the Compatibility renderer).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates wget unzip libfontconfig1 \
+    xvfb xauth libgl1 libglx-mesa0 libgl1-mesa-dri libegl1 libxcursor1 libxinerama1 libxrandr2 libxi6 \
  && rm -rf /var/lib/apt/lists/*
 
 ENV GODOT_URL=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable

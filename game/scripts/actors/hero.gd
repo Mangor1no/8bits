@@ -41,8 +41,7 @@ func _ready() -> void:
 	tiers = all["hit_tiers"]
 	max_hp = 100
 	hp = Game.hero_hp
-	# The hero sheets carry their own ground shadow for now (sprite-shadows: to be drawn here instead).
-	make_sprite(Game.tex("hero/full/male-wick.png"), CELL, ANCHOR, 0)
+	make_sprite(Game.tex("hero/full/male-wick.png"), CELL, ANCHOR, Vector2i(19, 5))
 	var shape := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
 	r.size = Vector2(10, 6)

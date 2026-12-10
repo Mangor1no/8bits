@@ -20,6 +20,8 @@ var last_hp := -1
 var stick_id := -1
 var stick_origin := Vector2.ZERO
 var stick_at := Vector2.ZERO
+var title := ""
+var title_at := 0
 
 
 func _ready() -> void:
@@ -60,7 +62,11 @@ func _draw_hud() -> void:
 	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(w, 4)), EMPTY)
 	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(roundi(w * trail), 4)), TRAIL)
 	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(roundi(w * shown), 4)), Color.WHITE if since < 70 else FILL)
-	FX.draw_text(view, str(hero.hp), at + Vector2(w + 6, 0), Color8(0xFF, 0xF6, 0xDC))
+	FX.draw_text(view, str(hero.hp), at + Vector2(w + 7, -4), Color8(0xFF, 0xF6, 0xDC))
+	# the area's name when he arrives: 2.2 s, then it blinks out
+	var k := Game.now() - title_at
+	if title != "" and k >= 0 and k < 2200 and not (k > 1900 and (k / 80) % 2 == 1):
+		FX.draw_text(view, title, Vector2(180, 30), Color8(0xFF, 0xD2, 0x7A), true)
 	# step charges
 	for i in 2:
 		view.draw_rect(Rect2(at + Vector2(i * 5, 9), Vector2(3, 3)), Color8(120, 200, 255) if i < hero.step_charges else EMPTY)
@@ -70,6 +76,11 @@ func _draw_hud() -> void:
 	if stick_id >= 0:
 		view.draw_circle(stick_origin, 22, Color(1, 1, 1, 0.12))
 		view.draw_circle(stick_at, 9, Color(1, 1, 1, 0.35))
+
+
+func show_title(text: String, delay_ms := 0) -> void:
+	title = text
+	title_at = Game.now() + delay_ms
 
 
 func _button(c: Vector2, r: float, col: Color) -> void:

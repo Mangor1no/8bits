@@ -22,6 +22,15 @@ GROUND = ['Ground', 'Spots', 'Road', 'Plates', 'Grass', 'Grass_detail6', 'Grass_
           'Grass_details5', 'Grass_top_details']
 HOUSE = ['House_wall', 'windows1', 'windows2', 'House_roof']
 OBJECTS = ['Objects4', 'Objects1', 'Objects2', 'Objects3', 'Birds', 'cat']
+DETAILS = ['Grass_detail6', 'Grass_details3', 'Grass_details4', 'Grass_details5']
+
+NORTH = 21                                           # tiles of meadow added north of the cottage (fills a portrait screen)
+DIRT = 1116                                          # the pack's ground tile
+# grass over dirt, chosen by which corners are grass (TL 1, TR 2, BL 4, BR 8): the pack's island and hole pieces,
+# read off its tileset (its edges run through the middle of each tile, so this is a dual-grid set). The two
+# diagonals (6, 9) have no piece: paths step at most one tile per row, which never makes them.
+GRASS_OF_MASK = {15: 1065, 8: 1047, 12: 1048, 4: 1049, 10: 1064, 5: 1066, 2: 1081, 3: 1082, 1: 1083,
+                 7: 1050, 11: 1051, 13: 1067, 14: 1068}
 
 
 def _components(im, min_px=1):
@@ -63,6 +72,75 @@ def _foot(im, box, band):
     return [round(mid - w / 2), y1 - band, w, band]
 
 
+def _north(m, W, cottage_props):
+    """The meadow between the cottage and the village: grass over dirt autotiled from a corner grid, a path
+    winding north, grass details, and a forest edge made of the cottage's own trees, bushes and rocks."""
+    import math
+    import random
+    rng = random.Random(11)
+    cols, rows, t = W // m.tw, NORTH, m.tw
+    img = Image.new('RGBA', (W, rows * t))
+    grass = {(i, j): True for i in range(cols + 1) for j in range(rows + 1)}
+    path, cx = [], 11
+    for j in range(rows - 1):                         # the path fades out just above the cottage's trees
+        want = 11 + round(2.2 * math.sin(j / 4.0 + 0.6))
+        cx += (want > cx) - (want < cx)                # at most one tile per row: no diagonal pieces needed
+        path.append(cx)
+        for i in range(cx, cx + 3):
+            grass[(i, j)] = False
+    details = [g for name, cells in m.layers if name in DETAILS for g in cells.values()]
+    for ty in range(rows):
+        for tx in range(cols):
+            mask = sum(b for b, q in ((1, (tx, ty)), (2, (tx + 1, ty)), (4, (tx, ty + 1)), (8, (tx + 1, ty + 1))) if grass[q])
+            img.alpha_composite(m.tile(DIRT), (tx * t, ty * t))
+            if mask:
+                img.alpha_composite(m.tile(GRASS_OF_MASK.get(mask, GRASS_OF_MASK[15])), (tx * t, ty * t))
+            near_path = ty < len(path) and path[ty] - 2 <= tx <= path[ty] + 3
+            if mask == 15 and not near_path and rng.random() < 0.12:
+                img.alpha_composite(m.tile(rng.choice(details)), (tx * t, ty * t))
+
+    def path_x(y):
+        j = min(len(path) - 1, max(0, int(y // t)))
+        return (path[j] + 1) * t
+    def look(im):
+        px = [c for c in im.getdata() if c[3]]
+        r, g, b = (sum(c[k] for c in px) / len(px) for k in range(3))
+        return r, g, b, len(px) / (im.width * im.height)
+    def green(im):
+        r, g, b, _ = look(im)
+        return g > 1.12 * r and g > b
+    def natural(im):                                 # bushes, rocks, stumps; not crates, barrels or the well
+        r, g, b, fill = look(im)
+        return fill < 0.72 and (green(im) or (abs(r - g) < 14 and abs(g - b) < 22) or r > g > b)
+    trees = [p for p in cottage_props if p[4] and p[0].height >= 44 and p[0].width >= 36 and green(p[0])]
+    small = [p for p in cottage_props if p[4] and 12 <= p[0].height < 40 and p[0].width < 40 and natural(p[0])]
+    placed, out_props = [], []
+
+    def put(src, bx, by, gap):
+        im, sx, sy, base, blocks = src
+        x, y = round(bx - im.width / 2), round(by - im.height)
+        x = max(-im.width // 3, min(W - 2 * im.width // 3, x))
+        if by > rows * t - 6 or abs(bx - path_x(by)) < 30 + im.width / 3:
+            return False
+        if any(abs(bx - px) < (gap + pw) / 2 and abs(by - py) < 18 for px, py, pw in placed):
+            return False
+        placed.append((bx, by, im.width))
+        dx, dy = x - sx, y - sy
+        out_props.append((im, x, y, by, [[b[0] + dx, b[1] + dy, b[2], b[3]] for b in blocks]))
+        return True
+    # the forest edge: a row of trees along the top and down both sides
+    for band in ([(x, rng.randint(46, 62)) for x in range(10, W, 34)] +
+                 [(rng.randint(6, 26), y) for y in range(110, rows * t - 20, 44)] +
+                 [(W - rng.randint(6, 26), y) for y in range(96, rows * t - 20, 44)]):
+        put(rng.choice(trees), band[0], band[1], 6)
+    # a few bushes, stumps and rocks in the meadow
+    for _ in range(80):
+        if sum(1 for p in out_props if p[0].height < 40) >= 10:
+            break
+        put(rng.choice(small), rng.randint(56, W - 56), rng.randint(96, rows * t - 20), 34)
+    return img, out_props
+
+
 def _mae_house():
     path = os.path.join(VENDOR, 'main-characters-home', 'Tiled_files', 'Exterior.tmx')
     m = Map(path)
@@ -92,6 +170,7 @@ def _mae_house():
             if f:
                 blocks.append(f)
         props.append((crop, x0, y0, y1, blocks))
+    objects = list(props)                            # the natural things, reused for the meadow
 
     hb = house.getbbox()
     props.append((house.crop(hb), hb[0], hb[1], wall[3], house_blocks))
@@ -107,6 +186,21 @@ def _mae_house():
         props.append((t.crop(bb), x + bb[0], y + bb[1], y + bb[3],
                       [[x + bb[0], y + max(bb[1], bb[3] - 6), bb[2] - bb[0], min(6, bb[3] - bb[1])]]))
 
+    # the meadow north of the cottage, with the path to the village; the cottage moves down by its height
+    nh = NORTH * m.th
+    north, north_props = _north(m, W, objects)
+    full = Image.new('RGBA', (W, H + nh))
+    under = m.tile(DIRT).copy()
+    under.alpha_composite(m.tile(GRASS_OF_MASK[15]))
+    for ty in range(0, H + nh, m.th):
+        for tx in range(0, W, m.tw):
+            full.alpha_composite(under, (tx, ty))     # fills the gaps in the cottage map's edge rows
+    full.alpha_composite(north, (0, 0))
+    full.alpha_composite(ground, (0, nh))
+    ground, H = full, H + nh
+    props = [(im, x, y + nh, base + nh, [[b[0], b[1] + nh, b[2], b[3]] for b in blocks])
+             for im, x, y, base, blocks in props] + north_props
+
     # pack the props into rows
     props.sort(key=lambda p: -p[0].height)
     aw, x, y, row = 512, 0, 0, 0
@@ -121,16 +215,17 @@ def _mae_house():
         atlas.alpha_composite(im, (ax, ay))
 
     # walls round the area; the road leaves east (to the arena) through a gap
-    edge = [[-8, -8, W + 16, 8], [-8, H, W + 16, 8], [-8, 0, 8, H], [W, 0, 8, 214], [W, 266, 8, H - 266]]
+    road = (214 + nh, 266 + nh)                      # the east road's gap
+    edge = [[-8, -8, W + 16, 8], [-8, H, W + 16, 8], [-8, 0, 8, H], [W, 0, 8, road[0]], [W, road[1], 8, H - road[1]]]
     data = {
         'size': [W, H], 'tile': m.tw,
         'ground': 'overworld/mae-house-ground.png', 'props_sheet': 'overworld/mae-house-props.png',
         'props': [{'rect': [ax, ay, im.width, im.height], 'pos': [px_, py_], 'base': base, 'blocks': blocks}
                   for (im, px_, py_, base, blocks), (ax, ay) in zip(props, places)],
         'blocks': edge,
-        'spawns': {'start': [241, 236], 'from_arena': [410, 240]},
-        'exits': [{'rect': [W - 2, 214, 10, 52], 'to': 'arena', 'spawn': 'start'}],
-        'people': [{'sheet': 'npc/wickhaven/mae.png', 'pos': [262, 176], 'dir': 'down'}],
+        'spawns': {'start': [241, 236 + nh], 'from_arena': [410, 240 + nh]},
+        'exits': [{'rect': [W - 2, road[0], 10, road[1] - road[0]], 'to': 'arena', 'spawn': 'start'}],
+        'people': [{'sheet': 'npc/wickhaven/mae.png', 'pos': [262, 176 + nh], 'dir': 'down'}],
         'source': 'CraftPix "Main Character\'s Home" (Exterior.tmx); licence: use in the game, no raw files',
     }
     d = os.path.dirname(out('sprites', 'overworld', 'x'))

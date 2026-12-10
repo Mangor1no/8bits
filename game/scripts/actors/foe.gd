@@ -23,7 +23,7 @@ func _ready() -> void:
 	max_hp = stats["hp"]
 	hp = max_hp
 	var cell := int(info["cell"])
-	make_sprite(Game.tex(info["sheet"]), Vector2i(cell, cell), Vector2i(int(info["anchor"][0]), int(info["anchor"][1])), 16)
+	make_sprite(Game.tex(info["sheet"]), Vector2i(cell, cell), Vector2i(int(info["anchor"][0]), int(info["anchor"][1])), Vector2i(17, 5))
 	var shape := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
 	r.size = Vector2(12, 6)

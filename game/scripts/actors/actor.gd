@@ -6,7 +6,7 @@ extends CharacterBody2D
 signal died
 
 const FLASH := preload("res://shaders/flash.gdshader")
-const SHADOW_SHADE := Color8(0x66, 0x70, 0x8F)          # multiply, never black at half opacity
+const SHADOW_SHADE := Color8(0x90, 0x88, 0xB0)          # multiply, never black at half opacity (as the page)
 
 var max_hp := 30
 var hp := 30
@@ -25,7 +25,7 @@ var anim_from := 0
 var dir := 0
 
 
-func make_sprite(sheet: Texture2D, cell: Vector2i, anchor: Vector2i, shadow_w: int) -> void:
+func make_sprite(sheet: Texture2D, cell: Vector2i, anchor: Vector2i, shadow_size: Vector2i) -> void:
 	sprite = Sprite2D.new()
 	sprite.texture = sheet
 	sprite.hframes = sheet.get_width() / cell.x
@@ -35,16 +35,21 @@ func make_sprite(sheet: Texture2D, cell: Vector2i, anchor: Vector2i, shadow_w: i
 	var mat := ShaderMaterial.new()
 	mat.shader = FLASH
 	sprite.material = mat
-	if shadow_w > 0:
-		shadow = Sprite2D.new()
-		shadow.texture = blob(shadow_w, maxi(2, shadow_w * 2 / 5))
-		var m := CanvasItemMaterial.new()
-		m.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-		shadow.material = m
-		shadow.z_index = -1                            # over the ground, under every standing thing
-		shadow.position = Vector2(0, -1)
+	if shadow_size.x > 0:
+		shadow = make_shadow(shadow_size)
 		add_child(shadow)
 	add_child(sprite)
+
+
+static func make_shadow(size: Vector2i) -> Sprite2D:
+	## The ground shadow, a multiply on the feet (sprite-shadows). Sheets no longer carry one.
+	var s := Sprite2D.new()
+	s.texture = blob(size.x, size.y)
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	s.material = m
+	s.z_index = -1                                     # over the ground, under every standing thing
+	return s
 
 
 static func blob(w: int, h: int) -> ImageTexture:

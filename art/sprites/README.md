@@ -7,6 +7,10 @@ Previews of all of it are in [`../previews/`](../previews/).
 
 - **Character frames are 64 × 56.** The ground under the character, **(32, 46)**, is the anchor for
   every layer drawn with it (aura, rank power, the dummy, hit effects).
+- **No ground shadows in the sheets.** The game and the preview page draw each character's shadow on
+  the anchor as a multiply (a 19 × 5 pixel ellipse in `#9088B0`; skill `sprite-shadows`), so it keeps
+  the ground's colours and can lift or follow a light. `hero/figure.py`'s `BAKE_SHADOW` puts it back
+  for a quick look at frames on their own.
 - **Directions**, one row each. Companions, people and creatures have **four**, always in this
   order: **down, left, right, up**. **The hero has eight**: those four, then **down-left, down-right,
   up-left, up-right** (three-quarter views; the left ones are the right ones mirrored).

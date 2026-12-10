@@ -1,6 +1,6 @@
 class_name FX
 extends RefCounted
-## Small one-shot effects: damage numbers in a 3 x 5 pixel font, impact sheets, step dust.
+## Small one-shot effects (damage numbers, impact sheets) and outlined text in the UI font.
 
 const DIGITS := {
 	"0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"],
@@ -32,8 +32,31 @@ static func impact(parent: Node, name: String, pos: Vector2) -> void:
 	parent.add_child(s)
 
 
-static func draw_text(ci: CanvasItem, text: String, at: Vector2, colour: Color) -> void:
-	## Pixel digits with a 1 px outline; `at` is the top-left.
+const AROUND := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1),
+	Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
+
+
+static func text_width(text: String) -> int:
+	if Game.font == null:
+		return text.length() * 4
+	return int(Game.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Game.FONT_SIZE).x)
+
+
+static func draw_text(ci: CanvasItem, text: String, at: Vector2, colour: Color, centred := false) -> void:
+	## Text in the UI font with a 1 px plum outline (drawn 8 times offset: no soft edges); `at` is the
+	## top-left, or the top-centre when centred. Without the font file, digits only, in 3 x 5 pixels.
+	if centred:
+		at.x -= roundi(text_width(text) / 2.0)
+	if Game.font == null:
+		_digits(ci, text, at, colour)
+		return
+	var base := (at + Vector2(0, Game.font.get_ascent(Game.FONT_SIZE))).round()
+	for o in AROUND:
+		ci.draw_string(Game.font, base + o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, Game.FONT_SIZE, OUTLINE)
+	ci.draw_string(Game.font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, Game.FONT_SIZE, colour)
+
+
+static func _digits(ci: CanvasItem, text: String, at: Vector2, colour: Color) -> void:
 	var x := 0
 	for ch in text:
 		var g: Array = DIGITS.get(ch, DIGITS["0"])
@@ -72,7 +95,7 @@ class DamageNumber extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		FX.draw_text(self, text, Vector2(-text.length() * 2, -3), colour)
+		FX.draw_text(self, text, Vector2(0, -12), colour, true)
 
 
 class OneShot extends Sprite2D:

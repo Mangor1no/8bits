@@ -9,14 +9,13 @@ description: Ground shadows under characters, enemies, bosses and props. Covers 
 Follow `pixel-perfect`. These notes override the prompt.
 
 ## Current state (2026-12-10)
-- The hero and NPC sheets **bake** the ground shadow into every frame as `rgba(10,8,12,92)`
-  (`pixel_audit.py` flags it). The page also draws ellipses of `rgba(12,10,22,0.3)` and
-  `rgba(14,10,22,0.6)` (`index.html` around lines 2363, 2422, 2442). Black at partial opacity greys
-  the ground, adds colours, and can't lift or follow a light.
-- In the game, foes already get a runtime **multiply blob** (`Actor.make_sprite` → `BLEND_MODE_MUL`,
-  shade `#66708F`, `z_index -1`). The hero still uses the shadow baked into his sheets (`shadow_w 0`).
-  Next: drop the baked shadow from the hero and NPC sheets and give them the blob, then add lift and
-  the dynamic (light-driven) skew. Bosses already have
+- The sheets carry **no** ground shadow any more (`hero/figure.py` `BAKE_SHADOW = False`, also
+  used by `cast/beasts.py`). The game draws a multiply blob for Lio, foes and townsfolk
+  (`Actor.make_shadow`, `BLEND_MODE_MUL`, shade `#9088B0`, 19 × 5 for people, `z_index -1`). The
+  preview page draws the same with `groundShadow()` in `index.html`.
+- Still to do: some effect shadows in the page are black at partial opacity (`rgba(12,10,22,0.3)`,
+  `rgba(14,10,22,0.6)`, around `index.html` 2363, 2422, 2442). Lift for jumps and flyers, and the
+  dynamic (light-driven) skew, are not built yet. Bosses already have
   a shadow width in `sprites/enemies/bosses.json`.
 
 ## Our choices

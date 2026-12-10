@@ -6,6 +6,7 @@ var spawn_name := "start"
 var world: Node2D
 var hero: Hero
 var blocks: StaticBody2D
+var hud: Hud
 
 
 func setup_world() -> void:
@@ -46,11 +47,13 @@ func add_hero(at: Vector2, facing: int) -> void:
 	hero.dir = facing
 
 
-func add_camera(bounds: Rect2) -> void:
+func add_camera(bounds: Rect2, title := "") -> void:
 	var cam := FollowCamera.new()
 	cam.target = hero
 	cam.bounds = bounds
 	add_child(cam)
-	var hud := Hud.new()
+	hud = Hud.new()
 	hud.hero = hero
 	add_child(hud)
+	if title != "":
+		hud.show_title(title, 750)                     # once the iris has opened

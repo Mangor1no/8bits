@@ -4,6 +4,7 @@
 #   scripts/godot import        sync art into the project and (re)import it
 #   scripts/godot run [secs]    run the main scene headless for a few seconds; fails on script errors
 #   scripts/godot test          play the slice headless (game/tests/slice_test.gd)
+#   scripts/godot shots         render the slice for real (Xvfb + Mesa) and save screenshots to .shots/
 #   scripts/godot web           export the web build to play/ (served by gh-pages at /play/)
 #   scripts/godot serve         serve play/ on http://localhost:8060
 #   scripts/godot -- ARGS...    any other Godot arguments
@@ -34,6 +35,12 @@ sync_art() {
       mkdir -p "$dst/$(dirname "$f")" && cp -R "$f" "$dst/$f"
     done
   done)
+  # The UI font, Planes_ValMore (CraftPix magic-effects pack). Its licence allows use in a game but not
+  # handing the file on or changing it, so it stays out of git like the packs and is used as it is.
+  local font="$ROOT/art/vendor/craftpix/magic-effects/Font/Planes_ValMore.ttf"
+  mkdir -p "$ROOT/game/assets/fonts"
+  if [ -f "$font" ]; then cp "$font" "$ROOT/game/assets/fonts/planes-valmore.ttf"
+  else echo "font: $font missing (see art/README.md); text falls back to the built-in digits" >&2; fi
 }
 
 # Godot exits 0 even when a script fails, so read its output.
@@ -59,6 +66,14 @@ case "$cmd" in
     godot -- --test 2>&1 | tee /tmp/kotl-godot.log | grep -E 'PASS|FAIL|ERROR|SCRIPT' || true
     check_log /tmp/kotl-godot.log
     grep -q 'TESTS PASSED' /tmp/kotl-godot.log ;;
+  shots)
+    ensure_image
+    rm -rf "$ROOT/.shots" && mkdir -p "$ROOT/.shots"
+    # Xvfb started by hand: xvfb-run waits forever after Godot quits in this image.
+    docker run --rm -v "$ROOT":/work -w /work/game --entrypoint sh "$IMAGE" -c \
+      "Xvfb :99 -screen 0 720x1280x24 >/dev/null 2>&1 & sleep 1; DISPLAY=:99 timeout 120 godot --rendering-driver opengl3 --resolution 360x640 -- --shots 2>&1" \
+      | grep -E 'SHOT|SCRIPT ERROR|Parse Error' || true
+    ls "$ROOT/.shots" ;;
   web)
     sync_art
     godot --import >/dev/null 2>&1 || true

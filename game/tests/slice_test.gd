@@ -35,7 +35,10 @@ func _ready() -> void:
 	check(await wait_for("overworld.gd"), "the game opens at Mae's cottage")
 	var l: Node = level()
 	var hero: Hero = get_tree().get_first_node_in_group("hero")
-	check(hero != null and hero.position == Vector2(241, 236), "Lio starts at the garden gate")
+	check(hero != null and hero.position == Vector2(241, 572), "Lio starts at the garden gate")
+	check(Game.font != null and Game.font.antialiasing == TextServer.FONT_ANTIALIASING_NONE, "the UI font is loaded, unsmoothed")
+	check(hero.shadow != null and hero.shadow.material.blend_mode == CanvasItemMaterial.BLEND_MODE_MUL, "Lio's shadow is a multiply")
+	check(int(Game.data("overworld/mae-house.json")["size"][1]) >= 640, "the area is at least a screen tall")
 	check(l.world.get_child_count() > 80, "the cottage's props are placed (%d)" % l.world.get_child_count())
 	check(l.blocks.get_child_count() > 60, "the props block movement (%d shapes)" % l.blocks.get_child_count())
 
@@ -46,14 +49,21 @@ func _ready() -> void:
 	hero.touch_move = Vector2.ZERO
 	check(hero.position.x > x0 + 15 and hero.dir == 0, "he runs right (%.0f px)" % (hero.position.x - x0))
 	# a tree trunk blocks him: walk into the bottom-right apple tree's foot from the left
-	hero.position = Vector2(300, 298)              # the trunk's foot is x 324-342, y 293-301
+	hero.position = Vector2(300, 634)              # the trunk's foot is x 324-342, y 629-637
 	hero.touch_move = Vector2.RIGHT
 	await frames(60)
 	hero.touch_move = Vector2.ZERO
 	check(hero.position.x < 324, "a trunk stops him (x %.0f)" % hero.position.x)
 
+	# the meadow path north: he can walk up it from the cottage
+	hero.position = Vector2(200, 300)
+	hero.touch_move = Vector2.UP
+	await frames(90)
+	hero.touch_move = Vector2.ZERO
+	check(hero.position.y < 220, "he walks up the meadow path (y %.0f)" % hero.position.y)
+
 	# the road east leads to the arena
-	hero.position = Vector2(420, 240)
+	hero.position = Vector2(420, 576)
 	hero.touch_move = Vector2.RIGHT
 	check(await wait_for("arena.gd"), "the road east leads to the arena")
 	await frames(60)
@@ -85,7 +95,7 @@ func _ready() -> void:
 	check(get_tree().get_nodes_in_group("foe").all(func(x): return x.dead), "every shadow falls")
 	check(await wait_for("overworld.gd", 900), "the cleared arena sends him home")
 	hero = get_tree().get_first_node_in_group("hero")
-	check(hero != null and hero.position == Vector2(410, 240), "he comes back on the east road")
+	check(hero != null and hero.position == Vector2(410, 576), "he comes back on the east road")
 
 	print("TESTS %s: %d failed" % ["PASSED" if fails == 0 else "FAILED", fails])
 	get_tree().quit(fails)

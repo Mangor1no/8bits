@@ -66,9 +66,12 @@ first" step is already answered here:
    a lantern swinging), bake the angles in `art/src` with a RotSprite-style rotate: upscale 8× nearest
    (Scale2x three times), rotate, then sample the centre of each 8 × 8 block. Bake 16, 32 or 64 angles
    and show the nearest one. Pre-drawn poses beat rotation for small props.
-6. **Pixel fonts at their native size**, with no antialiasing. Godot's default font is antialiased,
-   so don't use `Label` with it: numbers use the 3 × 5 digits in `game/scripts/fx.gd` until we have a
-   bitmap font.
+6. **Pixel fonts at their native size**, with no antialiasing. The UI font is **Planes_ValMore**
+   (CraftPix magic-effects pack), native at **15 px** (its grid is 68 units in 1000). `Game` loads it
+   with antialiasing, hinting and sub-pixel positioning off and sets it as the theme font. Draw text
+   with `FX.draw_text` (a 1 px plum outline drawn as 8 offset copies, so no soft edges). Its licence
+   allows use in a game but not handing the file on or changing it, so it stays out of git
+   (`scripts/godot` copies it in) and is never baked into a bitmap font.
 7. **Particles live on the same grid.** They are 1–3 px squares at rounded positions, not sub-pixel dots.
 8. **Measure the pixel size of every new asset** before it goes into `art/sprites/` (see the audit below).
 

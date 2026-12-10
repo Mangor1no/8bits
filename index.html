@@ -227,6 +227,27 @@ function blit(ctx, path, sx, sy, sw, sh, dx, dy) {
   if (!ready(im)) return;
   ctx.drawImage(im, sx, sy, sw, sh, Math.round(dx), Math.round(dy), sw, sh);
 }
+// The ground shadow under a character: no longer baked into the sheets, drawn here as a multiply by one shade
+// (skill sprite-shadows), a pixel ellipse 19 x 5 on the feet like the one the sheets used to carry.
+const SHADOW_SHADE = '#9088b0';
+const shadowMasks = {};
+function groundShadow(ctx, x, y, rx = 9.5, ry = 2.6) {
+  const key = rx + ',' + ry;
+  if (!shadowMasks[key]) {
+    const w = Math.ceil(rx) * 2 + 1, h = Math.ceil(ry) * 2 + 1, c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.fillStyle = SHADOW_SHADE;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const dx = i - (w - 1) / 2, dy = j - (h - 1) / 2;
+      if ((dx / rx) ** 2 + (dy / ry) ** 2 <= 1) g.fillRect(i, j, 1, 1);
+    }
+    shadowMasks[key] = c;
+  }
+  const m = shadowMasks[key];
+  ctx.save(); ctx.globalCompositeOperation = 'multiply';
+  ctx.drawImage(m, Math.round(x) - (m.width - 1) / 2, Math.round(y) - (m.height - 1) / 2);
+  ctx.restore();
+}
 function ground(ctx) {
   const g = $('ground').value;
   if (g.startsWith('temple')) {                     // a patch of the temple arena's paving, repeated
@@ -251,6 +272,7 @@ function drawHero(ctx, weapon, action, dir, f, x, y, opts, between) {
   const L = look(), st = STANCE[weapon], a = ACT[action];
   const row = a.i * HERO_DIRS.length + Math.max(0, HERO_DIRS.indexOf(dir)), sx = f * W, sy = row * H, dx = x - AX, dy = y - AY;
   const rank = $('rank').value;
+  if (!opts.noShadow) groundShadow(ctx, x, y);
   if (opts.aura && AURA.includes(rank)) blit(ctx, `hero/aura/${L.rank}.png`, (Math.floor(state.clock / 140) % 3) * W, 0, W, H, dx, dy);
   if (between) between('under');
   blit(ctx, `hero/weapons/${weapon}-back.png`, sx, sy, W, H, dx, dy);
@@ -4020,6 +4042,7 @@ function cbDrawCleanse(ctx, e) {
     else if (C.still) { const [sheet, w, h, n = 1, ms = 150] = C.still; blit(ctx, sheet, (Math.floor(k / ms) % n) * w, 0, w, h, x - Math.round(w / 2), y - h + 2); }
     else if (C.sheet) {
       const row = ['down', 'left', 'right', 'up'].indexOf(dirOf(angTo(e, cb.hero)));
+      groundShadow(ctx, x, y);
       blit(ctx, C.sheet, (Math.floor(k / 140) % 8) * W, row * H, W, H, x - AX, y - AY);
     }
     ctx.globalAlpha = 1;
@@ -4099,8 +4122,9 @@ function cbDrawHero(ctx, x, y, alpha = 1, tint = null) {
   if (!tint && alpha === 1) { drawHero(ctx, cbWeapon(), action, dir, f, x, y, { aura: $('aura').checked, power: $('power').checked }); return; }
   const oc = cbOff.getContext('2d');
   oc.clearRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
-  drawHero(oc, cbWeapon(), action, dir, f, AX, AY, { aura: false, power: false });
+  drawHero(oc, cbWeapon(), action, dir, f, AX, AY, { aura: false, power: false, noShadow: true });
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, W, H); oc.globalAlpha = 1; oc.globalCompositeOperation = 'source-over'; }
+  if (alpha === 1) groundShadow(ctx, x, y);
   ctx.globalAlpha = alpha; ctx.drawImage(cbOff, Math.round(x - AX), Math.round(y - AY)); ctx.globalAlpha = 1;
 }
 function cbSpirit(ctx, sp) {                         // a mentor's spirit: their own idle frames, as a glowing silhouette

@@ -27,7 +27,7 @@ func _ready() -> void:
 		_exit(e)
 	var at: Array = d["spawns"].get(spawn_name, d["spawns"]["start"])
 	add_hero(Vector2(at[0], at[1]), 2 if spawn_name == "start" else 4)
-	add_camera(Rect2(Vector2.ZERO, Vector2(d["size"][0], d["size"][1])))
+	add_camera(Rect2(Vector2.ZERO, Vector2(d["size"][0], d["size"][1])), "Mae's Cottage")
 
 
 func _person(p: Dictionary) -> void:
@@ -63,6 +63,7 @@ class Townsfolk extends Sprite2D:
 		vframes = sheet.get_height() / 56
 		centered = false
 		offset = -Vector2(32, 46)
+		add_child(Actor.make_shadow(Vector2i(19, 5)))
 
 	func _process(_dt: float) -> void:
 		frame = facing * hframes + (Game.now() / 140) % 10
