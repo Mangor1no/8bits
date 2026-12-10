@@ -1,0 +1,27 @@
+---
+name: tiles-and-mapgen
+description: Tiles and generated maps. Covers edge-matched Wang tiles (16 tiles that break up repetition in floors), the dual grid with 15-piece autotiles, the 17- and 47-piece blob alternatives, and wave function collapse for laying out roads, houses, trees and small details. Use when making ground tilesets, terrain transitions (grass to dirt, floor to pit), the overworld's regions, or procedurally laid-out nests and lairs.
+---
+
+# Tiles and map generation
+
+**Spec:** the copy prompts in https://www.spritecook.ai/blog/wang-tiles-explained and
+https://www.spritecook.ai/blog/wave-function-collapse-explained. Background for the dual grid and
+autotiles: https://www.spritecook.ai/blog/dual-grid-tilesets-explained and
+https://www.spritecook.ai/blog/autotile-tilesets-explained. Follow `pixel-perfect`. These notes
+override the prompts.
+
+## Which tool when
+- A big solid interior (meadow, temple floor) without a visible grid: **Wang tiles**.
+- Borders between two terrains: the **dual grid** with 15 pieces. Corner mask TL=1, TR=2, BL=4,
+  BR=8. The drawn map is one tile wider and taller than the painted one. Write a `FRAME[mask]`
+  table for **our** sheet's layout (SpriteCook's is `[12,15,8,9,0,11,14,7,13,4,1,10,3,2,5,6]`).
+- Rule-based layouts (roads meet doors, flowers by houses): **WFC**, seeded so a seed replays.
+
+## Our choices
+- The arena floor now comes from CraftPix *Ruined Temple* (the style bar). Our own tiles must match
+  it.
+- Cut Wang tiles in `art/src` from the plainest part of a seamless texture. Place loud features
+  (rocks, bones) as props.
+- WFC fits nests and lairs, Wickhaven's outskirts, and the side areas of the region routes
+  (`docs/systems/overworld.md`).
