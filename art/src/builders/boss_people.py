@@ -281,7 +281,7 @@ def pip():
         for d, fs in by.items():
             res = []
             for j, f in enumerate(fs):
-                f = aura(f, VOID[1], 2, j)
+                f = aura(f, VOID[1], 1, j)
                 im = Image.new('RGBA', f.size)
                 fdeg = math.radians(FACING[d])
                 hx = 96 - math.sin(fdeg) * 7 + math.cos(fdeg) * 2      # the toy in his right hand

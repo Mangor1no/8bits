@@ -256,6 +256,9 @@ def sandshade(anim, t, facing):
 MODELS['sandshade-scorpion'] = (sandshade, 2.6, [('idle', 6, 140), ('walk', 8, 80), ('attack', 8, 75)])
 
 
+WYRM_HEAD = ramp('#0A0810', '#18141E', '#28202E', '#3A2E40', '#4E4056', '#685670')
+
+
 # ---- Bog Wyrm: a huge serpent of mud and shadow rising from its pool; small blue salamander toes
 def bog_wyrm(anim, t, facing):
     rear, strike, jaw = 0.0, 0.0, 0.0
@@ -293,11 +296,11 @@ def bog_wyrm(anim, t, facing):
             m.append(ell((x, y - 3.4 + u, z + 2.0), (0.6, 1.6, 2.2), SMOKE, 'fin', pitch=-30))
     hx, hy, hz = pts[-1]
     i0 = len(m)
-    m.append(ell((hx, hy + 3.6, hz + 0.6), (6.2, 5.8, 2.8), WYRM, 'head'))           # a broad flat salamander head
+    m.append(ell((hx, hy + 3.6, hz + 0.6), (6.2, 5.8, 2.8), WYRM_HEAD, 'head'))      # a broad flat salamander head
     m.append(ell((hx, hy + 4.4, hz - 1.4 - jaw * 2.2), (5.6, 5.2, 1.5), WYRM, 'jaw', pitch=jaw * 16))
     if jaw > 0.1:
         m.append(ell((hx, hy + 4.6, hz - 0.6 - jaw * 0.9), (4.6, 4.4, 0.4 + jaw * 1.0), MOUTH, 'mouth', bias=-0.3))
-    slits(m, 2.8, hy + 7.4, hz + 2.0, (1.3, 0.5, 0.5))
+    slits(m, 2.8, hy + 7.4, hz + 2.2, (1.7, 0.6, 0.55))
     for sx in (1, -1):                               # the frilly gills
         for k in range(3):
             m += limb((hx + sx * 5.0, hy + 2.4, hz + 0.8), (hx + sx * (7.6 + k * 0.5), hy + 0.8 - k * 1.3, hz + 3.0 - k * 1.8), 0.7, 0.45, SMOKE, 'gill', step=0.5)
@@ -810,7 +813,7 @@ def armour_heap(facing):
 # ---- the hand-drawn surfaces each palette gets (sculpt.render finish 'mats')
 MATS = {id(r): k for k, rs in (('fur', (HOUND_FUR, HOUND_DEEP, BOAR_FUR, TROLL)),
                                ('rock', (GOLEM, STONE, WALLSTONE, ANVIL)),
-                               ('scale', (WYRM, BASALT, SALAMANDER, DRAKE_HEAD, GLASS, GLASS_LEG)),
+                               ('scale', (WYRM, WYRM_HEAD, BASALT, SALAMANDER, DRAKE_HEAD, GLASS, GLASS_LEG)),
                                ('bark', (BRAMBLE, THORNMOTHER, WOOD, OAK_BARK)),
                                ('smoke', (SMOKE,)),
                                ('cloth', (CANVAS, COVER, HAND)), ('leaf', (OAK_LEAF,))) for r in rs}

@@ -330,7 +330,7 @@ def pack(kind, frames, eyes, ms, canvas):
             'anims': table, 'eyes': eyes_out}
 
 
-FINISH = {'tex': 0.07, 'grain': 1.8, 'merge': {'fur': 'body', 'chest': 'body', 'hips': 'body', 'coil': 'neck'}}               # the modelled kinds get the hand-finished touches (sculpt.render)
+FINISH = {'tex': 0.07, 'grain': 1.8, 'drawn': True, 'merge': {'fur': 'body', 'chest': 'body', 'hips': 'body', 'coil': 'neck'}}               # the modelled kinds get the hand-finished touches (sculpt.render)
 
 
 def build_kind(kind):

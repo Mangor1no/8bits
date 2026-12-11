@@ -222,6 +222,50 @@ def _voronoi(loc, size, seed):
     return cid, d1, d2 - d1, rel
 
 
+def _drawn(F, shapes, owner, own, solid, loc, lit, band, n, glow):
+    """Shade every piece the way a pixel artist draws one (the Forge Warden's _rock): each piece (a part, as one
+    connected patch on screen) gets a flat gradient across itself from the upper-left light, a bevel that rolls
+    its rim toward or away from the light, a lit top edge and a little mottling tied to its surface, in hard bands.
+    Not the 3D curvature: that is what made the bosses read as renders."""
+    from scipy import ndimage as ndi
+    merge = F.get('merge', {})
+    names = {}
+    pidk = np.array([names.setdefault(merge.get(s.part, s.part), len(names)) for s in shapes] or [0])
+    key = np.where(solid & ~glow[own], pidk[own], -1)
+    out = band.copy()
+    top = np.maximum(1, n - 1)
+    for pk in np.unique(key):
+        if pk < 0:
+            continue
+        lab, nl = ndi.label(key == pk)
+        for i, sl in enumerate(ndi.find_objects(lab)):
+            if sl is None:
+                continue
+            m = lab[sl] == i + 1
+            ys, xs = np.nonzero(m)
+            if len(ys) < 5:
+                continue
+            Y, X = ys + sl[0].start, xs + sl[1].start
+            cy, cx = ys.mean(), xs.mean()
+            ry, rx = max(1.5, (ys.max() - ys.min() + 1) / 2), max(1.5, (xs.max() - xs.min() + 1) / 2)
+            u, v = (xs - cx) / rx, (ys - cy) / ry
+            e = ndi.distance_transform_cdt(np.pad(m, 1), metric='taxicab')[1:-1, 1:-1][ys, xs]
+            L = loc[Y, X]
+            mott = _hash3(np.floor(L / np.array([3.0, 3.0, 2.0])).astype(np.int64), 71 + int(pk))
+            val = -0.45 * u - 0.8 * v + 0.3 * (mott - 0.5) + 0.45 * float(lit[Y, X].mean())
+            bev = np.clip((3 - e) / 2.0, 0, 1)                   # the rim, 1-2 px in
+            val = val + (-0.5 * u - 0.8 * v) * 0.9 * bev
+            k = np.where(val > 0.75, 0, np.where(val > 0.2, 1, np.where(val > -0.45, 2, np.where(val > -1.05, 3, 4))))
+            above = np.zeros(len(ys), bool)
+            ok = ys > 0
+            above[ok] = ~m[ys[ok] - 1, xs[ok]]
+            above |= ys == 0
+            k = np.where(above & (v < 0.3), np.maximum(0, k - 1), k)    # the top edge catches the light
+            t = top[Y, X]
+            out[Y, X] = np.clip(t - k * np.maximum(1, (t - 1) // 4 + (t > 5)), 1, t)
+    return out
+
+
 def _materials(F, shapes, own, solid, loc, norm, lit, band, n, glow):
     """Hand-drawn surfaces fixed to the model (F['mats']: ramp id or part name -> material):
       rock    carved facets, each a tone of its own, with chiselled creases and a lit chip on their upper edges
@@ -408,13 +452,16 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
                         for s in shapes] or [0.0])
         g = F.get('grain', 1.2)
         cell = np.floor(loc / np.array([g, g, g * 0.6])).astype(np.int64)
-        v = v + amp[own] * (_hash3(cell, own) - 0.5) * 2
+        if not F.get('drawn'):
+            v = v + amp[own] * (_hash3(cell, own) - 0.5) * 2
     band = (v * (n - 1) + 0.5).astype(int)
     pats = [k for k, s in enumerate(shapes) if s.pat]
     if pats:
         for y, x in zip(*np.nonzero(np.isin(owner, pats))):
             band[y, x] += shapes[owner[y, x]].pat(x, y)
     band = np.clip(band, 1, np.maximum(1, n - 1))   # the darkest is kept for the outline
+    if finish and F.get('drawn'):
+        band = _drawn(F, shapes, owner, own, solid, loc, lit, band, n, glow)
     if finish:                                       # clean clusters: a lone pixel of a band in its shape takes its neighbours'
         for _ in range(2):
             nb = []
@@ -471,6 +518,12 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
                 near |= np.roll(line, (dy, dx), (0, 1)) & (np.roll(pid, (dy, dx), (0, 1)) == pid)
             near &= solid & ~line & ~glow[own]
+            if isinstance(finish, dict) and finish.get('drawn'):
+                near = np.zeros((H, W), bool)
+                for dy, dx in ((2, 1), (1, 2), (2, 2), (1, 1)):
+                    near |= (np.roll(depth, (dy, dx), (0, 1)) > depth + 0.25) & (np.roll(pid, (dy, dx), (0, 1)) != pid) \
+                        & np.roll(solid, (dy, dx), (0, 1))
+                near &= solid & ~line & ~glow[own]
             img[..., :3] = np.where(near[..., None], table[own, np.maximum(1, band - 1)], img[..., :3])
         img[..., :3] = np.where(line[..., None], table[own, ib], img[..., :3])
     if outline:                                      # the silhouette, in each part's darkest colour
