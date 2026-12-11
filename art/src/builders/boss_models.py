@@ -226,12 +226,12 @@ def _curly(z, L, tw, roll):
 def _tusks(hy, hz, hr, jaw):
     res = []
     for sx in (1, -1):
-        res += limb((sx * 1.9, hy + hr + 1.4, hz - hr * 0.6), (sx * 3.2, hy + hr + 3.2, hz + 0.6), 1.0, 0.5, TUSK, 'tusk', step=0.4)
+        res += limb((sx * 2.2, hy + hr + 1.6, hz - hr * 0.6), (sx * 4.0, hy + hr + 3.8, hz + 1.4), 1.3, 0.5, TUSK, 'tusk', step=0.4)
         res.append(ell((sx * 2.8, hy - 0.6, hz + hr * 0.75), (1.4, 0.8, 1.8), BOAR_FUR, 'ear', roll=sx * 30))
     return res
 
 
-BEAST = dict(BOAR, len=26, legh=5.5, bw=8.0, bh=6.6, head=5.4, snout=2.9, snoutl=3.0, snoutdrop=1.2, legr=(2.9, 2.0),
+BEAST = dict(BOAR, len=24, legh=6.0, bw=8.0, bh=6.6, head=6.6, snout=3.4, snoutl=3.4, snoutdrop=1.2, legr=(3.3, 2.5),
              fur=BOAR_FUR, mane=BOAR_FUR, muzzle=BOAR_FUR, eye=(2.4, 1.8, 1.0), eyer=SLIT, eyetilt=-16, eyecol=EMBER,
              head_parts=_tusks, tail=_curly, wrap=_bramble_wrap, extra=None)
 
@@ -390,6 +390,7 @@ def cinder_golem(anim, t, facing):
          ell((0, 0, z0 + 6.5), (6.0, 4.2, 3.0), GOLEM, 'belly'),
          box((0, 3.5 + lean * 0.2, z0 + 19.5 + br), (3.4, 3.2, 3.0), GOLEM, 'head', pitch=-lean)]
     m.append(box((0, 6.8 + lean * 0.2, z0 + 20 + br), (2.4, 0.3, 0.5), glow, 'eye', glow=True, bias=0.3))
+    m.append(box((0, 5.6 + lean * 0.2, z0 + 21.6 + br), (3.8, 1.6, 0.9), GOLEM, 'brow', pitch=-lean))
     for x, z, a, w in ((-4, 13, 25, 2.8), (3, 10, -35, 2.4), (5, 15, 55, 2.0), (-2, 8, -10, 2.2), (0.5, 16.5, 80, 1.8), (-6, 9, 70, 1.6)):
         m.append(box((x, 5.6, z0 + z + br), (w, 0.3, 0.35), glow, 'crack', glow=True, bias=0.3, yaw=0, roll=0, pitch=0) if False else
                  Shape((x, 5.6, z0 + z + br), np.array([[math.cos(math.radians(a)) * w, 0, -math.sin(math.radians(a)) * 0.4],
@@ -397,7 +398,9 @@ def cinder_golem(anim, t, facing):
                        glow, 'crack', True, 0.3, None, 'box'))
     for sx in (1, -1):
         m.append(box((sx * 10, 0.5, z0 + 16 + br), (3.4, 4.0, 3.0), GOLEM, 'shoulder', roll=-sx * 12))
-        m.append(box((sx * 10.5, 0.5, z0 + 18.8 + br), (2.4, 3.0, 0.5), glow, 'crack', glow=True, bias=-1.0, roll=-sx * 12))
+        for dy, w in ((-1.6, 2.2), (1.2, 1.6)):     # molten seams split the shoulder slab
+            m.append(box((sx * 10.3, 0.5 + dy, z0 + 18.9 + br), (w, 0.35, 0.3), glow, 'crack', glow=True, bias=0.2, roll=-sx * 12))
+        m.append(box((sx * 10.6, 0.5, z0 + 18.9 + br), (0.35, 2.6, 0.3), glow, 'crack', glow=True, bias=0.2, roll=-sx * 12))
         m += limb((sx * 4, 1, z0 + 2), (sx * 5.5, 2, 3.0), 3.4, 3.2, GOLEM, 'leg', step=0.8)
         m.append(box((sx * 5.5, 3.2, 1.6), (3.2, 4.4, 1.6), GOLEM, 'foot'))
     m += limb((-10, 1, z0 + 14), (-12, 5, z0 + 6), 3.0, 2.8, GOLEM, 'arm', step=0.8)
@@ -420,6 +423,9 @@ def cinder_golem(anim, t, facing):
 
 
 MODELS['cinder-golem'] = (cinder_golem, 2.3, [('idle', 6, 140), ('slam', 8, 90)])
+
+
+DRAKE_HEAD = ramp('#100806', '#241008', '#3E1C0E', '#5C2C14', '#7E401C', '#A65A28')
 
 
 # ---- Magma Drake: a dragon of molten rock and shadow coiled round the Ember Beacon; tiny red wings
@@ -459,13 +465,16 @@ def magma_drake(anim, t, facing):
             m.append(ell((x, y + 2.6 - u, z - 1.0), (1.4, 0.5, 0.6), LAVA, 'crack', glow=True, bias=0.4))
     hx, hy, hz = pts[-1]
     i0 = len(m)
-    m.append(ell((hx, hy + 2.8, hz + 0.8), (4.0, 4.8, 3.2), BASALT, 'head'))
-    m.append(ell((hx, hy + 7.2, hz - 0.1), (2.8, 3.8, 1.8), BASALT, 'snout'))
-    m.append(ell((hx, hy + 6.6, hz - 1.8 - blow * 2.0), (2.6, 3.8, 1.0), BASALT, 'jaw', pitch=blow * 18))
+    m.append(ell((hx, hy + 2.8, hz + 0.8), (4.6, 5.2, 3.4), DRAKE_HEAD, 'head'))
+    m.append(ell((hx, hy + 7.6, hz - 0.1), (3.0, 4.0, 1.9), DRAKE_HEAD, 'snout'))
+    m.append(ell((hx, hy + 6.8, hz - 1.9 - blow * 2.0), (2.8, 3.9, 1.0), BASALT, 'jaw', pitch=blow * 18))
+    m.append(ell((hx, hy + 7.0, hz - 1.15 - blow * 1.0), (2.9, 3.6, 0.25), LAVA, 'crack', glow=True, bias=0.2))
+    for sx in (1, -1):                               # two swept horns
+        m += limb((hx + sx * 2.6, hy + 0.6, hz + 3.0), (hx + sx * 4.6, hy - 3.6, hz + 6.4), 1.1, 0.35, TUSK, 'horn', step=0.4)
     if blow > 0.15 or rear > 0.5:
         k = max(blow, (rear - 0.5) * 0.8)
         m.append(ell((hx, hy + 7.4, hz - 1.0 - k * 0.8), (2.0, 3.0, 0.5 + k * 0.9), LAVA_HOT, 'fire', glow=True, bias=0.4))
-    slits(m, 2.0, hy + 5.0, hz + 2.1, (1.1, 0.45, 0.4))
+    slits(m, 2.2, hy + 5.4, hz + 2.3, (1.5, 0.55, 0.5))
     for sx in (1, -1):                               # spines swept back (not horns)
         m += limb((hx + sx * 2.2, hy + 1.6, hz + 2.6), (hx + sx * 3.4, hy - 3.2, hz + 4.0), 0.9, 0.3, BASALT, 'spine', step=0.4)
     m[i0:] = turn(m[i0:], pitch=rear * 30 - blow * 20, about=(hx, hy, hz))
@@ -801,7 +810,7 @@ def armour_heap(facing):
 # ---- the hand-drawn surfaces each palette gets (sculpt.render finish 'mats')
 MATS = {id(r): k for k, rs in (('fur', (HOUND_FUR, HOUND_DEEP, BOAR_FUR, TROLL)),
                                ('rock', (GOLEM, STONE, WALLSTONE, ANVIL)),
-                               ('scale', (WYRM, BASALT, SALAMANDER)),
+                               ('scale', (WYRM, BASALT, SALAMANDER, DRAKE_HEAD, GLASS, GLASS_LEG)),
                                ('bark', (BRAMBLE, THORNMOTHER, WOOD, OAK_BARK)),
                                ('smoke', (SMOKE,)),
-                               ('cloth', (CANVAS, COVER)), ('leaf', (OAK_LEAF,))) for r in rs}
+                               ('cloth', (CANVAS, COVER, HAND)), ('leaf', (OAK_LEAF,))) for r in rs}

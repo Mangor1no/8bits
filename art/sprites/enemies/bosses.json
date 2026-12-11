@@ -106,9 +106,9 @@
   "cell": 104,
   "anchor": [
    52,
-   83
+   81
   ],
-  "top": 39,
+  "top": 34,
   "shadowW": 15,
   "dirs": [
    "east",
@@ -363,12 +363,12 @@
   "name": "Magma Drake",
   "chapter": 15,
   "sheet": "enemies/magma-drake.png",
-  "cell": 148,
+  "cell": 152,
   "anchor": [
-   74,
-   113
+   76,
+   116
   ],
-  "top": 30,
+  "top": 31,
   "shadowW": 22,
   "dirs": [
    "east",
@@ -767,13 +767,13 @@
   "name": "The Long Night's Vanguard",
   "chapter": 17,
   "sheet": "enemies/vanguard.png",
-  "cell": 88,
+  "cell": 116,
   "anchor": [
-   44,
-   80
+   58,
+   106
   ],
-  "top": 10,
-  "shadowW": 27,
+  "top": 36,
+  "shadowW": 35,
   "dirs": [
    "east",
    "south-east",
@@ -812,13 +812,13 @@
   "name": "Shadows of Despair",
   "chapter": 18,
   "sheet": "enemies/despair.png",
-  "cell": 60,
+  "cell": 84,
   "anchor": [
-   30,
-   58
+   42,
+   82
   ],
-  "top": 9,
-  "shadowW": 21,
+  "top": 17,
+  "shadowW": 29,
   "dirs": [
    "east",
    "south-east",
@@ -1017,13 +1017,13 @@
   "name": "The Hollow Vanguard",
   "chapter": 25,
   "sheet": "enemies/hollow-vanguard.png",
-  "cell": 120,
+  "cell": 164,
   "anchor": [
-   60,
-   113
+   82,
+   157
   ],
-  "top": 71,
-  "shadowW": 45,
+  "top": 98,
+  "shadowW": 63,
   "dirs": [
    "east",
    "south-east",

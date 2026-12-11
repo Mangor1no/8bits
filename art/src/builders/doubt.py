@@ -10,16 +10,29 @@ from hero import armory
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'pixellab', 'bosses')
 C = 64                                               # the cell: the 64 x 56 hero frame, 8 px of headroom
-RAMP = [(14, 10, 22), (42, 31, 61), (74, 56, 102), (128, 110, 174)]   # GB_LOOK.shadow, dark to light
-INK = [(8, 6, 12), (26, 20, 36), (50, 42, 68), (138, 122, 168)]        # the Book's ink: GB_LOOK.ink, black armour
+RAMP = [(14, 10, 22), (30, 22, 46), (48, 36, 70), (74, 56, 102), (102, 84, 140), (136, 118, 182)]   # GB_LOOK.shadow, dark to light
+INK = [(8, 6, 12), (18, 14, 26), (32, 26, 46), (54, 46, 74), (88, 78, 114), (142, 128, 172)]   # the Book's ink: black armour
 EMBER = (255, 138, 61)
 DIRS = {'south': 'down', 'west': 'left', 'east': 'right', 'north': 'up',
         'south-east': 'down-right', 'south-west': 'down-left', 'north-east': 'up-right', 'north-west': 'up-left'}
 ANIMS = [('idle', 'idle'), ('walk', 'run'), ('attack', 'attack')]
 
 
-def shade(im, ramp=RAMP, gamma=1.0):
-    """Every pixel to a four-tone ramp by its brightness (gamma above 1 pushes it darker)."""
+RAMP_FACE = [(30, 24, 44), (62, 50, 86), (100, 86, 130), (150, 136, 184), (196, 186, 222)]   # his face and hands, paler
+INK_FACE = [(26, 22, 34), (54, 48, 70), (92, 84, 112), (140, 132, 164), (186, 180, 206)]
+
+
+def _at(ramp, t):
+    t = min(1.0, max(0.0, t)) * (len(ramp) - 1)
+    i = min(len(ramp) - 2, int(t))
+    f = t - i
+    return tuple(int(round(ramp[i][k] * (1 - f) + ramp[i + 1][k] * f)) for k in range(3))
+
+
+def shade(im, ramp=RAMP, gamma=1.0, face=None):
+    """Every pixel onto the ramp by its brightness, smoothly (each of the drawing's tones stays its own, so his
+    folds, buckles and hair keep their shading); skin goes on a paler ramp of its own so his face still reads."""
+    import colorsys
     px = im.load()
     for y in range(im.height):
         for x in range(im.width):
@@ -27,7 +40,9 @@ def shade(im, ramp=RAMP, gamma=1.0):
             if a == 0:
                 continue
             lum = ((0.3 * r + 0.59 * g + 0.11 * b) / 255) ** gamma
-            px[x, y] = ramp[min(3, int(lum * 4.2))] + (a,)
+            h, sat, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            skin = face is not None and 0.02 < h < 0.11 and 0.18 < sat < 0.62 and v > 0.55
+            px[x, y] = _at(face if skin else ramp, min(1.0, lum * 1.15)) + (a,)
     return im
 
 
@@ -51,14 +66,15 @@ def cake(im, d, i):
 
 def build():
     w = armory.WEAPONS['broadsword']
-    for boss, rank, ramp, gamma, held in (('lios-doubt', 'Wick', RAMP, 1.0, cake), ('shadow-lio', 'Keeper', INK, 1.9, None)):
+    for boss, rank, ramp, gamma, held, face in (('lios-doubt', 'Wick', RAMP, 1.0, cake, RAMP_FACE),
+                                                 ('shadow-lio', 'Keeper', INK, 1.5, None, INK_FACE)):
         for name, action in ANIMS:
             os.makedirs(os.path.join(ROOT, boss, name), exist_ok=True)
             for d, hd in DIRS.items():
                 cells = frames('male', rank, action, hd, w)
                 strip = Image.new('RGBA', (C * len(cells), C))
                 for i, c in enumerate(cells):
-                    im = shade(image(c), ramp, gamma)
+                    im = shade(image(c), ramp, gamma, face)
                     if held and name != 'attack':
                         held(im, d, i)
                     strip.alpha_composite(im, (i * C, C - H))

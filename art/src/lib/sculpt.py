@@ -460,9 +460,18 @@ def render(model, facing, size, origin, scale=1.0, outline=True, inner=True, lig
             if dy == -1: valid[0, :] = False
             if dx == 1: valid[:, -1] = False
             if dx == -1: valid[:, 0] = False
-            line |= valid & (o2 >= 0) & (p2 != pid) & (d2 > depth + 1.5)
+            gapz = 0.25 if finish else 1.5           # finished: every piece outlined where it overlaps another
+            line |= valid & (o2 >= 0) & (p2 != pid) & (d2 > depth + gapz)
         line &= solid & ~glow[own]
         ib = np.where(n > 4, np.maximum(0, band - 2), 0)
+        if finish:
+            ib = np.where(n > 4, np.maximum(0, np.minimum(band - 2, 1)), 0)
+            # a contact shadow: the pixels just past the line, on the piece behind, a band darker
+            near = np.zeros((H, W), bool)
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                near |= np.roll(line, (dy, dx), (0, 1)) & (np.roll(pid, (dy, dx), (0, 1)) == pid)
+            near &= solid & ~line & ~glow[own]
+            img[..., :3] = np.where(near[..., None], table[own, np.maximum(1, band - 1)], img[..., :3])
         img[..., :3] = np.where(line[..., None], table[own, ib], img[..., :3])
     if outline:                                      # the silhouette, in each part's darkest colour
         edge = solid & ~(np.roll(solid, 1, 0) & np.roll(solid, -1, 0) & np.roll(solid, 1, 1) & np.roll(solid, -1, 1))

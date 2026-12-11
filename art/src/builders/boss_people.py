@@ -45,6 +45,31 @@ VIOLET_FLAME = (0x9A, 0x6A, 0xE0)
 _ramp_cache = {}
 
 
+def _rich(rp, n=8):
+    """A ramp stretched to n tones (in-between colours), so an LPC layer keeps its shading when it is recoloured
+    instead of collapsing into a few flat tones."""
+    if len(rp) >= n or len(rp) < 2:
+        return rp
+    res = []
+    for i in range(n):
+        t = i / (n - 1) * (len(rp) - 1)
+        a = min(len(rp) - 2, int(t))
+        f = t - a
+        res.append(tuple(int(round(rp[a][k] * (1 - f) + rp[a + 1][k] * f)) for k in range(3)))
+    return res
+
+
+# the materials of the shadow people: steel and cloth and skin each on its own ramp (not all one purple)
+SH_STEEL = ramp('#08080E', '#141420', '#222434', '#343850', '#4C526E', '#6E7694', '#98A0BC')
+SH_CLOTH = ramp('#060409', '#0E0A16', '#1A1426', '#28203A', '#3A2E52', '#52426E')
+SH_SKIN = ramp('#0E0A14', '#1E1828', '#30283E', '#463C58', '#5E5476', '#7E7498')
+SH_HAIR = ramp('#040306', '#0A080E', '#14101C', '#201A2C', '#2E263E')
+SH_GOLD = ramp('#1A1208', '#3A2A10', '#5E4618', '#866424', '#AE8834')
+DESPAIR_SKIN = ramp('#1A1622', '#2E2A3A', '#464058', '#625C78', '#827C98', '#A49EB8')
+SOLDIER_PARTS = {'hat_helmet': SH_STEEL, 'torso_armour': SH_STEEL, 'weapon': SH_STEEL, 'cape': SH_CLOTH, 'legs': SH_CLOTH,
+                 'feet': SH_HAIR}
+
+
 def _colours(layer):
     """Every colour a layer's sheets use (for its ramp)."""
     import os
@@ -90,7 +115,7 @@ def figure(spec, anims):
         for l in layers:
             if group(l) == g:
                 cols |= _colours(l)
-        ramps[g] = _Ramp(cp.ramp_of(cols, rp))
+        ramps[g] = _Ramp(cp.ramp_of(cols, _rich(rp)))
 
     def fx(layer, fr, d, i):
         g = group(layer)
@@ -247,7 +272,8 @@ TOY = [box((0, 0, 3.2), (1.3, 0.9, 2.0), ramp('#10204A', '#1E3A7A', '#3060B0', '
 
 def pip():
     toys = {d: render(TOY, FACING[d], (24, 24), (12, 20), 1.6) for d in DIR8}
-    spec = dict(body='child', shade=SHADE, items=['body', 'heads_human_child', 'hair_wavy_child', 'torso_clothes_child_shirt', 'legs_childpants'])
+    spec = dict(body='child', shade=SH_CLOTH, parts={'body': SH_SKIN, 'heads': SH_SKIN, 'hair': SH_HAIR},
+                items=['body', 'heads_human_child', 'hair_wavy_child', 'torso_clothes_child_shirt', 'legs_childpants'])
     fr, feet = figure(spec, _seqs({'attack': ('jump', None)}))
     out = {}
     for a, by in fr.items():
@@ -475,7 +501,7 @@ HORN = [limb((0, 0, 0), (0, 3, 1.5), 0.7, 1.0, ramp('#0A0810', '#1A1424', '#2E24
 
 def herald():
     horns = {d: render(HORN, FACING[d], (24, 24), (12, 16), 1.5) for d in DIR8}
-    spec = dict(body='female', shade=HERALD, float=True,
+    spec = dict(body='female', shade=SH_CLOTH, float=True, parts={'heads': SH_SKIN, 'body': SH_SKIN, 'cape': HERALD},
                 items=['body', 'heads_human_male_gaunt', 'torso_clothes_robe', 'hat_hood_cloth', 'cape_tattered'])
     fr, feet = figure(spec, _seqs({'attack': ('spellcast', None)}, walk=False))
     out = {}
@@ -537,7 +563,7 @@ _CREDITED = dict(items=['hat_helmet_nasal', 'hat_helmet_kettle', 'hat_helmet_spa
 
 
 def _soldier(helm, weapon='weapon_polearm_spear', torso='torso_armour_leather'):
-    return dict(body='male', shade=SHADE, scale=0.72, float=True,
+    return dict(body='male', shade=SH_SKIN, float=True, parts=SOLDIER_PARTS,
                 items=['body', 'heads_human_male', 'legs_pants', 'feet_boots_basic', torso, helm, 'cape_tattered', weapon])
 
 
@@ -545,8 +571,8 @@ BANNER = ramp('#020204', '#06050A', '#0C0A12', '#15111E', '#201A2C')
 
 
 def vanguard():
-    mem = [(_soldier('hat_helmet_nasal'), 0, 6), (_soldier('hat_helmet_kettle'), -18, 0), (_soldier('hat_helmet_spangenhelm'), 18, 0),
-           (_soldier('hat_helmet_norman'), -9, -8), (_soldier('hat_helmet_barbuta'), 9, -8)]
+    mem = [(_soldier('hat_helmet_nasal'), 0, 8), (_soldier('hat_helmet_kettle'), -25, 0), (_soldier('hat_helmet_spangenhelm'), 25, 0),
+           (_soldier('hat_helmet_norman'), -12, -11), (_soldier('hat_helmet_barbuta'), 12, -11)]
     out, canvas = group(mem, {'idle': ('idle', [0, 0, 1, 1]), 'walk': ('walk', list(range(1, 9))), 'attack': ('thrust', None)},
                         shade_aura=VOID[1])
     for a, by in out.items():                        # the black banner over them, planted behind
@@ -571,15 +597,17 @@ SCARF_RED = None                                     # Elise's red scarf: its ow
 
 
 def despair():
-    elise = dict(body='female', shade=DESPAIR, float=True, scale=0.72, parts={'neck_scarf': None}, colours={'neck_scarf': 'red'},
+    elise = dict(body='female', shade=DESPAIR, float=True, parts={'neck_scarf': None, 'body': DESPAIR_SKIN, 'heads': DESPAIR_SKIN,
+                 'hair': SH_HAIR}, colours={'neck_scarf': 'red'},
                  items=['body', 'heads_human_female', 'hair_long', 'torso_clothes_blouse_longsleeve', 'legs_skirts_plain', 'neck_scarf'])
-    mae = dict(body='child', shade=DESPAIR, float=True, scale=0.72,
+    mae = dict(body='child', shade=DESPAIR, float=True, parts={'body': DESPAIR_SKIN, 'heads': DESPAIR_SKIN, 'hair': SH_HAIR},
                items=['body', 'heads_human_child', 'hair_wavy_child', 'torso_clothes_child_shirt', 'legs_childpants'])
-    man = dict(body='male', shade=DESPAIR, float=True, scale=0.72,
+    man = dict(body='male', shade=DESPAIR, float=True, parts={'body': DESPAIR_SKIN, 'heads': DESPAIR_SKIN, 'hair': SH_HAIR,
+               'hat': SH_HAIR},
                items=['body', 'heads_human_male', 'hair_plain', 'torso_clothes_longsleeve', 'legs_pants', 'feet_shoes_basic', 'hat_formal_bowler'])
-    out, canvas = group([(elise, -4, 0), (mae, 10, 3), (man, -18, -5)],
+    out, canvas = group([(elise, -6, 0), (mae, 14, 4), (man, -25, -7)],
                         {'idle': ('idle', [0, 0, 1, 1]), 'walk': ('walk', list(range(1, 9)))}, shade_aura=VOID[1], backs=True,
-                        W=128, H=128, feet=100)
+                        W=176, H=160, feet=130)
     return out, canvas
 
 
@@ -587,7 +615,8 @@ PEOPLE['despair'] = (despair, [('idle', 4, 420), ('walk', 8, 120)])
 
 
 def hollow_vanguard():
-    base = dict(shade=SHADE, scale=0.72)
+    base = dict(shade=SH_SKIN, parts={'hat_formal': SH_GOLD, 'cape': SH_CLOTH, 'torso': SH_CLOTH, 'legs': SH_CLOTH, 'feet': SH_HAIR,
+                                      'hair': SH_HAIR, 'beards': SH_HAIR, 'hat_helmet': SH_STEEL, 'shoulders': SH_STEEL})
     leaders = [
         dict(base, body='male', items=['body', 'heads_human_male', 'beards_beard', 'hat_formal_crown', 'torso_clothes_longsleeve', 'cape_trim',
                                        'legs_pants', 'feet_boots_basic']),                                    # the King of Aurel
@@ -597,19 +626,19 @@ def hollow_vanguard():
                                          'torso_clothes_robe']),                                              # the merfolk queen
         dict(base, body='muscular', items=['body', 'heads_orc_male', 'legs_pants', 'feet_boots_fold', 'shoulders_mantal',
                                            'hat_helmet_barbarian']),                                          # the orc chief
-        dict(base, body='male', scale=0.64, items=['body', 'heads_human_male_plump', 'beards_winter', 'legs_pants', 'feet_boots_fold',
+        dict(base, body='male', items=['body', 'heads_human_male_plump', 'beards_winter', 'legs_pants', 'feet_boots_fold',
                                                    'torso_aprons_apron', 'hat_helmet_kettle']),              # the dwarf
         dict(base, body='male', items=['body', 'heads_wolf_male', 'torso_clothes_vest', 'legs_pantaloons', 'feet_boots_basic']),   # beastkin
     ]
-    xs = [-40, -24, -8, 8, 24, 40]
+    xs = [-55, -33, -11, 11, 33, 55]
     out, canvas = group([(s, x, -3 if k % 2 else 3) for k, (s, x) in enumerate(zip(leaders, xs))],
-                        {'idle': ('idle', [0, 0, 1, 1]), 'attack': ('spellcast', None)}, shade_aura=VOID[1], W=160, H=128, feet=104)
+                        {'idle': ('idle', [0, 0, 1, 1]), 'attack': ('spellcast', None)}, shade_aura=VOID[1], W=224, H=160, feet=130)
     for a, by in out.items():                        # each holds their race's dark Beacon symbol before them
         for d, fs in by.items():
             for f in fs:
                 px = f.load()
                 for k, x in enumerate(xs):
-                    cx, cy = canvas[2] + x + round(math.cos(math.radians(FACING[d])) * 4), canvas[3] + (-3 if k % 2 else 3) - 20
+                    cx, cy = canvas[2] + x + round(math.cos(math.radians(FACING[d])) * 5), canvas[3] + (-3 if k % 2 else 3) - 28
                     if math.sin(math.radians(FACING[d])) < -0.3:
                         continue
                     for yy in range(cy - 2, cy + 2):
