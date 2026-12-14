@@ -82,6 +82,9 @@ def frames_of(boss):
     from builders import boss_models as BM, boss_people as BP
     from builders.creatures import FACING, FINISH
     from lib.sculpt import render
+    from builders import boss_drawn as BD
+    if boss in BD.DRAWN:                                 # drawn in 2D, piece by piece (boss_drawn.py)
+        return BD.frames(boss)
     if boss in BM.MODELS:
         model, sc, anims = BM.MODELS[boss]
         W, H, ox, oy = 320, 320, 160, 250

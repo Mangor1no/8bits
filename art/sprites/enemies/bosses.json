@@ -3,13 +3,13 @@
   "name": "Gloomhound Alpha",
   "chapter": 1,
   "sheet": "enemies/gloomhound.png",
-  "cell": 128,
+  "cell": 236,
   "anchor": [
-   64,
-   99
+   118,
+   226
   ],
-  "top": 40,
-  "shadowW": 14,
+  "top": 86,
+  "shadowW": 36,
   "dirs": [
    "east",
    "south-east",
@@ -32,14 +32,16 @@
     90
    ],
    "howl": [
-    16,
+    0,
     6,
-    110
+    110,
+    "enemies/gloomhound-2.png"
    ],
    "attack": [
-    24,
     8,
-    70
+    8,
+    70,
+    "enemies/gloomhound-2.png"
    ],
    "dissolve": [
     0,
@@ -103,13 +105,13 @@
   "name": "Bramblebeast",
   "chapter": 4,
   "sheet": "enemies/bramblebeast.png",
-  "cell": 104,
+  "cell": 240,
   "anchor": [
-   52,
-   81
+   120,
+   232
   ],
-  "top": 34,
-  "shadowW": 15,
+  "top": 103,
+  "shadowW": 47,
   "dirs": [
    "east",
    "south-east",
@@ -132,9 +134,10 @@
     85
    ],
    "gore": [
-    16,
+    0,
     9,
-    80
+    80,
+    "enemies/bramblebeast-2.png"
    ],
    "dissolve": [
     0,
@@ -238,13 +241,13 @@
   "name": "Avalanche Troll",
   "chapter": 10,
   "sheet": "enemies/avalanche-troll.png",
-  "cell": 120,
+  "cell": 172,
   "anchor": [
-   60,
-   69
+   86,
+   169
   ],
-  "top": 14,
-  "shadowW": 33,
+  "top": 51,
+  "shadowW": 58,
   "dirs": [
    "east",
    "south-east",
@@ -323,13 +326,13 @@
   "name": "Cinder Golem",
   "chapter": 14,
   "sheet": "enemies/cinder-golem.png",
-  "cell": 116,
+  "cell": 208,
   "anchor": [
-   58,
-   83
+   104,
+   175
   ],
-  "top": 20,
-  "shadowW": 31,
+  "top": 51,
+  "shadowW": 66,
   "dirs": [
    "east",
    "south-east",
@@ -363,13 +366,13 @@
   "name": "Magma Drake",
   "chapter": 15,
   "sheet": "enemies/magma-drake.png",
-  "cell": 152,
+  "cell": 260,
   "anchor": [
-   76,
-   116
+   130,
+   237
   ],
-  "top": 31,
-  "shadowW": 22,
+  "top": 83,
+  "shadowW": 65,
   "dirs": [
    "east",
    "south-east",
@@ -387,9 +390,10 @@
     130
    ],
    "breath": [
+    0,
     8,
-    8,
-    90
+    90,
+    "enemies/magma-drake-2.png"
    ],
    "dissolve": [
     0,
@@ -403,13 +407,13 @@
   "name": "Sandshade Scorpion",
   "chapter": 13,
   "sheet": "enemies/sandshade-scorpion.png",
-  "cell": 80,
+  "cell": 180,
   "anchor": [
-   40,
-   55
+   90,
+   179
   ],
-  "top": 13,
-  "shadowW": 13,
+  "top": 17,
+  "shadowW": 63,
   "dirs": [
    "east",
    "south-east",
@@ -727,13 +731,13 @@
   "name": "Echo of the Last Night",
   "chapter": 16,
   "sheet": "enemies/echo.png",
-  "cell": 116,
+  "cell": 192,
   "anchor": [
-   58,
-   88
+   96,
+   182
   ],
-  "top": 12,
-  "shadowW": 34,
+  "top": 2,
+  "shadowW": 50,
   "dirs": [
    "east",
    "south-east",
@@ -852,13 +856,13 @@
   "name": "Thornwall Sentinel",
   "chapter": 19,
   "sheet": "enemies/thornwall.png",
-  "cell": 120,
+  "cell": 160,
   "anchor": [
-   60,
-   80
+   80,
+   146
   ],
-  "top": 19,
-  "shadowW": 32,
+  "top": 30,
+  "shadowW": 54,
   "dirs": [
    "east",
    "south-east",
@@ -897,13 +901,13 @@
   "name": "The Codex Guardian",
   "chapter": 20,
   "sheet": "enemies/codex.png",
-  "cell": 100,
+  "cell": 204,
   "anchor": [
-   50,
-   76
+   102,
+   217
   ],
-  "top": 10,
-  "shadowW": 29,
+  "top": 34,
+  "shadowW": 54,
   "dirs": [
    "east",
    "south-east",
@@ -937,13 +941,13 @@
   "name": "Gloom Colossus",
   "chapter": 23,
   "sheet": "enemies/colossus.png",
-  "cell": 164,
+  "cell": 220,
   "anchor": [
-   82,
-   109
+   110,
+   206
   ],
-  "top": 8,
-  "shadowW": 41,
+  "top": 51,
+  "shadowW": 58,
   "dirs": [
    "east",
    "south-east",
@@ -1057,13 +1061,13 @@
   "name": "The Lost Caravan",
   "chapter": 7,
   "sheet": "enemies/caravan.png",
-  "cell": 140,
+  "cell": 276,
   "anchor": [
-   70,
-   105
+   138,
+   265
   ],
-  "top": 37,
-  "shadowW": 20,
+  "top": 118,
+  "shadowW": 68,
   "dirs": [
    "east",
    "south-east",
@@ -1081,14 +1085,16 @@
     120
    ],
    "walk": [
+    0,
     8,
-    8,
-    100
+    100,
+    "enemies/caravan-2.png"
    ],
    "attack": [
-    16,
+    0,
     8,
-    80
+    80,
+    "enemies/caravan-3.png"
    ],
    "dissolve": [
     0,
@@ -1147,13 +1153,13 @@
   "name": "Bog Wyrm",
   "chapter": 9,
   "sheet": "enemies/bog-wyrm.png",
-  "cell": 120,
+  "cell": 224,
   "anchor": [
-   60,
-   84
+   112,
+   208
   ],
-  "top": 18,
-  "shadowW": 30,
+  "top": 59,
+  "shadowW": 74,
   "dirs": [
    "east",
    "south-east",
@@ -1187,13 +1193,13 @@
   "name": "The Thornmother",
   "chapter": 2,
   "sheet": "enemies/thornmother.png",
-  "cell": 140,
+  "cell": 268,
   "anchor": [
-   70,
-   101
+   134,
+   233
   ],
-  "top": 27,
-  "shadowW": 25,
+  "top": 3,
+  "shadowW": 51,
   "dirs": [
    "east",
    "south-east",
@@ -1211,25 +1217,28 @@
     130
    ],
    "lash": [
-    8,
+    0,
     9,
-    80
+    80,
+    "enemies/thornmother-2.png"
    ],
    "slam": [
-    16,
+    0,
     9,
-    85
+    85,
+    "enemies/thornmother-3.png"
    ],
    "weep": [
-    24,
+    0,
     9,
-    110
+    110,
+    "enemies/thornmother-4.png"
    ],
    "cleansed": [
     0,
     12,
     140,
-    "enemies/thornmother-2.png"
+    "enemies/thornmother-5.png"
    ],
    "dissolve": [
     0,

@@ -270,9 +270,18 @@ TOY = [box((0, 0, 3.2), (1.3, 0.9, 2.0), ramp('#10204A', '#1E3A7A', '#3060B0', '
        box((-0.6, 0, 0.6), (0.5, 0.6, 0.8), ramp('#3A2A1A', '#6A5034'), 'leg'), box((0.6, 0, 0.6), (0.5, 0.6, 0.8), ramp('#3A2A1A', '#6A5034'), 'leg')]
 
 
+# Pip is a shadow, but a small boy first: his own lighter ramps (the blue jacket the Caravan is patched with,
+# lilac-grey skin, hair with a sheen) so he reads at a glance instead of as a black blot
+PIP_CLOTH = ramp('#141C38', '#1E2C56', '#2C4078', '#3C5898', '#5276B6', '#7898D0')
+PIP_PANTS = ramp('#120E1C', '#1E182C', '#2C2440', '#3C3256', '#50446C')
+PIP_SKIN = ramp('#2A2238', '#40364E', '#584E6A', '#746A88', '#948AA6', '#B4ACC4')
+PIP_HAIR = ramp('#0C0814', '#181224', '#261E36', '#362A4C', '#4A3C64', '#625080')
+
+
 def pip():
     toys = {d: render(TOY, FACING[d], (24, 24), (12, 20), 1.6) for d in DIR8}
-    spec = dict(body='child', shade=SH_CLOTH, parts={'body': SH_SKIN, 'heads': SH_SKIN, 'hair': SH_HAIR},
+    spec = dict(body='child', shade=PIP_CLOTH, parts={'body': PIP_SKIN, 'heads': PIP_SKIN, 'hair': PIP_HAIR, 'legs': PIP_PANTS,
+                                                       'torso': PIP_CLOTH},
                 items=['body', 'heads_human_child', 'hair_wavy_child', 'torso_clothes_child_shirt', 'legs_childpants'])
     fr, feet = figure(spec, _seqs({'attack': ('jump', None)}))
     out = {}
