@@ -3,13 +3,13 @@
   "name": "Gloomhound Alpha",
   "chapter": 1,
   "sheet": "enemies/gloomhound.png",
-  "cell": 100,
+  "cell": 80,
   "anchor": [
-   50,
-   94
+   40,
+   71
   ],
-  "top": 30,
-  "shadowW": 16,
+  "top": 26,
+  "shadowW": 8,
   "dirs": [
    "east",
    "south-east",
@@ -103,13 +103,13 @@
   "name": "Bramblebeast",
   "chapter": 4,
   "sheet": "enemies/bramblebeast.png",
-  "cell": 100,
+  "cell": 64,
   "anchor": [
-   50,
-   97
+   32,
+   63
   ],
-  "top": 44,
-  "shadowW": 19,
+  "top": 22,
+  "shadowW": 14,
   "dirs": [
    "east",
    "south-east",
@@ -238,13 +238,13 @@
   "name": "Avalanche Troll",
   "chapter": 10,
   "sheet": "enemies/avalanche-troll.png",
-  "cell": 132,
+  "cell": 92,
   "anchor": [
-   66,
-   125
+   46,
+   87
   ],
-  "top": 58,
-  "shadowW": 28,
+  "top": 24,
+  "shadowW": 17,
   "dirs": [
    "east",
    "south-east",
@@ -323,13 +323,13 @@
   "name": "Cinder Golem",
   "chapter": 14,
   "sheet": "enemies/cinder-golem.png",
-  "cell": 104,
+  "cell": 92,
   "anchor": [
-   52,
-   97
+   46,
+   87
   ],
-  "top": 35,
-  "shadowW": 29,
+  "top": 16,
+  "shadowW": 23,
   "dirs": [
    "east",
    "south-east",
@@ -363,13 +363,13 @@
   "name": "Magma Drake",
   "chapter": 15,
   "sheet": "enemies/magma-drake.png",
-  "cell": 140,
+  "cell": 144,
   "anchor": [
-   70,
-   134
+   72,
+   137
   ],
-  "top": 58,
-  "shadowW": 37,
+  "top": 62,
+  "shadowW": 36,
   "dirs": [
    "east",
    "south-east",
@@ -403,12 +403,12 @@
   "name": "Sandshade Scorpion",
   "chapter": 13,
   "sheet": "enemies/sandshade-scorpion.png",
-  "cell": 124,
+  "cell": 104,
   "anchor": [
-   62,
-   117
+   52,
+   95
   ],
-  "top": 46,
+  "top": 22,
   "shadowW": 34,
   "dirs": [
    "east",
@@ -727,13 +727,13 @@
   "name": "Echo of the Last Night",
   "chapter": 16,
   "sheet": "enemies/echo.png",
-  "cell": 96,
+  "cell": 84,
   "anchor": [
-   48,
-   95
+   42,
+   83
   ],
-  "top": 0,
-  "shadowW": 30,
+  "top": 26,
+  "shadowW": 22,
   "dirs": [
    "east",
    "south-east",
@@ -855,10 +855,10 @@
   "cell": 92,
   "anchor": [
    46,
-   85
+   87
   ],
-  "top": 14,
-  "shadowW": 26,
+  "top": 26,
+  "shadowW": 17,
   "dirs": [
    "east",
    "south-east",
@@ -897,13 +897,13 @@
   "name": "The Codex Guardian",
   "chapter": 20,
   "sheet": "enemies/codex.png",
-  "cell": 120,
+  "cell": 80,
   "anchor": [
-   60,
-   122
+   40,
+   79
   ],
-  "top": 35,
-  "shadowW": 26,
+  "top": 26,
+  "shadowW": 21,
   "dirs": [
    "east",
    "south-east",
@@ -937,13 +937,13 @@
   "name": "Gloom Colossus",
   "chapter": 23,
   "sheet": "enemies/colossus.png",
-  "cell": 116,
+  "cell": 184,
   "anchor": [
-   58,
-   109
+   92,
+   175
   ],
-  "top": 11,
-  "shadowW": 33,
+  "top": 32,
+  "shadowW": 47,
   "dirs": [
    "east",
    "south-east",
@@ -1057,13 +1057,13 @@
   "name": "The Lost Caravan",
   "chapter": 7,
   "sheet": "enemies/caravan.png",
-  "cell": 152,
+  "cell": 156,
   "anchor": [
-   76,
-   145
+   78,
+   149
   ],
-  "top": 78,
-  "shadowW": 36,
+  "top": 86,
+  "shadowW": 38,
   "dirs": [
    "east",
    "south-east",
@@ -1150,7 +1150,7 @@
   "cell": 96,
   "anchor": [
    48,
-   92
+   91
   ],
   "top": 16,
   "shadowW": 40,
@@ -1187,13 +1187,13 @@
   "name": "The Thornmother",
   "chapter": 2,
   "sheet": "enemies/thornmother.png",
-  "cell": 132,
+  "cell": 84,
   "anchor": [
-   66,
-   125
+   42,
+   83
   ],
-  "top": 24,
-  "shadowW": 27,
+  "top": 28,
+  "shadowW": 26,
   "dirs": [
    "east",
    "south-east",

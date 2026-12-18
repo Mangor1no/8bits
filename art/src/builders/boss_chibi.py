@@ -11,7 +11,7 @@ right side mirrored. frames() packs the eight directions for boss_assets.
 """
 import math
 
-from lib.draw2d import Pic, Pal, ell, cap, tube, poly, line, bez, ease, TAU, form, mask_of, jag
+from lib.draw2d import Pic, Pal, ell, cap, tube, poly, line, bez, ease, TAU, form, mask_of, jag, cel, hpal
 
 CHIBI = {}
 
@@ -42,8 +42,8 @@ def frames(boss):
 # helpers
 # ---------------------------------------------------------------------------
 def solid(pic, mask, pal, light=0.0, drop=True, outline=True):
-    """Put one silhouette down, shaded as a whole. Returns its cells {q: band}."""
-    cells = form(mask, light)
+    """Put one silhouette down, shaded the cast's way (draw2d.cel). Returns its cells {q: band}."""
+    cells = cel(mask, light=light)
     pic.put(cells, pal, drop=drop, outline=outline)
     return cells
 
@@ -120,203 +120,377 @@ MANE = Pal('#4A4670', '#363256', '#262340', '#1A182E', '#100E1E', out='#08070F')
 MUZZLE = Pal('#A49AC8', '#8278AA', '#625888', '#463E66', '#2E284A', out='#110D1C')
 
 
+# A dog's gallop, six keys: (front paw dx, lift), (hind paw dx, lift) from the hips, then the body's rise and
+# stretch. Extended in the air, the front paws land, they pass under, gathered in the air, the hind paws land, push.
+GALLOP = [((14, 5), (-14, 3), -3, 3), ((9, 0), (-12, 7), -1, 1), ((-2, 0), (-1, 8), 0, -1),
+          ((-12, 3), (9, 3), -2, -3), ((-12, 8), (7, 0), 0, -1), ((3, 9), (-6, 0), -1, 1)]
+
+
+def _key(table, u):
+    """The gallop at u (0..1), between its keys."""
+    n = len(table)
+    f = (u % 1.0) * n
+    a, b = table[int(f) % n], table[(int(f) + 1) % n]
+    w = f - int(f)
+    lerp = lambda p, q: p + (q - p) * w
+    return ((lerp(a[0][0], b[0][0]), lerp(a[0][1], b[0][1])), (lerp(a[1][0], b[1][0]), lerp(a[1][1], b[1][1])),
+            lerp(a[2], b[2]), lerp(a[3], b[3]))
+
+
 def _hound_pose(anim, t, i):
-    p = dict(bob=0, legs=[0, 0, 0, 0], lift=[0, 0, 0, 0], head=0.0, lunge=0, jaw=0, tail=math.sin(TAU * t) * 2,
-             ears=0)
+    p = dict(bob=0, stretch=0, paws={'nf': (0, 0), 'ff': (0, 0), 'nh': (0, 0), 'fh': (0, 0)}, head=0.0, lunge=0,
+             jaw=0.0, tail=math.sin(TAU * t) * 2, ears=0, lift=[0, 0])
     if anim == 'idle':
         p['bob'] = round(math.sin(TAU * t))
-        p['head'] = 0.0
     elif anim == 'run':
-        for j, ph in enumerate((0.0, 0.1, 0.5, 0.6)):         # far hind, near hind, far fore, near fore
-            s = math.sin(TAU * (t + ph))
-            p['legs'][j] = s * 6
-            p['lift'][j] = max(0.0, math.cos(TAU * (t + ph))) * 3
-        p['bob'] = round(abs(math.sin(TAU * t * 2)) * -2)
-        p['ears'] = 2
-        p['tail'] = 4
+        f, h, rise, st = _key(GALLOP, t)
+        f2, h2, _, _ = _key(GALLOP, t - 0.08)                  # the far pair a beat behind (a rotary gallop)
+        p.update(bob=round(rise), stretch=round(st), ears=2, tail=5)
+        p['paws'] = {'nf': f, 'nh': h, 'ff': f2, 'fh': h2}
+        p['lift'] = [max(0, math.sin(TAU * t)) * 4, max(0, -math.sin(TAU * t)) * 4]
+        p['head'] = -0.08 * math.sin(TAU * t)
     elif anim == 'howl':
         u = [0.2, 0.6, 1, 1, 1, 0.5][i]
         p['head'] = -u * 0.9
         p['bob'] = -round(u)
+        p['jaw'] = 0.6 if 1 < i < 5 else 0.0
     elif anim == 'attack':
         u = [0, 0.3, 0.8, 1, 1, 0.6, 0.3, 0][i]
         crouch = [0, 1, 0, 0, 0, 0, 0, 0][i]
         p['lunge'] = round(u * 9)
         p['bob'] = crouch * 2
-        p['jaw'] = 1 if 1 < i < 6 else 0
-        p['head'] = 0.15 * u
-        p['legs'] = [-u * 3, -u * 3, u * 6, u * 6]
+        p['jaw'] = [0, 0.3, 1, 1, 1, 0.6, 0, 0][i]
+        p['head'] = 0.12 * u
+        p['paws'] = {'nf': (u * 8, u * 2), 'ff': (u * 6, u * 3), 'nh': (-u * 7, 0), 'fh': (-u * 5, 0)}
     return p
 
 
+def ik(hip, paw, l1, l2, bend):
+    """Two bones from hip to paw; the joint bends forward (bend > 0) or back."""
+    dx, dy = paw[0] - hip[0], paw[1] - hip[1]
+    d = min(math.hypot(dx, dy), l1 + l2 - 0.5) or 1
+    a = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
+    h = math.sqrt(max(0.0, l1 * l1 - a * a))
+    ux, uy = dx / (math.hypot(dx, dy) or 1), dy / (math.hypot(dx, dy) or 1)
+    mx, my = hip[0] + ux * a, hip[1] + uy * a
+    nx, ny = -uy, ux
+    if nx * bend < 0:
+        nx, ny = -nx, -ny
+    return (mx + nx * h, my + ny * h)
+
+
+def fang(pic, top, d, h=3):
+    """A fang, h px long, pointing down (d = 1) or up (d = -1) from top: white, two wide at the root."""
+    x, y = top
+    cells = {}
+    for j in range(h):
+        cells[(x, y + d * j)] = WHITE
+        if j < h - 1:
+            cells[(x + 1, y + d * j)] = (214, 206, 196)
+    for q, c in cells.items():
+        pic.px[q] = (None, c)
+
+
+def paw_paint(pic, cells, x, y, w, pal=None):
+    """Cream toes painted onto the end of a leg (part of the leg, not a separate blob), split by toe lines."""
+    pal = pal or CREAM
+    region = {q for q in k(ell(x, y - 1, w, 3.2)) if q in cells}
+    pic.paint(list(region), pal, 2)
+    for q in region:
+        if (x, y) and q[1] >= y - 3 and (q[1] - y + 4) <= 1:
+            pass
+    for d in (-round(w / 3), round(w / 3)):
+        for yy in range(round(y - 2), round(y + 2)):
+            if (round(x + d), yy) in region:
+                pic.paint([(round(x + d), yy)], pal, 4)
+    for q in region:
+        if (q[0], q[1] + 1) not in cells:
+            pic.paint([q], pal, 3)
+
+
+OUT = '#2B2230'
+IRIS = ((106, 20, 32), (216, 64, 42), (255, 192, 96))          # dark, mid, the glowing light
+SCLERA = (255, 244, 216)
+
+
+def eye(pic, x, y, s, n=3, iris=IRIS, angry=True, glow=True):
+    """A cast-style eye (the hero's: a dark lid, then iris and white, then iris, a light and a pale corner), made
+    a foe's: the lid runs on inward and a brow lifts outward (a scowl), the iris an ember. (x, y) is the inner end
+    of the lid; s = +1 for the eye on the right (its white toward the outside), -1 on the left."""
+    P = lambda j, r: (x + s * j, y + r)
+    out = OUT_RGB
+    cells = {}
+    for j in range(-1 if angry else 0, n):
+        cells[P(j, 0)] = out
+    if angry:
+        for j in range(1, n + 1):
+            cells[P(j, -1)] = out
+    for j in range(n):
+        cells[P(j, 1)] = iris[0] if j < n - 1 else SCLERA
+        cells[P(j, 2)] = iris[1] if j == 0 else iris[2] if j < n - 1 else (250, 226, 214)
+    if n >= 4:
+        for j in range(n - 1):
+            cells[P(j, 3)] = iris[1] if j else iris[0]
+    for q, c in cells.items():
+        pic.px[q] = (None, c)
+    if glow:
+        pic.emit({q: c for q, c in cells.items() if c == iris[2]}, halo=(255, 120, 60))
+
+
+OUT_RGB = (0x2B, 0x22, 0x30)
+
+
+def marks(pic, cells, pal, seed, step=6, only=(2,)):
+    """Fur, the cast's way: a short dark stroke with a light pixel above it, one per little patch of fur."""
+    from lib.draw2d import _h
+    seen = set()
+    for (x, y), b in sorted(cells.items()):
+        g = (x // step, y // step)
+        if g in seen or b not in only:
+            continue
+        if _h(g[0], g[1], seed) > 0.5 and (x - g[0] * step) == 2 + (g[1] % 2) * 2 and (y - g[1] * step) == 1:
+            seen.add(g)
+            run = [(x, y), (x, y + 1), (x - 1, y + 2)]
+            if all(q in cells and cells[q] == b for q in run):
+                pic.paint(run, pal, min(4, b + 1))
+
+
+FUR = hpal(0.69, 0.42, 0.58)
+FUR_FAR = hpal(0.70, 0.45, 0.42)
+CREAM = hpal(0.09, 0.22, 0.9)
+MANE2 = hpal(0.71, 0.45, 0.34)
+COLLAR = hpal(0.99, 0.72, 0.82)
+BELL = hpal(0.12, 0.75, 0.95)
+PINK = hpal(0.97, 0.42, 0.9)
+NOSE2 = hpal(0.74, 0.3, 0.22)
+
+
+def _pads(pic, cx, cy, w, pal=CREAM):
+    """A paw: cream toes split by short dark lines."""
+    c = solid(pic, k(ell(cx, cy, w, w * 0.55, p=2.4)), pal)
+    for d in (-w // 3, w // 3):
+        for y in range(round(cy - w * 0.1), round(cy + w * 0.55)):
+            if (round(cx + d), y) in c:
+                pic.px[(round(cx + d), y)] = (pal, 4)
+    return c
+
+
+def _tail(pic, base, tip, mid, r0, r1, seed, pal=None):
+    """A bushy tail with a cream tip."""
+    m = jag(jag(k(tube(bez(base, mid, tip, 8), r0, r1)), (0, -1), 2, 2, seed), (0, 1), 2, 2, seed + 1)
+    c = solid(pic, m, pal or FUR)
+    tipm = {q for q in m if math.hypot(q[0] - tip[0], q[1] - tip[1]) < r1 * 0.9}
+    pic.paint(list(tipm), CREAM, 2)
+    return c
+
+
+def _side_head(pic, X, Y, hx, hy, a, o, ears, howl):
+    """The Gloomhound's head in profile, turned a about (hx - 6, hy + 8); o: the jaw open 0..1."""
+    hc = (X(hx - 6), Y(hy + 8))
+    R = lambda q: rot((X(q[0]), Y(q[1])), hc, a)
+    RI = lambda q: tuple(round(v) for v in R(q))
+    ruff = jag(jag(k(ell(*R((hx - 6, hy + 12)), 11, 10)), (0, 1), 2, 3, 10), (-1, 0), 2, 3, 11)
+    solid(pic, ruff, MANE2)
+    pic.put(cel(k(tube([R((hx - 11, hy + 5)), R((hx - 4, hy + 13)), R((hx + 3, hy + 15))], 2.4, 2.4))), COLLAR, drop=False)
+    bl = RI((hx + 3, hy + 19))
+    solid(pic, k(ell(bl[0], bl[1], 3, 3)), BELL)
+    dot(pic, [(bl[0] - 1, bl[1] - 1)], (255, 255, 230))
+    ear = k(poly([R((hx - 9, hy - 7)), R((hx - 8 - ears * 3, hy - 25 + ears * 2)), R((hx + 2, hy - 9))]))
+    solid(pic, ear, FUR)
+    solid(pic, k(poly([R((hx - 6, hy - 8)), R((hx - 7 - ears * 3, hy - 20 + ears * 2)), R((hx, hy - 9))])), PINK, drop=False, outline=False)
+    hinge = (hx + 3, hy + 8)
+    J = lambda q: R(rot(q, hinge, o * 0.55))
+    if o:
+        inside = k(poly([R(hinge), R((hx + 20, hy + 6)), J((hx + 19, hy + 9)), J((hx + 5, hy + 11))]))
+        solid(pic, inside, MOUTH, drop=False)
+        solid(pic, {q for q in k(ell(*J((hx + 9, hy + 10)), 5, 2)) if q in inside}, PINK, drop=False, outline=False)
+        solid(pic, k(poly([J((hx + 3, hy + 9)), J((hx + 19, hy + 9)), J((hx + 18, hy + 12)), J((hx + 4, hy + 14))])), CREAM)
+    skull = jag(k(ell(*R((hx, hy)), 15, 13)), (-1, 0), 2, 3, 12, only=lambda q: q[1] > R((hx, hy))[1])
+    snout = k(ell(*R((hx + 13, hy + 4 - o)), 8, 5 if o else 6))
+    hcells = solid(pic, skull | snout, FUR)
+    marks(pic, hcells, FUR, 13)
+    solid(pic, {q for q in k(ell(*R((hx + 13, hy + 7 - o * 2)), 8, 3.5 if o else 4.5)) if q in hcells}, CREAM, drop=False, outline=False)
+    n = RI((hx + 20, hy + 2))
+    solid(pic, k(ell(n[0], n[1], 2.5, 2)), NOSE2, drop=False)
+    dot(pic, [(n[0] - 1, n[1] - 1)], (190, 180, 210))
+    if o:
+        for fx, h in ((hx + 17, 4), (hx + 11, 3)):
+            fang(pic, RI((fx, hy + 7)), 1, h)
+        for fx in (hx + 16, hx + 10):
+            fang(pic, tuple(round(v) for v in J((fx, hy + 9))), -1, 3)
+    else:
+        pic.paint([RI((x, hy + 8 + (x < hx + 10))) for x in range(hx + 8, hx + 20)], CREAM, 4)
+        fang(pic, RI((hx + 16, hy + 9)), 1, 3)
+    e = RI((hx + 5, hy - 3))
+    eye(pic, e[0], e[1], 1, n=3)
+    if howl:
+        for j in range(3):
+            c = RI((hx + 30 + j * 5, hy - 4 - j * 5))
+            pic.emit({(c[0] + dx, c[1] + dy): (220, 210, 255) for dx, dy in ((0, 0), (1, -1), (-1, 1))})
+
+
 def gloomhound(view, anim, t, i):
-    W, H, ox, FY = 120, 96, 60, 90
+    W, H, ox, FY = 130, 110, 65, 104
     pic = Pic(W, H)
     p = _hound_pose(anim, t, i)
     b, L = p['bob'], p['lunge']
-    if view == 'right':
-        X = lambda x: ox + x - 48 + L
-        Y = lambda y: FY + y - 58 + b
-        legs = [(30, 0), (28, 1), (56, 2), (61, 3)]      # (hip x, which)
-        far, near = set(), set()
-        for hx, j in legs:
-            fx = hx + p['legs'][j] + (2 if j in (0, 1) else 0)
-            fy = 56 - p['lift'][j]
-            hip = (X(hx), Y(40))
-            foot = (X(fx), FY - 2 - p['lift'][j] - (FY - 58) * 0 + 0)
-            if j in (0, 2):
-                far |= k(cap(hip, foot, 4, 3), ell(foot[0] + 1, foot[1], 4, 2.2))
-            else:
-                near |= k(cap(hip, foot, 5.5 if j == 3 else 5, 4.2), ell(foot[0] + 1, foot[1], 5.5, 2.6))
-        solid(pic, far, HOUND_FAR, -0.3)
-        tw = p['tail']
-        body = k(ell(X(42), Y(36), 18, 12), ell(X(58), Y(33), 12, 13), tube([(X(60), Y(30)), (X(66), Y(22))], 8, 7),
-                 tube(bez((X(22), Y(33)), (X(10), Y(34 + tw)), (X(3), Y(42 + tw * 1.5)), 8), 4.5, 2.5))
-        near |= k(ell(X(28), Y(38), 9, 10))
-        # the head turns about the neck: howl lifts the muzzle, the lunge drops it
-        hc = (X(66), Y(24))
-        a = p['head']
-        R = lambda q: rot((X(q[0]), Y(q[1])), hc, a)
-        hy = 19
-        skull = k(ell(*R((68, hy)), 12, 10.5))
-        snout = k(poly([R((72, hy - 5)), R((88, hy + 1)), R((88, hy + 5 - p['jaw'] * 2)), R((74, hy + 7))]))
-        ears = k(poly([R((60, hy - 5)), R((62 - p['ears'], hy - 18 + p['ears'])), R((68, hy - 8))]),
-                 poly([R((64, hy - 6)), R((69 - p['ears'], hy - 19 + p['ears'])), R((73, hy - 7))]))
-        jaw = set()
-        if p['jaw']:
-            jaw = k(poly([R((74, hy + 6)), R((87, hy + 9)), R((86, hy + 12)), R((73, hy + 11))]))
-        head = skull | snout | ears
-        whole = jag(body | head | near, (0, -1), every=3, depth=2, seed=4, only=lambda q: q[0] < X(64))
-        whole = jag(whole, (0, 1), every=3, depth=2, seed=7, only=lambda q: X(50) < q[0] < X(66) and q[1] > Y(38))
-        if jaw:
-            mouth = k(poly([R((74, hy + 5)), R((88, hy + 4)), R((87, hy + 10)), R((74, hy + 10))]))
-            solid(pic, mouth, MOUTH, -0.2)
-            pic.put(form(jaw, 0.0), HOUND)
-        cells = solid(pic, whole, HOUND)
-        seam(pic, near, whole, HOUND, cells, below=FY - 8)
-        mane = jag(strip(tops(whole, X(18), X(64)), lambda x: 4 + (2 if X(40) < x < X(62) else 0)), (0, -1), every=2, depth=3, seed=11)
-        mane = jag(mane, (0, 1), every=2, depth=2, seed=12)
-        pic.put(form({q for q in mane if q not in skull or q[0] < X(62)}, 0.1), MANE, drop=False)
-        # face
-        pic.paint([tuple(map(round, R((x, hy + 6)))) for x in range(74, 87)], HOUND, 4)
-        n = R((86, hy + 1))
-        dot(pic, [(n[0], n[1]), (n[0] + 1, n[1]), (n[0], n[1] + 1), (n[0] + 1, n[1] + 1)], NOSE)
-        dot(pic, [(n[0], n[1])], (110, 100, 130))
-        f = R((79, hy + 7))
-        dot(pic, [(f[0], f[1]), (f[0], f[1] + 1)], WHITE)
-        if jaw:
-            f2 = R((84, hy + 9))
-            dot(pic, [(f2[0], f2[1]), (f2[0], f2[1] - 1)], WHITE)
-        e = [tuple(map(round, R(q))) for q in ((71, hy), (72, hy), (73, hy + 1))]
-        pic.paint([tuple(map(round, R((x, hy - 2 + (x > 72))))) for x in range(70, 75)], HOUND, 4)
-        ember(pic, [e])
-        inner = k(poly([R((65, hy - 8)), R((68 - p['ears'], hy - 16 + p['ears'])), R((70, hy - 8))]))
-        for q in inner:
-            if q in pic.px:
-                pic.px[q] = (RED, 2)
-        col = tube(bez(R((56, 22)), (X(60), Y(31)), R((70, 32)), 6), 2.2, 2.2)
-        pic.put(col, RED, drop=False)
-        bell = R((68, 36))
-        pic.put(ell(bell[0], bell[1], 2.6, 2.6), GOLD)
-        if anim == 'howl' and p['head'] < -0.5:
-            for j in range(3):                                   # the howl: rings rising off the muzzle
-                c = R((92 + j * 4, hy - 2 - j * 4))
-                pic.emit({(round(c[0]) + dx, round(c[1]) + dy): (200, 190, 255) for dx, dy in ((0, 0), (1, -1), (-1, 1))})
-        return {'body': pic}
-
-    # facing us, or away
     cx = ox
     run = anim == 'run'
-    sw = [math.sin(TAU * (t + ph)) * (3 if run else 0) for ph in (0, 0.5)]
-    lunge = p['lunge']
-    if view == 'down':
-        yb = b + (lunge // 3)
-        hind = k(ell(cx - 13, FY - 3 - max(0, -sw[1]), 4.5, 2.6), ell(cx + 13, FY - 3 - max(0, -sw[0]), 4.5, 2.6),
-                 cap((cx - 12, FY - 14), (cx - 13, FY - 4), 4, 3.5), cap((cx + 12, FY - 14), (cx + 13, FY - 4), 4, 3.5))
-        solid(pic, hind, HOUND_FAR, -0.3)
+    howl = anim == 'howl' and p['head'] < -0.5
+    if view == 'right':
+        X = lambda x: cx + x + L
+        Y = lambda y: FY + y + b
+        st = p['stretch']
+        arch = -st                                                        # gathered: the back arches
+        FH, HH = (X(12 + st), Y(-27)), (X(-14 - st), Y(-28 + max(0, arch) * 0.5))
+        legs = {}
+        for key, hip, bend, l1, l2 in (('ff', (FH[0] - 3, FH[1] + 2), 1, 11, 12), ('fh', (HH[0] - 3, HH[1] + 3), -1, 11, 12),
+                                       ('nf', (FH[0], FH[1] + 2), 1, 11, 12), ('nh', (HH[0], HH[1] + 3), -1, 11, 12)):
+            dx, lift = p['paws'][key]
+            paw = (hip[0] + dx, FY - 3 - lift)
+            legs[key] = (hip, ik(hip, paw, l1, l2, bend), paw)
+
+        def legmask(key, r0, r1):
+            hip, joint, paw = legs[key]
+            return k(tube([hip, joint, paw], r0, r1), ell(paw[0] + 1.5, paw[1] - 0.5, r1 + 1.6, 2.4, p=2.4))
+        farm = legmask('ff', 3.6, 3) | legmask('fh', 4, 3)
+        fc = solid(pic, farm, FUR_FAR)
+        for key in ('ff', 'fh'):
+            paw_paint(pic, fc, legs[key][2][0] + 1.5, legs[key][2][1], 4, CREAM.darker(0.25))
         tw = p['tail']
-        solid(pic, jag(k(tube(bez((cx + 10, FY - 20 + yb), (cx + 22, FY - 24 + yb), (cx + 24 + tw, FY - 36 + yb), 8), 4, 2.5)), (1, 0), 2, 2, 3), HOUND_FAR)
-        legs = set()
-        for s, w in ((-1, sw[0]), (1, sw[1])):
-            fy = FY - 2 - max(0, w)
-            legs |= k(cap((cx + s * 8, FY - 22 + yb), (cx + s * 9, fy), 5, 4.2), ell(cx + s * 9, fy, 5.5, 3))
-        chest = k(ell(cx, FY - 22 + yb, 15, 13))
-        head_y = FY - 42 + yb + round(p['head'] * 10) + lunge // 2
-        hs = 1.0 + lunge / 40
-        head = k(ell(cx, head_y, 14 * hs, 12 * hs))
-        ears = k(poly([(cx - 13, head_y - 4), (cx - 12 - p['ears'] * 2, head_y - 20 + p['ears'] * 2), (cx - 4, head_y - 10)]),
-                 poly([(cx + 13, head_y - 4), (cx + 12 + p['ears'] * 2, head_y - 20 + p['ears'] * 2), (cx + 4, head_y - 10)]))
-        ruff = jag(k(ell(cx, head_y + 8, 19, 11)), (0, 1), 2, 3, 13)
-        ruff = jag(ruff, (-1, 0), 2, 2, 14)
-        ruff = jag(ruff, (1, 0), 2, 2, 15)
-        whole = chest | legs
-        cells = solid(pic, whole, HOUND)
-        seam(pic, legs, whole, HOUND, cells, below=FY - 8)
-        solid(pic, ruff, MANE, 0.1)
-        col = tube(bez((cx - 12, head_y + 9), (cx, head_y + 15), (cx + 12, head_y + 9), 8), 2.2, 2.2)
-        pic.put(col, RED, drop=False)
-        pic.put(ell(cx, head_y + 16, 2.8, 2.8), GOLD)
-        hw = jag(head | ears, (0, -1), 3, 2, 16, only=lambda q: abs(q[0] - cx) < 8)
-        hc = solid(pic, hw, HOUND)
-        for s in (-1, 1):                                         # inner ears
-            for q in k(poly([(cx + s * 11, head_y - 6), (cx + s * (11 + p['ears'] * 2), head_y - 16 + p['ears'] * 2), (cx + s * 6, head_y - 10)])):
-                if q in hw:
-                    pic.px[q] = (RED, 2)
-        my = head_y + 5 + round(p['head'] * 3)
-        snout = k(ell(cx, my, 7 * hs, 5.5 * hs))
-        solid(pic, snout, MUZZLE, 0.1, drop=False)
-        dot(pic, [(cx - 1, my - 3), (cx, my - 3), (cx - 1, my - 2), (cx, my - 2), (cx + 1, my - 3), (cx - 2, my - 3)], NOSE)
-        dot(pic, [(cx - 1, my - 3)], (110, 100, 130))
-        if p['jaw']:
-            m = k(ell(cx, my + 3, 5 * hs, 3 * hs))
-            solid(pic, m, MOUTH, -0.2, drop=False)
-            dot(pic, [(cx - 4, my + 1), (cx - 4, my + 2), (cx + 3, my + 1), (cx + 3, my + 2), (cx - 3, my + 5), (cx + 2, my + 5)], WHITE)
+        if run:
+            _tail(pic, (HH[0] - 6, HH[1] - 5), (HH[0] - 30, HH[1] - 8 + tw), (HH[0] - 18, HH[1] - 8), 4.5, 5.5, 3)
         else:
-            pic.paint([(cx + d, my + 2 + (abs(d) > 2)) for d in range(-4, 4)], MUZZLE, 4)
-            dot(pic, [(cx - 4, my + 3), (cx + 3, my + 3)], WHITE)
-        ey = head_y - 2 + round(p['head'] * 3)
-        for s in (-1, 1):
-            pic.paint([(cx + s * (4 + d), ey - 2 + (d < 1)) for d in range(0, 5)], HOUND, 4)
-        ember(pic, [[(cx - 6, ey), (cx - 5, ey), (cx - 4, ey + 1)], [(cx + 5, ey), (cx + 4, ey), (cx + 3, ey + 1)]])
-        if anim == 'howl' and p['head'] < -0.5:
-            for j in range(3):
-                pic.emit({(cx + dx, head_y - 26 - j * 5 + dy): (200, 190, 255) for dx, dy in ((-2 - j, 0), (-1 - j, -1), (j + 1, -1), (j + 2, 0))})
+            _tail(pic, (HH[0] - 6, HH[1] - 5), (HH[0] - 22, HH[1] - 18 + tw * 1.5), (HH[0] - 18, HH[1] - 2 + tw), 4.5, 5.5, 3)
+        mid = ((FH[0] + HH[0]) / 2, (FH[1] + HH[1]) / 2 - 2 - max(0, arch))
+        body = k(ell(FH[0] + 1, FH[1] - 2, 11, 12), ell(HH[0], HH[1] - 1, 9.5, 10),
+                 tube(bez((HH[0], HH[1] - 3), mid, (FH[0], FH[1] - 4), 8), 8, 9))
+        nm = legmask('nf', 4.2, 3.3) | legmask('nh', 4.6, 3.3)
+        whole = body | nm
+        bc = solid(pic, jag(whole, (0, -1), 3, 2, 5, only=lambda q: q[0] < FH[0]), FUR)
+        marks(pic, bc, FUR, 6)
+        for key in ('nf', 'nh'):
+            paw_paint(pic, bc, legs[key][2][0] + 1.5, legs[key][2][1], 4.6)
+        chest = {q for q in jag(k(ell(FH[0] + 5, FH[1] + 3, 6, 8)), (0, 1), 2, 2, 7) if q in bc or q[1] > FH[1] + 6}
+        solid(pic, chest, CREAM, drop=False, outline=False)
+        mane = jag(strip(tops(bc, HH[0] - 4, FH[0] + 2), lambda x: 4), (0, -1), 2, 3, 8)
+        solid(pic, jag(mane, (0, 1), 2, 2, 9), MANE2, drop=False)
+        hx = 24 + st + (4 if run else 0)
+        hy = -38 + (4 if run else 0)
+        _side_head(pic, X, Y, hx, hy, p['head'], p['jaw'], p['ears'], howl)
         return {'body': pic}
 
-    # up: the rump and the tail toward us, the mane down the spine, then the back of the head over the collar
-    yb = b - lunge // 3
-    fore = k(ell(cx - 11, FY - 6 - max(0, sw[0]) + yb, 4.5, 2.6), ell(cx + 11, FY - 6 - max(0, sw[1]) + yb, 4.5, 2.6))
-    solid(pic, fore, HOUND_FAR, -0.3)
-    head_y = FY - 46 + yb + round(p['head'] * 8)
-    legs = set()
-    for s, w in ((-1, sw[1]), (1, sw[0])):
-        fy = FY - 2 - max(0, w)
-        legs |= k(ell(cx + s * 10, FY - 16 + yb, 8, 9), cap((cx + s * 11, FY - 14 + yb), (cx + s * 11, fy), 5, 4), ell(cx + s * 11, fy, 5.5, 3))
-    rump = k(ell(cx, FY - 22 + yb, 16, 14), ell(cx, FY - 34 + yb, 12, 10))
-    whole = rump | legs
-    cells = solid(pic, jag(whole, (-1, 0), 3, 2, 18, only=lambda q: q[1] < FY - 10), HOUND)
-    seam(pic, legs, whole, HOUND, cells, below=FY - 8)
-    mane = jag(k(tube([(cx, head_y + 6), (cx, FY - 34 + yb), (cx, FY - 18 + yb)], 8, 4)), (-1, 0), 2, 3, 19)
-    mane = jag(mane, (1, 0), 2, 3, 20)
-    solid(pic, mane, MANE, 0.2, drop=False)
-    tw = p['tail'] * 1.5
-    tpath = bez((cx, FY - 18 + yb), (cx + 4 + tw * 0.5, FY - 10 + yb), (cx + 3 + tw, FY - 1 + yb), 8)
-    tail = jag(jag(k(tube(tpath, 4.5, 3)), (1, 0), 2, 2, 21), (-1, 0), 2, 2, 22)
-    tc = solid(pic, tail, HOUND, 0.25)
-    for q in tc:
-        if q[1] > FY - 6 + yb:
-            pic.paint([q], MANE, min(4, tc[q] + 1))                       # a dark tip
-    pic.put(tube(bez((cx - 11, head_y + 9), (cx, head_y + 14), (cx + 11, head_y + 9), 8), 2.2, 2.2), RED, drop=False)
-    ears = k(poly([(cx - 12, head_y - 2), (cx - 11 - p['ears'] * 2, head_y - 18 + p['ears'] * 2), (cx - 3, head_y - 8)]),
-             poly([(cx + 12, head_y - 2), (cx + 11 + p['ears'] * 2, head_y - 18 + p['ears'] * 2), (cx + 3, head_y - 8)]))
-    head = jag(k(ell(cx, head_y, 13, 10.5)) | ears, (0, -1), 3, 2, 17, only=lambda q: abs(q[0] - cx) < 8)
-    hc = solid(pic, head, HOUND)
-    nape = jag(k(ell(cx, head_y + 4, 6, 6)), (0, -1), 2, 2, 23)
-    solid(pic, {q for q in nape if q in head}, MANE, 0.2, drop=False, outline=False)
+    # facing us or away, from the game's 3/4 top-down view: the near end is low and big, the far end higher
+    ph = TAU * t
+    squash = round(math.sin(ph * 1) * 2) if run else 0                    # the gallop seen end-on: bunch and stretch
+    fr = [max(0.0, math.sin(ph)) * 5, max(0.0, math.sin(ph + 0.6)) * 5] if run else [0, 0]   # forepaws reaching
+    hr = [max(0.0, -math.sin(ph)) * 4, max(0.0, -math.sin(ph + 0.6)) * 4] if run else [0, 0]
+    lunge = p['lunge']
+    if view == 'down':
+        yb = b + lunge // 3 + squash
+        hind = set()
+        for s, h in ((-1, hr[0]), (1, hr[1])):                            # hind legs, behind the chest
+            hind |= k(ell(cx + s * 11, FY - 20 + yb, 7, 7), cap((cx + s * 12, FY - 16 + yb), (cx + s * 13, FY - 6 - h), 3.6, 3),
+                      ell(cx + s * 13, FY - 6 - h, 4.6, 2.3, p=2.4))
+        back = k(ell(cx, FY - 38 + yb, 13, 9))                            # the back, rising behind the head
+        hc_ = solid(pic, hind | back, FUR_FAR)
+        for s, h in ((-1, hr[0]), (1, hr[1])):
+            paw_paint(pic, hc_, cx + s * 13, FY - 6 - h, 4, CREAM.darker(0.25))
+        tw = p['tail'] * (2 if run else 1)
+        _tail(pic, (cx + 12, FY - 18 + yb), (cx + 21 + tw, FY - 22 + yb), (cx + 18, FY - 16 + yb), 3, 3.5, 20, FUR_FAR)
+        legs, feet = set(), []
+        for s, r in ((-1, fr[0]), (1, fr[1])):
+            fy = FY - 2 + round(r * 0.4) - round(r)
+            legs |= k(cap((cx + s * 7, FY - 22 + yb), (cx + s * 8, fy), 4.6, 4), ell(cx + s * 8, fy, 5.6, 2.8, p=2.4))
+            feet.append((cx + s * 8, fy))
+        chest = k(ell(cx, FY - 25 + yb, 14, 12))
+        cc = solid(pic, chest | legs, FUR)
+        marks(pic, cc, FUR, 22)
+        bib = jag(k(ell(cx, FY - 26 + yb, 8, 9)), (0, 1), 2, 3, 23)
+        solid(pic, {q for q in bib if q in cc}, CREAM, drop=False, outline=False)
+        for f in feet:
+            paw_paint(pic, cc, f[0], f[1], 5.4)
+        hs = 1.0 + lunge / 45
+        hy = FY - 50 + yb + round(p['head'] * 10) + lunge // 2 + (2 if run else 0)
+        ruff = jag(jag(jag(k(ell(cx, hy + 13, 20, 9)), (0, 1), 2, 3, 24), (-1, 0), 2, 3, 25), (1, 0), 2, 3, 26)
+        solid(pic, ruff, MANE2)
+        pic.put(cel(k(tube(bez((cx - 13, hy + 12), (cx, hy + 18), (cx + 13, hy + 12), 8), 2.4, 2.4))), COLLAR, drop=False)
+        solid(pic, k(ell(cx, hy + 20, 3.5, 3.5)), BELL)
+        dot(pic, [(cx - 1, hy + 18)], (255, 255, 230))
+        pic.paint([(cx + d, hy + 22) for d in (-1, 0, 1)], BELL, 4)
+        ea = p['ears']
+        for s in (-1, 1):
+            ear = k(poly([(cx + s * 15, hy - 4), (cx + s * (15 + ea * 3), hy - 24 + ea * 3), (cx + s * 4, hy - 11)]))
+            solid(pic, ear, FUR)
+            solid(pic, k(poly([(cx + s * 12, hy - 7), (cx + s * (13 + ea * 3), hy - 19 + ea * 3), (cx + s * 7, hy - 10)])), PINK, drop=False, outline=False)
+        head = jag(jag(k(ell(cx, hy, 17 * hs, 14 * hs)), (-1, 0), 2, 3, 27, only=lambda q: q[1] > hy), (1, 0), 2, 3, 28, only=lambda q: q[1] > hy)
+        hcells = solid(pic, head, FUR)
+        marks(pic, hcells, FUR, 29)
+        for s in (-1, 1):
+            solid(pic, {q for q in jag(k(ell(cx + s * 11, hy + 6, 6, 4)), (s, 0), 2, 2, 30 + s) if q in hcells or abs(q[0] - cx) > 14}, CREAM, drop=False)
+        my = hy + 6 + round(p['head'] * 3)
+        solid(pic, k(ell(cx, my, 8.5 * hs, 6.5 * hs)), CREAM, drop=False)
+        solid(pic, k(ell(cx, my - 3, 3.5, 2.5)), NOSE2, drop=False)
+        dot(pic, [(cx - 1, my - 4)], (190, 180, 210))
+        if p['jaw']:
+            o = p['jaw']
+            solid(pic, k(ell(cx, my + 7 + round(o * 3), 8 * hs, 4)), CREAM)
+            inside = k(ell(cx, my + 4 + round(o * 1.5), 6.5 * hs, 3 + o * 2.5))
+            solid(pic, inside, MOUTH, drop=False)
+            solid(pic, {q for q in k(ell(cx, my + 6 + round(o * 3), 3.5, 2)) if q in inside}, PINK, drop=False, outline=False)
+            top, bot = min(y for (_, y) in inside), max(y for (_, y) in inside)
+            for s in (-1, 1):
+                fang(pic, (cx + s * 4 - (1 if s > 0 else 0), top), 1, 4)
+                fang(pic, (cx + s * 3 - (1 if s > 0 else 0), bot), -1, 3)
+        else:
+            pic.paint([(cx, my), (cx, my + 1)], CREAM, 4)
+            pic.paint([(cx + d, my + 2 + (abs(d) >= 3)) for d in range(-4, 5) if d], CREAM, 4)
+            dot(pic, [(cx - 3, my + 3), (cx - 3, my + 4), (cx + 3, my + 3), (cx + 3, my + 4)], WHITE)
+        ey = hy - 4 + round(p['head'] * 3)
+        eye(pic, cx - 4, ey, -1, n=4)
+        eye(pic, cx + 4, ey, 1, n=4)
+        if howl:
+            for j in range(3):
+                pic.emit({(cx + dx, hy - 30 - j * 5 + dy): (220, 210, 255) for dx, dy in ((-2 - j, 0), (-1 - j, -1), (j + 1, -1), (j + 2, 0))})
+        return {'body': pic}
+
+    # up: running away from us. The rump and tail nearest (low), the back running up to the shoulders and a
+    # smaller head at the far end, the forelegs showing either side of the chest.
+    yb = b - lunge // 3 + squash
+    hy = FY - 56 + yb + round(p['head'] * 8) + (3 if run else 0)
+    fore = set()
+    for s, r in ((-1, fr[1]), (1, fr[0])):
+        fore |= k(cap((cx + s * 9, FY - 34 + yb), (cx + s * 11, FY - 16 - round(r)), 3.6, 3), ell(cx + s * 11, FY - 16 - round(r), 4.4, 2.2))
+    fc_ = solid(pic, fore, FUR_FAR)
+    for s, r in ((-1, fr[1]), (1, fr[0])):
+        paw_paint(pic, fc_, cx + s * 11, FY - 16 - round(r), 3.8, CREAM.darker(0.25))
+    ea = p['ears']
+    for s in (-1, 1):
+        solid(pic, k(poly([(cx + s * 12, hy - 2), (cx + s * (12 + ea * 3), hy - 19 + ea * 3), (cx + s * 3, hy - 8)])), FUR)
+    head = k(ell(cx, hy, 13, 10.5))
+    ruff = jag(jag(jag(k(ell(cx, hy + 9, 16, 7)), (0, 1), 2, 3, 38), (-1, 0), 2, 3, 39), (1, 0), 2, 3, 40)
+    solid(pic, head, FUR)
+    solid(pic, ruff, MANE2)
+    pic.put(cel(k(tube(bez((cx - 11, hy + 7), (cx, hy + 11), (cx + 11, hy + 7), 8), 2.2, 2.2))), COLLAR, drop=False)
+    legs, feet = set(), []
+    for s, h in ((-1, hr[1]), (1, hr[0])):
+        fy = FY - 3 - round(h)
+        legs |= k(ell(cx + s * 9, FY - 17 + yb, 7, 8), cap((cx + s * 10, FY - 14 + yb), (cx + s * 10, fy), 4.2, 3.4), ell(cx + s * 10, fy, 5, 2.4, p=2.4))
+        feet.append((cx + s * 10, fy))
+    back = k(tube([(cx, FY - 20 + yb), (cx, FY - 34 + yb), (cx, hy + 10)], 13, 11))
+    bc = solid(pic, jag(back | legs, (-1, 0), 3, 2, 31, only=lambda q: q[1] < FY - 10) , FUR)
+    marks(pic, bc, FUR, 32)
+    for f in feet:
+        paw_paint(pic, bc, f[0], f[1], 4.6)
+        pic.paint([q for q in k(ell(f[0], f[1] - 1, 2, 1)) if q in bc], PINK, 2)
+    mane = jag(jag(k(tube([(cx, hy + 10), (cx, FY - 30 + yb), (cx, FY - 24 + yb)], 2.5, 1)), (-1, 0), 2, 3, 33), (1, 0), 2, 3, 34)
+    solid(pic, mane, MANE2, drop=False)
+    sway = math.sin(ph) * (5 if run else 2)                                 # the tail streams back toward us
+    _tail(pic, (cx, FY - 22 + yb), (cx + sway, FY - 1 + yb), (cx + sway * 0.4, FY - 12 + yb), 4.5, 5.5, 35)
     return {'body': pic}
 
 
-CHIBI['gloomhound'] = (gloomhound, (120, 96, 60, 90), [('idle', 8, 120), ('run', 6, 90), ('howl', 6, 110), ('attack', 8, 70)])
+CHIBI['gloomhound'] = (gloomhound, (130, 110, 65, 104), [('idle', 8, 120), ('run', 6, 90), ('howl', 6, 110), ('attack', 8, 70)])
 
 
 # ---------------------------------------------------------------------------

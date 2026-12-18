@@ -365,6 +365,8 @@ class Pic:
         self.W, self.H = W, H
         self.px = {}
         self.halo_cols = []
+        self.part = {}                                  # which put() each pixel came from (its depth order)
+        self.n = 0
 
     def put(self, cells, pal, outline=True, drop=True, inner=True, behind=None):
         """Put a piece down: a drop shadow on what it overlaps, then its outline (deep against the air, soft over
@@ -390,8 +392,10 @@ class Pic:
                         self.px[q] = (pal, 'i')
                     elif under is None or under[0] is not None:
                         self.px[q] = (pal, 'o')
+        self.n += 1
         for q, k in cells.items():
             self.px[q] = (pal, k)
+            self.part[q] = self.n
         return cells
 
     def emit(self, cells, halo=None):
@@ -399,6 +403,7 @@ class Pic:
         cells = {(int(round(q[0])), int(round(q[1]))): c for q, c in cells.items()}
         for q, c in cells.items():
             self.px[q] = (None, rgb(c))
+            self.part[q] = 10 ** 6
         if halo:
             self.halo_cols.append((set(cells), rgb(halo)))
 
@@ -517,3 +522,86 @@ def jag(mask, side=(0, -1), every=3, depth=2, seed=0, only=None):
                 if n < L:
                     add.add((x + sx * n + (1 if sy else 0), y + sy * n + (1 if sx else 0)))
     return mask | add
+
+
+def cel(mask, shade=None, light=0.0):
+    """The cast's shading: a flat base tone, a shadow band along the lower-right edge (and a deeper line at the
+    very edge), a highlight along the upper-left edge. {q: band}: 0 highlight, 1 light, 2 base, 3 shadow, 4 deep."""
+    if not mask:
+        return {}
+    xs = [q[0] for q in mask]
+    ys = [q[1] for q in mask]
+    size = min(max(xs) - min(xs), max(ys) - min(ys)) + 1
+    sh = shade if shade is not None else max(1, min(4, round(size * 0.16)))
+    out = {}
+    dr = [(0.6, 0.8), (0.0, 1.0), (1.0, 0.3), (0.8, 0.6)]
+    ul = [(-0.6, -0.8), (0.0, -1.0), (-1.0, -0.3), (-0.8, -0.6)]
+    for (x, y) in mask:
+        d_dr = min(_run(mask, x, y, dx, dy, 8) for dx, dy in dr)
+        d_ul = min(_run(mask, x, y, dx, dy, 8) for dx, dy in ul)
+        b = 2
+        if d_dr <= sh:
+            b = 3
+        if d_dr <= 1 and size > 8:
+            b = 3
+        if d_ul <= 1 and d_dr > 1:
+            b = 1
+        if d_ul <= 1 and _run(mask, x, y, 0, -1, 3) <= 1 and _run(mask, x, y, -1, 0, 3) <= 2 and d_dr > 2:
+            b = 0
+        out[(x, y)] = max(0, min(4, b - (1 if light > 0.25 else 0) + (1 if light < -0.25 else 0)))
+    return out
+
+
+def hpal(h, s=0.55, v=0.7, shift=0.05, out='#2B2230'):
+    """A five-tone ramp from a hue (0..1): lights warmer and paler, shadows cooler and richer (hue-shifted, the way
+    the cast's ramps are), with the cast's one dark plum outline."""
+    import colorsys
+    warm, cool = 0.13, 0.72
+
+    def toward(a, b, f):
+        d = ((b - a + 0.5) % 1.0) - 0.5
+        return (a + d * f) % 1.0
+    tones = []
+    for f, vv, ss in ((1.0, 1.32, 0.55), (0.5, 1.16, 0.8), (0.0, 1.0, 1.0), (-0.5, 0.78, 1.08), (-1.0, 0.56, 1.1)):
+        hh = toward(h, warm, shift * f / 0.1) if f > 0 else toward(h, cool, -shift * f / 0.1)
+        r, g, b = colorsys.hsv_to_rgb(hh, min(1, s * ss), min(1, v * vv))
+        tones.append('#%02X%02X%02X' % (int(r * 255), int(g * 255), int(b * 255)))
+    return Pal(*tones, out=out)
+
+
+
+def half(pic, out=(0x2B, 0x22, 0x30), mirror=False, ax=None):
+    """The picture at half size the way a pixel artist would draw it small: each 2 x 2 block takes the front-most
+    piece that covers most of it, every piece is outlined again at the new size (the dark line wherever it meets
+    the air or a piece behind it), so small parts keep their lines instead of smearing. An Image."""
+    W, H = pic.W // 2, pic.H // 2
+    lab = {}
+    for y in range(H):
+        for x in range(W):
+            blk = [(2 * x + a, 2 * y + b) for a in (0, 1) for b in (0, 1)]
+            got = [q for q in blk if q in pic.px and not (pic.px[q][0] is not None and pic.px[q][1] in ('o', 'i'))]
+            if len(got) < 2 and not any(q in pic.px and pic.px[q][0] is None for q in blk):
+                continue
+            glow = [q for q in blk if q in pic.px and pic.px[q][0] is None]
+            if glow:
+                lab[(x, y)] = (10 ** 6, pic.px[glow[0]])
+                continue
+            parts = {}
+            for q in got:
+                parts.setdefault(pic.part.get(q, 0), []).append(q)
+            pid = max(parts, key=lambda k: (len(parts[k]), k))
+            qs = parts[pid]
+            pal = pic.px[qs[0]][0]
+            band = sorted(pic.px[q][1] for q in qs)[len(qs) // 2]
+            lab[(x, y)] = (pid, (pal, band))
+    im = Image.new('RGBA', (W, H))
+    put = im.load()
+    for (x, y), (pid, (pal, band)) in lab.items():
+        line = pid < 10 ** 6 and any((x + a, y + b) not in lab or lab[(x + a, y + b)][0] < pid - 0
+                                     and lab[(x + a, y + b)][1][0] is not pal
+                                     for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        c = out if line else (band if pal is None else pal.col(band))
+        X = (2 * (ax // 2 if ax else W // 2) - 1 - x) if mirror else x
+        if 0 <= X < W:
+            put[X, y] = tuple(c) + (255,)
+    return im

@@ -82,9 +82,11 @@ def frames_of(boss):
     from builders import boss_models as BM, boss_people as BP
     from builders.creatures import FACING, FINISH
     from lib.sculpt import render
-    from builders import boss_chibi as BC
-    if boss in BC.CHIBI:                                 # drawn small and chibi (boss_chibi.py)
-        return BC.frames(boss)
+    from builders import boss_handdrawn as BH
+    if boss in BH.HAND:                                  # built on hand-drawn sprites (boss_handdrawn.py)
+        if not BH.available(boss):
+            return None                                  # the packs are git-ignored: keep the sheet already built
+        return BH.frames(boss)
     if boss in BM.MODELS:
         model, sc, anims = BM.MODELS[boss]
         W, H, ox, oy = 320, 320, 160, 250
@@ -164,7 +166,10 @@ def build(only=None):
     for boss in BOSSES:
         if only and boss not in only:
             continue
-        fr, canvas, anims = frames_of(boss)
+        got = frames_of(boss)
+        if got is None:                              # its source pack is not here: keep what was built
+            continue
+        fr, canvas, anims = got
         catalogue[boss] = pack(boss, fr, canvas, anims)
         print('boss', boss, catalogue[boss]['cell'], {a: v[1] for a, v in catalogue[boss]['anims'].items()})
     with open(path, 'w') as fh:

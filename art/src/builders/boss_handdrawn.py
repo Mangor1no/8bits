@@ -1,0 +1,1204 @@
+"""Bosses built on hand-drawn sprites (chosen 2026-12-18 over code-drawn ones): an artist's drawing and animation,
+enlarged and reworked into the boss.
+
+A source sheet (a CraftPix animal from the "hunt animals" pack, the art-style bar) is recoloured into the boss's
+ramps the way the shadow creatures are (craftpix_shadows.palette: every source colour placed by its brightness, a
+few materials on ramps of their own), its eyes found and made embers, then doubled with scale2x (EPX: the
+artist's edges stay crisp) and the doubled outline thinned back to one pixel, so the boss keeps the cast's line
+weight. Then the boss's own pieces go on at full resolution: a collar and bell, a mane, brambles, tusks.
+
+The raw packs are git-ignored (art/vendor/craftpix): without them the bosses keep the sheets already built.
+"""
+import math
+import os
+
+from PIL import Image
+
+from builders import craftpix_shadows as CS
+
+HUNT = CS.HUNT
+DIR8 = CS.DIR8
+SRC_ROW = CS.SRC_ROW
+FACING = {'right': 1, 'left': -1, 'down': 0, 'up': 0}
+OUT = (0x2B, 0x22, 0x30)
+HAND = {}
+
+
+def hx(*cols):
+    return CS.hx(*cols)
+
+
+def _lum(c):
+    return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+
+# ---------------------------------------------------------------------------
+# enlarging: scale2x, then the outline back to one pixel
+# ---------------------------------------------------------------------------
+def epx(im):
+    W, H = im.size
+    s = im.load()
+    o = Image.new('RGBA', (W * 2, H * 2))
+    d = o.load()
+    g = lambda x, y: s[x, y] if 0 <= x < W and 0 <= y < H else (0, 0, 0, 0)  # noqa: E731
+    for y in range(H):
+        for x in range(W):
+            P = g(x, y)
+            A, B, C, D = g(x, y - 1), g(x + 1, y), g(x - 1, y), g(x, y + 1)
+            d[2 * x, 2 * y] = A if (C == A and C != D and A != B) else P
+            d[2 * x + 1, 2 * y] = B if (A == B and A != C and B != D) else P
+            d[2 * x, 2 * y + 1] = C if (D == C and D != B and C != A) else P
+            d[2 * x + 1, 2 * y + 1] = D if (B == D and B != A and D != C) else P
+    return o
+
+
+def thin(im, dark=72):
+    """The doubled outline back to one pixel: a dark pixel lying just inside a dark edge pixel of the same colour
+    takes the colour of its lighter neighbour. Lines inside the drawing (two dark pixels wide after doubling)
+    lose their lower-right half the same way."""
+    px = im.load()
+    W, H = im.size
+    inside = lambda x, y: 0 <= x < W and 0 <= y < H and px[x, y][3] > 0     # noqa: E731
+    N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    edge = {(x, y) for y in range(H) for x in range(W) if inside(x, y) and any(not inside(x + a, y + b) for a, b in N4)}
+    change = {}
+    for y in range(H):
+        for x in range(W):
+            if not inside(x, y) or (x, y) in edge or _lum(px[x, y]) > dark:
+                continue
+            c = px[x, y]
+            twin = [q for q in ((x - 1, y), (x, y - 1), (x + 1, y), (x, y + 1)) if q in edge and px[q] == c]
+            if not twin:
+                twin = [q for q in ((x - 1, y), (x, y - 1)) if inside(*q) and px[q] == c and q not in change]
+                if not twin:
+                    continue
+            lit = [px[x + a, y + b] for a, b in N4 if inside(x + a, y + b) and _lum(px[x + a, y + b]) > dark]
+            if lit:
+                change[(x, y)] = lit[0]
+    for q, c in change.items():
+        px[q] = c
+    return im
+
+
+# ---------------------------------------------------------------------------
+# painting on the enlarged frame
+# ---------------------------------------------------------------------------
+def _line(a, b):
+    (x0, y0), (x1, y1) = a, b
+    n = int(math.ceil(max(abs(x1 - x0), abs(y1 - y0), 1)))
+    r = lambda v: int(math.floor(v + 0.5))                     # noqa: E731  (round() goes to even on .5)
+    return [(r(x0 + (x1 - x0) * i / n), r(y0 + (y1 - y0) * i / n)) for i in range(n + 1)]
+
+
+def band(im, pts, w, ramp, only_inside=True):
+    """A band (a collar) w px thick along pts: lit along its upper edge, dark along its lower, outlined at both."""
+    px = im.load()
+    W, H = im.size
+    path = []
+    for a, b in zip(pts, pts[1:]):
+        path += _line(a, b)
+    cells = {}
+    for (x, y) in path:
+        for k in range(-1, w + 1):
+            q = (x, y + k)
+            if 0 <= q[0] < W and 0 <= q[1] < H and (px[q][3] or not only_inside):
+                v = -1 if k == -1 else w if k == w else k
+                if q not in cells or abs(v - (w - 1) / 2) < abs(cells[q] - (w - 1) / 2):
+                    cells[q] = v
+    for q, v in cells.items():
+        px[q] = (OUT if v < 0 or v >= w else ramp[min(len(ramp) - 1, v)]) + (255,)
+    return cells
+
+
+def blob(im, cx, cy, r, ramp, out=OUT):
+    """A small round thing (a bell, a stud): outlined, lit at its upper left, a glint."""
+    px = im.load()
+    W, H = im.size
+    for y in range(int(cy - r - 1), int(cy + r + 2)):
+        for x in range(int(cx - r - 1), int(cx + r + 2)):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+            if not (0 <= x < W and 0 <= y < H):
+                continue
+            if d <= r:
+                v = (x - cx) * 0.6 + (y - cy) * 0.8
+                px[x, y] = ramp[0 if v < -r * 0.4 else 1 if v < r * 0.3 else 2] + (255,)
+            elif d <= r + 1:
+                px[x, y] = out + (255,)
+    px[int(cx - r * 0.4), int(cy - r * 0.4)] = (255, 255, 236, 255)
+
+
+def ember_eye(im, pts, s, brow=True):
+    """The eye (enlarged source pixels) made a narrow glowing ember under a scowling dark lid: the top row of the
+    eye glows, the rest goes dark."""
+    px = im.load()
+    if not pts:
+        return
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    for (x, y) in pts:
+        px[x, y] = OUT + (255,)
+    my = (y0 + y1) // 2 + 1
+    row = list(range(x0, x1 + 1))
+    for j, x in enumerate(row):
+        inner = (j == len(row) - 1) if s < 0 else (j == 0) if s > 0 else False
+        px[x, my] = ((255, 236, 170) if j == (0 if s >= 0 else len(row) - 1) else (255, 150, 60)) + (255,)
+    if brow:
+        for j, x in enumerate(range(x0 - 1, x1 + 2)):
+            y = y0 - 1 - ((j if s > 0 else (x1 - x0 + 2 - j)) // 3 if s else 0)
+            if 0 <= x < im.width and 0 <= y < im.height and px[x, y][3]:
+                px[x, y] = OUT + (255,)
+
+
+def spikes(im, xs_range, ramp, every=4, h=(2, 4), seed=0):
+    """A mane of spikes up from the top edge of the drawing between xs_range (fur or thorns)."""
+    px = im.load()
+    W, H = im.size
+    tops = {}
+    for x in range(max(0, xs_range[0]), min(W, xs_range[1])):
+        for y in range(H):
+            if px[x, y][3]:
+                tops[x] = y
+                break
+    for x, y in tops.items():
+        for k in range(1, 4):                                   # darken the top of the back: the mane itself
+            if y + k < H and px[x, y + k][3]:
+                px[x, y + k] = ramp[min(len(ramp) - 1, k - 1)] + (255,)
+    for j, x in enumerate(sorted(tops)):
+        if j % every:
+            continue
+        hh = h[0] + (CS._lum((x * 37 % 255, seed, 0)) % (h[1] - h[0] + 1) if h[1] > h[0] else 0)
+        y = tops[x]
+        for k in range(1, int(hh) + 1):
+            for dx in (0, 1) if k < hh else (0,):
+                q = (x + dx, y - k)
+                if 0 <= q[0] < W and 0 <= q[1] < H:
+                    px[q] = ramp[1] + (255,)
+        for k in range(1, int(hh) + 2):                          # its outline
+            for q in ((x - 1, y - k + 1), (x + 2, y - k + 1), (x, y - hh - 1)):
+                if 0 <= q[0] < W and 0 <= q[1] < H and not px[q][3]:
+                    px[q] = OUT + (255,)
+
+
+# ---------------------------------------------------------------------------
+# a boss from a CraftPix animal
+# ---------------------------------------------------------------------------
+def _pad(f, n):
+    im = Image.new('RGBA', (n, n))
+    im.alpha_composite(f, ((n - f.width) // 2, n - f.height))
+    return im
+
+
+def _facing_row(by, row):
+    """The sheet's row that really faces `row`: the pack's left and right rows are swapped in some sheets."""
+    if row not in ('left', 'right'):
+        return row
+    f = by['right'][0]
+    bb = f.getbbox()
+    eyes = CS.find_eyes(f, 0, 4)
+    if not bb or not eyes:
+        return row
+    faces_right = sum(q[0] for q in eyes) / len(eyes) > (bb[0] + bb[2]) / 2
+    return row if faces_right else ('left' if row == 'right' else 'right')
+
+
+def _hunt_loader(kind):
+    def load(stem):
+        path = os.path.join(HUNT, kind.split('-')[0], f'{stem}.png')
+        return {d: [_pad(f, 48) for f in fs] for d, fs in CS._load(path, 32).items()}
+    return load
+
+
+def _parts_loader(folder, prefix, parts=('body', 'head'), cell=64):
+    """A CraftPix character drawn in layers (body, head, weapon...): the layers wanted, stacked, per frame."""
+    def load(stem):
+        sheet = None
+        for part in parts:
+            path = os.path.join(CS.VENDOR, folder, f'{prefix}_{stem}_{part}.png')
+            if not os.path.exists(path):
+                continue
+            im = Image.open(path).convert('RGBA')
+            if sheet is None:
+                sheet = im
+            else:
+                sheet.alpha_composite(im)
+        n = sheet.width // cell
+        return {d: [sheet.crop((i * cell, r * cell, (i + 1) * cell, (r + 1) * cell)) for i in range(n)] for d, r in CS.ROWS.items()}
+    return load
+
+
+def _from_animal(kind, spec, anims, deco, canvas, load=None, eyes_fn=None, scale=2):
+    """spec: {boss anim: (source stem, [frame indices])}, '_lunge': anims made lunges. deco(im, anim, d, i, eyes, s)
+    paints the boss's own pieces on each enlarged frame."""
+    load = load or _hunt_loader(kind)
+    src = {}
+    for a, v in spec.items():
+        if a.startswith('_'):
+            continue
+        stem = v[0]
+        if stem not in src:
+            src[stem] = load(stem)
+    cols = set()
+    for by in src.values():
+        for fs in by.values():
+            for f in fs:
+                cols |= {c[:3] for c in f.getdata() if c[3] == 255}
+    pal = CS.palette(kind, sorted(cols))
+    W, H, ox, oy = canvas
+    base = src[spec['idle'][0]]['down']
+    foot = max(f.getbbox()[3] for f in base if f.getbbox()) * scale
+    fr = {}
+    for a, n, ms in anims:
+        stem, idx = spec[a]
+        fr[a] = {}
+        for d in DIR8:
+            row = SRC_ROW[d]
+            frames = src[stem][_facing_row(src[stem], row) if not eyes_fn else row]
+            seq = [frames[j % len(frames)] for j in idx]
+            if a in spec.get('_lunge', ()):
+                seq = CS._lunge(seq, row)
+            out = []
+            for i, f in enumerate(seq[:n]):
+                s = FACING[row]
+                eyes = [] if row == 'up' else (eyes_fn or (lambda f, s: CS.find_eyes(f, s, 4)))(f, s)
+                g = f.copy()
+                px = g.load()
+                for y in range(g.height):
+                    for x in range(g.width):
+                        c = px[x, y]
+                        if c[3]:
+                            px[x, y] = (*pal.get(c[:3], c[:3]), c[3])
+                big = thin(epx(g))
+                if scale == 4:
+                    big = thin(epx(big))
+                e2 = [(scale * x + a_, scale * y + b_) for x, y in eyes for a_ in range(scale) for b_ in range(scale)]
+                deco(big, a, row, i, e2, s)
+                if row == 'right' or row == 'left' or row == 'down':
+                    pass
+                im = Image.new('RGBA', (W, H))
+                im.alpha_composite(big, (ox - big.width // 2, oy - foot))
+                out.append(im)
+            fr[a][d] = out
+    return fr, canvas, anims
+
+
+# ---- the Gloomhound Alpha: the fox, grown into a great shadow wolf with a red collar and a gold bell
+CS.KINDS['Fox-gloomhound'] = dict(gamma=1.0,
+                                  ramp=hx('#1E1838', '#2E265A', '#43397E', '#5A50A0', '#766EBE', '#9A94D8', '#C0BAEE'),
+                                  mats=[(CS.WHITE, hx('#B8A890', '#DCCCB0', '#F4E6CC', '#FFF6E4')),
+                                        (CS.NAVY, hx('#0C0A18', '#16122A', '#211B3C'))])
+COLLAR = hx('#F05A48', '#C83A32', '#8E2626')
+GOLD = hx('#FFE48A', '#F0B040', '#B87A24')
+MANE = hx('#1C1630', '#28203F', '#342A50')
+
+
+def _hound_deco(im, a, row, i, eyes, s):
+    bb = im.getbbox()
+    if not bb:
+        return
+    if eyes:
+        if s:
+            ember_eye(im, eyes, s)
+        else:
+            mid = sum(q[0] for q in eyes) / len(eyes)
+            ember_eye(im, [q for q in eyes if q[0] < mid], -1)
+            ember_eye(im, [q for q in eyes if q[0] >= mid], 1)
+    if row in ('right', 'left') and eyes:
+        ex = sum(q[0] for q in eyes) / len(eyes)
+        ey = sum(q[1] for q in eyes) / len(eyes)
+        a0 = (ex - s * 9, ey + 3)
+        a1 = (ex - s * 6, ey + 13)
+        band(im, [a0, ((a0[0] + a1[0]) / 2 - s, (a0[1] + a1[1]) / 2), a1], 3, COLLAR)
+        blob(im, a1[0] + s * 1, a1[1] + 5, 2.2, GOLD)
+    elif row == 'down' and eyes:
+        xs = [q[0] for q in eyes]
+        ey = sum(q[1] for q in eyes) / len(eyes)
+        cx = (min(xs) + max(xs)) / 2
+        y = ey + 13
+        band(im, [(cx - 11, y - 2), (cx - 5, y + 1), (cx + 5, y + 1), (cx + 11, y - 2)], 3, COLLAR)
+        blob(im, cx, y + 6, 2.4, GOLD)
+    elif row == 'up':
+        cx = (bb[0] + bb[2]) / 2
+        y = bb[1] + 22
+        band(im, [(cx - 10, y), (cx, y + 2), (cx + 10, y)], 3, COLLAR)
+
+
+def gloomhound():
+    spec = {'idle': ('Fox_Idle', [0, 0, 1, 1, 2, 2, 3, 3]), 'run': ('Fox_Run', [0, 1, 2, 3, 4, 5]),
+            'howl': ('Fox_Idle', [0, 1, 2, 3, 3, 2]), 'attack': ('Fox_Run', [3, 4, 5, 0, 1, 2, 3, 4]), '_lunge': ('attack',)}
+    anims = [('idle', 8, 120), ('run', 6, 90), ('howl', 6, 110), ('attack', 8, 70)]
+    return _from_animal('Fox-gloomhound', spec, anims, _hound_deco, (112, 112, 56, 104))
+
+
+HAND['gloomhound'] = gloomhound
+
+
+def available(boss):
+    return boss in HAND and os.path.isdir(CS.VENDOR)
+
+
+def frames(boss):
+    return HAND[boss]()
+
+
+# ---- the Bramblebeast: the boar, grown huge, brambles wound round it and a ridge of thorns down its back
+CS.KINDS['Boar-bramblebeast'] = dict(gamma=1.0,
+                                     ramp=hx('#2A1A28', '#48293E', '#683E58', '#885672', '#A8708C', '#C690A8', '#E2B4C6'),
+                                     mats=[(CS.NAVY, hx('#14200E', '#22361A', '#345026', '#4A6E32', '#66903E')),
+                                           (CS.WHITE, hx('#B8A888', '#DCCFAE', '#F4EAD0', '#FFF8EA'))])
+THORN = hx('#2E4A1E', '#46702C', '#66963C')
+VINE = hx('#7EB04A', '#5A8C36', '#3E6626')
+
+
+def _boar_deco(im, a, row, i, eyes, s):
+    bb = im.getbbox()
+    if not bb:
+        return
+    if eyes:
+        if s:
+            ember_eye(im, eyes, s)
+        else:
+            mid = sum(q[0] for q in eyes) / len(eyes)
+            ember_eye(im, [q for q in eyes if q[0] < mid], -1)
+            ember_eye(im, [q for q in eyes if q[0] >= mid], 1)
+    w, h = bb[2] - bb[0], bb[3] - bb[1]
+    if row in ('right', 'left'):
+        for f in (0.32, 0.55):                                  # brambles wound round its body
+            x = bb[0] + w * (f if s > 0 else 1 - f)
+            band(im, [(x - 3, bb[1] + h * 0.15), (x + 1, bb[1] + h * 0.45), (x - 2, bb[1] + h * 0.75)], 2, VINE)
+            for k in (0.25, 0.5, 0.7):
+                q = (round(x - 3 + 4 * k), round(bb[1] + h * k))
+                if 0 <= q[0] + 2 < im.width and 0 <= q[1] < im.height:
+                    im.putpixel((q[0] + 2, q[1]), THORN[2] + (255,))
+    elif row in ('down', 'up'):
+        band(im, [(bb[0] + 2, bb[1] + h * 0.74), (bb[0] + w / 2, bb[1] + h * 0.8), (bb[2] - 3, bb[1] + h * 0.74)], 2, VINE)
+
+
+def bramblebeast():
+    spec = {'idle': ('Boar_Idle', [0, 1, 2, 3, 2, 1]), 'run': ('Boar_Run', [0, 1, 2, 3, 4, 0]),
+            'gore': ('Boar_Attack', [0, 0, 1, 1, 2, 3, 4, 4, 0])}
+    anims = [('idle', 6, 130), ('run', 6, 85), ('gore', 9, 80)]
+    return _from_animal('Boar-bramblebeast', spec, anims, _boar_deco, (112, 112, 56, 104))
+
+
+HAND['bramblebeast'] = bramblebeast
+
+
+
+# ---------------------------------------------------------------------------
+# giants from the CraftPix orcs (their body and head layers, no weapons)
+# ---------------------------------------------------------------------------
+def colour_eyes(pred, top_k=0.5, maxn=4):
+    """Eyes drawn in a colour of their own (the orcs' and vampires' red or yellow dots): small clusters of it in
+    the upper part of the figure, the highest two (one in a side view)."""
+    def find(f, s):
+        bb = f.getbbox()
+        if not bb:
+            return []
+        px = f.load()
+        W, H = f.size
+        top = bb[1] + (bb[3] - bb[1]) * top_k
+        ok = lambda x, y: 0 <= x < W and 0 <= y < H and px[x, y][3] == 255 and pred(*CS._hsv(px[x, y]))  # noqa: E731
+        seen, found = set(), []
+        for y in range(bb[1], int(top) + 1):
+            for x in range(bb[0], bb[2]):
+                if (x, y) in seen or not ok(x, y):
+                    continue
+                comp, todo = [], [(x, y)]
+                seen.add((x, y))
+                while todo:
+                    q = todo.pop()
+                    comp.append(q)
+                    for a in (-1, 0, 1):
+                        for b in (-1, 0, 1):
+                            r = (q[0] + a, q[1] + b)
+                            if r not in seen and ok(*r):
+                                seen.add(r)
+                                todo.append(r)
+                if len(comp) <= maxn:
+                    found.append((sum(q[1] for q in comp) / len(comp), comp))
+        found.sort(key=lambda e: e[0])
+        res = []
+        for _, comp in found[:1 if s else 2]:
+            res += comp
+        return res
+    return find
+
+
+RED_EYE = lambda h, s, v: (h < 0.05 or h > 0.95) and s > 0.55 and v > 0.6        # noqa: E731
+GREEN = lambda h, s, v: 0.15 < h < 0.45 and s > 0.25                              # noqa: E731
+TEAL = lambda h, s, v: 0.42 < h < 0.6 and s > 0.2                                  # noqa: E731
+WARM = lambda h, s, v: (h < 0.12 or h > 0.9) and s > 0.3                           # noqa: E731
+PALE = lambda h, s, v: s < 0.25 and v > 0.7                                        # noqa: E731
+
+
+def cap(im, cx, top, w, ramp, tip_side=1, snow=None):
+    """A drooping knitted nightcap over the top of a head: a dome w px wide, its tip hanging down one side,
+    knitted rows, a rolled brim."""
+    px = im.load()
+    W, H = im.size
+    cells = {}
+    for y in range(top - 2, top + 7):
+        for x in range(cx - w // 2 - 1, cx + w // 2 + 2):
+            u, v = (x - cx) / (w / 2 + 0.5), (y - (top + 6)) / 8.0
+            if u * u + v * v <= 1.0 and y <= top + 6:
+                cells[(x, y)] = 1 if y <= top + 1 else 2 if (y - top) % 2 else 1
+    for k in range(9):                                      # the tip, flopping over to one side
+        x = cx + tip_side * (w // 2 - 2 + k // 2 + (k > 5))
+        y = top - 1 + k
+        for d in range(max(1, 3 - k // 3)):
+            cells[(x + tip_side * d, y)] = 2
+    for x in range(cx - w // 2 - 1, cx + w // 2 + 2):     # the brim
+        for y in (top + 6, top + 7):
+            cells[(x, y)] = 0 if (x + y) % 2 else 1
+    edge = {(x + a, y + b) for (x, y) in cells for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(cells)
+    for q in edge:
+        if 0 <= q[0] < W and 0 <= q[1] < H and not (px[q][3] and _lum(px[q]) < 60):
+            px[q] = OUT + (255,)
+    for q, k in cells.items():
+        if 0 <= q[0] < W and 0 <= q[1] < H:
+            px[q] = ramp[k] + (255,)
+    if snow:
+        for x in range(cx - 4, cx + 3):
+            if 0 <= x < W and 0 <= top - 2 < H:
+                px[x, top - 2] = snow[0] + (255,)
+                px[x, top - 1] = snow[1] + (255,)
+
+
+def heap(im, cx, cy, w, h, ramp):
+    """A heap of snow: a white mound outlined, lit on top, lumpy along its lower edge."""
+    px = im.load()
+    W, H = im.size
+    cells = {}
+    for y in range(int(cy - h), int(cy + h) + 1):
+        for x in range(int(cx - w), int(cx + w) + 1):
+            u, v = (x - cx) / w, (y - cy) / h
+            if u * u + v * v <= 1 and (y < cy + h * 0.4 or (x // 2) % 2):
+                cells[(x, y)] = 0 if v < -0.3 else 1 if v < 0.3 else 2
+    edge = {(x + a, y + b) for (x, y) in cells for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(cells)
+    for q in edge:
+        if 0 <= q[0] < W and 0 <= q[1] < H:
+            px[q] = OUT + (255,)
+    for q, k in cells.items():
+        if 0 <= q[0] < W and 0 <= q[1] < H:
+            px[q] = ramp[k] + (255,)
+
+
+def _head_top(im):
+    """The top of the figure and the middle of its top rows (where a hat goes)."""
+    bb = im.getbbox()
+    px = im.load()
+    for y in range(bb[1], bb[3]):
+        xs = [x for x in range(bb[0], bb[2]) if px[x, y][3]]
+        if len(xs) >= 6:
+            return (min(xs) + max(xs)) // 2, y
+    return (bb[0] + bb[2]) // 2, bb[1]
+
+
+CS.KINDS['orc1-troll'] = dict(gamma=1.0,
+                              ramp=hx('#22183A', '#362A58', '#4C3E78', '#665A98', '#8478B6', '#A49AD0', '#C6BEE6'),
+                              mats=[(PALE, hx('#B8E0F4', '#E4F6FF', '#FFFFFF')), (WARM, hx('#3A2A3E', '#56405A', '#725874'))])
+WOOL = hx('#9CC4DA', '#7AA2BE', '#58809E')
+SNOW = hx('#FFFFFF', '#DCE8F6', '#AFC2DC')
+
+
+def _troll_deco(im, a, row, i, eyes, s):
+    bb = im.getbbox()
+    if not bb:
+        return
+    if eyes:
+        if s:
+            ember_eye(im, eyes, s)
+        else:
+            mid = sum(q[0] for q in eyes) / len(eyes)
+            ember_eye(im, [q for q in eyes if q[0] < mid], -1)
+            ember_eye(im, [q for q in eyes if q[0] >= mid], 1)
+    hx_, top = _head_top(im)
+    w = bb[2] - bb[0]
+    if row in ('down', 'up'):
+        heap(im, bb[0] + w * 0.24, top + 25, 6, 3, SNOW)
+        heap(im, bb[2] - w * 0.24, top + 25, 6, 3, SNOW)
+    else:
+        heap(im, hx_ - s * 5, top + 25, 6, 3, SNOW)
+    cap(im, hx_, top - 3, 16, WOOL, tip_side=-1 if s >= 0 else 1, snow=SNOW)
+    if a == 'throw' and i < 5:                                # the snowball, hefted
+        bb2 = im.getbbox()
+        x = bb2[2] - 6 if s >= 0 else bb2[0] + 6
+        blob(im, x, bb2[1] + 4 + i * 2, 5, SNOW)
+
+
+def avalanche_troll():
+    load = _parts_loader('orc/PNG/Orc1/Parts', 'orc1')
+    spec = {'idle': ('idle', [0, 1, 2, 3, 2, 1]), 'walk': ('walk', [0, 1, 2, 3, 4, 5, 0, 1]),
+            'throw': ('attack', [0, 1, 2, 3, 4, 5, 6, 7])}
+    anims = [('idle', 6, 160), ('walk', 8, 130), ('throw', 8, 90)]
+    return _from_animal('orc1-troll', spec, anims, _troll_deco, (128, 128, 64, 116), load=load,
+                        eyes_fn=colour_eyes(RED_EYE))
+
+
+HAND['avalanche-troll'] = avalanche_troll
+
+
+
+def cracks(im, pts_list, hot=((255, 236, 160), (255, 170, 60), (200, 80, 30))):
+    """Molten cracks across the drawing (only on it): a hot core line, its dark lip below."""
+    px = im.load()
+    W, H = im.size
+    for pts in pts_list:
+        for a, b in zip(pts, pts[1:]):
+            for j, (x, y) in enumerate(_line(a, b)):
+                if 0 <= x < W and 0 <= y < H and px[x, y][3]:
+                    px[x, y] = (hot[0] if j % 3 == 0 else hot[1]) + (255,)
+                    if y + 1 < H and px[x, y + 1][3] and _lum(px[x, y + 1]) > 40:
+                        px[x, y + 1] = hot[2] + (255,)
+
+
+def _eyes_any(im, eyes, s):
+    if not eyes:
+        return
+    if s:
+        ember_eye(im, eyes, s)
+    else:
+        mid = sum(q[0] for q in eyes) / len(eyes)
+        ember_eye(im, [q for q in eyes if q[0] < mid], -1)
+        ember_eye(im, [q for q in eyes if q[0] >= mid], 1)
+
+
+YELLOW_EYE = lambda h, s, v: 0.04 < h < 0.18 and s > 0.4 and v > 0.75       # noqa: E731
+DARKGREEN = lambda h, s, v: 0.15 < h < 0.5 and v < 0.35                     # noqa: E731
+BROWN = lambda h, s, v: 0.02 < h < 0.15 and s > 0.4 and v < 0.6             # noqa: E731
+CAPE = lambda h, s, v: (h < 0.04 or h > 0.92) and s > 0.45 and v < 0.75     # noqa: E731
+BLUE = lambda h, s, v: 0.52 < h < 0.7 and s > 0.3                           # noqa: E731
+
+
+# ---- the Cinder Golem: orc 3 turned to black basalt, molten cracks, its pauldrons boulders
+CS.KINDS['orc3-golem'] = dict(gamma=1.0, ramp=hx('#1A1620', '#2A2432', '#3E3646', '#544A5C', '#6E6474', '#8E8492', '#B0A8B2'),
+                              mats=[(BROWN, hx('#3A2E2A', '#5A4840', '#7E665A', '#A08878')),
+                                    (PALE, hx('#B8A898', '#D8C8B6', '#F0E4D2'))])
+
+
+def _golem_deco(im, a, row, i, eyes, s):
+    _eyes_any(im, eyes, s)
+    bb = im.getbbox()
+    if not bb:
+        return
+    cx, top = _head_top(im)
+    w, h = bb[2] - bb[0], bb[3] - bb[1]
+    y0 = top + h * 0.38
+    cracks(im, [[(cx - 3, y0), (cx + 1, y0 + 6), (cx - 2, y0 + 12), (cx + 2, y0 + 18)],
+                [(bb[0] + w * 0.22, y0 + 2), (bb[0] + w * 0.26, y0 + 8)],
+                [(bb[2] - w * 0.22, y0), (bb[2] - w * 0.26, y0 + 7)]])
+    if a == 'slam' and i in (4, 5, 6):                       # sparks off the ground
+        px = im.load()
+        r = (i - 3) * 6
+        for j in range(9):
+            ang = j / 8 * math.pi
+            x, y = int(cx + math.cos(ang) * r * 1.5), int(bb[3] - 2 - math.sin(ang) * r * 0.5)
+            if 0 <= x < im.width and 0 <= y < im.height:
+                px[x, y] = (255, 210, 120, 255) if j % 2 else (255, 140, 50, 255)
+
+
+def cinder_golem():
+    load = _parts_loader('orc/PNG/Orc3/Parts', 'orc3')
+    spec = {'idle': ('idle', [0, 1, 2, 3, 2, 1]), 'slam': ('attack', [0, 1, 2, 3, 4, 5, 6, 7])}
+    anims = [('idle', 6, 140), ('slam', 8, 90)]
+    return _from_animal('orc3-golem', spec, anims, _golem_deco, (128, 128, 64, 116), load=load, eyes_fn=colour_eyes(YELLOW_EYE))
+
+
+HAND['cinder-golem'] = cinder_golem
+
+
+# ---- the Thornwall Sentinel: orc 2 turned to wall stone, its crest a crown of thorns, vines wound round it
+CS.KINDS['orc2-thornwall'] = dict(gamma=1.0, ramp=hx('#2A2620', '#423C32', '#5C5446', '#7A705E', '#9A8E78', '#BAAE96', '#D8CEB6'),
+                                  mats=[(WARM, hx('#1E3412', '#30501E', '#46702C', '#62903A', '#86B04C')),
+                                        (BROWN, hx('#2E2418', '#4A3A26', '#6A5436'))])
+
+
+def _thornwall_deco(im, a, row, i, eyes, s):
+    _eyes_any(im, eyes, s)
+    bb = im.getbbox()
+    if not bb:
+        return
+    w, h = bb[2] - bb[0], bb[3] - bb[1]
+    px = im.load()
+    for y in range(bb[1] + int(h * 0.42), bb[3] - int(h * 0.2)):    # the mortar between wall stones
+        for x in range(bb[0], bb[2]):
+            c = px[x, y]
+            if c[3] and _lum(c) > 60 and ((y - bb[1]) % 6 == 0 or (x + ((y - bb[1]) // 6) * 5) % 10 == 0):
+                px[x, y] = tuple(max(0, v - 34) for v in c[:3]) + (255,)
+    band(im, [(bb[0] + 2, bb[1] + h * 0.5), (bb[0] + w / 2, bb[1] + h * 0.6), (bb[2] - 3, bb[1] + h * 0.48)], 2, VINE)
+    band(im, [(bb[0] + 4, bb[1] + h * 0.68), (bb[0] + w / 2, bb[1] + h * 0.62), (bb[2] - 4, bb[1] + h * 0.72)], 2, VINE)
+
+
+def thornwall():
+    load = _parts_loader('orc/PNG/Orc2/Parts', 'orc2')
+    spec = {'idle': ('idle', [0, 0, 1, 1, 2, 2, 3, 3]), 'attack': ('attack', [0, 1, 2, 3, 4, 5, 6, 7]),
+            'slam': ('run_attack', [0, 1, 2, 3, 4, 5, 6, 7])}
+    anims = [('idle', 8, 140), ('attack', 8, 80), ('slam', 8, 85)]
+    return _from_animal('orc2-thornwall', spec, anims, _thornwall_deco, (128, 128, 64, 116), load=load, eyes_fn=colour_eyes(YELLOW_EYE))
+
+
+HAND['thornwall'] = thornwall
+
+
+# ---- the Colossus of the Long Night: orc 3 as a giant of smoke, four times the size, an ember heart burning
+CS.KINDS['orc3-colossus'] = dict(gamma=1.0, ramp=hx('#120E1E', '#1E1832', '#2C2448', '#3E3462', '#54487E', '#6E62A0', '#8E84C0'),
+                                 mats=[(BROWN, hx('#1A1428', '#261E3A', '#32284C')), (PALE, hx('#4A3E6E', '#5E5288', '#7468A2'))])
+
+
+def _colossus_deco(im, a, row, i, eyes, s):
+    _eyes_any(im, eyes, s)
+    bb = im.getbbox()
+    if not bb or row == 'up':
+        return
+    cx, top = _head_top(im)
+    h = bb[3] - bb[1]
+    blob(im, cx + (6 * s if s else 0), top + h * 0.56, 5, ((255, 236, 160), (255, 170, 60), (220, 90, 30)), out=(40, 20, 30))
+
+
+def colossus():
+    load = _parts_loader('orc/PNG/Orc3/Parts', 'orc3')
+    spec = {'idle': ('idle', [0, 0, 1, 1, 2, 2, 3, 3]), 'attack': ('attack', [0, 1, 2, 3, 4, 5, 6, 7])}
+    anims = [('idle', 8, 150), ('attack', 8, 90)]
+    return _from_animal('orc3-colossus', spec, anims, _colossus_deco, (208, 208, 104, 200), load=load,
+                        eyes_fn=colour_eyes(YELLOW_EYE), scale=4)
+
+
+HAND['colossus'] = colossus
+
+
+# ---- the vampires, for the robed and caped shadows
+GLYPHS = [((255, 224, 138), ['.#.', '###', '.#.']), ((138, 224, 122), ['.#.', '##.', '.#.']), ((106, 224, 224), ['#.#', '.#.', '#.#']),
+          ((168, 216, 255), ['.#.', '#.#', '.#.']), ((255, 154, 74), ['.#.', '###', '###']), ((232, 240, 255), ['###', '#.#', '###'])]
+
+
+def glyph(im, x, y, k):
+    px = im.load()
+    col, rows = GLYPHS[k]
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            if ch == '#' and 0 <= x + c < im.width and 0 <= y + r < im.height:
+                px[x + c, y + r] = col + (255,)
+
+
+CS.KINDS['V2-echo'] = dict(gamma=1.0, ramp=hx('#141828', '#1E2640', '#2C3858', '#3E4E74', '#566A92', '#7488B0', '#98AACC'),
+                           mats=[(PALE, hx('#3A4462', '#4E5A7E', '#66749A')), (BLUE, hx('#1A2036', '#262E4C', '#343E62'))])
+
+
+def _echo_deco(im, a, row, i, eyes, s):
+    _eyes_any(im, eyes, s)
+    bb = im.getbbox()
+    if not bb or row == 'up':
+        return
+    cx, top = _head_top(im)
+    h = bb[3] - bb[1]
+    y = int(top + h * 0.42)
+    ks = range(6) if row == 'down' else range(3, 6)
+    for n, k in enumerate(ks):
+        ang = math.radians(-62 + k * 25)
+        if row == 'down':
+            glyph(im, int(cx - 2 + math.sin(ang) * 11), int(y + (1 - math.cos(ang)) * 9), k)
+        else:
+            glyph(im, int(cx + 2 * s + n * 4 * s - 4), int(y + n * 3), k)
+
+
+def echo():
+    load = _parts_loader('vampire/PNG/Vampires2/Parts', 'Vampires2')
+    spec = {'idle': ('Idle', [0, 0, 1, 1, 2, 2, 3, 3]), 'attack': ('Attack', [0, 2, 4, 5, 6, 7, 9, 11])}
+    anims = [('idle', 8, 140), ('attack', 8, 80)]
+    return _from_animal('V2-echo', spec, anims, _echo_deco, (128, 128, 64, 116), load=load, eyes_fn=colour_eyes(RED_EYE))
+
+
+HAND['echo'] = echo
+
+
+CS.KINDS['V1-codex'] = dict(gamma=1.0, ramp=hx('#16121E', '#241E30', '#342C44', '#4A405C', '#625878', '#807696', '#A298B6'),
+                            mats=[(PALE, hx('#B8A8D0', '#D4C8E8', '#EEE6FA')), (lambda h, s, v: 0.3 < h < 0.5 and s > 0.3, hx('#2A2238', '#3A3050', '#4C4068')),
+                                  (CAPE, hx('#2A2238', '#3A3050', '#4C4068'))])
+PAGE = hx('#FFF8EA', '#E4DAC4', '#B4AA92')
+COVER = hx('#7A6898', '#5A4A76', '#3E3258')
+
+
+def _page(im, x, y):
+    px = im.load()
+    for yy in range(y, y + 6):
+        for xx in range(x, x + 5):
+            if 0 <= xx < im.width and 0 <= yy < im.height:
+                edge = xx in (x, x + 4) or yy in (y, y + 5)
+                px[xx, yy] = (OUT if edge else PAGE[2] if (yy - y) % 2 == 0 and x < xx < x + 4 else PAGE[0]) + (255,)
+
+
+def _codex_deco(im, a, row, i, eyes, s):
+    if eyes:
+        px = im.load()
+        for q in eyes:
+            px[q] = (200, 150, 255, 255)
+    bb = im.getbbox()
+    if not bb:
+        return
+    cx, top = _head_top(im)
+    h = bb[3] - bb[1]
+    if row == 'down':                                              # the open book on its chest
+        y = int(top + h * 0.45)
+        px = im.load()
+        for side in (-1, 1):
+            for yy in range(y, y + 9):
+                for k in range(0, 8):
+                    x = cx + side * k
+                    if 0 <= x < im.width:
+                        if k == 7 or yy in (y, y + 8):
+                            px[x, yy] = COVER[1] + (255,)
+                        else:
+                            px[x, yy] = (PAGE[2] if (yy - y) % 2 == 0 else PAGE[0]) + (255,)
+            px[cx, y + 4] = (200, 150, 255, 255)
+        for yy in range(y, y + 9):
+            px[cx, yy] = COVER[2] + (255,)
+    t = (i % 8) / 8
+    for k in range(4):                                             # loose pages circling it
+        ang = (k / 4 + t * 0.25) * 2 * math.pi
+        x = int(cx + math.cos(ang) * (bb[2] - bb[0]) * 0.58)
+        y = int(top + h * 0.5 + math.sin(ang) * 6)
+        if math.sin(ang) > -0.2 or row == 'up':
+            _page(im, x - 2, y - 3)
+
+
+def codex():
+    load = _parts_loader('vampire/PNG/Vampires1/Parts', 'Vampires1')
+    spec = {'idle': ('Idle', [0, 0, 1, 1, 2, 2, 3, 3]), 'attack': ('Attack', [0, 2, 4, 5, 6, 7, 9, 11])}
+    anims = [('idle', 8, 120), ('attack', 8, 80)]
+    return _from_animal('V1-codex', spec, anims, _codex_deco, (128, 128, 64, 116), load=load, eyes_fn=colour_eyes(RED_EYE))
+
+
+HAND['codex'] = codex
+
+
+CS.KINDS['V3-thornmother'] = dict(gamma=1.0, ramp=hx('#1A1422', '#2A2036', '#3C304C', '#524466', '#6C5C84', '#8A7AA4', '#AC9EC4'),
+                                  mats=[(PALE, hx('#B8ACCC', '#D8CEE8', '#F2ECFA')),
+                                        (CAPE, hx('#1A2A12', '#2A4020', '#3E5A2C', '#56783A')),
+                                        (BLUE, hx('#2A2036', '#3C304C', '#524466'))])
+AMBER = (255, 184, 80)
+
+
+def _thornmother_deco(im, a, row, i, eyes, s):
+    _eyes_any(im, eyes, s)
+    bb = im.getbbox()
+    if not bb:
+        return
+    px = im.load()
+    cx, top = _head_top(im)
+    if a == 'weep' and eyes and 2 <= i <= 7:                         # tears of sap
+        for q in eyes[:2] if not s else eyes[:1]:
+            for k in range(2, 2 + min(i, 6)):
+                if q[1] + k < im.height and px[q[0], q[1] + k][3]:
+                    px[q[0], q[1] + k] = AMBER + (255,)
+    for k in range(5):                                             # amber sparks among the thorns
+        x = int(bb[0] + (k * 37 + i * 5) % max(1, bb[2] - bb[0]))
+        y = int(bb[1] + (k * 23 + i * 7) % max(1, bb[3] - bb[1]))
+        if px[x, y][3]:
+            px[x, y] = AMBER + (255,)
+
+
+def mother_oak_frames(n):
+    tree = Image.open(os.path.join(CS.VENDOR, 'trees', 'PNG', 'Assets_separately', 'Trees', 'Tree1.png')).convert('RGBA')
+    bb = tree.getbbox()
+    res = []
+    for i in range(n):
+        f = tree.copy()
+        px = f.load()
+        bark = [(x, y) for y in range(bb[1], bb[3]) for x in range(bb[0], bb[2])
+                if px[x, y][3] and 0.03 < CS._hsv(px[x, y])[0] < 0.12 and CS._hsv(px[x, y])[1] > 0.35]
+        cx = (min(q[0] for q in bark) + max(q[0] for q in bark)) // 2
+        ty = (min(q[1] for q in bark) + max(q[1] for q in bark)) // 2 - 3     # her face in the bark, at peace
+        for d in (-4, 4):
+            for x in range(cx + d - 1, cx + d + 2):
+                px[x, ty + (1 if x == cx + d else 0)] = OUT + (255,)
+        for x in range(cx - 2, cx + 3):
+            px[x, ty + 6 + (1 if abs(x - cx) < 2 else 0)] = OUT + (255,)
+        for k in range(5):                                         # gold sparks drifting up
+            q = ((i / n) + k / 5) % 1
+            x, y = int(bb[0] + 10 + (k * 29) % (bb[2] - bb[0] - 20)), int(bb[3] - 10 - q * (bb[3] - bb[1] - 10))
+            px[x, y] = (255, 224, 138, 255)
+        res.append(f)
+    return res
+
+
+def thornmother():
+    load = _parts_loader('vampire/PNG/Vampires3/Parts', 'Vampires3')
+    spec = {'idle': ('Idle', [0, 0, 1, 1, 2, 2, 3, 3]), 'lash': ('Attack', [0, 1, 2, 3, 4, 5, 6, 8, 10]),
+            'slam': ('Attack', [0, 2, 3, 4, 5, 6, 7, 9, 11]), 'weep': ('Idle', [0, 0, 1, 1, 2, 2, 3, 3, 0])}
+    anims = [('idle', 8, 130), ('lash', 9, 80), ('slam', 9, 85), ('weep', 9, 110)]
+    fr, canvas, _ = _from_animal('V3-thornmother', spec, anims, _thornmother_deco, (144, 144, 72, 134), load=load,
+                                 eyes_fn=colour_eyes(RED_EYE))
+    W, H, ox, oy = canvas
+    oak = mother_oak_frames(12)
+    bb = oak[0].getbbox()
+    fr['cleansed'] = {}
+    for d in DIR8:
+        out = []
+        for f in oak:
+            im = Image.new('RGBA', (W, H))
+            im.alpha_composite(f.crop(bb), (ox - (bb[2] - bb[0]) // 2, oy - (bb[3] - bb[1])))
+            out.append(im)
+        fr['cleansed'][d] = out
+    return fr, canvas, anims + [('cleansed', 12, 140)]
+
+
+HAND['thornmother'] = thornmother
+
+
+# ---------------------------------------------------------------------------
+# The four with no sprite to start from (no scorpion, drake, serpent or wagon in our packs): drawn small, at the
+# packs' own size, the way their artist draws (flat tones, a dark line round every part), then enlarged the same way.
+# ---------------------------------------------------------------------------
+from lib import draw2d as D
+
+
+def P(h, s, v):
+    """A small-sprite ramp: hue-shifted tones, the dark plum line round every part (inside lines too)."""
+    p = D.hpal(h, s, v)
+    p.out = p.inner = OUT
+    return p
+
+
+def solid1(pic, cells, pal, light=0.0):
+    """A part at small size: flat tones (base, a one-pixel shadow edge, a highlight), lined all round."""
+    m = set(cells)
+    c = {}
+    for (x, y) in m:
+        top = (x, y - 1) not in m
+        bot = (x, y + 1) not in m or (x + 1, y + 1) not in m and (x + 1, y) not in m
+        c[(x, y)] = 1 if top and not bot else 3 if bot and not top else 2
+    if light > 0.25:
+        c = {q: max(0, b - 1) for q, b in c.items()}
+    elif light < -0.25:
+        c = {q: min(4, b + 1) for q, b in c.items()}
+    pic.put(c, pal, drop=False)
+    return c
+
+
+def small(draw, canvas, anims, eyes_glow=True):
+    """Frames from a small drawing: draw(view, anim, t, i) -> Pic at half size; enlarged x2, line thinned."""
+    W, H, ox, oy = canvas
+    fr = {}
+    for a, n, ms in anims:
+        fr[a] = {}
+        cache = {}
+        for d in DIR8:
+            view, mir = {'right': ('right', False), 'down-right': ('right', False), 'down': ('down', False),
+                         'down-left': ('right', True), 'left': ('right', True), 'up-left': ('right', True),
+                         'up': ('up', False), 'up-right': ('right', False)}[d]
+            if (view, mir) not in cache:
+                fs = []
+                for i in range(n):
+                    pic = draw(view, a, i / n, i)
+                    im = pic.image(mirror=mir, ax=W // 4)
+                    fs.append(thin(epx(im)))
+                cache[(view, mir)] = fs
+            fr[a][d] = cache[(view, mir)]
+    return fr, canvas, anims
+
+
+EMB = [(255, 236, 170), (255, 150, 60)]
+
+
+def ember1(pic, pts):
+    for j, q in enumerate(pts):
+        pic.px[q] = (None, EMB[0] if j == 0 else EMB[1])
+
+
+# ---- the Sandshade Scorpion
+GLASS1, GLASS1F, STING1 = P(0.66, 0.38, 0.62), P(0.67, 0.42, 0.44), P(0.08, 0.75, 0.95)
+
+
+def scorpion1(view, anim, t, i):
+    W, H, cx, FY = 72, 52, 36, 48
+    pic = D.Pic(W, H)
+    walk = anim == 'walk'
+    u = [0, 0.3, 0.7, 1.0, 1.0, 0.6, 0.3, 0][i] if anim == 'attack' else 0.0
+    snap = 1 if anim == 'attack' and i in (1, 2, 5, 6) else 0
+    bob = -1 if walk and i % 2 else 0
+    sway = math.sin(D.TAU * t) * 1.5
+    def legs(pal, side_ph, xs, y0, front):
+        for j, x in enumerate(xs):
+            ph = j * 0.25 + side_ph
+            d = math.sin(D.TAU * (t + ph)) * 2 if walk else 0
+            lift = 1 if walk and math.cos(D.TAU * (t + ph)) > 0.3 else 0
+            solid1(pic, D.tube([(x, y0 + bob), (x + 3 + d * 0.5, y0 - 2 + bob), (x + 5 + d, FY - lift)], 1.1, 0.7), pal)
+    if view == 'right':
+        legs(GLASS1F, 0.5, [cx - 6, cx - 2, cx + 2, cx + 6], FY - 6, False)
+        for j in range(4):                                             # the abdomen, overlapping plates
+            solid1(pic, D.ell(cx - 9 + j * 4, FY - 7 + bob, 3.5, 3.5 + (j > 0)), GLASS1)
+        p0, p1, p2 = (cx - 11, FY - 8 + bob), (cx - 19, FY - 24 + bob), (cx - 4 + u * 13, FY - 25 + bob + u * 10)
+        seg = D.bez(p0, p1, p2, 8 + round(u * 5))
+        for j, (x, y) in enumerate(seg[1:]):
+            solid1(pic, D.ell(x, y, 2.6 - j * 0.15, 2.3 - j * 0.12), GLASS1)
+        tip = seg[-1]
+        solid1(pic, D.poly([(tip[0] - 1.5, tip[1] - 1), (tip[0] + 2, tip[1]), (tip[0] + 2 + u * 2, tip[1] + 5)]), STING1)
+        solid1(pic, D.ell(cx + 6, FY - 7 + bob, 4.5, 3.5), GLASS1)
+        legs(GLASS1, 0.0, [cx - 8, cx - 4, cx, cx + 4], FY - 4, True)
+        cl = (cx + 15 + u * 3, FY - 6 + bob)
+        solid1(pic, D.tube([(cx + 8, FY - 5 + bob), (cx + 12, FY - 8 + bob), cl], 1.4, 1.2), GLASS1)
+        solid1(pic, D.ell(cl[0] + 1, cl[1], 2.8, 2), GLASS1)
+        solid1(pic, D.poly([(cl[0] + 2, cl[1] - 1), (cl[0] + 7, cl[1] - 3 - snap), (cl[0] + 5, cl[1])]), GLASS1)
+        solid1(pic, D.poly([(cl[0] + 2, cl[1] + 1), (cl[0] + 6, cl[1] + 2 + snap), (cl[0] + 4, cl[1] + 2)]), GLASS1)
+        ember1(pic, [(cx + 9, FY - 9 + bob), (cx + 8, FY - 9 + bob)])
+        return pic
+    toward = view == 'down'
+    for s in (-1, 1):                                                  # legs splayed to both sides
+        for j in range(4):
+            ph = j * 0.25 + (0.5 if s > 0 else 0)
+            d = math.sin(D.TAU * (t + ph)) * 1.5 if walk else 0
+            y0 = FY - 11 + j * 2 + bob
+            solid1(pic, D.tube([(cx + s * 4, y0), (cx + s * (10 + j), y0 - 3 + d * 0.5), (cx + s * (14 + j), FY - 3 + j - (1 if walk and d > 0 else 0))], 1.1, 0.7),
+                   GLASS1F if j % 2 else GLASS1)
+    segs = [(cx + sway * j * 0.25, (FY - 15 - j * 3.2 + u * j * 1.8) if toward else (FY - 8 - j * 3.2 + u * j)) for j in range(7)]
+    if toward:
+        for j, (x, y) in enumerate(segs):
+            solid1(pic, D.ell(x, y, 2.6 - j * 0.15, 2.2), GLASS1F if j < 2 else GLASS1)
+        tip = segs[-1]
+        solid1(pic, D.poly([(tip[0] - 1.5, tip[1]), (tip[0] + 1.5, tip[1]), (tip[0], tip[1] + 4 + u * 4)]), STING1)
+    solid1(pic, D.ell(cx, FY - 9 + bob, 6, 6), GLASS1)
+    for s in (-1, 1):
+        cl = (cx + s * (7 - u * 2), FY - 3 + bob + u * 2) if toward else (cx + s * 7, FY - 16 + bob)
+        solid1(pic, D.tube([(cx + s * 4, FY - 6 + bob), cl], 1.5, 1.4), GLASS1 if toward else GLASS1F)
+        solid1(pic, D.ell(cl[0], cl[1] + (1 if toward else -1), 2.6, 2.3), GLASS1 if toward else GLASS1F)
+        if toward:
+            solid1(pic, D.poly([(cl[0] - 1.5, cl[1] + 2), (cl[0] - s * snap, cl[1] + 6), (cl[0] + 0.5, cl[1] + 2)]), GLASS1)
+    if toward:
+        ember1(pic, [(cx - 2, FY - 6 + bob), (cx - 1, FY - 6 + bob)])
+        ember1(pic, [(cx + 2, FY - 6 + bob), (cx + 1, FY - 6 + bob)])
+    else:
+        for j, (x, y) in enumerate(segs):
+            solid1(pic, D.ell(x, y, 2.6 - j * 0.15, 2.2), GLASS1)
+        tip = segs[-1]
+        solid1(pic, D.poly([(tip[0] - 1.5, tip[1]), (tip[0] + 1.5, tip[1]), (tip[0], tip[1] - 4)]), STING1)
+    return pic
+
+
+def sandshade_scorpion():
+    return small(scorpion1, (144, 104, 72, 96), [('idle', 6, 140), ('walk', 8, 80), ('attack', 8, 75)])
+
+
+HAND['sandshade-scorpion'] = sandshade_scorpion
+
+
+# ---- the Magma Drake, coiled round its beacon
+DRAKE1, DRAKE1F, BELLY1 = P(0.02, 0.42, 0.55), P(0.02, 0.45, 0.4), P(0.09, 0.45, 0.92)
+WING1, STONE1, HORN1 = P(0.0, 0.65, 0.8), P(0.1, 0.12, 0.72), P(0.11, 0.18, 0.95)
+FIRE1 = [(255, 250, 200), (255, 214, 100), (255, 150, 50), (220, 80, 30)]
+
+
+def drake1(view, anim, t, i):
+    W, H, cx, FY = 72, 64, 36, 60
+    pic = D.Pic(W, H)
+    rear = [0, 0.4, 0.8, 1, 1, 1, 0.6, 0.2][i] if anim == 'breath' else 0.0
+    fire = anim == 'breath' and 2 <= i <= 6
+    bob = round(math.sin(D.TAU * t))
+    ring = lambda a0, a1: [(cx - 2 + math.cos(a) * 15, FY - 5 + math.sin(a) * 4) for a in [a0 + (a1 - a0) * k / 8 for k in range(9)]]
+    beacon = lambda: (solid1(pic, D.ell(cx - 2, FY - 14, 3, 11, p=3.5), STONE1), solid1(pic, D.ell(cx - 2, FY - 26, 5, 2, p=3), STONE1),
+                      pic.emit({(cx - 2 + d, FY - 28 - (j if abs(d) < 2 else 0)): FIRE1[(abs(d) + j) % 3] for d in range(-3, 4) for j in range(2)}))
+    solid1(pic, D.tube(ring(math.pi, 2 * math.pi), 3, 3), DRAKE1F)
+    if view != 'up':
+        beacon()
+    solid1(pic, D.tube(D.bez((cx - 17, FY - 5), (cx - 24, FY - 9), (cx - 22, FY - 15), 5), 2.5, 0.8), DRAKE1)
+    c = solid1(pic, D.tube(ring(0, math.pi), 3.5, 3.5), DRAKE1)
+    for q in c:
+        if q[1] >= FY - 2:
+            pic.paint([q], BELLY1, 2)
+    for x in (cx - 10, cx + 2):                                        # molten seams
+        pic.emit({(x, FY - 3): FIRE1[1], (x + 1, FY - 2): FIRE1[2]})
+    if view == 'up':
+        neck = D.bez((cx + 12, FY - 5), (cx + 14, FY - 18 - rear * 3), (cx + 8, FY - 27 - rear * 5 + bob), 8)
+    else:
+        neck = D.bez((cx + 12, FY - 5), (cx + 17, FY - 18 - rear * 3), (cx + 13 + rear * 3, FY - 27 - rear * 5 + bob), 8)
+    flap = round(math.sin(D.TAU * t * 2))
+    for s in ((-1, 1) if view != 'right' else (-1,)):                 # small bat wings off the neck
+        wx, wy = neck[3][0] + s * 3, neck[3][1]
+        solid1(pic, D.poly([(wx, wy - 1), (wx + s * 9, wy - 6 + flap), (wx + s * 7, wy + 1), (wx + s * 3, wy + 3)]), WING1)
+    nc = solid1(pic, D.tube(neck, 3.2, 2.6), DRAKE1)
+    if view != 'up':
+        for q in D.tube(neck[:-2], 1.4, 1.2):
+            if q in nc:
+                pic.paint([q], BELLY1, 2)
+    hx, hy = round(neck[-1][0]), round(neck[-1][1])
+    if view == 'right':
+        solid1(pic, D.tube(D.bez((hx - 2, hy - 3), (hx - 5, hy - 6), (hx - 8, hy - 6), 4), 1.2, 0.5), HORN1)
+        solid1(pic, D.ell(hx + 1, hy, 4, 3.5), DRAKE1)
+        solid1(pic, D.poly([(hx + 2, hy - 2), (hx + 9, hy), (hx + 9, hy + 2), (hx + 2, hy + 3)]), DRAKE1)
+        ember1(pic, [(hx + 2, hy - 1), (hx + 3, hy - 1)])
+        if fire:
+            from lib.draw2d import _h
+            pic.emit({(hx + 10 + n, hy + 1 + m): FIRE1[min(3, abs(m) + n // 5)] for n in range(14) for m in range(-(n // 3), n // 3 + 1)
+                      if _h(n, m, i) > 0.2 + n / 30})
+    else:
+        for s in (-1, 1):
+            solid1(pic, D.tube(D.bez((hx + s * 2, hy - 3), (hx + s * 5, hy - 6), (hx + s * 6, hy - 9), 4), 1.2, 0.5), HORN1)
+        solid1(pic, D.ell(hx, hy, 4.5, 4), DRAKE1)
+        if view == 'down':
+            solid1(pic, D.ell(hx, hy + 3, 3, 2.2), DRAKE1)
+            ember1(pic, [(hx - 2, hy - 1), (hx - 1, hy - 1)])
+            ember1(pic, [(hx + 2, hy - 1), (hx + 1, hy - 1)])
+            if fire:
+                from lib.draw2d import _h
+                pic.emit({(hx + m, hy + 6 + n): FIRE1[min(3, abs(m) + n // 5)] for n in range(12) for m in range(-(n // 3), n // 3 + 1)
+                          if _h(n, m, i) > 0.2 + n / 30})
+    if view == 'up':
+        beacon()
+    return pic
+
+
+def magma_drake():
+    return small(drake1, (144, 128, 72, 120), [('idle', 8, 130), ('breath', 8, 90)])
+
+
+HAND['magma-drake'] = magma_drake
+
+
+# ---- the Bog Wyrm, rising out of its black pool
+WYRM1, BELLY2, FIN1, POOL1 = P(0.42, 0.32, 0.55), P(0.18, 0.3, 0.85), P(0.5, 0.35, 0.75), P(0.45, 0.25, 0.3)
+
+
+def wyrm1(view, anim, t, i):
+    W, H, cx, FY = 72, 64, 36, 60
+    pic = D.Pic(W, H)
+    snap = [0, -0.5, -1, -0.6, 1, 1, 0.6, 0.2][i] if anim == 'snap' else 0.0
+    jaw = anim == 'snap' and i in (2, 3, 4, 5)
+    sway = math.sin(D.TAU * t)
+    pc = solid1(pic, D.ell(cx, FY - 4, 21, 5), POOL1)
+    r = ((t * 2) % 1) * 16 + 3
+    for k in range(20):                                                 # a ripple
+        a = k / 20 * D.TAU
+        q = (round(cx + math.cos(a) * r), round(FY - 4 + math.sin(a) * r * 0.22))
+        if q in pc and k % 3:
+            pic.paint([q], POOL1, 0)
+    for (x0, w, h) in ((-14, 6, 6), (14, 5, 5)):                         # humps of its coils
+        x = cx + x0
+        hump = {q for q in D.ell(x, FY - 5, w, h) if q[1] < FY - 4}
+        solid1(pic, hump, WYRM1)
+        solid1(pic, D.poly([(x - 2, FY - 4 - h), (x, FY - 9 - h), (x + 2, FY - 4 - h)]), FIN1)
+    if view == 'right':
+        pts = D.bez((cx - 1, FY - 4), (cx + 5 - snap * 2, FY - 24), (cx + 6 + snap * 7, FY - 31 + abs(snap) * 3 + sway), 9)
+    elif view == 'down':
+        pts = D.bez((cx - 3, FY - 4), (cx + 11 + sway, FY - 20), (cx + sway, FY - 33 + snap * 5), 9)
+    else:
+        pts = D.bez((cx + 3, FY - 4), (cx - 11 + sway, FY - 20), (cx + sway, FY - 33 - snap * 3), 9)
+    nc = solid1(pic, D.tube(pts, 4.5, 3.4), WYRM1)
+    for q in nc:
+        if (q[1] - FY) % 3 == 0 and nc[q] == 2:
+            pic.paint([q], WYRM1, 3)
+    if view != 'up':
+        for q in D.tube(pts[:-1], 1.8, 1.4):
+            if q in nc:
+                pic.paint([q], BELLY2, 2)
+    if view == 'right':
+        for a, b in zip(pts[2:-1:2], pts[3::2]):
+            solid1(pic, D.poly([(a[0] - 3, a[1]), (a[0] - 6, (a[1] + b[1]) / 2), (b[0] - 3, b[1])]), FIN1)
+    hx, hy = round(pts[-1][0]), round(pts[-1][1])
+    if view == 'right':
+        if jaw:
+            solid1(pic, D.poly([(hx + 2, hy + 1), (hx + 10, hy + 2), (hx + 9, hy + 6), (hx + 2, hy + 4)]), P(0.97, 0.6, 0.55))
+        solid1(pic, D.ell(hx + 1, hy, 5.5, 3.5), WYRM1)
+        solid1(pic, D.poly([(hx + 3, hy - 2), (hx + 10, hy - 1), (hx + 10, hy + 1), (hx + 3, hy + 2)]), WYRM1)
+        solid1(pic, D.poly([(hx - 3, hy - 2), (hx - 7, hy - 5), (hx - 4, hy + 1)]), FIN1)
+        ember1(pic, [(hx + 4, hy - 1), (hx + 5, hy - 1)])
+        if jaw:
+            pic.px[(hx + 8, hy + 2)] = (None, (244, 238, 220))
+    else:
+        for s in (-1, 1):
+            solid1(pic, D.poly([(hx + s * 5, hy - 1), (hx + s * 10, hy - 4), (hx + s * 6, hy + 2)]), FIN1)
+        solid1(pic, D.ell(hx, hy, 6.5, 4), WYRM1)
+        if view == 'down':
+            if jaw:
+                solid1(pic, D.ell(hx, hy + 2, 4, 2), P(0.97, 0.6, 0.55))
+            ember1(pic, [(hx - 3, hy - 1), (hx - 2, hy - 1)])
+            ember1(pic, [(hx + 3, hy - 1), (hx + 2, hy - 1)])
+    return pic
+
+
+def bog_wyrm():
+    return small(wyrm1, (144, 128, 72, 120), [('idle', 8, 130), ('snap', 8, 80)])
+
+
+HAND['bog-wyrm'] = bog_wyrm
+
+
+# ---- the Lost Caravan
+WOOD1, CANVAS1, PATCH1, HAND1, IRON1 = P(0.08, 0.5, 0.62), P(0.72, 0.12, 0.85), P(0.6, 0.55, 0.85), P(0.72, 0.35, 0.55), P(0.7, 0.08, 0.45)
+VOID1 = P(0.75, 0.4, 0.14)
+
+
+def wheel1(pic, x, y, r, roll, pal):
+    solid1(pic, {q for q in D.ell(x, y, r, r) if q not in D.ell(x, y, r - 1.6, r - 1.6)}, pal)
+    for k in range(2):
+        a = roll + k * math.pi / 2
+        for q in D.line((round(x - math.cos(a) * (r - 1)), round(y - math.sin(a) * (r - 1))), (round(x + math.cos(a) * (r - 1)), round(y + math.sin(a) * (r - 1)))):
+            pic.px[q] = (pal, 3)
+    solid1(pic, D.ell(x, y, 1.3, 1.3), IRON1)
+
+
+def caravan1(view, anim, t, i):
+    W, H, cx, FY = 80, 56, 40, 52
+    pic = D.Pic(W, H)
+    lurch = [0.3, 0.7, 1.0, 1.0, 0.6, 0.3, 0.1, 0][i] if anim == 'attack' else 0.0
+    roll = D.TAU * t if anim == 'walk' else 0.0
+    rk = round(math.sin(D.TAU * t * 2)) if anim == 'walk' else 0
+    dx = round(lurch * 4)
+    if view == 'right':
+        for wx in (-12, 11):
+            wheel1(pic, cx + wx + 2 + dx, FY - 6, 6, roll, WOOD1.darker(0.3))
+        solid1(pic, D.poly([(cx - 20 + dx, FY - 14 + rk), (cx + 18 + dx, FY - 14), (cx + 18 + dx, FY - 9), (cx - 20 + dx, FY - 9 + rk)]), WOOD1)
+        cov = {q for q in D.ell(cx - 1 + dx, FY - 14 + rk, 20, 14, p=2.4) if q[1] < FY - 13 + rk}
+        cc = solid1(pic, cov, CANVAS1)
+        for hx in (-10, 0, 10):
+            pic.paint([q for q in cc if q[0] == cx - 1 + hx + dx and cc[q] == 2], CANVAS1, 3)
+        for (px_, py) in ((-14, -20), (5, -24), (11, -17)):
+            solid1(pic, D.ell(cx + px_ + dx, FY + py + rk, 2, 1.6, p=4), PATCH1)
+        solid1(pic, D.ell(cx + 18 + dx, FY - 19 + rk, 2.5, 6.5), VOID1)
+        ember1(pic, [(cx + 19 + dx, FY - 21 + rk)])
+        for k in range(3):                                            # hands reaching out of the front
+            ph = D.TAU * t + k * 1.7
+            reach = 4 + 2 * math.sin(ph) + lurch * 6
+            base = (cx + 19 + dx, FY - 23 + k * 4 + rk)
+            tip = (base[0] + reach, base[1] + (k - 1) * 1.5)
+            solid1(pic, D.tube([base, tip], 1.1, 1.0), PATCH1 if k == 1 else HAND1)
+            solid1(pic, D.ell(tip[0] + 1, tip[1], 1.6, 1.4), HAND1)
+        solid1(pic, D.cap((cx + 15 + dx, FY - 10), (cx + 31 + dx, FY - 5 + rk), 1, 0.8), WOOD1)
+        for wx in (-12, 11):
+            wheel1(pic, cx + wx + dx, FY - 6, 6.5, roll, WOOD1)
+        return pic
+    for s in (-1, 1):
+        solid1(pic, D.ell(cx + s * 17, FY - 7, 1.6, 6, p=2.6), WOOD1.darker(0.3))
+    if view == 'up':
+        for s in (-1, 1):
+            solid1(pic, D.cap((cx + s * 6, FY - 14), (cx + s * 7, FY - 24), 0.9, 0.8), WOOD1.darker(0.3))
+    arch = {q for q in D.ell(cx, FY - 14 + rk, 16, 17, p=2.2) if q[1] < FY - 13}
+    ac = solid1(pic, arch, CANVAS1)
+    if view == 'down':
+        solid1(pic, {q for q in D.ell(cx, FY - 14 + rk, 11, 12, p=2.2) if q[1] < FY - 13}, VOID1)
+        ember1(pic, [(cx - 3, FY - 21 + rk), (cx - 2, FY - 21 + rk)])
+        ember1(pic, [(cx + 3, FY - 21 + rk), (cx + 2, FY - 21 + rk)])
+        solid1(pic, D.ell(cx + 10, FY - 27 + rk, 2, 1.6, p=4), PATCH1)
+    else:
+        for k in range(7):
+            a = math.pi + k / 6 * math.pi
+            pic.paint([q for q in D.line((cx, FY - 18 + rk), (round(cx + math.cos(a) * 14), round(FY - 18 + rk + math.sin(a) * 15))) if q in ac], CANVAS1, 3)
+        solid1(pic, D.ell(cx - 9, FY - 25 + rk, 2, 1.6, p=4), PATCH1)
+    solid1(pic, D.poly([(cx - 16, FY - 14), (cx + 16, FY - 14), (cx + 16, FY - 9), (cx - 16, FY - 9)]), WOOD1)
+    if view == 'down':
+        for k in range(3):
+            ph = D.TAU * t + k * 1.7
+            base = (cx + (k - 1) * 5, FY - 17 + rk)
+            tip = (base[0] + (k - 1) * 2, base[1] + 5 + math.sin(ph) + lurch * 6)
+            solid1(pic, D.tube([base, tip], 1.1, 1.0), PATCH1 if k == 1 else HAND1)
+            solid1(pic, D.ell(tip[0], tip[1] + 1, 1.5, 1.4), HAND1)
+        for s in (-1, 1):
+            solid1(pic, D.cap((cx + s * 6, FY - 10), (cx + s * 8, FY + 1), 0.9, 1), WOOD1)
+    for s in (-1, 1):
+        solid1(pic, D.ell(cx + s * 18, FY - 6, 1.8, 6.5, p=2.6), WOOD1)
+    return pic
+
+
+def caravan():
+    return small(caravan1, (160, 112, 80, 104), [('idle', 8, 120), ('walk', 8, 100), ('attack', 8, 80)])
+
+
+HAND['caravan'] = caravan
