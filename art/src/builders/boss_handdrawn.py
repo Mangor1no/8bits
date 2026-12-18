@@ -940,6 +940,8 @@ def small(draw, canvas, anims, eyes_glow=True):
             view, mir = {'right': ('right', False), 'down-right': ('right', False), 'down': ('down', False),
                          'down-left': ('right', True), 'left': ('right', True), 'up-left': ('right', True),
                          'up': ('up', False), 'up-right': ('right', False)}[d]
+            if getattr(draw, 'diagonals', False) and d in ('down-right', 'down-left', 'up-right', 'up-left'):
+                view = 'dr' if d.startswith('down') else 'ur'          # its own three-quarter views
             if (view, mir) not in cache:
                 fs = []
                 for i in range(n):
@@ -1282,6 +1284,55 @@ def coil_ring(pic, cx0, cy0, rx, ry, r, pal, a0, a1, wl=None, spines=True, belly
     return c
 
 
+def _wyrm_head34(pic, hx, hy, toward, o):
+    """The Wyrm's head turned three-quarters: toward us and to the right (toward) or away and to the right.
+    The near (right) side of everything is the bigger; the snout points the way it faces."""
+    horn = lambda bx, by, dx, dy: solid1(pic, D.tube(D.bez((bx, by), (bx + dx * 0.5, by + dy * 0.6), (bx + dx, by + dy), 5), 1.8, 0.5), HORN1)
+    if toward:
+        ribbed_fin(pic, [(hx - 6, hy - 3), (hx - 13, hy - 8), (hx - 12, hy), (hx - 6, hy + 2)], FIN1.darker(0.15), 1)        # the far frill, small
+        horn(hx - 4, hy - 6, -4, -9)
+        ribbed_fin(pic, [(hx + 6, hy - 4), (hx + 18, hy - 11), (hx + 18, hy - 1), (hx + 14, hy + 4), (hx + 7, hy + 3)], FIN1, 2)  # the near frill
+        horn(hx + 3, hy - 7, 6, -10)
+        for k in range(3):                                                  # cheek spikes, near side
+            solid1(pic, D.poly([(hx + 6 + k * 2, hy + 2 + k), (hx + 6 + k * 2, hy + 4 + k), (hx + 12 + k * 2, hy + 6 + k * 2)]), SPINE)
+        if o:
+            solid1(pic, D.ell(hx + 5, hy + 7, 6, 3.5), P(0.97, 0.6, 0.55))       # the open mouth
+            solid1(pic, D.ell(hx + 5, hy + 8, 2.5, 1.2), P(0.95, 0.45, 0.75))
+        skull = solid1(pic, D.ell(hx, hy - 1, 9, 7), WYRMB)
+        scales(pic, skull, WYRMB)
+        sn = solid1(pic, D.ell(hx + 5, hy + 3 - o, 7.5, 4.5), WYRMB)             # the snout, pointing down and right
+        for q in sn:
+            if (q[0], q[1] + 1) not in sn:
+                pic.paint([q], BELLY3, 2)                                    # its pale lip
+        for k in range(-1, 3):                                                # a crest ridge over the brow
+            solid1(pic, D.poly([(hx + k * 2 - 1, hy - 7 + k), (hx + k * 2 + 1, hy - 7 + k), (hx + k * 2 - 1, hy - 10 + k)]), SPINE) if k % 2 == 0 else None
+        pic.px[(hx + 8, hy + 1 - o)] = (WYRMB, 4)                            # nostrils
+        pic.px[(hx + 10, hy + 2 - o)] = (WYRMB, 4)
+        for k in range(3, 11, 2):                                             # teeth along the near jaw
+            pic.px[(hx + k, hy + 6 - o)] = (None, (244, 238, 220))
+        for k in range(5):                                                    # the brows, the far one shorter
+            pic.px[(hx - 5 + k, hy - 4 + (1 if k > 2 else 0))] = (WYRMB, 4)
+        for k in range(6):
+            pic.px[(hx + 1 + k, hy - 4 + (1 if k > 3 else 0))] = (WYRMB, 4)
+        ember1(pic, [(hx - 3, hy - 2), (hx - 2, hy - 2)])
+        ember1(pic, [(hx + 4, hy - 2), (hx + 3, hy - 2), (hx + 5, hy - 2)])
+        for k in range(5):                                                    # barbels
+            pic.px[(hx + 9 - k // 3, hy + 7 + k)] = (FIN1, 2)
+            pic.part[(hx + 9 - k // 3, hy + 7 + k)] = 10 ** 5
+    else:
+        sn = solid1(pic, D.ell(hx + 6, hy - 5, 6.5, 3.5), WYRMBD)              # the snout, pointing away up and right
+        pic.px[(hx + 11, hy - 6)] = (WYRMBD, 4)
+        ribbed_fin(pic, [(hx - 6, hy - 2), (hx - 15, hy - 6), (hx - 14, hy + 2), (hx - 7, hy + 3)], FIN1.darker(0.15), 1)
+        horn(hx - 3, hy - 5, -3, -10)
+        skull = solid1(pic, D.ell(hx, hy, 9, 7), WYRMB)
+        scales(pic, skull, WYRMB)
+        ribbed_fin(pic, [(hx + 6, hy - 1), (hx + 17, hy - 7), (hx + 17, hy + 2), (hx + 12, hy + 6), (hx + 6, hy + 5)], FIN1, 2)
+        horn(hx + 3, hy - 6, 5, -10)
+        for k in range(-5, 7, 3):                                             # spines down the back of its head
+            solid1(pic, D.poly([(hx - 2.5 + k * 0.2, hy + k + 1), (hx + 0.5 + k * 0.2, hy + k + 1), (hx - 1 + k * 0.2, hy + k - 2)]), SPINE)
+        ember1(pic, [(hx + 7, hy - 3)])                                       # the near eye, just showing at the edge
+
+
 def wyrm1(view, anim, t, i):
     W, H, cx, FY = 96, 82, 48, 78
     pic = D.Pic(W, H)
@@ -1325,19 +1376,23 @@ def wyrm1(view, anim, t, i):
         neck = D.bez((cx + ox_ + 8, FY - 17 - heave), (cx + ox_ - 6 - lean * 0.4, FY - 36), (cx + 12 + lean, FY - 48 + abs(snap) * 4 + sway), 12)
     elif view == 'down':
         neck = D.bez((cx + 4, FY - 17 - heave), (cx - 10 + sway, FY - 32), (cx + sway, FY - 50 + snap * 6), 12)
+    elif view == 'dr':
+        neck = D.bez((cx + 5, FY - 17 - heave), (cx - 8 + sway, FY - 32), (cx + 6 + sway + lean * 0.6, FY - 48 + snap * 5), 12)
+    elif view == 'ur':
+        neck = D.bez((cx - 3, FY - 17 - heave), (cx + 9 + sway, FY - 33), (cx + 5 + sway, FY - 51 - snap * 3), 12)
     else:
         neck = D.bez((cx - 4, FY - 17 - heave), (cx + 10 + sway, FY - 32), (cx + sway, FY - 50 - snap * 3), 12)
     coil_ring(pic, cx + ox_ + 1, FY - 19 - heave, 15, 5, 5.8, WYRMB, 0, math.pi, None, False, True)    # near half, high ring
-    if view != 'down':                                                # spines down the back of the neck
+    if view not in ('down',):                                         # spines down the back of the neck
         for k, a in enumerate(neck[1:-2]):
             if k % 2 == 0:
-                bx = a[0] - (5 if side else 0)
-                solid1(pic, D.poly([(bx - 1.6, a[1] + 1), (bx + 1.6, a[1] + 1), (bx - (3 if side else 0), a[1] - 4)]), SPINE)
+                bx = a[0] - (5 if side else 4 if view == 'dr' else 2 if view == 'ur' else 0)
+                solid1(pic, D.poly([(bx - 1.6, a[1] + 1), (bx + 1.6, a[1] + 1), (bx - (3 if side or view == 'dr' else 0), a[1] - 4)]), SPINE)
     nc = solid1(pic, D.tube(neck, 6, 4.6), WYRMB)
     scales(pic, nc, WYRMB)
-    if view != 'up':                                                  # the belly up the front of the neck
+    if view not in ('up', 'ur'):                                      # the belly up the front of the neck
         for k, (x, y) in enumerate(neck[:-1]):
-            off = 3 if side else 0
+            off = 3 if side else 2 if view == 'dr' else 0
             for d in range(-2, 3):
                 q = (round(x + off + (d if not side else 0)), round(y + (d if side else 0)))
                 if q in nc:
@@ -1387,6 +1442,8 @@ def wyrm1(view, anim, t, i):
             q = J((hx + 13 - k // 3, hy + 9 + k))
             pic.px[(round(q[0]), round(q[1]))] = (FIN1, 2)
             pic.part[(round(q[0]), round(q[1]))] = 10 ** 5
+    elif view in ('dr', 'ur'):
+        _wyrm_head34(pic, hx, hy, view == 'dr', o)
     else:
         for s_ in (-1, 1):
             ribbed_fin(pic, [(hx + s_ * 7, hy - 3), (hx + s_ * 18, hy - 10), (hx + s_ * 17, hy - 1), (hx + s_ * 13, hy + 4), (hx + s_ * 7, hy + 3)], FIN1, 3 + s_)
@@ -1439,6 +1496,9 @@ def wyrm1(view, anim, t, i):
         a = neck[3 + k * 4]
         pic.emit({(round(a[0]) + 6, round(a[1] + q * 8)): (150, 210, 170)})
     return pic
+
+
+wyrm1.diagonals = True
 
 
 def bog_wyrm():
