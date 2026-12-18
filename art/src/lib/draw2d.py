@@ -465,3 +465,55 @@ def ease(t):
 
 def S(t, k=1, ph=0.0):
     return math.sin(TAU * (t * k + ph))
+
+
+# ---------------------------------------------------------------------------
+# One silhouette, shaded as a whole (the CraftPix / LPC way: a creature is one shape with a lit upper-left
+# rim and a shadowed lower-right, not a pile of separately outlined balls)
+# ---------------------------------------------------------------------------
+RAYS = [(math.cos(a), math.sin(a)) for a in (math.radians(d) for d in (-150, -120, -90, -60, -180))]
+
+
+def _run(mask, x, y, dx, dy, cap_=24):
+    for n in range(1, cap_):
+        if (int(round(x + dx * n)), int(round(y + dy * n))) not in mask:
+            return n
+    return cap_
+
+
+def form(mask, light=0.0, rim=True, cap_=24):
+    """mask: a set of pixels. Returns {q: band 0..4}: each pixel lit by how near it lies to the upper-left
+    edge against the lower-right one (sampled along a fan of rays), so any outline shades like a drawn form.
+    light shifts the whole thing lighter (> 0) or darker."""
+    out = {}
+    for (x, y) in mask:
+        up = sum(_run(mask, x, y, dx, dy, cap_) for dx, dy in RAYS) / len(RAYS)
+        dn = sum(_run(mask, x, y, -dx, -dy, cap_) for dx, dy in RAYS) / len(RAYS)
+        v = (dn - up) / (dn + up)                       # +1 at the lit rim, -1 at the shadowed one
+        if rim and _run(mask, x, y, 0, -1, 3) == 1 and v > -0.3:
+            v += 0.45                                   # the top edge catches the light
+        v += light
+        out[(x, y)] = 0 if v > 0.55 else 1 if v > 0.05 else 2 if v > -0.45 else 3 if v > -0.8 else 4
+    return out
+
+
+def mask_of(*maps):
+    m = set()
+    for c in maps:
+        m |= set(c)
+    return m
+
+
+def jag(mask, side=(0, -1), every=3, depth=2, seed=0, only=None):
+    """Fur: little points pushed out of the silhouette on the edge facing `side` (every few px, 1..depth tall)."""
+    sx, sy = side
+    add = set()
+    edge = [q for q in mask if (q[0] + sx, q[1] + sy) not in mask and (only is None or only(q))]
+    for (x, y) in edge:
+        if _h(x // every, y // every, seed) > 0.45 and (x + y) % every == 0:
+            L = 1 + int(_h(x, y, seed + 1) * depth)
+            for n in range(1, L + 1):
+                add.add((x + sx * n - (n if sy else 0) * 0, y + sy * n - (n if sx else 0) * 0))
+                if n < L:
+                    add.add((x + sx * n + (1 if sy else 0), y + sy * n + (1 if sx else 0)))
+    return mask | add
