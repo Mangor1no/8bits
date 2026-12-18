@@ -108,7 +108,7 @@
    32,
    63
   ],
-  "top": 22,
+  "top": 20,
   "shadowW": 14,
   "dirs": [
    "east",
@@ -727,12 +727,12 @@
   "name": "Echo of the Last Night",
   "chapter": 16,
   "sheet": "enemies/echo.png",
-  "cell": 84,
+  "cell": 88,
   "anchor": [
-   42,
-   83
+   44,
+   87
   ],
-  "top": 26,
+  "top": 30,
   "shadowW": 22,
   "dirs": [
    "east",
@@ -1187,12 +1187,12 @@
   "name": "The Thornmother",
   "chapter": 2,
   "sheet": "enemies/thornmother.png",
-  "cell": 84,
+  "cell": 88,
   "anchor": [
-   42,
-   83
+   44,
+   87
   ],
-  "top": 28,
+  "top": 32,
   "shadowW": 26,
   "dirs": [
    "east",
