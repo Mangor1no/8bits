@@ -12,6 +12,7 @@ Each boss is a function frames() -> ({anim: {dir: [images]}}, (W, H, ox, oy)): e
 feet at (ox, oy). PEOPLE[boss] = (frames, [(anim, frames, ms)]); boss_assets packs them.
 """
 import math
+import os
 
 from PIL import Image
 
@@ -477,27 +478,116 @@ def _rock(facing):
 SIREN_ROCK = ramp('#06080C', '#0E1218', '#181E26', '#242C36', '#344050', '#4A586A')
 
 
+SIREN_SKIN = ramp('#162830', '#22404A', '#325A64', '#467880', '#62989C', '#88BCBA', '#B4DCD6')
+SIREN_HAIR = ramp('#081820', '#0E2A36', '#164050', '#20586A', '#2E7486', '#4894A0', '#70B8BC')
+SIREN_ROBE = ramp('#2C3468', '#3C4C88', '#4E64A4', '#647EBC', '#7E9AD0', '#9EB8E2', '#C4D6F2')
+SLATE = [(20, 26, 36), (32, 42, 56), (46, 60, 78), (64, 82, 104), (88, 108, 132), (118, 140, 162)]
+WEED = [(20, 52, 48), (30, 82, 70), (48, 116, 96), (76, 150, 120)]
+FOAM = [(236, 248, 252), (186, 222, 236), (130, 180, 206)]
+
+
+def _siren_rock():
+    """A boulder heap from the CraftPix rocks pack, wet slate now, its grass turned to weed."""
+    import colorsys
+    from builders import craftpix_shadows as CS
+    path = os.path.join(CS.VENDOR, 'rocks-and-stones', 'PNG', 'Objects_separately', 'Rock4_2.png')
+    im = Image.open(path).convert('RGBA')
+    px = im.load()
+    for y in range(im.height):                                  # its baked shadow off: the arena draws its own
+        for x in range(im.width):
+            if px[x, y][3] < 255:
+                px[x, y] = (0, 0, 0, 0)
+    im = im.crop(im.getbbox())
+    px = im.load()
+    cols = {px[x, y][:3] for y in range(im.height) for x in range(im.width) if px[x, y][3]}
+    green = lambda c: colorsys.rgb_to_hsv(*[v / 255 for v in c])[0] > 0.15 and colorsys.rgb_to_hsv(*[v / 255 for v in c])[1] > 0.3  # noqa: E731
+    lum = lambda c: 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]                                                                   # noqa: E731
+    for grp, ramp_ in (([c for c in cols if not green(c)], SLATE), ([c for c in cols if green(c)], WEED)):
+        if not grp:
+            continue
+        lo, hi = min(map(lum, grp)), max(map(lum, grp))
+        m = {c: ramp_[min(len(ramp_) - 1, int((lum(c) - lo) / max(1, hi - lo) * (len(ramp_) - 0.01)))] for c in grp}
+        for y in range(im.height):
+            for x in range(im.width):
+                if px[x, y][3] and px[x, y][:3] in m:
+                    px[x, y] = m[px[x, y][:3]] + (px[x, y][3],)
+    return im
+
+
+def _siren_dress(f):
+    """Her robe given what the cast's clothes have: folds, a sash of sea-gold, a pearl necklace, a pale trimmed hem."""
+    f = f.copy()
+    px = f.load()
+    robe = {tuple(c) for c in SIREN_ROBE}
+    cells = [(x, y) for y in range(f.height) for x in range(f.width) if px[x, y][3] and px[x, y][:3] in robe]
+    if not cells:
+        return f
+    y0, y1 = min(q[1] for q in cells), max(q[1] for q in cells)
+    h = y1 - y0
+    cs = set(cells)
+    for (x, y) in cells:
+        r = (y - y0) / max(1, h)
+        if y >= y1 - 1:
+            px[x, y] = (150, 210, 214, 255) if (x + y) % 2 else (110, 176, 186, 255)       # the trimmed hem
+        elif 0.36 < r < 0.42:
+            px[x, y] = (232, 196, 110, 255) if r < 0.39 else (188, 146, 70, 255)   # the sash
+        elif r > 0.6 and (x * 7 + (y // 4)) % 9 == 0 and (x, y - 1) in cs:
+            px[x, y] = tuple(max(0, v - 26) for v in px[x, y][:3]) + (255,)              # folds
+    top = [q for q in cells if q[1] <= y0 + 1]
+    if top:
+        xs = sorted(q[0] for q in top)
+        for k, x in enumerate(range(xs[0] + 1, xs[-1], 2)):                                # pearls at the neck
+            yy = y0 + 1 + (1 if abs(x - (xs[0] + xs[-1]) / 2) < 3 else 0)
+            if (x, yy) in cs:
+                px[x, yy] = (244, 240, 250, 255)
+    return f
+
+
+NOTE = [(0, 0), (1, 0), (2, 0), (2, 1), (2, 2), (2, 3), (0, 3), (1, 3), (0, 4), (1, 4)]
+
+
 def siren():
-    spec = dict(body='female', shade=SIREN, items=['body', 'heads_human_female', 'hair_xlong_wavy', 'torso_clothes_robe'])
+    spec = dict(body='female', shade=SIREN_ROBE, parts={'body': SIREN_SKIN, 'heads': SIREN_SKIN, 'hair': SIREN_HAIR},
+                items=['body', 'heads_human_female', 'hair_xlong_wavy', 'torso_clothes_robe'])
     fr, feet = figure(spec, _seqs({'sing': ('spellcast', None), 'attack': ('slash', None)}, walk=False))
-    lift = 8
+    rock = _siren_rock()
+    W, H = 192, 192
+    base = feet + 26
+    lift = rock.height - 12                                   # she stands on the top of the heap
     out = {}
     for a, by in fr.items():
         out[a] = {}
         for d, fs in by.items():
-            rk, fl = _rock(FACING[d])
-            rk = [type(s)(s.c, s.m, SIREN_ROCK, s.part, s.glow, s.bias, s.pat, s.kind) for s in rk]
-            rock = render(rk, FACING[d], (192, 192), (96, feet + 6), 2.0)
-            flag = render(fl, FACING[d], (192, 192), (96, feet + 6), 2.0)
             res = []
-            for f in fs:
-                im = Image.new('RGBA', f.size)
-                im.alpha_composite(rock)
-                im.alpha_composite(flag)
-                im.alpha_composite(f, (0, -lift))
+            for j, f in enumerate(fs):
+                im = Image.new('RGBA', (W, H))
+                px = im.load()
+                rx, ry = rock.width / 2 + 6, 6                 # the pool round the foot of the rock
+                for y in range(int(base - ry), int(base + ry) + 1):
+                    for x in range(int(96 - rx), int(96 + rx) + 1):
+                        u, v = (x - 96) / rx, (y - base) / ry
+                        rr = u * u + v * v
+                        if rr > 1 or not (0 <= x < W and 0 <= y < H) or (px[x, y][3] and y < base - 2):
+                            continue
+                        if rr > 0.86:
+                            px[x, y] = (24, 40, 52, 255)                       # its dark rim
+                        elif rr > 0.62 and (x + y + j * 2) % 5 < 2:
+                            px[x, y] = FOAM[(x + j) % 2] + (255,)              # foam lapping at the rock
+                        elif not px[x, y][3] or y >= base - 2:
+                            px[x, y] = ((52, 96, 120) if v < 0 else (40, 76, 98)) + (255,)
+                im.alpha_composite(rock, (96 - rock.width // 2, base - rock.height + 3))
+                im.alpha_composite(_siren_dress(f), (0, -lift + (base - feet - 6) + 3))
+                px = im.load()
+                if a == 'sing':                              # her song: notes drifting up
+                    for n in range(2):
+                        q = ((j / max(1, len(fs))) + n / 2) % 1
+                        nx, ny = int(96 + (18 if n else -22) + math.sin(q * 6) * 3), int(base - lift - 40 - q * 30)
+                        for (dx, dy) in NOTE:
+                            if 0 <= nx + dx < W and 0 <= ny + dy < H:
+                                px[nx + dx, ny + dy] = (150, 230, 240, 255)
                 res.append(im)
             out[a][d] = res
-    return out, (192, 192, 96, feet + 6)
+    return out, (W, H, 96, base)
 
 
 PEOPLE['siren'] = (siren, [('idle', 4, 400), ('sing', 7, 120), ('attack', 6, 80)])

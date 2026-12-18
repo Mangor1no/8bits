@@ -366,10 +366,10 @@
   "cell": 144,
   "anchor": [
    72,
-   137
+   139
   ],
-  "top": 62,
-  "shadowW": 36,
+  "top": 66,
+  "shadowW": 35,
   "dirs": [
    "east",
    "south-east",
@@ -403,13 +403,13 @@
   "name": "Sandshade Scorpion",
   "chapter": 13,
   "sheet": "enemies/sandshade-scorpion.png",
-  "cell": 104,
+  "cell": 100,
   "anchor": [
-   52,
-   95
+   50,
+   91
   ],
-  "top": 22,
-  "shadowW": 34,
+  "top": 20,
+  "shadowW": 32,
   "dirs": [
    "east",
    "south-east",
@@ -937,13 +937,13 @@
   "name": "Gloom Colossus",
   "chapter": 23,
   "sheet": "enemies/colossus.png",
-  "cell": 184,
+  "cell": 164,
   "anchor": [
-   92,
-   175
+   82,
+   155
   ],
-  "top": 32,
-  "shadowW": 47,
+  "top": 2,
+  "shadowW": 49,
   "dirs": [
    "east",
    "south-east",
@@ -1057,13 +1057,13 @@
   "name": "The Lost Caravan",
   "chapter": 7,
   "sheet": "enemies/caravan.png",
-  "cell": 156,
+  "cell": 172,
   "anchor": [
-   78,
-   149
+   86,
+   165
   ],
-  "top": 86,
-  "shadowW": 38,
+  "top": 100,
+  "shadowW": 40,
   "dirs": [
    "east",
    "south-east",
@@ -1102,13 +1102,13 @@
   "name": "The Siren of Grey Water",
   "chapter": 8,
   "sheet": "enemies/siren.png",
-  "cell": 72,
+  "cell": 104,
   "anchor": [
-   36,
-   63
+   52,
+   96
   ],
-  "top": 1,
-  "shadowW": 17,
+  "top": 19,
+  "shadowW": 25,
   "dirs": [
    "east",
    "south-east",
@@ -1147,13 +1147,13 @@
   "name": "Bog Wyrm",
   "chapter": 9,
   "sheet": "enemies/bog-wyrm.png",
-  "cell": 96,
+  "cell": 92,
   "anchor": [
-   48,
-   91
+   46,
+   89
   ],
   "top": 16,
-  "shadowW": 40,
+  "shadowW": 38,
   "dirs": [
    "east",
    "south-east",

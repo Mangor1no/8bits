@@ -862,6 +862,12 @@ def P(h, s, v):
 def solid1(pic, cells, pal, light=0.0):
     """A part at small size: flat tones (base, a one-pixel shadow edge, a highlight), lined all round."""
     m = set(cells)
+    if m:
+        xs, ys = [q[0] for q in m], [q[1] for q in m]
+        if min(max(xs) - min(xs), max(ys) - min(ys)) > 12:      # a big part: a shadow side as well
+            c = D.cel(m, shade=2, light=light)
+            pic.put(c, pal, drop=False, outline=False)
+            return c
     c = {}
     for (x, y) in m:
         top = (x, y - 1) not in m
@@ -871,8 +877,44 @@ def solid1(pic, cells, pal, light=0.0):
         c = {q: max(0, b - 1) for q, b in c.items()}
     elif light < -0.25:
         c = {q: min(4, b + 1) for q, b in c.items()}
-    pic.put(c, pal, drop=False)
+    pic.put(c, pal, drop=False, outline=False)
     return c
+
+
+def big2(pic, mirror=False, ax=None):
+    """A small drawing enlarged x2 the clean way: scale2x run on (part, colour) together, then a one-pixel dark line
+    wherever a part meets the air or a part behind it (so curves stay smooth and every part keeps its line)."""
+    W, H = pic.W, pic.H
+    ax = W // 2 if ax is None else ax
+    key = {}
+    for (x, y), (pal, b) in pic.px.items():
+        if pal is not None and b in ('o', 'i'):
+            continue
+        X = 2 * ax - 1 - x if mirror else x
+        if 0 <= X < W and 0 <= y < H:
+            col = tuple(b) if pal is None else tuple(pal.col(b))
+            key[(X, y)] = (pic.part.get((x, y), 0) if pal is not None else 10 ** 6, col)
+    g = lambda x, y: key.get((x, y))                                     # noqa: E731
+    big = {}
+    for (x, y), P_ in key.items():
+        A, B, C, Dd = g(x, y - 1), g(x + 1, y), g(x - 1, y), g(x, y + 1)
+        big[(2 * x, 2 * y)] = A if (C == A and C != Dd and A != B and A) else P_
+        big[(2 * x + 1, 2 * y)] = B if (A == B and A != C and B != Dd and B) else P_
+        big[(2 * x, 2 * y + 1)] = C if (Dd == C and Dd != B and C != A and C) else P_
+        big[(2 * x + 1, 2 * y + 1)] = Dd if (B == Dd and B != A and Dd != C and Dd) else P_
+    im = Image.new('RGBA', (2 * W, 2 * H))
+    px = im.load()
+    for (x, y), (pid, col) in big.items():
+        line = False
+        if pid < 10 ** 6:
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = big.get((x + a, y + b))
+                if n is None or (n[0] < pid and n[0] != pid):
+                    line = True
+                    break
+        if 0 <= x < 2 * W and 0 <= y < 2 * H:
+            px[x, y] = (OUT if line else col) + (255,)
+    return im
 
 
 def small(draw, canvas, anims, eyes_glow=True):
@@ -890,8 +932,7 @@ def small(draw, canvas, anims, eyes_glow=True):
                 fs = []
                 for i in range(n):
                     pic = draw(view, a, i / n, i)
-                    im = pic.image(mirror=mir, ax=W // 4)
-                    fs.append(thin(epx(im)))
+                    fs.append(big2(pic, mir, W // 4))
                 cache[(view, mir)] = fs
             fr[a][d] = cache[(view, mir)]
     return fr, canvas, anims
@@ -1127,78 +1168,279 @@ VOID1 = P(0.75, 0.4, 0.14)
 
 
 def wheel1(pic, x, y, r, roll, pal):
-    solid1(pic, {q for q in D.ell(x, y, r, r) if q not in D.ell(x, y, r - 1.6, r - 1.6)}, pal)
-    for k in range(2):
-        a = roll + k * math.pi / 2
-        for q in D.line((round(x - math.cos(a) * (r - 1)), round(y - math.sin(a) * (r - 1))), (round(x + math.cos(a) * (r - 1)), round(y + math.sin(a) * (r - 1)))):
-            pic.px[q] = (pal, 3)
-    solid1(pic, D.ell(x, y, 1.3, 1.3), IRON1)
+    """A cart wheel: an iron tyre, a wooden rim, six spokes turning, a hub."""
+    solid1(pic, D.ell(x, y, r, r), IRON1)
+    rim = {q for q in D.ell(x, y, r - 1, r - 1)}
+    inner = {q for q in D.ell(x, y, r - 2.6, r - 2.6)}
+    solid1(pic, rim, pal)
+    for q in inner:
+        pic.px[q] = (VOID1, 1)                                     # the gaps between the spokes
+    for k in range(3):
+        a = roll + k * math.pi / 3
+        for q in D.line((round(x - math.cos(a) * (r - 1.5)), round(y - math.sin(a) * (r - 1.5))),
+                        (round(x + math.cos(a) * (r - 1.5)), round(y + math.sin(a) * (r - 1.5)))):
+            if q in rim:
+                pic.px[q] = (pal, 1)
+    solid1(pic, D.ell(x, y, 1.4, 1.4), IRON1)
+
+
+def edge_wheel(pic, x, y, r, pal):
+    solid1(pic, D.ell(x, y, 2.2, r, p=2.6), IRON1)
+    solid1(pic, D.ell(x, y, 1.4, r - 1, p=2.6), pal)
+
+
+def hand1(pic, base, tip, pal):
+    """A grasping hand on a thin arm: a palm and three fingers."""
+    solid1(pic, D.tube([base, tip], 1.2, 1.1), pal)
+    dx, dy = tip[0] - base[0], tip[1] - base[1]
+    L = math.hypot(dx, dy) or 1
+    ux, uy = dx / L, dy / L
+    m = set(D.ell(tip[0], tip[1], 1.8, 1.6))
+    for k in (-1, 0, 1):
+        a = math.atan2(uy, ux) + k * 0.55
+        m |= set(D.line((round(tip[0]), round(tip[1])), (round(tip[0] + math.cos(a) * 3.2), round(tip[1] + math.sin(a) * 3.2))))
+    solid1(pic, m, HAND1)
+
+
+def planks(pic, cells, pal, every=4, horiz=False):
+    for (x, y), b in cells.items():
+        if (y if horiz else x) % every == 0:
+            pic.paint([(x, y)], pal, min(4, b + 1))
+        elif ((x * 7 + y * 3) % 11 == 0):
+            pic.paint([(x, y)], pal, min(4, b + 1))                  # grain
+
+
+def patch1(pic, x, y, w, h):
+    c = solid1(pic, D.poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)]), PATCH1)
+    for q in c:
+        if (q[0] - x) in (0, w - 1) and (q[1] - y) % 2 == 0 or (q[1] - y) in (0, h - 1) and (q[0] - x) % 2 == 0:
+            pic.px[q] = (PATCH1, 0)                                  # stitches
+
+
+def lantern(pic, x, y, t):
+    solid1(pic, D.poly([(x - 1.5, y), (x + 1.5, y), (x + 1.5, y + 3), (x - 1.5, y + 3)]), IRON1)
+    glow = (255, 200, 110) if int(t * 8) % 3 else (255, 170, 80)
+    pic.emit({(x, y + 1): glow, (x - 1, y + 1): (255, 150, 60), (x, y + 2): (255, 150, 60)})
+
+
+WOOD1, CANVAS1, PATCH1, HAND1, IRON1 = P(0.08, 0.5, 0.62), P(0.12, 0.14, 0.88), P(0.6, 0.55, 0.85), P(0.74, 0.3, 0.62), P(0.65, 0.12, 0.5)
+ROPE1 = P(0.1, 0.4, 0.75)
 
 
 def caravan1(view, anim, t, i):
-    W, H, cx, FY = 80, 56, 40, 52
+    W, H, cx, FY = 88, 60, 44, 56
     pic = D.Pic(W, H)
     lurch = [0.3, 0.7, 1.0, 1.0, 0.6, 0.3, 0.1, 0][i] if anim == 'attack' else 0.0
-    roll = D.TAU * t if anim == 'walk' else 0.0
+    roll = D.TAU * t / 3 if anim == 'walk' else 0.0
     rk = round(math.sin(D.TAU * t * 2)) if anim == 'walk' else 0
     dx = round(lurch * 4)
     if view == 'right':
-        for wx in (-12, 11):
-            wheel1(pic, cx + wx + 2 + dx, FY - 6, 6, roll, WOOD1.darker(0.3))
-        solid1(pic, D.poly([(cx - 20 + dx, FY - 14 + rk), (cx + 18 + dx, FY - 14), (cx + 18 + dx, FY - 9), (cx - 20 + dx, FY - 9 + rk)]), WOOD1)
-        cov = {q for q in D.ell(cx - 1 + dx, FY - 14 + rk, 20, 14, p=2.4) if q[1] < FY - 13 + rk}
+        for wx in (-13, 12):
+            wheel1(pic, cx + wx + 2 + dx, FY - 7, 7, roll + 0.4, WOOD1.darker(0.3))
+        crate = solid1(pic, D.poly([(cx - 28 + dx, FY - 23 + rk), (cx - 19 + dx, FY - 23 + rk), (cx - 19 + dx, FY - 13 + rk), (cx - 28 + dx, FY - 13 + rk)]), WOOD1)
+        planks(pic, crate, WOOD1, 3, True)
+        bed = solid1(pic, D.poly([(cx - 21 + dx, FY - 15 + rk), (cx + 19 + dx, FY - 15), (cx + 19 + dx, FY - 10), (cx - 21 + dx, FY - 10 + rk)]), WOOD1)
+        planks(pic, bed, WOOD1, 5)
+        cov = {q for q in D.ell(cx - 1 + dx, FY - 15 + rk, 21, 16, p=2.5) if q[1] < FY - 14 + rk}
+        cov |= {(x, FY - 14 + rk + (1 if (x // 2) % 2 else 0)) for x in range(cx - 21 + dx, cx + 20 + dx)}   # the torn hem
         cc = solid1(pic, cov, CANVAS1)
-        for hx in (-10, 0, 10):
-            pic.paint([q for q in cc if q[0] == cx - 1 + hx + dx and cc[q] == 2], CANVAS1, 3)
-        for (px_, py) in ((-14, -20), (5, -24), (11, -17)):
-            solid1(pic, D.ell(cx + px_ + dx, FY + py + rk, 2, 1.6, p=4), PATCH1)
-        solid1(pic, D.ell(cx + 18 + dx, FY - 19 + rk, 2.5, 6.5), VOID1)
-        ember1(pic, [(cx + 19 + dx, FY - 21 + rk)])
-        for k in range(3):                                            # hands reaching out of the front
+        for hx in (-12, -1, 10):                                     # hoops, and folds between them
+            pic.paint([q for q in cc if q[0] == cx + hx + dx], CANVAS1, 3)
+            pic.paint([q for q in cc if q[0] == cx + hx + 5 + dx and q[1] > FY - 26 + rk], CANVAS1, 3)
+        patch1(pic, cx - 16 + dx, FY - 24 + rk, 4, 3)
+        patch1(pic, cx + 3 + dx, FY - 28 + rk, 5, 3)
+        patch1(pic, cx + 12 + dx, FY - 21 + rk, 3, 4)
+        for rx in (-15, 6):                                          # rope ties down the canvas
+            solid1(pic, D.cap((cx + rx + dx, FY - 27 + rk), (cx + rx + 3 + dx, FY - 12 + rk), 0.6, 0.6), ROPE1)
+        solid1(pic, D.ell(cx + 19 + dx, FY - 20 + rk, 3, 7), VOID1)  # the opening, dark, full of eyes
+        for (ex, ey) in ((19, -24), (20, -19), (18, -16)):
+            pic.emit({(cx + ex + dx, FY + ey + rk): (255, 210, 120)})
+        for k in range(3):                                           # hands reaching out of it
             ph = D.TAU * t + k * 1.7
-            reach = 4 + 2 * math.sin(ph) + lurch * 6
-            base = (cx + 19 + dx, FY - 23 + k * 4 + rk)
-            tip = (base[0] + reach, base[1] + (k - 1) * 1.5)
-            solid1(pic, D.tube([base, tip], 1.1, 1.0), PATCH1 if k == 1 else HAND1)
-            solid1(pic, D.ell(tip[0] + 1, tip[1], 1.6, 1.4), HAND1)
-        solid1(pic, D.cap((cx + 15 + dx, FY - 10), (cx + 31 + dx, FY - 5 + rk), 1, 0.8), WOOD1)
-        for wx in (-12, 11):
-            wheel1(pic, cx + wx + dx, FY - 6, 6.5, roll, WOOD1)
+            reach = 5 + 2 * math.sin(ph) + lurch * 7
+            base = (cx + 21 + dx, FY - 24 + k * 4 + rk)
+            hand1(pic, base, (base[0] + reach, base[1] + (k - 1) * 1.5 + math.sin(ph)), PATCH1 if k == 1 else HAND1)
+        solid1(pic, D.cap((cx + 17 + dx, FY - 30 + rk), (cx + 23 + dx, FY - 31 + rk), 0.6, 0.6), IRON1)
+        lantern(pic, cx + 23 + dx, FY - 30 + rk, t)
+        for sd in (0, 1):                                            # the empty shafts and harness
+            solid1(pic, D.cap((cx + 16 + dx, FY - 11 + sd), (cx + 36 + dx, FY - 6 + sd * 2 + rk), 0.9, 0.8), WOOD1.darker(0.3 * (1 - sd)))
+        solid1(pic, {q for q in D.ell(cx + 35 + dx, FY - 6 + rk, 2.5, 3.5) if q not in D.ell(cx + 35 + dx, FY - 6 + rk, 1.2, 2.2)}, ROPE1)
+        for wx in (-13, 12):
+            wheel1(pic, cx + wx + dx, FY - 7, 7.5, roll, WOOD1)
         return pic
     for s in (-1, 1):
-        solid1(pic, D.ell(cx + s * 17, FY - 7, 1.6, 6, p=2.6), WOOD1.darker(0.3))
+        edge_wheel(pic, cx + s * 19, FY - 8, 7, WOOD1.darker(0.3))
     if view == 'up':
         for s in (-1, 1):
-            solid1(pic, D.cap((cx + s * 6, FY - 14), (cx + s * 7, FY - 24), 0.9, 0.8), WOOD1.darker(0.3))
-    arch = {q for q in D.ell(cx, FY - 14 + rk, 16, 17, p=2.2) if q[1] < FY - 13}
+            solid1(pic, D.cap((cx + s * 6, FY - 15), (cx + s * 7, FY - 26), 0.9, 0.8), WOOD1.darker(0.3))
+    arch = {q for q in D.ell(cx, FY - 15 + rk, 17, 18, p=2.2) if q[1] < FY - 14}
+    arch |= {(x, FY - 14 + rk + (1 if (x // 2) % 2 else 0)) for x in range(cx - 16, cx + 17)}
     ac = solid1(pic, arch, CANVAS1)
+    pic.paint([q for q in ac if abs(math.hypot((q[0] - cx) / 17, (q[1] - FY + 15 - rk) / 18) - 0.88) < 0.06], CANVAS1, 3)
     if view == 'down':
-        solid1(pic, {q for q in D.ell(cx, FY - 14 + rk, 11, 12, p=2.2) if q[1] < FY - 13}, VOID1)
-        ember1(pic, [(cx - 3, FY - 21 + rk), (cx - 2, FY - 21 + rk)])
-        ember1(pic, [(cx + 3, FY - 21 + rk), (cx + 2, FY - 21 + rk)])
-        solid1(pic, D.ell(cx + 10, FY - 27 + rk, 2, 1.6, p=4), PATCH1)
+        solid1(pic, {q for q in D.ell(cx, FY - 15 + rk, 11, 13, p=2.2) if q[1] < FY - 14}, VOID1)
+        for (ex, ey) in ((-4, -22), (3, -22), (-7, -17), (6, -18), (0, -26)):     # too many eyes in the dark
+            pic.emit({(cx + ex, FY + ey + rk): (255, 210, 120), (cx + ex + 1, FY + ey + rk): (255, 150, 60)})
+        patch1(pic, cx + 9, FY - 30 + rk, 4, 3)
+        patch1(pic, cx - 14, FY - 22 + rk, 3, 4)
+        solid1(pic, D.cap((cx, FY - 33 + rk), (cx, FY - 31 + rk), 0.6, 0.6), IRON1)
+        lantern(pic, cx, FY - 31 + rk, t)
     else:
-        for k in range(7):
-            a = math.pi + k / 6 * math.pi
-            pic.paint([q for q in D.line((cx, FY - 18 + rk), (round(cx + math.cos(a) * 14), round(FY - 18 + rk + math.sin(a) * 15))) if q in ac], CANVAS1, 3)
-        solid1(pic, D.ell(cx - 9, FY - 25 + rk, 2, 1.6, p=4), PATCH1)
-    solid1(pic, D.poly([(cx - 16, FY - 14), (cx + 16, FY - 14), (cx + 16, FY - 9), (cx - 16, FY - 9)]), WOOD1)
+        for k in range(9):                                           # puckered to a drawstring
+            a = math.pi + k / 8 * math.pi
+            pic.paint([q for q in D.line((cx, FY - 19 + rk), (round(cx + math.cos(a) * 15), round(FY - 19 + rk + math.sin(a) * 16))) if q in ac], CANVAS1, 3)
+        solid1(pic, D.ell(cx, FY - 19 + rk, 2, 2), ROPE1)
+        patch1(pic, cx - 11, FY - 27 + rk, 4, 3)
+        patch1(pic, cx + 7, FY - 23 + rk, 3, 3)
+        cr = solid1(pic, D.poly([(cx - 5, FY - 16), (cx + 5, FY - 16), (cx + 5, FY - 9), (cx - 5, FY - 9)]), WOOD1)
+        planks(pic, cr, WOOD1, 3, True)
+    bd = solid1(pic, D.poly([(cx - 17, FY - 15), (cx + 17, FY - 15), (cx + 17, FY - 9), (cx - 17, FY - 9)]), WOOD1)
+    planks(pic, bd, WOOD1, 3, True)
     if view == 'down':
-        for k in range(3):
+        for k in range(4):
             ph = D.TAU * t + k * 1.7
-            base = (cx + (k - 1) * 5, FY - 17 + rk)
-            tip = (base[0] + (k - 1) * 2, base[1] + 5 + math.sin(ph) + lurch * 6)
-            solid1(pic, D.tube([base, tip], 1.1, 1.0), PATCH1 if k == 1 else HAND1)
-            solid1(pic, D.ell(tip[0], tip[1] + 1, 1.5, 1.4), HAND1)
+            base = (cx + (k - 1.5) * 4, FY - 18 + rk)
+            hand1(pic, base, (base[0] + (k - 1.5) * 1.5, base[1] + 6 + math.sin(ph) + lurch * 6), PATCH1 if k == 1 else HAND1)
         for s in (-1, 1):
             solid1(pic, D.cap((cx + s * 6, FY - 10), (cx + s * 8, FY + 1), 0.9, 1), WOOD1)
+        solid1(pic, {q for q in D.ell(cx, FY + 1, 4, 2) if q not in D.ell(cx, FY + 1, 2.5, 0.8)}, ROPE1)
     for s in (-1, 1):
-        solid1(pic, D.ell(cx + s * 18, FY - 6, 1.8, 6.5, p=2.6), WOOD1)
+        edge_wheel(pic, cx + s * 20, FY - 7, 7.5, WOOD1)
     return pic
 
 
 def caravan():
-    return small(caravan1, (160, 112, 80, 104), [('idle', 8, 120), ('walk', 8, 100), ('attack', 8, 80)])
+    return small(caravan1, (176, 120, 88, 112), [('idle', 8, 120), ('walk', 8, 100), ('attack', 8, 80)])
 
 
 HAND['caravan'] = caravan
+
+
+# ---- the Colossus of the Long Night, drawn small with detail (the 4x orc was too smooth)
+SMOKE1, SMOKE1D, SMOKE1L = P(0.73, 0.38, 0.48), P(0.74, 0.42, 0.32), P(0.72, 0.3, 0.66)
+HORN2, IRON2, CLAW1 = P(0.08, 0.2, 0.85), P(0.65, 0.12, 0.5), P(0.1, 0.15, 0.9)
+EMBERS = [(255, 240, 180), (255, 190, 90), (255, 130, 50), (200, 70, 30)]
+
+
+def puffs(cells, r=2.2, every=3, seed=0):
+    """Smoke: round puffs along the edge of a shape."""
+    from lib.draw2d import _h
+    m = set(cells)
+    edge = [q for q in m if any((q[0] + a, q[1] + b) not in m for a, b in ((1, 0), (-1, 0), (0, -1)))]
+    add = set()
+    for (x, y) in edge:
+        if (x * 5 + y * 3) % every == 0 and _h(x, y, seed) > 0.4:
+            rr = r * (0.7 + 0.6 * _h(x, y, seed + 1))
+            add |= set(D.ell(x, y, rr, rr))
+    return m | add
+
+
+def curl(pic, cells, pal, x, y, r, a0, span=3.6):
+    """A smoke curl painted on a part: a lit arc with its shadow under it."""
+    for j in range(int(r * span * 1.5)):
+        a = a0 + j / (r * 1.5)
+        rr = r * (1 - 0.45 * j / (r * span * 1.5))
+        q = (round(x + math.cos(a) * rr), round(y + math.sin(a) * rr * 0.8))
+        if q in cells:
+            pic.paint([q], pal, 1)
+            q2 = (q[0], q[1] + 1)
+            if q2 in cells:
+                pic.paint([q2], pal, 3)
+
+
+def colossus1(view, anim, t, i):
+    W, H, cx, FY = 96, 90, 48, 86
+    pic = D.Pic(W, H)
+    bob = round(math.sin(D.TAU * t) * 1.2)
+    up = [0.3, 0.7, 1.0, 1.0, 0, 0, 0, 0][i] if anim == 'attack' else 0.0
+    sl = [0, 0, 0, 0, 1.0, 1.0, 0.6, 0.2][i] if anim == 'attack' else 0.0
+    by = FY + bob + (2 if sl > 0.5 else 0) - round(up * 2)
+    side = view == 'right'
+    # the pool of smoke it rises from
+    solid1(pic, puffs(D.ell(cx, FY - 3, 27, 5), 2.5, 3, 1), SMOKE1D)
+    # the column, widening into the pool
+    col = set(D.poly([(cx - 10, by - 30), (cx + 10, by - 30), (cx + 18, FY - 4), (cx - 18, FY - 4)]))
+    colc = solid1(pic, puffs(col, 2.6, 4, 2), SMOKE1)
+    for (x, y, r, a) in ((-8, -22, 4, 3.4), (6, -14, 5, 0.3), (-3, -10, 3, 1.8), (9, -26, 3, 2.6), (-12, -9, 3, 4.4)):
+        curl(pic, colc, SMOKE1, cx + x * (0.7 if side else 1), by + y, r, a + t * 1.5)
+    # arms: shoulder, a heavy forearm, a clawed fist with a broken shackle
+    def arm(s, pal):
+        shx = cx + s * 17 if not side else cx + (3 if s > 0 else -4)
+        sh = (shx, by - 46)
+        rest = (shx + (s * 4 if not side else 4), by - 22)
+        over = (shx - (s * 3 if not side else 2), by - 68)
+        ground = (cx + s * 12 if not side else cx + 20, FY - 6)
+        hand = rest
+        for tgt, w in ((over, up), (ground, sl)):
+            hand = (hand[0] + (tgt[0] - hand[0]) * w, hand[1] + (tgt[1] - hand[1]) * w)
+        el = ((sh[0] + hand[0]) / 2 + (s * 4 if not side else -3), (sh[1] + hand[1]) / 2)
+        solid1(pic, puffs(D.tube([sh, el, hand], 5, 6), 1.8, 4, 3 + s), pal)
+        sc = solid1(pic, D.poly([(hand[0] - 5, hand[1] - 3), (hand[0] + 5, hand[1] - 3), (hand[0] + 4, hand[1] + 1), (hand[0] - 4, hand[1] + 1)]), IRON2)
+        for q in sc:
+            if q[0] % 3 == 0:
+                pic.paint([q], IRON2, 3)                           # the shackle's rivets
+        solid1(pic, D.ell(hand[0], hand[1] + 4, 5.5, 4.5), pal)
+        for k in (-1, 0, 1):                                       # claws
+            solid1(pic, D.poly([(hand[0] + k * 3 - 1, hand[1] + 7), (hand[0] + k * 3 + 1, hand[1] + 7), (hand[0] + k * 3.4, hand[1] + 11)]), CLAW1)
+        for k in range(2):                                         # a broken chain hanging off it
+            pic.px[(round(hand[0] + s * 4), round(hand[1] + 2 + k * 2))] = (IRON2, 1 + k)
+    if side:
+        arm(-1, SMOKE1D)
+    # the chest: a broad mass, cracked open over the ember heart
+    chest = puffs(D.ell(cx + (2 if side else 0), by - 42, 13 if side else 19, 14), 2.6, 3, 4)
+    cc = solid1(pic, chest, SMOKE1)
+    for (x, y, r, a) in ((-12, -38, 3, 3.6), (11, -34, 3, 0.6)):
+        curl(pic, cc, SMOKE1, cx + x * (0.6 if side else 1), by + y, r, a + t * 1.5)
+    for (x0, y0, x1, y1) in ((-8, -48, -3, -44), (7, -50, 3, -45), (-4, -34, -1, -38), (5, -33, 2, -38)) if not side else ((4, -46, 8, -50), (4, -38, 8, -34)):
+        for q in D.line((cx + x0, by + y0), (cx + x1, by + y1)):
+            if q in cc:
+                pic.paint([q], SMOKE1, 4)                          # smoke-dark seams
+    if view != 'up':
+        hx = cx + (6 if side else 0)
+        rift = set(D.poly([(hx - 2, by - 48), (hx + 2, by - 46), (hx + 1, by - 41), (hx + 3, by - 36), (hx - 2, by - 37), (hx - 1, by - 43)]))
+        pic.emit({q: EMBERS[0] if abs(q[0] - hx) < 1 and abs(q[1] - by + 42) < 2 else EMBERS[1] if abs(q[1] - by + 42) < 4 else EMBERS[2] for q in rift})
+    # shoulders: great puffs of smoke
+    for s in ((-1, 1) if not side else (1,)):
+        solid1(pic, puffs(D.ell(cx + s * 17 if not side else cx + 3, by - 52, 8, 6), 2, 3, 6 + s), SMOKE1L)
+    # the head, low between the shoulders, horned
+    hx, hy = cx + (5 if side else 0), by - 60
+    for s in ((-1, 1) if not side else (-1,)):
+        hp = D.bez((hx + s * 5, hy - 3), (hx + s * 12, hy - 8), (hx + s * 11, hy - 16), 6) if not side else D.bez((hx - 3, hy - 4), (hx - 10, hy - 9), (hx - 13, hy - 4), 6)
+        hc = solid1(pic, D.tube(hp, 2.2, 0.6), HORN2)
+        for q in hc:
+            if (q[0] + q[1]) % 3 == 0:
+                pic.paint([q], HORN2, 3)                           # ridges
+    solid1(pic, puffs(D.ell(hx, hy, 8 if not side else 7, 7), 1.6, 3, 8), SMOKE1)
+    if view == 'down':
+        solid1(pic, D.ell(hx, hy + 1, 5, 4), SMOKE1D)
+        pic.emit({(hx - 3, hy): EMBERS[0], (hx - 2, hy): EMBERS[1], (hx + 3, hy): EMBERS[0], (hx + 2, hy): EMBERS[1],
+                  (hx - 1, hy + 3): EMBERS[2], (hx, hy + 3): EMBERS[1], (hx + 1, hy + 3): EMBERS[2]})
+    elif side:
+        solid1(pic, D.ell(hx + 4, hy + 1, 3, 3.5), SMOKE1D)
+        pic.emit({(hx + 5, hy): EMBERS[0], (hx + 6, hy): EMBERS[1], (hx + 5, hy + 3): EMBERS[2]})
+    if not side:
+        for s in (-1, 1):
+            arm(s, SMOKE1)
+    else:
+        arm(1, SMOKE1)
+    # embers rising off it
+    sp = {}
+    for k in range(6):
+        q = (t + k / 6) % 1
+        sp[(round(cx - 20 + (k * 13) % 40), round(FY - 8 - q * 60))] = EMBERS[1 if k % 2 else 2]
+    pic.emit(sp)
+    if anim == 'attack' and i >= 4:                                 # the slam's ring of smoke
+        r = [0, 0, 0, 0, 6, 11, 15, 18][i]
+        for k in range(24):
+            a = k / 24 * D.TAU
+            q = (round(cx + math.cos(a) * r * 1.6), round(FY - 3 + math.sin(a) * r * 0.35))
+            pic.px[q] = (SMOKE1L, 0)
+            pic.part[q] = 10 ** 5
+    return pic
+
+
+def colossus():
+    return small(colossus1, (192, 180, 96, 172), [('idle', 8, 150), ('attack', 8, 90)])
+
+
+HAND['colossus'] = colossus
