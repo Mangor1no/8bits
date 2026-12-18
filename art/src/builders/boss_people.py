@@ -28,14 +28,14 @@ OPP = {d: DIR8[(i + 4) % 8] for i, d in enumerate(DIR8)}
 # ---- ramps
 VOID = ramp('#050409', '#0B0814', '#141020', '#1E1830', '#2A2142', '#382C56')        # the shadow inside armour
 SENTINEL = ramp('#0A0A10', '#16161F', '#252632', '#383A4A', '#4E5266', '#6E7488')    # old dark steel
-KEEPER = ramp('#0C0A10', '#1A1622', '#2E2838', '#433A52', '#5A4E6C', '#7A6C90')      # cracked black plate
+KEEPER = ramp('#14121C', '#24202E', '#383246', '#4E4660', '#685E7E', '#8A7EA0', '#ACA2C2')        # cracked black plate
 KEEPER_FROST = ramp('#0C0A10', '#1A1622', '#2E2838', '#5A6E84', '#9CC0D4', '#C9E4F0')  # frost on gauntlets and boots
-CLOAK = ramp('#040306', '#08060C', '#100C16', '#1A1422', '#241C30')
+CLOAK = ramp('#0C0A12', '#16121E', '#221C2E', '#30283E', '#403652')
 MIRROR = ramp('#2A2418', '#4E4430', '#7A6C4C', '#A89A72', '#D4C69C', '#F6EDCE')       # a statue come alive
 BLACK_ICE = ramp('#04060C', '#0A1220', '#142236', '#22384E', '#3A5A74', '#7AA8C8')
 SIREN = ramp('#08101A', '#122030', '#1E3246', '#2E4A62', '#46688A', '#6A90B0')
-DESPAIR = ramp('#120E1A', '#221C30', '#342C48', '#4A4062', '#625882', '#80769E')
-HERALD = ramp('#050409', '#0C0912', '#16111E', '#221A2C', '#30263E', '#433654')
+DESPAIR = ramp('#1A1626', '#2C263E', '#403858', '#584E74', '#726894', '#9488B4')
+HERALD = ramp('#0E0A16', '#1A1426', '#2A2038', '#3C2E4E', '#524266', '#6C5A84')
 SHADE = cp.SHADE
 JOURNAL = [(0x4A, 0x2A, 0x12), (0x94, 0x60, 0x2C)]
 EMBER = cp.EMBER
@@ -61,11 +61,11 @@ def _rich(rp, n=8):
 
 
 # the materials of the shadow people: steel and cloth and skin each on its own ramp (not all one purple)
-SH_STEEL = ramp('#08080E', '#141420', '#222434', '#343850', '#4C526E', '#6E7694', '#98A0BC')
-SH_CLOTH = ramp('#060409', '#0E0A16', '#1A1426', '#28203A', '#3A2E52', '#52426E')
-SH_SKIN = ramp('#0E0A14', '#1E1828', '#30283E', '#463C58', '#5E5476', '#7E7498')
-SH_HAIR = ramp('#040306', '#0A080E', '#14101C', '#201A2C', '#2E263E')
-SH_GOLD = ramp('#1A1208', '#3A2A10', '#5E4618', '#866424', '#AE8834')
+SH_STEEL = ramp('#16182A', '#24283E', '#363C58', '#4C5474', '#666E92', '#8A92B2', '#B4BCD6')
+SH_CLOTH = ramp('#140F22', '#221A38', '#322850', '#45386A', '#5C4E88', '#7868A6', '#9C8EC4')
+SH_SKIN = ramp('#262036', '#3A324C', '#524864', '#6C6282', '#8A80A0', '#AAA2BE')
+SH_HAIR = ramp('#0E0A16', '#1A1426', '#282038', '#382E4C', '#4A3E62', '#605478')
+SH_GOLD = ramp('#3A2A10', '#5E4618', '#866424', '#AE8834', '#D4AE4E', '#F0D27A')
 DESPAIR_SKIN = ramp('#1A1622', '#2E2A3A', '#464058', '#625C78', '#827C98', '#A49EB8')
 SOLDIER_PARTS = {'hat_helmet': SH_STEEL, 'torso_armour': SH_STEEL, 'weapon': SH_STEEL, 'cape': SH_CLOTH, 'legs': SH_CLOTH,
                  'feet': SH_HAIR}

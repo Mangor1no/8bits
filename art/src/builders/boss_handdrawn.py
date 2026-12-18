@@ -571,8 +571,8 @@ BLUE = lambda h, s, v: 0.52 < h < 0.7 and s > 0.3                           # no
 
 
 # ---- the Cinder Golem: orc 3 turned to black basalt, molten cracks, its pauldrons boulders
-CS.KINDS['orc3-golem'] = dict(gamma=1.0, ramp=hx('#1A1620', '#2A2432', '#3E3646', '#544A5C', '#6E6474', '#8E8492', '#B0A8B2'),
-                              mats=[(BROWN, hx('#3A2E2A', '#5A4840', '#7E665A', '#A08878')),
+CS.KINDS['orc3-golem'] = dict(gamma=0.95, ramp=hx('#221C26', '#342C3A', '#4A4050', '#625668', '#7E7282', '#9E929E', '#C2B8BE'),
+                              mats=[(lambda h, s, v: 0.58 < h < 0.8 and s < 0.4 and v < 0.32, hx('#7A2A10', '#C84A1A', '#FF7A2A', '#FFB040', '#FFE08A')),(BROWN, hx('#3A2E2A', '#5A4840', '#7E665A', '#A08878')),
                                     (PALE, hx('#B8A898', '#D8C8B6', '#F0E4D2'))])
 
 
@@ -672,15 +672,27 @@ GLYPHS = [((255, 224, 138), ['.#.', '###', '.#.']), ((138, 224, 122), ['.#.', '#
 
 
 def glyph(im, x, y, k):
+    """One of the six symbols, carved and glowing: strokes two pixels wide, a pale core, a dark carved rim."""
     px = im.load()
     col, rows = GLYPHS[k]
+    core = tuple(min(255, v // 2 + 128) for v in col)
+    cells = {}
     for r, row in enumerate(rows):
         for c, ch in enumerate(row):
-            if ch == '#' and 0 <= x + c < im.width and 0 <= y + r < im.height:
-                px[x + c, y + r] = col + (255,)
+            if ch == '#':
+                for a in (0, 1):
+                    for b in (0, 1):
+                        cells[(x + c * 2 + a, y + r * 2 + b)] = core if a == b == 0 else col
+    for (qx, qy) in list(cells):
+        for q in ((qx + 1, qy), (qx - 1, qy), (qx, qy + 1), (qx, qy - 1)):
+            if q not in cells and 0 <= q[0] < im.width and 0 <= q[1] < im.height and px[q][3]:
+                px[q] = OUT + (255,)
+    for q, c in cells.items():
+        if 0 <= q[0] < im.width and 0 <= q[1] < im.height:
+            px[q] = c + (255,)
 
 
-CS.KINDS['V2-echo'] = dict(gamma=1.0, ramp=hx('#141828', '#1E2640', '#2C3858', '#3E4E74', '#566A92', '#7488B0', '#98AACC'),
+CS.KINDS['V2-echo'] = dict(gamma=0.9, ramp=hx('#1C2238', '#2A3454', '#3C4A72', '#526490', '#6E82AE', '#90A4CA', '#B8C8E4'),
                            mats=[(PALE, hx('#3A4462', '#4E5A7E', '#66749A')), (BLUE, hx('#1A2036', '#262E4C', '#343E62'))])
 
 
@@ -691,14 +703,14 @@ def _echo_deco(im, a, row, i, eyes, s):
         return
     cx, top = _head_top(im)
     h = bb[3] - bb[1]
-    y = int(top + h * 0.42)
+    y = int(top + h * 0.56)
     ks = range(6) if row == 'down' else range(3, 6)
     for n, k in enumerate(ks):
         ang = math.radians(-62 + k * 25)
         if row == 'down':
-            glyph(im, int(cx - 2 + math.sin(ang) * 11), int(y + (1 - math.cos(ang)) * 9), k)
+            glyph(im, int(cx - 3 + math.sin(ang) * 13), int(y + (1 - math.cos(ang)) * 8), k)
         else:
-            glyph(im, int(cx + 2 * s + n * 4 * s - 4), int(y + n * 3), k)
+            glyph(im, int(cx + 2 * s + n * 6 * s - 5), int(y + n * 4), k)
 
 
 def echo():
@@ -950,6 +962,28 @@ def ember1(pic, pts):
 GLASS1, GLASS1F, STING1 = P(0.66, 0.38, 0.62), P(0.67, 0.42, 0.44), P(0.08, 0.75, 0.95)
 
 
+def plate(pic, cells, pal, glint=True):
+    """A glass plate: a lit rim along its top, a dark seam along its bottom, a glint."""
+    m = set(cells)
+    for (x, y) in m:
+        if (x, y - 1) not in m and (x, y - 2) in m:
+            pic.paint([(x, y + 1)], pal, 1)
+    if glint and m:
+        top = min(m, key=lambda q: (q[1], q[0]))
+        g = (top[0] + 1, top[1] + 2)
+        if g in m:
+            pic.px[g] = (None, (236, 240, 255))
+
+
+def leg2(pic, pts, pal):
+    """A jointed leg: thin segments, each joint a darker knob."""
+    c = solid1(pic, D.tube(pts, 1.2, 0.7), pal)
+    for q in pts[1:-1]:
+        q = (round(q[0]), round(q[1]))
+        if q in c:
+            pic.paint([q], pal, 4)
+
+
 def scorpion1(view, anim, t, i):
     W, H, cx, FY = 72, 52, 36, 48
     pic = D.Pic(W, H)
@@ -963,25 +997,31 @@ def scorpion1(view, anim, t, i):
             ph = j * 0.25 + side_ph
             d = math.sin(D.TAU * (t + ph)) * 2 if walk else 0
             lift = 1 if walk and math.cos(D.TAU * (t + ph)) > 0.3 else 0
-            solid1(pic, D.tube([(x, y0 + bob), (x + 3 + d * 0.5, y0 - 2 + bob), (x + 5 + d, FY - lift)], 1.1, 0.7), pal)
+            leg2(pic, [(x, y0 + bob), (x + 3 + d * 0.5, y0 - 3 + bob), (x + 5 + d, FY - 2 - lift), (x + 6 + d, FY - lift)], pal)
     if view == 'right':
         legs(GLASS1F, 0.5, [cx - 6, cx - 2, cx + 2, cx + 6], FY - 6, False)
         for j in range(4):                                             # the abdomen, overlapping plates
-            solid1(pic, D.ell(cx - 9 + j * 4, FY - 7 + bob, 3.5, 3.5 + (j > 0)), GLASS1)
+            plate(pic, solid1(pic, D.ell(cx - 9 + j * 4, FY - 7 + bob, 3.5, 3.5 + (j > 0)), GLASS1), GLASS1, j % 2 == 0)
         p0, p1, p2 = (cx - 11, FY - 8 + bob), (cx - 19, FY - 24 + bob), (cx - 4 + u * 13, FY - 25 + bob + u * 10)
-        seg = D.bez(p0, p1, p2, 8 + round(u * 5))
+        seg = D.bez(p0, p1, p2, 10 + round(u * 6))
         for j, (x, y) in enumerate(seg[1:]):
-            solid1(pic, D.ell(x, y, 2.6 - j * 0.15, 2.3 - j * 0.12), GLASS1)
+            plate(pic, solid1(pic, D.ell(x, y, 3.2 - j * 0.12, 2.8 - j * 0.1), GLASS1), GLASS1, j % 3 == 0)
         tip = seg[-1]
-        solid1(pic, D.poly([(tip[0] - 1.5, tip[1] - 1), (tip[0] + 2, tip[1]), (tip[0] + 2 + u * 2, tip[1] + 5)]), STING1)
-        solid1(pic, D.ell(cx + 6, FY - 7 + bob, 4.5, 3.5), GLASS1)
+        solid1(pic, D.poly([(tip[0] - 2, tip[1] - 1), (tip[0] + 2, tip[1] - 1), (tip[0] + 3 + u * 2, tip[1] + 6)]), STING1)
+        pic.emit({(round(tip[0] + 2 + u * 2), round(tip[1] + 6)): (255, 220, 120)} if i % 3 == 0 else {})   # venom beading
+        plate(pic, solid1(pic, D.ell(cx + 6, FY - 7 + bob, 4.5, 3.5), GLASS1), GLASS1)
         legs(GLASS1, 0.0, [cx - 8, cx - 4, cx, cx + 4], FY - 4, True)
         cl = (cx + 15 + u * 3, FY - 6 + bob)
         solid1(pic, D.tube([(cx + 8, FY - 5 + bob), (cx + 12, FY - 8 + bob), cl], 1.4, 1.2), GLASS1)
         solid1(pic, D.ell(cl[0] + 1, cl[1], 2.8, 2), GLASS1)
-        solid1(pic, D.poly([(cl[0] + 2, cl[1] - 1), (cl[0] + 7, cl[1] - 3 - snap), (cl[0] + 5, cl[1])]), GLASS1)
+        up_ = solid1(pic, D.poly([(cl[0] + 2, cl[1] - 1), (cl[0] + 7, cl[1] - 3 - snap), (cl[0] + 5, cl[1])]), GLASS1)
         solid1(pic, D.poly([(cl[0] + 2, cl[1] + 1), (cl[0] + 6, cl[1] + 2 + snap), (cl[0] + 4, cl[1] + 2)]), GLASS1)
+        for k in range(3, 6):                                          # the claw's serrated edge
+            q = (round(cl[0] + k), round(cl[1] - 1 - (k - 2) * 0.4 - snap * 0.5))
+            if q in up_:
+                pic.paint([q], GLASS1, 4)
         ember1(pic, [(cx + 9, FY - 9 + bob), (cx + 8, FY - 9 + bob)])
+        pic.emit({(cx + 7, FY - 10 + bob): (255, 150, 60), (cx + 10, FY - 10 + bob): (255, 150, 60)})   # its smaller eyes
         return pic
     toward = view == 'down'
     for s in (-1, 1):                                                  # legs splayed to both sides
@@ -989,15 +1029,20 @@ def scorpion1(view, anim, t, i):
             ph = j * 0.25 + (0.5 if s > 0 else 0)
             d = math.sin(D.TAU * (t + ph)) * 1.5 if walk else 0
             y0 = FY - 11 + j * 2 + bob
-            solid1(pic, D.tube([(cx + s * 4, y0), (cx + s * (10 + j), y0 - 3 + d * 0.5), (cx + s * (14 + j), FY - 3 + j - (1 if walk and d > 0 else 0))], 1.1, 0.7),
-                   GLASS1F if j % 2 else GLASS1)
+            leg2(pic, [(cx + s * 4, y0), (cx + s * (10 + j), y0 - 4 + d * 0.5), (cx + s * (14 + j), FY - 4 + j), (cx + s * (15 + j), FY - 2 + j - (1 if walk and d > 0 else 0))],
+                 GLASS1F if j % 2 else GLASS1)
     segs = [(cx + sway * j * 0.25, (FY - 15 - j * 3.2 + u * j * 1.8) if toward else (FY - 8 - j * 3.2 + u * j)) for j in range(7)]
     if toward:
         for j, (x, y) in enumerate(segs):
-            solid1(pic, D.ell(x, y, 2.6 - j * 0.15, 2.2), GLASS1F if j < 2 else GLASS1)
+            plate(pic, solid1(pic, D.ell(x, y, 3.0 - j * 0.15, 2.6), GLASS1F if j < 2 else GLASS1), GLASS1, j % 3 == 1)
         tip = segs[-1]
         solid1(pic, D.poly([(tip[0] - 1.5, tip[1]), (tip[0] + 1.5, tip[1]), (tip[0], tip[1] + 4 + u * 4)]), STING1)
-    solid1(pic, D.ell(cx, FY - 9 + bob, 6, 6), GLASS1)
+    bc = solid1(pic, D.ell(cx, FY - 9 + bob, 6, 6), GLASS1)
+    plate(pic, bc, GLASS1)
+    for y in (FY - 12 + bob, FY - 8 + bob):                              # plate seams across its back
+        for x in range(cx - 5, cx + 6):
+            if (x, y) in bc:
+                pic.paint([(x, y)], GLASS1, 3)
     for s in (-1, 1):
         cl = (cx + s * (7 - u * 2), FY - 3 + bob + u * 2) if toward else (cx + s * 7, FY - 16 + bob)
         solid1(pic, D.tube([(cx + s * 4, FY - 6 + bob), cl], 1.5, 1.4), GLASS1 if toward else GLASS1F)
@@ -1009,7 +1054,7 @@ def scorpion1(view, anim, t, i):
         ember1(pic, [(cx + 2, FY - 6 + bob), (cx + 1, FY - 6 + bob)])
     else:
         for j, (x, y) in enumerate(segs):
-            solid1(pic, D.ell(x, y, 2.6 - j * 0.15, 2.2), GLASS1)
+            plate(pic, solid1(pic, D.ell(x, y, 3.0 - j * 0.15, 2.6), GLASS1), GLASS1, j % 3 == 1)
         tip = segs[-1]
         solid1(pic, D.poly([(tip[0] - 1.5, tip[1]), (tip[0] + 1.5, tip[1]), (tip[0], tip[1] - 4)]), STING1)
     return pic
@@ -1029,66 +1074,118 @@ FIRE1 = [(255, 250, 200), (255, 214, 100), (255, 150, 50), (220, 80, 30)]
 
 
 def drake1(view, anim, t, i):
-    W, H, cx, FY = 72, 64, 36, 60
+    W, H, cx, FY = 80, 70, 40, 66
     pic = D.Pic(W, H)
     rear = [0, 0.4, 0.8, 1, 1, 1, 0.6, 0.2][i] if anim == 'breath' else 0.0
     fire = anim == 'breath' and 2 <= i <= 6
     bob = round(math.sin(D.TAU * t))
-    ring = lambda a0, a1: [(cx - 2 + math.cos(a) * 15, FY - 5 + math.sin(a) * 4) for a in [a0 + (a1 - a0) * k / 8 for k in range(9)]]
-    beacon = lambda: (solid1(pic, D.ell(cx - 2, FY - 14, 3, 11, p=3.5), STONE1), solid1(pic, D.ell(cx - 2, FY - 26, 5, 2, p=3), STONE1),
-                      pic.emit({(cx - 2 + d, FY - 28 - (j if abs(d) < 2 else 0)): FIRE1[(abs(d) + j) % 3] for d in range(-3, 4) for j in range(2)}))
-    solid1(pic, D.tube(ring(math.pi, 2 * math.pi), 3, 3), DRAKE1F)
+    ring = lambda a0, a1: [(cx - 2 + math.cos(a) * 16, FY - 6 + math.sin(a) * 4.5) for a in [a0 + (a1 - a0) * k / 10 for k in range(11)]]
+
+    def beacon():
+        bc = solid1(pic, D.poly([(cx - 6, FY - 6), (cx + 2, FY - 6), (cx + 1, FY - 27), (cx - 5, FY - 27)]), STONE1)
+        for (x, y), b in bc.items():                                   # its brick courses
+            if (y - FY) % 4 == 0 or ((x + ((y - FY) // 4) * 2) % 5 == 0 and (y - FY) % 4):
+                pic.paint([(x, y)], STONE1, 3)
+        solid1(pic, D.poly([(cx - 9, FY - 31), (cx + 5, FY - 31), (cx + 3, FY - 27), (cx - 7, FY - 27)]), IRON1)   # the brazier
+        fl = {}
+        for k in range(-5, 5):
+            h = 3 + ((k * 7 + i * 3) % 4)
+            for j in range(h):
+                fl[(cx - 2 + k, FY - 32 - j)] = FIRE1[min(3, j * 2 // max(1, h - 1) + (1 if abs(k) > 3 else 0))]
+        pic.emit(fl)
+
+    back = solid1(pic, D.tube(ring(math.pi, 2 * math.pi), 3.4, 3.4), DRAKE1F)
+    scales(pic, back, DRAKE1F)
     if view != 'up':
         beacon()
-    solid1(pic, D.tube(D.bez((cx - 17, FY - 5), (cx - 24, FY - 9), (cx - 22, FY - 15), 5), 2.5, 0.8), DRAKE1)
-    c = solid1(pic, D.tube(ring(0, math.pi), 3.5, 3.5), DRAKE1)
+    tail = D.bez((cx - 18, FY - 6), (cx - 26, FY - 10), (cx - 24, FY - 17), 6)
+    solid1(pic, D.tube(tail, 2.6, 0.8), DRAKE1)
+    tp = tail[-1]
+    solid1(pic, D.poly([(tp[0] - 3, tp[1]), (tp[0], tp[1] - 4), (tp[0] + 3, tp[1]), (tp[0], tp[1] + 2)]), WING1)   # a spade tip
+    c = solid1(pic, D.tube(ring(0, math.pi), 4, 4), DRAKE1)
+    scales(pic, c, DRAKE1)
     for q in c:
-        if q[1] >= FY - 2:
-            pic.paint([q], BELLY1, 2)
-    for x in (cx - 10, cx + 2):                                        # molten seams
-        pic.emit({(x, FY - 3): FIRE1[1], (x + 1, FY - 2): FIRE1[2]})
+        if q[1] >= FY - 3:
+            pic.paint([q], BELLY1, 3 if q[0] % 3 == 0 else 2)            # belly plates
+    for k in range(1, 10):                                             # spines along the top of the coil
+        a = ring(0, math.pi)[k]
+        if a[1] < FY - 5 or True:
+            solid1(pic, D.poly([(a[0] - 1, a[1] - 3), (a[0] + 1, a[1] - 3), (a[0], a[1] - 6)]), HORN1) if k % 2 and a[1] < FY - 3 else None
+    for (x, y) in ((cx - 11, FY - 3), (cx - 3, FY - 2), (cx + 6, FY - 3)):     # molten seams between the plates
+        pic.emit({(x, y): FIRE1[1], (x + 1, y): FIRE1[2], (x, y - 1): FIRE1[2]})
     if view == 'up':
-        neck = D.bez((cx + 12, FY - 5), (cx + 14, FY - 18 - rear * 3), (cx + 8, FY - 27 - rear * 5 + bob), 8)
+        neck = D.bez((cx + 13, FY - 6), (cx + 15, FY - 20 - rear * 3), (cx + 9, FY - 30 - rear * 5 + bob), 9)
     else:
-        neck = D.bez((cx + 12, FY - 5), (cx + 17, FY - 18 - rear * 3), (cx + 13 + rear * 3, FY - 27 - rear * 5 + bob), 8)
+        neck = D.bez((cx + 13, FY - 6), (cx + 18, FY - 20 - rear * 3), (cx + 14 + rear * 3, FY - 30 - rear * 5 + bob), 9)
     flap = round(math.sin(D.TAU * t * 2))
-    for s in ((-1, 1) if view != 'right' else (-1,)):                 # small bat wings off the neck
-        wx, wy = neck[3][0] + s * 3, neck[3][1]
-        solid1(pic, D.poly([(wx, wy - 1), (wx + s * 9, wy - 6 + flap), (wx + s * 7, wy + 1), (wx + s * 3, wy + 3)]), WING1)
-    nc = solid1(pic, D.tube(neck, 3.2, 2.6), DRAKE1)
+    for s_ in ((-1, 1) if view != 'right' else (-1,)):                 # bat wings: bones and membrane, a claw at the wrist
+        wx, wy = neck[3][0] + s_ * 3, neck[3][1]
+        tip = (wx + s_ * 11, wy - 8 + flap)
+        wc = solid1(pic, D.poly([(wx, wy - 1), tip, (wx + s_ * 10, wy - 1 + flap), (wx + s_ * 7, wy + 3), (wx + s_ * 4, wy + 2), (wx + s_ * 2, wy + 4)]), WING1)
+        for f in ((wx + s_ * 10, wy - 1 + flap), (wx + s_ * 7, wy + 3)):
+            for q in D.line((round(wx), round(wy - 1)), (round(f[0]), round(f[1]))):
+                if q in wc:
+                    pic.paint([q], WING1, 4)
+        solid1(pic, D.cap((wx, wy - 1), tip, 0.9, 0.7), DRAKE1)
+        pic.px[(round(tip[0]), round(tip[1]) - 1)] = (HORN1, 1)
+    nc = solid1(pic, D.tube(neck, 3.6, 2.8), DRAKE1)
+    scales(pic, nc, DRAKE1)
     if view != 'up':
-        for q in D.tube(neck[:-2], 1.4, 1.2):
+        for q in D.tube(neck[:-2], 1.6, 1.3):
             if q in nc:
-                pic.paint([q], BELLY1, 2)
+                pic.paint([q], BELLY1, 3 if q[1] % 3 == 0 else 2)
+    for a in neck[1:-2:2]:                                              # spines down the back of the neck
+        if view == 'right':
+            solid1(pic, D.poly([(a[0] - 3, a[1] - 1), (a[0] - 3, a[1] + 2), (a[0] - 6, a[1])]), HORN1)
     hx, hy = round(neck[-1][0]), round(neck[-1][1])
     if view == 'right':
-        solid1(pic, D.tube(D.bez((hx - 2, hy - 3), (hx - 5, hy - 6), (hx - 8, hy - 6), 4), 1.2, 0.5), HORN1)
-        solid1(pic, D.ell(hx + 1, hy, 4, 3.5), DRAKE1)
-        solid1(pic, D.poly([(hx + 2, hy - 2), (hx + 9, hy), (hx + 9, hy + 2), (hx + 2, hy + 3)]), DRAKE1)
+        for k, hp in enumerate((D.bez((hx - 2, hy - 3), (hx - 6, hy - 7), (hx - 10, hy - 6), 5), D.bez((hx, hy - 3), (hx - 2, hy - 8), (hx - 5, hy - 10), 5))):
+            hc_ = solid1(pic, D.tube(hp, 1.3, 0.5), HORN1)
+            for q in hc_:
+                if (q[0] + q[1]) % 2 == 0:
+                    pic.paint([q], HORN1, 3)                            # ridged horns
+        solid1(pic, D.ell(hx + 1, hy, 4.5, 4), DRAKE1)
+        sn = solid1(pic, D.poly([(hx + 2, hy - 2), (hx + 10, hy), (hx + 10, hy + 3), (hx + 2, hy + 4)]), DRAKE1)
+        pic.px[(hx + 9, hy)] = (DRAKE1, 4)                                # a nostril
+        for k in range(3, 9, 2):
+            pic.px[(hx + k, hy + 3)] = (None, (244, 238, 220)) if k % 4 == 3 else (DRAKE1, 4)   # teeth along the jaw
+        pic.px[(hx + 2, hy - 2)] = (DRAKE1, 4)
+        pic.px[(hx + 3, hy - 3)] = (DRAKE1, 4)
         ember1(pic, [(hx + 2, hy - 1), (hx + 3, hy - 1)])
+        if not fire and i % 4 == 0:
+            pic.emit({(hx + 11, hy - 2): (170, 160, 160), (hx + 12, hy - 4): (130, 120, 120)})   # smoke from the nostrils
         if fire:
             from lib.draw2d import _h
-            pic.emit({(hx + 10 + n, hy + 1 + m): FIRE1[min(3, abs(m) + n // 5)] for n in range(14) for m in range(-(n // 3), n // 3 + 1)
-                      if _h(n, m, i) > 0.2 + n / 30})
+            pic.emit({(hx + 11 + n, hy + 1 + m): FIRE1[min(3, abs(m) + n // 5)] for n in range(16) for m in range(-(n // 3), n // 3 + 1)
+                      if _h(n, m, i) > 0.2 + n / 34})
     else:
-        for s in (-1, 1):
-            solid1(pic, D.tube(D.bez((hx + s * 2, hy - 3), (hx + s * 5, hy - 6), (hx + s * 6, hy - 9), 4), 1.2, 0.5), HORN1)
-        solid1(pic, D.ell(hx, hy, 4.5, 4), DRAKE1)
+        for s_ in (-1, 1):
+            hc_ = solid1(pic, D.tube(D.bez((hx + s_ * 2, hy - 3), (hx + s_ * 6, hy - 6), (hx + s_ * 7, hy - 10), 5), 1.3, 0.5), HORN1)
+            for q in hc_:
+                if (q[0] + q[1]) % 2 == 0:
+                    pic.paint([q], HORN1, 3)
+        hcc = solid1(pic, D.ell(hx, hy, 5, 4.2), DRAKE1)
+        scales(pic, hcc, DRAKE1)
         if view == 'down':
-            solid1(pic, D.ell(hx, hy + 3, 3, 2.2), DRAKE1)
+            solid1(pic, D.ell(hx, hy + 3, 3.4, 2.4), DRAKE1)
+            pic.px[(hx - 1, hy + 3)] = (DRAKE1, 4)
+            pic.px[(hx + 1, hy + 3)] = (DRAKE1, 4)
+            for s_ in (-1, 1):
+                pic.px[(hx + s_ * 2, hy - 3)] = (DRAKE1, 4)
+                pic.px[(hx + s_ * 3, hy - 2)] = (DRAKE1, 4)
             ember1(pic, [(hx - 2, hy - 1), (hx - 1, hy - 1)])
             ember1(pic, [(hx + 2, hy - 1), (hx + 1, hy - 1)])
             if fire:
                 from lib.draw2d import _h
-                pic.emit({(hx + m, hy + 6 + n): FIRE1[min(3, abs(m) + n // 5)] for n in range(12) for m in range(-(n // 3), n // 3 + 1)
-                          if _h(n, m, i) > 0.2 + n / 30})
+                pic.emit({(hx + m, hy + 6 + n): FIRE1[min(3, abs(m) + n // 5)] for n in range(13) for m in range(-(n // 3), n // 3 + 1)
+                          if _h(n, m, i) > 0.2 + n / 34})
     if view == 'up':
         beacon()
     return pic
 
 
 def magma_drake():
-    return small(drake1, (144, 128, 72, 120), [('idle', 8, 130), ('breath', 8, 90)])
+    return small(drake1, (160, 140, 80, 132), [('idle', 8, 130), ('breath', 8, 90)])
 
 
 HAND['magma-drake'] = magma_drake
@@ -1098,65 +1195,132 @@ HAND['magma-drake'] = magma_drake
 WYRM1, BELLY2, FIN1, POOL1 = P(0.42, 0.32, 0.55), P(0.18, 0.3, 0.85), P(0.5, 0.35, 0.75), P(0.45, 0.25, 0.3)
 
 
+def scales(pic, cells, pal, step=3, seed=0):
+    """Scales on a part: little dark crescents with a lit top, in staggered rows."""
+    for (x, y), b in cells.items():
+        r = y // step
+        xx = x + (r % 2) * (step // 2 + 1)
+        if b == 2 and xx % (step + 1) in (0, step) and y % step == step - 1:
+            pic.paint([(x, y)], pal, 3)
+        elif b == 2 and xx % (step + 1) == step // 2 + 1 and y % step == 0:
+            pic.paint([(x, y)], pal, 1)
+
+
+def ribbed_fin(pic, pts, pal, seed):
+    """A fin: a membrane between spines, its ribs drawn darker."""
+    c = solid1(pic, D.poly(pts), pal)
+    base, tip = pts[0], pts[len(pts) // 2]
+    for k in range(1, 3):
+        f = k / 3
+        a = (pts[0][0] + (pts[-1][0] - pts[0][0]) * f, pts[0][1] + (pts[-1][1] - pts[0][1]) * f)
+        for q in D.line((round(a[0]), round(a[1])), (round(tip[0] + (a[0] - base[0]) * 0.3), round(tip[1] + (a[1] - base[1]) * 0.3))):
+            if q in c:
+                pic.paint([q], pal, 3)
+    return c
+
+
+REED, PAD = P(0.2, 0.45, 0.6), P(0.28, 0.5, 0.62)
+
+
 def wyrm1(view, anim, t, i):
-    W, H, cx, FY = 72, 64, 36, 60
+    W, H, cx, FY = 80, 70, 40, 66
     pic = D.Pic(W, H)
     snap = [0, -0.5, -1, -0.6, 1, 1, 0.6, 0.2][i] if anim == 'snap' else 0.0
     jaw = anim == 'snap' and i in (2, 3, 4, 5)
     sway = math.sin(D.TAU * t)
-    pc = solid1(pic, D.ell(cx, FY - 4, 21, 5), POOL1)
-    r = ((t * 2) % 1) * 16 + 3
-    for k in range(20):                                                 # a ripple
-        a = k / 20 * D.TAU
+    # the pool: dark water, a lit rim, ripples, lily pads, reeds, bubbles
+    pc = solid1(pic, D.ell(cx, FY - 4, 24, 6), POOL1)
+    for q in pc:
+        if q[1] == min(y for (x_, y) in pc if x_ == q[0]):
+            pic.paint([q], POOL1, 0)
+    r = ((t * 2) % 1) * 18 + 3
+    for k in range(24):
+        a = k / 24 * D.TAU
         q = (round(cx + math.cos(a) * r), round(FY - 4 + math.sin(a) * r * 0.22))
         if q in pc and k % 3:
-            pic.paint([q], POOL1, 0)
-    for (x0, w, h) in ((-14, 6, 6), (14, 5, 5)):                         # humps of its coils
+            pic.paint([q], POOL1, 1)
+    for (px_, py) in ((-19, -2), (17, -3), (-8, 0)):
+        c = solid1(pic, {q for q in D.ell(cx + px_, FY + py - 4, 3, 1.4) if q != (cx + px_ + 2, FY + py - 4)}, PAD)
+    for (rx_, h) in ((-23, 10), (-21, 7), (22, 9), (24, 6)):          # reeds with cattails
+        for y in range(FY - 4 - h, FY - 3):
+            pic.px[(cx + rx_, y)] = (REED, 2 if y > FY - 4 - h + 2 else 4)
+            pic.part[(cx + rx_, y)] = 10 ** 5
+        solid1(pic, D.ell(cx + rx_, FY - 5 - h, 0.9, 1.6), P(0.06, 0.55, 0.45))
+    if i % 4 == 1:
+        pic.emit({(cx - 6 + (i * 3) % 12, FY - 6): (150, 200, 190)})
+    # humps of its coils, scaled, with ribbed fins
+    for (x0, w, h) in ((-15, 6, 6), (15, 5, 5)):
         x = cx + x0
-        hump = {q for q in D.ell(x, FY - 5, w, h) if q[1] < FY - 4}
-        solid1(pic, hump, WYRM1)
-        solid1(pic, D.poly([(x - 2, FY - 4 - h), (x, FY - 9 - h), (x + 2, FY - 4 - h)]), FIN1)
+        hc = solid1(pic, {q for q in D.ell(x, FY - 5, w, h) if q[1] < FY - 4}, WYRM1)
+        scales(pic, hc, WYRM1)
+        ribbed_fin(pic, [(x - 3, FY - 3 - h), (x - 1, FY - 11 - h), (x + 1, FY - 10 - h), (x + 3, FY - 4 - h)], FIN1, 0)
     if view == 'right':
-        pts = D.bez((cx - 1, FY - 4), (cx + 5 - snap * 2, FY - 24), (cx + 6 + snap * 7, FY - 31 + abs(snap) * 3 + sway), 9)
+        pts = D.bez((cx - 1, FY - 4), (cx + 5 - snap * 2, FY - 26), (cx + 6 + snap * 7, FY - 34 + abs(snap) * 3 + sway), 10)
     elif view == 'down':
-        pts = D.bez((cx - 3, FY - 4), (cx + 11 + sway, FY - 20), (cx + sway, FY - 33 + snap * 5), 9)
+        pts = D.bez((cx - 3, FY - 4), (cx + 12 + sway, FY - 22), (cx + sway, FY - 36 + snap * 5), 10)
     else:
-        pts = D.bez((cx + 3, FY - 4), (cx - 11 + sway, FY - 20), (cx + sway, FY - 33 - snap * 3), 9)
-    nc = solid1(pic, D.tube(pts, 4.5, 3.4), WYRM1)
-    for q in nc:
-        if (q[1] - FY) % 3 == 0 and nc[q] == 2:
-            pic.paint([q], WYRM1, 3)
-    if view != 'up':
-        for q in D.tube(pts[:-1], 1.8, 1.4):
-            if q in nc:
-                pic.paint([q], BELLY2, 2)
-    if view == 'right':
-        for a, b in zip(pts[2:-1:2], pts[3::2]):
-            solid1(pic, D.poly([(a[0] - 3, a[1]), (a[0] - 6, (a[1] + b[1]) / 2), (b[0] - 3, b[1])]), FIN1)
+        pts = D.bez((cx + 3, FY - 4), (cx - 12 + sway, FY - 22), (cx + sway, FY - 36 - snap * 3), 10)
+    if view == 'right':                                               # the dorsal fin down its back
+        for a, b in zip(pts[2:-2], pts[3:-1]):
+            ribbed_fin(pic, [(a[0] - 3, a[1] + 1), (a[0] - 7, (a[1] + b[1]) / 2 - 1), (b[0] - 3, b[1])], FIN1, 1)
+    nc = solid1(pic, D.tube(pts, 5, 3.6), WYRM1)
+    scales(pic, nc, WYRM1)
+    if view != 'up':                                                  # belly plates
+        belly = {q: b for q, b in D.tube(pts[:-1], 2.2, 1.6).items() if q in nc}
+        for q in belly:
+            pic.paint([q], BELLY2, 3 if q[1] % 3 == 0 else 1)
+    else:
+        for a in pts[1:-1]:
+            solid1(pic, D.poly([(a[0] - 1.5, a[1]), (a[0] + 1.5, a[1]), (a[0], a[1] - 3)]), FIN1)
     hx, hy = round(pts[-1][0]), round(pts[-1][1])
     if view == 'right':
         if jaw:
-            solid1(pic, D.poly([(hx + 2, hy + 1), (hx + 10, hy + 2), (hx + 9, hy + 6), (hx + 2, hy + 4)]), P(0.97, 0.6, 0.55))
-        solid1(pic, D.ell(hx + 1, hy, 5.5, 3.5), WYRM1)
-        solid1(pic, D.poly([(hx + 3, hy - 2), (hx + 10, hy - 1), (hx + 10, hy + 1), (hx + 3, hy + 2)]), WYRM1)
-        solid1(pic, D.poly([(hx - 3, hy - 2), (hx - 7, hy - 5), (hx - 4, hy + 1)]), FIN1)
+            solid1(pic, D.poly([(hx + 2, hy + 1), (hx + 11, hy + 2), (hx + 10, hy + 7), (hx + 2, hy + 4)]), P(0.97, 0.6, 0.55))
+        hc = solid1(pic, D.ell(hx + 1, hy, 6, 4), WYRM1)
+        solid1(pic, D.poly([(hx + 3, hy - 2), (hx + 11, hy - 1), (hx + 11, hy + 1), (hx + 3, hy + 2)]), WYRM1)
+        ribbed_fin(pic, [(hx - 3, hy - 2), (hx - 9, hy - 7), (hx - 7, hy - 2), (hx - 4, hy + 2)], FIN1, 2)   # a frill
+        for g in range(3):
+            pic.px[(hx - 2 + g * 2, hy + 1)] = (WYRM1, 4)            # gills
+        pic.px[(hx + 10, hy - 1)] = (WYRM1, 4)                        # a nostril
+        for k in range(3):                                            # barbels hanging from the jaw
+            pic.px[(hx + 7, hy + 2 + k)] = (FIN1, 2)
+            pic.part[(hx + 7, hy + 2 + k)] = 10 ** 5
+        pic.px[(hx + 4, hy - 3)] = (WYRM1, 4)
+        pic.px[(hx + 5, hy - 3)] = (WYRM1, 4)
         ember1(pic, [(hx + 4, hy - 1), (hx + 5, hy - 1)])
         if jaw:
-            pic.px[(hx + 8, hy + 2)] = (None, (244, 238, 220))
+            for k in (5, 8):
+                pic.px[(hx + k, hy + 2)] = (None, (244, 238, 220))
+                pic.px[(hx + k, hy + 6)] = (None, (244, 238, 220))
     else:
         for s in (-1, 1):
-            solid1(pic, D.poly([(hx + s * 5, hy - 1), (hx + s * 10, hy - 4), (hx + s * 6, hy + 2)]), FIN1)
-        solid1(pic, D.ell(hx, hy, 6.5, 4), WYRM1)
+            ribbed_fin(pic, [(hx + s * 5, hy - 2), (hx + s * 12, hy - 6), (hx + s * 11, hy - 1), (hx + s * 6, hy + 2)], FIN1, 3 + s)
+        hc = solid1(pic, D.ell(hx, hy, 7, 4.5), WYRM1)
+        scales(pic, hc, WYRM1)
         if view == 'down':
             if jaw:
-                solid1(pic, D.ell(hx, hy + 2, 4, 2), P(0.97, 0.6, 0.55))
+                solid1(pic, D.ell(hx, hy + 2, 4.5, 2.2), P(0.97, 0.6, 0.55))
+                for k in (-3, -1, 1, 3):
+                    pic.px[(hx + k, hy + 1)] = (None, (244, 238, 220))
+            pic.px[(hx - 1, hy + 2)] = (WYRM1, 4)
+            pic.px[(hx + 1, hy + 2)] = (WYRM1, 4)
+            for s in (-1, 1):
+                for k in range(3):
+                    pic.px[(hx + s * 3, hy + 3 + k)] = (FIN1, 2)
+                    pic.part[(hx + s * 3, hy + 3 + k)] = 10 ** 5
+                pic.px[(hx + s * 2, hy - 3)] = (WYRM1, 4)
+                pic.px[(hx + s * 3, hy - 3)] = (WYRM1, 4)
             ember1(pic, [(hx - 3, hy - 1), (hx - 2, hy - 1)])
             ember1(pic, [(hx + 3, hy - 1), (hx + 2, hy - 1)])
+    for k in range(3):                                                # slime dripping off the neck
+        q = (t * 2 + k / 3) % 1
+        a = pts[3 + k * 2]
+        pic.emit({(round(a[0]) + 4, round(a[1] + q * 8)): (150, 210, 170)})
     return pic
 
 
 def bog_wyrm():
-    return small(wyrm1, (144, 128, 72, 120), [('idle', 8, 130), ('snap', 8, 80)])
+    return small(wyrm1, (160, 140, 80, 132), [('idle', 8, 130), ('snap', 8, 80)])
 
 
 HAND['bog-wyrm'] = bog_wyrm

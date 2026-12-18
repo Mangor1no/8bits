@@ -363,13 +363,13 @@
   "name": "Magma Drake",
   "chapter": 15,
   "sheet": "enemies/magma-drake.png",
-  "cell": 144,
+  "cell": 160,
   "anchor": [
-   72,
-   139
+   80,
+   155
   ],
-  "top": 66,
-  "shadowW": 35,
+  "top": 74,
+  "shadowW": 38,
   "dirs": [
    "east",
    "south-east",
@@ -408,8 +408,8 @@
    50,
    91
   ],
-  "top": 20,
-  "shadowW": 32,
+  "top": 18,
+  "shadowW": 34,
   "dirs": [
    "east",
    "south-east",
@@ -1147,13 +1147,13 @@
   "name": "Bog Wyrm",
   "chapter": 9,
   "sheet": "enemies/bog-wyrm.png",
-  "cell": 92,
+  "cell": 100,
   "anchor": [
-   46,
-   89
+   50,
+   95
   ],
-  "top": 16,
-  "shadowW": 38,
+  "top": 12,
+  "shadowW": 44,
   "dirs": [
    "east",
    "south-east",
