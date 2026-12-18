@@ -1147,12 +1147,12 @@
   "name": "Bog Wyrm",
   "chapter": 9,
   "sheet": "enemies/bog-wyrm.png",
-  "cell": 100,
+  "cell": 108,
   "anchor": [
-   50,
-   95
+   54,
+   103
   ],
-  "top": 12,
+  "top": 14,
   "shadowW": 44,
   "dirs": [
    "east",
