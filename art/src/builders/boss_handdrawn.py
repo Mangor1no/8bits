@@ -640,30 +640,6 @@ def thornwall():
 HAND['thornwall'] = thornwall
 
 
-# ---- the Colossus of the Long Night: orc 3 as a giant of smoke, four times the size, an ember heart burning
-CS.KINDS['orc3-colossus'] = dict(gamma=1.0, ramp=hx('#120E1E', '#1E1832', '#2C2448', '#3E3462', '#54487E', '#6E62A0', '#8E84C0'),
-                                 mats=[(BROWN, hx('#1A1428', '#261E3A', '#32284C')), (PALE, hx('#4A3E6E', '#5E5288', '#7468A2'))])
-
-
-def _colossus_deco(im, a, row, i, eyes, s):
-    _eyes_any(im, eyes, s)
-    bb = im.getbbox()
-    if not bb or row == 'up':
-        return
-    cx, top = _head_top(im)
-    h = bb[3] - bb[1]
-    blob(im, cx + (6 * s if s else 0), top + h * 0.56, 5, ((255, 236, 160), (255, 170, 60), (220, 90, 30)), out=(40, 20, 30))
-
-
-def colossus():
-    load = _parts_loader('orc/PNG/Orc3/Parts', 'orc3')
-    spec = {'idle': ('idle', [0, 0, 1, 1, 2, 2, 3, 3]), 'attack': ('attack', [0, 1, 2, 3, 4, 5, 6, 7])}
-    anims = [('idle', 8, 150), ('attack', 8, 90)]
-    return _from_animal('orc3-colossus', spec, anims, _colossus_deco, (208, 208, 104, 200), load=load,
-                        eyes_fn=colour_eyes(YELLOW_EYE), scale=4)
-
-
-HAND['colossus'] = colossus
 
 
 # ---- the vampires, for the robed and caped shadows
@@ -1025,41 +1001,50 @@ def scorpion1(view, anim, t, i):
         ember1(pic, [(cx + 9, FY - 9 + bob), (cx + 8, FY - 9 + bob)])
         pic.emit({(cx + 7, FY - 10 + bob): (255, 150, 60), (cx + 10, FY - 10 + bob): (255, 150, 60)})   # its smaller eyes
         return pic
-    toward = view == 'down'
+    q34 = view if view in ('dr', 'ur') else None                     # turned three-quarters to the right
+    toward = view in ('down', 'dr')
+    L = 4 if q34 else 0                                                # its front swings to the right
+    nearside = -1 if q34 == 'dr' else 1
     for s in (-1, 1):                                                  # legs splayed to both sides
+        f = (1.15 if s == nearside else 0.75) if q34 else 1.0
         for j in range(4):
             ph = j * 0.25 + (0.5 if s > 0 else 0)
             d = math.sin(D.TAU * (t + ph)) * 1.5 if walk else 0
             y0 = FY - 11 + j * 2 + bob
-            leg2(pic, [(cx + s * 4, y0), (cx + s * (10 + j), y0 - 4 + d * 0.5), (cx + s * (14 + j), FY - 4 + j), (cx + s * (15 + j), FY - 2 + j - (1 if walk and d > 0 else 0))],
-                 GLASS1F if j % 2 else GLASS1)
-    segs = [(cx + sway * j * 0.25, (FY - 15 - j * 3.2 + u * j * 1.8) if toward else (FY - 8 - j * 3.2 + u * j)) for j in range(7)]
+            x0 = cx + L // 2 + s * 4
+            leg2(pic, [(x0, y0), (x0 + s * (6 + j) * f, y0 - 4 + d * 0.5), (x0 + s * (10 + j) * f, FY - 4 + j), (x0 + s * (11 + j) * f, FY - 2 + j - (1 if walk and d > 0 else 0))],
+                 GLASS1F if (j % 2 or (q34 and s != nearside)) else GLASS1)
+    segs = [(cx + sway * j * 0.25 - (j * 0.9 if q34 else 0), (FY - 15 - j * 3.2 + u * j * 1.8) if toward else (FY - 8 - j * 3.2 + u * j)) for j in range(7)]
     if toward:
         for j, (x, y) in enumerate(segs):
             plate(pic, solid1(pic, D.ell(x, y, 3.0 - j * 0.15, 2.6), GLASS1F if j < 2 else GLASS1), GLASS1, j % 3 == 1)
         tip = segs[-1]
         solid1(pic, D.poly([(tip[0] - 1.5, tip[1]), (tip[0] + 1.5, tip[1]), (tip[0], tip[1] + 4 + u * 4)]), STING1)
-    bc = solid1(pic, D.ell(cx, FY - 9 + bob, 6, 6), GLASS1)
+    bc = solid1(pic, D.ell(cx + L // 2, FY - 9 + bob, 6 + (1 if q34 else 0), 6), GLASS1)
     plate(pic, bc, GLASS1)
     for y in (FY - 12 + bob, FY - 8 + bob):                              # plate seams across its back
         for x in range(cx - 5, cx + 6):
             if (x, y) in bc:
                 pic.paint([(x, y)], GLASS1, 3)
-    for s in (-1, 1):
-        cl = (cx + s * (7 - u * 2), FY - 3 + bob + u * 2) if toward else (cx + s * 7, FY - 16 + bob)
-        solid1(pic, D.tube([(cx + s * 4, FY - 6 + bob), cl], 1.5, 1.4), GLASS1 if toward else GLASS1F)
-        solid1(pic, D.ell(cl[0], cl[1] + (1 if toward else -1), 2.6, 2.3), GLASS1 if toward else GLASS1F)
+    for s in ((nearside * -1, nearside) if q34 else (-1, 1)):            # the far claw first
+        big = (1.15 if s == nearside else 0.8) if q34 else 1.0
+        cl = (cx + L + s * (7 - u * 2) * big, FY - 3 + bob + u * 2 + (u * 2 if q34 else 0)) if toward else (cx + L + s * 7 * big, FY - 16 + bob)
+        solid1(pic, D.tube([(cx + L // 2 + s * 4, FY - 6 + bob), cl], 1.5 * big, 1.4 * big), GLASS1 if toward else GLASS1F)
+        solid1(pic, D.ell(cl[0], cl[1] + (1 if toward else -1), 2.6 * big, 2.3 * big), GLASS1 if toward else GLASS1F)
         if toward:
             solid1(pic, D.poly([(cl[0] - 1.5, cl[1] + 2), (cl[0] - s * snap, cl[1] + 6), (cl[0] + 0.5, cl[1] + 2)]), GLASS1)
     if toward:
-        ember1(pic, [(cx - 2, FY - 6 + bob), (cx - 1, FY - 6 + bob)])
-        ember1(pic, [(cx + 2, FY - 6 + bob), (cx + 1, FY - 6 + bob)])
+        ember1(pic, [(cx - 2 + L, FY - 6 + bob), (cx - 1 + L, FY - 6 + bob)])
+        ember1(pic, [(cx + 2 + L, FY - 6 + bob), (cx + 1 + L, FY - 6 + bob)])
     else:
         for j, (x, y) in enumerate(segs):
             plate(pic, solid1(pic, D.ell(x, y, 3.0 - j * 0.15, 2.6), GLASS1), GLASS1, j % 3 == 1)
         tip = segs[-1]
         solid1(pic, D.poly([(tip[0] - 1.5, tip[1]), (tip[0] + 1.5, tip[1]), (tip[0], tip[1] - 4)]), STING1)
     return pic
+
+
+scorpion1.diagonals = True
 
 
 def sandshade_scorpion():
@@ -1075,9 +1060,48 @@ WING1, STONE1, HORN1 = P(0.0, 0.65, 0.8), P(0.1, 0.12, 0.72), P(0.11, 0.18, 0.95
 FIRE1 = [(255, 250, 200), (255, 214, 100), (255, 150, 50), (220, 80, 30)]
 
 
+def _drake_head34(pic, hx, hy, toward, fire, i):
+    """The Drake's head turned three-quarters to the right, toward us (snout down and right, fire that way) or away."""
+    ridged = lambda m: [pic.paint([q], HORN1, 3) for q in m if (q[0] + q[1]) % 2 == 0]           # noqa: E731
+    horn = lambda bx, by, dx, dy: ridged(solid1(pic, D.tube(D.bez((bx, by), (bx + dx * 0.4, by + dy * 0.7), (bx + dx, by + dy), 5), 1.3, 0.5), HORN1))  # noqa: E731
+    if toward:
+        horn(hx - 3, hy - 3, -3, -7)
+        hc = solid1(pic, D.ell(hx, hy - 1, 4.5, 4), DRAKE1)
+        scales(pic, hc, DRAKE1)
+        horn(hx + 2, hy - 4, 5, -6)
+        sn = solid1(pic, D.ell(hx + 4, hy + 2, 4.5, 2.8), DRAKE1)                  # the snout, down and to the right
+        for q in sn:
+            if (q[0], q[1] + 1) not in sn:
+                pic.paint([q], BELLY1, 2)
+        pic.px[(hx + 6, hy + 1)] = (DRAKE1, 4)
+        pic.px[(hx + 4, hy + 1)] = (DRAKE1, 4)
+        for k in (2, 4, 6):
+            pic.px[(hx + k, hy + 4)] = (None, (244, 238, 220))                     # teeth
+        ember1(pic, [(hx - 2, hy - 2), (hx - 1, hy - 2)])
+        ember1(pic, [(hx + 2, hy - 2), (hx + 3, hy - 2)])
+        pic.px[(hx - 2, hy - 3)] = (DRAKE1, 4)
+        pic.px[(hx + 3, hy - 3)] = (DRAKE1, 4)
+        if fire:
+            from lib.draw2d import _h
+            pic.emit({(hx + 7 + n + m // 2, hy + 4 + n - m // 2): FIRE1[min(3, abs(m) + n // 4)] for n in range(11) for m in range(-(n // 3), n // 3 + 1)
+                      if _h(n, m, i) > 0.2 + n / 28})
+    else:
+        sn = solid1(pic, D.ell(hx + 4, hy - 3, 4, 2.5), DRAKE1F)                  # the snout, away up and right
+        horn(hx - 3, hy - 3, -3, -7)
+        hc = solid1(pic, D.ell(hx, hy, 4.5, 4), DRAKE1)
+        scales(pic, hc, DRAKE1)
+        horn(hx + 2, hy - 3, 5, -7)
+        for k in range(-2, 4, 2):                                                  # spines down the back of its head
+            solid1(pic, D.poly([(hx - 1, hy + k + 1), (hx + 1, hy + k + 1), (hx, hy + k - 2)]), HORN1)
+        ember1(pic, [(hx + 4, hy - 1)])
+
+
 def drake1(view, anim, t, i):
     W, H, cx, FY = 80, 70, 40, 66
     pic = D.Pic(W, H)
+    q34 = view if view in ('dr', 'ur') else None                      # turned three-quarters to the right
+    if q34:
+        view = 'down' if q34 == 'dr' else 'up'
     rear = [0, 0.4, 0.8, 1, 1, 1, 0.6, 0.2][i] if anim == 'breath' else 0.0
     fire = anim == 'breath' and 2 <= i <= 6
     bob = round(math.sin(D.TAU * t))
@@ -1115,14 +1139,19 @@ def drake1(view, anim, t, i):
             solid1(pic, D.poly([(a[0] - 1, a[1] - 3), (a[0] + 1, a[1] - 3), (a[0], a[1] - 6)]), HORN1) if k % 2 and a[1] < FY - 3 else None
     for (x, y) in ((cx - 11, FY - 3), (cx - 3, FY - 2), (cx + 6, FY - 3)):     # molten seams between the plates
         pic.emit({(x, y): FIRE1[1], (x + 1, y): FIRE1[2], (x, y - 1): FIRE1[2]})
-    if view == 'up':
+    if q34 == 'dr':
+        neck = D.bez((cx + 13, FY - 6), (cx + 19, FY - 20 - rear * 3), (cx + 16 + rear * 2, FY - 29 - rear * 5 + bob), 9)
+    elif q34 == 'ur':
+        neck = D.bez((cx + 13, FY - 6), (cx + 14, FY - 20 - rear * 3), (cx + 12, FY - 31 - rear * 5 + bob), 9)
+    elif view == 'up':
         neck = D.bez((cx + 13, FY - 6), (cx + 15, FY - 20 - rear * 3), (cx + 9, FY - 30 - rear * 5 + bob), 9)
     else:
         neck = D.bez((cx + 13, FY - 6), (cx + 18, FY - 20 - rear * 3), (cx + 14 + rear * 3, FY - 30 - rear * 5 + bob), 9)
     flap = round(math.sin(D.TAU * t * 2))
     for s_ in ((-1, 1) if view != 'right' else (-1,)):                 # bat wings: bones and membrane, a claw at the wrist
         wx, wy = neck[3][0] + s_ * 3, neck[3][1]
-        tip = (wx + s_ * 11, wy - 8 + flap)
+        span = (11 if (q34 == 'dr' and s_ < 0) or (q34 == 'ur' and s_ > 0) else 7) if q34 else 11   # the far wing foreshortened
+        tip = (wx + s_ * span, wy - 8 + flap)
         wc = solid1(pic, D.poly([(wx, wy - 1), tip, (wx + s_ * 10, wy - 1 + flap), (wx + s_ * 7, wy + 3), (wx + s_ * 4, wy + 2), (wx + s_ * 2, wy + 4)]), WING1)
         for f in ((wx + s_ * 10, wy - 1 + flap), (wx + s_ * 7, wy + 3)):
             for q in D.line((round(wx), round(wy - 1)), (round(f[0]), round(f[1]))):
@@ -1140,7 +1169,9 @@ def drake1(view, anim, t, i):
         if view == 'right':
             solid1(pic, D.poly([(a[0] - 3, a[1] - 1), (a[0] - 3, a[1] + 2), (a[0] - 6, a[1])]), HORN1)
     hx, hy = round(neck[-1][0]), round(neck[-1][1])
-    if view == 'right':
+    if q34:
+        _drake_head34(pic, hx, hy, q34 == 'dr', fire, i)
+    elif view == 'right':
         for k, hp in enumerate((D.bez((hx - 2, hy - 3), (hx - 6, hy - 7), (hx - 10, hy - 6), 5), D.bez((hx, hy - 3), (hx - 2, hy - 8), (hx - 5, hy - 10), 5))):
             hc_ = solid1(pic, D.tube(hp, 1.3, 0.5), HORN1)
             for q in hc_:
@@ -1184,6 +1215,9 @@ def drake1(view, anim, t, i):
     if view == 'up':
         beacon()
     return pic
+
+
+drake1.diagonals = True
 
 
 def magma_drake():
@@ -1573,6 +1607,100 @@ WOOD1, CANVAS1, PATCH1, HAND1, IRON1 = P(0.08, 0.5, 0.62), P(0.12, 0.14, 0.88), 
 ROPE1 = P(0.1, 0.4, 0.75)
 
 
+def wheel_e(pic, x, y, rx, ry, roll, pal):
+    """A cart wheel seen at an angle: an iron tyre, a wooden rim, three spokes turning, a hub, all squashed to rx."""
+    solid1(pic, D.ell(x, y, rx, ry), IRON1)
+    rim = set(D.ell(x, y, rx - 0.8, ry - 1))
+    inner = set(D.ell(x, y, max(0.6, rx - 2), ry - 2.4))
+    solid1(pic, rim, pal)
+    for q in inner:
+        pic.px[q] = (VOID1, 1)
+    for k in range(3):
+        a = roll + k * math.pi / 3
+        for q in D.line((round(x - math.cos(a) * (rx - 1)), round(y - math.sin(a) * (ry - 1.5))),
+                        (round(x + math.cos(a) * (rx - 1)), round(y + math.sin(a) * (ry - 1.5)))):
+            if q in rim:
+                pic.px[q] = (pal, 1)
+    solid1(pic, D.ell(x, y, max(0.8, rx * 0.25), 1.3), IRON1)
+
+
+def caravan34(pic, view, t, i, cx, FY, lurch, roll, rk):
+    """The Lost Caravan turned three-quarters: toward us and right (its side and its dark front with the hands) or
+    away and right (its side and its puckered back)."""
+    toward = view == 'dr'
+    d = round(lurch * 3)
+    if toward:
+        nb0, nb1 = (cx - 17, FY - 18), (cx + 9 + d, FY - 8)          # the near bottom edge, back to front
+        far = (7, -4)
+    else:
+        nb0, nb1 = (cx - 11, FY - 8), (cx + 15 + d, FY - 18)          # back (near us) to front (away)
+        far = (-7, -4)
+    at = lambda u, h=0, w=0: (nb0[0] + (nb1[0] - nb0[0]) * u + far[0] * w, nb0[1] + (nb1[1] - nb0[1]) * u + far[1] * w - h + (rk if u < 0.5 else 0))   # noqa: E731
+    for u in (0.2, 0.78):                                             # the far wheels, behind
+        x, y = at(u, -2, 1)
+        wheel_e(pic, x, y, 3.2, 6, roll, WOOD1.darker(0.3))
+    if not toward:                                                    # the shafts go off the front, away from us
+        for w in (0.15, 0.85):
+            solid1(pic, D.cap(at(1, 1, w), (at(1, 1, w)[0] + 12, at(1, 1, w)[1] - 6), 0.9, 0.8), WOOD1.darker(0.25))
+    # the bed: its side face and its end
+    side = solid1(pic, D.poly([at(0), at(1), at(1, 5), at(0, 5)]), WOOD1)
+    planks(pic, side, WOOD1, 4)
+    end_u = 1 if toward else 0
+    endf = solid1(pic, D.poly([at(end_u), at(end_u, 0, 1), at(end_u, 5, 1), at(end_u, 5)]), WOOD1)
+    planks(pic, endf, WOOD1, 3, True)
+    # the canvas: hoop after hoop along the length, a dome in three-quarters, its hem torn
+    dome = set()
+    for k in range(13):
+        u = k / 12
+        x, y = at(u, 5, 0.5)
+        dome |= set(D.ell(x, y - 8, 6.5, 10))
+    dome = {q for q in dome if q[1] <= max(at(0, 5)[1], at(1, 5)[1]) + 1}
+    cc = solid1(pic, dome, CANVAS1)
+    for u in (0.25, 0.5, 0.75):                                       # the hoops showing through
+        x, y = at(u, 5, 0.5)
+        for q in D.ell(x, y - 8, 6.5, 10).keys():
+            if q in cc and abs(q[0] - (x - 4)) < 1 and q[1] < y - 2:
+                pic.paint([q], CANVAS1, 3)
+    for k, u in enumerate((0.35, 0.62)):
+        x, y = at(u, 11, 0.1)
+        patch1(pic, round(x), round(y), 3, 3)
+    for u in (0.3, 0.7):                                              # rope ties
+        a = at(u, 16, 0.1)
+        b = at(u + 0.05, 5, 0)
+        solid1(pic, D.cap(a, b, 0.6, 0.6), ROPE1)
+    if toward:
+        # its front end: the opening, dark, eyes, hands reaching out toward us and to the right
+        fx, fy = at(1, 5, 0.5)
+        solid1(pic, D.ell(fx + 1, fy - 8, 4, 7.5), VOID1)
+        for (ex, ey) in ((0, -11), (2, -7), (-1, -5)):
+            pic.emit({(round(fx + ex), round(fy + ey)): (255, 210, 120)})
+        for k in range(3):
+            ph = D.TAU * t + k * 1.7
+            base = (fx + 2, fy - 11 + k * 3)
+            reach = 4 + 1.5 * math.sin(ph) + lurch * 5
+            hand1(pic, base, (base[0] + reach, base[1] + reach * 0.5 + (k - 1)), PATCH1 if k == 1 else HAND1)
+        lantern(pic, round(fx + 3), round(fy - 17), t)
+        for w in (0.15, 0.85):                                        # the shafts, empty, toward us
+            a = at(1, 1, w)
+            solid1(pic, D.cap(a, (a[0] + 13, a[1] + 6), 0.9, 1), WOOD1)
+        a = at(1, 1, 0.5)
+        solid1(pic, {q for q in D.ell(a[0] + 13, a[1] + 6, 3.5, 2) if q not in D.ell(a[0] + 13, a[1] + 6, 2, 0.8)}, ROPE1)
+    else:
+        # its back end, near us: puckered to a drawstring, a crate lashed on
+        bx, by_ = at(0, 5, 0.5)
+        back = {q for q in D.ell(bx - 1, by_ - 8, 6, 10) if q[1] <= by_}
+        bc = solid1(pic, back, CANVAS1)
+        for k in range(7):
+            a = math.pi + k / 6 * math.pi
+            pic.paint([q for q in D.line((round(bx - 1), round(by_ - 9)), (round(bx - 1 + math.cos(a) * 6), round(by_ - 9 + math.sin(a) * 10))) if q in bc], CANVAS1, 3)
+        solid1(pic, D.ell(bx - 1, by_ - 9, 1.5, 1.5), ROPE1)
+        cr = solid1(pic, D.poly([(bx - 5, by_ - 3), (bx + 3, by_ - 3), (bx + 3, by_ + 3), (bx - 5, by_ + 3)]), WOOD1)
+        planks(pic, cr, WOOD1, 3, True)
+    for u in (0.2, 0.78):                                              # the near wheels
+        x, y = at(u, -2, 0)
+        wheel_e(pic, x, y, 3.6, 6.5, roll, WOOD1)
+
+
 def caravan1(view, anim, t, i):
     W, H, cx, FY = 88, 60, 44, 56
     pic = D.Pic(W, H)
@@ -1580,6 +1708,9 @@ def caravan1(view, anim, t, i):
     roll = D.TAU * t / 3 if anim == 'walk' else 0.0
     rk = round(math.sin(D.TAU * t * 2)) if anim == 'walk' else 0
     dx = round(lurch * 4)
+    if view in ('dr', 'ur'):
+        caravan34(pic, view, t, i, cx, FY, lurch, roll, rk)
+        return pic
     if view == 'right':
         for wx in (-13, 12):
             wheel1(pic, cx + wx + 2 + dx, FY - 7, 7, roll + 0.4, WOOD1.darker(0.3))
@@ -1655,6 +1786,9 @@ def caravan1(view, anim, t, i):
     return pic
 
 
+caravan1.diagonals = True
+
+
 def caravan():
     return small(caravan1, (176, 120, 88, 112), [('idle', 8, 120), ('walk', 8, 100), ('attack', 8, 80)])
 
@@ -1702,6 +1836,10 @@ def colossus1(view, anim, t, i):
     sl = [0, 0, 0, 0, 1.0, 1.0, 0.6, 0.2][i] if anim == 'attack' else 0.0
     by = FY + bob + (2 if sl > 0.5 else 0) - round(up * 2)
     side = view == 'right'
+    tq = view in ('dr', 'ur')                                         # turned three-quarters to the right
+    base = 'down' if view == 'dr' else 'up' if view == 'ur' else view
+    near = -1 if view == 'dr' else 1                                  # which arm is nearer us when it turns
+    sx_ = lambda s: cx + 2 + s * (18 if s == near else 12) if tq else cx + s * 17     # noqa: E731
     # the pool of smoke it rises from
     solid1(pic, puffs(D.ell(cx, FY - 3, 27, 5), 2.5, 3, 1), SMOKE1D)
     # the column, widening into the pool
@@ -1711,11 +1849,11 @@ def colossus1(view, anim, t, i):
         curl(pic, colc, SMOKE1, cx + x * (0.7 if side else 1), by + y, r, a + t * 1.5)
     # arms: shoulder, a heavy forearm, a clawed fist with a broken shackle
     def arm(s, pal):
-        shx = cx + s * 17 if not side else cx + (3 if s > 0 else -4)
+        shx = sx_(s) if not side else cx + (3 if s > 0 else -4)
         sh = (shx, by - 46)
         rest = (shx + (s * 4 if not side else 4), by - 22)
         over = (shx - (s * 3 if not side else 2), by - 68)
-        ground = (cx + s * 12 if not side else cx + 20, FY - 6)
+        ground = (cx + s * 12 + (5 if view == 'dr' else 0) if not side else cx + 20, FY - 6)
         hand = rest
         for tgt, w in ((over, up), (ground, sl)):
             hand = (hand[0] + (tgt[0] - hand[0]) * w, hand[1] + (tgt[1] - hand[1]) * w)
@@ -1736,6 +1874,8 @@ def colossus1(view, anim, t, i):
             solid1(pic, D.poly([(hand[0] + k * 3 - 1, hand[1] + 7), (hand[0] + k * 3 + 1, hand[1] + 7), (hand[0] + k * 3.4, hand[1] + 11)]), CLAW1)
         for k in range(2):                                         # a broken chain hanging off it
             pic.px[(round(hand[0] + s * 4), round(hand[1] + 2 + k * 2))] = (IRON2, 1 + k)
+    if tq:
+        arm(-near, SMOKE1D)                                           # the far arm, behind its chest
     if side:
         for k, (y0, L) in enumerate(((by - 50, 22), (by - 38, 26), (by - 24, 20))):     # smoke streaming off its back
             ph = (t + k * 0.3) % 1
@@ -1749,7 +1889,7 @@ def colossus1(view, anim, t, i):
             x = cx - 11 + abs(k - 2) * 0.8
             solid1(pic, D.poly([(x + 1, y - 2), (x + 1, y + 2), (x - 5 - (k % 2) * 2, y - 2)]), SMOKE1D)
     # the chest: a broad mass, cracked open over the ember heart
-    chest = puffs(D.ell(cx + (2 if side else 0), by - 42, 13 if side else 19, 14), 2.6, 3, 4)
+    chest = puffs(D.ell(cx + (2 if side or tq else 0), by - 42, 13 if side else 17 if tq else 19, 14), 2.6, 3, 4)
     cc = solid1(pic, chest, SMOKE1)
     for (x, y, r, a) in ((-12, -38, 3, 3.6), (11, -34, 3, 0.6)):
         curl(pic, cc, SMOKE1, cx + x * (0.6 if side else 1), by + y, r, a + t * 1.5)
@@ -1757,8 +1897,8 @@ def colossus1(view, anim, t, i):
         for q in D.line((cx + x0, by + y0), (cx + x1, by + y1)):
             if q in cc:
                 pic.paint([q], SMOKE1, 4)                          # smoke-dark seams
-    if view != 'up':
-        hx = cx + (9 if side else 0)
+    if base != 'up':
+        hx = cx + (9 if side else 6 if tq else 0)
         rift = set(D.poly([(hx - 2, by - 48), (hx + 2, by - 46), (hx + 1, by - 41), (hx + 3, by - 36), (hx - 2, by - 37), (hx - 1, by - 43)]))
         pulse = 1 if i % 4 < 2 else 0
         pic.emit({q: EMBERS[0] if abs(q[0] - hx) < 1 + pulse and abs(q[1] - by + 42) < 2 + pulse else EMBERS[1] if abs(q[1] - by + 42) < 4 else EMBERS[2] for q in rift})
@@ -1768,7 +1908,7 @@ def colossus1(view, anim, t, i):
                     pic.emit({q: EMBERS[2] if k > 2 else EMBERS[1]})
     # shoulders: great puffs of smoke
     for s in ((-1, 1) if not side else (1,)):
-        sx = cx + s * 17 if not side else cx + 3
+        sx = sx_(s) if not side else cx + 3
         solid1(pic, puffs(D.ell(sx, by - 52, 8, 6), 2, 3, 6 + s), SMOKE1L)
         pc = solid1(pic, D.ell(sx + (s * 1 if not side else 0), by - 54, 7, 4.5, p=2.4), IRON2)   # an iron pauldron
         for q in pc:
@@ -1789,7 +1929,7 @@ def colossus1(view, anim, t, i):
                 pic.px[(q[0] - 1, q[1])] = (IRON2, 4)
                 pic.part[(q[0] - 1, q[1])] = 10 ** 5
     # the head, low between the shoulders, horned
-    hx, hy = cx + (5 if side else 0), by - 60
+    hx, hy = cx + (5 if side else 4 if view == 'dr' else 3 if view == 'ur' else 0), by - 60
     for s in ((-1, 1) if not side else (-1,)):
         hp = D.bez((hx + s * 5, hy - 3), (hx + s * 12, hy - 8), (hx + s * 11, hy - 16), 6) if not side else D.bez((hx - 3, hy - 4), (hx - 10, hy - 9), (hx - 13, hy - 4), 6)
         hc = solid1(pic, D.tube(hp, 2.2, 0.6), HORN2)
@@ -1811,6 +1951,10 @@ def colossus1(view, anim, t, i):
         solid1(pic, D.ell(hx, hy + 1, 5, 4), SMOKE1D)
         pic.emit({(hx - 3, hy): EMBERS[0], (hx - 2, hy): EMBERS[1], (hx + 3, hy): EMBERS[0], (hx + 2, hy): EMBERS[1],
                   (hx - 1, hy + 3): EMBERS[2], (hx, hy + 3): EMBERS[1], (hx + 1, hy + 3): EMBERS[2]})
+    elif view == 'dr':                                                # its face turned toward the right
+        solid1(pic, D.ell(hx + 2, hy + 1, 4.5, 4), SMOKE1D)
+        pic.emit({(hx - 1, hy): EMBERS[1], (hx + 4, hy): EMBERS[0], (hx + 5, hy): EMBERS[1],
+                  (hx + 1, hy + 3): EMBERS[2], (hx + 2, hy + 3): EMBERS[1], (hx + 3, hy + 3): EMBERS[2]})
     elif side:
         for q in D.ell(hx + 4, hy, 2.6, 2.2):                                                                 # the hollow under the brow
             if q in hcells:
@@ -1825,7 +1969,9 @@ def colossus1(view, anim, t, i):
                   (hx + 4, hy + 4): EMBERS[2], (hx + 5, hy + 4): EMBERS[1], (hx + 6, hy + 4): EMBERS[1], (hx + 7, hy + 4): EMBERS[2]})
         for k in (4, 6):
             pic.px[(hx + k, hy + 3)] = (CLAW1, 1)                                                              # teeth
-    if not side:
+    if tq:
+        arm(near, SMOKE1)
+    elif not side:
         for s in (-1, 1):
             arm(s, SMOKE1)
     else:
@@ -1840,10 +1986,13 @@ def colossus1(view, anim, t, i):
         r = [0, 0, 0, 0, 6, 11, 15, 18][i]
         for k in range(24):
             a = k / 24 * D.TAU
-            q = (round(cx + math.cos(a) * r * 1.6), round(FY - 3 + math.sin(a) * r * 0.35))
+            q = (round(cx + (5 if view == 'dr' else 0) + math.cos(a) * r * 1.6), round(FY - 3 + math.sin(a) * r * 0.35))
             pic.px[q] = (SMOKE1L, 0)
             pic.part[q] = 10 ** 5
     return pic
+
+
+colossus1.diagonals = True
 
 
 def colossus():
