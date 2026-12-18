@@ -1448,6 +1448,26 @@
    }
   ]
  },
+ "facial_earrings_emerald": {
+  "used_by": [
+   "bosses"
+  ],
+  "credits": [
+   {
+    "file": "facial/earrings/emerald",
+    "notes": "",
+    "authors": [
+     "bluecarrot16"
+    ],
+    "licenses": [
+     "CC0"
+    ],
+    "urls": [
+     "https://opengameart.org/content/lpc-jewelry"
+    ]
+   }
+  ]
+ },
  "hair_balding": {
   "used_by": [
    "bosses"
@@ -1973,6 +1993,28 @@
    }
   ]
  },
+ "legs_skirt_straight": {
+  "used_by": [
+   "bosses"
+  ],
+  "credits": [
+   {
+    "file": "legs/skirts/straight",
+    "notes": "original skirt by ElizaWy, extended to all animation frames and edited for v3 bases by bluecarrot16",
+    "authors": [
+     "bluecarrot16",
+     "ElizaWy"
+    ],
+    "licenses": [
+     "OGA-BY 3.0",
+     "GPL 3.0"
+    ],
+    "urls": [
+     "http://opengameart.org/content/lpc-clothing-updates"
+    ]
+   }
+  ]
+ },
  "legs_skirts_plain": {
   "used_by": [
    "bosses"
@@ -1995,6 +2037,27 @@
     ],
     "urls": [
      "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites"
+    ]
+   }
+  ]
+ },
+ "neck_necklace_beaded_small": {
+  "used_by": [
+   "bosses"
+  ],
+  "credits": [
+   {
+    "file": "neck/necklace/beaded_small",
+    "notes": "minor cleanup + Jump/Run/Sit/Emote by JaidynReiman",
+    "authors": [
+     "bluecarrot16",
+     "JaidynReiman"
+    ],
+    "licenses": [
+     "CC0"
+    ],
+    "urls": [
+     "https://opengameart.org/content/lpc-jewelry"
     ]
    }
   ]
@@ -2048,6 +2111,31 @@
    }
   ]
  },
+ "torso_clothes_blouse": {
+  "used_by": [
+   "bosses"
+  ],
+  "credits": [
+   {
+    "file": "torso/clothes/blouse",
+    "notes": "original princess.xcf by Sharm, edited to blouse by ElizaWy; adapted to v3 bases by bluecarrot16",
+    "authors": [
+     "bluecarrot16",
+     "ElizaWy",
+     "Lanea Zimmerman (Sharm)"
+    ],
+    "licenses": [
+     "OGA-BY 3.0",
+     "CC-BY-SA 3.0",
+     "GPL 3.0"
+    ],
+    "urls": [
+     "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+     "https://opengameart.org/content/lpc-7-womens-shirts"
+    ]
+   }
+  ]
+ },
  "torso_clothes_blouse_longsleeve": {
   "used_by": [
    "bosses"
@@ -2091,6 +2179,30 @@
     ],
     "urls": [
      "https://opengameart.org/content/lpc-clothes-for-children"
+    ]
+   }
+  ]
+ },
+ "torso_clothes_corset": {
+  "used_by": [
+   "bosses"
+  ],
+  "credits": [
+   {
+    "file": "torso/clothes/corset",
+    "notes": "original by Nila122, recolored by ElizaWy",
+    "authors": [
+     "ElizaWy",
+     "Nila122"
+    ],
+    "licenses": [
+     "OGA-SA 3.0",
+     "CC-BY-SA 3.0",
+     "GPL 3.0"
+    ],
+    "urls": [
+     "https://opengameart.org/content/lpc-clothes-and-hair",
+     "https://opengameart.org/content/lpc-7-womens-shirts"
     ]
    }
   ]

@@ -480,6 +480,7 @@ SIREN_ROCK = ramp('#06080C', '#0E1218', '#181E26', '#242C36', '#344050', '#4A586
 
 SIREN_SKIN = ramp('#162830', '#22404A', '#325A64', '#467880', '#62989C', '#88BCBA', '#B4DCD6')
 SIREN_HAIR = ramp('#081820', '#0E2A36', '#164050', '#20586A', '#2E7486', '#4894A0', '#70B8BC')
+SIREN_SKIRT = ramp('#0E2A36', '#14404E', '#1C5866', '#28727E', '#3A8E96', '#56ACAE', '#80CAC6')
 SIREN_ROBE = ramp('#2C3468', '#3C4C88', '#4E64A4', '#647EBC', '#7E9AD0', '#9EB8E2', '#C4D6F2')
 SLATE = [(20, 26, 36), (32, 42, 56), (46, 60, 78), (64, 82, 104), (88, 108, 132), (118, 140, 162)]
 WEED = [(20, 52, 48), (30, 82, 70), (48, 116, 96), (76, 150, 120)]
@@ -514,41 +515,15 @@ def _siren_rock():
     return im
 
 
-def _siren_dress(f):
-    """Her robe given what the cast's clothes have: folds, a sash of sea-gold, a pearl necklace, a pale trimmed hem."""
-    f = f.copy()
-    px = f.load()
-    robe = {tuple(c) for c in SIREN_ROBE}
-    cells = [(x, y) for y in range(f.height) for x in range(f.width) if px[x, y][3] and px[x, y][:3] in robe]
-    if not cells:
-        return f
-    y0, y1 = min(q[1] for q in cells), max(q[1] for q in cells)
-    h = y1 - y0
-    cs = set(cells)
-    for (x, y) in cells:
-        r = (y - y0) / max(1, h)
-        if y >= y1 - 1:
-            px[x, y] = (150, 210, 214, 255) if (x + y) % 2 else (110, 176, 186, 255)       # the trimmed hem
-        elif 0.36 < r < 0.42:
-            px[x, y] = (232, 196, 110, 255) if r < 0.39 else (188, 146, 70, 255)   # the sash
-        elif r > 0.6 and (x * 7 + (y // 4)) % 9 == 0 and (x, y - 1) in cs:
-            px[x, y] = tuple(max(0, v - 26) for v in px[x, y][:3]) + (255,)              # folds
-    top = [q for q in cells if q[1] <= y0 + 1]
-    if top:
-        xs = sorted(q[0] for q in top)
-        for k, x in enumerate(range(xs[0] + 1, xs[-1], 2)):                                # pearls at the neck
-            yy = y0 + 1 + (1 if abs(x - (xs[0] + xs[-1]) / 2) < 3 else 0)
-            if (x, yy) in cs:
-                px[x, yy] = (244, 240, 250, 255)
-    return f
-
-
 NOTE = [(0, 0), (1, 0), (2, 0), (2, 1), (2, 2), (2, 3), (0, 3), (1, 3), (0, 4), (1, 4)]
 
 
 def siren():
-    spec = dict(body='female', shade=SIREN_ROBE, parts={'body': SIREN_SKIN, 'heads': SIREN_SKIN, 'hair': SIREN_HAIR},
-                items=['body', 'heads_human_female', 'hair_xlong_wavy', 'torso_clothes_robe'])
+    spec = dict(body='female', shade=None, parts={'body': SIREN_SKIN, 'heads': SIREN_SKIN, 'hair': SIREN_HAIR,
+                                                  'torso': None, 'legs': SIREN_SKIRT, 'neck': None, 'facial': None},
+                colours={'torso_clothes_blouse': 'sky', 'torso_clothes_corset': 'navy'},
+                items=['body', 'heads_human_female', 'hair_xlong_wavy', 'legs_skirt_straight', 'torso_clothes_blouse',
+                       'torso_clothes_corset', 'neck_necklace_beaded_small', 'facial_earrings_emerald'])
     fr, feet = figure(spec, _seqs({'sing': ('spellcast', None), 'attack': ('slash', None)}, walk=False))
     rock = _siren_rock()
     W, H = 192, 192
@@ -576,7 +551,7 @@ def siren():
                         elif not px[x, y][3] or y >= base - 2:
                             px[x, y] = ((52, 96, 120) if v < 0 else (40, 76, 98)) + (255,)
                 im.alpha_composite(rock, (96 - rock.width // 2, base - rock.height + 3))
-                im.alpha_composite(_siren_dress(f), (0, -lift + (base - feet - 6) + 3))
+                im.alpha_composite(f, (0, -lift + (base - feet - 6) + 3))
                 px = im.load()
                 if a == 'sing':                              # her song: notes drifting up
                     for n in range(2):

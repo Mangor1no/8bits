@@ -1374,7 +1374,13 @@ def colossus1(view, anim, t, i):
         for tgt, w in ((over, up), (ground, sl)):
             hand = (hand[0] + (tgt[0] - hand[0]) * w, hand[1] + (tgt[1] - hand[1]) * w)
         el = ((sh[0] + hand[0]) / 2 + (s * 4 if not side else -3), (sh[1] + hand[1]) / 2)
-        solid1(pic, puffs(D.tube([sh, el, hand], 5, 6), 1.8, 4, 3 + s), pal)
+        ac = solid1(pic, puffs(D.tube([sh, el, hand], 5, 6), 1.8, 4, 3 + s), pal)
+        for k in range(3):                                         # ember runes down the forearm
+            u_ = 0.3 + k * 0.2
+            rx, ry = round(el[0] + (hand[0] - el[0]) * u_), round(el[1] + (hand[1] - el[1]) * u_)
+            for (a_, b_) in ((0, 0), (1, 0), (0, 1)) if k % 2 else ((0, 0), (0, 1), (1, 1)):
+                if (rx + a_, ry + b_) in ac:
+                    pic.emit({(rx + a_, ry + b_): EMBERS[1 if (i + k) % 3 else 0]})
         sc = solid1(pic, D.poly([(hand[0] - 5, hand[1] - 3), (hand[0] + 5, hand[1] - 3), (hand[0] + 4, hand[1] + 1), (hand[0] - 4, hand[1] + 1)]), IRON2)
         for q in sc:
             if q[0] % 3 == 0:
@@ -1398,10 +1404,34 @@ def colossus1(view, anim, t, i):
     if view != 'up':
         hx = cx + (6 if side else 0)
         rift = set(D.poly([(hx - 2, by - 48), (hx + 2, by - 46), (hx + 1, by - 41), (hx + 3, by - 36), (hx - 2, by - 37), (hx - 1, by - 43)]))
-        pic.emit({q: EMBERS[0] if abs(q[0] - hx) < 1 and abs(q[1] - by + 42) < 2 else EMBERS[1] if abs(q[1] - by + 42) < 4 else EMBERS[2] for q in rift})
+        pulse = 1 if i % 4 < 2 else 0
+        pic.emit({q: EMBERS[0] if abs(q[0] - hx) < 1 + pulse and abs(q[1] - by + 42) < 2 + pulse else EMBERS[1] if abs(q[1] - by + 42) < 4 else EMBERS[2] for q in rift})
+        for (ddx, ddy) in ((-7, -5), (6, -6), (-6, 5), (7, 4), (0, 8)):            # glowing cracks spreading from it
+            for k, q in enumerate(D.line((hx + ddx // 3, by - 42 + ddy // 3), (hx + ddx, by - 42 + ddy))):
+                if q in cc:
+                    pic.emit({q: EMBERS[2] if k > 2 else EMBERS[1]})
     # shoulders: great puffs of smoke
     for s in ((-1, 1) if not side else (1,)):
-        solid1(pic, puffs(D.ell(cx + s * 17 if not side else cx + 3, by - 52, 8, 6), 2, 3, 6 + s), SMOKE1L)
+        sx = cx + s * 17 if not side else cx + 3
+        solid1(pic, puffs(D.ell(sx, by - 52, 8, 6), 2, 3, 6 + s), SMOKE1L)
+        pc = solid1(pic, D.ell(sx + (s * 1 if not side else 0), by - 54, 7, 4.5, p=2.4), IRON2)   # an iron pauldron
+        for q in pc:
+            if q[1] == by - 52 and q[0] % 2 == 0:
+                pic.paint([q], IRON2, 0)                           # its rivets
+            elif q[1] >= by - 51:
+                pic.paint([q], IRON2, 3)
+        solid1(pic, D.poly([(sx - 1.5, by - 57), (sx + 1.5, by - 57), (sx + s * 2 if not side else sx - 2, by - 64)]), CLAW1)   # a spike
+    # a chain across the chest, over one shoulder
+    if view != 'up' or True:
+        a0, a1 = ((cx - 17, by - 52), (cx + 12, by - 26)) if not side else ((cx - 2, by - 52), (cx + 9, by - 28))
+        for k, q in enumerate(D.line(a0, a1)):                       # heavy links, two pixels wide
+            for dx_, b_ in (((0, 1), (1, 3)) if k % 4 < 2 else ((0, 3), (1, 0))):
+                r = (q[0] + dx_, q[1])
+                pic.px[r] = (IRON2, b_)
+                pic.part[r] = 10 ** 5
+            if k % 4 == 3:
+                pic.px[(q[0] - 1, q[1])] = (IRON2, 4)
+                pic.part[(q[0] - 1, q[1])] = 10 ** 5
     # the head, low between the shoulders, horned
     hx, hy = cx + (5 if side else 0), by - 60
     for s in ((-1, 1) if not side else (-1,)):
@@ -1411,6 +1441,14 @@ def colossus1(view, anim, t, i):
             if (q[0] + q[1]) % 3 == 0:
                 pic.paint([q], HORN2, 3)                           # ridges
     solid1(pic, puffs(D.ell(hx, hy, 8 if not side else 7, 7), 1.6, 3, 8), SMOKE1)
+    crown = D.poly([(hx - 7, hy - 4), (hx + 7, hy - 4), (hx + 7, hy - 6), (hx + 5, hy - 10), (hx + 3, hy - 6), (hx + 1, hy - 7),
+                    (hx - 1, hy - 11), (hx - 3, hy - 6), (hx - 6, hy - 9), (hx - 7, hy - 6)]) if not side else \
+        D.poly([(hx - 6, hy - 4), (hx + 5, hy - 4), (hx + 5, hy - 6), (hx + 3, hy - 9), (hx + 1, hy - 6), (hx - 2, hy - 10), (hx - 4, hy - 6), (hx - 6, hy - 6)])
+    crc = solid1(pic, crown, IRON2)
+    for q in crc:
+        if q[1] == hy - 5:
+            pic.paint([q], IRON2, 0 if q[0] % 3 else 3)
+    pic.emit({(hx, hy - 5): (200, 120, 255)})                           # a dark gem
     if view == 'down':
         solid1(pic, D.ell(hx, hy + 1, 5, 4), SMOKE1D)
         pic.emit({(hx - 3, hy): EMBERS[0], (hx - 2, hy): EMBERS[1], (hx + 3, hy): EMBERS[0], (hx + 2, hy): EMBERS[1],
