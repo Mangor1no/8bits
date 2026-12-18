@@ -1248,136 +1248,201 @@ def arch(pic, x0, x1, base, h, r, pal, fin=True, seed=0):
     return c
 
 
+WYRMB = P(0.38, 0.42, 0.5)          # the body: murky bog green
+WYRMBD = P(0.4, 0.45, 0.36)
+BELLY3 = P(0.13, 0.42, 0.88)         # a pale yellow belly
+SPINE = P(0.48, 0.32, 0.72)
+
+
+def coil_ring(pic, cx0, cy0, rx, ry, r, pal, a0, a1, wl=None, spines=True, belly=True, n=14):
+    """Half a ring of the coil (a0..a1 radians round an ellipse), a thick scaled tube with a segmented pale belly
+    along its lower front and spines along its top; cut off below the waterline wl."""
+    pts = [(cx0 + math.cos(a0 + (a1 - a0) * k / n) * rx, cy0 + math.sin(a0 + (a1 - a0) * k / n) * ry) for k in range(n + 1)]
+    m = D.tube(pts, r, r)
+    if wl is not None:
+        m = {q: b for q, b in m.items() if q[1] <= wl}
+    c = solid1(pic, m, pal)
+    scales(pic, c, pal)
+    dense = [(cx0 + math.cos(a0 + (a1 - a0) * k / 60) * rx, cy0 + math.sin(a0 + (a1 - a0) * k / 60) * ry) for k in range(61)]
+    for (x, y) in dense:                                            # the round of the tube: a lit stripe along its top
+        q = (round(x), round(y - r + 2))
+        if q in c:
+            pic.paint([q], pal, 1)
+    if belly:
+        for (x, y) in dense:                                        # a pale belly band along its lower front, plated
+            for d in range(round(r * 0.25), round(r)):
+                q = (round(x), round(y + d))
+                if q in c:
+                    pic.paint([q], BELLY3, 3 if q[0] % 4 == 0 else 1 if d == round(r * 0.25) else 2)
+    if spines:
+        for k, (x, y) in enumerate(pts[1:-1]):
+            if k % 2 == 0:
+                tx, ty = x, y - r
+                solid1(pic, D.poly([(tx - 1.6, ty + 1), (tx + 1.6, ty + 1), (tx - 0.5, ty - 3.5)]), SPINE)
+    return c
+
+
 def wyrm1(view, anim, t, i):
-    W, H, cx, FY = 96, 72, 48, 68
+    W, H, cx, FY = 96, 82, 48, 78
     pic = D.Pic(W, H)
-    snap = [0, -0.4, -0.8, -0.5, 1, 1, 0.6, 0.2][i] if anim == 'snap' else 0.0
+    snap = [0, -0.5, -1, -0.6, 1, 1, 0.6, 0.2][i] if anim == 'snap' else 0.0
     o = 1.0 if (anim == 'snap' and i in (2, 3, 4, 5)) else 0.0
     sway = math.sin(D.TAU * t)
-    heave = round(math.sin(D.TAU * t) * 1.2)
-    # the pool
-    pc = solid1(pic, D.ell(cx, FY - 5, 38, 7), POOL1)
+    heave = round(math.sin(D.TAU * t))
+    wl = FY - 6                                                     # the waterline
+    # the bog pool
+    pc = solid1(pic, D.ell(cx, FY - 5, 36, 8), POOL1)
     for q in pc:
         if q[1] == min(y for (x_, y) in pc if x_ == q[0]):
             pic.paint([q], POOL1, 0)
-    r_ = ((t * 2) % 1) * 22 + 4
-    for k in range(28):
-        a = k / 28 * D.TAU
-        q = (round(cx + math.cos(a) * r_), round(FY - 5 + math.sin(a) * r_ * 0.2))
+    rr = ((t * 2) % 1) * 20 + 26
+    for k in range(32):
+        a = k / 32 * D.TAU
+        q = (round(cx + math.cos(a) * rr * 0.9), round(FY - 5 + math.sin(a) * rr * 0.2))
         if q in pc and k % 3:
             pic.paint([q], POOL1, 1)
-    for (rx_, h) in ((-36, 11), (-34, 8), (35, 10), (37, 7)):         # reeds with cattails
+    for (rx_, h) in ((-34, 11), (-32, 8), (33, 10), (35, 7)):        # reeds with cattails
         for y in range(FY - 5 - h, FY - 3):
             pic.px[(cx + rx_, y)] = (REED, 2 if y > FY - 5 - h + 2 else 4)
             pic.part[(cx + rx_, y)] = 10 ** 5
         solid1(pic, D.ell(cx + rx_, FY - 6 - h, 1, 1.8), P(0.06, 0.55, 0.45))
-    for (px_, py) in ((-26, 0), (24, 1), (-12, 2)):
+    for (px_, py) in ((-26, 1), (25, 2)):
         solid1(pic, D.ell(cx + px_, FY + py - 5, 3.5, 1.5), PAD)
-    if view == 'right':
-        # the tail, then the coils, each breaking the water
-        tl = arch(pic, cx - 33, cx - 22, FY - 4, 6 + heave, 3.2, WYRM1.darker(0.15), True, 1)
-        solid1(pic, D.poly([(cx - 34, FY - 6), (cx - 39, FY - 14), (cx - 36, FY - 5)]), FIN1)       # its tail fin
-        arch(pic, cx - 24, cx - 4, FY - 4, 14 - heave, 6, WYRM1, True, 2)
-        # the neck: thick, rising out of the water at the front and arching forward
-        lean = snap * 6
-        pts = D.bez((cx - 2, FY - 2), (cx + 2 - lean * 0.5, FY - 30), (cx + 14 + lean, FY - 36 + abs(snap) * 3 + sway), 10)
-        tips = []
-        for j, a in enumerate(pts[1:-2]):                              # a sail of fin down the back of the neck
-            tips.append((a[0] - 8 - 3 * math.sin(j * 1.3), a[1] - 3 - j * 0.5))
-        sc = solid1(pic, D.poly([(p_[0] - 4, p_[1]) for p_ in pts[1:-2]] + tips[::-1]), FIN1)
-        for a, tp in zip(pts[1:-2], tips):
-            for q in D.line((round(a[0] - 4), round(a[1])), (round(tp[0]), round(tp[1]))):
-                if q in sc:
-                    pic.paint([q], FIN1, 4)
-        nc = solid1(pic, D.tube(pts, 8, 6), WYRM1)
-        scales(pic, nc, WYRM1)
-        for q in D.tube([(p_[0] + 3.5, p_[1] + 1) for p_ in pts[:-2]], 2.8, 2):   # belly plates down the front
-            if q in nc:
-                pic.paint([q], BELLY2, 3 if q[1] % 3 == 0 else 1)
-        hx, hy = round(pts[-1][0]), round(pts[-1][1])
-        ribbed_fin(pic, [(hx - 5, hy - 4), (hx - 15, hy - 11), (hx - 17, hy - 3), (hx - 14, hy + 4), (hx - 6, hy + 5)], FIN1, 2)   # the frill
-        for bx in (hx - 1, hx + 4):                                    # two horns swept back
-            solid1(pic, D.tube(D.bez((bx, hy - 6), (bx - 4, hy - 11), (bx - 9, hy - 12), 5), 1.6, 0.5), HORN1)
+    side = view == 'right'
+    ox_ = -3 if side else 0
+    # the coil: a big ring in the water, a smaller one stacked on it
+    coil_ring(pic, cx + ox_, FY - 9 - heave, 22, 7, 6.5, WYRMBD, math.pi, 2 * math.pi, wl, True, False)   # far half, low ring
+    coil_ring(pic, cx + ox_ + 1, FY - 19 - heave, 15, 5, 5.8, WYRMBD, math.pi, 2 * math.pi, None, True, False)  # far half, high ring
+    # the tail, trailing off the low ring across the water
+    tail = D.bez((cx + ox_ - 20, FY - 6), (cx + ox_ - 30, FY - 4), (cx + ox_ - 38, FY - 9), 8)
+    tc = solid1(pic, {q: b for q, b in D.tube(tail, 4.5, 1.2).items() if q[1] <= wl + 1}, WYRMB)
+    tp = tail[-1]
+    ribbed_fin(pic, [(tp[0] + 2, tp[1] - 1), (tp[0] - 4, tp[1] - 7), (tp[0] - 3, tp[1] + 1), (tp[0] + 1, tp[1] + 2)], FIN1, 4)
+    coil_ring(pic, cx + ox_, FY - 9 - heave, 22, 7, 6.5, WYRMB, 0, math.pi, wl, False, True)            # near half, low ring
+    # the neck: rising out of the top ring in an S
+    lean = snap * 7
+    if side:
+        neck = D.bez((cx + ox_ + 8, FY - 17 - heave), (cx + ox_ - 6 - lean * 0.4, FY - 36), (cx + 12 + lean, FY - 48 + abs(snap) * 4 + sway), 12)
+    elif view == 'down':
+        neck = D.bez((cx + 4, FY - 17 - heave), (cx - 10 + sway, FY - 32), (cx + sway, FY - 50 + snap * 6), 12)
+    else:
+        neck = D.bez((cx - 4, FY - 17 - heave), (cx + 10 + sway, FY - 32), (cx + sway, FY - 50 - snap * 3), 12)
+    coil_ring(pic, cx + ox_ + 1, FY - 19 - heave, 15, 5, 5.8, WYRMB, 0, math.pi, None, False, True)    # near half, high ring
+    if view != 'down':                                                # spines down the back of the neck
+        for k, a in enumerate(neck[1:-2]):
+            if k % 2 == 0:
+                bx = a[0] - (5 if side else 0)
+                solid1(pic, D.poly([(bx - 1.6, a[1] + 1), (bx + 1.6, a[1] + 1), (bx - (3 if side else 0), a[1] - 4)]), SPINE)
+    nc = solid1(pic, D.tube(neck, 6, 4.6), WYRMB)
+    scales(pic, nc, WYRMB)
+    if view != 'up':                                                  # the belly up the front of the neck
+        for k, (x, y) in enumerate(neck[:-1]):
+            off = 3 if side else 0
+            for d in range(-2, 3):
+                q = (round(x + off + (d if not side else 0)), round(y + (d if side else 0)))
+                if q in nc:
+                    pic.paint([q], BELLY3, 3 if (q[1] % 3 == 0) else 1)
+    hx, hy = round(neck[-1][0]), round(neck[-1][1])
+    if side:
+        # crest frill, horns, then the head: skull, long snout, a hinged jaw, teeth, a brow over a glowing eye
+        ribbed_fin(pic, [(hx - 4, hy - 4), (hx - 14, hy - 12), (hx - 17, hy - 4), (hx - 13, hy + 3), (hx - 5, hy + 4)], FIN1, 2)
+        for bx, L in ((hx - 1, 10), (hx + 4, 8)):
+            hc_ = solid1(pic, D.tube(D.bez((bx, hy - 6), (bx - 4, hy - 11), (bx - L, hy - 12), 5), 1.8, 0.5), HORN1)
+            for q in hc_:
+                if (q[0] + q[1]) % 2 == 0:
+                    pic.paint([q], HORN1, 3)
         hinge = (hx + 1, hy + 3)
-        J = lambda q: rot(q, hinge, o * 0.45)
+        J = lambda q: rot(q, hinge, o * 0.5)
         if o:
-            solid1(pic, D.poly([hinge, (hx + 19, hy + 1), J((hx + 18, hy + 5)), J((hx + 2, hy + 7))]), P(0.97, 0.6, 0.55))
-        jc = solid1(pic, D.poly([J((hx - 1, hy + 3)), J((hx + 17, hy + 4)), J((hx + 16, hy + 8)), J((hx + 1, hy + 9))]), WYRM1)
+            solid1(pic, D.poly([hinge, (hx + 20, hy + 1), J((hx + 19, hy + 5)), J((hx + 2, hy + 7))]), P(0.97, 0.6, 0.55))
+            solid1(pic, D.ell(*J((hx + 9, hy + 6)), 4, 1.4), P(0.95, 0.45, 0.75))          # its tongue
+        jc = solid1(pic, D.poly([J((hx - 1, hy + 3)), J((hx + 18, hy + 4)), J((hx + 17, hy + 8)), J((hx + 1, hy + 9))]), WYRMB)
         for q in jc:
-            if (q[0], q[1] + 1) not in jc:
-                pic.paint([q], BELLY2, 2)
-        skull = solid1(pic, D.ell(hx + 2, hy - 1, 9, 6.5), WYRM1)
-        snout = solid1(pic, D.poly([(hx + 4, hy - 5), (hx + 19, hy - 2), (hx + 19, hy + 3), (hx + 4, hy + 4)]), WYRM1)
-        scales(pic, skull, WYRM1)
-        for k in range(3, 19, 3):                                      # teeth along both jaws
+            if (q[0], q[1] + 1) not in jc or (q[0], q[1] + 2) not in jc:
+                pic.paint([q], BELLY3, 2)
+        for k in range(3):                                            # cheek spikes
+            solid1(pic, D.poly([(hx - 3 + k * 3, hy + 3), (hx - 1 + k * 3, hy + 3), (hx - 4 + k * 3, hy + 8)]), SPINE)
+        skull = solid1(pic, D.ell(hx + 2, hy - 1, 9, 6.5) | D.poly([(hx + 4, hy - 6), (hx + 12, hy - 5), (hx + 18, hy - 3),
+                                                                   (hx + 21, hy - 1), (hx + 21, hy + 2), (hx + 17, hy + 3), (hx + 4, hy + 4)]).keys() and
+                       set(D.ell(hx + 2, hy - 1, 9, 6.5)) | set(D.poly([(hx + 4, hy - 6), (hx + 12, hy - 5), (hx + 18, hy - 3),
+                                                                       (hx + 21, hy - 1), (hx + 21, hy + 2), (hx + 17, hy + 3), (hx + 4, hy + 4)])), WYRMB)
+        scales(pic, skull, WYRMB)
+        for k in range(5, 18):                                        # the ridge down its snout, lit
+            q = (hx + k, hy - 5 + (k * 4) // 17)
+            if q in skull:
+                pic.paint([q], WYRMB, 1)
+        for k in range(4, 20, 3):
             pic.px[(hx + k, hy + 3)] = (None, (244, 238, 220))
             if o:
-                q = J((hx + k, hy + 4))
+                q = J((hx + k - 1, hy + 4))
                 pic.px[(round(q[0]), round(q[1]))] = (None, (244, 238, 220))
-        pic.px[(hx + 18, hy - 1)] = (WYRM1, 4)
-        pic.px[(hx + 17, hy - 1)] = (WYRM1, 4)
-        for k in range(0, 9):                                          # a heavy brow
-            pic.px[(hx + 3 + k, hy - 5 + (1 if k > 5 else 0))] = (WYRM1, 4)
+        pic.px[(hx + 19, hy - 1)] = (WYRMB, 4)
+        for k in range(0, 9):
+            pic.px[(hx + 3 + k, hy - 5 + (1 if k > 5 else 0))] = (WYRMB, 4)
         ember1(pic, [(hx + 7, hy - 3), (hx + 8, hy - 3), (hx + 9, hy - 3)])
-        for g in range(3):                                             # gill slits
+        for g in range(3):
             for d in range(4):
-                pic.px[(hx - 5 + g * 2, hy - 2 + d)] = (WYRM1, 4)
-        for k in range(5):                                             # barbels
-            q = J((hx + 12 - k // 3, hy + 9 + k))
+                pic.px[(hx - 5 + g * 2, hy - 2 + d)] = (WYRMB, 4)
+        for k in range(5):
+            q = J((hx + 13 - k // 3, hy + 9 + k))
             pic.px[(round(q[0]), round(q[1]))] = (FIN1, 2)
             pic.part[(round(q[0]), round(q[1]))] = 10 ** 5
-        arch(pic, cx + 6, cx + 24, FY - 4, 9 + heave, 5, WYRM1, True, 3)   # a coil in front of the neck
-        return pic
-    # facing us, or away: coils to both sides, the neck rising in the middle
-    arch(pic, cx - 34, cx - 14, FY - 4, 11 + heave, 5.5, WYRM1.darker(0.1), True, 1)
-    arch(pic, cx + 14, cx + 34, FY - 4, 10 - heave, 5, WYRM1.darker(0.1), True, 2)
-    toward = view == 'down'
-    pts = D.bez((cx - 2, FY - 2), (cx + 6 + sway, FY - 20), (cx + sway, FY - 34 + (snap * 5 if toward else -snap * 3)), 10)
-    if not toward:
-        for a in pts[1:-1]:                                            # the sail down its back, seen from behind
-            solid1(pic, D.poly([(a[0] - 2.5, a[1] + 1), (a[0] + 2.5, a[1] + 1), (a[0], a[1] - 5)]), FIN1)
-    nc = solid1(pic, D.tube(pts, 9, 7), WYRM1)
-    scales(pic, nc, WYRM1)
-    if toward:
-        for q in D.tube(pts[:-1], 3.6, 2.8):
-            if q in nc:
-                pic.paint([q], BELLY2, 3 if q[1] % 3 == 0 else 1)
-    hx, hy = round(pts[-1][0]), round(pts[-1][1])
-    for s_ in (-1, 1):
-        ribbed_fin(pic, [(hx + s_ * 7, hy - 3), (hx + s_ * 18, hy - 9), (hx + s_ * 17, hy - 1), (hx + s_ * 13, hy + 4), (hx + s_ * 7, hy + 3)], FIN1, 3 + s_)
-        solid1(pic, D.tube(D.bez((hx + s_ * 4, hy - 6), (hx + s_ * 8, hy - 11), (hx + s_ * 9, hy - 15), 5), 1.6, 0.5), HORN1)
-    hc = solid1(pic, D.ell(hx, hy, 10, 7), WYRM1)
-    scales(pic, hc, WYRM1)
-    if toward:
-        mw = solid1(pic, D.ell(hx, hy + 4, 7, 3 + o * 2), P(0.97, 0.6, 0.55) if o else WYRM1)
-        if o:
-            for k in (-5, -2, 2, 5):
-                pic.px[(hx + k, hy + 2)] = (None, (244, 238, 220))
-                pic.px[(hx + k + (1 if k < 0 else -1), hy + 6 + round(o))] = (None, (244, 238, 220))
-        else:
-            for k in range(-6, 7):
-                pic.px[(hx + k, hy + 4)] = (WYRM1, 4)
-            for k in (-4, 4):
-                pic.px[(hx + k, hy + 5)] = (None, (244, 238, 220))
-        pic.px[(hx - 2, hy + 1)] = (WYRM1, 4)
-        pic.px[(hx + 2, hy + 1)] = (WYRM1, 4)
+    else:
         for s_ in (-1, 1):
-            for k in range(4):
-                pic.px[(hx + s_ * 3 + s_ * (k // 2), hy - 4 + (1 if k > 1 else 0))] = (WYRM1, 4)
-            for k in range(5):
-                pic.px[(hx + s_ * 5, hy + 7 + k)] = (FIN1, 2)
-                pic.part[(hx + s_ * 5, hy + 7 + k)] = 10 ** 5
-        ember1(pic, [(hx - 4, hy - 2), (hx - 3, hy - 2), (hx - 5, hy - 2)])
-        ember1(pic, [(hx + 4, hy - 2), (hx + 3, hy - 2), (hx + 5, hy - 2)])
-    for k in range(3):                                                 # slime dripping off it
-        q = (t * 2 + k / 3) % 1
-        a = pts[2 + k * 2]
-        pic.emit({(round(a[0]) + 7, round(a[1] + q * 8)): (150, 210, 170)})
+            ribbed_fin(pic, [(hx + s_ * 7, hy - 3), (hx + s_ * 18, hy - 10), (hx + s_ * 17, hy - 1), (hx + s_ * 13, hy + 4), (hx + s_ * 7, hy + 3)], FIN1, 3 + s_)
+            hc_ = solid1(pic, D.tube(D.bez((hx + s_ * 4, hy - 6), (hx + s_ * 8, hy - 12), (hx + s_ * 10, hy - 16), 5), 1.8, 0.5), HORN1)
+            for q in hc_:
+                if (q[0] + q[1]) % 2 == 0:
+                    pic.paint([q], HORN1, 3)
+        for s_ in (-1, 1):                                            # cheek spikes
+            for k in range(2):
+                solid1(pic, D.poly([(hx + s_ * (8 + k * 2), hy + 1 + k * 2), (hx + s_ * (8 + k * 2), hy + 3 + k * 2), (hx + s_ * (14 + k * 2), hy + 4 + k * 3)]), SPINE)
+        hc = solid1(pic, D.ell(hx, hy, 10, 7.5), WYRMB)
+        scales(pic, hc, WYRMB)
+        for k in range(-6, 3):                                        # a crest ridge over the brow (seen from the front)
+            solid1(pic, D.poly([(hx - 1, hy + k), (hx + 1, hy + k), (hx, hy + k - 2)]), SPINE) if k % 3 == 0 and view == 'down' else None
+        if view == 'up':                                              # from behind: spines down the back of its head
+            for k in range(-5, 7, 3):
+                solid1(pic, D.poly([(hx - 1.5, hy + k + 1), (hx + 1.5, hy + k + 1), (hx, hy + k - 2)]), SPINE)
+        if view == 'down':
+            sn = solid1(pic, D.ell(hx, hy + 5, 7, 4), WYRMB)                # the snout toward us
+            if o:
+                solid1(pic, D.ell(hx, hy + 6, 5.5, 3), P(0.97, 0.6, 0.55))
+                solid1(pic, D.ell(hx, hy + 7, 2.5, 1.2), P(0.95, 0.45, 0.75))
+                for k in (-4, -2, 2, 4):
+                    pic.px[(hx + k, hy + 4)] = (None, (244, 238, 220))
+                    pic.px[(hx + k + (1 if k < 0 else -1), hy + 8)] = (None, (244, 238, 220))
+            else:
+                for k in range(-5, 6):
+                    pic.px[(hx + k, hy + 6)] = (WYRMB, 4)
+                for k in (-4, 4):
+                    pic.px[(hx + k, hy + 7)] = (None, (244, 238, 220))
+            pic.px[(hx - 2, hy + 3)] = (WYRMB, 4)
+            pic.px[(hx + 2, hy + 3)] = (WYRMB, 4)
+            for s_ in (-1, 1):
+                for k in range(4):
+                    pic.px[(hx + s_ * 3 + s_ * (k // 2), hy - 4 + (1 if k > 1 else 0))] = (WYRMB, 4)
+                for k in range(5):
+                    pic.px[(hx + s_ * 6, hy + 8 + k)] = (FIN1, 2)
+                    pic.part[(hx + s_ * 6, hy + 8 + k)] = 10 ** 5
+            ember1(pic, [(hx - 4, hy - 2), (hx - 3, hy - 2), (hx - 5, hy - 2)])
+            ember1(pic, [(hx + 4, hy - 2), (hx + 3, hy - 2), (hx + 5, hy - 2)])
+    # foam where the coil meets the water, slime dripping
+    from lib.draw2d import _h
+    for k in range(48):                                               # foam where the coil meets the water
+        a = k / 48 * math.pi
+        q = (round(cx + ox_ + math.cos(a) * (24 + _h(k, i, 3) * 2)), round(wl + 1 + math.sin(a) * 2.5))
+        if _h(k // 2, i // 2, 5) > 0.35:
+            pic.px[q] = (None, (226, 240, 232) if _h(k, 1, 6) > 0.5 else (170, 206, 196))
+    for k in range(2):
+        q = (t * 2 + k / 2) % 1
+        a = neck[3 + k * 4]
+        pic.emit({(round(a[0]) + 6, round(a[1] + q * 8)): (150, 210, 170)})
     return pic
 
 
 def bog_wyrm():
-    return small(wyrm1, (192, 144, 96, 136), [('idle', 8, 130), ('snap', 8, 80)])
+    return small(wyrm1, (192, 164, 96, 156), [('idle', 8, 130), ('snap', 8, 80)])
 
 
 HAND['bog-wyrm'] = bog_wyrm
