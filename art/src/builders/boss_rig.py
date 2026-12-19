@@ -1108,3 +1108,89 @@ def _sentinel_heap(r):
 
 
 boss('sentinel', sentinel, [('idle', 6, 300), ('walk', 8, 110), ('cleave', 8, 85), ('bash', 8, 90), ('cleansed', 1, 1000)], 2.0)
+
+
+# ===========================================================================
+# Shadowed Pip: a small boy wrapped in darkness like a blanket, only his face showing, hugging his wooden toy guard
+# (painted like Wren: a blue gambeson, a grey tabard with a gold crest, a round buckler). He is scared, not cruel:
+# he stamps and throws his arms up (attack), hides his face (hide), wails (cry).
+# ===========================================================================
+BLANKET = P(0.76, 0.42, 0.34)
+BLANKET_L = P(0.74, 0.36, 0.48)
+PIPSKIN = P(0.07, 0.3, 0.88)
+PIPHAIR = P(0.07, 0.45, 0.42)
+TOY_BLUE = P(0.6, 0.45, 0.58)
+TOY_TABARD = P(0.6, 0.06, 0.8)
+TOY_WOOD = P(0.08, 0.5, 0.6)
+CREST = (232, 176, 75)
+TEAR = (170, 220, 255)
+
+
+def pip(r, anim, t, i, n):
+    flare = [0, 0.5, 1.0, 1.0, 0.5, 0.1][i] if anim == 'attack' else 0.0
+    hide = [0.3, 0.8, 1.0, 1.0, 1.0, 0.6][i] if anim == 'hide' else 0.0
+    cry = [0.3, 0.8, 1.0, 1.0, 0.9, 0.5][i] if anim == 'cry' else 0.0
+    shake = (0.4 if i % 2 else -0.4) if anim == 'hide' and i in (2, 3, 4) else 0.0
+    step = math.sin(2 * math.pi * t) if anim == 'walk' else 0.0
+    breathe = math.sin(2 * math.pi * t) * 0.3 if anim == 'idle' else 0.0
+    stamp = 1.2 if anim == 'attack' and i in (2, 3) else 0.0
+    # the hem of the blanket pooling on the ground, tendrils curling off it
+    for k in range(8):
+        a = k / 8 * 2 * math.pi + 0.2
+        reach = 5.2 + flare * 4.0 + (k % 2) * 0.8 + step * 0.5 * (1 if k % 2 else -1)
+        tip = (math.cos(a) * reach + shake, math.sin(a) * reach * 0.9, 0.3 + flare * (1.5 + (k % 3)))
+        r.limb([(math.cos(a) * 3.4 + shake, math.sin(a) * 3.0, 2.4), tip], 1.4, 0.5 + flare * 0.3, BLANKET,
+               bias=0.1 if r.faces((0, 0), (math.cos(a), math.sin(a))) else -0.9)
+        if flare > 0.6:                                             # little grasping hands at the ends of the tendrils
+            for f in (-1, 1):
+                r.px((tip[0] + f * 0.6, tip[1], tip[2] + 0.8), BLANKET_L, bias=0.12)
+    # the blanket itself: a lumpy dome, a hood over his head
+    hz = 9.6 - hide * 1.6 + breathe
+    r.limb([(shake, 0, 1.0), (shake, 0, 5.0), (shake, 0.2, hz - 1.2)], 5.0 + flare * 0.6, 3.6, BLANKET, bias=0,
+           deco=lambda c, pts: [r.pic.paint([q], BLANKET_L, 2) for q in c if c[q] == 2 and (q[0] * 3 + q[1] * 2) % 11 == 0])
+    hood = (shake, 0.0, hz)
+    r.ball(hood, 3.4, 3.2, BLANKET, bias=0.05)
+    r.poly([(shake - 0.8, -1.6, hz + 2.4), (shake + 0.8, -1.6, hz + 2.4), (shake + math.sin(2 * math.pi * t) * 0.6, -3.4, hz + 3.6)], BLANKET, bias=0.04)
+    # his face peeking out of the hood: wavy brown fringe, big frightened eyes
+    face = (shake, 2.0, hz - 0.4)
+    if hide < 0.7:
+        r.ball(face, 2.2, 2.1, PIPSKIN, side=0.8, bias=0.4)
+        r.ball((shake, 2.3, hz + 1.2), 2.3, 0.9, PIPHAIR, side=0.9, bias=0.45)
+        for s in (-1, 1):
+            r.px((shake + s * 0.8, 3.0, hz - 0.2), (30, 24, 40), face, bias=0.9)
+            r.px((shake + s * 0.8, 3.0, hz + 0.3), (250, 250, 255), face, bias=0.91)
+            if cry:
+                for k in range(1, 1 + int(cry * 3)):
+                    r.px((shake + s * 0.9, 3.0, hz - 0.4 - k * 0.6), TEAR, face, bias=0.92)
+        if cry > 0.6:
+            r.px((shake, 3.0, hz - 1.3), (90, 30, 40), face, bias=0.9)                         # his mouth, wailing
+            r.px((shake, 3.0, hz - 1.8), (90, 30, 40), face, bias=0.9)
+    # his arms: hugging the toy, or thrown up in a tantrum, or over his face
+    for s in (-1, 1):
+        if flare > 0.3:
+            hand = (shake + s * 3.6, 1.6, hz + 2.6 + flare * 2.0)
+        elif hide > 0.6:
+            hand = (shake + s * 0.6, 3.0, hz - 0.2)
+        else:
+            hand = (shake + s * 1.2, 3.2, hz - 3.4)
+        sh = (shake + s * 2.4, 1.0, hz - 1.8)
+        r.limb([sh, hand], 1.0, 0.8, BLANKET_L if r.near(s) else BLANKET, bias=0.5 if r.near(s) or hide > 0.6 else -0.3)
+        r.ball(hand, 0.7, 0.7, PIPSKIN, bias=0.55 if r.near(s) or hide > 0.6 else -0.25)
+    # the toy guard, hugged to his chest (or flung up with his arms in the tantrum)
+    toy = (shake, 3.4, hz - 4.2) if flare <= 0.3 else (shake + 0.4, 2.6, 1.6)
+    tb = 0.48 if flare <= 0.3 else 0.3
+    r.limb([(toy[0], toy[1], toy[2] - 1.8), (toy[0], toy[1], toy[2] + 0.8)], 1.1, 1.1, TOY_BLUE, bias=tb)
+    r.poly([(toy[0] - 0.6, toy[1] + 0.8, toy[2] + 0.6), (toy[0] + 0.6, toy[1] + 0.8, toy[2] + 0.6), (toy[0] + 0.6, toy[1] + 0.8, toy[2] - 1.4),
+            (toy[0] - 0.6, toy[1] + 0.8, toy[2] - 1.4)], TOY_TABARD, bias=tb + 0.01)
+    r.px((toy[0], toy[1] + 0.9, toy[2] - 0.2), CREST, toy, bias=tb + 0.02)
+    r.ball((toy[0], toy[1], toy[2] + 1.8), 1.0, 1.0, TOY_WOOD, bias=tb + 0.01)                 # its painted head
+    r.px((toy[0], toy[1] + 0.8, toy[2] + 1.6), (40, 30, 30), toy, bias=tb + 0.03)
+    r.ball((toy[0] + 1.3, toy[1] + 0.5, toy[2] - 0.4), 1.0, 1.0, TOY_WOOD.darker(0.15), side=0.4, bias=tb + 0.015)   # its buckler
+    if anim == 'attack' and i >= 2:                                 # the stamp: a ring of shadow off his feet
+        rad = 3 + (i - 2) * 3.5
+        for j in range(14):
+            a = j / 14 * 2 * math.pi
+            r.px((math.cos(a) * rad, math.sin(a) * rad * 0.9, 0.3), (150, 110, 220), bias=4)
+
+
+boss('pip', pip, [('idle', 4, 400), ('walk', 8, 110), ('attack', 6, 100), ('hide', 6, 110), ('cry', 6, 120)], 1.7)

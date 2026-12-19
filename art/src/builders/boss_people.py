@@ -241,50 +241,7 @@ def mirror_knight():
 PEOPLE['mirror-knight'] = (mirror_knight, [('idle', 4, 400), ('walk', 8, 110), ('slash', 6, 85)])
 
 
-TOY = [box((0, 0, 3.2), (1.3, 0.9, 2.0), ramp('#10204A', '#1E3A7A', '#3060B0', '#5090E0'), 'body'),
-       ell((0, 0, 6.2), 1.2, ramp('#5A3A20', '#8A6038', '#B88A58', '#D8AC78'), 'head'),
-       cyl((0, 0, 7.6), (1.3, 1.3, 0.5), ramp('#4A1010', '#8A2020', '#C03A30'), 'hat'),
-       cyl((1.8, 0, 3.8), (0.3, 0.3, 3.0), ramp('#3A2A1A', '#6A5034', '#9A7850'), 'spear'),
-       box((-0.6, 0, 0.6), (0.5, 0.6, 0.8), ramp('#3A2A1A', '#6A5034'), 'leg'), box((0.6, 0, 0.6), (0.5, 0.6, 0.8), ramp('#3A2A1A', '#6A5034'), 'leg')]
-
-
-# Pip is a shadow, but a small boy first: his own lighter ramps (the blue jacket the Caravan is patched with,
-# lilac-grey skin, hair with a sheen) so he reads at a glance instead of as a black blot
-PIP_CLOTH = ramp('#141C38', '#1E2C56', '#2C4078', '#3C5898', '#5276B6', '#7898D0')
-PIP_PANTS = ramp('#120E1C', '#1E182C', '#2C2440', '#3C3256', '#50446C')
-PIP_SKIN = ramp('#2A2238', '#40364E', '#584E6A', '#746A88', '#948AA6', '#B4ACC4')
-PIP_HAIR = ramp('#0C0814', '#181224', '#261E36', '#362A4C', '#4A3C64', '#625080')
-
-
-def pip():
-    toys = {d: render(TOY, FACING[d], (24, 24), (12, 20), 1.6) for d in DIR8}
-    spec = dict(body='child', shade=PIP_CLOTH, parts={'body': PIP_SKIN, 'heads': PIP_SKIN, 'hair': PIP_HAIR, 'legs': PIP_PANTS,
-                                                       'torso': PIP_CLOTH},
-                items=['body', 'heads_human_child', 'hair_wavy_child', 'torso_clothes_child_shirt', 'legs_childpants'])
-    fr, feet = figure(spec, _seqs({'attack': ('jump', None)}))
-    out = {}
-    for a, by in fr.items():
-        out[a] = {}
-        for d, fs in by.items():
-            res = []
-            for j, f in enumerate(fs):
-                f = aura(f, VOID[1], 1, j)
-                im = Image.new('RGBA', f.size)
-                fdeg = math.radians(FACING[d])
-                hx = 96 - math.sin(fdeg) * 7 + math.cos(fdeg) * 2      # the toy in his right hand
-                hy = feet - 13 + (-3 if a == 'attack' and j in (1, 2, 3) else 0)
-                behind = math.cos(fdeg) * 0 + math.sin(fdeg) < -0.3
-                if behind:
-                    place(im, toys[d], hx - 12, hy - 20)
-                im.alpha_composite(f)
-                if not behind:
-                    place(im, toys[d], hx - 12, hy - 20)
-                res.append(im)
-            out[a][d] = res
-    return out, (192, 192, 96, feet)
-
-
-PEOPLE['pip'] = (pip, [('idle', 4, 400), ('walk', 8, 110), ('attack', 5, 110)])
+# Shadowed Pip is drawn in boss_rig.py (redrawn 2026-12-19: a child in a blanket of shadow, hugging his toy guard)
 
 
 TUBE = [cyl((0, 0, 3), (0.9, 0.9, 2.6), ramp('#3A2410', '#6A4420', '#9A6A34', '#C8964C', '#E8C070'), 'tube', pitch=70),
