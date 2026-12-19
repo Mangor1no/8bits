@@ -543,6 +543,10 @@ def _hare_pose(anim, t, i, n):
         p['bob'] = max(0.0, math.sin(2 * math.pi * u)) * 3.5
         p['lift'] = [max(0.0, math.sin(2 * math.pi * u)) * 1.5] * 4
         p['pitch'] = -math.sin(2 * math.pi * u) * 1.0
+    if anim == 'idle':                                              # it sits up on its haunches, ears twitching
+        p['pitch'] = 1.7
+        p['hl'] = [1.6, 1.6]
+        p['ears'] = 0.3 if i == 2 else 0.0
     if anim == 'attack':                                            # it turns its back and double-kicks
         u = [0, 0.3, 0.6, 1.0, 1.0, 0.6, 0.3, 0][i]
         p['hl'] = [-u * 5, -u * 5]
@@ -562,6 +566,15 @@ HARE_SPEC = dict(body=HARE, belly=HARE_BELLY, dark=HARE_D, L=4.5, R=3.6, W=2.0, 
                  paw=HARE_BELLY, pose=_hare_pose)
 HARE_SPEC['headfn'] = hare_head(HARE_SPEC)
 HARE_SPEC['tail'] = _hare_tail
+
+
+def _hare_extra(r, at, p, z0):
+    for s in (-1, 1):                                               # big haunches, as a hare has
+        r.ball(at(s * 1.9, -2.6, z0 - 0.6 - p['pitch'] * 0.8), 2.4, 2.6, HARE if r.faces((0, 0), (s, 0)) or r.ca > 0.9 or r.ca < -0.9 else HARE_D,
+               bias=0.3 if r.faces((0, 0), (s, 0)) else -0.6)
+
+
+HARE_SPEC['extra'] = _hare_extra
 MOBS['dusk-hare'] = beast(HARE_SPEC)
 
 
@@ -791,14 +804,17 @@ def wing(r, s, z, root_y, span, chord, flap, pal, struts=None, fringe=None, bias
     a = 0.55 + flap * 0.7                                            # held in a raised V, beating up and down
     tip = (s * span * math.cos(a), root_y - chord * 0.2, z + span * math.sin(a))
     mid = (s * span * 0.55 * math.cos(a), root_y + 0.4, z + span * 0.55 * math.sin(a) + 0.5)
-    back = [(s * span * 0.95 * math.cos(a), root_y - chord * 0.8, z + span * 0.95 * math.sin(a) - 1 - dip),
-            (s * span * 0.6 * math.cos(a), root_y - chord, z + span * 0.6 * math.sin(a) - 1.5 - dip),
-            (s * span * 0.25 * math.cos(a), root_y - chord * 0.9, z + span * 0.25 * math.sin(a) - 1 - dip)]
-    pts = [(s * 0.8, root_y + 0.6, z), mid, tip] + back + [(s * 0.8, root_y - chord * 0.5, z - 0.5)]
+    # the trailing edge level with the leading edge (the wing seen spread from above in every view), scalloped
+    back = [(s * span * 0.95 * math.cos(a), root_y - chord * 0.8, z + span * 0.95 * math.sin(a)),
+            (s * span * 0.78 * math.cos(a), root_y - chord * 0.75 + dip * 0.4, z + span * 0.78 * math.sin(a)),
+            (s * span * 0.6 * math.cos(a), root_y - chord, z + span * 0.6 * math.sin(a)),
+            (s * span * 0.42 * math.cos(a), root_y - chord * 0.8 + dip * 0.4, z + span * 0.42 * math.sin(a)),
+            (s * span * 0.25 * math.cos(a), root_y - chord * 0.9, z + span * 0.25 * math.sin(a))]
+    pts = [(s * 0.8, root_y + 0.6, z), mid, tip] + back + [(s * 0.8, root_y - chord * 0.5, z)]
     def deco(c, sp):
         if struts:
             for k in (0.35, 0.65, 0.95):
-                a2 = (s * span * k * math.cos(a), root_y - chord * 0.9, z + span * k * math.sin(a) - 1.4 - dip)
+                a2 = (s * span * k * math.cos(a), root_y - chord * 0.9, z + span * k * math.sin(a))
                 p0, p1 = r.P(s * 0.8, root_y + 0.4, z), r.P(*a2)
                 for q in D.line((round(p0[0]), round(p0[1])), (round(p1[0]), round(p1[1]))):
                     if q in c:
@@ -862,7 +878,7 @@ def ice_bat(view, anim, t, i):
     r.ball((0, 0, z), 3.0, 3.6, BAT, side=2.6)
     hc = (0, 1.4, z + 3.2)
     for s in (-1, 1):
-        r.poly([(s * 0.6, 1.0, z + 4.4), (s * 2.2, 0.8, z + 4.2), (s * 1.8, 0.4, z + 7.4)], BAT if s > 0 else BAT_D, bias=-0.2)
+        r.poly([(s * 0.4, 1.0, z + 4.4), (s * 2.8, 0.8, z + 4.0), (s * 2.2, 0.4, z + 8.6)], BAT if s > 0 else BAT_D, bias=-0.2)
     r.ball(hc, 2.0, 1.8, BAT)
     for s in (-1, 1):
         r.px((s * 0.9, 3.2, z + 3.6), EMBER[1] if False else (150, 230, 255), hc, bias=0.9)
@@ -898,8 +914,8 @@ def ink_moth(view, anim, t, i):
         if (ex, ey) in c:
             r.pic.px[(ex, ey)] = (None, (200, 160, 255))
     for s in (-1, 1):                                               # fore and hind wings
-        wing(r, s, z + 1, 0.8, 10, 7, p['flap'], PAGEW, fringe=page, bias=-0.5 if s < 0 else 0.6)
-        wing(r, s, z - 0.5, -2.5, 7.5, 5, p['flap'] * 0.8, PAGEW.darker(0.1), fringe=page, bias=-0.6 if s < 0 else 0.5)
+        wing(r, s, z + 1, 0.8, 12, 8, p['flap'], PAGEW, fringe=page, bias=-0.5 if s < 0 else 0.6)
+        wing(r, s, z - 0.5, -2.5, 9, 6, p['flap'] * 0.8, PAGEW.darker(0.1), fringe=page, bias=-0.6 if s < 0 else 0.5)
     r.ball((0, -0.5, z), 2.0, 2.0, MOTH, side=4.6)
     hc = (0, 3.2, z + 1.0)
     r.ball(hc, 2.0, 1.9, MOTH)

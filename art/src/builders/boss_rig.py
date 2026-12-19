@@ -355,7 +355,7 @@ def _shag(c, x, y, w, ry, pal, r):
 
 
 YETI = dict(body=FUR, dark=FUR_D, skin=YSKIN, hipw=2.6, leg=4.2, lr=2.0, stride=2.2, belly=(5.0, 3.8),
-            chest=(6.8, 5.6, 6.4, 8.0), sw=6.0, shz=10.0, arm=10.5, ar=2.3, hand=2.1, headz=11.2, headfwd=4.0,
+            chest=(6.8, 5.6, 6.4, 8.0), sw=6.0, shz=10.0, arm=10.5, ar=2.4, hand=2.3, headz=11.0, headfwd=5.0,
             hump=(-2.6, 11.0, 5.6, 4.4, 5.0), armfwd=3.6, hump_deco=False)
 
 
@@ -373,12 +373,17 @@ def avalanche_troll(r, anim, t, i, n):
     hx, hy, hz = o['head']
     # the head sunk between the shoulders: a shaggy crown, the face a dark mask below it
     r.ball((hx, hy - 0.8, hz + 0.6), 4.0, 3.4, FUR, bias=0.2, deco=lambda c, x, y, w, ry: _shag(c, x, y, w, ry, FUR, r))
-    r.ball((hx, hy + 1.6, hz - 0.8), 2.8, 2.4, YSKIN, side=2.0, bias=0.4)
-    r.ball((hx, hy - 0.2, hz + 2.2), 3.2, 1.5, FUR, side=3.0, bias=0.45)                     # the brow of fur
+    r.ball((hx, hy + 1.6, hz - 0.8), 3.0, 2.6, YSKIN, side=2.6, bias=0.4)
+    r.ball((hx, hy + 2.4, hz - 2.2), 2.4, 1.4, YSKIN, side=2.2, bias=0.42)                  # a heavy jaw, under-bitten
+    r.ball((hx, hy - 0.2, hz + 2.2), 3.4, 1.6, FUR, side=3.4, bias=0.45)                     # the brow of fur
+    for s_ in (-1, 1):                                               # shaggy cheeks
+        r.ball((hx + s_ * 2.8, hy - 0.4, hz - 0.4), 1.2, 1.8, FUR, bias=0.43 if r.near(s_) else -0.1)
     for s in (-1, 1):
         r.px((hx + s * 1.1, hy + 3.4, hz - 0.2), (150, 230, 255), (hx, hy + 1.6, hz - 0.8), bias=0.6)
         r.limb([(hx + s * 1.4, hy + 3.0, hz - 2.0), (hx + s * 1.8, hy + 3.4, hz - 0.2)], 0.55, 0.3, ICE, bias=0.6)  # tusks up
-    r.px((hx, hy + 3.8, hz - 1.6), (30, 30, 50), (hx, hy + 1.6, hz - 0.8), bias=0.62)
+    r.px((hx, hy + 3.9, hz - 1.6), (30, 30, 50), (hx, hy + 1.6, hz - 0.8), bias=0.62)
+    for k in (-1, 0, 1):                                             # its lower teeth
+        r.px((hx + k * 0.8, hy + 3.8, hz - 2.0), (236, 244, 255), (hx, hy + 2.4, hz - 2.2), bias=0.65)
     for k in range(5):                                              # icicles hanging off its forearms and back
         for s in (-1, 1):
             hand = o['hand%d' % s]
