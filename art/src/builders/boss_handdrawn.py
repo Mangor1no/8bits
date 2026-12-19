@@ -2007,7 +2007,7 @@ HAND['colossus'] = colossus
 # ---------------------------------------------------------------------------
 # the bosses redrawn from references in eight views (boss_rig.py): they replace the pack-based ones above
 # ---------------------------------------------------------------------------
-RIGGED = {'gloomhound', 'bramblebeast', 'avalanche-troll', 'thornwall', 'cinder-golem', 'echo', 'codex', 'thornmother', 'herald', 'sentinel', 'pip', 'mirror-knight', 'ice-warden', 'despair', 'vanguard', 'hollow-vanguard'}
+RIGGED = {'gloomhound', 'bramblebeast', 'avalanche-troll', 'thornwall', 'cinder-golem', 'echo', 'codex', 'thornmother', 'herald', 'sentinel', 'pip', 'mirror-knight', 'ice-warden', 'despair', 'vanguard', 'hollow-vanguard', 'black-knight', 'keeper-21', 'hollow-keeper'}
 
 
 def _rigged(name):

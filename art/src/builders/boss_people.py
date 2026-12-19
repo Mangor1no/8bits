@@ -25,14 +25,8 @@ from .creatures import DIR8, FACING
 PEOPLE = {}
 
 # ---- ramps
-VOID = ramp('#050409', '#0B0814', '#141020', '#1E1830', '#2A2142', '#382C56')        # the shadow inside armour
-KEEPER = ramp('#14121C', '#24202E', '#383246', '#4E4660', '#685E7E', '#8A7EA0', '#ACA2C2')        # cracked black plate
-KEEPER_FROST = ramp('#0C0A10', '#1A1622', '#2E2838', '#5A6E84', '#9CC0D4', '#C9E4F0')  # frost on gauntlets and boots
-CLOAK = ramp('#0C0A12', '#16121E', '#221C2E', '#30283E', '#403652')
-SIREN = ramp('#08101A', '#122030', '#1E3246', '#2E4A62', '#46688A', '#6A90B0')
 SHADE = cp.SHADE
 EMBER = cp.EMBER
-VIOLET_FLAME = (0x9A, 0x6A, 0xE0)
 
 
 # ---- a figure
@@ -54,11 +48,6 @@ def _rich(rp, n=8):
 
 
 # the materials of the shadow people: steel and cloth and skin each on its own ramp (not all one purple)
-SH_STEEL = ramp('#16182A', '#24283E', '#363C58', '#4C5474', '#666E92', '#8A92B2', '#B4BCD6')
-SH_CLOTH = ramp('#140F22', '#221A38', '#322850', '#45386A', '#5C4E88', '#7868A6', '#9C8EC4')
-SH_SKIN = ramp('#262036', '#3A324C', '#524864', '#6C6282', '#8A80A0', '#AAA2BE')
-SH_HAIR = ramp('#0E0A16', '#1A1426', '#282038', '#382E4C', '#4A3E62', '#605478')
-SH_GOLD = ramp('#3A2A10', '#5E4618', '#866424', '#AE8834', '#D4AE4E', '#F0D27A')
 
 
 def _colours(layer):
@@ -237,135 +226,9 @@ def _seqs(attack=None, n_idle=(0, 0, 1, 1), walk=True):
 # ---- the Hollow Keeper, in his stages (villains-and-bosses.md §2): the Black Knight (Ch 12, a few hairline cracks), the
 # Hollow Keeper at Sylvanreach (Ch 21, badly cracked, shadow pouring out; his helmet splits: Aldric's grey face), and on
 # the black throne (Ch 27, helmetless: phase 1 cracked, 2 flaking, 3 barely holding, his light flickering violet/gold)
-CRACK = [(0x8A, 0x7A, 0xA8), (0xB8, 0xA8, 0xD8)]      # grey-violet light through the cracks
-GOLD = [(0xC8, 0x8A, 0x2A), (0xFF, 0xD4, 0x5A)]
-BLADE = ramp('#030205', '#08060C', '#100C18', '#1A1428', '#2E2442', '#8A62D0')        # the black Dawnbreaker, a violet edge
-ALDRIC = ramp('#2E2C36', '#4A4854', '#686672', '#86848F', '#A4A2AC', '#BEBCC6')       # his face, grey and tired
-ALDRIC_HAIR = ramp('#3A3844', '#5E5C6A', '#8A8896', '#B4B2BE', '#D6D4DE', '#ECEAF2')  # white hair and beard
-ARMOUR = ('torso_armour_plate', 'legs_armour', 'arms_armour', 'shoulders_pauldrons', 'hat_helmet', 'feet_armour')
 
 
-def _scars(key, w, h, n_cracks, n_holes):
-    """A layer's cracks (lines) and holes (blobs), in px from its middle; the same for every frame of that layer."""
-    import random, zlib
-    rnd = random.Random(zlib.crc32(key.encode()))
-    hx, hy = max(2, w / 2 - 1.5), max(2, h / 2 - 1.5)
-    cracks, holes = {}, set()
-    for _ in range(n_cracks):
-        x, y = rnd.uniform(-hx, hx) * 0.7, rnd.uniform(-hy, hy) * 0.7
-        a = rnd.uniform(0, math.tau)
-        steps = rnd.randint(3, 7)
-        for k in range(steps + 1):
-            cracks[(round(x), round(y))] = 1 if 0 < k < steps else 0     # its middle brighter than its ends
-            a += rnd.uniform(-0.8, 0.8)
-            x, y = max(-hx, min(hx, x + math.cos(a))), max(-hy, min(hy, y + math.sin(a)))
-    for _ in range(n_holes):
-        x, y, r = rnd.uniform(-hx, hx), rnd.uniform(-hy, hy), rnd.choice((0.8, 1.2, 1.6))
-        holes |= {(round(x) + dx, round(y) + dy) for dx in range(-2, 3) for dy in range(-2, 3) if dx * dx + dy * dy <= r * r}
-    return cracks, holes
-
-
-def _decay(cracks, holes=None, flicker=False, split=False):
-    """post(layer, frame, LPC dir, i): armour cracked (cracks: n per layer), holed (holes: n per layer: the shadow
-    inside showing), the crack light gold on odd frames (flicker), the helmet broken in half (split)."""
-    holes = holes or {}
-
-    def post(layer, fr, d, i):
-        key = layer.credit or ''
-        part = next((p for p in ARMOUR if key.startswith(p)), None)
-        if not part:
-            return fr
-        bb = fr.getbbox()
-        if not bb:
-            return fr
-        fr = fr.copy()
-        px = fr.load()
-        cx, cy = (bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2
-        if split and part == 'hat_helmet':           # half of it gone: the face shows
-            cut = {'s': lambda x: x >= cx, 'n': lambda x: x < cx, 'e': lambda x: x >= cx - 1, 'w': lambda x: x <= cx}[d]
-            for y in range(bb[1], bb[3]):
-                for x in range(bb[0], bb[2]):
-                    if cut(x):
-                        px[x, y] = (0, 0, 0, 0)
-                    elif px[x, y][3] and (cut(x + 1) or cut(x - 1)):
-                        px[x, y] = (*CRACK[1], 255)
-        light = GOLD if flicker and i % 2 else CRACK
-        cr, ho = _scars(key, bb[2] - bb[0], bb[3] - bb[1], cracks.get(part, 0), holes.get(part, 0))
-        for (dx, dy) in ho:
-            x, y = cx + dx, cy + dy
-            if 0 <= x < fr.width and 0 <= y < fr.height and px[x, y][3]:
-                rim = any((dx + a, dy + b) not in ho for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                px[x, y] = (*(light[0] if rim else VOID[2]), 255)
-        for (dx, dy), bright in cr.items():
-            x, y = cx + dx, cy + dy
-            if 0 <= x < fr.width and 0 <= y < fr.height and px[x, y][3]:
-                px[x, y] = (*light[bright], 255)
-        return fr
-    return post
-
-
-def _lantern(anim, d, i, im):                        # the black lantern at his hip, its violet flame
-    if d in ('up', 'up-left', 'up-right'):
-        return
-    f = math.radians(FACING[d])
-    x = int(96 + math.sin(f) * 9 + math.cos(f) * 2)
-    y = 99 + (1 if anim.startswith('walk') and i % 4 in (1, 2) else 0)
-    px = im.load()
-    for yy in range(y, y + 6):
-        for xx in range(x - 2, x + 2):
-            px[xx, yy] = (*CLOAK[0], 255) if xx in (x - 2, x + 1) or yy in (y, y + 5) else (*VIOLET_FLAME, 255)
-    px[x - 1, y - 1] = px[x, y - 1] = (*CLOAK[1], 255)
-
-
-KEEPER_ITEMS = ['body', 'legs_armour', 'feet_armour', 'torso_armour_plate', 'arms_armour', 'shoulders_pauldrons', 'cape_tattered',
-                'weapon_sword_longsword']
-_CREDITED_KEEPER = dict(items=['cape_tattered', 'weapon_sword_longsword', 'heads_human_male', 'heads_human_male_elderly', 'hair_balding', 'beards_beard', 'hat_helmet_barbuta'])
-
-
-def _keeper(post, helm=True, aldric=False, smoke=1, suffix='', scale=1.0):
-    """One stage of the Hollow Keeper: idle, walk and slash, named with suffix (the game picks rows by phase)."""
-    heads = ['heads_human_male_elderly', 'hair_balding', 'beards_beard'] if aldric else ['heads_human_male']
-    parts = {'arms_armour': KEEPER_FROST, 'feet_armour': KEEPER_FROST, 'cape': CLOAK, 'weapon': BLADE}
-    if aldric:
-        parts.update({'heads': ALDRIC, 'hair': ALDRIC_HAIR, 'beards': ALDRIC_HAIR, 'body': VOID})
-    else:
-        parts.update({'body': VOID, 'heads': VOID})
-    spec = dict(body='muscular', shade=KEEPER, paint=_lantern, parts=parts, post=post, hold=True, scale=scale,
-                items=KEEPER_ITEMS + heads + (['hat_helmet_barbuta'] if helm else []))
-    fr, feet = figure(spec, _seqs({'slash': ('slash', None)}))
-    out = {}
-    for a, by in fr.items():
-        out[a + suffix] = {d: [aura(f, VOID[1], smoke, j) for j, f in enumerate(fs)] for d, fs in by.items()}
-    return out, feet
-
-
-def black_knight():                                  # Ch 12: full armour, a few hairline cracks
-    fr, feet = _keeper(_decay({'torso_armour_plate': 2, 'shoulders_pauldrons': 1, 'legs_armour': 1, 'hat_helmet': 1}))
-    return fr, (192, 192, 96, feet)
-
-
-def keeper_21():                                     # Ch 21: badly cracked, shadow pouring out; then the helmet splits
-    heavy = {'torso_armour_plate': 7, 'shoulders_pauldrons': 3, 'legs_armour': 4, 'arms_armour': 3, 'hat_helmet': 3, 'feet_armour': 1}
-    fr, feet = _keeper(_decay(heavy, {'torso_armour_plate': 1}), smoke=3)
-    un, _ = _keeper(_decay(heavy, {'torso_armour_plate': 1}, split=True), aldric=True, smoke=3, suffix='X')
-    return {**fr, **un}, (192, 192, 96, feet)
-
-
-def hollow_keeper():                                 # Ch 27: helmetless on the black throne, three phases; the final
-    heavy = {'torso_armour_plate': 7, 'shoulders_pauldrons': 3, 'legs_armour': 4, 'arms_armour': 3, 'feet_armour': 1}   # boss,
-    k = 1.5                                          # redrawn 1.5x the Black Knight (villains-and-bosses.md §2: 96 px to his 64)
-    fr, feet = _keeper(_decay(heavy, {'torso_armour_plate': 1}), helm=False, aldric=True, smoke=2, scale=k)
-    p2, _ = _keeper(_decay(heavy, {'torso_armour_plate': 5, 'shoulders_pauldrons': 2, 'legs_armour': 3, 'arms_armour': 2}),
-                    helm=False, aldric=True, smoke=3, suffix='2', scale=k)
-    p3, _ = _keeper(_decay(heavy, {'torso_armour_plate': 10, 'shoulders_pauldrons': 4, 'legs_armour': 6, 'arms_armour': 4, 'feet_armour': 2},
-                           flicker=True), helm=False, aldric=True, smoke=3, suffix='3', scale=k)
-    return {**fr, **p2, **p3}, (288, 288, 144, feet)
-
-
-KEEPER_ANIMS = [('idle', 4, 400), ('walk', 8, 110), ('slash', 6, 90)]
-PEOPLE['black-knight'] = (black_knight, KEEPER_ANIMS)
-PEOPLE['keeper-21'] = (keeper_21, KEEPER_ANIMS + [(a + 'X', n, ms) for a, n, ms in KEEPER_ANIMS])
-PEOPLE['hollow-keeper'] = (hollow_keeper, KEEPER_ANIMS + [(a + k, n, ms) for k in '23' for a, n, ms in KEEPER_ANIMS])
+# the Black Knight and the Hollow Keeper are drawn in boss_rig.py (redrawn 2026-12-19: one figure, every stage)
 
 
 def _rock(facing):
@@ -376,13 +239,11 @@ def _rock(facing):
     return still(m, facing), still(flag, facing)
 
 
-SIREN_ROCK = ramp('#06080C', '#0E1218', '#181E26', '#242C36', '#344050', '#4A586A')
 
 
 SIREN_SKIN = ramp('#162830', '#22404A', '#325A64', '#467880', '#62989C', '#88BCBA', '#B4DCD6')
 SIREN_HAIR = ramp('#081820', '#0E2A36', '#164050', '#20586A', '#2E7486', '#4894A0', '#70B8BC')
 SIREN_SKIRT = ramp('#0E2A36', '#14404E', '#1C5866', '#28727E', '#3A8E96', '#56ACAE', '#80CAC6')
-SIREN_ROBE = ramp('#2C3468', '#3C4C88', '#4E64A4', '#647EBC', '#7E9AD0', '#9EB8E2', '#C4D6F2')
 SLATE = [(20, 26, 36), (32, 42, 56), (46, 60, 78), (64, 82, 104), (88, 108, 132), (118, 140, 162)]
 WEED = [(20, 52, 48), (30, 82, 70), (48, 116, 96), (76, 150, 120)]
 FOAM = [(236, 248, 252), (186, 222, 236), (130, 180, 206)]

@@ -473,13 +473,13 @@
   "name": "The Black Knight",
   "chapter": 12,
   "sheet": "enemies/black-knight.png",
-  "cell": 164,
+  "cell": 104,
   "anchor": [
-   82,
-   144
+   52,
+   91
   ],
-  "top": 91,
-  "shadowW": 12,
+  "top": 33,
+  "shadowW": 15,
   "dirs": [
    "east",
    "south-east",
@@ -503,8 +503,8 @@
    ],
    "slash": [
     16,
-    6,
-    90
+    8,
+    80
    ],
    "dissolve": [
     0,
@@ -518,13 +518,13 @@
   "name": "The Hollow Keeper",
   "chapter": 21,
   "sheet": "enemies/keeper-21.png",
-  "cell": 168,
+  "cell": 108,
   "anchor": [
-   84,
-   146
+   54,
+   95
   ],
-  "top": 91,
-  "shadowW": 14,
+  "top": 34,
+  "shadowW": 16,
   "dirs": [
    "east",
    "south-east",
@@ -548,8 +548,8 @@
    ],
    "slash": [
     16,
-    6,
-    90
+    8,
+    80
    ],
    "idleX": [
     24,
@@ -557,16 +557,14 @@
     400
    ],
    "walkX": [
-    0,
+    32,
     8,
-    110,
-    "enemies/keeper-21-2.png"
+    110
    ],
    "slashX": [
+    40,
     8,
-    6,
-    90,
-    "enemies/keeper-21-2.png"
+    80
    ],
    "dissolve": [
     0,
@@ -580,13 +578,13 @@
   "name": "The Hollow Keeper",
   "chapter": 27,
   "sheet": "enemies/hollow-keeper.png",
-  "cell": 252,
+  "cell": 152,
   "anchor": [
-   126,
-   221
+   76,
+   135
   ],
-  "top": 140,
-  "shadowW": 18,
+  "top": 55,
+  "shadowW": 22,
   "dirs": [
    "east",
    "south-east",
@@ -609,46 +607,43 @@
     110
    ],
    "slash": [
-    0,
-    6,
-    90,
-    "enemies/hollow-keeper-2.png"
+    16,
+    8,
+    80
    ],
    "idle2": [
-    8,
+    24,
     4,
-    400,
-    "enemies/hollow-keeper-2.png"
+    400
    ],
    "walk2": [
-    0,
+    32,
     8,
-    110,
-    "enemies/hollow-keeper-3.png"
+    110
    ],
    "slash2": [
+    0,
     8,
-    6,
-    90,
-    "enemies/hollow-keeper-3.png"
+    80,
+    "enemies/hollow-keeper-2.png"
    ],
    "idle3": [
-    0,
+    8,
     4,
-    400,
-    "enemies/hollow-keeper-4.png"
+    300,
+    "enemies/hollow-keeper-2.png"
    ],
    "walk3": [
+    16,
     8,
-    8,
-    110,
-    "enemies/hollow-keeper-4.png"
+    100,
+    "enemies/hollow-keeper-2.png"
    ],
    "slash3": [
-    0,
-    6,
-    90,
-    "enemies/hollow-keeper-5.png"
+    24,
+    8,
+    75,
+    "enemies/hollow-keeper-2.png"
    ],
    "dissolve": [
     0,

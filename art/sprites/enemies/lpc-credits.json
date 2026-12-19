@@ -52,8 +52,7 @@
  "heads_human_male": {
   "used_by": [
    "hollow-knight",
-   "long-night-shade",
-   "bosses"
+   "long-night-shade"
   ],
   "credits": [
    {
@@ -388,8 +387,7 @@
  "cape_tattered": {
   "used_by": [
    "long-night-shade",
-   "ink-shade",
-   "bosses"
+   "ink-shade"
   ],
   "credits": [
    {
@@ -430,8 +428,7 @@
  },
  "weapon_sword_longsword": {
   "used_by": [
-   "long-night-shade",
-   "bosses"
+   "long-night-shade"
   ],
   "credits": [
    {
@@ -951,8 +948,7 @@
  },
  "heads_human_male_elderly": {
   "used_by": [
-   "net-wraith",
-   "bosses"
+   "net-wraith"
   ],
   "credits": [
    {
@@ -1318,28 +1314,6 @@
    }
   ]
  },
- "beards_beard": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "beards/beard/basic",
-    "notes": "Original by Nemisys, repositioning by JaidynReiman.",
-    "authors": [
-     "JaidynReiman",
-     "Carlo Enrico Victoria (Nemisys)"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-white-beard"
-    ]
-   }
-  ]
- },
  "facial_earrings_emerald": {
   "used_by": [
    "bosses"
@@ -1356,26 +1330,6 @@
     ],
     "urls": [
      "https://opengameart.org/content/lpc-jewelry"
-    ]
-   }
-  ]
- },
- "hair_balding": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hair/balding",
-    "notes": "",
-    "authors": [
-     "ElizaWy"
-    ],
-    "licenses": [
-     "OGA-BY 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-hair"
     ]
    }
   ]
@@ -1397,31 +1351,6 @@
     ],
     "urls": [
      "https://opengameart.org/content/lpc-expanded-xlong-hair"
-    ]
-   }
-  ]
- },
- "hat_helmet_barbuta": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hat/helmet/barbuta",
-    "notes": "",
-    "authors": [
-     "bluecarrot16"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY 3.0",
-     "CC-BY 4.0",
-     "GPL 2.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-helmets",
-     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
     ]
    }
   ]

@@ -20,12 +20,6 @@ listed, any one of them may be chosen).
   original by wulax, adjustments by Makrohn, climb/emote/jump/sit/run by JaidynReiman
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
 
-## beards_beard (used by bosses)
-
-- `beards/beard/basic`: JaidynReiman, Carlo Enrico Victoria (Nemisys). Licences: CC-BY-SA 3.0, GPL 3.0.
-  Original by Nemisys, repositioning by JaidynReiman.
-  <https://opengameart.org/content/lpc-white-beard>
-
 ## body (used by hollow-knight, long-night-shade, ink-shade, snow-shade, mine-shade, slag-imp, net-wraith, silent-ghost, page-wraith, orc, orc-big, bosses)
 
 - `body/bodies/male`: bluecarrot16, JaidynReiman, Benjamin K. Smith (BenCreating), Evert, Eliza Wyatt (ElizaWy), TheraHedwig, MuffinElZangano, Durrani, Johannes Sjölund (wulax), Stephen Challener (Redshrike). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
@@ -40,7 +34,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-jump-expanded>
   <https://opengameart.org/content/lpc-character-bases>
 
-## cape_tattered (used by long-night-shade, ink-shade, bosses)
+## cape_tattered (used by long-night-shade, ink-shade)
 
 - `cape/tattered/fg`: Nila122, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   <https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more>
@@ -89,11 +83,6 @@ listed, any one of them may be chosen).
   <http://opengameart.org/content/lpc-clothing-updates>
   <https://opengameart.org/content/lpc-expanded-socks-shoes>
 
-## hair_balding (used by bosses)
-
-- `hair/balding`: ElizaWy. Licences: OGA-BY 3.0.
-  <https://opengameart.org/content/lpc-hair>
-
 ## hair_relm_xlong (used by silent-ghost)
 
 - `hair/relm_xlong`: JaidynReiman. Licences: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0.
@@ -116,12 +105,6 @@ listed, any one of them may be chosen).
 
 - `hat/helmet/barbarian_nasal`: bluecarrot16, JaidynReiman, Napsio (Vitruvian Studio). Licences: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0.
   original version by bluecarrot16, color reduction by Napsio (Vitruvian Studio)
-  <https://opengameart.org/content/lpc-helmets>
-  <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
-
-## hat_helmet_barbuta (used by bosses)
-
-- `hat/helmet/barbuta`: bluecarrot16. Licences: OGA-BY 3.0, CC-BY 3.0, CC-BY 4.0, GPL 2.0, GPL 3.0.
   <https://opengameart.org/content/lpc-helmets>
   <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
 
@@ -179,14 +162,14 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/>
   <https://opengameart.org/content/lpc-character-bases>
 
-## heads_human_male (used by hollow-knight, long-night-shade, bosses)
+## heads_human_male (used by hollow-knight, long-night-shade)
 
 - `head/heads/human/male`: bluecarrot16, Benjamin K. Smith (BenCreating), Stephen Challener (Redshrike). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   original head by Redshrike, tweaks by BenCreating, modular version by bluecarrot16
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
   <https://opengameart.org/content/lpc-character-bases>
 
-## heads_human_male_elderly (used by net-wraith, bosses)
+## heads_human_male_elderly (used by net-wraith)
 
 - `head/heads/human/male_elderly`: Benjamin K. Smith (BenCreating), Eliza Wyatt (ElizaWy), Stephen Challener (Redshrike). Licences: OGA-BY 3.0, CC-BY 3.0.
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
@@ -394,7 +377,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-extended-weapon-animations>
 
-## weapon_sword_longsword (used by long-night-shade, bosses)
+## weapon_sword_longsword (used by long-night-shade)
 
 - `weapon/sword/longsword`: Johannes Sjölund (wulax), bluecarrot16. Licences: OGA-BY 3.0, CC-BY-SA 3.0.
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>

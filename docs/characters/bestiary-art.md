@@ -11,9 +11,9 @@ References were image searches, used only to look at shape and proportion. Nothi
 | Group | Builder | Method |
 |---|---|---|
 | 18 beast mobs | `art/src/builders/mob_drawn.py` | Parts placed in 3D (x across, y forward, z up), turned to each view, projected for the game's three-quarter camera and drawn back to front at the hero's pixel size: flat tones, a lit top and shaded underside, the dark plum line on the silhouette only. Hurt flash and death smoke come from `shadow_common`. |
-| 16 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
+| 19 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
 | 5 bosses | `art/src/builders/boss_handdrawn.py` | Drawn at half size with their own three-quarter views, then enlarged by EPX (scorpion, drake, Bog Wyrm, caravan, colossus). |
-| 4 people bosses (Black Knight, two Hollow Keepers, Siren), 9 people mobs | `boss_people.py`, `lpc_assets.py` | LPC layers in the cast's own style, eight directions from `_eight`. |
+| the Siren, 9 people mobs | `boss_people.py`, `lpc_assets.py` | LPC layers in the cast's own style, eight directions from `_eight`. |
 
 ## Mobs
 
@@ -59,6 +59,7 @@ All the flyers have fly, attack, hurt and death; all the ground mobs have idle, 
 | Shadowed Pip (Ch 6) | The story's "a small boy wrapped in darkness like a blanket, hiding under the well, hugging a wooden toy guard painted like Wren"; a frightened child in darkness | A lumpy blanket of shadow with a hood, its hem pooling into tendrils; only his face peeks out (wavy brown fringe, big eyes); he hugs a toy guard in Wren's blue gambeson, grey tabard and gold crest | idle, walk, attack (stamps, arms up, the blanket flares into grasping hands), hide (face hidden, shaking), cry (wails, tears) |
 | Shade Sentinel (Ch 3) | Hollow-armour knights; the story's "a suit of hollow armour full of shadow, a leather journal visible through the chest plate" | Rusted iron armour green with verdigris, shadow leaking from its joints, an empty bucket helm with ember eyes in a T-slit, a crack down its breastplate with Aldric's journal inside, a notched greatsword, a tower shield with a faded sun. Unlike the Black Knight's dark plate | idle, walk (heavy steps), cleave (overhead, a shadow trail), bash (shield to the ground: Quake), cleansed (an empty heap, the journal on top) |
 | The Night Herald (Ch 24) | Wraith and herald references; the story's "tall robed shadow with a horn, floating above the black army" | Tall, masked, a double-peaked hood, a crimson tabard with a broken sun, an ivory war horn banded in gold, a black banner on a staff, floating over smoke | idle, attack (horn to the mask: rings of doom), summon (raises the banner, shadows well up) |
+| The Black Knight (Ch 12), the Hollow Keeper (Ch 21, Ch 27) | Hollow-armour knights; the story's full spec (`villains-and-bosses.md` §2) | One figure for every stage: cracked black plate cut like Aldric's old Keeper armour, a long plated coat and belt, grey-violet light through the cracks, a T-visor with dying-ember eyes, frosted gauntlets, a tattered black cloak, the black hexagonal lantern with a violet flame, the black Dawnbreaker. Ch 12: whole, hairline cracks. Ch 21: badly cracked, shadow pouring out, then (the X animations) the helm split on Aldric's grey, tired face. Ch 27: helmetless, bearded, three phases: whole, flaking, then flickering violet and gold | idle, walk, slash (overhead, then the Dawnbreaker Cut: a black arc of fire with a journal page beside it), for each stage |
 | The Hollow Vanguard (Ch 25) | The story's "six towering shadows of the leaders who refused at the Council, each holding their race's dark Beacon symbol" | Six shadow leaders standing in an arc, each its own silhouette: the wolf-headed beastkin, the stout bearded dwarf, the King of Aurel in a mantle and crown, young Ithiel with pointed ears and a bow, the merfolk queen with fins and a tiara, the orc chief in a horned helm. Each holds its race's Beacon, unlit and dark with a cold violet flame: a hearth bowl, an ember, a lantern, a star, a conch, a frost crystal | idle, attack (the six Beacons lifted together) |
 
 ## Bosses drawn earlier (half size, then enlarged)
@@ -73,12 +74,10 @@ All the flyers have fly, attack, hurt and death; all the ground mobs have idle, 
 
 ## People bosses and people mobs
 
-What is still built from LPC layers, in the style of Lio and the companions:
+What is still built from LPC layers, in the style of Lio and the companions: **the Siren of Grey Water**, with her own
+rock and pool (her look came out of your detail passes), and the nine people mobs.
 
-- **The Black Knight (Ch 12), the Hollow Keeper (Ch 21) and the Hollow Keeper (Ch 27)** are one knight fought three
-  times (`villains-and-bosses.md` §2), so they share one look on purpose. Each stage is still different: whole armour,
-  then a split helm, then the giant three-phase final form.
-- **The Siren of Grey Water**, with her own rock and pool. Her look came out of your detail passes.
+The people mobs: the hollow knight, the long-night shade (pointed hood), the ink shade, the snow shade (ice-plated), the mine shade (a miner's helmet, its lamp still lit, as ghost miners are drawn), the slag imp (winged), the net wraith, the silent ghost and the page wraith.
 
 **Lio's Doubt and Shadow Lio** are drawn from the hero's own figure (`doubt.py`), because they are copies of Lio.
 
@@ -105,4 +104,3 @@ The bosses drawn here name theirs:
 - Shade Sentinel: `cleave`; `bash` for Quake; `cleansed`
 - Night Herald: `attack` for Horn Blast, Dirge and Doom Notes; `summon` for The Army
 - Shadows of Despair: `attack` for Whispers and Everyone Leaves
-- **Mobs:** the hollow knight, the long-night shade (pointed hood), the ink shade, the snow shade (ice-plated), the mine shade (a miner's helmet, its lamp still lit, as ghost miners are drawn), the slag imp (winged), the net wraith, the silent ghost and the page wraith.

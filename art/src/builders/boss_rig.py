@@ -311,7 +311,7 @@ def biped(r, S, p):
     r.ball((0, lean * 0.3, hz + bz * 0.6), bx, bz, S['body'], side=bx * 0.85)
     cx_, cz, cd, cz0 = S['chest']
     chest = (0, lean + 0.3, hz + cz0)
-    r.ball(chest, cx_, cz, S['body'], side=cd, deco=S.get('chest_deco'))
+    r.ball(chest, cx_, cz, S['body'], side=cd, deco=S.get('chest_deco'), shape=S.get('chest_shape'))
     if S.get('hump'):                                               # a hunched back
         hy_, hz_, hrx, hrz, hside = S['hump']
         r.ball((0, lean + hy_, hz + hz_), hrx, hrz, S['body'], side=hside, bias=-0.2 if r.ca > 0.3 else 0.0,
@@ -1585,3 +1585,175 @@ def hollow_vanguard(r, anim, t, i, n):
 
 
 boss('hollow-vanguard', hollow_vanguard, [('idle', 4, 420), ('attack', 7, 110)], 1.9, canvas=(224, 176, 112, 160))
+
+
+# ===========================================================================
+# the Hollow Keeper (the Black Knight): Aldric's soul in cracked black plate cut like his old Keeper armour, grey-violet
+# light leaking through the cracks, a T-visor with two dying-ember eyes, frost on his gauntlets and boots, a tattered
+# black cloak, the black lantern (the family lantern's hexagon in black iron, a violet flame, the dent on the same
+# side as Flick's) and a black Dawnbreaker greatsword (villains-and-bosses.md §2). One figure for every stage:
+#   'whole'  Ch 12, the duel: full armour, hairline cracks
+#   'split'  Ch 21: badly cracked, shadow pouring out, the helm split: Aldric's grey, tired face
+#   'bare1'..'bare3'  Ch 27, helmetless: whole, then flaking, then barely holding, his light flickering violet and gold
+# ===========================================================================
+KARMOR = P(0.76, 0.28, 0.34)
+KARMOR_D = P(0.77, 0.3, 0.22)
+KCRACK = [(184, 168, 216), (138, 122, 168)]
+KGOLD = [(255, 224, 138), (232, 176, 75)]
+KFROST = P(0.55, 0.16, 0.94)
+KEYE = (255, 138, 61)
+KFLAME = (154, 106, 224)
+AGED = P(0.08, 0.1, 0.62)                       # Aldric's grey face
+AGED_HAIR = P(0.6, 0.04, 0.8)
+
+
+def _cracks(r, n, seed, gold=False):
+    def deco(c, x, y, w, ry):
+        from lib.draw2d import _h
+        cols = KGOLD if gold else KCRACK
+        for k in range(n):
+            x0 = x + (_h(seed, k, 1) - 0.5) * w * 1.4
+            y0 = y + (_h(seed, k, 2) - 0.5) * ry * 1.2
+            ln = 2 + int(_h(seed, k, 3) * ry)
+            for j in range(ln):
+                q = (round(x0 + math.sin(j * 1.3 + k) * 0.8 + (j * (0.5 if k % 2 else -0.5))), round(y0 + j))
+                if q in c and c[q] >= 1:
+                    r.pic.px[q] = (None, cols[0] if j % 3 == 0 else cols[1])
+                    r.pic.part[q] = TOP
+    return deco
+
+
+def _flaking(r, seed):
+    def deco(c, x, y, w, ry):
+        from lib.draw2d import _h
+        for q in list(c):
+            if _h(q[0] // 3, q[1] // 3, seed) > 0.88:
+                r.pic.px[q] = (KARMOR_D, 4)                         # plates gone: the shadow under them
+    return deco
+
+
+KEEPER = dict(body=KARMOR, dark=KARMOR_D, skin=KARMOR_D, hipw=2.6, leg=6.6, lr=1.9, stride=2.0, belly=(4.0, 2.8),
+              chest=(5.4, 5.0, 4.2, 9.6), sw=5.8, shz=13.0, arm=8.8, ar=1.8, hand=1.5, headz=17.4, headfwd=0.6,
+              chest_shape=lambda x, y, w, ry: set(D.ell(x, y, w, ry, p=3.0)))
+
+
+def keeper(stage):
+    nc = {'whole': 1, 'split': 4, 'bare1': 3, 'bare2': 4, 'bare3': 5}[stage]
+
+    def draw(r, anim, t, i, n):
+        base = anim.rstrip('X23')
+        gold = stage == 'bare3' and i % 2 == 1                      # phase 3: his light flickers violet and gold
+        p = walk_pose('walk' if base == 'walk' else 'idle', t, i, n, swing=0.5)
+        cut = [0, 0.5, 1.0, 1.0, -0.6, -1.0, -0.8, -0.3][min(i, 7)] if base == 'slash' else 0.0
+        up = max(0.0, cut)
+        p['arms'] = {1: (1.6 - up * 1.4 + (6.5 if cut < 0 else 0), up * 16 + (cut * 2 if cut < 0 else 0) + 1.0, 0.4),
+                     -1: (1.0, 0.6, 0.6)}
+        p['lean'] = (1.6 if cut < 0 else -up * 0.6)
+        p['crouch'] = 0.8 if cut < -0.6 else 0.0
+        deco = _cracks(r, nc, 3, gold)
+        if stage in ('bare2', 'bare3'):
+            fl, cr = _flaking(r, 5), deco
+
+            def deco(c, x, y, w, ry):                               # noqa: F811
+                fl(c, x, y, w, ry)
+                cr(c, x, y, w, ry)
+        # the tattered black cloak behind
+        sway = math.sin(2 * math.pi * t) * 0.6 + (0.8 if base == 'walk' else 0)
+        pts = [(-4.0, -1.8, 16.6), (4.0, -1.8, 16.6)]
+        for k in range(5, -1, -1):
+            x = -4.6 + k * 1.84
+            pts.append((x + sway * 0.3, -3.6 - sway, 1.0 + (k % 2) * 2.4))
+        r.poly(pts, KARMOR_D, bias=-1.2)
+        o = biped(r, dict(KEEPER, chest_deco=deco), p)
+        # the coat of his old Keeper armour, cut long: plated skirts to the knee, a belt with a square buckle
+        hz_ = o['hz']
+        for k in range(6):
+            a = (k - 2.5) * 0.62
+            fx, fy = math.sin(a), math.cos(a)
+            front = r.faces((0, 0), (fx, fy))
+            r.poly([(fx * 3.6 - fy * 1.2, fy * 2.8 + fx * 0.6, hz_ + 2.0), (fx * 3.6 + fy * 1.2, fy * 2.8 - fx * 0.6, hz_ + 2.0),
+                    (fx * 4.4 + fy * 1.2, fy * 3.4 - fx * 0.6, hz_ - 3.6), (fx * 4.4 - fy * 1.2, fy * 3.4 + fx * 0.6, hz_ - 3.6)],
+                   KARMOR if front else KARMOR_D, bias=0.3 if front else -0.7)
+        r.ball((0, 0.2, hz_ + 2.4), 4.2, 0.8, KARMOR_D, side=3.4, bias=0.35)
+        r.px((0, 3.5, hz_ + 2.4), (90, 80, 110), (0, 0, hz_ + 2.4), bias=0.4)
+        # pauldrons (Aldric's), frost on gauntlets and boots
+        for s in (-1, 1):
+            sh = o['sh%d' % s]
+            r.ball((sh[0] + s * 0.5, sh[1], sh[2] + 1.0), 2.6, 1.9, KARMOR if r.near(s) else KARMOR_D, bias=0.25 if r.near(s) else -0.4,
+                   deco=_cracks(r, max(1, nc // 2), 7 + s, gold))
+            h = o['hand%d' % s]
+            r.ball(h, 1.6, 1.5, KFROST, bias=(0.32 if r.near(s) else -0.3) + (2.0 if s == 1 and (up > 0.5 or cut < 0) else 0))
+        for s in (-1, 1):
+            r.px((s * KEEPER['hipw'], 1.4, 0.6), KFROST.col(1), bias=0.3 if r.near(s) else -0.5)
+        # shadow pouring out of the cracks from the split stage on
+        if nc >= 3:
+            for k in range(3 + nc):
+                q = (t + k / (3 + nc)) % 1
+                a = k * 2.4
+                r.px((math.cos(a) * 4.5, math.sin(a) * 3.0 + 1.0, 6 + (k % 4) * 3 + q * 5), (90, 76, 120) if not gold else KGOLD[1], bias=2)
+        # the head
+        hx, hy, hz = o['head']
+        if stage == 'whole':
+            r.limb([(hx, hy, hz - 1.4), (hx, hy, hz + 2.4)], 2.4, 2.4, KARMOR, bias=0.2, deco=lambda c, pts: _cracks(r, 1, 9)(c, 0, 0, 2, 2))
+            r.limb([(hx, hy + 1.6, hz + 3.0), (hx, hy - 2.0, hz + 3.0)], 0.6, 0.5, KARMOR_D, bias=0.25)   # a ridge over the crown
+            for k in range(-2, 3):
+                r.px((hx + k * 0.6, hy + 2.4, hz + 0.8), (14, 10, 20), (hx, hy, hz), bias=0.6)
+            for k in range(3):
+                r.px((hx, hy + 2.4, hz + 0.2 - k * 0.7), (14, 10, 20), (hx, hy, hz), bias=0.6)
+            for s in (-1, 1):
+                r.px((hx + s * 0.9, hy + 2.5, hz + 0.8), KEYE, (hx, hy, hz), bias=0.7)
+        else:
+            # Aldric's face: grey, tired, ember eyes; grey hair; in the split stage, the helm's broken halves either side
+            r.ball((hx, hy + 0.3, hz), 2.1, 2.4, AGED, bias=0.25)
+            r.ball((hx, hy - 0.6, hz + 1.4), 2.3, 1.4, AGED_HAIR, bias=0.24)
+            for s in (-1, 1):
+                r.px((hx + s * 0.8, hy + 2.2, hz + 0.2), KEYE, (hx, hy, hz), bias=0.7)
+                r.px((hx + s * 0.8, hy + 2.2, hz + 0.8), (60, 56, 66), (hx, hy, hz), bias=0.7)   # heavy brows
+            if stage.startswith('bare'):
+                r.ball((hx, hy + 1.6, hz - 1.6), 1.6, 1.2, AGED_HAIR, side=1.2, bias=0.3)       # a short grey beard
+            if stage == 'split':
+                for s in (-1, 1):
+                    r.poly([(hx + s * 1.6, hy + 1.0, hz + 2.8), (hx + s * 2.8, hy + 0.6, hz + 2.4), (hx + s * 2.6, hy - 0.4, hz - 1.6),
+                            (hx + s * 1.8, hy + 0.8, hz - 1.0)], KARMOR, bias=0.3 if r.near(s) else 0.1)
+        # the black lantern in his left hand: the family lantern's hexagon, black iron, a violet flame
+        hl = o['hand-1']
+        lc = (hl[0] - 0.4, hl[1] + 0.8, hl[2] - 3.2 + math.sin(2 * math.pi * t) * 0.3)
+        lb = 0.5 if r.near(-1) else -0.6
+        r.limb([(hl[0], hl[1] + 0.6, hl[2] - 0.6), (lc[0], lc[1], lc[2] + 1.8)], 0.25, 0.25, KARMOR_D, bias=lb)
+        r.limb([(lc[0], lc[1], lc[2] - 1.4), (lc[0], lc[1], lc[2] + 1.4)], 1.3, 1.3, KARMOR_D, bias=lb,
+               deco=lambda c, pts: [r.pic.px.__setitem__(q, (None, KFLAME if not gold else KGOLD[0])) for q in c
+                                    if c[q] == 2 and abs(q[0] - round((pts[0][0] + pts[-1][0]) / 2)) <= 0])
+        r.poly([(lc[0] - 1.4, lc[1], lc[2] + 1.4), (lc[0] + 1.4, lc[1], lc[2] + 1.4), (lc[0] + 0.4, lc[1], lc[2] + 2.6), (lc[0] - 0.4, lc[1], lc[2] + 2.6)],
+               KARMOR, bias=lb + 0.01)                              # its cap, the dent on its left corner
+        # the black Dawnbreaker
+        hr = o['hand1']
+        if cut > 0:
+            tip = (hr[0] - 0.6, hr[1] - 1.0 - up * 2.0, hr[2] + 13.0)
+        elif cut < 0:
+            tip = (hr[0] - 3.4, hr[1] + 11.0, max(0.6, hr[2] - 5.0))
+        else:
+            tip = (hr[0] + 0.6, hr[1] + 3.0, 0.8)
+        wb = (2.4 if cut else 0.4) if (r.near(1) or cut) else -0.6
+        r.limb([hr, tip], 1.5, 0.7, KARMOR_D, bias=wb, deco=lambda c, pts: [r.pic.px.__setitem__(q, (None, KCRACK[1] if not gold else KGOLD[1]))
+                                                                         for q in c if c[q] == 1 and (q[0] + q[1]) % 3 == 0])
+        r.limb([(hr[0] - 1.8, hr[1], hr[2]), (hr[0] + 1.8, hr[1], hr[2])], 0.5, 0.5, KARMOR, bias=wb + 0.02)
+        if base == 'slash' and i in (4, 5, 6):                       # the Dawnbreaker Cut: a black arc of fire, a journal page beside it
+            for k in range(12):
+                a = (k / 11 - 0.5) * 2.4
+                q = (hr[0] - math.sin(a) * 9, hr[1] + 5 + math.cos(a) * 7, hr[2] + 6 - k)
+                r.px(q, (40, 30, 56) if k % 3 else (KFLAME if not gold else KGOLD[0]), bias=4)
+                r.px((q[0], q[1], q[2] + 0.8), (70, 52, 100), bias=4)
+            r.px((hr[0] + 3, hr[1] + 6, hr[2] + 4), (244, 232, 200), bias=4.1)
+            r.px((hr[0] + 3.6, hr[1] + 6, hr[2] + 4), (244, 232, 200), bias=4.1)
+    return draw
+
+
+boss('black-knight', keeper('whole'), [('idle', 4, 400), ('walk', 8, 110), ('slash', 8, 80)], 2.0, canvas=(160, 160, 80, 148))
+_k21w, _k21s = keeper('whole'), keeper('split')
+boss('keeper-21', lambda r, a, t, i, n: (_k21s if a.endswith('X') else _k21w)(r, a, t, i, n),
+     [('idle', 4, 400), ('walk', 8, 110), ('slash', 8, 80), ('idleX', 4, 400), ('walkX', 8, 110), ('slashX', 8, 80)], 2.1,
+     canvas=(160, 160, 80, 148))
+_hk = {'': keeper('bare1'), '2': keeper('bare2'), '3': keeper('bare3')}
+boss('hollow-keeper', lambda r, a, t, i, n: _hk[a[-1] if a[-1] in '23' else ''](r, a, t, i, n),
+     [('idle', 4, 400), ('walk', 8, 110), ('slash', 8, 80), ('idle2', 4, 400), ('walk2', 8, 110), ('slash2', 8, 80),
+      ('idle3', 4, 300), ('walk3', 8, 100), ('slash3', 8, 75)], 3.0, canvas=(224, 224, 112, 208))
