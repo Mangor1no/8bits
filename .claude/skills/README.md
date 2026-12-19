@@ -25,6 +25,7 @@ wrapper wins.
 | `tiles-and-mapgen` | Wang tiles, the dual grid and 15/17/47-piece autotiles, wave function collapse maps |
 | `procedural-animation` | IK legs (crab, scorpion, spider), a Verlet cape for Lio's scarf, potion slosh, boids, sprite stacking |
 | `hud-ui` | Health bar (trail, heal chunk, low-HP pulse), 9-slice windows, loot slots coloured by rarity, the loot reveal |
+| `handdrawn-rig` | **How creatures are made now**: drawn by hand in Pixelorama, rigged with Skeletor, chibi style rules, animation timings (not a SpriteCook article: Slynyrd's pixelblogs and Skeletor's source) |
 | `camera-and-screen` | Camera follow modes, screen transitions without blended colours, parallax, atmospheric haze, a CRT look |
 
 Not turned into skills: the three platformer posts (no jumping in a top-down game), the

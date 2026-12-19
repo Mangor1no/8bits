@@ -47,6 +47,14 @@ Everything in `sprites/` and `previews/` comes out of the build, apart from one 
 `previews/hero/style-options.png` (the early style test that locked the look). Don't edit
 generated files by hand: change the drawing in `src/` (or the PixelLab export) and rebuild.
 
+## Hand-drawn creatures (Pixelorama + Skeletor)
+
+Mobs and bosses are being redrawn by hand. Each one is a Pixelorama project in `handdrawn/<name>.pxo` (the
+master), rigged with the Skeletor extension: group layers are bones, the Pose Layer shows the posed frames.
+Limb poses are drawn by hand and the bones only move parts by whole pixels. `src/handdrawn/<name>.py` is the
+first pass, which wrote the project; `python3 build.py handdrawn` reads every project and writes
+`previews/handdrawn/`. Rules and timings: the `handdrawn-rig` skill (`.claude/skills/handdrawn-rig`).
+
 ## Effects drawn with pixelfx
 
 The Arts' effects, the class reactions and the hits are drawn by code with
