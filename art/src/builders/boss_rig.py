@@ -1278,3 +1278,93 @@ def mirror_knight(r, anim, t, i, n):
 
 
 boss('mirror-knight', mirror_knight, [('idle', 6, 200), ('walk', 8, 100), ('slash', 8, 80), ('guard', 6, 110)], 2.0, canvas=(144, 144, 72, 136))
+
+
+# ===========================================================================
+# the Ice Warden: an orc guard turned to black ice, still at attention facing the road: glassy blue-black, pale
+# cracks and frost on every edge, tusks of clear ice, a spear, and a brass message tube frozen in his left hand.
+# ===========================================================================
+BICE = P(0.62, 0.45, 0.36)
+BICE_D = P(0.64, 0.5, 0.24)
+FROSTE = P(0.55, 0.15, 0.95)
+BRASS = P(0.12, 0.6, 0.82)
+
+
+def _black_ice(r, seed):
+    def deco(c, x, y, w, ry):
+        from lib.draw2d import _h
+        ys = [q[1] for q in c]
+        top = min(ys) if ys else 0
+        for q, b in c.items():
+            if q[1] - top <= 1 and b <= 1:
+                r.pic.paint([q], FROSTE, 1)                          # frost along the top edge
+        for k in range(2):                                           # a pale crack or two through the ice
+            x0 = x + (_h(seed, k, 1) - 0.5) * w
+            for j in range(int(ry * 1.2)):
+                q = (round(x0 + math.sin(j * 0.9 + k) * 1.2), round(y - ry * 0.5 + j))
+                if q in c and c[q] >= 1:
+                    r.pic.paint([q], FROSTE, 3)
+    return deco
+
+
+ORCI = dict(body=BICE, dark=BICE_D, skin=BICE_D, hipw=2.8, leg=5.2, lr=2.0, stride=1.8, belly=(4.4, 3.0),
+            chest=(5.6, 5.0, 4.4, 8.4), sw=6.0, shz=11.4, arm=8.4, ar=1.9, hand=1.6, headz=14.8, headfwd=1.0)
+
+
+def ice_warden(r, anim, t, i, n):
+    p = walk_pose('idle', t, i, n)
+    p['bob'] = 0.0                                                   # at attention: not a breath
+    jab = [0, -0.5, 1.0, 0.2, -0.3, 1.0, 0.3, 0][i] if anim == 'thrust' else 0.0
+    cast = [0, 0.4, 0.8, 1.0, 1.0, 0.6][i] if anim == 'cast' else 0.0
+    p['arms'] = {1: (1.0 + max(0.0, jab) * 6.0 - max(0.0, -jab) * 1.5, 3.0 + cast * 9.0, 0.0),
+                 -1: (2.4, 4.6, -1.4)}
+    p['lean'] = max(0.0, jab) * 1.2
+    S = dict(ORCI, chest_deco=_black_ice(r, 3))
+    o = biped(r, S, p)
+    # a mantle of ice over his shoulders
+    for s in (-1, 1):
+        sh = o['sh%d' % s]
+        r.ball((sh[0] + s * 0.4, sh[1], sh[2] + 0.8), 2.6, 1.8, BICE if r.near(s) else BICE_D, bias=0.25 if r.near(s) else -0.4, deco=_black_ice(r, 5 + s))
+        for k in range(2):                                           # icicles hanging off it
+            r.limb([(sh[0] + s * (1.0 + k), sh[1] + 0.6, sh[2] - 0.4), (sh[0] + s * (1.0 + k), sh[1] + 0.6, sh[2] - 2.4 - k)], 0.45, 0.15, FROSTE,
+                   bias=0.3 if r.near(s) else -0.35)
+    # the head: an orc's, heavy-jawed, ears swept back, tusks of clear ice, a leather cap frozen solid
+    hx, hy, hz = o['head']
+    r.ball((hx, hy, hz), 3.0, 3.0, BICE, bias=0.2, deco=_black_ice(r, 9))
+    r.ball((hx, hy + 1.6, hz - 1.4), 2.6, 1.6, BICE, side=2.0, bias=0.3)                    # the jaw
+    for s in (-1, 1):
+        r.poly([(hx + s * 2.0, hy - 0.2, hz + 0.6), (hx + s * 2.4, hy - 0.2, hz - 0.4), (hx + s * 4.2, hy - 1.4, hz + 1.0)], BICE_D, bias=0.1)   # ears
+        r.limb([(hx + s * 1.0, hy + 2.6, hz - 1.8), (hx + s * 1.2, hy + 3.0, hz - 0.4)], 0.45, 0.2, FROSTE, bias=0.6)   # tusks
+        r.px((hx + s * 0.9, hy + 2.5, hz + 0.4), (120, 220, 255), (hx, hy, hz), bias=0.8)                              # cold eyes
+    r.ball((hx, hy - 0.2, hz + 2.0), 2.6, 1.0, BICE_D, side=2.6, bias=0.25)                 # the cap
+    # the spear: a long haft, a leaf blade; frost along it
+    hr = o['hand1']
+    if jab > 0:
+        tip = (hr[0] - 0.4, hr[1] + 12.0, hr[2] + 0.4)
+        butt = (hr[0] + 0.4, hr[1] - 5.0, hr[2] - 0.4)
+    elif cast > 0.5:
+        tip = (hr[0], hr[1] + 1.0, hr[2] + 12.0)
+        butt = (hr[0], hr[1], hr[2] - 4.0)
+    else:
+        tip = (hr[0] + 0.4, hr[1] + 0.6, hr[2] + 10.0)               # held upright, at attention
+        butt = (hr[0], hr[1], 0.4)
+    wb = 2.0 if jab > 0 else (0.4 if r.near(1) else -0.6)
+    r.limb([butt, tip], 0.45, 0.45, BICE_D, bias=wb)
+    d_ = [tip[k] - butt[k] for k in range(3)]
+    L = math.sqrt(sum(v * v for v in d_)) or 1
+    u = [v / L for v in d_]
+    r.limb([tip, (tip[0] + u[0] * 2.4, tip[1] + u[1] * 2.4, tip[2] + u[2] * 2.4)], 0.9, 0.1, FROSTE, bias=wb + 0.02)
+    # the message tube frozen in his left hand
+    hl = o['hand-1']
+    r.limb([(hl[0], hl[1] - 0.8, hl[2]), (hl[0], hl[1] + 1.6, hl[2] + 0.2)], 0.7, 0.7, BRASS, bias=0.9 if r.near(-1) else -0.3)
+    r.px((hl[0], hl[1] + 1.8, hl[2] + 0.4), (255, 236, 170), bias=0.95 if r.near(-1) else -0.25)
+    if cast > 0.5:                                                   # frost gathering at the spear's point
+        for k in range(8):
+            a = k / 8 * 2 * math.pi + t * 4
+            r.px((tip[0] + math.cos(a) * 2.6, tip[1], tip[2] + 2.0 + math.sin(a) * 2.6), (210, 240, 255), bias=4)
+    if anim == 'thrust' and jab > 0.5:
+        for k in range(5):
+            r.px((tip[0] + (k - 2) * 0.6, tip[1] + 3 + k, tip[2]), (220, 244, 255), bias=4)
+
+
+boss('ice-warden', ice_warden, [('idle', 4, 400), ('thrust', 8, 70), ('cast', 6, 110)], 1.9)

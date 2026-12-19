@@ -30,7 +30,6 @@ VOID = ramp('#050409', '#0B0814', '#141020', '#1E1830', '#2A2142', '#382C56')   
 KEEPER = ramp('#14121C', '#24202E', '#383246', '#4E4660', '#685E7E', '#8A7EA0', '#ACA2C2')        # cracked black plate
 KEEPER_FROST = ramp('#0C0A10', '#1A1622', '#2E2838', '#5A6E84', '#9CC0D4', '#C9E4F0')  # frost on gauntlets and boots
 CLOAK = ramp('#0C0A12', '#16121E', '#221C2E', '#30283E', '#403652')
-BLACK_ICE = ramp('#04060C', '#0A1220', '#142236', '#22384E', '#3A5A74', '#7AA8C8')
 SIREN = ramp('#08101A', '#122030', '#1E3246', '#2E4A62', '#46688A', '#6A90B0')
 DESPAIR = ramp('#1A1626', '#2C263E', '#403858', '#584E74', '#726894', '#9488B4')
 SHADE = cp.SHADE
@@ -235,27 +234,9 @@ def _seqs(attack=None, n_idle=(0, 0, 1, 1), walk=True):
 # Shadowed Pip is drawn in boss_rig.py (redrawn 2026-12-19: a child in a blanket of shadow, hugging his toy guard)
 
 
-TUBE = [cyl((0, 0, 3), (0.9, 0.9, 2.6), ramp('#3A2410', '#6A4420', '#9A6A34', '#C8964C', '#E8C070'), 'tube', pitch=70),
-        cyl((0, 2.4, 3.8), (1.0, 1.0, 0.4), ramp('#2A2418', '#5A5040', '#9A8E70'), 'cap', pitch=70)]
 
 
-def ice_warden():
-    tubes = {d: render(TUBE, FACING[d], (16, 16), (8, 12), 1.2) for d in DIR8}
-    spec = dict(body='muscular', shade=BLACK_ICE,
-                items=['body', 'heads_orc_male', 'legs_pants', 'feet_boots_fold', 'torso_armour_leather', 'shoulders_mantal', 'cape_solid',
-                       'weapon_polearm_spear'])
-    fr, feet = figure(spec, _seqs({'thrust': ('thrust', None)}, walk=False))
-    for a, by in fr.items():
-        for d, fs in by.items():
-            fdeg = math.radians(FACING[d])
-            hx = 96 + math.sin(fdeg) * 10 + math.cos(fdeg) * 1        # the message tube frozen in his left hand
-            for f in fs:
-                if math.sin(fdeg) > -0.3:
-                    place(f, tubes[d], hx - 8, feet - 22 - 12)
-    return fr, (192, 192, 96, feet)
-
-
-PEOPLE['ice-warden'] = (ice_warden, [('idle', 4, 400), ('thrust', 8, 85)])
+# the Ice Warden is drawn in boss_rig.py (redrawn 2026-12-19: an orc guard of black ice, the message tube in his hand)
 
 
 # ---- the Hollow Keeper, in his stages (villains-and-bosses.md §2): the Black Knight (Ch 12, a few hairline cracks), the

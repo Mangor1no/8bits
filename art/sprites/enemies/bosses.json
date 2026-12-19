@@ -303,12 +303,12 @@
   "name": "The Ice Warden",
   "chapter": 11,
   "sheet": "enemies/ice-warden.png",
-  "cell": 64,
+  "cell": 112,
   "anchor": [
-   32,
-   62
+   56,
+   105
   ],
-  "top": 16,
+  "top": 56,
   "shadowW": 11,
   "dirs": [
    "east",
@@ -329,7 +329,12 @@
    "thrust": [
     8,
     8,
-    85
+    70
+   ],
+   "cast": [
+    16,
+    6,
+    110
    ],
    "dissolve": [
     0,
