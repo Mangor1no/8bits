@@ -251,7 +251,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-helmets>
   <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
 
-## hat_hood_cloth (used by ink-shade, page-wraith, bosses)
+## hat_hood_cloth (used by ink-shade, page-wraith)
 
 - `hat/cloth/hood`: Johannes Sjölund (wulax), JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   Brown hood by Wulax, original black/white recolors by ??, mapped to idle/run/jump/revised combat by JaidynReiman, along with additional recolors.
@@ -312,7 +312,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-revised-elders>
   <https://opengameart.org/content/lpc-character-bases>
 
-## heads_human_male_gaunt (used by ink-shade, page-wraith, bosses)
+## heads_human_male_gaunt (used by ink-shade, page-wraith)
 
 - `head/heads/human/male_gaunt`: Stephen Challener (Redshrike), bluecarrot16. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   original head by Redshrike, gaunt version by bluecarrot16

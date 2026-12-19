@@ -867,3 +867,117 @@ def thornmother(r, anim, t, i, n):
 
 boss('thornmother', thornmother, [('idle', 8, 130), ('lash', 9, 80), ('slam', 9, 85), ('weep', 9, 110), ('cleansed', 12, 140)], 2.2,
      canvas=(144, 144, 72, 136))
+
+
+# ===========================================================================
+# the Night Herald: tall, masked, floating over smoke, a herald's tabard with a broken sun on it, a great war horn in
+# one hand and a black banner on a staff in the other. It blows the horn (blasts, dirges, the call) and raises the
+# banner to bring up the army.
+# ===========================================================================
+HROBE = P(0.72, 0.35, 0.32)
+HROBE_L = P(0.7, 0.3, 0.46)
+TABARD = P(0.98, 0.55, 0.42)
+MASK = P(0.1, 0.06, 0.94)
+IVORY = P(0.11, 0.22, 0.9)
+HGOLD = P(0.12, 0.65, 0.9)
+BANNER = P(0.75, 0.3, 0.2)
+SMOKE = P(0.72, 0.2, 0.36)
+DOOM = (200, 150, 255)
+
+
+def herald(r, anim, t, i, n):
+    fl = 6.0 + math.sin(2 * math.pi * t) * 0.8
+    blow = [0, 0.4, 0.8, 1.0, 1.0, 1.0, 0.7, 0.3][i] if anim == 'attack' else 0.0
+    raise_ = [0, 0.4, 0.8, 1.0, 1.0, 1.0, 0.6, 0.2][i] if anim == 'summon' else 0.0
+    sway = math.sin(2 * math.pi * t) * 0.6
+    # smoke beneath it where its robe ends
+    for k in range(6):
+        a = k / 6 * 2 * math.pi + t * 2
+        q = (t + k / 6) % 1
+        r.ball((math.cos(a) * 3.0, math.sin(a) * 2.4, fl - 1.0 - q * 4.0), 1.8 * (1 - q * 0.6), 1.4 * (1 - q * 0.6), SMOKE,
+               bias=0.2 if math.sin(a) > 0 else -0.8)
+    # the tattered cape behind
+    for k in range(5):
+        x = (k - 2) * 1.6
+        r.poly([(x - 1.0, -2.0, fl + 19.0), (x + 1.0, -2.0, fl + 19.0), (x * 1.3 + sway, -3.6, fl + 1.0 - (k % 2) * 1.5)], HROBE, bias=-1.0)
+    # the robe: long, narrowing to the waist, its hem ragged
+    r.limb([(0, 0, fl + 14.0), (0, 0, fl + 7.0), (0, 0.2, fl + 0.5)], 3.0, 5.2, HROBE, bias=0,
+           deco=lambda c, pts: [r.pic.paint([q], HROBE, 3) for q in c if q[0] % 4 == 1 and c[q] == 2])
+    for k in range(7):
+        a = k / 7 * 2 * math.pi
+        x, y = math.cos(a) * 4.6, math.sin(a) * 4.0
+        r.poly([(x - 0.9, y, fl + 1.2), (x + 0.9, y, fl + 1.2), (x * 1.1, y * 1.1, fl - 1.6 - (k % 2))], HROBE,
+               bias=0.1 if r.faces((0, 0), (x, y)) else -0.9)
+    # the tabard: crimson, a broken sun on it in gold
+    r.poly([(-2.2, 3.2, fl + 15.0), (2.2, 3.2, fl + 15.0), (2.6, 4.8, fl + 3.0), (0, 5.2, fl + 1.6), (-2.6, 4.8, fl + 3.0)], TABARD, bias=0.4,
+           deco=lambda c, pts: [r.pic.paint([q], TABARD, 1) for q in c if c[q] == 2 and (q[0] + q[1]) % 9 == 0])
+    sc = (0, 4.8, fl + 10.0)
+    r.ball(sc, 1.4, 1.4, HGOLD, side=0.6, bias=0.45)
+    for k in range(5):                                              # its rays, one of them broken off
+        a = -math.pi / 2 + (k - 2) * 0.55
+        if k != 3:
+            r.limb([(sc[0] + math.cos(a) * 1.6, sc[1], sc[2] - math.sin(a) * 1.6), (sc[0] + math.cos(a) * 2.8, sc[1], sc[2] - math.sin(a) * 2.8)],
+                   0.35, 0.3, HGOLD, bias=0.46)
+    # shoulders: a mantle with tall points
+    for s in (-1, 1):
+        r.ball((s * 3.2, 0, fl + 14.6), 2.4, 1.8, HROBE_L, bias=0.2 if r.near(s) else -0.4)
+        r.poly([(s * 3.0, 0, fl + 15.6), (s * 4.4, 0, fl + 15.6), (s * 4.0, -0.4, fl + 19.0)], HROBE_L, bias=0.15 if r.near(s) else -0.45)
+    # arms: the horn in its right hand, the banner staff in its left
+    hr_ = (4.2 - blow * 2.4, 2.0 + blow * 2.2, fl + 8.6 + blow * 7.6)
+    hl_ = (-4.6, 1.6 + raise_ * 0.6, fl + 9.0 + raise_ * 6.0)
+    for s, hand in ((1, hr_), (-1, hl_)):
+        sh = (s * 3.4, 0.2, fl + 14.0)
+        el = ((sh[0] + hand[0]) / 2 + s * 1.2, (sh[1] + hand[1]) / 2 - 0.6, (sh[2] + hand[2]) / 2 - 0.4)
+        bb = 0.3 if r.near(s) else -0.5
+        r.limb([sh, el, hand], 1.2, 1.0, HROBE_L if r.near(s) else HROBE, bias=bb + (1.6 if s == 1 and blow > 0.5 else 0))
+        r.ball(hand, 0.9, 0.9, MASK, bias=bb + 0.1 + (1.6 if s == 1 and blow > 0.5 else 0))
+    # the banner staff, its black pennant streaming
+    top = (hl_[0] - 0.4, hl_[1] - 0.4, hl_[2] + 12.0)
+    bot = (hl_[0] + 0.2, hl_[1] + 0.2, max(0.5, hl_[2] - 8.0))
+    r.limb([bot, top], 0.45, 0.45, HGOLD.darker(0.25), bias=0.25 if r.near(-1) else -0.5)
+    r.ball(top, 0.8, 0.8, HGOLD, bias=0.26 if r.near(-1) else -0.49)
+    wave = math.sin(2 * math.pi * t * 2)
+    flag = [(top[0], top[1], top[2] - 0.8), (top[0] - 4.0, top[1] - 1.0 + wave * 0.6, top[2] - 0.4 + wave * 0.5),
+            (top[0] - 7.0, top[1] - 1.6 - wave * 0.6, top[2] - 1.6 - wave * 0.6), (top[0] - 5.4, top[1] - 1.2, top[2] - 4.2),
+            (top[0] - 6.6, top[1] - 1.4, top[2] - 6.4 + wave * 0.4), (top[0], top[1], top[2] - 5.2)]
+    r.poly(flag, BANNER, bias=0.24 if r.near(-1) else -0.51,
+           deco=lambda c, pts: [r.pic.paint([q], BANNER, 1) for q in c if c[q] == 2 and (q[0] * 2 + q[1]) % 7 == 0])
+    # the horn: an ivory war horn banded in gold; raised to the mask, it blows rings of doom
+    if blow > 0.5:
+        mouth = (0.0, 6.0, fl + 18.2)
+        horn = bez3((hr_[0] - 0.4, hr_[1] + 0.4, hr_[2]), (1.2, 5.4, fl + 17.4), (0.6, 9.0, fl + 18.8), 6)
+    else:
+        horn = bez3((hr_[0], hr_[1] + 0.2, hr_[2] + 0.4), (hr_[0] + 2.6, hr_[1] + 1.6, hr_[2] + 2.6), (hr_[0] + 1.4, hr_[1] + 3.0, hr_[2] + 5.2), 6)
+    hb = 0.6 if r.near(1) else -0.3
+    if blow > 0.5:
+        hb = 2.4
+    r.limb(horn, 0.5, 1.4, IVORY, bias=hb, deco=lambda c, pts: [r.pic.paint([q], HGOLD, 2) for q in c
+                                                              for j in (2, 4) if abs(q[0] - pts[j][0]) + abs(q[1] - pts[j][1]) < 1.2])
+    r.ball(horn[-1], 1.5, 1.5, IVORY.darker(0.3), side=0.8, bias=hb + 0.05)                 # the horn's bell
+    # the head: a tall double-peaked hood, a white mask with violet slits
+    hc = (0, 1.0, fl + 18.4)
+    r.ball((0, -0.4, fl + 18.8), 2.8, 3.0, HROBE, bias=0.3)
+    for s in (-1, 1):
+        r.poly([(s * 0.4, -0.4, fl + 20.6), (s * 2.4, -0.4, fl + 20.0), (s * 1.6, -1.2, fl + 25.0)], HROBE_L, bias=0.29)
+    r.ball((0, 1.6, fl + 18.2), 1.9, 2.3, MASK, side=0.8, bias=0.5)
+    for s in (-1, 1):
+        r.px((s * 0.8, 2.6, fl + 18.8), DOOM, hc, bias=0.9)
+        r.px((s * 0.8, 2.6, fl + 18.2), (40, 30, 60), hc, bias=0.9)
+    r.px((0, 2.6, fl + 17.0), (40, 30, 60), hc, bias=0.9)
+    if anim == 'attack' and i >= 3:                                 # the blast: rings of sound from the horn's bell
+        b = horn[-1]
+        for k, rad in enumerate(((i - 2) * 3.0, (i - 2) * 3.0 - 4.0)):
+            if rad > 0:
+                for j in range(int(rad * 3) + 4):
+                    a = j / (rad * 3 + 4) * 2 * math.pi
+                    r.px((b[0] + math.cos(a) * rad * 0.6, b[1] + 2 + rad, b[2] + math.sin(a) * rad * 0.6), DOOM if k == 0 else SMOKE.col(1), bias=5)
+    if anim == 'summon' and i >= 3:                                 # the army rising: shadows welling up from the floor
+        for k in range(4):
+            a = k / 4 * 2 * math.pi + 0.6
+            x, y = math.cos(a) * 9, math.sin(a) * 7
+            h = min(1.0, (i - 2) / 3) * 4.0
+            r.limb([(x, y, 0.2), (x, y, h)], 1.4, 0.9, SMOKE, bias=0.0)
+            r.px((x + 0.4, y + 1.2, h - 0.6), (255, 170, 80), (x, y, h - 1), bias=0.3)
+
+
+boss('herald', herald, [('idle', 8, 150), ('attack', 8, 95), ('summon', 8, 110)], 2.0, canvas=(144, 144, 72, 136))

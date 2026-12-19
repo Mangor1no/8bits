@@ -35,7 +35,6 @@ MIRROR = ramp('#2A2418', '#4E4430', '#7A6C4C', '#A89A72', '#D4C69C', '#F6EDCE') 
 BLACK_ICE = ramp('#04060C', '#0A1220', '#142236', '#22384E', '#3A5A74', '#7AA8C8')
 SIREN = ramp('#08101A', '#122030', '#1E3246', '#2E4A62', '#46688A', '#6A90B0')
 DESPAIR = ramp('#1A1626', '#2C263E', '#403858', '#584E74', '#726894', '#9488B4')
-HERALD = ramp('#0E0A16', '#1A1426', '#2A2038', '#3C2E4E', '#524266', '#6C5A84')
 SHADE = cp.SHADE
 JOURNAL = [(0x4A, 0x2A, 0x12), (0x94, 0x60, 0x2C)]
 EMBER = cp.EMBER
@@ -568,40 +567,7 @@ def siren():
 PEOPLE['siren'] = (siren, [('idle', 4, 400), ('sing', 7, 120), ('attack', 6, 80)])
 
 
-HORN = [limb((0, 0, 0), (0, 3, 1.5), 0.7, 1.0, ramp('#0A0810', '#1A1424', '#2E2440', '#463860'), 'horn', step=0.3),
-        limb((0, 3, 1.5), (0, 5.5, 4.2), 1.0, 1.7, ramp('#0A0810', '#1A1424', '#2E2440', '#463860'), 'horn', step=0.3),
-        ell((0, 5.9, 4.8), (1.3, 0.4, 1.3), ramp('#FF8A3D'), 'mouth', glow=True, pitch=-45)]
-
-
-def herald():
-    horns = {d: render(HORN, FACING[d], (24, 24), (12, 16), 1.5) for d in DIR8}
-    spec = dict(body='female', shade=SH_CLOTH, float=True, parts={'heads': SH_SKIN, 'body': SH_SKIN, 'cape': HERALD},
-                items=['body', 'heads_human_male_gaunt', 'torso_clothes_robe', 'hat_hood_cloth', 'cape_tattered'])
-    fr, feet = figure(spec, _seqs({'attack': ('spellcast', None)}, walk=False))
-    out = {}
-    for a, by in fr.items():
-        out[a] = {}
-        for d, fs in by.items():
-            fdeg = math.radians(FACING[d])
-            res = []
-            for j, f in enumerate(fs):
-                f = aura(f, VOID[1], 1, j)
-                im = Image.new('RGBA', f.size)
-                up = a == 'attack' and j >= 2               # raised to the hood to blow
-                hx = 96 + (math.cos(fdeg) * 7 if up else -math.sin(fdeg) * 8)
-                hy = (feet - 40 if up else feet - 22) - 4
-                behind = math.sin(fdeg) < -0.3
-                if behind:
-                    place(im, horns[d], hx - 12, hy - 12)
-                im.alpha_composite(f)
-                if not behind:
-                    place(im, horns[d], hx - 12, hy - 12)
-                res.append(im)
-            out[a][d] = res
-    return out, (192, 192, 96, feet)
-
-
-PEOPLE['herald'] = (herald, [('idle', 4, 420), ('attack', 7, 110)])
+# the Night Herald is drawn in boss_rig.py (redrawn 2026-12-19: tall, masked, a war horn and a black banner)
 
 
 # ---- groups

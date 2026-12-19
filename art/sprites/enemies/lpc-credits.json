@@ -466,8 +466,7 @@
  "heads_human_male_gaunt": {
   "used_by": [
    "ink-shade",
-   "page-wraith",
-   "bosses"
+   "page-wraith"
   ],
   "credits": [
    {
@@ -548,8 +547,7 @@
  "hat_hood_cloth": {
   "used_by": [
    "ink-shade",
-   "page-wraith",
-   "bosses"
+   "page-wraith"
   ],
   "credits": [
    {
