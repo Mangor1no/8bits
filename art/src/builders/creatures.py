@@ -334,7 +334,10 @@ FINISH = {'tex': 0.07, 'grain': 1.8, 'drawn': True, 'merge': {'fur': 'body', 'ch
 
 
 def build_kind(kind):
-    from builders import craftpix_shadows as CS
+    from builders import craftpix_shadows as CS, mob_drawn as MD
+    if kind in MD.MOBS:                              # drawn as pixel art in all eight directions (mob_drawn)
+        frames, eyes, ms, canvas = MD.frames_of(kind)
+        return pack(kind, frames, eyes, ms, canvas)
     if kind in CS.KINDS:                             # redrawn from the hand-drawn packs (see craftpix_shadows)
         frames, eyes, ms, canvas = CS.frames_of(kind)
         return pack(kind, frames, eyes, ms, canvas)
@@ -369,7 +372,8 @@ def build(only=None):
     for kind in kinds():
         if only and kind not in only:
             continue
-        if kind in CS.KINDS and not CS.available(kind):
+        from builders import mob_drawn as MD
+        if kind in CS.KINDS and kind not in MD.MOBS and not CS.available(kind):
             print('creature', kind, 'kept: the CraftPix packs are not here (art/vendor/craftpix)')
             continue
         catalogue[kind] = build_kind(kind)

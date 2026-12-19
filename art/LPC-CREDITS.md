@@ -71,6 +71,11 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more>
   <http://opengameart.org/content/lpc-clothing-updates>
 
+## facial_earrings_emerald (used by bosses)
+
+- `facial/earrings/emerald`: bluecarrot16. Licences: CC0.
+  <https://opengameart.org/content/lpc-jewelry>
+
 ## feet_armour (used by hollow-knight, bosses)
 
 - `feet/armour/plate`: Matthew Krohn (makrohn), Johannes Sjölund (wulax). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
@@ -387,11 +392,23 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-expanded-sit-run-jump-more>
   <https://opengameart.org/content/lpc-expanded-pants>
 
+## legs_skirt_straight (used by bosses)
+
+- `legs/skirts/straight`: bluecarrot16, ElizaWy. Licences: OGA-BY 3.0, GPL 3.0.
+  original skirt by ElizaWy, extended to all animation frames and edited for v3 bases by bluecarrot16
+  <http://opengameart.org/content/lpc-clothing-updates>
+
 ## legs_skirts_plain (used by bosses)
 
 - `legs/skirts/plain`: bluecarrot16, Pierre Vigier (pvigier), Johannes Sjölund (wulax), Ahmad3366, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   original by wulax, edited for female base by pvigier, edited for v3 base by bluecarrot16, idle & sit by Ahmad3366, color reduced & female sit/emote by JaidynReiman
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
+
+## neck_necklace_beaded_small (used by bosses)
+
+- `neck/necklace/beaded_small`: bluecarrot16, JaidynReiman. Licences: CC0.
+  minor cleanup + Jump/Run/Sit/Emote by JaidynReiman
+  <https://opengameart.org/content/lpc-jewelry>
 
 ## neck_scarf (used by bosses)
 
@@ -461,6 +478,13 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-combat-armor-for-women>
 
+## torso_clothes_blouse (used by bosses)
+
+- `torso/clothes/blouse`: bluecarrot16, ElizaWy, Lanea Zimmerman (Sharm). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
+  original princess.xcf by Sharm, edited to blouse by ElizaWy; adapted to v3 bases by bluecarrot16
+  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
+  <https://opengameart.org/content/lpc-7-womens-shirts>
+
 ## torso_clothes_blouse_longsleeve (used by bosses)
 
 - `torso/clothes/blouse_longsleeve`: bluecarrot16, ElizaWy, Lanea Zimmerman (Sharm). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
@@ -472,6 +496,13 @@ listed, any one of them may be chosen).
 
 - `torso/clothes/shirt/child`: Nila122. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   <https://opengameart.org/content/lpc-clothes-for-children>
+
+## torso_clothes_corset (used by bosses)
+
+- `torso/clothes/corset`: ElizaWy, Nila122. Licences: OGA-SA 3.0, CC-BY-SA 3.0, GPL 3.0.
+  original by Nila122, recolored by ElizaWy
+  <https://opengameart.org/content/lpc-clothes-and-hair>
+  <https://opengameart.org/content/lpc-7-womens-shirts>
 
 ## torso_clothes_longsleeve (used by ink-shade, bosses)
 
