@@ -13,7 +13,8 @@ References were image searches, used only to look at shape and proportion. Nothi
 | 18 beast mobs | `art/src/builders/mob_drawn.py` | Parts placed in 3D (x across, y forward, z up), turned to each view, projected for the game's three-quarter camera and drawn back to front at the hero's pixel size: flat tones, a lit top and shaded underside, the dark plum line on the silhouette only. Hurt flash and death smoke come from `shadow_common`. |
 | 19 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
 | 5 bosses | `art/src/builders/boss_handdrawn.py` | Drawn at half size with their own three-quarter views, then enlarged by EPX (scorpion, drake, Bog Wyrm, caravan, colossus). |
-| the Siren, 9 people mobs | `boss_people.py`, `lpc_assets.py` | LPC layers in the cast's own style, eight directions from `_eight`. |
+| 9 people mobs | `art/src/builders/mob_people.py` | The rig in the cast's chibi proportions, at Lio's height. |
+| the Siren | `boss_people.py` | LPC layers, eight directions from `_eight`. |
 
 ## Mobs
 
@@ -72,13 +73,24 @@ All the flyers have fly, attack, hurt and death; all the ground mobs have idle, 
 | The Lost Caravan (Ch 7) | A haunted wagon, seen obliquely on the diagonals |
 | Gloom Colossus (Ch 23) | A giant with its own turned three-quarter views |
 
-## People bosses and people mobs
+## People mobs (drawn in `mob_people.py`) and the Siren
 
-What is still built from LPC layers, in the style of Lio and the companions: **the Siren of Grey Water**, with her own
-rock and pool (her look came out of your detail passes), and the nine people mobs.
+The nine people mobs are drawn on the rig in the cast's chibi proportions: a big head with a readable face on a short
+body, at Lio's height. Each is its own figure, with its own attack:
 
-The people mobs: the hollow knight, the long-night shade (pointed hood), the ink shade, the snow shade (ice-plated), the mine shade (a miner's helmet, its lamp still lit, as ghost miners are drawn), the slag imp (winged), the net wraith, the silent ghost and the page wraith.
+| Mob | Design | Attack |
+|---|---|---|
+| Hollow knight | A small copy of the Hollow Keeper: cracked black plate, T-visor with ember eyes, heater shield | Shield Wall, a sword cut |
+| Long-night shade | A shadow foot-soldier: nasal helm, tattered cape, legs fading into smoke, a longsword | Two Cuts |
+| Ink shade | Hooded, ink-black, dripping, two pale eyes in the dark of the hood, a curved sabre | Ink Step: melts into its puddle and runs |
+| Snow shade | A frost troll: horned helm, an ice mantle, an underbite with tusks, a club | Snowball: scoops, then hurls |
+| Mine shade | A goblin-faced orc miner: overalls, a kettle helmet with its lamp still lit, a pickaxe | Cave-in: the pick into the floor |
+| Slag imp | Curled horns, pointed ears, bat wings, a lizard tail, slag glowing through its skin; it hovers | Slag Glob |
+| Net wraith | A drowned fisherman: leather cap, straggly dripping beard, open vest, trident, a net | Fishing Net: flung out |
+| Silent ghost | A yurei: a white robe, long black hair down her back and over her face, floating | Hush: arms up, a pale ring |
+| Page wraith | A hooded scribe of ink, a quill-wand, pages turning round it | Written Lines |
 
+**The Siren of Grey Water** is the one boss still built from LPC layers (her look came out of your detail passes), and
 **Lio's Doubt and Shadow Lio** are drawn from the hero's own figure (`doubt.py`), because they are copies of Lio.
 
 References checked: hollow-armour knights (a dark plate helm with a lit visor slit), hooded shades (a void face with two eyes), winged imps, sirens on rocks in surf, yurei ghost girls, frost knights, ghost miners and orc guards. Then the rest, one per figure: golden paladins (the Mirror Knight: Lio's bare head in gold plate), shadow doubles of the player (Lio's Doubt, Shadow Lio), drowned fishermen with tridents (the net wraith), spear squads (the Vanguards), hooded spellcasters (the page wraith), a frightened child wrapped in darkness (Pip) and crowds of shadows (Despair). They match, apart from the ghost miners' lamps, which the mine shade now has.

@@ -337,44 +337,10 @@ def build_orc(name, spec):
     return credits
 
 
-def _helmet_lamp(im, anim, d, i, pupils):
-    """The mine shade's miner's lamp, still lit, on the front of its helmet above its eyes (as ghost miners are drawn)."""
-    px = im.load()
-    xs = [x for x, _ in pupils]
-    y0 = min(y for _, y in pupils) - 5
-    s = 1 if d in ('right', 'down-right', 'up-right') else -1 if d in ('left', 'down-left', 'up-left') else 0
-    cx = round(sum(xs) / len(xs)) + s * 2
-    glow = [(255, 246, 196), (255, 200, 96), (150, 104, 46)]
-    for (dx, dy, c) in ((0, 0, 0), (1, 0, 1), (0, 1, 1), (1, 1, 1), (0, 2, 2), (1, 2, 2)):
-        x, y = cx + dx - (1 if s < 0 else 0), y0 + dy
-        if 0 <= x < im.width and 0 <= y < im.height and px[x, y][3]:
-            px[x, y] = (*glow[c], 255)
-
-
 # kind: body type, the region's ramp, the attack (an LPC animation, or a custom one such as the pickaxe's tool_axe),
 # scale (0.72 makes an adult LPC figure Lio's height; the Brutes are bigger), and the LPC items, as the generator names them
 # (sheet_definitions/**/<item>.json). The ex-CraftPix people (villains-and-bosses.md): orcs, swordsmen, vampires.
-KINDS = {
- 'hollow-knight': dict(body='male', shade=cp.INK, scale=0.8, attack='slash',
-   items=['body', 'heads_human_male', 'legs_armour', 'feet_armour', 'torso_armour_plate', 'arms_armour', 'hat_helmet_greathelm',
-          'weapon_sword_arming', 'shield_heater_revised_wood', 'shield_heater_revised_trim']),
- 'long-night-shade': dict(body='male', shade=cp.SHADE, attack='slash',
-   items=['body', 'heads_human_male', 'legs_pants', 'feet_boots_basic', 'torso_armour_leather', 'hat_helmet_nasal', 'cape_tattered', 'weapon_sword_longsword']),
- 'ink-shade': dict(body='male', shade=cp.INKBLACK, attack='slash',
-   items=['body', 'heads_human_male_gaunt', 'legs_pants', 'feet_shoes_basic', 'torso_clothes_longsleeve', 'hat_hood_cloth', 'cape_tattered', 'weapon_sword_saber']),
- 'snow-shade': dict(body='muscular', shade=cp.FROST, scale=0.85, attack='slash',
-   items=['body', 'heads_troll', 'legs_pants', 'feet_boots_fold', 'shoulders_mantal', 'hat_helmet_horned', 'weapon_blunt_club']),
- 'mine-shade': dict(body='muscular', shade=cp.SHADE, scale=0.85, attack='tool_axe', paint=lambda *a: _helmet_lamp(*a),
-   items=['body', 'heads_orc_male', 'legs_pants', 'feet_boots_basic', 'torso_aprons_overalls', 'hat_helmet_kettle', 'tool_pickaxe']),
- 'slag-imp': dict(body='teen', shade=cp.SLAG, attack='slash',
-   items=['body', 'heads_goblin', 'head_horns_curled', 'wings_bat', 'tail_lizard', 'legs_shorts', 'weapon_sword_dagger']),
- 'net-wraith': dict(body='male', shade=cp.WATER, attack='thrust',
-   items=['body', 'heads_human_male_elderly', 'legs_pantaloons', 'feet_sandals', 'torso_clothes_vest_open', 'hat_cap_leather', 'weapon_polearm_trident']),
- 'silent-ghost': dict(body='female', shade=cp.PALE, attack='spellcast', float=True,
-   items=['body', 'heads_human_female', 'hair_relm_xlong', 'torso_clothes_robe']),
- 'page-wraith': dict(body='female', shade=cp.INK, attack='spellcast', float=True,
-   items=['body', 'heads_human_male_gaunt', 'torso_clothes_robe', 'hat_hood_cloth', 'weapon_magic_simple']),
-}
+KINDS = {}                                           # (the nine people mobs are drawn now: mob_people.py)
 # the arena's practice orcs (build_orc): Orc1, and Orc3 the big one
 ORCS = {
  'orc': dict(body='male', attack='slash', scale=0.72,
