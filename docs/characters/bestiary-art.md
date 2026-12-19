@@ -77,6 +77,8 @@ The rest are each their own figure:
 
 - **Bosses:** the Shade Sentinel (hollow armour, grey cloak), Shadowed Pip, the Mirror Knight (Lio in Aldric's armour), the Ice Warden, the Shadows of Despair (backs turned; their attack raises their hands and murmurs) and the Siren of Grey Water (her own rock and pool).
 
+References checked: hollow-armour knights (a dark plate helm with a lit visor slit), hooded shades (a void face with two eyes), winged imps, sirens on rocks in surf, yurei ghost girls, frost knights, ghost miners and orc guards. They match, apart from the ghost miners' lamps, which the mine shade now has.
+
 Their reference is the look column in `villains-and-bosses.md` §4, built from the LPC generator's layers (credited in `art/LPC-CREDITS.md`).
 
 ## Which animation each ability plays
@@ -94,4 +96,4 @@ The bosses drawn here name theirs:
 - Thornmother: `lash`, `slam`, `weep`, `cleansed`
 - Night Herald: `attack` for Horn Blast, Dirge and Doom Notes; `summon` for The Army
 - Shadows of Despair: `attack` for Whispers and Everyone Leaves
-- **Mobs:** the hollow knight, the long-night shade (pointed hood), the ink shade, the snow shade (ice-plated), the mine shade (a miner's helmet), the slag imp (winged), the net wraith, the silent ghost and the page wraith.
+- **Mobs:** the hollow knight, the long-night shade (pointed hood), the ink shade, the snow shade (ice-plated), the mine shade (a miner's helmet, its lamp still lit, as ghost miners are drawn), the slag imp (winged), the net wraith, the silent ghost and the page wraith.

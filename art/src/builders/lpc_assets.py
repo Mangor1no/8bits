@@ -293,6 +293,8 @@ def render_kind(kind, spec):
                 px = im.load()
                 for x, y in pupils:
                     px[x, y] = (*cp.EMBER, 255)
+                if spec.get('paint') and pupils:            # its own pieces drawn on (the mine shade's helmet lamp)
+                    spec['paint'](im, a, d, i, pupils)
                 if spec.get('float'):
                     im = _float(im, i, len(fs), feet, k)
                     pupils = [(x, y - 4 - round(1.5 * math.sin(i / max(1, len(fs)) * 2 * math.pi))) for x, y in pupils]
@@ -335,6 +337,20 @@ def build_orc(name, spec):
     return credits
 
 
+def _helmet_lamp(im, anim, d, i, pupils):
+    """The mine shade's miner's lamp, still lit, on the front of its helmet above its eyes (as ghost miners are drawn)."""
+    px = im.load()
+    xs = [x for x, _ in pupils]
+    y0 = min(y for _, y in pupils) - 5
+    s = 1 if d in ('right', 'down-right', 'up-right') else -1 if d in ('left', 'down-left', 'up-left') else 0
+    cx = round(sum(xs) / len(xs)) + s * 2
+    glow = [(255, 246, 196), (255, 200, 96), (150, 104, 46)]
+    for (dx, dy, c) in ((0, 0, 0), (1, 0, 1), (0, 1, 1), (1, 1, 1), (0, 2, 2), (1, 2, 2)):
+        x, y = cx + dx - (1 if s < 0 else 0), y0 + dy
+        if 0 <= x < im.width and 0 <= y < im.height and px[x, y][3]:
+            px[x, y] = (*glow[c], 255)
+
+
 # kind: body type, the region's ramp, the attack (an LPC animation, or a custom one such as the pickaxe's tool_axe),
 # scale (0.72 makes an adult LPC figure Lio's height; the Brutes are bigger), and the LPC items, as the generator names them
 # (sheet_definitions/**/<item>.json). The ex-CraftPix people (villains-and-bosses.md): orcs, swordsmen, vampires.
@@ -348,7 +364,7 @@ KINDS = {
    items=['body', 'heads_human_male_gaunt', 'legs_pants', 'feet_shoes_basic', 'torso_clothes_longsleeve', 'hat_hood_cloth', 'cape_tattered', 'weapon_sword_saber']),
  'snow-shade': dict(body='muscular', shade=cp.FROST, scale=0.85, attack='slash',
    items=['body', 'heads_troll', 'legs_pants', 'feet_boots_fold', 'shoulders_mantal', 'hat_helmet_horned', 'weapon_blunt_club']),
- 'mine-shade': dict(body='muscular', shade=cp.SHADE, scale=0.85, attack='tool_axe',
+ 'mine-shade': dict(body='muscular', shade=cp.SHADE, scale=0.85, attack='tool_axe', paint=lambda *a: _helmet_lamp(*a),
    items=['body', 'heads_orc_male', 'legs_pants', 'feet_boots_basic', 'torso_aprons_overalls', 'hat_helmet_kettle', 'tool_pickaxe']),
  'slag-imp': dict(body='teen', shade=cp.SLAG, attack='slash',
    items=['body', 'heads_goblin', 'head_horns_curled', 'wings_bat', 'tail_lizard', 'legs_shorts', 'weapon_sword_dagger']),
