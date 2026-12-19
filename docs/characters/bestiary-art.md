@@ -74,5 +74,22 @@ makes them the same person (`villains-and-bosses.md` §2):
 
 The rest are each their own figure:
 
-- **Bosses:** the Shade Sentinel (hollow armour, grey cloak), Shadowed Pip, the Mirror Knight (Lio in Aldric's armour), the Ice Warden, the Shadows of Despair, the Night Herald and the Siren of Grey Water (her own rock and pool).
+- **Bosses:** the Shade Sentinel (hollow armour, grey cloak), Shadowed Pip, the Mirror Knight (Lio in Aldric's armour), the Ice Warden, the Shadows of Despair (backs turned; their attack raises their hands and murmurs), the Night Herald and the Siren of Grey Water (her own rock and pool).
+
+Their reference is the look column in `villains-and-bosses.md` §4, built from the LPC generator's layers (credited in `art/LPC-CREDITS.md`).
+
+## Which animation each ability plays
+
+`page/js/boss-data.js` names it with `anim` and `hitFrame` (the frame the hit lands on). Any ability that doesn't name one
+plays the first of `attack`, `slash`, `gore`, `cleave`, `lash`, `snap`, `slam`, `strike`, `swing`, `stab` that the boss has.
+The bosses drawn here name theirs:
+
+- Gloomhound: `howl`
+- Avalanche Troll: `throw`
+- Cinder Golem: `slam`
+- Thornwall: `slam` for Briar Burst and Roots Rise
+- Echo: `attack`, its toll
+- Codex: `attack`, its bite
+- Thornmother: `lash`, `slam`, `weep`, `cleansed`
+- Shadows of Despair: `attack` for Whispers and Everyone Leaves
 - **Mobs:** the hollow knight, the long-night shade (pointed hood), the ink shade, the snow shade (ice-plated), the mine shade (a miner's helmet), the slag imp (winged), the net wraith, the silent ghost and the page wraith.
