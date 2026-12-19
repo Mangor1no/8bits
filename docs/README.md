@@ -18,6 +18,7 @@ Start with the [**project overview**](overview.md): the pillars and every decisi
 | [Companions](characters/companions.md) | Wren, Sage Bramble, Coralie, Thorga, Kara, Ithiel |
 | [Supporting cast](characters/supporting-cast.md) | Townsfolk, race leaders, memory characters |
 | [Villains and bosses](characters/villains-and-bosses.md) | The Hollow Keeper, the Unwritten Book, shadows, all 27 bosses |
+| [Bestiary art](characters/bestiary-art.md) | How every mob and boss is drawn: references, designs, animations, eight views |
 
 ## Systems
 

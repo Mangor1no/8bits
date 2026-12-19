@@ -1,0 +1,78 @@
+# Bestiary art: references, designs and animations
+
+How each mob and boss was drawn: the references it was checked against, what makes it its own creature, where its
+code lives, and the animations its sheet has. Every one faces eight ways (east, south-east, south, south-west, west,
+north-west, north, north-east). The left-facing views mirror the right-facing ones, as they do for the cast.
+
+References were image searches, used only to look at shape and proportion. Nothing was downloaded or traced.
+
+## How they are drawn
+
+| Group | Builder | Method |
+|---|---|---|
+| 18 beast mobs | `art/src/builders/mob_drawn.py` | Parts placed in 3D (x across, y forward, z up), turned to each view, projected for the game's three-quarter camera and drawn back to front at the hero's pixel size: flat tones, a lit top and shaded underside, the dark plum line on the silhouette only. Hurt flash and death smoke come from `shadow_common`. |
+| 8 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
+| 5 bosses | `art/src/builders/boss_handdrawn.py` | Drawn at half size with their own three-quarter views, then enlarged by EPX (scorpion, drake, Bog Wyrm, caravan, colossus). |
+| 12 people bosses, 9 people mobs | `boss_people.py`, `lpc_assets.py` | LPC layers in the cast's own style, eight directions from `_eight`. |
+
+## Mobs
+
+| Mob | References | Design | Animations |
+|---|---|---|---|
+| Gloom-wolf | 8-direction wolf packs (front: head over chest; back: rump and tail) | Violet wolf, a smoke-grey ruff, a tail that breaks into smoke, ember eyes | idle, run (gallop), attack (crouch, lunge, bite), hurt, death |
+| Frost wolf | Ice/white wolf sprites | Heavier, ice-blue, ice crystals down its spine | Frost breath on the bite |
+| Dusk fox | Two-tailed fox (kitsune) sprites | Slender, a white bib, two ember-tipped tails | Pounces up and over, sparks flick off its tails |
+| Thorn boar | Top-down boar sprites | Squat, a mane of green thorns, tusks curving up | Charge and gore |
+| Dusk hare | Jackalope sprites | Long ears, small antlers, big haunches; sits up when idle | Hops; turns and double-kicks |
+| Rot stag | Undead / spirit stag sprites | Mossy branched antlers, bare ribs, mushrooms on its back, sickly green eyes | Head-down antler charge |
+| Murk slime | Slime sprite sheets | Glossy green dome, a sunken skull, rising bubbles, weed on its crown | Squash-and-stretch hops; a gulping mouth |
+| Ink slime | Slime sprite sheets | Glossy black, many small eyes, drips running into a puddle | Spits a gob of ink |
+| Cinder slime | Slime / lava sprites | Dark crust split by glowing molten cracks | Erupts sparks |
+| Shadow crow | Crow / raven sprites | Black, violet-dark, a fanned tail, an amber beak | Dives beak-first |
+| Ice bat | Top-down bat sprites (wings spread, finger struts) | Big ears, fangs, icicles along the wing edges | Dives |
+| Ink moth | Moth sprites (broad patterned wings, feathered antennae) | Parchment wings with lines of writing and ink eye-spots | Bursts of ink dust |
+| Drowned lantern | Cursed lantern / lantern ghost sprites | Iron cage, broken chain, a ghost flame with a face, trailing weed | Flares out a ring of ghost-light |
+| Bramble snake | Top-down snake sprites | Twisted vine body, thorns, a hood of leaves | Coils and strikes |
+| Fog crab | Top-down crab sprites | Barnacled shell, eyes on stalks, one big claw, mist round its feet | Raises and snaps the claw |
+| Sand scorpion | Top-down scorpion sprites | Banded sand-tan plates, pincers, a thick arching tail, a dark sting | Pincers snap, the sting strikes with venom |
+| Rot treant | Treant / evil stump sprites | Walking stump, root feet, branch arms, glowing knot-eyes, moss and mushrooms | Branch-arm slam |
+| Shadow scarecrow | Scarecrow enemy sprites | Hops on its pole, a stitched sack head, a hat, a ragged coat, straw hands | Sickle swing |
+
+All the flyers have fly, attack, hurt and death; all the ground mobs have idle, run, attack, hurt and death.
+
+## Bosses redrawn in `boss_rig.py`
+
+| Boss | References | Design | Animations (abilities) |
+|---|---|---|---|
+| Gloomhound Alpha (Ch 1) | 8-direction wolves, hyena posture | A hunched shadow wolf with high shoulders, a mane of violet flame, a red collar and a gold bell | idle, run, howl (rings spread out), attack (lunge bite) |
+| The Thornmother (Ch 2) | Dryad boss sprites | A birch-pale dryad crowned with thorny antlers, leaf hair, a leaf bodice, a skirt of roots spread on the ground | idle, lash (a vine whips out), slam (roots burst from the ground), weep (tears of sap), cleansed (the blossoming Mother Oak) |
+| Bramblebeast (Ch 4) | Bison sprites (shoulder hump, low head) | A bison carrying a tangled dome of briar with wild roses, horns, a shaggy beard | idle, run, gore (paw the ground, charge head-down, toss) |
+| Avalanche Troll (Ch 10) | Yeti sprites | A white-shagged yeti with a blue-black face, a heavy jaw, icicle tusks, long arms | idle, walk, throw (a snow boulder lifted overhead and hurled) |
+| Cinder Golem (Ch 14) | Lava golem sprites | Basalt blocks with molten seams, a furnace heart behind a grate, a slit of fire for eyes, fists like anvils | idle, slam (both fists down, a ring of fire) |
+| Echo of the Last Night (Ch 16) | Wraith / banshee sprites | A hooded wraith drifting above the floor, bone-white hands, a cracked bronze bell | idle, attack (tolls the bell: soul rings) |
+| Thornwall Sentinel (Ch 19) | Earth golem sprites; tortoise | An old tortoise whose shell has grown into a hedge, stump legs, a hooked beak, moss on its brow | idle, attack (neck shoots out, beak snaps), slam (rears and stomps: a ring of thorns) |
+| The Codex Guardian (Ch 20) | Grimoire and book-mimic sprites | A chained grimoire: a crimson throat, torn-page teeth, an eye in its throat, a bookmark-ribbon tongue | idle, attack (bites, the tongue lashes, pages fly out) |
+
+## Bosses drawn earlier (half size, then enlarged)
+
+| Boss | Design |
+|---|---|
+| Sandshade Scorpion (Ch 13) | Glass-plated scorpion with its own three-quarter views |
+| Magma Drake (Ch 15) | A drake coiled round a beacon tower, bat wings, fire breath |
+| Bog Wyrm (Ch 9) | Drawn from serpent-boss references: a coiled body in stacked rings, an S-neck, a pale segmented belly |
+| The Lost Caravan (Ch 7) | A haunted wagon, seen obliquely on the diagonals |
+| Gloom Colossus (Ch 23) | A giant with its own turned three-quarter views |
+
+## People bosses and people mobs
+
+These are built from LPC layers so they match Lio and the companions. Some share a look on purpose, because the story
+makes them the same person (`villains-and-bosses.md` §2):
+
+- **The Black Knight (Ch 12), the Hollow Keeper (Ch 21) and the Hollow Keeper (Ch 27)** are one knight fought three times.
+- **Lio's Doubt and Shadow Lio** copy the hero.
+- **The Vanguard and the Hollow Vanguard** are a pair.
+
+The rest are each their own figure:
+
+- **Bosses:** the Shade Sentinel (hollow armour, grey cloak), Shadowed Pip, the Mirror Knight (Lio in Aldric's armour), the Ice Warden, the Shadows of Despair, the Night Herald and the Siren of Grey Water (her own rock and pool).
+- **Mobs:** the hollow knight, the long-night shade (pointed hood), the ink shade, the snow shade (ice-plated), the mine shade (a miner's helmet), the slag imp (winged), the net wraith, the silent ghost and the page wraith.
