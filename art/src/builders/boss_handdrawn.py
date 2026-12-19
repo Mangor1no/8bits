@@ -201,131 +201,28 @@ def _facing_row(by, row):
     return row if faces_right else ('left' if row == 'right' else 'right')
 
 
-def _warp(im, cx, k_far, k_near, far_side=1):
-    """Turn a figure a little: the columns on its far side of cx squeezed (k_far), the near side stretched."""
-    W, H = im.size
-    s = im.load()
-    out = Image.new('RGBA', im.size)
-    d = out.load()
-    for X in range(W):
-        off = X - cx
-        x = cx + off / (k_far if off * far_side >= 0 else k_near)
-        xi = int(round(x))
-        if 0 <= xi < W:
-            for y in range(H):
-                d[X, y] = s[xi, y]
-    return out
-
-
-def _turn_layers(body, head, head_shift=2):
-    """A three-quarter view (turned to the right) of a figure drawn in a body and a head layer: the body's far side
-    tucked in, the head turned further and moved over, so the face looks the way it turns."""
-    out = Image.new('RGBA', body.size)
-    bb = body.getbbox()
-    if bb:
-        out.alpha_composite(_warp(body, (bb[0] + bb[2]) // 2, 0.78, 1.08))
-    hb = head.getbbox()
-    if hb:
-        out.alpha_composite(_warp(head, (hb[0] + hb[2]) // 2, 0.72, 1.06), (head_shift, 0))
-    return out
-
-
-def _squeeze(im, k):
-    bb = im.getbbox()
-    if not bb:
-        return im
-    c = im.crop(bb)
-    w = c.width
-    nw = max(1, round(w * k))
-    out = Image.new('RGBA', (nw, c.height))
-    s, d = c.load(), out.load()
-    for X in range(nw):
-        x = min(w - 1, int(X / k))
-        for y in range(c.height):
-            d[X, y] = s[x, y]
-    return out
-
-
-def _cols(im, lo, hi):
-    bb = im.getbbox()
-    out = Image.new('RGBA', im.size)
-    if bb:
-        w = bb[2] - bb[0]
-        out.alpha_composite(im.crop((bb[0] + int(w * lo), 0, bb[0] + int(w * hi), im.height)), (bb[0] + int(w * lo), 0))
-    return out
-
-
-def _animal34(front, side, toward=True):
-    """A four-legged animal turned three-quarters to the right from its front (or back) view and its side view:
-    toward us the rear of its side runs back up and left behind its front; away, the front of its side runs off up
-    and right beyond its back."""
-    W, H = front.size
-    out = Image.new('RGBA', (W, H))
-    fb = front.getbbox()
-    if not fb:
-        return out
-    fc = front.crop(fb)
-    base = fb[3]
-    cx = W // 2
-    if toward:
-        sq = _squeeze(_cols(side, 0.0, 0.62), 0.62)
-        out.alpha_composite(sq, (cx - sq.width + 4, base - sq.height - 3))
-        out.alpha_composite(fc, (cx - fc.width // 2 + 5, base - fc.height))
-    else:
-        sq = _squeeze(_cols(side, 0.38, 1.0), 0.62)
-        out.alpha_composite(sq, (cx - 2, base - sq.height - 3))
-        out.alpha_composite(fc, (cx - fc.width // 2 - 4, base - fc.height))
-    return out
-
-
-def _mirror(fs):
-    return [f.transpose(Image.FLIP_LEFT_RIGHT) for f in fs]
-
-
-def _with_diagonals(rows, layers=None):
-    """Add the three-quarter rows dr, dl, ur, ul to a source's four rows (layers: the body and head rows apart)."""
-    if layers:
-        body, head = layers
-        dr = [_turn_layers(b, h) for b, h in zip(body['down'], head['down'])]
-        ur = [_turn_layers(b, h) for b, h in zip(body['up'], head['up'])]
-    else:
-        dr = [_animal34(f, s_, True) for f, s_ in zip(rows['down'], rows['right'])]
-        ur = [_animal34(f, s_, False) for f, s_ in zip(rows['up'], rows['right'])]
-    rows = dict(rows)
-    rows.update(dr=dr, dl=_mirror(dr), ur=ur, ul=_mirror(ur))
-    return rows
-
-
 def _hunt_loader(kind):
     def load(stem):
         path = os.path.join(HUNT, kind.split('-')[0], f'{stem}.png')
-        rows = {d: [_pad(f, 48) for f in fs] for d, fs in CS._load(path, 32).items()}
-        rows['right'] = rows[_facing_row(rows, 'right')]          # the pack swaps left and right in some sheets
-        return _with_diagonals(rows)
+        return {d: [_pad(f, 48) for f in fs] for d, fs in CS._load(path, 32).items()}
     return load
 
 
 def _parts_loader(folder, prefix, parts=('body', 'head'), cell=64):
     """A CraftPix character drawn in layers (body, head, weapon...): the layers wanted, stacked, per frame."""
-    def cut(sheet):
-        n = sheet.width // cell
-        return {d: [sheet.crop((i * cell, r * cell, (i + 1) * cell, (r + 1) * cell)) for i in range(n)] for d, r in CS.ROWS.items()}
-
     def load(stem):
-        sheet, layers = None, {}
+        sheet = None
         for part in parts:
             path = os.path.join(CS.VENDOR, folder, f'{prefix}_{stem}_{part}.png')
             if not os.path.exists(path):
                 continue
             im = Image.open(path).convert('RGBA')
-            layers[part] = im
             if sheet is None:
-                sheet = im.copy()
+                sheet = im
             else:
                 sheet.alpha_composite(im)
-        body = cut(layers['body'])
-        head = cut(layers['head']) if 'head' in layers else {d: [Image.new('RGBA', f.size) for f in fs] for d, fs in body.items()}
-        return _with_diagonals(cut(sheet), (body, head))
+        n = sheet.width // cell
+        return {d: [sheet.crop((i * cell, r * cell, (i + 1) * cell, (r + 1) * cell)) for i in range(n)] for d, r in CS.ROWS.items()}
     return load
 
 
@@ -354,16 +251,15 @@ def _from_animal(kind, spec, anims, deco, canvas, load=None, eyes_fn=None, scale
         stem, idx = spec[a]
         fr[a] = {}
         for d in DIR8:
-            row = {'down-right': 'dr', 'down-left': 'dl', 'up-right': 'ur', 'up-left': 'ul'}.get(d, SRC_ROW[d])
-            frames = src[stem][row if (eyes_fn or row in ('dr', 'dl', 'ur', 'ul')) else _facing_row(src[stem], row)]
+            row = SRC_ROW[d]
+            frames = src[stem][_facing_row(src[stem], row) if not eyes_fn else row]
             seq = [frames[j % len(frames)] for j in idx]
             if a in spec.get('_lunge', ()):
-                seq = CS._lunge(seq, {'dr': 'down', 'dl': 'down', 'ur': 'up', 'ul': 'up'}.get(row, row))
+                seq = CS._lunge(seq, row)
             out = []
-            deco_row = {'dr': 'down', 'dl': 'down', 'ur': 'up', 'ul': 'up'}.get(row, row)
             for i, f in enumerate(seq[:n]):
-                s = FACING[deco_row]
-                eyes = [] if deco_row == 'up' else (eyes_fn or (lambda f, s: CS.find_eyes(f, s, 4)))(f, s)
+                s = FACING[row]
+                eyes = [] if row == 'up' else (eyes_fn or (lambda f, s: CS.find_eyes(f, s, 4)))(f, s)
                 g = f.copy()
                 px = g.load()
                 for y in range(g.height):
@@ -375,7 +271,7 @@ def _from_animal(kind, spec, anims, deco, canvas, load=None, eyes_fn=None, scale
                 if scale == 4:
                     big = thin(epx(big))
                 e2 = [(scale * x + a_, scale * y + b_) for x, y in eyes for a_ in range(scale) for b_ in range(scale)]
-                deco(big, a, deco_row, i, e2, s)
+                deco(big, a, row, i, e2, s)
                 if row == 'right' or row == 'left' or row == 'down':
                     pass
                 im = Image.new('RGBA', (W, H))
