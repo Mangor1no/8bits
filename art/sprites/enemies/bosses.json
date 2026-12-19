@@ -657,13 +657,13 @@
   "name": "Lio's Doubt",
   "chapter": 22,
   "sheet": "enemies/lios-doubt.png",
-  "cell": 48,
+  "cell": 52,
   "anchor": [
-   24,
-   38
+   26,
+   42
   ],
-  "top": 7,
-  "shadowW": 10,
+  "top": 2,
+  "shadowW": 12,
   "dirs": [
    "east",
    "south-east",
@@ -702,13 +702,13 @@
   "name": "Shadow Lio",
   "chapter": 26,
   "sheet": "enemies/shadow-lio.png",
-  "cell": 48,
+  "cell": 52,
   "anchor": [
-   24,
-   38
+   26,
+   41
   ],
-  "top": 7,
-  "shadowW": 10,
+  "top": 9,
+  "shadowW": 11,
   "dirs": [
    "east",
    "south-east",

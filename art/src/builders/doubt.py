@@ -46,6 +46,86 @@ def shade(im, ramp=RAMP, gamma=1.0, face=None):
     return im
 
 
+def _h(x, y, k):
+    import zlib
+    return (zlib.crc32(f'{x},{y},{k}'.encode()) & 0xffff) / 0xffff
+
+
+def eyes_of(im):
+    """Lio's eyes before the recolour: the blue pixels in the upper part of his figure (Aldric's blue eyes)."""
+    import colorsys
+    bb = im.getbbox()
+    if not bb:
+        return []
+    px = im.load()
+    top = bb[1] + (bb[3] - bb[1]) * 0.45
+    res = []
+    for y in range(bb[1], int(top)):
+        for x in range(bb[0], bb[2]):
+            r, g, b, a = px[x, y]
+            if a:
+                h, sat, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+                if 0.53 < h < 0.7 and sat > 0.35 and v > 0.4:
+                    res.append((x, y))
+    return res
+
+
+def finish(im, eyes, d, i, kind):
+    """Each dark self its own finish on Lio's figure.
+    doubt: hollow pale eyes; smoke rising off his head and shoulders; shadow dripping off him.
+    ink:   violet eyes; a rim of the Book's violet light round him; glowing cracks in the armour; ink dripping."""
+    px = im.load()
+    W_, H_ = im.size
+    solid = {(x, y) for y in range(H_) for x in range(W_) if px[x, y][3]}
+    if not solid:
+        return
+    for q in eyes:
+        if q in solid:
+            px[q] = ((226, 226, 244, 255) if kind == 'doubt' else (186, 146, 255, 255))
+    tops = [(x, y) for (x, y) in solid if (x, y - 1) not in solid]
+    bottoms = [(x, y) for (x, y) in solid if (x, y + 1) not in solid]
+    if kind == 'doubt':
+        for (x, y) in tops:                                     # smoke wisps rising, a little higher each frame
+            if _h(x, 0, 1) > 0.86:
+                h = 2 + int(_h(x, 1, 2) * 3)
+                drift = ((i + int(_h(x, 2, 3) * 8)) % 6)
+                for k in range(h):
+                    yy, xx = y - 1 - k - drift, x + (1 if (k + drift) % 4 == 3 else 0)
+                    if 0 <= yy < H_ and (xx, yy) not in solid and 0 <= xx < W_:
+                        px[xx, yy] = ((74, 56, 102, 255) if k < h - 1 else (48, 36, 70, 255))
+        for (x, y) in bottoms:                                  # shadow dripping off him
+            if _h(x, 3, 4) > 0.9 and y < H_ - 3:
+                ln = 1 + ((i + int(_h(x, 4, 5) * 5)) % 3)
+                for k in range(1, ln + 1):
+                    if (x, y + k) not in solid:
+                        px[x, y + k] = (30, 22, 46, 255)
+    else:
+        ring = set()
+        for (x, y) in solid:                                    # the Book's violet light round his edge
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (x + a, y + b)
+                if q not in solid and 0 <= q[0] < W_ and 0 <= q[1] < H_:
+                    ring.add(q)
+        for q in ring:
+            if (q[0] + q[1] + i) % 3:
+                px[q] = (110, 80, 170, 255)
+        bb = im.getbbox()
+        for k in range(4):                                      # cracks of violet light in the armour
+            x0 = bb[0] + 4 + int(_h(k, 0, 7) * max(1, bb[2] - bb[0] - 8))
+            y0 = bb[1] + 14 + int(_h(k, 1, 7) * max(1, (bb[3] - bb[1]) // 2))
+            for j in range(4):
+                q = (x0 + (j if k % 2 else -j) // 2, y0 + j)
+                if q in solid:
+                    px[q] = (184, 168, 230, 255) if j % 2 == 0 else (138, 112, 200, 255)
+        for (x, y) in bottoms:                                  # ink dripping
+            if _h(x, 5, 6) > 0.88 and y < H_ - 3:
+                ln = 1 + ((i + int(_h(x, 6, 7) * 5)) % 3)
+                for k in range(1, ln + 1):
+                    q = (x, y + k)
+                    if q not in solid and q not in ring:
+                        px[q] = (8, 6, 12, 255)
+
+
 def cake(im, d, i):
     """A small burnt cake in his hands (not when he faces away, and not mid-swing)."""
     if d.startswith('north'):
@@ -74,9 +154,12 @@ def build():
                 cells = frames('male', rank, action, hd, w)
                 strip = Image.new('RGBA', (C * len(cells), C))
                 for i, c in enumerate(cells):
-                    im = shade(image(c), ramp, gamma, face)
+                    raw = image(c)
+                    eyes = eyes_of(raw)
+                    im = shade(raw, ramp, gamma, face)
                     if held and name != 'attack':
                         held(im, d, i)
+                    finish(im, eyes, d, i, 'doubt' if boss == 'lios-doubt' else 'ink')
                     strip.alpha_composite(im, (i * C, C - H))
                 strip.save(os.path.join(ROOT, boss, name, f'{d}.png'))
 

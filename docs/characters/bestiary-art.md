@@ -90,7 +90,7 @@ body, at Lio's height. Each is its own figure, with its own attack:
 | Silent ghost | A yurei: a white robe, long black hair down her back and over her face, floating | Hush: arms up, a pale ring |
 | Page wraith | A hooded scribe of ink, a quill-wand, pages turning round it | Written Lines |
 
-No boss or mob is built from LPC layers any more (only the arena's practice orcs are). **Lio's Doubt and Shadow Lio** are drawn from the hero's own figure (`doubt.py`), because they are copies of Lio.
+No boss or mob is built from LPC layers any more (only the arena's practice orcs are). **Lio's Doubt and Shadow Lio** are drawn from the hero's own figure (`doubt.py`), because they are copies of Lio, each with its own finish: the Doubt (Lio at 16 in shadow, the burnt cake held out) with smoke rising off his head and shoulders and shadow dripping off him; Shadow Lio (older, in the Keeper armour, in the Book's ink) rimmed in the Book's violet light, cracks of it in his armour, ink dripping.
 
 References checked: hollow-armour knights (a dark plate helm with a lit visor slit), hooded shades (a void face with two eyes), winged imps, sirens on rocks in surf, yurei ghost girls, frost knights, ghost miners and orc guards. Then the rest, one per figure: golden paladins (the Mirror Knight: Lio's bare head in gold plate), shadow doubles of the player (Lio's Doubt, Shadow Lio), drowned fishermen with tridents (the net wraith), spear squads (the Vanguards), hooded spellcasters (the page wraith), a frightened child wrapped in darkness (Pip) and crowds of shadows (Despair). Each design above was drawn after them.
 
