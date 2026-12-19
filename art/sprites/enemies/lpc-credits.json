@@ -78,8 +78,7 @@
  },
  "legs_armour": {
   "used_by": [
-   "hollow-knight",
-   "bosses"
+   "hollow-knight"
   ],
   "credits": [
    {
@@ -105,8 +104,7 @@
  },
  "feet_armour": {
   "used_by": [
-   "hollow-knight",
-   "bosses"
+   "hollow-knight"
   ],
   "credits": [
    {
@@ -129,8 +127,7 @@
  },
  "torso_armour_plate": {
   "used_by": [
-   "hollow-knight",
-   "bosses"
+   "hollow-knight"
   ],
   "credits": [
    {
@@ -157,8 +154,7 @@
  },
  "arms_armour": {
   "used_by": [
-   "hollow-knight",
-   "bosses"
+   "hollow-knight"
   ],
   "credits": [
    {
@@ -1236,8 +1232,7 @@
  },
  "shoulders_pauldrons": {
   "used_by": [
-   "orc-big",
-   "bosses"
+   "orc-big"
   ],
   "credits": [
    {
@@ -1525,29 +1520,6 @@
     "urls": [
      "https://opengameart.org/content/lpc-long-straight-hair-with-12-colors",
      "https://opengameart.org/content/lpc-hair",
-     "https://opengameart.org/content/lpc-expanded-hair"
-    ]
-   }
-  ]
- },
- "hair_messy1": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hair/messy1",
-    "notes": "",
-    "authors": [
-     "JaidynReiman",
-     "Manuel Riecke (MrBeast)"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
      "https://opengameart.org/content/lpc-expanded-hair"
     ]
    }

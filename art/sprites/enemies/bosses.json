@@ -208,13 +208,13 @@
   "name": "The Mirror Knight",
   "chapter": 5,
   "sheet": "enemies/mirror-knight.png",
-  "cell": 164,
+  "cell": 80,
   "anchor": [
-   82,
-   145
+   40,
+   71
   ],
-  "top": 95,
-  "shadowW": 11,
+  "top": 15,
+  "shadowW": 10,
   "dirs": [
    "east",
    "south-east",
@@ -228,18 +228,23 @@
   "anims": {
    "idle": [
     0,
-    4,
-    400
+    6,
+    200
    ],
    "walk": [
     8,
     8,
-    110
+    100
    ],
    "slash": [
     16,
+    8,
+    80
+   ],
+   "guard": [
+    24,
     6,
-    85
+    110
    ],
    "dissolve": [
     0,

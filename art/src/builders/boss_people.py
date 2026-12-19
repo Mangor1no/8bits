@@ -30,7 +30,6 @@ VOID = ramp('#050409', '#0B0814', '#141020', '#1E1830', '#2A2142', '#382C56')   
 KEEPER = ramp('#14121C', '#24202E', '#383246', '#4E4660', '#685E7E', '#8A7EA0', '#ACA2C2')        # cracked black plate
 KEEPER_FROST = ramp('#0C0A10', '#1A1622', '#2E2838', '#5A6E84', '#9CC0D4', '#C9E4F0')  # frost on gauntlets and boots
 CLOAK = ramp('#0C0A12', '#16121E', '#221C2E', '#30283E', '#403652')
-MIRROR = ramp('#2A2418', '#4E4430', '#7A6C4C', '#A89A72', '#D4C69C', '#F6EDCE')       # a statue come alive
 BLACK_ICE = ramp('#04060C', '#0A1220', '#142236', '#22384E', '#3A5A74', '#7AA8C8')
 SIREN = ramp('#08101A', '#122030', '#1E3246', '#2E4A62', '#46688A', '#6A90B0')
 DESPAIR = ramp('#1A1626', '#2C263E', '#403858', '#584E74', '#726894', '#9488B4')
@@ -230,15 +229,7 @@ def _seqs(attack=None, n_idle=(0, 0, 1, 1), walk=True):
 # the Shade Sentinel is drawn in boss_rig.py (redrawn 2026-12-19: rusted hollow armour, the journal in its cracked chest)
 
 
-def mirror_knight():
-    spec = dict(body='male', shade=MIRROR, eyes=False,
-                items=['body', 'heads_human_male', 'hair_messy1', 'legs_armour', 'feet_armour', 'torso_armour_plate', 'arms_armour',
-                       'shoulders_pauldrons', 'cape_solid', 'weapon_sword_longsword'])
-    fr, feet = figure(spec, _seqs({'slash': ('slash', None)}))
-    return fr, (192, 192, 96, feet)
-
-
-PEOPLE['mirror-knight'] = (mirror_knight, [('idle', 4, 400), ('walk', 8, 110), ('slash', 6, 85)])
+# the Mirror Knight is drawn in boss_rig.py (redrawn 2026-12-19: Lio in the statue's mirror-gold armour)
 
 
 # Shadowed Pip is drawn in boss_rig.py (redrawn 2026-12-19: a child in a blanket of shadow, hugging his toy guard)

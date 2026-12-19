@@ -7,7 +7,7 @@ layers, recoloured, scaled and given diagonal directions (`src/builders/lpc_asse
 do not edit by hand. Licences: CC0, CC-BY, CC-BY-SA, OGA-BY, GPL (as listed per item; where several are
 listed, any one of them may be chosen).
 
-## arms_armour (used by hollow-knight, bosses)
+## arms_armour (used by hollow-knight)
 
 - `arms/armour/plate/male`: Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   original by wulax, recolors by bigbeargames; adapted to v3 bases and further recolors by bluecarrot16, climb/emote/jump by JaidynReiman
@@ -76,7 +76,7 @@ listed, any one of them may be chosen).
 - `facial/earrings/emerald`: bluecarrot16. Licences: CC0.
   <https://opengameart.org/content/lpc-jewelry>
 
-## feet_armour (used by hollow-knight, bosses)
+## feet_armour (used by hollow-knight)
 
 - `feet/armour/plate`: Matthew Krohn (makrohn), Johannes Sjölund (wulax). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   original by wulax, recolors by bigbeargames, edits for v3 base and recolors by bluecarrot16
@@ -127,12 +127,6 @@ listed, any one of them may be chosen).
 - `hair/long_straight`: JaidynReiman, thecilekli, bluecarrot16. Licences: CC0.
   <https://opengameart.org/content/lpc-long-straight-hair-with-12-colors>
   <https://opengameart.org/content/lpc-hair>
-  <https://opengameart.org/content/lpc-expanded-hair>
-
-## hair_messy1 (used by bosses)
-
-- `hair/messy1`: JaidynReiman, Manuel Riecke (MrBeast). Licences: CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
   <https://opengameart.org/content/lpc-expanded-hair>
 
 ## hair_plain (used by bosses)
@@ -350,7 +344,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-wolfman>
   <https://opengameart.org/content/lpc-character-bases>
 
-## legs_armour (used by hollow-knight, bosses)
+## legs_armour (used by hollow-knight)
 
 - `legs/armour/plate`: bluecarrot16, JaidynReiman, Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   reduced to 7 colors an adapted to v3 bases by bluecarrot16, climb/jump/sit/emote/run by JaidynReiman
@@ -425,7 +419,7 @@ listed, any one of them may be chosen).
   Original by bluecarrot16, climb/jump/sit/emote/run by JaidynReiman
   <https://opengameart.org/content/lpc-pirates>
 
-## shoulders_pauldrons (used by orc-big, bosses)
+## shoulders_pauldrons (used by orc-big)
 
 - `shoulders/pauldrons`: Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   adapted to female base by makrohn, adapted to v3 bases by bluecarrot16, climb/jump/sit/emote/run/revised combat by JaidynReiman
@@ -464,7 +458,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-clothing-updates>
   <https://opengameart.org/content/lpc-expanded-armor>
 
-## torso_armour_plate (used by hollow-knight, bosses)
+## torso_armour_plate (used by hollow-knight)
 
 - `torso/armour/plate/male`: Napsio (Vitruvian Studio), JaidynReiman, bluecarrot16, Michael Whitlock (bigbeargames), Johannes Sjölund (wulax). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   original by wulax, recolor by bigbeargames, color reduced to 7 colors and adapted to v3 bases by bluecarrot16, run/jump/sit/climb/revised combat by JaidynReiman, reduced colors to 6 (based on Napsio's Vitruvian)

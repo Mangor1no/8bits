@@ -1194,3 +1194,87 @@ def pip(r, anim, t, i, n):
 
 
 boss('pip', pip, [('idle', 4, 400), ('walk', 8, 110), ('attack', 6, 100), ('hide', 6, 110), ('cry', 6, 120)], 1.7)
+
+
+# ===========================================================================
+# the Mirror Knight: Lio, taller, in Aldric's armour as the town's statue shows it, polished like a mirror: gold plate
+# with white glints and a streak of reflected sky, a white cape, an open helm with a gold crest; the statue's cold
+# smile on Lio's face, and under it Lio's freckles and blue eyes. A long sword and a round mirror shield.
+# ===========================================================================
+GOLDP = P(0.11, 0.55, 0.84)
+GOLDP_D = P(0.09, 0.58, 0.62)
+CAPEW = P(0.6, 0.06, 0.92)
+LIOSKIN = P(0.07, 0.32, 0.92)
+MIRROR = P(0.56, 0.12, 0.92)
+
+
+def _mirror_shine(r):
+    def deco(c, x, y, w, ry):
+        for q, b in c.items():                                       # a streak of reflected sky, a hard white glint
+            if b <= 2 and abs((q[0] - x) + (q[1] - y) * 0.8 + w * 0.3) < 0.6 and (q[1] - y) < ry * 0.3:
+                r.pic.paint([q], GOLDP, 0)
+    return deco
+
+
+MK = dict(body=GOLDP, dark=GOLDP_D, skin=GOLDP_D, hipw=2.2, leg=6.4, lr=1.6, stride=2.4, belly=(3.6, 2.6),
+          chest=(4.6, 4.4, 3.6, 9.0), sw=4.8, shz=12.4, arm=8.4, ar=1.5, hand=1.3, headz=16.4, headfwd=0.4)
+
+
+def mirror_knight(r, anim, t, i, n):
+    p = walk_pose('walk' if anim == 'walk' else 'idle', t, i, n, swing=0.6)
+    cut = [0, -0.6, -1.0, 1.0, 0.6, -1.0, 1.0, 0.3][i] if anim == 'slash' else 0.0     # two cuts, left then right
+    guard = [0.3, 0.8, 1.0, 1.0, 1.0, 0.6][i] if anim == 'guard' else 0.0
+    p['arms'] = {1: (2.0 + abs(cut) * 3.0, 6.0 + cut * 2.0 if cut else 1.0, 2.0 + cut * 3.0 if cut else 0.0),
+                 -1: (1.6 + guard * 3.4, 4.0 + guard * 5.0, -1.0 - guard * 0.5)}
+    p['lean'] = abs(cut) * 0.8
+    S = dict(MK, chest_deco=_mirror_shine(r))
+    # the white cape behind
+    sway = math.sin(2 * math.pi * t) * 0.6 + (0.8 if anim == 'walk' else 0)
+    r.poly([(-3.6, -1.6, 15.6), (3.6, -1.6, 15.6), (4.4 + sway * 0.4, -3.6 - sway, 2.0), (0, -3.4 - sway, 1.4), (-4.4 + sway * 0.4, -3.6 - sway, 2.0)],
+           CAPEW, bias=-1.2, deco=lambda c, pts: [r.pic.paint([q], CAPEW, 3) for q in c if q[0] % 3 == 0 and c[q] == 2])
+    o = biped(r, S, p)
+    # pauldrons and a gold sun on the breastplate (the family crest)
+    for s in (-1, 1):
+        sh = o['sh%d' % s]
+        r.ball((sh[0] + s * 0.4, sh[1], sh[2] + 0.8), 2.0, 1.4, GOLDP if r.near(s) else GOLDP_D, bias=0.25 if r.near(s) else -0.4, deco=_mirror_shine(r))
+    ch = o['chest']
+    r.ball((ch[0], ch[1] + 3.6, ch[2] + 0.6), 1.2, 1.2, P(0.08, 0.7, 0.98), side=0.4, bias=0.4)
+    # the head: an open helm with a gold crest, Lio's face in it: blue eyes, freckles, the statue's cold smile
+    hx, hy, hz = o['head']
+    r.ball((hx, hy, hz), 2.4, 2.6, GOLDP, bias=0.2)
+    r.ball((hx, hy + 1.4, hz - 0.4), 1.7, 1.8, LIOSKIN, side=0.7, bias=0.35)
+    for s in (-1, 1):
+        r.px((hx + s * 0.7, hy + 2.6, hz), (70, 130, 220), (hx, hy + 1.4, hz - 0.4), bias=0.9)     # Aldric's blue eyes
+        r.px((hx + s * 1.1, hy + 2.5, hz - 0.8), (200, 120, 90), (hx, hy + 1.4, hz - 0.4), bias=0.9)  # freckles
+    for k in (-1, 0, 1):                                             # the smile, a little too fixed
+        r.px((hx + k * 0.6, hy + 2.6, hz - 1.4 + (0.3 if k else 0)), (150, 70, 60), (hx, hy + 1.4, hz - 0.4), bias=0.9)
+    r.limb([(hx, hy - 0.6, hz + 2.4), (hx, hy - 2.4, hz + 4.2), (hx, hy - 4.2, hz + 3.0)], 0.8, 0.5, P(0.08, 0.7, 0.98), bias=0.15)   # the crest
+    # the sword: long, gold-hilted
+    hr = o['hand1']
+    if cut:
+        tip = (hr[0] - cut * 8.0, hr[1] + 6.0, hr[2] + 1.0)
+    else:
+        tip = (hr[0] + 0.8, hr[1] + 2.4, max(0.8, hr[2] - 8.5))
+    wb = 2.2 if cut else (0.4 if r.near(1) else -0.6)
+    r.limb([hr, tip], 0.7, 0.5, MIRROR, bias=wb, deco=lambda c, pts: [r.pic.paint([q], MIRROR, 0) for q in c if c[q] <= 1])
+    r.limb([(hr[0] - 1.2, hr[1], hr[2]), (hr[0] + 1.2, hr[1], hr[2])], 0.4, 0.4, GOLDP, bias=wb + 0.02)
+    if anim == 'slash' and cut and i in (3, 4, 6, 7):                 # the gold arc of the cut
+        for k in range(9):
+            a = (k / 8 - 0.5) * 2.2
+            r.px((hr[0] - math.sin(a) * 8 * (1 if cut > 0 else -1), hr[1] + math.cos(a) * 7, hr[2] + 1.0), (255, 226, 130) if k % 2 else (255, 246, 200), bias=4)
+    # the round mirror shield
+    hl = o['hand-1']
+    sc = (hl[0] - 0.4, hl[1] + 1.0, hl[2] + 1.0)
+    sb = 0.9 if r.near(-1) or guard > 0.5 else -0.7
+    r.ball(sc, 3.0, 3.0, MIRROR, side=0.9, bias=sb,
+           deco=lambda c, x, y, w, ry: [r.pic.px.__setitem__(q, (None, (240, 248, 255))) for q in c
+                                        if abs((q[0] - x) - (q[1] - y)) < 0.7 and c[q] <= 2])
+    r.ball(sc, 3.4, 3.4, GOLDP, side=1.0, bias=sb - 0.02)                                     # its gold rim
+    if guard > 0.5:                                                 # the reflection gathering round it
+        rad = 4 + guard * 4 + i
+        for j in range(16):
+            a = j / 16 * 2 * math.pi
+            r.px((math.cos(a) * rad, math.sin(a) * rad, 0.4), (255, 220, 120), bias=4)
+
+
+boss('mirror-knight', mirror_knight, [('idle', 6, 200), ('walk', 8, 100), ('slash', 8, 80), ('guard', 6, 110)], 2.0, canvas=(144, 144, 72, 136))
