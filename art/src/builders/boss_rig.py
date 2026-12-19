@@ -657,6 +657,8 @@ GILT = P(0.12, 0.65, 0.9)
 PAGE = P(0.12, 0.14, 0.96)
 CHAIN = P(0.62, 0.08, 0.62)
 EYEW = (250, 246, 230)
+THROAT = P(0.99, 0.62, 0.66)            # the inside of its mouth
+RIBBON = P(0.99, 0.7, 0.8)              # its bookmark, now a tongue
 
 
 def codex(r, anim, t, i, n):
@@ -670,9 +672,11 @@ def codex(r, anim, t, i, n):
     r.poly([(-Wd, spine_y, lz), (Wd, spine_y, lz), (Wd, spine_y + Ln, lz - 0.4), (-Wd, spine_y + Ln, lz - 0.4)], LEATHER_D, bias=-0.2)
     r.poly([(-Wd + 0.6, spine_y + 0.4, lz + T), (Wd - 0.6, spine_y + 0.4, lz + T), (Wd - 0.6, spine_y + Ln - 0.5, lz + T - 0.4), (-Wd + 0.6, spine_y + Ln - 0.5, lz + T - 0.4)], PAGE, bias=-0.1,
            deco=lambda c, pts: [r.pic.paint([q], PAGE, 3) for q in c if q[1] % 2 == 0])
+    r.poly([(-Wd + 1.4, spine_y + 0.6, lz + T + 0.05), (Wd - 1.4, spine_y + 0.6, lz + T + 0.05), (Wd - 1.4, spine_y + Ln - 2.4, lz + T - 0.3), (-Wd + 1.4, spine_y + Ln - 2.4, lz + T - 0.3)],
+           THROAT, bias=1.0 if r.ca > 0.2 else -3)                 # its throat, a page's width in from the edges
     # the eye in its throat
     ez = lz + T + 1.4 + a * 1.2
-    r.ball((0, spine_y + Ln * 0.4, ez), 2.0 * (0.5 + a * 0.5), 1.8 * (0.5 + a * 0.5), P(0.0, 0.0, 0.95), bias=0.0 if r.ca < 0.2 else 0.3,
+    r.ball((0, spine_y + Ln * 0.4, ez), 2.0 * (0.5 + a * 0.5), 1.8 * (0.5 + a * 0.5), P(0.0, 0.0, 0.95), bias=0.0 if r.ca < 0.2 else 1.5,
            deco=lambda c, x, y, w, ry: [r.pic.px.__setitem__(q, (None, (120, 30, 40) if abs(q[0] - x) < 1.1 and abs(q[1] - y) < 1.1 else EYEW)) for q in c if c[q] < 4])
     # upper cover, hinged at the spine and lifted by a
     ux = lambda u: (spine_y + Ln * u * math.cos(a), lz + T * 2 + Ln * u * math.sin(a))      # noqa: E731
@@ -680,6 +684,17 @@ def codex(r, anim, t, i, n):
     upper_pages = [(-Wd + 0.6, spine_y + 0.4, lz + T * 2 - 0.4), (Wd - 0.6, spine_y + 0.4, lz + T * 2 - 0.4), (Wd - 0.6, y1 - 0.4, z1 - 0.6), (-Wd + 0.6, y1 - 0.4, z1 - 0.6)]
     front = r.ca > 0.2                                              # seen from in front, the open mouth faces us
     r.poly(upper_pages, PAGE, bias=0.2 if front else 0.1, deco=lambda c, pts: [r.pic.paint([q], PAGE, 3) for q in c if q[1] % 2 == 0])
+    yi, zi = ux(0.78)
+    r.poly([(-Wd + 1.4, spine_y + 0.6, lz + T * 2 - 0.3), (Wd - 1.4, spine_y + 0.6, lz + T * 2 - 0.3), (Wd - 1.4, yi - 0.4, zi - 0.6), (-Wd + 1.4, yi - 0.4, zi - 0.6)],
+           THROAT.darker(0.15), bias=(1.0 if front else -3))     # the roof of its mouth
+    # the bookmark ribbon, lolling out over its lip as a tongue; it lashes out in the attack
+    lash = max(0.0, bite - 0.6) * 2.5 if anim == 'attack' else 0.0
+    sway = math.sin(2 * math.pi * t) * 0.8
+    tongue = bez3((0.4, spine_y + 2.0, lz + T + 0.2), (1.0 + sway, spine_y + Ln + 1.0 + lash * 3, lz + T + 0.6),
+                  (0.6 + sway * 1.5, spine_y + Ln + 2.0 + lash * 7, lz - 3.0 + lash * 2.5), 7)
+    r.limb(tongue, 1.0, 0.8, RIBBON, bias=1.6 if front else -0.3)
+    tip = tongue[-1]
+    r.poly([(tip[0] - 1.0, tip[1], tip[2]), (tip[0] + 1.0, tip[1], tip[2]), (tip[0], tip[1] + 0.6, tip[2] - 1.6)], RIBBON, bias=1.61 if front else -0.29)
     for k in range(6):                                              # fangs: torn page corners along both jaws
         x = -Wd + 1.4 + k * (2 * Wd - 2.8) / 5
         r.poly([(x - 0.8, spine_y + Ln - 0.6, lz + T - 0.4), (x + 0.8, spine_y + Ln - 0.6, lz + T - 0.4), (x, spine_y + Ln - 0.4, lz + T + 2.0)], P(0.12, 0.08, 1.0), bias=0.4)
