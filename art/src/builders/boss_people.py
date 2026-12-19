@@ -680,12 +680,12 @@ def despair():
                'hat': SH_HAIR},
                items=['body', 'heads_human_male', 'hair_plain', 'torso_clothes_longsleeve', 'legs_pants', 'feet_shoes_basic', 'hat_formal_bowler'])
     out, canvas = group([(elise, -6, 0), (mae, 14, 4), (man, -25, -7)],
-                        {'idle': ('idle', [0, 0, 1, 1]), 'walk': ('walk', list(range(1, 9)))}, shade_aura=VOID[1], backs=True,
-                        W=176, H=160, feet=130)
+                        {'idle': ('idle', [0, 0, 1, 1]), 'walk': ('walk', list(range(1, 9))), 'attack': ('spellcast', None)},
+                        shade_aura=VOID[1], backs=True, W=176, H=160, feet=130)     # attack: backs still turned, they raise their hands and murmur
     return out, canvas
 
 
-PEOPLE['despair'] = (despair, [('idle', 4, 420), ('walk', 8, 120)])
+PEOPLE['despair'] = (despair, [('idle', 4, 420), ('walk', 8, 120), ('attack', 7, 95)])
 
 
 def hollow_vanguard():

@@ -812,12 +812,12 @@
   "name": "Shadows of Despair",
   "chapter": 18,
   "sheet": "enemies/despair.png",
-  "cell": 84,
+  "cell": 104,
   "anchor": [
-   42,
-   82
+   52,
+   102
   ],
-  "top": 17,
+  "top": 37,
   "shadowW": 29,
   "dirs": [
    "east",
@@ -839,6 +839,11 @@
     8,
     8,
     120
+   ],
+   "attack": [
+    16,
+    7,
+    95
    ],
    "dissolve": [
     0,
