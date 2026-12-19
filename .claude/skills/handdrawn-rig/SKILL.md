@@ -40,8 +40,14 @@ smears it. Each limb pose is drawn by hand and swapped per frame; the bones carr
 and recoil. A rotated limb is a sketch to redraw.
 
 ## Style (the bar: CraftPix hunt-animals fox, `art/vendor/craftpix/hunt-animals`; Stardew's care per view)
-- **Chibi**: the head about as big as the body, a short barrel body, short legs with dark socks and paws,
-  a big tail. Fox is 29 × 21 in 32 px; the gloom wolf is ~44 × 36 in a 52 px cell.
+- **Read as the animal first**: a natural silhouette (the gloom wolf: a sloping neck carrying the head high, a
+  deep chest, a tucked belly, a low bushy tail), short legs with dark socks. Fox is 29 × 21 in 32 px; the
+  gloom wolf is ~44 × 28 in a 56 px cell (room for the lunge).
+- **Colour blocks, not one ramp**: like the fox's orange coat, white chest and dark socks, give each creature
+  a pattern (the wolf: a dark saddle, a pale smoke mask on the muzzle and cheeks, a pale ruff and belly).
+  Purple on purple read as mud next to the fox.
+- **Break every area into clusters** of 3-4 tones with fur marks (haunch and shoulder lit as round forms),
+  never horizontal bands of one tone.
 - **Coloured outline** (dark plum/maroon, never black), all round the silhouette *and* between the parts
   (between legs, under the jaw).
 - **A 6-tone hue-shifted ramp** for the main material (shade towards blue, light towards pink/yellow),
@@ -70,6 +76,15 @@ and recoil. A rotated limb is a sketch to redraw.
 - Deaths: the game plays the baked knockdown/dissolve (`enemy-deaths`). A drawn death is optional.
 - **Keep everything inside the cell**, the lunge included. Check the bbox of every posed frame.
 
+## Every frame drawn whole
+Sliding the same drawings about by whole pixels looked mechanical (the first pilot). Each frame needs its own
+drawings: the legs bend at the wrist or hock (plant, reach, reach high, push, tuck; stand, extend, extend
+high, under, tuck), the body stretches (the rump back) or arches (the rump in, the back up), the tail has a
+pose per moment (hanging, sway, streaming, whipped up, swung down), the head an expression (rest, ear
+flick, ears back, bite, hurt). Planted paws stay on the ground row whatever the body does; each leg has a
+hidden top row so it stays in the body as the body lifts. The run is a gallop: extended, front lands, front
+pushes, collected, hind pushes, reach.
+
 ## Pipeline per creature
 1. Design the side view as parts (head, torso, tail, near and far legs). Leave the edges of a joint open
    where another part covers it.
@@ -79,5 +94,6 @@ and recoil. A rotated limb is a sketch to redraw.
 5. From then on, edit in Pixelorama. Rebuild the previews (and later the sheets) from the `.pxo`.
 
 ## Status
-- 2026-12-19: pilot `gloom-wolf` (side view: idle 4, run 6, attack 8, hurt 4). Waiting for the user's verdict.
-  Not in the game yet.
+- 2026-12-19: pilot `gloom-wolf` v1 (chibi, flat bands, parts sliding) judged "not that good". v2 redrawn:
+  the keyframe was approved, then idle 4, a run of 6 (a gallop), attack 8 and hurt 4, every frame drawn whole.
+  Waiting for the user's verdict on the animation. Not in the game yet.
