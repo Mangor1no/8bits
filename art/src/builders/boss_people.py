@@ -23,7 +23,6 @@ from .boss_models import still, armour_heap, STONE, PAGE
 from .creatures import DIR8, FACING
 
 PEOPLE = {}
-OPP = {d: DIR8[(i + 4) % 8] for i, d in enumerate(DIR8)}
 
 # ---- ramps
 VOID = ramp('#050409', '#0B0814', '#141020', '#1E1830', '#2A2142', '#382C56')        # the shadow inside armour
@@ -31,7 +30,6 @@ KEEPER = ramp('#14121C', '#24202E', '#383246', '#4E4660', '#685E7E', '#8A7EA0', 
 KEEPER_FROST = ramp('#0C0A10', '#1A1622', '#2E2838', '#5A6E84', '#9CC0D4', '#C9E4F0')  # frost on gauntlets and boots
 CLOAK = ramp('#0C0A12', '#16121E', '#221C2E', '#30283E', '#403652')
 SIREN = ramp('#08101A', '#122030', '#1E3246', '#2E4A62', '#46688A', '#6A90B0')
-DESPAIR = ramp('#1A1626', '#2C263E', '#403858', '#584E74', '#726894', '#9488B4')
 SHADE = cp.SHADE
 EMBER = cp.EMBER
 VIOLET_FLAME = (0x9A, 0x6A, 0xE0)
@@ -61,9 +59,6 @@ SH_CLOTH = ramp('#140F22', '#221A38', '#322850', '#45386A', '#5C4E88', '#7868A6'
 SH_SKIN = ramp('#262036', '#3A324C', '#524864', '#6C6282', '#8A80A0', '#AAA2BE')
 SH_HAIR = ramp('#0E0A16', '#1A1426', '#282038', '#382E4C', '#4A3E62', '#605478')
 SH_GOLD = ramp('#3A2A10', '#5E4618', '#866424', '#AE8834', '#D4AE4E', '#F0D27A')
-DESPAIR_SKIN = ramp('#1A1622', '#2E2A3A', '#464058', '#625C78', '#827C98', '#A49EB8')
-SOLDIER_PARTS = {'hat_helmet': SH_STEEL, 'torso_armour': SH_STEEL, 'weapon': SH_STEEL, 'cape': SH_CLOTH, 'legs': SH_CLOTH,
-                 'feet': SH_HAIR}
 
 
 def _colours(layer):
@@ -478,120 +473,12 @@ PEOPLE['siren'] = (siren, [('idle', 4, 400), ('sing', 7, 120), ('attack', 6, 80)
 
 
 # ---- groups
-def group(members, anims, shade_aura=None, backs=False, W=224, H=192, feet=150):
-    """members: [(spec, dx, dy)] on screen; every member turned to each direction (or away from it, backs)."""
-    rendered = []
-    for spec, dx, dy in members:
-        fr, f_feet = figure(spec, anims)
-        rendered.append((fr, f_feet, dx, dy))
-    out = {}
-    for a in anims:
-        out[a] = {}
-        for d in DIR8:
-            n = max(len(fr[a][d]) for fr, _, _, _ in rendered)
-            res = []
-            for i in range(n):
-                im = Image.new('RGBA', (W, H))
-                for j, (fr, f_feet, dx, dy) in sorted(enumerate(rendered), key=lambda e: e[1][3]):
-                    fs = fr[a][OPP[d] if backs else d]
-                    f = fs[(i + j * 2) % len(fs)] if a in ('idle', 'walk') else fs[min(i, len(fs) - 1)]
-                    if shade_aura:
-                        f = aura(f, shade_aura, 1, j)
-                    x = W // 2 + dx - f.width // 2
-                    y = feet + dy - f_feet
-                    im.alpha_composite(f, (x, y))
-                res.append(im)
-            out[a][d] = res
-    return out, (W, H, W // 2, feet)
 
 
-_CREDITED = dict(items=['hat_helmet_nasal', 'hat_helmet_kettle', 'hat_helmet_spangenhelm', 'hat_helmet_norman', 'hat_helmet_barbuta',
-                        'weapon_polearm_spear', 'torso_armour_leather'])    # _soldier's parts, for the credits (lpc_assets.write_credits)
+# the Long Night's Vanguard is drawn in boss_rig.py (redrawn 2026-12-19: a phalanx of shadow soldiers under a black banner)
 
 
-def _soldier(helm, weapon='weapon_polearm_spear', torso='torso_armour_leather'):
-    return dict(body='male', shade=SH_SKIN, float=True, parts=SOLDIER_PARTS,
-                items=['body', 'heads_human_male', 'legs_pants', 'feet_boots_basic', torso, helm, 'cape_tattered', weapon])
+# the Shadows of Despair are drawn in boss_rig.py (redrawn 2026-12-19: smoke silhouettes, backs turned, Elise's red scarf)
 
 
-BANNER = ramp('#020204', '#06050A', '#0C0A12', '#15111E', '#201A2C')
-
-
-def vanguard():
-    mem = [(_soldier('hat_helmet_nasal'), 0, 8), (_soldier('hat_helmet_kettle'), -25, 0), (_soldier('hat_helmet_spangenhelm'), 25, 0),
-           (_soldier('hat_helmet_norman'), -12, -11), (_soldier('hat_helmet_barbuta'), 12, -11)]
-    out, canvas = group(mem, {'idle': ('idle', [0, 0, 1, 1]), 'walk': ('walk', list(range(1, 9))), 'attack': ('thrust', None)},
-                        shade_aura=VOID[1])
-    for a, by in out.items():                        # the black banner over them, planted behind
-        for d, fs in by.items():
-            for i, f in enumerate(fs):
-                wave = math.sin(i / max(1, len(fs)) * math.tau)
-                m = [cyl((0, -8, 22), (0.55, 0.55, 22), ramp('#06040A', '#120E18', '#221C2C'), 'pole'),
-                     ell((0, -8, 44.6), 0.9, ramp('#06040A', '#120E18', '#221C2C'), 'pole'),
-                     box((5.4, -8, 38 + wave * 0.4), (5.0, 0.25, 5.0), BANNER, 'flag', roll=-4 + wave * 3),
-                     box((6.0, -8, 31.4), (4.0, 0.2, 1.6), BANNER, 'flag', roll=10 - wave * 4),
-                     box((5.4, -7.7, 38.5 + wave * 0.4), (1.4, 0.1, 1.4), ramp('#FF8A3D'), 'mark', glow=True, roll=45)]
-                ban = render(still(m, FACING[d]), FACING[d], f.size, (canvas[2], canvas[3]), 2.0)
-                ban.alpha_composite(f)
-                fs[i] = ban
-    return out, canvas
-
-
-PEOPLE['vanguard'] = (vanguard, [('idle', 4, 380), ('walk', 8, 110), ('attack', 8, 85)])
-
-
-SCARF_RED = None                                     # Elise's red scarf: its own colours
-
-
-def despair():
-    elise = dict(body='female', shade=DESPAIR, float=True, parts={'neck_scarf': None, 'body': DESPAIR_SKIN, 'heads': DESPAIR_SKIN,
-                 'hair': SH_HAIR}, colours={'neck_scarf': 'red'},
-                 items=['body', 'heads_human_female', 'hair_long', 'torso_clothes_blouse_longsleeve', 'legs_skirts_plain', 'neck_scarf'])
-    mae = dict(body='child', shade=DESPAIR, float=True, parts={'body': DESPAIR_SKIN, 'heads': DESPAIR_SKIN, 'hair': SH_HAIR},
-               items=['body', 'heads_human_child', 'hair_wavy_child', 'torso_clothes_child_shirt', 'legs_childpants'])
-    man = dict(body='male', shade=DESPAIR, float=True, parts={'body': DESPAIR_SKIN, 'heads': DESPAIR_SKIN, 'hair': SH_HAIR,
-               'hat': SH_HAIR},
-               items=['body', 'heads_human_male', 'hair_plain', 'torso_clothes_longsleeve', 'legs_pants', 'feet_shoes_basic', 'hat_formal_bowler'])
-    out, canvas = group([(elise, -6, 0), (mae, 14, 4), (man, -25, -7)],
-                        {'idle': ('idle', [0, 0, 1, 1]), 'walk': ('walk', list(range(1, 9))), 'attack': ('spellcast', None)},
-                        shade_aura=VOID[1], backs=True, W=176, H=160, feet=130)     # attack: backs still turned, they raise their hands and murmur
-    return out, canvas
-
-
-PEOPLE['despair'] = (despair, [('idle', 4, 420), ('walk', 8, 120), ('attack', 7, 95)])
-
-
-def hollow_vanguard():
-    base = dict(shade=SH_SKIN, parts={'hat_formal': SH_GOLD, 'cape': SH_CLOTH, 'torso': SH_CLOTH, 'legs': SH_CLOTH, 'feet': SH_HAIR,
-                                      'hair': SH_HAIR, 'beards': SH_HAIR, 'hat_helmet': SH_STEEL, 'shoulders': SH_STEEL})
-    leaders = [
-        dict(base, body='male', items=['body', 'heads_human_male', 'beards_beard', 'hat_formal_crown', 'torso_clothes_longsleeve', 'cape_trim',
-                                       'legs_pants', 'feet_boots_basic']),                                    # the King of Aurel
-        dict(base, body='male', items=['body', 'heads_human_male_small', 'head_ears_elven', 'hair_long_straight', 'torso_clothes_longsleeve2',
-                                       'legs_pants', 'feet_boots_basic', 'cape_solid']),                      # young Ithiel
-        dict(base, body='female', items=['body', 'heads_human_female', 'head_fins_fin', 'hair_xlong_wavy', 'hat_formal_tiara',
-                                         'torso_clothes_robe']),                                              # the merfolk queen
-        dict(base, body='muscular', items=['body', 'heads_orc_male', 'legs_pants', 'feet_boots_fold', 'shoulders_mantal',
-                                           'hat_helmet_barbarian']),                                          # the orc chief
-        dict(base, body='male', items=['body', 'heads_human_male_plump', 'beards_winter', 'legs_pants', 'feet_boots_fold',
-                                                   'torso_aprons_apron', 'hat_helmet_kettle']),              # the dwarf
-        dict(base, body='male', items=['body', 'heads_wolf_male', 'torso_clothes_vest', 'legs_pantaloons', 'feet_boots_basic']),   # beastkin
-    ]
-    xs = [-55, -33, -11, 11, 33, 55]
-    out, canvas = group([(s, x, -3 if k % 2 else 3) for k, (s, x) in enumerate(zip(leaders, xs))],
-                        {'idle': ('idle', [0, 0, 1, 1]), 'attack': ('spellcast', None)}, shade_aura=VOID[1], W=224, H=160, feet=130)
-    for a, by in out.items():                        # each holds their race's dark Beacon symbol before them
-        for d, fs in by.items():
-            for f in fs:
-                px = f.load()
-                for k, x in enumerate(xs):
-                    cx, cy = canvas[2] + x + round(math.cos(math.radians(FACING[d])) * 5), canvas[3] + (-3 if k % 2 else 3) - 28
-                    if math.sin(math.radians(FACING[d])) < -0.3:
-                        continue
-                    for yy in range(cy - 2, cy + 2):
-                        for xx in range(cx - 1, cx + 2):
-                            px[xx, yy] = (*CLOAK[0], 255) if xx != cx or yy in (cy - 2, cy + 1) else (*VIOLET_FLAME, 255)
-    return out, canvas
-
-
-PEOPLE['hollow-vanguard'] = (hollow_vanguard, [('idle', 4, 420), ('attack', 7, 110)])
+# the Hollow Vanguard is drawn in boss_rig.py (redrawn 2026-12-19: six shadow leaders, each with its race's dark Beacon)

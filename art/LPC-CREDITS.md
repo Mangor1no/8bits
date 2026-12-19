@@ -26,11 +26,6 @@ listed, any one of them may be chosen).
   Original by Nemisys, repositioning by JaidynReiman.
   <https://opengameart.org/content/lpc-white-beard>
 
-## beards_winter (used by bosses)
-
-- `beards/beard/winter`: bluecarrot16. Licences: CC0.
-  <https://opengameart.org/content/lpc-santa>
-
 ## body (used by hollow-knight, long-night-shade, ink-shade, snow-shade, mine-shade, slag-imp, net-wraith, silent-ghost, page-wraith, orc, orc-big, bosses)
 
 - `body/bodies/male`: bluecarrot16, JaidynReiman, Benjamin K. Smith (BenCreating), Evert, Eliza Wyatt (ElizaWy), TheraHedwig, MuffinElZangano, Durrani, Johannes Sjölund (wulax), Stephen Challener (Redshrike). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
@@ -45,16 +40,6 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-jump-expanded>
   <https://opengameart.org/content/lpc-character-bases>
 
-## cape_solid (used by bosses)
-
-- `cape/solid/fg`: bluecarrot16, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more>
-  <https://opengameart.org/content/lpc-roman-armor>
-  <http://opengameart.org/content/lpc-clothing-updates>
-- `cape/solid/bg`: Nila122, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more>
-  <https://opengameart.org/content/lpc-roman-armor>
-
 ## cape_tattered (used by long-night-shade, ink-shade, bosses)
 
 - `cape/tattered/fg`: Nila122, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
@@ -63,13 +48,6 @@ listed, any one of them may be chosen).
 - `cape/tattered/bg`: Nila122, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   <https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more>
   <https://opengameart.org/content/lpc-roman-armor>
-
-## cape_trim (used by bosses)
-
-- `cape/trim`: bluecarrot16, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  isolated stripe from cape_trimmed, adapted to v3 bases by bluecarrot16
-  <https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more>
-  <http://opengameart.org/content/lpc-clothing-updates>
 
 ## facial_earrings_emerald (used by bosses)
 
@@ -82,14 +60,14 @@ listed, any one of them may be chosen).
   original by wulax, recolors by bigbeargames, edits for v3 base and recolors by bluecarrot16
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
 
-## feet_boots_basic (used by long-night-shade, mine-shade, orc, bosses)
+## feet_boots_basic (used by long-night-shade, mine-shade, orc)
 
 - `feet/boots/basic`: JaidynReiman, bluecarrot16, Nila122. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0.
   original by Nila122, edited for male and v3 bases by bluecarrot16, Jump/Sit/Emote/Run/Revised Combat by JaidynReiman
   <https://opengameart.org/content/lpc-clothes-and-hair>
   <https://opengameart.org/content/lpc-expanded-socks-shoes>
 
-## feet_boots_fold (used by snow-shade, orc-big, bosses)
+## feet_boots_fold (used by snow-shade, orc-big)
 
 - `feet/boots/fold`: JaidynReiman. Licences: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0.
   <https://opengameart.org/content/lpc-kimono-relm>
@@ -103,7 +81,7 @@ listed, any one of them may be chosen).
   <http://opengameart.org/content/lpc-clothing-updates>
   <https://opengameart.org/content/lpc-expanded-socks-shoes>
 
-## feet_shoes_basic (used by ink-shade, bosses)
+## feet_shoes_basic (used by ink-shade)
 
 - `feet/shoes`: JaidynReiman, bluecarrot16, Johannes Sjölund (wulax). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   original by wulax, edited for v3 base by bluecarrot16, Jump/Sit/Emote/Run/Revised Combat by JaidynReiman
@@ -116,35 +94,10 @@ listed, any one of them may be chosen).
 - `hair/balding`: ElizaWy. Licences: OGA-BY 3.0.
   <https://opengameart.org/content/lpc-hair>
 
-## hair_long (used by bosses)
-
-- `hair/long`: JaidynReiman, Manuel Riecke (MrBeast). Licences: CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
-  <https://opengameart.org/content/lpc-expanded-hair>
-
-## hair_long_straight (used by bosses)
-
-- `hair/long_straight`: JaidynReiman, thecilekli, bluecarrot16. Licences: CC0.
-  <https://opengameart.org/content/lpc-long-straight-hair-with-12-colors>
-  <https://opengameart.org/content/lpc-hair>
-  <https://opengameart.org/content/lpc-expanded-hair>
-
-## hair_plain (used by bosses)
-
-- `hair/plain`: JaidynReiman, Manuel Riecke (MrBeast), Joe White. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
-  <https://opengameart.org/content/ponytail-and-plain-hairstyles>
-  <https://opengameart.org/content/lpc-expanded-hair>
-
 ## hair_relm_xlong (used by silent-ghost)
 
 - `hair/relm_xlong`: JaidynReiman. Licences: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0.
   <https://opengameart.org/content/lpc-expanded-xlong-hair>
-
-## hair_wavy_child (used by bosses)
-
-- `hair/wavy/child`: Nila122. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0.
-  <https://opengameart.org/content/3-hairs-for-lpc>
 
 ## hair_xlong_wavy (used by bosses)
 
@@ -157,32 +110,6 @@ listed, any one of them may be chosen).
 - `hat/cloth/leather_cap`: Johannes Sjölund (wulax), Matthew Krohn (Makrohn), JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   original by Johannes Sjölund (wulax), female by Matthew Krohn, mapped to all frames w/recolors by JaidynReiman
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
-  <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
-
-## hat_formal_bowler (used by bosses)
-
-- `hat/formal/bowler`: bluecarrot16. Licences: CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-gentleman>
-  <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
-
-## hat_formal_crown (used by bosses)
-
-- `hat/formal/crown`: DarkwallLKE, Charles Sanchez (CharlesGabriel). Licences: CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
-  <https://opengameart.org/content/lpc-crown>
-  <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
-
-## hat_formal_tiara (used by bosses)
-
-- `hat/formal/tiara`: Luke Mehl. Licences: CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/female-mage-clothing-set>
-  <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
-
-## hat_helmet_barbarian (used by bosses)
-
-- `hat/helmet/barbarian`: bluecarrot16, JaidynReiman, Napsio (Vitruvian Studio). Licences: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0.
-  original version by bluecarrot16, color reduction by Napsio (Vitruvian Studio)
-  <https://opengameart.org/content/lpc-helmets>
   <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
 
 ## hat_helmet_barbarian_nasal (used by orc-big)
@@ -213,28 +140,16 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-helmets-mega-pack>
   <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
 
-## hat_helmet_kettle (used by mine-shade, bosses)
+## hat_helmet_kettle (used by mine-shade)
 
 - `hat/helmet/kettle`: Johannes Sjölund (wulax), JaidynReiman, Napsio (Vitruvian Studio). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   previously referred to as chain-hat, color reduction by Napsio (Vitruvian Studio)
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
 
-## hat_helmet_nasal (used by long-night-shade, bosses)
+## hat_helmet_nasal (used by long-night-shade)
 
 - `hat/helmet/nasal`: bluecarrot16. Licences: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-helmets>
-  <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
-
-## hat_helmet_norman (used by bosses)
-
-- `hat/helmet/norman`: ElizaWy, Sander Frenken (castelonia). Licences: OGA-BY 3.0, CC-BY-SA 4.0, CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-realistic-helmet-pack>
-  <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
-
-## hat_helmet_spangenhelm (used by bosses)
-
-- `hat/helmet/spangenhelm`: bluecarrot16. Licences: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0.
   <https://opengameart.org/content/lpc-helmets>
   <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
 
@@ -244,20 +159,6 @@ listed, any one of them may be chosen).
   Brown hood by Wulax, original black/white recolors by ??, mapped to idle/run/jump/revised combat by JaidynReiman, along with additional recolors.
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
-
-## head_ears_elven (used by bosses)
-
-- `head/ears/elven`: JaidynReiman, bluecarrot16, Thane Brimhall (pennomi), laetissima, Matthew Krohn (makrohn), JaidynReiman. Licences: GPL 3.0, CC-BY-SA 3.0.
-  adapted to v3 base by bluecarrot16; expanded to other animations and child by JaidynReiman
-  <https://opengameart.org/content/lpc-base-character-expressions>
-  <http://opengameart.org/content/lpc-clothing-updates>
-
-## head_fins_fin (used by bosses)
-
-- `head/fins`: bluecarrot16, Nila122. Licences: OGA-BY 3.0, GPL 3.0, CC-BY-SA 3.0.
-  adapted to v3 base by bluecarrot16
-  <https://opengameart.org/content/lpc-lizard-headgear>
-  <http://opengameart.org/content/lpc-clothing-updates>
 
 ## head_horns_curled (used by slag-imp)
 
@@ -270,13 +171,6 @@ listed, any one of them may be chosen).
   original goblin by Redshrike, commisioned by William.Thomsponj; modular head extracted and enlarged by bluecarrot16
   <https://opengameart.org/content/lpc-goblin>
   <https://opengameart.org/content/lpc-folk>
-
-## heads_human_child (used by bosses)
-
-- `head/heads/human/child`: Stephen Challener (Redshrike), kheftel, bluecarrot16. Licences: OGA-BY 3.0, CC-BY 3.0, GPL 3.0.
-  <https://opengameart.org/content/>
-  <https://opengameart.org/content/lpc-child-standing-template>
-  <https://opengameart.org/content/lpc-character-bases>
 
 ## heads_human_female (used by silent-ghost, bosses)
 
@@ -306,19 +200,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
   <https://opengameart.org/content/lpc-folk>
 
-## heads_human_male_plump (used by bosses)
-
-- `head/heads/human/male_plump`: Stephen Challener (Redshrike), ??. Licences: CC-BY-SA 3.0, GPL 3.0.
-  original head by Redshrike, plump version by ??
-  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
-  <https://opengameart.org/content/lpc-folk>
-
-## heads_human_male_small (used by bosses)
-
-- `head/heads/human/male_small`: ElizaWy, Stephen Challener (Redshrike). Licences: OGA-BY 3.0, CC-BY.
-  original head by Redshrike, reduced size head by ElizaWy
-
-## heads_orc_male (used by mine-shade, orc, orc-big, bosses)
+## heads_orc_male (used by mine-shade, orc, orc-big)
 
 - `head/heads/orc/male`: bluecarrot16, Matthew Krohn (makrohn), Stephen Challener (Redshrike), Zi Ye. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   Sinbad the ogre design by Zi Ye, original 4-direction sprite by Redshrike, additional hurt/cast animations by makrohn, headless version by bluecarrot16
@@ -335,27 +217,13 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/trolls-0>
   <https://opengameart.org/content/lpc-folk>
 
-## heads_wolf_male (used by bosses)
-
-- `head/heads/wolf/male`: bluecarrot16, Sander Frenken (castelonia), Benjamin K. Smith (BenCreating), William.Thompsonj, Stephen Challener (Redshrike). Licences: CC-BY-SA 3.0, GPL 3.0.
-  original wolf animation by Redshrike, commissioned by William.Thompsonj; wolfman sprite by BenCreating, commissioned by castelonia; tweaks and headless version by bluecarrot16
-  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
-  <https://opengameart.org/content/lpc-wolf-animation>
-  <https://opengameart.org/content/lpc-wolfman>
-  <https://opengameart.org/content/lpc-character-bases>
-
 ## legs_armour (used by hollow-knight)
 
 - `legs/armour/plate`: bluecarrot16, JaidynReiman, Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   reduced to 7 colors an adapted to v3 bases by bluecarrot16, climb/jump/sit/emote/run by JaidynReiman
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
 
-## legs_childpants (used by bosses)
-
-- `legs/pants/child`: Nila122. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-clothes-for-children>
-
-## legs_pantaloons (used by net-wraith, bosses)
+## legs_pantaloons (used by net-wraith)
 
 - `legs/pantaloons`: Nila122, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike). Licences: OGA-BY 3.0, GPL 2.0, GPL 3.0, CC-BY-SA 3.0.
   Original bases by Redshrike, thrust/shoot bases by Wulax, Original Pantaloons by Nila122, climb/jump/run/sit/emotes/revised combat by JaidynReiman
@@ -363,7 +231,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/more-lpc-clothes-and-hair>
   <https://opengameart.org/content/lpc-expanded-pants>
 
-## legs_pants (used by long-night-shade, ink-shade, snow-shade, mine-shade, orc, orc-big, bosses)
+## legs_pants (used by long-night-shade, ink-shade, snow-shade, mine-shade, orc, orc-big)
 
 - `legs/pants/male`: bluecarrot16, JaidynReiman, ElizaWy, Matthew Krohn (makrohn), Johannes Sjölund (wulax), Stephen Challener (Redshrike). Licences: OGA-BY 3.0, GPL 3.0, CC-BY-SA 3.0.
   original male pants by wulax, recolors and edits to v3 base by bluecarrot16, climb/jump/run/sit/emotes/revised combat by JaidynReiman based on ElizaWy's LPC Revised
@@ -385,23 +253,11 @@ listed, any one of them may be chosen).
   original skirt by ElizaWy, extended to all animation frames and edited for v3 bases by bluecarrot16
   <http://opengameart.org/content/lpc-clothing-updates>
 
-## legs_skirts_plain (used by bosses)
-
-- `legs/skirts/plain`: bluecarrot16, Pierre Vigier (pvigier), Johannes Sjölund (wulax), Ahmad3366, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  original by wulax, edited for female base by pvigier, edited for v3 base by bluecarrot16, idle & sit by Ahmad3366, color reduced & female sit/emote by JaidynReiman
-  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
-
 ## neck_necklace_beaded_small (used by bosses)
 
 - `neck/necklace/beaded_small`: bluecarrot16, JaidynReiman. Licences: CC0.
   minor cleanup + Jump/Run/Sit/Emote by JaidynReiman
   <https://opengameart.org/content/lpc-jewelry>
-
-## neck_scarf (used by bosses)
-
-- `neck/scarf`: Nila122, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike). Licences: OGA-SA 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0.
-  Original by Nila122, climb/sit/emote/jump/run animations by JaidynReiman
-  <https://opengameart.org/content/more-lpc-clothes-and-hair>
 
 ## shield_heater_revised_trim (used by hollow-knight)
 
@@ -413,7 +269,7 @@ listed, any one of them may be chosen).
 - `shield/heater/revised/wood`: bluecarrot16, Sander Frenken (castelonia), ElizaWy, JaidynReiman. Licences: OGA-BY 3.0.
   <https://opengameart.org/content/lpc-shields>
 
-## shoulders_mantal (used by snow-shade, bosses)
+## shoulders_mantal (used by snow-shade)
 
 - `shoulders/mantal`: bluecarrot16, JaidynReiman. Licences: OGA-BY 3.0, GPL 3.0.
   Original by bluecarrot16, climb/jump/sit/emote/run by JaidynReiman
@@ -438,11 +294,6 @@ listed, any one of them may be chosen).
   original by bluecarrot16, color reduced by JaidynReiman
   <https://opengameart.org/content/lpc-hand-tools>
 
-## torso_aprons_apron (used by bosses)
-
-- `torso/aprons/apron`: Nila122. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-aprons>
-
 ## torso_aprons_overalls (used by mine-shade)
 
 - `torso/aprons/overalls`: ElizaWy, bluecarrot16, JaidynReiman. Licences: OGA-BY 3.0, GPL 3.0.
@@ -450,7 +301,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-revised-character-basics>
   <http://opengameart.org/content/lpc-clothing-updates>
 
-## torso_armour_leather (used by long-night-shade, orc, bosses)
+## torso_armour_leather (used by long-night-shade, orc)
 
 - `torso/armour/leather`: Johannes Sjölund (wulax), bluecarrot16, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   adapted to v3 bases by bluecarrot16, reduced colors and climb/emote/jump by JaidynReiman
@@ -472,18 +323,6 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
   <https://opengameart.org/content/lpc-7-womens-shirts>
 
-## torso_clothes_blouse_longsleeve (used by bosses)
-
-- `torso/clothes/blouse_longsleeve`: bluecarrot16, ElizaWy, Lanea Zimmerman (Sharm). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  original princess.xcf by Sharm, edited to blouse by ElizaWy; blouse + longsleeve adapted to v3 bases by bluecarrot16
-  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
-  <https://opengameart.org/content/lpc-7-womens-shirts>
-
-## torso_clothes_child_shirt (used by bosses)
-
-- `torso/clothes/shirt/child`: Nila122. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-clothes-for-children>
-
 ## torso_clothes_corset (used by bosses)
 
 - `torso/clothes/corset`: ElizaWy, Nila122. Licences: OGA-SA 3.0, CC-BY-SA 3.0, GPL 3.0.
@@ -491,7 +330,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-clothes-and-hair>
   <https://opengameart.org/content/lpc-7-womens-shirts>
 
-## torso_clothes_longsleeve (used by ink-shade, bosses)
+## torso_clothes_longsleeve (used by ink-shade)
 
 - `torso/clothes/longsleeve/longsleeve/male`: JaidynReiman, Johannes Sjölund (wulax). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   original by wulax; tweaks and further recolors by bluecarrot16; cleanup and climb/jump/run/sit/emote/revised combat adapted from LPC Revised by JaidynReiman
@@ -502,30 +341,10 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-expanded-sit-run-jump-more>
   <https://opengameart.org/content/lpc-expanded-simple-shirts>
 
-## torso_clothes_longsleeve2 (used by bosses)
-
-- `torso/clothes/longsleeve/longsleeve2`: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax). Licences: OGA-BY 3.0.
-  original by ElizaWy; spellcast/thrust/shoot/hurt/male adapted from original by JaidynReiman
-  <https://opengameart.org/content/lpc-revised-character-basics>
-  <https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing>
-  <https://opengameart.org/content/lpc-expanded-sit-run-jump-more>
-  <https://opengameart.org/content/lpc-expanded-simple-shirts>
-
-## torso_clothes_robe (used by silent-ghost, page-wraith, bosses)
+## torso_clothes_robe (used by silent-ghost, page-wraith)
 
 - `torso/clothes/robe`: Luke Mehl. Licences: CC-BY-SA 3.0, GPL 3.0.
   <https://opengameart.org/content/female-mage-clothing-set>
-
-## torso_clothes_vest (used by bosses)
-
-- `torso/clothes/vest`: bluecarrot16, Thane Brimhall (pennomi), laetissima, Stephen Challener (Redshrike), Johannes Sjölund (wulax). Licences: CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-2-characters>
-  <https://opengameart.org/content/lpc-gentleman>
-  <https://opengameart.org/content/lpc-pirates>
-- `torso/clothes/vest/male/gray_striped.png`: Michael Whitlock (bigbeargames), bluecarrot16, Thane Brimhall (pennomi), laetissima. Licences: CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-2-characters>
-- `torso/clothes/vest/male/gray.png`: Michael Whitlock (bigbeargames), bluecarrot16, Thane Brimhall (pennomi), laetissima. Licences: CC-BY-SA 3.0, GPL 3.0.
-  <https://opengameart.org/content/lpc-2-characters>
 
 ## torso_clothes_vest_open (used by net-wraith)
 
@@ -555,13 +374,6 @@ listed, any one of them may be chosen).
 - `weapon/magic/simple`: bluecarrot16, Dr. Jamgo. Licences: CC0.
   original by DrJamgo, hands switched and split into to layers by bluecarrot16
   <https://opengameart.org/content/lpc-simple-staff>
-
-## weapon_polearm_spear (used by bosses)
-
-- `weapon/polearm/spear`: Pierre Vigier (pvigier), Johannes Sjölund (wulax), Inboxninja. Licences: CC-BY-SA 3.0.
-  original by wulax, walk animations redone by pvigier, split into layers and tweaked for v3 character bases by bluecarrot16
-  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
-  <https://opengameart.org/content/lpc-spear-and-shovel-reworked>
 
 ## weapon_polearm_trident (used by net-wraith)
 

@@ -1368,3 +1368,220 @@ def ice_warden(r, anim, t, i, n):
 
 
 boss('ice-warden', ice_warden, [('idle', 4, 400), ('thrust', 8, 70), ('cast', 6, 110)], 1.9)
+
+
+# ===========================================================================
+# the Shadows of Despair: shadows shaped like Elise, little Mae and a townsman, flat silhouettes of smoke with their
+# backs always turned to Lio, their hems trailing off into the floor; the one colour is Elise's red scarf. They drift;
+# their attack raises their hands and murmurs.
+# ===========================================================================
+SIL = P(0.75, 0.3, 0.2)
+SIL_L = P(0.74, 0.25, 0.3)
+SCARF = P(0.01, 0.8, 0.82)
+WHISPER = (170, 140, 230)
+
+
+def _shadow_person(r, base, h, kind, raise_, t, phase):
+    """One silhouette, facing away (its front is -y): kind 'woman', 'child' or 'man'."""
+    bx, by = base
+    sway = math.sin(2 * math.pi * t + phase) * 0.4
+    fl = 1.2 + math.sin(2 * math.pi * t + phase) * 0.4
+    # the body: a robe-like silhouette narrowing into smoke at the floor
+    r.limb([(bx + sway, by, fl + h * 0.62), (bx + sway * 0.6, by, fl + h * 0.3), (bx, by, fl)], h * 0.12, h * (0.2 if kind != 'man' else 0.16), SIL, bias=0)
+    for k in range(3):
+        q = (t + k / 3 + phase) % 1
+        r.ball((bx + (k - 1) * h * 0.08, by + 0.4, fl - q * 2.0), h * 0.07 * (1 - q * 0.6), h * 0.05, SIL, bias=-0.1)
+    sh = (bx + sway, by, fl + h * 0.66)
+    for s in (-1, 1):                                               # arms: hanging, or lifted when they murmur
+        hand = (bx + sway + s * h * (0.2 + raise_ * 0.1), by - 0.6 - raise_ * 1.0, fl + h * (0.36 + raise_ * 0.62))
+        r.limb([(sh[0] + s * h * 0.12, by, sh[2]), hand], h * 0.05, h * 0.04, SIL_L if r.near(s) else SIL, bias=0.2 if r.near(s) else -0.3)
+    head = (bx + sway, by - 0.2, fl + h * 0.82)
+    r.ball(head, h * 0.11, h * 0.12, SIL, bias=0.1)
+    if kind == 'woman':                                             # long hair down her back; the red scarf
+        r.limb([(head[0], head[1] + 0.4, head[2]), (head[0] + sway, head[1] + 1.0, fl + h * 0.48)], h * 0.1, h * 0.07, SIL_L, bias=0.15)
+        for k in range(4):
+            a = k / 4 * 2 * math.pi
+            r.ball((head[0] + math.cos(a) * h * 0.1, head[1] + math.sin(a) * h * 0.1, fl + h * 0.7), h * 0.05, h * 0.04, SCARF,
+                   bias=0.3 if math.sin(a) > -0.2 else -0.2)
+        r.limb([(head[0] + h * 0.06, head[1] + h * 0.1, fl + h * 0.68), (head[0] + h * 0.12 + sway, head[1] + h * 0.16, fl + h * 0.46)],
+               h * 0.04, h * 0.03, SCARF, bias=0.32)                # its tail fluttering behind her
+    elif kind == 'man':                                             # a bowler hat
+        r.ball((head[0], head[1], head[2] + h * 0.1), h * 0.14, h * 0.03, SIL_L, side=h * 0.14, bias=0.2)
+        r.ball((head[0], head[1], head[2] + h * 0.14), h * 0.08, h * 0.06, SIL, bias=0.21)
+    else:                                                           # little Mae: two bunches of hair
+        for s in (-1, 1):
+            r.ball((head[0] + s * h * 0.12, head[1] + 0.2, head[2] + h * 0.02), h * 0.05, h * 0.05, SIL_L, bias=0.12)
+    if raise_ > 0.6:                                                # the murmur: wisps rising from them
+        for k in range(3):
+            q = (t * 2 + k / 3) % 1
+            r.px((head[0] + (k - 1) * 1.4, head[1], head[2] + 2 + q * 5), WHISPER, bias=3)
+
+
+def despair(r, anim, t, i, n):
+    raise_ = [0, 0.3, 0.7, 1.0, 1.0, 0.8, 0.3][i] if anim == 'attack' else 0.0
+    drift = math.sin(2 * math.pi * t) * 0.6 if anim == 'walk' else 0.0
+    people = [((-3.2 + drift, 1.0), 20.0, 'woman', 0.0), ((4.4, 2.6 + drift), 12.0, 'child', 1.7), ((-9.0, -3.0), 21.0, 'man', 3.1)]
+    for (base, h, kind, ph) in people:
+        _shadow_person(r, base, h, kind, raise_ * (1.0 if kind != 'man' or i > 1 else 0.5), t, ph)
+
+
+boss('despair', despair, [('idle', 4, 420), ('walk', 8, 120), ('attack', 7, 95)], 2.3, canvas=(176, 160, 88, 140))
+
+
+# ===========================================================================
+# the Long Night's Vanguard: a flood of shadow soldiers in a block: kettle and nasal helmets with ember eyes, round
+# shields locked along the front, a forest of spears, and a black banner with a broken sun over them. They march;
+# their attack lowers every spear and the block lunges.
+# ===========================================================================
+SOLD = P(0.72, 0.25, 0.3)
+SOLD_L = P(0.7, 0.2, 0.44)
+HELM = P(0.66, 0.15, 0.5)
+SHIELDV = P(0.74, 0.3, 0.38)
+
+
+def _soldier(r, x, y, ph, anim, t, lower, front, helm_kind):
+    step = math.sin(2 * math.pi * t * (2 if anim == 'walk' else 0) + ph) * 0.5
+    bob = abs(step) * 0.6
+    z0 = bob
+    for s in (-1, 1):                                               # legs
+        r.limb([(x + s * 0.8, y, z0 + 4.0), (x + s * 0.9, y + s * step, 0.3)], 0.8, 0.7, SOLD, bias=-0.1)
+    r.limb([(x, y, z0 + 4.0), (x, y, z0 + 8.6)], 1.8, 1.6, SOLD, bias=0)                  # body
+    hc = (x, y, z0 + 10.2)
+    r.ball(hc, 1.4, 1.5, SOLD, bias=0.05)
+    if helm_kind == 0:                                              # a kettle hat
+        r.ball((x, y, z0 + 11.0), 2.2, 0.5, HELM, side=2.2, bias=0.1)
+        r.ball((x, y, z0 + 11.4), 1.3, 0.9, HELM, bias=0.11)
+    else:                                                           # a nasal helm
+        r.ball((x, y, z0 + 11.0), 1.5, 1.4, HELM, bias=0.1)
+        r.limb([(x, y + 1.3, z0 + 11.4), (x, y + 1.5, z0 + 9.8)], 0.3, 0.3, HELM, bias=0.12)
+    for s in (-1, 1):
+        r.px((x + s * 0.5, y + 1.4, z0 + 10.2), EMBER[1], hc, bias=0.5)
+    # the spear: upright on the march, lowered forward in the attack
+    hand = (x + 1.6, y + 0.6, z0 + 7.0)
+    if lower > 0.4:
+        a, b = (hand[0], hand[1] - 3.0, hand[2] + 0.4), (hand[0], hand[1] + 9.0 + lower * 2.0, hand[2] - 0.6)
+    else:
+        a, b = (hand[0], hand[1], 0.6), (hand[0] + 0.2, hand[1] - 0.2, hand[2] + 10.0)
+    r.limb([a, b], 0.3, 0.3, SOLD_L, bias=0.3)
+    r.px(b, (210, 200, 230), bias=0.32)
+    if front:                                                       # the front rank's round shields, locked
+        r.ball((x - 0.4, y + 1.8, z0 + 6.4), 2.0, 2.2, SHIELDV, side=0.6, bias=0.6,
+               deco=lambda c, x_, y_, w, ry: [r.pic.paint([q], SHIELDV, 1) for q in c if abs(q[0] - x_) + abs(q[1] - y_) < 1.2])
+
+
+def vanguard(r, anim, t, i, n):
+    lower = [0, 0.5, 1.0, 1.0, 1.0, 1.0, 0.6, 0.2][i] if anim == 'attack' else 0.0
+    lunge = [0, -0.5, 0, 2.0, 3.0, 2.4, 1.0, 0][i] if anim == 'attack' else 0.0
+    rows = [(-6.0, 4), (0.0, 4), (6.0, 4)]                            # back, middle, front rank
+    # the black banner at the back, a broken sun on it
+    wave = math.sin(2 * math.pi * t * 2)
+    pole = [(0.4, -8.0, 0.4), (0.4, -8.0, 26.0)]
+    r.limb(pole, 0.4, 0.4, SOLD_L, bias=-2)
+    top = pole[1]
+    flag = [(top[0], top[1], top[2] - 0.6), (top[0] + 7.0, top[1] - 0.6 + wave * 0.8, top[2] - 0.2), (top[0] + 7.6, top[1] - 1.0 - wave * 0.6, top[2] - 7.0),
+            (top[0] + 5.6, top[1] - 0.8, top[2] - 5.6), (top[0] + 3.8, top[1] - 0.6, top[2] - 8.0), (top[0], top[1], top[2] - 7.0)]
+    r.poly(flag, BANNER, bias=-1.9)
+    r.ball((top[0] + 3.8, top[1] - 0.3, top[2] - 3.6), 1.4, 1.4, HGOLD.darker(0.35), side=0.5, bias=-1.85)
+    for ri, (y, cnt) in enumerate(rows):
+        for c in range(cnt):
+            x = (c - (cnt - 1) / 2) * 4.2 + (1.0 if ri == 1 else 0)
+            yy = y + (lunge if ri == 2 else lunge * 0.6) + ((c * 7 + ri * 3) % 3 - 1) * 0.4
+            _soldier(r, x, yy, c * 1.3 + ri * 0.7, anim, t, lower if ri >= 1 or lower > 0.9 else 0, ri == 2, (c + ri) % 2)
+
+
+boss('vanguard', vanguard, [('idle', 4, 380), ('walk', 8, 110), ('attack', 8, 85)], 1.6, canvas=(176, 160, 88, 140))
+
+
+# ===========================================================================
+# the Hollow Vanguard: six towering shadows of the leaders who refused at the Council, each its own silhouette (the
+# King of Aurel crowned, young Ithiel with a bow, the merfolk queen with a tiara and fins, the orc chief in a horned
+# helm, the dwarf broad and bearded, the wolf-headed beastkin), each holding its race's Beacon, dark: an unlit
+# lantern, a star, a conch, a frost crystal, an ember, a hearth bowl, each with a cold violet flame. Their attack
+# lifts the Beacons together.
+# ===========================================================================
+HOLLOW = P(0.76, 0.3, 0.3)
+HOLLOW_L = P(0.74, 0.24, 0.52)
+DARKB = P(0.72, 0.12, 0.68)
+VFLAME = [(220, 190, 255), (150, 110, 230)]
+
+
+def _leader(r, x, y, kind, lift, t, ph):
+    h = {'dwarf': 15.0, 'ithiel': 19.0}.get(kind, 21.0)
+    w = {'dwarf': 1.25, 'orc': 1.3, 'queen': 0.85, 'ithiel': 0.85}.get(kind, 1.0)
+    fl = 0.8 + math.sin(2 * math.pi * t + ph) * 0.3
+    # the robe / body, its hem breaking into smoke
+    r.limb([(x, y, fl + h * 0.64), (x, y, fl + h * 0.3), (x, y, fl)], h * 0.11 * w, h * 0.15 * w, HOLLOW, bias=0,
+           deco=lambda c, pts: [r.pic.paint([q], HOLLOW_L, 2) for q in c if c[q] == 1])
+    for s in (-1, 1):
+        r.ball((x + s * h * 0.15 * w, y, fl + h * 0.64), h * 0.08 * w, h * 0.06, HOLLOW_L if r.near(s) else HOLLOW, bias=0.1 if r.near(s) else -0.2)
+    head = (x, y + 0.2, fl + h * 0.8)
+    r.ball(head, h * 0.14, h * 0.15, HOLLOW_L, bias=0.1)
+    if kind == 'king':
+        r.limb([(x, y - 0.4, fl + h * 0.6), (x, y - 0.9, fl + h * 0.08)], h * 0.2, h * 0.24, HOLLOW_L, bias=-0.6)     # a long mantle
+        for k in range(5):
+            a = k / 5 * 2 * math.pi
+            r.limb([(head[0] + math.cos(a) * h * 0.09, head[1] + math.sin(a) * h * 0.09, head[2] + h * 0.08),
+                    (head[0] + math.cos(a) * h * 0.1, head[1] + math.sin(a) * h * 0.1, head[2] + h * 0.16)], 0.35, 0.2, DARKB, bias=0.15)
+        r.limb([(x, y + 0.9, fl + h * 0.74), (x, y + 1.0, fl + h * 0.62)], h * 0.06, h * 0.03, HOLLOW_L, bias=0.2)   # beard
+    elif kind == 'ithiel':
+        r.limb([(head[0], head[1] - 0.4, head[2]), (head[0], head[1] - 1.2, fl + h * 0.5)], h * 0.09, h * 0.06, HOLLOW_L, bias=-0.1)  # long hair
+        for s in (-1, 1):
+            r.poly([(head[0] + s * h * 0.08, head[1], head[2]), (head[0] + s * h * 0.09, head[1], head[2] + 0.8), (head[0] + s * h * 0.2, head[1] - 0.4, head[2] + 1.4)],
+                   HOLLOW, bias=0.12)                               # pointed ears
+        bow = bez3((x - h * 0.22, y + 1.0, fl + h * 0.75), (x - h * 0.3, y + 2.4, fl + h * 0.5), (x - h * 0.22, y + 1.0, fl + h * 0.25), 6)
+        r.limb(bow, 0.35, 0.35, DARKB, bias=0.5)
+    elif kind == 'queen':
+        for s in (-1, 1):
+            r.poly([(head[0] + s * h * 0.09, head[1], head[2]), (head[0] + s * h * 0.22, head[1] - 0.4, head[2] + 0.6), (head[0] + s * h * 0.1, head[1], head[2] + 1.6)],
+                   HOLLOW_L, bias=0.12)                             # fins
+        r.limb([(head[0], head[1] - 0.4, head[2]), (head[0] + math.sin(2 * math.pi * t) * 0.6, head[1] - 1.2, fl + h * 0.3)], h * 0.11, h * 0.08, HOLLOW_L, bias=-0.1)  # wavy hair
+        r.ball((head[0], head[1], head[2] + h * 0.1), h * 0.07, h * 0.03, DARKB, side=h * 0.07, bias=0.16)   # tiara
+    elif kind == 'orc':
+        for s in (-1, 1):
+            r.limb([(head[0] + s * h * 0.08, head[1], head[2] + h * 0.06), (head[0] + s * h * 0.2, head[1] + 0.4, head[2] + h * 0.14),
+                    (head[0] + s * h * 0.2, head[1] + 0.8, head[2] + h * 0.24)], 0.7, 0.3, DARKB, bias=0.13)   # helm horns
+            r.limb([(head[0] + s * 0.8, head[1] + h * 0.08, head[2] - h * 0.06), (head[0] + s * 0.9, head[1] + h * 0.1, head[2] - h * 0.01)], 0.35, 0.2, DARKB, bias=0.4)  # tusks
+    elif kind == 'dwarf':
+        r.ball((head[0], head[1] + 0.8, head[2] - h * 0.12), h * 0.12, h * 0.16, HOLLOW_L, side=h * 0.1, bias=0.3)   # a great beard
+        r.ball((head[0], head[1], head[2] + h * 0.08), h * 0.14, h * 0.04, DARKB, side=h * 0.14, bias=0.15)          # kettle helm brim
+    elif kind == 'beast':
+        r.limb([(head[0], head[1] + 0.4, head[2] - 0.4), (head[0], head[1] + h * 0.18, head[2] - h * 0.04)], h * 0.07, h * 0.04, HOLLOW, bias=0.2)  # snout
+        for s in (-1, 1):
+            r.poly([(head[0] + s * h * 0.04, head[1], head[2] + h * 0.07), (head[0] + s * h * 0.11, head[1], head[2] + h * 0.06),
+                    (head[0] + s * h * 0.08, head[1] - 0.2, head[2] + h * 0.2)], HOLLOW, bias=0.14)                       # ears
+    for s in (-1, 1):                                               # eyes: two cold violet points
+        r.px((head[0] + s * h * 0.04, head[1] + h * 0.1, head[2] + h * 0.01), VFLAME[0], head, bias=0.6)
+    # the dark Beacon, held before them, lifted in the attack
+    hand = (x + h * 0.05, y + 1.6, fl + h * (0.45 + lift * 0.5))
+    r.limb([(x + h * 0.12, y + 0.2, fl + h * 0.62), hand], 0.8, 0.7, HOLLOW_L, bias=0.4)
+    b = (hand[0], hand[1] + 0.6, hand[2] + 1.2)
+    sym = {'king': 'lantern', 'ithiel': 'star', 'queen': 'conch', 'orc': 'crystal', 'dwarf': 'ember', 'beast': 'hearth'}[kind]
+    if sym == 'lantern':
+        r.limb([(b[0], b[1], b[2] - 1.0), (b[0], b[1], b[2] + 1.2)], 1.0, 1.0, DARKB, bias=0.5)
+    elif sym == 'star':
+        for k in range(5):
+            a = k / 5 * 2 * math.pi
+            r.limb([b, (b[0] + math.cos(a) * 1.6, b[1], b[2] + math.sin(a) * 1.6)], 0.45, 0.2, DARKB, bias=0.5)
+    elif sym == 'conch':
+        r.limb([(b[0] - 1.0, b[1], b[2] - 0.6), (b[0] + 1.2, b[1], b[2] + 0.8)], 1.0, 0.4, DARKB, bias=0.5)
+    elif sym == 'crystal':
+        r.poly([(b[0] - 0.8, b[1], b[2]), (b[0], b[1], b[2] + 2.2), (b[0] + 0.8, b[1], b[2]), (b[0], b[1], b[2] - 1.6)], DARKB, bias=0.5)
+    elif sym == 'ember':
+        r.ball(b, 1.1, 1.0, DARKB, bias=0.5)
+    else:
+        r.ball(b, 1.4, 0.6, DARKB, side=1.4, bias=0.5)
+    flick = (t * 3 + ph) % 1
+    r.px((b[0], b[1] + 0.2, b[2] + 1.4 + flick * (1 + lift * 2)), VFLAME[0], bias=0.7)
+    r.px((b[0], b[1] + 0.2, b[2] + 0.8), VFLAME[1], bias=0.69)
+
+
+def hollow_vanguard(r, anim, t, i, n):
+    lift = [0, 0.3, 0.7, 1.0, 1.0, 0.7, 0.3][i] if anim == 'attack' else 0.0
+    kinds = ['beast', 'dwarf', 'king', 'ithiel', 'queen', 'orc']
+    for k, kind in enumerate(kinds):                               # in an arc, facing out
+        a = (k - 2.5) / 2.5 * 1.1
+        x, y = math.sin(a) * 22.0, math.cos(a) * 10.0 - 7.0
+        _leader(r, x, y, kind, lift, t, k * 1.1)
+
+
+boss('hollow-vanguard', hollow_vanguard, [('idle', 4, 420), ('attack', 7, 110)], 1.9, canvas=(224, 176, 112, 160))

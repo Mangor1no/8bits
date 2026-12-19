@@ -278,8 +278,7 @@
    "snow-shade",
    "mine-shade",
    "orc",
-   "orc-big",
-   "bosses"
+   "orc-big"
   ],
   "credits": [
    {
@@ -310,8 +309,7 @@
   "used_by": [
    "long-night-shade",
    "mine-shade",
-   "orc",
-   "bosses"
+   "orc"
   ],
   "credits": [
    {
@@ -338,8 +336,7 @@
  "torso_armour_leather": {
   "used_by": [
    "long-night-shade",
-   "orc",
-   "bosses"
+   "orc"
   ],
   "credits": [
    {
@@ -365,8 +362,7 @@
  },
  "hat_helmet_nasal": {
   "used_by": [
-   "long-night-shade",
-   "bosses"
+   "long-night-shade"
   ],
   "credits": [
    {
@@ -483,8 +479,7 @@
  },
  "feet_shoes_basic": {
   "used_by": [
-   "ink-shade",
-   "bosses"
+   "ink-shade"
   ],
   "credits": [
    {
@@ -510,8 +505,7 @@
  },
  "torso_clothes_longsleeve": {
   "used_by": [
-   "ink-shade",
-   "bosses"
+   "ink-shade"
   ],
   "credits": [
    {
@@ -613,8 +607,7 @@
  "feet_boots_fold": {
   "used_by": [
    "snow-shade",
-   "orc-big",
-   "bosses"
+   "orc-big"
   ],
   "credits": [
    {
@@ -637,8 +630,7 @@
  },
  "shoulders_mantal": {
   "used_by": [
-   "snow-shade",
-   "bosses"
+   "snow-shade"
   ],
   "credits": [
    {
@@ -713,8 +705,7 @@
   "used_by": [
    "mine-shade",
    "orc",
-   "orc-big",
-   "bosses"
+   "orc-big"
   ],
   "credits": [
    {
@@ -766,8 +757,7 @@
  },
  "hat_helmet_kettle": {
   "used_by": [
-   "mine-shade",
-   "bosses"
+   "mine-shade"
   ],
   "credits": [
    {
@@ -987,8 +977,7 @@
  },
  "legs_pantaloons": {
   "used_by": [
-   "net-wraith",
-   "bosses"
+   "net-wraith"
   ],
   "credits": [
    {
@@ -1166,8 +1155,7 @@
  "torso_clothes_robe": {
   "used_by": [
    "silent-ghost",
-   "page-wraith",
-   "bosses"
+   "page-wraith"
   ],
   "credits": [
    {
@@ -1352,92 +1340,6 @@
    }
   ]
  },
- "beards_winter": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "beards/beard/winter",
-    "notes": "",
-    "authors": [
-     "bluecarrot16"
-    ],
-    "licenses": [
-     "CC0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-santa"
-    ]
-   }
-  ]
- },
- "cape_solid": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "cape/solid/fg",
-    "notes": "",
-    "authors": [
-     "bluecarrot16",
-     "JaidynReiman"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more",
-     "https://opengameart.org/content/lpc-roman-armor",
-     "http://opengameart.org/content/lpc-clothing-updates"
-    ]
-   },
-   {
-    "file": "cape/solid/bg",
-    "notes": "",
-    "authors": [
-     "Nila122",
-     "JaidynReiman"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more",
-     "https://opengameart.org/content/lpc-roman-armor"
-    ]
-   }
-  ]
- },
- "cape_trim": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "cape/trim",
-    "notes": "isolated stripe from cape_trimmed, adapted to v3 bases by bluecarrot16",
-    "authors": [
-     "bluecarrot16",
-     "JaidynReiman"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more",
-     "http://opengameart.org/content/lpc-clothing-updates"
-    ]
-   }
-  ]
- },
  "facial_earrings_emerald": {
   "used_by": [
    "bosses"
@@ -1478,102 +1380,6 @@
    }
   ]
  },
- "hair_long": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hair/long",
-    "notes": "",
-    "authors": [
-     "JaidynReiman",
-     "Manuel Riecke (MrBeast)"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
-     "https://opengameart.org/content/lpc-expanded-hair"
-    ]
-   }
-  ]
- },
- "hair_long_straight": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hair/long_straight",
-    "notes": "",
-    "authors": [
-     "JaidynReiman",
-     "thecilekli",
-     "bluecarrot16"
-    ],
-    "licenses": [
-     "CC0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-long-straight-hair-with-12-colors",
-     "https://opengameart.org/content/lpc-hair",
-     "https://opengameart.org/content/lpc-expanded-hair"
-    ]
-   }
-  ]
- },
- "hair_plain": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hair/plain",
-    "notes": "",
-    "authors": [
-     "JaidynReiman",
-     "Manuel Riecke (MrBeast)",
-     "Joe White"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
-     "https://opengameart.org/content/ponytail-and-plain-hairstyles",
-     "https://opengameart.org/content/lpc-expanded-hair"
-    ]
-   }
-  ]
- },
- "hair_wavy_child": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hair/wavy/child",
-    "notes": "",
-    "authors": [
-     "Nila122"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 2.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/3-hairs-for-lpc"
-    ]
-   }
-  ]
- },
  "hair_xlong_wavy": {
   "used_by": [
    "bosses"
@@ -1591,101 +1397,6 @@
     ],
     "urls": [
      "https://opengameart.org/content/lpc-expanded-xlong-hair"
-    ]
-   }
-  ]
- },
- "hat_formal_bowler": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hat/formal/bowler",
-    "notes": "",
-    "authors": [
-     "bluecarrot16"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-gentleman",
-     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
-    ]
-   }
-  ]
- },
- "hat_formal_crown": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hat/formal/crown",
-    "notes": "",
-    "authors": [
-     "DarkwallLKE",
-     "Charles Sanchez (CharlesGabriel)"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
-     "https://opengameart.org/content/lpc-crown",
-     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
-    ]
-   }
-  ]
- },
- "hat_formal_tiara": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hat/formal/tiara",
-    "notes": "",
-    "authors": [
-     "Luke Mehl"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/female-mage-clothing-set",
-     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
-    ]
-   }
-  ]
- },
- "hat_helmet_barbarian": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hat/helmet/barbarian",
-    "notes": "original version by bluecarrot16, color reduction by Napsio (Vitruvian Studio)",
-    "authors": [
-     "bluecarrot16",
-     "JaidynReiman",
-     "Napsio (Vitruvian Studio)"
-    ],
-    "licenses": [
-     "CC-BY 3.0",
-     "CC-BY 4.0",
-     "OGA-BY 3.0",
-     "GPL 2.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-helmets",
-     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
     ]
    }
   ]
@@ -1715,226 +1426,6 @@
    }
   ]
  },
- "hat_helmet_norman": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hat/helmet/norman",
-    "notes": "",
-    "authors": [
-     "ElizaWy",
-     "Sander Frenken (castelonia)"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 4.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-realistic-helmet-pack",
-     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
-    ]
-   }
-  ]
- },
- "hat_helmet_spangenhelm": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hat/helmet/spangenhelm",
-    "notes": "",
-    "authors": [
-     "bluecarrot16"
-    ],
-    "licenses": [
-     "CC-BY 3.0",
-     "CC-BY 4.0",
-     "OGA-BY 3.0",
-     "GPL 2.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-helmets",
-     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
-    ]
-   }
-  ]
- },
- "head_ears_elven": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "head/ears/elven",
-    "notes": "adapted to v3 base by bluecarrot16; expanded to other animations and child by JaidynReiman",
-    "authors": [
-     "JaidynReiman",
-     "bluecarrot16",
-     "Thane Brimhall (pennomi)",
-     "laetissima",
-     "Matthew Krohn (makrohn)",
-     "JaidynReiman"
-    ],
-    "licenses": [
-     "GPL 3.0",
-     "CC-BY-SA 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-base-character-expressions",
-     "http://opengameart.org/content/lpc-clothing-updates"
-    ]
-   }
-  ]
- },
- "head_fins_fin": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "head/fins",
-    "notes": "adapted to v3 base by bluecarrot16",
-    "authors": [
-     "bluecarrot16",
-     "Nila122"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "GPL 3.0",
-     "CC-BY-SA 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-lizard-headgear",
-     "http://opengameart.org/content/lpc-clothing-updates"
-    ]
-   }
-  ]
- },
- "heads_human_child": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "head/heads/human/child",
-    "notes": "",
-    "authors": [
-     "Stephen Challener (Redshrike)",
-     "kheftel",
-     "bluecarrot16"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/",
-     "https://opengameart.org/content/lpc-child-standing-template",
-     "https://opengameart.org/content/lpc-character-bases"
-    ]
-   }
-  ]
- },
- "heads_human_male_plump": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "head/heads/human/male_plump",
-    "notes": "original head by Redshrike, plump version by ??",
-    "authors": [
-     "Stephen Challener (Redshrike)",
-     "??"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
-     "https://opengameart.org/content/lpc-folk"
-    ]
-   }
-  ]
- },
- "heads_human_male_small": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "head/heads/human/male_small",
-    "notes": "original head by Redshrike, reduced size head by ElizaWy",
-    "authors": [
-     "ElizaWy",
-     "Stephen Challener (Redshrike)"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY"
-    ],
-    "urls": []
-   }
-  ]
- },
- "heads_wolf_male": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "head/heads/wolf/male",
-    "notes": "original wolf animation by Redshrike, commissioned by William.Thompsonj; wolfman sprite by BenCreating, commissioned by castelonia; tweaks and headless version by bluecarrot16",
-    "authors": [
-     "bluecarrot16",
-     "Sander Frenken (castelonia)",
-     "Benjamin K. Smith (BenCreating)",
-     "William.Thompsonj",
-     "Stephen Challener (Redshrike)"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
-     "https://opengameart.org/content/lpc-wolf-animation",
-     "https://opengameart.org/content/lpc-wolfman",
-     "https://opengameart.org/content/lpc-character-bases"
-    ]
-   }
-  ]
- },
- "legs_childpants": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "legs/pants/child",
-    "notes": "",
-    "authors": [
-     "Nila122"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-clothes-for-children"
-    ]
-   }
-  ]
- },
  "legs_skirt_straight": {
   "used_by": [
    "bosses"
@@ -1957,32 +1448,6 @@
    }
   ]
  },
- "legs_skirts_plain": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "legs/skirts/plain",
-    "notes": "original by wulax, edited for female base by pvigier, edited for v3 base by bluecarrot16, idle & sit by Ahmad3366, color reduced & female sit/emote by JaidynReiman",
-    "authors": [
-     "bluecarrot16",
-     "Pierre Vigier (pvigier)",
-     "Johannes Sjölund (wulax)",
-     "Ahmad3366",
-     "JaidynReiman"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites"
-    ]
-   }
-  ]
- },
  "neck_necklace_beaded_small": {
   "used_by": [
    "bosses"
@@ -2000,55 +1465,6 @@
     ],
     "urls": [
      "https://opengameart.org/content/lpc-jewelry"
-    ]
-   }
-  ]
- },
- "neck_scarf": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "neck/scarf",
-    "notes": "Original by Nila122, climb/sit/emote/jump/run animations by JaidynReiman",
-    "authors": [
-     "Nila122",
-     "JaidynReiman",
-     "Johannes Sjölund (wulax)",
-     "Stephen Challener (Redshrike)"
-    ],
-    "licenses": [
-     "OGA-SA 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 2.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/more-lpc-clothes-and-hair"
-    ]
-   }
-  ]
- },
- "torso_aprons_apron": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "torso/aprons/apron",
-    "notes": "",
-    "authors": [
-     "Nila122"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 2.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-aprons"
     ]
    }
   ]
@@ -2078,53 +1494,6 @@
    }
   ]
  },
- "torso_clothes_blouse_longsleeve": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "torso/clothes/blouse_longsleeve",
-    "notes": "original princess.xcf by Sharm, edited to blouse by ElizaWy; blouse + longsleeve adapted to v3 bases by bluecarrot16",
-    "authors": [
-     "bluecarrot16",
-     "ElizaWy",
-     "Lanea Zimmerman (Sharm)"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
-     "https://opengameart.org/content/lpc-7-womens-shirts"
-    ]
-   }
-  ]
- },
- "torso_clothes_child_shirt": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "torso/clothes/shirt/child",
-    "notes": "",
-    "authors": [
-     "Nila122"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-clothes-for-children"
-    ]
-   }
-  ]
- },
  "torso_clothes_corset": {
   "used_by": [
    "bosses"
@@ -2145,116 +1514,6 @@
     "urls": [
      "https://opengameart.org/content/lpc-clothes-and-hair",
      "https://opengameart.org/content/lpc-7-womens-shirts"
-    ]
-   }
-  ]
- },
- "torso_clothes_longsleeve2": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "torso/clothes/longsleeve/longsleeve2",
-    "notes": "original by ElizaWy; spellcast/thrust/shoot/hurt/male adapted from original by JaidynReiman",
-    "authors": [
-     "ElizaWy",
-     "JaidynReiman",
-     "Stephen Challener (Redshrike)",
-     "Johannes Sjölund (wulax)"
-    ],
-    "licenses": [
-     "OGA-BY 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-revised-character-basics",
-     "https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing",
-     "https://opengameart.org/content/lpc-expanded-sit-run-jump-more",
-     "https://opengameart.org/content/lpc-expanded-simple-shirts"
-    ]
-   }
-  ]
- },
- "torso_clothes_vest": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "torso/clothes/vest",
-    "notes": "",
-    "authors": [
-     "bluecarrot16",
-     "Thane Brimhall (pennomi)",
-     "laetissima",
-     "Stephen Challener (Redshrike)",
-     "Johannes Sjölund (wulax)"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-2-characters",
-     "https://opengameart.org/content/lpc-gentleman",
-     "https://opengameart.org/content/lpc-pirates"
-    ]
-   },
-   {
-    "file": "torso/clothes/vest/male/gray_striped.png",
-    "notes": "",
-    "authors": [
-     "Michael Whitlock (bigbeargames)",
-     "bluecarrot16",
-     "Thane Brimhall (pennomi)",
-     "laetissima"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-2-characters"
-    ]
-   },
-   {
-    "file": "torso/clothes/vest/male/gray.png",
-    "notes": "",
-    "authors": [
-     "Michael Whitlock (bigbeargames)",
-     "bluecarrot16",
-     "Thane Brimhall (pennomi)",
-     "laetissima"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-2-characters"
-    ]
-   }
-  ]
- },
- "weapon_polearm_spear": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "weapon/polearm/spear",
-    "notes": "original by wulax, walk animations redone by pvigier, split into layers and tweaked for v3 character bases by bluecarrot16",
-    "authors": [
-     "Pierre Vigier (pvigier)",
-     "Johannes Sjölund (wulax)",
-     "Inboxninja"
-    ],
-    "licenses": [
-     "CC-BY-SA 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
-     "https://opengameart.org/content/lpc-spear-and-shovel-reworked"
     ]
    }
   ]
