@@ -184,13 +184,6 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/female-mage-clothing-set>
   <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
 
-## hat_helmet_armet (used by bosses)
-
-- `hat/helmet/armet`: bluecarrot16, Johannes Sjölund (wulax), JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  previously called helmet/armor, original version by Johannes Sjölund (wulax), adjustments by bluecarrot16, color reduction by JaidynReiman
-  <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
-  <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
-
 ## hat_helmet_barbarian (used by bosses)
 
 - `hat/helmet/barbarian`: bluecarrot16, JaidynReiman, Napsio (Vitruvian Studio). Licences: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0.
@@ -416,12 +409,12 @@ listed, any one of them may be chosen).
   Original by Nila122, climb/sit/emote/jump/run animations by JaidynReiman
   <https://opengameart.org/content/more-lpc-clothes-and-hair>
 
-## shield_heater_revised_trim (used by hollow-knight, bosses)
+## shield_heater_revised_trim (used by hollow-knight)
 
 - `shield/heater/revised/trim`: bluecarrot16, Sander Frenken (castelonia), ElizaWy, JaidynReiman. Licences: OGA-BY 3.0.
   <https://opengameart.org/content/lpc-shields>
 
-## shield_heater_revised_wood (used by hollow-knight, bosses)
+## shield_heater_revised_wood (used by hollow-knight)
 
 - `shield/heater/revised/wood`: bluecarrot16, Sander Frenken (castelonia), ElizaWy, JaidynReiman. Licences: OGA-BY 3.0.
   <https://opengameart.org/content/lpc-shields>
@@ -583,7 +576,7 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-weapons-two-bows-a-spear-and-a-trident>
   <https://opengameart.org/content/lpc-extended-weapon-animations>
 
-## weapon_sword_arming (used by hollow-knight, bosses)
+## weapon_sword_arming (used by hollow-knight)
 
 - `weapon/sword/arming`: ElizaWy; walk and down by JaidynReiman. Licences: OGA-BY 3.0.
   <https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword>

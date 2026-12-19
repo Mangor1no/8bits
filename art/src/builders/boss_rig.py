@@ -981,3 +981,130 @@ def herald(r, anim, t, i, n):
 
 
 boss('herald', herald, [('idle', 8, 150), ('attack', 8, 95), ('summon', 8, 110)], 2.0, canvas=(144, 144, 72, 136))
+
+
+# ===========================================================================
+# the Shade Sentinel: a suit of hollow armour, rusted and green with age, shadow leaking from every joint, an empty
+# helm with ember eyes, a crack down its breastplate with Aldric's journal caught inside; a notched greatsword and a
+# tower shield with a faded sun. Beaten, it falls in a heap, the journal on top.
+# ===========================================================================
+RUST = P(0.06, 0.16, 0.54)
+RUST_D = P(0.05, 0.2, 0.38)
+PATINA = P(0.42, 0.3, 0.55)
+STEEL4 = P(0.6, 0.1, 0.72)
+LEATHERJ = P(0.07, 0.55, 0.5)
+SHADE4 = P(0.76, 0.4, 0.3)
+SUNF = P(0.12, 0.45, 0.7)
+
+
+def _patina(r, seed):
+    def deco(c, x, y, w, ry):
+        from lib.draw2d import _h
+        for q, b in c.items():                                       # a few patches of verdigris, never speckle
+            if b == 2 and _h(q[0] // 3, q[1] // 3, seed) > 0.9 and (q[0] + q[1]) % 3:
+                r.pic.paint([q], PATINA, 2)
+    return deco
+
+
+SENT = dict(body=RUST, dark=RUST_D, skin=RUST_D, hipw=2.8, leg=5.0, lr=2.0, stride=1.6, belly=(4.6, 3.0),
+            chest=(6.0, 5.4, 4.8, 8.6), sw=6.4, shz=11.6, arm=8.0, ar=2.0, hand=1.8, headz=15.4, headfwd=0.6)
+
+
+def sentinel(r, anim, t, i, n):
+    if anim == 'cleansed':
+        _sentinel_heap(r)
+        return
+    p = walk_pose('walk' if anim == 'walk' else 'idle', t, i, n, swing=0.4)
+    if anim == 'walk':
+        p['bob'] = abs(math.cos(2 * math.pi * t)) * 0.4 - 0.3       # heavy steps
+    swing = [0, 0.4, 0.9, 1.0, -0.5, -1.0, -0.8, -0.3][i] if anim == 'cleave' else 0.0
+    bash = [0, 0.5, 1.0, 0.2, -0.6, -0.6, -0.3, 0][i] if anim == 'bash' else 0.0
+    up = max(0.0, swing)
+    p['arms'] = {1: (1.2 + (6.0 if swing < 0 else 0) - up * 1.5, up * 15 + (swing * 2 if swing < 0 else 0), 0.4),
+                 -1: (2.8 + max(0.0, -bash) * 3.0, 3.6 + max(0.0, bash) * 4.0, -1.0)}
+    p['lean'] = (1.8 if swing < 0 else -up * 0.6) + max(0.0, -bash) * 1.6
+    p['crouch'] = 0.8 if swing < -0.6 or bash < 0 else 0.0
+    S = dict(SENT, chest_deco=_patina(r, 3))
+    o = biped(r, S, p)
+    ch = o['chest']
+    # faulds: a skirt of plates over its hips
+    for k in range(5):
+        a = (k - 2) * 0.55
+        r.poly([(math.sin(a) * 4.4 - 1.2, math.cos(a) * 3.0, o['hz'] + 2.4), (math.sin(a) * 4.4 + 1.2, math.cos(a) * 3.0, o['hz'] + 2.4),
+                (math.sin(a) * 4.8 + 1.0, math.cos(a) * 3.4, o['hz'] - 1.4), (math.sin(a) * 4.8 - 1.0, math.cos(a) * 3.4, o['hz'] - 1.4)],
+               RUST if r.faces((0, 0), (math.sin(a), math.cos(a))) else RUST_D, bias=0.3 if r.faces((0, 0), (math.sin(a), math.cos(a))) else -0.6)
+    # the crack down its breastplate: shadow inside, the journal caught in it
+    r.poly([(ch[0] - 0.6, ch[1] + 4.6, ch[2] + 4.0), (ch[0] + 1.0, ch[1] + 4.7, ch[2] + 3.0), (ch[0] + 1.6, ch[1] + 4.6, ch[2] - 2.4),
+            (ch[0] - 0.4, ch[1] + 4.7, ch[2] - 3.2), (ch[0] - 1.4, ch[1] + 4.6, ch[2] + 0.4)], SHADE4, bias=0.5)
+    r.poly([(ch[0] - 0.6, ch[1] + 5.0, ch[2] + 1.0), (ch[0] + 1.2, ch[1] + 5.0, ch[2] + 1.0), (ch[0] + 1.2, ch[1] + 5.0, ch[2] - 1.6),
+            (ch[0] - 0.6, ch[1] + 5.0, ch[2] - 1.6)], LEATHERJ, bias=0.6)
+    r.px((ch[0] + 0.3, ch[1] + 5.1, ch[2] - 0.2), (236, 200, 120), ch, bias=0.65)              # its clasp
+    # pauldrons, layered
+    for s in (-1, 1):
+        sh = o['sh%d' % s]
+        nb = 0.25 if r.near(s) else -0.4
+        r.ball((sh[0] + s * 0.4, sh[1], sh[2] + 1.0), 3.0, 2.2, RUST if r.near(s) else RUST_D, bias=nb, deco=_patina(r, 5 + s))
+        r.ball((sh[0] + s * 0.8, sh[1], sh[2] - 0.6), 2.6, 1.4, RUST_D, bias=nb - 0.02)
+    # the helm: a tall bucket helm, a T-slit, nothing inside but dark and two embers
+    hx, hy, hz = o['head']
+    r.limb([(hx, hy, hz - 1.6), (hx, hy, hz + 2.6)], 2.6, 2.4, RUST, bias=0.2, deco=lambda c, pts: _patina(r, 9)(c, 0, 0, 0, 0))
+    r.ball((hx, hy, hz + 2.8), 2.4, 1.0, RUST_D, bias=0.21)
+    for k in range(-2, 3):                                           # the eye slit
+        r.px((hx + k * 0.6, hy + 2.4, hz + 0.8), (20, 12, 28), (hx, hy, hz), bias=0.6)
+    for k in range(0, 3):
+        r.px((hx, hy + 2.4, hz + 0.4 - k * 0.7), (20, 12, 28), (hx, hy, hz), bias=0.6)
+    for s in (-1, 1):
+        r.px((hx + s * 0.9, hy + 2.5, hz + 0.8), EMBER[1], (hx, hy, hz), bias=0.7)
+    # shadow leaking from its joints
+    for k, (jx, jy, jz) in enumerate(((0, 0.4, hz - 1.6), (-SENT['sw'], 0.4, o['sh-1'][2] - 3), (SENT['sw'], 0.4, o['sh1'][2] - 3), (0, 0.6, o['hz'] + 1.2))):
+        q = (t + k * 0.27) % 1
+        r.ball((jx + math.sin(k + t * 6) * 0.6, jy, jz + q * 3.6), 1.1 * (1 - q * 0.5), 0.9 * (1 - q * 0.5), SHADE4, bias=-0.2 if k else 0.15)
+    # the tower shield in its left hand, a faded sun on its face
+    hl = o['hand-1']
+    sx, sy, sz = hl[0] - 0.6, hl[1] + 1.6, hl[2] + 1.0
+    shield = [(sx - 0.2, sy - 2.8, sz + 5.4), (sx + 0.2, sy + 2.8, sz + 5.4), (sx + 0.2, sy + 2.8, sz - 5.0), (sx, sy, sz - 6.4), (sx - 0.2, sy - 2.8, sz - 5.0)]
+    if r.ca > 0.3:                                                  # from in front it is held across the body
+        shield = [(sx - 0.6 + 2.6 * (k in (1, 2)) - 2.6 * (k in (0, 4)), sy + 1.0, z_) for k, (_, _, z_) in enumerate(shield)]
+        shield[3] = (sx, sy + 1.0, sz - 6.4)
+    sb = 0.8 if r.near(-1) or r.ca > 0.3 else -0.7
+    r.poly(shield, RUST, bias=sb, deco=lambda c, pts: _patina(r, 13)(c, 0, 0, 0, 0))
+    mid = (sum(q[0] for q in shield) / 5, sum(q[1] for q in shield) / 5 + 0.2, sz + 0.6)
+    r.ball(mid, 1.4, 1.4, SUNF, side=0.5, bias=sb + 0.05)
+    # the notched greatsword in its right hand
+    hr = o['hand1']
+    if swing > 0:
+        tip = (hr[0] - 0.6, hr[1] - 1.0 - up * 2.0, hr[2] + 12.0)
+    elif swing < 0:
+        tip = (hr[0] - 3.0, hr[1] + 10.0, max(0.6, hr[2] - 5.0))
+    else:
+        tip = (hr[0] + 0.6, hr[1] + 3.0, 0.8)
+    wb = (2.6 if swing < 0 or up > 0.5 else 0.4) if r.near(1) or swing else -0.6
+    r.limb([hr, tip], 1.5, 0.9, STEEL4, bias=wb, deco=lambda c, pts: [r.pic.paint([q], STEEL4, 1) for q in c
+                                                                     for k in (3,) if c[q] == 2 and (q[0] + q[1]) % 2 == 0 and abs(q[0] - pts[0][0]) % 7 == k])
+    for f in (0.35, 0.6):                                           # notches in its edge
+        q = (hr[0] + (tip[0] - hr[0]) * f, hr[1] + (tip[1] - hr[1]) * f, hr[2] + (tip[2] - hr[2]) * f)
+        r.px((q[0] + 1.2, q[1], q[2]), (60, 50, 60), bias=wb + 0.05)
+    r.limb([(hr[0] - 1.6, hr[1], hr[2]), (hr[0] + 1.6, hr[1], hr[2])], 0.45, 0.45, RUST_D, bias=wb + 0.02)   # the crossguard
+    if anim == 'cleave' and i in (4, 5):                            # the shadow trail of the cut
+        for k in range(8):
+            a = k / 7
+            r.px((hr[0] - 1 - a * 3, hr[1] + 6 + a * 4, hr[2] + 8 - a * 10), (150, 110, 220) if k % 2 else (90, 70, 150), bias=4)
+    if anim == 'bash' and i >= 4:                                   # the quake: a ring of dust off the shield's rim
+        rad = 4 + (i - 4) * 4
+        for j in range(16):
+            a = j / 16 * 2 * math.pi
+            r.px((math.cos(a) * rad, 6 + math.sin(a) * rad * 0.8, 0.4), (170, 150, 130), bias=4)
+
+
+def _sentinel_heap(r):
+    """Cleansed: rusty empty armour in a heap, the journal lying on the breastplate."""
+    r.ball((0, 0, 2.2), 5.4, 2.4, RUST, side=4.4, deco=_patina(r, 21))                     # the breastplate on its back
+    r.ball((-4.6, 2.6, 1.6), 2.0, 1.6, RUST_D, bias=0.2)                                   # a pauldron
+    r.ball((4.2, -2.0, 1.4), 2.2, 1.4, RUST_D, bias=-0.2)
+    r.limb([(5.0, 3.0, 2.0), (6.6, 4.4, 2.0)], 2.2, 2.0, RUST, bias=0.3)                     # the helm, rolled away
+    r.limb([(-7.0, -3.0, 0.6), (5.0, -6.0, 0.6)], 0.7, 0.5, STEEL4, bias=-0.5)               # the sword in the dirt
+    r.poly([(-1.2, 0.2, 4.7), (1.4, 0.2, 4.7), (1.4, 2.4, 4.6), (-1.2, 2.4, 4.6)], LEATHERJ, bias=0.6)
+    r.px((0.1, 1.3, 4.8), (236, 200, 120), bias=0.7)
+
+
+boss('sentinel', sentinel, [('idle', 6, 300), ('walk', 8, 110), ('cleave', 8, 85), ('bash', 8, 90), ('cleansed', 1, 1000)], 2.0)

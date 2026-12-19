@@ -11,9 +11,9 @@ References were image searches, used only to look at shape and proportion. Nothi
 | Group | Builder | Method |
 |---|---|---|
 | 18 beast mobs | `art/src/builders/mob_drawn.py` | Parts placed in 3D (x across, y forward, z up), turned to each view, projected for the game's three-quarter camera and drawn back to front at the hero's pixel size: flat tones, a lit top and shaded underside, the dark plum line on the silhouette only. Hurt flash and death smoke come from `shadow_common`. |
-| 9 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
+| 10 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
 | 5 bosses | `art/src/builders/boss_handdrawn.py` | Drawn at half size with their own three-quarter views, then enlarged by EPX (scorpion, drake, Bog Wyrm, caravan, colossus). |
-| 11 people bosses, 9 people mobs | `boss_people.py`, `lpc_assets.py` | LPC layers in the cast's own style, eight directions from `_eight`. |
+| 10 people bosses, 9 people mobs | `boss_people.py`, `lpc_assets.py` | LPC layers in the cast's own style, eight directions from `_eight`. |
 
 ## Mobs
 
@@ -52,6 +52,7 @@ All the flyers have fly, attack, hurt and death; all the ground mobs have idle, 
 | Echo of the Last Night (Ch 16) | Wraith / banshee sprites | A hooded wraith drifting above the floor, bone-white hands, a cracked bronze bell | idle, attack (tolls the bell: soul rings) |
 | Thornwall Sentinel (Ch 19) | Earth golem sprites; tortoise | An old tortoise whose shell has grown into a hedge, stump legs, a hooked beak, moss on its brow | idle, attack (neck shoots out, beak snaps), slam (rears and stomps: a ring of thorns) |
 | The Codex Guardian (Ch 20) | Grimoire and book-mimic sprites | A chained grimoire: a crimson throat, torn-page teeth, an eye in its throat, a bookmark-ribbon tongue | idle, attack (bites, the tongue lashes, pages fly out) |
+| Shade Sentinel (Ch 3) | Hollow-armour knights; the story's "a suit of hollow armour full of shadow, a leather journal visible through the chest plate" | Rusted iron armour green with verdigris, shadow leaking from its joints, an empty bucket helm with ember eyes in a T-slit, a crack down its breastplate with Aldric's journal inside, a notched greatsword, a tower shield with a faded sun. Unlike the Black Knight's dark plate | idle, walk (heavy steps), cleave (overhead, a shadow trail), bash (shield to the ground: Quake), cleansed (an empty heap, the journal on top) |
 | The Night Herald (Ch 24) | Wraith and herald references; the story's "tall robed shadow with a horn, floating above the black army" | Tall, masked, a double-peaked hood, a crimson tabard with a broken sun, an ivory war horn banded in gold, a black banner on a staff, floating over smoke | idle, attack (horn to the mask: rings of doom), summon (raises the banner, shadows well up) |
 
 ## Bosses drawn earlier (half size, then enlarged)
@@ -75,7 +76,7 @@ makes them the same person (`villains-and-bosses.md` §2):
 
 The rest are each their own figure:
 
-- **Bosses:** the Shade Sentinel (hollow armour, grey cloak), Shadowed Pip, the Mirror Knight (Lio in Aldric's armour), the Ice Warden, the Shadows of Despair (backs turned; their attack raises their hands and murmurs) and the Siren of Grey Water (her own rock and pool).
+- **Bosses:** Shadowed Pip, the Mirror Knight (Lio in Aldric's armour), the Ice Warden, the Shadows of Despair (backs turned; their attack raises their hands and murmurs) and the Siren of Grey Water (her own rock and pool).
 
 References checked: hollow-armour knights (a dark plate helm with a lit visor slit), hooded shades (a void face with two eyes), winged imps, sirens on rocks in surf, yurei ghost girls, frost knights, ghost miners and orc guards. Then the rest, one per figure: golden paladins (the Mirror Knight: Lio's bare head in gold plate), shadow doubles of the player (Lio's Doubt, Shadow Lio), drowned fishermen with tridents (the net wraith), spear squads (the Vanguards), hooded spellcasters (the page wraith), a frightened child wrapped in darkness (Pip) and crowds of shadows (Despair). They match, apart from the ghost miners' lamps, which the mine shade now has.
 
@@ -94,6 +95,7 @@ The bosses drawn here name theirs:
 - Echo: `attack`, its toll
 - Codex: `attack`, its bite
 - Thornmother: `lash`, `slam`, `weep`, `cleansed`
+- Shade Sentinel: `cleave`; `bash` for Quake; `cleansed`
 - Night Herald: `attack` for Horn Blast, Dirge and Doom Notes; `summon` for The Army
 - Shadows of Despair: `attack` for Whispers and Everyone Leaves
 - **Mobs:** the hollow knight, the long-night shade (pointed hood), the ink shade, the snow shade (ice-plated), the mine shade (a miner's helmet, its lamp still lit, as ghost miners are drawn), the slag imp (winged), the net wraith, the silent ghost and the page wraith.

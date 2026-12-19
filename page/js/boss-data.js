@@ -51,7 +51,7 @@ const BOSS_FIGHT = {
         tell: 'it raises its shield; a red line (0.9 s)', hits: 'it rushes the line: 50, then stamps a Quake', beat: 'stand in front of a column: it crashes in and is DAZED' },
       { id: 'blade', name: 'Shade Blade', shape: 'missiles', boomerang: true, n: 1, speed: 150, r: 5, range: T(8), look: 'shadow', tele: [800, 620], dmg: 40, far: T(4.5), every: [5200, 4000], anim: 'cleave',
         tell: 'when you keep away: a thin red line', hits: 'it throws its blade: 40 out, 40 back', beat: 'sidestep it, and again as it comes back' },
-      { id: 'quake', name: 'Quake', shape: 'wave', double: 500, push: 30, r: 120, ms: 1000, w: 7, tele: 600, dmg: 30, look: 'rock', auto: false,
+      { id: 'quake', name: 'Quake', shape: 'wave', anim: 'bash', hitFrame: 4, double: 500, push: 30, r: 120, ms: 1000, w: 7, tele: 600, dmg: 30, look: 'rock', auto: false,
         tell: 'after a Shield Rush it stamps (0.6 s)', hits: 'two shockwaves roll out: 30 each, and blow you back', beat: 'Step through each wave as it reaches you' },
     ],
     cleansed: { anim: 'cleansed', under: 'armour', who: "nothing: rusty empty armour, and in its chest plate Aldric's journal" } },

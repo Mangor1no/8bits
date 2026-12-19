@@ -27,7 +27,6 @@ OPP = {d: DIR8[(i + 4) % 8] for i, d in enumerate(DIR8)}
 
 # ---- ramps
 VOID = ramp('#050409', '#0B0814', '#141020', '#1E1830', '#2A2142', '#382C56')        # the shadow inside armour
-SENTINEL = ramp('#0A0A10', '#16161F', '#252632', '#383A4A', '#4E5266', '#6E7488')    # old dark steel
 KEEPER = ramp('#14121C', '#24202E', '#383246', '#4E4660', '#685E7E', '#8A7EA0', '#ACA2C2')        # cracked black plate
 KEEPER_FROST = ramp('#0C0A10', '#1A1622', '#2E2838', '#5A6E84', '#9CC0D4', '#C9E4F0')  # frost on gauntlets and boots
 CLOAK = ramp('#0C0A12', '#16121E', '#221C2E', '#30283E', '#403652')
@@ -36,7 +35,6 @@ BLACK_ICE = ramp('#04060C', '#0A1220', '#142236', '#22384E', '#3A5A74', '#7AA8C8
 SIREN = ramp('#08101A', '#122030', '#1E3246', '#2E4A62', '#46688A', '#6A90B0')
 DESPAIR = ramp('#1A1626', '#2C263E', '#403858', '#584E74', '#726894', '#9488B4')
 SHADE = cp.SHADE
-JOURNAL = [(0x4A, 0x2A, 0x12), (0x94, 0x60, 0x2C)]
 EMBER = cp.EMBER
 VIOLET_FLAME = (0x9A, 0x6A, 0xE0)
 
@@ -229,27 +227,7 @@ def _seqs(attack=None, n_idle=(0, 0, 1, 1), walk=True):
     return a
 
 
-def sentinel():
-    def paint(anim, d, i, im):
-        if d in ('down', 'down-left', 'down-right') and anim != 'cleansed':     # the journal through the chest plate
-            px = im.load()
-            x0 = 94 + {'down': 0, 'down-left': -2, 'down-right': 2}[d]
-            y0 = 92 + (1 if anim == 'walk' and i % 4 in (1, 2) else 0)
-            for x in range(x0, x0 + 4):
-                for y in range(y0, y0 + 3):
-                    if px[x, y][3]:
-                        px[x, y] = (*JOURNAL[1 if y == y0 else 0], 255)
-    spec = dict(body='muscular', shade=SENTINEL, parts={'body': VOID}, paint=paint,
-                items=['body', 'legs_armour', 'feet_armour', 'torso_armour_plate', 'arms_armour', 'shoulders_pauldrons',
-                       'hat_helmet_armet', 'weapon_sword_arming', 'shield_heater_revised_wood', 'shield_heater_revised_trim'])
-    fr, feet = figure(spec, _seqs({'cleave': ('slash', None)}))
-    for k in fr:
-        fr[k] = {d: [aura(f, VOID[1], 1, j) for j, f in enumerate(fs)] for d, fs in fr[k].items()}
-    fr['cleansed'] = {d: [prop(armour_heap(FACING[d]), FACING[d], 2.2, (192, 192), (96, feet - 1))] for d in DIR8}
-    return fr, (192, 192, 96, feet)
-
-
-PEOPLE['sentinel'] = (sentinel, [('idle', 4, 400), ('walk', 8, 110), ('cleave', 6, 90), ('cleansed', 1, 1000)])
+# the Shade Sentinel is drawn in boss_rig.py (redrawn 2026-12-19: rusted hollow armour, the journal in its cracked chest)
 
 
 def mirror_knight():

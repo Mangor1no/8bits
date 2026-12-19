@@ -210,8 +210,7 @@
  },
  "weapon_sword_arming": {
   "used_by": [
-   "hollow-knight",
-   "bosses"
+   "hollow-knight"
   ],
   "credits": [
    {
@@ -232,8 +231,7 @@
  },
  "shield_heater_revised_wood": {
   "used_by": [
-   "hollow-knight",
-   "bosses"
+   "hollow-knight"
   ],
   "credits": [
    {
@@ -256,8 +254,7 @@
  },
  "shield_heater_revised_trim": {
   "used_by": [
-   "hollow-knight",
-   "bosses"
+   "hollow-knight"
   ],
   "credits": [
    {
@@ -1689,31 +1686,6 @@
     ],
     "urls": [
      "https://opengameart.org/content/female-mage-clothing-set",
-     "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
-    ]
-   }
-  ]
- },
- "hat_helmet_armet": {
-  "used_by": [
-   "bosses"
-  ],
-  "credits": [
-   {
-    "file": "hat/helmet/armet",
-    "notes": "previously called helmet/armor, original version by Johannes Sjölund (wulax), adjustments by bluecarrot16, color reduction by JaidynReiman",
-    "authors": [
-     "bluecarrot16",
-     "Johannes Sjölund (wulax)",
-     "JaidynReiman"
-    ],
-    "licenses": [
-     "OGA-BY 3.0",
-     "CC-BY-SA 3.0",
-     "GPL 3.0"
-    ],
-    "urls": [
-     "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
      "https://opengameart.org/content/lpc-expanded-hats-facial-helmets"
     ]
    }

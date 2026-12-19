@@ -53,12 +53,12 @@
   "name": "Shade Sentinel",
   "chapter": 3,
   "sheet": "enemies/sentinel.png",
-  "cell": 100,
+  "cell": 88,
   "anchor": [
-   50,
-   84
+   44,
+   79
   ],
-  "top": 33,
+  "top": 28,
   "shadowW": 14,
   "dirs": [
    "east",
@@ -73,8 +73,8 @@
   "anims": {
    "idle": [
     0,
-    4,
-    400
+    6,
+    300
    ],
    "walk": [
     8,
@@ -83,11 +83,16 @@
    ],
    "cleave": [
     16,
-    6,
+    8,
+    85
+   ],
+   "bash": [
+    24,
+    8,
     90
    ],
    "cleansed": [
-    24,
+    32,
     1,
     1000
    ],
