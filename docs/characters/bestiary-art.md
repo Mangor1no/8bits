@@ -77,7 +77,7 @@ The rest are each their own figure:
 
 - **Bosses:** the Shade Sentinel (hollow armour, grey cloak), Shadowed Pip, the Mirror Knight (Lio in Aldric's armour), the Ice Warden, the Shadows of Despair (backs turned; their attack raises their hands and murmurs) and the Siren of Grey Water (her own rock and pool).
 
-References checked: hollow-armour knights (a dark plate helm with a lit visor slit), hooded shades (a void face with two eyes), winged imps, sirens on rocks in surf, yurei ghost girls, frost knights, ghost miners and orc guards. They match, apart from the ghost miners' lamps, which the mine shade now has.
+References checked: hollow-armour knights (a dark plate helm with a lit visor slit), hooded shades (a void face with two eyes), winged imps, sirens on rocks in surf, yurei ghost girls, frost knights, ghost miners and orc guards. Then the rest, one per figure: golden paladins (the Mirror Knight: Lio's bare head in gold plate), shadow doubles of the player (Lio's Doubt, Shadow Lio), drowned fishermen with tridents (the net wraith), spear squads (the Vanguards), hooded spellcasters (the page wraith), a frightened child wrapped in darkness (Pip) and crowds of shadows (Despair). They match, apart from the ghost miners' lamps, which the mine shade now has.
 
 Their reference is the look column in `villains-and-bosses.md` §4, built from the LPC generator's layers (credited in `art/LPC-CREDITS.md`).
 
