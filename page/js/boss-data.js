@@ -87,7 +87,7 @@ const BOSS_FIGHT = {
         tell: 'she flicks the water and starts to spin it (0.7 s)', hits: 'a turning stream of spray all round the rock: 20 each', beat: 'move round with the stream, between its arms' },
       { id: 'riptide', name: 'Whirlpools', shape: 'circles', at: 'around', near: 70, linger: 3500, ldmg: 15, n: [3, 4], gap: [200, 160], r: 16, tele: 900, dmg: 35, look: 'water', every: [5000, 4000], cast: 700, wt: 3,
         tell: 'the water boils round the rock; red circles near her (0.9 s)', hits: 'whirlpools burst up: 35, and keep turning 3.5 s (15 every 0.7 s)', beat: 'leave the circles and find a dry spot to hit her from' },
-      { id: 'breaker', name: 'Breaker', shape: 'wave', inward: true, r: 160, ms: 1500, w: 7, tele: 900, dmg: 35, look: 'water', every: [8000, 6000],
+      { id: 'breaker', name: 'Breaker', shape: 'wave', anim: 'raise', hitFrame: 3, inward: true, r: 160, ms: 1500, w: 7, tele: 900, dmg: 35, look: 'water', every: [8000, 6000],
         tell: 'she raises both arms; a ring of water rises at the walls (0.9 s)', hits: 'the wave closes in on her rock: 35', beat: 'Step through it as it passes, or be right at her rock when it arrives' },
       { id: 'lanterns', name: 'Drowned Lanterns', shape: 'summon', kinds: ['drowned-lantern', 'murk-slime'], n: 2, max: 2, cast: 900, phase: 2, every: 15000, say: 'drowned lanterns rise from the water',
         tell: 'from half HP: the bay goes dark', hits: 'two drowned lanterns', beat: 'pop them, then back to her' },

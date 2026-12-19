@@ -1132,12 +1132,12 @@
   "name": "The Siren of Grey Water",
   "chapter": 8,
   "sheet": "enemies/siren.png",
-  "cell": 104,
+  "cell": 88,
   "anchor": [
-   52,
-   96
+   44,
+   75
   ],
-  "top": 19,
+  "top": 23,
   "shadowW": 25,
   "dirs": [
    "east",
@@ -1164,6 +1164,11 @@
     16,
     6,
     80
+   ],
+   "raise": [
+    24,
+    6,
+    100
    ],
    "dissolve": [
     0,

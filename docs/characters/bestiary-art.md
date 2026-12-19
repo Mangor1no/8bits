@@ -11,10 +11,9 @@ References were image searches, used only to look at shape and proportion. Nothi
 | Group | Builder | Method |
 |---|---|---|
 | 18 beast mobs | `art/src/builders/mob_drawn.py` | Parts placed in 3D (x across, y forward, z up), turned to each view, projected for the game's three-quarter camera and drawn back to front at the hero's pixel size: flat tones, a lit top and shaded underside, the dark plum line on the silhouette only. Hurt flash and death smoke come from `shadow_common`. |
-| 19 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
+| 20 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
 | 5 bosses | `art/src/builders/boss_handdrawn.py` | Drawn at half size with their own three-quarter views, then enlarged by EPX (scorpion, drake, Bog Wyrm, caravan, colossus). |
 | 9 people mobs | `art/src/builders/mob_people.py` | The rig in the cast's chibi proportions, at Lio's height. |
-| the Siren | `boss_people.py` | LPC layers, eight directions from `_eight`. |
 
 ## Mobs
 
@@ -59,6 +58,7 @@ All the flyers have fly, attack, hurt and death; all the ground mobs have idle, 
 | Shadows of Despair (Ch 18) | Shadow crowds; the story's "shadows shaped like Elise, little Mae and the townsfolk, backs turned; Elise's red scarf" | Three looming smoke silhouettes, always facing away from Lio, their hems trailing into the floor: Elise with long hair and her red scarf (the only colour), little Mae with two bunches, a townsman in a bowler hat | idle, walk (they drift), attack (they lift their hands and murmur: Whispers, Everyone Leaves) |
 | Shadowed Pip (Ch 6) | The story's "a small boy wrapped in darkness like a blanket, hiding under the well, hugging a wooden toy guard painted like Wren"; a frightened child in darkness | A lumpy blanket of shadow with a hood, its hem pooling into tendrils; only his face peeks out (wavy brown fringe, big eyes); he hugs a toy guard in Wren's blue gambeson, grey tabard and gold crest | idle, walk, attack (stamps, arms up, the blanket flares into grasping hands), hide (face hidden, shaking), cry (wails, tears) |
 | Shade Sentinel (Ch 3) | Hollow-armour knights; the story's "a suit of hollow armour full of shadow, a leather journal visible through the chest plate" | Rusted iron armour green with verdigris, shadow leaking from its joints, an empty bucket helm with ember eyes in a T-slit, a crack down its breastplate with Aldric's journal inside, a notched greatsword, a tower shield with a faded sun. Unlike the Black Knight's dark plate | idle, walk (heavy steps), cleave (overhead, a shadow trail), bash (shield to the ground: Quake), cleansed (an empty heap, the journal on top) |
+| The Siren of Grey Water (Ch 8) | Sirens on rocks in surf; the story's "a singing shadow on a black rock in the bay, a white flag of peace in her hand" | Redrawn keeping everything from your detail passes: long wavy teal hair framing her face, a sky-blue blouse under a navy corset, a teal skirt draped over the rock, a beaded necklace, emerald earrings; the slate rock with weed, in a pool with foam round it; the white flag in her left hand | idle, sing (eyes shut, a hand to her chest, notes rising: Siren Song, Undertow), attack (flicks the water: Spray), raise (both arms up, the breaker gathering at the pool's edge: Breaker) |
 | The Night Herald (Ch 24) | Wraith and herald references; the story's "tall robed shadow with a horn, floating above the black army" | Tall, masked, a double-peaked hood, a crimson tabard with a broken sun, an ivory war horn banded in gold, a black banner on a staff, floating over smoke | idle, attack (horn to the mask: rings of doom), summon (raises the banner, shadows well up) |
 | The Black Knight (Ch 12), the Hollow Keeper (Ch 21, Ch 27) | Hollow-armour knights; the story's full spec (`villains-and-bosses.md` §2) | One figure for every stage: cracked black plate cut like Aldric's old Keeper armour, a long plated coat and belt, grey-violet light through the cracks, a T-visor with dying-ember eyes, frosted gauntlets, a tattered black cloak, the black hexagonal lantern with a violet flame, the black Dawnbreaker. Ch 12: whole, hairline cracks. Ch 21: badly cracked, shadow pouring out, then (the X animations) the helm split on Aldric's grey, tired face. Ch 27: helmetless, bearded, three phases: whole, flaking, then flickering violet and gold | idle, walk, slash (overhead, then the Dawnbreaker Cut: a black arc of fire with a journal page beside it), for each stage |
 | The Hollow Vanguard (Ch 25) | The story's "six towering shadows of the leaders who refused at the Council, each holding their race's dark Beacon symbol" | Six shadow leaders standing in an arc, each its own silhouette: the wolf-headed beastkin, the stout bearded dwarf, the King of Aurel in a mantle and crown, young Ithiel with pointed ears and a bow, the merfolk queen with fins and a tiara, the orc chief in a horned helm. Each holds its race's Beacon, unlit and dark with a cold violet flame: a hearth bowl, an ember, a lantern, a star, a conch, a frost crystal | idle, attack (the six Beacons lifted together) |
@@ -73,7 +73,7 @@ All the flyers have fly, attack, hurt and death; all the ground mobs have idle, 
 | The Lost Caravan (Ch 7) | A haunted wagon, seen obliquely on the diagonals |
 | Gloom Colossus (Ch 23) | A giant with its own turned three-quarter views |
 
-## People mobs (drawn in `mob_people.py`) and the Siren
+## People mobs (drawn in `mob_people.py`)
 
 The nine people mobs are drawn on the rig in the cast's chibi proportions: a big head with a readable face on a short
 body, at Lio's height. Each is its own figure, with its own attack:
@@ -90,12 +90,11 @@ body, at Lio's height. Each is its own figure, with its own attack:
 | Silent ghost | A yurei: a white robe, long black hair down her back and over her face, floating | Hush: arms up, a pale ring |
 | Page wraith | A hooded scribe of ink, a quill-wand, pages turning round it | Written Lines |
 
-**The Siren of Grey Water** is the one boss still built from LPC layers (her look came out of your detail passes), and
-**Lio's Doubt and Shadow Lio** are drawn from the hero's own figure (`doubt.py`), because they are copies of Lio.
+No boss or mob is built from LPC layers any more (only the arena's practice orcs are). **Lio's Doubt and Shadow Lio** are drawn from the hero's own figure (`doubt.py`), because they are copies of Lio.
 
-References checked: hollow-armour knights (a dark plate helm with a lit visor slit), hooded shades (a void face with two eyes), winged imps, sirens on rocks in surf, yurei ghost girls, frost knights, ghost miners and orc guards. Then the rest, one per figure: golden paladins (the Mirror Knight: Lio's bare head in gold plate), shadow doubles of the player (Lio's Doubt, Shadow Lio), drowned fishermen with tridents (the net wraith), spear squads (the Vanguards), hooded spellcasters (the page wraith), a frightened child wrapped in darkness (Pip) and crowds of shadows (Despair). They match, apart from the ghost miners' lamps, which the mine shade now has.
+References checked: hollow-armour knights (a dark plate helm with a lit visor slit), hooded shades (a void face with two eyes), winged imps, sirens on rocks in surf, yurei ghost girls, frost knights, ghost miners and orc guards. Then the rest, one per figure: golden paladins (the Mirror Knight: Lio's bare head in gold plate), shadow doubles of the player (Lio's Doubt, Shadow Lio), drowned fishermen with tridents (the net wraith), spear squads (the Vanguards), hooded spellcasters (the page wraith), a frightened child wrapped in darkness (Pip) and crowds of shadows (Despair). Each design above was drawn after them.
 
-Their reference is the look column in `villains-and-bosses.md` §4, built from the LPC generator's layers (credited in `art/LPC-CREDITS.md`).
+Each boss's reference is also the look column in `villains-and-bosses.md` §4, and each mob's its entry in `page/js/combat-shadows.js`.
 
 ## Which animation each ability plays
 
@@ -110,6 +109,7 @@ The bosses drawn here name theirs:
 - Echo: `attack`, its toll
 - Codex: `attack`, its bite
 - Thornmother: `lash`, `slam`, `weep`, `cleansed`
+- Siren: `sing` for Siren Song and Undertow; `attack` for Spray; `raise` for Breaker
 - Ice Warden: `thrust`; `cast` for Frozen Road, Icicle Ring, Spear Hail and Freezing Gale
 - Mirror Knight: `slash`; `guard` for Mirror Shield and Reflection
 - Shadowed Pip: `attack` for Tantrum and Splash, `hide` for Shadow Hands and Nightmares, `cry` for Cry

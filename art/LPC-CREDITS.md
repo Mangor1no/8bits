@@ -13,7 +13,7 @@ listed, any one of them may be chosen).
   original by wulax, adjustments by Makrohn, climb/emote/jump/sit/run by JaidynReiman
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
 
-## body (used by orc, orc-big, bosses)
+## body (used by orc, orc-big)
 
 - `body/bodies/male`: bluecarrot16, JaidynReiman, Benjamin K. Smith (BenCreating), Evert, Eliza Wyatt (ElizaWy), TheraHedwig, MuffinElZangano, Durrani, Johannes Sjölund (wulax), Stephen Challener (Redshrike). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
   see details at https://opengameart.org/content/lpc-character-bases; 'Thick' Male Revised Run/Climb by JaidynReiman (based on ElizaWy's LPC Revised)
@@ -26,11 +26,6 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-runcycle-for-male-muscular-and-pregnant-character-bases-with-modular-heads>
   <https://opengameart.org/content/lpc-jump-expanded>
   <https://opengameart.org/content/lpc-character-bases>
-
-## facial_earrings_emerald (used by bosses)
-
-- `facial/earrings/emerald`: bluecarrot16. Licences: CC0.
-  <https://opengameart.org/content/lpc-jewelry>
 
 ## feet_boots_basic (used by orc)
 
@@ -45,25 +40,12 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-kimono-relm>
   <https://opengameart.org/content/lpc-expanded-socks-shoes>
 
-## hair_xlong_wavy (used by bosses)
-
-- `hair/xlong_wavy`: JaidynReiman, Nila122. Licences: OGA-BY 3.0.
-  Custom by JaidynReiman; inspiration for spellcast frames from Nila122's XLong
-  <https://opengameart.org/content/lpc-expanded-xlong-hair>
-
 ## hat_helmet_barbarian_nasal (used by orc-big)
 
 - `hat/helmet/barbarian_nasal`: bluecarrot16, JaidynReiman, Napsio (Vitruvian Studio). Licences: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0.
   original version by bluecarrot16, color reduction by Napsio (Vitruvian Studio)
   <https://opengameart.org/content/lpc-helmets>
   <https://opengameart.org/content/lpc-expanded-hats-facial-helmets>
-
-## heads_human_female (used by bosses)
-
-- `head/heads/human/female`: bluecarrot16, Benjamin K. Smith (BenCreating), Stephen Challener (Redshrike). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  original head by Redshrike, tweaks by BenCreating, modular version by bluecarrot16
-  <https://opengameart.org/content/>
-  <https://opengameart.org/content/lpc-character-bases>
 
 ## heads_orc_male (used by orc, orc-big)
 
@@ -82,18 +64,6 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-expanded-pants>
 
-## legs_skirt_straight (used by bosses)
-
-- `legs/skirts/straight`: bluecarrot16, ElizaWy. Licences: OGA-BY 3.0, GPL 3.0.
-  original skirt by ElizaWy, extended to all animation frames and edited for v3 bases by bluecarrot16
-  <http://opengameart.org/content/lpc-clothing-updates>
-
-## neck_necklace_beaded_small (used by bosses)
-
-- `neck/necklace/beaded_small`: bluecarrot16, JaidynReiman. Licences: CC0.
-  minor cleanup + Jump/Run/Sit/Emote by JaidynReiman
-  <https://opengameart.org/content/lpc-jewelry>
-
 ## shoulders_pauldrons (used by orc-big)
 
 - `shoulders/pauldrons`: Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman. Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
@@ -108,20 +78,6 @@ listed, any one of them may be chosen).
   <https://opengameart.org/content/lpc-medieval-fantasy-character-sprites>
   <https://opengameart.org/content/lpc-clothing-updates>
   <https://opengameart.org/content/lpc-expanded-armor>
-
-## torso_clothes_blouse (used by bosses)
-
-- `torso/clothes/blouse`: bluecarrot16, ElizaWy, Lanea Zimmerman (Sharm). Licences: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0.
-  original princess.xcf by Sharm, edited to blouse by ElizaWy; adapted to v3 bases by bluecarrot16
-  <https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles>
-  <https://opengameart.org/content/lpc-7-womens-shirts>
-
-## torso_clothes_corset (used by bosses)
-
-- `torso/clothes/corset`: ElizaWy, Nila122. Licences: OGA-SA 3.0, CC-BY-SA 3.0, GPL 3.0.
-  original by Nila122, recolored by ElizaWy
-  <https://opengameart.org/content/lpc-clothes-and-hair>
-  <https://opengameart.org/content/lpc-7-womens-shirts>
 
 ## weapon_blunt_mace (used by orc)
 

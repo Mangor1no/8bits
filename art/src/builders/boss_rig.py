@@ -1757,3 +1757,108 @@ _hk = {'': keeper('bare1'), '2': keeper('bare2'), '3': keeper('bare3')}
 boss('hollow-keeper', lambda r, a, t, i, n: _hk[a[-1] if a[-1] in '23' else ''](r, a, t, i, n),
      [('idle', 4, 400), ('walk', 8, 110), ('slash', 8, 80), ('idle2', 4, 400), ('walk2', 8, 110), ('slash2', 8, 80),
       ('idle3', 4, 300), ('walk3', 8, 100), ('slash3', 8, 75)], 3.0, canvas=(224, 224, 112, 208))
+
+
+# ===========================================================================
+# the Siren of Grey Water: a singing shadow on a black rock in the bay, the details your passes gave her kept: long
+# wavy teal hair, a sky-blue blouse under a navy corset, a teal skirt draped over the rock, a beaded necklace,
+# emerald earrings; the slate rock with weed, in a pool with foam round it; and in her hand the white flag of peace.
+# She sings (notes rising, a hand to her chest), flicks the water into a spray, and raises both arms for the breaker.
+# ===========================================================================
+SIR_SKIN = P(0.55, 0.16, 0.74)
+SIR_HAIR = P(0.47, 0.5, 0.62)
+SIR_HAIR_D = P(0.49, 0.55, 0.42)
+BLOUSE = P(0.56, 0.3, 0.86)
+CORSET = P(0.64, 0.5, 0.36)
+SKIRT = P(0.47, 0.45, 0.5)
+SLATE = P(0.62, 0.14, 0.4)
+SLATE_D = P(0.64, 0.16, 0.28)
+WEED = P(0.3, 0.45, 0.45)
+WATERP = P(0.55, 0.35, 0.5)
+FOAM = (226, 240, 244)
+EMERALD = (90, 220, 150)
+NOTE = (200, 230, 255)
+
+
+def siren(r, anim, t, i, n):
+    sing = [0.3, 0.7, 1.0, 1.0, 1.0, 0.7, 0.3][i] if anim == 'sing' else 0.0
+    flick = [0, 0.5, 1.0, 1.0, 0.5, 0][i] if anim == 'attack' else 0.0
+    raise_ = [0, 0.4, 0.8, 1.0, 1.0, 0.5][i] if anim == 'raise' else 0.0
+    sway = math.sin(2 * math.pi * t) * 0.5
+    # the pool, foam round the rock
+    ring = [(math.cos(a) * 10.0, math.sin(a) * 8.0, 0.05) for a in (j / 20 * 2 * math.pi for j in range(20))]
+    r.poly(ring, WATERP, bias=-8, deco=lambda c, pts: [r.pic.paint([q], WATERP, 1) for q in c if (q[0] * 2 + q[1] * 5 + i) % 13 == 0])
+    for j in range(24):                                             # foam where the water meets the rock
+        a = j / 24 * 2 * math.pi
+        r.px((math.cos(a) * 6.6, math.sin(a) * 5.0, 0.3), FOAM if (j + i) % 3 else (180, 210, 220), bias=-0.4 if math.sin(a) < 0 else 0.6)
+    # the rock: slate, two blocks, weed hanging off it
+    boxy_ = lambda x, y, w, ry: set(D.ell(x, y, w, ry, p=2.8))       # noqa: E731
+    r.ball((0.6, -0.6, 3.4), 6.0, 4.0, SLATE, side=5.2, shape=boxy_, bias=-0.5)
+    r.ball((-1.6, 1.2, 2.2), 4.2, 2.6, SLATE_D, side=3.8, shape=boxy_, bias=-0.2)
+    for k in range(5):
+        a = k / 5 * 2 * math.pi + 0.4
+        x, y = math.cos(a) * 5.0, math.sin(a) * 4.0
+        r.limb([(x, y, 5.6), (x * 1.06 + sway * 0.4, y * 1.06, 2.4), (x * 1.1, y * 1.1, 0.6)], 0.6, 0.4, WEED,
+               bias=0.0 if r.faces((0, 0), (x, y)) else -1.0)
+    # her skirt draped over the rock's front, the blouse and corset, sitting
+    hz = 7.4
+    r.poly([(-2.8, 0.6, hz + 0.6), (2.8, 0.6, hz + 0.6), (3.4, 3.8, hz - 4.2), (0.4, 4.2, hz - 5.0), (-3.0, 3.8, hz - 4.4)], SKIRT, bias=0.3,
+           deco=lambda c, pts: [r.pic.paint([q], SKIRT, 3) for q in c if q[0] % 3 == 0 and c[q] == 2])
+    r.ball((0, 0.4, hz + 0.6), 3.0, 1.6, SKIRT, side=2.6, bias=0.2)
+    chest = (0, 0.4, hz + 4.4)
+    r.ball(chest, 2.2, 2.6, BLOUSE, side=1.8, bias=0.25)
+    r.ball((0, 0.6, hz + 2.8), 2.0, 1.4, CORSET, side=1.7, bias=0.3)
+    # her hair, long and wavy down her back
+    lift = sing * 1.0
+    hc = (sway * 0.3, 0.6 - lift * 0.4, hz + 8.8 + lift * 0.4)
+    for k in range(4):
+        x = (k - 1.5) * 1.1
+        r.limb([(hc[0] + x * 0.6, hc[1] - 1.0, hc[2] + 0.8), (x * 1.1 + sway, -1.8, hz + 5.0), (x * 1.3 + sway * 1.4, -2.4, hz + 0.6)],
+               1.0, 0.8, SIR_HAIR if k % 2 else SIR_HAIR_D, bias=-0.6)
+    # arms: a hand to her chest as she sings, one flicking the water, both raised for the breaker; the white flag in her left
+    for s in (-1, 1):
+        sh = (s * 2.0, 0.4, hz + 6.0)
+        if raise_:
+            hand = (s * 3.0, 1.0, hz + 5.0 + raise_ * 5.0)
+        elif s == 1 and flick:
+            hand = (3.6 + flick * 1.6, 2.4 + flick * 2.0, hz + 2.2 - flick * 1.4)
+        elif s == 1 and sing:
+            hand = (0.6, 2.2, hz + 4.2)
+        else:
+            hand = (s * 2.8, 1.6, hz + 1.6)
+        r.limb([sh, hand], 0.7, 0.6, SIR_SKIN, bias=0.4 if r.near(s) or (s == 1 and (sing or flick)) else -0.3)
+        if s == -1:
+            top = (hand[0] - 0.2, hand[1] + 0.2, hand[2] + 5.0)
+            r.limb([hand, top], 0.2, 0.2, WOOD3, bias=0.45 if r.near(-1) else -0.25)
+            r.poly([(top[0], top[1], top[2]), (top[0] - 2.6, top[1] - 0.4 + sway * 0.3, top[2] - 0.2), (top[0] - 2.4, top[1] - 0.4, top[2] - 1.8), (top[0], top[1], top[2] - 1.6)],
+                   P(0.6, 0.02, 0.97), bias=0.46 if r.near(-1) else -0.24)                  # the white flag of peace
+    # her head: a pale face, eyes shut as she sings, mouth open; emerald earrings; the necklace of beads
+    r.ball(hc, 2.0, 2.2, SIR_SKIN, bias=0.3)
+    r.ball((hc[0], hc[1] - 0.6, hc[2] + 1.2), 2.3, 1.5, SIR_HAIR, bias=0.32)
+    for s in (-1, 1):                                               # her hair framing her face
+        r.limb([(hc[0] + s * 1.9, hc[1] + 0.2, hc[2] + 0.6), (hc[0] + s * 2.3, hc[1] + 0.4, hc[2] - 3.4)], 0.8, 0.6, SIR_HAIR, bias=0.31)
+    for s in (-1, 1):
+        r.px((hc[0] + s * 0.8, hc[1] + 1.9, hc[2] + 0.1), (40, 60, 70) if sing else (230, 250, 255), hc, bias=0.9)
+        r.px((hc[0] + s * 1.9, hc[1] + 0.8, hc[2] - 0.8), EMERALD, hc, bias=0.95)
+    if sing > 0.5:
+        r.px((hc[0], hc[1] + 2.3, hc[2] - 1.0), (60, 30, 50), hc, bias=0.9)
+    for k in range(5):
+        a = (k - 2) * 0.5
+        r.px((math.sin(a) * 1.8, 0.4 + math.cos(a) * 1.8, hz + 5.2 - abs(k - 2) * 0.3), (236, 230, 250), chest, bias=0.6)
+    if sing:                                                        # notes rising off her song
+        for k in range(3):
+            q = (t * 1.5 + k / 3) % 1
+            r.px((math.sin(k * 2.1) * 3 + q * 2, 1.0, hz + 9.0 + q * 7.0), NOTE, bias=3)
+            r.px((math.sin(k * 2.1) * 3 + q * 2 + 0.6, 1.0, hz + 9.6 + q * 7.0), NOTE, bias=3)
+    if flick > 0.5:                                                 # the spray
+        for k in range(8):
+            a = k / 8 * 2 * math.pi + i
+            r.px((5.0 + math.cos(a) * (2 + flick * 3), 4.0 + math.sin(a) * (2 + flick * 3), hz + 1.0), (190, 230, 250), bias=4)
+    if raise_ > 0.6:                                                # the breaker gathering at the pool's edge
+        for j in range(20):
+            a = j / 20 * 2 * math.pi
+            r.px((math.cos(a) * 10.5, math.sin(a) * 8.6, 0.8 + (j % 2) * 0.6), FOAM, bias=4)
+
+
+WOOD3 = P(0.08, 0.4, 0.55)
+boss('siren', siren, [('idle', 4, 400), ('sing', 7, 120), ('attack', 6, 80), ('raise', 6, 100)], 2.8, canvas=(176, 160, 88, 148))
