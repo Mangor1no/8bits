@@ -333,6 +333,8 @@ HAND['gloomhound'] = gloomhound
 
 
 def available(boss):
+    if boss in RIGGED:                                   # drawn in code: always buildable
+        return True
     return boss in HAND and os.path.isdir(CS.VENDOR)
 
 
@@ -2000,3 +2002,20 @@ def colossus():
 
 
 HAND['colossus'] = colossus
+
+
+# ---------------------------------------------------------------------------
+# the bosses redrawn from references in eight views (boss_rig.py): they replace the pack-based ones above
+# ---------------------------------------------------------------------------
+RIGGED = {'gloomhound', 'bramblebeast', 'avalanche-troll', 'thornwall', 'cinder-golem', 'echo', 'codex', 'thornmother'}
+
+
+def _rigged(name):
+    def f():
+        from builders import boss_rig
+        return boss_rig.build(name)
+    return f
+
+
+for _name in RIGGED:
+    HAND[_name] = _rigged(_name)

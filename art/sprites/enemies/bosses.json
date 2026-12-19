@@ -3,12 +3,12 @@
   "name": "Gloomhound Alpha",
   "chapter": 1,
   "sheet": "enemies/gloomhound.png",
-  "cell": 80,
+  "cell": 112,
   "anchor": [
-   40,
-   71
+   56,
+   103
   ],
-  "top": 26,
+  "top": 57,
   "shadowW": 8,
   "dirs": [
    "east",
@@ -103,13 +103,13 @@
   "name": "Bramblebeast",
   "chapter": 4,
   "sheet": "enemies/bramblebeast.png",
-  "cell": 64,
+  "cell": 76,
   "anchor": [
-   32,
-   63
+   38,
+   67
   ],
-  "top": 22,
-  "shadowW": 14,
+  "top": 23,
+  "shadowW": 8,
   "dirs": [
    "east",
    "south-east",
@@ -238,12 +238,12 @@
   "name": "Avalanche Troll",
   "chapter": 10,
   "sheet": "enemies/avalanche-troll.png",
-  "cell": 92,
+  "cell": 120,
   "anchor": [
-   46,
-   87
+   60,
+   111
   ],
-  "top": 24,
+  "top": 68,
   "shadowW": 17,
   "dirs": [
    "east",
@@ -323,13 +323,13 @@
   "name": "Cinder Golem",
   "chapter": 14,
   "sheet": "enemies/cinder-golem.png",
-  "cell": 92,
+  "cell": 84,
   "anchor": [
-   46,
-   87
+   42,
+   75
   ],
-  "top": 16,
-  "shadowW": 23,
+  "top": 27,
+  "shadowW": 22,
   "dirs": [
    "east",
    "south-east",
@@ -727,13 +727,13 @@
   "name": "Echo of the Last Night",
   "chapter": 16,
   "sheet": "enemies/echo.png",
-  "cell": 84,
+  "cell": 128,
   "anchor": [
-   42,
-   83
+   64,
+   119
   ],
-  "top": 26,
-  "shadowW": 22,
+  "top": 66,
+  "shadowW": 14,
   "dirs": [
    "east",
    "south-east",
@@ -852,13 +852,13 @@
   "name": "Thornwall Sentinel",
   "chapter": 19,
   "sheet": "enemies/thornwall.png",
-  "cell": 92,
+  "cell": 76,
   "anchor": [
-   46,
-   87
+   38,
+   67
   ],
-  "top": 26,
-  "shadowW": 17,
+  "top": 32,
+  "shadowW": 15,
   "dirs": [
    "east",
    "south-east",
@@ -897,13 +897,13 @@
   "name": "The Codex Guardian",
   "chapter": 20,
   "sheet": "enemies/codex.png",
-  "cell": 80,
+  "cell": 100,
   "anchor": [
-   40,
-   79
+   50,
+   92
   ],
-  "top": 26,
-  "shadowW": 21,
+  "top": 52,
+  "shadowW": 14,
   "dirs": [
    "east",
    "south-east",
@@ -1187,13 +1187,13 @@
   "name": "The Thornmother",
   "chapter": 2,
   "sheet": "enemies/thornmother.png",
-  "cell": 84,
+  "cell": 92,
   "anchor": [
-   42,
+   46,
    83
   ],
-  "top": 28,
-  "shadowW": 26,
+  "top": 22,
+  "shadowW": 19,
   "dirs": [
    "east",
    "south-east",
