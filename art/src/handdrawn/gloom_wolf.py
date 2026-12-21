@@ -1,249 +1,259 @@
-"""The gloom wolf, hand-drawn: a violet shadow wolf with a dark saddle, a pale smoke mask, ruff and belly, ember
-eyes and a tail that breaks into smoke. The bar is CraftPix's hunt-animals fox: a coloured outline (plum on
-the coat, slate on the smoke), tones broken into small clusters, strong colour blocks.
+"""The gloom wolf, reworked from a hand-drawn base: CraftPix's hunt-animals fox (the style bar), turned into a
+violet shadow wolf. The fox keeps its drawing, shading and motion; on top of it, by hand:
+  - its colours moved onto the gloom wolf's palette by role: the coat by brightness onto the violet ramp, the
+    white fur onto pale smoke (a smoke mask, ruff and a tail breaking into smoke), the dark socks onto the
+    wolf's, the maroon outline onto plum and the white fur's slate outline onto slate;
+  - ember eyes where the fox has its slate eye dots, a glint on the side view;
+  - a dark saddle along the back (side and back views);
+  - an attack the pack doesn't have: a crouch held, a lunge with the jaws open (drawn below, per view), the
+    snap held, the recovery.
 
-Every pixel below was placed by hand, as strokes (x, y, 'pixels'), a space leaving what is under it. This
-file is the first pass (the pencil); it writes the Pixelorama project art/handdrawn/gloom-wolf.pxo, which is
-the master from then on: open it in Pixelorama, fix and repose there; `python3 build.py handdrawn` exports
-what Pixelorama saved. Re-running this file overwrites the .pxo, so it refuses unless given --force.
-
-Side view, facing right (the left view is its mirror). Each frame is drawn whole: its own leg drawings (with
-a wrist or a hock), the body as drawn, stretched (the rump 2 px back) or arched (the rump in, the back up), a
-tail for its moment in the stride and a head for its expression. In the project each part is a layer in its
-own group (a Skeletor bone) holding that frame's drawing, and the bones carry the bob, the lunge and the recoil.
+The raw pack is git-ignored (art/vendor/craftpix; its licence forbids handing on the raw files). This file is
+the first pass: it writes the Pixelorama project art/handdrawn/gloom-wolf.pxo (layers: "fox base", the
+recoloured fox, and "wolf", every mark and edit drawn over it; tags "<anim> <view>" for the views down, up
+and side, the side facing right). That project is the master from then on: fix and redraw in Pixelorama;
+`python3 build.py handdrawn` exports it to the game. Re-running this file overwrites it, so it refuses unless
+given --force.
 """
+import colorsys
+import os
+
 from PIL import Image
 
-from lib.rig import Bone, Rig
+from builders.common import ROOT
+from builders.craftpix_shadows import find_eyes
 
-CELL = 56                                   # square, like every foe cell; feet on row 47
-X0, Y0 = 10, 20                             # where the drawing's (0, 0) sits in the cell (it reaches x = -6)
+SRC = os.path.join(ROOT, 'vendor', 'craftpix', 'hunt-animals', 'PNG', 'Without_shadow', 'Fox')
+FW = 32                                     # the pack's frame
+CELL, PAD = 44, (6, 8)                      # the game's cell (the feet on row 35, the anchor 22, 35) and where the pack's frame sits in it
 PALETTE = {
     'o': (52, 22, 50), 'O': (40, 40, 74),   # outlines: plum on the coat, slate on the smoke
     '1': (40, 24, 66), '2': (58, 36, 94), '3': (80, 50, 124), '4': (104, 68, 156), '5': (132, 92, 186),
     '6': (164, 124, 212), '7': (202, 164, 232),     # coat: blue-violet in shade to pink in the light
-    's': (50, 34, 84), 'S': (70, 48, 112),  # the dark saddle along the back, and its lit edge
+    's': (50, 34, 84), 'S': (70, 48, 112),  # the saddle and its lit edge
     'a': (86, 88, 132), 'b': (126, 130, 172), 'c': (170, 174, 210), 'd': (214, 218, 240), 'f': (248, 248, 255),
-    'k': (30, 26, 46), 'K': (52, 46, 76),   # socks and paws
+    'k': (30, 26, 46), 'K': (52, 46, 76), 'x': (72, 64, 100),       # socks and paws
     'E': (255, 134, 48), 'Y': (255, 230, 150),      # ember eye, its glint
-    'n': (22, 14, 28), 'w': (236, 230, 220), 'm': (122, 30, 56), 'i': (150, 74, 120),  # nose, fangs, mouth, ears
+    'w': (236, 230, 220), 'm': (122, 30, 56), 'i': (150, 74, 120), 'j': (190, 120, 170),  # fangs, mouth, ears
 }
-
-HEAD = [
-    (26, 0, 'o   o'),
-    (25, 1, 'o7o o7o'),
-    (25, 2, 'o6ioo6i6o'),
-    (24, 3, 'o6iio66ii6o'),
-    (24, 4, 'oS6776666So'),
-    (23, 5, 'oSs6777766o'),
-    (23, 6, 'oSs566oo5566oo'),
-    (23, 7, 'os4566oYEo56666o'),
-    (23, 8, 'o4455oEEo5cccccnn'),
-    (23, 9, 'o34455oocdddddcno'),
-    (23, 10, 'o3345cccccbooooo'),
-    (23, 11, 'obc3cdcbbamwmwo'),
-    (23, 12, 'Obcdcbaaooooo'),
-]
-EARS_BACK = [(24, 1, 'oo   oo'), (24, 2, 'o76oo766o'), (24, 3, 'o6iio66ii6o')]
-JAWS_OPEN = [(23, 10, 'o3345ccbowmmmwo'), (23, 11, 'obc3cdcbommmmmo'), (23, 12, 'Obcdcbaaowmwmo'), (30, 13, 'oooooo')]
-
-
-def _head_rows(keep, extra):
-    return [r for r in HEAD if keep(r[1])] + extra
-
-
-HEADS = {
-    'key': HEAD,
-    'twitch': _head_rows(lambda y: y > 2, [(26, 0, 'o'), (25, 1, 'o7o  oo'), (25, 2, 'o6ioo76o')]),  # ear flick
-    'run': _head_rows(lambda y: y > 3, EARS_BACK),                      # ears laid back with the speed
-    'bite': _head_rows(lambda y: 3 < y < 10, EARS_BACK + JAWS_OPEN),
-    'hurt': _head_rows(lambda y: y in (4, 5, 6, 9), EARS_BACK + JAWS_OPEN + [   # eye squeezed shut
-        (23, 7, 'os456655oo56666o'), (23, 8, 'o4455oo55cccccnn')]),
+RAMPS = {
+    'coat': [PALETTE[k] for k in '1234567'],
+    'white': [PALETTE[k] for k in 'abcdf'],
+    'sock': [PALETTE[k] for k in 'kKx'],
+    'tan': [PALETTE['i'], PALETTE['j']],
 }
-BODY = [
-    (21, 7, 'oo'),
-    (20, 8, 'oSs'),
-    (19, 9, 'oSss'),
-    (18, 10, 'oSss5'),
-    (16, 11, 'ooSss54'),
-    (8, 12, 'ooooooooSss5443'),
-    (6, 13, 'oSSssssssss665abcdcbcaO'),
-    (5, 14, 'o6Sssss5ss5676654bcdfdcbcO'),
-    (5, 15, 'o5665444434456654ab3bcdcdcbcO'),
-    (5, 16, 'o45544343343454a3abcbcdcbO'),
-    (5, 17, 'o44433332333344332ababcbcaO'),
-    (5, 18, 'o3343232aba2233221OabObaO'),
-    (6, 19, 'o3222bcbbcbaab211oOaO Oo'),
-    (7, 20, 'o22aaobbaboooo112oO O'),
-]
-TAIL = [                                    # hanging low, bushy, the end smoke
-    (3, 12, 'oo'), (2, 13, 'oSs'), (1, 14, 'oSss5'), (0, 15, 'oS5s55'), (-1, 16, 'o554444'), (-1, 17, 'o54443o'),
-    (-2, 18, 'o4443o'), (-2, 19, 'o433o'), (-3, 20, 'obb3o'), (-3, 21, 'ocdbo'), (-3, 22, 'odfco'),
-    (-2, 23, 'ofdo'), (-2, 24, 'oco'), (1, 24, 'd'), (-1, 25, 'o'), (-3, 25, 'c'),
-]
-TAIL_RUN = [                                # streaming back
-    (-1, 12, 'oooo'), (-5, 13, 'ooooSSss5'), (-8, 14, 'oobc55554445'), (-9, 15, 'ocdcb4444443'),
-    (-9, 16, 'odfdcb3333oo'), (-8, 17, 'ooddcooooo'), (-7, 18, 'oco'), (-10, 18, 'c'), (-4, 18, 'd'),
-]
-TAIL_UP = [                                 # the plume whipped up
-    (-6, 11, 'ooo'), (-8, 12, 'oobcoooooo'), (-9, 13, 'ocdcb5SSss5'), (-9, 14, 'odfdc5554445'),
-    (-8, 15, 'ooddc4444443'), (-6, 16, 'oocc3333oo'), (-3, 17, 'oooo'), (-10, 12, 'c'),
-]
-TAIL_DOWN = [                               # swung down
-    (-1, 12, 'oooo'), (-3, 13, 'ooSSss5'), (-5, 14, 'oo555544'), (-7, 15, 'oo4444443'), (-8, 16, 'obc443333o'),
-    (-9, 17, 'ocdcb33oo'), (-9, 18, 'odfdcoo'), (-8, 19, 'oddo'), (-7, 20, 'oo'), (-10, 20, 'c'),
-]
-TAILS = {                                   # drawing, and how far its root sits into the rump
-    'key': (TAIL, 0), 'sway': ([(x + (1 if y >= 18 else 0), y, s) for x, y, s in TAIL], 0),
-    'run': (TAIL_RUN, 3), 'up': (TAIL_UP, 3), 'down': (TAIL_DOWN, 3),
-}
-# legs, from the leg's top-left on the belly row (y 21); each bends at the wrist or the hock
-FORE = {
-    'stand': [(0, 0, 'o443o'), (0, 1, 'o433o'), (0, 2, 'o333o'), (0, 3, 'oKKKo'), (0, 4, 'oKKKKo'), (0, 5, 'okwkwo'), (1, 6, 'oooo')],
-    'reach': [(0, 0, 'o443o'), (1, 1, 'o443o'), (2, 2, 'o433o'), (2, 3, 'oKKKo'), (2, 4, 'oKKKKo'), (2, 5, 'okwkwo'), (3, 6, 'oooo')],
-    'reach_high': [(0, 0, 'o443o'), (1, 1, 'o4433o'), (3, 2, 'oo333o'), (4, 3, 'oKKKKo'), (5, 4, 'okwkwo'), (6, 5, 'oooo')],
-    'push': [(0, 0, 'o443o'), (0, 1, 'o433o'), (-1, 2, 'o333o'), (-2, 3, 'oKKKo'), (-3, 4, 'oKKKo'), (-4, 5, 'okKKo'), (-3, 6, 'ooo')],
-    'tuck': [(0, 0, 'o443o'), (0, 1, 'o4433o'), (0, 2, 'o3333Ko'), (1, 3, 'ooKKKKo'), (3, 4, 'oooo')],
-}
-HIND = {
-    'stand': [(0, 0, 'o433o'), (0, 1, 'o433o'), (1, 2, 'o33o'), (1, 3, 'oKKo'), (1, 4, 'oKKKo'), (1, 5, 'okwkwo'), (2, 6, 'oooo')],
-    'extend': [(0, 0, 'o433o'), (-1, 1, 'o433o'), (-3, 2, 'o433o'), (-4, 3, 'oKKo'), (-4, 4, 'oKKKo'), (-5, 5, 'okKKo'), (-4, 6, 'ooo')],
-    'extend_high': [(0, 0, 'o433o'), (-2, 1, 'o4433o'), (-4, 2, 'oo333o'), (-5, 3, 'oKKKo'), (-7, 4, 'okKKKo'), (-6, 5, 'oooo')],
-    'under': [(0, 0, 'o4433o'), (1, 1, 'o433o'), (1, 2, 'o33o'), (2, 3, 'oKKo'), (3, 4, 'oKKKo'), (3, 5, 'okwkwo'), (4, 6, 'oooo')],
-    'tuck': [(0, 0, 'o433o'), (0, 1, 'o4333o'), (1, 2, 'o333KKo'), (2, 3, 'ooKKKKo'), (4, 4, 'oooo')],
-}
-FAR = {'4': '2', '3': '1', 'K': 'k', 'w': 'K'}       # far legs one step deeper
-LEG_X = {'hind_far': 12, 'fore_far': 21, 'hind_near': 7, 'fore_near': 24}
+# (pack sheet, ms per frame) per action; the attack is made below
+ACTIONS = {'idle': ('Idle', 180), 'run': ('Run', 80), 'hurt': ('Hurt', 90), 'death': ('Death', 110)}
+ATTACK_MS = 75
+VIEWS = ['down', 'up', 'side']
 
 
-def paint(strokes):
-    im = Image.new('RGBA', (CELL, CELL))
+def _hsv(c):
+    return colorsys.rgb_to_hsv(*(v / 255 for v in c[:3]))
+
+
+def _lum(c):
+    return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+
+def role(c):
+    """What a fox colour is: its outline, the white fur's slate outline, white fur, a sock, the tan of the ears and
+    face, or coat (the reds of the hurt and death flashes included: the game flashes on its own)."""
+    if c == (78, 32, 37):
+        return 'outline'
+    if c == (46, 61, 78):
+        return 'slate'
+    h, s, v = _hsv(c)
+    if 0.5 < h < 0.75:
+        return 'white' if v > 0.4 else 'sock'
+    if (h < 0.1 or h > 0.97) and s < 0.4:
+        return 'tan'
+    return 'coat'
+
+
+def colour_map(cols):
+    groups = {}
+    for c in cols:
+        groups.setdefault(role(c), []).append(c)
+    m = {}
+    for r, cs in groups.items():
+        if r == 'outline':
+            m.update({c: PALETTE['o'] for c in cs})
+            continue
+        if r == 'slate':
+            m.update({c: PALETTE['O'] for c in cs})
+            continue
+        ramp = RAMPS[r]
+        lo, hi = min(map(_lum, cs)), max(map(_lum, cs))
+        for c in cs:
+            t = (_lum(c) - lo) / max(1, hi - lo)
+            m[c] = ramp[min(len(ramp) - 1, int(t * len(ramp)))]
+    return m
+
+
+def _sheet(name):
+    return Image.open(os.path.join(SRC, f'Fox_{name}.png')).convert('RGBA')
+
+
+def _row_of(im, view):
+    """The pack's rows: down 0, up 1, and the two sides in an order that differs between sheets (Run has them
+    swapped), so the side facing right is found by where its eye is."""
+    if view != 'side':
+        return {'down': 0, 'up': 1}[view]
+    for r in (2, 3):
+        f = im.crop((0, r * FW, FW, (r + 1) * FW))
+        eyes, bb = find_eyes(f, 0), f.getbbox()
+        if eyes and sum(q[0] for q in eyes) / len(eyes) > (bb[0] + bb[2]) / 2:
+            return r
+    return 3
+
+
+def source_frames():
+    """{action: {view: [pack frames]}} for the pack's own actions."""
+    out = {}
+    for a, (name, _) in ACTIONS.items():
+        im = _sheet(name)
+        n = im.width // FW
+        out[a] = {}
+        for v in VIEWS:
+            r = _row_of(im, v)
+            out[a][v] = [_pad(im.crop((i * FW, r * FW, (i + 1) * FW, (r + 1) * FW))) for i in range(n)]
+    return out
+
+
+def _pad(f):
+    out = Image.new('RGBA', (CELL, CELL))
+    out.paste(f, PAD)
+    return out
+
+
+def recolour(f, cmap):
+    out = f.copy()
+    px = out.load()
+    for y in range(f.height):
+        for x in range(f.width):
+            c = px[x, y]
+            if c[3]:
+                px[x, y] = cmap[c[:3]] + (255,)
+    return out
+
+
+def marks(src, base, view, action):
+    """The wolf's own marks over the recoloured fox: ember eyes, the saddle."""
+    COAT = set(RAMPS['coat'])
+    m = Image.new('RGBA', base.size)
+    mk, px = m.load(), base.load()
+    bb = base.getbbox()
+    if view != 'up' and action != 'death':
+        eyes = find_eyes(src, 1 if view == 'side' else 0)
+        top = min((q[1] for q in eyes), default=0)
+        for x, y in eyes:
+            mk[x, y] = (PALETTE['Y'] if view == 'side' and y == top else PALETTE['E']) + (255,)
+    if view == 'side' and action != 'death':     # the two coat pixels under the back's outline, rump to withers
+        for x in range(bb[0] + (bb[2] - bb[0]) * 3 // 10, bb[0] + (bb[2] - bb[0]) * 7 // 10):
+            ys = [y for y in range(base.height) if px[x, y][3]]
+            if not ys or ys[0] < bb[1] + 6:
+                continue
+            band = [y for y in ys[1:4] if px[x, y][:3] in COAT][:2]
+            for i, y in enumerate(band):
+                mk[x, y] = (PALETTE['S'] if i == 0 else PALETTE['s']) + (255,)
+    if view == 'up' and action != 'death':       # a stripe down the back, under the head, above the tail
+        cx = (bb[0] + bb[2]) // 2
+        for y in range(bb[1] + 9, bb[1] + 17):
+            for x in range(cx - 2, cx + 2):
+                if px[x, y][:3] in COAT:
+                    mk[x, y] = (PALETTE['s'] if x in (cx - 1, cx) else PALETTE['S']) + (255,)
+    return m
+
+
+def paint(im, strokes):
     px = im.load()
     for x0, y, s in strokes:
         for i, ch in enumerate(s):
-            x, yy = X0 + x0 + i, Y0 + y
-            if ch != ' ' and 0 <= x < CELL and 0 <= yy < CELL:
-                px[x, yy] = PALETTE[ch] + (255,)
+            if ch != ' ':
+                px[PAD[0] + x0 + i, PAD[1] + y] = PALETTE[ch] + (255,) if ch != '.' else (0, 0, 0, 0)
     return im
 
 
-def _leg(name, pose):
-    strokes = (HIND if name.startswith('hind') else FORE)[pose]
-    strokes = [(strokes[0][0], -1, strokes[0][2])] + strokes      # a hidden top row: stays in the body as it lifts
-    if name.endswith('far'):
-        strokes = [(x, y, ''.join(FAR.get(c, c) for c in s)) for x, y, s in strokes]
-    return paint([(LEG_X[name] + x, 21 + y, s) for x, y, s in strokes])
+# jaws open, drawn over the frames the lunge uses, in the pack's frame coordinates ('.' clears a pixel)
+BITE = {
+    'side': [                                # over the run's most stretched frame (run 3), facing right
+        (26, 14, '3wmw.'),                   # upper fangs hanging from the muzzle, the gap opened under the nose
+        (26, 15, 'ommm.'),                   # the mouth
+        (25, 16, 'OdwdO'),                   # the pale lower jaw dropped, a fang up
+        (26, 17, 'OOO'),
+    ],
+    'down': [                                # over the front idle frame (idle 0)
+        (13, 20, 'OwmwO'),
+        (13, 21, 'OmmmO'),
+        (13, 22, 'odwdo'),
+        (14, 23, 'ooo'),
+    ],
+}
 
 
-def _stretch(im, split, k):
-    """The part left of `split` moved k px left (k < 0: right), the gap filled by repeating the split column."""
+def _shift(im, dx, dy):
     out = Image.new('RGBA', im.size)
-    out.paste(im.crop((split, 0, CELL, CELL)), (split, 0))
-    out.paste(im.crop((0, 0, split, CELL)), (-k, 0))
-    col = im.crop((split, 0, split + 1, CELL))
-    for i in range(max(k, 0)):
-        out.paste(col, (split - k + i, 0))
+    out.paste(im, (dx, dy), im)
     return out
 
 
-def _arch(im, x0, x1, top, bottom):
-    """Rows top..bottom between x0 and x1 lifted a pixel, the bottom row repeated under them."""
-    out = im.copy()
-    band = im.crop((x0, top, x1, bottom))
-    out.paste(Image.new('RGBA', (x1 - x0, bottom - top + 1)), (x0, top - 1))
-    out.paste(band, (x0, top - 1))
-    out.paste(im.crop((x0, bottom - 1, x1, bottom)), (x0, bottom - 1))
+def attack(base, wolf):
+    """The attack, per view: [(base, wolf layer)], 8 frames of 75 ms. Crouch (run 0 drawn back, held), lunge
+    (the stretched run 3 with the jaws open, carried forward), snap (jaws shut, held), recover."""
+    out = {}
+    for v in VIEWS:
+        step = {'side': (1, 0), 'down': (0, 1), 'up': (0, -1)}[v]
+        run, idle = (base['run'][v], wolf['run'][v]), (base['idle'][v], wolf['idle'][v])
+        crouch = run if v == 'side' else idle
+        reach = (run[0][3], run[1][3]) if v == 'side' else (idle[0][0], idle[1][0])
+        bite = reach[1].copy()
+        if v in BITE:
+            paint(bite, BITE[v])
+        seq = [(crouch[0][0], crouch[1][0], -1), (crouch[0][0], crouch[1][0], -2),
+               (reach[0], bite, 3), (reach[0], bite, 4), (reach[0], reach[1], 4), (reach[0], reach[1], 4),
+               (idle[0][0], idle[1][0], 2), (idle[0][0], idle[1][0], 1)]
+        out[v] = [(_shift(b, step[0] * o, step[1] * o), _shift(w, step[0] * o, step[1] * o)) for b, w, o in seq]
     return out
 
 
-def _body(kind):
-    im = paint(BODY)
-    if kind == 'stretch':                   # a longer back: the rump 2 px back, the gap filled from the waist
-        im = _stretch(im, X0 + 14, 2)
-    elif kind == 'arch':                    # collected: the rump 2 px in, the back lifted a pixel
-        im = _arch(_stretch(im, X0 + 16, -2), X0 + 9, X0 + 21, Y0 + 12, Y0 + 21)
-    return im
+def frames():
+    """{action: {view: [(fox base, wolf layer)]}}, the attack included, and {action: ms}."""
+    src = source_frames()
+    base = {}
+    for a, by in src.items():                # each sheet mapped on its own (the hurt and death are tinted red)
+        cmap = colour_map({c[:3] for fs in by.values() for f in fs for c in f.getdata() if c[3]})
+        base[a] = {v: [recolour(f, cmap) for f in fs] for v, fs in by.items()}
+    wolf = {a: {v: [marks(src[a][v][i], base[a][v][i], v, a) for i in range(len(fs))] for v, fs in by.items()}
+            for a, by in base.items()}
+    res = {a: {v: list(zip(base[a][v], wolf[a][v])) for v in VIEWS} for a in base}
+    res['attack'] = attack(base, wolf)
+    ms = {a: t for a, (_, t) in ACTIONS.items()}
+    ms['attack'] = ATTACK_MS
+    return res, ms
 
 
-RIG = Rig((CELL, CELL), [                   # pivots: mid-torso, the neck, the tail root, hips, shoulders
-    Bone('body', None, (X0 + 17, Y0 + 16), 0.0, 12),
-    Bone('head', 'body', (X0 + 25, Y0 + 11), -1.2, 10),
-    Bone('tail', 'body', (X0 + 5, Y0 + 14), 2.4, 10),
-    Bone('hind_far', 'body', (X0 + 14, Y0 + 21), 1.5708, 6),
-    Bone('fore_far', 'body', (X0 + 23, Y0 + 21), 1.5708, 6),
-    Bone('hind_near', 'body', (X0 + 9, Y0 + 21), 1.5708, 6),
-    Bone('fore_near', 'body', (X0 + 26, Y0 + 21), 1.5708, 6),
-], ['hind_far', 'fore_far', 'tail', 'body', 'hind_near', 'fore_near', 'head'])
-
-
-def frame(fn='stand', ff='stand', hn='stand', hf='stand', body='key', dy=0, hx=0, hy=0, head='key', tail='key',
-          air=0, bx=0):
-    """One frame. fn ff hn hf: the poses of the fore near / far and hind near / far legs. body: key, stretch,
-    arch. dy: the body's bob (planted paws stay on the ground); hx, hy: the head's offset from the body; air:
-    legs lifted (in the suspension); bx: the whole wolf moved (lunge, knockback). Returns the rig's parts:
-    {bone: (that frame's drawing, rest place, offset)}."""
-    rear = {'key': 0, 'stretch': -2, 'arch': 2}[body]
-    t, root = TAILS[tail]
-    return {
-        'hind_far': (_leg('hind_far', hf), (0, 0), (bx + rear, -air)),
-        'fore_far': (_leg('fore_far', ff), (0, 0), (bx, -air)),
-        'tail': (paint(t), (0, 0), (bx + rear + root, dy)),
-        'body': (_body(body), (0, 0), (bx, dy)),
-        'hind_near': (_leg('hind_near', hn), (0, 0), (bx + rear, -air)),
-        'fore_near': (_leg('fore_near', fn), (0, 0), (bx, -air)),
-        'head': (paint(HEADS[head]), (0, 0), (bx + hx, dy + hy)),
-    }
-
-
-# (name, ms per frame, frames). Slynyrd's rules: extremes held, a 1 px bob, the head a frame behind the body,
-# anticipation held before the strike, follow-through held after it.
-ANIMS = [
-    ('idle', 180, [                         # the chest sinks a pixel, the head follows late, tail sway, ear flick
-        frame(hy=1), frame(tail='sway'), frame(tail='sway', dy=1, hy=-1, head='twitch'), frame(dy=1),
-    ]),
-    ('run', 80, [                           # a gallop: extended, front lands, front pushes, collected, hind pushes, reach
-        frame('reach_high', 'reach_high', 'extend_high', 'extend_high', 'stretch', dy=-1, hx=1, hy=1, head='run', tail='run', air=1),
-        frame('stand', 'reach', 'tuck', 'tuck', 'key', dy=1, hx=1, hy=1, head='run', tail='up'),
-        frame('push', 'stand', 'under', 'tuck', 'arch', dy=1, hy=1, head='run', tail='up'),
-        frame('tuck', 'push', 'under', 'under', 'arch', dy=0, hy=1, head='run', tail='run'),
-        frame('tuck', 'tuck', 'extend', 'under', 'key', dy=-1, hx=1, head='run', tail='down'),
-        frame('reach', 'tuck', 'extend', 'extend', 'stretch', dy=-1, hx=1, head='run', tail='run'),
-    ]),
-    ('attack', 75, [                        # crouch (held), lunge, bite, snap (held), recover
-        frame('reach', 'reach', 'under', 'under', 'arch', dy=1, hx=-2, hy=2, head='run', tail='down', bx=-1),
-        frame('reach', 'reach', 'under', 'under', 'arch', dy=2, hx=-3, hy=2, head='run', tail='down', bx=-2),
-        frame('reach_high', 'reach_high', 'extend', 'extend', 'stretch', dy=-1, hx=3, head='bite', tail='run', air=1, bx=1),
-        frame('reach', 'reach', 'extend', 'extend', 'stretch', hx=3, head='bite', tail='run', bx=2),
-        frame('reach', 'stand', 'extend', 'extend', 'stretch', hx=3, hy=1, tail='run', bx=2),
-        frame('reach', 'stand', 'extend', 'extend', 'stretch', hx=3, hy=1, tail='up', bx=2),
-        frame(hx=1, tail='up', bx=1),
-        frame(tail='sway'),
-    ]),
-    ('hurt', 70, [                          # jolted back, the head thrown up, eye shut, braced
-        frame('reach', 'reach', 'stand', 'stand', hx=-1, hy=-1, head='hurt', tail='down', bx=-2),
-        frame('reach', 'reach', 'stand', 'stand', hx=-1, head='hurt', tail='down', bx=-2),
-        frame(tail='sway', bx=-1),
-        frame(),
-    ]),
-]
+ORDER = ['idle', 'run', 'attack', 'hurt', 'death']
 
 
 def build(path, force=False):
-    import os
+    from lib import pxo
     if os.path.exists(path) and not force:
-        raise SystemExit(f'{path} exists: it is the master now (edit it in Pixelorama); pass --force to redraw')
-    frames, tags, durations = [], [], []
-    base_ms = 10                            # the project runs at 100 fps so each frame's duration is exact
-    for name, ms, fr in ANIMS:
-        tags.append((name, len(frames), len(frames) + len(fr) - 1))
-        frames += fr
-        durations += [ms / base_ms] * len(fr)
-    return RIG.write(path, frames, tags, durations, fps=1000 / base_ms)
+        raise SystemExit(f'{path} exists: it is the master now (edit it in Pixelorama); pass --force to redo it')
+    fr, ms = frames()
+    cels, tags, durations = [], [], []
+    for a in ORDER:
+        for v in VIEWS:
+            tags.append((f'{a} {v}', len(cels), len(cels) + len(fr[a][v]) - 1))
+            for b, w in fr[a][v]:
+                cels.append({'fox base': b, 'wolf': w})
+                durations.append(ms[a] / 10)
+    pxo.write(path, (CELL, CELL), [('fox base', pxo.PIXEL, -1), ('wolf', pxo.PIXEL, -1)], cels, tags=tags,
+              fps=100.0, durations=durations, current_layer=1)
 
 
 if __name__ == '__main__':
     import sys
-    from pathlib import Path
-    out = Path(__file__).resolve().parents[2] / 'handdrawn' / 'gloom-wolf.pxo'
-    build(str(out), '--force' in sys.argv)
+    out = os.path.join(ROOT, 'handdrawn', 'gloom-wolf.pxo')
+    build(out, '--force' in sys.argv)
     print('wrote', out)

@@ -20,7 +20,7 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
   reprocess the skills' passes over the built character sheets: palette-only smoke, no baked shadows, dissolve
             and knockdown deaths (after mobs and bosses; needs numpy: scripts/art reprocess)
   overworld overworld areas baked from CraftPix Tiled maps: ground, y-sorted props, blocks (skipped without the packs)
-  handdrawn the Pixelorama projects in art/handdrawn/ (hand-drawn, rigged with Skeletor): previews for now
+  handdrawn the Pixelorama projects in art/handdrawn/ (hand-drawn, rigged with Skeletor): previews, and the game sheet of any named after a shadow
 
 What each sheet holds and how the game puts them together: art/sprites/README.md.
 """

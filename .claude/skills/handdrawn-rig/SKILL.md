@@ -16,8 +16,11 @@ in code (the rigs in `mob_drawn.py`, `boss_rig.py`, `mob_people.py` were rejecte
 - `art/src/lib/rig.py`: `Rig` and `Bone` (writes the layers, the bones, the Pose Layer), `posed_frames()`.
 - `art/src/lib/pxo.py`: reads and writes `.pxo` (format notes in its docstring, from Pixelorama's source).
 - `python3 build.py handdrawn`: reads every `.pxo` as posed and writes `art/previews/handdrawn/<name>.png`
-  and `.gif` (right, mirrored left, the hero and the CraftPix fox beside it for scale). Game sheets come once
-  the pilot is approved and the other directions are drawn.
+  and `.gif` (each action facing down, right, left and up, the hero beside it for scale). A project named
+  after a shadow kind (a key of `sprites/enemies/shadows.json`) is also exported to the game: tags
+  `"<action> <view>"` (views `down`, `up`, `side` facing right) become `sprites/enemies/<kind>.png` and its
+  entry. The diagonals use the side view, the left ones mirrored, and the anchor sits on the side view's idle
+  feet. The baked deaths are kept, so re-bake them after (`scripts/art reprocess`, or `_deaths` for one kind).
 - Pixelorama's own CLI exports the same frames (checked pixel for pixel):
   `/Volumes/Pixelorama/Pixelorama.app/Contents/MacOS/Pixelorama --headless -- <abs path>.pxo --export
   --spritesheet --output <abs path>.png`. It stays running afterwards, so kill it once the file is written.
@@ -85,6 +88,16 @@ flick, ears back, bite, hurt). Planted paws stay on the ground row whatever the 
 hidden top row so it stays in the body as the body lifts. The run is a gallop: extended, front lands, front
 pushes, collected, hind pushes, reach.
 
+## Reworking a hand-drawn base (gloom-wolf v3, 2026-12-21)
+After two from-scratch drafts fell short, the user chose to rework a professional base instead: the CraftPix
+fox. `src/handdrawn/gloom_wolf.py` maps the fox's colours onto the wolf's palette by role (coat by brightness
+onto the violet ramp, white fur onto smoke, socks, outline to plum, the white fur's outline to slate; each
+sheet separately, because the hurt and death sheets are tinted red). It adds marks on their own layer (ember
+eyes found with `craftpix_shadows.find_eyes`, a saddle) and draws an attack the pack lacks (a crouch, a lunge
+with open jaws painted by hand, a held snap, the recovery). The pack's left view is an exact mirror of its
+right, and the `Run` sheet has its two side rows swapped, so the side facing right is found by its eye.
+Layers in the `.pxo`: `fox base` and `wolf` (draw edits on `wolf`).
+
 ## Pipeline per creature
 1. Design the side view as parts (head, torso, tail, near and far legs). Leave the edges of a joint open
    where another part covers it.
@@ -96,4 +109,6 @@ pushes, collected, hind pushes, reach.
 ## Status
 - 2026-12-19: pilot `gloom-wolf` v1 (chibi, flat bands, parts sliding) judged "not that good". v2 redrawn:
   the keyframe was approved, then idle 4, a run of 6 (a gallop), attack 8 and hurt 4, every frame drawn whole.
-  Waiting for the user's verdict on the animation. Not in the game yet.
+  Judged "got improvement but still bad".
+- 2026-12-21: v3 reworked from the CraftPix fox (above), with idle, run, attack, hurt and death in the down,
+  up and side views, now in the game (cell 44, anchor 22,34, deaths re-baked). Waiting for the user's verdict.

@@ -53,7 +53,8 @@ Mobs and bosses are being redrawn by hand. Each one is a Pixelorama project in `
 master), rigged with the Skeletor extension: group layers are bones, the Pose Layer shows the posed frames.
 Limb poses are drawn by hand and the bones only move parts by whole pixels. `src/handdrawn/<name>.py` is the
 first pass, which wrote the project; `python3 build.py handdrawn` reads every project and writes
-`previews/handdrawn/`. Rules and timings: the `handdrawn-rig` skill (`.claude/skills/handdrawn-rig`).
+`previews/handdrawn/`, plus the game sheet and `shadows.json` entry when the project is named after a shadow.
+The gloom wolf is reworked from the CraftPix fox (needs the git-ignored pack to redo the first pass). Rules and timings: the `handdrawn-rig` skill (`.claude/skills/handdrawn-rig`).
 
 ## Effects drawn with pixelfx
 
