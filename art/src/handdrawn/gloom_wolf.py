@@ -71,23 +71,23 @@ def role(c):
     return 'coat'
 
 
-def colour_map(cols):
-    groups = {}
-    for c in cols:
-        groups.setdefault(role(c), []).append(c)
+def colour_map(cols, ref):
+    """Each colour onto its role's ramp by brightness. The brightness range of each role comes from `ref`, the
+    clean sheets (idle, run), so every sheet maps alike and a flash colour only clamps to the ends."""
+    span = {}
+    for c in ref:
+        lo, hi = span.get(role(c), (999, -1))
+        span[role(c)] = (min(lo, _lum(c)), max(hi, _lum(c)))
     m = {}
-    for r, cs in groups.items():
-        if r == 'outline':
-            m.update({c: PALETTE['o'] for c in cs})
-            continue
-        if r == 'slate':
-            m.update({c: PALETTE['O'] for c in cs})
+    for c in cols:
+        r = role(c)
+        if r in ('outline', 'slate'):
+            m[c] = PALETTE['o' if r == 'outline' else 'O']
             continue
         ramp = RAMPS[r]
-        lo, hi = min(map(_lum, cs)), max(map(_lum, cs))
-        for c in cs:
-            t = (_lum(c) - lo) / max(1, hi - lo)
-            m[c] = ramp[min(len(ramp) - 1, int(t * len(ramp)))]
+        lo, hi = span.get(r, (0, 255))
+        t = min(1, max(0, (_lum(c) - lo) / max(1, hi - lo)))
+        m[c] = ramp[min(len(ramp) - 1, int(t * len(ramp)))]
     return m
 
 
@@ -166,22 +166,26 @@ def marks(src, base, view, action):
     return m
 
 
-def paint(im, strokes):
-    px = im.load()
+def paint(base, wolf, strokes):
+    """Draw on the wolf layer; '.' clears a pixel on both layers. Coordinates are the pack's frame."""
+    bp, wp = base.load(), wolf.load()
     for x0, y, s in strokes:
         for i, ch in enumerate(s):
-            if ch != ' ':
-                px[PAD[0] + x0 + i, PAD[1] + y] = PALETTE[ch] + (255,) if ch != '.' else (0, 0, 0, 0)
-    return im
+            p = (PAD[0] + x0 + i, PAD[1] + y)
+            if ch == '.':
+                bp[p] = wp[p] = (0, 0, 0, 0)
+            elif ch != ' ':
+                wp[p] = PALETTE[ch] + (255,)
 
 
-# jaws open, drawn over the frames the lunge uses, in the pack's frame coordinates ('.' clears a pixel)
+# jaws open, drawn over the frames the lunge uses
 BITE = {
-    'side': [                                # over the run's most stretched frame (run 3), facing right
-        (26, 14, '3wmw.'),                   # upper fangs hanging from the muzzle, the gap opened under the nose
-        (26, 15, 'ommm.'),                   # the mouth
-        (25, 16, 'OdwdO'),                   # the pale lower jaw dropped, a fang up
-        (26, 17, 'OOO'),
+    'side': [                                # over the run's leap (run 3), facing right
+        (27, 14, 'oooo.'),                   # the upper jaw's lip, the nose tip kept
+        (25, 15, '3mwmw.'),                  # two fangs hanging, the mouth between
+        (25, 16, 'ammmo'),
+        (25, 17, 'Owdddo'),                  # the pale lower jaw dropped, a fang up at the back
+        (26, 18, 'OOOO'),
     ],
     'down': [                                # over the front idle frame (idle 0)
         (13, 20, 'OwmwO'),
@@ -199,31 +203,37 @@ def _shift(im, dx, dy):
 
 
 def attack(base, wolf):
-    """The attack, per view: [(base, wolf layer)], 8 frames of 75 ms. Crouch (run 0 drawn back, held), lunge
-    (the stretched run 3 with the jaws open, carried forward), snap (jaws shut, held), recover."""
+    """The attack, per view: [(base, wolf layer)], 8 frames of 75 ms; the game lands the bite on frame 4.
+    Side: one bound made of the fox's run, so the feet never pop: it gathers (run 1, run 2 drawn back), leaps
+    with the jaws open (run 3), lands on the snap (run 4, the hit, held), plants (run 5) and stands (idle).
+    Front and back: the idle frame drawn back, then carried forward, the jaws open before the snap."""
     out = {}
     for v in VIEWS:
         step = {'side': (1, 0), 'down': (0, 1), 'up': (0, -1)}[v]
-        run, idle = (base['run'][v], wolf['run'][v]), (base['idle'][v], wolf['idle'][v])
-        crouch = run if v == 'side' else idle
-        reach = (run[0][3], run[1][3]) if v == 'side' else (idle[0][0], idle[1][0])
-        bite = reach[1].copy()
-        if v in BITE:
-            paint(bite, BITE[v])
-        seq = [(crouch[0][0], crouch[1][0], -1), (crouch[0][0], crouch[1][0], -2),
-               (reach[0], bite, 3), (reach[0], bite, 4), (reach[0], reach[1], 4), (reach[0], reach[1], 4),
-               (idle[0][0], idle[1][0], 2), (idle[0][0], idle[1][0], 1)]
-        out[v] = [(_shift(b, step[0] * o, step[1] * o), _shift(w, step[0] * o, step[1] * o)) for b, w, o in seq]
+        run = list(zip(base['run'][v], wolf['run'][v]))
+        idle = list(zip(base['idle'][v], wolf['idle'][v]))
+        if v == 'side':
+            open_ = (run[3][0].copy(), run[3][1].copy())
+            paint(*open_, BITE['side'])
+            seq = [(run[1], -1), (run[2], -2), (open_, 1), (open_, 3), (run[4], 4), (run[4], 4),
+                   (run[5], 2), (idle[0], 1)]
+        else:
+            open_ = (idle[0][0].copy(), idle[0][1].copy())
+            if v in BITE:
+                paint(*open_, BITE[v])
+            seq = [(idle[0], -1), (idle[0], -2), (open_, 2), (open_, 3), (idle[0], 4), (idle[0], 4),
+                   (idle[0], 2), (idle[0], 1)]
+        out[v] = [(_shift(b, step[0] * o, step[1] * o), _shift(w, step[0] * o, step[1] * o)) for (b, w), o in seq]
     return out
 
 
 def frames():
     """{action: {view: [(fox base, wolf layer)]}}, the attack included, and {action: ms}."""
     src = source_frames()
-    base = {}
-    for a, by in src.items():                # each sheet mapped on its own (the hurt and death are tinted red)
-        cmap = colour_map({c[:3] for fs in by.values() for f in fs for c in f.getdata() if c[3]})
-        base[a] = {v: [recolour(f, cmap) for f in fs] for v, fs in by.items()}
+    def cols(*acts):
+        return {c[:3] for a in acts for fs in src[a].values() for f in fs for c in f.getdata() if c[3]}
+    cmap = colour_map(cols(*src), cols('idle', 'run'))
+    base = {a: {v: [recolour(f, cmap) for f in fs] for v, fs in by.items()} for a, by in src.items()}
     wolf = {a: {v: [marks(src[a][v][i], base[a][v][i], v, a) for i in range(len(fs))] for v, fs in by.items()}
             for a, by in base.items()}
     res = {a: {v: list(zip(base[a][v], wolf[a][v])) for v in VIEWS} for a in base}
