@@ -13,7 +13,7 @@ moment (stand, lift, reach). Same rules as the side view: the project is the mas
 import os
 
 from builders.common import ROOT
-from handdrawn.gloomhound import ACTIONS as SIDE_ACTIONS, CELL, GROUND, HEAD_HOWL, draw, far
+from handdrawn.gloomhound import ACTIONS as SIDE_ACTIONS, CELL, GROUND, HEAD_HOWL, PAL, draw, far
 from lib.rig import Bone, Rig, bone_angle
 
 # --- from the front ------------------------------------------------------------------------------------------------
@@ -310,23 +310,24 @@ okokKokKxo.
 
 # --- from behind ---------------------------------------------------------------------------------------------------
 HEAD_U = """
-.......................oo.
-...ooo................o5o.
-..o665oo............oo54o.
-.o655555ooooooooooooo6554o
-.o4oo5556666776666655554o.
-..o.o5566677777766665544o.
-....o5566677777776666544o.
-....o5566677777766665544o.
-....o45566667776666655443o
-....o44556666666665544443o
-....o34455566665555444433o
-....o33445555555554444332o
-.....o334444555444443332o.
-.....o22334444444433322o..
-......o223333333333222o...
-.......oo2222222222oo.....
-.........oooooooooo.......
+......................oo....
+.....................o5o....
+..ooo....oooooooo...o55o....
+.o665oooo66777766ooo4556o...
+.o655555666777777666455566o.
+.o4o4455667777777766544556o.
+.oo.o445667777777777665445o.
+....o455667777777777666554o.
+...o34556677777777776665544o
+...o34556667777777766665544o
+...o34455666677776666555443o
+...o33445556666666665554433o
+...o23344555566666555544332o
+...o22334445555555554443322o
+....o223334444444444333322o.
+.....o2222333333333332222o..
+......oo22222222222222oo....
+........oooooooooooooo......
 """
 HEAD_U_HOWL = """
 ...........oooo...........
@@ -350,31 +351,28 @@ o4oo555666665566666655554o
 .......oooooooooooo.......
 """
 MANE_U = """
-..................oo................
-.........oo......ozo......oo........
-........ozo......oyyo....oyo........
-........oyyo....oyyyo...oyyo...oo...
-...oo...owyyo..oowyyyo.oywyo..oyo...
-...oyo.oowwyyooywwyywyoywwyooyyo....
-...ozyooywvwwyyywwvwwyyywwvyyywo....
-....owyyywvvwwywwvvvwwywwvvwywwo....
-.oo.ovwwywwvvwwwwvyvvwwwvvwwwwvo.oo.
-.ozyoovwwwwyvvwwvvyyvvwwvvywwwvooyzo
-..owyyvvwwwyyvvwvvwyyvvwvvywwvvyywo.
-...owwwvvwwwyyvvvwwwyyvvvyywwvvwwo..
-....ovwwvvwwwyyvvwwwwyyvyywwvvwwvo..
-.oooouvwwvvwwwyvvvwwwwvyywwvvwwvuoo.
-.ozyyyuvvwvvwwwvvvvwwwvywwvvwwvuyyo.
-..oowwwuvvwvvwwwuvvvwwvwwvvwvvuwwo..
-....ovvwuuvvvvwwuuvvwwvwvvvvuuwvo...
-.....ouvvwuuvvvwwuvvwvvvvvuuwvvo....
-......uuvvwuuvvvwuuvvvvvuuwwvuu.....
-.......uuvvvuuvvvwuvvvuuvvvuuu......
-........uuuvvuuvvwuvvuuvvuuu........
-..........uuuvuuvvvvuuvuuu..........
-............u.uuuvvuuu.u............
-...............uuvvuu...............
-.................uu.................
+.o...........ooo........ooo...........o.
+ozoo......ooozyyooo..oooyyzooo......oozo
+oyyzoo.ooozyyywwyyyooyyywwyyyzooo.oozyyo
+.owyyyoozyywwwwwwwyyyywwwwwwwyyzooyyywo.
+..oowwyyywwwwvvwwwwyywwwwvvwwwwyyywwoo..
+....owwwwwwvvuuwwwwwwwwwwuuvvwwwwwwo....
+...oyywwwvvuuwwwwwwwwwwwwwwuuvvwwwyyo...
+.ooywwwvvuuwwywwvwwwwwwvwwywwuuvvwwwyoo.
+ozyywvvuuwwyywwvuwwwwwwuvwwyywwuuvvwyyzo
+oyywvvuowyywwwvuywwwwwwuvwwyywwuuvvwyyzo
+.oooooowyywwwvuyywwwwwwyuvwwwyywouvvwyyo
+....ooyywwwvuwywwwwvwwwyyuvwwwyywoooooo.
+..oozyywwwvuwyywwwvuvwwwwywuvwwwyyoo....
+.ozyywwwvuuwyywwwvuwuvwwwyywuvwwwyyzoo..
+.oyywwvuuowyywwwvuwywuvwwwyywuuvwwwyyzo.
+..oooooooyywwwvuwyywwyywuvwwwyyooooooo..
+...........ozyywwvuwwuvwwyyzo...........
+..........ozyywwvowyywovwwyyzo..........
+..........oyywwvoowyywoovwwyyo..........
+...........oooooo.oyyo.oooooo...........
+..................ozzo..................
+...................oo...................
 """
 BODY_U = """
 ..........oooooooooo..........
@@ -382,58 +380,58 @@ BODY_U = """
 .....oo4433ssssssss3344oo.....
 ....o444433ssssssss334443o....
 ...o4455433ssssssss3344443o...
-...o4555443ssssssss3344443o...
-..o44555543ssssssss33445443o..
-..o455555433ssssss334455443o..
-..o455665543ssssss334555543o..
-..o4556655443ssss3344555443o..
-..o4456655544333333445555443o.
-..o34555555443333334455554433o
-..o3445555444433334444554433o.
-..o3344554444333333444444332o.
-..o2334444443322223344443322o.
-...o23344443322222233443322o..
-...o22334333221111223333222o..
-....o122333221111112233221o...
-.....o1122221o....o122211o....
-......oooooo........oooooo....
+..o44555443ssssssss33444443o..
+..o45555443ssssssss33445443o..
+.o4455665433ssssss3344555443o.
+.o4556665443ssssss3344555543o.
+.o45666655433ssss33445565543o.
+.o45666655443333334445565543o.
+.o45666655443322334455665443o.
+.o44566655443222234455665443o.
+.o34556554433222233445655433o.
+.o33445554432222223344544433o.
+..o3344444332211223334444332o.
+..o23344443322..22333444332o..
+...o2334433221..1223344332o...
+....o22333221o..o122333221o...
+.....ooooooo......ooooooo.....
 """
 HIND_U = {'stand': """
-..44554....
-.4455665...
-.44556654..
-o344555543o
-o334455443o
-o233444433o
-.o2334433o.
-.o1233332o.
-..o123322o.
-..o122332o.
-...o12332o.
-...okk23o..
-...okKKxo..
-...okKKxo..
-...okKKxo..
-..okkKKxxo.
-..okKKKxxo.
-..okkKKKxo.
-...ooooooo.
-""", 'lift': """
-..44554....
-.4455665...
-.44556654..
-o344555543o
-o334455443o
-o233444433o
-.o2334433o.
-.o1233332o.
-..o12332o..
-..okk23o...
+..4455544..
+.445555443.
+.445554433.
+.344554433.
+o344444332o
+o334444322o
+.o3344332o.
+.o2334332o.
+..o23332o..
+..o23332o..
+..o22332o..
+..okk23xo..
 ..okKKxxo..
-.okkaaaxo..
-.okaabaaxo.
+..okKKKxo..
+..okKKKxo..
+..okKKKxo..
+.okkKKKxxo.
+.okKKKKKxo.
+.okkKKKkxo.
+..ooooooo..
+""", 'lift': """
+..4455544..
+.445555443.
+.445554433.
+.344554433.
+o344444332o
+o334444322o
+.o3344332o.
+..o23332o..
+..okk23xo..
+.okKKKKxxo.
 .okkaaakxo.
-..oooooooo.
+.okaabbaxo.
+.okkaaakxo.
+..ooooooo..
 """}
 FORE_U = {'stand': """
 .2333332.
@@ -679,7 +677,7 @@ HEAD_DR = """
 .o3445566ooo67776ooo66o.......
 .o344556oooooo66ooooo5o.......
 o2344556oEEEooo55oEEoo5o......
-o2344556oEYWEo5bb5oWYo5o......
+o2344556oEYWEo5bb5oYEo5o......
 .o2344556oEEEo5bcdcoEo55o.....
 .o23445556oooo5bcdddoob5o.....
 o1233445555555bbcddddddco.....
@@ -706,7 +704,7 @@ HEAD_DR_BITE = """
 ..o3445566oo7777766ooo........
 .o34455666oooo776oooo6o.......
 .o344556ooooooo5oooooo5o......
-o2344556oEYWEo5bb5oWYo5o......
+o2344556oEYWEo5bb5oYEo5o......
 o23445566oEEEo5bcdcoEo55o.....
 .o23445556oooo5bcdddoob5o.....
 .o233445555555bbcddkkkdco.....
@@ -773,6 +771,31 @@ HEAD_UR = """
 ..uvvwwyuvwyz4wyz433333aaooo..
 ...uuvvwwuvwwyuvwyz332222ao...
 ....uuuvvwuuvwwuvwwy2221oo....
+......uuuvvuuvvwuuvvw21oo.....
+.........uuuuuuuuuuuuooo......
+"""
+HEAD_UR_BITE = """
+..................oo..........
+.................o5o..........
+................o55o..........
+...ooo.........o455o..........
+..o665oo......o4556o..........
+.o65555ooooooo44556jo.........
+.o544455666665445566jo........
+.oo3o556667766655566j6o.......
+..oo.o5667777766666666o.......
+....o45667777777666666o.......
+....o455667777776666666o......
+...o34556677777766655oo6o.....
+...o3445556677666655oooo5oo...
+...o3445556666666655oEYo5bcoo.
+..ovz4455556666655554oo5bccdkk
+.ovwyz4555z55555555445bbccddkk
+.ovwwyz455yz5555z44444abWooWoo
+.ouvwwyz4wyz455yz44433aammmo..
+..uvvwwyuvwyz4wyz433333amtWo..
+...uuvvwwuvwwyuvwyz332222bbco.
+....uuuvvwuuvwwuvwwy2221aaoo..
 ......uuuvvuuvvwuuvvw21oo.....
 .........uuuuuuuuuuuuooo......
 """
@@ -904,6 +927,67 @@ o3445555444332233333333333222o..
 """
 
 
+# the diagonals' stride: a foreleg reaching out ahead, a hind leg pushed out behind
+FORE_DR_REACH = """
+..44554..........
+.4455665.........
+.3445665443......
+o34455554443.....
+o334455554443....
+.o33444554443o...
+..o33344444433o..
+...oo333444433o..
+.....oo2333332o..
+.......o2k3332o..
+........okKK3xxo.
+........okKKKxxxo
+.......okKKKxxxxo
+.......okKoKxoKxo
+.......okokKokKxo
+........oooooooo.
+"""
+HIND_DR_PUSH = """
+......3444443..
+.....344555443.
+....34455555443
+....34455544432
+...o3445444332.
+..o3445443322o.
+..o344443322o..
+.o23443332oo...
+.o2344332o.....
+.o223332o......
+o22332oo.......
+okk22o.........
+okKKo..........
+okKKxo.........
+.okKKxo........
+.okokxo........
+..oooo.........
+"""
+HIND_UR_PUSH = """
+....4455544...
+...445555443..
+...445554433..
+..o344554433..
+..o34444433o..
+.o334444332o..
+.o334443332o..
+.o33443332o...
+o2334332oo....
+o233322o......
+o22332o.......
+ok2332o.......
+okk23o........
+okKKKxo.......
+okkaakxo......
+okaabbxo......
+okkaakxo......
+.oooooo.......
+"""
+JOINT_X = {FORE_DR_REACH: 5, HIND_DR_PUSH: 10, HIND_UR_PUSH: 8}      # where a leg hangs from, when not its middle
+
+
 def flip(s):
     """The mirror drawing: a flame's other flicker."""
     rows = s.strip('\n').split('\n')
@@ -934,9 +1018,9 @@ VIEWS = {
         'forward': (0, 1),
     },
     'up': {
-        'order': ['head', 'left fore', 'right fore', 'body', 'left hind', 'right hind', 'tail', 'mane'],
-        'rest': {'body': (56, 72), 'tail': (56, 77), 'mane': (56, 65), 'head': (56, 57), 'left fore': (47, 84),
-                 'right fore': (64, 84), 'left hind': (47, 85), 'right hind': (65, 85)},
+        'order': ['crest', 'head', 'left fore', 'right fore', 'body', 'left hind', 'right hind', 'tail', 'mane'],
+        'rest': {'body': (56, 72), 'tail': (56, 77), 'mane': (56, 69), 'crest': (56, 64), 'head': (56, 62), 'left fore': (47, 84),
+                 'right fore': (64, 84), 'left hind': (48, 85), 'right hind': (64, 85)},
         'ground': {'left fore': 8, 'right fore': 8, 'left hind': 0, 'right hind': 0},
         'forward': (0, -1),
     },
@@ -962,16 +1046,17 @@ DRAWINGS = {      # view: bone: {name: (drawing, its joint)}; the joint sits on 
              'ruff': (RUFF_F, (8, 0)), 'collar': (COLLAR_F, (11, 0)), 'head': {'rest': (HEAD_F, (13, 13)), 'bite': (HEAD_F_BITE, (13, 13)),
                                                      'howl': (HEAD_F_HOWL, (13, 17))},
              'fore': FORE_F, 'hind': HIND_F},
-    'up': {'body': (BODY_U, (15, 2)), 'tail': (TAIL_U, (8, 1)), 'mane': (MANE_U, (18, 11)),
-           'head': {'rest': (HEAD_U, (14, 8)), 'bite': (HEAD_U, (14, 8)), 'howl': (HEAD_U_HOWL, (13, 12))},
+    'up': {'body': (BODY_U, (15, 2)), 'tail': (TAIL_U, (8, 1)), 'mane': (MANE_U, (20, 8)),
+           'crest': ('\n'.join(MANE_F.strip('\n').split('\n')[:15]), (22, 14)),      # the far side of the ring, over the crown
+           'head': {'rest': (HEAD_U, (14, 10)), 'bite': (HEAD_U, (14, 10)), 'howl': (HEAD_U_HOWL, (13, 12))},
            'fore': FORE_U, 'hind': HIND_U},
     'down-side': {'body': (BODY_DR, (17, 2)), 'tail': ({k: flop(t) for k, t in TAIL_UR.items()}, (21, -4)), 'mane': (MANE_F, (22, 14)),
                   'ruff': (RUFF_F, (8, 0)), 'collar': (COLLAR_F, (11, 0)),
                   'head': {'rest': (HEAD_DR, (13, 13)), 'bite': (HEAD_DR_BITE, (13, 13)), 'howl': (HEAD_HOWL, (13, 17))},
-                  'fore': FORE_F, 'hind': HIND_DR},
+                  'fore': dict(FORE_F, reach=FORE_DR_REACH), 'hind': dict(HIND_DR, push=HIND_DR_PUSH)},
     'up-side': {'body': (BODY_UR, (16, 2)), 'tail': (TAIL_UR, (21, 3)), 'mane': ({'a': MANE_UR, 'b': MANE_UR_B}, (16, 17)),
-                'head': {'rest': (HEAD_UR, (13, 12)), 'bite': (HEAD_UR, (13, 12)), 'howl': (HEAD_UR_HOWL, (13, 17))},
-                'fore': FORE_U, 'near fore': FORE_UR, 'hind': HIND_U},
+                'head': {'rest': (HEAD_UR, (13, 12)), 'bite': (HEAD_UR_BITE, (13, 12)), 'howl': (HEAD_UR_HOWL, (13, 17))},
+                'fore': FORE_U, 'near fore': FORE_UR, 'hind': dict(HIND_U, push=HIND_UR_PUSH)},
 }
 
 
@@ -980,7 +1065,7 @@ def rig(view):
     bones = [Bone('body', None, v['rest']['body'], bone_angle(*v['forward']), 16)]
     for n in v['order']:
         if n != 'body':
-            up = n in ('mane', 'head', 'tail')
+            up = n in ('mane', 'crest', 'head', 'tail')
             bones.append(Bone(n, 'body', v['rest'][n], bone_angle(0, -1 if up else 1), 10))
     return Rig((CELL, CELL), bones, v['order'])
 
@@ -1006,7 +1091,8 @@ def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell
                 d = dict(d, hind={k: flip(g) for k, g in HIND_F.items()})
             if view == 'up-side' and n == 'right fore':
                 kind = 'near fore'                              # the one foreleg seen whole from behind
-            s = d[kind].get(legs[i]) or d[kind]['lift']         # a far foreleg's reach is out of sight
+            s = d[kind].get(legs[i]) or d[kind]['lift' if heights[i] else 'stand']    # a stride seen end-on is no drawing
+            jx = 6 if kind == 'near fore' else JOINT_X.get(s, size(s)[0] // 2)
             if (view, n) in (('down-side', 'right fore'), ('down-side', 'right hind'), ('up-side', 'left fore')):
                 s = far(s)                                      # the legs on the far side, in shade
             w, h = size(s)
@@ -1015,7 +1101,6 @@ def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell
             if heights[i]:
                 top = min(top, y + by)                          # off the ground it hangs from the body, never below it
             assert top <= y + by + 4, f'{view}: {n} leaves the body by {top - y - by} px'
-            jx = 6 if kind == 'near fore' else w // 2
             parts[n] = (draw(s), (x - jx, y), (bx, top - y))
             continue
         spec = d[n][head] if n == 'head' else d[n]
@@ -1024,7 +1109,7 @@ def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell
             s = s[tail]
             if j[1] < 0:                                        # from the front its rump end is at the bottom
                 j = (j[0], size(s)[1] + j[1])
-        elif n == 'mane':
+        elif n in ('mane', 'crest'):
             if isinstance(s, dict):                             # its flicker is drawn: this mane is not symmetrical
                 s = s[mane]
             else:
@@ -1035,15 +1120,15 @@ def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell
         ox = oy = 0
         if n == 'head':
             ox, oy = fx * nod, fy * nod + dip
-        elif n == 'mane':
+        elif n in ('mane', 'crest'):
             oy = dip // 2
         elif n == 'collar':
             oy = bell
         put(n, s, j, bx + ox, by + oy)
-    return parts
+    return rig(view).seal(parts, 'body', PAL['o'])
 
 
-S, L, R = 'stand', 'lift', 'reach'
+S, L, R, P = 'stand', 'lift', 'reach', 'push'
 
 
 # the tail's drawing in every frame, the side view's own, so it moves as one tail whichever way the wolf turns
@@ -1062,17 +1147,17 @@ def actions(view):
     run = [
         p(lift=3, mane='a', dip=2, legs=(L, L, L, L), heights=(6, 5, 4, 5)),
         p(lift=0, mane='b', dip=0, legs=(L, L, S, L), heights=(5, 6, 0, 2)),
-        p(lift=1, mane='a', dip=-1, legs=(L, r, S, S), heights=(6, 4, 0, 0)),
-        p(lift=4, mane='b', dip=-1, legs=(r, r, L, L), heights=(4, 4, 5, 6)),
-        p(lift=0, mane='a', dip=1, legs=(S, r, L, L), heights=(0, 1, 6, 5)),
+        p(lift=1, mane='a', dip=-1, legs=(L, r, P, S), heights=(6, 4, 0, 0)),
+        p(lift=4, mane='b', dip=-1, legs=(r, r, P, P), heights=(4, 4, 5, 6)),
+        p(lift=0, mane='a', dip=1, legs=(S, S, P, P), heights=(0, 0, 6, 5)),
         p(lift=0, mane='b', dip=2, legs=(S, S, L, L), heights=(0, 0, 4, 3)),
     ]
     attack = [
         p(at=-1, lift=-2, mane='b', dip=2),
         p(at=-3, lift=-4, mane='a', dip=3),
-        p(at=0, lift=2, mane='b', head='bite', dip=-2, legs=(L, r, S, S), heights=(6, 4, 0, 0)),
-        p(at=3, lift=5, mane='a', head='bite', nod=1, dip=-1, legs=(r, r, L, L), heights=(5, 4, 4, 5)),
-        p(at=4, lift=-1, mane='b', nod=1, dip=3, legs=(S, S, L, L), heights=(0, 0, 4, 3), bell=1),
+        p(at=0, lift=2, mane='b', head='bite', dip=-2, legs=(L, r, P, P), heights=(6, 4, 0, 0)),
+        p(at=3, lift=5, mane='a', head='bite', nod=1, dip=-1, legs=(r, r, P, P), heights=(5, 4, 4, 5)),
+        p(at=4, lift=-1, mane='b', nod=1, dip=3, legs=(S, S, P, P), heights=(0, 0, 4, 3), bell=1),
         p(at=4, lift=-2, mane='a', nod=1, dip=4, bell=1),
         p(at=2, lift=-1, mane='b', dip=2),
         p(at=1, mane='a', dip=1),

@@ -120,6 +120,35 @@ class Rig:
         cels[POSE_LAYER] = pose
         return cels, pose, offsets
 
+    def seal(self, parts, bone, colour, limit=3):
+        """Close the see-through specks (up to `limit` px, shut in on every side) that parts leave between them: they
+        twinkle against the ground as the creature moves. They go on `bone`'s art in the given colour."""
+        w, h = self.size
+        px = self.frame(parts)[1].load()
+        empty = {(x, y) for y in range(h) for x in range(w) if not px[x, y][3]}
+        specks = []
+        while empty:
+            todo = [empty.pop()]
+            patch = list(todo)
+            while todo:
+                x, y = todo.pop()
+                for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if q in empty:
+                        empty.remove(q)
+                        todo.append(q)
+                        patch.append(q)
+            if len(patch) <= limit:
+                specks += patch
+        im, (x0, y0), off = parts[bone][:3]
+        art = Image.new('RGBA', (w, h))
+        art.paste(im, (x0, y0), im)
+        for x, y in specks:
+            x, y = x - off[0], y - off[1]
+            if 0 <= x < w and 0 <= y < h and not art.getpixel((x, y))[3]:
+                art.putpixel((x, y), tuple(colour) + (255,))
+        parts[bone] = (art, (0, 0), off) + tuple(parts[bone][3:])
+        return parts
+
     def write(self, path, frames, tags, durations, fps):
         """frames: [{bone: (Image, rest xy, offset)}], one per frame. Returns the posed frames."""
         layers = self.layers()

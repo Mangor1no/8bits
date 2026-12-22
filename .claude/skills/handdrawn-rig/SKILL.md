@@ -130,6 +130,13 @@ Layers in the `.pxo`: `fox base` and `wolf` (draw edits on `wolf`).
   2026-12-22). There: rooted behind the skull, streaming back and down over the shoulders, the head in front of it with
   a few tufts of the near fur over the back of the skull, so it is not a ball on a cushion. Its flicker is a second
   drawing, not a mirror. Keep the top of the head at the same row as in the side and back views.
+- **From straight behind** the mane is two drawings: the crest (the front view's, over the crown, behind the head) and
+  locks parting at the nape and sweeping out and down over the back. Straight spikes from one point read as a star, and
+  chevrons as feathers. Leave the dark back showing between the mane and the tail.
+- **The diagonals need their own stride**: a hind leg pushed out behind, a foreleg reaching ahead (`JOINT_X` says where
+  such a leg hangs from). A leg that only gets shorter reads as a stub.
+- **Before shipping, check every frame** for: loose pixels; see-through specks of 1-3 px between parts (`Rig.seal` closes
+  them); the head's top row, within 4 px across the views; and a ring of all 8 directions per action, side by side.
 - **The mane and collar follow the head half the way** (`pose()` splits `nod`), and the gallop and lunge carry the head
   low and forward. Check every view side by side at the same zoom before animating, then every posed frame for gaps.
 - **A boss's projects feed the game through `boss_assets.py`** (`handdrawn_assets.boss_frames`); the hit must fall on
