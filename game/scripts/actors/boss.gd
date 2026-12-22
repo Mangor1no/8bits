@@ -15,6 +15,7 @@ const WINDUP_MS := 650
 const STALK := 34.0                                    # px/s: a walk's planted paws are drawn to hold the ground at this,
 const GALLOP := 118.0                                  # and a run's at this, for a boss that has both
 const FAR := [84.0, 50.0]                              # such a boss gallops from beyond the first, stalks from the second
+const TURN_MS := 83                                    # its body turns one drawing at a time, at 12 a second
 
 var id := "gloomhound"
 var info: Dictionary
@@ -31,6 +32,8 @@ var attack := ""
 var marker: Marker
 var damage := 10
 var speed := 30.0
+var aim := 2                                           # the way it means to face: its strikes go there, its body (dir)
+var turned_at := 0                                     # follows, turning
 var reach := Vector2(24, 24)                           # how far ahead it strikes: across the screen, and up or down it
 var length := 0.0                                      # half the body of a boss on four legs
 var safe_until := 0
@@ -143,6 +146,19 @@ func _way(to: Vector2) -> Vector2:
 	return to.normalized()
 
 
+func _face(way: Vector2) -> void:
+	## It means to face this way, unless it nearly does: on the edge of two views it would flicker between them.
+	if absf(angle_difference(way.angle(), aim * PI / 4.0)) > PI / 8.0 + 0.1:
+		aim = dir8(way)
+
+
+func _turn() -> void:
+	## A body this big comes round through the views between, the short way, never in one jump.
+	if dir != aim and Game.now() - turned_at >= TURN_MS:
+		dir = posmod(dir + signi(wrapi(aim - dir, -4, 4)), 8)
+		turned_at = Game.now()
+
+
 func _rest(ms: int) -> void:
 	state = "rest"
 	state_at = Game.now() + ms
@@ -171,6 +187,8 @@ func _physics_process(_dt: float) -> void:
 	match state:
 		"rest":
 			velocity = Vector2.ZERO
+			if state_at - t < TURN_MS * 4:             # it comes round to him before it sets off
+				_face(to)
 			if t >= state_at:
 				if speed > 0.0 and (to / reach).length() > 1.0 and _gait(to.length()):
 					state = "move"
@@ -179,7 +197,7 @@ func _physics_process(_dt: float) -> void:
 		"move":
 			_gait(to.length())
 			var way := _way(to)
-			dir = dir8(way)
+			_face(way)
 			velocity = way * speed
 			if (to / reach).length() <= 1.0:
 				_windup(hero)
@@ -205,6 +223,7 @@ func _physics_process(_dt: float) -> void:
 			if anim_time() >= frames * int(a[2]):
 				_rest(1000 - mini(500, chapter * 15))
 	move_and_slide()
+	_turn()
 	_frame(state == "rest" or state == "move")
 
 
@@ -216,14 +235,14 @@ func _windup(hero: Hero) -> void:
 	attack = list[attack_i % list.size()]
 	attack_i += 1
 	var to := hero.global_position - global_position
-	dir = dir8(to / reach)
+	aim = dir8(to / reach)
 	var root := attack.rstrip("23X")
 	if root in SPECIAL:
 		marker.position = global_position
 		marker.radius = maxf(maxf(34.0, cell * 0.32), reach.x * 1.1)
 	elif speed > 0.0:
 		var ahead := clampf((to / reach).length(), 0.4, 0.8) if length > 0.0 else 0.8        # no safe spot under its chin
-		marker.position = global_position + Vector2.from_angle(dir * PI / 4.0) * reach * ahead
+		marker.position = global_position + Vector2.from_angle(aim * PI / 4.0) * reach * ahead
 		marker.radius = maxf(20.0, cell * 0.2)
 	else:
 		marker.position = hero.global_position

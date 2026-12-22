@@ -4,8 +4,8 @@ import math
 from lib.pen import Part
 
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, canvas, collar_part, folded, glow, higher, howl_pose,
-                      landmarks, limb, mane_part, shape, staged, tail_part)
-from .fire import licks
+                      landmarks, limb, mane_part, shape, staged, tail_part, under_collar)
+from .fire import UNEVEN, blown, licks
 from .skeleton import HEAD, View, clamp, leg_rest
 
 VIEW = View(-90)
@@ -51,6 +51,18 @@ def ruff(cv, b):
     p.fill(shape('nk: 0,24 8,22 ch: 11.4,18 tufts: 13.4,12! 9.4,13 9,7! 5.6,9 3.8,3.4! 0,6', b, 'ch', sym=True), 'b')
     p.tone(shape('nk: -8,22 -3,20 ch: -3.4,9 -5.4,10 -8.4,8.6! -8.6,13.6 -12.6,13! -10.6,18', b, 'ch'), 'c')
     p.tone(shape('cb: 0,9 3.4,7.4 5,10 7,8.6 9,4 3,1 0,1', b, 'cb', sym=True), 'a')
+    return p.tidy()
+
+
+def bib(cv, pose):
+    """The white chest as a lowered head leaves it: two tufts to a side of the bell, the throat above them in shade."""
+    b = under_collar(VIEW, pose, 0, -9.6)
+    p = Part(cv, 'ruff')
+    p.fill(shape('co: 0,19 7,18 10,12 12.6,6.4 tip: 12,1.6! co: 9.6,1.4 tip: 8,-4.6! co: 5.4,-2.4 tip: 3.4,-7! co: 0,-5', b, 'co',
+                 sym=True), 'b')
+    p.tone(shape('co: -13,7 tip: -12.4,2 co: -9.6,2.4 tip: -8.2,-2.6 co: -6,-1 -4.4,1 -4,9', b, 'co'), 'c')
+    for t in ('co: 0,0 4.6,-1 tip: 4.4,-7.4 0,-7.4', 'co: 0,3 6,4.4 11,10 11,19 0,20'):
+        p.tone(shape(t, b, 'co', sym=True), 'a')
     return p.tidy()
 
 
@@ -148,6 +160,8 @@ def howling(cv, pose):
             return shape(t, b, 'eb', flip=side)
         p.fill(ear('5.4,56 17,50.6! 8,48'), '2')
         p.tone(ear('8,54 15,50.6! 8.6,49.6'), 'i')
+    p.fill(sym('eb: 0,57.4 4,57.2 7.4,55 9,50 0,48'), '3')              # the skull, till the muzzle covers it
+    p.tone(s('eb: -5.4,55 -3,57 0,57.6 3.4,56.4 4,54.4 1.6,53 -2.4,52.4'), '4')
     p.fill(sym('nk: 0,30 6,31 10,36.6 9.6,43 ck: 8.4,48 0,50'), '3')
     p.fill(sym('nk: 0,29 5,31.4 7.4,38 6.4,44 ck: 5.4,48 0,50'), 'b')
     p.tone(s('nk: -5.6,38 -4.6,44 0,46 1,40 -1.6,36! -3,40 -4.4,34!'), 'c')
@@ -172,8 +186,13 @@ def howling(cv, pose):
     return p
 
 
+def tail_aside(pose):
+    """Its body would hide the tail: how far aside and down it is drawn, to come out past its flank."""
+    return 11, -6 if pose.sits else -22
+
+
 def draw(pose):
-    pose = staged(pose.solve(), bow=18)
+    pose = staged(pose.solve(), bow=18, tail=10, wag=42, curl=66)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     lifted = clamp(pose.head / 60, 0, 1) if pose.head > HOWLS else 0.0          # the chin off the collar
@@ -185,10 +204,13 @@ def draw(pose):
         if not far:                                                             # a pounce spreads its paws
             r += math.copysign(clamp((getattr(pose, key)[1] - 6) * .3, 0, 5), r)
         return limb(cv, f'{side} {d.kind}', d, j0, v.leg(pose, key, r), on, (j0[3][0], 0), FAR if far else None, flip=r > 0)
-    mane = sorted(licks(pose), key=lambda l: l[0][0][0])                        # the shoulders' first, the face's last
-    parts = [None if pose.sits else tail_part(cv, v, pose), leg('rh', 9.4), leg('lh', -9.4), body(cv, b),
+
+    def burn(x, a):                                                             # the crest is hidden by a howling muzzle
+        return .5 if lifted and not a else UNEVEN.get(a, 1), 1, 0
+    mane = [blown(pose, q) for q in sorted(licks(pose, burn), key=lambda l: l[0][0][0])]    # the shoulders' first
+    parts = [tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), -6, False, 0, *tail_aside(pose)), leg('rh', 9.4), leg('lh', -9.4), body(cv, b),
              leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), 60),
-             ruff(cv, b)]
+             ruff(cv, b) if lifted else bib(cv, pose)]
     collar = collar_part(cv, v, pose, 76, 284, 0, -7.6 + 5 * lifted, 1.42 - .3 * lifted)
     bell = bell_part(cv, *bell_at(v, pose, 0, -8.6 + 5 * lifted), BELL_NEAR)
     face = head(cv, b, pose)                                                    # the jaw hangs over the bell; a howl bares it

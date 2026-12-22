@@ -20,18 +20,18 @@ STAND = dict(rf=(9.5, 0, 0), lf=(17, 0, 0), rh=(-19, 0, 0), lh=(-8, 0, 0))
 
 def _breath(i):
     """In fast, held, out slowly."""
-    beats = (0, .5, .9, 1, .8, .5, .22, .05)
-    i %= 8
+    beats = (0, .38, .78, .97, 1, .93, .78, .59, .4, .23, .1, .02)
+    i %= 12
     a = int(i)
-    return beats[a] + (beats[(a + 1) % 8] - beats[a]) * (i - a)
+    return beats[a] + (beats[(a + 1) % 12] - beats[a]) * (i - a)
 
 
 def idle(i):
-    """A hunched, angry breath: the chest leads, the hips and the head ride it a beat late, an ear flicks."""
-    b, h, l, t = _breath(i), _breath(i - 1.2), _breath(i - 2.2), TAU * i / 8
+    """A hunched, angry breath a second, drawn on twos: the chest leads, the hips and the head ride it late, an ear flicks."""
+    b, h, l, t = _breath(2 * i), _breath(2 * i - 1.7), _breath(2 * i - 3.2), TAU * i / 6
     return dict(STAND, chest=(-.4 * b, -1.6 + 3 * b, -1.4 + 3.4 * b), hips=(.3, -.4 + .9 * h, -.6 * h), neck=-3 + 4 * h,
-                head=-3 + 5 * l, jaw=1.5 + 4.5 * (1 - l), ears=(4, 4, 4, 4, 26, -10, 8, 4)[i], scap=(.8 * b, .8 * b),
-                flow=i / 8, flare=.97 + .1 * b, tail=(6 * math.sin(t + .4), 4 * math.sin(t - .6)), wag=36 + 16 * math.sin(t - .3),
+                head=-3 + 5 * l, jaw=1.5 + 4.5 * (1 - l), ears=(4, 4, 4, 26, -8, 5)[i], scap=(.8 * b, .8 * b),
+                flow=i / 6, flare=.97 + .1 * b, tail=(6 * math.sin(t + .4), 4 * math.sin(t - .6)), wag=36 + 16 * math.sin(t - .3),
                 sway=(.8 * math.sin(t + .6), 0))
 
 
@@ -39,7 +39,7 @@ def _foot(phase, middle, duty, lift, heel):
     """A walking paw's (x, height, heel lift): planted for `duty` of the stride (phase 0: it lands), the heel peeling off at
     the end, then flicked forward, past its mark and back."""
     phase %= 1.0
-    run = WALK_SPEED / FPS * 8 * duty
+    run = WALK_SPEED / FPS * 12 * duty
     if phase < duty:
         u = phase / duty
         return middle + run / 2 - run * u, 0, heel * max(0, (u - .6) / .4) ** 1.3
@@ -50,8 +50,9 @@ def _foot(phase, middle, duty, lift, heel):
 
 
 def walk(i):
-    """It stalks: low, the head steady and forward, the shoulder blades sliding by turns, the hips rolling."""
-    p, t = i / 8, TAU * i / 8
+    """It stalks, one long stride a second: low, the head steady and forward, the shoulder blades sliding by turns, the
+    hips rolling."""
+    p, t = i / 12, TAU * i / 12
     hind, fore = (-15.5, .62, 6, 52), (13, .62, 7.5, 66)
     return dict(rh=_foot(p, *hind), rf=_foot(p - .25, *fore), lh=_foot(p - .5, *hind), lf=_foot(p - .75, *fore),
                 hips=(0, -1.6 + 1.2 * math.cos(2 * t + .6), 2.2 * math.sin(2 * t)),
@@ -164,7 +165,7 @@ def howl(i):
 
 
 # action: (its poses, how many drawings, how many twelfths of a second each, whether it loops, what comes before it)
-ACTIONS = {'idle': (idle, 8, 1, True, None), 'walk': (walk, 8, 1, True, None), 'run': (run, 6, 1, True, None),
+ACTIONS = {'idle': (idle, 6, 2, True, None), 'walk': (walk, 12, 1, True, None), 'run': (run, 6, 1, True, None),
            'attack_windup': (attack_windup, 4, 2, False, 'idle'), 'attack': (attack, 6, 1, False, 'attack_windup'),
            'howl_windup': (howl_windup, 4, 2, False, 'idle'), 'howl': (howl, 8, 1, False, 'howl_windup')}
 _made = {}

@@ -8,7 +8,7 @@
    64,
    113
   ],
-  "top": 25,
+  "top": 30,
   "shadowW": 14,
   "shadowL": 30,
   "dirs": [
@@ -24,12 +24,12 @@
   "anims": {
    "idle": [
     0,
-    8,
-    83
+    6,
+    167
    ],
    "walk": [
     8,
-    8,
+    12,
     83
    ],
    "run": [
@@ -43,19 +43,22 @@
     167
    ],
    "attack": [
-    32,
+    0,
     6,
-    83
+    83,
+    "enemies/gloomhound-2.png"
    ],
    "howl_windup": [
-    40,
+    8,
     4,
-    167
+    167,
+    "enemies/gloomhound-2.png"
    ],
    "howl": [
-    48,
+    16,
     8,
-    83
+    83,
+    "enemies/gloomhound-2.png"
    ],
    "dissolve": [
     0,

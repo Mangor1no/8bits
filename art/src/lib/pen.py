@@ -269,10 +269,38 @@ class Part:
                     mk[X + i, Y + j] = 255
         return self
 
-    def tidy(self, passes=2):
-        """No orphan pixels: a pixel whose tone none of its four neighbours share takes the tone most of the eight have."""
+    def mend(self):
+        """A limb that folds over itself leaves slits a pixel or two wide, and lines run down both their sides: they close, in
+        the tones beside them."""
+        gaps = minus(ImageChops.invert(grow(ImageChops.invert(grow(self.mask)))), self.mask)
+        x0, y0, x1, y1 = gaps.getbbox() or (0, 0, 0, 0)
+        slit = {(x, y) for y in range(y0, y1) for x in range(x0, x1) if gaps.getpixel((x, y))}
+        while slit:
+            near = {q: [self.ink.getpixel(n) for n in ((q[0] + i, q[1] + j) for i, j in SIDES) if self.mask.getpixel(n)] for q in slit}
+            for (x, y), tones in near.items():
+                if tones:
+                    self.ink.putpixel((x, y), max(sorted(set(tones)), key=tones.count))
+                    self.mask.putpixel((x, y), 255)
+                    slit.remove((x, y))
+        return self
+
+    def tidy(self, gap=14, passes=2):
+        """No gaps of up to `gap` pixels where a shape folds over itself: they take the tone around them (or lines would run
+        round each, a dark knot). No jags: a pixel alone on a flat edge goes, a notch of one in it fills. No orphan pixels:
+        one whose tone none of its four neighbours share takes the tone most of the eight have."""
         w, h, mk = self.cv.w, self.cv.h, self.mask.load()
+        for hole in pinholes(self.mask, gap):
+            rim = [self.ink.getpixel(q) for q in ((x + i, y + j) for x, y in hole for i, j in SIDES) if mk[q]]
+            for q in hole:
+                mk[q] = 255
+                self.ink.putpixel(q, max(sorted(set(rim)), key=rim.count))
         box = self.mask.getbbox()
+        for x, y, i, j in jags(mk, box, w, h):
+            if mk[x, y]:
+                mk[x, y] = 0
+            else:
+                mk[x, y] = 255
+                self.ink.putpixel((x, y), self.ink.getpixel((x - i, y - j)))
         for _ in range(passes if box else 0):
             old, new = self.ink.copy().load(), self.ink.load()
             for y in range(max(1, box[1]), min(h - 1, box[3])):
@@ -293,6 +321,15 @@ class Part:
 
 
 SIDES = (1, 0), (-1, 0), (0, 1), (0, -1)
+
+
+def jags(px, box, w, h, flat=(-3, -2, -1, 1, 2, 3)):
+    """The single pixels that break a flat edge of a mask, standing on it or missing from it. -> [(x, y, the way out)]"""
+    x0, y0, x1, y1 = box or (0, 0, 0, 0)
+    return [(x, y, i, j) for y in range(max(4, y0), min(h - 4, y1)) for x in range(max(4, x0), min(w - 4, x1)) for i, j in SIDES
+            if px[x - i, y - j] and not px[x + i, y + j]
+            and all(px[x - i + k * j, y - j + k * i] and not px[x + i + k * j, y + j + k * i] for k in flat)
+            and all(bool(px[x + k * j, y + k * i]) != bool(px[x, y]) for k in flat)]
 
 
 def patches(cells, steps=SIDES):

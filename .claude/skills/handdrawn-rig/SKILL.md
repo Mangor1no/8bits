@@ -62,7 +62,8 @@ and recoil. A rotated limb is a sketch to redraw.
 - Check every drawing at 1×, 3× and 24× (scratch viewer); judge it next to the fox and the hero.
 
 ## Animation: the user's five rules (2026-12-22)
-1. **12 fps.** A drawing on ones is 83 ms, on twos 167 ms: build-ups on twos, the action on ones.
+1. **12 fps.** A drawing on ones is 83 ms, on twos 167 ms: a breath and a build-up on twos, the action on ones. A walk is
+   slow but stays on ones, because the ground moves under its planted paws.
 2. **Plan with shapes and paths before drawing**: `python3 -m handdrawn.gloomhound --plan` draws every action as its
    body masses and the arcs that the head, paws and tail travel.
 3. **Few frames, with smears.** The gallop and the bite are 6 drawings. A smear is one *drawing* stretched along its path
@@ -77,9 +78,10 @@ And from Slynyrd's Pixelblog 55/56/22 and the quadruped walk rules:
   symmetrical. To check the rotation, play every direction in a circle; that shows errors stills hide.
 - **Keep each limb's thickness and length the same** in every frame and view. One pixel changes the read.
 - **Idle**: the breath is fast in, held, slow out; the chest leads, the hips and the head ride it a beat late, an ear
-  flicks. Even timing looks robotic.
+  flicks. Even timing looks robotic, and a breath shorter than a second is panting (slow it with twos, not more drawings).
 - **A planted paw must not slide**: it moves back exactly as fast as the creature moves forward. The hound stalks at 34
   px/s and gallops at 118 (`WALK_SPEED`, `RUN_SPEED` in `poses.py`, `STALK`, `GALLOP` in `boss.gd`): change both together.
+  Speed × loop = stride: 8 drawings at 34 px/s gave a wolf mincing steps of 23 px, 12 give it a stalk.
 - **Attack**: wind-up, launch, smear, jaws, snap (the hit), rebound, settle. The hit falls on drawing `frames / 2`.
 - **Hurt** 4 frames ~70 ms: jolt back 2 px (the feet slide too, as knockback), eyes squeezed shut, ears
   pinned, then ease back.
@@ -111,7 +113,9 @@ box of a body, another animal in each view, a mane of quills, stub legs, all one
 - **The pen** (`lib/pen.py`): curves placed point by point, inked as hard pixels at the sprite's own size, so a limb takes
   any angle and stays clean. Nothing is ever rotated or scaled as an image. Its docstring has the notation. A drawing is a
   list of `Part`s, back to front; `fill` is the shape, `tone` a cluster of light or shade on it, `soft` an area where it
-  melts into what lies behind (no line where a leg joins the body).
+  melts into what lies behind (no line where a leg joins the body). A shape that folds over itself leaves holes and thin
+  slits, and lines run round each one: a dark knot that blinks for one drawing. `tidy` closes the holes (and drops a pixel
+  standing alone on a flat edge), `mend` a limb's slits. A folded leg shuts in no gap at all, whatever its size.
 - **One skeleton, one set of poses** (`hound/skeleton.py`, `poses.py`): a pose drives all five views, so the hound is one
   animal and an action is planned once. Each view's file holds only its shapes and which bone carries which point.
 - **Stage a pose per view** (`staged(...)`): a pose right from the side can hide the face or read as nothing from the front.
@@ -129,9 +133,24 @@ What the views taught:
 - **Mouths**: a lip line that rises to the cheeks is a grin. The corners go down, the chin tucked between the fangs. Shut
   eyes need a lit lid above the lash line, or the head goes blank.
 - **The mane is a ring rooted on the neck**, and a diagonal needs its own drawing of it (the user's note).
+- **Fire seen end-on** (front and back) mirrors itself: straight equal spikes read as a star, a flower or a feather headdress.
+  `blown` bends each lick out and then up and leans them all one way, away from the tail; `UNEVEN` makes the pairs differ;
+  the white-hot flecks sit off the middle (mirrored, they are whiskers).
 - **From behind** it needs the same silhouette as from the front: the side licks stand up as a crown round the head, low in
-  the middle so the collar shows, and the rear ones fall over the spine from the same glowing heart. Flat side licks read
-  as a coat, a fan of equal spikes as a palm leaf, a seam across the mane as a seashell. Speed lays the crown flat.
+  the middle so the collar shows, and the rear ones fall over the spine from the same glowing heart, to a ragged point. Lay
+  the glow in before the tongues, or it buries them; a seam or a dark edge across the mane makes two pieces of it (a bow and
+  a skirt). Unless all its tongues hang, leave the fall out, and give the standing crown a ragged root (`hem`), or its lower
+  edge is a square bite. The coat at the tail's root goes under the mane, only its flame over it. Speed lays the crown flat.
+- **Ears stand as high over the skull in every view**, and a forward flick must not lengthen them from behind: that is a hare.
+- **A foreshortened tail** needs shorter side licks and a thinner end, none past its tip, or it is a hand or a claw. From the
+  front the body hides it: draw it past the flank (`tail_aside`), never up through the mane (a cowlick) or off the neck (a wing).
+  From behind it is nearest to us: it still needs its licks and its dark coat running into the fire, or it is a violet banana.
+- **What hangs below the collar is measured from the collar** (`under_collar`), not from the chest: the head comes down over
+  the chest, and only crumbs of white fur are left round the bell. Short broad points; long thin ones are icicles.
+- **Fill in what a moving head uncovers**: the neck inside its collar and the skull behind a half-raised muzzle, or the mane
+  shows through.
+- **Look at each part alone, in every drawing** (its mask: holes, scraps, jags). Those faults last one drawing, and a sheet at
+  3x hides them.
 - **The back diagonal**: bring the skull out from behind the collar, at the side view's size. Placed true, only a thin muzzle
   shows and it is another, smaller animal.
 - **Before calling it done, put the five standing views in one row** and compare head size, silhouette and mane.
@@ -142,11 +161,16 @@ What the views taught:
 ## In the game
 - `boss_assets.py` packs a boss's projects into its sheet (`handdrawn_assets.boss_frames`). Re-bake its dissolve afterwards
   (`reprocess._deaths`).
+- **No side of a sheet over 4096 px** (`SIDE`): many phones can't load a longer one. The packer starts a new page
+  (`<boss>-2.png`), and an action's fourth value names its page.
 - A sheet with both `walk` and `run` stalks up close and gallops from afar. `<strike>_windup` plays over the telegraph.
 - A boss on four legs (`FOUR_LEGS`) gets `shadowL`, half its body's length. From it come its long shadow, how far ahead it
   strikes seen from the side (its jaws land there, so the marker must too), and where a blow meets it (`Boss.nearest`).
   **A bigger drawing needs all of these checked**, or the hero slashes at its nose and hits nothing.
-- Watch it in the game, not only on a sheet: that is where it slid, stopped on top of the hero and hid him.
+- **A body turns through the views between**, one every 83 ms the short way (`Boss._turn`): `aim` is where it means to face and
+  where its strikes go, at once; `dir` is what is drawn. It comes round to the hero before its rest ends.
+- Watch it in the game, not only on a sheet: that is where it slid, stopped on top of the hero, hid him, and flipped round
+  in one frame.
 
 ## Pipeline per creature
 1. Draw one standing pose in all five views, beside the hero and a CraftPix animal, until it is one animal.
@@ -161,6 +185,6 @@ What the views taught:
   Judged "got improvement but still bad".
 - 2026-12-21: v3 reworked from the CraftPix fox (above), with idle, run, attack, hurt and death in the down,
   up and side views, now in the game (cell 44, anchor 22,34, deaths re-baked). Waiting for the user's verdict.
-- 2026-12-22: the Gloomhound redrawn with the pen: 44 drawings a view, 220 in all (idle 8, walk 8, run 6, attack_windup 4,
+- 2026-12-22: the Gloomhound redrawn with the pen: 46 drawings a view, 230 in all (idle 6, walk 12, run 6, attack_windup 4,
   attack 6, howl_windup 4, howl 8), in the game (cell 128). Pixelorama exports every frame alike. Skeletor's handles are
   unchecked on screen (the extension was not enabled). Waiting for the user's verdict.

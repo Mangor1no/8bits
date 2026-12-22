@@ -344,6 +344,14 @@ func _ready() -> void:
 		if ((hero.position - gh.marker.position) / Vector2(gh.marker.radius, gh.marker.radius * 0.62)).length() > 1.0:
 			missed.append("%s %d" % [gh.attack, turn])
 	check(missed.is_empty(), "its strikes cover whoever stands still, from every side %s" % [missed])
+	var views := []
+	gh.dir = 7
+	gh.aim = 2
+	for i in 4:
+		gh.turned_at = -gh.TURN_MS
+		gh._turn()
+		views.append(gh.dir)
+	check(views == [0, 1, 2, 2], "it turns the short way, one view at a time %s" % [views])
 	gh.dir = 0
 	var whole := gh.hp
 	hero.position = gh.position + Vector2(56, 0)

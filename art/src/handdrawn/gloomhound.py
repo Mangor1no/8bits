@@ -42,8 +42,7 @@ LAYERS = {
                   'collar over', 'bell over', 'streak'],
     'side': ['far hind', 'far fore', 'tail', 'body', 'near hind', 'ruff', 'near fore', 'mane', 'collar', 'bell behind', 'head',
              'bell', 'streak'],
-    'up-side': ['mane below', 'far fore', 'head', 'streak', 'body', 'far hind', 'near fore', 'near hind', 'collar', 'mane',
-                'bell', 'tail'],
+    'up-side': ['far fore', 'head', 'streak', 'body', 'far hind', 'near fore', 'near hind', 'collar', 'mane', 'bell', 'tail'],
     'up': ['right fore', 'left fore', 'mane below', 'head', 'collar', 'body', 'right hind', 'left hind', 'rump', 'mane', 'cape',
            'tail'],
 }
@@ -72,8 +71,8 @@ def bone(view, layer, pose):
         joints = v.leg(pose, ('r' if r > 0 else 'l') + kind[0], r)
         a, b = joints[0], joints[3]
     elif part == 'tail':
-        line = [v.at(*p) for p in tail_line(pose)]
-        a, b = line[0], line[8]
+        da, du = front.tail_aside(pose) if view == 'down' else (0, 0)
+        a, b = ((x + da, z + du) for x, z in (v.at(*tail_line(pose)[k]) for k in (0, 8)))
     elif part == 'bell':
         a = bell_at(v, pose)
         b = a[0], a[1] - 6

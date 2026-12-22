@@ -71,6 +71,23 @@ def licks(pose, trim=None):
     return out
 
 
+# seen end-on, the pairs would mirror each other: no two are of a length (by their place round the neck)
+UNEVEN = {40: 1.12, -40: .84, 78: .86, -78: 1.14, 48: 1.1, -48: .9, 84: 1.1, -84: .9}
+
+
+def blown(pose, lick, lean=1.0, curl=.5):
+    """A lick for the views that see the mane end-on, or it is a star, or a headdress: it sets off outward and turns up at its
+    tip, and all of them lean the same way, to the hound's right. The wind of its speed straightens them."""
+    pts, width, a = lick
+    root, n, out = pts[0], len(pts) - 1, []
+    lean *= (3 + 2.5 * math.sin(TAU * pose.flow)) * (1 - 0.6 * pose.wind)
+    for k, p in enumerate(pts):
+        x, z, r = (q - o for q, o in zip(p, root))
+        bow = curl * (1 - pose.wind) * (1 - k / n)
+        out.append((root[0] + x * (1 - bow), root[1] + z * (1 - bow), root[2] + r * (1 + bow) + lean * (k / n) ** 2))
+    return out, width, a
+
+
 def tail_line(pose, sweep=1.0, hang=0.0):
     """The tail's middle line, from the rump out. It hangs back and down, then sweeps up and to one side (pose.wag: how far;
     sweep: which way it shows best in a view); hang keeps its tip down, for a view that would fold it on itself."""

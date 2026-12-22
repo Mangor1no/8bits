@@ -45,14 +45,14 @@ SEAT_SOFT = 'hp: -14,20! 14,20! 12,9 6,7 -1,8 -8,5 -14,6!'
 def head(cv, b, pose):
     if pose.head > HOWLS:
         return howling(cv, pose)
-    k = pose.fold / 60
-    b['en'], b['ef'] = folded(b['bn'], k, -12, -13), folded(b['bq'], k, -9, -15)
+    k = max(pose.fold, -4) / 60                                         # (flicked forward they would only look longer)
+    b['en'], b['ef'] = folded(b['bn'], k, -12, -11), folded(b['bq'], k, -9, -12.5)
 
     def s(t, closed=True):
         return shape(t, b, 'br', closed)
     p = Part(cv, 'head')
-    p.fill(s('bq: 10.1,55.5 ef: 12.3,73.4! bq: 19.7,58.8'), '3')                                                # the far ear
-    p.tone(s('bq: 14.1,57.7 ef: 12.3,73.4! bq: 19.7,58.8'), '4')
+    p.fill(s('bq: 10.1,55.5 ef: 12.8,70! bq: 19.7,58.8'), '3')                                                # the far ear
+    p.tone(s('bq: 14.1,57.7 ef: 12.8,70! bq: 19.7,58.8'), '4')
     if pose.jaw > 4:
         p.fill(s('mz: 30.2,45.4 mz+nz: 42.1,45.4 jw: 41,42.7 mz+jw: 34.7,42'), 'm')
     p.fill(s('mz: 29.1,45.4 mz+jw: 34.3,43.6 jw: 40.8,43.6 42.1,42.2 40.1,40.7 mz+jw: 34.7,40.2 ck: 30.2,39.8'), 'a')
@@ -69,10 +69,10 @@ def head(cv, b, pose):
     p.tone(s('br: 28,57 30,56.4 33.6,53.6! 31,53.4 28.4,54.4'), '5')
     p.tone(s('sk: 16,54 br+sk: 24,54 br+ck: 27,49.6 ~2,-1,-2.2 ck: 21.6,43 sk: 16,46'), '4')                # its cheek, lit and in shade
     p.tone(s('ck: 16,38 24,36.6 26,34 28.6,35.4 29,31 22,27 14,30'), '2')
-    p.fill(s('bn: 18.6,56.1 en: 24.4,71.6! bn: 29.1,55 24.6,51.7'), '3')                              # the near ear
-    p.tone(s('en: 24.4,71.6! bn: 29.1,55 25.1,54.3'), '4')
-    p.tone(s('bn: 18.6,56.1 en: 24.4,71.6! bn: 22.4,55'), '2')
-    p.tone(s('en: 25.8,63.3! bn: 28.4,55.5 26.2,55.5'), 'i')
+    p.fill(s('bn: 18.6,56.1 en: 24.2,68.2! bn: 29.1,55 24.6,51.7'), '3')                              # the near ear
+    p.tone(s('en: 24.2,68.2! bn: 29.1,55 25.1,54.3'), '4')
+    p.tone(s('bn: 18.6,56.1 en: 24.2,68.2! bn: 22.4,55'), '2')
+    p.tone(s('en: 25.6,61.6! bn: 28.4,55.5 26.2,55.5'), 'i')
     p.tidy()
     x, z = b['nz'](42.6, 51.7)
     p.stamp(['.kkk', 'kkKk', 'kkkk', '.kk.'], round(x), round(z))
@@ -141,15 +141,12 @@ def draw(pose):
         if pose.sits and key[1] == 'h':
             return seat(cv, name, SEAT, v, pose, key, r, shade, SEAT_SOFT)
         j0 = [v.at(x, z, r) for x, z in leg_rest(d.kind)]
-        return limb(cv, name, d, j0, v.leg(pose, key, r), on, j0[3], shade,
-                    None if shade else soft)
+        return limb(cv, name, d, j0, v.leg(pose, key, r), on, j0[3], shade, None if shade == FAR else soft)
 
     def trim(x, a):                                                     # the near licks swing at us, the crest off the head
         return (.92, .1, 0) if a > 30 else (.85, 1, 0) if x > 9 and a < 20 else (1, 1, 0)
-    ls = licks(pose, trim)
-    low = [l for l in ls if l[2] < -100]
-    top = sorted((l for l in ls if l[2] >= -100), key=lambda l: l[0][0][2] - l[0][0][0] * .3)
-    parts = [mane_part(cv, 'mane below', v, low), leg('lf', -6.5, FAR), head(cv, b, pose), streak_part(cv, v, pose, 7.8, 5.3),
+    top = sorted((l for l in licks(pose, trim) if l[2] >= -100), key=lambda l: l[0][0][2] - l[0][0][0] * .3)
+    parts = [leg('lf', -6.5, FAR), head(cv, b, pose), streak_part(cv, v, pose, 7.8, 5.3),
              body(cv, b), leg('lh', -6.5, SHADE), leg('rf', 6.5), leg('rh', 6.5), collar_part(cv, v, pose, -24, 176, .4, .6, 1.36, 3.6),
              mane_part(cv, 'mane', v, top, glow(pose, v, 1, 15, 130), 50), bell_part(cv, *bell_at(v, pose, 2.4, -.4), BELL),
              tail_part(cv, v, pose, -1.0, 0, True, 7)]

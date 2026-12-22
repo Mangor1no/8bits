@@ -2,9 +2,8 @@
 the ball of its foot, so the far one is the near one again."""
 from lib.pen import Part
 
-from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, canvas, collar_part, folded, glow, higher,
-                      howl_pose, landmarks, limb, mane_part, seat, shape, streak_part, staged,
-                      tail_part)
+from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, canvas, collar_line, collar_part, folded, glow, higher,
+                      howl_pose, landmarks, limb, mane_part, seat, shape, streak_part, staged, tail_part, under_collar)
 from .fire import licks
 from .skeleton import View, leg_rest
 
@@ -17,6 +16,7 @@ MARKS = {'tufts': ('tufts', 22, 12, 0), 'hp': ('hips', -20, 31, 3), 'ht': ('hips
 HOWL_MARKS = {'sk': ('head', 20, 43, 0), 'br': ('head', 31, 38, 4), 'ck': ('head', 26, 28, 6), 'mz': ('head', 38, 32, 0),
               'nz': ('head', 46, 34, 0), 'lp': ('head', 44, 29, 0), 'eb': ('head', 20, 43, 5), 'eq': ('head', 20, 43, -5),
               'jw': ('jaw', 41, 25.4, 0), 'jm': ('jaw', 33, 26, 3), 'nk': ('neck', 20, 30, 2)}
+COLLAR = 20, 256, .4, -1.6, 1.12                    # as a howl bares it (drawing.collar_line)
 
 FORE = Limb('fore', '''ch: -7,32 ar: -8.8,24.6 fa+ar: -7.6,17! fa: -5.2,11 pa: -4.4,6 pw: -5.6,2.6 -6,-1 -4.6,-3! 4.6,-5! 7.4,-3.2 7.2,-.2
  4.4,3 pa: 3.6,6 fa: 4,11 fa+ar: 5.6,17 ar: 7.6,24.6 ch: 7,32 0,35''', [
@@ -114,6 +114,7 @@ def howling(cv, pose):
     def s(t, closed=True):
         return shape(t, b, 'sk', closed)
     p = Part(cv, 'head')
+    p.fill(collar_line(VIEW, pose, *COLLAR), '2')                       # the neck fills its collar, or the mane shows in it
     p.fill(s('eq: 2,57 -7.6,53.6! -1,49'), '2')
     p.fill(s('nk: 1,37 4,32 12,31 16.4,35 15.6,40 jm: 15,45 ck: 6,48 sk: -1,46'), '3')
     p.fill(s('nk: 8,32 13,30.6 16.6,35 15.8,40 jm: 15.4,45 9,45 nk: 9,40! 6.6,38!'), 'b')
@@ -156,7 +157,7 @@ def body(cv, b):
     return p.tidy()
 
 
-def ruff(cv, b, pose):
+def ruff(cv, pose, at):
     p = Part(cv, 'ruff')
     if pose.head > HOWLS:                                               # the chest thrown out: the whole bib shows
         b = landmarks(pose, VIEW, {'ch': ('chest', 14, 28, 2), 'nk': ('neck', 20, 30, 2)}, howl_pose())
@@ -165,12 +166,15 @@ def ruff(cv, b, pose):
         p.tone(shape('nk: 0,37 6,34 11,33 ch: 11.6,26 9.6,19 8.6,20 5.8,14! 4.6,20 2,19! .6,30', b, 'ch'), 'c')
         p.tone(shape('nk: 17,34 21,36 ch: 22,28 19.6,21! 17.2,24 16,14! 15,20 16,27', b, 'ch'), 'a')
         return p.tidy()
+    b = under_collar(VIEW, pose, *at)                                   # a lowered head leaves what hangs out below the collar
 
     def s(t):
-        return shape(t, b, 'ch')
-    p.fill(s('''nk: 9,20 14,15 22,14 nb: 25,18 ch: 25.4,12 tufts: 23.6,7! 21.6,9 19,3.4! 16.4,7.4 13,4.4! 12,9.4 8.6,8.4! ch: 8.4,14'''), 'b')
-    p.tone(s('nk: 9,18 15,13 ch: 15,8 13,5! 12,10 8.6,9! 8.6,14'), 'c')
-    p.tone(s('nb: 26,18 ch: 26,10 23.6,6! cb: 19,2! 18.6,10 nk: 21,14'), 'a')
+        return shape(t, b, 'co')
+    p.fill(s('''-8,19 -9.6,9 -11.4,6 tip: -12.4,1! co: -10,.2 tip: -9.4,-5.4! co: -6.4,-4.4 tip: -4.4,-8.4! co: -1,-6.4 1,-6
+      tip: 4.6,-7.4! co: 6.2,-2 5.2,5 4.6,10 1,15'''), 'b')
+    p.tone(s('-13,8 tip: -13,.6 co: -9.8,1 tip: -9.4,-4 co: -7.6,-2.4 -5.4,-3 -3.6,-1 -5,6'), 'c')
+    p.tone(s('-1.8,-1 tip: -2.4,-9 6,-9 co: 7,0'), 'a')
+    p.tone(s('-1,1.4 -5,3.6 -8,7.6 -9,13 -9,20 2,17 6,10 5,2'), 'a')                                 # the throat, in shade
     return p.tidy()
 
 
@@ -190,12 +194,12 @@ def draw(pose):
         return limb(cv, name, d, j0, v.leg(pose, key, r), on, j0[3],
                     None if r > 0 else FAR, soft if r > 0 else None)
     mane = sorted(licks(pose), key=lambda l: l[0][0][2] + l[0][0][0] * .3)
-    collar = (20, 256, .4, -1.6, 1.12) if howls else (40, 236, 3.4, -6.6, 1.22)
+    collar = COLLAR if howls else (40, 236, 3.4, -6.6, 1.22)
     bell = (.6, -3) if howls else (4.6, -8)
     if pose.head < -22:                                                 # the chin is down on it
         collar, bell = (60, 200, 8, -7, 1), (8, -9)
     parts = [tail_part(cv, v, pose), leg('lh', -6.5), leg('lf', -6.5), body(cv, b), leg('rh', 6.5),
-             leg('rf', 6.5), ruff(cv, b, pose), mane_part(cv, 'mane', v, mane, glow(pose, v), 60)]
+             leg('rf', 6.5), ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v), 60)]
     collar, bell, face = (collar_part(cv, v, pose, *collar), bell_part(cv, *bell_at(v, pose, *bell), BELL_NEAR),
                           head(cv, b, pose))
     parts += [face, collar, bell] if howls else [collar, face] if pose.head < -36 else [collar, bell, face]

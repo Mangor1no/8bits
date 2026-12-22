@@ -7,6 +7,8 @@ import copy
 import math
 from collections import namedtuple
 
+from PIL import ImageChops
+
 from lib.pen import Canvas, Part, compose, curve, flat, hull, lick, points, ribbon, shorter, taper
 
 from .fire import TAU, eye_trail, on_neck, ring, tail_line
@@ -68,7 +70,7 @@ def limb(cv, name, d, j0, j, body, at=(0.0, 0.0), shade=None, soft=None, flip=Fa
     p.fill(s(d.outline, mirrored=flip), '3')
     for ch, t in d.tones:
         p.tone(s(t), ch)
-    p.tidy()
+    p.mend().tidy(40)                                                   # (a folded leg shuts in no gap at all)
     for ch, t in d.lines:
         p.line(s(t, closed=False), ch)
     for X, Y in (cv.xy(*b[t](x + ox, z + oz)) for x, z, _, t in points(d.claws)):
@@ -130,7 +132,8 @@ def glow(pose, view, x0=0, x1=16, half=180):
 
 def mane_part(cv, name, view, licks, core=None, bright=0, soft=None):
     """Licks, the farthest first: laid in the outer tone, then again shorter and brighter, over the neck's glow. bright: the
-    licks this near the crest have a white-hot heart. soft: a shape where they grow out of the licks under them, no line."""
+    licks this near the crest have a white-hot heart (or a rule that picks them by their place). soft: a shape where they
+    grow out of the licks under them, no line."""
     p = Part(cv, name, edge='O', soft=cv.mask(soft) if soft else None)
 
     def lay(length, width, ch, put, pick=lambda a: True):
@@ -147,33 +150,42 @@ def mane_part(cv, name, view, licks, core=None, bright=0, soft=None):
     if core:
         p.tone(core(2, .8), 'y')
     lay(.56, .34, 'y', p.tone)
-    lay(.36, .16, 'z', p.tone, lambda a: abs(a) < bright)
+    lay(.36, .16, 'z', p.tone, bright if callable(bright) else lambda a: abs(a) < bright)
     return p.tidy()
 
 
 TAIL_WIDTH = (5.6, 6.6, 7.8, 9, 10, 10.7, 11, 10.8, 10.2, 9.2, 7.8, 6.2, 4.4, 2.4, .3)
 
 
-def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0):
+def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0, da=0.0, du=0.0, coat=None):
     """The tail: a brush of coat that burns from a third of the way out. away: seen from behind, its tip is the nearest part
-    of it and lies over its root. soft: how far round its root it melts into the rump, without a line."""
-    line = [view.at(*p) for p in tail_line(pose, sweep, hang)]
+    of it and lies over its root. soft: how far round its root it melts into the rump, without a line. da, du: laid aside,
+    for a view whose body would hide it. coat: the part that its root is painted on, if the mane must lie over that."""
+    line = [(a + da, u + du) for a, u in (view.at(*p) for p in tail_line(pose, sweep, hang))]
     n = len(line)
-    x, z = line[0]
-    ring8 = [(x + soft * math.cos(TAU * k / 12), z + soft * math.sin(TAU * k / 12)) for k in range(12)]
-    p = Part(cv, 'tail', edge='O', soft=cv.mask(ring8) if soft else None)
-    beat, spurs = TAU * pose.flow, []
-    for k, long, width, off, curl in ((6, 14, 7, 32, -28), (9, 11, 6, 32, -22)):       # two licks that stand off its top side
-        way = bearing(line[k - 1], line[k + 1])
+    p = Part(cv, 'tail', edge='O')
+    for x, z in line[:4:3] if coat else line[:1] if soft else ():
+        spot = cv.mask([(x + soft * math.cos(TAU * k / 12), z + soft * math.sin(TAU * k / 12)) for k in range(12)])
+        p.soft = ImageChops.lighter(p.soft, spot) if p.soft else spot
+    coat = coat or p
+    left = [sum(math.dist(*q) for q in zip(line[k:], line[k + 1:])) for k in range(n)]  # what a view sees of it from here on:
+    widths = [min(w, .3 + 1.1 * far) for w, far in zip(TAIL_WIDTH, left)]               # it tapers to one tip, even end-on
+    beat, spurs, reach = TAU * pose.flow, [], max(math.dist(line[0], q) for q in line)
+    for k, part, width, off, curl in ((6, .62, 7, 30, -28), (9, .7, 6, 30, -22)):       # two licks stand off its top side, but
+        way = bearing(line[k - 1], line[k + 1])                                         # none reaches out past the tip
         up = 1 if math.cos(math.radians(way)) <= 0.2 else -1
-        spurs.append((*line[k], way - off * up + 9 * math.sin(beat - k * .6), long * (1 + .12 * math.sin(beat - k)), width,
-                      curl * up))
+        way += 9 * math.sin(beat - k * .6) - (off + 24 * away) * up
+        long = max(part * left[k], 10 * away) * (1 + .12 * math.sin(beat - k))
+        while long > 2 and math.dist(line[0], (line[k][0] + long * math.cos(math.radians(way)),
+                                               line[k][1] + long * math.sin(math.radians(way)))) > .88 * reach:
+            long -= 1
+        spurs.append((*line[k], way, long, width, curl * up))
 
     def flame(first):
         for put, ch, k, kw, kl, start in ((p.fill, 'v', 1, 1, 1, 0), (p.tone, 'w', .62, .55, .72, 3), (p.tone, 'y', .32, .26, .5, 5)):
             a = max(first, start) + (0 if ch == 'v' or not first else 1)
             z = n if ch != 'y' else n - 1
-            wide = [w * k for w in TAIL_WIDTH[a:z]]
+            wide = [w * k for w in widths[a:z]]
             if first:
                 wide = [w * m for w, m in zip(wide, (.55, .85) + (1,) * n)]
             put(ribbon(line[a:z], wide), ch)
@@ -181,17 +193,19 @@ def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0):
                 put(lick(x, y, way, long * kl, width * kw, curl), ch)
 
     def root():
-        way, put = bearing(line[3], line[5]), p.fill if away else p.tone
+        way, put = bearing(line[3], line[5]), coat.fill if away else coat.tone
         put(ribbon(line[:5], [w * 1.3 for w in (7, 8.4, 9, 9, 1)]), '3')
         for off, long in ((8, 9), (-10, 9)):
             put(lick(*line[3], way + off, long, 4), '3')
-        p.tone(ribbon(line[:4], [4, 4.4, 3.6, .6], 1, 1.6 if line[4][0] <= line[0][0] + 1 else -1.6), '4')
+        coat.tone(ribbon(line[:4], [4, 4.4, 3.6, .6], 1, 1.6 if line[4][0] <= line[0][0] + 1 else -1.6), '4')
         if away:
-            p.tone(ribbon(line[:5], [9, 9.6, 9, 6, 1]), '4')
-            p.tone(ribbon(line[:4], [4.6, 5, 4, .6], 1, -1), '5')
+            coat.tone(ribbon(line[:5], [9, 9.6, 9, 6, 1]), '4')
+            coat.tone(ribbon(line[:4], [4.6, 5, 4, .6], 1, -1), '5')
     if away:
         root()
         flame(3)
+        for off, long in ((22, 6), (4, 10), (-16, 7)):                                  # its coat runs out into the fire
+            p.tone(lick(*line[3], bearing(line[3], line[5]) + off, long, 5), '3')
     else:
         flame(0)
         root()
@@ -205,19 +219,29 @@ def collar_at(pose, t):
     return pose.f['neck'](14 - 1.75 * c + 4.75 * c * c, 36.2 + 11.8 * c) + (8.6 * s,)
 
 
-def collar_part(cv, view, pose, t0, t1, da=0.0, du=0.0, wide=1.0, w=4.0, shine=(.12, .4), shade=.42):
+def collar_line(view, pose, t0, t1, da=0.0, du=0.0, wide=1.0, n=22):
     """The part of the ring from t0 to t1 that a view sees; wide: how much the ruff there spreads it; da, du: laid on it."""
-    p, n, q = Part(cv, 'collar'), 22, []
-    for i in range(n + 1):
-        x, z, r = collar_at(pose, t0 + (t1 - t0) * i / n)
-        a, u = view.at(x, z, r * wide + pose.r['neck'])
-        q.append((a + da, u + du))
+    ring3 = (collar_at(pose, t0 + (t1 - t0) * i / n) for i in range(n + 1))
+    return [(a + da, u + du) for a, u in (view.at(x, z, r * wide + pose.r['neck']) for x, z, r in ring3)]
+
+
+def collar_part(cv, view, pose, t0, t1, da=0.0, du=0.0, wide=1.0, w=4.0, shine=(.12, .4), shade=.42):
+    p, n, q = Part(cv, 'collar'), 22, collar_line(view, pose, t0, t1, da, du, wide)
     p.fill(ribbon(q, [w * (.7 if i in (0, n) else 1) for i in range(n + 1)]), 'R')
     low = 1 if q[n // 2 + 1][0] < q[n // 2 - 1][0] else -1
     p.tone(ribbon(q, [w * shade] * (n + 1), 1, low * w * .32), 'r')
     i, j = int(n * shine[0]), int(n * shine[1])
     p.tone(ribbon(q[i:j + 1], [w * .3] * (j - i + 1), 1, -low * w * .22), 'q')
     return p
+
+
+def under_collar(view, pose, da=0.0, du=0.0):
+    """The bones of what hangs out below the collar, or a lowered head would hide all but crumbs of it: co, measured from the
+    collar's lowest point (da, du: as the collar is drawn), and tip, the same but late, for the ends of the tufts."""
+    x, z, r = collar_at(pose, 180)
+    a, u = view.at(x, z, r + pose.r['neck'])
+    (x1, z1), (x0, z0) = (view.of(pose, k, 22, 12) for k in ('tufts', 'chest'))
+    return Bones(co=_from((a + da, u + du)), tip=_from((a + da + x1 - x0, u + du + z1 - z0)))
 
 
 BELL = ['.GGG.', 'GhhGG', 'GhGGG', 'GGGGg', 'GkkkG', '.ggg.']

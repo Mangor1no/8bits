@@ -88,15 +88,15 @@ def preview(name, acts):
     views = VIEWS
     w, h = next(iter(acts[order[0]].values()))[0][0].size
     cols = max(len(fs) for by in acts.values() for fs in by.values())
-    pad, label = 4, 70
+    pad, label, z = 4, 70, Z if w < 100 else 2                     # a boss at half the zoom: it has hundreds of drawings
     rows = [(a, v) for a in order for v in views if v in acts[a]]
-    sheet = Image.new('RGBA', (label + cols * (w + pad) * Z, len(rows) * (h + pad) * Z), (28, 23, 34, 255))
+    sheet = Image.new('RGBA', (label + cols * (w + pad) * z, len(rows) * (h + pad) * z), (28, 23, 34, 255))
     d = ImageDraw.Draw(sheet)
     for r, (a, v) in enumerate(rows):
-        y = r * (h + pad) * Z
+        y = r * (h + pad) * z
         d.text((6, y + 6), f'{a}\n{v}', fill=INK, font=font(12))
         for i, (f, _) in enumerate(acts[a][v]):
-            sheet.paste(_on(f).resize((w * Z, h * Z), Image.NEAREST), (label + i * (w + pad) * Z, y))
+            sheet.paste(_on(f).resize((w * z, h * z), Image.NEAREST), (label + i * (w + pad) * z, y))
     sheet.save(out('previews', 'handdrawn', f'{name}.png'))
     # the GIF: each action in turn, in every direction, at the biggest whole zoom that still fits a screen
     hero = Image.open(os.path.join(ROOT, 'sprites', 'hero', 'full', 'male-keeper.png')).convert('RGBA')
@@ -122,7 +122,7 @@ def preview(name, acts):
     for act in order:
         if act.endswith('_windup'):
             continue                                              # played with its strike, as the game does
-        for a in [a for a in (f'{act}_windup', act) if a in acts] * (1 if act == 'death' else 4 if act in ('walk', 'run') else 2):
+        for a in [a for a in (f'{act}_windup', act) if a in acts] * (1 if act == 'death' else 4 if act == 'run' else 2):
             for i in range(max(len(fs) for fs in acts[a].values())):
                 c = Image.new('RGBA', (W, H), GROUND)
                 c.alpha_composite(hero, (2, max(0, ground - top - hero.height)))

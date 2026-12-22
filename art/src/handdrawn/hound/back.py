@@ -1,11 +1,11 @@
 """The Gloomhound from behind, running away from us. Drawn in the rest pose, across from its middle line and up."""
 import math
 
-from lib.pen import Part, curve, points, shorter
+from lib.pen import Part, curve, minus, points, shorter
 
 from .drawing import (FAR, HOWLS, Limb, canvas, collar_part, folded, glow, higher, howl_pose, landmarks, limb, mane_part,
                       seat, shape, staged, tail_part)
-from .fire import licks
+from .fire import UNEVEN, blown, licks, on_neck, ring
 from .skeleton import Bones, View, clamp, leg_rest
 
 VIEW = View(90)
@@ -41,7 +41,7 @@ FORE = Limb('fore', 'ch: -4.4,24 4.4,24 fa: 4.4,14 pa: 4.2,9.8 toe: 5.4,7.8 5,4.
 def head(cv, b, pose, lift):
     if pose.head > HOWLS:
         return howling(cv, pose)
-    b['er'] = folded(b['eb'], pose.fold / 60, 4.6, -13.5)
+    b['er'] = folded(b['eb'], max(pose.fold, -4) / 60, 4.6, -11.5)      # (flicked forward they would only look longer)
     b = higher(b, 4 + lift, ('sk', 'ck', 'eb', 'er'))                   # (the head was drawn 4 px too low)
 
     def sym(t):
@@ -53,9 +53,9 @@ def head(cv, b, pose, lift):
     for side in (False, True):
         def ear(t):
             return shape(t, b, 'eb', flip=side)
-        p.fill(ear('eb: 3.4,58.4 er: 9,72! eb: 11.8,55.4 9,53 5,54.6'), '3')
-        p.tone(ear('eb: 3.4,58.4 er: 9,72! eb: 6.6,57'), '4' if side else '2')
-        p.tone(ear('er: 9,72! eb: 11.8,55.4 10,55'), '2' if side else '4')
+        p.fill(ear('eb: 3.4,58.4 er: 9.2,69.6! eb: 11.8,55.4 9,53 5,54.6'), '3')
+        p.tone(ear('eb: 3.4,58.4 er: 9.2,69.6! eb: 6.6,57'), '4' if side else '2')
+        p.tone(ear('er: 9.2,69.6! eb: 11.8,55.4 10,55'), '2' if side else '4')
         p.tone(ear('eb: 4.6,56.4 7.8,57.4 10.6,55 9,52.6 5.6,53.6'), '2')
     return p.tidy()
 
@@ -137,11 +137,17 @@ def below(lick, top):
     return (shorter(pts, clamp((top - root) / (tip - root), .4, 1)), width, a) if tip > max(top, root) else lick
 
 
-def melted(cv, p, x, z):
-    """The cape's root glows on into the crest above it: one fire, no seam across it."""
-    for w, h, ch in ((10, 7, 'w'), (7, 5, 'y')):
-        p.tone([(x + w * math.cos(k * math.pi / 8), z + 2 + h * math.sin(k * math.pi / 8)) for k in range(16)], ch)
-    return p.tidy()
+HEM = (-6.5, 6, -1.6, 13), (6, 5, 2.4, 13), (-.6, 9, 1, 12)         # how far to the right, how far down, its lean, its width
+
+
+def hem(pose):
+    """The root of the mane as it stands: short points hang from the lower end of its glowing heart, over the shoulders, or
+    its edge is a straight cut."""
+    ends = [[on_neck(pose, *ring(x, a)) for a in (80, -80)] for x in (1, 21)]
+    (x, z, r), (_, z1, r1) = min(ends, key=lambda e: VIEW.at(*e[0])[1])
+    z, r = (z + z1) / 2 + 6, (r + r1) / 2
+    return [([(x, z - (6 + down) * k / 6, r + off + lean * (k / 6) ** 2) for k in range(7)], width, 90)
+            for off, down, lean, width in HEM]
 
 
 def draw(pose):
@@ -149,7 +155,6 @@ def draw(pose):
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     howls, raised = pose.head > HOWLS, min(1, pose.bristle)
-    falls = howls or raised < .5
 
     def leg(key, r):
         name = f'{"right" if r > 0 else "left"} {"hind" if key[1] == "h" else "fore"}'
@@ -168,28 +173,36 @@ def draw(pose):
         if abs(a) < 20:
             return (.42 if x > 9 else .6) * up, 1, .55 * (1 - .8 * pose.wind)
         if x < 9 or abs(a) > 100:
-            return 1, 1 + .5 * raised, 0
-        return (1.1 * up if abs(a) < 50 else 1.2) * max(1, .95 / pose.flare), 1, .87 * (1 - .75 * pose.wind)
+            return UNEVEN.get(a, 1), 1 + .5 * raised, 0
+        return (1.1 * up if abs(a) < 50 else 1.2) * max(1, .95 / pose.flare) * UNEVEN[a], 1, .87 * (1 - .75 * pose.wind)
 
-    def fall(x, a):                     # behind the shoulders it falls over the spine, towards us
-        if howls:
-            return .62, .3, -1.1
-        return (.7 if a else .8, 1, -1.1 * (1 - pose.wind)) if falls else (.5 if a else .6, .8, -1.3)
-    ls = licks(pose, burn)
+    def fall(x, a):                     # behind the shoulders it falls over the spine, towards us, to a ragged point
+        return (.62, .3, -1.1) if howls else (.98 if not a else .5 if a > 0 else .68, .8, -1.1 * (1 - pose.wind))
+    cape = [blown(pose, licks(pose, fall)[k], -1.5, .4) for k in CAPE]
+    x, z = v.at(*cape[-1][0][0])
+    drop = [v.at(*q[0][0])[1] - v.at(*q[0][-1])[1] for q in cape]
+    falls = howls or min(drop) > 4 and drop[-1] > 13                    # or it only points at us: then all of it stands up
+    ls = [blown(pose, q) for q in licks(pose, burn)]
     if falls and not howls:                                             # it swings on past a head that stops, but not over it
         ls = [below(q, b['sk'](0, 61 if abs(q[2]) > 20 else 51)[1] + 4 + lift) for q in ls]
-    low = [q for q in ls if abs(q[2]) > 100]
+    if not falls:
+        ls += hem(pose)
+    low = [q for q in ls if abs(q[2]) > 100 and howls]                  # under the neck, only a howl spreads them past the rest
     top = [q for k, q in enumerate(ls) if abs(q[2]) <= 100 and not (falls and k in CAPE)]
-    cape = [licks(pose, fall)[k] for k in CAPE]
-    x, z = v.of(pose, 'neck', 5, 45)
-    grown = [(x + 16 * math.cos(k * math.pi / 8), z + 7 + 11 * math.sin(k * math.pi / 8)) for k in range(16)]
-    fire = mane_part(cv, 'cape', v, cape, glow(pose, v, 0, 7, 50), 0, grown)
-    fire = melted(cv, fire, x, z) if falls else fire
+
+    def oval(w, h, dz):
+        return [(x + w * math.cos(k * math.pi / 8), z + dz + h * math.sin(k * math.pi / 8)) for k in range(16)]
+
+    def heart(step, _):                 # the fall grows out of the crown's heart: one fire, no seam across it
+        return oval(10, 4.5, .5) if step == 2 else oval(13, 6, -1)
+    fire = mane_part(cv, 'cape', v, cape, heart, lambda a: a <= 0, oval(21, 13, 8)) if falls else None
     span = 48 if pose.sits else 80                                      # the rest of the collar is behind the mane
-    parts = [leg('rf', 7), leg('lf', -7), mane_part(cv, 'mane below', v, low), head(cv, b, pose, lift),
+    back = rump(cv, b)
+    tail = tail_part(cv, v, pose, *((-2.6, 10) if pose.sits else (-1.5 / (1 - .5 * pose.wind), 45)), True, 6.5, coat=back)
+    mane = mane_part(cv, 'mane', v, top, glow(pose, v, 1, 15 if howls else 21, 80), lambda a: a in (0, 40, -78))
+    for q in (mane, fire) if fire else (mane,):                         # it melts into the coat, not into the other fire
+        tail.soft = minus(tail.soft, q.mask)
+    parts = [leg('rf', 7), leg('lf', -7), mane_part(cv, 'mane below', v, low) if low else None, head(cv, b, pose, lift),
              collar_part(cv, v, pose, -span, span, 0, 1.6 if howls else lift - 4.2 - 2.4 * pose.wind, 1.3, 4, (.12, .4), 0), body(cv, b),
-             leg('rh', 7.6), leg('lh', -7.6), rump(cv, b),
-             mane_part(cv, 'mane', v, top, glow(pose, v, 1, 15 if howls else 21, 80), 50),
-             fire,
-             tail_part(cv, v, pose, *((-2.6, 10) if pose.sits else (-1.5, 45)), True, 6.5)]
+             leg('rh', 7.6), leg('lh', -7.6), back, mane, fire, tail]
     return [p for p in parts if p]

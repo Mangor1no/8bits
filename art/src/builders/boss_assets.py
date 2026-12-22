@@ -108,6 +108,7 @@ def frames_of(boss):
 
 
 PAGE = 2896 * 2896                                   # the most pixels in one sheet
+SIDE = 4096                                          # and the longest side that every phone's graphics can hold
 FOUR_LEGS = {'gloomhound'}                           # its shadow lies along its body
 
 
@@ -121,8 +122,9 @@ def pack(boss, fr, canvas, anims):
     top, left = y1 - cell, ox - cell // 2
     names = [a for a, _, _ in anims]
     pages, page = [], []                             # a big boss is split over several sheets (<boss>.png, <boss>-2.png,
-    for a, n, ms in anims:                           # ...), each at most PAGE px, so phones can hold them
-        if page and (len(page) + 1) * 8 * cell * max(n, *(m for _, m, _ in page)) * cell > PAGE:
+    for a, n, ms in anims:                           # ...), each small enough for a phone to hold
+        tall = (len(page) + 1) * 8 * cell
+        if page and (tall > SIDE or tall * max(n, *(m for _, m, _ in page)) * cell > PAGE):
             pages.append(page)
             page = []
         page.append((a, n, ms))
