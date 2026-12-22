@@ -23,6 +23,7 @@ var title := ""
 var chapter := 1
 var cell := 64
 var base_sheet: Texture2D
+var pages: Array[Texture2D] = []                       # its other sheets, kept: loading one halts the fight for a moment
 var suffixes := [""]
 var phase := 0
 var state := "rest"
@@ -53,6 +54,9 @@ func _ready() -> void:
 	hp = max_hp
 	damage = 10 + chapter / 2
 	base_sheet = Game.tex(info["sheet"])
+	for a: Array in info["anims"].values():
+		if a.size() > 3:
+			pages.append(Game.tex(a[3]))
 	make_sprite(base_sheet, Vector2i(cell, cell), Vector2i(int(info["anchor"][0]), int(info["anchor"][1])),
 		Vector2i(maxi(15, int(info.get("shadowW", 14)) * 2 + 1), 7))
 	reach = Vector2.ONE * maxf(24.0, cell * 0.24)
@@ -84,6 +88,7 @@ func _ready() -> void:
 	get_parent().add_child.call_deferred(marker)
 	dir = 2
 	_rest(800)
+	_frame(true)                                       # facing him from the first: nothing moves until the screen has opened
 
 
 func _process(_dt: float) -> void:
@@ -304,9 +309,13 @@ class Marker extends Node2D:
 	var radius := 20.0
 	var progress := 0.0
 	var flash_at := -10000
+	var look := []                                     # what it shows: drawn again only when that changes
 
 	func _process(_dt: float) -> void:
-		queue_redraw()
+		var now := [radius, ceilf(progress * 4.0), Game.now() - flash_at < 60]
+		if look != now:
+			look = now
+			queue_redraw()
 
 	func _draw() -> void:
 		var ry := radius * 0.62

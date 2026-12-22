@@ -174,6 +174,10 @@ What the views taught:
   where its strikes go, at once; `dir` is what is drawn. It comes round to the hero before its rest ends.
 - Watch it in the game, not only on a sheet: that is where it slid, stopped on top of the hero, hid him, and flipped round
   in one frame.
+- **Rebuild `play/` too** (`scripts/godot web`): it is the game people open, and it kept showing the old hound for three days.
+  With unfinished art in the tree, build from `git archive HEAD` (plus the font) in another folder and copy `play/` back.
+- Keep a boss's second sheet loaded (`pages`) and redraw a marker only when it changes: with the processor slowed four times,
+  every bite and howl had halted the picture for 33 to 50 ms.
 
 ## Pipeline per creature
 1. Draw one standing pose in all five views, beside the hero and a CraftPix animal, until it is one animal.
