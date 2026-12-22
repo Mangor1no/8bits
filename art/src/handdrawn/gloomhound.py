@@ -41,17 +41,25 @@ LAYERS = {
     'down-side': ['tail', 'far hind', 'far fore', 'body', 'near hind', 'near fore', 'ruff', 'mane', 'ruff over', 'throat',
                   'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'ear', 'bell over', 'streak'],
     'side': ['far hind', 'far fore', 'tail', 'body', 'near hind', 'ruff', 'near fore', 'mane', 'strap', 'collar', 'bell behind',
-             'head', 'bell', 'streak'],
+             'head', 'streak', 'bell'],
     'up-side': ['far fore', 'head', 'streak', 'body', 'far hind', 'near fore', 'near hind', 'collar', 'mane', 'strap', 'bell',
                 'tail'],
     'up': ['right fore', 'left fore', 'mane below', 'head', 'body', 'collar', 'right hind', 'left hind', 'rump', 'mane', 'cape',
            'tail'],
 }
-# where the neck's parts lie next to each other, they hang from the mane's bone; the rest from the body's
-NECK = {'down': {'ruff', 'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'bell over'},
-        'down-side': {'ruff over', 'throat', 'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'ear', 'bell over',
-                      'streak'},
-        'side': {'strap', 'collar', 'bell behind', 'head', 'bell', 'streak'}, 'up-side': set(), 'up': set()}
+# what hangs from which bone (the rest hangs from the body's): drag the neck in Pixelorama and its head comes along, drag the
+# head and its ear does. A bone is a group of layers there, so it can only hold parts that lie next to each other above
+HANGS = {
+    'down': {'mane': ('ruff', 'collar', 'head', 'collar over'), 'collar': ('strap', 'bell'),
+             'collar over': ('strap over', 'bell over')},
+    'down-side': {'mane': ('ruff over', 'throat', 'collar', 'head'), 'collar': ('strap', 'bell'),
+                  'head': ('collar over', 'ear', 'bell over', 'streak'), 'collar over': ('strap over',)},
+    'side': {'mane': ('collar', 'head', 'bell'), 'collar': ('strap', 'bell behind'), 'head': ('streak',)},
+    'up-side': {'mane': ('collar', 'strap', 'bell'), 'head': ('streak',)},
+    'up': {'mane': ('cape',)},
+}
+
+ASIDE = 5, 6                                        # the canvas's top left: where the handles of undrawn parts line up
 
 
 def part_of(layer):
@@ -94,9 +102,10 @@ def bone(view, layer, pose):
 def rig(view):
     rest = Pose(**STAND).solve()
     bones = [Bone('body', None, *bone(view, 'body', rest), 24)]
+    parent = {part: of for of, parts in HANGS[view].items() for part in parts}
     for layer in LAYERS[view]:
         if layer != 'body':
-            bones.append(Bone(layer, 'mane' if layer in NECK[view] else 'body', *bone(view, layer, rest), 12))
+            bones.append(Bone(layer, parent.get(layer, 'body'), *bone(view, layer, rest), 12))
     return Rig((W, H), bones, LAYERS[view])
 
 
@@ -106,7 +115,7 @@ def frame(r, view, pose):
     for name, ink_, mask in compose(DRAW[view](pose), DARK):
         at = next(i for i in range(at + 1, len(r.order)) if part_of(r.order[i]) == name)
         drawn[r.order[at]] = colour(ink_, mask, PAL)
-    parts = {}
+    parts, idle = {}, 0
     for layer in r.order:
         (x, y), angle = bone(view, layer, pose)
         dx, dy = x - r.bones[layer].pivot[0], y - r.bones[layer].pivot[1]
@@ -115,8 +124,10 @@ def frame(r, view, pose):
         if box:                                     # at rest it must still lie inside the canvas
             dx, dy = min(max(dx, box[2] - W), box[0]), min(max(dy, box[3] - H), box[1])
             parts[layer] = im.crop(box), (box[0] - dx, box[1] - dy), (dx, dy), angle
-        else:
-            parts[layer] = Image.new('RGBA', (1, 1)), (0, 0), (dx, dy), angle
+        else:                                       # not drawn here: its handle waits aside, off the handles that are
+            x, y = r.bones[layer].pivot
+            parts[layer] = Image.new('RGBA', (1, 1)), (0, 0), (ASIDE[0] - x, ASIDE[1] + 7 * idle - y), 0.0
+            idle += 1
     return parts
 
 

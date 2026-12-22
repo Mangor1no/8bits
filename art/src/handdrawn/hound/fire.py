@@ -115,13 +115,17 @@ def rears(pose):
     return clamp((pose.chest[2] + pose.neck) / 40, 0, 1)
 
 
-def swept(mane, pose, x=0.0, r=0.0):
-    """A quarter view foreshortens how far the crest leans back but not how high it stands, so its flames are upright spikes
-    there, and one beside the ears is a third ear. Calm, they lean further, the more the higher: back (x) or to a side (r).
-    As he rears to howl his neck tips them back already."""
+def swept(mane, pose, x=0.0, r=0.0, low=0.0):
+    """Calm, the crest leans back, the more the higher (x), and the less it stands over the ears (low). A quarter view foreshortens
+    how far it leans but not how high it stands, and an upright flame beside the ears is a third ear: there it leans further,
+    or to a side (r). As he rears to howl his neck tips it back already."""
     by = (1 - clamp(pose.bristle, 0, 1)) * (1 - pose.wind) * (1 - rears(pose))
-    return [([(px + x * by * max(0, z - pts[0][1]), z, pr + r * by * max(0, z - pts[0][1])) for px, z, pr in pts], wide, a)
-            if not a else (pts, wide, a) for pts, wide, a in mane]
+
+    def lean(pts):
+        ups = [by * max(0, z - pts[0][1]) for _, z, _ in pts]
+        return [(px + x * up, z - low * up, pr + r * up) for (px, z, pr), up in zip(pts, ups)]
+
+    return [(pts if a else lean(pts), wide, a) for pts, wide, a in mane]
 
 
 def blown(pose, lick, lean=1.0, curl=.5):

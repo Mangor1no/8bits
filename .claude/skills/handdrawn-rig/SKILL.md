@@ -38,6 +38,17 @@ Edit > Preferences > Extensions. In a project:
   part's displacement in whole pixels, its parent's included. Our projects open in pose mode.
 - Tweening (in-betweens from a start frame to the current one) exists, but it rotates and slides pixels,
   so treat its frames as a sketch to redraw, never ship them.
+- **Parts hang from the bone they belong to** (`gloomhound.HANGS`): the ear and the eyes' streak from the head, the bell and the
+  loose end from the collar, all of them from the neck. Side by side under the neck they were left behind when the head was dragged.
+  A bone is a group of layers, so it can only hold parts that lie next to each other in the drawing order: in the two back views the
+  body lies between the neck and the head, so there they are moved one by one.
+- **A part that isn't drawn in a frame still has a handle**, and it lay on the drawn one: dragging took hold of the empty collar.
+  Such handles now wait in a row at the canvas's top left (`ASIDE`). Drag one to its place before drawing that part in the frame.
+- **To try the handles without the user's Pixelorama** run it in the `kotl-godot` image under `xvfb-run`, with a HOME of its own:
+  `godot --main-pack Pixelorama.pck --rendering-driver opengl3 -- <project>.pxo`, `Skeletor.pck` in its `extensions/`, and in its
+  `config.ini` `startup=false` and, under `[extensions]`, `Skeletor=true`. A second small extension moves the mouse. The tools read the
+  real pointer, so it needs `Input.warp_mouse` as well as the events. A run that was cut off leaves `.running` behind, and the next
+  start switches every extension off: delete that file and set them to true again.
 
 **Our rule: bones only move parts by whole pixels.** Rotating pixel art in software (cleanEdge, OmniScale)
 smears it. Each limb pose is drawn by hand and swapped per frame; the bones carry the bob, lunge, lag
@@ -139,8 +150,8 @@ What the views taught:
   the fire lies along the spine and the shoulder's coat shows below it.
 - **Measure it, too.** The first new mane was written down as "ears highest" by eye, and from the side and the front quarter the
   fire stood 3 to 16 px over them. Count, per drawing, how far the highest flame stands over the highest ear. Now, standing, one
-  flicker reaches 6 to 10 px over them in the side, front and front quarter views, the rest stay within 6; in the two back views the
-  fire is 3 to 20 px below them. In the walk the head hangs low, so the withers' fire is up to 12 px higher, as a stalking wolf's
+  flicker reaches 6 to 7 px over them in the side, front and front quarter views, the rest stay within 3; in the two back views the
+  fire is 3 to 20 px below them. In the walk the head hangs low, so the withers' fire is up to 10 px higher, as a stalking wolf's
   back is; as the forepaws land in the gallop, 19.
 - **The mane** (`fire.MANE`; the user noted that the neck fur sat wrong) grows from behind the ears over the withers to the middle
   of the back. Its licks set off backwards and only turn up at their tips. The one behind the ears is thin and flat: that is the dip.
@@ -151,7 +162,8 @@ What the views taught:
   breath cuts short gets thinner too, or a row of stumps is a wig. Count it: the separate tongues of the outline, and the fire's area
   against its convex hull. Punish one lone long spike (a quill), try many rows of numbers by that count, then look at the best.
 - **A quarter view takes a flame's lean but not its height**, so it stands up beside the ears as a third one. `swept` leans the calm
-  crest further, the more the higher, till it streams back as it does from the side. A lick turned back whole only lies down flat.
+  crest further, the more the higher, till it streams back. A lick turned back whole only lies down flat. The side view got a little of
+  it too, and `low`: a flicker that stood straight up there was the one flame over the ears.
   As he rears to howl his neck tips them back already: swept too, they fold into one spike, so there they fan out (`fire.rears`).
 - **Calm fire is small, so that a rage is big.** At rest it lies low; the wind-up and the howl make it burst. Before the howl it is
   sucked in and dims (`flare`, `dim`, `bristle` below 0), or the burst has nothing to burst from.
@@ -289,7 +301,7 @@ What the views taught:
 - 2026-12-21: v3 reworked from the CraftPix fox (above), with idle, run, attack, hurt and death in the down,
   up and side views, now in the game (cell 44, anchor 22,34, deaths re-baked). Waiting for the user's verdict.
 - 2026-12-22: the Gloomhound redrawn with the pen: 54 drawings a view, 270 in all (idle 6, walk 12, run 6, attack_windup 4,
-  attack 6, howl_windup 4, howl 8, death 8), in the game (cell 128), with its cleansing. Pixelorama exports every frame alike. Skeletor's handles are
-  unchecked on screen (the extension was not enabled).
+  attack 6, howl_windup 4, howl 8, death 8), in the game (cell 128), with its cleansing. Pixelorama exports every frame alike.
 - 2026-12-23: every drawing reviewed again, then its mane designed anew in all five views after the test in solid black, and once
-  more, lower and thinner, when measuring showed that the ears did not lead yet. Waiting for the user's verdict.
+  more, lower and thinner, when measuring showed that the ears did not lead yet. Skeletor's handles tried in Pixelorama itself (head,
+  tail, neck, a howl), which led to `HANGS` and `ASIDE`. Waiting for the user's verdict.
