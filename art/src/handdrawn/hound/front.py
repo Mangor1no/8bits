@@ -5,7 +5,7 @@ from lib.pen import Part
 
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher, howl_pose,
                       landmarks, limb, mane_part, seat, shape, staged, strap_part, tail_part, under_collar)
-from .fire import UNEVEN, blown, licks
+from .fire import FACING, UNEVEN, blown, licks
 from .skeleton import HEAD, View, clamp, leg_rest
 
 VIEW = View(-90)
@@ -234,15 +234,17 @@ def draw(pose):
             r += math.copysign(clamp((getattr(pose, key)[1] - 6) * .3, 0, 5), r)
         return limb(cv, f'{side} {d.kind}', d, j0, v.leg(pose, key, r), on, (j0[3][0], 0), FAR if far else None, flip=r > 0)
 
-    raised = pose.head > 16 and not lifted                                      # a raised head hides the heart of its fire:
-
-    def burn(x, a):
-        if raised and abs(a) <= 40:                                             # a fan of flames, or the crest is a pointed hat
-            return (.8, 1, 0) if not a else (1.15 * UNEVEN[a], .3, .6)
-        return .5 if lifted and not a else UNEVEN.get(a, 1), 1, 0               # the crest is hidden by a howling muzzle
-    mane = [blown(pose, q) for q in sorted(licks(pose, burn), key=lambda l: l[0][0][0])]    # the shoulders' first
+    def burn(x, a):                                                             # calm, its ears stand out of the fire; in a rage
+        low = .5 if lifted else .8 if pose.head > 16 else 1                     # the fire stands up round them. A raised head,
+        k = UNEVEN[a] * (low if not a else 1) * (.8 + .45 * clamp(pose.bristle, 0, 1))              # and a howl, hide the crest;
+        if lifted:                                                              # spread as wide as that it would be wings
+            return k * (1.1 - .003 * abs(a)), 1 - (.8 - .0036 * abs(a)) * lifted, .66 * lifted
+        # its speed lays the crest out of sight behind the skull, and leaves the two by the ears: a pair of horns
+        k, up = (k * (1 + .1 * pose.wind), .35 * pose.wind) if not a else (k * (1 - .3 * pose.wind * (abs(a) < 60)), 0)
+        return k, 1, up + max(0, -1.4 * pose.bristle)
+    mane = [blown(pose, q, 1.2, .5) for q in sorted(licks(pose, burn, FACING), key=lambda l: l[0][0][0])]   # the shoulders' first
     parts = [tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), -6, False, 0, *tail_aside(pose)), leg('rh', 9.4), leg('lh', -9.4), body(cv, b, pose.lies),
-             leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), 60),
+             leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), (0, 50, -50)),
              ruff(cv, b) if lifted else bib(cv, pose)]
     laid = 0, -7.6 + 5 * lifted, 1.42 - .3 * lifted
     side = 76 if lifted else 116                                                # its ends go up under the ruff of the cheeks

@@ -5,9 +5,9 @@ from lib.pen import Part
 from .drawing import (BELL, FAR, HOWLS, SHADE, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
                       howl_pose, landmarks, limb, mane_part, seat, shape, strap_part, streak_part, staged,
                       tail_part)
-from .fire import licks
+from .fire import HOT, licks
 from .poses import poses
-from .skeleton import View, leg_rest
+from .skeleton import View, clamp, leg_rest
 
 VIEW = View(45)
 MARKS = {'hp': ('hips', -20, 31, 3), 'ht': ('hips', -14, 36, 0), 'ch': ('chest', 10, 28, 5), 'cb': ('chest', 4, 17, 5),
@@ -208,14 +208,17 @@ def draw(pose):
             d = PROP
         return limb(cv, name, d, j0, v.leg(pose, key, r), on, j0[3], shade, None if shade == FAR else soft)
 
-    def trim(x, a):                                                     # the near licks swing at us, the crest off the head
-        if pose.lies and x > 6 and abs(a) < 100:                        # (which lies low: the fire goes down round its ears)
-            return .45, .4, 0
-        return (.92, .1, 0) if a > 30 else (.85, 1, 0) if x > 9 and a < 20 else (1, 1, 0)
-    top = sorted((l for l in licks(pose, trim) if l[2] >= -100), key=lambda l: l[0][0][2] - l[0][0][0] * .3)
+    def trim(x, a):                                                     # the crest licks up along the back, or it is one lump
+        if pose.lies and x > 6:                                         # of it; the near licks hang short over the shoulder
+            return .45, .4, 0                                           # (lying, the fire goes down round its ears)
+        if a > 30:
+            return .7 if a > 80 else .8, .1, 0
+        reared = clamp((pose.chest[2] + pose.neck) / 60, 0, 1) if x < 0 else 0         # (the last lick would hang off his back)
+        return .85 if x > 9 else 1.1, 1, (.12 + .016 * x) * (1 - pose.wind) + max(0, -.8 * pose.bristle) + .45 * reared
+    top = sorted(licks(pose, trim), key=lambda l: l[0][0][2] - l[0][0][0] * .3)
     parts = [leg('lf', -6.5, FAR), head(cv, b, pose), streak_part(cv, v, pose, 7.8, 5.3),
              body(cv, b), leg('lh', -6.5, SHADE), leg('rf', 6.5), leg('rh', 6.5),
              collar_part(cv, v, pose, 30 if pose.head > HOWLS else -24 + 36 * min(1, 1.6 * pose.wind), 176, .4, .6, 1.36, 3.6),
-             mane_part(cv, 'mane', v, top, glow(pose, v, 1, 10 if pose.lies else 15, 130), 50), strap_part(cv, v, pose, collar_line(v, pose, 150, 150, -2.6, 2.2, 1.36, n=1)[0], 226), bell_part(cv, *bell_at(v, pose, 2.4, -.4), BELL),
+             mane_part(cv, 'mane', v, top, glow(pose, v, -2, 10 if pose.lies else 15, 90), HOT), strap_part(cv, v, pose, collar_line(v, pose, 150, 150, -2.6, 2.2, 1.36, n=1)[0], 226), bell_part(cv, *bell_at(v, pose, 2.4, -.4), BELL),
              tail_part(cv, v, pose, -1.0, 0, True, 7)]
     return burning(parts, pose, 12)

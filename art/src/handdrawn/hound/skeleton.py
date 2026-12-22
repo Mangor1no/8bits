@@ -87,7 +87,7 @@ class Pose:
     forward. stretch: the body drawn long and thin (over 1) or short and thick; headlong the same for the head. sway: how far
     the chest and the hips swing to the hound's right.
     The fire: flow, its place in its loop (0-1); wind, how far it streams back (0-1); flare, how long it burns; dim, how far
-    it has gone out (0-1); bristle, how it stands up. tail: (lift, curl) in degrees; wag: how far to the side.
+    it has gone out (0-1); bristle, how it stands up (below 0: lies flat). tail: (lift, curl) in degrees; wag: how far to the side.
     eye: 'rest', 'shut', or 'asleep': shut, and the snarl gone from its lips. streak: how many drawings back the light of its eyes trails; speed: how far a drawing carries it
     over the ground.
     before: the poses that led here, the last one first: what hangs from the body follows them, late."""

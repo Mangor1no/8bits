@@ -124,7 +124,7 @@ def attack(i):
     return dict(flow=i / 6, wag=20, **BITE[i])
 
 
-# the howl's wind-up: it sits back and draws its breath, the head tucked under, its fire sucked in
+# the howl's wind-up: it sits back and draws its breath, the head tucked under, its fire sucked in and burning low
 SIT = dict(rh=(-1, 0, -52), lh=(4, 0, -52), eye='shut')              # on its haunches, the hocks on the ground
 
 
@@ -133,11 +133,11 @@ def _sit(**kw):
 
 
 INHALE = [
-    dict(STAND, hips=(0, -3, 4), chest=(-2, -2, -1), neck=-14, head=-18, jaw=2, ears=26, rh=(-13, 0, -10), lh=(-3, 0, -10), flare=.9,
+    dict(STAND, hips=(0, -3, 4), chest=(-2, -2, -1), neck=-14, head=-18, jaw=2, ears=26, rh=(-13, 0, -10), lh=(-3, 0, -10), flare=.9, bristle=-.2,
          tail=(-4, 10)),
-    _sit(hips=(1, -10, 14), chest=(-5, -5, 6), neck=-34, head=-44, ears=46, flare=.74, tail=(-10, 26)),
-    _sit(hips=(1, -11, 17), chest=(-6, -3, 10), neck=-42, head=-54, ears=52, flare=.62, tail=(-10, 30)),
-    _sit(hips=(0, -11.5, 19), chest=(-7.5, -1.4, 13), neck=-47, head=-62, ears=58, flare=.54, stretch=.96, tail=(-10, 36))]
+    _sit(hips=(1, -10, 14), chest=(-5, -5, 6), neck=-34, head=-44, ears=46, flare=.74, dim=.5, bristle=-.35, tail=(-10, 26)),
+    _sit(hips=(1, -11, 17), chest=(-6, -3, 10), neck=-42, head=-54, ears=52, flare=.62, dim=.5, bristle=-.4, tail=(-10, 30)),
+    _sit(hips=(0, -11.5, 19), chest=(-7.5, -1.4, 13), neck=-47, head=-62, ears=58, flare=.54, dim=.5, bristle=-.45, stretch=.96, tail=(-10, 36))]
 
 
 def howl_windup(i):
@@ -146,13 +146,13 @@ def howl_windup(i):
 
 # the howl: the chest leads, THE SMEAR, thrown past the sky, a settle, THE BURST (the hit), a quiver, down again
 HOWL = [
-    _sit(hips=(2, -12, 24), chest=(-5, 2, 24), neck=-30, head=-26, jaw=2, ears=40, flare=.8, tail=(-4, 20)),
-    _sit(hips=(3, -12.5, 28), chest=(-2, 2.4, 30), neck=6, head=36, jaw=18, ears=30, rf=(9.5, 0, 14), lf=(17, 0, 10), flare=1.1,
+    _sit(hips=(2, -12, 24), chest=(-5, 2, 24), neck=-30, head=-26, jaw=2, ears=40, flare=.8, bristle=-.5, tail=(-4, 20)),
+    _sit(hips=(3, -12.5, 28), chest=(-2, 2.4, 30), neck=6, head=36, jaw=18, ears=30, rf=(9.5, 0, 14), lf=(17, 0, 10), flare=.95,
          stretch=1.08, headlong=1.2, tail=(6, 8)),
-    _sit(hips=(3, -13, 31), chest=(-4, 4.6, 38), neck=30, head=88, jaw=44, ears=36, rf=(9.5, 0, 30), lf=(16, 0, 30), flare=1.25,
-         bristle=.2, stretch=1.05, tail=(20, 0)),
-    _sit(hips=(3, -13, 28), chest=(-3, 1.6, 30), neck=17, head=60, jaw=26, ears=44, flare=1.15, bristle=.3, tail=(10, 4)),
-    _sit(hips=(3, -13, 29), chest=(-3, 3.4, 34), neck=25, head=76, jaw=38, ears=50, rf=(9.5, 0, 12), lf=(16.5, 0, 12), flare=1.6,
+    _sit(hips=(3, -13, 31), chest=(-4, 4.6, 38), neck=30, head=88, jaw=44, ears=36, rf=(9.5, 0, 30), lf=(16, 0, 30), flare=.95,
+         stretch=1.05, tail=(20, 0)),
+    _sit(hips=(3, -13, 28), chest=(-3, 1.6, 30), neck=17, head=60, jaw=26, ears=44, flare=.95, bristle=.1, tail=(10, 4)),
+    _sit(hips=(3, -13, 29), chest=(-3, 3.4, 34), neck=25, head=76, jaw=38, ears=50, rf=(9.5, 0, 12), lf=(16.5, 0, 12), flare=1.7,
          bristle=.6, tail=(34, -10)),
     _sit(hips=(3, -13, 28), chest=(-3, 2.2, 31), neck=21, head=68, jaw=31, ears=50, flare=1.44, bristle=.45, tail=(24, -4)),
     _sit(hips=(3, -13, 28.5), chest=(-3, 2.8, 32.5), neck=23, head=72, jaw=34, ears=50, flare=1.34, bristle=.35, tail=(28, -6)),
@@ -174,7 +174,7 @@ FALL = [
     dict(hips=(-5, -4, 17), chest=(-7, 12, 31), neck=12, head=52, jaw=28, ears=26, rf=(15, 19, 80), lf=(21, 16, 70), rh=(-19, 0, 0),
          lh=(-9, 0, 0), flare=1.1, tail=(10, 4)),
     dict(hips=(2, 2, -14), chest=(6, -5, -30), neck=30, head=12, jaw=26, ears=-12, rf=(18, 0, 88), lf=(26, 0, 80), rh=(-20, 0, 30),
-         lh=(-10, 0, 22), stretch=1.1, headlong=1.06, flare=1.15, bristle=.3, tail=(34, 14)),
+         lh=(-10, 0, 22), stretch=1.1, headlong=1.06, flare=.8, tail=(34, 14)),
     dict(hips=(4, -.6, -9), chest=(7, -13.4, -10), neck=-52, head=-8, jaw=2, ears=-10, rf=(36, 0, -50), lf=(42, 0, -50), rh=(-19, 0, 20),
          lh=(-9, 0, 12), stretch=1.06, headlong=1.05, flare=.85, dim=.4, tail=(58, 0)),
     dict(hips=(2, -14.6, 0), chest=(6, -9.6, 4), neck=-30, head=8, jaw=5, ears=26, rf=(36, 0, -50), lf=(42, 0, -50), rh=(-7, 0, -52),

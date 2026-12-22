@@ -155,15 +155,21 @@ def uneven(view, licks):
     return [(shorter(pts, .66) if s else pts, w, a) for s, (pts, w, a) in zip(short, licks)]
 
 
-def mane_part(cv, name, view, licks, core=None, bright=0, soft=None):
+def mane_part(cv, name, view, licks, core=None, bright=(), soft=None):
     """Licks, the farthest first: laid in the outer tone, then again shorter and brighter, over the neck's glow. bright: the
-    licks this near the crest have a white-hot heart (or a rule that picks them by their place). soft: a shape where they
-    grow out of the licks under them, no line."""
+    places of the few licks with a white-hot heart (or a rule that picks them, for a view that lays its heat out for itself).
+    The heat comes from the glow: a lick that grows out of the cooler fire around it stays as cool, or its own heart is a
+    loose bright blot. soft: a shape where they grow out of the licks under them, no line."""
     p, licks = Part(cv, name, edge='O', soft=cv.mask(soft) if soft else None), uneven(view, licks)
+    heat = [cv.mask(core(k, 1.05)) for k in (1, 2)] if core and not callable(bright) else None
 
-    def lay(length, width, ch, put, pick=lambda a: True):
+    def hot(pts, k):
+        X, Y = cv.xy(*view.at(*pts[0]))
+        return not heat or heat[k].getpixel((round(X), round(Y)))
+
+    def lay(length, width, ch, put, pick=lambda a: True, need=None):
         for pts, w, a in licks:
-            if pick(a):
+            if pick(a) and (need is None or hot(pts, need)):
                 q = [view.at(*t) for t in (shorter(pts, length) if length < 1 else pts)]
                 put(ribbon(q, taper(len(q) - 1, w * width)), ch)
     if core:
@@ -174,12 +180,37 @@ def mane_part(cv, name, view, licks, core=None, bright=0, soft=None):
     lay(.78, .60, 'w', p.tone)
     if core:
         p.tone(core(2, .8), 'y')
-    lay(.56, .34, 'y', p.tone)
-    lay(.36, .16, 'z', p.tone, bright if callable(bright) else lambda a: abs(a) < bright)
+    lay(.56, .34, 'y', p.tone, need=0)
+    lay(.44, .22, 'z', p.tone, bright if callable(bright) else lambda a: a in bright, 1)
     return p.mend(14).tidy()
 
 
 GOING_OUT = {'z': 'y', 'y': 'w', 'w': 'v'}, {'z': 'w', 'y': 'v', 'w': 'u', 'v': 'u'}       # a tone down, two tones down
+
+
+WORN = 'collar', 'strap', 'bell'
+SPECK = 8                                           # px: less coat than this alone in the fire, or fire in the coat, is dirt
+
+
+def clean(parts):
+    """Specks of coat that peep out of the fire, away from the rest of it, and of fire out of the coat, go."""
+    top, fire = {}, [p for p in parts if p.edge == 'O']
+    for p in parts:
+        px, ink = p.mask.load(), p.ink.load()
+        for x, y in ((x, y) for y in range(H) for x in range(W) if px[x, y]):
+            top[x, y] = 'worn' if p.name in WORN else 'fire' if p in fire and chr(ink[x, y]) in 'uvwyz' else 'coat'
+    for kind, other in (('coat', 'fire'), ('fire', 'coat')):
+        for patch in patches((q for q in top if top[q] == kind), AROUND)[1:]:
+            rim = {top.get((x + i, y + j)) for x, y in patch for i, j in AROUND}
+            if len(patch) > SPECK or other not in rim or kind == 'coat' and 'worn' in rim:  # (beside the collar it is its shade)
+                continue
+            for q in patch:
+                for p in parts:
+                    if (p in fire) == (kind == 'fire') and p.name not in WORN:
+                        p.mask.putpixel(q, 0)
+                if kind == 'coat' and None not in rim:                                  # in the midst of the fire it burns too
+                    fire[-1].mask.putpixel(q, 255)
+                    fire[-1].ink.putpixel(q, ord('v'))
 
 
 CRUMBS = 16                                         # px of the collar that must show, or it is only red specks in the fur
@@ -189,6 +220,7 @@ def burning(parts, pose, scrap=3):
     """The parts there are, back to front, the fire as low as it burns. A piece of the collar of fewer than `scrap` pixels
     that peeps out away from the rest of it goes."""
     parts, low = [p for p in parts if p], round(pose.dim * len(GOING_OUT))
+    clean(parts)
     seen = {}
     for k, p in enumerate(parts):
         if p.name in ('collar', 'strap'):

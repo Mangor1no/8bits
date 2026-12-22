@@ -4,9 +4,9 @@ from lib.pen import Part
 
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
                       howl_pose, landmarks, limb, mane_part, seat, shape, strap_part, streak_part, staged, tail_part, under_collar)
-from .fire import licks
+from .fire import HOT, licks
 from .poses import poses
-from .skeleton import View, leg_rest
+from .skeleton import View, clamp, leg_rest
 
 VIEW = View(-45)
 MARKS = {'tufts': ('tufts', 22, 12, 0), 'hp': ('hips', -20, 31, 3), 'ht': ('hips', -14, 36, 0), 'ch': ('chest', 12, 28, 3),
@@ -261,8 +261,9 @@ def draw(pose):
         return limb(cv, name, d, j0, v.leg(pose, key, r), on, j0[3],
                     None if r > 0 else FAR, soft if r > 0 else None)
 
-    def burn(x, a):                                                     # bristling, the far lick by the crest would stand out
-        return 1, 1 - .8 * min(1, pose.bristle) if a == -40 else 1, 0   # over its brow like a horn
+    def burn(x, a):                                                     # the first lick stays behind the ears; bristling, the
+        return .7 if x > 12 else 1, 1 - .8 * clamp(pose.bristle, 0, 1) if -60 < a < 0 else 1, 0       # far ones would stand
+                                                                        # out over its brow like horns
     mane = sorted(licks(pose, burn), key=lambda l: l[0][0][2] + l[0][0][0] * .3)
     collar = COLLAR if howls else (98, 214, 3.4, -6.6, 1.22)
     bell = (.6, -3) if howls else (4.6, -8)
@@ -270,7 +271,7 @@ def draw(pose):
         collar, bell = (110, 214, 5, -7, 1.1), (6.4, -8.6)
     parts = [tail_part(cv, v, pose), leg('lh', -6.5), leg('lf', -6.5), body(cv, b), leg('rh', 6.5),
              leg('rf', 6.5)]
-    bib, fire = ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v), 60)
+    bib, fire = ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v, -5), HOT)
     parts += [fire, bib] if howls else [bib, fire]                      # (a chest thrown out comes before the fire)
     strap = strap_part(cv, v, pose, collar_line(v, pose, 128, 128, *collar[2:], n=1)[0], 236)
     at = collar[2:4]

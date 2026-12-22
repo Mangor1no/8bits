@@ -7,13 +7,14 @@ from lib.pen import Part, both, curve, minus, points, shorter
 
 from .drawing import (FAR, HOWLS, Limb, burning, canvas, collar_part, folded, glow, higher, howl_pose, landmarks, limb, mane_part,
                       seat, shape, staged, tail_part)
-from .fire import UNEVEN, blown, licks, on_neck, ring
+from .fire import BEHIND, UNEVEN, blown, licks, on_neck, ring
 from .skeleton import Bones, View, clamp, leg_rest
 
 VIEW = View(90)
 MARKS = {'hp': ('hips', -20, 31, 0), 'rp': ('hips', -25, 27, 0), 'ht': ('hips', -14, 36, 0), 'ch': ('chest', 9, 40, 0),
          'cs': ('chest', 8, 30, 0), 'sk': ('head', 22, 43, 0), 'ck': ('head', 24, 30, 0), 'eb': ('head', 21, 43, 0)}
-CAPE = (3, 4, 2)                                    # the last licks of the crest (fire.MANE), the farthest first
+CAPE = (3, 4, 2)                                    # the last licks of the crest (fire.BEHIND), the farthest first
+CALM = {84: .58, 112: .75}                          # at rest its sides stay close to it: stretched out they are arms
 HOWL_MARKS = {'sk': ('head', 22, 43, 0), 'br': ('head', 31, 38, 0), 'ck': ('head', 26, 29, 0), 'mz': ('head', 38, 34, 0),
               'nz': ('head', 46, 34, 0), 'eb': ('head', 21, 43, 0), 'nk': ('neck', 17, 40, 0)}
 
@@ -197,7 +198,7 @@ def draw(pose):
                   steep=180 if pose.sits else 0)                        # (the crash flings its tail out where it shows)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
-    howls, raised = pose.head > HOWLS, min(1, pose.bristle)
+    howls, raised = pose.head > HOWLS, clamp(pose.bristle, 0, 1)
 
     def leg(key, r):
         name = f'{"right" if r > 0 else "left"} {"hind" if key[1] == "h" else "fore"}'
@@ -214,21 +215,22 @@ def draw(pose):
         lift = LYING if pose.lies else PLUNGE
 
     def burn(x, a):                     # a crown of flame round the head, as from the front, low over the collar; its speed
-        up = 1 - .5 * raised            # lays it flat
+        rage = 0 if howls else raised   # lays it flat, and in a rage it stands up before the head (which a howl throws back)
         if abs(a) < 20:
-            return (.42 if x > 9 else .6) * up, 1, .55 * (1 - .8 * pose.wind)
+            return (.42 if x > 9 else .6) * (.75 if howls else 1 + .9 * rage), 1, .55 * (1 - .8 * pose.wind) + .4 * rage
         if x < 9 or abs(a) > 100:                                       # (thrown up, its low licks would be second tails)
-            return UNEVEN.get(a, 1) * (.35 if pose.struck else 1), 1 + .5 * raised, 0
-        low = 1.3 if pose.lies else max(1, .95 / pose.flare)
-        return (.8 * up if abs(a) < 50 else 1.2) * low * UNEVEN[a], 1, .87 * (1 - .75 * pose.wind)
+            calm = 1 if raised > .3 or pose.flare > 1.2 else CALM.get(abs(a), 1) * (.75 if howls else 1)
+            return calm * UNEVEN.get(a, 1) * (.35 if pose.struck else 1), 1 - .3 * raised, .6 * raised
+        low = (1.3 if pose.lies else max(1, .95 / pose.flare)) * (UNEVEN[a] if raised else (1 + UNEVEN[a]) / 2)
+        return (.8 if abs(a) < 50 else .8 + .5 * raised) * low * (1 + .2 * raised), 1 - .5 * raised, .87 * (1 - .75 * pose.wind)
 
     def fall(x, a):                     # behind the shoulders it falls over the spine, towards us, to a ragged point
         return (.62, .3, -1.1) if howls else (.98 if not a else .5 if a > 0 else .68, .8, -1.1 * (1 - pose.wind))
-    cape = [blown(pose, licks(pose, fall)[k], -1.5, .4) for k in CAPE]
+    cape = [blown(pose, licks(pose, fall, BEHIND)[k], -1.5, .4) for k in CAPE]
     x, z = v.at(*cape[-1][0][0])
     drop = [v.at(*q[0][0])[1] - v.at(*q[0][-1])[1] for q in cape]
     falls = howls or min(drop) > 4 and drop[-1] > 13                    # or it only points at us: then all of it stands up
-    ls = [blown(pose, q) for q in licks(pose, burn)]
+    ls = [blown(pose, q) for q in licks(pose, burn, BEHIND)]
     if falls and not howls:                                             # it swings on past a head that stops, but not over it
         ls = [below(q, b['sk'](0, 61 if abs(q[2]) > 20 else 51)[1] + 4 + lift) for q in ls]
     if not falls:
@@ -253,8 +255,8 @@ def draw(pose):
     for q in flames:                                                    # it melts into the coat, not into the other fire
         tail.soft = minus(tail.soft, q.mask)
     collar = collar_part(cv, v, pose, -span, span, 0, 1.6 if howls else lift - 4.2 - 2.4 * pose.wind, 1.3, 4, (.12, .4), 0)
-    if howls or pose.felled and not pose.lies:                          # (the head thrown back lies on it; as he goes
-        collar = None                                                   # down, the fire falls over it)
+    if howls or raised > .8 or pose.felled and not pose.lies:           # (the head thrown back lies on it; the fire of its
+        collar = None                                                   # rage stands before it, or falls over it as he drops)
     else:
         whole(cv, collar, flames)
     parts = [leg('rf', 7), leg('lf', -7), mane_part(cv, 'mane below', v, low) if low else None, head(cv, b, pose, lift),

@@ -14,23 +14,37 @@ def _pairs(rows):
             for s in ((1, -1) if a else (1,))]
 
 
-# the mane's licks, placed by hand: how far along the neck; the place round it, in degrees from the crest, + to the right;
-# the way it streams in the running plane, 90 up, 180 straight back; how far it splays out sideways; its length; its width
+# the mane's licks, placed by hand: how far along the neck and the back; the place round it, in degrees from the crest, + to
+# the right; the way it sets off in the running plane, 90 up, 180 straight back; how far it turns on its way, + further back,
+# - up; how far it splays out sideways; its length; its width.
+# They all lie back along the crest and lick up at their tips, short behind the ears, longest over the withers. Fanned out
+# from the neck alone they were a wing, and taller than its ears they made a hedgehog of it.
 MANE = _pairs([
-    # the crest, from behind the ears to the shoulders
-    (13, 0, 126, 0, 23, 13), (8, 0, 139, 0, 28, 14), (3, 0, 151, 0, 28, 13),
+    # the crest, from behind the ears over the withers to the back
+    (14, 0, 158, -46, 0, 15, 11), (8, 0, 166, -46, 0, 25, 14), (1, 0, 172, -46, 0, 26, 14), (-7, 0, 178, -46, 0, 18, 11),
     # down the sides, each following the one above
-    (3, 48, 158, 26, 29, 13), (2, 84, 176, 34, 24, 12), (5, 112, 200, 34, 18, 11), (10, 134, 226, 26, 14, 10),
-    # round the face: these show from the front
-    (13, 40, 126, 36, 21, 12), (13, 78, 150, 54, 18, 11), (13, 112, 198, 52, 14, 10),
+    (10, 46, 170, -40, 20, 17, 12), (2, 52, 178, -40, 20, 23, 13), (8, 84, 186, -40, 26, 15, 11), (0, 88, 190, -40, 24, 15, 10),
+])
+HOT = 0, 52                                         # which of them burn white-hot at the root (their places)
+# seen end-on, that would be a pointed hat, or nothing but dots: those two views lay it out for themselves. Facing us it is a
+# ruff round the face that leaves the ears clear; from behind, a crown round the head and a cape that falls over the spine
+FACING = _pairs([
+    (8, 0, 150, -46, 0, 13, 12), (2, 0, 165, -46, 0, 15, 14),
+    (9, 50, 130, -30, 46, 24, 14), (9, 86, 140, -44, 66, 26, 14), (9, 122, 160, -60, 82, 20, 13),
+])
+BEHIND = _pairs([
+    (13, 0, 126, 22, 0, 23, 13), (8, 0, 139, 22, 0, 28, 14), (3, 0, 151, 22, 0, 28, 13),
+    (3, 48, 158, -34, 26, 29, 13), (2, 84, 176, -34, 34, 24, 12), (5, 112, 200, -34, 34, 18, 11), (10, 134, 226, -34, 26, 14, 10),
+    (13, 40, 126, -34, 36, 21, 12), (13, 78, 150, -34, 54, 18, 11), (13, 112, 198, -34, 52, 14, 10),
 ])
 NECK_RING = (37.0, 8.5, 7.5)                        # the neck: its middle's height, its half height, its half width
+WITHERS, SINK = 1, .62                              # behind the withers the crest runs down onto the back
 
 
 def ring(x, a, k=1.0):
-    """A point of the neck: x along it, a degrees round it from the crest."""
+    """A point of the neck, or of the back behind it: x along it, a degrees round it from the crest."""
     t = math.radians(a)
-    return x, NECK_RING[0] + NECK_RING[1] * k * math.cos(t), NECK_RING[2] * k * math.sin(t)
+    return x, NECK_RING[0] - max(0, WITHERS - x) * SINK + NECK_RING[1] * k * math.cos(t), NECK_RING[2] * k * math.sin(t)
 
 
 def on_neck(pose, x, z, r):
@@ -41,39 +55,43 @@ def on_neck(pose, x, z, r):
     return a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, r + side
 
 
-def licks(pose, trim=None):
+def licks(pose, trim=None, mane=MANE):
     """-> [(the points (x, z, r) of its middle line, its width, its place round the neck)] for every lick in this pose.
     trim(x, a) -> (length, splay) factors, and how far the lick is raised upright (0-1): a view may shorten the licks that
     would hide the head, or stand up the ones that would only point at us."""
     out, w = [], pose.wind
-    for x, a, pitch, splay, length, width, own in MANE:
+    for x, a, pitch, turn, splay, length, width, own in mane:
         kl, ks, up = trim(x, a) if trim else (1.0, 1.0, 0.0)
         k = clamp((x - 2) / 10, 0.0, 1.0)
-        lean = pose.chest[2] + pose.neck * k                        # it turns with the neck it grows from
-        way = pitch + lean * 0.7 + pose.bristle * (90 - pitch) * 0.5
+        lean = pose.chest[2] + pose.neck * k                        # it turns with the neck it grows from, but fire rises:
+        lean *= 0.7 if lean < 0 or mane is not MANE else 0.3        # behind a head thrown back it does not point at the ground
+        way = pitch + lean + pose.bristle * (90 - pitch) * 0.5
         way += (178 - way) * w * (0.75 if way < 178 else 0.5)
         way += (90 - way) * up
         out_by = splay * ks * (1 - 0.45 * w) * (1 if a >= 0 else -1)
         beat = TAU * (pose.flow + own)
+        bend = turn * (1 - 0.8 * w) * (1 - (0.75 * min(1, abs(pose.bristle)) if mane is MANE else 0))     # speed, rage and a
+        # breath drawn in straighten it
         long = length * kl * pose.flare * (1 + 0.09 * math.sin(beat + 1.3)) * (1 + 0.12 * w)
         p = on_neck(pose, *ring(x, a, 0.8))
         pts, n = [p], 8
         for q in range(1, n + 1):
             u = q / n
             wave = math.sin(beat - 3.4 * u) * (5 + 17 * u)          # the wave runs out along the lick
-            bend = 22 if abs(a) < 30 else -34                       # the crest sweeps back; the sides' tips curl up
-            t = math.radians(way + bend * u * (1 - 0.8 * w) + wave)
+            t = math.radians(way + bend * u + wave)
             e = math.radians(out_by + wave * 0.4)
             p = (p[0] + math.cos(t) * math.cos(e) * long / n, p[1] + math.sin(t) * math.cos(e) * long / n,
                  p[2] + math.sin(e) * long / n)
             pts.append(p)
-        out.append((_late(pose, pts, 'neck', 1.5, 0.75), width * (0.6 + 0.4 * pose.flare), a))      # a longer lick is wider
+        slim = 0.4 if pose.flare > 1 or mane is not MANE else 0.8   # a longer lick is wider, and a small flame thin, or it is
+        out.append((_late(pose, pts, 'neck', 1.5, 0.75), width * (1 - slim + slim * pose.flare), a))        # a lump
     return out
 
 
 # seen end-on, the pairs would mirror each other: no two are of a length (by their place round the neck); the crest leads, or
 # the longest of the others stands up beside the head like a horn
-UNEVEN = {0: 1.07, 40: 1.02, -40: .9, 78: .86, -78: 1.12, 48: .8, -48: .86, 84: 1.1, -84: .9}
+UNEVEN = {0: 1.07, 40: 1.02, -40: .9, 78: .86, -78: 1.12, 48: .8, -48: .86, 84: 1.1, -84: .9,
+          50: .95, -50: 1.1, 86: 1, -86: .92, 122: .9, -122: 1.05}
 
 
 def blown(pose, lick, lean=1.0, curl=.5):
@@ -114,6 +132,8 @@ def _late(pose, pts, part, frames, gain):
     """Follow-through: the further out along a lick or the tail, the longer it takes to hear that the body has moved."""
     if not pose.before:
         return pts
+    speed = pose.wind if part == 'neck' else 9                      # (the mane trails; swung out far without the wind of its
+    most, far = 14 + 12 * speed, 8 + 10 * speed                     # speed in it, it was a wing)
 
     def state(p):
         return (p.neck_at, p.neck_turn, p.r['neck']) if part == 'neck' else (p.hip_at, p.hips[2], p.r['hips'])
@@ -121,10 +141,11 @@ def _late(pose, pts, part, frames, gain):
     out, n, root = [], len(pts) - 1, pts[0]
     for k, p in enumerate(pts):
         at, turn, side = state(pose.past(frames * k / n))
-        a = math.radians((turn - turn0) * gain)
+        a = math.radians(clamp((turn - turn0) * gain, -most, most))
         x, z = p[0] - root[0], p[1] - root[1]
-        out.append((root[0] + x * math.cos(a) - z * math.sin(a) + (at[0] - at0[0]) * gain,
-                    root[1] + x * math.sin(a) + z * math.cos(a) + (at[1] - at0[1]) * gain,
+        dx, dz = (at[0] - at0[0]) * gain, (at[1] - at0[1]) * gain
+        near = min(1, far / (math.hypot(dx, dz) or 1))
+        out.append((root[0] + x * math.cos(a) - z * math.sin(a) + dx * near, root[1] + x * math.sin(a) + z * math.cos(a) + dz * near,
                     p[2] + (side - side0) * gain))
     return out
 
