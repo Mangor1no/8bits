@@ -684,20 +684,111 @@ zyyywuvwwwyywwwwoSSSSso.
 ..............oooooooo..
 """
 
+# the leap and the bunch (after Muybridge's galloping hound, plate 708): hind legs trailing, forelegs reaching, the back arched
+TORSO_LEAP = """
+..............................oooooooo.......
+.........................oooooSSSSSSSSoo.....
+................oooooooooSSSSSSssssssSSSSoo..
+........oooooooSSSSSSSSSsssssssssssssssSSSo..
+.....oooSSSSSSSssssssssssssssssssssssssssSSo.
+...ooSSssssssssssssssssssssssssssssssssssss3o
+..oS33sssssssssssssss2s2sssssssss3ssss3s3333o
+.oS3343ssss3sss2sss22s2ss2sss3s33s3s333334443
+.o334443s3s33s322s2ss2s2ss2s33s33333334444443
+o33445544333333322233333322333333344334444443
+o34455554443333332222222333333344444434445543
+o34556655444433333222222233333444554444455543
+o34556655444443332222222223333444555444455443
+o34556554444333322222121222334444555444444443
+o33445554444332221111111222233344454444444433
+o23344544443322211111111222233344444434444332
+.o233444433322111oooooaa122222333443343332221
+.o1233333332221oo.....ob1112222333333333222o.
+..o1122222211oo........oaab11122233333222o...
+...oo111111oo...........oobba112222222bboo...
+.....oooooo...............oobba1211abbbo.....
+............................oobbbabbao.......
+..............................oobbooo........
+................................oo...........
+"""
+TORSO_BUNCH = """
+........oooooooo...............
+......ooSSSSSSSSoooo...........
+.....oSSSssssssSSSSSoooo.......
+....oSSssssssssssssSSSSSooo....
+...oSSssssssssssssssssssSSSo...
+...oSssssssssssssssssssssss3o..
+...oS3sssssssssssssss3ssss3s333
+..oS333sssss2sssss3ss33s3s33333
+.oS33443s3ss333ss33333333344443
+.o33444433333333333333444443444
+o334455444333333333344444444444
+o344555544433323333444554444554
+o344566554443322334445555444555
+o344566555443322334445555444554
+o344556554443322334445554444444
+o334455544433212233444544444443
+o233445444433211223344444444433
+.o233444443322a1222334443344332
+.o123334333221ab112233333333321
+..o12223332211oab11222333332221
+...o11222211oooobba11222222221o
+....ooooooooo...obbba121a11bbo.
+.................oobbbabbabo...
+...................ooobbooo....
+"""
+THIGH_TRAIL = """
+............4443..
+.....444455544443.
+...444556655544433
+..4455666655554443
+.3455566655554443O
+o3445555554444433O
+o344455544443332O.
+o33444444433322O..
+.o333333333222O...
+..oo222222oo......
+....oooooo........
+"""
+SHANK_TRAIL = """
+............1233.
+........oo122333o
+.....ooo1223333o.
+..ookk12223333o..
+.okKKkk2222ooo...
+okKKKKkoooo......
+okKKxxo..........
+okKoxo...........
+.oooo............
+"""
+LEG_REACH = """
+.23444433.........
+o2344444433oo.....
+.oo223444443kkxoo.
+...ooo22333kkKKxxo
+......ooo2kkKKKKxo
+.........okKKoKKo.
+..........oooooo..
+"""
+
 # upper bones: (drawing, its joint on the body, the joint that holds the lower bone)
 THIGH = {'stand': (THIGH_STAND, (7, 5), (7, 11)), 'fwd': (THIGH_FWD, (7, 5), (13, 10)),
-         'back': (THIGH_BACK, (9, 5), (4, 11))}
+         'back': (THIGH_BACK, (9, 5), (4, 11)), 'trail': (THIGH_TRAIL, (12, 4), (2, 6))}
 ARM = {'stand': (ARM_STAND, (6, 4), (6, 9)), 'fwd': (ARM_FWD, (6, 4), (12, 7)), 'back': (ARM_BACK, (8, 4), (4, 9))}
 # lower bones: (drawing, its joint, where the paw is)
 SHANK = {'stand': (SHANK_STAND, (7, 0), (7, 10)), 'fwd': (SHANK_FWD, (4, 0), (14, 8)),
-         'back': (SHANK_BACK, (10, 0), (3, 12)), 'tuck': (SHANK_TUCK, (8, 0), (5, 7))}
+         'back': (SHANK_BACK, (10, 0), (3, 12)), 'tuck': (SHANK_TUCK, (8, 0), (5, 7)),
+         'trail': (SHANK_TRAIL, (13, 1), (2, 6))}
 LEG = {'stand': (LEG_STAND, (6, 0), (6, 10)), 'fwd': (LEG_FWD, (4, 0), (14, 7)),
-       'back': (LEG_BACK, (9, 0), (4, 11)), 'tuck': (LEG_TUCK, (8, 0), (4, 7))}
+       'back': (LEG_BACK, (9, 0), (4, 11)), 'tuck': (LEG_TUCK, (8, 0), (4, 7)),
+       'reach': (LEG_REACH, (3, 0), (15, 4))}
 # torsos: (drawing, near hip, far hip, near shoulder, far shoulder, tail root, neck)
 TORSO_OF = {
     'stand': (TORSO, (8, 15), (17, 14), (24, 17), (33, 15), (3, 9), (27, 1)),
     'ext': (TORSO_EXT, (8, 15), (15, 14), (29, 17), (38, 15), (3, 9), (32, 1)),
     'gather': (TORSO_GATHER, (9, 15), (15, 14), (22, 17), (29, 15), (4, 9), (24, 2)),
+    'leap': (TORSO_LEAP, (8, 15), (15, 14), (32, 17), (41, 15), (3, 9), (35, 1)),
+    'bunch': (TORSO_BUNCH, (9, 15), (15, 14), (19, 17), (26, 15), (4, 9), (21, 2)),
 }
 MANES = {'a': (MANE, (16, 17)), 'b': (MANE_B, (16, 17)), 'run': (MANE_RUN, (20, 17)), 'run2': (MANE_RUN_B, (20, 17))}
 TAILS = {'a': TAIL, 'b': TAIL_B, 'run': TAIL_RUN, 'run2': TAIL_RUN_B}
@@ -788,14 +879,14 @@ IDLE = [
 ]
 # the gallop: collected in the air, hind land, hind push off, stretched, fore land, fore push
 RUN = [
-    pose('gather', (0, -3), 'run', 'run', nod=(1, 5), nh=('fwd', 'tuck', None), fh=('fwd', 'fwd', None),
+    pose('bunch', (3, -3), 'run', 'run', nod=(1, 5), nh=('fwd', 'fwd', None), fh=('fwd', 'tuck', None),
          nf=('back', 'tuck', None), ff=('back', 'back', None)),
     pose('gather', (0, 0), 'run2', 'run2', nod=(1, 3), nh=('fwd', S, 0), fh=('fwd', 'fwd', None),
          nf=(S, 'tuck', None), ff=('fwd', 'tuck', None)),
     pose('stand', (0, -1), 'run', 'run', nod=(2, 3), nh=('back', 'back', 0), fh=(S, S, 0),
          nf=('fwd', 'tuck', None), ff=('fwd', 'fwd', None)),
-    pose('ext', (0, -4), 'run2', 'run2', nod=(3, 3), nh=('back', 'back', None), fh=('back', 'back', None),
-         nf=('fwd', 'fwd', None), ff=('fwd', 'fwd', None)),
+    pose('leap', (-1, -4), 'run2', 'run2', nod=(3, 3), nh=('trail', 'trail', None), fh=('trail', 'trail', None),
+         nf=('fwd', 'reach', None), ff=('fwd', 'reach', None)),
     pose('ext', (0, 1), 'run', 'run', nod=(2, 4), nh=('back', 'tuck', None), fh=('back', 'back', None),
          nf=('fwd', S, 0), ff=(S, S, 0)),
     pose('stand', (0, 0), 'run2', 'run2', nod=(1, 5), nh=(S, 'tuck', None), fh=('fwd', 'tuck', None),
@@ -806,8 +897,8 @@ ATTACK = [
     pose(at=(-6, 4), tail='b', mane='a', nod=(-2, 4), nf=('fwd', 'fwd', 0), ff=('fwd', S, 0)),
     pose('stand', (0, -2), 'run', 'run', 'bite', nod=(2, 2), nh=('back', 'back', 0), fh=('back', 'back', 0),
          nf=('fwd', 'tuck', None), ff=('fwd', 'fwd', None)),
-    pose('ext', (2, -5), 'run2', 'run2', 'bite', nod=(4, 3), nh=('back', 'back', None), fh=('back', 'back', None),
-         nf=('fwd', 'fwd', None), ff=('fwd', 'fwd', None)),
+    pose('leap', (2, -5), 'run2', 'run2', 'bite', nod=(4, 3), nh=('trail', 'trail', None), fh=('trail', 'trail', None),
+         nf=('fwd', 'reach', None), ff=('fwd', 'reach', None)),
     pose('ext', (4, 1), 'run', 'run', 'rest', nod=(3, 5), nh=('back', 'back', 0), fh=('back', 'tuck', None),
          nf=('fwd', S, 0), ff=('fwd', S, 0), bell=(1, 0)),
     pose('ext', (4, 2), 'run2', 'b', 'rest', nod=(2, 6), nh=('back', 'back', 0), fh=(S, S, 0),

@@ -985,6 +985,106 @@ okaabbxo......
 okkaakxo......
 .oooooo.......
 """
+# the diagonals' bodies in the gallop: stretched in the leap, bunched as the legs gather
+BODY_DR_LEAP = """
+.......oooooo...........................
+.....ooSSSSSSoooo.......................
+...ooSSsssssssSSSSooo...................
+..oS3sssssssssssssSSSoo.................
+.oS333sssssssssssssssSSooo..............
+.o33443sssssssssssssssssSSooo...........
+o33444432ssssssssssssssssssSSoo.........
+o34454443322ssssssssssssssssssSoo.......
+o344554444332233sssssssssssssssSSo......
+o344555544433333333s3ssss3ssssss3So.....
+o33445554444333333333s3333333s33344o....
+o33445544444333333333333344433334444o...
+.o33444444443332223333333444444444444o..
+.o233444444333222232333334444444444443o.
+.o2233444433322222222233334444445444443o
+..o223343333222111222222334444455544443o
+..o122233332221111212222233444445544433o
+...o1222232221oo111111222334444444444332
+....o112222211o...o11111222334444444332o
+.....ooooooooo....oa1111222333444433322o
+....................oab122233344333322o.
+.....................obb1222233333322o..
+......................obba1222222221bo..
+........................oabb111b111bbo..
+.........................ooabbcbabbo....
+...........................oooooooo.....
+"""
+BODY_DR_BUNCH = """
+.......oooooo.................
+.....ooSSSSSSoooooo...........
+...ooSSsssssssSSSSSoo.........
+..oS3sssssssssssssssSoo.......
+.oS333sssssssssssssssSSo......
+.o33443ssssssss3ssssss3So.....
+o33444432ssssss3333s33344o....
+o34454443322sss44433334444o...
+o34455444433223444444444444o..
+o344555544433334444444444443o.
+o3344555444433334444445444443o
+o3344554444433334444455544443o
+.o334444444433333444445544433o
+.o2334444443332334444444444332
+.o223344443332222334444444332o
+..o22334333322222333444433322o
+..o12223333222122233344333322o
+...o1222232221o1222233333322o.
+....o112222211oba1222222221bo.
+.....oooooooooabbb111b111bbo..
+...............ooabbcbabbo....
+.................oooooooo.....
+"""
+BODY_UR_LEAP = """
+......................oooooooo........
+...................ooo33ssss33oo......
+................ooo3sssssssss333o.....
+.............ooo33ssssssssssss3344o...
+..........ooo333sssssssssssss334444o..
+.......ooo33ssssssssssssss3333444443o.
+.....oo33sssssssssssssss333444444443o.
+...oo33ssssssssssssssss3344444444443o.
+..o443ssssssssssssss3333444444544443o.
+.o4443ssssssssss3s333344444455544443o.
+o444433sssssssss33334444444455544433o.
+o4455443ssssss3343444444444444444332o.
+o45566543ssss3334443444444444444332o..
+o455665543ss33444343334444443333321o..
+o4556655543333333332333333333333222o..
+o3455555544333333232222333332222211o..
+o3445555444332222221111222222211111oo.
+.o34445544433222111111111111oooo......
+.o23344444332211111111oooooo..........
+..o2233443332211111...................
+...o122333322111......................
+....o11222211o........................
+.....oooooooo.........................
+"""
+BODY_UR_BUNCH = """
+............................
+...........ooooooooo........
+.......ooo33ssssss33oo......
+.....oo33ssssssssss333o.....
+...oo33sssssssssssss3344o...
+..o443sssssssssssss334444o..
+.o4443ssssssssss3333444443o.
+o444433sssssss333444444443o.
+o4455443ssssss344444444443o.
+o45566543ssss3444444544443o.
+o455665543ss33444455544443o.
+o4556655543333444455544433o.
+o3455555544333444444444332o.
+o344555544433244444444332o..
+.o34445544433244443333321o..
+.o23344444332233333333222o..
+..o2233443332233332222211o..
+...o122333322122222211111o..
+....o11222211o1111111oooo...
+.....oooooooo.oooooooo......
+"""
 # the stride seen end-on: a foreleg folded under the chest, then reaching at us; from the front a hind leg swung forward
 # outside the forelegs; from behind a hind leg kicked out at us, its pads showing, then swung away under the body
 FORE_F_TUCK = """
@@ -1150,11 +1250,13 @@ DRAWINGS = {      # view: bone: {name: (drawing, its joint)}; the joint sits on 
            'crest': ('\n'.join(MANE_F.strip('\n').split('\n')[:15]), (22, 14)),      # the far side of the ring, over the crown
            'head': {'rest': (HEAD_U, (14, 10)), 'bite': (HEAD_U, (14, 10)), 'howl': (HEAD_U_HOWL, (13, 12))},
            'fore': FORE_U, 'hind': dict(HIND_U, push=HIND_U_PUSH, under=HIND_U_UNDER)},
-    'down-side': {'body': (BODY_DR, (17, 2)), 'tail': ({k: flop(t) for k, t in TAIL_UR.items()}, (21, -4)), 'mane': (MANE_F, (22, 14)),
+    'down-side': {'body': {0: (BODY_DR, (17, 2)), 3: (BODY_DR_LEAP, (20, 3)), -2: (BODY_DR_BUNCH, (15, 1))},
+                  'tail': ({k: flop(t) for k, t in TAIL_UR.items()}, (21, -4)), 'mane': (MANE_F, (22, 14)),
                   'ruff': (RUFF_F, (8, 0)), 'collar': (COLLAR_F, (11, 0)),
                   'head': {'rest': (HEAD_DR, (13, 13)), 'bite': (HEAD_DR_BITE, (13, 13)), 'howl': (HEAD_HOWL, (13, 17))},
                   'fore': dict(FORE_F, reach=FORE_DR_REACH), 'hind': dict(HIND_DR, push=HIND_DR_PUSH)},
-    'up-side': {'body': (BODY_UR, (16, 2)), 'tail': (TAIL_UR, (21, 3)), 'mane': ({'a': MANE_UR, 'b': MANE_UR_B}, (16, 17)),
+    'up-side': {'body': {0: (BODY_UR, (16, 2)), 3: (BODY_UR_LEAP, (19, 3)), -2: (BODY_UR_BUNCH, (14, 2))},
+                'tail': (TAIL_UR, (21, 3)), 'mane': ({'a': MANE_UR, 'b': MANE_UR_B}, (16, 17)),
                 'head': {'rest': (HEAD_UR, (13, 12)), 'bite': (HEAD_UR_BITE, (13, 12)), 'howl': (HEAD_UR_HOWL, (13, 17))},
                 'fore': FORE_U, 'near fore': FORE_UR, 'hind': dict(HIND_U, push=HIND_UR_PUSH)},
 }
@@ -1171,13 +1273,21 @@ def rig(view):
 
 
 def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell=0, sway=0, legs=('stand',) * 4,
-         heights=(0, 0, 0, 0)):
+         heights=(0, 0, 0, 0), spread=0):
     """One frame. at: px moved along the way it faces; lift: px off the ground; nod: the head's px forward; dip: the
-    head's px down; legs: the drawing of each of LEGS; heights: how far each paw is off its ground row."""
+    head's px down; legs: the drawing of each of LEGS; heights: how far each paw is off its ground row;
+    spread: a diagonal's body stretched 3 px each way or bunched 2 (-2), its ends moving apart or together."""
     v, d = VIEWS[view], DRAWINGS[view]
     fx, fy = v['forward']
     bx, by = fx * at, fy * at - lift
     parts = {}
+
+    def end(n):
+        """How far the part's end of the body moves in a stretch."""
+        if not spread or n == 'body':
+            return 0, 0
+        k = (1 if spread > 0 else -1) * (-1 if n == 'tail' or 'hind' in n else 1)
+        return k * abs(spread), k * fy
 
     def put(bone, s, joint, dx, dy):
         x, y = v['rest'][bone]
@@ -1189,8 +1299,8 @@ def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell
             kind = n.split()[1]
             if view == 'down' and n == 'right hind':
                 d = dict(d, hind={k: flip(g) for k, g in d['hind'].items()})
-            if view == 'up-side' and n == 'right fore':
-                kind = 'near fore'                              # the one foreleg seen whole from behind
+            if view == 'up-side' and (n == 'right fore' or n == 'left fore' and legs[i] == 'reach'):
+                kind = 'near fore'                              # the forelegs seen whole from behind: the far one as it reaches
             s = d[kind].get(legs[i]) or d[kind]['lift' if heights[i] else 'stand']    # a stride seen end-on is no drawing
             jx = 6 if kind == 'near fore' else JOINT_X.get(s, size(s)[0] // 2)
             if s == flip(HIND_F_UNDER):
@@ -1201,14 +1311,15 @@ def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell
                 s = far(s)                                      # the legs on the far side, in shade
             w, h = size(s)
             x, y = v['rest'][n]
-            top = GROUND + 1 - v['ground'][n] - h - heights[i] + fy * at      # the paw sets the height, the body hides the top
+            ex, ey = end(n)
+            top = GROUND + 1 - v['ground'][n] - h - heights[i] + fy * at + ey      # the paw sets the height, the body hides the top
             if heights[i]:
-                top = min(top, y + by)                          # off the ground it hangs from the body, never below it
-            assert top <= y + by + 4, f'{view}: {n} leaves the body by {top - y - by} px'
-            parts[n] = (draw(s), (x - jx, y), (bx, top - y))
+                top = min(top, y + by + ey)                          # off the ground it hangs from the body, never below it
+            assert top <= y + by + ey + 4, f'{view}: {n} leaves the body by {top - y - by - ey} px'
+            parts[n] = (draw(s), (x - jx, y), (bx + ex, top - y))
             continue
         spec = d[n][head] if n == 'head' else d[n]
-        s, j = spec
+        s, j = spec[spread] if n == 'body' and isinstance(spec, dict) else spec
         if n == 'tail':
             s = s[tail]
             if j[1] < 0:                                        # from the front its rump end is at the bottom
@@ -1221,13 +1332,13 @@ def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell
                 s = FLICKER[mane](s)
                 if mane == 'b':
                     j = (w - 1 - j[0], j[1])
-        ox = oy = 0
+        ox, oy = end(n)
         if n == 'head':
-            ox, oy = fx * nod + sway, fy * nod + dip
+            ox, oy = ox + fx * nod + sway, oy + fy * nod + dip
         elif n in ('mane', 'crest'):
-            ox, oy = sway, dip // 2
+            ox, oy = ox + sway, oy + dip // 2
         elif n == 'collar':
-            ox, oy = sway, bell
+            ox, oy = ox + sway, oy + bell
         put(n, s, j, bx + ox, by + oy)
     return rig(view).seal(parts, 'body', PAL['o'])
 
@@ -1252,19 +1363,20 @@ def actions(view):
     end_on = view in ('down', 'up')
     land, trail = (S, L) if view == 'up' else (U, P)
     roll = (lambda n: n) if end_on else (lambda n: 0)       # seen end-on the shoulders roll from side to side
+    far_out, close = (0, 0) if end_on else (3, -2)          # the diagonals' bodies stretch and bunch, as the side view's
     run = [
-        p(lift=3, mane='a', dip=2, legs=(T, T, U, U), heights=(6, 5, 4, 5)),
-        p(lift=0, mane='b', dip=1 if end_on else 0, sway=roll(1), legs=(T, T, land, U), heights=(5, 6, 0, 2)),
+        p(lift=3, mane='a', dip=2, legs=(T, T, U, U), heights=(6, 5, 4, 5), spread=close),
+        p(lift=0, mane='b', dip=1 if end_on else 0, sway=roll(1), legs=(T, T, land, U), heights=(5, 6, 0, 2), spread=close),
         p(lift=1, mane='a', dip=-1, sway=roll(1), legs=(L, r, P, S), heights=(6, 4, 0, 0)),
-        p(lift=4, mane='b', dip=-1, legs=(r, r, P, P), heights=(4, 4, 5, 6)),
+        p(lift=4, mane='b', dip=-1, legs=(r, r, P, P), heights=(4, 4, 5, 6), spread=far_out),
         p(lift=0, mane='a', dip=1, sway=roll(-1), legs=(r if view == 'down' else S, S, trail, trail), heights=(0, 0, 6, 5)),
         p(lift=0, mane='b', dip=2, sway=roll(-1), legs=(S, S, U, U), heights=(0, 0, 4, 3)),
     ]
     attack = [
         p(at=-1, lift=-2, mane='b', dip=2),
-        p(at=-3, lift=-4, mane='a', dip=3),
+        p(at=-3, lift=-4, mane='a', dip=3, spread=close),
         p(at=0, lift=2, mane='b', head='bite', dip=-2, legs=(L, r, P, P), heights=(6, 4, 0, 0)),
-        p(at=3, lift=5, mane='a', head='bite', nod=1, dip=-1, legs=(r, r, P, P), heights=(5, 4, 4, 5)),
+        p(at=3, lift=5, mane='a', head='bite', nod=1, dip=-1, legs=(r, r, P, P), heights=(5, 4, 4, 5), spread=far_out),
         p(at=4, lift=-1, mane='b', nod=1, dip=3, legs=(S, S, P, P), heights=(0, 0, 4, 3), bell=1),
         p(at=4, lift=-2, mane='a', nod=1, dip=4, bell=1),
         p(at=2, lift=-1, mane='b', dip=2),

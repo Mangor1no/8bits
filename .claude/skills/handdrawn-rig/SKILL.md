@@ -135,6 +135,10 @@ Layers in the `.pxo`: `fox base` and `wolf` (draw edits on `wolf`).
   chevrons as feathers. Leave the dark back showing between the mane and the tail.
 - **The diagonals need their own stride**: a hind leg pushed out behind, a foreleg reaching ahead (`JOINT_X` says where
   such a leg hangs from). A leg that only gets shorter reads as a stub.
+- **Check motion against real footage** (2026-12-22): Muybridge's *Animal Locomotion* plates 707-710 are galloping dogs
+  (public domain, e.g. Wellcome Collection `B20133856`). The gallop needs a true leap (hind legs trailing almost flat,
+  forelegs reaching, belly tucked: torso `leap`, legs `trail` and `reach`) and a true bunch (back arched, hind paws passing
+  the forelegs: torso `bunch`). On the diagonals the body stretches and bunches too (`spread` in `pose()`), not just the legs.
 - **A gallop seen end-on** lives in the size and place of the paws: forelegs folded under the chest while the hind ones
   swing forward outside them, then big paws reaching at us; from behind, the pads of the legs kicked out, then short legs
   under the body. The head and mane roll 1 px from side to side. Mirror a big turned-out paw for the other side.
