@@ -125,6 +125,11 @@ Layers in the `.pxo`: `fox base` and `wolf` (draw edits on `wolf`).
   a deep chest and a tucked belly; the head carried above the back on a neck; the mane a ring round the head and neck
   (never a crest along the spine: it reads as a wing); a clear step from brow to muzzle; chunky paws, the same
   thickness at every angle. A folded ear grows out of the skull with no outline at its base.
+- **A mane is a ring rooted on the neck in every view, and a diagonal needs its own drawing of it.** The back diagonal first
+  reused the back view's symmetrical fan, which sat on the shoulders like a shell and hid half the head (the user's note,
+  2026-12-22). There: rooted behind the skull, streaming back and down over the shoulders, the head in front of it with
+  a few tufts of the near fur over the back of the skull, so it is not a ball on a cushion. Its flicker is a second
+  drawing, not a mirror. Keep the top of the head at the same row as in the side and back views.
 - **The mane and collar follow the head half the way** (`pose()` splits `nod`), and the gallop and lunge carry the head
   low and forward. Check every view side by side at the same zoom before animating, then every posed frame for gaps.
 - **A boss's projects feed the game through `boss_assets.py`** (`handdrawn_assets.boss_frames`); the hit must fall on
