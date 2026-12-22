@@ -4,7 +4,8 @@
 
 const BOSS_FIGHT = {
   // ---- Arc 1 (Wickhaven), 3-5 abilities each. Each boss has one move nothing else has (its signature), and its moves chain.
-  gloomhound: { r: 14, hp: 16000, speed: [40, 52], move: 'chase', stop: 30, rest: [520, 380], motes: 'smoke',
+  // its paws are drawn for these two speeds (hound/poses.py, boss.gd); bound: the drawings of its run in one leap or lunge
+  gloomhound: { r: 14, hp: 16000, speed: 34, gallop: 118, bound: [2, 3, 3, 4], move: 'chase', stop: 30, rest: [520, 380], motes: 'smoke',
     where: 'Chapter 1, Wickhaven green',
     look: "Gloomhound Alpha: a huge smoke wolf with ember eyes and a frayed red collar with a bell. It hunts like a wolf: it circles, it gets behind you, it calls its pack. Beaten, it is cleansed into Biscuit, the Hendersons' old sheepdog.",
     phase2: { say: 'HOWLS · the pack answers (faster; gloom-wolves join the hunt)', open: 'howl' },
@@ -15,7 +16,7 @@ const BOSS_FIGHT = {
         tell: 'it crouches; a red circle where you stand (0.85 s)', hits: 'it lands on you: 60, and bites at once', beat: 'move off the circle, then get away from the Bite that follows' },
       { id: 'stalk', name: 'The Hunt', shape: 'charge', flank: true, len: T(8), w: 11, ms: 380, tele: [1300, 1050], lockMs: 400, dmg: 55, near: T(7), every: [6500, 5000], wt: 2,
         tell: 'it breaks off and runs a half circle round you; its line turns to follow, then locks (0.4 s) from behind you', hits: 'it lunges along the line: 55', beat: 'turn with it and Step sideways as the line locks' },
-      { id: 'howl', name: 'Howl', shape: 'ring', r: 60, tele: 1000, dmg: 30, look: 'shadow', anim: 'howl', near: 56, every: 9000, then: [null, 'pack'],
+      { id: 'howl', name: 'Howl', shape: 'ring', r: 60, tele: 1000, dmg: 30, look: 'shadow', anim: 'howl', near: 62, every: 9000, then: [null, 'pack'],
         tell: 'it throws its head back; a red ring round it (1.0 s)', hits: 'the howl blasts out: 30', beat: 'walk out of the ring' },
       { id: 'pack', name: 'Call the Pack', shape: 'summon', kinds: ['gloom-wolf'], n: 2, max: 2, cast: 700, phase: 2, every: 16000, say: 'two gloom-wolves come out of the trees',
         tell: 'from half HP, after a Howl', hits: 'two gloom-wolves join the hunt', beat: 'kill them while the Alpha is circling' },

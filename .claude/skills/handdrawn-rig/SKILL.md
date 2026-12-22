@@ -164,6 +164,9 @@ What the views taught:
 - **No side of a sheet over 4096 px** (`SIDE`): many phones can't load a longer one. The packer starts a new page
   (`<boss>-2.png`), and an action's fourth value names its page.
 - A sheet with both `walk` and `run` stalks up close and gallops from afar. `<strike>_windup` plays over the telegraph.
+- **The preview page has its own fight** (`page/js/boss-data.js`, `combat-bosses.js`): give the creature the drawn speeds there too
+  (`speed`, `gallop`), the drawings of its run that make one leap (`bound`), and film it (`foeShowFrame` in headless Chrome, one
+  picture every 83 ms, from each side). It had slid, run sideways and bitten past Lio long after the game was right.
 - A boss on four legs (`FOUR_LEGS`) gets `shadowL`, half its body's length. From it come its long shadow, how far ahead it
   strikes seen from the side (its jaws land there, so the marker must too), and where a blow meets it (`Boss.nearest`).
   **A bigger drawing needs all of these checked**, or the hero slashes at its nose and hits nothing.

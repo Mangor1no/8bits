@@ -21,7 +21,15 @@ const ELEMENT = { light: '#fff6d8', arcane: '#c684ff', tide: '#5fd0c0', frost: '
 const CB_EL = { staff: 'arcane', knight: 'gold', heavy: 'frost', daggers: 'hearth', bow: 'star', crossbow: 'ember' };
 const T = n => n * 16;
 const uv = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// a long beast is met anywhere along its body, not only at its middle: the point of it nearest to p (boss.gd: nearest)
+function nearOn(e, p) {
+  const B = e.boss && BOSSES[e.boss]; if (!B || !B.shadowL) return e;
+  const [ux, uy] = uv(DIR_DEG[B.dirs[e.view ?? 2]]), x = ux * B.shadowL, y = uy * B.shadowL * 0.35;
+  const t = 2 * segDist(p, { x: e.x - x, y: e.y - y }, { x: e.x + x, y: e.y + y })[1] - 1;
+  return { x: e.x + x * t, y: e.y + y * t };
+}
+const dist = (a, b) => apart(nearOn(a, b), nearOn(b, a));
 const angTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
 const angDiff = (a, b) => ((a - b) % 360 + 540) % 360 - 180;
 const dirOf8 = deg => ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'][Math.round((((deg % 360) + 360) % 360) / 45) % 8];
@@ -86,7 +94,7 @@ function cbReset() {
 
 // ---- small helpers
 const alive = () => cb.enemies.filter(e => !e.dead);
-const body = e => [e.x, e.y - (e.boss ? 24 : 14) - (e.lift ? cbLiftH(e) : 0)];
+const body = (e, from = cb.hero) => { const q = nearOn(e, from); return [q.x, q.y - (e.boss ? 24 : 14) - (e.lift ? cbLiftH(e) : 0)]; };
 function cbLiftH(e) { const k = (cb.g - e.lift.g0) / e.lift.ms; return k >= 1 ? 0 : Math.round(e.lift.h * 4 * k * (1 - k)); }
 function cbNearest(from, range, not) {
   let best = null, bd = 1e9;
@@ -325,7 +333,7 @@ function cbShotStep(s, dt) {
     if (!s.onHit) continue;                          // a shot that only lands where it is aimed flies over bodies
     for (const e of alive()) {
       if (s.hits.has(e) || s.carry && s.carry.includes(e)) continue;
-      const [bx, by] = body(e);
+      const [bx, by] = body(e, s);
       if (Math.hypot(bx - s.x, by - s.y) < (s.radius || 11) + (e.r || 0)) {
         s.hits.add(e);
         if (s.onHit) s.onHit(e, s, s.idx++);
@@ -372,7 +380,7 @@ function cbDo(m, opt = {}) {
     for (const e of alive()) {
       const d = dist(h, e);
       if (d <= reach + (e.r || 0) && (arc >= 360 || Math.abs(angDiff(angTo(h, e), h.aim)) <= arc / 2 + 10)) {
-        cbImpact(m.impact_on_target, e.x, e.y - 14);
+        const q = nearOn(e, h); cbImpact(m.impact_on_target, q.x, q.y - 14);
         cbHit(e, { ...base, src: [h.x, h.y], gauge: base.gauge && n === 0 }); n++;
       }
     }
@@ -416,10 +424,10 @@ function cbDash(m, base) {
   cb.dashTick = () => {                              // checked every frame while he slides
     for (const e of alive()) {
       if (hit.has(e)) continue;
-      const [d] = segDist(e, a, { x: h.x, y: h.y });
+      const q = nearOn(e, h), [d] = segDist(q, a, { x: h.x, y: h.y });
       if (d < 13) {
         hit.add(e);
-        cbImpact(m.impact_on_target, e.x, e.y - 14);
+        cbImpact(m.impact_on_target, q.x, q.y - 14);
         cbHit(e, { ...base, src: [h.x - ux * 8, h.y - uy * 8], kb: 0, gauge: base.gauge && hit.size === 1 });
         if (m.carry && !e.big && !e.dead) { e.carried = { ux, uy, n: carried.length }; carried.push(e); }
       }
@@ -502,7 +510,7 @@ function cbStep() {
   if (st === 'knight' || st === 'heavy') {          // the shield edge / the shoulder hits what he passes
     const hit = new Set();
     cb.dashTick = () => {
-      for (const e of alive()) if (!hit.has(e) && segDist(e, from, h)[0] < A.width_px) {
+      for (const e of alive()) if (!hit.has(e) && segDist(nearOn(e, h), from, h)[0] < A.width_px) {
         hit.add(e);
         if (st === 'heavy') { const [px, py] = uv(deg + 90), sgn = (e.x - h.x) * px + (e.y - h.y) * py >= 0 ? 1 : -1;
           e.kb = { vx: px * sgn * 70, vy: py * sgn * 70, until: cb.g + 170, crash: true, from: { dmg: 50 } }; }

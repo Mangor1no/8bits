@@ -147,6 +147,7 @@ function selectChar(key, toTop = true) {
   const e = charFind(key);
   if (!e) return;
   state.char = key; charView.key = key;
+  for (const [, , , sheet] of Object.values(e.anims)) if (sheet) img(sheet);   // now, or an animation starts on an empty stage
   document.querySelectorAll('#roster .who').forEach(b => b.classList.toggle('on', b.dataset.key === key));
   if (!e.anims[charView.anim]) charView.anim = e.anims.idle ? 'idle' : Object.keys(e.anims)[0];
   const group = ROSTER.find(([, l]) => l.includes(e))[0];

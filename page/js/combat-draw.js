@@ -8,6 +8,7 @@ const cbBossDeg = (B, deg) => B.dirs.length === 1 ? B.dirs[0]          // the sh
   : B.dirs.reduce((best, d) => Math.abs(angDiff(deg, DIR_DEG[d])) < Math.abs(angDiff(deg, DIR_DEG[best])) ? d : best, B.dirs[0]);
 function cbBoss(kind) {
   const B = BOSSES[kind], e = cbEnemy(0);
+  for (const [, , , sheet] of Object.values(B.anims)) if (sheet) img(sheet);   // now, or it vanishes at its first strike while they load
   return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
     act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0 }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
@@ -94,7 +95,7 @@ function cbDrawBoss(ctx, e) {
 // beaten: the smoke burns off from the outside in with gold sparks, a flash, and the creature it was is left sitting there
 function cbDrawCleanse(ctx, e) {
   const B = BOSSES[e.boss], C = B.cleansed, k = cb.g - e.diedAt, c = B.cell;
-  const x = Math.round(e.x), y = Math.round(e.y), d = B.dirs.indexOf(cbBossDeg(B, e.aim));
+  const x = Math.round(e.x), y = Math.round(e.y), d = e.view ?? B.dirs.indexOf(cbBossDeg(B, e.aim));
   if (C.gone) {                                      // not cleansed: it walks off into its own smoke
     if (k < 1600) { const [r0, n, ms, sh] = gbRows(B, e, 'idle'); ctx.globalAlpha = 1 - k / 1600; blit(ctx, sh || B.sheet, (Math.floor(k / ms) % n) * c, (r0 + Math.max(0, d)) * c, c, c, x - B.ax, y - B.ay - Math.round(k / 80)); ctx.globalAlpha = 1; }
     for (let i = 0; i < 18 && k < 2000; i++) { const s = ((k / 1200) + hash01(i) * 0.6) % 1, a = hash01(i + 40) * Math.PI * 2, r = 6 + s * 26;
