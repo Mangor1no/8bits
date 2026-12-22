@@ -9,34 +9,35 @@ TAU = 2 * math.pi
 
 
 def _pairs(rows):
-    """The licks off the crest come in pairs, right and left, that burn nearly in step: each with its own beat (0-1)."""
-    return [(x, s * a, *rest, (0.37 * k + (0.2 if s < 0 else 0)) % 1.0) for k, (x, a, *rest) in enumerate(rows)
-            for s in ((1, -1) if a else (1,))]
+    """The licks off the crest come in pairs, right and left, that burn nearly in step."""
+    return [(x, s * a, *rest, (beat + (0.2 if s < 0 else 0)) % 1.0) for x, a, *rest, beat in rows for s in ((1, -1) if a else (1,))]
 
 
 # the mane's licks, placed by hand: how far along the neck and the back; the place round it, in degrees from the crest, + to
 # the right; the way it sets off in the running plane, 90 up, 180 straight back; how far it turns on its way, + further back,
-# - up; how far it splays out sideways; its length; its width.
+# - up; how far it splays out sideways; its length; its width; its beat, when in the flicker it swings (0-1).
 # They run back along the spine and flick up at their tips. Behind the ears lies only a thin one: the nape dips there, and the
 # ears stand clear. Fanned out from the neck, over the ears, they were a wing.
 MANE = _pairs([
     # the crest, from behind the ears over the withers to the middle of the back
-    (13, 0, 184, -16, 0, 11, 7), (8, 0, 160, -52, 0, 14, 7), (2, 0, 164, -56, 0, 17, 8), (-4, 0, 172, -58, 0, 19, 9),
-    (-10, 0, 182, -58, 0, 21, 10),
+    (13, 0, 184, -16, 0, 10.5, 7, .44), (8, 0, 160, -52, 0, 17, 6.5, .93), (2, 0, 164, -56, 0, 22.5, 8.5, .59),
+    (-4, 0, 172, -58, 0, 22, 9, .6), (-10, 0, 182, -58, 0, 20, 6.5, .9),
     # down the sides, each following the one above
-    (8, 46, 178, -36, 20, 16, 11), (1, 52, 180, -40, 20, 22, 13), (8, 84, 186, -40, 26, 14, 11), (0, 88, 190, -40, 24, 15, 10),
+    (8, 46, 178, -36, 20, 15.5, 10.5, .45), (1, 52, 180, -40, 20, 14.5, 11.5, .1), (8, 84, 186, -40, 26, 13, 10.5, .78),
+    (0, 88, 190, -40, 24, 20, 8.5, .78),
 ])
 HOT = 0, 52                                         # which of them burn white-hot at the root (their places)
 # seen end-on, that would be a pointed hat, or nothing but dots: those two views lay it out for themselves. Facing us it is a
 # ruff round the face that leaves the ears clear; from behind, a crown round the head and a cape that falls over the spine
 FACING = _pairs([
-    (8, 0, 150, -46, 0, 13, 12), (2, 0, 165, -46, 0, 15, 14),
-    (9, 50, 130, -30, 46, 24, 14), (9, 86, 140, -44, 66, 26, 14), (9, 122, 160, -60, 82, 20, 13),
+    (8, 0, 150, -46, 0, 15.6, 13.2, .57), (2, 0, 165, -46, 0, 18.8, 13.3, .51),
+    (9, 50, 130, -30, 46, 24, 14, .54), (9, 86, 140, -44, 66, 26, 14, .9), (9, 122, 160, -60, 82, 23, 13, .43),
 ])
 BEHIND = _pairs([
-    (13, 0, 126, 22, 0, 23, 13), (8, 0, 139, 22, 0, 28, 14), (3, 0, 151, 22, 0, 28, 13),
-    (3, 48, 158, -34, 26, 29, 13), (2, 84, 176, -34, 34, 24, 12), (5, 112, 200, -34, 34, 18, 11), (10, 134, 226, -34, 26, 14, 10),
-    (13, 40, 126, -34, 36, 21, 12), (13, 78, 150, -34, 54, 18, 11), (13, 112, 198, -34, 52, 14, 10),
+    (13, 0, 126, 22, 0, 23, 13, 0), (8, 0, 139, 22, 0, 28, 14, .37), (3, 0, 151, 22, 0, 28, 13, .74),
+    (3, 48, 158, -34, 26, 29, 13, .11), (2, 84, 176, -34, 34, 24, 12, .48), (5, 112, 200, -34, 34, 18, 11, .85),
+    (10, 134, 226, -34, 26, 14, 10, .22),
+    (13, 40, 126, -34, 36, 21, 12, .59), (13, 78, 150, -34, 54, 18, 11, .96), (13, 112, 198, -34, 52, 14, 10, .33),
 ])
 NECK_RING = (37.0, 8.5, 7.5)                        # the neck: its middle's height, its half height, its half width
 WITHERS, SINK = 1, .62                              # behind the withers the crest runs down onto the back
@@ -96,7 +97,10 @@ def licks(pose, trim=None, mane=MANE):
                  p[2] + math.sin(e) * long / n)
             pts.append(p)
         slim = 0.4 if pose.flare > 1 or not spine else 0.8          # a longer lick is wider, and a small flame thin, or it is
-        out.append((_late(pose, pts, 'neck', 1.5, 0.75), width * (1 - slim + slim * pose.flare), a))        # a lump
+        wide = width * (1 - slim + slim * pose.flare)               # a lump. One cut short thins with it, where a view hides
+        if not spine or pose.bristle < 0:                           # it behind the head or a breath draws it in, or a row of
+            wide *= min(1, kl * min(1, pose.flare)) ** .75          # them is a wig
+        out.append((_late(pose, pts, 'neck', 1.5, 0.75), wide, a))
     return out
 
 
@@ -104,6 +108,20 @@ def licks(pose, trim=None, mane=MANE):
 # the longest of the others stands up beside the head like a horn
 UNEVEN = {0: 1.07, 40: 1.02, -40: .9, 78: .86, -78: 1.12, 48: .8, -48: .86, 84: 1.1, -84: .9,
           50: .95, -50: 1.1, 86: 1, -86: .92, 122: .9, -122: 1.05}
+
+
+def rears(pose):
+    """How far his neck is thrown back (0-1)."""
+    return clamp((pose.chest[2] + pose.neck) / 40, 0, 1)
+
+
+def swept(mane, pose, x=0.0, r=0.0):
+    """A quarter view foreshortens how far the crest leans back but not how high it stands, so its flames are upright spikes
+    there, and one beside the ears is a third ear. Calm, they lean further, the more the higher: back (x) or to a side (r).
+    As he rears to howl his neck tips them back already."""
+    by = (1 - clamp(pose.bristle, 0, 1)) * (1 - pose.wind) * (1 - rears(pose))
+    return [([(px + x * by * max(0, z - pts[0][1]), z, pr + r * by * max(0, z - pts[0][1])) for px, z, pr in pts], wide, a)
+            if not a else (pts, wide, a) for pts, wide, a in mane]
 
 
 def blown(pose, lick, lean=1.0, curl=.5):
@@ -156,6 +174,8 @@ def _late(pose, pts, part, frames, gain):
         a = math.radians(clamp((turn - turn0) * gain, -most, most))
         x, z = p[0] - root[0], p[1] - root[1]
         dx, dz = (at[0] - at0[0]) * gain, (at[1] - at0[1]) * gain
+        if dx > 0 and part == 'neck':                               # (as he pulls back it cannot run on into the head: it would
+            dx *= .4                                                # bunch up there in a ball)
         near = min(1, far / (math.hypot(dx, dz) or 1))
         out.append((root[0] + x * math.cos(a) - z * math.sin(a) + dx * near, root[1] + x * math.sin(a) + z * math.cos(a) + dz * near,
                     p[2] + (side - side0) * gain))

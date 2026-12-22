@@ -138,13 +138,21 @@ What the views taught:
   feather headdress from the front. What reads as a hound: the ears are the highest point at rest, the nape dips behind them,
   the fire lies along the spine and the shoulder's coat shows below it.
 - **Measure it, too.** The first new mane was written down as "ears highest" by eye, and from the side and the front quarter the
-  fire stood 3 to 16 px over them. Count, per drawing, how far the highest flame stands over the highest ear. Now, standing, it is
-  within 5 px of them in the side, front and three-quarter views and 8 to 20 px below them in the two back views. In the walk the
-  head hangs low, so the withers' fire is up to 11 px higher, as a stalking wolf's back is; as the forepaws land in the gallop, 16.
+  fire stood 3 to 16 px over them. Count, per drawing, how far the highest flame stands over the highest ear. Now, standing, one
+  flicker reaches 6 to 10 px over them in the side, front and front quarter views, the rest stay within 6; in the two back views the
+  fire is 3 to 20 px below them. In the walk the head hangs low, so the withers' fire is up to 12 px higher, as a stalking wolf's
+  back is; as the forepaws land in the gallop, 19.
 - **The mane** (`fire.MANE`; the user noted that the neck fur sat wrong) grows from behind the ears over the withers to the middle
   of the back. Its licks set off backwards and only turn up at their tips. The one behind the ears is thin and flat: that is the dip.
   Thinner licks with a gap between them step down the back like flames; wide ones close up are a cushion. The front and the back lay out rows of their own
   (`FACING`: a ruff round the face that leaves the ears clear; `BEHIND`: a cape that falls over the spine).
+- **Tips in one line are a cushion, a leaf or a box**, never fire. Lengths that rose evenly along the spine did that. Long and short
+  licks take turns now, the side ones are short, and each has its own beat (the last number of its row). A lick that a view or a
+  breath cuts short gets thinner too, or a row of stumps is a wig. Count it: the separate tongues of the outline, and the fire's area
+  against its convex hull. Punish one lone long spike (a quill), try many rows of numbers by that count, then look at the best.
+- **A quarter view takes a flame's lean but not its height**, so it stands up beside the ears as a third one. `swept` leans the calm
+  crest further, the more the higher, till it streams back as it does from the side. A lick turned back whole only lies down flat.
+  As he rears to howl his neck tips them back already: swept too, they fold into one spike, so there they fan out (`fire.rears`).
 - **Calm fire is small, so that a rage is big.** At rest it lies low; the wind-up and the howl make it burst. Before the howl it is
   sucked in and dims (`flare`, `dim`, `bristle` below 0), or the burst has nothing to burst from.
 - **Few flames where the back is short.** Seen from the front quarter five licks stand within 14 px. All five shortened alike were a row of
@@ -159,11 +167,17 @@ What the views taught:
 - **Specks**: `clean` drops islands of up to 8 px of coat in the fire and of fire in the coat. They read as dirt. A gap that the
   drawing closes in on is filled with the coat's shade, right between legs but a hole in the fire: a part's `gap` tone fills it there.
 - **A falling body leaves its fire behind it**, above and back. It never shrinks on the way down and grows again as he lands.
+- **Between a high fire and a streaming one it is still big**, only bent back: at the launch it had shrunk, and grew again in the leap.
 - **At full speed fire is torn into tongues** that end at different places (`torn` in `fire.licks`), the front ones on top. All of them
   streaming to one point were a leaf stuck to his neck. The wind also holds the flicker down (`swing`), or one tip stands up like an ear.
+  Every view needs this done for itself: the back quarter fans the crest out (`trim`); from behind the side licks stream out and
+  down and the middle one falls the furthest (`burn`, `fall`), or it is a cap of hair with straight sides; and as he springs at us
+  the skull hides fire that streams away behind it, all but a smooth rim, so there it stands up as a ragged crown (`rears`).
+- **Fire that follows late runs into the head when he pulls back**, and bunches up there as a ball: forward it lags less (`_late`).
 - **The flicker's phase is free, so choose it**: draw a loop with each of its phases, a row each, and take the row without a horn, a
   wing or a cushion in any view. The gallop's fire runs half a beat on from its legs, end-on a sixth more (`end_on`).
-  (Poses are shared objects: a test that adds to one of their values adds it again for every drawing. Set the value.)
+  It moves the tail's flames too: look at both. (Poses are shared objects: a test that changes one changes it for every
+  drawing after it. Change a copy, `copy.copy(pose)`.)
 - **Fire seen end-on** (front and back) mirrors itself: straight equal spikes read as a star, a flower or a feather headdress.
   `blown` bends each lick out and then up and leans them all one way, away from the tail; `UNEVEN` makes the pairs differ;
   the white-hot flecks sit off the middle (mirrored, they are whiskers).
@@ -192,12 +206,20 @@ What the views taught:
 - **Look at each part alone, in every drawing** (its mask: holes, scraps, jags), at heads at 8-14x and legs at 6-7x. A square elbow, a
   tusk and the red eyes all outlived several looks at whole sheets at 3-4x. Count by script what can be counted, and ask which
   part paints a stray pixel instead of guessing.
+- **A rule with a threshold flickers around it.** The collar showed 16 px when it was nearly buried but only what was free from 8 px on,
+  so it shrank to half for one drawing. Say how much must show at the least (`whole`).
+- **Three drawings alike at the end of an action: look for a clamp.** A floor made for the standing head kept him from ever lying down
+  in the front view, through three reviews. Look at the last pose in every view.
 - **Nothing blinks.** Count each feature's pixels (collar, bell, eyes, the pink in the ears) through an action: one that drops out
   for a single drawing flickers in motion though every still looks fine. The same goes for a switch between two drawings (mouth
   shut or open): set its threshold where no cycle crosses it for one drawing, and alike in every view.
 - **The back diagonal**: bring the skull out from behind the collar, at the side view's size. Placed true, only a thin muzzle
   shows and it is another, smaller animal.
 - **Before calling it done, put the five standing views in one row** and compare head size, silhouette and mane.
+- **Then film a fight and look at every second frame at 3x.** A ball, a hairpiece and a smooth rim had passed on the sheets, among
+  their own kind; between the drawings before and after them in the film they stood out at once.
+- **Compare every drawing a shared rule touched** with the committed ones, not only the one it was made for: one line in `_late`
+  moved 146 of the 270.
 - **Motion against real footage**: Muybridge's *Animal Locomotion* plates 707-710 are galloping dogs (public domain, e.g.
   Wellcome Collection `B20133856`). A true leap, then a true bunch with the hind paws passing the forelegs.
 - **The whole body howls**: the rump sinks, the back slopes, the chest lifts. A head tipped back on a level body looks stuck on.

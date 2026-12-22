@@ -106,7 +106,7 @@ def attack_windup(i):
 # the bite: the launch, THE SMEAR, the jaws, THE SNAP (the hit), the rebound with a shake of the head, back
 BITE = [
     dict(hips=(-4, -2, 0), chest=(-1, 4, 13), neck=-5, head=6, jaw=28, ears=40, rf=(13, 9, 48), lf=(19, 10, 36), rh=(-20, 0, 24),
-         lh=(-12, 0, 18), scap=(3, 3), stretch=1.07, bristle=.4, wind=.35, tail=(14, 22)),
+         lh=(-12, 0, 18), scap=(3, 3), stretch=1.07, bristle=.6, wind=.35, flare=1.15, tail=(14, 22)),
     dict(hips=(1, 5, 17), chest=(9, 14, 14), neck=-7, head=3, jaw=42, ears=34, rf=(37, 20, 30), lf=(43, 23, 12), rh=(-27, 0, 72),
          lh=(-19, 1, 64), scap=(5, 5), stretch=1.2, headlong=1.1, wind=1, flare=1.25, tail=(10, 84),
          streak=.9),
@@ -117,11 +117,11 @@ BITE = [
     dict(hips=(9, 0, -5), chest=(9, -6, -11), neck=2, head=-12, jaw=7, ears=40, rf=(27, 0, 0), lf=(35, 0, 0), rh=(-9, 0, 0),
          lh=(-1, 0, 0), scap=(3, 4), stretch=.97, flare=1.05, tail=(22, 0), sway=(-2.4, .8)),
     dict(hips=(2, .8, 1), chest=(1, 1.4, 4), neck=-3, head=3, jaw=4, ears=10, rf=(12, 3, 22), lf=(19, 0, 0), rh=(-17, 2.4, 14),
-         lh=(-8, 0, 0), scap=(0, 1), tail=(4, 2), sway=(.8, 0))]
+         lh=(-8, 0, 0), scap=(0, 1), bristle=.29, tail=(4, 2), sway=(.8, 0))]
 
 
 def attack(i):
-    return dict(flow=i / 6, wag=20, **BITE[i])
+    return dict(flow=min(i, 4) / 6, wag=20, **BITE[i])                  # (a sixth on, the last one's licks stand level: a cushion)
 
 
 # the howl's wind-up: it sits back and draws its breath, the head tucked under, its fire sucked in and burning low

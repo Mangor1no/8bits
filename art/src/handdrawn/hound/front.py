@@ -85,9 +85,6 @@ def _nearer(bones, k, tags):
         bones[t] = (lambda f: lambda x, z: (cx + (f(x, z)[0] - cx) * k, cz + (f(x, z)[1] - cz) * k))(bones[t])
 
 
-CHIN = -6                                           # how low its chin comes as it lies: the bell still hangs under it
-
-
 def head(cv, b, pose):
     if pose.head > HOWLS:
         return howling(cv, pose)
@@ -95,8 +92,8 @@ def head(cv, b, pose):
     back = pose.fold / 60                                               # laid back, its ears point out to the sides, and their
     b['er'] = folded(b['eb'], back, 8.4, -12.4)                         # inner roots come down off the crown
     b['ei'] = folded(b['eb'], max(0, back), 5.6, -1.6)
-    on_paws = max(0, CHIN - b['mz'](0, 9.6)[1]) if pose.lies else 0     # its chin comes down on its paws, not before them
-    b = higher(b, 3 + on_paws, tags)                                    # (the head was drawn 3 px too low)
+    settles = .4 * min(0, b['mz'](0, 9.6)[1] + 3.5) if pose.lies else 0             # lying, its chin sinks in between its paws
+    b = higher(b, 3 + settles, tags)                                    # (the head was drawn 3 px too low)
     gape = 11 * math.sin(math.radians(min(78, pose.jaw * 1.5)))         # seen end-on, a jaw opens straight down
     b['jw'], b['jm'] = _dropped(b['mz'], gape), _dropped(b['mz'], gape * .45)
     _nearer(b, 1 + clamp(pose.head_at[0] - HEAD[0], 0, 20) * .009, tags)
@@ -219,7 +216,7 @@ def tail_aside(pose):
 
 def draw(pose):
     pose.solve()
-    pose = staged(pose, bow=18, ears=34 if pose.lies else 66, tail=10, wag=42, curl=66)
+    pose = staged(pose, bow=18, ears=66, tail=10, wag=42, curl=66)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     lifted = clamp(pose.head / 60, 0, 1) if pose.head > HOWLS else 0.0          # the chin off the collar
@@ -230,23 +227,27 @@ def draw(pose):
         d, on, far = (HIND, {'hp': b['hp']}, True) if key[1] == 'h' else (FORE, {'ch': b['ch']}, False)
         j0 = [v.at(x, z, r) for x, z in leg_rest(d.kind)]
         side = 'right' if r > 0 else 'left'
-        if not far:                                                             # a pounce spreads its paws
-            r += math.copysign(clamp((getattr(pose, key)[1] - 6) * .3, 0, 5), r)
+        if not far:                                                             # a pounce spreads its paws, and lying down,
+            r += math.copysign(2.6 if pose.lies else clamp((getattr(pose, key)[1] - 6) * .3, 0, 5), r)      # with its head on them
         return limb(cv, f'{side} {d.kind}', d, j0, v.leg(pose, key, r), on, (j0[3][0], 0), FAR if far else None, flip=r > 0)
 
     def burn(x, a):                                                             # calm, its ears stand out of the fire; in a rage
         raised = clamp(pose.bristle, 0, 1)                                      # the fire stands up round them. A raised head,
         low = .5 if lifted else .8 if pose.head > 16 else 1 - .24 * (1 - raised) * (1 - pose.wind)      # and a howl, hide the
         k = UNEVEN[a] * (low if not a else 1) * (.8 + .45 * raised)             # crest;
+        if pose.lies:                                                           # dying down, it gutters low behind the head: as
+            return k * (1 if abs(a) < 60 else .6), 1 if abs(a) < 60 else .5, .5         # wide as the head it is the brim of a hat
         if lifted:                                                              # spread as wide as that it would be wings
             return k * (1.1 - .003 * abs(a)), 1 - (.8 - .0036 * abs(a)) * lifted, .66 * lifted
         up = max(0, -1.4 * pose.bristle)
         down = clamp(-pose.chest[2] / 10, 0, 1) * (1 - raised)                  # leaning down to us, or in full flight, the
         flat = max(down, clamp((pose.wind - .75) / .25, 0, 1))                  # crest alone would stand on its head like a
-        if not a:                                                               # party hat: it is low, among the others
-            return k * (1 + .1 * pose.wind - .4 * flat), 1, .35 * pose.wind * (1 - down) + up
+        rears = clamp(pose.chest[2] / 14, 0, 1) * pose.wind                     # party hat: it is low, among the others.
+        if not a:                                                               # As it springs up at us the skull would hide the
+            return (k * (1 + .1 * pose.wind - .4 * flat + .5 * rears), 1,       # fire that streams away behind it, but for a
+                    .35 * pose.wind * (1 - down) + up + .25 * rears)            # smooth rim: it stands up, a ragged crown
         # its speed lays the crest out of sight behind the skull, and leaves the two by the ears: a pair of horns
-        return k * (1 - .3 * pose.wind * (abs(a) < 60) * (1 - down)), 1, up
+        return k * (1 - .3 * pose.wind * (abs(a) < 60) * (1 - down) + .3 * rears), 1, up + .25 * rears
     mane = [blown(pose, q, 1.2, .5) for q in sorted(licks(pose, burn, FACING), key=lambda l: l[0][0][0])]   # the shoulders' first
     parts = [tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), -6, False, 0, *tail_aside(pose)), leg('rh', 9.4), leg('lh', -9.4), body(cv, b, pose.lies),
              leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), (0, 50, -50)),

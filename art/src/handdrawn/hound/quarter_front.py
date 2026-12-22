@@ -4,7 +4,7 @@ from lib.pen import Part
 
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
                       howl_pose, landmarks, limb, mane_part, seat, shape, strap_part, streak_part, staged, tail_part, under_collar)
-from .fire import HOT, licks
+from .fire import HOT, licks, swept
 from .poses import poses
 from .skeleton import View, clamp, leg_rest
 
@@ -266,12 +266,16 @@ def draw(pose):
     def burn(x, a):
         """Seen from the front the back is short, and rises behind the head. So the calm fire on it is lower than the ears, and
         two of the crest's five licks are its flames, the others only their roots: five in so short a row are crumbs.
-        Bristling, the far licks stay in, or they would stand out over its brow like horns."""
+        Bristling, the far licks stay in, or they would stand out over its brow like horns; calm, they are half as long, or a
+        lobe of them sticks out beside its ear."""
         calm = (1 - raised) * (1 - pose.wind) if a <= 0 else 0
         low = .5 if a else .72 if -1 < x < 5 else .85 if x < -6 else .35
-        return 1 - (1 - low) * calm, 1 - .8 * raised if -60 < a < 0 else 1, -.12 * calm if not a else 0
+        if low > .5 and pose.bristle < 0:                               # (a breath draws all of it in: these two stay flames)
+            low = 1.15
+        far = .5 + .5 * raised if a < 0 else 1
+        return (1 - (1 - low) * calm) * far, 1 - .8 * raised if -60 < a < 0 else 1, -.12 * calm if not a else 0
 
-    mane = sorted(licks(pose, burn), key=lambda l: l[0][0][2] + l[0][0][0] * .3)
+    mane = sorted(swept(licks(pose, burn), pose, r=1), key=lambda l: l[0][0][2] + l[0][0][0] * .3)
     collar = COLLAR if howls else (98, 214, 3.4, -6.6, 1.22)
     bell = (.6, -3) if howls else (4.6, -8)
     if pose.head < -22:                                                 # the chin is down on it

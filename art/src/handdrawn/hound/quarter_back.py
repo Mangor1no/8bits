@@ -5,7 +5,7 @@ from lib.pen import Part
 from .drawing import (BELL, FAR, HOWLS, SHADE, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
                       howl_pose, landmarks, limb, mane_part, seat, shape, strap_part, streak_part, staged,
                       tail_part)
-from .fire import HOT, licks
+from .fire import HOT, licks, rears, swept
 from .poses import poses
 from .skeleton import View, clamp, leg_rest
 
@@ -217,8 +217,9 @@ def draw(pose):
         last = clamp((-3 - x) / 8, 0, 1)                                # and calm, over the shoulder like a boxing glove
         calm = last * (1 - clamp(pose.bristle, 0, 1)) * (1 - pose.wind)
         up = (.12 + .016 * x + .36 * last) * (1 - pose.wind) + max(0, -.8 * pose.bristle) + .45 * reared
-        return .85 if x > 9 else 1.1 - .4 * calm, 1, up
-    top = sorted(licks(pose, trim), key=lambda l: l[0][0][2] - l[0][0][0] * .3)
+        up += (.25 * pose.wind + .3 * rears(pose)) * (x + 3) / 12       # speed and a howl fan them out, the front ones on
+        return (.85 if x > 9 else 1.1 - .4 * calm) * (1 + .08 * pose.wind * (x > -6)), 1, up            # top, or it is a leaf
+    top = sorted(swept(licks(pose, trim), pose, x=-.5), key=lambda l: l[0][0][2] - l[0][0][0] * .3)
     parts = [leg('lf', -6.5, FAR), head(cv, b, pose), streak_part(cv, v, pose, 7.8, 5.3),
              body(cv, b), leg('lh', -6.5, SHADE), leg('rf', 6.5), leg('rh', 6.5),
              collar_part(cv, v, pose, 30 if pose.head > HOWLS else -24 + 36 * min(1, 1.6 * pose.wind), 176, .4, .6, 1.36, 3.6),

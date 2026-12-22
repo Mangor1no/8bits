@@ -55,7 +55,7 @@ def head(cv, b, pose, lift):
     p.fill(sym('sk: 0,61.6 3.4,61 7.6,58.2 11.4,54.6 ck: 15,51.4 19,45.4! ' + ('13,43' if pose.lies else '15.4,45.4 17,40!')
                + ' 8,40 0,40'), '3')                                                                    # (as it lies, the mane is there)
     p.tone(sym('sk: 0,61.2 4,60.6 7.6,57.8 8.6,53 ~2,-.6,-2.6 4,49.6 ~1,-.6,-2.4 0,49'), '4')
-    p.tone(shape('sk: -5,59.4 -1,60.6 3,59.4 2.4,55 ~2,-1,-2.4 -4.4,55', b, 'sk'), '5')
+    p.tone(shape('sk: -4.4,60.4 -1,61.4 2.6,60.4 2,58 .6,56 -.6,52.6! -1.8,56 -3,57.6', b, 'sk'), '5')       # down to a point, or it is a square
     for side in (False, True):
         def ear(t):
             return shape(t, b, 'eb', flip=side)
@@ -103,17 +103,17 @@ def body(cv, b, lies):
     def sym(t):
         return shape(t, b, 'ch', sym=True)
     p = Part(cv, 'body')
-    if lies:                                                            # its ribs spread on the ground, its elbows out
-        p.fill(sym('hp: 0,20 13,22 ht: 11,29.6 cs: 13,35 ~2,1.4,-1.4 17,40 ch: 15.4,45 11,48.4 0,49'), '3')
+    if lies:                                                            # its ribs spread on the ground, its elbows out: with a
+        p.fill(sym('hp: 0,20 13,22 18,27 ht: 19.4,31 cs: 19.6,35.6 19,40 ch: 16.4,45 11,48.4 0,49'), '3')      # waist, it sits
     p.fill(sym('rp: 0,13 6,14 hp: 11.6,19 13.6,25 12.4,30.6 ht: 10.4,35 cs: 11.4,40 13,45 ch: 10,50 0,52'), '3')
     p.tone(sym('ht: 0,33 4,33.6 8,35 cs: 9.4,40 11,45 ch: 9,50 0,52'), '4')
     p.tone(sym('ht: 0,29 6,30 6.4,33 4.4,37 cs: ~2,-.4,2 3,44 0,45'), '5')                          # the light on its spine
     p.tone(shape('ht: -3.6,31 1.6,31 2,36 cs: 1,41 -1,38! -2,41 ht: -3.4,36', b, 'ch'), '6')
     p.tone(sym('rp: 0,12 7,13 hp: 9,20 rp: 4,22 0,23'), '2')
-    if lies:                                                            # lit on the left; its right side and its waist in shade
+    if lies:                                                            # lit on the left; its right side and its flanks in shade
         p.tone(shape('cs: -14,37.6 -16.6,40.4 ch: -14.6,45 -11,46 cs: -11,41 ~1,1,-2 -12,38', b, 'ch'), '4')
-        p.tone(shape('hp: 7,21 15,21 ht: 13,29.6 cs: 15,34 20,40 ch: 17,46 13.6,45 cs: 14.4,40.6 ~2,-1.4,1 11,35 ht: 9.4,30', b, 'ch'), '2')
-        p.tone(shape('hp: -15,21 -7,21 ht: -8.6,27 -11,31 -14,29', b, 'ch'), '2')
+        p.tone(shape('hp: 9,21 18,21 ht: 22,29.6 cs: 22,34 22,40 ch: 17,46 13.6,45 cs: 15.4,40.6 15.6,35 ht: 14,30', b, 'ch'), '2')
+        p.tone(shape('hp: -15,21 -7,21 ht: -9,25.6 -14.6,27.4 -20,25', b, 'ch'), '2')
     return p.tidy()
 
 
@@ -157,9 +157,8 @@ def whole(cv, collar, flames):
     seen = collar.blunt().mask
     for q in flames:
         seen = minus(seen, q.mask)
-    x0, _, x1, _ = seen.getbbox() or (0, 0, 0, 0)
-    if x1 - x0 < 8:                                                     # all but buried: its middle shows
-        x0, x1 = cv.cx - 8, cv.cx + 8
+    x0, _, x1, _ = seen.getbbox() or (cv.cx, 0, cv.cx, 0)
+    x0, x1 = min(x0, cv.cx - 8), max(x1, cv.cx + 8)                     # however deep it lies: its middle shows, or it blinks
     band = collar.mask.load()
     for x in range(x0, x1):
         column = [y for y in range(cv.h) if band[x, y]]
@@ -199,6 +198,7 @@ def draw(pose):
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     howls, raised = pose.head > HOWLS, clamp(pose.bristle, 0, 1)
+    torn = clamp((pose.wind - .8) / .2, 0, 1)                           # at full speed the wind tears the fire into tongues
 
     def leg(key, r):
         name = f'{"right" if r > 0 else "left"} {"hind" if key[1] == "h" else "fore"}'
@@ -222,11 +222,17 @@ def draw(pose):
             calm = 1 if raised > .3 or pose.flare > 1.2 and not pose.wind else CALM.get(abs(a), 1) * (.75 if howls else 1)
             return calm * UNEVEN.get(a, 1) * (.35 if pose.struck else 1), 1 - .3 * raised, .6 * raised
         low = (1.3 if pose.lies else max(1, .95 / pose.flare)) * (UNEVEN[a] if raised else (1 + UNEVEN[a]) / 2)
-        low *= 1 - .2 * pose.wind                                       # (upright beside the collar they were a pair of bars)
-        return (.8 if abs(a) < 50 else .8 + .5 * raised) * low * (1 + .2 * raised), 1 - .5 * raised + .4 * pose.wind, .87 * (1 - pose.wind)
+        side, wind = abs(a), pose.wind                                  # (upright beside the collar they were a pair of bars)
+        low *= 1 - (.86 * wind ** 3 * (1 - torn) + .2 * torn if side == 40 else .2 * wind)
+        out = .4 + {78: .4, 84: -.2}.get(side, .1) * torn               # torn, each streams out and down on its own: blown
+        return ((.8 if side < 50 else .8 + .5 * raised) * low * (1 + .2 * raised), 1 - .5 * raised + out * wind,    # to one
+                .87 * (1 - wind) - (.3 if side == 78 else .2) * torn)                                       # line, it is a cap
 
     def fall(x, a):                     # behind the shoulders it falls over the spine, towards us, to a ragged point
-        return (.62, .3, -1.1) if howls else (.98 if not a else .5 if a > 0 else .68, .8, -1.1 * (1 - pose.wind))
+        if howls:
+            return .62, .3, -1.1
+        return (.98 - .16 * torn if not a else .5 if a > 0 else .68, .8,
+                -1.1 * (1 - pose.wind) - (.11 if a else .31) * torn)    # (the longest in the middle, short of the tail)
     cape = [blown(pose, licks(pose, fall, BEHIND)[k], -1.5, .4) for k in CAPE]
     x, z = v.at(*cape[-1][0][0])
     drop = [v.at(*q[0][0])[1] - v.at(*q[0][-1])[1] for q in cape]
