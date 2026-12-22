@@ -55,7 +55,7 @@ function buildRoster(D) {
   add('Bosses', Object.entries(D.bosses || {}).sort((p, q) => p[1].chapter - q[1].chapter).map(([k, b]) => {
     const B = BOSSES[k];
     return { key: 'boss-' + k, name: b.name, sub: `Chapter ${b.chapter}`, sheet: b.sheet, fw: b.cell, fh: b.cell, ax: b.anchor[0], ay: b.anchor[1],
-      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, info: B && B.look ? `${B.look}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
+      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, info: B && B.look ? `${B.look}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
   }));
   add('Summons', Object.entries(ARTS.summons || {}).map(([k, s]) => ({
     key: 'summon-' + k, name: s.title || titled(k), sub: 'Summoned by a Light Art', sheet: FX(s.sheet), fw: s.frame[0], fh: s.frame[1],
@@ -75,6 +75,7 @@ function mapsWith(name) {
 }
 const charFind = key => { for (const [, l] of ROSTER) { const e = l.find(q => q.key === key); if (e) return e; } return null; };
 
+const charShadow = (ctx, e, dir, x, y) => groundShadow(ctx, x, y, ...(e.shadowL ? beastShadow(e, 90 - 45 * compassOf(dir)) : []));
 // one frame of a character: its feet at (x, y)
 function drawChar(ctx, e, anim, dir, t, x, y) {
   const A = e.anims[anim] || e.anims.idle || Object.values(e.anims)[0];
@@ -100,7 +101,7 @@ function fillGround(ctx, w, h) {
 // feet) is often much smaller: show that, with a margin for swings, so it isn't lost in empty space
 function charView_(e) {
   if (e.top == null) return { x: 0, y: 0, w: e.fw, h: e.fh };
-  const tall = e.ay - e.top, y = Math.max(0, e.top - 14), y1 = Math.min(e.fh, e.ay + 8);
+  const tall = e.ay - e.top, y = Math.max(0, e.top - 14), y1 = Math.min(e.fh, e.ay + (e.shadowL ? 15 : 8));
   const half = Math.min(e.fw / 2, Math.max(30, Math.round(tall * 0.9))), x = Math.max(0, Math.round(e.ax - half));
   return { x, y, w: Math.min(e.fw - x, Math.round(half * 2)), h: y1 - y };
 }
@@ -179,7 +180,7 @@ function charsFrame(t) {
   const v = e && charView_(e);
   if (e) for (const s of charView.stages) {
     s.ctx.clearRect(0, 0, v.w, v.h); fillGround(s.ctx, v.w, v.h);
-    groundShadow(s.ctx, e.ax - v.x, e.ay - v.y);
+    charShadow(s.ctx, e, s.dir, e.ax - v.x, e.ay - v.y);
     drawChar(s.ctx, e, charView.anim, s.dir, t, e.ax - v.x, e.ay - v.y);
     const A = e.anims[charView.anim] || e.anims.idle;
     s.info.textContent = `${Math.floor(t / A[2]) % A[1] + 1}/${A[1]}`;
@@ -188,7 +189,8 @@ function charsFrame(t) {
     if (!c.visible) continue;
     const e = c.e, cv = c.v || (c.v = charView_(e));
     c.ctx.clearRect(0, 0, cv.w, cv.h); fillGround(c.ctx, cv.w, cv.h);
-    groundShadow(c.ctx, e.ax - cv.x, e.ay - cv.y);
-    drawChar(c.ctx, e, 'idle', e.dirs.includes(e.front) ? e.front : e.dirs[0], state.clock + c.phase, e.ax - cv.x, e.ay - cv.y);
+    const front = e.dirs.includes(e.front) ? e.front : e.dirs[0];
+    charShadow(c.ctx, e, front, e.ax - cv.x, e.ay - cv.y);
+    drawChar(c.ctx, e, 'idle', front, state.clock + c.phase, e.ax - cv.x, e.ay - cv.y);
   }
 }

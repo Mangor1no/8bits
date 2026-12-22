@@ -126,14 +126,15 @@ func _start_swing(input: Vector2) -> void:
 	swing = moves["combo"][combo_i]
 	swing_hit = false
 	# auto-aim: face the nearest foe within reach (flow.auto_aim_tiles.melee)
-	var best: Node2D = null
+	var best := Vector2.ZERO
 	var reach := float(flow["auto_aim_tiles"]["melee"]) * Game.TILE
 	for f in get_tree().get_nodes_in_group("foe"):
-		if not f.dead and f.global_position.distance_to(global_position) < reach:
-			if best == null or f.global_position.distance_to(global_position) < best.global_position.distance_to(global_position):
-				best = f
+		var to := _toward(f)
+		if not f.dead and to.length() < reach:
+			best = to
+			reach = to.length()
 	if best:
-		dir = dir8(best.global_position - global_position)
+		dir = dir8(best)
 	elif input.length() > 0.1:
 		dir = dir8(input)
 	var moving := input.length() > 0.1 and combo_i < 2
@@ -157,6 +158,12 @@ func _update_swing(input: Vector2) -> void:
 		play("idle")
 
 
+func _toward(f: Actor) -> Vector2:
+	## The way to a foe's body, and how far it is; to its middle when he stands right over it.
+	var to := f.nearest(global_position) - global_position
+	return to if to.length() > 6.0 else f.global_position - global_position
+
+
 func _land(m: Dictionary) -> void:
 	var reach := float(m["reach_tiles"]) * Game.TILE
 	var half_arc := deg_to_rad(float(m["arc_deg"]) / 2.0)
@@ -165,12 +172,12 @@ func _land(m: Dictionary) -> void:
 	for f in get_tree().get_nodes_in_group("foe"):
 		if f.dead:
 			continue
-		var to: Vector2 = f.global_position - global_position
+		var to := _toward(f)
 		if to.length() <= reach + 6 and absf(facing.angle_to(to)) <= half_arc:
 			var t2 := tier.duplicate()
 			t2["knockback_px"] = float(t2["knockback_px"]) + float(m.get("knockback_tiles", 0)) * Game.TILE * 0.5
 			f.take_hit(roundi(BASE_DAMAGE * float(m["damage"])), global_position, t2, int(m.get("stun_ms", 250)))
-			FX.impact(get_parent(), m.get("impact_on_target", "slash-hit"), f.global_position + Vector2(0, -12))
+			FX.impact(get_parent(), m.get("impact_on_target", "slash-hit"), global_position + to + Vector2(0, -12))
 			stop_until = maxi(stop_until, Game.now() + int(tier["hitstop_ms"]))
 
 

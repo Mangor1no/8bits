@@ -7,6 +7,7 @@ signal died
 
 const FLASH := preload("res://shaders/flash.gdshader")
 const SHADOW_SHADE := Color8(0x90, 0x88, 0xB0)          # multiply, never black at half opacity (as the page)
+const FLAT := 0.35                                     # how flat the ground lies under a long body, as its paws are drawn
 
 var max_hp := 30
 var hp := 30
@@ -67,6 +68,25 @@ static func blob(w: int, h: int, strength := 1.0) -> ImageTexture:
 			if dx * dx + dy * dy <= 1.0:
 				img.set_pixel(x, y, Color.WHITE.lerp(SHADOW_SHADE, strength))
 	return ImageTexture.create_from_image(img)
+
+
+static func footprint(along: float, across: float, angle: float) -> ImageTexture:
+	## The shadow of a beast on four legs facing `angle`: an ellipse along its body, as flat as its paws are drawn.
+	var w := ceili(Vector2(along * cos(angle), across * sin(angle)).length())
+	var h := maxi(3, ceili(Vector2(along * sin(angle), across * cos(angle)).length() * FLAT))
+	var img := Image.create(w * 2 + 1, h * 2 + 1, false, Image.FORMAT_RGBA8)
+	img.fill(Color(1, 1, 1, 0))
+	for y in range(-h, h + 1):
+		for x in range(-w, w + 1):
+			var p := Vector2(x, y / FLAT).rotated(-angle) / Vector2(along, across)
+			if p.length() <= 1.0:
+				img.set_pixel(x + w, y + h, SHADOW_SHADE)
+	return ImageTexture.create_from_image(img)
+
+
+func nearest(_from: Vector2) -> Vector2:
+	## The point of its body a blow from there meets: where it stands, unless it is long (Boss).
+	return global_position
 
 
 func frozen() -> bool:

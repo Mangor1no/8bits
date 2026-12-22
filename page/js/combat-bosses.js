@@ -403,23 +403,28 @@ function gbDraw(ctx, e) {
   const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
   const hurtAt = e.hits.length ? e.hits[e.hits.length - 1] : -1e9;
   if (!a && hurtAt > e.hurtShownAt + 600) e.hurtShownAt = hurtAt;
-  const MOVE = B.anims.walk ? 'walk' : B.anims.run ? 'run' : 'idle';
+  const MOVE = B.anims.walk ? 'walk' : B.anims.run ? 'run' : 'idle', DASH = B.anims.run ? 'run' : MOVE;
+  // a strike's own wind-up drawings (<strike>_windup), where it has them, fill the telegraph up to the strike's first drawing
+  const windup = (strike, k) => { const w = B.anims[strike + '_windup']; if (w) { anim = strike + '_windup'; hold = true; f = Math.max(0, Math.min(w[1] - 1, Math.floor(k * w[1]))); } return !!w; };
   let anim = 'idle', f = Math.floor(t / B.anims.idle[2]), push = 0, wob = 0, deg = e.aim, hold = false;
   if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
-    if ((a.kind === 'charge' && (t >= a.hit && !a.stopped || a.running || a.loop && e.moving)) || (a.kind === 'mirror' && t < a.hit && e.moving) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) { anim = MOVE; f = Math.floor(t / 55); deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.kind === 'mirror' ? e.aim : a.ang; }
+    if ((a.kind === 'charge' && (t >= a.hit && !a.stopped || a.running || a.loop && e.moving)) || (a.kind === 'mirror' && t < a.hit && e.moving) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) { anim = DASH; f = Math.floor(t / 55); deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.kind === 'mirror' ? e.aim : a.ang; }
     else if (a.dazed) { wob = Math.round(Math.sin(t / 70) * 2); f = 0; }
     else if (name) {                                 // wind up over the telegraph to its strike frame, then play out
-      const n = B.anims[name][1], hf = Math.min(n - 1, A.hitFrame ?? Math.floor(n / 2)), ms = B.anims[name][2];
+      const n = B.anims[name][1], hf = Math.min(n - 1, A.hitFrame ?? Math.floor(n / 2)), ms = B.anims[name][2], own = B.anims[name + '_windup'], go = a.hit - hf * ms;
       anim = name; hold = true;
-      f = t < a.hit ? Math.min(hf - 1, Math.floor((t - a.g0) / Math.max(1, (a.hit - a.g0) / Math.max(1, hf)))) : Math.min(n - 1, hf + Math.floor((t - a.hit) / ms));
+      if (own && t < go) windup(name, (t - a.g0) / Math.max(1, go - a.g0));
+      else if (own) f = Math.min(n - 1, Math.floor((t - go) / ms));
+      else f = t < a.hit ? Math.min(hf - 1, Math.floor((t - a.g0) / Math.max(1, (a.hit - a.g0) / Math.max(1, hf)))) : Math.min(n - 1, hf + Math.floor((t - a.hit) / ms));
       if (f < 0) f = 0;
-    } else if (t < a.hit) { wob = Math.round(Math.sin(t / 30) * Math.min(1, (t - a.g0) / (a.hit - a.g0)) * 2); push = -3 * Math.min(1, (t - a.g0) / 300); }
+    } else if (a.kind === 'leap' && t < a.hit && windup(gbStrikeAnim(B), (t - a.g0) / Math.max(1, a.hit - a.air - a.g0))) { /* it crouches */ }
+    else if (t < a.hit) { wob = Math.round(Math.sin(t / 30) * Math.min(1, (t - a.g0) / (a.hit - a.g0)) * 2); push = -3 * Math.min(1, (t - a.g0) / 300); }
     else push = Math.max(0, 6 - (t - a.hit) / 40);
     if (a.A.roam && t >= a.hit && t < a.end - (A.after ?? 450)) { anim = gbStrikeAnim(B) || MOVE; hold = true; f = Math.max(0, Math.min(B.anims[anim][1] - 1, A.hitFrame ?? Math.floor(B.anims[anim][1] / 2))); deg = (t * 0.9) % 360; push = 0; wob = 0; }
     if (a.kind === 'charge' && t < a.hit && !a.running && !a.loop) {         // lowers itself, paws, leans back: then goes
       push = -4 * Math.min(1, (t - a.g0) / 300); deg = a.ang;
-      const sa = gbStrikeAnim(B); if (sa && !A.anim) { anim = sa; hold = true; f = Math.min(1, Math.floor((t - a.g0) / 260)); wob = t > a.hit - 300 ? Math.round(Math.sin(t / 25)) : 0; }
+      const sa = gbStrikeAnim(B); if (sa && !A.anim) { if (!windup(sa, (t - a.g0) / 660)) { anim = sa; hold = true; f = Math.min(1, Math.floor((t - a.g0) / 260)); } wob = t > a.hit - 300 ? Math.round(Math.sin(t / 25)) : 0; }
     }
   } else if (t - e.hurtShownAt < 160) push = -2 * (1 - (t - e.hurtShownAt) / 160);
   else if (e.moving) { anim = MOVE; f = Math.floor(t / B.anims[MOVE][2]); }
@@ -433,7 +438,7 @@ function gbDraw(ctx, e) {
     : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
-  const sw = B.shadowW ?? Math.round(c * 0.17);
+  const sw = B.shadowW ?? Math.round(c * 0.17), [sx, sy] = B.shadowL ? beastShadow(B, deg) : [sw, sw * 0.3];
   let vis = 1;
   if (a && a.A.burrow) {                             // Burrow: sinks out of sight, a ripple runs to the circle, bursts up there
     const sink = a.hit - a.air;
@@ -447,7 +452,7 @@ function gbDraw(ctx, e) {
   }
   ctx.globalAlpha = vis;
   ctx.fillStyle = 'rgba(12,21,41,0.35)';
-  ctx.beginPath(); ctx.ellipse(Math.round(e.x), Math.round(e.y) + 1, Math.max(4, sw - (e.gbLift || 0) / 3), Math.max(2, sw * 0.3 - (e.gbLift || 0) / 10), 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(Math.round(e.x), Math.round(e.y) + 1, Math.max(4, sx - (e.gbLift || 0) / 3), Math.max(2, sy - (e.gbLift || 0) / 10), 0, 0, Math.PI * 2); ctx.fill();
   ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy);
   ctx.globalAlpha = 1;
   if (vis < 1) return;

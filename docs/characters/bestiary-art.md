@@ -11,7 +11,8 @@ References were image searches, used only to look at shape and proportion. Nothi
 | Group | Builder | Method |
 |---|---|---|
 | 18 beast mobs | `art/src/builders/mob_drawn.py` | Parts placed in 3D (x across, y forward, z up), turned to each view, projected for the game's three-quarter camera and drawn back to front at the hero's pixel size: flat tones, a lit top and shaded underside, the dark plum line on the silhouette only. Hurt flash and death smoke come from `shadow_common`. |
-| 20 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
+| The Gloomhound | `art/handdrawn/gloomhound*.pxo` | Pixelorama projects, one per view, rigged with Skeletor. First pass: curves placed by hand and inked at pixel size, posed by one skeleton for all eight directions (`art/src/handdrawn/hound/`, skill `handdrawn-rig`). |
+| 19 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
 | 5 bosses | `art/src/builders/boss_handdrawn.py` | Drawn at half size with their own three-quarter views, then enlarged by EPX (scorpion, drake, Bog Wyrm, caravan, colossus). |
 | 9 people mobs | `art/src/builders/mob_people.py` | The rig in the cast's chibi proportions, at Lio's height. |
 
@@ -44,7 +45,7 @@ All the flyers have fly, attack, hurt and death; all the ground mobs have idle, 
 
 | Boss | References | Design | Animations (abilities) |
 |---|---|---|---|
-| Gloomhound Alpha (Ch 1) | 8-direction wolves, hyena posture | A hunched shadow wolf with high shoulders, a mane of violet flame, a red collar and a gold bell | idle, run, howl (rings spread out), attack (lunge bite) |
+| Gloomhound Alpha (Ch 1; drawn in Pixelorama) | 8-direction wolves and hell hounds; Muybridge's galloping dogs (*Animal Locomotion*, plates 707-710) | A hunched shadow wolf with high shoulders, a dark brow over a pale muzzle, ember eyes, a mane and tail of violet flame, a red collar and a gold bell | idle, walk (stalks), run (gallops), attack_windup (coils) and attack (a leap that ends in a bite), howl_windup (sits, draws its breath) and howl |
 | The Thornmother (Ch 2) | Dryad boss sprites | A birch-pale dryad crowned with thorny antlers, leaf hair, a leaf bodice, a skirt of roots spread on the ground | idle, lash (a vine whips out), slam (roots burst from the ground), weep (tears of sap), cleansed (the blossoming Mother Oak) |
 | Bramblebeast (Ch 4) | Bison sprites (shoulder hump, low head) | A bison carrying a tangled dome of briar with wild roses, horns, a shaggy beard | idle, run, gore (paw the ground, charge head-down, toss) |
 | Avalanche Troll (Ch 10) | Yeti sprites | A white-shagged yeti with a blue-black face, a heavy jaw, icicle tusks, long arms | idle, walk, throw (a snow boulder lifted overhead and hurled) |

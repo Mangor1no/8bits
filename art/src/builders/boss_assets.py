@@ -3,7 +3,8 @@
     sprites/enemies/<boss>.png   one block of 8 rows per animation, a row per direction (BOSS_DIRS, from east round
                                  to north-east), one column per frame
     sprites/enemies/bosses.json  per boss: name, chapter, sheet, cell, anchor (its feet), top (the empty rows above
-                                 its head), shadowW (its ground shadow's half-width), dirs, anims {name: [first row,
+                                 its head), shadowW (its ground shadow's half-width; a four-legged boss has shadowL
+                                 too, the half-length along its body), dirs, anims {name: [first row,
                                  frames, ms, and its sheet if not the first: a big boss's later pages,
                                  <boss>-2.png, ...]}; the page reads it from page-data.js
     previews/enemies/<boss>.gif  every animation (columns) in every direction (rows)
@@ -107,6 +108,7 @@ def frames_of(boss):
 
 
 PAGE = 2896 * 2896                                   # the most pixels in one sheet
+FOUR_LEGS = {'gloomhound'}                           # its shadow lies along its body
 
 
 def pack(boss, fr, canvas, anims):
@@ -143,16 +145,21 @@ def pack(boss, fr, canvas, anims):
         if int(old.rsplit('-', 1)[1][:-4]) > len(pages):
             os.remove(old)
     idle_top = min(f.getbbox()[1] for fs in fr[names[0]].values() for f in fs if f.getbbox()) - top
-    foot = fr[names[0]]['down'][0].crop((left, top, left + cell, top + cell))   # the ground shadow: as wide as its footing
-    bb = foot.getbbox()
-    low = foot.crop((0, bb[3] - max(3, (bb[3] - bb[1]) // 4), cell, bb[3])).getbbox() or bb
-    shadow_w = max(6, round((low[2] - low[0]) * 0.45))
+
+    def footing(d):                                  # how wide it stands on the ground, facing d
+        foot = fr[names[0]][d][0].crop((left, top, left + cell, top + cell))
+        bb = foot.getbbox()
+        low = foot.crop((0, bb[3] - max(3, (bb[3] - bb[1]) // 4), cell, bb[3])).getbbox() or bb
+        return low[2] - low[0]
+    shadow = {'shadowW': max(6, round(footing('down') * 0.45))}
+    if boss in FOUR_LEGS:
+        shadow['shadowL'] = round(footing('right') * 0.55)
     name, chapter = BOSSES[boss]
     grid = [[(lambda i, a=a, d_i=d_i, n=n: sheets[a].crop(((i % n) * cell, (table[a][0] + d_i) * cell, (i % n + 1) * cell,
                                                         (table[a][0] + d_i + 1) * cell))) for a, n, _ in anims] for d_i in range(8)]
     gif(out('previews', 'enemies', f'{boss}.gif'), grid, 24, scale=1, ms=110, size=(cell, cell))
     return {'name': name, 'chapter': chapter, 'sheet': f'enemies/{boss}.png', 'cell': cell, 'anchor': [cell // 2, oy - 1 - top],
-            'top': idle_top, 'shadowW': shadow_w, 'dirs': BOSS_DIRS, 'anims': table}
+            'top': idle_top, **shadow, 'dirs': BOSS_DIRS, 'anims': table}
 
 
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']

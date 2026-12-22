@@ -1,0 +1,196 @@
+"""The Gloomhound facing us. Drawn in the rest pose, across from its middle line and up from the ground."""
+import math
+
+from lib.pen import Part
+
+from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, canvas, collar_part, folded, glow, higher, howl_pose,
+                      landmarks, limb, mane_part, shape, staged, tail_part)
+from .fire import licks
+from .skeleton import HEAD, View, clamp, leg_rest
+
+VIEW = View(-90)
+MARKS = {'hp': ('hips', -16, 30, 0), 'ch': ('chest', 14, 27, 0), 'cb': ('chest', 14, 17, 0), 'bk': ('chest', 4, 38, 0),
+         'nk': ('neck', 17, 34, 0), 'tufts': ('tufts', 22, 12, 0), 'sk': ('head', 23, 42, 0), 'br': ('head', 31, 38, 0),
+         'ck': ('head', 25, 29, 0), 'mz': ('head', 39, 31, 0), 'nz': ('head', 46, 34, 0), 'eb': ('head', 21, 43, 0),
+         'jw': ('jaw', 41, 25.4, 0), 'jm': ('jaw', 33, 27, 0)}
+HOWL_MARKS = {'sk': ('head', 22, 43, 0), 'br': ('head', 31, 38, 0), 'ck': ('head', 26, 29, 0), 'mz': ('head', 38, 31, 0),
+              'nz': ('head', 46, 34, 0), 'eb': ('head', 21, 43, 0), 'jw': ('jaw', 41, 25.4, 0), 'jm': ('jaw', 33, 26, 0),
+              'nk': ('neck', 19, 32, 0)}
+
+# the legs are seen end-on: drawn from the middle of the paw
+FORE = Limb('fore', '''ch: -5.4,30 ar: -6.6,23 ar+fa: -5.2,16 fa: -4.4,10 pa: -4.4,4.6 toe: -5.8,1.4 -6,-3 -4.6,-5.6! 4.6,-5.6! 6,-3 5.8,1.4
+ pa: 4.4,4.6 fa: 4.4,10 ar+fa: 5.4,16 ar: 6.8,23 ch: 6,30 0,33''', [
+    ('4', 'ch: -5,30 ar: -6,23 ar+fa: -4.6,16 fa: -4,10.4 -1,9 ar+fa: ~3,-.4,-2.4 2.4,17 ar: ~2,1,-2 4.6,24 ch: 3.4,30 0,33'),
+    ('5', 'ch: -4,29.4 ar: -4.8,23 ar+fa: -3.4,17 ar: ~2,0,-2.4 1.4,22 ch: 1,28.6 -1.6,31'),
+    ('6', 'ch: -3,28.6 ar: -3.4,24.4 -1.6,23! -1.2,25.4 ch: -.6,28'),
+    ('2', 'fa: -7,7.4 pa: -2.6,8.4 2.6,7 7,8 toe: 8,2 8,-7 -8,-7'),
+    ('3', 'toe: -4.6,1.4 -2.4,2.6 2.4,2.6 4.6,1.4 5,-1 3,-1.6 -3,-1.6 -5,-1'),
+    ('1', 'toe: -8,-4.6 8,-4.6 8,-8 -8,-8')],
+    [('o', 'toe: -3,-2.4 -3,-5.5'), ('o', 'toe: .1,-1.8 .1,-5.5'), ('o', 'toe: 3.2,-2.4 3.2,-5.5')],
+    'toe: -4.4,-4.6 -1.4,-4.6 1.6,-4.6 4.6,-4.6')
+HIND = Limb('hind', '''hp: -5,27 th: -5.6,23 sh: -4.6,18.6 mt: -3.8,14 toe: -5.4,10.6 -5.6,6.8 -4.4,4.6! 4.4,4.6! 5.6,6.8 5.4,10.6
+ mt: 3.8,14 sh: 4.4,18.6 th: 4.6,23 hp: 3,27''', [
+    ('4', 'hp: -5,33 th: -6,27 sh: -4,21 ~3,-.6,-2 3,22 hp: 4,31'), ('2', 'mt: -7,15.4 7,15.4 toe: 8,10 8,3 -8,3'),
+    ('3', 'toe: -4.4,10.8 -2,12 2,12 4.4,10.8 4.6,8.8 -4.6,8.8'), ('1', 'toe: -8,6.6 8,6.6 8,2 -8,2')],
+    [('1', 'toe: -2.9,8.4 -2.9,4.6'), ('1', 'toe: .1,8.8 .1,4.6'), ('1', 'toe: 3.1,8.4 3.1,4.6')],
+    'toe: -4.2,5.6 -1.4,5.6 1.6,5.6 4.4,5.6')
+
+
+def body(cv, b):
+    def s(t):
+        return shape(t, b, 'ch', sym=True)
+    p = Part(cv, 'body')
+    p.fill(s('bk: 0,41 7,39 ch+bk: 12,33 ch: 14,26 12.6,18 cb: 8,12 3,8.6 0,8.4'), '3')
+    p.tone(s('cb: 0,18 6,17 12,20 12,8 0,8'), '2')
+    p.tone(s('cb: 0,13 5,13 8,14 8,8 0,8'), '1')
+    return p.tidy()
+
+
+def ruff(cv, b):
+    p = Part(cv, 'ruff')
+    p.fill(shape('nk: 0,24 8,22 ch: 11.4,18 tufts: 13.4,12! 9.4,13 9,7! 5.6,9 3.8,3.4! 0,6', b, 'ch', sym=True), 'b')
+    p.tone(shape('nk: -8,22 -3,20 ch: -3.4,9 -5.4,10 -8.4,8.6! -8.6,13.6 -12.6,13! -10.6,18', b, 'ch'), 'c')
+    p.tone(shape('cb: 0,9 3.4,7.4 5,10 7,8.6 9,4 3,1 0,1', b, 'cb', sym=True), 'a')
+    return p.tidy()
+
+
+def _dropped(f, by):
+    return lambda x, z: (f(x, z)[0], f(x, z)[1] - by)
+
+
+def _nearer(bones, k, tags):
+    """The head comes at us: drawn bigger by k about its middle."""
+    cx, cz = bones['br'](0, 28)
+    for t in tags:
+        bones[t] = (lambda f: lambda x, z: (cx + (f(x, z)[0] - cx) * k, cz + (f(x, z)[1] - cz) * k))(bones[t])
+
+
+def head(cv, b, pose):
+    if pose.head > HOWLS:
+        return howling(cv, pose)
+    tags = ('sk', 'br', 'ck', 'mz', 'nz', 'eb', 'er', 'jw', 'jm')
+    b['er'] = folded(b['eb'], pose.fold / 60, 5.5, -13)
+    b = higher(b, 3, tags)                                              # (the head was drawn 3 px too low)
+    gape = 11 * math.sin(math.radians(min(78, pose.jaw * 1.5)))         # seen end-on, a jaw opens straight down
+    b['jw'], b['jm'] = _dropped(b['mz'], gape), _dropped(b['mz'], gape * .45)
+    _nearer(b, 1 + clamp(pose.head_at[0] - HEAD[0], 0, 20) * .009, tags)
+
+    def s(t, closed=True):
+        return shape(t, b, 'br', closed)
+
+    def sym(t):
+        return shape(t, b, 'br', sym=True)
+    p = Part(cv, 'head')
+    for side in (False, True):
+        def ear(t):
+            return shape(t, b, 'eb', flip=side)
+        p.fill(ear('eb: 2.4,36 er: 10.4,52.4! eb: 13,33'), '3')
+        p.tone(ear('eb: 2.4,36 er: 10.4,52.4! eb: 6.4,37'), '4' if side else '2')
+        p.tone(ear('eb: 5.6,36.6 er: 10,48! eb: 11,34'), 'i')
+        p.tone(ear('eb: 6.6,36 er: 9.8,43.4! eb: 10,34'), 'j')
+    # the lower jaw and the inside of the mouth; shut or snarling, the chin is tucked up between the flews
+    shut = pose.jaw < 12.5
+    p.fill(sym('mz: 0,19 4.6,17 jm: 4.6,13.4 jw: 3.8,11 2.4,9.8 0,9.6' if shut else
+               'mz: 0,19 7,18 jm: 7.4,15.6 jw: 5.4,12.6 3.4,10.8 0,10.4'), 'a')
+    p.tone(sym('jw: 0,11.6 2.4,11.6 2.2,10.2 0,9.9' if shut else 'jw: 0,12.4 3.4,12.6 3,11.2 0,10.8'), 'b')
+    if pose.jaw > 8:
+        p.tone(sym('mz: 0,18 3.4,16 jm: 3.8,13.6 jw: 2.6,12.6 0,12.4' if shut else
+                   'mz: 0,18 5.4,17.4 jm: 5.6,15.4 jw: 4,13.4 0,12.6'), 'm')
+    if pose.jaw > 12:
+        p.tone(sym('jm: 0,14.4 jm+jw: 2.6,14.8 jw: 2.6,13.4 0,12.8'), 't')
+        p.tone(sym('jm: 0,14.8 1.2,14.6 jw: 1,13.6 0,13.2'), 'M')
+    # the skull, the cheeks, the muzzle
+    p.fill(sym('sk: 0,39.4 5,39.2 9.6,36.4 br+sk: 11.6,32 ck: 12.2,28.4 15,24.6! 12.2,24.2 14,20.4! 10.8,20.8 ' + (
+        '11,17.2! mz: 8,17.4 7.6,14.4 6.2,12.6 4.6,12.8 2.6,14.6 0,15.4' if shut else '11,17.2! mz: 7.6,18.6 6.6,16.2 4.4,14.8 0,14.4')), '3')
+    p.tone(sym('sk: 0,39.4 5,39 8,37 br+sk: 7,34.6 4,33.6 2.6,31.6 0,31'), '4')
+    p.tone(s('sk: -6.4,38 -1,39 3,38 br+sk: 0,35.4 -3,36 -5.6,35.4'), '5')
+    p.tone(sym('br: 0,33 1.6,31.4 5,33 10.8,36.4 11.8,31 7,28 2.4,28 0,30'), '2')                     # the brow
+    p.tone(sym('br: 0,31.4 1.8,30.6 br+mz: 2.6,27.6 4,25.8 ck: 7.4,25.4 ~2,.6,-2 11.6,24.6 17,24.6 15,14 mz: 0,12'), 'b')
+    p.tone(sym('br: 0,30.4 1.2,29.4 br+mz: 1.8,26.6 mz: 3.6,24 nz+mz: 4.6,21.6 nz: 2.6,20 0,20'), 'c')
+    p.tone(s('br+mz: -1.4,27.4 .6,27.4 nz: 1.6,23.4 -2,23.4'), 'd')
+    if pose.head > -12:
+        p.tone(sym('mz: 0,16.4 2.4,15.8 4.2,14.4 5.8,14 7,15 ck: 8.8,17.6 11,19.8 16,19.4 15,12 mz: 7,10 0,12' if shut else
+                   'mz: 0,15.6 4,16 7,17.6 ck: 8.6,19.4 11,20.6 16,19.4 15,12 mz: 0,12'), 'a')
+    p.tidy()
+    x, z = b['nz'](0, 22.4)
+    p.stamp(['.kkkkk.', 'kkKKkkk', 'kkkkkkk', '.kkkkk.', '..kkk..'], round(x) - 3.5 + .01, round(z))
+    p.line(s('nz: 0,18 mz: 0,16.6', closed=False), 'm')
+    for k in (1, -1):
+        p.line(shape('mz: 0,16.4 2.2,15.2 4.2,13.4 6,12.8 7.6,14' if shut else 'mz: 0,16.4 2.6,15.4 5.4,16.2 7.4,18.4', b, 'mz', False,
+                     flip=k < 0), 'm')
+    lip = 14.4 if shut else 15.8
+    for k in (1, -1):                                                   # the fangs
+        p.fill([b['mz'](k * 3.6 - 1, lip), b['mz'](k * 3.6 + 1, lip), b['mz'](k * 3.6, lip - 3.6)], 'W')
+        if pose.jaw > 12:
+            p.fill([b['jw'](k * 3.6 - .9, 12.6), b['jw'](k * 3.6 + .9, 12.6), b['jw'](k * 3.6, 15.6)], 'W')
+    # the eyes: embers under a heavy brow
+    x, z = b['br'](0, 31)
+    eye = ['kk.....', 'keYk...', 'keWYkk.', '.kEEYek', '..kkEek']
+    if pose.eye == 'shut':
+        eye = ['.......', '.44....', 'k4444..', '.kkk44.', '....kkk']
+    p.stamp(eye, round(x) - 10, round(z), clip=True)
+    p.stamp([r[::-1] for r in eye], round(x) + 3, round(z), clip=True)
+    return p
+
+
+def howling(cv, pose):
+    """Thrown back: the open mouth to the sky, the throat to us, the ears fallen behind."""
+    b = landmarks(pose, VIEW, HOWL_MARKS, howl_pose())
+
+    def s(t, closed=True):
+        return shape(t, b, 'sk', closed)
+
+    def sym(t):
+        return shape(t, b, 'sk', sym=True)
+    p = Part(cv, 'head')
+    for side in (False, True):
+        def ear(t):
+            return shape(t, b, 'eb', flip=side)
+        p.fill(ear('5.4,56 17,50.6! 8,48'), '2')
+        p.tone(ear('8,54 15,50.6! 8.6,49.6'), 'i')
+    p.fill(sym('nk: 0,30 6,31 10,36.6 9.6,43 ck: 8.4,48 0,50'), '3')
+    p.fill(sym('nk: 0,29 5,31.4 7.4,38 6.4,44 ck: 5.4,48 0,50'), 'b')
+    p.tone(s('nk: -5.6,38 -4.6,44 0,46 1,40 -1.6,36! -3,40 -4.4,34!'), 'c')
+    p.tone(sym('jm: 0,46 5,46.6 7.4,47 nk: 7.6,43 3,42.6 0,43.4'), 'a')
+    p.fill(sym('''nz: 0,67.4 3,66.8 4.4,64 nz+mz: 5.4,60.4 br: 6.6,57.6 br+ck: 9.6,55.4 ck: 11,52.4 14,48.8! 10.8,48.8 11.6,44.8!
+      8.4,46 jm: 5,44.6 0,44'''), '3')
+    for side in (False, True):
+        p.tone(shape('br: 5.6,60 8.4,56.6 10.4,53 8.6,52.4 6,55', b, 'sk', flip=side), '4')
+    p.tone(sym('nz: 0,67.4 3,66.8 4.6,64 nz+mz: 5.4,60 br+ck: 6.6,55 ck: 8.6,52.4 9,49 10,45.4 jm: 6,44 0,43.6'), 'b')
+    p.tone(s('nz: -4.6,64 nz+mz: -5.2,60 br+ck: -6.2,55 ck: -7,51 -5,51 mz: -4.4,57 nz+mz: -3.6,62'), 'c')
+    p.tone(sym('jm: 0,46.6 4.4,47.6 ck: 8,49 8,45 jm: 5,43.6 0,43'), 'a')
+    p.fill(sym('nz+mz: 0,62.6 2.6,62 mz: 4,58 mz+jw: 4.2,53.6 jw: 3.2,49.4 0,48.2'), 'm')
+    p.tone(sym('mz+jw: 0,55 2.2,54 jw: 2.4,50.4 0,49.2'), 't')
+    p.tone(sym('mz+jw: 0,56.6 1.6,55.8 2.6,53 1.2,54.6 0,55'), 'M')
+    p.tidy()
+    for k in (1, -1):
+        p.fill([b['nz+mz'](k * 1.6, 62), b['nz+mz'](k * 3.4, 61), b['mz'](k * 2.9, 57.4)], 'W')
+        p.fill([b['jw'](k * 1.7, 48.8), b['jw'](k * 3.3, 49.6), b['jw'](k * 2.7, 52.6)], 'W')
+        p.line([b['br'](k * x, z) for x, z in ((5.8, 58.4), (7.4, 57.4), (8.8, 55.4))], 'o')
+    x, z = b['nz'](0, 69)
+    p.stamp(['..kkk..', '.kKKkk.', 'kkkkkkk', '.kk.kk.'], round(x) - 3.5 + .01, round(z))
+    return p
+
+
+def draw(pose):
+    pose = staged(pose.solve(), bow=18)
+    cv, v = canvas(), VIEW
+    b = landmarks(pose, v, MARKS)
+    lifted = clamp(pose.head / 60, 0, 1) if pose.head > HOWLS else 0.0          # the chin off the collar
+
+    def leg(key, r):
+        d, on, far = (HIND, {'hp': b['hp']}, True) if key[1] == 'h' else (FORE, {'ch': b['ch']}, False)
+        j0 = [v.at(x, z, r) for x, z in leg_rest(d.kind)]
+        side = 'right' if r > 0 else 'left'
+        if not far:                                                             # a pounce spreads its paws
+            r += math.copysign(clamp((getattr(pose, key)[1] - 6) * .3, 0, 5), r)
+        return limb(cv, f'{side} {d.kind}', d, j0, v.leg(pose, key, r), on, (j0[3][0], 0), FAR if far else None, flip=r > 0)
+    mane = sorted(licks(pose), key=lambda l: l[0][0][0])                        # the shoulders' first, the face's last
+    parts = [None if pose.sits else tail_part(cv, v, pose), leg('rh', 9.4), leg('lh', -9.4), body(cv, b),
+             leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), 60),
+             ruff(cv, b)]
+    collar = collar_part(cv, v, pose, 76, 284, 0, -7.6 + 5 * lifted, 1.42 - .3 * lifted)
+    bell = bell_part(cv, *bell_at(v, pose, 0, -8.6 + 5 * lifted), BELL_NEAR)
+    face = head(cv, b, pose)                                                    # the jaw hangs over the bell; a howl bares it
+    parts += [face, collar, bell] if lifted else [collar, bell, face]
+    return [p for p in parts if p]

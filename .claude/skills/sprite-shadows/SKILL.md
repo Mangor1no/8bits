@@ -18,6 +18,8 @@ Follow `pixel-perfect`. These notes override the prompt.
   areas, near a fire or crystal, Lio's shadow is his own silhouette (`game/shaders/silhouette.gdshader`)
   sheared away from the light by the skill's `light_skew` rule (`overworld.gd` `_light_skew`). Bosses already have
   a shadow width in `sprites/enemies/bosses.json`.
+- A boss on four legs also has `shadowL`: its shadow is an ellipse along its body, turned with it and as flat as its paws
+  are drawn (`Actor.footprint` in the game, `beastShadow()` in `page/js/core.js`). A round blob made it look pinned.
 
 ## Our choices
 - Shade: the article's cool (0.40, 0.44, 0.60) ≈ `#66708F`, tuned toward violet.

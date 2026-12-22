@@ -1,0 +1,389 @@
+"""A pen tool for pixel art. Curves are placed by hand, point by point, and inked at the sprite's own pixel size: every shape
+is filled as hard pixels (never blurred, never turned as an image), so a limb can take any angle and still come out clean.
+
+Coordinates: x to the right, z UP from the ground line, in pixels; a Canvas knows where its origin sits.
+Points are written "x,z x,z! ...":
+  '!'          makes a corner (a fur tip, an ear); the other points are joined by a smooth curve;
+  '~n,dx,dz'   between two points puts n tufts of fur along that edge, their tips off it by (dx, dz);
+  'tag:'       names the bone that carries the points after it ('thigh+shank:' shares them between two).
+
+A drawing is a list of Parts, back to front. Each has an ink (a palette character per pixel); compose() gives the parts
+their lines: a dark one round the whole, and a softer one, the lower part's own colour a step darker, where one lies on
+another.
+"""
+import math
+
+from PIL import Image, ImageChops, ImageDraw
+
+SS = 8                                              # each pixel is sampled 8 x 8 times, then it is in or out
+
+
+def points(text):
+    """'thigh: 1,2 3,4! shank: 5,6' -> [(x, z, corner, tag)]"""
+    out, tag, fur = [], None, None
+    for t in text.split():
+        if t.endswith(':'):
+            tag = t[:-1]
+            continue
+        if t[0] == '~':
+            n, dx, dz = t[1:].split(',')
+            fur = (int(n), float(dx), float(dz))
+            continue
+        corner = t.endswith('!')
+        x, z = (float(v) for v in t.rstrip('!').split(','))
+        if fur:
+            n, dx, dz = fur
+            ax, az = out[-1][:2]
+            for i in range(n):
+                k = (1.0, 0.62, 0.86, 0.7, 0.95, 0.6)[(i + int(abs(ax))) % 6]           # tufts of uneven length
+                m, e = (i + 0.55) / n, (i + 1.0) / n
+                out.append((ax + (x - ax) * m + dx * k, az + (z - az) * m + dz * k, True, tag))
+                if i < n - 1:
+                    out.append((ax + (x - ax) * e, az + (z - az) * e, True, tag))
+            fur = None
+        out.append((x, z, corner, tag))
+    return out
+
+
+def _segment(p0, p1, p2, p3, n):
+    """The points of a centripetal Catmull-Rom curve from p1 to p2 (p2 left out): it passes through the points placed and
+    never loops or overshoots between them."""
+    def d(a, b):
+        return max(1e-4, ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.25)
+    t0 = 0.0
+    t1 = t0 + d(p0, p1)
+    t2 = t1 + d(p1, p2)
+    t3 = t2 + d(p2, p3)
+    out = []
+    for i in range(n):
+        t = t1 + (t2 - t1) * i / n
+        q = []
+        for k in (0, 1):
+            a1 = (t1 - t) / (t1 - t0) * p0[k] + (t - t0) / (t1 - t0) * p1[k]
+            a2 = (t2 - t) / (t2 - t1) * p1[k] + (t - t1) / (t2 - t1) * p2[k]
+            a3 = (t3 - t) / (t3 - t2) * p2[k] + (t - t2) / (t3 - t2) * p3[k]
+            b1 = (t2 - t) / (t2 - t0) * a1 + (t - t0) / (t2 - t0) * a2
+            b2 = (t3 - t) / (t3 - t1) * a2 + (t - t1) / (t3 - t1) * a3
+            q.append((t2 - t) / (t2 - t1) * b1 + (t - t1) / (t2 - t1) * b2)
+        out.append(tuple(q))
+    return out
+
+
+def curve(pts, closed=True, n=7):
+    """The smooth line through the points; corners keep their point."""
+    m = len(pts)
+    xy = [(p[0], p[1]) for p in pts]
+    corner = [bool(p[2]) if len(p) > 2 else False for p in pts]
+    if m < 3:
+        return xy
+    out = []
+    for i in range(m if closed else m - 1):
+        a, b = i, (i + 1) % m
+        p1, p2 = xy[a], xy[b]
+        if corner[a] or (not closed and a == 0):
+            p0 = (2 * p1[0] - p2[0], 2 * p1[1] - p2[1])
+        else:
+            p0 = xy[a - 1]
+        if corner[b] or (not closed and b == m - 1):
+            p3 = (2 * p2[0] - p1[0], 2 * p2[1] - p1[1])
+        else:
+            p3 = xy[(b + 1) % m]
+        out += _segment(p0, p1, p2, p3, n)
+    if not closed:
+        out.append(xy[-1])
+    return out
+
+
+def ribbon(pts, widths, k=1.0, off=0.0):
+    """The outline of a line of points with a width at each (times k), pushed sideways by off: a brush stroke."""
+    left, right = [], []
+    for i, (x, z) in enumerate(pts):
+        a, b = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
+        d = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        nx, nz = -(b[1] - a[1]) / d, (b[0] - a[0]) / d
+        h = widths[i] / 2 * k
+        left.append((x + nx * (h + off), z + nz * (h + off), False))
+        right.append((x - nx * (h - off), z - nz * (h - off), False))
+    return curve(left + right[::-1], True, 3)
+
+
+def taper(n, width, belly=0.25):
+    """The widths of a lick of flame, n + 1 of them: full a little way up, thinning to a point."""
+    out = []
+    for i in range(n + 1):
+        t = i / n
+        k = 0.74 + 0.26 * math.sin(math.pi / 2 * min(1, t / belly)) if t < belly else (1 - (t - belly) / (1 - belly)) ** 0.8
+        out.append(width * k)
+    return out
+
+
+def shorter(pts, k):
+    """The first part (0-1) of a line of points."""
+    n = len(pts) - 1
+    out = []
+    for i in range(n + 1):
+        u = i * k
+        j = min(n - 1, int(u))
+        out.append(tuple(a + (b - a) * (u - j) for a, b in zip(pts[j], pts[j + 1])))
+    return out
+
+
+def lick(x, z, angle, length, width, curl=0.0, n=9, belly=0.28):
+    """One lick of flame: from (x, z) along `angle` (degrees, 0 right, 90 up), bending by `curl` degrees on its way, widest
+    at `belly`, thinning to a point. -> its outline."""
+    a, k = math.radians(angle), math.radians(curl) / n
+    left, right = [], []
+    for i in range(n + 1):
+        t = i / n
+        w = 0.72 + 0.28 * math.sin(math.pi / 2 * t / belly) if t < belly else (1 - (t - belly) / (1 - belly)) ** 0.85
+        nx, nz, h = -math.sin(a), math.cos(a), width / 2 * w
+        left.append((x + nx * h, z + nz * h))
+        right.append((x - nx * h, z - nz * h))
+        x += math.cos(a) * length / n
+        z += math.sin(a) * length / n
+        a += k * (0.5 + t)
+    return left + right[::-1]
+
+
+def hull(pts):
+    """The convex outline round a cloud of points."""
+    pts = sorted(set(pts))
+
+    def half(ps):
+        h = []
+        for q in ps:
+            while len(h) > 1 and ((h[-1][0] - h[-2][0]) * (q[1] - h[-2][1])
+                                  - (h[-1][1] - h[-2][1]) * (q[0] - h[-2][0])) <= 0:
+                h.pop()
+            h.append(q)
+        return h
+    a, b = half(pts), half(pts[::-1])
+    return a[:-1] + b[:-1]
+
+
+def grow(m):
+    """The mask and its four neighbours."""
+    out = m.copy()
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        s = Image.new('L', m.size)
+        s.paste(m, (dx, dy))
+        out = ImageChops.lighter(out, s)
+    return out
+
+
+def both(a, b):
+    return ImageChops.darker(a, b)
+
+
+def minus(a, b):
+    return ImageChops.darker(a, ImageChops.invert(b))
+
+
+class Canvas:
+    """w x h pixels, the origin (0, 0) at column cx on the ground row gy."""
+
+    def __init__(self, w, h, cx, gy):
+        self.w, self.h, self.cx, self.gy = w, h, cx, gy
+
+    def xy(self, x, z):
+        return self.cx + x, self.gy - z
+
+    def mask(self, line):
+        """The pixels inside a closed line."""
+        pts = [self.xy(x, z) for x, z in line]
+        x0 = max(0, int(min(p[0] for p in pts)) - 1)
+        y0 = max(0, int(min(p[1] for p in pts)) - 1)
+        x1 = min(self.w, int(max(p[0] for p in pts)) + 2)
+        y1 = min(self.h, int(max(p[1] for p in pts)) + 2)
+        full = Image.new('L', (self.w, self.h))
+        if x1 <= x0 or y1 <= y0:
+            return full
+        big = Image.new('L', ((x1 - x0) * SS, (y1 - y0) * SS))
+        ImageDraw.Draw(big).polygon([((x - x0) * SS, (y - y0) * SS) for x, y in pts], fill=255)
+        full.paste(big.reduce(SS).point(lambda v: 255 if v >= 128 else 0), (x0, y0))
+        return full
+
+    def stroke(self, line):
+        """A line one pixel wide along the points, without doubled corners."""
+        full = Image.new('L', (self.w, self.h))
+        px = full.load()
+        cells = []
+        pts = [self.xy(x, z) for x, z in line]
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            n = max(1, int(max(abs(xb - xa), abs(yb - ya)) * 3))
+            for i in range(n + 1):
+                c = (int(xa + (xb - xa) * i / n), int(ya + (yb - ya) * i / n))
+                if not cells or cells[-1] != c:
+                    cells.append(c)
+        i = 1
+        while i < len(cells) - 1:                   # an L-shaped step is a pixel too many: drop its elbow
+            a, b, c = cells[i - 1], cells[i], cells[i + 1]
+            if abs(a[0] - c[0]) == 1 and abs(a[1] - c[1]) == 1 and (a[0] == b[0] or a[1] == b[1]):
+                cells.pop(i)
+            else:
+                i += 1
+        for x, y in cells:
+            if 0 <= x < self.w and 0 <= y < self.h:
+                px[x, y] = 255
+        return full
+
+
+class Part:
+    """One layer of the drawing: a mask and its ink (one palette character per pixel). edge: the tone of its line against
+    the ground (None: no line, for a smear). soft: a mask where it melts into what is under it: no line there. crease:
+    whether it has a line at all where it lies on another part."""
+
+    def __init__(self, cv, name, edge='o', soft=None, crease=True):
+        self.cv, self.name, self.edge, self.soft, self.crease = cv, name, edge, soft, crease
+        self.mask = Image.new('L', (cv.w, cv.h))
+        self.ink = Image.new('L', (cv.w, cv.h))
+
+    def fill(self, line, ch):
+        """Adds a shape to the part."""
+        m = self.cv.mask(line)
+        self.mask = ImageChops.lighter(self.mask, m)
+        self.ink.paste(ord(ch), (0, 0), m)
+        return self
+
+    def tone(self, line, ch):
+        """A cluster of another tone, kept inside the part."""
+        self.ink.paste(ord(ch), (0, 0), both(self.cv.mask(line), self.mask))
+        return self
+
+    def line(self, line, ch):
+        """A line one pixel wide, kept inside the part."""
+        self.ink.paste(ord(ch), (0, 0), both(self.cv.stroke(line), self.mask))
+        return self
+
+    def stamp(self, rows, x, z, clip=False):
+        """A few pixels placed by hand (a character each, '.' empty), the top left one at (x, z)."""
+        X, Y = self.cv.xy(x, z)
+        X, Y = round(X), round(Y)
+        px, mk = self.ink.load(), self.mask.load()
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch != '.' and 0 <= X + i < self.cv.w and 0 <= Y + j < self.cv.h:
+                    if clip and not mk[X + i, Y + j]:
+                        continue
+                    px[X + i, Y + j] = ord(ch)
+                    mk[X + i, Y + j] = 255
+        return self
+
+    def tidy(self, passes=2):
+        """No orphan pixels: a pixel whose tone none of its four neighbours share takes the tone most of the eight have."""
+        w, h, mk = self.cv.w, self.cv.h, self.mask.load()
+        box = self.mask.getbbox()
+        for _ in range(passes if box else 0):
+            old, new = self.ink.copy().load(), self.ink.load()
+            for y in range(max(1, box[1]), min(h - 1, box[3])):
+                for x in range(max(1, box[0]), min(w - 1, box[2])):
+                    if not mk[x, y]:
+                        continue
+                    if any(mk[x + i, y + j] and old[x + i, y + j] == old[x, y] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                        continue
+                    near = [old[x + i, y + j] for i in (-1, 0, 1) for j in (-1, 0, 1) if (i or j) and mk[x + i, y + j]]
+                    if near:
+                        new[x, y] = max(sorted(set(near)), key=near.count)
+        return self
+
+    def remap(self, table):
+        """Other tones for the whole part: {tone: tone} (a far leg, in the shade)."""
+        self.ink = self.ink.point([ord(table.get(chr(v), chr(v))) if v else 0 for v in range(256)])
+        return self
+
+
+SIDES = (1, 0), (-1, 0), (0, 1), (0, -1)
+
+
+def patches(cells, steps=SIDES):
+    """The cells {(x, y)} that touch each other, gathered: [[(x, y)]], the biggest patch first."""
+    out, cells = [], set(cells)
+    while cells:
+        todo = [cells.pop()]
+        patch = list(todo)
+        while todo:
+            x, y = todo.pop()
+            for i, j in steps:
+                q = x + i, y + j
+                if q in cells:
+                    cells.remove(q)
+                    todo.append(q)
+                    patch.append(q)
+        out.append(patch)
+    return sorted(out, key=len, reverse=True)
+
+
+def pinholes(solid, most):
+    """The see-through specks of up to `most` pixels, shut in on every side, that parts leave between them: they twinkle
+    against the ground as the creature moves. -> [[(x, y)]]"""
+    w, h = solid.size
+    px = solid.load()
+    x0, y0, x1, y1 = solid.getbbox() or (0, 0, 0, 0)
+    return [p for p in patches((x, y) for y in range(max(0, y0 - 1), min(h, y1 + 1)) for x in range(max(0, x0 - 1), min(w, x1 + 1))
+                               if not px[x, y]) if len(p) <= most]
+
+
+def faults(im):
+    """What a finished drawing must not have: ink on the edge of its canvas, bits loose from the rest, see-through specks."""
+    solid, (w, h) = im.getchannel('A'), im.size
+    px, (x0, y0, x1, y1) = solid.load(), solid.getbbox()
+    out = ['it touches the edge of the canvas'] if x0 < 1 or y0 < 1 or x1 > w - 1 or y1 > h - 1 else []
+    ink = [(x, y) for y in range(y0, y1) for x in range(x0, x1) if px[x, y]]
+    out += [f'{len(p)} px loose at {min(p)}' for p in patches(ink, SIDES + ((1, 1), (1, -1), (-1, 1), (-1, -1)))[1:]]
+    return out + [f'a hole of {len(p)} px at {min(p)}' for p in pinholes(solid, 12)]
+
+
+def compose(parts, darker, seal=12, shade='1'):
+    """The parts, back to front -> [(name, ink, mask)], each with its own share of the lines. darker: {tone: the tone a
+    step darker}, for the lines where parts meet. Specks of up to `seal` pixels left see-through between parts are closed,
+    in the line's tone or, from three pixels up, in the `shade`."""
+    cv = parts[0].cv
+    under = Image.new('L', (cv.w, cv.h))            # the ink so far
+    filled = Image.new('L', (cv.w, cv.h))
+    table = [ord(darker.get(chr(v), chr(v))) if v else 0 for v in range(256)]
+    layers = []
+    for p in parts:
+        ink, mk = p.ink.copy(), p.mask.copy()
+        if p.crease:
+            ring = both(minus(grow(p.mask), p.mask), filled)
+            if p.soft is not None:
+                ring = minus(ring, p.soft)
+            ink.paste(under.point(table), (0, 0), ring)
+            mk = ImageChops.lighter(mk, ring)
+        layers.append([p, ink, mk])
+        under.paste(ink, (0, 0), mk)
+        filled = ImageChops.lighter(filled, p.mask)
+    left = minus(grow(filled), filled)
+    for lay in reversed(layers):                    # the outer line belongs to the topmost part it touches
+        mine = both(minus(grow(lay[0].mask), lay[0].mask), left)
+        if lay[0].edge:
+            lay[1].paste(ord(lay[0].edge), (0, 0), mine)
+            lay[2] = ImageChops.lighter(lay[2], mine)
+        left = minus(left, mine)
+    solid = Image.new('L', (cv.w, cv.h))
+    for _, _, mk in layers:
+        solid = ImageChops.lighter(solid, mk)
+    for patch in pinholes(solid, seal):
+        rim = {(x + i, y + j) for x, y in patch for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(patch)
+        for p, ink, mk in reversed(layers):         # on the topmost part beside it
+            if p.edge and any(mk.getpixel(q) for q in rim):
+                for q in patch:
+                    ink.putpixel(q, ord(p.edge if len(patch) < 3 else shade))
+                    mk.putpixel(q, 255)
+                break
+    return [(p.name, ink, mk) for p, ink, mk in layers]
+
+
+def colour(ink, mk, pal):
+    """A layer's ink as an image, in the palette's colours."""
+    lut = [pal.get(chr(v), (255, 0, 255)) for v in range(256)]
+    rgb = [ink.point([c[k] for c in lut]) for k in range(3)]
+    return Image.composite(Image.merge('RGBA', rgb + [Image.new('L', ink.size, 255)]), Image.new('RGBA', ink.size), mk)
+
+
+def flat(layers, pal):
+    """The whole drawing as one image."""
+    out = Image.new('RGBA', layers[0][1].size)
+    for _, ink, mk in layers:
+        out.alpha_composite(colour(ink, mk, pal))
+    return out

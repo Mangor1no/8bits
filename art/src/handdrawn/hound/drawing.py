@@ -1,0 +1,262 @@
+"""What the five views share: the canvas, a leg on its bones, the fire, the collar and its bell, the streaks.
+
+The tags in the drawings are the bones that carry the points: hips, chest, neck, head, jaw, ear; th, sh, mt, pw (thigh,
+shank, hock to toe, paw); ar, fa, pa, pw (upper arm, forearm, pastern, paw); toe (the ball of the foot, without its turn).
+"""
+import copy
+import math
+from collections import namedtuple
+
+from lib.pen import Canvas, Part, compose, curve, flat, hull, lick, points, ribbon, shorter, taper
+
+from .fire import TAU, eye_trail, on_neck, ring, tail_line
+from .palette import DARK, FAR, PAL, SHADE  # noqa: F401 (the views take FAR and SHADE from here)
+from .skeleton import HIPS, Bones, bearing, carry, segment
+
+W, H, CX, GY = 144, 124, 72, 104                    # the cell, the hound's middle and its ground row
+
+# a leg as drawn at rest: its outline, its clusters [(tone, shape)], its lines [(tone, line)], its claws (a pixel each)
+Limb = namedtuple('Limb', 'kind outline tones lines claws')
+
+
+def canvas():
+    return Canvas(W, H, CX, GY)
+
+
+def shape(text, bones, default, closed=True, sym=False, flip=False):
+    """The line a drawing makes once its bones have carried its points. sym: drawn as one half, mirrored; flip: mirrored."""
+    pts = points(text)
+    if sym:
+        pts = pts + [(-x, z, c, t) for x, z, c, t in reversed(pts) if abs(x) > .01]
+    if flip:
+        pts = [(-x, z, c, t) for x, z, c, t in pts]
+    return curve([(*bones[t or default](x, z), c) for x, z, c, t in pts], closed)
+
+
+def landmarks(pose, view, marks, drawn=None):
+    """The bones of a view: tag -> what carries the points drawn with it. marks: {tag: (part, x, z, r)}."""
+    b = Bones()
+    for t, (part, x, z, r) in marks.items():
+        b[t] = carry(view, pose, part, x, z, r, drawn)
+    return b
+
+
+def higher(bones, dz, tags):
+    """The same bones for a drawing made dz too low."""
+    return Bones({t: (lambda f: lambda x, z: (f(x, z)[0], f(x, z)[1] + dz))(bones[t]) for t in tags})
+
+
+def folded(base, k, dx, dz):
+    """An ear's tip as it is laid back: from its root's place, by (dx, dz) at k = 1; mirrored for the other ear."""
+    return lambda x, z: (base(x, z)[0] + (dx if x >= 0 else -dx) * k, base(x, z)[1] + dz * k)
+
+
+def limb(cv, name, d, j0, j, body, at=(0.0, 0.0), shade=None, soft=None, flip=False):
+    """A leg: d drawn on its joints j0, its points measured from `at`, and carried to the joints j. soft: where it melts into
+    the body, as a shape of its own or a mask."""
+    b = Bones(body)
+    for i, t in enumerate(('th', 'sh', 'mt', 'pw') if d.kind == 'hind' else ('ar', 'fa', 'pa', 'pw')):
+        b[t] = segment(j0[i], j0[i + 1], j[i], j[i + 1])
+    dx, dz = j[3][0] - j0[3][0], j[3][1] - j0[3][1]
+    b['toe'] = lambda x, z: (x + dx, z + dz)
+    ox, oz = at
+
+    def s(text, closed=True, mirrored=False):
+        pts = [((-x if mirrored else x) + ox, z + oz, c, t) for x, z, c, t in points(text)]
+        return curve([(*b[t](x, z), c) for x, z, c, t in pts], closed)
+    p = Part(cv, name, soft=cv.mask(s(soft)) if isinstance(soft, str) else soft)
+    p.fill(s(d.outline, mirrored=flip), '3')
+    for ch, t in d.tones:
+        p.tone(s(t), ch)
+    p.tidy()
+    for ch, t in d.lines:
+        p.line(s(t, closed=False), ch)
+    for X, Y in (cv.xy(*b[t](x + ox, z + oz)) for x, z, _, t in points(d.claws)):
+        if 0 <= int(X) < cv.w and 0 <= int(Y) < cv.h and p.mask.getpixel((int(X), int(Y))):
+            p.ink.putpixel((int(X), int(Y)), ord('c'))
+    return p.remap(shade) if shade else p
+
+
+def seat(cv, name, d, view, pose, key, r, shade=None, soft=None, flip=False, foot=(0, 0)):
+    """A hind leg folded under a sitting hound, a drawing of its own: hp, its points measured from the middle of the hips;
+    toe, from the ball of the foot; hp+toe, from halfway. foot: the foot set down this far off, where the view can see it."""
+    x, z = view.leg(pose, key, r)[3]
+    b = Bones(hp=_from(view.of(pose, 'hips', *HIPS, r)), toe=_from((x + foot[0], z + foot[1])))
+
+    def s(text, closed=True, mirrored=False):
+        return shape(text, b, 'hp', closed, flip=mirrored)
+    p = Part(cv, name, soft=cv.mask(s(soft)) if soft else None)
+    p.fill(s(d.outline, mirrored=flip), '3')
+    for ch, t in d.tones:
+        p.tone(s(t, mirrored=flip and ch in '12'), ch)
+    p.tidy()
+    for ch, t in d.lines:
+        p.line(s(t, closed=False), ch)
+    for X, Y in (cv.xy(*b[t](x, z)) for x, z, _, t in points(d.claws)):
+        if 0 <= int(X) < cv.w and 0 <= int(Y) < cv.h and p.mask.getpixel((int(X), int(Y))):
+            p.ink.putpixel((int(X), int(Y)), ord('c'))
+    return p.remap(shade) if shade else p
+
+
+HOWLS = 30                                          # past this pitch the head is drawn howling, its muzzle to the sky
+
+
+def _from(at):
+    return lambda x, z: (at[0] + x, at[1] + z)
+
+
+def staged(pose, bow=90, ears=66, tail=90, wag=0, howl=0, curl=180, steep=180, gape=0):
+    """The same pose staged for one view, as an animator cheats a pose to the camera: the head bowed no further than `bow`
+    (tucked right under and seen end-on, it is only a skull), the ears laid back no further than `ears`, the tail lifted no
+    higher than `tail`, hung no more than `steep` below its carriage, curled no more than `curl` and swept at least `wag`
+    to the side; a howling head thrown back at least `howl`, its jaws at least `gape` apart."""
+    q = copy.copy(pose)
+    q.head, q.ears, q.solved = max(pose.head, -bow, howl if pose.head > HOWLS else -90), min(pose.ears, ears), False
+    q.tail = max(min(pose.tail[0], tail), pose.hips[2] - steep), min(pose.tail[1], curl)
+    q.wag, q.jaw = max(pose.wag, wag), max(pose.jaw, gape if pose.head > HOWLS else 0)
+    q.solve()
+    q.fold = min(q.fold, ears)
+    return q
+
+
+# ---- the fire
+def glow(pose, view, x0=0, x1=16, half=180):
+    """The mane's glowing heart: the neck itself from x0 to x1 (half: how far round from the crest it shows)."""
+    def core(step, k):
+        first = x0 + step * 4 if x0 + step * 4 < x1 else x1 - 1
+        return hull([view.at(*on_neck(pose, *ring(x, a, k))) for x in (first, x1) for a in range(-half, half + 1, 20)])
+    return core
+
+
+def mane_part(cv, name, view, licks, core=None, bright=0, soft=None):
+    """Licks, the farthest first: laid in the outer tone, then again shorter and brighter, over the neck's glow. bright: the
+    licks this near the crest have a white-hot heart. soft: a shape where they grow out of the licks under them, no line."""
+    p = Part(cv, name, edge='O', soft=cv.mask(soft) if soft else None)
+
+    def lay(length, width, ch, put, pick=lambda a: True):
+        for pts, w, a in licks:
+            if pick(a):
+                q = [view.at(*t) for t in (shorter(pts, length) if length < 1 else pts)]
+                put(ribbon(q, taper(len(q) - 1, w * width)), ch)
+    if core:
+        p.fill(core(0, 1.05), 'v')
+    lay(1, 1, 'v', p.fill)
+    if core:
+        p.tone(core(1, .92), 'w')
+    lay(.78, .60, 'w', p.tone)
+    if core:
+        p.tone(core(2, .8), 'y')
+    lay(.56, .34, 'y', p.tone)
+    lay(.36, .16, 'z', p.tone, lambda a: abs(a) < bright)
+    return p.tidy()
+
+
+TAIL_WIDTH = (5.6, 6.6, 7.8, 9, 10, 10.7, 11, 10.8, 10.2, 9.2, 7.8, 6.2, 4.4, 2.4, .3)
+
+
+def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0):
+    """The tail: a brush of coat that burns from a third of the way out. away: seen from behind, its tip is the nearest part
+    of it and lies over its root. soft: how far round its root it melts into the rump, without a line."""
+    line = [view.at(*p) for p in tail_line(pose, sweep, hang)]
+    n = len(line)
+    x, z = line[0]
+    ring8 = [(x + soft * math.cos(TAU * k / 12), z + soft * math.sin(TAU * k / 12)) for k in range(12)]
+    p = Part(cv, 'tail', edge='O', soft=cv.mask(ring8) if soft else None)
+    beat, spurs = TAU * pose.flow, []
+    for k, long, width, off, curl in ((6, 14, 7, 32, -28), (9, 11, 6, 32, -22)):       # two licks that stand off its top side
+        way = bearing(line[k - 1], line[k + 1])
+        up = 1 if math.cos(math.radians(way)) <= 0.2 else -1
+        spurs.append((*line[k], way - off * up + 9 * math.sin(beat - k * .6), long * (1 + .12 * math.sin(beat - k)), width,
+                      curl * up))
+
+    def flame(first):
+        for put, ch, k, kw, kl, start in ((p.fill, 'v', 1, 1, 1, 0), (p.tone, 'w', .62, .55, .72, 3), (p.tone, 'y', .32, .26, .5, 5)):
+            a = max(first, start) + (0 if ch == 'v' or not first else 1)
+            z = n if ch != 'y' else n - 1
+            wide = [w * k for w in TAIL_WIDTH[a:z]]
+            if first:
+                wide = [w * m for w, m in zip(wide, (.55, .85) + (1,) * n)]
+            put(ribbon(line[a:z], wide), ch)
+            for x, y, way, long, width, curl in spurs:
+                put(lick(x, y, way, long * kl, width * kw, curl), ch)
+
+    def root():
+        way, put = bearing(line[3], line[5]), p.fill if away else p.tone
+        put(ribbon(line[:5], [w * 1.3 for w in (7, 8.4, 9, 9, 1)]), '3')
+        for off, long in ((8, 9), (-10, 9)):
+            put(lick(*line[3], way + off, long, 4), '3')
+        p.tone(ribbon(line[:4], [4, 4.4, 3.6, .6], 1, 1.6 if line[4][0] <= line[0][0] + 1 else -1.6), '4')
+        if away:
+            p.tone(ribbon(line[:5], [9, 9.6, 9, 6, 1]), '4')
+            p.tone(ribbon(line[:4], [4.6, 5, 4, .6], 1, -1), '5')
+    if away:
+        root()
+        flame(3)
+    else:
+        flame(0)
+        root()
+    return p.tidy()
+
+
+# ---- the collar and its bell
+def collar_at(pose, t):
+    """A point of the collar: t degrees round the neck, 0 on top, 90 on its right, 180 under the throat."""
+    c, s = math.cos(math.radians(t)), math.sin(math.radians(t))
+    return pose.f['neck'](14 - 1.75 * c + 4.75 * c * c, 36.2 + 11.8 * c) + (8.6 * s,)
+
+
+def collar_part(cv, view, pose, t0, t1, da=0.0, du=0.0, wide=1.0, w=4.0, shine=(.12, .4), shade=.42):
+    """The part of the ring from t0 to t1 that a view sees; wide: how much the ruff there spreads it; da, du: laid on it."""
+    p, n, q = Part(cv, 'collar'), 22, []
+    for i in range(n + 1):
+        x, z, r = collar_at(pose, t0 + (t1 - t0) * i / n)
+        a, u = view.at(x, z, r * wide + pose.r['neck'])
+        q.append((a + da, u + du))
+    p.fill(ribbon(q, [w * (.7 if i in (0, n) else 1) for i in range(n + 1)]), 'R')
+    low = 1 if q[n // 2 + 1][0] < q[n // 2 - 1][0] else -1
+    p.tone(ribbon(q, [w * shade] * (n + 1), 1, low * w * .32), 'r')
+    i, j = int(n * shine[0]), int(n * shine[1])
+    p.tone(ribbon(q[i:j + 1], [w * .3] * (j - i + 1), 1, -low * w * .22), 'q')
+    return p
+
+
+BELL = ['.GGG.', 'GhhGG', 'GhGGG', 'GGGGg', 'GkkkG', '.ggg.']
+BELL_NEAR = ['..GG..', '.GhGG.', 'GhhGGG', 'GhGGGg', 'GGGGGg', 'GkkkkG', '.gGGg.']
+
+
+def bell_part(cv, x, z, rows=BELL):
+    p = Part(cv, 'bell')
+    p.stamp(rows, round(x) - len(rows[0]) // 2, round(z))
+    return p
+
+
+def bell_at(view, pose, da=0.0, du=0.0):
+    """Where the bell hangs: from the collar's lowest point, swinging after the neck."""
+    x, z, r = collar_at(pose, 180)
+    now, late = pose.f['neck'](21, 24), pose.f['bell'](21, 24)
+    a, u = view.at(x + late[0] - now[0], z + late[1] - now[1], r + pose.r['bell'])
+    return a + da, u + du
+
+
+def streak_part(cv, view, pose, da=0.0, du=0.0, eyes=(4,)):
+    """The light its eyes leave behind as the head flies, or None; da, du: where this view draws the eye."""
+    if not pose.streak:
+        return None
+    p = Part(cv, 'streak', edge=None, crease=False)
+    for r in eyes:
+        for pts, widths, ch in eye_trail(view, pose, r):
+            p.fill(ribbon([(a + da, u + du) for a, u in pts], widths), ch)
+    return p
+
+
+
+
+def howl_pose():
+    """The pose the howling heads are drawn in: the note at its loudest."""
+    from .poses import poses
+    return poses('howl')[4].solve()
+
+
+def ink(draw, pose):
+    """One view of a pose, as an image."""
+    return flat(compose(draw(pose), DARK), PAL)

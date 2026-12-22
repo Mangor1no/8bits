@@ -72,6 +72,11 @@ function groundShadow(ctx, x, y, rx = 9.5, ry = 2.6) {
   ctx.drawImage(m, Math.round(x) - (m.width - 1) / 2, Math.round(y) - (m.height - 1) / 2);
   ctx.restore();
 }
+// the half width and height of the shadow of a boss on four legs (bosses.json shadowL): it lies along the body, facing `deg`
+const beastShadow = (B, deg) => {
+  const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
+  return [Math.round(Math.hypot(B.shadowL * c, B.shadowW * s)), Math.round(0.35 * Math.hypot(B.shadowL * s, B.shadowW * c))];
+};
 function ground(ctx) {
   const g = $('ground').value;
   if (g.startsWith('temple')) {                     // a patch of the temple arena's paving, repeated

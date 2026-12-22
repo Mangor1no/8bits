@@ -3,7 +3,8 @@ extends Actor
 ## A boss from art/sprites/enemies/bosses.json, fought in the temple arena. Its moves come from its sheet: a
 ## boss that can walk or run closes in and strikes in front of itself; one that can't strikes where Lio
 ## stands; howls, weeps and songs hit all round it. Every strike is telegraphed by a ground marker that
-## fills in hard steps (combat-hit-feel: readable, then heavy). Bosses with phase sheets (the Keeper at
+## fills in hard steps (combat-hit-feel: readable, then heavy), while the boss plays "<strike>_windup" or, with
+## no such drawings, holds the strike's first. Bosses with phase sheets (the Keeper at
 ## chapter 21, the Hollow Keeper) change form at their HP thresholds. They die by their baked dissolve.
 
 signal hp_changed
@@ -11,6 +12,9 @@ signal hp_changed
 const SPECIAL := ["howl", "weep", "sing"]
 const NOT_ATTACKS := ["idle", "walk", "run", "cleansed", "dissolve", "knockdown"]
 const WINDUP_MS := 650
+const STALK := 34.0                                    # px/s: a walk's planted paws are drawn to hold the ground at this,
+const GALLOP := 118.0                                  # and a run's at this, for a boss that has both
+const FAR := [84.0, 50.0]                              # such a boss gallops from beyond the first, stalks from the second
 
 var id := "gloomhound"
 var info: Dictionary
@@ -27,8 +31,12 @@ var attack := ""
 var marker: Marker
 var damage := 10
 var speed := 30.0
-var reach := 24.0
+var reach := Vector2(24, 24)                           # how far ahead it strikes: across the screen, and up or down it
+var length := 0.0                                      # half the body of a boss on four legs
 var safe_until := 0
+var box := Vector2.ZERO                                # its collision box
+var footprints: Array = []                             # a four-legged boss's shadow, facing each way
+var ghost := Sprite2D.new()                            # Lio's outline, clipped to this boss: it shows where he is hidden
 
 
 func _ready() -> void:
@@ -44,16 +52,26 @@ func _ready() -> void:
 	base_sheet = Game.tex(info["sheet"])
 	make_sprite(base_sheet, Vector2i(cell, cell), Vector2i(int(info["anchor"][0]), int(info["anchor"][1])),
 		Vector2i(maxi(15, int(info.get("shadowW", 14)) * 2 + 1), 7))
+	reach = Vector2.ONE * maxf(24.0, cell * 0.24)
+	if info.has("shadowL"):
+		length = float(info["shadowL"])
+		reach.x = length * 2.0                         # seen from the side its jaws come down far ahead of it
+		footprints = range(8).map(func(d): return footprint(length, float(info["shadowW"]), d * PI / 4.0))
+	ghost.centered = false
+	ghost.material = ShaderMaterial.new()
+	ghost.material.shader = preload("res://shaders/outline.gdshader")
+	sprite.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	sprite.add_child(ghost)
 	var anims: Dictionary = info["anims"]
 	if anims.has("idle2"):
 		suffixes = ["", "2", "3"]
 	elif anims.has("idleX"):
 		suffixes = ["", "X"]
-	speed = 34.0 if _name("walk") != "" or _name("run") != "" else 0.0
-	reach = maxf(24.0, cell * 0.24)
+	speed = STALK if _name("walk") != "" or _name("run") != "" else 0.0
 	var shape := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
-	r.size = Vector2(clampi(cell / 4, 12, 40), 8)
+	box = Vector2(clampi(cell / 4, 12, 40), 8)
+	r.size = box
 	shape.shape = r
 	shape.position = Vector2(0, -4)
 	add_child(shape)
@@ -63,6 +81,21 @@ func _ready() -> void:
 	get_parent().add_child.call_deferred(marker)
 	dir = 2
 	_rest(800)
+
+
+func _process(_dt: float) -> void:
+	var hero := get_tree().get_first_node_in_group("hero") as Hero
+	ghost.visible = hero != null and not dead and hero.global_position.y < global_position.y
+	if ghost.visible:
+		for k in ["texture", "hframes", "vframes", "frame", "offset"]:
+			ghost.set(k, hero.sprite.get(k))
+		ghost.global_position = hero.sprite.global_position
+
+
+func nearest(from: Vector2) -> Vector2:
+	## A long beast is met anywhere along its body, not only at its middle.
+	var half := Vector2.from_angle(dir * PI / 4.0) * Vector2(1, FLAT) * length
+	return Geometry2D.get_closest_point_to_segment(from, global_position - half, global_position + half)
 
 
 func _name(base: String) -> String:
@@ -77,10 +110,37 @@ func _attacks() -> Array:
 	var out := []
 	for k in info["anims"]:
 		var root: String = k.rstrip("23X") if suffixes.size() > 1 else k
-		if root in NOT_ATTACKS or (suffixes.size() > 1 and k != root + suffixes[phase]):
+		if root in NOT_ATTACKS or k.ends_with("_windup") or (suffixes.size() > 1 and k != root + suffixes[phase]):
 			continue
 		out.append(k)
 	return out
+
+
+func _gait(far: float) -> bool:
+	## Takes the gait for this distance; false when it has none in this phase.
+	var walk := _name("walk")
+	var run := _name("run")
+	var gallop: bool = walk != "" and run != "" and far > FAR[1 if anim == run else 0]
+	var gait := run if gallop or walk == "" else walk
+	if gait != "":
+		speed = GALLOP if gallop else STALK
+		play(gait)
+	return gait != ""
+
+
+func _way(to: Vector2) -> Vector2:
+	## The way to him: straight, or past the nearer side of a column standing between, never treading against it.
+	for s: CollisionShape2D in get_parent().get_parent().blocks.get_children():
+		if s.shape.size.x > 32 or s.shape.size.y > 32:
+			continue                                   # a wall: he is never behind one
+		var half: Vector2 = (s.shape.size + box) / 2.0 # measured in these, the column and its own box make a square of 1
+		var c := (s.global_position - global_position - Vector2(0, -4)) / half
+		var goal := to / half
+		var near := Geometry2D.get_closest_point_to_segment(c, Vector2.ZERO, goal)
+		if near != goal and near.distance_to(c) < 1.45:
+			var side := -1.0 if goal.cross(c) > 0.0 else 1.0
+			return (c.rotated(side * asin(minf(1.0, 1.5 / c.length()))) * half).normalized()
+	return to.normalized()
 
 
 func _rest(ms: int) -> void:
@@ -112,16 +172,16 @@ func _physics_process(_dt: float) -> void:
 		"rest":
 			velocity = Vector2.ZERO
 			if t >= state_at:
-				var mv := _name("run") if _name("run") != "" else _name("walk")
-				if speed > 0.0 and to.length() > reach and mv != "":
+				if speed > 0.0 and (to / reach).length() > 1.0 and _gait(to.length()):
 					state = "move"
-					play(mv)
 				else:
 					_windup(hero)
 		"move":
-			dir = dir8(to)
-			velocity = to.normalized() * speed
-			if to.length() <= reach:
+			_gait(to.length())
+			var way := _way(to)
+			dir = dir8(way)
+			velocity = way * speed
+			if (to / reach).length() <= 1.0:
 				_windup(hero)
 		"windup":
 			velocity = Vector2.ZERO
@@ -156,13 +216,14 @@ func _windup(hero: Hero) -> void:
 	attack = list[attack_i % list.size()]
 	attack_i += 1
 	var to := hero.global_position - global_position
-	dir = dir8(to)
+	dir = dir8(to / reach)
 	var root := attack.rstrip("23X")
 	if root in SPECIAL:
 		marker.position = global_position
-		marker.radius = maxf(34.0, cell * 0.32)
+		marker.radius = maxf(maxf(34.0, cell * 0.32), reach.x * 1.1)
 	elif speed > 0.0:
-		marker.position = global_position + Vector2.from_angle(dir * PI / 4.0) * reach * 0.8
+		var ahead := clampf((to / reach).length(), 0.4, 0.8) if length > 0.0 else 0.8        # no safe spot under its chin
+		marker.position = global_position + Vector2.from_angle(dir * PI / 4.0) * reach * ahead
 		marker.radius = maxf(20.0, cell * 0.2)
 	else:
 		marker.position = hero.global_position
@@ -173,8 +234,11 @@ func _windup(hero: Hero) -> void:
 	state = "windup"
 	state_at = Game.now()
 	anim = ""
-	play(attack)
-	anim_from = Game.now() + 100000                    # hold the first frame through the telegraph
+	if info["anims"].has(attack + "_windup"):
+		play(attack + "_windup")
+	else:
+		play(attack)
+		anim_from = Game.now() + 100000                # hold the first frame through the telegraph
 
 
 func _frame(loop: bool) -> void:
@@ -188,6 +252,8 @@ func _frame(loop: bool) -> void:
 	f = f % int(a[1]) if loop else mini(f, int(a[1]) - 1)
 	var rows_per: int = info["dirs"].size()
 	set_frame(int(a[0]) + (dir if rows_per > 1 else 0), f)
+	if footprints:
+		shadow.texture = footprints[dir]
 
 
 func take_hit(dmg: int, from: Vector2, tier: Dictionary, _stun_ms := 0) -> void:

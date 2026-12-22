@@ -1,18 +1,19 @@
 ---
 name: handdrawn-rig
-description: How mobs and bosses are drawn and animated now - by hand in Pixelorama, rigged with the Skeletor extension. Covers the chibi proportions and palette rules, drawing parts and limb poses, the rig (group layers as bones, the Pose Layer), the animation timings (idle, run, attack, hurt), the .pxo files and the build. Use when drawing, redrawing or animating any creature, mob or boss, or touching art/handdrawn, art/src/handdrawn, lib/rig.py or lib/pxo.py.
+description: How mobs and bosses are drawn and animated now - shapes placed by hand with the pen tool, posed by one skeleton for every direction, rigged in Pixelorama with the Skeletor extension. Covers the user's five animation rules (12 fps, plan with shapes and paths, few frames with smears, anticipation and secondary motion, overshoot), the palette rules, the rig, the .pxo files, the build and how the game plays them. Use when drawing, redrawing or animating any creature, mob or boss, or touching art/handdrawn, art/src/handdrawn, lib/pen.py, lib/rig.py or lib/pxo.py.
 ---
 
 # Hand-drawn creatures, rigged in Pixelorama
 
-Since 2026-12-19 creature art is **drawn by hand**, every pixel placed by a decision, never built from shapes
-in code (the rigs in `mob_drawn.py`, `boss_rig.py`, `mob_people.py` were rejected). Follow `pixel-perfect`.
+Since 2026-12-19 creature art is **drawn by hand**, every shape placed by a decision, never assembled from ready-made
+primitives (the rigs in `mob_drawn.py`, `boss_rig.py`, `mob_people.py` were rejected). Follow `pixel-perfect`.
 
 ## Files
 - `art/handdrawn/<name>.pxo`: **the master**, a Pixelorama 1.2.4 project. Edit it in Pixelorama.
-- `art/src/handdrawn/<name>.py`: the first pass, drawn as character grids (one character per pixel) with the
-  animation timeline. It writes the `.pxo` once; after that it refuses unless given `--force`, which would
-  throw away edits made in Pixelorama. Run it from `art/src`: `python3 -m handdrawn.gloom_wolf`.
+- `art/src/handdrawn/<name>.py`: the first pass and the animation timeline. It writes the `.pxo` once; after that it
+  refuses unless given `--force`, which would throw away edits made in Pixelorama (check `git diff` on the `.pxo`
+  first). Run it from `art/src`: `python3 -m handdrawn.gloomhound`.
+- `art/src/lib/pen.py` + `art/src/handdrawn/hound/`: the pen and the skeleton the Gloomhound is drawn with (below).
 - `art/src/lib/rig.py`: `Rig` and `Bone` (writes the layers, the bones, the Pose Layer), `posed_frames()`.
 - `art/src/lib/pxo.py`: reads and writes `.pxo` (format notes in its docstring, from Pixelorama's source).
 - `python3 build.py handdrawn`: reads every `.pxo` as posed and writes `art/previews/handdrawn/<name>.png`
@@ -60,20 +61,26 @@ and recoil. A rotated limb is a sketch to redraw.
 - Draw the far limbs one step darker (`FAR` map), placed so near and far legs never merge.
 - Check every drawing at 1×, 3× and 24× (scratch viewer); judge it next to the fox and the hero.
 
-## Animation (Slynyrd's Pixelblog 55/56/22, quadruped walk rules)
+## Animation: the user's five rules (2026-12-22)
+1. **12 fps.** A drawing on ones is 83 ms, on twos 167 ms: build-ups on twos, the action on ones.
+2. **Plan with shapes and paths before drawing**: `python3 -m handdrawn.gloomhound --plan` draws every action as its
+   body masses and the arcs that the head, paws and tail travel.
+3. **Few frames, with smears.** The gallop and the bite are 6 drawings. A smear is one *drawing* stretched along its path
+   (longer and thinner, the mane streaming, the eye an ember streak), never a software blur.
+4. **Anticipation and secondary motion.** Each strike has a wind-up row of its own (`attack_windup`, `howl_windup`) that
+   goes the other way first. Mane, tail, ears and bell follow the body late and swing past it.
+5. **Overshoot and exaggerate.** Push the extreme past where it is going, then settle back over one or two drawings.
+
+And from Slynyrd's Pixelblog 55/56/22 and the quadruped walk rules:
 - **Directions**: draw 5 (front, back, side, two three-quarters) and mirror the other 3. Pilot the side view
   first. Draw the diagonals last, after the main views are settled. Flip a view only where the creature is
   symmetrical. To check the rotation, play every direction in a circle; that shows errors stills hide.
 - **Keep each limb's thickness and length the same** in every frame and view. One pixel changes the read.
-- **Idle** 4 frames ~180 ms: the chest sinks 1 px, the head lags a frame, the tail sways. Hold the
-  extremes longer. Even timing looks robotic.
-- **Run** 6 frames ~80–100 ms: one stride drops 1 px, holds, then rises on the pass. The head follows a
-  frame late. A quadruped trots in **diagonal pairs** (near fore + far hind), half a cycle apart. At
-  contact the front leg reaches while the back pair pushes. The cycle must be symmetrical or it limps.
-- **Attack** (Slynyrd's sword timing 100/50/50/50/100/50 ms): anticipation (crouch back, head low, held
-  two frames), a fast lunge (no smear on the anticipation or recover frames), follow-through that goes
-  about 1 px further and holds, then recover. The game plays one time per frame, so hold a frame by
-  repeating it.
+- **Idle**: the breath is fast in, held, slow out; the chest leads, the hips and the head ride it a beat late, an ear
+  flicks. Even timing looks robotic.
+- **A planted paw must not slide**: it moves back exactly as fast as the creature moves forward. The hound stalks at 34
+  px/s and gallops at 118 (`WALK_SPEED`, `RUN_SPEED` in `poses.py`, `STALK`, `GALLOP` in `boss.gd`): change both together.
+- **Attack**: wind-up, launch, smear, jaws, snap (the hit), rebound, settle. The hit falls on drawing `frames / 2`.
 - **Hurt** 4 frames ~70 ms: jolt back 2 px (the feet slide too, as knockback), eyes squeezed shut, ears
   pinned, then ease back.
 - Deaths: the game plays the baked knockdown/dissolve (`enemy-deaths`). A drawn death is optional.
@@ -98,66 +105,53 @@ with open jaws painted by hand, a held snap, the recovery). The pack's left view
 right, and the `Run` sheet has its two side rows swapped, so the side facing right is found by its eye.
 Layers in the `.pxo`: `fox base` and `wolf` (draw edits on `wolf`).
 
-## Two-bone legs (gloomhound, 2026-12-22): the way to draw a new creature
-`src/handdrawn/gloomhound.py` is the template for a creature drawn from scratch:
-- **Draw one standing keyframe first** and get it right beside the hero and a CraftPix animal before any motion.
-- **Each leg is two bones** (thigh > shank, arm > foreleg). Each segment is drawn at 3-4 angles (stand, fwd, back,
-  tuck) and records its joints, so segments combine freely, limbs keep their length, the child follows its parent.
-- **A leg's third value plants it**: 0 locks the paw to the ground row, None lets it hang from its joints. `pose()`
-  refuses a planted leg whose two bones come apart by even 1 px: pick another drawing or move the body.
-- **The torso has three drawings**: stand, stretched, gathered, each with its own hips, shoulders and neck.
-- Smoke (mane, tail) is a mass with tongues in 5 tones, drawn separately at rest and streaming, never stripes.
-- No outline where a limb joins the body; use the soft crease `O`. Fill the throat, or it gapes as the head lifts.
-- `Rig.frame` takes an optional angle per part, so Skeletor's handles point along each frame's drawing.
-- **The other views** are in `src/handdrawn/gloomhound_views.py`: down, up, down-side, up-side (the left ones mirrored),
-  a project each (`gloomhound-<view>.pxo`), because the layer order changes per view. Seen end-on a leg is one bone
-  (stand, lift, reach). Mane and tail flicker by mirroring the drawing. `pose()` refuses a leg that leaves the body.
-- **A tail is one tail in every view** (the user's note, 2026-12-22): the same carriage, length and flame, laid on the
-  ground plane (side: back; from behind: down the picture; diagonals: down or up and out), and the side view's drawing
-  name per frame drives them all (`TAIL_BEAT`). Never a limp tail in one view and a raised one in another.
-- **Hind legs from the front** sit in shade behind the forelegs, mirrored left and right, growing out of the body with
-  no outline across the top. Lit or outlined on their own they read as lumps.
-- **The face is one face in every view**: draw the profile against the front view (`faces` side by side): the same skull
-  height, eye row, heavy brow, muzzle depth and nose size. A long thin muzzle without a brow reads as another animal,
-  and a far folded ear must lie on the skull, not stand off the brow (it reads as a horn or a quiff).
-- **The side view is where a quadruped goes wrong** (the first one was judged "really bad", 2026-12-22; redrawn the same
-  day). Build it like the three-quarter view, not like a tube: a short body, high at the withers and falling to the rump,
-  a deep chest and a tucked belly; the head carried above the back on a neck; the mane a ring round the head and neck
-  (never a crest along the spine: it reads as a wing); a clear step from brow to muzzle; chunky paws, the same
-  thickness at every angle. A folded ear grows out of the skull with no outline at its base.
-- **A mane is a ring rooted on the neck in every view, and a diagonal needs its own drawing of it.** The back diagonal first
-  reused the back view's symmetrical fan, which sat on the shoulders like a shell and hid half the head (the user's note,
-  2026-12-22). There: rooted behind the skull, streaming back and down over the shoulders, the head in front of it with
-  a few tufts of the near fur over the back of the skull, so it is not a ball on a cushion. Its flicker is a second
-  drawing, not a mirror. Keep the top of the head at the same row as in the side and back views.
-- **From straight behind** the mane is two drawings: the crest (the front view's, over the crown, behind the head) and
-  locks parting at the nape and sweeping out and down over the back. Straight spikes from one point read as a star, and
-  chevrons as feathers. Leave the dark back showing between the mane and the tail.
-- **The diagonals need their own stride**: a hind leg pushed out behind, a foreleg reaching ahead (`JOINT_X` says where
-  such a leg hangs from). A leg that only gets shorter reads as a stub.
-- **Check motion against real footage** (2026-12-22): Muybridge's *Animal Locomotion* plates 707-710 are galloping dogs
-  (public domain, e.g. Wellcome Collection `B20133856`). The gallop needs a true leap (hind legs trailing almost flat,
-  forelegs reaching, belly tucked: torso `leap`, legs `trail` and `reach`) and a true bunch (back arched, hind paws passing
-  the forelegs: torso `bunch`). On the diagonals the body stretches and bunches too (`spread` in `pose()`), not just the legs.
-- **The whole body howls** (compared with the LPC wolf): the rump sinks, the back slopes, the chest lifts (torso `howl`, `sit` in
-  the other views). A head tipped back on a level body looks stuck on.
-- **A gallop seen end-on** lives in the size and place of the paws: forelegs folded under the chest while the hind ones
-  swing forward outside them, then big paws reaching at us; from behind, the pads of the legs kicked out, then short legs
-  under the body. The head and mane roll 1 px from side to side. Mirror a big turned-out paw for the other side.
-- **Before shipping, check every frame** for: loose pixels; see-through specks of 1-3 px between parts (`Rig.seal` closes
-  them); the head's top row, within 4 px across the views; and a ring of all 8 directions per action, side by side.
-- **The mane and collar follow the head half the way** (`pose()` splits `nod`), and the gallop and lunge carry the head
-  low and forward. Check every view side by side at the same zoom before animating, then every posed frame for gaps.
-- **A boss's projects feed the game through `boss_assets.py`** (`handdrawn_assets.boss_frames`); the hit must fall on
-  the attack's middle frame. Re-bake its dissolve afterwards (`reprocess._deaths`).
-- Status 2026-12-22: all 8 directions in the game (idle 4, run 6, attack 8, howl 7), tests pass, Pixelorama exports
-  every frame alike. Skeletor's handles are unchecked on screen (the extension was not enabled).
+## The pen and one skeleton (gloomhound, redrawn 2026-12-22): the way to draw a new creature
+The first Gloomhound (character grids, a separate set of parts per view) was judged "still not ok": a ball for a head on a
+box of a body, another animal in each view, a mane of quills, stub legs, all one purple, a rigid body in motion. Now:
+- **The pen** (`lib/pen.py`): curves placed point by point, inked as hard pixels at the sprite's own size, so a limb takes
+  any angle and stays clean. Nothing is ever rotated or scaled as an image. Its docstring has the notation. A drawing is a
+  list of `Part`s, back to front; `fill` is the shape, `tone` a cluster of light or shade on it, `soft` an area where it
+  melts into what lies behind (no line where a leg joins the body).
+- **One skeleton, one set of poses** (`hound/skeleton.py`, `poses.py`): a pose drives all five views, so the hound is one
+  animal and an action is planned once. Each view's file holds only its shapes and which bone carries which point.
+- **Stage a pose per view** (`staged(...)`): a pose right from the side can hide the face or read as nothing from the front.
+  Cheat it there (bow the head less, step a hidden paw out), never in the shared pose.
+- **Late motion is automatic**: `pose.before` and `pose.past(n)` give the mane, tail, ears and bell the body's earlier poses.
+- **The fire** (`fire.py`): the mane is one mass of tapering licks on 3D curves with a glowing core, never separate quills.
+- `build` checks that the rig gives back each drawing pixel for pixel, and prints `pen.faults`: loose bits, see-through
+  specks, ink on the canvas edge.
+
+What the views taught:
+- **Colour blocks again**: dark brow, pale muzzle and bib, red collar, gold bell. All one purple reads as mud.
+- **Side**: a neck that carries the head above the back, high withers, a deep chest, a tucked waist, a real knee and hock.
+- **One tail and one face in every view** (the user's notes): the same carriage and flame; the same skull height, heavy brow,
+  eye row, muzzle depth and nose.
+- **Mouths**: a lip line that rises to the cheeks is a grin. The corners go down, the chin tucked between the fangs. Shut
+  eyes need a lit lid above the lash line, or the head goes blank.
+- **The mane is a ring rooted on the neck**, and a diagonal needs its own drawing of it (the user's note).
+- **From behind** it needs the same silhouette as from the front: the side licks stand up as a crown round the head, low in
+  the middle so the collar shows, and the rear ones fall over the spine from the same glowing heart. Flat side licks read
+  as a coat, a fan of equal spikes as a palm leaf, a seam across the mane as a seashell. Speed lays the crown flat.
+- **The back diagonal**: bring the skull out from behind the collar, at the side view's size. Placed true, only a thin muzzle
+  shows and it is another, smaller animal.
+- **Before calling it done, put the five standing views in one row** and compare head size, silhouette and mane.
+- **Motion against real footage**: Muybridge's *Animal Locomotion* plates 707-710 are galloping dogs (public domain, e.g.
+  Wellcome Collection `B20133856`). A true leap, then a true bunch with the hind paws passing the forelegs.
+- **The whole body howls**: the rump sinks, the back slopes, the chest lifts. A head tipped back on a level body looks stuck on.
+
+## In the game
+- `boss_assets.py` packs a boss's projects into its sheet (`handdrawn_assets.boss_frames`). Re-bake its dissolve afterwards
+  (`reprocess._deaths`).
+- A sheet with both `walk` and `run` stalks up close and gallops from afar. `<strike>_windup` plays over the telegraph.
+- A boss on four legs (`FOUR_LEGS`) gets `shadowL`, half its body's length. From it come its long shadow, how far ahead it
+  strikes seen from the side (its jaws land there, so the marker must too), and where a blow meets it (`Boss.nearest`).
+  **A bigger drawing needs all of these checked**, or the hero slashes at its nose and hits nothing.
+- Watch it in the game, not only on a sheet: that is where it slid, stopped on top of the hero and hid him.
 
 ## Pipeline per creature
-1. Design the side view as parts (head, torso, tail, near and far legs). Leave the edges of a joint open
-   where another part covers it.
-2. Draw each limb's poses (plant, reach, push, lift), each head expression and each tail pose.
-3. Write the timeline (`pose(...)` per frame), then build the `.pxo`, the previews and the GIF.
+1. Draw one standing pose in all five views, beside the hero and a CraftPix animal, until it is one animal.
+2. Plan every action as shapes and paths (`--plan`), then write its poses.
+3. Look at every drawing of every view at 3× and the doubtful ones at 6×, then build the `.pxo`, previews and GIF.
 4. **Show the user and get their verdict before drawing more** (pilot rule).
 5. From then on, edit in Pixelorama. Rebuild the previews (and later the sheets) from the `.pxo`.
 
@@ -167,3 +161,6 @@ Layers in the `.pxo`: `fox base` and `wolf` (draw edits on `wolf`).
   Judged "got improvement but still bad".
 - 2026-12-21: v3 reworked from the CraftPix fox (above), with idle, run, attack, hurt and death in the down,
   up and side views, now in the game (cell 44, anchor 22,34, deaths re-baked). Waiting for the user's verdict.
+- 2026-12-22: the Gloomhound redrawn with the pen: 44 drawings a view, 220 in all (idle 8, walk 8, run 6, attack_windup 4,
+  attack 6, howl_windup 4, howl 8), in the game (cell 128). Pixelorama exports every frame alike. Skeletor's handles are
+  unchecked on screen (the extension was not enabled). Waiting for the user's verdict.

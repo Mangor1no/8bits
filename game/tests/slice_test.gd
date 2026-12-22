@@ -335,6 +335,21 @@ func _ready() -> void:
 	await wait_for("arena.gd", 900)
 	var gh: Boss = get_tree().get_first_node_in_group("boss")
 	check(gh.title == "Gloomhound Alpha" and level().hud.boss == gh, "the boss bar names the Gloomhound Alpha")
+	# a long beast strikes as far ahead as its jaws are drawn, and is met all along its body
+	hero = get_tree().get_first_node_in_group("hero")
+	var missed := []
+	for turn in 96:
+		hero.position = gh.position + Vector2.from_angle(turn * PI / 16.0) * gh.reach * [0.1, 0.5, 1.0][turn / 32]
+		gh._windup(hero)
+		if ((hero.position - gh.marker.position) / Vector2(gh.marker.radius, gh.marker.radius * 0.62)).length() > 1.0:
+			missed.append("%s %d" % [gh.attack, turn])
+	check(missed.is_empty(), "its strikes cover whoever stands still, from every side %s" % [missed])
+	gh.dir = 0
+	var whole := gh.hp
+	hero.position = gh.position + Vector2(56, 0)
+	hero.dir = 4
+	hero._land(hero.moves["combo"][0])
+	check(gh.hp < whole, "a sword at the hound's nose hits it (%d -> %d)" % [whole, gh.hp])
 	gh.take_hit(9999, gh.position + Vector2(0, 20), {"hitstop_ms": 0}, 0)
 	await frames(10)
 	check(gh.anim == "dissolve", "the boss dissolves")

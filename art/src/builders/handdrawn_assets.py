@@ -24,7 +24,7 @@ from lib import rig
 Z = 4
 GROUND = (96, 118, 84, 255)
 INK = (243, 237, 224, 255)
-ORDER = ['idle', 'run', 'walk', 'attack', 'howl', 'hurt', 'death']
+ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl', 'hurt', 'death']
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
 VIEWS = ['down', 'down-side', 'side', 'up-side', 'up']
 VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down': ('down', False),
@@ -98,7 +98,7 @@ def preview(name, acts):
         for i, (f, _) in enumerate(acts[a][v]):
             sheet.paste(_on(f).resize((w * Z, h * Z), Image.NEAREST), (label + i * (w + pad) * Z, y))
     sheet.save(out('previews', 'handdrawn', f'{name}.png'))
-    # the GIF: each action in turn, the four main directions side by side
+    # the GIF: each action in turn, in every direction, at the biggest whole zoom that still fits a screen
     hero = Image.open(os.path.join(ROOT, 'sprites', 'hero', 'full', 'male-keeper.png')).convert('RGBA')
     hero = hero.crop((0, 0, 64, 56))
     hero = hero.crop(hero.getbbox())
@@ -109,24 +109,34 @@ def preview(name, acts):
     per, top = min(4, len(dirs)), min(f.getbbox()[1] for by in acts.values() for fs in by.values() for f, _ in fs) - 4
     top, line = max(0, top), min(h, ground + 6)                    # rows of four directions, the empty sky cut off
     rh = line - top
-    W, H = hero.width + per * (w + 2) + 8, rh * -(-len(dirs) // per) + 10
+    wide = {}                                                      # each direction no wider than what is drawn in it
+    for d8 in dirs:
+        v, flip = VIEW_OF[d8]
+        boxes = [f.getbbox() for by in acts.values() for f, _ in by.get(v, []) if f.getbbox()]
+        a, b = min(q[0] for q in boxes), max(q[2] for q in boxes)
+        wide[d8] = (w - b, w - a) if flip else (a, b)
+    col_w = [max(wide[d][1] - wide[d][0] for d in dirs[k::per]) for k in range(per)]
+    W, H = hero.width + sum(c + 4 for c in col_w) + 8, rh * -(-len(dirs) // per) + 10
+    zoom = max(2, min(Z, 1500 // W))
     gif, times = [], []
-    for a in order:
-        n = max(len(fs) for fs in acts[a].values())
-        for loop in range(2 if a != 'death' else 1):
-            for i in range(n):
+    for act in order:
+        if act.endswith('_windup'):
+            continue                                              # played with its strike, as the game does
+        for a in [a for a in (f'{act}_windup', act) if a in acts] * (1 if act == 'death' else 4 if act in ('walk', 'run') else 2):
+            for i in range(max(len(fs) for fs in acts[a].values())):
                 c = Image.new('RGBA', (W, H), GROUND)
                 c.alpha_composite(hero, (2, max(0, ground - top - hero.height)))
                 for k, d8 in enumerate(dirs):
-                    x = hero.width + 6 + (k % per) * (w + 2)
+                    a0, a1 = wide[d8]
+                    x = hero.width + 6 + sum(c + 4 for c in col_w[:k % per]) + (col_w[k % per] - a1 + a0) // 2
                     v, flip = view_of(d8, acts[a])
                     fs = acts[a].get(v)
                     if fs:
                         f = fs[min(i, len(fs) - 1)][0]
                         f = f.transpose(Image.FLIP_LEFT_RIGHT) if flip else f
-                        c.alpha_composite(f.crop((0, top, w, line)), (x, (k // per) * rh))
-                ImageDraw.Draw(c).text((2, H - 10), a, fill=INK, font=font(8))
-                gif.append(c.resize((W * Z, H * Z), Image.NEAREST).convert('P', palette=Image.ADAPTIVE))
+                        c.alpha_composite(f.crop((a0, top, a1, line)), (x, (k // per) * rh))
+                ImageDraw.Draw(c).text((2, H - 10), a.replace('_', ' '), fill=INK, font=font(8))
+                gif.append(c.resize((W * zoom, H * zoom), Image.NEAREST).convert('P', palette=Image.ADAPTIVE))
                 times.append(next(iter(acts[a].values()))[0][1])
     gif[0].save(out('previews', 'handdrawn', f'{name}.gif'), save_all=True, append_images=gif[1:],
                 duration=times, loop=0, disposal=2)
