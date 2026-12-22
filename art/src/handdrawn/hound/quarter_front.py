@@ -261,9 +261,16 @@ def draw(pose):
         return limb(cv, name, d, j0, v.leg(pose, key, r), on, j0[3],
                     None if r > 0 else FAR, soft if r > 0 else None)
 
-    def burn(x, a):                                                     # the first lick stays behind the ears; bristling, the
-        return .7 if x > 12 else 1, 1 - .8 * clamp(pose.bristle, 0, 1) if -60 < a < 0 else 1, 0       # far ones would stand
-                                                                        # out over its brow like horns
+    raised = clamp(pose.bristle, 0, 1)
+
+    def burn(x, a):
+        """Seen from the front the back is short, and rises behind the head. So the calm fire on it is lower than the ears, and
+        two of the crest's five licks are its flames, the others only their roots: five in so short a row are crumbs.
+        Bristling, the far licks stay in, or they would stand out over its brow like horns."""
+        calm = (1 - raised) * (1 - pose.wind) if a <= 0 else 0
+        low = .5 if a else .72 if -1 < x < 5 else .85 if x < -6 else .35
+        return 1 - (1 - low) * calm, 1 - .8 * raised if -60 < a < 0 else 1, -.12 * calm if not a else 0
+
     mane = sorted(licks(pose, burn), key=lambda l: l[0][0][2] + l[0][0][0] * .3)
     collar = COLLAR if howls else (98, 214, 3.4, -6.6, 1.22)
     bell = (.6, -3) if howls else (4.6, -8)

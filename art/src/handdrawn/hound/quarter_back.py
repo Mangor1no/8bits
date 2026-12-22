@@ -214,7 +214,10 @@ def draw(pose):
         if a > 30:
             return .7 if a > 80 else .8, .1, 0
         reared = clamp((pose.chest[2] + pose.neck) / 60, 0, 1) if x < 0 else 0         # (the last lick would hang off his back)
-        return .85 if x > 9 else 1.1, 1, (.12 + .016 * x) * (1 - pose.wind) + max(0, -.8 * pose.bristle) + .45 * reared
+        last = clamp((-3 - x) / 8, 0, 1)                                # and calm, over the shoulder like a boxing glove
+        calm = last * (1 - clamp(pose.bristle, 0, 1)) * (1 - pose.wind)
+        up = (.12 + .016 * x + .36 * last) * (1 - pose.wind) + max(0, -.8 * pose.bristle) + .45 * reared
+        return .85 if x > 9 else 1.1 - .4 * calm, 1, up
     top = sorted(licks(pose, trim), key=lambda l: l[0][0][2] - l[0][0][0] * .3)
     parts = [leg('lf', -6.5, FAR), head(cv, b, pose), streak_part(cv, v, pose, 7.8, 5.3),
              body(cv, b), leg('lh', -6.5, SHADE), leg('rf', 6.5), leg('rh', 6.5),

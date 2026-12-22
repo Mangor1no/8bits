@@ -219,10 +219,11 @@ def draw(pose):
         if abs(a) < 20:
             return (.42 if x > 9 else .6) * (.75 if howls else 1 + .9 * rage), 1, .55 * (1 - .8 * pose.wind) + .4 * rage
         if x < 9 or abs(a) > 100:                                       # (thrown up, its low licks would be second tails)
-            calm = 1 if raised > .3 or pose.flare > 1.2 else CALM.get(abs(a), 1) * (.75 if howls else 1)
+            calm = 1 if raised > .3 or pose.flare > 1.2 and not pose.wind else CALM.get(abs(a), 1) * (.75 if howls else 1)
             return calm * UNEVEN.get(a, 1) * (.35 if pose.struck else 1), 1 - .3 * raised, .6 * raised
         low = (1.3 if pose.lies else max(1, .95 / pose.flare)) * (UNEVEN[a] if raised else (1 + UNEVEN[a]) / 2)
-        return (.8 if abs(a) < 50 else .8 + .5 * raised) * low * (1 + .2 * raised), 1 - .5 * raised, .87 * (1 - .75 * pose.wind)
+        low *= 1 - .2 * pose.wind                                       # (upright beside the collar they were a pair of bars)
+        return (.8 if abs(a) < 50 else .8 + .5 * raised) * low * (1 + .2 * raised), 1 - .5 * raised + .4 * pose.wind, .87 * (1 - pose.wind)
 
     def fall(x, a):                     # behind the shoulders it falls over the spine, towards us, to a ragged point
         return (.62, .3, -1.1) if howls else (.98 if not a else .5 if a > 0 else .68, .8, -1.1 * (1 - pose.wind))

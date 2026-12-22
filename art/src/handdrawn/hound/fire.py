@@ -17,13 +17,14 @@ def _pairs(rows):
 # the mane's licks, placed by hand: how far along the neck and the back; the place round it, in degrees from the crest, + to
 # the right; the way it sets off in the running plane, 90 up, 180 straight back; how far it turns on its way, + further back,
 # - up; how far it splays out sideways; its length; its width.
-# They all lie back along the crest and lick up at their tips, short behind the ears, longest over the withers. Fanned out
-# from the neck alone they were a wing, and taller than its ears they made a hedgehog of it.
+# They run back along the spine and flick up at their tips. Behind the ears lies only a thin one: the nape dips there, and the
+# ears stand clear. Fanned out from the neck, over the ears, they were a wing.
 MANE = _pairs([
-    # the crest, from behind the ears over the withers to the back
-    (14, 0, 158, -46, 0, 15, 11), (8, 0, 166, -46, 0, 25, 14), (1, 0, 172, -46, 0, 26, 14), (-7, 0, 178, -46, 0, 18, 11),
+    # the crest, from behind the ears over the withers to the middle of the back
+    (13, 0, 184, -16, 0, 11, 7), (8, 0, 160, -52, 0, 14, 7), (2, 0, 164, -56, 0, 17, 8), (-4, 0, 172, -58, 0, 19, 9),
+    (-10, 0, 182, -58, 0, 21, 10),
     # down the sides, each following the one above
-    (10, 46, 170, -40, 20, 17, 12), (2, 52, 178, -40, 20, 23, 13), (8, 84, 186, -40, 26, 15, 11), (0, 88, 190, -40, 24, 15, 10),
+    (8, 46, 178, -36, 20, 16, 11), (1, 52, 180, -40, 20, 22, 13), (8, 84, 186, -40, 26, 14, 11), (0, 88, 190, -40, 24, 15, 10),
 ])
 HOT = 0, 52                                         # which of them burn white-hot at the root (their places)
 # seen end-on, that would be a pointed hat, or nothing but dots: those two views lay it out for themselves. Facing us it is a
@@ -60,30 +61,41 @@ def licks(pose, trim=None, mane=MANE):
     trim(x, a) -> (length, splay) factors, and how far the lick is raised upright (0-1): a view may shorten the licks that
     would hide the head, or stand up the ones that would only point at us."""
     out, w = [], pose.wind
+    spine = mane is MANE
+    torn = clamp((w - .6) / .25, 0, 1)
+    rage = .3 * max(0, pose.bristle) if spine else 0                # calm it is low, so that it can burst
+    drawn_in = max(clamp((1 - pose.flare) / .35, 0, 1), clamp(pose.chest[2] / 30, 0, 1)) if spine else 0
     for x, a, pitch, turn, splay, length, width, own in mane:
+        if x < -3:                                                  # burning low, or as he rears, its last lick would lie
+            x += (-3 - x) * drawn_in                                # on the back by itself
         kl, ks, up = trim(x, a) if trim else (1.0, 1.0, 0.0)
         k = clamp((x - 2) / 10, 0.0, 1.0)
         lean = pose.chest[2] + pose.neck * k                        # it turns with the neck it grows from, but fire rises:
-        lean *= 0.7 if lean < 0 or mane is not MANE else 0.3        # behind a head thrown back it does not point at the ground
+        lean *= 0.7 if lean < 0 or not spine else 0.3               # behind a head thrown back it does not point at the ground
         way = pitch + lean + pose.bristle * (90 - pitch) * 0.5
+        if spine and pose.bristle > 0:                              # and a howl's burst fans out, or it is a wing
+            way -= 2.2 * (x + 3) * pose.bristle * clamp(lean / 12, 0, 1)
         way += (178 - way) * w * (0.75 if way < 178 else 0.5)
         way += (90 - way) * up
         out_by = splay * ks * (1 - 0.45 * w) * (1 if a >= 0 else -1)
-        beat = TAU * (pose.flow + own)
-        bend = turn * (1 - 0.8 * w) * (1 - (0.75 * min(1, abs(pose.bristle)) if mane is MANE else 0))     # speed, rage and a
-        # breath drawn in straighten it
-        long = length * kl * pose.flare * (1 + 0.09 * math.sin(beat + 1.3)) * (1 + 0.12 * w)
+        beat = TAU * (pose.flow + own + (0 if spine else pose.end_on))
+        # speed, rage and a breath drawn in straighten it
+        bend = turn * (1 - 0.8 * w) * (1 - (0.75 * min(1, abs(pose.bristle)) if spine else 0))
+        long = length * kl * pose.flare * (1 + rage) * (1 + 0.09 * math.sin(beat + 1.3)) * (1 + 0.12 * w)
+        if spine and not a:                                         # at full speed the wind tears the crest into tongues, the
+            long *= 1 + .06 * torn * (x + 3)                        # front ones on top: all of them to one point, it is a leaf
+            way -= 1.4 * torn * (x + 3)
         p = on_neck(pose, *ring(x, a, 0.8))
-        pts, n = [p], 8
+        pts, n, swing = [p], 8, 1 - .5 * w if spine else 1          # wind holds it down, or one tip stands up like an ear
         for q in range(1, n + 1):
             u = q / n
-            wave = math.sin(beat - 3.4 * u) * (5 + 17 * u)          # the wave runs out along the lick
+            wave = swing * math.sin(beat - 3.4 * u) * (5 + 17 * u)  # the wave runs out along the lick
             t = math.radians(way + bend * u + wave)
             e = math.radians(out_by + wave * 0.4)
             p = (p[0] + math.cos(t) * math.cos(e) * long / n, p[1] + math.sin(t) * math.cos(e) * long / n,
                  p[2] + math.sin(e) * long / n)
             pts.append(p)
-        slim = 0.4 if pose.flare > 1 or mane is not MANE else 0.8   # a longer lick is wider, and a small flame thin, or it is
+        slim = 0.4 if pose.flare > 1 or not spine else 0.8          # a longer lick is wider, and a small flame thin, or it is
         out.append((_late(pose, pts, 'neck', 1.5, 0.75), width * (1 - slim + slim * pose.flare), a))        # a lump
     return out
 
@@ -99,7 +111,7 @@ def blown(pose, lick, lean=1.0, curl=.5):
     tip, and all of them lean the same way, to the hound's right. The wind of its speed straightens them."""
     pts, width, a = lick
     root, n, out = pts[0], len(pts) - 1, []
-    lean *= (3 + 2.5 * math.sin(TAU * pose.flow)) * (1 - 0.6 * pose.wind)
+    lean *= (3 + 2.5 * math.sin(TAU * (pose.flow + pose.end_on))) * (1 - 0.6 * pose.wind)
     for k, p in enumerate(pts):
         x, z, r = (q - o for q, o in zip(p, root))
         bow = curl * (1 - pose.wind) * (1 - k / n)

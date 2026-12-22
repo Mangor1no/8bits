@@ -137,10 +137,12 @@ def staged(pose, bow=90, ears=66, tail=90, wag=0, howl=0, curl=180, steep=180, g
 
 # ---- the fire
 def glow(pose, view, x0=0, x1=16, half=180):
-    """The mane's glowing heart: the neck itself from x0 to x1 (half: how far round from the crest it shows)."""
-    def core(step, k):
+    """The mane's glowing heart: the neck itself from x0 to x1 (half: how far round from the crest it shows), drawn out to a
+    point at the back, or it is a box of light. whole: all of it, where the licks are hot."""
+    def core(step, k, whole=False):
         first = x0 + step * 4 if x0 + step * 4 < x1 else x1 - 1
-        return hull([view.at(*on_neck(pose, *ring(x, a, k))) for x in (first, x1) for a in range(-half, half + 1, 20)])
+        return hull([view.at(*on_neck(pose, *ring(first + (x1 - first) * u, a, k * (1 if whole else thick))))
+                     for u, thick in ((0, .15), (.3, .7), (.6, 1), (1, 1)) for a in range(-half, half + 1, 20)])
     return core
 
 
@@ -160,8 +162,8 @@ def mane_part(cv, name, view, licks, core=None, bright=(), soft=None):
     places of the few licks with a white-hot heart (or a rule that picks them, for a view that lays its heat out for itself).
     The heat comes from the glow: a lick that grows out of the cooler fire around it stays as cool, or its own heart is a
     loose bright blot. soft: a shape where they grow out of the licks under them, no line."""
-    p, licks = Part(cv, name, edge='O', soft=cv.mask(soft) if soft else None), uneven(view, licks)
-    heat = [cv.mask(core(k, 1.05)) for k in (1, 2)] if core and not callable(bright) else None
+    p, licks = Part(cv, name, edge='O', soft=cv.mask(soft) if soft else None, gap='v'), uneven(view, licks)
+    heat = [cv.mask(core(k, 1.05, True)) for k in (1, 2)] if core and not callable(bright) else None
 
     def hot(pts, k):
         X, Y = cv.xy(*view.at(*pts[0]))
@@ -240,6 +242,7 @@ def burning(parts, pose, scrap=3):
     for p in parts if low else ():
         if p.edge == 'O':
             p.remap(GOING_OUT[low - 1])
+            p.gap = GOING_OUT[low - 1].get(p.gap, p.gap)
     return parts
 
 
@@ -253,7 +256,7 @@ def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0, da=0.0,
     for a view whose body would hide it. coat: the part that its root is painted on, if the mane must lie over that."""
     line = [(a + da, u + du) for a, u in (view.at(*p) for p in tail_line(pose, sweep, hang))]
     n = len(line)
-    p = Part(cv, 'tail', edge='O')
+    p = Part(cv, 'tail', edge='O', gap='v')
     for x, z in line[:4:3] if coat else line[:1] if soft else ():
         spot = cv.mask([(x + soft * math.cos(TAU * k / 12), z + soft * math.sin(TAU * k / 12)) for k in range(12)])
         p.soft = ImageChops.lighter(p.soft, spot) if p.soft else spot

@@ -17,7 +17,7 @@ WIDE = {'fore': 6.5, 'hind': 6.0}                   # the legs' distance from th
 
 PARAMS = dict(hips=(0, 0, 0), chest=(0, 0, 0), neck=0, head=0, jaw=0, ears=0, rf=(11.5, 0, 0), lf=(11.5, 0, 0),
               rh=(-18, 0, 0), lh=(-18, 0, 0), scap=(0, 0), wind=0.0, flare=1.0, dim=0.0, bristle=0.0, tail=(0, 0), wag=38.0,
-              sway=(0, 0), stretch=1.0, headlong=1.0, flow=0.0)
+              sway=(0, 0), stretch=1.0, headlong=1.0, flow=0.0, end_on=0.0)
 
 
 def rot(p, o, deg):
@@ -86,10 +86,11 @@ class Pose:
     rf, lf, rh, lh: (toe x, toe height, how far the heel is lifted; negative: let down). scap: how far each shoulder slides
     forward. stretch: the body drawn long and thin (over 1) or short and thick; headlong the same for the head. sway: how far
     the chest and the hips swing to the hound's right.
-    The fire: flow, its place in its loop (0-1); wind, how far it streams back (0-1); flare, how long it burns; dim, how far
-    it has gone out (0-1); bristle, how it stands up (below 0: lies flat). tail: (lift, curl) in degrees; wag: how far to the side.
-    eye: 'rest', 'shut', or 'asleep': shut, and the snarl gone from its lips. streak: how many drawings back the light of its eyes trails; speed: how far a drawing carries it
-    over the ground.
+    The fire: flow, its place in its loop (0-1), and end_on, how much further on it is seen from the front or the back; wind,
+    how far it streams back (0-1); flare, how long it burns; dim, how far it has gone out (0-1); bristle, how it stands up
+    (below 0: lies flat). tail: (lift, curl) in degrees; wag: how far to the side.
+    eye: 'rest', 'shut', or 'asleep': shut, and the snarl gone from its lips. streak: how many drawings back the light of its
+    eyes trails; speed: how far a drawing carries it over the ground.
     before: the poses that led here, the last one first: what hangs from the body follows them, late."""
 
     def __init__(self, eye='rest', before=(), streak=0.0, speed=0.0, **kw):

@@ -235,13 +235,18 @@ def draw(pose):
         return limb(cv, f'{side} {d.kind}', d, j0, v.leg(pose, key, r), on, (j0[3][0], 0), FAR if far else None, flip=r > 0)
 
     def burn(x, a):                                                             # calm, its ears stand out of the fire; in a rage
-        low = .5 if lifted else .8 if pose.head > 16 else 1                     # the fire stands up round them. A raised head,
-        k = UNEVEN[a] * (low if not a else 1) * (.8 + .45 * clamp(pose.bristle, 0, 1))              # and a howl, hide the crest;
+        raised = clamp(pose.bristle, 0, 1)                                      # the fire stands up round them. A raised head,
+        low = .5 if lifted else .8 if pose.head > 16 else 1 - .24 * (1 - raised) * (1 - pose.wind)      # and a howl, hide the
+        k = UNEVEN[a] * (low if not a else 1) * (.8 + .45 * raised)             # crest;
         if lifted:                                                              # spread as wide as that it would be wings
             return k * (1.1 - .003 * abs(a)), 1 - (.8 - .0036 * abs(a)) * lifted, .66 * lifted
+        up = max(0, -1.4 * pose.bristle)
+        down = clamp(-pose.chest[2] / 10, 0, 1) * (1 - raised)                  # leaning down to us, or in full flight, the
+        flat = max(down, clamp((pose.wind - .75) / .25, 0, 1))                  # crest alone would stand on its head like a
+        if not a:                                                               # party hat: it is low, among the others
+            return k * (1 + .1 * pose.wind - .4 * flat), 1, .35 * pose.wind * (1 - down) + up
         # its speed lays the crest out of sight behind the skull, and leaves the two by the ears: a pair of horns
-        k, up = (k * (1 + .1 * pose.wind), .35 * pose.wind) if not a else (k * (1 - .3 * pose.wind * (abs(a) < 60)), 0)
-        return k, 1, up + max(0, -1.4 * pose.bristle)
+        return k * (1 - .3 * pose.wind * (abs(a) < 60) * (1 - down)), 1, up
     mane = [blown(pose, q, 1.2, .5) for q in sorted(licks(pose, burn, FACING), key=lambda l: l[0][0][0])]   # the shoulders' first
     parts = [tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), -6, False, 0, *tail_aside(pose)), leg('rh', 9.4), leg('lh', -9.4), body(cv, b, pose.lies),
              leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), (0, 50, -50)),

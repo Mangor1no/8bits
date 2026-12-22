@@ -84,7 +84,7 @@ RUN = _sway([
 
 
 def run(i):
-    return dict(flow=i / 6, wag=18, speed=RUN_SPEED / FPS, streak=(.5, .6, .8, 1, .8, .6)[i], **RUN[i])
+    return dict(flow=i / 6 + .5, end_on=1 / 6, wag=18, speed=RUN_SPEED / FPS, streak=(.5, .6, .8, 1, .8, .6)[i], **RUN[i])
 
 
 # the bite's wind-up fills the warning (650 ms): it sinks, coils and creeps back, teeth bared, its fire standing up
@@ -174,7 +174,7 @@ FALL = [
     dict(hips=(-5, -4, 17), chest=(-7, 12, 31), neck=12, head=52, jaw=28, ears=26, rf=(15, 19, 80), lf=(21, 16, 70), rh=(-19, 0, 0),
          lh=(-9, 0, 0), flare=1.1, tail=(10, 4)),
     dict(hips=(2, 2, -14), chest=(6, -5, -30), neck=30, head=12, jaw=26, ears=-12, rf=(18, 0, 88), lf=(26, 0, 80), rh=(-20, 0, 30),
-         lh=(-10, 0, 22), stretch=1.1, headlong=1.06, flare=.8, tail=(34, 14)),
+         lh=(-10, 0, 22), stretch=1.1, headlong=1.06, bristle=.3, tail=(34, 14)),
     dict(hips=(4, -.6, -9), chest=(7, -13.4, -10), neck=-52, head=-8, jaw=2, ears=-10, rf=(36, 0, -50), lf=(42, 0, -50), rh=(-19, 0, 20),
          lh=(-9, 0, 12), stretch=1.06, headlong=1.05, flare=.85, dim=.4, tail=(58, 0)),
     dict(hips=(2, -14.6, 0), chest=(6, -9.6, 4), neck=-30, head=8, jaw=5, ears=26, rf=(36, 0, -50), lf=(42, 0, -50), rh=(-7, 0, -52),

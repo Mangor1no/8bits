@@ -137,17 +137,33 @@ What the views taught:
   hid through several reviews that the mane fanned out from the neck, taller than the ears: a wing from the side, a hedgehog from the diagonal, a
   feather headdress from the front. What reads as a hound: the ears are the highest point at rest, the nape dips behind them,
   the fire lies along the spine and the shoulder's coat shows below it.
+- **Measure it, too.** The first new mane was written down as "ears highest" by eye, and from the side and the front quarter the
+  fire stood 3 to 16 px over them. Count, per drawing, how far the highest flame stands over the highest ear. Now, standing, it is
+  within 5 px of them in the side, front and three-quarter views and 8 to 20 px below them in the two back views. In the walk the
+  head hangs low, so the withers' fire is up to 11 px higher, as a stalking wolf's back is; as the forepaws land in the gallop, 16.
 - **The mane** (`fire.MANE`; the user noted that the neck fur sat wrong) grows from behind the ears over the withers to the middle
-  of the back. Its licks set off backwards and only turn up at their tips. The front and the back lay out rows of their own
+  of the back. Its licks set off backwards and only turn up at their tips. The one behind the ears is thin and flat: that is the dip.
+  Thinner licks with a gap between them step down the back like flames; wide ones close up are a cushion. The front and the back lay out rows of their own
   (`FACING`: a ruff round the face that leaves the ears clear; `BEHIND`: a cape that falls over the spine).
 - **Calm fire is small, so that a rage is big.** At rest it lies low; the wind-up and the howl make it burst. Before the howl it is
   sucked in and dims (`flare`, `dim`, `bristle` below 0), or the burst has nothing to burst from.
+- **Few flames where the back is short.** Seen from the front quarter five licks stand within 14 px. All five shortened alike were a row of
+  crumbs: two are flames, the others only their roots (`quarter_front.burn`). To keep fire low, turn it back along the spine
+  before you shorten it.
 - **Its heat comes from one glowing heart** at the neck (`glow`), with two or three white-hot licks (`HOT`). A bright core in every
-  lick is a scatter of blots. A small lick is thin, a long one wide.
+  lick is a scatter of blots. A small lick is thin, a long one wide. The heart tapers to a point at the back, or it is a box of light.
 - **What makes fire read as a limb**: one lick alone at the waist (an arm: `CALM` keeps the sides close), two beside the ears with
-  the crest out of sight behind the skull (horns), a short blunt one that hangs (a mitten: turn it up or drop it), one that
+  the crest out of sight behind the skull (horns), the crest alone between the ears as he leans down or flies at us (a party
+  hat), a short blunt one that hangs (a mitten: turn it up or drop it), one that
   lags far behind the body without the wind of its speed in it (a wing: `_late` caps the lag). Look for these in every drawing.
-- **Specks**: `clean` drops islands of up to 8 px of coat in the fire and of fire in the coat. They read as dirt.
+- **Specks**: `clean` drops islands of up to 8 px of coat in the fire and of fire in the coat. They read as dirt. A gap that the
+  drawing closes in on is filled with the coat's shade, right between legs but a hole in the fire: a part's `gap` tone fills it there.
+- **A falling body leaves its fire behind it**, above and back. It never shrinks on the way down and grows again as he lands.
+- **At full speed fire is torn into tongues** that end at different places (`torn` in `fire.licks`), the front ones on top. All of them
+  streaming to one point were a leaf stuck to his neck. The wind also holds the flicker down (`swing`), or one tip stands up like an ear.
+- **The flicker's phase is free, so choose it**: draw a loop with each of its phases, a row each, and take the row without a horn, a
+  wing or a cushion in any view. The gallop's fire runs half a beat on from its legs, end-on a sixth more (`end_on`).
+  (Poses are shared objects: a test that adds to one of their values adds it again for every drawing. Set the value.)
 - **Fire seen end-on** (front and back) mirrors itself: straight equal spikes read as a star, a flower or a feather headdress.
   `blown` bends each lick out and then up and leans them all one way, away from the tail; `UNEVEN` makes the pairs differ;
   the white-hot flecks sit off the middle (mirrored, they are whiskers).
@@ -253,5 +269,5 @@ What the views taught:
 - 2026-12-22: the Gloomhound redrawn with the pen: 54 drawings a view, 270 in all (idle 6, walk 12, run 6, attack_windup 4,
   attack 6, howl_windup 4, howl 8, death 8), in the game (cell 128), with its cleansing. Pixelorama exports every frame alike. Skeletor's handles are
   unchecked on screen (the extension was not enabled).
-- 2026-12-23: every drawing reviewed again, then its mane designed anew in all five views after the test in solid black. Waiting for
-  the user's verdict.
+- 2026-12-23: every drawing reviewed again, then its mane designed anew in all five views after the test in solid black, and once
+  more, lower and thinner, when measuring showed that the ears did not lead yet. Waiting for the user's verdict.

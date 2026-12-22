@@ -231,10 +231,11 @@ class Canvas:
 class Part:
     """One layer of the drawing: a mask and its ink (one palette character per pixel). edge: the tone of its line against
     the ground (None: no line, for a smear). soft: a mask where it melts into what is under it: no line there. crease:
-    whether it has a line at all where it lies on another part."""
+    whether it has a line at all where it lies on another part. gap: the tone of a speck of ground that it closes in (else
+    the shade of compose())."""
 
-    def __init__(self, cv, name, edge='o', soft=None, crease=True):
-        self.cv, self.name, self.edge, self.soft, self.crease = cv, name, edge, soft, crease
+    def __init__(self, cv, name, edge='o', soft=None, crease=True, gap=None):
+        self.cv, self.name, self.edge, self.soft, self.crease, self.gap = cv, name, edge, soft, crease, gap
         self.mask = Image.new('L', (cv.w, cv.h))
         self.ink = Image.new('L', (cv.w, cv.h))
 
@@ -387,7 +388,7 @@ def faults(im):
 def compose(parts, darker, seal=12, shade='1'):
     """The parts, back to front -> [(name, ink, mask)], each with its own share of the lines. darker: {tone: the tone a
     step darker}, for the lines where parts meet. Specks of up to `seal` pixels left see-through between parts are closed,
-    in the line's tone or, from three pixels up, in the `shade`."""
+    in the line's tone or, from three pixels up, in the `shade`, or in the `gap` tone of the parts most of it lies between."""
     cv = parts[0].cv
     under = Image.new('L', (cv.w, cv.h))            # the ink so far
     filled = Image.new('L', (cv.w, cv.h))
@@ -416,10 +417,13 @@ def compose(parts, darker, seal=12, shade='1'):
         solid = ImageChops.lighter(solid, mk)
     for patch in pinholes(solid, seal):
         rim = {(x + i, y + j) for x, y in patch for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(patch)
+        beside = [next((p for p, _, mk in reversed(layers) if p.edge and mk.getpixel(q)), None) for q in rim]
+        own = [p.gap for p in beside if p and p.gap]
+        own = own[0] if 2 * len(own) >= len(beside) else None
         for p, ink, mk in reversed(layers):         # on the topmost part beside it
-            if p.edge and any(mk.getpixel(q) for q in rim):
+            if p.edge and (p.gap or not own) and any(mk.getpixel(q) for q in rim):
                 for q in patch:
-                    ink.putpixel(q, ord(p.edge if len(patch) < 3 else shade))
+                    ink.putpixel(q, ord(p.edge if len(patch) < 3 else own or shade))
                     mk.putpixel(q, 255)
                 break
     return [(p.name, ink, mk) for p, ink, mk in layers]
