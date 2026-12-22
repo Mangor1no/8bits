@@ -376,8 +376,12 @@ func _ready() -> void:
 	check(gh.freed != null and gh.freed.entry["name"] == "Biscuit" and gh.freed.facing == "right" and not gh.sprite.visible,
 		"and leaves Biscuit, turned to Lio")
 	check(level().cleared and level().hud.title == "Cleansed!", "the lair is cleansed")
-	await frames(60)
-	check(is_instance_valid(gh) and gh.freed.frame < 4 * gh.freed.hframes, "Biscuit has shaken himself off and stands there")
+	var seen_of_him := {}
+	for i in 90:
+		await frames(1)
+		seen_of_him[gh.freed.frame] = true
+	var first: int = (int(gh.freed.entry["anims"]["wag"][0]) + gh.freed.entry["dirs"].find("right")) * gh.freed.hframes
+	check(range(first, first + 4).all(func(f): return f in seen_of_him) and gh.freed.frame >= first, "Biscuit shakes himself off, then wags")
 	check(await wait_for("overworld.gd", 900) and level().area_id == "frostpeak", "a won lair sends him back to the Frozen Pass")
 
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells

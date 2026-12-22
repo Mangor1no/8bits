@@ -357,7 +357,7 @@ func _free_it(hero: Hero) -> void:
 
 class Freed extends Sprite2D:
 	## A person or creature the smoke had hold of (npc/cast.json): all light at first, then it shakes itself off, and
-	## stands there.
+	## stands there, glad to see him.
 	const LIT_MS := 83
 	const LIGHT := Vector3(255, 234, 148) / 255.0
 
@@ -384,7 +384,7 @@ class Freed extends Sprite2D:
 		var f := maxi(0, t) / int(a[2])
 		if f >= int(a[1]):
 			t -= int(a[1]) * int(a[2])
-			a = entry["anims"]["idle"]
+			a = entry["anims"].get("wag", entry["anims"]["idle"])
 			f = t / int(a[2]) % int(a[1])
 		frame = (int(a[0]) + entry["dirs"].find(facing)) * hframes + f
 

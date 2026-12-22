@@ -36,7 +36,7 @@ func _ready() -> void:
 		var boss := Boss.new()
 		boss.id = area_id
 		boss.position = Vector2(120, 130)
-		boss.died.connect(_on_boss_died)
+		boss.died.connect(func() -> void: _on_boss_died(2.2 if boss.freed else 1.4))       # time to see who it was
 		world.add_child(boss)
 		add_camera(Rect2(0, 0, W, H), boss.title)
 		hud.boss = boss
@@ -53,12 +53,12 @@ func _ready() -> void:
 		alive += 1
 
 
-func _on_boss_died() -> void:
+func _on_boss_died(stays: float) -> void:
 	if cleared:
 		return
 	cleared = true
 	hud.show_title("Cleansed!")
-	await get_tree().create_timer(1.4).timeout
+	await get_tree().create_timer(stays).timeout
 	Game.go("overworld", "post", Game.return_area)
 
 

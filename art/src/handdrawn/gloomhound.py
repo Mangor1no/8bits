@@ -1,7 +1,7 @@
 """The Gloomhound Alpha (Chapter 1's boss) as Pixelorama projects, one per view, rigged for Skeletor.
 
 The design, from docs/characters/villains-and-bosses.md: a hunched wolf of smoke with high shoulders, a mane of violet
-flame, ember eyes, a red collar and a gold bell. Under the shadow is Biscuit, the Hendersons' old sheepdog.
+flame, ember eyes, a frayed red collar and a gold bell. Under the shadow is Biscuit, the Hendersons' old sheepdog.
 
 How it is drawn (handdrawn/hound/): the shapes of each view are placed by hand, point by point, and inked at the sprite's
 own size (lib/pen.py); one skeleton poses them (skeleton.py, poses.py), so every action is planned once, as shapes and
@@ -34,22 +34,23 @@ from lib.rig import Bone, Rig, bone_angle
 
 VIEW = {'down': front.VIEW, 'down-side': quarter_front.VIEW, 'side': side.VIEW, 'up-side': quarter_back.VIEW, 'up': back.VIEW}
 # each view's layers, back to front. A part that changes its place in some poses has a layer for each: a howl bares the
-# collar and the bell over the head, a tucked chin comes down on the bell
+# collar, its loose end and the bell over the head, a tucked chin comes down on the bell
 LAYERS = {
-    'down': ['tail', 'right hind', 'left hind', 'body', 'right fore', 'left fore', 'mane', 'ruff', 'collar', 'bell', 'head',
-             'collar over', 'bell over'],
-    'down-side': ['tail', 'far hind', 'far fore', 'body', 'near hind', 'near fore', 'ruff', 'mane', 'collar', 'bell', 'head',
-                  'collar over', 'bell over', 'streak'],
-    'side': ['far hind', 'far fore', 'tail', 'body', 'near hind', 'ruff', 'near fore', 'mane', 'collar', 'bell behind', 'head',
-             'bell', 'streak'],
-    'up-side': ['far fore', 'head', 'streak', 'body', 'far hind', 'near fore', 'near hind', 'collar', 'mane', 'bell', 'tail'],
+    'down': ['tail', 'right hind', 'left hind', 'body', 'right fore', 'left fore', 'mane', 'ruff', 'strap', 'collar', 'bell',
+             'head', 'strap over', 'collar over', 'bell over'],
+    'down-side': ['tail', 'far hind', 'far fore', 'body', 'near hind', 'near fore', 'ruff', 'mane', 'strap', 'collar', 'bell',
+                  'head', 'strap over', 'collar over', 'bell over', 'streak'],
+    'side': ['far hind', 'far fore', 'tail', 'body', 'near hind', 'ruff', 'near fore', 'mane', 'strap', 'collar', 'bell behind',
+             'head', 'bell', 'streak'],
+    'up-side': ['far fore', 'head', 'streak', 'body', 'far hind', 'near fore', 'near hind', 'collar', 'mane', 'strap', 'bell',
+                'tail'],
     'up': ['right fore', 'left fore', 'mane below', 'head', 'collar', 'body', 'right hind', 'left hind', 'rump', 'mane', 'cape',
            'tail'],
 }
 # where the neck's parts lie next to each other, they hang from the mane's bone; the rest from the body's
-NECK = {'down': {'ruff', 'collar', 'bell', 'head', 'collar over', 'bell over'},
-        'down-side': {'collar', 'bell', 'head', 'collar over', 'bell over', 'streak'},
-        'side': {'collar', 'bell behind', 'head', 'bell', 'streak'}, 'up-side': set(), 'up': set()}
+NECK = {'down': {'ruff', 'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'bell over'},
+        'down-side': {'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'bell over', 'streak'},
+        'side': {'strap', 'collar', 'bell behind', 'head', 'bell', 'streak'}, 'up-side': set(), 'up': set()}
 
 
 def part_of(layer):
@@ -81,6 +82,7 @@ def bone(view, layer, pose):
                 'mane': (of('neck', 12, 40), of('neck', -4, 58)), 'mane below': (of('neck', 12, 40), of('neck', 0, 26)),
                 'cape': (of('neck', 3, 44), of('neck', -14, 38)),
                 'ruff': (of('chest', 14, 28), of('tufts', 22, 12)), 'collar': (of('neck', 14, 46), of('neck', 20, 26)),
+                'strap': (of('neck', 16, 28, 5), of('neck', 11, 21, 5)),
                 'head': (of('head', *HEAD), of('head', 46, 34)), 'streak': (of('head', 30, 38), of('head', 20, 38))}[part]
     if math.dist(a, b) < 1:
         b = a[0], a[1] - 1

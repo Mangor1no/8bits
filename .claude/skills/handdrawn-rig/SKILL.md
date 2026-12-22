@@ -168,7 +168,13 @@ What the views taught:
 - **`builders/cleanse.py` burns the last drawing away** (9 drawings, the pen again): its fire lights up gold, the gold eats the coat
   from the outside in, the light fills it, the flames close over it, stand tall, and part. A face eaten away in pieces is a horror,
   and scraps of body look like mud: turn it to light first, and let the flames cover what is left.
-- `bosses.json` then says who it `was` (a name in `npc/cast.json`; it needs a `shake` animation) and in which drawing to `reveal` it.
+- **The clue must be on both.** Each shadow keeps one thing of who it was (`docs/characters/villains-and-bosses.md`): the hound's
+  frayed collar and bell were on the hound alone, so nothing said that the dog in the ashes was the wolf. Biscuit wears them now,
+  in the same colours. Before a creature is called finished, read all that the docs say of it, its end included.
+- **Red under a mouth is blood** (never gore): the collar's torn end, drawn thin and hanging, was a drip. It is a strap because it
+  is as wide and as shaded as the collar and sticks out sideways, over the shoulder (`strap_part`).
+- `bosses.json` then says who it `was` (a name in `npc/cast.json`; it needs a `shake` animation, and a `wag` or its idle follows)
+  and in which drawing to `reveal` it.
   The game plays this in `Boss._end` and `Boss.Freed`, the page in `cbDrawFall`. Keep their times alike.
 - A kill freezes the picture for 150 ms: start the fall's clock after that, or its first drawing is never seen.
 

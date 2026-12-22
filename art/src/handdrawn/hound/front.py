@@ -3,8 +3,8 @@ import math
 
 from lib.pen import Part
 
-from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_part, folded, glow, higher, howl_pose,
-                      landmarks, limb, mane_part, seat, shape, staged, tail_part, under_collar)
+from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher, howl_pose,
+                      landmarks, limb, mane_part, seat, shape, staged, strap_part, tail_part, under_collar)
 from .fire import UNEVEN, blown, licks
 from .skeleton import HEAD, View, clamp, leg_rest
 
@@ -199,6 +199,9 @@ def howling(cv, pose):
     return p
 
 
+STRAP_AT = 134                                      # how far round its collar the loose end hangs
+
+
 def tail_aside(pose):
     """Its body would hide the tail: how far aside and down it is drawn, to come out past its flank."""
     return 11, -6 if pose.sits else -22
@@ -227,8 +230,11 @@ def draw(pose):
     parts = [tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), -6, False, 0, *tail_aside(pose)), leg('rh', 9.4), leg('lh', -9.4), body(cv, b, pose.lies),
              leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), 60),
              ruff(cv, b) if lifted else bib(cv, pose)]
-    collar = collar_part(cv, v, pose, 76, 284, 0, -7.6 + 5 * lifted, 1.42 - .3 * lifted)
+    laid = 0, -7.6 + 5 * lifted, 1.42 - .3 * lifted
+    collar = collar_part(cv, v, pose, 76, 284, *laid)
+    hidden = pose.felled and not pose.lies                                      # as it crashes its head is down over the collar
+    strap = None if hidden else strap_part(cv, v, pose, collar_line(v, pose, STRAP_AT, STRAP_AT, *laid, n=1)[0], 222)
     bell = bell_part(cv, *bell_at(v, pose, 0, -8.6 + 5 * lifted), BELL_NEAR)
     face = head(cv, b, pose)                                                    # the jaw hangs over the bell; a howl bares it
-    parts += [face, collar, bell] if lifted else [collar, bell, face]
+    parts += [face, strap, collar, bell] if lifted else [strap, collar, bell, face]
     return burning(parts, pose)

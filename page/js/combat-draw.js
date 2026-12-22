@@ -141,7 +141,7 @@ function cbDrawCleanse(ctx, e) {
   }
 }
 // a boss whose fall is drawn (bosses.json: was, reveal): it falls, lies there a moment, and burns away as it lies; what it was
-// stands in the last of the blaze, all light at first, then shakes itself off. The times are the game's (boss.gd)
+// stands in the last of the blaze, all light at first, shakes itself off and wags. The times are the game's (boss.gd)
 const CB_CRASH = 4, CB_LIES = 300, CB_LIT = 83;
 function cbDrawFall(ctx, e) {
   const B = BOSSES[e.boss], [r0, n0, ms0, sh0] = B.anims.death, [r1, n1, ms1, sh1] = B.anims.dissolve, c = B.cell;
@@ -154,7 +154,7 @@ function cbDrawFall(ctx, e) {
     oc.globalCompositeOperation = 'source-atop'; oc.fillStyle = colour; oc.fillRect(0, 0, c, c); ctx.drawImage(off, dx, dy);
   };
   if (free >= 0) {
-    const P = PAGE_DATA.cast.people.find(p => p.name === B.was), [w, h] = P.frame, S = P.anims.shake, I = P.anims.idle, t = free - CB_LIT;
+    const P = PAGE_DATA.cast.people.find(p => p.name === B.was), [w, h] = P.frame, S = P.anims.shake, I = P.anims.wag || P.anims.idle, t = free - CB_LIT;
     if (!e.freed) { const [dx, dy] = [cb.hero.x - e.x, cb.hero.y - e.y]; e.freed = dy >= Math.abs(dx) ? 'down' : dx < 0 ? 'left' : 'right'; }   // never its back
     const f = Math.floor(Math.max(0, t) / S[2]), [a, col] = f < S[1] ? [S, f] : [I, Math.floor((t - S[1] * S[2]) / I[2]) % I[1]];
     groundShadow(ctx, x, y);

@@ -148,14 +148,14 @@ def pack(boss, fr, canvas, anims):
             os.remove(old)
     idle_top = min(f.getbbox()[1] for fs in fr[names[0]].values() for f in fs if f.getbbox()) - top
 
-    def footing(d):                                  # how wide it stands on the ground, facing d
+    def footing(d, part=4):                          # how wide it stands on the ground (its lowest `part`th), facing d
         foot = fr[names[0]][d][0].crop((left, top, left + cell, top + cell))
         bb = foot.getbbox()
-        low = foot.crop((0, bb[3] - max(3, (bb[3] - bb[1]) // 4), cell, bb[3])).getbbox() or bb
+        low = foot.crop((0, bb[3] - max(3, (bb[3] - bb[1]) // part), cell, bb[3])).getbbox() or bb
         return low[2] - low[0]
     shadow = {'shadowW': max(6, round(footing('down') * 0.45))}
-    if boss in FOUR_LEGS:
-        shadow['shadowL'] = round(footing('right') * 0.55)
+    if boss in FOUR_LEGS:                            # (its paws alone: a loose end of its collar hangs low in front)
+        shadow = {'shadowW': round(footing('down', 6) * 0.45), 'shadowL': round(footing('right') * 0.55)}
     name, chapter = BOSSES[boss]
     grid = [[(lambda i, a=a, d_i=d_i, n=n: sheets[a].crop(((i % n) * cell, (table[a][0] + d_i) * cell, (i % n + 1) * cell,
                                                         (table[a][0] + d_i + 1) * cell))) for a, n, _ in anims] for d_i in range(8)]

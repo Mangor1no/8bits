@@ -34,7 +34,7 @@
 | **First appears** | Arc 1, Ch 1 |
 
 **Henderson.** Tall, stooped, sun-leathered, white stubble. Straw hat, patched smock, braces, muddy boots, pitchfork. Quiet; tells the "wrong color" story his father told him.
-**Biscuit.** Scruffy grey-and-white sheepdog, one ear up, one down, hair over his eyes. 16 × 12 px. **Running gag:** turns up in strange places (on the Tide Beacon, in Kara's forge, asleep in Bramble's shell garden, on the mayor's chair).
+**Biscuit.** Scruffy grey-and-white sheepdog, one ear up, one down, hair over his eyes, a red collar with a gold bell (the one the Gloomhound wears). 16 × 12 px. **Running gag:** turns up in strange places (on the Tide Beacon, in Kara's forge, asleep in Bramble's shell garden, on the mayor's chair).
 **Shadow form.** Gloomhound Alpha (see bosses).
 **Palette.** Smock `#9A7048` · Hat `#C49A6C` · Biscuit `#C2C8D1` / `#5E6673`
 **Changes.** Biscuit sleeps on the porch after Ch 1; defends the wall in Ch 24 (barking at a shadow ten times his size).

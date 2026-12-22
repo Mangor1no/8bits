@@ -2,8 +2,8 @@
 from the ball of its foot."""
 from lib.pen import Part
 
-from .drawing import (BELL, FAR, HOWLS, SHADE, Limb, bell_at, bell_part, burning, canvas, collar_part, folded, glow, higher,
-                      howl_pose, landmarks, limb, mane_part, seat, shape, streak_part, staged,
+from .drawing import (BELL, FAR, HOWLS, SHADE, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
+                      howl_pose, landmarks, limb, mane_part, seat, shape, strap_part, streak_part, staged,
                       tail_part)
 from .fire import licks
 from .skeleton import View, leg_rest
@@ -158,6 +158,6 @@ def draw(pose):
     top = sorted((l for l in licks(pose, trim) if l[2] >= -100), key=lambda l: l[0][0][2] - l[0][0][0] * .3)
     parts = [leg('lf', -6.5, FAR), head(cv, b, pose), streak_part(cv, v, pose, 7.8, 5.3),
              body(cv, b), leg('lh', -6.5, SHADE), leg('rf', 6.5), leg('rh', 6.5), collar_part(cv, v, pose, -24, 176, .4, .6, 1.36, 3.6),
-             mane_part(cv, 'mane', v, top, glow(pose, v, 1, 10 if pose.lies else 15, 130), 50), bell_part(cv, *bell_at(v, pose, 2.4, -.4), BELL),
+             mane_part(cv, 'mane', v, top, glow(pose, v, 1, 10 if pose.lies else 15, 130), 50), strap_part(cv, v, pose, collar_line(v, pose, 150, 150, -2.6, 2.2, 1.36, n=1)[0], 226), bell_part(cv, *bell_at(v, pose, 2.4, -.4), BELL),
              tail_part(cv, v, pose, -1.0, 0, True, 7)]
     return burning(parts, pose)

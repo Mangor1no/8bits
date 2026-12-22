@@ -13,7 +13,7 @@ from lib.pen import Canvas, Part, compose, curve, flat, hull, lick, points, ribb
 
 from .fire import TAU, eye_trail, on_neck, ring, tail_line
 from .palette import DARK, FAR, PAL, SHADE  # noqa: F401 (the views take FAR and SHADE from here)
-from .skeleton import HIPS, Bones, bearing, carry, segment
+from .skeleton import HIPS, Bones, bearing, carry, clamp, segment
 
 W, H, CX, GY = 144, 124, 72, 104                    # the cell, the hound's middle and its ground row
 
@@ -276,6 +276,29 @@ def bell_at(view, pose, da=0.0, du=0.0):
     now, late = pose.f['neck'](21, 24), pose.f['bell'](21, 24)
     a, u = view.at(x + late[0] - now[0], z + late[1] - now[1], r + pose.r['bell'])
     return a + da, u + du
+
+
+def strap_part(cv, view, pose, at, way, long=8.0):
+    """The strap's loose end, chewed through and frayed: it sticks out from under the collar at the point `at` (across, up),
+    pointing `way`, and swings after the bell, further, as it is lighter. As the neck rears up it hangs."""
+    if pose.head > HOWLS:
+        way += (264 - way) * .75
+    (x1, z1), (x0, z0) = (view.at(*pose.f[k](21, 24), pose.r[k]) for k in ('bell', 'neck'))
+    turn = clamp(((x1 - x0) * math.sin(math.radians(way)) - (z1 - z0) * math.cos(math.radians(way))) * -14, -34, 34)
+    line, a = [at], way
+    for k in range(4):                                                  # it bends as it swings, its end the most
+        a = way + turn * (k + 1) / 4
+        x, z = line[-1]
+        line.append((x + long / 4 * math.cos(math.radians(a)), z + long / 4 * math.sin(math.radians(a))))
+    p = Part(cv, 'strap')
+    for off, far in ((-1.2, 3.6), (1.1, 1.0)):                          # it is torn aslant, a paler thread left hanging from it
+        x, z = line[-1]
+        x, z = x - off * math.sin(math.radians(a)), z + off * math.cos(math.radians(a))
+        p.fill(ribbon([(x, z), (x + far * math.cos(math.radians(a + off * 9)), z + far * math.sin(math.radians(a + off * 9)))], [1.1, 1.1]), 'q')
+    p.fill(ribbon(line, [3.2] * 5), 'R')
+    low = 1 if math.cos(math.radians(way)) > 0 else -1
+    p.tone(ribbon(line, [1.3] * 5, 1, -low * 1.1), 'r')
+    return p
 
 
 def streak_part(cv, view, pose, da=0.0, du=0.0, eyes=(4,)):

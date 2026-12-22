@@ -1,7 +1,7 @@
 """The Gloomhound from the side, facing right. Drawn in the rest pose, in x forward and z up."""
 from lib.pen import Part
 
-from .drawing import (BELL, FAR, Limb, bell_part, burning, canvas, curve, glow, limb, mane_part, seat, shape, streak_part,
+from .drawing import (BELL, FAR, Limb, bell_part, burning, canvas, curve, glow, limb, mane_part, seat, shape, strap_part, streak_part,
                       tail_part)
 from .fire import licks
 from .skeleton import Bones, DEPTH, View, WIDE, leg_rest
@@ -150,10 +150,12 @@ def draw(pose):
                     shade=FAR if far else None, soft=None if far else soft)
     mane = sorted(licks(pose), key=lambda l: l[0][0][2])                     # the far side first
     x, z = f['bell'](20.6, 24.4)
+    tucked = pose.head < -30                                            # the bowed head hides the collar's lower end
     parts = [leg('hind', 'lh', True), leg('fore', 'lf', True), tail_part(cv, v, pose), body(cv, b, pose),
              leg('hind', 'rh', False), ruff(cv, b), leg('fore', 'rf', False),
-             mane_part(cv, 'mane', v, mane, glow(pose, v), 60), collar(cv, b, pose.head < -30)]
+             mane_part(cv, 'mane', v, mane, glow(pose, v), 60), None if tucked else strap_part(cv, v, pose, f['neck'](15.4, 28), 232),
+             collar(cv, b, tucked)]
     bell, face = bell_part(cv, x, z + 1, BELL), head(cv, b, pose)
-    parts += [face] if pose.head < -36 else [bell, face] if pose.head < -30 else [face, bell]      # the chin comes down on it
+    parts += [face] if pose.head < -36 else [bell, face] if tucked else [face, bell]      # the chin comes down on it
     parts.append(streak_part(cv, v, pose))
     return burning(parts, pose)

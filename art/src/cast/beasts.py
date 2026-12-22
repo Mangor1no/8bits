@@ -5,7 +5,7 @@ who is a tree (96 x 80, anchor (48, 74)).
     Flick    floating teardrop flame: idle (bob, flicker, embers), walk (drifts, tip trailing,
              sparks behind), talk (arms waving, mouth going). 4 directions.
     Biscuit  the Hendersons' old sheepdog: idle (tail, ear twitch, breathing), walk (trot),
-             talk (barks). 4 directions.
+             talk (barks), shake (himself off, once the smoke is gone) and wag. 4 directions.
     Truffle  the confused piglet: idle (sniffing, eyes wandering), walk (trot, bounce),
              talk (oinks). 4 directions.
     Sal      merfolk trader in her wheeled water barrel under a striped awning: idle (the water
@@ -312,6 +312,27 @@ def _fringe(cells, x0, x1, y0, y1, seed):
             cells[(x, y0 + ln - 1)] = GREY[1]
 
 
+# The collar he wore all the while (hound/palette.py has the same colours): the one thing of his that the smoke left alone.
+COLLAR = ['#BE2230', '#701228']
+BELL = {'h': '#FFEA94', 'G': '#E49C30', 'g': '#864A1C', 'k': '#33201A'}
+
+
+def _collar(c, row, cx, y, swing=0, bell=True):
+    """Its strap, two rows of pixels under his chin: row, how far each column hangs below y from cx - len / 2 on; and the
+    bell under the middle of it, `swing` aside."""
+    x0 = cx - len(row) // 2
+    c.raw({(x0 + k, y + d + j): COLLAR[j] for k, d in enumerate(row) for j in (0, 1)})
+    if bell:
+        by = y + max(row) + 1 - (abs(swing) > 1)
+        c.raw({(cx - 2 + swing + k, by + j): BELL[ch] for j, line in enumerate(('.GG.', 'hhGg', 'GGGg', '.kg.'))
+               for k, ch in enumerate(line) if ch != '.'})
+
+
+UNDER_CHIN = [0, 0, 1, 1, 2, 2, 2, 2, 2, 1, 1, 0, 0]                # from the front
+NAPE = [0, 0, 1, 1, 2, 2, 2, 2, 2, 1, 1, 0, 0]                      # from behind, over his shoulders
+BESIDE = [-1, 0, 1, 1, 2, 2, 2, 1, 0]                              # from the side
+
+
 # He shakes himself off (a dog does it some five times a second, the head first, the body after it, the tail last). Per
 # drawing, twelve a second: how far the head has rolled (-1 to 1), how far the body has, how low he crouches, how his coat
 # stands off him.
@@ -352,6 +373,7 @@ def _shaking(view, i):
         for x, pal, behind in ((AX - 9, GREY[1:], True), (AX + 2, WHITE[1:], True), (AX - 6, GREY, False), (AX + 5, WHITE, False)):
             attach(c, _fluff_leg(x, AY - 6 + low, AY, 0, 0, pal), behind=behind)
         hx, hy = AX + 7, AY - 17 + low + (1 if low > 0 else 0)
+        _collar(c, BESIDE, hx + 1, AY - 12 + low, round(-3 * roll))
         head = blob(hx, hy, 7 + stand * .5, 6.5 + stand * .5, WHITE, shag=1.4 + 1.2 * stand, seed=6 + i)
         head.update(blob(hx + 6, hy + 2.5, 3.5, 2.8, WHITE, shag=0.6, seed=7))
         c.part(head)
@@ -406,12 +428,17 @@ def _shaking(view, i):
             attach(c, _fluff_leg(x + apart, AY - 5 + low, AY, 0, 0, GREY[:3] if back else WHITE[:3]), behind=back)
     if back:
         head()
+        _collar(c, NAPE, AX, AY - 17 + low, bell=False)
         trunk()
     else:
         trunk()
+        _collar(c, UNDER_CHIN, AX, AY - 12 + low, round(-4 * roll))                             # the bell is flung about
         head()
     c.raw({q: v for q, v in _flung(i, AX, AY - 17, 11).items() if q not in c.px})
     return c.px, None, (AX, AY, 9, 2.2)
+
+
+WAG = -1, 0, 1, 0                                           # which side his tail is on, a drawing each
 
 
 def _biscuit(view, action, i):
@@ -422,15 +449,23 @@ def _biscuit(view, action, i):
     la, lb, bounce = _trot(i) if walk else (0, 0, 0)
     breathe = 1 if action == 'idle' and i in (3, 4, 5) else 0
     bark = action == 'talk' and i in (1, 2, 4)
-    pant = action == 'idle' and i % 4 in (0, 1)
+    glad = action == 'wag'                                  # he wags with his whole hind end
+    to = WAG[i % 4] if glad else 0
+    pant = glad or action == 'idle' and i % 4 in (0, 1)
     hop = 1 if bark else 0
     wag = (i // 2) % 2 if action != 'walk' else i % 2
     ground = AY
     up = -bounce
     if view == 'right':
         # far legs, tail, body, near legs, head
-        c.part(blob(AX - 12 + wag, AY - 13 + up, 2.6, 2.4, WHITE, shag=1.2, seed=5))           # the pom tail
+        pom = blob(AX - 12 + wag, AY - 13 + up, 2.6, 2.4, WHITE, shag=1.2, seed=5)            # the pom tail
+        if glad:                                            # seen from the side it swings at us and away: down and up
+            pom = blob(AX - 13 - (not to), AY - 13 + 4 * to, 2.8, 2.6 + (not to) * 1.4, WHITE, shag=1.2, seed=5 + i)
+        if to <= 0:
+            c.part(pom)
         body = blob(AX - 2, AY - 9 + up - breathe, 10.5, 6.5, GREY, shag=1.5, seed=3)
+        if glad:
+            body = blob(AX - 3, AY - 9 + to, 9.5, 6.5, GREY, shag=1.5, seed=3)
         front = blob(AX + 4, AY - 8 + up, 5.5, 6, WHITE, shag=1.2, seed=4)                  # white chest
         body.update(front)
         c.part(body)
@@ -440,7 +475,10 @@ def _biscuit(view, action, i):
         attach(c, _fluff_leg(AX + 2, AY - 6 + up, ground, la, la, WHITE[1:]), behind=True)
         attach(c, _fluff_leg(AX - 6, AY - 6 + up, ground, la, la, GREY))
         attach(c, _fluff_leg(AX + 5, AY - 6 + up, ground, lb, lb, WHITE))
+        if to > 0:
+            c.part(pom)
         hx, hy = AX + 7, AY - 17 + up - hop
+        _collar(c, BESIDE, hx + 1, AY - 12 + up, -to)
         head = blob(hx, hy, 7, 6.5, WHITE, shag=1.4, seed=6)
         head.update(blob(hx + 6, hy + 2.5, 3.5, 2.8, WHITE, shag=0.6, seed=7))             # muzzle
         c.part(head)
@@ -470,17 +508,21 @@ def _biscuit(view, action, i):
         c.raw(face)
         shadow = (AX - 1, AY, 12, 2.2)
     elif view == 'down':
-        c.part(blob(AX, AY - 9 + up - breathe, 9, 6, GREY, shag=1.5, seed=3))
+        if to:
+            c.part(blob(AX + 14 * to, AY - 12, 3, 2.8, WHITE, shag=1.2, seed=5 + i))          # the tail, out beside him
+            c.part(blob(AX + 10 * to, AY - 10, 3, 3, GREY, shag=.8, seed=5))
+        c.part(blob(AX + 2 * to, AY - 9 + up - breathe, 9, 6, GREY, shag=1.5, seed=3))
         c.part(blob(AX, AY - 7 + up, 6.5, 5, WHITE, shag=1.4, seed=4))                    # chest
         attach(c, _fluff_leg(AX - 5, AY - 5 + up, ground, la, 0, WHITE[:3]))
         attach(c, _fluff_leg(AX + 2, AY - 5 + up, ground, lb, 0, WHITE[:3]))
-        hx, hy = AX, AY - 18 + up - hop
+        _collar(c, UNDER_CHIN, AX, AY - 12 + up, to)
+        hx, hy = AX, AY - 18 + up - hop - (glad and not to)
         twitch = action == 'idle' and i in (6, 7)
         # one ear up (his right, our left), one flopped down
         c.part({(hx - 7, hy - 6 - twitch): GREY[1], (hx - 6, hy - 6 - twitch): GREY[0], (hx - 7, hy - 5): GREY[1],
                 (hx - 6, hy - 5): GREY[0], (hx - 5, hy - 5): GREY[1], (hx - 8, hy - 4): GREY[2]})
-        c.part(blob(hx + 8, hy + 1, 2.3, 4.5, GREY, shag=0.8, seed=8))
-        head = blob(hx, hy, 8.5, 7, WHITE, shag=1.6, seed=6)
+        c.part(blob(hx + 8 + (to > 0), hy + 1, 2.3, 4.5, GREY, shag=0.8, seed=8))
+        head = _rolled(blob(hx, hy, 8.5, 7, WHITE, shag=1.6, seed=6), hy, -to / 3)          # he tilts it against his tail
         c.part(head)
         face = {}
         _fringe(face, hx - 6, hx + 5, hy - 3, hy + 1, 2)
@@ -505,7 +547,7 @@ def _biscuit(view, action, i):
             if pant:
                 face.update({(hx - 1, hy + 5): DOG['t'], (hx, hy + 5): DOG['T'], (hx - 1, hy + 4): DOG['k'],
                              (hx, hy + 4): DOG['k']})
-        c.raw(face)
+        c.raw(_rolled(face, hy, -to / 3))
         shadow = (AX, AY, 9, 2.2)
     else:
         hx, hy = AX, AY - 18 + up - hop
@@ -514,12 +556,15 @@ def _biscuit(view, action, i):
                 (hx - 6, hy - 5): GREY[0], (hx - 5, hy - 5): GREY[1], (hx - 8, hy - 4): GREY[2]})
         c.part(blob(hx + 8, hy + 1, 2.3, 4.5, GREY, shag=0.8, seed=8))
         c.part(blob(hx, hy, 8.5, 7, WHITE, shag=1.6, seed=6))
-        c.part(blob(AX, AY - 9 + up - breathe, 9, 6.5, GREY, shag=1.5, seed=9))
+        _collar(c, NAPE, AX, AY - 17 + up, bell=False)
+        c.part(blob(AX + 2 * to, AY - 9 + up - breathe, 9, 6.5, GREY, shag=1.5, seed=9))
         attach(c, _fluff_leg(AX - 6, AY - 5 + up, ground, la, 0, GREY[:3]), behind=True)
         attach(c, _fluff_leg(AX + 3, AY - 5 + up, ground, lb, 0, GREY[:3]), behind=True)
         for side in (-1, 1):                                  # fluffy white trousers
             c.raw({(AX + side * 5 - (side > 0) + dx, AY - 6 + up + dy): WHITE[1 + (dx + dy) % 2]
                    for dx in (-1, 0, 1) for dy in (0, 1) if (AX + side * 5 - (side > 0) + dx, AY - 6 + up + dy) in c.px})
+        if glad:                                            # the tail is on our side of him
+            c.part(blob(AX + 9 * to, AY - 11 + (not to), 2.8 + 1.2 * (not to), 2.6, WHITE, shag=1.2, seed=5 + i))
         shadow = (AX, AY, 9, 2.2)
     return c.px, None, shadow
 
@@ -1131,7 +1176,7 @@ def frames(b, action, direction):
 
 
 FLICK_B = Beast('Flick', _flick, [('idle', 8), ('walk', 8), ('talk', 6)])
-BISCUIT = Beast('Biscuit', _biscuit, [('idle', 8), ('walk', 8), ('talk', 6), ('shake', 8)])
+BISCUIT = Beast('Biscuit', _biscuit, [('idle', 8), ('walk', 8), ('talk', 6), ('shake', 8), ('wag', 4)])
 TRUFFLE = Beast('Truffle', _truffle, [('idle', 8), ('walk', 8), ('talk', 6)])
 SAL_B = Beast('Sal', None, [('idle', 10), ('walk', 8), ('talk', 6)])
 SAL_B.rider = Rider(_sal_cached, _sal_layers, SAL_LIFT, SAL_CUT, extra=_sal_extra)

@@ -3,7 +3,7 @@ the ball of its foot, so the far one is the near one again."""
 from lib.pen import Part
 
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
-                      howl_pose, landmarks, limb, mane_part, seat, shape, streak_part, staged, tail_part, under_collar)
+                      howl_pose, landmarks, limb, mane_part, seat, shape, strap_part, streak_part, staged, tail_part, under_collar)
 from .fire import licks
 from .skeleton import View, leg_rest
 
@@ -205,10 +205,11 @@ def draw(pose):
         collar, bell = (60, 200, 8, -7, 1), (8, -9)
     parts = [tail_part(cv, v, pose), leg('lh', -6.5), leg('lf', -6.5), body(cv, b), leg('rh', 6.5),
              leg('rf', 6.5), ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v), 60)]
+    strap = strap_part(cv, v, pose, collar_line(v, pose, 128, 128, *collar[2:], n=1)[0], 236)
     collar, bell, face = (collar_part(cv, v, pose, *collar), bell_part(cv, *bell_at(v, pose, *bell), BELL_NEAR),
                           head(cv, b, pose))
-    parts += [face, collar, bell] if howls else [collar, face, bell] if pose.felled else [collar, face] if pose.head < -36 else [
-        collar, bell, face]                                             # the jaw hangs over the bell, a tucked one hides it;
+    parts += [face, strap, collar, bell] if howls else [strap, collar, face, bell] if pose.felled else [
+        strap, collar, face] if pose.head < -36 else [strap, collar, bell, face]                                             # the jaw hangs over the bell, a tucked one hides it;
     # a howl bares it, and as it falls the bell is on the ground by its chin
     parts.append(streak_part(cv, v, pose))
     return burning(parts, pose)
