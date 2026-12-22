@@ -12,10 +12,10 @@ const BOSS_FIGHT = {
     abilities: [
       { id: 'bite', name: 'Bite', shape: 'cone', lunge: 12, reach: 40, half: 42, tele: [560, 440], dmg: 45, near: 40, wt: 3,
         tell: 'its ember eyes flare; a red cone in front of it (0.56 s)', hits: 'it lunges and bites: 45', beat: 'get beside it, or Step through the cone' },
-      { id: 'pounce', name: 'Pounce', shape: 'leap', r: 18, height: 16, air: 320, tele: [850, 650], dmg: 60, far: 50, every: [4200, 3200], then: 'bite', wt: 2,
+      { id: 'pounce', name: 'Pounce', shape: 'leap', r: 18, height: 16, air: 320, tele: [850, 720], after: 250, dmg: 60, far: 50, every: [4200, 3200], then: 'bite', wt: 2,
         tell: 'it crouches; a red circle where you stand (0.85 s)', hits: 'it lands on you: 60, and bites at once', beat: 'move off the circle, then get away from the Bite that follows' },
-      { id: 'stalk', name: 'The Hunt', shape: 'charge', flank: true, len: T(8), w: 11, ms: 380, tele: [1300, 1050], lockMs: 400, dmg: 55, near: T(7), every: [6500, 5000], wt: 2,
-        tell: 'it breaks off and runs a half circle round you; its line turns to follow, then locks (0.4 s) from behind you', hits: 'it lunges along the line: 55', beat: 'turn with it and Step sideways as the line locks' },
+      { id: 'stalk', name: 'The Hunt', shape: 'charge', flank: true, wide: [[51, 72], [42, 58]], over: 'pounce', len: T(8), w: 11, ms: 380, skid: 250, after: 0, tele: [1550, 1350], lockMs: 400, dmg: 55, far: 28, near: T(7), every: [6500, 5000], wt: 2,
+        tell: 'it breaks off and runs a half circle round you; its line turns to follow, then locks (0.4 s) from behind you', hits: 'it lunges along the line: 55 (a column in the way: it pounces over it)', beat: 'turn with it and Step sideways as the line locks' },
       { id: 'howl', name: 'Howl', shape: 'ring', r: 60, tele: 1000, dmg: 30, look: 'shadow', anim: 'howl', near: 62, every: 9000, then: [null, 'pack'],
         tell: 'it throws its head back; a red ring round it (1.0 s)', hits: 'the howl blasts out: 30', beat: 'walk out of the ring' },
       { id: 'pack', name: 'Call the Pack', shape: 'summon', kinds: ['gloom-wolf'], n: 2, max: 2, cast: 700, phase: 2, every: 16000, say: 'two gloom-wolves come out of the trees',

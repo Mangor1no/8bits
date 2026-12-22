@@ -33,7 +33,7 @@ func _ready() -> void:
 	block([0, H, W, 8])
 	add_hero(Vector2(120, 262), 6)
 	if area_id != "":
-		var boss := Boss.new()
+		var boss: Boss = Hound.new() if area_id == "gloomhound" else Boss.new()
 		boss.id = area_id
 		boss.position = Vector2(120, 130)
 		boss.died.connect(func() -> void: _on_boss_died(2.2 if boss.freed else 1.4))       # time to see who it was

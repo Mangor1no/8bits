@@ -71,7 +71,8 @@ copies it into the git-ignored `assets/fonts/`). Without the packs, numbers fall
 Every area has a lantern post (fast travel), its region's townsfolk (`npc/cast.json`) and its region's
 shadows roaming near home (they hunt Lio within 90 px). The post's menu also lists the area's three
 **lairs**: each a boss fight in the temple arena (`scripts/actors/boss.gd`: every one of the 27 bosses,
-telegraphed strikes, phases for the Keepers, a boss bar), won back to where he came from. Bushes squash
+telegraphed strikes, phases for the Keepers, a boss bar), won back to where he came from. The Gloomhound also has
+moves of its own (`hound.gd`: it pounces, hunts Lio from behind and calls its pack). Bushes squash
 as he walks through them, lantern posts swing as he passes, the cottage's chest bumps and Mae's roosters
 flee and come home; fliers hover over smaller shadows; in the dark, props are lit through normal maps and
 near a light his shadow slants away from it. Tall props open a dithered see-through hole when he
@@ -96,10 +97,10 @@ hero's ranks (R), step to the next (←/→). Its data comes from the art build:
 | Path | What |
 |---|---|
 | `scripts/game.gd` | The `Game` autoload: input, JSON data, level changes behind the iris, screen shake |
-| `scripts/actors/` | `actor.gd` (hit stop, flash, knockback, multiply shadow), `hero.gd`, `foe.gd`, `boss.gd` |
+| `scripts/actors/` | `actor.gd` (hit stop, flash, knockback, multiply shadow), `hero.gd`, `foe.gd`, `boss.gd`, `hound.gd` (a boss with moves of its own) |
 | `scripts/levels/` | `level.gd` (y-sorted world, blocks, camera, HUD), `overworld.gd` (any area), `arena.gd` (waves or a boss), `scenery.gd` (tall grass, wind and trees, bushes, weather, ripples, footprints, the shadowcast light map, animated props) |
 | `scripts/ui/` | `hud.gd` (HP bar with a damage trail, touch controls), `showcase.gd`, `travel.gd` |
-| `scripts/fx.gd`, `follow_camera.gd`, `shaders/` | Damage numbers and impacts, the dead-zone camera; shaders: flash (+ time of day), iris, water (+ reflections), lava, see-through, snow stages, silhouette |
+| `scripts/fx.gd`, `follow_camera.gd`, `shaders/` | Damage numbers and impacts, the dead-zone camera; shaders: flash (+ time of day), iris, water (+ reflections), lava, see-through, snow stages, silhouette, a strike's marker |
 | `assets.txt` | Which built sprites the game loads. `assets/sprites/` is a git-ignored copy |
 
 Techniques come from the project skills in `.claude/skills/` (start with `pixel-perfect`).

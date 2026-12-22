@@ -21,14 +21,15 @@ static func number(parent: Node, pos: Vector2, value: int, kill: bool) -> void:
 	parent.add_child(n)
 
 
-static func impact(parent: Node, name: String, pos: Vector2) -> void:
+static func impact(parent: Node, name: String, pos: Vector2, z := 40) -> void:
+	## Over everyone, or, at z 0, among them (dust at someone's feet).
 	var info: Dictionary = Game.data("fx/projectiles.json")["impacts"][name]
 	var s := OneShot.new()
 	s.texture = Game.tex("fx/" + info["sheet"])
 	s.hframes = int(info["frames"])
 	s.ms = 1000.0 / float(info["fps"])
 	s.position = pos.round()
-	s.z_index = 40
+	s.z_index = z
 	parent.add_child(s)
 
 

@@ -21,6 +21,14 @@ func level() -> Node:
 	return main.get_child(0) if main.get_child_count() > 0 else null
 
 
+func until(done: Callable, max_frames := 300) -> bool:
+	for i in max_frames:
+		if done.call():
+			return true
+		await get_tree().physics_frame
+	return false
+
+
 func wait_for(script_name: String, max_frames := 600) -> bool:
 	for i in max_frames:
 		var l := level()
@@ -333,7 +341,7 @@ func _ready() -> void:
 	Game.return_area = "frostpeak"
 	Game.go("arena", "start", "gloomhound")
 	await wait_for("arena.gd", 900)
-	var gh: Boss = get_tree().get_first_node_in_group("boss")
+	var gh: Hound = get_tree().get_first_node_in_group("boss")
 	check(gh.title == "Gloomhound Alpha" and level().hud.boss == gh and level().hud.title == "", "the boss bar names the Gloomhound Alpha, once")
 	# a long beast strikes as far ahead as its jaws are drawn, and is met all along its body
 	hero = get_tree().get_first_node_in_group("hero")
@@ -341,7 +349,7 @@ func _ready() -> void:
 	for turn in 96:
 		hero.position = gh.position + Vector2.from_angle(turn * PI / 16.0) * gh.reach * [0.1, 0.5, 1.0][turn / 32]
 		gh._windup(hero)
-		if ((hero.position - gh.marker.position) / Vector2(gh.marker.radius, gh.marker.radius * 0.62)).length() > 1.0:
+		if not gh.marker.holds(hero.position):
 			missed.append("%s %d" % [gh.attack, turn])
 	check(missed.is_empty(), "its strikes cover whoever stands still, from every side %s" % [missed])
 	var views := []
@@ -366,6 +374,56 @@ func _ready() -> void:
 		ran.append(roundi(hero.position.distance_to(Vector2(126, 303.9))))
 	hero.touch_move = Vector2.ZERO
 	check(ran.min() > 25, "the hound cannot wedge him against a wall %s" % [ran])
+	# its own moves (hound.gd). The Pounce: up in an arc, down on him, and a bite at once
+	hero.max_hp = 1000
+	hero.hp = 1000
+	hero.safe_until = 0
+	hero.position = Vector2(120, 215)
+	gh.position = Vector2(120, 130)
+	gh._pounce(hero)
+	var highest := 0.0
+	while gh.state in ["crouch", "leap"]:
+		highest = maxf(highest, gh.lift)
+		await frames(1)
+	check(highest > 12.0 and gh.lift == 0.0 and hero.hp == 987, "the hound pounces on him (%.0f px high, %d HP)" % [highest, 1000 - hero.hp])
+	check(gh.marker.visible and gh.marker.landed_at >= 0, "its marker is white as it lands")
+	check(await until(func(): return gh.state == "windup") and gh.attack == "attack", "and it bites at once")
+	# The Hunt: half round him, then a lunge down the line it shows: it takes whoever stands there, not who steps off it
+	var hunted := []
+	for steps_off in [false, true]:
+		gh._rest(5000)
+		hero.position = Vector2(120, 170)
+		gh.position = Vector2(120, 110)
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+		gh._hunt(hero)
+		await until(func(): return gh.state == "lock")
+		hunted.append(roundi(rad_to_deg((gh.position - hero.position).angle())))
+		hero.touch_move = Vector2.RIGHT if steps_off else Vector2.ZERO
+		await until(func(): return gh.state == "rest")
+		hero.touch_move = Vector2.ZERO
+		hunted.append(1000 - hero.hp)
+	check(hunted[0] > 45 and hunted[0] < 135 and hunted[1] == 12 and hunted[3] == 0, "it hunts him from behind: angle and HP, standing and stepping off %s" % [hunted])
+	# he is beaten: it ends its strike and stands over him
+	hero.safe_until = Game.now() + 100000
+	gh._begin("attack", hero)
+	await until(func(): return gh.state == "strike")
+	hero.set_physics_process(false)                    # (he would be taken home)
+	hero.dead = true
+	var ended := await until(func(): return gh.state == "rest", 120)
+	await frames(60)
+	check(ended and gh.state == "rest" and gh.anim == "idle" and not gh.marker.visible, "over a beaten Lio it only stands (%s)" % gh.anim)
+	hero.dead = false
+	hero.set_physics_process(true)
+	# half beaten itself, it howls, and two gloom-wolves come
+	gh.hp = gh.max_hp / 2
+	gh._rest(0)
+	check(await until(func(): return gh.pack.size() == 2) and gh.attack == "howl" and gh.pack.all(func(w): return not w.dead and gh._room().has_point(w.position)),
+		"at half its HP its howl calls two gloom-wolves")
+	gh.roused = false
+	gh._rest(5000)
 	gh.position = Vector2(120, 130)
 	hero.safe_until = 0
 	gh.dir = 0
@@ -379,6 +437,7 @@ func _ready() -> void:
 	check(gh.frozen() and gh.sprite.material.get_shader_parameter("amount") == 1.0, "a hit shows it white while it is frozen")
 	# its fall is drawn: the freeze holds the first drawing, and every one of them is shown
 	gh.take_hit(9999, gh.position + Vector2(0, 20), {"hitstop_ms": 0}, 0)
+	check(gh.pack.all(func(w): return w.dead), "its pack falls with it")
 	hero.position = gh.position + Vector2(40, -10)
 	var fell := [gh.sprite.frame % gh.sprite.hframes]
 	var burnt := []

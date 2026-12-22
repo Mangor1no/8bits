@@ -186,7 +186,7 @@ What the views taught:
 - **No side of a sheet over 4096 px** (`SIDE`): many phones can't load a longer one. The packer starts a new page
   (`<boss>-2.png`), and an action's fourth value names its page.
 - A sheet with both `walk` and `run` stalks up close and gallops from afar. `<strike>_windup` plays over the telegraph.
-- **The preview page has its own fight** (`page/js/boss-data.js`, `combat-bosses.js`): give the creature the drawn speeds there too
+- **The preview page has its own fight** (`page/js/boss-data.js`, `combat-bosses.js`): change a move in both. Give the creature the drawn speeds there too
   (`speed`, `gallop`), the drawings of its run that make one leap (`bound`), and film it (`foeShowFrame` in headless Chrome, one
   picture every 83 ms, from each side). It had slid, run sideways and bitten past Lio long after the game was right.
 - A boss on four legs (`FOUR_LEGS`) gets `shadowL`, half its body's length. From it come its long shadow, how far ahead it
@@ -196,6 +196,14 @@ What the views taught:
   where its strikes go, at once; `dir` is what is drawn. It comes round to the hero before its rest ends.
 - Watch it in the game, not only on a sheet: that is where it slid, stopped on top of the hero, hid him, and flipped round
   in one frame.
+- **Moves of its own** go in a script on top of `Boss` (`hound.gd`, `_next` and `_own`) and need few new drawings: a table gives
+  each state its ms and which drawings it shows. The hound leaps in its bite's first three drawings (`0 1 1 2`) and lands in the
+  last three, lunges in its gallop's leap (`2 3 3 4`) and brakes in the bite's last three. The rest is the path: an arc 16 px
+  high, a lunge that covers its last 14% braking, and dust under the hind paws as it goes and the forepaws as it lands.
+- **A running beast is steered from where it is**: keep its heading round the hero and turn it only as far as a wall or column
+  makes it (`Hound._circle`, `_clear`). Tied to a spot on a circle round him it was dragged back whenever he dashed, and beside a
+  column it trembled. It turns into its run before it picks up speed, and is quicker in the second half by circling closer,
+  never by running faster than its paws are drawn for.
 - **Rebuild `play/` too** (`scripts/godot web`): it is the game people open, and it kept showing the old hound for three days.
   With unfinished art in the tree, build from `git archive HEAD` (plus the font) in another folder and copy `play/` back.
 - Keep a boss's second sheet loaded (`pages`) and redraw a marker only when it changes: with the processor slowed four times,

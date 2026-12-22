@@ -134,7 +134,7 @@ Size: S = 48 px, M = 64 px, L = 80 px, XL = 96 px.
 
 **How many abilities a boss has.** Every boss has at least 3 and at most 6 abilities (an ability is an attack or a
 behaviour with its own warning, such as a summon), and the count rises with the arc and with how hard the boss is meant to be: Arc 1
-**3-5** (the Gloomhound 3, the Thornmother 5: Lash, Bramble, Snare, Weep, Crows; the Shade Sentinel, the arc's last boss, 5:
+**3-5** (the Gloomhound 5: Bite, Pounce, The Hunt, Howl, Call the Pack; the Thornmother 5: Lash, Bramble, Snare, Weep, Crows; the Shade Sentinel, the arc's last boss, 5:
 Cleave, Whirl, Shield Rush, Shade Blade, Quake), Arc 2 **4-5**, Arc 3 **4-6**, Arc 4 and the finale **5-6**. Each boss's set
 should cover every range it fights at (close, mid, far), so neither hugging it nor running away is safe.
 
@@ -152,7 +152,7 @@ each time, not copies.
 `BOSS_FIGHT`). Everything they do is telegraphed in red and can be walked or Stepped out of; numbers are first guesses.
 All 27 bosses are playable. Arc 1's three are below; from Arc 2 on each boss is data (`BOSS_FIGHT`: its abilities, phases,
 script), and the Foes tab lists every ability's tell, hit and how to beat it.
-- **Gloomhound Alpha:** a hunter. Bite up close; Pounce chains straight into a Bite; **The Hunt** (its signature): it runs a half circle round Lio, its line following him, then locks and lunges from behind. At half HP it Howls and two gloom-wolves join.
+- **Gloomhound Alpha:** a hunter. Bite up close; Pounce chains straight into a Bite; **The Hunt** (its signature): it runs a half circle round Lio, its line following him, then locks and lunges from behind (a column in the way: it pounces over it). At half HP it Howls and two gloom-wolves join; they fall with it. The Godot game has all five moves too (`game/scripts/actors/hound.gd`).
 - **The Thornmother:** rooted; she shapes the arena. Thorn Lash (two lashes and a whip-crack band); **Bramble Hedges** (her signature): thorn lines that stay as hedges for 4.5 s, walling Lio in; Creeping Roots (eruptions walking from her toward him); Weep (thorns all round her except at her trunk: run in, not out); from half HP crows and bramble-snakes. Cleansed: Old Mother Oak.
 - **Shade Sentinel:** slow, heavy, never stops. Cleave; **Whirlwind** (its signature): it spins and walks Lio down, the ring going with it; Shield Rush (crashes into columns, DAZED) chaining into a Quake (two shockwaves that blow him back); Shade Blade, thrown out and back. From half HP every Cleave ends in a Whirlwind.
 

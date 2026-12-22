@@ -135,9 +135,13 @@ func take_hit(damage: int, from: Vector2, tier: Dictionary, stun_ms := 0) -> voi
 	FX.number(get_parent(), global_position + Vector2(0, -30), damage, hp == 0)
 	on_hit()
 	if hp == 0:
-		dead = true
-		collision_layer = 0
-		on_death()
+		fall()
+
+
+func fall() -> void:
+	dead = true
+	collision_layer = 0
+	on_death()
 
 
 func on_hit() -> void:

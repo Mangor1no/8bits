@@ -63,10 +63,9 @@ function gbStart(e, A, opt = {}) {
   else if (A.shape === 'charge') {                   // to the first wall or column, past Lio
     Object.assign(a, { w: A.w, end: a.hit + A.ms + (A.after ?? 400), again: opt.again ?? (gbv(A.bounces, p) ?? 0) });
     gbChargeLen(e, a, A);
-    if (A.flank) {                                   // flank: runs round behind him first, from where it stands, on the side with room
-      const R = Math.max(T(3.2), Math.min(T(4.5), apart(e, h))), a0 = Math.atan2((e.y - h.y) / 0.8, e.x - h.x) * 180 / Math.PI;
-      const room = s => [45, 90, 135, 165].filter(q => { const [x, y] = uv(a0 + s * q); return !blocked(h.x + x * R, h.y + y * R * 0.8, 8); }).length;
-      Object.assign(a, { flank: true, lock: a.hit - (A.lockMs ?? 380), R, R0: Math.hypot(e.x - h.x, (e.y - h.y) / 0.8), a0, fdir: Math.sign(room(1) - room(-1) || Math.random() - 0.5) });
+    if (A.flank) {                                   // flank: runs round behind him first, from where it stands, on the side with room (then it locks its line: gbAct)
+      const a0 = Math.atan2((e.y - h.y) / 0.8, e.x - h.x) * 180 / Math.PI, room = s => gbOpen(e, A, s);
+      Object.assign(a, { flank: true, running: true, hit: Infinity, end: Infinity, turn: a0, left: 165, side: Math.sign(room(1) - room(-1) || Math.random() - 0.5) });
     }
   }
   else if (A.shape === 'mirror') { const ms = gbv(A.ms, p) ?? 2200; Object.assign(a, { hit: g + ms, end: g + ms + (A.tele2 ?? 550) + 350 }); }
@@ -85,6 +84,11 @@ function gbStart(e, A, opt = {}) {
     gbGround(e, A, p);
   }
   e.act = a;
+}
+function gbOpen(e, A, side) {                       // how much of the half circle on that side is free, and, as much again, whether it can lunge at him from its end
+  const h = cb.hero, [near, far] = A.wide[e.phase - 1], R = Math.max(near, Math.min(far, apart(e, h))), a0 = Math.atan2((e.y - h.y) / 0.8, e.x - h.x) * 180 / Math.PI;
+  const shut = (q, k = 1) => { const [x, y] = uv(a0 + side * q); return blocked(h.x + x * R * k, h.y + y * R * 0.8 * k, 8); };
+  return [45, 90, 135, 165].filter(q => !shut(q)).length + ([1, 0.8, 0.6, 0.4].some(k => shut(165, k)) ? 0 : 4);
 }
 function gbChargeLen(e, a, A) {                     // how far a charge runs from here: to the first wall or column
   const [ux, uy] = uv(a.ang); let len = 0;
@@ -176,6 +180,11 @@ function gbGround(e, A, p) {
     });
   }
 }
+// dust kicked up by a beast's hind paws (-1), or by its forepaws, ahead (1): at their height among the others (hound.gd: _dust)
+function gbDust(e, deg, end) {
+  const [ux, uy] = uv(deg), L = BOSSES[e.boss].shadowL * 0.8 * end, x = e.x + ux * L, y = e.y + uy * L * 0.35, g0 = cb.g, I = PROJ.impacts['step-dust'];
+  cb.objs.push({ until: g0 + I.frames * 1000 / I.fps, sortY: () => y, draw: c => impactFrame(c, 'step-dust', Math.floor((cb.g - g0) * I.fps / 1000), Math.round(x), Math.round(y)) });
+}
 function gbAct(e, a, step) {                         // what an attack does once it lands
   const B = gbOwner(e), A = a.A, h = cb.hero, g = cb.g;
   if (a.kind === 'mirror') {                         // it moves as his reflection, across the middle of the arena; then cuts straight through it at him
@@ -201,13 +210,21 @@ function gbAct(e, a, step) {                         // what an attack does once
     }
     return;
   }
-  if (a.kind === 'charge' && a.flank && g < a.hit) { // runs a half circle round him, then turns and comes from behind
-    a.running = g < a.lock;
-    if (a.running) {
-      const k = Math.min(1, (g - a.g0) / Math.max(1, a.lock - a.g0 - 120)), [cx, cy] = uv(a.a0 + a.fdir * 165 * k), R = a.R0 + (a.R - a.R0) * Math.min(1, k * 2);   // from where it stands, widening
-      const tx = Math.max(18, Math.min(CB.W - 18, h.x + cx * R)), ty = Math.max(CB.TOP + 22, Math.min(CB.H - 14, h.y + cy * R * 0.8)), d = Math.hypot(tx - e.x, ty - e.y), v = 0.22 * step, x0 = e.x, y0 = e.y;
-      if (d > 1) { a.way = angTo(e, { x: tx, y: ty }); cbClampMove(e, e.x + (tx - e.x) / d * Math.min(d, v), e.y + (ty - e.y) / d * Math.min(d, v), (x, y) => blocked(x, y, 8)); }
-      a.running = e.moving = Math.hypot(e.x - x0, e.y - y0) > 0.2; a.ang = angTo(e, h); gbChargeLen(e, a, A);   // there: it comes round to face him
+  if (a.kind === 'charge' && a.flank && g < a.hit) { // runs a half circle round him at one pace, then turns and comes from behind
+    if (a.running) {                                 // on from wherever it is now, however he moves (hound.gd: _circle)
+      const within = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), x = e.x - h.x, y = (e.y - h.y) / 0.8, r = Math.hypot(x, y) || 1, deg = (dy, dx) => Math.atan2(dy, dx) * 180 / Math.PI;
+      const turn = deg(y, x), pull = within((within(r, ...A.wide[e.phase - 1]) - r) / 24, -0.7, 0.7);      // out, or in, to its circle
+      a.left -= a.side * angDiff(turn, a.turn); a.turn = turn; a.ang = angTo(e, h); gbChargeLen(e, a, A);
+      if (g - a.g0 > 1900 || a.left <= 0) {
+        if (a.len + a.w < apart(e, h)) { gbStart(e, gbAbility(B, A.over)); return; }      // a column in the way: over it
+        Object.assign(a, { running: false, hit: g + A.lockMs, end: g + A.lockMs + A.ms + A.skid + 200 });
+      } else {
+        const way = deg((a.side * x + y * pull) * 0.8, -a.side * y + x * pull), shut = d => { const [ux, uy] = uv(way + d); return [4, 8].some(q => blocked(e.x + ux * q, e.y + uy * q, 8)); };
+        a.past = [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100].find(d => d * (a.past || 0) >= 0 && !shut(d)) ?? 0;   // along a wall, past a column: as little off its way as it takes, on the side it began
+        a.way = way + a.past; e.moving = true;
+        const back = Math.abs(angDiff(a.way, DIR_DEG[B.dirs[e.view]])), v = B.gallop / 1000 * step * (back > 112 ? 0 : back > 67 ? 0.5 : 1), [ux, uy] = uv(a.way);     // it turns into its run first
+        cbClampMove(e, e.x + ux * v, e.y + uy * v, (px, py) => blocked(px, py, 8));
+      }
     }
     e.aim = a.ang; return;
   }
@@ -267,8 +284,11 @@ function gbAct(e, a, step) {                         // what an attack does once
     if (!a.struck && g >= a.hit && A.shock) gbWave(e, { look: A.look, ...A.shock, name: A.name + ' shock' });
     if (!a.struck && g >= a.hit) { a.struck = true; cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; if (cbBossStrikes(e, a, A.name, A.dmg) && A.grab) gbGulp(e, A); }
   } else if (a.kind === 'charge' && g >= a.hit && !a.stopped) {
-    const k = Math.min(1, (g - a.hit) / A.ms), [ux, uy] = uv(a.ang);
-    e.x = a.x + ux * a.len * k; e.y = a.y + uy * a.len * k; e.moving = true;
+    const run = Math.min(1, (g - a.hit) / A.ms), s = A.skid ? 0.14 : 0, b = s ? Math.max(0, Math.min(1, (g - a.hit - A.ms) / A.skid)) : 0;   // skid: it brakes over the last of the way
+    const k = s ? b : run, at = run * (1 - s) + s * (1 - (1 - b) * (1 - b)), [ux, uy] = uv(a.ang);
+    if (B.shadowL && !a.dust) { a.dust = 1; gbDust(e, a.ang, -1); }
+    if (B.shadowL && a.dust < 2 && b > 0) { a.dust = 2; gbDust(e, a.ang, 1); }
+    e.x = a.x + ux * a.len * at; e.y = a.y + uy * a.len * at; e.moving = true;
     if (A.trail && (!a.lt || Math.hypot(e.x - a.lt[0], e.y - a.lt[1]) > 16)) { a.lt = [e.x, e.y]; gbPuddle(e, e.x, e.y, 10, A.trailMs ?? 3000, A.trailDmg ?? 12, A.trail, A.name); }
     const front = { x: e.x + ux * (e.r ?? 12) * 0.8, y: e.y + uy * (e.r ?? 12) * 0.5 };   // its head or shield, not its middle
     if (!a.struck && dist(front, h) < a.w * 0.6 + 8) { a.struck = true; cbBossStrikes(e, a, A.name, A.dmg); }
@@ -280,12 +300,14 @@ function gbAct(e, a, step) {                         // what an attack does once
     }
   } else if (a.kind === 'leap') {
     if (g >= a.hit - a.air && g < a.hit) {
+      if (B.shadowL && !a.dust) { a.dust = 1; gbDust(e, angTo({ x: a.fx, y: a.fy }, a), -1); }
       const k = (g - (a.hit - a.air)) / a.air;
       e.x = a.fx + (a.tx - a.fx) * k; e.y = a.fy + (a.ty - a.fy) * k; e.gbLift = Math.round((A.height ?? 30) * 4 * k * (1 - k));
     }
     if (!a.struck && g >= a.hit) {
       a.struck = true; e.x = a.tx; e.y = a.ty; e.gbLift = 0; cb.shake = { from: cb.real, ms: 300, amp: 4 };
       cbImpact(A.fx || 'smash-hit', a.x, a.y - 6); if (A.look) cbThornGround(e, 'circle', { x: a.x, y: a.y, r: a.r, tele: 0, what: A.name, dmg: 0, look: A.look });
+      if (B.shadowL) gbDust(e, angTo({ x: a.fx, y: a.fy }, a), 1);
       cbBossStrikes(e, a, A.name, A.dmg);
       if (A.shock) gbWave(e, { look: A.look, ...A.shock, name: A.name + ' shock' });
     }
@@ -377,7 +399,7 @@ function gbStep(e, step) {
   const d = apart(e, h), neck = gbNeck(B, angTo(e, h));
   e.aim = B.dirs.length === 1 ? 90 : angTo(e, h);
   if (g >= e.nextMove && cbFoesSwing()) {
-    const ok = B.abilities.filter(A => ((B.phaseOf && B.phaseOf[A.id]) ?? A.phase ?? 1) <= e.phase && (e.cd[A.id] ?? 0) <= g && d - (A.shape === 'cone' ? neck : 0) <= (A.near ?? 1e9) && d >= (A.far ?? 0)
+    const ok = B.abilities.filter(A => ((B.phaseOf && B.phaseOf[A.id]) ?? A.phase ?? 1) <= e.phase && (e.cd[A.id] ?? 0) <= g && (!A.flank || Math.max(gbOpen(e, A, 1), gbOpen(e, A, -1)) > 2) && d - (A.shape === 'cone' ? neck : 0) <= (A.near ?? 1e9) && d >= (A.far ?? 0)
       && !(A.shape === 'summon' && alive().filter(o => o.summoned).length >= (A.max ?? 3)) && A.auto !== false);
     if (ok.length) {
       let r = Math.random() * ok.reduce((s, A) => s + (A.wt ?? 1), 0), pick = ok[0];
@@ -427,7 +449,12 @@ function gbDraw(ctx, e) {
   let anim = 'idle', f = Math.floor(t / B.anims.idle[2]), push = 0, wob = 0, deg = e.aim, hold = false;
   if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
-    if ((a.kind === 'charge' && (t >= a.hit && !a.stopped || a.running || a.loop && e.moving)) || (a.kind === 'mirror' && t < a.hit && e.moving) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) {
+    const S = B.anims[gbStrikeAnim(B)], lands = a.kind === 'leap' ? a.hit : A.skid ? a.hit + A.ms : Infinity;
+    if (B.bound && (t >= lands || a.kind === 'leap' && t >= a.hit - a.air)) {   // in its strike's drawings: up to the middle one in the air, the rest as it lands, or brakes
+      anim = gbStrikeAnim(B); hold = true; deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.ang;
+      f = t < lands ? [0, 1, 1, 2][Math.floor((1 - (a.hit - t) / a.air) * 4)] : Math.min(S[1] - 1, Math.floor(S[1] / 2) + Math.floor((t - lands) / S[2]));
+    }
+    else if ((a.kind === 'charge' && (t >= a.hit && !a.stopped || a.running || a.loop && e.moving)) || (a.kind === 'mirror' && t < a.hit && e.moving) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) {
       anim = DASH; f = Math.floor(t / (B.bound ? B.anims[DASH][2] : 55)); deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.kind === 'mirror' ? e.aim : a.running ? a.way : a.ang;
       const k = a.kind === 'leap' ? 1 - (a.hit - t) / a.air : a.kind === 'charge' && !a.loop ? (t - a.hit) / A.ms : -1;
       if (B.bound && k >= 0) { hold = true; f = B.bound[Math.min(B.bound.length - 1, Math.floor(k * B.bound.length))]; }
@@ -445,7 +472,7 @@ function gbDraw(ctx, e) {
     else push = Math.max(0, 6 - (t - a.hit) / 40);
     if (a.A.roam && t >= a.hit && t < a.end - (A.after ?? 450)) { anim = gbStrikeAnim(B) || MOVE; hold = true; f = Math.max(0, Math.min(B.anims[anim][1] - 1, A.hitFrame ?? Math.floor(B.anims[anim][1] / 2))); deg = (t * 0.9) % 360; push = 0; wob = 0; }
     if (a.kind === 'charge' && t < a.hit && !a.running && !a.loop) {         // lowers itself, paws, leans back: then goes
-      const from = a.flank ? a.lock : a.g0, sa = gbStrikeAnim(B);         // (after its half circle: from where it stops)
+      const from = a.flank ? a.hit - A.lockMs : a.g0, sa = gbStrikeAnim(B);         // (after its half circle: from where it stops)
       push = -4 * Math.max(0, Math.min(1, (t - from) / 300)); deg = a.ang;
       if (sa && !A.anim) { if (!windup(sa, Math.max(0, t - from) / Math.min(660, a.hit - from))) { anim = sa; hold = true; f = Math.max(0, Math.min(1, Math.floor((t - from) / 260))); } wob = t > a.hit - 300 ? Math.round(Math.sin(t / 25)) : 0; }
     }
@@ -499,6 +526,11 @@ function gbDraw(ctx, e) {
 }
 // what the generic boss's attacks show before they land (the cone, line and ring shapes are drawn by cbBossTelegraph)
 function gbTele(ctx, e, a, f) {
+  if (a.running) {                                    // still running round him: its aim follows him, dotted
+    const h = cb.hero, d = apart(e, h); ctx.fillStyle = '#e0503a';
+    for (let i = 0; i < d; i++) if (i % 6 < 3) ctx.fillRect(Math.round(e.x + (h.x - e.x) * i / d), Math.round(e.y + (h.y - e.y) * i / d), 1, 1);
+    return true;
+  }
   if (a.kind === 'charge' && a.loop) {
     ctx.lineWidth = a.w * 2; ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.ellipse(a.cx, a.cy, a.R, a.R * 0.8, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.ellipse(a.cx, a.cy, a.R, a.R * 0.8, 0, a.a0 * Math.PI / 180, (a.a0 + a.dir * 360 * f) * Math.PI / 180, a.dir < 0); ctx.stroke();

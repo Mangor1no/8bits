@@ -10,6 +10,7 @@ function cbBoss(kind) {
   const B = BOSSES[kind], e = cbEnemy(0);
   for (const [, , , sheet] of Object.values(B.anims)) if (sheet) img(sheet);   // now, or it vanishes at its first strike while they load
   if (B.was) img(B.cleansed.sheet);
+  if (B.shadowL) img(FX(PROJ.impacts['step-dust'].sheet));      // (gbDust)
   return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
     act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0 }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
@@ -74,7 +75,7 @@ function cbBossTelegraph(ctx, e) {
     ctx.restore(); return;
   }
   if (cb.g >= a.hit) return;
-  const f = Math.max(0, Math.min(1, (cb.g - a.g0) / (a.hit - a.g0)));
+  const from = a.flank && !a.running ? a.hit - a.A.lockMs : a.g0, f = Math.max(0, Math.min(1, (cb.g - from) / (a.hit - from)));
   ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.3)'; ctx.lineWidth = 1;
   if (a.kind === 'slam' || (a.A && gbTele(ctx, e, a, f))) { ctx.restore(); return; }
   if (a.kind === 'cone') {

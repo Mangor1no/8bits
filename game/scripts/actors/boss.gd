@@ -17,6 +17,8 @@ const STALK := 34.0                                    # px/s: a walk's planted 
 const GALLOP := 118.0                                  # and a run's at this, for a boss that has both
 const FAR := [84.0, 50.0]                              # such a boss gallops from beyond the first, stalks from the second
 const TURN_MS := 83                                    # its body turns one drawing at a time, at 12 a second
+const PATIENCE := 1500                                 # how long it runs after him before it thinks again
+const HEAVY := {"flash_frames": 2, "knockback_px": 10, "hitstop_ms": 80, "shake_px": 3, "shake_ms": 200}
 const CRASH := 4                                       # the drawing of its fall in which it hits the ground
 const LIES_MS := 300                                   # and how long it lies there before it is cleansed
 
@@ -33,8 +35,10 @@ var state := "rest"
 var state_at := 0
 var attack_i := 0
 var attack := ""
+var struck := false                                    # this strike has landed
 var marker: Marker
 var damage := 10
+var rest_ms := 1000
 var speed := 30.0
 var aim := 2                                           # the way it means to face: its strikes go there, its body (dir)
 var turned_at := 0                                     # follows, turning
@@ -58,6 +62,7 @@ func _ready() -> void:
 	max_hp = 240 + chapter * 40
 	hp = max_hp
 	damage = 10 + chapter / 2
+	rest_ms = 1000 - mini(500, chapter * 15)
 	base_sheet = Game.tex(info["sheet"])
 	for a: Array in info["anims"].values():
 		if a.size() > 3:
@@ -149,7 +154,7 @@ func _way(to: Vector2) -> Vector2:
 		var c := (s.global_position - global_position - Vector2(0, -4)) / half
 		var goal := to / half
 		var near := Geometry2D.get_closest_point_to_segment(c, Vector2.ZERO, goal)
-		if near != goal and near.distance_to(c) < 1.45:
+		if c.dot(goal) > 0.0 and near != goal and near.distance_to(c) < 1.45:      # ahead of it: one behind it is in nobody's way
 			var side := -1.0 if goal.cross(c) > 0.0 else 1.0
 			return (c.rotated(side * asin(minf(1.0, 1.5 / c.length()))) * half).normalized()
 	return to.normalized()
@@ -183,8 +188,11 @@ func _physics_process(_dt: float) -> void:
 	if dead:
 		_end(hero)
 		return
-	if hero == null or hero.dead:
-		velocity = Vector2.ZERO
+	if hero == null or (hero.dead and not _striking()):
+		velocity = Vector2.ZERO                        # he is beaten: it ends the strike it is in, and stands over him
+		marker.visible = false
+		if state != "rest":
+			_rest(0)
 		_frame(true)
 		return
 	var to := hero.global_position - global_position
@@ -194,17 +202,14 @@ func _physics_process(_dt: float) -> void:
 			if state_at - t < TURN_MS * 4:             # it comes round to him before it sets off
 				_face(to)
 			if t >= state_at:
-				if speed > 0.0 and (to / reach).length() > 1.0 and _gait(to.length()):
-					state = "move"
-				else:
-					_windup(hero)
+				_next(hero)
 		"move":
 			_gait(to.length())
 			var way := _way(to)
 			_face(way)
 			velocity = way * speed
-			if (to / reach).length() <= 1.0:
-				_windup(hero)
+			if (to / reach).length() <= 1.0 or t - state_at > PATIENCE:
+				_next(hero)
 		"windup":
 			velocity = Vector2.ZERO
 			marker.progress = clampf(float(t - state_at) / WINDUP_MS, 0.0, 1.0)
@@ -217,18 +222,44 @@ func _physics_process(_dt: float) -> void:
 			velocity = Vector2.ZERO
 			var a: Array = info["anims"][attack]
 			var frames := int(a[1])
-			if marker.visible and anim_time() >= (frames / 2) * int(a[2]):
-				marker.flash_at = t
-				var p := marker.position
-				var d := (hero.global_position - p) / Vector2(marker.radius, marker.radius * 0.62)
-				if d.length() <= 1.0:
-					hero.take_hit(damage, p, {"flash_frames": 2, "knockback_px": 10, "hitstop_ms": 80, "shake_px": 3, "shake_ms": 200}, 0)
-				marker.visible = false
+			if not struck and anim_time() >= (frames / 2) * int(a[2]):
+				_land(hero, damage)
 			if anim_time() >= frames * int(a[2]):
-				_rest(1000 - mini(500, chapter * 15))
-	move_and_slide()
+				_rest(rest_ms)
+		_:
+			_own(t, hero)
+	if velocity:                                       # standing, or in the air, it is not pushed off its place
+		move_and_slide()
 	_turn()
 	_frame(state == "rest" or state == "move")
+
+
+func _own(_t: int, _hero: Hero) -> void:
+	## The states of a boss with moves of its own (Hound).
+	pass
+
+
+func _striking() -> bool:
+	## It cannot stop now.
+	return state == "strike"
+
+
+func _next(hero: Hero) -> void:
+	## It has rested, come near him, or run after him for a while: near enough it strikes, else it goes after him.
+	var to := hero.global_position - global_position
+	if speed > 0.0 and (to / reach).length() > 1.0 and _gait(to.length()):
+		state = "move"
+		state_at = Game.now()
+	else:
+		_windup(hero)
+
+
+func _land(hero: Hero, dmg: int) -> void:
+	## The strike comes down on what its marker shows.
+	struck = true
+	marker.land()
+	if marker.holds(hero.global_position):
+		hero.take_hit(dmg, marker.position, HEAVY, 0)
 
 
 func _windup(hero: Hero) -> void:
@@ -236,24 +267,23 @@ func _windup(hero: Hero) -> void:
 	if list.is_empty():
 		_rest(800)
 		return
-	attack = list[attack_i % list.size()]
 	attack_i += 1
+	_begin(list[(attack_i - 1) % list.size()], hero)
+
+
+func _begin(strike: String, hero: Hero) -> void:
+	attack = strike
+	struck = false
 	var to := hero.global_position - global_position
 	aim = dir8(to / reach)
 	var root := attack.rstrip("23X")
 	if root in SPECIAL:
-		marker.position = global_position
-		marker.radius = maxf(maxf(34.0, cell * 0.32), reach.x * 1.1)
+		marker.mark(global_position, maxf(maxf(34.0, cell * 0.32), reach.x * 1.1))
 	elif speed > 0.0:
 		var ahead := clampf((to / reach).length(), 0.4, 0.8) if length > 0.0 else 0.8        # no safe spot under its chin
-		marker.position = global_position + Vector2.from_angle(aim * PI / 4.0) * reach * ahead
-		marker.radius = maxf(20.0, cell * 0.2)
+		marker.mark(global_position + Vector2.from_angle(aim * PI / 4.0) * reach * ahead, maxf(20.0, cell * 0.2))
 	else:
-		marker.position = hero.global_position
-		marker.radius = 22.0
-	marker.position = marker.position.round()
-	marker.progress = 0.0
-	marker.visible = true
+		marker.mark(hero.global_position, 22.0)
 	state = "windup"
 	state_at = Game.now()
 	anim = ""
@@ -399,28 +429,53 @@ class Freed extends Sprite2D:
 
 
 class Marker extends Node2D:
-	## The telegraph on the ground: a red ring that fills inward in 4 hard steps, white for a frame as it lands.
-	var radius := 20.0
+	## The telegraph on the ground, red, filled in 4 hard steps, and white for a moment as it lands (marker.gdshader):
+	## a ring that fills inward, or, with a `line`, a band that fills along it. While it only `aims`, that line is dotted.
+	const FLAT_RING := 0.62
+	const RED := Color8(0xE0, 0x50, 0x3A)
+	const WHITE := Color8(0xFF, 0xF6, 0xDC)
+	const WHITE_MS := 60
+
+	var radius := 20.0                                 # half as wide as the band, too
+	var line := Vector2.ZERO
+	var aims := false
 	var progress := 0.0
-	var flash_at := -10000
-	var look := []                                     # what it shows: drawn again only when that changes
+	var landed_at := -1
+
+	func _init() -> void:
+		material = ShaderMaterial.new()
+		material.shader = preload("res://shaders/marker.gdshader")
+
+	func mark(at: Vector2, r: float, along := Vector2.ZERO) -> void:
+		position = at.round()
+		radius = r
+		line = along
+		aims = false
+		progress = 0.0
+		landed_at = -1
+		visible = true
+
+	func land() -> void:
+		landed_at = Game.now()
+
+	func holds(p: Vector2) -> bool:
+		## What it shows is what is hit.
+		var q := (p - position) / Vector2(1, FLAT_RING)
+		var way := line / Vector2(1, FLAT_RING)
+		if way:
+			var along := q.dot(way) / way.length()
+			return along >= 0.0 and along <= way.length() and absf(q.cross(way)) / way.length() <= radius
+		return q.length() <= radius
 
 	func _process(_dt: float) -> void:
-		var now := [radius, ceilf(progress * 4.0), Game.now() - flash_at < 60]
-		if look != now:
-			look = now
+		if landed_at >= 0 and Game.now() - landed_at >= WHITE_MS:
+			visible = false
+		if visible:
+			for k in ["radius", "line", "aims"]:
+				material.set_shader_parameter(k, get(k))
+			material.set_shader_parameter("fill", ceilf(progress * 4.0) / 4.0)
+			material.set_shader_parameter("colour", WHITE if landed_at >= 0 else RED)
 			queue_redraw()
 
 	func _draw() -> void:
-		var ry := radius * 0.62
-		var fill := ceilf(progress * 4.0) / 4.0
-		var c := Color8(0xFF, 0xF6, 0xDC) if Game.now() - flash_at < 60 else Color8(0xE0, 0x50, 0x3A)
-		for y in range(-int(ry), int(ry) + 1):
-			for x in range(-int(radius), int(radius) + 1):
-				var d := Vector2(x / radius, y / ry).length()
-				if d > 1.0:
-					continue
-				if d > 0.86:
-					draw_rect(Rect2(x, y, 1, 1), c)
-				elif d > 1.0 - fill * 0.86 and (x + y) % 2 == 0:
-					draw_rect(Rect2(x, y, 1, 1), Color(c, 1.0))
+		draw_rect(Rect2(Vector2.ZERO, line.round()).abs().grow(ceilf(radius) + 1.0), Color.WHITE)
