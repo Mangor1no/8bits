@@ -85,7 +85,7 @@ And from Slynyrd's Pixelblog 55/56/22 and the quadruped walk rules:
 - **Attack**: wind-up, launch, smear, jaws, snap (the hit), rebound, settle. The hit falls on drawing `frames / 2`.
 - **Hurt** 4 frames ~70 ms: jolt back 2 px (the feet slide too, as knockback), eyes squeezed shut, ears
   pinned, then ease back.
-- Deaths: the game plays the baked knockdown/dissolve (`enemy-deaths`). A drawn death is optional.
+- **Deaths**: a mob plays the baked knockdown/dissolve (`enemy-deaths`). A boss gets a drawn fall and its cleansing (below).
 - **Keep everything inside the cell**, the lunge included. Check the bbox of every posed frame.
 
 ## Every frame drawn whole
@@ -158,6 +158,20 @@ What the views taught:
   Wellcome Collection `B20133856`). A true leap, then a true bunch with the hind paws passing the forelegs.
 - **The whole body howls**: the rump sinks, the back slopes, the chest lifts. A head tipped back on a level body looks stuck on.
 
+## The fall and the cleansing (gloomhound)
+- **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
+  and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
+  where they land. `dim` puts its fire out drawing by drawing.
+- **Lying down is a drawing of its own**, not the standing one lowered: a folded haunch, the belly flat on the ground, the far hind
+  leg left out, the chin on the paws so that the collar shows, a shut mouth without fangs. From behind the head lies low between
+  the shoulders with its ears up; without the ears it is an anteater. Extra side licks and tail licks read as a second tail.
+- **`builders/cleanse.py` burns the last drawing away** (9 drawings, the pen again): its fire lights up gold, the gold eats the coat
+  from the outside in, the light fills it, the flames close over it, stand tall, and part. A face eaten away in pieces is a horror,
+  and scraps of body look like mud: turn it to light first, and let the flames cover what is left.
+- `bosses.json` then says who it `was` (a name in `npc/cast.json`; it needs a `shake` animation) and in which drawing to `reveal` it.
+  The game plays this in `Boss._end` and `Boss.Freed`, the page in `cbDrawFall`. Keep their times alike.
+- A kill freezes the picture for 150 ms: start the fall's clock after that, or its first drawing is never seen.
+
 ## In the game
 - `boss_assets.py` packs a boss's projects into its sheet (`handdrawn_assets.boss_frames`). Re-bake its dissolve afterwards
   (`reprocess._deaths`).
@@ -192,6 +206,6 @@ What the views taught:
   Judged "got improvement but still bad".
 - 2026-12-21: v3 reworked from the CraftPix fox (above), with idle, run, attack, hurt and death in the down,
   up and side views, now in the game (cell 44, anchor 22,34, deaths re-baked). Waiting for the user's verdict.
-- 2026-12-22: the Gloomhound redrawn with the pen: 46 drawings a view, 230 in all (idle 6, walk 12, run 6, attack_windup 4,
-  attack 6, howl_windup 4, howl 8), in the game (cell 128). Pixelorama exports every frame alike. Skeletor's handles are
+- 2026-12-22: the Gloomhound redrawn with the pen: 54 drawings a view, 270 in all (idle 6, walk 12, run 6, attack_windup 4,
+  attack 6, howl_windup 4, howl 8, death 8), in the game (cell 128), with its cleansing. Pixelorama exports every frame alike. Skeletor's handles are
   unchecked on screen (the extension was not enabled). Waiting for the user's verdict.

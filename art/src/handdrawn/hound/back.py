@@ -3,7 +3,7 @@ import math
 
 from lib.pen import Part, curve, minus, points, shorter
 
-from .drawing import (FAR, HOWLS, Limb, canvas, collar_part, folded, glow, higher, howl_pose, landmarks, limb, mane_part,
+from .drawing import (FAR, HOWLS, Limb, burning, canvas, collar_part, folded, glow, higher, howl_pose, landmarks, limb, mane_part,
                       seat, shape, staged, tail_part)
 from .fire import UNEVEN, blown, licks, on_neck, ring
 from .skeleton import Bones, View, clamp, leg_rest
@@ -90,10 +90,12 @@ def howling(cv, pose):
     return p
 
 
-def body(cv, b):
+def body(cv, b, lies):
     def sym(t):
         return shape(t, b, 'ch', sym=True)
     p = Part(cv, 'body')
+    if lies:                                                            # its ribs spread on the ground
+        p.fill(sym('hp: 0,20 14,24 ht: 14.6,33 cs: 15,41 ch: 12.6,47 0,49'), '2')
     p.fill(sym('rp: 0,13 6,14 hp: 11.6,19 13.6,25 12.4,30.6 ht: 10.4,35 cs: 11.4,40 13,45 ch: 10,50 0,52'), '3')
     p.tone(sym('ht: 0,33 4,33.6 8,35 cs: 9.4,40 11,45 ch: 9,50 0,52'), '4')
     p.tone(sym('ht: 0,29 6,30 6.4,33 4.4,37 cs: ~2,-.4,2 3,44 0,45'), '5')                          # the light on its spine
@@ -137,6 +139,7 @@ def below(lick, top):
     return (shorter(pts, clamp((top - root) / (tip - root), .4, 1)), width, a) if tip > max(top, root) else lick
 
 
+PLUNGE, LYING = 4, 6                                # felled, only the top of its head shows past its shoulders
 HEM = (-6.5, 6, -1.6, 13), (6, 5, 2.4, 13), (-.6, 9, 1, 12)         # how far to the right, how far down, its lean, its width
 
 
@@ -151,7 +154,9 @@ def hem(pose):
 
 
 def draw(pose):
-    pose = staged(pose.solve(), bow=26, ears=26, tail=14, wag=34, curl=26, steep=180 if pose.solve().sits else 0)
+    pose.solve()
+    pose = staged(pose, bow=26, ears=50 if pose.lies else 26, tail=14, wag=74 if pose.struck and pose.felled else 34, curl=26,
+                  steep=180 if pose.sits else 0)                        # (the crash flings its tail out where it shows)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     howls, raised = pose.head > HOWLS, min(1, pose.bristle)
@@ -167,14 +172,17 @@ def draw(pose):
 
     low_head = v.of(pose, 'neck', 8, 45)[1] - v.of(pose, 'head', 22, 43)[1] + (1 if pose.sits else 10)
     lift = 0 if howls else clamp(low_head, 0, 17)                       # behind the shoulders, the head is cheated up
+    if pose.felled:
+        lift = LYING if pose.lies else PLUNGE
 
     def burn(x, a):                     # a crown of flame round the head, as from the front, low over the collar; its speed
         up = 1 - .5 * raised            # lays it flat
         if abs(a) < 20:
             return (.42 if x > 9 else .6) * up, 1, .55 * (1 - .8 * pose.wind)
-        if x < 9 or abs(a) > 100:
-            return UNEVEN.get(a, 1), 1 + .5 * raised, 0
-        return (1.1 * up if abs(a) < 50 else 1.2) * max(1, .95 / pose.flare) * UNEVEN[a], 1, .87 * (1 - .75 * pose.wind)
+        if x < 9 or abs(a) > 100:                                       # (thrown up, its low licks would be second tails)
+            return UNEVEN.get(a, 1) * (.35 if pose.struck else 1), 1 + .5 * raised, 0
+        low = 1.3 if pose.lies else max(1, .95 / pose.flare)
+        return (1.1 * up if abs(a) < 50 else 1.2) * low * UNEVEN[a], 1, .87 * (1 - .75 * pose.wind)
 
     def fall(x, a):                     # behind the shoulders it falls over the spine, towards us, to a ragged point
         return (.62, .3, -1.1) if howls else (.98 if not a else .5 if a > 0 else .68, .8, -1.1 * (1 - pose.wind))
@@ -203,6 +211,6 @@ def draw(pose):
     for q in (mane, fire) if fire else (mane,):                         # it melts into the coat, not into the other fire
         tail.soft = minus(tail.soft, q.mask)
     parts = [leg('rf', 7), leg('lf', -7), mane_part(cv, 'mane below', v, low) if low else None, head(cv, b, pose, lift),
-             collar_part(cv, v, pose, -span, span, 0, 1.6 if howls else lift - 4.2 - 2.4 * pose.wind, 1.3, 4, (.12, .4), 0), body(cv, b),
+             collar_part(cv, v, pose, -span, span, 0, 1.6 if howls else lift - 4.2 - 2.4 * pose.wind, 1.3, 4, (.12, .4), 0), body(cv, b, pose.lies),
              leg('rh', 7.6), leg('lh', -7.6), back, mane, fire, tail]
-    return [p for p in parts if p]
+    return burning(parts, pose)

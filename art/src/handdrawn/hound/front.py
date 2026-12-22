@@ -3,8 +3,8 @@ import math
 
 from lib.pen import Part
 
-from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, canvas, collar_part, folded, glow, higher, howl_pose,
-                      landmarks, limb, mane_part, shape, staged, tail_part, under_collar)
+from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_part, folded, glow, higher, howl_pose,
+                      landmarks, limb, mane_part, seat, shape, staged, tail_part, under_collar)
 from .fire import UNEVEN, blown, licks
 from .skeleton import HEAD, View, clamp, leg_rest
 
@@ -34,12 +34,20 @@ HIND = Limb('hind', '''hp: -5,27 th: -5.6,23 sh: -4.6,18.6 mt: -3.8,14 toe: -5.4
     ('3', 'toe: -4.4,10.8 -2,12 2,12 4.4,10.8 4.6,8.8 -4.6,8.8'), ('1', 'toe: -8,6.6 8,6.6 8,2 -8,2')],
     [('1', 'toe: -2.9,8.4 -2.9,4.6'), ('1', 'toe: .1,8.8 .1,4.6'), ('1', 'toe: 3.1,8.4 3.1,4.6')],
     'toe: -4.2,5.6 -1.4,5.6 1.6,5.6 4.4,5.6')
+SEAT = Limb('hind', '''hp: -6,6 -1,9.6 4.4,8.4 8.4,3.6 9.4,-3 7.6,-9 toe: 5.6,2 5.8,-1 4.6,-3.4! -4.6,-3.4! -5.6,-1 -5,2 hp: -7,-8''', [
+    ('4', 'hp: -5,6 -1,9 4,8 7.6,3.6 8,0 ~3,-1.6,-1.6 1,-2 ~2,-1.4,-2 -5,2'),
+    ('5', 'hp: -1,8 3.4,7.4 6.4,3.6 ~2,-1.4,-1.6 1,2.4 ~1,-1,-2 -1.4,5'), ('2', 'hp: -9,-6 10,-5 9,-11 toe: 8,3 8,-5 -8,-5'),
+    ('3', 'toe: -4.4,.8 -2,1.8 2,1.8 4.4,.8 4.6,-1.2 -4.6,-1.2'), ('1', 'toe: -8,-1.8 8,-1.8 8,-5 -8,-5')], [],
+    'toe: -3,-2.6 0,-2.6 3,-2.6')                                       # its haunches, to both sides of it as it lies
 
 
-def body(cv, b):
+def body(cv, b, lies):
     def s(t):
         return shape(t, b, 'ch', sym=True)
     p = Part(cv, 'body')
+    if lies:                                                            # its back, away from us to the rump
+        p.fill(s('hp: 0,43 5,42.4 9,38 9,30 bk: 9,30 0,30'), '2')
+        p.tone(s('hp: 0,43 4,42 5.6,38 bk: 4,32 0,30'), '3')
     p.fill(s('bk: 0,41 7,39 ch+bk: 12,33 ch: 14,26 12.6,18 cb: 8,12 3,8.6 0,8.4'), '3')
     p.tone(s('cb: 0,18 6,17 12,20 12,8 0,8'), '2')
     p.tone(s('cb: 0,13 5,13 8,14 8,8 0,8'), '1')
@@ -77,12 +85,16 @@ def _nearer(bones, k, tags):
         bones[t] = (lambda f: lambda x, z: (cx + (f(x, z)[0] - cx) * k, cz + (f(x, z)[1] - cz) * k))(bones[t])
 
 
+CHIN = -6                                           # how low its chin comes as it lies: the bell still hangs under it
+
+
 def head(cv, b, pose):
     if pose.head > HOWLS:
         return howling(cv, pose)
     tags = ('sk', 'br', 'ck', 'mz', 'nz', 'eb', 'er', 'jw', 'jm')
     b['er'] = folded(b['eb'], pose.fold / 60, 5.5, -13)
-    b = higher(b, 3, tags)                                              # (the head was drawn 3 px too low)
+    on_paws = max(0, CHIN - b['mz'](0, 9.6)[1]) if pose.lies else 0     # its chin comes down on its paws, not before them
+    b = higher(b, 3 + on_paws, tags)                                    # (the head was drawn 3 px too low)
     gape = 11 * math.sin(math.radians(min(78, pose.jaw * 1.5)))         # seen end-on, a jaw opens straight down
     b['jw'], b['jm'] = _dropped(b['mz'], gape), _dropped(b['mz'], gape * .45)
     _nearer(b, 1 + clamp(pose.head_at[0] - HEAD[0], 0, 20) * .009, tags)
@@ -101,7 +113,7 @@ def head(cv, b, pose):
         p.tone(ear('eb: 5.6,36.6 er: 10,48! eb: 11,34'), 'i')
         p.tone(ear('eb: 6.6,36 er: 9.8,43.4! eb: 10,34'), 'j')
     # the lower jaw and the inside of the mouth; shut or snarling, the chin is tucked up between the flews
-    shut = pose.jaw < 12.5
+    shut, asleep = pose.jaw < 12.5, pose.eye == 'asleep'
     p.fill(sym('mz: 0,19 4.6,17 jm: 4.6,13.4 jw: 3.8,11 2.4,9.8 0,9.6' if shut else
                'mz: 0,19 7,18 jm: 7.4,15.6 jw: 5.4,12.6 3.4,10.8 0,10.4'), 'a')
     p.tone(sym('jw: 0,11.6 2.4,11.6 2.2,10.2 0,9.9' if shut else 'jw: 0,12.4 3.4,12.6 3,11.2 0,10.8'), 'b')
@@ -126,19 +138,20 @@ def head(cv, b, pose):
     p.tidy()
     x, z = b['nz'](0, 22.4)
     p.stamp(['.kkkkk.', 'kkKKkkk', 'kkkkkkk', '.kkkkk.', '..kkk..'], round(x) - 3.5 + .01, round(z))
-    p.line(s('nz: 0,18 mz: 0,16.6', closed=False), 'm')
+    lips = '1' if asleep else 'm'
+    p.line(s('nz: 0,18 mz: 0,16.6', closed=False), lips)
     for k in (1, -1):
         p.line(shape('mz: 0,16.4 2.2,15.2 4.2,13.4 6,12.8 7.6,14' if shut else 'mz: 0,16.4 2.6,15.4 5.4,16.2 7.4,18.4', b, 'mz', False,
-                     flip=k < 0), 'm')
+                     flip=k < 0), lips)
     lip = 14.4 if shut else 15.8
-    for k in (1, -1):                                                   # the fangs
+    for k in () if asleep else (1, -1):                                 # the fangs
         p.fill([b['mz'](k * 3.6 - 1, lip), b['mz'](k * 3.6 + 1, lip), b['mz'](k * 3.6, lip - 3.6)], 'W')
         if pose.jaw > 12:
             p.fill([b['jw'](k * 3.6 - .9, 12.6), b['jw'](k * 3.6 + .9, 12.6), b['jw'](k * 3.6, 15.6)], 'W')
     # the eyes: embers under a heavy brow
     x, z = b['br'](0, 31)
     eye = ['kk.....', 'keYk...', 'keWYkk.', '.kEEYek', '..kkEek']
-    if pose.eye == 'shut':
+    if pose.eye != 'rest':
         eye = ['.......', '.44....', 'k4444..', '.kkk44.', '....kkk']
     p.stamp(eye, round(x) - 10, round(z), clip=True)
     p.stamp([r[::-1] for r in eye], round(x) + 3, round(z), clip=True)
@@ -192,12 +205,15 @@ def tail_aside(pose):
 
 
 def draw(pose):
-    pose = staged(pose.solve(), bow=18, tail=10, wag=42, curl=66)
+    pose.solve()
+    pose = staged(pose, bow=18, ears=34 if pose.lies else 66, tail=10, wag=42, curl=66)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     lifted = clamp(pose.head / 60, 0, 1) if pose.head > HOWLS else 0.0          # the chin off the collar
 
     def leg(key, r):
+        if pose.lies and key[1] == 'h':
+            return seat(cv, 'right hind' if r > 0 else 'left hind', SEAT, v, pose, key, r, FAR, None, r > 0)
         d, on, far = (HIND, {'hp': b['hp']}, True) if key[1] == 'h' else (FORE, {'ch': b['ch']}, False)
         j0 = [v.at(x, z, r) for x, z in leg_rest(d.kind)]
         side = 'right' if r > 0 else 'left'
@@ -208,11 +224,11 @@ def draw(pose):
     def burn(x, a):                                                             # the crest is hidden by a howling muzzle
         return .5 if lifted and not a else UNEVEN.get(a, 1), 1, 0
     mane = [blown(pose, q) for q in sorted(licks(pose, burn), key=lambda l: l[0][0][0])]    # the shoulders' first
-    parts = [tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), -6, False, 0, *tail_aside(pose)), leg('rh', 9.4), leg('lh', -9.4), body(cv, b),
+    parts = [tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), -6, False, 0, *tail_aside(pose)), leg('rh', 9.4), leg('lh', -9.4), body(cv, b, pose.lies),
              leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), 60),
              ruff(cv, b) if lifted else bib(cv, pose)]
     collar = collar_part(cv, v, pose, 76, 284, 0, -7.6 + 5 * lifted, 1.42 - .3 * lifted)
     bell = bell_part(cv, *bell_at(v, pose, 0, -8.6 + 5 * lifted), BELL_NEAR)
     face = head(cv, b, pose)                                                    # the jaw hangs over the bell; a howl bares it
     parts += [face, collar, bell] if lifted else [collar, bell, face]
-    return [p for p in parts if p]
+    return burning(parts, pose)

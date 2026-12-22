@@ -358,9 +358,26 @@ func _ready() -> void:
 	hero.dir = 4
 	hero._land(hero.moves["combo"][0])
 	check(gh.hp < whole, "a sword at the hound's nose hits it (%d -> %d)" % [whole, gh.hp])
+	gh.take_hit(1, gh.position + Vector2(0, 20), {"hitstop_ms": 200, "flash_frames": 6}, 0)
+	await frames(3)
+	check(gh.frozen() and gh.sprite.material.get_shader_parameter("amount") == 1.0, "a hit shows it white while it is frozen")
+	# its fall is drawn: the freeze holds the first drawing, and every one of them is shown
 	gh.take_hit(9999, gh.position + Vector2(0, 20), {"hitstop_ms": 0}, 0)
-	await frames(10)
-	check(gh.anim == "dissolve", "the boss dissolves")
+	hero.position = gh.position + Vector2(40, -10)
+	var fell := [gh.sprite.frame % gh.sprite.hframes]
+	var burnt := []
+	while gh.is_physics_processing():
+		await frames(1)
+		var seen: Array = fell if gh.anim == "death" else burnt
+		var drawn: int = gh.sprite.frame % gh.sprite.hframes
+		if seen.is_empty() or seen[-1] != drawn:
+			seen.append(drawn)
+	check(fell == range(8) and burnt == range(9), "the hound falls, then burns away, drawing by drawing %s %s" % [fell, burnt])
+	check(gh.freed != null and gh.freed.entry["name"] == "Biscuit" and gh.freed.facing == "right" and not gh.sprite.visible,
+		"and leaves Biscuit, turned to Lio")
+	check(level().cleared and level().hud.title == "Cleansed!", "the lair is cleansed")
+	await frames(60)
+	check(is_instance_valid(gh) and gh.freed.frame < 4 * gh.freed.hframes, "Biscuit has shaken himself off and stands there")
 	check(await wait_for("overworld.gd", 900) and level().area_id == "frostpeak", "a won lair sends him back to the Frozen Pass")
 
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells

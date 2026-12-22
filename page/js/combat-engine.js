@@ -281,7 +281,11 @@ function cbKill(e, h) {
   if (e.shadow) e.act = null;
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
     const B = BOSSES[e.boss]; e.act = null;
-    cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5); cb.slowUntil = cb.real + 700;
+    cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5);
+    if (B.was) {                                     // its fall is drawn: the blow holds, then it goes at its own pace, and lands
+      e.diedAt += 150; cb.dim.until += 700;
+      cbAt(e.diedAt + CB_CRASH * B.anims.death[2], () => { cb.shake = { from: cb.real, ms: 200, amp: 3 }; });
+    } else cb.slowUntil = cb.real + 700;
     cbLog(B.script ? `  ✦ ${B.cleansed.who}` : `  ✦ ${B.name} is cleansed: under the ${B.cleansed.under || 'smoke'}, ${B.cleansed.who}`);
   } else cbLog(`  ✕ ${e.shadow ? cbShadowName(e) : (e.big ? 'big ' : '') + (cbFoe() === 'orc' ? 'orc' : 'dummy')} down`);
   cb.killsSince = (cb.killsSince || 0) + 1;

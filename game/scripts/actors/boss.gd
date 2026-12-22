@@ -5,17 +5,20 @@ extends Actor
 ## stands; howls, weeps and songs hit all round it. Every strike is telegraphed by a ground marker that
 ## fills in hard steps (combat-hit-feel: readable, then heavy), while the boss plays "<strike>_windup" or, with
 ## no such drawings, holds the strike's first. Bosses with phase sheets (the Keeper at
-## chapter 21, the Hollow Keeper) change form at their HP thresholds. They die by their baked dissolve.
+## chapter 21, the Hollow Keeper) change form at their HP thresholds. They die by their baked dissolve; one whose
+## fall is drawn falls first, and is cleansed as it lies: what it was is left standing there.
 
 signal hp_changed
 
 const SPECIAL := ["howl", "weep", "sing"]
-const NOT_ATTACKS := ["idle", "walk", "run", "cleansed", "dissolve", "knockdown"]
+const NOT_ATTACKS := ["idle", "walk", "run", "cleansed", "death", "dissolve", "knockdown"]
 const WINDUP_MS := 650
 const STALK := 34.0                                    # px/s: a walk's planted paws are drawn to hold the ground at this,
 const GALLOP := 118.0                                  # and a run's at this, for a boss that has both
 const FAR := [84.0, 50.0]                              # such a boss gallops from beyond the first, stalks from the second
 const TURN_MS := 83                                    # its body turns one drawing at a time, at 12 a second
+const CRASH := 4                                       # the drawing of its fall in which it hits the ground
+const LIES_MS := 300                                   # and how long it lies there before it is cleansed
 
 var id := "gloomhound"
 var info: Dictionary
@@ -41,6 +44,9 @@ var safe_until := 0
 var box := Vector2.ZERO                                # its collision box
 var footprints: Array = []                             # a four-legged boss's shadow, facing each way
 var ghost := Sprite2D.new()                            # Lio's outline, clipped to this boss: it shows where he is hidden
+var crashed := false
+var was: Dictionary                                    # what it was before the smoke took hold of it (npc/cast.json)
+var freed: Freed                                       # and that, once it is cleansed
 
 
 func _ready() -> void:
@@ -57,6 +63,11 @@ func _ready() -> void:
 	for a: Array in info["anims"].values():
 		if a.size() > 3:
 			pages.append(Game.tex(a[3]))
+	if info.has("was"):
+		for p: Dictionary in Game.data("npc/cast.json")["people"]:
+			if p["name"] == info["was"]:
+				was = p
+				pages.append(Game.tex(p["sheet"]))
 	make_sprite(base_sheet, Vector2i(cell, cell), Vector2i(int(info["anchor"][0]), int(info["anchor"][1])),
 		Vector2i(maxi(15, int(info.get("shadowW", 14)) * 2 + 1), 7))
 	reach = Vector2.ONE * maxf(24.0, cell * 0.24)
@@ -171,18 +182,13 @@ func _rest(ms: int) -> void:
 
 
 func _physics_process(_dt: float) -> void:
+	update_hit_reactions()                             # before the freeze stops it: the white flash is shorter than that
 	if frozen():
 		return
-	update_hit_reactions()
 	var t := Game.now()
 	var hero := get_tree().get_first_node_in_group("hero") as Hero
 	if dead:
-		var a: Array = info["anims"][anim]
-		if anim_time() > int(a[1]) * int(a[2]) + 200:
-			died.emit()
-			queue_free()
-			return
-		_frame(false)
+		_end(hero)
 		return
 	if hero == null or hero.dead:
 		velocity = Vector2.ZERO
@@ -299,9 +305,88 @@ func take_hit(dmg: int, from: Vector2, tier: Dictionary, _stun_ms := 0) -> void:
 func on_death() -> void:
 	marker.visible = false
 	anim = ""
+	if info["anims"].has("death"):
+		play("death")
+		anim_from = stop_until                         # the freeze holds the blow, the first drawing of its fall
+		_frame(false)
+		return
 	play("dissolve" if info["anims"].has("dissolve") else _name("idle"))
 	if shadow:
 		shadow.visible = false
+
+
+func _end(hero: Hero) -> void:
+	var a: Array = info["anims"][anim]
+	var i := anim_time() / int(a[2])
+	var over := anim_time() - int(a[1]) * int(a[2])
+	if anim == "death":
+		if i >= CRASH and not crashed:
+			crashed = true
+			Game.shake(3, 200)
+		if over >= LIES_MS:
+			play("dissolve")
+	elif was:
+		if freed == null:
+			shadow.visible = i < int(info["reveal"]) - 2        # until the flames close over it
+			if i >= int(info["reveal"]):
+				_free_it(hero)
+		if over >= 0:                                  # the last spark is out, and it stays there
+			sprite.visible = false
+			died.emit()
+			set_physics_process(false)
+			return
+	elif over > 200:
+		died.emit()
+		queue_free()
+		return
+	_frame(false)
+
+
+func _free_it(hero: Hero) -> void:
+	## What it was stands in the last of the blaze, turned to Lio (never its back: he should see who it is).
+	freed = Freed.new()
+	freed.entry = was
+	var to := hero.global_position - global_position if hero else Vector2.DOWN
+	freed.facing = "down" if to.y >= absf(to.x) else "left" if to.x < 0.0 else "right"
+	add_child(freed)
+	move_child(freed, sprite.get_index())
+	footprints = []
+	shadow.texture = blob(19, 5)
+	shadow.visible = true
+
+
+class Freed extends Sprite2D:
+	## A person or creature the smoke had hold of (npc/cast.json): all light at first, then it shakes itself off, and
+	## stands there.
+	const LIT_MS := 83
+	const LIGHT := Vector3(255, 234, 148) / 255.0
+
+	var entry: Dictionary
+	var facing := "down"
+	var from := Game.now()
+
+	func _ready() -> void:
+		texture = Game.tex(entry["sheet"])
+		hframes = texture.get_width() / int(entry["frame"][0])
+		vframes = texture.get_height() / int(entry["frame"][1])
+		centered = false
+		offset = -Vector2(entry["anchor"][0], entry["anchor"][1])
+		material = ShaderMaterial.new()
+		material.shader = FLASH
+		material.set_shader_parameter("tod", Game.tod)
+		material.set_shader_parameter("tint", LIGHT)
+		_process(0.0)
+
+	func _process(_dt: float) -> void:
+		var t := Game.now() - from - LIT_MS
+		material.set_shader_parameter("amount", 1.0 if t < 0 else 0.0)
+		var a: Array = entry["anims"].get("shake", entry["anims"]["idle"])
+		var f := maxi(0, t) / int(a[2])
+		if f >= int(a[1]):
+			t -= int(a[1]) * int(a[2])
+			a = entry["anims"]["idle"]
+			f = t / int(a[2]) % int(a[1])
+		frame = (int(a[0]) + entry["dirs"].find(facing)) * hframes + f
 
 
 class Marker extends Node2D:

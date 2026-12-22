@@ -15,7 +15,7 @@ const COMPASS = ['down', 'down-right', 'right', 'up-right', 'up', 'up-left', 'le
 const COMPASS_ALIAS = { south: 'down', 'south-east': 'down-right', east: 'right', 'north-east': 'up-right', north: 'up',
                         'north-west': 'up-left', west: 'left', 'south-west': 'down-left' };
 const compassOf = d => COMPASS.indexOf(COMPASS_ALIAS[d] || d);
-const ONE_SHOT = /death|dissolve|knockdown|hurt|cleansed|break|crumble|build|rise/;
+const ONE_SHOT = /death|dissolve|knockdown|hurt|cleansed|break|crumble|build|rise|shake/;
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const titled = s => s.replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase());
 

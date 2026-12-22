@@ -2,7 +2,7 @@
 from the ball of its foot."""
 from lib.pen import Part
 
-from .drawing import (BELL, FAR, HOWLS, SHADE, Limb, bell_at, bell_part, canvas, collar_part, folded, glow,
+from .drawing import (BELL, FAR, HOWLS, SHADE, Limb, bell_at, bell_part, burning, canvas, collar_part, folded, glow, higher,
                       howl_pose, landmarks, limb, mane_part, seat, shape, streak_part, staged,
                       tail_part)
 from .fire import licks
@@ -42,11 +42,16 @@ SEAT = Limb('hind', '''hp: -8.6,0 -7,8 -1,12.4 6,11.4 11,7 12.4,1 10.4,-4.4 toe:
 SEAT_SOFT = 'hp: -14,20! 14,20! 12,9 6,7 -1,8 -8,5 -14,6!'
 
 
+LOW = 6                                             # how far down its head goes to lie on its paws
+
+
 def head(cv, b, pose):
     if pose.head > HOWLS:
         return howling(cv, pose)
     k = max(pose.fold, -4) / 60                                         # (flicked forward they would only look longer)
     b['en'], b['ef'] = folded(b['bn'], k, -12, -11), folded(b['bq'], k, -9, -12.5)
+    if pose.lies:                                                       # (it was drawn high, to show over the mane)
+        b = higher(b, -LOW, ('sk', 'br', 'ck', 'mz', 'nz', 'bn', 'bq', 'en', 'ef', 'jw'))
 
     def s(t, closed=True):
         return shape(t, b, 'br', closed)
@@ -58,11 +63,12 @@ def head(cv, b, pose):
     p.fill(s('mz: 29.1,45.4 mz+jw: 34.3,43.6 jw: 40.8,43.6 42.1,42.2 40.1,40.7 mz+jw: 34.7,40.2 ck: 30.2,39.8'), 'a')
     p.tone(s('mz+jw: 34.7,43.6 jw: 40.8,43.8 42.3,42.2 40.3,41.8 mz+jw: 34.7,41.8'), 'b')
     p.fill(s('''sk: 10.1,51 12.3,57.3 16.8,59.9 22.4,59.5 br: 28,57 32.9,53.7 nz: 38.1,52.3 43.2,51.4 46.1,48.7 45.5,45.4 mz+nz: 42.1,43.8 mz: 35.8,43.6
-      32,42.5 ck: 33.4,37.3! 29.6,38.4 28.4,33! 25,35.6 23.6,29.6! 19.6,33 12,36 10.1,42'''), '3')
+      32,42.5 ''' + ('ck: 31,40 27,38.6 21,38 12,38 10.1,42' if pose.lies else                                     # (its cheek on its paw)
+                     'ck: 33.4,37.3! 29.6,38.4 28.4,33! 25,35.6 23.6,29.6! 19.6,33 12,36 10.1,42')), '3')
     p.tone(s('mz+br: 32.5,51 br+nz: 35.8,52.5 nz: 43.7,52.5 48.2,48.7 47,43.1 mz: 35.8,42 31.4,40.9 ck: 34.3,36.4 28,36.9 26.4,40.9 ~2,.8,-2 28.4,46.5'), 'b')
     p.tone(s('br+nz: 34.3,52.8 nz: 43.7,51.9 43.7,49.9 mz+nz: 34.7,49.9'), 'c')
     p.tone(s('mz: 32.5,45.4 44.8,45.4 45.9,43.6 32.5,43.4'), 'a')
-    p.line(s('nz: 44.8,45.4 mz+nz: 40.3,44.7 mz: 35.8,44.9 32.9,46.5', closed=False), 'm')
+    p.line(s('nz: 44.8,45.4 mz+nz: 40.3,44.7 mz: 35.8,44.9 32.9,46.5', closed=False), '1' if pose.eye == 'asleep' else 'm')
     p.tone(s('sk: 12.3,57.3 16.8,59.9 22.4,59.5 br: 28,57 31.4,54.3 26.9,52.5 sk: ~2,-1,-2 17.9,53.2 ~1,-1,-2 12.3,53.2'), '4')
     p.tone(s('sk: 15.7,58.8 22.4,58.6 br+sk: 25.8,56.1 20.2,55.5'), '5')
     p.tone(s('br: 26,57.4! 29,56.6 33.4,53.4 32.6,51.6! 29,52.4 26,53.6!'), '4')                       # its brow
@@ -76,9 +82,10 @@ def head(cv, b, pose):
     p.tidy()
     x, z = b['nz'](42.6, 51.7)
     p.stamp(['.kkk', 'kkKk', 'kkkk', '.kk.'], round(x), round(z))
-    p.fill([b['mz'](39.2, 44.9), b['mz'](41.2, 44.9), b['mz'](40.3, 41.6)], 'W')
+    if pose.eye != 'asleep':
+        p.fill([b['mz'](39.2, 44.9), b['mz'](41.2, 44.9), b['mz'](40.3, 41.6)], 'W')
     x, z = b['br'](30.2, 51.4)
-    p.stamp(['kkk..', 'eEYk.', '.kYEe', '..kk.'] if pose.eye != 'shut' else ['.....', 'kkk..', '...kk'], round(x), round(z), clip=True)
+    p.stamp(['kkk..', 'eEYk.', '.kYEe', '..kk.'] if pose.eye == 'rest' else ['.....', 'kkk..', '...kk'], round(x), round(z), clip=True)
     return p
 
 
@@ -127,7 +134,8 @@ def body(cv, b):
 
 
 def draw(pose):
-    pose = staged(pose.solve(), bow=26, ears=22, gape=36)
+    pose.solve()
+    pose = staged(pose, bow=26, ears=10 if pose.lies else 22, gape=36)
     if not pose.wind and not pose.sits and pose.lh[1] == pose.rh[1] == 0 and 8 < pose.lh[0] - pose.rh[0] < 14:
         pose.lh = (pose.lh[0] + 8, *pose.lh[1:])                        # standing, the far hind paw steps out from behind the
         pose.solved = False                                             # near one, where only its toes would show
@@ -144,10 +152,12 @@ def draw(pose):
         return limb(cv, name, d, j0, v.leg(pose, key, r), on, j0[3], shade, None if shade == FAR else soft)
 
     def trim(x, a):                                                     # the near licks swing at us, the crest off the head
+        if pose.lies and x > 6 and abs(a) < 100:                        # (which lies low: the fire goes down round its ears)
+            return .45, .4, 0
         return (.92, .1, 0) if a > 30 else (.85, 1, 0) if x > 9 and a < 20 else (1, 1, 0)
     top = sorted((l for l in licks(pose, trim) if l[2] >= -100), key=lambda l: l[0][0][2] - l[0][0][0] * .3)
     parts = [leg('lf', -6.5, FAR), head(cv, b, pose), streak_part(cv, v, pose, 7.8, 5.3),
              body(cv, b), leg('lh', -6.5, SHADE), leg('rf', 6.5), leg('rh', 6.5), collar_part(cv, v, pose, -24, 176, .4, .6, 1.36, 3.6),
-             mane_part(cv, 'mane', v, top, glow(pose, v, 1, 15, 130), 50), bell_part(cv, *bell_at(v, pose, 2.4, -.4), BELL),
+             mane_part(cv, 'mane', v, top, glow(pose, v, 1, 10 if pose.lies else 15, 130), 50), bell_part(cv, *bell_at(v, pose, 2.4, -.4), BELL),
              tail_part(cv, v, pose, -1.0, 0, True, 7)]
-    return [p for p in parts if p]
+    return burning(parts, pose)

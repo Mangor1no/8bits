@@ -9,6 +9,7 @@ const cbBossDeg = (B, deg) => B.dirs.length === 1 ? B.dirs[0]          // the sh
 function cbBoss(kind) {
   const B = BOSSES[kind], e = cbEnemy(0);
   for (const [, , , sheet] of Object.values(B.anims)) if (sheet) img(sheet);   // now, or it vanishes at its first strike while they load
+  if (B.was) img(B.cleansed.sheet);
   return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
     act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0 }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
@@ -94,6 +95,7 @@ function cbDrawBoss(ctx, e) {
 }
 // beaten: the smoke burns off from the outside in with gold sparks, a flash, and the creature it was is left sitting there
 function cbDrawCleanse(ctx, e) {
+  if (BOSSES[e.boss].was) { cbDrawFall(ctx, e); return; }
   const B = BOSSES[e.boss], C = B.cleansed, k = cb.g - e.diedAt, c = B.cell;
   const x = Math.round(e.x), y = Math.round(e.y), d = e.view ?? B.dirs.indexOf(cbBossDeg(B, e.aim));
   if (C.gone) {                                      // not cleansed: it walks off into its own smoke
@@ -138,11 +140,34 @@ function cbDrawCleanse(ctx, e) {
     ctx.globalAlpha = 1;
   }
 }
+// a boss whose fall is drawn (bosses.json: was, reveal): it falls, lies there a moment, and burns away as it lies; what it was
+// stands in the last of the blaze, all light at first, then shakes itself off. The times are the game's (boss.gd)
+const CB_CRASH = 4, CB_LIES = 300, CB_LIT = 83;
+function cbDrawFall(ctx, e) {
+  const B = BOSSES[e.boss], [r0, n0, ms0, sh0] = B.anims.death, [r1, n1, ms1, sh1] = B.anims.dissolve, c = B.cell;
+  const k = Math.max(0, cb.g - e.diedAt), burn = k - n0 * ms0 - CB_LIES, i = Math.floor(burn / ms1), free = burn - B.reveal * ms1;
+  const x = Math.round(e.x), y = Math.round(e.y), d = Math.max(0, e.view ?? B.dirs.indexOf(cbBossDeg(B, e.aim)));
+  const show = (path, col, row, w, h, dx, dy, colour) => {     // one frame, all in one colour if one is given
+    if (!colour) { blit(ctx, path, col * w, row * h, w, h, dx, dy); return; }
+    const off = gbOff[c] || (gbOff[c] = Object.assign(document.createElement('canvas'), { width: c, height: c })), oc = off.getContext('2d');
+    oc.globalCompositeOperation = 'source-over'; oc.clearRect(0, 0, c, c); blit(oc, path, col * w, row * h, w, h, 0, 0);
+    oc.globalCompositeOperation = 'source-atop'; oc.fillStyle = colour; oc.fillRect(0, 0, c, c); ctx.drawImage(off, dx, dy);
+  };
+  if (free >= 0) {
+    const P = PAGE_DATA.cast.people.find(p => p.name === B.was), [w, h] = P.frame, S = P.anims.shake, I = P.anims.idle, t = free - CB_LIT;
+    if (!e.freed) { const [dx, dy] = [cb.hero.x - e.x, cb.hero.y - e.y]; e.freed = dy >= Math.abs(dx) ? 'down' : dx < 0 ? 'left' : 'right'; }   // never its back
+    const f = Math.floor(Math.max(0, t) / S[2]), [a, col] = f < S[1] ? [S, f] : [I, Math.floor((t - S[1] * S[2]) / I[2]) % I[1]];
+    groundShadow(ctx, x, y);
+    show(P.sheet, col, a[0] + P.dirs.indexOf(e.freed), w, h, x - P.anchor[0], y - P.anchor[1], t < 0 ? '#ffea94' : null);
+  } else if (i < B.reveal - 2) groundShadow(ctx, x, y, ...beastShadow(B, DIR_DEG[B.dirs[d]]));      // until the flames close over it
+  if (burn < 0) show(sh0 || B.sheet, Math.min(n0 - 1, Math.floor(k / ms0)), r0 + d, c, c, x - B.ax, y - B.ay, cb.g < e.flashUntil ? '#ffffff' : null);
+  else if (i < n1) show(sh1 || B.sheet, i, r1 + d, c, c, x - B.ax, y - B.ay);
+}
 // the boss bar along the bottom of the field: its name, its HP (a pale trail where it was), a notch at half
 function cbBossBar(ctx) {
   const e = cb.enemies.find(o => o.boss); if (!e) return;
   const B = BOSSES[e.boss], w = 150, x = Math.round((CB.W - w) / 2), y = CB.H - 12;
-  const gone = e.dead ? Math.max(0, 1 - (cb.g - e.diedAt) / 1500) : 1; if (!gone) return;
+  const gone = e.dead ? Math.min(1, Math.max(0, 1 - (cb.g - e.diedAt) / 1500)) : 1; if (!gone) return;
   ctx.globalAlpha = gone;
   ctx.font = 'bold 7px ui-monospace, monospace'; ctx.textAlign = 'center';
   ctx.fillStyle = '#0c1529'; ctx.fillText(B.name.toUpperCase(), CB.W / 2 + 1, y - 3);

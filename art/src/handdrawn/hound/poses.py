@@ -164,10 +164,36 @@ def howl(i):
     return dict(flow=i / 8, wag=30, **HOWL[i])
 
 
+# beaten: the blow throws it up and back, it hangs there; THE SMEAR as it drops, the chest hits first and flattens, then the
+# hips while the chest springs back; the head lifts once more and comes to rest on its paws, its fire guttering
+FALL = [
+    dict(hips=(-4, -3, 4), chest=(-5, 5, 17), neck=8, head=24, jaw=34, ears=46, rf=(16, 9, 30), lf=(20, 5, 14), rh=(-19, 0, 0),
+         lh=(-9, 0, 0), stretch=1.05, flare=1.25, bristle=.5, tail=(-6, 20)),
+    dict(hips=(-6, -5, 20), chest=(-9, 13, 36), neck=16, head=66, jaw=40, ears=50, rf=(17, 24, 66), lf=(23, 21, 44), rh=(-19, 0, 0),
+         lh=(-9, 0, 0), stretch=1.08, headlong=1.06, flare=1.3, bristle=.3, tail=(6, 10)),
+    dict(hips=(-5, -4, 17), chest=(-7, 12, 31), neck=12, head=52, jaw=28, ears=26, rf=(15, 19, 80), lf=(21, 16, 70), rh=(-19, 0, 0),
+         lh=(-9, 0, 0), flare=1.1, tail=(10, 4)),
+    dict(hips=(2, 2, -14), chest=(6, -5, -30), neck=30, head=12, jaw=26, ears=-12, rf=(18, 0, 88), lf=(26, 0, 80), rh=(-20, 0, 30),
+         lh=(-10, 0, 22), stretch=1.1, headlong=1.06, flare=1.15, bristle=.3, tail=(34, 14)),
+    dict(hips=(4, -.6, -9), chest=(7, -13.4, -10), neck=-52, head=-8, jaw=2, ears=-10, rf=(36, 0, -50), lf=(42, 0, -50), rh=(-19, 0, 20),
+         lh=(-9, 0, 12), stretch=1.06, headlong=1.05, flare=.85, dim=.4, tail=(58, 0)),
+    dict(hips=(2, -14.6, 0), chest=(6, -9.6, 4), neck=-30, head=8, jaw=5, ears=26, rf=(36, 0, -50), lf=(42, 0, -50), rh=(-7, 0, -52),
+         lh=(-1, 0, -52), stretch=1.05, flare=.7, dim=.4, tail=(-4, 24)),
+    dict(hips=(1, -13.4, 2), chest=(5, -11, 1), neck=-36, head=2, jaw=2, ears=44, rf=(36, 0, -50), lf=(42, 0, -50), rh=(-7, 0, -52),
+         lh=(-1, 0, -52), flare=.52, dim=.5, bristle=.4, tail=(-8, 20)),
+    dict(hips=(1, -14, 1), chest=(5, -11.6, -2), neck=-52, head=-4, ears=58, rf=(36, 0, -50), lf=(42, 0, -50), rh=(-7, 0, -52),
+         lh=(-1, 0, -52), flare=.4, dim=1, bristle=.8, tail=(-12, 30), eye='asleep')]
+
+
+def death(i):
+    return {'eye': 'shut', 'flow': i / 8, 'wag': 26, **FALL[i]}
+
+
 # action: (its poses, how many drawings, how many twelfths of a second each, whether it loops, what comes before it)
 ACTIONS = {'idle': (idle, 6, 2, True, None), 'walk': (walk, 12, 1, True, None), 'run': (run, 6, 1, True, None),
            'attack_windup': (attack_windup, 4, 2, False, 'idle'), 'attack': (attack, 6, 1, False, 'attack_windup'),
-           'howl_windup': (howl_windup, 4, 2, False, 'idle'), 'howl': (howl, 8, 1, False, 'howl_windup')}
+           'howl_windup': (howl_windup, 4, 2, False, 'idle'), 'howl': (howl, 8, 1, False, 'howl_windup'),
+           'death': (death, 8, 1, False, 'idle')}
 _made = {}
 
 

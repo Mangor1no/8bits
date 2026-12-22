@@ -2,7 +2,7 @@
 the ball of its foot, so the far one is the near one again."""
 from lib.pen import Part
 
-from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, canvas, collar_line, collar_part, folded, glow, higher,
+from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
                       howl_pose, landmarks, limb, mane_part, seat, shape, streak_part, staged, tail_part, under_collar)
 from .fire import licks
 from .skeleton import View, leg_rest
@@ -57,7 +57,7 @@ def head(cv, b, pose):
     k = pose.fold / 60
     b['en'], b['ef'] = folded(b['bn'], k, -9, -12), folded(b['bq'], k, -5, -7)
     b = higher(b, 2, ('sk', 'br', 'bf', 'ck', 'mz', 'nz', 'en', 'ef', 'bn', 'bq', 'jw', 'jm'))      # (drawn 2 px too low)
-    gapes = pose.jaw > 12
+    gapes, asleep = pose.jaw > 12, pose.eye == 'asleep'
 
     def s(t, closed=True):
         return shape(t, b, 'br', closed)
@@ -90,15 +90,16 @@ def head(cv, b, pose):
         p.tone(s('jm: 22.6,19.6 jm+jw: 25,18.8 jw: 26.6,17.4 24,17.6'), 'M')
     p.tidy()
     p.line(s('nz: 34,19.4 mz+nz: 32,18.6 mz: 27.6,18.4 23,19.8 20.8,22' if gapes else
-             'nz: 34,20 mz+nz: 32,18.4 mz: 28.4,19.2 25,18.4 22.4,18.6 20.4,16.4', closed=False), 'm')          # a snarl
+             'nz: 34,20 mz+nz: 32,18.4 mz: 28.4,17.6 25,18 22.6,19.6' if asleep else
+             'nz: 34,20 mz+nz: 32,18.4 mz: 28.4,19.2 25,18.4 22.4,18.6 20.4,16.4', closed=False), '1' if asleep else 'm')   # a snarl
     x, z = b['nz'](32, 24.6)
     p.stamp(['..kkk.', 'kkKkkk', 'kkkkkk', '.kkkkk', '..kk..'], round(x), round(z))
-    for tag, x, long in (('mz+nz', 30.5, 3.4), ('mz', 25.1, 2.6)):
+    for tag, x, long in () if asleep else (('mz+nz', 30.5, 3.4), ('mz', 25.1, 2.6)):
         p.fill([b[tag](x - .9, 18.4), b[tag](x + .9, 18.4), b[tag](x, 18.4 - long)], 'W')
     if gapes:
         p.fill([b['jw'](28.6, 14.8), b['jw'](30.6, 14.8), b['jw'](29.6, 18.2)], 'W')
     near, far = ['.kkk...', 'keEYkk.', '.kEYWEk', '..kkEe.'], ['.kk', 'kYk', 'kEe']
-    if pose.eye == 'shut':
+    if pose.eye != 'rest':
         near, far = ['.......', '.444...', 'k4554..', '.kkkkk.'], ['...', '.4.', 'kkk']     # a lit lid over the lashes
     x, z = b['br'](16.4, 30.6)
     p.stamp(near, round(x), round(z), clip=True)
@@ -186,7 +187,11 @@ def draw(pose):
 
     def leg(key, r):
         d, on, soft = (HIND, {'hp': b['hp']}, HIND_SOFT) if key[1] == 'h' else (FORE, {'ch': b['ch']}, FORE_SOFT)
+        if pose.felled and key == 'lh':                                 # its back slopes to the ground: the far haunch behind it
+            on = {'hp': lambda x, z: (b['hp'](x, z)[0], b['hp'](x, z)[1] - 6)}
         name = f'{"near" if r > 0 else "far"} {d.kind}'
+        if pose.lies and key == 'lh':
+            return None                                                 # behind the near haunch
         if pose.sits and key[1] == 'h':
             return seat(cv, name, SEAT, v, pose, key, r, None if r > 0 else FAR, SEAT_SOFT if r > 0 else None, False,
                         (-7, -.6) if r > 0 else (0, 0))
@@ -202,7 +207,8 @@ def draw(pose):
              leg('rf', 6.5), ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v), 60)]
     collar, bell, face = (collar_part(cv, v, pose, *collar), bell_part(cv, *bell_at(v, pose, *bell), BELL_NEAR),
                           head(cv, b, pose))
-    parts += [face, collar, bell] if howls else [collar, face] if pose.head < -36 else [collar, bell, face]
-    # (the jaw hangs over the bell, a tucked one hides it, a howl bares it)
+    parts += [face, collar, bell] if howls else [collar, face, bell] if pose.felled else [collar, face] if pose.head < -36 else [
+        collar, bell, face]                                             # the jaw hangs over the bell, a tucked one hides it;
+    # a howl bares it, and as it falls the bell is on the ground by its chin
     parts.append(streak_part(cv, v, pose))
-    return [p for p in parts if p]
+    return burning(parts, pose)

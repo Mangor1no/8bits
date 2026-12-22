@@ -60,13 +60,21 @@
     83,
     "enemies/gloomhound-2.png"
    ],
+   "death": [
+    24,
+    8,
+    83,
+    "enemies/gloomhound-2.png"
+   ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/gloomhound-dissolve.png"
    ]
-  }
+  },
+  "was": "Biscuit",
+  "reveal": 6
  },
  "sentinel": {
   "name": "Shade Sentinel",

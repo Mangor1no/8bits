@@ -154,6 +154,19 @@ def mane_part(cv, name, view, licks, core=None, bright=0, soft=None):
     return p.tidy()
 
 
+GOING_OUT = {'z': 'y', 'y': 'w', 'w': 'v'}, {'z': 'w', 'y': 'v', 'w': 'u', 'v': 'u'}       # a tone down, two tones down
+
+
+def burning(parts, pose):
+    """The parts there are, back to front, the fire as low as it burns."""
+    parts, low = [p for p in parts if p], round(pose.dim * len(GOING_OUT))
+    for p in parts if low else ():
+        if p.edge == 'O':
+            p.remap(GOING_OUT[low - 1])
+    return parts
+
+
+WHIP = 20
 TAIL_WIDTH = (5.6, 6.6, 7.8, 9, 10, 10.7, 11, 10.8, 10.2, 9.2, 7.8, 6.2, 4.4, 2.4, .3)
 
 
@@ -174,6 +187,9 @@ def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0, da=0.0,
     for k, part, width, off, curl in ((6, .62, 7, 30, -28), (9, .7, 6, 30, -22)):       # two licks stand off its top side, but
         way = bearing(line[k - 1], line[k + 1])                                         # none reaches out past the tip
         up = 1 if math.cos(math.radians(way)) <= 0.2 else -1
+        bend = (bearing(line[k], line[min(k + 4, n - 1)]) - bearing(line[k - 4], line[k]) + 180) % 360 - 180
+        if pose.felled and bend * up > WHIP:                                            # off the outside of a whip it would
+            continue                                                                    # be a fluke
         way += 9 * math.sin(beat - k * .6) - (off + 24 * away) * up
         long = max(part * left[k], 10 * away) * (1 + .12 * math.sin(beat - k))
         while long > 2 and math.dist(line[0], (line[k][0] + long * math.cos(math.radians(way)),

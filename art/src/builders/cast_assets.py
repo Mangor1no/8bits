@@ -23,7 +23,7 @@ REGIONS = {
 }
 
 
-MS = {'idle': 140, 'run': 90, 'attack': 80, 'run_attack': 80, 'hurt': 100, 'death': 140, 'walk': 120, 'talk': 130}
+MS = {'idle': 140, 'run': 90, 'attack': 80, 'run_attack': 80, 'hurt': 100, 'death': 140, 'walk': 120, 'talk': 130, 'shake': 83}
 CAST = {'companions': [], 'people': []}
 
 

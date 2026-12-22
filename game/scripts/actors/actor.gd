@@ -141,7 +141,7 @@ func update_hit_reactions() -> void:
 	m.set_shader_parameter("amount", 1.0 if t < flash_until else 0.0)
 	m.set_shader_parameter("tint", Vector3.ONE)
 	m.set_shader_parameter("keep_outline", false)
-	if kb_px > 0 and t >= kb_from:
+	if kb_px > 0 and t >= kb_from and not frozen():
 		var k := clampf(float(t - kb_from) / 133.0, 0.0, 1.0)
 		var e := 1.0 - pow(1.0 - k, 3.0)               # ease-out (combat-hit-feel)
 		var step := (e - kb_done) * kb_px

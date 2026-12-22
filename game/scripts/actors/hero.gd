@@ -53,9 +53,9 @@ func _ready() -> void:
 
 
 func _physics_process(_dt: float) -> void:
+	update_hit_reactions()                             # before the freeze stops it: the white flash is shorter than that
 	if frozen():
 		return
-	update_hit_reactions()
 	var t := Game.now()
 	if step_charges < 2 and t >= step_recharge_at:
 		step_charges += 1

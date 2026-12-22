@@ -16,7 +16,7 @@ FORE = {'shoulder': (12.0, 26.0), 'elbow': (4.0, 17.0), 'wrist': (11.0, 8.0), 't
 WIDE = {'fore': 6.5, 'hind': 6.0}                   # the legs' distance from the middle line
 
 PARAMS = dict(hips=(0, 0, 0), chest=(0, 0, 0), neck=0, head=0, jaw=0, ears=0, rf=(11.5, 0, 0), lf=(11.5, 0, 0),
-              rh=(-18, 0, 0), lh=(-18, 0, 0), scap=(0, 0), wind=0.0, flare=1.0, bristle=0.0, tail=(0, 0), wag=38.0,
+              rh=(-18, 0, 0), lh=(-18, 0, 0), scap=(0, 0), wind=0.0, flare=1.0, dim=0.0, bristle=0.0, tail=(0, 0), wag=38.0,
               sway=(0, 0), stretch=1.0, headlong=1.0, flow=0.0)
 
 
@@ -86,9 +86,9 @@ class Pose:
     rf, lf, rh, lh: (toe x, toe height, how far the heel is lifted; negative: let down). scap: how far each shoulder slides
     forward. stretch: the body drawn long and thin (over 1) or short and thick; headlong the same for the head. sway: how far
     the chest and the hips swing to the hound's right.
-    The fire: flow, its place in its loop (0-1); wind, how far it streams back (0-1); flare, how long it burns; bristle, how
-    it stands up. tail: (lift, curl) in degrees; wag: how far to the side.
-    eye: 'rest' or 'shut'. streak: how many drawings back the light of its eyes trails; speed: how far a drawing carries it
+    The fire: flow, its place in its loop (0-1); wind, how far it streams back (0-1); flare, how long it burns; dim, how far
+    it has gone out (0-1); bristle, how it stands up. tail: (lift, curl) in degrees; wag: how far to the side.
+    eye: 'rest', 'shut', or 'asleep': shut, and the snarl gone from its lips. streak: how many drawings back the light of its eyes trails; speed: how far a drawing carries it
     over the ground.
     before: the poses that led here, the last one first: what hangs from the body follows them, late."""
 
@@ -126,6 +126,9 @@ class Pose:
         f['jaw'] = turned(HINGE, f['head'](*HINGE), self.head - self.jaw, lx, lz)
         self.fold = clamp(self.ears + self._flop(), -12, 66)
         self.sits = self.hips[1] < -8                               # on its haunches: the hind legs are drawn folded
+        self.struck = self.eye != 'rest' and not self.sits          # beaten, still on its feet
+        self.felled = self.eye != 'rest' and self.chest[1] < -8     # its chest is on the ground
+        self.lies = self.felled and self.sits                       # and its hips
         f['ear'] = turned(EAR, f['head'](*EAR), self.head + self.fold, lx, lz)
         f['ear2'] = turned(FAR_EAR, f['head'](*FAR_EAR), self.head + self.fold * .8, lx, lz)
         self._swing('bell', 'neck', (21.0, 24.0), 0.9, 0.8, 3.0)

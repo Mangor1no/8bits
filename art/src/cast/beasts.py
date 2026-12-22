@@ -278,7 +278,7 @@ WHITE = ['#FFFFFF', '#E6ECF0', '#C2C8D1', '#A6AFBC']
 GREY = ['#A6AFBC', '#8C95A3', '#6E7684', '#5E6673']
 DOG = {'n': '#2B2230', 'N': '#6E6A7A', 't': '#F08A9A', 'T': '#C25A6E', 'm': '#4A3A44', 'k': '#3A3440',
        'W': '#FFFFFF'}
-DOG_N = {'idle': 8, 'walk': 8, 'talk': 6}
+DOG_N = {'idle': 8, 'walk': 8, 'talk': 6, 'shake': 8}
 
 
 def _trot(i, n=8):
@@ -312,7 +312,111 @@ def _fringe(cells, x0, x1, y0, y1, seed):
             cells[(x, y0 + ln - 1)] = GREY[1]
 
 
+# He shakes himself off (a dog does it some five times a second, the head first, the body after it, the tail last). Per
+# drawing, twelve a second: how far the head has rolled (-1 to 1), how far the body has, how low he crouches, how his coat
+# stands off him.
+SHAKE = [(0, 0, 2, 0), (-.7, 0, 1, .5), (1, -.6, 0, 1), (-1, 1, 0, 1), (1, -1, 0, 1), (-.7, .8, 0, .7), (.2, -.4, -1, 1), (0, 0, 0, .3)]
+
+
+def _rolled(cells, cy, k, far=3.0):
+    """Cells rolled about their middle row: the top goes one way, the chin the other, row by row in whole pixels."""
+    out = {}
+    for (x, y), col in cells.items():
+        out[(x + round(k * far * max(-1, min(1, (cy - y) / 7))), y)] = col
+    return out
+
+
+def _flung(i, cx, cy, wide):
+    """What flies off his coat while he shakes: a few hairs, straight out from it and falling."""
+    out = {}
+    for k in range(9):
+        age = i - 1 - k % 5
+        if 0 <= age <= 2:
+            a = math.radians(200 + 140 * ((k * 5 % 9) / 8))
+            r = wide + 3 + 5 * age
+            out[(round(cx + r * math.cos(a)), round(cy + r * .75 * math.sin(a) + age * age))] = WHITE[1 + age % 2] if k % 3 else GREY[1]
+    return out
+
+
+def _shaking(view, i):
+    """Biscuit shaking himself off: his own parts, rolled."""
+    c = Canvas()
+    roll, body_roll, low, stand = SHAKE[i]
+    shag = 1.6 + 1.2 * stand
+    if view == 'right':
+        by = AY - 9 + low
+        c.part(blob(AX - 12, AY - 13 + low + round(3 * body_roll), 2.6, 2.4, WHITE, shag=1.2 + stand, seed=5 + i))          # the tail
+        body = blob(AX - 2, by, 10.5 + stand * .7, 6.5 + stand * .7, GREY, shag=1.5 + 1.2 * stand, seed=3 + i)
+        body.update(blob(AX + 4, AY - 8 + low, 5.5, 6, WHITE, shag=1.2 + 1.5 * stand, seed=4 + i))
+        c.part(body)
+        for x, pal, behind in ((AX - 9, GREY[1:], True), (AX + 2, WHITE[1:], True), (AX - 6, GREY, False), (AX + 5, WHITE, False)):
+            attach(c, _fluff_leg(x, AY - 6 + low, AY, 0, 0, pal), behind=behind)
+        hx, hy = AX + 7, AY - 17 + low + (1 if low > 0 else 0)
+        head = blob(hx, hy, 7 + stand * .5, 6.5 + stand * .5, WHITE, shag=1.4 + 1.2 * stand, seed=6 + i)
+        head.update(blob(hx + 6, hy + 2.5, 3.5, 2.8, WHITE, shag=0.6, seed=7))
+        c.part(head)
+        # the ear on this side is thrown up over his head, or down across his cheek; the other one shows when it is up
+        if roll > .3:
+            c.part(blob(hx - 4, hy - 7, 3.6, 2.2, WHITE[1:] + GREY[1:2], shag=0.9, seed=8))
+        elif roll < -.3:
+            c.part({(hx - 1, hy - 8): GREY[1], (hx, hy - 8): GREY[0], (hx - 1, hy - 7): GREY[1], (hx, hy - 7): GREY[0], (hx - 2, hy - 7): GREY[1]})
+            c.part(blob(hx - 2, hy + 4, 2.4, 3.6, WHITE[1:] + GREY[1:2], shag=0.9, seed=8))
+        else:
+            c.part({(hx - 1, hy - 7): GREY[1], (hx, hy - 7): GREY[0], (hx - 1, hy - 6): GREY[1], (hx, hy - 6): GREY[0], (hx + 1, hy - 6): WHITE[2]})
+            c.part(blob(hx - 3, hy + 2, 2, 3.8, WHITE[1:] + GREY[1:2], shag=0.8, seed=8))
+        face, up = {}, -round(2 * roll)
+        _fringe(face, hx, hx + 5, hy - 2 + up, hy + 2 + up, 1)
+        face = {q: v for q, v in face.items() if q in head}
+        ny = hy + 1 - round(roll)
+        face.update({(hx + 9, ny): DOG['n'], (hx + 9, ny + 1): DOG['n'], (hx + 8, ny): DOG['n'], (hx + 9, ny - 1): DOG['N'],
+                     (hx + 6, hy + 4): DOG['k'], (hx + 7, hy + 4): DOG['k'], (hx + 8, hy + 3): DOG['k']})
+        c.raw(face)
+        c.raw({q: v for q, v in _flung(i, AX, AY - 13, 13).items() if q not in c.px})
+        return c.px, None, (AX - 1, AY, 12, 2.2)
+    back = view != 'down'
+    hx, hy = AX, AY - 18 + low + (1 if low > 0 else 0)
+
+    def head():
+        # the ears are flung out level by the spin, the one on the side that comes up higher than the other
+        for side in (-1, 1):
+            if stand > .4:
+                c.part(blob(hx + side * 10, hy - 1 + side * 3 * roll, 3.6, 2.4, GREY, shag=0.9, seed=8 + side))
+        if stand <= .4:
+            c.part({(hx - 7, hy - 6): GREY[1], (hx - 6, hy - 6): GREY[0], (hx - 7, hy - 5): GREY[1],
+                    (hx - 6, hy - 5): GREY[0], (hx - 5, hy - 5): GREY[1], (hx - 8, hy - 4): GREY[2]})
+            c.part(blob(hx + 8, hy + 1, 2.3, 4.5, GREY, shag=0.8, seed=8))
+        skull = _rolled(blob(hx, hy, 8.5 + stand * .5, 7, WHITE, shag=shag, seed=6 + i), hy, roll)
+        c.part(skull)
+        if back:
+            return
+        face = {}
+        _fringe(face, hx - 6, hx + 5, hy - 3, hy + 1, 2 + i % 2)
+        face.update({(hx - 2, hy + 2): DOG['n'], (hx - 1, hy + 2): DOG['N'], (hx, hy + 2): DOG['n'], (hx + 1, hy + 2): DOG['n'],
+                     (hx - 1, hy + 3): DOG['n'], (hx, hy + 3): DOG['n'], (hx - 2, hy + 4): DOG['k'], (hx + 1, hy + 4): DOG['k'],
+                     (hx - 1, hy + 4): WHITE[1], (hx, hy + 4): WHITE[1]})
+        c.raw({q: v for q, v in _rolled(face, hy, roll).items() if q in skull})
+
+    def trunk():
+        coat = blob(AX, AY - 9 + low, 9 + stand, 6 + .5 * back, GREY, shag=1.5 + 1.5 * stand, seed=(9 if back else 3) + i)
+        c.part(_rolled(coat, AY - 6, body_roll, 2.0))
+        if not back:
+            c.part(_rolled(blob(AX, AY - 7 + low, 6.5, 5, WHITE, shag=1.4 + stand, seed=4 + i), AY - 5, body_roll, 2.0))
+        for x in ((AX - 6, AX + 3) if back else (AX - 5, AX + 2)):
+            apart = (1 if x > AX else -1) if low > 0 or stand > .4 else 0           # he braces his legs apart
+            attach(c, _fluff_leg(x + apart, AY - 5 + low, AY, 0, 0, GREY[:3] if back else WHITE[:3]), behind=back)
+    if back:
+        head()
+        trunk()
+    else:
+        trunk()
+        head()
+    c.raw({q: v for q, v in _flung(i, AX, AY - 17, 11).items() if q not in c.px})
+    return c.px, None, (AX, AY, 9, 2.2)
+
+
 def _biscuit(view, action, i):
+    if action == 'shake':
+        return _shaking(view, i)
     c = Canvas()
     walk = action == 'walk'
     la, lb, bounce = _trot(i) if walk else (0, 0, 0)
@@ -1027,7 +1131,7 @@ def frames(b, action, direction):
 
 
 FLICK_B = Beast('Flick', _flick, [('idle', 8), ('walk', 8), ('talk', 6)])
-BISCUIT = Beast('Biscuit', _biscuit, [('idle', 8), ('walk', 8), ('talk', 6)])
+BISCUIT = Beast('Biscuit', _biscuit, [('idle', 8), ('walk', 8), ('talk', 6), ('shake', 8)])
 TRUFFLE = Beast('Truffle', _truffle, [('idle', 8), ('walk', 8), ('talk', 6)])
 SAL_B = Beast('Sal', None, [('idle', 10), ('walk', 8), ('talk', 6)])
 SAL_B.rider = Rider(_sal_cached, _sal_layers, SAL_LIFT, SAL_CUT, extra=_sal_extra)

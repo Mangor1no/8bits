@@ -69,9 +69,9 @@ func _move_anim() -> String:
 
 
 func _physics_process(_dt: float) -> void:
+	update_hit_reactions()                             # before the freeze stops it: the white flash is shorter than that
 	if frozen():
 		return
-	update_hit_reactions()
 	var t := Game.now()
 	var a: Array = info["anims"][anim]
 	if dead:

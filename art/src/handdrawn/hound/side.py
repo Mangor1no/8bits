@@ -1,7 +1,8 @@
 """The Gloomhound from the side, facing right. Drawn in the rest pose, in x forward and z up."""
 from lib.pen import Part
 
-from .drawing import (BELL, FAR, Limb, bell_part, canvas, curve, glow, limb, mane_part, shape, streak_part, tail_part)
+from .drawing import (BELL, FAR, Limb, bell_part, burning, canvas, curve, glow, limb, mane_part, seat, shape, streak_part,
+                      tail_part)
 from .fire import licks
 from .skeleton import Bones, DEPTH, View, WIDE, leg_rest
 
@@ -17,6 +18,15 @@ HIND = Limb('hind', '''hips: -10,31 th: -7,22.4 sh: -10.6,15 sh+mt: -15.4,10 mt:
     ('3', 'pw: -15.6,5.4 -12,4.9 -9.8,3.2 -12.4,2.8 -16,3.6'),
     ('1', 'pw: -21,1.7 -9,1.5 -7.4,-1.4 -22,-1.4')], [], 'pw: -12.6,.6 -10.6,.6 -8.9,.7')
 HIND_SOFT = 'hips: -36,44! -2,44! -4,30 th: -7,25 hips: -13,24 -19,25.6 -25,28 -36,28!'       # where the haunch melts into the back
+SEAT = Limb('hind', '''hp: -11.6,1 -8.4,6 -2,8 4,7.4 9,4.6 12.4,-.6 13,-6 toe: 4.4,3.4 8,2 9.6,-.4 9.4,-3! -9,-3! -10.8,-1 hp: -11.4,-8
+ -12.4,-4''', [
+    ('4', 'hp: -10,2 -7.6,6.4 -2,8.6 4,7.6 9,4 11,-1 ~3,-2,-1.6 2,-4 ~2,-2,-1.4 -8,-3'),
+    ('5', 'hp: -7,5.6 -2,7.8 4,6.6 8,2.4 ~3,-1.6,-2 0,-.4 ~2,-1.8,-1 -6,1.6'),
+    ('6', 'hp: -4,6.6 0,7.4 3.6,5.4 2.6,3! .6,4.8 -1,2.4! -3,4.6'),
+    ('2', 'hp: -13,-6 -8,-7.6 -2,-8.6 4,-8.4 10,-8.6 14,-8 toe: 11,4 12,-5 -13,-5'),
+    ('3', 'toe: -5,1.4 0,2 5,1.8 8,-.2 3,-.8 -5,-.8'), ('1', 'toe: -13,-1.8 0,-2 12,-1.8 12,-5 -13,-5')], [],
+    'toe: 5.4,-2.4 7.4,-2.4 9.1,-2.3')                                                       # folded under it as it lies
+SEAT_SOFT = 'hp: -20,16! 14,16! 11,6 5,4 -1,5 -7,3 -20,4!'
 
 FORE = Limb('fore', '''chest: 19.6,30 ar: 18,22.4 fa+ar: 16,15.4 fa: 14.6,9 pa: 14.6,6.8 pw: 17,6 19.8,3 19.6,0! 8.4,0! pa+pw: 7.6,3 pa: 7.6,7.6
  fa: 6,12 fa+ar: 1.4,16.4! ar: 0,22 chest: 1.6,30 6,37 14,37.6''', [
@@ -29,7 +39,7 @@ FORE = Limb('fore', '''chest: 19.6,30 ar: 18,22.4 fa+ar: 16,15.4 fa: 14.6,9 pa: 
 FORE_SOFT = 'chest: -8,46! 30,46! 27,28 ar: 21,25 15,25.6 8,27 2,25 chest: -2,28 -8,30!'
 
 
-def body(cv, b, sits):
+def body(cv, b, pose):
     p = Part(cv, 'body')
 
     def s(t):
@@ -41,7 +51,10 @@ def body(cv, b, sits):
     p.tone(s('hips: -13,36 hips+chest: -6,34.8 chest: 0,37 5,40 3,35 ~2,-2,-1.4 hips+chest: -5,31.4 ~1,-2,-1 hips: -11,33'), '5')
     p.tone(s('hips: -14,22 hips+chest: -6,18 chest: 2,14 12,12 18,16 16,19 ~3,-1.4,1.6 4,19.4 ~3,-1.4,1.6 hips+chest: -7,23.4'), '2')
     p.tone(s('chest: 2,13 13,12 17,16 11,16.6 5,16'), '1')
-    if sits:                                                            # the belly folds down between the legs
+    if pose.lies:                                                       # the belly is on the ground
+        p.fill(s('hips: -20,24 -14,15 hips+chest: -4,13.4 chest: 4,12.6 12,13 14,20 0,24'), '2')
+        p.tone(s('hips: -16,17 hips+chest: -4,16 chest: 4,15 14,15 14,10 hips: -16,10'), '1')
+    elif pose.sits:                                                     # the belly folds down between the legs
         p.fill(s('hips: -10,24 -4,12 hips+chest: 1,7 chest: 5,8 8,20'), '1')
     return p.tidy()
 
@@ -99,15 +112,18 @@ def head(cv, b, pose):
     p.tone(s('35,40.8 40,39.4 44,38.8 44,36.8 39,37.2 35.6,38.6 33,37 30,35.6 ~2,-2.4,-.6 29,32 33,33 36,35.6'), 'c')
     p.tone(s('36,40.4 41,39.2 41,38.2 37,39'), 'd')
     p.tidy()
-    p.line(curve([(*b['head'](x, z), False) for x, z in ((44, 33), (39, 32.6), (35, 31.8), (32, 32.8), (30.4, 34.6))], False), 'm')
+    asleep = pose.eye == 'asleep'                                       # its lips shut over its teeth
+    lips = ((45, 34), (41.4, 32.4), (38, 31.8), (34.6, 32.4), (32, 34)) if asleep else (
+        (44, 33), (39, 32.6), (35, 31.8), (32, 32.8), (30.4, 34.6))
+    p.line(curve([(*b['head'](x, z), False) for x, z in lips], False), '2' if asleep else 'm')
     p.fill(s('43.4,40.4 46.4,40 47.6,38 46.4,36 44,36.8'), 'k')
     p.stamp(['K'], *b['head'](45, 39.4))
-    for x, z, long in ((41.7, 32.8, -3.4), (38.5, 32.4, -1.6), (35.1, 31.8, -2.4)):
+    for x, z, long in () if asleep else ((41.7, 32.8, -3.4), (38.5, 32.4, -1.6), (35.1, 31.8, -2.4)):
         fang('head', x, z, .8, long)
     if pose.jaw > 8:
         fang('jaw', 41.4, 30.6, .8, 2.4)
         fang('jaw', 37.4, 30.4, .8, 2)
-    if pose.eye == 'shut':
+    if pose.eye != 'rest':
         p.tone(s('27.6,41.4 29.4,43.4 32,43.6 33.6,42 30.5,40.4'), '4')         # a lit lid, or the head goes blank
         p.line([b['head'](x, z) for x, z in ((27.4, 41.2), (30.5, 40), (33.4, 41.4))], 'k')
     else:
@@ -125,17 +141,19 @@ def draw(pose):
 
     def leg(kind, key, far):
         d, part, soft = (HIND, 'hips', HIND_SOFT) if kind == 'hind' else (FORE, 'chest', FORE_SOFT)
-        r = -WIDE[kind] if far else WIDE[kind]
+        r, name = -WIDE[kind] if far else WIDE[kind], f'{"far" if far else "near"} {kind}'
+        if pose.lies and kind == 'hind':                                # (the near haunch hides the far one)
+            return None if far else seat(cv, name, SEAT, v, pose, key, r, None, SEAT_SOFT)
         dz = -DEPTH * r - (5 if far else 0)
         on = {part: lambda x, z: (f[part](x, z)[0], f[part](x, z)[1] + dz)}
-        return limb(cv, f'{"far" if far else "near"} {kind}', d, leg_rest(kind), v.leg(pose, key, r), on,
+        return limb(cv, name, d, leg_rest(kind), v.leg(pose, key, r), on,
                     shade=FAR if far else None, soft=None if far else soft)
     mane = sorted(licks(pose), key=lambda l: l[0][0][2])                     # the far side first
     x, z = f['bell'](20.6, 24.4)
-    parts = [leg('hind', 'lh', True), leg('fore', 'lf', True), tail_part(cv, v, pose), body(cv, b, pose.sits),
+    parts = [leg('hind', 'lh', True), leg('fore', 'lf', True), tail_part(cv, v, pose), body(cv, b, pose),
              leg('hind', 'rh', False), ruff(cv, b), leg('fore', 'rf', False),
              mane_part(cv, 'mane', v, mane, glow(pose, v), 60), collar(cv, b, pose.head < -30)]
     bell, face = bell_part(cv, x, z + 1, BELL), head(cv, b, pose)
     parts += [face] if pose.head < -36 else [bell, face] if pose.head < -30 else [face, bell]      # the chin comes down on it
     parts.append(streak_part(cv, v, pose))
-    return [p for p in parts if p]
+    return burning(parts, pose)

@@ -16,6 +16,8 @@ on an offscreen canvas at sprite size (cheap at 32 px, the same size as the arti
 
 ## In the game now (2026-12-10)
 - Baked by `art/src/builders/reprocess.py` (`scripts/art reprocess`): `enemies/deaths/<kind>-dissolve.png` for every shadow and boss (ember edge, embers rising), `-knockdown.png` for upright shades and four-legged beasts (beasts roll onto their backs: a side-on quadruped rotated 90° stands on its nose). `game/scripts/actors/foe.gd` plays them: knockdown, then blink out at 0.6–1.04 s; otherwise dissolve.
+- A boss whose fall is drawn (the Gloomhound; `handdrawn-rig`) falls, lies there 0.3 s and is cleansed as it lies
+  (`art/src/builders/cleanse.py`): its fire turns gold and burns it away, and the creature it was shakes itself off.
 
 ## Our choices
 - Shadows (the Long Night given form): **dissolve**, with the edge in the ember ramp
