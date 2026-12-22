@@ -242,7 +242,7 @@ def throat(cv, b, pose, at):
 
 
 def draw(pose):
-    pose = staged(pose.solve(), bow=90 if pose.head < BOWED else 40, howl=56)
+    pose = staged(pose.solve(), bow=90 if pose.head < BOWED else 40, howl=56, tail=36 if pose.head > HOWLS else 90)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     howls = pose.head > HOWLS

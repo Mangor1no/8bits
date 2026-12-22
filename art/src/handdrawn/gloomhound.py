@@ -25,7 +25,6 @@ from PIL import Image
 from builders.common import ROOT, out
 from handdrawn.hound import DRAW, back, front, quarter_back, quarter_front, side
 from handdrawn.hound.drawing import CX, GY, H, W, bell_at, ink
-from handdrawn.hound.fire import tail_line
 from handdrawn.hound.palette import DARK, PAL
 from handdrawn.hound.poses import ACTIONS, FPS, STAND, poses
 from handdrawn.hound.skeleton import CHEST, EAR, HEAD, HIPS, WIDE, Pose
@@ -81,8 +80,8 @@ def bone(view, layer, pose):
         joints = v.leg(pose, ('r' if r > 0 else 'l') + kind[0], r)
         a, b = joints[0], joints[3]
     elif part == 'tail':
-        da, du = front.tail_aside(pose) if view == 'down' else (0, 0)
-        a, b = ((x + da, z + du) for x, z in (v.at(*tail_line(pose)[k]) for k in (0, 8)))
+        along = next(p.along for p in DRAW[view](pose) if p.name == 'tail')
+        a, b = along[0], along[8]
     elif part == 'bell':
         a = bell_at(v, pose)
         b = a[0], a[1] - 6

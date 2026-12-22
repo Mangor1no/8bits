@@ -31,7 +31,7 @@ def idle(i):
     b, h, l, t = _breath(2 * i), _breath(2 * i - 1.7), _breath(2 * i - 3.2), TAU * i / 6
     return dict(STAND, chest=(-.4 * b, -1.6 + 3 * b, -1.4 + 3.4 * b), hips=(.3, -.4 + .9 * h, -.6 * h), neck=-3 + 4 * h,
                 head=-3 + 5 * l, jaw=1.5 + 4.5 * (1 - l), ears=(4, 4, 4, 26, -8, 5)[i], scap=(.8 * b, .8 * b),
-                flow=i / 6, flare=.97 + .1 * b, tail=(6 * math.sin(t + .4), 4 * math.sin(t - .6)), wag=36 + 16 * math.sin(t - .3),
+                flow=i / 6, flare=.97 + .1 * b, tail=(6 * math.sin(t + .4), 4 * math.sin(t - .6)), swing=(1, math.sin(t - .3)),
                 sway=(.8 * math.sin(t + .6), 0))
 
 
@@ -59,7 +59,8 @@ def walk(i):
                 chest=(1.5, -3.6 + 1.4 * math.cos(2 * t - .5), -3 + 2 * math.sin(2 * t + 1)),
                 neck=-12 - 5 * math.sin(2 * t - .8), head=-2 + 5 * math.sin(2 * t - 1.6), jaw=3, ears=20,
                 scap=(3.4 * math.cos(t - TAU * .25), 3.4 * math.cos(t - TAU * .75)), flow=p, wind=.16,
-                tail=(-2 + 5 * math.sin(2 * t - .6), -16), wag=16 + 34 * math.sin(t + .2),
+                tail=(-2 + 5 * math.sin(2 * t - .6), -16),
+                swing=(2, math.tanh(1.9 * math.sin(t + .2)) / math.tanh(1.9)),          # it hangs at each end, and crosses fast
                 sway=(2.2 * math.sin(t + .5), 2.4 * math.sin(t + 1.9)))
 
 
@@ -144,24 +145,25 @@ def howl_windup(i):
     return dict(flow=i / 4, wag=30, **INHALE[i])
 
 
-# the howl: the chest leads, THE SMEAR, thrown past the sky, a settle, THE BURST (the hit), a quiver, down again
+# the howl: the chest leads, THE SMEAR, thrown past the sky, a settle, THE BURST (the hit), a quiver, down again. Its tail is
+# pressed flat as the head flies up, dips, and whips up with the burst (he sits: the first 28 degrees of its lift only level it)
 HOWL = [
     _sit(hips=(2, -12, 24), chest=(-5, 2, 24), neck=-30, head=-26, jaw=2, ears=40, flare=.8, bristle=-.5, tail=(-4, 20)),
     _sit(hips=(3, -12.5, 28), chest=(-2, 2.4, 30), neck=6, head=36, jaw=18, ears=30, rf=(9.5, 0, 14), lf=(17, 0, 10), flare=.95,
-         stretch=1.08, headlong=1.2, tail=(6, 8)),
+         stretch=1.08, headlong=1.2, tail=(6, -30)),
     _sit(hips=(3, -13, 31), chest=(-4, 4.6, 38), neck=30, head=88, jaw=44, ears=36, rf=(9.5, 0, 30), lf=(16, 0, 30), flare=.95,
-         stretch=1.05, tail=(20, 0)),
-    _sit(hips=(3, -13, 28), chest=(-3, 1.6, 30), neck=17, head=60, jaw=26, ears=44, flare=.95, bristle=.1, tail=(10, 4)),
+         stretch=1.05, tail=(17, -16)),
+    _sit(hips=(3, -13, 28), chest=(-3, 1.6, 30), neck=17, head=60, jaw=26, ears=44, flare=.95, bristle=.1, tail=(8, 8), wag=24),
     _sit(hips=(3, -13, 29), chest=(-3, 3.4, 34), neck=25, head=76, jaw=38, ears=50, rf=(9.5, 0, 12), lf=(16.5, 0, 12), flare=1.7,
-         bristle=.6, tail=(34, -10)),
-    _sit(hips=(3, -13, 28), chest=(-3, 2.2, 31), neck=21, head=68, jaw=31, ears=50, flare=1.44, bristle=.45, tail=(24, -4)),
-    _sit(hips=(3, -13, 28.5), chest=(-3, 2.8, 32.5), neck=23, head=72, jaw=34, ears=50, flare=1.34, bristle=.35, tail=(28, -6)),
+         bristle=.6, tail=(88, -50), wag=46),
+    _sit(hips=(3, -13, 28), chest=(-3, 2.2, 31), neck=21, head=68, jaw=31, ears=50, flare=1.44, bristle=.45, tail=(50, 14), wag=40),
+    _sit(hips=(3, -13, 28.5), chest=(-3, 2.8, 32.5), neck=23, head=72, jaw=34, ears=50, flare=1.34, bristle=.35, tail=(66, -24), wag=42),
     dict(STAND, hips=(2, -6, 11), chest=(-2, 1, 12), neck=-3, head=10, jaw=5, ears=16, rh=(-12, 0, -14), lh=(-3, 0, -14), flare=1.04,
          tail=(6, 4))]
 
 
 def howl(i):
-    return dict(flow=i / 8, wag=30, **HOWL[i])
+    return {'flow': i / 8, 'wag': 30, **HOWL[i]}
 
 
 # beaten: the blow throws it up and back, it hangs there; THE SMEAR as it drops, the chest hits first and flattens, then the

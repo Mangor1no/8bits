@@ -17,6 +17,7 @@ MARKS = {'hp': ('hips', -20, 31, 3), 'ht': ('hips', -14, 36, 0), 'ch': ('chest',
 HOWL_MARKS = {'sk': ('head', 20, 43, 0), 'br': ('head', 31, 38, 3), 'ck': ('head', 26, 28, 6), 'mz': ('head', 38, 34, 2),
               'nz': ('head', 46, 34, 0), 'lp': ('head', 44, 29, 2), 'eb': ('head', 20, 43, 5), 'eq': ('head', 20, 43, -5),
               'jw': ('jaw', 41, 25.4, 0), 'jm': ('jaw', 33, 26, 3), 'nk': ('neck', 19, 34, 3)}
+SWING = (-38, 15), (-18, 34)                        # its tail, as he stands and as he walks (fire.tail_line)
 BOWED = -36                                         # past this pitch the head is drawn tucked under, its nose to its paws
 BOWED_MARKS = {'sk': ('head', 22, 43, 0), 'br': ('head', 31, 38, 3), 'mz': ('head', 38, 31, 3), 'nz': ('head', 46, 34, 0),
                'nk': ('neck', 17, 34, 6)}
@@ -224,5 +225,5 @@ def draw(pose):
              body(cv, b), leg('lh', -6.5, SHADE), leg('rf', 6.5), leg('rh', 6.5),
              collar_part(cv, v, pose, 30 if pose.head > HOWLS else -24 + 36 * min(1, 1.6 * pose.wind), 176, .4, .6, 1.36, 3.6),
              mane_part(cv, 'mane', v, top, glow(pose, v, -2, 10 if pose.lies else 15, 90), HOT), strap_part(cv, v, pose, collar_line(v, pose, 150, 150, -2.6, 2.2, 1.36, n=1)[0], 226), bell_part(cv, *bell_at(v, pose, 2.4, -.4), BELL),
-             tail_part(cv, v, pose, -1.0, 0, True, 7)]
+             tail_part(cv, v, pose, -1.0, 0, True, 7, arcs=SWING)]
     return burning(parts, pose, 12)

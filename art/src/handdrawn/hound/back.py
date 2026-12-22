@@ -14,6 +14,7 @@ VIEW = View(90)
 MARKS = {'hp': ('hips', -20, 31, 0), 'rp': ('hips', -25, 27, 0), 'ht': ('hips', -14, 36, 0), 'ch': ('chest', 9, 40, 0),
          'cs': ('chest', 8, 30, 0), 'sk': ('head', 22, 43, 0), 'ck': ('head', 24, 30, 0), 'eb': ('head', 21, 43, 0)}
 CAPE = (3, 4, 2)                                    # the last licks of the crest (fire.BEHIND), the farthest first
+SWING = (-58, 13), (0, 70)                          # its tail, as he stands and as he walks (fire.tail_line)
 CALM = {84: .58, 112: .75}                          # at rest its sides stay close to it: stretched out they are arms
 HOWL_MARKS = {'sk': ('head', 22, 43, 0), 'br': ('head', 31, 38, 0), 'ck': ('head', 26, 29, 0), 'mz': ('head', 38, 34, 0),
               'nz': ('head', 46, 34, 0), 'eb': ('head', 21, 43, 0), 'nk': ('neck', 17, 40, 0)}
@@ -193,8 +194,9 @@ def hem(pose):
 
 def draw(pose):
     pose.solve()
-    pose = staged(pose, bow=26, ears=50 if pose.lies else 26, tail=14, wag=74 if pose.struck and pose.felled else 34, curl=26,
-                  steep=180 if pose.sits else 0)                        # (the crash flings its tail out where it shows)
+    pose = staged(pose, bow=26, ears=50 if pose.lies else 26, tail=48 if pose.head > HOWLS else 14, curl=26,
+                  wag=74 if pose.struck and pose.felled else 34,        # (the crash flings its tail out where it shows)
+                  steep=180 if pose.sits else 0, fling=1)              # (lifted, it would melt into the mane's fire)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     howls, raised = pose.head > HOWLS, clamp(pose.bristle, 0, 1)
@@ -256,7 +258,8 @@ def draw(pose):
     mane = mane_part(cv, 'mane', v, top, glow(pose, v, 1, 15 if howls else 21, 80), lambda a: a in (0, 40, -78))
     flames = [mane, fire] if fire else [mane]
     for du in (0, -3, -6) if pose.lies else (0,):                       # (as he lies, its tuft stays clear of the mane)
-        tail = tail_part(cv, v, pose, *((-2.6, 10) if pose.sits else (-1.5 / (1 - .5 * pose.wind), 45)), True, 6.5, 0, du, back)
+        tail = tail_part(cv, v, pose, *((-2.6, 10) if pose.sits else (-1.5 / (1 - .5 * pose.wind), 45)), True, 6.5, 0, du, back,
+                         arcs=SWING)
         if not any(both(ImageChops.offset(tail.mask, 0, -2), q.mask).getbbox() for q in flames):
             break
     for q in flames:                                                    # it melts into the coat, not into the other fire

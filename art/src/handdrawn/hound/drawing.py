@@ -121,15 +121,16 @@ def _from(at):
     return lambda x, z: (at[0] + x, at[1] + z)
 
 
-def staged(pose, bow=90, ears=66, tail=90, wag=0, howl=0, curl=180, steep=180, gape=0):
+def staged(pose, bow=90, ears=66, tail=90, wag=0, fling=0, howl=0, curl=180, steep=180, gape=0):
     """The same pose staged for one view, as an animator cheats a pose to the camera: the head bowed no further than `bow`
     (tucked right under and seen end-on, it is only a skull), the ears laid back no further than `ears`, the tail lifted no
     higher than `tail`, hung no more than `steep` below its carriage, curled no more than `curl` and swept at least `wag`
-    to the side; a howling head thrown back at least `howl`, its jaws at least `gape` apart."""
+    to the side, and `fling` more for each degree that it may not lift; a howling head thrown back at least `howl`, its jaws at
+    least `gape` apart."""
     q = copy.copy(pose)
     q.head, q.ears, q.solved = max(pose.head, -bow, howl if pose.head > HOWLS else -90), min(pose.ears, ears), False
     q.tail = max(min(pose.tail[0], tail), pose.hips[2] - steep), min(pose.tail[1], curl)
-    q.wag, q.jaw = max(pose.wag, wag), max(pose.jaw, gape if pose.head > HOWLS else 0)
+    q.wag, q.jaw = max(pose.wag, wag + fling * max(0, pose.tail[0] - tail)), max(pose.jaw, gape if pose.head > HOWLS else 0)
     q.solve()
     q.fold = min(q.fold, ears)
     return q
@@ -247,16 +248,27 @@ def burning(parts, pose, scrap=3):
 
 
 WHIP = 20
+SHOWN = 30                                           # how long a view draws a tail, at least
 TAIL_WIDTH = (5.6, 6.6, 7.8, 9, 10, 10.7, 11, 10.8, 10.2, 9.2, 7.8, 6.2, 4.4, 2.4, .3)
 
 
-def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0, da=0.0, du=0.0, coat=None):
+def tail_shown(view, pose, sweep=1.0, hang=0.0, da=0.0, du=0.0, **swing):
+    """The tail's middle line as a view shows it (tail_line). da, du: laid aside, for a view whose body would hide it. It
+    keeps its length: truly foreshortened it was a stub each time it pointed at the eye or away from it."""
+    line = [(a + da, u + du) for a, u in (view.at(*p) for p in tail_line(pose, sweep, hang, **swing))]
+    x0, z0 = line[0]
+    k = clamp(SHOWN / max(math.dist(line[0], q) for q in line), 1, 1.5)
+    return [(x0 + (x - x0) * k, z0 + (z - z0) * k) for x, z in line]
+
+
+def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0, da=0.0, du=0.0, coat=None, **swing):
     """The tail: a brush of coat that burns from a third of the way out. away: seen from behind, its tip is the nearest part
-    of it and lies over its root. soft: how far round its root it melts into the rump, without a line. da, du: laid aside,
-    for a view whose body would hide it. coat: the part that its root is painted on, if the mane must lie over that."""
-    line = [(a + da, u + du) for a, u in (view.at(*p) for p in tail_line(pose, sweep, hang))]
+    of it and lies over its root. soft: how far round its root it melts into the rump, without a line. coat: the part that its
+    root is painted on, if the mane must lie over that. The rest is its line's (tail_shown)."""
+    line = tail_shown(view, pose, sweep, hang, da, du, **swing)
     n = len(line)
     p = Part(cv, 'tail', edge='O', gap='v')
+    p.along = line                                      # (its handle in Pixelorama lies on it)
     for x, z in line[:4:3] if coat else line[:1] if soft else ():
         spot = cv.mask([(x + soft * math.cos(TAU * k / 12), z + soft * math.sin(TAU * k / 12)) for k in range(12)])
         p.soft = ImageChops.lighter(p.soft, spot) if p.soft else spot

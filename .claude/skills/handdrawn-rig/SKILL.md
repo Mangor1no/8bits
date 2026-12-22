@@ -76,7 +76,8 @@ and recoil. A rotated limb is a sketch to redraw.
 1. **12 fps.** A drawing on ones is 83 ms, on twos 167 ms: a breath and a build-up on twos, the action on ones. A walk is
    slow but stays on ones, because the ground moves under its planted paws.
 2. **Plan with shapes and paths before drawing**: `python3 -m handdrawn.gloomhound --plan` draws every action as its
-   body masses and the arcs that the head, paws and tail travel.
+   body masses and the arcs that the head, paws and tail travel (a swinging tail from behind too). Look for a part whose
+   dots lie in one heap while the rest travels: it is dead.
 3. **Few frames, with smears.** The gallop and the bite are 6 drawings. A smear is one *drawing* stretched along its path
    (longer and thinner, the mane streaming, the eye an ember streak), never a software blur.
 4. **Anticipation and secondary motion.** Each strike has a wind-up row of its own (`attack_windup`, `howl_windup`) that
@@ -202,6 +203,19 @@ What the views taught:
 - **A foreshortened tail** needs shorter side licks and a thinner end, none past its tip, or it is a hand or a claw. From the
   front the body hides it: draw it past the flank (`tail_aside`), never up through the mane (a cowlick) or off the neck (a wing).
   From behind it is nearest to us: it still needs its licks and its dark coat running into the fire, or it is a violet banana.
+- **A motion planned in the poses can die in a view.** The walk's tail swung 34 degrees each way, but the front view's least angle ran
+  into a limit, and seen from the front and from behind its tip moved 5 or 6 px. Measure how far each part travels, in every view.
+  Now `swing` says where the tail is in its arc, and each view gives the arc it shows (`arcs`). The pack's fox showed the rest: it holds
+  out at one side, crosses in one drawing (a `tanh` of the sine) and holds at the other. Its tip comes after its root (`late`), less
+  so from the front, where it stood up behind his cheek.
+- **One tail means one length** (`SHOWN`): truly foreshortened, it was a ball with a dark patch whenever it pointed at us. Measure it
+  in every drawing of every view, not only in the walk.
+- **What a view can't show one way, show another.** Lifted in threat, the tail melts into the burning mane from behind, so each degree
+  that it may not lift swings it aside (`fling`). From the front it comes out no higher than the corner of the cheek (`tail_aside`):
+  with his rump in the air it was a wing at his ear, and in a rage it is held out flat under the mane's fire.
+- **Two turns can cancel out at the tip.** Through the whole howl the tail's root rose while its curl fell, and its tip stood still.
+  Plan where the tip goes, then find the turns that take it there: now it lies on the ground as the head flies up and whips up with
+  the burst (`tail`, and how high each view lets it: `staged(..., tail=)`). Sitting, 28 degrees of lift only level it.
 - **What hangs below the collar is measured from the collar** (`under_collar`), not from the chest: the head comes down over
   the chest, and only crumbs of white fur are left round the bell. Short broad points; long thin ones are icicles.
 - **Fill in what a moving head uncovers**: the neck inside its collar and the skull behind a half-raised muzzle, or the mane
@@ -304,4 +318,5 @@ What the views taught:
   attack 6, howl_windup 4, howl 8, death 8), in the game (cell 128), with its cleansing. Pixelorama exports every frame alike.
 - 2026-12-23: every drawing reviewed again, then its mane designed anew in all five views after the test in solid black, and once
   more, lower and thinner, when measuring showed that the ears did not lead yet. Skeletor's handles tried in Pixelorama itself (head,
-  tail, neck, a howl), which led to `HANGS` and `ASIDE`. Waiting for the user's verdict.
+  tail, neck, a howl), which led to `HANGS` and `ASIDE`. Then his tail, which only swung in the poses, swings in every view (walk and
+  idle), whips up with the howl's burst and keeps one length in all 270 drawings. Waiting for the user's verdict.

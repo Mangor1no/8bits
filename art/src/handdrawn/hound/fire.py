@@ -141,9 +141,11 @@ def blown(pose, lick, lean=1.0, curl=.5):
     return out, width, a
 
 
-def tail_line(pose, sweep=1.0, hang=0.0):
+def tail_line(pose, sweep=1.0, hang=0.0, arcs=((36, 16), (16, 34)), late=2.0):
     """The tail's middle line, from the rump out. It hangs back and down, then sweeps up and to one side (pose.wag: how far;
-    sweep: which way it shows best in a view); hang keeps its tip down, for a view that would fold it on itself."""
+    sweep: which way it shows best in a view); hang keeps its tip down, for a view that would fold it on itself.
+    arcs: how a view shows it swing, as he stands and as he walks: the middle of its arc and its reach from there, in degrees
+    to the hound's right. late: how many drawings its tip comes after its root."""
     lift, curl = pose.tail
     x, z = pose.f['hips'](-22.0, 33.0)
     root = 214 - lift + pose.hips[2]
@@ -153,7 +155,11 @@ def tail_line(pose, sweep=1.0, hang=0.0):
     for k in range(1, n + 1):
         u = k / n
         way = root - (curl + (98 - hang) * (1 - 0.75 * pose.wind)) * u ** 1.6 + 12 * math.sin(beat - 4.2 * u) * u
-        side = math.radians(clamp(sweep * pose.wag * (1 - 0.6 * pose.wind) * u + 14 * math.cos(beat - 3.4 * u) * u, -78, 78))
+        turn = sweep * pose.wag
+        if pose.swing[0]:
+            middle, reach = arcs[pose.swing[0] - 1]
+            turn = middle + reach * pose.past(late * u).swing[1]
+        side = math.radians(clamp(turn * (1 - 0.6 * pose.wind) * u + 14 * math.cos(beat - 3.4 * u) * u, -78, 78))
         c = math.cos(side) ** 0.5
         x += math.cos(math.radians(way)) * c * long / n
         z += math.sin(math.radians(way)) * c * long / n

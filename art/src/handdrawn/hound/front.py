@@ -5,7 +5,7 @@ from lib.pen import Part
 
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher, howl_pose,
                       landmarks, limb, mane_part, seat, shape, staged, strap_part, tail_part, under_collar)
-from .fire import FACING, UNEVEN, blown, licks
+from .fire import FACING, UNEVEN, blown, licks, tail_line
 from .skeleton import HEAD, View, clamp, leg_rest
 
 VIEW = View(-90)
@@ -206,17 +206,22 @@ def howling(cv, pose):
     return p
 
 
+SWING = (-66, 14), (0, 84)                          # its tail, as he stands and as he walks (fire.tail_line)
 STRAP_AT = 134                                      # how far round its collar the loose end hangs
 
 
-def tail_aside(pose):
-    """Its body would hide the tail: how far aside and down it is drawn, to come out past its flank."""
-    return 11, -6 if pose.sits else -22
+def tail_aside(pose, cheek):
+    """Its body would hide the tail: how far aside and down it is drawn, to come out past its flank. When he moves, it is no
+    higher than the corner of his cheek: with his rump in the air it was a wing at his ear."""
+    if pose.swing[0] == 2:                                          # (it swings across behind him, and out on his other side)
+        return -11 * pose.swing[1] * abs(pose.swing[1]), -22
+    down = -6 if pose.sits else -22
+    return 11, down if pose.swing[0] else min(down, cheek - VIEW.at(*tail_line(pose)[0])[1])
 
 
 def draw(pose):
     pose.solve()
-    pose = staged(pose, bow=18, ears=66, tail=10, wag=42, curl=66)
+    pose = staged(pose, bow=18, ears=66, tail=30 if pose.head > HOWLS else 10, wag=42, curl=66)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     lifted = clamp(pose.head / 60, 0, 1) if pose.head > HOWLS else 0.0          # the chin off the collar
@@ -231,10 +236,12 @@ def draw(pose):
             r += math.copysign(2.6 if pose.lies else clamp((getattr(pose, key)[1] - 6) * .3, 0, 5), r)      # with its head on them
         return limb(cv, f'{side} {d.kind}', d, j0, v.leg(pose, key, r), on, (j0[3][0], 0), FAR if far else None, flip=r > 0)
 
-    def burn(x, a):                                                             # calm, its ears stand out of the fire; in a rage
-        raised = clamp(pose.bristle, 0, 1)                                      # the fire stands up round them. A raised head,
-        low = .5 if lifted else .8 if pose.head > 16 else 1 - .24 * (1 - raised) * (1 - pose.wind)      # and a howl, hide the
-        k = UNEVEN[a] * (low if not a else 1) * (.8 + .45 * raised)             # crest;
+    raised = clamp(pose.bristle, 0, 1)
+
+    def burn(x, a):
+        # calm, its ears stand out of the fire; in a rage the fire stands up round them. A raised head, and a howl, hide the crest
+        low = .5 if lifted else .8 if pose.head > 16 else 1 - .24 * (1 - raised) * (1 - pose.wind)
+        k = UNEVEN[a] * (low if not a else 1) * (.8 + .45 * raised)
         if pose.lies:                                                           # dying down, it gutters low behind the head: as
             return k * (1 if abs(a) < 60 else .6), 1 if abs(a) < 60 else .5, .5         # wide as the head it is the brim of a hat
         if lifted:                                                              # spread as wide as that it would be wings
@@ -249,7 +256,10 @@ def draw(pose):
         # its speed lays the crest out of sight behind the skull, and leaves the two by the ears: a pair of horns
         return k * (1 - .3 * pose.wind * (abs(a) < 60) * (1 - down) + .3 * rears), 1, up + .25 * rears
     mane = [blown(pose, q, 1.2, .5) for q in sorted(licks(pose, burn, FACING), key=lambda l: l[0][0][0])]   # the shoulders' first
-    parts = [tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), -6, False, 0, *tail_aside(pose)), leg('rh', 9.4), leg('lh', -9.4), body(cv, b, pose.lies),
+    hang = 24 if pose.swing[0] == 2 else -6 if pose.sits else -6 + 44 * raised  # in a rage it is held out flat, and lower,
+    cheek = b['ck'](16.6, 16.8)[1] - (0 if pose.lies else (6 + 36 * pose.wind) * raised)        # clear of the mane's fire
+    tail = tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), hang, False, 0, *tail_aside(pose, cheek), arcs=SWING, late=.8)
+    parts = [tail, leg('rh', 9.4), leg('lh', -9.4), body(cv, b, pose.lies),
              leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), (0, 50, -50)),
              ruff(cv, b) if lifted else bib(cv, pose)]
     laid = 0, -7.6 + 5 * lifted, 1.42 - .3 * lifted
