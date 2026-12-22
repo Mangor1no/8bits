@@ -269,12 +269,16 @@ class Part:
                     mk[X + i, Y + j] = 255
         return self
 
-    def mend(self):
-        """A limb that folds over itself leaves slits a pixel or two wide, and lines run down both their sides: they close, in
-        the tones beside them."""
-        gaps = minus(ImageChops.invert(grow(ImageChops.invert(grow(self.mask)))), self.mask)
+    def mend(self, pocket=0):
+        """A limb that folds over itself, or two licks of a flame, leave slits a pixel or two wide, and lines run down both
+        their sides: they close, in the tones beside them. pocket: so do the notches that its own line would shut in, with up
+        to so many pixels inside (a dark knot in a flame)."""
+        wide = grow(self.mask)
+        gaps = minus(ImageChops.invert(grow(ImageChops.invert(wide))), self.mask)
         x0, y0, x1, y1 = gaps.getbbox() or (0, 0, 0, 0)
         slit = {(x, y) for y in range(y0, y1) for x in range(x0, x1) if gaps.getpixel((x, y))}
+        for hole in pinholes(wide, pocket) if pocket else ():
+            slit |= {q for x, y in hole for q in ((x, y), *((x + i, y + j) for i, j in SIDES)) if not self.mask.getpixel(q)}
         while slit:
             near = {q: [self.ink.getpixel(n) for n in ((q[0] + i, q[1] + j) for i, j in SIDES) if self.mask.getpixel(n)] for q in slit}
             for (x, y), tones in near.items():
@@ -282,6 +286,15 @@ class Part:
                     self.ink.putpixel((x, y), max(sorted(set(tones)), key=tones.count))
                     self.mask.putpixel((x, y), 255)
                     slit.remove((x, y))
+        return self
+
+    def blunt(self):
+        """No nubs: a pixel that hangs on by one side alone goes (under a paw it is a speck on the ground)."""
+        x0, y0, x1, y1 = self.mask.getbbox() or (0, 0, 0, 0)
+        mk = self.mask.load()
+        for x, y in [(x, y) for y in range(max(1, y0), min(self.cv.h - 1, y1)) for x in range(max(1, x0), min(self.cv.w - 1, x1))
+                     if mk[x, y] and sum(1 for i, j in SIDES if mk[x + i, y + j]) < 2]:
+            mk[x, y] = 0
         return self
 
     def tidy(self, gap=14, passes=2):
@@ -321,6 +334,7 @@ class Part:
 
 
 SIDES = (1, 0), (-1, 0), (0, 1), (0, -1)
+AROUND = SIDES + ((1, 1), (1, -1), (-1, 1), (-1, -1))
 
 
 def jags(px, box, w, h, flat=(-3, -2, -1, 1, 2, 3)):

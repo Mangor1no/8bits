@@ -1,7 +1,9 @@
 """The Gloomhound from behind, running away from us. Drawn in the rest pose, across from its middle line and up."""
 import math
 
-from lib.pen import Part, curve, minus, points, shorter
+from PIL import ImageChops
+
+from lib.pen import Part, both, curve, minus, points, shorter
 
 from .drawing import (FAR, HOWLS, Limb, burning, canvas, collar_part, folded, glow, higher, howl_pose, landmarks, limb, mane_part,
                       seat, shape, staged, tail_part)
@@ -41,20 +43,26 @@ FORE = Limb('fore', 'ch: -4.4,24 4.4,24 fa: 4.4,14 pa: 4.2,9.8 toe: 5.4,7.8 5,4.
 def head(cv, b, pose, lift):
     if pose.head > HOWLS:
         return howling(cv, pose)
-    b['er'] = folded(b['eb'], max(pose.fold, -4) / 60, 4.6, -11.5)      # (flicked forward they would only look longer)
-    b = higher(b, 4 + lift, ('sk', 'ck', 'eb', 'er'))                   # (the head was drawn 4 px too low)
+    back = max(pose.fold, -4) / 60                                      # (flicked forward they would only look longer)
+    b['er'] = folded(b['eb'], back, 8.4, -11)                           # laid back, its ears point out to the sides, and their
+    b['ei'] = folded(b['eb'], max(0, back), 5, -1.6)                    # inner roots come down off the crown
+    b = higher(b, 4 + lift, ('sk', 'ck', 'eb', 'er', 'ei'))             # (the head was drawn 4 px too low)
 
     def sym(t):
         return shape(t, b, 'sk', sym=True)
     p = Part(cv, 'head')
-    p.fill(sym('sk: 0,61.6 3.4,61 7.6,58.2 10.6,54 ck: 12.4,51 14.6,46! 12.6,46.6 13.4,42! 8,40 0,40'), '3')
+    p.fill(sym('sk: 0,61.6 3.4,61 7.6,58.2 11.4,54.6 ck: 15,51.4 19,45.4! ' + ('13,43' if pose.lies else '15.4,45.4 17,40!')
+               + ' 8,40 0,40'), '3')                                                                    # (as it lies, the mane is there)
     p.tone(sym('sk: 0,61.2 4,60.6 7.6,57.8 8.6,53 ~2,-.6,-2.6 4,49.6 ~1,-.6,-2.4 0,49'), '4')
     p.tone(shape('sk: -5,59.4 -1,60.6 3,59.4 2.4,55 ~2,-1,-2.4 -4.4,55', b, 'sk'), '5')
     for side in (False, True):
         def ear(t):
             return shape(t, b, 'eb', flip=side)
-        p.fill(ear('eb: 3.4,58.4 er: 9.2,69.6! eb: 11.8,55.4 9,53 5,54.6'), '3')
-        p.tone(ear('eb: 3.4,58.4 er: 9.2,69.6! eb: 6.6,57'), '4' if side else '2')
+        if side:
+            p.tone(ear('ck: 11,52.6 15,51.4 19,45.4! 15,48 12,48.6'), '4')                              # the ruff of its cheeks
+        p.tone(ear('ck: 15.6,46.6 21,46.6 20,38 13,38'), 'a')
+        p.fill(ear('ei: 3.4,58.4 er: 9.2,69.6! eb: 11.8,55.4 9,53 5,54.6'), '3')
+        p.tone(ear('ei: 3.4,58.4 er: 9.2,69.6! ei: 6.6,57'), '4' if side else '2')
         p.tone(ear('er: 9.2,69.6! eb: 11.8,55.4 10,55'), '2' if side else '4')
         p.tone(ear('eb: 4.6,56.4 7.8,57.4 10.6,55 9,52.6 5.6,53.6'), '2')
     return p.tidy()
@@ -94,13 +102,17 @@ def body(cv, b, lies):
     def sym(t):
         return shape(t, b, 'ch', sym=True)
     p = Part(cv, 'body')
-    if lies:                                                            # its ribs spread on the ground
-        p.fill(sym('hp: 0,20 14,24 ht: 14.6,33 cs: 15,41 ch: 12.6,47 0,49'), '2')
+    if lies:                                                            # its ribs spread on the ground, its elbows out
+        p.fill(sym('hp: 0,20 13,22 ht: 11,29.6 cs: 13,35 ~2,1.4,-1.4 17,40 ch: 15.4,45 11,48.4 0,49'), '3')
     p.fill(sym('rp: 0,13 6,14 hp: 11.6,19 13.6,25 12.4,30.6 ht: 10.4,35 cs: 11.4,40 13,45 ch: 10,50 0,52'), '3')
     p.tone(sym('ht: 0,33 4,33.6 8,35 cs: 9.4,40 11,45 ch: 9,50 0,52'), '4')
     p.tone(sym('ht: 0,29 6,30 6.4,33 4.4,37 cs: ~2,-.4,2 3,44 0,45'), '5')                          # the light on its spine
     p.tone(shape('ht: -3.6,31 1.6,31 2,36 cs: 1,41 -1,38! -2,41 ht: -3.4,36', b, 'ch'), '6')
     p.tone(sym('rp: 0,12 7,13 hp: 9,20 rp: 4,22 0,23'), '2')
+    if lies:                                                            # lit on the left; its right side and its waist in shade
+        p.tone(shape('cs: -14,37.6 -16.6,40.4 ch: -14.6,45 -11,46 cs: -11,41 ~1,1,-2 -12,38', b, 'ch'), '4')
+        p.tone(shape('hp: 7,21 15,21 ht: 13,29.6 cs: 15,34 20,40 ch: 17,46 13.6,45 cs: 14.4,40.6 ~2,-1.4,1 11,35 ht: 9.4,30', b, 'ch'), '2')
+        p.tone(shape('hp: -15,21 -7,21 ht: -8.6,27 -11,31 -14,29', b, 'ch'), '2')
     return p.tidy()
 
 
@@ -137,6 +149,32 @@ def below(lick, top):
     pts, width, a = lick
     root, tip = (VIEW.at(*pts[i])[1] for i in (0, -1))
     return (shorter(pts, clamp((top - root) / (tip - root), .4, 1)), width, a) if tip > max(top, root) else lick
+
+
+def whole(cv, collar, flames):
+    """A tongue of fire that would cut the collar in two starts right below it: two red patches would be a pair of eyes."""
+    seen = collar.blunt().mask
+    for q in flames:
+        seen = minus(seen, q.mask)
+    x0, _, x1, _ = seen.getbbox() or (0, 0, 0, 0)
+    if x1 - x0 < 8:                                                     # all but buried: its middle shows
+        x0, x1 = cv.cx - 8, cv.cx + 8
+    band = collar.mask.load()
+    for x in range(x0, x1):
+        column = [y for y in range(cv.h) if band[x, y]]
+        if not column:
+            continue
+        for q in flames:                                                # nothing of it on the leather or over it
+            q.mask.paste(0, (x, 0, x + 1, column[-1] + 1))
+        for q in reversed(flames):                                      # nor a scrap of coat between the two: its shade
+            px = q.mask.load()
+            y = next((y for y in range(column[-1] + 1, column[-1] + 12) if px[x, y]), None)
+            if y:
+                y0, edge = column[-1] + 1, x in (x0, x1 - 1)
+                q.mask.paste(255, (x, y0, x + 1, y))
+                q.ink.paste(ord('w'), (x, y0, x + 1, y))
+                q.ink.paste(ord('v'), (x, y0, x + 1, y0 + (1 if edge else 2)))
+                break
 
 
 PLUNGE, LYING = 4, 6                                # felled, only the top of its head shows past its shoulders
@@ -182,7 +220,7 @@ def draw(pose):
         if x < 9 or abs(a) > 100:                                       # (thrown up, its low licks would be second tails)
             return UNEVEN.get(a, 1) * (.35 if pose.struck else 1), 1 + .5 * raised, 0
         low = 1.3 if pose.lies else max(1, .95 / pose.flare)
-        return (1.1 * up if abs(a) < 50 else 1.2) * low * UNEVEN[a], 1, .87 * (1 - .75 * pose.wind)
+        return (.8 * up if abs(a) < 50 else 1.2) * low * UNEVEN[a], 1, .87 * (1 - .75 * pose.wind)
 
     def fall(x, a):                     # behind the shoulders it falls over the spine, towards us, to a ragged point
         return (.62, .3, -1.1) if howls else (.98 if not a else .5 if a > 0 else .68, .8, -1.1 * (1 - pose.wind))
@@ -204,13 +242,21 @@ def draw(pose):
     def heart(step, _):                 # the fall grows out of the crown's heart: one fire, no seam across it
         return oval(10, 4.5, .5) if step == 2 else oval(13, 6, -1)
     fire = mane_part(cv, 'cape', v, cape, heart, lambda a: a <= 0, oval(21, 13, 8)) if falls else None
-    span = 48 if pose.sits else 80                                      # the rest of the collar is behind the mane
+    span = 48 if pose.sits else 50                                      # the rest of the collar is behind the mane
     back = rump(cv, b)
-    tail = tail_part(cv, v, pose, *((-2.6, 10) if pose.sits else (-1.5 / (1 - .5 * pose.wind), 45)), True, 6.5, coat=back)
     mane = mane_part(cv, 'mane', v, top, glow(pose, v, 1, 15 if howls else 21, 80), lambda a: a in (0, 40, -78))
-    for q in (mane, fire) if fire else (mane,):                         # it melts into the coat, not into the other fire
+    flames = [mane, fire] if fire else [mane]
+    for du in (0, -3, -6) if pose.lies else (0,):                       # (as he lies, its tuft stays clear of the mane)
+        tail = tail_part(cv, v, pose, *((-2.6, 10) if pose.sits else (-1.5 / (1 - .5 * pose.wind), 45)), True, 6.5, 0, du, back)
+        if not any(both(ImageChops.offset(tail.mask, 0, -2), q.mask).getbbox() for q in flames):
+            break
+    for q in flames:                                                    # it melts into the coat, not into the other fire
         tail.soft = minus(tail.soft, q.mask)
+    collar = collar_part(cv, v, pose, -span, span, 0, 1.6 if howls else lift - 4.2 - 2.4 * pose.wind, 1.3, 4, (.12, .4), 0)
+    if howls or pose.felled and not pose.lies:                          # (the head thrown back lies on it; as he goes
+        collar = None                                                   # down, the fire falls over it)
+    else:
+        whole(cv, collar, flames)
     parts = [leg('rf', 7), leg('lf', -7), mane_part(cv, 'mane below', v, low) if low else None, head(cv, b, pose, lift),
-             collar_part(cv, v, pose, -span, span, 0, 1.6 if howls else lift - 4.2 - 2.4 * pose.wind, 1.3, 4, (.12, .4), 0), body(cv, b, pose.lies),
-             leg('rh', 7.6), leg('lh', -7.6), back, mane, fire, tail]
+             body(cv, b, pose.lies), collar, leg('rh', 7.6), leg('lh', -7.6), back, mane, fire, tail]
     return burning(parts, pose)

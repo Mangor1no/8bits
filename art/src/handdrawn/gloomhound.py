@@ -28,28 +28,29 @@ from handdrawn.hound.drawing import CX, GY, H, W, bell_at, ink
 from handdrawn.hound.fire import tail_line
 from handdrawn.hound.palette import DARK, PAL
 from handdrawn.hound.poses import ACTIONS, FPS, STAND, poses
-from handdrawn.hound.skeleton import CHEST, HEAD, HIPS, WIDE, Pose
+from handdrawn.hound.skeleton import CHEST, EAR, HEAD, HIPS, WIDE, Pose
 from lib.pen import colour, compose, faults
 from lib.rig import Bone, Rig, bone_angle
 
 VIEW = {'down': front.VIEW, 'down-side': quarter_front.VIEW, 'side': side.VIEW, 'up-side': quarter_back.VIEW, 'up': back.VIEW}
 # each view's layers, back to front. A part that changes its place in some poses has a layer for each: a howl bares the
-# collar, its loose end and the bell over the head, a tucked chin comes down on the bell
+# collar, its loose end and the bell over the head and the ruff over the mane, a tucked chin comes down on the bell
 LAYERS = {
     'down': ['tail', 'right hind', 'left hind', 'body', 'right fore', 'left fore', 'mane', 'ruff', 'strap', 'collar', 'bell',
              'head', 'strap over', 'collar over', 'bell over'],
-    'down-side': ['tail', 'far hind', 'far fore', 'body', 'near hind', 'near fore', 'ruff', 'mane', 'strap', 'collar', 'bell',
-                  'head', 'strap over', 'collar over', 'bell over', 'streak'],
+    'down-side': ['tail', 'far hind', 'far fore', 'body', 'near hind', 'near fore', 'ruff', 'mane', 'ruff over', 'throat',
+                  'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'ear', 'bell over', 'streak'],
     'side': ['far hind', 'far fore', 'tail', 'body', 'near hind', 'ruff', 'near fore', 'mane', 'strap', 'collar', 'bell behind',
              'head', 'bell', 'streak'],
     'up-side': ['far fore', 'head', 'streak', 'body', 'far hind', 'near fore', 'near hind', 'collar', 'mane', 'strap', 'bell',
                 'tail'],
-    'up': ['right fore', 'left fore', 'mane below', 'head', 'collar', 'body', 'right hind', 'left hind', 'rump', 'mane', 'cape',
+    'up': ['right fore', 'left fore', 'mane below', 'head', 'body', 'collar', 'right hind', 'left hind', 'rump', 'mane', 'cape',
            'tail'],
 }
 # where the neck's parts lie next to each other, they hang from the mane's bone; the rest from the body's
 NECK = {'down': {'ruff', 'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'bell over'},
-        'down-side': {'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'bell over', 'streak'},
+        'down-side': {'ruff over', 'throat', 'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'ear', 'bell over',
+                      'streak'},
         'side': {'strap', 'collar', 'bell behind', 'head', 'bell', 'streak'}, 'up-side': set(), 'up': set()}
 
 
@@ -82,7 +83,8 @@ def bone(view, layer, pose):
                 'mane': (of('neck', 12, 40), of('neck', -4, 58)), 'mane below': (of('neck', 12, 40), of('neck', 0, 26)),
                 'cape': (of('neck', 3, 44), of('neck', -14, 38)),
                 'ruff': (of('chest', 14, 28), of('tufts', 22, 12)), 'collar': (of('neck', 14, 46), of('neck', 20, 26)),
-                'strap': (of('neck', 16, 28, 5), of('neck', 11, 21, 5)),
+                'strap': (of('neck', 16, 28, 5), of('neck', 11, 21, 5)), 'throat': (of('neck', 18, 36), of('neck', 20, 28)),
+                'ear': (of('head', *EAR, 5), of('head', EAR[0] - 6, EAR[1] + 14, 7)),
                 'head': (of('head', *HEAD), of('head', 46, 34)), 'streak': (of('head', 30, 38), of('head', 20, 38))}[part]
     if math.dist(a, b) < 1:
         b = a[0], a[1] - 1

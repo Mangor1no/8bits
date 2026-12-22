@@ -123,7 +123,8 @@ box of a body, another animal in each view, a mane of quills, stub legs, all one
 - **Late motion is automatic**: `pose.before` and `pose.past(n)` give the mane, tail, ears and bell the body's earlier poses.
 - **The fire** (`fire.py`): the mane is one mass of tapering licks on 3D curves with a glowing core, never separate quills.
 - `build` checks that the rig gives back each drawing pixel for pixel, and prints `pen.faults`: loose bits, see-through
-  specks, ink on the canvas edge.
+  specks, ink on the canvas edge. A new part needs its layer and bone in `gloomhound.py`, one layer for each place in the
+  order it can have.
 
 What the views taught:
 - **Colour blocks again**: dark brow, pale muzzle and bib, red collar, gold bell. All one purple reads as mud.
@@ -149,8 +150,21 @@ What the views taught:
   the chest, and only crumbs of white fur are left round the bell. Short broad points; long thin ones are icicles.
 - **Fill in what a moving head uncovers**: the neck inside its collar and the skull behind a half-raised muzzle, or the mane
   shows through.
-- **Look at each part alone, in every drawing** (its mask: holes, scraps, jags). Those faults last one drawing, and a sheet at
-  3x hides them.
+- **A pose that a view's drawing can't carry gets a drawing of its own**: a head bowed to the paws seen from a diagonal, a foreleg
+  standing straight while the hound sits (`PROP`; the bent leg bulged). Never lay something over the bad part to hide it.
+- **What rests on the ground lies flat on it**: in a crouch the forearm and the elbow too (`LAID`), not only the paw.
+- **The collar shows as one band or not at all.** Two red patches either side of a tongue of fire are a pair of eyes, crumbs of red are
+  wounds. From behind the fire starts right under the leather (`whole`), and `burning` drops crumbs and loose scraps.
+- **Where the lines of several parts cross** (jaw, collar, bib) lay one calm shade as a part of its own, or the gap is a knot of
+  dark pixels.
+- **Fur tufts point across the edge**, or they vanish in it. No two flame tips level and close (`uneven`): they join to a slab. No
+  notch so narrow that the part's own line fills it (`mend(pocket)`).
+- **Look at each part alone, in every drawing** (its mask: holes, scraps, jags), at heads at 8-14x and legs at 6-7x. A square elbow, a
+  tusk and the red eyes all outlived several looks at whole sheets at 3-4x. Count by script what can be counted, and ask which
+  part paints a stray pixel instead of guessing.
+- **Nothing blinks.** Count each feature's pixels (collar, bell, eyes, the pink in the ears) through an action: one that drops out
+  for a single drawing flickers in motion though every still looks fine. The same goes for a switch between two drawings (mouth
+  shut or open): set its threshold where no cycle crosses it for one drawing, and alike in every view.
 - **The back diagonal**: bring the skull out from behind the collar, at the side view's size. Placed true, only a thin muzzle
   shows and it is another, smaller animal.
 - **Before calling it done, put the five standing views in one row** and compare head size, silhouette and mane.
@@ -212,7 +226,7 @@ What the views taught:
 ## Pipeline per creature
 1. Draw one standing pose in all five views, beside the hero and a CraftPix animal, until it is one animal.
 2. Plan every action as shapes and paths (`--plan`), then write its poses.
-3. Look at every drawing of every view at 3× and the doubtful ones at 6×, then build the `.pxo`, previews and GIF.
+3. Look at every drawing of every view at 4×, all heads at 8× and all legs at 6×, then build the `.pxo`, previews and GIF.
 4. **Show the user and get their verdict before drawing more** (pilot rule).
 5. From then on, edit in Pixelorama. Rebuild the previews (and later the sheets) from the `.pxo`.
 

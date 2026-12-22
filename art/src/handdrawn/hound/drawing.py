@@ -4,12 +4,13 @@ The tags in the drawings are the bones that carry the points: hips, chest, neck,
 shank, hock to toe, paw); ar, fa, pa, pw (upper arm, forearm, pastern, paw); toe (the ball of the foot, without its turn).
 """
 import copy
+import functools
 import math
 from collections import namedtuple
 
 from PIL import ImageChops
 
-from lib.pen import Canvas, Part, compose, curve, flat, hull, lick, points, ribbon, shorter, taper
+from lib.pen import AROUND, Canvas, Part, both, compose, curve, flat, hull, lick, minus, patches, points, ribbon, shorter, taper
 
 from .fire import TAU, eye_trail, on_neck, ring, tail_line
 from .palette import DARK, FAR, PAL, SHADE  # noqa: F401 (the views take FAR and SHADE from here)
@@ -53,9 +54,12 @@ def folded(base, k, dx, dz):
     return lambda x, z: (base(x, z)[0] + (dx if x >= 0 else -dx) * k, base(x, z)[1] + dz * k)
 
 
-def limb(cv, name, d, j0, j, body, at=(0.0, 0.0), shade=None, soft=None, flip=False):
+LAID = 7                                            # an elbow this near the ground is on it
+
+
+def limb(cv, name, d, j0, j, body, at=(0.0, 0.0), shade=None, soft=None, flip=False, floor=None):
     """A leg: d drawn on its joints j0, its points measured from `at`, and carried to the joints j. soft: where it melts into
-    the body, as a shape of its own or a mask."""
+    the body, as a shape of its own or a mask. floor: the ground's height under it: an elbow set down lies flat on it."""
     b = Bones(body)
     for i, t in enumerate(('th', 'sh', 'mt', 'pw') if d.kind == 'hind' else ('ar', 'fa', 'pa', 'pw')):
         b[t] = segment(j0[i], j0[i + 1], j[i], j[i + 1])
@@ -68,9 +72,19 @@ def limb(cv, name, d, j0, j, body, at=(0.0, 0.0), shade=None, soft=None, flip=Fa
         return curve([(*b[t](x, z), c) for x, z, c, t in pts], closed)
     p = Part(cv, name, soft=cv.mask(s(soft)) if isinstance(soft, str) else soft)
     p.fill(s(d.outline, mirrored=flip), '3')
+    laid = floor is not None and d.kind == 'fore' and j[1][1] - floor < LAID and j[3][1] - floor < 4
+    if laid:                                                            # its elbow is on the ground, so the forearm lies on it
+        (ex, ez), (wx, wz), (px, _) = j[1], j[2], j[3]
+        p.fill(curve([(ex - 5, ez + 1), (ex, ez + 4), (wx, wz), (px, floor + 4), (px, floor, True), (ex, floor - .4, True),
+                      (ex - 3.6, floor + 1.2)]), '3')
+    if floor is not None:
+        p.mask = both(p.mask, cv.mask([(-W, floor), (W, floor), (W, H), (-W, H)]))
     for ch, t in d.tones:
         p.tone(s(t), ch)
-    p.mend().tidy(40)                                                   # (a folded leg shuts in no gap at all)
+    if laid:                                                            # dark underneath, all the way to the paw
+        p.tone([(ex - 6, floor - 1), (ex - 4, floor + 2), (ex + 2, floor + 2.8), (wx - 2, floor + 5), (px, floor + 5), (px, floor - 1)], '2')
+        p.tone([(ex - 6, floor - 1), (ex, floor + .9), (px, floor + 1.7), (px, floor - 1)], '1')
+    p.mend().tidy(40).blunt()                                           # (a folded leg shuts in no gap at all)
     for ch, t in d.lines:
         p.line(s(t, closed=False), ch)
     for X, Y in (cv.xy(*b[t](x + ox, z + oz)) for x, z, _, t in points(d.claws)):
@@ -130,11 +144,22 @@ def glow(pose, view, x0=0, x1=16, half=180):
     return core
 
 
+NEAR = 7                                            # px between the tips of two licks
+
+
+def uneven(view, licks):
+    """The licks, but of two whose tips a view sees side by side, the shorter is much shorter: level tips make a slab, no fire."""
+    ends = [(view.at(*pts[0]), view.at(*pts[-1])) for pts, _, _ in licks]
+    size = [(math.dist(a, b), k) for k, (a, b) in enumerate(ends)]
+    short = [any(size[i] < size[k] and math.dist(ends[i][1], ends[k][1]) < NEAR for k in range(len(licks))) for i in range(len(licks))]
+    return [(shorter(pts, .66) if s else pts, w, a) for s, (pts, w, a) in zip(short, licks)]
+
+
 def mane_part(cv, name, view, licks, core=None, bright=0, soft=None):
     """Licks, the farthest first: laid in the outer tone, then again shorter and brighter, over the neck's glow. bright: the
     licks this near the crest have a white-hot heart (or a rule that picks them by their place). soft: a shape where they
     grow out of the licks under them, no line."""
-    p = Part(cv, name, edge='O', soft=cv.mask(soft) if soft else None)
+    p, licks = Part(cv, name, edge='O', soft=cv.mask(soft) if soft else None), uneven(view, licks)
 
     def lay(length, width, ch, put, pick=lambda a: True):
         for pts, w, a in licks:
@@ -151,15 +176,35 @@ def mane_part(cv, name, view, licks, core=None, bright=0, soft=None):
         p.tone(core(2, .8), 'y')
     lay(.56, .34, 'y', p.tone)
     lay(.36, .16, 'z', p.tone, bright if callable(bright) else lambda a: abs(a) < bright)
-    return p.tidy()
+    return p.mend(14).tidy()
 
 
 GOING_OUT = {'z': 'y', 'y': 'w', 'w': 'v'}, {'z': 'w', 'y': 'v', 'w': 'u', 'v': 'u'}       # a tone down, two tones down
 
 
-def burning(parts, pose):
-    """The parts there are, back to front, the fire as low as it burns."""
+CRUMBS = 16                                         # px of the collar that must show, or it is only red specks in the fur
+
+
+def burning(parts, pose, scrap=3):
+    """The parts there are, back to front, the fire as low as it burns. A piece of the collar of fewer than `scrap` pixels
+    that peeps out away from the rest of it goes."""
     parts, low = [p for p in parts if p], round(pose.dim * len(GOING_OUT))
+    seen = {}
+    for k, p in enumerate(parts):
+        if p.name in ('collar', 'strap'):
+            seen[p] = p.mask
+            for q in parts[k + 1:]:
+                seen[p] = minus(seen[p], q.mask)
+    for p in [p for p in seen if p.name == 'collar' and sum(seen[p].histogram()[1:]) < CRUMBS]:
+        parts.remove(p)
+        del seen[p]
+    if seen:
+        red = functools.reduce(ImageChops.lighter, seen.values())
+        px = red.load()
+        for patch in patches(((x, y) for y in range(red.height) for x in range(red.width) if px[x, y]), AROUND)[1:]:
+            for p in seen if len(patch) < scrap else ():
+                for q in patch:
+                    p.mask.putpixel(q, 0)
     for p in parts if low else ():
         if p.edge == 'O':
             p.remap(GOING_OUT[low - 1])
@@ -225,7 +270,7 @@ def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0, da=0.0,
     else:
         flame(0)
         root()
-    return p.tidy()
+    return p.mend(14).tidy()
 
 
 # ---- the collar and its bell

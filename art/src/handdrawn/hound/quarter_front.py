@@ -5,6 +5,7 @@ from lib.pen import Part
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
                       howl_pose, landmarks, limb, mane_part, seat, shape, strap_part, streak_part, staged, tail_part, under_collar)
 from .fire import licks
+from .poses import poses
 from .skeleton import View, leg_rest
 
 VIEW = View(-45)
@@ -16,7 +17,10 @@ MARKS = {'tufts': ('tufts', 22, 12, 0), 'hp': ('hips', -20, 31, 3), 'ht': ('hips
 HOWL_MARKS = {'sk': ('head', 20, 43, 0), 'br': ('head', 31, 38, 4), 'ck': ('head', 26, 28, 6), 'mz': ('head', 38, 32, 0),
               'nz': ('head', 46, 34, 0), 'lp': ('head', 44, 29, 0), 'eb': ('head', 20, 43, 5), 'eq': ('head', 20, 43, -5),
               'jw': ('jaw', 41, 25.4, 0), 'jm': ('jaw', 33, 26, 3), 'nk': ('neck', 20, 30, 2)}
-COLLAR = 20, 256, .4, -1.6, 1.12                    # as a howl bares it (drawing.collar_line)
+BOWED = -36                                         # past this pitch the head is drawn hanging, its nose to its paws
+BOWED_MARKS = {'sk': ('head', 22, 43, 0), 'br': ('head', 31, 38, 0), 'ck': ('head', 24, 28, 7), 'cf': ('head', 26, 30, -7),
+               'mz': ('head', 38, 32, 0), 'nz': ('head', 46, 34, 0)}
+COLLAR = 24, 232, .4, -1.6, 1.12                    # as a howl bares it (drawing.collar_line): round to the neck's far edge
 
 FORE = Limb('fore', '''ch: -7,32 ar: -8.8,24.6 fa+ar: -7.6,17! fa: -5.2,11 pa: -4.4,6 pw: -5.6,2.6 -6,-1 -4.6,-3! 4.6,-5! 7.4,-3.2 7.2,-.2
  4.4,3 pa: 3.6,6 fa: 4,11 fa+ar: 5.6,17 ar: 7.6,24.6 ch: 7,32 0,35''', [
@@ -54,10 +58,12 @@ SEAT_SOFT = 'hp: -14,20! 14,20! 12,9 6,6 -1,8 -8,5 -14,6!'
 def head(cv, b, pose):
     if pose.head > HOWLS:
         return howling(cv, pose)
+    if pose.head < BOWED:
+        return bowed(cv, pose)
     k = pose.fold / 60
     b['en'], b['ef'] = folded(b['bn'], k, -9, -12), folded(b['bq'], k, -5, -7)
     b = higher(b, 2, ('sk', 'br', 'bf', 'ck', 'mz', 'nz', 'en', 'ef', 'bn', 'bq', 'jw', 'jm'))      # (drawn 2 px too low)
-    gapes, asleep = pose.jaw > 12, pose.eye == 'asleep'
+    gapes, asleep = pose.jaw >= 14, pose.eye == 'asleep'
 
     def s(t, closed=True):
         return shape(t, b, 'br', closed)
@@ -70,7 +76,7 @@ def head(cv, b, pose):
     p.fill(s('mz+jm: 18.4,20 jm: 21,15 jw: 26.6,12.8 30.4,13.4 31.6,16 jm+jw: 26,18.6'), 'a')
     p.tone(s('jw: 24,15.4 27,14.6 31,14.6 31.6,16.4 27,17'), 'b')
     p.fill(s('''sk: 10,34.6 12,38 17,39.4 22,38 bf: 26,35 28.6,31.6 bf+nz: 29.6,28.4 nz: 33.4,25.6 35.6,22.8 35.4,19.6 mz+nz: 33,17.6
-      mz: 28,16.8 23.4,17.6 20,17 ck: 16.8,17.4 14.6,13.6! 13.4,17 9.6,15.4! 10,19.6 6.2,20! 8.4,24 8.2,29'''), '3')
+      mz: 28,16.8 23.4,17.6 20,17 ck: 16.8,17.6 14.4,14.4! 12.6,18 8.6,15.4! 8,19.4 .4,18.4! 3.8,23.4 7.2,29'''), '3')
     p.fill(s('bn: 7.6,32 en: 9,50.4! bn: 17,37 14,33'), '3')                                        # the near ear
     p.tone(s('bn: 7.6,32 en: 9,50.4! bn: 9.8,35'), '4')
     p.tone(s('bn: 10,34.6 en: 9.8,46! bn: 14.6,36.4'), 'i')
@@ -79,11 +85,11 @@ def head(cv, b, pose):
     p.tone(s('sk: 17,38.6 21.6,37.4 br+bf: 24.6,34.4 21,34.4 sk: 17,36'), '5')
     p.tone(s('br: 12,33.6 17,34.4 23,31 24.6,29 22,28 14,30'), '2')
     p.tone(s('bf: 25.6,31.4 29.4,33 29,29 26,28.4'), '2')
-    p.tone(s('''br+bf: 24.4,32 26.4,30.6 bf+nz: 30.4,28 nz: 33.4,25.6 37,22.8 36,18 mz: 28,14 20,14 ck: 14.4,12 8,13 5,20.4 9,21.6
+    p.tone(s('''br+bf: 24.4,32 26.4,30.6 bf+nz: 30.4,28 nz: 33.4,25.6 37,22.8 36,18 mz: 28,14 20,14 ck: 14.4,8 5,9 0,16 6.6,22.6
       ~2,.6,-1.8 br+ck: 15,24.6 mz+br: 20.4,25.4 22.6,28'''), 'b')
     p.tone(s('br+bf: 24.6,31.4 26.2,30 bf+nz: 29.6,28 nz: 33.4,25.8 33,23.4 mz+nz: 29,23.6 mz: 25.6,24.8 br+mz: 23.6,28'), 'c')
     p.tone(s('br+bf: 25,30.6 bf+nz: 28.6,28 nz: 32,26 mz+nz: 29,25.2 mz: 26,26.4'), 'd')
-    p.tone(s('mz: 21,18.6 27.6,18 mz+nz: 33.6,18.8 36,17 mz: 28,14 18,14 ck: 14.4,12 8,13 12,16.6 16,18'), 'a')
+    p.tone(s('mz: 21,18.6 27.6,18 mz+nz: 33.6,18.8 36,17 mz: 28,14 18,14 ck: 14,8 11.4,13 14,17 17,18'), 'a')
     if gapes:                                                           # the mouth starts right under the lip
         p.fill(s('mz+nz: 33.4,18.6 mz: 27.6,18.6 23.4,20 21.4,21.6 jm: 21.4,18 jw: 24.4,15.2 28,14.6 31,15'), 'm')
         p.tone(s('jm: 22.4,18.6 jm+jw: 25,18 jw: 28.4,16.8 30.2,15.6 28,14.6 24.4,15.2 jm: 21.6,17'), 't')
@@ -103,8 +109,44 @@ def head(cv, b, pose):
         near, far = ['.......', '.444...', 'k4554..', '.kkkkk.'], ['...', '.4.', 'kkk']     # a lit lid over the lashes
     x, z = b['br'](16.4, 30.6)
     p.stamp(near, round(x), round(z), clip=True)
-    x, z = b['bf'](26.4, 31.4)
-    p.stamp(far, round(x), round(z), clip=True)
+    if pose.eye == 'rest' or pose.head < 6:                             # (shut, with its head up, it is behind the bridge of the nose)
+        x, z = b['bf'](26.4, 31.4)
+        p.stamp(far, round(x), round(z), clip=True)
+    return p
+
+
+def bowed(cv, pose):
+    """Hanging: its crown to us, the ears laid back on the mane, the white of its nose pointing down to its paws."""
+    b = landmarks(pose, VIEW, BOWED_MARKS, poses('howl_windup')[3].solve())
+
+    def s(t, closed=True):
+        return shape(t, b, 'sk', closed)
+    p = Part(cv, 'head')
+    p.fill(s('13.4,37 20,45.6! 18.8,32.6'), '3')                                                        # the far ear
+    p.tone(s('17,35.6 20,45.6! 18.8,32.6'), '2')
+    p.tone(s('15.4,37 19,42.6! 17.6,34.6'), 'i')
+    p.fill(s('''sk: 1,30 3.2,34.4 8,37 13.6,36.8 18,33.8 br: 20.4,29 cf: 21,26.4 22.8,19.4! 19.4,20 mz: 18.6,16.4 18.4,11.6 nz: 18.2,7 16.6,3.4
+      12.4,3 10.2,5.6 mz: 9,10 7.4,14.6 ck: 4.4,10.6! 2.4,16 -3,12.4! -2.8,18 -7.4,17! -3.4,23.6 sk: -.4,27'''), '3')
+    p.tone(s('sk: 4,33.6 8,36.8 13.6,36.6 17,33.6 br: 16.6,30.6 13.6,28 12,26 9.6,28 sk: 6,30.4'), '4')
+    p.tone(s('sk: 6.4,34.6 9,36.2 13,35.8 br: 14.4,32.6 12,29.4 8.6,31'), '5')
+    p.tone(s('br: 1,27 7,27.4 12,24 16,27.4 20.6,28.4 20.4,23.4 14.6,21.4 9.4,21.4 3,22.6'), '2')         # the brow
+    p.tone(s('''br: 11,24 14,24 mz: 15.6,20 17.4,18.6 cf: 19.4,23.4 24,23 24,16 mz: 20,14 nz: 20,6 17,2 11,2 8,6 mz: 6.4,14.6 ck: 3.6,8 -4,10
+      -9,16 -4.6,20.8 ~2,.8,-2 2,20.4 mz: 8,19'''), 'b')
+    p.tone(s('br: 11.4,24.4 13.8,24.4 mz: 15.6,18 16.8,12 nz: 17,7 11.6,7 mz: 11,12 11,18'), 'c')
+    p.tone(s('br: 12,24 13.2,24 mz: 14.4,17 15,11.6 12.8,11.6 12.2,17'), 'd')
+    p.tone(s('ck: -3.4,13.6 1.6,15.4 5,13 mz: 7.4,15.4 9.4,11.4 nz: 10.6,6.4 7,4 mz: 6,11 ck: 3.6,8 -4,10'), 'a')
+    p.line(s('nz: 11.4,5.4 mz: 10,9.4 8.4,13.4 7.6,16.6', closed=False), 'm')                           # its near lip
+    p.fill(s('1.6,32.4 1.4,46.4! 9.4,37 6.6,32'), '3')                                                  # the near ear
+    p.tone(s('1.6,32.4 1.4,46.4! 4.4,34.6'), '4')
+    p.tone(s('4.2,34.4 2.6,42.6! 7.8,36.6'), 'i')
+    p.tone(s('5,34.4 3.6,39! 7.2,35.8'), 'j')
+    p.tidy()
+    x, z = b['nz'](11, 8.6)
+    p.stamp(['..kkk..', '.kKKkk.', 'kkkkkkk', '.kkkkk.', '..kkk..'], round(x), round(z))
+    p.fill([b['mz'](x, z) for x, z in ((10.8, 10.4), (8.6, 10.8), (8.4, 6.6))], 'W')
+    for pts in ((3.4, 22), (5, 20.8), (7.6, 20.8), (9.2, 21.8)), ((16, 22.2), (17.6, 21.6), (19.4, 22.6)):
+        p.line([b['br'](x, z) for x, z in pts], 'k')                                                    # its eyes, shut
+        p.line([b['br'](x, z + 1.3) for x, z in pts[1:-1]], '4')
     return p
 
 
@@ -132,9 +174,6 @@ def howling(cv, pose):
       ~2,-1.4,1.4 br+ck: 6,54 br+mz: 7.6,59'''), 'b')
     p.tone(s('br+mz: 5.6,62.6 nz: 8.6,67.6 10.6,69.4 11.4,66 mz: 9.6,61.6 8,60'), 'c')
     p.tone(s('nz: 8.2,66.4 10,68.4 mz: 9,63.4 br+mz: 7,63'), 'd')
-    p.fill(s('eb: 1.6,54 -8.4,43.6! 2,46.4 4,50'), '3')
-    p.tone(s('eb: .6,51.4 -5.6,45! 1.8,47.8'), 'i')
-    p.tone(s('eb: 1.6,54 -8.4,43.6! -.4,51'), '4')
     p.tidy()
     p.line([b['br'](x, z) for x, z in ((3.6, 55.4), (5.6, 56.4), (7.4, 58.4))], 'o')
     for tag, a, c, tip in (('lp', (13.8, 62), (16, 61.6), (15.6, 57.6)), ('lp+mz', (12.6, 57.6), (14, 58.4), (14.4, 54.6)),
@@ -142,6 +181,20 @@ def howling(cv, pose):
         p.fill([b[tag](*a), b[tag](*c), b[tag](*tip)], 'W')
     x, z = b['nz'](10.4, 72)
     p.stamp(['.kkkk.', 'kkKKkk', 'kkkkkk', '..kkk.'], round(x), round(z))
+    return p
+
+
+def howling_ear(cv, pose):
+    """Its near ear, fallen back over the collar."""
+    b = landmarks(pose, VIEW, HOWL_MARKS, howl_pose())
+
+    def s(t):
+        return shape(t, b, 'eb')
+    p = Part(cv, 'ear', soft=cv.mask(s('.6,58 6,54 5,47 1.6,48')))
+    p.fill(s('2,54.6 -4,50 -9.4,42.6! -2,43.6 3.4,48.4'), '3')
+    p.tone(s('2,54.6 -4,50 -9.4,42.6! -3.4,48'), '4')
+    p.tone(s('.4,50.4 -6.4,44.4! 1.4,47'), 'i')
+    p.tone(s('-.4,49 -4.6,45.4! .6,47.2'), 'j')
     return p
 
 
@@ -171,16 +224,25 @@ def ruff(cv, pose, at):
 
     def s(t):
         return shape(t, b, 'co')
-    p.fill(s('''-8,19 -9.6,9 -11.4,6 tip: -12.4,1! co: -10,.2 tip: -9.4,-5.4! co: -6.4,-4.4 tip: -4.4,-8.4! co: -1,-6.4 1,-6
-      tip: 4.6,-7.4! co: 6.2,-2 5.2,5 4.6,10 1,15'''), 'b')
+    p.fill(s('''-6,8 -11.4,6 tip: -12.4,1! co: -10,.2 tip: -9.4,-5.4! co: -6.4,-4.4 tip: -4.4,-8.4! co: -1,-6.4 1,-6
+      tip: 4.6,-7.4! co: 6.2,-2 5.2,5 4,8 0,9'''), 'b')
     p.tone(s('-13,8 tip: -13,.6 co: -9.8,1 tip: -9.4,-4 co: -7.6,-2.4 -5.4,-3 -3.6,-1 -5,6'), 'c')
     p.tone(s('-1.8,-1 tip: -2.4,-9 6,-9 co: 7,0'), 'a')
     p.tone(s('-1,1.4 -5,3.6 -8,7.6 -9,13 -9,20 2,17 6,10 5,2'), 'a')                                 # the throat, in shade
+    if pose.head < BOWED or pose.felled:                                # and all of it under a hanging head, or one on the ground
+        p.remap({'c': 'a', 'b': 'a'})
     return p.tidy()
 
 
+def throat(cv, b, pose, at):
+    """Between its jaw and the collar there is only shade: the tufts of its cheek and its chest would tangle there."""
+    b = higher(b, 2, ('ck', 'mz', 'jm'))
+    b['co'] = under_collar(VIEW, pose, *at)['co']
+    return Part(cv, 'throat').fill(shape('ck: 3,22 mz: 24,20 jm: 22,15 co: 5,4 0,1 -5.4,1.6 -8,2.4 -11,4 -12,9', b, 'ck'), '2')
+
+
 def draw(pose):
-    pose = staged(pose.solve(), bow=40, howl=56)
+    pose = staged(pose.solve(), bow=90 if pose.head < BOWED else 40, howl=56)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     howls = pose.head > HOWLS
@@ -198,18 +260,24 @@ def draw(pose):
         j0 = [v.at(x, z, r) for x, z in leg_rest(d.kind)]
         return limb(cv, name, d, j0, v.leg(pose, key, r), on, j0[3],
                     None if r > 0 else FAR, soft if r > 0 else None)
-    mane = sorted(licks(pose), key=lambda l: l[0][0][2] + l[0][0][0] * .3)
-    collar = COLLAR if howls else (40, 236, 3.4, -6.6, 1.22)
+
+    def burn(x, a):                                                     # bristling, the far lick by the crest would stand out
+        return 1, 1 - .8 * min(1, pose.bristle) if a == -40 else 1, 0   # over its brow like a horn
+    mane = sorted(licks(pose, burn), key=lambda l: l[0][0][2] + l[0][0][0] * .3)
+    collar = COLLAR if howls else (98, 214, 3.4, -6.6, 1.22)
     bell = (.6, -3) if howls else (4.6, -8)
     if pose.head < -22:                                                 # the chin is down on it
-        collar, bell = (60, 200, 8, -7, 1), (8, -9)
+        collar, bell = (110, 214, 5, -7, 1.1), (6.4, -8.6)
     parts = [tail_part(cv, v, pose), leg('lh', -6.5), leg('lf', -6.5), body(cv, b), leg('rh', 6.5),
-             leg('rf', 6.5), ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v), 60)]
+             leg('rf', 6.5)]
+    bib, fire = ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v), 60)
+    parts += [fire, bib] if howls else [bib, fire]                      # (a chest thrown out comes before the fire)
     strap = strap_part(cv, v, pose, collar_line(v, pose, 128, 128, *collar[2:], n=1)[0], 236)
+    at = collar[2:4]
     collar, bell, face = (collar_part(cv, v, pose, *collar), bell_part(cv, *bell_at(v, pose, *bell), BELL_NEAR),
                           head(cv, b, pose))
-    parts += [face, strap, collar, bell] if howls else [strap, collar, face, bell] if pose.felled else [
-        strap, collar, face] if pose.head < -36 else [strap, collar, bell, face]                                             # the jaw hangs over the bell, a tucked one hides it;
-    # a howl bares it, and as it falls the bell is on the ground by its chin
+    parts += [face, strap, collar, howling_ear(cv, pose), bell] if howls else [strap, collar, face, bell] if pose.felled else [
+        face] if pose.head < -36 else [throat(cv, b, pose, at), strap, collar, bell, face]       # the jaw hangs over the bell; a tucked one hides the lot,
+    # or a red scrap of it shows on the cheek like a wound; a howl bares it, and as it falls the bell is on the ground by its chin
     parts.append(streak_part(cv, v, pose))
     return burning(parts, pose)

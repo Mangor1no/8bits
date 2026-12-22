@@ -71,14 +71,15 @@ def ruff(cv, b):
     return p.tidy()
 
 
-def collar(cv, b, tucked):
-    """Its near half, a hand's breadth behind the ears."""
+def collar(cv, b, tucked, pinned):
+    """Its near half, a hand's breadth behind the ears: laid back, they cover the top of it."""
     p = Part(cv, 'collar')
 
     def s(t):
         return shape(t, b, 'neck')
-    p.fill(s('16.6,48 13,42.6 12,35.6 15.8,35.6 16.6,41.6 19.8,47' if tucked else
-             '16.6,48 13,42.6 12,35.6 14,28.6 19.4,23.6 21.8,25.6 17.6,30 15.8,35.6 16.6,41.6 19.8,47'), 'R')
+    top, end = ('15,45', '18,44.4') if pinned else ('16.6,48', '19.8,47')
+    p.fill(s(f'{top} 13,42.6 12,35.6 ' + ('12.8,30 17.4,30 15.8,35.6' if tucked else
+                                          '14,28.6 19.4,23.6 21.8,25.6 17.6,30 15.8,35.6') + f' 16.6,41.6 {end}'), 'R')
     p.tone(s('13,42.6 12,35.6 14,28.6 19.4,23.6 20.2,24.4 15.4,29.4 13.6,35.6 14.6,42'), 'r')
     p.tone(s('16.8,43 15.8,37 16.4,32 15,34 14.8,38 15.6,42.6'), 'q')
     return p
@@ -101,14 +102,15 @@ def head(cv, b, pose):
     if pose.jaw > 14:
         p.tone(s('jaw: 31,31.4 40,31.6 40.6,30.6 34,30.2'), 't')
     p.fill(s('''17,40 18.6,45.6 22,48.6 27,48.8 31,47 33.6,43.2 35,41 40,39.6 44.4,39 46.6,36.8 45.8,33.8 43.4,32.4 38,32 34,31.2 30,28.8
-      ~3,-3,-2.6 19,31 ~2,-3.4,-.6'''), '3')
+      26,25.6! 24.6,28.6 20,25.8! 19.6,30.4 15.4,29.4! 16.4,34'''), '3')
     p.fill(s('ear: 17.4,44 19,60! 28,47.8 23,43'), '3')
     p.tone(s('ear: 20,46.6 20.6,55.4! 25.2,47.6'), 'i')
     p.tone(s('ear: 21.8,46.6 22.2,51.6! 24.6,47.2'), 'j')
     p.tone(s('ear: 17.4,46 18.8,58.6 20.4,57 19.4,50 20,46'), '4')
     p.tone(s('18,44 22,48.6 27,48.8 31,47 33,43.8 28,43.6 24,45 ~2,-2,-2 18,41'), '4')
     p.tone(s('23,48.6 27,48.8 31,47 32.2,45.2 27,45.8'), '5')
-    p.tone(s('''34.4,41.6 40,39.6 44.4,39 46.6,36.8 45.8,33.8 43.4,32.4 38,32 34,31.2 30,29 ~3,-2.6,-1.4 25,35.6 30,37.4 32.6,39'''), 'b')
+    p.tone(s('''34.4,41.6 40,39.6 44.4,39 46.6,36.8 45.8,33.8 43.4,32.4 38,32 34,31.2 30,28.4 26,25 19.6,25 14.6,29 16.4,31.6
+      ~3,-1.2,-3.6 24,35.4 ~1,-1,-2 30,37.4 32.6,39'''), 'b')                                                  # the smoke, back along its jaw
     p.tone(s('35,40.8 40,39.4 44,38.8 44,36.8 39,37.2 35.6,38.6 33,37 30,35.6 ~2,-2.4,-.6 29,32 33,33 36,35.6'), 'c')
     p.tone(s('36,40.4 41,39.2 41,38.2 37,39'), 'd')
     p.tidy()
@@ -147,14 +149,14 @@ def draw(pose):
         dz = -DEPTH * r - (5 if far else 0)
         on = {part: lambda x, z: (f[part](x, z)[0], f[part](x, z)[1] + dz)}
         return limb(cv, name, d, leg_rest(kind), v.leg(pose, key, r), on,
-                    shade=FAR if far else None, soft=None if far else soft)
+                    shade=FAR if far else None, soft=None if far else soft, floor=v.at(0, 0, r)[1])
     mane = sorted(licks(pose), key=lambda l: l[0][0][2])                     # the far side first
     x, z = f['bell'](20.6, 24.4)
     tucked = pose.head < -30                                            # the bowed head hides the collar's lower end
     parts = [leg('hind', 'lh', True), leg('fore', 'lf', True), tail_part(cv, v, pose), body(cv, b, pose),
              leg('hind', 'rh', False), ruff(cv, b), leg('fore', 'rf', False),
              mane_part(cv, 'mane', v, mane, glow(pose, v), 60), None if tucked else strap_part(cv, v, pose, f['neck'](15.4, 28), 232),
-             collar(cv, b, tucked)]
+             collar(cv, b, tucked, pose.fold > 50 and not tucked)]
     bell, face = bell_part(cv, x, z + 1, BELL), head(cv, b, pose)
     parts += [face] if pose.head < -36 else [bell, face] if tucked else [face, bell]      # the chin comes down on it
     parts.append(streak_part(cv, v, pose))

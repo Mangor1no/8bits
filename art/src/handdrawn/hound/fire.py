@@ -71,8 +71,9 @@ def licks(pose, trim=None):
     return out
 
 
-# seen end-on, the pairs would mirror each other: no two are of a length (by their place round the neck)
-UNEVEN = {40: 1.12, -40: .84, 78: .86, -78: 1.14, 48: 1.1, -48: .9, 84: 1.1, -84: .9}
+# seen end-on, the pairs would mirror each other: no two are of a length (by their place round the neck); the crest leads, or
+# the longest of the others stands up beside the head like a horn
+UNEVEN = {0: 1.07, 40: 1.02, -40: .9, 78: .86, -78: 1.12, 48: .8, -48: .86, 84: 1.1, -84: .9}
 
 
 def blown(pose, lick, lean=1.0, curl=.5):
