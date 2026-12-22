@@ -176,6 +176,8 @@ What the views taught:
 - `bosses.json` then says who it `was` (a name in `npc/cast.json`; it needs a `shake` animation, and a `wag` or its idle follows)
   and in which drawing to `reveal` it.
   The game plays this in `Boss._end` and `Boss.Freed`, the page in `cbDrawFall`. Keep their times alike.
+- **It must be seen.** The last blow mostly comes from right in front, where Lio's back hid the little dog: it stands up to 18 px
+  further back then, or beside him with a wall behind it (`Boss.clear_of`; `e.at` on the page).
 - A kill freezes the picture for 150 ms: start the fall's clock after that, or its first drawing is never seen.
 
 ## In the game

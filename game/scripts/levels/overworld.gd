@@ -278,6 +278,7 @@ func _exit(e: Dictionary) -> void:
 	s.shape = shape
 	s.position = Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
 	a.add_child(s)
+	a.collision_mask = Actor.LIO
 	add_child(a)
 	a.body_entered.connect(func(body): if body is Hero: Game.go(e["to"], e["spawn"]))
 
@@ -291,6 +292,7 @@ func _post(at: Vector2) -> void:
 	s.shape = shape
 	s.position = at + Vector2(0, 6)
 	a.add_child(s)
+	a.collision_mask = Actor.LIO
 	add_child(a)
 	a.body_entered.connect(func(body): if body is Hero: hud.open_travel(area_id))
 

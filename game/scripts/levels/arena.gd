@@ -38,7 +38,7 @@ func _ready() -> void:
 		boss.position = Vector2(120, 130)
 		boss.died.connect(func() -> void: _on_boss_died(2.2 if boss.freed else 1.4))       # time to see who it was
 		world.add_child(boss)
-		add_camera(Rect2(0, 0, W, H), boss.title)
+		add_camera(Rect2(0, 0, W, H))                  # (its bar names it)
 		hud.boss = boss
 		camera.pois.append(boss)
 		return

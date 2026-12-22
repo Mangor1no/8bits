@@ -8,6 +8,7 @@ signal died
 const FLASH := preload("res://shaders/flash.gdshader")
 const SHADOW_SHADE := Color8(0x90, 0x88, 0xB0)          # multiply, never black at half opacity (as the page)
 const FLAT := 0.35                                     # how flat the ground lies under a long body, as its paws are drawn
+enum { WALLS = 1, LIO = 2, FOES = 4 }                  # the physics layers: walls stop everyone, foes stop only each other
 
 var max_hp := 30
 var hp := 30
@@ -24,6 +25,18 @@ var shadow: Sprite2D
 var anim := ""
 var anim_from := 0
 var dir := 0
+var box := Vector2.ZERO                                # the ground it stands on
+
+
+func add_box(size: Vector2, layer: int) -> void:
+	box = size
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = box
+	shape.position = Vector2(0, -box.y / 2.0)
+	add_child(shape)
+	collision_layer = layer
+	collision_mask = WALLS if layer == LIO else WALLS | FOES
 
 
 func make_sprite(sheet: Texture2D, cell: Vector2i, anchor: Vector2i, shadow_size: Vector2i) -> void:
@@ -123,7 +136,7 @@ func take_hit(damage: int, from: Vector2, tier: Dictionary, stun_ms := 0) -> voi
 	on_hit()
 	if hp == 0:
 		dead = true
-		set_collision_layer_value(1, false)
+		collision_layer = 0
 		on_death()
 
 

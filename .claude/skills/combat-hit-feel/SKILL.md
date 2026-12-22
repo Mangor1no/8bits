@@ -17,6 +17,12 @@ including its repo facts. These notes override the prompts.
   (look 4: a red tint with the outline kept). Damage numbers are in `fx.gd`. Bosses (`boss.gd`) take
   no knockback, telegraph every strike with a ground marker filling in 4 hard steps, and land 80 ms of
   hit stop and a 3 px shake on Lio.
+- **A body is never solid to Lio** (since 2026-12-22, as on the page): only walls and columns stop him, a foe's body slows him
+  and eases him out again (`Hero._eased_out`). Solid boxes wedged him for good between the Gloomhound and a wall, where even
+  the Step could not free him. Foes stay solid to each other. The layers are `WALLS`, `LIO`, `FOES` in `actor.gd`; whatever
+  looks for Lio (an `Area2D`) needs `collision_mask = Actor.LIO`.
+- Stills don't find such faults: let a scripted Lio run, step and strike for ten minutes headless (`--fixed-fps 60`) and log
+  what never moves again.
 - **Preview page:** `art/sprites/fx/arts.json` → `hit_tiers` {light, heavy, crushing}: `flash_frames`,
   `knockback_px`, `hitstop_ms`, `shake_px`, `shake_ms`, `screen_tint`, `number_scale`. The page
   reads them as `T0` where a hit lands (`cbHit` in `page/js/combat-engine.js`). The Arts' bespoke moments also

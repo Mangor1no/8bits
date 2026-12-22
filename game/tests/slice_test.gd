@@ -334,7 +334,7 @@ func _ready() -> void:
 	Game.go("arena", "start", "gloomhound")
 	await wait_for("arena.gd", 900)
 	var gh: Boss = get_tree().get_first_node_in_group("boss")
-	check(gh.title == "Gloomhound Alpha" and level().hud.boss == gh, "the boss bar names the Gloomhound Alpha")
+	check(gh.title == "Gloomhound Alpha" and level().hud.boss == gh and level().hud.title == "", "the boss bar names the Gloomhound Alpha, once")
 	# a long beast strikes as far ahead as its jaws are drawn, and is met all along its body
 	hero = get_tree().get_first_node_in_group("hero")
 	var missed := []
@@ -352,6 +352,22 @@ func _ready() -> void:
 		gh._turn()
 		views.append(gh.dir)
 	check(views == [0, 1, 2, 2], "it turns the short way, one view at a time %s" % [views])
+	# between the hound and a wall, pushing up against it, Lio can still run on: a body is never solid to him
+	var ran := []
+	hero.safe_until = Game.now() + 100000
+	for way in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP]:
+		gh.position = Vector2(120, 298)
+		hero.position = Vector2(126, 303.9)
+		hero.hurt_until = 0
+		for i in 60:
+			gh._rest(1000)
+			hero.touch_move = Vector2.UP if i < 6 else way
+			await frames(1)
+		ran.append(roundi(hero.position.distance_to(Vector2(126, 303.9))))
+	hero.touch_move = Vector2.ZERO
+	check(ran.min() > 25, "the hound cannot wedge him against a wall %s" % [ran])
+	gh.position = Vector2(120, 130)
+	hero.safe_until = 0
 	gh.dir = 0
 	var whole := gh.hp
 	hero.position = gh.position + Vector2(56, 0)
@@ -375,6 +391,16 @@ func _ready() -> void:
 	check(fell == range(8) and burnt == range(9), "the hound falls, then burns away, drawing by drawing %s %s" % [fell, burnt])
 	check(gh.freed != null and gh.freed.entry["name"] == "Biscuit" and gh.freed.facing == "right" and not gh.sprite.visible,
 		"and leaves Biscuit, turned to Lio")
+	var fell_at := gh.global_position
+	gh.global_position = Vector2(120, 160)
+	check([Vector2(3, 24), Vector2(-6, 9), Vector2(0, 40), Vector2(40, 10), Vector2(0, -20)].map(gh.clear_of)
+		== [Vector2(0, -10), Vector2(0, -18), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], "who stands back where Lio would hide him")
+	var by_wall := []
+	for x in [120, 220]:
+		gh.global_position = Vector2(x, 40)
+		by_wall.append(gh.clear_of(Vector2(0, 16)))
+	check(by_wall == [Vector2(22, 0), Vector2(-22, 0)], "or beside him, with a wall behind %s" % [by_wall])
+	gh.global_position = fell_at
 	check(level().cleared and level().hud.title == "Cleansed!", "the lair is cleansed")
 	var seen_of_him := {}
 	for i in 90:

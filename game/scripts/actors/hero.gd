@@ -42,12 +42,7 @@ func _ready() -> void:
 	max_hp = 100
 	hp = Game.hero_hp
 	make_sprite(Game.tex("hero/full/male-wick.png"), CELL, ANCHOR, Vector2i(19, 5))
-	var shape := CollisionShape2D.new()
-	var r := RectangleShape2D.new()
-	r.size = Vector2(10, 6)
-	shape.shape = r
-	shape.position = Vector2(0, -3)
-	add_child(shape)
+	add_box(Vector2(10, 6), LIO)
 	dir = 2
 	play("idle")
 
@@ -97,9 +92,22 @@ func _physics_process(_dt: float) -> void:
 			play("run")
 		else:
 			play("idle")
+	velocity += _eased_out()
 	move_and_slide()
 	_animate()
 	_iframe_look()
+
+
+func _eased_out() -> Vector2:
+	## A foe's body gives way: he can push into it, slower the deeper he is, and it eases him out again (px/s). A solid
+	## one wedged him between itself and a wall for good.
+	var push := Vector2.ZERO
+	for f: Actor in get_tree().get_nodes_in_group("foe"):
+		var to := global_position - f.global_position + Vector2(0, (f.box.y - box.y) / 2.0)
+		var deep := (box + f.box) / 2.0 - to.abs()
+		if not f.dead and deep.x > 0.0 and deep.y > 0.0:
+			push += Vector2(0, deep.y if to.y >= 0.0 else -deep.y) if deep.y < deep.x else Vector2(deep.x if to.x >= 0.0 else -deep.x, 0)
+	return push * 8.0
 
 
 func _start_step(input: Vector2) -> void:

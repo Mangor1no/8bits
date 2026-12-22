@@ -155,10 +155,15 @@ function cbDrawFall(ctx, e) {
   };
   if (free >= 0) {
     const P = PAGE_DATA.cast.people.find(p => p.name === B.was), [w, h] = P.frame, S = P.anims.shake, I = P.anims.wag || P.anims.idle, t = free - CB_LIT;
-    if (!e.freed) { const [dx, dy] = [cb.hero.x - e.x, cb.hero.y - e.y]; e.freed = dy >= Math.abs(dx) ? 'down' : dx < 0 ? 'left' : 'right'; }   // never its back
+    if (!e.freed) {                                  // turned to Lio, never its back; and never hidden by him, right in front of it
+      const dx = cb.hero.x - e.x, dy = cb.hero.y - e.y, side = dx > 0 ? -22 : 22;
+      e.at = dy > 0 && dy < 34 && Math.abs(dx) < 20 && [[0, -Math.min(34 - dy, 18)], [dx + side, 0], [dx - side, 0]]
+        .map(q => q.map(Math.round)).find(q => !blocked(e.x + q[0], e.y + q[1], 8)) || [0, 0];       // further back, or beside him
+      e.freed = dy - e.at[1] >= Math.abs(dx - e.at[0]) ? 'down' : dx < e.at[0] ? 'left' : 'right';
+    }
     const f = Math.floor(Math.max(0, t) / S[2]), [a, col] = f < S[1] ? [S, f] : [I, Math.floor((t - S[1] * S[2]) / I[2]) % I[1]];
-    groundShadow(ctx, x, y);
-    show(P.sheet, col, a[0] + P.dirs.indexOf(e.freed), w, h, x - P.anchor[0], y - P.anchor[1], t < 0 ? '#ffea94' : null);
+    groundShadow(ctx, x + e.at[0], y + e.at[1]);
+    show(P.sheet, col, a[0] + P.dirs.indexOf(e.freed), w, h, x + e.at[0] - P.anchor[0], y + e.at[1] - P.anchor[1], t < 0 ? '#ffea94' : null);
   } else if (i < B.reveal - 2) groundShadow(ctx, x, y, ...beastShadow(B, DIR_DEG[B.dirs[d]]));      // until the flames close over it
   if (burn < 0) show(sh0 || B.sheet, Math.min(n0 - 1, Math.floor(k / ms0)), r0 + d, c, c, x - B.ax, y - B.ay, cb.g < e.flashUntil ? '#ffffff' : null);
   else if (i < n1) show(sh1 || B.sheet, i, r1 + d, c, c, x - B.ax, y - B.ay);

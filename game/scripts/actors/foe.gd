@@ -47,12 +47,7 @@ func _ready() -> void:
 	base_sheet = Game.tex(info["sheet"])
 	make_sprite(base_sheet, Vector2i(cell, cell), Vector2i(int(info["anchor"][0]), int(info["anchor"][1])), Vector2i(17, 5))
 	death_anim = "knockdown" if info["anims"].has("knockdown") else "dissolve" if info["anims"].has("dissolve") else "death"
-	var shape := CollisionShape2D.new()
-	var r := RectangleShape2D.new()
-	r.size = Vector2(12, 6)
-	shape.shape = r
-	shape.position = Vector2(0, -3)
-	add_child(shape)
+	add_box(Vector2(12, 6), FOES)
 	dir = 2
 	next_attack = Game.now() + 800
 	play(rest_anim)

@@ -41,7 +41,6 @@ var turned_at := 0                                     # follows, turning
 var reach := Vector2(24, 24)                           # how far ahead it strikes: across the screen, and up or down it
 var length := 0.0                                      # half the body of a boss on four legs
 var safe_until := 0
-var box := Vector2.ZERO                                # its collision box
 var footprints: Array = []                             # a four-legged boss's shadow, facing each way
 var ghost := Sprite2D.new()                            # Lio's outline, clipped to this boss: it shows where he is hidden
 var crashed := false
@@ -86,13 +85,7 @@ func _ready() -> void:
 	elif anims.has("idleX"):
 		suffixes = ["", "X"]
 	speed = STALK if _name("walk") != "" or _name("run") != "" else 0.0
-	var shape := CollisionShape2D.new()
-	var r := RectangleShape2D.new()
-	box = Vector2(clampi(cell / 4, 12, 40), 8)
-	r.size = box
-	shape.shape = r
-	shape.position = Vector2(0, -4)
-	add_child(shape)
+	add_box(Vector2(clampi(cell / 4, 12, 40), 8), FOES)
 	marker = Marker.new()
 	marker.visible = false
 	marker.z_index = -1
@@ -347,12 +340,28 @@ func _free_it(hero: Hero) -> void:
 	freed = Freed.new()
 	freed.entry = was
 	var to := hero.global_position - global_position if hero else Vector2.DOWN
+	if hero:
+		freed.position = clear_of(to)
+		shadow.position = freed.position
+		to -= freed.position
 	freed.facing = "down" if to.y >= absf(to.x) else "left" if to.x < 0.0 else "right"
 	add_child(freed)
 	move_child(freed, sprite.get_index())
 	footprints = []
 	shadow.texture = blob(19, 5)
 	shadow.visible = true
+
+
+func clear_of(to: Vector2) -> Vector2:
+	## Lio (at `to`), right in front of it, would hide it: it stands as much further back as it takes to see it, or
+	## beside him where a wall is in the way.
+	if to.y <= 0.0 or to.y >= 34.0 or absf(to.x) >= 20.0:
+		return Vector2.ZERO
+	var side := -22.0 if to.x > 0.0 else 22.0
+	for spot: Vector2 in [Vector2(0, -minf(34.0 - to.y, 18.0)), Vector2(to.x + side, 0), Vector2(to.x - side, 0)]:
+		if not test_move(global_transform, spot.round()):
+			return spot.round()
+	return Vector2.ZERO
 
 
 class Freed extends Sprite2D:
