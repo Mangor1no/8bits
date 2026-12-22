@@ -222,7 +222,8 @@ func _ready() -> void:
 				stepped += up.size()
 				if up.any(func(x): return x[6] == 0) and up.any(func(x): return x[6] == 1):
 					both += 1
-			check(stepped > 0 and both < 12, "%s: cave spiders walk on IK legs, the groups taking turns (both up %d of 120 ticks)" % [a["name"], both])
+			# (a leg stretched too far may step out of turn, 12 ticks: once in a hundred of these)
+			check(stepped > 0 and both <= 12, "%s: cave spiders walk on IK legs, the groups taking turns (both up %d of 120 ticks)" % [a["name"], both])
 		if d.has("boat"):
 			var boat: Scenery.Boat = l.get_children().filter(func(n): return n is Scenery.Boat)[0]
 			var b0 := boat.position

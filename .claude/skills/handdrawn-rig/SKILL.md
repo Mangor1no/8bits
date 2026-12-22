@@ -206,8 +206,8 @@ What the views taught:
   never by running faster than its paws are drawn for.
 - **Rebuild `play/` too** (`scripts/godot web`): it is the game people open, and it kept showing the old hound for three days.
   With unfinished art in the tree, build from `git archive HEAD` (plus the font) in another folder and copy `play/` back.
-- Keep a boss's second sheet loaded (`pages`) and redraw a marker only when it changes: with the processor slowed four times,
-  every bite and howl had halted the picture for 33 to 50 ms.
+- Keep a boss's second sheet loaded (`pages`): with the processor slowed four times, its first use in a fight halts the picture
+  for 33 to 50 ms. So does a shader's first use (`combat-hit-feel`).
 
 ## Pipeline per creature
 1. Draw one standing pose in all five views, beside the hero and a CraftPix animal, until it is one animal.

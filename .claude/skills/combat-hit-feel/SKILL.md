@@ -22,6 +22,9 @@ including its repo facts. These notes override the prompts.
   dropped frame in a browser; now 0.04 ms. **What it shows is what it hits**: every strike asks `Marker.holds`, never a
   distance of its own (the lunge had hit 15 px beside a band 7 px wide). Check both sides: from 400 random places, who stands
   still is always hit, who walks off the red hardly ever.
+- **A shader first drawn in the middle of a fight halts it** while the browser compiles it (the marker 133 ms, Lio's outline
+  behind a boss 167 ms). Draw it once, showing nothing, while the screen is still closed (`Boss._ready`). A second run hides
+  this, the compiled shader is cached: to see what a new player sees, change a constant in each shader first.
 - **A body is never solid to Lio** (since 2026-12-22, as on the page): only walls and columns stop him, a foe's body slows him
   and eases him out again (`Hero._eased_out`). Solid boxes wedged him for good between the Gloomhound and a wall, where even
   the Step could not free him. Foes stay solid to each other. The layers are `WALLS`, `LIO`, `FOES` in `actor.gd`; whatever

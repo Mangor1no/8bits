@@ -92,8 +92,11 @@ func _ready() -> void:
 	speed = STALK if _name("walk") != "" or _name("run") != "" else 0.0
 	add_box(Vector2(clampi(cell / 4, 12, 40), 8), FOES)
 	marker = Marker.new()
-	marker.visible = false
 	marker.z_index = -1
+	marker.radius = 0.0                                # both are drawn once behind the closed screen, where they show nothing:
+	marker.landed_at = 0                               # a shader first drawn in the fight halts it while it is made ready
+	ghost.texture = shadow.texture
+	ghost.position = sprite.offset
 	get_parent().add_child.call_deferred(marker)
 	dir = 2
 	_rest(800)
