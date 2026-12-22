@@ -1,7 +1,10 @@
 """The hand-drawn sprites: every Pixelorama project in art/handdrawn/ (*.pxo), read as Pixelorama saved it
 (lib/rig.posed_frames: each frame's Pose Layer when Skeletor posed it, else its visible layers composited).
 
-A project's animation tags are "<action> <view>", the views being down, up and side (facing right). For a
+A project's animation tags are "<action> <view>", the views being down, up and side (facing right), and the two
+diagonals facing right where they are drawn (down-side, up-side; without them the diagonals use the side view). A
+creature whose layers change order from view to view has a project per view: <name>.pxo, <name>-<view>.pxo. A
+boss (gloomhound) is handed to boss_assets.py, which packs it with the others (boss_frames). For a
 project named after a shadow (a kind in sprites/enemies/shadows.json) this writes the game sheet
 sprites/enemies/<kind>.png and the kind's entry: one block of 8 rows per action (idle, run, attack, hurt,
 death) in the game's direction order, the diagonals using the side view, the left ones mirrored. The baked
@@ -21,21 +24,57 @@ from lib import rig
 Z = 4
 GROUND = (96, 118, 84, 255)
 INK = (243, 237, 224, 255)
-ORDER = ['idle', 'run', 'walk', 'attack', 'hurt', 'death']
+ORDER = ['idle', 'run', 'walk', 'attack', 'howl', 'hurt', 'death']
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
-VIEW_OF = {'right': ('side', False), 'down-right': ('side', False), 'down': ('down', False),
-           'down-left': ('side', True), 'left': ('side', True), 'up-left': ('side', True), 'up': ('up', False),
-           'up-right': ('side', False)}
+VIEWS = ['down', 'down-side', 'side', 'up-side', 'up']
+VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down': ('down', False),
+           'down-left': ('down-side', True), 'left': ('side', True), 'up-left': ('up-side', True), 'up': ('up', False),
+           'up-right': ('up-side', False)}
 
 
-def actions(path):
-    """{action: {view: [(frame, ms)]}} from a project's "<action> <view>" tags."""
-    frames, tags = rig.posed_frames(path)
+def view_of(d8, by):
+    """(the view that shows direction d8, whether it is mirrored), out of the views drawn."""
+    v, flip = VIEW_OF[d8]
+    return (v if v in by else 'side'), flip
+
+
+def actions(*paths):
+    """{action: {view: [(frame, ms)]}} from the projects' "<action> <view>" tags."""
     res = {}
-    for name, a, b in tags:
-        act, _, view = name.partition(' ')
-        res.setdefault(act, {})[view or 'side'] = frames[a:b + 1]
+    for path in paths:
+        frames, tags = rig.posed_frames(path)
+        for name, a, b in tags:
+            act, _, view = name.partition(' ')
+            res.setdefault(act, {})[view or 'side'] = frames[a:b + 1]
     return res
+
+
+def projects():
+    """{creature: [its projects]}: <name>.pxo with any <name>-<view>.pxo."""
+    res = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, 'handdrawn', '*.pxo')), key=len):
+        name = os.path.splitext(os.path.basename(path))[0]
+        base = next((n for n in res if name in [f'{n}-{v}' for v in VIEWS]), name)
+        res.setdefault(base, []).append(path)
+    return res
+
+
+def boss_frames(boss):
+    """A hand-drawn boss for boss_assets.frames_of, or None: ({anim: {direction: [images]}}, (W, H, the feet's x, the
+    ground's row + 1), [(anim, frames, ms)])."""
+    paths = projects().get(boss)
+    if not paths:
+        return None
+    acts = actions(*paths)
+    fr = {}
+    for a, by in acts.items():
+        fr[a] = {}
+        for d8 in DIR8:
+            v, flip = view_of(d8, by)
+            fr[a][d8] = [f.transpose(Image.FLIP_LEFT_RIGHT) if flip else f for f, _ in by[v]]
+    w, h = fr['idle']['right'][0].size
+    ground = fr['idle']['right'][0].getbbox()[3]
+    return fr, (w, h, w // 2, ground), [(a, len(by['side']), by['side'][0][1]) for a, by in acts.items()]
 
 
 def _on(im, bg=GROUND):
@@ -46,7 +85,7 @@ def _on(im, bg=GROUND):
 
 def preview(name, acts):
     order = [a for a in ORDER if a in acts]
-    views = ['down', 'side', 'up']
+    views = VIEWS
     w, h = next(iter(acts[order[0]].values()))[0][0].size
     cols = max(len(fs) for by in acts.values() for fs in by.values())
     pad, label = 4, 70
@@ -64,22 +103,28 @@ def preview(name, acts):
     hero = hero.crop((0, 0, 64, 56))
     hero = hero.crop(hero.getbbox())
     ground = max(f.getbbox()[3] for by in acts.values() for fs in by.values() for f, _ in fs if f.getbbox())
-    W, H = hero.width + 4 * (w + 2) + 8, max(h, ground + 4) + 10
+    drawn = {v for by in acts.values() for v in by}
+    round_ = ('down', 'down-right', 'right', 'up-right', 'up', 'up-left', 'left', 'down-left')
+    dirs = [d for d in round_ if VIEW_OF[d][0] in drawn]
+    per, top = min(4, len(dirs)), min(f.getbbox()[1] for by in acts.values() for fs in by.values() for f, _ in fs) - 4
+    top, line = max(0, top), min(h, ground + 6)                    # rows of four directions, the empty sky cut off
+    rh = line - top
+    W, H = hero.width + per * (w + 2) + 8, rh * -(-len(dirs) // per) + 10
     gif, times = [], []
     for a in order:
         n = max(len(fs) for fs in acts[a].values())
         for loop in range(2 if a != 'death' else 1):
             for i in range(n):
                 c = Image.new('RGBA', (W, H), GROUND)
-                c.alpha_composite(hero, (2, ground - hero.height))
-                x = hero.width + 6
-                for d8 in ('down', 'right', 'left', 'up'):
-                    v, flip = VIEW_OF[d8]
+                c.alpha_composite(hero, (2, max(0, ground - top - hero.height)))
+                for k, d8 in enumerate(dirs):
+                    x = hero.width + 6 + (k % per) * (w + 2)
+                    v, flip = view_of(d8, acts[a])
                     fs = acts[a].get(v)
                     if fs:
                         f = fs[min(i, len(fs) - 1)][0]
-                        c.alpha_composite(f.transpose(Image.FLIP_LEFT_RIGHT) if flip else f, (x, 0))
-                    x += w + 2
+                        f = f.transpose(Image.FLIP_LEFT_RIGHT) if flip else f
+                        c.alpha_composite(f.crop((0, top, w, line)), (x, (k // per) * rh))
                 ImageDraw.Draw(c).text((2, H - 10), a, fill=INK, font=font(8))
                 gif.append(c.resize((W * Z, H * Z), Image.NEAREST).convert('P', palette=Image.ADAPTIVE))
                 times.append(next(iter(acts[a].values()))[0][1])
@@ -98,7 +143,7 @@ def export_shadow(kind, acts):
         fs0 = acts[a].get('side') or next(iter(acts[a].values()))
         table[a] = [a_i * 8, len(fs0), fs0[0][1]]
         for d_i, d8 in enumerate(DIR8):
-            v, flip = VIEW_OF[d8]
+            v, flip = view_of(d8, acts[a])
             fs = acts[a].get(v) or fs0
             for f_i, (f, _) in enumerate(fs):
                 sheet.alpha_composite(f.transpose(Image.FLIP_LEFT_RIGHT) if flip else f,
@@ -121,9 +166,8 @@ def export_shadow(kind, acts):
 
 def build():
     kinds = json.load(open(os.path.join(ROOT, 'sprites', 'enemies', 'shadows.json')))
-    for path in sorted(glob.glob(os.path.join(ROOT, 'handdrawn', '*.pxo'))):
-        name = os.path.splitext(os.path.basename(path))[0]
-        acts = actions(path)
+    for name, paths in projects().items():
+        acts = actions(*paths)
         preview(name, acts)
         if name in kinds:
             export_shadow(name, acts)

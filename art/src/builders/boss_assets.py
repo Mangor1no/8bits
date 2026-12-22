@@ -9,6 +9,7 @@
     previews/enemies/<boss>.gif  every animation (columns) in every direction (rows)
 
 Where they come from:
+  art/handdrawn/   drawn by hand in Pixelorama (handdrawn_assets.py): the Gloomhound, ahead of any below
   boss_models.py   the bosses that are not people, modelled in 3D (lib/sculpt.py): the Gloomhound, the Thornmother,
                    the Bramblebeast, the Lost Caravan, the Bog Wyrm, the Avalanche Troll, the Sandshade Scorpion, the
                    Cinder Golem, the Magma Drake, the Echo, the Thornwall Sentinel, the Codex Guardian, the Colossus
@@ -82,7 +83,10 @@ def frames_of(boss):
     from builders import boss_models as BM, boss_people as BP
     from builders.creatures import FACING, FINISH
     from lib.sculpt import render
-    from builders import boss_handdrawn as BH
+    from builders import boss_handdrawn as BH, handdrawn_assets
+    drawn = handdrawn_assets.boss_frames(boss)           # drawn by hand in Pixelorama (art/handdrawn/<boss>*.pxo)
+    if drawn:
+        return drawn
     if boss in BH.HAND:                                  # built on hand-drawn sprites (boss_handdrawn.py)
         if not BH.available(boss):
             return None                                  # the packs are git-ignored: keep the sheet already built

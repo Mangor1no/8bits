@@ -3,13 +3,13 @@
   "name": "Gloomhound Alpha",
   "chapter": 1,
   "sheet": "enemies/gloomhound.png",
-  "cell": 112,
+  "cell": 104,
   "anchor": [
-   56,
-   103
+   52,
+   99
   ],
-  "top": 57,
-  "shadowW": 8,
+  "top": 45,
+  "shadowW": 15,
   "dirs": [
    "east",
    "south-east",
@@ -23,23 +23,23 @@
   "anims": {
    "idle": [
     0,
-    8,
-    120
+    4,
+    170
    ],
    "run": [
     8,
     6,
-    90
-   ],
-   "howl": [
-    16,
-    6,
-    110
+    85
    ],
    "attack": [
-    24,
+    16,
     8,
-    70
+    75
+   ],
+   "howl": [
+    24,
+    7,
+    120
    ],
    "dissolve": [
     0,

@@ -84,8 +84,10 @@ class Rig:
         add(POSE_LAYER, pxo.PIXEL, -1)
         return [tuple(l) for l in out]
 
-    def skeleton(self, offsets):
-        """Godot var_to_str text of the frame's bones; offsets {bone: (dx, dy)} absolute (parent's included)."""
+    def skeleton(self, offsets, angles=None):
+        """Godot var_to_str text of the frame's bones; offsets {bone: (dx, dy)} absolute (parent's included);
+        angles {bone: radians}: which way the bone's drawing points in this frame, where it isn't the rest angle."""
+        angles = angles or {}
         def vec(p):
             return 'Vector2(%s, %s)' % (_num(p[0]), _num(p[1]))
         entries = []
@@ -93,20 +95,21 @@ class Rig:
             dx, dy = offsets.get(n, (0, 0))
             entries.append(
                 f'"{n}": {{\n"bone_name": "{n}",\n"bone_rotation": 0.0,\n"gizmo_length": {b.length},\n'
-                f'"gizmo_origin": "{vec(b.pivot)}",\n"gizmo_rotate_origin": "{_num(b.angle)}",\n'
+                f'"gizmo_origin": "{vec(b.pivot)}",\n"gizmo_rotate_origin": "{_num(angles.get(n, b.angle))}",\n'
                 f'"parent_bone_name": "{b.parent or ""}",\n"start_point": "{vec((dx, dy))}",\n'
                 f'"transformation_algorithm": 0\n}}')
         return '{\n' + ',\n'.join(entries) + '\n}'
 
     def frame(self, parts):
-        """parts {bone: (Image, (x, y) rest place, (dx, dy) absolute offset)} -> ({layer: Image}, pose, offsets)."""
+        """parts {bone: (Image, (x, y) rest place, (dx, dy) absolute offset[, angle])} -> ({layer: Image}, pose,
+        offsets)."""
         w, h = self.size
         cels, offsets = {}, {}
         pose = Image.new('RGBA', (w, h))
         for name in self.order:
             if name not in parts:
                 continue
-            im, (x, y), off = parts[name]
+            im, (x, y), off = parts[name][:3]
             rest = Image.new('RGBA', (w, h))
             rest.paste(im, (x, y), im)
             cels[f'{name} art'] = rest
@@ -125,7 +128,8 @@ class Rig:
             c, pose, offsets = self.frame(parts)
             cels.append(c)
             poses.append(pose)
-            metas.append({POSE_LAYER: {'SkeletorSkeleton': self.skeleton(offsets)}})
+            angles = {n: p[3] for n, p in parts.items() if len(p) > 3 and p[3] is not None}
+            metas.append({POSE_LAYER: {'SkeletorSkeleton': self.skeleton(offsets, angles)}})
         names = [l[0] for l in layers]
         layer_meta = {POSE_LAYER: {'SkeletorPoseLayer': True}}
         pxo.write(path, self.size, layers, cels, tags=tags, fps=fps, durations=durations,

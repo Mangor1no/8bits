@@ -98,6 +98,40 @@ with open jaws painted by hand, a held snap, the recovery). The pack's left view
 right, and the `Run` sheet has its two side rows swapped, so the side facing right is found by its eye.
 Layers in the `.pxo`: `fox base` and `wolf` (draw edits on `wolf`).
 
+## Two-bone legs (gloomhound, 2026-12-22): the way to draw a new creature
+`src/handdrawn/gloomhound.py` is the template for a creature drawn from scratch:
+- **Draw one standing keyframe first** and get it right beside the hero and a CraftPix animal before any motion.
+- **Each leg is two bones** (thigh > shank, arm > foreleg). Each segment is drawn at 3-4 angles (stand, fwd, back,
+  tuck) and records its joints, so segments combine freely, limbs keep their length, the child follows its parent.
+- **A leg's third value plants it**: 0 locks the paw to the ground row, None lets it hang from its joints. `pose()`
+  refuses a planted leg whose two bones come apart by even 1 px: pick another drawing or move the body.
+- **The torso has three drawings**: stand, stretched, gathered, each with its own hips, shoulders and neck.
+- Smoke (mane, tail) is a mass with tongues in 5 tones, drawn separately at rest and streaming, never stripes.
+- No outline where a limb joins the body; use the soft crease `O`. Fill the throat, or it gapes as the head lifts.
+- `Rig.frame` takes an optional angle per part, so Skeletor's handles point along each frame's drawing.
+- **The other views** are in `src/handdrawn/gloomhound_views.py`: down, up, down-side, up-side (the left ones mirrored),
+  a project each (`gloomhound-<view>.pxo`), because the layer order changes per view. Seen end-on a leg is one bone
+  (stand, lift, reach). Mane and tail flicker by mirroring the drawing. `pose()` refuses a leg that leaves the body.
+- **A tail is one tail in every view** (the user's note, 2026-12-22): the same carriage, length and flame, laid on the
+  ground plane (side: back; from behind: down the picture; diagonals: down or up and out), and the side view's drawing
+  name per frame drives them all (`TAIL_BEAT`). Never a limp tail in one view and a raised one in another.
+- **Hind legs from the front** sit in shade behind the forelegs, mirrored left and right, growing out of the body with
+  no outline across the top. Lit or outlined on their own they read as lumps.
+- **The face is one face in every view**: draw the profile against the front view (`faces` side by side): the same skull
+  height, eye row, heavy brow, muzzle depth and nose size. A long thin muzzle without a brow reads as another animal,
+  and a far folded ear must lie on the skull, not stand off the brow (it reads as a horn or a quiff).
+- **The side view is where a quadruped goes wrong** (the first one was judged "really bad", 2026-12-22; redrawn the same
+  day). Build it like the three-quarter view, not like a tube: a short body, high at the withers and falling to the rump,
+  a deep chest and a tucked belly; the head carried above the back on a neck; the mane a ring round the head and neck
+  (never a crest along the spine: it reads as a wing); a clear step from brow to muzzle; chunky paws, the same
+  thickness at every angle. A folded ear grows out of the skull with no outline at its base.
+- **The mane and collar follow the head half the way** (`pose()` splits `nod`), and the gallop and lunge carry the head
+  low and forward. Check every view side by side at the same zoom before animating, then every posed frame for gaps.
+- **A boss's projects feed the game through `boss_assets.py`** (`handdrawn_assets.boss_frames`); the hit must fall on
+  the attack's middle frame. Re-bake its dissolve afterwards (`reprocess._deaths`).
+- Status 2026-12-22: all 8 directions in the game (idle 4, run 6, attack 8, howl 7), tests pass, Pixelorama exports
+  every frame alike. Skeletor's handles are unchecked on screen (the extension was not enabled).
+
 ## Pipeline per creature
 1. Design the side view as parts (head, torso, tail, near and far legs). Leave the edges of a joint open
    where another part covers it.
