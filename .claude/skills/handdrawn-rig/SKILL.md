@@ -135,6 +135,9 @@ Layers in the `.pxo`: `fox base` and `wolf` (draw edits on `wolf`).
   chevrons as feathers. Leave the dark back showing between the mane and the tail.
 - **The diagonals need their own stride**: a hind leg pushed out behind, a foreleg reaching ahead (`JOINT_X` says where
   such a leg hangs from). A leg that only gets shorter reads as a stub.
+- **A gallop seen end-on** lives in the size and place of the paws: forelegs folded under the chest while the hind ones
+  swing forward outside them, then big paws reaching at us; from behind, the pads of the legs kicked out, then short legs
+  under the body. The head and mane roll 1 px from side to side. Mirror a big turned-out paw for the other side.
 - **Before shipping, check every frame** for: loose pixels; see-through specks of 1-3 px between parts (`Rig.seal` closes
   them); the head's top row, within 4 px across the views; and a ring of all 8 directions per action, side by side.
 - **The mane and collar follow the head half the way** (`pose()` splits `nod`), and the gallop and lunge carry the head
