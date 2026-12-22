@@ -139,6 +139,8 @@ Layers in the `.pxo`: `fox base` and `wolf` (draw edits on `wolf`).
   (public domain, e.g. Wellcome Collection `B20133856`). The gallop needs a true leap (hind legs trailing almost flat,
   forelegs reaching, belly tucked: torso `leap`, legs `trail` and `reach`) and a true bunch (back arched, hind paws passing
   the forelegs: torso `bunch`). On the diagonals the body stretches and bunches too (`spread` in `pose()`), not just the legs.
+- **The whole body howls** (compared with the LPC wolf): the rump sinks, the back slopes, the chest lifts (torso `howl`, `sit` in
+  the other views). A head tipped back on a level body looks stuck on.
 - **A gallop seen end-on** lives in the size and place of the paws: forelegs folded under the chest while the hind ones
   swing forward outside them, then big paws reaching at us; from behind, the pads of the legs kicked out, then short legs
   under the body. The head and mane roll 1 px from side to side. Mirror a big turned-out paw for the other side.

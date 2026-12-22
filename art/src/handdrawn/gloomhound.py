@@ -770,6 +770,34 @@ o2344444433oo.....
 .........okKKoKKo.
 ..........oooooo..
 """
+# the howl: the rump sinks, the back slopes and the chest lifts
+TORSO_HOWL = """
+............................oo........
+......................ooooooSSoo......
+......................SSSSSSSSSSoo....
+.................ooooosssssssssSSSo...
+................oSSSSSsssssssssssSSo..
+............ooooSsssssssssssssssss3So.
+..........ooSSSSsssssssssssssss3s333o.
+.......oooSSssssssssssssss3ss33333443.
+.....ooSSSsssssss2ssss3s33s33334444443
+....oSSsssssssssss2ssss333333344444443
+...o33sssss3sss22s2s333334433444554443
+..oS343ssss33s322223333444444444555443
+.oS34443s33333333223334445544444554432
+.o334554434333332222333445554444444432
+o3345555444433332222333445554444444332
+o3445665544443322122233344544344443321
+o3455665544433321o2223233444433443322o
+o3455655544433221.o1222233343333332221
+o3444555444332211o.a1212223323333222o.
+o334445444332211o..ob1a11222222222bo..
+o233344443322211....oabba112211a1boo..
+.o233333332211oo.....ooobba1abbabo....
+.o1212222211oo.........oobbbbbooo.....
+..o1o11111oo.............ooooo........
+...o.ooooo............................
+"""
 
 # upper bones: (drawing, its joint on the body, the joint that holds the lower bone)
 THIGH = {'stand': (THIGH_STAND, (7, 5), (7, 11)), 'fwd': (THIGH_FWD, (7, 5), (13, 10)),
@@ -787,6 +815,7 @@ TORSO_OF = {
     'stand': (TORSO, (8, 15), (17, 14), (24, 17), (33, 15), (3, 9), (27, 1)),
     'ext': (TORSO_EXT, (8, 15), (15, 14), (29, 17), (38, 15), (3, 9), (32, 1)),
     'gather': (TORSO_GATHER, (9, 15), (15, 14), (22, 17), (29, 15), (4, 9), (24, 2)),
+    'howl': (TORSO_HOWL, (8, 19), (17, 16), (24, 18), (33, 15), (3, 14), (27, 2)),
     'leap': (TORSO_LEAP, (8, 15), (15, 14), (32, 17), (41, 15), (3, 9), (35, 1)),
     'bunch': (TORSO_BUNCH, (9, 15), (15, 14), (19, 17), (26, 15), (4, 9), (21, 2)),
 }
@@ -909,10 +938,10 @@ ATTACK = [
 HOWL = [
     pose(at=(0, 2), tail='b', mane='b', nod=(-1, 4)),
     pose(at=(0, 1), tail='a', mane='a', nod=(0, 0), head='flick'),
-    pose(at=(-1, 0), tail='run2', mane='b', head='howl', neck=(0, 0), bell=(0, 0)),
-    pose(at=(-1, -1), tail='run', mane='a', head='howl', nod=(0, -1), bell=(1, 0)),
-    pose(at=(-1, 0), tail='run2', mane='b', head='howl', nod=(0, -1), bell=(-1, 0)),
-    pose(at=(-1, -1), tail='run', mane='a', head='howl', bell=(1, 0)),
+    pose('howl', at=(-1, -1), tail='run2', mane='b', head='howl', neck=(0, 0), bell=(0, 0)),
+    pose('howl', at=(-1, -1), tail='run', mane='a', head='howl', nod=(0, -1), bell=(1, 0)),
+    pose('howl', at=(-1, -1), tail='run2', mane='b', head='howl', nod=(0, -1), bell=(-1, 0)),
+    pose('howl', at=(-1, -1), tail='run', mane='a', head='howl', bell=(1, 0)),
     pose(at=(0, 1), tail='a', mane='b', nod=(0, 2)),
 ]
 ACTIONS = [('idle side', IDLE, 170), ('run side', RUN, 85), ('attack side', ATTACK, 75), ('howl side', HOWL, 120)]

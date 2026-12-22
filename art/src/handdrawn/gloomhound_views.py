@@ -1085,6 +1085,59 @@ o344555544433244444444332o..
 ....o11222211o1111111oooo...
 .....oooooooo.oooooooo......
 """
+# the diagonals' bodies in the howl: the rump sunk, the chest up
+BODY_DR_HOWL = """
+..................................
+..................................
+.......oooooo.ooo.................
+.....ooSSSSSSoSSSooo..............
+.....SSssssssssssSSSooooo.........
+...oosssssssssssssssSSSsSoo.......
+..oS33sssssssssssssssssssSSo......
+.oS3343sssssssssssssssssss3So.....
+.o3344432ssssssssss3ssss33344o....
+o33444443322ss33s3333333334444o...
+o344554444332233333444344444444o..
+o3445555444333333334444444444443o.
+o34455554444333333344444445444443o
+o33445544444333223334444455544443o
+o33444444444332222334444445544433o
+.o33444444433322222334444444444332
+.o2333444433322112233444444444332o
+.o2233343333221o11222333444433322o
+..o22223333222o.o1222333344333322o
+..o12222232221o..a12223233333322o.
+...o1112222211..oab122222222221bo.
+....oooooooooo...obba1211b111boo..
+..................oabb1bcbabbo....
+...................ooaboooooo.....
+.....................oo...........
+"""
+BODY_UR_HOWL = """
+......................oo........
+................oooooo33oo......
+.............ooo33sssss333o.....
+.............33sssssssss334oo...
+..........ooossssssssss334444o..
+.......ooo33ssssssssss33444443o.
+.....oo33sssssssssss3344444443o.
+.....33sssssssssss333444444443o.
+...oo3sssssssssss3344444544443o.
+..o443sssssssss333444455544443o.
+.o44433sssssss3344444455544433o.
+o4444443sssss33444444444444332o.
+o44556543ssss3444444444444332o..
+o455665543ss33344444443333321o..
+o4556655543333334444443333222o..
+o4556555544332233333332222211o..
+o3455555444332222333332211111o..
+o344545544433211122222111oooo...
+.o34444444332211111111oooo......
+.o233334433321oooooooo..........
+..o2222333322o..................
+...o111222211...................
+....ooooooooo...................
+"""
 # the stride seen end-on: a foreleg folded under the chest, then reaching at us; from the front a hind leg swung forward
 # outside the forelegs; from behind a hind leg kicked out at us, its pads showing, then swung away under the body
 FORE_F_TUCK = """
@@ -1250,12 +1303,14 @@ DRAWINGS = {      # view: bone: {name: (drawing, its joint)}; the joint sits on 
            'crest': ('\n'.join(MANE_F.strip('\n').split('\n')[:15]), (22, 14)),      # the far side of the ring, over the crown
            'head': {'rest': (HEAD_U, (14, 10)), 'bite': (HEAD_U, (14, 10)), 'howl': (HEAD_U_HOWL, (13, 12))},
            'fore': FORE_U, 'hind': dict(HIND_U, push=HIND_U_PUSH, under=HIND_U_UNDER)},
-    'down-side': {'body': {0: (BODY_DR, (17, 2)), 3: (BODY_DR_LEAP, (20, 3)), -2: (BODY_DR_BUNCH, (15, 1))},
+    'down-side': {'body': {0: (BODY_DR, (17, 2)), 3: (BODY_DR_LEAP, (20, 3)), -2: (BODY_DR_BUNCH, (15, 1)),
+                          'sit': (BODY_DR_HOWL, (17, 2))},
                   'tail': ({k: flop(t) for k, t in TAIL_UR.items()}, (21, -4)), 'mane': (MANE_F, (22, 14)),
                   'ruff': (RUFF_F, (8, 0)), 'collar': (COLLAR_F, (11, 0)),
                   'head': {'rest': (HEAD_DR, (13, 13)), 'bite': (HEAD_DR_BITE, (13, 13)), 'howl': (HEAD_HOWL, (13, 17))},
                   'fore': dict(FORE_F, reach=FORE_DR_REACH), 'hind': dict(HIND_DR, push=HIND_DR_PUSH)},
-    'up-side': {'body': {0: (BODY_UR, (16, 2)), 3: (BODY_UR_LEAP, (19, 3)), -2: (BODY_UR_BUNCH, (14, 2))},
+    'up-side': {'body': {0: (BODY_UR, (16, 2)), 3: (BODY_UR_LEAP, (19, 3)), -2: (BODY_UR_BUNCH, (14, 2)),
+                        'sit': (BODY_UR_HOWL, (16, 2))},
                 'tail': (TAIL_UR, (21, 3)), 'mane': ({'a': MANE_UR, 'b': MANE_UR_B}, (16, 17)),
                 'head': {'rest': (HEAD_UR, (13, 12)), 'bite': (HEAD_UR_BITE, (13, 12)), 'howl': (HEAD_UR_HOWL, (13, 17))},
                 'fore': FORE_U, 'near fore': FORE_UR, 'hind': dict(HIND_U, push=HIND_UR_PUSH)},
@@ -1273,10 +1328,11 @@ def rig(view):
 
 
 def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell=0, sway=0, legs=('stand',) * 4,
-         heights=(0, 0, 0, 0), spread=0):
+         heights=(0, 0, 0, 0), spread=0, sit=0):
     """One frame. at: px moved along the way it faces; lift: px off the ground; nod: the head's px forward; dip: the
     head's px down; legs: the drawing of each of LEGS; heights: how far each paw is off its ground row;
-    spread: a diagonal's body stretched 3 px each way or bunched 2 (-2), its ends moving apart or together."""
+    spread: a diagonal's body stretched 3 px each way or bunched 2 (-2), its ends moving apart or together;
+    sit: the rump sunk that many px, for the howl."""
     v, d = VIEWS[view], DRAWINGS[view]
     fx, fy = v['forward']
     bx, by = fx * at, fy * at - lift
@@ -1284,6 +1340,8 @@ def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell
 
     def end(n):
         """How far the part's end of the body moves in a stretch."""
+        if sit:
+            return 0, sit if n == 'tail' or 'hind' in n or (n == 'body' and view == 'up') else 0
         if not spread or n == 'body':
             return 0, 0
         k = (1 if spread > 0 else -1) * (-1 if n == 'tail' or 'hind' in n else 1)
@@ -1319,7 +1377,7 @@ def pose(view, at=0, lift=0, mane='a', tail='a', head='rest', nod=0, dip=0, bell
             parts[n] = (draw(s), (x - jx, y), (bx + ex, top - y))
             continue
         spec = d[n][head] if n == 'head' else d[n]
-        s, j = spec[spread] if n == 'body' and isinstance(spec, dict) else spec
+        s, j = spec['sit' if sit else spread] if n == 'body' and isinstance(spec, dict) else spec
         if n == 'tail':
             s = s[tail]
             if j[1] < 0:                                        # from the front its rump end is at the bottom
@@ -1382,13 +1440,14 @@ def actions(view):
         p(at=2, lift=-1, mane='b', dip=2),
         p(at=1, mane='a', dip=1),
     ]
+    rump = 2 if end_on else 3           # the whole body howls: the rump sinks as the chest lifts
     howl = [
         p(lift=-2, mane='b', dip=4),
         p(lift=-1, mane='a', dip=1),
-        p(mane='b', head='howl'),
-        p(lift=1, mane='a', head='howl', dip=-1, bell=-1),
-        p(mane='b', head='howl', dip=-1),
-        p(lift=1, mane='a', head='howl', bell=-1),
+        p(lift=1, mane='b', head='howl', sit=rump),
+        p(lift=2, mane='a', head='howl', dip=-1, bell=-1, sit=rump),
+        p(lift=1, mane='b', head='howl', dip=-1, sit=rump),
+        p(lift=2, mane='a', head='howl', bell=-1, sit=rump),
         p(lift=-1, mane='b', dip=2),
     ]
     for name, poses in (('idle', idle), ('run', run), ('attack', attack), ('howl', howl)):
