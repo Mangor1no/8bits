@@ -11,7 +11,7 @@
 
 Where they come from:
   art/handdrawn/   drawn by hand in Pixelorama (handdrawn_assets.py), ahead of any below: the Gloomhound, the Thornmother,
-                   the Shade Sentinel, the Bramblebeast, the Mirror Knight, Shadowed Pip
+                   the Shade Sentinel, the Bramblebeast, the Mirror Knight, Shadowed Pip, the Lost Caravan
   boss_models.py   the bosses that are not people, modelled in 3D (lib/sculpt.py): the Gloomhound, the Thornmother,
                    the Bramblebeast, the Lost Caravan, the Bog Wyrm, the Avalanche Troll, the Sandshade Scorpion, the
                    Cinder Golem, the Magma Drake, the Echo, the Thornwall Sentinel, the Codex Guardian, the Colossus
@@ -111,6 +111,7 @@ def frames_of(boss):
 PAGE = 2896 * 2896                                   # the most pixels in one sheet
 SIDE = 4096                                          # and the longest side that every phone's graphics can hold
 FOUR_LEGS = {'gloomhound': 4, 'bramblebeast': 6}     # its shadow lies along its body; its paws are the lowest so-many-th of it
+BED = {'caravan': (29, 17)}                          # a wagon's lies under its bed: half as long, half as wide as this
 
 
 def pack(boss, fr, canvas, anims):
@@ -157,6 +158,8 @@ def pack(boss, fr, canvas, anims):
     shadow = {'shadowW': max(6, round(footing('down') * 0.45))}
     if boss in FOUR_LEGS:                            # (its paws alone: a loose end of its collar hangs low in front)
         shadow = {'shadowW': round(footing('down', 6) * 0.45), 'shadowL': round(footing('right', FOUR_LEGS[boss]) * 0.55)}
+    if boss in BED:
+        shadow = {'shadowW': BED[boss][1], 'shadowL': BED[boss][0]}
     name, chapter = BOSSES[boss]
     grid = [[(lambda i, a=a, d_i=d_i, n=n: sheets[a].crop(((i % n) * cell, (table[a][0] + d_i) * cell, (i % n + 1) * cell,
                                                         (table[a][0] + d_i + 1) * cell))) for a, n, _ in anims] for d_i in range(8)]

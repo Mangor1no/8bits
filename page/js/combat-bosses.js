@@ -32,6 +32,7 @@ function gbStart(e, A, opt = {}) {
   e.moving = false; e.aim = ang; e.gbLift = 0;
   if (GL_SHAPES.includes(A.shape)) { glStart(e, A); return; }
   if (BD_SHAPES.includes(A.shape)) { bdStart(e, A); return; }
+  if (LC_SHAPES.includes(A.shape)) { lcStart(e, A); return; }
   const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y, brakes: e.slid?.at === g };
   const neck = Math.min(gbNeck(B, ang), Math.max(0, apart(e, h) - 18));               // no safe spot under its chin
   if (A.shape === 'cone') { Object.assign(a, gbJaws(e, ang, neck), { neck, reach: A.reach, half: A.half, combo: gbv(A.combo, p) ?? 1, side: 1 }); }
@@ -215,6 +216,7 @@ function gbAct(e, a, step) {                         // what an attack does once
   const B = gbOwner(e), A = a.A, h = cb.hero, g = cb.g;
   if (a.kind === 'glass') { glStep(e); return; }
   if (a.kind === 'bed') { bdStep(e); return; }
+  if (a.kind === 'trek') { lcStep(e, step); return; }
   if (a.kind === 'ring' && A.roam && g >= a.hit) {   // spinning, it walks him down: the ring goes with it
     if (g < a.hit + (gbv(A.ms, e.phase - 1) ?? 2400)) {
       const v = (A.roamSpeed ?? 38) / 1000 * step, [ux, uy] = uv(angTo(e, h));
@@ -408,7 +410,7 @@ function gbStep(e, step) {
   if (a) {
     e.gallops = false; gbAct(e, a, step);
     if (g >= a.end) {
-      e.act = null; e.gbLift = 0; e.moving = false; if (!e.up?.startsWith('idle')) e.since = g; e.nextMove = g + gbv(B.rest ?? [650, 420], p);
+      e.act = null; e.gbLift = 0; e.moving = false; if (!e.up?.startsWith('idle')) e.since = g; e.nextMove = g + (a.rest ?? gbv(B.rest ?? [650, 420], p));
       if (a.again > 0 && !a.pillar) { gbStart(e, a.A, { again: a.again - 1, tele: gbv(a.A.rebound, p) ?? 450 }); return; }
       const then = gbv(a.A.then, p); if (then && gbAbility(B, then)) gbStart(e, gbAbility(B, then));
     }
@@ -507,6 +509,7 @@ function gbDraw(ctx, e) {
   let anim = 'idle', f = beat('idle'), push = 0, wob = 0, deg = e.aim, hold = false, first = false, spins = false;
   if (a && a.kind === 'glass') { [anim, f] = glPose(e, a, t); hold = true; }
   else if (a && a.kind === 'bed') { [anim, f] = bdPose(e, a, t); hold = true; }
+  else if (a && a.kind === 'trek') { [anim, f] = lcPose(e, a, t); hold = true; }
   else if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
     const S = B.anims[gbStrikeAnim(B)], lands = a.kind === 'leap' ? a.hit : A.skid ? a.hit + A.ms : Infinity;
@@ -626,6 +629,7 @@ function gbTele(ctx, e, a, f) {
   }
   if (a.kind === 'glass') { glTele(ctx, e, a); return true; }
   if (a.kind === 'bed') { bdTele(ctx, e, a); return true; }
+  if (a.kind === 'trek') return true;                // (its lanes are on the floor: lcFloor)
   if (a.kind === 'missiles') {
     for (let i = 0; i < a.n; i++) {
       ctx.save(); ctx.translate(a.x, a.y); ctx.rotate((a.ang + (a.A.radial ? i * 360 / a.n : (i - (a.n - 1) / 2) * (a.A.spread ?? 18))) * Math.PI / 180);

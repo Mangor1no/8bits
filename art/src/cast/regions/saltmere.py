@@ -1,5 +1,6 @@
 """Saltmere and the Coral Court: Harbormaster Dunn, Teacher Maris, Queen Nerissa and the
-caravan crew. Same skeleton and actions as npc.py (idle 10, walk 8, talk 6, 4 directions).
+caravan crew. Same skeleton and actions as npc.py (idle 10, walk 8, talk 6, 4 directions), but for the
+whole caravan as Lio frees it, which is drawn by hand and seen from the front alone.
 
 Older merfolk can't shift to legs, so Maris and the caravan's merfolk ride in water-barrel
 carts and the Queen in a scallop-shell water carriage: they are beasts.Rider sprites (the upper
@@ -570,4 +571,7 @@ PEOPLE = [DUNN, DRIVER]
 MARIS = _rider('Maris', _maris, barrel_cart(SEA_BARREL))
 NERISSA = _rider('Nerissa', _nerissa, shell_carriage, rx=15)
 CREW_MER = _rider('Caravan Merfolk', _crew_mer, barrel_cart(BLUE_BARREL, _company_sign))
-RIDERS = [MARIS, NERISSA, CREW_MER]
+# all of them, as they stand in the road when the shadow has burned off: the wagon, its driver, a hand and a merman (handdrawn/caravan/freed.py)
+CREW = Beast('Caravan Crew', beasts.hand_drawn('caravan-crew', (72, 88, 46, 5)), [('idle', 8), ('talk', 6), ('shake', 8)], dirs=('down',), size=(144, 108),
+             anchor=(72, 88), ms={'idle': 167, 'talk': 167, 'shake': 167})
+RIDERS = [MARIS, NERISSA, CREW_MER, CREW]

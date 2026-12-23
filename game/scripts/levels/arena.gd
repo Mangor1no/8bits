@@ -47,6 +47,8 @@ func _ready() -> void:
 				boss = MirrorKnight.new()
 			"pip":
 				boss = ShadowedPip.new()
+			"caravan":
+				boss = LostCaravan.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

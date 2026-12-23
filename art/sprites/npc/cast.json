@@ -1330,6 +1330,40 @@
    }
   },
   {
+   "name": "Caravan Crew",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/caravan-crew.png",
+   "frame": [
+    144,
+    108
+   ],
+   "anchor": [
+    72,
+    88
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     167
+    ],
+    "talk": [
+     1,
+     6,
+     167
+    ],
+    "shake": [
+     2,
+     8,
+     167
+    ]
+   },
+   "below": 12
+  },
+  {
    "name": "Elder Varka",
    "region": "frostpeak",
    "sheet": "npc/frostpeak/elder-varka.png",

@@ -59,7 +59,7 @@ func _ready() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 47, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 48, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -1046,6 +1046,191 @@ func _ready() -> void:
 	await until(func(): return level().hud.title == "Cleansed!", 300)
 	check(night.candles.all(func(c): return c.lit) and not night.at(hero.position) and get_tree().get_nodes_in_group("bedtime").is_empty(), "it is day again from where he fell, all the candles burn, and nothing of his games is left")
 	check(await wait_for("overworld.gd", 900), "and they go")
+
+	# The Lost Caravan: fog, and two lights in it; its hands take a light from Lio, and a blow on the wagon shakes it out again; its load,
+	# which a blow bats back; All of It!, Through the Fog and Circle the Wagons, and what costs it a wheel
+	Game.go("arena", "start", "caravan")
+	await wait_for("arena.gd", 900)
+	var lc: LostCaravan = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	await until(func(): return lc.state == "lurks" and lc.state_at >= 0)
+	await frames(30)
+	check(lc.fog.eyes == 2 and not lc.here() and not lc.is_in_group("foe"), "fog, and two lights in it")
+	await until(func(): return lc.state == "calls", 400)
+	check(lc.here() and lc.is_in_group("foe") and lc.fog.reach > 10.0 and hero.hp == 1000, "in rolls the Lost Caravan, and nothing pulls it")
+	var rolls := func(its: Vector2, off: Vector2) -> void:
+		lc._let_go()
+		for left in get_tree().get_nodes_in_group("fogbound"):
+			left.queue_free()
+		lc.state = "none"
+		lc._rest(100000)
+		for k in lc.again:
+			lc.again[k] = never
+		lc.plain = true
+		lc.position = its
+		lc.aim = Actor.dir8(off)
+		lc.dir = lc.aim
+		lc.trail = PackedVector2Array()
+		hero.position = its + off
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var cost := func(of: String) -> int:
+		return 1000 - lc.harm_of(of)
+	lc.loot = []
+	rolls.call(Vector2(120, 110), Vector2(8, 80))
+	lc._windup(hero)
+	await until(func(): return lc.arms.any(func(a): return a.has > 0), 200)
+	check(hero.hp == cost.call("reach") and lc.arms.size() == 2, "Mine!: two arms, one straight, one round; a hand has him (%d)" % (1000 - hero.hp))
+	await until(func(): return lc.state == "rest", 300)
+	check(lc.loot.size() == 1 and get_tree().get_nodes_in_group("fogbound").is_empty(), "the light that it took from him shines through its canvas")
+	full = lc.hp
+	hero.hp = 500
+	hero.position = lc.position + Vector2(0, 34)
+	lc.take_hit(20, hero.position, blow)
+	check(lc.hp == full - 20 and lc.loot.is_empty(), "a blow shakes it out")
+	await until(func(): return hero.hp > 500, 200)
+	check(hero.hp == 500 + maxi(1, roundi(lc.harm_of("reach") * 0.6)), "and he picks it up (+%d)" % (hero.hp - 500))
+	rolls.call(Vector2(120, 110), Vector2(8, 80))
+	lc._windup(hero)
+	await until(func(): return lc.arms.any(func(a): return a.has > 0), 200)
+	full = lc.hp
+	for a in lc.arms:
+		if a.has:
+			a.take_hit(15, hero.position, blow)
+	check(lc.hp == full - 15 and lc.arms.all(func(a): return a.has == 0), "a blow on the arm: it lets go of it")
+	await until(func(): return lc.state == "rest", 300)
+	check(lc.loot.is_empty(), "and has nothing")
+	rolls.call(Vector2(90, 100), Vector2(20, 110))
+	lc._took("throw")
+	lc._enter("rummages")
+	await until(func(): return lc._cargo().size() == 3, 400)
+	check(hero.hp == cost.call("throw"), "Lost Cargo: a crate, a barrel and a sack, and the first one comes down on him (%d)" % (1000 - hero.hp))
+	await until(func(): return lc.state == "rest", 200)
+	var piece: Fogbound.Piece = lc._cargo()[0]
+	piece.position = Vector2(100, 170)
+	rolls.call(Vector2(90, 100), Vector2(12, 92))
+	piece = Fogbound.Piece.new()
+	piece.him = lc
+	piece.from = Vector2(100, 160)
+	piece.goal = Vector2(100, 160)
+	piece.takes = 1.0
+	hero.position = Vector2(200, 260)
+	lc.get_parent().add_child(piece)
+	await until(func(): return piece.lies(), 60)
+	full = lc.hp
+	piece.take_hit(10, Vector2(101, 178), blow)
+	await until(func(): return lc.hp < full, 90)
+	check(full - lc.hp == roundi(lc.max_hp * 0.03), "a blow bats a piece back into the wagon (%d)" % (full - lc.hp))
+	var lays := func(at: Vector2) -> Fogbound.Piece:
+		var q := Fogbound.Piece.new()
+		q.him = lc
+		q.from = at
+		q.goal = at
+		q.takes = 1.0
+		lc.get_parent().add_child(q)
+		return q
+	rolls.call(Vector2(70, 110), Vector2(130, 150))
+	await frames(2)
+	for at in [Vector2(120, 120), Vector2(150, 200), Vector2(100, 230)]:
+		lays.call(at)
+	await until(func(): return lc._cargo().size() == 3, 60)
+	lc._took("gather")
+	lc._maps()
+	lc._enter("digs")
+	await until(func(): return lc.state == "skids", 400)
+	check(lc._cargo().is_empty() and lc.fetches.size() == 3, "All of It!: it drives from piece to piece, and has them all")
+	rolls.call(Vector2(70, 110), Vector2(130, 150))
+	await frames(2)
+	for at in [Vector2(120, 120), Vector2(150, 200)]:
+		lays.call(at)
+	await until(func(): return lc._cargo().size() == 2, 60)
+	lc._took("gather")
+	lc._maps()
+	lc._enter("digs")
+	await until(func(): return lc.state == "drives", 100)
+	lc.fetches[-1][0].goes()
+	await until(func(): return lc.state == "dazed", 300)
+	check(is_instance_valid(lc.wheel) and lc.dir in [0, 1, 2], "the last one is gone: it brakes, and off comes a wheel")
+	await until(func(): return not lc.arms.is_empty(), 300)
+	await until(func(): return lc.state == "rest", 200)
+	await frames(2)
+	check(not is_instance_valid(lc.wheel), "a hand fetches the wheel")
+	rolls.call(Vector2(120, 110), Vector2(10, 100))
+	lc._took("fog")
+	lc.more = 2
+	lc._leaves()
+	lc._enter("digs")
+	await until(func(): return lc.state == "lurks", 300)
+	check(not lc.here() and not lc.is_in_group("foe") and not lc.road.landed_at >= 0, "Through the Fog: out it goes, and nobody can strike it there")
+	hero.position = Vector2(120, 250)
+	hero.safe_until = 0
+	hero.kb_px = 0
+	hero.hp = 1000
+	await until(func(): return hero.hp < 1000, 300)
+	check(hero.hp == cost.call("fog"), "its lanterns show its way, and there it comes (%d)" % (1000 - hero.hp))
+	await until(func(): return lc.state == "lurks", 300)
+	var column: Vector2 = lc._columns()[0].get_center()
+	hero.position = Vector2(200, 260)
+	lc.more = 0
+	lc.road.mark(PackedVector2Array([Vector2(-LostCaravan.OUTSIDE, column.y), Vector2(154, column.y)]), LostCaravan.LANE)
+	lc.position = Vector2(-LostCaravan.OUTSIDE, column.y)
+	lc.state_at = Game.now() - int(lc._long("lurks") * 0.6)
+	await until(func(): return lc.state == "dazed", 300)
+	check(lc.state == "dazed" and is_instance_valid(lc.wheel) and lc.here(), "a column in its way costs it a wheel, too")
+	full = lc.hp
+	lc.take_hit(30, hero.position, blow)
+	check(lc.hp == full - 30 and lc.state == "dazed", "there it stands")
+	rolls.call(Vector2(120, 110), Vector2(0, 70))
+	lc._took("circle")
+	lc._enter("rears")
+	await until(func(): return lc.state == "circles", 300)
+	hero.position = lc.middle
+	await frames(120)
+	var train := lc.carts.filter(func(c): return is_instance_valid(c) and c.rides())
+	check(train.size() == 4 and hero.hp == 1000 and lc.global_position.distance_to(hero.position) > 30.0, "Circle the Wagons: a train of carts round him, and in the middle nothing touches him")
+	train[1].take_hit(5, hero.position, blow)
+	check(not train[1].is_in_group("foe"), "one blow breaks a cart")
+	await until(func(): return lc.state == "knots", 300)
+	check(hero.hp == cost.call("reach"), "then all of them grab for the middle (%d)" % (1000 - hero.hp))
+	await until(func(): return lc.state == "rest", 300)
+	rolls.call(Vector2(120, 110), Vector2(0, 70))
+	lc._took("circle")
+	lc._enter("rears")
+	await until(func(): return lc.state == "closes", 600)
+	hero.position = lc.middle + Vector2(-54, 26)
+	hero.safe_until = 0
+	hero.hp = 1000
+	await until(func(): return lc.state == "knots", 300)
+	await frames(8)
+	check(hero.hp == 1000, "who is out in time stays whole")
+	await until(func(): return lc.state == "rest", 300)
+	rolls.call(Vector2(120, 110), Vector2(0, 80))
+	lc.hp = lc.max_hp / 2
+	lc._next(hero)
+	check(lc.roused and lc.state == "rears" and lc.attack == "circle", "at half its HP it wants all of it")
+	await frames(90)
+	check(lc.fog.reach > 19.0 and lc.fog.low > 0.9, "and the fog closes in")
+	rolls.call(Vector2(100, 130), Vector2(8, 80))
+	lc._windup(hero)
+	check(lc.arms.size() == 3, "three arms now")
+	await until(func(): return lc.state == "rest", 400)
+	hero.hp = 500
+	lc.loot = [7, 7, 7]
+	hero.position = lc.position + Vector2(40, 40)
+	lc.take_hit(99999, hero.position, blow)
+	await until(func(): return hero.hp >= 521, 200)
+	check(hero.hp == 521, "it falls, and all that it took flies back to him")
+	await until(func(): return is_instance_valid(lc.freed), 600)
+	check(lc.freed != null and lc.freed.texture.resource_path.ends_with("caravan-crew.png"), "the canvas burns, and there is the crew of the caravan")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	await until(func(): return lc.fog.gone(), 150)
+	await frames(2)
+	check(not lc.fog.visible and get_tree().get_nodes_in_group("fogbound").is_empty(), "the fog is gone, and nothing of it is left (%s)" % [get_tree().get_nodes_in_group("fogbound")])
+	check(await wait_for("overworld.gd", 900), "and they go home")
 
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
 	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106

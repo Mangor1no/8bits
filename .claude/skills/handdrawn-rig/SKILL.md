@@ -477,6 +477,27 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
 - **On the page** a canvas path has soft edges: fill outlines row by row (`bdFill`). A perfect Step wants the boss himself, not the place of his hand. Let the
   demo fight a whole fight with each of the six classes: that found a class that could not strike at all.
 
+## A thing that is alive, and fog (the Lost Caravan, 2026-12-24)
+`src/handdrawn/caravan/`: a covered wagon that hauls itself along by its arms. Its hard parts are solids laid out once and seen from eight sides
+(`lib/plate.py`), its arms, eyes and rags are the pen's. `things.py` draws what its fight is played with, `freed.py` the crew.
+- **What is missing tells the story**: no horse, only its shafts, collar and bells. The two lanterns in the dark under the hood are its eyes, and they are
+  the lights that come through the fog before it does.
+- **A wheel turns as fast as the ground goes by**, and the hands that haul it hold the ground: `TREAD` and `RUN` in the game are what the poses are drawn for.
+- **What was done to it must be seen.** It lost its right front wheel on the far side as often as not. Now it slides round to a side that shows the gap
+  (`SLEWS`), and the wheel rolls out before it, where a hand comes for it.
+- **An arm that reaches over the floor isn't in the sheet**: the game strings it along its lane (line, cloth, shade, light, a seam every 17 px, a patch at every
+  elbow) with a drawn hand at its end, one of sixteen ways. It bends about its shadow, never its lane, and starts where a sleeve comes out of the wagon.
+- **Fog is hard steps too** (`fog.gdshader`; `lcFogs` on the page): a veil that lies on the floor and takes the day out of it, and a bank that hangs in over
+  everyone from the edges, in four tones with a checker between them, its own banks behind it. Its first version was grey smears, and beyond the arena's
+  edge the plain dark showed: let it billow outside too. Whoever is in it shines through (eyes, lanterns), and Lio always has his opening.
+- **What leaves the picture must be gone, or shown.** Hands stuck out of the fog where it was meant to be away; it now waits 92 px outside.
+- **A word that is shouted is drawn letter by letter** (MINE!), in the colours of the last one (BOO!). Never two of them at once.
+- **Three people are three shadows** and need room (`clear_of`, `lcClear`): on the floor, beside the columns, off Lio's toes.
+- **On the page** fog by the pixel is dear: compute what drifts twelve times a second and only Lio's opening, the lamps and the burning in between. Measure it in
+  Chrome slowed down six times (`Emulation.setCPUThrottlingRate`): a picture took 4 to 8 ms then. The act of a move must not use the engine's own names
+  (`again` made it do every move twice).
+- **Let the page's fight end and begin anew.** Pip's night never came back in the second round, for as long as only first rounds were looked at.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -614,3 +635,6 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
   reach 4, hide 8, boo 6, toy_windup 4, toy 6, blow_windup 4, blow 6, daze 6, death 8), in the game and on the page (cell 100, four pages), with the boy he
   was. The toy, the hands and the faces were redrawn after the user's notes. A fight of his own from the first day: the night, Pat-a-cake, Shadow Puppets, Under
   the Bed, Hide-and-Seek, Boo!, Fwooo, the Guard's Shadow. Waiting for the verdict.
+- 2026-12-24: the Lost Caravan drawn anew: 80 drawings a view, 640 in all (idle 8, walk 12, dig 4, run 6, skid 4, reach_windup 4, reach 6,
+  throw_windup 4, throw 6, call_windup 4, call 6, daze 8, death 8), in the game and on the page (cell 164, five pages), with its crew (idle 8, talk 6,
+  shake 8). A fight of its own: the fog, Mine!, Lost Cargo, All of It!, Through the Fog, Circle the Wagons. Waiting for the verdict.

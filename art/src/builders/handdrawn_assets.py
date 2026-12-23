@@ -29,10 +29,10 @@ ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl'
          'weep_windup', 'weep', 'cleave_windup', 'cleave', 'whirl_windup', 'whirl', 'rush_windup', 'rush', 'bash_windup', 'bash', 'gore_windup', 'gore',
          'stampede_windup', 'stampede', 'quills_windup', 'quills', 'wallow_windup', 'wallow', 'slash_windup', 'slash', 'back', 'blink_windup', 'blink',
          'guard', 'reflect_windup', 'reflect', 'lunge_windup', 'lunge', 'pat_windup', 'pat', 'puppet_windup', 'puppet', 'reach_windup', 'reach',
-         'hide', 'boo', 'toy_windup', 'toy', 'blow_windup', 'blow', 'daze', 'hurt', 'death']
+         'hide', 'boo', 'toy_windup', 'toy', 'blow_windup', 'blow', 'dig', 'skid', 'throw_windup', 'throw', 'call_windup', 'call', 'daze', 'hurt', 'death']
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
 VIEWS = ['down', 'down-side', 'side', 'up-side', 'up', 'up-side-left', 'side-left', 'down-side-left']
-GROUND_ROW = {'thornmother': 107, 'sentinel': 112, 'mirror-knight': 112, 'pip': 108}      # the row under the middle of one that stands on roots spread all round it, or wide
+GROUND_ROW = {'thornmother': 107, 'sentinel': 112, 'mirror-knight': 112, 'pip': 108, 'caravan': 120}      # the row under the middle of one that stands on roots spread all round it, or wide
 VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down': ('down', False),
            'down-left': ('down-side', True), 'left': ('side', True), 'up-left': ('up-side', True), 'up': ('up', False),
            'up-right': ('up-side', False)}

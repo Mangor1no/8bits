@@ -1343,13 +1343,14 @@
   "name": "The Lost Caravan",
   "chapter": 7,
   "sheet": "enemies/caravan.png",
-  "cell": 172,
+  "cell": 164,
   "anchor": [
-   86,
-   165
+   82,
+   133
   ],
-  "top": 80,
-  "shadowW": 40,
+  "top": 62,
+  "shadowW": 17,
+  "shadowL": 29,
   "dirs": [
    "east",
    "south-east",
@@ -1364,25 +1365,87 @@
    "idle": [
     0,
     8,
-    120
+    167
    ],
    "walk": [
     8,
-    8,
-    100
+    12,
+    83
    ],
-   "attack": [
+   "dig": [
+    16,
+    4,
+    167
+   ],
+   "run": [
+    0,
+    6,
+    83,
+    "enemies/caravan-2.png"
+   ],
+   "skid": [
+    8,
+    4,
+    83,
+    "enemies/caravan-2.png"
+   ],
+   "reach_windup": [
+    16,
+    4,
+    167,
+    "enemies/caravan-2.png"
+   ],
+   "reach": [
+    0,
+    6,
+    83,
+    "enemies/caravan-3.png"
+   ],
+   "throw_windup": [
+    8,
+    4,
+    167,
+    "enemies/caravan-3.png"
+   ],
+   "throw": [
+    16,
+    6,
+    83,
+    "enemies/caravan-3.png"
+   ],
+   "call_windup": [
+    0,
+    4,
+    167,
+    "enemies/caravan-4.png"
+   ],
+   "call": [
+    8,
+    6,
+    83,
+    "enemies/caravan-4.png"
+   ],
+   "daze": [
     16,
     8,
-    80
+    167,
+    "enemies/caravan-4.png"
+   ],
+   "death": [
+    0,
+    8,
+    83,
+    "enemies/caravan-5.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/caravan-dissolve.png"
    ]
-  }
+  },
+  "was": "Caravan Crew",
+  "reveal": 6
  },
  "siren": {
   "name": "The Siren of Grey Water",

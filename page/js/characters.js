@@ -57,7 +57,7 @@ function buildRoster(D) {
   add('Bosses', Object.entries(D.bosses || {}).sort((p, q) => p[1].chapter - q[1].chapter).map(([k, b]) => {
     const B = BOSSES[k];
     return { key: 'boss-' + k, name: b.name, sub: `Chapter ${b.chapter}`, sheet: b.sheet, fw: b.cell, fh: b.cell, ax: b.anchor[0], ay: b.anchor[1],
-      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, info: B && B.look ? `${brief(about(b.name, B.look))}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
+      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, under: B && B.under, info: B && B.look ? `${brief(about(b.name, B.look))}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
   }));
   add('Summons', Object.entries(ARTS.summons || {}).map(([k, s]) => ({
     key: 'summon-' + k, name: s.title || titled(k), sub: 'Summoned by a Light Art', sheet: FX(s.sheet), fw: s.frame[0], fh: s.frame[1],
@@ -90,11 +90,11 @@ function drawChar(ctx, e, anim, dir, t, x, y) {
   ctx.drawImage(im, charCol(A, anim, t) * e.fw, row * e.fh, e.fw, e.fh, Math.round(x - e.ax), Math.round(y - e.ay), e.fw, e.fh);
 }
 // the part of a frame worth showing: a boss's cell is drawn big for its attacks, but its figure (from `top` to its feet, up to
-// 17 px under its anchor) is often much smaller: show that, with a margin for swings, so it isn't lost in empty space.
+// 17 px under its anchor, or `under`) is often much smaller: show that, with a margin for swings, so it isn't lost in empty space.
 // `least`: its size without that margin, for a small view
 function charView_(e) {
   if (e.top == null) return { x: 0, y: 0, w: e.fw, h: e.fh, least: [e.fw, e.fh] };
-  const tall = e.ay - e.top, y = Math.max(0, e.top - 14), y1 = Math.min(e.fh, e.ay + 17);
+  const tall = e.ay - e.top, y = Math.max(0, e.top - 14), y1 = Math.min(e.fh, e.ay + (e.under ?? 17));
   const half = Math.min(e.fw / 2, Math.max(30, Math.round(tall * 0.9))), x = Math.max(0, Math.round(e.ax - half)), w = Math.min(e.fw - x, Math.round(half * 2));
   return { x, y, w, h: y1 - y, least: [w / 1.2, y1 - e.top] };
 }

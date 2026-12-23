@@ -94,7 +94,8 @@ function cbReset() {
 }
 
 // ---- small helpers
-const alive = () => cb.enemies.filter(e => !e.dead && !e.away);      // (away: under the floor, or in his mirrors)
+const alive = () => cb.enemies.filter(e => !e.dead && !e.away && !e.outside);      // (away: under the floor, or in his mirrors; outside: still seen, but out in the fog)
+const cbAtObj = (o, x, y) => o.near ? o.near(x, y) : o;               // where a thing is met: one as long as an arm, at its nearest
 const body = (e, from = cb.hero) => { const q = nearOn(e, from); return [q.x, q.y - (e.boss ? 24 : 14) - (e.lift ? cbLiftH(e) : 0)]; };
 function cbLiftH(e) { const k = (cb.g - e.lift.g0) / e.lift.ms; return k >= 1 ? 0 : Math.round(e.lift.h * 4 * k * (1 - k)); }
 function cbNearest(from, range, not) {
@@ -223,7 +224,7 @@ const REACT = {
 // one hit on one enemy. h: { what, dmg (in % of a weapon hit), tier, el, m (for `applies`), src [x, y], kb (tiles),
 // crash (a knockback that can Crash), finisher, full, crit, gauge, pierceIdx, quiet (no log), echo }
 function cbHit(e, h) {
-  if (!e || e.dead || e.scripted || e.away) return;     // a scripted end: he cannot be touched now
+  if (!e || e.dead || e.scripted || e.away || e.outside) return;     // a scripted end: he cannot be touched now
   const T0 = cbTiers(), M = cbMoves(), notes = [];
   h = { ...h };
   h.el = h.el || CB_EL[cbStance()];
@@ -234,7 +235,7 @@ function cbHit(e, h) {
     const front = Math.abs(angDiff(angTo(e, src), e.aim)) < 75;
     if (front !== !!e.guardBack) { h.dmg = Math.round(h.dmg * 0.1); notes.push(e.guardBack ? 'NOTHING: face it' : 'BLOCKED: get behind it'); if (e.act?.st === 'guard') glThrowBack(e); }
   }
-  bdHurt(e, h, notes);
+  bdHurt(e, h, notes); lcHurt(e, h);
   if (h.note) notes.push(h.note);
   if (h.crit) { h.dmg *= 2; notes.push('CRIT (counter)'); }
   if (cb.g < e.statueUntil) {                        // Avalanche statues shatter, and break their neighbours
@@ -282,7 +283,7 @@ function cbKill(e, h) {
   e.dead = true; e.diedAt = cb.g; e.swing = null; e.carried = null;
   if (e.shadow) e.act = null;
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
-    glEnd(e); bdEnd(e);
+    glEnd(e); bdEnd(e); lcEnd(e);
     const B = BOSSES[e.boss]; e.act = null;
     cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5);
     if (B.was || B.cleansed.shatters) {              // its fall is drawn: the blow holds, then it goes at its own pace, and lands
@@ -301,7 +302,7 @@ function cbKill(e, h) {
   if (cb.onKill) cb.onKill(e);
   if (e.boss) {                                      // her summons burn off with her; the fight starts again after a while
     for (const o of alive()) if (o.summoned) cbKill(o, h);
-    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss)); cb.glass = null; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
+    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false }); cb.glass = cb.bed = cb.trek = null; cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
     return;
   }
   if (e.summoned) return;
@@ -336,7 +337,7 @@ function cbShotStep(s, dt) {
     if (s.carry) for (const e of s.carry) { e.x = s.x - ux * 6; e.y = s.y + 16 - uy * 6; }
     if (s.travelled >= s.range) { s.done = true; if (s.onEnd) s.onEnd(s, false); break; }
     if (!s.ghost && blocked(s.x, s.y + 16, 0)) { s.done = true; if (s.onEnd) s.onEnd(s, true); else cbImpact('arrow-hit', s.x, s.y); break; }
-    for (const ob of cb.objs) if (ob.struck && !s.hits.has(ob) && Math.hypot(ob.x - s.x, ob.y - 14 - s.y) < 10) { s.hits.add(ob); ob.struck(); }
+    for (const ob of cb.objs) if (ob.struck && !s.hits.has(ob)) { const q = cbAtObj(ob, s.x, s.y + 14); if (Math.hypot(q.x - s.x, q.y - 14 - s.y) < 10) { s.hits.add(ob); ob.struck(); } }
     if (!s.onHit) continue;                          // a shot that only lands where it is aimed flies over bodies
     for (const e of alive()) {
       if (s.hits.has(e) || s.carry && s.carry.includes(e)) continue;
@@ -391,7 +392,7 @@ function cbDo(m, opt = {}) {
         cbHit(e, { ...base, src: [h.x, h.y], gauge: base.gauge && n === 0 }); n++;
       }
     }
-    for (const o of cb.objs) if (o.struck && dist(h, o) <= reach) o.struck();
+    for (const o of cb.objs) if (o.struck && dist(h, cbAtObj(o, h.x, h.y)) <= reach) o.struck();
     glSwung(m);
     if (!n && !opt.quiet) cbLog(`${m.name.padEnd(15)} (nothing in reach)`);
   } else if (m.kind === 'ground') {
@@ -408,7 +409,7 @@ function cbDo(m, opt = {}) {
       if (m.rune_flash) cbVfx(m.rune_flash, x, y);     // Rune Burst: a rune goes off on the floor under it
       let n = 0;
       for (const e of alive()) if (Math.hypot(e.x - x, e.y - y) <= T(m.area_tiles || 1) + 6) { cbHit(e, { ...base, src: [x, y], gauge: base.gauge && n === 0 }); n++; }
-      for (const o of cb.objs) if (o.struck && Math.hypot(o.x - x, o.y - y) <= T(m.area_tiles || 1) + 6) o.struck();
+      for (const o of cb.objs) if (o.struck && apart(cbAtObj(o, x, y), { x, y }) <= T(m.area_tiles || 1) + 6) o.struck();
       if (!n) cbLog(`${m.name.padEnd(15)} (nothing there)`);
     };
     if (m.leap_tiles) cbAt(cb.g + 160, go); else go();
@@ -440,7 +441,7 @@ function cbDash(m, base) {
         if (m.carry && !e.big && !e.dead) { e.carried = { ux, uy, n: carried.length }; carried.push(e); }
       }
     }
-    for (const o of cb.objs) if (o.struck && Math.hypot(o.x - h.x, o.y - h.y) < 14) o.struck();
+    for (const o of cb.objs) if (o.struck && apart(cbAtObj(o, h.x, h.y), h) < 14) o.struck();
     for (const e of carried) {                       // what he carries Crashes into walls and other enemies
       if (e.dead || !e.carried) continue;
       const nx = h.x + ux * (14 + 6 * e.carried.n), ny = h.y + uy * (14 + 6 * e.carried.n);

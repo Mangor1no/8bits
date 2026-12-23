@@ -117,14 +117,15 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
 
 - **Drawn by hand, rigged in Pixelorama** ([handdrawn/](handdrawn), [src/handdrawn/](src/handdrawn); the
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
-  empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, and Shadowed Pip and
-  the boy he was. The knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
+  the boy he was, and the Lost Caravan and its crew. The knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
-  `page/js/pip-shadows.js`.
+  `page/js/pip-shadows.js`. The caravan's long arms, its cargo, a lost wheel, its barrel carts, the lights it takes and MINE!:
+  `python3 -m handdrawn.caravan.things` writes `sprites/enemies/caravan-{hand,sleeve,cargo,wheel,cart,light,mine}.png`.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
-  boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): the Lost Caravan, the Bog Wyrm
+  boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): the Bog Wyrm
   (blue salamander toes), the Avalanche Troll (its knitted nightcap; the throw), the Sandshade Scorpion, the Cinder
   Golem at its anvil among half-made swords, the Magma Drake coiled round the Beacon (tiny red wings), the Echo of the
   Last Night (the six symbols), the Thornwall Sentinel, the Codex Guardian (Book-style, grey-violet and ink) and the

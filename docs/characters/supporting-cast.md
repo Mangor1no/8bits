@@ -239,6 +239,7 @@ Humans and merfolk in matching **patched blue company jackets** (`#4B6A94`). Mer
 | **Teacher Maris** | Grey braid with pearls, pale blue-green skin, sea-glass spectacles, ear fins, kelp shawl with the folded white flag. Rides a green-banded water barrel. |
 | **Queen Nerissa** | Tall coral crown, dark kelp hair, deep-teal scales, pearl-trimmed gown. Rides a scallop-shell carriage with a pearl lip and gilded wheels. |
 | **Caravan Merfolk** | Red bandana, blue company jacket, rope. Rides a blue company barrel with the caravan's wave sign. |
+| **Caravan Crew** | The three of them as the shadow leaves them (`npc/saltmere/caravan-crew.png`, from the front alone; `art/handdrawn/caravan-crew.pxo`): the driver on the seat of the wagon by day, a fair-haired woman on a crate, a merman in his barrel cart. |
 
 ---
 
