@@ -22,7 +22,7 @@ def draw(name, pose):
     behind = [k for k in order if facing or lines[k][2] < 0]
     ahead = [k for k in order if k not in behind]
     back, front = veil(cv, v, pose, False, bare), veil(cv, v, pose, True, bare)
-    core = [gown(cv), trunk(cv, v, pose)]
+    core = [gown(cv, v, pose), trunk(cv, v, pose)]
     top = [*front, sparks(cv, v, pose, {k: q for k, q in strands.items() if q[2] > 0}), *head(cv, name, v, pose)]
     if not facing:
         top = top[-1:] + top[:-1]                       # (from behind the veil hangs over the hood)

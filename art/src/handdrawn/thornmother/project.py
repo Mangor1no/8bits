@@ -24,21 +24,6 @@ NAMES = {'cane': 'thorns', 'strand': 'veil'}
 ASIDE = 5, 6                                        # the canvas's top left: where the handles of undrawn parts line up
 
 
-def grouped(view, pose):
-    """Her parts in this drawing, those of one layer laid together: {layer: its image}, back to front."""
-    order, res, at = FRONT if view in ('down', 'down-side', 'side') else BACK, {}, 0
-    for name, ink_, mask in layers(DRAW[view], pose):
-        name = NAMES.get(name, name)
-        at = next((i for i in range(at, len(order)) if part_of(order[i]) == name), None)
-        assert at is not None, f'{view}: {name} lies where no layer is for it'
-        im = colour(ink_, mask, PAL)
-        if order[at] in res:
-            res[order[at]].alpha_composite(im)
-        else:
-            res[order[at]] = im
-    return res
-
-
 def part_of(layer):
     """The part a layer holds."""
     for word in (' over', ' behind', ' held'):
@@ -46,46 +31,82 @@ def part_of(layer):
     return {'far arm': 'left arm', 'near arm': 'right arm', 'glints': 'sparks'}.get(layer, layer)
 
 
-def bone(view, layer, pose):
-    """Where a layer's bone is in a pose, and the way it points: ((x, y), radians), on the canvas."""
-    v, part = VIEWS[view], part_of(layer)
-    if part.endswith(' arm'):
-        side = 1 if part == 'right arm' else -1
-        a, b = pose.body(0, side * SHOULDER[0], SHOULDER[1]), pose.hand(side)
-    elif part in ('whip', 'smear', 'tears'):
-        a = pose.hand(1) if part != 'tears' else pose.body(0, 0, NECK)
-        b = pose.whip[-1] if part == 'whip' and pose.whip else (a[0], a[1], a[2] + 8)
-    elif part == 'light':
-        a = pose.light()
-        b = a[0], a[1], a[2] + 6
-    else:
-        a, b = {'gown': ((0, 0, 0), (0, 0, 36)), 'trunk': (pose.body(0, 0, 40), pose.body(0, 0, NECK)),
+class Figure:
+    """Her as she is drawn in one view: what a project is made from. order: its layers, back to front; loose: the parts that may
+    lie apart from the rest."""
+    size, pal, actions, loose = (W, H), PAL, {a: (n, beats) for a, (_, n, beats, _, _) in ACTIONS.items()}, ('tears',)
+
+    def __init__(self, view):
+        self.name, self.view, self.order = view, VIEWS[view], FRONT if view in ('down', 'down-side', 'side') else BACK
+
+    def poses(self, action):
+        return poses(action)
+
+    def drawn(self, pose):
+        return [(NAMES.get(name, name), ink_, mask) for name, ink_, mask in layers(DRAW[self.name], pose)]
+
+    def flat(self, pose):
+        return ink(DRAW[self.name], pose)
+
+    def canvas(self):
+        return canvas()
+
+    def ends(self, part, pose):
+        """Where a part's bone begins and where it points, in her own frame."""
+        if part.endswith(' arm'):
+            side = 1 if part == 'right arm' else -1
+            return pose.body(0, side * SHOULDER[0], SHOULDER[1]), pose.hand(side)
+        if part in ('whip', 'smear', 'tears'):
+            a = pose.hand(1) if part != 'tears' else pose.body(0, 0, NECK)
+            return a, pose.whip[-1] if part == 'whip' and pose.whip else (a[0], a[1], a[2] + 8)
+        if part == 'light':
+            a = pose.light()
+            return a, (a[0], a[1], a[2] + 6)
+        return {'gown': ((0, 0, 0), (0, 0, 36)), 'trunk': (pose.body(0, 0, 40), pose.body(0, 0, NECK)),
                 'face': (pose.head(), pose.body(10, 0, HEAD)), 'hood': (pose.body(0, 0, NECK), pose.body(0, 0, HEAD + 14))}.get(
             part, (pose.body(0, 0, HEAD + 8), pose.body(-8 if part == 'veil' else 0, 0, HEAD + (0 if part == 'veil' else 24))))
-    a, b = v.at(*a), v.at(*b)
+
+
+def grouped(fig, pose):
+    """The parts of this drawing, those of one layer laid together: {layer: its image}, back to front."""
+    res, at = {}, 0
+    for name, ink_, mask in fig.drawn(pose):
+        at = next((i for i in range(at, len(fig.order)) if part_of(fig.order[i]) == name), None)
+        assert at is not None, f'{fig.name}: {name} lies where no layer is for it'
+        im = colour(ink_, mask, fig.pal)
+        if fig.order[at] in res:
+            res[fig.order[at]].alpha_composite(im)
+        else:
+            res[fig.order[at]] = im
+    return res
+
+
+def bone(fig, layer, pose):
+    """Where a layer's bone is in a pose, and the way it points: ((x, y), radians), on the canvas."""
+    a, b = (fig.view.at(*q) for q in fig.ends(part_of(layer), pose))
     if math.dist(a, b) < 1:
         b = a[0], a[1] + 1
-    x, y = canvas().xy(*a)
-    return (min(max(round(x), 0), W - 1), min(max(round(y), 0), H - 1)), bone_angle(b[0] - a[0], a[1] - b[1])
+    x, y = fig.canvas().xy(*a)
+    return (min(max(round(x), 0), fig.size[0] - 1), min(max(round(y), 0), fig.size[1] - 1)), bone_angle(b[0] - a[0], a[1] - b[1])
 
 
-def rig(view):
-    rest, order = Pose(), FRONT if view in ('down', 'down-side', 'side') else BACK
-    bones = [Bone('gown', None, *bone(view, 'gown', rest), 24)]
-    bones += [Bone(layer, 'gown', *bone(view, layer, rest), 12) for layer in order if layer != 'gown']
-    return Rig((W, H), bones, order)
+def rig(fig):
+    rest = Pose()
+    bones = [Bone('gown', None, *bone(fig, 'gown', rest), 24)]
+    bones += [Bone(layer, 'gown', *bone(fig, layer, rest), 12) for layer in fig.order if layer != 'gown']
+    return Rig(fig.size, bones, fig.order)
 
 
-def frame(r, view, pose):
+def frame(r, fig, pose):
     """One drawing, taken apart for the rig: {layer: (its image, where that lies at rest, its bone's move, its angle)}."""
-    drawn, parts, idle = grouped(view, pose), {}, 0
+    drawn, parts, idle, (w, h) = grouped(fig, pose), {}, 0, fig.size
     for layer in r.order:
-        (x, y), angle = bone(view, layer, pose)
+        (x, y), angle = bone(fig, layer, pose)
         dx, dy = x - r.bones[layer].pivot[0], y - r.bones[layer].pivot[1]
         im = drawn.get(layer)
         box = im.getbbox() if im else None
         if box:                                     # at rest it must still lie inside the canvas
-            dx, dy = min(max(dx, box[2] - W), box[0]), min(max(dy, box[3] - H), box[1])
+            dx, dy = min(max(dx, box[2] - w), box[0]), min(max(dy, box[3] - h), box[1])
             parts[layer] = im.crop(box), (box[0] - dx, box[1] - dy), (dx, dy), angle
         else:                                       # not drawn here: its handle waits aside, off the handles that are
             x, y = r.bones[layer].pivot
@@ -94,26 +115,27 @@ def frame(r, view, pose):
     return parts
 
 
-def build(view, path):
-    """Writes the view's project. -> its posed frames"""
-    r, frames, tags, durations, flat = rig(view), [], [], [], []
-    for action, (_, n, beats, _, _) in ACTIONS.items():
-        tags.append((f'{action} {view}', len(frames), len(frames) + n - 1))
-        frames += [frame(r, view, p) for p in poses(action)]
-        flat += [ink(DRAW[view], p) for p in poses(action)]
-        for i, (p, im) in enumerate(zip(poses(action), flat[-n:])):
-            for fault in faults(im):
-                if not (p.drops and 'loose' in fault):      # (her tears are)
-                    print(f'  {action} {view} {i}: {fault}')
+def build(fig, path):
+    """Writes the figure's project. -> its posed frames"""
+    r, frames, tags, durations, flat = rig(fig), [], [], [], []
+    for action, (n, beats) in fig.actions.items():
+        tags.append((f'{action} {fig.name}', len(frames), len(frames) + n - 1))
+        for i, pose in enumerate(fig.poses(action)):
+            frames.append(frame(r, fig, pose))
+            flat.append(fig.flat(pose))
+            loose = any(name in fig.loose and mask.getbbox() for name, _, mask in fig.drawn(pose))
+            for fault in faults(flat[-1]):
+                if not (loose and 'loose' in fault):
+                    print(f'  {action} {fig.name} {i}: {fault}')
         durations += [float(beats)] * n
     posed = r.write(path, frames, tags, durations, float(FPS))
     for i, (a, b) in enumerate(zip(posed, flat)):
-        assert a.tobytes() == b.tobytes(), f'{view}: frame {i} comes out of the rig changed'
+        assert a.tobytes() == b.tobytes(), f'{fig.name}: frame {i} comes out of the rig changed'
     return posed
 
 
 def job(view):
-    return path_of(view), len(build(view, path_of(view)))
+    return path_of(view), len(build(Figure(view), path_of(view)))
 
 
 def path_of(view):

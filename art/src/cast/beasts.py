@@ -1,6 +1,6 @@
 """The non-human characters of Wickhaven and its woods: Flick, Biscuit, Truffle, Sal and
 Old Mother Oak. Same frames as everyone else (64 x 56, ground anchor (32, 46)) except the Oak,
-who is a tree (96 x 80, anchor (48, 74)).
+who is a tree (96 x 100, anchor (48, 85)).
 
     Flick    floating teardrop flame: idle (bob, flicker, embers), walk (drifts, tip trailing,
              sparks behind), talk (arms waving, mouth going). 4 directions.
@@ -11,17 +11,22 @@ who is a tree (96 x 80, anchor (48, 74)).
     Sal      merfolk trader in her wheeled water barrel under a striped awning: idle (the water
              sloshes), walk (the barrel rolls, wheels turning), talk. 4 directions. Her upper
              body is drawn like the townsfolk (npc.py) and set into the barrel.
-    Oak      Old Mother Oak, the face in the silver bark: idle (leaves sway, silver leaves
-             chime, a blink), talk. Faces the player: one direction.
+    Oak      Old Mother Oak, the woman the Thornmother was (handdrawn/thornmother/oak.py): idle (she
+             rocks the seed of light, her leaves and braids sway, a blink), talk. Faces the player:
+             one direction.
 
 Every frame is a {(x, y): (r, g, b, a)} map, like figure.render. Left is right mirrored.
 """
 import math
+import os
 
 from hero import figure
 from cast import npc
 from hero.figure import W, H, OUT, SHADOW, Canvas, _grid
 from cast.companions import _sym
+from lib.rig import posed_frames
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..'))     # art/
 
 AX, AY = 32, 46
 
@@ -46,10 +51,11 @@ def _hash(x, y, s=0):
 
 class Beast:
     """name, draw(view, action, i) -> (px, glow, shadow), actions [(name, frames)],
-    dirs: the directions it has; size (w, h) and anchor."""
+    dirs: the directions it has; size (w, h) and anchor; ms: {action: how long it holds a frame}, if not
+    like everyone's."""
 
-    def __init__(self, name, draw, actions, dirs=tuple(figure.DIRS), size=(W, H), anchor=(AX, AY)):
-        self.name, self.draw, self.actions = name, draw, actions
+    def __init__(self, name, draw, actions, dirs=tuple(figure.DIRS), size=(W, H), anchor=(AX, AY), ms={}):
+        self.name, self.draw, self.actions, self.ms = name, draw, actions, ms
         self.dirs, self.size, self.anchor = list(dirs), size, anchor
 
 
@@ -957,216 +963,19 @@ def _sal_extra(view, action, i, top):
 
 
 # ---------------------------------------------------------------------------
-# Old Mother Oak
+# Old Mother Oak, drawn by hand (handdrawn/thornmother/oak.py): read from her Pixelorama project
 # ---------------------------------------------------------------------------
-OW, OH, OAX, OAY = 96, 80, 48, 74
-BARK = ['#C8986A', '#A6774E', '#86593A', '#663F2A', '#45281E']
-LEAF = ['#B8D86A', '#6EB04E', '#3E8A48', '#246646', '#163E3A']
-MOSS = {'M': '#2E6A3A', 'm': '#5E9E44'}
-LICHEN = ['#D4E4B0', '#A8C488', '#7A9A64']
-SILV = ['#FFD878', '#E8A040', '#B8742A', '#FFF3C4', '#FFE08A']   # amber glints: lit, unlit, underside, sparkle
-GLEAM = ['#E8A040', '#FFD878']
-BROW_TIP = '#8CC458'
-MOUTH = ['#3A2420', '#22140F', '#7A3A30']
-AMBER = '#FFB840'
-CROWN = [(48, 17, 13), (33, 20, 11), (63, 20, 11), (22, 29, 9), (74, 29, 9), (39, 9, 9), (57, 9, 9),
-         (48, 6, 7), (30, 32, 8), (66, 32, 8), (48, 28, 10), (14, 34, 6), (82, 34, 6), (25, 14, 7),
-         (71, 14, 7)]
-SILVER = [(27, 14), (40, 5), (60, 9), (71, 19), (16, 31), (82, 30), (52, 21), (35, 26), (63, 29),
-          (45, 12), (23, 36), (74, 36), (55, 2), (31, 19), (66, 13), (42, 33), (86, 35), (11, 35)]
-ROOTS = [(-1, 18, 3), (1, 18, 3), (-1, 11, 4), (1, 12, 4), (-1, 5, 5), (1, 6, 5)]
-
-
-def _trunk_half(y):
-    """Half width of the trunk at row y: narrow under the crown, broad at the foot."""
-    t = max(0, y - 30) / (OAY - 30)
-    return 8 + 5 * t ** 1.6
+OW, OH, OAX, OAY = 96, 100, 48, 85
+_drawn = {}
 
 
 def _oak(view, action, i):
-    c = Canvas()
-    talk = action == 'talk'
-    n = 8 if action == 'idle' else 6
-    ph = 2 * math.pi * i / n
-    # the leaves are drawn "on twos" (idle) or threes (talk): 4 or 2 poses, each held, so the
-    # crown stirs gently instead of churning
-    poses = 4 if action == 'idle' else 2
-    leaf_ph = 2 * math.pi * (i * poses // n) / poses
-    sway = round(math.sin(ph))
-
-    def drift(k):
-        """Each clump of leaves sways on its own small loop, out of step with its neighbours,
-        so the crown moves like foliage, not like one block. Outer clumps move most; the ones
-        over the trunk hardly at all."""
-        cx, cy, r = CROWN[k]
-        if math.hypot(cx - OAX, cy - 30) < 22:
-            return 0, 0                                    # the heart of the crown stays put
-        t = leaf_ph + k * 2.39                             # golden-angle phases: no pattern
-        if math.sin(t) <= 0.3:
-            return 0, 0
-        return (1 if cx >= OAX else -1), 0                 # a 1 px lean outward, then back
-
-    moves = [drift(k) for k in range(len(CROWN))]
-
-    def owner(x, y):
-        """The front clump at (x, y), for things that ride on the leaves."""
-        best = None
-        for k, (cx, cy, r) in enumerate(CROWN):
-            if math.hypot(x - cx, (y - cy) * 1.1) <= r and (best is None or cy < CROWN[best][1]):
-                best = k
-        return moves[best] if best is not None else (0, 0)
-    # roots: tapering fingers gripping the ground
-    roots = {}
-    for side, reach, drop in ROOTS:
-        x0 = OAX + side * 9
-        for k in range(reach + 1):
-            t = k / reach
-            x = round(x0 + side * k)
-            y = round(OAY - 5 + drop * t * t * 0.6 + (2 * t if reach > 12 else 0))
-            w = max(1, round(3 * (1 - t)))
-            for d in range(w + 1):
-                roots[(x, min(OAY, y + d))] = BARK[2 if d == 0 else 3]
-    c.part(roots)
-    # the bole: silver bark with wavy dark furrows, lit from the left
-    trunk = {}
-    for y in range(26, OAY + 1):
-        hw = _trunk_half(y)
-        for x in range(round(OAX - hw), round(OAX + hw) + 1):
-            t = (x - (OAX - hw)) / (2 * hw)
-            k = 0 if t < 0.12 else 1 if t < 0.35 else 2 if t < 0.75 else 3
-            wave = x + round(1.2 * math.sin(y / 3.0 + x))
-            if wave % 5 == 0 and _hash(x, y // 2, 1) < 0.8:
-                k = min(4, k + 2)                             # furrows
-            elif _hash(x, y, 2) < 0.08:
-                k = max(0, k - 1)
-            trunk[(x, y)] = BARK[k]
-    # limbs reaching up into the crown
-    for (x0, y0, x1, y1, w) in ((OAX - 3, 32, OAX - 20, 18, 2), (OAX + 3, 32, OAX + 21, 17, 2),
-                                (OAX - 1, 30, OAX - 6, 12, 2), (OAX + 2, 30, OAX + 9, 10, 1),
-                                (OAX - 12, 25, OAX - 28, 27, 1), (OAX + 13, 24, OAX + 30, 27, 1)):
-        for (x, y) in figure._line((x0, y0), (x1, y1)):
-            for dx in range(-w, w + 1):
-                trunk[(x + dx, y)] = BARK[1 if dx < 0 else 2 if dx == 0 else 3]
-    c.part(trunk)
-    # the crown: leafy clumps lit from the top-left, each swaying on its own
-    crown = {}
-    order = sorted(range(len(CROWN)), key=lambda k: -CROWN[k][1])  # low clumps first, the top ones over them
-    for kk in order:
-        cx, cy, r = CROWN[kk]
-        mx, my = moves[kk]
-        for y in range(cy - r - 1, cy + r + 2):
-            for x in range(cx - r - 1, cx + r + 2):
-                d = math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.1)
-                if d > r + 1.6 * (_hash(x // 2, y // 2, 3) - 0.5):
-                    continue
-                lum = ((x - cx) * 0.6 + (y - cy) * 0.8) / r + 0.55 * (_hash(x // 2, y // 2, 4) - 0.5)
-                k = 0 if lum < -0.6 else 1 if lum < -0.15 else 2 if lum < 0.3 else 3 if lum < 0.7 else 4
-                crown[(x + mx, y + my)] = LEAF[k]
-    c.part(crown)
-    # silver leaves that chime: they catch the light in turn
-    for k, (x, y) in enumerate(SILVER):
-        ox, oy = owner(x, y)
-        lit = (k + i) % 4 == 0 or (talk and (k + i) % 2 == 0)
-        x, y = x + ox, y + oy
-        c.raw({(x, y): SILV[0] if lit else SILV[1], (x + 1, y): SILV[1] if lit else SILV[2],
-               (x, y + 1): SILV[2]})
-        if lit and (k + i) % 6 == 0:
-            c.raw({(x, y - 2): SILV[3], (x - 2, y): SILV[3], (x + 2, y): SILV[3], (x, y - 1): SILV[4]})
-    # the face in the bark
-    face = {}
-    fy = 46
-    lift = 1 if talk and i in (1, 2, 4) else 0
-    blink = (action == 'idle' and i == 5) or (talk and i == 3)
-    for side in (-1, 1):
-        ex = OAX + side * 5 - (1 if side > 0 else 0)
-        # deep-set eyes: a hollow with a heavy lid, crinkled at the corners
-        for dx in range(-2, 3):
-            face[(ex + dx, fy + 1)] = BARK[4]
-            face[(ex + dx, fy + 2)] = BARK[3] if abs(dx) < 2 else BARK[4]
-        if blink:
-            for dx in range(-2, 3):
-                face[(ex + dx, fy + 2)] = BARK[4]
-        else:
-            face[(ex, fy + 2)] = '#2B2230'
-            face[(ex - side, fy + 2)] = '#2B2230'
-            face[(ex - side, fy + 1)] = GLEAM[1] if talk else GLEAM[0]   # a gleam in her eye
-        face[(ex + 3 * side, fy)] = BARK[3]
-        face[(ex + 3 * side, fy + 3)] = BARK[3]
-        face[(ex + 2 * side, fy + 4)] = BARK[3]
-        # moss eyebrows: bushy, drooping at the outer ends, lifting when she speaks
-        for dx in range(-3, 5):
-            yb = fy - 1 - lift + (1 if dx * side >= 3 else 0)
-            if dx * side == 4:
-                yb += 1
-            face[(ex + dx, yb)] = MOSS['M']
-            if -3 <= dx * side <= 2:
-                face[(ex + dx, yb - 1)] = MOSS['m']
-            if dx * side in (-2, 0, 1):
-                face[(ex + dx, yb - 2)] = BROW_TIP
-    # a long knobbly nose
-    for y in range(fy, fy + 9):
-        face[(OAX - 2, y)] = BARK[1]
-        face[(OAX - 1, y)] = BARK[0]
-        face[(OAX, y)] = BARK[1] if y < fy + 7 else BARK[2]
-        face[(OAX + 1, y)] = BARK[3]
-    face.update({(OAX - 3, fy + 8): BARK[3], (OAX + 2, fy + 8): BARK[4], (OAX - 1, fy + 9): BARK[3],
-                 (OAX, fy + 9): BARK[4]})
-    # cheeks and the smile lines
-    for side in (-1, 1):
-        face[(OAX + side * 6 - (side > 0), fy + 7)] = BARK[3]
-        face[(OAX + side * 6 - (side > 0), fy + 8)] = BARK[3]
-        face[(OAX + side * 5 - (side > 0), fy + 9)] = BARK[3]
-    my = fy + 11
-    if talk and i in (1, 3, 4):
-        for dx in range(-3, 3):
-            face[(OAX + dx, my)] = MOUTH[0]
-            if -3 < dx < 2:
-                face[(OAX + dx, my + 1)] = MOUTH[1]
-        face[(OAX - 1, my + 1)] = MOUTH[2]
-    else:
-        for dx in range(-3, 3):
-            face[(OAX + dx, my - (1 if dx in (-3, 2) else 0))] = BARK[4]
-    c.raw(face)
-    # lichen beard: hanging strands, swaying
-    beard = {}
-    lens = [2, 4, 6, 8, 9, 10, 9, 10, 8, 6, 4, 2]
-    for k, ln in enumerate(lens):
-        x = OAX - 6 + k
-        for d in range(ln):
-            bx = x + (sway if d > 5 and k % 2 else 0)
-            beard[(bx, my + 2 + d)] = LICHEN[0 if d < 2 else 1 if (k + d) % 3 else 2]
-        if k % 2:
-            beard.pop((x, my + 2 + ln - 1), None)
-    # strands: every third column stops short, so the bark shows between them
-    beard = {q: v for q, v in beard.items() if not (q[1] > my + 3 and (q[0] - OAX) % 3 == 1)}
-    c.raw(beard)
-    # a leaf drifting down
-    if action == 'idle':
-        # it flutters side to side as it falls, flat then edge-on
-        lx, ly = 72 + round(2.5 * math.sin(ph * 2)), 40 + i * 4
-        leaf = {(lx, ly): LEAF[1], (lx + 1, ly): LEAF[2]} if i % 2 == 0 else \
-            {(lx, ly): LEAF[1], (lx, ly + 1): LEAF[3]}
-        c.part(leaf)
-    # amber sparkles drifting up around her, each with a soft glow
-    glow = {}
-    for k, (mx, my0, rise) in enumerate(((14, 58, 10), (24, 68, 12), (78, 62, 11), (86, 48, 9), (8, 44, 8),
-                                         (70, 72, 12), (28, 50, 9), (90, 70, 10))):
-        t = ((i + k * 3) % n) / n
-        x = round(mx + 1.5 * math.sin(2 * math.pi * (t + k / 8)))
-        y = round(my0 - rise * t)
-        if (x, y) in c.px:
-            continue
-        bright = (i + k) % 3 == 0 or talk
-        c.raw({(x, y): '#FFF3C4' if bright else AMBER})
-        if bright:
-            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                c.px.setdefault(q, '#E8A040')
-        for dx in range(-2, 3):
-            for dy in range(-2, 3):
-                q = (x + dx, y + dy)
-                if q not in c.px and abs(dx) + abs(dy) <= 3:
-                    glow[q] = (AMBER, 80 if abs(dx) + abs(dy) <= 1 else 35)
-    return c.px, glow, (OAX, OAY, 30, 3.5)
+    if not _drawn:
+        pics, tags = posed_frames(os.path.join(ROOT, 'handdrawn', 'old-mother-oak.pxo'))
+        _drawn.update({name.split()[0]: pics[a:b + 1] for name, a, b in tags})
+    im = _drawn[action][i][0]
+    px = im.load()
+    return {(x, y): px[x, y] for y in range(im.height) for x in range(im.width) if px[x, y][3]}, {}, (OAX, OAY, 30, 3.5)
 
 
 def frames(b, action, direction):
@@ -1181,5 +990,5 @@ TRUFFLE = Beast('Truffle', _truffle, [('idle', 8), ('walk', 8), ('talk', 6)])
 SAL_B = Beast('Sal', None, [('idle', 10), ('walk', 8), ('talk', 6)])
 SAL_B.rider = Rider(_sal_cached, _sal_layers, SAL_LIFT, SAL_CUT, extra=_sal_extra)
 OAK = Beast('Old Mother Oak', _oak, [('idle', 8), ('talk', 6)], dirs=('down',), size=(OW, OH),
-            anchor=(OAX, OAY))
+            anchor=(OAX, OAY), ms={'idle': 167, 'talk': 167})
 BEASTS = [FLICK_B, BISCUIT, TRUFFLE, SAL_B, OAK]

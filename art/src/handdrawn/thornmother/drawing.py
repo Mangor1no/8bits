@@ -59,52 +59,61 @@ def outline(text, sym=False, move=None, flip=False):
 # ---- the gown: roots spread over the ground, drawn as its right half
 GOWN = '''0,43 6,42.6 8.4,38 9,33 11,26 15,18.6 21,12.4 28,9 36,8.4! 30,5.4 34,2.6 44,1.4! 36,-1.4 27,-1.6 29,-5 37,-10! 27,-8.6 20,-6.4
  18.6,-10 21,-16! 13.4,-12.4 9,-9 5,-11.4 3,-16.6 0,-18'''
-FOLDS = [('c', '0,42 5,41.6 5.6,34 6.6,26 9,17.6 13,10 18,5 27,2.6 35,1.6! 25,.6 16.6,.8 10,4.4 6,11 3.4,19 2.6,30 0,34'),
-         ('c', '5,8 9,1 14,-4 21,-7.4 30,-8.6! 21,-5.4 15,-1 10,5 7,11'),
-         ('c', '0,14 2.6,6 4.4,-2 4,-9 2,-15.6! 0,-12'),
-         ('d', '0,37 2.2,36.4 2.8,30 2.4,23 1.2,15 0,12'), ('d', '6.6,24 9.4,16 14,9.4 20,5.6 28,3.4! 19,3.4 12.6,6.4 8.6,12 5.8,20'),
-         ('d', '9.4,1.6 14,-2.6 20.6,-5.6! 14,-4.6 9.6,-.6'), ('e', '8.4,17 12,11 16,7.6! 11.4,9.6 8,14.6'),
-         ('a', '8.6,33 11,25 15.4,17.4 22,11.6 30,8.8! 23,8.6 16,11.4 11,17.4 8.4,25 7.4,33'),
-         ('a', '3.6,20 6,10 10,3.4 14.6,-1! 9,.6 5,6.4 3,13'), ('a', '10,-9.6 16,-7 20,-6.4! 15,-10 13.6,-12.4! 10,-11'),
-         ('a', '4.6,-3 6.6,-8 8.6,-9.6! 5.4,-11.6 4.2,-9')]
+# the trunk of her, from the waist to the neck: half as wide as it is seen from the front, and from the side
+TRUNK = [(34, 8.6, 7.6), (38, 7.7, 7.1), (45, 8, 7.4), (52, 10, 8.6), (58, 11.6, 8.4), (62.6, 10.4, 6.4), (66, 5, 4.6), (71, 4, 4.4)]
+# her bark: strands that run from her breast through her waist to the tips of her roots, so that trunk and gown are one, lit from
+# the left. Each: its tone; where it lies on her trunk and how wide it is, in shares of half her width (None: it starts below);
+# then its way down the gown: (x, z, how wide)
+BARK = [
+    # the three great ones: on her lit side, before her, and in her shade
+    ('c', (-.66, .74), '-9.4,26,9 -14,17,11 -20,9,14 -27,3,13 -34,-1,9'), ('c', (0, .5), '0,26,5 0,14,8 0,2,13 0,-8,12 0,-16,5'),
+    # the shade where they part, down to the gaps between the roots
+    ('b', (-.31, .17), '-3.6,28,1.7 -5.4,18,2 -9,8,2.6 -14,0,3.4 -20,-6.6,3.6'), ('a', (.31, .19), '3.6,28,1.8 5.4,18,2.2 9,8,3 14,0,4 20,-6.6,4'),
+    ('a', None, '-9.6,25,1 -13.6,17,2 -20,10,2.6 -30,5.2,2.8'), ('a', None, '-7.4,21,1 -11.6,11.6,2 -18,3.6,2.8 -27,-1.8,3.4'),
+    ('a', None, '9.6,25,1.4 13.6,17,2.4 20,10,3 30,5.2,3'), ('a', None, '7.4,21,1.2 11.6,11.6,2.2 18,3.6,3 27,-1.8,3.4'),
+    ('b', None, '-2,14,1 -4,4,2 -6.6,-4,2.6 -9,-9.4,3'), ('a', None, '2.4,14,1.2 4.4,4,2.2 6.8,-4,2.8 9,-9.4,3'),
+    ('a', (.9, .3), '9,26,1.6 13.6,20.6,1.6 20,14.4,1.4'),
+    # the light along each, on its upper left
+    ('d', (-.72, .4), '-8,29,3 -10.6,23,2.8 -15.6,15.6,2.6 -22,11.2,2 -33,8.6,1'), ('d', (-.13, .24), '-1.2,26,2 -1.2,14,2.4 -1.6,2,2.6 -1.6,-8,2.4 -.8,-15,1.4'),
+    ('d', None, '-9.6,19,1.4 -14.4,11,2.4 -21,5.6,2.6 -31,2.8,2 -40,1.6,1'), ('d', None, '-9.4,8,1.2 -14.6,1.4,2 -22,-3.6,2.2 -34,-9,1'),
+    ('d', None, '-5.4,2,1.2 -9.4,-4,2 -14.6,-9.6,2 -19.6,-14.6,1'),
+    ('c', (.47, .2), '5.4,27,1.8 8,17,2.2 12.4,9,2.4 18.6,4.8,2.2 28,2.4,2 40,1.6,1'), ('c', None, '9,24,1.2 13,18.6,1.8 19,12.8,2 26,9.8,1.6 33,8.6,1'),
+    ('c', None, '9.6,5.4,1.2 14.6,.6,2 22,-3.8,2.2 34,-9,1'), ('c', None, '4.6,1,1.2 8,-4.4,2 13,-9.4,2 18.6,-14.4,1'),
+    ('e', None, '-12,20.6,1 -15.4,16.6,1.7 -20,12.8,1'), ('e', None, '-15,10.6,1 -19.6,7,1.6 -25,5,1')]
 
 
-def gown(cv):
+def bark(p, v, pose):
+    """The strands, on a part of her: the ones that cross from the trunk to the gown are the same line on both."""
+    trunk_ = [(v.at(*pose.body(0, 0, z)), math.hypot(front * v.s, side * v.c)) for z, front, side in TRUNK[::-1]]
+    mid = [q for q, _ in trunk_]
+    for ch, on, way in BARK:
+        pts, w = [], []
+        for i, (x, z) in enumerate(mid if on else ()):
+            a, b = mid[max(0, i - 1)], mid[min(len(mid) - 1, i + 1)]
+            d, half = math.dist(a, b) or 1, trunk_[i][1]
+            pts.append((x + (a[1] - b[1]) / d * on[0] * half, z - (a[0] - b[0]) / d * on[0] * half))
+            w.append(on[1] * half)
+        for q in way.split():
+            x, z, wide = map(float, q.split(','))
+            pts.append((x, z))
+            w.append(wide)
+        p.tone(ribbon(pts, w), ch)
+
+
+def gown(cv, v, pose):
     p = Part(cv, 'gown')
     p.fill(outline(GOWN, True), 'b')
-    for ch, t in FOLDS:
-        p.tone(outline(t, True) if t.startswith('0,') else outline(t), ch)
-        if not t.startswith('0,'):
-            p.tone(outline(t, flip=True), ch)
+    bark(p, v, pose)
     return p.tidy()
-
-
-# ---- the trunk of her, from the waist to the neck: half as wide as it is seen from the front, and from the side
-TRUNK = [(34, 8.6, 7.6), (39, 7.6, 7), (45, 8, 7.4), (52, 10, 8.6), (58, 11.6, 8.4), (62.6, 10.4, 6.4), (66, 5, 4.6), (71, 4, 4.4)]
 
 
 def trunk(cv, v, pose):
     p = Part(cv, 'trunk', soft=cv.mask([(-12, 30), (12, 30), (12, 41), (-12, 41)]))
-    mid = [v.at(*pose.body(0, 0, z)) for z, _, _ in TRUNK]
-    w = [2 * math.hypot(front * v.s, side * v.c) for _, front, side in TRUNK]
-    p.fill(ribbon(mid, w), 'b')
-    for ch, off, k, n in (('c', -.32, .4, 8), ('d', -.3, .2, 6), ('a', .32, .34, 8)):
-        p.tone(tilted(mid[:n], w, off, k), ch)
+    p.fill(ribbon([v.at(*pose.body(0, 0, z)) for z, _, _ in TRUNK], [2 * math.hypot(front * v.s, side * v.c) for _, front, side in TRUNK]), 'b')
+    bark(p, v, pose)
     if v.near(1, 0) > -.5:
         shine(p, v, pose)
     return p.tidy()
-
-
-def tilted(mid, w, off, k):
-    """A stripe along a line of points, off to one side of it by a share of its width, k of it wide. Its light comes from the top
-    left: along what lies flat, from above."""
-    side = -1 if mid[-1][0] < mid[0][0] - 12 else 1
-    pts = []
-    for i, (x, z) in enumerate(mid):
-        a, b = mid[max(0, i - 1)], mid[min(len(mid) - 1, i + 1)]
-        d = math.dist(a, b) or 1
-        pts.append((x + (b[1] - a[1]) / d * off * w[i] * side, z - (b[0] - a[0]) / d * off * w[i] * side))
-    return ribbon(pts, [q * k for q in w[:len(mid)]])
 
 
 # ---- the thorns. A cane: the way it grows from her in degrees to her right (0 ahead, 180 behind), how far out and how high
@@ -207,8 +216,12 @@ def veil(cv, v, pose, near_us, bare=()):
     return [dark] + [cane(cv, 'strand', q, spikes=(.5, .74), size=3.6) for q in lines]
 
 
-# ---- arms: branches that pale towards the hands, and hands of four long thorny fingers
-def arm(cv, v, pose, side, far=False):
+# ---- arms: branches that pale towards the hands, and hands of four long thorny fingers. The bark of her sleeves runs out over her
+# forearms in points: (its tone, how far off the middle, how far down the forearm, how wide)
+SLEEVE = [('c', 0, .42, 3.4), ('b', -1.7, .8, 2.4), ('d', 1.5, .6, 2.4)]
+
+
+def arm(cv, v, pose, side, far=False, claws=1.0):
     s, e, w = (v.at(*q) for q in pose.arm(side))
     name = f'{"right" if side > 0 else "left"} arm'
     p = Part(cv, name)
@@ -217,19 +230,21 @@ def arm(cv, v, pose, side, far=False):
     p.tone(ribbon(pts[2:], [5.6, 4.8, 4.4]), 'g')
     p.tone(ribbon(pts, [3, 2.6, 2.4, 2, 2], 1, 1), 'd')
     p.tone(ribbon(pts[2:], [2.6, 2.2, 2.2], 1, .9), 'h')
-    hand(p, v, pose, side, e, w)
+    for ch, off, far_, wide in SLEEVE:
+        p.tone(ribbon([mix(e, w, far_ * i / 4 - .1) for i in range(5)], [wide * (1 - .2 * i) for i in range(5)], 1, off), ch)
+    hand(p, v, pose, side, e, w, claws)
     p.tidy()
     return p.remap(FAR) if far else p
 
 
-def hand(p, v, pose, side, e, w):
+def hand(p, v, pose, side, e, w, claws):
     k = 0 if side > 0 else 1
     way = math.degrees(math.atan2(w[1] - e[1], w[0] - e[0]))
     way += 60 * pose.reach[k] * (1 if w[0] >= e[0] else -1)                 # up, whichever way it points
     spread = 16 + 26 * pose.splay[k]
     ends = []
     for i, (off, long) in enumerate(((-1.5, 8), (-.5, 11), (.5, 11.4), (1.5, 9))):
-        a = math.radians(way + off * spread)
+        a, long = math.radians(way + off * spread), long * claws
         b = math.radians(way + off * spread * .4)
         m = w[0] + math.cos(a) * long * .5, w[1] + math.sin(a) * long * .5
         t = m[0] + math.cos(b) * long * .5, m[1] + math.sin(b) * long * .5
@@ -250,13 +265,17 @@ def heart(cv, v, pose):
     return stamp(p, {3: ['.s.', 'stt', 'tut', '.t.'], 4: ['.tt.', 'tuut', 'tuwt', '.tt.']}[n], x, z)
 
 
+GLOW = (9.4, {'a': 'b', 'b': 'q', 'c': 'q', 'd': 'r', 'e': 'r'}), (6.4, {'b': 'q', 'q': 'r', 'r': 's'}), (3.6, {'q': 'r', 'r': 's'})
+
+
 def shine(p, v, pose):
-    """The light on what is round it."""
+    """The light on what is round it: it warms the bark, ring by ring, and the strands show through it."""
     f, r, z = pose.light()
     x, z = v.at(f - 2, r, z)
-    for ch, r in (('r', 7.4 * pose.heart), ('s', 4.6 * pose.heart)):
-        if r > 2:
-            p.tone([(x + r * math.cos(TAU * i / 14) * (1, .8)[i % 2], z + r * math.sin(TAU * i / 14) * (1, .8)[i % 2]) for i in range(14)], ch)
+    for r, warm in GLOW:
+        r *= min(pose.heart, 1.1)                       # (wider than she is, it would be cut off at her sides)
+        near_it = p.cv.mask([(x + r * math.cos(TAU * i / 24), z + r * math.sin(TAU * i / 24)) for i in range(24)])
+        p.ink.paste(p.ink.point([ord(warm.get(chr(c), chr(c))) if c else 0 for c in range(256)]), (0, 0), near_it)
     return p
 
 

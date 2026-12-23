@@ -314,6 +314,11 @@ What the views taught:
 builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m handdrawn.thornmother.burst` the thorns of her slam.
 - **What never moves is drawn once**: her gown of roots is the same in every view and drawing. She bends, turns and reaches from the
   waist up only.
+- **One body, one pattern** ("the color pattern of the body is broken"): her trunk was lit from the left, her gown shaded alike on both
+  sides, so at her waist the light edge turned dark along a hard line. Now strands of bark (`BARK`) run from her breast through her waist
+  into the tips of her roots, drawn as the same line on both parts and lit from one side. Look at the body alone, without what hangs
+  over it: every stripe must go on across every joint. The same goes for a limb that changes colour (her sleeves run out in points,
+  `SLEEVE`) and for a glow (it warms the tones that are there, `GLOW`; a flat disc hides them).
 - **Her trunk is one ribbon bent along its middle.** Hip, waist and chest as separate pieces came apart when she is bent double.
 - **What she holds is where her hands are**: `rh`/`lh = None` puts a hand on the light, so they never part. Let go of, the light lies on
   her breast, or it shone through a bowed face.
@@ -329,8 +334,13 @@ builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m
   pixels a unit has, so every line stays a pixel wide. What was placed pixel by pixel is drawn anew: the faces, the light, tears, sparks.
   Then look at every drawing again (tips thinner than a pixel crumble: `whole`), and set what depends on her size: the cleansing's `BIG`
   (its flames must stay inside the cell), `WHIP`, `TEARS`, `STOUT` and `BURST_FEET` in the game, `at` and the lash's `reach` on the page.
-- **What she was may have one view only** (Old Mother Oak, from the cast): `Boss.Freed` and `cbDrawFall` then take its front, leave it
-  where she was rooted, and give it a broader shadow.
+- **Who she was is the same person** (`oak.py`, from the front alone: `python3 -m handdrawn.thornmother.oak`, then `scripts/art cast`).
+  The old tree with a lichen beard read as a man ("the cleansed version of her is a male, not female"). Old Mother Oak is posed by the
+  same skeleton and stands on the same roots, so the change is seen at once. A woman, and an old one, at this size: long hair (silver,
+  parted, braided), a lash at the outer corner of a dark lid, white outside the iris, rosy cheeks, small rose lips, a waist. Check the
+  name, the pronouns and the art against each other before showing it.
+- **Leaves are stamped leaf by leaf** (`leaves`), one over the other like tiles; smooth nested blobs read as balls.
+- `Boss.Freed` and `cbDrawFall` take the front of one who has one view only, leave it where she was rooted, and give it a broader shadow.
 
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
@@ -448,3 +458,4 @@ builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m
   the chest. "The gloomhound is pretty good": approved.
 - 2026-12-23: the Thornmother drawn anew: 48 drawings a view, 240 in all (idle 8, lash_windup 4, lash 6, slam_windup 4, slam 6,
   weep_windup 4, weep 8, death 8), in the game, with her cleansing. Too big for the user (cell 188): redrawn at two thirds (cell 128).
+  Then her bark in one pattern from head to foot, and Old Mother Oak drawn as the same woman (idle 8, talk 6).

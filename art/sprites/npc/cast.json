@@ -828,11 +828,11 @@
    "sheet": "npc/wickhaven/old-mother-oak.png",
    "frame": [
     96,
-    80
+    100
    ],
    "anchor": [
     48,
-    74
+    85
    ],
    "dirs": [
     "down"
@@ -841,14 +841,15 @@
     "idle": [
      0,
      8,
-     140
+     167
     ],
     "talk": [
      1,
      6,
-     130
+     167
     ]
-   }
+   },
+   "below": 12
   },
   {
    "name": "Ashfang",

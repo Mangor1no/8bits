@@ -364,7 +364,7 @@ Tall, thin, quiet, grey and moss robes, silver details. They walk slowly and nev
 | **Age** | About 1,000 |
 | **First appears** | Arc 1, Ch 2 (as the Thornmother) |
 
-**Look (cleansed).** A tall oak with **warm brown bark** and a kind, wrinkled old woman's face in it: moss for eyebrows, a gold gleam in her eyes, a lichen beard. **Deep fresh green leaves** with amber glints, and **amber sparkles** drifting up around her. Around her clearing: **burnt black stumps**, overgrown.
+**Look (cleansed).** An old woman who is an oak, and the same woman the Thornmother was: she stands on the same gown of roots and holds the same light, but her **bark is warm brown** and alive. A kind, creased old face with rosy cheeks, moss for eyebrows and a gold gleam in her eyes; silver hair parted in the middle, in **two long braids** tied with blossoms; a **crown of deep fresh green oak leaves** with blossoms and acorns; the Silver Seed shining in her hands. **Amber sparkles** drift up around her. Around her clearing: **burnt black stumps**, overgrown.
 **Palette.** Bark `#A6774E` / `#663F2A` · Leaves `#6EB04E` / `#246646` · Amber `#FFB840` · Moss `#2E6A3A`
 **Shadow form.** The Thornmother (see bosses).
 **Key item.** **Silver Seed**: an acorn of silver light, 8 × 8 icon, pulses gently in the inventory.

@@ -92,6 +92,9 @@ static func build_groups() -> Dictionary:
 	shadows.append(_entry("Practice Orc", "The temple arena", [["", "enemies/orc.png"]], Vector2i(64, 64), Vector2i(32, 43), EIGHT, ORC_ANIMS))
 	shadows.append(_entry("Big Orc", "The temple arena", [["", "enemies/orc-big.png"]], Vector2i(64, 64), Vector2i(32, 43), EIGHT, ORC_ANIMS))
 	g["Shadows"] = shadows
+	var roots := {}
+	for c in g["Folk"]:
+		roots[c["name"]] = c["below"]
 	var bosses := []
 	var bj: Dictionary = Game.data("enemies/bosses.json")
 	var keys := bj.keys()
@@ -101,13 +104,16 @@ static func build_groups() -> Dictionary:
 		var c := int(b["cell"])
 		bosses.append(_entry(b["name"], "Chapter %d" % int(b["chapter"]), [["", b["sheet"]]], Vector2i(c, c),
 			Vector2i(int(b["anchor"][0]), int(b["anchor"][1])), b["dirs"], b["anims"]))
+		bosses[-1]["below"] = roots.get(b.get("was", ""), 0)          # (it stands on the same roots as who it was)
 	g["Bosses"] = bosses
 	return g
 
 
 static func _from_json(c: Dictionary, sub: String) -> Dictionary:
-	return _entry(c["name"], sub, [["", c["sheet"]]], Vector2i(int(c["frame"][0]), int(c["frame"][1])),
+	var e := _entry(c["name"], sub, [["", c["sheet"]]], Vector2i(int(c["frame"][0]), int(c["frame"][1])),
 		Vector2i(int(c["anchor"][0]), int(c["anchor"][1])), c["dirs"], c["anims"])
+	e["below"] = int(c.get("below", 0))
+	return e
 
 
 static func _entry(name: String, sub: String, sheets: Array, frame: Vector2i, anchor: Vector2i, dirs: Array, anims: Dictionary) -> Dictionary:
@@ -341,7 +347,7 @@ class Cell extends Node2D:
 	var sprite: Sprite2D
 
 	func _ready() -> void:
-		var feet := Vector2(round(size.x / 2), size.y - 24)
+		var feet := Vector2(round(size.x / 2), size.y - 24 - int(entry.get("below", 0)))      # (roots reach over the name)
 		var shadow := Actor.make_shadow(Vector2i(19, 5) if entry["frame"].x <= 96 else Vector2i(31, 7))
 		shadow.position = feet
 		add_child(shadow)
