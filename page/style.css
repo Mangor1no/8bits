@@ -62,7 +62,7 @@ canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; 
 @media (max-width: 900px) { .combat { grid-template-columns:1fr; } }
 .side { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px; min-width:0; }
 .side .cap { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:1px; padding:2px 0 4px; }
-#cbLog, #artLog { font:12px/1.5 ui-monospace,monospace; color:var(--dim); white-space:pre; overflow:hidden; height:calc(16 * 1.5 * 12px); }
+#cbLog, #artLog, #foeLog { font:12px/1.5 ui-monospace,monospace; color:var(--dim); white-space:pre; overflow:hidden; height:calc(16 * 1.5 * 12px); }
 #cbArts { font-size:12px; line-height:1.5; color:var(--dim); display:grid; gap:6px; }
 .note { color:var(--dim); font-size:12px; margin-top:10px; }
 code { color:var(--gold); }
