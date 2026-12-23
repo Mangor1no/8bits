@@ -543,6 +543,52 @@ func _ready() -> void:
 	check(range(first, first + 4).all(func(f): return f in seen_of_him) and gh.freed.frame >= first, "Biscuit shakes himself off, then wags")
 	check(await wait_for("overworld.gd", 900) and level().area_id == "frostpeak", "a won lair sends him back to the Frozen Pass")
 
+	# the Thornmother, rooted: she lashes who is near, sends thorns up under who is not, and weeps every third time
+	Game.go("arena", "start", "thornmother")
+	await wait_for("arena.gd", 900)
+	var tm: Thornmother = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	tm._rest(100000)
+	tm.attack_i = 0
+	var rooted := tm.position
+	var strikes := []
+	var hurts := []
+	var bursts := []
+	for at in [Vector2(40, 8), Vector2(20, 110), Vector2(-30, 10), Vector2(0, -60)]:
+		hero.position = rooted + at
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.kb_px = 0
+		var hp_was := hero.hp
+		tm._windup(hero)
+		await until(func(): return tm.state == "strike" and tm.struck)
+		await frames(1)
+		strikes.append(tm.attack)
+		hurts.append(hp_was - hero.hp)
+		for q in level().world.get_children():
+			if q is FX.OneShot and q.texture == Game.tex(Thornmother.BURST):
+				bursts.append([tm.attack, q.position - rooted])
+		tm._rest(100000)
+	check(strikes == ["lash", "slam", "weep", "slam"], "she lashes near, slams for thorns far off, and weeps every third time %s" % [strikes])
+	check(hurts.min() == tm.damage and hurts.max() == tm.damage, "each of them takes who stands still %s" % [hurts])
+	check(bursts == [["slam", Vector2(20, 110)], ["slam", Vector2(0, -60)]], "and the thorns burst out under him %s" % [bursts])
+	hero.position = rooted + Vector2(26, 0)
+	hero.dir = 4
+	whole = tm.hp
+	hero._land(hero.moves["combo"][0])
+	check(tm.hp < whole and tm.position == rooted, "a sword at the side of her trunk hits her, and she never moves (%d -> %d)" % [whole, tm.hp])
+	tm.take_hit(9999, rooted + Vector2(0, 20), {"hitstop_ms": 0}, 0)
+	hero.position = rooted + Vector2(4, 24)
+	await until(func(): return tm.freed != null, 600)
+	check(tm.freed != null and tm.freed.entry["name"] == "Old Mother Oak" and tm.freed.position == Vector2.ZERO and level().hud.title != "Cleansed!",
+		"she burns away, and Old Mother Oak stands where she was rooted")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	await frames(30)
+	check(tm.freed.frame >= 0 and tm.freed.frame < 8 and not tm.sprite.visible, "alive, her leaves moving (%d)" % tm.freed.frame)
+	check(await wait_for("overworld.gd", 900), "and her grove lets him go")
+
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
 	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106
 	var lm := Scenery.LightMap.new()

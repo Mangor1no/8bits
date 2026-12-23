@@ -1,0 +1,320 @@
+"""How the Thornmother is drawn: what all the views share. The canes of her thorns are curves in space, so they hold together from
+every side; the gown of roots stands still and is the same from everywhere; head and mantle are drawn by hand for each view."""
+import math
+
+from lib.pen import Canvas, Part, compose, curve, flat, points, ribbon, shorter
+
+from .palette import DARK, FAR, PAL
+from .skeleton import DEPTH, HEAD, clamp, mix
+
+W, H, CX, GY = 196, 192, 98, 154                    # the cell, her middle and the ground row under her
+TAU = 2 * math.pi
+
+
+def canvas():
+    return Canvas(W, H, CX, GY)
+
+
+def outline(text, sym=False, move=None, flip=False):
+    """The line through the points of a drawing. sym: drawn as its right half, and mirrored; move: {tag: what carries it}."""
+    pts = points(text)
+    if sym:
+        pts = pts + [(-x, z, c, t) for x, z, c, t in reversed(pts) if abs(x) > .01]
+    if flip:
+        pts = [(-x, z, c, t) for x, z, c, t in pts]
+    if move:
+        pts = [(*move[t](x, z), c, t) for x, z, c, t in pts]
+    return curve(pts)
+
+
+# ---- the gown: roots spread over the ground, drawn as its right half
+GOWN = '''0,43 6,42.6 8.4,38 9,33 11,26 15,18.6 21,12.4 28,9 36,8.4! 30,5.4 34,2.6 44,1.4! 36,-1.4 27,-1.6 29,-5 37,-10! 27,-8.6 20,-6.4
+ 18.6,-10 21,-16! 13.4,-12.4 9,-9 5,-11.4 3,-16.6 0,-18'''
+FOLDS = [('c', '0,42 5,41.6 5.6,34 6.6,26 9,17.6 13,10 18,5 27,2.6 35,1.6! 25,.6 16.6,.8 10,4.4 6,11 3.4,19 2.6,30 0,34'),
+         ('c', '5,8 9,1 14,-4 21,-7.4 30,-8.6! 21,-5.4 15,-1 10,5 7,11'),
+         ('c', '0,14 2.6,6 4.4,-2 4,-9 2,-15.6! 0,-12'),
+         ('d', '0,37 2.2,36.4 2.8,30 2.4,23 1.2,15 0,12'), ('d', '6.6,24 9.4,16 14,9.4 20,5.6 28,3.4! 19,3.4 12.6,6.4 8.6,12 5.8,20'),
+         ('d', '9.4,1.6 14,-2.6 20.6,-5.6! 14,-4.6 9.6,-.6'), ('e', '8.4,17 12,11 16,7.6! 11.4,9.6 8,14.6'),
+         ('a', '8.6,33 11,25 15.4,17.4 22,11.6 30,8.8! 23,8.6 16,11.4 11,17.4 8.4,25 7.4,33'),
+         ('a', '3.6,20 6,10 10,3.4 14.6,-1! 9,.6 5,6.4 3,13'), ('a', '10,-9.6 16,-7 20,-6.4! 15,-10 13.6,-12.4! 10,-11'),
+         ('a', '4.6,-3 6.6,-8 8.6,-9.6! 5.4,-11.6 4.2,-9')]
+
+
+def gown(cv):
+    p = Part(cv, 'gown')
+    p.fill(outline(GOWN, True), 'b')
+    for ch, t in FOLDS:
+        p.tone(outline(t, True) if t.startswith('0,') else outline(t), ch)
+        if not t.startswith('0,'):
+            p.tone(outline(t, flip=True), ch)
+    return p.tidy()
+
+
+# ---- the trunk of her, from the waist to the neck: half as wide as it is seen from the front, and from the side
+TRUNK = [(34, 8.6, 7.6), (39, 7.6, 7), (45, 8, 7.4), (52, 10, 8.6), (58, 11.6, 8.4), (62.6, 10.4, 6.4), (66, 5, 4.6), (71, 4, 4.4)]
+
+
+def trunk(cv, v, pose):
+    p = Part(cv, 'trunk', soft=cv.mask([(-12, 30), (12, 30), (12, 41), (-12, 41)]))
+    mid = [v.at(*pose.body(0, 0, z)) for z, _, _ in TRUNK]
+    w = [2 * math.hypot(front * v.s, side * v.c) for _, front, side in TRUNK]
+    p.fill(ribbon(mid, w), 'b')
+    for ch, off, k, n in (('c', -.32, .4, 8), ('d', -.3, .2, 6), ('a', .32, .34, 8)):
+        p.tone(tilted(mid[:n], w, off, k), ch)
+    if v.near(1, 0) > -.5:
+        shine(p, v, pose)
+    return p.tidy()
+
+
+def tilted(mid, w, off, k):
+    """A stripe along a line of points, off to one side of it by a share of its width, k of it wide. Its light comes from the top
+    left: along what lies flat, from above."""
+    side = -1 if mid[-1][0] < mid[0][0] - 12 else 1
+    pts = []
+    for i, (x, z) in enumerate(mid):
+        a, b = mid[max(0, i - 1)], mid[min(len(mid) - 1, i + 1)]
+        d = math.dist(a, b) or 1
+        pts.append((x + (b[1] - a[1]) / d * off * w[i] * side, z - (b[0] - a[0]) / d * off * w[i] * side))
+    return ribbon(pts, [q * k for q in w[:len(mid)]])
+
+
+# ---- the thorns. A cane: the way it grows from her in degrees to her right (0 ahead, 180 behind), how far out and how high
+# its root is, how steeply it sets off, how far it bends over on its way, its length, its width, its place in the sway
+CANES = [(46, 6, 83, 56, -196, 48, 5.8, 2.4), (-50, 6, 83, 50, -190, 54, 5.8, 5.0), (90, 8, 80, 46, -170, 80, 6.6, 3.1),
+         (-88, 8, 80, 52, -176, 76, 6.6, 5.2), (130, 6, 83, 66, -196, 68, 7, 4.0), (-126, 6, 83, 60, -190, 74, 7, 1.2),
+         (172, 5, 83, 60, -184, 78, 7, 0.0), (-164, 6, 81, 44, -166, 70, 6.4, 2.1)]
+# the veil: they turn down at once and hang round her back, open in front. (The last number: how far round her it drifts, so that
+# they cross each other)
+VEIL = [(64, 10, 87, 20, -112, 50, 5.6, .6, 6), (-64, 10, 87, 20, -112, 57, 5.6, 2.9, -8), (90, 11, 88, 18, -110, 73, 6.4, 1.5, -14),
+        (-90, 11, 88, 18, -110, 62, 6.4, 3.9, 12), (114, 11, 88, 18, -108, 55, 6.4, 4.6, 16), (-120, 11, 88, 18, -108, 76, 6.4, .2, 14),
+        (142, 11, 88, 18, -108, 78, 6.4, 5.5, 18), (-146, 11, 88, 18, -108, 58, 6.4, 2.2, -18), (174, 11, 88, 18, -108, 66, 6.6, 3.3, -16)]
+THORNS = (.22, .4, .55, .69, .82)
+STEPS = 14
+FLOOR = 2                                           # what hangs that low lies on the ground
+
+
+def cane_line(v, pose, cane, veil=False):
+    """A cane's points as they are seen, how wide it is at each, and how near to us it lies."""
+    az, out, high, up, bend, long, wide, beat, *drift = cane
+    drift = drift[0] if drift else 0
+    side = 1 if az > 0 else -1
+    sway = math.sin(TAU * pose.flow - beat)
+    if veil:
+        up += 30 * pose.bristle + 2 * sway
+        bend = bend * (1 - .34 * pose.bristle) + 5 * math.sin(TAU * pose.flow - beat - 1.1)
+    else:
+        up += (62 - up) * .3 * pose.bristle - 30 * pose.wilt + 3.5 * sway
+        bend = bend * (1 - .44 * pose.bristle + .06 * pose.wilt) + 9 * math.sin(TAU * pose.flow - beat - 1.1)
+    long *= 1 - .08 * min(1, pose.bristle)
+    level = min(high, HEAD + 4)
+    end_on = not veil and abs(math.cos(math.radians(az)) * v.c + math.sin(math.radians(az)) * v.s) < .3
+    a, k, rho, z = math.radians(up), math.radians(bend) / STEPS, out, high
+    pts, w, depth = [], [], 0
+    for i in range(STEPS + 1):
+        t = i / STEPS
+        by = pose.past(2.6 * t)                     # it follows the way her body went, its tip last
+        f0, r0, z0 = by.body(0, 0, level)
+        turn = math.radians(az + by.twist * .8 + drift * t * t)
+        f, r = f0 + rho * math.cos(turn), r0 + rho * math.sin(turn)
+        over = z0 + z - level
+        pts.append(v.at(f, r, max(FLOOR, over)))
+        depth += v.near(f, r)
+        w.append(wide * (.86 + .14 * min(1, t * 5) if t < .2 else (1 - (t - .2) / .8) ** .8 * .94 + .06))
+        if over + math.sin(a) * long / STEPS < FLOOR:           # it lies down on the ground, away from her
+            rho, z = rho + .7 * long / STEPS, FLOOR + level - z0
+        else:
+            rho, z = rho + math.cos(a) * long / STEPS, z + math.sin(a) * long / STEPS
+        a += k * (max(0, 2.6 - 4.2 * t) if veil else .5 + t)
+    if end_on:                                      # it points at us or away: seen so it only stands up, and ends where it turns down
+        top = max(4, max(range(STEPS + 1), key=lambda i: pts[i][1]))
+        pts = shorter(pts, top / STEPS)
+        w = [wide * (.94 - .16 * i / STEPS) * (1 - i / STEPS) ** .7 for i in range(STEPS + 1)]
+    return pts, w, depth / (STEPS + 1), side, az
+
+
+def thorn(p, a, b, side, size):
+    """A thorn on a cane between the points a and b, on one side of it, its tip a little back towards the root."""
+    d = math.dist(a, b) or 1
+    ux, uz = (b[0] - a[0]) / d, (b[1] - a[1]) / d
+    nx, nz = -uz * side, ux * side
+    x, z = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    foot = size * .46
+    p.fill([(x - ux * foot, z - uz * foot), (x + nx * size + ux * size * .3, z + nz * size + uz * size * .3), (x + ux * foot, z + uz * foot)], '3')
+    p.tone([(x - ux * foot * .2 + nx * size * .45, z - uz * foot * .2 + nz * size * .45),
+            (x + nx * size + ux * size * .3, z + nz * size + uz * size * .3), (x + ux * foot + nx * size * .3, z + uz * foot + nz * size * .3)], '5')
+
+
+def cane(cv, name, line, far=False, spikes=THORNS, size=4.6):
+    pts, w = line[:2]
+    p = Part(cv, name, edge='O')
+    long = math.dist(pts[0], pts[-1])
+    for i, t in enumerate(spikes if long > 16 else spikes[1:4:2]):
+        k = int(t * STEPS)
+        thorn(p, pts[k], pts[k + 1], 1 if i % 2 else -1, w[k] / 2 + size)
+    p.fill(ribbon(pts, w), '2')
+    p.tone(ribbon(pts, [q * .5 for q in w], 1, .16 * w[3] * (1 if pts[-1][0] < pts[0][0] else -1) * -1), '3')
+    p.tone(ribbon(shorter(pts, .8), [q * .24 for q in w], 1, .24 * w[3] * (1 if pts[-1][0] < pts[0][0] else -1) * -1), '4')
+    p.tidy()
+    return p.remap(FAR) if far else p
+
+
+def veil(cv, v, pose, near_us, bare=()):
+    """The half of the veil that hangs on our side of her, or on the other one: the dark it is full of, more strands in its depth,
+    and those in front. bare: the ones left out in this view, or they would hang over her face."""
+    lines = [q for q in (cane_line(v, pose, c, True) for c in sorted(VEIL, key=lambda c: c[0] % 360) if c[0] not in bare)
+             if (q[2] > 0) == near_us]
+    round_her = list(lines)
+    if not lines:
+        return []
+    lines.sort(key=lambda q: q[2])
+    dark = Part(cv, 'veil', edge='O')
+    beside = [(a, b) for a, b in zip(round_her, round_her[1:]) if (b[4] - a[4]) % 360 < 60]     # (she is open in front)
+    for a, b in beside:                                                 # from strand to strand, as far down as each hangs
+        dark.fill(a[0][:STEPS - 2] + b[0][:STEPS - 2][::-1], '1')
+    for k, (a, b) in enumerate(beside):
+        deep = [mix(p, q, .5 + (.2 - .025 * i) * (-1) ** k) for i, (p, q) in enumerate(zip(a[0], b[0]))][:STEPS - 1]
+        dark.tone(ribbon(deep, [4.4 * (1 - .06 * i) for i in range(len(deep))]), '2')
+        dark.tone(ribbon(deep[2:-2], [1.3] * (len(deep) - 4), 1, .9), '3')
+    return [dark] + [cane(cv, 'strand', q, spikes=(.5, .74), size=3.6) for q in lines]
+
+
+# ---- arms: branches that pale towards the hands, and hands of four long thorny fingers
+def arm(cv, v, pose, side, far=False):
+    s, e, w = (v.at(*q) for q in pose.arm(side))
+    name = f'{"right" if side > 0 else "left"} arm'
+    p = Part(cv, name)
+    pts = [s, mix(s, e, .5), e, mix(e, w, .5), w]
+    p.fill(ribbon(pts, [7, 6.2, 5.6, 4.8, 4.4]), 'c')
+    p.tone(ribbon(pts[2:], [5.6, 4.8, 4.4]), 'g')
+    p.tone(ribbon(pts, [3, 2.6, 2.4, 2, 2], 1, 1), 'd')
+    p.tone(ribbon(pts[2:], [2.6, 2.2, 2.2], 1, .9), 'h')
+    hand(p, v, pose, side, e, w)
+    p.tidy()
+    return p.remap(FAR) if far else p
+
+
+def hand(p, v, pose, side, e, w):
+    k = 0 if side > 0 else 1
+    way = math.degrees(math.atan2(w[1] - e[1], w[0] - e[0]))
+    way += 60 * pose.reach[k] * (1 if w[0] >= e[0] else -1)                 # up, whichever way it points
+    spread = 16 + 26 * pose.splay[k]
+    ends = []
+    for i, (off, long) in enumerate(((-1.5, 8), (-.5, 11), (.5, 11.4), (1.5, 9))):
+        a = math.radians(way + off * spread)
+        b = math.radians(way + off * spread * .4)
+        m = w[0] + math.cos(a) * long * .5, w[1] + math.sin(a) * long * .5
+        t = m[0] + math.cos(b) * long * .5, m[1] + math.sin(b) * long * .5
+        ends.append((m, t))
+        p.fill(ribbon([w, m, t], [3.2, 2.8, 1.2]), 'h')
+    p.fill(ribbon([mix(e, w, .92), (w[0] + 2.4 * math.cos(math.radians(way)), w[1] + 2.4 * math.sin(math.radians(way)))], [5, 5.6]), 'h')
+    for m, t in ends[1:3]:
+        p.tone(ribbon([w, m, t], [1.6, 1.2, .8]), 'i')
+
+
+# ---- light
+
+def heart(cv, v, pose):
+    """The last of the oak's light."""
+    x, z = v.at(*pose.light())
+    p = Part(cv, 'light', edge=None, crease=False)
+    n = clamp(round(3 + 2.4 * pose.heart), 3, 6)
+    p.stamp({3: ['.s.', 'stt', 'stu', '.s.'], 4: ['.ss.', 'sttt', 'stuu', 'stwu', '.ss.'],
+             5: ['..tt..', '.ttut.', 'ttuuut', 'tuwwut', 'ttuwtt', '.tuut.', '..tt..'],
+             6: ['...tt...', '..ttut..', '.ttuuut.', 'ttuwwuut', 'tuwwwwut', '.tuwwut.', '..tuut..', '...tt...']}[n], round(x) - 3, round(z) + 3)
+    return p
+
+
+def shine(p, v, pose):
+    """The light on what is round it."""
+    f, r, z = pose.light()
+    x, z = v.at(f - 2, r, z)
+    for ch, r in (('r', 7.4 * pose.heart), ('s', 4.6 * pose.heart)):
+        if r > 2:
+            p.tone([(x + r * math.cos(TAU * i / 14) * (1, .8)[i % 2], z + r * math.sin(TAU * i / 14) * (1, .8)[i % 2]) for i in range(14)], ch)
+    return p
+
+
+DROP = {1: ['.t', 'tu', 'tt'], 2: ['.t..', '.tt.', 'ttut', 'tuwt', '.tt.'], 3: ['..t..', '..t..', '.tut.', 'ttuut', 'tuwwt', 'ttuut', '.ttt.']}
+
+
+def tears(cv, v, pose):
+    """Her tears: amber, as an oak's are."""
+    p = Part(cv, 'tears', edge=None, crease=False)
+    for at, big in pose.drops:
+        x, z = v.at(*at)
+        p.stamp(DROP[big], round(x) - 1, round(z) + 2)
+    return p
+
+
+# ---- the lash
+def through(pts, n):
+    """n + 1 points along the smooth line through these."""
+    line = curve([(*q, False) for q in pts], closed=False)
+    run = [0]
+    for a, b in zip(line, line[1:]):
+        run.append(run[-1] + math.dist(a, b))
+    out, k = [], 0
+    for i in range(n + 1):
+        s = run[-1] * i / n
+        while k < len(line) - 2 and run[k + 1] < s:
+            k += 1
+        out.append(mix(tuple(line[k]), tuple(line[k + 1]), clamp((s - run[k]) / ((run[k + 1] - run[k]) or 1), 0, 1)))
+    return out
+
+
+GROUND = .5                                         # the whip lands on the game's ground, which is seen from higher up than she is
+
+
+def flung(v, path):
+    """A path that begins at her hand and ends on that ground."""
+    return [v.at(*q, DEPTH + (GROUND - DEPTH) * i / (len(path) - 1)) for i, q in enumerate(path)]
+
+
+def whip(cv, v, pose):
+    """The cane that grows out of her palm when she strikes."""
+    at = [pose.hand(1), *pose.whip]
+    pts = through(flung(v, at), STEPS)
+    w = [6 * (1 - i / STEPS) ** .62 + 1.6 for i in range(STEPS + 1)]
+    p = cane(cv, 'whip', (pts, w), spikes=(.16, .3, .44, .58, .72, .86), size=4.2).remap({'2': '3', '3': '4', '4': '5'})
+    p.depth = sum(v.near(f, r) for f, r, _ in at) / len(at)
+    return p
+
+
+def smears(cv, v, pose, near_us):
+    """What goes too fast to be seen, on our side of her or on the other: its path, wide where it is now and thin where it came
+    from."""
+    p = Part(cv, 'smear', edge=None, crease=False)
+    for path, wide, tones in pose.sweeps:
+        if (sum(v.near(f, r) for f, r, _ in path) > 0) != near_us:
+            continue
+        pts = through(flung(v, path) if tones[0] in '345' else [v.at(*q) for q in path], 12)
+        for i, ch in enumerate(tones):
+            q = shorter(pts[::-1], 1 - .24 * i)
+            p.fill(ribbon(q, [max(.8, wide * (1 - .32 * i) * (1 - k / 12) ** .8) for k in range(len(q))]), ch)
+    return p
+
+
+# where the sparks sit in the tangle: (the cane, or the strand from 100 on, how far along it), and its place in the glow's beat
+SPARKS = [(2, .5, 0.0), (3, .6, 2.2), (4, .44, 4.4), (5, .56, 1.1), (6, .5, 3.6), (0, .5, 5.4), (102, .62, .7), (105, .55, 2.9), (106, .4, 5.0),
+          (108, .7, 1.9), (107, .56, 4.0), (103, .74, 3.2)]
+SPARK = [['s'], ['ss', 'ss'], ['.s.', 'sts', '.s.'], ['.t.', 'tut', '.t.'], ['.tt.', 'tuut', 'twut', '.tt.']]
+
+
+def sparks(cv, v, pose, lines):
+    """The amber among her thorns: what is left of the oak. lines: those that it may sit on, by their number."""
+    p = Part(cv, 'sparks', edge=None, crease=False)
+    for k, t, beat in SPARKS:
+        if k in lines:
+            x, z = lines[k][0][round(t * STEPS)]
+            rows = SPARK[clamp(round(4 * pose.glow + 1.3 * math.sin(TAU * pose.flow - beat) + .4), 0, 4)]
+            p.stamp(rows, round(x) - len(rows[0]) // 2, round(z) + len(rows) // 2)
+    return p
+
+
+def layers(draw, pose):
+    return compose([p for p in draw(pose) if p], DARK, least=((5, '6hgi5e4d3c2b1a'),))
+
+
+def ink(draw, pose):
+    return flat(layers(draw, pose), PAL)
+

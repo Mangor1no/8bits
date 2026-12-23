@@ -5,7 +5,8 @@ like its mane.
 
     drawings(cell, anchor)   the last drawing of its fall -> the drawings of its cleansing, in cells of the same size
     REVEAL                   the drawing from which the creature it was stands in the blaze: the game shows it from there
-    WAS                      who each of them was, by name in npc/cast.json: it shakes itself off (its 'shake')
+    WAS                      who each of them was, by name in npc/cast.json: it shakes itself off (its 'shake', if it has one)
+    BIG                      how much bigger the blaze is than the hound's: it has to hide what stands up in it
 """
 import math
 
@@ -13,7 +14,8 @@ from PIL import Image, ImageChops, ImageFilter
 
 from lib.pen import Canvas, Part, both, compose, flat, grow, lick, minus, ribbon, shorter, taper
 
-WAS = {'gloomhound': 'Biscuit'}
+WAS = {'gloomhound': 'Biscuit', 'thornmother': 'Old Mother Oak'}
+BIG = {'thornmother': 1.75}
 MS = 83
 BURNT = (0, .08, .24, .42)                              # how much of it is gone in each of the first drawings
 CLOSE, REVEAL, LAST = 4, 6, 8                           # the flames close over it; they part; only sparks are left
@@ -66,12 +68,12 @@ def _depth(m):
     return out
 
 
-def _order(mask, ax, ay):
+def _order(mask, ax, ay, heart):
     """Its pixels in the order they burn: from the outside in, the heart of it last; what is under that stays on the ground."""
     deep = _depth(mask)
 
     def off(x, y):
-        dy = y - ay + HEART
+        dy = y - ay + heart
         return math.hypot(x - ax, dy * (.5 if dy > 0 else 1.3))
     far, most = max(off(*q) for q in deep), max(deep.values())
     return sorted(deep, key=lambda q: -(off(*q) / far + .35 * (1 - deep[q] / most) + .34 * (_wave(*q) - .5)))
@@ -126,7 +128,7 @@ def _flames(cv, licks, mane):
     return p.tidy()
 
 
-def _edge(left, pic, ax, ay, i):
+def _edge(left, pic, ax, ay, i, heart):
     """The licks along the edge of the burn: at the same bearings round its heart in every drawing, long and short by turns."""
     px, out = left.load(), []
     w, h = left.size
@@ -135,13 +137,13 @@ def _edge(left, pic, ax, ay, i):
         if i < 2 and not 25 < way < 155:                # it catches along its back first
             continue
         dx, dz = math.cos(math.radians(way)), math.sin(math.radians(way))
-        r = next((r for r in range(90, 0, -1) if 0 <= round(ax + dx * r) < w and 0 <= round(ay - HEART - dz * r) < h
-                  and px[round(ax + dx * r), round(ay - HEART - dz * r)]), None)
-        if r is None or not i and pic[round(ax + dx * (r - 2)), round(ay - HEART - dz * (r - 2))][:3] not in FIRE:
+        r = next((r for r in range(90, 0, -1) if 0 <= round(ax + dx * r) < w and 0 <= round(ay - heart - dz * r) < h
+                  and px[round(ax + dx * r), round(ay - heart - dz * r)]), None)
+        if r is None or not i and pic[round(ax + dx * (r - 2)), round(ay - heart - dz * (r - 2))][:3] not in FIRE:
             continue                                    # (at first only the fire it had burns up)
         long = (7 + 2 * i) * (1.3 if (k + i) % 2 else .8) * (.85 + .3 * _rnd(k, i))
         lean = way + (90 - way) * .72                   # up, and a little out
-        out.append((dx * (r - 3), HEART + dz * (r - 3), lean + 9 * math.sin(k * 2.1 + i * 2.6), long, 2.4 + .34 * long, 34 * math.sin(k + i * 1.9)))
+        out.append((dx * (r - 3), heart + dz * (r - 3), lean + 9 * math.sin(k * 2.1 + i * 2.6), long, 2.4 + .34 * long, 34 * math.sin(k + i * 1.9)))
     return out
 
 
@@ -161,7 +163,7 @@ def _over(left, ax, ay):
 SPARKS = 46
 
 
-def _sparks(cv, edges, i):
+def _sparks(cv, edges, i, heart, big):
     """Gold sparks: thrown off where it burns, quick at first, then drifting up as they cool; the last ones off the top of the
     blaze, clear of the face in it."""
     p = Part(cv, 'sparks', edge=None)
@@ -171,16 +173,16 @@ def _sparks(cv, edges, i):
         if not 0 <= age <= life:
             continue
         a = math.radians(20 + 140 * _rnd(k, 4))
-        r = edges[born] * (.55 + .5 * _rnd(k, 5)) if born <= CLOSE else 24 + 8 * _rnd(k, 5)
+        r = edges[born] * (.55 + .5 * _rnd(k, 5)) if born <= CLOSE else (24 + 8 * _rnd(k, 5)) * big
         rise = sum((9, 7, 5, 4, 3, 2, 2)[:age]) * (.7 + .6 * _rnd(k, 6))
         x = r * math.cos(a) + 2.2 * math.sin(age * 1.3 + k)
-        z = HEART + r * math.sin(a) * .8 + rise
+        z = heart + r * math.sin(a) * .8 + rise
         ch = 'WhYGgg'[min(5, age + (life < 4))]
         p.stamp({0: ['.Y.', 'YWY', '.Y.'], 1: [ch * 2, ch * 2], 2: [ch, ch]}.get(age, [ch]) if k % 3 else [ch], round(x), round(z))
     return p
 
 
-def _smoke(cv, edges, i):
+def _smoke(cv, edges, i, heart):
     """What it was made of goes up between the flames: a few wisps of violet, thinner and higher in every drawing."""
     p = Part(cv, 'smoke', edge=None, crease=False)
     for k in range(8):
@@ -190,7 +192,7 @@ def _smoke(cv, edges, i):
             continue
         side = 1 if k % 2 else -1
         r = edges[min(born, CLOSE)] * (.35 + .5 * _rnd(k, 8))
-        x, z = side * r + side * 1.5 * age, HEART + 8 + 9 * _rnd(k, 9) + 9 * age
+        x, z = side * r + side * 1.5 * age, heart + 8 + 9 * _rnd(k, 9) + 9 * age
         way, long, wide = 90 - side * (34 - 8 * age), 15 - 2.6 * age, 6.6 - 1.4 * age
         p.fill(lick(x, z, way, long, wide, side * 110, belly=.42), 'u')
         if age < 2:
@@ -198,17 +200,19 @@ def _smoke(cv, edges, i):
     return p
 
 
-def drawings(cell, anchor):
+def drawings(cell, anchor, big=1):
     ax, ay = anchor
+    heart = round(HEART * big)
     size, px = cell.size, cell.load()
     cv = Canvas(*size, ax, ay)
-    order = _order(cell.getchannel('A').point(lambda v: 255 if v else 0), ax, ay)
+    order = _order(cell.getchannel('A').point(lambda v: 255 if v else 0), ax, ay, heart)
     masks = [_left(size, order, gone) for gone in BURNT]
-    edges = [.8 * max(math.hypot(x - ax, y - ay + HEART) for x, y in _pixels(m)) for m, _ in masks] + [22]
+    edges = [.8 * max(math.hypot(x - ax, y - ay + heart) for x, y in _pixels(m)) for m, _ in masks] + [22 * big]
     out = []
     for i in range(LAST + 1):
         left, burnt = masks[i] if i < CLOSE else (None, None)
-        layers, mane, licks = [_smoke(cv, edges, i)], {}, BLAZE.get(i, [])
+        layers, mane = [_smoke(cv, edges, i, heart)], {}
+        licks = [(x * big, z * big, way, long * big, wide * big, curl) for x, z, way, long, wide, curl in BLAZE.get(i, [])]
         if left:
             body = Image.new('RGBA', size)
             body.paste(cell, (0, 0), left)
@@ -222,11 +226,11 @@ def drawings(cell, anchor):
                 hot = ImageChops.lighter(hot, rim)
             layers.append(body)
             mane = {q: FIRE[px[q][:3]] for q in _pixels(left) if px[q][:3] in FIRE}
-            licks = _edge(left, px, ax, ay, i)
+            licks = _edge(left, px, ax, ay, i, heart)
         elif i == CLOSE:
             licks = _over(masks[-1][0], ax, ay)
         fire = [_flames(cv, licks, mane)] if licks or mane else []
-        layers += fire + [_sparks(cv, edges, i)] if i <= CLOSE else [_sparks(cv, edges, i)] + fire   # (the blaze hides those in it)
+        layers += fire + [_sparks(cv, edges, i, heart, big)] if i <= CLOSE else [_sparks(cv, edges, i, heart, big)] + fire   # (the blaze hides those in it)
         im = Image.new('RGBA', size)
         for lay in layers:
             if isinstance(lay, Part):

@@ -113,12 +113,12 @@ middle (the game holds the wind-up while the telegraph fills, `hitFrame` in `BOS
 have rows per stage of its fight: `<anim>2` and `<anim>3` in its phases, `<anim>X` once its script has played. A big
 boss is split over several sheets of at most ~8 MP (`<boss>-2.png`, …; the row's 4th entry names its sheet). LPC art may
 be changed and redrawn (its authors stay credited): `boss_people.redraw` draws a figure 1.5x larger and crisp (Scale3x,
-then each 2 x 2 block takes its most common colour), no blur and no new colours. They come from three places:
+then each 2 x 2 block takes its most common colour), no blur and no new colours. They come from four places:
 
+- **Drawn by hand, rigged in Pixelorama** ([handdrawn/](handdrawn), [src/handdrawn/](src/handdrawn); the
+  `handdrawn-rig` skill): Gloomhound Alpha and the Thornmother.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
-  boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): Gloomhound Alpha
-  (its red collar and bell; idle, run, howl, bite), the Thornmother (her sorrowful face; idle, lash, slam, weep, and
-  Old Mother Oak as `cleansed`), the Bramblebeast (its curly pink tail; the gore toss), the Lost Caravan, the Bog Wyrm
+  boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): the Bramblebeast (its curly pink tail; the gore toss), the Lost Caravan, the Bog Wyrm
   (blue salamander toes), the Avalanche Troll (its knitted nightcap; the throw), the Sandshade Scorpion, the Cinder
   Golem at its anvil among half-made swords, the Magma Drake coiled round the Beacon (tiny red wings), the Echo of the
   Last Night (the six symbols), the Thornwall Sentinel, the Codex Guardian (Book-style, grey-violet and ink) and the

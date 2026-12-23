@@ -1,0 +1,65 @@
+"""The five views of her, each a list of parts, back to front. The three on the left are these, mirrored."""
+import math
+
+from PIL import ImageChops
+
+from .drawing import CANES, VEIL, arm, cane, cane_line, canvas, gown, heart, smears, sparks, tears, trunk, veil, whip
+from .heads import head
+from .skeleton import View
+
+VIEWS = {'down': View(-90), 'down-side': View(-45), 'side': View(0), 'up-side': View(45), 'up': View(90)}
+BARE = {'side': (64,), 'up-side': (64,)}                # the strands that would hang over her face there
+
+
+def draw(name, pose):
+    cv, v, bare = canvas(), VIEWS[name], BARE.get(name, ())
+    facing = name in ('down', 'down-side', 'side')      # we see her face, and what she holds
+    lines = {k: cane_line(v, pose, c) for k, c in enumerate(CANES)}
+    strands = {100 + k: cane_line(v, pose, c, True) for k, c in enumerate(VEIL) if c[0] not in bare}
+    order = sorted(lines, key=lambda k: lines[k][2])
+    behind = [k for k in order if facing or lines[k][2] < 0]
+    ahead = [k for k in order if k not in behind]
+    back, front = veil(cv, v, pose, False, bare), veil(cv, v, pose, True, bare)
+    core = [gown(cv), trunk(cv, v, pose)]
+    top = [*front, sparks(cv, v, pose, {k: q for k, q in strands.items() if q[2] > 0}), *head(cv, name, v, pose)]
+    if not facing:
+        top = top[-1:] + top[:-1]                       # (from behind the veil hangs over the hood)
+    under, held, over = [], [], []                      # her arms: behind her, on her breast under the veil, or before it all
+    for side in sorted((-1, 1), key=lambda s: v.near(0, s)):
+        free, far = (pose.rh if side > 0 else pose.lh) is not None, v.near(0, side) < -.1
+        a = arm(cv, v, pose, side, far=far and not facing or far and name == 'side')
+        if name == 'down':
+            over.append(a)
+        elif name == 'down-side':
+            (under if far and not at_face(v, pose, side) else over).append(a)
+        elif name == 'side':
+            (under if far else over if free else held).append(a)
+        elif free and v.near(*pose.hand(side)[:2]) > 5:
+            over.append(a)
+        elif shows(a, core + top) > 90:                 # (one that only peeps out from under the veil is a stray bit)
+            under.append(a)
+    if facing:                                          # the light, on her hands, or, let go of, in her breast
+        (held if name == 'side' else over if pose.rh is None or pose.lh is None else core).append(heart(cv, v, pose))
+    lash = whip(cv, v, pose) if pose.whip else None
+    parts = [smears(cv, v, pose, False), lash if lash and lash.depth <= 0 else None, *(cane(cv, 'thorns', lines[k]) for k in behind),
+             sparks(cv, v, pose, {k: lines[k] for k in behind}), *back, *under, *core, *held, *top,
+             *(cane(cv, 'thorns', lines[k]) for k in ahead), sparks(cv, v, pose, {k: lines[k] for k in ahead}),
+             smears(cv, v, pose, True), *over, lash if lash and lash.depth > 0 else None,
+             tears(cv, v, pose) if pose.drops else None]
+    return [p for p in parts if p and p.mask.getbbox()]
+
+
+def at_face(v, pose, side):
+    """That hand is before her face."""
+    return math.dist(v.at(*pose.hand(side)), v.at(*pose.head())) < 20
+
+
+def shows(part, above):
+    """How many of its pixels nothing hides."""
+    left = part.mask.copy()
+    for p in above:
+        left = ImageChops.subtract(left, p.mask)
+    return left.histogram()[255]
+
+
+DRAW = {name: (lambda pose, name=name: draw(name, pose)) for name in VIEWS}

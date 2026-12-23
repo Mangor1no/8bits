@@ -434,7 +434,7 @@ func _free_it(hero: Hero) -> void:
 	freed = Freed.new()
 	freed.entry = was
 	var to := hero.global_position - global_position if hero else Vector2.DOWN
-	if hero:
+	if hero and speed > 0.0:                           # (what is rooted stays where it is)
 		freed.position = clear_of(to)
 		shadow.position = freed.position
 		to -= freed.position
@@ -442,7 +442,7 @@ func _free_it(hero: Hero) -> void:
 	add_child(freed)
 	move_child(freed, sprite.get_index())
 	footprints = []
-	shadow.texture = blob(19, 5)
+	shadow.texture = blob(int(was["frame"][0]) * 5 / 8, 9) if int(was["frame"][0]) > 64 else blob(19, 5)       # a tree's roots, or paws
 	shadow.visible = true
 
 
@@ -489,7 +489,7 @@ class Freed extends Sprite2D:
 			t -= int(a[1]) * int(a[2])
 			a = entry["anims"].get("wag", entry["anims"]["idle"])
 			f = t / int(a[2]) % int(a[1])
-		frame = (int(a[0]) + entry["dirs"].find(facing)) * hframes + f
+		frame = (int(a[0]) + maxi(0, entry["dirs"].find(facing))) * hframes + f         # (a tree has only its front)
 
 
 class Marker extends Node2D:

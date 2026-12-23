@@ -181,7 +181,7 @@ def _deaths(index_path, kinds_of):
         if kind in cleanse.WAS and fall:
             lies = _load(os.path.join(SPRITES, fall[3])) if len(fall) > 3 else sheet
             last = [lies[(fall[0] + d) * c:(fall[0] + d + 1) * c, (fall[1] - 1) * c:fall[1] * c] for d in range(len(dirs))]
-            rows = [[np.array(f) for f in cleanse.drawings(Image.fromarray(x, 'RGBA'), e['anchor'])] for x in last]
+            rows = [[np.array(f) for f in cleanse.drawings(Image.fromarray(x, 'RGBA'), e['anchor'], cleanse.BIG.get(kind, 1))] for x in last]
             e['anims']['dissolve'] = [0, len(rows[0]), cleanse.MS, path]
             e['was'], e['reveal'] = cleanse.WAS[kind], cleanse.REVEAL
         else:

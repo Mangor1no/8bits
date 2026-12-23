@@ -1249,13 +1249,13 @@
   "name": "The Thornmother",
   "chapter": 2,
   "sheet": "enemies/thornmother.png",
-  "cell": 92,
+  "cell": 188,
   "anchor": [
-   46,
-   83
+   94,
+   151
   ],
-  "top": 22,
-  "shadowW": 19,
+  "top": 28,
+  "shadowW": 40,
   "dirs": [
    "east",
    "south-east",
@@ -1270,34 +1270,57 @@
    "idle": [
     0,
     8,
-    130
+    167
+   ],
+   "lash_windup": [
+    8,
+    4,
+    167
    ],
    "lash": [
+    0,
+    6,
+    83,
+    "enemies/thornmother-2.png"
+   ],
+   "slam_windup": [
     8,
-    9,
-    80
+    4,
+    167,
+    "enemies/thornmother-2.png"
    ],
    "slam": [
-    16,
-    9,
-    85
+    0,
+    6,
+    83,
+    "enemies/thornmother-3.png"
+   ],
+   "weep_windup": [
+    8,
+    4,
+    167,
+    "enemies/thornmother-3.png"
    ],
    "weep": [
-    24,
-    9,
-    110
+    0,
+    8,
+    83,
+    "enemies/thornmother-4.png"
    ],
-   "cleansed": [
-    32,
-    12,
-    140
+   "death": [
+    8,
+    8,
+    83,
+    "enemies/thornmother-4.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/thornmother-dissolve.png"
    ]
-  }
+  },
+  "was": "Old Mother Oak",
+  "reveal": 6
  }
 }

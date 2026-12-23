@@ -24,9 +24,11 @@ from lib import rig
 Z = 4
 GROUND = (96, 118, 84, 255)
 INK = (243, 237, 224, 255)
-ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl', 'hurt', 'death']
+ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl', 'lash_windup', 'lash', 'slam_windup', 'slam',
+         'weep_windup', 'weep', 'hurt', 'death']
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
 VIEWS = ['down', 'down-side', 'side', 'up-side', 'up']
+GROUND_ROW = {'thornmother': 155}                     # the row under the middle of one that stands on roots spread all round it
 VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down': ('down', False),
            'down-left': ('down-side', True), 'left': ('side', True), 'up-left': ('up-side', True), 'up': ('up', False),
            'up-right': ('up-side', False)}
@@ -73,7 +75,7 @@ def boss_frames(boss):
             v, flip = view_of(d8, by)
             fr[a][d8] = [f.transpose(Image.FLIP_LEFT_RIGHT) if flip else f for f, _ in by[v]]
     w, h = fr['idle']['right'][0].size
-    ground = fr['idle']['right'][0].getbbox()[3]
+    ground = GROUND_ROW.get(boss) or fr['idle']['right'][0].getbbox()[3]
     return fr, (w, h, w // 2, ground), [(a, len(by['side']), by['side'][0][1]) for a, by in acts.items()]
 
 

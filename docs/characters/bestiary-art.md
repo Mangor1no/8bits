@@ -46,7 +46,7 @@ All the flyers have fly, attack, hurt and death; all the ground mobs have idle, 
 | Boss | References | Design | Animations (abilities) |
 |---|---|---|---|
 | Gloomhound Alpha (Ch 1; drawn in Pixelorama) | 8-direction wolves and hell hounds; Muybridge's galloping dogs (*Animal Locomotion*, plates 707-710) | A hunched shadow wolf with high shoulders, a dark brow over a pale muzzle, ember eyes, a mane and tail of violet flame, a frayed red collar with its torn end loose and a gold bell | idle, walk (stalks), run (gallops), attack_windup (coils) and attack (a leap that ends in a bite), howl_windup (sits, draws its breath) and howl, death (thrown back, crashes on its chest, lies with its chin on its paws) and its cleansing (its fire turns gold and burns it away; Biscuit, in the same collar and bell, shakes himself off and wags) |
-| The Thornmother (Ch 2) | Dryad boss sprites | A birch-pale dryad crowned with thorny antlers, leaf hair, a leaf bodice, a skirt of roots spread on the ground | idle, lash (a vine whips out), slam (roots burst from the ground), weep (tears of sap), cleansed (the blossoming Mother Oak) |
+| The Thornmother (Ch 2; drawn in Pixelorama) | villains-and-bosses.md: "a towering tangle of black thorns with a sorrowful face" | A grieving mother rooted to the ground: a pale face with ember eyes under a veil of black-violet thorn canes with amber sparks, a gown of bark that runs out into roots, the last of her light held in her hands | idle (rocks the light), lash_windup and lash (a cane whipped over her head), slam_windup and slam (both hands into her roots; thorns burst out under Lio, `thornmother-burst.png`), weep_windup and weep (hides her face, then flings her arms open; amber tears), death, then the cleansing; Old Mother Oak is the one of the cast |
 | Bramblebeast (Ch 4) | Bison sprites (shoulder hump, low head) | A bison carrying a tangled dome of briar with wild roses, horns, a shaggy beard | idle, run, gore (paw the ground, charge head-down, toss) |
 | Avalanche Troll (Ch 10) | Yeti sprites | A white-shagged yeti with a blue-black face, a heavy jaw, icicle tusks, long arms | idle, walk, throw (a snow boulder lifted overhead and hurled) |
 | Cinder Golem (Ch 14) | Lava golem sprites | Basalt blocks with molten seams, a furnace heart behind a grate, a slit of fire for eyes, fists like anvils | idle, slam (both fists down, a ring of fire) |
@@ -109,7 +109,7 @@ The bosses drawn here name theirs:
 - Thornwall: `slam` for Briar Burst and Roots Rise
 - Echo: `attack`, its toll
 - Codex: `attack`, its bite
-- Thornmother: `lash`, `slam`, `weep`, `cleansed`
+- Thornmother: `lash`; `slam` for Bramble Hedges and Creeping Roots; `weep` for Weep and Crows
 - Siren: `sing` for Siren Song and Undertow; `attack` for Spray; `raise` for Breaker
 - Ice Warden: `thrust`; `cast` for Frozen Road, Icicle Ring, Spear Hail and Freezing Gale
 - Mirror Knight: `slash`; `guard` for Mirror Shield and Reflection

@@ -309,6 +309,24 @@ What the views taught:
   Wellcome Collection `B20133856`). A true leap, then a true bunch with the hind paws passing the forelegs.
 - **The whole body howls**: the rump sinks, the back slopes, the chest lifts. A head tipped back on a level body looks stuck on.
 
+## One who stands rooted, with a face and hands (thornmother, 2026-12-23)
+`src/handdrawn/thornmother/`, the same pen and the same kind of skeleton. From `art/src`: `python3 -m handdrawn.thornmother --force`
+builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m handdrawn.thornmother.burst` the thorns of her slam.
+- **What never moves is drawn once**: her gown of roots is the same in every view and drawing. She bends, turns and reaches from the
+  waist up only.
+- **Her trunk is one ribbon bent along its middle.** Hip, waist and chest as separate pieces came apart when she is bent double.
+- **What she holds is where her hands are**: `rh`/`lh = None` puts a hand on the light, so they never part. Let go of, the light lies on
+  her breast, or it shone through a bowed face.
+- **A face 14 px wide is placed pixel by pixel in every view**, its expressions too; no general shape survives that size.
+- **An arm seen from behind shows whole or not at all**: under 90 px of it in sight it read as a stray stick.
+- **A strike lands where it is drawn.** The game's ground is seen at a slant: the whip that reaches 76 px to the side reaches 37 up or down
+  the picture (`GROUND`, `flung`), and `WHIP` in `thornmother.gd` is that same ellipse. Whoever stands beyond it gets a strike of
+  which the effect is drawn at *him* (the thorns).
+- **A tall boss** stands lower in the arena (`arena.gd`), needs her row on the ground given (`GROUND_ROW`), and is met by a sword
+  anywhere on her foot (`nearest`).
+- **What she was may have one view only** (Old Mother Oak, from the cast): `Boss.Freed` and `cbDrawFall` then take its front, leave it
+  where she was rooted, and give it a broader shadow.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -422,4 +440,6 @@ What the views taught:
   drawing at 5x, every head at 7x and every pose in a row of five: the howl's ears, the bowed head from the back diagonal, the snout, the
   bite and the bell from the front, the ruff in the wind. Then his coat, which swam as he breathed and walked, and with it the fangs,
   the nose, the lip and the mane's light. Then the tail's flame and the strap's torn ends, and from the side the mane's lower edge and
-  the chest. Waiting for the user's verdict.
+  the chest. "The gloomhound is pretty good": approved.
+- 2026-12-23: the Thornmother drawn anew: 48 drawings a view, 240 in all (idle 8, lash_windup 4, lash 6, slam_windup 4, slam 6,
+  weep_windup 4, weep 8, death 8), in the game (cell 188), with her cleansing. Waiting for the user's verdict.
