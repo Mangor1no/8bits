@@ -11,6 +11,7 @@ function cbBoss(kind) {
   for (const [, , , sheet] of Object.values(B.anims)) if (sheet) img(sheet);   // now, or it vanishes at its first strike while they load
   if (B.was) img(B.cleansed.sheet);
   if (B.shadowL) img(FX(PROJ.impacts['step-dust'].sheet));      // (gbDust)
+  if (B.briar) Object.values(BRIAR).forEach(img);
   for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) img(s);      // what it summons
   return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
     act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0 }, B.at ? { x: B.at[0], y: B.at[1] } : {});
@@ -160,7 +161,7 @@ function cbDrawFall(ctx, e) {
       const dx = cb.hero.x - e.x, dy = cb.hero.y - e.y, side = dx > 0 ? -22 : 22;
       e.at = B.move !== 'rooted' && !B.cleansed.lies && dy > 0 && dy < 34 && Math.abs(dx) < 20 && [[0, -Math.min(34 - dy, 18)], [dx + side, 0], [dx - side, 0]]
         .map(q => q.map(Math.round)).find(q => !blocked(e.x + q[0], e.y + q[1], 8)) || [0, 0];       // further back, or beside him
-      e.freed = dy - e.at[1] >= Math.abs(dx - e.at[0]) ? 'down' : dx < e.at[0] ? 'left' : 'right';
+      e.freed = !B.cleansed.side && dy - e.at[1] >= Math.abs(dx - e.at[0]) ? 'down' : dx < e.at[0] ? 'left' : 'right';
     }
     const f = Math.floor(Math.max(0, t) / S[2]), [a, col] = f < S[1] ? [S, f] : [I, Math.floor((t - S[1] * S[2]) / I[2]) % I[1]];
     groundShadow(ctx, x + e.at[0], y + e.at[1], ...(w > 64 ? [w * 5 / 16, 4] : []));       // (a tree's roots are wide, and it has only its front)

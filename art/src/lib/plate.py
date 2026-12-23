@@ -84,11 +84,12 @@ class Seen:
     __slots__ = 'a', 't', 'p', 'n', 'cap', 'light', 'near'
 
 
-def look(view, frame, rings, depth, snap=(0, 0), hard=False, caps=True, inside=False):
+def look(view, frame, rings, depth, snap=(0, 0), hard=False, caps=True, inside=False, placed=None):
     """The pixels that see a plate: {(column, row up): Seen}, in whole pixels from the creature's foot. depth: how much of the
-    ground's depth shows up the picture. hard: flat facets (a blade), or else round. inside: its inner side is seen, too."""
+    ground's depth shows up the picture. hard: flat facets (a blade), or else round. inside: its inner side is seen, too.
+    placed: where each point of the rings is, if the piece is bent (a back) and no frame can say it."""
     across, to_us = (view.c, view.s, 0), (-view.s, view.c, 0)
-    world = [[frame(*p) for p in r] for r in rings]
+    world = placed or [[frame(*p) for p in r] for r in rings]
     m, n = len(rings), len(rings[0])
 
     def project(q):

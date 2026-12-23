@@ -109,7 +109,7 @@ def frames_of(boss):
 
 PAGE = 2896 * 2896                                   # the most pixels in one sheet
 SIDE = 4096                                          # and the longest side that every phone's graphics can hold
-FOUR_LEGS = {'gloomhound'}                           # its shadow lies along its body
+FOUR_LEGS = {'gloomhound': 4, 'bramblebeast': 6}     # its shadow lies along its body; its paws are the lowest so-many-th of it
 
 
 def pack(boss, fr, canvas, anims):
@@ -155,7 +155,7 @@ def pack(boss, fr, canvas, anims):
         return low[2] - low[0]
     shadow = {'shadowW': max(6, round(footing('down') * 0.45))}
     if boss in FOUR_LEGS:                            # (its paws alone: a loose end of its collar hangs low in front)
-        shadow = {'shadowW': round(footing('down', 6) * 0.45), 'shadowL': round(footing('right') * 0.55)}
+        shadow = {'shadowW': round(footing('down', 6) * 0.45), 'shadowL': round(footing('right', FOUR_LEGS[boss]) * 0.55)}
     name, chapter = BOSSES[boss]
     grid = [[(lambda i, a=a, d_i=d_i, n=n: sheets[a].crop(((i % n) * cell, (table[a][0] + d_i) * cell, (i % n + 1) * cell,
                                                         (table[a][0] + d_i + 1) * cell))) for a, n, _ in anims] for d_i in range(8)]

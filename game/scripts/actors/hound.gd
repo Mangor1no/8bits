@@ -54,7 +54,6 @@ var round_him := 0.0                                   # the hunt: where round h
 var side := 1.0                                        # how far it still has to go, and how it passes a column
 var left := 0.0
 var past := 0
-var pack: Array[Foe] = []
 
 
 func _ready() -> void:
@@ -64,11 +63,7 @@ func _ready() -> void:
 	var width := float(info["shadowW"])
 	aloft = range(8).map(func(d): return footprint(length * 0.8, width * 0.8, d * PI / 4.0))
 	broad = range(8).map(func(d): return footprint(length * BROAD[0], width * BROAD[1], d * PI / 4.0))
-	var wolf: Dictionary = Game.data("enemies/shadows.json")["gloom-wolf"]
-	pages.append(Game.tex(wolf["sheet"]))
-	for a: Array in wolf["anims"].values():
-		if a.size() > 3:
-			pages.append(Game.tex(a[3]))
+	_knows("gloom-wolf")
 	for k in ["smash-hit", "shadow-hit", "step-dust"]:
 		pages.append(Game.tex("fx/" + Game.data("fx/projectiles.json")["impacts"][k]["sheet"]))
 	again = {"pounce": Game.now() + 2500, "hunt": Game.now() + 5000}       # it begins with what is easy to read
@@ -222,7 +217,7 @@ func _pounce(hero: Hero) -> void:
 	var room := _room()
 	goal = hero.global_position - way * Vector2(1, FLAT) * length * 0.7       # its forepaws come down on him, not its middle
 	goal = goal.clamp(room.position, room.end)
-	while not _free(goal) and goal != global_position:
+	while _shut(goal, 2.0) and goal != global_position:
 		goal = goal.move_toward(global_position, 4.0)
 	attack = "pounce"
 	struck = false
@@ -268,7 +263,7 @@ func _open(hero: Hero, way: float) -> int:
 	var end := global_position
 	for i in range(1, 5):
 		var spot := _beside(hero, here.angle() + way * ROUND * i / 4.0, _wide(here.length()))
-		if not _free(spot) or test_move(Transform2D(0.0, end), spot - end):
+		if _shut(spot, 2.0) or test_move(Transform2D(0.0, end), spot - end):
 			break
 		far = i
 		end = spot
@@ -347,47 +342,13 @@ func _harm() -> int:
 func _land(hero: Hero, _dmg: int) -> void:
 	super(hero, _harm())
 	if roused and attack == "howl" and _can("pack"):
-		_call(hero)
-
-
-func _call(hero: Hero) -> void:
-	pack = pack.filter(func(w): return is_instance_valid(w) and not w.dead)
-	collision_mask = WALLS                             # they may stand where it can't
-	for side_ in [-1.0, 1.0]:
-		if pack.size() >= PACK:
-			break
-		var w := Foe.new()
-		w.kind = "gloom-wolf"
-		w.position = _flank(hero, side_)
-		get_parent().add_child(w)
-		w.next_attack = Game.now() + 1500
-		pack.append(w)
-		FX.impact(get_parent(), "shadow-hit", w.position + Vector2(0, -10))
-	collision_mask = WALLS | PEN
-	_took("pack")
-
-
-func _flank(hero: Hero, side_: float) -> Vector2:
-	## A place for a wolf of its pack on this side of it, seen from Lio, or as near to that, away from him first, as there is
-	## room and it is seen: not behind its body.
-	var way := (hero.global_position - global_position).angle() + side_ * PI / 2.0
-	for i in 13:
-		for turn in [i, -i]:
-			var off := Vector2.from_angle(way + side_ * turn * PI / 12.0) * Vector2(56, 30)
-			var at := (global_position + off).round()
-			if (off.y > 8.0 or absf(off.x) > 50.0) and _free(at) and at.distance_to(hero.global_position) > 30.0 \
-					and pack.all(func(w): return w.position.distance_to(at) > 24.0):
-				return at
-	return global_position
+		_call(hero, "gloom-wolf", PACK)
+		_took("pack")
 
 
 func _room() -> Rect2:
 	## Where its feet may go, 2 px clear of its walls.
 	return get_parent().get_parent().camera.bounds.grow_individual(-ROOM[0], -ROOM[1], -ROOM[2], -ROOM[3])
-
-
-func _free(spot: Vector2) -> bool:
-	return not _shut(spot, 2.0)
 
 
 func _dust(ahead: float) -> void:
@@ -446,10 +407,6 @@ func take_hit(dmg: int, at: Vector2, tier: Dictionary, stun_ms := 0) -> void:
 func on_death() -> void:
 	super()
 	collision_mask = WALLS                             # Biscuit is smaller than it was
-	for w in pack:
-		if is_instance_valid(w) and not w.dead:
-			w.hp = 0
-			w.fall()
 
 
 func _end(hero: Hero) -> void:

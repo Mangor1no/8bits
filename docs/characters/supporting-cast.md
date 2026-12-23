@@ -156,7 +156,7 @@ Traders in the capital, Aurel. Never on screen in Part 1; their letters arrive i
 **Signature expression.** **One nod** (a single, slow, approving nod).
 
 ### Truffle *(creature)*
-A small, round, very confused **piglet** owned by a bear-folk farmer. Shadow form: the Bramblebeast. 12 × 10 px. Defends the wall in Ch 24 with "the whole Bearclan."
+A small, round, very confused **piglet** owned by a bear-folk farmer. Shadow form: the Bramblebeast, who has the same curly pink tail. 14 × 18 px from the front, 25 × 21 from the side. Defends the wall in Ch 24 with "the whole Bearclan."
 
 ### Beastkin townsfolk (crowd set)
 Wolf-folk (tall, lean, grey/brown), fox-folk (small, quick, rust-red), bear-folk (huge, round, brown), tortoise-folk (slow, mossy). Shared wardrobe: grass weave, hide, beads, hearth-orange accents.

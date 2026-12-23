@@ -385,6 +385,39 @@ sides. Rings run from left to right in front, or the plate shows its inside.
   tan it is wood), Aldric's journal alight in its chest. Not at its feet: Lio stands there after the last blow, and hid it. It lies where he
   fell (`clear_of`), so his feet keep 18 px off the lower edge (`ROOM`).
 
+## One with a round body and a thicket on his back (bramblebeast, 2026-12-23)
+`src/handdrawn/bramblebeast/`. From `art/src`: `python3 -m handdrawn.bramblebeast --force` builds his eight projects at once (25 s), `--plan` the plan,
+`python3 -m handdrawn.bramblebeast.truffle --force` who he was, `python3 -m handdrawn.bramblebeast.thorns` his quills and the brambles for the game.
+- **A round beast is a lathe** (`BODY`, `HEAD`, `JAW` in `drawing.py`: how far it goes up, down and out, row by row along the spine; `lib/plate.py`
+  inks it). His stripe, his belly and the pink of his snout are laid down once, on the solid, so one coat and one light hold in all eight views and
+  no patch swims. A back that bends gives `look` its points (`placed`). What is thin or flows (canes, tusks, tail, ears) is the pen's, from
+  places on that body.
+- **He has to belong to the others** ("the boar color is not matching with the game aesthetic"): he was a natural brown boar on a brown floor, fine
+  by every check I had, because I had only ever looked at him alone. A boss is a creature of shadow: cool and dark (blue-violet, most of him under
+  half brightness), in blocks (black legs and back, a paler muzzle), with the violet light that burns on the hound, and nothing warm on him but the
+  clue. So a palette comes first: draw one standing pose in several, on the arena's floor, with the bosses the user has approved beside it.
+- **Measure the build against a professional sheet** ("its legs are quite long for a boar"): seen from the side his belly hung at 37 % of the height of
+  his back, now at 28 %; the hunt-animals boar, a chubbier style, has 17 %. Measure the body alone and all of them alike: with the thicket in
+  the height, he had passed as short-legged. Shorter legs need crouches that are less deep, feet lifted less high, and a snout that stops at the ground
+  (`SNOUT`): scale them all by the same share, then look at the lying, sitting and rolling drawings first. And look at what the packer
+  measures from the new drawings: his chin hung as low as his paws now, so his shadow came out half as long again, and with it his `reach` in the
+  game (`FOUR_LEGS` says how low the paws alone are).
+- **A thicket is separate canes, each with a line of its own**: arcs that leave his back and bend over (`HOOPS`, `CREST`), and a few wound right round
+  him (`WOUND`). Drawn as one mass they were rags. One that points at us leans aside, or it is a blob.
+- **They tell what he will do**: at rest they hang; drawn in they lie flat (`bristle` below 0), then they stand straight up and fly.
+- **The clue sits where every view can show it**: his curly tail is lifted clear of the rump and the canes from the front diagonals, and left out
+  from the front, where only stray pink was seen. Truffle has the same tail in the same pinks, and stands sideways when he is freed
+  (`_free_it`; `side` on the page), or nobody sees it.
+- **A tusk is a big curve or it is a tooth**, and its smear is one full crescent for a drawing and a half; from the side only the near tusk's.
+- **A shut eye is a lit lid with a line under it.** Dark, it is a hole.
+- **Lying down, his forearms lie on the ground beside him** (`lies`), his elbows drawn back; else a foreleg stands under him like a post.
+- **At 13 px a face is placed by the pixel** (Truffle: `SNOUT_AHEAD`, `LOOP`): the lathe's snout was a moustache from the front, his curl a cloud.
+  Two nostrils, a ring with a hole you can see through. His size is one number (`K`).
+- **What lies on the ground is as flat as the ground**: the rings of thorns and the lines his quills take are squeezed to .62 up and down the
+  picture, as the markers are; each thorn that flies out comes down from the height of his back.
+- **What throws Lio needs a shadow that stays below** (`Hero._fly`): he rises on the sprite alone, his feet and his shadow go along the ground,
+  he can't be hit until he has landed, and if it kills him he lands first.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -508,4 +541,8 @@ sides. Rings run from left to right in front, or the plate shows its inside.
   drawn anew in all five views.
 - 2026-12-23: the Shade Sentinel drawn anew: 68 drawings a view, 544 in all (idle 8, walk 12, cleave_windup 4, cleave 6, whirl_windup 4,
   whirl 2, rush_windup 4, rush 6, bash_windup 4, bash 6, daze 4, death 8), in the game and on the page (cell 128, three pages), with the empty
-  armour he leaves (idle 8). Waiting for the user's verdict.
+  armour he leaves (idle 8). Then his sword's hilt, which his hand had covered. "Next boss".
+- 2026-12-23: the Bramblebeast drawn anew: 74 drawings a view, 592 in all (idle 8, walk 12, stampede_windup 4, stampede 6, gore_windup 4, gore 6,
+  quills_windup 4, quills 6, wallow_windup 4, wallow 8, daze 4, death 8), in the game and on the page (cell 128, three pages), with Truffle (idle 8,
+  walk 8, talk 6, shake 8, in four views). First verdict: "the boar color is not matching with the game aesthetic", "its legs are quite long for a
+  boar": his coat turned from russet to night violet and his body hung a third lower on shorter legs, the same day.

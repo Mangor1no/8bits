@@ -6,8 +6,8 @@ who is a tree (96 x 100, anchor (48, 85)).
              sparks behind), talk (arms waving, mouth going). 4 directions.
     Biscuit  the Hendersons' old sheepdog: idle (tail, ear twitch, breathing), walk (trot),
              talk (barks), shake (himself off, once the smoke is gone) and wag. 4 directions.
-    Truffle  the confused piglet: idle (sniffing, eyes wandering), walk (trot, bounce),
-             talk (oinks). 4 directions.
+    Truffle  the confused piglet the Bramblebeast was (handdrawn/bramblebeast/truffle.py): idle (where
+             is he? he looks about, his head tilted), walk (trot, bounce), talk (oinks), shake. 4 directions.
     Sal      merfolk trader in her wheeled water barrel under a striped awning: idle (the water
              sloshes), walk (the barrel rolls, wheels turning), talk. 4 directions. Her upper
              body is drawn like the townsfolk (npc.py) and set into the barrel.
@@ -15,7 +15,7 @@ who is a tree (96 x 100, anchor (48, 85)).
              rocks the seed of light, her leaves and braids sway, a blink), talk. Faces the player:
              one direction.
 
-Every frame is a {(x, y): (r, g, b, a)} map, like figure.render. Left is right mirrored.
+Every frame is a {(x, y): (r, g, b, a)} map, like figure.render. Left is right mirrored, but for Truffle.
 """
 import math
 import os
@@ -65,7 +65,8 @@ def _frames(b, action, direction):
     ax = b.anchor[0]
     out_frames = []
     for i in range(n):
-        view = 'right' if direction == 'left' else direction
+        own = 'left' in getattr(b.draw, 'views', ())        # drawn from its left, too, not mirrored
+        view = 'right' if direction == 'left' and not own else direction
         px, glow, shadow = b.draw(view, action, i)
         out = {}
         if shadow and figure.BAKE_SHADOW:
@@ -75,7 +76,7 @@ def _frames(b, action, direction):
             layer[(x, y)] = _rgba(col, a)
         for (x, y), col in px.items():
             layer[(x, y)] = col if isinstance(col, tuple) else _rgba(col)
-        if direction == 'left':
+        if direction == 'left' and not own:
             layer = {(2 * ax - 1 - x, y): c for (x, y), c in layer.items()}
         for (x, y), c in layer.items():
             if 0 <= x < w and 0 <= y < h:
@@ -576,145 +577,6 @@ def _biscuit(view, action, i):
 
 
 # ---------------------------------------------------------------------------
-# Truffle, the tiny confused piglet
-# ---------------------------------------------------------------------------
-PINK = ['#FFD2D6', '#F4A6B0', '#E08A98', '#C46A7C']
-SNOUT = ['#FFC0C8', '#F09AA8', '#D87A8A']
-PIG = {'n': '#7A3A48', 'M': '#8A6A4A', 'm': '#6A4E36', 'W': '#FFFFFF', 'd': '#2B2230', 'k': '#6A4A50',
-       'x': '#F08090', 'o': '#4A2A34'}
-LOOK = [(0, 0), (0, 0), (1, 0), (1, 0), (0, 0), (-1, 0), (0, 0), (0, 0)]   # his eyes wander
-
-
-PIG_FAR = ['#D07C8C', '#B86274', '#9E5062']
-HOOF = ['#7A5258', '#5A3A42']
-
-
-def _hoof(x, top, ground, lift, dx, far=False):
-    """A short, chunky 3 px piglet leg, lit from the left, on a dark cloven hoof. Far legs are
-    a shade darker so they read as behind."""
-    pal = PIG_FAR if far else PINK[1:]
-    cells = {}
-    gy = ground - lift
-    for y in range(top, gy):
-        for k in range(3):
-            cells[(x + dx + k, y)] = pal[k]
-    cells.update({(x + dx, gy): HOOF[0], (x + dx + 1, gy): HOOF[1], (x + dx + 2, gy): HOOF[0]})
-    return cells
-
-
-def _pig_ear(hx, hy, side, inner=True):
-    """A floppy ear folded forward, on the left (side -1) or right (+1) of the head."""
-    e = {}
-    for (dx, dy, k) in ((-6, -7, 1), (-5, -7, 1), (-7, -6, 1), (-6, -6, 0), (-5, -6, 1), (-4, -6, 2),
-                        (-7, -5, 2), (-6, -5, 1), (-5, -5, 2), (-6, -4, 3)):
-        col = PINK[k] if not (inner and k == 0) else PIG['x']
-        e[(hx + dx * -side - (1 if side > 0 else 0), hy + dy)] = col
-    return e
-
-
-PIG_BROWS = {'idle': [(0, 0), (0, 0), (0, 1), (0, 1), (0, 0), (1, 0), (1, 0), (0, 0)]}
-
-
-def _truffle(view, action, i):
-    c = Canvas()
-    walk = action == 'walk'
-    la, lb, bounce = _trot(i) if walk else (0, 0, 0)
-    oink = action == 'talk' and i in (1, 2, 4)
-    sniff = action == 'idle' and i in (2, 3)
-    up = 1 - bounce - (1 if oink else 0)        # sits low: short little legs
-    ground = AY
-    curl = (i // 2) % 2
-    if view == 'right':
-        far = [_hoof(AX - 9, AY - 7 + up, ground, lb, lb, True), _hoof(AX + 5, AY - 7 + up, ground, la, la, True)]
-        # curly tail
-        c.part({(AX - 11, AY - 10 + up): PINK[2], (AX - 11, AY - 12 + up - curl): PINK[2],
-                (AX - 12, AY - 12 + up - curl): PINK[2], (AX - 12, AY - 13 + up - curl): PINK[2],
-                (AX - 11, AY - 14 + up - curl): PINK[2]})
-        # the floppy ear, behind the crown of the head, tipping forward
-        ey0 = AY - 19 + up
-        c.part({(AX + 1, ey0): PINK[1], (AX + 2, ey0): PINK[1], (AX + 1, ey0 + 1): PINK[1], (AX + 2, ey0 + 1): PIG['x'],
-                (AX + 3, ey0 + 1): PINK[1], (AX + 3, ey0 + 2): PINK[2], (AX + 4, ey0 + 2): PINK[2],
-                (AX + 2, ey0 + 2): PINK[2], (AX + 1, ey0 + 2): PINK[2]})
-        body = blob(AX - 3, AY - 8 + up, 8, 5.5, PINK)
-        head = blob(AX + 4, AY - 11 + up, 6.5, 6, PINK)
-        body.update(head)
-        c.part(body)
-        torso = {q for q, v in c.px.items() if v != OUT}
-        for h in far:
-            attach(c, h, behind=True)
-        attach(c, _hoof(AX - 6, AY - 7 + up, ground, la, la), behind=torso)
-        attach(c, _hoof(AX + 2, AY - 7 + up, ground, lb, lb), behind=torso)
-        sy = AY - 11 + up + (-1 if oink else 0)
-        sn = blob(AX + 11 + (0.5 if sniff else 0), sy + 1, 1.8, 2.3, SNOUT)
-        c.part(sn)
-        nx = max(x for x, _ in sn)
-        c.raw({(nx, sy + 1): PIG['n'], (nx - 1, sy + 2): PIG['M'], (nx - 2, sy + 2): PIG['m']})
-        dx, _ = LOOK[i % 8] if action == 'idle' else (0, 0)
-        ex, ey = AX + 5, AY - 13 + up
-        c.raw({(ex, ey): PIG['d'], (ex + 1, ey): PIG['d'], (ex, ey + 1): PIG['d'], (ex + 1, ey + 1): PIG['d']})
-        c.raw({(ex + (1 if dx > 0 else 0), ey): PIG['W']})
-        c.raw({(ex - 1, ey - 2 + (1 if dx < 0 else 0)): PINK[3], (ex, ey - 2): PINK[3]})        # puzzled brow
-        c.raw({(ex - 1, ey + 3): PIG['x'], (ex, ey + 3): PIG['x']})
-        if oink:
-            c.raw({(nx - 2, sy + 3): PIG['o'], (nx - 3, sy + 3): PIG['o']})
-        else:
-            c.raw({(nx - 3, sy + 3): PINK[3]})
-        c.raw({(AX - 6, AY - 6 + up): PIG['M'], (AX - 5, AY - 6 + up): PIG['m'], (AX - 5, AY - 7 + up): PIG['M']})
-        shadow = (AX, AY, 10, 2)
-    else:
-        legs = [_hoof(AX - 5, AY - 7 + up, ground, la, 0), _hoof(AX + 2, AY - 7 + up, ground, lb, 0)]
-        hx, hy = AX, AY - 13 + up
-        if view == 'down':
-            c.part(_pig_ear(hx, hy, -1) | _pig_ear(hx, hy, 1))
-            whole = blob(AX, AY - 8 + up, 8, 5.5, PINK)
-            whole.update(blob(hx, hy, 7.5, 6.2, PINK))           # one round piglet, no seam
-            c.part(whole)
-            for h in legs:
-                attach(c, h, behind=True)
-            sy = hy + 2 + (-1 if oink else 0)
-            sn = blob(hx, sy + 0.5, 3.2, 2.4, ['#FFD0D6', '#F8B0BA'], bands=(0.2,))
-            rim = {q: '#B05468' for q in sn if any((q[0] + a, q[1] + b) not in sn
-                                                   for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
-            c.raw(sn | rim)
-            face = {(hx - 2, sy): PIG['n'], (hx + 1, sy): PIG['n'], (hx - 1, sy + 1): PIG['M'],
-                    (hx, sy + 2): PIG['m'], (hx + 2, sy + 1): PIG['M'], (hx - 2, sy + 2): PIG['M']}
-            dx, _ = LOOK[i % 8] if action == 'idle' else (0, 0)
-            # big glossy eyes; the glints don't agree on where to look
-            for k, ex in enumerate((hx - 5, hx + 3)):
-                face.update({(ex, hy - 2): PIG['d'], (ex + 1, hy - 2): PIG['d'], (ex, hy - 1): PIG['d'],
-                             (ex + 1, hy - 1): PIG['d'], (ex, hy - 3): PIG['d'], (ex + 1, hy - 3): PIG['d']})
-                gx = ex + (k if dx == 0 else (1 if dx > 0 else 0))
-                face[(gx, hy - 3)] = PIG['W']
-            # puzzled brows: one up, one down
-            b1, b2 = PIG_BROWS['idle'][i % 8] if action == 'idle' else (0, 0)
-            face.update({(hx - 6, hy - 5 - b1): PINK[3], (hx - 5, hy - 5 - b1): PINK[3],
-                         (hx + 3, hy - 4 - b2): PINK[3], (hx + 4, hy - 5 - b2): PINK[3]})
-            face.update({(hx - 7, hy): PIG['x'], (hx - 6, hy): PIG['x'], (hx + 5, hy): PIG['x'], (hx + 6, hy): PIG['x']})
-            if oink:
-                face.update({(hx - 1, sy + 3): PIG['o'], (hx, sy + 3): PIG['o']})
-            else:
-                face.update({(hx - 1, sy + 3): PINK[3]})
-            if sniff:
-                face.update({(hx - 4, sy + 1): '#E6ECF0', (hx + 4, sy): '#E6ECF0'})
-            c.raw(face)
-        else:
-            c.part(_pig_ear(hx, hy, -1, False) | _pig_ear(hx, hy, 1, False))
-            c.part(blob(hx, hy, 7.5, 6.2, PINK))
-            c.part(blob(AX, AY - 8 + up, 8, 5.8, PINK))
-            for h in legs:
-                attach(c, h, behind=True)
-            ty = AY - 13 + up
-            ty = AY - 10 + up
-            dk = '#A04A5E'
-            c.raw({(AX, ty + 1): dk, (AX, ty): dk, (AX + 1, ty - 1 - curl): dk, (AX + 2, ty - 1 - curl): dk,
-                   (AX + 3, ty - 2 - curl): dk, (AX + 2, ty - 3 - curl): dk, (AX + 1, ty - 3 - curl): dk,
-                   (AX, ty - 2 - curl): dk, (AX + 1, ty - 2 - curl): PINK[0], (AX + 2, ty - 2 - curl): PINK[1]})
-            c.raw({(AX + 4, AY - 6 + up): PIG['M'], (AX + 5, AY - 6 + up): PIG['m']})
-        shadow = (AX, AY, 8, 2)
-    return c.px, None, shadow
-
-
-# ---------------------------------------------------------------------------
 # Sal, in her barrel chair
 # ---------------------------------------------------------------------------
 def _sal_char():
@@ -963,22 +825,26 @@ def _sal_extra(view, action, i, top):
 
 
 # ---------------------------------------------------------------------------
-# Old Mother Oak, drawn by hand (handdrawn/thornmother/oak.py): read from her Pixelorama project
+# Truffle and Old Mother Oak, drawn by hand (handdrawn/): read from their Pixelorama projects
 # ---------------------------------------------------------------------------
 OW, OH, OAX, OAY = 96, 100, 48, 85
 
 
-def hand_drawn(project, shadow):
-    """The model of one who is drawn from the front alone in a Pixelorama project, art/handdrawn/<project>.pxo."""
+def hand_drawn(projects, shadow):
+    """The model of one who is drawn in Pixelorama, art/handdrawn/<project>.pxo: from the front alone in one project, or in one
+    for each direction, {direction: project}."""
+    if isinstance(projects, str):
+        projects = {'down': projects}
     drawn = {}
 
     def model(view, action, i):
-        if not drawn:
-            pics, tags = posed_frames(os.path.join(ROOT, 'handdrawn', f'{project}.pxo'))
-            drawn.update({name.split()[0]: pics[a:b + 1] for name, a, b in tags})
-        im = drawn[action][i][0]
+        if view not in drawn:
+            pics, tags = posed_frames(os.path.join(ROOT, 'handdrawn', f'{projects[view]}.pxo'))
+            drawn[view] = {name.split()[0]: pics[a:b + 1] for name, a, b in tags}
+        im = drawn[view][action][i][0]
         px = im.load()
         return {(x, y): px[x, y] for y in range(im.height) for x in range(im.width) if px[x, y][3]}, {}, shadow
+    model.views = projects
     return model
 
 
@@ -990,7 +856,8 @@ def frames(b, action, direction):
 
 FLICK_B = Beast('Flick', _flick, [('idle', 8), ('walk', 8), ('talk', 6)])
 BISCUIT = Beast('Biscuit', _biscuit, [('idle', 8), ('walk', 8), ('talk', 6), ('shake', 8), ('wag', 4)])
-TRUFFLE = Beast('Truffle', _truffle, [('idle', 8), ('walk', 8), ('talk', 6)])
+TRUFFLE = Beast('Truffle', hand_drawn({'down': 'truffle-down', 'left': 'truffle-side-left', 'right': 'truffle', 'up': 'truffle-up'}, (AX, AY, 8, 2)),
+                [('idle', 8), ('walk', 8), ('talk', 6), ('shake', 8)])
 SAL_B = Beast('Sal', None, [('idle', 10), ('walk', 8), ('talk', 6)])
 SAL_B.rider = Rider(_sal_cached, _sal_layers, SAL_LIFT, SAL_CUT, extra=_sal_extra)
 OAK = Beast('Old Mother Oak', hand_drawn('old-mother-oak', (OAX, OAY, 30, 3.5)), [('idle', 8), ('talk', 6)], dirs=('down',), size=(OW, OH),

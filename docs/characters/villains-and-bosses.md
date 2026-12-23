@@ -150,11 +150,12 @@ each time, not copies.
 
 **Playable in the preview page** (Combat tab, and the Foes tab with each move and how to beat it; `index.html`
 `BOSS_FIGHT`). Everything they do is telegraphed in red and can be walked or Stepped out of; numbers are first guesses.
-All 27 bosses are playable. Arc 1's three are below; from Arc 2 on each boss is data (`BOSS_FIGHT`: its abilities, phases,
+All 27 bosses are playable. Those that the Godot game has too are below; from Arc 2 on each boss is data (`BOSS_FIGHT`: its abilities, phases,
 script), and the Foes tab lists every ability's tell, hit and how to beat it.
 - **Gloomhound Alpha:** a hunter. Bite up close; Pounce chains straight into a Bite; **The Hunt** (its signature): it runs a half circle round Lio, its line following him, then locks and lunges from behind (a column in the way: it pounces over it). At half HP it Howls and two gloom-wolves join; they fall with it. The Godot game has all five moves too (`game/scripts/actors/hound.gd`).
 - **The Thornmother:** rooted; she shapes the arena. Thorn Lash (two lashes and a whip-crack band); **Bramble Hedges** (her signature): thorn lines that stay as hedges for 4.5 s, walling Lio in; Creeping Roots (eruptions walking from her toward him); Weep (thorns all round her except at her trunk: run in, not out); from half HP crows and bramble-snakes. Cleansed: Old Mother Oak.
 - **Shade Sentinel:** slow, heavy, never stops. Cleave; **Whirlwind** (its signature): it spins and walks Lio down, the ring going with it; Shield Rush (crashes into columns, DAZED) chaining into a Quake (two shockwaves that blow him back); Shade Blade, thrown out and back. From half HP every Cleave ends in a Whirlwind. The Godot game has all but the Shade Blade (`game/scripts/actors/sentinel.gd`). Cleansed: nothing gets up; the suit lies there, old and rusty, with Aldric's journal in its chest plate.
+- **Bramblebeast:** whatever stands before him he runs down. **Gore Toss** (his signature): Lio flies up and lands hard a long way off; Stampede: he paws the ground, charges to the wall, wheels round and charges again (into a column: DAZED); Quill Burst: his thorns fly out all round, and leave lines of brambles; Bramble Wallow against whoever stays at his side (thorns round him, then a wider band: back in!); from half HP he Squeals and two thorn boars join, who go when he does. The Godot game has all five moves (`game/scripts/actors/bramblebeast.gd`). Cleansed: Truffle, with the curly tail he had all along.
 
 **Signatures (Arcs 1-3).** Each boss has one move no other has: the Gloomhound's Hunt (flanking charge), the Thornmother's
 hedges, the Sentinel's Whirlwind (a walking ring), the Bramblebeast's Gore Toss (Lio thrown into the air), the Mirror

@@ -41,6 +41,8 @@ func _ready() -> void:
 				boss = Thornmother.new()
 			"sentinel":
 				boss = Sentinel.new()
+			"bramblebeast":
+				boss = Bramblebeast.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

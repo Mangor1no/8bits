@@ -13,6 +13,8 @@ const SPEED := 76.0                                    # px/s
 const BASE_DAMAGE := 10
 const HIT_FRAME := 3                                   # the frame a swing lands on
 const IFRAMES_MS := 800
+const TOSS_MS := 620                                   # thrown into the air (the Bramblebeast's tusks): so long, and so high
+const TOSS_HIGH := 34.0
 
 var moves: Dictionary
 var flow: Dictionary
@@ -28,6 +30,8 @@ var step_charges := 2
 var step_recharge_at := 0
 var safe_until := 0
 var hurt_until := 0
+var toss_from := -TOSS_MS
+var toss_way := Vector2.ZERO
 var touch_move := Vector2.ZERO
 var touch_attack := false
 var touch_step := false
@@ -55,6 +59,9 @@ func _physics_process(_dt: float) -> void:
 	if step_charges < 2 and t >= step_recharge_at:
 		step_charges += 1
 		step_recharge_at = t + int(moves["step"]["recharge_ms"])
+	if t < toss_from + TOSS_MS or sprite.position.y < 0.0:
+		_fly(float(t - toss_from) / TOSS_MS)
+		return
 	if dead:
 		_animate()
 		if anim_time() > 7 * 140 + 600 and not is_queued_for_deletion():
@@ -96,6 +103,20 @@ func _physics_process(_dt: float) -> void:
 	move_and_slide()
 	_animate()
 	_iframe_look()
+
+
+func _fly(k: float) -> void:
+	## Up, over, and down hard.
+	touch_attack = false
+	touch_step = false
+	velocity = toss_way
+	move_and_slide()
+	sprite.position.y = minf(0.0, -roundf(4.0 * TOSS_HIGH * k * (1.0 - k)))
+	_animate()
+	if k >= 1.0:
+		hurt_until = Game.now() + 160
+		Game.shake(2, 160)
+		FX.impact(get_parent(), "step-dust", global_position, 0)
 
 
 func _eased_out() -> Vector2:
@@ -196,6 +217,10 @@ func take_hit(damage: int, from: Vector2, tier: Dictionary, stun_ms := 0) -> voi
 	Game.hero_hp = hp
 	safe_until = Game.now() + IFRAMES_MS
 	hurt_until = Game.now() + 300
+	if tier.has("toss_px"):
+		toss_from = stop_until
+		toss_way = kb_dir * float(tier["toss_px"]) / (TOSS_MS / 1000.0)
+		safe_until = toss_from + TOSS_MS + 300
 	swing = {}
 	queued = false
 	if not dead:

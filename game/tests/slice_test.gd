@@ -332,8 +332,11 @@ func _ready() -> void:
 		hero.safe_until = Game.now() + 100000             # keep him standing through the tour
 		hero.position = boss.position + Vector2(0, 30)
 		await frames(110)
-		if boss.state in ["windup", "strike", "rest", "move"] and boss.marker != null:
+		var own: Dictionary = boss.get_script().get_script_constant_map().get("OWN", {})       # (and the moves that only this one has)
+		if (boss.state in ["windup", "strike", "rest", "move"] or own.has(boss.state)) and boss.marker != null:
 			struck += 1
+		else:
+			print("  %s: state %s" % [bid, boss.state])
 		if bid == "hollow-keeper" or bid == "keeper-21":
 			boss.safe_until = 0
 			boss.take_hit(int(boss.max_hp * 0.55), hero.position, {"hitstop_ms": 0}, 0)
@@ -653,6 +656,92 @@ func _ready() -> void:
 	check(ss.freed != null and ss.freed.entry["name"] == "The Empty Armour" and ss.freed.position == Vector2.ZERO, "the shadow burns out of him: the empty armour lies where he fell")
 	await until(func(): return level().hud.title == "Cleansed!", 300)
 	check(await wait_for("overworld.gd", 900), "and the tower is free")
+
+	# the Bramblebeast: he throws up who is near, charges who is far, wheels and charges again, or crashes into a column; his thorns fly
+	# out and leave brambles, he rolls over who stays at his side, and from half his HP on he calls his boars
+	Game.go("arena", "start", "bramblebeast")
+	await wait_for("arena.gd", 900)
+	var bb: Bramblebeast = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var stand_off := func(his: Vector2, off: Vector2) -> void:
+		for b in get_tree().get_nodes_in_group("thorns"):
+			b.free()
+		bb.state = "none"
+		bb._rest(100000)
+		bb.again = {"stampede": Game.now() + 1000000, "quills": Game.now() + 1000000, "wallow": Game.now() + 1000000, "squeal": Game.now() + 1000000}
+		bb.position = his
+		bb.aim = Actor.dir8(off)
+		bb.dir = bb.aim
+		hero.position = his + off
+		hero.toss_from = -Hero.TOSS_MS
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var hurt := func(of: String) -> int:
+		return 1000 - roundi(bb.damage * float(Bramblebeast.HARM[of]))
+	stand_off.call(Vector2(90, 170), Vector2(40, 4))
+	bb._next(hero)
+	await until(func(): return bb.state == "strike" and bb.struck)
+	check(bb.attack == "gore" and hero.hp == hurt.call("gore"), "he gores who is near (%s, %d)" % [bb.attack, 1000 - hero.hp])
+	var landed := hero.position
+	var high := 0.0
+	while Game.now() < hero.toss_from + Hero.TOSS_MS or hero.sprite.position.y < 0.0:
+		await frames(1)
+		high = minf(high, hero.sprite.position.y)
+	check(high < -30.0 and hero.position.x - landed.x > 60.0 and hero.sprite.position.y == 0.0, "Lio flies up and comes down a long way off (%d px high, %d px off)" % [-high, hero.position.x - landed.x])
+	stand_off.call(Vector2(64, 236), Vector2(96, 4))
+	bb.again["stampede"] = 0
+	bb._stampede(hero)
+	await until(func(): return bb.state == "wheel")
+	check(hero.hp == hurt.call("stampede") and bb.position.x > 150 and not bb.crashes, "he charges who is far, runs him down and past him %s" % bb.position)
+	var there := bb.position
+	await until(func(): return bb.state in ["halt", "daze"])
+	check(bb.position.distance_to(there) > 24.0 and bb.runs == 1, "then he wheels round and charges again %s" % bb.position)
+	stand_off.call(Vector2(188, 270), Vector2(0, -90))
+	bb._stampede(hero)
+	hero.position.x -= 70
+	await until(func(): return bb.state in ["halt", "daze"])
+	check(bb.state == "daze" and bb.crashes and hero.hp == 1000 and bb.position.y > 200.0, "into the column he crashes, and is dazed %s" % bb.position)
+	stand_off.call(Vector2(120, 150), Vector2(60, 0))
+	bb._hunch(hero)
+	check(bb.rays.filter(func(m): return m.visible).size() == 6 and bb.rays[0].holds(hero.position), "six lines show where his thorns will fly, one of them to Lio")
+	await until(func(): return hero.hp < 1000)
+	check(bb.attack == "quills" and hero.hp == hurt.call("quills"), "his thorns fly out all round him (%d)" % (1000 - hero.hp))
+	await frames(40)
+	var grown: Array = get_tree().get_nodes_in_group("thorns")
+	hero.position = grown[0].position
+	hero.safe_until = 0
+	hero.hp = 1000
+	await frames(3)
+	check(grown.size() > 12 and hero.hp == 1000 - roundi(bb.damage * Bramblebeast.PRICK), "brambles come up where they have flown, and prick (%d, %d)" % [grown.size(), 1000 - hero.hp])
+	await until(func(): return get_tree().get_nodes_in_group("thorns").is_empty(), 300)
+	check(get_tree().get_nodes_in_group("thorns").is_empty(), "and wither")
+	stand_off.call(Vector2(120, 170), Vector2(0, 22))
+	bb._begin("wallow", hero)
+	await until(func(): return bb.state == "strike" and bb.struck)
+	var rolled: bool = hero.hp == hurt.call("wallow")
+	await until(func(): return bb.state == "spread")
+	hero.position = bb.position + Vector2(0, 22)
+	hero.kb_px = 0
+	hero.safe_until = 0
+	hero.hp = 1000
+	var inside: bool = not bb.marker.holds(bb.position + Vector2(20, 0)) and bb.marker.holds(bb.position + Vector2(58, 0))
+	await until(func(): return bb.state == "rest")
+	check(rolled and inside and hero.hp == 1000, "he rolls over who stays at his side, then the thorns come up further out, and it is safe inside")
+	stand_off.call(Vector2(120, 150), Vector2(0, 80))
+	bb.take_hit(bb.max_hp / 2, hero.position, {"hitstop_ms": 0}, 0)
+	bb._next(hero)
+	await until(func(): return bb.pack.size() == 2)
+	check(bb.roused and bb.attack == "squeal" and bb.pack.all(func(w): return w.kind == "thorn-boar" and level().camera.bounds.grow(-4).has_point(w.position)), "from half his HP on he calls the thorn boars")
+	bb.take_hit(9999, hero.position, {"hitstop_ms": 0}, 0)
+	await until(func(): return bb.freed != null, 600)
+	check(bb.freed != null and bb.freed.entry["name"] == "Truffle" and bb.freed.facing in ["left", "right"] and bb.pack.all(func(w): return not is_instance_valid(w) or w.dead),
+		"the brambles burn away, and Truffle stands there, his curly tail to be seen; the boars go with him")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	check(await wait_for("overworld.gd", 900), "and the hills are free")
 
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
 	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106

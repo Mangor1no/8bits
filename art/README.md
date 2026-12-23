@@ -117,9 +117,9 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
 
 - **Drawn by hand, rigged in Pixelorama** ([handdrawn/](handdrawn), [src/handdrawn/](src/handdrawn); the
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
-  empty armour he leaves.
+  empty armour he leaves, the Bramblebeast and Truffle, who he was.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
-  boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): the Bramblebeast (its curly pink tail; the gore toss), the Lost Caravan, the Bog Wyrm
+  boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): the Lost Caravan, the Bog Wyrm
   (blue salamander toes), the Avalanche Troll (its knitted nightcap; the throw), the Sandshade Scorpion, the Cinder
   Golem at its anvil among half-made swords, the Magma Drake coiled round the Beacon (tiny red wings), the Echo of the
   Last Night (the six symbols), the Thornwall Sentinel, the Codex Guardian (Book-style, grey-violet and ink) and the

@@ -54,6 +54,7 @@ var ghost := Sprite2D.new()                            # Lio's outline, clipped 
 var crashed := false
 var was: Dictionary                                    # what it was before the smoke took hold of it (npc/cast.json)
 var freed: Freed                                       # and that, once it is cleansed
+var pack: Array[Foe] = []                              # those it has called
 
 
 func _ready() -> void:
@@ -405,8 +406,53 @@ func take_hit(dmg: int, from: Vector2, tier: Dictionary, _stun_ms := 0) -> void:
 		_rest(700)
 
 
+func _knows(kind: String) -> void:
+	## The sheets of a shadow that it will call, loaded before the fight.
+	var foe: Dictionary = Game.data("enemies/shadows.json")[kind]
+	pages.append(Game.tex(foe["sheet"]))
+	for a: Array in foe["anims"].values():
+		if a.size() > 3:
+			pages.append(Game.tex(a[3]))
+
+
+func _call(hero: Hero, kind: String, most: int) -> void:
+	## Shadows come to its help, one on each side of it, until there are so many.
+	pack = pack.filter(func(w): return is_instance_valid(w) and not w.dead)
+	var mask := collision_mask
+	collision_mask = WALLS                             # they may stand where it can't
+	for side_ in [-1.0, 1.0]:
+		if pack.size() >= most:
+			break
+		var w := Foe.new()
+		w.kind = kind
+		w.position = _flank(hero, side_)
+		get_parent().add_child(w)
+		w.next_attack = Game.now() + 1500
+		pack.append(w)
+		FX.impact(get_parent(), "shadow-hit", w.position + Vector2(0, -10))
+	collision_mask = mask
+
+
+func _flank(hero: Hero, side_: float) -> Vector2:
+	## A place for one that it calls on this side of it, seen from Lio, or as near to that, away from him first, as there is
+	## room and it is seen: not behind its body.
+	var way := (hero.global_position - global_position).angle() + side_ * PI / 2.0
+	for i in 13:
+		for turn in [i, -i]:
+			var off := Vector2.from_angle(way + side_ * turn * PI / 12.0) * Vector2(56, 30)
+			var at := (global_position + off).round()
+			if (off.y > 8.0 or absf(off.x) > 50.0) and not _shut(at, 2.0) and at.distance_to(hero.global_position) > 30.0 \
+					and pack.all(func(w): return w.position.distance_to(at) > 24.0):
+				return at
+	return global_position
+
+
 func on_death() -> void:
 	marker.visible = false
+	for w in pack:                                     # those it called go with it
+		if is_instance_valid(w) and not w.dead:
+			w.hp = 0
+			w.fall()
 	anim = ""
 	if info["anims"].has("death"):
 		play("death")
@@ -510,13 +556,15 @@ class Freed extends Sprite2D:
 
 class Marker extends Node2D:
 	## The telegraph on the ground, red, filled in 4 hard steps, and white for a moment as it lands (marker.gdshader):
-	## a ring that fills inward, or, with a `line`, a band that fills along it. While it only `aims`, that line is dotted.
+	## a ring that fills inward (with a `hole`, only as far as that: who stands in it is safe), or, with a `line`, a band that
+	## fills along it. While it only `aims`, that line is dotted.
 	const FLAT_RING := 0.62
 	const RED := Color8(0xE0, 0x50, 0x3A)
 	const WHITE := Color8(0xFF, 0xF6, 0xDC)
 	const WHITE_MS := 60
 
 	var radius := 20.0                                 # half as wide as the band, too
+	var hole := 0.0
 	var line := Vector2.ZERO
 	var aims := false
 	var progress := 0.0
@@ -529,6 +577,7 @@ class Marker extends Node2D:
 	func mark(at: Vector2, r: float, along := Vector2.ZERO) -> void:
 		position = at.round()
 		radius = r
+		hole = 0.0
 		line = along
 		aims = false
 		progress = 0.0
@@ -545,13 +594,13 @@ class Marker extends Node2D:
 		if way:
 			var along := q.dot(way) / way.length()
 			return along >= 0.0 and along <= way.length() and absf(q.cross(way)) / way.length() <= radius
-		return q.length() <= radius
+		return q.length() <= radius and q.length() >= hole
 
 	func _process(_dt: float) -> void:
 		if landed_at >= 0 and Game.now() - landed_at >= WHITE_MS:
 			visible = false
 		if visible:
-			for k in ["radius", "line", "aims"]:
+			for k in ["radius", "hole", "line", "aims"]:
 				material.set_shader_parameter(k, get(k))
 			material.set_shader_parameter("fill", ceilf(progress * 4.0) / 4.0)
 			material.set_shader_parameter("colour", WHITE if landed_at >= 0 else RED)

@@ -288,7 +288,7 @@ function gbAct(e, a, step) {                         // what an attack does once
         gbPuddle(e, a.x + ux * d, a.y + 6 + uy * d, 9, A.linger, A.ldmg ?? 12, A.look, A.name);
       }
       if (a.kind === 'cone') cbImpact(A.fx || 'slash-hit', a.x + uv(a.ang)[0] * a.reach * 0.55, a.y + uv(a.ang)[1] * a.reach * 0.55 - 6);
-      else { cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; if (A.look) cbThornGround(e, 'circle', { x: e.x, y: e.y, r: a.r, tele: 0, what: A.name, dmg: 0, look: A.look }); }
+      else { cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; if (B.briar) gbBriars(e, e.x, e.y, a.r * 0.75); else if (A.look) cbThornGround(e, 'circle', { x: e.x, y: e.y, r: a.r, tele: 0, what: A.name, dmg: 0, look: A.look }); }
       cbBossStrikes(e, a, A.name, A.dmg);
       if (a.kind === 'cone' && a.combo > 1) {          // the next swing of the combo, from the other side
         a.combo--; a.side = -a.side; a.was = a.ang; a.g0 = g; a.hit = g + (A.comboGap ?? 360); a.end = a.hit + (A.after ?? 450);
@@ -378,6 +378,10 @@ function gbBolt(e, A, x, y, ang) {                   // a bolt: flies straight, 
   };
   o.drawList = () => o.gone ? [] : [{ y: o.y, draw: ctx => {
     const X = Math.round(o.x), Y = Math.round(o.y) - 12, r = A.r ?? 5, [ux, uy] = uv(o.ang ?? ang);
+    if (BOSSES[e.boss]?.briar) {                     // (it comes down from his back)
+      groundShadow(ctx, X, Math.round(o.y), 5.5, 1.5);
+      blit(ctx, BRIAR.quill, Math.round((ang % 360 + 360) % 360 / 15) % 24 * 28, 0, 28, 28, X - 14, Math.round(o.y) - 14 - Math.round(34 - 25 * Math.min(1, o.went / 44))); return;
+    }
     ctx.fillStyle = 'rgba(12,21,41,0.3)'; ctx.fillRect(X - r, Math.round(o.y), r * 2, 2);
     for (let i = 1; i <= 3; i++) { ctx.globalAlpha = 0.5 - i * 0.12; ctx.fillStyle = col[2]; ctx.fillRect(Math.round(X - ux * i * 4) - 1, Math.round(Y - uy * i * 4) - 1, 3, 3); }
     ctx.globalAlpha = 1; ctx.fillStyle = col[0]; ctx.fillRect(X - r, Y - r + 1, r * 2, r * 2 - 2); ctx.fillRect(X - r + 1, Y - r, r * 2 - 2, r * 2);
@@ -636,7 +640,7 @@ function gbTele(ctx, e, a, f) {
   }
   if (a.kind === 'missiles') {
     for (let i = 0; i < a.n; i++) {
-      ctx.save(); ctx.translate(a.x, a.y); ctx.rotate((a.ang + (i - (a.n - 1) / 2) * (a.A.spread ?? 18)) * Math.PI / 180);
+      ctx.save(); ctx.translate(a.x, a.y); ctx.rotate((a.ang + (a.A.radial ? i * 360 / a.n : (i - (a.n - 1) / 2) * (a.A.spread ?? 18))) * Math.PI / 180);
       ctx.strokeStyle = '#e0503a'; ctx.globalAlpha = 0.4 + 0.6 * f; ctx.beginPath(); ctx.moveTo(8, 0.5); ctx.lineTo(8 + a.len * f, 0.5); ctx.stroke(); ctx.restore();
     }
     return true;
@@ -690,11 +694,23 @@ function gbCheckSigs() {
   window.GB_DUPES = dupes; if (dupes.length) console.warn('abilities sharing a mechanic:\n' + dupes.join('\n'));
   return dupes;
 }
+// the Bramblebeast's own: brambles that shoot up, stand and wither, and one of his thorns in flight (bramblebeast.gd: Thorns, Quill)
+const BRIAR = { patch: 'enemies/bramblebeast-thorns.png', quill: 'enemies/bramblebeast-quill.png' };
+function gbBriar(e, x, y, ms) {
+  const g0 = cb.g, X = Math.round(x), Y = Math.round(y), kind = Math.floor(Math.random() * 3), o = { until: g0 + ms + 166 };
+  o.drawList = () => {
+    const age = cb.g - g0, left = (e.dead ? Math.min(ms, e.diedAt - g0) : ms) - age, col = left > 0 ? Math.min(2, Math.floor(age / 83)) : left > -83 ? 3 : 4;
+    return left < -166 ? [] : [{ y: Y, draw: ctx => blit(ctx, BRIAR.patch, col * 30, kind * 26, 30, 26, X - 15, Y - 19) }];
+  };
+  cb.objs.push(o);
+}
+function gbBriars(e, x, y, r) { const n = Math.round(r / 3.6); for (let i = 0; i < n; i++) { const [ux, uy] = uv(i * 360 / n); gbBriar(e, x + ux * r, y + uy * r * 0.62, 380); } }
 function gbPuddle(e, x, y, r, ms, dmg, look, what) {  // a lingering hazard: it hurts on the way in, then every 0.7 s inside
   const col = GB_LOOK[look || 'shadow'], g0 = cb.g, o = { ground: true, x, y, until: g0 + ms, next: 0 };
   const inA = (hx, hy) => ((hx - x) / r) ** 2 + ((hy - y) / (r * 0.62)) ** 2 <= 1;
   o.update = () => { if (!e.dead && cb.g >= o.next && inA(cb.hero.x, cb.hero.y)) { o.next = cb.g + 700; cbStrikeHero(e, inA, what, dmg); } };
-  o.draw = ctx => {
+  if (look === 'thorns' && BOSSES[e.boss]?.briar) gbBriar(e, x, y, ms);
+  else o.draw = ctx => {
     const k = Math.min(1, (cb.g - g0) / 150) * Math.min(1, (o.until - cb.g) / 300);
     ctx.save(); ctx.globalAlpha = 0.55 * k; ctx.fillStyle = col[1]; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 0.8 * k; ctx.fillStyle = col[2];
@@ -822,9 +838,9 @@ function gbBand(e, x, y, r0, r1, ms, A) {           // a red band between two ri
   const g0 = cb.g, o = { ground: true, until: g0 + ms + 400, done: false, thorn: true };
   const inA = (hx, hy) => { const d = Math.hypot((hx - x), (hy - y) / 0.62); return d >= r0 && d <= r1; };
   o.inArea = inA;
-  o.update = () => { if (!o.done && cb.g >= g0 + ms && !e.dead) { o.done = true; cb.shake = { from: cb.real, ms: 200, amp: 3 }; cbStrikeHero(e, inA, A.name, A.dmg); } };
+  o.update = () => { if (!o.done && cb.g >= g0 + ms && !e.dead) { o.done = true; cb.shake = { from: cb.real, ms: 200, amp: 3 }; if (BOSSES[e.boss]?.briar) gbBriars(e, x, y, (r0 + r1) / 2); cbStrikeHero(e, inA, A.name, A.dmg); } };
   o.draw = ctx => {
-    if (e.dead) return;
+    if (e.dead || o.done && BOSSES[e.boss]?.briar) return;
     const f = Math.min(1, (cb.g - g0) / ms), col = GB_LOOK[A.look || 'shadow'];
     ctx.save();
     if (!o.done) {

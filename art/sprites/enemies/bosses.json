@@ -180,13 +180,14 @@
   "name": "Bramblebeast",
   "chapter": 4,
   "sheet": "enemies/bramblebeast.png",
-  "cell": 76,
+  "cell": 128,
   "anchor": [
-   38,
-   67
+   64,
+   112
   ],
-  "top": 23,
-  "shadowW": 8,
+  "top": 41,
+  "shadowW": 13,
+  "shadowL": 29,
   "dirs": [
    "east",
    "south-east",
@@ -200,26 +201,81 @@
   "anims": {
    "idle": [
     0,
-    6,
-    130
-   ],
-   "run": [
     8,
+    167
+   ],
+   "walk": [
+    8,
+    12,
+    83
+   ],
+   "stampede": [
+    16,
     6,
-    85
+    83
+   ],
+   "gore_windup": [
+    24,
+    4,
+    167
    ],
    "gore": [
+    0,
+    6,
+    83,
+    "enemies/bramblebeast-2.png"
+   ],
+   "stampede_windup": [
+    8,
+    4,
+    167,
+    "enemies/bramblebeast-2.png"
+   ],
+   "quills_windup": [
     16,
-    9,
-    80
+    4,
+    167,
+    "enemies/bramblebeast-2.png"
+   ],
+   "quills": [
+    24,
+    6,
+    83,
+    "enemies/bramblebeast-2.png"
+   ],
+   "wallow_windup": [
+    0,
+    4,
+    167,
+    "enemies/bramblebeast-3.png"
+   ],
+   "wallow": [
+    8,
+    8,
+    83,
+    "enemies/bramblebeast-3.png"
+   ],
+   "daze": [
+    16,
+    4,
+    167,
+    "enemies/bramblebeast-3.png"
+   ],
+   "death": [
+    24,
+    8,
+    83,
+    "enemies/bramblebeast-3.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/bramblebeast-dissolve.png"
    ]
-  }
+  },
+  "was": "Truffle",
+  "reveal": 6
  },
  "pip": {
   "name": "Shadowed Pip",

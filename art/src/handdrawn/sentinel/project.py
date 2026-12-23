@@ -75,8 +75,12 @@ class Figure(project.Figure):
 
     def __init__(self, view):
         self.name, self.view = view, VIEWS[view]
-        self._made = {id(p): layers(DRAW[view], p) for a in ACTIONS for p in poses(a)}
-        plans = {k: [(WITH.get(name, name), [i for i in range(n) if touch(d[i][2], mask)]) for n, (name, _, mask) in enumerate(d)] for k, d in self._made.items()}
+        self.sort({id(p): layers(DRAW[view], p) for a in ACTIONS for p in poses(a)}, WITH)
+
+    def sort(self, made, shared):
+        """Finds the layers that all his drawings can be laid in."""
+        self._made = made
+        plans = {k: [(shared.get(name, name), [i for i in range(n) if touch(d[i][2], mask)]) for n, (name, _, mask) in enumerate(d)] for k, d in self._made.items()}
         names = stacked(list(plans.values()))
         self.order = [name if names[:k].count(name) == 0 else f'{name} ({names[:k].count(name) + 1})' for k, name in enumerate(names)]
         self.parts = dict(zip(self.order, names))
@@ -89,12 +93,12 @@ class Figure(project.Figure):
         return self._made[id(pose)]
 
     def flat(self, pose):
-        return flat(self.drawn(pose), PAL)
+        return flat(self.drawn(pose), self.pal)
 
     def grouped(self, pose):
         res = {}
         for (_, ink_, mask), k in zip(self.drawn(pose), self._at[id(pose)]):
-            im = colour(ink_, mask, PAL)
+            im = colour(ink_, mask, self.pal)
             if self.order[k] in res:
                 res[self.order[k]].alpha_composite(im)
             else:
