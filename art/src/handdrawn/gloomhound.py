@@ -33,19 +33,19 @@ from lib.rig import Bone, Rig, bone_angle
 
 VIEW = {'down': front.VIEW, 'down-side': quarter_front.VIEW, 'side': side.VIEW, 'up-side': quarter_back.VIEW, 'up': back.VIEW}
 # each view's layers, back to front. A part that changes its place in some poses has a layer for each: a howl bares the
-# collar, its loose end and the bell over the head and the ruff over the mane, a tucked chin comes down on the bell, a foreleg
-# flung out ahead comes before the ruff
+# collar, its loose end and the bell over the head and the ruff over the mane, and from behind the ears over the mane; a
+# tucked chin comes down on the bell, a foreleg flung out ahead comes before the ruff
 LAYERS = {
-    'down': ['tail', 'right hind', 'left hind', 'body', 'right fore', 'left fore', 'mane', 'ruff', 'strap', 'collar', 'bell',
-             'head', 'strap over', 'collar over', 'bell over'],
+    'down': ['tail', 'right hind', 'left hind', 'belly', 'body', 'right fore', 'left fore', 'mane', 'ruff', 'strap', 'collar',
+             'bell', 'head', 'strap over', 'collar over', 'bell over'],
     'down-side': ['tail', 'far hind', 'far fore', 'body', 'near hind', 'near fore', 'ruff', 'near fore over', 'mane', 'ruff over',
                   'throat', 'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'ear', 'bell over', 'streak'],
     'side': ['far hind', 'far fore', 'tail', 'body', 'near hind', 'ruff', 'near fore', 'mane', 'strap', 'collar', 'bell behind',
              'head', 'streak', 'bell'],
-    'up-side': ['far fore', 'head', 'streak', 'body', 'far hind', 'near fore', 'near hind', 'collar', 'mane', 'strap', 'bell',
-                'tail'],
+    'up-side': ['far fore', 'head', 'streak', 'body', 'far hind', 'near fore', 'near hind', 'collar', 'mane', 'far ear',
+                'near ear', 'strap', 'bell', 'tail'],
     'up': ['right fore', 'left fore', 'mane below', 'head', 'body', 'collar', 'right hind', 'left hind', 'rump', 'mane', 'cape',
-           'tail'],
+           'left ear', 'right ear', 'tail'],
 }
 # what hangs from which bone (the rest hangs from the body's): drag the neck in Pixelorama and its head comes along, drag the
 # head and its ear does. A bone is a group of layers there, so it can only hold parts that lie next to each other above
@@ -55,8 +55,8 @@ HANGS = {
     'down-side': {'mane': ('ruff over', 'throat', 'collar', 'head'), 'collar': ('strap', 'bell'),
                   'head': ('collar over', 'ear', 'bell over', 'streak'), 'collar over': ('strap over',)},
     'side': {'mane': ('collar', 'head', 'bell'), 'collar': ('strap', 'bell behind'), 'head': ('streak',)},
-    'up-side': {'mane': ('collar', 'strap', 'bell'), 'head': ('streak',)},
-    'up': {'mane': ('cape',)},
+    'up-side': {'mane': ('collar', 'far ear', 'near ear', 'strap', 'bell'), 'head': ('streak',)},
+    'up': {'mane': ('cape', 'left ear', 'right ear')},
 }
 
 ASIDE = 5, 6                                        # the canvas's top left: where the handles of undrawn parts line up
@@ -71,7 +71,7 @@ def part_of(layer):
 
 def bone(view, layer, pose):
     """Where a part's bone is in a pose, and the way it points: ((x, y), radians), on the canvas."""
-    v, part = VIEW[view], part_of(layer)
+    v, part, side = VIEW[view], 'ear' if layer.endswith(' ear') else part_of(layer), -1 if layer in ('far ear', 'left ear') else 1
 
     def of(piece, x, z, r=0.0):
         return v.of(pose, piece, x, z, r)
@@ -88,11 +88,12 @@ def bone(view, layer, pose):
         b = a[0], a[1] - 6
     else:
         a, b = {'body': (of('hips', *HIPS), of('chest', *CHEST)), 'rump': (of('hips', -14, 36), of('hips', -25, 27)),
+                'belly': (of('hips', -8, 22), of('chest', 4, 20)),
                 'mane': (of('neck', 12, 40), of('neck', -4, 58)), 'mane below': (of('neck', 12, 40), of('neck', 0, 26)),
                 'cape': (of('neck', 3, 44), of('neck', -14, 38)),
                 'ruff': (of('chest', 14, 28), of('tufts', 22, 12)), 'collar': (of('neck', 14, 46), of('neck', 20, 26)),
                 'strap': (of('neck', 16, 28, 5), of('neck', 11, 21, 5)), 'throat': (of('neck', 18, 36), of('neck', 20, 28)),
-                'ear': (of('head', *EAR, 5), of('head', EAR[0] - 6, EAR[1] + 14, 7)),
+                'ear': (of('head', *EAR, 5 * side), of('head', EAR[0] - 6, EAR[1] + 14, 7 * side)),
                 'head': (of('head', *HEAD), of('head', 46, 34)), 'streak': (of('head', 30, 38), of('head', 20, 38))}[part]
     if math.dist(a, b) < 1:
         b = a[0], a[1] - 1

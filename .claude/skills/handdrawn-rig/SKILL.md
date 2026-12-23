@@ -148,7 +148,9 @@ What the views taught:
 - **One tail and one face in every view** (the user's notes): the same carriage and flame; the same skull height, heavy brow,
   eye row, muzzle depth and nose.
 - **Mouths**: a lip line that rises to the cheeks is a grin. The corners go down, the chin tucked between the fangs. Shut
-  eyes need a lit lid above the lash line, or the head goes blank.
+  eyes need a lit lid above the lash line, or the head goes blank. A mouth opens right under the lip and is painted after the shade
+  (before it, the red lay lower: a second mouth in the chin), a shut chin goes with the nose as the head bows (or a fang hangs in the
+  air), and lines of one pixel come after `tidy`, which eats them. Half open, no lower fangs: with the upper ones they are one blot.
 - **Judge the silhouette first: fill every drawing solid black** and compare it with professional hounds. Colour and glow
   hid through several reviews that the mane fanned out from the neck, taller than the ears: a wing from the side, a hedgehog from the diagonal, a
   feather headdress from the front. What reads as a hound: the ears are the highest point at rest, the nape dips behind them,
@@ -225,6 +227,11 @@ What the views taught:
   A view that bows the head less than planned (`staged(bow=...)`) must lay the ears back that much less too: in the breath before
   the howl they stuck out sideways from the front and stood upright in the other four. From behind, the far ear of a bowed head
   turns forward as it is laid back and hangs over the brow like a visor, so the limit falls with the head there.
+- **An ear turns with its tip, as a leg does with its paw** (`segment`): with only the tip moved its root stood still, and it sheared
+  to a goat's horn. A howling head has ears from behind, too, laid over the fire (`howling_ears`), or it is a seal and a bottle.
+- **From behind, the ground's depth lifts the head up the picture**, so its neck looks upright and nothing he does with it looks
+  bowed. Drawn higher still, to show the face, the bowed head was a donkey's (a dark head, a pale snout, an upright neck). There the neck
+  goes 20 degrees lower (`staged(duck=)`), the nose comes down to the paws, and the pale cheek belongs to every head.
 - **A foreshortened tail** needs shorter side licks and a thinner end, none past its tip, or it is a hand or a claw. From the
   front the body hides it: draw it past the flank (`tail_aside`), never up through the mane (a cowlick) or off the neck (a wing).
   From behind it is nearest to us: it still needs its licks and its dark coat running into the fire, or it is a violet banana.
@@ -252,6 +259,9 @@ What the views taught:
   wounds. From behind the fire starts right under the leather (`whole`), and `burning` drops crumbs and loose scraps.
 - **Where the lines of several parts cross** (jaw, collar, bib) lay one calm shade as a part of its own, or the gap is a knot of
   dark pixels.
+- **An edge that the wind bares ends in fur, not in a cut**: with the mane blown flat his cheeks ended like a helmet from behind. Each point is
+  3 px wide or more, or it is all outline, a black crumb. A body that rears up shows its belly, or its hind legs stand there alone.
+- **A bell half covered shows 5 rows or none** (`front.draw` lowers it by up to 2 px for that): its rim alone was a gold bar.
 - **Fur tufts point across the edge**, or they vanish in it. No two flame tips level and close (`uneven`): they join to a slab. No
   notch so narrow that the part's own line fills it (`mend(pocket)`).
 - **Look at each part alone, in every drawing** (its mask: holes, scraps, jags), at heads at 8-14x and legs at 6-7x. A square elbow, a
@@ -269,7 +279,8 @@ What the views taught:
 - **Before calling it done, put the five standing views in one row** and compare head size, silhouette and mane. **Then every
   other pose too.** The hound sat down to howl in four views, and from the front it stood on two stilts, through every review
   that took the views one at a time. Sitting, from the front, a dog is a pear: the thighs bulge out past the forelegs, with a hind paw
-  beside each forepaw (`SIT` in `front.py`).
+  beside each forepaw (`SIT` in `front.py`). Ask one thing of each row: **is it the same animal?** The donkey, the horn and a hare's ears
+  had passed every look at them alone, at 5x and 8x, and stood out at once in the row, over the arena's ground at 3x.
 - **Then film a fight and look at every second frame at 3x.** A ball, a hairpiece and a smooth rim had passed on the sheets, among
   their own kind; between the drawings before and after them in the film they stood out at once.
 - **Compare every drawing a shared rule touched** with the committed ones, not only the one it was made for: one line in `_late`
@@ -365,7 +376,8 @@ What the views taught:
 ## Pipeline per creature
 1. Draw one standing pose in all five views, beside the hero and a CraftPix animal, until it is one animal.
 2. Plan every action as shapes and paths (`--plan`), then write its poses.
-3. Look at every drawing of every view at 4×, all heads at 8× and all legs at 6×, then build the `.pxo`, previews and GIF.
+3. Look at **every** drawing of every view at 5×, all heads at 7–10× and all legs at 6×, then build the `.pxo`, previews and GIF.
+   Key poses at 2–3× hid a second mouth, a helmet, a howl without ears and a bell cut to a bar for three rounds.
    Then lay each pose out in all five views, one column a pose, and go through it with set questions: ears, eyes, jaws, tail, paws,
    standing or sitting? Looking "at the whole" missed for days that he stood in one view and sat in the other four.
 4. **Show the user and get their verdict before drawing more** (pilot rule).
@@ -384,5 +396,6 @@ What the views taught:
   tail, neck, a howl), which led to `HANGS` and `ASIDE`. Then his tail, which only swung in the poses, swings in every view (walk and
   idle), whips up with the howl's burst and keeps one length in all 270 drawings. Then the specks (`settle`), the cuts between the
   actions, the slide out of its gallop, the flung foreleg, the sitting howl from the front, the black scraps along his back and the
-  far legs' own shading. Then the joins between his actions, and the room that keeps all of him on the temple's floor. Waiting for
-  the user's verdict.
+  far legs' own shading. Then the joins between his actions, and the room that keeps all of him on the temple's floor. Then every
+  drawing at 5x, every head at 7x and every pose in a row of five: the howl's ears, the bowed head from the back diagonal, the snout, the
+  bite and the bell from the front, the ruff in the wind. Waiting for the user's verdict.

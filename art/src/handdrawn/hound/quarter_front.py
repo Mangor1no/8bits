@@ -61,7 +61,7 @@ def head(cv, b, pose):
         return howling(cv, pose)
     if pose.head < BOWED:
         return bowed(cv, pose)
-    k = pose.fold / 60
+    k = max(pose.fold, -4) / 60                                         # (flicked forward they would only look longer)
     b['en'], b['ef'] = folded(b['bn'], k, -9, -12), folded(b['bq'], k, -5, -7)
     b = higher(b, 2, ('sk', 'br', 'bf', 'ck', 'mz', 'nz', 'en', 'ef', 'bn', 'bq', 'jw', 'jm'))      # (drawn 2 px too low)
     tip = b['en'](9, 50.4)
@@ -76,8 +76,12 @@ def head(cv, b, pose):
     p.tone(s('ef: 20.8,50.4! bf+bq: 25,34 22.6,36'), '2')
     if pose.jaw > 3:
         p.fill(s('mz: 34,20 25,19.6 jm: 20.4,17.4 23,15.8 jw: 28,15.4 31.4,16.4'), 'm')
-    p.fill(s('mz+jm: 18.4,20 jm: 21,15 jw: 26.6,12.8 30.4,13.4 31.6,16 jm+jw: 26,18.6'), 'a')
-    p.tone(s('jw: 24,15.4 27,14.6 31,14.6 31.6,16.4 27,17'), 'b')
+    if gapes:
+        p.fill(s('mz+jm: 18.4,20 jm: 21,15 jw: 26.6,12.8 30.4,13.4 31.6,16 jm+jw: 26,18.6'), 'a')
+        p.tone(s('jw: 24,15.4 27,14.6 31,14.6 31.6,16.4 27,17'), 'b')
+    else:                                                               # shut or snarling, its chin is tucked up between the flews,
+        tip = 'jw' if pose.jaw > 8 else 'nz+jw'                         # and shut it goes with the nose as the head bows
+        p.fill(s(f'mz+jm: 18.4,20 jm: 21,16.2 jw+{tip}: 26.6,15.2 {tip}: 29.6,15.8 30.8,17.4 jm+jw: 26,18.6'), 'a')
     p.fill(s('''sk: 10,34.6 12,38 17,39.4 22,38 bf: 26,35 28.6,31.6 bf+nz: 29.6,28.4 nz: 33.4,25.6 35.6,22.8 35.4,19.6 mz+nz: 33,17.6
       mz: 28,16.8 23.4,17.6 20,17 ck: 16.8,17.6 13.4,15.8 10.4,16.6 8,14.8! 7.4,19 .4,18.4! 3.8,23.4 7.2,29'''), '3')
     p.fill(s('bn: 7.6,32 en: 9,50.4! bn: 17,37 14,33'), '3')                                        # the near ear
@@ -97,13 +101,15 @@ def head(cv, b, pose):
         p.fill(s('mz+nz: 33.4,18.6 mz: 27.6,18.6 23.4,20 21.4,21.6 jm: 21.4,18 jw: 24.4,15.2 28,14.6 31,15'), 'm')
         p.tone(s('jm: 22.4,18.6 jm+jw: 25,18 jw: 28.4,16.8 30.2,15.6 28,14.6 24.4,15.2 jm: 21.6,17'), 't')
         p.tone(s('jm: 22.6,19.6 jm+jw: 25,18.8 jw: 26.6,17.4 24,17.6'), 'M')
+    elif pose.jaw > 8:                                                  # a snarl: the dark between its teeth
+        p.tone(s('mz+nz: 33,18.6 mz: 28.4,19.4 25,18.6 22.4,18.8 jm: 23,18.6 jw: 27,18 30.6,17.6'), 'm')
     p.tidy()
     p.line(s('nz: 34,19.4 mz+nz: 32,18.6 mz: 27.6,18.4 23,19.8 20.8,22' if gapes else
              'nz: 34,20 mz+nz: 32,18.4 mz: 28.4,17.6 25,18 22.6,19.6' if asleep else
              'nz: 34,20 mz+nz: 32,18.4 mz: 28.4,19.2 25,18.4 22.4,18.6 20.4,16.4', closed=False), '1' if asleep else 'm')   # a snarl
     x, z = b['nz'](32, 24.6)
     p.stamp(['..kkk.', 'kkKkkk', 'kkkkkk', '.kkkkk', '..kk..'], round(x), round(z))
-    for tag, x, long in () if asleep else (('mz+nz', 30.5, 3.4), ('mz', 25.1, 2.6)):
+    for tag, x, long in () if asleep else (('mz+nz', 30.5, 3.4 if gapes else 3.2), ('mz', 25.1, 2.6)):
         p.fill([b[tag](x - .9, 18.4), b[tag](x + .9, 18.4), b[tag](x, 18.4 - long)], 'W')
     if gapes:
         p.fill([b['jw'](28.6, 14.8), b['jw'](30.6, 14.8), b['jw'](29.6, 18.2)], 'W')
@@ -140,12 +146,12 @@ def bowed(cv, pose):
     p.tone(s('br: 11.4,24.4 13.8,24.4 mz: 15.6,18 16.8,12 nz: 17,7 11.6,7 mz: 11,12 11,18'), 'c')
     p.tone(s('br: 12,24 13.2,24 mz: 14.4,17 15,11.6 12.8,11.6 12.2,17'), 'd')
     p.tone(s('ck: -3.4,13.6 1.6,15.4 5,13 mz: 7.4,15.4 9.4,11.4 nz: 10.6,6.4 7,4 mz: 6,11 ck: 3.6,8 -4,10'), 'a')
-    p.line(s('nz: 11.4,5.4 mz: 10,9.4 8.4,13.4 7.6,16.6', closed=False), 'm')                           # its near lip
     p.fill(s('1.6,32.4 1.4,46.4! 9.4,37 6.6,32'), '3')                                                  # the near ear
     p.tone(s('1.6,32.4 1.4,46.4! 4.4,34.6'), '4')
     p.tone(s('4.2,34.4 2.6,42.6! 7.8,36.6'), 'i')
     p.tone(s('5,34.4 3.6,39! 7.2,35.8'), 'j')
     p.tidy()
+    p.line(s('nz: 11.4,5.4 mz: 10,9.4 8.4,13.4 7.6,16.6', closed=False), 'm')                           # its near lip
     x, z = b['nz'](11, 8.6)
     p.stamp(['..kkk..', '.kKKkk.', 'kkkkkkk', '.kkkkk.', '..kkk..'], round(x), round(z))
     p.fill([b['mz'](x, z) for x, z in ((10.8, 10.4), (8.6, 10.8), (8.4, 6.6))], 'W')
@@ -181,8 +187,8 @@ def howling(cv, pose):
     p.tone(s('nz: 8.2,66.4 10,68.4 mz: 9,63.4 br+mz: 7,63'), 'd')
     p.tidy()
     p.line([b['br'](x, z) for x, z in ((3.6, 55.4), (5.6, 56.4), (7.4, 58.4))], 'o')
-    for tag, a, c, tip in (('lp', (13.8, 62), (16, 61.6), (15.6, 57.6)), ('lp+mz', (12.6, 57.6), (14, 58.4), (14.4, 54.6)),
-                           ('jw', (19.6, 53.4), (21.6, 54.4), (19.6, 57.6))):
+    low = (('jw', (19.6, 53.4), (21.6, 54.4), (19.6, 57.6)),) if pose.jaw > 20 else ()          # (half open, the three are a white blot)
+    for tag, a, c, tip in (('lp', (13.8, 62), (16, 61.6), (15.6, 57.6)), ('lp+mz', (12.6, 57.6), (14, 58.4), (14.4, 54.6)), *low):
         p.fill([b[tag](*a), b[tag](*c), b[tag](*tip)], 'W')
     x, z = b['nz'](10.4, 72)
     p.stamp(['.kkkk.', 'kkKKkk', 'kkkkkk', '..kkk.'], round(x), round(z))
@@ -298,6 +304,8 @@ def draw(pose):
 
     mane = sorted(swept(licks(pose, burn), pose, r=1), key=lambda l: l[0][0][2] + l[0][0][0] * .3)
     collar = COLLAR if howls else (98, 214, 3.4, -6.6, 1.22)
+    if howls and pose.head < 60:                                        # (half raised, a red scrap of its end showed behind the ear)
+        collar = (50, *COLLAR[1:])
     bell = (.6, -3) if howls else (4.6, -8)
     if pose.head < -22:                                                 # the chin is down on it
         collar, bell = (110, 214, 5, -7, 1.1), (6.4, -8.6)

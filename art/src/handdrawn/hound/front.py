@@ -1,7 +1,7 @@
 """The Gloomhound facing us. Drawn in the rest pose, across from its middle line and up from the ground."""
 import math
 
-from lib.pen import Part
+from lib.pen import Part, minus
 
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher, howl_pose,
                       landmarks, limb, mane_part, seat, shape, staged, strap_part, tail_part, under_collar)
@@ -66,6 +66,16 @@ def body(cv, b, lies):
     return p.tidy()
 
 
+def belly(cv, b):
+    """From its chest down to its hips: only as it rears up at us does it show, or its hind legs would stand there alone."""
+    def s(t):
+        return shape(t, b, 'cb', sym=True)
+    p = Part(cv, 'belly', soft=cv.mask(s('hp: 0,27 14,27 14,10 0,10')))
+    p.fill(s('cb: 0,16 8,16 hp: 8.6,25 7,20.6 3.4,19 0,20.4'), '2')
+    p.tone(s('cb: 0,16 4.6,16 hp: 4,24 2,19 0,19'), '1')
+    return p
+
+
 def ruff(cv, b):
     p = Part(cv, 'ruff')
     p.fill(shape('nk: 0,24 8,22 ch: 11.4,18 tufts: 13.4,12! 9.4,13 9,7! 5.6,9 3.8,3.4! 0,6', b, 'ch', sym=True), 'b')
@@ -101,9 +111,9 @@ def head(cv, b, pose):
     if pose.head > HOWLS:
         return howling(cv, pose)
     tags = ('sk', 'br', 'ck', 'mz', 'nz', 'eb', 'er', 'ei', 'jw', 'jm')
-    back = pose.fold / 60                                               # laid back, its ears point out to the sides, and their
-    b['er'] = folded(b['eb'], back, 8.4, -12.4)                         # inner roots come down off the crown
-    b['ei'] = folded(b['eb'], max(0, back), 5.6, -1.6)
+    back = max(pose.fold, -3) / 60                                      # laid back, its ears point out to the sides, and their
+    b['er'] = folded(b['eb'], back, 8.4, -12.4)                         # inner roots come down off the crown (tipped forward they
+    b['ei'] = folded(b['eb'], max(0, back), 5.6, -1.6)                  # would only grow, a hare's)
     settles = .4 * min(0, b['mz'](0, 9.6)[1] + 3.5) if pose.lies else 0             # lying, its chin sinks in between its paws
     b = higher(b, 3 + settles, tags)                                    # (the head was drawn 3 px too low)
     gape = 11 * math.sin(math.radians(min(78, pose.jaw * 1.5)))         # seen end-on, a jaw opens straight down
@@ -133,12 +143,6 @@ def head(cv, b, pose):
     p.fill(sym('mz: 0,19 4.6,17 jm: 4.6,13.4 jw: 3.8,11 2.4,9.8 0,9.6' if shut else
                'mz: 0,19 7,18 jm: 7.4,15.6 jw: 5.4,12.6 3.4,10.8 0,10.4'), 'a')
     p.tone(sym('jw: 0,11.6 2.4,11.6 2.2,10.2 0,9.9' if shut else 'jw: 0,12.4 3.4,12.6 3,11.2 0,10.8'), 'b')
-    if pose.jaw > 8:
-        p.tone(sym('mz: 0,18 3.4,16 jm: 3.8,13.6 jw: 2.6,12.6 0,12.4' if shut else
-                   'mz: 0,18 5.4,17.4 jm: 5.6,15.4 jw: 4,13.4 0,12.6'), 'm')
-    if not shut:
-        p.tone(sym('jm: 0,14.4 jm+jw: 2.6,14.8 jw: 2.6,13.4 0,12.8'), 't')
-        p.tone(sym('jm: 0,14.8 1.2,14.6 jw: 1,13.6 0,13.2'), 'M')
     # the skull, the cheeks, the muzzle
     p.fill(sym(('sk: 0,40.6 4,39.8 7.6,37.6 9.8,34.4 br+sk: 11,31' if back > .4 else 'sk: 0,39.4 5,39.2 9.6,36.4 br+sk: 11.6,32')
                + ' ck: 14.4,28.6 18.8,22! 15,22.6 16.6,16.8! 12.8,18.4 ' + (
@@ -154,6 +158,12 @@ def head(cv, b, pose):
     if pose.head > -12:
         p.tone(sym('mz: 0,16.4 2.4,15.8 4.2,14.4 5.8,14 7,15 ck: 8.8,17.6 11,19.8 16,19.4 15,12 mz: 7,10 0,12' if shut else
                    'mz: 0,15.6 4,16 7,17.6 ck: 8.6,19.4 11,20.6 16,19.4 15,12 mz: 9,10 0,10'), 'a')
+    if pose.jaw > 8:                                                    # its mouth opens right under the lip, its fangs in the dark
+        p.tone(sym('mz: 0,16.4 2.2,15.2 3.6,14 jw: 3,14.6 1.6,15.2 0,15.4' if shut else
+                   'mz: 0,16.4 2.6,15.4 5.4,16.2 6.8,17.8 jm: 6.2,14.8 jw: 4.4,13.2 0,12.6'), 'm')
+    if not shut:
+        p.tone(sym('jm: 0,14.4 jm+jw: 2.6,14.8 jw: 2.6,13.4 0,12.8'), 't')
+        p.tone(sym('jm: 0,14.8 1.2,14.6 jw: 1,13.6 0,13.2'), 'M')
     p.tidy()
     x, z = b['nz'](0, 22.4)
     p.stamp(['.kkkkk.', 'kkKKkkk', 'kkkkkkk', '.kkkkk.', '..kkk..'], round(x) - 3.5 + .01, round(z))
@@ -276,7 +286,8 @@ def draw(pose):
     cheek = b['ck'](16.6, 16.8)[1] - (0 if pose.lies else (6 + 36 * pose.wind) * raised)        # clear of the mane's fire
     tail = tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), hang, False, 0, *tail_aside(pose, cheek), arcs=SWING, late=.8)
     hind = 9.4 if pose.sits else 7.4                                            # (standing, a pixel of them beside the forelegs
-    parts = [tail, leg('rh', hind), leg('lh', -hind), body(cv, b, pose.lies),   # was two outlines side by side: a black bar)
+    parts = [tail, leg('rh', hind), leg('lh', -hind),                         # was two outlines side by side: a black bar)
+             None if pose.sits else belly(cv, b), body(cv, b, pose.lies),
              leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), (0, 50, -50)),
              ruff(cv, b) if lifted else bib(cv, pose)]
     laid = 0, -7.6 + 5 * lifted, 1.42 - .3 * lifted
@@ -284,7 +295,16 @@ def draw(pose):
     collar = collar_part(cv, v, pose, side, 360 - side, *laid)
     hidden = pose.felled and not pose.lies                                      # as it crashes its head is down over the collar
     strap = None if hidden else strap_part(cv, v, pose, collar_line(v, pose, STRAP_AT, STRAP_AT, *laid, n=1)[0], 222)
-    bell = bell_part(cv, *bell_at(v, pose, 0, -8.6 + 5 * lifted), BELL_NEAR)
+    x, z = bell_at(v, pose, 0, -8.6 + 5 * lifted)
+    bell = bell_part(cv, x, z, BELL_NEAR)
     face = head(cv, b, pose)                                                    # the jaw hangs over the bell; a howl bares it
+    if not lifted:                                                              # (below the chin its rim alone is a gold bar:
+        for low in (0, 1, 2):                                                   # it hangs a little lower there, and under the
+            bell = bell_part(cv, x, z - low, BELL_NEAR)                         # open jaws not at all)
+            box = minus(bell.mask, face.mask).getbbox() or (0, 0, 0, 0)
+            if box[3] - box[1] > 5:
+                break
+        if box[3] - box[1] < 5:
+            bell = None
     parts += [face, strap, collar, bell] if lifted else [strap, collar, bell, face]
     return burning(parts, pose)

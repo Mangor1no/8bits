@@ -259,10 +259,15 @@ class Part:
         self.kept = ImageChops.lighter(self.kept, m)
         return self
 
+    def has(self, x, z):
+        """Whether the pixel at (x, z) is the part's."""
+        q = tuple(int(v) for v in self.cv.xy(x, z))
+        return bool(0 <= q[0] < self.cv.w and 0 <= q[1] < self.cv.h and self.mask.getpixel(q))
+
     def dot(self, x, z, ch):
         """One pixel, if the part has it there."""
-        q = tuple(int(v) for v in self.cv.xy(x, z))
-        if 0 <= q[0] < self.cv.w and 0 <= q[1] < self.cv.h and self.mask.getpixel(q):
+        if self.has(x, z):
+            q = tuple(int(v) for v in self.cv.xy(x, z))
             self.ink.putpixel(q, ord(ch))
             self.kept.putpixel(q, 255)
         return self
@@ -452,16 +457,17 @@ def settle(layers, least, tones):
         x0, y0, x1, y1 = mk.getbbox() or (0, 0, 0, 0)
         tone, seen, own, kept = ink.load(), mk.load(), part.mask.load(), part.kept.load()
         for q in ((x, y) for y in range(y0, y1) for x in range(x0, x1) if seen[x, y]):
-            top[q] = chr(tone[q]), ink, bool(own[q]) and not kept[q]
+            top[q] = chr(tone[q]), ink, bool(own[q]) and not kept[q], bool(kept[q])
     for ch in tones:
         for patch in patches((q for q in top if top[q][0] == ch), AROUND):
             if len(patch) >= least or not all(top[q][2] for q in patch):
                 continue
-            rim = [(top[x, y][1] is top[n][1] and top[n][2], top[n][0]) for x, y in patch for n in ((x + i, y + j) for i, j in SIDES)
+            rim = [(top[x, y][1] is top[n][1] and top[n][2], *top[n][::3]) for x, y in patch for n in ((x + i, y + j) for i, j in SIDES)
                    if n in top and n not in patch]
-            near = [c for own, c in rim if own and c in tones]
+            near = [c for own, c, _ in rim if own and c in tones]
             if not near and len(patch) < 3:         # (with only lines around it, a bigger bit is a tuft or a tip: painted like
-                near = [c for _, c in rim if c in tones or c in 'oO']       # them, it was a black blot)
+                near = [c for _, c, mark in rim if c in 'oO' or c in tones and not mark]    # them, it was a black blot; and a
+                                                    # claw is no tone to take: between two of them they ran into one dash)
             if near:
                 best = max(sorted(set(near)), key=near.count)
                 for q in patch:

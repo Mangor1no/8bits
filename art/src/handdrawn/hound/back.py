@@ -17,7 +17,8 @@ CAPE = (3, 4, 2)                                    # the last licks of the cres
 SWING = (-58, 13), (0, 70)                          # its tail, as he stands and as he walks (fire.tail_line)
 CALM = {84: .58, 112: .75}                          # at rest its sides stay close to it: stretched out they are arms
 HOWL_MARKS = {'sk': ('head', 22, 43, 0), 'br': ('head', 31, 38, 0), 'ck': ('head', 26, 29, 0), 'mz': ('head', 38, 34, 0),
-              'nz': ('head', 46, 34, 0), 'eb': ('head', 21, 43, 0), 'nk': ('neck', 17, 40, 0)}
+              'nz': ('head', 46, 34, 0), 'eb': ('head', 21, 43, 0), 'nk': ('neck', 17, 40, 0),
+              'en': ('ear', 19, 60, 5), 'ef': ('ear2', 19, 60, -5)}
 
 # a hind leg from behind: the lower leg, which slides up behind the haunch as the paw swings away from us; and the haunch
 SHANK = Limb('hind', '''toe: -4.4,-6.9! 4,-6.9! 5.4,-5.2 5.2,-2.6 3.8,.4 3.4,3.6 hp+toe: 4.4,8 hp: 5.4,16 -5.4,16 hp+toe: -4.4,8
@@ -53,8 +54,8 @@ def head(cv, b, pose, lift):
     def sym(t):
         return shape(t, b, 'sk', sym=True)
     p = Part(cv, 'head')
-    p.fill(sym('sk: 0,61.6 3.4,61 7.6,58.2 11.4,54.6 ck: 15,51.4 19,45.4! ' + ('13,43' if pose.lies else '15.4,45.4 17,40!')
-               + ' 8,40 0,40'), '3')                                                                    # (as it lies, the mane is there)
+    p.fill(sym('sk: 0,61.6 3.4,61 7.6,58.2 11.4,54.6 ck: 15,51.4 19,45.4! ' + ('13,43 8,40' if pose.lies else '15.6,45.4 16.6,38.6! 12.4,40.6 9,42.6')
+               + ' 0,40'), '3')                             # (its cheeks end in fur, not in a cut; as it lies, the mane is there)
     p.tone(sym('sk: 0,61.2 4,60.6 7.6,57.8 8.6,53 ~2,-.6,-2.6 4,49.6 ~1,-.6,-2.4 0,49'), '4')
     p.tone(shape('sk: -4.4,60.4 -1,61.4 2.6,60.4 2,58 .6,56 -.6,52.6! -1.8,56 -3,57.6', b, 'sk'), '5')       # down to a point, or it is a square
     for side in (False, True):
@@ -62,7 +63,7 @@ def head(cv, b, pose, lift):
             return shape(t, b, 'eb', flip=side)
         if side:
             p.tone(ear('ck: 11,52.6 15,51.4 19,45.4! 15,48 12,48.6'), '4')                              # the ruff of its cheeks
-        p.tone(ear('ck: 15.6,46.6 21,46.6 20,38 13,38'), 'a')
+        p.tone(ear('ck: 15.6,46.6 21,46.6 20,37 12.4,37 13.6,42.6'), 'a')
         p.fill(ear('ei: 3.4,58.4 er: 9.2,69.6! eb: 11.8,55.4 9,53 5,54.6'), '3')
         p.tone(ear('ei: 3.4,58.4 er: 9.2,69.6! ei: 6.6,57'), '4' if side else '2')
         p.tone(ear('er: 9.2,69.6! eb: 11.8,55.4 10,55'), '2' if side else '4')
@@ -80,7 +81,7 @@ def howling(cv, pose):
     def sym(t):
         return shape(t, b, 'sk', sym=True)
     p = Part(cv, 'head')
-    p.fill(sym('''nz: 0,80.4 3,79.6 4.4,76.4 mz: 5,71.6 br: 6.6,67.4 9,64.4 ck: 11.8,61 15,57.4! 11.8,56.6 13.4,52.4! 10,51.6
+    p.fill(sym('''nz: 0,80.4 3,79.6 4.4,76.4 mz: 5,71.6 br: 6.6,67.4 9,64.6 ck: 11.6,61.4 14,57.6! 10.6,56.6 9,52
       nk: 8.4,45 0,42'''), '3')
     p.tone(sym('sk: 0,63 br: 2.4,66 4,65 5.6,67 8.4,64 ck: 10.6,60 sk: 8,53 5,50.6 0,50'), '4')
     p.tone(s('br: -6.6,64.4 -3.4,64.8 -1.6,62 sk: .6,61.6 3,64 br: 4.6,64 sk: 4,58 ~2,-1,-2 -3,54 ~2,-1,-2 -7.4,59'), '5')
@@ -88,12 +89,7 @@ def howling(cv, pose):
     p.tone(sym('nz: 0,79 2.2,78 mz: 2.8,71.6 br: 2.2,67.4 0,64.4'), 'c')
     p.tone(s('nz: -1.6,77.4 .8,77.4 mz: .9,71.6 br: -.2,68! mz: -1.8,71.4'), 'd')
     for side in (False, True):
-        def ear(t, closed=True):
-            return shape(t, b, 'eb', closed, flip=side)
-        p.fill(ear('3.6,58.6 9.8,60.4 17,46.4! 8.4,50.4'), '3')
-        p.tone(ear('9.8,60.4 17,46.4! 10,53'), '2' if side else '4')
         p.tidy()
-        p.line(ear('3.6,58.4 5.2,53.8 8.6,50.6 16,46.8', False), '1')
         p.line([b['br'](x * (-1 if side else 1), z) for x, z in ((4.8, 65), (6.6, 64.6), (8.2, 63))], 'o')
     x, z = b['nz'](0, 81.4)
     p.stamp(['.kkkk.', 'kKKkkk', 'kkkkkk'], round(x) - 3 + .01, round(z))
@@ -192,6 +188,22 @@ def hem(pose):
             for off, down, lean, width in HEM]
 
 
+
+def howling_ears(cv, pose):
+    """Its ears, fallen back over the mane, their backs to us: behind the fire it had none, and howled like a bottle."""
+    b = landmarks(pose, VIEW, HOWL_MARKS, howl_pose())
+    ears = []
+    for side, tip in ((True, 'ef'), (False, 'en')):
+        def ear(t):
+            return shape(t.replace('tip', tip), b, 'eb', flip=side)
+        p = Part(cv, 'left ear' if side else 'right ear', soft=cv.mask(ear('5,60 9.6,60 9.4,56 5.4,55.4')))
+        p.fill(ear('5.2,56.4 10,57 eb+tip: 15,49 tip: 17.6,37.6! eb+tip: 10.4,44 eb: 5.4,50.6'), '3')
+        p.tone(ear('10,57 eb+tip: 15,49 tip: 17.6,37.6! eb+tip: 13,47.4 eb: 8.4,54.8'), '4')
+        p.tone(ear('5.4,50.6 eb+tip: 10.4,44 tip: 17.6,37.6! eb+tip: 11.4,46 eb: 6,53'), '2')
+        ears.append(p)
+    return ears
+
+
 def draw(pose):
     pose.solve()
     pose = staged(pose, bow=26, ears=50 if pose.lies else 26, tail=48 if pose.head > HOWLS or pose.rises else 14, curl=26,
@@ -257,10 +269,12 @@ def draw(pose):
         return oval(10, 4.5, .5) if step == 2 else oval(13, 6, -1)
     fire = mane_part(cv, 'cape', v, cape, heart, lambda a: a <= 0, oval(21, 13, 8)) if falls else None
     span = 48 if pose.sits else 50                                      # the rest of the collar is behind the mane
-    back = rump(cv, b)
+    trunk, back = body(cv, b, pose.lies), rump(cv, b)
     mane = mane_part(cv, 'mane', v, top, glow(pose, v, 1, 15 if howls else 21, 80), lambda a: a in (0, 40, -78))
     if howls:                                                           # (its licks lean away from its left flank)
         rooted(fire, shape('cs: -9,40 -12.2,40.6 -12.4,38 ht: -11.8,35 -9.4,29! -7,33 cs: -7,38', b, 'cs'))
+        nape = shape('nk: -8,54 8,54 7,38 -7,38', landmarks(pose, v, HOWL_MARKS, howl_pose()), 'nk')
+        rooted(mane, nape, trunk)                                       # (a scrap of coat under the skull was a blue bib)
     flames = [mane, fire] if fire else [mane]
     for du in (0, -3, -6) if pose.lies else (0,):                       # (as he lies, its tuft stays clear of the mane)
         tail = tail_part(cv, v, pose, *((-2.6, 10) if pose.sits else (-1.5 / (1 - .5 * pose.wind), 45)), True, 6.5, 0, du, back,
@@ -275,5 +289,6 @@ def draw(pose):
     else:
         whole(cv, collar, flames)
     parts = [leg('rf', 7), leg('lf', -7), mane_part(cv, 'mane below', v, low) if low else None, head(cv, b, pose, lift),
-             body(cv, b, pose.lies), collar, leg('rh', 7.6), leg('lh', -7.6), back, mane, fire, tail]
+             trunk, collar, leg('rh', 7.6), leg('lh', -7.6), back, mane, fire,
+             *(howling_ears(cv, pose) if howls else ()), tail]
     return burning(parts, pose)

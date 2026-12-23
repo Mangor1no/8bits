@@ -54,6 +54,23 @@ def folded(base, k, dx, dz):
     return lambda x, z: (base(x, z)[0] + (dx if x >= 0 else -dx) * k, base(x, z)[1] + dz * k)
 
 
+def claws(p, at):
+    """A pixel for each claw. Three close together stand evenly, 2 px apart: each rounded by itself, two of them touched in one
+    paw of five, and as it walked the gaps between them flickered."""
+    if len(at) == 3:
+        (x0, z0), (x, z), (x1, z1) = at
+        dx, dz = (x1 - x0) / 2, (z1 - z0) / 2
+        wide = max(abs(dx), abs(dz), .1)
+        if wide < 2.4:
+            dx, dz = round(dx * 2 / wide), round(dz * 2 / wide)
+            for back in (0, .5):                                        # (a pixel further back, if the first misses the paw)
+                at = [(x + (i - back) * dx, z + (i - back) * dz) for i in (-1, 0, 1)]
+                if p.has(*at[2]):
+                    break
+    for q in at:
+        p.dot(*q, 'c')
+
+
 LAID = 7                                            # an elbow this near the ground is on it
 
 
@@ -87,8 +104,7 @@ def limb(cv, name, d, j0, j, body, at=(0.0, 0.0), shade=None, soft=None, flip=Fa
     p.mend().tidy(40).blunt()                                           # (a folded leg shuts in no gap at all)
     for ch, t in d.lines:
         p.line(s(t, closed=False), ch)
-    for x, z, _, t in points(d.claws):
-        p.dot(*b[t](x + ox, z + oz), 'c')
+    claws(p, [b[t](x + ox, z + oz) for x, z, _, t in points(d.claws)])
     return p.remap(shade) if shade else p
 
 
@@ -107,8 +123,7 @@ def seat(cv, name, d, view, pose, key, r, shade=None, soft=None, flip=False, foo
     p.tidy()
     for ch, t in d.lines:
         p.line(s(t, closed=False, mirrored=flip), ch)
-    for x, z, _, t in points(d.claws):
-        p.dot(*b[t](-x if flip else x, z), 'c')
+    claws(p, [b[t](-x if flip else x, z) for x, z, _, t in points(d.claws)])
     return p.remap(shade) if shade else p
 
 
@@ -119,14 +134,15 @@ def _from(at):
     return lambda x, z: (at[0] + x, at[1] + z)
 
 
-def staged(pose, bow=90, ears=66, tail=90, wag=0, fling=0, howl=0, curl=180, steep=180, gape=0, low=()):
+def staged(pose, bow=90, ears=66, tail=90, wag=0, fling=0, howl=0, curl=180, steep=180, gape=0, low=(), duck=0):
     """The same pose staged for one view, as an animator cheats a pose to the camera: the head bowed no further than `bow`
     (tucked right under and seen end-on, it is only a skull), the ears laid back no further than `ears`, the tail lifted no
     higher than `tail`, hung no more than `steep` below its carriage, curled no more than `curl` and swept at least `wag`
     to the side, and `fling` more for each degree that it may not lift; a howling head thrown back at least `howl`, its jaws at
     least `gape` apart; and the paws `low` ('rf', 'lf', 'rh', 'lh') that are in the air lifted only a third as high: seen end-on,
-    where the legs that bear it are hidden behind them, it hung over its shadow."""
+    where the legs that bear it are hidden behind them, it hung over its shadow. duck: its neck laid that much lower."""
     q = copy.copy(pose)
+    q.neck -= duck
     q.head, q.solved = max(pose.head, -bow, howl if pose.head > HOWLS else -90), False
     q.ears = min(pose.ears - max(0, -bow - pose.head), ears)            # (with the head less bowed they are as upright as before)
     q.tail = max(min(pose.tail[0], tail), pose.hips[2] - steep), min(pose.tail[1], curl)
@@ -351,10 +367,12 @@ def clear_of(tail, view, licks):
     return out
 
 
-def rooted(fire, line):
+def rooted(fire, line, on=None):
     """Fire under the fire, all along the back: between its tongues, or a pixel past the last one, the back's own line lay
-    beside the fire's, and the two were a black bar."""
+    beside the fire's, and the two were a black bar. on: the part it burns on, and nothing but that."""
     base = minus(fire.cv.mask(line), fire.mask)
+    if on:
+        base = both(base, on.mask)
     fire.ink.paste(ord('v'), (0, 0), base)
     fire.mask = ImageChops.lighter(fire.mask, base)
     return fire.mend(14)
