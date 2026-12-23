@@ -336,13 +336,13 @@
   "name": "The Mirror Knight",
   "chapter": 5,
   "sheet": "enemies/mirror-knight.png",
-  "cell": 80,
+  "cell": 128,
   "anchor": [
-   40,
-   71
+   64,
+   110
   ],
-  "top": 15,
-  "shadowW": 10,
+  "top": 34,
+  "shadowW": 27,
   "dirs": [
    "east",
    "south-east",
@@ -356,28 +356,88 @@
   "anims": {
    "idle": [
     0,
-    6,
-    200
+    8,
+    167
    ],
    "walk": [
     8,
-    8,
-    100
+    12,
+    83
+   ],
+   "run": [
+    16,
+    6,
+    83
+   ],
+   "slash_windup": [
+    24,
+    4,
+    167
    ],
    "slash": [
-    16,
-    8,
-    80
+    0,
+    6,
+    83,
+    "enemies/mirror-knight-2.png"
    ],
-   "guard": [
+   "back": [
+    8,
+    6,
+    83,
+    "enemies/mirror-knight-2.png"
+   ],
+   "blink_windup": [
+    16,
+    4,
+    167,
+    "enemies/mirror-knight-2.png"
+   ],
+   "blink": [
     24,
     6,
-    110
+    83,
+    "enemies/mirror-knight-2.png"
+   ],
+   "guard": [
+    0,
+    6,
+    167,
+    "enemies/mirror-knight-3.png"
+   ],
+   "reflect_windup": [
+    8,
+    4,
+    167,
+    "enemies/mirror-knight-3.png"
+   ],
+   "reflect": [
+    16,
+    6,
+    83,
+    "enemies/mirror-knight-3.png"
+   ],
+   "lunge_windup": [
+    24,
+    4,
+    167,
+    "enemies/mirror-knight-3.png"
+   ],
+   "lunge": [
+    0,
+    6,
+    83,
+    "enemies/mirror-knight-4.png"
+   ],
+   "death": [
+    8,
+    8,
+    83,
+    "enemies/mirror-knight-4.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/mirror-knight-dissolve.png"
    ]
   }

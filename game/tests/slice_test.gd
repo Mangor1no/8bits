@@ -743,6 +743,98 @@ func _ready() -> void:
 	await until(func(): return level().hud.title == "Cleansed!", 300)
 	check(await wait_for("overworld.gd", 900), "and the hills are free")
 
+	# the Mirror Knight: his cuts come from one side and the other, he steps through the light to where Lio stood, moves as his
+	# reflection and cuts along the thread, hides behind his mirror, and from half his HP on strikes it; beaten, he goes to pieces
+	Game.go("arena", "start", "mirror-knight")
+	await wait_for("arena.gd", 900)
+	var mk: MirrorKnight = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var never := Game.now() + 1000000
+	var opposite := func(his: Vector2, off: Vector2) -> void:
+		mk.state = "none"
+		mk._rest(100000)
+		mk.again = {"blink": never, "dance": never, "guard": never, "ring": never}
+		mk.position = his
+		mk.aim = Actor.dir8(off)
+		mk.dir = mk.aim
+		hero.position = his + off
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var takes := func(of: String) -> int:
+		return 1000 - roundi(mk.damage * float(MirrorKnight.HARM[of]))
+	opposite.call(Vector2(90, 170), Vector2(40, 8))
+	mk._next(hero)
+	await until(func(): return mk.marker.landed_at >= 0)
+	check(mk.attack == "slash" and mk.anim == "slash" and hero.hp == takes.call("slash"), "he cuts who is near (%d)" % (1000 - hero.hp))
+	await until(func(): return mk.state == "through")
+	hero.position = mk.goal + Vector2(-30, 0)
+	hero.safe_until = 0
+	hero.hp = 1000
+	var fan: bool = mk.marker.wide > 0.0 and not mk.marker.holds(hero.position) and mk.marker.holds(mk.goal + Vector2(30, 4))
+	await until(func(): return mk.anim == "back" and mk.marker.landed_at >= 0)
+	check(mk.anim == "back" and fan and hero.hp == 1000, "the second comes from the other side, and behind him it is safe")
+	await until(func(): return mk.state == "rest")
+	check(mk.state == "rest", "then he stands open")
+	opposite.call(Vector2(60, 100), Vector2(110, 120))
+	mk._blink(hero)
+	var there_ := hero.position
+	check(mk.marker.position.distance_to(there_) < 2.0, "a ring shows where he will come down, under Lio")
+	await until(func(): return mk.struck)
+	check(hero.hp == takes.call("blink") and mk.position.distance_to(there_) < 60.0, "he steps through the light, and comes down blade first %s" % mk.position)
+	hero.position = Vector2(80, 230)
+	hero.kb_px = 0
+	hero.hp = 1000
+	var sides := [mk.aim]
+	await until(func(): return mk.state == "hop")
+	sides.append(mk.aim)
+	hero.position = Vector2(80, 170)
+	await until(func(): return mk.struck)
+	check(hero.hp == 1000 and absi(wrapi(sides[1] - sides[0], -4, 4)) >= 2, "then from the other side; who walks on is not hit %s" % [sides])
+	opposite.call(Vector2(150, 90), Vector2(0, 60))
+	hero.position = Vector2(80, 250)
+	mk._dance()
+	await until(func(): return mk.state == "dance")
+	var room := mk._room()
+	check(mk.tie != null and mk.position.distance_to(room.position + room.end - hero.position) < 3.0, "he stands across the floor from Lio, a gold thread between them %s" % mk.position)
+	hero.touch_move = Vector2(1, 0)
+	await frames(50)
+	hero.touch_move = Vector2.ZERO
+	await frames(12)
+	check(hero.position.x > 130.0 and mk.position.distance_to(room.position + room.end - hero.position) < 5.0, "as Lio goes one way, he goes the other %s %s" % [hero.position, mk.position])
+	await until(func(): return mk.state == "aim")
+	hero.hp = 1000
+	hero.safe_until = 0
+	check(mk.tie == null and mk.marker.line.length() > 60.0 and mk.marker.holds(hero.position), "the thread snaps into a red line")
+	await until(func(): return mk.state == "halt")
+	check(hero.hp == takes.call("dance"), "and he cuts along it (%d)" % (1000 - hero.hp))
+	opposite.call(Vector2(120, 170), Vector2(40, 0))
+	mk._raise(hero)
+	await frames(30)
+	var full := mk.hp
+	mk.take_hit(100, hero.position, {"hitstop_ms": 0}, 0)
+	var front := full - mk.hp
+	mk.take_hit(100, mk.position + Vector2(-40, 0), {"hitstop_ms": 0}, 0)
+	check(front == 10 and full - mk.hp == 110, "his mirror stops nearly all from the front, nothing from behind (%d, %d)" % [front, full - mk.hp - front])
+	opposite.call(Vector2(120, 170), Vector2(70, 0))
+	mk.hp = mk.max_hp / 2
+	mk._next(hero)
+	check(mk.roused and mk.state == "lift", "at half his HP the smile cracks, and he lifts his mirror")
+	await until(func(): return get_tree().get_nodes_in_group("waves").size() == 1)
+	await until(func(): return hero.hp < 1000)
+	check(hero.hp == takes.call("ring"), "a ring of light rolls out from it (%d)" % (1000 - hero.hp))
+	opposite.call(Vector2(90, 170), Vector2(40, 8))
+	mk._draw_blade(hero)
+	check(mk.more == 3, "from then on it is three cuts")
+	mk.take_hit(9999, hero.position, {"hitstop_ms": 0}, 0)
+	await until(func(): return mk.sparks != null, 600)
+	check(mk.sparks != null and mk.freed == null and not mk.shadow.visible, "he goes to pieces, nobody is left standing there, and the sparks go to Lio")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	check(await wait_for("overworld.gd", 900), "and the pool is still")
+
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
 	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106
 	var lm := Scenery.LightMap.new()

@@ -27,10 +27,11 @@ GROUND = (96, 118, 84, 255)
 INK = (243, 237, 224, 255)
 ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl', 'lash_windup', 'lash', 'slam_windup', 'slam',
          'weep_windup', 'weep', 'cleave_windup', 'cleave', 'whirl_windup', 'whirl', 'rush_windup', 'rush', 'bash_windup', 'bash', 'gore_windup', 'gore',
-         'stampede_windup', 'stampede', 'quills_windup', 'quills', 'wallow_windup', 'wallow', 'daze', 'hurt', 'death']
+         'stampede_windup', 'stampede', 'quills_windup', 'quills', 'wallow_windup', 'wallow', 'slash_windup', 'slash', 'back', 'blink_windup', 'blink',
+         'guard', 'reflect_windup', 'reflect', 'lunge_windup', 'lunge', 'daze', 'hurt', 'death']
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
 VIEWS = ['down', 'down-side', 'side', 'up-side', 'up', 'up-side-left', 'side-left', 'down-side-left']
-GROUND_ROW = {'thornmother': 107, 'sentinel': 112}    # the row under the middle of one that stands on roots spread all round it, or wide
+GROUND_ROW = {'thornmother': 107, 'sentinel': 112, 'mirror-knight': 112}      # the row under the middle of one that stands on roots spread all round it, or wide
 VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down': ('down', False),
            'down-left': ('down-side', True), 'left': ('side', True), 'up-left': ('up-side', True), 'up': ('up', False),
            'up-right': ('up-side', False)}

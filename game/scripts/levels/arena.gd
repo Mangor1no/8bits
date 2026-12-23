@@ -43,6 +43,8 @@ func _ready() -> void:
 				boss = Sentinel.new()
 			"bramblebeast":
 				boss = Bramblebeast.new()
+			"mirror-knight":
+				boss = MirrorKnight.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

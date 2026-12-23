@@ -557,16 +557,20 @@ class Freed extends Sprite2D:
 class Marker extends Node2D:
 	## The telegraph on the ground, red, filled in 4 hard steps, and white for a moment as it lands (marker.gdshader):
 	## a ring that fills inward (with a `hole`, only as far as that: who stands in it is safe), or, with a `line`, a band that
-	## fills along it. While it only `aims`, that line is dotted.
+	## fills along it. While it only `aims`, that line is dotted. With an angle `wide` it is a fan, that far to either side of
+	## `ahead`, and fills outward (a blade's sweep; at his very feet nobody is safe).
 	const FLAT_RING := 0.62
 	const RED := Color8(0xE0, 0x50, 0x3A)
 	const WHITE := Color8(0xFF, 0xF6, 0xDC)
 	const WHITE_MS := 60
+	const FEET := 9.0                                  # px (as in marker.gdshader)
 
 	var radius := 20.0                                 # half as wide as the band, too
 	var hole := 0.0
 	var line := Vector2.ZERO
 	var aims := false
+	var wide := 0.0
+	var ahead := Vector2.RIGHT
 	var progress := 0.0
 	var landed_at := -1
 
@@ -580,9 +584,15 @@ class Marker extends Node2D:
 		hole = 0.0
 		line = along
 		aims = false
+		wide = 0.0
 		progress = 0.0
 		landed_at = -1
 		visible = true
+
+	func fan(at: Vector2, r: float, way: Vector2, half: float) -> void:
+		mark(at, r)
+		wide = half
+		ahead = (way / Vector2(1, FLAT_RING)).normalized()
 
 	func land() -> void:
 		landed_at = Game.now()
@@ -594,13 +604,15 @@ class Marker extends Node2D:
 		if way:
 			var along := q.dot(way) / way.length()
 			return along >= 0.0 and along <= way.length() and absf(q.cross(way)) / way.length() <= radius
+		if wide and q.length() > FEET and absf(ahead.angle_to(q)) > wide:
+			return false
 		return q.length() <= radius and q.length() >= hole
 
 	func _process(_dt: float) -> void:
 		if landed_at >= 0 and Game.now() - landed_at >= WHITE_MS:
 			visible = false
 		if visible:
-			for k in ["radius", "hole", "line", "aims"]:
+			for k in ["radius", "hole", "line", "aims", "wide", "ahead"]:
 				material.set_shader_parameter(k, get(k))
 			material.set_shader_parameter("fill", ceilf(progress * 4.0) / 4.0)
 			material.set_shader_parameter("colour", WHITE if landed_at >= 0 else RED)

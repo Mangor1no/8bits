@@ -7,7 +7,7 @@ bosses and cast parts wrote, so it comes after them; running it twice changes no
                                  the game draws shadows as a multiply
   enemy-deaths                   enemies/deaths/<kind>-dissolve.png for every shadow and boss: the body burns
                                  away from the hit point with an ember edge, embers rising (20 frames, 40 ms), or,
-                                 for a boss whose fall is drawn, is cleansed as it lies (cleanse.py);
+                                 for a boss whose fall is drawn, is cleansed as it lies (cleanse.py), or shatters (shatter.py);
                                  enemies/deaths/<kind>-knockdown.png for the four-legged beasts: rotated
                                  RotSprite-style to 15, 35, 60, 90 degrees, the lowest corner on the floor.
                                  Both are added to shadows.json / bosses.json as anims with their own sheet.
@@ -20,7 +20,7 @@ import os
 import numpy as np
 from PIL import Image
 
-from builders import cleanse
+from builders import cleanse, shatter
 from builders.common import ROOT, out
 
 SPRITES = os.path.join(ROOT, 'sprites')
@@ -178,12 +178,14 @@ def _deaths(index_path, kinds_of):
         dirs = e['dirs']
         cells = [sheet[(r0 + d) * c:(r0 + d + 1) * c, 0:c] for d in range(len(dirs))]
         path, fall = f'enemies/deaths/{kind}-dissolve.png', e['anims'].get('death')
-        if kind in cleanse.WAS and fall:
+        if fall and (kind in cleanse.WAS or kind in shatter.GLASS):
             lies = _load(os.path.join(SPRITES, fall[3])) if len(fall) > 3 else sheet
             last = [lies[(fall[0] + d) * c:(fall[0] + d + 1) * c, (fall[1] - 1) * c:fall[1] * c] for d in range(len(dirs))]
-            rows = [[np.array(f) for f in cleanse.drawings(Image.fromarray(x, 'RGBA'), e['anchor'], cleanse.BIG.get(kind, 1))] for x in last]
-            e['anims']['dissolve'] = [0, len(rows[0]), cleanse.MS, path]
-            e['was'], e['reveal'] = cleanse.WAS[kind], cleanse.REVEAL
+            ends = shatter if kind in shatter.GLASS else cleanse
+            rows = [[np.array(f) for f in ends.drawings(Image.fromarray(x, 'RGBA'), e['anchor'], cleanse.BIG.get(kind, 1))] for x in last]
+            e['anims']['dissolve'] = [0, len(rows[0]), ends.MS, path]
+            if kind in cleanse.WAS:
+                e['was'], e['reveal'] = cleanse.WAS[kind], cleanse.REVEAL
         else:
             rows = [dissolve(x) for x in cells]
             e['anims']['dissolve'] = [0, DISSOLVE_FRAMES, DISSOLVE_MS, path]

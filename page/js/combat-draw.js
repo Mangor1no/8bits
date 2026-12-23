@@ -26,7 +26,7 @@ function cbBossIn(e, a, x, y) {
     return d <= 10 || d <= a.reach && Math.abs(angDiff(Math.atan2(y - a.y, x - a.x) * 180 / Math.PI, a.ang)) <= a.half;
   }
   if (a.kind === 'charge') {                         // near the segment it runs along
-    const [ux, uy] = uv(a.ang), px = x - a.x, py = y - a.y, k = Math.max(0, Math.min(a.len + a.w, px * ux + py * uy));   // and where it lands
+    const [ux, uy] = uv(a.ang), px = x - a.x, py = y - a.y, k = Math.max(0, Math.min(a.len + (a.tip ?? a.w), px * ux + py * uy));   // and where it lands
     return Math.hypot(px - ux * k, py - uy * k) <= a.w;
   }
   return Math.hypot((x - a.x) / a.r, (y - a.y) / (a.r * 0.62)) <= 1;      // the howl's ring, flattened like the ground
@@ -84,7 +84,7 @@ function cbBossTelegraph(ctx, e) {
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach * f, c - r0, c + r0); ctx.closePath(); ctx.fill();
   } else if (a.kind === 'charge') {
     ctx.translate(a.x, a.y); ctx.rotate(a.ang * Math.PI / 180);
-    ctx.strokeRect(0, -a.w + 0.5, a.len + a.w, a.w * 2); ctx.fillRect(0, -a.w, (a.len + a.w) * f, a.w * 2);
+    const len = a.len + (a.tip ?? a.w); ctx.strokeRect(0, -a.w + 0.5, len, a.w * 2); ctx.fillRect(0, -a.w, len * f, a.w * 2);
   } else {
     ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r, a.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r * f, a.r * 0.62 * f, 0, 0, Math.PI * 2); ctx.fill();
@@ -96,7 +96,7 @@ function cbDrawBoss(ctx, e) {
 }
 // beaten: the smoke burns off from the outside in with gold sparks, a flash, and the creature it was is left sitting there
 function cbDrawCleanse(ctx, e) {
-  if (BOSSES[e.boss].was) { cbDrawFall(ctx, e); return; }
+  if (BOSSES[e.boss].was || BOSSES[e.boss].cleansed.shatters) { cbDrawFall(ctx, e); return; }
   const B = BOSSES[e.boss], C = B.cleansed, k = cb.g - e.diedAt, c = B.cell;
   const x = Math.round(e.x), y = Math.round(e.y), d = e.view ?? B.dirs.indexOf(cbBossDeg(B, e.aim));
   if (C.gone) {                                      // not cleansed: it walks off into its own smoke
@@ -146,7 +146,7 @@ function cbDrawCleanse(ctx, e) {
 const CB_CRASH = 4, CB_LIES = 300, CB_LIT = 83;
 function cbDrawFall(ctx, e) {
   const B = BOSSES[e.boss], [r0, n0, ms0, sh0] = B.anims.death, [r1, n1, ms1, sh1] = B.anims.dissolve, c = B.cell;
-  const k = Math.max(0, cb.g - e.diedAt), burn = k - n0 * ms0 - CB_LIES, i = Math.floor(burn / ms1), free = burn - B.reveal * ms1;
+  const k = Math.max(0, cb.g - e.diedAt), burn = k - n0 * ms0 - CB_LIES, i = Math.floor(burn / ms1), free = B.was ? burn - B.reveal * ms1 : -1;
   const x = Math.round(e.x), y = Math.round(e.y), d = Math.max(0, e.view ?? B.dirs.indexOf(cbBossDeg(B, e.aim)));
   const fell = Math.min(n0 - 1, Math.floor(k / ms0));
   const show = (path, col, row, w, h, dx, dy, colour) => {     // one frame, all in one colour if one is given
@@ -166,9 +166,22 @@ function cbDrawFall(ctx, e) {
     const f = Math.floor(Math.max(0, t) / S[2]), [a, col] = f < S[1] ? [S, f] : [I, Math.floor((t - S[1] * S[2]) / I[2]) % I[1]];
     groundShadow(ctx, x + e.at[0], y + e.at[1], ...(w > 64 ? [w * 5 / 16, 4] : []));       // (a tree's roots are wide, and it has only its front)
     show(P.sheet, col, a[0] + Math.max(0, P.dirs.indexOf(e.freed)), w, h, x + e.at[0] - P.anchor[0], y + e.at[1] - P.anchor[1], t < 0 ? '#ffea94' : null);
-  } else if (i < B.reveal - 2) groundShadow(ctx, x, y, ...(B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]], ...(burn < 0 ? ['death', fell] : ['dissolve', i])) : [B.shadowW, B.shadowW * 0.3]));      // until the flames close over it
+  } else if (i < (B.was ? B.reveal - 2 : 3)) groundShadow(ctx, x, y, ...(B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]], ...(burn < 0 ? ['death', fell] : ['dissolve', i])) : [B.shadowW, B.shadowW * 0.3]));      // until the flames close over it
   if (burn < 0) show(sh0 || B.sheet, fell, r0 + d, c, c, x - B.ax, y - B.ay, cb.g < e.flashUntil ? '#ffffff' : null);
   else if (i < n1) show(sh1 || B.sheet, i, r1 + d, c, c, x - B.ax, y - B.ay);
+  if (!B.was && i >= 6) cbSparks(ctx, x, y, burn - 6 * ms1);
+}
+// one who was only a reflection leaves nobody: gold sparks, which go to Lio and sink into his hands (mirror_knight.gd: Sparks)
+function cbSparks(ctx, x, y, t) {
+  const N = 18, hx = cb.hero.x, hy = cb.hero.y - 11, tones = ['#fff6dc', '#ffd45a', '#cc904a']; let sunk = 0;
+  for (let i = 0; i < N; i++) {
+    const k = (t - i * 26) / 640; if (k >= 1) { sunk++; continue; }
+    for (const tail of [2, 1, 0]) {
+      const v = Math.max(0, k - tail * 0.045), u = v * v * (3 - 2 * v), up = Math.sin(Math.PI * u), ax = x - 30 + 60 * hash01(i), ay = y - 52 + 54 * hash01(i + 40);
+      ctx.fillStyle = tones[tail]; ctx.fillRect(Math.round(ax + (hx - ax) * u + Math.sin(i * 2.4) * 16 * up), Math.round(ay + (hy - ay) * u - (14 + i % 5 * 4) * up), tail ? 1 : 2, tail ? 1 : 2);
+    }
+  }
+  if (sunk && t < 640 + N * 26 + 250) for (let r = 1 + Math.floor(cb.g / 83) % 3, i = -r; i <= r; i++) { ctx.fillStyle = tones[Math.abs(i) < 2 ? 0 : 1]; ctx.fillRect(Math.round(hx) + i, Math.round(hy), 1, 1); ctx.fillRect(Math.round(hx), Math.round(hy) + i, 1, 1); }
 }
 // the boss bar along the bottom of the field: its name, its HP (a pale trail where it was), a notch at half
 function cbBossBar(ctx) {

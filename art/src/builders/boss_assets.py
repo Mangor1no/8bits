@@ -10,7 +10,8 @@
     previews/enemies/<boss>.gif  every animation (columns) in every direction (rows)
 
 Where they come from:
-  art/handdrawn/   drawn by hand in Pixelorama (handdrawn_assets.py): the Gloomhound, ahead of any below
+  art/handdrawn/   drawn by hand in Pixelorama (handdrawn_assets.py), ahead of any below: the Gloomhound, the Thornmother,
+                   the Shade Sentinel, the Bramblebeast, the Mirror Knight
   boss_models.py   the bosses that are not people, modelled in 3D (lib/sculpt.py): the Gloomhound, the Thornmother,
                    the Bramblebeast, the Lost Caravan, the Bog Wyrm, the Avalanche Troll, the Sandshade Scorpion, the
                    Cinder Golem, the Magma Drake, the Echo, the Thornwall Sentinel, the Codex Guardian, the Colossus

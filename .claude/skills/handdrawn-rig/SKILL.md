@@ -418,6 +418,28 @@ sides. Rings run from left to right in front, or the plate shows its inside.
 - **What throws Lio needs a shadow that stays below** (`Hero._fly`): he rises on the sprite alone, his feet and his shadow go along the ground,
   he can't be hit until he has landed, and if it kills him he lands first.
 
+## One in a mirror's armour, with Lio's face (mirrorknight, 2026-12-23)
+`src/handdrawn/mirrorknight/`. From `art/src`: `python3 -m handdrawn.mirrorknight --force` builds his eight projects at once, `--plan` the plan.
+Plates by `lib/plate.py`, his face by the pixel, crescents and cape by the pen, as for the Sentinel.
+- **A mirror among creatures of the night is dark**: in bright silver he stood beside the approved bosses as a friendly hero. Night-blue steel, a
+  few hard glints, ember eyes and the hound's violet along his hem. Polished metal is bands with hard edges, the lightest right beside the darkest.
+- **A reflection is the other way round**: his sword is in his left hand. That is also why every view is drawn.
+- **A smile needs a chin below it and a lifted face**: under a short chin, or a head bowed as planned, it is gone, and he is anybody.
+- **Hair is read as something else at once**: two equal tufts are cat's ears, one in the middle an onion, a circlet all the way round a beret. Uneven
+  locks that fall over the circlet.
+- **A cut leans towards each view** (level, it is a line from the front and hidden from behind), and **no blade passes behind the head**, or it is an
+  arrow through it. On the side where the sword is the far one, every held pose needs a staging of its own (`LOW`): the shield goes down, and he
+  looks along the blade.
+- **A cape lies on the back when he bows.** Streaming straight at us or away it was a bib or a crown: half the wind there.
+- **He strikes where his point is drawn** (`POINT` for each view, `TIP` for the lunge): the ring lies where the tip comes down, and he is put behind it.
+  The same table stands in the game and on the page (`point`, `tip`).
+- **To vanish he turns to light from his feet up**, his face last; he comes back the same way. The flash stays behind where he was.
+- **Glass breaks into pieces of his own picture** (`builders/shatter.py`, `GLASS`): gold cracks, white light in them, then thirty pieces that move by whole
+  pixels and are drawn smaller each time, then sparks. He has no `was`: nobody stands there, and the sparks go to Lio (`MirrorKnight._end`;
+  `cleansed.shatters` on the page).
+- **On the page an effect is loaded at its first use**: a film made without a pause shows none. Play the scenes twice, with a pause between, and look
+  at the second time.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -545,4 +567,7 @@ sides. Rings run from left to right in front, or the plate shows its inside.
 - 2026-12-23: the Bramblebeast drawn anew: 74 drawings a view, 592 in all (idle 8, walk 12, stampede_windup 4, stampede 6, gore_windup 4, gore 6,
   quills_windup 4, quills 6, wallow_windup 4, wallow 8, daze 4, death 8), in the game and on the page (cell 128, three pages), with Truffle (idle 8,
   walk 8, talk 6, shake 8, in four views). First verdict: "the boar color is not matching with the game aesthetic", "its legs are quite long for a
-  boar": his coat turned from russet to night violet and his body hung a third lower on shorter legs, the same day.
+  boar": his coat turned from russet to night violet and his body hung a third lower on shorter legs, the same day. "Cool, next boss".
+- 2026-12-23: the Mirror Knight drawn anew: 86 drawings a view, 688 in all (idle 8, walk 12, run 6, slash_windup 4, slash 6, back 6, blink_windup 4,
+  blink 6, guard 6, reflect_windup 4, reflect 6, lunge_windup 4, lunge 6, death 8), in the game and on the page (cell 128, four pages), with his end in
+  shards (9). Waiting for the user's verdict.

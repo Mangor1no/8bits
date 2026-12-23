@@ -1,8 +1,9 @@
 shader_type canvas_item;
 // A strike's telegraph on the ground (boss.gd, Marker), pixel by pixel: a ring that fills inward, to its hole if it has one, or, with a line, a band
-// that fills along it from its start, in a checker, its edge solid; while it only aims, a dotted line. The ring and the
-// band are as wide here as Marker.holds has them.
+// that fills along it from its start, in a checker, its edge solid; while it only aims, a dotted line. With an angle, `wide`, a
+// ring is a fan, so far to either side of `ahead`, and fills outward. All are as wide here as Marker.holds has them.
 const float FLAT = 0.62;
+const float FEET = 9.0;
 
 uniform vec4 colour : source_color;
 uniform float radius = 20.0;
@@ -10,6 +11,8 @@ uniform float hole = 0.0;
 uniform vec2 line = vec2(0.0);
 uniform float fill = 0.0;
 uniform bool aims = false;
+uniform float wide = 0.0;
+uniform vec2 ahead = vec2(1.0, 0.0);
 
 varying vec2 at;
 
@@ -30,6 +33,13 @@ void fragment() {
 		float edge = length(p) / radius;               // 0 in the middle, 1 on the edge, more outside
 		float in_ = hole / radius;
 		bool full = edge > 1.0 - fill * (in_ > 0.0 ? 1.0 - in_ : 0.86);
+		if (wide > 0.0 && far == 0.0) {
+			float off = wide - abs(atan(ahead.x * p.y - ahead.y * p.x, dot(ahead, p)));       // inside its sides
+			float r = max(length(p), 0.01);
+			full = edge < fill;
+			bool line_ = off < 0.0 ? r > FEET - 1.6 : r > radius - 3.0 || off < 1.57 && r * sin(off) < 1.3 && r > FEET;
+			edge = r > radius || off < 0.0 && r > FEET ? 2.0 : line_ ? 0.9 : min(edge, 0.85);
+		}
 		if (far > 0.0) {
 			float along = dot(p, way) / far;
 			float across = abs(p.x * way.y - p.y * way.x) / far;
