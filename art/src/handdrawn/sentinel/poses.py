@@ -13,12 +13,13 @@ from .skeleton import STANCE, Pose
 
 FPS = 12
 WALK_SPEED = 28.0                                   # px a second: how fast a planted foot goes back under him
+CARRIED = {'up': dict(out=4.0)}                     # from behind, his guard would run into the rim of his shoulder plate
 
 
 def idle(i):
     """The shadow swells in him, quick in, held, slow out, and lifts one plate after the other."""
     return dict(lift=(0, 1, 1, 1, 1, 0, 0, 0)[i], rise=(0, -1, 0, 1, 1, 1, 0, 0)[i], shrug=(0, -1, 0, 1, 1, 2, 1, 0)[i],
-                hang=(0, -1, 0, 0, 0, 1, 0, 0)[i], flow=i / 8)
+                hang=(0, -1, 0, 0, 0, 1, 0, 0)[i], flow=i / 8, seen=CARRIED)
 
 
 DUTY = 8 / 12                                       # how much of a step a foot is on the ground
@@ -41,7 +42,8 @@ def walk(i):
     h = (i - 4) % 6                                 # drawings since a foot came down
     z = (0, -2, -2, -1, 0, 0)
     return dict(at=(0, (-2, -2, -1, -1, 0, 1, 2, 2, 1, 1, 0, -1)[i], z[h]), rise=z[h - 1] - z[h], shrug=(0, 2, 0, -1, -1, 1)[h],
-                hang=(0, 1, 1, -1, -1, 0)[h], rf=_step(1, (i + 8) / 12 % 1), lf=_step(-1, (i + 2) / 12 % 1), flow=i / 12, late=2)
+                hang=(0, 1, 1, -1, -1, 0)[h], rf=_step(1, (i + 8) / 12 % 1), lf=_step(-1, (i + 2) / 12 % 1), flow=i / 12, late=2,
+                seen=CARRIED)
 
 
 # the cleave: he hauls the blade off his shoulder and far back over it, then it comes round and down before him in one crescent.
@@ -168,7 +170,7 @@ def daze(i):
 
 # his fall: the blow throws him back; the shadow breaks out of him, and for a moment his plates hang in the air, each apart from the
 # next. Then nothing holds them. He comes down as he stood (the fifth drawing: the game shakes with it), an empty suit that sits
-# there with its legs out, and its helm rolls off between its feet
+# there with its legs out, its helm rolls off to its feet, and its sword lies clear of both
 SIT = dict(rf=(20, 10.4, 0, 62, 22), lf=(20, -10.4, 0, 62, -22), eye='out', smoke=0)
 RUIN = [
     dict(at=(-3, 0, 1), lean=-10, twist=12, nod=-16, rh=(-1, 28, 40), blade=(112, 46), lh=(1, -28, 38), shield=(-76, 0, 12), burst=.9, shrug=2, eye='lit',
@@ -180,13 +182,13 @@ RUIN = [
     dict(at=(-2, 0, -8), lean=2, nod=-2, lift=2, rise=11, shrug=7, burst=1.2, smoke=.46, eye='out', rh=(4, 24, 36), lh=(4, -24, 34),
          rf=(8, 10, 1, 20, 24), lf=(9, -10, 1, 20, -24), apart={'sword': ((0, 25, 38), (114, 26)), 'shield': ((6, -31, 33), -72, 6, 20)}),
     dict(SIT, at=(-2, 0, -18), lean=20, nod=14, lift=0, rise=7, shrug=5, rh=(12, 15, 18), lh=(12, -15, 17), smoke=.18,
-         apart={'sword': ((-3, 21, 9), (118, 6)), 'shield': ((6, -29, 19), -74, -8, 8), 'helm': ((11, 4, 37), 10, 20, 22)}),
+         apart={'sword': ((-8, 18, 9), (110, 6)), 'shield': ((6, -29, 19), -74, -8, 8), 'helm': ((12, 2, 37), 6, 20, -14)}),
     dict(SIT, at=(-2, 0, -17), lean=9, lift=1, shrug=-1, rh=(12, 13, 14), lh=(12, -13, 13),
-         apart={'sword': ((-3, 20, 3), (120, 2)), 'shield': ((6, -28, 16), -76, -20, 4), 'helm': ((20, 16, 21), 16, 34, 66)}),
+         apart={'sword': ((-10, 18, 3), (110, 2)), 'shield': ((6, -28, 16), -76, -20, 4), 'helm': ((23, 1, 22), 6, 34, -46)}),
     dict(SIT, at=(-2, 0, -18), lean=16, shrug=-2, rh=(13, 12, 9), lh=(13, -12, 9),
-         apart={'sword': ((-3, 20, 2), (120, 0)), 'shield': ((6, -27, 14), -76, -30, 2), 'helm': ((24, 23, 8.6), 12, 8, 98)}),
+         apart={'sword': ((-10, 18, 2), (110, 0)), 'shield': ((6, -27, 14), -76, -30, 2), 'helm': ((30, 1, 8.6), 4, 8, -88)}),
     dict(SIT, at=(-2, 0, -18), lean=13, shrug=-1, rh=(13, 12, 9), lh=(13, -12, 9),
-         apart={'sword': ((-3, 20, 2), (120, 0)), 'shield': ((6, -27, 14), -76, -28, 2), 'helm': ((24, 25, 8.4), 8, 4, 84)})]
+         apart={'sword': ((-10, 18, 2), (110, 0)), 'shield': ((6, -27, 14), -76, -28, 2), 'helm': ((31, 0, 8.4), 0, 4, -76)})]
 
 
 def death(i):

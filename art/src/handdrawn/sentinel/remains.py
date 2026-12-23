@@ -59,7 +59,7 @@ def layers(p):
 
 
 class Remains(project.Figure):
-    name, view, size, pal, loose = 'down', VIEWS['down'], (W, H), PAL, ('light', 'helm', 'blade', 'shield')
+    name, view, size, pal, loose = 'down', VIEWS['down'], (W, H), PAL, ('light', 'helm', 'blade', 'hilt', 'guard', 'shield')
     actions, root, rest, part_of = {'idle': (N, 2)}, 'faulds', staticmethod(lambda: pose(0)), staticmethod(lambda layer: layer)
 
     def __init__(self):

@@ -368,6 +368,11 @@ sides. Rings run from left to right in front, or the plate shows its inside.
   the smoke, 2 to 7 % of his armour is drawn anew as he stands, 7 to 21 % as he walks (most from the side).
 - **The sword stays off the helm**: carried out over the shoulder (135 degrees round, 58 up). End-on it is a stub, behind him it is gone: stage each
   strike per view (`seen`): from the front it sweeps low before his feet, from behind it goes round above him.
+- **A sword shows its whole hilt** ("the hand is covering all the handle and the cross guard"): the guard sat 5 px from the middle of a fist 9 px
+  wide. Now blade, hilt and guard are parts of their own (`sword`): the guard 8.5 px out, 3 px thick (at 2 it is a line), leather on both sides
+  of the fist, the pommel 11.5 px the other way. Foreshortened they keep a least distance (`CLEAR`), and the guard lies over the fist where
+  the sword points at us. From behind he carries it 4 px further out (`CARRIED`), or it runs into the rim of his shoulder. Fallen, it lies
+  clear of the helm. Look at the hand alone, in every view and strike, before you look at the whole.
 - **A crescent is the blade's path**: its inner edge hugs the way of the tip and it widens to the whole blade at its head. Joined on at an angle it is
   a scythe. It has a path of its own (`sweep`), so it counts for the reach and the cell, too.
 - **Smoke is one ribbon with billows**, by turns on its sides. Discs are grapes, and a puff that touches the tip is a ball on a stick. It stays

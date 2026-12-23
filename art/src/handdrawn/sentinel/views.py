@@ -28,10 +28,11 @@ def draw(name, pose):
     f = shield_frame(pose).o                            # (right from his left, it covers the shoulder wherever it hangs further out)
     out = v.near(0, -1) > .9 and c(0, -14, 18)[1] - f[1] > 3
     parts.append((max(key(f, 4), over + .1) if out else key(f, 4), shield(cv, v, pose)))
-    blade, hilt = sword(cv, v, pose)
+    blade, hilt, guard = sword(cv, v, pose)
     held, way = grip(pose)
     mid = tuple(p + 24 * q for p, q in zip(held, way))
-    parts += [(key(mid, 6), blade), (key(held, 4) if 'sword' in pose.apart else key(mix(*pose.arm(1)[1:], .6), .9), hilt)]
+    parts += [(key(mid, 6), blade), (hand := key(held, 4) if 'sword' in pose.apart else key(mix(*pose.arm(1)[1:], .6), .9), hilt)]
+    parts.append((max(hand, key(mid, 6)) + .05, guard))    # (over his fist, too, where the sword points at us)
     if pose.sweep:
         parts.append((key(mid, 5.9), swoosh(cv, v, pose)))
     for n, leak in enumerate(LEAKS):                    # behind his helm in every view: it is what everybody knows him by

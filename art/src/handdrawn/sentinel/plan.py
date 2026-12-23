@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 from lib.pen import curve
 from lib.px import font
 
-from .drawing import BLADE, grip, shield_frame
+from .drawing import BLADE, GUARD, grip, shield_frame
 from .poses import ACTIONS, FPS, poses
 from .views import VIEWS
 
@@ -15,7 +15,7 @@ Z, W, H, CX, GY, SIDE = 4, 170, 150, 85, 118, VIEWS['side']
 
 def tip(p):
     at, way = grip(p)
-    return tuple(a + (5 + BLADE) * q for a, q in zip(at, way))
+    return tuple(a + (GUARD + BLADE) * q for a, q in zip(at, way))
 
 
 PATHS = [('helm', (255, 120, 90), lambda p: p.helm()(0, 0, 8)), ('right fist', (255, 210, 90), lambda p: p.fist(1)),

@@ -347,9 +347,11 @@ def shield(cv, v, pose):
     return p.tidy(gap=0, passes=1)
 
 
-# ---- his sword: as long as he can hold, and notched
-GRIP, BLADE = 9.0, 42.0
-NOTCH = (12, -1), (21, 1), (30, -1)                 # bitten out of it: how far along, on which side
+# ---- his sword: as long as he can hold, and notched. His fist closes round the grip a little below the cross guard: leather shows
+# on both sides of it, the guard is clear of his fingers, and a round pommel ends it. (From the middle of his fist, along the sword:)
+POMMEL, GUARD, BLADE = 11.5, 8.5, 38.5
+CLEAR = 8.5, 9.5                                    # so many pixels off they are drawn at the least, the guard and the pommel
+NOTCH = (12, -1), (21, 1), (30, -1)                 # bitten out of the blade: how far along, on which side
 
 
 def grip(pose):
@@ -369,7 +371,7 @@ def swoosh(cv, v, pose):
     for m, (i, k) in enumerate(steps):
         u = m / (len(steps) - 1)
         at, way = mix(keys[i][0], keys[i + 1][0], k), unit(mix(keys[i][1], keys[i + 1][1], k))
-        far, close = 5 + BLADE, 5 + BLADE * (1 - .94 * u ** 2.4)
+        far, close = GUARD + BLADE, GUARD + BLADE * (1 - .94 * u ** 2.4)
         tips.append(v.at(*(p + far * q for p, q in zip(at, way))))
         inner.append(v.at(*(p + close * q for p, q in zip(at, way))))
     p = Part(cv, 'smear', edge='s')
@@ -382,20 +384,32 @@ def swoosh(cv, v, pose):
 
 
 def sword(cv, v, pose):
-    """-> [the blade, the hilt]"""
+    """-> [the blade, the grip with its pommel, the cross guard]"""
     f, way = grip(pose)
-
-    def at(k):
-        return v.at(*(p + k * q for p, q in zip(f, way)))
     dx, dz = spot(v, f)
-    a, b, c, d = (tuple(q + o for q, o in zip(at(k), (dx, dz))) for k in (-6, 4, 5, 5 + BLADE))
-    long = math.dist(c, d) or 1
-    x, z = (d[0] - c[0]) / long, (d[1] - c[1]) / long       # along it, as it is seen
+    (ax, az), (bx, bz) = v.at(*f), v.at(*(p + (GUARD + BLADE) * q for p, q in zip(f, way)))
+    ax, az, bx, bz = ax + dx, az + dz, bx + dx, bz + dz
+    full = math.dist((ax, az), (bx, bz)) or 1
+    x, z = (bx - ax) / full, (bz - az) / full               # along it, as it is seen
     left = (-z, x) if -z * -.56 + x * .62 > 0 else (z, -x)  # its side towards the light
-    k = long / BLADE
+    flat_ = full / (GUARD + BLADE)                          # how much of its length this view shows (pointing at us: none)
+    guard, pommel = (max(k * flat_, least * min(1, 2 * flat_)) for k, least in zip((GUARD, POMMEL), CLEAR))
+    k = (full - guard) / BLADE
+
+    def on(t, side=0.0):
+        return ax + x * t + left[0] * side, az + z * t + left[1] * side
 
     def q(t, side):
-        return c[0] + x * t * k + left[0] * side, c[1] + z * t * k + left[1] * side
+        return on(guard + t * k, side)
+
+    def each(p):
+        """Every pixel of a part: where it is, how far along the sword and how far to the light."""
+        box = p.mask.getbbox() or (0, 0, 0, 0)
+        for Y in range(box[1], box[3]):
+            for X in range(box[0], box[2]):
+                if p.mask.getpixel((X, Y)):
+                    u, w = X + .5 - cv.cx - ax, cv.gy - Y - .5 - az
+                    yield (X, Y), u * x + w * z, u * left[0] + w * left[1]
     blade = Part(cv, 'blade', edge='s' if pose.sweep else 'o')
     line = [q(0, 3.4), q(BLADE - 8, 2.9), q(BLADE, 0), q(BLADE - 8, -2.9), q(0, -3.4)]
     blade.fill(line, 't')
@@ -406,12 +420,19 @@ def sword(cv, v, pose):
         m = Part(cv, '').fill([q(t - 1.6, s * 4), q(t, s * 1.4), q(t + 1.6, s * 4)], 't').mask
         blade.mask.paste(0, (0, 0), m)
     hilt = Part(cv, 'hilt')
-    hilt.fill(ribbon([a, b], [2.6, 2.6]), 'q')
-    wide = 7.5
-    hilt.fill(ribbon([(c[0] + left[0] * w - x * .6, c[1] + left[1] * w - z * .6) for w in (wide, 0, -wide)], [2.6, 3.2, 2.6]), 'h')
-    hilt.tone(ribbon([(c[0] + left[0] * w - x * .6, c[1] + left[1] * w - z * .6) for w in (wide, 2)], [1.4, 1.6]), 'i')
-    hilt.stamp(['.i.', 'ihh', '.hg'], near(a[0]) - 1, near(a[1]) + 1)
-    return [blade, hilt]                                    # (his fingers close over the grip: views.draw)
+    hilt.fill(ribbon([on(-pommel), on(guard)], [2.4, 2.4]), 'q')
+    for at, t, side in each(hilt):                          # leather, wound round it
+        hilt.ink.putpixel(at, ord('p' if math.floor(t) % 3 == 0 else 'r' if side > .4 else 'q'))
+        hilt.kept.putpixel(at, 255)
+    hilt.stamp(['.ih.', 'ijhg', 'hhhg', '.gg.'], near(on(-pommel)[0]) - 2, near(on(-pommel)[1]) + 2)
+    cross = Part(cv, 'guard')
+    cross.fill(ribbon([on(guard, w) for w in (7.4, 5.4, 0, -5.4, -7.4)], [3.4, 2.6, 2.8, 2.6, 3.4]), 'h')
+    ahead = x * -.56 + z * .62 > 0                          # (the light falls on the edge that looks up)
+    for at, t, side in each(cross):
+        up = (t - guard) * (1 if ahead else -1)
+        cross.ink.putpixel(at, ord('j' if up > .6 and side > 2 else 'i' if up > .6 or side > 6 else 'g' if up < -.7 else 'h'))
+        cross.kept.putpixel(at, 255)
+    return [blade, hilt, cross]                             # (his fingers close over the grip: views.draw)
 
 
 # ---- the shadow in him: it stands in the gap at his neck and leaks out of his joints, slow as smoke in a cold room: a wave runs

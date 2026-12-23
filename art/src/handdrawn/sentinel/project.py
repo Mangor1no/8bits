@@ -22,7 +22,7 @@ def touch(a, b):
 
 
 # small parts share the layer of the one they belong to
-WITH = {'eyes': 'helm', 'neck': 'chest', 'right sleeve': 'right shoulder', 'left sleeve': 'left shoulder', 'hilt': 'right arm', 'smear': 'blade',
+WITH = {'eyes': 'helm', 'neck': 'chest', 'right sleeve': 'right shoulder', 'left sleeve': 'left shoulder', 'hilt': 'right arm', 'smear': 'blade', 'guard': 'blade',
         'right tasset': 'tassets', 'left tasset': 'tassets', **{f'smoke {k + 1}': 'smoke' for k in range(len(LEAKS))}}
 
 
@@ -69,7 +69,7 @@ def stacked(drawings):
 class Figure(project.Figure):
     """Him as he is drawn in one view. What lies over what changes as he turns and strikes: a part that has to lie lower or higher
     in some drawing than its own layer allows gets another one, 'blade (2)'. Only parts that really cover each other count."""
-    size, pal, loose = (W, H), PAL, tuple(f'smoke {k + 1}' for k in range(len(LEAKS))) + ('eyes', 'helm', 'blade', 'hilt', 'shield')
+    size, pal, loose = (W, H), PAL, tuple(f'smoke {k + 1}' for k in range(len(LEAKS))) + ('eyes', 'helm', 'blade', 'hilt', 'guard', 'shield')
     actions = {a: (n, beats) for a, (_, n, beats, _, _) in ACTIONS.items()}
     root, rest = 'faulds', Pose
 

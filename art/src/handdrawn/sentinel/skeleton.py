@@ -17,7 +17,7 @@ SHOULDER = -.5, 14.0, 16.8                          # in his chest's frame
 NECK = 1.6, 0.0, 21.0
 
 PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, lean=8.0, tilt=0.0, twist=0.0, nod=6.0, look=0.0, cock=0.0, flow=0.0, burst=0.0, lift=0, rise=0,
-              shrug=0, hang=0, late=2.4, smoke=1.0)
+              shrug=0, hang=0, out=0.0, late=2.4, smoke=1.0)
 STANCE = {1: (-4.4, 8.8, 0.0, 0.0, 20.0), -1: (5.0, -8.0, 0.0, 0.0, -12.0)}       # (f, r, z, toes up, toes out to his right)
 
 
@@ -47,7 +47,8 @@ class Pose:
     (f, r, z, toes up, toes out), or None: as he stands. rh, lh: his fists, or None: at rest. blade: the way his sword points (to
     his right, up); shield: the way its face looks, how far it leans back, how far it is turned in its own plane.
     Nothing but shadow holds his plates, so they ride on it, each in its own time, by whole pixels: lift: his chest off his hips;
-    rise: his helm off his neck; shrug: the plates on his shoulders; hang: his fists with all they hold. apart: what has come off
+    rise: his helm off his neck; shrug: the plates on his shoulders; hang: his fists with all they hold. out: how much further out
+    than usual his sword hand is at rest. apart: what has come off
     him: {piece: (where, yaw, pitch, roll)}, the sword {'sword': (where its grip is, the way it points)}; gone: what isn't there.
     sweep: the way his blade has just come: [(fist, the way it pointed), ...]. flow: where his smoke is in its sway, 0 to 1; burst:
     how much of it breaks out of him, smoke: how much there is; late: how many drawings behind him its tips follow. eye: 'rest',
@@ -92,7 +93,7 @@ class Pose:
 
     def fist(self, side):
         chest = self.chest()
-        return (self.rh if side > 0 else self.lh) or (chest(9, 15.4, 2.4 + self.hang) if side > 0 else chest(6, -15.6, .4 + self.hang))
+        return (self.rh if side > 0 else self.lh) or (chest(9, 15.4 + self.out, 2.4 + self.hang) if side > 0 else chest(6, -15.6, .4 + self.hang))
 
     def arm(self, side):
         """shoulder, elbow, wrist."""
