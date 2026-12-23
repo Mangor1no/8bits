@@ -94,7 +94,7 @@ function cbReset() {
 }
 
 // ---- small helpers
-const alive = () => cb.enemies.filter(e => !e.dead);
+const alive = () => cb.enemies.filter(e => !e.dead && !e.away);      // (away: under the floor, or in his mirrors)
 const body = (e, from = cb.hero) => { const q = nearOn(e, from); return [q.x, q.y - (e.boss ? 24 : 14) - (e.lift ? cbLiftH(e) : 0)]; };
 function cbLiftH(e) { const k = (cb.g - e.lift.g0) / e.lift.ms; return k >= 1 ? 0 : Math.round(e.lift.h * 4 * k * (1 - k)); }
 function cbNearest(from, range, not) {
@@ -223,7 +223,7 @@ const REACT = {
 // one hit on one enemy. h: { what, dmg (in % of a weapon hit), tier, el, m (for `applies`), src [x, y], kb (tiles),
 // crash (a knockback that can Crash), finisher, full, crit, gauge, pierceIdx, quiet (no log), echo }
 function cbHit(e, h) {
-  if (!e || e.dead || e.scripted) return;               // a scripted end: he cannot be touched now
+  if (!e || e.dead || e.scripted || e.away) return;     // a scripted end: he cannot be touched now
   const T0 = cbTiers(), M = cbMoves(), notes = [];
   h = { ...h };
   h.el = h.el || CB_EL[cbStance()];
@@ -232,7 +232,7 @@ function cbHit(e, h) {
   if (e.guardUntil > cb.g) {                         // a boss's Guard: from the front only a tenth gets through
     const src = h.src ? { x: h.src[0], y: h.src[1] } : cb.hero;
     const front = Math.abs(angDiff(angTo(e, src), e.aim)) < 75;
-    if (front !== !!e.guardBack) { h.dmg = Math.round(h.dmg * 0.1); notes.push(e.guardBack ? 'NOTHING: face it' : 'BLOCKED: get behind it'); }
+    if (front !== !!e.guardBack) { h.dmg = Math.round(h.dmg * 0.1); notes.push(e.guardBack ? 'NOTHING: face it' : 'BLOCKED: get behind it'); if (e.act?.st === 'guard') glThrowBack(e); }
   }
   if (h.note) notes.push(h.note);
   if (h.crit) { h.dmg *= 2; notes.push('CRIT (counter)'); }
@@ -281,6 +281,7 @@ function cbKill(e, h) {
   e.dead = true; e.diedAt = cb.g; e.swing = null; e.carried = null;
   if (e.shadow) e.act = null;
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
+    glEnd(e);
     const B = BOSSES[e.boss]; e.act = null;
     cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5);
     if (B.was || B.cleansed.shatters) {              // its fall is drawn: the blow holds, then it goes at its own pace, and lands
@@ -299,7 +300,7 @@ function cbKill(e, h) {
   if (cb.onKill) cb.onKill(e);
   if (e.boss) {                                      // her summons burn off with her; the fight starts again after a while
     for (const o of alive()) if (o.summoned) cbKill(o, h);
-    cbAt(cb.g + 7000, () => { if (e.dead) Object.assign(e, cbBoss(e.boss)); cb.enemies = cb.enemies.filter(o => !o.summoned); });
+    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss)); cb.glass = null; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
     return;
   }
   if (e.summoned) return;
@@ -390,6 +391,7 @@ function cbDo(m, opt = {}) {
       }
     }
     for (const o of cb.objs) if (o.struck && dist(h, o) <= reach) o.struck();
+    glSwung(m);
     if (!n && !opt.quiet) cbLog(`${m.name.padEnd(15)} (nothing in reach)`);
   } else if (m.kind === 'ground') {
     const tgt = m.under_target ? cbAim(7) : cbAim(3);

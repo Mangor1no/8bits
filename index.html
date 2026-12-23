@@ -147,7 +147,7 @@ fetch('art/previews/page-data.js?' + Date.now(), { method: 'HEAD', cache: 'no-st
   .then(r => { RELEASE = '?v=' + Date.parse(r.headers.get('last-modified')); })
   .catch(() => {})                              // (opened straight from the disk: always the newest)
   .then(() => {
-    const page = ['core', 'hero', 'combat-engine', 'combat-arts', 'combat-loop', 'combat-shadows', 'combat-bosses', 'boss-data',
+    const page = ['core', 'hero', 'combat-engine', 'combat-arts', 'combat-loop', 'combat-shadows', 'combat-bosses', 'combat-mirrors', 'boss-data',
       'combat-draw', 'ui', 'arts-tab', 'foes-tab', 'characters', 'maps', 'gallery', 'main'].map(n => `page/js/${n}.js`);
     for (const src of ['art/previews/page-data.js', ...page]) {
       const s = document.createElement('script');

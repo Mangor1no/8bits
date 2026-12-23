@@ -431,14 +431,30 @@ Plates by `lib/plate.py`, his face by the pixel, crescents and cape by the pen, 
   arrow through it. On the side where the sword is the far one, every held pose needs a staging of its own (`LOW`): the shield goes down, and he
   looks along the blade.
 - **A cape lies on the back when he bows.** Streaming straight at us or away it was a bib or a crown: half the wind there.
-- **He strikes where his point is drawn** (`POINT` for each view, `TIP` for the lunge): the ring lies where the tip comes down, and he is put behind it.
-  The same table stands in the game and on the page (`point`, `tip`).
+- **He strikes where his point is drawn**: the lunge's line ends where its tip does (`Lunge.TIP` in `mirrors.gd`, the same number on the page).
 - **To vanish he turns to light from his feet up**, his face last; he comes back the same way. The flash stays behind where he was.
 - **Glass breaks into pieces of his own picture** (`builders/shatter.py`, `GLASS`): gold cracks, white light in them, then thirty pieces that move by whole
   pixels and are drawn smaller each time, then sparks. He has no `was`: nobody stands there, and the sparks go to Lio (`MirrorKnight._end`;
   `cleansed.shatters` on the page).
 - **On the page an effect is loaded at its first use**: a film made without a pause shows none. Play the scenes twice, with a pause between, and look
   at the second time.
+
+## Moves that only this one could have (the Mirror Knight's, 2026-12-23)
+His first moves were any swordsman's: two cuts, a blink, a dash, a guard. "He looks good, but his abilities are not. They are quite boring and does not
+make the 'Mirror' part pops." The new ones needed no new drawing of him, only glass (`glass.py`), two shaders and his own sheet seen from the other side.
+- **Ask of every move: could another boss do it?** Then it isn't his. Take the one thing he is (a mirror) and give each move another thing that it
+  does: it doubles him, hides him, bends light, throws a blow back, turns Lio's own reflection against Lio.
+- **The theme stands in the arena before the first blow**: the pool runs out over the floor as the fight begins, and everybody is in it all the time.
+- **What a mirror shows is the opposite view, turned left to right** (`Mirrors.flipped`, `same`), so his sword changes hands as it should. In the pool it
+  is upside down. Eight true views make that free.
+- **One rule for all of it, learnt in one blow**: what is glass breaks at one hit, and he feels it. The golden frame is he himself.
+- **Only one reflection at a time.** Twin, mirrors and Lio's echo at once were a crowd nobody could read. Two swordsmen stand 32 px or more off Lio, or he
+  can't be seen between them, and glass that covers him carries his outline.
+- **What comes back at you is held for a moment where it turns** (260 ms in the shield): thrown back at once, it hit before it was seen.
+- **Film the pool from its first frame**: reflections lay on the dry floor before the water had come. The shader shows them only as far as it has run out.
+- **Test on a clock that counts frames** (`Game.now()` from `Engine.get_physics_frames()`, `--headless --fixed-fps 60`): his checks take 3 s instead of 75,
+  and a check that failed now and then failed every time, which showed why. Three whole fights against a scripted Lio run in 6 s that way.
+- **On the page a state may not start the next act itself**: `gbStep` clears it. Name it in the row's `then` (one for each half of the fight).
 
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
@@ -570,4 +586,6 @@ Plates by `lib/plate.py`, his face by the pixel, crescents and cape by the pen, 
   boar": his coat turned from russet to night violet and his body hung a third lower on shorter legs, the same day. "Cool, next boss".
 - 2026-12-23: the Mirror Knight drawn anew: 86 drawings a view, 688 in all (idle 8, walk 12, run 6, slash_windup 4, slash 6, back 6, blink_windup 4,
   blink 6, guard 6, reflect_windup 4, reflect 6, lunge_windup 4, lunge 6, death 8), in the game and on the page (cell 128, four pages), with his end in
-  shards (9). Waiting for the user's verdict.
+  shards (9). "He looks good, but his abilities are not. They are quite boring and does not make the 'Mirror' part pops": his drawings stay, and the
+  same day he got a fight made of mirrors (the mirror pool, Twin Slash, Wrong Reflection, Hall of Mirrors, Mirror Ray, Mirror Shield, Which One Is You?).
+  Waiting for the user's verdict on the moves.

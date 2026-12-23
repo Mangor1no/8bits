@@ -169,6 +169,17 @@ func update_hit_reactions() -> void:
 			kb_px = 0.0
 
 
+func turned(_to: int) -> int:
+	## The frame of its sheet with the drawing that is up now as it is seen when it faces that way (mirrors.gd).
+	return sprite.frame
+
+
+func sink(down: float) -> void:
+	## Into the ground, so many px deep (0: it stands on it; less: it is in the air).
+	sprite.position.y = roundf(down)
+	sprite.material.set_shader_parameter("cut", 100000.0 if down <= 0.0 else 3.0 - roundf(down))
+
+
 func set_frame(row: int, col: int) -> void:
 	sprite.frame = clampi(row * sprite.hframes + col, 0, sprite.hframes * sprite.vframes - 1)
 

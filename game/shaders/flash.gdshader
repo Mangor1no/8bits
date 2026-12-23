@@ -10,6 +10,10 @@ uniform float amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 tint = vec3(1.0);
 uniform bool keep_outline = false;
 uniform int tod = 0;
+// Nothing is drawn below this (px from the sprite's own origin): it sinks into the ground, or comes up out of it (Actor.sink).
+uniform float cut = 100000.0;
+
+varying float down;
 
 vec3 to_lin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 vec3 to_srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
@@ -41,7 +45,14 @@ vec3 shift(vec3 srgb, int t) {
 	return to_srgb(clamp(o, 0.0, 1.0));
 }
 
+void vertex() {
+	down = VERTEX.y;
+}
+
 void fragment() {
+	if (down > cut) {
+		discard;
+	}
 	vec3 c = shift(COLOR.rgb, tod);
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));
 	float k = (keep_outline && lum <= 60.0 / 255.0) ? 0.0 : amount;

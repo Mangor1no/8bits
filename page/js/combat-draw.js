@@ -12,21 +12,22 @@ function cbBoss(kind) {
   if (B.was) img(B.cleansed.sheet);
   if (B.shadowL) img(FX(PROJ.impacts['step-dust'].sheet));      // (gbDust)
   if (B.briar) Object.values(BRIAR).forEach(img);
+  if (B.pool) Object.values(GL_PIC).forEach(img);
   for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) img(s);      // what it summons
   return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
     act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0 }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
-  if (a.kind === 'slam') return false;              // what a slam does is on the ground (cbThornGround)
-  if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'mirror', 'current'].includes(a.kind)) return false;   // their objects strike
+  if (a.kind === 'slam' || a.kind === 'glass') return false;              // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep)
+  if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'current'].includes(a.kind)) return false;   // their objects strike
   if (a.r0 && Math.hypot((x - a.x) / a.r0, (y - a.y) / (a.r0 * 0.62)) <= 1) return false;   // a donut's safe middle
   if (a.kind === 'cone') {
     const d = Math.hypot(x - a.x, y - a.y);          // (no safe spot between its feet)
     return d <= 10 || d <= a.reach && Math.abs(angDiff(Math.atan2(y - a.y, x - a.x) * 180 / Math.PI, a.ang)) <= a.half;
   }
   if (a.kind === 'charge') {                         // near the segment it runs along
-    const [ux, uy] = uv(a.ang), px = x - a.x, py = y - a.y, k = Math.max(0, Math.min(a.len + (a.tip ?? a.w), px * ux + py * uy));   // and where it lands
+    const [ux, uy] = uv(a.ang), px = x - a.x, py = y - a.y, k = Math.max(0, Math.min(a.len + a.w, px * ux + py * uy));   // and where it lands
     return Math.hypot(px - ux * k, py - uy * k) <= a.w;
   }
   return Math.hypot((x - a.x) / a.r, (y - a.y) / (a.r * 0.62)) <= 1;      // the howl's ring, flattened like the ground
@@ -84,7 +85,7 @@ function cbBossTelegraph(ctx, e) {
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.arc(a.x, a.y, a.reach * f, c - r0, c + r0); ctx.closePath(); ctx.fill();
   } else if (a.kind === 'charge') {
     ctx.translate(a.x, a.y); ctx.rotate(a.ang * Math.PI / 180);
-    const len = a.len + (a.tip ?? a.w); ctx.strokeRect(0, -a.w + 0.5, len, a.w * 2); ctx.fillRect(0, -a.w, len * f, a.w * 2);
+    const len = a.len + a.w; ctx.strokeRect(0, -a.w + 0.5, len, a.w * 2); ctx.fillRect(0, -a.w, len * f, a.w * 2);
   } else {
     ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r, a.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r * f, a.r * 0.62 * f, 0, 0, Math.PI * 2); ctx.fill();
@@ -294,6 +295,7 @@ function cbDraw() {
   const grey = g < cb.timestopUntil;
   if (grey) ctx.filter = 'grayscale(1) brightness(0.8)';
   cbField(ctx);
+  glPool(ctx);
   if (cb.dim && g < cb.dim.until) {                  // an Art dims the field so its light reads
     const k = Math.min(1, (g - cb.dim.from) / 200, (cb.dim.until - g) / 300);
     ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
@@ -309,6 +311,7 @@ function cbDraw() {
   // on the ground
   for (const a of cb.anims) if (!a.imp && !a.vfx && a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(ctx, a.name, 'front', f, a.row, a.follow ? h.x : a.x, a.follow ? h.y : a.y); }
   for (const o of cb.objs) if (o.ground && o.draw) o.draw(ctx);
+  glGround(ctx);
   for (const e of cb.enemies) if (e.swing && !e.dead) {                  // the telegraph: a ring filling in
     const s = e.swing, f = Math.min(1, (g - s.g0) / (s.hit - s.g0));
     ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.35)'; ctx.lineWidth = 1;
@@ -338,6 +341,7 @@ function cbDraw() {
   for (const sp of cb.spirits) cbSpirit(ctx, sp);
   for (const a of cb.anims) if (!a.imp && !a.vfx && !a.ground && !a.follow) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(ctx, a.name, 'front', f, a.row, a.x, a.y); }
   for (const o of cb.objs) if (o.over && o.draw) o.draw(ctx);
+  glOver(ctx);
   // the Chain of Dawn's links, back to his shield hand
   const chainLinks = (x0, y0, x1, y1) => {          // a chain of light: a glow along it, then gold links
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';

@@ -3,6 +3,8 @@ extends Actor
 ## Lio. Runs in 8 directions; the Knight's combo (Slash, Backslash, Shield Bash) and the Guard Step,
 ## with numbers from art/sprites/fx/arts.json (moves.knight, flow, hit_tiers).
 
+signal swung(move: Dictionary)                         # his blade comes down
+
 const CELL := Vector2i(64, 56)
 const ANCHOR := Vector2i(32, 46)
 ## Sheet rows per action block are down, left, right, up, down-left, down-right, up-left, up-right.
@@ -187,27 +189,41 @@ func _update_swing(input: Vector2) -> void:
 		play("idle")
 
 
-func _toward(f: Actor) -> Vector2:
-	## The way to a foe's body, and how far it is; to its middle when he stands right over it.
-	var to := f.nearest(global_position) - global_position
-	return to if to.length() > 6.0 else f.global_position - global_position
+func _toward(f: Actor, at := global_position) -> Vector2:
+	## The way to a foe's body from there, and how far it is; to its middle when he stands right over it.
+	var to := f.nearest(at) - at
+	return to if to.length() > 6.0 else f.global_position - at
+
+
+static func sweeps(m: Dictionary, facing: int, to: Vector2) -> bool:
+	## This blow, struck that way, gets as far as this.
+	return to.length() <= float(m["reach_tiles"]) * Game.TILE + 6 \
+		and absf(Vector2.from_angle(facing * PI / 4.0).angle_to(to)) <= deg_to_rad(float(m["arc_deg"]) / 2.0)
 
 
 func _land(m: Dictionary) -> void:
-	var reach := float(m["reach_tiles"]) * Game.TILE
-	var half_arc := deg_to_rad(float(m["arc_deg"]) / 2.0)
-	var facing := Vector2.from_angle(dir * PI / 4.0)
-	var tier: Dictionary = tiers[m["tier"]]
+	swung.emit(m)
+	if cuts(m, global_position, dir):
+		stop_until = maxi(stop_until, Game.now() + int(tiers[m["tier"]]["hitstop_ms"]))
+
+
+func cuts(m: Dictionary, at: Vector2, facing: int) -> bool:
+	## A blow of his, struck there (by him, or by his reflection), on every foe that it reaches.
+	var hit := false
+	var t2: Dictionary = tiers[m["tier"]].duplicate()
+	t2["knockback_px"] = float(t2["knockback_px"]) + float(m.get("knockback_tiles", 0)) * Game.TILE * 0.5
 	for f in get_tree().get_nodes_in_group("foe"):
-		if f.dead:
+		var to := _toward(f, at)
+		if f.dead or not sweeps(m, facing, to):
 			continue
-		var to := _toward(f)
-		if to.length() <= reach + 6 and absf(facing.angle_to(to)) <= half_arc:
-			var t2 := tier.duplicate()
-			t2["knockback_px"] = float(t2["knockback_px"]) + float(m.get("knockback_tiles", 0)) * Game.TILE * 0.5
-			f.take_hit(roundi(BASE_DAMAGE * float(m["damage"])), global_position, t2, int(m.get("stun_ms", 250)))
-			FX.impact(get_parent(), m.get("impact_on_target", "slash-hit"), global_position + to + Vector2(0, -12))
-			stop_until = maxi(stop_until, Game.now() + int(tier["hitstop_ms"]))
+		f.take_hit(roundi(BASE_DAMAGE * float(m["damage"])), at, t2, int(m.get("stun_ms", 250)))
+		FX.impact(get_parent(), m.get("impact_on_target", "slash-hit"), at + to + Vector2(0, -12))
+		hit = true
+	return hit
+
+
+func turned(to: int) -> int:
+	return sprite.frame + (ROW_OF_DIR8[to] - ROW_OF_DIR8[dir]) * sprite.hframes
 
 
 func take_hit(damage: int, from: Vector2, tier: Dictionary, stun_ms := 0) -> void:

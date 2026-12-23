@@ -390,6 +390,10 @@ func _show(act: String, f: int) -> void:
 		shadow.texture = footprints[dir]
 
 
+func turned(to: int) -> int:
+	return sprite.frame + (to - dir) * sprite.hframes if info["dirs"].size() > 1 else sprite.frame
+
+
 func take_hit(dmg: int, from: Vector2, tier: Dictionary, _stun_ms := 0) -> void:
 	if dead or Game.now() < safe_until:
 		return

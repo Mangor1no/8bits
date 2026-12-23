@@ -117,7 +117,9 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
 
 - **Drawn by hand, rigged in Pixelorama** ([handdrawn/](handdrawn), [src/handdrawn/](src/handdrawn); the
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
-  empty armour he leaves, the Bramblebeast and Truffle, who he was, and the Mirror Knight, who leaves nobody.
+  empty armour he leaves, the Bramblebeast and Truffle, who he was, and the Mirror Knight, who leaves nobody. His pool, its
+  cracks, his mirrors, their shards and the blow his shield throws back: `python3 -m handdrawn.mirrorknight.glass` (from `src/`)
+  writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): the Lost Caravan, the Bog Wyrm
   (blue salamander toes), the Avalanche Troll (its knitted nightcap; the throw), the Sandshade Scorpion, the Cinder

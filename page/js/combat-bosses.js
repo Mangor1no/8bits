@@ -30,9 +30,10 @@ function gbStart(e, A, opt = {}) {
   if (!opt.again) e.cd[A.id] = g + (gbv(A.every, p) ?? 0);
   if (!(e.gallops && A.flank)) e.since = g;
   e.moving = false; e.aim = ang; e.gbLift = 0;
+  if (GL_SHAPES.includes(A.shape)) { glStart(e, A); return; }
   const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y, brakes: e.slid?.at === g };
   const neck = Math.min(gbNeck(B, ang), Math.max(0, apart(e, h) - 18));               // no safe spot under its chin
-  if (A.shape === 'cone') { Object.assign(a, gbJaws(e, ang, neck), { neck, reach: A.reach, half: A.half, combo: gbv(A.combo, p) ?? 1, side: 1 }); if (A.step) gbNearer(e, a); }
+  if (A.shape === 'cone') { Object.assign(a, gbJaws(e, ang, neck), { neck, reach: A.reach, half: A.half, combo: gbv(A.combo, p) ?? 1, side: 1 }); }
   else if (A.shape === 'ring' || A.shape === 'pull') {
     const left = A.escalate ? opt.again ?? A.escalate - 1 : 0, k = A.escalate ? A.escalate - 1 - left : 0;   // escalate: each ring wider
     Object.assign(a, { r: A.r * (1 + 0.35 * k), r0: A.donut || 0, again: left });
@@ -73,8 +74,6 @@ function gbStart(e, A, opt = {}) {
       if (!e.gallops) gbSetOff(e);
     }
   }
-  else if (A.shape === 'mirror') { a.there = g + gbv(A.salute, p); a.hit = a.end = a.there + 249 + gbv(A.ms, p); }
-  else if (A.shape === 'leap' && A.point) gbPoint(e, a, opt, p);
   else if (A.shape === 'current') { gbCurrent(e, A, p); Object.assign(a, { hit: g + 300, end: g + Math.min(tele, 700), struck: true }); } else if (A.shape === 'leap') {                   // onto where Lio stands now (or the nearest free spot short of it)
     let tx = h.x, ty = h.y; const [ux, uy] = uv(angTo(h, e));
     for (let i = 0; i < 20 && blocked(tx, ty, 8); i++) { tx += ux * 4; ty += uy * 4; }
@@ -102,29 +101,11 @@ function gbOpen(e, A, side) {                       // how far round him it gets
   const d = Math.hypot(h.x - x, h.y - y), k = Math.max(0, 1 - A.w / d); return n + (clear(x, y, x + (h.x - x) * k, y + (h.y - y) * k) ? 4 : 0);
 }
 function gbChargeLen(e, a, A) {                     // how far a charge runs from here: to the first wall or column
-  const [ux, uy] = uv(a.ang), most = Math.min(A.len, A.past ? apart(e, cb.hero) + A.past : Infinity); let len = 0;
-  if (A.tip) a.tip = Math.hypot(ux * A.tip[0], uy * A.tip[1]);           // (a blade's point is so far ahead of it)
-  while (len < most && !gbShut(e, e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
+  const [ux, uy] = uv(a.ang); let len = 0;
+  while (len < A.len && !gbShut(e, e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
   a.len = len; a.x = e.x; a.y = e.y; const stop = [e.x + ux * (len + 4), e.y + uy * (len + 4), 6]; a.pillar = !!A.daze && len < A.len && inArena(...stop) && blocked(...stop);
 }
 const gbMid = () => ({ x: CB.W / 2, y: (CB.TOP + CB.H) / 2 + 8 });
-// the Mirror Knight's (mirror_knight.gd). A step nearer with each cut, and what the blade will sweep from there is on the ground
-function gbNearer(e, a) {
-  const [ux, uy] = uv(a.ang); let by = Math.min(a.A.step, apart(e, cb.hero) - 24);
-  while (by > 0 && gbShut(e, e.x + ux * by, e.y + uy * by)) by--;
-  const to = { x: e.x + ux * Math.max(0, by), y: e.y + uy * Math.max(0, by) };
-  Object.assign(a, { fx: e.x, fy: e.y, tx: to.x, ty: to.y }, gbJaws(to, a.ang, 0));
-}
-// where Lio stands now his point will come down, and he behind it, facing him; the next time from the other side (never from below: he would hide him)
-function gbPoint(e, a, opt, p) {
-  const h = cb.hero, P = a.A.point, side = opt.again === undefined ? Math.round(a.ang / 45) : e.side + 4;
-  const d = [0, 1, -1, 2, -2, 3, -3, 4].map(k => (side + k + 16) % 8).find(k => k !== 6 && !gbShut(e, h.x - P[k][0], h.y - P[k][1]));
-  e.side = d ?? (side + 16) % 8; const tx = d === undefined ? e.x : h.x - P[d][0], ty = d === undefined ? e.y : h.y - P[d][1], again = opt.again ?? gbv(a.A.hops, p) - 1;
-  Object.assign(a, { tx, ty, x: tx + P[e.side][0], y: ty + P[e.side][1], fx: e.x, fy: e.y, r: a.A.r, air: a.A.air, again, end: a.end + (again ? 0 : 83) });
-}
-function gbThrough(e, x, y, deg) {                    // all light by now, he is gone from here, and there already
-  cbImpact('flare-hit', e.x, e.y - 26); e.x = x; e.y = y; e.aim = deg; e.view = undefined;
-}
 function gbCurrent(e, A, p) {                         // the water runs one way across the whole arena, dragging Lio with it
   const g0 = cb.g, ms = gbv(A.ms, p) ?? 3000, side = e.currentSide = -(e.currentSide || -1), ang = side > 0 ? 0 : 180, v = (gbv(A.drift, p) ?? 30) / 1000;
   cb.current = { from: g0 + 500, until: g0 + 500 + ms, ang, v };
@@ -231,17 +212,7 @@ function gbBrake(e, deg) {                         // out of its gallop it comes
 }
 function gbAct(e, a, step) {                         // what an attack does once it lands
   const B = gbOwner(e), A = a.A, h = cb.hero, g = cb.g;
-  if (a.kind === 'mirror') {                         // he salutes, steps through the mirror and is across the floor from him; there he runs as he runs and stands as he stands
-    const m = gbMid(), [x0, y0, x1, y1] = B.room, x = Math.max(x0, Math.min(x1, 2 * m.x - h.x)), y = Math.max(y0, Math.min(y1, 2 * m.y - h.y));
-    if (g < a.there) return;
-    if (!a.here) { a.here = true; const to = gbShut(e, x, y) ? { x: e.x, y: e.y } : { x, y }; gbThrough(e, to.x, to.y, angTo(to, h)); }
-    if (g < a.there + 249) return;
-    const d = Math.hypot(x - e.x, y - e.y) || 1, ux = (x - e.x) / d, uy = (y - e.y) / d, goes = d > (a.goes ? 3 : 6) && !gbShut(e, e.x + ux * 3, e.y + uy * 3);
-    if (goes !== !!a.goes && gbStood(e)) { a.goes = goes; e.since = g; }
-    if (a.goes) { const v = Math.min(d, (d > 14 ? B.run / 1000 : 0.064) * step);          // (at Lio's pace, once he is with him)
-      cbClampMove(e, e.x + ux * v, e.y + uy * v, (px, py) => gbShut(e, px, py)); }
-    e.moving = !!a.goes; e.aim = a.goes ? Math.atan2(uy, ux) * 180 / Math.PI : angTo(e, h); return;
-  }
+  if (a.kind === 'glass') { glStep(e); return; }
   if (a.kind === 'ring' && A.roam && g >= a.hit) {   // spinning, it walks him down: the ring goes with it
     if (g < a.hit + (gbv(A.ms, e.phase - 1) ?? 2400)) {
       const v = (A.roamSpeed ?? 38) / 1000 * step, [ux, uy] = uv(angTo(e, h));
@@ -290,7 +261,6 @@ function gbAct(e, a, step) {                         // what an attack does once
     return;
   }
   if (a.kind === 'cone' || a.kind === 'ring') {
-    if (A.step && g >= a.hit - 249) { const k = Math.min(1, (g - a.hit + 249) / 166); e.x = a.fx + (a.tx - a.fx) * k; e.y = a.fy + (a.ty - a.fy) * k; }
     if (!a.struck && g >= a.hit) {
       a.struck = true;
       if (a.kind === 'cone' && A.lunge) {            // it steps in as it strikes
@@ -309,7 +279,7 @@ function gbAct(e, a, step) {                         // what an attack does once
       cbBossStrikes(e, a, A.name, A.dmg);
       if (a.kind === 'cone' && a.combo > 1) {          // the next swing of the combo, from the other side
         a.combo--; a.side = -a.side; a.was = a.ang; a.g0 = g; a.hit = g + (A.comboGap ?? 360); a.end = a.hit + (A.after ?? 450);
-        a.ang = angTo(e, h) + a.side * (A.offset ?? 25); a.struck = false; if (A.step) gbNearer(e, a);
+        a.ang = angTo(e, h) + a.side * (A.offset ?? 25); a.struck = false;
       }
     }
   } else if (a.kind === 'pull') {                    // the drag: walking away outruns it, Stepping is free
@@ -332,14 +302,12 @@ function gbAct(e, a, step) {                         // what an attack does once
   } else if (a.kind === 'charge' && g >= a.hit && !a.stopped) {
     const run = Math.min(1, (g - a.hit) / A.ms), s = A.skid ? 0.14 : 0, b = s ? Math.max(0, Math.min(1, (g - a.hit - A.ms) / A.skid)) : 0;   // skid: it brakes over the last of the way
     const k = s ? b : run, at = run * (1 - s) + s * (1 - (1 - b) * (1 - b)), [ux, uy] = uv(a.ang);
-    if ((B.shadowL || A.tip) && !a.dust) { a.dust = 1; gbDust(e, a.ang, -1); }
+    if (B.shadowL && !a.dust) { a.dust = 1; gbDust(e, a.ang, -1); }
     if (a.dust < 2 && b > 0) { a.dust = 2; gbDust(e, a.ang, 1); }
     e.x = a.x + ux * a.len * at; e.y = a.y + uy * a.len * at; e.moving = true;
     if (A.trail && (!a.lt || Math.hypot(e.x - a.lt[0], e.y - a.lt[1]) > 16)) { a.lt = [e.x, e.y]; gbPuddle(e, e.x, e.y, 10, A.trailMs ?? 3000, A.trailDmg ?? 12, A.trail, A.name); }
     const front = { x: e.x + ux * (e.r ?? 12) * 0.8, y: e.y + uy * (e.r ?? 12) * 0.5 };   // its head or shield, not its middle
-    const far = a.len * at + (a.tip ?? 0), his = (h.x - a.x) * ux + (h.y - a.y) * uy, left = cb.stepFrom && g - cb.lastStep <= cbMoves().step.untouchable_ms;      // his point has come to Lio since the last look
-    if (!a.struck && (A.tip ? his <= far && his > (a.went ?? 0) - 4 && (cbBossIn(e, a, h.x, h.y) || left && cbBossIn(e, a, cb.stepFrom.x, cb.stepFrom.y)) : dist(front, h) < a.w * 0.6 + 8)) { a.struck = true; cbBossStrikes(e, a, A.name, A.dmg); }
-    a.went = far;
+    if (!a.struck && dist(front, h) < a.w * 0.6 + 8) { a.struck = true; cbBossStrikes(e, a, A.name, A.dmg); }
     if (k >= 1) {
       a.stopped = true;
       if (A.shock && !a.pillar) gbWave(e, { look: A.look, ...A.shock, name: A.name + ' shock' });
@@ -347,8 +315,7 @@ function gbAct(e, a, step) {                         // what an attack does once
       else a.end = g + (A.after ?? 300);
     }
   } else if (a.kind === 'leap') {
-    if (A.point) { if (g >= a.hit - a.air && !a.there) { a.there = true; gbThrough(e, a.tx, a.ty, e.side * 45); } }
-    else if (g >= a.hit - a.air && g < a.hit) {
+    if (g >= a.hit - a.air && g < a.hit) {
       if (B.shadowL && !a.dust) { a.dust = 1; gbDust(e, angTo({ x: a.fx, y: a.fy }, a), -1); }
       const k = (g - (a.hit - a.air)) / a.air;
       e.x = a.fx + (a.tx - a.fx) * k; e.y = a.fy + (a.ty - a.fy) * k; e.gbLift = Math.round((A.height ?? 30) * 4 * k * (1 - k));
@@ -535,32 +502,29 @@ function gbDraw(ctx, e) {
   };
   const beat = k => Math.floor(Math.max(0, t - (e.since ?? 0)) / B.anims[k][2]);       // a rest, or a gait, begins with its first drawing
   let anim = 'idle', f = beat('idle'), push = 0, wob = 0, deg = e.aim, hold = false, first = false, spins = false;
-  if (a) {
-    const A = a.A, back = A.other && a.side < 0, name = back ? A.other : A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
+  if (a && a.kind === 'glass') { [anim, f] = glPose(e, a, t); hold = true; }
+  else if (a) {
+    const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
     const S = B.anims[gbStrikeAnim(B)], lands = a.kind === 'leap' ? a.hit : A.skid ? a.hit + A.ms : Infinity;
     if (B.bound && (t >= lands || a.kind === 'leap' && t >= a.hit - a.air)) {   // in its strike's drawings: up to the middle one in the air, the rest as it lands, or brakes
       anim = gbStrikeAnim(B); hold = true; deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.ang;
       f = t < lands ? [0, 1, 1, 2][Math.floor((1 - (a.hit - t) / a.air) * 4)] : Math.min(S[1] - 1, Math.floor(S[1] / 2) + Math.floor((t - lands) / S[2]));
     }
-    else if ((a.kind === 'charge' && (t >= a.hit && !a.stopped || a.running || a.loop && e.moving)) || (a.kind === 'mirror' && t < a.hit && e.moving) || (a.kind === 'leap' && !A.point && t >= a.hit - a.air && t < a.hit)) {
+    else if ((a.kind === 'charge' && (t >= a.hit && !a.stopped || a.running || a.loop && e.moving)) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) {
       anim = DASH; f = B.bound || B.run ? beat(DASH) : Math.floor(t / 55);
       if (a.kind === 'charge' && B.anims[name + '_windup']) { anim = name; hold = true; f = Math.floor(A.skid ? (t - a.hit) / B.anims[name][2] : (t - a.hit) / A.ms * (B.anims[name][1] - 1)); }       // (in its last drawing it brakes)
-      deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.kind === 'mirror' ? e.aim : a.running ? a.way : a.ang;
+      deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.running ? a.way : a.ang;
       const k = a.kind === 'leap' ? 1 - (a.hit - t) / a.air : a.kind === 'charge' && !a.loop ? (t - a.hit) / A.ms : -1;
       if (B.bound && k >= 0) { hold = true; f = B.bound[Math.min(B.bound.length - 1, Math.floor(k * B.bound.length))]; if (f.length) [anim, f] = f; }
     }
     else if (a.dazed && B.anims.daze) { anim = 'daze'; f = Math.floor((t - a.hit - A.ms) / B.anims.daze[2]); deg = a.ang; }
     else if (a.dazed) { wob = Math.round(Math.sin(t / 70) * 2); f = 0; }
-    else if (a.kind === 'mirror') {                   // his salute, and out of the light again; then he breathes, or runs
-      if (t < a.there) windup(name, t - a.g0, a.there - a.g0);
-      else if (t < a.there + 249) { anim = name + '_windup'; hold = true; f = 3 - Math.floor((t - a.there) / 83); }
-    }
     else if (name) {                                 // wind up over the telegraph to its strike frame, then play out
       const n = B.anims[name][1], hf = Math.min(n - 1, A.hitFrame ?? Math.floor(n / 2)), ms = B.anims[name][2], own = B.anims[name + '_windup'], go = a.hit - hf * ms;
       anim = name; hold = true;
       // the next swing of a combo: the last one lands first, where it was aimed (two drawings), and only then does it wind up again
-      const thru = a.was === undefined || !own && !A.other ? 0 : A.other || go - a.g0 < 3 * ms ? go - a.g0 : 2 * ms;      // (other: it cuts back out of the last one)
-      if (t < a.g0 + thru) { f = Math.min(n - 1, hf + Math.min(A.other ? n : 1, Math.floor((t - a.g0) / ms))); deg = a.was; if (A.other) anim = back ? A.anim : A.other; }
+      const thru = a.was === undefined || !own ? 0 : go - a.g0 < 3 * ms ? go - a.g0 : 2 * ms;
+      if (t < a.g0 + thru) { f = Math.min(n - 1, hf + Math.min(1, Math.floor((t - a.g0) / ms))); deg = a.was; }
       else if (a.kind === 'guard') { f = Math.floor((t - a.g0) / ms); if (f > 1) f = 2 + (f - 2) % (n - 2); }       // raised, it holds it, breathing
       else if (own && t < go) windup(name, t - a.g0 - thru, go - a.g0 - thru);
       else if (own) f = Math.min(n - 1, Math.floor((t - go) / ms));
@@ -598,6 +562,7 @@ function gbDraw(ctx, e) {
   const slide = brakes ? Math.max(0, 1 - since / 170) ** 2 : 0, led = brakes ? beastShadow(B, DIR_DEG[B.dirs[d]], anim, col).slice(2) : [0, 0];       // its body is where it is, its paws where they will be
   const back = brakes ? [Math.round(e.slid.x * slide) + led[0], Math.round(e.slid.y * slide) + led[1]] : [0, 0];
   const [pux, puy] = uv(deg), ox = Math.round(pux * push) + wob - back[0], oy = Math.round(puy * push * 0.6) + bob - (e.gbLift || 0) - back[1];
+  if (e.away) return;                                // (only his reflection is to be seen: glPool)
   const oc = off.getContext('2d');
   oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
   blit(oc, R[3] || B.sheet, col * c, (row0 + d) * c, c, c, 0, 0);
@@ -619,7 +584,9 @@ function gbDraw(ctx, e) {
   }
   ctx.globalAlpha = vis;
   ctx.fillStyle = 'rgba(12,21,41,0.35)';
-  ctx.beginPath(); ctx.ellipse(Math.round(e.x) - back[0] + dx, Math.round(e.y) + 1 - back[1] + dy, Math.max(4, sx - (e.gbLift || 0) / 3), Math.max(2, sy - (e.gbLift || 0) / 10), 0, 0, Math.PI * 2); ctx.fill();
+  const down = Math.round(e.gbDown || 0);             // so far he has sunk into the floor
+  if (!down) { ctx.beginPath(); ctx.ellipse(Math.round(e.x) - back[0] + dx, Math.round(e.y) + 1 - back[1] + dy, Math.max(4, sx - (e.gbLift || 0) / 3), Math.max(2, sy - (e.gbLift || 0) / 10), 0, 0, Math.PI * 2); ctx.fill(); }
+  if (down) { const n = Math.max(1, B.ay + 1 - down); ctx.drawImage(off, 0, 0, c, n, Math.round(e.x - B.ax), Math.round(e.y - B.ay) + down, c, n); return; }
   ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy);
   ctx.globalAlpha = 1;
   if (vis < 1) return;
@@ -653,17 +620,7 @@ function gbTele(ctx, e, a, f) {
     ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.ellipse(a.cx, a.cy, a.R, a.R * 0.8, 0, a.a0 * Math.PI / 180, (a.a0 + a.dir * 360 * f) * Math.PI / 180, a.dir < 0); ctx.stroke();
     ctx.globalAlpha = 1; ctx.lineWidth = 1; return true;
   }
-  if (a.kind === 'mirror') {                          // a gold thread from it to him through the middle, tightening
-    const since = cb.g - a.there - 249; if (since < 0) return true;          // (mirror_knight.gd: Tie; not over their faces)
-    const h = cb.hero, x0 = e.x, y0 = e.y - 22, x1 = h.x, y1 = h.y - 12, n = Math.hypot(x1 - x0, y1 - y0), tight = since / (a.hit - a.there - 249);
-    const dot = (k, s, o) => ctx.fillRect(Math.round(x0 + (x1 - x0) * k) - o, Math.round(y0 + (y1 - y0) * k) - o, s, s);
-    ctx.fillStyle = '#ffd45a'; for (let i = 12; i < n - 7; i++) if (tight > 0.6 || i % 4 < 2) dot(i / n, 1, 0);
-    ctx.fillStyle = '#fff6dc';
-    for (let i = 0; i < 3; i++) { const k = (cb.g / 700 + i / 3) % 1; for (const q of [k, 1 - k]) if (q * n > 12 && (1 - q) * n > 8) dot(q, 2, 1); }          // lights running along it both ways
-    const mx = Math.round((x0 + x1) / 2), my = Math.round((y0 + y1) / 2);
-    for (let y = -2; y < 3; y++) { const w = Math.abs(y); ctx.fillStyle = w < 2 ? '#fff6dc' : '#ffd45a'; ctx.fillRect(mx + w - 2, my + y, 5 - 2 * w, 1); }
-    return true;
-  }
+  if (a.kind === 'glass') { glTele(ctx, e, a); return true; }
   if (a.kind === 'missiles') {
     for (let i = 0; i < a.n; i++) {
       ctx.save(); ctx.translate(a.x, a.y); ctx.rotate((a.ang + (a.A.radial ? i * 360 / a.n : (i - (a.n - 1) / 2) * (a.A.spread ?? 18))) * Math.PI / 180);
@@ -694,15 +651,15 @@ function gbBandTele(ctx, x, y, r0, r1, f) {
 //   lines     cross (four from it), seq (one after another, each at Lio), edge (wall to wall through Lio, both ways)
 //   circles   at: lio | rain | around | walk (a chain from it to Lio), follow (one circle tracks Lio, then lands),
 //             grid (a checkerboard over the arena, then its other half), linger (the burst leaves a puddle)
-//   charge    daze (into a column), bounces (charges again at Lio), trail, past (it stops a little way past him)
+//   charge    daze (into a column), bounces (charges again at Lio), trail
 //   leap      hops (leaps again), shock (a wave when it lands), burrow (under the ground)
 //   wave      gap (a slice of the ring is safe), inward (closes in from the walls)
 //   pull      push (blows Lio away; a wall or column hurts)
 //   new shapes: beam (a line that sweeps an arc), wall (a wall crossing the arena with a gap in it), mark (a ring rides on
-//   Lio, then bursts: Step at the end), guard (its shield up: hits from the front do 10%)
+//   Lio, then bursts: Step at the end), guard (its shield up: hits from the front do 10%), and the Mirror Knight's six (combat-mirrors.js)
 const GB_MODS = ['combo', 'lunge', 'thrust', 'donut', 'double', 'bounce', 'boomerang', 'split', 'home', 'radial', 'spiral', 'trail',
   'cross', 'seq', 'edge', 'follow', 'grid', 'linger', 'daze', 'bounces', 'hops', 'shock', 'burrow', 'gap', 'inward', 'push', 'back', 'vert',
-  'flank', 'roam', 'launch', 'escalate', 'loop', 'grab', 'past'];
+  'flank', 'roam', 'launch', 'escalate', 'loop', 'grab'];
 const gbSig = A => A.shape === 'summon' ? 'summon:' + (A.kinds || []).join(',') : [A.shape, A.shape === 'circles' ? A.at || 'lio' : '', ...GB_MODS.filter(m => A[m] && (m !== 'gap' || A.shape === 'wave'))].filter(Boolean).join('+');
 const GB_RESERVED = {};                              // (Arc 1's bosses were hand-made; now they are data like the rest)
 function gbCheckSigs() {
