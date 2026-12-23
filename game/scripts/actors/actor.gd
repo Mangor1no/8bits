@@ -27,6 +27,8 @@ var anim := ""
 var anim_from := 0
 var dir := 0
 var box := Vector2.ZERO                                # the ground it stands on
+var high := 12.0                                       # px over it: where a blow meets its body
+var thing := false                                     # it can be struck, but nobody aims at it with a foe in reach
 
 
 func add_box(size: Vector2, layer: int) -> void:

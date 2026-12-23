@@ -31,6 +31,7 @@ function gbStart(e, A, opt = {}) {
   if (!(e.gallops && A.flank)) e.since = g;
   e.moving = false; e.aim = ang; e.gbLift = 0;
   if (GL_SHAPES.includes(A.shape)) { glStart(e, A); return; }
+  if (BD_SHAPES.includes(A.shape)) { bdStart(e, A); return; }
   const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y, brakes: e.slid?.at === g };
   const neck = Math.min(gbNeck(B, ang), Math.max(0, apart(e, h) - 18));               // no safe spot under its chin
   if (A.shape === 'cone') { Object.assign(a, gbJaws(e, ang, neck), { neck, reach: A.reach, half: A.half, combo: gbv(A.combo, p) ?? 1, side: 1 }); }
@@ -213,6 +214,7 @@ function gbBrake(e, deg) {                         // out of its gallop it comes
 function gbAct(e, a, step) {                         // what an attack does once it lands
   const B = gbOwner(e), A = a.A, h = cb.hero, g = cb.g;
   if (a.kind === 'glass') { glStep(e); return; }
+  if (a.kind === 'bed') { bdStep(e); return; }
   if (a.kind === 'ring' && A.roam && g >= a.hit) {   // spinning, it walks him down: the ring goes with it
     if (g < a.hit + (gbv(A.ms, e.phase - 1) ?? 2400)) {
       const v = (A.roamSpeed ?? 38) / 1000 * step, [ux, uy] = uv(angTo(e, h));
@@ -412,6 +414,7 @@ function gbStep(e, step) {
     }
     return;
   }
+  if (B.opens && !e.opened) { e.opened = true; gbStart(e, gbAbility(B, B.opens)); return; }
   for (const [ph, at, P] of [[2, 0.5, B.phase2], [3, 0.25, B.phase3]]) if (P && e.phase === ph - 1 && e.hp <= e.max * (P.at ?? at)) {
     e.phase = ph; cbLog(`${B.name}: ${P.say}`);
     const A = gbAbility(B, P.open); if (A) { gbStart(e, A); return; }
@@ -503,6 +506,7 @@ function gbDraw(ctx, e) {
   const beat = k => Math.floor(Math.max(0, t - (e.since ?? 0)) / B.anims[k][2]);       // a rest, or a gait, begins with its first drawing
   let anim = 'idle', f = beat('idle'), push = 0, wob = 0, deg = e.aim, hold = false, first = false, spins = false;
   if (a && a.kind === 'glass') { [anim, f] = glPose(e, a, t); hold = true; }
+  else if (a && a.kind === 'bed') { [anim, f] = bdPose(e, a, t); hold = true; }
   else if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
     const S = B.anims[gbStrikeAnim(B)], lands = a.kind === 'leap' ? a.hit : A.skid ? a.hit + A.ms : Infinity;
@@ -621,6 +625,7 @@ function gbTele(ctx, e, a, f) {
     ctx.globalAlpha = 1; ctx.lineWidth = 1; return true;
   }
   if (a.kind === 'glass') { glTele(ctx, e, a); return true; }
+  if (a.kind === 'bed') { bdTele(ctx, e, a); return true; }
   if (a.kind === 'missiles') {
     for (let i = 0; i < a.n; i++) {
       ctx.save(); ctx.translate(a.x, a.y); ctx.rotate((a.ang + (a.A.radial ? i * 360 / a.n : (i - (a.n - 1) / 2) * (a.A.spread ?? 18))) * Math.PI / 180);
@@ -656,7 +661,7 @@ function gbBandTele(ctx, x, y, r0, r1, f) {
 //   wave      gap (a slice of the ring is safe), inward (closes in from the walls)
 //   pull      push (blows Lio away; a wall or column hurts)
 //   new shapes: beam (a line that sweeps an arc), wall (a wall crossing the arena with a gap in it), mark (a ring rides on
-//   Lio, then bursts: Step at the end), guard (its shield up: hits from the front do 10%), and the Mirror Knight's six (combat-mirrors.js)
+//   Lio, then bursts: Step at the end), guard (its shield up: hits from the front do 10%), the Mirror Knight's six (combat-mirrors.js), and Shadowed Pip's seven (combat-bedtime.js)
 const GB_MODS = ['combo', 'lunge', 'thrust', 'donut', 'double', 'bounce', 'boomerang', 'split', 'home', 'radial', 'spiral', 'trail',
   'cross', 'seq', 'edge', 'follow', 'grid', 'linger', 'daze', 'bounces', 'hops', 'shock', 'burrow', 'gap', 'inward', 'push', 'back', 'vert',
   'flank', 'roam', 'launch', 'escalate', 'loop', 'grab'];

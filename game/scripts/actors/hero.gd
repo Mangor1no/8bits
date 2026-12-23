@@ -158,12 +158,15 @@ func _start_swing(input: Vector2) -> void:
 	swing_hit = false
 	# auto-aim: face the nearest foe within reach (flow.auto_aim_tiles.melee)
 	var best := Vector2.ZERO
-	var reach := float(flow["auto_aim_tiles"]["melee"]) * Game.TILE
-	for f in get_tree().get_nodes_in_group("foe"):
-		var to := _toward(f)
-		if not f.dead and to.length() < reach:
-			best = to
-			reach = to.length()
+	for things in [false, true]:
+		var reach := float(flow["auto_aim_tiles"]["melee"]) * Game.TILE
+		for f: Actor in get_tree().get_nodes_in_group("foe"):
+			var to := _toward(f)
+			if f.thing == things and not f.dead and to.length() < reach:
+				best = to
+				reach = to.length()
+		if best:
+			break
 	if best:
 		dir = dir8(best)
 	elif input.length() > 0.1:
@@ -217,7 +220,7 @@ func cuts(m: Dictionary, at: Vector2, facing: int) -> bool:
 		if f.dead or not sweeps(m, facing, to):
 			continue
 		f.take_hit(roundi(BASE_DAMAGE * float(m["damage"])), at, t2, int(m.get("stun_ms", 250)))
-		FX.impact(get_parent(), m.get("impact_on_target", "slash-hit"), at + to + Vector2(0, -12))
+		FX.impact(get_parent(), m.get("impact_on_target", "slash-hit"), at + to + Vector2(0, -f.high))
 		hit = true
 	return hit
 

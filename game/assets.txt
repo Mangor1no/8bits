@@ -6,6 +6,7 @@ enemies/*.png
 enemies/deaths/*.png
 enemies/shadows.json
 enemies/bosses.json
+enemies/pip-shadows.json
 companions/*.png
 npc/cast.json
 npc/*/*.png

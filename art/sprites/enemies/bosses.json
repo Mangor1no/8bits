@@ -281,13 +281,13 @@
   "name": "Shadowed Pip",
   "chapter": 6,
   "sheet": "enemies/pip.png",
-  "cell": 48,
+  "cell": 100,
   "anchor": [
-   24,
-   39
+   50,
+   89
   ],
   "top": 15,
-  "shadowW": 8,
+  "shadowW": 20,
   "dirs": [
    "east",
    "south-east",
@@ -301,36 +301,104 @@
   "anims": {
    "idle": [
     0,
-    4,
-    400
+    8,
+    167
    ],
    "walk": [
     8,
-    8,
-    110
+    12,
+    83
    ],
-   "attack": [
+   "pat_windup": [
     16,
+    4,
+    167
+   ],
+   "pat": [
+    24,
     6,
-    100
+    83
+   ],
+   "puppet_windup": [
+    32,
+    4,
+    167
+   ],
+   "puppet": [
+    0,
+    6,
+    83,
+    "enemies/pip-2.png"
+   ],
+   "reach_windup": [
+    8,
+    4,
+    167,
+    "enemies/pip-2.png"
+   ],
+   "reach": [
+    16,
+    4,
+    167,
+    "enemies/pip-2.png"
    ],
    "hide": [
     24,
-    6,
-    110
+    8,
+    83,
+    "enemies/pip-2.png"
    ],
-   "cry": [
+   "boo": [
     32,
     6,
-    120
+    83,
+    "enemies/pip-2.png"
+   ],
+   "toy_windup": [
+    0,
+    4,
+    167,
+    "enemies/pip-3.png"
+   ],
+   "toy": [
+    8,
+    6,
+    83,
+    "enemies/pip-3.png"
+   ],
+   "blow_windup": [
+    16,
+    4,
+    167,
+    "enemies/pip-3.png"
+   ],
+   "blow": [
+    24,
+    6,
+    83,
+    "enemies/pip-3.png"
+   ],
+   "daze": [
+    32,
+    6,
+    167,
+    "enemies/pip-3.png"
+   ],
+   "death": [
+    0,
+    8,
+    83,
+    "enemies/pip-4.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/pip-dissolve.png"
    ]
-  }
+  },
+  "was": "Pip",
+  "reveal": 6
  },
  "mirror-knight": {
   "name": "The Mirror Knight",

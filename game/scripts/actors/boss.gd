@@ -570,6 +570,7 @@ class Marker extends Node2D:
 	const FEET := 9.0                                  # px (as in marker.gdshader)
 
 	var radius := 20.0                                 # half as wide as the band, too
+	var lean := FLAT_RING                              # the ground is this flat
 	var hole := 0.0
 	var line := Vector2.ZERO
 	var aims := false
@@ -577,6 +578,7 @@ class Marker extends Node2D:
 	var ahead := Vector2.RIGHT
 	var progress := 0.0
 	var landed_at := -1
+	var tone := RED
 
 	func _init() -> void:
 		material = ShaderMaterial.new()
@@ -585,6 +587,7 @@ class Marker extends Node2D:
 	func mark(at: Vector2, r: float, along := Vector2.ZERO) -> void:
 		position = at.round()
 		radius = r
+		lean = FLAT_RING
 		hole = 0.0
 		line = along
 		aims = false
@@ -593,18 +596,19 @@ class Marker extends Node2D:
 		landed_at = -1
 		visible = true
 
-	func fan(at: Vector2, r: float, way: Vector2, half: float) -> void:
+	func fan(at: Vector2, r: float, way: Vector2, half: float, flat := FLAT_RING) -> void:
 		mark(at, r)
+		lean = flat
 		wide = half
-		ahead = (way / Vector2(1, FLAT_RING)).normalized()
+		ahead = (way / Vector2(1, lean)).normalized()
 
 	func land() -> void:
 		landed_at = Game.now()
 
 	func holds(p: Vector2) -> bool:
 		## What it shows is what is hit.
-		var q := (p - position) / Vector2(1, FLAT_RING)
-		var way := line / Vector2(1, FLAT_RING)
+		var q := (p - position) / Vector2(1, lean)
+		var way := line / Vector2(1, lean)
 		if way:
 			var along := q.dot(way) / way.length()
 			return along >= 0.0 and along <= way.length() and absf(q.cross(way)) / way.length() <= radius
@@ -616,10 +620,10 @@ class Marker extends Node2D:
 		if landed_at >= 0 and Game.now() - landed_at >= WHITE_MS:
 			visible = false
 		if visible:
-			for k in ["radius", "hole", "line", "aims", "wide", "ahead"]:
+			for k in ["lean", "radius", "hole", "line", "aims", "wide", "ahead"]:
 				material.set_shader_parameter(k, get(k))
 			material.set_shader_parameter("fill", ceilf(progress * 4.0) / 4.0)
-			material.set_shader_parameter("colour", WHITE if landed_at >= 0 else RED)
+			material.set_shader_parameter("colour", WHITE if landed_at >= 0 else tone)
 			queue_redraw()
 
 	func _draw() -> void:

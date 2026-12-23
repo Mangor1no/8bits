@@ -190,14 +190,6 @@ def key_ring(ch, c, hand, d, n):
     c.part(cells)
 
 
-def toy_guard(ch, c, hand, d, n):
-    """Pip's wooden toy guard, painted to look like Wren."""
-    hx, hy = hand
-    c.part(_grid([".h.", "hsh", "bBb", ".b.", "w.w"],
-                 {'h': '#3B2A20', 's': '#E2B48C', 'b': '#4B6A94', 'B': '#E8B04B', 'w': '#8A5A3A'},
-                 hx - 1, hy - 4))
-
-
 def whittle_knife(ch, c, hand, d, n):
     """Hob always has a whittling knife and a bit of wood."""
     hx, hy = hand
@@ -709,78 +701,6 @@ def _tom():
     return _with_mouth(ch, [(10, 13, "oooo")], [(14, 12, "l")])
 
 
-def _pip():
-    """Eight: small and gap-toothed, the same uneven self-cut hair as Wren (she cuts it), a
-    patched tunic, bare feet, a wooden toy guard painted to look like Wren."""
-    front = _sym([
-        "..........oo",   # 0
-        "........ooHH",   # 1
-        "......oohHHh",   # 2
-        ".....ohHhhhH",   # 3
-        "....ohhHhhhh",   # 4
-        "....ohhhhhHh",   # 5
-        "...ohhhhhhhh",   # 6
-        "...ohhjjhhjh",   # 7  uneven fringe
-        "...ohhsjssjs",   # 8
-        "...ohsssssss",   # 9
-        "...ohsllssss",   # 10
-        "..okhsWEdsss",   # 11
-        "..okhsxsssss",   # 12
-        "...okssmwwww",   # 13 a gap-toothed grin
-        "....okssmmmm",   # 14
-        ".....okkkkkk",   # 15
-        "......oooooo",   # 16
-    ], [(12, 13, "m"), (16, 2, "oo"), (17, 3, "ho")])                      # the gap; a cowlick
-    pal = dict(SKIN, **EYES)
-    pal.update({'H': '#5A4232', 'h': '#3B2A20', 'j': '#24180F', 'b': '#24180F', 'E': '#6A4A30',
-                'e': '#6A4A30', 'm': '#8A3A3A', 'w': '#FFFFFF',
-                # patched green tunic, rope belt
-                'T': '#6E8A4A', 't': '#52703A', 'u': '#3E562C', 'c': '#C49A6C', 'L': '#B8925E'})
-    pal['W'] = '#FFFFFF'
-    side = side_head([(14, 12, "m")])
-    back = back_head()
-    slots = dict(A='#6E8A4A', a='#52703A', g='#F0C8A4', P='#F0C8A4', p='#D69E7C', B='#F0C8A4', N='#D69E7C')
-    torso_front = [
-        ".tTTTTTTt.",
-        "tTTTTTTTTt",
-        "TTtTTTTtTT",
-        "TTtTccTtTT",     # a patch
-        "TTtTccTtTT",
-        "TTtTTTTtTT",
-        "LLLLLLLLLL",
-        "TTtTTTTtTT",
-        "uuuuuuuuuu",
-        ".ss....ss.",
-    ]
-    torso_side = [
-        "..tTTTT...",
-        ".tTTTTTT..",
-        ".TTtTTTTTT",
-        "TTtTTTTccT",
-        "TTtTTTTccT",
-        "TTtTTTTTTT",
-        "LLLLLLLLLL",
-        "TTtTTTTtTT",
-        ".uuuuuuuuu",
-        "..ssss....",
-    ]
-    torso_back = [
-        ".tTTTTTTt.",
-        "tTTTTTTTTt",
-        "TtTTtTTtTT",
-        "TTtTTtTTtT",
-        "TtTTcctTTT",
-        "TTtTcctTtT",
-        "LLLLLLLLLL",
-        "TTtTTtTTtT",
-        "uuuuuuuuuu",
-        ".ss....ss.",
-    ]
-    ch = _char('Pip', pal, slots, (front, side, back), (torso_front, torso_side, torso_back),
-               weapon=toy_guard, height=-2, boots=3)
-    return _with_mouth(ch, [(9, 14, "oooooo")], [(14, 12, "l"), (13, 12, "w")])
-
-
 def _hob():
     """Big and slow, bald, a grey beard in one long braid, burn-scarred forearms, a leather apron
     over a sleeveless wool shirt, a whittling knife always somewhere."""
@@ -1089,6 +1009,6 @@ def _king():
     return _with_mouth(ch, [(11, 14, "oo")], [(14, 12, "l")])
 
 
-MAE, HOLLIS, HENDERSON, JUNE, RUSK, TOM, PIP, HOB, MARLO, ELISE, KING = (
-    _mae(), _hollis(), _henderson(), _june(), _rusk(), _tom(), _pip(), _hob(), _marlo(), _elise(), _king())
-PEOPLE = [MAE, HOLLIS, HENDERSON, JUNE, RUSK, TOM, PIP, HOB, MARLO, ELISE, KING]
+MAE, HOLLIS, HENDERSON, JUNE, RUSK, TOM, HOB, MARLO, ELISE, KING = (
+    _mae(), _hollis(), _henderson(), _june(), _rusk(), _tom(), _hob(), _marlo(), _elise(), _king())
+PEOPLE = [MAE, HOLLIS, HENDERSON, JUNE, RUSK, TOM, HOB, MARLO, ELISE, KING]

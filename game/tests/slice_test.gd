@@ -892,6 +892,161 @@ func _ready() -> void:
 	check(pool.whole and get_tree().get_nodes_in_group("glass").is_empty(), "the pool is whole again, and only Lio is in it")
 	check(await wait_for("overworld.gd", 900), "and it is still")
 
+	# Shadowed Pip: he blows out the day; in a candle's light nothing bites, once, and a blow lights it again; his games: Pat-a-cake,
+	# Shadow Puppets, Under the Bed, Hide-and-Seek, Boo!, Fwooo; and from half his HP on his toy guard's shadow, as big as a house
+	Game.go("arena", "start", "pip")
+	await wait_for("arena.gd", 900)
+	var sp: ShadowedPip = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	await until(func(): return sp.state == "blow")
+	var night := sp.night
+	var day := not night.at(sp.position)
+	await until(func(): return sp.state == "rest", 200)
+	await frames(30)
+	check(day and night.at(hero.position) and night.at(Vector2(8, 40)) and night.candles.size() == 3 and night.candles.all(func(c): return c.lit)
+		and night.light_at(night.candles[0].position + Vector2(20, 0)) == night.candles[0] and night.light_at(Vector2(120, 60)) == null, "he blows out the day, and three candles are left")
+	var faces := func(his: Vector2, off: Vector2) -> void:
+		sp.state = "none"
+		sp._rest(100000)
+		for k in sp.again:
+			sp.again[k] = never
+		sp.basks = 0.0
+		sp.spared_until = 0
+		sp.position = his
+		sp.aim = Actor.dir8(off)
+		sp.dir = sp.aim
+		hero.position = his + off
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var bit := func(of: String) -> int:
+		return 1000 - sp.harm_of(of)
+	sp.upright = true
+	faces.call(Vector2(90, 70), Vector2(30, 60))
+	sp._windup(hero)
+	check(sp.hands.size() == 2 and sp.hands.all(func(h): return absf(h.position.x - hero.position.x) > 30.0 and h.position.y == hero.position.y), "Pat-a-cake: a big hand comes up on either side of Lio")
+	await until(func(): return sp.marker.landed_at >= 0)
+	check(hero.hp == bit.call("pat"), "they clap (%d)" % (1000 - hero.hp))
+	await until(func(): return sp.state == "again")
+	hero.safe_until = 0
+	hero.hp = 1000
+	hero.position = sp.goal + Vector2(26, 0)
+	await until(func(): return sp.marker.landed_at >= 0)
+	check(sp.upright and hero.hp == 1000, "the next two come from above and below: a step aside, and he is safe")
+	var candle: Bedtime.Candle = night.candles[0]
+	var by_it := candle.position + Vector2(15, 3)
+	faces.call(Vector2(120, 90), by_it - Vector2(120, 90))
+	sp._took("puppet")
+	sp.more = 1
+	sp._enter("lamp")
+	await until(func(): return sp.state == "gape")
+	check(sp.puppet.visible and sp.puppet.what == "wolf" and night.beam > 100.0 and sp.marker.position.distance_to(hero.position) < 2.0, "Shadow Puppets: a light falls, and a wolf's shadow gapes where he stands")
+	await until(func(): return sp.marker.landed_at >= 0)
+	check(hero.hp == 1000 and not candle.lit and night.light_at(hero.position) == null, "it snaps, but he is in the candlelight: the candle takes it for him, and goes out")
+	await until(func(): return candle.is_in_group("foe"), 200)
+	faces.call(Vector2(90, 196), by_it - Vector2(90, 196))
+	full = sp.hp
+	hero.touch_attack = true
+	await until(func(): return sp.hp < full, 60)
+	hero.touch_attack = false
+	check(sp.hp < full, "beside a dark candle he still aims at the boss")
+	sp.position = Vector2(180, 80)
+	candle.goes_out()
+	await until(func(): return candle.is_in_group("foe"), 200)
+	hero.position = by_it
+	hero.touch_attack = true
+	await until(func(): return candle.lit, 60)
+	hero.touch_attack = false
+	check(candle.lit and not candle.is_in_group("foe") and night.light_at(hero.position) == candle, "a blow lights it again")
+	faces.call(candle.position + Vector2(10, 0), Vector2(30, 40))
+	full = sp.hp
+	sp.take_hit(20, hero.position, blow)
+	check(full - sp.hp == 30, "in that light a blow hurts the dark half as much again")
+	faces.call(Vector2(180, 80), Vector2(-60, 70))
+	sp._took("puppet")
+	sp.shows_bird = true
+	sp._enter("lamp")
+	await until(func(): return sp.state == "flies", 200)
+	var stands := hero.hp == 1000
+	await until(func(): return hero.hp < 1000, 120)
+	check(stands and sp.puppet.what == "bird" and hero.hp == bit.call("puppet"), "a bird's shadow flies through the whole room, and through him (%d)" % (1000 - hero.hp))
+	faces.call(Vector2(120, 80), Vector2(-20, 60))
+	sp._took("under")
+	sp.more = 5
+	sp._enter("kneel")
+	await until(func(): return sp.more < 5, 200)
+	hero.touch_move = Vector2(1, 0.1)
+	await frames(60)
+	hero.touch_move = Vector2.ZERO
+	check(hero.hp == 1000 and sp.more < 4, "Under the Bed: hands come up where he was, and don't catch who keeps moving")
+	await until(func(): return hero.hp < 1000, 120)
+	check(hero.hp == bit.call("under") and sp.state == "reach" and sp.velocity == Vector2.ZERO, "they catch who stands still, and Pip can't get away meanwhile (%d)" % (1000 - hero.hp))
+	faces.call(Vector2(120, 110), Vector2(0, 90))
+	sp._took("hide")
+	sp.aim = 2
+	sp._enter("hush")
+	await until(func(): return sp.state == "shuffle", 200)
+	full = sp.hp
+	sp.take_hit(50, hero.position, blow)
+	check(sp.hp == full and sp.heaps.size() == 2, "Hide-and-Seek: three blankets run about, and no blow finds them")
+	await until(func(): return sp.state == "hidden", 200)
+	var empty: Bedtime.Heap = sp.heaps[0]
+	hero.position = empty.position + Vector2(0, 14)
+	empty.take_hit(10, hero.position, blow)
+	await until(func(): return empty.struck, 60)
+	check(hero.hp == bit.call("hide") and sp.hp == full and sp.state == "hidden", "the wrong one leaps up: BOO! (%d)" % (1000 - hero.hp))
+	sp.take_hit(10, hero.position, blow)
+	check(sp.state == "found" and sp.hp == full - 20, "the one with toes is he: found, he sees stars, and that blow does twice as much")
+	await frames(2)
+	check(get_tree().get_nodes_in_group("heaps").is_empty(), "and the empty ones are gone")
+	faces.call(Vector2(120, 110), Vector2(0, 90))
+	sp._took("hide")
+	sp.aim = 2
+	sp._enter("hush")
+	await until(func(): return sp.state == "squash", 600)
+	await until(func(): return sp.state == "roar", 100)
+	check(hero.hp == bit.call("boo") and sp.position.distance_to(sp.marker.position) < 20.0, "nobody has found him: he leaps up right beside Lio (%d)" % (1000 - hero.hp))
+	candle = night.candles[2]
+	candle.burns()
+	faces.call(candle.position + Vector2(0, -80), Vector2(0, 70))
+	sp._took("blow")
+	sp._breathes("blow")
+	await until(func(): return sp.struck, 200)
+	stood = hero.position
+	await frames(24)
+	check(not candle.lit and hero.position.distance_to(stood) > 25.0 and hero.hp == 1000, "Fwooo: the candle before him goes out, and Lio is blown off, unhurt")
+	for c in night.candles:
+		c.burns()
+	faces.call(Vector2(90, 110), Vector2(50, 70))
+	sp.hp = sp.max_hp / 2
+	sp._next(hero)
+	await until(func(): return sp.struck, 200)
+	await frames(60)
+	check(sp.roused and night.candles.all(func(c): return not c.lit) and night.deep == 1.0 and sp.eyes.pairs.any(func(p): return p[2] >= 0), "at half his HP every light goes out, and there are eyes in the dark")
+	faces.call(Vector2(90, 90), Vector2(50, 90))
+	sp._took("guard")
+	sp.strokes = ["sweep", "thrust", "stomp"]
+	sp._enter("hoist")
+	var strokes := []
+	for what in ["sweep", "thrust", "stomp"]:
+		await until(func(): return sp.stroke == what and sp.state == "strikes" and sp.struck, 200)
+		strokes.append(1000 - hero.hp)
+		hero.hp = 1000
+		hero.safe_until = 0
+	check(strokes == [sp.harm_of("guard"), sp.harm_of("guard"), sp.harm_of("guard")], "his toy guard's shadow, as big as a house: sword, sword and boot (%s)" % [strokes])
+	faces.call(Vector2(100, 150), Vector2(6, 20))
+	sp._windup(hero)
+	await frames(10)
+	sp.take_hit(9999, hero.position, blow)
+	await until(func(): return is_instance_valid(sp.freed), 600)
+	check(sp.freed != null, "the blanket burns, and there is a small boy with his toy")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	check(night.candles.all(func(c): return c.lit) and not night.at(hero.position) and get_tree().get_nodes_in_group("bedtime").is_empty(), "it is day again from where he fell, all the candles burn, and nothing of his games is left")
+	check(await wait_for("overworld.gd", 900), "and they go")
+
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
 	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106
 	var lm := Scenery.LightMap.new()

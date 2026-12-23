@@ -525,42 +525,6 @@
    }
   },
   {
-   "name": "Pip",
-   "region": "wickhaven",
-   "sheet": "npc/wickhaven/pip.png",
-   "frame": [
-    64,
-    56
-   ],
-   "anchor": [
-    32,
-    46
-   ],
-   "dirs": [
-    "down",
-    "left",
-    "right",
-    "up"
-   ],
-   "anims": {
-    "idle": [
-     0,
-     10,
-     140
-    ],
-    "walk": [
-     4,
-     8,
-     120
-    ],
-    "talk": [
-     8,
-     6,
-     130
-    ]
-   }
-  },
-  {
    "name": "Hob",
    "region": "wickhaven",
    "sheet": "npc/wickhaven/hob.png",
@@ -701,6 +665,47 @@
      8,
      6,
      130
+    ]
+   }
+  },
+  {
+   "name": "Pip",
+   "region": "wickhaven",
+   "sheet": "npc/wickhaven/pip.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down",
+    "left",
+    "right",
+    "up"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     167
+    ],
+    "walk": [
+     4,
+     8,
+     120
+    ],
+    "talk": [
+     8,
+     6,
+     130
+    ],
+    "shake": [
+     12,
+     8,
+     167
     ]
    }
   },

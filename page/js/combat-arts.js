@@ -204,7 +204,7 @@ const ART = {
   'blizzard'(a, s) {
     const h = cb.hero;
     h.mode = 'blizzard'; h.modeUntil = cb.g + a.lasts_s * 1000;
-    const st = { size: s ? 2 : 0, hits: 0, next: cb.g, until: h.modeUntil };
+    const st = { size: s ? 2 : 0, hits: 0, next: cb.g, until: h.modeUntil + 500 };      // (it ends itself, below; gone before that, it left him in the storm for good)
     if (VFX.blizzard) cbVfx('blizzard', h.x, h.y, { follow: true, until: h.modeUntil }); else cbEffect('whirlwind', h.x, h.y, { follow: true, loop: true, until: h.modeUntil, fps: 16 });
     st.update = () => {
       const r = a.sizes_px[st.size];

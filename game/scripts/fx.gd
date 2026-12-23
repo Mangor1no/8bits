@@ -21,7 +21,7 @@ static func number(parent: Node, pos: Vector2, value: int, kill: bool) -> void:
 	parent.add_child(n)
 
 
-static func impact(parent: Node, name: String, pos: Vector2, z := 40) -> void:
+static func impact(parent: Node, name: String, pos: Vector2, z := 40) -> Sprite2D:
 	## Over everyone, or, at z 0, among them (dust at someone's feet).
 	var info: Dictionary = Game.data("fx/projectiles.json")["impacts"][name]
 	var s := OneShot.new()
@@ -31,6 +31,7 @@ static func impact(parent: Node, name: String, pos: Vector2, z := 40) -> void:
 	s.position = pos.round()
 	s.z_index = z
 	parent.add_child(s)
+	return s
 
 
 const AROUND := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1),

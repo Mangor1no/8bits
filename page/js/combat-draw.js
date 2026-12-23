@@ -13,13 +13,14 @@ function cbBoss(kind) {
   if (B.shadowL) img(FX(PROJ.impacts['step-dust'].sheet));      // (gbDust)
   if (B.briar) Object.values(BRIAR).forEach(img);
   if (B.pool) Object.values(GL_PIC).forEach(img);
+  if (B.night) Object.values(BD_PIC).forEach(img);
   for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) img(s);      // what it summons
   return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
     act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0 }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
-  if (a.kind === 'slam' || a.kind === 'glass') return false;              // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep)
+  if (['slam', 'glass', 'bed'].includes(a.kind)) return false;             // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep)
   if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'current'].includes(a.kind)) return false;   // their objects strike
   if (a.r0 && Math.hypot((x - a.x) / a.r0, (y - a.y) / (a.r0 * 0.62)) <= 1) return false;   // a donut's safe middle
   if (a.kind === 'cone') {
@@ -65,7 +66,7 @@ function cbHeroStruck(e, a, dmg) {                   // the weight of a boss's h
   h.inv = Math.max(h.inv, cb.g + 260);                // one swing can't land twice
   cb.stopUntil = Math.max(cb.stopUntil, cb.real + (heavy ? 95 : 65));
   cb.shake = { from: cb.real, ms: heavy ? 260 : 180, amp: heavy ? 4 : 3 };
-  cbImpact(heavy ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);
+  cbImpact(heavy && !cb.bed ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night)
 }
 // its telegraphs on the ground: red, filling in as the attack comes
 function cbBossTelegraph(ctx, e) {
@@ -296,6 +297,7 @@ function cbDraw() {
   if (grey) ctx.filter = 'grayscale(1) brightness(0.8)';
   cbField(ctx);
   glPool(ctx);
+  bdNight(ctx);
   if (cb.dim && g < cb.dim.until) {                  // an Art dims the field so its light reads
     const k = Math.min(1, (g - cb.dim.from) / 200, (cb.dim.until - g) / 300);
     ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
@@ -321,7 +323,7 @@ function cbDraw() {
   for (const e of cb.enemies) if (e.boss) cbBossTelegraph(ctx, e); else if (e.shadow) cbShadowTelegraph(ctx, e);
   // everything standing, back to front
   const list = [];
-  for (const p of PILLARS) list.push({ y: p[1], draw: c => cbPillar(c, p) });
+  for (const p of PILLARS) list.push({ y: p[1], draw: c => bdDim(c, p[0] + 12, p[1], q => cbPillar(q, p)) });
   for (const e of cb.enemies) list.push({ y: e.y, draw: c => cbDrawDummy(c, e) });
   for (const o of cb.objs) { if (o.drawList) list.push(...o.drawList()); else if (o.sortY && o.draw) list.push({ y: o.sortY(), draw: c => o.draw(c) }); }
   const tk = h.toss && g - h.toss.g0 < h.toss.ms ? (g - h.toss.g0) / h.toss.ms : -1;
@@ -331,7 +333,7 @@ function cbDraw() {
     for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'back', f, a.row, h.x, h.y); }
     if (cb.redFox && g < cb.redFox.until) for (let k = 0; k < cb.redFox.clones; k++) cbDrawHero(c, Math.round(h.x + (k ? 12 : -12)), Math.round(h.y + 4), 0.65, ['#5a0a14', 0.75]);
     if (tk >= 0 && !hidden) groundShadow(c, h.x, h.y, Math.round(7 - 3 * Math.sin(tk * Math.PI)), 2.5);   // in the air: his shadow stays on the ground
-    if (!hidden) cbDrawHero(c, Math.round(h.x), Math.round(h.y - ride));
+    if (!hidden) bdDim(c, h.x, h.y, q => cbDrawHero(q, Math.round(h.x), Math.round(h.y - ride)));
     for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'front', f, a.row, h.x, h.y); }
   } });
   for (const gh of cb.ghosts) list.push({ y: gh.y, draw: c => { const sv = h.face; h.face = gh.face; cbDrawHero(c, gh.x, gh.y, 0.55 * (1 - (g - gh.g0) / gh.ms), ['#ff2a2a', 0.7]); h.face = sv; } });

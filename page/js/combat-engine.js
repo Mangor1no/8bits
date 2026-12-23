@@ -234,6 +234,7 @@ function cbHit(e, h) {
     const front = Math.abs(angDiff(angTo(e, src), e.aim)) < 75;
     if (front !== !!e.guardBack) { h.dmg = Math.round(h.dmg * 0.1); notes.push(e.guardBack ? 'NOTHING: face it' : 'BLOCKED: get behind it'); if (e.act?.st === 'guard') glThrowBack(e); }
   }
+  bdHurt(e, h, notes);
   if (h.note) notes.push(h.note);
   if (h.crit) { h.dmg *= 2; notes.push('CRIT (counter)'); }
   if (cb.g < e.statueUntil) {                        // Avalanche statues shatter, and break their neighbours
@@ -281,7 +282,7 @@ function cbKill(e, h) {
   e.dead = true; e.diedAt = cb.g; e.swing = null; e.carried = null;
   if (e.shadow) e.act = null;
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
-    glEnd(e);
+    glEnd(e); bdEnd(e);
     const B = BOSSES[e.boss]; e.act = null;
     cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5);
     if (B.was || B.cleansed.shatters) {              // its fall is drawn: the blow holds, then it goes at its own pace, and lands

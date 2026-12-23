@@ -1,4 +1,4 @@
-"""The non-human characters of Wickhaven and its woods: Flick, Biscuit, Truffle, Sal and
+"""The non-human characters of Wickhaven and its woods, and Pip: Flick, Biscuit, Truffle, Sal and
 Old Mother Oak. Same frames as everyone else (64 x 56, ground anchor (32, 46)) except the Oak,
 who is a tree (96 x 100, anchor (48, 85)).
 
@@ -15,7 +15,7 @@ who is a tree (96 x 100, anchor (48, 85)).
              rocks the seed of light, her leaves and braids sway, a blink), talk. Faces the player:
              one direction.
 
-Every frame is a {(x, y): (r, g, b, a)} map, like figure.render. Left is right mirrored, but for Truffle.
+Every frame is a {(x, y): (r, g, b, a)} map, like figure.render. Left is right mirrored, but for Truffle and Pip.
 """
 import math
 import os
@@ -825,7 +825,7 @@ def _sal_extra(view, action, i, top):
 
 
 # ---------------------------------------------------------------------------
-# Truffle and Old Mother Oak, drawn by hand (handdrawn/): read from their Pixelorama projects
+# Truffle, Pip and Old Mother Oak, drawn by hand (handdrawn/): read from their Pixelorama projects
 # ---------------------------------------------------------------------------
 OW, OH, OAX, OAY = 96, 100, 48, 85
 
@@ -858,8 +858,10 @@ FLICK_B = Beast('Flick', _flick, [('idle', 8), ('walk', 8), ('talk', 6)])
 BISCUIT = Beast('Biscuit', _biscuit, [('idle', 8), ('walk', 8), ('talk', 6), ('shake', 8), ('wag', 4)])
 TRUFFLE = Beast('Truffle', hand_drawn({'down': 'truffle-down', 'left': 'truffle-side-left', 'right': 'truffle', 'up': 'truffle-up'}, (AX, AY, 8, 2)),
                 [('idle', 8), ('walk', 8), ('talk', 6), ('shake', 8)])
+PIP = Beast('Pip', hand_drawn({'down': 'pip-boy-down', 'left': 'pip-boy-side-left', 'right': 'pip-boy', 'up': 'pip-boy-up'}, (AX, AY, 8, 2.4)),
+            [('idle', 8), ('walk', 8), ('talk', 6), ('shake', 8)], ms={'idle': 167, 'shake': 167})
 SAL_B = Beast('Sal', None, [('idle', 10), ('walk', 8), ('talk', 6)])
 SAL_B.rider = Rider(_sal_cached, _sal_layers, SAL_LIFT, SAL_CUT, extra=_sal_extra)
 OAK = Beast('Old Mother Oak', hand_drawn('old-mother-oak', (OAX, OAY, 30, 3.5)), [('idle', 8), ('talk', 6)], dirs=('down',), size=(OW, OH),
             anchor=(OAX, OAY), ms={'idle': 167, 'talk': 167})
-BEASTS = [FLICK_B, BISCUIT, TRUFFLE, SAL_B, OAK]
+BEASTS = [FLICK_B, BISCUIT, TRUFFLE, PIP, SAL_B, OAK]

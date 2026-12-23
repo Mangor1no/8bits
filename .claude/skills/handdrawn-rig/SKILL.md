@@ -457,6 +457,26 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
   and a check that failed now and then failed every time, which showed why. Three whole fights against a scripted Lio run in 6 s that way.
 - **On the page a state may not start the next act itself**: `gbStep` clears it. Name it in the row's `then` (one for each half of the fight).
 
+## Two on one sheet, and a night (Shadowed Pip, 2026-12-24)
+`src/handdrawn/pip/`: a boy, and his blanket that has grown a face, ears and arms and holds him. `things.py` draws what his games are played with.
+- **His moves are the games of a child who can't sleep**, and the dark plays them: pat-a-cake, shadow puppets, the hand under the bed, hide-and-seek,
+  BOO!, blowing out the candle, his toy. The rule that ties them together is a child's, too: in the light nothing can get you.
+- **The one who is held keeps the colours of the day**, alone in the picture. So he is found at once, and nobody takes him for the monster.
+- **What he holds is seen whole in every view** ("front view where the hand hold the doll is bad", "side view has double hands", "cannot see the doll
+  clear enough"). From the front his hands lie at its sides, not over it; from the side one arm and one hand, the other is behind; from a quarter view it
+  is held out before the chest, so that its face, its hair and its sword arm show.
+- **Eyes and mouth are placed by the pixel in every view, and for every expression again** ("the mouth and eyes on side views/diag views are bugging"). From
+  the side there is one eye, on the edge of the face, and a mouth of two pixels at its front; in a quarter view the far eye is a pixel narrower and nearer the
+  nose, and both stand in one row. Look at every face at 8 times its size, standing in a row.
+- **The night is a multiply on the floor alone** (`night.gdshader`; `bdMap` on the page), in hard steps with a checker between them. He, his hands and the
+  candles keep their colours, or nothing could be read; Lio and the columns get the night's tint while they stand in the dark.
+- **A shadow that strikes lies over its red marker**, or it pales just as it strikes. Only what would hide all of its marker (the boot's sole) lies under.
+- **What comes up before Lio shows no more than its fingers** until it strikes, or stands behind him. Whoever leaps at him lands behind him, so that one sees
+  both their faces.
+- **A thing that a blow can touch must not draw his aim** from the boss (`Actor.thing`): Lio aims at a dark candle only with no foe in reach.
+- **On the page** a canvas path has soft edges: fill outlines row by row (`bdFill`). A perfect Step wants the boss himself, not the place of his hand. Let the
+  demo fight a whole fight with each of the six classes: that found a class that could not strike at all.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -590,3 +610,7 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
   shards (9). "He looks good, but his abilities are not. They are quite boring and does not make the 'Mirror' part pops": his drawings stay, and the
   same day he got a fight made of mirrors (the mirror pool, Twin Slash, Wrong Reflection, Hall of Mirrors, Mirror Ray, Mirror Shield, Which One Is You?).
   "Damn that's sick. Let's keep that quality of work": approved, drawings and moves. This is the bar for every boss after him.
+- 2026-12-24: Shadowed Pip drawn anew: 96 drawings a view, 768 in all (idle 8, walk 12, pat_windup 4, pat 6, puppet_windup 4, puppet 6, reach_windup 4,
+  reach 4, hide 8, boo 6, toy_windup 4, toy 6, blow_windup 4, blow 6, daze 6, death 8), in the game and on the page (cell 100, four pages), with the boy he
+  was. The toy, the hands and the faces were redrawn after the user's notes. A fight of his own from the first day: the night, Pat-a-cake, Shadow Puppets, Under
+  the Bed, Hide-and-Seek, Boo!, Fwooo, the Guard's Shadow. Waiting for the verdict.

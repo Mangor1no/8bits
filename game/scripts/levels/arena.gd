@@ -45,6 +45,8 @@ func _ready() -> void:
 				boss = Bramblebeast.new()
 			"mirror-knight":
 				boss = MirrorKnight.new()
+			"pip":
+				boss = ShadowedPip.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

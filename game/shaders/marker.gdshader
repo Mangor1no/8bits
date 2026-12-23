@@ -2,10 +2,10 @@ shader_type canvas_item;
 // A strike's telegraph on the ground (boss.gd, Marker), pixel by pixel: a ring that fills inward, to its hole if it has one, or, with a line, a band
 // that fills along it from its start, in a checker, its edge solid; while it only aims, a dotted line. With an angle, `wide`, a
 // ring is a fan, so far to either side of `ahead`, and fills outward. All are as wide here as Marker.holds has them.
-const float FLAT = 0.62;
 const float FEET = 9.0;
 
 uniform vec4 colour : source_color;
+uniform float lean = 0.62;                              // the ground is this flat
 uniform float radius = 20.0;
 uniform float hole = 0.0;
 uniform vec2 line = vec2(0.0);
@@ -27,8 +27,8 @@ void fragment() {
 		float t = abs(line.x) > abs(line.y) ? px.x / line.x : px.y / line.y;
 		lit = t >= 0.0 && t <= 1.0 && floor(line * t + 0.5) == px && mod(t * length(line), 6.0) < 3.0;
 	} else {
-		vec2 p = px / vec2(1.0, FLAT);
-		vec2 way = line / vec2(1.0, FLAT);
+		vec2 p = px / vec2(1.0, lean);
+		vec2 way = line / vec2(1.0, lean);
 		float far = length(way);
 		float edge = length(p) / radius;               // 0 in the middle, 1 on the edge, more outside
 		float in_ = hole / radius;

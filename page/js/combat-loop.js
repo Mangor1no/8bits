@@ -12,7 +12,7 @@ function cbBot(onlyStep) {
   const ground = cb.objs.find(o => o.thorn && !o.burst && o.dmg && o.hit - cb.g < 130 && o.hit - cb.g > 20 && o.inArea(h.x, h.y));
   if ((threat || bossHit || ground) && cb.steps > 0 && cb.g - cb.lastStep > 400) { cb.move = [0, 0]; cbStep(); return; }
   if (onlyStep) { cb.move = [0, 0]; return; }
-  if (glBot(h)) return;
+  if (glBot(h) || bdBot(h)) return;
   const e = cbNearest(h, 999);
   if (!e) { cb.move = [0, 0]; return; }
   const want = (h.mode === 'titan' ? 20 : melee ? 18 : 72) + (e.r || 0), d = dist(h, e), [ux, uy] = uv(angTo(h, e));

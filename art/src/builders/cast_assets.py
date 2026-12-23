@@ -12,7 +12,7 @@ from cast.regions import mossback, saltmere, frostpeak, embermines, sylvanreach,
 from builders.common import COLS, REF_BG, out, gif
 
 REGIONS = {
-    'wickhaven': (npc.PEOPLE, [beasts.FLICK_B, beasts.BISCUIT, beasts.SAL_B, beasts.OAK]),
+    'wickhaven': (npc.PEOPLE, [beasts.PIP, beasts.FLICK_B, beasts.BISCUIT, beasts.SAL_B, beasts.OAK]),
     'mossback': (mossback.PEOPLE, [beasts.TRUFFLE]),
     'saltmere': (saltmere.PEOPLE, saltmere.RIDERS),
     'frostpeak': (frostpeak.PEOPLE, frostpeak.RIDERS),
