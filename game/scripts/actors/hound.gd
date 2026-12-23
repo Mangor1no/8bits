@@ -74,22 +74,6 @@ func _ready() -> void:
 	again = {"pounce": Game.now() + 2500, "hunt": Game.now() + 5000}       # it begins with what is easy to read
 
 
-func _pen() -> void:
-	## Walls for it alone, further in than the arena's (ROOM).
-	var pen := StaticBody2D.new()
-	pen.collision_layer = PEN
-	pen.collision_mask = 0
-	var room := _room().grow(2)
-	for edge in [[Vector2.RIGHT, room.position.x - box.x / 2.0], [Vector2.DOWN, room.position.y - box.y],
-			[Vector2.LEFT, -room.end.x - box.x / 2.0], [Vector2.UP, -room.end.y]]:
-		var wall := CollisionShape2D.new()
-		wall.shape = WorldBoundaryShape2D.new()
-		wall.shape.normal = edge[0]
-		wall.shape.distance = edge[1]
-		pen.add_child(wall)
-	get_parent().add_child(pen)
-
-
 func _can(move: String) -> bool:
 	return Game.now() >= int(again.get(move, 0))
 

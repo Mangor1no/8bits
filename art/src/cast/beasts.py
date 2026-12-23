@@ -966,16 +966,20 @@ def _sal_extra(view, action, i, top):
 # Old Mother Oak, drawn by hand (handdrawn/thornmother/oak.py): read from her Pixelorama project
 # ---------------------------------------------------------------------------
 OW, OH, OAX, OAY = 96, 100, 48, 85
-_drawn = {}
 
 
-def _oak(view, action, i):
-    if not _drawn:
-        pics, tags = posed_frames(os.path.join(ROOT, 'handdrawn', 'old-mother-oak.pxo'))
-        _drawn.update({name.split()[0]: pics[a:b + 1] for name, a, b in tags})
-    im = _drawn[action][i][0]
-    px = im.load()
-    return {(x, y): px[x, y] for y in range(im.height) for x in range(im.width) if px[x, y][3]}, {}, (OAX, OAY, 30, 3.5)
+def hand_drawn(project, shadow):
+    """The model of one who is drawn from the front alone in a Pixelorama project, art/handdrawn/<project>.pxo."""
+    drawn = {}
+
+    def model(view, action, i):
+        if not drawn:
+            pics, tags = posed_frames(os.path.join(ROOT, 'handdrawn', f'{project}.pxo'))
+            drawn.update({name.split()[0]: pics[a:b + 1] for name, a, b in tags})
+        im = drawn[action][i][0]
+        px = im.load()
+        return {(x, y): px[x, y] for y in range(im.height) for x in range(im.width) if px[x, y][3]}, {}, shadow
+    return model
 
 
 def frames(b, action, direction):
@@ -989,6 +993,6 @@ BISCUIT = Beast('Biscuit', _biscuit, [('idle', 8), ('walk', 8), ('talk', 6), ('s
 TRUFFLE = Beast('Truffle', _truffle, [('idle', 8), ('walk', 8), ('talk', 6)])
 SAL_B = Beast('Sal', None, [('idle', 10), ('walk', 8), ('talk', 6)])
 SAL_B.rider = Rider(_sal_cached, _sal_layers, SAL_LIFT, SAL_CUT, extra=_sal_extra)
-OAK = Beast('Old Mother Oak', _oak, [('idle', 8), ('talk', 6)], dirs=('down',), size=(OW, OH),
+OAK = Beast('Old Mother Oak', hand_drawn('old-mother-oak', (OAX, OAY, 30, 3.5)), [('idle', 8), ('talk', 6)], dirs=('down',), size=(OW, OH),
             anchor=(OAX, OAY), ms={'idle': 167, 'talk': 167})
 BEASTS = [FLICK_B, BISCUIT, TRUFFLE, SAL_B, OAK]

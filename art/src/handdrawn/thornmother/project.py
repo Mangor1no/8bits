@@ -35,6 +35,7 @@ class Figure:
     """Her as she is drawn in one view: what a project is made from. order: its layers, back to front; loose: the parts that may
     lie apart from the rest."""
     size, pal, actions, loose = (W, H), PAL, {a: (n, beats) for a, (_, n, beats, _, _) in ACTIONS.items()}, ('tears', 'crack')
+    root, rest, part_of = 'gown', Pose, staticmethod(part_of)       # the bone all others hang from; how it stands at rest
 
     def __init__(self, view):
         self.name, self.view, self.order = view, VIEWS[view], FRONT if view in ('down', 'down-side', 'side') else BACK
@@ -47,6 +48,9 @@ class Figure:
 
     def flat(self, pose):
         return ink(DRAW[self.name], pose)
+
+    def grouped(self, pose):
+        return grouped(self, pose)
 
     def canvas(self):
         return canvas()
@@ -76,7 +80,7 @@ def grouped(fig, pose):
     """The parts of this drawing, those of one layer laid together: {layer: its image}, back to front."""
     res, at = {}, 0
     for name, ink_, mask in fig.drawn(pose):
-        at = next((i for i in range(at, len(fig.order)) if part_of(fig.order[i]) == name), None)
+        at = next((i for i in range(at, len(fig.order)) if fig.part_of(fig.order[i]) == name), None)
         assert at is not None, f'{fig.name}: {name} lies where no layer is for it'
         im = colour(ink_, mask, fig.pal)
         if fig.order[at] in res:
@@ -88,7 +92,7 @@ def grouped(fig, pose):
 
 def bone(fig, layer, pose):
     """Where a layer's bone is in a pose, and the way it points: ((x, y), radians), on the canvas."""
-    a, b = (fig.view.at(*q) for q in fig.ends(part_of(layer), pose))
+    a, b = (fig.view.at(*q) for q in fig.ends(fig.part_of(layer), pose))
     if math.dist(a, b) < 1:
         b = a[0], a[1] + 1
     x, y = fig.canvas().xy(*a)
@@ -96,15 +100,15 @@ def bone(fig, layer, pose):
 
 
 def rig(fig):
-    rest = Pose()
-    bones = [Bone('gown', None, *bone(fig, 'gown', rest), 24)]
-    bones += [Bone(layer, 'gown', *bone(fig, layer, rest), 12) for layer in fig.order if layer != 'gown']
+    rest = fig.rest()
+    bones = [Bone(fig.root, None, *bone(fig, fig.root, rest), 24)]
+    bones += [Bone(layer, fig.root, *bone(fig, layer, rest), 12) for layer in fig.order if layer != fig.root]
     return Rig(fig.size, bones, fig.order)
 
 
 def frame(r, fig, pose):
     """One drawing, taken apart for the rig: {layer: (its image, where that lies at rest, its bone's move, its angle)}."""
-    drawn, parts, idle, (w, h) = grouped(fig, pose), {}, 0, fig.size
+    drawn, parts, idle, (w, h) = fig.grouped(pose), {}, 0, fig.size
     for layer in r.order:
         (x, y), angle = bone(fig, layer, pose)
         dx, dy = x - r.bones[layer].pivot[0], y - r.bones[layer].pivot[1]

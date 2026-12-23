@@ -80,13 +80,13 @@
   "name": "Shade Sentinel",
   "chapter": 3,
   "sheet": "enemies/sentinel.png",
-  "cell": 88,
+  "cell": 128,
   "anchor": [
-   44,
-   79
+   64,
+   106
   ],
-  "top": 28,
-  "shadowW": 14,
+  "top": 25,
+  "shadowW": 18,
   "dirs": [
    "east",
    "south-east",
@@ -100,36 +100,81 @@
   "anims": {
    "idle": [
     0,
-    6,
-    300
+    8,
+    167
    ],
    "walk": [
     8,
-    8,
-    110
+    12,
+    83
+   ],
+   "cleave_windup": [
+    16,
+    4,
+    167
    ],
    "cleave": [
-    16,
+    24,
+    6,
+    83
+   ],
+   "whirl_windup": [
+    0,
+    4,
+    167,
+    "enemies/sentinel-2.png"
+   ],
+   "whirl": [
     8,
-    85
+    2,
+    83,
+    "enemies/sentinel-2.png"
+   ],
+   "rush_windup": [
+    16,
+    4,
+    167,
+    "enemies/sentinel-2.png"
+   ],
+   "rush": [
+    24,
+    6,
+    83,
+    "enemies/sentinel-2.png"
+   ],
+   "bash_windup": [
+    0,
+    4,
+    167,
+    "enemies/sentinel-3.png"
    ],
    "bash": [
+    8,
+    6,
+    83,
+    "enemies/sentinel-3.png"
+   ],
+   "daze": [
+    16,
+    4,
+    167,
+    "enemies/sentinel-3.png"
+   ],
+   "death": [
     24,
     8,
-    90
-   ],
-   "cleansed": [
-    32,
-    1,
-    1000
+    83,
+    "enemies/sentinel-3.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/sentinel-dissolve.png"
    ]
-  }
+  },
+  "was": "The Empty Armour",
+  "reveal": 6
  },
  "bramblebeast": {
   "name": "Bramblebeast",

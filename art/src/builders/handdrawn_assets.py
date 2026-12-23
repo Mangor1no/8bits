@@ -2,7 +2,8 @@
 (lib/rig.posed_frames: each frame's Pose Layer when Skeletor posed it, else its visible layers composited).
 
 A project's animation tags are "<action> <view>", the views being down, up and side (facing right), and the two
-diagonals facing right where they are drawn (down-side, up-side; without them the diagonals use the side view). A
+diagonals facing right where they are drawn (down-side, up-side; without them the diagonals use the side view). The left
+ones are mirrored, or drawn too (side-left, down-side-left, up-side-left), for one who isn't alike on both sides. A
 creature whose layers change order from view to view has a project per view: <name>.pxo, <name>-<view>.pxo. A
 boss (gloomhound) is handed to boss_assets.py, which packs it with the others (boss_frames). For a
 project named after a shadow (a kind in sprites/enemies/shadows.json) this writes the game sheet
@@ -25,10 +26,11 @@ Z = 4
 GROUND = (96, 118, 84, 255)
 INK = (243, 237, 224, 255)
 ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl', 'lash_windup', 'lash', 'slam_windup', 'slam',
-         'weep_windup', 'weep', 'hurt', 'death']
+         'weep_windup', 'weep', 'cleave_windup', 'cleave', 'whirl_windup', 'whirl', 'rush_windup', 'rush', 'bash_windup', 'bash', 'daze',
+         'hurt', 'death']
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
-VIEWS = ['down', 'down-side', 'side', 'up-side', 'up']
-GROUND_ROW = {'thornmother': 107}                     # the row under the middle of one that stands on roots spread all round it
+VIEWS = ['down', 'down-side', 'side', 'up-side', 'up', 'up-side-left', 'side-left', 'down-side-left']
+GROUND_ROW = {'thornmother': 107, 'sentinel': 112}    # the row under the middle of one that stands on roots spread all round it, or wide
 VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down': ('down', False),
            'down-left': ('down-side', True), 'left': ('side', True), 'up-left': ('up-side', True), 'up': ('up', False),
            'up-right': ('up-side', False)}
@@ -37,6 +39,8 @@ VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down':
 def view_of(d8, by):
     """(the view that shows direction d8, whether it is mirrored), out of the views drawn."""
     v, flip = VIEW_OF[d8]
+    if flip and f'{v}-left' in by:
+        return f'{v}-left', False
     return (v if v in by else 'side'), flip
 
 
@@ -113,7 +117,7 @@ def preview(name, acts):
     rh = line - top
     wide = {}                                                      # each direction no wider than what is drawn in it
     for d8 in dirs:
-        v, flip = VIEW_OF[d8]
+        v, flip = view_of(d8, drawn)
         boxes = [f.getbbox() for by in acts.values() for f, _ in by.get(v, []) if f.getbbox()]
         a, b = min(q[0] for q in boxes), max(q[2] for q in boxes)
         wide[d8] = (w - b, w - a) if flip else (a, b)

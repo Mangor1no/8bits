@@ -116,7 +116,8 @@ be changed and redrawn (its authors stay credited): `boss_people.redraw` draws a
 then each 2 x 2 block takes its most common colour), no blur and no new colours. They come from four places:
 
 - **Drawn by hand, rigged in Pixelorama** ([handdrawn/](handdrawn), [src/handdrawn/](src/handdrawn); the
-  `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was.
+  `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
+  empty armour he leaves.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): the Bramblebeast (its curly pink tail; the gore toss), the Lost Caravan, the Bog Wyrm
   (blue salamander toes), the Avalanche Troll (its knitted nightcap; the throw), the Sandshade Scorpion, the Cinder
@@ -124,8 +125,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   Last Night (the six symbols), the Thornwall Sentinel, the Codex Guardian (Book-style, grey-violet and ink) and the
   Gloom Colossus. Things that stay put in the world (the anvil, the Beacon) do not turn with the boss.
 - **From LPC layers** ([src/builders/boss_people.py](src/builders/boss_people.py), credited in
-  [LPC-CREDITS.md](LPC-CREDITS.md)): the Shade Sentinel (steel round a body of shadow, the journal through its chest
-  plate; its cleansed heap of armour is modelled), the Mirror Knight, Shadowed Pip (his wooden toy guard), the Siren on
+  [LPC-CREDITS.md](LPC-CREDITS.md)): the Mirror Knight, Shadowed Pip (his wooden toy guard), the Siren on
   her rock with the white flag, the Ice Warden (the message tube), the Hollow Keeper in his three stages
   (villains-and-bosses.md §2; T-visor, frosted gauntlets, the black lantern, the black greatsword, light through the
   cracks): `black-knight` (Ch 12, a few hairline cracks), `keeper-21` (Ch 21, badly cracked and smoking; its `…X` rows

@@ -59,7 +59,7 @@ func _ready() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 46, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 47, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -588,6 +588,71 @@ func _ready() -> void:
 	await frames(30)
 	check(tm.freed.frame >= 0 and tm.freed.frame < 8 and not tm.sprite.visible, "alive, her leaves moving (%d)" % tm.freed.frame)
 	check(await wait_for("overworld.gd", 900), "and her grove lets him go")
+
+	# the Shade Sentinel: he cleaves who is near, rushes who is far and stamps, or crashes into a column; he walks Lio down in his
+	# whirlwind, and from half his HP on every cleave ends in it
+	Game.go("arena", "start", "sentinel")
+	await wait_for("arena.gd", 900)
+	var ss: Sentinel = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var face_off := func(his: Vector2, off: Vector2) -> void:
+		ss.state = "none"
+		ss._rest(100000)
+		ss.again = {"whirl": Game.now() + 1000000, "rush": Game.now() + 1000000}
+		ss.position = his
+		ss.aim = Actor.dir8(off)
+		ss.dir = ss.aim
+		hero.position = his + off
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+	face_off.call(Vector2(110, 170), Vector2(40, 6))
+	ss._next(hero)
+	await until(func(): return ss.state == "strike" and ss.struck)
+	check(ss.attack == "cleave" and hero.hp == 1000 - roundi(ss.damage * 1.3), "he cleaves who is near (%s, %d)" % [ss.attack, 1000 - hero.hp])
+	face_off.call(Vector2(60, 230), Vector2(96, 10))
+	ss.again["rush"] = 0
+	ss._brace(hero)
+	await until(func(): return ss.state == "windup")
+	check(ss.attack == "bash" and hero.hp == 1000 - roundi(ss.damage * 1.2) and ss.position.x > 150 and not ss.crashes, "he rushes who is far, runs him down and stops past him %s" % ss.position)
+	await until(func(): return ss.state == "roll")
+	check(ss.marker.radius == Sentinel.WAVES[1], "he stamps, and the second wave goes further")
+	face_off.call(Vector2(190, 256), Vector2(-3, -76))
+	ss._brace(hero)
+	hero.position.x -= 60
+	await until(func(): return ss.state == "daze" or ss.state == "windup")
+	check(ss.state == "daze" and ss.crashes and hero.hp == 1000 and absf(ss.position.y - 200) < 10, "into the column he crashes, and is dazed %s" % ss.position)
+	face_off.call(Vector2(80, 150), Vector2(52, 60))
+	ss._coil()
+	await until(func(): return ss.state == "whirl")
+	var round_ := {}
+	var with_him := true
+	while ss.state == "whirl":
+		await frames(1)
+		round_[ss.dir] = true
+		with_him = with_him and (ss.state != "whirl" or ss.marker.position.distance_to(ss.position) < 2.0)
+	check(round_.size() == 8 and with_him and ss.position.distance_to(Vector2(80, 150)) > 40 and hero.hp < 1000, "he whirls right round and walks him down, the ring with him %s" % ss.position)
+	check(ss.state == "daze", "then he stands there, dizzy")
+	face_off.call(Vector2(110, 170), Vector2(40, 6))
+	ss.take_hit(ss.max_hp / 2, hero.position, {"hitstop_ms": 0}, 0)
+	ss._next(hero)
+	var splits := ss.roused and ss.state == "coil"
+	face_off.call(Vector2(110, 170), Vector2(40, 6))
+	ss._begin("cleave", hero)
+	await until(func(): return ss.state in ["coil", "rest"])
+	check(splits and ss.state == "coil", "from half his HP on every cleave ends in the whirlwind")
+	face_off.call(Vector2(120, 262), Vector2(0, 41))
+	ss._coil()
+	await until(func(): return ss.state == "daze")
+	check(ss.position.y > 270 and ss.position.y <= 304 - Sentinel.ROOM[3] + 0.5, "he stays clear of the lower edge %s" % ss.position)
+	ss.take_hit(9999, hero.position, {"hitstop_ms": 0}, 0)
+	await until(func(): return ss.freed != null, 600)
+	check(ss.freed != null and ss.freed.entry["name"] == "The Empty Armour" and ss.freed.position == Vector2.ZERO, "the shadow burns out of him: the empty armour lies where he fell")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	check(await wait_for("overworld.gd", 900), "and the tower is free")
 
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
 	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106

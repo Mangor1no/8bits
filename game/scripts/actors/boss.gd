@@ -157,6 +157,22 @@ func _room() -> Rect2:
 	return get_parent().get_parent().camera.bounds.grow_individual(-box.x / 2.0 - 2.0, -36.0 - box.y, -box.x / 2.0 - 2.0, -2.0)
 
 
+func _pen() -> void:
+	## Walls for it alone, further in than the arena's, for one whose _room() is smaller (with PEN in its collision_mask).
+	var pen := StaticBody2D.new()
+	pen.collision_layer = PEN
+	pen.collision_mask = 0
+	var room := _room().grow(2)
+	for edge in [[Vector2.RIGHT, room.position.x - box.x / 2.0], [Vector2.DOWN, room.position.y - box.y],
+			[Vector2.LEFT, -room.end.x - box.x / 2.0], [Vector2.UP, -room.end.y]]:
+		var wall := CollisionShape2D.new()
+		wall.shape = WorldBoundaryShape2D.new()
+		wall.shape.normal = edge[0]
+		wall.shape.distance = edge[1]
+		pen.add_child(wall)
+	get_parent().add_child(pen)
+
+
 func _way(to: Vector2) -> Vector2:
 	## The way to him, or as near to him as it can come: straight, or, round a column, by the corner that makes it shortest. It
 	## never treads against one.

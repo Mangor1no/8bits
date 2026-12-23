@@ -103,7 +103,7 @@ function gbOpen(e, A, side) {                       // how far round him it gets
 function gbChargeLen(e, a, A) {                     // how far a charge runs from here: to the first wall or column
   const [ux, uy] = uv(a.ang); let len = 0;
   while (len < A.len && !gbShut(e, e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
-  a.len = len; a.x = e.x; a.y = e.y; a.pillar = !!A.daze && len < A.len && inArena(e.x + ux * (len + 4), e.y + uy * (len + 4), 6);
+  a.len = len; a.x = e.x; a.y = e.y; const stop = [e.x + ux * (len + 4), e.y + uy * (len + 4), 6]; a.pillar = !!A.daze && len < A.len && inArena(...stop) && blocked(...stop);
 }
 const gbMid = () => ({ x: CB.W / 2, y: (CB.TOP + CB.H) / 2 + 8 });
 function gbCurrent(e, A, p) {                         // the water runs one way across the whole arena, dragging Lio with it
@@ -229,7 +229,7 @@ function gbAct(e, a, step) {                         // what an attack does once
   if (a.kind === 'ring' && A.roam && g >= a.hit) {   // spinning, it walks him down: the ring goes with it
     if (g < a.hit + (gbv(A.ms, e.phase - 1) ?? 2400)) {
       const v = (A.roamSpeed ?? 38) / 1000 * step, [ux, uy] = uv(angTo(e, h));
-      if (dist(e, h) > 4) cbClampMove(e, e.x + ux * v, e.y + uy * v, (x, y) => blocked(x, y, 8));
+      if (dist(e, h) > 20) cbClampMove(e, e.x + ux * v, e.y + uy * v, (x, y) => gbShut(e, x, y));
       a.x = e.x; a.y = e.y; e.moving = true;
       if (g >= (a.tick ?? 0)) { a.tick = g + (A.tick ?? 420); cbBossStrikes(e, a, A.name, A.dmg); }
     }
@@ -509,7 +509,7 @@ function gbDraw(ctx, e) {
     anim = strike + '_windup'; hold = true; f = w[1] - 1 - Math.floor((n - 1 - i) * w[1] / n); first = !i; return true;
   };
   const beat = k => Math.floor(Math.max(0, t - (e.since ?? 0)) / B.anims[k][2]);       // a rest, or a gait, begins with its first drawing
-  let anim = 'idle', f = beat('idle'), push = 0, wob = 0, deg = e.aim, hold = false, first = false;
+  let anim = 'idle', f = beat('idle'), push = 0, wob = 0, deg = e.aim, hold = false, first = false, spins = false;
   if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
     const S = B.anims[gbStrikeAnim(B)], lands = a.kind === 'leap' ? a.hit : A.skid ? a.hit + A.ms : Infinity;
@@ -518,10 +518,13 @@ function gbDraw(ctx, e) {
       f = t < lands ? [0, 1, 1, 2][Math.floor((1 - (a.hit - t) / a.air) * 4)] : Math.min(S[1] - 1, Math.floor(S[1] / 2) + Math.floor((t - lands) / S[2]));
     }
     else if ((a.kind === 'charge' && (t >= a.hit && !a.stopped || a.running || a.loop && e.moving)) || (a.kind === 'mirror' && t < a.hit && e.moving) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) {
-      anim = DASH; f = B.bound ? beat(DASH) : Math.floor(t / 55); deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.kind === 'mirror' ? e.aim : a.running ? a.way : a.ang;
+      anim = DASH; f = B.bound ? beat(DASH) : Math.floor(t / 55);
+      if (a.kind === 'charge' && B.anims[name + '_windup']) { anim = name; hold = true; f = Math.floor((t - a.hit) / A.ms * (B.anims[name][1] - 1)); }       // (in its last drawing it brakes)
+      deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.kind === 'mirror' ? e.aim : a.running ? a.way : a.ang;
       const k = a.kind === 'leap' ? 1 - (a.hit - t) / a.air : a.kind === 'charge' && !a.loop ? (t - a.hit) / A.ms : -1;
       if (B.bound && k >= 0) { hold = true; f = B.bound[Math.min(B.bound.length - 1, Math.floor(k * B.bound.length))]; if (f.length) [anim, f] = f; }
     }
+    else if (a.dazed && B.anims.daze) { anim = 'daze'; f = Math.floor((t - a.hit - A.ms) / B.anims.daze[2]); deg = a.ang; }
     else if (a.dazed) { wob = Math.round(Math.sin(t / 70) * 2); f = 0; }
     else if (name) {                                 // wind up over the telegraph to its strike frame, then play out
       const n = B.anims[name][1], hf = Math.min(n - 1, A.hitFrame ?? Math.floor(n / 2)), ms = B.anims[name][2], own = B.anims[name + '_windup'], go = a.hit - hf * ms;
@@ -536,14 +539,19 @@ function gbDraw(ctx, e) {
     } else if (a.kind === 'leap' && t < a.hit && windup(gbStrikeAnim(B), t - a.g0, a.hit - a.air - a.g0)) { /* it crouches */ }
     else if (t < a.hit) { wob = Math.round(Math.sin(t / 30) * Math.min(1, (t - a.g0) / (a.hit - a.g0)) * 2); push = -3 * Math.min(1, (t - a.g0) / 300); }
     else push = Math.max(0, 6 - (t - a.hit) / 40);
-    if (a.A.roam && t >= a.hit && t < a.end - (A.after ?? 450)) { anim = gbStrikeAnim(B) || MOVE; hold = true; f = Math.max(0, Math.min(B.anims[anim][1] - 1, A.hitFrame ?? Math.floor(B.anims[anim][1] / 2))); deg = (t * 0.9) % 360; push = 0; wob = 0; }
+    if (A.roam && t >= a.hit) {                      // round to its left, a view with each drawing; then it stands there, dizzy
+      const over = t - a.end + (A.after ?? 450), i = Math.floor((t - a.hit) / B.anims[name][2]);
+      spins = over < 0; hold = false; push = 0;
+      if (spins) { anim = name; f = i; deg = (a.spun ??= DIR_DEG[B.dirs[e.view ?? 0]]) - 45 * i; }
+      else { anim = 'daze'; f = Math.floor(over / B.anims.daze[2]); }
+    }
     if (a.kind === 'charge' && t < a.hit && !a.running && !a.loop) {         // lowers itself, paws, leans back: then goes
       const from = a.flank ? a.hit - A.lockMs : a.g0, sa = gbStrikeAnim(B);         // (after its half circle: from where it stops)
       push = -4 * Math.max(0, Math.min(1, (t - from) / 300)); deg = a.ang;
       if (sa && !A.anim) {
         if (windup(sa, Math.max(0, t - from), Math.min(660, a.hit - from))) push = 0;                       // (it is drawn: its paws stay where they are)
         else { anim = sa; hold = true; f = Math.max(0, Math.min(1, Math.floor((t - from) / 260))); wob = t > a.hit - 300 ? Math.round(Math.sin(t / 25)) : 0; }
-      }
+      } else if (B.anims[A.anim + '_windup']) push = 0;
     }
   } else {
     if (e.moving) { anim = e.gallops ? DASH : MOVE; f = beat(anim); }
@@ -555,7 +563,7 @@ function gbDraw(ctx, e) {
   if (g < (e.offAt ?? 0) && anim === DASH) { anim = gbStrikeAnim(B) + '_windup'; f = 0; hold = true; }
   else if (brakes) { f = a || since < 83 ? 4 : 5; anim = gbStrikeAnim(B); hold = true; }
   const bob = B.move === 'float' ? Math.round(Math.sin(t / 420) * 2) - (B.hover ?? 6) : (anim === 'idle' && B.anims.idle[1] === 1 && !a ? Math.floor(t / 650) % 2 : 0);
-  const R = gbRows(B, e, anim), [row0, n] = R, d = gbView(B, e, deg, a && a.A.roam), col = hold ? Math.min(f, n - 1) : f % n;
+  const R = gbRows(B, e, anim), [row0, n] = R, d = gbView(B, e, deg, spins), col = hold ? Math.min(f, n - 1) : f % n;
   if (e.up !== anim + d + '.' + col) { e.up = anim + d + '.' + col; e.upAt = g; }
   const slide = brakes ? Math.max(0, 1 - since / 170) ** 2 : 0, led = brakes ? beastShadow(B, DIR_DEG[B.dirs[d]], anim, col).slice(2) : [0, 0];       // its body is where it is, its paws where they will be
   const back = brakes ? [Math.round(e.slid.x * slide) + led[0], Math.round(e.slid.y * slide) + led[1]] : [0, 0];
@@ -594,7 +602,7 @@ function gbDraw(ctx, e) {
     ctx.beginPath(); ctx.ellipse(e.x, e.y - 12, sw + 8, (sw + 8) * 0.7, 0, c0 - 1.2, c0 + 1.2); ctx.stroke(); ctx.restore();
   }
   if (a && a.dazed) for (let i = 0; i < 3; i++) {
-    const s = t / 260 + i * 2.1, x = e.x + Math.cos(s) * 9, y = e.y - B.ay + (B.top ?? 20) + Math.sin(s) * 3;
+    const s = t / 260 + i * 2.1, x = e.x + Math.cos(s) * 9, y = e.y - B.ay + (B.top ?? 20) + (anim === 'daze' ? 18 : 0) + Math.sin(s) * 3;
     ctx.fillStyle = '#ffd45a'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); ctx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
   }
   const mote = GB_MOTE[B.motes || 'smoke'], H = B.ay - (B.top ?? 20);

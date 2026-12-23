@@ -20,7 +20,7 @@ primitives (the rigs in `mob_drawn.py`, `boss_rig.py`, `mob_people.py` were reje
   and `.gif` (each action facing down, right, left and up, the hero beside it for scale). A project named
   after a shadow kind (a key of `sprites/enemies/shadows.json`) is also exported to the game: tags
   `"<action> <view>"` (views `down`, `up`, `side` facing right) become `sprites/enemies/<kind>.png` and its
-  entry. The diagonals use the side view, the left ones mirrored, and the anchor sits on the side view's idle
+  entry. The diagonals use the side view, the left ones mirrored (unless they are drawn: "One in armour"), and the anchor sits on the side view's idle
   feet. The baked deaths are kept, so re-bake them after (`scripts/art reprocess`, or `_deaths` for one kind).
 - Pixelorama's own CLI exports the same frames (checked pixel for pixel):
   `/Volumes/Pixelorama/Pixelorama.app/Contents/MacOS/Pixelorama --headless -- <abs path>.pxo --export
@@ -356,6 +356,30 @@ builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m
 - **Leaves are stamped leaf by leaf** (`leaves`), one over the other like tiles; smooth nested blobs read as balls.
 - `Boss.Freed` and `cbDrawFall` take the front of one who has one view only, leave it where she was rooted, and give it a broader shadow.
 
+## One in armour (sentinel, 2026-12-23)
+`src/handdrawn/sentinel/`. From `art/src`: `python3 -m handdrawn.sentinel --force` builds his eight projects at once (25 s), `--plan` the plan,
+`python3 -m handdrawn.sentinel.remains --force` what is left of him. The pen for what flows, **`lib/plate.py` for what is hard**: a plate is a solid
+laid out once (rings along an axis), turned in space and inked at the sprite's own size, so a rim, a crack or a sun sits right from all
+sides. Rings run from left to right in front, or the plate shows its inside.
+- **Eight true views for one who isn't alike on both sides** (`side-left`, `down-side-left`, `up-side-left`): mirrored, his sword would change hands
+  and the light would come from the right. The same poses drive all eight.
+- **Two materials on every plate**: iron, and a green rim. The rims draw the plates apart, so few inner lines are needed.
+- **Plates ride late**, by whole pixels, each after the one that carries it (`lift`, `rise`, `shrug`, `hang`): that is his weight. Measured without
+  the smoke, 2 to 7 % of his armour is drawn anew as he stands, 7 to 21 % as he walks (most from the side).
+- **The sword stays off the helm**: carried out over the shoulder (135 degrees round, 58 up). End-on it is a stub, behind him it is gone: stage each
+  strike per view (`seen`): from the front it sweeps low before his feet, from behind it goes round above him.
+- **A crescent is the blade's path**: its inner edge hugs the way of the tip and it widens to the whole blade at its head. Joined on at an angle it is
+  a scythe. It has a path of its own (`sweep`), so it counts for the reach and the cell, too.
+- **Smoke is one ribbon with billows**, by turns on its sides. Discs are grapes, and a puff that touches the tip is a ball on a stick. It stays
+  behind the helm in every view, and it leans in space, not in the picture, or it is a pair of antlers.
+- **What lies over what is decided by how near it is, not how high**, or two parts swap places for one drawing: his shoulder blinked over the shield.
+  List it per drawing for each pair that touches and look for a lone one.
+- **Layers**: a part that changes its place in the order needs a layer for each place. `project.stacked` finds the fewest that will do.
+- **A spin is two drawings**: the game shows the next view with each, to his left. Its ring on the ground is as wide as the blade is drawn.
+- **There is nobody in him** (`remains.py`): what is left is the last drawing of his fall in rust (red-brown shadows up to a pale grey light; all in
+  tan it is wood), Aldric's journal alight in its chest. Not at its feet: Lio stands there after the last blow, and hid it. It lies where he
+  fell (`clear_of`), so his feet keep 18 px off the lower edge (`ROOM`).
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -477,3 +501,6 @@ builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m
   weep_windup 4, weep 8, death 8), in the game, with her cleansing. Too big for the user (cell 188): redrawn at two thirds (cell 128).
   Then her bark in one pattern from head to foot, and Old Mother Oak drawn as the same woman (idle 8, talk 6): "very nice". Then her lash
   drawn anew in all five views.
+- 2026-12-23: the Shade Sentinel drawn anew: 68 drawings a view, 544 in all (idle 8, walk 12, cleave_windup 4, cleave 6, whirl_windup 4,
+  whirl 2, rush_windup 4, rush 6, bash_windup 4, bash 6, daze 4, death 8), in the game and on the page (cell 128, three pages), with the empty
+  armour he leaves (idle 8). Waiting for the user's verdict.

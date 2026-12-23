@@ -68,11 +68,9 @@ function cbHeroStruck(e, a, dmg) {                   // the weight of a boss's h
 // its telegraphs on the ground: red, filling in as the attack comes
 function cbBossTelegraph(ctx, e) {
   const a = e.act; if (!a || e.dead) return;
-  if (a.A && a.A.roam && cb.g >= a.hit && cb.g < a.end - (a.A.after ?? 450)) {   // the whirl: a red ring that goes where it goes, blades spinning in it
+  if (a.A && a.A.roam && cb.g >= a.hit && cb.g < a.end - (a.A.after ?? 450)) {   // the whirl: a red ring that goes where it goes
     ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.18)';
     ctx.beginPath(); ctx.ellipse(e.x, e.y, a.r, a.r * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = 'rgba(230,226,255,0.8)'; ctx.lineWidth = 2;
-    for (let i = 0; i < 3; i++) { const s0 = cb.g / 60 + i * 2.1; ctx.beginPath(); ctx.ellipse(e.x, e.y - 10, a.r * 0.8, a.r * 0.45, 0, s0, s0 + 0.9); ctx.stroke(); }
     ctx.restore(); return;
   }
   if (cb.g >= a.hit) return;
@@ -160,7 +158,7 @@ function cbDrawFall(ctx, e) {
     const P = PAGE_DATA.cast.people.find(p => p.name === B.was), [w, h] = P.frame, I = P.anims.wag || P.anims.idle, S = P.anims.shake || I, t = free - CB_LIT;
     if (!e.freed) {                                  // turned to Lio, never its back; and never hidden by him, right in front of it
       const dx = cb.hero.x - e.x, dy = cb.hero.y - e.y, side = dx > 0 ? -22 : 22;
-      e.at = B.move !== 'rooted' && dy > 0 && dy < 34 && Math.abs(dx) < 20 && [[0, -Math.min(34 - dy, 18)], [dx + side, 0], [dx - side, 0]]
+      e.at = B.move !== 'rooted' && !B.cleansed.lies && dy > 0 && dy < 34 && Math.abs(dx) < 20 && [[0, -Math.min(34 - dy, 18)], [dx + side, 0], [dx - side, 0]]
         .map(q => q.map(Math.round)).find(q => !blocked(e.x + q[0], e.y + q[1], 8)) || [0, 0];       // further back, or beside him
       e.freed = dy - e.at[1] >= Math.abs(dx - e.at[0]) ? 'down' : dx < e.at[0] ? 'left' : 'right';
     }

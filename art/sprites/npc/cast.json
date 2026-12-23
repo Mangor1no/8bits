@@ -1948,6 +1948,30 @@
      130
     ]
    }
+  },
+  {
+   "name": "The Empty Armour",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/the-empty-armour.png",
+   "frame": [
+    128,
+    72
+   ],
+   "anchor": [
+    64,
+    52
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     167
+    ]
+   },
+   "below": 11
   }
  ]
 }
