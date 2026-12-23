@@ -20,6 +20,6 @@ function setupGallery() {
     const items = all.filter(p => p.split('/')[0] === k);
     if (!items.length) return '';
     return `<h3>${title} · ${items.length}</h3><div class="gal">` + items.map(p =>
-      `<figure><a href="art/previews/${p}" target="_blank"><img loading="lazy" src="art/previews/${p}" alt="${caption(p)}"></a><figcaption>${caption(p)}</figcaption></figure>`).join('') + '</div>';
+      `<figure><a href="art/previews/${p}${RELEASE}" target="_blank"><img loading="lazy" src="art/previews/${p}${RELEASE}" alt="${caption(p)}"></a><figcaption>${caption(p)}</figcaption></figure>`).join('') + '</div>';
   }).join('');
 }

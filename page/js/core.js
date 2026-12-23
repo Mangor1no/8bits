@@ -36,7 +36,7 @@ const HERO_CROP = [40, 4, 208, 216];  // the hero tab shows only this part of a 
 const $ = id => document.getElementById(id);
 const imgs = {};
 function img(path) {
-  if (!imgs[path]) { const im = new Image(); im.src = A + path; im.onerror = () => { im.bad = true; }; imgs[path] = im; }
+  if (!imgs[path]) { const im = new Image(); im.src = A + path + RELEASE; im.onerror = () => { im.bad = true; }; imgs[path] = im; }
   return imgs[path];
 }
 const ready = im => im && im.complete && !im.bad && im.naturalWidth > 0;

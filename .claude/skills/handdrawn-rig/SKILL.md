@@ -318,7 +318,8 @@ builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m
   sides, so at her waist the light edge turned dark along a hard line. Now strands of bark (`BARK`) run from her breast through her waist
   into the tips of her roots, drawn as the same line on both parts and lit from one side. Look at the body alone, without what hangs
   over it: every stripe must go on across every joint. The same goes for a limb that changes colour (her sleeves run out in points,
-  `SLEEVE`) and for a glow (it warms the tones that are there, `GLOW`; a flat disc hides them).
+  `SLEEVE`) and for a glow (it warms the tones that are there, `GLOW`; a flat disc hides them). **Light has a direction, not a side of
+  a path** (`lit`): pushed to one side of the arm's own line, it fell from the right on her upper arms and from below on one forearm.
 - **Her trunk is one ribbon bent along its middle.** Hip, waist and chest as separate pieces came apart when she is bent double.
 - **What she holds is where her hands are**: `rh`/`lh = None` puts a hand on the light, so they never part. Let go of, the light lies on
   her breast, or it shone through a bowed face.

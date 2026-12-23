@@ -217,8 +217,21 @@ def veil(cv, v, pose, near_us, bare=()):
 
 
 # ---- arms: branches that pale towards the hands, and hands of four long thorny fingers. The bark of her sleeves runs out over her
-# forearms in points: (its tone, how far off the middle, how far down the forearm, how wide)
-SLEEVE = [('c', 0, .42, 3.4), ('b', -1.7, .8, 2.4), ('d', 1.5, .6, 2.4)]
+# forearms in points: (its tone, how far towards the light, how far down the forearm, how wide)
+SLEEVE = [('c', 0, .42, 3.4), ('b', -1.7, 1.1, 2.4), ('d', 1.5, .9, 2.4)]
+LIGHT = (-.8, .6)                                   # it falls from the upper left, on every part of her
+
+
+def lit(pts, by):
+    """A line pushed to its side towards the light, whichever way it runs (by less than 0: into its shade)."""
+    out = []
+    for i, (x, z) in enumerate(pts):
+        a, b = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
+        d = math.dist(a, b) or 1
+        nx, nz = (a[1] - b[1]) / d, (b[0] - a[0]) / d
+        far = by * clamp(1.5 * (nx * LIGHT[0] + nz * LIGHT[1]), -1, 1)
+        out.append((x + nx * far, z + nz * far))
+    return out
 
 
 def arm(cv, v, pose, side, far=False, claws=1.0):
@@ -228,10 +241,11 @@ def arm(cv, v, pose, side, far=False, claws=1.0):
     pts = [s, mix(s, e, .5), e, mix(e, w, .5), w]
     p.fill(ribbon(pts, [7, 6.2, 5.6, 4.8, 4.4]), 'c')
     p.tone(ribbon(pts[2:], [5.6, 4.8, 4.4]), 'g')
-    p.tone(ribbon(pts, [3, 2.6, 2.4, 2, 2], 1, 1), 'd')
-    p.tone(ribbon(pts[2:], [2.6, 2.2, 2.2], 1, .9), 'h')
+    p.tone(ribbon(lit(pts[:3], -2.2), [2.6, 2.4, 2.2]), 'b')
+    p.tone(ribbon(lit(pts, 1.4), [3, 2.6, 2.4, 2, 2]), 'd')
+    p.tone(ribbon(lit(pts[2:], .9), [2.6, 2.2, 2.2]), 'h')
     for ch, off, far_, wide in SLEEVE:
-        p.tone(ribbon([mix(e, w, far_ * i / 4 - .1) for i in range(5)], [wide * (1 - .2 * i) for i in range(5)], 1, off), ch)
+        p.tone(ribbon(lit([mix(e, w, far_ * i / 4 - .1) for i in range(5)], off), [wide * (1 - .2 * i) for i in range(5)]), ch)
     hand(p, v, pose, side, e, w, claws)
     p.tidy()
     return p.remap(FAR) if far else p

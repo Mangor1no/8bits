@@ -27,6 +27,8 @@ index.html   the preview page (its code in page/): every character, map, Light A
   running the game's shaders, its people and shadows standing in it), **Hero** (any face, hair, rank, weapon and
   action), **Light Arts**, **Combat** (the arena sim), **Foes** (the bestiary, fought live) and **Gallery** (every
   preview picture). Its code is plain scripts in `page/js/` sharing one scope, loaded in order by `index.html`
-  (`core.js` first, `main.js` last), and its styles `page/style.css`. It is all static files: open it from disk in a browser, or publish the branch with
+  (`core.js` first, `main.js` last), and its styles `page/style.css`. Browsers may keep GitHub's files for 10 minutes, so
+  every address carries the time of the last release (`RELEASE`), and the game's loader asks each time (`html/head_include`
+  in `game/export_presets.cfg`): a new release shows at once. It is all static files: open it from disk in a browser, or publish the branch with
   GitHub Pages (root folder; `.nojekyll` is there so the files are served as they are). Its data
   is `art/previews/page-data.js`, written by the art build.

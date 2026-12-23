@@ -125,4 +125,5 @@ async function main() {
   showTab(TABS.includes(fromHash) ? fromHash : TABS.includes(saved.tab) ? saved.tab : 'chars');
   requestAnimationFrame(tick);
 }
-main().catch(e => { document.querySelector('main').insertAdjacentHTML('afterbegin', `<p style="color:#f88">Could not start: ${e}</p>`); });
+main().catch(e => { document.querySelector('main').insertAdjacentHTML('afterbegin', `<p style="color:#f88">Could not start: ${e}</p>`); })
+  .then(() => { document.querySelector('main').style.visibility = ''; });

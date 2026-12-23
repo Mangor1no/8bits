@@ -20,7 +20,7 @@
     <button data-tab="gallery">Gallery</button>
   </nav>
 </div></header>
-<main>
+<main style="visibility:hidden"><!-- shown by main.js once everything is in its place, so nothing jumps -->
   <div class="bar" id="common">
     <label>Zoom <input type="range" id="zoom" min="1" max="5" value="2"> <span id="zoomv">2x</span></label>
     <label>Speed <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option></select></label>
@@ -140,22 +140,22 @@
   </section>
 </main>
 
-<script src="art/previews/page-data.js"></script>
-<script src="page/js/core.js"></script>
-<script src="page/js/hero.js"></script>
-<script src="page/js/combat-engine.js"></script>
-<script src="page/js/combat-arts.js"></script>
-<script src="page/js/combat-loop.js"></script>
-<script src="page/js/combat-shadows.js"></script>
-<script src="page/js/combat-bosses.js"></script>
-<script src="page/js/boss-data.js"></script>
-<script src="page/js/combat-draw.js"></script>
-<script src="page/js/ui.js"></script>
-<script src="page/js/arts-tab.js"></script>
-<script src="page/js/foes-tab.js"></script>
-<script src="page/js/characters.js"></script>
-<script src="page/js/maps.js"></script>
-<script src="page/js/gallery.js"></script>
-<script src="page/js/main.js"></script>
+<script>
+// Browsers may keep GitHub's files for 10 minutes. The time of the last release goes into every address, so a new release shows at once.
+let RELEASE = '';
+fetch('art/previews/page-data.js?' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+  .then(r => { RELEASE = '?v=' + Date.parse(r.headers.get('last-modified')); })
+  .catch(() => {})                              // (opened straight from the disk: always the newest)
+  .then(() => {
+    const page = ['core', 'hero', 'combat-engine', 'combat-arts', 'combat-loop', 'combat-shadows', 'combat-bosses', 'boss-data',
+      'combat-draw', 'ui', 'arts-tab', 'foes-tab', 'characters', 'maps', 'gallery', 'main'].map(n => `page/js/${n}.js`);
+    for (const src of ['art/previews/page-data.js', ...page]) {
+      const s = document.createElement('script');
+      s.src = src + RELEASE;
+      s.async = false;                          // in this order
+      document.body.append(s);
+    }
+  });
+</script>
 </body>
 </html>
