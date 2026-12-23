@@ -31,7 +31,7 @@ const BOSS_FIGHT = {
     look: 'The Thornmother: a towering tangle of black thorns with a sorrowful face, a grieving mother who rocks the last of her light in her hands, amber sparks glowing among the thorns. She never moves: she grows the arena against you, hedge by hedge. Beaten, the thorns burn off and Old Mother Oak stands there, the last tree the elves planted.',
     phase2: { say: 'WEEPS · the thorns grow wild (three bramble hedges at once; crows)', open: 'weep' },
     abilities: [
-      { id: 'lash', name: 'Thorn Lash', shape: 'cone', combo: 2, comboGap: 420, offset: 20, double: 600, reach: 52, half: 60, tele: [800, 620], dmg: 50, near: 58, anim: 'lash', wt: 3,
+      { id: 'lash', name: 'Thorn Lash', shape: 'cone', combo: 2, comboGap: 420, offset: 20, double: 600, reach: 58, half: 60, tele: [800, 620], dmg: 50, near: 58, anim: 'lash', wt: 3,
         tell: 'she draws her thorns back; a wide red cone from one side, then the other, then a band beyond the second', hits: 'two lashes: 50 each, and the second cracks out further', beat: 'Step through the first; stay close to her trunk for the crack' },
       { id: 'bramble', name: 'Bramble Hedges', shape: 'lines', n: [1, 3], spread: 30, linger: 4500, ldmg: 10, len: T(11), w: 7, tele: [1000, 820], dmg: 45, look: 'thorns', anim: 'slam', every: [3000, 2400], cast: 700, wt: 3,
         tell: 'she slams the ground; red lines run from her roots at you', hits: 'thorns burst along them: 45, and stay as hedges for 4.5 s (10 to walk through)', beat: 'step off the lines, and keep a way out: the hedges wall you in' },

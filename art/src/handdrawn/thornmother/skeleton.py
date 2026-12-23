@@ -2,6 +2,7 @@
 up she bends, turns to Lio and reaches out. A pose is set once, in her own frame (f forward, r to her right, z up), and every
 view is that same pose turned and projected, so all eight directions are one creature.
 """
+import copy
 import math
 
 from handdrawn.hound.skeleton import DEPTH, clamp, near  # noqa: F401 (the views take them from here)
@@ -13,7 +14,7 @@ HEART = 17.0, 0.0, 59.4                             # the last light in her, hel
 ASLEEP = 11.0, 0.0, 57.0
 
 PARAMS = dict(lean=(0.0, 0.0), lift=0.0, twist=0.0, nod=0.0, tip=0.0, bristle=0.0, wilt=0.0, splay=(0.2, 0.2), reach=(0.35, 0.35),
-              glow=0.5, heart=1.0, flow=0.0, gape=0.0)
+              glow=0.5, heart=1.0, sink=0.0, flow=0.0, late=2.6, gape=0.0)
 
 
 def mix(a, b, k):
@@ -26,13 +27,16 @@ class Pose:
     rh, lh: her wrists, in her own frame, or None: that hand holds the light; splay: how far the fingers of each spread, 0 to 1;
     reach: how far each hand points down (-1) or up (1) from the way of its arm.
     bristle: her thorns stand up and out, 0 to 1; wilt: they hang, 0 to 1, on the ground beyond that. flow: where they are in
-    their sway, 0 to 1. glow, heart: how brightly the sparks burn, and the light at her breast. gape: her mouth.
-    eye: 'rest' (half shut), 'wide' or 'shut'. whip: the lash that her right hand throws, from the hand to its tip; sweeps: the
-    smears of what goes too fast to be seen: [(the path, its width, its tones)]; drops: her tears: [(where, how big)]; every place
-    in her own frame. before: the poses that led here: her thorns follow them, late."""
+    their sway, 0 to 1; late: how many drawings behind her their tips follow. glow, heart: how brightly the sparks burn, and the light at her breast; sink: how much lower she
+    holds it. gape: her mouth.
+    eye: 'rest' (half shut), 'wide' or 'shut'. whip: the lash that her right hand throws, from the hand to its tip; crack: its tip
+    cracks: (its first drawing or its second, where); sweeps: the smears of what goes too fast to be seen: [(the path, its width, its tones: none, and it is
+    the whip's tip)]; drops: her tears: [(where, how big)]; every place in her own frame. seen: what a view shows otherwise, by its
+    name. before: the poses that led here: her thorns follow them, late."""
 
-    def __init__(self, eye='rest', whip=None, sweeps=(), drops=(), rh=None, lh=None, before=(), **kw):
-        self.eye, self.whip, self.sweeps, self.drops, self.rh, self.lh, self.before = eye, whip, sweeps, drops, rh, lh, before
+    def __init__(self, eye='rest', whip=None, crack=None, sweeps=(), drops=(), rh=None, lh=None, seen=None, before=(), **kw):
+        self.eye, self.whip, self.crack, self.sweeps, self.drops = eye, whip, crack, sweeps, drops
+        self.rh, self.lh, self.seen, self.before = rh, lh, seen or {}, before
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:
@@ -62,7 +66,8 @@ class Pose:
 
     def light(self):
         """Where the light is."""
-        return self.body(*(HEART if self.rh is None or self.lh is None else ASLEEP))
+        f, r, z = self.body(*(HEART if self.rh is None or self.lh is None else ASLEEP))
+        return f, r, z - self.sink
 
     def hand(self, side):
         f, r, z = self.light()
@@ -85,6 +90,14 @@ class Pose:
         hint = [p - dot * q for p, q in zip(hint, way)]
         n = math.sqrt(sum(p * p for p in hint)) or 1
         return a, tuple(p + along * q + out * h / n for p, q, h in zip(a, way, hint)), tuple(c)
+
+
+def staged(name, pose):
+    """The pose as this view shows it."""
+    if name in pose.seen:
+        pose = copy.copy(pose)
+        vars(pose).update(pose.seen[name])
+    return pose
 
 
 def between(a, b, k):

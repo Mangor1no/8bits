@@ -325,9 +325,22 @@ builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m
   her breast, or it shone through a bowed face.
 - **A face 14 px wide is placed pixel by pixel in every view**, its expressions too; no general shape survives that size.
 - **An arm seen from behind shows whole or not at all**: with under 36 px of it in one piece it read as a stray stick.
-- **A strike lands where it is drawn.** The game's ground is seen at a slant: the whip that reaches 51 px to the side reaches 25 up or down
-  the picture (`GROUND`, `flung`), and `WHIP` in `thornmother.gd` is that same ellipse. Whoever stands beyond it gets a strike of
+- **A strike lands where it is drawn.** The game's ground is seen at a slant: the whip that reaches 58 px to the side reaches 21 to 23
+  up or down the picture (`GROUND`), and `WHIP` in `thornmother.gd` is that same ellipse. Whoever stands beyond it gets a strike of
   which the effect is drawn at *him* (the thorns).
+- **A whip is not one of her thorns** ("I think the lash animations need fixes"). As thick and as violet as her hair, begun beside her hand and
+  of another length in each drawing, it was a limp trunk at her feet, a stub from the front and a hoop over her face. It is thin and a step
+  paler now (`whip`), it comes out of a fist, and its burning tip is what the eye follows. The hand leads and the tip comes last: it trails
+  low behind her as the hand goes up, swings over her head, runs ahead of the hand in a loop, and only at the hit is the whip
+  stretched out, with a star where it cracks. Then the tip springs back up. Lay its drawings in a row and follow the tip alone.
+- **Such a path needs points of its own in each view** (`seen` in `poses.py`). One path in space, projected, was a stub end-on and a hoop from the
+  diagonals; warping it by a rule for each view gave clubs and scythes.
+- **One smear, one clean crescent** (`swoosh`): its outer edge is the way the tip went, and it ends on the tip. With a thin inner line it was a
+  bow with its string, and several strokes side by side left dots.
+- **Nothing at her mouth**: a fist before it is a horn that she blows, the light on it as she bows a glowing tongue (`sink` holds it lower), the
+  upturned hand under it a beard (`PALM`, from the front only).
+- **Hair that follows late does so on the way back, too**: as she straightened up it hung in the air before her, a sheet and a row of stubs.
+  There it follows more closely (`late`), and she twists less.
 - **How big**: at 120 px, nearly four times Lio, she was too big ("it's quite big, reduce the size of it to 2/3"). 80 px, two and a half
   times him, suits one who stands upright. She needs her row on the ground given (`GROUND_ROW`), and a sword meets her anywhere on her
   foot (`nearest`).
@@ -386,6 +399,9 @@ builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m
   `boss-data.js`), and sitting or lying it is shorter and broader (`LOW`, `BROAD`; `low`).
 - **A body turns through the views between**, one every 83 ms the short way (`Boss._turn`): `aim` is where it means to face and
   where its strikes go, at once; `dir` is what is drawn. It comes round to the hero before its rest ends.
+- **The second strike of a combo cut the first one off**: on the page it began its wind-up on the very tick of the first hit, so that crack was never
+  drawn, and every drawing on the sheet was fine. The last one lands first now, where it was aimed (`a.was`, `thru` in `gbDraw`). Film the
+  whole ability and count its hits: each needs its own drawing on the tick when the damage falls.
 - Watch it in the game, not only on a sheet: that is where it slid, stopped on top of the hero, hid him, and flipped round
   in one frame.
 - **Moves of its own** go in a script on top of `Boss` (`hound.gd`, `_next` and `_own`) and need few new drawings: a table gives
@@ -459,4 +475,5 @@ builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m
   the chest. "The gloomhound is pretty good": approved.
 - 2026-12-23: the Thornmother drawn anew: 48 drawings a view, 240 in all (idle 8, lash_windup 4, lash 6, slam_windup 4, slam 6,
   weep_windup 4, weep 8, death 8), in the game, with her cleansing. Too big for the user (cell 188): redrawn at two thirds (cell 128).
-  Then her bark in one pattern from head to foot, and Old Mother Oak drawn as the same woman (idle 8, talk 6).
+  Then her bark in one pattern from head to foot, and Old Mother Oak drawn as the same woman (idle 8, talk 6): "very nice". Then her lash
+  drawn anew in all five views.

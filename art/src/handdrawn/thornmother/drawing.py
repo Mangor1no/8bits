@@ -150,7 +150,7 @@ def cane_line(v, pose, cane, veil=False):
     pts, w, depth = [], [], 0
     for i in range(STEPS + 1):
         t = i / STEPS
-        by = pose.past(2.6 * t)                     # it follows the way her body went, its tip last
+        by = pose.past(pose.late * t)                    # it follows the way her body went, its tip last
         f0, r0, z0 = by.body(0, 0, level)
         turn = math.radians(az + by.twist * .8 + drift * t * t)
         f, r = f0 + rho * math.cos(turn), r0 + rho * math.sin(turn)
@@ -251,7 +251,12 @@ def arm(cv, v, pose, side, far=False, claws=1.0):
     return p.remap(FAR) if far else p
 
 
+FIST = ['.iih.', 'iihhg', 'hghgg', '.hgf.']
+
+
 def hand(p, v, pose, side, e, w, claws):
+    if side > 0 and pose.whip:                          # it is shut round the whip
+        return stamp(p, FIST, *w)
     k = 0 if side > 0 else 1
     way = math.degrees(math.atan2(w[1] - e[1], w[0] - e[0]))
     way += 60 * pose.reach[k] * (1 if w[0] >= e[0] else -1)                 # up, whichever way it points
@@ -329,31 +334,95 @@ def flung(v, path):
     return [v.at(*q, DEPTH + (GROUND - DEPTH) * i / (len(path) - 1)) for i, q in enumerate(path)]
 
 
-def whip(cv, v, pose):
-    """The cane that grows out of her palm when she strikes."""
+LASH = 24                                           # its line in so many steps
+
+
+def whip(cv, v, pose, split=False):
+    """The whip that grew out of her palm: thin, and paler than her hair, or it is lost in it; its tip burns, so that the eye can
+    follow it. split: what of it lies beyond her, and what on our side."""
     at = [pose.hand(1), *pose.whip]
-    pts = through(flung(v, at), STEPS)
-    w = [6 * (1 - i / STEPS) ** .62 + 1.6 for i in range(STEPS + 1)]
-    p = cane(cv, 'whip', (pts, w), spikes=(.16, .3, .44, .58, .72, .86), size=4.2).remap({'2': '3', '3': '4', '4': '5'})
-    p.depth = sum(v.near(f, r) for f, r, _ in at) / len(at)
-    return p
+    flat_ = flung(v, at)
+    pts = through(flat_, LASH)
+    w = [5.4 - 2.8 * i / LASH for i in range(LASH + 1)]
+    cut = 0
+    if split:                                           # up to its first point that is nearer than she is
+        first = next((i for i, (f, r, _) in enumerate(at) if v.near(f, r) >= 0), len(at) - 1)
+        run = [math.dist(a, b) for a, b in zip(flat_, flat_[1:])]
+        cut = round(LASH * sum(run[:first]) / sum(run))
+    return [whipped(cv, pts[a:b + 1], w[a:b + 1], a, b == LASH) if b - a > 1 else None for a, b in ((0, cut), (cut, LASH))]
+
+
+def whipped(cv, pts, w, a, tip):
+    p = Part(cv, 'whip')
+    for i in range(3, LASH - 2, 3):
+        if a <= i < a + len(pts) - 1:
+            q = pts[i - a], pts[i - a + 1]
+            thorn(p, *q, 1 if i % 2 else -1, w[i - a] / 2 + 3)
+    p.fill(ribbon(pts, w), '4')
+    p.mask.paste(255, (0, 0), whole(Part(cv, '').fill(ribbon(pts, [max(2.6, q) for q in w]), '4')).mask)
+    p.ink.paste(p.ink.point([ord('4') if not c else c for c in range(256)]), (0, 0))
+    p.tone(ribbon(lit(pts, -1.3), [q * .5 for q in w]), '3')
+    p.tone(ribbon(lit(pts, .9), [q * .46 for q in w]), '5')
+    p.tone(ribbon(lit(shorter(pts, .7), 1.1), [q * .26 for q in w]), '6')
+    whole(p.tidy())
+    return stamp(p, SPARK[4], *pts[-1]) if tip else p
+
+
+def fist(cv, v, pose):
+    """Her hand once more, over the whip that hangs down before her arm."""
+    return stamp(Part(cv, 'fist'), FIST, *v.at(*pose.hand(1)))
+
+
+def inward(pts):
+    """The side of a bow on which its middle lies: 1 left of its way, -1 right."""
+    (a, b), (c, d_), (e, f) = pts[0], pts[len(pts) // 2], pts[-1]
+    return 1 if (c - a) * (f - b) - (d_ - b) * (e - a) > 0 else -1
+
+
+def swoosh(p, pts, wide):
+    """What the tip of the whip leaves in the air: a bow that swells and closes on the tip, bright along the way it went."""
+    n, side = len(pts) - 1, inward(pts)
+    for ch, k, a in (('3', 1, 4), ('4', .66, 5), ('5', .36, 7), ('6', .18, 9)):
+        run, line, w = pts[a:], [], []
+        for i, (x, z) in enumerate(run):
+            u, t = run[max(0, i - 1)], run[min(len(run) - 1, i + 1)]
+            w.append(k * wide * math.sin(math.pi * ((a + i) / n * .93) ** 1.8) * min(1, i / 4 + .2))
+            far = side * w[-1] / 2 / (math.dist(u, t) or 1)             # its outer edge is the tip's way
+            line.append((x - (t[1] - u[1]) * far, z + (t[0] - u[0]) * far))
+        one = whole(Part(p.cv, '').fill(ribbon(line, [max(.8, q) for q in w]), ch))
+        p.mask.paste(255, (0, 0), one.mask)
+        p.ink.paste(ord(ch), (0, 0), one.mask)
 
 
 def smears(cv, v, pose, near_us):
     """What goes too fast to be seen, on our side of her or on the other: its path, wide where it is now and thin where it came
     from."""
     p = Part(cv, 'smear', edge=None, crease=False)
-    for path, wide, tones in pose.sweeps:
+    for path, wide, *tones in pose.sweeps:
         if (sum(v.near(f, r) for f, r, _ in path) > 0) != near_us:
             continue
-        pts = through(flung(v, path) if tones[0] in '345' else [v.at(*q) for q in path], 12)
-        for i, ch in enumerate(tones):
+        if not tones:
+            swoosh(p, through([v.at(*q, GROUND) for q in path], 20), wide)
+            continue
+        pts = through([v.at(*q) for q in path], 12)
+        for i, ch in enumerate(tones[0]):
             q = shorter(pts[::-1], 1 - .24 * i)
             one = Part(cv, 'smear')
             one.fill(ribbon(q, [max(.8, wide * (1 - .32 * i) * (1 - k / 12) ** .8) for k in range(len(q))]), ch)
             p.mask.paste(255, (0, 0), whole(one).mask)
             p.ink.paste(ord(ch), (0, 0), one.mask)
     return p
+
+
+CRACKS = {1: ['.....t.....', '.....u.....', '..s..u..s..', '...t.w.t...', '....twt....', 'tuuwwwwwuut', '....twt....', '...t.w.t...', '..s..u..s..',
+              '.....u.....', '.....t.....'],
+          2: ['.....t......', '.........ss.', '.s..........', '..s......tt.', '......u..t..', '.......t....', 'tt..........', '.........s.s']}
+
+
+def crack(cv, v, pose):
+    """The whip's tip as it cracks, and the splinters that fly from there."""
+    which, at = pose.crack
+    return stamp(Part(cv, 'crack', edge=None, crease=False), CRACKS[which], *v.at(*at, GROUND))
 
 
 # where the sparks sit in the tangle: (the cane, or the strand from 100 on, how far along it), and its place in the glow's beat

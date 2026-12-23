@@ -9,17 +9,17 @@ from lib.pen import colour, faults
 from lib.rig import Bone, Rig, bone_angle
 
 from . import DRAW, VIEWS
-from .drawing import H, W, canvas, ink, layers
+from .drawing import GROUND, H, W, canvas, ink, layers
 from .palette import PAL
 from .poses import ACTIONS, FPS, poses
-from .skeleton import HEAD, NECK, SHOULDER, Pose
+from .skeleton import DEPTH, HEAD, NECK, SHOULDER, Pose, staged
 
 # the layers of each view, back to front (views.draw): a part that is before her in some poses and behind her in others has one
 # for each; the rest of the canes and strands that lie together share theirs
-FRONT = ['smear behind', 'whip behind', 'thorns', 'sparks', 'veil behind', 'far arm', 'gown', 'trunk', 'light', 'near arm', 'light held',
-         'veil', 'glints', 'hood', 'face', 'smear', 'left arm', 'right arm', 'light over', 'whip', 'tears']
+FRONT = ['smear behind', 'thorns', 'sparks', 'veil behind', 'far arm', 'gown', 'trunk', 'light', 'near arm', 'light held', 'veil', 'glints',
+         'hood', 'face', 'smear', 'left arm', 'whip', 'right arm', 'light over', 'crack', 'tears']
 BACK = ['smear behind', 'whip behind', 'thorns', 'sparks', 'veil behind', 'left arm behind', 'right arm behind', 'gown', 'trunk',
-        'hood', 'veil', 'glints', 'thorns over', 'sparks over', 'smear', 'left arm', 'right arm', 'whip', 'tears']
+        'hood', 'veil', 'glints', 'thorns over', 'sparks over', 'smear', 'left arm', 'right arm', 'whip', 'fist', 'crack', 'tears']
 NAMES = {'cane': 'thorns', 'strand': 'veil'}
 ASIDE = 5, 6                                        # the canvas's top left: where the handles of undrawn parts line up
 
@@ -34,7 +34,7 @@ def part_of(layer):
 class Figure:
     """Her as she is drawn in one view: what a project is made from. order: its layers, back to front; loose: the parts that may
     lie apart from the rest."""
-    size, pal, actions, loose = (W, H), PAL, {a: (n, beats) for a, (_, n, beats, _, _) in ACTIONS.items()}, ('tears',)
+    size, pal, actions, loose = (W, H), PAL, {a: (n, beats) for a, (_, n, beats, _, _) in ACTIONS.items()}, ('tears', 'crack')
 
     def __init__(self, view):
         self.name, self.view, self.order = view, VIEWS[view], FRONT if view in ('down', 'down-side', 'side') else BACK
@@ -51,14 +51,19 @@ class Figure:
     def canvas(self):
         return canvas()
 
+    def grounded(self, q):
+        """A place on the game's ground, as if it lay on hers."""
+        return q[0], q[1], q[2] + (GROUND - DEPTH) * (q[0] * self.view.s - q[1] * self.view.c)
+
     def ends(self, part, pose):
         """Where a part's bone begins and where it points, in her own frame."""
+        pose = staged(self.name, pose)
         if part.endswith(' arm'):
             side = 1 if part == 'right arm' else -1
             return pose.body(0, side * SHOULDER[0], SHOULDER[1]), pose.hand(side)
-        if part in ('whip', 'smear', 'tears'):
-            a = pose.hand(1) if part != 'tears' else pose.body(0, 0, NECK)
-            return a, pose.whip[-1] if part == 'whip' and pose.whip else (a[0], a[1], a[2] + 8)
+        if part in ('whip', 'fist', 'smear', 'crack', 'tears'):
+            a = pose.body(0, 0, NECK) if part == 'tears' else self.grounded(pose.crack[1]) if part == 'crack' and pose.crack else pose.hand(1)
+            return a, self.grounded(pose.whip[-1]) if part == 'whip' and pose.whip else (a[0], a[1], a[2] + 8)
         if part == 'light':
             a = pose.light()
             return a, (a[0], a[1], a[2] + 6)

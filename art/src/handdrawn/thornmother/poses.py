@@ -27,32 +27,55 @@ def idle(i):
                 eye='shut' if i in (6, 7) else 'rest')
 
 
-# the lash: one hand keeps hold of the light, the other goes back, and a cane grows out of its palm
+# the lash: one hand keeps hold of the light, the other lets go, and a whip grows out of its palm. It trails behind that hand all
+# the way (its tip comes last: low behind her, over her head, and down before her in one drawing), always about as long. On the
+# hit it lies stretched out and cracks; then the tip springs back up. seen: where a view shows it a little aside, or it would be
+# before her face, behind her back or off the cell, or a loop seen end-on
 DRAW_BACK = [
-    dict(lean=(-2, -2), lift=1, twist=12, nod=-2, rh=(10, 27, 48), bristle=.3, eye='wide',
-         whip=[(15, 33, 32), (12, 39, 16), (3, 45, 5), (-8, 50, 2)]),
-    dict(lean=(-6, -1), lift=3, twist=28, nod=-6, rh=(-8, 31, 67), bristle=.6, eye='wide', reach=(.6, .35),
-         whip=[(-8, 39, 52), (-15, 46, 31), (-26, 50, 12), (-38, 50, 3)]),
-    dict(lean=(-9, 2), lift=5, twist=40, nod=-9, tip=6, rh=(-18, 26, 85), bristle=.85, eye='wide', reach=(.6, .35),
-         whip=[(-27, 32, 86), (-39, 37, 68), (-48, 39, 43), (-48, 41, 20)]),
-    dict(lean=(-11, 3), lift=6, twist=46, nod=-11, tip=8, rh=(-22, 24, 90), bristle=1, eye='wide', reach=(.6, .35),
-         whip=[(-31, 29, 97), (-45, 33, 89), (-57, 36, 66), (-58, 39, 42)])]
+    dict(lean=(3, -2), lift=-3, twist=10, nod=6, rh=(10, 27, 46), bristle=.15, eye='wide',
+         whip=[(14, 33, 33), (15, 38, 19), (9, 43, 8), (0, 46, 7)]),
+    dict(lean=(-5, -1), lift=1, twist=28, nod=-4, rh=(-8, 31, 66), bristle=.45, eye='wide',
+         whip=[(-13, 38, 51), (-17, 44, 33), (-23, 50, 15), (-31, 54, 3), (-41, 53, 3)],
+         seen={'up-side': dict(rh=(-6, 33, 66), whip=[(-8, 42, 51), (-7, 49, 33), (-4, 58, 15), (-5, 66, 3), (-12, 71, 3)])}),
+    dict(lean=(-9, 2), lift=5, twist=40, nod=-9, tip=6, rh=(-17, 27, 88), bristle=.8, eye='wide',
+         whip=[(-25, 34, 91), (-34, 45, 80), (-39, 55, 61), (-40, 61, 42), (-35, 62, 27)],
+         seen={'up-side': dict(rh=(-14, 34, 88), whip=[(-14, 47, 91), (-14, 61, 80), (-12, 72, 61), (-9, 78, 42), (-4, 75, 27)])}),
+    dict(lean=(-12, 3), lift=7, twist=47, nod=-12, tip=8, rh=(-22, 24, 94), bristle=1, eye='wide',
+         whip=[(-30, 31, 102), (-39, 42, 99), (-45, 54, 86), (-48, 61, 68), (-55, 65, 56)],
+         seen={'up-side': dict(rh=(-18, 36, 94), whip=[(-19, 48, 102), (-20, 62, 99), (-17, 75, 86), (-15, 83, 68), (-18, 90, 56)])})]
+PALM = .35, 1.1                                     # the hand under the light, turned up to it: seen from the front only (from the side: a beard)
 CRACK = [
-    dict(lean=(-1, 2), lift=6, twist=20, nod=-6, rh=(2, 21, 95), bristle=.9, gape=1, eye='wide', reach=(.8, .35),
-         whip=[(-8, 25, 109), (-26, 29, 111), (-45, 31, 97), (-59, 33, 76)]),
-    dict(lean=(15, -3), lift=1, twist=-14, nod=10, rh=(29, 9, 78), bristle=.6, gape=1, eye='wide', reach=(.4, .35),
-         whip=[(26, 13, 100), (8, 18, 119), (-17, 22, 118), (-40, 25, 100)],
-         sweeps=[([(-59, 33, 76), (-56, 31, 92), (-48, 28, 104), (-34, 25, 112)], 7, '34'), ([(2, 21, 95), (12, 17, 98), (22, 12, 92), (29, 9, 80)], 7, 'gh')]),
-    dict(lean=(23, -5), lift=-3, twist=-25, nod=17, rh=(38, 8, 52), bristle=.3, gape=1, eye='wide', reach=(.1, .35),
-         whip=[(48, 14, 68), (51, 19, 89), (39, 21, 106), (18, 22, 111)],
-         sweeps=[([(-40, 25, 100), (-28, 24, 116), (-4, 23, 123), (16, 22, 117)], 9, '345')]),
-    dict(lean=(28, -6), lift=-6, twist=-32, nod=22, rh=(40, 9, 38), bristle=.1, wilt=.2, gape=1, eye='wide', reach=(0, .35),
-         whip=[(50, 17, 46), (62, 19, 40), (72, 12, 20), (76, 3, 2)],
-         sweeps=[([(60, 22, 80), (69, 19, 62), (75, 13, 38), (77, 5, 10)], 10, '345')]),
-    dict(lean=(20, -4), lift=-2, twist=-21, nod=12, rh=(34, 9, 45), bristle=.25, gape=.6, eye='wide', reach=(.2, .35),
-         whip=[(45, 16, 52), (58, 18, 42), (65, 13, 23), (58, 6, 11)]),
-    dict(lean=(8, -1), lift=0, twist=-7, nod=7, rh=(26, 4, 49), bristle=.1, reach=(.2, .35),
-         whip=[(34, 12, 42), (41, 15, 27), (37, 14, 12), (28, 11, 5)])]
+    dict(lean=(-6, 2), lift=9, twist=26, nod=-8, rh=(-10, 25, 100), bristle=1, gape=.6, eye='wide',
+         whip=[(-20, 31, 111), (-33, 41, 112), (-44, 51, 104), (-52, 59, 91), (-59, 63, 82)],
+         seen={'up-side': dict(rh=(-9, 28, 100), whip=[(-14, 40, 111), (-16, 58, 112), (-18, 72, 104), (-19, 84, 91), (-22, 91, 82)])}),
+    dict(lean=(4, -1), lift=9, twist=2, nod=0, rh=(5, 24, 103), bristle=.9, gape=1, eye='wide',
+         whip=[(8, 28, 119), (0, 35, 132), (-14, 43, 135), (-28, 51, 127), (-38, 58, 113)],
+         seen={'up-side': dict(whip=[(5, 26, 118), (2, 38, 131), (-2, 54, 138), (-5, 67, 134), (-8, 76, 125)])}),
+    dict(lean=(7, -3), lift=6, twist=-8, nod=4, rh=(38, 20, 78), bristle=.6, gape=1, eye='wide',
+         whip=[(50, 25, 89), (57, 30, 104), (51, 36, 120), (35, 42, 128), (17, 45, 122)],
+         sweeps=[([(-38, 58, 113), (-30, 56, 127), (-10, 50, 133), (17, 45, 122)], 7)],
+         seen={'down': dict(rh=(31, 33, 77), whip=[(39, 40, 89), (44, 48, 104), (42, 56, 118), (32, 64, 125), (17, 69, 118)], sweeps=()),
+               'down-side': dict(rh=(28, 33, 79), whip=[(33, 41, 92), (35, 49, 107), (28, 58, 120), (14, 66, 124), (0, 70, 116)], sweeps=()),
+               'up-side': dict(whip=[(46, 24, 94), (47, 33, 110), (46, 48, 120), (38, 68, 120), (30, 79, 112)], sweeps=()),
+               'up': dict(whip=[(40, 27, 91), (43, 34, 106), (40, 42, 121), (32, 52, 127), (17, 61, 119)], sweeps=())}),
+    dict(lean=(20, -5), lift=-2, twist=-12, nod=12, rh=(48, 10, 47), sink=8, bristle=.3, gape=1, eye='wide',
+         whip=[(61, 11, 55), (74, 10, 48), (82, 7, 31), (86, 4, 14), (87, 3, 5)], crack=(1, (87, 3, 5)),
+         sweeps=[([(17, 45, 121), (52, 32, 130), (82, 14, 100), (93, 7, 50), (87, 3, 5)], 10)],
+         seen={'down': dict(rh=(44, 8, 47), reach=PALM, whip=[(50, 9, 55), (57, 5, 48), (61, -6, 31), (63, -15, 14), (64, -17, 5)],
+                            crack=(1, (64, -17, 5)), sweeps=[([(17, 69, 118), (30, 66, 75), (50, 38, 36), (64, -17, 5)], 10)]),
+               'down-side': dict(reach=PALM), 'up-side': dict(sweeps=[([(33, 42, 131), (82, 22, 92), (93, 17, 48), (87, 3, 5)], 10)]),
+               'up': dict(rh=(39, 24, 47), whip=[(46, 36, 55), (52, 45, 48), (56, 49, 31), (58, 49, 14), (58, 49, 5)], crack=(1, (58, 49, 5)),
+                          sweeps=[([(17, 61, 119), (36, 76, 86), (50, 74, 41), (58, 49, 5)], 10)])}),
+    dict(lean=(25, -6), lift=-6, twist=-9, nod=17, rh=(50, 8, 35), sink=11, bristle=.1, wilt=.2, gape=1, eye='wide',
+         whip=[(60, 11, 24), (70, 10, 13), (79, 7, 12), (84, 3, 23), (82, -1, 36)], crack=(2, (87, 3, 5)),
+         seen={'down': dict(rh=(45, 3, 35), reach=PALM, whip=[(50, 0, 24), (55, -5, 13), (60, -11, 12), (62, -15, 23), (61, -12, 36)],
+                            crack=(2, (64, -17, 5))),
+               'down-side': dict(reach=PALM),
+               'up': dict(rh=(40, 24, 35), whip=[(45, 35, 24), (50, 42, 13), (54, 46, 12), (57, 46, 23), (56, 41, 36)], crack=(2, (58, 49, 5)))}),
+    dict(lean=(11, -2), lift=-1, twist=-4, nod=8, rh=(28, 6, 48), sink=3, late=.6, bristle=.1,
+         whip=[(35, 9, 37), (42, 11, 24), (50, 10, 12), (59, 7, 6)],
+         seen={'down': dict(whip=[(35, 6, 37), (41, 5, 24), (45, 1, 12), (50, -5, 6)]),
+               'up': dict(whip=[(32, 13, 37), (36, 21, 24), (40, 26, 12), (44, 30, 6)])})]
 
 
 def lash_windup(i):

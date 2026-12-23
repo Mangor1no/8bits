@@ -291,7 +291,7 @@ function gbAct(e, a, step) {                         // what an attack does once
       else { cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; if (A.look) cbThornGround(e, 'circle', { x: e.x, y: e.y, r: a.r, tele: 0, what: A.name, dmg: 0, look: A.look }); }
       cbBossStrikes(e, a, A.name, A.dmg);
       if (a.kind === 'cone' && a.combo > 1) {          // the next swing of the combo, from the other side
-        a.combo--; a.side = -a.side; a.g0 = g; a.hit = g + (A.comboGap ?? 360); a.end = a.hit + (A.after ?? 450);
+        a.combo--; a.side = -a.side; a.was = a.ang; a.g0 = g; a.hit = g + (A.comboGap ?? 360); a.end = a.hit + (A.after ?? 450);
         a.ang = angTo(e, h) + a.side * (A.offset ?? 25); a.struck = false;
       }
     }
@@ -526,7 +526,10 @@ function gbDraw(ctx, e) {
     else if (name) {                                 // wind up over the telegraph to its strike frame, then play out
       const n = B.anims[name][1], hf = Math.min(n - 1, A.hitFrame ?? Math.floor(n / 2)), ms = B.anims[name][2], own = B.anims[name + '_windup'], go = a.hit - hf * ms;
       anim = name; hold = true;
-      if (own && t < go) windup(name, t - a.g0, go - a.g0);
+      // the next swing of a combo: the last one lands first, where it was aimed (two drawings), and only then does it wind up again
+      const thru = !own || a.was === undefined ? 0 : go - a.g0 < 3 * ms ? go - a.g0 : 2 * ms;
+      if (t < a.g0 + thru) { f = hf + Math.min(1, Math.floor((t - a.g0) / ms)); deg = a.was; }
+      else if (own && t < go) windup(name, t - a.g0 - thru, go - a.g0 - thru);
       else if (own) f = Math.min(n - 1, Math.floor((t - go) / ms));
       else f = t < a.hit ? Math.min(hf - 1, Math.floor((t - a.g0) / Math.max(1, (a.hit - a.g0) / Math.max(1, hf)))) : Math.min(n - 1, hf + Math.floor((t - a.hit) / ms));
       if (f < 0) f = 0;
