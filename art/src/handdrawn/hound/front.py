@@ -233,7 +233,7 @@ def tail_aside(pose, cheek):
 
 def draw(pose):
     pose.solve()
-    planned, pose = pose, staged(pose, bow=18, ears=66, tail=30 if pose.head > HOWLS else 10, wag=42, curl=66,
+    planned, pose = pose, staged(pose, bow=18, ears=66, tail=30 if pose.head > HOWLS or pose.rises else 10, wag=42, curl=66,
                                  low=('rf', 'lf') if pose.bites else ())        # (at a gallop its hind paws show under them)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)

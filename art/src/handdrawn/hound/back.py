@@ -194,7 +194,7 @@ def hem(pose):
 
 def draw(pose):
     pose.solve()
-    pose = staged(pose, bow=26, ears=50 if pose.lies else 26, tail=48 if pose.head > HOWLS else 14, curl=26,
+    pose = staged(pose, bow=26, ears=50 if pose.lies else 26, tail=48 if pose.head > HOWLS or pose.rises else 14, curl=26,
                   wag=74 if pose.struck and pose.felled else 34,        # (the crash flings its tail out where it shows)
                   steep=180 if pose.sits else 0, fling=1,               # (lifted, it would melt into the mane's fire)
                   low=('rh', 'lh') if pose.speed or pose.bites else ())

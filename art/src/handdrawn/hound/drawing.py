@@ -360,6 +360,19 @@ def rooted(fire, line):
     return fire.mend(14)
 
 
+def closed(fire, *coats):
+    """A finger of the coat between two flames, no more than 6 px high, burns too: it curled into the fire like a snail."""
+    px, coat = fire.mask.load(), [p.mask.load() for p in coats if p]
+    for x in range(W):
+        lit = [y for y in range(H) if px[x, y]]
+        for a, b in zip(lit, lit[1:]):
+            if 1 < b - a <= 7 and all(any(c[x, y] for c in coat) for y in range(a + 1, b)):
+                for y in range(a + 1, b):
+                    px[x, y] = 255
+                    fire.ink.putpixel((x, y), ord('v'))
+    return fire
+
+
 # ---- the collar and its bell
 def collar_at(pose, t):
     """A point of the collar: t degrees round the neck, 0 on top, 90 on its right, 180 under the throat."""

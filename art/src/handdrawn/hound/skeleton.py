@@ -128,6 +128,7 @@ class Pose:
         f['jaw'] = turned(HINGE, f['head'](*HINGE), self.head - self.jaw, lx, lz)
         self.fold = clamp(self.ears + self._flop(), -12, 66)
         self.sits = self.hips[1] < -8                               # on its haunches: the hind legs are drawn folded
+        self.rises = not self.sits and bool(self.before) and self.before[0].hips[1] < -8        # just up from them
         self.struck = self.eye != 'rest' and not self.sits          # beaten, still on its feet
         self.felled = self.eye != 'rest' and self.chest[1] < -8     # its chest is on the ground
         self.lies = self.felled and self.sits                       # and its hips

@@ -3,7 +3,7 @@ the ball of its foot, so the far one is the near one again."""
 from lib.pen import Part
 
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
-                      clear_of, docked, howl_pose, landmarks, limb, mane_part, rooted, seat, shape, strap_part, streak_part, staged,
+                      clear_of, closed, docked, howl_pose, landmarks, limb, mane_part, rooted, seat, shape, strap_part, streak_part, staged,
                       tail_part, under_collar)
 from .fire import HOT, licks, swept
 from .poses import poses
@@ -304,10 +304,12 @@ def draw(pose):
     trunk = body(cv, b)
     tail = docked(tail_part(cv, v, pose), trunk)
     mane = clear_of(tail, v, mane)
-    parts = [tail, leg('lh', -6.5), leg('lf', -6.5), trunk, leg('rh', 6.5)]
+    haunch = leg('rh', 6.5)
+    parts = [tail, leg('lh', -6.5), leg('lf', -6.5), trunk, haunch]
     fore, bib, fire = leg('rf', 6.5), ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v, -5), HOT)
     if not pose.sits and not howls:
-        rooted(fire, shape('ht: -18,40.4! -12,42.2 ht+ct: -5,42.4 ct: 4,43 14,40 14,33 4,34 ht+ct: -5,33 ht: -12,36', b, 'ct'))
+        rooted(fire, shape('ht: -18,42.4! -12,44.2 ht+ct: -5,43.4 ct: 4,43 14,40 14,33 4,34 ht+ct: -5,33 ht: -12,36', b, 'ct'))
+        closed(fire, trunk, haunch)
     flung = pose.rf[1] >= 8                                             # a foreleg in the air comes to us before the chest: under its fur
     parts += [fore, fire, bib] if howls else [bib, fore, fire] if flung else [fore, bib, fire]  # it was a paw without a leg.
     # (a chest thrown out comes before the fire)

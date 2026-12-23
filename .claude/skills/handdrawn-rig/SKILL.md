@@ -85,6 +85,9 @@ and recoil. A rotated limb is a sketch to redraw.
    goes the other way first. Mane, tail, ears and bell follow the body late and swing past it.
 5. **Overshoot and exaggerate.** Push the extreme past where it is going, then settle back over one or two drawings.
 
+These hold **between** actions too: setting off, stopping, letting go of a howl (see "In the game"). The tail follows the body into a
+pose; a tail that is up in the first drawing of a threat leads it, and jumps.
+
 And from Slynyrd's Pixelblog 55/56/22 and the quadruped walk rules:
 - **Directions**: draw 5 (front, back, side, two three-quarters) and mirror the other 3. Pilot the side view
   first. Draw the diagonals last, after the main views are settled. Flip a view only where the creature is
@@ -169,6 +172,7 @@ What the views taught:
   As he rears to howl his neck tips them back already: swept too, they fold into one spike, so there they fan out (`fire.rears`).
 - **Calm fire is small, so that a rage is big.** At rest it lies low; the wind-up and the howl make it burst. Before the howl it is
   sucked in and dims (`flare`, `dim`, `bristle` below 0), or the burst has nothing to burst from.
+- **A finger of coat between two flames** curls into the fire like a snail's shell. Up to 6 px high it burns too (`closed`).
 - **Few flames where the back is short.** Seen from the front quarter five licks stand within 14 px. All five shortened alike were a row of
   crumbs: two are flames, the others only their roots (`quarter_front.burn`). Over the skull the crest is a flame
   of 5 px or more or it isn't there (`crest`). To keep fire low, turn it back along the spine
@@ -320,18 +324,29 @@ What the views taught:
   in one frame.
 - **Moves of its own** go in a script on top of `Boss` (`hound.gd`, `_next` and `_own`) and need few new drawings: a table gives
   each state its ms and which drawings it shows. The hound leaps in its bite's first three drawings (`0 1 1 2`) and lands in the
-  last three, lunges in its gallop's leap (`3 4 4 5`) and brakes in the bite's last three. The rest is the path: an arc 16 px
-  high, a lunge that covers its last 14% braking, and dust under the hind paws as it goes and the forepaws as it lands.
+  last three, springs into its lunge in the bite's first, flies on in its gallop's leap (`["attack", 0] 4 4 5`: an entry may borrow
+  a drawing of another action) and brakes in the bite's last three. The rest is the path: an arc 16 px high, a lunge that covers its
+  last 14% braking, and dust under the hind paws as it goes and the forepaws as it lands.
 - **An action takes over where the last one leaves off.** Looking inside each action hid the cuts between them: the walk began with its
   hind legs the other way round, so as he set off or stopped a planted paw jumped 14 px in one drawing, all through a fight. Measure
   how far every paw is from the pose before it, for each cut that the game can make. A loop has no beginning of its own: drawing 0
   is the one nearest to the stand (the walk's paws are 7 px off now, the gallop begins with its forepaws down).
-- **Nothing that runs stops dead.** Out of its gallop the hound slides on 9 px in 170 ms, dust ahead of its forepaws (`BRAKES`,
-  `Hound._brake`, `_frame`; `gbBrake` on the page). It *is* at the end of the slide at once, so its line and its reach don't move under him.
+- **Log the cuts of a real fight** (every change of drawing that is not the next one, counted over a few minutes against a hero who comes,
+  circles and runs) before polishing any: the common ones were not the ones I had spotted. He went from standing to 118 px/s
+  with no anticipation 20 times in 4 minutes, and out of it into a walk or a threat 25 times.
+- **Nothing sets off or stops without a drawing for it**, and both can be borrowed. The hound gathers himself for one drawing, on the
+  spot, in the threat's first (not its second: with the mane up it would be a false warning), and springs into the fourth of his gallop
+  (`_set_off`). He brakes in the bite's last two (forepaws planted, nose down, tail thrown up): 9 px in that one stride, 6 more in
+  a skid with dust, and what follows goes on from its next drawing (`BRAKES`, `_brake`, `_frame`; `gbSetOff`, `gbBrake` on the
+  page). Drawn back by its lead, the paws are where the crouch has them. He *is* at the end of it at once, so his line and his reach
+  don't move under the hero.
+- **No drawing is up for less than a twelfth of a second** (`Boss._stood`; `gbStood`): a new action, gait or view begins only once
+  the one that is up has had its time. Cut in anywhere, a walk or gallop left one there for 1 to 4 ticks, a flicker.
 - **A running beast is steered from where it is**: keep its heading round the hero and turn it only as far as a wall or column
   makes it (`Hound._circle`, `_clear`). Tied to a spot on a circle round him it was dragged back whenever he dashed, and beside a
-  column it trembled. It turns into its run before it picks up speed, and is quicker in the second half by circling closer,
-  never by running faster than its paws are drawn for.
+  column it trembled. With no way on, it goes for him from there: it had turned back and run to and fro in 1 hunt of 40. It turns into
+  its run before it picks up speed, and is quicker in the second half by circling closer, never by running faster than its paws are
+  drawn for.
 - **Rebuild `play/` too** (`scripts/godot web`): it is the game people open, and it kept showing the old hound for three days.
   With unfinished art in the tree, build from `git archive HEAD` (plus the font) in another folder and copy `play/` back.
 - Keep a boss's second sheet loaded (`pages`): with the processor slowed four times, its first use in a fight halts the picture

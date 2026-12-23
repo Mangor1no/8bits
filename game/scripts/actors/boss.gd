@@ -18,6 +18,7 @@ const GALLOP := 118.0                                  # and a run's at this, fo
 const FAR := [84.0, 50.0]                              # such a boss gallops from beyond the first, stalks from the second
 const TURN_MS := 83                                    # its body turns one drawing at a time, at 12 a second
 const PATIENCE := 1500                                 # how long it runs after him before it thinks again
+const STANDS := 75                                     # ms: a drawing is up for a twelfth of a second (and a tick may come early)
 const HEAVY := {"flash_frames": 2, "knockback_px": 10, "hitstop_ms": 80, "shake_px": 3, "shake_ms": 200}
 const CRASH := 4                                       # the drawing of its fall in which it hits the ground
 const LIES_MS := 300                                   # and how long it lies there before it is cleansed
@@ -42,6 +43,9 @@ var rest_ms := 1000
 var speed := 30.0
 var aim := 2                                           # the way it means to face: its strikes go there, its body (dir)
 var turned_at := 0                                     # follows, turning
+var still := 0                                         # until then it stays on its spot, about to go after him
+var up: Array = []                                     # the drawing it shows (action, view, which), and since when
+var drawn_at := 0
 var reach := Vector2(24, 24)                           # how far ahead it strikes: across the screen, and up or down it
 var length := 0.0                                      # half the body of a boss on four legs
 var safe_until := 0
@@ -204,14 +208,16 @@ func _physics_process(_dt: float) -> void:
 			velocity = Vector2.ZERO
 			if state_at - t < TURN_MS * 4:             # it comes round to him before it sets off
 				_face(to)
-			if t >= state_at:
+			if t >= state_at and _stood():
 				_next(hero)
 		"move":
-			_gait(to.length())
+			var free := t >= still and _stood()
+			if free:
+				_gait(to.length())
 			var way := _way(to)
 			_face(way)
-			velocity = way * speed
-			if (to / reach).length() <= 1.0 or t - state_at > PATIENCE:
+			velocity = way * speed if t >= still else Vector2.ZERO
+			if free and ((to / reach).length() <= 1.0 or t - state_at > PATIENCE):
 				_next(hero)
 		"windup":
 			velocity = Vector2.ZERO
@@ -233,7 +239,8 @@ func _physics_process(_dt: float) -> void:
 			_own(t, hero)
 	if velocity:                                       # standing, or in the air, it is not pushed off its place
 		move_and_slide()
-	_turn()
+	if _stood():
+		_turn()
 	_frame(state == "rest" or state == "move")
 
 
@@ -298,15 +305,34 @@ func _begin(strike: String, hero: Hero) -> void:
 
 
 func _frame(loop: bool) -> void:
+	_show(anim, _drawing(loop))
+
+
+func _drawing(loop: bool) -> int:
+	## The drawing its action has come to.
 	var a: Array = info["anims"][anim]
+	var f := maxi(0, anim_time()) / int(a[2])
+	return f % int(a[1]) if loop else mini(f, int(a[1]) - 1)
+
+
+func _stood() -> bool:
+	## The drawing that is up has had its time. It goes on to another action, or another view, only then: one that is there for a
+	## tick or two flickers.
+	return Game.now() - drawn_at >= STANDS
+
+
+func _show(act: String, f: int) -> void:
+	## This drawing of this action, as it is seen from here.
+	var a: Array = info["anims"][act]
 	var tex: Texture2D = Game.tex(a[3]) if a.size() > 3 else base_sheet
 	if sprite.texture != tex:
 		sprite.texture = tex
 		sprite.hframes = tex.get_width() / cell
 		sprite.vframes = tex.get_height() / cell
-	var f := maxi(0, anim_time()) / int(a[2])
-	f = f % int(a[1]) if loop else mini(f, int(a[1]) - 1)
 	var rows_per: int = info["dirs"].size()
+	if up != [act, dir, f]:
+		up = [act, dir, f]
+		drawn_at = Game.now()
 	set_frame(int(a[0]) + (dir if rows_per > 1 else 0), f)
 	if footprints:
 		shadow.texture = footprints[dir]

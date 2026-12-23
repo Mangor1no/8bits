@@ -8,14 +8,15 @@ extends Boss
 ## The pack: at half its HP it howls, and two gloom-wolves come. Its later howls call them again.
 
 ## The states of its own moves: ms in the first and the second half of the fight, and the drawings shown over that time
-## (none: they loop). It flies and lands in the drawings of its bite, lunges in those of its gallop.
+## (none: they loop). It flies and lands in the drawings of its bite, lunges in those of its gallop, and springs into both in the
+## bite's first.
 const OWN := {
 	"crouch": [530, 400, "attack_windup", [0, 1, 2, 3]],
 	"leap": [320, 320, "attack", [0, 1, 1, 2]],
 	"crash": [250, 250, "attack", [3, 4, 5]],
 	"circle": [1900, 1500, "run", []],                 # at most: it is as long as the way round
 	"lock": [400, 400, "attack_windup", [0, 1, 2, 3]],
-	"lunge": [380, 380, "run", [3, 4, 4, 5]],
+	"lunge": [380, 380, "run", [["attack", 0], 4, 4, 5]],
 	"skid": [250, 250, "attack", [3, 4, 5]],
 }
 const EVERY := {"pounce": [4200, 3200], "hunt": [6500, 5000], "howl": [9000, 9000], "pack": [16000, 16000]}
@@ -28,7 +29,10 @@ const ROUND := deg_to_rad(165)
 const WIDE := [[51.0, 72.0], [42.0, 58.0]]             # how far from him it circles, at its gallop: closer, so sooner round
 const LUNGE := 128.0
 const SKIDS := 0.14                                    # the last of its lunge, braking
-const BRAKES := [9.0, 170.0]                           # px and ms: it slides so far on out of its gallop
+const DRAWN := 83                                      # ms: one drawing, at 12 a second
+const SPRINGS := 3                                     # the drawing of its gallop in which it springs off its hind paws
+const BRAKES := [15.0, 9.0, 170.0]                     # px: so far on it comes to a stop out of its gallop, the first of it
+                                                       # in one stride, the rest in a skid, and the ms that takes
 const LOW := {"howl_windup": [1, 3], "howl": [0, 6], "death": [5, 7], "dissolve": [0, 8]}   # the drawings in which it
 const BROAD := [0.9, 1.45]                             # sits or lies: its shadow is so much shorter and broader then
 const AHEAD := [0, 5, 10, 12, 9, 2]                    # px: so far ahead is its body in each drawing of its bite, its shadow too
@@ -42,8 +46,8 @@ var goal := Vector2.ZERO                               # to there
 var lift := 0.0
 var aloft: Array = []                                  # its shadow while it is up,
 var broad: Array = []                                  # and as it sits or lies
-var slid := Vector2.ZERO                               # how far it slid as it braked, and since when
-var slid_at := 0
+var skid := Vector2.ZERO                               # how far it skids as it brakes, and since when
+var slid_at := -1000
 var round_him := 0.0                                   # the hunt: where round him it is, which way it runs,
 var side := 1.0                                        # how far it still has to go, and how it passes a column
 var left := 0.0
@@ -108,7 +112,6 @@ func _next(hero: Hero) -> void:
 func _enter(next: String) -> void:
 	state = next
 	state_at = Game.now()
-	anim = ""
 	play(OWN[next][2])
 
 
@@ -174,17 +177,38 @@ func _begin(strike: String, hero: Hero) -> void:
 	super(strike, hero)
 
 
+func _gait(far: float) -> bool:
+	## It gathers itself before its gallop, and brakes out of it into its walk.
+	var ran := anim == "run"
+	if ran and far <= FAR[1]:
+		_brake()
+	var goes := super(far)
+	if anim == "run" and not ran:
+		_set_off()
+	return goes
+
+
+func _set_off() -> void:
+	## For one drawing it gathers itself, then it springs into its gallop.
+	still = Game.now() + DRAWN
+	anim_from = still - SPRINGS * DRAWN
+
+
 func _brake() -> void:
-	## Out of its gallop it slides on a little. It is there at once, and only seen to slide there (_frame): what it aims from
-	## there doesn't move under him.
+	## Out of its gallop it comes down on its forepaws and skids. It is there at once, and only seen to skid there (_frame): what
+	## it aims from there doesn't move under him.
 	if anim != "run":
 		return
 	anim = ""
+	if Game.now() < still:                             # it has not set off yet
+		return
 	var on := Vector2.from_angle(dir * PI / 4.0) * BRAKES[0]
 	var stop := move_and_collide(on, true)
-	slid = stop.get_travel() if stop else on
+	on = stop.get_travel() if stop else on
+	skid = on - on.limit_length(BRAKES[1])
 	slid_at = Game.now()
-	global_position += slid
+	still = slid_at + 2 * DRAWN
+	global_position += on
 	_dust(0.9)
 
 
@@ -211,7 +235,10 @@ func _hunt(hero: Hero) -> void:
 	struck = false
 	marker.mark(global_position, JAWS)
 	marker.aims = true
+	var ran := anim == "run"
 	_enter("circle")
+	if not ran:
+		_set_off()
 
 
 func _from(hero: Hero) -> Vector2:
@@ -240,27 +267,31 @@ func _circle(hero: Hero, over: bool) -> void:
 	var here := _from(hero)
 	left -= side * angle_difference(round_him, here.angle())
 	round_him = here.angle()
-	if over or left <= 0.0:
+	if (over or left <= 0.0) and _stood():
 		_lock(hero)
 		return
 	var out := here.normalized()
 	var pull := clampf((_wide(here.length()) - here.length()) / 24.0, -0.7, 0.7)         # out, or in, to its circle
 	var way := _clear(((out.rotated(side * PI / 2.0) + out * pull) * Vector2(1, 0.8)).normalized())
-	_face(way)
-	velocity = way * GALLOP * [1.0, 1.0, 0.5, 0.0, 0.0][absi(wrapi(aim - dir, -4, 4))]   # it turns into its run first
+	if not way:
+		left = 0.0                                     # it has run into a corner: from here, then
+	else:
+		_face(way)
+		if Game.now() >= still:
+			velocity = way * GALLOP * [1.0, 1.0, 0.5, 0.0, 0.0][absi(wrapi(aim - dir, -4, 4))]   # it turns into its run first
 	marker.position = global_position.round()
 	marker.line = (hero.global_position - global_position).round()
 
 
 func _clear(way: Vector2) -> Vector2:
-	## This way, or, along a wall or past a column, as little off it as it takes, and on the side it began to pass it on.
+	## This way, or, along a wall or past a column, as little off it as it takes, and on the side it began to pass it on. None: it
+	## stands in a corner.
 	for deg in [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100]:
 		var turned := way.rotated(deg_to_rad(deg))
 		if deg * past >= 0 and not test_move(global_transform, turned * 8.0):
 			past = deg
 			return turned
-	past = 0
-	return way
+	return Vector2.ZERO
 
 
 func _lock(hero: Hero) -> void:
@@ -335,23 +366,42 @@ func _dust(ahead: float) -> void:
 
 
 func _frame(loop: bool) -> void:
-	super(loop or state == "circle")
-	if freed == null:
-		var back := maxf(0.0, 1.0 - float(Game.now() - slid_at) / BRAKES[1])
-		shadow.position = (-slid * back * back).round()
-		sprite.position = shadow.position - Vector2(0, roundf(lift))
-		var low: Array = LOW.get(anim, [1, 0])
-		if sprite.frame_coords.x >= low[0] and sprite.frame_coords.x <= low[1]:
-			shadow.texture = broad[dir]
-	if not dead and OWN.has(state):
-		var shown: Array = OWN[state][3]
-		if shown:
+	if freed != null:
+		super(loop)
+		return
+	var act := anim
+	var f := _drawing(loop or state == "circle")
+	var since := Game.now() - slid_at
+	var brakes := false
+	if not dead:
+		if OWN.has(state) and OWN[state][3]:
+			var shown: Array = OWN[state][3]
 			var k := float(Game.now() - state_at) / float(OWN[state][int(roused)])
-			set_frame(int(info["anims"][anim][0]) + dir, shown[clampi(int(k * shown.size()), 0, shown.size() - 1)])
-		if lift > 5.0:
-			shadow.texture = aloft[dir]
-	if anim == "attack" and freed == null:
-		shadow.position += (Vector2.from_angle(dir * PI / 4.0) * Vector2(1, 0.35) * AHEAD[sprite.frame_coords.x]).round()
+			var one = shown[clampi(int(k * shown.size()), 0, shown.size() - 1)]
+			act = one[0] if one is Array else anim
+			f = one[1] if one is Array else one
+		if anim == "run" and Game.now() < still:       # it gathers itself: as at the start of a threat
+			act = "attack_windup"
+			f = 0
+		elif since < 400 and anim_from - slid_at < DRAWN and f < (2 if anim == "walk" else 1) and act != "run":
+			act = "attack"                             # it brakes, as at the end of its bite, and goes on in the next drawing of
+			f += 4                                     # whatever it began with that
+			brakes = true
+	_show(act, f)
+	var ahead := Vector2.ZERO
+	if act == "attack":
+		ahead = (Vector2.from_angle(dir * PI / 4.0) * Vector2(1, 0.35) * AHEAD[f]).round()
+	if brakes:                                         # its body is where it is, its paws where they will be
+		var back := maxf(0.0, 1.0 - since / BRAKES[2])
+		shadow.position = (-skid * back * back).round()
+		sprite.position = shadow.position - ahead
+	else:
+		shadow.position = ahead
+		sprite.position = Vector2(0, -roundf(lift))
+	if lift > 5.0:
+		shadow.texture = aloft[dir]
+	elif LOW.has(act) and f >= LOW[act][0] and f <= LOW[act][1]:
+		shadow.texture = broad[dir]
 
 
 func take_hit(dmg: int, at: Vector2, tier: Dictionary, stun_ms := 0) -> void:

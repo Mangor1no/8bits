@@ -375,6 +375,19 @@ func _ready() -> void:
 		ran.append(roundi(hero.position.distance_to(Vector2(126, 303.9))))
 	hero.touch_move = Vector2.ZERO
 	check(ran.min() > 25, "the hound cannot wedge him against a wall %s" % [ran])
+	# after him it gathers itself and springs into its gallop, and near him it brakes, on its forepaws
+	gh.again = {"pounce": Game.now() + 100000, "hunt": Game.now() + 100000, "howl": Game.now() + 100000}
+	gh.position = Vector2(120, 90)
+	hero.position = Vector2(120, 230)
+	gh._rest(0)
+	var gone := []
+	await until(func():
+		if gh.state == "move" and (gone.is_empty() or gone[-1] != [gh.up[0], gh.up[2]]):
+			gone.append([gh.up[0], gh.up[2]])
+		return gh.state == "windup")
+	var stops := gone.find(["attack", 4])
+	check(gone.slice(0, 3) == [["attack_windup", 0], ["run", 3], ["run", 4]] and stops > 3 and gone[stops - 1][0] == "run"
+		and gone.slice(stops, stops + 2) == [["attack", 4], ["attack", 5]], "it springs into its gallop, and brakes out of it %s" % [gone])
 	# its own moves (hound.gd). The Pounce: up in an arc, down on him, and a bite at once
 	hero.max_hp = 1000
 	hero.hp = 1000
@@ -394,6 +407,7 @@ func _ready() -> void:
 	check(ahead == Vector2(0, 4) and gh.shadow.position == Vector2.ZERO, "its shadow goes with its body as it lands, and comes back %s" % ahead)
 	# The Hunt: half round him, then a lunge down the line it shows: it takes whoever stands there, not who steps off it
 	var hunted := []
+	var sprang := []
 	for steps_off in [false, true]:
 		gh._rest(5000)
 		hero.position = Vector2(120, 170)
@@ -406,10 +420,24 @@ func _ready() -> void:
 		await until(func(): return gh.state == "lock")
 		hunted.append(roundi(rad_to_deg((gh.position - hero.position).angle())))
 		hero.touch_move = Vector2.RIGHT if steps_off else Vector2.ZERO
+		await until(func(): return gh.state == "lunge")
+		sprang.append([gh.up[0], gh.up[2]])
 		await until(func(): return gh.state == "rest")
 		hero.touch_move = Vector2.ZERO
 		hunted.append(1000 - hero.hp)
 	check(hunted[0] > 45 and hunted[0] < 135 and hunted[1] == 12 and hunted[3] == 0, "it hunts him from behind: angle and HP, standing and stepping off %s" % [hunted])
+	check(sprang == [["attack", 0], ["attack", 0]], "it springs into its lunge as into its bite %s" % [sprang])
+	var walls: Node = level().blocks
+	var had := walls.get_child_count()
+	for wall in [[96, 234, 48, 4], [96, 254, 48, 4], [96, 238, 4, 16], [140, 238, 4, 16]]:
+		level().block(wall)
+	gh._rest(5000)
+	hero.position = Vector2(120, 190)
+	gh.position = Vector2(120, 250)
+	gh._hunt(hero)
+	check(await until(func(): return gh.state in ["lock", "crouch"], 20), "with no way round him it goes for him from where it is (%s)" % gh.state)
+	while walls.get_child_count() > had:
+		walls.get_child(-1).free()
 	# he is beaten: it ends its strike and stands over him
 	hero.safe_until = Game.now() + 100000
 	gh._begin("attack", hero)

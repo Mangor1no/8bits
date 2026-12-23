@@ -23,11 +23,12 @@ const gbNeck = (B, deg) => Math.abs(uv(deg)[0]) * (B.shadowL ?? 0);
 const gbJaws = (e, deg, neck) => { const [ux, uy] = uv(deg); return { x: e.x + ux * neck, y: e.y - 6 + uy * neck * 0.5 }; };
 const gbOwner = e => e.boss ? BOSSES[e.boss] : { name: cbShadowName(e) };   // a boss, or a mob using one ability
 function gbStart(e, A, opt = {}) {
-  if (e.gallops) gbBrake(e, DIR_DEG[BOSSES[e.boss].dirs[e.view]]);      // (it was running until now)
+  if (e.gallops && !A.flank) gbBrake(e, DIR_DEG[BOSSES[e.boss].dirs[e.view]]);      // (it was running until now)
   const B = gbOwner(e), h = cb.hero, p = e.phase - 1, g = cb.g, tele = opt.tele ?? gbv(A.tele, p) ?? 800, ang = angTo(e, h);
   if (!opt.again) e.cd[A.id] = g + (gbv(A.every, p) ?? 0);
+  if (!(e.gallops && A.flank)) e.since = g;
   e.moving = false; e.aim = ang; e.gbLift = 0;
-  const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y };
+  const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y, brakes: e.slid?.at === g };
   const neck = Math.min(gbNeck(B, ang), Math.max(0, apart(e, h) - 18));               // no safe spot under its chin
   if (A.shape === 'cone') Object.assign(a, gbJaws(e, ang, neck), { neck, reach: A.reach, half: A.half, combo: gbv(A.combo, p) ?? 1, side: 1 });
   else if (A.shape === 'ring' || A.shape === 'pull') {
@@ -67,6 +68,7 @@ function gbStart(e, A, opt = {}) {
     if (A.flank) {                                   // flank: runs round behind him first, from where it stands, on the side with room (then it locks its line: gbAct)
       const a0 = Math.atan2((e.y - h.y) / 0.8, e.x - h.x) * 180 / Math.PI, room = s => gbOpen(e, A, s);
       Object.assign(a, { flank: true, running: true, hit: Infinity, end: Infinity, turn: a0, left: 165, side: Math.sign(room(1) - room(-1) || Math.random() - 0.5) });
+      if (!e.gallops) gbSetOff(e);
     }
   }
   else if (A.shape === 'mirror') { const ms = gbv(A.ms, p) ?? 2200; Object.assign(a, { hit: g + ms, end: g + ms + (A.tele2 ?? 550) + 350 }); }
@@ -186,9 +188,16 @@ function gbDust(e, deg, end) {
   const [ux, uy] = uv(deg), L = BOSSES[e.boss].shadowL * 0.8 * end, x = e.x + ux * L, y = e.y + uy * L * 0.35, g0 = cb.g, I = PROJ.impacts['step-dust'];
   cb.objs.push({ until: g0 + I.frames * 1000 / I.fps, sortY: () => y, draw: c => impactFrame(c, 'step-dust', Math.floor((cb.g - g0) * I.fps / 1000), Math.round(x), Math.round(y)) });
 }
-function gbBrake(e, deg) {                         // out of its gallop it slides on a little: it is there at once, and only seen to slide there
-  const [ux, uy] = uv(deg), x = e.x, y = e.y; cbClampMove(e, x + ux * 9, y + uy * 9, (px, py) => blocked(px, py, 8));
-  e.slid = { x: e.x - x, y: e.y - y, at: cb.g }; gbDust(e, deg, 0.9);
+// the drawing that is up has had its twelfth of a second: another action may begin, or the next view come (boss.gd: _stood)
+const gbStood = e => cb.g - (e.upAt ?? -1e9) >= 75;
+function gbSetOff(e) {                             // for one drawing it gathers itself, then it springs into its gallop, in the fourth of its drawings
+  e.still = e.offAt = cb.g + 83; e.since = e.offAt - 3 * 83;
+}
+function gbBrake(e, deg) {                         // out of its gallop it comes down on its forepaws and skids: it is there at once, and only seen to skid there
+  if (cb.g < (e.offAt ?? 0)) { e.since = cb.g; return; }          // (it had not set off yet)
+  const [ux, uy] = uv(deg), x = e.x, y = e.y; cbClampMove(e, x + ux * 15, y + uy * 15, (px, py) => blocked(px, py, 8));
+  const dx = e.x - x, dy = e.y - y, k = 1 - Math.min(1, 9 / (Math.hypot(dx, dy) || 1));       // the first 9 px are one stride
+  e.slid = { x: dx * k, y: dy * k, at: cb.g }; e.still = cb.g + 166; e.since = cb.g; gbDust(e, deg, 0.9);
 }
 function gbAct(e, a, step) {                         // what an attack does once it lands
   const B = gbOwner(e), A = a.A, h = cb.hero, g = cb.g;
@@ -220,16 +229,17 @@ function gbAct(e, a, step) {                         // what an attack does once
       const within = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), x = e.x - h.x, y = (e.y - h.y) / 0.8, r = Math.hypot(x, y) || 1, deg = (dy, dx) => Math.atan2(dy, dx) * 180 / Math.PI;
       const turn = deg(y, x), pull = within((within(r, ...A.wide[e.phase - 1]) - r) / 24, -0.7, 0.7);      // out, or in, to its circle
       a.left -= a.side * angDiff(turn, a.turn); a.turn = turn;
-      const stops = g - a.g0 > 1900 || a.left <= 0; if (stops) gbBrake(e, a.way ?? a.ang);
+      const stops = (g - a.g0 > 1900 || a.left <= 0) && gbStood(e); if (stops) gbBrake(e, a.way ?? a.ang);
       a.ang = angTo(e, h); gbChargeLen(e, a, A);
       if (stops) {
         if (a.len + a.w < apart(e, h)) { gbStart(e, gbAbility(B, A.over)); return; }      // a column in the way: over it
-        Object.assign(a, { running: false, hit: g + A.lockMs, end: g + A.lockMs + A.ms + A.skid + 200 });
+        Object.assign(a, { running: false, brakes: e.slid?.at === g, hit: g + A.lockMs, end: g + A.lockMs + A.ms + A.skid + 200 });
       } else {
         const way = deg((a.side * x + y * pull) * 0.8, -a.side * y + x * pull), shut = d => { const [ux, uy] = uv(way + d); return [4, 8].some(q => blocked(e.x + ux * q, e.y + uy * q, 8)); };
-        a.past = [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100].find(d => d * (a.past || 0) >= 0 && !shut(d)) ?? 0;   // along a wall, past a column: as little off its way as it takes, on the side it began
-        a.way = way + a.past; e.moving = true;
-        const back = Math.abs(angDiff(a.way, DIR_DEG[B.dirs[e.view]])), v = B.gallop / 1000 * step * (back > 112 ? 0 : back > 67 ? 0.5 : 1), [ux, uy] = uv(a.way);     // it turns into its run first
+        const past = [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100].find(d => d * (a.past || 0) >= 0 && !shut(d));   // along a wall, past a column: as little off its way as it takes, on the side it began
+        if (past === undefined) { a.left = 0; e.aim = a.ang; return; }           // it has run into a corner: from here, then
+        a.past = past; a.way = way + past; e.moving = true;
+        const back = Math.abs(angDiff(a.way, DIR_DEG[B.dirs[e.view]])), v = B.gallop / 1000 * step * (g < e.still || back > 112 ? 0 : back > 67 ? 0.5 : 1), [ux, uy] = uv(a.way);     // it turns into its run first
         cbClampMove(e, e.x + ux * v, e.y + uy * v, (px, py) => blocked(px, py, 8));
       }
     }
@@ -388,12 +398,12 @@ function gbWave(e, A) {
 function gbStep(e, step) {
   const B = BOSSES[e.boss], h = cb.hero, a = e.act, p = e.phase - 1, g = cb.g;
   e.shownHp += (e.hp - e.shownHp) * Math.min(1, step / 260);
-  e.moving = false; e.cd = e.cd || {};
+  const strode = e.moving; e.moving = false; e.cd = e.cd || {};
   if (e.scripted) { e.aim = angTo(e, h); return; }
   if (a) {
     e.gallops = false; gbAct(e, a, step);
     if (g >= a.end) {
-      e.act = null; e.gbLift = 0; e.nextMove = g + gbv(B.rest ?? [650, 420], p);
+      e.act = null; e.gbLift = 0; if (!e.up?.startsWith('idle')) e.since = g; e.nextMove = g + gbv(B.rest ?? [650, 420], p);
       if (a.again > 0 && !a.pillar) { gbStart(e, a.A, { again: a.again - 1, tele: gbv(a.A.rebound, p) ?? 450 }); return; }
       const then = gbv(a.A.then, p); if (then && gbAbility(B, then)) gbStart(e, gbAbility(B, then));
     }
@@ -405,7 +415,8 @@ function gbStep(e, step) {
   }
   const d = apart(e, h), neck = gbNeck(B, angTo(e, h));
   e.aim = B.dirs.length === 1 ? 90 : angTo(e, h);
-  if (g >= e.nextMove && cbFoesSwing()) {
+  const free = g >= (e.still ?? 0) && gbStood(e);
+  if (g >= e.nextMove && free && cbFoesSwing()) {
     const ok = B.abilities.filter(A => ((B.phaseOf && B.phaseOf[A.id]) ?? A.phase ?? 1) <= e.phase && (e.cd[A.id] ?? 0) <= g && (!A.flank || Math.max(gbOpen(e, A, 1), gbOpen(e, A, -1)) > 2) && d - (A.shape === 'cone' ? neck : 0) <= (A.near ?? 1e9) && d >= (A.far ?? 0)
       && !(A.shape === 'summon' && alive().filter(o => o.summoned).length >= (A.max ?? 3)) && A.auto !== false);
     if (ok.length) {
@@ -414,18 +425,23 @@ function gbStep(e, step) {
       gbStart(e, pick); return;
     }
   }
-  e.gallops = !!B.gallop && d > (e.gallops ? 50 : 84);   // from afar; up close it stalks (boss.gd: FAR)
+  if (free && B.gallop && !!e.gallops !== (d > (e.gallops ? 50 : 84))) {      // from afar; up close it stalks (boss.gd: FAR)
+    e.gallops = !e.gallops; if (e.gallops) gbSetOff(e); else gbBrake(e, DIR_DEG[B.dirs[e.view]]);
+  }
+  if (g < (e.still ?? 0)) { e.moving = true; return; }     // it gathers itself, or brakes: on its spot
+  if (!strode && (!free || g < e.stuckAt + 400)) return;
   const mv = B.move || 'chase', sp = (gbv(e.gallops ? B.gallop : B.speed, p) ?? 0) / 1000 * (g < e.slowUntil ? 0.5 : 1) * step, ang = angTo(e, h), [ux, uy] = uv(ang);
   const test = mv === 'float' ? (x, y) => !inArena(x, y, 8) : (x, y) => blocked(x, y, 8);
   if (mv === 'rooted' || !sp) return;
   let dx = 0, dy = 0;
-  if (mv === 'chase') { if (d - neck > (B.stop ?? 40)) { dx = ux; dy = uy; } }
+  if (mv === 'chase') { if (d - neck > (B.stop ?? 40) + (strode ? 0 : 8) || strode && !free) { dx = ux; dy = uy; } }       // (8: not to and fro on the line)
   else {                                             // keep (and float): hold a band of distance, drifting round him
     const [lo, hi] = B.keep || [T(3), T(5)];
     if (d < lo) { dx = -ux; dy = -uy; } else if (d > hi) { dx = ux; dy = uy; }
     else { e.orbit = e.orbit || 1; dx = -uy * e.orbit * 0.6; dy = ux * e.orbit * 0.6; if (Math.random() < step / 3000) e.orbit = -e.orbit; }
   }
   if (dx || dy) { const before = [e.x, e.y]; cbClampMove(e, e.x + dx * sp, e.y + dy * sp, test); e.moving = e.x !== before[0] || e.y !== before[1]; if (!e.moving && mv !== 'chase') e.orbit = -(e.orbit || 1); }
+  if (e.moving !== strode) { e.since = g; if ((dx || dy) && !e.moving) e.stuckAt = g; }          // (against a column it doesn't tread on and off)
 }
 const gbOff = {};
 const GB_STRIKES = ['attack', 'slash', 'gore', 'cleave', 'lash', 'snap', 'slam', 'strike', 'swing', 'stab'];
@@ -440,7 +456,7 @@ function gbView(B, e, deg, spins) {
   const n = B.dirs.length, want = Math.max(0, B.dirs.indexOf(cbBossDeg(B, deg)));
   if (n < 8 || spins || e.view === undefined) return e.view = e.want = want;
   if (Math.abs(angDiff(deg, DIR_DEG[B.dirs[e.want]])) > 28) e.want = want;
-  if (e.view !== e.want && cb.g - (e.turnedAt ?? -1e9) >= 83) { e.view = (e.view + ((e.want - e.view + n) % n > n / 2 ? n - 1 : 1)) % n; e.turnedAt = cb.g; }
+  if (e.view !== e.want && gbStood(e) && cb.g - (e.turnedAt ?? -1e9) >= 83) { e.view = (e.view + ((e.want - e.view + n) % n > n / 2 ? n - 1 : 1)) % n; e.turnedAt = cb.g; }
   return e.view;
 }
 const gbStrikeAnim = B => B.strikeAnim !== undefined ? B.strikeAnim : (B.strikeAnim = GB_STRIKES.find(k => B.anims[k]) || null);
@@ -452,8 +468,14 @@ function gbDraw(ctx, e) {
   if (!a && hurtAt > e.hurtShownAt + 600) e.hurtShownAt = hurtAt;
   const MOVE = B.anims.walk ? 'walk' : B.anims.run ? 'run' : 'idle', DASH = B.anims.run ? 'run' : MOVE;
   // a strike's own wind-up drawings (<strike>_windup), where it has them, fill the telegraph up to the strike's first drawing
-  const windup = (strike, k) => { const w = B.anims[strike + '_windup']; if (w) { anim = strike + '_windup'; hold = true; f = Math.max(0, Math.min(w[1] - 1, Math.floor(k * w[1]))); } return !!w; };
-  let anim = 'idle', f = Math.floor(t / B.anims.idle[2]), push = 0, wob = 0, deg = e.aim, hold = false;
+  // (as many of them as there is time for, each up for a twelfth of a second: up to the last)
+  const windup = (strike, now, all) => {
+    const w = B.anims[strike + '_windup']; if (!w) return false;
+    const n = Math.max(1, Math.min(w[1], Math.floor(all / 75))), i = Math.max(0, Math.min(n - 1, Math.floor(now / Math.max(1, all) * n)));
+    anim = strike + '_windup'; hold = true; f = w[1] - 1 - Math.floor((n - 1 - i) * w[1] / n); first = !i; return true;
+  };
+  const beat = k => Math.floor(Math.max(0, t - (e.since ?? 0)) / B.anims[k][2]);       // a rest, or a gait, begins with its first drawing
+  let anim = 'idle', f = beat('idle'), push = 0, wob = 0, deg = e.aim, hold = false, first = false;
   if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
     const S = B.anims[gbStrikeAnim(B)], lands = a.kind === 'leap' ? a.hit : A.skid ? a.hit + A.ms : Infinity;
@@ -462,33 +484,45 @@ function gbDraw(ctx, e) {
       f = t < lands ? [0, 1, 1, 2][Math.floor((1 - (a.hit - t) / a.air) * 4)] : Math.min(S[1] - 1, Math.floor(S[1] / 2) + Math.floor((t - lands) / S[2]));
     }
     else if ((a.kind === 'charge' && (t >= a.hit && !a.stopped || a.running || a.loop && e.moving)) || (a.kind === 'mirror' && t < a.hit && e.moving) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) {
-      anim = DASH; f = Math.floor(t / (B.bound ? B.anims[DASH][2] : 55)); deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.kind === 'mirror' ? e.aim : a.running ? a.way : a.ang;
+      anim = DASH; f = B.bound ? beat(DASH) : Math.floor(t / 55); deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.kind === 'mirror' ? e.aim : a.running ? a.way : a.ang;
       const k = a.kind === 'leap' ? 1 - (a.hit - t) / a.air : a.kind === 'charge' && !a.loop ? (t - a.hit) / A.ms : -1;
-      if (B.bound && k >= 0) { hold = true; f = B.bound[Math.min(B.bound.length - 1, Math.floor(k * B.bound.length))]; }
+      if (B.bound && k >= 0) { hold = true; f = B.bound[Math.min(B.bound.length - 1, Math.floor(k * B.bound.length))]; if (f.length) [anim, f] = f; }
     }
     else if (a.dazed) { wob = Math.round(Math.sin(t / 70) * 2); f = 0; }
     else if (name) {                                 // wind up over the telegraph to its strike frame, then play out
       const n = B.anims[name][1], hf = Math.min(n - 1, A.hitFrame ?? Math.floor(n / 2)), ms = B.anims[name][2], own = B.anims[name + '_windup'], go = a.hit - hf * ms;
       anim = name; hold = true;
-      if (own && t < go) windup(name, (t - a.g0) / Math.max(1, go - a.g0));
+      if (own && t < go) windup(name, t - a.g0, go - a.g0);
       else if (own) f = Math.min(n - 1, Math.floor((t - go) / ms));
       else f = t < a.hit ? Math.min(hf - 1, Math.floor((t - a.g0) / Math.max(1, (a.hit - a.g0) / Math.max(1, hf)))) : Math.min(n - 1, hf + Math.floor((t - a.hit) / ms));
       if (f < 0) f = 0;
-    } else if (a.kind === 'leap' && t < a.hit && windup(gbStrikeAnim(B), (t - a.g0) / Math.max(1, a.hit - a.air - a.g0))) { /* it crouches */ }
+    } else if (a.kind === 'leap' && t < a.hit && windup(gbStrikeAnim(B), t - a.g0, a.hit - a.air - a.g0)) { /* it crouches */ }
     else if (t < a.hit) { wob = Math.round(Math.sin(t / 30) * Math.min(1, (t - a.g0) / (a.hit - a.g0)) * 2); push = -3 * Math.min(1, (t - a.g0) / 300); }
     else push = Math.max(0, 6 - (t - a.hit) / 40);
     if (a.A.roam && t >= a.hit && t < a.end - (A.after ?? 450)) { anim = gbStrikeAnim(B) || MOVE; hold = true; f = Math.max(0, Math.min(B.anims[anim][1] - 1, A.hitFrame ?? Math.floor(B.anims[anim][1] / 2))); deg = (t * 0.9) % 360; push = 0; wob = 0; }
     if (a.kind === 'charge' && t < a.hit && !a.running && !a.loop) {         // lowers itself, paws, leans back: then goes
       const from = a.flank ? a.hit - A.lockMs : a.g0, sa = gbStrikeAnim(B);         // (after its half circle: from where it stops)
       push = -4 * Math.max(0, Math.min(1, (t - from) / 300)); deg = a.ang;
-      if (sa && !A.anim) { if (!windup(sa, Math.max(0, t - from) / Math.min(660, a.hit - from))) { anim = sa; hold = true; f = Math.max(0, Math.min(1, Math.floor((t - from) / 260))); } wob = t > a.hit - 300 ? Math.round(Math.sin(t / 25)) : 0; }
+      if (sa && !A.anim) {
+        if (windup(sa, Math.max(0, t - from), Math.min(660, a.hit - from))) push = 0;                       // (it is drawn: its paws stay where they are)
+        else { anim = sa; hold = true; f = Math.max(0, Math.min(1, Math.floor((t - from) / 260))); wob = t > a.hit - 300 ? Math.round(Math.sin(t / 25)) : 0; }
+      }
     }
-  } else if (t - e.hurtShownAt < 160) push = -2 * (1 - (t - e.hurtShownAt) / 160);
-  else if (e.moving) { anim = e.gallops ? DASH : MOVE; f = Math.floor(t / B.anims[anim][2]); }
+  } else {
+    if (e.moving) { anim = e.gallops ? DASH : MOVE; f = beat(anim); }
+    if (t - e.hurtShownAt < 160) push = -2 * (1 - (t - e.hurtShownAt) / 160);
+  }
+  // it gathers itself before its gallop as at the start of a threat; it brakes out of it as at the end of its bite, and goes on in
+  // the next drawing of whatever it began with that (hound.gd: _frame)
+  const since = g - (e.slid?.at ?? -1e9), brakes = a ? a.brakes && first && since < 400 : since < 166;
+  if (g < (e.offAt ?? 0) && anim === DASH) { anim = gbStrikeAnim(B) + '_windup'; f = 0; hold = true; }
+  else if (brakes) { f = a || since < 83 ? 4 : 5; anim = gbStrikeAnim(B); hold = true; }
   const bob = B.move === 'float' ? Math.round(Math.sin(t / 420) * 2) - (B.hover ?? 6) : (anim === 'idle' && B.anims.idle[1] === 1 && !a ? Math.floor(t / 650) % 2 : 0);
-  const slide = e.slid ? Math.min(1, Math.max(0, 1 - (g - e.slid.at) / 170)) ** 2 : 0, back = slide ? [Math.round(e.slid.x * slide), Math.round(e.slid.y * slide)] : [0, 0];
-  const [pux, puy] = uv(deg), ox = Math.round(pux * push) + wob - back[0], oy = Math.round(puy * push * 0.6) + bob - (e.gbLift || 0) - back[1];
   const R = gbRows(B, e, anim), [row0, n] = R, d = gbView(B, e, deg, a && a.A.roam), col = hold ? Math.min(f, n - 1) : f % n;
+  if (e.up !== anim + d + '.' + col) { e.up = anim + d + '.' + col; e.upAt = g; }
+  const slide = brakes ? Math.max(0, 1 - since / 170) ** 2 : 0, led = brakes ? beastShadow(B, DIR_DEG[B.dirs[d]], anim, col).slice(2) : [0, 0];       // its body is where it is, its paws where they will be
+  const back = brakes ? [Math.round(e.slid.x * slide) + led[0], Math.round(e.slid.y * slide) + led[1]] : [0, 0];
+  const [pux, puy] = uv(deg), ox = Math.round(pux * push) + wob - back[0], oy = Math.round(puy * push * 0.6) + bob - (e.gbLift || 0) - back[1];
   const oc = off.getContext('2d');
   oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
   blit(oc, R[3] || B.sheet, col * c, (row0 + d) * c, c, c, 0, 0);

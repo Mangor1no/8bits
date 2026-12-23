@@ -89,10 +89,11 @@ def run(i):
     return dict(flow=i / 6 + .5, end_on=1 / 6, wag=18, speed=RUN_SPEED / FPS, streak=(.5, .6, .8, 1, .8, .6)[i], **RUN[i])
 
 
-# the bite's wind-up fills the warning (650 ms): it sinks, coils and creeps back, teeth bared, its fire standing up
+# the bite's wind-up fills the warning (650 ms): it sinks, coils and creeps back, teeth bared, its fire standing up, its tail
+# only after it. (In the first of these it also gathers itself before a gallop: hound.gd)
 COIL = [
     dict(hips=(-2, 0, -3), chest=(-3, -4, -6), neck=-4, head=2, jaw=6, ears=30, rf=(13, 0, 0), lf=(22, 4, 10), rh=(-19, 0, 0),
-         lh=(-9, 0, 0), scap=(1, 2), bristle=.35, tail=(14, 4)),
+         lh=(-9, 0, 0), scap=(1, 2), bristle=.35, tail=(5, 0)),
     dict(hips=(-5, -1, -11), chest=(-8, -9, -14), neck=0, head=9, jaw=17, ears=56, rf=(18, 0, -4), lf=(27, 0, -4), rh=(-18, 0, 8),
          lh=(-10, 0, 4), scap=(5, 6), bristle=.85, flare=1.12, tail=(38, 8), sway=(1.4, -1)),
     dict(hips=(-6.5, -1.5, -13), chest=(-10, -10, -15), neck=0, head=11, jaw=22, ears=60, rf=(18, 0, -4), lf=(27, 0, -4),
@@ -105,7 +106,8 @@ def attack_windup(i):
     return dict(flow=i / 4, wag=20, **COIL[i])
 
 
-# the bite: the launch, THE SMEAR, the jaws, THE SNAP (the hit), the rebound with a shake of the head, back
+# the bite: the launch, THE SMEAR, the jaws, THE SNAP (the hit), the rebound with a shake of the head, back. (It springs into its
+# lunge in the first of these, and brakes out of its gallop in the last two: hound.gd)
 BITE = [
     dict(hips=(-4, -2, 0), chest=(-1, 4, 13), neck=-5, head=6, jaw=28, ears=40, rf=(13, 9, 48), lf=(19, 10, 36), rh=(-20, 0, 24),
          lh=(-12, 0, 18), scap=(3, 3), stretch=1.07, bristle=.6, wind=.35, flare=1.15, tail=(14, 22)),
@@ -119,7 +121,7 @@ BITE = [
     dict(hips=(9, 0, -5), chest=(9, -6, -11), neck=2, head=-12, jaw=7, ears=40, rf=(27, 0, 0), lf=(35, 0, 0), rh=(-9, 0, 0),
          lh=(-1, 0, 0), scap=(3, 4), stretch=.97, flare=1.05, tail=(22, 0), sway=(-2.4, .8)),
     dict(hips=(2, .8, 1), chest=(1, 1.4, 4), neck=-3, head=3, jaw=4, ears=10, rf=(12, 3, 22), lf=(19, 0, 0), rh=(-17, 2.4, 14),
-         lh=(-8, 0, 0), scap=(0, 1), bristle=.29, tail=(4, 2), sway=(.8, 0))]
+         lh=(-8, 0, 0), scap=(0, 1), bristle=.29, tail=(-4, -10), sway=(.8, 0))]
 
 
 def attack(i):
@@ -146,8 +148,9 @@ def howl_windup(i):
     return dict(flow=i / 4, wag=30, **INHALE[i])
 
 
-# the howl: the chest leads, THE SMEAR, thrown past the sky, a settle, THE BURST (the hit), a quiver, down again. Its tail is
-# pressed flat as the head flies up, dips, and whips up with the burst (he sits: the first 28 degrees of its lift only level it)
+# the howl: the chest leads, THE SMEAR, thrown past the sky, a settle, THE BURST (the hit), a quiver, the release while he still
+# sits, up. Its tail is pressed flat as the head flies up, dips, whips up with the burst and sinks last (he sits: the first 28
+# degrees of its lift only level it)
 HOWL = [
     _sit(hips=(2, -12, 24), chest=(-5, 2, 24), neck=-30, head=-26, jaw=2, ears=40, flare=.8, bristle=-.5, tail=(-4, 20)),
     _sit(hips=(3, -12.5, 28), chest=(-2, 2.4, 30), neck=6, head=36, jaw=18, ears=30, rf=(9.5, 0, 14), lf=(17, 0, 10), flare=.95,
@@ -158,9 +161,9 @@ HOWL = [
     _sit(hips=(3, -13, 29), chest=(-3, 3.4, 34), neck=25, head=76, jaw=38, ears=50, rf=(9.5, 0, 12), lf=(16.5, 0, 12), flare=1.7,
          bristle=.6, tail=(88, -50), wag=46),
     _sit(hips=(3, -13, 28), chest=(-3, 2.2, 31), neck=21, head=68, jaw=31, ears=50, flare=1.44, bristle=.45, tail=(50, 14), wag=40),
-    _sit(hips=(3, -13, 28.5), chest=(-3, 2.8, 32.5), neck=23, head=72, jaw=34, ears=50, flare=1.34, bristle=.35, tail=(66, -24), wag=42),
-    dict(STAND, hips=(2, -6, 11), chest=(-2, 1, 12), neck=-3, head=10, jaw=5, ears=16, rh=(-12, 0, -14), lh=(-3, 0, -14), flare=1.04,
-         tail=(6, 4))]
+    _sit(hips=(3, -12, 25), chest=(-2, 1.6, 25), neck=8, head=38, jaw=15, ears=30, flare=1.2, bristle=.2, tail=(44, -10), wag=38),
+    dict(STAND, hips=(2, -5, 9), chest=(-2, -.6, 8), neck=-7, head=0, jaw=4, ears=10, rh=(-12, 0, -14), lh=(-3, 0, -14), flare=1.08,
+         tail=(34, -10))]
 
 
 def howl(i):
