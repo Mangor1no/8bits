@@ -39,6 +39,18 @@ SEAT = Limb('hind', '''hp: -6,6 -1,9.6 4.4,8.4 8.4,3.6 9.4,-3 7.6,-9 toe: 5.6,2 
     ('5', 'hp: -1,8 3.4,7.4 6.4,3.6 ~2,-1.4,-1.6 1,2.4 ~1,-1,-2 -1.4,5'), ('2', 'hp: -9,-6 10,-5 9,-11 toe: 8,3 8,-5 -8,-5'),
     ('3', 'toe: -4.4,.8 -2,1.8 2,1.8 4.4,.8 4.6,-1.2 -4.6,-1.2'), ('1', 'toe: -8,-1.8 8,-1.8 8,-5 -8,-5')], [],
     'toe: -3,-2.6 0,-2.6 3,-2.6')                                       # its haunches, to both sides of it as it lies
+# sitting up, the thighs bulge out past the forelegs, a hind paw beside each forepaw: the light falls on each of them by itself
+SIT = Limb('hind', '''hp: -6,3 0,4.6 5,3.6 8.8,-.6 10.8,-5.6 10.8,-9.4 9,-12.8 toe: 4.8,2.8 6.4,.8 6.2,-1.8 4.8,-3.6! -4.6,-3.6! -5.6,-1
+ hp: -7,-10''', [
+    ('2', 'hp: -9,7 13,7 14,-24 -9,-24'),
+    ('2', 'toe: -5,2.6 6.6,2.6 6.6,-2 -5,-2'), ('3', 'toe: -1.6,1.8 1.4,2.4 4,1.8 5,.4 4.6,-.6 -1.6,-.6'),
+    ('1', 'toe: -8,-2 8,-2 8,-5 -8,-5')],
+    [('o', 'toe: .4,-.6 .4,-3.5'), ('o', 'toe: 3.4,-.6 3.4,-3.5')], 'toe: 1.8,-2.6 4.8,-2.4')
+SIT_LIT = [('1', 'hp: 1,-4 4.4,-7 7.6,-10.4 10,-13 11,-20 -3,-20'),
+           ('3', 'hp: 3,4 -4.6,3.8 -8.6,-.6 -10.6,-5.6 -10.4,-9.4 ~2,1.2,-1.6 -6.4,-6.4 ~1,1,-1.6 -3,-3'),
+           ('4', 'hp: -2,3.6 -6,2.4 -8.4,-1.4 -9.4,-5 -9.2,-7 ~2,1.4,-1.2 -5.6,-2.4 ~1,1,-1.4 -3,1')], [
+          ('1', 'hp: 13,-1 10.4,-3.6 8.6,-7.4 5.4,-10 1,-11 -3,-20 13,-20'),
+          ('3', 'hp: 1,5 5,3.4 7.6,.2 8,-2.4 ~2,-.8,-1.6 4,-5.4 ~1,-1,-1.6 1,-3')]
 
 
 def body(cv, b, lies):
@@ -221,19 +233,23 @@ def tail_aside(pose, cheek):
 
 def draw(pose):
     pose.solve()
-    pose = staged(pose, bow=18, ears=66, tail=30 if pose.head > HOWLS else 10, wag=42, curl=66)
+    planned, pose = pose, staged(pose, bow=18, ears=66, tail=30 if pose.head > HOWLS else 10, wag=42, curl=66,
+                                 low=('rf', 'lf') if pose.bites else ())        # (at a gallop its hind paws show under them)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     lifted = clamp(pose.head / 60, 0, 1) if pose.head > HOWLS else 0.0          # the chin off the collar
 
     def leg(key, r):
+        if pose.sits and not pose.lies and key[1] == 'h':
+            d = SIT._replace(tones=SIT.tones[:1] + SIT_LIT[r < 0] + SIT.tones[1:])
+            return seat(cv, 'right hind' if r > 0 else 'left hind', d, v, pose, key, r, None, None, r > 0, (math.copysign(6.6, -r), 0))
         if pose.lies and key[1] == 'h':
             return seat(cv, 'right hind' if r > 0 else 'left hind', SEAT, v, pose, key, r, FAR, None, r > 0)
         d, on, far = (HIND, {'hp': b['hp']}, True) if key[1] == 'h' else (FORE, {'ch': b['ch']}, False)
         j0 = [v.at(x, z, r) for x, z in leg_rest(d.kind)]
         side = 'right' if r > 0 else 'left'
         if not far:                                                             # a pounce spreads its paws, and lying down,
-            r += math.copysign(2.6 if pose.lies else clamp((getattr(pose, key)[1] - 6) * .3, 0, 5), r)      # with its head on them
+            r += math.copysign(2.6 if pose.lies else clamp((getattr(planned, key)[1] - 6) * .3, 0, 5), r)      # with its head on them
         return limb(cv, f'{side} {d.kind}', d, j0, v.leg(pose, key, r), on, (j0[3][0], 0), FAR if far else None, flip=r > 0)
 
     raised = clamp(pose.bristle, 0, 1)
@@ -259,7 +275,8 @@ def draw(pose):
     hang = 24 if pose.swing[0] == 2 else -6 if pose.sits else -6 + 44 * raised  # in a rage it is held out flat, and lower,
     cheek = b['ck'](16.6, 16.8)[1] - (0 if pose.lies else (6 + 36 * pose.wind) * raised)        # clear of the mane's fire
     tail = tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), hang, False, 0, *tail_aside(pose, cheek), arcs=SWING, late=.8)
-    parts = [tail, leg('rh', 9.4), leg('lh', -9.4), body(cv, b, pose.lies),
+    hind = 9.4 if pose.sits else 7.4                                            # (standing, a pixel of them beside the forelegs
+    parts = [tail, leg('rh', hind), leg('lh', -hind), body(cv, b, pose.lies),   # was two outlines side by side: a black bar)
              leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), (0, 50, -50)),
              ruff(cv, b) if lifted else bib(cv, pose)]
     laid = 0, -7.6 + 5 * lifted, 1.42 - .3 * lifted

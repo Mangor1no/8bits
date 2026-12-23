@@ -388,7 +388,10 @@ func _ready() -> void:
 		await frames(1)
 	check(highest > 12.0 and gh.lift == 0.0 and hero.hp == 987, "the hound pounces on him (%.0f px high, %d HP)" % [highest, 1000 - hero.hp])
 	check(gh.marker.visible and gh.marker.landed_at >= 0, "its marker is white as it lands")
+	await frames(1)
+	var ahead := gh.shadow.position
 	check(await until(func(): return gh.state == "windup") and gh.attack == "attack", "and it bites at once")
+	check(ahead == Vector2(0, 4) and gh.shadow.position == Vector2.ZERO, "its shadow goes with its body as it lands, and comes back %s" % ahead)
 	# The Hunt: half round him, then a lunge down the line it shows: it takes whoever stands there, not who steps off it
 	var hunted := []
 	for steps_off in [false, true]:
@@ -423,8 +426,11 @@ func _ready() -> void:
 	gh._rest(0)
 	check(await until(func(): return gh.pack.size() == 2) and gh.attack == "howl" and gh.pack.all(func(w): return not w.dead and gh._room().has_point(w.position)),
 		"at half its HP its howl calls two gloom-wolves")
+	var sat: bool = gh.shadow.texture == gh.broad[gh.dir]
 	gh.roused = false
 	gh._rest(5000)
+	await frames(2)
+	check(sat and gh.shadow.texture == gh.footprints[gh.dir], "as it sits to howl its shadow is broader than as it stands")
 	gh.position = Vector2(120, 130)
 	hero.safe_until = 0
 	gh.dir = 0

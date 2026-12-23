@@ -15,7 +15,7 @@ const OWN := {
 	"crash": [250, 250, "attack", [3, 4, 5]],
 	"circle": [1900, 1500, "run", []],                 # at most: it is as long as the way round
 	"lock": [400, 400, "attack_windup", [0, 1, 2, 3]],
-	"lunge": [380, 380, "run", [2, 3, 3, 4]],
+	"lunge": [380, 380, "run", [3, 4, 4, 5]],
 	"skid": [250, 250, "attack", [3, 4, 5]],
 }
 const EVERY := {"pounce": [4200, 3200], "hunt": [6500, 5000], "howl": [9000, 9000], "pack": [16000, 16000]}
@@ -28,6 +28,10 @@ const ROUND := deg_to_rad(165)
 const WIDE := [[51.0, 72.0], [42.0, 58.0]]             # how far from him it circles, at its gallop: closer, so sooner round
 const LUNGE := 128.0
 const SKIDS := 0.14                                    # the last of its lunge, braking
+const BRAKES := [9.0, 170.0]                           # px and ms: it slides so far on out of its gallop
+const LOW := {"howl_windup": [1, 3], "howl": [0, 6], "death": [5, 7], "dissolve": [0, 8]}   # the drawings in which it
+const BROAD := [0.9, 1.45]                             # sits or lies: its shadow is so much shorter and broader then
+const AHEAD := [0, 5, 10, 12, 9, 2]                    # px: so far ahead is its body in each drawing of its bite, its shadow too
 const JAWS := 11.0                                     # px ahead of its middle, close to the ground
 const PACK := 2
 
@@ -36,7 +40,10 @@ var again := {}                                        # when each move can come
 var from := Vector2.ZERO                               # a leap or lunge: from here
 var goal := Vector2.ZERO                               # to there
 var lift := 0.0
-var aloft: Array = []                                  # its shadow while it is up
+var aloft: Array = []                                  # its shadow while it is up,
+var broad: Array = []                                  # and as it sits or lies
+var slid := Vector2.ZERO                               # how far it slid as it braked, and since when
+var slid_at := 0
 var round_him := 0.0                                   # the hunt: where round him it is, which way it runs,
 var side := 1.0                                        # how far it still has to go, and how it passes a column
 var left := 0.0
@@ -47,7 +54,9 @@ var pack: Array[Foe] = []
 func _ready() -> void:
 	super()
 	collision_mask = WALLS                             # its pack makes way for it
-	aloft = range(8).map(func(d): return footprint(length * 0.8, float(info["shadowW"]) * 0.8, d * PI / 4.0))
+	var width := float(info["shadowW"])
+	aloft = range(8).map(func(d): return footprint(length * 0.8, width * 0.8, d * PI / 4.0))
+	broad = range(8).map(func(d): return footprint(length * BROAD[0], width * BROAD[1], d * PI / 4.0))
 	var wolf: Dictionary = Game.data("enemies/shadows.json")["gloom-wolf"]
 	pages.append(Game.tex(wolf["sheet"]))
 	for a: Array in wolf["anims"].values():
@@ -117,7 +126,7 @@ func _own(t: int, hero: Hero) -> void:
 		"leap":
 			marker.progress = 0.6 + k * 0.4
 			global_position = from.lerp(goal, k)
-			_lift(4.0 * HIGH * k * (1.0 - k))
+			lift = 4.0 * HIGH * k * (1.0 - k)
 			if over:
 				_land(hero, damage)
 				Game.shake(4, 300)
@@ -155,7 +164,32 @@ func _striking() -> bool:
 	return super() or state in ["leap", "crash", "lunge", "skid"]
 
 
+func _rest(ms: int) -> void:
+	_brake()
+	super(ms)
+
+
+func _begin(strike: String, hero: Hero) -> void:
+	_brake()
+	super(strike, hero)
+
+
+func _brake() -> void:
+	## Out of its gallop it slides on a little. It is there at once, and only seen to slide there (_frame): what it aims from
+	## there doesn't move under him.
+	if anim != "run":
+		return
+	anim = ""
+	var on := Vector2.from_angle(dir * PI / 4.0) * BRAKES[0]
+	var stop := move_and_collide(on, true)
+	slid = stop.get_travel() if stop else on
+	slid_at = Game.now()
+	global_position += slid
+	_dust(0.9)
+
+
 func _pounce(hero: Hero) -> void:
+	_brake()
 	var to := hero.global_position - global_position
 	var way := to.normalized()
 	goal = hero.global_position - way * Vector2(1, FLAT) * length * 0.7       # its forepaws come down on him, not its middle
@@ -230,6 +264,7 @@ func _clear(way: Vector2) -> Vector2:
 
 
 func _lock(hero: Hero) -> void:
+	_brake()
 	var to := hero.global_position - global_position
 	if test_move(global_transform, to):
 		_pounce(hero)
@@ -299,21 +334,24 @@ func _dust(ahead: float) -> void:
 	FX.impact(get_parent(), "step-dust", global_position + paws, 0)
 
 
-func _lift(px: float) -> void:
-	lift = px
-	sprite.position.y = -roundf(px)
-
-
 func _frame(loop: bool) -> void:
 	super(loop or state == "circle")
-	if dead or not OWN.has(state):
-		return
-	var shown: Array = OWN[state][3]
-	if shown:
-		var k := float(Game.now() - state_at) / float(OWN[state][int(roused)])
-		set_frame(int(info["anims"][anim][0]) + dir, shown[clampi(int(k * shown.size()), 0, shown.size() - 1)])
-	if lift > 5.0:
-		shadow.texture = aloft[dir]
+	if freed == null:
+		var back := maxf(0.0, 1.0 - float(Game.now() - slid_at) / BRAKES[1])
+		shadow.position = (-slid * back * back).round()
+		sprite.position = shadow.position - Vector2(0, roundf(lift))
+		var low: Array = LOW.get(anim, [1, 0])
+		if sprite.frame_coords.x >= low[0] and sprite.frame_coords.x <= low[1]:
+			shadow.texture = broad[dir]
+	if not dead and OWN.has(state):
+		var shown: Array = OWN[state][3]
+		if shown:
+			var k := float(Game.now() - state_at) / float(OWN[state][int(roused)])
+			set_frame(int(info["anims"][anim][0]) + dir, shown[clampi(int(k * shown.size()), 0, shown.size() - 1)])
+		if lift > 5.0:
+			shadow.texture = aloft[dir]
+	if anim == "attack" and freed == null:
+		shadow.position += (Vector2.from_angle(dir * PI / 4.0) * Vector2(1, 0.35) * AHEAD[sprite.frame_coords.x]).round()
 
 
 func take_hit(dmg: int, at: Vector2, tier: Dictionary, stun_ms := 0) -> void:
@@ -321,6 +359,7 @@ func take_hit(dmg: int, at: Vector2, tier: Dictionary, stun_ms := 0) -> void:
 	super(dmg, at, tier, stun_ms)
 	if OWN.has(state):
 		state_at += maxi(0, stop_until - t)            # a blow stops it in the air, too: then the leap goes on
+	slid_at += maxi(0, stop_until - t)
 
 
 func on_death() -> void:
@@ -332,5 +371,5 @@ func on_death() -> void:
 
 
 func _end(hero: Hero) -> void:
-	_lift(maxf(0.0, lift - 1.5))                       # struck down out of a leap
+	lift = maxf(0.0, lift - 1.5)                       # struck down out of a leap
 	super(hero)

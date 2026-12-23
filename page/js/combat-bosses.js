@@ -23,6 +23,7 @@ const gbNeck = (B, deg) => Math.abs(uv(deg)[0]) * (B.shadowL ?? 0);
 const gbJaws = (e, deg, neck) => { const [ux, uy] = uv(deg); return { x: e.x + ux * neck, y: e.y - 6 + uy * neck * 0.5 }; };
 const gbOwner = e => e.boss ? BOSSES[e.boss] : { name: cbShadowName(e) };   // a boss, or a mob using one ability
 function gbStart(e, A, opt = {}) {
+  if (e.gallops) gbBrake(e, DIR_DEG[BOSSES[e.boss].dirs[e.view]]);      // (it was running until now)
   const B = gbOwner(e), h = cb.hero, p = e.phase - 1, g = cb.g, tele = opt.tele ?? gbv(A.tele, p) ?? 800, ang = angTo(e, h);
   if (!opt.again) e.cd[A.id] = g + (gbv(A.every, p) ?? 0);
   e.moving = false; e.aim = ang; e.gbLift = 0;
@@ -185,6 +186,10 @@ function gbDust(e, deg, end) {
   const [ux, uy] = uv(deg), L = BOSSES[e.boss].shadowL * 0.8 * end, x = e.x + ux * L, y = e.y + uy * L * 0.35, g0 = cb.g, I = PROJ.impacts['step-dust'];
   cb.objs.push({ until: g0 + I.frames * 1000 / I.fps, sortY: () => y, draw: c => impactFrame(c, 'step-dust', Math.floor((cb.g - g0) * I.fps / 1000), Math.round(x), Math.round(y)) });
 }
+function gbBrake(e, deg) {                         // out of its gallop it slides on a little: it is there at once, and only seen to slide there
+  const [ux, uy] = uv(deg), x = e.x, y = e.y; cbClampMove(e, x + ux * 9, y + uy * 9, (px, py) => blocked(px, py, 8));
+  e.slid = { x: e.x - x, y: e.y - y, at: cb.g }; gbDust(e, deg, 0.9);
+}
 function gbAct(e, a, step) {                         // what an attack does once it lands
   const B = gbOwner(e), A = a.A, h = cb.hero, g = cb.g;
   if (a.kind === 'mirror') {                         // it moves as his reflection, across the middle of the arena; then cuts straight through it at him
@@ -214,8 +219,10 @@ function gbAct(e, a, step) {                         // what an attack does once
     if (a.running) {                                 // on from wherever it is now, however he moves (hound.gd: _circle)
       const within = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), x = e.x - h.x, y = (e.y - h.y) / 0.8, r = Math.hypot(x, y) || 1, deg = (dy, dx) => Math.atan2(dy, dx) * 180 / Math.PI;
       const turn = deg(y, x), pull = within((within(r, ...A.wide[e.phase - 1]) - r) / 24, -0.7, 0.7);      // out, or in, to its circle
-      a.left -= a.side * angDiff(turn, a.turn); a.turn = turn; a.ang = angTo(e, h); gbChargeLen(e, a, A);
-      if (g - a.g0 > 1900 || a.left <= 0) {
+      a.left -= a.side * angDiff(turn, a.turn); a.turn = turn;
+      const stops = g - a.g0 > 1900 || a.left <= 0; if (stops) gbBrake(e, a.way ?? a.ang);
+      a.ang = angTo(e, h); gbChargeLen(e, a, A);
+      if (stops) {
         if (a.len + a.w < apart(e, h)) { gbStart(e, gbAbility(B, A.over)); return; }      // a column in the way: over it
         Object.assign(a, { running: false, hit: g + A.lockMs, end: g + A.lockMs + A.ms + A.skid + 200 });
       } else {
@@ -479,16 +486,17 @@ function gbDraw(ctx, e) {
   } else if (t - e.hurtShownAt < 160) push = -2 * (1 - (t - e.hurtShownAt) / 160);
   else if (e.moving) { anim = e.gallops ? DASH : MOVE; f = Math.floor(t / B.anims[anim][2]); }
   const bob = B.move === 'float' ? Math.round(Math.sin(t / 420) * 2) - (B.hover ?? 6) : (anim === 'idle' && B.anims.idle[1] === 1 && !a ? Math.floor(t / 650) % 2 : 0);
-  const [pux, puy] = uv(deg), ox = Math.round(pux * push) + wob, oy = Math.round(puy * push * 0.6) + bob - (e.gbLift || 0);
-  const R = gbRows(B, e, anim), [row0, n] = R, d = gbView(B, e, deg, a && a.A.roam);
+  const slide = e.slid ? Math.min(1, Math.max(0, 1 - (g - e.slid.at) / 170)) ** 2 : 0, back = slide ? [Math.round(e.slid.x * slide), Math.round(e.slid.y * slide)] : [0, 0];
+  const [pux, puy] = uv(deg), ox = Math.round(pux * push) + wob - back[0], oy = Math.round(puy * push * 0.6) + bob - (e.gbLift || 0) - back[1];
+  const R = gbRows(B, e, anim), [row0, n] = R, d = gbView(B, e, deg, a && a.A.roam), col = hold ? Math.min(f, n - 1) : f % n;
   const oc = off.getContext('2d');
   oc.clearRect(0, 0, c, c); oc.globalCompositeOperation = 'source-over';
-  blit(oc, R[3] || B.sheet, (hold ? Math.min(f, n - 1) : f % n) * c, (row0 + d) * c, c, c, 0, 0);
+  blit(oc, R[3] || B.sheet, col * c, (row0 + d) * c, c, c, 0, 0);
   const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6]
     : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }
-  const sw = B.shadowW ?? Math.round(c * 0.17), [sx, sy] = B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]]) : [sw, sw * 0.3];
+  const sw = B.shadowW ?? Math.round(c * 0.17), [sx, sy, dx = 0, dy = 0] = B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]], anim, col) : [sw, sw * 0.3];
   let vis = 1;
   if (a && a.A.burrow) {                             // Burrow: sinks out of sight, a ripple runs to the circle, bursts up there
     const sink = a.hit - a.air;
@@ -502,7 +510,7 @@ function gbDraw(ctx, e) {
   }
   ctx.globalAlpha = vis;
   ctx.fillStyle = 'rgba(12,21,41,0.35)';
-  ctx.beginPath(); ctx.ellipse(Math.round(e.x), Math.round(e.y) + 1, Math.max(4, sx - (e.gbLift || 0) / 3), Math.max(2, sy - (e.gbLift || 0) / 10), 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(Math.round(e.x) - back[0] + dx, Math.round(e.y) + 1 - back[1] + dy, Math.max(4, sx - (e.gbLift || 0) / 3), Math.max(2, sy - (e.gbLift || 0) / 10), 0, 0, Math.PI * 2); ctx.fill();
   ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy);
   ctx.globalAlpha = 1;
   if (vis < 1) return;

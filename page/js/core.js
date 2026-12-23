@@ -55,7 +55,7 @@ function blit(ctx, path, sx, sy, sw, sh, dx, dy) {
 // (skill sprite-shadows), a pixel ellipse 19 x 5 on the feet like the one the sheets used to carry.
 const SHADOW_SHADE = '#9088b0';
 const shadowMasks = {};
-function groundShadow(ctx, x, y, rx = 9.5, ry = 2.6) {
+function groundShadow(ctx, x, y, rx = 9.5, ry = 2.6, ox = 0, oy = 0) {
   const key = rx + ',' + ry;
   if (!shadowMasks[key]) {
     const w = Math.ceil(rx) * 2 + 1, h = Math.ceil(ry) * 2 + 1, c = document.createElement('canvas');
@@ -69,13 +69,17 @@ function groundShadow(ctx, x, y, rx = 9.5, ry = 2.6) {
   }
   const m = shadowMasks[key];
   ctx.save(); ctx.globalCompositeOperation = 'multiply';
-  ctx.drawImage(m, Math.round(x) - (m.width - 1) / 2, Math.round(y) - (m.height - 1) / 2);
+  ctx.drawImage(m, Math.round(x) + ox - (m.width - 1) / 2, Math.round(y) + oy - (m.height - 1) / 2);
   ctx.restore();
 }
-// the half width and height of the shadow of a boss on four legs (bosses.json shadowL): it lies along the body, facing `deg`
-const beastShadow = (B, deg) => {
+// the half width and height of the shadow of a boss on four legs (bosses.json shadowL), and how far it is off its feet: it lies
+// along the body, facing `deg`. In drawing `f` of an action in which it sits or lies it is shorter and broader (boss-data.js:
+// low), and in its bite it goes ahead with the body (ahead)
+const beastShadow = (B, deg, anim, f) => {
+  const low = B.low && B.low[anim], down = low && f >= low[0] && f <= low[1], L = B.shadowL * (down ? 0.9 : 1), W = B.shadowW * (down ? 1.45 : 1);
   const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
-  return [Math.round(Math.hypot(B.shadowL * c, B.shadowW * s)), Math.round(0.35 * Math.hypot(B.shadowL * s, B.shadowW * c))];
+  const on = B.ahead && anim === 'attack' ? B.ahead[f] : 0;
+  return [Math.round(Math.hypot(L * c, W * s)), Math.round(0.35 * Math.hypot(L * s, W * c)), Math.round(on * c), Math.round(on * 0.35 * s)];
 };
 function ground(ctx) {
   const g = $('ground').value;

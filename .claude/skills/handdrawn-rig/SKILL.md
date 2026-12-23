@@ -69,7 +69,8 @@ and recoil. A rotated limb is a sketch to redraw.
   3–4 tones for each second material (ruff, socks), lit from the top left.
 - **Big readable eyes**: at least 2 × 2 with a glint. Expressions per head drawing (rest, bite, hurt).
 - Small details: fur tufts on edges, creases at the thigh and shoulder, claws, fangs.
-- Draw the far limbs one step darker (`FAR` map), placed so near and far legs never merge.
+- Draw the far limbs one step darker (`FAR` map), placed so near and far legs never merge. One step, not two: two left black
+  blocks with no hock and no toes. Their claws are dimmer too, or a hind paw looks as near as a forepaw.
 - Check every drawing at 1×, 3× and 24× (scratch viewer); judge it next to the fox and the hero.
 
 ## Animation: the user's five rules (2026-12-22)
@@ -179,6 +180,21 @@ What the views taught:
   lags far behind the body without the wind of its speed in it (a wing: `_late` caps the lag). Look for these in every drawing.
 - **Specks**: `clean` drops islands of up to 8 px of coat in the fire and of fire in the coat. They read as dirt. A gap that the
   drawing closes in on is filled with the coat's shade, right between legs but a hole in the fire: a part's `gap` tone fills it there.
+- **No cluster under 6 px** (`LEAST`). A tone is a decision, so a tone of 1 to 3 px that nobody decided on is noise. Most came from
+  stacking: a part covers all but two pixels of another's light, or a tuft ends just past the part in front of it. So
+  `compose` judges it at the end, on the whole picture (`pen.settle`): such a cluster takes the tone that lies most round it.
+  What is put down pixel by pixel stays (`line`, `stamp`, `dot`: eyes, fangs, claws, whiskers), and so do the reds and the gold.
+  A check by kind of material had missed them (pale fur on dark fur is all "coat"): count by brightness, over every drawing, and
+  set the count beside the packs'. A shape that must poke out from behind another does it by 4 px or more, or not at all.
+- **Black blots come from lines, not from paint.** Only a bit of 1 or 2 px may take the line's own tone: a tuft of cheek fur with
+  nothing but lines round it turned black, and the count of specks called that better. A patch of coat shut in by the fire is worth
+  what its outline leaves free, 6 px at the hound's edge and 12 inside the fire (`INSIDE`). A leg that shows only a sliver at the
+  waist is two lines and no leg: leave it out, for the whole action at once. After any cleaning rule, look at what it painted.
+- **A strip of 1 or 2 px between two parts is a black bar**, because both draw their line on it: a bit of the back between the mane
+  and the tail, a hind leg a pixel wider than the foreleg in front of it. A rule that removed thin strips left dents and once cut
+  the tail off, so change the drawing: the fire has a root all along the back (`rooted`), the tail begins where it leaves the
+  rump (`docked`), and a leg behind another shows 3 px or more, or none. Find them by counting dark pixels that lie 3 or more thick.
+- **A foreleg flung out ahead passes in front of the chest fur** (`flung` in `quarter_front.py`), or it is a paw without a leg.
 - **A falling body leaves its fire behind it**, above and back. It never shrinks on the way down and grows again as he lands.
 - **Between a high fire and a streaming one it is still big**, only bent back: at the launch it had shrunk, and grew again in the leap.
 - **At full speed fire is torn into tongues** that end at different places (`torn` in `fire.licks`), the front ones on top. All of them
@@ -200,6 +216,9 @@ What the views taught:
   a skirt). Unless all its tongues hang, leave the fall out, and give the standing crown a ragged root (`hem`), or its lower
   edge is a square bite. The coat at the tail's root goes under the mane, only its flame over it. Speed lays the crown flat.
 - **Ears stand as high over the skull in every view**, and a forward flick must not lengthen them from behind: that is a hare.
+  A view that bows the head less than planned (`staged(bow=...)`) must lay the ears back that much less too: in the breath before
+  the howl they stuck out sideways from the front and stood upright in the other four. From behind, the far ear of a bowed head
+  turns forward as it is laid back and hangs over the brow like a visor, so the limit falls with the head there.
 - **A foreshortened tail** needs shorter side licks and a thinner end, none past its tip, or it is a hand or a claw. From the
   front the body hides it: draw it past the flank (`tail_aside`), never up through the mane (a cowlick) or off the neck (a wing).
   From behind it is nearest to us: it still needs its licks and its dark coat running into the fire, or it is a violet banana.
@@ -241,7 +260,10 @@ What the views taught:
   shut or open): set its threshold where no cycle crosses it for one drawing, and alike in every view.
 - **The back diagonal**: bring the skull out from behind the collar, at the side view's size. Placed true, only a thin muzzle
   shows and it is another, smaller animal.
-- **Before calling it done, put the five standing views in one row** and compare head size, silhouette and mane.
+- **Before calling it done, put the five standing views in one row** and compare head size, silhouette and mane. **Then every
+  other pose too.** The hound sat down to howl in four views, and from the front it stood on two stilts, through every review
+  that took the views one at a time. Sitting, from the front, a dog is a pear: the thighs bulge out past the forelegs, with a hind paw
+  beside each forepaw (`SIT` in `front.py`).
 - **Then film a fight and look at every second frame at 3x.** A ball, a hairpiece and a smooth rim had passed on the sheets, among
   their own kind; between the drawings before and after them in the film they stood out at once.
 - **Compare every drawing a shared rule touched** with the committed ones, not only the one it was made for: one line in `_late`
@@ -284,14 +306,26 @@ What the views taught:
 - A boss on four legs (`FOUR_LEGS`) gets `shadowL`, half its body's length. From it come its long shadow, how far ahead it
   strikes seen from the side (its jaws land there, so the marker must too), and where a blow meets it (`Boss.nearest`).
   **A bigger drawing needs all of these checked**, or the hero slashes at its nose and hits nothing.
+- **Lay the game's shadow under every drawing and look at both together**, in every view. On the sheets nothing seems to float.
+  Seen end-on, the legs that bear the hound are hidden behind the ones in the air: from behind, at a gallop and in its bite, its hind
+  paws swung up to 20 px over the shadow's near edge (standing: 6), from the front its forepaws in the bite 18. Those views draw them
+  only a third as high (`staged(low=...)`), and as wide apart as planned, or a leap from the front stands in mid-air on straight legs.
+  Where the body goes ahead of its anchor (the bite: 12 px) its shadow goes with it (`AHEAD` in `hound.gd`, `ahead` in
+  `boss-data.js`), and sitting or lying it is shorter and broader (`LOW`, `BROAD`; `low`).
 - **A body turns through the views between**, one every 83 ms the short way (`Boss._turn`): `aim` is where it means to face and
   where its strikes go, at once; `dir` is what is drawn. It comes round to the hero before its rest ends.
 - Watch it in the game, not only on a sheet: that is where it slid, stopped on top of the hero, hid him, and flipped round
   in one frame.
 - **Moves of its own** go in a script on top of `Boss` (`hound.gd`, `_next` and `_own`) and need few new drawings: a table gives
   each state its ms and which drawings it shows. The hound leaps in its bite's first three drawings (`0 1 1 2`) and lands in the
-  last three, lunges in its gallop's leap (`2 3 3 4`) and brakes in the bite's last three. The rest is the path: an arc 16 px
+  last three, lunges in its gallop's leap (`3 4 4 5`) and brakes in the bite's last three. The rest is the path: an arc 16 px
   high, a lunge that covers its last 14% braking, and dust under the hind paws as it goes and the forepaws as it lands.
+- **An action takes over where the last one leaves off.** Looking inside each action hid the cuts between them: the walk began with its
+  hind legs the other way round, so as he set off or stopped a planted paw jumped 14 px in one drawing, all through a fight. Measure
+  how far every paw is from the pose before it, for each cut that the game can make. A loop has no beginning of its own: drawing 0
+  is the one nearest to the stand (the walk's paws are 7 px off now, the gallop begins with its forepaws down).
+- **Nothing that runs stops dead.** Out of its gallop the hound slides on 9 px in 170 ms, dust ahead of its forepaws (`BRAKES`,
+  `Hound._brake`, `_frame`; `gbBrake` on the page). It *is* at the end of the slide at once, so its line and its reach don't move under him.
 - **A running beast is steered from where it is**: keep its heading round the hero and turn it only as far as a wall or column
   makes it (`Hound._circle`, `_clear`). Tied to a spot on a circle round him it was dragged back whenever he dashed, and beside a
   column it trembled. It turns into its run before it picks up speed, and is quicker in the second half by circling closer,
@@ -305,6 +339,8 @@ What the views taught:
 1. Draw one standing pose in all five views, beside the hero and a CraftPix animal, until it is one animal.
 2. Plan every action as shapes and paths (`--plan`), then write its poses.
 3. Look at every drawing of every view at 4×, all heads at 8× and all legs at 6×, then build the `.pxo`, previews and GIF.
+   Then lay each pose out in all five views, one column a pose, and go through it with set questions: ears, eyes, jaws, tail, paws,
+   standing or sitting? Looking "at the whole" missed for days that he stood in one view and sat in the other four.
 4. **Show the user and get their verdict before drawing more** (pilot rule).
 5. From then on, edit in Pixelorama. Rebuild the previews (and later the sheets) from the `.pxo`.
 
@@ -319,4 +355,6 @@ What the views taught:
 - 2026-12-23: every drawing reviewed again, then its mane designed anew in all five views after the test in solid black, and once
   more, lower and thinner, when measuring showed that the ears did not lead yet. Skeletor's handles tried in Pixelorama itself (head,
   tail, neck, a howl), which led to `HANGS` and `ASIDE`. Then his tail, which only swung in the poses, swings in every view (walk and
-  idle), whips up with the howl's burst and keeps one length in all 270 drawings. Waiting for the user's verdict.
+  idle), whips up with the howl's burst and keeps one length in all 270 drawings. Then the specks (`settle`), the cuts between the
+  actions, the slide out of its gallop, the flung foreleg, the sitting howl from the front, the black scraps along his back and the
+  far legs' own shading. Waiting for the user's verdict.

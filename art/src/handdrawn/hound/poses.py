@@ -51,8 +51,8 @@ def _foot(phase, middle, duty, lift, heel):
 
 def walk(i):
     """It stalks, one long stride a second: low, the head steady and forward, the shoulder blades sliding by turns, the
-    hips rolling."""
-    p, t = i / 12, TAU * i / 12
+    hips rolling. It begins where its paws are closest to the stand, a foreleg just lifted: the game goes into it from there."""
+    p, t = (i + 7) % 12 / 12, TAU * (i + 7) / 12
     hind, fore = (-15.5, .62, 6, 52), (13, .62, 7.5, 66)
     return dict(rh=_foot(p, *hind), rf=_foot(p - .25, *fore), lh=_foot(p - .5, *hind), lf=_foot(p - .75, *fore),
                 hips=(0, -1.6 + 1.2 * math.cos(2 * t + .6), 2.2 * math.sin(2 * t)),
@@ -68,7 +68,7 @@ def _sway(poses, amount=1.0):
     return [dict(p, sway=(s * amount, -s * amount * .7)) for p, s in zip(poses, (1, .4, -.6, -1, -.4, .6))]
 
 
-# a gallop: it gathers short and thick, the hind legs drive, it flies long and thin (the smear), the forepaws catch it
+# a gallop: the forepaws have caught it, it gathers short and thick, the hind legs drive, it flies long and thin (the smear)
 RUN = _sway([
     dict(hips=(9, 3, 20), chest=(-3, -1, -13), neck=11, head=3, jaw=5, ears=26, rf=(-1, 6, 70), lf=(7, 7, 62), rh=(9, 6, -10),
          lh=(16, 8, -14), scap=(-4, -3), stretch=.94, wind=.5, tail=(14, 16)),
@@ -85,6 +85,7 @@ RUN = _sway([
 
 
 def run(i):
+    i = (i + 5) % 6                                 # (it begins with its forepaws on the ground, as he stands or walks)
     return dict(flow=i / 6 + .5, end_on=1 / 6, wag=18, speed=RUN_SPEED / FPS, streak=(.5, .6, .8, 1, .8, .6)[i], **RUN[i])
 
 
@@ -122,7 +123,7 @@ BITE = [
 
 
 def attack(i):
-    return dict(flow=min(i, 4) / 6, wag=20, **BITE[i])                  # (a sixth on, the last one's licks stand level: a cushion)
+    return dict(flow=min(i, 4) / 6, wag=20, bites=True, **BITE[i])                  # (a sixth on, the last one's licks stand level: a cushion)
 
 
 # the howl's wind-up: it sits back and draws its breath, the head tucked under, its fire sucked in and burning low

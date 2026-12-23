@@ -4,8 +4,10 @@
 
 const BOSS_FIGHT = {
   // ---- Arc 1 (Wickhaven), 3-5 abilities each. Each boss has one move nothing else has (its signature), and its moves chain.
-  // its paws are drawn for these two speeds (hound/poses.py, boss.gd); bound: the drawings of its run in one leap or lunge
-  gloomhound: { r: 14, hp: 16000, speed: 34, gallop: 118, bound: [2, 3, 3, 4], move: 'chase', stop: 30, rest: [520, 380], motes: 'smoke',
+  // its paws are drawn for these two speeds (hound/poses.py, boss.gd); bound: the drawings of its run in one leap or lunge;
+  // low: the drawings, first to last, in which it sits or lies; ahead: how far ahead its body is in each drawing of its bite
+  // (both for its shadow: beastShadow, hound.gd)
+  gloomhound: { r: 14, hp: 16000, speed: 34, gallop: 118, bound: [3, 4, 4, 5], low: { howl_windup: [1, 3], howl: [0, 6], death: [5, 7], dissolve: [0, 8] }, ahead: [0, 5, 10, 12, 9, 2], move: 'chase', stop: 30, rest: [520, 380], motes: 'smoke',
     where: 'Chapter 1, Wickhaven green',
     look: "Gloomhound Alpha: a huge smoke wolf with ember eyes and a frayed red collar with a bell. It hunts like a wolf: it circles, it gets behind you, it calls its pack. Beaten, it is cleansed into Biscuit, the Hendersons' old sheepdog.",
     phase2: { say: 'HOWLS · the pack answers (faster; gloom-wolves join the hunt)', open: 'howl' },

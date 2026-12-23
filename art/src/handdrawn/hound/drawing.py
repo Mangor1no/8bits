@@ -10,7 +10,7 @@ from collections import namedtuple
 
 from PIL import ImageChops
 
-from lib.pen import AROUND, Canvas, Part, both, compose, curve, flat, hull, lick, minus, patches, points, ribbon, shorter, taper
+from lib.pen import AROUND, SIDES, Canvas, Part, both, compose, curve, flat, hull, lick, minus, patches, points, ribbon, shorter, taper
 
 from .fire import TAU, eye_trail, on_neck, ring, tail_line
 from .palette import DARK, FAR, PAL, SHADE  # noqa: F401 (the views take FAR and SHADE from here)
@@ -87,9 +87,8 @@ def limb(cv, name, d, j0, j, body, at=(0.0, 0.0), shade=None, soft=None, flip=Fa
     p.mend().tidy(40).blunt()                                           # (a folded leg shuts in no gap at all)
     for ch, t in d.lines:
         p.line(s(t, closed=False), ch)
-    for X, Y in (cv.xy(*b[t](x + ox, z + oz)) for x, z, _, t in points(d.claws)):
-        if 0 <= int(X) < cv.w and 0 <= int(Y) < cv.h and p.mask.getpixel((int(X), int(Y))):
-            p.ink.putpixel((int(X), int(Y)), ord('c'))
+    for x, z, _, t in points(d.claws):
+        p.dot(*b[t](x + ox, z + oz), 'c')
     return p.remap(shade) if shade else p
 
 
@@ -107,10 +106,9 @@ def seat(cv, name, d, view, pose, key, r, shade=None, soft=None, flip=False, foo
         p.tone(s(t, mirrored=flip and ch in '12'), ch)
     p.tidy()
     for ch, t in d.lines:
-        p.line(s(t, closed=False), ch)
-    for X, Y in (cv.xy(*b[t](x, z)) for x, z, _, t in points(d.claws)):
-        if 0 <= int(X) < cv.w and 0 <= int(Y) < cv.h and p.mask.getpixel((int(X), int(Y))):
-            p.ink.putpixel((int(X), int(Y)), ord('c'))
+        p.line(s(t, closed=False, mirrored=flip), ch)
+    for x, z, _, t in points(d.claws):
+        p.dot(*b[t](-x if flip else x, z), 'c')
     return p.remap(shade) if shade else p
 
 
@@ -121,16 +119,22 @@ def _from(at):
     return lambda x, z: (at[0] + x, at[1] + z)
 
 
-def staged(pose, bow=90, ears=66, tail=90, wag=0, fling=0, howl=0, curl=180, steep=180, gape=0):
+def staged(pose, bow=90, ears=66, tail=90, wag=0, fling=0, howl=0, curl=180, steep=180, gape=0, low=()):
     """The same pose staged for one view, as an animator cheats a pose to the camera: the head bowed no further than `bow`
     (tucked right under and seen end-on, it is only a skull), the ears laid back no further than `ears`, the tail lifted no
     higher than `tail`, hung no more than `steep` below its carriage, curled no more than `curl` and swept at least `wag`
     to the side, and `fling` more for each degree that it may not lift; a howling head thrown back at least `howl`, its jaws at
-    least `gape` apart."""
+    least `gape` apart; and the paws `low` ('rf', 'lf', 'rh', 'lh') that are in the air lifted only a third as high: seen end-on,
+    where the legs that bear it are hidden behind them, it hung over its shadow."""
     q = copy.copy(pose)
-    q.head, q.ears, q.solved = max(pose.head, -bow, howl if pose.head > HOWLS else -90), min(pose.ears, ears), False
+    q.head, q.solved = max(pose.head, -bow, howl if pose.head > HOWLS else -90), False
+    q.ears = min(pose.ears - max(0, -bow - pose.head), ears)            # (with the head less bowed they are as upright as before)
     q.tail = max(min(pose.tail[0], tail), pose.hips[2] - steep), min(pose.tail[1], curl)
     q.wag, q.jaw = max(pose.wag, wag + fling * max(0, pose.tail[0] - tail)), max(pose.jaw, gape if pose.head > HOWLS else 0)
+    for name in low:
+        x, up, heel = getattr(pose, name)
+        if up > 1:                                      # (a paw on the ground stays where it is)
+            setattr(q, name, (min(x, x * .35) if name[1] == 'h' else x, up * .35, heel))
     q.solve()
     q.fold = min(q.fold, ears)
     return q
@@ -193,6 +197,8 @@ GOING_OUT = {'z': 'y', 'y': 'w', 'w': 'v'}, {'z': 'w', 'y': 'v', 'w': 'u', 'v': 
 
 WORN = 'collar', 'strap', 'bell'
 SPECK = 8                                           # px: less coat than this alone in the fire, or fire in the coat, is dirt
+INSIDE = 6, 12                                      # px of a patch of coat that its line leaves free, or it is a black blot: on the
+                                                    # hound's edge, and in the midst of the fire
 
 
 def clean(parts):
@@ -205,8 +211,10 @@ def clean(parts):
     for kind, other in (('coat', 'fire'), ('fire', 'coat')):
         for patch in patches((q for q in top if top[q] == kind), AROUND)[1:]:
             rim = {top.get((x + i, y + j)) for x, y in patch for i, j in AROUND}
-            if len(patch) > SPECK or other not in rim or kind == 'coat' and 'worn' in rim:  # (beside the collar it is its shade)
-                continue
+            cells = set(patch)
+            blot = kind == 'coat' and sum(all((x + i, y + j) in cells for i, j in SIDES) for x, y in patch) < INSIDE[None not in rim]
+            if len(patch) > SPECK and not blot or other not in rim or kind == 'coat' and 'worn' in rim:     # (beside the collar
+                continue                                                                                    # it is its shade)
             for q in patch:
                 for p in parts:
                     if (p in fire) == (kind == 'fire') and p.name not in WORN:
@@ -320,6 +328,26 @@ def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0, da=0.0,
     return p.mend(14).tidy()
 
 
+def docked(tail, trunk):
+    """The tail from where it leaves the rump on: what ran on over the back showed under the mane as a black scrap."""
+    line = [tuple(int(v) for v in tail.cv.xy(*q)) for q in tail.along]
+    first = max((k for k, q in enumerate(line) if trunk.mask.getpixel(q)), default=-1) - 1
+    px = tail.mask.load()
+    for q in ((x, y) for y in range(H) for x in range(W) if px[x, y]):
+        if min(range(len(line)), key=lambda k: math.dist(line[k], q)) < first:
+            px[q] = 0
+    return tail
+
+
+def rooted(fire, line):
+    """Fire under the fire, all along the back: between its tongues, or a pixel past the last one, the back's own line lay
+    beside the fire's, and the two were a black bar."""
+    base = minus(fire.cv.mask(line), fire.mask)
+    fire.ink.paste(ord('v'), (0, 0), base)
+    fire.mask = ImageChops.lighter(fire.mask, base)
+    return fire.mend(14)
+
+
 # ---- the collar and its bell
 def collar_at(pose, t):
     """A point of the collar: t degrees round the neck, 0 on top, 90 on its right, 180 under the throat."""
@@ -383,10 +411,10 @@ def strap_part(cv, view, pose, at, way, long=8.0):
         x, z = line[-1]
         line.append((x + long / 4 * math.cos(math.radians(a)), z + long / 4 * math.sin(math.radians(a))))
     p = Part(cv, 'strap')
-    for off, far in ((-1.2, 3.6), (1.1, 1.0)):                          # it is torn aslant, a paler thread left hanging from it
+    for off, far in ((-1.5, 3.4), (1.5, 2.4)):                          # it is torn in two, its threads pale
         x, z = line[-1]
         x, z = x - off * math.sin(math.radians(a)), z + off * math.cos(math.radians(a))
-        p.fill(ribbon([(x, z), (x + far * math.cos(math.radians(a + off * 9)), z + far * math.sin(math.radians(a + off * 9)))], [1.1, 1.1]), 'q')
+        p.fill(ribbon([(x, z), (x + far * math.cos(math.radians(a + off * 9)), z + far * math.sin(math.radians(a + off * 9)))], [1.4, 1.1]), 'q')
     p.fill(ribbon(line, [3.2] * 5), 'R')
     low = 1 if math.cos(math.radians(way)) > 0 else -1
     p.tone(ribbon(line, [1.3] * 5, 1, -low * 1.1), 'r')
@@ -412,6 +440,15 @@ def howl_pose():
     return poses('howl')[4].solve()
 
 
+LEAST = 6                                           # px: a smaller cluster of the coat or the fire is a speck
+TONES = ''.join(sorted('1234567abcduvwyz', key=lambda c: -sum(k * v for k, v in zip((.3, .59, .11), PAL[c]))))
+
+
+def layers(draw, pose):
+    """One view of a pose: its parts as they lie on each other, back to front (pen.compose)."""
+    return compose(draw(pose), DARK, least=LEAST, tones=TONES)
+
+
 def ink(draw, pose):
     """One view of a pose, as an image."""
-    return flat(compose(draw(pose), DARK), PAL)
+    return flat(layers(draw, pose), PAL)

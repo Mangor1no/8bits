@@ -148,6 +148,7 @@ function cbDrawFall(ctx, e) {
   const B = BOSSES[e.boss], [r0, n0, ms0, sh0] = B.anims.death, [r1, n1, ms1, sh1] = B.anims.dissolve, c = B.cell;
   const k = Math.max(0, cb.g - e.diedAt), burn = k - n0 * ms0 - CB_LIES, i = Math.floor(burn / ms1), free = burn - B.reveal * ms1;
   const x = Math.round(e.x), y = Math.round(e.y), d = Math.max(0, e.view ?? B.dirs.indexOf(cbBossDeg(B, e.aim)));
+  const fell = Math.min(n0 - 1, Math.floor(k / ms0));
   const show = (path, col, row, w, h, dx, dy, colour) => {     // one frame, all in one colour if one is given
     if (!colour) { blit(ctx, path, col * w, row * h, w, h, dx, dy); return; }
     const off = gbOff[c] || (gbOff[c] = Object.assign(document.createElement('canvas'), { width: c, height: c })), oc = off.getContext('2d');
@@ -165,8 +166,8 @@ function cbDrawFall(ctx, e) {
     const f = Math.floor(Math.max(0, t) / S[2]), [a, col] = f < S[1] ? [S, f] : [I, Math.floor((t - S[1] * S[2]) / I[2]) % I[1]];
     groundShadow(ctx, x + e.at[0], y + e.at[1]);
     show(P.sheet, col, a[0] + P.dirs.indexOf(e.freed), w, h, x + e.at[0] - P.anchor[0], y + e.at[1] - P.anchor[1], t < 0 ? '#ffea94' : null);
-  } else if (i < B.reveal - 2) groundShadow(ctx, x, y, ...beastShadow(B, DIR_DEG[B.dirs[d]]));      // until the flames close over it
-  if (burn < 0) show(sh0 || B.sheet, Math.min(n0 - 1, Math.floor(k / ms0)), r0 + d, c, c, x - B.ax, y - B.ay, cb.g < e.flashUntil ? '#ffffff' : null);
+  } else if (i < B.reveal - 2) groundShadow(ctx, x, y, ...beastShadow(B, DIR_DEG[B.dirs[d]], ...(burn < 0 ? ['death', fell] : ['dissolve', i])));      // until the flames close over it
+  if (burn < 0) show(sh0 || B.sheet, fell, r0 + d, c, c, x - B.ax, y - B.ay, cb.g < e.flashUntil ? '#ffffff' : null);
   else if (i < n1) show(sh1 || B.sheet, i, r1 + d, c, c, x - B.ax, y - B.ay);
 }
 // the boss bar along the bottom of the field: its name, its HP (a pale trail where it was), a notch at half

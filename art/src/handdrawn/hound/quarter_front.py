@@ -3,7 +3,8 @@ the ball of its foot, so the far one is the near one again."""
 from lib.pen import Part
 
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
-                      howl_pose, landmarks, limb, mane_part, seat, shape, strap_part, streak_part, staged, tail_part, under_collar)
+                      docked, howl_pose, landmarks, limb, mane_part, rooted, seat, shape, strap_part, streak_part, staged, tail_part,
+                      under_collar)
 from .fire import HOT, licks, swept
 from .poses import poses
 from .skeleton import View, clamp, leg_rest
@@ -76,7 +77,7 @@ def head(cv, b, pose):
     p.fill(s('mz+jm: 18.4,20 jm: 21,15 jw: 26.6,12.8 30.4,13.4 31.6,16 jm+jw: 26,18.6'), 'a')
     p.tone(s('jw: 24,15.4 27,14.6 31,14.6 31.6,16.4 27,17'), 'b')
     p.fill(s('''sk: 10,34.6 12,38 17,39.4 22,38 bf: 26,35 28.6,31.6 bf+nz: 29.6,28.4 nz: 33.4,25.6 35.6,22.8 35.4,19.6 mz+nz: 33,17.6
-      mz: 28,16.8 23.4,17.6 20,17 ck: 16.8,17.6 14.4,14.4! 12.6,18 8.6,15.4! 8,19.4 .4,18.4! 3.8,23.4 7.2,29'''), '3')
+      mz: 28,16.8 23.4,17.6 20,17 ck: 16.8,17.6 13.4,15.8 10.4,16.6 8,14.8! 7.4,19 .4,18.4! 3.8,23.4 7.2,29'''), '3')
     p.fill(s('bn: 7.6,32 en: 9,50.4! bn: 17,37 14,33'), '3')                                        # the near ear
     p.tone(s('bn: 7.6,32 en: 9,50.4! bn: 9.8,35'), '4')
     p.tone(s('bn: 10,34.6 en: 9.8,46! bn: 14.6,36.4'), 'i')
@@ -122,16 +123,17 @@ def bowed(cv, pose):
     def s(t, closed=True):
         return shape(t, b, 'sk', closed)
     p = Part(cv, 'head')
-    p.fill(s('13.4,37 20,45.6! 18.8,32.6'), '3')                                                        # the far ear
-    p.tone(s('17,35.6 20,45.6! 18.8,32.6'), '2')
+    p.fill(s('13.4,37 19.7,45.6! 18.8,32.6'), '3')                                                        # the far ear
+    p.tone(s('17,35.6 19.7,45.6! 18.8,32.6'), '2')
     p.tone(s('15.4,37 19,42.6! 17.6,34.6'), 'i')
-    p.fill(s('''sk: 1,30 3.2,34.4 8,37 13.6,36.8 18,33.8 br: 20.4,29 cf: 21,26.4 22.8,19.4! 19.4,20 mz: 18.6,16.4 18.4,11.6 nz: 18.2,7 16.6,3.4
+    p.fill(s('''sk: 1,30 3.2,34.4 8,37 13.6,36.8 18,33.8 br: 20.4,29 cf: 20.8,25.6 21.4,21.4 19.8,18.4 mz: 18.6,16.4 18.4,11.6 nz: 18.2,7 16.6,3.4
       12.4,3 10.2,5.6 mz: 9,10 7.4,14.6 ck: 4.4,10.6! 2.4,16 -3,12.4! -2.8,18 -7.4,17! -3.4,23.6 sk: -.4,27'''), '3')
     p.tone(s('sk: 4,33.6 8,36.8 13.6,36.6 17,33.6 br: 16.6,30.6 13.6,28 12,26 9.6,28 sk: 6,30.4'), '4')
     p.tone(s('sk: 6.4,34.6 9,36.2 13,35.8 br: 14.4,32.6 12,29.4 8.6,31'), '5')
     p.tone(s('br: 1,27 7,27.4 12,24 16,27.4 20.6,28.4 20.4,23.4 14.6,21.4 9.4,21.4 3,22.6'), '2')         # the brow
-    p.tone(s('''br: 11,24 14,24 mz: 15.6,20 17.4,18.6 cf: 19.4,23.4 24,23 24,16 mz: 20,14 nz: 20,6 17,2 11,2 8,6 mz: 6.4,14.6 ck: 3.6,8 -4,10
+    p.tone(s('''br: 11,24 14,24 mz: 15.6,20 17.4,18.6 18.6,17 20,14 nz: 20,6 17,2 11,2 8,6 mz: 6.4,14.6 ck: 3.6,8 -4,10
       -9,16 -4.6,20.8 ~2,.8,-2 2,20.4 mz: 8,19'''), 'b')
+    p.tone(s('mz: 17,18.8 cf: 19,22.4 23,22 23,16 mz: 19.4,14'), 'a')                                   # the far cheek, in shade
     p.tone(s('br: 11.4,24.4 13.8,24.4 mz: 15.6,18 16.8,12 nz: 17,7 11.6,7 mz: 11,12 11,18'), 'c')
     p.tone(s('br: 12,24 13.2,24 mz: 14.4,17 15,11.6 12.8,11.6 12.2,17'), 'd')
     p.tone(s('ck: -3.4,13.6 1.6,15.4 5,13 mz: 7.4,15.4 9.4,11.4 nz: 10.6,6.4 7,4 mz: 6,11 ck: 3.6,8 -4,10'), 'a')
@@ -224,7 +226,7 @@ def ruff(cv, pose, at):
 
     def s(t):
         return shape(t, b, 'co')
-    p.fill(s('''-6,8 -11.4,6 tip: -12.4,1! co: -10,.2 tip: -9.4,-5.4! co: -6.4,-4.4 tip: -4.4,-8.4! co: -1,-6.4 1,-6
+    p.fill(s('''-6,8 -8.4,5.4 -8.8,.6 tip: -9.4,-5.4! co: -6.4,-4.4 tip: -4.4,-8.4! co: -1,-6.4 1,-6
       tip: 4.6,-7.4! co: 6.2,-2 5.2,5 4,8 0,9'''), 'b')
     p.tone(s('-13,8 tip: -13,.6 co: -9.8,1 tip: -9.4,-4 co: -7.6,-2.4 -5.4,-3 -3.6,-1 -5,6'), 'c')
     p.tone(s('-1.8,-1 tip: -2.4,-9 6,-9 co: 7,0'), 'a')
@@ -280,10 +282,14 @@ def draw(pose):
     bell = (.6, -3) if howls else (4.6, -8)
     if pose.head < -22:                                                 # the chin is down on it
         collar, bell = (110, 214, 5, -7, 1.1), (6.4, -8.6)
-    parts = [tail_part(cv, v, pose), leg('lh', -6.5), leg('lf', -6.5), body(cv, b), leg('rh', 6.5),
-             leg('rf', 6.5)]
-    bib, fire = ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v, -5), HOT)
-    parts += [fire, bib] if howls else [bib, fire]                      # (a chest thrown out comes before the fire)
+    trunk = body(cv, b)
+    parts = [docked(tail_part(cv, v, pose), trunk), leg('lh', -6.5), leg('lf', -6.5), trunk, leg('rh', 6.5)]
+    fore, bib, fire = leg('rf', 6.5), ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v, -5), HOT)
+    if not pose.sits and not howls:
+        rooted(fire, shape('ht: -18,40.4! -12,42.2 ht+ct: -5,42.4 ct: 4,43 14,40 14,33 4,34 ht+ct: -5,33 ht: -12,36', b, 'ct'))
+    flung = pose.rf[1] >= 8                                             # a foreleg in the air comes to us before the chest: under its fur
+    parts += [fore, fire, bib] if howls else [bib, fore, fire] if flung else [fore, bib, fire]  # it was a paw without a leg.
+    # (a chest thrown out comes before the fire)
     strap = strap_part(cv, v, pose, collar_line(v, pose, 128, 128, *collar[2:], n=1)[0], 236)
     at = collar[2:4]
     collar, bell, face = (collar_part(cv, v, pose, *collar), bell_part(cv, *bell_at(v, pose, *bell), BELL_NEAR),

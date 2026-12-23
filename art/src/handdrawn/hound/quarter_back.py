@@ -191,7 +191,8 @@ def body(cv, b):
 
 def draw(pose):
     pose.solve()
-    pose = staged(pose, bow=90 if pose.head < BOWED else 26, ears=10 if pose.lies else 22, gape=36)
+    pose = staged(pose, bow=90 if pose.head < BOWED else 26, gape=36,   # (the ears less laid back on a bowed head, or the far
+                  ears=10 if pose.lies else 22 + .6 * min(0, max(pose.head, -26)))      # one hangs over its brow like a visor)
     if not pose.wind and not pose.sits and pose.lh[1] == pose.rh[1] == 0 and 8 < pose.lh[0] - pose.rh[0] < 14:
         pose.lh = (pose.lh[0] + 8, *pose.lh[1:])                        # standing, the far hind paw steps out from behind the
         pose.solved = False                                             # near one, where only its toes would show

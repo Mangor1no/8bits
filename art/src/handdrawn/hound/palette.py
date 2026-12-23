@@ -20,6 +20,7 @@ DARK = {'7': '5', '6': '4', '5': '3', '4': '2', '3': '1', '2': '1', '1': 'o', 'd
         'z': 'w', 'y': 'v', 'w': 'u', 'v': 'u', 'u': 'O', 'R': 'r', 'q': 'R', 'G': 'g', 'h': 'G', 'K': 'k', 'j': 'i',
         'E': 'e', 'Y': 'E', 'W': 'Y', 't': 'M', 'M': 'm'}
 
-FAR = {'7': '4', '6': '3', '5': '3', '4': '2', '3': '1', '2': '1', 'd': 'b', 'c': 'a', 'b': 'a', 'z': 'w', 'y': 'v',
-       'w': 'u', 'v': 'u', 'K': 'k'}                            # the far limbs, in the body's shade
+# the far limbs, in the body's shade: one step, or they were black blocks with nothing drawn on them
+FAR = {'7': '5', '6': '4', '5': '4', '4': '3', '3': '2', '2': '1', 'd': 'b', 'c': 'a', 'b': 'a', 'z': 'w', 'y': 'v',
+       'w': 'u', 'v': 'u', 'K': 'k'}
 SHADE = {'7': '5', '6': '5', '5': '4'}                          # turned a little from the light

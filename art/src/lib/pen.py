@@ -238,6 +238,7 @@ class Part:
         self.cv, self.name, self.edge, self.soft, self.crease, self.gap = cv, name, edge, soft, crease, gap
         self.mask = Image.new('L', (cv.w, cv.h))
         self.ink = Image.new('L', (cv.w, cv.h))
+        self.kept = Image.new('L', (cv.w, cv.h))    # what was put down pixel by pixel (settle)
 
     def fill(self, line, ch):
         """Adds a shape to the part."""
@@ -253,21 +254,31 @@ class Part:
 
     def line(self, line, ch):
         """A line one pixel wide, kept inside the part."""
-        self.ink.paste(ord(ch), (0, 0), both(self.cv.stroke(line), self.mask))
+        m = both(self.cv.stroke(line), self.mask)
+        self.ink.paste(ord(ch), (0, 0), m)
+        self.kept = ImageChops.lighter(self.kept, m)
+        return self
+
+    def dot(self, x, z, ch):
+        """One pixel, if the part has it there."""
+        q = tuple(int(v) for v in self.cv.xy(x, z))
+        if 0 <= q[0] < self.cv.w and 0 <= q[1] < self.cv.h and self.mask.getpixel(q):
+            self.ink.putpixel(q, ord(ch))
+            self.kept.putpixel(q, 255)
         return self
 
     def stamp(self, rows, x, z, clip=False):
         """A few pixels placed by hand (a character each, '.' empty), the top left one at (x, z)."""
         X, Y = self.cv.xy(x, z)
         X, Y = round(X), round(Y)
-        px, mk = self.ink.load(), self.mask.load()
+        px, mk, kept = self.ink.load(), self.mask.load(), self.kept.load()
         for j, row in enumerate(rows):
             for i, ch in enumerate(row):
                 if ch != '.' and 0 <= X + i < self.cv.w and 0 <= Y + j < self.cv.h:
                     if clip and not mk[X + i, Y + j]:
                         continue
                     px[X + i, Y + j] = ord(ch)
-                    mk[X + i, Y + j] = 255
+                    mk[X + i, Y + j] = kept[X + i, Y + j] = 255
         return self
 
     def mend(self, pocket=0):
@@ -385,10 +396,11 @@ def faults(im):
     return out + [f'a hole of {len(p)} px at {min(p)}' for p in pinholes(solid, 12)]
 
 
-def compose(parts, darker, seal=12, shade='1'):
+def compose(parts, darker, seal=12, shade='1', least=0, tones=''):
     """The parts, back to front -> [(name, ink, mask)], each with its own share of the lines. darker: {tone: the tone a
     step darker}, for the lines where parts meet. Specks of up to `seal` pixels left see-through between parts are closed,
-    in the line's tone or, from three pixels up, in the `shade`, or in the `gap` tone of the parts most of it lies between."""
+    in the line's tone or, from three pixels up, in the `shade`, or in the `gap` tone of the parts most of it lies between.
+    least, tones: the smallest cluster there may be (settle)."""
     cv = parts[0].cv
     under = Image.new('L', (cv.w, cv.h))            # the ink so far
     filled = Image.new('L', (cv.w, cv.h))
@@ -426,7 +438,35 @@ def compose(parts, darker, seal=12, shade='1'):
                     ink.putpixel(q, ord(p.edge if len(patch) < 3 else own or shade))
                     mk.putpixel(q, 255)
                 break
+    if least:
+        settle(layers, least, tones)
     return [(p.name, ink, mk) for p, ink, mk in layers]
+
+
+def settle(layers, least, tones):
+    """No specks: of a cluster of fewer than `least` pixels, or of one that other parts hide but for so many, nothing reads but
+    noise. It takes the tone around it. tones: the ones that do, the brightest first (an eye or a tooth is small, and meant).
+    Lines stay, and so does what was put down pixel by pixel."""
+    top = {}
+    for part, ink, mk in layers:
+        x0, y0, x1, y1 = mk.getbbox() or (0, 0, 0, 0)
+        tone, seen, own, kept = ink.load(), mk.load(), part.mask.load(), part.kept.load()
+        for q in ((x, y) for y in range(y0, y1) for x in range(x0, x1) if seen[x, y]):
+            top[q] = chr(tone[q]), ink, bool(own[q]) and not kept[q]
+    for ch in tones:
+        for patch in patches((q for q in top if top[q][0] == ch), AROUND):
+            if len(patch) >= least or not all(top[q][2] for q in patch):
+                continue
+            rim = [(top[x, y][1] is top[n][1] and top[n][2], top[n][0]) for x, y in patch for n in ((x + i, y + j) for i, j in SIDES)
+                   if n in top and n not in patch]
+            near = [c for own, c in rim if own and c in tones]
+            if not near and len(patch) < 3:         # (with only lines around it, a bigger bit is a tuft or a tip: painted like
+                near = [c for _, c in rim if c in tones or c in 'oO']       # them, it was a black blot)
+            if near:
+                best = max(sorted(set(near)), key=near.count)
+                for q in patch:
+                    top[q][1].putpixel(q, ord(best))
+                    top[q] = best, *top[q][1:]
 
 
 def colour(ink, mk, pal):

@@ -24,21 +24,22 @@ from PIL import Image
 
 from builders.common import ROOT, out
 from handdrawn.hound import DRAW, back, front, quarter_back, quarter_front, side
-from handdrawn.hound.drawing import CX, GY, H, W, bell_at, ink
-from handdrawn.hound.palette import DARK, PAL
+from handdrawn.hound.drawing import CX, GY, H, W, bell_at, ink, layers
+from handdrawn.hound.palette import PAL
 from handdrawn.hound.poses import ACTIONS, FPS, STAND, poses
 from handdrawn.hound.skeleton import CHEST, EAR, HEAD, HIPS, WIDE, Pose
-from lib.pen import colour, compose, faults
+from lib.pen import colour, faults
 from lib.rig import Bone, Rig, bone_angle
 
 VIEW = {'down': front.VIEW, 'down-side': quarter_front.VIEW, 'side': side.VIEW, 'up-side': quarter_back.VIEW, 'up': back.VIEW}
 # each view's layers, back to front. A part that changes its place in some poses has a layer for each: a howl bares the
-# collar, its loose end and the bell over the head and the ruff over the mane, a tucked chin comes down on the bell
+# collar, its loose end and the bell over the head and the ruff over the mane, a tucked chin comes down on the bell, a foreleg
+# flung out ahead comes before the ruff
 LAYERS = {
     'down': ['tail', 'right hind', 'left hind', 'body', 'right fore', 'left fore', 'mane', 'ruff', 'strap', 'collar', 'bell',
              'head', 'strap over', 'collar over', 'bell over'],
-    'down-side': ['tail', 'far hind', 'far fore', 'body', 'near hind', 'near fore', 'ruff', 'mane', 'ruff over', 'throat',
-                  'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'ear', 'bell over', 'streak'],
+    'down-side': ['tail', 'far hind', 'far fore', 'body', 'near hind', 'near fore', 'ruff', 'near fore over', 'mane', 'ruff over',
+                  'throat', 'strap', 'collar', 'bell', 'head', 'strap over', 'collar over', 'ear', 'bell over', 'streak'],
     'side': ['far hind', 'far fore', 'tail', 'body', 'near hind', 'ruff', 'near fore', 'mane', 'strap', 'collar', 'bell behind',
              'head', 'streak', 'bell'],
     'up-side': ['far fore', 'head', 'streak', 'body', 'far hind', 'near fore', 'near hind', 'collar', 'mane', 'strap', 'bell',
@@ -111,7 +112,7 @@ def rig(view):
 def frame(r, view, pose):
     """One drawing, taken apart for the rig: {layer: (its image, where that lies at rest, its bone's move, its angle)}."""
     drawn, at = {}, -1
-    for name, ink_, mask in compose(DRAW[view](pose), DARK):
+    for name, ink_, mask in layers(DRAW[view], pose):
         at = next(i for i in range(at + 1, len(r.order)) if part_of(r.order[i]) == name)
         drawn[r.order[at]] = colour(ink_, mask, PAL)
     parts, idle = {}, 0

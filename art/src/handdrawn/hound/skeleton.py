@@ -91,11 +91,11 @@ class Pose:
     (below 0: lies flat). tail: (lift, curl) in degrees; wag: how far to the side. swing: of a tail that swings and isn't
     held there: 1 as he stands or 2 as he walks, and where it is in its arc, from -1 to 1 (the hound's right).
     eye: 'rest', 'shut', or 'asleep': shut, and the snarl gone from its lips. streak: how many drawings back the light of its
-    eyes trails; speed: how far a drawing carries it over the ground.
+    eyes trails; speed: how far a drawing carries it over the ground; bites: it springs, and bites, where it stands.
     before: the poses that led here, the last one first: what hangs from the body follows them, late."""
 
-    def __init__(self, eye='rest', before=(), streak=0.0, speed=0.0, **kw):
-        self.eye, self.before, self.streak, self.speed, self.solved = eye, before, streak, speed, False
+    def __init__(self, eye='rest', before=(), streak=0.0, speed=0.0, bites=False, **kw):
+        self.eye, self.before, self.streak, self.speed, self.bites, self.solved = eye, before, streak, speed, bites, False
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:

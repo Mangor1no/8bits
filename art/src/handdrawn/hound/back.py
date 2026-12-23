@@ -6,7 +6,7 @@ from PIL import ImageChops
 from lib.pen import Part, both, curve, minus, points, shorter
 
 from .drawing import (FAR, HOWLS, Limb, burning, canvas, collar_part, folded, glow, higher, howl_pose, landmarks, limb, mane_part,
-                      seat, shape, staged, tail_part)
+                      rooted, seat, shape, staged, tail_part)
 from .fire import BEHIND, UNEVEN, blown, licks, on_neck, ring
 from .skeleton import Bones, View, clamp, leg_rest
 
@@ -196,7 +196,8 @@ def draw(pose):
     pose.solve()
     pose = staged(pose, bow=26, ears=50 if pose.lies else 26, tail=48 if pose.head > HOWLS else 14, curl=26,
                   wag=74 if pose.struck and pose.felled else 34,        # (the crash flings its tail out where it shows)
-                  steep=180 if pose.sits else 0, fling=1)              # (lifted, it would melt into the mane's fire)
+                  steep=180 if pose.sits else 0, fling=1,               # (lifted, it would melt into the mane's fire)
+                  low=('rh', 'lh') if pose.speed or pose.bites else ())
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
     howls, raised = pose.head > HOWLS, clamp(pose.bristle, 0, 1)
@@ -205,6 +206,8 @@ def draw(pose):
     def leg(key, r):
         name = f'{"right" if r > 0 else "left"} {"hind" if key[1] == "h" else "fore"}'
         if key[1] == 'f':
+            if howls or pose.sits:                                      # its forelegs are behind it then: a pixel of them at
+                return None                                             # its waist is a black wedge
             j0 = [v.at(x, z, r) for x, z in leg_rest('fore')]
             return limb(cv, name, FORE, j0, v.leg(pose, key, r), {'ch': b['cs']}, (j0[3][0], 0), FAR, flip=r < 0)
         if pose.sits:
@@ -225,7 +228,7 @@ def draw(pose):
             return calm * UNEVEN.get(a, 1) * (.35 if pose.struck else 1), 1 - .3 * raised, .6 * raised
         low = (1.3 if pose.lies else max(1, .95 / pose.flare)) * (UNEVEN[a] if raised else (1 + UNEVEN[a]) / 2)
         side, wind = abs(a), pose.wind                                  # (upright beside the collar they were a pair of bars)
-        low *= 1 - (.86 * wind ** 3 * (1 - torn) + .2 * torn if side == 40 else .2 * wind)
+        low *= 1 - (min(1, 1.6 * wind ** 4) * (1 - torn) + .2 * torn if side == 40 else .2 * wind)
         out = .4 + {78: .4, 84: -.2}.get(side, .1) * torn               # torn, each streams out and down on its own: blown
         return ((.8 if side < 50 else .8 + .5 * raised) * low * (1 + .2 * raised), 1 - .5 * raised + out * wind,    # to one
                 .87 * (1 - wind) - (.3 if side == 78 else .2) * torn)                                       # line, it is a cap
@@ -256,6 +259,8 @@ def draw(pose):
     span = 48 if pose.sits else 50                                      # the rest of the collar is behind the mane
     back = rump(cv, b)
     mane = mane_part(cv, 'mane', v, top, glow(pose, v, 1, 15 if howls else 21, 80), lambda a: a in (0, 40, -78))
+    if howls:                                                           # (its licks lean away from its left flank)
+        rooted(fire, shape('cs: -9,40 -12.2,40.6 -12.4,38 ht: -11.8,35 -9.4,29! -7,33 cs: -7,38', b, 'cs'))
     flames = [mane, fire] if fire else [mane]
     for du in (0, -3, -6) if pose.lies else (0,):                       # (as he lies, its tuft stays clear of the mane)
         tail = tail_part(cv, v, pose, *((-2.6, 10) if pose.sits else (-1.5 / (1 - .5 * pose.wind), 45)), True, 6.5, 0, du, back,
