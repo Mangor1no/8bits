@@ -2,12 +2,12 @@
 the ball of its foot, so the far one is the near one again."""
 from lib.pen import Part
 
-from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
-                      clear_of, closed, docked, howl_pose, landmarks, limb, mane_part, rooted, seat, shape, strap_part, streak_part, staged,
-                      tail_part, under_collar)
+from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, clear_of, closed, collar_line,
+                      collar_part, docked, fang, folded, glow, higher, howl_pose, landmarks, limb, mane_part, rooted, seat,
+                      shape, staged, strap_part, streak_part, tail_part, under_collar)
 from .fire import HOT, licks, swept
 from .poses import poses
-from .skeleton import View, clamp, leg_rest
+from .skeleton import View, clamp, leg_rest, steady
 
 VIEW = View(-45)
 MARKS = {'tufts': ('tufts', 22, 12, 0), 'hp': ('hips', -20, 31, 3), 'ht': ('hips', -14, 36, 0), 'ch': ('chest', 12, 28, 3),
@@ -64,6 +64,7 @@ def head(cv, b, pose):
     k = max(pose.fold, -4) / 60                                         # (flicked forward they would only look longer)
     b['en'], b['ef'] = folded(b['bn'], k, -9, -12), folded(b['bq'], k, -5, -7)
     b = higher(b, 2, ('sk', 'br', 'bf', 'ck', 'mz', 'nz', 'en', 'ef', 'bn', 'bq', 'jw', 'jm'))      # (drawn 2 px too low)
+    b = steady(pose, b, ('br', 20, 30))
     tip = b['en'](9, 50.4)
     gapes, asleep = pose.jaw >= 14, pose.eye == 'asleep'
 
@@ -106,13 +107,14 @@ def head(cv, b, pose):
     p.tidy()
     p.line(s('nz: 34,19.4 mz+nz: 32,18.6 mz: 27.6,18.4 23,19.8 20.8,22' if gapes else
              'nz: 34,20 mz+nz: 32,18.4 mz: 28.4,17.6 25,18 22.6,19.6' if asleep else
-             'nz: 34,20 mz+nz: 32,18.4 mz: 28.4,19.2 25,18.4 22.4,18.6 20.4,16.4', closed=False), '1' if asleep else 'm')   # a snarl
+             'nz: 34,20 mz+nz: 32,18.4 30.4,18.6 mz: 29,19.8 26.8,19.8 25,18.6 22.4,18.6 20.4,16.4',            # (a snarl)
+             closed=False), '1' if asleep else 'm')
     x, z = b['nz'](32, 24.6)
     p.stamp(['..kkk.', 'kkKkkk', 'kkkkkk', '.kkkkk', '..kk..'], round(x), round(z))
-    for tag, x, long in () if asleep else (('mz+nz', 30.5, 3.4 if gapes else 3.2), ('mz', 25.1, 2.6)):
-        p.fill([b[tag](x - .9, 18.4), b[tag](x + .9, 18.4), b[tag](x, 18.4 - long)], 'W')
+    for tag, x in () if asleep else (('mz+nz', 30.5), ('mz', 25.1)):
+        fang(p, b[tag](x, 18.4), 3)
     if gapes:
-        p.fill([b['jw'](28.6, 14.8), b['jw'](30.6, 14.8), b['jw'](29.6, 18.2)], 'W')
+        fang(p, b['jw'](29.6, 14.8), -3)
     near, far = ['.kkk...', 'keEYkk.', '.kEYWEk', '..kkEe.'], ['.kk', 'kYk', 'kEe']
     if pose.eye != 'rest':
         near, far = ['.......', '.444...', 'k4554..', '.kkkkk.'], ['...', '.4.', 'kkk']     # a lit lid over the lashes
@@ -231,7 +233,7 @@ def ruff(cv, pose, at):
         p.tone(shape('nk: 0,37 6,34 11,33 ch: 11.6,26 9.6,19 8.6,20 5.8,14! 4.6,20 2,19! .6,30', b, 'ch'), 'c')
         p.tone(shape('nk: 17,34 21,36 ch: 22,28 19.6,21! 17.2,24 16,14! 15,20 16,27', b, 'ch'), 'a')
         return p.tidy()
-    b = under_collar(VIEW, pose, *at)                                   # a lowered head leaves what hangs out below the collar
+    b = steady(pose, under_collar(VIEW, pose, *at))                     # a lowered head leaves what hangs out below the collar
 
     def s(t):
         return shape(t, b, 'co')
@@ -249,6 +251,7 @@ def throat(cv, b, pose, at):
     """Between its jaw and the collar there is only shade: the tufts of its cheek and its chest would tangle there."""
     b = higher(b, 2, ('ck', 'mz', 'jm'))
     b['co'] = under_collar(VIEW, pose, *at)['co']
+    b = steady(pose, b)
     return Part(cv, 'throat').fill(shape('ck: 3,22 mz: 24,20 jm: 22,15 co: 5,4 0,1 -5.4,1.6 -8,2.4 -11,4 -12,9', b, 'ck'), '2')
 
 
@@ -309,7 +312,7 @@ def draw(pose):
     bell = (.6, -3) if howls else (4.6, -8)
     if pose.head < -22:                                                 # the chin is down on it
         collar, bell = (110, 214, 5, -7, 1.1), (6.4, -8.6)
-    trunk = body(cv, b)
+    trunk = body(cv, steady(pose, b))
     tail = docked(tail_part(cv, v, pose), trunk)
     mane = clear_of(tail, v, mane)
     haunch = leg('rh', 6.5)

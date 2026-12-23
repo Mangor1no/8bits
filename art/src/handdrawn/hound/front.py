@@ -3,10 +3,11 @@ import math
 
 from lib.pen import Part, minus
 
-from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher, howl_pose,
-                      landmarks, limb, mane_part, seat, shape, staged, strap_part, tail_part, under_collar)
+from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, fang,
+                      folded, glow, higher, howl_pose, landmarks, limb, mane_part, seat, shape, staged, strap_part,
+                      tail_part, under_collar)
 from .fire import FACING, UNEVEN, blown, licks, tail_line
-from .skeleton import HEAD, View, clamp, leg_rest
+from .skeleton import HEAD, View, clamp, leg_rest, steady
 
 VIEW = View(-90)
 MARKS = {'hp': ('hips', -16, 30, 0), 'ch': ('chest', 14, 27, 0), 'cb': ('chest', 14, 17, 0), 'bk': ('chest', 4, 38, 0),
@@ -86,7 +87,7 @@ def ruff(cv, b):
 
 def bib(cv, pose):
     """The white chest as a lowered head leaves it: two tufts to a side of the bell, the throat above them in shade."""
-    b = under_collar(VIEW, pose, 0, -9.6)
+    b = steady(pose, under_collar(VIEW, pose, 0, -9.6))
     p = Part(cv, 'ruff')
     p.fill(shape('co: 0,19 7,18 10,12 12.6,6.4 tip: 12,1.6! co: 9.6,1.4 tip: 8,-4.6! co: 5.4,-2.4 tip: 3.4,-7! co: 0,-5', b, 'co',
                  sym=True), 'b')
@@ -119,6 +120,8 @@ def head(cv, b, pose):
     gape = 11 * math.sin(math.radians(min(78, pose.jaw * 1.5)))         # seen end-on, a jaw opens straight down
     b['jw'], b['jm'] = _dropped(b['mz'], gape), _dropped(b['mz'], gape * .45)
     _nearer(b, 1 + clamp(pose.head_at[0] - HEAD[0], 0, 20) * .009, tags)
+    b['co'] = under_collar(VIEW, pose, 0, -7.6)['co']
+    b = steady(pose, b, ('br', 0, 30))
 
     def s(t, closed=True):
         return shape(t, b, 'br', closed)
@@ -138,7 +141,6 @@ def head(cv, b, pose):
     if not shut:                                                        # its throat, in the shade beside the jaw: a raised
         p.fill(sym('mz: 0,20 9,20 ck: 13.4,18 12.6,14.2 mz: 9.4,12.6 6.4,11.4 0,11.4'), '2')       # head shows it to the collar
     if pose.head > 12:
-        b['co'] = under_collar(VIEW, pose, 0, -7.6)['co']
         p.fill(sym('ck: 0,20 13.6,19 13,15.6 co: 11,9.6 6,4 0,3'), '2')
     p.fill(sym('mz: 0,19 4.6,17 jm: 4.6,13.4 jw: 3.8,11 2.4,9.8 0,9.6' if shut else
                'mz: 0,19 7,18 jm: 7.4,15.6 jw: 5.4,12.6 3.4,10.8 0,10.4'), 'a')
@@ -174,9 +176,9 @@ def head(cv, b, pose):
                      flip=k < 0), lips)
     lip = 14.4 if shut else 15.8
     for k in () if asleep else (1, -1):                                 # the fangs
-        p.fill([b['mz'](k * 3.6 - 1, lip), b['mz'](k * 3.6 + 1, lip), b['mz'](k * 3.6, lip - 3.6)], 'W')
+        fang(p, b['mz'](k * 3.6, lip), 3)
         if not shut:
-            p.fill([b['jw'](k * 3.6 - .9, 12.6), b['jw'](k * 3.6 + .9, 12.6), b['jw'](k * 3.6, 15.6)], 'W')
+            fang(p, b['jw'](k * 3.6, 12.6), -2)
     # the eyes: embers under a heavy brow
     x, z = b['br'](0, 31)
     eye = ['kk.....', 'keYk...', 'keWYkk.', '.kEEYek', '..kkEek']
@@ -247,6 +249,7 @@ def draw(pose):
                                  low=('rf', 'lf') if pose.bites else ())        # (at a gallop its hind paws show under them)
     cv, v = canvas(), VIEW
     b = landmarks(pose, v, MARKS)
+    still = steady(pose, b)
     lifted = clamp(pose.head / 60, 0, 1) if pose.head > HOWLS else 0.0          # the chin off the collar
 
     def leg(key, r):
@@ -287,9 +290,9 @@ def draw(pose):
     tail = tail_part(cv, v, pose, -1.9 / (1 - .5 * pose.wind), hang, False, 0, *tail_aside(pose, cheek), arcs=SWING, late=.8)
     hind = 9.4 if pose.sits else 7.4                                            # (standing, a pixel of them beside the forelegs
     parts = [tail, leg('rh', hind), leg('lh', -hind),                         # was two outlines side by side: a black bar)
-             None if pose.sits else belly(cv, b), body(cv, b, pose.lies),
-             leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), (0, 50, -50)),
-             ruff(cv, b) if lifted else bib(cv, pose)]
+             None if pose.sits else belly(cv, still), body(cv, still, pose.lies),
+             leg('rf', 7.6), leg('lf', -7.6), mane_part(cv, 'mane', v, mane, glow(pose, v), (50, -50)),
+             ruff(cv, still) if lifted else bib(cv, pose)]
     laid = 0, -7.6 + 5 * lifted, 1.42 - .3 * lifted
     side = 76 if lifted else 116                                                # its ends go up under the ruff of the cheeks
     collar = collar_part(cv, v, pose, side, 360 - side, *laid)

@@ -316,8 +316,9 @@ class Part:
 
     def tidy(self, gap=14, passes=2):
         """No gaps of up to `gap` pixels where a shape folds over itself: they take the tone around them (or lines would run
-        round each, a dark knot). No jags: a pixel alone on a flat edge goes, a notch of one in it fills. No orphan pixels:
-        one whose tone none of its four neighbours share takes the tone most of the eight have."""
+        round each, a dark knot). No jags: a pixel alone on a flat edge goes, a notch of one in it fills, and one that hangs on
+        by a corner goes too (on a tuft of fur it was a hook). No orphan pixels: one whose tone none of its four neighbours
+        share takes the tone most of the eight have."""
         w, h, mk = self.cv.w, self.cv.h, self.mask.load()
         for hole in pinholes(self.mask, gap):
             rim = [self.ink.getpixel(q) for q in ((x + i, y + j) for x, y in hole for i, j in SIDES) if mk[q]]
@@ -331,6 +332,9 @@ class Part:
             else:
                 mk[x, y] = 255
                 self.ink.putpixel((x, y), self.ink.getpixel((x - i, y - j)))
+        for x, y in [(x, y) for y in range(max(1, box[1]), min(h - 1, box[3])) for x in range(max(1, box[0]), min(w - 1, box[2]))
+                     if mk[x, y] and not any(mk[x + i, y + j] for i, j in SIDES)] if box else ():
+            mk[x, y] = 0
         for _ in range(passes if box else 0):
             old, new = self.ink.copy().load(), self.ink.load()
             for y in range(max(1, box[1]), min(h - 1, box[3])):
@@ -401,11 +405,11 @@ def faults(im):
     return out + [f'a hole of {len(p)} px at {min(p)}' for p in pinholes(solid, 12)]
 
 
-def compose(parts, darker, seal=12, shade='1', least=0, tones=''):
+def compose(parts, darker, seal=12, shade='1', least=()):
     """The parts, back to front -> [(name, ink, mask)], each with its own share of the lines. darker: {tone: the tone a
     step darker}, for the lines where parts meet. Specks of up to `seal` pixels left see-through between parts are closed,
     in the line's tone or, from three pixels up, in the `shade`, or in the `gap` tone of the parts most of it lies between.
-    least, tones: the smallest cluster there may be (settle)."""
+    least: [(the smallest cluster there may be, of these tones)] (settle)."""
     cv = parts[0].cv
     under = Image.new('L', (cv.w, cv.h))            # the ink so far
     filled = Image.new('L', (cv.w, cv.h))
@@ -443,8 +447,8 @@ def compose(parts, darker, seal=12, shade='1', least=0, tones=''):
                     ink.putpixel(q, ord(p.edge if len(patch) < 3 else own or shade))
                     mk.putpixel(q, 255)
                 break
-    if least:
-        settle(layers, least, tones)
+    for most, tones in least:
+        settle(layers, most, tones)
     return [(p.name, ink, mk) for p, ink, mk in layers]
 
 

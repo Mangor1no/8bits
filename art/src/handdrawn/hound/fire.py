@@ -26,7 +26,7 @@ MANE = _pairs([
     (8, 46, 178, -36, 20, 15.5, 10.5, .45), (1, 52, 180, -40, 20, 14.5, 11.5, .1), (8, 84, 186, -40, 26, 13, 10.5, .78),
     (0, 88, 190, -40, 24, 20, 8.5, .78),
 ])
-HOT = 0, 52                                         # which of them burn white-hot at the root (their places)
+HOT = (0,)                                            # which of them burn white-hot at the root (their places)
 # seen end-on, that would be a pointed hat, or nothing but dots: those two views lay it out for themselves. Facing us it is a
 # ruff round the face that leaves the ears clear; from behind, a crown round the head and a cape that falls over the spine
 FACING = _pairs([
@@ -62,6 +62,7 @@ def licks(pose, trim=None, mane=MANE):
     trim(x, a) -> (length, splay) factors, and how far the lick is raised upright (0-1): a view may shorten the licks that
     would hide the head, or stand up the ones that would only point at us."""
     out, w = [], pose.wind
+    chest, neck = (pose.drawn[k][0] if k in pose.drawn else v for k, v in (('chest', pose.chest[2]), ('neck', pose.neck_turn)))
     spine = mane is MANE
     torn = clamp((w - .6) / .25, 0, 1)
     rage = .3 * max(0, pose.bristle) if spine else 0                # calm it is low, so that it can burst
@@ -71,7 +72,7 @@ def licks(pose, trim=None, mane=MANE):
             x += (-3 - x) * drawn_in                                # on the back by itself
         kl, ks, up = trim(x, a) if trim else (1.0, 1.0, 0.0)
         k = clamp((x - 2) / 10, 0.0, 1.0)
-        lean = pose.chest[2] + pose.neck * k                        # it turns with the neck it grows from, but fire rises:
+        lean = chest + (neck - chest) * k                           # it turns with the neck it grows from, but fire rises:
         lean *= 0.7 if lean < 0 or not spine else 0.3               # behind a head thrown back it does not point at the ground
         way = pitch + lean + pose.bristle * (90 - pitch) * 0.5
         if spine and pose.bristle > 0:                              # and a howl's burst fans out, or it is a wing
@@ -148,7 +149,7 @@ def tail_line(pose, sweep=1.0, hang=0.0, arcs=((36, 16), (16, 34)), late=2.0):
     to the hound's right. late: how many drawings its tip comes after its root."""
     lift, curl = pose.tail
     x, z = pose.f['hips'](-22.0, 33.0)
-    root = 214 - lift + pose.hips[2]
+    root = 214 - lift + (pose.drawn['hips'][0] if 'hips' in pose.drawn else pose.hips[2])
     n, long, beat = 14, 38.0 * (1 + 0.10 * pose.wind), TAU * pose.flow
     r = pose.r['hips']
     pts = [(x, z, r)]

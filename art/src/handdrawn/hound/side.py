@@ -1,10 +1,10 @@
 """The Gloomhound from the side, facing right. Drawn in the rest pose, in x forward and z up."""
 from lib.pen import Part
 
-from .drawing import (BELL, FAR, Limb, bell_part, burning, canvas, clear_of, curve, docked, glow, limb, mane_part, seat, shape,
-                      strap_part, streak_part, tail_part)
+from .drawing import (BELL, FAR, Limb, bell_part, burning, canvas, clear_of, curve, docked, fang, glow, limb, mane_part,
+                      seat, shape, strap_part, streak_part, tail_part)
 from .fire import HOT, licks, swept
-from .skeleton import Bones, DEPTH, View, WIDE, leg_rest
+from .skeleton import DEPTH, WIDE, Bones, View, leg_rest, steady
 
 VIEW = View(0)
 
@@ -90,9 +90,6 @@ def head(cv, b, pose):
 
     def s(t):
         return shape(t, b, 'head')
-
-    def fang(tag, x, z, wide, long):
-        p.fill([b[tag](x - wide, z), b[tag](x + wide, z), b[tag](x, z + long)], 'W')
     p.fill(s('ear2: 23,43 24,45 29.6,57.6! 32,46 30,43'), '2')
     p.tone(s('ear2: 26.4,47 29.4,55! 30.4,47'), '1')
     if pose.jaw > 0:
@@ -120,11 +117,10 @@ def head(cv, b, pose):
     p.line(curve([(*b['head'](x, z), False) for x, z in lips], False), '2' if asleep else 'm')
     p.fill(s('43.4,40.4 46.4,40 47.6,38 46.4,36 44,36.8'), 'k')
     p.stamp(['K'], *b['head'](45, 39.4))
-    for x, z, long in () if asleep else ((41.7, 32.8, -3.4), (38.5, 32.4, -1.6), (35.1, 31.8, -2.4)):
-        fang('head', x, z, .8, long)
-    if pose.jaw > 8:
-        fang('jaw', 41.4, 30.6, .8, 2.4)
-        fang('jaw', 37.4, 30.4, .8, 2)
+    for x, z, long in () if asleep else ((41.7, 32.8, 3), (38.5, 32.4, 1), (35.1, 31.8, 2)):
+        fang(p, b['head'](x, z), long)
+    for x, z in ((41.4, 30.6), (37.4, 30.4)) if pose.jaw > 8 else ():
+        fang(p, b['jaw'](x, z), -2)
     if pose.eye != 'rest':
         p.tone(s('27.6,41.4 29.4,43.4 32,43.6 33.6,42 30.5,40.4'), '4')         # a lit lid, or the head goes blank
         p.line([b['head'](x, z) for x, z in ((27.4, 41.2), (30.5, 40), (33.4, 41.4))], 'k')
@@ -140,6 +136,7 @@ def draw(pose):
         b[t] = f[t]
     for t in ('head', 'jaw', 'ear', 'ear2'):
         b[t] = (lambda g: lambda x, z: g(x, z - 4))(f[t])                    # (the head was drawn 4 px too high)
+    b, skull = steady(pose, b), steady(pose, b, ('head', 31, 42))
 
     def leg(kind, key, far):
         d, part, soft = (HIND, 'hips', HIND_SOFT) if kind == 'hind' else (FORE, 'chest', FORE_SOFT)
@@ -159,5 +156,5 @@ def draw(pose):
              leg('hind', 'rh', False), ruff(cv, b), leg('fore', 'rf', False),
              mane_part(cv, 'mane', v, mane, glow(pose, v, -6, 16, 116), HOT), None if tucked else strap_part(cv, v, pose, f['neck'](15.4, 28), 232),
              collar(cv, b, tucked, pose.fold > 50 and not tucked)]
-    bell, face = bell_part(cv, x, z + 1, BELL), [head(cv, b, pose), streak_part(cv, v, pose)]
+    bell, face = bell_part(cv, x, z + 1, BELL), [head(cv, skull, pose), streak_part(cv, v, pose)]
     return burning(parts + (face if pose.head < -36 else [bell] + face if tucked else face + [bell]), pose)     # chin on bell

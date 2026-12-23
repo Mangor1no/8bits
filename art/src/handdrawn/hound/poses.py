@@ -9,7 +9,7 @@ Plan before drawing: `python3 -m handdrawn.gloomhound --plan` draws every action
 """
 import math
 
-from .skeleton import Pose
+from .skeleton import MIDDLE, Pose, near
 
 TAU = 2 * math.pi
 FPS = 12
@@ -203,11 +203,36 @@ ACTIONS = {'idle': (idle, 6, 2, True, None), 'walk': (walk, 12, 1, True, None), 
 _made = {}
 
 
+# the poses that he holds: from, to, and the turn that his head is drawn at there, one that leaves its nose round
+HELD = {'idle': (0, 6, -2), 'walk': (0, 12, -2), 'run': (0, 6, -2), 'attack_windup': (1, 4, 11)}
+LITTLE = 15                                         # degrees
+
+
+def hold(held, look):
+    """What turns only a little all through these poses does not turn at all, it moves, as a pixel artist nods a head: drawn anew
+    at every degree of it, his brow and his lip swam over his face at each breath. It moves by whole pixels, rounded from the
+    middle of its way: a part that hardly moved would twitch, if it stood on the edge between two of them."""
+    drawn = [{} for _ in held]
+    for part, (x, z) in MIDDLE.items():
+        turns = [{'hips': p.hips[2], 'chest': p.chest[2], 'neck': p.neck_turn, 'head': p.head}[part] for p in map(Pose.solve, held)]
+        if max(turns) - min(turns) > LITTLE:
+            continue
+        way = [[a - b for a, b in zip(p.f[part](x, z), (x, z))] for p in held]
+        half = [(min(d) + max(d)) / 2 for d in zip(*way)]
+        for q, at in zip(drawn, way):
+            q[part] = look if part == 'head' else sum(turns) / len(turns), [near(m) + near(d - m) for d, m in zip(at, half)]
+    for p, q in zip(held, drawn):
+        p.drawn, p.solved = q, False
+
+
 def poses(action):
     """The action's poses, each knowing the ones before it."""
     if action not in _made:
         make, n, _, loop, after = ACTIONS[action]
         ps = [Pose(**make(i)) for i in range(n)]
+        if action in HELD:
+            start, end, look = HELD[action]
+            hold(ps[start:end], look)
         lead = [] if loop else poses(after)
         for i, p in enumerate(ps):
             p.before = [ps[(i - k) % n] for k in range(1, 5)] if loop else ([ps[i - k] for k in range(1, i + 1)] + lead[::-1])[:4]

@@ -10,11 +10,12 @@ from collections import namedtuple
 
 from PIL import ImageChops
 
-from lib.pen import AROUND, SIDES, Canvas, Part, both, compose, curve, flat, grow, hull, lick, minus, patches, points, ribbon, shorter, taper
+from lib.pen import (AROUND, SIDES, Canvas, Part, both, compose, curve, flat, grow, hull, lick, minus, patches, pinholes,
+                     points, ribbon, shorter, taper)
 
 from .fire import TAU, eye_trail, on_neck, ring, tail_line
 from .palette import DARK, FAR, PAL, SHADE  # noqa: F401 (the views take FAR and SHADE from here)
-from .skeleton import HIPS, Bones, bearing, carry, clamp, segment
+from .skeleton import HIPS, Bones, bearing, carry, clamp, near, segment, steady
 
 W, H, CX, GY = 144, 124, 72, 104                    # the cell, the hound's middle and its ground row
 
@@ -69,6 +70,12 @@ def claws(p, at):
                     break
     for q in at:
         p.dot(*q, 'c')
+
+
+def fang(p, at, long):
+    """A fang that hangs from the point `at`, so many pixels long (below 0: it stands up from there). Set pixel by pixel, like the
+    claws: it is the brightest thing in his face, and as a shape it was another one at each fraction of a pixel."""
+    p.stamp(['W'] * abs(long), math.floor(at[0]), near(at[1]) + max(0, -long))
 
 
 LAID = 7                                            # an elbow this near the ground is on it
@@ -178,11 +185,16 @@ def uneven(view, licks):
     return [(shorter(pts, .66) if s else pts, w, a) for s, (pts, w, a) in zip(short, licks)]
 
 
+DEEP = 5                                            # px
+
+
 def mane_part(cv, name, view, licks, core=None, bright=(), soft=None):
     """Licks, the farthest first: laid in the outer tone, then again shorter and brighter, over the neck's glow. bright: the
     places of the few licks with a white-hot heart (or a rule that picks them, for a view that lays its heat out for itself).
     The heat comes from the glow: a lick that grows out of the cooler fire around it stays as cool, or its own heart is a
-    loose bright blot. soft: a shape where they grow out of the licks under them, no line."""
+    loose bright blot. soft: a shape where they grow out of the licks under them, no line.
+    It is one light, that runs out into the licks: theirs begins DEEP inside the glow, or a dark slit between the two makes the
+    glow a lamp behind the collar."""
     p, licks = Part(cv, name, edge='O', soft=cv.mask(soft) if soft else None, gap='v'), uneven(view, licks)
     heat = [cv.mask(core(k, 1.05, True)) for k in (1, 2)] if core and not callable(bright) else None
 
@@ -190,22 +202,34 @@ def mane_part(cv, name, view, licks, core=None, bright=(), soft=None):
         X, Y = cv.xy(*view.at(*pts[0]))
         return not heat or heat[k].getpixel((round(X), round(Y)))
 
-    def lay(length, width, ch, put, pick=lambda a: True, need=None):
+    def lay(length, width, ch, put, pick=lambda a: True, need=None, deep=0):
         for pts, w, a in licks:
             if pick(a) and (need is None or hot(pts, need)):
                 q = [view.at(*t) for t in (shorter(pts, length) if length < 1 else pts)]
+                (x0, z0), (x1, z1) = q[:2]
+                k = deep / max(.1, math.dist(*q[:2]))
+                q = [(x0 - (x1 - x0) * k, z0 - (z1 - z0) * k)] * bool(deep) + q
                 put(ribbon(q, taper(len(q) - 1, w * width)), ch)
+
+    def light(k, thick, length, width, ch, need=None):
+        lit = [cv.mask(core(k, thick))] if core else []
+        lay(length, width, ch, lambda line, _: lit.append(cv.mask(line)), need=need, deep=DEEP if core else 0)
+        p.ink.paste(ord(ch), (0, 0), both(joined(functools.reduce(ImageChops.lighter, lit)), p.mask))
     if core:
         p.fill(core(0, 1.05), 'v')
     lay(1, 1, 'v', p.fill)
-    if core:
-        p.tone(core(1, .92), 'w')
-    lay(.78, .60, 'w', p.tone)
-    if core:
-        p.tone(core(2, .8), 'y')
-    lay(.56, .34, 'y', p.tone, need=0)
+    light(1, .92, .78, .60, 'w')
+    light(2, .8, .56, .34, 'y', 0)
     lay(.44, .22, 'z', p.tone, bright if callable(bright) else lambda a: a in bright, 1)
     return p.mend(14).tidy()
+
+
+def joined(m):
+    """The mask, the slits a pixel or two wide in it filled, and any hole of up to 20 px that this shuts in."""
+    m = ImageChops.invert(grow(ImageChops.invert(grow(m))))
+    for q in (q for hole in pinholes(m, 20) for q in hole):
+        m.putpixel(q, 255)
+    return m
 
 
 GOING_OUT = {'z': 'y', 'y': 'w', 'w': 'v'}, {'z': 'w', 'y': 'v', 'w': 'u', 'v': 'u'}       # a tone down, two tones down
@@ -399,9 +423,15 @@ def collar_at(pose, t):
 
 
 def collar_line(view, pose, t0, t1, da=0.0, du=0.0, wide=1.0, n=22):
-    """The part of the ring from t0 to t1 that a view sees; wide: how much the ruff there spreads it; da, du: laid on it."""
-    ring3 = (collar_at(pose, t0 + (t1 - t0) * i / n) for i in range(n + 1))
-    return [(a + da, u + du) for a, u in (view.at(x, z, r * wide + pose.r['neck']) for x, z, r in ring3)]
+    """The part of the ring from t0 to t1 that a view sees; wide: how much the ruff there spreads it; da, du: laid on it.
+    It is one piece, and goes by whole pixels."""
+    def at(t):
+        x, z, r = collar_at(pose, t)
+        return view.at(x, z, r * wide + pose.r['neck'])
+    low = at(180)
+    if pose.drawn:
+        da, du = da + near(low[0]) - low[0], du + near(low[1]) - low[1]
+    return [(a + da, u + du) for a, u in (at(t0 + (t1 - t0) * i / n) for i in range(n + 1))]
 
 
 def collar_part(cv, view, pose, t0, t1, da=0.0, du=0.0, wide=1.0, w=4.0, shine=(.12, .4), shade=.42):
@@ -441,14 +471,18 @@ def bell_at(view, pose, da=0.0, du=0.0):
     return a + da, u + du
 
 
+SWING = 17                                          # degrees
+
+
 def strap_part(cv, view, pose, at, way, long=8.0):
     """The strap's loose end, chewed through and frayed: it sticks out from under the collar at the point `at` (across, up),
     pointing `way`, and swings after the bell, further, as it is lighter. As the neck rears up it hangs."""
     if pose.head > HOWLS:
         way += (264 - way) * .75
     (x1, z1), (x0, z0) = (view.at(*pose.f[k](21, 24), pose.r[k]) for k in ('bell', 'neck'))
-    turn = clamp(((x1 - x0) * math.sin(math.radians(way)) - (z1 - z0) * math.cos(math.radians(way))) * -14, -34, 34)
-    line, a = [at], way
+    turn = ((x1 - x0) * math.sin(math.radians(way)) - (z1 - z0) * math.cos(math.radians(way))) * -14
+    turn = clamp(near(turn, SWING), -2 * SWING, 2 * SWING)              # (it swings from one to the next of a few drawings:
+    line, a = [(near(at[0]), near(at[1]))], way                         # its threads were new ones in each)
     for k in range(4):                                                  # it bends as it swings, its end the most
         a = way + turn * (k + 1) / 4
         x, z = line[-1]
@@ -464,17 +498,19 @@ def strap_part(cv, view, pose, at, way, long=8.0):
     return p
 
 
+STREAK = 6                                          # px: a shorter one curls round the eye, a yellow C
+
+
 def streak_part(cv, view, pose, da=0.0, du=0.0, eyes=(4,)):
     """The light its eyes leave behind as the head flies, or None; da, du: where this view draws the eye."""
-    if not pose.streak:
+    trails = [t for r in eyes for t in eye_trail(view, pose, r)] if pose.streak else []
+    trails = [t for t in trails if math.dist(t[0][0], t[0][-1]) >= STREAK]
+    if not trails:
         return None
     p = Part(cv, 'streak', edge=None, crease=False)
-    for r in eyes:
-        for pts, widths, ch in eye_trail(view, pose, r):
-            p.fill(ribbon([(a + da, u + du) for a, u in pts], widths), ch)
+    for pts, widths, ch in trails:
+        p.fill(ribbon([(a + da, u + du) for a, u in pts], widths), ch)
     return p
-
-
 
 
 def howl_pose():
@@ -483,13 +519,16 @@ def howl_pose():
     return poses('howl')[4].solve()
 
 
-LEAST = 6                                           # px: a smaller cluster of the coat or the fire is a speck
-TONES = ''.join(sorted('1234567abcduvwyz', key=lambda c: -sum(k * v for k, v in zip((.3, .59, .11), PAL[c]))))
+def _bright(tones):
+    return ''.join(sorted(tones, key=lambda c: -sum(k * v for k, v in zip((.3, .59, .11), PAL[c]))))
+
+
+LEAST = (6, _bright('1234567abcduvwyz')), (3, _bright('qRr'))      # px: a smaller cluster of coat or fire, or of leather, is a speck
 
 
 def layers(draw, pose):
     """One view of a pose: its parts as they lie on each other, back to front (pen.compose)."""
-    return compose(draw(pose), DARK, least=LEAST, tones=TONES)
+    return compose(draw(pose), DARK, least=LEAST)
 
 
 def ink(draw, pose):

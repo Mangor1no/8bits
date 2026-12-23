@@ -141,6 +141,15 @@ box of a body, another animal in each view, a mane of quills, stub legs, all one
 - `build` checks that the rig gives back each drawing pixel for pixel, and prints `pen.faults`: loose bits, see-through
   specks, ink on the canvas edge. A new part needs its layer and bone in `gloomhound.py`, one layer for each place in the
   order it can have.
+- **A patch of the coat moves; it is not drawn anew.** Inked in each drawing at another fraction of a pixel, or turned by another
+  degree, his coat swam over his body and his lip over his face with each breath, though every still looked fine. Measure it
+  (`lib/shimmer.py`, on any sheet): he had 14 to 22 % redrawn as he stood, professional wolves 3 to 7 %.
+  - What turns 15 degrees or less in an action doesn't turn at all, it is drawn at one turn and goes by whole pixels
+    (`poses.hold` and `HELD`, `skeleton.steady`), rounded from the middle of its way, or a part that hardly moves twitches. Legs
+    do turn, and in the bite, the howl and the fall every drawing is a new one.
+  - Each part goes as one piece. Points rounded one by one broke the thin shapes: the collar's line of light became dots.
+  - The brightest bits are set by the pixel, as the claws are (`fang`, the nose): as shapes they were another one in each drawing.
+  - Choose the turn a head is held at by looking at all of them in a row: at some its nose has a nub.
 
 What the views taught:
 - **Colour blocks again**: dark brow, pale muzzle and bib, red collar, gold bell. All one purple reads as mud.
@@ -179,8 +188,12 @@ What the views taught:
   crumbs: two are flames, the others only their roots (`quarter_front.burn`). Over the skull the crest is a flame
   of 5 px or more or it isn't there (`crest`). To keep fire low, turn it back along the spine
   before you shorten it.
-- **Its heat comes from one glowing heart** at the neck (`glow`), with two or three white-hot licks (`HOT`). A bright core in every
+- **Its heat comes from one glowing heart** at the neck (`glow`), white-hot only on the crest (`HOT`). A bright core in every
   lick is a scatter of blots. A small lick is thin, a long one wide. The heart tapers to a point at the back, or it is a box of light.
+  It is one light that runs out into the licks: theirs begins inside it (`DEEP`), or the slit of shade between the two makes it a lamp
+  behind the collar.
+- **Hackles stand up along the spine, the fur of the sides still hangs.** Raised as steeply as the crest, it bared the heart's lower
+  edge from the back diagonal: a ruler's line across his back (`hangs` in `quarter_back.py`).
 - **What makes fire read as a limb**: one lick alone at the waist (an arm: `CALM` keeps the sides close), two beside the ears with
   the crest out of sight behind the skull (horns), the crest alone between the ears as he leans down or flies at us (a party
   hat), a short blunt one that hangs (a mitten: turn it up or drop it), one that
@@ -229,6 +242,7 @@ What the views taught:
   turns forward as it is laid back and hangs over the brow like a visor, so the limit falls with the head there.
 - **An ear turns with its tip, as a leg does with its paw** (`segment`): with only the tip moved its root stood still, and it sheared
   to a goat's horn. A howling head has ears from behind, too, laid over the fire (`howling_ears`), or it is a seal and a bottle.
+  Both lie back along the neck, side by side: straight out from it, the far one was a beak.
 - **From behind, the ground's depth lifts the head up the picture**, so its neck looks upright and nothing he does with it looks
   bowed. Drawn higher still, to show the face, the bowed head was a donkey's (a dark head, a pale snout, an upright neck). There the neck
   goes 20 degrees lower (`staged(duck=)`), the nose comes down to the paws, and the pale cheek belongs to every head.
@@ -380,6 +394,7 @@ What the views taught:
    Key poses at 2–3× hid a second mouth, a helmet, a howl without ears and a bell cut to a bar for three rounds.
    Then lay each pose out in all five views, one column a pose, and go through it with set questions: ears, eyes, jaws, tail, paws,
    standing or sitting? Looking "at the whole" missed for days that he stood in one view and sat in the other four.
+   Stills say nothing of how steady it is: measure that too (`lib/shimmer.py`).
 4. **Show the user and get their verdict before drawing more** (pilot rule).
 5. From then on, edit in Pixelorama. Rebuild the previews (and later the sheets) from the `.pxo`.
 
@@ -398,4 +413,5 @@ What the views taught:
   actions, the slide out of its gallop, the flung foreleg, the sitting howl from the front, the black scraps along his back and the
   far legs' own shading. Then the joins between his actions, and the room that keeps all of him on the temple's floor. Then every
   drawing at 5x, every head at 7x and every pose in a row of five: the howl's ears, the bowed head from the back diagonal, the snout, the
-  bite and the bell from the front, the ruff in the wind. Waiting for the user's verdict.
+  bite and the bell from the front, the ruff in the wind. Then his coat, which swam as he breathed and walked, and with it the fangs,
+  the nose, the lip and the mane's light. Waiting for the user's verdict.

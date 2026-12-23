@@ -14,6 +14,7 @@ NECK, HEAD, HINGE, EAR, FAR_EAR = (12.0, 36.0), (21.0, 36.0), (29.0, 27.4), (22.
 HIND = {'hip': (-17.0, 28.0), 'knee': (-11.0, 19.5), 'hock': (-22.0, 11.5), 'toe': (-18.0, 3.0), 'tip': (-10.0, 1.5)}
 FORE = {'shoulder': (12.0, 26.0), 'elbow': (4.0, 17.0), 'wrist': (11.0, 8.0), 'toe': (11.5, 3.0), 'tip': (19.0, 1.5)}
 WIDE = {'fore': 6.5, 'hind': 6.0}                   # the legs' distance from the middle line
+MIDDLE = {'hips': HIND['hip'], 'chest': FORE['shoulder'], 'neck': (15, 38), 'head': (31, 38)}   # what a held part turns about
 
 PARAMS = dict(hips=(0, 0, 0), chest=(0, 0, 0), neck=0, head=0, jaw=0, ears=0, rf=(11.5, 0, 0), lf=(11.5, 0, 0),
               rh=(-18, 0, 0), lh=(-18, 0, 0), scap=(0, 0), wind=0.0, flare=1.0, dim=0.0, bristle=0.0, tail=(0, 0), wag=38.0,
@@ -60,6 +61,11 @@ def turned(o0, o, deg, sx=1.0, sz=1.0):
     return f
 
 
+def near(v, step=1):
+    """The nearest whole one (Python rounds halves to even: 1, 1, 3)."""
+    return step * math.floor(v / step + .5)
+
+
 def _leg(root, names, rest, spec, side):
     """A leg from its shoulder or hip to a paw at spec (toe x, height, how far the heel is lifted)."""
     top, mid, low, toe, tip = (rest[n] for n in names)
@@ -92,10 +98,13 @@ class Pose:
     held there: 1 as he stands or 2 as he walks, and where it is in its arc, from -1 to 1 (the hound's right).
     eye: 'rest', 'shut', or 'asleep': shut, and the snarl gone from its lips. streak: how many drawings back the light of its
     eyes trails; speed: how far a drawing carries it over the ground; bites: it springs, and bites, where it stands.
-    before: the poses that led here, the last one first: what hangs from the body follows them, late."""
+    before: the poses that led here, the last one first: what hangs from the body follows them, late.
+    drawn: the parts of it that are held: {part: (the turn it is drawn at, how far its middle has gone, in whole pixels)}
+    (poses.hold)."""
 
     def __init__(self, eye='rest', before=(), streak=0.0, speed=0.0, bites=False, **kw):
         self.eye, self.before, self.streak, self.speed, self.bites, self.solved = eye, before, streak, speed, bites, False
+        self.drawn = {}
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:
@@ -108,32 +117,43 @@ class Pose:
             return self
         self.solved = True
         sx, sz = self.stretch, self.stretch ** -0.5
+
+        def held(part, o0, o, deg, kx=sx, kz=sz):
+            if part not in self.drawn:
+                return turned(o0, o, deg, kx, kz)
+            (x, z), (turn, (dx, dz)) = MIDDLE[part], self.drawn[part]
+            return turned((x, z), (x + dx, z + dz), turn, kx, kz)
         self.hip_at = (HIPS[0] + self.hips[0], HIPS[1] + self.hips[1])
         self.chest_at = (CHEST[0] + self.chest[0], CHEST[1] + self.chest[1])
-        hips, chest = turned(HIPS, self.hip_at, self.hips[2], sx, sz), turned(CHEST, self.chest_at, self.chest[2], sx, sz)
+        hips, chest = held('hips', HIPS, self.hip_at, self.hips[2]), held('chest', CHEST, self.chest_at, self.chest[2])
         self.joints = {}
         for k, name in enumerate(('rf', 'lf')):
             root = chest(FORE['shoulder'][0] + self.scap[k], FORE['shoulder'][1])
             self.joints[name] = _leg(root, FORE_JOINTS, FORE, getattr(self, name), -1)
         for name in ('rh', 'lh'):
             self.joints[name] = _leg(hips(*HIND['hip']), HIND_JOINTS, HIND, getattr(self, name), 1)
-        self.neck_at, self.neck_turn = chest(*NECK), self.chest[2] + self.neck
+        self.neck_at = turned(CHEST, self.chest_at, self.chest[2], sx, sz)(*NECK)
+        self.neck_turn = self.chest[2] + self.neck
         self.head_at = rot((self.neck_at[0] + (HEAD[0] - NECK[0]) * sx, self.neck_at[1] + HEAD[1] - NECK[1]), self.neck_at,
                            self.neck_turn)
         lx, lz = self.headlong, self.headlong ** -0.5
-        f = self.f = {'hips': hips, 'chest': chest, 'neck': turned(NECK, self.neck_at, self.neck_turn, sx, 1),
-                      'head': turned(HEAD, self.head_at, self.head, lx, lz)}
+        f = self.f = {'hips': hips, 'chest': chest, 'neck': held('neck', NECK, self.neck_at, self.neck_turn, sx, 1),
+                      'head': held('head', HEAD, self.head_at, self.head, lx, lz)}
+        look = self.drawn['head'][0] if 'head' in self.drawn else self.head
         self.r = {'chest': self.sway[0], 'hips': self.sway[1], 'neck': self.sway[0] * 0.8, 'head': self.sway[0] * 0.45}
+        self.r.update({k: near(self.r[k]) for k in self.drawn})
         self.r['jaw'] = self.r['ear'] = self.r['ear2'] = self.r['head']
-        f['jaw'] = turned(HINGE, f['head'](*HINGE), self.head - self.jaw, lx, lz)
+        f['jaw'] = turned(HINGE, f['head'](*HINGE), look - (near(self.jaw, 3) if self.drawn else self.jaw), lx, lz)
         self.fold = clamp(self.ears + self._flop(), -12, 66)
+        if self.drawn:                                              # (what turns on a held head does so in steps, or it creeps)
+            self.fold = near(self.fold, 6)
         self.sits = self.hips[1] < -8                               # on its haunches: the hind legs are drawn folded
         self.rises = not self.sits and bool(self.before) and self.before[0].hips[1] < -8        # just up from them
         self.struck = self.eye != 'rest' and not self.sits          # beaten, still on its feet
         self.felled = self.eye != 'rest' and self.chest[1] < -8     # its chest is on the ground
         self.lies = self.felled and self.sits                       # and its hips
-        f['ear'] = turned(EAR, f['head'](*EAR), self.head + self.fold, lx, lz)
-        f['ear2'] = turned(FAR_EAR, f['head'](*FAR_EAR), self.head + self.fold * .8, lx, lz)
+        f['ear'] = turned(EAR, f['head'](*EAR), look + self.fold, lx, lz)
+        f['ear2'] = turned(FAR_EAR, f['head'](*FAR_EAR), look + self.fold * .8, lx, lz)
         self._swing('bell', 'neck', (21.0, 24.0), 0.9, 0.8, 3.0)
         self._swing('tufts', 'chest', (22.0, 12.0), 0.7, 0.5, 2.0)
         return self
@@ -153,7 +173,7 @@ class Pose:
         if not self.before:
             return
         b = self.past(frames)
-        now, then = f(*at), b.f[part](*at)
+        now, then = between(self, self, 0).f[part](*at), b.f[part](*at)         # (where it would be, were it not held)
         dx = clamp((then[0] - now[0]) * gain, -most, most)
         dz = clamp((then[1] - now[1]) * gain * 0.5, -most * 0.4, most * 0.4)
         self.f[name] = lambda x, z: (f(x, z)[0] + dx, f(x, z)[1] + dz)
@@ -229,3 +249,26 @@ class Bones(dict):
             return sum(a for a, _ in q) / len(q), sum(b for _, b in q) / len(q)
         self[tags] = f
         return f
+
+
+class Steady(Bones):
+    """The same bones for a drawing that keeps its pixels: each part of it goes by whole pixels. Inked at another fraction of a
+    pixel in every drawing, a coat swam over the body that wears it: a fifth of each patch was new from one drawing to the next
+    as he only breathed (in good animals by hand, a twentieth). To be made last, when nothing moves the bones any more.
+    middle: (tag, x, z), the point that all of it rides on: a head is one piece, a body is not."""
+
+    def __init__(self, bones, middle=None):
+        super().__init__()
+        self.bones, self.middle = bones, middle
+
+    def __missing__(self, tags):
+        f, (tag, x0, z0) = self.bones[tags], self.middle or (tags, 0, 0)
+        a, u = self.bones[tag](x0, z0)
+        dx, dz = near(a - x0) - (a - x0), near(u - z0) - (u - z0)
+        self[tags] = lambda x, z: (f(x, z)[0] + dx, f(x, z)[1] + dz)
+        return self[tags]
+
+
+def steady(pose, bones, middle=None):
+    """(Steady) while he holds the turns that he is drawn at; as he throws himself about, every drawing is a new one."""
+    return Steady(bones, middle) if pose.drawn else bones

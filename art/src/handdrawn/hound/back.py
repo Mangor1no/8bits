@@ -5,10 +5,10 @@ from PIL import ImageChops
 
 from lib.pen import Part, both, curve, minus, points, shorter
 
-from .drawing import (FAR, HOWLS, Limb, burning, canvas, collar_part, folded, glow, higher, howl_pose, landmarks, limb, mane_part,
-                      rooted, seat, shape, staged, tail_part)
+from .drawing import (FAR, HOWLS, Limb, burning, canvas, collar_part, folded, glow, higher, howl_pose, landmarks, limb,
+                      mane_part, rooted, seat, shape, staged, tail_part)
 from .fire import BEHIND, UNEVEN, blown, licks, on_neck, ring
-from .skeleton import Bones, View, clamp, leg_rest
+from .skeleton import Bones, View, clamp, leg_rest, steady
 
 VIEW = View(90)
 MARKS = {'hp': ('hips', -20, 31, 0), 'rp': ('hips', -25, 27, 0), 'ht': ('hips', -14, 36, 0), 'ch': ('chest', 9, 40, 0),
@@ -50,6 +50,7 @@ def head(cv, b, pose, lift):
     b['er'] = folded(b['eb'], back, 8.4, -11)                           # laid back, its ears point out to the sides, and their
     b['ei'] = folded(b['eb'], max(0, back), 5, -1.6)                    # inner roots come down off the crown
     b = higher(b, 4 + lift, ('sk', 'ck', 'eb', 'er', 'ei'))             # (the head was drawn 4 px too low)
+    b = steady(pose, b, ('sk', 0, 54))
 
     def sym(t):
         return shape(t, b, 'sk', sym=True)
@@ -127,6 +128,7 @@ def hind(cv, name, view, pose, key, r, body):
     j0, j, b = [view.at(x, z, r) for x, z in leg_rest('hind')], view.leg(pose, key, r), Bones(body)
     for t, i in (('kn', 1), ('toe', 3)):
         b[t] = (lambda dx, dz: lambda x, z: (x + dx, z + dz))(j[i][0] - j0[i][0], j[i][1] - j0[i][1])
+    b = steady(pose, b)
     flip = r < 0
 
     def s(text):
@@ -269,7 +271,7 @@ def draw(pose):
         return oval(10, 4.5, .5) if step == 2 else oval(13, 6, -1)
     fire = mane_part(cv, 'cape', v, cape, heart, lambda a: a <= 0, oval(21, 13, 8)) if falls else None
     span = 48 if pose.sits else 50                                      # the rest of the collar is behind the mane
-    trunk, back = body(cv, b, pose.lies), rump(cv, b)
+    trunk, back = body(cv, steady(pose, b), pose.lies), rump(cv, steady(pose, b))
     mane = mane_part(cv, 'mane', v, top, glow(pose, v, 1, 15 if howls else 21, 80), lambda a: a in (0, 40, -78))
     if howls:                                                           # (its licks lean away from its left flank)
         rooted(fire, shape('cs: -9,40 -12.2,40.6 -12.4,38 ht: -11.8,35 -9.4,29! -7,33 cs: -7,38', b, 'cs'))
