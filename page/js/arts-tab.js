@@ -9,46 +9,32 @@ function artFind(id) {
   const a = STORY_ARTS.find(q => q.id === id);
   return a ? ['any', a] : null;
 }
+let artPick = null;
 function setupArts() {
-  const list = $('artlist');
-  list.innerHTML = '';
-  const group = (title, st, arts) => {
-    const h = document.createElement('h3'); h.textContent = title.toUpperCase(); list.appendChild(h);
-    for (const a of arts) {
-      const b = document.createElement('button');
-      b.dataset.art = a.id;
-      b.innerHTML = `${a.name}<small>${a.slot}</small>`;
-      b.onclick = () => selectArt(a.id);
-      list.appendChild(b);
-    }
-  };
-  for (const [st, m] of Object.entries(ARTS.moves)) group(m.class, st, m.arts);
-  group('Story Arts', 'any', STORY_ARTS);
-  if (!artFind(state.art)) state.art = ARTS.moves.knight.arts[0].id;
-  selectArt(state.art);
+  const slot = a => /^I+$/.test(a.slot) ? 'Art ' + a.slot : a.slot;
+  artPick = makePick('artlist', 'Light Art', [...Object.values(ARTS.moves).map(m => [m.class, m.arts]), ['Story Arts', STORY_ARTS]]
+    .map(([title, arts]) => [title, arts.map(a => [a.id, a.name, slot(a)])]), selectArt);
+  const c = $('artCanvas');
+  c.width = CB.W; c.height = CB.H;
+  artCtx = c.getContext('2d'); artCtx.imageSmoothingEnabled = false;
+  selectArt(artFind(state.art) ? state.art : ARTS.moves.knight.arts[0].id);
 }
 function selectArt(id) {
   state.art = id;
   const [st, a] = artFind(id);
-  document.querySelectorAll('#artlist button').forEach(b => b.classList.toggle('on', b.dataset.art === id));
-  const tags = [`hero: ${a.action}`, `cooldown ${a.cooldown_s} s`, ...(a.vfx || []).map(v => 'effect: ' + v),
-    ...(a.projectiles || []).map(p => 'projectile: ' + p), ...(a.summon ? ['summon: ' + a.summon] : [])];
+  artPick.set(id);
+  const tags = [`Cooldown ${a.cooldown_s} s`, `Action: ${titled(a.action)}`, ...(a.vfx || []).map(v => 'Effect: ' + v),
+    ...(a.projectiles || []).map(p => 'Projectile: ' + p), ...(a.summon ? ['Summon: ' + a.summon] : [])];
   const who = st === 'any' ? 'any weapon' : `${ARTS.moves[st].class} ${a.slot === 'Affinity' ? 'Affinity Art' : 'Art ' + a.slot}`;
   $('artcard').innerHTML = `<h2>${a.name}</h2><div class="from">${st === 'any' ? a.slot + ' &middot; ' : ''}${who}</div>` +
     `<p>${a.does[0].toUpperCase() + a.does.slice(1)}.</p><p><i>Surged:</i> ${a.surged}.</p><div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>`;
-  const ws = CLASSES.filter(([, s2]) => st === 'any' || s2 === st).map(([l, , w]) => [l, w.map(x => [x, pretty(x)])]);
+  const ws = CLASSES.filter(([, s2]) => st === 'any' || s2 === st).map(([l, , w]) => [l, w.map(x => [x, titled(x)])]);
   const keep = $('artWeapon').value;
   fillSelect($('artWeapon'), ws, ws.some(([, w]) => w.some(([x]) => x === keep)) ? keep : st === 'any' ? 'broadsword' : STANCE_PICK[st]);
   artShow.key = '';
 }
 const artShow = { cb: null, key: '', next: 0, n: 0 };
 let artCtx = null;
-function setupArtCanvas() {
-  const c = $('artCanvas'); c.width = CB.W; c.height = CB.H;
-  const z = Math.max(2, +$('zoom').value);
-  c.style.width = CB.W * z + 'px'; c.style.height = CB.H * z + 'px';
-  artCtx = c.getContext('2d'); artCtx.imageSmoothingEnabled = false;
-}
 // a clean field: Lio in the middle, five foes in front of him, the next way round each cast (up, right, down, left)
 function artShowCast(a) {
   const log = cb.log; cbReset(); cb.log = log; artShow.cb = cb;
@@ -76,6 +62,6 @@ function artShowFrame(dt) {
     if (cb.g >= artShow.next) artShowCast(a);
     cbFrame(dt);
     cbDraw();
-    $('artInfo').textContent = `${a.name}${$('artSurge').checked ? ' (Surged)' : ''} · cast ${artShow.n}`;
+    $('artInfo').textContent = `Cast ${artShow.n}, facing ${cb.hero.face.replace('-', ' ')}. The foes never fall here.`;
   } finally { [cb, cbCtx, cbEnv] = outer; }
 }

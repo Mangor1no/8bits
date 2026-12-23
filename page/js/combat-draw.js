@@ -412,18 +412,35 @@ function cbDraw() {
   const sts = cb.enemies.filter(e => !e.dead).length, boss = BOSSES[cbFoe()];
   if (!cbEnv) $('cbInfo').textContent = `combo ${cb.combo + 1}/3 · ${M.gauge.name} ${cb.gauge}/3 · Step ${cb.steps}/${M.step.charges}${cb.counter ? ' · COUNTER' : ''}${h.mode ? ' · ' + h.mode : ''} · ${boss ? `${boss.name}${sts ? '' : ' cleansed'}` : `${sts} ${cbFoe() === 'orc' ? 'orcs' : 'dummies'}`}`;
 }
+// how a class is played, and its Arts
+function cbHelpFor(M) {
+  const C = M.combo, S = M.step, key = (...ks) => ks.map(k => `<kbd>${k}</kbd>`).join(' ');
+  const say = rows => rows.map(([name, keys, text]) => `<div><dt>${name} ${keys}</dt><dd>${text}</dd></div>`).join('');
+  return [say([
+    ['Move', key('W', 'A', 'S', 'D'), 'Hold the mouse or a finger on the field to walk there.'],
+    ['Attack', key('J'), `Tap for the combo: ${C.map(m => m.name).join(', ')}${C[2].crowd ? ` (${C[2].crowd.name} on a crowd)` : ''}. Hold for ${M.charge.half.name}, longer for ${M.charge.full.name}.`],
+    ['Step', key('K'), `${S.name}${S.attack ? `: ${S.attack.what}` : ''}. It cancels anything, and the combo carries on. Step as a swing lands for ${S.perfect}: the next tap is a counter that crits.`],
+    ['Arts', key('1', '2', '3', '4'), `Finishers, full charges and Perfect Steps fill ${M.gauge.name}. At 3 the next Art is Surged.`],
+    ['Position', '', `${M.position[0].toUpperCase() + M.position.slice(1)}.`],
+    ['Reaction', '', `${M.reaction.name}: ${M.reaction.trigger}.`],
+  ]), say(M.arts.map((a, i) => [a.name, `${key(i + 1)} <small>${a.cooldown_s} s</small>`, `${a.does[0].toUpperCase() + a.does.slice(1)}. <i>Surged:</i> ${a.surged}.`]))];
+}
 function cbHelp() {
-  const M = cbMoves(), C = M.combo, S = M.step, A = M.arts;
-  $('cbTitle').textContent = `${M.class}: combo, charge, Step and Arts`;
-  $('cbHelpText').innerHTML = `<b>Move</b> <code>WASD</code>/arrows (or hold the mouse on the field); foes close in and swing at the red ring &middot; <b>Attack</b> <code>J</code>/<code>Space</code>: tap for the combo (${C.map(m => m.name).join(', ')}${C[2].crowd ? ` or ${C[2].crowd.name} on a crowd` : ''}), hold for ${M.charge.half.name} / <b>${M.charge.full.name}</b>.
-    <b>Step</b> <code>K</code>/<code>Shift</code>: ${S.name} (${S.attack ? S.attack.what : ''}); it cancels anything and the combo carries on. Step as a swing lands: <b>${S.perfect}</b>, and the next tap is a counter that crits.
-    <b>Arts</b> <code>1</code>-<code>4</code>: ${A.map(a => `<b>${a.name}</b>`).join(', ')}. Position: ${M.position}. Reaction: <b>${M.reaction.name}</b>. Finishers, full charges and Perfect Steps fill <b>${M.gauge.name}</b>; at 3 the next Art is Surged.`;
-  A.forEach((a, i) => { $('cbArt' + i).textContent = `${i + 1} ${a.name}`; $('cbArt' + i).title = `${a.does}\nSurged: ${a.surged}`; });
-  $('cbArts').innerHTML = A.map(a => `<div><b>${a.slot === 'Affinity' ? 'Affinity' : a.slot}. ${a.name}</b> (${a.cooldown_s} s): ${a.does}. <i>Surged:</i> ${a.surged}.</div>`).join('');
+  const M = cbMoves(), [how, arts] = cbHelpFor(M);
+  $('cbTitle').textContent = `How to play the ${M.class}`;
+  $('cbHelpText').innerHTML = how; $('cbArts').innerHTML = arts;
+  M.arts.forEach((a, i) => { $('cbArt' + i).innerHTML = `<kbd>${i + 1}</kbd> ${a.name}`; });
+}
+function fitCombat() {
+  if (state.tab !== 'combat') return;
+  fitStage($('cbCanvas'));
+  if (fitCombat.wide === innerWidth) return;
+  fitCombat.wide = innerWidth;
+  roomFor($('cbHelpText'), Object.values(ARTS.moves).map(M => cbHelpFor(M)[0]));       // what stands under it keeps its place, whatever the class
 }
 function cbClassChanged() {
   const st = cbStance(), ws = CLASSES.find(c => c[1] === st)[2];
-  $('cbWeapon').innerHTML = ws.map(w => `<option>${w}</option>`).join('');
+  $('cbWeapon').innerHTML = ws.map(w => `<option value="${w}">${titled(w)}</option>`).join('');
   $('cbWeapon').value = ws.includes(STANCE_PICK[st]) ? STANCE_PICK[st] : ws[ws.length - 1];
   cb = null; cbReset(); cbHelp(); cbLog(`—— ${cbMoves().class} ——`);
 }
@@ -431,21 +448,17 @@ const STANCE_PICK = { knight: 'broadsword', heavy: 'great-axe', daggers: 'twin-k
 function setupCombat() {
   const c = $('cbCanvas');
   c.width = CB.W; c.height = CB.H;
-  const z = Math.max(2, +$('zoom').value);
-  c.style.width = CB.W * z + 'px'; c.style.height = CB.H * z + 'px';
   cbCtx = c.getContext('2d'); cbCtx.imageSmoothingEnabled = false;
   cbOff = document.createElement('canvas'); cbOff.width = W; cbOff.height = H;
-  if (!$('cbClass').options.length) {
-    $('cbClass').innerHTML = Object.entries(ARTS.moves).map(([st, m]) => `<option value="${st}">${m.class}</option>`).join('');
-    $('cbClass').value = 'knight';
-    $('cbClass').onchange = cbClassChanged;
-    cbClassChanged();
-  }
-  if (!cb) cbReset();
+  $('cbClass').innerHTML = Object.entries(ARTS.moves).map(([st, m]) => `<option value="${st}">${m.class}</option>`).join('');
+  $('cbClass').value = 'knight';
+  $('cbClass').onchange = cbClassChanged;
+  cbClassChanged();
   const manual = () => { if (cbDemo) { cbDemo = false; $('cbDemo').classList.remove('on'); cbReset(); cbLog('—— your turn ——'); } };
   const btn = $('cbAttack');
   btn.onpointerdown = e => { e.preventDefault(); manual(); cbDown(); };
   btn.onpointerup = btn.onpointerleave = () => cbUp();
+  btn.oncontextmenu = e => e.preventDefault();         // a long press charges
   $('cbStep').onclick = () => { manual(); cbStep(); };
   for (let i = 0; i < 4; i++) $('cbArt' + i).onclick = () => { manual(); cbArt(i); };
   $('cbDemo').onclick = () => { cbDemo = !cbDemo; $('cbDemo').classList.toggle('on', cbDemo); cbReset(); };
@@ -454,11 +467,12 @@ function setupCombat() {
   c.onpointerdown = e => { manual(); cbPointer = at(e); c.setPointerCapture(e.pointerId); };
   c.onpointermove = e => { if (cbPointer) cbPointer = at(e); };
   c.onpointerup = c.onpointercancel = () => { cbPointer = null; };
-  if (setupCombat.keys) return;
-  setupCombat.keys = true;
   const MOVE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+  let tabbed = false;                                  // whoever reaches a control by Tab works it with the keys; after a click they play
+  window.addEventListener('pointerdown', () => { tabbed = false; }, true);
   window.addEventListener('keydown', e => {
-    if (state.tab !== 'combat') return;
+    if (e.code === 'Tab') tabbed = true;
+    if (state.tab !== 'combat' || (tabbed && (e.code === 'Space' || e.target.matches('select, input[type=range]')))) return;
     if (MOVE.includes(e.code)) { e.preventDefault(); if (!e.repeat) manual(); cbKeys.add(e.code); return; }
     if (e.repeat) return;
     if (e.code === 'KeyJ' || e.code === 'Space') { e.preventDefault(); manual(); cbDown(); }

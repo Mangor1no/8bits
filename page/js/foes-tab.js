@@ -26,42 +26,35 @@ const FOES = [
       ['Charge', 'a red line (1.0 s)', 'it runs the line: 40', 'step off the line; Step through it for a Perfect']] },
 ];
 const foeShow = { cb: null, key: '' };
-let foeCtx = null;
+let foeCtx = null, foePick = null;
 const foeName = f => f.boss ? (BOSSES[f.id] ? BOSSES[f.id].name : f.id) : (f.id === 'elite-wolf' ? 'Elite gloom-wolf' : SHADOW_FIGHT[f.id].name.replace(/^./, c => c.toUpperCase()));
+const foeHere = f => f.boss ? !!BOSSES[f.id] : !!SHADOWS[f.group[0][0]];
 function setupFoes() {
-  const list = $('foelist'), have = f => f.boss ? !!BOSSES[f.id] : !!SHADOWS[f.group[0][0]];
-  list.innerHTML = '';
-  const arcOf = f => f.boss ? Math.ceil(BOSSES[f.id].chapter / 3) : f.arc || 1;
-  const groups = [];
-  for (const boss of [false, true]) for (let arc = 1; arc <= 9; arc++) groups.push([`${boss ? 'Bosses' : 'Shadows'} · Arc ${arc}`, boss, arc]);
-  for (const [title, boss, arc] of groups) {
-    const fs = FOES.filter(q => !!q.boss === boss && have(q) && arcOf(q) === arc).sort((p, q) => boss ? BOSSES[p.id].chapter - BOSSES[q.id].chapter : 0);
-    if (!fs.length) continue;
-    const h = document.createElement('h3'); h.textContent = title.toUpperCase(); list.appendChild(h);
-    for (const f of fs) {
-      const b = document.createElement('button');
-      b.dataset.foe = f.id;
-      b.innerHTML = `${foeName(f)}<small>${f.boss ? 'Ch ' + BOSSES[f.id].chapter : f.id === 'elite-wolf' ? 'Elite' : SHADOW_FIGHT[f.id].arch}</small>`;
-      b.onclick = () => selectFoe(f.id);
-      list.appendChild(b);
-    }
+  const arcOf = f => f.boss ? Math.ceil(BOSSES[f.id].chapter / 3) : f.arc || 1, groups = [];
+  for (const boss of [false, true]) for (let arc = 1; arc <= 9; arc++) {
+    const fs = FOES.filter(f => !!f.boss === boss && foeHere(f) && arcOf(f) === arc);
+    if (boss) fs.sort((p, q) => BOSSES[p.id].chapter - BOSSES[q.id].chapter);
+    if (fs.length) groups.push([`${boss ? 'Bosses' : 'Shadows'}, arc ${arc}`,
+      fs.map(f => [f.id, foeName(f), f.boss ? 'Ch ' + BOSSES[f.id].chapter : f.id === 'elite-wolf' ? 'Elite' : SHADOW_FIGHT[f.id].arch])]);
   }
-  const c = $('foeCanvas'); c.width = CB.W; c.height = CB.H;
-  const z = Math.max(2, +$('zoom').value);
-  c.style.width = CB.W * z + 'px'; c.style.height = CB.H * z + 'px';
+  foePick = makePick('foelist', 'Foe', groups, selectFoe);
+  $('foeClass').innerHTML = Object.entries(ARTS.moves).map(([st, m]) => `<option value="${st}">${m.class}</option>`).join('');
+  const c = $('foeCanvas');
+  c.width = CB.W; c.height = CB.H;
   foeCtx = c.getContext('2d'); foeCtx.imageSmoothingEnabled = false;
-  selectFoe(FOES.some(f => f.id === state.foe && have(f)) ? state.foe : FOES.find(have).id);
+  selectFoe(FOES.some(f => f.id === state.foe && foeHere(f)) ? state.foe : FOES.find(foeHere).id);
 }
 function selectFoe(id) {
   state.foe = id;
   const f = FOES.find(q => q.id === id), F = f.boss ? BOSSES[id] : SHADOW_FIGHT[f.group[0][0]];
-  document.querySelectorAll('#foelist button').forEach(b => b.classList.toggle('on', b.dataset.foe === id));
+  foePick.set(id);
   const hp = f.boss ? F.hp : Math.round(F.hp * (f.group[0][1] ? ELITE.hp : 1));
-  const tags = f.boss ? [`Chapter ${F.chapter}`, `${(F.abilities || f.moves).length} abilities`, `HP ${hp}`, 'phase change at 50%', 'control lasts 0.4 s, then 2.5 s immune', `size ${BOSSES[id].cell} px`]
-    : [`${f.id === 'elite-wolf' ? 'Elite ' : ''}${F.arch}`, `HP ${hp}`, `speed ${F.speed}`, ...(F.fly ? ['flies'] : []), ...(F.big ? ['big: no throws'] : [])];
-  $('foecard').innerHTML = `<h2>${foeName(f)}</h2><div class="from">${f.where}</div><p>${f.look}</p>` +
-    `<div class="moves">${f.moves.map(([n, tell, hit, beat]) => `<div><b>${n}</b><span><i>Tell:</i> ${tell}</span><span><i>Hit:</i> ${hit}</span><span><i>Beat it:</i> ${beat}</span></div>`).join('')}</div>` +
-    `<div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>`;
+  const tags = f.boss ? [`Chapter ${F.chapter}`, `${hp.toLocaleString('en')} HP`, `${(F.abilities || f.moves).length} abilities`, 'New phase at half HP', 'Stunned for 0.4 s at most, then immune for 2.5 s']
+    : [`${f.id === 'elite-wolf' ? 'Elite ' : ''}${F.arch}`, `${hp.toLocaleString('en')} HP`, `Speed ${F.speed}`, ...(F.fly ? ['Flies'] : []), ...(F.big ? ['Too big to throw'] : [])];
+  $('foecard').innerHTML = `<h2>${foeName(f)}</h2><div class="from">${f.where}</div><p>${about(foeName(f), f.look)}</p>` +
+    `<div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>` +
+    `<table class="moves"><thead><tr><th>Move</th><th>Tell</th><th>Hit</th><th>How to beat it</th></tr></thead><tbody>` +
+    f.moves.map(([n, tell, hit, beat]) => `<tr><th scope="row">${n}</th><td data-is="Tell">${tell}</td><td data-is="Hit">${hit}</td><td data-is="Beat it">${beat}</td></tr>`).join('') + '</tbody></table>';
   foeShow.key = '';
 }
 function foeShowFrame(dt) {
@@ -76,6 +69,6 @@ function foeShowFrame(dt) {
     cbFrame(dt);
     cbDraw();
     const foes = cb.enemies.filter(e => !e.dead);
-    $('foeInfo').textContent = foes.map(e => e.act ? e.act.kind : e.moving ? 'moving' : 'waiting').join(' · ');
+    $('foeInfo').textContent = `Now: ${foes.map(e => e.act ? (e.act.A && e.act.A.name) || e.act.kind : e.moving ? 'moving' : 'waiting').join(', ')}`;
   } finally { [cb, cbCtx, cbEnv] = outer; }
 }

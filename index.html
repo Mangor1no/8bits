@@ -1,155 +1,262 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keeper of the Light: preview</title>
+<meta name="description" content="Every character, foe, Light Art and map of Keeper of the Light, live from the game's own sprites.">
+<meta name="theme-color" content="#1c1722">
+<link rel="icon" href="art/sprites/extras/app-icon.png">
 <link rel="stylesheet" href="page/style.css">
 </head>
 <body>
-<header><div class="head">
-  <div class="brand"><h1>Keeper of the Light</h1>
-  <p>Every character, map, Light Art and fight, played live from the game's sprite sheets (<code>art/sprites</code>) &middot; <a href="play/">play the game</a></p></div>
-  <nav>
-    <button data-tab="chars">Characters</button>
-    <button data-tab="maps">Maps</button>
-    <button data-tab="hero" class="on">Hero</button>
-    <button data-tab="arts">Light Arts</button>
-    <button data-tab="combat">Combat</button>
-    <button data-tab="foes">Foes</button>
-    <button data-tab="gallery">Gallery</button>
+
+<!-- Every tab is a <section id="tab-NAME">; the scripts in page/js fill in the lists, cards and canvases (by id). -->
+<header class="top">
+  <h1 class="brand"><img class="icon" src="art/sprites/extras/app-icon.png" alt=""><img class="word" src="page/title.png" alt="Keeper of the Light"></h1>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#chars" data-tab="chars">Characters</a>
+    <a href="#hero" data-tab="hero">Hero</a>
+    <a href="#arts" data-tab="arts"><span class="long">Light </span>Arts</a>
+    <a href="#combat" data-tab="combat">Combat</a>
+    <a href="#foes" data-tab="foes">Foes</a>
+    <a href="#maps" data-tab="maps">Maps</a>
+    <a href="#gallery" data-tab="gallery">Gallery</a>
   </nav>
-</div></header>
-<main style="visibility:hidden"><!-- shown by main.js once everything is in its place, so nothing jumps -->
-  <div class="bar" id="common">
-    <label>Zoom <input type="range" id="zoom" min="1" max="5" value="2"> <span id="zoomv">2x</span></label>
-    <label>Speed <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option></select></label>
-    <label><input type="checkbox" id="paused"> pause</label>
-    <label data-not="maps gallery">Face <select id="face"><option>male</option><option>female</option></select></label>
-    <label data-not="maps gallery">Rank <select id="rank"></select></label>
-    <label data-not="maps chars gallery">Hair <select id="hair"></select></label>
-    <label data-not="maps gallery">Ground <select id="ground"><option value="grass">grass</option><option value="dark">dark</option><option value="light">light</option><option value="temple" selected>temple</option><option value="temple-dusk">temple at dusk</option></select></label>
+  <a class="play" href="play/">Play<span class="long"> the game</span></a>
+</header>
+
+<!-- hidden until main.js has put everything in its place, so nothing jumps -->
+<main class="loading">
+  <noscript>This page plays the game's sprites with JavaScript. Turn it on to see them.</noscript>
+
+  <!-- how everything is shown; what a tab doesn't use comes last, so hiding it moves nothing -->
+  <div class="view" id="common" data-not="gallery" role="group" aria-label="How it is shown">
+    <label class="check"><input type="checkbox" id="paused"> Pause</label>
+    <label><span class="long">Speed</span>
+      <select id="speed" aria-label="Speed">
+        <option value="0.25">0.25x</option>
+        <option value="0.5">0.5x</option>
+        <option value="1" selected>1x</option>
+        <option value="1.5">1.5x</option>
+      </select>
+    </label>
+    <label class="zoom">Zoom <input type="range" id="zoom" min="1" max="5" value="2"> <output id="zoomv" for="zoom">2x</output></label>
+    <details class="look" id="look" data-not="maps">
+      <summary>Lio and ground</summary>
+      <div class="fields">
+        <label>Ground
+          <select id="ground">
+            <option value="temple" selected>Temple</option>
+            <option value="temple-dusk">Temple at dusk</option>
+            <option value="grass">Grass</option>
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+        <label>Rank <select id="rank"></select></label>
+        <label data-not="chars">Face
+          <select id="face">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </label>
+        <label data-not="chars">Hair <select id="hair"></select></label>
+      </div>
+    </details>
   </div>
 
-  <section class="tab" id="tab-chars">
-    <div class="card" id="charCard"></div>
-    <div class="bar"><div class="chips" id="charAnims"></div></div>
-    <div class="stages" id="charStages"></div>
-    <div class="bar rosterbar"><input type="search" id="charSearch" placeholder="Find a character"><div class="chips" id="charGroups"></div></div>
-    <div id="roster"></div>
-    <div class="note">Every sheet the game loads: the heroes (at the rank picked above), companions, townsfolk by region, the cleansed creatures,
-      every shadow and boss (<code>build.py mobs</code>, <code>bosses</code>), the Arts' summons and the critters. Click one for all its animations in every direction it faces.</div>
+  <!-- everyone in the game: the one that is picked in every direction, and the roster -->
+  <section class="tab" id="tab-chars" aria-label="Characters">
+    <div class="detail">
+      <div id="charHead"></div>
+      <div class="compass" id="charStages"></div>
+      <div class="acts">
+        <p class="status" id="charInfo"></p>
+        <div class="chips" id="charAnims"></div>
+      </div>
+      <div id="charAbout"></div>
+    </div>
+    <div class="people">
+      <input type="search" id="charSearch" placeholder="Find a character" aria-label="Find a character">
+      <div class="chips row" id="charGroups"></div>
+      <div id="roster"></div>
+    </div>
   </section>
 
-  <section class="tab" id="tab-maps">
-    <div class="arts">
-      <div class="artlist" id="maplist"></div>
-      <div>
-        <div class="card" id="mapcard"></div>
-        <div class="bar">
-          <label id="mapTimeL">Time <select id="mapTime"></select></label>
-          <label><input type="checkbox" id="mapPeople" checked> people</label>
-          <label><input type="checkbox" id="mapFoes" checked> shadows</label>
-          <label><input type="checkbox" id="mapNames"> names</label>
-          <label><input type="checkbox" id="mapDark" checked> darkness and lights</label>
-          <label><input type="checkbox" id="mapWeather" checked> weather</label>
-          <label><input type="checkbox" id="mapBlocks"> walls and exits</label>
+  <!-- the hero, put together layer by layer -->
+  <section class="tab" id="tab-hero" aria-label="Hero">
+    <div class="detail">
+      <div class="compass" id="heroStages"></div>
+      <p class="status" id="heroInfo"></p>
+    </div>
+    <div class="card dress">
+      <label class="field">Weapon <select id="weapon"></select></label>
+      <div class="field">Action <div class="chips" id="actions"></div></div>
+      <div class="field">Layers
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="aura" checked> Aura</label>
+          <label class="check"><input type="checkbox" id="power" checked> Rank power</label>
+          <label class="check"><input type="checkbox" id="shots" checked> Shots</label>
+          <label class="check"><input type="checkbox" id="dummyOn" checked> Training dummy</label>
         </div>
-        <div class="stage mapstage"><div class="cap"><span id="mapCap"></span><span id="mapInfo"></span></div><canvas id="mapCanvas"></canvas></div>
-        <div class="note">Built like the game builds an area (<code>overworld.gd</code>, data from <code>build.py regions</code>): the water and the lava run the game's shaders per pixel,
-          props sort on their base lines, and dark areas are lit in hard bands. Hover to name things; click a person or a shadow to open them.
-          The game adds what moves on its own: Lio, wind in the trees, flocks, the boat, spiders and laundry.</div>
       </div>
     </div>
   </section>
 
-  <section class="tab" id="tab-hero">
-    <div class="bar">
-      <label>Weapon <select id="weapon"></select></label>
-      <label><input type="checkbox" id="aura" checked> aura</label>
-      <label><input type="checkbox" id="power" checked> rank power</label>
-      <label><input type="checkbox" id="shots" checked> shots</label>
-      <label><input type="checkbox" id="dummyOn" checked> dummy</label>
+  <!-- every Light Art, cast on a loop -->
+  <section class="tab browse" id="tab-arts" aria-label="Light Arts">
+    <div class="pick" id="artlist"></div>
+    <div class="live">
+      <div class="stage">
+        <div class="fields">
+          <label class="field">Weapon <select id="artWeapon"></select></label>
+          <label class="field">Foes
+            <select id="artFoe">
+              <option value="orc">Orcs</option>
+              <option value="dummy">Training dummies</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="artSurge"> Surged</label>
+        </div>
+        <canvas id="artCanvas" role="img" aria-label="Lio casts the Art at a group of foes"></canvas>
+        <p class="status" id="artInfo"></p>
+      </div>
+      <div class="card" id="artcard"></div>
+      <div class="card log"><h3>What happens</h3><div id="artLog"></div></div>
     </div>
-    <div class="bar"><div class="chips" id="actions"></div></div>
-    <div class="stages" id="heroStages"></div>
-    <div class="note">Layers, bottom to top: aura, weapon back, body, hair, weapon front, rank power, the same order the game uses. Shots leave from <code>projectile-spawns.json</code>.</div>
   </section>
 
-  <section class="tab" id="tab-arts">
-    <div class="arts">
-      <div class="artlist" id="artlist"></div>
-      <div>
-        <div class="bar"><label>Weapon <select id="artWeapon"></select></label>
-          <label>Foes <select id="artFoe"><option value="orc">orcs</option><option value="dummy">dummies</option></select></label>
-          <label><input type="checkbox" id="artSurge"> Surged</label></div>
-        <div class="combat"><div class="stage"><div class="cap"><span>cast on a loop, turning each time</span><span id="artInfo"></span></div><canvas id="artCanvas"></canvas></div>
-          <div class="side"><div class="cap">hits</div><div id="artLog"></div></div></div>
-        <div class="card" id="artcard"></div>
-        <div class="note">The same engine as the Combat tab plays the Art (its effects, shots, hits, hit-stop and shake), on a clean field each cast. Its foes stand still and never fall.</div>
+  <!-- the arena, to play in -->
+  <section class="tab" id="tab-combat" aria-label="Combat">
+    <div class="live">
+      <div class="stage">
+        <div class="fields">
+          <label class="field">Class <select id="cbClass"></select></label>
+          <label class="field">Weapon <select id="cbWeapon"></select></label>
+          <label class="field">Foes
+            <select id="cbFoe">
+              <option value="orc">Orcs</option>
+              <option value="dummy">Training dummies</option>
+              <optgroup label="Shadows">
+                <option value="woods">Whispering Woods</option>
+                <option value="hills">Mossback Hills</option>
+                <option value="saltmere">Saltmere</option>
+                <option value="frostpeak">Frostpeak</option>
+                <option value="desert">Cinder Desert</option>
+                <option value="mines">Ember Mines</option>
+                <option value="concord">Concord (memory)</option>
+                <option value="sylvanreach">Sylvanreach</option>
+                <option value="siege">The siege of Wickhaven</option>
+                <option value="heart">Heart of Night</option>
+              </optgroup>
+              <optgroup label="Bosses" id="cbBosses"></optgroup>
+            </select>
+          </label>
+        </div>
+        <canvas id="cbCanvas" role="img" aria-label="The arena. Hold on the field to move"></canvas>
+        <p class="status" id="cbInfo"></p>
+      </div>
+      <div class="side">
+        <div class="pad">
+          <button type="button" id="cbAttack"><kbd>J</kbd> Attack <small>hold to charge</small></button>
+          <button type="button" id="cbStep"><kbd>K</kbd> Step</button>
+          <button type="button" id="cbArt0"></button>
+          <button type="button" id="cbArt1"></button>
+          <button type="button" id="cbArt2"></button>
+          <button type="button" id="cbArt3"></button>
+          <button type="button" id="cbDemo" class="on">Watch the bot</button>
+          <button type="button" id="cbReset">Start over</button>
+        </div>
+        <div class="fields">
+          <label class="check"><input type="checkbox" id="cbSwings" checked> Foes swing</label>
+          <label class="check"><input type="checkbox" id="cbFast" checked> Short cooldowns</label>
+          <label>Hit feel
+            <select id="cbFeel">
+              <option value="new">By strength (v0.2)</option>
+              <option value="old">Every hit alike (v0.1)</option>
+            </select>
+          </label>
+        </div>
+        <div class="card"><h3 id="cbTitle">How to play</h3><dl id="cbHelpText"></dl></div>
+        <div class="card log"><h3>What happens</h3><div id="cbLog"></div></div>
+        <div class="card"><h3>Arts</h3><dl id="cbArts"></dl></div>
       </div>
     </div>
   </section>
 
-  <section class="tab" id="tab-foes">
-    <div class="arts">
-      <div class="artlist" id="foelist"></div>
-      <div>
-        <div class="bar"><label>Lio <select id="foeLio"><option value="stand">stands still</option><option value="step">Steps through each attack</option><option value="fight">fights back (demo bot)</option></select></label>
-          <label>Class <select id="foeClass"><option value="knight">Knight</option><option value="heavy">Breaker</option><option value="daggers">Assassin</option><option value="bow">Archer</option><option value="staff">Mage</option><option value="crossbow">Artificer</option></select></label></div>
-        <div class="combat"><div class="stage"><div class="cap"><span>it fights Lio live</span><span id="foeInfo"></span></div><canvas id="foeCanvas"></canvas></div>
-          <div class="side"><div class="cap">what happens</div><div id="foeLog"></div></div></div>
-        <div class="card" id="foecard"></div>
-        <div class="note">The Combat tab's engine, with only this foe on the field. Every attack is telegraphed (combat.md &sect;5); a Step as it lands is a Perfect Step. Killed shadows come back after a moment; HP and damage are first numbers, to be tuned in play.</div>
+  <!-- the bestiary, fought live -->
+  <section class="tab browse" id="tab-foes" aria-label="Foes">
+    <div class="pick" id="foelist"></div>
+    <div class="live">
+      <div class="stage">
+        <div class="fields">
+          <label class="field">Lio
+            <select id="foeLio">
+              <option value="stand">Stands still</option>
+              <option value="step">Steps through attacks</option>
+              <option value="fight">Fights back</option>
+            </select>
+          </label>
+          <label class="field">Class <select id="foeClass"></select></label>
+        </div>
+        <canvas id="foeCanvas" role="img" aria-label="The foe fights Lio"></canvas>
+        <p class="status" id="foeInfo"></p>
+      </div>
+      <div class="card" id="foecard"></div>
+      <div class="card log"><h3>What happens</h3><div id="foeLog"></div></div>
+    </div>
+  </section>
+
+  <!-- every area, built the way the game builds it -->
+  <section class="tab browse" id="tab-maps" aria-label="Maps">
+    <div class="pick" id="maplist"></div>
+    <div class="live">
+      <div class="stage">
+        <canvas id="mapCanvas" role="img" aria-label="The map"></canvas>
+        <p class="status" id="mapInfo"></p>
+      </div>
+      <div class="card">
+        <div id="mapHead"></div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="mapPeople" checked> People</label>
+          <label class="check"><input type="checkbox" id="mapFoes" checked> Shadows</label>
+          <label class="check"><input type="checkbox" id="mapNames"> Names</label>
+          <label class="check"><input type="checkbox" id="mapDark" checked> Darkness and lights</label>
+          <label class="check"><input type="checkbox" id="mapWeather" checked> Weather</label>
+          <label class="check"><input type="checkbox" id="mapBlocks"> Walls and exits</label>
+          <label id="mapTimeL">Time <select id="mapTime"></select></label>
+        </div>
+        <div id="mapcard"></div>
       </div>
     </div>
   </section>
 
-  <section class="tab" id="tab-combat">
-    <div class="card">
-      <h2 id="cbTitle">Combo, charge, Step and Arts</h2>
-      <div class="from">docs/systems/combo-brainstorm.md &sect;0 &middot; combat.md &sect;2 &middot; art/src/effects/moves.py</div>
-      <p id="cbHelpText"></p>
-    </div>
-    <div class="bar">
-      <button class="chip" id="cbAttack">Attack (hold to charge)</button>
-      <button class="chip" id="cbStep">Step</button>
-      <button class="chip" id="cbArt0">1</button>
-      <button class="chip" id="cbArt1">2</button>
-      <button class="chip" id="cbArt2">3</button>
-      <button class="chip" id="cbArt3">4</button>
-      <button class="chip on" id="cbDemo">Demo (bot)</button>
-      <button class="chip" id="cbReset">Reset</button>
-    </div>
-    <div class="bar">
-      <label>Class <select id="cbClass"></select></label>
-      <label>Weapon <select id="cbWeapon"></select></label>
-      <label>Hit feel <select id="cbFeel"><option value="new">v0.2: tiers (new)</option><option value="old">v0.1: flat (old)</option></select></label>
-      <label>Foes <select id="cbFoe"><option value="orc">orcs</option><option value="dummy">dummies</option><option value="woods">shadows: Whispering Woods</option><option value="hills">shadows: Mossback Hills</option><option value="saltmere">shadows: Saltmere</option><option value="frostpeak">shadows: Frostpeak</option><option value="desert">shadows: Cinder Desert</option><option value="mines">shadows: Ember Mines</option><option value="concord">shadows: Concord (memory)</option><option value="sylvanreach">shadows: Sylvanreach</option><option value="siege">shadows: the siege of Wickhaven</option><option value="heart">shadows: Heart of Night</option></select></label>
-      <label><input type="checkbox" id="cbSwings" checked> foes swing</label>
-      <label><input type="checkbox" id="cbFast" checked> short cooldowns</label>
-    </div>
-    <div class="combat"><div class="stage"><div class="cap"><span>arena</span><span id="cbInfo"></span></div><canvas id="cbCanvas" style="touch-action:none"></canvas></div>
-      <div class="side"><div class="cap">hits</div><div id="cbLog"></div>
-        <div class="cap" style="margin-top:12px">Arts</div><div id="cbArts"></div></div></div>
-    <div class="note">Hit-stop, shake, flashes and knockback follow the tiers in <code>arts.json</code> &rarr; <code>hit_tiers</code>. The two pillars (broken columns on the temple ground) and the arena edge are walls (Crash, pins, bounces). The first foe is a big one (the armoured orc): it can't be thrown or yanked. Foes: orcs, training dummies, or a boss: <b>Gloomhound Alpha</b> (Ch 1) Bites (a red cone), Pounces (a red line) and at half HP Howls (a red ring) and speeds up; it shrugs off stuns after 0.4 s, and beaten it is cleansed back into Biscuit. Every boss and foe faces 8 ways (<code>build.py bosses</code>, <code>build.py mobs</code>: modelled in 3D, or built from LPC layers). The temple arena and the bomb and venom bursts come from CraftPix packs (<code>build.py craftpix</code>).</div>
+  <!-- every picture the art build makes -->
+  <section class="tab" id="tab-gallery" aria-label="Gallery">
+    <div class="chips row" id="galleryGroups"></div>
+    <div id="pictures"></div>
   </section>
 
-  <section class="tab" id="tab-gallery">
-    <div id="gallery"></div>
-  </section>
+  <footer>Some figures are built from Liberated Pixel Cup art: <a href="https://github.com/Mangor1no/8bits/blob/gh-pages/art/LPC-CREDITS.md">who drew what</a>.</footer>
 </main>
 
 <script>
 // Browsers may keep GitHub's files for 10 minutes. The time of the last release goes into every address, so a new release shows at once.
-let RELEASE = '';
+let RELEASE = '', STYLED = Promise.resolve();
 fetch('art/previews/page-data.js?' + Date.now(), { method: 'HEAD', cache: 'no-store' })
   .then(r => { RELEASE = '?v=' + Date.parse(r.headers.get('last-modified')); })
   .catch(() => {})                              // (opened straight from the disk: always the newest)
   .then(() => {
-    const page = ['core', 'hero', 'combat-engine', 'combat-arts', 'combat-loop', 'combat-shadows', 'combat-bosses', 'combat-mirrors', 'pip-shadows', 'combat-bedtime', 'boss-data',
-      'combat-draw', 'ui', 'arts-tab', 'foes-tab', 'characters', 'maps', 'gallery', 'main'].map(n => `page/js/${n}.js`);
-    for (const src of ['art/previews/page-data.js', ...page]) {
+    if (RELEASE) {                              // the stylesheet, too: main.js waits for it before it measures anything
+      const old = document.querySelector('link[rel=stylesheet]'), css = old.cloneNode();
+      css.href += RELEASE;
+      STYLED = new Promise(done => { css.onload = css.onerror = done; }).then(() => old.remove());
+      old.after(css);
+    }
+    const page = ['core', 'hero', 'combat-engine', 'combat-arts', 'combat-loop', 'combat-shadows', 'combat-bosses', 'combat-mirrors',
+      'pip-shadows', 'combat-bedtime', 'boss-data', 'combat-draw', 'ui', 'arts-tab', 'foes-tab', 'characters', 'maps', 'gallery', 'main'];
+    for (const src of ['art/previews/page-data.js', ...page.map(n => `page/js/${n}.js`)]) {
       const s = document.createElement('script');
       s.src = src + RELEASE;
       s.async = false;                          // in this order

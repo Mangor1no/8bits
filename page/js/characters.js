@@ -1,5 +1,5 @@
 // Keeper of the Light preview page: the Characters tab: everyone in the game in one roster, each playing live from
-// its own sheet. Click one for every animation it has, in every direction it faces.
+// its own sheet. Pick one for every animation it has, from every side.
 // Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
 'use strict';
 
@@ -7,7 +7,8 @@
 // anchor (its feet), its directions in sheet-row order, its animations {name: [first row, frames, ms, other sheet?]}
 // (row = first row + the direction's index) and which direction looks at the viewer.
 let ROSTER = [];                                     // [[group title, [entry]]]
-const charView = { key: null, cards: [], stages: [], anim: 'idle', filter: 'all', find: '' };
+let charC = null;                                    // the compass of the one that is picked (ui.js)
+const charView = { e: null, cards: [], anim: 'idle', filter: 'all', find: '' };
 const REGION_NAME = { wickhaven: 'Wickhaven', mossback: 'Mossback Hills', saltmere: 'Saltmere', frostpeak: 'Frostpeak',
                       embermines: 'The Ember Mines', sylvanreach: 'Sylvanreach', aldric: 'Aldric' };
 // round the compass from the viewer, whatever the sheet calls its directions
@@ -16,8 +17,9 @@ const COMPASS_ALIAS = { south: 'down', 'south-east': 'down-right', east: 'right'
                         'north-west': 'up-left', west: 'left', 'south-west': 'down-left' };
 const compassOf = d => COMPASS.indexOf(COMPASS_ALIAS[d] || d);
 const ONE_SHOT = /death|dissolve|knockdown|hurt|cleansed|break|crumble|build|rise|shake/;
-const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const titled = s => s.replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase());
+
+const about = (name, text) => text.replace(name + ': ', '').replace(/^./, c => c.toUpperCase());      // its name is over it already
+const brief = text => (text.match(/^.{40,}?[.!:;](?= |$)/) || [text])[0].replace(/[:;]$/, '.');        // the Foes tab tells the rest
 
 function buildRoster(D) {
   const G = [], add = (title, list) => { if (list.length) G.push([title, list]); };
@@ -25,7 +27,7 @@ function buildRoster(D) {
   add('Heroes', [['Lio', 'male'], ['Lia', 'female']].map(([name, face]) => ({
     key: 'hero-' + face, name, sub: 'The Keeper of the Light', fw: W, fh: H, ax: AX, ay: AY, dirs: HERO_DIRS, front: 'down',
     sheet: () => `hero/full/${face}-${$('rank').value.toLowerCase()}.png`, anims: heroAnims,
-    info: 'Shown at the rank picked above. The Hero tab builds him layer by layer, with any weapon, aura and rank power.' })));
+    info: 'Shown at the rank picked above. The Hero tab has him with any weapon, hair and rank power.' })));
   const cast = D.cast || { companions: [], people: [] };
   const person = (p, sub, info) => ({ key: 'npc-' + slug(p.name), name: p.name, sub, sheet: p.sheet, fw: p.frame[0], fh: p.frame[1],
     ax: p.anchor[0], ay: p.anchor[1], dirs: p.dirs, front: 'down', anims: p.anims, info });
@@ -45,7 +47,7 @@ function buildRoster(D) {
     const F = SHADOW_FIGHT[k], card = FOES.find(f => f.id === k);
     return { key: 'shadow-' + k, name: F && F.name ? titled(F.name) : titled(k), sub: F ? F.arch : 'Shadow', sheet: S.sheet, fw: S.cell, fh: S.cell,
       ax: S.anchor[0], ay: S.anchor[1], dirs: S.dirs, front: 'down', anims: S.anims, foe: card ? k : null,
-      info: card ? `${card.look} <i>Found in ${card.where}.</i>` : '' };
+      info: card ? `${brief(card.look)} <i>Found in ${card.where}.</i>` : '' };
   });
   add('Shadows', shadows);
   add('Practice foes', [['orc', 'Practice Orc'], ['orc-big', 'Big Orc']].map(([s, name]) => ({
@@ -55,7 +57,7 @@ function buildRoster(D) {
   add('Bosses', Object.entries(D.bosses || {}).sort((p, q) => p[1].chapter - q[1].chapter).map(([k, b]) => {
     const B = BOSSES[k];
     return { key: 'boss-' + k, name: b.name, sub: `Chapter ${b.chapter}`, sheet: b.sheet, fw: b.cell, fh: b.cell, ax: b.anchor[0], ay: b.anchor[1],
-      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, info: B && B.look ? `${B.look}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
+      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, info: B && B.look ? `${brief(about(b.name, B.look))}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
   }));
   add('Summons', Object.entries(ARTS.summons || {}).map(([k, s]) => ({
     key: 'summon-' + k, name: s.title || titled(k), sub: 'Summoned by a Light Art', sheet: FX(s.sheet), fw: s.frame[0], fh: s.frame[1],
@@ -87,111 +89,114 @@ function drawChar(ctx, e, anim, dir, t, x, y) {
   if ((row + 1) * e.fh > im.naturalHeight) row = r0;            // a one-direction animation (the baked deaths)
   ctx.drawImage(im, charCol(A, anim, t) * e.fw, row * e.fh, e.fw, e.fh, Math.round(x - e.ax), Math.round(y - e.ay), e.fw, e.fh);
 }
-// the backdrop the Ground control picks, for a canvas of any size
-function fillGround(ctx, w, h) {
-  const g = $('ground').value;
-  if (g.startsWith('temple')) {
-    const im = img(`arena/${g === 'temple' ? 'temple' : 'temple-dusk'}.png`);
-    if (ready(im)) { for (let y = 0; y < h; y += 96) for (let x = 0; x < w; x += 96) ctx.drawImage(im, 64, 112, 96, 96, x, y, 96, 96); return; }
-  }
-  ctx.fillStyle = g === 'grass' ? '#627c54' : g === 'dark' ? '#2c2436' : '#c8d0c4';
-  ctx.fillRect(0, 0, w, h);
-}
-// the part of a frame worth showing: a boss's cell is drawn big for its attacks, but its figure (from `top` to its
-// feet) is often much smaller: show that, with a margin for swings, so it isn't lost in empty space
+// the part of a frame worth showing: a boss's cell is drawn big for its attacks, but its figure (from `top` to its feet, up to
+// 17 px under its anchor) is often much smaller: show that, with a margin for swings, so it isn't lost in empty space.
+// `least`: its size without that margin, for a small view
 function charView_(e) {
-  if (e.top == null) return { x: 0, y: 0, w: e.fw, h: e.fh };
-  const tall = e.ay - e.top, y = Math.max(0, e.top - 14), y1 = Math.min(e.fh, e.ay + (e.shadowL ? 15 : 8));
-  const half = Math.min(e.fw / 2, Math.max(30, Math.round(tall * 0.9))), x = Math.max(0, Math.round(e.ax - half));
-  return { x, y, w: Math.min(e.fw - x, Math.round(half * 2)), h: y1 - y };
+  if (e.top == null) return { x: 0, y: 0, w: e.fw, h: e.fh, least: [e.fw, e.fh] };
+  const tall = e.ay - e.top, y = Math.max(0, e.top - 14), y1 = Math.min(e.fh, e.ay + 17);
+  const half = Math.min(e.fw / 2, Math.max(30, Math.round(tall * 0.9))), x = Math.max(0, Math.round(e.ax - half)), w = Math.min(e.fw - x, Math.round(half * 2));
+  return { x, y, w, h: y1 - y, least: [w / 1.2, y1 - e.top] };
 }
-const cardZoom = e => charView_(e).h <= 72 ? 2 : 1;
 
 function setupChars() {
   ROSTER = buildRoster(window.PAGE_DATA);
+  charC = makeCompass('charStages', fitChars);
   const total = ROSTER.reduce((n, [, l]) => n + l.length, 0);
-  $('charGroups').innerHTML = [['all', `Everyone (${total})`], ...ROSTER.map(([t, l]) => [t, `${t} (${l.length})`])]
-    .map(([v, l]) => `<button class="chip${v === charView.filter ? ' on' : ''}" data-g="${v}">${l}</button>`).join('');
-  $('charGroups').onclick = ev => { const g = ev.target.dataset.g; if (!g) return; charView.filter = g; drawRoster(); };
+  $('charGroups').innerHTML = [['all', `Everyone (${total})`], ...ROSTER.map(([t, l]) => [t, `${t} (${l.length})`])].map(([v, l]) => chip(['g', v], l, v === charView.filter)).join('');
+  $('charGroups').onclick = ev => { const b = ev.target.closest('[data-g]'); if (b) { charView.filter = b.dataset.g; drawRoster(); } };
   $('charSearch').oninput = () => { charView.find = $('charSearch').value.trim().toLowerCase(); drawRoster(); };
+  $('roster').onclick = ev => {
+    const b = ev.target.closest('[data-key]');
+    if (!b) return;
+    selectChar(b.dataset.key);
+    if (getComputedStyle(document.querySelector('.detail')).position !== 'sticky')      // it is out of sight up there
+      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  $('charHead').onclick = ev => { const b = ev.target.closest('[data-foe]'); if (b) { showTab('foes'); selectFoe(b.dataset.foe); } };
+  $('charAnims').onclick = ev => {
+    const b = ev.target.closest('[data-a]');
+    if (!b) return;
+    charView.anim = b.dataset.a; state.t0 = state.clock;
+    document.querySelectorAll('#charAnims button').forEach(q => q.classList.toggle('on', q === b));
+  };
   drawRoster();
-  selectChar(charFind(state.char) ? state.char : ROSTER[0][1][0].key, false);
+  selectChar(charFind(state.char) ? state.char : ROSTER[0][1][0].key);
 }
 function drawRoster() {
-  document.querySelectorAll('#charGroups .chip').forEach(b => b.classList.toggle('on', b.dataset.g === charView.filter));
-  const box = $('roster'); box.innerHTML = ''; charView.cards = [];
+  document.querySelectorAll('#charGroups button').forEach(b => b.classList.toggle('on', b.dataset.g === charView.filter));
+  const box = $('roster');
+  box.innerHTML = ''; charView.cards = [];
   const seen = new IntersectionObserver(es => es.forEach(x => { x.target.card.visible = x.isIntersecting; }));
   for (const [title, list] of ROSTER) {
     if (charView.filter !== 'all' && charView.filter !== title) continue;
     const show = list.filter(e => !charView.find || (e.name + ' ' + e.sub + ' ' + title).toLowerCase().includes(charView.find));
     if (!show.length) continue;
-    const h = document.createElement('h3'); h.textContent = `${title} · ${show.length}`; box.appendChild(h);
-    const grid = document.createElement('div'); grid.className = 'roster'; box.appendChild(grid);
-    for (const e of show) {
-      const b = document.createElement('button'), cv = document.createElement('canvas'), z = cardZoom(e);
-      b.className = 'who' + (e.key === charView.key ? ' on' : ''); b.dataset.key = e.key;
-      const v = charView_(e);
-      cv.width = v.w; cv.height = v.h; cv.style.width = v.w * z + 'px'; cv.style.height = v.h * z + 'px';
-      b.appendChild(cv);
-      b.insertAdjacentHTML('beforeend', `<b>${e.name}</b><small>${e.sub}</small>`);
-      b.onclick = () => { selectChar(e.key); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-      grid.appendChild(b);
-      const card = { e, ctx: cv.getContext('2d'), visible: false, phase: hash01(charView.cards.length) * 2000 };
-      card.ctx.imageSmoothingEnabled = false; cv.card = card; seen.observe(cv);
+    const tall = list.some(e => charView_(e).h > 80);                     // the bosses get larger cards
+    box.insertAdjacentHTML('beforeend', `<h3>${title} (${show.length})</h3><div class="roster${tall ? ' tall' : ''}">` +
+      show.map(e => `<button type="button" class="who${e === charView.e ? ' on' : ''}" data-key="${e.key}"><canvas></canvas><b>${e.name}</b><small>${e.sub}</small></button>`).join('') + '</div>');
+    box.lastElementChild.querySelectorAll('canvas').forEach((c, i) => {
+      const card = c.card = { e: show[i], c, ctx: c.getContext('2d'), high: tall ? 140 : 112, visible: false, phase: hash01(charView.cards.length) * 2000 };
+      seen.observe(c);
       charView.cards.push(card);
-    }
+    });
   }
-  if (!charView.cards.length) box.innerHTML = '<p class="note">No one by that name.</p>';
+  if (!charView.cards.length) box.innerHTML = '<p>No one by that name.</p>';
+  fitRoster();
 }
-function selectChar(key, toTop = true) {
+// who it is, over the views; what there is to say of them comes last, where its length moves nothing
+const charHead = e => `<h2>${e.name}</h2><div class="from">${e.sub}</div>${e.foe ? chip(['foe', e.foe], e.key.startsWith('npc-') ? 'Fight the boss' : 'Fight') : ''}`;
+const charAbout = e => `${e.info ? `<p>${e.info}</p>` : ''}<div class="tags"><span>${typeof e.sheet === 'function' ? e.sheet() : e.sheet}</span><span>${e.fw} x ${e.fh} px</span></div>`;
+function selectChar(key) {
   const e = charFind(key);
   if (!e) return;
-  state.char = key; charView.key = key;
+  state.char = key; charView.e = e;
   for (const [, , , sheet] of Object.values(e.anims)) if (sheet) img(sheet);   // now, or an animation starts on an empty stage
   document.querySelectorAll('#roster .who').forEach(b => b.classList.toggle('on', b.dataset.key === key));
   if (!e.anims[charView.anim]) charView.anim = e.anims.idle ? 'idle' : Object.keys(e.anims)[0];
-  const group = ROSTER.find(([, l]) => l.includes(e))[0];
-  const foeLabel = e.foe && BOSSES[e.foe] && !e.key.startsWith('boss-') ? `Fight ${BOSSES[e.foe].name}, what it was (Foes tab)` : 'Fight it (Foes tab)';
-  const links = [e.foe ? `<button class="chip" data-go="foe:${e.foe}">${foeLabel}</button>` : ''];
-  $('charCard').innerHTML = `<h2>${e.name}</h2><div class="from">${group} · ${e.sub}</div>${e.info ? `<p>${e.info}</p>` : ''}` +
-    `<div class="tags"><span>${e.fw}×${e.fh} frames</span><span>${e.dirs.length} direction${e.dirs.length > 1 ? 's' : ''}</span><span>${Object.keys(e.anims).length} animations</span>` +
-    `<span>${typeof e.sheet === 'function' ? 'hero/full/…' : e.sheet}</span></div>` + (links.join('') ? `<div class="bar" style="margin:8px 0 0">${links.join('')}</div>` : '');
-  $('charCard').onclick = ev => { const g = ev.target.dataset.go; if (g && g.startsWith('foe:')) { showTab('foes'); selectFoe(g.slice(4)); } };
-  $('charAnims').innerHTML = Object.keys(e.anims).map(a => `<button class="chip${a === charView.anim ? ' on' : ''}" data-a="${a}">${titled(a)} <small>${e.anims[a][1]}</small></button>`).join('');
-  $('charAnims').onclick = ev => { const a = ev.target.closest('[data-a]'); if (!a) return; charView.anim = a.dataset.a; state.t0 = state.clock;
-    document.querySelectorAll('#charAnims .chip').forEach(b => b.classList.toggle('on', b.dataset.a === charView.anim)); };
-  // every stage is the same box (style.css .cstage): the biggest whole zoom that fits; only the few huge bosses shrink
-  const v = charView_(e), BW = 176, BH = 218, fit = Math.min(BW / v.w, BH / v.h), z = fit >= 1 ? Math.max(1, Math.min(+$('zoom').value, Math.floor(fit))) : fit;
-  const dirs = [...e.dirs].sort((p, q) => compassOf(p) - compassOf(q));
-  $('charStages').innerHTML = ''; charView.stages = [];
-  for (const d of dirs) {
-    const st = document.createElement('div'), cv = document.createElement('canvas');
-    st.className = 'stage cstage';
-    st.innerHTML = `<div class="cap"><span>${COMPASS_ALIAS[d] || d}</span><span></span></div><div class="box"></div>`;
-    cv.width = v.w; cv.height = v.h; cv.style.width = Math.round(v.w * z) + 'px'; cv.style.height = Math.round(v.h * z) + 'px';
-    st.querySelector('.box').appendChild(cv); $('charStages').appendChild(st);
-    const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
-    charView.stages.push({ ctx, dir: d, info: st.querySelector('.cap span:last-child') });
-  }
+  $('charHead').innerHTML = charHead(e); $('charAbout').innerHTML = charAbout(e);
+  $('charAnims').innerHTML = Object.keys(e.anims).map(a => chip(['a', a], titled(a), a === charView.anim)).join('');
+  $('charAnims').scrollLeft = 0;
   state.t0 = state.clock;
-  if (toTop) save();
+  fitCharViews();
+  save();
+}
+// the same room for everyone, so picking another one moves nothing
+function fitChars() {
+  if (state.tab !== 'chars') return;
+  if (fitChars.wide !== innerWidth) {
+    const all = ROSTER.flatMap(([, l]) => l);
+    fitChars.wide = innerWidth; fitChars.text = roomFor($('charHead'), all.map(charHead)) + roomFor($('charAbout'), all.map(charAbout));
+  }
+  fitCharViews(); fitRoster();
+}
+function fitCharViews() {
+  if (state.tab !== 'chars') return;
+  const e = charView.e, v = charView_(e);
+  e.dirs.forEach(d => { charC.at[COMPASS[compassOf(d)]].dir = d; });       // what its sheet calls each view
+  fitCompass(charC, rowRoom(fitChars.text + 162, 116), [v.w, v.h], v.least, e.dirs.map(d => COMPASS[compassOf(d)]));
+}
+function fitRoster() {
+  if (state.tab !== 'chars') return;
+  const wide = new Map();                                                  // a grid's cards are all as wide
+  for (const card of charView.cards) {
+    const grid = card.c.closest('.roster');
+    if (!wide.has(grid)) wide.set(grid, grid.querySelector('.who').clientWidth - 10);
+    const w = wide.get(grid), z = scaleFor(...charView_(card.e).least, w, card.high, 2);
+    card.c.width = Math.ceil(w / z); card.c.height = Math.round(card.high / z);
+    sizeCanvas(card.c, z); card.ctx.imageSmoothingEnabled = false;
+  }
+}
+// one view: the floor, and the figure in the middle of it; where it has to be cut, over its head, never at its feet
+function charScene(ctx, c, e, anim, dir, t, shadowT = t) {
+  const v = charView_(e), x = Math.round((c.width - v.w) / 2) - v.x + e.ax, y = Math.min(Math.round((c.height - v.h) / 2), c.height - v.h) - v.y + e.ay;
+  fillGround(ctx, c.width, c.height);
+  charShadow(ctx, e, anim, dir, shadowT, x, y);
+  drawChar(ctx, e, anim, dir, t, x, y);
 }
 function charsFrame(t) {
-  const e = charFind(charView.key);
-  const v = e && charView_(e);
-  if (e) for (const s of charView.stages) {
-    s.ctx.clearRect(0, 0, v.w, v.h); fillGround(s.ctx, v.w, v.h);
-    charShadow(s.ctx, e, charView.anim, s.dir, t, e.ax - v.x, e.ay - v.y);
-    drawChar(s.ctx, e, charView.anim, s.dir, t, e.ax - v.x, e.ay - v.y);
-    const A = e.anims[charView.anim] || e.anims.idle;
-    s.info.textContent = `${Math.floor(t / A[2]) % A[1] + 1}/${A[1]}`;
-  }
-  for (const c of charView.cards) {
-    if (!c.visible) continue;
-    const e = c.e, cv = c.v || (c.v = charView_(e));
-    c.ctx.clearRect(0, 0, cv.w, cv.h); fillGround(c.ctx, cv.w, cv.h);
-    const front = e.dirs.includes(e.front) ? e.front : e.dirs[0];
-    charShadow(c.ctx, e, 'idle', front, 0, e.ax - cv.x, e.ay - cv.y);
-    drawChar(c.ctx, e, 'idle', front, state.clock + c.phase, e.ax - cv.x, e.ay - cv.y);
-  }
+  const e = charView.e, A = e.anims[charView.anim];
+  for (const V of compassViews(charC)) charScene(V.ctx, V.c, e, charView.anim, V.dir, t);
+  $('charInfo').textContent = `${titled(charView.anim)}, drawing ${charCol(A, charView.anim, t) + 1} of ${A[1]}. ${charC.hint}`;
+  for (const card of charView.cards) if (card.visible) charScene(card.ctx, card.c, card.e, 'idle', card.e.dirs.includes(card.e.front) ? card.e.front : card.e.dirs[0], state.clock + card.phase, 0);
 }

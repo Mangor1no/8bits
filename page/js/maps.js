@@ -5,7 +5,7 @@
 // Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
 'use strict';
 
-let MAPS = null;
+let MAPS = null, mapPick = null;
 const mapView = { id: null, ctx: null, things: [], water: null, lava: null, dark: null, hover: null };
 const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
@@ -19,53 +19,59 @@ function mapPerson(p) {
 
 function setupMaps() {
   MAPS = window.PAGE_DATA.maps;
-  const list = $('maplist');
-  if (!MAPS) { list.innerHTML = '<p class="note">No maps in page-data.js: rebuild the art (build.py regions, then arts).</p>'; return; }
+  if (!MAPS) { $('maplist').innerHTML = '<p>No maps in page-data.js: rebuild the art (build.py regions, then arts).</p>'; return; }
   const c = $('mapCanvas');
   mapView.ctx = c.getContext('2d');
   c.onmousemove = ev => { mapView.hover = mapHit(ev); c.style.cursor = mapView.hover && mapView.hover.go ? 'pointer' : 'default'; };
   c.onmouseleave = () => { mapView.hover = null; };
   c.onclick = ev => { const h = mapHit(ev); if (h && h.go) h.go(); };
-  list.innerHTML = '<h3>AREAS</h3>' + MAPS.areas.filter(a => MAPS.data[a.id]).map(a =>
-    `<button data-map="${a.id}">${a.name}<small>${REGION_NAME[a.region] || titled(a.region)}</small></button>`).join('');
-  list.onclick = ev => { const b = ev.target.closest('[data-map]'); if (b) selectMap(b.dataset.map); };
+  const areas = MAPS.areas.filter(a => MAPS.data[a.id]);
+  mapPick = makePick('maplist', 'Area', [['Areas', areas.map(a => [a.id, a.name])]], selectMap);
   for (const id of ['mapPeople', 'mapFoes', 'mapNames', 'mapDark', 'mapWeather', 'mapBlocks']) restore(id);
-  $('mapTime').onchange = () => { mapView.dark = null; };
-  $('mapDark').onchange = () => { mapView.dark = null; };
-  selectMap(MAPS.data[state.map] ? state.map : MAPS.areas[0].id);
+  $('mapTime').onchange = $('mapDark').onchange = () => { mapView.dark = null; };
+  $('mapcard').onclick = ev => {
+    const b = ev.target.closest('[data-go]');
+    if (!b) return;
+    const [, kind, k] = b.dataset.go.match(/^(foe|char):(.*)$/);
+    mapGo(kind === 'foe' ? 'foes' : 'chars', () => (kind === 'foe' ? selectFoe : selectChar)(k))();
+  };
+  selectMap(MAPS.data[state.map] ? state.map : areas[0].id);
 }
 function mapGo(tab, fn) { return () => { showTab(tab); fn(); }; }
 function selectMap(id) {
   state.map = id;
   const d = MAPS.data[id], a = MAPS.areas.find(q => q.id === id);
-  document.querySelectorAll('#maplist button').forEach(b => b.classList.toggle('on', b.dataset.map === id));
+  mapPick.set(id);
   const T = d.times;
   $('mapTimeL').style.visibility = T ? '' : 'hidden';      // kept in place, so the checkboxes beside it don't slide
-  if (T) { $('mapTime').innerHTML = T.rows.map((r, i) => `<option value="${i}">${r}</option>`).join(''); restore('mapTime'); }
-  const c = $('mapCanvas'), z = Math.max(1, Math.min(2, +$('zoom').value));
-  c.width = d.size[0]; c.height = d.size[1]; c.style.width = d.size[0] * z + 'px'; c.style.height = d.size[1] * z + 'px';
+  if (T) { $('mapTime').innerHTML = T.rows.map((r, i) => `<option value="${i}">${titled(r)}</option>`).join(''); restore('mapTime'); }
+  const c = $('mapCanvas');
+  c.width = d.size[0]; c.height = d.size[1];
   mapView.ctx.imageSmoothingEnabled = false;
   mapView.id = id; mapView.water = mapView.lava = mapView.dark = null;
   // the people and shadows, by name, for the card
   const people = (d.people || []).map(mapPerson), kinds = {};
   for (const f of d.foes || []) kinds[f.kind] = (kinds[f.kind] || 0) + 1;
-  const chip = (go, label) => `<button class="chip" data-go="${go}">${label}</button>`;
   const bosses = (a.bosses || []).filter(k => window.PAGE_DATA.bosses && window.PAGE_DATA.bosses[k]);
-  $('mapcard').innerHTML = `<h2>${a.name}</h2><div class="from">${REGION_NAME[a.region] || titled(a.region)} · ${d.size[0]}×${d.size[1]} px` +
-    `${d.fixed_time ? ` · always ${d.fixed_time}` : ''}${d.dark ? ' · dark' : ''}${d.weather ? ` · ${d.weather}` : ''}</div>` +
-    `<div class="maprow"><i>People</i>${people.map(p => chip('char:npc-' + slug(p.name), p.name)).join('') || '<span class="note">no one</span>'}</div>` +
-    `<div class="maprow"><i>Shadows</i>${Object.entries(kinds).map(([k, n]) => chip(FOES.some(f => f.id === k) ? 'foe:' + k : 'char:shadow-' + k, `${titled(k)}${n > 1 ? ' ×' + n : ''}`)).join('') || '<span class="note">none</span>'}</div>` +
-    `<div class="maprow"><i>Bosses</i>${bosses.map(k => chip(BOSSES[k] ? 'foe:' + k : 'char:boss-' + k, `${window.PAGE_DATA.bosses[k].name} (Ch ${window.PAGE_DATA.bosses[k].chapter})`)).join('') || '<span class="note">none</span>'}</div>` +
-    (d.source ? `<p>${d.source}</p>` : '');
-  $('mapcard').onclick = ev => {
-    const g = ev.target.dataset.go;
-    if (!g) return;
-    const [kind, k] = [g.slice(0, g.indexOf(':')), g.slice(g.indexOf(':') + 1)];
-    if (kind === 'foe') mapGo('foes', () => selectFoe(k))(); else mapGo('chars', () => selectChar(k))();
-  };
-  $('mapCap').textContent = a.name;
+  const part = (title, chips) => chips.length ? `<h3>${title}</h3><div class="chips">${chips.join('')}</div>` : '';
+  $('mapHead').innerHTML = mapHead(a);
+  $('mapcard').innerHTML = part('People', people.map(p => chip(['go', 'char:npc-' + slug(p.name)], p.name))) +
+    part('Shadows', Object.entries(kinds).map(([k, n]) => chip(['go', FOES.some(f => f.id === k) ? 'foe:' + k : 'char:shadow-' + k], titled(k) + (n > 1 ? ` x${n}` : '')))) +
+    part('Bosses', bosses.map(k => chip(['go', BOSSES[k] ? 'foe:' + k : 'char:boss-' + k], `${window.PAGE_DATA.bosses[k].name} (Ch ${window.PAGE_DATA.bosses[k].chapter})`))) +
+    (d.source ? `<p>Art: ${d.source.split(';')[0]}.</p>` : '');
+  $('mapInfo').textContent = 'Click a person or a shadow to open them.';
+  fitMap();
   buildThings(d);
   save();
+}
+const mapHead = a => {
+  const d = MAPS.data[a.id];
+  return `<h2>${a.name}</h2><div class="from">${[REGION_NAME[a.region] || titled(a.region), `${d.size[0]} x ${d.size[1]} px`, d.fixed_time && `always ${d.fixed_time}`, d.dark && 'dark', d.weather].filter(Boolean).join(', ')}</div>`;
+};
+function fitMap() {
+  if (state.tab !== 'maps' || !mapView.id) return;
+  fitStage($('mapCanvas'));
+  roomFor($('mapHead'), MAPS.areas.filter(a => MAPS.data[a.id]).map(mapHead));    // the switches under it stay where they are
 }
 // everything that stands on the ground, sorted on the line it stands on
 function buildThings(d) {
@@ -129,8 +135,14 @@ function withTint(ctx, tint, box, draw) {
 function flatLayer(im, col) {
   const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
   const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height);
-  $('mapInfo').textContent = 'water and lava flat: open the page through a server to run their shaders';
+  $('mapInfo').textContent = 'Water and lava stand still, because the page was opened from the disk and not from a server.';
   return { c, flat: true };
+}
+// the lantern post, its foot at (x, y); the lantern sways a step
+function drawPost(ctx, P, x, y, t) {
+  const [w, h] = P.size;
+  blit(ctx, P.sheet, 0, 0, w, h, x - w / 2, y - h);
+  blit(ctx, P.swing, 0, 0, P.cell, P.cell, x - w / 2 + P.hook[0] - 12 + Math.floor(t / 400) % 2, y - h + P.hook[1] - 3);
 }
 function pixels(g, w, h) { try { return g.getImageData(0, 0, w, h).data; } catch (e) { return null; } }
 // the water shader (water.gdshader), per pixel: R = distance to land / 32, A = water, G = a reflection's tone
@@ -227,10 +239,7 @@ function drawThing(ctx, th, t, props, tint) {
     else blit(ctx, props, r[0], r[1], r[2], r[3], x, y);
   } else if (th.kind === 'tuft') blit(ctx, props, th.r[0], th.r[1], th.r[2], th.r[3], th.x - Math.floor(th.r[2] / 2), th.ty - th.r[3]);
   else if (th.kind === 'post') {
-    const P = R.post, [w, h] = P.size;
-    blit(ctx, P.sheet, 0, 0, w, h, th.x - w / 2, th.ty - h);
-    const f = Math.floor(t / 400) % 2;              // the lantern head, swaying a step
-    blit(ctx, P.swing, 0, 0, P.cell, P.cell, th.x - w / 2 + P.hook[0] - 12 + f, th.ty - h + P.hook[1] - 3);
+    drawPost(ctx, R.post, th.x, th.ty, t);
   } else if (th.kind === 'chest') {
     groundShadow(ctx, th.x, th.ty, 9, 2.5);
     withTint(ctx, tint, [th.x - 16, th.ty - 28, 32, 32], g => blit(g, R.chest.sheet, 0, 0, R.chest.cell, R.chest.cell, th.x - 16, th.ty - 28));
@@ -312,5 +321,4 @@ function mapsFrame(t) {
     ctx.strokeStyle = '#e8b04b'; ctx.lineWidth = 1; ctx.strokeRect(h.box[0] + 0.5, h.box[1] + 0.5, h.box[2] - 1, h.box[3] - 1);
     if (!$('mapNames').checked) label(ctx, h.name, h.box[0] + h.box[2] / 2, h.box[1] - 2, h.kind === 'foe' ? '#d6a4ff' : '#f3ede0');
   }
-  if (!(mapView.water && mapView.water.flat) && !(mapView.lava && mapView.lava.flat)) $('mapInfo').textContent = `${(d.people || []).length} people · ${(d.foes || []).length} shadows · ${d.props.length} props`;
 }

@@ -2,12 +2,18 @@
 // Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
 'use strict';
 
+// Browsers may keep index.html for 10 minutes after a release, too. If it is older than these scripts, open it at an address that no
+// cache has seen. Raise the number here and in <html data-page> when a release changes what the scripts find in index.html.
+const PAGE = '2', FRESH = '?page=' + PAGE;
+const STALE = document.documentElement.dataset.page !== PAGE && location.search !== FRESH;
+if (STALE) location.replace(location.pathname + FRESH + location.hash);
+else if (location.search === FRESH) history.replaceState(null, '', location.pathname + location.hash);
+
 const A = 'art/sprites/';
 const W = 64, H = 56, AX = 32, AY = 46;
 const DIRS = ['down', 'left', 'right', 'up'];
 // the hero's sheets have eight: the four, then the diagonals (rows in this order in every action's block)
 const HERO_DIRS = ['down', 'left', 'right', 'up', 'down-left', 'down-right', 'up-left', 'up-right'];
-const HERO_VIEW = ['down', 'down-right', 'right', 'up-right', 'up', 'up-left', 'left', 'down-left'];   // round the compass, for the Hero tab
 const VEC = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
 const R2 = Math.SQRT1_2;
 Object.assign(VEC, { 'down-right': [R2, R2], 'down-left': [-R2, R2], 'up-right': [R2, -R2], 'up-left': [-R2, -R2] });
@@ -29,9 +35,7 @@ const CLASSES = [
   ['Artificer', 'crossbow', ['hand-crossbow', 'windlass-crossbow', 'arbalest']],
 ];
 const STANCE = {}; CLASSES.forEach(([, st, ws]) => ws.forEach(w => STANCE[w] = st));
-const GAP = { melee: 30, far: 86 };            // how far the hero tab's dummy stands
-const STAGE = [288, 232], HERO = [144, 124];
-const HERO_CROP = [40, 4, 208, 216];  // the hero tab shows only this part of a stage (x, y, w, h): room for a shot and the dummy
+const GAP = { melee: 30, far: 86 };            // how far the Hero tab's dummy stands
 
 const $ = id => document.getElementById(id);
 const imgs = {};
@@ -81,20 +85,16 @@ const beastShadow = (B, deg, anim, f) => {
   const on = B.ahead && anim === 'attack' ? B.ahead[f] : 0;
   return [Math.round(Math.hypot(L * c, W * s)), Math.round(0.35 * Math.hypot(L * s, W * c)), Math.round(on * c), Math.round(on * 0.35 * s)];
 };
-function ground(ctx) {
-  const g = $('ground').value;
-  if (g.startsWith('temple')) {                     // a patch of the temple arena's paving, repeated
-    const im = img(`arena/${g === 'temple' ? 'temple' : 'temple-dusk'}.png`);
-    if (ready(im)) { for (let y = 0; y < STAGE[1]; y += 96) for (let x = 0; x < STAGE[0]; x += 96) ctx.drawImage(im, 64, 112, 96, 96, x, y, 96, 96); return; }
-  }
-  ctx.fillStyle = g === 'grass' ? '#627c54' : g === 'dark' ? '#2c2436' : '#c8d0c4';
-  ctx.fillRect(0, 0, STAGE[0], STAGE[1]);
-  if (g === 'grass') {
+// the floor that the Ground control picks, w x h pixels of it
+function fillGround(ctx, w, h) {
+  const g = $('ground').value, im = g.startsWith('temple') ? img(`arena/${g}.png`) : null;
+  ctx.fillStyle = g === 'grass' ? '#627c54' : g === 'light' ? '#c8d0c4' : '#2c2436';
+  ctx.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 96) for (let x = 0; x < w; x += 96) {
+    if (ready(im)) ctx.drawImage(im, 64, 112, 96, 96, x, y, 96, 96);      // a patch of the temple arena's paving, repeated
+    if (g !== 'grass') continue;
     ctx.fillStyle = '#6e8a5e';
-    for (let k = 0; k < 90; k++) {
-      const x = (k * 97) % STAGE[0], y = (k * 61 + (k * k) % 37) % STAGE[1];
-      ctx.fillRect(x, y, 1, 2); ctx.fillRect(x + 2, y + 1, 1, 1);
-    }
+    for (let k = 0; k < 12; k++) { const tx = x + (k * 41) % 93, ty = y + (k * 67 + (k * k) % 37) % 94; ctx.fillRect(tx, ty, 1, 2); ctx.fillRect(tx + 2, ty + 1, 1, 1); }
   }
 }
 function look() {
@@ -131,7 +131,6 @@ function projFrame(ctx, name, deg, k, cx, cy) {
 // instead of a long sprite sliding through Lio, it tapers and fades, and the shots shed sparks, embers, drips or speed
 // lines that stay where they were dropped, so the flight has life without the shape going stiff. The head is the plain
 // arrow or bolt (they read well at this size), the arcane orb, or a shard drawn pixel by pixel at the exact angle.
-const ICE_SHARD = { len: 22, w: 4.2, mid: 0.34, out: '#163a66', hi: '#f2fbff', mid2: '#86c6f4', lo: '#3c7cc4' };
 const LANCE_SHARD = { len: 12, w: 2.4, mid: 0.3, out: '#2b1252', hi: '#ffffff', mid2: '#ecc8ff', lo: '#9a48ec' };
 const DAWN_SHARD = { len: 17, w: 3, mid: 0.3, out: '#8a4a14', hi: '#fffbe6', mid2: '#ffd864', lo: '#e39c2c' };
 const SHOT_FX = {
