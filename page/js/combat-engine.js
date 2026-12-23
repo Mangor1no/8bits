@@ -61,7 +61,8 @@ const pillarBox = p => $('ground').value.startsWith('temple') ? [p[0] + p[2] / 2
 const inPillar = (x, y, pad = 0) => PILLARS.map(pillarBox).some(([px, py, pw, ph]) => x > px - pad && x < px + pw + pad && y > py - ph - pad && y < py + pad);
 const inArena = (x, y, pad = 0) => x >= 10 + pad && x <= CB.W - 10 - pad && y >= CB.TOP + 14 + pad && y <= CB.H - 6 - pad;
 const blocked = (x, y, pad = 0) => !inArena(x, y, pad) || inPillar(x, y, pad);
-const blockedFor = (e, x, y) => blocked(x, y, 2) || cb.objs.some(o => o.blocks && o.blocks(x, y, e));
+const noRoom = (e, x, y) => e.boss ? gbShut(e, x, y) : blocked(x, y, 2);     // where it can't be pushed: a boss needs room for its feet, or it can't walk away from there
+const blockedFor = (e, x, y) => noRoom(e, x, y) || cb.objs.some(o => o.blocks && o.blocks(x, y, e));
 function cbClampMove(o, nx, ny, test) {             // move with sliding along walls
   if (!test(nx, ny)) { o.x = nx; o.y = ny; return true; }
   if (!test(nx, o.y)) { o.x = nx; return false; }

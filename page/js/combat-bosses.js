@@ -21,6 +21,8 @@ const gbAbility = (B, id) => B.abilities.find(A => A.id === id);
 // seen from the side a long beast's jaws come down far ahead of its middle: how much further than from the front (0 for the upright)
 const gbNeck = (B, deg) => Math.abs(uv(deg)[0]) * (B.shadowL ?? 0);
 const gbJaws = (e, deg, neck) => { const [ux, uy] = uv(deg); return { x: e.x + ux * neck, y: e.y - 6 + uy * neck * 0.5 }; };
+// where its feet can't be: a wall, a column, or, for a boss with a room of its own, outside that (hound.gd: _pen)
+const gbShut = (e, x, y, pad = 8) => { const R = e.boss && BOSSES[e.boss].room; return blocked(x, y, pad) || !!R && (x < R[0] || y < R[1] || x > R[2] || y > R[3]); };
 const gbOwner = e => e.boss ? BOSSES[e.boss] : { name: cbShadowName(e) };   // a boss, or a mob using one ability
 function gbStart(e, A, opt = {}) {
   if (e.gallops && !A.flank) gbBrake(e, DIR_DEG[BOSSES[e.boss].dirs[e.view]]);      // (it was running until now)
@@ -67,7 +69,7 @@ function gbStart(e, A, opt = {}) {
     gbChargeLen(e, a, A);
     if (A.flank) {                                   // flank: runs round behind him first, from where it stands, on the side with room (then it locks its line: gbAct)
       const a0 = Math.atan2((e.y - h.y) / 0.8, e.x - h.x) * 180 / Math.PI, room = s => gbOpen(e, A, s);
-      Object.assign(a, { flank: true, running: true, hit: Infinity, end: Infinity, turn: a0, left: 165, side: Math.sign(room(1) - room(-1) || Math.random() - 0.5) });
+      Object.assign(a, { flank: true, running: true, hit: Infinity, end: Infinity, turn: a0, left: 165 * ((Math.max(room(1), room(-1)) + 3) % 4 + 1) / 4, side: Math.sign(room(1) - room(-1) || Math.random() - 0.5) });
       if (!e.gallops) gbSetOff(e);
     }
   }
@@ -75,8 +77,10 @@ function gbStart(e, A, opt = {}) {
   else if (A.shape === 'current') { gbCurrent(e, A, p); Object.assign(a, { hit: g + 300, end: g + Math.min(tele, 700), struck: true }); } else if (A.shape === 'leap') {                   // onto where Lio stands now (or the nearest free spot short of it)
     let tx = h.x, ty = h.y; const [ux, uy] = uv(angTo(h, e));
     for (let i = 0; i < 20 && blocked(tx, ty, 8); i++) { tx += ux * 4; ty += uy * 4; }
-    const paws = gbJaws({ x: 0, y: 6 }, ang, neck * 0.7), short = blocked(tx - paws.x, ty - paws.y, 8) ? 0 : 1;   // its forepaws come down there
-    Object.assign(a, { x: tx, y: ty, tx: tx - paws.x * short, ty: ty - paws.y * short, fx: e.x, fy: e.y, r: A.r, air: Math.min(A.air ?? 420, tele - 100), again: opt.again ?? ((gbv(A.hops, p) ?? 1) - 1) });
+    const paws = gbJaws({ x: 0, y: 6 }, ang, neck * 0.7), R = B.room || [0, 0, CB.W, CB.H], held = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let lx = held(tx - paws.x, R[0], R[2]), ly = held(ty - paws.y, R[1], R[3]); if (gbShut(e, lx, ly)) { lx = tx; ly = ty; }   // its forepaws come down there
+    for (let i = 0; i < 40 && gbShut(e, lx, ly); i++) { lx += (e.x - lx) * 0.1; ly += (e.y - ly) * 0.1; }
+    Object.assign(a, { x: tx, y: ty, tx: lx, ty: ly, fx: e.x, fy: e.y, r: A.r, air: Math.min(A.air ?? 420, tele - 100), again: opt.again ?? ((gbv(A.hops, p) ?? 1) - 1) });
   } else if (A.shape === 'missiles') {
     Object.assign(a, { n: gbv(A.n, p) ?? 1, w: 4, len: Math.min(A.range ?? T(11), T(11)), y: e.y - 4 });
     if (A.spiral) a.end = a.hit + a.n * (A.spiralGap ?? 70) + (A.after ?? 300);
@@ -88,14 +92,17 @@ function gbStart(e, A, opt = {}) {
   }
   e.act = a;
 }
-function gbOpen(e, A, side) {                       // how much of the half circle on that side is free, and, as much again, whether it can lunge at him from its end
+function gbOpen(e, A, side) {                       // how far round him it gets on that side, in quarters of the half circle (none: not even half of it), and, as much again, whether it can lunge at him from there
   const h = cb.hero, [near, far] = A.wide[e.phase - 1], R = Math.max(near, Math.min(far, apart(e, h))), a0 = Math.atan2((e.y - h.y) / 0.8, e.x - h.x) * 180 / Math.PI;
-  const shut = (q, k = 1) => { const [x, y] = uv(a0 + side * q); return blocked(h.x + x * R * k, h.y + y * R * 0.8 * k, 8); };
-  return [45, 90, 135, 165].filter(q => !shut(q)).length + ([1, 0.8, 0.6, 0.4].some(k => shut(165, k)) ? 0 : 4);
+  const clear = (ax, ay, bx, by) => { const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 4); for (let i = 1; i <= n; i++) if (gbShut(e, ax + (bx - ax) * i / n, ay + (by - ay) * i / n)) return false; return true; };
+  let n = 0, x = e.x, y = e.y;
+  for (const q of [41, 82, 124, 165]) { const [ux, uy] = uv(a0 + side * q), nx = h.x + ux * R, ny = h.y + uy * R * 0.8; if (!clear(x, y, nx, ny)) break; n++; x = nx; y = ny; }
+  if (n < 2) return 0;
+  const d = Math.hypot(h.x - x, h.y - y), k = Math.max(0, 1 - A.w / d); return n + (clear(x, y, x + (h.x - x) * k, y + (h.y - y) * k) ? 4 : 0);
 }
 function gbChargeLen(e, a, A) {                     // how far a charge runs from here: to the first wall or column
   const [ux, uy] = uv(a.ang); let len = 0;
-  while (len < A.len && !blocked(e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
+  while (len < A.len && !gbShut(e, e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
   a.len = len; a.x = e.x; a.y = e.y; a.pillar = !!A.daze && len < A.len && inArena(e.x + ux * (len + 4), e.y + uy * (len + 4), 6);
 }
 const gbMid = () => ({ x: CB.W / 2, y: (CB.TOP + CB.H) / 2 + 8 });
@@ -170,18 +177,22 @@ function gbGround(e, A, p) {
     });
     e.walkAng = angTo(e, h);
   } else if (A.shape === 'summon') {
-    cbAt(g + Math.round((A.cast ?? 700) * 0.6), () => {
-      if (e.dead) return;
-      const kinds = (A.kinds || []).filter(k => SHADOWS[k] && SHADOW_FIGHT[k]); if (!kinds.length) return;
-      const have = alive().filter(o => o.summoned).length, n = Math.min(gbv(A.n, p) ?? 2, (A.max ?? 3) - have);
-      for (let i = 0; i < n; i++) {
-        const c = cbShadow(kinds[i % kinds.length], 10 + cb.enemies.length, false), an = (i / Math.max(1, n)) * Math.PI * 2 + 0.6;
-        Object.assign(c, { x: Math.max(20, Math.min(CB.W - 20, e.x + Math.cos(an) * 26)), y: Math.max(CB.TOP + 24, Math.min(CB.H - 20, e.y + Math.sin(an) * 16)), summoned: true, nextSwing: cb.g + 1500 });
-        cb.enemies.push(c);
-      }
-      if (n > 0) { cbImpact('shadow-hit', e.x, e.y - 10); cbLog(`${gbOwner(e).name}: ${A.say || A.name}`); }
-    });
+    cbAt(g + Math.round((A.cast ?? 700) * 0.6), () => gbCall(e, A, p));
   }
+}
+// what it summons comes out close round it, or, with a long beast, to its left and right, where it is seen: not behind its body (hound.gd: _flank)
+function gbCall(e, A, p) {
+  if (e.dead) return;
+  const kinds = (A.kinds || []).filter(k => SHADOWS[k] && SHADOW_FIGHT[k]); if (!kinds.length) return;
+  const have = alive().filter(o => o.summoned).length, n = Math.min(gbv(A.n, p) ?? 2, (A.max ?? 3) - have), L = e.boss && BOSSES[e.boss].shadowL;
+  for (let i = 0; i < n; i++) {
+    const c = cbShadow(kinds[i % kinds.length], 10 + cb.enemies.length, false), an = (i / Math.max(1, n)) * Math.PI * 2 + 0.6, side = i % 2 ? 1 : -1;
+    let x = Math.max(20, Math.min(CB.W - 20, e.x + Math.cos(an) * 26)), y = Math.max(CB.TOP + 24, Math.min(CB.H - 20, e.y + Math.sin(an) * 16));
+    const spots = L ? Array.from({ length: 26 }, (_, k) => uv(angTo(e, cb.hero) + side * (90 + (k % 2 ? -15 : 15) * (k >> 1)))).filter(([ux, uy]) => uy * 30 > 8 || Math.abs(ux) * 56 > 50).map(([ux, uy]) => ({ x: Math.round(e.x + ux * 56), y: Math.round(e.y + uy * 30) })) : [];
+    const at = spots.find(q => !blocked(q.x, q.y, 10) && dist(q, cb.hero) > 30 && alive().every(o => !o.summoned || dist(q, o) > 24)); if (at) ({ x, y } = at);
+    Object.assign(c, { x, y, summoned: true, nextSwing: cb.g + 1500 }); cb.enemies.push(c); if (L) cbImpact('shadow-hit', x, y - 10);
+  }
+  if (n > 0) { if (!L) cbImpact('shadow-hit', e.x, e.y - 10); cbLog(`${gbOwner(e).name}: ${A.say || A.name}`); }
 }
 // dust kicked up by a beast's hind paws (-1), or by its forepaws, ahead (1): at their height among the others (hound.gd: _dust)
 function gbDust(e, deg, end) {
@@ -195,7 +206,7 @@ function gbSetOff(e) {                             // for one drawing it gathers
 }
 function gbBrake(e, deg) {                         // out of its gallop it comes down on its forepaws and skids: it is there at once, and only seen to skid there
   if (cb.g < (e.offAt ?? 0)) { e.since = cb.g; return; }          // (it had not set off yet)
-  const [ux, uy] = uv(deg), x = e.x, y = e.y; cbClampMove(e, x + ux * 15, y + uy * 15, (px, py) => blocked(px, py, 8));
+  const [ux, uy] = uv(deg), x = e.x, y = e.y; cbClampMove(e, x + ux * 15, y + uy * 15, (px, py) => gbShut(e, px, py));
   const dx = e.x - x, dy = e.y - y, k = 1 - Math.min(1, 9 / (Math.hypot(dx, dy) || 1));       // the first 9 px are one stride
   e.slid = { x: dx * k, y: dy * k, at: cb.g }; e.still = cb.g + 166; e.since = cb.g; gbDust(e, deg, 0.9);
 }
@@ -235,12 +246,12 @@ function gbAct(e, a, step) {                         // what an attack does once
         if (a.len + a.w < apart(e, h)) { gbStart(e, gbAbility(B, A.over)); return; }      // a column in the way: over it
         Object.assign(a, { running: false, brakes: e.slid?.at === g, hit: g + A.lockMs, end: g + A.lockMs + A.ms + A.skid + 200 });
       } else {
-        const way = deg((a.side * x + y * pull) * 0.8, -a.side * y + x * pull), shut = d => { const [ux, uy] = uv(way + d); return [4, 8].some(q => blocked(e.x + ux * q, e.y + uy * q, 8)); };
+        const way = deg((a.side * x + y * pull) * 0.8, -a.side * y + x * pull), shut = d => { const [ux, uy] = uv(way + d); return [4, 8].some(q => gbShut(e, e.x + ux * q, e.y + uy * q)); };
         const past = [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100].find(d => d * (a.past || 0) >= 0 && !shut(d));   // along a wall, past a column: as little off its way as it takes, on the side it began
         if (past === undefined) { a.left = 0; e.aim = a.ang; return; }           // it has run into a corner: from here, then
         a.past = past; a.way = way + past; e.moving = true;
         const back = Math.abs(angDiff(a.way, DIR_DEG[B.dirs[e.view]])), v = B.gallop / 1000 * step * (g < e.still || back > 112 ? 0 : back > 67 ? 0.5 : 1), [ux, uy] = uv(a.way);     // it turns into its run first
-        cbClampMove(e, e.x + ux * v, e.y + uy * v, (px, py) => blocked(px, py, 8));
+        cbClampMove(e, e.x + ux * v, e.y + uy * v, (px, py) => gbShut(e, px, py));
       }
     }
     e.aim = a.ang; return;
@@ -266,10 +277,11 @@ function gbAct(e, a, step) {                         // what an attack does once
     if (!a.struck && g >= a.hit) {
       a.struck = true;
       if (a.kind === 'cone' && A.lunge) {            // it steps in as it strikes
-        const [ux, uy] = uv(a.ang); cbClampMove(e, e.x + ux * A.lunge, e.y + uy * A.lunge, (x, y) => blocked(x, y, 8)); Object.assign(a, gbJaws(e, a.ang, a.neck));
+        const [ux, uy] = uv(a.ang), by = Math.min(A.lunge, Math.max(0, apart(e, h) - 14)); cbClampMove(e, e.x + ux * by, e.y + uy * by, (x, y) => gbShut(e, x, y)); Object.assign(a, gbJaws(e, a.ang, a.neck));      // (not past him)
       }
       if ((a.kind === 'ring' || a.kind === 'pull') && A.double) gbBand(e, e.x, e.y, a.r, a.r * 1.7, A.double, A);
       if ((a.kind === 'ring' || a.kind === 'pull') && A.shock) gbWave(e, { look: A.look, ...A.shock, name: A.name + ' shock' });
+      const call = gbv(A.calls, e.phase - 1), P = call && gbAbility(B, call); if (P && (e.cd[P.id] ?? 0) <= g) { e.cd[P.id] = g + P.every; gbCall(e, P, e.phase - 1); }       // its howl is answered at once
       if (a.kind === 'cone' && A.double && (!a.combo || a.combo <= 1)) gbArc(e, a.x, a.y + 6, a.ang, a.half, a.reach, a.reach * 1.9, A.double, A);
       if (a.kind === 'cone' && A.linger) for (let i = 1; i <= 3; i++) for (const s2 of [-1, 0, 1]) {   // the ground in the cone keeps burning
         const [ux, uy] = uv(a.ang + s2 * a.half * 0.55), d = a.reach * i / 3.4;
@@ -403,7 +415,7 @@ function gbStep(e, step) {
   if (a) {
     e.gallops = false; gbAct(e, a, step);
     if (g >= a.end) {
-      e.act = null; e.gbLift = 0; if (!e.up?.startsWith('idle')) e.since = g; e.nextMove = g + gbv(B.rest ?? [650, 420], p);
+      e.act = null; e.gbLift = 0; e.moving = false; if (!e.up?.startsWith('idle')) e.since = g; e.nextMove = g + gbv(B.rest ?? [650, 420], p);
       if (a.again > 0 && !a.pillar) { gbStart(e, a.A, { again: a.again - 1, tele: gbv(a.A.rebound, p) ?? 450 }); return; }
       const then = gbv(a.A.then, p); if (then && gbAbility(B, then)) gbStart(e, gbAbility(B, then));
     }
@@ -417,7 +429,7 @@ function gbStep(e, step) {
   e.aim = B.dirs.length === 1 ? 90 : angTo(e, h);
   const free = g >= (e.still ?? 0) && gbStood(e);
   if (g >= e.nextMove && free && cbFoesSwing()) {
-    const ok = B.abilities.filter(A => ((B.phaseOf && B.phaseOf[A.id]) ?? A.phase ?? 1) <= e.phase && (e.cd[A.id] ?? 0) <= g && (!A.flank || Math.max(gbOpen(e, A, 1), gbOpen(e, A, -1)) > 2) && d - (A.shape === 'cone' ? neck : 0) <= (A.near ?? 1e9) && d >= (A.far ?? 0)
+    const ok = B.abilities.filter(A => ((B.phaseOf && B.phaseOf[A.id]) ?? A.phase ?? 1) <= e.phase && (e.cd[A.id] ?? 0) <= g && (!A.flank || Math.max(gbOpen(e, A, 1), gbOpen(e, A, -1)) > 0) && d - (A.shape === 'cone' ? neck : 0) <= (A.near ?? 1e9) && d >= (A.far ?? 0)
       && !(A.shape === 'summon' && alive().filter(o => o.summoned).length >= (A.max ?? 3)) && A.auto !== false);
     if (ok.length) {
       let r = Math.random() * ok.reduce((s, A) => s + (A.wt ?? 1), 0), pick = ok[0];
@@ -425,16 +437,16 @@ function gbStep(e, step) {
       gbStart(e, pick); return;
     }
   }
-  if (free && B.gallop && !!e.gallops !== (d > (e.gallops ? 50 : 84))) {      // from afar; up close it stalks (boss.gd: FAR)
+  if (free && B.gallop && !!e.gallops !== (e.gallops ? d > 50 && d - neck > (B.stop ?? 40) : d > 84)) {      // from afar; up close it stalks (boss.gd: FAR), and it doesn't stand still out of its gallop
     e.gallops = !e.gallops; if (e.gallops) gbSetOff(e); else gbBrake(e, DIR_DEG[B.dirs[e.view]]);
   }
   if (g < (e.still ?? 0)) { e.moving = true; return; }     // it gathers itself, or brakes: on its spot
   if (!strode && (!free || g < e.stuckAt + 400)) return;
   const mv = B.move || 'chase', sp = (gbv(e.gallops ? B.gallop : B.speed, p) ?? 0) / 1000 * (g < e.slowUntil ? 0.5 : 1) * step, ang = angTo(e, h), [ux, uy] = uv(ang);
-  const test = mv === 'float' ? (x, y) => !inArena(x, y, 8) : (x, y) => blocked(x, y, 8);
+  const caught = gbShut(e, e.x, e.y), test = mv === 'float' ? (x, y) => !inArena(x, y, 8) : (x, y) => caught ? blocked(x, y, 2) : gbShut(e, x, y);     // (wherever it has got to, it can walk out)
   if (mv === 'rooted' || !sp) return;
   let dx = 0, dy = 0;
-  if (mv === 'chase') { if (d - neck > (B.stop ?? 40) + (strode ? 0 : 8) || strode && !free) { dx = ux; dy = uy; } }       // (8: not to and fro on the line)
+  if (mv === 'chase') { if (d - neck > (B.stop ?? 40) + (strode ? 0 : 8) || strode && !free) { [dx, dy] = gbWay(e, h); if (B.dirs.length > 1) e.aim = Math.atan2(dy, dx) * 180 / Math.PI; } }       // (8: not to and fro on the line)
   else {                                             // keep (and float): hold a band of distance, drifting round him
     const [lo, hi] = B.keep || [T(3), T(5)];
     if (d < lo) { dx = -ux; dy = -uy; } else if (d > hi) { dx = ux; dy = uy; }
@@ -442,6 +454,28 @@ function gbStep(e, step) {
   }
   if (dx || dy) { const before = [e.x, e.y]; cbClampMove(e, e.x + dx * sp, e.y + dy * sp, test); e.moving = e.x !== before[0] || e.y !== before[1]; if (!e.moving && mv !== 'chase') e.orbit = -(e.orbit || 1); }
   if (e.moving !== strode) { e.since = g; if ((dx || dy) && !e.moving) e.stuckAt = g; }          // (against a column it doesn't tread on and off)
+}
+// the way to him, or as near to him as it can come: straight, or, round a column, by the corner that makes it shortest (boss.gd: _way)
+function gbWay(e, h) {
+  const R = BOSSES[e.boss].room || [18, CB.TOP + 22, CB.W - 18, CB.H - 14], at = [e.x, e.y], goal = [Math.max(R[0], Math.min(R[2], h.x)), Math.max(R[1], Math.min(R[3], h.y))];
+  const far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), to = p => { const d = far(at, p); return d > 2 ? [(p[0] - e.x) / d, (p[1] - e.y) / d] : uv(angTo(e, h)); };
+  for (const [px, py, pw, ph] of PILLARS.map(pillarBox)) {
+    const x0 = px - 8, y0 = py - ph - 8, x1 = px + pw + 8, y1 = py + 8, round = [[x0 - 2, y0 - 2], [x1 + 2, y0 - 2], [x1 + 2, y1 + 2], [x0 - 2, y1 + 2]];
+    if (goal[0] > x0 - 2 && goal[0] < x1 + 2 && goal[1] > y0 - 2 && goal[1] < y1 + 2) goal[1] = goal[1] < (y0 + y1) / 2 ? y0 - 2 : y1 + 2;      // he stands beside it: then above or below it
+    const cuts = (a, b) => {                           // the straight way from a to b leads through it, or brushes it (unless it stands against it already)
+      const m = a[0] > x0 - 1 && a[0] < x1 + 1 && a[1] > y0 - 1 && a[1] < y1 + 1 ? -0.5 : 1, n = Math.ceil(far(a, b) / 2);
+      for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; if (x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m) return true; }
+      return false;
+    };
+    if (!cuts(at, goal)) continue;
+    let first = goal, least = Infinity;
+    round.forEach((c, i) => {
+      if (far(at, c) < 1 || gbShut(e, ...c) || cuts(at, c)) return;
+      for (const by of [c, round[(i + 1) % 4], round[(i + 3) % 4]]) { const d = far(at, c) + far(c, by) + far(by, goal); if (d < least && !gbShut(e, ...by) && !cuts(by, goal)) { least = d; first = c; } }
+    });
+    return to(first);
+  }
+  return to(goal);
 }
 const gbOff = {};
 const GB_STRIKES = ['attack', 'slash', 'gore', 'cleave', 'lash', 'snap', 'slam', 'strike', 'swing', 'stab'];

@@ -127,7 +127,7 @@ const ART = {
         const [d, l] = rel(e);
         if (Math.abs(l) > half + 8 || d < -8 || d > 12) continue;
         const nx = e.x + ux * (12 - d), ny = e.y + uy * (12 - d);   // held in front of the wall, and pushed with it
-        if (blocked(nx, ny, 2)) { if (!w.pushed.has(e) && k > 0) { w.pushed.add(e); cbCrash(e, null, { dmg: a.damage * 100 }); } }
+        if (noRoom(e, nx, ny)) { if (!w.pushed.has(e) && k > 0) { w.pushed.add(e); cbCrash(e, null, { dmg: a.damage * 100 }); } }
         else { e.x = nx; e.y = ny; }
       }
       if (!w.smites && cb.g >= g0 + a.hold_ms + marchMs - 500) {   // pillars of light fall on the line as it arrives

@@ -152,19 +152,53 @@ func _gait(far: float) -> bool:
 	return gait != ""
 
 
+func _room() -> Rect2:
+	## Where its feet may go, 2 px clear of the walls (the back wall is 34 px deep).
+	return get_parent().get_parent().camera.bounds.grow_individual(-box.x / 2.0 - 2.0, -36.0 - box.y, -box.x / 2.0 - 2.0, -2.0)
+
+
 func _way(to: Vector2) -> Vector2:
-	## The way to him: straight, or past the nearer side of a column standing between, never treading against it.
+	## The way to him, or as near to him as it can come: straight, or, round a column, by the corner that makes it shortest. It
+	## never treads against one.
+	var at := global_position
+	var room := _room()
+	var goal := (at + to).clamp(room.position, room.end)
 	for s: CollisionShape2D in get_parent().get_parent().blocks.get_children():
 		if s.shape.size.x > 32 or s.shape.size.y > 32:
 			continue                                   # a wall: he is never behind one
-		var half: Vector2 = (s.shape.size + box) / 2.0 # measured in these, the column and its own box make a square of 1
-		var c := (s.global_position - global_position - Vector2(0, -4)) / half
-		var goal := to / half
-		var near := Geometry2D.get_closest_point_to_segment(c, Vector2.ZERO, goal)
-		if c.dot(goal) > 0.0 and near != goal and near.distance_to(c) < 1.45:      # ahead of it: one behind it is in nobody's way
-			var side := -1.0 if goal.cross(c) > 0.0 else 1.0
-			return (c.rotated(side * asin(minf(1.0, 1.5 / c.length()))) * half).normalized()
-	return to.normalized()
+		var foot := Rect2(s.global_position - (s.shape.size + box) / 2.0 + Vector2(0, box.y / 2.0), s.shape.size + box)   # no room here
+		var round_ := foot.grow(2)
+		if round_.has_point(goal):                     # he stands beside it: then above or below it
+			goal.y = round_.position.y if goal.y < foot.get_center().y else round_.end.y
+		if not _cuts(foot, at, goal):
+			continue
+		var corners: Array = [round_.position, Vector2(round_.end.x, round_.position.y), round_.end, Vector2(round_.position.x, round_.end.y)]
+		var first := goal
+		var least := INF
+		for i in 4:
+			if at.distance_to(corners[i]) < 1.0 or _shut(corners[i]) or _cuts(foot, at, corners[i]):
+				continue
+			for by: Vector2 in [corners[i], corners[(i + 1) % 4], corners[(i + 3) % 4]]:       # from there straight on, or by the next
+				var far: float = at.distance_to(corners[i]) + corners[i].distance_to(by) + by.distance_to(goal)
+				if far < least and not _shut(by) and not _cuts(foot, by, goal):
+					least = far
+					first = corners[i]
+		return at.direction_to(first)
+	return at.direction_to(goal) if at.distance_to(goal) > 2.0 else to.normalized()
+
+
+static func _cuts(r: Rect2, a: Vector2, b: Vector2) -> bool:
+	## The straight way from a to b leads through this, or ends in it, or brushes it (unless it stands against it already).
+	var q := r.grow(1)
+	if q.has_point(a):
+		q = r.grow(-0.5)
+	return q.has_point(b) or Geometry2D.segment_intersects_segment(a, b, q.position, q.end) != null \
+		or Geometry2D.segment_intersects_segment(a, b, Vector2(q.end.x, q.position.y), Vector2(q.position.x, q.end.y)) != null
+
+
+func _shut(spot: Vector2, clear := 0.1) -> bool:
+	## A wall or a column stands where it would, or closer than this.
+	return test_move(Transform2D(0.0, spot), Vector2.ZERO, null, clear, true)
 
 
 func _face(way: Vector2) -> void:
@@ -212,12 +246,13 @@ func _physics_process(_dt: float) -> void:
 				_next(hero)
 		"move":
 			var free := t >= still and _stood()
-			if free:
+			var acts := free and ((to / reach).length() <= 1.0 or t - state_at > PATIENCE)
+			if free and not acts:                      # (what it does next begins in the gait it is in)
 				_gait(to.length())
 			var way := _way(to)
 			_face(way)
 			velocity = way * speed if t >= still else Vector2.ZERO
-			if free and ((to / reach).length() <= 1.0 or t - state_at > PATIENCE):
+			if acts:
 				_next(hero)
 		"windup":
 			velocity = Vector2.ZERO

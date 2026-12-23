@@ -347,6 +347,16 @@ What the views taught:
   column it trembled. With no way on, it goes for him from there: it had turned back and run to and fro in 1 hunt of 40. It turns into
   its run before it picks up speed, and is quicker in the second half by circling closer, never by running faster than its paws are
   drawn for.
+- **A long body needs a room smaller than the arena.** With his feet free to go up to the walls, he hung out over the dark beyond for
+  half of a fight, up to 46 px (the page's canvas cut him off), and nobody saw it as long as only *he* was looked at: watch a film of a
+  whole fight for its frame, too. `ROOM` keeps his feet so far off each edge, by a pen only he collides with (`Actor.PEN`; `room` on the
+  page). All that he does has to keep to it: his way round the hero, the goal of a leap, where he brakes. Three things to check then:
+  he still reaches the hero wherever that one stands (what a lunge can't reach he leaps at: `_meets`); a column beside the new limit
+  has lost its way through, so he goes by its corners (`Boss._way`, `gbWay`); and what comes out of him (Biscuit, his wolves) isn't
+  held by it. 6 px more off the back wall would have kept his ears in the picture there, too, but made its corners safe: a boss may
+  stick out a little, the hero may never be out of his reach. Let the hero stand at every place in turn and time the first hit.
+- **What a big beast calls must be seen as it comes**: put to his left and right, one of the two wolves came out hidden behind his body
+  whenever the hero stood beside him (`_flank`, `gbCall`). On the page their pictures have to be loaded before, too (`cbBoss`).
 - **Rebuild `play/` too** (`scripts/godot web`): it is the game people open, and it kept showing the old hound for three days.
   With unfinished art in the tree, build from `git archive HEAD` (plus the font) in another folder and copy `play/` back.
 - Keep a boss's second sheet loaded (`pages`): with the processor slowed four times, its first use in a fight halts the picture
@@ -374,4 +384,5 @@ What the views taught:
   tail, neck, a howl), which led to `HANGS` and `ASIDE`. Then his tail, which only swung in the poses, swings in every view (walk and
   idle), whips up with the howl's burst and keeps one length in all 270 drawings. Then the specks (`settle`), the cuts between the
   actions, the slide out of its gallop, the flung foreleg, the sitting howl from the front, the black scraps along his back and the
-  far legs' own shading. Waiting for the user's verdict.
+  far legs' own shading. Then the joins between his actions, and the room that keeps all of him on the temple's floor. Waiting for
+  the user's verdict.

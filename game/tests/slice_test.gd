@@ -438,6 +438,42 @@ func _ready() -> void:
 	check(await until(func(): return gh.state in ["lock", "crouch"], 20), "with no way round him it goes for him from where it is (%s)" % gh.state)
 	while walls.get_child_count() > had:
 		walls.get_child(-1).free()
+	# all of its long body stays on the temple's floor, and Lio is safe from it nowhere: not at a wall, not in a corner
+	var outside := 0.0
+	var reached := []
+	for at in [Vector2(6, 41), Vector2(120, 41), Vector2(234, 170), Vector2(234, 303), Vector2(6, 303), Vector2(6, 110)]:
+		gh.position = Vector2(120, 170)
+		gh._rest(0)
+		hero.hp = 1000
+		hero.safe_until = 0
+		hero.kb_px = 0
+		for i in 400:
+			hero.position = at
+			await frames(1)
+			var room: Rect2 = gh._room().grow(2.5)
+			outside = maxf(outside, gh.position.distance_to(gh.position.clamp(room.position, room.end)))
+			if hero.hp < 1000:
+				reached.append(i)
+				break
+	check(outside == 0.0 and reached.size() == 6, "it stays inside, and gets to him at every wall, after %s frames" % [reached])
+	# round a column, also one with no room between it and the wall, it takes the open way, and never treads against it
+	hero.safe_until = Game.now() + 100000
+	var trod := 0
+	var came := 0
+	for c in [Vector2(52, 105), Vector2(188, 193)]:
+		for off in [Vector2(0, -34), Vector2(0, 40), Vector2(34, 0), Vector2(-34, 0)]:
+			gh.position = (c + off * 1.6).clamp(gh._room().position, gh._room().end)
+			hero.position = c - off
+			gh._rest(0)
+			for i in 300:
+				var was := gh.position
+				await frames(1)
+				hero.position = c - off
+				if gh.state != "move":
+					came += 1
+					break
+				trod += 1 if Game.now() >= gh.still + 40 and gh.position.distance_to(was) < 0.2 else 0
+	check(came == 8 and trod == 0, "it goes round a column, and doesn't tread against it (%d of 8, %d frames)" % [came, trod])
 	# he is beaten: it ends its strike and stands over him
 	hero.safe_until = Game.now() + 100000
 	gh._begin("attack", hero)
@@ -452,8 +488,11 @@ func _ready() -> void:
 	# half beaten itself, it howls, and two gloom-wolves come
 	gh.hp = gh.max_hp / 2
 	gh._rest(0)
-	check(await until(func(): return gh.pack.size() == 2) and gh.attack == "howl" and gh.pack.all(func(w): return not w.dead and gh._room().has_point(w.position)),
+	hero.position = (gh.position + Vector2(-50 if gh.position.x > 120 else 50, 0)).round()       # beside it: one could be behind its body
+	check(await until(func(): return gh.pack.size() == 2) and gh.attack == "howl" and gh.pack.all(func(w): return not w.dead and level().camera.bounds.grow(-4).has_point(w.position)),
 		"at half its HP its howl calls two gloom-wolves")
+	var stand: Array = gh.pack.map(func(w): return (w.position - gh.position).round())
+	check(stand.all(func(p): return p.y >= 7 or absf(p.x) >= 49) and stand[0].distance_to(stand[1]) > 24, "and both are seen, not behind its body %s" % [stand])
 	var sat: bool = gh.shadow.texture == gh.broad[gh.dir]
 	gh.roused = false
 	gh._rest(5000)

@@ -37,6 +37,8 @@ const LOW := {"howl_windup": [1, 3], "howl": [0, 6], "death": [5, 7], "dissolve"
 const BROAD := [0.9, 1.45]                             # sits or lies: its shadow is so much shorter and broader then
 const AHEAD := [0, 5, 10, 12, 9, 2]                    # px: so far ahead is its body in each drawing of its bite, its shadow too
 const JAWS := 11.0                                     # px ahead of its middle, close to the ground
+const ROOM := [48.0, 64.0, 48.0, 10.0]                 # px: its feet stay so far off the arena's left, top, right and lower edge,
+                                                       # or its long body hangs out over the dark beyond
 const PACK := 2
 
 var roused := false                                    # the second half of the fight
@@ -57,7 +59,8 @@ var pack: Array[Foe] = []
 
 func _ready() -> void:
 	super()
-	collision_mask = WALLS                             # its pack makes way for it
+	collision_mask = WALLS | PEN                       # its pack makes way for it
+	_pen.call_deferred()
 	var width := float(info["shadowW"])
 	aloft = range(8).map(func(d): return footprint(length * 0.8, width * 0.8, d * PI / 4.0))
 	broad = range(8).map(func(d): return footprint(length * BROAD[0], width * BROAD[1], d * PI / 4.0))
@@ -69,6 +72,22 @@ func _ready() -> void:
 	for k in ["smash-hit", "shadow-hit", "step-dust"]:
 		pages.append(Game.tex("fx/" + Game.data("fx/projectiles.json")["impacts"][k]["sheet"]))
 	again = {"pounce": Game.now() + 2500, "hunt": Game.now() + 5000}       # it begins with what is easy to read
+
+
+func _pen() -> void:
+	## Walls for it alone, further in than the arena's (ROOM).
+	var pen := StaticBody2D.new()
+	pen.collision_layer = PEN
+	pen.collision_mask = 0
+	var room := _room().grow(2)
+	for edge in [[Vector2.RIGHT, room.position.x - box.x / 2.0], [Vector2.DOWN, room.position.y - box.y],
+			[Vector2.LEFT, -room.end.x - box.x / 2.0], [Vector2.UP, -room.end.y]]:
+		var wall := CollisionShape2D.new()
+		wall.shape = WorldBoundaryShape2D.new()
+		wall.shape.normal = edge[0]
+		wall.shape.distance = edge[1]
+		pen.add_child(wall)
+	get_parent().add_child(pen)
 
 
 func _can(move: String) -> bool:
@@ -93,7 +112,7 @@ func _next(hero: Hero) -> void:
 		may += ["howl"]
 	if to.length() > LEAP[0] and to.length() < LEAP[1] and _can("pounce"):
 		may += ["pounce", "pounce"]
-	if to.length() > HUNTS[0] and to.length() < HUNTS[1] and _can("hunt") and maxi(_open(hero, 1.0), _open(hero, -1.0)) > 2:
+	if to.length() > HUNTS[0] and to.length() < HUNTS[1] and _can("hunt") and maxi(_open(hero, 1.0), _open(hero, -1.0)) > 0:
 		may += ["hunt", "hunt"]
 	var move: String = may.pick_random()
 	if move in EVERY:
@@ -216,7 +235,9 @@ func _pounce(hero: Hero) -> void:
 	_brake()
 	var to := hero.global_position - global_position
 	var way := to.normalized()
+	var room := _room()
 	goal = hero.global_position - way * Vector2(1, FLAT) * length * 0.7       # its forepaws come down on him, not its middle
+	goal = goal.clamp(room.position, room.end)
 	while not _free(goal) and goal != global_position:
 		goal = goal.move_toward(global_position, 4.0)
 	attack = "pounce"
@@ -228,8 +249,9 @@ func _pounce(hero: Hero) -> void:
 
 func _hunt(hero: Hero) -> void:
 	round_him = _from(hero).angle()
-	side = 1.0 if _open(hero, 1.0) > _open(hero, -1.0) - randi_range(0, 1) else -1.0
-	left = ROUND
+	var ways := [_open(hero, 1.0), _open(hero, -1.0)]
+	side = 1.0 if ways[0] > ways[1] - randi_range(0, 1) else -1.0
+	left = ROUND * ((ways.max() + 3) % 4 + 1) / 4.0
 	past = 0
 	attack = "hunt"
 	struck = false
@@ -255,11 +277,24 @@ func _wide(away: float) -> float:
 
 
 func _open(hero: Hero, way: float) -> int:
-	## How much of the half circle on that side is free, and, as much again, whether it can lunge at him from its end.
+	## How far round him it gets on that side, in quarters of its half circle (none: not even half of it), and, as much again,
+	## whether it can lunge at him from there.
 	var here := _from(hero)
-	var spots := range(1, 5).map(func(i): return _beside(hero, here.angle() + way * ROUND * i / 4.0, _wide(here.length())))
-	var clear := _free(spots[3]) and not test_move(Transform2D(0.0, spots[3]), hero.global_position - spots[3])
-	return spots.filter(_free).size() + (4 if clear else 0)
+	var far := 0
+	var end := global_position
+	for i in range(1, 5):
+		var spot := _beside(hero, here.angle() + way * ROUND * i / 4.0, _wide(here.length()))
+		if not _free(spot) or test_move(Transform2D(0.0, end), spot - end):
+			break
+		far = i
+		end = spot
+	return 0 if far < 2 else far + (4 if _meets(hero, end) else 0)
+
+
+func _meets(hero: Hero, spot: Vector2) -> bool:
+	## Lunging from there its jaws get to him, and a little past him: nothing stands between.
+	var to := hero.global_position - spot
+	return not test_move(Transform2D(0.0, spot), to - to.normalized() * (JAWS - 4.0))
 
 
 func _circle(hero: Hero, over: bool) -> void:
@@ -297,7 +332,7 @@ func _clear(way: Vector2) -> Vector2:
 func _lock(hero: Hero) -> void:
 	_brake()
 	var to := hero.global_position - global_position
-	if test_move(global_transform, to):
+	if not _meets(hero, global_position):
 		_pounce(hero)
 		return
 	var way := to.normalized()
@@ -333,30 +368,42 @@ func _land(hero: Hero, _dmg: int) -> void:
 
 func _call(hero: Hero) -> void:
 	pack = pack.filter(func(w): return is_instance_valid(w) and not w.dead)
-	var way := (hero.global_position - global_position).normalized()
-	for s in [-1.0, 1.0]:
+	collision_mask = WALLS                             # they may stand where it can't
+	for side_ in [-1.0, 1.0]:
 		if pack.size() >= PACK:
 			break
-		var at := global_position + way.rotated(s * PI / 2.0) * Vector2(44, 30)
-		while not _free(at) and at != global_position:
-			at = at.move_toward(global_position, 4.0)
 		var w := Foe.new()
 		w.kind = "gloom-wolf"
-		w.position = at.round()
+		w.position = _flank(hero, side_)
 		get_parent().add_child(w)
 		w.next_attack = Game.now() + 1500
 		pack.append(w)
 		FX.impact(get_parent(), "shadow-hit", w.position + Vector2(0, -10))
+	collision_mask = WALLS | PEN
 	_took("pack")
 
 
+func _flank(hero: Hero, side_: float) -> Vector2:
+	## A place for a wolf of its pack on this side of it, seen from Lio, or as near to that, away from him first, as there is
+	## room and it is seen: not behind its body.
+	var way := (hero.global_position - global_position).angle() + side_ * PI / 2.0
+	for i in 13:
+		for turn in [i, -i]:
+			var off := Vector2.from_angle(way + side_ * turn * PI / 12.0) * Vector2(56, 30)
+			var at := (global_position + off).round()
+			if (off.y > 8.0 or absf(off.x) > 50.0) and _free(at) and at.distance_to(hero.global_position) > 30.0 \
+					and pack.all(func(w): return w.position.distance_to(at) > 24.0):
+				return at
+	return global_position
+
+
 func _room() -> Rect2:
-	## Where its feet may go, 2 px clear of the walls.
-	return get_parent().get_parent().camera.bounds.grow_individual(-18, -44, -18, -14)
+	## Where its feet may go, 2 px clear of its walls.
+	return get_parent().get_parent().camera.bounds.grow_individual(-ROOM[0], -ROOM[1], -ROOM[2], -ROOM[3])
 
 
 func _free(spot: Vector2) -> bool:
-	return _room().has_point(spot) and not test_move(Transform2D(0.0, spot), Vector2.ZERO, null, 2.0, true)
+	return not _shut(spot, 2.0)
 
 
 func _dust(ahead: float) -> void:
@@ -414,6 +461,7 @@ func take_hit(dmg: int, at: Vector2, tier: Dictionary, stun_ms := 0) -> void:
 
 func on_death() -> void:
 	super()
+	collision_mask = WALLS                             # Biscuit is smaller than it was
 	for w in pack:
 		if is_instance_valid(w) and not w.dead:
 			w.hp = 0

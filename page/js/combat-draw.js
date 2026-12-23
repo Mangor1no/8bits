@@ -11,6 +11,7 @@ function cbBoss(kind) {
   for (const [, , , sheet] of Object.values(B.anims)) if (sheet) img(sheet);   // now, or it vanishes at its first strike while they load
   if (B.was) img(B.cleansed.sheet);
   if (B.shadowL) img(FX(PROJ.impacts['step-dust'].sheet));      // (gbDust)
+  for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) img(s);      // what it summons
   return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
     act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0 }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
@@ -20,8 +21,8 @@ function cbBossIn(e, a, x, y) {
   if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'mirror', 'current'].includes(a.kind)) return false;   // their objects strike
   if (a.r0 && Math.hypot((x - a.x) / a.r0, (y - a.y) / (a.r0 * 0.62)) <= 1) return false;   // a donut's safe middle
   if (a.kind === 'cone') {
-    const d = Math.hypot(x - a.x, y - a.y);
-    return d <= a.reach && Math.abs(angDiff(Math.atan2(y - a.y, x - a.x) * 180 / Math.PI, a.ang)) <= a.half;
+    const d = Math.hypot(x - a.x, y - a.y);          // (no safe spot between its feet)
+    return d <= 10 || d <= a.reach && Math.abs(angDiff(Math.atan2(y - a.y, x - a.x) * 180 / Math.PI, a.ang)) <= a.half;
   }
   if (a.kind === 'charge') {                         // near the segment it runs along
     const [ux, uy] = uv(a.ang), px = x - a.x, py = y - a.y, k = Math.max(0, Math.min(a.len + a.w, px * ux + py * uy));   // and where it lands

@@ -98,7 +98,7 @@ function cbFrame(dt) {
     if (e.kb && cb.g < e.kb.until) {                 // knocked back: walls and other enemies stop it (a Crash if it can)
       const nx = e.x + e.kb.vx * step / 1000, ny = e.y + e.kb.vy * step / 1000;
       const other = e.kb.crash && alive().find(o => o !== e && Math.hypot(o.x - nx, o.y - ny) < 11);
-      if (blocked(nx, ny, 2) || other) { if (e.kb.crash) cbCrash(e, other, e.kb.from); e.kb = null; }
+      if (noRoom(e, nx, ny) || other) { if (e.kb.crash) cbCrash(e, other, e.kb.from); e.kb = null; }
       else { e.x = nx; e.y = ny; }
       continue;
     }

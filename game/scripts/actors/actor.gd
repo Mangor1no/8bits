@@ -8,7 +8,8 @@ signal died
 const FLASH := preload("res://shaders/flash.gdshader")
 const SHADOW_SHADE := Color8(0x90, 0x88, 0xB0)          # multiply, never black at half opacity (as the page)
 const FLAT := 0.35                                     # how flat the ground lies under a long body, as its paws are drawn
-enum { WALLS = 1, LIO = 2, FOES = 4 }                  # the physics layers: walls stop everyone, foes stop only each other
+enum { WALLS = 1, LIO = 2, FOES = 4, PEN = 8 }         # the physics layers: walls stop everyone, foes stop only each other, a
+                                                       # pen only the beast it was made for (Hound)
 
 var max_hp := 30
 var hp := 30
