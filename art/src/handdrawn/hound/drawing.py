@@ -10,7 +10,7 @@ from collections import namedtuple
 
 from PIL import ImageChops
 
-from lib.pen import AROUND, SIDES, Canvas, Part, both, compose, curve, flat, hull, lick, minus, patches, points, ribbon, shorter, taper
+from lib.pen import AROUND, SIDES, Canvas, Part, both, compose, curve, flat, grow, hull, lick, minus, patches, points, ribbon, shorter, taper
 
 from .fire import TAU, eye_trail, on_neck, ring, tail_line
 from .palette import DARK, FAR, PAL, SHADE  # noqa: F401 (the views take FAR and SHADE from here)
@@ -337,6 +337,18 @@ def docked(tail, trunk):
         if min(range(len(line)), key=lambda k: math.dist(line[k], q)) < first:
             px[q] = 0
     return tail
+
+
+def clear_of(tail, view, licks):
+    """The licks, each no longer than it can be without running over the tail's root, and as much thinner: there its line and
+    the tail's were a knot, and the tail grew out of the mane."""
+    near, out = grow(grow(tail.mask)), []
+    for pts, w, a in licks:
+        k = 1
+        while k > .5 and both(tail.cv.mask(ribbon([view.at(*p) for p in shorter(pts, k)], taper(len(pts) - 1, w * k))), near).getbbox():
+            k -= .07
+        out.append((shorter(pts, k), w * k, a) if k < 1 else (pts, w, a))
+    return out
 
 
 def rooted(fire, line):

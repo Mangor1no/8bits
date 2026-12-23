@@ -3,8 +3,8 @@ the ball of its foot, so the far one is the near one again."""
 from lib.pen import Part
 
 from .drawing import (BELL_NEAR, FAR, HOWLS, Limb, bell_at, bell_part, burning, canvas, collar_line, collar_part, folded, glow, higher,
-                      docked, howl_pose, landmarks, limb, mane_part, rooted, seat, shape, strap_part, streak_part, staged, tail_part,
-                      under_collar)
+                      clear_of, docked, howl_pose, landmarks, limb, mane_part, rooted, seat, shape, strap_part, streak_part, staged,
+                      tail_part, under_collar)
 from .fire import HOT, licks, swept
 from .poses import poses
 from .skeleton import View, clamp, leg_rest
@@ -64,11 +64,13 @@ def head(cv, b, pose):
     k = pose.fold / 60
     b['en'], b['ef'] = folded(b['bn'], k, -9, -12), folded(b['bq'], k, -5, -7)
     b = higher(b, 2, ('sk', 'br', 'bf', 'ck', 'mz', 'nz', 'en', 'ef', 'bn', 'bq', 'jw', 'jm'))      # (drawn 2 px too low)
+    tip = b['en'](9, 50.4)
     gapes, asleep = pose.jaw >= 14, pose.eye == 'asleep'
 
     def s(t, closed=True):
         return shape(t, b, 'br', closed)
     p = Part(cv, 'head')
+    p.tip = tip
     p.fill(s('bq: 16.6,37 ef: 20.8,50.4! bf+bq: 25,34'), '3')                                       # the far ear
     p.tone(s('bq: 18.4,37 ef: 21,46.6! bf+bq: 23.6,35'), 'i')
     p.tone(s('ef: 20.8,50.4! bf+bq: 25,34 22.6,36'), '2')
@@ -123,6 +125,7 @@ def bowed(cv, pose):
     def s(t, closed=True):
         return shape(t, b, 'sk', closed)
     p = Part(cv, 'head')
+    p.tip = b['sk'](1.4, 46.4)
     p.fill(s('13.4,37 19.7,45.6! 18.8,32.6'), '3')                                                        # the far ear
     p.tone(s('17,35.6 19.7,45.6! 18.8,32.6'), '2')
     p.tone(s('15.4,37 19,42.6! 17.6,34.6'), 'i')
@@ -243,6 +246,21 @@ def throat(cv, b, pose, at):
     return Part(cv, 'throat').fill(shape('ck: 3,22 mz: 24,20 jm: 22,15 co: 5,4 0,1 -5.4,1.6 -8,2.4 -11,4 -12,9', b, 'ck'), '2')
 
 
+def crest(fire, face):
+    """Behind its ears its crest shows as a flame or not at all: as it walks with its head low, the roots of it cleared the skull
+    by a few pixels, crumbs that came and went."""
+    px, hd, over = fire.mask.load(), face.mask.load(), {}
+    for x in range(int(fire.cv.xy(*face.tip)[0]) + 1, fire.cv.w):         # (in the tip's own column the mane runs down beside it)
+        for y in range(fire.cv.h):
+            if hd[x, y]:
+                break
+            if px[x, y]:
+                over.setdefault(x, []).append(y)
+    if max((len(c) for c in over.values()), default=0) < 5:
+        for x, y in ((x, y) for x, c in over.items() for y in c):
+            px[x, y] = 0
+
+
 def draw(pose):
     pose = staged(pose.solve(), bow=90 if pose.head < BOWED else 40, howl=56, tail=36 if pose.head > HOWLS else 90)
     cv, v = canvas(), VIEW
@@ -264,18 +282,19 @@ def draw(pose):
                     None if r > 0 else FAR, soft if r > 0 else None)
 
     raised = clamp(pose.bristle, 0, 1)
+    dives = .5 * clamp((-8 - pose.chest[2]) / 10, 0, 1) * (1 - raised)
 
     def burn(x, a):
         """Seen from the front the back is short, and rises behind the head. So the calm fire on it is lower than the ears, and
         two of the crest's five licks are its flames, the others only their roots: five in so short a row are crumbs.
         Bristling, the far licks stay in, or they would stand out over its brow like horns; calm, they are half as long, or a
-        lobe of them sticks out beside its ear."""
+        lobe of them sticks out beside its ear. As it dives the crest rises, or it would lie along the tail."""
         calm = (1 - raised) * (1 - pose.wind) if a <= 0 else 0
         low = .5 if a else .72 if -1 < x < 5 else .85 if x < -6 else .35
         if low > .5 and pose.bristle < 0:                               # (a breath draws all of it in: these two stay flames)
             low = 1.15
         far = .5 + .5 * raised if a < 0 else 1
-        return (1 - (1 - low) * calm) * far, 1 - .8 * raised if -60 < a < 0 else 1, -.12 * calm if not a else 0
+        return (1 - (1 - low) * calm) * far, 1 - .8 * raised if -60 < a < 0 else 1, dives - .12 * calm if not a else 0
 
     mane = sorted(swept(licks(pose, burn), pose, r=1), key=lambda l: l[0][0][2] + l[0][0][0] * .3)
     collar = COLLAR if howls else (98, 214, 3.4, -6.6, 1.22)
@@ -283,7 +302,9 @@ def draw(pose):
     if pose.head < -22:                                                 # the chin is down on it
         collar, bell = (110, 214, 5, -7, 1.1), (6.4, -8.6)
     trunk = body(cv, b)
-    parts = [docked(tail_part(cv, v, pose), trunk), leg('lh', -6.5), leg('lf', -6.5), trunk, leg('rh', 6.5)]
+    tail = docked(tail_part(cv, v, pose), trunk)
+    mane = clear_of(tail, v, mane)
+    parts = [tail, leg('lh', -6.5), leg('lf', -6.5), trunk, leg('rh', 6.5)]
     fore, bib, fire = leg('rf', 6.5), ruff(cv, pose, collar[2:4]), mane_part(cv, 'mane', v, mane, glow(pose, v, -5), HOT)
     if not pose.sits and not howls:
         rooted(fire, shape('ht: -18,40.4! -12,42.2 ht+ct: -5,42.4 ct: 4,43 14,40 14,33 4,34 ht+ct: -5,33 ht: -12,36', b, 'ct'))
@@ -294,6 +315,8 @@ def draw(pose):
     at = collar[2:4]
     collar, bell, face = (collar_part(cv, v, pose, *collar), bell_part(cv, *bell_at(v, pose, *bell), BELL_NEAR),
                           head(cv, b, pose))
+    if not howls:
+        crest(fire, face)
     parts += [face, strap, collar, howling_ear(cv, pose), bell] if howls else [strap, collar, face, bell] if pose.felled else [
         face] if pose.head < -36 else [throat(cv, b, pose, at), strap, collar, bell, face]       # the jaw hangs over the bell; a tucked one hides the lot,
     # or a red scrap of it shows on the cheek like a wound; a howl bares it, and as it falls the bell is on the ground by its chin

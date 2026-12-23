@@ -170,7 +170,8 @@ What the views taught:
 - **Calm fire is small, so that a rage is big.** At rest it lies low; the wind-up and the howl make it burst. Before the howl it is
   sucked in and dims (`flare`, `dim`, `bristle` below 0), or the burst has nothing to burst from.
 - **Few flames where the back is short.** Seen from the front quarter five licks stand within 14 px. All five shortened alike were a row of
-  crumbs: two are flames, the others only their roots (`quarter_front.burn`). To keep fire low, turn it back along the spine
+  crumbs: two are flames, the others only their roots (`quarter_front.burn`). Over the skull the crest is a flame
+  of 5 px or more or it isn't there (`crest`). To keep fire low, turn it back along the spine
   before you shorten it.
 - **Its heat comes from one glowing heart** at the neck (`glow`), with two or three white-hot licks (`HOT`). A bright core in every
   lick is a scatter of blots. A small lick is thin, a long one wide. The heart tapers to a point at the back, or it is a box of light.
@@ -193,7 +194,8 @@ What the views taught:
 - **A strip of 1 or 2 px between two parts is a black bar**, because both draw their line on it: a bit of the back between the mane
   and the tail, a hind leg a pixel wider than the foreleg in front of it. A rule that removed thin strips left dents and once cut
   the tail off, so change the drawing: the fire has a root all along the back (`rooted`), the tail begins where it leaves the
-  rump (`docked`), and a leg behind another shows 3 px or more, or none. Find them by counting dark pixels that lie 3 or more thick.
+  rump (`docked`), a flame ends before that root (`clear_of`: laid over it, the tail grew out of the mane and the haunch lost its
+  round form), and a leg behind another shows 3 px or more, or none. Find them by counting dark pixels that lie 3 or more thick.
 - **A foreleg flung out ahead passes in front of the chest fur** (`flung` in `quarter_front.py`), or it is a paw without a leg.
 - **A falling body leaves its fire behind it**, above and back. It never shrinks on the way down and grows again as he lands.
 - **Between a high fire and a streaming one it is still big**, only bent back: at the launch it had shrunk, and grew again in the leap.
