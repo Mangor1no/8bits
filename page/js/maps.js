@@ -6,6 +6,7 @@
 'use strict';
 
 let MAPS = null, mapPick = null;
+const MAP_CLICK = 'Click a person or a shadow to open them.', MAP_WAIT = 'Loading the map...';
 const mapView = { id: null, ctx: null, things: [], water: null, lava: null, dark: null, hover: null };
 const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
@@ -59,7 +60,7 @@ function selectMap(id) {
     part('Shadows', Object.entries(kinds).map(([k, n]) => chip(['go', FOES.some(f => f.id === k) ? 'foe:' + k : 'char:shadow-' + k], titled(k) + (n > 1 ? ` x${n}` : '')))) +
     part('Bosses', bosses.map(k => chip(['go', BOSSES[k] ? 'foe:' + k : 'char:boss-' + k], `${window.PAGE_DATA.bosses[k].name} (Ch ${window.PAGE_DATA.bosses[k].chapter})`))) +
     (d.source ? `<p>Art: ${d.source.split(';')[0]}.</p>` : '');
-  $('mapInfo').textContent = 'Click a person or a shadow to open them.';
+  $('mapInfo').textContent = MAP_CLICK;
   fitMap();
   buildThings(d);
   save();
@@ -290,10 +291,11 @@ function label(ctx, text, x, y, col = '#f3ede0') {
 function mapsFrame(t) {
   const ctx = mapView.ctx, d = mapView.id && MAPS && MAPS.data[mapView.id];
   if (!d) return;
-  const S = mapSheets(d);
+  const S = mapSheets(d), gim = img(S.ground), say = $('mapInfo');
   ctx.clearRect(0, 0, d.size[0], d.size[1]);
-  const gim = img(S.ground);
-  if (ready(gim)) ctx.drawImage(gim, 0, 0);
+  if (!ready(gim)) { say.textContent = gim.bad ? 'This map could not be loaded.' : MAP_WAIT; return; }      // nobody stands on nothing
+  if (say.textContent === MAP_WAIT) say.textContent = MAP_CLICK;
+  ctx.drawImage(gim, 0, 0);
   if (d.water) { const w = waterLayer(d.water, t); if (w) ctx.drawImage(w, 0, 0); }
   if (d.lava) { const l = lavaLayer(d.lava, t); if (l) ctx.drawImage(l, 0, 0); }
   for (const th of mapView.things) drawThing(ctx, th, t, S.props, d.dark ? null : TIME_TINT[S.time]);
