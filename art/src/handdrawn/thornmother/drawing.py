@@ -2,17 +2,46 @@
 every side; the gown of roots stands still and is the same from everywhere; head and mantle are drawn by hand for each view."""
 import math
 
-from lib.pen import Canvas, Part, compose, curve, flat, points, ribbon, shorter
+from lib.pen import AROUND, Canvas, Part, compose, curve, flat, patches, points, ribbon, shorter
 
 from .palette import DARK, FAR, PAL
-from .skeleton import DEPTH, HEAD, clamp, mix
+from .skeleton import DEPTH, HEAD, clamp, mix, near
 
-W, H, CX, GY = 196, 192, 98, 154                    # the cell, her middle and the ground row under her
+K = 2 / 3                                           # pixels to a unit: her skeleton, poses and shapes are measured in units
+W, H, CX, GY = 134, 134, 67, 106                    # the cell in pixels, her middle and the ground row under her
 TAU = 2 * math.pi
 
 
+class Paper(Canvas):
+    """Takes her measures to pixels. Every line on it is still one pixel wide: she is drawn smaller, never shrunk."""
+
+    def xy(self, x, z):
+        return self.cx + x * K, self.gy - z * K
+
+
 def canvas():
-    return Canvas(W, H, CX, GY)
+    return Paper(W, H, CX, GY)
+
+
+def stamp(p, rows, x, z, left=None, up=None):
+    """Pixels placed by hand, their middle at (x, z), or the one so far from their left side and their top."""
+    left, up = len(rows[0]) // 2 if left is None else left, len(rows) // 2 if up is None else up
+    return p.stamp(rows, (near(x * K) - left) / K, (near(z * K) + up) / K)
+
+
+def inked(mask):
+    """Its pixels."""
+    x0, y0, x1, y1 = mask.getbbox() or (0, 0, 0, 0)
+    px = mask.load()
+    return [(x, y) for y in range(y0, y1) for x in range(x0, x1) if px[x, y]]
+
+
+def whole(p):
+    """In one piece: a tip thinner than a pixel leaves crumbs behind."""
+    for crumb in patches(inked(p.mask), AROUND)[1:]:
+        for q in crumb:
+            p.mask.putpixel(q, 0)
+    return p
 
 
 def outline(text, sym=False, move=None, flip=False):
@@ -154,7 +183,7 @@ def cane(cv, name, line, far=False, spikes=THORNS, size=4.6):
     p.fill(ribbon(pts, w), '2')
     p.tone(ribbon(pts, [q * .5 for q in w], 1, .16 * w[3] * (1 if pts[-1][0] < pts[0][0] else -1) * -1), '3')
     p.tone(ribbon(shorter(pts, .8), [q * .24 for q in w], 1, .24 * w[3] * (1 if pts[-1][0] < pts[0][0] else -1) * -1), '4')
-    p.tidy()
+    whole(p.tidy())
     return p.remap(FAR) if far else p
 
 
@@ -217,11 +246,8 @@ def heart(cv, v, pose):
     """The last of the oak's light."""
     x, z = v.at(*pose.light())
     p = Part(cv, 'light', edge=None, crease=False)
-    n = clamp(round(3 + 2.4 * pose.heart), 3, 6)
-    p.stamp({3: ['.s.', 'stt', 'stu', '.s.'], 4: ['.ss.', 'sttt', 'stuu', 'stwu', '.ss.'],
-             5: ['..tt..', '.ttut.', 'ttuuut', 'tuwwut', 'ttuwtt', '.tuut.', '..tt..'],
-             6: ['...tt...', '..ttut..', '.ttuuut.', 'ttuwwuut', 'tuwwwwut', '.tuwwut.', '..tuut..', '...tt...']}[n], round(x) - 3, round(z) + 3)
-    return p
+    n = clamp(round(2 + 1.7 * pose.heart), 3, 4)
+    return stamp(p, {3: ['.s.', 'stt', 'tut', '.t.'], 4: ['.tt.', 'tuut', 'tuwt', '.tt.']}[n], x, z)
 
 
 def shine(p, v, pose):
@@ -234,7 +260,7 @@ def shine(p, v, pose):
     return p
 
 
-DROP = {1: ['.t', 'tu', 'tt'], 2: ['.t..', '.tt.', 'ttut', 'tuwt', '.tt.'], 3: ['..t..', '..t..', '.tut.', 'ttuut', 'tuwwt', 'ttuut', '.ttt.']}
+DROP = {1: ['t', 'u'], 2: ['.t', 'tu', 'tt'], 3: ['.t.', '.t.', 'tut', 'tuw', '.tt']}
 
 
 def tears(cv, v, pose):
@@ -242,7 +268,7 @@ def tears(cv, v, pose):
     p = Part(cv, 'tears', edge=None, crease=False)
     for at, big in pose.drops:
         x, z = v.at(*at)
-        p.stamp(DROP[big], round(x) - 1, round(z) + 2)
+        stamp(p, DROP[big], x, z)
     return p
 
 
@@ -290,14 +316,17 @@ def smears(cv, v, pose, near_us):
         pts = through(flung(v, path) if tones[0] in '345' else [v.at(*q) for q in path], 12)
         for i, ch in enumerate(tones):
             q = shorter(pts[::-1], 1 - .24 * i)
-            p.fill(ribbon(q, [max(.8, wide * (1 - .32 * i) * (1 - k / 12) ** .8) for k in range(len(q))]), ch)
+            one = Part(cv, 'smear')
+            one.fill(ribbon(q, [max(.8, wide * (1 - .32 * i) * (1 - k / 12) ** .8) for k in range(len(q))]), ch)
+            p.mask.paste(255, (0, 0), whole(one).mask)
+            p.ink.paste(ord(ch), (0, 0), one.mask)
     return p
 
 
 # where the sparks sit in the tangle: (the cane, or the strand from 100 on, how far along it), and its place in the glow's beat
 SPARKS = [(2, .5, 0.0), (3, .6, 2.2), (4, .44, 4.4), (5, .56, 1.1), (6, .5, 3.6), (0, .5, 5.4), (102, .62, .7), (105, .55, 2.9), (106, .4, 5.0),
           (108, .7, 1.9), (107, .56, 4.0), (103, .74, 3.2)]
-SPARK = [['s'], ['ss', 'ss'], ['.s.', 'sts', '.s.'], ['.t.', 'tut', '.t.'], ['.tt.', 'tuut', 'twut', '.tt.']]
+SPARK = [['s'], ['t'], ['.s.', 'sts', '.s.'], ['.s.', 'sts', '.s.'], ['.t.', 'tut', '.t.']]
 
 
 def sparks(cv, v, pose, lines):
@@ -307,7 +336,7 @@ def sparks(cv, v, pose, lines):
         if k in lines:
             x, z = lines[k][0][round(t * STEPS)]
             rows = SPARK[clamp(round(4 * pose.glow + 1.3 * math.sin(TAU * pose.flow - beat) + .4), 0, 4)]
-            p.stamp(rows, round(x) - len(rows[0]) // 2, round(z) + len(rows) // 2)
+            stamp(p, rows, x, z)
     return p
 
 

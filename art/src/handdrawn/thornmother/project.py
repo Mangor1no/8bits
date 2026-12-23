@@ -9,7 +9,7 @@ from lib.pen import colour, faults
 from lib.rig import Bone, Rig, bone_angle
 
 from . import DRAW, VIEWS
-from .drawing import CX, GY, H, W, ink, layers
+from .drawing import H, W, canvas, ink, layers
 from .palette import PAL
 from .poses import ACTIONS, FPS, poses
 from .skeleton import HEAD, NECK, SHOULDER, Pose
@@ -65,8 +65,8 @@ def bone(view, layer, pose):
     a, b = v.at(*a), v.at(*b)
     if math.dist(a, b) < 1:
         b = a[0], a[1] + 1
-    x, y = min(max(round(CX + a[0]), 0), W - 1), min(max(round(GY - a[1]), 0), H - 1)
-    return (x, y), bone_angle(b[0] - a[0], a[1] - b[1])
+    x, y = canvas().xy(*a)
+    return (min(max(round(x), 0), W - 1), min(max(round(y), 0), H - 1)), bone_angle(b[0] - a[0], a[1] - b[1])
 
 
 def rig(view):

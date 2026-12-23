@@ -8,12 +8,12 @@ import math
 from PIL import Image
 
 from builders.common import out
-from lib.pen import Canvas, Part, compose, flat, lick, points, curve
+from lib.pen import Part, compose, curve, flat, lick, points
 
-from .drawing import STEPS, cane
+from .drawing import Paper, STEPS, cane, stamp
 from .palette import DARK, PAL
 
-W, H, CX, GY = 88, 76, 44, 58
+W, H, CX, GY = 60, 52, 30, 39                       # in pixels; the rest in her units (drawing.K)
 # each thorn: where it comes out (across, down the ground), the way it points, its height, its width, its curl
 THORNS = [(6, 8, 80, 25, 6.4, -20), (-8, 7, 104, 23, 6.4, 24), (19, 3, 52, 20, 6, -34), (-19, 3, 128, 21, 6, 34), (0, 0, 92, 42, 8.4, -16),
           (13, -4, 64, 30, 7.4, -26), (-12, -4, 114, 32, 7.4, 28), (4, -8, 74, 17, 6, 30)]
@@ -32,7 +32,7 @@ def spike(cv, x, y, way, tall, wide, curl, up):
 
 
 def drawing(i):
-    cv = Canvas(W, H, CX, GY)
+    cv = Paper(W, H, CX, GY)
     hole = Part(cv, 'hole', edge=None, crease=False)
     k = (1, 1, 1, 1, .9, .7)[i]
     hole.fill([(x * k, z * k) for x, z in curve(points(HOLE))], 'a')
@@ -49,11 +49,11 @@ def drawing(i):
         t = (i + 1) / 5
         z = high * 4 * t * (1 - t) if t < 1 else 0
         if i < 4:
-            earth.stamp([['cb', 'ba'], ['.cb', 'cbb', 'ba.']][big - 2], round(x * (.6 + .6 * t)), round(z) + 2)
+            stamp(earth, [['b'], ['cb', 'ba']][big - 2], x * (.6 + .6 * t), z + 1)
     glow = Part(cv, 'sparks', edge=None, crease=False)
     if 0 < i < 5:
         for x, z in ((-3, 24), (12, 12), (-14, 15)):
-            glow.stamp(['.t.', 'tut', '.t.'] if (i + x) % 2 else ['s'], x, round(z * RISE[i]) + 2)
+            stamp(glow, ['.t.', 'tut', '.t.'] if (i + x) % 2 else ['s'], x, z * RISE[i])
     return flat(compose(parts + [earth, glow], DARK), PAL)
 
 

@@ -318,12 +318,17 @@ builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m
 - **What she holds is where her hands are**: `rh`/`lh = None` puts a hand on the light, so they never part. Let go of, the light lies on
   her breast, or it shone through a bowed face.
 - **A face 14 px wide is placed pixel by pixel in every view**, its expressions too; no general shape survives that size.
-- **An arm seen from behind shows whole or not at all**: under 90 px of it in sight it read as a stray stick.
-- **A strike lands where it is drawn.** The game's ground is seen at a slant: the whip that reaches 76 px to the side reaches 37 up or down
+- **An arm seen from behind shows whole or not at all**: with under 36 px of it in one piece it read as a stray stick.
+- **A strike lands where it is drawn.** The game's ground is seen at a slant: the whip that reaches 51 px to the side reaches 25 up or down
   the picture (`GROUND`, `flung`), and `WHIP` in `thornmother.gd` is that same ellipse. Whoever stands beyond it gets a strike of
   which the effect is drawn at *him* (the thorns).
-- **A tall boss** stands lower in the arena (`arena.gd`), needs her row on the ground given (`GROUND_ROW`), and is met by a sword
-  anywhere on her foot (`nearest`).
+- **How big**: at 120 px, nearly four times Lio, she was too big ("it's quite big, reduce the size of it to 2/3"). 80 px, two and a half
+  times him, suits one who stands upright. She needs her row on the ground given (`GROUND_ROW`), and a sword meets her anywhere on her
+  foot (`nearest`).
+- **Another size is drawn, never scaled.** Her skeleton, poses and shapes are measured in units, and `K` in `drawing.py` says how many
+  pixels a unit has, so every line stays a pixel wide. What was placed pixel by pixel is drawn anew: the faces, the light, tears, sparks.
+  Then look at every drawing again (tips thinner than a pixel crumble: `whole`), and set what depends on her size: the cleansing's `BIG`
+  (its flames must stay inside the cell), `WHIP`, `TEARS`, `STOUT` and `BURST_FEET` in the game, `at` and the lash's `reach` on the page.
 - **What she was may have one view only** (Old Mother Oak, from the cast): `Boss.Freed` and `cbDrawFall` then take its front, leave it
   where she was rooted, and give it a broader shadow.
 
@@ -442,4 +447,4 @@ builds her five projects at once (20 s), `--plan` the plan of paths, `python3 -m
   the nose, the lip and the mane's light. Then the tail's flame and the strap's torn ends, and from the side the mane's lower edge and
   the chest. "The gloomhound is pretty good": approved.
 - 2026-12-23: the Thornmother drawn anew: 48 drawings a view, 240 in all (idle 8, lash_windup 4, lash 6, slam_windup 4, slam 6,
-  weep_windup 4, weep 8, death 8), in the game (cell 188), with her cleansing. Waiting for the user's verdict.
+  weep_windup 4, weep 8, death 8), in the game, with her cleansing. Too big for the user (cell 188): redrawn at two thirds (cell 128).

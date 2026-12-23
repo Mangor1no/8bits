@@ -34,17 +34,15 @@ func _ready() -> void:
 	add_hero(Vector2(120, 262), 6)
 	if area_id != "":
 		var boss: Boss
-		var stands := Vector2(120, 130)
 		match area_id:                                 # those with moves of their own
 			"gloomhound":
 				boss = Hound.new()
 			"thornmother":
 				boss = Thornmother.new()
-				stands.y = 152                         # as tall as she is with her thorns up, all of her is seen
 			_:
 				boss = Boss.new()
 		boss.id = area_id
-		boss.position = stands
+		boss.position = Vector2(120, 130)
 		boss.died.connect(func() -> void: _on_boss_died(2.2 if boss.freed else 1.4))       # time to see who it was
 		world.add_child(boss)
 		add_camera(Rect2(0, 0, W, H))                  # (its bar names it)

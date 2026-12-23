@@ -3,7 +3,9 @@ import math
 
 from PIL import ImageChops
 
-from .drawing import CANES, VEIL, arm, cane, cane_line, canvas, gown, heart, smears, sparks, tears, trunk, veil, whip
+from lib.pen import patches
+
+from .drawing import CANES, VEIL, arm, cane, cane_line, canvas, gown, heart, inked, smears, sparks, tears, trunk, veil, whip
 from .heads import head
 from .skeleton import View
 
@@ -36,7 +38,7 @@ def draw(name, pose):
             (under if far else over if free else held).append(a)
         elif free and v.near(*pose.hand(side)[:2]) > 5:
             over.append(a)
-        elif shows(a, core + top) > 90:                 # (one that only peeps out from under the veil is a stray bit)
+        elif free and shows(a, core + top) > 36:        # (what only peeps out is a stray bit, and so is the arm round the light)
             under.append(a)
     if facing:                                          # the light, on her hands, or, let go of, in her breast
         (held if name == 'side' else over if pose.rh is None or pose.lh is None else core).append(heart(cv, v, pose))
@@ -55,11 +57,11 @@ def at_face(v, pose, side):
 
 
 def shows(part, above):
-    """How many of its pixels nothing hides."""
+    """The biggest piece of it that nothing hides, in pixels."""
     left = part.mask.copy()
     for p in above:
         left = ImageChops.subtract(left, p.mask)
-    return left.histogram()[255]
+    return max(map(len, patches(inked(left))), default=0)
 
 
 DRAW = {name: (lambda pose, name=name: draw(name, pose)) for name in VIEWS}

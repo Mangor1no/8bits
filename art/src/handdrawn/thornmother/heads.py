@@ -4,7 +4,7 @@ import math
 
 from lib.pen import Part, lick
 
-from .drawing import outline
+from .drawing import K, outline
 from .skeleton import near
 
 
@@ -16,37 +16,32 @@ def whole(half):
 SHUT, WAIL = 'shut', 'wail'
 FACES = {
     'down': dict(
-        at=(-10, 12),
-        brow=whole(['.......gggg', '.....gghhhh', '....ghhiiij', '...ghhiiijj', '..gghiiiijj', '..ghhiiiiij', '..ghhiiikij',
-                    '.gghhikkihj', '.gghkkhhgij', '.ggkhhggghi']),
-        eyes={'rest': whole(['.gghggkkkgi', '..gfkkttwkh', '..fkttuukgh', '..ghkkkkghi']),
-              'wide': whole(['.gghkkkkkgi', '..gkttuuukh', '..fktuwwukh', '..ghkkkkkhi']),
-              'shut': whole(['.gghggghhgi', '..gghhhhhkh', '..fkghhhkgh', '..ghkkkkghi'])},
-        cheek=whole(['..gghtfgghi', '..gghtghhii', '...ghthhhgi', '...gghtfhhh']),
-        mouth={SHUT: whole(['...fghthggh', '....fguhhkk', '....fgghkhh', '.....fghhgg', '.....ffghhh', '......ffggh', '........fff']),
-               WAIL: whole(['...fghthgkk', '....fguhkmm', '....fgghkmm', '....ffghkmm', '.....fghhkm', '......ffghk', '........ffg'])}),
+        at=(-7, 8),
+        brow=whole(['.....ggg', '...gghhh', '..ghhiij', '..ghiikj', '.ghhkkhj', '.gkkhhhj', '.ghhhhgi']),
+        eyes={'rest': whole(['.ghkkkgi', '..kttwkh', '..gkkkgh']),
+              'wide': whole(['.gkkkkgi', '..ktuukh', '..kkwkkh']),
+              'shut': whole(['.gghhhgi', '..khhhkh', '..gkkkgh'])},
+        cheek=whole(['..ghtghi', '..ghthhi', '...gthgh']),
+        mouth={SHUT: whole(['...ghhkk', '...fgkhh', '....fghh', '.....ffg']),
+               WAIL: whole(['...ghkkk', '...fgkmm', '....fkmm', '.....fkk'])}),
     'down-side': dict(
-        at=(-7, 12),
-        brow=['......gggggg.......', '....gghhhhhhg......', '...ghhhiiijihg.....', '..ghhiiiijjjihg....', '.gghiiiijjjjiihg...',
-              '.ghhiiiiijjjiihg...', '.ghhiiiiikijkihg...', 'gghhiikkkhjihkhgg..', 'gghkkkhhggjigkhhg..', 'gkkhhhggghiihgkgg..'],
-        eyes={'rest': ['gghhgkkkkghighkkg..', '.gfkkkttwkhikttwk..', '.fkttuuukghhkuukg..', '.ghkkkkkghhihkkgg..'],
-              'wide': ['gghkkkkkkghikkkkg..', '.gkttuuuukhikuuuk..', '.fktuwwuukhhkwwuk..', '.ghkkkkkkhhikkkkg..'],
-              'shut': ['gghhggghhghighhhg..', '.gghhhhhhkhikhhkg..', '.fkghhhhkghhhkkgg..', '.ghkkkkkghhihhggg..']},
-        cheek=['.gghhtfgghhjigtg...', '.gghhtghhhhjihtg...', '..ghhthhhhgiihtg...', '..gghhtfhhhgghtg...'],
-        mouth={SHUT: ['...fghhthhhgghg....', '...fgghuhhkkkhg....', '....fgghhkhhhkg....', '.....fgghhgghhg....', '......fgghhhhg.....',
-                      '.......ffgghg......', '.........fff.......'],
-               WAIL: ['...fghhthhkkkhg....', '...fgghuhkmmmkg....', '....fgghhkmmmkg....', '.....fgghkmmmkg....', '......fgghkmkg.....',
-                      '.......ffghkg......', '.........ffg.......']}),
+        at=(-5, 8),
+        brow=['....gggg.....', '..gghhhhhg...', '.ghhiiijihg..', '.ghiiikjjkhg.', 'gghkkhhjihkg.', 'gkkhhhhjihhg.', 'gghhhhgjighg.'],
+        eyes={'rest': ['gghkkkghigkkg', '.gkttwkhikttk', '.ggkkkghhgkkg'],
+              'wide': ['ggkkkkghikkkg', '.gktuukhiktuk', '.gkkwkkhhkwkg'],
+              'shut': ['ggghhhghighhg', '.gkhhhkhikhhk', '.ggkkkghhgkkg']},
+        cheek=['.gghtghhjigt.', '..ghthhhjiht.', '..gghthhgght.'],
+        mouth={SHUT: ['...ghhhkkhg..', '...fghkhhkg..', '....fghhhg...', '.....ffgg....'],
+               WAIL: ['...ghhkkkkg..', '...fghkmmkg..', '....fgkmmg...', '.....ffkk....']}),
     'side': dict(
-        at=(-1, 12),
-        brow=['....ggggg......', '...ghhhhhg.....', '..ghhiiijhg....', '..ghiiijjihg...', '.ghhiiijjjhg...', '.ghiiiiijjig...',
-              '.ghiiiiikkjg...', '.ghiiikkhhig...', '.ghikkhhgghg...', '.gkkhhgghhhg...'],
-        eyes={'rest': ['.ghhgkkkkhhhg..', '.ghkkttwkhhihg.', '.ghkttuukhgijhg', '.gghkkkkghhijhg'],
-              'wide': ['.ghhkkkkkhhhg..', '.ghkttuuukhihg.', '.ghktuwwukgijhg', '.gghkkkkkhhijhg'],
-              'shut': ['.ghhgghhghhhg..', '.gghhhhhkhhihg.', '.ghkghhkghgijhg', '.gghkkkkghhijhg']},
-        cheek=['..ghhtfghhgghg.', '..ghhtghhhggg..', '..gghthhhhhg...', '...ghhthhhkkg..'],
-        mouth={SHUT: ['...ghhthhkkhg..', '...gghuhkhhhg..', '....gghhhhhg...', '....fgghhhhhg..', '.....fgghhhg...', '......ffggg....'],
-               WAIL: ['...ghhthkmmkg..', '...gghuhkmmkg..', '....gghhkmkg...', '....fgghhkhhg..', '.....fgghhhg...', '......ffggg....']}),
+        at=(-1, 8),
+        brow=['...gggg....', '..ghhhhg...', '.ghiiijhg..', '.ghiiikkg..', '.ghikkhhg..', '.gkkhhhhg..', '.ghhhhghg..'],
+        eyes={'rest': ['.ghgkkkhhg.', '.ghkttwkihg', '.gghkkkgijg'],
+              'wide': ['.ghkkkkhhg.', '.ghktuukihg', '.gghkwkkijg'],
+              'shut': ['.gghhhhhhg.', '.ghkhhhkihg', '.gghkkkgijg']},
+        cheek=['..ghtghhgg.', '..ghthhhg..', '..gghthkkg.'],
+        mouth={SHUT: ['...gghkhhg.', '...fgghhg..', '....fgghhg.', '.....ffgg..'],
+               WAIL: ['...gghkmkg.', '...fghkmkg.', '....fgghhg.', '.....ffgg..']}),
 }
 # the hood round it: its outline; its strands of light; the thorns on its rim (x, z, their way, length, width, curl)
 RIM = [(0, 17, 90, 9, 6, 0), (6.4, 16.4, 66, 8, 5.6, -10), (-6.4, 16.4, 114, 8, 5.6, 10), (12.4, 12.6, 40, 7.6, 5.2, -10), (-12.4, 12.6, 140, 7.6, 5.2, 10)]
@@ -83,7 +78,7 @@ HOODS = {
 def head(cv, name, v, pose):
     """-> [the hood, the face], the face only where there is one to see."""
     x, u = v.at(*pose.head())
-    x, u = near(x), near(u)
+    x, u = near(x * K) / K, near(u * K) / K             # on whole pixels: her face is a drawing
     line, strands, rim = HOODS[name]
     move = {None: lambda a, b: (a + x, b + u)}
     hood = Part(cv, 'hood', edge='O')
@@ -98,7 +93,7 @@ def head(cv, name, v, pose):
     hood.tidy()
     if name not in FACES:
         return [hood]
-    u -= near(max(-2, min(4, .16 * (pose.nod - 7))))    # bowed, more of the hood shows over her face; thrown back, less
+    u -= near(max(-2, min(4, .16 * (pose.nod - 7))) * K) / K        # bowed, more of the hood shows over her face; thrown back, less
     d, face = FACES[name], Part(cv, 'face')
-    face.stamp(d['brow'] + d['eyes'][pose.eye] + d['cheek'] + d['mouth'][WAIL if pose.gape > .5 else SHUT], x + d['at'][0], u + d['at'][1])
+    face.stamp(d['brow'] + d['eyes'][pose.eye] + d['cheek'] + d['mouth'][WAIL if pose.gape > .5 else SHUT], x + d['at'][0] / K, u + d['at'][1] / K)
     return [hood, face]

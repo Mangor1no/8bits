@@ -1249,13 +1249,13 @@
   "name": "The Thornmother",
   "chapter": 2,
   "sheet": "enemies/thornmother.png",
-  "cell": 188,
+  "cell": 128,
   "anchor": [
-   94,
-   151
+   64,
+   103
   ],
-  "top": 28,
-  "shadowW": 40,
+  "top": 21,
+  "shadowW": 26,
   "dirs": [
    "east",
    "south-east",
@@ -1278,40 +1278,38 @@
     167
    ],
    "lash": [
-    0,
+    16,
     6,
-    83,
-    "enemies/thornmother-2.png"
+    83
    ],
    "slam_windup": [
-    8,
+    24,
     4,
-    167,
-    "enemies/thornmother-2.png"
+    167
    ],
    "slam": [
     0,
     6,
     83,
-    "enemies/thornmother-3.png"
+    "enemies/thornmother-2.png"
    ],
    "weep_windup": [
     8,
     4,
     167,
-    "enemies/thornmother-3.png"
+    "enemies/thornmother-2.png"
    ],
    "weep": [
-    0,
+    16,
     8,
     83,
-    "enemies/thornmother-4.png"
+    "enemies/thornmother-2.png"
    ],
    "death": [
-    8,
+    24,
     8,
     83,
-    "enemies/thornmother-4.png"
+    "enemies/thornmother-2.png"
    ],
    "dissolve": [
     0,

@@ -15,7 +15,7 @@ from PIL import Image, ImageChops, ImageFilter
 from lib.pen import Canvas, Part, both, compose, flat, grow, lick, minus, ribbon, shorter, taper
 
 WAS = {'gloomhound': 'Biscuit', 'thornmother': 'Old Mother Oak'}
-BIG = {'thornmother': 1.75}
+BIG = {'thornmother': 1.5}
 MS = 83
 BURNT = (0, .08, .24, .42)                              # how much of it is gone in each of the first drawings
 CLOSE, REVEAL, LAST = 4, 6, 8                           # the flames close over it; they part; only sparks are left

@@ -28,7 +28,7 @@ ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl'
          'weep_windup', 'weep', 'hurt', 'death']
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
 VIEWS = ['down', 'down-side', 'side', 'up-side', 'up']
-GROUND_ROW = {'thornmother': 155}                     # the row under the middle of one that stands on roots spread all round it
+GROUND_ROW = {'thornmother': 107}                     # the row under the middle of one that stands on roots spread all round it
 VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down': ('down', False),
            'down-left': ('down-side', True), 'left': ('side', True), 'up-left': ('up-side', True), 'up': ('up', False),
            'up-right': ('up-side', False)}
