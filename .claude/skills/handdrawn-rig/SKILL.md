@@ -441,7 +441,8 @@ Plates by `lib/plate.py`, his face by the pixel, crescents and cape by the pen, 
 
 ## Moves that only this one could have (the Mirror Knight's, 2026-12-23)
 His first moves were any swordsman's: two cuts, a blink, a dash, a guard. "He looks good, but his abilities are not. They are quite boring and does not
-make the 'Mirror' part pops." The new ones needed no new drawing of him, only glass (`glass.py`), two shaders and his own sheet seen from the other side.
+make the 'Mirror' part pops." The ones below: "Damn that's sick. Let's keep that quality of work." So plan a boss's moves this way from the start.
+They needed no new drawing of him, only glass (`glass.py`), two shaders and his own sheet seen from the other side.
 - **Ask of every move: could another boss do it?** Then it isn't his. Take the one thing he is (a mirror) and give each move another thing that it
   does: it doubles him, hides him, bends light, throws a blow back, turns Lio's own reflection against Lio.
 - **The theme stands in the arena before the first blow**: the pool runs out over the floor as the fight begins, and everybody is in it all the time.
@@ -588,4 +589,4 @@ make the 'Mirror' part pops." The new ones needed no new drawing of him, only gl
   blink 6, guard 6, reflect_windup 4, reflect 6, lunge_windup 4, lunge 6, death 8), in the game and on the page (cell 128, four pages), with his end in
   shards (9). "He looks good, but his abilities are not. They are quite boring and does not make the 'Mirror' part pops": his drawings stay, and the
   same day he got a fight made of mirrors (the mirror pool, Twin Slash, Wrong Reflection, Hall of Mirrors, Mirror Ray, Mirror Shield, Which One Is You?).
-  Waiting for the user's verdict on the moves.
+  "Damn that's sick. Let's keep that quality of work": approved, drawings and moves. This is the bar for every boss after him.
