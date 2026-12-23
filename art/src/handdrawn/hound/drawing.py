@@ -322,20 +322,23 @@ def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0, da=0.0,
         p.soft = ImageChops.lighter(p.soft, spot) if p.soft else spot
     coat = coat or p
     left = [sum(math.dist(*q) for q in zip(line[k:], line[k + 1:])) for k in range(n)]  # what a view sees of it from here on:
-    widths = [min(w, .3 + 1.1 * far) for w, far in zip(TAIL_WIDTH, left)]               # it tapers to one tip, even end-on
-    beat, spurs, reach = TAU * pose.flow, [], max(math.dist(line[0], q) for q in line)
-    for k, part, width, off, curl in ((6, .62, 7, 30, -28), (9, .7, 6, 30, -22)):       # two licks stand off its top side, but
-        way = bearing(line[k - 1], line[k + 1])                                         # none reaches out past the tip
-        up = 1 if math.cos(math.radians(way)) <= 0.2 else -1
-        bend = (bearing(line[k], line[min(k + 4, n - 1)]) - bearing(line[k - 4], line[k]) + 180) % 360 - 180
-        if pose.felled and bend * up > WHIP:                                            # off the outside of a whip it would
-            continue                                                                    # be a fluke
-        way += 9 * math.sin(beat - k * .6) - (off + 24 * away) * up
-        long = max(part * left[k], 10 * away) * (1 + .12 * math.sin(beat - k))
-        while long > 2 and math.dist(line[0], (line[k][0] + long * math.cos(math.radians(way)),
-                                               line[k][1] + long * math.sin(math.radians(way)))) > .88 * reach:
-            long -= 1
-        spurs.append((*line[k], way, long, width, curl * up))
+    widths = [min(w, .3 + .8 * far) for w, far in zip(TAIL_WIDTH, left)]               # it tapers to one tip, even end-on
+    # one bold lick stands off its top side, and is placed by its tip, so high over the tail's edge: set off at an angle, it sank
+    # into a tail that curls up, and left a crumb. It leans along the tail, its tip well short of the tail's own, or it is a fin.
+    # There is no room for it where the tail curls round, or is up beside a mane that stands on end; off the outside of a whip
+    # it would be a fluke
+    up = 1 if math.cos(math.radians(bearing(line[5], line[7]))) <= 0.2 else -1
+    bend = (bearing(line[6], line[10]) - bearing(line[2], line[6]) + 180) % 360 - 180
+    spur, reach = None, max(math.dist(line[0], q) for q in line)
+    for e in () if pose.bristle * pose.tail[0] > 30 or pose.felled and bend * up > WHIP else (10, 9, 8, 7):
+        out = math.radians(bearing(line[e - 1], line[e + 1]) - 90 * up)
+        high = widths[e] / 2 + (.23 - .07 * pose.wind) * reach * (1 + .2 * math.sin(TAU * pose.flow - 5))
+        tip = line[e][0] + high * math.cos(out), line[e][1] + high * math.sin(out)
+        if math.dist(tip, line[-1]) > 10:
+            root_at = line[e - 4]
+            spur = *root_at, bearing(root_at, tip) + 16 * up, math.dist(root_at, tip), 9, -38 * up
+            if math.dist(line[0], tip) < .66 * reach:
+                break
 
     def flame(first):
         for put, ch, k, kw, kl, start in ((p.fill, 'v', 1, 1, 1, 0), (p.tone, 'w', .62, .55, .72, 3), (p.tone, 'y', .32, .26, .5, 5)):
@@ -345,7 +348,8 @@ def tail_part(cv, view, pose, sweep=1.0, hang=0.0, away=False, soft=0.0, da=0.0,
             if first:
                 wide = [w * m for w, m in zip(wide, (.55, .85) + (1,) * n)]
             put(ribbon(line[a:z], wide), ch)
-            for x, y, way, long, width, curl in spurs:
+            if spur:
+                x, y, way, long, width, curl = spur
                 put(lick(x, y, way, long * kl, width * kw, curl), ch)
 
     def root():
@@ -488,13 +492,14 @@ def strap_part(cv, view, pose, at, way, long=8.0):
         x, z = line[-1]
         line.append((x + long / 4 * math.cos(math.radians(a)), z + long / 4 * math.sin(math.radians(a))))
     p = Part(cv, 'strap')
-    for off, far in ((-1.5, 3.4), (1.5, 2.4)):                          # it is torn in two, its threads pale
-        x, z = line[-1]
-        x, z = x - off * math.sin(math.radians(a)), z + off * math.cos(math.radians(a))
-        p.fill(ribbon([(x, z), (x + far * math.cos(math.radians(a + off * 9)), z + far * math.sin(math.radians(a + off * 9)))], [1.4, 1.1]), 'q')
     p.fill(ribbon(line, [3.2] * 5), 'R')
     low = 1 if math.cos(math.radians(way)) > 0 else -1
     p.tone(ribbon(line, [1.3] * 5, 1, -low * 1.1), 'r')
+    for off, far in ((-1.5, 3.4), (1.5, 2.4)):                          # it is torn in two, its threads pale. They set out from
+        x, z = line[-1]                                                 # inside it: by a shaded pixel alone, one hung loose
+        x, z = x - off * math.sin(math.radians(a)), z + off * math.cos(math.radians(a))
+        dx, dz = math.cos(math.radians(a + off * 9)), math.sin(math.radians(a + off * 9))
+        p.fill(ribbon([(x - 1.2 * dx, z - 1.2 * dz), (x + far * dx, z + far * dz)], [1.4, 1.1]), 'q')
     return p
 
 

@@ -1,10 +1,10 @@
 """The Gloomhound from the side, facing right. Drawn in the rest pose, in x forward and z up."""
 from lib.pen import Part
 
-from .drawing import (BELL, FAR, Limb, bell_part, burning, canvas, clear_of, curve, docked, fang, glow, limb, mane_part,
+from .drawing import (BELL, FAR, HOWLS, Limb, bell_part, burning, canvas, clear_of, curve, docked, fang, glow, limb, mane_part,
                       seat, shape, strap_part, streak_part, tail_part)
-from .fire import HOT, licks, swept
-from .skeleton import DEPTH, WIDE, Bones, View, leg_rest, steady
+from .fire import HOT, licks, rears, swept
+from .skeleton import DEPTH, WIDE, Bones, View, clamp, leg_rest, steady
 
 VIEW = View(0)
 
@@ -59,13 +59,13 @@ def body(cv, b, pose):
     return p.tidy()
 
 
-def ruff(cv, b):
-    """The pale smoke on its throat and chest."""
+def ruff(cv, b, pose):
+    """The pale smoke on its throat and chest: ruffled as it howls, else one bold tuft (three were a comb under the bell)."""
     def s(t):
         return shape(t, b, 'chest')
     p = Part(cv, 'ruff', soft=cv.mask(s('neck: 10,46! 34,46! 30,30 chest: 24,27 16,27 12,30')))
-    p.fill(s('''neck: 18,36 27,34 28,30 chest: 27.4,26 tufts: 28,21! 25.6,21.6 25.4,16.4! 22.6,17.6 21,12.6! 18.6,16 15.4,14!
-      chest: 14,20 14.4,28'''), 'b')
+    tufts = '28,21! 25.6,21.6 25.4,16.4! 22.6,17.6 21,12.6! 18.6,16 15.4,14!' if pose.head > HOWLS else '27.6,20.4! 24.6,20 21.6,12! 18,16'
+    p.fill(s(f'neck: 18,36 27,34 28,30 chest: 27.4,26 tufts: {tufts} chest: 14,20 14.4,28'), 'b')
     p.tone(s('neck: 22,34 27,33 28,30 chest: 27.4,26 tufts: 27.8,21.6! 25,23 24.6,18! 22,21 chest: 20,27'), 'c')
     p.tone(s('chest: 12,28 18,25 19,20! 17,20.6 16.6,15! 12,16'), 'a')
     return p.tidy()
@@ -147,13 +147,17 @@ def draw(pose):
         on = {part: lambda x, z: (f[part](x, z)[0], f[part](x, z)[1] + dz)}
         return limb(cv, name, d, leg_rest(kind), v.leg(pose, key, r), on,
                     shade=FAR if far else None, soft=None if far else soft, floor=v.at(0, 0, r)[1])
-    mane = sorted(swept(licks(pose), pose, x=-.3, low=.2), key=lambda l: l[0][0][2])        # the far side first
+    calm = 0 if pose.sits else (1 - pose.wind) * clamp(1 - 4 * abs(pose.bristle), 0, 1) * (1 - rears(pose))
+
+    def trim(_, a):                                                     # calm, the lowest licks hang a little and come away along
+        return (1 - .1 * calm, 1, -.18 * calm) if a > 80 else (1, 1, 0)         # the haunch, or the mane has the hem of a cape
+    mane = sorted(swept(licks(pose, trim), pose, x=-.3, low=.2), key=lambda l: l[0][0][2])        # the far side first
     x, z = f['bell'](20.6, 24.4)
     tucked = pose.head < -30                                            # the bowed head hides the collar's lower end
     tail, trunk = tail_part(cv, v, pose), body(cv, b, pose)
     mane = clear_of(docked(tail_part(cv, v, pose), trunk), v, mane)     # (docked only to measure: this tail's root is behind its haunch)
     parts = [leg('hind', 'lh', True), leg('fore', 'lf', True), tail, trunk,
-             leg('hind', 'rh', False), ruff(cv, b), leg('fore', 'rf', False),
+             leg('hind', 'rh', False), ruff(cv, b, pose), leg('fore', 'rf', False),
              mane_part(cv, 'mane', v, mane, glow(pose, v, -6, 16, 116), HOT), None if tucked else strap_part(cv, v, pose, f['neck'](15.4, 28), 232),
              collar(cv, b, tucked, pose.fold > 50 and not tucked)]
     bell, face = bell_part(cv, x, z + 1, BELL), [head(cv, skull, pose), streak_part(cv, v, pose)]

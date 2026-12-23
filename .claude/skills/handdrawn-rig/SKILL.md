@@ -236,6 +236,8 @@ What the views taught:
   the glow in before the tongues, or it buries them; a seam or a dark edge across the mane makes two pieces of it (a bow and
   a skirt). Unless all its tongues hang, leave the fall out, and give the standing crown a ragged root (`hem`), or its lower
   edge is a square bite. The coat at the tail's root goes under the mane, only its flame over it. Speed lays the crown flat.
+- **From the side the mane's lower edge must burn too**, or it is the hem of a cape: calm, the lowest licks hang a little and come away
+  along the haunch (`trim` in `side.py`). By 0.18; at 0.3 it is an arm, and so it is at any size as he sits or rears.
 - **Ears stand as high over the skull in every view**, and a forward flick must not lengthen them from behind: that is a hare.
   A view that bows the head less than planned (`staged(bow=...)`) must lay the ears back that much less too: in the breath before
   the howl they stuck out sideways from the front and stood upright in the other four. From behind, the far ear of a bowed head
@@ -249,6 +251,9 @@ What the views taught:
 - **A foreshortened tail** needs shorter side licks and a thinner end, none past its tip, or it is a hand or a claw. From the
   front the body hides it: draw it past the flank (`tail_aside`), never up through the mane (a cowlick) or off the neck (a wing).
   From behind it is nearest to us: it still needs its licks and its dark coat running into the fire, or it is a violet banana.
+- **The tail's flame has one bold lick, placed by its tip**: so high over the tail, within two thirds of its reach. Set off at an angle
+  from the line it sank into a curling tail and left a crumb of one pixel. Two small ones are a saw, one near the end is a fish's fin.
+  None where the tail curls round or stands beside a bristling mane. The end itself thins to a point.
 - **A motion planned in the poses can die in a view.** The walk's tail swung 34 degrees each way, but the front view's least angle ran
   into a limit, and seen from the front and from behind its tip moved 5 or 6 px. Measure how far each part travels, in every view.
   Now `swing` says where the tail is in its arc, and each view gives the arc it shows (`arcs`). The pack's fox showed the rest: it holds
@@ -263,7 +268,8 @@ What the views taught:
   Plan where the tip goes, then find the turns that take it there: now it lies on the ground as the head flies up and whips up with
   the burst (`tail`, and how high each view lets it: `staged(..., tail=)`). Sitting, 28 degrees of lift only level it.
 - **What hangs below the collar is measured from the collar** (`under_collar`), not from the chest: the head comes down over
-  the chest, and only crumbs of white fur are left round the bell. Short broad points; long thin ones are icicles.
+  the chest, and only crumbs of white fur are left round the bell. Short broad points; long thin ones are icicles. From the side one
+  tuft is enough (three were a comb, and each step showed other teeth of it); thrown out in the howl, the chest is ruffled.
 - **Fill in what a moving head uncovers**: the neck inside its collar and the skull behind a half-raised muzzle, or the mane
   shows through.
 - **A pose that a view's drawing can't carry gets a drawing of its own**: a head bowed to the paws seen from a diagonal, a foreleg
@@ -317,7 +323,8 @@ What the views taught:
   frayed collar and bell were on the hound alone, so nothing said that the dog in the ashes was the wolf. Biscuit wears them now,
   in the same colours. Before a creature is called finished, read all that the docs say of it, its end included.
 - **Red under a mouth is blood** (never gore): the collar's torn end, drawn thin and hanging, was a drip. It is a strap because it
-  is as wide and as shaded as the collar and sticks out sideways, over the shoulder (`strap_part`).
+  is as wide and as shaded as the collar and sticks out sideways, over the shoulder (`strap_part`). Its two pale ends are painted
+  last and begin inside it: begun at its edge, one of them hung loose in four drawings of five.
 - `bosses.json` then says who it `was` (a name in `npc/cast.json`; it needs a `shake` animation, and a `wag` or its idle follows)
   and in which drawing to `reveal` it.
   The game plays this in `Boss._end` and `Boss.Freed`, the page in `cbDrawFall`. Keep their times alike.
@@ -414,4 +421,5 @@ What the views taught:
   far legs' own shading. Then the joins between his actions, and the room that keeps all of him on the temple's floor. Then every
   drawing at 5x, every head at 7x and every pose in a row of five: the howl's ears, the bowed head from the back diagonal, the snout, the
   bite and the bell from the front, the ruff in the wind. Then his coat, which swam as he breathed and walked, and with it the fangs,
-  the nose, the lip and the mane's light. Waiting for the user's verdict.
+  the nose, the lip and the mane's light. Then the tail's flame and the strap's torn ends, and from the side the mane's lower edge and
+  the chest. Waiting for the user's verdict.
