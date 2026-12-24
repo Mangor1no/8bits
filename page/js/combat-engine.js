@@ -576,7 +576,7 @@ function cbPerfect(e, s) {
   if (st === 'knight') e.stunUntil = cb.g + S.stagger_ms;
   if (st === 'heavy') { cb.counter = false; cbAt(cb.g + 90, () => { cbPlay('cast', 4, 7, 60); cbDo(M.charge.half, { crit: true }); }); }
   if (st === 'daggers') cbAt(cb.g + 80, () => {     // Ghost: he is behind the attacker
-    const [fx, fy] = e.face; const x = e.x - fx * 16, y = e.y - fy * 16;
+    const [fx, fy] = Array.isArray(e.face) ? e.face : uv(angTo(e, h)), x = e.x - fx * 16, y = e.y - fy * 16;      // (one of the Mirror Knight's mirrors has no face)
     if (!blocked(x, y, 4)) { cbImpact('shadow-step', h.x, h.y - 14); h.slide = null; h.x = x; h.y = y; h.aim = angTo(h, e); h.face = dirOf8(h.aim); cbImpact('shadow-step', x, y - 14); }
   });
   if (st === 'crossbow' && cb.lastMine && !cb.lastMine.done) cb.lastMine.blow();

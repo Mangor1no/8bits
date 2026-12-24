@@ -69,6 +69,6 @@ function foeShowFrame(dt) {
     cbFrame(dt);
     cbDraw();
     const foes = cb.enemies.filter(e => !e.dead);
-    $('foeInfo').textContent = `Now: ${foes.map(e => e.act ? (e.act.A && e.act.A.name) || e.act.kind : e.moving ? 'moving' : 'waiting').join(', ')}`;
+    $('foeInfo').textContent = !dt ? 'Loading the pictures...' : `Now: ${foes.map(e => e.act ? (e.act.A && e.act.A.name) || e.act.kind : e.moving ? 'moving' : 'waiting').join(', ')}`;
   } finally { [cb, cbCtx, cbEnv] = outer; }
 }

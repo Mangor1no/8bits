@@ -687,8 +687,12 @@ the marsh and all that mud does, `freed.py` the Marshmother.
   for 33 to 50 ms. So does a shader's first use (`combat-hit-feel`).
 - **On the page every picture has to be there before he needs it.** Who hides at the start (the Troll under his heap, the Siren, the Bog Wyrm) had
   his first sheet asked for only as he came out, and was gone for half a second (`cbBoss` asks for all of them now). A picture that failed once was
-  never asked for again, so on one visit the Troll rolled through the whole fight as a shadow without a ball (`img` tries four more times). From the disk
-  neither can be seen: open the live page once in a fresh browser, with the game loading beside it, and look at each move.
+  never asked for again, so on one visit the Troll rolled through the whole fight as a shadow without a ball (`img` tries four more times). And over a
+  slow line his whole entrance went by unseen, since each release loads every picture anew: a boss begins once his pictures are here (`cbWaits`). From
+  the disk none of it can be seen: open the live page once in a fresh browser, with the game loading beside it, and look at each move.
+- **All of the page's scripts share one scope and one kind of object**, so a name that a new boss gives a meaning (`aims`, `r`, `struck`) can already have
+  another in an older fight. After the Siren every strike near an arm of the Caravan stopped the page, and nobody ran his fight again. After a new boss, run
+  every boss with every class once (27 x 6 fights take two or three minutes when only each eighth frame is drawn).
 
 ## Pipeline per creature
 1. Draw one standing pose in all five views, beside the hero and a CraftPix animal, until it is one animal.

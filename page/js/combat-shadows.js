@@ -417,7 +417,7 @@ function cbDrawShadow(ctx, e) {
   else ctx.drawImage(cbShadowOff, x, y);
   ctx.globalAlpha = 1;
   if (a && a.kind === 'spit' && t < a.hit) {         // the bolt glows in its mouth
-    const k = (t - a.g0) / (a.hit - a.g0), [ux, uy] = uv(a.ang), mx = Math.round(px0 + ux * 5), my = Math.round(py0 - 9 + uy * 3), r = 1 + k * 3;
+    const k = Math.max(0, (t - a.g0) / (a.hit - a.g0)), [ux, uy] = uv(a.ang), mx = Math.round(px0 + ux * 5), my = Math.round(py0 - 9 + uy * 3), r = 1 + k * 3;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = `rgba(154,106,224,${(0.3 + 0.4 * k).toFixed(2)})`; ctx.beginPath(); ctx.arc(mx, my, r + 2, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = `rgba(236,200,255,${(0.5 + 0.5 * k).toFixed(2)})`; ctx.beginPath(); ctx.arc(mx, my, r * 0.6, 0, Math.PI * 2); ctx.fill();

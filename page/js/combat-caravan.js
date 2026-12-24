@@ -91,7 +91,7 @@ function lcStep(e, step) {                             // one step of a move; at
       if (over && !K.arms.length && K.wheel && !a.mends) { a.mends = true; lcMends(e, a); }
       else if (over && lcAllHome()) { if (K.wheel) { K.wheel.until = cb.g; K.wheel = null; } cb.shake = { from: cb.real, ms: 100, amp: 1 }; lcRests(e, a, 200); } break;
     case 'bulges':
-      if (ms < all * 0.42) { looks(); for (const o of K.arms) o.aims(lcRoute(e, h.x, h.y, o.bend)); }                        // its lanes follow him, and then they stay
+      if (ms < all * 0.42) { looks(); for (const o of K.arms) o.lays(lcRoute(e, h.x, h.y, o.bend)); }                        // its lanes follow him, and then they stay
       if (over) next('grabs'); break;
     case 'grabs': if (lcAllHome()) next('folds'); break;
     case 'rummages': looks(); if (over) next('throws'); break;
@@ -161,7 +161,7 @@ function lcArm(e, way, o) {                            // out (0.52 px each ms),
     const L = o.lane, v = bdHeld(s / Math.max(1, L.total) / 0.75, 0, 1), up = o.high + (o.down - o.high) * v * v * (3 - 2 * v), sway = Math.sin(s / 15 - cb.g / (o.hurt !== null ? 45 : 110)) * (o.hurt !== null ? 3.4 : 1.8) * Math.sin(Math.PI * bdHeld(s / Math.max(1, o.far), 0, 1));
     const [x, y] = lcAt(L, s), [ux, uy] = lcAlong(L, s); return [x + uy * sway, y - ux * sway - up];
   };
-  o.aims = pts => { const f = o.lane.fill; Object.assign(o.lane, lcLane(pts, LC_ARM), { fill: f }); };
+  o.lays = pts => { const f = o.lane.fill; Object.assign(o.lane, lcLane(pts, LC_ARM), { fill: f }); };
   o.near = (x, y) => { let best = lcAt(o.lane, o.far), d = 1e9; if (o.does !== 'reaches' && o.does !== 'holds') return { x: -999, y: -999 }; for (let s = 0; s <= o.far; s += 6) { const q = lcAt(o.lane, s), r = Math.hypot(q[0] - x, q[1] - y); if (r < d) { d = r; best = q; } } return { x: best[0], y: best[1] }; };
   o.struck = () => {
     if (o.hurt !== null || o.does !== 'reaches' && o.does !== 'holds') return; const h = cb.hero, q = o.near(h.x, h.y); o.hurt = cb.g; o.does = 'home';

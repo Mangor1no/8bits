@@ -6,20 +6,26 @@ let BOSSES = {};                                     // bosses.json and BOSS_FIG
 const DIR_DEG = { east: 0, 'south-east': 45, south: 90, 'south-west': 135, west: 180, 'north-west': 225, north: 270, 'north-east': 315 };
 const cbBossDeg = (B, deg) => B.dirs.length === 1 ? B.dirs[0]          // the sheet's direction nearest the angle (1, 4 or 8 of them)
   : B.dirs.reduce((best, d) => Math.abs(angDiff(deg, DIR_DEG[d])) < Math.abs(angDiff(deg, DIR_DEG[best])) ? d : best, B.dirs[0]);
+// a boss begins once his pictures are here: a release loads them all anew, and over a slow line his whole entrance went by unseen. When none has come for 8 s, he begins without
+const cbWaits = fight => !!fight && fight.enemies.some(e => {
+  const now = performance.now(), missing = e.needs ? e.needs.filter(im => !ready(im)).length : 0;
+  if (missing !== e.missing) Object.assign(e, { missing, since: now });
+  return missing > 0 && now - e.since < 8000;
+});
 function cbBoss(kind) {
-  const B = BOSSES[kind], e = cbEnemy(0);
-  for (const sheet of [B.sheet, ...Object.values(B.anims).map(a => a[3])]) if (sheet) img(sheet);   // now, or it vanishes at its first strike while they load; the first one, too: who hides at the start needs it only as he comes out
-  if (B.was) img(B.cleansed.sheet);
-  if (B.shadowL) img(FX(PROJ.impacts['step-dust'].sheet));      // (gbDust)
-  if (B.briar) Object.values(BRIAR).forEach(img);
-  if (B.pool) Object.values(GL_PIC).forEach(img);
-  if (B.night) Object.values(BD_PIC).forEach(img);
-  if (B.fog) Object.values(LC_PIC).forEach(img);
-  if (B.sea) Object.values(SG_PIC).forEach(img);
-  if (B.mire) Object.values(BW_PIC).forEach(img);
-  if (B.winter) Object.values(AV_PIC).forEach(img);
-  for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) img(s);      // what it summons
-  return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
+  const B = BOSSES[kind], e = cbEnemy(0), needs = [], load = path => needs.push(img(path));
+  for (const sheet of [B.sheet, ...Object.values(B.anims).map(a => a[3])]) if (sheet) load(sheet);   // now, or it vanishes at its first strike while they load; the first one, too: who hides at the start needs it only as he comes out
+  if (B.was) load(B.cleansed.sheet);
+  if (B.shadowL) load(FX(PROJ.impacts['step-dust'].sheet));      // (gbDust)
+  if (B.briar) Object.values(BRIAR).forEach(load);
+  if (B.pool) Object.values(GL_PIC).forEach(load);
+  if (B.night) Object.values(BD_PIC).forEach(load);
+  if (B.fog) Object.values(LC_PIC).forEach(load);
+  if (B.sea) Object.values(SG_PIC).forEach(load);
+  if (B.mire) Object.values(BW_PIC).forEach(load);
+  if (B.winter) Object.values(AV_PIC).forEach(load);
+  for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) load(s);     // what it summons
+  return Object.assign(e, { boss: kind, needs, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
     act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire || B.winter) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
