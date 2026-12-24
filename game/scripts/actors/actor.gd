@@ -29,6 +29,7 @@ var dir := 0
 var box := Vector2.ZERO                                # the ground it stands on
 var high := 12.0                                       # px over it: where a blow meets its body
 var thing := false                                     # it can be struck, but nobody aims at it with a foe in reach
+var first := false                                     # he aims at it before all others in reach
 
 
 func add_box(size: Vector2, layer: int) -> void:
@@ -105,6 +106,11 @@ func nearest(_from: Vector2) -> Vector2:
 	return global_position
 
 
+func told_at() -> Vector2:
+	## Over this place one reads what a blow has done to it.
+	return global_position
+
+
 func frozen() -> bool:
 	return Game.now() < stop_until
 
@@ -135,7 +141,7 @@ func take_hit(damage: int, from: Vector2, tier: Dictionary, stun_ms := 0) -> voi
 	kb_done = 0.0
 	stun_until = maxi(stun_until, t + stop + stun_ms)
 	Game.shake(tier.get("shake_px", 0) if hp > 0 else 3.0, tier.get("shake_ms", 0) if hp > 0 else 170)
-	FX.number(get_parent(), global_position + Vector2(0, -30), damage, hp == 0)
+	FX.number(get_parent(), told_at() + Vector2(0, -30), damage, hp == 0)
 	on_hit()
 	if hp == 0:
 		fall()

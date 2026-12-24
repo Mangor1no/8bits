@@ -65,6 +65,8 @@ func _ready() -> void:
 				boss = CinderGolem.new()
 			"magma-drake":
 				boss = MagmaDrake.new()
+			"echo":
+				boss = LastNight.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

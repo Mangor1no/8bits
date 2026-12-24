@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "look"]
 
 var fails := 0
 var l: Node
@@ -78,7 +78,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 51, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 52, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -3178,6 +3178,308 @@ func drake() -> void:
 	check(it.freed != null and it.freed.entry["name"] == "Ember", "a small red lizard was in it: Ember")
 	await until(func(): return not it.is_physics_processing(), 200)
 	check(not it.sprite.visible and it.stove.visible, "and the Beacon is free")
+
+
+func echo() -> void:
+	# its own fight: an oval hall, where all that is said comes together at one place; and there Lio answers
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "echo")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var it: LastNight = get_tree().get_first_node_in_group("boss")
+	check(it != null and it.title == "Echo of the Last Night" and it.max_hp == LastNight.HP, "the Echo of the Last Night has a fight of its own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var things := func(what: Variant) -> Array: return it.get_parent().get_children().filter(func(n): return is_instance_of(n, what) and not n.is_queued_for_deletion())
+	var said := func(what: String) -> bool: return things.call(Dunes.Words).any(func(w): return w.text == what)
+	var harm := func(move: String) -> int: return roundi(it.damage * float(LastNight.HARM[move]))
+	var weight := func(how: String, more := 0.0) -> int: return roundi(it.max_hp * (float(LastNight.HURT[how]) + more))
+	var stone := LastNight.STONE + Vector2(0, 10)
+	await until(func(): return it.state_at >= 0, 300)
+	check(it.state == "waits" and it.position == LastNight.TABLE and it.anim == "rise" and it.sprite.frame % it.sprite.hframes == 0, "a table in an empty hall")
+	full = it.hp
+	it.take_hit(50, it.position, blow)
+	check(it.hp == full and not it.is_in_group("foe"), "(there is nobody)")
+	await until(func(): return it.state == "rises", 100)
+	await until(func(): return it.state == "rest", 100)
+	await frames(2)
+	check(it.is_in_group("foe") and it.sprite.frame >= 0, "and out of it something gets up")
+	check(it.seats.size() == 6 and it.seats.all(func(s): return s.flame == Whispers.Seat.COLD and s.part == ""), "six cold lamps stand round it")
+
+	var stands := func(at: Vector2, half := 0) -> void:                       # as at the beginning of a move
+		for n in get_tree().get_nodes_in_group("whisper") + get_tree().get_nodes_in_group("balloon") + get_tree().get_nodes_in_group("fist"):
+			n.queue_free()
+		it._hush()
+		it.gloom.ends()
+		it.ways.progress = -1.0
+		it.late = half == 1
+		it.spoke = true
+		it.last_words = 0
+		it.quicker = 1.0
+		it.hp = it.max_hp / (1 + half)
+		it._rest(1000000)
+		hero.set_physics_process(true)
+		hero.position = at
+		hero.touch_move = Vector2.ZERO
+		hero.safe_until = 0
+		hero.toss_from = -10000
+		hero.sprite.position.y = 0.0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var does := func(move: String, at: Vector2, half := 0) -> void:
+		stands.call(at, half)
+		it.turn_i = LastNight.TURNS[half].find(move)
+		it.swept_at = -100000 if move == "sweep" else Game.now()
+		it._next(hero)
+		check(it.attack == move, "(%s)" % move)
+	var knot := func() -> bool: return not things.call(Whispers.Knot).is_empty()
+
+	# the hall
+	stands.call(stone)
+	var s := Whispers.Sound.goes(it, LastNight.TABLE, Whispers.Sound.SHOUT, 165.0)
+	var off := 0.0
+	var out := 0.0
+	for i in Whispers.Sound.RAYS:
+		off = maxf(off, absf(s.walls[i] + s.turns[i].distance_to(s.goal) - Whispers.WHOLE))
+		out = maxf(out, absf(Whispers.rim(Whispers.seen(s.turns[i])) - 1.0))
+	check(off < 0.02 and out < 0.001, "from the table to the Stone it is equally far by any bit of the wall (%.4f px off, %.5f)" % [off, out])
+	var lee := Vector2(200, 206)
+	var open := Vector2(130, 204)
+	var near := [INF, INF]
+	s.set_physics_process(false)
+	for i in 370:
+		s.gone = float(i)
+		near = [minf(near[0], s.near(lee)), minf(near[1], s.near(open))] if i < 240 else near
+	check(near[0] > Whispers.Sound.WIDE and near[1] < 1.0, "behind a column it is quiet (%.1f px off; beside it %.1f)" % near)
+	s.queue_free()
+	var walked := true
+	for i in 12:                                       # and nobody walks through its wall
+		stands.call(Vector2(120, 171))
+		hero.touch_move = Vector2.from_angle(i * TAU / 12.0)
+		await frames(130)
+		walked = walked and Whispers.rim(hero.position) < 1.01
+	check(walked, "the wall holds him, all round")
+
+	# Fist on the Table
+	does.call("shout", stone)
+	it.spoke = false
+	await until(func(): return it.state == "shouts", 60)
+	await until(func(): return not things.call(Whispers.Sound).is_empty(), 30)
+	check(said.call("BOOM!") and it.gloom.comes == 0.0, "Fist on the Table: BOOM!")
+	await until(func(): return it.state == "leans", 60)
+	check(it.stone.hums, "it leans there and listens; the Stone hums")
+	await until(knot, 200)
+	check(knot.call() and hero.hp == 1000, "all of it comes together on the Stone, and he who stands there is safe")
+	var k: Whispers.Knot = things.call(Whispers.Knot)[0]
+	full = it.hp
+	k.take_hit(10, hero.position, blow)
+	await frames(1)
+	check(said.call("HEY!") and not knot.call() and it.stone.gold_until > Game.now(), "Lio answers: HEY!")
+	await until(func(): return it.state == "hears", 160)
+	check(it.state == "hears" and full - it.hp == weight.call("heard"), "that goes home golden, and it has never heard such a thing (%d)" % (full - it.hp))
+	await until(func(): return it.state == "deaf", 60)
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 60, "it holds its ears shut, and nothing else (%d)" % (full - it.hp))
+	await until(func(): return it.state == "rest", 400)
+	check(it.state == "rest", "for a while")
+
+	does.call("shout", Vector2(150, 160))
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("shout"), "it goes through whoever stands in its way (%d)" % (1000 - hero.hp))
+	it._rest(1000000)
+	hero.position = stone
+	hero.kb_px = 0
+	hero.hp = 1000
+	await until(knot, 200)
+	hero.safe_until = 0
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("burst") and not knot.call(), "unanswered it bursts (%d)" % (1000 - hero.hp))
+	hero.safe_until = 0
+	hero.toss_from = -10000
+	hero.sprite.position.y = 0.0
+	hero.kb_px = 0
+	hero.position = Vector2(150, 150)
+	hero.hp = 1000
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("weak"), "and goes home the way it came, weaker (%d)" % (1000 - hero.hp))
+	full = it.hp
+	await until(func(): return things.call(Whispers.Sound).is_empty(), 200)
+	check(it.hp == full and it.state == "rest", "that it knows")
+	does.call("shout", Vector2(146, 246))
+	hero.safe_until = Game.now() + 100000
+	await until(knot, 400)
+	hero.position = Vector2(146, 246)
+	hero.kb_px = 0
+	it.hand = Whispers.Fist.falls(it, 2, Vector2(170, 240), 1, 0)
+	await until(func(): return it.hand.lies(), 60)
+	it._enter("lies")
+	hero._start_swing(Vector2.ZERO)
+	var beside := it.nearest(hero.position).distance_to(hero.position)
+	check(knot.call() and beside > 6.0 and beside < 20.0 and hero.dir == Actor.dir8(LastNight.STONE - hero.position),
+		"with its fist beside him he still turns to what hangs over the Stone")
+
+	# Off the Table
+	does.call("sweep", Vector2(120, 122))
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("sweep") and it.state == "sweeps", "Off the Table (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "echoes", 60)
+	hero.position = Vector2(120, 122)
+	hero.toss_from = -10000
+	hero.sprite.position.y = 0.0
+	hero.kb_px = 0
+	hero.safe_until = 0
+	hero.hp = 1000
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("swept") and it.state == "rest", "and its echo, from the other side (%d)" % (1000 - hero.hp))
+	it.swept_at = Game.now()
+	it.turn_i = 1
+	it._next(hero)
+	check(it.attack == "reach", "(not over and over)")
+
+	# Boom, Boom, Boom
+	does.call("reach", Vector2(120, 200))
+	var fell := []
+	for i in 260:
+		await get_tree().physics_frame
+		for f: Whispers.Fist in things.call(Whispers.Fist):
+			if f.down and not f in fell:
+				fell.append(f)
+		if hero.hp < 1000:
+			hero.hp = 1000
+		if fell.size() == 3:
+			break
+	check(fell.map(func(f): return f.size) == [0, 1, 2] and fell[0].ring.radius > fell[1].ring.radius and fell[1].ring.radius > fell[2].ring.radius, "Boom, Boom, Boom: one fist after another, each smaller")
+	full = it.hp
+	hero.position = fell[0].position + Vector2(18, 4)
+	check(it.nearest(hero.position).distance_to(hero.position) < 12.0, "the first is its own, and lies there")
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 50 and it.told_at() == fell[0].position, "(it feels that: %d)" % (full - it.hp))
+	await until(func(): return it.state == "rest", 200)
+	await frames(30)
+	check(things.call(Whispers.Fist).is_empty(), "then they are smoke again")
+	does.call("reach", Vector2(120, 200))
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("fist0"), "(%d)" % (1000 - hero.hp))
+
+	# Everybody Shouting
+	does.call("call", Vector2(200, 200))
+	await until(func(): return it.state == "calls", 60)
+	await frames(30)
+	check(it.seats.all(func(x): return x.part in ["shouts", "quiet"]) and it.quiet == it.seats[0], "Everybody Shouting: all six stand there, and the one furthest off is quiet")
+	hero.position = Vector2(110, 210)
+	hero.safe_until = Game.now() + 100000
+	await until(func(): return get_tree().get_nodes_in_group("balloon").size() > 1, 100)
+	var b: Whispers.Balloon = get_tree().get_nodes_in_group("balloon")[0]
+	await until(func(): return not is_instance_valid(b) or b.size == 1, 200)
+	check(is_instance_valid(b) and b.size == 1, "what they shout comes back from the wall, smaller")
+	hero.position = it.quiet.inside()
+	await frames(20)
+	check(it.quiet.listened > 200.0 and it.state == "calls", "he goes over, and listens")
+	full = it.hp
+	await until(func(): return it.state == "struck", 60)
+	check(it.seats[0].heard and it.seats[0].flame == Whispers.Seat.LIT and full - it.hp == weight.call("seat"), "somebody has heard them: their lamp burns (%d)" % (full - it.hp))
+	await frames(2)
+	check(get_tree().get_nodes_in_group("balloon").is_empty() and it.seats[1].part == "goes", "and the shouting is over")
+	await until(func(): return it.state == "dizzy", 60)
+	check(it.stars[0].visible, "it doesn't know where it is")
+	does.call("call", Vector2(200, 200))
+	await until(func(): return it.state == "calls", 60)
+	await frames(30)
+	check(it.seats[0].part == "looks" and it.quiet == it.seats[1], "the next time they only look on, and somebody else is quiet")
+	it.seats[0].listened = 0.0
+	hero.position = Vector2(120, 200)
+	hero.safe_until = 0
+	hero.hp = 1000
+	await until(func(): return hero.hp < 1000, 400)
+	check(1000 - hero.hp in [harm.call("balloon0"), harm.call("balloon1"), harm.call("balloon2")], "(a shout hurts: %d)" % (1000 - hero.hp))
+	for x in it.seats:
+		x.heard = true
+	it._rest(1000000)
+	it.turn_i = 2
+	it._next(hero)
+	check(it.attack == "fling", "(once all have been heard, nobody shouts)")
+	for x in it.seats:
+		x.heard = false
+
+	# Point by Point
+	does.call("fling", stone)
+	await frames(30)
+	check(it.ways.progress > 0.3, "Point by Point: the brass in the floor lights up,")
+	await until(func(): return not things.call(Whispers.Medals).is_empty(), 100)
+	it._rest(1000000)
+	var m: Whispers.Medals = things.call(Whispers.Medals)[0]
+	var apart := 0.0
+	await frames(60)
+	for i in 6:
+		apart = maxf(apart, Whispers.far(Whispers.way(i, m.gone), Whispers.way((i + 1) % 6, m.gone)))
+	check(apart > 100.0 and hero.hp == 1000, "and the six fly along it, each to its own people")
+	await until(knot, 200)
+	check(knot.call() and things.call(Whispers.Knot)[0].what == "medals", "and they, too, meet on the Stone")
+	full = it.hp
+	things.call(Whispers.Knot)[0].take_hit(10, hero.position, blow)
+	await frames(2)
+	check(things.call(Whispers.Medals)[0].gold and things.call(Whispers.Medals)[0].speed < 0.0, "HEY! they fly home, golden")
+	await until(func(): return it.state == "struck", 160)
+	check(full - it.hp == weight.call("medals"), "all six at once (%d)" % (full - it.hp))
+	var hit := func() -> bool: return hero.hp < 1000
+	does.call("fling", Vector2(120, 200))
+	await until(func(): return not things.call(Whispers.Medals).is_empty(), 150)
+	it._rest(1000000)
+	hero.position = Whispers.way(4, 200.0)
+	await until(hit, 150)
+	check(hero.hp == 1000 - harm.call("medal"), "whoever stands on the brass is hit (%d)" % (1000 - hero.hp))
+
+	# The Last Word
+	it.seats[2].heard = true
+	does.call("night", stone, 1)
+	await until(func(): return it.state == "both", 100)
+	await until(func(): return it.gloom.there(), 60)
+	check(it.gloom.at(LastNight.TABLE + Vector2(0, 2)) and not it.gloom.at(stone), "The Last Word: it is night round the table,")
+	await until(knot, 200)
+	check(it.gloom.at(it.seats[1].position) and it.seats[1].flame == Whispers.Seat.OUT and it.seats[2].flame == Whispers.Seat.LIT, "and where it has got to every light goes out, but not those who have been heard")
+	var said_ := 0
+	full = it.hp
+	var fast := [0.0, 0.0, 0.0]
+	for i in 3:
+		await until(knot, 300)
+		things.call(Whispers.Knot)[0].take_hit(10, hero.position, blow)
+		await frames(1)
+		fast[i] = things.call(Whispers.Sound)[0].speed
+		if i < 2:
+			await until(func(): return it.state == "volleys", 160)
+			said_ += int(it.state == "volleys" and it.hp == full)
+	check(said_ == 2 and fast[0] < fast[1] and fast[1] < fast[2], "it has to have the last word, twice, and it all gets quicker (%d, %d, %d px/s)" % fast)
+	await until(func(): return it.state == "hears", 160)
+	check(it.state == "hears" and full - it.hp == weight.call("last", 0.006), "the third time it doesn't know what to say (%d)" % (full - it.hp))
+	await until(func(): return not it.gloom.there(), 200)
+	check(not it.gloom.there() and it.seats[1].flame == Whispers.Seat.COLD, "and it is day")
+	does.call("night", Vector2(200, 206), 1)
+	await until(func(): return it.state == "leans", 100)
+	it._rest(1000000)
+	hero.safe_until = Game.now() + 100000
+	await until(knot, 200)
+	await until(func(): return not knot.call() and things.call(Whispers.Sound).is_empty(), 400)
+	check(it.gloom.there() and it.last_words == 0, "unanswered, the night stays")
+	it.late = false
+	it.hp = it.max_hp * 2 / 5
+	it.swept_at = Game.now()
+	it._next(hero)
+	check(it.late and it.attack == "night", "(from half its strength on it goes like that)")
+
+	# its end
+	stands.call(Vector2(120, 118))
+	it.hp = 1
+	it.take_hit(10, hero.position, blow)
+	check(it.dead and it.anim == "death" and get_tree().get_nodes_in_group("fist").is_empty() and not it.gloom.there(), "it breaks up, as an echo does")
+	await until(func(): return it.freed != null, 300)
+	check(it.freed != null and it.freed.entry["name"] == "The Council Stone" and it.freed.position == Vector2.ZERO, "and in the middle of the hall stands a round table: the Council Stone")
+	check(it.seats.all(func(x): return x.heard and x.part == "heard"), "all six have been heard")
+	await until(func(): return not things.call(Whispers.Sound).is_empty(), 200)
+	check(not things.call(Whispers.Sound).is_empty() and things.call(Whispers.Sound)[0].kind == Whispers.Sound.ANSWER, "its six signs light up, and all the hall hears it")
+	await until(func(): return it.stone.gold_until > Game.now() + 5000, 200)
+	check(it.stone.gold_until > Game.now() + 5000, "as far as the Stone")
+
 
 func look() -> void:
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells

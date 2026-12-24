@@ -683,6 +683,7 @@ function cbTitanPunch() {
     cb.shake = { from: cb.real, ms: 120, amp: 2 };
     cbImpact('bomb-pop', h.x + uv(h.aim)[0] * 18, h.y + uv(h.aim)[1] * 14 - 14);
     for (const e of alive()) if (dist(h, e) <= T(2) + 6 && Math.abs(angDiff(angTo(h, e), h.aim)) <= 100) cbHit(e, { what: 'Titan punch', dmg: 200, tier: 'heavy', el: 'ember', m: { applies: '2 Burn' }, src: [h.x, h.y], kb: 1 });
+    for (const o of cb.objs) if (o.struck && apart(cbAtObj(o, h.x, h.y), h) <= T(2) + 6) o.struck();
   });
 }
 function cbTitanBreath() {

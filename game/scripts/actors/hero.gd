@@ -158,13 +158,14 @@ func _start_swing(input: Vector2) -> void:
 	swing_hit = false
 	# auto-aim: face the nearest foe within reach (flow.auto_aim_tiles.melee)
 	var best := Vector2.ZERO
+	var most := float(flow["auto_aim_tiles"]["melee"]) * Game.TILE
 	for things in [false, true]:
-		var reach := float(flow["auto_aim_tiles"]["melee"]) * Game.TILE
+		var reach := most
 		for f: Actor in get_tree().get_nodes_in_group("foe"):
 			var to := _toward(f)
-			if f.thing == things and not f.dead and to.length() < reach:
+			if f.thing == things and not f.dead and to.length() < (most if f.first else reach):
 				best = to
-				reach = to.length()
+				reach = 0.0 if f.first else to.length()
 		if best:
 			break
 	if best:

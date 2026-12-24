@@ -2153,6 +2153,35 @@
      250
     ]
    }
+  },
+  {
+   "name": "The Council Stone",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/the-council-stone.png",
+   "frame": [
+    96,
+    88
+   ],
+   "anchor": [
+    48,
+    62
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     12,
+     167
+    ],
+    "shake": [
+     1,
+     18,
+     167
+    ]
+   },
+   "below": 8
   }
  ]
 }

@@ -695,6 +695,26 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **No turn without a drawing that has had its time.** As it turned for its club its feet went so fast that none of its drawings was up for 75 ms (`_stood`), so it never turned. Slower feet.
 - **A thing that hops is met as wide as it is drawn.** Bolts only met the middle of its old tail, and it hopped on under seven of them.
 
+## One whose room is the rule (the Echo of the Last Night, 2026-12-25)
+`src/handdrawn/echo/`: a giant of night that leans on a round table. `things.py` draws the hall and all that comes back in it, `freed.py` the Council Stone.
+- **Its fight is one sentence: here everything comes back, and it all comes together in one place.** The rule is the room's, not the boss's, and it is true: in an oval all ways from the one
+  focus by the wall to the other are equally long. So it isn't drawn, it is reckoned (240 rays), and the ring gathers by itself, with gaps where a column stood in its way. A fact that one can
+  look up needs no explanation in the game.
+- **One who never walks gives his walking away to the room.** It stays at its table, so his path is the hall's length: over to the Stone, answer, and back to the table while it holds its ears.
+  Whoever wouldn't move at all is swept off.
+- **An echo is its smear.** What it was one and two drawings ago stands behind it, flat and paler. That is cheap (the same drawing's outline), and it says what it is.
+- **What has to be struck in time comes first** (`first`, in `hero.gd` and `cbMark`): he turned to its fist, because that lay nearer, and the star burst beside him. And every kind of blow has
+  to reach it: the Titan's punch looked only for enemies.
+- **What he must hit must not stand behind him.** The star hung on the Stone, and there Lio stands: now it hangs 20 px higher.
+- **Measure where people strike from, over the ground.** Its arm went round 80 px, and the Knight struck from 80 to 100, so nobody was ever swept. The ground is seen at a slant: 45 px down the
+  picture are 90 over the ground.
+- **Let every class fight it, and count what the damage comes from.** On the page every bolt and arrow passed 3 px short of so small a body (`r: 10`) and died on the table. No film showed it, because
+  the answers alone still won the fight: it only took twice as long. Time and damage by state (`leans 39 s / 0 %`) showed it at once.
+- **Dark is not a black veil.** The night multiplies the hall's own colours and leaves Lio's light and the lamps out; and the lamps' pools warm the floor, then add a little shine. A coloured
+  multiply alone turned green stone greener.
+- **Those who sat here are the villagers whom one meets in the game**, cut at the waist, in the colours of the sea, and golden
+  once they have been heard: so each people is known at once by its outline.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -871,3 +891,6 @@ glass and all the rest of its fight, `freed.py` the small one.
   breath_windup 3, breath 4, topple 3, back 4, roll 3, tail_windup 3, tail 3, stuck 4, free 2, shed 6), out of it 51 (idle2 6, walk2 8, takeoff 3, hover 4, swoop 2, skid 3, puff 3, jet 4,
   bonk 3, dazed 4, flip 2, death 9), and 96 more for its breath from 24 sides; in the game and on the page (cell 164, eleven pages), with Ember (idle 8, walk 8, talk 6, shake 26, wag 12,
   from four sides). A fight of its own: Flap, Flap, WHUMP, Lava Breath, The Tail, Out of Its Skin, Swoop, PFFFFT. Waiting for the verdict.
+- 2026-12-25: the Echo of the Last Night drawn anew: 104 drawings a view, 832 in all (idle 8, shout_windup 4, shout 6, sweep_windup 3, sweep 5, reach_windup 3, reach 4, call_windup 3,
+  call 6, heard 4, deaf 6, recover 3, struck 3, dizzy 6, both_windup 4, both 6, volley 4, rise 10, death 16), in the game and on the page (cell 148, seven pages), with the Council Stone
+  (idle 12, shake 18). A fight of its own: Fist on the Table, Off the Table, Boom, Boom, Boom, Everybody Shouting, Point by Point, The Last Word. Waiting for the verdict.

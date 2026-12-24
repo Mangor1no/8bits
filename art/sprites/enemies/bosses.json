@@ -1662,13 +1662,13 @@
   "name": "Echo of the Last Night",
   "chapter": 16,
   "sheet": "enemies/echo.png",
-  "cell": 128,
+  "cell": 148,
   "anchor": [
-   64,
+   74,
    119
   ],
-  "top": 66,
-  "shadowW": 14,
+  "top": 29,
+  "shadowW": 31,
   "dirs": [
    "east",
    "south-east",
@@ -1683,20 +1683,123 @@
    "idle": [
     0,
     8,
-    140
+    167
    ],
-   "attack": [
+   "shout_windup": [
     8,
+    4,
+    167
+   ],
+   "shout": [
+    16,
+    6,
+    83
+   ],
+   "sweep_windup": [
+    0,
+    3,
+    167,
+    "enemies/echo-2.png"
+   ],
+   "sweep": [
     8,
-    80
+    5,
+    83,
+    "enemies/echo-2.png"
+   ],
+   "reach_windup": [
+    16,
+    3,
+    167,
+    "enemies/echo-2.png"
+   ],
+   "reach": [
+    0,
+    4,
+    83,
+    "enemies/echo-3.png"
+   ],
+   "call_windup": [
+    8,
+    3,
+    83,
+    "enemies/echo-3.png"
+   ],
+   "call": [
+    16,
+    6,
+    167,
+    "enemies/echo-3.png"
+   ],
+   "heard": [
+    0,
+    4,
+    83,
+    "enemies/echo-4.png"
+   ],
+   "deaf": [
+    8,
+    6,
+    83,
+    "enemies/echo-4.png"
+   ],
+   "recover": [
+    16,
+    3,
+    83,
+    "enemies/echo-4.png"
+   ],
+   "struck": [
+    0,
+    3,
+    83,
+    "enemies/echo-5.png"
+   ],
+   "dizzy": [
+    8,
+    6,
+    167,
+    "enemies/echo-5.png"
+   ],
+   "both_windup": [
+    16,
+    4,
+    167,
+    "enemies/echo-5.png"
+   ],
+   "both": [
+    0,
+    6,
+    83,
+    "enemies/echo-6.png"
+   ],
+   "volley": [
+    8,
+    4,
+    83,
+    "enemies/echo-6.png"
+   ],
+   "rise": [
+    16,
+    10,
+    83,
+    "enemies/echo-6.png"
+   ],
+   "death": [
+    0,
+    16,
+    83,
+    "enemies/echo-7.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/echo-dissolve.png"
    ]
-  }
+  },
+  "was": "The Council Stone",
+  "reveal": 6
  },
  "vanguard": {
   "name": "The Long Night's Vanguard",

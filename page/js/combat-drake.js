@@ -100,7 +100,7 @@ function mdStart(e, A) {
 function mdEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb.g; }
 function mdRests(e, a, ms) { const K = mdOf(); K.mark = K.lane = null; K.glints = []; K.stream.on = false; e.gbLift = 0; e.outside = false; a.end = cb.g; a.rest = ms; }
 function mdBegins(e, a) {                              // it sleeps, coiled round the Beacon
-  const K = mdOf(), B = BOSSES[e.boss]; B.anims.spew ??= [0, 4, MD_STEP, MD_PIC.spew]; K.on = true; K.coil = 1; e.away = true; e.outside = true; [e.x, e.y] = MD_SPOT; e.aim = 0; ssTurned(e); PILLARS.length = 2; PILLARS.push(Object.assign([104, 62, 32, 12], { lava: true }));
+  const K = mdOf(), B = BOSSES[e.boss]; B.anims.spew ??= [0, 4, MD_STEP, MD_PIC.spew]; K.on = true; K.coil = 1; e.away = true; e.outside = true; [e.x, e.y] = MD_SPOT; e.aim = 0; ssTurned(e); cbPillars(); PILLARS.push(Object.assign([104, 62, 32, 12], { lava: true }));
   for (let i = 0; i < 14; i++) K.embers.push(cgEmber(Math.random() * 3000)); bdAdd({ lava: 'air', over: true, update: step => mdLives(e, step), draw: ctx => mdAir(ctx) });
   bdAdd({ lava: 'air', sortY: () => K.coil ? 90 : 62, draw: ctx => { if (K.coil) blit(ctx, MD_PIC.coil, (K.coil === 1 ? Math.floor(cb.g / 330) % 4 : K.coil + 2) * 176, 0, 176, 116, 32, -16); else blit(ctx, MD_PIC.beacon, 0, 0, 56, 84, 92, -8); } });
   bdAdd({ lava: 'air', sortY: () => e.y + (uv(K.stream.way)[1] < -0.3 ? -0.3 : 0.3), draw: ctx => mdSpat(ctx, e) });

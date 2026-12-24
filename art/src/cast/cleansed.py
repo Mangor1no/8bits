@@ -1,9 +1,9 @@
 """The cleansed creatures, as village NPCs (they all come back to defend Wickhaven in Ch 24):
 Old Grumbles the troll, the Marshmother, the Forge Warden and Ember. beasts.Beast sprites on
 their own frame sizes, idle and talk. Ember, being small and always about, also walks, and is drawn from all four sides.
-All of them are drawn by hand, and all but Ember from the front alone, the old runner, the small scorpion and the empty armour that is left of the Shade
-Sentinel too (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py, handdrawn/golem/freed.py, handdrawn/drake/freed.py, handdrawn/warden/freed.py,
-handdrawn/scorpion/freed.py, handdrawn/sentinel/remains.py).
+All of them are drawn by hand, and all but Ember from the front alone, the old runner, the small scorpion, the empty armour that is left of the Shade
+Sentinel and the Council Stone that is left of the Echo too (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py, handdrawn/golem/freed.py, handdrawn/drake/freed.py, handdrawn/warden/freed.py,
+handdrawn/scorpion/freed.py, handdrawn/sentinel/remains.py, handdrawn/echo/freed.py).
 """
 from cast.beasts import Beast, hand_drawn
 
@@ -21,5 +21,7 @@ RUNNER = Beast('The Old Runner', hand_drawn('old-runner', (58, 86, 35, 5)), [('i
                ms={'idle': 167, 'talk': 125, 'shake': 125})
 SCORPION = Beast('A Small Scorpion', hand_drawn('small-scorpion', (44, 48, 11, 2.6)), [('idle', 8), ('shake', 26), ('wag', 12)], dirs=('down',), size=(112, 64), anchor=(44, 48),
                  ms={'idle': 167, 'shake': 100, 'wag': 250})
-CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER, SCORPION]
+STONE = Beast('The Council Stone', hand_drawn('council-stone', (48, 62, 27, 7)), [('idle', 12), ('shake', 18)], dirs=('down',), size=(96, 88), anchor=(48, 62),
+              ms={'idle': 167, 'shake': 167})
+CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER, SCORPION, STONE]
 PEOPLE = []
