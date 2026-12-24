@@ -93,7 +93,7 @@ const avLooks = e => { e.aim = glDir(angTo(e, cb.hero)) * 45; }, avTurned = e =>
 function avBegins(e, a) {                              // it snows; and there is a heap of snow that wears a nightcap
   const K = avOf(); K.on = true; K.snow.began = cb.g; [e.x, e.y] = AV_SPOT; e.aim = 90; avTurned(e); K.flakes = Array.from({ length: K.many }, () => [Math.random() * 260, Math.random() * 300, Math.floor(Math.random() * 3), Math.random() * 6.283]);
   bdAdd({ over: true, update: step => { avSnows(); avFlies(step); }, draw: avFlakes }); bdAdd({ sortY: () => e.y, draw: ctx => avHim(ctx, e) }); for (const near of [false, true]) bdAdd({ sortY: () => e.y + (near ? 0.2 : -0.2), draw: ctx => avStars(ctx, e, near) });
-  avCols().forEach((c, i) => bdAdd({ sortY: () => c.y1 + 0.1, draw: ctx => { if (K.caps[i] && K.snow.stage() >= 3 && $('ground').value.startsWith('temple')) blit(ctx, AV_PIC.caps, i * 19, 0, 19, 33, Math.round(c.x) - 9, c.y1 - 33); } }));
+  avCols().forEach((c, i) => bdAdd({ sortY: () => c.y1 + 0.1, draw: ctx => { if (K.caps[i] && K.snow.stage() >= 3 && $('ground').value.startsWith('temple')) blit(ctx, AV_PIC.caps, i * 19, 0, 19, 33, Math.round(c.x) - 9, c.y1 - 30); } }));
   avEnter(e, a, 'sleeps');
 }
 function avTurn(e, a) {

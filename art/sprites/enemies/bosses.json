@@ -741,13 +741,13 @@
   "name": "Cinder Golem",
   "chapter": 14,
   "sheet": "enemies/cinder-golem.png",
-  "cell": 84,
+  "cell": 156,
   "anchor": [
-   42,
-   75
+   78,
+   127
   ],
-  "top": 27,
-  "shadowW": 22,
+  "top": 10,
+  "shadowW": 39,
   "dirs": [
    "east",
    "south-east",
@@ -761,21 +761,142 @@
   "anims": {
    "idle": [
     0,
-    6,
-    140
+    8,
+    167
    ],
-   "slam": [
+   "walk": [
     8,
     8,
-    90
+    83
+   ],
+   "klang_windup": [
+    16,
+    4,
+    167
+   ],
+   "klang": [
+    0,
+    6,
+    83,
+    "enemies/cinder-golem-2.png"
+   ],
+   "forge": [
+    8,
+    8,
+    83,
+    "enemies/cinder-golem-2.png"
+   ],
+   "draw": [
+    16,
+    3,
+    83,
+    "enemies/cinder-golem-2.png"
+   ],
+   "throw": [
+    0,
+    5,
+    83,
+    "enemies/cinder-golem-3.png"
+   ],
+   "lift": [
+    8,
+    5,
+    167,
+    "enemies/cinder-golem-3.png"
+   ],
+   "hurl": [
+    16,
+    4,
+    83,
+    "enemies/cinder-golem-3.png"
+   ],
+   "breathe": [
+    0,
+    4,
+    167,
+    "enemies/cinder-golem-4.png"
+   ],
+   "blow": [
+    8,
+    4,
+    83,
+    "enemies/cinder-golem-4.png"
+   ],
+   "choke": [
+    16,
+    6,
+    83,
+    "enemies/cinder-golem-4.png"
+   ],
+   "daze": [
+    0,
+    8,
+    167,
+    "enemies/cinder-golem-5.png"
+   ],
+   "rise": [
+    8,
+    4,
+    83,
+    "enemies/cinder-golem-5.png"
+   ],
+   "bonk": [
+    16,
+    3,
+    83,
+    "enemies/cinder-golem-5.png"
+   ],
+   "stub": [
+    0,
+    6,
+    167,
+    "enemies/cinder-golem-6.png"
+   ],
+   "pop": [
+    8,
+    4,
+    83,
+    "enemies/cinder-golem-6.png"
+   ],
+   "reel": [
+    16,
+    4,
+    83,
+    "enemies/cinder-golem-6.png"
+   ],
+   "haul": [
+    0,
+    4,
+    167,
+    "enemies/cinder-golem-7.png"
+   ],
+   "shake": [
+    8,
+    6,
+    167,
+    "enemies/cinder-golem-7.png"
+   ],
+   "beat": [
+    16,
+    6,
+    83,
+    "enemies/cinder-golem-7.png"
+   ],
+   "death": [
+    0,
+    9,
+    83,
+    "enemies/cinder-golem-8.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/cinder-golem-dissolve.png"
    ]
-  }
+  },
+  "was": "The Forge Warden",
+  "reveal": 6
  },
  "magma-drake": {
   "name": "Magma Drake",

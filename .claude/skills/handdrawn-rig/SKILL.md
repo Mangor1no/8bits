@@ -657,6 +657,26 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **On its back it is another animal**: the belly has no glass on it, only sand. The colour says that it is soft now, before a number does.
 - Eight views of a long tail are big pictures: 211 MB as it stood, 154 MB with the tail curled closer over the back, and it looks more like a scorpion.
 
+## One whose work the player finishes (the Cinder Golem, 2026-12-25)
+`src/handdrawn/golem/`: a stove on two short legs, all of it solids laid out once and seen from eight sides (the scorpion's `Eye`). `things.py` draws the hall and all that is made in it,
+`freed.py` the Forge Warden.
+- **Its fight is one sentence of the script: "it just… makes, and never finishes". So Lio finishes.** One rule for six moves: what is hot takes one blow of his and flies home, what is black
+  is scrap. A sword in the floor, a bar on the anvil, its open grate, three flaws in the great sword: each move has its own moment for that blow, and none needs a word of explanation after
+  the first.
+- **The heat is the clock.** White, yellow, orange, red, black: how long there still is stands on the thing itself. No bar, no number. Whatever takes a blow glints; nothing else does.
+- **Show the signature from the first second on.** The mould of a sword as long as the hall lies in the floor through the whole first half. Nobody asks what it is for once the iron runs.
+- **Two at one anvil** is a real thing: a smith strikes, and in the gaps the striker does. A rhythm for two is a fight in itself: its blow, his blow, its blow.
+- **Iron is dull where glass is glossy.** A few flat tones, a lighter edge where a plate begins, bands and rivets, and rust-red on each side that looks to its own fire. The scorpion before
+  it was black, too: they must not be the same black.
+- **Red on a floor lit by fire** is a colder red (`E4304C`), and what is red shrinks as it comes true: where the iron has run the mould isn't marked any more, for there it is iron.
+- **What is red is what hits.** Its anvil was tested with one radius for both of them: too wide for him, who stood clear of the ring, and too narrow for the golem, whose shoulders it hit in
+  the picture. Two bodies, two numbers (`UNDER`, `BROAD`).
+- **A thing that stays where it fell needs room for whoever works at it.** The anvil hops to where the golem can stand behind it (`_place`), or it forges from inside a wall. And its pen has
+  to hold in the gap between a column and the wall as well: now and then a fight ended up in there, until `_shut` knew of it.
+- **Two copies of a column cover, and one is 3 px off**: the page draws its columns 3 px lower than the game. Lay the covers over them in a close picture, on both.
+- **The page's Lio who only steps** looked for the old kind of strike, so against all bosses with a script of their own he just stood there. Now he steps as the blow falls, in the one
+  function that every blow goes through (`cbStrikeHero`). Try each choice of that list with a new boss.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -825,4 +845,7 @@ glass and all the rest of its fight, `freed.py` the small one.
   A duel of his own that nobody wins: the fencing master's circle, Chain of Dawn, Flare Slash, The Black Lantern, Dawnbreaker Cut, and Thorga's shield. "Good, next boss".
 - 2026-12-25: the Sandshade Scorpion drawn anew: 134 drawings a view, 1,072 in all (idle 8, walk 8, sting_windup 4, sting 7, snip_windup 3, snip 8, clap_windup 2, clap 4, dive 8,
   rise 7, run 4, skid 3, slip 4, tumble 3, daze 8, right 4, stuck 4, lens_windup 4, lens 10, spent 10, funnel 12, death 9), in the game and on the page (cell 172, eleven pages), with
-  the small scorpion it was (idle 8, shake 26, wag 12). A fight of its own: Sting, Snip, Snap, Scuttle, Sand Dive, The Burning Glass, The Hourglass. Waiting for the verdict.
+  the small scorpion it was (idle 8, shake 26, wag 12). A fight of its own: Sting, Snip, Snap, Scuttle, Sand Dive, The Burning Glass, The Hourglass. "Good, next one".
+- 2026-12-25: the Cinder Golem drawn anew: 119 drawings a view, 952 in all (idle 8, walk 8, klang_windup 4, klang 6, forge 8, draw 3, throw 5, lift 5, hurl 4, breathe 4, blow 4,
+  choke 6, daze 8, rise 4, bonk 3, stub 6, pop 4, reel 4, haul 4, shake 6, beat 6, death 9), in the game and on the page (cell 156, eight pages), with the Forge Warden (idle 8, talk 6,
+  shake 26, wag 12). A fight of its own: Half-made Swords, KLANG, The Anvil, Two at One Anvil, Bellows, The Great Sword. Waiting for the verdict.

@@ -163,6 +163,7 @@ function cbShadow(kind, i, elite) {
 const cbShadowName = e => (e.elite ? 'elite ' : '') + SHADOW_FIGHT[e.shadow].name;
 // Lio in what a shadow's attack covers: a Step through it dodges, a Perfect Step counters
 function cbStrikeHero(e, inArea, what, dmg) {
+  if (cbEnv?.live && cbEnv.lio === 'step' && e?.boss && cb.steps > 0 && cb.g - cb.lastStep > 400 && inArea(cb.hero.x, cb.hero.y)) { cb.move = [0, 0]; cbStep(); }          // (a Lio who only steps, and whom nothing has told of it: cbBot)
   const h = cb.hero, S = cbMoves().step, since = cb.g - cb.lastStep;
   const inside = inArea(h.x, h.y), from = since <= S.untouchable_ms && cb.stepFrom && inArea(cb.stepFrom.x, cb.stepFrom.y);
   if (!inside && !from) return false;

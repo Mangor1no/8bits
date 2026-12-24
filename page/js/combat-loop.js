@@ -12,7 +12,7 @@ function cbBot(onlyStep) {
   const ground = cb.objs.find(o => o.thorn && !o.burst && o.dmg && o.hit - cb.g < 130 && o.hit - cb.g > 20 && o.inArea(h.x, h.y));
   if ((threat || bossHit || ground) && cb.steps > 0 && cb.g - cb.lastStep > 400) { cb.move = [0, 0]; cbStep(); return; }
   if (onlyStep) { cb.move = [0, 0]; return; }
-  if (glBot(h) || bdBot(h) || lcBot(h) || sgBot(h) || bwBot(h) || avBot(h) || iwBot(h) || bkBot(h) || ssBot(h)) return;
+  if (glBot(h) || bdBot(h) || lcBot(h) || sgBot(h) || bwBot(h) || avBot(h) || iwBot(h) || bkBot(h) || ssBot(h) || cgBot(h)) return;
   const e = cbNearest(h, 999);
   if (!e) { cb.move = [0, 0]; return; }
   const want = (h.mode === 'titan' ? 20 : melee ? 18 : 72) + (e.r || 0), d = dist(h, e), [ux, uy] = uv(angTo(h, e));
@@ -76,7 +76,7 @@ function cbFrame(dt) {
   const [mx, my] = cb.move;
   h.moving = sp > 0 && Math.hypot(mx, my) > 0.2;
   if (h.moving) {
-    const heaped = avWalled(h.x, h.y); cbClampMove(h, h.x + mx * run * sp * step, h.y + my * run * sp * step, (x, y) => blocked(x, y, 4) || !heaped && avWalled(x, y));       // (nor through the Troll's heaps of snow)
+    const walled = (x, y) => avWalled(x, y) || cgWalled(x, y), heaped = walled(h.x, h.y); cbClampMove(h, h.x + mx * run * sp * step, h.y + my * run * sp * step, (x, y) => blocked(x, y, 4) || !heaped && walled(x, y));       // (nor through the Troll's heaps of snow, or the Golem's anvil)
     if (!h.seq && !cb.charging) { h.aim = Math.atan2(my, mx) * 180 / Math.PI; h.face = dirOf8(h.aim); }
   }
   if (h.mode === 'titan' && cb.g >= h.modeUntil) {
@@ -93,7 +93,7 @@ function cbFrame(dt) {
   for (const e of cb.enemies) {
     if (e.dead) continue;
     if (frozenTime) { if (e.swing) e.swing.hit += step; e.nextSwing += step; continue; }
-    if (cb.real < (e.stopUntil || 0)) { if (e.swing) e.swing.hit += step; e.nextSwing += step; if (e.kb) e.kb.until += step; if (['trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes'].includes(e.act?.kind)) e.act.g0 += step; continue; }   // its own hit stop
+    if (cb.real < (e.stopUntil || 0)) { if (e.swing) e.swing.hit += step; e.nextSwing += step; if (e.kb) e.kb.until += step; if (['trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge'].includes(e.act?.kind)) e.act.g0 += step; continue; }   // its own hit stop
     if (e.yank) { const k = Math.min(1, (cb.g - e.yank.g0) / e.yank.ms); e.x = e.yank.fx + (e.yank.tx - e.yank.fx) * k; e.y = e.yank.fy + (e.yank.ty - e.yank.fy) * k; if (k >= 1) e.yank = null; continue; }
     if (e.carried) continue;
     if (e.kb && cb.g < e.kb.until) {                 // knocked back: walls and other enemies stop it (a Crash if it can)

@@ -1983,30 +1983,39 @@
    "region": "cleansed",
    "sheet": "npc/cleansed/the-forge-warden.png",
    "frame": [
-    64,
-    72
+    176,
+    136
    ],
    "anchor": [
-    32,
-    66
+    80,
+    116
    ],
    "dirs": [
-    "down",
-    "left",
-    "right"
+    "down"
    ],
    "anims": {
     "idle": [
      0,
      8,
-     140
+     167
     ],
     "talk": [
-     3,
+     1,
      6,
-     130
+     125
+    ],
+    "shake": [
+     2,
+     26,
+     110
+    ],
+    "wag": [
+     3,
+     12,
+     100
     ]
-   }
+   },
+   "below": 13
   },
   {
    "name": "Ember",

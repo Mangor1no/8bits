@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "look"]
 
 var fails := 0
 var l: Node
@@ -2593,6 +2593,311 @@ func scorpion() -> void:
 	check(level().hud.title == "Cleansed!" and not it.ray.visible and not it.ridge.visible, "It's my catchphrase. Let me have it.")
 	await until(func(): return it.freed.frame >= 2 * it.freed.hframes, 300)
 	check(level() != null and level().get_script().resource_path.ends_with("arena.gd"), "there is time to see it scuttle under a rock")
+	check(await wait_for("overworld.gd", 900), "and home")
+
+
+func golem() -> void:
+	# its own fight: it makes, and never finishes, so Lio finishes; the great sword in the floor
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "cinder-golem")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var it: CinderGolem = get_tree().get_first_node_in_group("boss")
+	check(it != null and it.title == "Cinder Golem" and it.max_hp == CinderGolem.HP, "the Cinder Golem has a fight of its own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var things := func(what: Variant) -> Array: return it.get_parent().get_children().filter(func(n): return is_instance_of(n, what) and not n.is_queued_for_deletion())
+	var harm := func(move: String) -> int: return roundi(it.damage * float(CinderGolem.HARM[move]))
+	await until(func(): return it.state_at >= 0, 300)
+	check(it.state == "works" and it.position == CinderGolem.SPOT and it.anvil.position == CinderGolem.SPOT - CinderGolem.BEHIND and it.crucible.how == "hangs", "it stands at its anvil, below its crucible, and has not seen him")
+	var klangs := 0
+	for i in 200:
+		var n: int = it.left_
+		await get_tree().physics_frame
+		klangs += int(it.state == "works" and it.left_ < n)
+		if it.state == "throws":
+			break
+	check(klangs == 3 and it.marker.holds(hero.position), "KLANG. KLANG. KLANG. (%d) Then it sees him, tears a sword out of its belly, and throws it" % klangs)
+	await until(func(): return hero.hp < 1000, 100)
+	var first: Smithy.Sword = it.swords()[0]
+	check(hero.hp == 1000 - harm.call("sword") and first.hot(), "at him (%d), and there it sticks, and glows" % (1000 - hero.hp))
+	it._rest(100000)
+	await until(func(): return hero.kb_px == 0.0, 60)
+	hero.position = first.position + Vector2(20, 2)
+	full = it.hp
+	hero.touch_attack = true
+	await until(func(): return first.done >= 0, 60)
+	check(first.done >= 0 and things.call(Dunes.Words).any(func(w): return w.text == "TING!"), "one blow of Lio's, TING!, and it is done")
+	await until(func(): return it.hp < full, 200)
+	check(full - it.hp == roundi(it.max_hp * CinderGolem.HURT["sword"]) and not is_instance_valid(first), "and flies home (%d)" % (full - it.hp))
+
+	var stands := func(off: Vector2, at := CinderGolem.SPOT) -> void:         # as at the beginning of a move
+		it._rest(100000)
+		it._dark()
+		it.great.ends()
+		for s: Smithy.Sword in it.swords():
+			s.queue_free()
+		for f: Smithy.Fire in things.call(Smithy.Fire):
+			f.queue_free()
+		it.position = at
+		it.anvil._turns(Smithy.Anvil.STANDS)
+		it.anvil.bar = -1
+		it.anvil.position = at - CinderGolem.BEHIND
+		hero.position = at + off
+		hero.touch_move = Vector2.ZERO
+		hero.safe_until = 0
+		hero.toss_from = -10000
+		hero.sprite.position.y = 0.0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var does := func(move: String, off: Vector2, at := CinderGolem.SPOT) -> void:
+		stands.call(off, at)
+		it.attack = move
+		it._begin_turn(hero)
+
+	does.call("swords", Vector2(-60, 80))
+	await until(func(): return it.state == "rest" or hero.hp < 1000, 300)
+	hero.position = Vector2(200, 270)
+	hero.kb_px = 0
+	hero.safe_until = Game.now() + 100000
+	await until(func(): return it.state == "rest" and it.swords().size() == 3 and it.swords().all(func(s): return s.stuck >= 0), 300)
+	var made := it.swords()
+	check(made.size() == CinderGolem.THROWS[0], "Half-made Swords: %d of them" % made.size())
+	await until(func(): return made.all(func(s): return s.scrap()), 300)
+	await frames(2)
+	check(made.all(func(s): return s.scrap() and not s.is_in_group("foe")), "what nobody finishes goes black, and is scrap, in nobody's way")
+	full = it.hp
+	made[0].take_hit(10, hero.position, blow)
+	check(made[0].done < 0, "too late")
+	for i in 5:
+		Smithy.Sword.thrown(it, it.position, 40.0, Vector2(40 + 40 * i, 280)).stuck = Game.now() - 9000 + i
+	it.scraps()
+	await frames(2)
+	check(it.swords().size() == Smithy.Sword.MOST, "there are never more than %d of them" % Smithy.Sword.MOST)
+
+	does.call("anvil", Vector2(-50, 100))
+	await until(func(): return it.state == "lifts", 60)
+	check(it.anvil.how == Smithy.Anvil.HELD and not it.anvil.sprite.visible and not it.anvil.is_in_group("foe"), "The Anvil: up it goes,")
+	await until(func(): return it.state == "hunts", 100)
+	await frames(50)
+	check(it.anvil.how == Smithy.Anvil.UP and it.anvil.position.distance_to(hero.position) < 3.0 and it.marker.holds(hero.position), "out of the picture, and its shadow is over him")
+	hero.touch_move = Vector2(0.9, 0.3).normalized()
+	await frames(16)
+	check(it.anvil.position.distance_to(hero.position) > 3.0, "it follows, a bit slower than he runs")
+	hero.touch_move = Vector2.ZERO
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("anvil") and it.anvil.how != Smithy.Anvil.UP, "and down it comes: KLANG! (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "forges", 400)
+	check(it.position.distance_to(it.anvil.position + CinderGolem.BEHIND) < 2.0 and it.dir == 2 and it.anvil.bar == 0, "Two at One Anvil: there it stands, and a bar lies on it")
+	var a := it.anvil.position
+	var cross := [a + Vector2(50, 0), a + Vector2(-50, 0), a + Vector2(0, 32), a + Vector2(0, -32)]
+	var aslant := [a + Vector2(40, 20), a + Vector2(-40, 20), a + Vector2(40, -20), a + Vector2(-40, -20)]
+	var red := func(p: Vector2) -> bool: return it.rays.any(func(m): return m.visible and m.holds(p))
+	check(cross.all(red) and not aslant.any(red), "a cross of fire, straight,")
+	it.anvil.take_hit(10, a, blow)
+	check(it.anvil.bar == 0, "(before its blow the bar takes none of his)")
+	hero.toss_from = -10000
+	hero.sprite.position.y = 0.0
+	hero.position = a + Vector2(40, 0)
+	hero.kb_px = 0
+	hero.hp = 1000
+	hero.safe_until = 0
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("ray") and things.call(Smithy.Fire).size() == 1, "it burns whoever stands in it (%d)" % (1000 - hero.hp))
+	hero.kb_px = 0
+	hero.position = a + Vector2(-34, 16)
+	hero.hp = 1000
+	await until(func(): return it.stroke == 1 and it.state == "forges", 100)
+	check(aslant.all(red) and not [cross[0], cross[1], cross[2]].any(red), "and then aslant")
+	it.anvil.take_hit(10, hero.position, blow)
+	check(it.anvil.bar == 1, "after each of its blows it takes one of his: TING!")
+	it.anvil.take_hit(10, hero.position, blow)
+	check(it.anvil.bar == 1, "one")
+	hero.position = a + Vector2(0, 40)
+	await until(func(): return it.anvil.takes(), 100)
+	full = it.hp
+	it.anvil.take_hit(10, hero.position, blow)
+	check(it.state == "gapes" and it.anvil.bar == -1 and not it.rays.any(func(m): return m.visible), "TING! It is done, the first thing that ever was, here")
+	await until(func(): return it.state == "dazed", 200)
+	check(it.state == "dazed" and full - it.hp == roundi(it.max_hp * CinderGolem.HURT["forge"]) and it.stars[0].visible, "and drives home: there it sits (%d)" % (full - it.hp))
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 60, "and has nothing to set against him (%d)" % (full - it.hp))
+	does.call("anvil", Vector2(-50, 100))
+	await until(func(): return it.state == "forges", 600)
+	hero.position = Vector2(200, 280) if it.anvil.position.x < 120.0 else Vector2(40, 280)
+	var blows := 0
+	for i in 400:
+		var n: int = it.stroke
+		await get_tree().physics_frame
+		blows += int(it.stroke > n)
+		if it.state != "forges":
+			break
+	check(it.state == "draws" and it.anvil.bar == -1 and blows == CinderGolem.STROKES[0], "with none of his blows (%d of its own) it throws that away, too" % blows)
+
+	does.call("anvil", Vector2(34, 8))
+	await until(func(): return it.state == "hunts", 200)
+	full = it.hp
+	for i in 200:
+		if Game.now() - it.state_at < CinderGolem.FOLLOWED[0]:
+			hero.position = it.position + Vector2(34, 8)
+		else:
+			hero.touch_move = Vector2(1, 0.4).normalized()
+		await get_tree().physics_frame
+		if it.state != "hunts":
+			break
+	hero.touch_move = Vector2.ZERO
+	check(it.state == "bonked" and hero.hp == 1000 and full - it.hp == roundi(it.max_hp * CinderGolem.HURT["bonk"]), "with the golem below it: BONK! (%d)" % (full - it.hp))
+	await until(func(): return it.state == "stub", 100)
+	await until(func(): return it.anvil.how == Smithy.Anvil.STANDS, 100)
+	check(it.stars[0].visible and Smithy.far(it.anvil.position, it.position) > 20.0, "its head is in its shoulders, and the anvil lies beside it")
+	await until(func(): return it.state == "rest", 400)
+	check(it.up[0] == "idle" or it.up[0] == "pop", "till it pops out again")
+
+	does.call("bellows", Vector2(10, 60))
+	full = it.hp
+	await frames(20)
+	var was := hero.position
+	await frames(10)
+	check(hero.position.y < was.y and it.marker.holds(hero.position) and it.draught.blows, "Bellows: it breathes in, and all is drawn to it")
+	it.take_hit(10, hero.position, blow)
+	check(it.state == "breathes", "(its grate is shut)")
+	await until(func(): return it.gapes_open(), 100)
+	full = it.hp
+	it.take_hit(10, it.position + Vector2(0, -30), blow)
+	check(it.state == "breathes", "(and from behind it doesn't matter)")
+	full = it.hp
+	it.take_hit(10, hero.position, blow)
+	check(it.state == "chokes" and full - it.hp == 10 + roundi(it.max_hp * CinderGolem.HURT["choke"]), "one blow into its open grate slams it shut (%d)" % (full - it.hp))
+	await until(func(): return it.state == "dazed", 100)
+	check(hero.hp == 1000, "and it chokes on what was to come out")
+	does.call("bellows", Vector2(10, 60))
+	var old := Smithy.Sword.thrown(it, it.position, 40.0, it.position + Vector2(-6, 50))
+	old.born -= 1000
+	await frames(2)
+	old.stuck = Game.now() - 9000
+	old.remove_from_group("foe")
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("blast") and things.call(Smithy.Blast).size() == 1, "else it does come out (%d)" % (1000 - hero.hp))
+	check(old.hot() and old.is_in_group("foe"), "and what lay there black glows again")
+
+	stands.call(Vector2(40, 6))
+	it.left_ = 1
+	it.attack = "klang"
+	it._aims_at(hero)
+	it._enter("raises")
+	check(it.marker.holds(hero.position), "whoever comes too near gets the hammer")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("klang"), "KLANG! (%d)" % (1000 - hero.hp))
+
+	stands.call(Vector2(-70, 100))
+	it.hp = it.max_hp / 2
+	it._next(hero)
+	check(it.roused and it.state == "beats", "at half its HP it beats its own chest")
+	for i in 3:
+		Smithy.Sword.thrown(it, it.position, 40.0, Vector2(50 + 60 * i, 250)).born -= 1000
+	await frames(2)
+	it._rest(0)
+	it.turn_i = 0
+	await until(func(): return it.state == "goes", 60)
+	check(it.attack == "great" and it.swords().all(func(s): return s.melts >= 0), "The Great Sword: all that lies there flies into the crucible")
+	it.position = CinderGolem.HAUL
+	hero.position = Vector2(60, 230)
+	await until(func(): return it.state == "hauls", 100)
+	check(it.dir == 6 and red.call(Vector2(120, 250)) and red.call(Vector2(80, 103)) and not red.call(Vector2(60, 230)), "it pulls its chain, and the mould in the floor shows where the iron will run")
+	await until(func(): return it.state == "pours" and it.great.rows() > 60.0, 100)
+	check(it.great.burns(Vector2(120, 100)) and not it.great.burns(Vector2(120, 250)) and absf(it.anvil.position.x - 120.0) > 40.0 and it.swords().is_empty(), "down it runs, and the anvil has hopped out of its way")
+	hero.position = Vector2(110, 250)
+	hero.safe_until = 0
+	hero.hp = 1000
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("iron"), "(%d)" % (1000 - hero.hp))
+	await until(func(): return hero.kb_px == 0.0, 60)
+	check(hero.position.x < 104.0, "and it drives him out to his side (%d)" % hero.position.x)
+	hero.position = Vector2(92, 250)
+	hero.hp = 1000
+	hero.safe_until = Game.now() + 100000
+	await until(func(): return it.state == "strikes", 400)
+	check(it.position.x > 150.0 and it.at_.y == 250.0 and it.great.flaws.size() == 3, "it hammers where Lio is")
+	await frames(8)
+	check(things.call(Smithy.Fire).size() == 1, "and there is fire to both sides")
+	hero.touch_attack = true
+	await until(func(): return it.great.done[2], 60)
+	check(it.great.done == [false, false, true] and not it.great.burns(Vector2(120, 250)) and it.great.burns(Vector2(120, 196)), "a blow of his on a flaw, and that part of it is steel, and bears him")
+	full = it.hp
+	for i in 2:
+		hero.position = Vector2(92, Smithy.Great.FLAWS[i])
+		await frames(20)
+		hero.dir = 0
+		hero.touch_attack = true
+		await until(func(): return it.great.done[i], 80)
+	check(it.great.rose >= 0 and it.state == "gapes", "all three: it is done,")
+	full = it.hp
+	await until(func(): return it.state == "bonked", 200)
+	check(full - it.hp == roundi(it.max_hp * CinderGolem.HURT["great"]) and it.stays > 3000, "it goes up, and comes down on the golem: KLANG! (%d)" % (full - it.hp))
+	await until(func(): return not it.great.visible, 100)
+	check(it.great.flaws.is_empty() and not it.great.burns(Vector2(120, 150)), "and the mould is empty")
+
+	does.call("great", Vector2(-70, 40), Vector2(150, 100))
+	hero.position = Vector2(50, 180)
+	hero.safe_until = Game.now() + 100000
+	await until(func(): return it.great.there() and it.great.rows() > 230.0, 400)
+	it.great.began = Game.now() - 8650
+	await until(func(): return it.state == "shakes", 400)
+	check(it.great.heat() == 4 and red.call(hero.position) and not it.great.burns(Vector2(120, 196)), "gone black: it shakes its head,")
+	hero.safe_until = 0
+	hero.hp = 1000
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("splinter") and not it.great.visible, "and smashes it, as it does with all (%d)" % (1000 - hero.hp))
+
+	# wherever Lio stands, it gets at him
+	var safe := []
+	for at: Vector2 in [Vector2(6, 42), Vector2(234, 42), Vector2(6, 302), Vector2(234, 302), Vector2(120, 42), Vector2(6, 170), Vector2(234, 170), Vector2(52, 92), Vector2(188, 212)]:
+		for move: String in ["swords", "anvil", "bellows", "klang", "great"]:
+			var from := it._stand(at.move_toward(Vector2(120, 170), 74.0))
+			if move == "klang":                        # (that is for whoever comes near it)
+				from = it._stand(at + Vector2(38 if at.x < 120.0 else -38, 4))
+				if Smithy.far(at, from) > CinderGolem.NEAR:
+					continue
+			it.roused = false
+			if move == "klang":
+				stands.call(at - from, from)
+				it.left_ = 1
+				it.attack = move
+				it._aims_at(hero)
+				it._enter("raises")
+			elif move == "great":
+				does.call(move, at - from, CinderGolem.HAUL)
+			else:
+				does.call(move, at - from, from)
+			for i in 900:
+				hero.position = at
+				hero.kb_px = 0
+				if it.great.there() and it.great.rows() > 235.0 and it.great.heat() < 4:
+					it.great.began = Game.now() - 8700     # (its hammering is one thing, and what comes then another)
+				if hero.hp < 1000 or it.state == "rest" and it.state_at > Game.now() and things.call(Smithy.Splinter).is_empty():
+					break
+				await get_tree().physics_frame
+			if hero.hp == 1000:
+				safe.append([move, at, it.position])
+			await until(func(): return it.state == "rest", 200)
+	check(safe.is_empty(), "wherever Lio keeps to, all of it reaches him %s" % [safe])
+
+	stands.call(Vector2(0, 30))
+	hero.safe_until = Game.now() + 100000
+	for i in 3:
+		Smithy.Sword.thrown(it, it.position, 40.0, Vector2(50 + 60 * i, 250)).born -= 1000
+	await frames(2)
+	it.hp = 5
+	it.take_hit(40, hero.position, blow)
+	check(it.dead and not it.marker.visible, "it falls on its knees")
+	await until(func(): return is_instance_valid(it.freed), 600)
+	check(it.freed != null and it.freed.entry["name"] == "The Forge Warden" and not is_instance_valid(it.anvil), "the shadow burns off: the Forge Warden, by its anvil")
+	check(it.swords().all(func(s): return s.done >= 0), "and all that it never finished is done")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	check(level().hud.title == "Cleansed!", "It wags its chain")
+	await until(func(): return it.crucible.how == "cracks", 300)
+	check(it.crucible.how == "cracks" and level().get_script().resource_path.ends_with("arena.gd"), "and then the great crucible cracks")
 	check(await wait_for("overworld.gd", 900), "and home")
 
 

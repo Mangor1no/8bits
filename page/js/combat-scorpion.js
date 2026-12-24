@@ -56,9 +56,9 @@ const ssAloft = h => !!h.toss && cb.g - h.toss.g0 < h.toss.ms;
 function ssOn(e, x, y) {                               // where a blow meets it: anywhere on what it stands on, or lies on (nearOn)
   const [w, d] = SS_SUNK.includes(ssAct(e)?.st) ? [26, 13] : [36, 18], q = Math.hypot((x - e.x) / w, (y - e.y) / d); return q <= 1 ? { x, y } : { x: e.x + (x - e.x) / q, y: e.y + (y - e.y) / q };
 }
-function ssHarms(move, what, dmg, inside, x, y) {      // x, y: where from. 'hurt': it did; true: he has dodged it
-  const h = cb.hero, was = h.hurtAt; if (!inside(h.x, h.y) && !cb.stepFrom || !cbStrikeHero(ssIt(), inside, what, dmg)) return false; if (h.hurtAt !== cb.g || was === cb.g) return true;
-  const [px, hgt] = SS_BLOWS[move]; cbHeroStruck({ x, y: Math.hypot(h.x - x, h.y - y) > 2 ? y : y - 4 }, null, dmg); h.knock.v = px; if (hgt) { h.knock.ms = 480; h.knock.until = cb.g + 480; h.toss = { g0: cb.g, ms: 480, hgt }; } return 'hurt';
+function ssHarms(move, what, dmg, inside, x, y, by = ssIt(), blows = SS_BLOWS) {              // x, y: where from. 'hurt': it did; true: he has dodged it
+  const h = cb.hero, was = h.hurtAt; if (!inside(h.x, h.y) && !cb.stepFrom || !cbStrikeHero(by, inside, what, dmg)) return false; if (h.hurtAt !== cb.g || was === cb.g) return true;
+  const [px, hgt] = blows[move]; cbHeroStruck({ x, y: Math.hypot(h.x - x, h.y - y) > 2 ? y : y - 4 }, null, dmg); h.knock.v = px; if (hgt) { h.knock.ms = 480; h.knock.until = cb.g + 480; h.toss = { g0: cb.g, ms: 480, hgt }; } return 'hurt';
 }
 function ssHurt(e, h, notes) {                         // a blow on it (cbHit): on its back, stuck, or with its tail empty it is soft
   const k = cb.dunes && BOSSES[e.boss]?.desert && !h.own ? SS_SOFT[ssAct(e)?.st] : null; if (k) { h.dmg = Math.round(h.dmg * k); notes.push(k > 1.3 ? 'ITS BELLY: +50%' : 'SOFT: +25%'); }
@@ -87,7 +87,7 @@ const ssRound = k => { const t = (-2.7 + 5.4 * k) * 180 / Math.PI, [x, y] = uv(t
 function ssBegins(e, a) {                              // nobody. But something runs round below the sand
   const K = ssOf(); K.on = true; [e.x, e.y] = ssRound(0); e.aim = 90; ssTurned(e); ssRidge(e.x, e.y, [1, 0]);
   bdAdd({ dunes: 'air', over: true, update: () => ssLives(e), draw: ssLight }); for (const near of [false, true]) bdAdd({ dunes: 'air', sortY: () => e.y + (near ? 0.2 : -0.2), draw: ctx => ssStars(ctx, e, near) });
-  avCols().forEach((c, i) => bdAdd({ dunes: 'air', sortY: () => c.y1 + 0.1, draw: ctx => { if ($('ground').value.startsWith('temple')) blit(ctx, SS_PIC.caps, i * 19, 0, 19, 33, Math.round(c.x) - 9, c.y1 - 33); } }));
+  avCols().forEach((c, i) => bdAdd({ dunes: 'air', sortY: () => c.y1 + 0.1, draw: ctx => { if ($('ground').value.startsWith('temple')) blit(ctx, SS_PIC.caps, i * 19, 0, 19, 33, Math.round(c.x) - 9, c.y1 - 30); } }));
   ssEnter(e, a, 'hides');
 }
 function ssTurn(e, a) {
@@ -287,24 +287,26 @@ function ssLight(ctx) {                                // two lines of light, in
   }
 }
 function ssStars(ctx, e, near) {                       // round and round over its head, while it all goes round in it
-  const st = ssAct(e)?.st; if (e.dead || st !== 'dazed' && st !== 'stuck') return; const [ox, oy] = ssAhead(e, st === 'stuck' ? 18 : 22), up = st === 'stuck' ? 40 : 30;
-  for (let i = 0; i < 4; i++) { const t = cb.g * 0.0052 + i * Math.PI / 2; if (Math.sin(t) >= 0 !== near) continue; const x = Math.round(ox + 24 * Math.cos(t)) - 2, y = Math.round(oy + 6 * Math.sin(t) - up + 2 * Math.sin(cb.g * 0.004 + i)) - 2; for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) if (AV_STAR[j][k] === '#') { ctx.fillStyle = Math.abs(j - 2) + Math.abs(k - 2) > 1 ? '#ffa644' : '#ffe89e'; ctx.fillRect(x + k, y + j, 1, 1); } }
+  const st = ssAct(e)?.st; if (e.dead || st !== 'dazed' && st !== 'stuck') return; const [ox, oy] = ssAhead(e, st === 'stuck' ? 18 : 22); ssRing(ctx, ox, oy - (st === 'stuck' ? 40 : 30), near);
+}
+function ssRing(ctx, ox, oy, near) {
+  for (let i = 0; i < 4; i++) { const t = cb.g * 0.0052 + i * Math.PI / 2; if (Math.sin(t) >= 0 !== near) continue; const x = Math.round(ox + 24 * Math.cos(t)) - 2, y = Math.round(oy + 6 * Math.sin(t) + 2 * Math.sin(cb.g * 0.004 + i)) - 2; for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) if (AV_STAR[j][k] === '#') { ctx.fillStyle = Math.abs(j - 2) + Math.abs(k - 2) > 1 ? '#ffa644' : '#ffe89e'; ctx.fillRect(x + k, y + j, 1, 1); } }
 }
 
 // ---- small things
-function ssOnce(name, w, h, ax, ay, n, row, ms, x, y, low) { const g0 = cb.g; x = Math.round(x); y = Math.round(y); return bdAdd({ dunes: name, y, ground: !!low, until: g0 + n * ms, draw: ctx => blit(ctx, SS_PIC[name], Math.floor((cb.g - g0) / ms) * w, row * h, w, h, x - ax, y - ay) }); }          // a row of drawings, one after another, and gone
+function ssOnce(name, w, h, ax, ay, n, row, ms, x, y, low, pic = SS_PIC[name]) { const g0 = cb.g; x = Math.round(x); y = Math.round(y); return bdAdd({ dunes: name, y, ground: !!low, until: g0 + n * ms, draw: ctx => blit(ctx, pic, Math.floor((cb.g - g0) / ms) * w, row * h, w, h, x - ax, y - ay) }); }          // a row of drawings, one after another, and gone
 const ssBurst = (x, y, big = false) => ssOnce('burst', 144, 120, 72, 90, 8, big ? 1 : 0, SS_STEP, x, y + 1), ssPuff = (x, y, size, low = false) => ssOnce('puff', 36, 36, 18, 18, 6, size, 75, x, y, low);
 function ssHole(x, y) { const o = ssOnce('hole', 112, 64, 56, 30, 5, 0, 420, x, y, true); o.floor = o.draw; o.draw = null; }          // where it went in, or came out: the sand runs back into it
 function ssDust(e, every) { const K = ssOf(); if (cb.g - K.puffed < every) return; K.puffed = cb.g; ssPuff(e.x - K.way[0] * 34 + Math.random() * 18 - 9, e.y - K.way[1] * 20 + Math.random() * 6 - 3, 1 + Math.floor(Math.random() * 2), true); }
-function ssShards(x, y, n, wide, high) {               // splinters of glass: they fly, they turn, they lie there, and the sand has them
-  const g0 = cb.g, r = (a, b) => a + Math.random() * (b - a), bits = Array.from({ length: n }, (_, i) => { const [ux, uy] = ssToward(360 * (i + Math.random()) / n), q = wide * Math.random(), v = r(24, 88), z = Math.random() * high, vz = r(50, 150); return { px: ux * q, py: uy * q, vx: ux * v, vy: uy * v, z, vz, kind: Math.floor(Math.random() * 4), ms: (vz + Math.sqrt(vz * vz + 660 * z)) / 330 * 1000 }; });
+function ssShards(x, y, n, wide, high, pic = SS_PIC.shard, kinds = [0, 1, 2, 3], up = 0) {          // splinters of glass: they fly, they turn, they lie there, and the sand has them; up: so high they set off
+  const g0 = cb.g, r = (a, b) => a + Math.random() * (b - a), bits = Array.from({ length: n }, (_, i) => { const [ux, uy] = ssToward(360 * (i + Math.random()) / n), q = wide * Math.random(), v = r(24, 88), z = up + Math.random() * high, vz = r(50, 150); return { px: ux * q, py: uy * q, vx: ux * v, vy: uy * v, z, vz, kind: kinds[Math.floor(Math.random() * kinds.length)], ms: (vz + Math.sqrt(vz * vz + 660 * z)) / 330 * 1000 }; });
   bdAdd({ dunes: 'shard', over: true, until: g0 + Math.max(...bits.map(b => b.ms)) + 900, draw: ctx => bits.forEach((b, i) => {
-    const ms = Math.min(cb.g - g0, b.ms), t = ms / 1000, late = cb.g - g0 - b.ms; if (late >= 900) return; const f = late < 0 ? (Math.floor(cb.g / 50) + i) % 4 : late < 450 ? 4 : 5; blit(ctx, SS_PIC.shard, f * 14, b.kind * 14, 14, 14, Math.round(x + b.px + b.vx * t) - 7, Math.round(y + b.py + b.vy * t - Math.max(0, b.z + b.vz * t - 165 * t * t)) - 7); }) });
+    const ms = Math.min(cb.g - g0, b.ms), t = ms / 1000, late = cb.g - g0 - b.ms; if (late >= 900) return; const f = late < 0 ? (Math.floor(cb.g / 50) + i) % 4 : late < 450 ? 4 : 5; blit(ctx, pic, f * 14, b.kind * 14, 14, 14, Math.round(x + b.px + b.vx * t) - 7, Math.round(y + b.py + b.vy * t - Math.max(0, b.z + b.vz * t - 165 * t * t)) - 7); }) });
 }
-function ssSays(x, y, text) {                          // what one hears: it jumps out, letter by letter, shakes, and drops
+function ssSays(x, y, text, pic = SS_PIC.word, letters = 'BONKSIPACL!', row = 0) {               // what one hears: it jumps out, letter by letter, shakes, and drops
   const g0 = cb.g, n = text.length; x = Math.round(bdHeld(x, 34, 206)); y = Math.round(Math.max(44, y)); bdAdd({ dunes: 'word', over: true, until: g0 + n * 38 + 600, draw: ctx => { for (let i = 0; i < n; i++) {
     const ms = cb.g - g0 - i * 38, late = ms - 300; if (ms < 0 || late > 200) continue; const px = (i - (n - 1) / 2) * 13 + (ms > 130 && ms < 330 ? Math.floor(ms / 33) % 2 * 2 - 1 : 0), py = -12 * Math.sin(Math.PI / 2 * Math.min(1, ms / 130)) - 4 * Math.sin(Math.PI * i / Math.max(1, n - 1)) + (late > 0 ? 0.0007 * late * late : 0);
-    blit(ctx, SS_PIC.word, ('BONKSIPACL!'.indexOf(text[i]) * 2 + (ms > 90 && ms < 200 || late > 0 ? 1 : 0)) * 22, 0, 22, 26, Math.round(x + px) - 11, Math.round(y + py) - 20); } } });
+    blit(ctx, pic, (letters.indexOf(text[i]) * 2 + (ms > 90 && ms < 200 || late > 0 ? 1 : 0)) * 22, row * 26, 22, 26, Math.round(x + px) - 11, Math.round(y + py) - 20); } } });
 }
 
 // ---- its end: the noon goes out of its tail, glass by glass. And there is a small one: it snips at him, twice, and scuttles under a stone

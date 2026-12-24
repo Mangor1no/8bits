@@ -459,13 +459,15 @@ class Shards extends Node2D:
 	var bits: Array = []                               # of each: where on the ground, how high, how it goes, how fast up, which one, when it came down
 	var sheet := Game.tex(SHEET % "shard")
 
-	static func fly(parent: Node, at: Vector2, n: int, wide: float, high: float, up := 0.0) -> void:
+	static func fly(parent: Node, at: Vector2, n: int, wide: float, high: float, up := 0.0, sheet_: Texture2D = null, kinds := [0, 1, 2, 3]) -> void:
 		var s := Shards.new()
+		if sheet_:
+			s.sheet = sheet_
 		s.position = at.round()
 		s.z_index = 1
 		for i in n:
 			var a := TAU * (i + randf()) / n
-			s.bits.append([Vector2.from_angle(a) * GROUND * wide * randf(), up + randf() * high, Vector2.from_angle(a) * GROUND * randf_range(24.0, 88.0), randf_range(50.0, 150.0), randi() % 4, -1])
+			s.bits.append([Vector2.from_angle(a) * GROUND * wide * randf(), up + randf() * high, Vector2.from_angle(a) * GROUND * randf_range(24.0, 88.0), randf_range(50.0, 150.0), kinds.pick_random(), -1])
 		parent.add_child(s)
 
 	func _process(dt: float) -> void:
@@ -501,17 +503,22 @@ class Shards extends Node2D:
 
 class Words extends Node2D:
 	## What one hears: BONK! SNIP! SNAP! It jumps out, letter by letter, shakes, and drops.
-	const LETTERS := "BONKSIPACL!"
 	const CELL := Vector2(22, 26)
 	const FOOT := Vector2(11, 20)
 	const EACH := 38
 	const HOLDS := 300
 	var text := ""
 	var born := Game.now()
+	var letters := "BONKSIPACL!"
+	var row := 0
 	var sheet := Game.tex(SHEET % "word")
 
-	static func say(parent: Node, at: Vector2, what: String) -> void:
+	static func say(parent: Node, at: Vector2, what: String, letters_ := "", sheet_: Texture2D = null, row_ := 0) -> void:
 		var w := Words.new()
+		if sheet_:
+			w.letters = letters_
+			w.sheet = sheet_
+			w.row = row_
 		w.position = Vector2(clampf(at.x, 34.0, 206.0), maxf(44.0, at.y)).round()
 		w.text = what
 		w.z_index = 9
@@ -535,4 +542,4 @@ class Words extends Node2D:
 				at.x += [-1.0, 1.0][ms / 33 % 2]
 			if late > 0:
 				at.y += 0.0007 * late * late
-			draw_texture_rect_region(sheet, Rect2(at.round() - FOOT, CELL), Rect2(Vector2(LETTERS.find(text[i]) * 2 + int(ms > 90 and ms < 200 or late > 0), 0) * CELL, CELL))
+			draw_texture_rect_region(sheet, Rect2(at.round() - FOOT, CELL), Rect2(Vector2(letters.find(text[i]) * 2 + int(ms > 90 and ms < 200 or late > 0), row) * CELL, CELL))

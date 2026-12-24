@@ -223,7 +223,7 @@ def _voronoi(loc, size, seed):
 
 
 def _drawn(F, shapes, owner, own, solid, loc, lit, band, n, glow):
-    """Shade every piece the way a pixel artist draws one (the Forge Warden's _rock): each piece (a part, as one
+    """Shade every piece the way a pixel artist draws one: each piece (a part, as one
     connected patch on screen) gets a flat gradient across itself from the upper-left light, a bevel that rolls
     its rim toward or away from the light, a lit top edge and a little mottling tied to its surface, in hard bands.
     Not the 3D curvature: that is what made the bosses read as renders."""

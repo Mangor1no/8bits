@@ -1,4 +1,4 @@
-"""Big creatures drawn in 2D, the Forge Warden's way (cast/cleansed.py: _rock, _put, _grooves), for the bosses.
+"""Big creatures drawn in 2D, as piles of outlined pieces, for the bosses.
 
 A drawing is a pile of pieces painted back to front: each piece is a flat 2D shape (a chipped superellipse,
 a tapered limb) filled from a hand-picked five-tone ramp. Every piece is shaded like a drawn one, not a

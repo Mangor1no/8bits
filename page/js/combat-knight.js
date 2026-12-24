@@ -247,8 +247,9 @@ function bkSays(x, y, text, holds = 1100, theirs = false) {             // the f
 
 // ---- the ground: night, and snow. It is trodden down where they walk, and it snows into the prints
 function bkSnow(path = BK_PIC.snow) {
-  const p = Object.assign(document.createElement('canvas'), { width: CB.W, height: CB.H }).getContext('2d'), S = { laid: false, prints: [], steps: new Map() }, lay = ([x, y, w], half) => { for (let j = -1; j <= 1; j++) { const r = w > 1 && j ? w - 1 : w; p.drawImage(img(path), half * CB.W + x - r, y + j, 2 * r + 1, 1, x - r, y + j, 2 * r + 1, 1); } };
+  const p = Object.assign(document.createElement('canvas'), { width: CB.W, height: CB.H }).getContext('2d'), S = { laid: false, prints: [], steps: new Map() }, lay = ([x, y, w], half, deep = 1) => { for (let j = -deep; j <= deep; j++) { const r = deep > 1 ? Math.round(w * Math.sqrt(1 - (j / (deep + 0.4)) ** 2)) : w > 1 && j ? w - 1 : w; p.drawImage(img(path), half * CB.W + x - r, y + j, 2 * r + 1, 1, x - r, y + j, 2 * r + 1, 1); } };
   S.treads = (x, y, w) => { if (S.laid && x > 4 && x < CB.W - 5 && y > 36 && y < CB.H - 2) { S.prints.push([x, y, w, cb.g]); lay(S.prints.at(-1), 1); } };
+  S.turns = (x, y, r) => { if (S.laid && y > 36) lay([Math.round(x), Math.round(y), Math.round(r)], 1, Math.max(1, Math.floor(r * 0.6))); };             // (a round spot of the other half, for good)
   S.clears = there => { S.prints = S.prints.filter(q => { const goes = there(q[0], q[1]); if (goes) lay(q, 0); return !goes; }); };
   S.seen = () => { const im = img(path); if (!S.laid && ready(im)) { S.laid = true; p.drawImage(im, 0, 0, CB.W, CB.H, 0, 0, CB.W, CB.H); } while (S.prints.length && cb.g - S.prints[0][3] > BK_COLD) lay(S.prints.shift(), 0); return S.laid ? p.canvas : null; }; return S;
 }
