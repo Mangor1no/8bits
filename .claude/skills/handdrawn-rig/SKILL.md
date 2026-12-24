@@ -685,6 +685,10 @@ the marsh and all that mud does, `freed.py` the Marshmother.
   With unfinished art in the tree, build from `git archive HEAD` (plus the font) in another folder and copy `play/` back.
 - Keep a boss's second sheet loaded (`pages`): with the processor slowed four times, its first use in a fight halts the picture
   for 33 to 50 ms. So does a shader's first use (`combat-hit-feel`).
+- **On the page every picture has to be there before he needs it.** Who hides at the start (the Troll under his heap, the Siren, the Bog Wyrm) had
+  his first sheet asked for only as he came out, and was gone for half a second (`cbBoss` asks for all of them now). A picture that failed once was
+  never asked for again, so on one visit the Troll rolled through the whole fight as a shadow without a ball (`img` tries four more times). From the disk
+  neither can be seen: open the live page once in a fresh browser, with the game loading beside it, and look at each move.
 
 ## Pipeline per creature
 1. Draw one standing pose in all five views, beside the hero and a CraftPix animal, until it is one animal.

@@ -39,8 +39,13 @@ const GAP = { melee: 30, far: 86 };            // how far the Hero tab's dummy s
 
 const $ = id => document.getElementById(id);
 const imgs = {};
-function img(path) {
-  if (!imgs[path]) { const im = new Image(); im.src = A + path + RELEASE; im.onerror = () => { im.bad = true; }; imgs[path] = im; }
+function img(path) {                                  // one that didn't arrive is asked for again, four times: given up at once, it was missing for the whole visit
+  if (!imgs[path]) {
+    const im = imgs[path] = new Image(); let again = 0;
+    im.onload = () => { im.bad = false; };
+    im.onerror = () => { im.bad = true; if (RELEASE && again < 4) setTimeout(() => { im.src = A + path + RELEASE + '&again=' + again; }, 500 << again++); };
+    im.src = A + path + RELEASE;
+  }
   return imgs[path];
 }
 const ready = im => im && im.complete && !im.bad && im.naturalWidth > 0;

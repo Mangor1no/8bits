@@ -8,7 +8,7 @@ const cbBossDeg = (B, deg) => B.dirs.length === 1 ? B.dirs[0]          // the sh
   : B.dirs.reduce((best, d) => Math.abs(angDiff(deg, DIR_DEG[d])) < Math.abs(angDiff(deg, DIR_DEG[best])) ? d : best, B.dirs[0]);
 function cbBoss(kind) {
   const B = BOSSES[kind], e = cbEnemy(0);
-  for (const [, , , sheet] of Object.values(B.anims)) if (sheet) img(sheet);   // now, or it vanishes at its first strike while they load
+  for (const sheet of [B.sheet, ...Object.values(B.anims).map(a => a[3])]) if (sheet) img(sheet);   // now, or it vanishes at its first strike while they load; the first one, too: who hides at the start needs it only as he comes out
   if (B.was) img(B.cleansed.sheet);
   if (B.shadowL) img(FX(PROJ.impacts['step-dust'].sheet));      // (gbDust)
   if (B.briar) Object.values(BRIAR).forEach(img);
