@@ -106,6 +106,7 @@ static func build_groups() -> Dictionary:
 			Vector2i(int(b["anchor"][0]), int(b["anchor"][1])), b["dirs"], b["anims"]))
 		bosses[-1]["below"] = roots.get(b.get("was", ""), 0)          # (it stands on the same roots as who it was)
 		bosses[-1]["rock"] = k == "siren"
+		bosses[-1]["hole"] = k == "bog-wyrm"
 	g["Bosses"] = bosses
 	return g
 
@@ -128,7 +129,9 @@ static func _entry(name: String, sub: String, sheets: Array, frame: Vector2i, an
 
 
 static func under_it(e: Dictionary) -> Sprite2D:
-	## Its shadow, or the rock that the Siren sits on.
+	## Its shadow, or the rock that the Siren sits on; the Bog Wyrm stands in a hole, and that is drawn with it.
+	if e.get("hole", false):
+		return Sprite2D.new()
 	if e.get("rock", false):
 		var rock := Sung.picture("rock", Vector2i(76, 56), Vector2i(38, 40))
 		rock.frame = 7

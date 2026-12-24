@@ -67,14 +67,15 @@ case "$cmd" in
     sync_art
     godot --import >/dev/null 2>&1 || true
     ensure_image
-    # the parts don't depend on each other, so they run side by side: a quarter of the time
-    groups=("road places" "bosses look" "hound thornmother sentinel" "bramblebeast mirror" "pip caravan" "siren")
+    # the parts don't depend on each other, so they run side by side; and the game's clock counts ticks (Game.counted),
+    # so they play as fast as the machine can, and always alike
+    groups=("road places" "bosses look" "hound thornmother sentinel" "bramblebeast mirror" "pip caravan" "siren" "wyrm")
     [ $# -eq 0 ] || groups=("$*")
     rm -f /tmp/kotl-godot-test-*.log
     for i in "${!groups[@]}"; do
       # a hard limit too: a test script that fails to compile never starts its own watchdog
       docker run --rm -v "$ROOT":/work -w /work/game --entrypoint timeout "$IMAGE" 500 \
-        godot --headless -- --test ${groups[$i]} >"/tmp/kotl-godot-test-$i.log" 2>&1 &
+        godot --headless --fixed-fps 60 -- --test --counted ${groups[$i]} >"/tmp/kotl-godot-test-$i.log" 2>&1 &
     done
     wait
     cat /tmp/kotl-godot-test-*.log >/tmp/kotl-godot.log

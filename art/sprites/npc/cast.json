@@ -1936,28 +1936,36 @@
    "region": "cleansed",
    "sheet": "npc/cleansed/the-marshmother.png",
    "frame": [
-    96,
-    48
+    136,
+    88
    ],
    "anchor": [
-    48,
-    42
+    66,
+    68
    ],
    "dirs": [
-    "down",
-    "left",
-    "right"
+    "down"
    ],
    "anims": {
     "idle": [
      0,
      8,
-     140
+     167
     ],
     "talk": [
-     3,
+     1,
      6,
-     130
+     125
+    ],
+    "shake": [
+     2,
+     8,
+     125
+    ],
+    "wag": [
+     3,
+     8,
+     125
     ]
    }
   },

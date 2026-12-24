@@ -548,8 +548,35 @@ Teacher Maris.
 - **What hangs in the air doesn't push** (`Sung.NOBODY`): a note over his head eased him 6 px off his place, and only a test that asked where he stood said so.
 - **On the page** no two bosses may use the same name for the shape of a move (`GB_DUPES`): the Mirror Knight had `under` already. An effect's light lies as far
   above its place as its own picture has it: measure it once (`sgFlare`).
-- **Test a fight by parts** (`scripts/godot test siren`, a minute): each boss is a function of `slice_test.gd`, and the whole test runs them side by side. Put him
+- **Test a fight by parts** (`scripts/godot test siren`, a quarter of a minute): each boss is a function of `slice_test.gd`, and the whole test runs them side by side. Put him
   where the check needs him in every frame, or chance decides (a boat that comes round the other side, a note that hangs over her).
+
+## One that wears the mud (the Bog Wyrm, 2026-12-24)
+`src/handdrawn/bogwyrm/`: a salamander's head and neck out of a hole, all of it mud but for two small blue hands. `whole.py` draws it at full length, `things.py`
+the marsh and all that mud does, `freed.py` the Marshmother.
+- **Her fight is one sentence: the marsh is dry, so she wears the last of its mud, and the mud fights.** One rule comes out of it, and every move keeps to it: dark
+  is wet, keep off; pale is dry, one blow and it breaks. It came from the animal: real sirens dig in and wear a dry skin till the water comes back.
+- **Then its colour is a word, and nothing else may say it.** On the page the knight's blows dazzle, and that tints a foe gold: wet mud looked dry. No tint of
+  any status lies on it now (`gbDraw`).
+- **"The open mouth is so weird"** (the user, on the first one): two jaws like a duck's bill, rows of teeth, a throat that began at the lips. A mouth is **one gape**:
+  skin at its corners from the upper lip to the lower, the inside darker the deeper it goes, the tongue low on the floor of it, a lip one or two pixels thin, no
+  teeth but two fangs. From the front the head is thrown back less than planned, or one looks up its palate.
+- **Eight sides of a tube are inked, not drawn eight times**: neck, skull and jaw are solids laid out once (`lib/plate.py`), and the folds run round them unbroken.
+  What grows on it (gills, reeds, the lily) has fixed roots and a lag with a limit: stretched, a gill was a rope.
+- **A long body is strung along a line** (`whole.py`): half an ellipse from hole to hole and straight down from both, in sixteen ways, so a leap or a stitch can
+  lie at any angle and nothing is ever turned as an image. A seam is one stitch, many times over. Its tail thins to a point: cut off, it was a hose.
+- **It never stands on the floor, it comes out of it**: the hole's far lip lies behind the body, the near one before it, its hands on the rim, and no shadow.
+  In the air it has one, an ellipse along its way that grows and shrinks with what is over the ground.
+- **Dry is another palette and cracks in fixed places**, so it can dry while it moves: from the head down, over the last drawings of the shake.
+- **Where it swims the floor says so**: slabs that tilt up over it every 13 px and settle behind it. That is its anticipation; the ring comes only then.
+- **A warning for what already lies over the floor goes on top of it.** The mark of the tightening thread was hidden under the loops: each loop carries its own now, drawn
+  over it, and trembles by one pixel.
+- **Eight views, a narrow strike, a player anywhere**: at 19 degrees off its line he stood untouched. It comes up only where he lies on one of its eight lines.
+- **What is drawn round a player has to be seen inside, too**: swallowed, his lantern shines through the neck, and sinks with each chew.
+- **Film what the demo's Lio is too good for.** He never gets swallowed, never leaves the dry coat standing. A film of one who stands still showed that the page let him
+  out before the spit, unthrown; the tests and six whole fights had passed.
+- **The tests run on a counted clock** (`Game.counted`, `--counted` with `--fixed-fps 60`): the game's time is its ticks, not the wall's. All of it takes 25 s
+  instead of a minute and a half, and nothing depends on how busy the machine is.
 
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
@@ -695,4 +722,8 @@ Teacher Maris.
   what, and the rear axle further in). All done: "Good. Next boss".
 - 2026-12-24: the Siren of Grey Water drawn anew: 66 drawings a view, 528 in all (idle 8, sing_windup 4, sing 8, beat 6, slap_windup 4, slap 6, dive 6, leap 8,
   daze 8, death 8), in the game and on the page (cell 160, four pages), with Teacher Maris (idle 8, talk 6, shake 8). A fight of her own: the tide, the Refrain, Tail
-  Slap, Siren Song, Undertow, Hold the Note, the Choir. Waiting for the verdict.
+  Slap, Siren Song, Undertow, Hold the Note, the Choir. "Very nice. Next boss".
+- 2026-12-24: the Bog Wyrm drawn anew: 95 drawings a view, 760 in all (idle 8, dry 8, snap_windup 4, snap 8, shake_windup 3, shake 8, dive 5, rise 6, gulp 6, chew 8,
+  spit 6, burst 4, daze 8, husk 5, death 8), and 24 more at full length in sixteen ways, in the game and on the page (cell 160, five pages), with the Marshmother
+  (idle 8, talk 6, shake 8, wag 8). "The open mouth is so weird", while it was being drawn: one gape now. A fight of its own: Breach, Stitch, Gulp, Head First,
+  Shake, the Old Skin. Waiting for the verdict.

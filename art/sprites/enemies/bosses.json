@@ -1540,13 +1540,13 @@
   "name": "Bog Wyrm",
   "chapter": 9,
   "sheet": "enemies/bog-wyrm.png",
-  "cell": 180,
+  "cell": 160,
   "anchor": [
-   90,
-   173
+   80,
+   124
   ],
-  "top": 40,
-  "shadowW": 70,
+  "top": 49,
+  "shadowW": 29,
   "dirs": [
    "east",
    "south-east",
@@ -1561,20 +1561,99 @@
    "idle": [
     0,
     8,
-    130
+    167
+   ],
+   "dry": [
+    8,
+    8,
+    167
+   ],
+   "snap_windup": [
+    16,
+    4,
+    167
    ],
    "snap": [
+    0,
     8,
+    83,
+    "enemies/bog-wyrm-2.png"
+   ],
+   "shake_windup": [
     8,
-    80
+    3,
+    167,
+    "enemies/bog-wyrm-2.png"
+   ],
+   "shake": [
+    16,
+    8,
+    83,
+    "enemies/bog-wyrm-2.png"
+   ],
+   "dive": [
+    0,
+    5,
+    83,
+    "enemies/bog-wyrm-3.png"
+   ],
+   "rise": [
+    8,
+    6,
+    83,
+    "enemies/bog-wyrm-3.png"
+   ],
+   "gulp": [
+    16,
+    6,
+    83,
+    "enemies/bog-wyrm-3.png"
+   ],
+   "chew": [
+    0,
+    8,
+    83,
+    "enemies/bog-wyrm-4.png"
+   ],
+   "spit": [
+    8,
+    6,
+    83,
+    "enemies/bog-wyrm-4.png"
+   ],
+   "burst": [
+    16,
+    4,
+    83,
+    "enemies/bog-wyrm-4.png"
+   ],
+   "daze": [
+    0,
+    8,
+    167,
+    "enemies/bog-wyrm-5.png"
+   ],
+   "husk": [
+    8,
+    5,
+    83,
+    "enemies/bog-wyrm-5.png"
+   ],
+   "death": [
+    16,
+    8,
+    83,
+    "enemies/bog-wyrm-5.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/bog-wyrm-dissolve.png"
    ]
-  }
+  },
+  "was": "The Marshmother",
+  "reveal": 6
  },
  "thornmother": {
   "name": "The Thornmother",

@@ -16,13 +16,14 @@ function cbBoss(kind) {
   if (B.night) Object.values(BD_PIC).forEach(img);
   if (B.fog) Object.values(LC_PIC).forEach(img);
   if (B.sea) Object.values(SG_PIC).forEach(img);
+  if (B.mire) Object.values(BW_PIC).forEach(img);
   for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) img(s);      // what it summons
   return Object.assign(e, { boss: kind, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
-    act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!B.sea }, B.at ? { x: B.at[0], y: B.at[1] } : {});
+    act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
-  if (['slam', 'glass', 'bed', 'trek', 'song'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep) and the Siren's (sgStep)
+  if (['slam', 'glass', 'bed', 'trek', 'song', 'mire'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep), the Siren's (sgStep) and the Bog Wyrm's (bwStep)
   if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'current'].includes(a.kind)) return false;   // their objects strike
   if (a.r0 && Math.hypot((x - a.x) / a.r0, (y - a.y) / (a.r0 * 0.62)) <= 1) return false;   // a donut's safe middle
   if (a.kind === 'cone') {
@@ -68,7 +69,7 @@ function cbHeroStruck(e, a, dmg) {                   // the weight of a boss's h
   h.inv = Math.max(h.inv, cb.g + 260);                // one swing can't land twice
   cb.stopUntil = Math.max(cb.stopUntil, cb.real + (heavy ? 95 : 65));
   cb.shake = { from: cb.real, ms: heavy ? 260 : 180, amp: heavy ? 4 : 3 };
-  cbImpact(heavy && !cb.bed && !cb.trek && !cb.song ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night, nor in the fog, nor out of the water)
+  cbImpact(heavy && !cb.bed && !cb.trek && !cb.song && !cb.marsh ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night, nor in the fog, nor out of water or mud)
 }
 // its telegraphs on the ground: red, filling in as the attack comes
 function cbBossTelegraph(ctx, e) {
@@ -170,7 +171,7 @@ function cbDrawFall(ctx, e) {
     const f = Math.floor(Math.max(0, t) / S[2]), [a, col] = f < S[1] ? [S, f] : [I, Math.floor((t - S[1] * S[2]) / I[2]) % I[1]];
     for (const [ox, oy, ...r] of B.cleansed.feet ?? [[0, 0, ...(w > 64 ? [w * 5 / 16, 4] : [])]]) groundShadow(ctx, x + e.at[0], y + e.at[1], r[0], r[1], ox, oy);       // (a tree's roots are wide, and it has only its front; feet: there are several of them)
     show(P.sheet, col, a[0] + Math.max(0, P.dirs.indexOf(e.freed)), w, h, x + e.at[0] - P.anchor[0], y + e.at[1] - P.anchor[1], t < 0 ? '#ffea94' : null);
-  } else if (i < (B.was ? B.reveal - 2 : 3) && !B.sea) groundShadow(ctx, x, y, ...(B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]], ...(burn < 0 ? ['death', fell] : ['dissolve', i])) : [B.shadowW, B.shadowW * 0.3]));      // until the flames close over it
+  } else if (i < (B.was ? B.reveal - 2 : 3) && !B.sea && !B.mire) groundShadow(ctx, x, y, ...(B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]], ...(burn < 0 ? ['death', fell] : ['dissolve', i])) : [B.shadowW, B.shadowW * 0.3]));      // until the flames close over it
   if (burn < 0) show(sh0 || B.sheet, fell, r0 + d, c, c, x - B.ax, y - B.ay, cb.g < e.flashUntil ? '#ffffff' : null);
   else if (i < n1) show(sh1 || B.sheet, i, r1 + d, c, c, x - B.ax, y - B.ay);
   if (!B.was && i >= 6) cbSparks(ctx, x, y, burn - 6 * ms1);
@@ -258,7 +259,7 @@ function cbDrawHero(ctx, x, y, alpha = 1, tint = null) {
     return;
   }
   if (h.crumble && cb.g - h.crumble < 600) summonFrame(ctx, 'forge-golem', 'crumble', Math.floor((cb.g - h.crumble) / 100), d4, x - 14, y);
-  if (!tint && alpha === 1) { drawHero(ctx, cbWeapon(), action, dir, f, x, y, { aura: $('aura').checked, power: $('power').checked, noShadow: !!sgDeep() }); return; }
+  if (!tint && alpha === 1) { drawHero(ctx, cbWeapon(), action, dir, f, x, y, { aura: $('aura').checked, power: $('power').checked, noShadow: !!(sgDeep() || bwDeep()) }); return; }
   const oc = cbOff.getContext('2d');
   oc.clearRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
   drawHero(oc, cbWeapon(), action, dir, f, AX, AY, { aura: false, power: false, noShadow: true });
@@ -302,6 +303,7 @@ function cbDraw() {
   bdNight(ctx);
   lcFloor(ctx);
   sgWater(ctx);
+  bwFloor(ctx);
   if (cb.dim && g < cb.dim.until) {                  // an Art dims the field so its light reads
     const k = Math.min(1, (g - cb.dim.from) / 200, (cb.dim.until - g) / 300);
     ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
@@ -337,7 +339,7 @@ function cbDraw() {
     for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'back', f, a.row, h.x, h.y); }
     if (cb.redFox && g < cb.redFox.until) for (let k = 0; k < cb.redFox.clones; k++) cbDrawHero(c, Math.round(h.x + (k ? 12 : -12)), Math.round(h.y + 4), 0.65, ['#5a0a14', 0.75]);
     if (tk >= 0 && !hidden) groundShadow(c, h.x, h.y, Math.round(7 - 3 * Math.sin(tk * Math.PI)), 2.5);   // in the air: his shadow stays on the ground
-    const deep = sgDeep(ride);                       // in the Siren's water: so much lower, and cut off at its line
+    const deep = sgDeep(ride) || bwDeep(ride);       // in the Siren's water, or the marsh's: so much lower, and cut off at its line
     if (deep && !hidden) { c.save(); c.beginPath(); c.rect(Math.round(h.x) - 70, Math.round(h.y) - 100, 140, 103); c.clip(); cbDrawHero(c, Math.round(h.x), Math.round(h.y) + deep); c.restore(); }
     else if (!hidden) bdDim(c, h.x, h.y, q => cbDrawHero(q, Math.round(h.x), Math.round(h.y - ride)));
     for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'front', f, a.row, h.x, h.y); }
@@ -373,7 +375,7 @@ function cbDraw() {
   for (const b of cb.bolts) cbDrawBolt(ctx, b, g);
   for (const a of cb.anims) if (a.imp) {
     const f = Math.floor((g - a.g0) / (1000 / PROJ.impacts[a.name].fps)), x = Math.round(a.x), y = Math.round(a.y);
-    if (a.name === 'step-dust' && sgWetAt(y)) bdTint(ctx, x - 40, y - 40, 80, 80, '#8ee4de', p => impactFrame(p, a.name, f, x, y)); else impactFrame(ctx, a.name, f, a.x, a.y);       // (out of the water, no dust)
+    if (a.name === 'step-dust' && (sgWetAt(y) || bwWetAt(y))) bdTint(ctx, x - 40, y - 40, 80, 80, '#8ee4de', p => impactFrame(p, a.name, f, x, y)); else impactFrame(ctx, a.name, f, a.x, a.y);       // (out of the water, no dust)
   }
   for (const a of cb.anims) if (a.vfx && !a.under) vfxFrame(ctx, a.name, 'front', cbVfxK(a), a.dir, vx(a), vy(a));
   for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a));

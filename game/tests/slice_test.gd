@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "look"]
 
 var fails := 0
 var l: Node
@@ -95,6 +95,8 @@ func road() -> void:
 	check(sc.stage_sprite != null and sc.stage_sprite.texture != null, "a boss stands on the stage (%s; %s, %s, %s)" % [sc.current()["name"], sc.stage_sprite, sc.stage_sprite.texture if sc.stage_sprite else null, sc.anim_names()[sc.anim_i]])
 	sc.open_detail(7)
 	check(sc.current()["name"] == "The Siren of Grey Water" and sc.stage.get_child(-2).texture == Game.tex("enemies/siren-rock.png"), "the Siren sits on her rock there, too")
+	sc.open_detail(8)
+	check(sc.current()["name"] == "Bog Wyrm" and sc.stage.get_child(-2).texture == null, "and the Bog Wyrm stands in its hole")
 	sc.do("close")
 	await frames(2)
 	check(not get_tree().paused, "closing the showcase resumes the game")
@@ -1519,6 +1521,246 @@ func siren() -> void:
 	await until(func(): return sg.tide.water == Sung.Tide.CLEAR, 150)
 	check(sg.tide.water == Sung.Tide.CLEAR and get_tree().get_nodes_in_group("sung").all(func(n): return n == sg.fin and not n.visible), "the water is clear, and nothing of her song is left")
 	check(await wait_for("overworld.gd", 900), "and Saltmere has its teacher back")
+
+
+func wyrm() -> void:
+	# The Bog Wyrm: the floor dries and cracks, and out of it comes what the drained marsh has made of its last mud. What is dark is wet: keep off.
+	# What is pale is dry: one blow, and it breaks. From above it strikes, and it shakes itself; under the floor it leaps, sews, or opens its mouth
+	Game.go("arena", "start", "bog-wyrm")
+	await wait_for("arena.gd", 900)
+	var bw: BogWyrm = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var things := func(kind: Variant) -> Array:
+		return bw.get_parent().get_children().filter(func(n): return is_instance_of(n, kind))
+	await until(func(): return bw.state == "circles", 300)
+	check(bw.marsh.visible and bw.marsh.shown == 4 and not bw.sprite.visible and not bw.is_in_group("foe"), "the floor dries and cracks into plates")
+	await frames(60)
+	check(things.call(Mire.Once).size() >= 4 and Mire.far(bw.position, hero.position) < 120.0, "and something goes round him under it")
+	await until(func(): return bw.state == "roars", 400)
+	check(bw.sprite.visible and bw.is_in_group("foe") and bw.position == BogWyrm.SPOT and hero.hp == 1000 and things.call(Mire.Words).size() == 1, "up it comes: GLRRRRBBBLLL")
+
+	var stands := func(off: Vector2) -> void:
+		for left in get_tree().get_nodes_in_group("mire"):
+			left.goes()
+		bw._unmarked()
+		bw.held = null
+		bw.cries = false
+		bw.roused = false
+		bw.left_ = 0
+		bw.shaken = false
+		bw.state = "none"
+		bw.global_position = Vector2(120, 168)
+		bw._rest(100000)
+		bw.aim = Actor.dir8(off / BogWyrm.GROUND)
+		bw.dir = bw.aim
+		hero.visible = true
+		hero.set_physics_process(true)
+		hero.position = bw.position + off
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.toss_from = -10000
+		hero.kb_px = 0
+		hero.hp = 1000
+	var dives := func(move: String) -> void:
+		bw.turn_i = BogWyrm.TURNS.find(move)
+		bw._enter("dives")
+	var left_him := func(of: String) -> int:
+		return 1000 - bw.harm_of(of)
+	var hits_it := func(at: Vector2, way: int) -> int:
+		full = bw.hp
+		hero.position = at
+		hero.dir = way
+		hero._land(hero.moves["combo"][0])
+		return full - bw.hp
+	var whole_coat := roundi(bw.max_hp * BogWyrm.WHOLE)
+
+	stands.call(Vector2(0, 30))
+	bw.left_ = 1
+	bw._next(hero)
+	check(bw.state == "rears" and bw.marker.visible and bw.marker.holds(hero.position), "Head First: who stands before it")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == left_him.call("snap"), "gets all of its head (%d)" % (1000 - hero.hp))
+	await frames(16)
+	check(bw.state == "snaps" and hits_it.call(bw.position + Vector2(24, 26), 4) > 0, "it is stuck to its eyes, and there a sword meets its head (%d)" % (full - bw.hp))
+	stands.call(Vector2(0, 30))
+	bw.left_ = 1
+	bw._next(hero)
+	hero.position += Vector2(32, 0)
+	await until(func(): return bw.state == "snaps" and bw.struck, 100)
+	await frames(6)
+	check(hero.hp == 1000, "one step aside, and it bites the mud")
+	stands.call(Vector2(0, 80))
+	bw.left_ = 1
+	bw._next(hero)
+	check(bw.state == "swells", "at who is out of reach it doesn't strike,")
+
+	await until(func(): return get_tree().get_nodes_in_group("mire").filter(func(n): return n is Mire.Gob).size() == BogWyrm.GOBS[0], 120)
+	var gobs := things.call(Mire.Gob) as Array
+	check(gobs.size() == 7 and gobs[0].goal.distance_to(hero.position) < 1.0 and gobs.all(func(g): return g.marker.visible), "it shakes itself like a wet dog: seven gobs, and a ring for each")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == left_him.call("gob"), "the first is for him (%d)" % (1000 - hero.hp))
+	await until(func(): return bw.state == "dries", 100)
+	full = bw.hp
+	bw.take_hit(10, hero.position, blow)
+	check(bw.state == "breaks" and full - bw.hp == 10 + whole_coat, "all of its own coat is dry now: one blow, and it breaks (%d)" % (full - bw.hp))
+	await until(func(): return bw.state == "dazed", 60)
+	check(bw.is_in_group("foe") and hits_it.call(bw.position + Vector2(0, 20), 6) > 0 and bw.state == "dazed", "and there it hangs, blue under the mud")
+	await until(func(): return bw.state == "dives", 200)
+	check(bw.state == "dives", "then it goes under,")
+	await until(func(): return bw.state == "hunts", 60)
+	check(not bw.sprite.visible and not bw.is_in_group("foe"), "and nothing can reach it there")
+
+	stands.call(Vector2(0, 30))
+	bw._enter("dries")
+	bw.state_at -= bw._long("dries")
+	await until(func(): return bw.state == "slips", 20)
+	var husks := get_tree().get_nodes_in_group("husks")
+	check(husks.size() == 1 and husks[0].marker.holds(hero.position) and not bw.sprite.visible, "nobody broke it: out it slips, and its old coat stands there")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == left_him.call("skin"), "that comes down on him (%d)" % (1000 - hero.hp))
+	await frames(12)
+	check(get_tree().get_nodes_in_group("husks").is_empty(), "and is nothing but crumbs")
+	stands.call(Vector2(0, 30))
+	bw._enter("dries")
+	bw.state_at -= bw._long("dries")
+	await until(func(): return bw.state == "slips", 20)
+	hits_it.call(bw.position + Vector2(0, 20), 6)
+	await frames(80)
+	check(get_tree().get_nodes_in_group("husks").is_empty() and hero.hp == 1000, "one blow is enough for that, too")
+
+	stands.call(Vector2(20, 50))
+	dives.call("breach")
+	await until(func(): return bw.state == "locks", 200)
+	check(bw.marker.holds(hero.position) and bw.landing.visible and absf(Mire.far(bw.marker.position, bw.landing.position) - 2.0 * Mire.LEAP) < 3.0, "Breach: a ring under him, and another where it goes in")
+	await until(func(): return bw.state == "leaps", 100)
+	check(bw.long_.visible and bw.is_in_group("foe"), "out it comes, all of it,")
+	await until(func(): return hero.hp < 1000, 30)
+	check(hero.hp == left_him.call("breach"), "and throws him up (%d)" % (1000 - hero.hp))
+	await until(func(): return bw.state == "locks", 200)
+	hero.safe_until = 0
+	hero.toss_from = -10000
+	hero.hp = 1000
+	hero.position = bw.from + (Vector2(0, 40) if bw.from.y < 220.0 else Vector2(0, -40))
+	await until(func(): return bw.state == "leaps", 100)
+	await frames(18)
+	var side := bw.position + Vector2(0, 14)
+	check(hits_it.call(side, 6) > 0, "in the air it can be struck (%d)" % (full - bw.hp))
+	hero.position = side + Vector2(0, 30 if side.y < 240.0 else -44)
+	await until(func(): return bw.state == "comes", 100)
+	check(bw.state == "comes" and hero.hp == 1000, "twice, and then it comes up,")
+	await until(func(): return bw.state == "rises", 120)
+	var off := (hero.position - bw.position) / BogWyrm.GROUND
+	check(bw.state == "rises" and bw.is_in_group("foe") and off.length() < BogWyrm.NEAR + 20.0, "near him (%.0f px)" % off.length())
+
+	stands.call(Vector2(0, 30))
+	dives.call("stitch")
+	await until(func(): return bw.state == "threads", 60)
+	var through := bw.dashes.filter(func(d): return d.holds(hero.position))
+	check(bw.dashes.size() >= 3 and through.size() == 1, "Stitch: a seam of %d dashes, right through him" % bw.dashes.size())
+	await until(func(): return hero.hp < 1000, 150)
+	check(hero.hp == left_him.call("stitch"), "its head goes through the floor there (%d)" % (1000 - hero.hp))
+	await until(func(): return bw.state == "holds", 200)
+	var way := Mire.way16(bw.seams[0][1])
+	var gap: Vector2 = bw.seams[0][0] + way * (Mire.STITCH + BogWyrm.GAP / 2.0)
+	check(bw._loops().size() == bw.seams.size() and bw.dashes.all(func(d): return not d.holds(gap)), "there they stand, and between two of them is a gap")
+	await until(func(): return bw._loops()[0].is_in_group("foe"), 60)
+	check(bw._loops()[0].pale() and not bw._loops()[1].is_in_group("foe"), "the first of them dries")
+	full = bw.hp
+	hero.hp = 1000
+	hero.position = bw._loops()[0].position + Vector2(0, 13)
+	hero.dir = 6
+	hero._land(hero.moves["combo"][0])
+	check(bw.state == "breaks" and bw._loops().is_empty() and full - bw.hp > whole_coat, "a blow there, and the thread is cut (%d)" % (full - bw.hp))
+	await until(func(): return bw.state == "dazed", 60)
+	check(bw.sprite.visible and bw.is_in_group("foe"), "all of its seam is dry mud, and it hangs there")
+
+	stands.call(Vector2(0, 30))
+	dives.call("stitch")
+	await until(func(): return bw.state == "holds", 300)
+	bw.state_at -= bw._long("holds")
+	await until(func(): return bw.state == "pulls", 20)
+	var last: Mire.Loop = bw._loops()[-1]
+	hero.position = last.position
+	hero.safe_until = 0
+	hero.kb_px = 0
+	hero.hp = 1000
+	check(last.marker.visible and last.holds(hero.position), "if nobody cuts it, it pulls the thread tight:")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == left_him.call("tight"), "the last one comes down first (%d)" % (1000 - hero.hp))
+	await until(func(): return bw.state == "comes", 200)
+	check(bw._loops().is_empty() and bw.dashes.is_empty(), "and nothing is left of the seam")
+
+	stands.call(Vector2(0, 60))
+	dives.call("gulp")
+	await until(func(): return bw.state == "whirls", 60)
+	await until(func(): return bw.maw.wide() > 95.0, 80)
+	hero.position = bw.maw.position + Vector2(-60, 0)
+	await frames(30)
+	var drawn := 60.0 - (hero.position - bw.maw.position).length()
+	check(drawn > 14.0 and drawn < 26.0 and hero.hp == 1000, "Gulp: its mouth opens in the floor, and the mud draws him in (%.0f px in half a second)" % drawn)
+	hero.touch_move = Vector2.LEFT
+	var at := hero.position.x
+	await frames(40)
+	hero.touch_move = Vector2.ZERO
+	check(hero.position.x < at - 6.0, "he can run from it")
+	hero.position = bw.maw.position + Vector2(20, 0)
+	await until(func(): return bw.state == "gulps", 60)
+	check(bw.held == hero and not hero.visible and not hero.is_physics_processing(), "he is swallowed!")
+	full = bw.hp
+	for i in BogWyrm.BLOWS:
+		await until(func(): return Game.now() >= bw.blow_at, 60)
+		hero.touch_attack = true
+		await until(func(): return not hero.touch_attack, 30)
+	check(bw.state == "breaks" and full - bw.hp == 3 * Hero.BASE_DAMAGE and hero.visible and hero.hp == 1000, "three blows from inside, and HIC! (%d)" % (full - bw.hp))
+	await until(func(): return bw.state == "dazed", 60)
+	check(bw.state == "dazed" and hero.is_physics_processing(), "out he is, and it is sick")
+
+	stands.call(Vector2(0, 60))
+	dives.call("gulp")
+	await until(func(): return bw.state == "whirls", 60)
+	await until(func(): return bw.maw.wide() > 95.0, 80)
+	hero.position = bw.maw.position + Vector2(20, 0)
+	await until(func(): return bw.state == "spits" and bw.struck, 400)
+	check(hero.hp == 1000 - 3 * bw.harm_of("chew") - bw.harm_of("spit") and hero.visible, "if not it chews, three times, and spits him out (%d)" % (1000 - hero.hp))
+	await frames(50)
+	check(Mire.far(hero.position, bw.position) > 90.0 and hero.is_physics_processing(), "over the whole marsh (%.0f px)" % Mire.far(hero.position, bw.position))
+
+	stands.call(Vector2(0, 60))
+	dives.call("gulp")
+	await until(func(): return bw.state == "whirls", 60)
+	hero.position = Vector2(20, 70) if bw.maw.position.x > 120.0 else Vector2(220, 70)
+	await until(func():
+		hero.position.y = 70.0
+		return bw.state == "rises", 400)
+	check(bw.state == "rises" and hero.hp == 1000, "with nothing but mud in its mouth it has to come up")
+
+	stands.call(Vector2(0, 70))
+	bw.hp = bw.max_hp / 2
+	bw._next(hero)
+	check(bw.roused and bw.state == "roars", "at half its HP it roars again,")
+	await until(func(): return bw.state == "threads", 200)
+	check(bw.seams.filter(func(s): return s[2]).size() == 2, "and now it sews two seams at once")
+	await until(func(): return bw.state == "holds", 300)
+	check(bw._loops().filter(func(one): return one.dries >= 0).size() == 2, "either can be cut")
+
+	stands.call(Vector2(0, 60))
+	dives.call("gulp")
+	await until(func(): return bw.state == "whirls", 60)
+	await until(func(): return bw.maw.wide() > 95.0, 80)
+	hero.position = bw.maw.position + Vector2(20, 0)
+	await until(func(): return bw.state == "chews", 100)
+	bw.take_hit(99999, hero.position, blow)
+	check(bw.dead and hero.visible and hero.is_physics_processing(), "it falls, and lets him go")
+	await until(func(): return is_instance_valid(bw.freed), 600)
+	check(bw.freed != null and bw.freed.entry["name"] == "The Marshmother", "the mud burns off her: the Marshmother")
+	await until(func(): return bw.marsh.wet(), 100)
+	await frames(2)
+	check(bw.marsh.shown > 8 and hero.sprite.position.y == Mire.Marsh.DEEP and things.call(Mire.Lily).size() >= 9, "and the water comes back through the cracks, and lilies with it")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	check(things.call(Mire.Gob).is_empty() and things.call(Mire.Loop).is_empty() and things.call(Mire.Maw).is_empty(), "nothing of the mud is left")
+	check(await wait_for("overworld.gd", 900), "and the marsh has its mother back")
 
 
 func look() -> void:

@@ -20,6 +20,7 @@ var _busy := false
 var _dither: ShaderMaterial
 var _iris_mat: ShaderMaterial
 var camera: Camera2D
+var counted := "--counted" in OS.get_cmdline_user_args()            # the clock counts ticks: with --fixed-fps 60 a test plays as fast as it can
 var _shake := {"from": 0, "ms": 0, "amp": 0.0}
 
 
@@ -68,7 +69,7 @@ func _bind(action: String, keys: Array) -> void:
 
 
 func now() -> int:
-	return Time.get_ticks_msec()
+	return Engine.get_physics_frames() * 1000 / 60 if counted else Time.get_ticks_msec()
 
 
 func data(path: String) -> Variant:

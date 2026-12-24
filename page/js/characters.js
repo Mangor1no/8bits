@@ -29,8 +29,9 @@ function buildRoster(D) {
     sheet: () => `hero/full/${face}-${$('rank').value.toLowerCase()}.png`, anims: heroAnims,
     info: 'Shown at the rank picked above. The Hero tab has him with any weapon, hair and rank power.' })));
   const cast = D.cast || { companions: [], people: [] };
+  const shades = p => { const c = Object.values(BOSSES).find(B => B.cleansed?.sheet === p.sheet)?.cleansed; return c?.dry ?? c?.feet ?? (p.frame[0] > 64 ? [[0, 0, p.frame[0] * 5 / 16, 4]] : null); };      // (as in cbDrawFall)
   const person = (p, sub, info) => ({ key: 'npc-' + slug(p.name), name: p.name, sub, sheet: p.sheet, fw: p.frame[0], fh: p.frame[1],
-    ax: p.anchor[0], ay: p.anchor[1], dirs: p.dirs, front: 'down', anims: p.anims, info });
+    ax: p.anchor[0], ay: p.anchor[1], dirs: p.dirs, front: 'down', anims: p.anims, info, feet: shades(p) });
   add('Companions', cast.companions.map(p => person(p, 'Companion', 'Fights at Lio\'s side.')));
   const regions = [...Object.keys(REGION_NAME), ...new Set(cast.people.map(p => p.region).filter(r => r !== 'cleansed' && !REGION_NAME[r]))];
   for (const r of regions) {
@@ -57,7 +58,7 @@ function buildRoster(D) {
   add('Bosses', Object.entries(D.bosses || {}).sort((p, q) => p[1].chapter - q[1].chapter).map(([k, b]) => {
     const B = BOSSES[k];
     return { key: 'boss-' + k, name: b.name, sub: `Chapter ${b.chapter}`, sheet: b.sheet, fw: b.cell, fh: b.cell, ax: b.anchor[0], ay: b.anchor[1],
-      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, under: B && B.under, seat: B && B.sea && SG_PIC.rock, info: B && B.look ? `${brief(about(b.name, B.look))}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
+      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, under: B && B.under, seat: B && B.sea && SG_PIC.rock, hole: B && B.mire, info: B && B.look ? `${brief(about(b.name, B.look))}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
   }));
   add('Summons', Object.entries(ARTS.summons || {}).map(([k, s]) => ({
     key: 'summon-' + k, name: s.title || titled(k), sub: 'Summoned by a Light Art', sheet: FX(s.sheet), fw: s.frame[0], fh: s.frame[1],
@@ -78,7 +79,7 @@ function mapsWith(name) {
 const charFind = key => { for (const [, l] of ROSTER) { const e = l.find(q => q.key === key); if (e) return e; } return null; };
 
 const charCol = ([, n, ms], anim, t) => ONE_SHOT.test(anim) ? Math.min(n - 1, Math.floor((t % (n * ms + 700)) / ms)) : Math.floor(t / ms) % n;
-const charShadow = (ctx, e, anim, dir, t, x, y) => groundShadow(ctx, x, y, ...(e.shadowL ? beastShadow(e, 90 - 45 * compassOf(dir), anim, charCol(e.anims[anim] || e.anims.idle, anim, t)) : []));
+const charShadow = (ctx, e, anim, dir, t, x, y) => e.feet ? e.feet.forEach(([ox, oy, ...r]) => groundShadow(ctx, x, y, ...r, ox, oy)) : groundShadow(ctx, x, y, ...(e.shadowL ? beastShadow(e, 90 - 45 * compassOf(dir), anim, charCol(e.anims[anim] || e.anims.idle, anim, t)) : []));
 // one frame of a character: its feet at (x, y)
 function drawChar(ctx, e, anim, dir, t, x, y) {
   const A = e.anims[anim] || e.anims.idle || Object.values(e.anims)[0];
@@ -191,7 +192,7 @@ function fitRoster() {
 function charScene(ctx, c, e, anim, dir, t, shadowT = t) {
   const v = charView_(e), x = Math.round((c.width - v.w) / 2) - v.x + e.ax, y = Math.min(Math.round((c.height - v.h) / 2), c.height - v.h) - v.y + e.ay;
   fillGround(ctx, c.width, c.height);
-  if (e.seat) blit(ctx, e.seat, 7 * 76, 0, 76, 56, x - 38, y - 40); else charShadow(ctx, e, anim, dir, shadowT, x, y);        // (the Siren sits on her rock)
+  if (e.seat) blit(ctx, e.seat, 7 * 76, 0, 76, 56, x - 38, y - 40); else if (!e.hole) charShadow(ctx, e, anim, dir, shadowT, x, y);        // (the Siren sits on her rock, the Bog Wyrm in its hole)
   drawChar(ctx, e, anim, dir, t, x, y);
 }
 function charsFrame(t) {

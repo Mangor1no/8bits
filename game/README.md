@@ -8,7 +8,8 @@ scripts/play            # play it: rebuilds the web version if anything changed,
                         #   (--rebuild, --no-build, --no-open, --native for a Godot window, PORT=9000)
 scripts/godot import    # copy the sprites listed in game/assets.txt from art/sprites, import them
 scripts/godot test      # play the game headless (tests/slice_test.gd), its parts side by side; fails on any FAIL or script error
-                        #   (`test siren pip`: only those parts)
+                        #   (`test siren pip`: only those parts). The game's clock is counted there, 60 ticks a second (`--counted`), not real
+                        #   time: all of it takes half a minute, one part a quarter
 scripts/godot run 5     # run the main scene for 5 s headless
 scripts/godot shots     # render it for real (Xvfb + Mesa in the container) and save screenshots to .shots/
 scripts/godot web       # export the web build to play/ (gh-pages serves it at /play/)

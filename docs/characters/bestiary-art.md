@@ -13,7 +13,7 @@ References were image searches, used only to look at shape and proportion. Nothi
 | 18 beast mobs | `art/src/builders/mob_drawn.py` | Parts placed in 3D (x across, y forward, z up), turned to each view, projected for the game's three-quarter camera and drawn back to front at the hero's pixel size: flat tones, a lit top and shaded underside, the dark plum line on the silhouette only. Hurt flash and death smoke come from `shadow_common`. |
 | The Gloomhound | `art/handdrawn/gloomhound*.pxo` | Pixelorama projects, one per view, rigged with Skeletor. First pass: curves placed by hand and inked at pixel size, posed by one skeleton for all eight directions (`art/src/handdrawn/hound/`, skill `handdrawn-rig`). |
 | 19 bosses | `art/src/builders/boss_rig.py` | The same rig at k× scale (1.5–3× the hero's height, per the boss style). They don't need the CraftPix packs. |
-| 4 bosses | `art/src/builders/boss_handdrawn.py` | Drawn at half size with their own three-quarter views, then enlarged by EPX (scorpion, drake, Bog Wyrm, colossus). |
+| 3 bosses | `art/src/builders/boss_handdrawn.py` | Drawn at half size with their own three-quarter views, then enlarged by EPX (scorpion, drake, colossus). |
 | 9 people mobs | `art/src/builders/mob_people.py` | The rig in the cast's chibi proportions, at Lio's height. |
 
 ## Mobs
@@ -71,7 +71,7 @@ All the flyers have fly, attack, hurt and death; all the ground mobs have idle, 
 |---|---|
 | Sandshade Scorpion (Ch 13) | Glass-plated scorpion with its own three-quarter views |
 | Magma Drake (Ch 15) | A drake coiled round a beacon tower, bat wings, fire breath |
-| Bog Wyrm (Ch 9) | Drawn from serpent-boss references: a coiled body in stacked rings, an S-neck, a pale segmented belly |
+| Bog Wyrm (Ch 9; drawn in Pixelorama) | Sirens, the salamanders (*Siren lacertina*, *Siren intermedia*): an eel's body, gills, two small arms and no hind legs, and when their pond dries out they dig themselves in and wear a dry skin till the water comes back. Axolotls (the head, the wide mouth, how they gulp), caecilians (a ringed body that swims through mud); the story's "a huge serpent of mud and shadow" and "water rushes back into the cracked marsh" | A salamander's broad, flat, blunt head on a neck of night-violet mud, wet and shining, a pale ringed throat, ember eyes; three drooping gills to a side, rosy only at their tips; reeds and cattails on its back, a shut lily on its brow; no teeth but two fangs of mud. At the rim of its hole two small blue hands, the only thing on it that isn't mud. Dry, it is pale grey and cracked from its head down (all eight views are drawn, none mirrored) | idle, dry, snap_windup and snap (Head First), shake_windup and shake, dive, rise, gulp, chew, spit, burst (its coat breaks), daze, husk (the empty skin falls), death. At full length, in sixteen ways: a leap from hole to hole, and a stitch of its seam; its holes, the floor that heaves over it, gobs, shards, its mouth in the floor and the mud that turns round it, the marsh as it cracks and as the water comes back, lilies, and the letters of what it says: `python3 -m handdrawn.bogwyrm.things`. Cleansed: the Marshmother (`npc/cleansed/the-marshmother.png`), with the same toes and the same lily, open |
 | Gloom Colossus (Ch 23) | A giant with its own turned three-quarter views |
 
 ## People mobs (drawn in `mob_people.py`)
@@ -111,6 +111,7 @@ The bosses drawn here name theirs:
 - Codex: `attack`, its bite
 - Thornmother: `lash`; `slam` for Bramble Hedges and Creeping Roots; `weep` for Weep and Crows
 - Siren: `beat` for the Refrain; `slap` for Tail Slap; `sing` for Siren Song, Hold the Note and the Choir; `dive` and `leap` for Undertow; `daze` when she is off-key or out of breath
+- Bog Wyrm: `snap` for Head First; `shake`, then `dry` till somebody breaks its coat or the `husk` is left standing; `dive` and `rise` to go under and to come up; `gulp`, `chew` and `spit`; `burst` and `daze` when its coat breaks. Breach and Stitch have sheets of their own (`bog-wyrm-leap.png`, `bog-wyrm-loop.png`)
 - Ice Warden: `thrust`; `cast` for Frozen Road, Icicle Ring, Spear Hail and Freezing Gale
 - Mirror Knight: `slash` for Twin Slash, his reflection the same; `blink` for Wrong Reflection; `reflect` to call up his mirrors and for the Mirror Ray; `lunge` out of each mirror; `guard`; `lunge_windup` to point at Lio (Which One Is You?)
 - Shadowed Pip: `pat` for Pat-a-cake; `puppet` for the wolf and the bird; `reach` for Under the Bed; `hide` for Hide-and-Seek and to duck; `boo`; `blow` for Fwooo; `toy` for the Guard's Shadow; `daze` when he is found

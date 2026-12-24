@@ -51,6 +51,8 @@ func _ready() -> void:
 				boss = LostCaravan.new()
 			"siren":
 				boss = Siren.new()
+			"bog-wyrm":
+				boss = BogWyrm.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

@@ -1,13 +1,13 @@
 """The cleansed creatures, as village NPCs (they all come back to defend Wickhaven in Ch 24):
 Old Grumbles the troll, the Marshmother, the Forge Warden and Ember. beasts.Beast sprites on
 their own frame sizes; idle and talk facing down and to the side (left is right mirrored);
-Ember, being small and always about, also walks and has a back view. The empty armour that is left of the Shade
-Sentinel is drawn by hand, from the front alone (handdrawn/sentinel/remains.py).
+Ember, being small and always about, also walks and has a back view. The Marshmother and the empty armour that is left of
+the Shade Sentinel are drawn by hand, from the front alone (handdrawn/bogwyrm/freed.py, handdrawn/sentinel/remains.py).
 """
 import math
 
-from hero.figure import Canvas, _grid
-from cast.beasts import Beast, blob, attach, hand_drawn, _halo, _hash
+from hero.figure import Canvas
+from cast.beasts import Beast, blob, hand_drawn, _halo, _hash
 
 D = '#2B2230'                       # eye / mouth dark
 
@@ -128,176 +128,6 @@ def _grumbles(view, action, i):
         c.part(band)
         shadow = (31, GAY, 20, 3)
     return c.px, None, shadow
-
-
-# ---------------------------------------------------------------------------
-# The Marshmother: a giant gentle blue salamander with frilly gills
-# ---------------------------------------------------------------------------
-MW, MH, MAX, MAY = 96, 48, 48, 42
-# wet blue skin: sheen, light, mid, dark, deep; a pale belly; soft freckles
-SKIN_M = ['#C8ECFA', '#86C6EC', '#5296D0', '#3A70AE', '#2A5288']
-BELLY = ['#EAF6F2', '#CCE6EA', '#A6CCDC']
-FRECKLE = '#DDF4FF'
-FIN = ['#BFE4F6', '#94CCEA']
-GILL = ['#FFE0E8', '#FAB2C6', '#EC88A6', '#C2607E']
-LILY = {'P': '#6AAA4C', 'p': '#467F3A', 'F': '#FFF6FA', 'f': '#F6C4D6', 'c': '#F0CC5A'}
-EYE = {'i': '#26304E', 'W': '#FFFFFF', 'L': '#2A5288', 'l': '#1C2440'}
-
-
-def _gill(c, x, y, ang, bend, length, wave):
-    """One feathery gill: a tapered coral stroke curving out from the head, little frills on its
-    outer edge, paler toward the tip; it waves."""
-    cells = {}
-    a, px, py = ang, float(x), float(y)
-    for k in range(length):
-        a += bend + 0.07 * wave * (k > 1)
-        px += math.cos(a)
-        py += math.sin(a)
-        t = k / max(1, length - 1)
-        q = (round(px), round(py))
-        cells[q] = GILL[2] if t < 0.5 else GILL[1]
-        nx, ny = -math.sin(a), math.cos(a)
-        if t < 0.55:                                   # thick at the root
-            cells.setdefault((round(px - nx), round(py - ny)), GILL[3])
-        if k >= 2 and k % 2 == 0:                      # frills on the outer edge
-            cells.setdefault((round(px + nx * 1.2), round(py + ny * 1.2)), GILL[0])
-    c.part(cells)
-
-
-def _lily(c, x, y):
-    c.part(_grid([".pPPPPp.", "pPPpPPPp", ".ppPPpp."], LILY, x - 4, y))
-    c.part(_grid([".f.", "fFf", "FcF"], LILY, x - 1, y - 2))
-
-
-def _taper(cells, pts, r0, r1, pal, seed):
-    """A tapered limb or tail along points: a shaded blob stamped at each point."""
-    for k, (x, y) in enumerate(pts):
-        t = k / max(1, len(pts) - 1)
-        cells.update(blob(x, y, r0 + (r1 - r0) * t, (r0 + (r1 - r0) * t) * 0.9, pal, seed=seed + k))
-
-
-def _sheen(c, cells, n=2):
-    """A wet highlight along the top edge of a shaded shape."""
-    tops = {}
-    for (x, y) in cells:
-        if x not in tops or y < tops[x]:
-            tops[x] = y
-    for x, y in tops.items():
-        if (x + y) % 5 and (x, y + 1) in cells:
-            c.px[(x, y + 1)] = SKIN_M[0]
-
-
-BLUE4 = SKIN_M[1:]
-FAR4 = [SKIN_M[2], SKIN_M[3], SKIN_M[4], SKIN_M[4]]
-
-
-EYE_LO = '#5A7EB8'
-
-
-def _big_eye(f, x, y, blink, lash):
-    """A big round glossy eye (3 x 4): a white catch-light, a pale blue glint at the bottom, a
-    little lash flicking out level at the top; closed, a soft downward curve. `lash`: -1 or +1."""
-    if blink:
-        f.update({(x, y + 1): EYE['l'], (x + 1, y + 2): EYE['l'], (x + 2, y + 1): EYE['l']})
-        f[(x - 1 if lash < 0 else x + 3, y + 1)] = EYE['l']
-        return
-    f.update({(x, y): EYE['i'], (x + 1, y): EYE['i'], (x + 2, y): EYE['i'],
-              (x, y + 1): EYE['W'], (x + 1, y + 1): EYE['W'], (x + 2, y + 1): EYE['i'],
-              (x, y + 2): EYE['W'], (x + 1, y + 2): EYE['i'], (x + 2, y + 2): EYE['i'],
-              (x, y + 3): EYE['i'], (x + 1, y + 3): EYE_LO, (x + 2, y + 3): EYE['i']})
-    f[(x - 1 if lash < 0 else x + 3, y)] = EYE['l']
-
-
-def _marsh(view, action, i):
-    c = Canvas()
-    n = 8 if action == 'idle' else 6
-    ph = 2 * math.pi * i / n
-    wave = math.sin(ph)
-    breathe = 1 if action == 'idle' and i in (3, 4, 5) else 0
-    talk = action == 'talk' and i in (1, 3, 4)
-    blink = action == 'idle' and i == 6
-    if view == 'right':
-        shape = {}
-        _taper(shape, [(31 - k * 1.7, 32 - k * 0.2 + 2.2 * math.sin(ph - k * 0.45) * k / 14) for k in range(15)],
-               7, 1.6, BLUE4, 60)
-        tail_cells = set(shape)
-        shape.update(blob(45, 32 - breathe, 17, 8.5, BLUE4, seed=61))
-        shape.update(blob(70, 29 - breathe, 12.5, 9, BLUE4, seed=64))
-        fin = {}
-        for (x, y) in tail_cells:
-            if (x, y - 1) not in shape and x < 28:
-                fin[(x, y - 1)] = FIN[0]
-                if x % 3:
-                    fin[(x, y - 2)] = FIN[1]
-        c.raw(fin)
-        c.part(shape)
-        for lx in (40, 60):                                                       # far feet
-            attach(c, blob(lx, MAY - 3, 3, 4, FAR4, seed=lx), behind=True)
-        c.raw(blob(47, 37 - breathe, 14, 2.5, BELLY, seed=62))
-        c.raw(blob(72, 35 - breathe, 8, 2.2, BELLY, seed=65))
-        _freckles_on(c, shape, 63, 0.03)
-        for lx in (36, 56):                                                       # near feet
-            attach(c, blob(lx, MAY - 3, 3.4, 4.2, BLUE4, seed=lx + 1))
-            c.raw({(lx - 2, MAY): SKIN_M[4], (lx, MAY + 1): SKIN_M[4], (lx + 2, MAY): SKIN_M[4]})
-        for k, (gy, ang) in enumerate(((22, -2.2), (26, -2.75), (30, 2.95))):
-            _gill(c, 61, gy - breathe, ang, 0.07 * (1 - k), 9 - k, wave)
-        _lily(c, 68, 18 - breathe)
-        f = {}
-        ey = 25 - breathe
-        _big_eye(f, 73, ey, blink, 1)
-        f.update({(76, ey + 5): GILL[1], (77, ey + 5): GILL[1]})                   # blush
-        for x in range(68, 81):                                                   # a long soft smile
-            f[(x, ey + 7 - (x >= 79) + (x <= 69))] = EYE['l']
-        f[(82, ey + 1)] = SKIN_M[4]                                               # nostril
-        if talk:
-            f.update({(x, ey + 8): '#8A3A58' for x in range(71, 78)})
-            f.update({(x, ey + 9): SKIN_M[4] for x in range(72, 77)})
-        c.raw(f)
-        shadow = (48, MAY, 30, 3)
-    else:
-        tail = {}
-        _taper(tail, [(58 + k * 1.5, 25 - k * 0.6 + 1.5 * math.sin(ph - k * 0.5) * k / 12) for k in range(13)],
-               4.5, 1.1, FAR4, 70)
-        tail.update(blob(MAX, 22, 13, 7, FAR4, seed=71))
-        c.part(tail)
-        _freckles_on(c, tail, 72, 0.03)
-        for side in (-1, 1):                                                      # gills
-            for k, (gy, ang) in enumerate(((22, -2.4), (26, -2.85), (30, 2.9))):
-                a = ang if side < 0 else math.pi - ang
-                _gill(c, MAX + side * 15 - (side > 0), gy - breathe, a, -0.07 * side * (1 - k), 9 - k, wave * side)
-        head = blob(MAX, 29 - breathe, 17, 10.5, BLUE4, seed=73)
-        c.part(head)
-        c.raw(blob(MAX, 37 - breathe, 10, 2.2, BELLY, seed=74))
-        for side in (-1, 1):                                                      # front feet
-            fx = MAX + side * 13 - (side > 0)
-            attach(c, blob(fx, MAY - 3, 3.8, 4.2, BLUE4, seed=fx))
-            c.raw({(fx - 2, MAY): SKIN_M[4], (fx, MAY + 1): SKIN_M[4], (fx + 2, MAY): SKIN_M[4]})
-        _freckles_on(c, head, 75, 0.025)
-        _lily(c, MAX, 18 - breathe)
-        f = {}
-        ey = 25 - breathe
-        for side in (-1, 1):
-            ex = MAX + side * 8 - 1 - (side > 0)
-            _big_eye(f, ex, ey, blink, side)
-            f.update({(ex + k, ey + 5): GILL[1] for k in range(3)})               # blush
-        for x in range(MAX - 6, MAX + 6):                                         # a soft smile
-            f[(x, ey + 7 + (abs(x - MAX + 0.5) < 4))] = EYE['l']
-        f.update({(MAX - 2, ey + 3): SKIN_M[4], (MAX + 1, ey + 3): SKIN_M[4]})    # nostrils
-        if talk:
-            f.update({(x, ey + 9): '#8A3A58' for x in range(MAX - 3, MAX + 3)})
-            f.update({(x, ey + 10): SKIN_M[4] for x in range(MAX - 2, MAX + 2)})
-        c.raw(f)
-        shadow = (MAX, MAY, 22, 3)
-    return c.px, None, shadow
-
-
-def _freckles_on(c, cells, seed, rate):
-    """Soft pale freckles on the upper part of a shape."""
-    ys = [y for _, y in cells]
-    y0, y1 = min(ys), max(ys)
-    for (x, y) in cells:
-        if y < y0 + (y1 - y0) * 0.6 and _hash(x, y, seed) < rate and c.px.get((x, y)) in SKIN_M[1:3]:
-            c.px[(x, y)] = FRECKLE
 
 
 # ---------------------------------------------------------------------------
@@ -582,8 +412,8 @@ def _ember(view, action, i):
 
 GRUMBLES = Beast('Old Grumbles', _grumbles, [('idle', 8), ('talk', 6)], dirs=['down', 'left', 'right'],
                  size=(GW, GH), anchor=(GAX, GAY))
-MARSHMOTHER = Beast('The Marshmother', _marsh, [('idle', 8), ('talk', 6)], dirs=['down', 'left', 'right'],
-                    size=(MW, MH), anchor=(MAX, MAY))
+MARSHMOTHER = Beast('The Marshmother', hand_drawn('marshmother', (66, 68, 36, 5)), [('idle', 8), ('talk', 6), ('shake', 8), ('wag', 8)], dirs=('down',),
+                    size=(136, 88), anchor=(66, 68), ms={'idle': 167, 'talk': 125, 'shake': 125, 'wag': 125})
 WARDEN = Beast('The Forge Warden', _warden, [('idle', 8), ('talk', 6)], dirs=['down', 'left', 'right'],
                size=(FW, FH), anchor=(FAX, FAY))
 EMBER = Beast('Ember', _ember, [('idle', 8), ('walk', 8), ('talk', 6)], size=(EW, EH), anchor=(EAX, EAY))
