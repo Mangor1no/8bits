@@ -598,6 +598,24 @@ the marsh and all that mud does, `freed.py` the Marshmother.
 - **On the page everything in a fight lies in one list**: mark a new kind with one field of its own (`drift: 'ball'`), not with a flag. `ring` was already the knight's bell.
 - **Another drawing size needs its entry in three places**: `cast.json`, `page-data.js` and the sheet. With the old one left in the page's, Old Grumbles lay there in pieces.
 
+## One who waits, and all that he leaves hanging in the air (the Ice Warden, 2026-12-24)
+`src/handdrawn/warden/`: an orc guard in black ice, at attention for seventy years. `things.py` draws all of his ice; `freed.py` the old runner.
+- **His fight is one sentence: ice waits.** Whatever he strikes hangs in the air and does nothing; when he stamps his spear it all goes on at once. It came
+  out of the story ("someone will come") and not out of "ice": frost rings, hail and a gale, his first moves, any ice boss could have had.
+- **What waits can be cleared away**, a blow for each, and if nothing is left nobody comes, and that is his weak moment. A threat that one can only watch
+  is a timer; one that can be undone is a choice, all through the fight (hit him, or clear the air?).
+- **Every way is shown before anything moves**: red dashes march along it from the thing to the wall. With 17 of them in the air it is still readable,
+  because the floor is calm (the frost is one shade lighter than the stones) and nothing else on it is red.
+- **Ice is dark where it is thick.** Blue-black planes, a hard light on each edge that faces the upper left, one white crack, never a soft glow. What he
+  leaves behind is the pale ice, so that he and it are never one blot. His own warm things are two: the eyes and the brass tube.
+- **A stride kept in ice is a drawing of its own** (as Marey's runner has all his strides in one picture), not a tinted copy of the run. Closer than 56 px
+  a row of them is a wall: he comes home by another way, and none stands within 40 px of him. Lances from the same spot stand one behind the other.
+- **Lio behind a statue or in the block must be seen**: his outline in lantern gold, and no bar of light in the ice across his face.
+- **A letter is read at once or not at all.** The three dots of "..." had drips of ice on them, and were mushrooms: plain round lumps now.
+- **At his end he needs room.** Struck down at the edge of the field, the old man knelt half outside the picture: he reels to where he fits as he falls.
+- **A colour that a class lays over a boss** (the archer's poison) turned him green for a whole fight: at most a fifth of it for one who is made of a colour.
+- Tests fill `game/`'s art folder anew: whatever copies that folder (films, long fights) runs before or after them, never beside them.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -742,7 +760,7 @@ the marsh and all that mud does, `freed.py` the Marshmother.
 - 2026-12-24: Shadowed Pip drawn anew: 96 drawings a view, 768 in all (idle 8, walk 12, pat_windup 4, pat 6, puppet_windup 4, puppet 6, reach_windup 4,
   reach 4, hide 8, boo 6, toy_windup 4, toy 6, blow_windup 4, blow 6, daze 6, death 8), in the game and on the page (cell 100, four pages), with the boy he
   was. The toy, the hands and the faces were redrawn after the user's notes. A fight of his own from the first day: the night, Pat-a-cake, Shadow Puppets, Under
-  the Bed, Hide-and-Seek, Boo!, Fwooo, the Guard's Shadow. Waiting for the verdict.
+  the Bed, Hide-and-Seek, Boo!, Fwooo, the Guard's Shadow. "Good. Next boss".
 - 2026-12-24: the Lost Caravan drawn anew: 80 drawings a view, 640 in all (idle 8, walk 12, dig 4, run 6, skid 4, reach_windup 4, reach 6,
   throw_windup 4, throw 6, call_windup 4, call 6, daze 8, death 8), in the game and on the page (cell 164, five pages), with its crew (idle 8, talk 6,
   shake 8). A fight of its own: the fog, Mine!, Lost Cargo, All of It!, Through the Fog, Circle the Wagons. The user's notes the same day: the arms and hands in
@@ -757,4 +775,7 @@ the marsh and all that mud does, `freed.py` the Marshmother.
   Shake, the Old Skin. "Nice. Next boss".
 - 2026-12-24: the Avalanche Troll drawn anew: 87 drawings a view, 696 in all (idle 8, walk 12, shovel_windup 4, shovel 6, backhand 6, pound_windup 4, pound 6,
   curl 3, roar 6, leap 4, nap 8, daze 8, wake 4, death 8), in the game and on the page (cell 156, five pages), with Old Grumbles (idle 8, talk 6, shake 8, wag 8).
-  A fight of his own: Snow Shovel, Thump, Tumble, Snow Angel, The Slide, Forty Winks. Waiting for the verdict.
+  A fight of his own: Snow Shovel, Thump, Tumble, Snow Angel, The Slide, Forty Winks. "Good, next boss".
+- 2026-12-24: the Ice Warden drawn anew: 78 drawings a view, 624 in all (idle 6, wake 4, thrust_windup 4, thrust 6, sweep_windup 4, sweep 6, stamp_windup 4,
+  stamp 6, halt 4, daze 8, free 6, run 8, skid 4, death 8), in the game and on the page (cell 188, seven pages), with the old runner (idle 8, talk 6, shake 8).
+  A fight of his own: Hold the Gate, The Road Is Closed, Seventy Winters, HALT!, Someone Will Come, The Whole Way. Twice. Waiting for the verdict.

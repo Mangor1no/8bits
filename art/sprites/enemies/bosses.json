@@ -627,13 +627,13 @@
   "name": "The Ice Warden",
   "chapter": 11,
   "sheet": "enemies/ice-warden.png",
-  "cell": 112,
+  "cell": 188,
   "anchor": [
-   56,
-   105
+   94,
+   158
   ],
-  "top": 56,
-  "shadowW": 11,
+  "top": 52,
+  "shadowW": 22,
   "dirs": [
    "east",
    "south-east",
@@ -647,26 +647,95 @@
   "anims": {
    "idle": [
     0,
+    6,
+    250
+   ],
+   "wake": [
+    8,
     4,
-    400
+    167
+   ],
+   "thrust_windup": [
+    0,
+    4,
+    167,
+    "enemies/ice-warden-2.png"
    ],
    "thrust": [
     8,
-    8,
-    70
-   ],
-   "cast": [
-    16,
     6,
-    110
+    83,
+    "enemies/ice-warden-2.png"
+   ],
+   "sweep_windup": [
+    0,
+    4,
+    167,
+    "enemies/ice-warden-3.png"
+   ],
+   "sweep": [
+    8,
+    6,
+    83,
+    "enemies/ice-warden-3.png"
+   ],
+   "stamp_windup": [
+    0,
+    4,
+    167,
+    "enemies/ice-warden-4.png"
+   ],
+   "stamp": [
+    8,
+    6,
+    83,
+    "enemies/ice-warden-4.png"
+   ],
+   "halt": [
+    0,
+    4,
+    167,
+    "enemies/ice-warden-5.png"
+   ],
+   "daze": [
+    8,
+    8,
+    167,
+    "enemies/ice-warden-5.png"
+   ],
+   "free": [
+    0,
+    6,
+    83,
+    "enemies/ice-warden-6.png"
+   ],
+   "run": [
+    8,
+    8,
+    83,
+    "enemies/ice-warden-6.png"
+   ],
+   "skid": [
+    0,
+    4,
+    83,
+    "enemies/ice-warden-7.png"
+   ],
+   "death": [
+    8,
+    8,
+    83,
+    "enemies/ice-warden-7.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/ice-warden-dissolve.png"
    ]
-  }
+  },
+  "was": "The Old Runner",
+  "reveal": 6
  },
  "cinder-golem": {
   "name": "Cinder Golem",

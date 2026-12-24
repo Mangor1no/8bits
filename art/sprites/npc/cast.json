@@ -2067,6 +2067,40 @@
     ]
    },
    "below": 11
+  },
+  {
+   "name": "The Old Runner",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/the-old-runner.png",
+   "frame": [
+    112,
+    104
+   ],
+   "anchor": [
+    58,
+    86
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     167
+    ],
+    "talk": [
+     1,
+     6,
+     125
+    ],
+    "shake": [
+     2,
+     8,
+     125
+    ]
+   },
+   "below": 13
   }
  ]
 }

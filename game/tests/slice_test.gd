@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "look"]
 
 var fails := 0
 var l: Node
@@ -78,7 +78,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 49, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 50, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -1967,6 +1967,189 @@ func troll() -> void:
 	await until(func(): return level().hud.title == "Cleansed!", 300)
 	check([Drift.Ball, Drift.Ring, Drift.Slide, Drift.Heap].all(func(k): return things.call(k).is_empty()) and at.snow.visible and at.flakes.many < 46, "nothing rolls any more, and it snows softly")
 	check(await wait_for("overworld.gd", 900), "and he sleeps across the path like a giant pillow")
+
+
+func warden() -> void:
+	# The Ice Warden: ice waits. Whatever he strikes stays in the air where it was; when he stamps his spear on the road, and calls, it all goes on at once.
+	# What hangs there one blow breaks; and if nothing is left of it, nobody answers him
+	Game.go("arena", "start", "ice-warden")
+	await wait_for("arena.gd", 900)
+	var iw: IceWarden = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var things := func(kind: Variant) -> Array:
+		return iw.get_parent().get_children().filter(func(n): return is_instance_of(n, kind) and not n.is_queued_for_deletion())
+	var harm := func(of: String) -> int:
+		return roundi(iw.damage * float(IceWarden.HARM[of]))
+	await until(func(): return iw.state_at > 0, 100)
+	check(iw.state == "stands" and iw.anim == "wake" and not iw.is_in_group("foe") and iw.gate.frame == 0 and not iw.frost.visible, "an orc guard in black ice, still standing at attention, before a frozen gate")
+	await until(func(): return iw.state == "gathers", 400)
+	await frames(45)
+	check(iw.frost.stage() == 5 and iw.rime.all(func(c): return c.visible) and iw.is_in_group("foe") and hero.hp == 1000, "he looks up, and his spear comes down on the road: all of it freezes")
+
+	var stands := func(off: Vector2) -> void:
+		for left in get_tree().get_nodes_in_group("winters"):
+			left.goes()
+		iw.state = "none"
+		iw.roused = false
+		iw.left_ = 0
+		iw.held = null
+		for p in iw.plinth:
+			p.visible = true
+		iw.global_position = IceWarden.SPOT
+		iw._rest(100000)
+		iw.aim = Actor.dir8(off / IceWarden.GROUND)
+		iw.dir = iw.aim
+		hero.set_physics_process(true)
+		hero.touch_move = Vector2.ZERO
+		hero.position = iw.position + off
+		hero.velocity = Vector2.ZERO
+		hero.dir = Actor.dir8(-off)
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.toss_from = -10000
+		hero.kb_px = 0
+		hero.hp = 1000
+	var does := func(move: String, off: Vector2) -> void:
+		stands.call(off)
+		iw.turn_i = IceWarden.TURNS[0].find(move)
+		iw._begin_turn(hero)
+	var hangs := func(kind: String, at: Vector2, to: Vector2) -> Winters.Hung:
+		return Winters.Hung.hangs(iw, kind, at, at, to)
+
+	does.call("thrust", Vector2(0, 44))
+	check(iw.marker.holds(hero.position) and iw.marker.line.y > 40.0, "Hold the Gate: the line follows Lio,")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("thrust"), "and he thrusts at him (%d)" % (1000 - hero.hp))
+	hero.position = Vector2(220, 280)
+	await until(func(): return iw.state == "rest", 200)
+	await frames(20)
+	var two: Array = iw.hung()
+	check(two.size() == 2 and two.all(func(h): return h.kind == "lance" and h.called < 0 and h.global_position == h.rests), "two times, and the light of each thrust stays there, in the air")
+	var foot: Vector2 = two[0].global_position
+	await frames(60)
+	check(is_instance_valid(two[0]) and two[0].global_position == foot, "and waits,")
+	hero.position = foot + Vector2(0, 18)
+	hero.dir = 6
+	full = iw.hp
+	hero._land(hero.moves["combo"][0])
+	check(iw.hung().size() < 2 and iw.hp == full, "until one blow of Lio's: ice is all that it is (%d left)" % iw.hung().size())
+
+	does.call("stamp", Vector2(60, 100))
+	var lance: Winters.Hung = hangs.call("lance", hero.position + Vector2(-60, 0), Vector2.RIGHT)
+	await until(func(): return iw.calling > 0.5, 100)
+	var line: Array = lance.lane()
+	check(line[0].x < hero.position.x and line[1].x > 230.0 and iw.lanes.visible, "Someone Will Come: he lifts his spear, and one sees where all of it will go")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("lance") and things.call(Winters.Hung).is_empty(), "down it comes, and it all goes on (%d)" % (1000 - hero.hp))
+	does.call("stamp", Vector2(60, 100))
+	hangs.call("lance", hero.position + Vector2(-60, 30), Vector2.RIGHT)
+	await until(func(): return things.call(Winters.Hung).is_empty(), 200)
+	check(hero.hp == 1000 and iw.answered == 1, "beside its line one is safe,")
+	var post := Drift.columns(iw.get_parent())[1]
+	does.call("stamp", Vector2(post.end.x + 14.0, post.end.y) - IceWarden.SPOT)
+	hangs.call("lance", hero.position + Vector2(-100, -2), Vector2.RIGHT)
+	await until(func(): return things.call(Winters.Hung).is_empty(), 200)
+	check(hero.hp == 1000 and iw.answered == 1, "and behind a column, too")
+	does.call("stamp", Vector2(0, 22))
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("stamp"), "too near to it is no good place (%d)" % (1000 - hero.hp))
+	await until(func(): return iw.state == "listens", 100)
+	check(iw.answered == 0 and iw.anim == "daze" and things.call(Winters.Words).size() == 1, "and as nothing hung there, nobody answers. He stands, and listens")
+	full = iw.hp
+	hero.position = iw.position + Vector2(0, 30)
+	hero.dir = 6
+	hero._land(hero.moves["combo"][0])
+	check(iw.hp < full, "then he is open to all that Lio has (%d)" % (full - iw.hp))
+
+	does.call("sweep", Vector2(0, 36))
+	check(iw.marker.holds(hero.position), "The Road Is Closed: who stands before him")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("sweep"), "is cut down (%d)," % (1000 - hero.hp))
+	hero.position = Vector2(20, 290)
+	await until(func(): return iw.state == "rest", 100)
+	var fence: Array = iw.hung()
+	check(fence.size() >= 5 and fence.all(func(h): return h.kind == "shard" and (h.rests - iw.position).normalized().dot(h.way) > 0.9), "and across the road hangs a fence of splinters, each on its way out (%d)" % fence.size())
+
+	does.call("icicles", Vector2(30, 90))
+	var winters: Array = things.call(Winters.Icicle)
+	check(winters.size() == IceWarden.WINTERS[0] and winters.any(func(w): return w.spot.holds(hero.position - w.position)), "Seventy Winters: they grow out of the air, and one of them over Lio")
+	await until(func(): return iw.state == "rest", 200)
+	await frames(60)
+	check(hero.hp == 1000 and things.call(Winters.Icicle).size() == IceWarden.WINTERS[0], "there they hang,")
+	iw.turn_i = IceWarden.TURNS[0].find("stamp")
+	iw._begin_turn(hero)
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("icicle"), "until he calls (%d)" % (1000 - hero.hp))
+	await frames(4)
+	check(things.call(Winters.Icicle).is_empty(), "and then down they come, all of them")
+
+	does.call("halt", Vector2(0, 90))
+	check(things.call(Winters.Words).size() == 1, "HALT!")
+	await until(func(): return things.call(Winters.Halt).size() == 1, 100)
+	await until(func(): return things.call(Winters.Halt).is_empty(), 200)
+	check(iw.held == null and hero.hp == 1000, "the frost runs out over the road, and by Lio, who stands still")
+	does.call("halt", Vector2(-30, 90))
+	hero.touch_move = Vector2(0.6, 0)
+	await until(func(): return is_instance_valid(iw.held), 200)
+	hero.touch_move = Vector2.ZERO
+	check(is_instance_valid(iw.held) and not hero.is_physics_processing() and hero.visible, "whoever moves is frozen where he is")
+	foot = hero.position
+	await frames(6)
+	for i in 3:
+		hero.touch_attack = true
+		await frames(3)
+	check(not is_instance_valid(iw.held) and hero.is_physics_processing() and hero.position == foot and hero.hp == 1000, "three blows, and he is out of it")
+	does.call("halt", Vector2(-20, 36))
+	hero.touch_move = Vector2(0.6, 0)
+	await until(func(): return is_instance_valid(iw.held), 200)
+	hero.touch_move = Vector2.ZERO
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("caught") and not is_instance_valid(iw.held) and hero.is_physics_processing(), "if he isn't, the spear is (%d)" % (1000 - hero.hp))
+
+	stands.call(Vector2(0, 90))
+	iw.hp = iw.max_hp / 2
+	iw._next(hero)
+	check(iw.roused and iw.state == "bursts", "at half his HP nobody has come. So he goes himself:")
+	await until(func(): return iw.state == "rest", 100)
+	check(not iw.plinth[0].visible and iw.hung().size() >= 8, "the ice that held him bursts, and hangs all round him (%d)" % iw.hung().size())
+	hero.position = iw.position + Vector2(20, 90)
+	await until(func(): return iw.state == "sets", 100)
+	check(iw.marker.holds(hero.position) and iw.goal.y > 270.0, "The Whole Way. Twice.: a line right through Lio, to the far end of the road")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("run") and iw.state == "runs" and not iw.is_in_group("foe"), "he runs him down (%d)" % (1000 - hero.hp))
+	hero.position = Vector2(20, 60)
+	await until(func(): return iw.state == "rest", 400)
+	var him: Array = iw.hung().filter(func(h): return h.kind == "statue")
+	check(iw.position == IceWarden.SPOT and him.size() >= 5 and him.any(func(h): return h.way.y > 0.8) and him.any(func(h): return h.way.y < -0.8), "and home again, and leaves himself behind, all along the way (%d)" % him.size())
+
+	stands.call(Vector2(-90, 150))
+	iw.roused = true
+	lance = hangs.call("lance", Vector2(180, 150), Vector2.RIGHT)
+	iw.turn_i = IceWarden.TURNS[1].find("stamp")
+	iw._begin_turn(hero)
+	await until(func(): return lance.stuck, 200)
+	check(lance.stuck and lance.position.x > 230.0, "now what flies to the wall sticks there,")
+	await until(func(): return iw.state == "relifts", 100)
+	check(lance.lane()[1] == iw.global_position, "and he calls once more:")
+	hero.position = lance.position.lerp(iw.position, 0.5)
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("lance"), "it comes home (%d)" % (1000 - hero.hp))
+
+	does.call("halt", Vector2(-30, 90))
+	hangs.call("lance", Vector2(160, 200), Vector2.RIGHT)
+	hero.touch_move = Vector2(0.6, 0)
+	await until(func(): return is_instance_valid(iw.held), 200)
+	hero.touch_move = Vector2.ZERO
+	iw.take_hit(99999, hero.position, blow)
+	check(iw.dead and hero.is_physics_processing() and iw.hung().is_empty() and not iw.plinth[0].visible, "he falls, and all the ice with him")
+	await until(func(): return is_instance_valid(iw.freed), 600)
+	check(iw.freed != null and iw.freed.entry["name"] == "The Old Runner" and iw.gate.frame == 2, "the shadow burns off: the old runner, on his knees; and the gate thaws")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	await frames(30)
+	check(not iw.frost.visible and iw.rime.all(func(c): return not c.visible), "and so does the road")
+	check(await wait_for("overworld.gd", 900), "someone came now")
 
 
 func look() -> void:

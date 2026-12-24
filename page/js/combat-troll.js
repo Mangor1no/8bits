@@ -375,11 +375,11 @@ function avSays(x, y, text, rises = false) {           // letter by letter, snow
     else { const k = Math.min(1, ms / 220), s = 1 - (1 - k) * (1 - k), late = ms - 900 - i * 55; if (late > 360) continue; px = (i - (n - 1) / 2) * 13 * s + (k >= 1 && ms < 760 ? Math.round(1.3 * Math.sin(ms / 23 + i * 2)) : 0); py = (-26 - 8 * Math.sin(Math.PI * i / Math.max(1, n - 1))) * s - 10 * Math.sin(Math.PI * k) + (late > 0 ? 0.0004 * late * late : 0); f = ms < 330 || late > 0 ? 1 : 0; }
     blit(ctx, AV_PIC.word, ('GRUMBLE!Z'.indexOf(text[i]) * 2 + f) * 22, 0, 22, 26, Math.round(x + px) - 11, Math.round(Math.max(20, y + py)) - 20); } } });
 }
-function avFlies(step) {                               // it snows: far ones, small and slow, and near ones
-  const K = avOf(), F = K.flakes, dt = step / 1000; if (F.length < K.many) F.push([Math.random() * 280, Math.random() * -40, Math.floor(Math.random() * 3), Math.random() * 6.283]); else if (F.length > K.many) F.pop();
+function avFlies(step, K = avOf()) {                   // it snows: far ones, small and slow, and near ones
+  const F = K.flakes, dt = step / 1000; if (F.length < K.many) F.push([Math.random() * 280, Math.random() * -40, Math.floor(Math.random() * 3), Math.random() * 6.283]); else if (F.length > K.many) F.pop();
   for (const b of F) { b[0] += (K.wind * (0.6 + 0.4 * b[2]) + 7 * Math.sin(cb.g * 0.0012 + b[3])) * dt; b[1] += (26 + 17 * b[2] - 0.5 * K.wind) * dt; if (b[1] > 306) { b[0] = Math.random() * 280; b[1] = -3; } }
 }
-function avFlakes(ctx) { for (const [x, y, near] of avOf().flakes) { ctx.fillStyle = ['#9aaed6', '#c4d4f0', '#ffffff'][near]; const s = near < 2 ? 1 : 2; ctx.fillRect(Math.round(x), Math.round(y), s, s); } }
+function avFlakes(ctx, K = avOf()) { for (const [x, y, near] of K.flakes) { ctx.fillStyle = ['#9aaed6', '#c4d4f0', '#ffffff'][near]; const s = near < 2 ? 1 : 2; ctx.fillRect(Math.round(x), Math.round(y), s, s); } }
 
 // ---- the end: the mountain sits down; he shakes it off, yawns, and sleeps across the path like a giant pillow. It snows softly
 function avEnd(e) {

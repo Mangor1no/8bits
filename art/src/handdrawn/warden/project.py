@@ -1,0 +1,64 @@
+"""His drawings, taken apart into layers and bones and written as Pixelorama projects (lib/rig.py), as the Sentinel's are."""
+import os
+
+from builders.common import ROOT
+from handdrawn.sentinel import project
+from handdrawn.thornmother.project import build
+
+from .drawing import LONG, H, W, canvas, layers
+from .palette import PAL
+from .poses import ACTIONS, poses
+from .skeleton import SHOULDER, Pose, staged
+from .views import DRAW, VIEWS
+
+# small parts share the layer of the one they belong to
+WITH = {'eyes': 'head', 'left hand': 'tube', 'far bits': 'bits'}
+
+
+class Figure(project.Figure):
+    """Him as he is drawn in one view."""
+    size, pal = (W, H), PAL
+    loose = ('bits', 'far bits', 'smear', 'cloak', 'head', 'spear', 'tube', 'right hand', 'left hand', 'right arm', 'left arm', 'right leg', 'left leg', 'right shoulder', 'left shoulder', 'chest', 'skirt')
+    actions = {a: (n, beats) for a, (_, n, beats, _, _) in ACTIONS.items()}
+    root, rest = 'skirt', Pose
+
+    def __init__(self, view):
+        self.name, self.view = view, VIEWS[view]
+        self.sort({id(p): layers(DRAW[view], p) for a in ACTIONS for p in poses(a)}, WITH)
+
+    def poses(self, action):
+        return poses(action)
+
+    def canvas(self):
+        return canvas()
+
+    def ends(self, part, pose):
+        """Where a part's bone begins and where it points, in his own frame."""
+        pose = staged(self.name, pose)
+        side = -1 if part.startswith('left') else 1
+        hips, chest, head = pose.hips(), pose.chest(), pose.head()
+        if part.endswith('leg'):
+            hip, _, ankle, _ = pose.leg(side)
+            return hip, ankle
+        if part.endswith('arm'):
+            a, _, w = pose.arm(side)
+            return a, w
+        if part.endswith('shoulder'):
+            f, r, z = SHOULDER
+            return chest(f, side * r, z), chest(f - 6, side * r, z + 9)
+        if part in ('spear', 'right hand', 'smear'):
+            at, way = pose.arm(1)[2], pose.way()
+            return at, tuple(p + (LONG - pose.grip) * q for p, q in zip(at, way))
+        if part == 'tube':
+            at = pose.arm(-1)[2]
+            return at, tuple(p + q for p, q in zip(at, (0, 0, 9)))
+        return {'skirt': (hips.o, hips(0, 0, -8)), 'chest': (chest.o, chest(0, 0, 18)), 'cloak': (chest(-9, 0, 20), chest(-26, -18, -8)), 'head': (head.o, head(0, 0, 16))}.get(part, ((0, 0, 0), (0, 0, 8)))
+
+
+def job(view):
+    fig = Figure(view)
+    return path_of(view), len(build(fig, path_of(view))), len(fig.order)
+
+
+def path_of(view):
+    return os.path.join(ROOT, 'handdrawn', 'ice-warden.pxo' if view == 'side' else f'ice-warden-{view}.pxo')

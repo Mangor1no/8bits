@@ -119,7 +119,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
-  Maris, who she was, the Bog Wyrm and the Marshmother, and the Avalanche Troll and Old Grumbles. The knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, and the Ice Warden and the old runner. The knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
@@ -133,13 +133,16 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   The Avalanche Troll rolled up, on his belly and asleep under his heap, and all of his snow (balls, heaps, powder, clods, the floor, what hangs over
   the wall, his letters): `python3 -m handdrawn.troll.things` writes
   `sprites/enemies/avalanche-troll-{ball,snowball,heap,burst,puff,angel,sleeper,cornice,snow,caps,clod,word}.png`.
+  What the Ice Warden leaves hanging in the air, how it shatters, his block, his gate, the frost on the road and his letters:
+  `python3 -m handdrawn.warden.things` writes
+  `sprites/enemies/ice-warden-{lance,shard,icicle,shatter,chip,statue,spike,plinth,block,word,gate,frost,rime}.png`.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
   the Sandshade Scorpion, the Cinder Golem at its anvil among half-made swords, the Magma Drake coiled round the Beacon (tiny red wings), the Echo of the
   Last Night (the six symbols), the Thornwall Sentinel, the Codex Guardian (Book-style, grey-violet and ink) and the
   Gloom Colossus. Things that stay put in the world (the anvil, the Beacon) do not turn with the boss.
 - **From LPC layers** ([src/builders/boss_people.py](src/builders/boss_people.py), credited in
-  [LPC-CREDITS.md](LPC-CREDITS.md)): the Ice Warden (the message tube), the Hollow Keeper in his three stages
+  [LPC-CREDITS.md](LPC-CREDITS.md)): the Hollow Keeper in his three stages
   (villains-and-bosses.md §2; T-visor, frosted gauntlets, the black lantern, the black greatsword, light through the
   cracks): `black-knight` (Ch 12, a few hairline cracks), `keeper-21` (Ch 21, badly cracked and smoking; its `…X` rows
   are the helmet split, Aldric's grey face) and `hollow-keeper` (Ch 27, helmetless, redrawn 1.5x as the final boss; `…2`

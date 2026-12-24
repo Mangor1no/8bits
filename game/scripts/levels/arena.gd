@@ -55,6 +55,8 @@ func _ready() -> void:
 				boss = BogWyrm.new()
 			"avalanche-troll":
 				boss = AvalancheTroll.new()
+			"ice-warden":
+				boss = IceWarden.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

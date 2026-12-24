@@ -1,9 +1,9 @@
 """The cleansed creatures, as village NPCs (they all come back to defend Wickhaven in Ch 24):
 Old Grumbles the troll, the Marshmother, the Forge Warden and Ember. beasts.Beast sprites on
 their own frame sizes; idle and talk facing down and to the side (left is right mirrored);
-Ember, being small and always about, also walks and has a back view. Old Grumbles, the Marshmother and the empty armour that is
-left of the Shade Sentinel are drawn by hand, from the front alone (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py,
-handdrawn/sentinel/remains.py).
+Ember, being small and always about, also walks and has a back view. Old Grumbles, the Marshmother, the old runner and the empty armour
+that is left of the Shade Sentinel are drawn by hand, from the front alone (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py,
+handdrawn/warden/freed.py, handdrawn/sentinel/remains.py).
 """
 import math
 
@@ -302,5 +302,7 @@ WARDEN = Beast('The Forge Warden', _warden, [('idle', 8), ('talk', 6)], dirs=['d
 EMBER = Beast('Ember', _ember, [('idle', 8), ('walk', 8), ('talk', 6)], size=(EW, EH), anchor=(EAX, EAY))
 ARMOUR = Beast('The Empty Armour', hand_drawn('empty-armour', (64, 52, 30, 4)), [('idle', 8)], dirs=('down',), size=(128, 72), anchor=(64, 52),
                ms={'idle': 167})
-CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR]
+RUNNER = Beast('The Old Runner', hand_drawn('old-runner', (58, 86, 35, 5)), [('idle', 8), ('talk', 6), ('shake', 8)], dirs=('down',), size=(112, 104), anchor=(58, 86),
+               ms={'idle': 167, 'talk': 125, 'shake': 125})
+CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER]
 PEOPLE = []
