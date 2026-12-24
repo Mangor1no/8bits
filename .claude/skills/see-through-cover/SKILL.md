@@ -11,7 +11,8 @@ Follow `pixel-perfect`. These notes override the prompt.
 ## In the game now (2026-12-10)
 - Every prop 40 px or taller gets `game/shaders/seethrough.gdshader` (the dither hole, Bayer indexed by world pixels, eased over 0.2 s); `overworld.gd` switches it on when Lio's feet are behind the prop's base and inside its width.
 - Bosses (2026-12-22): Lio's **outline** in warm light (`game/shaders/outline.gdshader`), a child of the boss's sprite with
-  `clip_children`, so it shows only where the boss hides him (`Boss._process`).
+  `clip_children`, so it shows only where the boss hides him (`Boss._process`). On the preview page, too (`cbShows`, 2026-12-24). On the Avalanche
+  Troll's snow the pale line was lost: a deeper gold there (`ffa030`).
 
 ## Our choices
 - The article tunes for a 20 × 36 character. Ours is 24 × 32, so scale radii by about 0.9.

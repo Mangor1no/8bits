@@ -102,6 +102,7 @@ func _ready() -> void:
 	position = SPOT
 	flakes.many = 46
 	angel.z_index = -1                                 # he lies under all that stands there
+	ghost.material.set_shader_parameter("light", Color("ffa030"))         # (on all that snow Lio's edge is seen in a deeper gold)
 	for p in [rolled, angel]:
 		p.material = sprite.material
 		p.visible = false

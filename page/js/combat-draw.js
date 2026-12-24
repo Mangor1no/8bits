@@ -289,8 +289,16 @@ function cbAnimFrame(a) {
   if (k >= n) return a.hold ? a.to : -1;
   return a.from + k;
 }
+function cbShows(ctx, on, x, y, light) {                  // Lio's edge in Flick's warm light, on the boss that hides him: as in the game (outline.gdshader)
+  if (!cb.heroAt || Math.abs(cb.heroAt[0] - x - on.width / 2) > (on.width + W) / 2 || Math.abs(cb.heroAt[1] - AY + H / 2 - y - on.height / 2) > (on.height + H) / 2) return;
+  const hx = cb.heroAt[0] - AX, hy = cb.heroAt[1] - AY, oc = cbOff.getContext('2d'), [action, f, dir] = cbHeroPose(), p = glPad('edge', W, H);
+  oc.globalCompositeOperation = 'source-over'; oc.globalAlpha = 1; oc.clearRect(0, 0, W, H); drawHero(oc, cbWeapon(), action, dir, f, AX, AY, { aura: false, power: false, noShadow: true });
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.drawImage(cbOff, dx, dy);
+  p.globalCompositeOperation = 'destination-out'; p.drawImage(cbOff, 0, 0); p.globalCompositeOperation = 'source-in'; p.fillStyle = light; p.fillRect(0, 0, W, H);
+  p.globalCompositeOperation = 'destination-in'; p.drawImage(on, x - hx, y - hy); ctx.drawImage(p.canvas, hx, hy);
+}
 function cbDraw() {
-  const ctx = cbCtx, g = cb.g, h = cb.hero, M = cbMoves();
+  const ctx = cbCtx, g = cb.g, h = cb.hero, M = cbMoves(); cb.heroAt = null;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (cb.shake && cb.real - cb.shake.from < cb.shake.ms) {
@@ -343,7 +351,7 @@ function cbDraw() {
     if (tk >= 0 && !hidden) groundShadow(c, h.x, h.y, Math.round(7 - 3 * Math.sin(tk * Math.PI)), 2.5);   // in the air: his shadow stays on the ground
     const deep = sgDeep(ride) || bwDeep(ride);       // in the Siren's water, or the marsh's: so much lower, and cut off at its line
     if (deep && !hidden) { c.save(); c.beginPath(); c.rect(Math.round(h.x) - 70, Math.round(h.y) - 100, 140, 103); c.clip(); cbDrawHero(c, Math.round(h.x), Math.round(h.y) + deep); c.restore(); }
-    else if (!hidden) bdDim(c, h.x, h.y, q => cbDrawHero(q, Math.round(h.x), Math.round(h.y - ride)));
+    else if (!hidden) { bdDim(c, h.x, h.y, q => cbDrawHero(q, Math.round(h.x), Math.round(h.y - ride))); if (h.mode !== 'titan') cb.heroAt = [Math.round(h.x), Math.round(h.y - ride)]; }
     for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'front', f, a.row, h.x, h.y); }
   } });
   for (const gh of cb.ghosts) list.push({ y: gh.y, draw: c => { const sv = h.face; h.face = gh.face; cbDrawHero(c, gh.x, gh.y, 0.55 * (1 - (g - gh.g0) / gh.ms), ['#ff2a2a', 0.7]); h.face = sv; } });

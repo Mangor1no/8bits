@@ -1031,7 +1031,8 @@ func pip() -> void:
 	sp.take_hit(50, hero.position, blow)
 	check(sp.hp == full and sp.heaps.size() == 2, "Hide-and-Seek: three blankets run about, and no blow finds them")
 	await until(func(): return sp.state == "hidden", 200)
-	var empty: Bedtime.Heap = sp.heaps[0]
+	var dark := sp.heaps.filter(func(q): return sp.night.light_at(q.position + Vector2(0, 14)) == null)
+	var empty: Bedtime.Heap = (dark + sp.heaps)[0]     # (beside a candle, that would take it for him)
 	hero.position = empty.position + Vector2(0, 14)
 	empty.take_hit(10, hero.position, blow)
 	await until(func(): return empty.struck, 60)

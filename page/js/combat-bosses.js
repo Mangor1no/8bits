@@ -606,6 +606,7 @@ function gbDraw(ctx, e) {
   ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy);
   ctx.globalAlpha = 1;
   if (vis < 1) return;
+  cbShows(ctx, off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy, B.winter ? '#ffa030' : '#ffe9a8');       // (on all that snow, a deeper gold)
   if (!fixed && !B.winter && (e.phase >= 2 || (a && !a.dazed && t < a.hit))) {     // its eyes and edges burn brighter as it winds up, and in phase 2
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = e.phase === 2 ? 0.18 + 0.1 * Math.sin(g / 90) : 0.12;
     ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy); ctx.restore();

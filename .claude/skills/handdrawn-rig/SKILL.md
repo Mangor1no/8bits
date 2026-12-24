@@ -590,6 +590,8 @@ the marsh and all that mud does, `freed.py` the Marshmother.
   The same powder set round an ellipse is the ring of his thump: 60 of them, and a size bigger every 30 px that it has run.
 - **A quiet place cut out of a red one leaves slivers beside it.** A strip of red under 7 px wide between it and the edge turns quiet, too: nobody sees it, and it would hit.
 - **What lies flat lies under everyone** (him on his belly, his shadow, his print): over Lio, one arm of his hid him. Rolled up he is sorted by where he touches the ground.
+- **Where the rule sends Lio, he must be seen.** Close to him it is safe, so behind him, too, and there the broad back hid Lio whole: his edge in gold
+  (see-through-cover). Film the hero at every place that the fight calls safe.
 - **A daze is shown to us, whatever way he fell**: he sits down with his face to the front, or nobody sees the eyes go round. No heap may land in front of it.
 - **Whatever moves on its own meets him, too.** A ball that came back off the wall rolled right through him. All tests had passed; a film of the page showed it.
 - **What wears a thing down does so once.** A wave of 60 puffs broke one heap several times over, a puff at a time.
