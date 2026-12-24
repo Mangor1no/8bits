@@ -53,6 +53,8 @@ func _ready() -> void:
 				boss = Siren.new()
 			"bog-wyrm":
 				boss = BogWyrm.new()
+			"avalanche-troll":
+				boss = AvalancheTroll.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

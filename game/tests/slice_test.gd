@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "look"]
 
 var fails := 0
 var l: Node
@@ -1761,6 +1761,211 @@ func wyrm() -> void:
 	await until(func(): return level().hud.title == "Cleansed!", 300)
 	check(things.call(Mire.Gob).is_empty() and things.call(Mire.Loop).is_empty() and things.call(Mire.Maw).is_empty(), "nothing of the mud is left")
 	check(await wait_for("overworld.gd", 900), "and the marsh has its mother back")
+
+
+func troll() -> void:
+	# The Avalanche Troll: a heap of snow with a nightcap on, and it isn't awake properly. All that he sets rolling starts small and grows: what is smaller than
+	# Lio, one blow sends back at him; what is bigger rolls him up, or runs him down. Behind a column, a heap or the Troll himself nothing comes
+	Game.go("arena", "start", "avalanche-troll")
+	await wait_for("arena.gd", 900)
+	var at: AvalancheTroll = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var things := func(kind: Variant) -> Array:
+		return at.get_parent().get_children().filter(func(n): return is_instance_of(n, kind) and not n.is_queued_for_deletion())
+	var balls := func() -> Array:
+		return get_tree().get_nodes_in_group("balls")
+	var harm := func(of: String) -> int:
+		return roundi(at.damage * float(AvalancheTroll.HARM[of]))
+	await until(func(): return at.state == "peeps", 400)
+	check(at.snow.visible and at.snow.stage() == 4 and at.sleeper.visible and not at.sprite.visible and not at.is_in_group("foe"), "it snows, and there lies a heap of it that wears a nightcap")
+	await until(func(): return at.state == "roars", 200)
+	check(at.sprite.visible and at.is_in_group("foe") and hero.hp == 1000 and things.call(Drift.Words).size() >= 1, "a mountain of snow stands up: GRRRUMBLE!")
+
+	var stands := func(off: Vector2) -> void:
+		for left in get_tree().get_nodes_in_group("drift"):
+			left.goes()
+		at.snow.mask.fill(Color.WHITE)
+		at.state = "none"
+		at.roused = false
+		at.leg = 0
+		at.left_ = 0
+		at.global_position = Vector2(120, 130)
+		at._rest(100000)
+		at.aim = Actor.dir8(off)
+		at.dir = at.aim
+		hero.visible = true
+		hero.set_physics_process(true)
+		hero.position = at.position + off
+		hero.dir = Actor.dir8(-off)
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.toss_from = -10000
+		hero.kb_px = 0
+		hero.hp = 1000
+	var does := func(move: String, off: Vector2) -> void:
+		stands.call(off)
+		at.turn_i = AvalancheTroll.TURNS.find(move)
+		at._begin_turn(hero)
+	var ball := func(r: float, where: Vector2, way: Vector2) -> Drift.Ball:
+		var b := Drift.Ball.new()
+		b.it = at
+		b.r = r
+		b.way = way
+		b.position = where
+		at.get_parent().add_child(b)
+		return b
+
+	does.call("shovel", Vector2(0, 28))
+	check(at.marker.holds(hero.position), "Snow Shovel: who stands before him")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("scoop"), "is dug out with the snow (%d)" % (1000 - hero.hp))
+	does.call("shovel", Vector2(0, 150))
+	await until(func(): return balls.call().size() == 3, 100)
+	var three: Array = balls.call()
+	check(three.size() == 3 and three.all(func(b): return b.r < 6.0 and b.is_in_group("foe")), "three snowballs, no bigger than a fist,")
+	hero.position = Vector2(20, 290)
+	var foot: Vector2 = three[1].position
+	await frames(80)
+	check(three[1].r > Drift.SMALL and at.snow.mask.get_pixel(int(foot.x), int(foot.y) + 20).r8 == 0, "take along the snow in their way (%.1f px now), and the stones are bare" % three[1].r)
+	await until(func(): return balls.call().is_empty(), 400)
+	check(get_tree().get_nodes_in_group("heaps").size() >= 1, "and leave a heap where they burst")
+
+	stands.call(Vector2(0, 90))
+	var small: Drift.Ball = ball.call(6.0, hero.position + Vector2(0, -16), Vector2.DOWN)
+	small.goes_ = 0.0
+	full = at.hp
+	hero._land(hero.moves["combo"][0])
+	check(small.sent and small.way.y < -0.9, "one blow, and a small one goes back,")
+	await until(func(): return at.hp < full, 100)
+	check(at.state == "reels" and full - at.hp == roundi(at.max_hp * AvalancheTroll.BOWLED), "bigger than it came, and bowls him over (%d)" % (full - at.hp))
+	await until(func(): return at.state == "dazed", 60)
+	check(at.dir == 2 and at.stars[0].visible and at.is_in_group("foe"), "there he sits, and it all goes round")
+	stands.call(Vector2(0, 90))
+	var big: Drift.Ball = ball.call(13.0, hero.position + Vector2(0, -20), Vector2.DOWN)
+	big.goes_ = 0.0
+	hero._land(hero.moves["combo"][0])
+	check(not big.sent and big.r == 13.0 - Drift.Ball.TAKES, "from a big one it only takes a piece")
+	stands.call(Vector2(0, 60))
+	ball.call(6.0, hero.position + Vector2(0, -20), Vector2.DOWN)
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("ball") and hero.visible and balls.call().is_empty(), "a small one bursts on him (%d)" % (1000 - hero.hp))
+	stands.call(Vector2(0, 60))
+	big = ball.call(13.0, hero.position + Vector2(0, -20), Vector2.DOWN)
+	await until(func(): return big.held != null, 60)
+	check(big.held == hero and not hero.visible and not hero.is_physics_processing() and hero.hp == 1000 - harm.call("caught"), "a big one rolls him up! (%d)" % (1000 - hero.hp))
+	await frames(10)
+	hero.touch_attack = true
+	await frames(3)
+	check(hero.visible and hero.is_physics_processing() and balls.call().is_empty() and hero.hp == 1000 - harm.call("caught"), "one blow, and he is out of it")
+	stands.call(Vector2(0, 60))
+	big = ball.call(13.0, hero.position + Vector2(0, -20), Vector2.DOWN)
+	await until(func(): return big.held != null, 60)
+	await until(func(): return hero.visible, 200)
+	check(hero.hp == 1000 - harm.call("caught") - harm.call("wall") and hero.position.y > 270.0, "if not, the wall does it (%d)" % (1000 - hero.hp))
+
+	does.call("thump", Vector2(0, 24))
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("thump"), "Thump: both fists (%d)" % (1000 - hero.hp))
+	does.call("thump", Vector2(0, 60))
+	await until(func(): return things.call(Drift.Ring).size() == 1, 100)
+	hero.position = things.call(Drift.Ring)[0].position + Vector2(34, 0)
+	await until(func(): return things.call(Drift.Ring).is_empty(), 200)
+	check(hero.hp == 1000, "near them the snow only jumps over his boots,")
+	does.call("thump", Vector2(80, 60))
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("wave"), "further off it is over his head (%d)" % (1000 - hero.hp))
+	does.call("thump", Vector2(-60, 80))
+	at.heaps(at.ahead(AvalancheTroll.FISTS) + Vector2(-48, 48), 2)
+	var heap: Drift.Heap = get_tree().get_nodes_in_group("heaps")[0]
+	hero.position = heap.position + Vector2(-6, 9)
+	await until(func(): return things.call(Drift.Ring).size() == 1, 100)
+	await until(func(): return things.call(Drift.Ring).is_empty(), 200)
+	check(hero.hp == 1000 and heap.size == 1, "behind a heap there is nothing of it, but the heap wears off")
+	hero.position = heap.position + Vector2(0, 16)
+	hero.dir = 6
+	hero._land(hero.moves["combo"][0])
+	check(not heap.is_in_group("foe"), "one blow, and it falls apart")
+
+	does.call("tumble", Vector2(0, 80))
+	await until(func(): return at.state == "locks", 60)
+	check(at.marker.holds(hero.position) and at.rolled.visible and not at.sprite.visible and at.size() == 20.0, "Tumble: he curls up, and there he will roll")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("roll"), "over Lio (%d)" % (1000 - hero.hp))
+	hero.position = Vector2(120, 80)
+	await until(func(): return at.leg == 1 and at.state == "tumbles", 200)
+	hero.position = Vector2(20, 80)
+	check(at.size() == 27.0, "from the wall he comes back, and he is bigger,")
+	await until(func(): return at.leg == 2, 200)
+	check(at.size() == 35.0, "and bigger still;")
+	hero.position = Vector2(230, 290)
+	await until(func(): return at.state == "dazed", 300)
+	check(at.state == "dazed" and at.sprite.visible and at.dizzy == AvalancheTroll.DIZZY[0], "then he is out of all that snow, and it goes round")
+	does.call("tumble", Vector2(56, 78))
+	for c in at.caps:
+		c.visible = true
+	await until(func(): return at.state == "dazed", 200)
+	check(at.leg == 0 and at.dizzy == AvalancheTroll.DIZZY[1] and at.caps.filter(func(c): return c.visible).size() == 1, "with a column in his way it is over at once, and its cap falls")
+
+	does.call("angel", Vector2(0, 80))
+	await until(func(): return at.state == "looms", 100)
+	check(not at.sprite.visible and not at.is_in_group("foe") and is_instance_valid(at.shade), "Snow Angel: up he goes, and only his shadow is there")
+	hero.position = Vector2(150, 240)
+	await until(func(): return at.state == "falls", 100)
+	check(Drift.under(0, hero.position - at.shade.position), "that comes after Lio,")
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("flop") and at.angel.visible, "and down he comes (%d)" % (1000 - hero.hp))
+	does.call("angel", Vector2(0, 80))
+	await until(func(): return at.state == "falls", 200)
+	hero.position = at.shade.position + Vector2(0, 40)
+	await until(func(): return at.state == "lies", 200)
+	check(hero.hp == 1000 and at.is_in_group("foe"), "between his feet one is safe,")
+	full = at.hp
+	hero.dir = 6
+	hero._land(hero.moves["combo"][0])
+	check(at.hp < full, "and there he lies for a while (%d)" % (full - at.hp))
+	does.call("angel", Vector2(0, 80))
+	await until(func(): return at.state == "falls", 200)
+	hero.position = at.shade.position + Vector2(64, -26)
+	await until(func(): return at.state == "lies" or hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("sweep"), "his arms go up and down (%d)" % (1000 - hero.hp))
+	await until(func(): return at.state == "rest", 300)
+	check(get_tree().get_nodes_in_group("prints").size() == 1, "and it leaves an angel in the snow")
+
+	does.call("slide", Vector2(30, 100))
+	check(at.cornice.visible and at.cornice.frame == 3, "all winter's snow hangs over the wall:")
+	await until(func(): return at.state == "slides", 200)
+	var tongues: Array = things.call(Drift.Slide)
+	check(tongues.size() == 2 and tongues.any(func(s): return s.holds(hero.position)), "he pounds on the floor until it breaks off, in two tongues, and one is at him")
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("slide") and not at.cornice.visible, "down it comes (%d)" % (1000 - hero.hp))
+	var post := Drift.columns(at.get_parent())[1]
+	does.call("slide", Vector2(post.get_center().x, post.end.y + 12.0) - Vector2(120, 130))
+	await until(func(): return at.state == "slides", 200)
+	check(things.call(Drift.Slide).all(func(s): return not s.holds(hero.position)), "but behind a column there is a quiet place")
+	await until(func(): return at.state == "naps", 400)
+	check(hero.hp == 1000 and at.anim == "nap" and at.is_in_group("foe"), "and then he is tired: Forty Winks")
+
+	stands.call(Vector2(0, 80))
+	at.hp = at.max_hp / 2
+	at._next(hero)
+	check(at.roused and at.state == "roars" and at.flakes.many > 100, "at half his HP he is awake properly, and it snows harder")
+	await until(func(): return at.state == "slides", 500)
+	await until(func(): return at.second, 100)
+	check(at.second and things.call(Drift.Slide).size() >= 3, "now a second wave comes down between the first")
+
+	stands.call(Vector2(0, 80))
+	big = ball.call(13.0, hero.position + Vector2(0, -20), Vector2.DOWN)
+	await until(func(): return big.held != null, 60)
+	at.global_position = Vector2(50, 150)
+	at.take_hit(99999, hero.position, blow)
+	check(at.dead and hero.visible and hero.is_physics_processing() and balls.call().is_empty(), "he falls, and the ball lets Lio go")
+	await until(func(): return is_instance_valid(at.freed), 600)
+	check(at.freed != null and at.freed.entry["name"] == "Old Grumbles" and at.global_position.x >= 83.0, "the shadow burns off: Old Grumbles, who naps here every winter")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	check([Drift.Ball, Drift.Ring, Drift.Slide, Drift.Heap].all(func(k): return things.call(k).is_empty()) and at.snow.visible and at.flakes.many < 46, "nothing rolls any more, and it snows softly")
+	check(await wait_for("overworld.gd", 900), "and he sleeps across the path like a giant pillow")
 
 
 func look() -> void:

@@ -578,6 +578,24 @@ the marsh and all that mud does, `freed.py` the Marshmother.
 - **The tests run on a counted clock** (`Game.counted`, `--counted` with `--fixed-fps 60`): the game's time is its ticks, not the wall's. All of it takes 25 s
   instead of a minute and a half, and nothing depends on how busy the machine is.
 
+## One that is a mountain, and all that rolls off it (the Avalanche Troll, 2026-12-24)
+`src/handdrawn/troll/`: a mountain that walks on its knuckles, in a nightcap. `things.py` draws him rolled up, on his belly and asleep, and all of his snow; `freed.py` Old Grumbles.
+- **His fight is one sentence: an avalanche starts small and grows as it rolls.** One rule comes out of it, and every move keeps to it: near him it is still small,
+  far off it is big. It turns round what one does with a giant, which is to keep away from him.
+- **The floor keeps the score.** What rolls takes the snow along and leaves bare stone, a ball grows only by the snow in its way, what walks treads it down, and it
+  snows into the tracks again. The game holds that in a small picture that a shader reads (`snowfloor.gdshader`), the page in a plain array and two
+  masks, laid together anew only when something has changed. Snow has a lip: two pixels of shade along its lower edges, or the bare tracks lie on top of it.
+- **What grows is drawn at every size** (seven snowballs, three of him), never scaled, and its shadow, its reach and what a blow does to it go by the size.
+- **An avalanche is cloud upon cloud, not a shape**: one smooth tongue of it was an icicle. Rows of powder, the biggest at its front, the last of them crumbs.
+  The same powder set round an ellipse is the ring of his thump: 60 of them, and a size bigger every 30 px that it has run.
+- **A quiet place cut out of a red one leaves slivers beside it.** A strip of red under 7 px wide between it and the edge turns quiet, too: nobody sees it, and it would hit.
+- **What lies flat lies under everyone** (him on his belly, his shadow, his print): over Lio, one arm of his hid him. Rolled up he is sorted by where he touches the ground.
+- **A daze is shown to us, whatever way he fell**: he sits down with his face to the front, or nobody sees the eyes go round. No heap may land in front of it.
+- **Whatever moves on its own meets him, too.** A ball that came back off the wall rolled right through him. All tests had passed; a film of the page showed it.
+- **What wears a thing down does so once.** A wave of 60 puffs broke one heap several times over, a puff at a time.
+- **On the page everything in a fight lies in one list**: mark a new kind with one field of its own (`drift: 'ball'`), not with a flag. `ring` was already the knight's bell.
+- **Another drawing size needs its entry in three places**: `cast.json`, `page-data.js` and the sheet. With the old one left in the page's, Old Grumbles lay there in pieces.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -726,4 +744,7 @@ the marsh and all that mud does, `freed.py` the Marshmother.
 - 2026-12-24: the Bog Wyrm drawn anew: 95 drawings a view, 760 in all (idle 8, dry 8, snap_windup 4, snap 8, shake_windup 3, shake 8, dive 5, rise 6, gulp 6, chew 8,
   spit 6, burst 4, daze 8, husk 5, death 8), and 24 more at full length in sixteen ways, in the game and on the page (cell 160, five pages), with the Marshmother
   (idle 8, talk 6, shake 8, wag 8). "The open mouth is so weird", while it was being drawn: one gape now. A fight of its own: Breach, Stitch, Gulp, Head First,
-  Shake, the Old Skin. Waiting for the verdict.
+  Shake, the Old Skin. "Nice. Next boss".
+- 2026-12-24: the Avalanche Troll drawn anew: 87 drawings a view, 696 in all (idle 8, walk 12, shovel_windup 4, shovel 6, backhand 6, pound_windup 4, pound 6,
+  curl 3, roar 6, leap 4, nap 8, daze 8, wake 4, death 8), in the game and on the page (cell 156, five pages), with Old Grumbles (idle 8, talk 6, shake 8, wag 8).
+  A fight of his own: Snow Shovel, Thump, Tumble, Snow Angel, The Slide, Forty Winks. Waiting for the verdict.

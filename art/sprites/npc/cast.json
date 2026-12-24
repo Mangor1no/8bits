@@ -1906,30 +1906,39 @@
    "region": "cleansed",
    "sheet": "npc/cleansed/old-grumbles.png",
    "frame": [
-    64,
-    64
+    176,
+    128
    ],
    "anchor": [
-    32,
-    60
+    88,
+    104
    ],
    "dirs": [
-    "down",
-    "left",
-    "right"
+    "down"
    ],
    "anims": {
     "idle": [
      0,
      8,
-     140
+     167
     ],
     "talk": [
-     3,
+     1,
      6,
-     130
+     125
+    ],
+    "shake": [
+     2,
+     8,
+     125
+    ],
+    "wag": [
+     3,
+     8,
+     167
     ]
-   }
+   },
+   "below": 7
   },
   {
    "name": "The Marshmother",

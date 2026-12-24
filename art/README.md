@@ -119,7 +119,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
-  Maris, who she was, and the Bog Wyrm and the Marshmother. The knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  Maris, who she was, the Bog Wyrm and the Marshmother, and the Avalanche Troll and Old Grumbles. The knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
@@ -130,10 +130,12 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   writes `sprites/enemies/siren-{tide,rock,note,spout,jet,splash,shade,fin,boat,wreck,choir}.png`. The Bog Wyrm at full length, as it leaps and as it
   sews (`whole.py`), its holes, the heaving floor, mud wet and dry, its mouth in the floor, the marsh that cracks and fills again, lilies, and its letters:
   `python3 -m handdrawn.bogwyrm.things` writes `sprites/enemies/bog-wyrm-{leap,loop,hole,heave,burst,gob,shard,maw,swirl,marsh,lily,word}.png`.
+  The Avalanche Troll rolled up, on his belly and asleep under his heap, and all of his snow (balls, heaps, powder, clods, the floor, what hangs over
+  the wall, his letters): `python3 -m handdrawn.troll.things` writes
+  `sprites/enemies/avalanche-troll-{ball,snowball,heap,burst,puff,angel,sleeper,cornice,snow,caps,clod,word}.png`.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
-  the Avalanche Troll (its knitted nightcap; the throw), the Sandshade Scorpion, the Cinder
-  Golem at its anvil among half-made swords, the Magma Drake coiled round the Beacon (tiny red wings), the Echo of the
+  the Sandshade Scorpion, the Cinder Golem at its anvil among half-made swords, the Magma Drake coiled round the Beacon (tiny red wings), the Echo of the
   Last Night (the six symbols), the Thornwall Sentinel, the Codex Guardian (Book-style, grey-violet and ink) and the
   Gloom Colossus. Things that stay put in the world (the anvil, the Beacon) do not turn with the boss.
 - **From LPC layers** ([src/builders/boss_people.py](src/builders/boss_people.py), credited in
@@ -212,7 +214,7 @@ give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of 
 | `cast/` | `companions.py` | The companions, on the hero's skeleton and actions |
 | | `npc.py` | Townsfolk on the same skeleton (idle, walk, talk); Wickhaven's people |
 | | `beasts.py` | Animals and riders: Flick, Biscuit, Truffle, Sal, Old Mother Oak |
-| | `cleansed.py` | The cleansed creatures: Grumbles, the Marshmother, the Forge Warden, Ember |
+| | `cleansed.py` | The cleansed creatures: the Forge Warden and Ember, and those drawn by hand (Old Grumbles, the Marshmother) |
 | `cast/regions/` | `mossback.py`, `saltmere.py`, `frostpeak.py`, `embermines.py`, `sylvanreach.py`, `aldric.py` | Each region's people and rides |
 | `builders/` | `hero_assets.py`, `weapon_assets.py`, `fx_assets.py`, `prop_assets.py`, `cast_assets.py`, `art_assets.py` | Turn the drawings into sheets and previews; `common.py` holds the shared grid and preview tools |
 

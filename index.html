@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-page="5">
+<html lang="en" data-page="6">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -255,7 +255,7 @@ fetch('art/previews/page-data.js?' + Date.now(), { method: 'HEAD', cache: 'no-st
       old.after(css);
     }
     const page = ['core', 'hero', 'combat-engine', 'combat-arts', 'combat-loop', 'combat-shadows', 'combat-bosses', 'combat-mirrors',
-      'pip-shadows', 'combat-bedtime', 'combat-caravan', 'combat-siren', 'combat-wyrm', 'boss-data', 'combat-draw', 'ui', 'arts-tab', 'foes-tab', 'characters', 'maps', 'gallery', 'main'];
+      'pip-shadows', 'combat-bedtime', 'combat-caravan', 'combat-siren', 'combat-wyrm', 'combat-troll', 'boss-data', 'combat-draw', 'ui', 'arts-tab', 'foes-tab', 'characters', 'maps', 'gallery', 'main'];
     for (const src of ['art/previews/page-data.js', ...page.map(n => `page/js/${n}.js`)]) {
       const s = document.createElement('script');
       s.src = src + RELEASE;

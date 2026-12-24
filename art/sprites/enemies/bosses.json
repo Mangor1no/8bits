@@ -514,13 +514,13 @@
   "name": "Avalanche Troll",
   "chapter": 10,
   "sheet": "enemies/avalanche-troll.png",
-  "cell": 120,
+  "cell": 156,
   "anchor": [
-   60,
-   111
+   78,
+   127
   ],
-  "top": 67,
-  "shadowW": 17,
+  "top": 48,
+  "shadowW": 36,
   "dirs": [
    "east",
    "south-east",
@@ -534,26 +534,94 @@
   "anims": {
    "idle": [
     0,
-    6,
-    160
+    8,
+    167
    ],
    "walk": [
     8,
-    8,
-    130
+    12,
+    83
    ],
-   "throw": [
+   "shovel_windup": [
+    16,
+    4,
+    167
+   ],
+   "shovel": [
+    0,
+    6,
+    83,
+    "enemies/avalanche-troll-2.png"
+   ],
+   "backhand": [
+    8,
+    6,
+    83,
+    "enemies/avalanche-troll-2.png"
+   ],
+   "pound_windup": [
+    16,
+    4,
+    167,
+    "enemies/avalanche-troll-2.png"
+   ],
+   "pound": [
+    0,
+    6,
+    83,
+    "enemies/avalanche-troll-3.png"
+   ],
+   "curl": [
+    8,
+    3,
+    83,
+    "enemies/avalanche-troll-3.png"
+   ],
+   "roar": [
+    16,
+    6,
+    167,
+    "enemies/avalanche-troll-3.png"
+   ],
+   "leap": [
+    0,
+    4,
+    83,
+    "enemies/avalanche-troll-4.png"
+   ],
+   "nap": [
+    8,
+    8,
+    167,
+    "enemies/avalanche-troll-4.png"
+   ],
+   "daze": [
     16,
     8,
-    90
+    167,
+    "enemies/avalanche-troll-4.png"
+   ],
+   "wake": [
+    0,
+    4,
+    83,
+    "enemies/avalanche-troll-5.png"
+   ],
+   "death": [
+    8,
+    8,
+    83,
+    "enemies/avalanche-troll-5.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/avalanche-troll-dissolve.png"
    ]
-  }
+  },
+  "was": "Old Grumbles",
+  "reveal": 6
  },
  "ice-warden": {
   "name": "The Ice Warden",

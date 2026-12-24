@@ -1,8 +1,9 @@
 """The cleansed creatures, as village NPCs (they all come back to defend Wickhaven in Ch 24):
 Old Grumbles the troll, the Marshmother, the Forge Warden and Ember. beasts.Beast sprites on
 their own frame sizes; idle and talk facing down and to the side (left is right mirrored);
-Ember, being small and always about, also walks and has a back view. The Marshmother and the empty armour that is left of
-the Shade Sentinel are drawn by hand, from the front alone (handdrawn/bogwyrm/freed.py, handdrawn/sentinel/remains.py).
+Ember, being small and always about, also walks and has a back view. Old Grumbles, the Marshmother and the empty armour that is
+left of the Shade Sentinel are drawn by hand, from the front alone (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py,
+handdrawn/sentinel/remains.py).
 """
 import math
 
@@ -10,124 +11,6 @@ from hero.figure import Canvas
 from cast.beasts import Beast, blob, hand_drawn, _halo, _hash
 
 D = '#2B2230'                       # eye / mouth dark
-
-
-def _stamp(cells, x, y, r, col):
-    for yy in range(int(y - r) - 1, int(y + r) + 2):
-        for xx in range(int(x - r) - 1, int(x + r) + 2):
-            if math.hypot(xx + 0.5 - x, yy + 0.5 - y) <= r:
-                cells[(xx, yy)] = col
-
-
-def _bez(p0, p1, p2, t):
-    a = (1 - t) ** 2
-    b = 2 * (1 - t) * t
-    c = t * t
-    return a * p0[0] + b * p1[0] + c * p2[0], a * p0[1] + b * p1[1] + c * p2[1]
-
-
-# ---------------------------------------------------------------------------
-# Old Grumbles: a huge white shaggy troll in a knitted nightcap, always half asleep
-# ---------------------------------------------------------------------------
-GW, GH, GAX, GAY = 64, 64, 32, 60
-FUR = ['#FFFFFF', '#E6EAF0', '#C8CED8', '#9AA2B0']
-TSKIN = ['#C8D0DC', '#AEB8C8', '#8E98AE', '#6E7890']
-CAP = {'R': '#C8403A', 'r': '#9A2A2A', 'C': '#F0E6CC', 'c': '#C8BC9E'}
-
-
-def _nightcap(c, base, mid, tip, r0, sway):
-    """A knitted cone from the head (base) flopping over to the pompom at the tip; red and cream
-    stripes, a ribbed cream band."""
-    cells = {}
-    tip = (tip[0], tip[1] + sway)
-    for k in range(40):
-        t = k / 39
-        x, y = _bez(base, mid, tip, t)
-        r = r0 * (1 - t) + 1.4 * t
-        band = int(t * 6) % 2
-        _stamp(cells, x, y, r, CAP['R'] if band == 0 else CAP['C'])
-    c.part(cells)
-    c.part(blob(tip[0], tip[1] + 1, 3, 3, [CAP['C'], CAP['C'], CAP['c'], CAP['c']], shag=1.2, seed=5))
-
-
-def _grumbles(view, action, i):
-    c = Canvas()
-    n = 8 if action == 'idle' else 6
-    breathe = 1 if action == 'idle' and i in (3, 4, 5, 6) else 0
-    sway = [0, 0, 1, 1, 1, 0, 0, 0][i % 8]
-    talk = action == 'talk' and i in (1, 3, 4)
-    awake = action == 'talk' or i in (2, 3)          # the lids lift a little now and then
-    if view == 'down':
-        for fx in (21, 43):
-            c.part(blob(fx, GAY - 3, 6.5, 3.5, FUR[1:] + FUR[-1:], shag=1.2, seed=fx))
-        for ax in (11, 53):
-            c.part(blob(ax, GAY - 16 + breathe, 5.5, 11, FUR, shag=1.6, seed=ax))
-            c.part(blob(ax, GAY - 5, 4.2, 3.2, TSKIN, seed=ax + 1))                  # knuckles
-        c.part(blob(GAX, GAY - 18 - breathe, 19, 15, FUR, shag=2.2, seed=11))
-        c.raw(blob(GAX, GAY - 14 - breathe, 11, 9, FUR[:2] + FUR[1:3], shag=1.4, seed=12))
-        hx, hy = GAX, 23 - breathe
-        c.part(blob(hx, hy, 13, 11, FUR, shag=2.0, seed=13))
-        c.part(blob(hx, hy + 3, 9, 7, TSKIN, seed=14))
-        f = {}
-        for side in (-1, 1):
-            ex = hx + side * 4 - (side > 0)
-            f[(ex - 1, hy + 1)] = TSKIN[3]
-            f[(ex, hy + 1)] = TSKIN[3]
-            f[(ex + 1, hy + 1)] = TSKIN[3]
-            if awake:
-                f[(ex, hy + 2)] = D
-                f[(ex - 1, hy + 2)] = D
-                f[(ex + (side > 0) - (side < 0) * 0, hy + 2)] = D
-            else:
-                f[(ex - 1, hy + 2)] = TSKIN[3]
-                f[(ex, hy + 2)] = D
-        c.raw(f)
-        c.part(blob(hx, hy + 5, 3.2, 2.3, TSKIN[1:] + TSKIN[-1:], seed=15))                # the big nose
-        m = {}
-        if talk:
-            for x in range(hx - 3, hx + 3):
-                m[(x, hy + 8)] = D
-                m[(x, hy + 9)] = '#7A3A48'
-        else:
-            m.update({(x, hy + 8): TSKIN[3] for x in range(hx - 3, hx + 3)})
-            m[(hx - 4, hy + 7)] = TSKIN[3]
-            m[(hx + 3, hy + 7)] = TSKIN[3]
-        m[(hx - 3, hy + 7)] = '#FFFFFF'
-        m[(hx + 2, hy + 7)] = '#FFFFFF'                                                # small tusks
-        c.raw(m)
-        _nightcap(c, (hx, hy - 9), (hx + 8, hy - 24), (hx + 15, hy - 13), 6.5, sway)
-        band = {}
-        for x in range(hx - 8, hx + 8):
-            for y in (hy - 5, hy - 4):
-                band[(x, y)] = CAP['C'] if x % 2 else CAP['c']
-        c.part(band)
-        shadow = (GAX, GAY, 21, 3)
-    else:
-        c.part(blob(24, GAY - 3, 6.5, 3.5, FUR[1:] + FUR[-1:], shag=1.2, seed=21))
-        c.part(blob(30, GAY - 18 - breathe, 17, 15, FUR, shag=2.2, seed=22))
-        hx, hy = 40, 25 - breathe
-        c.part(blob(hx, hy, 12, 10.5, FUR, shag=2.0, seed=23))
-        c.part(blob(hx + 6, hy + 3, 6.5, 6.5, TSKIN, seed=24))
-        c.part(blob(hx + 12, hy + 4, 3.2, 2.5, TSKIN[1:] + TSKIN[-1:], seed=25))
-        f = {(hx + 6, hy + 1): TSKIN[3], (hx + 7, hy + 1): TSKIN[3], (hx + 8, hy + 1): TSKIN[3]}
-        f[(hx + 7, hy + 2)] = D
-        if awake:
-            f[(hx + 6, hy + 2)] = D
-        if talk:
-            f.update({(hx + 7 + k, hy + 8): D for k in range(5)})
-            f.update({(hx + 8 + k, hy + 9): '#7A3A48' for k in range(3)})
-        else:
-            f.update({(hx + 7 + k, hy + 8): TSKIN[3] for k in range(5)})
-        f[(hx + 10, hy + 7)] = '#FFFFFF'
-        c.raw(f)
-        c.part(blob(38, GAY - 3, 6.5, 3.5, FUR[1:] + FUR[-1:], shag=1.2, seed=26))
-        c.part(blob(36, GAY - 16 + breathe, 5.5, 11, FUR, shag=1.6, seed=27))
-        c.part(blob(37, GAY - 5, 4.2, 3.2, TSKIN, seed=28))
-        _nightcap(c, (hx - 1, hy - 9), (hx - 9, hy - 24), (hx - 16, hy - 13), 6.5, sway)
-        band = {(x, y): (CAP['C'] if x % 2 else CAP['c']) for x in range(hx - 8, hx + 7) for y in (hy - 5, hy - 4)}
-        c.part(band)
-        shadow = (31, GAY, 20, 3)
-    return c.px, None, shadow
 
 
 # ---------------------------------------------------------------------------
@@ -410,8 +293,8 @@ def _ember(view, action, i):
     return c.px, glow, (EAX, EAY, 6, 1.4)
 
 
-GRUMBLES = Beast('Old Grumbles', _grumbles, [('idle', 8), ('talk', 6)], dirs=['down', 'left', 'right'],
-                 size=(GW, GH), anchor=(GAX, GAY))
+GRUMBLES = Beast('Old Grumbles', hand_drawn('old-grumbles', (88, 104, 40, 5)), [('idle', 8), ('talk', 6), ('shake', 8), ('wag', 8)], dirs=('down',),
+                 size=(176, 128), anchor=(88, 104), ms={'idle': 167, 'talk': 125, 'shake': 125, 'wag': 167})
 MARSHMOTHER = Beast('The Marshmother', hand_drawn('marshmother', (66, 68, 36, 5)), [('idle', 8), ('talk', 6), ('shake', 8), ('wag', 8)], dirs=('down',),
                     size=(136, 88), anchor=(66, 68), ms={'idle': 167, 'talk': 125, 'shake': 125, 'wag': 125})
 WARDEN = Beast('The Forge Warden', _warden, [('idle', 8), ('talk', 6)], dirs=['down', 'left', 'right'],
