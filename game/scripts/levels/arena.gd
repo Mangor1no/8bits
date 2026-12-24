@@ -57,11 +57,13 @@ func _ready() -> void:
 				boss = AvalancheTroll.new()
 			"ice-warden":
 				boss = IceWarden.new()
+			"black-knight":
+				boss = BlackKnight.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id
 		boss.position = Vector2(120, 130)
-		boss.died.connect(func() -> void: _on_boss_died(2.2 if boss.freed else 1.4))       # time to see who it was
+		boss.died.connect(func() -> void: _on_boss_died(2.2 if boss.freed else 1.4, boss.farewell))       # time to see who it was
 		world.add_child(boss)
 		add_camera(Rect2(0, 0, W, H))                  # (its bar names it)
 		hud.boss = boss
@@ -78,11 +80,11 @@ func _ready() -> void:
 		alive += 1
 
 
-func _on_boss_died(stays: float) -> void:
+func _on_boss_died(stays: float, word: String) -> void:
 	if cleared:
 		return
 	cleared = true
-	hud.show_title("Cleansed!")
+	hud.show_title(word)
 	await get_tree().create_timer(stays).timeout
 	Game.go("overworld", "post", Game.return_area)
 

@@ -55,6 +55,7 @@ var crashed := false
 var was: Dictionary                                    # what it was before the smoke took hold of it (npc/cast.json)
 var freed: Freed                                       # and that, once it is cleansed
 var pack: Array[Foe] = []                              # those it has called
+var farewell := "Cleansed!"                            # what is said as its fight is over
 
 
 func _ready() -> void:

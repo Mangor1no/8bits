@@ -223,13 +223,26 @@ const BOSS_FIGHT = {
         tell: 'from half HP: the floor cracks in a checkerboard (1.2 s)', hits: 'lava bursts from every marked square: 50, then the others; some keep burning', beat: 'stand on an unmarked square; move to a burst one, but not a burning one' },
     ],
     cleansed: { sheet: 'npc/cleansed/ember.png', frame: [32, 24, 16, 20], under: 'cooling rock', who: 'Ember, a small magma lizard, who flutters onto Kara\'s shoulder and purrs' } },
-  // ---- the Black Knight: the Hollow Keeper, the first time (Ch 12, a draw the story writes)
-  'black-knight': { r: 12, hp: 40000, speed: [36, 46], move: 'chase', stop: 38, rest: [520, 380], motes: 'smoke',
-    where: 'Chapter 12, the road down from the orc stronghold',
-    look: "The Black Knight: tall dark plate, a black greatsword, a black lantern at his belt. He fights with moves from Aldric's journal, Lio's own moves, done better. The fight is a draw: at half his HP he stops.",
-    script: { at: 0.5, kind: 'draw', lines: ['The knight lowers his sword.', '"Left foot forward."', 'He walks into the dark. Lio\'s left foot is back.'] },
-    abilities: KEEPER_MOVES.slice(0, 5),
-    cleansed: { gone: true, who: 'a draw. He is gone, and he knew your stance' } },
+  // ---- the Black Knight: the Hollow Keeper, the first time (Ch 12, a draw the story writes). His duel is a lesson; it is in combat-knight.js, with the measures of
+  // the game (black_knight.gd, lesson.gd). One lesson after the other, in a round (BK_TURNS)
+  'black-knight': { r: 12, hp: 58000, move: 'rooted', at: [120, 112], rest: [520, 400], room: [22, 84, 218, 286], motes: 'smoke', duel: true, opens: 'chain',
+    where: 'Chapter 12, the peak, before the Frost Beacon',
+    look: "The Black Knight: tall in black plate, a black greatsword in his right hand and a black lantern in his left. He was a Keeper once, and a teacher, and he still is one: with the point of his sword he draws the fencing master's circle in the snow, and in it, as it is in the journal, what he will strike. And with it the one place to stand: two footprints, the left one ahead. Whoever stands in them as the stroke falls has turned it, and it goes back to him in gold. The duel is a draw: with 30 % of his HP left it is over.",
+    script: { at: 0.3, kind: 'draw' },
+    phase2: { at: 0.62, say: '"Better." He is quicker now, two cuts run at once, and he comes out of the dark three times', open: 'flare' },
+    abilities: [
+      { id: 'chain', name: 'Chain of Dawn', shape: 'chain', dmg: 40, last: 48,
+        tell: 'the circle opens round him, and in it lie three pairs of footprints; a red fan, 160 degrees wide (0.7 s), and a ring that closes round the first of them', hits: 'there, back, and down: 40, 40 and 48', beat: 'walk into the footprints: whoever stands in them as the ring has closed turns the stroke. Then on to the next pair. Three turned, and he is OPEN. Or stay behind his back' },
+      { id: 'flare', name: 'Flare Slash', shape: 'slashes', dmg: 36, auto: false,
+        tell: 'the sword goes back; red lines from corner to corner of the star, the one that comes next in dashes', hits: 'the cut leaves his blade, and runs along six lines of the star, one after the other: 36. In phase 2 there are two of them', beat: 'each line goes by a pair of footprints. Turned there, the cut is gold, and flies home to him' },
+      { id: 'lantern', name: 'The Black Lantern', shape: 'blackout', dmg: 48, auto: false,
+        tell: 'he shakes his lantern, and it is dark but for your own light. Two eyes and a flame go round in it; then a red line, right through you (0.8 s)', hits: 'he lunges out of the dark: 48. Twice, in phase 2 three times', beat: 'one step towards him, into the footprints on the line. Or off it' },
+      { id: 'visit', name: 'Going to Him', shape: 'visit', dmg: 48, auto: false,
+        tell: 'you keep away from him: then he comes to you. The same red line, in the light', hits: 'one lunge: 48', beat: 'the footprints on the line, once more' },
+      { id: 'dawn', name: 'Dawnbreaker Cut', shape: 'sunrise', dmg: 68, auto: false,
+        tell: '"Step in." The storm holds its breath; all before him is red (1.5 s)', hits: 'he turns the wrist and cuts upward like the sun rising, in black: 68, and it throws you high', beat: 'step in, into the footprints: turned, it is a sunrise in gold, and it throws him back, OPEN' },
+    ],
+    cleansed: { gone: true, who: 'a draw: Thorga, Wren, Coralie and Bramble stand with Lio, and he goes back into the blizzard. Where he stood lies page 8 of the journal' } },
   // ---- Arc 6 (Concord, in memory), 5-6 abilities each
   echo: { r: 22, hp: 66000, move: 'rooted', at: [CB.W / 2, 92], rest: [620, 420], motes: 'smoke',
     where: 'Chapter 16, the Concord council hall, in memory',

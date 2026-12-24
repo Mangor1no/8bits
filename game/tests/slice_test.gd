@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "look"]
 
 var fails := 0
 var l: Node
@@ -2150,6 +2150,187 @@ func warden() -> void:
 	await frames(30)
 	check(not iw.frost.visible and iw.rime.all(func(c): return not c.visible), "and so does the road")
 	check(await wait_for("overworld.gd", 900), "someone came now")
+
+
+func knight() -> void:
+	# The Black Knight: his duel is a lesson. What he will strike is drawn in the snow before he strikes, with the one place to stand; whoever stands there as it
+	# falls has turned it. Nobody wins it
+	Game.go("arena", "start", "black-knight")
+	await wait_for("arena.gd", 900)
+	var bk: BlackKnight = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var things := func(kind: Variant) -> Array:
+		return bk.get_parent().get_children().filter(func(n): return is_instance_of(n, kind) and not n.is_queued_for_deletion())
+	var harm := func(of: String) -> int:
+		return roundi(bk.damage * float(BlackKnight.HARM[of]))
+	await until(func(): return bk.state_at > 0, 100)
+	check(bk.state == "waits" and bk.dir == 6 and not bk.is_in_group("foe") and bk.snow.visible and bk.snow.stage() == 4, "he stands before the Frost Beacon, in the snow, and looks at it, not at Lio")
+	await until(func(): return bk.state == "traces", 400)
+	check(things.call(Lesson.Words).size() == 1 and bk.dir == 2, "Turn back, child. He salutes, as one does before a duel,")
+	await until(func(): return bk.dial.traced > 0.6, 200)
+	check(bk.dial.frame in [4, 5] and bk.dial.global_position == bk.global_position, "and draws a circle round him with the point of his sword")
+	await until(func(): return bk.state == "stance", 200)
+	check(bk.attack == "chain" and bk.feet.size() == 3 and bk.feet[0].live and not bk.feet[1].live and is_instance_valid(bk.page) and hero.hp == 1000, "in it lies the first lesson: three places to stand, one after another, and a page that shows it")
+
+	var stands := func(off: Vector2) -> void:
+		bk._clears()
+		bk.dark.began = -1
+		bk.state = "none"
+		bk.roused = false
+		bk.again = false
+		bk.global_position = BlackKnight.SPOT + Vector2(0, 40)
+		bk._rest(100000)
+		bk.aim = Actor.dir8(off / Vector2(1, Lesson.FLAT))
+		bk.dir = bk.aim
+		hero.touch_move = Vector2.ZERO
+		hero.position = bk.position + off
+		hero.velocity = Vector2.ZERO
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.toss_from = -10000
+		hero.kb_px = 0
+		hero.hp = 1000
+	var does := func(move: String, off: Vector2) -> void:
+		stands.call(off)
+		bk.attack = move
+		bk._begin_turn(hero)
+	var steps := func(i: int) -> void:                 # into the footprints
+		hero.position = bk.feet[i].global_position
+		hero.velocity = Vector2.ZERO
+
+	does.call("chain", Vector2(60, 0))
+	await until(func(): return bk.state == "cut_up", 100)
+	check(bk.places[0] == 0 and bk.marker.holds(hero.position) and bk.marker.holds(bk.feet[0].global_position), "Chain of Dawn: the red lies over Lio, and over the place to stand, too")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("cut"), "elsewhere in it one is cut (%d)" % (1000 - hero.hp))
+	does.call("chain", Vector2(60, 0))
+	steps.call(0)
+	full = bk.hp
+	await until(func(): return bk.good == 1, 200)
+	check(hero.hp == 1000 and hero.touch_attack, "in the footprints one has turned it, and strikes back,")
+	steps.call(1)
+	await until(func(): return bk.good == 2, 200)
+	check(bk.hp < full, "and his own stroke comes back to him in gold (%d)" % (full - bk.hp))
+	steps.call(2)
+	await until(func(): return bk.state == "reels", 200)
+	check(bk.good == 3 and hero.hp == 1000 and bk.page.gold, "all three: Good. The page is understood,")
+	await until(func(): return bk.state == "open", 100)
+	await frames(6)
+	full = bk.hp
+	bk.take_hit(40, hero.position, blow)
+	var opened := full - bk.hp
+	stands.call(Vector2(0, 40))
+	full = bk.hp
+	bk.take_hit(40, hero.position, blow)
+	check(opened == 50 and full - bk.hp == 28, "and he is open: a blow does him more than on his guard (%d, %d)" % [opened, full - bk.hp])
+
+	does.call("chain", Vector2(0, 150))
+	bk.tries = 0
+	await until(func(): return bk.state == "again", 300)
+	check(hero.hp == 1000 and bk.good == 0, "from outside the circle nothing is learnt: Again.")
+	await until(func(): return bk.state == "stance", 100)
+	check(bk.attack == "chain" and bk.tries == 1, "the same once more,")
+	await until(func(): return bk.state == "fall", 300)
+	hero.position = bk.position + Vector2(0, 40)
+	hero.safe_until = Game.now() + 600
+	await until(func(): return bk.state == "corrects", 100)
+	await until(func(): return bk.struck, 100)
+	check(things.call(Lesson.Feet).size() == 1 and hero.hp == 1000, "and then he shows him how to stand, with the flat of his sword: Left foot forward.")
+
+	does.call("flare", Vector2(0, 60))
+	await until(func(): return bk.state == "watches", 200)
+	var fire: Array = get_tree().get_nodes_in_group("flares")
+	check(fire.size() == 1 and fire[0].place == 2 and fire[0].feet.global_position.distance_to(bk.position + Vector2(0, Lesson.NEAR * Lesson.FLAT)) < 1.5, "Flare Slash: a cut leaves his blade, for the line of the star that goes by before him")
+	hero.position = fire[0].corner(2, -1).lerp(fire[0].corner(2, 1), 0.85)
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("flare"), "it runs along that line (%d)," % (1000 - hero.hp))
+	hero.set_physics_process(false)
+	hero.position = Vector2(20, 280)
+	await until(func(): return not is_instance_valid(fire[0]) or fire[0].place == 5, 200)
+	hero.set_physics_process(true)
+	check(fire[0].feet == null and fire[0].after != null and fire[0].after.global_position.x > bk.position.x, "and along the next, behind him; and where to stand for the one after that lies there already")
+	does.call("flare", Vector2(0, 60))
+	hero.position = bk.position + Vector2(0, Lesson.NEAR * Lesson.FLAT)
+	full = bk.hp
+	await until(func(): return bk.good == 1, 300)
+	check(hero.hp == 1000 and get_tree().get_nodes_in_group("flares").all(func(q): return q.gold), "turned there, it is gold")
+	await until(func(): return bk.state == "reels", 100)
+	check(bk.hp < full, "and flies home (%d)" % (full - bk.hp))
+
+	does.call("lantern", Vector2(0, 80))
+	await until(func(): return bk.state == "stalks", 200)
+	await frames(20)
+	check(bk.dark.there() and bk.dark.visible and bk.dark.wide() < 80.0 and bk.glow.visible, "The Black Lantern: it is dark, but for the light that Lio carries, and two eyes")
+	await until(func(): return bk.state == "aims", 200)
+	check(bk.marker.holds(hero.position) and bk.marker.z_index > bk.dark.z_index and bk.feet[0].z_index > bk.dark.z_index and bk.feet[0].global_position.distance_to(hero.position) < 24.0, "his line one sees even there, and where to stand, one step towards him")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("lunge"), "he comes (%d)" % (1000 - hero.hp))
+	await until(func(): return bk.state == "stalks", 100)
+	await until(func(): return bk.state == "aims", 200)
+	hero.hp = 1000
+	hero.kb_px = 0
+	steps.call(0)
+	await until(func(): return bk.good == 1, 100)
+	check(hero.hp == 1000 and bk.position.distance_to(hero.position) < 40.0, "turned, he stops before Lio,")
+	await frames(40)
+	check(not bk.dark.visible and bk.state in ["reels", "open"], "and there is light again")
+
+	does.call("dawn", Vector2(0, 50))
+	await until(func(): return bk.state == "dawn_up", 100)
+	await frames(2)
+	check(bk.storm.still and bk.marker.holds(hero.position), "Dawnbreaker Cut: Step in. The snow stands still in the air,")
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("dawn") and not bk.storm.still, "and a black sun comes up (%d)" % (1000 - hero.hp))
+	does.call("dawn", Vector2(0, 50))
+	steps.call(0)
+	var stood := bk.position
+	await until(func(): return bk.good == 1, 200)
+	check(hero.hp == 1000, "Lio steps in, and it is his, and gold:")
+	await until(func(): return bk.state == "open", 200)
+	check(bk.position.distance_to(stood) > 20.0, "it throws him back (%d px)" % bk.position.distance_to(stood))
+
+	stands.call(Vector2(0, 90))
+	var far_off := 0.0
+	var hidden := 0
+	for y in range(60, 293, 8):
+		for x in range(14, 227, 8):
+			hero.position = Vector2(x, y)
+			far_off = maxf(far_off, Lesson.far(bk._spot(hero), hero.position))
+			for s: float in [1.0, -1.0]:
+				bk.side = s
+				var kneels := bk._clear(Vector2(x, y).clamp(Vector2(76 if s > 0.0 else 90, 108), Vector2(150 if s > 0.0 else 164, 236))) + Vector2(BlackKnight.BESIDE * s, 2)
+				for c in Drift.columns(bk.get_parent()):
+					for q: Vector2 in BlackKnight.STAND:
+						var there := kneels + q * Vector2(s, 1)
+						hidden += int(absf(there.x - c.get_center().x) < 17.0 and there.y < c.end.y + 1.0 and there.y > c.end.y - 32.0)
+	check(far_off < 118.0, "wherever Lio keeps to, he comes near enough to go on teaching (%d px)" % far_off)
+	check(hidden == 0, "and wherever it ends, none of them stands behind a column")
+	stands.call(Vector2(0, 90))
+	bk.hp = int(bk.max_hp * 0.6)
+	bk._next(hero)
+	check(bk.roused and bk.state == "salutes", "Better.")
+	await until(func(): return bk.state == "throws", 700)
+	check(bk.attack == "flare" and get_tree().get_nodes_in_group("flares").size() == 2, "and now there are two cuts at once")
+
+	stands.call(Vector2(-44, 10))
+	bk.take_hit(99999, hero.position, blow)
+	check(bk.ending and not bk.dead and bk.hp == roundi(bk.max_hp * BlackKnight.LEFT) and not bk.is_in_group("foe") and not hero.is_physics_processing(), "30 % of his HP, and no blow takes more: he turns it away, and Lio with it")
+	await until(func(): return bk.state == "end_raises", 400)
+	check(hero.dir == 0 and bk.position.x > hero.position.x and hero.hp == 1000, "on one knee. He raises his sword,")
+	await until(func(): return bk.state == "end_falls" and bk.struck, 200)
+	check(bk.friends.size() == 1 and bk.friends[0].braced > 0 and bk.friends[0].held, "and what it meets is Thorga's shield: Not today.")
+	await until(func(): return bk.state == "end_looks", 200)
+	await frames(30)
+	check(bk.friends.size() == 4 and bk.friends.all(func(q): return q.position == q.goal), "Wren, Coralie, Bramble. He looks at the five of them,")
+	await until(func(): return bk.state == "end_waits", 300)
+	check(hero.dir == 0 and things.call(Lesson.Feet).size() == 1, "and puts Lio's foot right: Left foot forward.")
+	await until(func(): return bk.state == "end_gone", 400)
+	check(not bk.visible and bk.prints.there.size() > 6 and bk.page.falls_to != Vector2.INF, "Then the blizzard has him, and where he stood a page comes down")
+	await until(func(): return level().hud.title == "A draw", 400)
+	check(level().hud.title == "A draw" and bk.dead and hero.is_physics_processing(), "nobody has won")
+	check(await wait_for("overworld.gd", 900), "and home")
 
 
 func look() -> void:

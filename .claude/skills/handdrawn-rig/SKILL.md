@@ -616,6 +616,27 @@ the marsh and all that mud does, `freed.py` the Marshmother.
 - **A colour that a class lays over a boss** (the archer's poison) turned him green for a whole fight: at most a fifth of it for one who is made of a colour.
 - Tests fill `game/`'s art folder anew: whatever copies that folder (films, long fights) runs before or after them, never beside them.
 
+## One who teaches (the Black Knight, 2026-12-24)
+`src/handdrawn/blackknight/`: Aldric's old armour gone black. `things.py` draws the circle, the footprints, the pages and all the rest of his duel.
+- **His fight is one sentence: a duel with him is a lesson.** It came out of what the documents say of him ("corrects Lio's stance, never cruel"), and out of one line of the
+  script ("Left foot forward"). His first moves were a list of sword moves, and any knight could have had them.
+- **Two footprints say all of it**: where to stand and how, the left one ahead. A safe place inside the red is an invitation, so the way to win leads into the danger.
+  It is found at once because it is the only warm thing on the snow, it has a ring that closes when it is time, and the next pair lies there already.
+- **Who misses is taught, not punished**: once more, slower to come, and then a tap that does no harm. A player who understands nothing learns it from the boss.
+- **Black plate has hardly any black on it.** One sees what it mirrors: a cold line along each edge that looks up to the left, the violet of his lantern on the side
+  where he holds it. The rest of the light belongs to four small things: eyes, cracks, flame, frost.
+- **What he holds is seen whole in every view**, the hand behind him, too (`RESTS`: the body turns a little until it is). Sword and lantern never cross.
+- **His dark lies over everybody**, and over it only what the player needs: his eyes and his flame, the red line and the footprints. Test for each of them on which side of the
+  dark it lies (`z_index`, and the page's order of drawing).
+- **An ending that is played out needs its own stage.** Put where the last blow fell, Lio knelt behind a column. `_clear` (the page: `bkClear`) moves the whole scene until none of
+  the six is hidden, and the test tries every place in the field. All that still burns or spins goes out first, and nobody has a number over his head.
+- **Rather in the middle, but near enough**: he took his stance pulled to the middle of the snow, and Lio at the lower edge was too far off for all that he taught, and got nothing but lunges, for ever. Let the hero
+  stand still in every corner once and see whether the fight still comes to him.
+- **A page of a journal at 48 x 60** shows one thing: a line of the star, a sun, a lantern.
+- **A light that a class lays over a boss** (burning, holy) made the black armour brown: at most a twelfth of it on one who lives by being black.
+- When a source file of an older boss is touched (his `Eye` came from the Warden's), draw all of that boss with the old and the new source and compare the pictures byte by byte: 624
+  drawings, 8 processes, a few seconds.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -778,4 +799,7 @@ the marsh and all that mud does, `freed.py` the Marshmother.
   A fight of his own: Snow Shovel, Thump, Tumble, Snow Angel, The Slide, Forty Winks. "Good, next boss".
 - 2026-12-24: the Ice Warden drawn anew: 78 drawings a view, 624 in all (idle 6, wake 4, thrust_windup 4, thrust 6, sweep_windup 4, sweep 6, stamp_windup 4,
   stamp 6, halt 4, daze 8, free 6, run 8, skid 4, death 8), in the game and on the page (cell 188, seven pages), with the old runner (idle 8, talk 6, shake 8).
-  A fight of his own: Hold the Gate, The Road Is Closed, Seventy Winters, HALT!, Someone Will Come, The Whole Way. Twice. Waiting for the verdict.
+  A fight of his own: Hold the Gate, The Road Is Closed, Seventy Winters, HALT!, Someone Will Come, The Whole Way. Twice. "Ok good, next boss please".
+- 2026-12-24: the Black Knight drawn anew: 95 drawings a view, 760 in all (idle 8, walk 8, salute 5, trace 2, cut_windup 3, cut 5, back_windup 2, back 5, fall_windup 3,
+  fall 5, lunge_windup 3, lunge 5, dark_windup 4, dark 4, dawn_windup 4, dawn 7, reel 4, open 4, tap 5, fell 5, looks 4), in the game and on the page (cell 172, eleven pages).
+  A duel of his own that nobody wins: the fencing master's circle, Chain of Dawn, Flare Slash, The Black Lantern, Dawnbreaker Cut, and Thorga's shield. Waiting for the verdict.

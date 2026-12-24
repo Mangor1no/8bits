@@ -866,13 +866,13 @@
   "name": "The Black Knight",
   "chapter": 12,
   "sheet": "enemies/black-knight.png",
-  "cell": 104,
+  "cell": 172,
   "anchor": [
-   52,
-   91
+   86,
+   141
   ],
-  "top": 33,
-  "shadowW": 15,
+  "top": 62,
+  "shadowW": 33,
   "dirs": [
    "east",
    "south-east",
@@ -886,18 +886,127 @@
   "anims": {
    "idle": [
     0,
-    4,
-    400
+    8,
+    167
    ],
    "walk": [
     8,
     8,
-    110
+    83
    ],
-   "slash": [
-    16,
+   "salute": [
+    0,
+    5,
+    167,
+    "enemies/black-knight-2.png"
+   ],
+   "trace": [
     8,
-    80
+    2,
+    167,
+    "enemies/black-knight-2.png"
+   ],
+   "cut_windup": [
+    0,
+    3,
+    167,
+    "enemies/black-knight-3.png"
+   ],
+   "cut": [
+    8,
+    5,
+    83,
+    "enemies/black-knight-3.png"
+   ],
+   "back_windup": [
+    0,
+    2,
+    167,
+    "enemies/black-knight-4.png"
+   ],
+   "back": [
+    8,
+    5,
+    83,
+    "enemies/black-knight-4.png"
+   ],
+   "fall_windup": [
+    0,
+    3,
+    167,
+    "enemies/black-knight-5.png"
+   ],
+   "fall": [
+    8,
+    5,
+    83,
+    "enemies/black-knight-5.png"
+   ],
+   "lunge_windup": [
+    0,
+    3,
+    167,
+    "enemies/black-knight-6.png"
+   ],
+   "lunge": [
+    8,
+    5,
+    83,
+    "enemies/black-knight-6.png"
+   ],
+   "dark_windup": [
+    0,
+    4,
+    167,
+    "enemies/black-knight-7.png"
+   ],
+   "dark": [
+    8,
+    4,
+    83,
+    "enemies/black-knight-7.png"
+   ],
+   "dawn_windup": [
+    0,
+    4,
+    167,
+    "enemies/black-knight-8.png"
+   ],
+   "dawn": [
+    8,
+    7,
+    83,
+    "enemies/black-knight-8.png"
+   ],
+   "reel": [
+    0,
+    4,
+    83,
+    "enemies/black-knight-9.png"
+   ],
+   "open": [
+    8,
+    4,
+    250,
+    "enemies/black-knight-9.png"
+   ],
+   "tap": [
+    0,
+    5,
+    167,
+    "enemies/black-knight-10.png"
+   ],
+   "fell": [
+    8,
+    5,
+    83,
+    "enemies/black-knight-10.png"
+   ],
+   "looks": [
+    0,
+    4,
+    333,
+    "enemies/black-knight-11.png"
    ],
    "dissolve": [
     0,

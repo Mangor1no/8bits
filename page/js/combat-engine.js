@@ -242,7 +242,7 @@ function cbHit(e, h) {
     const front = Math.abs(angDiff(angTo(e, src), e.aim)) < 75;
     if (front !== !!e.guardBack) { h.dmg = Math.round(h.dmg * 0.1); notes.push(e.guardBack ? 'NOTHING: face it' : 'BLOCKED: get behind it'); if (e.act?.st === 'guard') glThrowBack(e); }
   }
-  bdHurt(e, h, notes); lcHurt(e, h); bwHurt(e, h, notes); avHurt(e); iwHurt(e);
+  bdHurt(e, h, notes); lcHurt(e, h); bwHurt(e, h, notes); avHurt(e); iwHurt(e); bkHurt(e, h, notes);
   if (h.note) notes.push(h.note);
   if (h.crit) { h.dmg *= 2; notes.push('CRIT (counter)'); }
   if (cb.g < e.statueUntil) {                        // Avalanche statues shatter, and break their neighbours
@@ -280,6 +280,7 @@ function cbHit(e, h) {
   if (e.hp <= 0) cbKill(e, h);
 }
 function gbScripted(e) {                             // the fight the story says he can't win: he stops, speaks, and goes
+  if (BOSSES[e.boss].duel) { bkEnds(e); return; }
   const S = BOSSES[e.boss].script; e.scripted = true; e.hp = Math.max(1, Math.round(e.max * S.at)); e.act = null;
   cbDim(1600, 0.45); cb.slowUntil = cb.real + 900;
   S.lines.forEach((l, i) => cbAt(cb.g + i * 900, () => cbLog(`  ${l}`)));
@@ -292,11 +293,11 @@ function cbKill(e, h) {
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
     glEnd(e); bdEnd(e); lcEnd(e); sgEnd(e); bwEnd(e); avEnd(e); iwEnd(e);
     const B = BOSSES[e.boss]; e.act = null;
-    cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5);
+    if (!B.duel) { cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5); }
     if (B.was || B.cleansed.shatters) {              // its fall is drawn: the blow holds, then it goes at its own pace, and lands
       e.diedAt += 150; e.freed = null; cb.dim.until += 700;
       cbAt(e.diedAt + CB_CRASH * B.anims.death[2], () => { cb.shake = { from: cb.real, ms: 200, amp: 3 }; });
-    } else cb.slowUntil = cb.real + 700;
+    } else if (!B.duel) cb.slowUntil = cb.real + 700;
     cbLog(B.script ? `  ✦ ${B.cleansed.who}` : `  ✦ ${B.name} is cleansed: under the ${B.cleansed.under || 'smoke'}, ${B.cleansed.who}`);
   } else cbLog(`  ✕ ${e.shadow ? cbShadowName(e) : (e.big ? 'big ' : '') + (cbFoe() === 'orc' ? 'orc' : 'dummy')} down`);
   cb.killsSince = (cb.killsSince || 0) + 1;
@@ -309,7 +310,7 @@ function cbKill(e, h) {
   if (cb.onKill) cb.onKill(e);
   if (e.boss) {                                      // her summons burn off with her; the fight starts again after a while
     for (const o of alive()) if (o.summoned) cbKill(o, h);
-    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false }); cb.glass = cb.bed = cb.trek = cb.song = cb.marsh = cb.drift = cb.watch = null; cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
+    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false }); cb.glass = cb.bed = cb.trek = cb.song = cb.marsh = cb.drift = cb.watch = cb.duel = null; cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
     return;
   }
   if (e.summoned) return;

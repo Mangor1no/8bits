@@ -12,8 +12,11 @@ uniform bool keep_outline = false;
 uniform int tod = 0;
 // Nothing is drawn below this (px from the sprite's own origin): it sinks into the ground, or comes up out of it (Actor.sink).
 uniform float cut = 100000.0;
+// So much of it is gone already, pixel by pixel, 0 to 1: it is lost in the snow (black_knight.gd).
+uniform float gone = 0.0;
 
 varying float down;
+varying vec2 spot;
 
 vec3 to_lin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 vec3 to_srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
@@ -47,11 +50,19 @@ vec3 shift(vec3 srgb, int t) {
 
 void vertex() {
 	down = VERTEX.y;
+	spot = VERTEX;
 }
 
 void fragment() {
 	if (down > cut) {
 		discard;
+	}
+	if (gone > 0.0) {
+		ivec2 g = ivec2(mod(floor(spot), 4.0));
+		int bayer[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+		if ((float(bayer[g.y * 4 + g.x]) + 0.5) / 16.0 < gone) {
+			discard;
+		}
 	}
 	vec3 c = shift(COLOR.rgb, tod);
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));

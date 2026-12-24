@@ -37,6 +37,7 @@ function gbStart(e, A, opt = {}) {
   if (BW_SHAPES.includes(A.shape)) { bwStart(e, A); return; }
   if (AV_SHAPES.includes(A.shape)) { avStart(e, A); return; }
   if (IW_SHAPES.includes(A.shape)) { iwStart(e, A); return; }
+  if (BK_SHAPES.includes(A.shape)) { bkStart(e, A); return; }
   const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y, brakes: e.slid?.at === g };
   const neck = Math.min(gbNeck(B, ang), Math.max(0, apart(e, h) - 18));               // no safe spot under its chin
   if (A.shape === 'cone') { Object.assign(a, gbJaws(e, ang, neck), { neck, reach: A.reach, half: A.half, combo: gbv(A.combo, p) ?? 1, side: 1 }); }
@@ -225,6 +226,7 @@ function gbAct(e, a, step) {                         // what an attack does once
   if (a.kind === 'mire') { bwStep(e, step); return; }
   if (a.kind === 'drift') { avStep(e, step); return; }
   if (a.kind === 'watch') { iwStep(e, step); return; }
+  if (a.kind === 'duel') { bkStep(e, step); return; }
   if (a.kind === 'ring' && A.roam && g >= a.hit) {   // spinning, it walks him down: the ring goes with it
     if (g < a.hit + (gbv(A.ms, e.phase - 1) ?? 2400)) {
       const v = (A.roamSpeed ?? 38) / 1000 * step, [ux, uy] = uv(angTo(e, h));
@@ -414,7 +416,7 @@ function gbStep(e, step) {
   const B = BOSSES[e.boss], h = cb.hero, a = e.act, p = e.phase - 1, g = cb.g;
   e.shownHp += (e.hp - e.shownHp) * Math.min(1, step / 260);
   const strode = e.moving; e.moving = false; e.cd = e.cd || {};
-  if (e.scripted) { e.aim = angTo(e, h); return; }
+  if (e.scripted && a?.kind !== 'duel') { e.aim = angTo(e, h); return; }          // (the Black Knight's end is played out: bkEndsSo)
   if (a) {
     e.gallops = false; gbAct(e, a, step);
     if (g >= a.end) {
@@ -500,7 +502,7 @@ function gbView(B, e, deg, spins) {
 }
 const gbStrikeAnim = B => B.strikeAnim !== undefined ? B.strikeAnim : (B.strikeAnim = GB_STRIKES.find(k => B.anims[k]) || null);
 function gbDraw(ctx, e) {
-  const B = BOSSES[e.boss], g = cb.g, a = e.act, c = B.cell, fixed = B.sea || B.mire;          // (she on her rock and the Wyrm in its hole: no shadow, no jolt, no glow)
+  const B = BOSSES[e.boss], g = cb.g, a = e.act, c = B.cell, fixed = B.sea || B.mire || B.duel && cb.duel?.gone > 0.5;          // (she on her rock and the Wyrm in its hole, and he whom the blizzard has nearly taken: no shadow, no jolt, no glow)
   const off = gbOff[c] || (gbOff[c] = Object.assign(document.createElement('canvas'), { width: c, height: c }));
   const frozen = g < e.frozenUntil || g < e.statueUntil, t = frozen ? e.freezeAt : g;
   const hurtAt = e.hits.length ? e.hits[e.hits.length - 1] : -1e9;
@@ -522,6 +524,7 @@ function gbDraw(ctx, e) {
   else if (a && a.kind === 'mire') { [anim, f] = bwPose(e, a, t); hold = true; }
   else if (a && a.kind === 'drift') { [anim, f] = avPose(e, a, t); hold = true; }
   else if (a && a.kind === 'watch') { [anim, f] = iwPose(e, a, t); hold = true; }
+  else if (a && a.kind === 'duel') { [anim, f] = bkPose(e, a, t); hold = true; }
   else if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
     const S = B.anims[gbStrikeAnim(B)], lands = a.kind === 'leap' ? a.hit : A.skid ? a.hit + A.ms : Infinity;
@@ -588,7 +591,8 @@ function gbDraw(ctx, e) {
   const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : B.mire ? null : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6]
     : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;           // (the Bog Wyrm's own colour says whether its mud is dry)
-  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = B.watch && tint[0] !== '#ffffff' ? Math.min(tint[1], 0.2) : tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }          // (poison made the Ice Warden all green)
+  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = (B.watch || B.duel) && tint[0] !== '#ffffff' ? Math.min(tint[1], B.duel ? 0.08 : 0.2) : tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }          // (poison made the Ice Warden all green, and the Knight's own light the black armour brown)
+  if (B.duel) bkFades(oc, c);
   const sw = B.shadowW ?? Math.round(c * 0.17), [sx, sy, dx = 0, dy = 0] = B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]], anim, col) : [sw, sw * 0.3];
   let vis = 1;
   if (a && a.A.burrow) {                             // Burrow: sinks out of sight, a ripple runs to the circle, bursts up there
@@ -609,8 +613,8 @@ function gbDraw(ctx, e) {
   ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy);
   ctx.globalAlpha = 1;
   if (vis < 1) return;
-  cbShows(ctx, off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy, B.winter ? '#ffa030' : '#ffe9a8');       // (on all that snow, a deeper gold)
-  if (!fixed && !B.winter && !B.watch && (e.phase >= 2 || (a && !a.dazed && t < a.hit))) {     // its eyes and edges burn brighter as it winds up, and in phase 2
+  cbShows(ctx, off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy, B.winter || B.duel ? '#ffa030' : '#ffe9a8');       // (on all that snow, a deeper gold)
+  if (!fixed && !B.winter && !B.watch && !B.duel && (e.phase >= 2 || (a && !a.dazed && t < a.hit))) {     // its eyes and edges burn brighter as it winds up, and in phase 2
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = e.phase === 2 ? 0.18 + 0.1 * Math.sin(g / 90) : 0.12;
     ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy); ctx.restore();
   }
@@ -642,7 +646,7 @@ function gbTele(ctx, e, a, f) {
   }
   if (a.kind === 'glass') { glTele(ctx, e, a); return true; }
   if (a.kind === 'bed') { bdTele(ctx, e, a); return true; }
-  if (['trek', 'song', 'mire', 'drift', 'watch'].includes(a.kind)) return true;          // (its lanes are on the floor: lcFloor; her rings on the water: sgWater; the Wyrm's on the marsh: bwFloor; the Troll's on the snow: avFloor; and the Warden's on the ice: iwFloor)
+  if (['trek', 'song', 'mire', 'drift', 'watch', 'duel'].includes(a.kind)) return true;          // (its lanes are on the floor: lcFloor; her rings on the water: sgWater; the Wyrm's on the marsh: bwFloor; the Troll's on the snow: avFloor; the Warden's on the ice: iwFloor; and the Black Knight's in his circle: bkFloor)
   if (a.kind === 'missiles') {
     for (let i = 0; i < a.n; i++) {
       ctx.save(); ctx.translate(a.x, a.y); ctx.rotate((a.ang + (a.A.radial ? i * 360 / a.n : (i - (a.n - 1) / 2) * (a.A.spread ?? 18))) * Math.PI / 180);

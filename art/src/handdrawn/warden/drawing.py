@@ -22,7 +22,8 @@ def canvas():
 
 
 class Eye:
-    """What one sees of him: at each place the nearest bit of all his solids."""
+    """What one sees of him: at each place the nearest bit of all his solids. dark: a step darker, for a crease; deep: a tone darker, for his far side."""
+    dark, deep = DARK, FAR
 
     def __init__(self, cv, v):
         self.cv, self.v, self.at = cv, v, {}
@@ -67,9 +68,9 @@ class Eye:
             if not (0 <= X < self.cv.w and 0 <= Y < self.cv.h):
                 continue
             if (x, y) in deep:
-                ch = DARK.get(ch, ch)
+                ch = self.dark.get(ch, ch)
             elif n in far:
-                ch = FAR.get(ch, ch)
+                ch = self.deep.get(ch, ch)
             out[n].ink.putpixel((X, Y), ord(ch))
             out[n].mask.putpixel((X, Y), 255)
             if kept:
