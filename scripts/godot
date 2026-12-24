@@ -3,7 +3,7 @@
 #
 #   scripts/godot import        sync art into the project and (re)import it
 #   scripts/godot run [secs]    run the main scene headless for a few seconds; fails on script errors
-#   scripts/godot test          play the slice headless (game/tests/slice_test.gd)
+#   scripts/godot test [PART…]  play the game headless (game/tests/slice_test.gd): all of its parts side by side, or only these
 #   scripts/godot shots         render the slice for real (Xvfb + Mesa) and save screenshots to .shots/
 #   scripts/godot web           export the web build to play/ (served by gh-pages at /play/)
 #   scripts/godot serve         serve play/ on http://localhost:8060
@@ -66,12 +66,21 @@ case "$cmd" in
     # import first: new scripts' class names and new sprites only register on import
     sync_art
     godot --import >/dev/null 2>&1 || true
-    # a hard limit too: a test script that fails to compile never starts its own watchdog
     ensure_image
-    docker run --rm -v "$ROOT":/work -w /work/game --entrypoint timeout "$IMAGE" 500 godot --headless -- --test 2>&1 \
-      | tee /tmp/kotl-godot.log | grep -E 'PASS|FAIL|ERROR|SCRIPT' || true
+    # the parts don't depend on each other, so they run side by side: a quarter of the time
+    groups=("road places" "bosses look" "hound thornmother sentinel" "bramblebeast mirror" "pip caravan" "siren")
+    [ $# -eq 0 ] || groups=("$*")
+    rm -f /tmp/kotl-godot-test-*.log
+    for i in "${!groups[@]}"; do
+      # a hard limit too: a test script that fails to compile never starts its own watchdog
+      docker run --rm -v "$ROOT":/work -w /work/game --entrypoint timeout "$IMAGE" 500 \
+        godot --headless -- --test ${groups[$i]} >"/tmp/kotl-godot-test-$i.log" 2>&1 &
+    done
+    wait
+    cat /tmp/kotl-godot-test-*.log >/tmp/kotl-godot.log
+    grep -E 'PASS|FAIL|ERROR|SCRIPT' /tmp/kotl-godot.log || true
     check_log /tmp/kotl-godot.log
-    grep -q 'TESTS PASSED' /tmp/kotl-godot.log ;;
+    [ "$(grep -c 'TESTS PASSED' /tmp/kotl-godot.log)" -eq ${#groups[@]} ] ;;
   shots)
     ensure_image
     rm -rf "$ROOT/.shots" && mkdir -p "$ROOT/.shots"

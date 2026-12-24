@@ -33,6 +33,7 @@ function gbStart(e, A, opt = {}) {
   if (GL_SHAPES.includes(A.shape)) { glStart(e, A); return; }
   if (BD_SHAPES.includes(A.shape)) { bdStart(e, A); return; }
   if (LC_SHAPES.includes(A.shape)) { lcStart(e, A); return; }
+  if (SG_SHAPES.includes(A.shape)) { sgStart(e, A); return; }
   const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y, brakes: e.slid?.at === g };
   const neck = Math.min(gbNeck(B, ang), Math.max(0, apart(e, h) - 18));               // no safe spot under its chin
   if (A.shape === 'cone') { Object.assign(a, gbJaws(e, ang, neck), { neck, reach: A.reach, half: A.half, combo: gbv(A.combo, p) ?? 1, side: 1 }); }
@@ -217,6 +218,7 @@ function gbAct(e, a, step) {                         // what an attack does once
   if (a.kind === 'glass') { glStep(e); return; }
   if (a.kind === 'bed') { bdStep(e); return; }
   if (a.kind === 'trek') { lcStep(e, step); return; }
+  if (a.kind === 'song') { sgStep(e, step); return; }
   if (a.kind === 'ring' && A.roam && g >= a.hit) {   // spinning, it walks him down: the ring goes with it
     if (g < a.hit + (gbv(A.ms, e.phase - 1) ?? 2400)) {
       const v = (A.roamSpeed ?? 38) / 1000 * step, [ux, uy] = uv(angTo(e, h));
@@ -510,6 +512,7 @@ function gbDraw(ctx, e) {
   if (a && a.kind === 'glass') { [anim, f] = glPose(e, a, t); hold = true; }
   else if (a && a.kind === 'bed') { [anim, f] = bdPose(e, a, t); hold = true; }
   else if (a && a.kind === 'trek') { [anim, f] = lcPose(e, a, t); hold = true; }
+  else if (a && a.kind === 'song') { [anim, f] = sgPose(e, a, t); hold = true; }
   else if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
     const S = B.anims[gbStrikeAnim(B)], lands = a.kind === 'leap' ? a.hit : A.skid ? a.hit + A.ms : Infinity;
@@ -556,7 +559,7 @@ function gbDraw(ctx, e) {
     }
   } else {
     if (e.moving) { anim = e.gallops || e.runs ? DASH : MOVE; f = beat(anim); }
-    if (t - e.hurtShownAt < 160) push = -2 * (1 - (t - e.hurtShownAt) / 160);
+    if (t - e.hurtShownAt < 160 && !B.sea) push = -2 * (1 - (t - e.hurtShownAt) / 160);
   }
   // it gathers itself before its gallop as at the start of a threat; it brakes out of it as at the end of its bite, and goes on in
   // the next drawing of whatever it began with that (hound.gd: _frame)
@@ -592,12 +595,12 @@ function gbDraw(ctx, e) {
   ctx.globalAlpha = vis;
   ctx.fillStyle = 'rgba(12,21,41,0.35)';
   const down = Math.round(e.gbDown || 0);             // so far he has sunk into the floor
-  if (!down) { ctx.beginPath(); ctx.ellipse(Math.round(e.x) - back[0] + dx, Math.round(e.y) + 1 - back[1] + dy, Math.max(4, sx - (e.gbLift || 0) / 3), Math.max(2, sy - (e.gbLift || 0) / 10), 0, 0, Math.PI * 2); ctx.fill(); }
+  if (!down && !B.sea) { ctx.beginPath(); ctx.ellipse(Math.round(e.x) - back[0] + dx, Math.round(e.y) + 1 - back[1] + dy, Math.max(4, sx - (e.gbLift || 0) / 3), Math.max(2, sy - (e.gbLift || 0) / 10), 0, 0, Math.PI * 2); ctx.fill(); }
   if (down) { const n = Math.max(1, B.ay + 1 - down); ctx.drawImage(off, 0, 0, c, n, Math.round(e.x - B.ax), Math.round(e.y - B.ay) + down, c, n); return; }
   ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy);
   ctx.globalAlpha = 1;
   if (vis < 1) return;
-  if (e.phase >= 2 || (a && !a.dazed && t < a.hit)) {     // its eyes and edges burn brighter as it winds up, and in phase 2
+  if (!B.sea && (e.phase >= 2 || (a && !a.dazed && t < a.hit))) {     // its eyes and edges burn brighter as it winds up, and in phase 2
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = e.phase === 2 ? 0.18 + 0.1 * Math.sin(g / 90) : 0.12;
     ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy); ctx.restore();
   }
@@ -629,7 +632,7 @@ function gbTele(ctx, e, a, f) {
   }
   if (a.kind === 'glass') { glTele(ctx, e, a); return true; }
   if (a.kind === 'bed') { bdTele(ctx, e, a); return true; }
-  if (a.kind === 'trek') return true;                // (its lanes are on the floor: lcFloor)
+  if (a.kind === 'trek' || a.kind === 'song') return true;               // (its lanes are on the floor: lcFloor; and her rings on the water: sgWater)
   if (a.kind === 'missiles') {
     for (let i = 0; i < a.n; i++) {
       ctx.save(); ctx.translate(a.x, a.y); ctx.rotate((a.ang + (a.A.radial ? i * 360 / a.n : (i - (a.n - 1) / 2) * (a.A.spread ?? 18))) * Math.PI / 180);

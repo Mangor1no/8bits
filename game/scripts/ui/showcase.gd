@@ -105,6 +105,7 @@ static func build_groups() -> Dictionary:
 		bosses.append(_entry(b["name"], "Chapter %d" % int(b["chapter"]), [["", b["sheet"]]], Vector2i(c, c),
 			Vector2i(int(b["anchor"][0]), int(b["anchor"][1])), b["dirs"], b["anims"]))
 		bosses[-1]["below"] = roots.get(b.get("was", ""), 0)          # (it stands on the same roots as who it was)
+		bosses[-1]["rock"] = k == "siren"
 	g["Bosses"] = bosses
 	return g
 
@@ -124,6 +125,15 @@ static func _entry(name: String, sub: String, sheets: Array, frame: Vector2i, an
 			break
 	return {"name": name, "sub": sub, "sheets": sheets, "frame": frame, "anchor": anchor, "dirs": dirs,
 		"anims": anims, "front": front}
+
+
+static func under_it(e: Dictionary) -> Sprite2D:
+	## Its shadow, or the rock that the Siren sits on.
+	if e.get("rock", false):
+		var rock := Sung.picture("rock", Vector2i(76, 56), Vector2i(38, 40))
+		rock.frame = 7
+		return rock
+	return Actor.make_shadow(Vector2i(19, 5) if e["frame"].x <= 96 else Vector2i(31, 7))
 
 
 static func region_of(e: Dictionary, sheet_i: int, anim: String, dir: int, t: int) -> Array:
@@ -184,9 +194,9 @@ func open_detail(i: int) -> void:
 	clip.visible = false
 	for c in stage.get_children():
 		c.queue_free()
-	var shadow := Actor.make_shadow(Vector2i(19, 5) if e["frame"].x <= 96 else Vector2i(31, 7))
-	shadow.position = Vector2(180, 400)
-	stage.add_child(shadow)
+	var under := under_it(e)
+	under.position = Vector2(180, 400)
+	stage.add_child(under)
 	stage_sprite = Sprite2D.new()
 	stage_sprite.centered = false
 	stage_sprite.region_enabled = true
@@ -348,9 +358,9 @@ class Cell extends Node2D:
 
 	func _ready() -> void:
 		var feet := Vector2(round(size.x / 2), size.y - 24 - int(entry.get("below", 0)))      # (roots reach over the name)
-		var shadow := Actor.make_shadow(Vector2i(19, 5) if entry["frame"].x <= 96 else Vector2i(31, 7))
-		shadow.position = feet
-		add_child(shadow)
+		var under := Showcase.under_it(entry)
+		under.position = feet
+		add_child(under)
 		sprite = Sprite2D.new()
 		sprite.centered = false
 		sprite.region_enabled = true
@@ -365,4 +375,5 @@ class Cell extends Node2D:
 		sprite.region_rect = r[1]
 
 	func _draw() -> void:
-		FX.draw_text(self, entry["name"], Vector2(round(size.x / 2), size.y - 20), Showcase.INK, true)
+		var half := FX.text_width(entry["name"]) / 2.0          # (a long name stays inside the picture)
+		FX.draw_text(self, entry["name"], Vector2(roundf(clampf(size.x / 2, 3 + half - position.x, 357 - half - position.x)), size.y - 20), Showcase.INK, true)

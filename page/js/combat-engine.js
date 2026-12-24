@@ -62,6 +62,7 @@ const inPillar = (x, y, pad = 0) => PILLARS.map(pillarBox).some(([px, py, pw, ph
 const inArena = (x, y, pad = 0) => x >= 10 + pad && x <= CB.W - 10 - pad && y >= CB.TOP + 14 + pad && y <= CB.H - 6 - pad;
 const blocked = (x, y, pad = 0) => !inArena(x, y, pad) || inPillar(x, y, pad);
 const noRoom = (e, x, y) => e.boss ? gbShut(e, x, y) : blocked(x, y, 2);     // where it can't be pushed: a boss needs room for its feet, or it can't walk away from there
+const cbRooted = e => BOSSES[e.boss]?.move === 'rooted';                     // nothing pushes it: it has roots, or sits on a rock
 const blockedFor = (e, x, y) => noRoom(e, x, y) || cb.objs.some(o => o.blocks && o.blocks(x, y, e));
 function cbClampMove(o, nx, ny, test) {             // move with sliding along walls
   if (!test(nx, ny)) { o.x = nx; o.y = ny; return true; }
@@ -103,14 +104,20 @@ function cbNearest(from, range, not) {
   for (const e of alive()) { const d = dist(from, e); if (d <= range && d < bd && !(not && not.has(e))) { bd = d; best = e; } }
   return best;
 }
-function cbAim(tiles) {                              // auto-aim: the nearest enemy in range, else his facing
-  const h = cb.hero, e = cbNearest(h, T(tiles));
-  if (e) { h.aim = angTo(h, e); h.face = dirOf8(h.aim); }
+function cbMark(tiles, e) {                          // a thing that wants to be struck (aims: the Siren's notes, boats, her flag), if one is nearer than that enemy
+  const h = cb.hero; let best = null, bd = Math.min(T(tiles), e ? dist(h, e) : 1e9);
+  for (const o of cb.objs) if (o.aims && cb.g < o.until && o.aims()) { const d = apart(cbAtObj(o, h.x, h.y), h); if (d < bd) { bd = d; best = o; } }
+  return best;
+}
+function cbAim(tiles) {                              // auto-aim: the nearest enemy in range, or thing to strike, else his facing
+  const h = cb.hero, e = cbNearest(h, T(tiles)), to = cbMark(tiles, e) ?? e;
+  if (to) { h.aim = angTo(h, to); h.face = dirOf8(h.aim); }
   return e;
 }
 // the angle from the weapon (hx, hy) to the nearest enemy's body in range, else his aim: shots leave the hand, not his feet
 function cbShotDeg(hx, hy, tiles) {
-  const e = cbNearest(cb.hero, T(tiles));
+  const e = cbNearest(cb.hero, T(tiles)), o = cbMark(tiles, e);
+  if (o) return Math.atan2(o.y - 14 - hy, o.x - hx) * 180 / Math.PI;
   if (!e) return cb.hero.aim;
   const [bx, by] = body(e); return Math.atan2(by - hy, bx - hx) * 180 / Math.PI;
 }
@@ -283,7 +290,7 @@ function cbKill(e, h) {
   e.dead = true; e.diedAt = cb.g; e.swing = null; e.carried = null;
   if (e.shadow) e.act = null;
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
-    glEnd(e); bdEnd(e); lcEnd(e);
+    glEnd(e); bdEnd(e); lcEnd(e); sgEnd(e);
     const B = BOSSES[e.boss]; e.act = null;
     cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5);
     if (B.was || B.cleansed.shatters) {              // its fall is drawn: the blow holds, then it goes at its own pace, and lands
@@ -302,7 +309,7 @@ function cbKill(e, h) {
   if (cb.onKill) cb.onKill(e);
   if (e.boss) {                                      // her summons burn off with her; the fight starts again after a while
     for (const o of alive()) if (o.summoned) cbKill(o, h);
-    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false }); cb.glass = cb.bed = cb.trek = null; cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
+    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false }); cb.glass = cb.bed = cb.trek = cb.song = null; cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
     return;
   }
   if (e.summoned) return;
@@ -521,7 +528,7 @@ function cbStep() {
     cb.dashTick = () => {
       for (const e of alive()) if (!hit.has(e) && segDist(nearOn(e, h), from, h)[0] < A.width_px) {
         hit.add(e);
-        if (st === 'heavy') { const [px, py] = uv(deg + 90), sgn = (e.x - h.x) * px + (e.y - h.y) * py >= 0 ? 1 : -1;
+        if (st === 'heavy' && !cbRooted(e)) { const [px, py] = uv(deg + 90), sgn = (e.x - h.x) * px + (e.y - h.y) * py >= 0 ? 1 : -1;
           e.kb = { vx: px * sgn * 70, vy: py * sgn * 70, until: cb.g + 170, crash: true, from: { dmg: 50 } }; }
         cbImpact(st === 'knight' ? 'light-hit' : 'smash-hit', e.x, e.y - 14);
         cbHit(e, { what: S.name, dmg: A.damage * 100, tier: 'light', m: { applies: A.applies }, src: [h.x, h.y], kb: 0 });

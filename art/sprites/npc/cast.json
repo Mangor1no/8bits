@@ -1364,6 +1364,40 @@
    "below": 12
   },
   {
+   "name": "Teacher Maris",
+   "region": "saltmere",
+   "sheet": "npc/saltmere/teacher-maris.png",
+   "frame": [
+    104,
+    92
+   ],
+   "anchor": [
+    52,
+    70
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     167
+    ],
+    "talk": [
+     1,
+     6,
+     167
+    ],
+    "shake": [
+     2,
+     8,
+     167
+    ]
+   },
+   "below": 13
+  },
+  {
    "name": "Elder Varka",
    "region": "frostpeak",
    "sheet": "npc/frostpeak/elder-varka.png",

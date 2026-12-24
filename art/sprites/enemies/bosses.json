@@ -1451,13 +1451,13 @@
   "name": "The Siren of Grey Water",
   "chapter": 8,
   "sheet": "enemies/siren.png",
-  "cell": 88,
+  "cell": 160,
   "anchor": [
-   44,
-   75
+   80,
+   124
   ],
-  "top": 23,
-  "shadowW": 25,
+  "top": 51,
+  "shadowW": 20,
   "dirs": [
    "east",
    "south-east",
@@ -1471,31 +1471,70 @@
   "anims": {
    "idle": [
     0,
+    8,
+    167
+   ],
+   "sing_windup": [
+    8,
     4,
-    400
+    167
    ],
    "sing": [
+    16,
     8,
-    7,
-    120
+    83
    ],
-   "attack": [
+   "beat": [
+    0,
+    6,
+    83,
+    "enemies/siren-2.png"
+   ],
+   "slap_windup": [
+    8,
+    4,
+    167,
+    "enemies/siren-2.png"
+   ],
+   "slap": [
     16,
     6,
-    80
+    83,
+    "enemies/siren-2.png"
    ],
-   "raise": [
-    24,
+   "dive": [
+    0,
     6,
-    100
+    83,
+    "enemies/siren-3.png"
+   ],
+   "leap": [
+    8,
+    8,
+    83,
+    "enemies/siren-3.png"
+   ],
+   "daze": [
+    16,
+    8,
+    167,
+    "enemies/siren-3.png"
+   ],
+   "death": [
+    0,
+    8,
+    83,
+    "enemies/siren-4.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/siren-dissolve.png"
    ]
-  }
+  },
+  "was": "Teacher Maris",
+  "reveal": 6
  },
  "bog-wyrm": {
   "name": "Bog Wyrm",

@@ -218,8 +218,8 @@ def _maris():
         ".oFFoYslllYY",   # 10
         "..oFoYWEdYss",   # 11
         "...ohhYYYsss",   # 12
-        "...ohkcssssm",   # 13 scales on the cheek, a calm smile
-        "....okscsmmm",   # 14
+        "...ohkcssmss",   # 13 scales on the cheek, a calm smile
+        "....okscssmm",   # 14
         ".....okkkkkk",   # 15
         "......oooooo",   # 16
     ], [(17, 12, "ho"), (17, 13, "Hho"), (17, 14, "hPo"), (17, 15, "Hho"), (17, 16, "hPo"),
@@ -574,4 +574,7 @@ CREW_MER = _rider('Caravan Merfolk', _crew_mer, barrel_cart(BLUE_BARREL, _compan
 # all of them, as they stand in the road when the shadow has burned off: the wagon, its driver, a hand and a merman (handdrawn/caravan/freed.py)
 CREW = Beast('Caravan Crew', beasts.hand_drawn('caravan-crew', (72, 88, 46, 5)), [('idle', 8), ('talk', 6), ('shake', 8)], dirs=('down',), size=(144, 108),
              anchor=(72, 88), ms={'idle': 167, 'talk': 167, 'shake': 167})
-RIDERS = [MARIS, NERISSA, CREW_MER, CREW]
+# Teacher Maris as she comes to in the shallows, the white flag in her hand (handdrawn/siren/freed.py); MARIS is she in the harbour, in her barrel
+TEACHER = Beast('Teacher Maris', beasts.hand_drawn('teacher-maris', (52, 70, 22, 5)), [('idle', 8), ('talk', 6), ('shake', 8)], dirs=('down',), size=(104, 92),
+                anchor=(52, 70), ms={'idle': 167, 'talk': 167, 'shake': 167})
+RIDERS = [MARIS, NERISSA, CREW_MER, CREW, TEACHER]

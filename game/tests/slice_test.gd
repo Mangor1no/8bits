@@ -1,8 +1,17 @@
 extends Node
-## Plays the slice headless (scripts/godot test): the cottage, the road east, the arena fight with real
-## swings, the return home. Prints PASS/FAIL lines and quits with the failure count as exit code.
+## Plays the game headless: the cottage and the road east, every place, every boss, and the fights of those that are drawn by hand.
+## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
+## lines, and quits with the number of failures.
+
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "look"]
 
 var fails := 0
+var l: Node
+var hero: Hero
+var blow := {"hitstop_ms": 0}
+var never := 0                                         # ms: later than any of this
+var full := 0                                          # a boss's HP before a blow
+var whole := 0
 
 
 func check(ok: bool, what: String) -> void:
@@ -31,8 +40,8 @@ func until(done: Callable, max_frames := 300) -> bool:
 
 func wait_for(script_name: String, max_frames := 600) -> bool:
 	for i in max_frames:
-		var l := level()
-		if l and l.get_script().resource_path.ends_with(script_name) and not get_tree().paused:
+		var here := level()
+		if here and here.get_script().resource_path.ends_with(script_name) and not get_tree().paused:
 			return true
 		await get_tree().physics_frame
 	return false
@@ -40,13 +49,23 @@ func wait_for(script_name: String, max_frames := 600) -> bool:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	# a script error stops this coroutine without quitting: fail after 90 s instead of hanging
-	get_tree().create_timer(360.0, true).timeout.connect(func():
+	# a script error stops this coroutine without quitting: fail then instead of hanging
+	get_tree().create_timer(420.0, true).timeout.connect(func():
 		print("FAIL the test did not finish (a script error?)\nTESTS FAILED: timeout")
 		get_tree().quit(1))
+	var asked := PARTS.filter(func(p): return p in OS.get_cmdline_user_args())
 	check(await wait_for("overworld.gd"), "the game opens at Mae's cottage")
-	var l: Node = level()
-	var hero: Hero = get_tree().get_first_node_in_group("hero")
+	await until(func(): return not Game._busy)         # (until the screen is open, it goes nowhere else)
+	for part in asked if asked else PARTS:
+		never = Game.now() + 1000000
+		await call(part)
+	print("TESTS %s: %d failed" % ["PASSED" if fails == 0 else "FAILED", fails])
+	get_tree().quit(fails)
+
+
+func road() -> void:
+	l = level()
+	hero = get_tree().get_first_node_in_group("hero")
 	check(hero != null and hero.position == Vector2(241, 572), "Lio starts at the garden gate")
 	check(Game.font != null and Game.font.antialiasing == TextServer.FONT_ANTIALIASING_NONE, "the UI font is loaded, unsmoothed")
 	check(hero.shadow != null and hero.shadow.material.blend_mode == CanvasItemMaterial.BLEND_MODE_MUL, "Lio's shadow is a multiply")
@@ -59,7 +78,7 @@ func _ready() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 48, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 49, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -74,6 +93,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check(sc.stage_sprite != null and sc.stage_sprite.texture != null, "a boss stands on the stage (%s; %s, %s, %s)" % [sc.current()["name"], sc.stage_sprite, sc.stage_sprite.texture if sc.stage_sprite else null, sc.anim_names()[sc.anim_i]])
+	sc.open_detail(7)
+	check(sc.current()["name"] == "The Siren of Grey Water" and sc.stage.get_child(-2).texture == Game.tex("enemies/siren-rock.png"), "the Siren sits on her rock there, too")
 	sc.do("close")
 	await frames(2)
 	check(not get_tree().paused, "closing the showcase resumes the game")
@@ -184,6 +205,8 @@ func _ready() -> void:
 	hero = get_tree().get_first_node_in_group("hero")
 	check(hero != null and hero.position == Vector2(410, 576), "he comes back on the east road")
 
+
+func places() -> void:
 	# the lantern post's travel menu, then every region's first area
 	l = level()
 	l.hud.open_travel("mae-house")
@@ -320,6 +343,8 @@ func _ready() -> void:
 	hero.touch_move = Vector2.ZERO
 	check(hero.position.x < 300, "the sea stops him at the shore (x %.0f)" % hero.position.x)
 
+
+func bosses() -> void:
 	# every boss: into the arena from a lair, a few seconds of fight, then the phases and a win
 	var bosses: Dictionary = Game.data("enemies/bosses.json")
 	var struck := 0
@@ -342,6 +367,9 @@ func _ready() -> void:
 			boss.take_hit(int(boss.max_hp * 0.55), hero.position, {"hitstop_ms": 0}, 0)
 			check(boss.phase == 1 and boss._name("idle") != "idle", "%s changes form (%s)" % [boss.title, boss._name("idle")])
 	check(struck == bosses.size(), "all %d bosses fight in the arena (%d did)" % [bosses.size(), struck])
+
+
+func hound() -> void:
 	Game.return_area = "frostpeak"
 	Game.go("arena", "start", "gloomhound")
 	await wait_for("arena.gd", 900)
@@ -504,7 +532,7 @@ func _ready() -> void:
 	gh.position = Vector2(120, 130)
 	hero.safe_until = 0
 	gh.dir = 0
-	var whole := gh.hp
+	whole = gh.hp
 	hero.position = gh.position + Vector2(56, 0)
 	hero.dir = 4
 	hero._land(hero.moves["combo"][0])
@@ -546,6 +574,8 @@ func _ready() -> void:
 	check(range(first, first + 4).all(func(f): return f in seen_of_him) and gh.freed.frame >= first, "Biscuit shakes himself off, then wags")
 	check(await wait_for("overworld.gd", 900) and level().area_id == "frostpeak", "a won lair sends him back to the Frozen Pass")
 
+
+func thornmother() -> void:
 	# the Thornmother, rooted: she lashes who is near, sends thorns up under who is not, and weeps every third time
 	Game.go("arena", "start", "thornmother")
 	await wait_for("arena.gd", 900)
@@ -592,6 +622,8 @@ func _ready() -> void:
 	check(tm.freed.frame >= 0 and tm.freed.frame < 8 and not tm.sprite.visible, "alive, her leaves moving (%d)" % tm.freed.frame)
 	check(await wait_for("overworld.gd", 900), "and her grove lets him go")
 
+
+func sentinel() -> void:
 	# the Shade Sentinel: he cleaves who is near, rushes who is far and stamps, or crashes into a column; he walks Lio down in his
 	# whirlwind, and from half his HP on every cleave ends in it
 	Game.go("arena", "start", "sentinel")
@@ -657,6 +689,8 @@ func _ready() -> void:
 	await until(func(): return level().hud.title == "Cleansed!", 300)
 	check(await wait_for("overworld.gd", 900), "and the tower is free")
 
+
+func bramblebeast() -> void:
 	# the Bramblebeast: he throws up who is near, charges who is far, wheels and charges again, or crashes into a column; his thorns fly
 	# out and leave brambles, he rolls over who stays at his side, and from half his HP on he calls his boars
 	Game.go("arena", "start", "bramblebeast")
@@ -743,6 +777,8 @@ func _ready() -> void:
 	await until(func(): return level().hud.title == "Cleansed!", 300)
 	check(await wait_for("overworld.gd", 900), "and the hills are free")
 
+
+func mirror() -> void:
 	# the Mirror Knight: water runs out over the floor; his reflection cuts with him; he comes up through Lio's; he is in all the mirrors
 	# and out of each comes a lunge; light goes from one to the next; his shield throws blows back; and Lio's reflection does what he did
 	Game.go("arena", "start", "mirror-knight")
@@ -755,8 +791,6 @@ func _ready() -> void:
 	await until(func(): return mk.state == "rest", 200)
 	check(mk.pool.material.get_shader_parameter("radius") > 260.0 and mk.pool.shown.size() == 2 and mk.pool.shown.all(func(one): return one[2].visible),
 		"still water runs out over the floor, and he and Lio are seen in it")
-	var never := Game.now() + 1000000
-	var blow := {"hitstop_ms": 0}
 	var opposite := func(his: Vector2, off: Vector2) -> void:
 		mk.state = "none"
 		mk._rest(100000)
@@ -780,7 +814,7 @@ func _ready() -> void:
 	await until(func(): return mk.marker.landed_at >= 0)
 	check(hero.hp == takes.call("slash") and twin.marker.landed_at >= 0, "both cut at once, and hurt him once (%d)" % (1000 - hero.hp))
 	await until(func(): return mk.state == "through")
-	var full := mk.hp
+	full = mk.hp
 	twin.take_hit(20, hero.position, blow)
 	hero.position = mk.goal + Vector2(-30, 0)
 	hero.safe_until = 0
@@ -892,6 +926,8 @@ func _ready() -> void:
 	check(pool.whole and get_tree().get_nodes_in_group("glass").is_empty(), "the pool is whole again, and only Lio is in it")
 	check(await wait_for("overworld.gd", 900), "and it is still")
 
+
+func pip() -> void:
 	# Shadowed Pip: he blows out the day; in a candle's light nothing bites, once, and a blow lights it again; his games: Pat-a-cake,
 	# Shadow Puppets, Under the Bed, Hide-and-Seek, Boo!, Fwooo; and from half his HP on his toy guard's shadow, as big as a house
 	Game.go("arena", "start", "pip")
@@ -1015,7 +1051,7 @@ func _ready() -> void:
 	sp._took("blow")
 	sp._breathes("blow")
 	await until(func(): return sp.struck, 200)
-	stood = hero.position
+	var stood := hero.position
 	await frames(24)
 	check(not candle.lit and hero.position.distance_to(stood) > 25.0 and hero.hp == 1000, "Fwooo: the candle before him goes out, and Lio is blown off, unhurt")
 	for c in night.candles:
@@ -1047,6 +1083,8 @@ func _ready() -> void:
 	check(night.candles.all(func(c): return c.lit) and not night.at(hero.position) and get_tree().get_nodes_in_group("bedtime").is_empty(), "it is day again from where he fell, all the candles burn, and nothing of his games is left")
 	check(await wait_for("overworld.gd", 900), "and they go")
 
+
+func caravan() -> void:
 	# The Lost Caravan: fog, and two lights in it; its hands take a light from Lio, and a blow on the wagon shakes it out again; its load,
 	# which a blow bats back; All of It!, Through the Fog and Circle the Wagons, and what costs it a wheel
 	Game.go("arena", "start", "caravan")
@@ -1241,6 +1279,249 @@ func _ready() -> void:
 	check(not lc.fog.visible and get_tree().get_nodes_in_group("fogbound").is_empty(), "the fog is gone, and nothing of it is left (%s)" % [get_tree().get_nodes_in_group("fogbound")])
 	check(await wait_for("overworld.gd", 900), "and they go home")
 
+
+func siren() -> void:
+	# The Siren of Grey Water: the tide runs in, and up she comes on her rock. Her notes hang over rings, and a struck one goes back; her tail,
+	# and the wave of it; her song draws him and three boats to the reef; the flag over her as she swims; the note that she holds; and from
+	# half her HP on two drowned voices sing after her
+	Game.go("arena", "start", "siren")
+	await wait_for("arena.gd", 900)
+	var sg: Siren = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	await until(func(): return sg.state == "laps", 300)
+	await until(func(): return sg.tide.over_him(hero.position), 200)
+	await frames(2)
+	check(sg.fin.visible and sg.shade.seen and not sg.sprite.visible and not sg.is_in_group("foe") and hero.sprite.position.y == Sung.Tide.DEEP[0] and not hero.shadow.visible,
+		"grey water runs in over the floor, and a white flag swims round in it")
+	await until(func(): return sg.state == "rest", 400)
+	check(sg.rock.up == 1.0 and sg.is_in_group("foe") and sg.position == Siren.SPOTS[0] and hero.hp == 1000, "up she comes, onto her black rock")
+	var sits := func(off: Vector2) -> void:
+		for left in get_tree().get_nodes_in_group("sung"):
+			left.goes()
+		sg.figure.ends()
+		sg.state = "none"
+		sg._rest(100000)
+		for k in sg.again:
+			sg.again[k] = never
+		sg.plain = true
+		sg.off = 0
+		sg.position = Siren.SPOTS[0]
+		sg.rock.up = 1.0
+		sg.rock.global_position = sg.position
+		sg.dir = 2
+		sg.aim = 2
+		hero.position = sg.position + off
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var left_him := func(of: String) -> int:
+		return 1000 - sg.harm_of(of)
+	var a_note := roundi(sg.max_hp * Siren.NOTE_HURTS)
+
+	sits.call(Vector2(-6, 96))
+	sg._refrain()
+	await until(func(): return sg.sung_ == 4, 300)
+	var notes := sg._notes()
+	var rings: Array = notes.map(func(n): return n.goal)
+	check(notes.size() == 4 and notes.all(func(n): return n.marker.visible and absi(n.due - n.born - sg.bar * Siren.BEAT[0]) < 40) and rings[0].distance_to(hero.position) < 1.0,
+		"the Refrain: four strokes of the flag, four notes over four rings, each a bar before its water %s" % [rings])
+	await until(func(): return hero.hp < 1000, 300)
+	check(hero.hp == left_him.call("refrain"), "and in that order the water leaps, first where he stood (%d)" % (1000 - hero.hp))
+	await until(func(): return sg.state == "rest", 300)
+	check(sg._notes().is_empty(), "and it is over")
+
+	sits.call(Vector2(-6, 96))
+	sg._refrain()
+	full = sg.hp
+	for i in 2:
+		await until(func(): return sg._notes().any(func(n): return n.is_in_group("foe")), 300)
+		var note: Sung.Note = sg._notes().filter(func(n): return n.is_in_group("foe"))[0]
+		if i == 1:
+			note.take_hit(10, hero.position, blow)     # (it can hang so near her that a sword would meet her, too)
+		else:
+			hero.position = note.goal + Vector2(0, 13)
+			hero.dir = 6
+			hero._land(hero.moves["combo"][0])
+			check(note.gold >= 0 and not note.marker.visible, "a sword meets a note: it turns gold, and nothing leaps there")
+			await until(func(): return sg.hp < full, 60)
+			check(full - sg.hp == a_note and sg.state == "sings", "back at her it hurts (%d), and she sings on" % (full - sg.hp))
+	await until(func(): return sg.state == "dazed", 60)
+	check(full - sg.hp == 2 * a_note and sg.state == "dazed" and sg._notes().is_empty() and hero.hp == 1000, "two of them, and she is off-key: her tune breaks off")
+	sg.take_hit(30, hero.position, blow)
+	check(full - sg.hp == 2 * a_note + 30, "there she sits")
+
+	sits.call(Vector2(30, 14))
+	sg.again["slap"] = 0
+	sg._next(hero)
+	check(sg.attack == "slap" and sg.marker.holds(hero.position), "who comes close gets her tail")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == left_him.call("slap"), "Tail Slap (%d)" % (1000 - hero.hp))
+	sits.call(Vector2(30, 14))
+	sg.again["slap"] = 0
+	sg._next(hero)
+	await until(func(): return sg.state == "slaps", 100)
+	hero.position = sg.marker.position + Vector2(0, 26)
+	var stood := hero.position
+	await frames(30)
+	check(hero.hp == 1000 and hero.position.distance_to(stood) > 15.0, "beside it he only gets the wave: it throws him back (%.0f px)" % hero.position.distance_to(stood))
+
+	sits.call(Vector2(0, 130))
+	sg._took("lure")
+	sg._lures(hero)
+	await frames(90)
+	var drawn := 130.0 - (hero.position - sg.position).length()
+	check(drawn > 35.0 and drawn < 70.0 and hero.hp == 1000, "her Siren Song draws him to the reef (%.0f px in a second and a half)" % drawn)
+	var column: Rect2 = sg._columns().filter(func(c): return c.get_center().x > 120.0)[0]
+	hero.position = column.get_center() + sg.position.direction_to(column.get_center()) * 25.0
+	await frames(3)
+	stood = hero.position
+	await frames(40)
+	check(hero.position.distance_to(stood) < 0.5 and sg.stave.to.distance_to(stood) > 20.0, "behind a column he doesn't hear it")
+	await until(func(): return get_tree().get_nodes_in_group("boats").filter(func(b): return b.visible).size() == 3, 200)
+	var boats := get_tree().get_nodes_in_group("boats")
+	check(boats.size() == 3 and boats.all(func(b): return b.lit < 0) and is_equal_approx(sg.strong(), 1.0), "three fishing boats follow it, their lanterns dark")
+	hero.position = boats[0].position + Vector2(0, 14)
+	hero.dir = 6
+	hero._land(hero.moves["combo"][0])
+	check(boats[0].lit >= 0 and is_equal_approx(sg.strong(), 0.7), "a blow lights one: her song is weaker,")
+	var home: Vector2 = boats[0].home
+	var got := boats[0].position.distance_to(home) as float
+	hero.position = stood
+	await until(func(): return not is_instance_valid(boats[0]), 300)
+	check(not is_instance_valid(boats[0]) and got < 60.0 and sg.state == "lures", "and it sails home")
+	for b in boats.slice(1):
+		b.take_hit(5, hero.position, blow)
+	check(sg.state == "dazed" and hero.hp == 1000, "without any boats there is no song")
+	await frames(2)
+	check(not is_instance_valid(sg.stave) and sg.marker.visible == false, "and nothing is left of it")
+
+	sits.call(Vector2(0, 130))
+	sg._took("lure")
+	sg._lures(hero)
+	await until(func(): return get_tree().get_nodes_in_group("boats").any(func(b): return b.visible), 100)
+	var wreck: Sung.Boat = get_tree().get_nodes_in_group("boats").filter(func(b): return b.visible)[0]
+	wreck.position = sg.position + Vector2(29, 0)
+	wreck.heading = PI
+	await until(func():
+		hero.position = sg.position + Vector2(52, 4)
+		return sg.lost > 0, 100)
+	check(sg.lost == 1 and hero.hp == left_him.call("wreck") and sg.strong() > 1.1, "one that gets there goes to pieces, and they hit him, too (%d); the song is stronger" % (1000 - hero.hp))
+	hero.position = sg.position + Vector2(0, 66)
+	hero.safe_until = 0
+	hero.kb_px = 0
+	hero.hp = 1000
+	await until(func(): return hero.hp < 1000, 100)
+	await frames(20)
+	check(hero.hp == left_him.call("reef") and Sung.far(hero.position, sg.position) > 60.0, "and so does he: on the reef he is hurt, and thrown back (%d)" % (1000 - hero.hp))
+
+	sits.call(Vector2(10, 90))
+	sg.again["dive"] = 0
+	sg._next(hero)
+	await until(func(): return sg.state == "swims", 100)
+	check(not sg.sprite.visible and sg.rock.up == 0.0 and not sg.is_in_group("foe") and sg.fin.visible and sg.shade.seen, "Undertow: she is gone, and her rock with her; only the flag is left")
+	await until(func(): return sg.state == "strikes", 200)
+	check(sg.marker.holds(hero.position), "a ring under his feet")
+	await until(func(): return hero.hp < 1000, 100)
+	await frames(12)
+	check(hero.hp == left_him.call("undertow") and hero.sprite.position.y < -8.0, "and up she comes, and throws him into the air (%d)" % (1000 - hero.hp))
+	await until(func(): return sg.state == "strikes", 300)
+	hero.position = sg.goal + Vector2(0, 30)
+	hero.safe_until = 0
+	hero.hp = 1000
+	await until(func(): return sg.state == "bursts", 100)
+	await frames(3)
+	check(hero.hp == 1000 and sg.passes == 1, "who has left the ring stays dry")
+	await until(func(): return sg.state in ["flies", "swims"], 100)
+	check(sg.state == "flies", "twice, and then she sits again")
+	await until(func(): return sg.state == "rest", 100)
+	check(sg.position in Siren.SPOTS and sg.position != Siren.SPOTS[0] and sg.rock.global_position.distance_to(sg.position) < 1.0 and sg.is_in_group("foe"), "on another rock")
+
+	sits.call(Vector2(10, 90))
+	sg.again["dive"] = 0
+	sg._next(hero)
+	await until(func(): return sg.state == "swims", 100)
+	await frames(20)
+	full = sg.hp
+	hero.position = sg.fin.position + Vector2(0, 13)
+	hero.dir = 6
+	hero._land(hero.moves["combo"][0])
+	check(sg.had and sg.state == "flies" and full - sg.hp > a_note, "a blow on the flag, and he has her (%d)" % (full - sg.hp))
+	await until(func(): return sg.state == "dazed", 100)
+	check(sg.state == "dazed" and sg.is_in_group("foe") and hero.hp == 1000, "she lies on a rock, out of breath")
+
+	sits.call(Vector2(-20, 90))
+	sg.again["hold"] = 0
+	sg._next(hero)
+	await until(func(): return sg.state == "holds", 100)
+	var shapes: Array = sg.figure.beats
+	stood = hero.position
+	check(shapes.size() == 3 and sg.figure.loud(stood), "Hold the Note: the water takes its shape, and it is loud where he stands")
+	await until(func(): return hero.hp < 1000, 150)
+	check(hero.hp == left_him.call("hold"), "there it leaps (%d)" % (1000 - hero.hp))
+	await until(func(): return sg.figure.i == 1, 60)
+	hero.position = stood
+	hero.safe_until = 0
+	hero.kb_px = 0
+	hero.hp = 1000
+	var both := 0
+	for y in range(40, 300, 7):
+		for x in range(8, 236, 7):
+			both += int(Sung.Figure.value(shapes[0], Vector2(x, y) - sg.position) > 0.0 and Sung.Figure.value(shapes[1], Vector2(x, y) - sg.position) > 0.0)
+	await until(func(): return sg.figure.i == 2, 150)
+	check(hero.hp == 1000 and both == 0, "the next time it is loud where it was still: now that place is safe")
+	hero.position = sg.position + Vector2(34, 10)
+	await until(func(): return sg.state == "dazed", 300)
+	check(hero.hp == 1000 and sg.state == "dazed", "the last is loud everywhere but at her rock, and then she is out of breath")
+	sits.call(Vector2(0, 110))
+	sg.figure.sings([[70.0, 0.0, 0.0, 0.0, Sung.Figure.HOLE, 200]])
+	sg._enter("holds")
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == left_him.call("hold"), "far from it he isn't spared")
+
+	sits.call(Vector2(10, 90))
+	sg.hp = sg.max_hp / 2
+	sg._next(hero)
+	check(sg.roused and sg.state == "calls", "at half her HP she calls,")
+	await until(func(): return sg.state == "rest", 200)
+	await until(func(): return sg.tide.water == Sung.Tide.DARK, 200)
+	sg.state_at = never
+	check(sg._voices().size() == 2 and sg._voices().all(func(v): return v.is_in_group("foe")) and Sung.Tide.DEEP[sg.tide.water] > Sung.Tide.DEEP[0], "the water is dark and high, and two of the drowned sing with her")
+	var sung_before := sg.count
+	sg._refrain()
+	check(sg.tune.size() == 6 and sg._voices().all(func(v): return v.to_sing.size() == 3), "six notes now, and the two of them sing them after her, by turns")
+	var still: Sung.Voice = sg._voices()[0]
+	hero.position = still.position + Vector2(0, 13)
+	hero.dir = 6
+	hero._land(hero.moves["combo"][0])
+	check(sg._voices().size() == 1 and still.act == Sung.Voice.BURSTS, "one blow, and one of them is still")
+	await until(func():
+		hero.position = Vector2(120, 290)
+		hero.hp = 1000
+		return sg.state == "rest", 700)
+	check(sg.count - sung_before == 9, "so there are three notes less (%d of 12)" % (sg.count - sung_before))
+
+	sits.call(Vector2(14, 44))
+	sg.passes = 0
+	sg.again["dive"] = 0
+	sg._next(hero)
+	check(sg.passes == 3, "three times out of the deep now")
+	sits.call(Vector2(14, 44))
+	sg._refrain()
+	await frames(50)
+	sg.take_hit(99999, hero.position, blow)
+	check(sg.dead and sg._notes().is_empty() and sg._voices().is_empty(), "she falls, and her song with her")
+	await until(func(): return is_instance_valid(sg.freed), 600)
+	check(sg.freed != null and sg.freed.entry["name"] == "Teacher Maris" and sg.rock.up == 0.0, "the shadow burns away on the water, and there is Teacher Maris")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	await until(func(): return sg.tide.water == Sung.Tide.CLEAR, 150)
+	check(sg.tide.water == Sung.Tide.CLEAR and get_tree().get_nodes_in_group("sung").all(func(n): return n == sg.fin and not n.visible), "the water is clear, and nothing of her song is left")
+	check(await wait_for("overworld.gd", 900), "and Saltmere has its teacher back")
+
+
+func look() -> void:
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
 	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106
 	var lm := Scenery.LightMap.new()
@@ -1276,6 +1557,3 @@ func _ready() -> void:
 	await frames(120)
 	check(ttl.layers.size() == 6 and ttl.layers[1][0].region_rect.position.x != r0.position.x and ttl.layers[0][0].region_rect.position.x < ttl.layers[5][0].region_rect.position.x,
 		"its six parallax layers drift at their own speeds")
-
-	print("TESTS %s: %d failed" % ["PASSED" if fails == 0 else "FAILED", fails])
-	get_tree().quit(fails)

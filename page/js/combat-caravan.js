@@ -244,7 +244,7 @@ function lcPiece(e, kind, from, goal, high, waits, takes) {
   };
   return bdAdd(o);
 }
-function lcWhite(ctx, path, f, row, w, h, x, y) { const p = glPad('lc-white', 56, 56); blit(p, path, f * w, row * h, w, h, 0, 0); p.globalCompositeOperation = 'source-atop'; p.fillStyle = '#ffffff'; p.fillRect(0, 0, w, h); ctx.drawImage(p.canvas, 0, 0, w, h, Math.round(x), Math.round(y), w, h); }
+function lcWhite(ctx, path, f, row, w, h, x, y) { const p = glPad('lc-white', 64, 64); blit(p, path, f * w, row * h, w, h, 0, 0); p.globalCompositeOperation = 'source-atop'; p.fillStyle = '#ffffff'; p.fillRect(0, 0, w, h); ctx.drawImage(p.canvas, 0, 0, w, h, Math.round(x), Math.round(y), w, h); }
 
 // ---- on its wheels
 function lcRolls(e, a, x, y, harms) {                  // on to there, over whoever is in the way

@@ -57,7 +57,7 @@ function buildRoster(D) {
   add('Bosses', Object.entries(D.bosses || {}).sort((p, q) => p[1].chapter - q[1].chapter).map(([k, b]) => {
     const B = BOSSES[k];
     return { key: 'boss-' + k, name: b.name, sub: `Chapter ${b.chapter}`, sheet: b.sheet, fw: b.cell, fh: b.cell, ax: b.anchor[0], ay: b.anchor[1],
-      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, under: B && B.under, info: B && B.look ? `${brief(about(b.name, B.look))}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
+      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, under: B && B.under, seat: B && B.sea && SG_PIC.rock, info: B && B.look ? `${brief(about(b.name, B.look))}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
   }));
   add('Summons', Object.entries(ARTS.summons || {}).map(([k, s]) => ({
     key: 'summon-' + k, name: s.title || titled(k), sub: 'Summoned by a Light Art', sheet: FX(s.sheet), fw: s.frame[0], fh: s.frame[1],
@@ -191,7 +191,7 @@ function fitRoster() {
 function charScene(ctx, c, e, anim, dir, t, shadowT = t) {
   const v = charView_(e), x = Math.round((c.width - v.w) / 2) - v.x + e.ax, y = Math.min(Math.round((c.height - v.h) / 2), c.height - v.h) - v.y + e.ay;
   fillGround(ctx, c.width, c.height);
-  charShadow(ctx, e, anim, dir, shadowT, x, y);
+  if (e.seat) blit(ctx, e.seat, 7 * 76, 0, 76, 56, x - 38, y - 40); else charShadow(ctx, e, anim, dir, shadowT, x, y);        // (the Siren sits on her rock)
   drawChar(ctx, e, anim, dir, t, x, y);
 }
 function charsFrame(t) {

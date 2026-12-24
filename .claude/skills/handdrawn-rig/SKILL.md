@@ -518,6 +518,39 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
   (`again` made it do every move twice).
 - **Let the page's fight end and begin anew.** Pip's night never came back in the second round, for as long as only first rounds were looked at.
 
+## One who sings, in water (the Siren of Grey Water, 2026-12-24)
+`src/handdrawn/siren/`: a merfolk woman on a black rock, a white flag in her hand. `things.py` draws the water and all that her song does to it, `freed.py`
+Teacher Maris.
+- **Her fight is one sentence: what she sings, the water does.** Each move is another thing that a song can do: it comes back a bar later (the Refrain), it
+  draws you (Siren Song), it is held so long that the water takes its shape (Hold the Note), others join in after it (the Choir, a canon). One rule lets
+  Lio answer: a blow sends home what the song carries (a note, a boat, a voice, she herself by her flag).
+- **There is no sound, so the song is drawn.** The flag is a baton: each stroke is a beat, and a note flies out with it. The rings fill to the same beat, and
+  the water answers in the same order. The song that pulls is five lines that leave her throat as a thread, open into a stave and fray out before Lio, notes
+  running along them; it gets thinner with every lantern that is lit, and it ends at the column that he stands behind.
+- **A held note is a Chladni plate**: `cos(distance) x cos(ways round)`, outlined and filled in a checker from the loudest place outwards (`figure.gdshader`;
+  `sgFigure` on the page). Half a wave further on, loud and still change places, so the same spot can't be right twice. Put the loud part where he stands, or
+  one time in five nothing asks him to move.
+- **What she leaves is not drawn on her.** She dives off her rock, so the rock, its surf and its rising are a sheet of their own, and she is drawn without it;
+  `behind_rock` leaves out of her what it hides. Both take their place from the same point, and `rock.up` says how much of it stands in each drawing.
+- **The flag flies away from the hair, in every view.** Both were on one side in half the views, a white rag in a teal mass. The hair streams one way on
+  the picture and the cloth the other (`FLY`), her staff stands 11 px or more off her head's middle (`ROOM`), and only then does each have an outline.
+- **Hair under water is two streams**, that part into locks near their ends. At rest it hangs low; it is drawn in as she takes breath, and it stands out all round
+  her as she sings: her size is how loud she is.
+- **Who wades is cut off at the water line** (`Actor.sink`: 4 px, 6 when the tide is high), has a ring round his legs instead of a shadow, leaves one at each
+  step, and what he kicks up is spray (the dust, tinted).
+- **The floor under the warnings must be calm.** The first water had drifting blots and a bright net of light, and no ring could be read on it. Now it
+  is one slow net, eight drawings in four tones that go round, bent so that no straight line repeats, and dark where the red will lie. The shrubs and the
+  columns stay dry: they are cut out of the sheet.
+- **Water comes in waves**: its edge runs forward, draws back a little, runs on, with foam on it. When its colour changes it does so from a point outward
+  (dark from her as she calls, clear from where she fell), never all over at once.
+- **What swims is told from three things**: a dark shape under the water (sixteen ways, smooth), the flag that cuts the water over it (eight ways), and the rings
+  behind it. Where she will come up is a ring before she turns for it.
+- **What hangs in the air doesn't push** (`Sung.NOBODY`): a note over his head eased him 6 px off his place, and only a test that asked where he stood said so.
+- **On the page** no two bosses may use the same name for the shape of a move (`GB_DUPES`): the Mirror Knight had `under` already. An effect's light lies as far
+  above its place as its own picture has it: measure it once (`sgFlare`).
+- **Test a fight by parts** (`scripts/godot test siren`, a minute): each boss is a function of `slice_test.gd`, and the whole test runs them side by side. Put him
+  where the check needs him in every frame, or chance decides (a boat that comes round the other side, a note that hangs over her).
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -659,4 +692,7 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
   throw_windup 4, throw 6, call_windup 4, call 6, daze 8, death 8), in the game and on the page (cell 164, five pages), with its crew (idle 8, talk 6,
   shake 8). A fight of its own: the fog, Mine!, Lost Cargo, All of It!, Through the Fog, Circle the Wagons. The user's notes the same day: the arms and hands in
   the diagonals (staged and drawn anew, and the side views' with them), cargo that must smash as it lands, and the back wheels in the diagonals (which lies over
-  what, and the rear axle further in). All done; waiting for the verdict.
+  what, and the rear axle further in). All done: "Good. Next boss".
+- 2026-12-24: the Siren of Grey Water drawn anew: 66 drawings a view, 528 in all (idle 8, sing_windup 4, sing 8, beat 6, slap_windup 4, slap 6, dive 6, leap 8,
+  daze 8, death 8), in the game and on the page (cell 160, four pages), with Teacher Maris (idle 8, talk 6, shake 8). A fight of her own: the tide, the Refrain, Tail
+  Slap, Siren Song, Undertow, Hold the Note, the Choir. Waiting for the verdict.

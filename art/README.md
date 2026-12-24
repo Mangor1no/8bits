@@ -118,13 +118,16 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
 - **Drawn by hand, rigged in Pixelorama** ([handdrawn/](handdrawn), [src/handdrawn/](src/handdrawn); the
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
-  the boy he was, and the Lost Caravan and its crew. The knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  the boy he was, the Lost Caravan and its crew, and the Siren of Grey Water and Teacher
+  Maris, who she was. The knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
   `page/js/pip-shadows.js`. The caravan's long arms, its cargo, a lost wheel, its barrel carts, the lights it takes and MINE!:
   `python3 -m handdrawn.caravan.things` writes `sprites/enemies/caravan-{hand,sleeve,cargo,crash,wheel,cart,light,mine}.png` (how the cargo
-  goes to pieces: `crash.py`).
+  goes to pieces: `crash.py`). The Siren's water in three tides, her rock, her notes and the spouts under them, the shade and
+  the flag she swims with, the boats and their wrecks, and the voices that sing with her: `python3 -m handdrawn.siren.things`
+  writes `sprites/enemies/siren-{tide,rock,note,spout,jet,splash,shade,fin,boat,wreck,choir}.png`.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): the Bog Wyrm
   (blue salamander toes), the Avalanche Troll (its knitted nightcap; the throw), the Sandshade Scorpion, the Cinder
@@ -132,8 +135,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   Last Night (the six symbols), the Thornwall Sentinel, the Codex Guardian (Book-style, grey-violet and ink) and the
   Gloom Colossus. Things that stay put in the world (the anvil, the Beacon) do not turn with the boss.
 - **From LPC layers** ([src/builders/boss_people.py](src/builders/boss_people.py), credited in
-  [LPC-CREDITS.md](LPC-CREDITS.md)): the Siren on
-  her rock with the white flag, the Ice Warden (the message tube), the Hollow Keeper in his three stages
+  [LPC-CREDITS.md](LPC-CREDITS.md)): the Ice Warden (the message tube), the Hollow Keeper in his three stages
   (villains-and-bosses.md §2; T-visor, frosted gauntlets, the black lantern, the black greatsword, light through the
   cracks): `black-knight` (Ch 12, a few hairline cracks), `keeper-21` (Ch 21, badly cracked and smoking; its `…X` rows
   are the helmet split, Aldric's grey face) and `hollow-keeper` (Ch 27, helmetless, redrawn 1.5x as the final boss; `…2`

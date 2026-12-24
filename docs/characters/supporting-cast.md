@@ -211,7 +211,7 @@ Wolf-folk (tall, lean, grey/brown), fox-folk (small, quick, rust-red), bear-folk
 
 **Look.** Slim older merfolk, **grey hair** in a long braid with pearls, pale blue-green skin, a scholar's kelp shawl, little round sea-glass spectacles. Always carries the **white flag of peace** afterward, folded, in her shawl.
 **Palette.** Skin `#8ABAB4` · Hair `#C2C8D1` · Shawl `#3B6B5A` · Flag `#F3EDE0`
-**Shadow form.** The Siren of Grey Water (see bosses).
+**Shadow form.** The Siren of Grey Water (see bosses): the same white flag, and the same tail.
 **Changes.** Arc 8: defends the wall with the caravan crew.
 
 ### Queen Nerissa
@@ -236,7 +236,8 @@ Humans and merfolk in matching **patched blue company jackets** (`#4B6A94`). Mer
 |---|---|
 | **Harbormaster Dunn** | Red knit cap with a bobble, red face, grizzled ginger beard, navy pea coat with two rows of brass buttons, rope belt, brass spyglass. Stocky. |
 | **Caravan Driver** | Human. Brown peaked felt cap, mustard scarf, patched blue company jacket, lantern on a pole. |
-| **Teacher Maris** | Grey braid with pearls, pale blue-green skin, sea-glass spectacles, ear fins, kelp shawl with the folded white flag. Rides a green-banded water barrel. |
+| **Teacher Maris** | Grey braid with pearls, pale blue-green skin, sea-glass spectacles, ear fins, kelp shawl with the folded white flag, a small smile. Rides a green-banded water barrel. |
+| **Teacher Maris**, freed | As the shadow leaves her (`npc/saltmere/teacher-maris.png`, from the front alone; `art/handdrawn/teacher-maris.pxo`): she sits in the shallows on her pale-green tail, grey braid with pearls over her shoulder, spectacles, kelp shawl, the white flag upright in her hand; she shakes the water off, sets her spectacles straight, and speaks. |
 | **Queen Nerissa** | Tall coral crown, dark kelp hair, deep-teal scales, pearl-trimmed gown. Rides a scallop-shell carriage with a pearl lip and gilded wheels. |
 | **Caravan Merfolk** | Red bandana, blue company jacket, rope. Rides a blue company barrel with the caravan's wave sign. |
 | **Caravan Crew** | The three of them as the shadow leaves them (`npc/saltmere/caravan-crew.png`, from the front alone; `art/handdrawn/caravan-crew.pxo`): the driver on the seat of the wagon by day, a fair-haired woman on a crate, a merman in his barrel cart. |

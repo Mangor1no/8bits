@@ -49,6 +49,8 @@ func _ready() -> void:
 				boss = ShadowedPip.new()
 			"caravan":
 				boss = LostCaravan.new()
+			"siren":
+				boss = Siren.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id
