@@ -33,10 +33,11 @@ ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl'
          'shovel_windup', 'shovel', 'backhand', 'pound_windup', 'pound', 'curl', 'roar', 'nap', 'wake',
          'dry', 'snap_windup', 'snap', 'shake_windup', 'shake', 'rise', 'gulp', 'chew', 'spit', 'burst', 'husk',
          'salute', 'trace', 'cut_windup', 'cut', 'back_windup', 'fall_windup', 'fall', 'dark_windup', 'dark', 'dawn_windup', 'dawn', 'reel', 'open', 'tap', 'fell', 'looks',
+         'sting_windup', 'sting', 'snip_windup', 'snip', 'clap_windup', 'clap', 'slip', 'tumble', 'right', 'stuck', 'lens_windup', 'lens', 'spent', 'funnel',
          'dive', 'leap', 'thrust_windup', 'thrust', 'sweep_windup', 'sweep', 'stamp_windup', 'stamp', 'halt', 'free', 'daze', 'hurt', 'death']
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
 VIEWS = ['down', 'down-side', 'side', 'up-side', 'up', 'up-side-left', 'side-left', 'down-side-left']
-GROUND_ROW = {'thornmother': 107, 'sentinel': 112, 'mirror-knight': 112, 'pip': 108, 'caravan': 120, 'siren': 130, 'bog-wyrm': 104, 'avalanche-troll': 112, 'ice-warden': 126, 'black-knight': 144}      # the row under the middle of one that stands on roots spread all round it, or wide, or sits on a rock, or in a hole
+GROUND_ROW = {'thornmother': 107, 'sentinel': 112, 'mirror-knight': 112, 'pip': 108, 'caravan': 120, 'siren': 130, 'bog-wyrm': 104, 'avalanche-troll': 112, 'ice-warden': 126, 'black-knight': 144, 'sandshade-scorpion': 122}      # the row under the middle of one that stands on roots spread all round it, or wide, or sits on a rock, or in a hole
 VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down': ('down', False),
            'down-left': ('down-side', True), 'left': ('side', True), 'up-left': ('up-side', True), 'up': ('up', False),
            'up-right': ('up-side', False)}

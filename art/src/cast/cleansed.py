@@ -1,9 +1,9 @@
 """The cleansed creatures, as village NPCs (they all come back to defend Wickhaven in Ch 24):
 Old Grumbles the troll, the Marshmother, the Forge Warden and Ember. beasts.Beast sprites on
 their own frame sizes; idle and talk facing down and to the side (left is right mirrored);
-Ember, being small and always about, also walks and has a back view. Old Grumbles, the Marshmother, the old runner and the empty armour
-that is left of the Shade Sentinel are drawn by hand, from the front alone (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py,
-handdrawn/warden/freed.py, handdrawn/sentinel/remains.py).
+Ember, being small and always about, also walks and has a back view. Old Grumbles, the Marshmother, the old runner, the small scorpion and the empty
+armour that is left of the Shade Sentinel are drawn by hand, from the front alone (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py,
+handdrawn/warden/freed.py, handdrawn/scorpion/freed.py, handdrawn/sentinel/remains.py).
 """
 import math
 
@@ -304,5 +304,7 @@ ARMOUR = Beast('The Empty Armour', hand_drawn('empty-armour', (64, 52, 30, 4)), 
                ms={'idle': 167})
 RUNNER = Beast('The Old Runner', hand_drawn('old-runner', (58, 86, 35, 5)), [('idle', 8), ('talk', 6), ('shake', 8)], dirs=('down',), size=(112, 104), anchor=(58, 86),
                ms={'idle': 167, 'talk': 125, 'shake': 125})
-CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER]
+SCORPION = Beast('A Small Scorpion', hand_drawn('small-scorpion', (44, 48, 11, 2.6)), [('idle', 8), ('shake', 26), ('wag', 12)], dirs=('down',), size=(112, 64), anchor=(44, 48),
+                 ms={'idle': 167, 'shake': 100, 'wag': 250})
+CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER, SCORPION]
 PEOPLE = []

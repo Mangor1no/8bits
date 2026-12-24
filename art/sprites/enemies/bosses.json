@@ -821,13 +821,13 @@
   "name": "Sandshade Scorpion",
   "chapter": 13,
   "sheet": "enemies/sandshade-scorpion.png",
-  "cell": 100,
+  "cell": 172,
   "anchor": [
-   50,
-   91
+   86,
+   118
   ],
-  "top": 18,
-  "shadowW": 34,
+  "top": 52,
+  "shadowW": 30,
   "dirs": [
    "east",
    "south-east",
@@ -841,26 +841,143 @@
   "anims": {
    "idle": [
     0,
-    6,
-    140
+    8,
+    167
    ],
    "walk": [
     8,
     8,
-    80
+    83
    ],
-   "attack": [
-    16,
+   "sting_windup": [
+    0,
+    4,
+    167,
+    "enemies/sandshade-scorpion-2.png"
+   ],
+   "sting": [
     8,
-    75
+    7,
+    83,
+    "enemies/sandshade-scorpion-2.png"
+   ],
+   "snip_windup": [
+    0,
+    3,
+    167,
+    "enemies/sandshade-scorpion-3.png"
+   ],
+   "snip": [
+    8,
+    8,
+    83,
+    "enemies/sandshade-scorpion-3.png"
+   ],
+   "clap_windup": [
+    0,
+    2,
+    167,
+    "enemies/sandshade-scorpion-4.png"
+   ],
+   "clap": [
+    8,
+    4,
+    83,
+    "enemies/sandshade-scorpion-4.png"
+   ],
+   "dive": [
+    0,
+    8,
+    83,
+    "enemies/sandshade-scorpion-5.png"
+   ],
+   "rise": [
+    8,
+    7,
+    83,
+    "enemies/sandshade-scorpion-5.png"
+   ],
+   "run": [
+    0,
+    4,
+    83,
+    "enemies/sandshade-scorpion-6.png"
+   ],
+   "skid": [
+    8,
+    3,
+    83,
+    "enemies/sandshade-scorpion-6.png"
+   ],
+   "slip": [
+    0,
+    4,
+    83,
+    "enemies/sandshade-scorpion-7.png"
+   ],
+   "tumble": [
+    8,
+    3,
+    83,
+    "enemies/sandshade-scorpion-7.png"
+   ],
+   "daze": [
+    0,
+    8,
+    83,
+    "enemies/sandshade-scorpion-8.png"
+   ],
+   "right": [
+    8,
+    4,
+    83,
+    "enemies/sandshade-scorpion-8.png"
+   ],
+   "stuck": [
+    0,
+    4,
+    167,
+    "enemies/sandshade-scorpion-9.png"
+   ],
+   "lens_windup": [
+    8,
+    4,
+    167,
+    "enemies/sandshade-scorpion-9.png"
+   ],
+   "lens": [
+    0,
+    10,
+    417,
+    "enemies/sandshade-scorpion-10.png"
+   ],
+   "spent": [
+    8,
+    10,
+    167,
+    "enemies/sandshade-scorpion-10.png"
+   ],
+   "funnel": [
+    0,
+    12,
+    417,
+    "enemies/sandshade-scorpion-11.png"
+   ],
+   "death": [
+    8,
+    9,
+    83,
+    "enemies/sandshade-scorpion-11.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/sandshade-scorpion-dissolve.png"
    ]
-  }
+  },
+  "was": "A Small Scorpion",
+  "reveal": 6
  },
  "black-knight": {
   "name": "The Black Knight",

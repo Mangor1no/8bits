@@ -119,7 +119,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
-  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, and the Black Knight, who leaves a page of the journal. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, and the Sandshade Scorpion and the small one that it was. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
@@ -139,9 +139,12 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   The circle that the Black Knight draws in the snow, where to stand in it and how long there still is, his black fire and the gold one, the pages of the
   journal, what is seen of him in the dark, his letters, the Frost Beacon and the peak by night: `python3 -m handdrawn.blackknight.things` writes
   `sprites/enemies/black-knight-{dial,feet,ring,flare,sun,flame,clang,page,word,glow,beacon,snow,caps,guard}.png`.
+  The glass that the Scorpion's sting leaves in the sand and how that splashes, its splinters, all of its sand (thrown up, the ridge over its back, holes, the funnel, the wave,
+  the floor), itself seen through the glass, the burning spot and its letters: `python3 -m handdrawn.scorpion.things` writes
+  `sprites/enemies/sandshade-scorpion-{glass,splash,burst,puff,ridge,shade,hole,pit,wave,shard,spot,word,sand,caps}.png`.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
-  the Sandshade Scorpion, the Cinder Golem at its anvil among half-made swords, the Magma Drake coiled round the Beacon (tiny red wings), the Echo of the
+  the Cinder Golem at its anvil among half-made swords, the Magma Drake coiled round the Beacon (tiny red wings), the Echo of the
   Last Night (the six symbols), the Thornwall Sentinel, the Codex Guardian (Book-style, grey-violet and ink) and the
   Gloom Colossus. Things that stay put in the world (the anvil, the Beacon) do not turn with the boss.
 - **From LPC layers** ([src/builders/boss_people.py](src/builders/boss_people.py), credited in

@@ -59,11 +59,13 @@ func _ready() -> void:
 				boss = IceWarden.new()
 			"black-knight":
 				boss = BlackKnight.new()
+			"sandshade-scorpion":
+				boss = Sandshade.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id
 		boss.position = Vector2(120, 130)
-		boss.died.connect(func() -> void: _on_boss_died(2.2 if boss.freed else 1.4, boss.farewell))       # time to see who it was
+		boss.died.connect(func() -> void: _on_boss_died(boss.lingers if boss.freed else 1.4, boss.farewell))       # time to see who it was
 		world.add_child(boss)
 		add_camera(Rect2(0, 0, W, H))                  # (its bar names it)
 		hud.boss = boss

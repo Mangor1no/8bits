@@ -637,6 +637,26 @@ the marsh and all that mud does, `freed.py` the Marshmother.
 - When a source file of an older boss is touched (his `Eye` came from the Warden's), draw all of that boss with the old and the new source and compare the pictures byte by byte: 624
   drawings, 8 processes, a few seconds.
 
+## One who makes the player's ground (the Sandshade Scorpion, 2026-12-25)
+`src/handdrawn/scorpion/`: eight legs, two pincers and a tail on one skeleton, all of it solids laid out once and seen from eight sides. `things.py` draws the sand, the
+glass and all the rest of its fight, `freed.py` the small one.
+- **Its fight is one sentence: sand is its element, glass is Lio's.** It came out of "black glass and sand" in the documents, and out of a true thing: sand that gets hot enough
+  is glass. Each of its moves either makes glass, or is undone by glass that is already there.
+- **The player places it**, since it stings where he stands. So the trick has to be his: as soon as the run-up led over glass by chance, it slipped nearly every time, all by
+  itself, and that was no trick any more. Now it picks a way without glass, and only he can bring glass into it, by where he stands.
+- **What is used up is seen on the body.** Five glasses full of noon: they go out one by one as it burns, and fill again. No bar needed.
+- **Something made of a boss's own stuff must not have its tones.** The first panes were black glass, as it is: over them its claws were gone, and below them its shape was. Cold panes are a
+  smoky blue-grey now (`PANE`). Look at everything that lies on the floor both over and under the boss.
+- **Pieces that lie over one another are one** if all their rims are drawn first, then all their insides, then what shines on them; and what is seen through them is cut out by the
+  insides. On a ribbon only every fifth bead glints, or it is a string of beads.
+- **Red on red sand is no warning**: the marks here are a darker crimson (`A8143C`; `M.red` on the page).
+- **Distances are measured over the ground** (`Dunes.far`, `ssFar`), which is flat by half: ring, hit, pull and wave are then the same ellipse, with one number each.
+- **Its reach is what one sees of it.** It ran Lio down with its body only: in a corner its pincers lay right on him, and nothing happened. Now they count.
+- **Let the hero stand still in every corner for the signature, too.** The sand pulled only within 150 px and the wave died 25 px before the lower edge, and whoever had gone down there never
+  noticed the best of the fight. Every other move had been tested in the corners, and a film of a Lio who does nothing showed it.
+- **On its back it is another animal**: the belly has no glass on it, only sand. The colour says that it is soft now, before a number does.
+- Eight views of a long tail are big pictures: 211 MB as it stood, 154 MB with the tail curled closer over the back, and it looks more like a scorpion.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -802,4 +822,7 @@ the marsh and all that mud does, `freed.py` the Marshmother.
   A fight of his own: Hold the Gate, The Road Is Closed, Seventy Winters, HALT!, Someone Will Come, The Whole Way. Twice. "Ok good, next boss please".
 - 2026-12-24: the Black Knight drawn anew: 95 drawings a view, 760 in all (idle 8, walk 8, salute 5, trace 2, cut_windup 3, cut 5, back_windup 2, back 5, fall_windup 3,
   fall 5, lunge_windup 3, lunge 5, dark_windup 4, dark 4, dawn_windup 4, dawn 7, reel 4, open 4, tap 5, fell 5, looks 4), in the game and on the page (cell 172, eleven pages).
-  A duel of his own that nobody wins: the fencing master's circle, Chain of Dawn, Flare Slash, The Black Lantern, Dawnbreaker Cut, and Thorga's shield. Waiting for the verdict.
+  A duel of his own that nobody wins: the fencing master's circle, Chain of Dawn, Flare Slash, The Black Lantern, Dawnbreaker Cut, and Thorga's shield. "Good, next boss".
+- 2026-12-25: the Sandshade Scorpion drawn anew: 134 drawings a view, 1,072 in all (idle 8, walk 8, sting_windup 4, sting 7, snip_windup 3, snip 8, clap_windup 2, clap 4, dive 8,
+  rise 7, run 4, skid 3, slip 4, tumble 3, daze 8, right 4, stuck 4, lens_windup 4, lens 10, spent 10, funnel 12, death 9), in the game and on the page (cell 172, eleven pages), with
+  the small scorpion it was (idle 8, shake 26, wag 12). A fight of its own: Sting, Snip, Snap, Scuttle, Sand Dive, The Burning Glass, The Hourglass. Waiting for the verdict.

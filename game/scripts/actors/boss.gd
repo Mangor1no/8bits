@@ -56,6 +56,7 @@ var was: Dictionary                                    # what it was before the 
 var freed: Freed                                       # and that, once it is cleansed
 var pack: Array[Foe] = []                              # those it has called
 var farewell := "Cleansed!"                            # what is said as its fight is over
+var lingers := 2.2                                     # s: and how long one stays with what it was
 
 
 func _ready() -> void:

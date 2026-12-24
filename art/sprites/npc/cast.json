@@ -2101,6 +2101,39 @@
     ]
    },
    "below": 13
+  },
+  {
+   "name": "A Small Scorpion",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/a-small-scorpion.png",
+   "frame": [
+    112,
+    64
+   ],
+   "anchor": [
+    44,
+    48
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     8,
+     167
+    ],
+    "shake": [
+     1,
+     26,
+     100
+    ],
+    "wag": [
+     2,
+     12,
+     250
+    ]
+   }
   }
  ]
 }

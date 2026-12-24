@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "look"]
 
 var fails := 0
 var l: Node
@@ -78,7 +78,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 50, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 51, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -2330,6 +2330,269 @@ func knight() -> void:
 	check(not bk.visible and bk.prints.there.size() > 6 and bk.page.falls_to != Vector2.INF, "Then the blizzard has him, and where he stood a page comes down")
 	await until(func(): return level().hud.title == "A draw", 400)
 	check(level().hud.title == "A draw" and bk.dead and hero.is_physics_processing(), "nobody has won")
+	check(await wait_for("overworld.gd", 900), "and home")
+
+
+func scorpion() -> void:
+	# The Sandshade Scorpion: sand is its element, and glass is Lio's. Where its hot sting comes down the sand melts: glowing it burns, cold it bears him. From
+	# below nothing gets through it, and from above nothing can stop on it: so he stands on it as it dives, and behind it as it runs
+	Game.go("arena", "start", "sandshade-scorpion")
+	await wait_for("arena.gd", 900)
+	var it: Sandshade = get_tree().get_first_node_in_group("boss")
+	hero = get_tree().get_first_node_in_group("hero")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var things := func(kind: Variant) -> Array:
+		return it.get_parent().get_children().filter(func(n): return is_instance_of(n, kind) and not n.is_queued_for_deletion())
+	var harm := func(of: String) -> int:
+		return roundi(it.damage * float(Sandshade.HARM[of]))
+	await until(func(): return it.state_at > 0, 100)
+	await frames(20)
+	check(it.state == "hides" and not it.sprite.visible and it.ridge.visible and not it.is_in_group("foe") and it.sand.visible, "a red desert, and nobody there; but something runs round below the sand, and its sting sticks out")
+	await until(func(): return it.state == "rest", 200)
+	check(it.sprite.visible and it.is_in_group("foe") and not it.ridge.visible and it.position == Sandshade.SPOT and hero.hp == 1000, "Big bug. Bad bug.")
+
+	var stands := func(off: Vector2, at := Sandshade.SPOT) -> void:
+		for q in it.glass.pieces:
+			q.buried = -1
+		it.glass.pieces.clear()
+		it.ray.goes()
+		it.ridge.goes()
+		if is_instance_valid(it.pit):
+			it.pit.queue_free()
+		for w in things.call(Dunes.Wave):
+			w.queue_free()
+		it.stop_until = 0
+		it.state = "none"
+		it.roused = false
+		it.left_ = 0
+		it.global_position = at
+		it._rest(100000)
+		it.aim = Actor.dir8(off / Dunes.GROUND)
+		it.dir = it.aim
+		hero.touch_move = Vector2.ZERO
+		hero.position = it.position + off
+		hero.velocity = Vector2.ZERO
+		hero.dir = Actor.dir8(-off)
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.stop_until = 0
+		hero.toss_from = -10000
+		hero.sprite.position.y = 0.0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var does := func(move: String, off: Vector2, at := Sandshade.SPOT) -> void:
+		stands.call(off, at)
+		it.attack = move
+		it._begin_turn(hero)
+	var cold := func(at: Vector2) -> Dunes.Piece:     # a sheet that has cooled
+		var p := it.glass.lies(at)
+		p.born = Game.now() - 2000
+		return p
+
+	does.call("sting", Vector2(20, 50))
+	check(it.marker.holds(hero.position) and it.marker.tone != Boss.Marker.RED, "Sting: there it will come down, and one sees it on this sand")
+	await until(func(): return hero.hp < 1000, 100)
+	var hot: Dunes.Piece = it.glass.pieces[0]
+	check(hero.hp == 1000 - harm.call("sting") and hot.at.distance_to(it.at_) < 1.0 and hot.shown() == 0 and it.position.distance_to(Sandshade.SPOT) > 8.0, "it leaps at him, over its own head (%d), and where it struck the sand melts" % (1000 - hero.hp))
+	hero.safe_until = 0
+	hero.hp = 1000
+	hero.kb_px = 0
+	hero.toss_from = -10000
+	hero.position = hot.at
+	await frames(3)
+	check(hero.hp == 1000 - harm.call("burn"), "glowing it burns (%d)" % (1000 - hero.hp))
+	it._rest(100000)
+	hero.position = Vector2(30, 280)
+	await until(func(): return hot.shown() == 5, 100)
+	hero.safe_until = 0
+	hero.hp = 1000
+	hero.kb_px = 0
+	hero.position = hot.at
+	await frames(6)
+	check(hero.hp == 1000 and it.glass.holds(hero.position) == hot, "cold it bears him")
+	does.call("sting", Vector2(-60, -30))
+	await until(func(): return it.state == "again", 200)
+	check(it.glass.pieces.size() == 1 and it.marker.holds(hero.position), "once more, and there is a second sheet to come")
+
+	does.call("scuttle", Vector2(0, 40))
+	check(it.state == "backs", "Scuttle: first it goes back, as far as it takes,")
+	await until(func(): return it.state == "scrabbles", 100)
+	check(Dunes.far(it.position, Sandshade.SPOT) > 30.0 and it.marker.holds(hero.position) and it.marker.line.length() > Sandshade.LEAST, "and its feet run before it does")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("run"), "it runs him over (%d)," % (1000 - hero.hp))
+	await until(func(): return it.state == "skids", 100)
+	await until(func(): return it.state == "rest", 100)
+	check(Sandshade.TRACK.grow(1).has_point(it.position), "and on sand it can stop where it likes")
+	does.call("scuttle", Vector2(0, 90), Vector2(120, 110))
+	await until(func(): return it.state == "scrabbles", 100)
+	var lies: Dunes.Piece = cold.call(it.position.lerp(hero.position, 0.5))
+	full = it.hp
+	await until(func(): return it.state == "slips", 200)
+	check(lies.cracked > 0, "with glass in its way there is no stopping:")
+	var ways := {}
+	for i in 40:
+		ways[it.dir] = true
+		if it.state != "slips":
+			break
+		await get_tree().physics_frame
+	await until(func(): return it.state == "dazed", 100)
+	check(ways.size() >= 4 and full - it.hp == roundi(it.max_hp * Sandshade.HURT["crash"]) and it.stars[0].visible, "round and round it goes (%d ways), and over, and lies on its back" % ways.size())
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 60, "there is no glass on its belly (%d)" % (full - it.hp))
+	await until(func(): return it.state == "rest", 400)
+	check(Sandshade.ROOM.grow(1).has_point(it.position), "then it is on its feet again")
+
+	does.call("dive", Vector2(50, 90))
+	await until(func(): return it.state == "digs", 100)
+	check(not it.sprite.visible and not it.is_in_group("foe") and it.ridge.visible, "Sand Dive: it is gone, but for a ridge of sand that comes at him")
+	await until(func(): return it.state == "comes", 200)
+	check(it.marker.holds(hero.position), "and stops under his feet")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("burst") and it.sprite.visible, "up it comes (%d)" % (1000 - hero.hp))
+	does.call("dive", Vector2(50, 90))
+	var under: Dunes.Piece = cold.call(hero.position)
+	full = it.hp
+	await until(func(): return it.state == "stuck", 300)
+	check(it.state == "stuck" and hero.hp == 1000 and full - it.hp == roundi(it.max_hp * Sandshade.HURT["bonk"]) and things.call(Dunes.Words).size() == 1, "unless he stands on glass: BONK! (%d)" % (full - it.hp))
+	check(it.position.distance_to(under.at) < 5.0 and it.is_in_group("foe") and hero.toss_from > 0 and it.left_ == 0, "its head is through the pane, and Lio goes up in the air, and nothing worse")
+	await until(func(): return hero.sprite.position.y == 0.0 and Game.now() > hero.toss_from + Hero.TOSS_MS, 100)
+	check(hero.hp == 1000 and Dunes.far(hero.position, it.position) > 20.0, "and comes down beside it")
+	await until(func(): return it.state == "rest", 300)
+	check(it.glass.pieces.is_empty(), "it gets out, and the pane is gone")
+
+	does.call("lens", Vector2(40, 70))
+	await until(func(): return it.state == "burns", 100)
+	await frames(2)
+	check(it.ray.visible and it.ray.tip.y < it.position.y - 60.0 and it.ray.at.distance_to(hero.position) > 30.0, "The Burning Glass: the sun, through its tail, in one spot")
+	hero.touch_move = Vector2(0.2, 1).normalized()
+	await frames(40)
+	hero.touch_move = Vector2(-1, 0)
+	await frames(50)
+	check(hero.hp == 1000 and it.glass.pieces.size() >= 9 and it.glass.pieces.all(func(p): return p.kind >= 2), "it follows him, a bit slower than he runs, and leaves a ribbon of glass (%d)" % it.glass.pieces.size())
+	hero.touch_move = Vector2.ZERO
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("ray"), "it is hot there (%d)" % (1000 - hero.hp))
+	hero.position = Vector2(30, 280)
+	await until(func(): return it.state == "spent", 300)
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(not it.ray.visible and full - it.hp == 50, "till its tail is empty, and it lies there (%d)" % (full - it.hp))
+	does.call("lens", Vector2(40, 70))
+	await until(func(): return it.state == "burns", 100)
+	full = it.hp
+	it.ray.at = it.position + Vector2(0, 26)
+	hero.position = it.position + Vector2(0, -40)
+	await frames(12)
+	check(it.state == "burns", "(not in the first moment)")
+	await until(func(): return it.state == "spent", 100)
+	check(it.state == "spent" and full - it.hp == roundi(it.max_hp * Sandshade.HURT["ray"]), "led under its own belly, it burns that (%d)" % (full - it.hp))
+
+	stands.call(Vector2(40, 10))
+	it._opens(hero)
+	hero.position = it.ahead(40.0) + Vector2(0, 12)
+	check(it.marker.holds(hero.position), "Snip, Snap: its right one first,")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("snip") and it.left_ == 2, "SNIP (%d)" % (1000 - hero.hp))
+	hero.hp = 1000
+	hero.kb_px = 0
+	hero.position = it.ahead(40.0) + Vector2(0, -12)
+	hero.safe_until = 0
+	await until(func(): return hero.hp < 1000, 100)
+	check(it.left_ == 0 and hero.hp == 1000 - harm.call("snip"), "and then the left: SNAP")
+	await until(func(): return it.state == "rest", 100)
+	stands.call(Vector2(0, 60))
+	it.hp = it.max_hp / 2
+	it._next(hero)
+	hero.position = it.ahead(44.0)
+	check(it.roused and it.state == "spreads" and it.marker.holds(hero.position), "at half its HP: both at once,")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("clap"), "CLACK (%d)" % (1000 - hero.hp))
+
+	does.call("hourglass", Vector2(70, 30))
+	it.roused = true
+	await until(func(): return it.state == "draws", 200)
+	hero.position = Sandshade.MIDDLE + Vector2(90, 0)
+	await frames(60)
+	var came := 90.0 - (hero.position.x - Sandshade.MIDDLE.x)
+	check(it.position == Sandshade.MIDDLE and it.shadow.visible == false and came > 16.0, "The Hourglass: it digs itself in, and all the sand runs down to it, and he with it (%d px in a second)" % came)
+	hero.position = Sandshade.MIDDLE + Vector2(-88, 0)
+	var raft: Dunes.Piece = cold.call(hero.position)
+	await frames(60)
+	var rode := hero.position.x - Sandshade.MIDDLE.x + 88.0
+	check(rode > 6.0 and rode < came * 0.5 and raft.at.distance_to(hero.position) < 4.0, "on a sheet he comes slower, as on a raft (%d px)" % rode)
+	hero.position = Sandshade.MIDDLE + Vector2(30, 4)
+	await until(func(): return hero.hp < 1000, 30)
+	check(hero.hp == 1000 - harm.call("snap") and Game.now() < hero.toss_from + Hero.TOSS_MS, "in the middle are its pincers (%d)" % (1000 - hero.hp))
+	it.state_at = Game.now() - it._long("draws")
+	await until(func(): return it.state == "turns", 100)
+	hero.toss_from = -10000
+	hero.sprite.position.y = 0.0
+	hero.kb_px = 0
+	hero.hp = 1000
+	hero.safe_until = 0
+	hero.position = raft.at
+	var other: Dunes.Piece = cold.call(Vector2(40, 240))
+	await until(func(): return things.call(Dunes.Wave).size() == 1 and things.call(Dunes.Wave)[0].met, 100)
+	await frames(8)
+	check(hero.hp == 1000, "then the glass is turned, and all of that sand comes out again: on a sheet it runs through below him")
+	await until(func(): return things.call(Dunes.Wave).is_empty(), 200)
+	await frames(40)
+	check(it.glass.pieces.is_empty() and other.buried > 0, "and there is new sand on all of it")
+	does.call("hourglass", Vector2(70, 30))
+	await until(func(): return it.state == "draws", 200)
+	it.state_at = Game.now() - it._long("draws")
+	hero.position = Vector2(200, 200)
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("wave"), "without one it is over his head (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "spent", 100)
+	check(it.state == "spent", "and it is empty")
+
+	# wherever Lio stands, it gets at him
+	var safe := []
+	for at: Vector2 in [Vector2(6, 42), Vector2(234, 42), Vector2(6, 302), Vector2(234, 302), Vector2(120, 42), Vector2(6, 170), Vector2(234, 170), Vector2(52, 92), Vector2(188, 212)]:
+		for move: String in ["sting", "scuttle", "dive", "lens"]:
+			does.call(move, at - Sandshade.SPOT)
+			if move == "sting":                        # (it walks up to him before)
+				it.global_position = it._stand(at.move_toward(Sandshade.MIDDLE, 74.0))
+				it._aims_at(hero)
+			for i in 520:
+				hero.position = at
+				hero.kb_px = 0
+				if hero.hp < 1000 or it.state == "rest":
+					break
+				await get_tree().physics_frame
+			if hero.hp == 1000:
+				safe.append([move, at, it.global_position])
+	for at: Vector2 in [Vector2(120, 302), Vector2(6, 42)]:
+		does.call("hourglass", at - Sandshade.SPOT)
+		await until(func(): return it.state == "draws", 200)
+		hero.position = at
+		await frames(70)
+		var drawn := hero.position.distance_to(at)
+		it.state_at = Game.now() - it._long("draws")
+		for i in 130:
+			hero.position = at
+			hero.kb_px = 0
+			if hero.hp < 1000:
+				break
+			await get_tree().physics_frame
+		if hero.hp == 1000 or drawn < 6.0:
+			safe.append(["hourglass", at, drawn])
+	check(safe.is_empty(), "wherever Lio keeps to, all of it reaches him %s" % [safe])
+
+	stands.call(Vector2(0, 30))
+	it.hp = 5
+	it.state = "dazed"
+	it.take_hit(40, hero.position, blow)
+	check(it.dead and it.flips, "it falls, off its back first")
+	await until(func(): return is_instance_valid(it.freed), 600)
+	check(it.freed != null and it.freed.entry["name"] == "A Small Scorpion" and it.freed.position != Vector2.ZERO, "the shadow burns off: a normal-sized scorpion, beside Lio, not behind him")
+	await until(func(): return level().hud.title == "Cleansed!", 300)
+	check(level().hud.title == "Cleansed!" and not it.ray.visible and not it.ridge.visible, "It's my catchphrase. Let me have it.")
+	await until(func(): return it.freed.frame >= 2 * it.freed.hframes, 300)
+	check(level() != null and level().get_script().resource_path.ends_with("arena.gd"), "there is time to see it scuttle under a rock")
 	check(await wait_for("overworld.gd", 900), "and home")
 
 

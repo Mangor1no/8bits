@@ -44,9 +44,9 @@ const avPost = (x, y, dx, dy) => avCols().find(c => x > c.x0 - dx && x < c.x1 + 
 const avFree = (x, y, wide = 30) => avCols().every(c => Math.hypot((x - c.x) / wide, (y - c.y) / (wide * 0.55)) >= 1);
 const avAhead = (e, px) => { const [ux, uy] = uv(glDir(e.aim) * 45); return [e.x + ux * px, e.y + uy * px * AV_FLAT]; };
 const avIn = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1, avKept = ([x0, y0, x1, y1], x, y) => [bdHeld(x, x0, x1), bdHeld(y, y0, y1)];
-function avStand(x, y) {                               // there, or as near to it as he has room to stand
-  const p = avKept(AV_ROOM, x, y); if (avFree(...p)) return p.map(Math.round);
-  let best = AV_SPOT; for (const c of avCols()) for (let i = 0; i < 16; i++) { const [ux, uy] = uv(i * 22.5), q = [c.x + ux * 32, c.y + uy * 18]; if (avIn(AV_ROOM, ...q) && avFree(...q) && Math.hypot(q[0] - p[0], q[1] - p[1]) < Math.hypot(best[0] - p[0], best[1] - p[1])) best = q; }
+function avStand(x, y, room = AV_ROOM, spot = AV_SPOT) {              // there, or as near to it as he has room to stand
+  const p = avKept(room, x, y); if (avFree(...p)) return p.map(Math.round);
+  let best = spot; for (const c of avCols()) for (let i = 0; i < 16; i++) { const [ux, uy] = uv(i * 22.5), q = [c.x + ux * 32, c.y + uy * 18]; if (avIn(room, ...q) && avFree(...q) && Math.hypot(q[0] - p[0], q[1] - p[1]) < Math.hypot(best[0] - p[0], best[1] - p[1])) best = q; }
   return best.map(Math.round);
 }
 function avOn(e, x, y) {                               // where a blow meets him: anywhere on what he stands on, or lies on (nearOn)
@@ -65,7 +65,7 @@ function avMark([x0, y0, x1, y1], holds, filled) {     // filled(x, y, k): of wh
   const scan = test => { const runs = []; for (let y = y0; y <= y1; y++) for (let x = x0, a = -1; x <= x1 + 1; x++) { const q = at(x, y) && test(x, y); if (q && a < 0) a = x; else if (!q && a >= 0) { runs.push([a, y, x - a]); a = -1; } } return runs; };
   const edge = scan((x, y) => !at(x - 2, y) || !at(x + 2, y) || !at(x, y - 1) || !at(x, y + 1));
   M.draw = ctx => {
-    if (M.landed !== null && cb.g - M.landed >= 60) return; const tone = M.landed === null ? LC_RED : LC_WHITE, k = M.landed === null ? Math.ceil(bdHeld(M.fill, 0, 1) * 4) / 4 : 1;
+    if (M.landed !== null && cb.g - M.landed >= 60) return; const tone = M.landed === null ? M.red ?? LC_RED : LC_WHITE, k = M.landed === null ? Math.ceil(bdHeld(M.fill, 0, 1) * 4) / 4 : 1;
     ctx.fillStyle = tone; for (const [x, y, n] of edge) ctx.fillRect(x, y, n, 1); ctx.fillStyle = lcChecker(ctx, tone); for (const [x, y, n] of parts[k] ??= scan((x, y) => filled(x, y, k))) ctx.fillRect(x, y, n, 1);
   };
   return M;
