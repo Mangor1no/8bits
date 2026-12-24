@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "look"]
 
 var fails := 0
 var l: Node
@@ -2900,6 +2900,284 @@ func golem() -> void:
 	check(it.crucible.how == "cracks" and level().get_script().resource_path.ends_with("arena.gd"), "and then the great crucible cracks")
 	check(await wait_for("overworld.gd", 900), "and home")
 
+
+func drake() -> void:
+	# its own fight: it is too heavy to fly, and Lio takes the weight off it; the loose floor, the lava round it
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "magma-drake")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var it: MagmaDrake = get_tree().get_first_node_in_group("boss")
+	check(it != null and it.title == "Magma Drake" and it.max_hp == MagmaDrake.HP, "the Magma Drake has a fight of its own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var things := func(what: Variant) -> Array: return it.get_parent().get_children().filter(func(n): return is_instance_of(n, what) and not n.is_queued_for_deletion())
+	var said := func(what: String) -> bool: return things.call(Dunes.Words).any(func(w): return w.text == what)
+	var harm := func(move: String) -> int: return roundi(it.damage * float(MagmaDrake.HARM[move]))
+	var weight := func(how: String) -> int: return roundi(it.max_hp * float(MagmaDrake.HURT[how]))
+	await until(func(): return it.state_at >= 0, 300)
+	check(it.state == "sleeps" and it.position == MagmaDrake.SPOT and it.coil.visible and not it.sprite.visible, "it sleeps, coiled round the Beacon")
+	full = it.hp
+	it.take_hit(50, it.position, blow)
+	check(it.hp == full, "(too deep for a sword)")
+	var opened := await until(func(): return it.coil.frame == 4, 100)
+	check(opened and await until(func(): return it.coil.frame == 5, 60), "it opens an eye, and lifts its head")
+	await until(func(): return it.state == "crouches", 120)
+	check(it.sprite.visible and it.stove.visible and it.attack == "whump", "gets up, and means to fly")
+
+	var stands := func(off: Vector2, at := Vector2(120, 170)) -> void:        # as at the beginning of a move
+		for n in get_tree().get_nodes_in_group("crater"):
+			n.queue_free()
+		it.keys.parts()
+		it.stream.on = false
+		it.shore.visible = false
+		it._rest(100000)
+		it.position = at
+		it.walked = true
+		hero.set_physics_process(true)
+		hero.position = at + off
+		hero.touch_move = Vector2.ZERO
+		hero.safe_until = 0
+		hero.toss_from = -10000
+		hero.sprite.position.y = 0.0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var does := func(move: String, off: Vector2, at := Vector2(120, 170)) -> void:
+		stands.call(off, at)
+		it.attack = move
+		it._begin_turn(hero)
+
+	# Flap, Flap, WHUMP
+	does.call("whump", Vector2(30, 60))
+	await until(func(): return it.state == "hangs", 60)
+	await frames(60)
+	check(it.lift > 30.0 and it.marker.visible and it.marker.position.distance_to(hero.position) < 3.0, "Flap, Flap, WHUMP: it hangs there, %d px up, and its ring is under him" % it.lift)
+	full = it.hp
+	it.take_hit(50, hero.position, blow)
+	check(it.hp == full, "(up there no sword reaches it)")
+	check(hero.position == Vector2(150, 230) and not it.is_in_group("foe"), "(and is in nobody's way)")
+	hero.touch_move = Vector2(0, -1)
+	await frames(24)
+	var behind := it.marker.position.distance_to(hero.position)
+	hero.touch_move = Vector2.ZERO
+	check(behind > 2.0, "it follows, a bit slower than he runs (%.1f px behind)" % behind)
+	await until(func(): return it.state == "strains", 100)
+	var gold: Vector2 = it.keys.stone()
+	check(it.keys.gold >= 0 and Crater.far(gold, it.at_) >= MagmaDrake.STONE[0] and Crater.far(gold, it.at_) <= MagmaDrake.STONE[1] and it.keys.slab.size() >= 3 and it.glints.spots.size() == 1, "one stone is golden, and %d hang together with it" % it.keys.slab.size())
+	check(it.shore.visible, "and the rock's rim shows where the lava will come")
+	hero.position = it.at_ + Vector2(0, 2)
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("whump") and said.call("WHUMP!") and it.flood.visible, "WHUMP! (%d)" % (1000 - hero.hp))
+	var reached := 0
+	for i in 60:
+		await get_tree().physics_frame
+		reached = maxi(reached, it.flood.reach())
+	check(reached == 27, "the rock dips, and the lava comes over its rim, %d px in" % reached)
+	await until(func(): return it.state == "rest", 200)
+	check(it.state == "rest" and not it.flood.visible, "and it runs back")
+
+	does.call("whump", Vector2(30, 60))
+	await until(func(): return it.state == "strains", 200)
+	hero.position = Vector2(20, 170)
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("flood"), "whoever stands on the rim then burns (%d)" % (1000 - hero.hp))
+
+	does.call("whump", Vector2(30, 60))
+	await until(func(): return it.state == "strains", 200)
+	gold = it.keys.stone()
+	hero.position = gold
+	full = it.hp
+	await until(func(): return hero.sprite.position.y < 0.0, 100)
+	check(things.call(Crater.Throw).size() == 1 and it.state == "whumps", "on the golden stone he goes up,")
+	var peak := 0.0
+	for i in 60:
+		await get_tree().physics_frame
+		peak = minf(peak, hero.sprite.position.y)
+		if it.hp < full:
+			break
+	check(peak < -90.0 and it.state == "flattened" and full - it.hp == weight.call("krak") and said.call("KRAK!"), "%d px, and comes down on its back: KRAK! (%d)" % [-peak, full - it.hp])
+	check(it.stars[0].visible, "there it lies, flat")
+	await until(func(): return things.call(Crater.Throw).is_empty(), 100)
+	check(hero.hp == 1000 and hero.sprite.position.y == 0.0 and hero.position.distance_to(it.position) > 24.0 and hero.is_physics_processing(), "and he stands beside it, and nothing has happened to him")
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 60, "it has nothing to set against him (%d)" % (full - it.hp))
+	await until(func(): return it.state == "rest", 300)
+	check(it.state == "rest", "till it gets up")
+
+	# Lava Breath
+	does.call("breath", Vector2(60, 20))
+	await until(func(): return it.state == "breathes", 100)
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("lava") and it.stream.on, "Lava Breath (%d)" % (1000 - hero.hp))
+	does.call("breath", Vector2(60, 20))
+	hero.hp = 1000
+	full = it.hp
+	var spun := 0.0
+	for i in 400:                                      # he runs round it, the one way
+		var a := (hero.position - it.position).angle()
+		hero.touch_move = Vector2.from_angle(a + PI / 2.0 + 0.1)
+		await get_tree().physics_frame
+		spun = maxf(spun, absf(it.wound))
+		if it.state == "topples":
+			break
+	hero.touch_move = Vector2.ZERO
+	check(it.state == "topples" and spun > 2.0 and hero.hp == 1000, "all that weight goes round after him, %.1f of a half turn, and it loses its balance" % (spun / PI))
+	check(things.call(Crater.Puddle).size() > 5, "(%d puddles lie there)" % things.call(Crater.Puddle).size())
+	await until(func(): return it.state == "turtle", 60)
+	check(full - it.hp == weight.call("turtle") and it.stars[0].visible, "on its back, like a turtle (%d)" % (full - it.hp))
+	await until(func(): return it.state == "rest", 300)
+	check(it.state == "rest", "till it rolls over")
+	does.call("breath", Vector2(60, 20))
+	for i in 700:                                      # to and fro he doesn't
+		var a := (hero.position - it.position).angle()
+		hero.touch_move = Vector2.from_angle(a + PI / 2.0 * (1 if i / 50 % 2 else -1))
+		hero.safe_until = Game.now() + 1000
+		await get_tree().physics_frame
+		if it.state == "topples" or it.state == "coughs":
+			break
+	hero.touch_move = Vector2.ZERO
+	check(it.state == "coughs", "to and fro it keeps it, till it has no more: COFF!")
+	stands.call(Vector2(60, 0))
+	var wet := things.call(Crater.Puddle).size() as int
+	Crater.Puddle.lies(it, hero.position)
+	hero.safe_until = 0
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("puddle") and wet == 0, "what stays of it burns (%d)" % (1000 - hero.hp))
+	var last: Crater.Puddle = things.call(Crater.Puddle)[0]
+	await until(func(): return not last.hot(), 200)
+	hero.hp = 1000
+	hero.safe_until = 0
+	hero.position = last.position
+	await frames(40)
+	check(hero.hp == 1000, "for a while")
+
+	# The Tail
+	does.call("club", Vector2(70, 10))
+	await until(func(): return it.state == "winds", 100)
+	check(absi(wrapi(it.dir * 2 - Actor.dir8((hero.position - it.position) / Crater.GROUND) * 2, -8, 8)) == 8, "The Tail: it turns its back on him,")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("club") and said.call("THUMP!"), "and its club comes down on him: THUMP! (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "stuck", 60)
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 60, "and is stuck (%d)" % (full - it.hp))
+	var missed := []
+	for i in 8:
+		does.call("club", Vector2.from_angle(i * PI / 4.0 + 0.2) * Vector2(66, 40))
+		await until(func(): return it.state == "clubs", 150)
+		if not it.marker.holds(hero.position) and not it.lane.holds(hero.position):
+			missed.append(i)
+	check(missed.is_empty(), "from wherever he stands (%s)" % str(missed))
+
+	# Out of Its Skin
+	stands.call(Vector2(0, 70), Vector2(120, 150))
+	it.hp = it.max_hp / 3
+	it.take_hit(5000, hero.position, blow)
+	check(not it.dead and it.hp == int(it.max_hp * 0.3), "in its coat it can't die")
+	it.walked = false
+	it._next(hero)
+	check(it.state == "sheds" and not it.roused, "at half its strength it goes dark")
+	await until(func(): return it.roused, 150)
+	check(it.roused and said.call("KRAAAK!") and things.call(Crater.Lump).size() == MagmaDrake.PIECES and things.call(Crater.OldTail).size() == 1, "cracks, and bursts, and out it comes")
+	hero.safe_until = Game.now() + 1000
+	var rocks := func() -> Array: return get_tree().get_nodes_in_group("rubble")
+	await until(func(): return rocks.call().size() == 4, 100)
+	check(rocks.call().size() == 4, "four pieces of its mountain stay there")
+	await until(func(): return it.state == "rest", 100)
+	it._rest(100000)
+	var old: Crater.OldTail = things.call(Crater.OldTail)[0]
+	hero.position = old.position + Vector2(-40, 20)
+	hero.hp = 1000
+	hero.safe_until = 0
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("tail"), "and its old tail hasn't noticed: it hops after him (%d)" % (1000 - hero.hp))
+	old.take_hit(20, hero.position, blow)
+	await frames(2)
+	check(things.call(Crater.OldTail).is_empty(), "one blow, and it has")
+
+	# Swoop
+	var clears := func() -> void:
+		for r: Crater.Rubble in rocks.call():
+			r.remove_from_group("rubble")
+			r.queue_free()
+		await frames(2)
+	await clears.call()
+	does.call("swoop", Vector2(-60, 60), Vector2(150, 130))
+	await until(func(): return it.state == "hovers", 60)
+	await until(func(): return it.state == "swoops", 100)
+	check(it.lane.holds(hero.position) and it.lift > 10.0, "Swoop: now it does fly, right through him")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("swoop"), "(%d)" % (1000 - hero.hp))
+	hero.position = Vector2(120, 250)
+	hero.safe_until = Game.now() + 100000
+	await until(func(): return it.state == "pants" or it.state == "dazed", 900)
+	check(it.state == "pants" and it.keys.gold >= 0, "three times; then it sits there and pants, on a loose stone")
+	full = it.hp
+	hero.position = it.keys.stone()
+	await until(func(): return it.state == "flung", 20)
+	check(it.state == "flung", "and Lio steps on its other end:")
+	peak = 0.0
+	for i in 80:
+		await get_tree().physics_frame
+		peak = maxf(peak, it.lift)
+		if it.state == "dazed":
+			break
+	check(peak > 60.0 and it.state == "dazed" and full - it.hp == weight.call("flung"), "%d px up, and down again (%d)" % [peak, full - it.hp])
+	await clears.call()
+	does.call("swoop", Vector2(80, 0), Vector2(70, 180))
+	Crater.Rubble.stands(it, Vector2(180, 180), 1)
+	hero.safe_until = Game.now() + 100000
+	full = it.hp
+	await until(func(): return it.state == "bonks", 300)
+	check(it.state == "bonks" and said.call("BONK!") and full - it.hp == weight.call("bonk"), "with a rock behind him: BONK! (%d)" % (full - it.hp))
+	check(rocks.call().is_empty(), "and that one is gone")
+	does.call("swoop", Vector2(-70, 0), Vector2(130, 108))
+	hero.safe_until = Game.now() + 100000
+	await until(func(): return it.state == "bonks" or it.state == "skids", 600)
+	check(it.state == "bonks", "a column does it, too, and stands")
+
+	# PFFFFT
+	does.call("puff", Vector2(56, 0), Vector2(110, 180))
+	hero.hp = 1000
+	await until(func(): return it.state == "jets", 100)
+	var was := it.position
+	check(it.stream.on and said.call("PFFFFT!"), "PFFFFT!")
+	await until(func(): return hero.hp < 1000, 30)
+	check(hero.hp == 1000 - harm.call("jet"), "a breath of fire (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state != "jets", 200)
+	check(it.position.x < was.x - 40.0, "and away it goes, the other way, %d px" % (was.x - it.position.x))
+	await until(func(): return it.state == "fills", 60)
+	hero.hp = 1000
+	hero.kb_px = 0
+	hero.toss_from = -10000
+	hero.sprite.position.y = 0.0
+	hero.position = Vector2(140, 215)
+	hero.safe_until = 0
+	await until(func(): return it.state == "jets", 60)
+	check(it.lane.holds(hero.position) and not it.lane.aims and it.lift > 4.0, "the second time it has understood, and turns its back on him")
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("rump"), "right into him (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "coughs", 200)
+	check(it.state == "coughs", "then it is empty: COFF!")
+	await clears.call()
+	does.call("puff", Vector2(56, 0), Vector2(150, 180))
+	Crater.Rubble.stands(it, Vector2(70, 180), 0)
+	hero.safe_until = Game.now() + 100000
+	full = it.hp
+	await until(func(): return it.state == "bonks" or it.state == "rest", 400)
+	check(it.state == "bonks" and full - it.hp == weight.call("bonk"), "with its back to a rock: BONK! (%d)" % (full - it.hp))
+
+	# its end
+	stands.call(Vector2(0, 50), Vector2(120, 170))
+	Crater.Lump.flies(it, it.position, Vector2(60, 220), 2)
+	it.hp = 1
+	it.take_hit(10, hero.position, blow)
+	check(it.dead and it.anim == "death" and not it.marker.visible, "and there it lies")
+	await until(func(): return it.freed != null, 300)
+	check(it.freed != null and it.freed.entry["name"] == "Ember", "a small red lizard was in it: Ember")
+	await until(func(): return not it.is_physics_processing(), 200)
+	check(not it.sprite.visible and it.stove.visible, "and the Beacon is free")
 
 func look() -> void:
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells

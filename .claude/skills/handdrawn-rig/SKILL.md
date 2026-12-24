@@ -677,6 +677,24 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **The page's Lio who only steps** looked for the old kind of strike, so against all bosses with a script of their own he just stood there. Now he steps as the blow falls, in the one
   function that every blow goes through (`cbStrikeHero`). Try each choice of that list with a new boss.
 
+## One that takes its coat off (the Magma Drake, 2026-12-25)
+`src/handdrawn/drake/`: a dragon under a mountain, and the same dragon without it, on one skeleton. `things.py` draws the crater and all that moves on it, `freed.py` Ember.
+- **Its fight is one sentence: it is too heavy to fly.** So its weight is what Lio works with in the first half (he goes up on the other end, it loses its balance, its club sticks), and its
+  lightness in the second (his single step flings it, its own breath blows it away). Turning the rule round at half time gives a second fight that needs no new explanation.
+- **Two animals, and one of them inside the other.** The head and the wings are the same in both, to the pixel; only what they sit on changes. That is why the wings look absurd on the first
+  and right on the second, and why everybody knows it again.
+- **What goes round needs more than eight sides.** A stream of lava that swings after Lio cannot leave a mouth that turns in steps of 45 degrees. With one skeleton for all views, 24 sides for one
+  action are cheap: a sheet of their own (`magma-drake-spew.png`), and only the row is chosen by the angle.
+- **A floor that moves is drawn only where it moves.** The rock is one picture, and every basalt column is a small one that can stand from 6 px lower to 16 px higher (`key`). Whatever is at rest
+  is not drawn at all. So a blow can run out through the whole floor like a wave through the keys of a piano, and a seesaw is only a list of columns with a place between its two ends.
+- **It must not lie where it can't be seen.** A small boss behind a column of 50 px is gone, and once it even died there. Whatever stops it (a BONK, a skid, its last fall) sends it on to
+  the nearest place with nothing standing before it (`_seen`), and far enough in for all of it to be in the picture. A bounce is a good reason to move.
+- **A second time must be another thing.** PFFFFT twice alike had no room and no point; so the second time it has understood, turns its back on him and rams him.
+- **One band all round, not four strips.** The warning along the rim was four rectangles, and their corners looked like a mistake.
+- **Who is up in the air pushes nobody.** While it hung over him, its body shoved Lio out of its way: it leaves the group `foe` as long as it is more than 30 px up.
+- **No turn without a drawing that has had its time.** As it turned for its club its feet went so fast that none of its drawings was up for 75 ms (`_stood`), so it never turned. Slower feet.
+- **A thing that hops is met as wide as it is drawn.** Bolts only met the middle of its old tail, and it hopped on under seven of them.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -848,4 +866,8 @@ glass and all the rest of its fight, `freed.py` the small one.
   the small scorpion it was (idle 8, shake 26, wag 12). A fight of its own: Sting, Snip, Snap, Scuttle, Sand Dive, The Burning Glass, The Hourglass. "Good, next one".
 - 2026-12-25: the Cinder Golem drawn anew: 119 drawings a view, 952 in all (idle 8, walk 8, klang_windup 4, klang 6, forge 8, draw 3, throw 5, lift 5, hurl 4, breathe 4, blow 4,
   choke 6, daze 8, rise 4, bonk 3, stub 6, pop 4, reel 4, haul 4, shake 6, beat 6, death 9), in the game and on the page (cell 156, eight pages), with the Forge Warden (idle 8, talk 6,
-  shake 26, wag 12). A fight of its own: Half-made Swords, KLANG, The Anvil, Two at One Anvil, Bellows, The Great Sword. Waiting for the verdict.
+  shake 26, wag 12). A fight of its own: Half-made Swords, KLANG, The Anvil, Two at One Anvil, Bellows, The Great Sword. "Very nice. Next boss".
+- 2026-12-25: the Magma Drake drawn anew, twice over: 123 drawings a view, 984 in all. In its coat 72 (idle 8, walk 8, flap_windup 3, hop 1, hang 4, plunge 1, whump 3, flat 6, rise 3,
+  breath_windup 3, breath 4, topple 3, back 4, roll 3, tail_windup 3, tail 3, stuck 4, free 2, shed 6), out of it 51 (idle2 6, walk2 8, takeoff 3, hover 4, swoop 2, skid 3, puff 3, jet 4,
+  bonk 3, dazed 4, flip 2, death 9), and 96 more for its breath from 24 sides; in the game and on the page (cell 164, eleven pages), with Ember (idle 8, walk 8, talk 6, shake 26, wag 12,
+  from four sides). A fight of its own: Flap, Flap, WHUMP, Lava Breath, The Tail, Out of Its Skin, Swoop, PFFFFT. Waiting for the verdict.

@@ -24,7 +24,7 @@ const uv = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)]
 const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // a long beast is met anywhere along its body, not only at its middle: the point of it nearest to p (boss.gd: nearest)
 function nearOn(e, p) {
-  const B = e.boss && BOSSES[e.boss]; if (B?.mire) return bwOn(e, p.x, p.y); if (B?.winter) return avOn(e, p.x, p.y); if (B?.watch) return iwOn(e, p.x, p.y); if (B?.desert) return ssOn(e, p.x, p.y); if (B?.forge) return cgOn(e, p.x, p.y); if (!B || !B.shadowL) return e;
+  const B = e.boss && BOSSES[e.boss]; if (B?.mire) return bwOn(e, p.x, p.y); if (B?.winter) return avOn(e, p.x, p.y); if (B?.watch) return iwOn(e, p.x, p.y); if (B?.desert) return ssOn(e, p.x, p.y); if (B?.forge) return cgOn(e, p.x, p.y); if (B?.lava) return mdOn(e, p.x, p.y); if (!B || !B.shadowL) return e;
   const [ux, uy] = uv(DIR_DEG[B.dirs[e.view ?? 2]]), x = ux * B.shadowL, y = uy * B.shadowL * 0.35;
   const t = 2 * segDist(p, { x: e.x - x, y: e.y - y }, { x: e.x + x, y: e.y + y })[1] - 1;
   return { x: e.x + x * t, y: e.y + y * t };
@@ -57,9 +57,9 @@ const cbAt = (g, fn) => cb.events.push({ g, fn });
 function cbLog(s) { cb.log.unshift(s); cb.log.length = Math.min(cb.log.length, 16); $(cbEnv ? cbEnv.log : 'cbLog').textContent = cb.log.join('\n'); }
 
 // ---- the field
-const pillarBox = p => $('ground').value.startsWith('temple') ? [p[0] + p[2] / 2 - 6, p[1], 12, 6] : p;   // a column's foot, or the block
+const pillarBox = p => p.lava ? p : $('ground').value.startsWith('temple') ? [p[0] + p[2] / 2 - 6, p[1], 12, 6] : p;   // a column's foot, or the block
 const inPillar = (x, y, pad = 0) => PILLARS.map(pillarBox).some(([px, py, pw, ph]) => x > px - pad && x < px + pw + pad && y > py - ph - pad && y < py + pad);
-const inArena = (x, y, pad = 0) => x >= 10 + pad && x <= CB.W - 10 - pad && y >= CB.TOP + 14 + pad && y <= CB.H - 6 - pad;
+const inArena = (x, y, pad = 0) => x >= 10 + pad && x <= CB.W - 10 - pad && y >= CB.TOP + 14 + pad && y <= CB.H - 6 - pad && (!cb?.lava?.on || mdRock(x, y, pad));
 const blocked = (x, y, pad = 0) => !inArena(x, y, pad) || inPillar(x, y, pad);
 const noRoom = (e, x, y) => e.boss ? gbShut(e, x, y) : blocked(x, y, 2);     // where it can't be pushed: a boss needs room for its feet, or it can't walk away from there
 const cbRooted = e => BOSSES[e.boss]?.move === 'rooted';                     // nothing pushes it: it has roots, or sits on a rock
@@ -82,7 +82,7 @@ function cbEnemy(i) {
     nextSwing: 1800 + i * 700, slowUntil: 0, lift: null, yank: null, carried: null, lastVenomTick: 0 };
 }
 function cbReset() {
-  const M = cbMoves();
+  const M = cbMoves(); PILLARS.length = 2;            // (without what the Drake has left standing about)
   cb = { g: 0, real: 0, stopUntil: 0, slowUntil: 0, shake: null, tint: null, flash: null, moment: null, timestopUntil: 0,
     dark: null, moon: null, move: [0, 0],
     hero: { x: 120, y: 262, aim: -90, face: 'up', seq: null, t0: 0, busyUntil: 0, rootUntil: 0, slide: null, hidden: null,
@@ -242,7 +242,7 @@ function cbHit(e, h) {
     const front = Math.abs(angDiff(angTo(e, src), e.aim)) < 75;
     if (front !== !!e.guardBack) { h.dmg = Math.round(h.dmg * 0.1); notes.push(e.guardBack ? 'NOTHING: face it' : 'BLOCKED: get behind it'); if (e.act?.st === 'guard') glThrowBack(e); }
   }
-  bdHurt(e, h, notes); lcHurt(e, h); bwHurt(e, h, notes); avHurt(e); iwHurt(e); bkHurt(e, h, notes); ssHurt(e, h, notes); cgHurt(e, h, notes);
+  bdHurt(e, h, notes); lcHurt(e, h); bwHurt(e, h, notes); avHurt(e); iwHurt(e); bkHurt(e, h, notes); ssHurt(e, h, notes); cgHurt(e, h, notes); mdHurt(e, h, notes);
   if (h.note) notes.push(h.note);
   if (h.crit) { h.dmg *= 2; notes.push('CRIT (counter)'); }
   if (cb.g < e.statueUntil) {                        // Avalanche statues shatter, and break their neighbours
@@ -291,7 +291,7 @@ function cbKill(e, h) {
   e.dead = true; e.diedAt = cb.g; e.swing = null; e.carried = null;
   if (e.shadow) e.act = null;
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
-    glEnd(e); bdEnd(e); lcEnd(e); sgEnd(e); bwEnd(e); avEnd(e); iwEnd(e); ssEnd(e); cgEnd(e);
+    glEnd(e); bdEnd(e); lcEnd(e); sgEnd(e); bwEnd(e); avEnd(e); iwEnd(e); ssEnd(e); cgEnd(e); mdEnd(e);
     const B = BOSSES[e.boss]; e.act = null;
     if (!B.duel) { cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5); }
     if (B.was || B.cleansed.shatters) {              // its fall is drawn: the blow holds, then it goes at its own pace, and lands
@@ -310,7 +310,7 @@ function cbKill(e, h) {
   if (cb.onKill) cb.onKill(e);
   if (e.boss) {                                      // her summons burn off with her; the fight starts again after a while
     for (const o of alive()) if (o.summoned) cbKill(o, h);
-    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false }); cb.glass = cb.bed = cb.trek = cb.song = cb.marsh = cb.drift = cb.watch = cb.duel = cb.dunes = cb.forge = null; cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
+    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false }); cb.glass = cb.bed = cb.trek = cb.song = cb.marsh = cb.drift = cb.watch = cb.duel = cb.dunes = cb.forge = cb.lava = null; PILLARS.length = 2; cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
     return;
   }
   if (e.summoned) return;

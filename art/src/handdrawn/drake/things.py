@@ -1,0 +1,734 @@
+"""What the Magma Drake's fight is played with, for the game (game/scripts/actors/magma_drake.gd, crater.gd) and the preview page (page/js/combat-drake.js). It is all about weight: the
+top of the Ember Beacon's rock is a raft of six-sided basalt columns in a lake of lava, loose as the keys of a piano. What comes down on one goes down, and another comes up:
+
+    sprites/enemies/magma-drake-crater.png    the rock and what is round it, 240 x 304; where the lake is one sees through it
+    sprites/enemies/magma-drake-lake.png      the lake, the same size: a loop of 6
+    sprites/enemies/magma-drake-flood.png     what comes over the rock's rim when it dips, the same size: eight drawings, in and out again
+    sprites/enemies/magma-drake-beacon.png    the Ember Beacon, unlit, in cells of 56 x 84, its foot at (28, 70)
+    sprites/enemies/magma-drake-coil.png      the Drake asleep round it, in cells of 176 x 116, the Beacon's foot at (88, 78): it breathes (4), opens an eye, lifts its head
+    sprites/enemies/magma-drake-spew.png      the Drake as its lava goes round, in the cells of its own sheet: from 24 sides, the right one first, clockwise; a loop of 4
+    sprites/enemies/magma-drake-caps.png      the two columns as this place has them, in cells of 44 x 68, their foot at (22, 56)
+    sprites/enemies/magma-drake-key.png       a column of the floor, in cells of 24 x 40, the middle of its top at (12, 28): from 6 px down to 16 px up; four kinds of stone, the golden
+                                              one (a loop of 4), the one it came down on, and those that hang together with the golden one
+    sprites/enemies/magma-drake-stream.png    lava that is spat, in round bits, in cells of 32 x 32, their middle at (16, 16): 2 to 13 px; its edge, its body, its heart
+    sprites/enemies/magma-drake-splash.png    where it comes down, in cells of 72 x 56, its foot at (36, 40): a loop of 4
+    sprites/enemies/magma-drake-puddle.png    what stays there, in cells of 48 x 28, its middle at (24, 14): three of them, each as it cools (7)
+    sprites/enemies/magma-drake-whump.png     what comes down, comes down hard, in cells of 208 x 124, its foot at (104, 84): seven drawings
+    sprites/enemies/magma-drake-puff.png      dust, in cells of 36 x 36, its middle at (18, 18): four sizes, six drawings
+    sprites/enemies/magma-drake-crack.png     where its club is in the rock, in cells of 80 x 44, its middle at (40, 22): it glows (3), it is cold (1), it goes (1)
+    sprites/enemies/magma-drake-rubble.png    its old coat: pieces as they stand about, in cells of 60 x 68, their foot at (30, 54): four, and what is left of each
+    sprites/enemies/magma-drake-lump.png      a piece that flies, in cells of 36 x 36, its middle at (18, 18): three of them, as they turn (4), and lying (1)
+    sprites/enemies/magma-drake-tail.png      its old tail: it hasn't noticed yet, in cells of 72 x 56, its middle at (36, 38): eight ways, a hop of 6
+    sprites/enemies/magma-drake-shard.png     splinters, in cells of 14 x 14: black (2), hot (2); they turn (4), and lie there (2)
+    sprites/enemies/magma-drake-glint.png     a glint of gold, in cells of 16 x 16, its middle at (8, 8): five drawings
+    sprites/enemies/magma-drake-word.png      what one hears, letter by letter (WORD), in cells of 22 x 26, its foot at (11, 20), two drawings each: the Drake's, and Lio's
+
+    python3 -m handdrawn.drake.things [name ...]
+"""
+import math
+import os
+import random
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+from PIL import Image
+
+from builders.common import out
+from handdrawn.golem.things import CRACKS, GLINTS, SHARDS, cloud, star, streaks
+from handdrawn.golem.things import STROKES as HEARD
+from handdrawn.scorpion.things import STROKES as THIN
+from handdrawn.troll.things import LETTERS as FAT
+from handdrawn.troll.things import oval
+from lib.pen import Canvas, Part, compose, curve, flat, ribbon
+from lib.plate import Frame
+
+from . import drawing
+from .drawing import Eye, clamp, column, edged, loft, near, rock, step
+from .drawing import cell as crust
+from .palette import DARK, PAL
+from .poses import poses
+from .skeleton import Pose, View
+from .views import HEAD, PARTS, VIEWS
+
+TAU = math.tau
+RIM = 14                                            # px of canvas round a cell, so that the pen has room at its edges
+WIDE, HIGH = 240, 304                               # the arena
+MORE = {'J': (33, 32, 52), 'K': (49, 48, 72), 'L': (63, 63, 89), 'M': (76, 77, 104), 'N': (93, 95, 123), 'O': (118, 121, 150), 'P': (152, 156, 184),                    # the floor: cold basalt
+        'Q': (112, 62, 34), 'R': (198, 126, 44), 'S': (250, 202, 84), 'T': (255, 240, 176),                                                                              # gold: Lio's
+        'U': (13, 11, 28), 'V': (22, 18, 44), 'W': (36, 29, 62), 'X': (168, 168, 214),                                                                                   # the night
+        'A': (54, 44, 60), 'Y': (90, 78, 92), 'Z': (132, 118, 128), '9': (178, 164, 168), '0': (255, 255, 255)}                                                          # the Beacon's stone
+INK = {**PAL, **MORE}
+SHADE = {**DARK, 'P': 'N', 'O': 'M', 'N': 'L', 'M': 'K', 'L': 'J', 'K': 'J', 'J': 'o', 'T': 'R', 'S': 'R', 'R': 'Q', 'Q': 'o', 'X': 'W', 'W': 'U', 'V': 'U', 'U': 'o', '0': '9', '9': 'Y', 'Z': 'A', 'Y': 'A', 'A': 'o'}
+DOWN = VIEWS['down']
+COLD, WARM = Pose(heat=0), Pose(heat=1)
+
+
+# ---- canvases
+def room(w, h, x, y, dx=0, dy=0):
+    return Canvas(w + 2 * RIM, h + 2 * RIM, x + RIM + dx, y + RIM + dy)
+
+
+def cell(cv, parts, least=(), cut=False):
+    parts = [p for p in parts if p.mask.getbbox()]
+    im = flat(compose(parts, SHADE, least=least), INK) if parts else Image.new('RGBA', (cv.w, cv.h))
+    x0, y0, x1, y1 = im.getbbox() or (RIM, RIM, RIM, RIM)
+    if not cut and (min(x0, y0) < RIM or x1 > cv.w - RIM or y1 > cv.h - RIM):
+        raise SystemExit(f'it is cut off: {x0 - RIM, y0 - RIM, x1 - RIM, y1 - RIM} in {cv.w - 2 * RIM, cv.h - 2 * RIM}')
+    return im.crop((RIM, RIM, cv.w - RIM, cv.h - RIM))
+
+
+def eye(cv, view=DOWN):
+    e = Eye(cv, view)
+    e.k, e.head, e.view = 1.0, 1.0, 'down'
+    return e
+
+
+def solid(w, h, x, y, lay, names=('it',), view=DOWN, cut=False):
+    cv = room(w, h, x, y)
+    e = eye(cv, view)
+    lay(e)
+    return cell(cv, [*e.parts(names).values()], cut=cut)
+
+
+def dots(im, ox, oy, pts):
+    """Sparks, by the pixel: (x, z up, tone, how big)"""
+    px = im.load()
+    for x, z, ch, n in pts:
+        for a in range(n):
+            for b in range(n):
+                X, Y = near(ox + x) + a, near(oy - z) + b
+                if 0 <= X < im.width and 0 <= Y < im.height:
+                    px[X, Y] = (*INK[ch], 255)
+    return im
+
+
+# ---- the floor: columns, seen from above
+LEFT, RIGHT, TOP, FOOT = 13, 227, 41, 290            # the rock's edges
+UPS = range(-6, 17)                                 # px: so far a key goes down, and up
+STONE = ['LKJMN', 'MLJNO', 'LKJNM', 'KKJLM']        # its top, its shade, the joint, its light, and what glitters on it
+
+
+def keys():
+    """Every column whose top is seen, back to front: (c, r, x, y)."""
+    got = [(c, r, 8 + 16 * c, 50 + 12 * r + 6 * (c % 2)) for c in range(-1, 16) for r in range(-2, 22)]
+    return sorted(got, key=lambda q: (q[3], q[2]))
+
+
+def kind(c, r):
+    """Which stone it is."""
+    return (0, 0, 1, 0, 2, 0, 3, 1, 0)[(c * 7 + r * 13 + (c * r) % 5) % 9]
+
+
+def stands(c, r):
+    """How high: the rock isn't level, and at its rim it goes down into the lake. None: there is none."""
+    x, y = 8 + 16 * c, 50 + 12 * r + 6 * (c % 2)
+    if LEFT <= x - 10 and x + 10 <= RIGHT and TOP <= y - 5 and y + 5 <= FOOT:
+        return (0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1)[(c * 5 + r * 3 + (c * c + r) % 7) % 11]
+    n = (c * 31 + r * 17 + c * r) % 7
+    return None if not (-12 < x < 252 and 30 < y < 304) or n < 3 or 100 < x < 140 and y < 60 else (-7, -9, -8, -10)[n % 4]
+
+
+def inside(dx, dy):
+    """How far inside a column's edge that is (its corners lie at (+-11, 0) and (+-5, +-6))."""
+    return min(11 - abs(dy) - abs(dx), 6 - abs(dy))
+
+
+def top_tone(k, dx, dy):
+    """One pixel of a column's top."""
+    face, shade_, joint, light, glitter = STONE[k]
+    m = inside(dx, dy)
+    if m < 1:
+        return joint if dx + dy * 1.4 > -3 else shade_
+    if m < 2 and dx + dy * 1.6 < -4 and k != 3:
+        return light
+    if k == 2 and abs(dx - dy * .8 - 1) < .7 and dy > -3:                                                           # one that is cracked
+        return shade_
+    if k == 1 and (near(dx), near(dy)) in ((3, -2), (4, -2)):
+        return glitter
+    return face
+
+
+def side_tone(dx, k=0):
+    """And one under its edge: it has three sides that one sees."""
+    return ('LKJJ' if k != 3 else 'KJJJ')[0 if dx < -5 else 1 if dx < 5 else 2]
+
+
+def key(row, i):
+    """A column by itself, so far up or down. row: its kind; from 4 the golden one; 8: where the Drake came down; 9: one of those that hang together with the golden one"""
+    h, k = UPS[i], row if row < 4 else 0
+    im = Image.new('RGBA', (24, 40))
+    px = im.load()
+    for y in range(40):
+        for x in range(24):
+            dx, dy = x + .5 - 12, y + .5 - 28
+            up, ground = inside(dx, dy + h), inside(dx, dy)
+            ch = None
+            if h >= 0:
+                if up >= 0:
+                    ch = top_tone(k, dx, dy + h)
+                elif abs(dx) <= 11 and -h < dy <= min(6, 11 - abs(dx)):                                                  # one of its sides
+                    ch = side_tone(dx, k)
+                    if dy + h < min(6, 11 - abs(dx)) + 1.2 and row < 4:
+                        ch = 'J'
+            elif ground >= 0:
+                ch = 'o' if up < 0 and dy + h < 0 else top_tone(3 if k != 3 else k, dx, dy + h) if up >= 0 else 'J'
+            if ch is None:
+                continue
+            if row in (4, 5, 6, 7):                 # it is loose, and light runs over it
+                t = row - 4
+                if up >= 0:
+                    m, run = inside(dx, dy + h), (dx + 11) / 22 + (dy + h) / 30
+                    lit = abs(run - (.1 + .27 * t)) < .13
+                    ch = 'S' if m < 1 else 'T' if m < 2 and lit else ('T' if lit and m >= 2 and t < 3 else 'R' if m < 2.2 else ('R', 'S', 'R', 'R')[t] if (near(dx) + near(dy + h)) % 2 == 0 and m < 3.4 else 'R')
+                else:
+                    ch = 'R' if dx < -5 and h >= 0 else 'Q'
+            if row == 9 and up >= 0 and inside(dx, dy + h) < 1:
+                ch = 'S' if dx + dy + h < -2 else 'R'
+            if row == 8:
+                if up >= 0 and inside(dx, dy + h) < 1:
+                    ch = 'G' if dx + dy + h < 0 else 'F'
+                elif up >= 0 and inside(dx, dy + h) < 2:
+                    ch = 'E'
+                elif h < 0 and up < 0:
+                    ch = 'F'
+            px[x, y] = (*INK[ch], 255)
+    return im
+
+
+def crater():
+    """The rock, the crater's far wall and the night over it. Where the lake is it is left open."""
+    im = Image.new('RGBA', (WIDE, HIGH))
+    px, rnd = im.load(), random.Random(15)
+    put = lambda x, y, ch: px.__setitem__((x, y), (*INK[ch], 255)) if 0 <= x < WIDE and 0 <= y < HIGH else None
+    for y in range(30):                             # the night
+        for x in range(WIDE):
+            put(x, y, 'U' if y < 7 else 'V' if y < 16 else 'W')
+    for _ in range(30):
+        x, y = rnd.randrange(3, WIDE - 3), rnd.randrange(1, 13)
+        put(x, y, rnd.choice('XXOP'))
+    far = lambda x: 15 - 5 * math.sin(x / 31 + .6) - 3 * math.sin(x / 11 + 2) - 1.5 * math.sin(x / 4.6)                     # its far wall, a jagged one: the nearer, the lower and the darker
+    mid = lambda x: 21 - 3.4 * math.sin(x / 19 + 3.4) - 2.4 * math.sin(x / 7.3) - 1.2 * math.sin(x / 3.1 + 1)
+    for x in range(WIDE):
+        a, b = far(x), mid(x)
+        slope, slope2 = far(x + 1) - a, mid(x + 1) - b
+        for y in range(6, 32):
+            if y >= near(a):
+                put(x, y, 'k' if slope < .1 else 'b')
+                if y >= 20 + (x * 5 % 7) // 3:
+                    put(x, y, 'C')                  # (the lake shines on its foot)
+            if y >= near(b):
+                put(x, y, ('b' if slope2 < .2 else 'a') if y < 25 else 'h' if y < 27 else 'B')
+                if y >= 28.4 - 1.3 * math.sin(x / 9) - .8 * math.sin(x / 3.4 + 1):
+                    put(x, y, 'D')
+    ground = {}
+    for c, r, x, y in keys():
+        h = stands(c, r)
+        if h is None:
+            continue
+        k, deep = kind(c, r), 9 if y > FOOT - 20 or h < 0 or x < 30 or x > 210 or y < 54 else 3
+        low = h < 0
+        for Y in range(y - 8 - max(0, h), y + 8 + deep + abs(h)):
+            for X in range(x - 11, x + 11):
+                dx, dy = X + .5 - x, Y + .5 - y
+                m = inside(dx, dy + h)
+                if m >= 0:
+                    ch = top_tone(k, dx, dy + h)
+                    if low:                         # nearly under: hot at its edge
+                        ch = 'E' if m < 1 else 'D' if m < 2 else 'BC'[(X * 3 + Y * 5) % 7 == 0]
+                    ground[X, Y] = ch
+                elif dy + h > 0 and abs(dx) < 11 and dy + h < min(6, 11 - abs(dx)) + deep and not low:
+                    down = dy + h - min(6, 11 - abs(dx))
+                    ch = side_tone(dx, k)
+                    if deep > 3:
+                        ch = ch if down < 4 else {'L': 'K', 'K': 'J', 'J': 'a'}[ch] if down < 6 else 'C' if down < 7.4 else 'D' if down < 8.4 else 'F'
+                    ground[X, Y] = ch
+    for (x, y), ch in ground.items():
+        put(x, y, ch)
+    for _ in range(46):                             # ash that lies about, and grit
+        x, y, n = rnd.randrange(20, 214), rnd.randrange(56, 280), rnd.randrange(2, 4)
+        for q in range(n):
+            if ground.get((x + q, y)) in ('M', 'L'):
+                put(x + q, y, {'M': 'N', 'L': 'M'}[ground[x + q, y]])
+    for c, r, x, y in keys():                       # near its rim the lake shines up through the joints
+        h = stands(c, r)
+        d = min(x - LEFT, RIGHT - x, FOOT - y, y - TOP + 14)
+        if h is None or h < 0 or d > 40 or rnd.random() > .5 - d / 110:
+            continue
+        for Y in range(y - 7 - h, y + 7 - h):
+            for X in range(x - 11, x + 11):
+                dx, dy = X + .5 - x, Y + .5 - y + h
+                if 0 <= inside(dx, dy) < 1 and dx + dy * 1.4 > -3 and ground.get((X, Y)) == 'J':
+                    put(X, Y, 'D' if d > 18 or (X + Y) % 5 == 0 else 'E')
+    return im
+
+
+def open_water():
+    """Where the lake is seen."""
+    px = crater().load()
+    return {(x, y) for y in range(24, HIGH) for x in range(WIDE) if not px[x, y][3]}
+
+
+BLISTERS = [(4, 120, 0), (3, 214, 3), (236, 166, 1), (236, 74, 4), (30, 298, 2), (118, 300, 5), (196, 299, 0), (62, 35, 3), (178, 36, 1)]
+BLISTER = [['.F.', 'FGF'], ['.GG.', 'FHGF', 'FGGF'], ['.GGG.', 'GHHGF', 'GHGGF', '.FFF.'], ['G...G', '.....', 'F...F'], ['.....'], ['.....']]
+
+
+def lake(i):
+    """It moves slowly: plates of dull crust, and what lies under them comes up between them and goes down again."""
+    im = Image.new('RGBA', (WIDE, HIGH))
+    px, seen = im.load(), open_water()
+    for x, y in seen:
+        who, edge = crust(x + 2.2 * math.sin(y / 5 + TAU * i / 6), y * 1.9, 21, 4)
+        k = math.sin(TAU * (i / 6 + who / 255))
+        ch = 'G' if edge < .9 + .5 * k else 'F' if edge < 2.1 + .8 * k else 'E' if edge < 4 + 1.4 * k else 'D'
+        if ch == 'D' and who % 3 == 0 and edge > 7:
+            ch = 'C'
+        if any((x + a, y + b) not in seen and 0 <= x + a < WIDE and y + b < HIGH for a, b in ((1, 0), (-1, 0), (0, -1))):
+            ch = 'G' if (x + y + i) % 4 else 'H'    # it is bright where it touches the rock
+        px[x, y] = (*INK[ch], 255)
+    for x, y, late in BLISTERS:                     # and a blister now and then
+        rows = BLISTER[(i + late) % 6]
+        for b, row in enumerate(rows):
+            for a, ch in enumerate(row):
+                q = x - len(row) // 2 + a, y - len(rows) + b
+                if ch != '.' and q in seen:
+                    px[q] = (*INK[ch], 255)
+    return im
+
+
+OVERFLOWS = [(7, 0), (17, 0), (25, 0), (27, 0), (26, 1), (25, 2), (24, 3), (22, 4)]                                 # how far in it comes, how much of it has cooled
+
+
+def flood(i):
+    """It comes over the rim, and runs back, and what it leaves goes black."""
+    reach, cold = OVERFLOWS[i]
+    im = Image.new('RGBA', (WIDE, HIGH))
+    px = im.load()
+    for y in range(33 if cold < 2 else TOP, HIGH if cold < 2 else FOOT + 9):
+        for x in range(WIDE) if cold < 2 else range(LEFT, RIGHT):
+            sides = x - LEFT, RIGHT - 1 - x, y - TOP, FOOT - y
+            d = min(sides)
+            s = y if d in sides[:2] else x + 60
+            if 0 < min(sides[0], sides[1]) < 26 and 0 < min(sides[2], sides[3]) < 26:                               # a round corner
+                d = 26 - math.hypot(26 - min(sides[0], sides[1]), 26 - min(sides[2], sides[3]))
+            far = reach + 2.6 * math.sin(s / 8.5 + (d in sides[1::2]) * 2) + 1.6 * math.sin(s / 3.7 + 1) - d
+            if far < 0:
+                continue
+            who, edge = crust(x, y * 1.7, 13, 7)
+            if cold == 0:
+                ch = 'H' if far < 1.6 else 'G' if far < 3 else 'F' if far < 7 or edge < 2 else 'E'
+            elif cold == 1:
+                ch = 'G' if far < 1.4 else 'F' if edge < 2.4 else 'E'
+            elif cold == 2:
+                ch = 'F' if edge < 1.6 else 'E' if edge < 3.4 else 'D'
+            elif cold == 3:
+                ch = 'E' if edge < 1.5 else 'D' if edge < 2.6 else 'C' if who % 4 else None
+            else:
+                ch = 'D' if edge < 1 and who % 2 else 'C' if who % 3 == 0 else None
+            if ch:
+                px[x, y] = (*INK[ch], 255)
+    return im
+
+
+# ---- the Beacon, and the Drake asleep round it
+def six(r, z, turn=0):
+    return [(r * math.cos(math.radians(turn) + TAU * i / 6), r * math.sin(math.radians(turn) + TAU * i / 6), z) for i in range(6)]
+
+
+BUILT = ['step', 'plinth', 'shaft', 'collar', 'coal', 'basket']
+RUNES = [(-6, 27, ['#..', '##.', '#.#', '##.', '#..']), (4, 27, ['#.#', '.#.', '#.#', '.#.', '.#.']), (-7, 18, ['.#.', '#.#', '#.#', '.#.', '#.#']), (4, 18, ['##.', '#.#', '##.', '#..', '#..'])]       # where in the picture
+
+
+def beacon(e, at=(0, 0, 0)):
+    """The dwarves built it: two steps, a shaft with runes on it, and an iron basket. There has been no fire in it for a long time. (It is laid out as the picture has it, whatever the view.)"""
+    v = e.v
+    f = Frame(at, (-v.s, v.c, 0), (-v.c, -v.s, 0), (0, 0, 1))
+    snap = drawing.spot(v, at)
+
+    def block(name, rows, tones, course=0):
+        seen = loft(e, f, [six(r, z) for z, r in rows], snap)
+        px = {q: tones[clamp(step(s.light, -.15, .25, .6) + (s.cap == 1), 0, 3)] for q, s in seen.items()}
+        if course:                                  # its stones
+            for q, s in seen.items():
+                row, side = int(s.t // course), int((s.a + 180) // 60)
+                if not s.cap and (s.t % course < 1 or abs((s.a + 180) % 60 - (18 if (row + side) % 2 else 42)) < 4.5 and s.t > course and row % 2 == side % 2):
+                    px[q] = {tones[3]: tones[2], tones[2]: tones[1]}.get(px[q], tones[0])
+        e.lay(name, seen, edged(px, seen, tones[:3], tones[1:]))
+    block('step', ((0, 20), (4.4, 20)), 'oAYZ')
+    block('plinth', ((4, 15), (10, 14.4)), 'oAYZ')
+    block('shaft', ((10, 10.6), (34, 8.4)), 'oAYZ', 6)
+    for x, z, rows in RUNES:
+        for b, row in enumerate(rows):
+            for a, ch in enumerate(row):
+                k = near(v.at(*at)[0]) + x + a, near(v.at(*at)[1]) + z - b
+                if ch == '#' and e.at.get(k, (0, 0, ''))[2] == 'shaft':
+                    e.at[k] = e.at[k][0], 'o' if x > 0 else 'A', 'shaft', True
+    block('collar', ((33.6, 11.6), (36.8, 12.2)), 'abcd')
+    for q in range(8):                              # coal, long cold
+        a = TAU * q / 8 + .3
+        e.lay('coal', drawing.ball(e, f(5.6 * math.cos(a), 5.6 * math.sin(a), 39 + q % 3), 4.2, snap), lambda s: 'oabb'[step(s.light, 0, .5, .85)])
+    ring_ = lambda r, z: [(r * math.cos(TAU * i / 16), r * math.sin(TAU * i / 16), z) for i in range(16)]
+    for z, r in ((42.6, 12.8), (49, 14.8)):         # two hoops, the far half of each first
+        e.lay('basket', loft(e, f, [ring_(r, z), ring_(r, z + 2.4)], snap, caps=False, inside=True), lambda s: 'aab'[step(s.light, .2, .8)])
+    for q in range(8):                              # its bars
+        a = TAU * q / 8 + .2
+        e.lay('basket', drawing.rod(e, f(10.6 * math.cos(a), 10.6 * math.sin(a), 36), f(14.4 * math.cos(a), 14.4 * math.sin(a), 50), ((0, 1.4), (1, 1.4)), snap), lambda s: 'abcd'[step(s.light, -.1, .3, .7)])
+    for z, r in ((42.6, 12.8), (49, 14.8)):
+        e.lay('basket', loft(e, f, [ring_(r, z), ring_(r, z + 2.4)], snap, caps=False), lambda s: 'abcde'[step(s.light, -.1, .3, .6, .84)])
+
+
+def stands_alone():
+    return solid(56, 84, 28, 70, beacon, BUILT)
+
+
+ROUND = [(-27, -6, 8), (-37, -17, 6), (-37, -31, 6), (-28, -43, 6), (-15, -49, 6)]                                  # its tail, round behind the Beacon
+
+
+def coil(i):
+    """Like a cat round a cold stove. Then something comes up the rock."""
+    s = (0, 1, 1, 0, 0, 0)[i]
+    kw = dict(at=(0, 0, -9 + s), feet={(1, 1): (24, 25, 0, 0), (1, -1): (25, -22, 0, 0), (-1, 1): (-17, 28, 0, 0), (-1, -1): (-17, -26, 0, 0)}, bend=10, look=30, nod=8, neck=(4, 5, -14 - .5 * s), eye='shut', flap=8, heat=.34 + .14 * s, swell=.4 + .5 * s, tail=ROUND)
+    if i == 4:
+        kw.update(eye='lit', heat=.6)
+    if i == 5:
+        kw.update(eye='mad', heat=.95, look=22, nod=-2, neck=(2, 3, -5), whirr=1, flap=40, tail=[(f - 1, r, z + 1) for f, r, z in ROUND])
+    pose = Pose(coat=1, **kw)
+    view = VIEWS['side']
+    cv = room(176, 116, 88, 78)
+    e = Eye(cv, view)
+    e.k, e.head, e.view = pose.px(), HEAD[1], 'side'
+    off = (0, 28, 0)                                # it lies before it
+    ground = Pose.ground
+    try:
+        Pose.ground = lambda self: Frame(off).turned(yaw=self.turn)
+        wear(e, pose)
+    finally:
+        Pose.ground = ground
+    beacon(e)
+    parts = e.parts([*PARTS, *BUILT], {n for n in PARTS if n.startswith('left')})
+    return cell(cv, [*parts.values()])
+
+
+# ---- the Drake, while its lava goes round
+SIDES = 24
+NAMES = ['side', 'down-side', 'down', 'down-side-left', 'side-left', 'up-side-left', 'up', 'up-side']               # from the right clockwise
+
+
+def spew(row, i):
+    """All that weight goes round with its head, and eight views would be far too few for that: each is drawn."""
+    turn = 360 / SIDES * row
+    name = NAMES[near(turn / 45) % 8]
+    view, pose = View(-turn), poses('breath')[i]
+    cv = room(164, 164, 82, 115)
+    e = Eye(cv, view)
+    e.k, e.head, e.view = pose.px(), HEAD[1], name
+    wear(e, pose)
+    far = 'left' if view.c > .3 else 'right' if view.c < -.3 else None
+    on = e.parts([n for n in PARTS if n not in pose.gone], {n for n in PARTS if far and n.startswith(far)})
+    return cell(cv, [*on.values()])
+
+
+def wear(e, pose):
+    """All of it."""
+    drawing.body(e, pose)
+    drawing.tail(e, pose)
+    for pair in (1, -1):
+        for side in (1, -1):
+            drawing.leg(e, pose, pair, side)
+    drawing.head(e, pose)
+    for side in (1, -1):
+        drawing.wing(e, pose, side)
+    drawing.eyes(e, pose)
+
+
+# ---- its coat, in pieces
+def cluster(rows, w, h, x, y, pose=WARM):
+    """Columns: (across the picture, to us, how thick, how high, lean to the side, lean to us, which, how far up it still glows)."""
+    def lay(e):
+        for X, Y, r, top, side, on, seed, hot in rows:
+            o = (Y, -X, 0)                          # (the view from the front looks along its forward: the picture's right is its left)
+            f = Frame(o).turned(pitch=on, roll=-side)
+            column(e, pose, 'it', f, r, -1.5, top, seed, hot=hot, snap=drawing.spot(e.v, (0, 0, 0)))
+    return solid(w, h, x, y, lay)
+
+
+CAPS = [[(-7, -3, 6.6, 34, -2, 0, 1, 0), (5, -4, 7, 43, 2, 0, 2, 0), (-1, 4, 6.4, 27, 0, 3, 3, 0), (10.4, 3, 5.4, 19, 4, 3, 4, 0), (-11, 4, 5, 13, -4, 4, 5, 0)],
+        [(6.6, -3, 6.6, 36, 2, 0, 2, 0), (-5, -4, 7, 41, -1, 0, 5, 0), (1, 4, 6.4, 30, 1, 3, 1, 0), (-10.4, 3, 5.4, 21, -4, 3, 3, 0), (11, 4, 5, 11, 5, 4, 4, 0)]]
+
+
+def cap(k):
+    return cluster(CAPS[k], 44, 68, 22, 56, COLD)
+
+
+RUBBLE = [[(-8, -2, 6.4, 25, -8, 0, 1, 7), (4, -3, 7, 34, 6, 0, 2, 9), (0, 5, 6, 17, -2, 8, 3, 6), (12, 4, 5, 11, 12, 6, 4, 4)],
+          [(7, -2, 6.8, 30, 10, 0, 5, 8), (-5, -2, 6.4, 22, -10, 0, 2, 7), (-1, 6, 6.4, 14, 0, 10, 1, 5), (-14, 4, 4.6, 9, -14, 5, 3, 4)],
+          [(0, -3, 7.4, 37, 2, -2, 4, 10), (-10, 1, 5.8, 19, -14, 2, 1, 6), (10, 2, 5.8, 23, 13, 3, 3, 6), (1, 7, 5.2, 11, 3, 12, 2, 4)],
+          [(-6, -3, 7, 31, -5, -3, 3, 8), (7, 0, 6.6, 26, 9, 2, 1, 7), (-13, 4, 5, 13, -14, 6, 5, 4), (1, 7, 5, 9, 0, 12, 4, 3)]]
+LEFT_OF_IT = [[(x * 1.12, y * 1.1, r * .84, max(3.4, h * .17), side * 1.6, on * 1.5, seed, min(hot, 2)) for x, y, r, h, side, on, seed, hot in rows] for rows in RUBBLE]
+
+
+def rubble(k, i):
+    return cluster((RUBBLE, LEFT_OF_IT)[i][k], 60, 68, 30, 54)
+
+
+def lump(k, i):
+    """It turns over and over. Then it lies there."""
+    long, thick = ((14, 6.6), (10, 7.4), (17, 5))[k]
+
+    def lay(e):
+        f = Frame().turned(yaw=20 + 40 * k, pitch=90 * i + 24 if i < 4 else 84, roll=30 - 14 * k + (24 * i if i < 4 else 0))
+        column(e, Pose(heat=1.2 if i < 4 else .8), 'it', Frame(f(0, 0, -long / 2), f.f, f.r, f.u), thick, 0, long, k + 1, hot=5, snap=(0, 0))
+        column(e, Pose(heat=1.2 if i < 4 else .8), 'it', Frame(f(thick * .9, thick * .5, -long / 2 + 2), f.f, f.r, f.u), thick * .7, 0, long * .62, k + 3, hot=3, snap=(0, 0))
+    return solid(36, 36, 18, 18, lay)
+
+
+def old_tail(view, i):
+    """It hops along without its Drake."""
+    u = TAU * i / 6
+    up = (0, 5, 9, 7, 2, 0)[i]
+    line = [(22 - 9.4 * k, 7 * math.sin(u + 1.15 * k), 7 + up * (.5 + .5 * math.sin(.7 * k + .6)) + (2.6 * k if k > 3 else 0)) for k in range(5)]
+    pose = Pose(coat=1, heat=.7 + .3 * math.sin(u), tail=[(-q[0], q[1], q[2]) for q in line], gone=())
+    cv = room(72, 56, 36, 38)
+    e = Eye(cv, VIEWS[view])
+    e.k, e.head, e.view = .84, 1, view
+    pts = [(24 - 9.2 * k, 6.4 * math.sin(u + 1.1 * k), 6 + up * (.55 + .45 * math.sin(.8 * k + .5))) for k in range(6)]                 # from its torn end (ahead) to its club
+    bits = [tuple(q) for q in pts]
+    fine = [tuple(a + (b - a) * t / 3 for a, b in zip(p, q)) for p, q in zip(bits, bits[1:]) for t in range(3)] + [bits[-1]]
+    pose.bits = lambda n=4: fine
+    drawing.tail(e, pose)
+    seen = drawing.rod(e, fine[1], fine[0], ((0, 9.4), (1, 9.8)), drawing.spot(e.v, drawing.big(e, fine[len(fine) // 2])), n=12)                              # it is hollow: there was a tail in it
+    e.lay('tail', seen, lambda s: ('B' if math.hypot(s.p[0], s.p[1]) < 5.4 else 'D' if math.hypot(s.p[0], s.p[1]) < 7 else 'G') if s.cap == 1 else rock(s, -1))
+    return cell(cv, [*e.parts(['tail', 'club']).values()])
+
+
+# ---- lava
+def disc(r, seed=0):
+    """A round bit, by the pixel, its middle between four of them."""
+    return [(x, y) for x in range(-15, 16) for y in range(-15, 16) if math.hypot(x + .5, y + .5) <= r + .35 * math.sin(4 * math.atan2(y + .5, x + .5) + seed)]
+
+
+def stream(k, i):
+    r = 2 + i
+    im = Image.new('RGBA', (32, 32))
+    px = im.load()
+    for x, y in disc((r + 1, r - .6, r * .56 - .5)[k], i):
+        ch = ('D', 'F', 'H')[k]
+        if k == 1 and math.hypot(x + .5 + r * .2, y + .5 + r * .25) < r * .66:
+            ch = 'G'
+        if k == 2 and math.hypot(x + 1, y + 1) < r * .3:
+            ch = 'I'
+        px[16 + x, 16 + y] = (*INK[ch], 255)
+    return im
+
+
+def splash(i):
+    """A crown of it, that is never done."""
+    cv, rnd = room(72, 56, 36, 40), random.Random(8)
+    base = Part(cv, 'base', edge='D', crease=False)
+    r = (15, 17, 16, 14)[i]
+    base.fill(oval(r, r * .5, 0, 1, 28, .06, i), 'F')
+    base.tone(oval(r * .74, r * .34, 0, 1.4, 24, .08, i + 1), 'G')
+    base.tone(oval(r * .4, r * .17, 0, 1.8, 18), 'H')
+    drops = Part(cv, 'drops', edge='D', crease=False)
+    for q in range(11):
+        a, t = TAU * (q + .4 * rnd.random()) / 11, ((i + q * 1.7 + rnd.random()) / 4) % 1
+        far, high, big_ = 8 + 17 * t, 4 * (15 + 9 * rnd.random()) * t * (1 - t), (2.6 + rnd.random()) * (1 - .55 * t)
+        x, z = far * math.cos(a), 2 - far * .5 * math.sin(a) + high
+        drops.fill(oval(big_, big_ * 1.15, x, z, 10), 'F')
+        drops.tone(oval(big_ * .56, big_ * .6, x - .3, z + .4, 8), 'H')
+    return cell(cv, [base, drops])
+
+
+POOLS = [[(0, 0, 15, 7.4), (-9, -1.6, 8, 4.4), (10, 2, 8, 4)], [(-3, .6, 12, 7), (9, -1.4, 9.4, 5.4), (-13, 2, 5, 3)], [(2, -.6, 13, 6.4), (-10, 1.6, 8, 5), (13, -2.4, 5.4, 3)]]
+
+
+def puddle(k, i):
+    cv = room(48, 28, 24, 14)
+    p = Part(cv, 'pool', edge=('D', 'D', 'D', 'C', 'B', 'o', 'o')[i], crease=False)
+    grow = (1.08, 1, 1, .98, .96, .92, .8)[i]
+    for x, z, a, b in POOLS[k]:
+        p.fill(oval(a * grow, b * grow, x, z, 26, .05, k + x), 'FFEDCBa'[i])
+    for x, z, a, b in POOLS[k]:
+        p.tone(oval(a * .7 * grow, b * .66 * grow, x - .8, z + .5, 22, .07, k + x + (i % 2)), 'GGFEDCb'[i])
+    if i < 3:
+        for x, z, a, b in POOLS[k][:2]:
+            p.tone(oval(a * .36, b * .32, x - 1 + (i % 2), z + .7, 14), 'HHG'[i])
+    im = cell(cv, [p])
+    px = im.load()
+    if i in (3, 4, 5):                              # it gets a skin, and that cracks
+        for y in range(28):
+            for x in range(48):
+                if px[x, y][3] and px[x, y][:3] in [INK[c] for c in 'EDCBab']:
+                    who, edge = crust(x, y * 1.6, 9, 3 + k)
+                    if edge < (1.4, 1.1, 0)[i - 3]:
+                        px[x, y] = (*INK['GED'[i - 3]], 255)
+                    elif i == 5 and edge < 1:
+                        px[x, y] = (*INK['o'], 255)
+    if i == 6:                                      # crumbs
+        for y in range(28):
+            for x in range(48):
+                if px[x, y][3] and crust(x, y * 1.6, 7, 5 + k)[0] % 5 > 1:
+                    px[x, y] = (0, 0, 0, 0)
+    return im
+
+
+# ---- what comes down
+def puff_at(w, h, x, y, dx, dz, r, tones, i, seed):
+    """One ball of dust, off the middle."""
+    cv = room(w, h, x, y, near(dx), -near(dz))
+    return cloud(cv, r, tones, (.5, .56, .64, .74, .84, .94)[min(5, i)], (.74, .72, .62, .44, 0, 0)[min(5, i)], (.46, .46, .42, .36, .28, .18)[min(5, i)], seed, i)
+
+
+def whump(i):
+    """All of it at once: a flat white star, dust in a ring, grit, and the lava that it had in its cracks."""
+    w, h, x, y = 208, 124, 104, 84
+    cv, rnd, parts = room(w, h, x, y), random.Random(3), []
+    out_, size, age = (34, 52, 66, 76, 82, 85, 86)[i], (9, 12, 13, 12, 10, 8, 6)[i], (0, 0, 1, 2, 3, 4, 5)[i]
+    ring_ = sorted(((TAU * (q + .3 * rnd.random()) / 14, rnd.uniform(.86, 1.08), rnd.uniform(.8, 1.15), q) for q in range(14)), key=lambda q: math.sin(q[0]))
+    for a, far, big_, q in ring_:
+        parts.append(puff_at(w, h, x, y, out_ * far * math.cos(a), -out_ * far * .5 * math.sin(a) + size * .5 + 2 * i, size * big_, 'klmn' if i < 5 else 'kllm', age, q))
+    if i < 3:
+        parts.append(star(cv, 'flash', (58, 74, 44)[i], (24, 18, 7)[i], 11, 'nHm'[i], .42, 1))
+        if i < 2:
+            parts.append(star(cv, 'heart', (42, 44)[i], (17, 10)[i], 11, '0I'[i], .42, 1))
+    im = cell(cv, parts)
+    dots(im, x, y, streaks(rnd, 34, (i + .7) / 7.2, 88, 60, ('nmF', 'mnF', 'mFE', 'mlE', 'lED', 'lkD', 'kC')[i]))
+    return im
+
+
+PUFFS = 3.5, 6, 9, 13
+
+
+def puff(k, i):
+    cv, r = room(36, 36, 18, 18), PUFFS[k] * (.8, 1, 1.05, 1.05, 1, .9)[i]
+    return cell(cv, [cloud(cv, r, 'klmn' if i < 4 else 'kllm', (.5, .56, .64, .74, .84, .94)[i], (.74, .72, .62, .44, 0, 0)[i], (.46, .46, .42, .36, .28, .18)[i], k, i)])
+
+
+def crack(i):
+    """Where its club went in."""
+    im = Image.new('RGBA', (80, 44))
+    px = im.load()
+    broad, thin = ('IHG', 'HGF', 'FED', 'oJJ', 'JJK')[i], ('G', 'F', 'D', 'J', 'K')[i]
+    reach = (.8, 1, 1, 1, .7)[i]
+    for line in CRACKS:
+        pts = [(0, 0)] + line
+        whole = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+        gone = 0
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            n = max(abs(bx - ax), abs(by - ay))
+            for q in range(n + 1):
+                far = (gone + math.dist((ax, ay), (bx, by)) * q / n) / whole
+                if far > reach:
+                    break
+                x, y = near(40 + ax + (bx - ax) * q / n), near(22 + (ay + (by - ay) * q / n) * .9)
+                px[x, y] = (*INK[broad[min(2, int(far * 3))]], 255)
+                if far < .6 and i < 4:
+                    px[x, y + 1] = (*INK[thin], 255)
+                if i == 3 and far < .8 and px[x, y - 1][3] == 0:
+                    px[x, y - 1] = (*INK['N'], 255)
+            gone += math.dist((ax, ay), (bx, by))
+    return im
+
+
+def shard(k, i):
+    im = Image.new('RGBA', (14, 14))
+    rows = SHARDS[k][i] if i < 4 else [['dcb', 'b..'], ['dc'], ['FE.', '.ED'], ['E']][k] if i == 4 else [['.b.', 'b.a'], ['b'], ['D.D'], ['D']][k]
+    x0, y0 = 7 - len(rows[0]) // 2, 7 - len(rows) // 2
+    px, got = im.load(), {(x0 + x, y0 + y): c for y, row in enumerate(rows) for x, c in enumerate(row) if c != '.'}
+    for x, y in got:
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + a, y + b) not in got and i < 4 and k in (0, 2):
+                px[x + a, y + b] = (*INK['oD'[k == 2]], 255)
+    for (x, y), c in got.items():
+        px[x, y] = (*INK[c], 255)
+    return im
+
+
+def glint(i):
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for y, row in enumerate(GLINTS[i]):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                px[6 + x, 6 + y] = (*INK[{'0': '0', '9': 'T', '8': 'S'}[ch]], 255)
+    if i == 2:
+        for x, y in ((8, 4), (8, 12), (4, 8), (12, 8)):
+            px[x, y] = (*INK['S'], 255)
+    return im
+
+
+# ---- what one hears
+WORD = 'WHUMPKRABONFTLC!'
+STROKES = {**HEARD, **{ch: FAT[ch] for ch in 'UM'}, 'P': THIN['P'],
+           'H': [[(1.6, .8), (1.6, 12.2)], [(8.4, .8), (8.4, 12.2)], [(1.6, 6.6), (8.4, 6.6)]],
+           'W': [[(.8, 12.2), (2.6, .8)], [(2.6, .8), (5, 8)], [(5, 8), (7.4, .8)], [(7.4, .8), (9.2, 12.2)]]}
+
+
+def word(tone, ch, i):
+    """Fat strokes: the Drake's of hot stone, Lio's of gold. The second drawing is squashed: it lands."""
+    cv = room(22, 26, 11, 20)
+    p = Part(cv, 'letter', edge='o')
+    low, mid, high = ('E', 'F', 'H') if tone == 0 else ('R', 'S', 'T')
+    wide, tall = (1, 1) if i == 0 else (1.16, .82)
+    ways = []
+    for line in STROKES[ch]:
+        way = [((x - 5) * wide, z * tall) for x, z in line]
+        ways.append(curve([(x, z, False) for x, z in way], False, 4) if len(way) > 3 else way)
+        p.fill(ribbon(ways[-1], [3.5] * len(ways[-1])), low)
+    for way in ways:
+        p.tone(ribbon([(x - .4, z + .4) for x, z in way], [2.1] * len(way)), mid)
+    for way in ways:
+        top = [(x - .7, z + .9) for x, z in way if z > 4 * tall]
+        if len(top) > 1:
+            p.tone(ribbon(top, [1.1] * len(top)), high)
+    return cell(cv, [p])
+
+
+ROWS = {'crater': [[(crater,)]],
+        'lake': [[(lake, i) for i in range(6)]],
+        'flood': [[(flood, i) for i in range(8)]],
+        'beacon': [[(stands_alone,)]],
+        'coil': [[(coil, i) for i in range(6)]],
+        'spew': [[(spew, r, i) for i in range(4)] for r in range(SIDES)],
+        'caps': [[(cap, k) for k in range(2)]],
+        'key': [[(key, k, i) for i in range(len(UPS))] for k in range(10)],
+        'stream': [[(stream, k, i) for i in range(12)] for k in range(3)],
+        'splash': [[(splash, i) for i in range(4)]],
+        'puddle': [[(puddle, k, i) for i in range(7)] for k in range(3)],
+        'whump': [[(whump, i) for i in range(7)]],
+        'puff': [[(puff, k, i) for i in range(6)] for k in range(4)],
+        'crack': [[(crack, i) for i in range(5)]],
+        'rubble': [[(rubble, k, i) for i in range(2)] for k in range(4)],
+        'lump': [[(lump, k, i) for i in range(5)] for k in range(3)],
+        'tail': [[(old_tail, v, i) for i in range(6)] for v in NAMES],
+        'shard': [[(shard, k, i) for i in range(6)] for k in range(4)],
+        'glint': [[(glint, i) for i in range(5)]],
+        'word': [[(word, tone, ch, i) for ch in WORD for i in range(2)] for tone in range(2)]}
+
+
+def _one(job):
+    try:
+        return job[0](*job[1:])
+    except SystemExit as e:
+        return f'{job[0].__name__}{job[1:]}: {e}'
+
+
+def build(names=None):
+    jobs = [(name, j, i, job) for name in names or ROWS for j, row in enumerate(ROWS[name]) for i, job in enumerate(row)]
+    jobs.sort(key=lambda q: q[0] not in ('lake', 'flood', 'coil', 'spew'))
+    with ProcessPoolExecutor(8) as ex:
+        done = list(ex.map(_one, [q[3] for q in jobs], chunksize=1))
+    if any(isinstance(q, str) for q in done):
+        raise SystemExit('\n'.join(q for q in done if isinstance(q, str)))
+    sheets = {}
+    for (name, j, i, _), im in zip(jobs, done):
+        if name not in sheets:
+            sheets[name] = Image.new('RGBA', (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
+        sheets[name].paste(im, (i * im.width, j * im.height))
+    for name, im in sheets.items():
+        where = out('sprites', 'enemies', f'magma-drake-{name}.png')
+        im.save(where, optimize=True)
+        print('wrote', where, im.size, os.path.getsize(where) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    build(sys.argv[1:])

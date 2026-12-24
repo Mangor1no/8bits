@@ -63,6 +63,8 @@ func _ready() -> void:
 				boss = Sandshade.new()
 			"cinder-golem":
 				boss = CinderGolem.new()
+			"magma-drake":
+				boss = MagmaDrake.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

@@ -902,13 +902,13 @@
   "name": "Magma Drake",
   "chapter": 15,
   "sheet": "enemies/magma-drake.png",
-  "cell": 160,
+  "cell": 164,
   "anchor": [
-   80,
-   155
+   82,
+   115
   ],
-  "top": 72,
-  "shadowW": 38,
+  "top": 36,
+  "shadowW": 29,
   "dirs": [
    "east",
    "south-east",
@@ -923,20 +923,195 @@
    "idle": [
     0,
     8,
-    130
+    167
+   ],
+   "walk": [
+    8,
+    8,
+    83
+   ],
+   "flap_windup": [
+    16,
+    3,
+    167
+   ],
+   "hop": [
+    0,
+    1,
+    83,
+    "enemies/magma-drake-2.png"
+   ],
+   "hang": [
+    8,
+    4,
+    83,
+    "enemies/magma-drake-2.png"
+   ],
+   "plunge": [
+    16,
+    1,
+    83,
+    "enemies/magma-drake-2.png"
+   ],
+   "whump": [
+    0,
+    3,
+    83,
+    "enemies/magma-drake-3.png"
+   ],
+   "flat": [
+    8,
+    6,
+    167,
+    "enemies/magma-drake-3.png"
+   ],
+   "rise": [
+    16,
+    3,
+    167,
+    "enemies/magma-drake-3.png"
+   ],
+   "breath_windup": [
+    0,
+    3,
+    167,
+    "enemies/magma-drake-4.png"
    ],
    "breath": [
     8,
+    4,
+    83,
+    "enemies/magma-drake-4.png"
+   ],
+   "topple": [
+    16,
+    3,
+    83,
+    "enemies/magma-drake-4.png"
+   ],
+   "back": [
+    0,
+    4,
+    83,
+    "enemies/magma-drake-5.png"
+   ],
+   "roll": [
     8,
-    90
+    3,
+    83,
+    "enemies/magma-drake-5.png"
+   ],
+   "tail_windup": [
+    16,
+    3,
+    167,
+    "enemies/magma-drake-5.png"
+   ],
+   "tail": [
+    0,
+    3,
+    83,
+    "enemies/magma-drake-6.png"
+   ],
+   "stuck": [
+    8,
+    4,
+    83,
+    "enemies/magma-drake-6.png"
+   ],
+   "free": [
+    16,
+    2,
+    83,
+    "enemies/magma-drake-6.png"
+   ],
+   "shed": [
+    0,
+    6,
+    167,
+    "enemies/magma-drake-7.png"
+   ],
+   "idle2": [
+    8,
+    6,
+    167,
+    "enemies/magma-drake-7.png"
+   ],
+   "walk2": [
+    16,
+    8,
+    83,
+    "enemies/magma-drake-7.png"
+   ],
+   "takeoff": [
+    0,
+    3,
+    83,
+    "enemies/magma-drake-8.png"
+   ],
+   "hover": [
+    8,
+    4,
+    83,
+    "enemies/magma-drake-8.png"
+   ],
+   "swoop": [
+    16,
+    2,
+    83,
+    "enemies/magma-drake-8.png"
+   ],
+   "skid": [
+    0,
+    3,
+    83,
+    "enemies/magma-drake-9.png"
+   ],
+   "puff": [
+    8,
+    3,
+    167,
+    "enemies/magma-drake-9.png"
+   ],
+   "jet": [
+    16,
+    4,
+    83,
+    "enemies/magma-drake-9.png"
+   ],
+   "bonk": [
+    0,
+    3,
+    83,
+    "enemies/magma-drake-10.png"
+   ],
+   "dazed": [
+    8,
+    4,
+    167,
+    "enemies/magma-drake-10.png"
+   ],
+   "flip": [
+    16,
+    2,
+    83,
+    "enemies/magma-drake-10.png"
+   ],
+   "death": [
+    0,
+    9,
+    83,
+    "enemies/magma-drake-11.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/magma-drake-dissolve.png"
    ]
-  }
+  },
+  "was": "Ember",
+  "reveal": 6
  },
  "sandshade-scorpion": {
   "name": "Sandshade Scorpion",

@@ -82,7 +82,7 @@ func _ready() -> void:
 			h.touch_move = Vector2.ZERO
 			await shot("%d-snow-settled" % n)
 			n += 1
-	for bid in ["gloomhound", "magma-drake", "hollow-keeper"]:
+	for bid in ["gloomhound", "colossus", "hollow-keeper"]:
 		Game.return_area = "mae-house"
 		Game.go("arena", "start", bid)
 		await get_tree().create_timer(1.6).timeout

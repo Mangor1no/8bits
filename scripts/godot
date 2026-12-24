@@ -69,7 +69,7 @@ case "$cmd" in
     ensure_image
     # the parts don't depend on each other, so they run side by side; and the game's clock counts ticks (Game.counted),
     # so they play as fast as the machine can, and always alike
-    groups=("road places" "bosses look" "hound thornmother sentinel" "bramblebeast mirror" "pip caravan" "siren" "wyrm" "troll" "warden" "knight" "scorpion" "golem")
+    groups=("road places" "bosses look" "hound thornmother sentinel" "bramblebeast mirror" "pip caravan" "siren" "wyrm" "troll" "warden" "knight" "scorpion" "golem" "drake")
     [ $# -eq 0 ] || groups=("$*")
     rm -f /tmp/kotl-godot-test-*.log
     for i in "${!groups[@]}"; do
