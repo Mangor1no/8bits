@@ -6,7 +6,7 @@ extends Boss
 ## Mine!: arms shoot out of it, straight from its mouth or round from its side, each along its lane. What a hand takes from Lio is a light; it is
 ## loaded, and shines through the canvas. Every blow on the wagon shakes one out, and who picks it up in time has it back. A blow on an arm
 ## makes it let go.
-## Lost Cargo: it throws its load at him. What lies about then a blow bats back into it.
+## Lost Cargo: it throws its load at him, and all of it goes to pieces on the floor. The wrecks lie about, and a blow bats one back into it.
 ## All of It!: it drives from piece to piece and loads them up again. If the last one is gone, it brakes so hard that a wheel comes off.
 ## Through the Fog: out it drives, and its lanterns show where it comes in again, right across. What stands in its way there costs it a wheel:
 ## a column, or a piece of its own cargo.
@@ -93,7 +93,7 @@ func _ready() -> void:
 	rest_ms = 850
 	for k in ["smash-hit", "crash", "step-dust"]:
 		pages.append(Game.tex("fx/" + Game.data("fx/projectiles.json")["impacts"][k]["sheet"]))
-	for k in ["hand", "sleeve", "cargo", "wheel", "cart", "light", "mine"]:
+	for k in ["hand", "sleeve", "cargo", "crash", "wheel", "cart", "light", "mine"]:
 		pages.append(Game.tex(Fogbound.SHEET % k))
 	glows.draw.connect(_shines)
 	sprite.add_child(glows)

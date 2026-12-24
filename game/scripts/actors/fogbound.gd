@@ -3,7 +3,8 @@ extends RefCounted
 ## What comes with the Lost Caravan (lost_caravan.gd; the pictures: art/src/handdrawn/caravan/things.py):
 ## Fog: it stands round the temple and lies on its floor, and the wagon's lanterns shine through it. Ruts: where its wheels went. Lane: the way
 ## that an arm or the wagon is about to take. Arm: out of its canvas, as long as it has to be; struck, it lets go. Light: what it took from
-## Lio. Piece: of its load; a blow bats it back. Wheel: one it has lost. Cart: a barrel cart of its train, made of fog. Shout: MINE!
+## Lio. Piece: of its load; it goes to pieces where it comes down (Crash), and a blow bats the wreck back. Wheel: one it has lost. Cart: a
+## barrel cart of its train, made of fog. Shout: MINE!
 
 const SHEET := "enemies/caravan-%s.png"
 const PALE := Color8(0xB2, 0xB4, 0xE0)
@@ -451,11 +452,15 @@ class Light extends Node2D:
 
 
 class Piece extends Actor:
-	## A crate, a barrel or a sack. It comes down in its ring and lies there; a blow bats it away, and into the wagon if that is the way it goes.
+	## A crate, a barrel or a sack. It comes down in its ring and goes to pieces, and its wreck lies there. A blow bats that away, and into the
+	## wagon if that is the way it goes; against a wall or a column nothing is left of it.
 	const HIGH := 44.0
 	const WIDE := 15.0
 	const BATTED := 290.0                              # px a second
 	const SLIDES := 74.0                               # px, if nothing is in its way
+	const WHOLE := 1                                   # its drawings: six as it is thrown, two as it breaks, and six of its wreck, batted
+	const BREAKS := 7
+	const BATS := 9
 	enum { COMES, LIES, FLIES, GONE }
 
 	var him: LostCaravan
@@ -478,14 +483,14 @@ class Piece extends Actor:
 		hp = 1
 		add_to_group("fogbound")
 		add_to_group("cargo")
-		make_sprite(Game.tex(SHEET % "cargo"), Vector2i(32, 32), Vector2i(16, 26), Vector2i(19, 7))
+		make_sprite(Game.tex(SHEET % "cargo"), Vector2i(44, 40), Vector2i(22, 30), Vector2i(19, 7))
 		add_box(Vector2(14, 8), 0)
 		collision_mask = WALLS
 		position = from
 		marker.z_index = -1
 		marker.visible = false
 		get_parent().add_child(marker)
-		_frame(1)
+		_frame(WHOLE)
 		visible = false
 
 	func _frame(f: int) -> void:
@@ -509,23 +514,31 @@ class Piece extends Actor:
 					marker.progress = k
 				global_position = from.lerp(goal, k)
 				sprite.position.y = -roundf(from_high * (1.0 - k) + 4.0 * HIGH * k * (1.0 - k))
-				_frame(1 + int(ms / STEP) % 6)
+				_frame(WHOLE + int(ms / STEP) % 6)
 				if k >= 1.0:
 					_lands()
+			LIES:
+				_frame(BREAKS + int(ms / STEP) if ms < 2 * STEP else 0)
 			FLIES:
 				_flies(dt)
 
 	func _lands() -> void:
+		## To pieces it goes.
 		marker.land()
-		does = LIES
-		sprite.position.y = 0.0
-		_frame(0)
-		add_to_group("foe")
-		Fogbound.dust(get_parent(), global_position)
-		Game.shake(1, 100)
+		_rests(0.0)
+		flash_until = Game.now() + 33
+		Crash.of(get_parent(), global_position, kind)
+		Game.shake(2, 130)
 		var hero := get_tree().get_first_node_in_group("hero") as Hero
 		if hero and marker.holds(hero.global_position):
 			him.harms(hero, "throw", global_position + Vector2(0, -1))
+
+	func _rests(since := 2.0 * STEP) -> void:
+		does = LIES
+		ms = since
+		sprite.position.y = 0.0
+		_frame(0 if ms else BREAKS)
+		add_to_group("foe")
 
 	func take_hit(_dmg: int, at: Vector2, _tier: Dictionary, _stun_ms := 0) -> void:
 		if does != LIES:
@@ -549,15 +562,14 @@ class Piece extends Actor:
 		var left := 1.0 if home else clampf(1.0 - global_position.distance_to(from) / SLIDES, 0.0, 1.0)
 		var stops := move_and_collide(way * BATTED * maxf(0.35, left) * dt) != null
 		sprite.position.y = -roundf(11.0 * absf(sin(ms / 170.0)) * (1.0 if home else left))
-		_frame(1 + int(ms / STEP) % 6)
+		_frame(BATS + int(ms / STEP) % 6)
 		if home and to.length() < 17.0:
 			him.bumped(self)
 			breaks()
-		elif not home and (left <= 0.0 or stops):      # it stays there
-			does = LIES
-			sprite.position.y = 0.0
-			_frame(0)
-			add_to_group("foe")
+		elif not home and stops:
+			breaks()
+		elif not home and left <= 0.0:                 # it stays there
+			_rests()
 
 	func taken() -> void:
 		## Back into the load.
@@ -574,7 +586,7 @@ class Piece extends Actor:
 		does = GONE
 		remove_from_group("cargo")
 		FX.impact(get_parent(), "smash-hit", global_position + Vector2(0, -12))
-		Planks.fly(get_parent(), global_position, kind)
+		Crash.of(get_parent(), global_position, kind)
 		goes(false)
 
 	func goes(puffs := true) -> void:
@@ -587,37 +599,29 @@ class Piece extends Actor:
 		marker.queue_free()
 
 
-class Planks extends Node2D:
-	## What is left of a piece that has gone to pieces.
-	const TONES := [[Color8(0x6C, 0x54, 0x68), Color8(0x4C, 0x38, 0x50)], [Color8(0x4B, 0x6A, 0x94), Color8(0x2C, 0x40, 0x6A)], [Color8(0x7F, 0x72, 0xA6), Color8(0x46, 0x3B, 0x6C)]]
-	const LASTS := 520.0
-	var kind := 0
-	var bits: Array = []                               # of each: the way it flies (px in all), how high, how big, its tone
+class Crash extends Node2D:
+	## What comes off a piece as it breaks (art/src/handdrawn/caravan/crash.py): one layer lies on the floor, the other flies over everyone.
+	const LASTS := 2600
+	const DRAWINGS := 6
 	var born := Game.now()
 
-	static func fly(parent: Node, at: Vector2, kind: int) -> void:
-		var p := Planks.new()
-		p.kind = kind
-		p.position = at.round()
-		for i in 11:
-			var a := TAU * i / 11.0 + randf() * 0.4
-			p.bits.append([Vector2(cos(a), sin(a) * 0.62) * randf_range(16.0, 38.0), randf_range(12.0, 26.0), Vector2(randi_range(2, 6), randi_range(1, 3)), i % 2])
-		parent.add_child(p)
+	static func of(parent: Node, at: Vector2, kind: int) -> void:
+		var c := Crash.new()
+		c.position = at.round()
+		for i in 2:
+			var s := Fogbound.picture("crash", Vector2i(76, 72), Vector2i(38, 50))
+			s.frame_coords.y = kind * 2 + i
+			s.z_index = -3 * (1 - i)
+			c.add_child(s)
+		parent.add_child(c)
 
 	func _process(_dt: float) -> void:
-		if Game.now() - born >= LASTS:
+		var ms := Game.now() - born
+		for s: Sprite2D in get_children():
+			s.frame_coords.x = mini(DRAWINGS - 1, ms / STEP)
+		visible = ms < LASTS - 500 or ms / 66 % 2 == 0
+		if ms >= LASTS:
 			queue_free()
-		queue_redraw()
-
-	func _draw() -> void:
-		var k := (Game.now() - born) / LASTS
-		if k > 0.75 and Game.now() / 33 % 2:
-			return
-		for b: Array in bits:
-			var p: Vector2 = b[0] * (1.0 - (1.0 - k) * (1.0 - k)) - Vector2(0, 8.0 * (1.0 - k) + 4.0 * float(b[1]) * k * (1.0 - k))
-			var size: Vector2 = b[2] if int(k * 8.0) % 2 else Vector2(b[2].y, b[2].x)
-			draw_rect(Rect2(p.round() - Vector2.ONE, size + Vector2(2, 2)), Color8(0x1A, 0x11, 0x2A))
-			draw_rect(Rect2(p.round(), size), TONES[kind][b[3]])
 
 
 class Wheel extends Node2D:

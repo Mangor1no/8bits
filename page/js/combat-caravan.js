@@ -4,7 +4,7 @@
 'use strict';
 
 const LC_SHAPES = ['arms', 'load', 'gather', 'crossing', 'wagons'];
-const LC_PIC = Object.fromEntries(['hand', 'sleeve', 'cargo', 'wheel', 'cart', 'light', 'mine'].map(k => [k, `enemies/caravan-${k}.png`]));
+const LC_PIC = Object.fromEntries(['hand', 'sleeve', 'cargo', 'crash', 'wheel', 'cart', 'light', 'mine'].map(k => [k, `enemies/caravan-${k}.png`]));
 // its states: ms in the first and the second half of the fight, the action, and which of its drawings are up over that time (null: it loops)
 const LC_OWN = {
   lurks: [950, 760, 'run', null], across: [0, 0, 'run', null], skids: [332, 332, 'skid', [0, 1, 2, 3]], swerves: [581, 581, 'skid', [0, 1, 0, 1, 1, 2, 3]], dazed: [3000, 2600, 'daze', null],
@@ -201,7 +201,7 @@ function lcMends(e, a) {                               // a hand goes for the wh
   const K = lcOf(), W = K.wheel; e.aim = LC_SLEWS[e.view ?? 0] * 45; lcArm(e, lcRoute(e, W.x, W.y - 2, 0, 0), { waits: 1, stays: 160, grabs: false, brings: W, red: false, high: 27, down: 5 });
 }
 
-// ---- Lost Cargo: a crate, a barrel, a sack. A blow bats it away, and into the wagon if that is the way it goes
+// ---- Lost Cargo: a crate, a barrel, a sack. It goes to pieces where it comes down; a blow bats its wreck away, and into the wagon if that is the way it goes
 const lcCargo = () => cb.objs.filter(o => o.cargo && o.lies());
 function lcThrows(e, a) {
   const h = cb.hero, p = e.phase > 1 ? 1 : 0, lying = lcCargo(), n = LC_CARGO[p], goals = [], first = Math.random() * 6.28, [hx, hy] = bdAhead(h, 300), r = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -214,7 +214,7 @@ function lcThrows(e, a) {
 }
 function lcPiece(e, kind, from, goal, high, waits, takes) {
   const o = { cargo: true, x: from[0], y: from[1], does: 'comes', ms: 0, lift: high, f: 1, way: [0, 0], ring: lcDisc(...goal, 15), white: -1 }; o.ring.shown = false;
-  const rests = () => { o.does = 'lies'; o.lift = 0; o.f = 0; }, his = () => lcOn(e, o.x, o.y);
+  const rests = (since = 2 * LC_STEP) => { o.does = 'lies'; o.ms = since; o.lift = 0; o.f = since ? 0 : 7; }, his = () => lcOn(e, o.x, o.y);
   o.lies = () => o.does === 'lies' && o.until > cb.g; o.left = () => o.does === 'comes' ? waits + takes - o.ms : 1e9;
   o.struck = () => {
     if (o.does !== 'lies') return; const h = cb.hero, [bx, by] = his(); o.does = 'flies'; o.ms = 0; o.white = cb.g + 66; o.way = bdUnit(o.x - h.x, o.y - h.y); o.from = [o.x, o.y]; cb.shake = { from: cb.real, ms: 120, amp: 2 };
@@ -224,26 +224,27 @@ function lcPiece(e, kind, from, goal, high, waits, takes) {
     o.ms += step;
     if (o.does === 'comes') {
       const k = bdHeld((o.ms - waits) / takes, 0, 1); if (o.ms >= waits) o.ring.shown ||= o.ring.landed === null; o.ring.fill = k; o.x = from[0] + (goal[0] - from[0]) * k; o.y = from[1] + (goal[1] - from[1]) * k; o.lift = high * (1 - k) + 176 * k * (1 - k); o.f = 1 + Math.floor(o.ms / LC_STEP) % 6;
-      if (k >= 1) { o.ring.landed = cb.g; rests(); lcDust(o.x, o.y); cb.shake = { from: cb.real, ms: 100, amp: 1 }; const A = gbAbility(BOSSES[e.boss], 'cargo'); lcHarms(A.name, (x, y) => lcFar(...goal, x, y) <= 15, A.dmg, o.x, o.y - 1); }
-    } else if (o.does === 'flies') {
+      if (k >= 1) { o.ring.landed = cb.g; rests(0); o.white = cb.g + 33; lcCrash(o.x, o.y, kind); cb.shake = { from: cb.real, ms: 130, amp: 2 }; const A = gbAbility(BOSSES[e.boss], 'cargo'); lcHarms(A.name, (x, y) => lcFar(...goal, x, y) <= 15, A.dmg, o.x, o.y - 1); }
+    } else if (o.does === 'lies') o.f = o.ms < 2 * LC_STEP ? 7 + Math.floor(o.ms / LC_STEP) : 0;
+    else if (o.does === 'flies') {
       const [bx, by] = his(), far = Math.hypot(bx - o.x, by - o.y); let [wx, wy] = o.way; if (e.dead || !lcHere(e)) o.home = false;
       if (o.home) { const [ux, uy] = bdUnit(bx - o.x, by - o.y), k = wx * ux + wy * uy > 0 ? Math.min(1, step * 0.014) : 1; [wx, wy] = o.way = bdUnit(wx + (ux - wx) * k, wy + (uy - wy) * k); }
       const left = o.home ? 1 : bdHeld(1 - Math.hypot(o.x - o.from[0], o.y - o.from[1]) / 74, 0, 1), v = 0.29 * Math.max(0.35, left) * step, stops = !cbClampMove(o, o.x + wx * v, o.y + wy * v, (x, y) => blocked(x, y, 5));
-      o.lift = 11 * Math.abs(Math.sin(o.ms / 170)) * left; o.f = 1 + Math.floor(o.ms / LC_STEP) % 6;
+      o.lift = 11 * Math.abs(Math.sin(o.ms / 170)) * left; o.f = 9 + Math.floor(o.ms / LC_STEP) % 6;
       if (o.home && far < 17) { lcSpills(e, o.x, o.y); cbHit(e, { what: 'Its own cargo', dmg: 260, tier: 'crushing', el: CB_EL[cbStance()], src: [o.x, o.y] }); o.breaks(); }
-      else if (!o.home && (left <= 0 || stops)) rests();
+      else if (!o.home && stops) o.breaks(); else if (!o.home && left <= 0) rests();
     } else if (o.does === 'taken') { const k = Math.min(1, o.ms / 120); o.x = o.from[0] + (e.x - o.from[0]) * k; o.y = o.from[1] + (e.y - o.from[1]) * k; o.lift = 30 * k; if (k >= 1) o.until = cb.g; }
   };
   o.taken = () => { o.does = 'taken'; o.ms = 0; o.from = [o.x, o.y]; };             // back into the load
-  o.breaks = () => { cbImpact('smash-hit', o.x, o.y - 12); lcPlanks(o.x, o.y, kind); o.until = cb.g; };
+  o.breaks = () => { cbImpact('smash-hit', o.x, o.y - 12); lcCrash(o.x, o.y, kind); o.until = cb.g; };
   o.goes = () => { if (o.ring.shown || o.does !== 'comes') lcWisps(o.x, o.y - 8); o.until = cb.g; };
   o.draw = ctx => {
     if (o.does === 'comes' && o.ms < waits) return; groundShadow(ctx, o.x, o.y, 9.5, 3);
-    if (cb.g < o.white) lcWhite(ctx, LC_PIC.cargo, o.f, kind, 32, o.x - 16, o.y - 26 - o.lift); else blit(ctx, LC_PIC.cargo, o.f * 32, kind * 32, 32, 32, Math.round(o.x) - 16, Math.round(o.y - o.lift) - 26);
+    if (cb.g < o.white) lcWhite(ctx, LC_PIC.cargo, o.f, kind, 44, 40, o.x - 22, o.y - 30 - o.lift); else blit(ctx, LC_PIC.cargo, o.f * 44, kind * 40, 44, 40, Math.round(o.x) - 22, Math.round(o.y - o.lift) - 30);
   };
   return bdAdd(o);
 }
-function lcWhite(ctx, path, f, row, s, x, y) { const p = glPad('lc-white', 56, 56); blit(p, path, f * s, row * s, s, s, 0, 0); p.globalCompositeOperation = 'source-atop'; p.fillStyle = '#ffffff'; p.fillRect(0, 0, s, s); ctx.drawImage(p.canvas, 0, 0, s, s, Math.round(x), Math.round(y), s, s); }
+function lcWhite(ctx, path, f, row, w, h, x, y) { const p = glPad('lc-white', 56, 56); blit(p, path, f * w, row * h, w, h, 0, 0); p.globalCompositeOperation = 'source-atop'; p.fillStyle = '#ffffff'; p.fillRect(0, 0, w, h); ctx.drawImage(p.canvas, 0, 0, w, h, Math.round(x), Math.round(y), w, h); }
 
 // ---- on its wheels
 function lcRolls(e, a, x, y, harms) {                  // on to there, over whoever is in the way
@@ -309,7 +310,7 @@ function lcCart(e, gap) {                              // it follows in the wago
   };
   o.draw = ctx => {
     if (o.out === null) return; const f = o.gone === null ? Math.floor((cb.g - o.out) / LC_STEP) % 4 : Math.min(3, Math.floor((cb.g - o.gone) / LC_STEP)), row = o.gone === null ? o.dir : [6, 7, 0, 1, 2].includes(o.dir) ? 8 : 9;
-    if (o.gone === null || f < 2) groundShadow(ctx, o.x, o.y, 14.5, 4.4); if (o.gone !== null && cb.g - o.gone < 33) lcWhite(ctx, LC_PIC.cart, f, row, 56, o.x - 28, o.y - 42); else blit(ctx, LC_PIC.cart, f * 56, row * 56, 56, 56, Math.round(o.x) - 28, Math.round(o.y) - 42 - o.rocks);
+    if (o.gone === null || f < 2) groundShadow(ctx, o.x, o.y, 14.5, 4.4); if (o.gone !== null && cb.g - o.gone < 33) lcWhite(ctx, LC_PIC.cart, f, row, 56, 56, o.x - 28, o.y - 42); else blit(ctx, LC_PIC.cart, f * 56, row * 56, 56, 56, Math.round(o.x) - 28, Math.round(o.y) - 42 - o.rocks);
   };
   return bdAdd(o);
 }
@@ -401,11 +402,9 @@ function lcWisps(x, y, n = 6) {                        // fog that something cam
     for (let j = -Math.floor(q * 0.7); j <= q * 0.7; j++) { if (k > 0.55 && (j + Y) % 2 || k > 0.8 && (j + Y) % 4) continue; const w = Math.round(Math.sqrt(Math.max(0, q * q - j * j * 2.04))); ctx.fillStyle = j < q * 0.1 ? LC_PALE : LC_MIST; ctx.fillRect(X - w, Y + j, 2 * w + 1, 1); }
   } } });
 }
-function lcPlanks(x, y, kind) {                        // what is left of a piece
-  const g0 = cb.g, r = (a, b) => a + Math.random() * (b - a), tones = [['#6c5468', '#4c3850'], ['#4b6a94', '#2c406a'], ['#7f72a6', '#463b6c']][kind], bits = Array.from({ length: 11 }, (_, i) => { const a = 6.283 * i / 11 + r(0, 0.4), d = r(16, 38); return [Math.cos(a) * d, Math.sin(a) * d * LC_LEAN, r(12, 26), 2 + Math.floor(r(0, 5)), 1 + Math.floor(r(0, 3)), tones[i % 2]]; });
-  bdAdd({ y, until: g0 + 520, draw: ctx => { const k = (cb.g - g0) / 520; if (k > 0.75 && Math.floor(cb.g / 33) % 2) return; for (const [dx, dy, up, a, b, tone] of bits) {
-    const s = 1 - (1 - k) * (1 - k), X = Math.round(x + dx * s), Y = Math.round(y + dy * s - 8 * (1 - k) - 4 * up * k * (1 - k)), [w, t] = Math.floor(k * 8) % 2 ? [a, b] : [b, a]; ctx.fillStyle = LC_LINE; ctx.fillRect(X - 1, Y - 1, w + 2, t + 2); ctx.fillStyle = tone; ctx.fillRect(X, Y, w, t);
-  } } });
+function lcCrash(x, y, kind) {                         // what comes off a piece as it breaks: one layer lies on the floor, the other flies over everyone
+  const g0 = cb.g, layer = (ctx, i) => { const ms = cb.g - g0; if (ms < 2100 || Math.floor(ms / 66) % 2 === 0) blit(ctx, LC_PIC.crash, Math.min(5, Math.floor(ms / LC_STEP)) * 76, (kind * 2 + i) * 72, 76, 72, Math.round(x) - 38, Math.round(y) - 50); };
+  bdAdd({ y, until: g0 + 2600, floor: ctx => layer(ctx, 0), draw: ctx => layer(ctx, 1) });
 }
 function lcEnd(e) {                                    // beaten: all that it took goes back to Lio, and the fog burns away from where it fell
   const K = cb.trek; if (!K) return; const B = BOSSES[e.boss]; lcLetGo(e); e.outside = false; for (const o of cb.objs) if (o.cargo && o.until > cb.g) o.goes();
@@ -477,7 +476,7 @@ function lcFloor(ctx) {                                // over the floor, under 
     else if (e.x > -40 && e.x < 280) K.lamps.push([...lcPut(e, 23, 0, 15), 27]);
   }
   if (!lcGone(K)) ctx.drawImage(lcFogs(K).low.c, 0, 0);
-  ctx.save(); ctx.globalCompositeOperation = 'multiply'; for (const [x, y, g] of K.ruts) { const age = cb.g - g; if (age < 1800 || (x + y) % 2 === 0) { ctx.fillStyle = age < 1200 ? '#c8c0d8' : '#ddd8e8'; ctx.fillRect(x, y, 2, 1); } } ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; for (const [x, y, g] of K.ruts) { const age = cb.g - g; if (age < 1800 || (x + y) % 2 === 0) { ctx.fillStyle = age < 1200 ? '#c8c0d8' : '#ddd8e8'; ctx.fillRect(x, y, 2, 1); } } ctx.restore(); for (const o of cb.objs) if (o.floor && o.until > cb.g) o.floor(ctx);
   lcDrawLane(ctx, K.road); for (const o of K.arms) if (o.until > cb.g) lcDrawLane(ctx, o.lane); lcDrawDisc(ctx, K.ring); for (const o of cb.objs) if (o.cargo) lcDrawDisc(ctx, o.ring);
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; for (const o of K.arms) if (o.until > cb.g) o.shade(ctx); ctx.restore();
 }

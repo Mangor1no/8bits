@@ -41,7 +41,10 @@ def draw(name, pose):
         a, e, w = arm_of(pose, side)
         hidden = [p.mask for _, p in parts if p.name in ('canvas', 'board')] if abs(ahead) < .3 else ()
         over = 62 if ahead > -.1 and (abs(ahead) > .3 or facing(v, b, 0, side) > 0) else 12 if ahead > -.1 else -71
-        parts.append((over + .1 * key(e), sleeve(cv, v, pose, side, hidden)))
+        if pose.arms and ahead > 0:                     # one goes by the harness on our side of it, the other beyond it
+            over = 70 if facing(v, b, 0, side) > 0 else 50
+        dark = next((p for _, p in parts if p.name == 'mouth'), None) if ahead > .3 else None
+        parts.append((over + .1 * key(e), sleeve(cv, v, pose, side, hidden, dark)))
         parts.append((over + 7.5 + .1 * key(w), fist(cv, v, pose, side)))
         for f in (-14, 13) if side > 0 else (-12, 16):
             if (p := peeks(cv, v, pose, f, side)):

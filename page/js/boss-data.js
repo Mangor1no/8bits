@@ -71,7 +71,7 @@ const BOSS_FIGHT = {
       { id: 'mine', name: 'Mine!', shape: 'arms', dmg: 40, near: 110, anim: 'reach', wt: 3,
         tell: 'its canvas bulges; two red lanes run to you, one straight and one round your side (0.7 s). Three in phase 2', hits: 'an arm shoots down each: 40, and the hand takes a light of yours', beat: 'step out between the lanes, then strike an arm: it lets go of what it has, and the wagon feels it' },
       { id: 'cargo', name: 'Lost Cargo', shape: 'load', dmg: 40, every: [7000, 6000], anim: 'throw', wt: 3,
-        tell: 'it digs about in its load; a small red ring for every piece (0.7 s in the air)', hits: 'a crate, a barrel and a sack come down: 40 each. Four in phase 2', beat: 'they lie where they fell: strike one towards the wagon, and it flies home, hard' },
+        tell: 'it digs about in its load; a small red ring for every piece (0.7 s in the air)', hits: 'a crate, a barrel and a sack come down and burst on the floor: 40 each. Four in phase 2', beat: 'their wrecks lie where they fell: strike one towards the wagon, and it flies home, hard' },
       { id: 'gather', name: 'All of It!', shape: 'gather', dmg: 55, every: [6500, 5500], anim: 'dig', wt: 30,
         tell: 'both hands dig in; a red road from piece to piece (0.7 s)', hits: 'it drives the road and picks up all it lost: 55 if you stand in the way', beat: 'bat away the last piece of the road, or have a column in its way: off comes a wheel, and it is DAZED for 3 s' },
       { id: 'across', name: 'Through the Fog', shape: 'crossing', dmg: 55, runs: 55, every: [17000, 14500], anim: 'run', wt: 3,

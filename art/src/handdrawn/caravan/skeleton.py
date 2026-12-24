@@ -17,7 +17,7 @@ BOWS = 5                                            # the bays of cloth between 
 HEM = 21.0
 
 PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, up=0.0, roll=0.0, rise=0, sway=0.0, swell=0.0, lean=0.0, wave=0.0, flow=0.0, spin=0.0, blur=0, steer=0.0,
-              gape=0.0, brow=.35, flat=0.0, fog=1.0, nod=0.0, pull=0.0, yoke=0.0, rear=0.0, swing=0.0, glow=1, late=1.6, bulge=0.0, peep=0, ring_=0, hand=1.0, peek=0, fallen=0.0, smear=0)
+              gape=0.0, brow=.35, flat=0.0, fog=1.0, nod=0.0, pull=0.0, yoke=0.0, rear=0.0, swing=0.0, glow=1, late=1.6, bulge=0.0, peep=0, ring_=0, peek=0, fallen=0.0, smear=0)
 
 
 class Pose:
@@ -30,15 +30,17 @@ class Pose:
     rear: how high it goes up; yoke: how far it has sunk to the ground (less than 0); ring_: its bells ring. peep: who looks out of which hole shuts their eyes;
     peek: how the small hands under its cloth move. cargo: where the piece is that it holds. fog: 0 by day, with nobody in it but its crew. fallen: how far its wheels have rolled away and lain
     down; smear: 1 its wheels, 2 its hands go too fast to be seen. off: the wheels it has lost. rh, lh: where its great
-    hands are (f, r, z); rp, lp: how they are held (drawing.HOLDS); rw, lw: the way they point, or None: as the arm goes; hand: how big. gone: what isn't there. seen: what a view shows otherwise. before: the poses that led here."""
+    hands are (f, r, z); rp, lp: how they are held (flat: on the ground, or as in drawing.LOOSE). gone: what isn't there. seen: what a view shows otherwise. before: the poses that led here."""
 
-    def __init__(self, rh=(54, 15, 4.6), lh=(47, -17, 4.6), rp='flat', lp='flat', rw=None, lw=None, cargo=None, off=(), gone=(), seen=None, before=(), **kw):
-        self.rh, self.lh, self.rp, self.lp, self.rw, self.lw = rh, lh, rp, lp, rw, lw
+    def __init__(self, rh=(54, 15, 4.6), lh=(47, -17, 4.6), rp='flat', lp='flat', cargo=None, off=(), gone=(), seen=None, before=(), **kw):
+        self.rh, self.lh, self.rp, self.lp = rh, lh, rp, lp
         self.cargo, self.off, self.gone, self.seen, self.before = cargo, off, gone, seen or {}, before
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:
             raise TypeError(f'no such part: {sorted(kw)}')
+
+    arms = {}                                       # how a view stages them (staged)
 
     def ground(self):
         return Frame((self.at[0], self.at[1], 0)).turned(yaw=self.turn)
@@ -66,9 +68,34 @@ class Pose:
         return p
 
 
+# Seen from the side or from a quarter its two arms would hang one behind the other, so each has a place of its own there: (its right side is
+# turned to us: 1, or its left: -1; we see its face, its side: None, or its back)
+STAGED = {'down-side': (1, True), 'down-side-left': (-1, True), 'side': (1, None), 'side-left': (-1, None), 'up-side': (1, False), 'up-side-left': (-1, False)}
+# (what we see, it is the arm on our side): how much further ahead and further out its hand holds the ground, where it comes out of the
+# dark (ahead, out, up), which way its elbow goes, and how long it is to its elbow and from there
+ARMS = {(True, True): dict(hand=(-5, 3), shoulder=(27, 1, 26), elbow=(-.2, 1, .9), long=(20, 27)), (True, False): dict(hand=(7, 1), shoulder=(27, 8, 25), elbow=(.2, 0, 1.2), long=(17, 32)),
+        (None, True): dict(hand=(-6, 0), shoulder=(25, 6, 27), elbow=(.4, .6, 1), long=(20, 28)), (None, False): dict(hand=(9, 0), shoulder=(25, 6, 30), elbow=(.1, .8, 1.2), long=(21, 29)),
+        (False, True): dict(hand=(-4, 7), shoulder=(30, 10, 25), elbow=(.3, .8, 1), long=(14, 30)), (False, False): dict(hand=(0, 0), shoulder=(26, 2, 28), elbow=(.1, .5, 1.2), long=(23, 25))}
+
+
 def staged(name, pose):
     """The pose as this view shows it."""
     if name in pose.seen:
         pose = copy.copy(pose)
         vars(pose).update(pose.seen[name])
+    if name in STAGED:
+        ours, face = STAGED[name]
+        pose = copy.copy(pose)
+        pose.arms = {side: ARMS[face, side == ours] for side in (1, -1)}
+        for side, hand in ((1, 'rh'), (-1, 'lh')):
+            f, r, z = getattr(pose, hand)
+            ahead, out = pose.arms[side]['hand']
+            if face is None:
+                ahead = min(ahead, 65 - f)              # (no further than its cell goes)
+            k = clamp((40 - z) / 24, 0, 1)              # the higher a hand is, the more it is where it is
+            if face and side == ours and not pose.cargo and 34 < z < 60:                              # (on its way up it stays clear of the face)
+                out, k = 15, (60 - z) / 26
+            setattr(pose, hand, (f + ahead * k, r + side * out * k, z))
+            if face is False and side != ours and z < 36:    # from behind the wagon hides that one, and a hand without its arm is a scrap
+                pose.gone = (*pose.gone, f'{"right" if side > 0 else "left"} arm', f'{"right" if side > 0 else "left"} hand')
     return pose

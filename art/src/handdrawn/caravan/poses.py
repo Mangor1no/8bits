@@ -93,8 +93,8 @@ def throw_windup(i):
 
 
 def throw(i):
-    return dict([dict(both(50, 10, 58), rp='claw', lp='claw', cargo=(53, 0, 58), up=3, lean=0, gape=1, smear=2), dict(both(66, 11, 30), rp='open', lp='open', up=-6, lean=-6, gape=1, swing=5, smear=2),
-                 dict(both(62, 14, 9), rp='open', lp='open', up=-7.5, lean=-8, gape=.6, swing=6), dict(both(58, 16, 4.6), up=-4, lean=-4, gape=.3, swing=2),
+    return dict([dict(both(50, 10, 58), rp='claw', lp='claw', cargo=(53, 0, 58), up=3, lean=0, gape=1, smear=2), dict(both(65, 11, 30), rp='open', lp='open', up=-6, lean=-6, gape=1, swing=5, smear=2),
+                 dict(both(60, 14, 10), rp='open', lp='open', up=-7.5, lean=-8, gape=.6, swing=6), dict(both(58, 16, 4.6), up=-4, lean=-4, gape=.3, swing=2),
                  dict(both(56, 16, 4.6), up=0, lean=0, swing=-1.4), dict(rh=RH, lh=LH, up=.6, lean=.6, swing=-.6)][i], glow=2, brow=.8, flow=.5 + i / 12, wave=.5, late=1.4)
 
 

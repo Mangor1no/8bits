@@ -6,8 +6,11 @@
                                         and shut round a light
     sprites/enemies/caravan-sleeve.png  the sleeve, bit by bit: discs of its line, its cloth, its shade, its dark and its light, and a patch; the
                                         game strings them along the way of the arm
-    sprites/enemies/caravan-cargo.png   what it throws, in cells of 32 x 32, its foot at (16, 26): a row each for a crate, the company's barrel
-                                        and a sack; as it lies, and six drawings of it tumbling through the air
+    sprites/enemies/caravan-cargo.png   what it throws, in cells of 44 x 40, its foot at (22, 30): a row each for a crate, the company's barrel
+                                        and a sack: its wreck as it lies, six drawings of it whole, tumbling through the air, two in which it
+                                        goes to pieces on the floor, and six of the wreck as it is batted away
+    sprites/enemies/caravan-crash.png   what comes off it then (crash.py), in cells of 76 x 72, its foot at (38, 50): for each of the three a row of
+                                        what lies on the floor and one of what flies, six drawings
     sprites/enemies/caravan-wheel.png   a wheel it has lost, in cells of 36 x 36, its foot at (18, 30): rolling to the right, three drawings, and
                                         five in which it topples over; the last one lies
     sprites/enemies/caravan-cart.png    a barrel cart out of the fog, with somebody in it, in cells of 56 x 56, its foot at (28, 42): a row for each
@@ -27,7 +30,8 @@ from builders.common import out
 from lib.pen import Canvas, Part, compose, curve, flat, ribbon
 from lib.plate import Frame, dot, look, step, turned
 
-from .drawing import HOLDS, SIDES, crate, disc, lay
+from . import crash
+from .drawing import SIDES, crate, disc, lay
 from .palette import DARK, PAL
 from .skeleton import DEPTH, SMALL, SMALL_TURN, TAU, Pose, View, near
 
@@ -36,7 +40,10 @@ RIM = 10                                            # px of canvas round a cell,
 
 
 def cell(cv, parts, pal=PAL, least=()):
-    im = flat(compose([p for p in parts if p.mask.getbbox()], DARK, least=least), pal)
+    parts = [p for p in parts if p.mask.getbbox()]
+    im = flat(compose(parts, DARK, least=least), pal) if parts else Image.new('RGBA', (cv.w, cv.h))
+    x0, y0, x1, y1 = im.getbbox() or (RIM, RIM, RIM, RIM)
+    assert min(x0, y0) >= RIM and x1 <= cv.w - RIM and y1 <= cv.h - RIM, 'it is cut off'
     return im.crop((RIM, RIM, cv.w - RIM, cv.h - RIM))
 
 
@@ -53,7 +60,8 @@ def sheet(name, rows):
 
 # ---- the hand that comes over the floor. The floor is seen more from above than the wagon is, so its fingers stay long wherever it goes
 FLOOR, UP = .78, .62
-GRASP = {'open': HOLDS['open'], 'claw': [(-7.4, 4.6, 8.4, -5), (-2.8, 5.6, 10.4, -5.4), (2.4, 5.6, 10.6, -5.4), (6.8, 4.6, 8.8, -5)], 'shut': [(-3.8, 3, 4, -3), (-1.3, 3.6, 4.8, -3.2), (1.3, 3.6, 4.8, -3.2), (3.8, 3, 4.2, -3)]}
+# (for each finger how far to the side it goes, how high its knuckle, how far ahead and how high its tip)
+GRASP = {'open': [(-8, 1.4, 9, 2), (-3, 2, 12, 1.4), (2.6, 2, 12.2, 1.4), (7.4, 1.4, 9.4, 2)], 'claw': [(-7.4, 4.6, 8.4, -5), (-2.8, 5.6, 10.4, -5.4), (2.4, 5.6, 10.6, -5.4), (6.8, 4.6, 8.8, -5)], 'shut': [(-3.8, 3, 4, -3), (-1.3, 3.6, 4.8, -3.2), (1.3, 3.6, 4.8, -3.2), (3.8, 3, 4.2, -3)]}
 SIZE = 1.12
 
 
@@ -114,27 +122,46 @@ def sleeve():
 DOWN = View(-90)
 
 
+def room(w, h, x, y):
+    return Canvas(w + 2 * RIM, h + 2 * RIM, x + RIM, y + RIM)
+
+
 def cargo(kind, i):
-    cv = Canvas(32 + 2 * RIM, 32 + 2 * RIM, 16 + RIM, 6 + 20 + RIM)
-    lies = i == 0
-    turn = (i - 1) * 60
-    c = Frame((0, 0, 7.6 if lies else 9)).turned(yaw=-24, pitch=0 if lies else turn, roll=0 if lies else 22 * math.sin(TAU * (i - 1) / 6))
+    """A piece of it, whole, on its way through the air."""
+    cv, turn = room(44, 40, 22, 30), i * 60
     if kind == 'crate':
-        return cell(cv, [crate(cv, DOWN, c, (0, 0), 'crate', 7.6)])
+        return cell(cv, [crate(cv, DOWN, Frame((0, 0, 9)).turned(yaw=-24, pitch=turn, roll=22 * math.sin(TAU * i / 6)), (0, 0), 'crate', 7.6)])
     p = Part(cv, kind)
     if kind == 'barrel':
-        if lies:                                    # it stands
-            c = Frame((0, 0, 0)).turned(yaw=20)
-        base = Frame(c(0, 0, -8 if not lies else 0), c.f, c.r, c.u)
+        c = Frame((0, 0, 9)).turned(yaw=-24, pitch=turn, roll=22 * math.sin(TAU * i / 6))
+        base = Frame(c(0, 0, -8), c.f, c.r, c.u)
         rows = turned((0, 5.6), (2, 6.6), (8, 7.4), (14, 6.6), (16, 5.6), n=28)
         lay(p, look(DOWN, base, rows, DEPTH, (0, 0)), lambda s: ('B' if math.hypot(s.p[0], s.p[1]) < 4.6 else 'h') if s.cap else 'kl'[step(s.light, .4)] if 2 < s.t < 3.8 or 12 < s.t < 13.8 else
             'E' if abs(s.a - 0) < 40 and abs(s.t - 8 - 1.4 * math.sin(math.radians(s.a * 9))) < .62 else 'ABCD'[step(s.light + (.1 if int(s.a / 24) % 2 else 0), .05, .5, .92)])
         return cell(cv, [p])
-    c = Frame((0, 0, 0 if lies else 9)).turned(yaw=14, pitch=0 if lies else turn)
-    base = Frame(c(0, 0, 0 if lies else -7), c.f, c.r, c.u)
+    c = Frame((0, 0, 9)).turned(yaw=14, pitch=turn)
+    base = Frame(c(0, 0, -7), c.f, c.r, c.u)
     rows = turned((0, 6.4), (2, 8), (5, 8.2), (9, 6), (11, 2.6), (12.4, 2.2), (14.6, 3.8), n=26)
     lay(p, look(DOWN, base, rows, DEPTH, (0, 0)), lambda s: 'r' if 10.6 < s.t < 12.4 else 'bcdef'[step(s.light + .16 * math.sin(math.radians(s.a) * 7 + s.t * .4) * (s.t > 6), -.02, .3, .62, .95)] if not (abs(s.a - 24) < 26 and 3 < s.t < 7.4) else 'CB'[s.light < .2])
     return cell(cv, [p.tidy(gap=0, passes=1)])
+
+
+def wrecked(kind):
+    """The rest of its row: as it lies, the whole ones, and how it breaks."""
+    pal = {**PAL, **crash.MORE}
+
+    def of(draw, *how):
+        cv = room(44, 40, 22, 30)
+        return cell(cv, draw(cv, kind, *how), pal)
+    return [of(crash.wreck)] + [cargo(kind, i) for i in range(6)] + [of(crash.hits, i) for i in range(2)] + [of(crash.wreck, i) for i in range(6)]
+
+
+def bits(kind, layer):
+    pal, res = {**PAL, **crash.MORE}, []
+    for i in range(crash.DRAWINGS):
+        cv = room(76, 72, 38, 50)
+        res.append(cell(cv, crash.bits(cv, kind, i)[layer], pal))
+    return res
 
 
 # ---- the wheel it loses
@@ -280,7 +307,8 @@ def mine(i):
 if __name__ == '__main__':
     sheet('caravan-hand', [[hand(k * 22.5, how, lit) for how, lit in (('open', False), ('claw', False), ('shut', False), ('shut', True))] for k in range(16)])
     sheet('caravan-sleeve', [sleeve()])
-    sheet('caravan-cargo', [[cargo(kind, i) for i in range(7)] for kind in ('crate', 'barrel', 'sack')])
+    sheet('caravan-cargo', [wrecked(kind) for kind in ('crate', 'barrel', 'sack')])
+    sheet('caravan-crash', [bits(kind, layer) for kind in ('crate', 'barrel', 'sack') for layer in (0, 1)])
     sheet('caravan-wheel', [[wheel(i) for i in range(8)]])
     sheet('caravan-cart', [[cart(k, i) for i in range(4)] for k in range(8)] + [[cart(k, i, (i + 1) / 4.4) for i in range(4)] for k in (0, 4)])
     sheet('caravan-light', [[light(i) for i in range(10)]])

@@ -123,7 +123,8 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
   `page/js/pip-shadows.js`. The caravan's long arms, its cargo, a lost wheel, its barrel carts, the lights it takes and MINE!:
-  `python3 -m handdrawn.caravan.things` writes `sprites/enemies/caravan-{hand,sleeve,cargo,wheel,cart,light,mine}.png`.
+  `python3 -m handdrawn.caravan.things` writes `sprites/enemies/caravan-{hand,sleeve,cargo,crash,wheel,cart,light,mine}.png` (how the cargo
+  goes to pieces: `crash.py`).
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines): the Bog Wyrm
   (blue salamander toes), the Avalanche Troll (its knitted nightcap; the throw), the Sandshade Scorpion, the Cinder

@@ -1109,6 +1109,8 @@ func _ready() -> void:
 	lc._enter("rummages")
 	await until(func(): return lc._cargo().size() == 3, 400)
 	check(hero.hp == cost.call("throw"), "Lost Cargo: a crate, a barrel and a sack, and the first one comes down on him (%d)" % (1000 - hero.hp))
+	var crashes := lc.get_parent().get_children().filter(func(n): return n is Fogbound.Crash)
+	check(crashes.size() == 3 and lc._cargo().all(func(p): return p.sprite.frame_coords.x in [0, 7, 8]), "each of them goes to pieces where it hits the ground")
 	await until(func(): return lc.state == "rest", 200)
 	var piece: Fogbound.Piece = lc._cargo()[0]
 	piece.position = Vector2(100, 170)
@@ -1124,7 +1126,7 @@ func _ready() -> void:
 	full = lc.hp
 	piece.take_hit(10, Vector2(101, 178), blow)
 	await until(func(): return lc.hp < full, 90)
-	check(full - lc.hp == roundi(lc.max_hp * 0.03), "a blow bats a piece back into the wagon (%d)" % (full - lc.hp))
+	check(full - lc.hp == roundi(lc.max_hp * 0.03), "a blow bats a wreck back into the wagon (%d)" % (full - lc.hp))
 	var lays := func(at: Vector2) -> Fogbound.Piece:
 		var q := Fogbound.Piece.new()
 		q.him = lc
@@ -1133,6 +1135,13 @@ func _ready() -> void:
 		q.takes = 1.0
 		lc.get_parent().add_child(q)
 		return q
+	rolls.call(Vector2(90, 100), Vector2(12, 92))
+	await frames(2)
+	var wreck: Fogbound.Piece = lays.call(Vector2(30, 230))
+	await until(func(): return wreck.lies(), 60)
+	wreck.take_hit(10, Vector2(60, 230), blow)
+	await until(func(): return lc._cargo().is_empty() and get_tree().get_nodes_in_group("cargo").is_empty(), 60)
+	check(not is_instance_valid(wreck), "against the wall nothing is left of one")
 	rolls.call(Vector2(70, 110), Vector2(130, 150))
 	await frames(2)
 	for at in [Vector2(120, 120), Vector2(150, 200), Vector2(100, 230)]:

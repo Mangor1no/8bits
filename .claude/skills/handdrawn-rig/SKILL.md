@@ -487,6 +487,19 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
   (`SLEWS`), and the wheel rolls out before it, where a hand comes for it.
 - **An arm that reaches over the floor isn't in the sheet**: the game strings it along its lane (line, cloth, shade, light, a seam every 17 px, a patch at every
   elbow) with a drawn hand at its end, one of sixteen ways. It bends about its shadow, never its lane, and starts where a sleeve comes out of the wagon.
+- **An arm has a place of its own in every view** ("diag view hands position from the caravan are awkward", "the arms position too, not just hands"): from
+  one pose alone the diagonals got a far arm that ran out flat and dropped at a right angle like a pipe, roots cut off flat on the hood's rim, two hands on
+  top of each other in the walk, and from behind a hand with no arm. `STAGED` and `ARMS` (`skeleton.py`) say for each arm in such a view how far ahead and
+  out its hand holds the ground (always by the same amount, or it slides), where it comes out of the dark, which way its elbow goes and how long it is. Look
+  for: an elbow on either side of what lies between them, the two hands apart, the forearm in one line with its hand, a root that fades out of the dark, and
+  never a hand over the face.
+- **A hand of 14 px is placed pixel by pixel**, one drawing for each way it is seen (`PLANTED`), with the wrist at the forearm's end. In the air (`loose`) it
+  points as its forearm does, with its back to us, so that five fingers are always spread. Computed fingers were a claw beside the arm.
+- **A sleeve is lit pixel by pixel as a round tube** (`round_`). Bands of light and shade laid along its middle looked knitted at every slant.
+- **What is thrown breaks where it lands** ("lost cargo thrown objects must be crashed when they hit the ground"; `crash.py`). Three drawings tell it: squashed on
+  the floor, sprung open with all of it in the air (the furthest it goes), then it rains down. Every kind breaks as what it is (boards and straw; staves, a hoop
+  and a splash; a cloud of flour), and a wreck that can be told from the whole one stays, because the fight needs it. Two layers: what lies on the floor goes
+  under everyone and is gone after 2.6 s, what flies goes over them.
 - **Fog is hard steps too** (`fog.gdshader`; `lcFogs` on the page): a veil that lies on the floor and takes the day out of it, and a bank that hangs in over
   everyone from the edges, in four tones with a checker between them, its own banks behind it. Its first version was grey smears, and beyond the arena's
   edge the plain dark showed: let it billow outside too. Whoever is in it shines through (eyes, lanterns), and Lio always has his opening.
@@ -637,4 +650,5 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
   the Bed, Hide-and-Seek, Boo!, Fwooo, the Guard's Shadow. Waiting for the verdict.
 - 2026-12-24: the Lost Caravan drawn anew: 80 drawings a view, 640 in all (idle 8, walk 12, dig 4, run 6, skid 4, reach_windup 4, reach 6,
   throw_windup 4, throw 6, call_windup 4, call 6, daze 8, death 8), in the game and on the page (cell 164, five pages), with its crew (idle 8, talk 6,
-  shake 8). A fight of its own: the fog, Mine!, Lost Cargo, All of It!, Through the Fog, Circle the Wagons. Waiting for the verdict.
+  shake 8). A fight of its own: the fog, Mine!, Lost Cargo, All of It!, Through the Fog, Circle the Wagons. The user's notes the same day: the arms and hands in
+  the diagonals (staged and drawn anew, and the side views' with them), and cargo that must smash as it lands. Both done; waiting for the verdict.

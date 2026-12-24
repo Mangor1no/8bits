@@ -482,18 +482,24 @@ SHOULDER = 24.0, 6.2, 29.0
 
 def arm_of(pose, side):
     """Its shoulder in the dark of the hood, its elbow, its wrist."""
-    b, g = pose.bed(), pose.chassis()
-    a = b(*SHOULDER[:1], side * SHOULDER[1], SHOULDER[2])
+    b, g, stage = pose.bed(), pose.chassis(), pose.arms.get(side)
+    f, out, z = stage['shoulder'] if stage else SHOULDER
+    a = b(f, side * out, z)
     q = pose.rh if side > 0 else pose.lh
     w = g(*q) if q[2] > 6 or pose.up > 2 else pose.ground()(pose.at[0] * 0 + q[0], q[1], q[2])
-    k = max(1, math.dist(a, w) / ((UPPER + LOWER) * .97))
-    e, w = joint(a, w, UPPER * k, LOWER * k, unit(b.way(.1, side * 1.15, 1.25 if q[2] < 34 else .15)))
+    upper, lower = stage['long'] if stage else (UPPER, LOWER)
+    k = max(1, math.dist(a, w) / ((upper + lower) * .97))
+    f, out, up = stage['elbow'] if stage else (.1, 1.15, 1.25)
+    if stage:                                           # (the higher the hand, the less its elbow stands up)
+        up *= 1 - .8 * clamp((q[2] - 14) / 14, 0, 1)
+        out += .5 * clamp((q[2] - 14) / 14, 0, 1)
+    e, w = joint(a, w, upper * k, lower * k, unit(b.way(f, side * out, up if q[2] < 34 else .15)))
     return a, e, w
 
 
-def sleeve(cv, v, pose, side, behind=()):
+def sleeve(cv, v, pose, side, behind=(), dark=None):
     """One arm in the company's blue: baggy, patched at its elbow, frayed at its cuff. behind: what its root is hidden by, where it is still in
-    under the hood."""
+    under the hood. dark: the mouth of the hood, out of which it comes."""
     p = Part(cv, f'{SIDES[side]} arm')
     a, e, w = arm_of(pose, side)
     line = [a, mix(a, e, .5), mix(mix(mix(a, e, .8), mix(w, e, .8), .5), e, .5), mix(w, e, .55), w]
@@ -501,16 +507,18 @@ def sleeve(cv, v, pose, side, behind=()):
     n = len(pts)
     wide = [8.2 - 2.9 * (i / n) ** .8 + .9 * math.sin(math.pi * 5 * i / n) * (i / n) for i in range(n)]         # it bags, and bunches towards the wrist
     p.fill(ribbon(pts, wide), 'C')
-    p.tone(ribbon([(x + 1.1, z - 1.5) for x, z in pts], [q * .62 for q in wide]), 'B')
-    p.tone(ribbon([(x + 2.1, z - 2.7) for x, z in pts], [q * .42 for q in wide]), 'A')
-    p.tone(ribbon([(x - 1, z + 1.9) for x, z in pts], [q * .32 for q in wide]), 'D')
+    leaves = 0                                          # how far it is still in the dark
+    if dark:
+        leaves = min(n * 3 // 10, next((i for i, (x, z) in enumerate(pts) if not dark.has(x, z)), n))
+    round_(p, pts, wide, leaves)
     for t in (.3, .66, .8):                             # folds
         i = int(n * t)
         (x0, z0), (x1, z1) = pts[i - 1], pts[i + 1]
         d = math.hypot(x1 - x0, z1 - z0) or 1
         nx, nz = -(z1 - z0) / d, (x1 - x0) / d
         q = wide[i] * .42
-        p.line([(pts[i][0] - nx * q, pts[i][1] - nz * q), (pts[i][0] + nx * q * .1 + 1, pts[i][1] + nz * q * .1)], 'A')
+        if i > leaves:
+            p.line([(pts[i][0] - nx * q, pts[i][1] - nz * q), (pts[i][0] + nx * q * .1 + 1, pts[i][1] + nz * q * .1)], 'A')
     i = n * 50 // 100
     p.stamp(['EPPE', 'PQQP', 'PQPP', 'EPPE'], near(pts[i][0]) - 2, near(pts[i][1]) + 2, clip=True)
     (x0, z0), (x1, z1) = pts[-3], pts[-1]
@@ -527,50 +535,144 @@ def sleeve(cv, v, pose, side, behind=()):
     return p
 
 
+def round_(p, pts, wide, leaves=0):
+    """A sleeve is round: every pixel of it is lit by the way it faces there, across the line it hangs on. leaves: up to that point it is still
+    in the dark, and comes out of it little by little."""
+    x0, y0, x1, y1 = p.mask.getbbox()
+    mk = p.mask.load()
+    for X in range(x0, x1):
+        for Y in range(y0, y1):
+            if not mk[X, Y]:
+                continue
+            x, z = X + .5 - p.cv.cx, p.cv.gy - Y - .5
+            i = min(range(len(pts)), key=lambda j: (pts[j][0] - x) ** 2 + (pts[j][1] - z) ** 2)
+            a, b = pts[max(0, i - 2)], pts[min(len(pts) - 1, i + 2)]
+            d = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+            nx, nz = -(b[1] - a[1]) / d, (b[0] - a[0]) / d
+            c = clamp(((x - pts[i][0]) * nx + (z - pts[i][1]) * nz) / (wide[i] / 2 + .3), -1, 1)
+            lit = c * (nx * LIGHT[0] + nz * LIGHT[1]) + math.sqrt(1 - c * c) * LIGHT[2]
+            if i < leaves:
+                lit -= 1.5 * (1 - i / leaves) ** .8
+            p.ink.putpixel((X, Y), ord('O1ABCD'[step(lit, -.95, -.6, .02, .36, .71)]))
+
+
 def _own(pose, pts):
     """Places in the wagon's own frame."""
     b = pose.bed()
     return [tuple(dot(tuple(q[k] - b.o[k] for k in range(3)), w) for w in (b.f, b.r, b.u)) for q in pts]
 
 
-# how it holds its fingers: for each, how far to the side it goes, how high its knuckle, how far ahead and how high its tip
-HOLDS = {'flat': [(-7, 4.4, 7.4, -3), (-2.8, 5.2, 10.6, -3.2), (2, 5.2, 11, -3.2), (6.4, 4.4, 8, -3)],
-         'open': [(-8, 1.4, 9, 2), (-3, 2, 12, 1.4), (2.6, 2, 12.2, 1.4), (7.4, 1.4, 9.4, 2)],
-         'claw': [(-6.4, 4.4, 7.4, -5.4), (-2.4, 5.2, 8.8, -6), (2, 5.2, 8.8, -6), (6, 4.4, 7.6, -5.4)],
-         'fist': [(-3.4, 2.8, 3.4, -3.6), (-1.2, 3.2, 4, -3.8), (1.1, 3.2, 4, -3.8), (3.3, 2.8, 3.4, -3.6)],
-         'limp': [(-4.4, .4, 6, -7), (-1.6, .8, 7, -8), (1.6, .8, 7, -8), (4.4, .4, 6, -7)]}
+# Its hands as they hold the ground, placed pixel by pixel: (we see its face, its side: None, or its back; it is the hand on our side): where its wrist
+# is in the drawing, and the drawing, for the views that go to the right. From the front it is its right one, from behind its left.
+PLANTED = {
+    None: ((7, 1), ['......555........',
+                    '.....56655.......',
+                    '....5666555......',
+                    '..5555655565.....',
+                    '.556555655655....',
+                    '555.5555554555.5.',
+                    '54..554.554.55554',
+                    '54..54..554..54.4',
+                    '54..54...54..54..',
+                    '4...55...54...4..',
+                    '.....4...55......',
+                    '..........4......']),
+    (True, True): ((3, 1), ['..555.........',
+                            '.56655........',
+                            '.566555..55...',
+                            '.55555655554..',
+                            '554556556545..',
+                            '54.555455455..',
+                            '54.54..54.55..',
+                            '54.54..55..54.',
+                            '4..55...54..4.',
+                            '....54..54....',
+                            '....4....4....']),
+    (True, False): ((4, 1), ['...555.........',
+                             '..56655........',
+                             '..566555.......',
+                             '.555556556555..',
+                             '5545565565555..',
+                             '54..554554.555.',
+                             '54..54.554..54.',
+                             '....54..54...4.',
+                             '....55..55.....',
+                             '.....4...4.....']),
+    (False, True): ((2, 1), ['.555...........',
+                             '56655.5555.....',
+                             '5665565554.....',
+                             '5655555655555..',
+                             '55555555655554.',
+                             '.4555555555..4.',
+                             '..45545554.....',
+                             '...55...555....',
+                             '...54....54....',
+                             '...4......4....']),
+}
+
+
+def planted(p, x, z, wrist, rows, left):
+    """Such a drawing on a part, its wrist at (x, z). left: it goes to the left, mirrored, and the light still comes from up there on the left."""
+    if left:
+        rows = [''.join(''.join(sorted(q, reverse=True)) if len(q) < 4 else q for q in _runs(r[::-1])) for r in rows]
+        wrist = len(rows[0]) - 1 - wrist[0], wrist[1]
+    return p.stamp(rows, near(x) - wrist[0], near(z) + wrist[1])
+
+
+# and in the air, from its back: for each finger where it leaves the hand (across to the little finger's side, along), the way it goes, how long it is
+LOOSE = {'open': [(-2.6, 1.4, -58, 6.6), (-2.7, 5, -20, 7.4), (-.9, 5.6, -5, 8.4), (1, 5.4, 9, 7.8), (2.8, 4.6, 27, 6.4)], 'claw': [(-2.6, 1.4, -44, 5.4), (-2.7, 5, -13, 5), (-.9, 5.6, -4, 5.8), (1, 5.4, 6, 5.4), (2.8, 4.6, 18, 4.4)],
+         'fist': [(-2.4, 2, -30, 3.4), (-2.4, 5, -4, 2.4), (-.8, 5.4, 0, 2.6), (.9, 5.2, 0, 2.6), (2.5, 4.6, 4, 2.2)], 'limp': [(-2.6, 1.4, -34, 5), (-2.6, 5, -9, 5.6), (-.9, 5.6, -3, 6.4), (.9, 5.4, 3, 6), (2.6, 4.6, 11, 4.8)]}
+
+
+def loose(p, x, z, way, side, how):
+    """Such a hand on a part, its wrist at (x, z), pointing that way: its back is to us, so its fingers are always seen spread."""
+    d = math.hypot(*way) or 1
+    ux, uz = way[0] / d, way[1] / d
+    ox, oz = uz * side, -ux * side                      # to its little finger
+
+    def at(across, along):
+        return x + across * ox + along * ux, z + across * oz + along * uz
+    p.fill(curve([(*at(*q), False) for q in ((-1.9, -1.4), (-3.4, 2), (-3.6, 5), (-1, 6.8), (1.6, 6.6), (3.7, 4.6), (3.2, 1.6), (1.9, -1.4))]), '5')
+    for a, b, turn, long in LOOSE[how]:
+        t = math.radians(turn)
+        q = [at(a, b), at(a + .5 * long * math.sin(t), b + .5 * long * math.cos(t)), at(a + long * math.sin(t * .8), b + long * math.cos(t * .8))]
+        c = curve([(*k, False) for k in q], False, 4)
+        p.fill(ribbon(c, [2.7 - 1.1 * i / len(c) for i in range(len(c))]), '5')
+        p.tone(ribbon([(i + .9, j - .8) for i, j in c], [1.3] * len(c)), '4')
+        p.dot(*q[0], '6')
+    p.tone([(i + 2.2, j - 2.4) for i, j in (at(-3, 0), at(-3.4, 4), at(3, 4), at(3, 0))], '4')
+    a = at(-.4, 2.4)
+    p.tone([(a[0] - 2, a[1] + .4), (a[0] + .4, a[1] + 1.8), (a[0] + 1, a[1]), (a[0] - 1, a[1] - 1)], '6')
+    return p.tidy(gap=1, passes=1)
+
+
+def _runs(row):
+    """A row of a drawing, cut between what is there and what isn't."""
+    out = []
+    for ch in row:
+        if out and (out[-1][-1] == '.') == (ch == '.'):
+            out[-1] += ch
+        else:
+            out.append(ch)
+    return out
 
 
 def fist(cv, v, pose, side):
     """The dark's hand at the end of it: long fingers, each a line of its own in space."""
     p = Part(cv, f'{SIDES[side]} hand')
-    a, e, w = arm_of(pose, side)
-    how = pose.rp if side > 0 else pose.lp
-    to = pose.rw if side > 0 else pose.lw
-    g = pose.ground()
-    way = unit(g.way(*to)) if to else unit(tuple(q - r for q, r in zip(w, e)))
+    _, e, w = arm_of(pose, side)
+    x, z = shown(v, pose, w)
+    how, face = pose.rp if side > 0 else pose.lp, v.near(1, 0)
     if how == 'flat':
-        way = unit(g.way(1, side * .16, 0))
-    out = unit(cross((0, 0, 1), way)) if abs(way[2]) < .95 else g.r
-    up = cross(way, out)
-    s = pose.hand
-
-    def at(f, r, z):
-        return shown(v, pose, tuple(w[k] + s * (f * way[k] + r * out[k] + z * up[k]) for k in range(3)))
-    palm = curve([(*at(*q), False) for q in ((-1.6, -2.6, 0), (1.6, -4.2, 1), (4.2, -3.6, 1.4), (4.2, 3.6, 1.4), (1.6, 4.2, 1), (-1.6, 2.6, 0))])
-    thumb = [at(0, -side * 3, 0), at(1.4, -side * 7.4, 1.6), at(5 if how != 'fist' else 3.6, -side * (8.8 if how != 'fist' else 3), -2.6)]
-    lines = [thumb] + [[at(3, r * .72, .8), at(3 + (f - 3) * .48, r, z), at(f, r * 1.12, t)] for r, z, f, t in HOLDS[how]]
-    lines.sort(key=lambda q: -q[1][1])
-    for q in lines:
-        c = curve([(*x, False) for x in q], False, 4)
-        p.fill(ribbon(c, [2.7 - 1.2 * i / len(c) for i in range(len(c))]), '4')
-        p.tone(ribbon([(x - .5, z + .7) for x, z in c], [1.2] * len(c)), '5')
-        p.dot(*c[-1], '6')
-    p.fill(palm, '4')
-    p.tone([(x - .8, z + 1.1) for x, z in palm], '5')
-    x, z = at(1.4, 0, 2)
-    p.tone([(x - 2, z + .6), (x + 1, z + 1.2), (x + .6, z - .2), (x - 1.6, z - .4)], '6')
-    return p.tidy(gap=2, passes=1)
+        ours = v.near(0, side) > 0
+        if abs(face) > .9:
+            return planted(p, x, z, *PLANTED[None], side * face < 0)
+        from_ = (face > 0, ours) if abs(face) > .1 else (not ours, ours)       # (from the side its fingers lie as they do from a quarter)
+        return planted(p, x, z, *PLANTED[from_], v.c < 0) if from_ in PLANTED else p
+    u = shown(v, pose, e)
+    d, goes = math.dist(u, (x, z)) or 1, v.at(*pose.ground().way(1, 0, 0))
+    k = 0 if w[2] > e[2] or how == 'limp' else .5         # held low, it reaches ahead
+    return loose(p, x, z, ((x - u[0]) / d + k * goes[0], (z - u[1]) / d + k * goes[1]), side, how)
 
 
 UP_OVER = ['.5.5.5.', '5656565', '5454545', '4.4.4.4']
