@@ -8,13 +8,13 @@ from handdrawn.thornmother.project import build
 from .drawing import H, W, arm_of, canvas, layers
 from .palette import PAL
 from .poses import ACTIONS, poses
-from .skeleton import BIG, FRONT, REAR, SMALL, TRACK, Pose, staged
+from .skeleton import BIG, FRONT, RAIL, REAR, SMALL, TRACK, Pose, staged
 from .views import DRAW, VIEWS
 
 # small parts share the layer of the one they belong to
 WITH = {'mouth': 'canvas', 'rim': 'canvas', 'rags': 'canvas', 'collar': 'shafts', 'bells': 'shafts', 'right shaft': 'shafts', 'left shaft': 'shafts', 'axles': 'bed', 'board': 'bed', 'rope': 'bed', 'barrel': 'bed', 'tail lamp': 'bed',
         **{f'{s} {e} hub': f'{s} {e} wheel' for s in ('right', 'left') for e in ('front', 'back')}, **{f'{s} {e} wheel off': f'{s} {e} wheel' for s in ('right', 'left') for e in ('front', 'back')},
-        **{f'{s} fingers {f}': 'canvas' for s, fs in (('right', (-14, 13)), ('left', (-12, 16))) for f in fs}}
+        **{f'{s} fingers {f}': 'canvas' for side, s in ((1, 'right'), (-1, 'left')) for f, _ in RAIL[side]}}
 
 
 class Figure(project.Figure):

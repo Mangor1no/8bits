@@ -9,12 +9,13 @@ from handdrawn.sentinel.skeleton import DEPTH, View, clamp, joint, mix, near  # 
 from lib.plate import Frame
 
 TAU = 2 * math.pi
-REAR, FRONT = -19.0, 16.5                           # its axles
+REAR, FRONT = -16.3, 16.5                           # its axles: a Conestoga's wheels of 47 and 63 inches stand 86 apart, and its tail hangs over behind them
 BIG, SMALL = 12.0, 9.0                              # the wheels on them
 TRACK = 14.4                                        # how far out they stand
 BIG_TURN, SMALL_TURN = 15.0, 20.0                   # how far they turn from one drawing to the next: both go 3.14 px over the ground
 BOWS = 5                                            # the bays of cloth between its bows
 HEM = 21.0
+RAIL = {1: ((-26, 25.4), (13, 22.4)), -1: ((-24, 25.0), (16, 22.4))}         # where its small hands hold its rail (ahead, up): where no wheel hides them
 
 PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, up=0.0, roll=0.0, rise=0, sway=0.0, swell=0.0, lean=0.0, wave=0.0, flow=0.0, spin=0.0, blur=0, steer=0.0,
               gape=0.0, brow=.35, flat=0.0, fog=1.0, nod=0.0, pull=0.0, yoke=0.0, rear=0.0, swing=0.0, glow=1, late=1.6, bulge=0.0, peep=0, ring_=0, peek=0, fallen=0.0, smear=0)

@@ -120,15 +120,10 @@ def bed(cv, v, pose):
     lay(p, look(v, b, rings, DEPTH, spot(v, pose.at), hard=True, placed=placed), paint)
     for side in (1, -1):
         k = facing(v, b, 0, side)
-        if k > .5:
+        if k > .5 and f'{SIDES[side]} back wheel' in pose.off:          # (its name is behind that wheel)
             rows = SIGN[2 if k > .9 else 1]
             x, z = shown(v, pose, b(*bed_at(-12.6, side, .56)))
             p.stamp(rows, near(x) - len(rows[0]) // 2, near(z) + 2, clip=True)
-    k = facing(v, b, -1)
-    if k > .5:
-        rows = SIGN[2 if k > .9 else 1]
-        x, z = shown(v, pose, b(*bed_at(-31, 0, .5)))
-        p.stamp(rows, near(x) - len(rows[0]) // 2, near(z) + 2, clip=True)
     return p
 
 
@@ -366,7 +361,7 @@ def barrel(cv, v, pose):
 def coil(cv, v, pose):
     """A coil of rope, on its right side, and a bucket."""
     p, b = Part(cv, 'rope'), pose.bed()
-    c = b(9, 13.6, 17.6)
+    c = b(1.6, 13.6, 17.6)
     ring_ = [(c[0] + b.f[0] * 4.4 * math.cos(t) + b.u[0] * 4.8 * math.sin(t), c[1] + b.f[1] * 4.4 * math.cos(t) + b.u[1] * 4.8 * math.sin(t),
               c[2] + b.f[2] * 4.4 * math.cos(t) + b.u[2] * 4.8 * math.sin(t)) for t in [TAU * i / 14 for i in range(14)]]
     pts = [shown(v, pose, q) for q in ring_]
@@ -678,13 +673,13 @@ def fist(cv, v, pose, side):
 UP_OVER = ['.5.5.5.', '5656565', '5454545', '4.4.4.4']
 
 
-def peeks(cv, v, pose, f, side):
+def peeks(cv, v, pose, f, side, z):
     """Fingers from inside, over the rail under the hem."""
     b = pose.bed()
     k = facing(v, b, 0, side)
     if k < .3:
         return None
-    x, z = shown(v, pose, b(f, side * 13.2, 22.4))
+    x, z = shown(v, pose, b(f, side * 13.2, z))
     p = Part(cv, f'{SIDES[side]} fingers {f}')
     rows = ['BCCCCCB', 'BCCCCDB'] + UP_OVER if k > .9 else ['BCCCB', 'BCCDB', '5.5.5', '56565', '4.4.4']
     p.stamp(rows, near(x) - len(rows[0]) // 2, near(z) + 4 - (abs(int(f)) % 3 == pose.peek - 1) * 2, clip=False)

@@ -493,6 +493,13 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
   out its hand holds the ground (always by the same amount, or it slides), where it comes out of the dark, which way its elbow goes and how long it is. Look
   for: an elbow on either side of what lies between them, the two hands apart, the forearm in one line with its hand, a root that fades out of the dark, and
   never a hand over the face.
+- **What stands outside a body is before it on the side we see and behind it on the other** ("diag back & front view: the back wheel position is incorrect").
+  Ordered by how near its middle is, the near back wheel lay under the bed in the front diagonals and the far one over the tail in the back ones, though each
+  stood where it should. Ask of every pair that overlaps which plane parts them, and which side of it we look from. A wheel then covers what was drawn where
+  it stands (a hand on the rail, a name board, a lamp's light): move that to where it is seen whole, or leave it out. Count what shows of each small part in
+  every drawing, to find the ones cut to a scrap.
+- **Take the proportions from a real one.** Its rear axle stood at the very end of the bed. The Henry Ford museum's Conestoga has wheels of 47 and 63 inches on
+  a wheelbase of 86: at our wheels' size that is 3 px further in, with the tail hanging over behind them.
 - **A hand of 14 px is placed pixel by pixel**, one drawing for each way it is seen (`PLANTED`), with the wrist at the forearm's end. In the air (`loose`) it
   points as its forearm does, with its back to us, so that five fingers are always spread. Computed fingers were a claw beside the arm.
 - **A sleeve is lit pixel by pixel as a round tube** (`round_`). Bands of light and shade laid along its middle looked knitted at every slant.
@@ -651,4 +658,5 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
 - 2026-12-24: the Lost Caravan drawn anew: 80 drawings a view, 640 in all (idle 8, walk 12, dig 4, run 6, skid 4, reach_windup 4, reach 6,
   throw_windup 4, throw 6, call_windup 4, call 6, daze 8, death 8), in the game and on the page (cell 164, five pages), with its crew (idle 8, talk 6,
   shake 8). A fight of its own: the fog, Mine!, Lost Cargo, All of It!, Through the Fog, Circle the Wagons. The user's notes the same day: the arms and hands in
-  the diagonals (staged and drawn anew, and the side views' with them), and cargo that must smash as it lands. Both done; waiting for the verdict.
+  the diagonals (staged and drawn anew, and the side views' with them), cargo that must smash as it lands, and the back wheels in the diagonals (which lies over
+  what, and the rear axle further in). All done; waiting for the verdict.
