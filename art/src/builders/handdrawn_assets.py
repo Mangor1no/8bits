@@ -37,10 +37,11 @@ ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl'
          'klang_windup', 'klang', 'forge', 'draw', 'lift', 'hurl', 'breathe', 'choke', 'bonk', 'stub', 'pop', 'haul',
          'point_windup', 'point', 'points', 'charge_windup', 'charge', 'raise_windup', 'raise', 'topple', 'dazed', 'again',
          'embrace_windup', 'embrace', 'empty', 'fade', 'dash', 'burnt',
+         'side', 'cast_windup', 'cast', 'heave', 'shut_windup', 'shut', 'plant_windup', 'plant', 'jolt', 'bare', 'mend',
          'dive', 'leap', 'thrust_windup', 'thrust', 'sweep_windup', 'sweep', 'stamp_windup', 'stamp', 'halt', 'free', 'daze', 'hurt', 'death']
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
 VIEWS = ['down', 'down-side', 'side', 'up-side', 'up', 'up-side-left', 'side-left', 'down-side-left']
-GROUND_ROW = {'thornmother': 107, 'sentinel': 112, 'mirror-knight': 112, 'pip': 108, 'caravan': 120, 'siren': 130, 'bog-wyrm': 104, 'avalanche-troll': 112, 'ice-warden': 126, 'black-knight': 144, 'sandshade-scorpion': 122, 'cinder-golem': 128, 'magma-drake': 140, 'echo': 136, 'vanguard': 140, 'despair': 94}      # the row under the middle of one that stands on roots spread all round it, or wide, or sits on a rock, or in a hole
+GROUND_ROW = {'thornmother': 107, 'sentinel': 112, 'mirror-knight': 112, 'pip': 108, 'caravan': 120, 'siren': 130, 'bog-wyrm': 104, 'avalanche-troll': 112, 'ice-warden': 126, 'black-knight': 144, 'sandshade-scorpion': 122, 'cinder-golem': 128, 'magma-drake': 140, 'echo': 136, 'vanguard': 140, 'despair': 94, 'thornwall': 120}      # the row under the middle of one that stands on roots spread all round it, or wide, or sits on a rock, or in a hole
 VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down': ('down', False),
            'down-left': ('down-side', True), 'left': ('side', True), 'up-left': ('up-side', True), 'up': ('up', False),
            'up-right': ('up-side', False)}

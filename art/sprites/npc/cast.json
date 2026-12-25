@@ -2238,6 +2238,34 @@
      125
     ]
    }
+  },
+  {
+   "name": "The Gate of Sylvanreach",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/the-gate-of-sylvanreach.png",
+   "frame": [
+    176,
+    136
+   ],
+   "anchor": [
+    88,
+    116
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     16,
+     167
+    ],
+    "shake": [
+     1,
+     20,
+     125
+    ]
+   }
   }
  ]
 }

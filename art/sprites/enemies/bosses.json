@@ -2033,13 +2033,13 @@
   "name": "Thornwall Sentinel",
   "chapter": 19,
   "sheet": "enemies/thornwall.png",
-  "cell": 76,
+  "cell": 148,
   "anchor": [
-   38,
-   67
+   74,
+   119
   ],
-  "top": 32,
-  "shadowW": 15,
+  "top": 21,
+  "shadowW": 43,
   "dirs": [
    "east",
    "south-east",
@@ -2054,25 +2054,105 @@
    "idle": [
     0,
     8,
-    140
+    167
    ],
-   "attack": [
+   "walk": [
     8,
     8,
-    80
+    83
    ],
-   "slam": [
+   "side": [
     16,
     8,
-    85
+    83
+   ],
+   "cast_windup": [
+    0,
+    4,
+    167,
+    "enemies/thornwall-2.png"
+   ],
+   "cast": [
+    8,
+    5,
+    83,
+    "enemies/thornwall-2.png"
+   ],
+   "heave": [
+    16,
+    6,
+    83,
+    "enemies/thornwall-2.png"
+   ],
+   "shut_windup": [
+    0,
+    4,
+    167,
+    "enemies/thornwall-3.png"
+   ],
+   "shut": [
+    8,
+    6,
+    83,
+    "enemies/thornwall-3.png"
+   ],
+   "plant_windup": [
+    16,
+    3,
+    167,
+    "enemies/thornwall-3.png"
+   ],
+   "plant": [
+    0,
+    4,
+    83,
+    "enemies/thornwall-4.png"
+   ],
+   "dig": [
+    8,
+    4,
+    167,
+    "enemies/thornwall-4.png"
+   ],
+   "jolt": [
+    16,
+    3,
+    83,
+    "enemies/thornwall-4.png"
+   ],
+   "fall": [
+    0,
+    5,
+    83,
+    "enemies/thornwall-5.png"
+   ],
+   "bare": [
+    8,
+    6,
+    167,
+    "enemies/thornwall-5.png"
+   ],
+   "mend": [
+    16,
+    5,
+    83,
+    "enemies/thornwall-5.png"
+   ],
+   "death": [
+    0,
+    14,
+    83,
+    "enemies/thornwall-6.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/thornwall-dissolve.png"
    ]
-  }
+  },
+  "was": "The Gate of Sylvanreach",
+  "reveal": 6
  },
  "codex": {
   "name": "The Codex Guardian",

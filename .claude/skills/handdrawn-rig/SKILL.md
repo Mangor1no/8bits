@@ -751,6 +751,23 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **A fight that cannot be won is still a fight.** Up to ten percent all of it counts, and then nothing that the player does is taken from him: it is a scene of 22 s, and he may watch. It uses what
   he has: his fall for the knees, his cast for the page, his stroke for the one swing.
 
+## One that was plaited, and a wall that walks (the Thornwall Sentinel, 2026-12-25)
+`src/handdrawn/thornwall/`: a gate that tore itself out of its wall. `things.py` draws the wall, the road and the canes, `freed.py` the gate as it stands open.
+- **Ask what it was, not what it looks like.** "A guardian of woven thorns" can be any golem. It came out of a wall that has been shut for seventy years: so it is the gate. Then its parts are a
+  gate's (posts, wings, an arch, a clasp), its moves are a gate's (nobody in, nobody out), and its end is that it opens.
+- **The weave belongs to the solid**, not to the picture: ropes of cane round the limbs, a slant plait on the body, rods in and out between the posts of its wings. It turns with the body, so it
+  can't swim.
+- **Wattle isn't masonry.** Short grey blocks in rows were a stone wall. What makes it wattle is the posts, in the colour of the living cane, and rods that go in front of one and behind the next.
+- **A rope along any curve, from links.** Nothing is turned: a link is drawn twelve ways, 15 degrees apart, and laid every 5 px. First the dark line of all of them, then the thorns, then the canes
+  themselves, so no link has a line round it. Thick near the hand, thin at the end. All of the net's go onto a sheet of their own, laid anew fifteen times a second.
+- **Blossom, but still a gate.** The first one was a white cloud with a hole in it. Post and arch must be seen between the flowers.
+- **Dust at even distances is a tidy row.** Before the walking wall it comes at uneven places and times.
+- **It follows him by its stride.** To the side or backwards, the drawing goes with the px that it has gone (2.84 a drawing), never with the clock, so its feet stay where they stand.
+- **What is fastened to something moves right after it, in the same step.** The gate lagged a frame behind the wall that carries it, and stopped half a px short of its place.
+- **A step towards it sets one free**: a rule that goes against the hand has to be seen. While he pulls away the cane is red and tight; as he goes back it hangs through, and at 22 px he is free.
+- **Two sentences, both in the first half minute.** "None enter" belongs to its first move, "None leave" to its net. As the net came fifth, the Knight never had it before the wall began to walk.
+- **On the page, play each fight on into its next round.** `e.scripted` stayed on after an end that is played out, so after the Black Knight and after the Shadows of Despair nobody ever came back.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -936,3 +953,6 @@ glass and all the rest of its fight, `freed.py` the small one.
 - 2026-12-25: the Shadows of Despair drawn anew: 80 drawings a view, 640 in all (idle 10, walk 8, call_windup 3, call 6, embrace_windup 4, embrace 4, empty 6, fade 5, rise 5, dash 4, burnt 4,
   dazed 6, death 15), in the game and on the page (cell 100, three pages), with the Book (idle 16, shake 18). A fight of its own: The Long Shadow, Come Here, Round and Round, Everyone Leaves,
   The Red Scarf, You Were Always Alone, and an end that is lost, as the story has it. Waiting for the verdict.
+- 2026-12-25: the Thornwall Sentinel drawn anew: 93 drawings a view, 744 in all (idle 8, walk 8, side 8, cast_windup 4, cast 5, heave 6, shut_windup 4, shut 6, plant_windup 3, plant 4, dig 4,
+  jolt 3, fall 5, bare 6, mend 5, death 14), in the game and on the page (cell 148, six pages), with the Gate of Sylvanreach (idle 16, shake 20). A fight of its own: Take Root, None Enter,
+  Wait a Bit, Over and Under, None Leave, The Wall Walks. Waiting for the verdict.

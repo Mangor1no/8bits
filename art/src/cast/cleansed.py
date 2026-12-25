@@ -2,8 +2,9 @@
 Old Grumbles the troll, the Marshmother, the Forge Warden and Ember. beasts.Beast sprites on
 their own frame sizes, idle and talk. Ember, being small and always about, also walks, and is drawn from all four sides.
 All of them are drawn by hand, and all but Ember from the front alone, the old runner, the small scorpion, the empty armour that is left of the Shade
-Sentinel, the Council Stone that is left of the Echo, the Banner of Concord that is left of the Vanguard and the Book, that comes when the Shadows of Despair have gone, too (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py, handdrawn/golem/freed.py, handdrawn/drake/freed.py, handdrawn/warden/freed.py,
-handdrawn/scorpion/freed.py, handdrawn/sentinel/remains.py, handdrawn/echo/freed.py, handdrawn/vanguard/freed.py, handdrawn/despair/freed.py).
+Sentinel, the Council Stone that is left of the Echo, the Banner of Concord that is left of the Vanguard, the Book, that comes when the Shadows of Despair have gone, and the Gate of Sylvanreach that is left of its Sentinel, too (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py, handdrawn/golem/freed.py, handdrawn/drake/freed.py, handdrawn/warden/freed.py,
+handdrawn/scorpion/freed.py, handdrawn/sentinel/remains.py, handdrawn/echo/freed.py, handdrawn/vanguard/freed.py, handdrawn/despair/freed.py,
+handdrawn/thornwall/freed.py).
 """
 from cast.beasts import Beast, hand_drawn
 
@@ -26,5 +27,6 @@ STONE = Beast('The Council Stone', hand_drawn('council-stone', (48, 62, 27, 7)),
 BANNER = Beast('The Banner of Concord', hand_drawn('banner-of-concord', (30, 82, 9, 3)), [('idle', 12), ('shake', 18)], dirs=('down',), size=(88, 96), anchor=(30, 82),
                ms={'idle': 125, 'shake': 167})
 BOOK = Beast('The Book', hand_drawn('the-book', (36, 72, 14, 4)), [('idle', 16), ('shake', 18)], dirs=('down',), size=(72, 80), anchor=(36, 72), ms={'idle': 167, 'shake': 125})
-CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER, SCORPION, STONE, BANNER, BOOK]
+GATE = Beast('The Gate of Sylvanreach', hand_drawn('gate-of-sylvanreach', (88, 114, 44, 4)), [('idle', 16), ('shake', 20)], dirs=('down',), size=(176, 136), anchor=(88, 116), ms={'idle': 167, 'shake': 125})
+CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER, SCORPION, STONE, BANNER, BOOK, GATE]
 PEOPLE = []

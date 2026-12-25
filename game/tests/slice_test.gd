@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "look"]
 
 var fails := 0
 var l: Node
@@ -78,7 +78,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 54, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 55, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -4181,6 +4181,379 @@ func despair() -> void:
 	hero.take_hit(10, again.position, blow)
 	await until(func(): return again.state == "rest" and folk.call().is_empty(), 120)
 	check(hero.dead and again.state == "rest" and folk.call().is_empty(), "when he has fallen nobody stays")
+
+
+func thornwall() -> void:
+	# its own fight: it pulls at everything, and what it has put into the ground is rotten there; if nothing is left to pull at, it falls on its back
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "thornwall")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var it: Thornwall = get_tree().get_first_node_in_group("boss")
+	check(it != null and it.title == "Thornwall Sentinel" and it.max_hp == Thornwall.HP, "the Thornwall Sentinel has a fight of its own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var wall := it.wall
+	var home := Wattle.Wall.HOME
+	var harm := func(move: String) -> int: return roundi(it.damage * float(Thornwall.HARM[move]))
+	var hurts := func(how: String) -> int: return roundi(it.max_hp * float(Thornwall.HURT[how]))
+	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
+	var fell := func(why: String) -> bool: return it.state in ["falls", "bare"] and it.why == why and it.bare_ms == Thornwall.LIES[why]
+	var feet := func() -> Array: return get_tree().get_nodes_in_group("roots").filter(func(f): return not f.is_queued_for_deletion())
+	check(Drift.columns(it.get_parent()).all(func(c): return c.size.x > 32 or c.size.y > 32), "a road has no columns")
+	await until(func(): return it.state_at >= 0, 300)
+	check(it.state == "waits" and wall.whole and not it.sprite.visible and not it.is_in_group("foe") and it.guard.get_parent() != null, "a wall, a guard on top of it, and nobody in it")
+	await until(func(): return it.state == "tears", 200)
+	await frames(2)
+	check(not wall.whole and it.sprite.visible and said.call("NONE ENTER..."), "it tears itself out of it, and there is a gap")
+	await until(func(): return it.state == "rest", 300)
+	await frames(2)
+	check(it.is_in_group("foe") and absf(it.position.y - Thornwall.LINE) < 1.0, "and stands in the way")
+
+	var stands := func(his: Vector2, half := 0) -> void:   # as at the beginning of a move
+		it._clears()
+		for n in get_tree().get_nodes_in_group("roots"):
+			n.remove_from_group("roots")
+			n.queue_free()
+		for n in [it.net, it.hook]:
+			if is_instance_valid(n):
+				n.queue_free()
+		wall.walks = false
+		wall.rots(-1)
+		wall.position.y = home
+		wall.from = home
+		wall.to = home
+		it.position = Vector2(120, Thornwall.LINE)
+		it.late = half == 1
+		it.hp = it.max_hp if half == 0 else it.max_hp / 2
+		it.shut_at = Game.now()
+		it.near_since = Game.now()
+		it.jolted = -9999
+		it._rest(1000000)
+		hero.set_physics_process(true)
+		hero.position = his
+		hero.velocity = Vector2.ZERO
+		hero.touch_move = Vector2.ZERO
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.toss_from = -10000
+		hero.sprite.position.y = 0.0
+		hero.kb_px = 0
+		hero.hp = 1000
+		it._face(his - it.position)
+		it.dir = it.aim
+	var does := func(move: String, his: Vector2, half := 0) -> void:
+		stands.call(his, half)
+		it.turn_i = Thornwall.TURNS[half].find(move)
+		it._next(hero)
+		check(it.attack == move, "(%s)" % move)
+
+	# it stands in the way
+	stands.call(Vector2(60, 90))
+	await frames(3)
+	check(hero.position.y >= home + Wattle.Wall.NEAR - 0.1, "nobody gets into the wall,")
+	stands.call(Vector2(120, 90))
+	it.position.x = 72
+	await frames(3)
+	check(hero.position.y >= home + Wattle.Wall.NEAR - 0.1, "and nobody through the gap")
+	stands.call(Vector2(30, 240))
+	await frames(170)
+	check(absf(it.position.x - Thornwall.FROM) < 2.0 and it.position.y == Thornwall.LINE and it.dir == 3, "wherever he goes it goes, too, and looks at him (%s)" % it.position)
+	stands.call(Vector2(210, 240))
+	await frames(30)
+	var x0 := it.position.x
+	await frames(30)
+	check(it.anim in ["side", "walk"] and absf(it.position.x - x0 - Boss.STALK * 0.5) < 2.0, "to the side, step by step (%d px)" % (it.position.x - x0))
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 40, "a blow is a blow (%d)" % (full - it.hp))
+
+	# Take Root
+	does.call("root", Vector2(120, 210))
+	await until(func(): return feet.call().size() == 1, 60)
+	var f: Wattle.Foot = feet.call()[0]
+	check(f.marker.holds(hero.position) and not f.rooted() and hero.hp == 1000, "one sees where a cane will come down")
+	await until(func(): return f.rooted(), 60)
+	await frames(1)
+	check(hero.hp == 1000 - harm.call("root") and f.is_in_group("foe"), "and there it grows in (%d)" % (1000 - hero.hp))
+	hero.safe_until = never
+	await until(func(): return it.state == "strains", 160)
+	check(it.roots().size() == Thornwall.ROOTS[0], "three of them stand there,")
+	await frames(20)
+	check(it.roots().all(func(r): return r.marker.visible and r.marker.holds((r.position + it.position) / 2.0)), "and then it pulls at them, and one sees where they will come along")
+	f = it.roots()[0]
+	hero.position = f.position.lerp(it.position, 0.3)
+	hero.safe_until = 0
+	hero.hp = 1000
+	await until(func(): return hero.hp < 1000, 80)
+	check(it.state == "pulls" and hero.hp == 1000 - harm.call("heave") and hero.kb_dir.dot((it.position - hero.position).normalized()) > 0.9, "whoever stands there goes along, to it (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "rest", 60)
+	await frames(20)
+	check(feet.call().is_empty(), "(and they are gone)")
+
+	does.call("root", Vector2(120, 210))
+	hero.safe_until = never
+	await until(func(): return it.state == "strains", 200)
+	full = it.hp
+	f = it.roots()[0]
+	var there := f.position
+	f.take_hit(10, hero.position, blow)
+	check(it.roots().size() == 2 and it.hp == full and f.way == Wattle.Foot.CUT, "one blow, and it is cut: it was rotten there")
+	await frames(20)
+	check(full - it.hp == hurts.call("snap") and it.state == "strains", "and it flies back at the hand that pulled (%d)" % (full - it.hp))
+	hero.position = there.lerp(it.position, 0.5) + Vector2(60, 0)
+	hero.safe_until = 0
+	await until(func(): return it.state == "rest", 120)
+	check(hero.hp == 1000, "beside them he is safe")
+	does.call("root", Vector2(120, 210))
+	hero.safe_until = never
+	await until(func(): return it.state == "strains", 200)
+	for r in it.roots():
+		r.take_hit(10, hero.position, blow)
+	await frames(2)
+	check(fell.call("root"), "cut them all, and it has nothing to pull at, and falls on its back")
+	await until(func(): return it.state == "bare", 60)
+	await frames(6)
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 60, "there it lies, open (%d)" % (full - it.hp))
+	await until(func(): return it.state == "rest", 300)
+	check(it.state == "rest" and it.anim != "bare", "till it has woven itself together again")
+	does.call("root", Vector2(120, 141))
+	await until(func(): return hero.hp < 1000, 160)
+	check(hero.hp == 1000 - harm.call("root"), "at its very feet he isn't safe from them")
+
+	# None Enter
+	stands.call(Vector2(120, 158))
+	it.shut_at = -100000
+	it._rest(1000000)
+	await until(func(): return it.state == "opens", 120)
+	check(it.state == "opens" and it.marker.holds(hero.position) and not it.marker.holds(Vector2(120, 139)) and not it.marker.holds(Vector2(120, 172)) and said.call("NONE ENTER..."), "who stands near it for long: its wings open")
+	await until(func(): return hero.hp < 1000, 80)
+	check(hero.hp == 1000 - harm.call("shut") and it.state == "shuts" and hero.kb_dir.y > 0.9, "and shut, and he is outside (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "rest", 60)
+	it._rest(1000000)
+	hero.position = Vector2(120, 158)
+	hero.kb_px = 0
+	await frames(200)
+	check(it.state == "rest", "it doesn't do it again so soon")
+	stands.call(Vector2(120, 139))
+	it.shut_at = -100000
+	it._rest(1000000)
+	await until(func(): return it.state == "holds", 200)
+	check(it.state == "holds" and hero.hp == 1000 and it.z_index == 1, "right at its breast there is room for him, and he is in there with it")
+	await frames(3)
+	check(it.ghost.visible, "(one sees him through its wings)")
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 60, "from in there a blow hurts it more (%d)" % (full - it.hp))
+	full = it.hp
+	it.take_hit(40, Vector2(120, 190), blow)
+	check(full - it.hp == 14, "from outside it is a shut gate (%d)" % (full - it.hp))
+	await until(func(): return it.marker.visible, 100)
+	check(it.marker.holds(hero.position), "then it notices him,")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("squeeze") and it.state == "squeezes", "and squeezes (%d)" % (1000 - hero.hp))
+	stands.call(Vector2(120, 139))
+	it.shut_at = -100000
+	it._rest(1000000)
+	await until(func(): return it.state == "holds", 200)
+	await frames(50)
+	hero.position = Vector2(170, 150)
+	await frames(4)
+	check(it.state == "rest" and hero.hp == 1000 and it.z_index == 0, "who slips out in time is free")
+
+	# Wait a Bit
+	does.call("hook", Vector2(80, 230))
+	await frames(4)
+	check(it.state == "aims" and it.marker.holds(hero.position) and it.marker.aims, "it aims at him")
+	await until(func(): return it.state == "reels", 90)
+	check(it.state == "reels" and hero.hp == 1000 - harm.call("hook"), "the thorns of this one point back (%d)" % (1000 - hero.hp))
+	var h: Wattle.Hook = it.hook
+	var d0 := Wattle.far(hero.position, it.position)
+	hero.hp = 1000
+	hero.hurt_until = 0
+	hero.safe_until = 0
+	hero.touch_move = (hero.position - it.position).normalized()
+	await frames(60)
+	var d1 := Wattle.far(hero.position, it.position)
+	check(d0 - d1 > 40.0 and d0 - d1 < 64.0 and hero.hp < 1000 and (1000 - hero.hp) % harm.call("thorn") == 0, "who pulls away is held, and they go in deeper (%d px nearer, %d)" % [d0 - d1, 1000 - hero.hp])
+	hero.safe_until = never
+	hero.hurt_until = 0
+	full = it.hp
+	hero.touch_move = (it.position - hero.position).normalized()
+	await until(func(): return it.state == "falls", 90)
+	hero.touch_move = Vector2.ZERO
+	check(fell.call("hook") and full - it.hp == hurts.call("snap"), "who goes back a little is free; and it pulls at nobody, and falls")
+	does.call("hook", Vector2(80, 200))
+	await until(func(): return it.state == "reels", 90)
+	hero.hp = 1000
+	hero.safe_until = 0
+	await until(func(): return hero.hp < 1000, 260)
+	check(hero.hp == 1000 - harm.call("thrown") and hero.toss_from > 0 and it.state == "pulls", "whom it has pulled all the way in, it throws (%d)" % (1000 - hero.hp))
+	does.call("hook", Vector2(80, 230))
+	await until(func(): return it.marker.landed_at >= 0 or it.state == "flings", 90)
+	hero.position = Vector2(150, 230)
+	await until(func(): return it.state == "tugs", 60)
+	h = it.hook
+	check(it.state == "tugs" and hero.hp == 1000 and h.is_in_group("foe"), "if it misses him it sticks in the ground")
+	h.take_hit(10, hero.position, blow)
+	await frames(2)
+	check(fell.call("hook"), "and one can cut that, too")
+	does.call("hook", Vector2(80, 230))
+	await until(func(): return it.marker.landed_at >= 0 or it.state == "flings", 90)
+	hero.position = Vector2(150, 230)
+	await until(func(): return it.state == "rest", 200)
+	check(it.state == "rest" and hero.hp == 1000, "or it gets it loose")
+
+	# Over and Under
+	does.call("stitch", Vector2(120, 200))
+	await until(func(): return it.seam.size() == 1, 90)
+	f = it.seam[0]
+	check(f.kind == Wattle.Foot.UNDER and f.marker.holds(hero.position), "under the ground it comes along,")
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("stitch"), "and up, and down again (%d)" % (1000 - hero.hp))
+	hero.safe_until = never
+	hero.position = Vector2(200, 270)
+	await until(func(): return it.state == "strains", 300)
+	check(it.seam.size() == Thornwall.STITCHES[0] and range(7).all(func(i): return it.seam[i].kind == (Wattle.Foot.UNDER if i % 2 == 0 else Wattle.Foot.OVER)) and Wattle.far(it.seam[6].position, hero.position) < 40.0, "over and under, seven times, and always after him")
+	await frames(10)
+	hero.position = (it.seam[2].position + it.seam[3].position) / 2.0
+	hero.hp = 1000
+	hero.safe_until = 0
+	check(it.seam[3].marker.holds(hero.position), "then one sees the seam,")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("seam") and it.state == "pulls", "and it is pulled tight (%d)" % (1000 - hero.hp))
+	does.call("stitch", Vector2(120, 200))
+	hero.safe_until = never
+	await until(func(): return it.seam.size() == 4 and it.seam[2].rooted(), 200)
+	full = it.hp
+	it.seam[2].take_hit(10, hero.position, blow)
+	await frames(2)
+	check(fell.call("stitch") and it.roots().is_empty(), "it is one cane: cut it anywhere, and all of it is loose")
+	await frames(20)
+	check(full - it.hp == hurts.call("snap"), "(and it flies back)")
+
+	# None Leave
+	does.call("net", Vector2(120, 240))
+	await until(func(): return it.state == "weaves" and it.net.fill > 0.1, 120)
+	var net := it.net
+	check(said.call("NONE LEAVE...") and net.knots.size() == 23 and net.holds(hero.position) and net.holds(Vector2(20, 290)) and net.holds(Vector2(220, 110)), "they go all over the ground, and nowhere one can stand")
+	var knot: Wattle.Knot = net.knots[11]
+	check(knot.is_in_group("foe"), "(there are knots in it)")
+	hero.position = knot.position + Vector2(0, 12)
+	full = it.hp
+	knot.take_hit(10, hero.position, blow)
+	hero.position = knot.position + Vector2(8, 4)
+	check(not net.holds(hero.position) and net.holds(knot.position + Vector2(0, 20)), "where one is cut there is a hole")
+	await until(func(): return it.state == "rest", 200)
+	check(hero.hp == 1000 and not is_instance_valid(net), "and there he stands when it is pulled")
+	does.call("net", Vector2(120, 240))
+	await until(func(): return hero.hp < 1000, 260)
+	check(hero.hp == 1000 - harm.call("net") and it.state == "pulls" and hero.toss_from > 0, "else it takes him along (%d)" % (1000 - hero.hp))
+	does.call("net", Vector2(120, 240))
+	hero.safe_until = never
+	await until(func(): return it.state == "weaves" and it.net.fill > 0.3, 160)
+	full = it.hp
+	it.net.knots[11].take_hit(10, hero.position, blow)
+	it.net.knots[12].take_hit(10, hero.position, blow)
+	await frames(2)
+	check(it.state == "weaves" and it.hp == full, "(two are not enough)")
+	it.net.knots[13].take_hit(10, hero.position, blow)
+	await frames(2)
+	check(fell.call("net") and full - it.hp == hurts.call("net"), "with three cut it tears, all of it (%d)" % (full - it.hp))
+
+	# it can be done, with a sword, in the time that there is
+	does.call("net", Vector2(120, 226))
+	await until(func(): return it.state == "weaves", 90)
+	for i in 160:
+		if not is_instance_valid(it.net) or it.state != "weaves":
+			break
+		var left: Array = it.net.knots.filter(func(k): return not k.is_cut and k.sprite.visible)
+		if left:
+			left.sort_custom(func(p, q): return p.position.distance_squared_to(hero.position) < q.position.distance_squared_to(hero.position))
+			var way: Vector2 = left[0].position - hero.position
+			hero.touch_move = way.normalized() * (1.0 if way.length() > 20.0 else 0.2)
+			hero.touch_attack = way.length() <= 22.0
+		await frames(1)
+	hero.touch_move = Vector2.ZERO
+	hero.touch_attack = false
+	check(fell.call("net"), "(one who is quick gets three of them)")
+
+	# The Wall Walks
+	stands.call(Vector2(100, 200), 1)
+	it.late = false
+	it._next(hero)
+	check(it.late and it.attack == "wall" and it.state == "goes", "in the second half it goes back to where it belongs,")
+	await until(func(): return it.state == "gate", 200)
+	await frames(24)
+	check(it.position == Vector2(120, home + 4) and it.dir == 2 and wall.rotten >= 0 and wall.sections[wall.rotten] == Wattle.Wall.ROTTEN and it.guard.does != Wattle.Guard.STANDS, "and is a gate again, and shut; and somewhere the wall is rotten")
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 14, "shut as it is a blow does little (%d)" % (full - it.hp))
+	await until(func(): return not get_tree().get_nodes_in_group("arrows").is_empty(), 60)
+	check(get_tree().get_nodes_in_group("arrows").size() == 1 and absf(get_tree().get_first_node_in_group("arrows").to.x - Wattle.Wall.middle(wall.rotten)) < 1.0, "the guard shows him where")
+	check(it.marker.visible and it.marker.holds(Vector2(200, home + 20)) and not it.marker.holds(Vector2(200, home + 40)), "one sees how far it will come,")
+	await until(func(): return it.steps == 1 and not wall.sliding(), 90)
+	check(absf(wall.position.y - home - Thornwall.STRIDE) < 1.0 and it.position.y == wall.position.y + 4, "and it comes, wall and all (%d px)" % (wall.position.y - home))
+	hero.position = Vector2(20, wall.position.y + 16)
+	hero.safe_until = 0
+	await until(func(): return hero.hp < 1000, 90)
+	check(hero.hp == 1000 - harm.call("step") and hero.position.y >= wall.position.y + 5.0, "it pushes him before it (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "presses", 500)
+	hero.hp = 1000
+	hero.safe_until = 0
+	hero.position = Vector2(60, 290)
+	await frames(30)
+	check(it.marker.holds(hero.position), "and at the end there is no room left")
+	await until(func(): return it.state == "withdraws", 90)
+	check(hero.hp == 1000 - harm.call("pressed"), "(%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "rest", 400)
+	check(wall.position.y == home and it.position.y == Thornwall.LINE and wall.rotten == -1, "then it goes back")
+
+	does.call("wall", Vector2(100, 200), 1)
+	hero.safe_until = never
+	await until(func(): return it.state == "gate", 200)
+	wall.rots(1)
+	var spot := wall.spot
+	await frames(2)
+	check(spot.is_in_group("foe") and spot.nearest(Vector2(50, 200)) == Vector2(50, wall.position.y), "where it is rotten one can strike it")
+	spot.take_hit(10, Vector2(60, 120), blow)
+	check(wall.sections[1] == Wattle.Wall.HOLED, "one blow, and there is a hole,")
+	spot.take_hit(10, Vector2(60, 120), blow)
+	hero.position = Vector2(63, wall.position.y + 8)
+	await until(func(): return it.steps == 1 and not wall.sliding(), 90)
+	check(it.state == "gate" and hero.position.y > wall.position.y and wall.sections[1] == Wattle.Wall.TORN, "two, and it isn't wide enough yet,")
+	spot.take_hit(10, Vector2(60, 120), blow)
+	check(wall.sections[1] == Wattle.Wall.OPENED and wall.opened(63) and not wall.opened(40) and not spot.is_in_group("foe"), "three, and it is open")
+	await frames(2)
+	check(not it.marker.holds(Vector2(63, wall.position.y + 12)) and it.marker.holds(Vector2(20, wall.position.y + 12)) and it.band.holds(Vector2(120, wall.position.y + 12)), "there it is safe,")
+	hero.position = Vector2(63, wall.position.y + 10)
+	full = it.hp
+	await until(func(): return it.state == "falls", 90)
+	check(fell.call("wall") and full - it.hp == hurts.call("wall") and wall.position.y == home and hero.position.y < it.position.y + 4.0, "and it walks over him, and he is through: the wall falls behind him (%d)" % (full - it.hp))
+	await until(func(): return it.state == "rest", 500)
+	await frames(3)
+	check(it.position.y == Thornwall.LINE and not wall.whole, "and at home it has grown again")
+
+	# the end
+	stands.call(Vector2(160, 190), 1)
+	hero.safe_until = 0
+	it.position = Vector2(150, Thornwall.LINE)
+	it.take_hit(100000, hero.position, blow)
+	check(not it.dead and it.hp == 1 and it.state == "goes_home" and not it.is_in_group("foe"), "it is over, and it goes home")
+	await until(func(): return it.dead, 260)
+	check(it.dead and it.position == Vector2(120, home + 4) and it.dir == 2 and it.anim == "death", "to where it belongs")
+	await until(func(): return it.freed != null, 260)
+	check(it.freed != null and it.freed.entry["name"] == "The Gate of Sylvanreach" and it.freed.global_position == it.global_position, "what it was stands there, open")
+	await frames(100)
+	check(wall.flowers_at > 0 and it.ground.spreads > 0 and it.guard.does == Wattle.Guard.BOWS and said.call("COME IN."), "the wall is in flower, and the guard bows")
+	await frames(70)
+	var sing := 0
+	for n in it.guard.get_parent().get_children():
+		sing += int(n is Wattle.Bird and n.frame % 8 >= 4)
+	check(sing == 3, "and those from the forest come, sit down on it, and sing (%d)" % sing)
+	await wait_for("overworld.gd", 900)
 
 
 func look() -> void:

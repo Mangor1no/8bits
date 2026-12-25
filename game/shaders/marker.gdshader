@@ -38,7 +38,7 @@ void fragment() {
 			float r = max(length(p), 0.01);
 			full = edge < fill;
 			bool line_ = off < 0.0 ? r > FEET - 1.6 : r > radius - 3.0 || off < 1.57 && r * sin(off) < 1.3 && r > FEET;
-			edge = r > radius || off < 0.0 && r > FEET ? 2.0 : line_ ? 0.9 : min(edge, 0.85);
+			edge = r > radius || off < 0.0 && r > FEET ? 2.0 : r < hole ? 0.0 : line_ ? 0.9 : min(edge, 0.85);
 		}
 		if (far > 0.0) {
 			float along = dot(p, way) / far;
