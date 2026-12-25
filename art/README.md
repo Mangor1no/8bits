@@ -119,7 +119,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
-  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, the Codex Guardian and the Empty Pedestal, the Hollow Keeper of Chapter 21, who leaves a leaf of the journal, and Lio's Doubt, in three sizes, and Lio at Sixteen. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, the Codex Guardian and the Empty Pedestal, the Hollow Keeper of Chapter 21, who leaves a leaf of the journal, Lio's Doubt, in three sizes, and Lio at Sixteen, and the Gloom Colossus, which was nobody but a thousand small ones. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
@@ -167,9 +167,13 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   The square of Wickhaven as Lio's Doubt dreams it and as it is, the banner, the table, the statue's boots, candles, the five friends as shadows, the cake and how it goes off, the windows' eyes and
   what they see, what he says to himself, footprints, soot, the hug and the letters: `python3 -m handdrawn.doubt.things` writes `sprites/enemies/doubt-{ground,banner,table,statue,candle,shade,cake,boom,eye,look,ink,step,puff,hug,word}.png`,
   and `python3 -m handdrawn.doubt.freed` draws Lio at Sixteen.
+  The Eclipse Fields by night and in the light, in six gusts of wind, the small ones that the Gloom Colossus is made of, the black sun as it hangs, as it lies in the wheat and as it is struck, its hand and
+  where that comes down, dust, footprints, sheaves, the wheat before Lio's feet, how one of them lets go, the lights, what it says, Lio's light in it, the count and the army on the horizon:
+  `python3 -m handdrawn.colossus.things` writes `sprites/enemies/colossus-{field,small,sun,hand,mark,thud,print,sheaf,tuft,free,mote,bubble,glow,count,army}.png`. `bosses.json` has, for every one of its drawings, where its
+  feet, its wrists and the black sun are (`rig`), and how far a stride takes it (`go`): the game sets its feet and lays its arms by that.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
-  the Gloom Colossus. Things that stay put in the world (the Beacon) do not turn with the boss.
+  nobody any more; the Gloom Colossus was the last.
 - **From LPC layers** ([src/builders/boss_people.py](src/builders/boss_people.py), credited in
   [LPC-CREDITS.md](LPC-CREDITS.md)): the Hollow Keeper in his last stage
   (villains-and-bosses.md §2; T-visor, frosted gauntlets, the black lantern, the black greatsword, light through the

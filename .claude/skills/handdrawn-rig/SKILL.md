@@ -823,6 +823,26 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **Try the fight with a bot that goes the wrong way.** The bow's dash is a flip backwards: it threw him away from the friend he was running to, each time, and
   two whole rounds were lost before anybody noticed why.
 
+## One made of many (Gloom Colossus, 2026-12-25)
+`src/handdrawn/colossus/`: a thousand small ones on one another's shoulders, with the black sun for a head. `drawing.py` puts them on its limbs, `small.py` draws one of them from eight sides,
+`fields.py` the wheat by night and in the light, `things.py` all the rest, `poses.rig` tells the game where its joints are.
+- **Many are placed by a rule, on a body that is planned as ever.** Limbs and trunk are rows of heads, each row turned by half a head against the one under it, each head lit by where it is, and the
+  nearest covers the others (`Eye`). Then it is one silhouette first and a crowd second. Loose heads at the edge, and two eyes here and there, do more for that than more heads.
+- **What it does is what a crowd does.** They climb, lose their hold, run home, close a ring, carry the sun. None of it is a giant's move with small ones on top.
+- **All of it stands on somebody**, so that is where one strikes it, and what is up there comes down by itself. A boss of this size needs one place that Lio can reach, and that place has to matter.
+- **The joints of every drawing are numbers in `bosses.json`** (`rig`: feet, wrists, head; `go`: how far each drawing of a stride takes it). The game plants its feet and lays the arms by them. The depth in
+  the picture has to be the same number there as in the drawing (.35): with .5 in the game a planted foot slid 6 px up and down the picture.
+- **One formula draws the hand, its warning, and who is under it**, finger by finger. So the gaps in the warning are true, and one can stand in them. The same for its evening shadow, in game and page.
+- **It must not stand before Lio.** Its room ends well above the lower edge, steps that would bring it between us and him cost it more, it falls away from him, and it is built again behind him.
+- **What lies there has to lie inside the picture**: where its head comes down, where the sun rolls to, where it is carried, each has a box of its own.
+- **Only those flash who are struck**, as whole round heads with a ragged edge. The entire giant in white is a hole in the picture, and a straight-edged block of white is a ruler. The number stands at the foot that was struck.
+- **No tint on a black figure**: eight per cent of gold over all of it made the black sun brown.
+- **The field is the score.** Each light turns the wheat under it gold, and nobody has to explain who is winning. It is a rule, too: whoever stands in it lets go. Then the boss has to know it, and keep out of it.
+- **Many lights at one blow are one number.** Twelve small numbers on one spot are a smear.
+- **More HP doesn't lengthen a fight in which most of it goes by fixed shares.** 30 % more added five seconds. Measure first, state by state, what takes how much.
+- **The page's engine asks its objects for `lights`, `near`, `struck`, `aims`, `drawList`, `fire`, `hold`, `over`, `ground`.** A method of one's own with such a name is called by it, and breaks the page.
+- **Count the specks by script** (`pinholes`, in every drawing of every view): one missing pixel in its corona had blinked in 149 of 976 drawings.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -1020,3 +1040,6 @@ glass and all the rest of its fight, `freed.py` the small one.
 - 2026-12-25: Lio's Doubt drawn anew, in three sizes: 240 drawings a view, 1920 in all (big, and smaller as `mid_`: idle 8, walk 8, okay 7, second 11, other 11, toss 8, go 16, trip 11, hide 7, leave 7,
   reel 6; swell 4, grow 6, mid_shrink 6, small_shrink 6; small_idle 8, small_walk 6, small_offer 4), in the game and on the page (cell 140, ten pages), with Lio at Sixteen (idle 16, shake 26).
   A fight of his own: They'll Leave, Okay Okay Okay, Second Thoughts, Burnt Cake, Don't Go, Don't Look, and it ends with a hug. Waiting for the verdict.
+- 2026-12-25: the Gloom Colossus drawn anew: 122 drawings a view, 976 in all (idle 8, start 8, cross_l 10, cross_r 10, stop 4, sow_windup 3, sow 5, sow_back 5, reach_windup 4, reach 4, back 3, tower_windup 5,
+  tower 3, totter 6, topple 5, clap_windup 3, clap 4, full 6, build 10, death 16), in the game and on the page (cell 180, ten pages). A fight of its own: In Its Stride, The Hand, A Handful, Like a Tower,
+  Room for One More, Not a Sound, and nobody strikes it down. Waiting for the verdict.

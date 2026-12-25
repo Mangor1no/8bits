@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look"]
 
 var fails := 0
 var l: Node
@@ -5700,6 +5700,409 @@ func doubt() -> void:
 	await until(func(): return he.dead, 400)
 	await frames(6)
 	check(he.dead and he.freed != null and he.freed.entry["name"] == "Lio at Sixteen" and not is_instance_valid(he.hug) and not hero.dead and level().hud.title == "Happy birthday, Lio", "and there he is: sixteen, and it is only a cake")
+	await wait_for("overworld.gd", 900)
+
+
+func colossus() -> void:
+	# a fight of its own: all of it stands on those at its feet, and whatever comes off it can be struck, and is a light for good; no blow ends it: they let go of each other
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "colossus")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var it: GloomColossus = get_tree().get_first_node_in_group("boss")
+	check(it != null and it.title == "Gloom Colossus" and it.max_hp == GloomColossus.HP, "the Gloom Colossus has a fight of its own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var here := it.get_parent()
+	var harm := func(move: String) -> int: return roundi(it.damage * float(GloomColossus.HARM[move]))
+	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
+	var group := func(name_: String) -> Array: return get_tree().get_nodes_in_group(name_).filter(func(n): return not n.is_queued_for_deletion())
+	var small := func(does_: int) -> Array: return group.call("small").filter(func(s): return s.does == does_)
+	var things := func(kind) -> Array: return here.get_children().filter(func(n): return not n.is_queued_for_deletion() and is_instance_of(n, kind))
+	check(level().blocks.get_children().filter(func(s): return s.shape.size.x <= 32 and s.shape.size.y <= 32).size() == Crowd.SHEAVES.size() and it.field.sheaves.size() == 4, "a wheat field has no broken columns, but sheaves")
+	await until(func(): return it.state == "waits", 300)
+	await frames(2)
+	check(not it.is_in_group("foe") and small.call(Crowd.Small.HOLDS).size() == 10 and it.count.shown == 1000.0 and it.field.gold() == 0, "a thousand of them, five at each foot, and it is dark over all the fields")
+	await until(func(): return things.call(Crowd.Bubble).size() == 1, 100)
+	check(things.call(Crowd.Bubble).size() == 1, "it opens its mouth, and there is nothing in it")
+	await until(func(): return said.call("IT DOESN'T EVEN TALK."), 200)
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(said.call("IT DOESN'T EVEN TALK.") and it.hp == full, "(nobody strikes it then)")
+	await until(func(): return it.state == "rest", 300)
+	await frames(2)
+	check(said.call("THAT'S WORSE.") and it.is_in_group("foe"), "so it begins")
+	var kinds := {}
+	for tex: Texture2D in [it.base_sheet] + it.pages.filter(func(p): return p.resource_path.contains("colossus")):
+		var img: Image = tex.get_image()
+		for y in range(0, img.get_height(), 7):
+			for x in range(0, img.get_width(), 7):
+				kinds[roundi(img.get_pixel(x, y).a * 255.0)] = true
+	check(kinds.size() == 2 and kinds.has(0) and kinds.has(255), "none of its pictures is half there %s" % [kinds.keys()])
+	check("IT DOESN'T EVEN TALK. THAT'S WORSE. THAT'S NOT A WAVE. THAT'S EVERYTHING.".replace(" ", "").split("").has("Q") == false and Array("IT DOESN'T EVEN TALK. THAT'S WORSE. THAT'S NOT A WAVE. THAT'S EVERYTHING.".replace(" ", "").split("")).all(func(ch): return Birthday.LETTERS.contains(ch)), "and every letter that is needed is drawn")
+
+	var stands := func(his: Vector2, second := false, at := Vector2(120, 180)) -> void:        # as at the beginning of a move
+		it._off()
+		if it.inside:
+			it._lets_out(false)
+		for s in group.call("small"):
+			s.remove_from_group("small")
+			s.queue_free()
+		it.position = at
+		it.hp = it.max_hp / 2 - 40 if second else it.max_hp
+		it.told["half"] = true
+		it.last = false
+		it.turn_i = 0
+		it.strides_i = 0
+		it.fell_at = -100000
+		it._rest(1000000)
+		it._gathers()
+		for s in small.call(Crowd.Small.HOLDS):
+			s.position = it.foot(s.side) + Vector2.from_angle(TAU * (s.slot + 0.5) / GloomColossus.BASE) * Vector2(14, 8)
+		it.field.mask.fill(Color.BLACK)
+		it.field.pools.clear()
+		it.lights.all.clear()
+		hero.set_physics_process(true)
+		hero.visible = true
+		hero.position = his
+		hero.velocity = Vector2.ZERO
+		hero.touch_move = Vector2.ZERO
+		hero.touch_attack = false
+		hero.step_until = 0
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.toss_from = -Hero.TOSS_MS
+		hero.sprite.position.y = 0.0
+		hero.kb_px = 0
+		hero.hp = 1000
+		it._face((his - at) / Vector2(1, Lesson.FLAT))
+		it.dir = it.aim
+	var begins := func(move: String) -> void:
+		it.attack = move
+		it._begins(hero)
+		check(it.attack == move and it.state != "rest", "(%s)" % move)
+	var does := func(move: String, his: Vector2, second := false, at := Vector2(120, 180)) -> void:
+		stands.call(his, second, at)
+		await frames(1)
+		begins.call(move)
+	var dark := func(at: Vector2) -> bool:                                                    # the black sun is drawn there
+		var p := (at - it.position - it.sprite.position - it.sprite.offset).round()
+		var frame_ := Vector2(it.sprite.frame % it.sprite.hframes, it.sprite.frame / it.sprite.hframes) * it.cell
+		return it.sprite.texture.get_image().get_pixelv(Vector2i(frame_ + p)).get_luminance() < 0.06
+
+	# where its feet and the black sun are
+	for d in 8:
+		stands.call(Vector2(120, 180) + Lesson.toward(d * PI / 4.0) * 60.0)
+		await frames(3)
+		check(it.dir == d and dark.call(it.head()) and dark.call(it.head() + Vector2(6, 0)) and not dark.call(it.head() + Vector2(13, 0)) and it.foot(0).distance_to(it.foot(1)) > 6.0, "seen from there (%d) the black sun is where it is drawn" % d)
+	stands.call(Vector2(120, 240))
+	check(it.nearest(Vector2(80, 190)).x < 120.0 and it.nearest(Vector2(160, 190)).x > 120.0, "and a blow meets the foot that is nearer")
+
+	# those at its feet
+	stands.call(Vector2(90, 196))
+	var side: int = it.near_foot(hero.position)
+	full = it.hp
+	for i in 12:
+		if it.holding(side).size() < 5:
+			break
+		it.take_hit(20, hero.position, blow)
+	check(it.holding(side).size() == 4 and it.holding(1 - side).size() == 5 and full - it.hp == ceili(it.max_hp * GloomColossus.HOLD / 20.0) * 20, "for a few blows one of them at that foot lets go (%d HP)" % (full - it.hp))
+	await until(func(): return it.field.gold() > 0, 120)
+	await frames(30)
+	check(it.field.gold() > 300 and it.lights.all.size() == 1, "is a light, and hangs over the wheat, and under it that is gold (%d px)" % it.field.gold())
+	check(it.field.lit(it.lights.all[0][1]) and not it.field.lit(Vector2(120, 20)), "(only there)")
+	while it.holding(side).size() > 0 and it.hp > it.max_hp / 2:
+		it.take_hit(40, hero.position, blow)
+	await frames(2)
+	check(it.state == "totters" and it.way.dot((hero.position - it.position).normalized()) < 0.0, "a foot that nobody holds any more: it totters, away from Lio,")
+	full = it.hp
+	it.take_hit(20, hero.position, blow)
+	check(full - it.hp == roundi(20 * GloomColossus.OPEN["totters"]) and full - it.hp > 20, "(and a blow does more then)")
+	await until(func(): return it.state == "tips", 200)
+	it.lights.all.clear()
+	it.field.pools.clear()
+	it.field.mask.fill(Color.BLACK)
+	check(not it.sprite.visible and it.sun.visible and small.call(Crowd.Small.FALLS).size() == GloomColossus.PLACES.size(), "and comes apart as it falls,")
+	await until(func(): return it.state == "apart", 60)
+	await frames(2)
+	check(it.position.distance_to(hero.position) > 50.0 and hero.hp == 1000 and small.call(Crowd.Small.DAZED).size() + small.call(Crowd.Small.FALLS).size() > 25, "far from him; there they sit, and hold their heads (%d)" % small.call(Crowd.Small.DAZED).size())
+	await frames(28)
+	check(it.nearest(hero.position) == it.position and it.sun.position.distance_to(it.position) < 2.0, "the black sun lies in the wheat, and can be struck,")
+	full = it.hp
+	it.take_hit(20, hero.position, blow)
+	check(full - it.hp == roundi(20 * GloomColossus.OPEN["apart"]), "harder than anything")
+	var one: Crowd.Small = small.call(Crowd.Small.DAZED)[0]
+	full = it.hp
+	var were: int = it.freed_i
+	one.take_hit(10, hero.position, blow)
+	check(one.dead and it.freed_i == were + 1 and full - it.hp == roundi(it.max_hp * GloomColossus.ONE), "whoever is struck there never comes back")
+	await until(func(): return small.call(Crowd.Small.HOME).size() > 0, 200)
+	check(small.call(Crowd.Small.HOME).size() > 0, "the others get up, and run to the sun")
+	one = small.call(Crowd.Small.HOME)[0]
+	one.position = it.position + (Vector2(120, 190) - it.position).normalized() * 80.0
+	for px: float in [10.0, 26.0, 42.0]:
+		it.field.warms(one.position.move_toward(it.position, px), 19.0)
+	full = it.hp
+	await until(func(): return not is_instance_valid(one) or one.dead, 120)
+	check(it.freed_i > were + 1 and it.hp < full, "who gets into the light on his way isn't afraid any more")
+	await until(func(): return it.state == "builds", 500)
+	check(it.state == "builds" and it.sprite.visible and not it.sun.visible and GloomColossus.BUILDS_IN.grow(2).has_point(it.position), "and where they have carried it they stand on each other again")
+	await until(func(): return it.state == "rest", 100)
+	await frames(2)
+	check(it.holding(0).size() == 5 and it.holding(1).size() == 5, "five at each foot")
+	stands.call(Vector2(120, 270))
+	await frames(3)
+	it.field.warms(it.foot(0) + (it.foot(0) - it.foot(1)).normalized() * 9.0, 19.0)
+	await frames(30)
+	check(it.holding(0).size() == 5, "those who hold a foot in the light have no time to notice it,")
+	await until(func(): return it.holding(0).size() < 5, 300)
+	check(it.holding(0).size() < 5 and it.holding(1).size() == 5, "but at last they do (%d, %d)" % [it.holding(0).size(), it.holding(1).size()])
+
+	# In Its Stride
+	stands.call(Vector2(120, 262))
+	begins.call("stride")
+	var planted: Vector2 = it.foot(1 - it.by)
+	var at_: Vector2 = it.lands[it.by]
+	check(it.state == "strides" and it.marker.visible and it.marker.position == at_.round() and Lesson.far(at_, hero.position) < Lesson.far(planted, hero.position), "it strides after him, and one sees where its foot will come down,")
+	var slides := 0.0
+	var trod := false
+	for i in 200:
+		await frames(1)
+		if it.struck and not trod:
+			trod = true
+			check(it.seen(it._down(it._part(it.by)), it.dir).distance_to(at_ - it.position) < 3.0 and small.call(Crowd.Small.DAZED).size() + small.call(Crowd.Small.FALLS).size() == 1 and hero.hp == 1000, "there it is, and somebody loses his hold")
+			check(group.call("trodden").size() == 1, "(the wheat lies flat there)")
+		if it.anim != "start":
+			break
+		slides = maxf(slides, (it.position + it.seen(it._down(it._part(1 - it.by)), it.dir)).distance_to(planted))
+	check(trod and slides < 4.0, "and the other one stands where it stood (%.1f px)" % slides)
+	await until(func(): return it.state == "rest", 200)
+	check(it.position.y > 190.0 and GloomColossus.ROOM.grow(2).has_point(it.position), "so it comes nearer")
+	await until(func(): return small.call(Crowd.Small.HOME).size() > 0, 200)
+	check(small.call(Crowd.Small.HOME).size() > 0 and it.holding(0).size() == 5, "and he who fell off runs after it")
+	stands.call(Vector2(120, 262))
+	begins.call("stride")
+	hero.position = it.lands[it.by]
+	await until(func(): return it.struck, 60)
+	check(hero.hp == 1000 - harm.call("step"), "whoever is under its foot feels it (%d)" % hero.hp)
+	stands.call(Vector2(120, 250), true)
+	it.strides_i = 1
+	begins.call("stride")
+	check(it.steps == GloomColossus.STRIDES[1], "in the second half it doesn't stop so soon")
+	for his: Vector2 in [Vector2(14, 160), Vector2(226, 160), Vector2(120, 296), Vector2(14, 296), Vector2(226, 296)]:
+		stands.call(his, true, Vector2(120, 200))
+		it.strides_i = 1
+		it.attack = "stride"
+		it._begins(hero)
+		var out := 0.0
+		for i in 260:
+			await frames(1)
+			out = maxf(out, it.position.distance_to(it.position.clamp(GloomColossus.ROOM.position, GloomColossus.ROOM.end)))
+			if it.state == "rest":
+				break
+		check(out <= 12.0, "it stays in its room, wherever he is (%s: %d px)" % [his, out])
+	for light in [Rect2i(0, 0, 118, 304), Rect2i(118, 0, 122, 304)]:
+		stands.call(Vector2(120, 236))
+		it.field.mask.fill_rect(light, Color.WHITE)
+		begins.call("stride")
+		check(not it.field.lit(it.lands[it.by]), "and as long as there is a dark place it keeps its foot out of the light")
+	var hides := []
+	for x in range(60, 190, 10):
+		for y in range(170, 240, 10):
+			stands.call(Vector2(x, y))
+			if it._stride(hero, "start"):
+				var b: Vector2 = it.from + it.ahead(it.dir) * (float(it.info["go"]["start"][-1]) + 10.0)
+				if b.y > y - 8.0 and absf(b.x - x) < 34.0:
+					hides.append(Vector2(x, y))
+	it._off()
+	check(hides.size() < 25, "and it seldom comes to stand before him, where one doesn't see him (%d places of 91)" % hides.size())
+
+	# The Hand
+	await does.call("hand", Vector2(120, 262))
+	await frames(2)
+	var print_: Crowd.Print = group.call("print")[0]
+	check(it.state == "hand_up" and print_.holds(hero.position), "it reaches for him, and one sees its whole hand,")
+	var gap := print_.position + Lesson.toward(print_.way * PI / 4.0) * 46.0
+	var finger := print_.position + Lesson.toward(print_.way * PI / 4.0 + deg_to_rad(17)) * 46.0
+	check(not print_.holds(gap) and print_.holds(finger), "and that there is room between its fingers")
+	hero.position = gap
+	await until(func(): return it.state == "hand_lies", 100)
+	await frames(2)
+	var hand: Crowd.Hand = group.call("hand")[0]
+	check(hero.hp == 1000 and hand.is_in_group("foe") and hand.position == print_.position and things.call(Crowd.Arm).size() == 1, "there one is safe")
+	full = it.hp
+	hand.take_hit(20, hero.position, blow)
+	check(full - it.hp == 20 and not hand.dead, "it lies there, and can be struck, too,")
+	for i in 3:
+		hand.take_hit(20, hero.position, blow)
+	check(hand.dead and small.call(Crowd.Small.FALLS).size() >= 10, "and after a few blows it falls apart (%d of them)" % small.call(Crowd.Small.FALLS).size())
+	await until(func(): return it.state == "rest", 200)
+	check(it.anim == "idle", "so it takes back what is left of its arm")
+	await does.call("hand", Vector2(120, 262))
+	await until(func(): return it.state == "hand_lies", 100)
+	await frames(2)
+	check(hero.hp == 1000 - harm.call("hand"), "whoever stays under it is hurt (%d)" % hero.hp)
+	hero.position = Vector2(20, 290)
+	await until(func(): return it.state == "rest", 200)
+	check(group.call("hand").is_empty() and small.call(Crowd.Small.DAZED).size() + small.call(Crowd.Small.FALLS).size() >= 10, "and in the end it falls apart by itself")
+	for his: Vector2 in [Vector2(6, 303), Vector2(234, 303), Vector2(6, 62), Vector2(234, 62), Vector2(120, 303)]:
+		for way_ in [Vector2(120, 180), Vector2(198, 240), Vector2(42, 150)]:
+			stands.call(his, false, way_)
+			it.attack = "hand"
+			it._begins(hero)
+			if not it.print_.holds(his):
+				check(false, "it can't reach him at %s from %s" % [his, way_])
+	check(true, "there is no corner where it doesn't reach")
+
+	# A Handful
+	await does.call("sow", Vector2(120, 262))
+	await until(func(): return it.state == "rest", 200)
+	var thrown: Array = small.call(Crowd.Small.FALLS)
+	check(it.sown == GloomColossus.SOWS and thrown.size() >= 5 and thrown.all(func(s): return is_instance_valid(s.ring)), "it sows them over the field, and one sees where each will come down (%d in the air)" % thrown.size())
+	var near_: Crowd.Small = thrown[-1]
+	hero.position = near_.to
+	hero.safe_until = 0
+	await until(func(): return not is_instance_valid(near_) or near_.does != Crowd.Small.FALLS, 100)
+	check(hero.hp == 1000 - harm.call("sow"), "there one gets it on the head (%d)" % hero.hp)
+	await frames(2)
+	check(small.call(Crowd.Small.DAZED).size() >= 5 and not group.call("small").any(func(s): return s.does == Crowd.Small.DAZED and is_instance_valid(s.ring) and not s.ring.is_queued_for_deletion() and s.ring.landed_at < 0), "and then they sit there")
+	await does.call("sow", Vector2(120, 262), true)
+	await until(func(): return it.state == "sows_back", 100)
+	check(it.state == "sows_back", "and in the second half it sows on its way back, too")
+	await until(func(): return it.state == "rest", 100)
+
+	# Like a Tower
+	await does.call("tower", Vector2(200, 262))
+	await frames(2)
+	var evening: Crowd.Evening = things.call(Crowd.Evening)[0]
+	check(it.state == "tower_up" and not it.marker.visible and evening.position == it.position, "its shadow is as long as it is tall,")
+	hero.position = Vector2(60, 262)
+	await until(func(): return it.marker.visible, 100)
+	check(evening.way.dot(((hero.position - it.position) / Vector2(1, Lesson.FLAT)).normalized()) > 0.98 and it.marker.holds(it.position + evening.way * Vector2(1, Lesson.FLAT) * 100.0), "and goes round after him; then it stays where it is, and that is where it will fall,")
+	hero.position = it.position + evening.way * Vector2(1, Lesson.FLAT) * 100.0 + evening.way.orthogonal() * 24.0
+	check(not it.marker.holds(hero.position), "beside it one is safe")
+	var stays: Vector2 = it.way
+	var red := Game.now()
+	await until(func(): return it.state == "tips", 200)
+	check(it.way == stays and Game.now() - red > it._long("tower_up") * 0.4, "it doesn't come after him any more, and he has the time for that (%d ms)" % (Game.now() - red))
+	await until(func(): return it.state == "apart", 200)
+	await frames(2)
+	check(hero.hp == 1000 and it.position.distance_to(it.from) < 2.0 or it.position == it.lies, "and there it lies")
+	check(small.call(Crowd.Small.DAZED).size() + small.call(Crowd.Small.FALLS).size() > 25 and it.OPEN["apart"] > 1.0 and Lesson.far(it.position, hero.position) < 70.0, "which is the best chance there is (%d of them)" % small.call(Crowd.Small.DAZED).size())
+	for ago: int in [1000, GloomColossus.AGAIN + 1]:
+		stands.call(Vector2(120, 240))
+		it.fell_at = Game.now() - ago
+		it.turn_i = GloomColossus.TURNS[0].find("tower")
+		it._next(hero)
+		check((it.attack == "tower") == (ago > GloomColossus.AGAIN), "(it doesn't do that again at once: %d ms, %s)" % [ago, it.attack])
+	for y: float in [216.0, 296.0]:
+		stands.call(Vector2(120, y), false, Vector2(120, 160))
+		it.turn_i = GloomColossus.TURNS[0].find("hand")
+		it._next(hero)
+		check(it.attack == ("stride" if Lesson.far(hero.position, it.position) > GloomColossus.AFAR else "hand"), "whoever is far away has it come nearer first (%d, %s)" % [y, it.attack])
+	await does.call("tower", Vector2(120, 262))
+	await until(func(): return it.state == "apart", 300)
+	check(hero.hp == 1000 - harm.call("tower"), "whom it falls on it hurts more than anything (%d)" % hero.hp)
+	for his: Vector2 in [Vector2(6, 303), Vector2(234, 303), Vector2(234, 62), Vector2(6, 160)]:
+		await does.call("tower", his)
+		hero.velocity = Vector2.ZERO
+		await until(func(): return it.state == "tips", 300)
+		check(GloomColossus.LANDS_IN.has_point(it.lies), "the black sun comes down where one can see it (%s)" % it.lies)
+		await until(func(): return it.state == "apart", 60)
+		await frames(30)
+		check(GloomColossus.LIES_IN.grow(1).has_point(it.position), "and lies where he gets at it")
+
+	# Room for One More
+	await does.call("round", Vector2(120, 262), true)
+	await until(func(): return it.closing(), 60)
+	await until(func(): return it.marker.visible, 30)
+	check(small.call(Crowd.Small.ROUND).size() == GloomColossus.MANY and it.marker.hole > 0.0, "they make a round, with him in the middle, (%d, %.1f)" % [small.call(Crowd.Small.ROUND).size(), it.marker.hole])
+	var wide := Lesson.far(it.ring_at(0.0), it.middle)
+	await frames(50)
+	check(Lesson.far(it.ring_at(0.0), it.middle) < wide - 12.0 and hero.hp == 1000, "which gets smaller (%d px, %d px)" % [wide, Lesson.far(it.ring_at(0.0), it.middle)])
+	var ring: Array = small.call(Crowd.Small.ROUND)
+	ring[0].take_hit(10, hero.position, blow)
+	await frames(1)
+	check(it.state == "rounds" and small.call(Crowd.Small.ROUND).size() == GloomColossus.MANY - 1, "if one of them is struck the others close up,")
+	for s in small.call(Crowd.Small.ROUND):
+		if it.state == "rounds":
+			s.take_hit(10, hero.position, blow)
+	await frames(2)
+	check(it.state == "rest" and small.call(Crowd.Small.ROUND).is_empty() and small.call(Crowd.Small.DAZED).size() == GloomColossus.NEEDS - 1 and not it.marker.visible, "until there are too few of them")
+	await does.call("round", Vector2(120, 262), true)
+	await until(func(): return Game.now() - it.state_at > it._long("rounds") - 60, 200)
+	hero.position += Vector2(50, 0)
+	await until(func(): return it.state != "rounds", 60)
+	check(it.state == "rest" and hero.visible, "whoever gets out in time isn't in it")
+	await does.call("round", Vector2(120, 262), true)
+	await until(func(): return it.state == "holds", 300)
+	await frames(2)
+	check(it.inside == hero and not hero.visible and it.glow.visible and it.anim == "full", "but there is always room for one more: he is in it,")
+	full = it.hp
+	hero.hp = 1000
+	await frames(20)
+	for i in GloomColossus.OUT:
+		hero.touch_attack = true
+		await frames(3)
+	check(full - it.hp == GloomColossus.OUT * roundi(it.max_hp * GloomColossus.HOLD) and it.state == "totters" and it.inside == null and hero.visible and hero.hp == 1000, "and from in there it comes down, too (%d HP)" % (full - it.hp))
+	await until(func(): return it.state == "apart", 200)
+	check(hero.hp == 1000 and hero.global_position.y > it.from.y, "(and he comes out before it, not behind it)")
+	await does.call("round", Vector2(120, 262), true)
+	await until(func(): return it.state == "holds", 300)
+	await until(func(): return it.state == "spits", 300)
+	await until(func(): return it.inside == null, 60)
+	check(hero.visible and hero.hp == 1000 - harm.call("round") and hero.sprite.position.y <= 0.0, "if he does nothing it spits him out (%d)" % hero.hp)
+	await until(func(): return it.state == "rest", 60)
+	await frames(50)
+	check(hero.sprite.position.y == 0.0 and hero.is_physics_processing(), "and he is on his feet again")
+
+	# Not a Sound
+	await does.call("clap", Vector2(120, 250), true)
+	check(it.state == "clap_up" and it.marker.visible and it.marker.holds(hero.position) and it.marker.holds(it.middle + Vector2(60, 0)) and not it.marker.holds(it.middle + Vector2(0, 14)) and not it.marker.holds(it.middle + Vector2(0, -14)), "from the left and from the right: one gets out towards it, or away from it")
+	await until(func(): return it.state == "clapped", 200)
+	check(group.call("hand").size() == 2 and hero.hp == 1000, "both its hands are there,")
+	await until(func(): return it.struck, 60)
+	check(hero.hp == 1000 - harm.call("clap") and things.call(Crowd.Bubble).size() == 1, "it claps, and one hears nothing (%d)" % hero.hp)
+	hero.position = Vector2(20, 290)
+	await until(func(): return it.state == "hand_back", 200)
+	await frames(2)
+	check(group.call("hand").is_empty() and small.call(Crowd.Small.DAZED).size() + small.call(Crowd.Small.FALLS).size() >= 20, "then both of them fall apart")
+
+	# if Lio is beaten
+	await does.call("hand", Vector2(120, 262))
+	hero.hp = 1
+	await until(func(): return hero.dead, 200)
+	await frames(30)
+	check(hero.dead and not it.marker.visible, "if he is beaten it stands there")
+	hero.dead = false
+	hero.play("idle")
+	Game.hero_hp = 100
+
+	# how it ends
+	stands.call(Vector2(120, 262), true)
+	it.hp = 30
+	it.take_hit(200, hero.position, blow)
+	check(it.hp == GloomColossus.LEAST and it.last and not it.dead, "no blow takes the last of them;")
+	full = it.hp
+	it.take_hit(200, hero.position, blow)
+	check(it.hp == full, "(there is nobody more to lose)")
+	it.state = "rest"
+	it.state_at = Game.now()
+	await until(func(): return it.state == "ends", 60)
+	await frames(2)
+	check(it.ending and it.hp == 0 and it.anim == "death" and not it.is_in_group("foe") and it.sprite.visible, "it stands up once more, and looks at the sky,")
+	await until(func(): return it.field.dawn >= 0, 200)
+	await frames(4)
+	check(small.call(Crowd.Small.HOLDS).is_empty(), "and they let go of each other,")
+	await until(func(): return not it.sprite.visible, 300)
+	check(it.lights.all.size() > 50 and [Vector2(4, 40), Vector2(236, 40), Vector2(4, 300), Vector2(236, 300)].all(func(p): return it.field.lit(p)), "a thousand lights (%d of them here), and all the fields are gold" % it.lights.all.size())
+	await until(func(): return said.call("THAT'S NOT A WAVE."), 300)
+	check(it.field.army.visible and said.call("THAT'S NOT A WAVE."), "but on the horizon")
+	await until(func(): return said.call("THAT'S EVERYTHING."), 300)
+	check(said.call("THAT'S EVERYTHING."), "comes everything")
+	await until(func(): return it.dead, 300)
+	await frames(2)
+	check(it.dead and level().hud.title == "A thousand lights", "nobody has been beaten")
 	await wait_for("overworld.gd", 900)
 
 

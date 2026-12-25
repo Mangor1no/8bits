@@ -14,6 +14,9 @@ uniform int tod = 0;
 uniform float cut = 100000.0;
 // So much of it is gone already, pixel by pixel, 0 to 1: it is lost in the snow (black_knight.gd).
 uniform float gone = 0.0;
+// If it is made of many (gloom_colossus.gd), only those flash who stand no further than this from where the blow met it: whole heads of them, as they stand in rows.
+uniform vec2 lit_at = vec2(0.0);
+uniform float lit_wide = 0.0;
 
 varying float down;
 varying vec2 spot;
@@ -67,5 +70,13 @@ void fragment() {
 	vec3 c = shift(COLOR.rgb, tod);
 	float lum = dot(c, vec3(0.3, 0.59, 0.11));
 	float k = (keep_outline && lum <= 60.0 / 255.0) ? 0.0 : amount;
+	if (lit_wide > 0.0) {
+		float row = floor(spot.y / 7.0);
+		float side = 4.0 * mod(row, 2.0);
+		vec2 head = vec2((floor((floor(spot.x) + side) / 8.0) + 0.5) * 8.0 - side, (row + 0.5) * 7.0);
+		vec2 off = abs(floor(spot) + 0.5 - head);
+		float some = fract(sin(dot(head, vec2(12.9898, 78.233))) * 43758.5453);
+		k = length(head - lit_at) > lit_wide * (0.7 + 0.5 * some) || off.x + off.y > 5.0 ? 0.0 : k;
+	}
 	COLOR.rgb = mix(c, tint, k);
 }

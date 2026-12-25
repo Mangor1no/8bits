@@ -79,6 +79,8 @@ func _ready() -> void:
 				boss = HollowKeeper.new()
 			"lios-doubt":
 				boss = LiosDoubt.new()
+			"colossus":
+				boss = GloomColossus.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id
