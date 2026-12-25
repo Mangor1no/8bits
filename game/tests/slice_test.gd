@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "look"]
 
 var fails := 0
 var l: Node
@@ -78,7 +78,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 52, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 53, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -3479,6 +3479,297 @@ func echo() -> void:
 	check(not things.call(Whispers.Sound).is_empty() and things.call(Whispers.Sound)[0].kind == Whispers.Sound.ANSWER, "its six signs light up, and all the hall hears it")
 	await until(func(): return it.stone.gold_until > Game.now() + 5000, 200)
 	check(it.stone.gold_until > Game.now() + 5000, "as far as the Stone")
+
+
+func vanguard() -> void:
+	# its own fight: a crowd that stands shoulder to shoulder, and the one whom they carry
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "vanguard")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var it: LongNight = get_tree().get_first_node_in_group("boss")
+	check(it != null and it.title == "The Long Night's Vanguard" and it.max_hp == LongNight.HP, "the Vanguard has a fight of its own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var one_ := roundi(it.max_hp * float(LongNight.HURT["one"]))
+	var falls := roundi(it.max_hp * float(LongNight.HURT["falls"]))
+	var harm := func(move: String) -> int: return roundi(it.damage * float(LongNight.HARM[move]))
+	var drill := func() -> Node: return get_tree().get_first_node_in_group("drill")
+	var there := func() -> Array: return get_tree().get_nodes_in_group("rank").filter(func(m): return not m.is_queued_for_deletion() and m.there())
+	var golden := func() -> Array: return there.call().filter(func(m): return m.bare)
+	var said := func(what: String) -> bool: return it.get_parent().get_children().any(func(n): return n is Dunes.Words and n.text == what)
+	check(Drift.columns(it.get_parent()).all(func(c): return c.size.x > 32 or c.size.y > 32), "a street has no columns")
+	await until(func(): return it.state_at >= 0, 300)
+	check(it.state == "waits" and it.position == LongNight.HUB and it.windows.lit() == 6, "an empty street, and six windows with somebody behind them")
+	full = it.hp
+	it.take_hit(50, it.position, blow)
+	check(it.hp == full and not it.is_in_group("foe"), "(there is nobody)")
+	await until(func(): return it.state == "rises", 100)
+	await until(func(): return it.state == "rest", 100)
+	await frames(2)
+	check(it.is_in_group("foe"), "out of its drain they come up, and one on their shoulders")
+
+	var stands := func(at: Vector2, half := 0, his := LongNight.HUB) -> void:                   # as at the beginning of a move
+		it._disbands()
+		for n in get_tree().get_nodes_in_group("rank"):
+			n.queue_free()
+		it.position = his
+		it.sprite.visible = true
+		it.late = half == 1
+		it.hp = it.max_hp / (1 + half)
+		it.past = 0
+		it.dir = 2
+		it.aim = 2
+		it._rest(1000000)
+		hero.set_physics_process(true)
+		hero.position = at
+		hero.touch_move = Vector2.ZERO
+		hero.safe_until = 0
+		hero.toss_from = -10000
+		hero.sprite.position.y = 0.0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var does := func(move: String, at: Vector2, half := 0, his := LongNight.HUB) -> void:
+		stands.call(at, half, his)
+		it.turn_i = LongNight.TURNS[half].find(move)
+		it.swept_at = -100000 if move == "sweep" else Game.now()
+		it._next(hero)
+		check(it.attack == move, "(%s)" % move)
+
+	# Shoulder to Shoulder
+	does.call("wheel", Vector2(120, 290))
+	await until(func(): return drill.call() != null, 30)
+	var w: Ranks.Wheel = drill.call()
+	w.angle = 0.0
+	w.way = 1.0
+	await until(func(): return it.state == "wheels", 80)
+	check(w.rank.men.size() == 7 and there.call().size() == 5, "a line from him to the wall; for two of them there is no street")
+	check(golden.call() == [w.rank.men[4]] and w.rank.men[4].first and w.rank.men[3].thing, "only the last of them has nobody beside him")
+	full = it.hp
+	w.rank.men[1].take_hit(50, hero.position, blow)
+	await frames(3)
+	check(it.hp == full and w.rank.falling == 0 and said.call("CLANG"), "the shield of the next one covers the others: CLANG")
+	var red := it.position + Ranks.toward(0.2) * 80.0
+	var clear := it.position + Ranks.toward(-0.4) * 80.0
+	check(w.marker.holds(red) and not w.marker.holds(clear), "what it goes over next is red")
+	hero.position = red
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("wheel") and w.moving, "and there it hits (%d)" % (1000 - hero.hp))
+	does.call("wheel", Vector2(120, 290))
+	await until(func(): return drill.call() != null, 30)
+	w = drill.call()
+	w.angle = 0.0
+	w.way = 1.0
+	await until(func(): return it.state == "wheels", 80)
+	hero.position = it.position + Ranks.toward(0.2) * 16.0
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("wheel"), "and at his very feet nobody is safe, either (%d)" % (1000 - hero.hp))
+	does.call("wheel", Vector2(120, 290))
+	await until(func(): return drill.call() != null, 30)
+	w = drill.call()
+	w.angle = 0.0
+	w.way = 1.0
+	await until(func(): return it.state == "wheels", 80)
+	hero.position = clear
+	await until(func(): return w.left < 14, 100)
+	check(hero.hp == 1000 and w.angle > 0.7, "behind it one is safe")
+	hero.position = Vector2(120, 290)
+	await until(func(): return w.left < 12 and not w.moving, 100)
+	check(there.call().size() == 7 and golden.call() == [w.rank.men[6]], "where there is room again, they come up again")
+	full = it.hp
+	golden.call()[0].take_hit(10, hero.position, blow)
+	await until(func(): return it.state == "topples", 90)
+	check(it.state == "topples" and full - it.hp == 7 * one_ + falls, "trip that one, and they go down like dominoes, to the one whom they carry (%d)" % (full - it.hp))
+	await until(func(): return it.state == "dazed", 90)
+	await frames(30)
+	check(said.call("..I?") and it.ranks.is_empty(), "there he sits: ..I?")
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 60, "and all that hits him hurts him more (%d)" % (full - it.hp))
+	await until(func(): return it.state == "rest", 400)
+	check(it.state == "rest", "till they lift him up again")
+	does.call("wheel", Vector2(120, 290), 1)
+	await until(func(): return drill.call() != null, 30)
+	var two := get_tree().get_nodes_in_group("drill")
+	check(two.size() == 2 and absf(absf(angle_difference(two[0].angle, two[1].angle)) - PI) < 0.01 and it.windows.lit() == 0, "in the second half two lines go round, and no window is lit")
+
+	# Close Ranks
+	does.call("ring", Vector2(120, 236))
+	await until(func(): return it.state == "closes", 60)
+	var r: Ranks.Ring = drill.call()
+	await until(func(): return there.call().size() == 4, 90)
+	check(r.angles.size() == Ranks.Ring.MEN and golden.call().size() == 2 and golden.call().has(r.rank.men[0]), "a ring round him; as long as it isn't shut, two of them have nobody")
+	await until(func(): return r.stage == 0, 200)
+	await frames(2)
+	check(golden.call().is_empty() and said.call("WE."), "now it is: WE.")
+	await until(func(): return hero.hp < 1000, 120)
+	check(hero.hp == 1000 - harm.call("ring") and r.stage == 3, "two steps, and all their spears (%d)" % (1000 - hero.hp))
+	does.call("ring", Vector2(120, 236))
+	await until(func(): return drill.call() != null, 60)
+	r = drill.call()
+	await until(func(): return r.stage == 1, 300)
+	hero.position = Vector2(120, 180)
+	await until(func(): return r.stage == 3, 120)
+	await frames(5)
+	check(hero.hp == 1000, "he who has got out of it stands and looks on")
+	does.call("ring", Vector2(120, 236))
+	await until(func(): return there.call().size() == 6, 120)
+	full = it.hp
+	r = drill.call()
+	r.rank.men[0].take_hit(10, hero.position, blow)
+	await until(func(): return it.ranks.is_empty(), 200)
+	await frames(30)
+	check(full - it.hp >= 6 * one_ and full - it.hp <= 9 * one_ and there.call().is_empty() and drill.call() == null, "trip the first of them, and there is no ring (%d)" % (full - it.hp))
+	check(not it.fell.has("ring"), "(they weren't carrying him)")
+	does.call("ring", Vector2(14, 236))
+	await until(func(): return drill.call() != null, 60)
+	r = drill.call()
+	await until(func(): return r.stage == 0, 300)
+	check(r.angles.size() < Ranks.Ring.MEN and there.call().size() == r.angles.size() and there.call().all(func(m): return Ranks.STREET.has_point(m.position)), "at a wall the wall is a part of it (%d of them)" % r.angles.size())
+
+	# Follow the Banner
+	does.call("train", Vector2(120, 236))
+	await until(func(): return it.state == "runs", 100)
+	var f: Ranks.Train = drill.call()
+	check(f.rank.men.size() == 14 and golden.call() == [f.rank.men[13]] and there.call().all(func(m): return Ranks.STREET.has_point(m.position)), "all of them stand behind him")
+	hero.safe_until = Game.now() + 100000
+	hero.position = Vector2(200, 200)
+	await frames(80)
+	var gaps := range(1, 14).map(func(i): return Ranks.far(f.rank.men[i].position, f.rank.men[i - 1].position))
+	check(gaps.min() > 9.0 and gaps.max() < 15.6, "each goes in the steps of the one before (%.1f to %.1f px)" % [gaps.min(), gaps.max()])
+	hero.safe_until = 0
+	hero.position = f.rank.men[7].position
+	await until(func(): return hero.hp < 1000, 10)
+	check(hero.hp == 1000 - harm.call("train"), "into them one doesn't run (%d)" % (1000 - hero.hp))
+	does.call("train", Vector2(120, 200))
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("run") and it.state == "runs" and it.past > Game.now(), "and he runs whoever stands there down, and on (%d)" % (1000 - hero.hp))
+	hero.set_physics_process(false)
+	hero.hp = 1000
+	hero.safe_until = Game.now() + 100000
+	hero.position = Vector2(30, 280)
+	full = it.hp
+	golden.call()[0].take_hit(10, hero.position, blow)
+	await frames(2)
+	check(it.state == "stops", "somebody has tripped the last of them; he looks round")
+	await until(func(): return it.state == "topples", 100)
+	check(it.state == "topples" and full - it.hp == 14 * one_ + falls, "too late (%d)" % (full - it.hp))
+	does.call("train", Vector2(120, 236))
+	await until(func(): return it.state == "runs", 100)
+	hero.set_physics_process(false)
+	hero.safe_until = Game.now() + 100000
+	full = it.hp
+	for i in 300:                                      # he stands where that one would have to turn
+		hero.position = it.position + Ranks.toward(it.heading + PI / 2.0) * 34.0
+		await get_tree().physics_frame
+		if it.state != "runs":
+			break
+	check(it.state == "topples" and full - it.hp >= falls and said.call("CLANG"), "round and round, and into the end of his own file: CLANG")
+	await until(func(): return it.ranks.is_empty(), 200)
+	check(full - it.hp == 14 * one_ + falls, "and all of them over him (%d)" % (full - it.hp))
+
+	# The Gauntlet
+	does.call("lane", Vector2(120, 256))
+	await until(func(): return it.state == "invites", 200)
+	check(absf(it.position.y - LongNight.ENDS[0]) < 4.0, "he goes to the other end of the street")
+	await until(func(): return drill.call() != null and drill.call().from >= 0, 100)
+	var g: Ranks.Lane = drill.call()
+	await frames(18)
+	check(there.call().size() == 2 * (g.pairs + 1) and golden.call().is_empty() and g.y(g.pairs) > hero.position.y, "two rows, shut behind Lio; nobody in them stands alone (%d)" % there.call().size())
+	it.take_hit(10, hero.position, blow)
+	check(it.state == "invites", "(from there one doesn't get at him)")
+	await until(func(): return hero.hp < 1000, 120)
+	check(hero.hp == 1000 - harm.call("lane"), "their spears cross, from behind (%d)" % (1000 - hero.hp))
+	does.call("lane", Vector2(120, 256))
+	await until(func(): return drill.call() is Ranks.Lane and drill.call().ready_(), 300)
+	hero.position = it.position + Vector2(0, 34)
+	full = it.hp
+	it.take_hit(10, hero.position, blow)
+	check(it.state == "topples" and full - it.hp == 10 + falls, "he who gets through stands before one whom nobody covers")
+	var men := there.call().size() as int
+	await until(func(): return it.ranks.is_empty(), 200)
+	check(full - it.hp == 10 + falls + men * one_, "down they all go (%d of them)" % men)
+	does.call("lane", Vector2(120, 195), 0, Vector2(120, 122))
+	await until(func(): return it.state in ["swings", "invites"], 60)
+	check(it.state == "swings", "(Lio is here already)")
+	does.call("lane", Vector2(120, 60))
+	await until(func(): return drill.call() is Ranks.Lane and drill.call().ready_(), 400)
+	g = drill.call()
+	check(absf(it.position.y - LongNight.ENDS[1]) < 4.0 and g.way > 0.0 and g.y(g.pairs) < 60.0, "and from the other end as well")
+
+	# Make Room!
+	does.call("sweep", Vector2(120, 172))
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("sweep") and it.state == "sweeps", "Make Room! (%d)" % (1000 - hero.hp))
+	it._rest(1000000)
+	it.swept_at = Game.now()
+	it.turn_i = 1
+	it._next(hero)
+	check(it.attack == "ring", "(not over and over)")
+
+	# How Many Waves?
+	does.call("waves", Vector2(60, 280), 1)
+	await until(func(): return it.state == "waves", 100)
+	await frames(2)
+	check(not it.is_in_group("foe") and not it.sprite.visible, "he goes down into the black water")
+	await until(func(): return not golden.call().is_empty(), 100)
+	await frames(10)
+	var v: Ranks.Waves = drill.call()
+	check(v.rows.size() == 1 and there.call().size() == Ranks.Waves.MEN and golden.call().size() == 1 and golden.call()[0].position.x < 120.0, "a row across the street, and at one end it is too short")
+	hero.position = Vector2(150, v.rows[0]["y"] + 10.0)
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("wave"), "it doesn't stop for anybody (%d)" % (1000 - hero.hp))
+	hero.set_physics_process(false)
+	hero.safe_until = Game.now() + 100000
+	hero.position = Vector2(120, 296)
+	it.hp = 60
+	golden.call()[0].take_hit(10, hero.position, blow)
+	await until(func(): return there.call().is_empty(), 100)
+	await until(func(): return golden.call().size() == 1 and there.call().size() == Ranks.Waves.MEN, 260)
+	check(it.hp == 1 and not it.dead, "(he doesn't die down there)")
+	it.hp = it.max_hp / 2
+	check(golden.call().size() == 1 and golden.call()[0].position.x > 120.0, "the next one is too short at the other end")
+	golden.call()[0].take_hit(10, hero.position, blow)
+	await until(func(): return it.state == "comes", 700)
+	check(it.position.x == 120.0 and it.position.y >= Ranks.Waves.RISES and it.sprite.visible, "out of the last of them he comes up")
+	await until(func(): return it.state == "leads", 100)
+	var y := it.position.y
+	await frames(60)
+	check(it.position.y > y + 20.0 and it.is_in_group("foe") and golden.call().size() == 2, "and comes down the street with them")
+	full = it.hp
+	golden.call()[0].take_hit(10, hero.position, blow)
+	await until(func(): return it.state == "topples", 100)
+	await until(func(): return it.ranks.is_empty(), 100)
+	check(full - it.hp == 8 * one_ + falls, "as far as somebody lets him (%d)" % (full - it.hp))
+	does.call("waves", Vector2(200, 296), 1)
+	hero.set_physics_process(false)
+	hero.safe_until = Game.now() + 100000
+	it.times = 0
+	for i in 900:
+		await get_tree().physics_frame
+		for m in golden.call():
+			m.take_hit(10, hero.position, blow)
+		if it.state == "comes":
+			break
+	check(it.state == "comes" and it.position == LongNight.HUB and there.call().is_empty(), "when all of them are down, he has to come alone")
+
+	# the windows, and its end
+	stands.call(Vector2(150, 176))
+	it.windows.shut_at.fill(-1)
+	it.hp = it.max_hp * 3 / 4
+	await frames(2)
+	check(it.windows.lit() == 3, "one after another they shut their windows")
+	it.hp = 1
+	w = Ranks.Wheel.turns(it, 0.0, 1.0, 290)
+	await until(func(): return there.call().size() == 5, 60)
+	it.take_hit(10, hero.position, blow)
+	check(it.dead and it.anim == "death" and it.windows.lit() == 0, "it is over, and nobody has come")
+	await until(func(): return there.call().is_empty() and it.ranks.is_empty(), 100)
+	check(there.call().is_empty() and it.ranks.is_empty(), "with him they go down, too")
+	await until(func(): return it.freed != null, 300)
+	check(it.freed != null and it.freed.entry["name"] == "The Banner of Concord" and it.freed.position == Vector2.ZERO, "what is left is a banner: the sun of the six peoples, whole")
+	await until(func(): return it.street.dawns > 0 and Game.now() > it.street.dawns, 200)
+	check(it.street.dawns > 0, "and the morning comes down the street")
 
 
 func look() -> void:

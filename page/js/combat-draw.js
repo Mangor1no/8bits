@@ -30,13 +30,14 @@ function cbBoss(kind) {
   if (B.forge) Object.values(CG_PIC).forEach(load);
   if (B.lava) Object.values(MD_PIC).forEach(load);
   if (B.council) Object.values(LN_PIC).forEach(load);
+  if (B.crowd) Object.values(VG_PIC).forEach(load);
   for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) load(s);     // what it summons
   return Object.assign(e, { boss: kind, needs, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
-    act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire || B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
+    act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire || B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
-  if (['slam', 'glass', 'bed', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep), the Siren's (sgStep), the Bog Wyrm's (bwStep), the Avalanche Troll's (avStep), the Ice Warden's (iwStep), the Black Knight's (bkStep), the Scorpion's (ssStep), the Golem's (cgStep), the Drake's (mdStepOn) and the Echo's (lnStepOn)
+  if (['slam', 'glass', 'bed', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep), the Siren's (sgStep), the Bog Wyrm's (bwStep), the Avalanche Troll's (avStep), the Ice Warden's (iwStep), the Black Knight's (bkStep), the Scorpion's (ssStep), the Golem's (cgStep), the Drake's (mdStepOn) and the Echo's (lnStepOn)
   if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'current'].includes(a.kind)) return false;   // their objects strike
   if (a.r0 && Math.hypot((x - a.x) / a.r0, (y - a.y) / (a.r0 * 0.62)) <= 1) return false;   // a donut's safe middle
   if (a.kind === 'cone') {
@@ -82,7 +83,7 @@ function cbHeroStruck(e, a, dmg) {                   // the weight of a boss's h
   h.inv = Math.max(h.inv, cb.g + 260);                // one swing can't land twice
   cb.stopUntil = Math.max(cb.stopUntil, cb.real + (heavy ? 95 : 65));
   cb.shake = { from: cb.real, ms: heavy ? 260 : 180, amp: heavy ? 4 : 3 };
-  cbImpact(heavy && !cb.bed && !cb.trek && !cb.song && !cb.marsh && !cb.drift && !cb.watch && !cb.duel && !cb.dunes && !cb.forge && !cb.lava && !cb.council ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night, nor in the fog, nor out of water, mud, snow, ice, sand or fire, nor in a duel, nor in a council hall)
+  cbImpact(heavy && !cb.bed && !cb.trek && !cb.song && !cb.marsh && !cb.drift && !cb.watch && !cb.duel && !cb.dunes && !cb.forge && !cb.lava && !cb.council && !cb.crowd ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night, nor in the fog, nor out of water, mud, snow, ice, sand or fire, nor in a duel, a council hall or a street)
 }
 // its telegraphs on the ground: red, filling in as the attack comes
 function cbBossTelegraph(ctx, e) {
@@ -185,7 +186,7 @@ function cbDrawFall(ctx, e) {
     const f = Math.floor(Math.max(0, t) / S[2]), [a, col] = f < S[1] ? [S, f] : [I, Math.floor((t - S[1] * S[2]) / I[2]) % I[1]];
     for (const [ox, oy, ...r] of B.cleansed.feet ?? [[0, 0, ...(w > 64 ? [w * 5 / 16, 4] : [])]]) groundShadow(ctx, x + e.at[0], y + e.at[1], r[0], r[1], ox, oy);       // (a tree's roots are wide, and it has only its front; feet: there are several of them)
     show(P.sheet, col, a[0] + Math.max(0, P.dirs.indexOf(e.freed)), w, h, x + e.at[0] - P.anchor[0], y + e.at[1] - P.anchor[1], t < 0 ? '#ffea94' : null);
-  } else if (i < (B.was ? B.reveal - 2 : 3) && !B.sea && !B.mire) groundShadow(ctx, x, y, ...(B.council ? [31, 13] : B.lava ? mdShade(e, DIR_DEG[B.dirs[d]]) : B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]], ...(burn < 0 ? ['death', fell] : ['dissolve', i])) : [B.shadowW, B.shadowW * 0.3]));      // until the flames close over it
+  } else if (i < (B.was ? B.reveal - 2 : 3) && !B.sea && !B.mire && !B.crowd) groundShadow(ctx, x, y, ...(B.council ? [31, 13] : B.lava ? mdShade(e, DIR_DEG[B.dirs[d]]) : B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]], ...(burn < 0 ? ['death', fell] : ['dissolve', i])) : [B.shadowW, B.shadowW * 0.3]));      // until the flames close over it
   if (burn < 0) { const [r, , , sh] = e.flips && fell < 3 ? B.anims.right : B.anims.death; show(sh || B.sheet, fell, r + d, c, c, x - B.ax, y - B.ay - Math.round(B.lava ? e.gbLift : 0), cb.g < e.flashUntil ? '#ffffff' : null); }                // (flips: the Scorpion lay on its back: off that first)
   else if (i < n1) show(sh1 || B.sheet, i, r1 + d, c, c, x - B.ax, y - B.ay);
   if (!B.was && i >= 6) cbSparks(ctx, x, y, burn - 6 * ms1);
@@ -333,6 +334,7 @@ function cbDraw() {
   cgFloor(ctx);
   mdFloor(ctx);
   lnFloor(ctx);
+  vgFloor(ctx);
   if (cb.dim && g < cb.dim.until) {                  // an Art dims the field so its light reads
     const k = Math.min(1, (g - cb.dim.from) / 200, (cb.dim.until - g) / 300);
     ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;

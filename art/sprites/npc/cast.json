@@ -2182,6 +2182,34 @@
     ]
    },
    "below": 8
+  },
+  {
+   "name": "The Banner of Concord",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/the-banner-of-concord.png",
+   "frame": [
+    88,
+    96
+   ],
+   "anchor": [
+    30,
+    82
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     12,
+     125
+    ],
+    "shake": [
+     1,
+     18,
+     167
+    ]
+   }
   }
  ]
 }

@@ -2,8 +2,8 @@
 Old Grumbles the troll, the Marshmother, the Forge Warden and Ember. beasts.Beast sprites on
 their own frame sizes, idle and talk. Ember, being small and always about, also walks, and is drawn from all four sides.
 All of them are drawn by hand, and all but Ember from the front alone, the old runner, the small scorpion, the empty armour that is left of the Shade
-Sentinel and the Council Stone that is left of the Echo too (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py, handdrawn/golem/freed.py, handdrawn/drake/freed.py, handdrawn/warden/freed.py,
-handdrawn/scorpion/freed.py, handdrawn/sentinel/remains.py, handdrawn/echo/freed.py).
+Sentinel, the Council Stone that is left of the Echo and the Banner of Concord that is left of the Vanguard too (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py, handdrawn/golem/freed.py, handdrawn/drake/freed.py, handdrawn/warden/freed.py,
+handdrawn/scorpion/freed.py, handdrawn/sentinel/remains.py, handdrawn/echo/freed.py, handdrawn/vanguard/freed.py).
 """
 from cast.beasts import Beast, hand_drawn
 
@@ -23,5 +23,7 @@ SCORPION = Beast('A Small Scorpion', hand_drawn('small-scorpion', (44, 48, 11, 2
                  ms={'idle': 167, 'shake': 100, 'wag': 250})
 STONE = Beast('The Council Stone', hand_drawn('council-stone', (48, 62, 27, 7)), [('idle', 12), ('shake', 18)], dirs=('down',), size=(96, 88), anchor=(48, 62),
               ms={'idle': 167, 'shake': 167})
-CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER, SCORPION, STONE]
+BANNER = Beast('The Banner of Concord', hand_drawn('banner-of-concord', (30, 82, 9, 3)), [('idle', 12), ('shake', 18)], dirs=('down',), size=(88, 96), anchor=(30, 82),
+               ms={'idle': 125, 'shake': 167})
+CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER, SCORPION, STONE, BANNER]
 PEOPLE = []

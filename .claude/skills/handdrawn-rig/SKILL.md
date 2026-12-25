@@ -715,6 +715,25 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **Those who sat here are the villagers whom one meets in the game**, cut at the waist, in the colours of the sea, and golden
   once they have been heard: so each people is known at once by its outline.
 
+## One who is many (the Long Night's Vanguard, 2026-12-25)
+`src/handdrawn/vanguard/`: a small captain on a shield, and the crowd that carries him. `things.py` draws one soldier and the street, `freed.py` the banner.
+- **The rule can be seen before it is told.** Whoever has nobody beside him has a gold outline, is `first` for the hero's aim, and falls at one blow; all others ring. After one CLANG and one row
+  of dominoes nobody needs the guide.
+- **One soldier, drawn once from eight sides, is a crowd.** He stands, marches, levels, thrusts and falls three ways; the line, the ring, the file, the lane and the waves differ only in where
+  he stands. Two kinds of helmet keep them from being wallpaper.
+- **Dominoes run at one speed**, however hard the first was struck (62 ms a man). So the wave can be followed with the eye up to the captain, and he falls last, one drawing after the shield under
+  him is gone.
+- **The one who falls must be the one who was tall.** He is a giant only as he is carried: four men and a shield, then a helmet too large for him. When he sits there he comes up to Lio's chin. No
+  other drawing says so well what the fight is about.
+- **Where there is no street there is nobody.** Soldiers who would stand in the wall go under and come up when there is room. Then the *last* one is somebody else, so ask who has nobody beside
+  him each time, never once at the start.
+- **A chain has two ends.** The tripped one starts it, the captain ends it; but a row that comes down the street has no captain, and a ring closes on itself. Whoever joins late must still fall (`_ends`).
+- **A path is a list of places.** Each in the file runs where the one before him ran (`Train`), so it goes round corners by itself, and he can meet it.
+- **A warning that nobody can stand in has a hole.** The line's red began 24 px from him; at his very feet it did no harm, and the bow's demo player had found that place. Test every spot.
+- **On the page shots have to learn what stops them** (`halts`): a bolt that ended at a covered man's shield had also ended at the golden one's, without counting for him. And the bot shoots at what
+  it can reach (`aims`: from Lio to him nobody else is within 10 px of the line).
+- **The room tells the story without a word**: six windows, six shutters, in the order of the chapter. They stay shut in the morning, too.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -894,3 +913,6 @@ glass and all the rest of its fight, `freed.py` the small one.
 - 2026-12-25: the Echo of the Last Night drawn anew: 104 drawings a view, 832 in all (idle 8, shout_windup 4, shout 6, sweep_windup 3, sweep 5, reach_windup 3, reach 4, call_windup 3,
   call 6, heard 4, deaf 6, recover 3, struck 3, dizzy 6, both_windup 4, both 6, volley 4, rise 10, death 16), in the game and on the page (cell 148, seven pages), with the Council Stone
   (idle 12, shake 18). A fight of its own: Fist on the Table, Off the Table, Boom, Boom, Boom, Everybody Shouting, Point by Point, The Last Word. Waiting for the verdict.
+- 2026-12-25: the Long Night's Vanguard drawn anew: 100 drawings a view, 800 in all (idle 8, walk 8, point_windup 3, point 4, points 6, charge_windup 3, charge 6, sweep_windup 3, sweep 5,
+  raise_windup 3, raise 6, topple 8, dazed 6, again 5, rise 10, death 16), in the game and on the page (cell 156, six pages), with the Banner of Concord (idle 12, shake 18). A fight of its own:
+  Shoulder to Shoulder, Close Ranks, Follow the Banner, The Gauntlet, Make Room!, How Many Waves? Waiting for the verdict.

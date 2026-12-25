@@ -119,7 +119,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
-  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, and the Echo of the Last Night and the Council Stone. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, and the Long Night's Vanguard and the Banner of Concord. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
@@ -151,6 +151,9 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   The Echo's council hall under the sea, the Listening Stone, the star that its word gathers to and how that bursts, the six who sat there and what they say, their lamps, the columns, its fist,
   the path of its arm, its medals, smoke and splinters, and its letters: `python3 -m handdrawn.echo.things` writes
   `sprites/enemies/echo-{hall,stone,knot,burst,ghost,balloon,lamp,column,fist,arc,boom,medal,shard,puff,glint,word}.png`.
+  The Vanguard's street by night and in the morning, its six windows and their light, one soldier of the crowd from eight sides (covered, and golden), the flood round his feet, splashes, the
+  path of the banner, sparks, splinters, and its letters: `python3 -m handdrawn.vanguard.things` writes
+  `sprites/enemies/vanguard-{street,dawn,window,pool,soldier,puddle,splash,crash,swirl,spark,shard,glint,word}.png`.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
   the Thornwall Sentinel, the Codex Guardian (Book-style, grey-violet and ink) and the
@@ -160,8 +163,8 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   (villains-and-bosses.md §2; T-visor, frosted gauntlets, the black lantern, the black greatsword, light through the
   cracks): `keeper-21` (Ch 21, badly cracked and smoking; its `…X` rows
   are the helmet split, Aldric's grey face) and `hollow-keeper` (Ch 27, helmetless, redrawn 1.5x as the final boss; `…2`
-  rows flaking in phase 2, `…3` barely holding, the light flickering violet and gold), the Night Herald (the horn), and the groups: the Long Night's Vanguard under its black
-  banner, the Shadows of Despair (backs always turned to Lio; Elise's red scarf) and the six of the Hollow Vanguard.
+  rows flaking in phase 2, `…3` barely holding, the light flickering violet and gold), the Night Herald (the horn), and the groups: the
+  Shadows of Despair (backs always turned to Lio; Elise's red scarf) and the six of the Hollow Vanguard.
 - **Lio himself**: Lio's Doubt and Shadow Lio are `hero/figure.py` turned to shadow by `src/builders/doubt.py`, kept as
   strips in `src/pixellab/bosses/<boss>/` (the folder's old name; nothing in it is from PixelLab).
 

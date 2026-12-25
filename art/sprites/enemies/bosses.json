@@ -1805,13 +1805,13 @@
   "name": "The Long Night's Vanguard",
   "chapter": 17,
   "sheet": "enemies/vanguard.png",
-  "cell": 72,
+  "cell": 156,
   "anchor": [
-   36,
-   63
+   78,
+   133
   ],
   "top": 15,
-  "shadowW": 13,
+  "shadowW": 32,
   "dirs": [
    "east",
    "south-east",
@@ -1825,26 +1825,106 @@
   "anims": {
    "idle": [
     0,
-    4,
-    380
+    8,
+    167
    ],
    "walk": [
     8,
     8,
-    110
+    83
    ],
-   "attack": [
+   "point_windup": [
+    16,
+    3,
+    167
+   ],
+   "point": [
+    0,
+    4,
+    83,
+    "enemies/vanguard-2.png"
+   ],
+   "points": [
+    8,
+    6,
+    83,
+    "enemies/vanguard-2.png"
+   ],
+   "charge_windup": [
+    16,
+    3,
+    167,
+    "enemies/vanguard-2.png"
+   ],
+   "charge": [
+    0,
+    6,
+    83,
+    "enemies/vanguard-3.png"
+   ],
+   "sweep_windup": [
+    8,
+    3,
+    167,
+    "enemies/vanguard-3.png"
+   ],
+   "sweep": [
+    16,
+    5,
+    83,
+    "enemies/vanguard-3.png"
+   ],
+   "raise_windup": [
+    0,
+    3,
+    83,
+    "enemies/vanguard-4.png"
+   ],
+   "raise": [
+    8,
+    6,
+    83,
+    "enemies/vanguard-4.png"
+   ],
+   "topple": [
     16,
     8,
-    85
+    83,
+    "enemies/vanguard-4.png"
+   ],
+   "dazed": [
+    0,
+    6,
+    167,
+    "enemies/vanguard-5.png"
+   ],
+   "again": [
+    8,
+    5,
+    83,
+    "enemies/vanguard-5.png"
+   ],
+   "rise": [
+    16,
+    10,
+    83,
+    "enemies/vanguard-5.png"
+   ],
+   "death": [
+    0,
+    16,
+    83,
+    "enemies/vanguard-6.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    9,
+    83,
     "enemies/deaths/vanguard-dissolve.png"
    ]
-  }
+  },
+  "was": "The Banner of Concord",
+  "reveal": 6
  },
  "despair": {
   "name": "Shadows of Despair",

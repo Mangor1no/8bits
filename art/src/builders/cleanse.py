@@ -14,8 +14,8 @@ from PIL import Image, ImageChops, ImageFilter
 
 from lib.pen import Canvas, Part, both, compose, flat, grow, lick, minus, ribbon, shorter, taper
 
-WAS = {'gloomhound': 'Biscuit', 'thornmother': 'Old Mother Oak', 'sentinel': 'The Empty Armour', 'bramblebeast': 'Truffle', 'pip': 'Pip', 'caravan': 'Caravan Crew', 'siren': 'Teacher Maris', 'bog-wyrm': 'The Marshmother', 'avalanche-troll': 'Old Grumbles', 'ice-warden': 'The Old Runner', 'sandshade-scorpion': 'A Small Scorpion', 'cinder-golem': 'The Forge Warden', 'magma-drake': 'Ember', 'echo': 'The Council Stone'}
-BIG = {'thornmother': 1.5, 'sentinel': 1.2, 'bramblebeast': 1.15, 'caravan': 1.9, 'siren': 1.3, 'bog-wyrm': 1.7, 'avalanche-troll': 1.7, 'ice-warden': 1.35, 'sandshade-scorpion': 1.5, 'cinder-golem': 1.8, 'magma-drake': 1.3, 'echo': 1.5}
+WAS = {'gloomhound': 'Biscuit', 'thornmother': 'Old Mother Oak', 'sentinel': 'The Empty Armour', 'bramblebeast': 'Truffle', 'pip': 'Pip', 'caravan': 'Caravan Crew', 'siren': 'Teacher Maris', 'bog-wyrm': 'The Marshmother', 'avalanche-troll': 'Old Grumbles', 'ice-warden': 'The Old Runner', 'sandshade-scorpion': 'A Small Scorpion', 'cinder-golem': 'The Forge Warden', 'magma-drake': 'Ember', 'echo': 'The Council Stone', 'vanguard': 'The Banner of Concord'}
+BIG = {'thornmother': 1.5, 'sentinel': 1.2, 'bramblebeast': 1.15, 'caravan': 1.9, 'siren': 1.3, 'bog-wyrm': 1.7, 'avalanche-troll': 1.7, 'ice-warden': 1.35, 'sandshade-scorpion': 1.5, 'cinder-golem': 1.8, 'magma-drake': 1.3, 'echo': 1.5, 'vanguard': 1.35}
 MS = 83
 BURNT = (0, .08, .24, .42)                              # how much of it is gone in each of the first drawings
 CLOSE, REVEAL, LAST = 4, 6, 8                           # the flames close over it; they part; only sparks are left

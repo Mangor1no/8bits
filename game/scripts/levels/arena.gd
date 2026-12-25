@@ -67,6 +67,8 @@ func _ready() -> void:
 				boss = MagmaDrake.new()
 			"echo":
 				boss = LastNight.new()
+			"vanguard":
+				boss = LongNight.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id
