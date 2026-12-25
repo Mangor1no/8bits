@@ -49,7 +49,7 @@ function selectFoe(id) {
   const f = FOES.find(q => q.id === id), F = f.boss ? BOSSES[id] : SHADOW_FIGHT[f.group[0][0]];
   foePick.set(id);
   const hp = f.boss ? F.hp : Math.round(F.hp * (f.group[0][1] ? ELITE.hp : 1));
-  const tags = f.boss ? [`Chapter ${F.chapter}`, `${hp.toLocaleString('en')} HP`, `${(F.abilities || f.moves).length} abilities`, `New phase at ${F.phase2?.at ? Math.round(F.phase2.at * 100) + '%' : 'half'} HP`, 'Stunned for 0.4 s at most, then immune for 2.5 s']
+  const tags = f.boss ? [`Chapter ${F.chapter}`, `${hp.toLocaleString('en')} HP`, `${(F.abilities || f.moves).length} abilities`, F.party ? 'Smaller with every friend who stays' : `New phase at ${F.phase2?.at ? Math.round(F.phase2.at * 100) + '%' : 'half'} HP`, 'Stunned for 0.4 s at most, then immune for 2.5 s']
     : [`${f.id === 'elite-wolf' ? 'Elite ' : ''}${F.arch}`, `${hp.toLocaleString('en')} HP`, `Speed ${F.speed}`, ...(F.fly ? ['Flies'] : []), ...(F.big ? ['Too big to throw'] : [])];
   $('foecard').innerHTML = `<h2>${foeName(f)}</h2><div class="from">${f.where}</div><p>${about(foeName(f), f.look)}</p>` +
     `<div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>` +

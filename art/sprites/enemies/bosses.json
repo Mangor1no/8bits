@@ -1701,13 +1701,13 @@
   "name": "Lio's Doubt",
   "chapter": 22,
   "sheet": "enemies/lios-doubt.png",
-  "cell": 52,
+  "cell": 140,
   "anchor": [
-   26,
-   42
+   70,
+   117
   ],
-  "top": 2,
-  "shadowW": 12,
+  "top": 36,
+  "shadowW": 13,
   "dirs": [
    "east",
    "south-east",
@@ -1719,20 +1719,176 @@
    "north-east"
   ],
   "anims": {
-   "idle": [
+   "go": [
     0,
-    10,
-    110
+    16,
+    83
    ],
-   "walk": [
+   "mid_go": [
     8,
-    8,
-    90
+    16,
+    83
    ],
-   "attack": [
+   "second": [
+    16,
+    11,
+    83
+   ],
+   "other": [
+    0,
+    11,
+    83,
+    "enemies/lios-doubt-2.png"
+   ],
+   "trip": [
+    8,
+    11,
+    83,
+    "enemies/lios-doubt-2.png"
+   ],
+   "mid_second": [
+    16,
+    11,
+    83,
+    "enemies/lios-doubt-2.png"
+   ],
+   "mid_other": [
+    0,
+    11,
+    83,
+    "enemies/lios-doubt-3.png"
+   ],
+   "mid_trip": [
+    8,
+    11,
+    83,
+    "enemies/lios-doubt-3.png"
+   ],
+   "idle": [
     16,
     8,
-    70
+    167,
+    "enemies/lios-doubt-3.png"
+   ],
+   "walk": [
+    0,
+    8,
+    83,
+    "enemies/lios-doubt-4.png"
+   ],
+   "toss": [
+    8,
+    8,
+    83,
+    "enemies/lios-doubt-4.png"
+   ],
+   "mid_idle": [
+    16,
+    8,
+    167,
+    "enemies/lios-doubt-4.png"
+   ],
+   "mid_walk": [
+    0,
+    8,
+    83,
+    "enemies/lios-doubt-5.png"
+   ],
+   "mid_toss": [
+    8,
+    8,
+    83,
+    "enemies/lios-doubt-5.png"
+   ],
+   "small_idle": [
+    16,
+    8,
+    167,
+    "enemies/lios-doubt-5.png"
+   ],
+   "okay": [
+    0,
+    7,
+    83,
+    "enemies/lios-doubt-6.png"
+   ],
+   "mid_okay": [
+    8,
+    7,
+    83,
+    "enemies/lios-doubt-6.png"
+   ],
+   "hide": [
+    16,
+    7,
+    83,
+    "enemies/lios-doubt-6.png"
+   ],
+   "mid_hide": [
+    0,
+    7,
+    83,
+    "enemies/lios-doubt-7.png"
+   ],
+   "leave": [
+    8,
+    7,
+    167,
+    "enemies/lios-doubt-7.png"
+   ],
+   "mid_leave": [
+    16,
+    7,
+    167,
+    "enemies/lios-doubt-7.png"
+   ],
+   "reel": [
+    0,
+    6,
+    167,
+    "enemies/lios-doubt-8.png"
+   ],
+   "mid_reel": [
+    8,
+    6,
+    167,
+    "enemies/lios-doubt-8.png"
+   ],
+   "grow": [
+    16,
+    6,
+    83,
+    "enemies/lios-doubt-8.png"
+   ],
+   "mid_shrink": [
+    0,
+    6,
+    83,
+    "enemies/lios-doubt-9.png"
+   ],
+   "small_shrink": [
+    8,
+    6,
+    83,
+    "enemies/lios-doubt-9.png"
+   ],
+   "small_walk": [
+    16,
+    6,
+    83,
+    "enemies/lios-doubt-9.png"
+   ],
+   "swell": [
+    0,
+    4,
+    83,
+    "enemies/lios-doubt-10.png"
+   ],
+   "small_offer": [
+    8,
+    4,
+    167,
+    "enemies/lios-doubt-10.png"
    ],
    "dissolve": [
     0,

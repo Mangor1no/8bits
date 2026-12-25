@@ -47,6 +47,7 @@ function gbStart(e, A, opt = {}) {
   if (TW_SHAPES.includes(A.shape)) { twStart(e, A); return; }
   if (CD_SHAPES.includes(A.shape)) { cdStart(e, A); return; }
   if (KG_SHAPES.includes(A.shape)) { kgStart(e, A); return; }
+  if (LD_SHAPES.includes(A.shape)) { ldStart(e, A); return; }
   const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y, brakes: e.slid?.at === g };
   const neck = Math.min(gbNeck(B, ang), Math.max(0, apart(e, h) - 18));               // no safe spot under its chin
   if (A.shape === 'cone') { Object.assign(a, gbJaws(e, ang, neck), { neck, reach: A.reach, half: A.half, combo: gbv(A.combo, p) ?? 1, side: 1 }); }
@@ -245,6 +246,7 @@ function gbAct(e, a, step) {                         // what an attack does once
   if (a.kind === 'wattle') { twStepOn(e, step); return; }
   if (a.kind === 'library') { cdStepOn(e, step); return; }
   if (a.kind === 'burden') { kgStepOn(e, step); return; }
+  if (a.kind === 'party') { ldStepOn(e, step); return; }
   if (a.kind === 'ring' && A.roam && g >= a.hit) {   // spinning, it walks him down: the ring goes with it
     if (g < a.hit + (gbv(A.ms, e.phase - 1) ?? 2400)) {
       const v = (A.roamSpeed ?? 38) / 1000 * step, [ux, uy] = uv(angTo(e, h));
@@ -434,7 +436,7 @@ function gbStep(e, step) {
   const B = BOSSES[e.boss], h = cb.hero, a = e.act, p = e.phase - 1, g = cb.g;
   e.shownHp += (e.hp - e.shownHp) * Math.min(1, step / 260);
   const strode = e.moving; e.moving = false; e.cd = e.cd || {};
-  if (e.scripted && !['duel', 'square', 'wattle', 'library', 'burden'].includes(a?.kind)) { e.aim = angTo(e, h); return; }          // (the Black Knight's end is played out, and that of the Shadows of Despair, and the Hollow Keeper's, and the Thornwall and the Codex Guardian go home first: bkEndsSo, dsEndsSo, kgEndsSo, twEnds, cdEnds)
+  if (e.scripted && !['duel', 'square', 'wattle', 'library', 'burden', 'party'].includes(a?.kind)) { e.aim = angTo(e, h); return; }          // (the Black Knight's end is played out, and that of the Shadows of Despair, the Hollow Keeper's and that of Lio's Doubt, and the Thornwall and the Codex Guardian go home first: bkEndsSo, dsEndsSo, kgEndsSo, twEnds, cdEnds)
   if (a) {
     e.gallops = false; gbAct(e, a, step);
     if (g >= a.end) {
@@ -551,6 +553,7 @@ function gbDraw(ctx, e) {
   else if (a && a.kind === 'square') { [anim, f] = dsPose(e, a, t); hold = true; }
   else if (a && a.kind === 'library') { [anim, f] = cdPose(e, a, t); hold = true; }
   else if (B.burden) { [anim, f] = kgPose(e, a, t); hold = true; }                    // (and as he rests, too: with his helm, or without it)
+  else if (B.party) { [anim, f] = ldPose(e, a, t); hold = true; }                     // (and he as big as he is just then)
   else if (B.wattle) { [anim, f] = twPose(e, a, t); hold = true; }                    // (it walks to the side, too, and backwards, and as it rests)
   else if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
@@ -619,9 +622,9 @@ function gbDraw(ctx, e) {
   const tint = g < e.flashUntil ? ['#ffffff', VFX_TONE.hitFlash] : B.mire ? null : g < e.statueUntil ? ['#d8f2ff', 0.75] : frozen ? ['#a8ecff', 0.6]
     : e.static && g < e.staticUntil ? ['#c684ff', e.static >= 5 && Math.floor(g / 80) % 2 ? 0.55 : 0.08 * e.static] : g < e.dazzleUntil ? ['#ffd45a', 0.3] : e.venom ? ['#70b434', Math.min(0.5, 0.1 * e.venom)]
     : e.burn ? ['#f05a1c', Math.min(0.5, 0.06 * e.burn)] : e.chill ? ['#a8ecff', 0.15 * e.chill] : null;           // (the Bog Wyrm's own colour says whether its mud is dry)
-  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = (B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden) && tint[0] !== '#ffffff' ? Math.min(tint[1], B.duel || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden ? 0.08 : 0.2) : tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }          // (poison made the Ice Warden all green, and the Knight's own light the black armour brown, and the Golem's black iron)
+  if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = (B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden || B.party) && tint[0] !== '#ffffff' ? Math.min(tint[1], B.duel || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden || B.party ? 0.08 : 0.2) : tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, c, c); oc.globalAlpha = 1; }          // (poison made the Ice Warden all green, and the Knight's own light the black armour brown, and the Golem's black iron)
   if (B.duel) bkFades(oc, c);
-  const sw = B.shadowW ?? Math.round(c * 0.17), [sx, sy, dx = 0, dy = 0] = B.council ? [31, 13] : B.lava ? mdShade(e, DIR_DEG[B.dirs[d]]) : B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]], anim, col) : [sw, sw * 0.3];
+  const sw = B.shadowW ?? Math.round(c * 0.17), [sx, sy, dx = 0, dy = 0] = B.council ? [31, 13] : B.party ? LD_SHADE[cb.party?.size ?? 0] : B.lava ? mdShade(e, DIR_DEG[B.dirs[d]]) : B.shadowL ? beastShadow(B, DIR_DEG[B.dirs[d]], anim, col) : [sw, sw * 0.3];
   let vis = 1;
   if (a && a.A.burrow) {                             // Burrow: sinks out of sight, a ripple runs to the circle, bursts up there
     const sink = a.hit - a.air;
@@ -642,7 +645,7 @@ function gbDraw(ctx, e) {
   ctx.globalAlpha = 1;
   if (vis < 1) return;
   cbShows(ctx, off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy, B.winter || B.duel ? '#ffa030' : '#ffe9a8');       // (on all that snow, a deeper gold)
-  if (!fixed && !B.winter && !B.watch && !B.duel && !B.desert && !B.forge && !B.lava && !B.council && !B.wattle && !B.library && !B.burden && (e.phase >= 2 || (a && !a.dazed && t < a.hit))) {     // its eyes and edges burn brighter as it winds up, and in phase 2
+  if (!fixed && !B.winter && !B.watch && !B.duel && !B.desert && !B.forge && !B.lava && !B.council && !B.wattle && !B.library && !B.burden && !B.party && (e.phase >= 2 || (a && !a.dazed && t < a.hit))) {     // its eyes and edges burn brighter as it winds up, and in phase 2
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = e.phase === 2 ? 0.18 + 0.1 * Math.sin(g / 90) : 0.12;
     ctx.drawImage(off, Math.round(e.x - B.ax) + ox, Math.round(e.y - B.ay) + oy); ctx.restore();
   }
@@ -654,7 +657,7 @@ function gbDraw(ctx, e) {
     const s = t / 260 + i * 2.1, x = e.x + Math.cos(s) * 9, y = e.y - B.ay + (B.top ?? 20) + (anim === 'daze' ? 18 : 0) + Math.sin(s) * 3;
     ctx.fillStyle = '#ffd45a'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); ctx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
   }
-  if (B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden) return;      // (the wind does that: ssFloor; and the embers rise everywhere: cgAir)
+  if (B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden || B.party) return;      // (the wind does that: ssFloor; and the embers rise everywhere: cgAir)
   const mote = GB_MOTE[B.motes || 'smoke'], H = B.ay - (B.top ?? 20);
   for (let i = 0; i < (e.phase === 2 ? 10 : 5); i++) {     // its element drifting off it
     const s = (g / 1300 + i / 10) % 1, x = e.x + Math.sin(i * 2.7 + g / 450) * sw * 0.8, y = e.y - H * (0.3 + 0.6 * hash01(i)) - s * 18 + oy;
@@ -675,7 +678,7 @@ function gbTele(ctx, e, a, f) {
   }
   if (a.kind === 'glass') { glTele(ctx, e, a); return true; }
   if (a.kind === 'bed') { bdTele(ctx, e, a); return true; }
-  if (['trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library', 'burden'].includes(a.kind)) return true;          // (its lanes are on the floor: lcFloor; her rings on the water: sgWater; the Wyrm's on the marsh: bwFloor; the Troll's on the snow: avFloor; the Warden's on the ice: iwFloor; the Black Knight's in his circle: bkFloor; the Scorpion's on the sand: ssFloor; the Golem's in its hall: cgFloor; the Drake's on its rock: mdFloor; the Echo's in the council hall: lnFloor; the Vanguard's in the street: vgFloor; those of the Shadows of Despair on the square: dsFloor; the Thornwall's on its road: twFloor; the Codex Guardian's in its library: cdFloor; and the Hollow Keeper's on his field: kgFloor)
+  if (['trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library', 'burden', 'party'].includes(a.kind)) return true;          // (its lanes are on the floor: lcFloor; her rings on the water: sgWater; the Wyrm's on the marsh: bwFloor; the Troll's on the snow: avFloor; the Warden's on the ice: iwFloor; the Black Knight's in his circle: bkFloor; the Scorpion's on the sand: ssFloor; the Golem's in its hall: cgFloor; the Drake's on its rock: mdFloor; the Echo's in the council hall: lnFloor; the Vanguard's in the street: vgFloor; those of the Shadows of Despair on the square: dsFloor; the Thornwall's on its road: twFloor; the Codex Guardian's in its library: cdFloor; and the Hollow Keeper's on his field: kgFloor)
   if (a.kind === 'missiles') {
     for (let i = 0; i < a.n; i++) {
       ctx.save(); ctx.translate(a.x, a.y); ctx.rotate((a.ang + (a.A.radial ? i * 360 / a.n : (i - (a.n - 1) / 2) * (a.A.spread ?? 18))) * Math.PI / 180);

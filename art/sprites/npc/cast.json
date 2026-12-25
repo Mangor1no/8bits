@@ -2294,6 +2294,34 @@
      125
     ]
    }
+  },
+  {
+   "name": "Lio at Sixteen",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/lio-at-sixteen.png",
+   "frame": [
+    64,
+    56
+   ],
+   "anchor": [
+    32,
+    46
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     16,
+     167
+    ],
+    "shake": [
+     1,
+     26,
+     150
+    ]
+   }
   }
  ]
 }

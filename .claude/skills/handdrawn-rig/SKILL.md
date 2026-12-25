@@ -803,6 +803,26 @@ glass and all the rest of its fight, `freed.py` the small one.
   hit him, or ask for one step.
 - **A fight that can't be won says so by what it does**, not by a bar that stops: his HP never go below the last mark, whatever hits him, and then the fight itself becomes the scene.
 
+## One in three sizes (Lio's Doubt, 2026-12-25)
+`src/handdrawn/doubt/`: Lio at sixteen, as his own fear. `square.py` draws Wickhaven twice, `things.py` all the rest of the fight, `freed.py` the boy, `poses.py` has `sized` and the drawings between the sizes.
+- **A size is a number in the skeleton, and a face of its own.** All solids are measured in units, `k` says how many pixels a unit has, so each size is drawn anew and every line is one pixel wide.
+  What has to be placed by the pixel (brows, eyes, nose, mouth, freckles) is placed anew for each size and view. From one size to the next he has six drawings, with a gulp before them and
+  a bounce after them, and never a scaled one.
+- **Size says who is winning.** Nobody has to read a bar: he grows when his friends go, and shrinks when they stay. The notch in the bar is where they go next.
+- **He is Lio, so his silhouette is Lio's**: the same hair, only on end, the same scarf, only too long. What makes a shadow of it is that there is one warm thing on him and that his eyes are too wide.
+- **Every move is a thing that a frightened person does** (says okay three times, changes his mind, hides his face, runs after somebody), and its answer is a kind one: stay, wait, eat the cake.
+  Look for the answer in what somebody would do for him, not in what a fighter would do against him.
+- **An answer must not come by accident.** Any blow during "...OR..." made him give it up, so nobody ever saw the second half. Now it only counts from the half that he thought of first.
+- **What one has to step into must not begin under one's feet.** The first cake fell right onto Lio, so standing still ate it. It lands a step beside him now.
+- **Those who look at Lio take turns.** Four spots of light on one place were one blot. The nearest has him, the others wait round it.
+- **What lies in the way is read from above**, so it is written as large as a stone of the pavement, and stays clear of the tablecloth, or white is written on white.
+- **A place in two lights is drawn twice, at the same spots** (the houses crooked, the houses straight), and a ring of light shows the second one. It must get to the farthest corner from *wherever* they
+  stand: measured from the middle it was right, from a corner it stopped 60 px short. A test asks all four corners now.
+- **Whoever is to be hugged shows his face first.** He held out his cake with his back to us, whenever Lio stood above him. He turns to the front for it (`_shows`).
+- **For the hug everything that glows is put out**: the ring under Lio's feet, his doubles, sparks, numbers. Two small figures are the whole picture then.
+- **Try the fight with a bot that goes the wrong way.** The bow's dash is a flip backwards: it threw him away from the friend he was running to, each time, and
+  two whole rounds were lost before anybody noticed why.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -997,3 +1017,6 @@ glass and all the rest of its fight, `freed.py` the small one.
 - 2026-12-25: the Hollow Keeper of Chapter 21 drawn anew: 139 drawings a view, 1112 in all (idle 8, walk 12, kneel 6, shrug_windup 3, shrug 5, cut_windup 3, cut 5, stab_windup 3, stab 4, reel 4,
   all of these also with his head bare, split 8, lift_windup 4, lift 4, fell 5, burst 4, lamp_windup 4, lamp 4), in the game and on the page (cell 168, nine pages). A fight of his own: Pieces of the
   Night, Flare Slash, The Hollow Gate, A Heavy Step, Carry This, and it takes six. Waiting for the verdict.
+- 2026-12-25: Lio's Doubt drawn anew, in three sizes: 240 drawings a view, 1920 in all (big, and smaller as `mid_`: idle 8, walk 8, okay 7, second 11, other 11, toss 8, go 16, trip 11, hide 7, leave 7,
+  reel 6; swell 4, grow 6, mid_shrink 6, small_shrink 6; small_idle 8, small_walk 6, small_offer 4), in the game and on the page (cell 140, ten pages), with Lio at Sixteen (idle 16, shake 26).
+  A fight of his own: They'll Leave, Okay Okay Okay, Second Thoughts, Burnt Cake, Don't Go, Don't Look, and it ends with a hug. Waiting for the verdict.

@@ -77,6 +77,8 @@ func _ready() -> void:
 				boss = CodexGuardian.new()
 			"keeper-21":
 				boss = HollowKeeper.new()
+			"lios-doubt":
+				boss = LiosDoubt.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

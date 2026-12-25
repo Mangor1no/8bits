@@ -25,7 +25,7 @@ const uv = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)]
 const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // a long beast is met anywhere along its body, not only at its middle: the point of it nearest to p (boss.gd: nearest)
 function nearOn(e, p) {
-  const B = e.boss && BOSSES[e.boss]; if (B?.mire) return bwOn(e, p.x, p.y); if (B?.winter) return avOn(e, p.x, p.y); if (B?.watch) return iwOn(e, p.x, p.y); if (B?.desert) return ssOn(e, p.x, p.y); if (B?.forge) return cgOn(e, p.x, p.y); if (B?.lava) return mdOn(e, p.x, p.y); if (B?.council) return lnOn(e, p.x, p.y); if (B?.crowd) return vgOn(e, p.x, p.y); if (B?.square) return dsOn(e, p.x, p.y); if (B?.wattle) return twOn(e, p.x, p.y); if (B?.library) return cdOn(e, p.x, p.y); if (B?.burden) return kgOn(e, p.x, p.y); if (!B || !B.shadowL) return e;
+  const B = e.boss && BOSSES[e.boss]; if (B?.mire) return bwOn(e, p.x, p.y); if (B?.winter) return avOn(e, p.x, p.y); if (B?.watch) return iwOn(e, p.x, p.y); if (B?.desert) return ssOn(e, p.x, p.y); if (B?.forge) return cgOn(e, p.x, p.y); if (B?.lava) return mdOn(e, p.x, p.y); if (B?.council) return lnOn(e, p.x, p.y); if (B?.crowd) return vgOn(e, p.x, p.y); if (B?.square) return dsOn(e, p.x, p.y); if (B?.wattle) return twOn(e, p.x, p.y); if (B?.library) return cdOn(e, p.x, p.y); if (B?.burden) return kgOn(e, p.x, p.y); if (B?.party) return ldOn(e, p.x, p.y); if (!B || !B.shadowL) return e;
   const [ux, uy] = uv(DIR_DEG[B.dirs[e.view ?? 2]]), x = ux * B.shadowL, y = uy * B.shadowL * 0.35;
   const t = 2 * segDist(p, { x: e.x - x, y: e.y - y }, { x: e.x + x, y: e.y + y })[1] - 1;
   return { x: e.x + x * t, y: e.y + y * t };
@@ -243,7 +243,7 @@ function cbHit(e, h) {
     const front = Math.abs(angDiff(angTo(e, src), e.aim)) < 75;
     if (front !== !!e.guardBack) { h.dmg = Math.round(h.dmg * 0.1); notes.push(e.guardBack ? 'NOTHING: face it' : 'BLOCKED: get behind it'); if (e.act?.st === 'guard') glThrowBack(e); }
   }
-  bdHurt(e, h, notes); lcHurt(e, h); bwHurt(e, h, notes); avHurt(e); iwHurt(e); bkHurt(e, h, notes); ssHurt(e, h, notes); cgHurt(e, h, notes); mdHurt(e, h, notes); lnHurt(e, h, notes); vgHurt(e, h, notes); dsHurt(e, h, notes); twHurt(e, h, notes); cdHurt(e, h, notes); kgHurt(e, h, notes);
+  bdHurt(e, h, notes); lcHurt(e, h); bwHurt(e, h, notes); avHurt(e); iwHurt(e); bkHurt(e, h, notes); ssHurt(e, h, notes); cgHurt(e, h, notes); mdHurt(e, h, notes); lnHurt(e, h, notes); vgHurt(e, h, notes); dsHurt(e, h, notes); twHurt(e, h, notes); cdHurt(e, h, notes); kgHurt(e, h, notes); ldHurt(e, h, notes);
   if (h.note) notes.push(h.note);
   if (h.crit) { h.dmg *= 2; notes.push('CRIT (counter)'); }
   if (cb.g < e.statueUntil) {                        // Avalanche statues shatter, and break their neighbours
@@ -278,6 +278,7 @@ function cbHit(e, h) {
     for (let k = 0; k < cb.redFox.clones; k++) cbAt(cb.g + 110 + k * 70, () => { if (!e.dead) { cbImpact('shadow-hit', e.x, e.y - 14); cbHit(e, { ...h, what: 'Red Fox echo', dmg: h.dmg * 0.6, crit: false, gauge: 0, echo: true, quiet: true }); } });
   }
   if (e.boss && BOSSES[e.boss].burden) { kgHad(e, h); return; }                        // (he has two ends, and what Lio carries goes home)
+  if (e.boss && BOSSES[e.boss].party) { ldHad(e, h); return; }                         // (nobody strikes him down)
   if (e.boss && BOSSES[e.boss].script && !e.scripted && e.hp <= e.max * BOSSES[e.boss].script.at) gbScripted(e);
   if (e.hp <= 0) cbKill(e, h);
 }
@@ -293,16 +294,17 @@ function cbKill(e, h) {
   if (e.boss && BOSSES[e.boss].wattle && !e.scripted) { twEnds(e); return; }          // it goes home first, and falls there
   if (e.boss && BOSSES[e.boss].library && !e.scripted) { cdEnds(e); return; }         // and so does this one
   if (e.boss && BOSSES[e.boss].burden && !e.scripted) { kgHad(e, null); return; }
+  if (e.boss && BOSSES[e.boss].party && !e.scripted) { ldHad(e, null); return; }
   e.dead = true; e.diedAt = cb.g; e.swing = null; e.carried = null;
   if (e.shadow) e.act = null;
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
     glEnd(e); bdEnd(e); lcEnd(e); sgEnd(e); bwEnd(e); avEnd(e); iwEnd(e); ssEnd(e); cgEnd(e); mdEnd(e); lnEnd(e); vgEnd(e); twEnd(e); cdEnd(e);
     const B = BOSSES[e.boss]; e.act = null;
-    if (!B.duel && !B.square && !B.burden) { cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5); }
+    if (!B.duel && !B.square && !B.burden && !B.party) { cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5); }
     if (B.was || B.cleansed.shatters) {              // its fall is drawn: the blow holds, then it goes at its own pace, and lands
       e.diedAt += 150; e.freed = null; cb.dim.until += 700;
       cbAt(e.diedAt + CB_CRASH * B.anims.death[2], () => { cb.shake = { from: cb.real, ms: 200, amp: 3 }; });
-    } else if (!B.duel && !B.square && !B.burden) cb.slowUntil = cb.real + 700;
+    } else if (!B.duel && !B.square && !B.burden && !B.party) cb.slowUntil = cb.real + 700;
     cbLog(B.script ? `  ✦ ${B.cleansed.who}` : `  ✦ ${B.name} is cleansed: under the ${B.cleansed.under || 'smoke'}, ${B.cleansed.who}`);
   } else cbLog(`  ✕ ${e.shadow ? cbShadowName(e) : (e.big ? 'big ' : '') + (cbFoe() === 'orc' ? 'orc' : 'dummy')} down`);
   cb.killsSince = (cb.killsSince || 0) + 1;
@@ -315,7 +317,7 @@ function cbKill(e, h) {
   if (cb.onKill) cb.onKill(e);
   if (e.boss) {                                      // her summons burn off with her; the fight starts again after a while
     for (const o of alive()) if (o.summoned) cbKill(o, h);
-    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false, scripted: false }); cb.glass = cb.bed = cb.trek = cb.song = cb.marsh = cb.drift = cb.watch = cb.duel = cb.dunes = cb.forge = cb.lava = cb.council = cb.crowd = cb.square = cb.wattle = cb.library = cb.burden = null; cbPillars(); cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
+    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false, scripted: false }); cb.glass = cb.bed = cb.trek = cb.song = cb.marsh = cb.drift = cb.watch = cb.duel = cb.dunes = cb.forge = cb.lava = cb.council = cb.crowd = cb.square = cb.wattle = cb.library = cb.burden = cb.party = null; cbPillars(); cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
     return;
   }
   if (e.summoned) return;

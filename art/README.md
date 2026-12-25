@@ -119,7 +119,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
-  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, the Codex Guardian and the Empty Pedestal, and the Hollow Keeper of Chapter 21, who leaves a leaf of the journal. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, the Codex Guardian and the Empty Pedestal, the Hollow Keeper of Chapter 21, who leaves a leaf of the journal, and Lio's Doubt, in three sizes, and Lio at Sixteen. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
@@ -164,6 +164,9 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   Lio has on his back, the halves of the helm, the leaf and the letters: `python3 -m handdrawn.hollowkeeper.things` writes `sprites/enemies/keeper-21-{ground,stars,shard,smash,pool,blade,load,helm,page,word}.png`.
   **Windows:** in these sheets and in his own a pixel with an alpha of one half is a hole into the Night. Game and page show the same stars there, where they stand on the field (`game/shaders/window.gdshader`,
   `kgSees` in `page/js/combat-gate.js`); `src/builders/windows.py` keeps the build from dithering them.
+  The square of Wickhaven as Lio's Doubt dreams it and as it is, the banner, the table, the statue's boots, candles, the five friends as shadows, the cake and how it goes off, the windows' eyes and
+  what they see, what he says to himself, footprints, soot, the hug and the letters: `python3 -m handdrawn.doubt.things` writes `sprites/enemies/doubt-{ground,banner,table,statue,candle,shade,cake,boom,eye,look,ink,step,puff,hug,word}.png`,
+  and `python3 -m handdrawn.doubt.freed` draws Lio at Sixteen.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
   the Gloom Colossus. Things that stay put in the world (the Beacon) do not turn with the boss.
@@ -173,7 +176,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   cracks): `hollow-keeper` (Ch 27, helmetless, redrawn 1.5x as the final boss; `…2`
   rows flaking in phase 2, `…3` barely holding, the light flickering violet and gold), the Night Herald (the horn), and the six of the
   Hollow Vanguard.
-- **Lio himself**: Lio's Doubt and Shadow Lio are `hero/figure.py` turned to shadow by `src/builders/doubt.py`, kept as
+- **Lio himself**: Shadow Lio is `hero/figure.py` turned to shadow by `src/builders/doubt.py`, kept as
   strips in `src/pixellab/bosses/<boss>/` (the folder's old name; nothing in it is from PixelLab).
 
 ## PixelLab pieces

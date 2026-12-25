@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "look"]
 
 var fails := 0
 var l: Node
@@ -78,7 +78,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 56, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 57, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -5283,6 +5283,423 @@ func gate() -> void:
 	await until(func(): return he.dead, 500)
 	await frames(6)
 	check(he.dead and he.hp > 0 and not hero.dead and here.get_children().any(func(n): return n is Burden.Page) and level().hud.title == "It takes six", "what is left there is an empty gate, and a page")
+	await wait_for("overworld.gd", 900)
+
+
+func doubt() -> void:
+	# his own fight: whoever leaves makes him bigger, whoever stays makes him smaller; no blow ends it, and all he does is fear, so one does what he doesn't expect
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "lios-doubt")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var he: LiosDoubt = get_tree().get_first_node_in_group("boss")
+	check(he != null and he.title == "Lio's Doubt" and he.max_hp == LiosDoubt.HP, "Lio's Doubt has a fight of its own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var here := he.get_parent()
+	var harm := func(move: String) -> int: return roundi(he.damage * float(LiosDoubt.HARM[move]))
+	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
+	var all := func(kind) -> Array: return get_tree().get_nodes_in_group("birthday").filter(func(n): return not n.is_queued_for_deletion() and is_instance_of(n, kind))
+	var guests := func() -> Array: return get_tree().get_nodes_in_group("guests").filter(func(n): return not n.is_queued_for_deletion())
+	var going := func() -> Array: return guests.call().filter(func(g): return g.leaves())
+	check(Drift.columns(here).all(func(c): return c.size.x > 32 or c.size.y > 32), "a village square has no broken columns")
+	await until(func(): return he.state == "waits", 300)
+	await frames(2)
+	check(guests.call().size() == 5 and guests.call().all(func(g): return g.does == Birthday.Guest.SITS and not g.stays) and he.table.lit.all(func(x): return x) and he.dir == 6 and not he.is_in_group("foe"), "a table laid for five, and somebody at each candle; he has his back to Lio")
+	await until(func(): return guests.call().size() == 2, 200)
+	check(guests.call().size() == 2 and he.table.lit.count(true) < 5, "they go, one after another, and each candle goes out (%d burn)" % he.table.lit.count(true))
+	await until(func(): return he.state == "turns", 200)
+	await frames(2)
+	check(guests.call().size() <= 1 and he.table.lit.count(true) == 0 and said.call("THEY'LL LEAVE."), "and he turns round")
+	full = he.hp
+	he.take_hit(40, hero.position, blow)
+	check(he.hp == full, "(nobody strikes him then)")
+	await until(func(): return said.call("EVERYONE LEAVES."), 200)
+	await until(func(): return he.state == "answers", 200)
+	await frames(2)
+	check(said.call("THEN I'LL ASK THEM TO STAY."), "but Lio has an answer")
+	await until(func(): return he.state == "rest", 200)
+	await frames(2)
+	check(he.is_in_group("foe") and he.size == 0 and he.anim == "idle" and he.table.candles.all(func(c): return c.frame == 0), "so it begins: he is big, and nobody is there")
+	var kinds := {}
+	for tex: Texture2D in [he.sprite.texture] + Birthday.PICTURES.map(func(p): return Game.tex(Birthday.SHEET % p)):
+		var img: Image = tex.get_image()
+		for y in range(0, img.get_height(), 5):
+			for x in range(0, img.get_width(), 5):
+				kinds[roundi(img.get_pixel(x, y).a * 255.0)] = true
+	check(kinds.size() == 2 and kinds.has(0) and kinds.has(255), "none of his pictures is half there %s" % [kinds.keys()])
+	check(Birthday.THEY_SAY.all(func(s: String): return Array(s.replace(" ", "").split("")).all(func(ch): return Birthday.LETTERS.contains(ch))) and Birthday.LETTERS.length() == Birthday.LONG.size() and Game.tex(Birthday.SHEET % "word").get_width() == 12 * Birthday.LETTERS.length(), "and every letter that is needed is drawn")
+
+	var stands := func(his: Vector2, there := [], size := 0) -> void:   # as at the beginning of a move
+		he._clears()
+		for g in ["birthday", "guests"]:
+			for n in get_tree().get_nodes_in_group(g):
+				n.remove_from_group(g)
+				n.queue_free()
+		he.there.assign(there)
+		for i in 5:
+			he.table.lit[i] = i in there
+		he.position = Vector2(120, 170)
+		he.sprite.position.y = 0.0
+		he.size = size
+		he.hp = he.max_hp
+		he.leaves_at = -1
+		he.rounds = 0
+		he.moves = 0
+		he.turn_i = 0
+		he.ran_at = Game.now()
+		he._rest(1000000)
+		hero.set_physics_process(true)
+		hero.position = his
+		hero.velocity = Vector2.ZERO
+		hero.touch_move = Vector2.ZERO
+		hero.touch_attack = false
+		hero.step_until = 0
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+		he._face(his - he.position)
+		he.dir = he.aim
+	var turns := func() -> Array: return LiosDoubt.TURNS[0 if he.there.is_empty() else 1 if he.size == 0 else 2]
+	var begins := func(move: String) -> void:
+		he.turn_i = turns.call().find(move)
+		he.state = "move"
+		he._next(hero)
+		check(he.attack == move and he.state != "move", "(%s)" % move)
+	var does := func(move: String, his: Vector2, there := [], size := 0) -> void:
+		stands.call(his, there, size)
+		begins.call(move)
+	var walks := func(to: Vector2, most := 200) -> void:   # on his own feet
+		for i in most:
+			var way: Vector2 = to - hero.position
+			if way.length() < 3.0:
+				break
+			hero.touch_move = way.normalized()
+			await frames(1)
+		hero.touch_move = Vector2.ZERO
+		await frames(1)
+
+	# the table and the houses
+	for at: Vector2 in [Vector2(120, 100), Vector2(30, 100), Vector2(210, 100)]:
+		stands.call(at)
+		hero.touch_move = Vector2.UP
+		await frames(30)
+		check(hero.position.y > 80.0, "nobody gets into the houses, nor onto the table (%d)" % hero.position.y)
+
+	# Okay, Okay, Okay
+	stands.call(Vector2(120, 210))
+	begins.call("jab")
+	await frames(2)
+	check(he.state == "jab_up" and he.marker.visible and he.marker.wide == LiosDoubt.POKE and said.call("IT'S FINE.") and he.marker.holds(hero.position), "one jab,")
+	hero.position = Vector2(170, 176)
+	check(not he.marker.holds(hero.position), "and beside it nobody is hit,")
+	await until(func(): return he.state == "again_up", 120)
+	check(he.jab_i == 1 and hero.hp == 1000 and said.call("OKAY.") and he.marker.holds(hero.position), "but then he pokes at where Lio is now,")
+	await until(func(): return hero.hp < 1000, 90)
+	check(hero.hp == 1000 - harm.call("jab"), "three times, quickly (%d)" % hero.hp)
+	var stepped: float = he.position.distance_to(Vector2(120, 170))
+	check(stepped > 5.0 and stepped < 12.0, "and each time a step nearer (%.1f px)" % stepped)
+	hero.position = Vector2(20, 290)
+	await until(func(): return he.state == "rest", 200)
+	check(he.jab_i == 4 and he.state_at - Game.now() > he.rest_ms, "then he is out of breath")
+	stands.call(Vector2(120, 210), [0, 1], 1)
+	begins.call("jab")
+	check(he.anim == "mid_okay" and is_equal_approx(he.marker.radius, LiosDoubt.JAB * 0.7), "(when he is smaller his broom is shorter)")
+
+	# Second Thoughts
+	for side in 2:
+		stands.call(Vector2(120, 200))
+		he.sided = side
+		begins.call("second")
+		var first_: Vector2 = he._half(0) * Vector2(20, 12.4)
+		check(he.anim == ["second", "other"][side] and he.marker.holds(he.position + first_) and not he.marker.holds(he.position - first_), "he means to sweep the one half")
+		hero.position = he.position + first_
+		await until(func(): return he.state == "or", 100)
+		await frames(2)
+		check(said.call("...OR..."), "but he has second thoughts")
+		await until(func(): return he.state == "other_up", 100)
+		check(he.marker.holds(he.position - first_) and not he.marker.holds(hero.position), "and does the other one,")
+		await until(func(): return he.state == "rest", 200)
+		check(hero.hp == 1000, "so where he first pointed one is safe")
+		stands.call(Vector2(120, 200))
+		he.sided = side
+		begins.call("second")
+		hero.position = he.position - he._half(0) * Vector2(20, 12.4)
+		await until(func(): return he.state == "rest", 300)
+		check(hero.hp == 1000 - harm.call("sweep"), "and who believes him isn't")
+	does.call("second", Vector2(120, 200))
+	await until(func(): return he.state == "or", 100)
+	he.take_hit(20, he.position - he._half(0) * Vector2(20, 12), blow)
+	check(he.state == "or", "a blow from the wrong side doesn't settle it for him,")
+	he.take_hit(20, he.position + he._half(0) * Vector2(20, 12), blow)
+	check(he.state == "gives_up" and not he.marker.visible and said.call("NEVER MIND."), "one from the first side does")
+	full = he.hp
+	he.take_hit(20, hero.position, blow)
+	check(full - he.hp == roundi(20 * LiosDoubt.OPEN["gives_up"]), "and he is open")
+
+	# Burnt Cake
+	for size in 2:
+		does.call("cake", Vector2(120, 240), [0, 1] if size else [], size)
+		await until(func(): return he.state == "empty", 200)
+		var cakes: Array = all.call(Birthday.Cake)
+		check(cakes.size() == LiosDoubt.CAKES[size] and cakes[0].ring.holds(hero.position) and Lesson.far(cakes[0].position, hero.position) > Birthday.Cake.NEAR, "%d cakes, the first a step beside Lio" % cakes.size())
+		var apart := 1000.0
+		for i in cakes.size():
+			for j in i:
+				apart = minf(apart, Lesson.far(cakes[i].position, cakes[j].position))
+		check(apart > 38.0, "and the others somewhere else (%d px)" % apart)
+	hero.position = Vector2(20, 290)
+	for at: Vector2 in [Vector2(5, 300), Vector2(235, 300), Vector2(5, 90), Vector2(235, 90), Vector2(120, 304)]:
+		does.call("cake", at)
+		await until(func(): return all.call(Birthday.Cake).size() > 0, 100)
+		check(all.call(Birthday.Cake)[0].ring.holds(at), "(nor is there a corner where it doesn't reach: %s)" % at)
+	does.call("cake", Vector2(120, 240))
+	await until(func(): return he.state == "empty", 200)
+	var cake: Birthday.Cake = all.call(Birthday.Cake)[0]
+	he._rest(1000000)
+	check(cake.shown.frame < 6, "its candle is long,")
+	await until(func(): return cake.shown.frame >= 12, 300)
+	check(cake.ring.progress > 0.7 and hero.hp == 1000, "it burns down,")
+	await until(func(): return hero.hp < 1000, 90)
+	check(hero.hp == 1000 - harm.call("cake") and (not is_instance_valid(cake) or cake.is_queued_for_deletion()), "and FWOOMP")
+	does.call("cake", Vector2(120, 240))
+	await until(func(): return he.state == "empty", 200)
+	hero.hp = 500
+	cake = all.call(Birthday.Cake)[0]
+	await walks.call(cake.position, 100)
+	await until(func(): return cake.eaten >= 0, 60)
+	await frames(1)
+	check(hero.hp == 500 + LiosDoubt.HEALS and he.state == "amazed" and said.call("YOU ATE IT?"), "but it is a cake: one can eat it, and nobody ever has (%d, %s)" % [hero.hp, he.state])
+	hero.position = Vector2(20, 290)
+	await until(func(): return all.call(Birthday.Cake).is_empty(), 300)
+	check(hero.hp == 510 and (not is_instance_valid(cake) or cake.is_queued_for_deletion()), "then it doesn't go off any more")
+
+	# Don't Go
+	does.call("go", Vector2(200, 270))
+	await until(func(): return he.state == "goes", 60)
+	await frames(3)
+	check(said.call("DON'T GO!") and all.call(Birthday.Stay).size() == 1 and he.velocity.length() > 70.0, "he runs after Lio (%d px a second)" % he.velocity.length())
+	await until(func(): return he.state == "stops", 200)
+	check(he.state == "stops" and Lesson.far(he.position, hero.position) < 58.0 and hero.hp == 1000, "who stands still makes him stop")
+	await until(func(): return he.state == "stays", 60)
+	await frames(2)
+	full = he.hp
+	he.take_hit(20, hero.position, blow)
+	check(said.call("YOU STAYED?") and full - he.hp == roundi(20 * LiosDoubt.OPEN["stays"]), "and he can't believe it")
+	does.call("go", Vector2(200, 270))
+	hero.touch_attack = true
+	for i in 200:
+		if i % 20 == 0:
+			hero.touch_attack = true
+		await frames(1)
+		if he.state in ["stops", "leap_up"]:
+			break
+	check(he.state == "stops", "(who strikes stays, too)")
+	does.call("go", Vector2(170, 250))
+	await until(func(): return he.state == "goes", 60)
+	hero.touch_move = Vector2.LEFT
+	await until(func(): return he.state == "leap_up", 300)
+	hero.touch_move = Vector2.ZERO
+	check(he.state == "leap_up" and he.marker.visible and all.call(Birthday.Stay).is_empty() and he.marker.holds(hero.position), "after whoever runs he leaps,")
+	hero.position += Vector2(0, -60)
+	await until(func(): return he.state == "lies", 100)
+	check(he.position == he.goal and hero.hp == 1000 and he.sprite.position.y == 0.0, "and there he lies")
+	full = he.hp
+	he.take_hit(20, hero.position, blow)
+	check(full - he.hp == roundi(20 * LiosDoubt.OPEN["lies"]), "(open)")
+	does.call("go", Vector2(170, 250))
+	await until(func(): return he.state == "goes", 60)
+	hero.touch_move = Vector2.LEFT
+	await until(func(): return he.state == "leap_up", 300)
+	hero.touch_move = Vector2.ZERO
+	hero.velocity = Vector2.ZERO
+	hero.position = he.goal
+	await until(func(): return he.state == "lies", 100)
+	check(hero.hp == 1000 - harm.call("leap"), "whoever is under him feels it (%d)" % hero.hp)
+	stands.call(Vector2(20, 290))
+	he.ran_at = -100000
+	he.position = Vector2(200, 130)
+	he.turn_i = turns.call().find("jab")
+	he.state = "rest"
+	he._next(hero)
+	check(he.attack == "go", "and who is far away is leaving, surely")
+
+	# Don't Look
+	does.call("hide", Vector2(120, 230), [0])
+	await until(func(): return he.state == "hidden", 60)
+	await frames(40)
+	var looks: Array = all.call(Birthday.Look)
+	check(looks.size() == LiosDoubt.EYES[1] and he.field.windows.all(func(w): return w.visible) and he.anim == "hide", "he hides his face, and the windows look at Lio, with %d eyes" % looks.size())
+	var over := false
+	for i in 40:
+		await frames(1)
+		for a in looks:
+			for b in looks:
+				over = over or a != b and a.does == "looks" and b.does == "looks" and ((a.position - b.position) / Birthday.Look.APART).length() < 0.9
+	check(not over, "none lies on another one,")
+	await until(func(): return hero.hp < 1000, 120)
+	check(hero.hp == 1000 - harm.call("look"), "and whom one has seen for a while it hurts (%d)" % hero.hp)
+	full = he.hp
+	he.take_hit(20, hero.position, blow)
+	check(full - he.hp == 20, "he can be struck")
+	does.call("hide", Vector2(60, 230), [0])
+	var way := Vector2.RIGHT
+	for i in 330:
+		if hero.position.x > 190.0:
+			way = Vector2.LEFT
+		elif hero.position.x < 50.0:
+			way = Vector2.RIGHT
+		hero.touch_move = way
+		await frames(1)
+	check(hero.hp >= 1000 - harm.call("look"), "who keeps moving is hardly ever seen (%d)" % hero.hp)
+	hero.touch_move = Vector2.ZERO
+	await until(func(): return he.state == "rest", 200)
+	await frames(24)
+	check(he.field.windows.all(func(w): return not w.visible) and all.call(Birthday.Look).is_empty(), "and then they are only windows")
+	check(LiosDoubt.EYES[1] > LiosDoubt.EYES[3], "(the more friends, the fewer of them)")
+
+	# his doubts lie in the way
+	stands.call(Vector2(60, 250))
+	hero.touch_move = Vector2.RIGHT
+	await frames(30)
+	var free := hero.position.x - 60.0
+	stands.call(Vector2(60, 250))
+	var blot := Birthday.Blot.runs_out(here, Vector2(86, 250), 4)
+	await frames(14)
+	hero.touch_move = Vector2.RIGHT
+	await frames(30)
+	var stuck := hero.position.x - 60.0
+	check(stuck < free * 0.6 and stuck > free * 0.35, "one gets stuck in them (%d px instead of %d)" % [stuck, free])
+	hero.touch_move = Vector2.ZERO
+	hero.dir = 0
+	hero.touch_attack = true
+	await until(func(): return blot.broke >= 0, 30)
+	check(blot.broke >= 0, "a blow breaks them,")
+	stands.call(Vector2(60, 250))
+	blot = Birthday.Blot.runs_out(here, Vector2(90, 250), 2)
+	await frames(14)
+	hero.dir = 0
+	hero.step_charges = 2
+	hero.touch_step = true
+	await until(func(): return blot.broke >= 0, 30)
+	check(blot.broke >= 0, "and who dashes goes right through them")
+
+	# They'll Leave
+	stands.call(Vector2(120, 230))
+	he.leaves_at = he.max_hp
+	he.moves = 1
+	he.turn_i = 0
+	he.state = "move"
+	he._next(hero)
+	check(he.state != "leave_up", "(not twice in a row)")
+	stands.call(Vector2(120, 230))
+	he.hp = roundi(he.max_hp * 0.8)
+	he.leaves_at = he.hp
+	he.moves = 2
+	he.state = "move"
+	he._next(hero)
+	await frames(2)
+	var g: Array = going.call()
+	check(he.state == "leave_up" and g.size() == 1 and g[0].who == 0 and Lesson.far(g[0].position, hero.position) > 60.0 and said.call("THEY'LL LEAVE."), "the first who leaves is Wren,")
+	await until(func(): return g[0].does == Birthday.Guest.GOES, 90)
+	var away: Vector2 = Birthday.Guest.LEAVES[g[0].way]
+	var from: Vector2 = g[0].position
+	await frames(60)
+	check(absf((g[0].position - from).dot(away) - Birthday.Guest.FAST) < 2.0 and all.call(Birthday.Blot).size() >= 1, "her back to him, down one of the streets, and doubts in between")
+	full = he.hp
+	he.take_hit(20, hero.position, blow)
+	check(full - he.hp == 20, "(meanwhile he can be struck)")
+	full = he.hp
+	await until(func(): return he.state == "swells", 500)
+	await frames(1)
+	check(he.state == "swells" and he.hp == full + roundi(he.max_hp * LiosDoubt.LEFT) and he.there.is_empty() and said.call("SEE?"), "nobody has asked her, and that does him good (%d more HP)" % (he.hp - full))
+	await until(func(): return said.call("I DIDN'T ASK."), 200)
+	check(said.call("I DIDN'T ASK."), "so that is what one has to do")
+	await until(func(): return he.state == "rest", 200)
+	var leaves := func(round_: int, there: Array, size: int, his := Vector2(120, 230)) -> Array:
+		stands.call(his, there, size)
+		he.hp = roundi(he.max_hp * 0.6)
+		he.leaves_at = he.hp
+		he.moves = 2
+		he.rounds = round_
+		he.state = "move"
+		he._next(hero)
+		return going.call()
+	g = leaves.call(0, [], 0)
+	await until(func(): return he.state == "leaves", 90)
+	full = he.hp
+	hero.position = g[0].position + Vector2(10, 4)
+	await frames(2)
+	check(not g[0].leaves() and full - he.hp == roundi(he.max_hp * LiosDoubt.STAYS), "whoever is reached stays, and that hurts him (%d)" % (full - he.hp))
+	hero.position = Vector2(120, 250)
+	await until(func(): return said.call("OBVIOUSLY."), 60)
+	check(said.call("OBVIOUSLY."), "\"Obviously.\"")
+	await until(func(): return he.state == "reels", 300)
+	await frames(2)
+	check(he.there == [0] and he.table.lit == [true, false, false, false, false] and g[0].position == Vector2(Birthday.CHAIRS[0], Birthday.SEAT) and g[0].alive.visible, "she stands at the table, and her candle burns")
+	check(he.size == 0 and said.call("BUT... WHY?"), "and he doesn't understand it")
+	full = he.hp
+	he.take_hit(20, hero.position, blow)
+	check(full - he.hp == roundi(20 * LiosDoubt.OPEN["reels"]), "(open)")
+	g = leaves.call(1, [0], 0)
+	check(g.size() == 2 and g[0].way != g[1].way and Lesson.far(g[0].position, g[1].position) > 60.0 and he.field.left >= 0 and said.call("EVEN HE LEFT."), "the second time two of them, down two streets; and the statue goes, too")
+	for x in g:
+		hero.position = x.position + Vector2(8, 3)
+		await frames(3)
+	hero.position = Vector2(120, 270)
+	await until(func(): return he.state == "shrinks", 300)
+	await until(func(): return he.state == "reels", 100)
+	await frames(2)
+	check(he.there.size() == 3 and he.size == 1 and he.anim == "mid_reel" and not he.field.statue.visible, "with three at the table he is a good deal smaller")
+	g = leaves.call(2, [0, 1, 2], 1)
+	check(g.size() == 2 and g.map(func(x): return x.who) == [3, 4], "the third time all who are missing")
+	await until(func(): return he.state == "grows", 600)
+	await until(func(): return he.state == "proud", 100)
+	check(he.size == 0 and he.anim == "idle" and he.there.size() == 3, "if they go he is big again, but who has stayed stays")
+	check(leaves.call(3, [], 0).size() == 3, "(never more than three at once)")
+	stands.call(Vector2(120, 230), [0, 1, 2], 1)
+	he.hp = he._least() + 5
+	he.take_hit(500, hero.position, blow)
+	check(he.hp == he._least() and not he.dead and he.here(), "no blow ends it")
+
+	# somebody stays
+	g = leaves.call(4, [0, 1, 2, 3], 0)
+	for i in 4:
+		Birthday.Guest.comes(he, i, Vector2(Birthday.CHAIRS[i], Birthday.SEAT), 0, Birthday.Guest.SITS).stays = true
+	hero.position = g[0].position + Vector2(10, 4)
+	await frames(3)
+	hero.position = Vector2(200, 250)
+	await until(func(): return he.ending, 300)
+	check(he.ending and he.state == "shrinks" and not he.is_in_group("foe") and he.there.size() == 5, "when all five are there he shrinks")
+	await until(func(): return he.state == "end_stands", 200)
+	await frames(2)
+	full = he.hp
+	he.take_hit(500, hero.position, blow)
+	check(he.size == 2 and he.anim == "small_idle" and he.hp == full and said.call("YOU'LL LEAVE, TOO."), "to what he is, and nobody strikes him any more")
+	await until(func(): return he.state == "end_offers", 200)
+	from = he.position
+	await until(func(): return he.state == "end_comes", 500)
+	await frames(60)
+	check(he.state == "end_comes" and he.position.distance_to(from) > 15.0 and he.dir in [0, 1, 2, 3, 4], "he holds out his cake; if nobody comes he does (%d px)" % he.position.distance_to(from))
+	await walks.call(he.position, 200)
+	await until(func(): return he.state == "end_hugs", 300)
+	await frames(2)
+	check(is_instance_valid(he.hug) and he.hug.position - hero.position == Birthday.Hug.APART and not he.sprite.visible and he.hp == 0 and not hero.is_physics_processing() and hero.dir == 0, "and somebody stays")
+	await until(func(): return he.field.dawn >= 0, 200)
+	await until(func(): return he.field.banner.frame == 1 and he.table.frame == 1 and he.field.statue.frame == 5, 300)
+	check(he.field.statue.visible and he.table.frame == 1 and he.field.bits.falls and guests.call().all(func(x): return x.cheers), "from there on it gets light")
+	var short := 0                                     # from wherever he is hugged, to all four corners
+	for mx in [50.0, 214.0]:
+		for my in [112.0, 286.0]:
+			for c in [Vector2(0, 0), Vector2(239, 0), Vector2(0, 303), Vector2(239, 303)]:
+				short += int(((c - Vector2(mx - 10.0, my - 14.0)) / Vector2(1, 0.8)).length() > Birthday.Field.WIDEST - 5.0)
+	check(short == 0, "to every corner")
+	await until(func(): return said.call("HAPPY BIRTHDAY, LIO!"), 200)
+	check(said.call("HAPPY BIRTHDAY, LIO!"), "\"Happy birthday, Lio!\"")
+	await until(func(): return he.dead, 400)
+	await frames(6)
+	check(he.dead and he.freed != null and he.freed.entry["name"] == "Lio at Sixteen" and not is_instance_valid(he.hug) and not hero.dead and level().hud.title == "Happy birthday, Lio", "and there he is: sixteen, and it is only a cake")
 	await wait_for("overworld.gd", 900)
 
 
