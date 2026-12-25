@@ -247,6 +247,7 @@ class Quill extends Actor:
 	const NIB := Vector2i(40, 58)
 	const FLOATS := 54.0                               # px: so high it hangs at its shoulder
 	const TUMBLES := 1100                              # ms
+	const FRESH := Vector2(60, 30)                     # px: where it has just been, and where it is going, on its line, a blow meets it, too: it goes by faster than one can strike
 	enum { HANGS, GOES, RACES, WRITES, FALLS }
 	var it: CodexGuardian
 	var up := FLOATS
@@ -289,6 +290,11 @@ class Quill extends Actor:
 		back = back_
 		if not is_in_group("foe"):
 			add_to_group("foe")
+
+	func nearest(at: Vector2) -> Vector2:
+		if does != WRITES:
+			return position
+		return Vector2(clampf(at.x, position.x - (FRESH.y if back else FRESH.x), position.x + (FRESH.x if back else FRESH.y)), position.y)
 
 	func rises_from(at: Vector2, up_: float) -> void:
 		## Between two lines.

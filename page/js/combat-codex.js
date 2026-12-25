@@ -26,6 +26,7 @@ const CD_DROP = { takes: 950, ring: 15, falls: 250, from: 92 }, CD_STOP = { take
 const CD_LINES = { top: 100, each: 24, floor: [88, 306], lead: 1070, writes: [480, 390], between: [140, 130], pause: [500, 310], ways: [[0, 2, 4, 6, 1, 3, 5, 7], [0, 2, 4, 6, 7, 5, 3, 1]] };               // eight bands, as on the page that it writes on later (the first begins at the shelves, the last goes to the edge); ms; every other line, and then between them (later as an ox ploughs)
 const CD_SAYS = ['a boy came down the stairs with a light', 'his friends came down the stairs with him', 'they read what was written on the door', 'and then all of them went in together', 'you would be faster on your own', 'they will only slow you down', 'he would have understood', 'whoever reads, pays'];
 const CD_BLOTS = [[13, 6.2], [20, 9.6], [28, 13.2]], CD_ENDS = [[66, 33], [66, -33], [78, 0]], CD_WET = 10100;               // px: a puddle; from the middle of a line through him to its end; ms: so long it stays wet
+const CD_FRESH = [60, 30];                                                                                                 // px: where the quill has just been, and where it is going, on its line, a blow meets it, too: it goes by faster than one can strike
 const CD_BOOTS = { full: 10, apart: 9, lasts: 11900, read: 900 }, CD_DRIES = 1200, CD_LASTS = 5600;                          // so many steps they write, px from one to the next, ms: so long they stay; ms: a line of its script
 const CD_SNAIL = { each: 170, crawls: 0.021, lives: 17000, touches: 12, hides: 1100 }, CD_LEAF = { falls: 950, fast: 0.387, half: 4 };                                          // ms: a drawing of it, as it is drawn; px a ms; ms; px over the ground; ms
 const CD_PAGE = { grips: 2490, angles: [80, 70, 58, 45, 31, 18, 8], cuts: 450, hole: 19.5 };                                 // ms: so long it stands there; and so it falls, drawing by drawing; ms: so near it is that a blow goes through it; px over the ground
@@ -86,6 +87,7 @@ class CdQuill {                                        // a great feather with a
   rises(x, y, up) { this.todo = []; Object.assign(this, { does: 'goes', x, y, up }); }                                      // between two lines
   leaves() { this.todo = []; this.does = 'hangs'; }                                                                         // back to its place
   aims() { return this.does === 'writes' && !this.e.scripted; }
+  near(x) { const [was, goes] = CD_FRESH; return this.does === 'writes' ? { x: bdHeld(x, this.x - (this.back ? goes : was), this.x + (this.back ? was : goes)), y: this.y } : this; }
   struck() { if (!this.aims()) return; this.does = 'falls'; this.fell = cb.g; this.from = [this.x, this.y, 0, cb.g]; this.side = cb.hero.x > this.x ? -1 : 1; cdBreaksOff(this.e, this.x, this.y); }
   update(step) {
     const t = cb.g; if (this.does === 'falls') {

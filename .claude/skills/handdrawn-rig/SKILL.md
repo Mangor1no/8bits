@@ -782,6 +782,8 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **A warning that covers the whole floor must cover all of it.** Lio, thrown into a corner, stood 2 px below the last line, and above the first one, and nothing hit him there. Put him into
   every corner, as far as he can walk, and ask each move (`no corner is safe` in the tests). A line through him that is held inside the room is moved along itself, or it goes past him.
 - **Something that lies over the hero needs a point ahead of him** for his blow. With no way from him to it, it counted as behind him when he looked left. Test such things looking left as well.
+- **What goes by faster than one can strike needs its wake to count.** A blow lands 0.13 s after the press, and by then the quill is 66 px further on: in twelve fights nobody ever broke a sentence
+  off, though the text says one can. Now the fresh ink behind the nib counts as the quill (`FRESH`). Count in the soaks how often each way out is really taken; a zero is a rule that isn't there.
 - **Letters are read by the pixel.** The old round d was a 3. Write a whole sentence in the hand, and have it read.
 
 ## The fall and the cleansing (gloomhound)

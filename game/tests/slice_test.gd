@@ -4795,6 +4795,17 @@ func codex() -> void:
 	await until(func(): return it.state == "rest", 120)
 	await frames(40)
 	check(it.quill.does == Unwritten.Quill.HANGS and ground.blots.size() == 1, "and the quill has left a blot, and goes back to its place")
+	for half in 2:
+		does.call("lines", Vector2(120, 138), half)
+		hero.safe_until = never
+		var first := it.quill
+		await until(func(): return first.does == Unwritten.Quill.WRITES and not first.back and first.position.x > 118.0 and first.position.x < 150.0, 300)
+		hero.touch_attack = true                       # as it goes by, and not before
+		await frames(3)
+		hero.touch_attack = false
+		await until(func(): return it.state == "breaks", 20)
+		check(it.state == "breaks", "one can strike it as it goes by (%d px further on, %s)" % [first.position.x - 120, hero.dir])
+		await until(func(): return it.state == "rest", 120)
 
 	# there is no corner where one is safe from it
 	stands.call(Vector2(120, 210))
