@@ -119,7 +119,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
-  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, and the Thornwall Sentinel and the Gate of Sylvanreach. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, and the Codex Guardian and the Empty Pedestal. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
@@ -158,9 +158,11 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `python3 -m handdrawn.despair.things` writes `sprites/enemies/despair-{floor,folk,lantern,hand,moth,glow,puff,slash,page,word}.png`.
   The Thornwall's road, overgrown and clean, the wall in all its states, the links of a cane, roots, its hook, the knots of its net, splinters, dust, the guard, his arrow, petals, nightingales and
   the letters: `python3 -m handdrawn.thornwall.things` writes `sprites/enemies/thornwall-{ground,wall,cane,foot,hook,knot,hole,bit,dust,guard,arrow,petal,bird,word}.png`.
+  The Codex Guardian's vault and the two pages that lie on its floor later, the pedestal, the quill, drops, blots, strokes, boot prints, the hand it writes, loose pages, the snail, moths, the holes
+  they eat and the letters: `python3 -m handdrawn.codex.things` writes `sprites/enemies/codex-{ground,pedestal,quill,drop,blot,stroke,print,script,leaf,dart,snail,moth,hole,word}.png`.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
-  the Codex Guardian (Book-style, grey-violet and ink) and the Gloom Colossus. Things that stay put in the world (the Beacon) do not turn with the boss.
+  the Gloom Colossus. Things that stay put in the world (the Beacon) do not turn with the boss.
 - **From LPC layers** ([src/builders/boss_people.py](src/builders/boss_people.py), credited in
   [LPC-CREDITS.md](LPC-CREDITS.md)): the Hollow Keeper in his two later stages
   (villains-and-bosses.md §2; T-visor, frosted gauntlets, the black lantern, the black greatsword, light through the

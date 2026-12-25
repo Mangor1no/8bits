@@ -2266,6 +2266,34 @@
      125
     ]
    }
+  },
+  {
+   "name": "The Empty Pedestal",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/the-empty-pedestal.png",
+   "frame": [
+    80,
+    72
+   ],
+   "anchor": [
+    40,
+    62
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     16,
+     167
+    ],
+    "shake": [
+     1,
+     20,
+     125
+    ]
+   }
   }
  ]
 }

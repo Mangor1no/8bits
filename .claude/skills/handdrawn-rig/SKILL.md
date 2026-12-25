@@ -768,6 +768,22 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **Two sentences, both in the first half minute.** "None enter" belongs to its first move, "None leave" to its net. As the net came fifth, the Knight never had it before the wall began to walk.
 - **On the page, play each fight on into its next round.** `e.scripted` stayed on after an end that is played out, so after the Black Knight and after the Shadows of Despair nobody ever came back.
 
+## One made of ink, and a floor that is written on (the Codex Guardian, 2026-12-25)
+`src/handdrawn/codex/`: what a book leaves behind. `things.py` draws the vault and all that writes or is written, `freed.py` the pedestal.
+- **Ink is black, so its form is its lights.** Small, hard, and where the form turns; and what it runs down in must be seen against pages. All dark, it was a hole in the picture. The pages carry
+  the silhouette, the ink carries the movement.
+- **The rule of the fight is a weakness, not a shield**: it must read, so whoever writes leads it where he wants. The player's own walking is the weapon, and what hits him is what he writes with.
+- **A line is read beside it, not on it.** It stands on the far side of the line and looks down at it, so one sees the finger, the steps and Lio. Its finger's place is known for all eight ways
+  (`FINGER`), so the nib goes from step to step, and the body goes after it.
+- **What is written is seen in the order it was written**: wet, dry, read. One that is read fades, so one sees how much it still has to pay for.
+- **It read too often at first**, and its own moves never got their turn: seven steps make a line now, not five, and after each reading it does one thing of its own.
+- **A page that turns is shown column by column**, the further from where it is bound, the higher up. No rotated picture: every column is a whole pixel wide. It stands up, trembles, and falls in
+  seven drawings, and what is not under it is shown long before by its holes.
+- **A warning that covers the whole floor must cover all of it.** Lio, thrown into a corner, stood 2 px below the last line, and above the first one, and nothing hit him there. Put him into
+  every corner, as far as he can walk, and ask each move (`no corner is safe` in the tests). A line through him that is held inside the room is moved along itself, or it goes past him.
+- **Something that lies over the hero needs a point ahead of him** for his blow. With no way from him to it, it counted as behind him when he looked left. Test such things looking left as well.
+- **Letters are read by the pixel.** The old round d was a 3. Write a whole sentence in the hand, and have it read.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -956,3 +972,6 @@ glass and all the rest of its fight, `freed.py` the small one.
 - 2026-12-25: the Thornwall Sentinel drawn anew: 93 drawings a view, 744 in all (idle 8, walk 8, side 8, cast_windup 4, cast 5, heave 6, shut_windup 4, shut 6, plant_windup 3, plant 4, dig 4,
   jolt 3, fall 5, bare 6, mend 5, death 14), in the game and on the page (cell 148, six pages), with the Gate of Sylvanreach (idle 16, shake 20). A fight of its own: Take Root, None Enter,
   Wait a Bit, Over and Under, None Leave, The Wall Walks. Waiting for the verdict.
+- 2026-12-25: the Codex Guardian drawn anew: 81 drawings a view, 648 in all (idle 8, glide 8, bid_windup 4, bid 5, write 6, read_windup 3, read 6, melt 5, pool 6, rise 6, turn_windup 4, turn 6,
+  death 14), in the game and on the page (cell 144, five pages), with the Empty Pedestal (idle 16, shake 20). A fight of its own: Dot Dot Dot, Crossed Out, Between the Lines, In the Margin,
+  Paper Cut, Turn the Page. Waiting for the verdict.

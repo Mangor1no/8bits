@@ -2,9 +2,9 @@
 Old Grumbles the troll, the Marshmother, the Forge Warden and Ember. beasts.Beast sprites on
 their own frame sizes, idle and talk. Ember, being small and always about, also walks, and is drawn from all four sides.
 All of them are drawn by hand, and all but Ember from the front alone, the old runner, the small scorpion, the empty armour that is left of the Shade
-Sentinel, the Council Stone that is left of the Echo, the Banner of Concord that is left of the Vanguard, the Book, that comes when the Shadows of Despair have gone, and the Gate of Sylvanreach that is left of its Sentinel, too (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py, handdrawn/golem/freed.py, handdrawn/drake/freed.py, handdrawn/warden/freed.py,
+Sentinel, the Council Stone that is left of the Echo, the Banner of Concord that is left of the Vanguard, the Book, that comes when the Shadows of Despair have gone, the Gate of Sylvanreach that is left of its Sentinel, and the Empty Pedestal that the Codex Guardian stood by, too (handdrawn/troll/freed.py, handdrawn/bogwyrm/freed.py, handdrawn/golem/freed.py, handdrawn/drake/freed.py, handdrawn/warden/freed.py,
 handdrawn/scorpion/freed.py, handdrawn/sentinel/remains.py, handdrawn/echo/freed.py, handdrawn/vanguard/freed.py, handdrawn/despair/freed.py,
-handdrawn/thornwall/freed.py).
+handdrawn/thornwall/freed.py, handdrawn/codex/freed.py).
 """
 from cast.beasts import Beast, hand_drawn
 
@@ -28,5 +28,6 @@ BANNER = Beast('The Banner of Concord', hand_drawn('banner-of-concord', (30, 82,
                ms={'idle': 125, 'shake': 167})
 BOOK = Beast('The Book', hand_drawn('the-book', (36, 72, 14, 4)), [('idle', 16), ('shake', 18)], dirs=('down',), size=(72, 80), anchor=(36, 72), ms={'idle': 167, 'shake': 125})
 GATE = Beast('The Gate of Sylvanreach', hand_drawn('gate-of-sylvanreach', (88, 114, 44, 4)), [('idle', 16), ('shake', 20)], dirs=('down',), size=(176, 136), anchor=(88, 116), ms={'idle': 167, 'shake': 125})
-CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER, SCORPION, STONE, BANNER, BOOK, GATE]
+PEDESTAL = Beast('The Empty Pedestal', hand_drawn('empty-pedestal', (40, 62, 21, 5)), [('idle', 16), ('shake', 20)], dirs=('down',), size=(80, 72), anchor=(40, 62), ms={'idle': 167, 'shake': 125})
+CREATURES = [GRUMBLES, MARSHMOTHER, WARDEN, EMBER, ARMOUR, RUNNER, SCORPION, STONE, BANNER, BOOK, GATE, PEDESTAL]
 PEOPLE = []

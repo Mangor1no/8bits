@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "look"]
 
 var fails := 0
 var l: Node
@@ -78,7 +78,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 55, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 56, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -1829,7 +1829,8 @@ func troll() -> void:
 	hero.position = Vector2(20, 290)
 	var foot: Vector2 = three[1].position
 	await frames(80)
-	check(three[1].r > Drift.SMALL and at.snow.mask.get_pixel(int(foot.x), int(foot.y) + 20).r8 == 0, "take along the snow in their way (%.1f px now), and the stones are bare" % three[1].r)
+	var lane := range(-4, 5).filter(func(q): return at.snow.mask.get_pixel(int(foot.x) + q, int(foot.y) + 20).r8 == 0)                                # (a pixel or two may be snowed on again)
+	check(three[1].r > Drift.SMALL and lane.size() >= 5, "take along the snow in their way (%.1f px now), and the stones are bare" % three[1].r)
 	await until(func(): return balls.call().is_empty(), 400)
 	check(get_tree().get_nodes_in_group("heaps").size() >= 1, "and leave a heap where they burst")
 
@@ -4553,6 +4554,373 @@ func thornwall() -> void:
 	for n in it.guard.get_parent().get_children():
 		sing += int(n is Wattle.Bird and n.frame % 8 >= 4)
 	check(sing == 3, "and those from the forest come, sit down on it, and sing (%d)" % sing)
+	await wait_for("overworld.gd", 900)
+
+
+func codex() -> void:
+	# its own fight: whatever is written it has to read, to the last word, and it pays for that; and its ink is wet, so whoever steps into it writes
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "codex")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var it: CodexGuardian = get_tree().get_first_node_in_group("boss")
+	check(it != null and it.title == "The Codex Guardian" and it.max_hp == CodexGuardian.HP, "the Codex Guardian has a fight of its own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var harm := func(move: String) -> int: return roundi(it.damage * float(CodexGuardian.HARM[move]))
+	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
+	var all := func(group: String) -> Array: return get_tree().get_nodes_in_group(group).filter(func(n): return not n.is_queued_for_deletion())
+	var things := func(kind) -> Array: return all.call("unwritten").filter(func(n): return is_instance_of(n, kind))
+	var ground: Unwritten.Floor = it.floor_
+	check(Drift.columns(it.get_parent()).all(func(c): return c.size.x > 32 or c.size.y > 32), "a library has no broken columns")
+	await until(func(): return it.state_at >= 0, 300)
+	await frames(2)
+	check(it.state == "waits" and not it.sprite.visible and not it.is_in_group("foe") and it.stand.get_parent() != null and ground.blots.size() == 1 and all.call("leaves").size() == CodexGuardian.PAGES[0], "a pedestal, ink on the floor before it, and loose pages; and nobody is there")
+	await until(func(): return it.state == "wells", 200)
+	await frames(2)
+	check(it.sprite.visible and said.call("WHO... READS...?"), "it wells up out of it, and asks")
+	await until(func(): return it.state == "rest", 300)
+	await frames(2)
+	check(it.is_in_group("foe") and it.pages_left == CodexGuardian.PAGES[0] and all.call("leaves").is_empty() and all.call("moths").size() == 7, "and has put them on")
+
+	var stands := func(his: Vector2, half := 0) -> void:   # as at the beginning of a move
+		it._clears()
+		for g in ["unwritten", "snails", "leaves"]:
+			for n in get_tree().get_nodes_in_group(g):
+				n.remove_from_group(g)
+				n.queue_free()
+		ground.blots.clear()
+		ground.prints.clear()
+		ground.lines.clear()
+		ground.boots = 0
+		it.position = CodexGuardian.HOME
+		it.late = half == 1
+		it.pages_left = it.most()
+		it.hp = it.max_hp if half == 0 else it.max_hp / 2
+		it.owes = 0
+		it.read = 0
+		it._rest(1000000)
+		hero.set_physics_process(true)
+		hero.position = his
+		ground.last = his
+		hero.velocity = Vector2.ZERO
+		hero.touch_move = Vector2.ZERO
+		hero.touch_attack = false
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.toss_from = -10000
+		hero.sprite.position.y = 0.0
+		hero.kb_px = 0
+		hero.hp = 1000
+		it._face(his - it.position)
+		it.dir = it.aim
+	var does := func(move: String, his: Vector2, half := 0) -> void:
+		stands.call(his, half)
+		it.turn_i = CodexGuardian.TURNS[half].find(move)
+		it._next(hero)
+		check(it.attack == move, "(%s)" % move)
+	var walks := func(to: Vector2, most := 200) -> void:   # on his own feet
+		for i in most:
+			var way: Vector2 = to - hero.position
+			if way.length() < 3.0:
+				break
+			hero.touch_move = way.normalized()
+			await frames(1)
+		hero.touch_move = Vector2.ZERO
+		await frames(1)
+	var writes := func(from: Vector2, to: Vector2, steps: int) -> void:   # so many steps, from there to there
+		for i in steps:
+			var p := Unwritten.Print.new()
+			p.at = from.lerp(to, i / float(steps - 1)).round()
+			ground.prints.append(p)
+
+	# the shelves and the pedestal
+	stands.call(Vector2(60, 100))
+	hero.touch_move = Vector2.UP
+	await frames(20)
+	check(hero.position.y > 88.0, "nobody gets into the shelves (%d)," % hero.position.y)
+	stands.call(Vector2(120, 112))
+	it.position = Vector2(60, 200)
+	hero.touch_move = Vector2.UP
+	await frames(20)
+	check(hero.position.y > 100.0, "nor through the pedestal (%d)" % hero.position.y)
+	stands.call(Vector2(120, 220))
+	await frames(60)
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 40 and it.shoulder().distance_to(it.quill.position) < 4.0, "a blow is a blow (%d), and the quill hangs at its shoulder" % (full - it.hp))
+
+	# Dot, Dot, Dot
+	does.call("dots", Vector2(120, 210))
+	await until(func(): return things.call(Unwritten.Drop).size() == 1, 90)
+	var d: Unwritten.Drop = things.call(Unwritten.Drop)[0]
+	check(d.marker.holds(hero.position) and hero.hp == 1000, "one sees where the first drop will fall")
+	await until(func(): return hero.hp < 1000, 90)
+	check(hero.hp == 1000 - harm.call("dot") and d.landed and ground.wet_at(hero.position), "it does, and there is ink now (%d)" % (1000 - hero.hp))
+	hero.position = Vector2(120, 240)
+	hero.velocity = Vector2(76, 0)
+	await until(func(): return it.count == 1 and it.state == "dots", 60)
+	hero.safe_until = never
+	await until(func(): return it.state == "rest", 200)
+	check(it.count == CodexGuardian.DOTS[0] and ground.blots.size() == 3, "three of them")
+	hero.safe_until = 0
+	hero.hp = 1000
+	hero.position = ground.blots[-1].at
+	await frames(40)
+	check(hero.hp == 1000, "what lies there does him no harm,")
+	does.call("dots", Vector2(40, 210))
+	hero.touch_move = Vector2.RIGHT
+	await until(func(): return it.count == 1 and it.state == "dots", 120)
+	d = things.call(Unwritten.Drop)[-1]
+	check(d.position.x - hero.position.x > 25.0, "the second one falls where he will be (%d px ahead)" % (d.position.x - hero.position.x))
+	hero.touch_move = Vector2.ZERO
+
+	# his boots
+	stands.call(Vector2(60, 220))
+	await walks.call(Vector2(140, 220))
+	check(ground.prints.is_empty(), "with dry boots nobody writes")
+	ground.blot(Vector2(140, 220), 1)
+	await walks.call(Vector2(60, 220))
+	check(ground.prints.size() in [5, 6, 7], "but whoever comes through its ink does (%d steps)" % ground.prints.size())
+	await walks.call(Vector2(60, 150))
+	await walks.call(Vector2(140, 150))
+	check(ground.prints.size() == Unwritten.Floor.FULL and ground.boots == 0, "ten steps, till they are dry (%d)" % ground.prints.size())
+	stands.call(Vector2(60, 220))
+	ground.boots = 10
+	hero.sprite.position.y = -8.0
+	ground.set_physics_process(true)
+	ground.last = Vector2(100, 220)
+	hero.set_physics_process(false)
+	await frames(3)
+	check(ground.prints.is_empty(), "(who flies through the air doesn't)")
+	hero.set_physics_process(true)
+	hero.sprite.position.y = 0.0
+
+	# it has to read it
+	stands.call(Vector2(200, 270))
+	writes.call(Vector2(60, 220), Vector2(105, 220), 6)
+	it.owes = 1
+	it.turn_i = 0
+	it._next(hero)
+	check(it.state == "bids", "six steps are not a line,")
+	stands.call(Vector2(200, 270))
+	writes.call(Vector2(60, 220), Vector2(141, 220), 10)
+	it._next(hero)
+	check(it.state == "bids", "and it has just read one,")
+	it.heard = false
+	it._next(hero)
+	check(it.state == "hears" and said.call("WHO... WROTE... THIS?"), "but then it can't help it")
+	await until(func(): return it.state == "reads", 200)
+	await frames(8)
+	check(it.state == "reads" and it.position.distance_to(Vector2(60, 220)) < 60.0 and it.dir == 2, "it comes, and stands behind the line (%s)" % it.position)
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 60, "bent down as it is a blow hurts it more (%d)" % (full - it.hp))
+	full = it.hp
+	var p0: int = it.pages_left
+	await until(func(): return it.state == "stops", 300)
+	check(it.read == 10 and p0 - it.pages_left in [4, 5] and full - it.hp == (p0 - it.pages_left) * roundi(it.max_hp * CodexGuardian.PAYS), "it reads all ten of them, and pays a page for every second (%d pages, %d)" % [p0 - it.pages_left, full - it.hp])
+	check(hero.hp == 1000 and absf(it.position.x + CodexGuardian.FINGER[2].x - 141) < 18.0 and all.call("leaves").size() == 5, "with its finger it has come along to the end (%s)" % it.position)
+	check(things.call(Unwritten.Drop).size() == 1, "(the quill comes down)")
+	d = things.call(Unwritten.Drop)[0]
+	hero.position = d.position
+	check(d.move == "stop" and d.marker.holds(hero.position), "and then it puts a full stop:")
+	await until(func(): return hero.hp < 1000, 90)
+	check(hero.hp == 1000 - harm.call("stop"), "not a good place to stand (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "rest", 200)
+	check(it.position == CodexGuardian.HOME and ground.unread().is_empty(), "then it goes home")
+
+	# who reads, pays
+	stands.call(Vector2(200, 120))
+	it.pages_left = 3
+	it.owes = 1
+	writes.call(Vector2(60, 220), Vector2(141, 220), 10)
+	it._next(hero)
+	await until(func(): return it.state == "melts", 300)
+	check(it.state == "melts" and it.pages_left == 0 and it.read == 6 and said.call("...PAID..."), "after the last page it can't stand any more")
+	await until(func(): return it.state == "pool", 60)
+	await frames(4)
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 60 and all.call("leaves").size() == 3, "a puddle, and its pages lie round it (%d)" % (full - it.hp))
+	var t0 := Game.now()
+	await until(func(): return it.state == "calls", 300)
+	check(Game.now() - t0 > 2500, "it lies there for a while (%d ms)," % (Game.now() - t0))
+	await frames(3)
+	var l: Unwritten.Leaf = all.call("leaves")[0]
+	hero.position = l.position.lerp(it.position, 0.5)
+	check(l.does == Unwritten.Leaf.EDGE and l.marker.holds(hero.position) and hero.hp == 1000, "then they stand up, on their edges; one sees which way they will fly")
+	await until(func(): return hero.hp < 1000, 120)
+	check(hero.hp == 1000 - harm.call("dart"), "a paper cut (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "rest", 200)
+	await frames(30)
+	check(it.pages_left == 3 and all.call("leaves").is_empty(), "and it has them again")
+
+	# Crossed Out
+	does.call("cross", Vector2(120, 210))
+	await until(func(): return things.call(Unwritten.Cross).size() == 1, 90)
+	var c: Unwritten.Cross = things.call(Unwritten.Cross)[0]
+	check(c.marker.holds(hero.position) and c.marker.holds(hero.position + Vector2(50, 25)) and not c.marker.holds(hero.position + Vector2(50, -25)), "one sees where the line will go through him")
+	await until(func(): return hero.hp < 1000, 90)
+	check(hero.hp == 1000 - harm.call("cross"), "(%d)" % (1000 - hero.hp))
+	hero.position = Vector2(200, 270)
+	hero.safe_until = never
+	await until(func(): return it.state == "rest", 200)
+	check(it.count == CodexGuardian.CROSSES[0] and ground.blots.map(func(b): return b.kind) == [3, 4] and ground.wet_at(Vector2(150, 225)) and ground.wet_at(Vector2(150, 195)) and not ground.wet_at(Vector2(150, 210)), "one way and the other, and both of them are ink")
+
+	# Between the Lines
+	does.call("lines", Vector2(200, 160))
+	await until(func(): return things.call(Unwritten.Lines).size() == 1, 90)
+	var ls: Unwritten.Lines = things.call(Unwritten.Lines)[0]
+	await frames(30)
+	check(ls.jobs[0][5].visible and ls.jobs[0][5].holds(Vector2(60, 112)) and not ls.jobs[0][5].holds(Vector2(60, 136)), "one sees where it will write")
+	hero.position = Vector2(200, 136)
+	await until(func(): return ls.jobs[3][4].done >= 0, 300)
+	check(hero.hp == 1000 and ls.jobs[1][4].done >= 0, "every other line; and between them he is safe,")
+	await until(func(): return hero.hp < 1000, 120)
+	check(hero.hp == 1000 - harm.call("line") and ls.jobs[4][4].done < 0 and it.quill.position.x > 180.0, "till it writes there, too (%d)" % (1000 - hero.hp))
+	hero.safe_until = never
+	await until(func(): return it.state == "rest", 400)
+	check(ground.lines.size() == 8 and ground.lines.all(func(w): return w.done >= 0) and not it.quill.is_in_group("foe"), "eight lines")
+	await frames(2)
+	check(things.call(Unwritten.Lines).is_empty(), "(and that is all)")
+	does.call("lines", Vector2(120, 224))
+	hero.safe_until = never
+	await until(func(): return it.quill.does == Unwritten.Quill.WRITES and it.quill.position.x > 60.0, 200)
+	full = it.hp
+	check(it.quill.is_in_group("foe"), "while it writes one can strike it:")
+	it.quill.take_hit(10, it.quill.position + Vector2(20, 0), blow)
+	await frames(2)
+	check(it.state == "breaks" and full - it.hp == roundi(it.max_hp * CodexGuardian.BREAKS) and it.quill.does == Unwritten.Quill.FALLS and not it.quill.is_in_group("foe") and things.call(Unwritten.Lines).is_empty(), "the sentence breaks off (%d)" % (full - it.hp))
+	await until(func(): return it.state == "rest", 120)
+	await frames(40)
+	check(it.quill.does == Unwritten.Quill.HANGS and ground.blots.size() == 1, "and the quill has left a blot, and goes back to its place")
+
+	# there is no corner where one is safe from it
+	stands.call(Vector2(120, 210))
+	hero.safe_until = never
+	for way in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2(0, 1), Vector2(-1, 0), Vector2(1, 0)]:
+		hero.position = Vector2(120, 200) + way * Vector2(100, 90)
+		hero.touch_move = way
+		await frames(28)
+		hero.touch_move = Vector2.ZERO
+		await frames(2)
+		var c0 := Unwritten.Cross.through(it, hero.position, 0)
+		var c1 := Unwritten.Cross.through(it, hero.position, 1)
+		it.count = 0
+		it._drips(hero)
+		d = things.call(Unwritten.Drop)[-1]
+		var b := range(8).filter(func(n): return Unwritten.Lines.band(n).x <= hero.position.y and hero.position.y <= Unwritten.Lines.band(n).y)
+		check(d.marker.holds(hero.position) and (c0.marker.holds(hero.position) or c1.marker.holds(hero.position)) and b.size() >= 1, "no corner is safe: at %s a drop (%s), a line through him (%s, %s), and one of the eight (%s)" % [hero.position.round(), d.marker.holds(hero.position), c0.marker.holds(hero.position), c1.marker.holds(hero.position), b])
+		for q in [d, c0, c1]:
+			q.queue_free()
+		it.quill.leaves()
+	does.call("lines", Vector2(200, 302))
+	await until(func(): return it.state == "rest", 500)
+	check(hero.hp == 1000 - harm.call("line"), "and at the very edge the last line gets him (%d)" % (1000 - hero.hp))
+
+	# In the Margin
+	does.call("snail", Vector2(120, 220))
+	await until(func(): return all.call("snails").size() == 1, 90)
+	var sn: Unwritten.Snail = all.call("snails")[0]
+	check(sn.position.x > 200.0 and not sn.is_in_group("foe"), "out of the margin,")
+	await until(func(): return sn.does == Unwritten.Snail.CRAWLING, 120)
+	var x0 := sn.position.x
+	await frames(60)
+	check(sn.is_in_group("foe") and x0 - sn.position.x > 15.0 and sn.left, "a snail, and it comes for him (%d px a second)" % (x0 - sn.position.x))
+	hero.position = sn.position + Vector2(-9, 0)
+	await until(func(): return hero.hp < 1000, 30)
+	check(hero.hp == 1000 - harm.call("snail") and sn.does == Unwritten.Snail.HID, "(%d)" % (1000 - hero.hp))
+	hero.safe_until = never
+	sn.take_hit(10, hero.position, blow)
+	sn.take_hit(10, hero.position, blow)
+	check(sn.does == Unwritten.Snail.HID and sn.is_in_group("foe"), "struck it is in its shell")
+	sn.take_hit(10, hero.position, blow)
+	check(sn.does == Unwritten.Snail.BURST and not sn.is_in_group("foe") and ground.blots[-1].kind == 2 and ground.wet_at(sn.position), "after three blows it is what it was: ink")
+	await until(func(): return it.state == "rest", 90)
+
+	# Turn the Page
+	stands.call(Vector2(80, 210))
+	it.hp = it.max_hp / 2
+	it._next(hero)
+	check(it.late and it.attack == "turn" and it.pages_left == CodexGuardian.PAGES[1], "in the second half it turns the page")
+	await until(func(): return it.state == "grips", 90)
+	await frames(2)
+	var pg := it.page
+	check(pg.holes.size() == 3 and pg.holds(hero.position) and said.call("READ ON...") and it.position == CodexGuardian.HOME, "it takes hold of it; and moths have been there")
+	var near := pg.holes[0]
+	check(Vector2(near.x, near.y).distance_to(hero.position) < 93.0, "(one of the holes is not far from him: %d px)" % Vector2(near.x, near.y).distance_to(hero.position))
+	check(pg.holes.all(func(h): return not pg.holds(Vector2(h.x + 14, h.y)) and pg.holds(Vector2(h.x + 22, h.y))), "where there is a hole there is no page")
+	ground.blot(Vector2(80, 250), 1)
+	writes.call(Vector2(60, 220), Vector2(105, 220), 6)
+	var was_ := ground.under.get_pixel(20, 200)
+	await until(func(): return hero.hp < 1000, 260)
+	check(hero.hp == 1000 - harm.call("page") and hero.toss_from > 0 and it.state == "turns", "it comes down on everybody (%d)" % (1000 - hero.hp))
+	check(ground.under.get_pixel(20, 200) != was_ and ground.blots.is_empty() and ground.prints.is_empty(), "and now they stand on it, and what was written is under it")
+	does.call("turn", Vector2(80, 210), 1)
+	await until(func(): return it.state == "grips", 90)
+	await frames(2)
+	near = it.page.holes[0]
+	hero.touch_step = false
+	await walks.call(Vector2(near.x, near.y))
+	check(it.state == "grips" and not it.page.holds(hero.position), "there is time to walk there,")
+	await until(func(): return it.state == "rest", 300)
+	check(hero.hp == 1000 and it.z_index == 0, "and there one is safe")
+	does.call("turn", Vector2(80, 210), 1)
+	await until(func(): return it.state == "turns", 260)
+	pg = it.page
+	check(not pg.over.is_in_group("foe"), "(it is too high up,)")
+	await until(func(): return pg.over.is_in_group("foe"), 90)
+	hero.dir = 4                                       # (whichever way he faces: to the left it missed)
+	hero.touch_attack = true
+	await until(func(): return not is_instance_valid(pg) or pg.holes.size() == 3, 60)
+	check(is_instance_valid(pg) and pg.holes.size() == 3 and not pg.holds(hero.position), "or one cuts a hole oneself, when it is near")
+	hero.touch_attack = false
+	hero.touch_move = Vector2.ZERO
+	await until(func(): return it.state == "rest", 200)
+	check(hero.hp == 1000, "and is through")
+
+	# more of everything
+	does.call("dots", Vector2(120, 210), 1)
+	hero.safe_until = never
+	await until(func(): return it.state == "rest", 400)
+	check(it.count == CodexGuardian.DOTS[1], "four dots,")
+	does.call("cross", Vector2(120, 210), 1)
+	hero.safe_until = never
+	await until(func(): return it.state == "rest", 400)
+	check(it.count == CodexGuardian.CROSSES[1] and ground.blots.map(func(b): return b.kind) == [3, 4, 5], "three lines through him,")
+	does.call("snail", Vector2(120, 210), 1)
+	hero.safe_until = never
+	await until(func(): return it.state == "rest", 400)
+	check(all.call("snails").size() == 2 and all.call("snails")[0].left != all.call("snails")[1].left, "a snail from either side,")
+	does.call("lines", Vector2(120, 210), 1)
+	hero.safe_until = never
+	await until(func(): return it.quill.does == Unwritten.Quill.WRITES and it.quill.back, 400)
+	check(it.quill.back and is_instance_valid(it.lines) and it.lines.jobs[1][4].back, "and it writes as an ox ploughs, there and back")
+
+	# when he is down
+	does.call("dots", Vector2(120, 210), 1)
+	await until(func(): return things.call(Unwritten.Drop).size() == 1, 90)
+	hero.set_physics_process(false)                    # (he would be taken home)
+	hero.dead = true
+	await frames(60)
+	check(all.call("unwritten").is_empty() and it.state == "rest" and it.quill.does == Unwritten.Quill.HANGS, "when he is down it leaves him be")
+	hero.dead = false
+	hero.set_physics_process(true)
+
+	# the end
+	stands.call(Vector2(160, 230), 1)
+	it.position = Vector2(80, 200)
+	for i in 3:
+		Unwritten.Leaf.torn(it, i, Vector2(100 + 20 * i, 240), 20.0, Vector2(100 + 20 * i, 250))
+	it.take_hit(100000, hero.position, blow)
+	check(not it.dead and it.hp == 1 and it.state == "ebbs" and not it.is_in_group("foe"), "it is over: it runs out,")
+	await until(func(): return it.dead, 260)
+	check(it.dead and it.position == Vector2(120, 91) and it.dir == 2 and it.anim == "death", "and back to where it lay, and lays the book down there")
+	await until(func(): return it.freed != null, 300)
+	check(it.freed != null and it.freed.entry["name"] == "The Empty Pedestal" and it.freed.global_position == Unwritten.STAND and not it.stand.visible, "the pedestal is empty, and one can read what is on it")
+	await frames(150)
+	check(ground.washes > 0 and all.call("leaves").is_empty() and all.call("moths").all(func(m): return m.sits), "the floor is clean, its pages are back on the shelves, and the moths sit")
 	await wait_for("overworld.gd", 900)
 
 

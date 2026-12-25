@@ -2158,13 +2158,13 @@
   "name": "The Codex Guardian",
   "chapter": 20,
   "sheet": "enemies/codex.png",
-  "cell": 100,
+  "cell": 144,
   "anchor": [
-   50,
-   92
+   72,
+   119
   ],
-  "top": 52,
-  "shadowW": 14,
+  "top": 35,
+  "shadowW": 28,
   "dirs": [
    "east",
    "south-east",
@@ -2179,20 +2179,87 @@
    "idle": [
     0,
     8,
-    120
+    167
    ],
-   "attack": [
+   "glide": [
     8,
     8,
-    80
+    83
+   ],
+   "bid_windup": [
+    16,
+    4,
+    167
+   ],
+   "bid": [
+    0,
+    5,
+    83,
+    "enemies/codex-2.png"
+   ],
+   "write": [
+    8,
+    6,
+    167,
+    "enemies/codex-2.png"
+   ],
+   "read_windup": [
+    16,
+    3,
+    167,
+    "enemies/codex-2.png"
+   ],
+   "read": [
+    0,
+    6,
+    83,
+    "enemies/codex-3.png"
+   ],
+   "melt": [
+    8,
+    5,
+    83,
+    "enemies/codex-3.png"
+   ],
+   "pool": [
+    16,
+    6,
+    167,
+    "enemies/codex-3.png"
+   ],
+   "rise": [
+    0,
+    6,
+    83,
+    "enemies/codex-4.png"
+   ],
+   "turn_windup": [
+    8,
+    4,
+    167,
+    "enemies/codex-4.png"
+   ],
+   "turn": [
+    16,
+    6,
+    83,
+    "enemies/codex-4.png"
+   ],
+   "death": [
+    0,
+    14,
+    83,
+    "enemies/codex-5.png"
    ],
    "dissolve": [
     0,
-    20,
-    40,
+    10,
+    83,
     "enemies/deaths/codex-dissolve.png"
    ]
-  }
+  },
+  "was": "The Empty Pedestal",
+  "reveal": 6
  },
  "colossus": {
   "name": "Gloom Colossus",

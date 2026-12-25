@@ -33,13 +33,14 @@ function cbBoss(kind) {
   if (B.crowd) Object.values(VG_PIC).forEach(load);
   if (B.square) [...Object.values(DS_PIC), DS_BOOK].forEach(load);
   if (B.wattle) Object.values(TW_PIC).forEach(load);
+  if (B.library) Object.values(CD_PIC).forEach(load);
   for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) load(s);     // what it summons
   return Object.assign(e, { boss: kind, needs, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
-    act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire || B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
+    act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire || B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
-  if (['slam', 'glass', 'bed', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep), the Siren's (sgStep), the Bog Wyrm's (bwStep), the Avalanche Troll's (avStep), the Ice Warden's (iwStep), the Black Knight's (bkStep), the Scorpion's (ssStep), the Golem's (cgStep), the Drake's (mdStepOn) and the Echo's (lnStepOn)
+  if (['slam', 'glass', 'bed', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep), the Siren's (sgStep), the Bog Wyrm's (bwStep), the Avalanche Troll's (avStep), the Ice Warden's (iwStep), the Black Knight's (bkStep), the Scorpion's (ssStep), the Golem's (cgStep), the Drake's (mdStepOn) and the Echo's (lnStepOn)
   if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'current'].includes(a.kind)) return false;   // their objects strike
   if (a.r0 && Math.hypot((x - a.x) / a.r0, (y - a.y) / (a.r0 * 0.62)) <= 1) return false;   // a donut's safe middle
   if (a.kind === 'cone') {
@@ -85,7 +86,7 @@ function cbHeroStruck(e, a, dmg) {                   // the weight of a boss's h
   h.inv = Math.max(h.inv, cb.g + 260);                // one swing can't land twice
   cb.stopUntil = Math.max(cb.stopUntil, cb.real + (heavy ? 95 : 65));
   cb.shake = { from: cb.real, ms: heavy ? 260 : 180, amp: heavy ? 4 : 3 };
-  cbImpact(heavy && !cb.bed && !cb.trek && !cb.song && !cb.marsh && !cb.drift && !cb.watch && !cb.duel && !cb.dunes && !cb.forge && !cb.lava && !cb.council && !cb.crowd && !cb.square && !cb.wattle ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night, nor in the fog, nor out of water, mud, snow, ice, sand or fire, nor in a duel, a council hall, a street or a square, nor from thorns)
+  cbImpact(heavy && !cb.bed && !cb.trek && !cb.song && !cb.marsh && !cb.drift && !cb.watch && !cb.duel && !cb.dunes && !cb.forge && !cb.lava && !cb.council && !cb.crowd && !cb.square && !cb.wattle && !cb.library ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night, nor in the fog, nor out of water, mud, snow, ice, sand or fire, nor in a duel, a council hall, a street or a square, nor from thorns, nor out of ink)
 }
 // its telegraphs on the ground: red, filling in as the attack comes
 function cbBossTelegraph(ctx, e) {
@@ -181,7 +182,7 @@ function cbDrawFall(ctx, e) {
     const P = PAGE_DATA.cast.people.find(p => p.name === B.was), [w, h] = P.frame, I = P.anims.wag || P.anims.idle, S = P.anims.shake || I, t = free - CB_LIT;
     if (!e.freed) {                                  // turned to Lio, never its back; and never hidden by him, right in front of it
       const dx = cb.hero.x - e.x, dy = cb.hero.y - e.y, side = dx > 0 ? -22 : 22;
-      e.at = B.fog ? lcClear(e) : B.desert ? ssClear(e) : B.forge ? cgClear(e) : (B.move !== 'rooted' || B.lava) && !B.cleansed.lies && dy > 0 && dy < 34 && Math.abs(dx) < 20 && [[0, -Math.min(34 - dy, 18)], [dx + side, 0], [dx - side, 0]]
+      e.at = B.library ? [CD_STAND[0] - CD_BEHIND[0], CD_STAND[1] - CD_BEHIND[1]] : B.fog ? lcClear(e) : B.desert ? ssClear(e) : B.forge ? cgClear(e) : (B.move !== 'rooted' || B.lava) && !B.cleansed.lies && dy > 0 && dy < 34 && Math.abs(dx) < 20 && [[0, -Math.min(34 - dy, 18)], [dx + side, 0], [dx - side, 0]]
         .map(q => q.map(Math.round)).find(q => !blocked(e.x + q[0], e.y + q[1], 8)) || [0, 0];       // further back, or beside him
       e.freed = !B.cleansed.side && dy - e.at[1] >= Math.abs(dx - e.at[0]) ? 'down' : dx < e.at[0] ? 'left' : 'right';
     }
@@ -339,6 +340,7 @@ function cbDraw() {
   vgFloor(ctx);
   dsFloor(ctx);
   twFloor(ctx);
+  cdFloor(ctx);
   if (cb.dim && g < cb.dim.until) {                  // an Art dims the field so its light reads
     const k = Math.min(1, (g - cb.dim.from) / 200, (cb.dim.until - g) / 300);
     ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
@@ -365,7 +367,7 @@ function cbDraw() {
   // everything standing, back to front
   const list = [];
   for (const p of PILLARS) if (!p.lava && !p.hall) list.push({ y: p[1], draw: c => (cb.trek ? lcDim : bdDim)(c, p[0] + 12, p[1], q => cbPillar(q, p)) });
-  for (const e of cb.enemies) list.push({ y: e.y, draw: c => cbDrawDummy(c, e) });
+  for (const e of cb.enemies) list.push({ y: e.y + (e.before || 0), draw: c => cbDrawDummy(c, e) });          // (before: it is in front of who stands so much nearer)
   for (const o of cb.objs) { if (o.drawList) list.push(...o.drawList()); else if (o.sortY && o.draw) list.push({ y: o.sortY(), draw: c => o.draw(c) }); }
   const tk = h.toss && g - h.toss.g0 < h.toss.ms ? (g - h.toss.g0) / h.toss.ms : -1;
   const ride = (h.ride && g - h.ride.g0 < h.ride.ms ? 10 : 0) + (tk >= 0 ? Math.round(h.toss.hgt * 4 * tk * (1 - tk) + (h.toss.low ?? 0) * (1 - tk) + (h.toss.up ?? 0) * tk) : 0);          // (low, up: he sets off, or arrives, on something: mdThrows)

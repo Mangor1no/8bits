@@ -73,6 +73,8 @@ func _ready() -> void:
 				boss = Despair.new()
 			"thornwall":
 				boss = Thornwall.new()
+			"codex":
+				boss = CodexGuardian.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id
