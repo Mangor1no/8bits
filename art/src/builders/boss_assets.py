@@ -13,7 +13,7 @@ Where they come from:
   art/handdrawn/   drawn by hand in Pixelorama (handdrawn_assets.py), ahead of any below: the Gloomhound, the Thornmother,
                    the Shade Sentinel, the Bramblebeast, the Mirror Knight, Shadowed Pip, the Lost Caravan, the Siren, the Bog Wyrm, the Avalanche Troll, the Ice Warden, the Black Knight, the Sandshade Scorpion, the Cinder Golem, the Magma Drake,
                       the Echo of the Last Night, the Long Night's Vanguard, the Shadows of Despair,
-                      the Thornwall Sentinel, the Codex Guardian, the Hollow Keeper of Chapter 21, Lio's Doubt, the Gloom Colossus
+                      the Thornwall Sentinel, the Codex Guardian, the Hollow Keeper of Chapter 21, Lio's Doubt, the Gloom Colossus, the Night Herald
   boss_models.py   the bosses that are not people, modelled in 3D (lib/sculpt.py): the Gloomhound, the Thornmother,
                    the Bramblebeast, the Lost Caravan, the Bog Wyrm, the Avalanche Troll, the Sandshade Scorpion, the
                    Cinder Golem, the Magma Drake, the Echo, the Thornwall Sentinel, the Codex Guardian, the Colossus
@@ -192,6 +192,9 @@ def build(only=None):
         catalogue[boss] = pack(boss, fr, canvas, anims)
         if boss == 'colossus':                       # the game has to know where its feet, its hands and the black sun are
             from handdrawn.colossus.poses import rig
+            catalogue[boss].update(rig())
+        if boss == 'herald':                         # and where the beak of his horn is, for what comes out of it
+            from handdrawn.herald.poses import rig
             catalogue[boss].update(rig())
         print('boss', boss, catalogue[boss]['cell'], {a: v[1] for a, v in catalogue[boss]['anims'].items()})
     with open(path, 'w') as fh:

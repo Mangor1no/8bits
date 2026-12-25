@@ -81,6 +81,8 @@ func _ready() -> void:
 				boss = LiosDoubt.new()
 			"colossus":
 				boss = GloomColossus.new()
+			"herald":
+				boss = NightHerald.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

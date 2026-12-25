@@ -843,6 +843,24 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **The page's engine asks its objects for `lights`, `near`, `struck`, `aims`, `drawList`, `fire`, `hold`, `over`, `ground`.** A method of one's own with such a name is called by it, and breaks the page.
 - **Count the specks by script** (`pinholes`, in every drawing of every view): one missing pixel in its corona had blinked in 149 of 976 drawings.
 
+## One who gives orders (the Night Herald, 2026-12-25)
+`src/handdrawn/herald/`: a robe that hangs in the air, a stiff tabard over it, a mask, and a horn taller than he is, with a cock's head. `wall.py` is Wickhaven's wall, `things.py` the army, ladders, arrows,
+letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tells the game where the beak and his own head are.
+- **The rule can be in the words.** Every order begins with FALL, so an order broken off is an order of its own. The player reads it, and nobody has to explain it. Two or three words, one after another: each word is a beat of the
+  wind-up, and the length of the order is how long one has to stop him.
+- **What stands behind something is a picture of its own.** Sky, army, wall: three layers, and the wall has nothing in its gaps. Then he, a ladder, a giant can rise behind it by moving, and the parapet covers them.
+- **What rises behind the wall sticks out of the arena's picture at its edges.** The page's canvas cuts it off, the game's window doesn't: `Rampart.Frame` clips it. Only a film of the *whole window* showed it.
+- **How high is it at its highest?** A horn held up is 146 px over his feet. Measure that for every drawing (`getbbox`), and choose the place for it: beyond the wall he hangs lower while he blows, and comes up when he looks on.
+- **Letters need a calm ground.** Over the crowd nobody could read them: those of his own moves stand beside his chest, on bare stone, and those for the army above it, in the sky.
+- **Each word comes out of the beak, and a ring runs over the floor from under him.** It runs over the floor, so it stops at the foot of the wall.
+- **What a skilled bot breaks off every time, no player ever sees.** It broke off nearly every order, so he blows some of them from where no blow reaches him. Count for each move how often it comes to its end.
+- **Whoever is on the player's side should be seen to do something.** Two whom Lio has helped hold a stretch: a fire and a flag say so, and it is a rule, too (no ladder, no arrow). The wall is the score.
+- **His men wait in fixed places, in rank, and do nothing without an order**; then they leap one after another, each with its ring, and lie there on their faces. A crowd that acts one by one can be dodged, and struck.
+- **A warning that covers the floor is a chessboard**: squares as big as a step, first the ones and then the others, so that there is always a way, and it is always the next square.
+- **Lio under a sheet is still seen**: a bump goes where he goes, with a light in it.
+- **An empty robe is not a body.** The mask fell with the dark of the hood behind it, and it was a severed head. Now the robe sinks, the mask falls alone, face up, and the cap after it (never gore).
+- **Look at what two rules do together.** The gold answer of all six was wiped out by the rule that breaks him off, words that stood there when the last blow landed stood there for ever. Strike the last blow in every state once.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -1043,3 +1061,5 @@ glass and all the rest of its fight, `freed.py` the small one.
 - 2026-12-25: the Gloom Colossus drawn anew: 122 drawings a view, 976 in all (idle 8, start 8, cross_l 10, cross_r 10, stop 4, sow_windup 3, sow 5, sow_back 5, reach_windup 4, reach 4, back 3, tower_windup 5,
   tower 3, totter 6, topple 5, clap_windup 3, clap 4, full 6, build 10, death 16), in the game and on the page (cell 180, ten pages). A fight of its own: In Its Stride, The Hand, A Handful, Like a Tower,
   Room for One More, Not a Sound, and nobody strikes it down. Waiting for the verdict.
+- 2026-12-25: the Night Herald drawn anew: 98 drawings a view, 784 in all (idle 8, glide 8, reel 8, death 14, breath 6, broken 6, word 5, night_down 5, last 5, shatter 5, level 4, blast 4, spent 4, hand_up 4, hand_down 4, night_up 4, ask 4), in the game and on the page (cell 168, six pages). A fight of its own: Fall In, Fall Like Rain, Fall On Him, The Keeper Falls,
+  The Gate Falls, Night Falls, and whoever strikes him while he blows has them all fall. Waiting for the verdict.
