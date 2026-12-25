@@ -31,13 +31,14 @@ function cbBoss(kind) {
   if (B.lava) Object.values(MD_PIC).forEach(load);
   if (B.council) Object.values(LN_PIC).forEach(load);
   if (B.crowd) Object.values(VG_PIC).forEach(load);
+  if (B.square) [...Object.values(DS_PIC), DS_BOOK].forEach(load);
   for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) load(s);     // what it summons
   return Object.assign(e, { boss: kind, needs, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
-    act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire || B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
+    act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire || B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
-  if (['slam', 'glass', 'bed', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep), the Siren's (sgStep), the Bog Wyrm's (bwStep), the Avalanche Troll's (avStep), the Ice Warden's (iwStep), the Black Knight's (bkStep), the Scorpion's (ssStep), the Golem's (cgStep), the Drake's (mdStepOn) and the Echo's (lnStepOn)
+  if (['slam', 'glass', 'bed', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep), the Siren's (sgStep), the Bog Wyrm's (bwStep), the Avalanche Troll's (avStep), the Ice Warden's (iwStep), the Black Knight's (bkStep), the Scorpion's (ssStep), the Golem's (cgStep), the Drake's (mdStepOn) and the Echo's (lnStepOn)
   if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'current'].includes(a.kind)) return false;   // their objects strike
   if (a.r0 && Math.hypot((x - a.x) / a.r0, (y - a.y) / (a.r0 * 0.62)) <= 1) return false;   // a donut's safe middle
   if (a.kind === 'cone') {
@@ -83,7 +84,7 @@ function cbHeroStruck(e, a, dmg) {                   // the weight of a boss's h
   h.inv = Math.max(h.inv, cb.g + 260);                // one swing can't land twice
   cb.stopUntil = Math.max(cb.stopUntil, cb.real + (heavy ? 95 : 65));
   cb.shake = { from: cb.real, ms: heavy ? 260 : 180, amp: heavy ? 4 : 3 };
-  cbImpact(heavy && !cb.bed && !cb.trek && !cb.song && !cb.marsh && !cb.drift && !cb.watch && !cb.duel && !cb.dunes && !cb.forge && !cb.lava && !cb.council && !cb.crowd ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night, nor in the fog, nor out of water, mud, snow, ice, sand or fire, nor in a duel, a council hall or a street)
+  cbImpact(heavy && !cb.bed && !cb.trek && !cb.song && !cb.marsh && !cb.drift && !cb.watch && !cb.duel && !cb.dunes && !cb.forge && !cb.lava && !cb.council && !cb.crowd && !cb.square ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night, nor in the fog, nor out of water, mud, snow, ice, sand or fire, nor in a duel, a council hall, a street or a square)
 }
 // its telegraphs on the ground: red, filling in as the attack comes
 function cbBossTelegraph(ctx, e) {
@@ -118,7 +119,7 @@ function cbDrawCleanse(ctx, e) {
   if (BOSSES[e.boss].was || BOSSES[e.boss].cleansed.shatters) { cbDrawFall(ctx, e); return; }
   const B = BOSSES[e.boss], C = B.cleansed, k = cb.g - e.diedAt, c = B.cell;
   const x = Math.round(e.x), y = Math.round(e.y), d = e.view ?? B.dirs.indexOf(cbBossDeg(B, e.aim));
-  if (B.duel) return;                                // (the blizzard has him already: bkEndsSo)
+  if (B.duel || B.square) return;                    // (the blizzard has him already: bkEndsSo; and she has gone, as all of them have: dsEndsSo)
   if (C.gone) {                                      // not cleansed: it walks off into its own smoke
     if (k < 1600) { const [r0, n, ms, sh] = gbRows(B, e, 'idle'); ctx.globalAlpha = 1 - k / 1600; blit(ctx, sh || B.sheet, (Math.floor(k / ms) % n) * c, (r0 + Math.max(0, d)) * c, c, c, x - B.ax, y - B.ay - Math.round(k / 80)); ctx.globalAlpha = 1; }
     for (let i = 0; i < 18 && k < 2000; i++) { const s = ((k / 1200) + hash01(i) * 0.6) % 1, a = hash01(i + 40) * Math.PI * 2, r = 6 + s * 26;
@@ -217,7 +218,7 @@ function cbBossBar(ctx) {
   ctx.fillStyle = '#e8e0f0'; ctx.fillRect(x, y, Math.max(0, Math.round(w * e.shownHp / e.max)), 4);
   ctx.fillStyle = '#c0302a'; ctx.fillRect(x, y, Math.max(0, Math.round(w * e.hp / e.max)), 4);
   ctx.fillStyle = '#e8564a'; ctx.fillRect(x, y, Math.max(0, Math.round(w * e.hp / e.max)), 1);
-  ctx.fillStyle = '#0c1529'; for (const at of [B.phase2?.at ?? 0.5, B.phase3?.at, B.duel && B.script.at]) if (at) ctx.fillRect(x + Math.round(w * at), y - 1, 1, 6);
+  ctx.fillStyle = '#0c1529'; for (const at of [B.phase2?.at ?? 0.5, B.phase3?.at, (B.duel || B.square) && B.script.at]) if (at) ctx.fillRect(x + Math.round(w * at), y - 1, 1, 6);
   ctx.globalAlpha = 1;
 }
 function cbDrawDummy(ctx, e) {
@@ -335,6 +336,7 @@ function cbDraw() {
   mdFloor(ctx);
   lnFloor(ctx);
   vgFloor(ctx);
+  dsFloor(ctx);
   if (cb.dim && g < cb.dim.until) {                  // an Art dims the field so its light reads
     const k = Math.min(1, (g - cb.dim.from) / 200, (cb.dim.until - g) / 300);
     ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
@@ -381,6 +383,7 @@ function cbDraw() {
   ctx.filter = 'none';
   lcOver(ctx);
   sgOver(ctx);
+  dsOver(ctx);
   for (const sp of cb.spirits) cbSpirit(ctx, sp);
   for (const a of cb.anims) if (!a.imp && !a.vfx && !a.ground && !a.follow) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(ctx, a.name, 'front', f, a.row, a.x, a.y); }
   for (const o of cb.objs) if (o.over && o.draw) o.draw(ctx);

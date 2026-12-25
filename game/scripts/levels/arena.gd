@@ -69,6 +69,8 @@ func _ready() -> void:
 				boss = LastNight.new()
 			"vanguard":
 				boss = LongNight.new()
+			"despair":
+				boss = Despair.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

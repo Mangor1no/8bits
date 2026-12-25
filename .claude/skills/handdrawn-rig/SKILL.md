@@ -734,6 +734,23 @@ glass and all the rest of its fight, `freed.py` the small one.
   it can reach (`aims`: from Lio to him nobody else is within 10 px of the line).
 - **The room tells the story without a word**: six windows, six shutters, in the order of the chapter. They stay shut in the morning, too.
 
+## One who turns her back (the Shadows of Despair, 2026-12-25)
+`src/handdrawn/despair/`: Elise and little Mae, hand in hand, as shadows. `things.py` draws the square in six lights and the townsfolk, `freed.py` the Book.
+- **The rule is a fact, not a rule.** A shadow falls away from the light. So nobody has to learn where she stands, where she looks or what moves her: whoever strikes the lantern once has seen it
+  all, and every move is that one fact again (a wheel of shadows, a light carried off, a light shut in).
+- **Her light goes with her.** All others are lit from the upper left. Behind her there is always the lantern, so in every view a warm low light lies on her back, and only a faint cold one comes
+  from the upper left. That is what makes eight views of a back worth drawing: braid, bow, scarf, Mae's two bunches.
+- **Darkness is drawn, not laid over.** One sheet holds the floor six times, in the tones of the night, the rim, the light, right beside the lantern, the grey light and the morning; each pixel
+  is taken from the one whose light falls there. The edges are broken up in an even grain. A black film over a lit floor is mud, and it brings colours that nobody chose.
+- **One sum for the picture and for the harm.** Whether a place is in a shadow is asked in one place, by the floor and by the blow alike, so the red line is exactly where it begins to hurt.
+- **Three signs, each with one meaning**: a dark band is only a shadow; a red line round it, and it fills up: it wakes; black, with hands in it: it hurts. Lio's own shadow is the first kind, always.
+- **What has the only colour gives the warning.** In the dark there is nothing of her but the scarf, and it lies where she will come.
+- **What can be pushed can be pushed against a wall.** Those who form a ring round the lantern need room: hands push it out into the square first. And in the grey light the townsfolk must stand
+  where the hero doesn't hide them: in a bow, not in a row.
+- **A move that the player starts himself needs a pause.** Come Here came twelve times a fight at first, because standing before her is what one wants. Now there are nine seconds between two.
+- **A fight that cannot be won is still a fight.** Up to ten percent all of it counts, and then nothing that the player does is taken from him: it is a scene of 22 s, and he may watch. It uses what
+  he has: his fall for the knees, his cast for the page, his stroke for the one swing.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -916,3 +933,6 @@ glass and all the rest of its fight, `freed.py` the small one.
 - 2026-12-25: the Long Night's Vanguard drawn anew: 100 drawings a view, 800 in all (idle 8, walk 8, point_windup 3, point 4, points 6, charge_windup 3, charge 6, sweep_windup 3, sweep 5,
   raise_windup 3, raise 6, topple 8, dazed 6, again 5, rise 10, death 16), in the game and on the page (cell 156, six pages), with the Banner of Concord (idle 12, shake 18). A fight of its own:
   Shoulder to Shoulder, Close Ranks, Follow the Banner, The Gauntlet, Make Room!, How Many Waves? Waiting for the verdict.
+- 2026-12-25: the Shadows of Despair drawn anew: 80 drawings a view, 640 in all (idle 10, walk 8, call_windup 3, call 6, embrace_windup 4, embrace 4, empty 6, fade 5, rise 5, dash 4, burnt 4,
+  dazed 6, death 15), in the game and on the page (cell 100, three pages), with the Book (idle 16, shake 18). A fight of its own: The Long Shadow, Come Here, Round and Round, Everyone Leaves,
+  The Red Scarf, You Were Always Alone, and an end that is lost, as the story has it. Waiting for the verdict.

@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "look"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "look"]
 
 var fails := 0
 var l: Node
@@ -78,7 +78,7 @@ func road() -> void:
 	await frames(2)
 	var sc: Showcase = get_tree().root.get_children().filter(func(n): return n is Showcase)[0]
 	var counts := Showcase.TABS.map(func(t): return sc.groups[t].size())
-	check(get_tree().paused and counts == [2, 6, 53, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
+	check(get_tree().paused and counts == [2, 6, 54, 29, 27], "the showcase lists everyone, the game paused %s" % [counts])
 	var missing := []
 	for t in Showcase.TABS:
 		for e in sc.groups[t]:
@@ -3770,6 +3770,417 @@ func vanguard() -> void:
 	check(it.freed != null and it.freed.entry["name"] == "The Banner of Concord" and it.freed.position == Vector2.ZERO, "what is left is a banner: the sun of the six peoples, whole")
 	await until(func(): return it.street.dawns > 0 and Game.now() > it.street.dawns, 200)
 	check(it.street.dawns > 0, "and the morning comes down the street")
+
+
+func despair() -> void:
+	# its own fight: one light, and whoever stands in it throws a shadow away from it, and has his back to it
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "despair")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var it: Despair = get_tree().get_first_node_in_group("boss")
+	check(it != null and it.title == "Shadows of Despair" and it.max_hp == Despair.HP, "the Shadows of Despair have a fight of their own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var lamp := it.lamp
+	var square := it.square
+	var harm := func(move: String) -> int: return roundi(it.damage * float(Despair.HARM[move]))
+	var hurts := func(how: String) -> int: return roundi(it.max_hp * float(Despair.HURT[how]))
+	var folk := func() -> Array: return get_tree().get_nodes_in_group("folk").filter(func(m): return not m.is_queued_for_deletion() and not m.dead)
+	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
+	var round_ := func() -> Lamplight.Round: return get_tree().get_first_node_in_group("round")
+	var at := func(angle: float, far: float) -> Vector2: return lamp.position + Lamplight.toward(angle) * far                # so far from the lantern, that way
+	check(Drift.columns(it.get_parent()).all(func(c): return c.size.x > 32 or c.size.y > 32), "a square has no columns")
+	await until(func(): return it.state_at >= 0, 300)
+	check(it.state == "waits" and lamp.position == Despair.MIDDLE and lamp.thing, "an empty square, and a lantern in the middle of it")
+	full = it.hp
+	it.take_hit(50, it.position, blow)
+	check(it.hp == full and not it.is_in_group("foe"), "(there is nobody)")
+	await until(func(): return it.state == "rest", 200)
+	await frames(2)
+	check(it.is_in_group("foe") and it.dir == 6 and it.position.y < lamp.position.y, "she stands behind it, and has her back to it, and to him")
+
+	var stands := func(his: Vector2, hers := Vector2(120, 124), half := 0) -> void:                # as at the beginning of a move
+		it._clears()
+		for n in get_tree().get_nodes_in_group("folk") + get_tree().get_nodes_in_group("hands"):
+			n.free()
+		lamp.position = Despair.MIDDLE
+		lamp.fast = 0.0
+		it.position = hers
+		it.sprite.visible = true
+		it.stolen = 0.0
+		it.unburnt = 0
+		it.late = half == 1
+		it.hp = it.max_hp if half == 0 else it.max_hp / 2
+		it.hugged_at = Game.now()
+		it.near_since = Game.now()
+		square.wide = it.light()
+		square.dark_since = -1
+		square.shades.clear()
+		it._rest(1000000)
+		it._face(Vector2.ZERO)
+		it.dir = it.aim
+		hero.set_physics_process(true)
+		hero.position = his
+		hero.touch_move = Vector2.ZERO
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.toss_from = -10000
+		hero.sprite.position.y = 0.0
+		hero.kb_px = 0
+		hero.hp = 1000
+	var does := func(move: String, his: Vector2, half := 0, hers := Vector2(120, 124)) -> void:
+		stands.call(his, hers, half)
+		it.turn_i = Despair.TURNS[half].find(move)
+		it._next(hero)
+		check(it.attack == move, "(%s)" % move)
+
+	# a shadow falls away from the light
+	stands.call(Vector2(200, 250))
+	await frames(2)
+	check(square.look(Vector2(120, 90)) == Lamplight.ASLEEP and square.look(Vector2(120, 210)) == Lamplight.LIT and square.look(Vector2(170, 124)) == Lamplight.LIT, "what she throws lies behind her, away from the light, and nowhere else")
+	check(square.look(Vector2(120, 66)) == Lamplight.ASLEEP and square.look(Vector2(20, 290)) == Lamplight.NIGHT, "as far as it gets; and there it is night")
+	var ways := {}
+	for i in 8:
+		lamp.position = it.position - Lamplight.toward(i * PI / 4.0) * 70.0
+		it._face(Vector2.ZERO)
+		ways[i] = it.aim
+	check(range(8).all(func(i): return ways[i] == i), "wherever it stands, she has her back to it")
+	stands.call(Vector2(200, 250))
+	var was_ := it.position
+	lamp.position = Vector2(60, 230)
+	await frames(240)
+	var d := Lamplight.far(it.position, lamp.position)
+	check(it.position.distance_to(was_) > 8.0 and d >= Despair.NEAREST - 2.0 and d <= Despair.FARTHEST + 2.0 and Despair.ROOM.grow(1).has_point(it.position), "and she goes after it: never near, never far (%d px)" % d)
+	var spots := [Vector2(28, 64), Vector2(212, 64), Vector2(28, 282), Vector2(212, 282), Vector2(120, 64), Vector2(120, 282)]
+	var kept := 0
+	for p: Vector2 in spots:
+		lamp.position = p
+		await frames(200)
+		d = Lamplight.far(it.position, p)
+		kept += int(Despair.ROOM.grow(1).has_point(it.position) and d >= Despair.NEAREST - 3.0)
+	check(kept == spots.size(), "in every corner, too, there is room before her (%d of %d)" % [kept, spots.size()])
+
+	# blows
+	stands.call(Vector2(120, 150))
+	full = it.hp
+	it.take_hit(40, Vector2(120, 150), blow)
+	check(full - it.hp == roundi(40 * Despair.SMOKE), "from behind a blow goes through her as through smoke (%d)" % (full - it.hp))
+	full = it.hp
+	it.take_hit(40, Vector2(120, 100), blow)
+	check(full - it.hp == 40, "he who sees her face can strike her (%d)" % (full - it.hp))
+
+	# the lantern
+	stands.call(Vector2(120, 186))
+	hero.dir = 6
+	hero.touch_attack = true
+	full = it.hp
+	await until(func(): return lamp.fast > 0.0, 60)
+	check(lamp.fast > 0.0 and lamp.at_her and lamp.way.y < -0.99, "a blow sends his lantern sliding, away from him")
+	was_ = it.position
+	await until(func(): return it.state == "burns", 90)
+	check(it.state == "burns" and it.position == was_ and full - it.hp == hurts.call("burns"), "she doesn't see it come: its light goes through her (%d)" % (full - it.hp))
+	await until(func(): return it.state == "dazed", 60)
+	full = it.hp
+	it.take_hit(40, lamp.position, blow)
+	it.take_hit(40, hero.position, blow)
+	check(full - it.hp == 120, "then every blow hurts her more, wherever it comes from (%d)" % (full - it.hp))
+	await until(func(): return lamp.fast <= 0.0, 120)
+	check(lamp.position.y < it.position.y, "it has gone on, and stands on the other side of her,")
+	await until(func(): return it.state == "rest", 200)
+	it._rest(1000000)
+	await frames(40)
+	check(it.dir == 2, "so now she looks at him")
+	lamp.position = it.position + Vector2(0, -20)
+	lamp.slides(Vector2(0, 1))
+	await frames(40)
+	check(it.state == "rest" and lamp.position.y > it.position.y, "so soon after that it does nothing to her")
+	stands.call(Vector2(80, 166))
+	lamp.take_hit(10, hero.position, blow)
+	await until(func(): return lamp.fast <= 0.0, 120)
+	check(lamp.position.x > 200.0 and absf(lamp.position.y - 166.0) < 2.0 and it.state == "rest", "struck another way it slides past her (to %s)" % lamp.position.round())
+	lamp.take_hit(10, lamp.position - Vector2(10, 0), blow)
+	await until(func(): return lamp.fast <= 0.0, 120)
+	check(Lamplight.Lamp.ROOM.has_point(lamp.position) and lamp.position.x < 200.0, "a wall gives it back")
+	stands.call(Vector2(200, 250), Vector2(150, 124))
+	d = (((it.position - lamp.position) / Lamplight.GROUND).normalized()).angle()
+	lamp.slides(Vector2.from_angle(d + 0.35))
+	await until(func(): return it.state == "burns", 90)
+	check(it.state == "burns", "nearly at her is at her,")
+	stands.call(Vector2(200, 250), Vector2(150, 124))
+	lamp.slides(Vector2.from_angle(d + 0.55))
+	await until(func(): return lamp.fast <= 0.0, 120)
+	check(it.state == "rest", "and beside her is beside her")
+
+	# the night
+	stands.call(Vector2(30, 284))
+	await until(func(): return hero.hp < 1000, 90)
+	check(hero.hp == 1000 - harm.call("night") and get_tree().get_nodes_in_group("hands").size() > 2, "where no light gets, there are hands (%d)" % (1000 - hero.hp))
+	check(hero.kb_dir.dot((lamp.position - Vector2(30, 284)).normalized()) > 0.9, "and they throw him back into it")
+	stands.call(Vector2(120, 262))
+	await frames(100)
+	check(hero.hp == 1000, "in the light there are none")
+	it.hp = roundi(it.max_hp * 0.12)
+	await frames(60)
+	check(square.wide < 130.0 and square.look(Vector2(120, 262)) == Lamplight.NIGHT, "the weaker she gets, the weaker it gets, too (%d px)" % square.wide)
+
+	# The Long Shadow
+	does.call("shadow", Vector2(120, 84))
+	check(it.state == "stirs", "her shadow stirs")
+	await frames(40)
+	check(square.look(hero.position) == Lamplight.WAKES and hero.hp == 1000, "one sees it wake,")
+	await until(func(): return it.state == "wakes", 30)
+	await frames(2)
+	check(hero.hp == 1000 - harm.call("shadow"), "and then it has hands (%d)" % (1000 - hero.hp))
+	does.call("shadow", Vector2(120, 64))
+	await until(func(): return it.state == "wakes", 60)
+	await frames(2)
+	check(hero.hp == 1000 - harm.call("shadow"), "all the way out")
+	does.call("shadow", Vector2(160, 100))
+	await until(func(): return it.state == "rest", 120)
+	check(hero.hp == 1000, "beside it he is safe")
+	does.call("shadow", Vector2(120, 84))
+	await frames(6)
+	lamp.slides(Vector2(1, 0))
+	await until(func(): return it.state == "rest", 120)
+	check(hero.hp == 1000 and lamp.position.x > 200.0, "and where the light goes, it falls elsewhere")
+
+	# Come Here
+	stands.call(Vector2(120, 108))
+	it.hugged_at = -100000
+	await until(func(): return it.state == "opens", 100)
+	check(it.state == "opens" and it.marker.holds(Vector2(120, 108)) and not it.marker.holds(Vector2(120, 140)), "who stands before her for long: her arms go open")
+	await until(func(): return hero.hp < 1000, 80)
+	check(hero.hp == 1000 - harm.call("embrace"), "and close on him (%d)" % (1000 - hero.hp))
+	stands.call(Vector2(120, 108))
+	it.hugged_at = -100000
+	await until(func(): return it.state == "opens", 100)
+	hero.position = Vector2(180, 130)
+	await until(func(): return it.state == "empty", 100)
+	full = it.hp
+	it.take_hit(40, it.position + Vector2(0, -30), blow)
+	check(hero.hp == 1000 and full - it.hp == 60, "if there is nobody in them she stands there, open (%d)" % (full - it.hp))
+	stands.call(Vector2(120, 141))
+	it.hugged_at = -100000
+	await frames(120)
+	check(it.state == "rest", "(behind her she has no arms)")
+	stands.call(Vector2(120, 108))
+	it.hugged_at = Game.now() - Despair.LONELY + 1500
+	for i in 120:                                      # (she moves away from him, and he goes with her)
+		hero.position = it.position + Vector2(0, -14)
+		await frames(1)
+		if i == 80:
+			check(it.state == "rest", "she doesn't do it again so soon:")
+	check(it.state in ["opens", "closes"], "it takes her a while")
+
+	# Round and Round
+	does.call("round", Vector2(120, 230))
+	await until(func(): return folk.call().size() == 6 and folk.call().all(func(m): return m.there()), 90)
+	var r: Lamplight.Round = round_.call()
+	check(folk.call().size() == 6 and r != null and not r.ten, "six of them go round the light")
+	await until(func(): return r.men[0].shade.wakes > 0.5, 90)
+	hero.position = at.call(r.angle + r.at[2], 90.0)
+	check(square.look(hero.position) == Lamplight.WAKES and hero.hp == 1000, "at first they only throw a shadow,")
+	await until(func(): return r.men[0].shade.wakes >= 1.0, 90)
+	hero.position = at.call(r.angle + r.at[2], 90.0)
+	hero.safe_until = 0
+	await frames(3)
+	check(hero.hp == 1000 - harm.call("round"), "then it is the spoke of a wheel (%d)" % (1000 - hero.hp))
+	hero.hp = 1000
+	hero.kb_px = 0
+	hero.safe_until = 0
+	for i in 60:
+		hero.position = at.call(r.angle + r.at[2] + PI / 6.0, 90.0)
+		await frames(1)
+	check(hero.hp == 1000, "between two of them he can walk along")
+	var m0 := r.men[2]
+	full = it.hp
+	m0.take_hit(10, m0.position - Vector2.from_angle(m0.dir * PI / 4.0) * Lamplight.GROUND * 20.0, blow)
+	check(not m0.dead and it.hp == full, "a blow from behind goes through him as through smoke;")
+	m0.take_hit(10, m0.position + Vector2.from_angle(m0.dir * PI / 4.0) * Lamplight.GROUND * 20.0, blow)
+	check(m0.dead and full - it.hp == hurts.call("faced") and not square.shades.has(m0.shade), "look him in the face, and he is gone, and his shadow with him (%d)" % (full - it.hp))
+	hero.position = Vector2(120, 290)
+	lamp.slides(Vector2(1, 0), 1.2)
+	await until(func(): return folk.call().is_empty(), 90)
+	check(folk.call().is_empty() and round_.call() == null, "and when the light gets out from among them they have lost it")
+	await until(func(): return it.state == "rest", 90)
+	check(it.state == "rest", "(it is over)")
+
+	does.call("round", Vector2(120, 230))
+	lamp.position = Vector2(26, 62)
+	await until(func(): return folk.call().size() == 6, 90)
+	check(Despair.RINGS.grow(1).has_point(lamp.position) and folk.call().all(func(m): return Lamplight.STONES.has_point(m.position)), "beside a wall there is no room for them: hands push it out into the square (to %s)" % lamp.position.round())
+
+	# Everyone Leaves
+	does.call("leave", Vector2(120, 290))
+	hero.safe_until = never
+	await until(func(): return folk.call().size() == 8 and folk.call().all(func(m): return m.there()), 120)
+	await frames(30)
+	var out := func(m) -> float: return Lamplight.far(m.position, lamp.position)
+	var before_: Array = folk.call().map(out)
+	await frames(30)
+	var after: Array = folk.call().map(out)
+	check(folk.call().size() == 8 and range(8).all(func(i): return after[i] - before_[i] > 12.0) and folk.call().all(func(m): return ((m.position - lamp.position) / Lamplight.GROUND).normalized().dot(Vector2.from_angle(m.dir * PI / 4.0)) > 0.8), "eight of them walk out of the light, and nobody looks back")
+	check(folk.call().all(func(m): return m.shade.wakes == 0.0), "(their shadows sleep)")
+	var one: Lamplight.Townsman = folk.call()[0]
+	hero.safe_until = 0
+	hero.position = one.position + Vector2(1, 1)
+	await frames(2)
+	check(hero.hp == 1000 - harm.call("leave"), "they walk over him who stands in their way (%d)" % (1000 - hero.hp))
+	hero.safe_until = never
+	hero.position = Vector2(120, 290)
+	lamp.position = one.position + ((one.position - lamp.position) / Lamplight.GROUND).normalized() * Lamplight.GROUND * 40.0
+	var d0: float = out.call(one)
+	await frames(40)
+	check(out.call(one) > d0 + 10.0 and not one.dead, "the lantern beyond them turns them round")
+	lamp.position = Despair.MIDDLE
+	await until(func(): return it.stolen > 0.0, 500)
+	var had := it.stolen
+	await until(func(): return folk.call().is_empty(), 700)
+	check(had == Despair.EACH and it.stolen >= 0.4, "who gets out into the dark takes a little of it along (%.1f)" % it.stolen)
+	await until(func(): return it.state == "rest", 200)
+	it._rest(1000000)
+	hero.position = Vector2(120, 200)
+	await frames(600)
+	check(it.stolen == 0.0, "it comes back, slowly")
+	does.call("leave", Vector2(120, 290))
+	hero.safe_until = never
+	await until(func(): return folk.call().size() == 8 and folk.call().all(func(m): return m.there()), 120)
+	one = folk.call()[0]
+	for m in folk.call().slice(2):
+		m.goes()
+	it.stolen = 0.3
+	one.take_hit(10, one.position + Vector2.from_angle(one.dir * PI / 4.0) * Lamplight.GROUND * 16.0, blow)
+	check(one.dead and it.stolen == 0.3 and it.get_parent().get_children().any(func(n): return n is Lamplight.Bit and n.lamp == lamp), "he who is looked in the face gives it back:")
+	await until(func(): return it.stolen < 0.3, 160)
+	check(absf(it.stolen - 0.2) < 0.001 and it.state == "calling", "it finds its way to the lantern")
+
+	# The Red Scarf
+	does.call("scarf", Vector2(60, 230))
+	await until(func(): return it.state == "hangs", 60)
+	check(it.hunting() and not it.is_in_group("foe") and it.scarf.visible == false or it.state == "hangs", "the light goes low, and she is gone")
+	await frames(20)
+	check(it.scarf.visible and it.marker.visible and it.marker.holds(hero.position), "all that one sees of her is where she will come")
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("scarf"), "and there she comes (%d)" % (1000 - hero.hp))
+	does.call("scarf", Vector2(60, 230))
+	await until(func(): return it.state == "flies", 100)
+	var u := ((it.goal - it.from) / Lamplight.GROUND).normalized()
+	hero.position += Vector2(-u.y, u.x) * Lamplight.GROUND * 26.0 * (1.0 if hero.position.x < 120.0 else -1.0)
+	await until(func(): return it.state == "slips", 60)
+	check(hero.hp == 1000, "one step to the side, and she runs past him")
+	hero.safe_until = never
+	hero.position = Vector2(200, 270)
+	await until(func(): return it.state == "hangs", 60)
+	hero.safe_until = 0
+	it.state_at += 3000                                # (she takes her time)
+	await frames(90)
+	check(hero.hp == 1000 and square.look(hero.position) == Lamplight.NIGHT, "in this dark there are no hands: there is she")
+	hero.safe_until = never
+	await until(func(): return it.state == "comes", 600)
+	check(it.hunts == 3, "three times")
+	await until(func(): return it.state == "breathes", 60)
+	full = it.hp
+	it.take_hit(40, it.position + Vector2.from_angle(it.dir * PI / 4.0) * Lamplight.GROUND * 20.0, blow)
+	check(full - it.hp == 60, "then she is out of breath (%d)" % (full - it.hp))
+	does.call("scarf", Vector2(60, 230))
+	hero.safe_until = never
+	await until(func(): return it.state == "hangs", 60)
+	lamp.position = (it.from + hero.position) / 2.0
+	hero.position = hero.position
+	full = it.hp
+	await until(func(): return it.state == "burns", 100)
+	check(it.state == "burns" and full - it.hp == hurts.call("burns"), "if his lantern stands in her way she runs into it")
+	check(it.light() > 100.0, "and it burns up again")
+
+	# You Were Always Alone
+	does.call("alone", Vector2(120, 230), 1)
+	await until(func(): return it.state == "alone", 90)
+	r = round_.call()
+	check(r != null and r.ten and folk.call().size() == 10 and said.call("YOU WERE ALWAYS ALONE.") and lamp.shut, "ten of them shut the light in")
+	check(Lamplight.far(it.position, r.hers()) < 2.0 and it.dir in [1, 2, 3], "and she and Mae stand among them, and look out at him")
+	await until(func(): return r.men[0].shade.wakes >= 1.0, 120)
+	hero.safe_until = never
+	var lit := 0
+	for i in 72:
+		lit += int(square.look(at.call(TAU * i / 72.0, 80.0)) < Lamplight.AWAKE)
+	check(lit >= 6 and lit <= 11 and square.look(at.call(r.angle, 80.0)) < Lamplight.AWAKE, "only over the smallest of them it gets out (%d degrees)" % (lit * 5))
+	hero.position = at.call(r.angle + PI, 90.0)
+	hero.safe_until = 0
+	hero.hp = 1000
+	await frames(3)
+	check(hero.hp == 1000 - harm.call("ring"), "everywhere else there are hands (%d)" % (1000 - hero.hp))
+	hero.kb_px = 0
+	hero.safe_until = 0
+	hero.hp = 1000
+	var a0 := r.angle
+	for i in 90:
+		hero.position = at.call(r.angle, 72.0)
+		await frames(1)
+	check(hero.hp == 1000 and absf(r.angle - a0) > 0.4, "in it he is safe, if he goes along with it")
+	hero.position = at.call(r.angle + 1.0, 30.0)
+	hero.safe_until = never
+	await frames(30)
+	check(Lamplight.far(hero.position, lamp.position) > 55.0, "nobody stays inside")
+	m0 = r.men[4]
+	m0.take_hit(10, m0.position + Vector2.from_angle(m0.dir * PI / 4.0) * Lamplight.GROUND * 20.0, blow)
+	await frames(2)
+	check(square.look(at.call(r.angle + r.at[4], 80.0)) < Lamplight.AWAKE, "where one of them is gone it gets out, too")
+	it.take_hit(roundi(it.max_hp * Despair.BREAKS) + 1, it.position + Vector2.from_angle(it.dir * PI / 4.0) * Lamplight.GROUND * 20.0, blow)
+	await frames(2)
+	check(it.state == "dazed" and folk.call().is_empty() and not lamp.shut, "strike her there, and the ring breaks")
+
+	# the end
+	stands.call(Vector2(60, 240))
+	var gone := [false]
+	it.died.connect(func() -> void: gone[0] = true)
+	it.hp = roundi(it.max_hp * Despair.LEFT) + 5
+	it.take_hit(400, it.position + Vector2(0, -20), blow)
+	check(it.ending and not it.dead and it.hp == roundi(it.max_hp * Despair.LEFT) and not hero.is_physics_processing(), "this fight cannot be won")
+	full = it.hp
+	it.take_hit(400, it.position + Vector2(0, -20), blow)
+	lamp.take_hit(10, hero.position, blow)
+	check(it.hp == full and lamp.fast == 0.0, "(nothing that he does helps)")
+	await until(func(): return it.state == "end_walks", 90)
+	await frames(30)
+	check(said.call("YOU'RE ALONE.") and folk.call().size() == 8, "everyone leaves: YOU'RE ALONE.")
+	await until(func(): return it.state == "end_looks", 200)
+	await frames(30)
+	check(said.call("YOU WERE ALWAYS ALONE.") and it.anim == "death", "she, too, and looks round once")
+	await until(func(): return it.state == "end_kneels" and said.call("I KNOW."), 500)
+	check(hero.position == Despair.KNEES and hero.sprite.frame == int(Hero.ACTIONS["death"][0]) * 8 * hero.sprite.hframes + Hero.ROW_OF_DIR8[6] * hero.sprite.hframes + 2 and lamp.low and not it.sprite.visible, "he goes down on one knee beside his lantern: I KNOW.")
+	await until(func(): return it.state == "end_book", 200)
+	await until(func(): return said.call("DO YOU WANT TO SAVE THEM?"), 200)
+	check(said.call("DO YOU WANT TO SAVE THEM?") and it.freed != null and it.freed.entry["name"] == "The Book", "in the black a book floats open")
+	await until(func(): return lamp.grey, 400)
+	check(it.state == "end_yes" and lamp.grey, "YES. And its light is another")
+	await until(func(): return it.state == "end_dawns", 400)
+	await until(func(): return it.state == "end_page", 300)
+	await frames(2)
+	check(folk.call().is_empty() and square.dawn > 372.0, "one swing, and they are gone, and it is morning")
+	check(it.get_parent().get_children().any(func(n): return n is Lamplight.Leaf), "and a torn page comes down")
+	await until(func(): return gone[0], 400)
+	check(gone[0] and it.dead and hero.is_physics_processing() and not hero.dead, "it is over, and he can go")
+
+	# he falls
+	await wait_for("overworld.gd", 900)
+	await until(func(): return not Game._busy, 300)
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "despair")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var again: Despair = get_tree().get_first_node_in_group("boss")
+	await until(func(): return again.state == "rest", 500)
+	hero.max_hp = 1000
+	hero.hp = 1000
+	again.turn_i = Despair.TURNS[0].find("round")
+	again._next(hero)
+	await until(func(): return folk.call().size() == 6, 120)
+	hero.hp = 1
+	hero.safe_until = 0
+	hero.take_hit(10, again.position, blow)
+	await until(func(): return again.state == "rest" and folk.call().is_empty(), 120)
+	check(hero.dead and again.state == "rest" and folk.call().is_empty(), "when he has fallen nobody stays")
 
 
 func look() -> void:

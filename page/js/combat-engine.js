@@ -8,7 +8,7 @@
 // ring), the pillars (broken columns on temple ground) and the arena edge are walls. Attack J/Space (hold to charge), Step K/Shift, Arts 1-4. The demo plays a bot.
 const CB = { W: 240, H: 304, TOP: 22 };
 const PILLARS = [];                                      // x, y (the foot), w, h
-const cbPillars = () => { PILLARS.length = 0; PILLARS.push([40, 108, 24, 14], [176, 196, 24, 14]); }; cbPillars();          // (a boss may have others: the Drake's rubble, the Echo's hall; or none: the Vanguard's street)
+const cbPillars = () => { PILLARS.length = 0; PILLARS.push([40, 108, 24, 14], [176, 196, 24, 14]); }; cbPillars();          // (a boss may have others: the Drake's rubble, the Echo's hall; or none: the Vanguard's street, and the square of the Shadows of Despair)
 const DIGITS = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'],
   3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
   6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'],
@@ -25,7 +25,7 @@ const uv = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)]
 const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // a long beast is met anywhere along its body, not only at its middle: the point of it nearest to p (boss.gd: nearest)
 function nearOn(e, p) {
-  const B = e.boss && BOSSES[e.boss]; if (B?.mire) return bwOn(e, p.x, p.y); if (B?.winter) return avOn(e, p.x, p.y); if (B?.watch) return iwOn(e, p.x, p.y); if (B?.desert) return ssOn(e, p.x, p.y); if (B?.forge) return cgOn(e, p.x, p.y); if (B?.lava) return mdOn(e, p.x, p.y); if (B?.council) return lnOn(e, p.x, p.y); if (B?.crowd) return vgOn(e, p.x, p.y); if (!B || !B.shadowL) return e;
+  const B = e.boss && BOSSES[e.boss]; if (B?.mire) return bwOn(e, p.x, p.y); if (B?.winter) return avOn(e, p.x, p.y); if (B?.watch) return iwOn(e, p.x, p.y); if (B?.desert) return ssOn(e, p.x, p.y); if (B?.forge) return cgOn(e, p.x, p.y); if (B?.lava) return mdOn(e, p.x, p.y); if (B?.council) return lnOn(e, p.x, p.y); if (B?.crowd) return vgOn(e, p.x, p.y); if (B?.square) return dsOn(e, p.x, p.y); if (!B || !B.shadowL) return e;
   const [ux, uy] = uv(DIR_DEG[B.dirs[e.view ?? 2]]), x = ux * B.shadowL, y = uy * B.shadowL * 0.35;
   const t = 2 * segDist(p, { x: e.x - x, y: e.y - y }, { x: e.x + x, y: e.y + y })[1] - 1;
   return { x: e.x + x * t, y: e.y + y * t };
@@ -243,7 +243,7 @@ function cbHit(e, h) {
     const front = Math.abs(angDiff(angTo(e, src), e.aim)) < 75;
     if (front !== !!e.guardBack) { h.dmg = Math.round(h.dmg * 0.1); notes.push(e.guardBack ? 'NOTHING: face it' : 'BLOCKED: get behind it'); if (e.act?.st === 'guard') glThrowBack(e); }
   }
-  bdHurt(e, h, notes); lcHurt(e, h); bwHurt(e, h, notes); avHurt(e); iwHurt(e); bkHurt(e, h, notes); ssHurt(e, h, notes); cgHurt(e, h, notes); mdHurt(e, h, notes); lnHurt(e, h, notes); vgHurt(e, h, notes);
+  bdHurt(e, h, notes); lcHurt(e, h); bwHurt(e, h, notes); avHurt(e); iwHurt(e); bkHurt(e, h, notes); ssHurt(e, h, notes); cgHurt(e, h, notes); mdHurt(e, h, notes); lnHurt(e, h, notes); vgHurt(e, h, notes); dsHurt(e, h, notes);
   if (h.note) notes.push(h.note);
   if (h.crit) { h.dmg *= 2; notes.push('CRIT (counter)'); }
   if (cb.g < e.statueUntil) {                        // Avalanche statues shatter, and break their neighbours
@@ -281,7 +281,7 @@ function cbHit(e, h) {
   if (e.hp <= 0) cbKill(e, h);
 }
 function gbScripted(e) {                             // the fight the story says he can't win: he stops, speaks, and goes
-  if (BOSSES[e.boss].duel) { bkEnds(e); return; }
+  if (BOSSES[e.boss].duel) { bkEnds(e); return; } if (BOSSES[e.boss].square) { dsEnds(e); return; }
   const S = BOSSES[e.boss].script; e.scripted = true; e.hp = Math.max(1, Math.round(e.max * S.at)); e.act = null;
   cbDim(1600, 0.45); cb.slowUntil = cb.real + 900;
   S.lines.forEach((l, i) => cbAt(cb.g + i * 900, () => cbLog(`  ${l}`)));
@@ -294,11 +294,11 @@ function cbKill(e, h) {
   if (e.boss) {                                      // a boss isn't killed: the shadow burns off and what it was is left
     glEnd(e); bdEnd(e); lcEnd(e); sgEnd(e); bwEnd(e); avEnd(e); iwEnd(e); ssEnd(e); cgEnd(e); mdEnd(e); lnEnd(e); vgEnd(e);
     const B = BOSSES[e.boss]; e.act = null;
-    if (!B.duel) { cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5); }
+    if (!B.duel && !B.square) { cb.shake = { from: cb.real, ms: 400, amp: 4 }; cbDim(1400, 0.5); }
     if (B.was || B.cleansed.shatters) {              // its fall is drawn: the blow holds, then it goes at its own pace, and lands
       e.diedAt += 150; e.freed = null; cb.dim.until += 700;
       cbAt(e.diedAt + CB_CRASH * B.anims.death[2], () => { cb.shake = { from: cb.real, ms: 200, amp: 3 }; });
-    } else if (!B.duel) cb.slowUntil = cb.real + 700;
+    } else if (!B.duel && !B.square) cb.slowUntil = cb.real + 700;
     cbLog(B.script ? `  ✦ ${B.cleansed.who}` : `  ✦ ${B.name} is cleansed: under the ${B.cleansed.under || 'smoke'}, ${B.cleansed.who}`);
   } else cbLog(`  ✕ ${e.shadow ? cbShadowName(e) : (e.big ? 'big ' : '') + (cbFoe() === 'orc' ? 'orc' : 'dummy')} down`);
   cb.killsSince = (cb.killsSince || 0) + 1;
@@ -311,7 +311,7 @@ function cbKill(e, h) {
   if (cb.onKill) cb.onKill(e);
   if (e.boss) {                                      // her summons burn off with her; the fight starts again after a while
     for (const o of alive()) if (o.summoned) cbKill(o, h);
-    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false }); cb.glass = cb.bed = cb.trek = cb.song = cb.marsh = cb.drift = cb.watch = cb.duel = cb.dunes = cb.forge = cb.lava = cb.council = cb.crowd = null; cbPillars(); cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
+    cbAt(cb.g + 7000, () => { if (e.dead) { Object.assign(e, cbBoss(e.boss), { opened: false, outside: false }); cb.glass = cb.bed = cb.trek = cb.song = cb.marsh = cb.drift = cb.watch = cb.duel = cb.dunes = cb.forge = cb.lava = cb.council = cb.crowd = cb.square = null; cbPillars(); cb.objs = []; } cb.enemies = cb.enemies.filter(o => !o.summoned); });
     return;
   }
   if (e.summoned) return;

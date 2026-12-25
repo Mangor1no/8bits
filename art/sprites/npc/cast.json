@@ -2210,6 +2210,34 @@
      167
     ]
    }
+  },
+  {
+   "name": "The Book",
+   "region": "cleansed",
+   "sheet": "npc/cleansed/the-book.png",
+   "frame": [
+    72,
+    80
+   ],
+   "anchor": [
+    36,
+    72
+   ],
+   "dirs": [
+    "down"
+   ],
+   "anims": {
+    "idle": [
+     0,
+     16,
+     167
+    ],
+    "shake": [
+     1,
+     18,
+     125
+    ]
+   }
   }
  ]
 }

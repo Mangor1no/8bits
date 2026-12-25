@@ -1930,13 +1930,13 @@
   "name": "Shadows of Despair",
   "chapter": 18,
   "sheet": "enemies/despair.png",
-  "cell": 76,
+  "cell": 100,
   "anchor": [
-   38,
-   60
+   50,
+   83
   ],
-  "top": 5,
-  "shadowW": 20,
+  "top": 7,
+  "shadowW": 18,
   "dirs": [
    "east",
    "south-east",
@@ -1950,18 +1950,76 @@
   "anims": {
    "idle": [
     0,
-    4,
-    420
+    10,
+    167
    ],
    "walk": [
     8,
     8,
-    120
+    83
    ],
-   "attack": [
+   "call_windup": [
     16,
-    7,
-    95
+    3,
+    167
+   ],
+   "call": [
+    24,
+    6,
+    83
+   ],
+   "embrace_windup": [
+    32,
+    4,
+    167
+   ],
+   "embrace": [
+    0,
+    4,
+    83,
+    "enemies/despair-2.png"
+   ],
+   "empty": [
+    8,
+    6,
+    167,
+    "enemies/despair-2.png"
+   ],
+   "fade": [
+    16,
+    5,
+    83,
+    "enemies/despair-2.png"
+   ],
+   "rise": [
+    24,
+    5,
+    83,
+    "enemies/despair-2.png"
+   ],
+   "dash": [
+    32,
+    4,
+    83,
+    "enemies/despair-2.png"
+   ],
+   "burnt": [
+    0,
+    4,
+    83,
+    "enemies/despair-3.png"
+   ],
+   "dazed": [
+    8,
+    6,
+    167,
+    "enemies/despair-3.png"
+   ],
+   "death": [
+    16,
+    15,
+    83,
+    "enemies/despair-3.png"
    ],
    "dissolve": [
     0,
