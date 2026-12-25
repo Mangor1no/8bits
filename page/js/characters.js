@@ -58,7 +58,7 @@ function buildRoster(D) {
   add('Bosses', Object.entries(D.bosses || {}).sort((p, q) => p[1].chapter - q[1].chapter).map(([k, b]) => {
     const B = BOSSES[k];
     return { key: 'boss-' + k, name: b.name, sub: `Chapter ${b.chapter}`, sheet: b.sheet, fw: b.cell, fh: b.cell, ax: b.anchor[0], ay: b.anchor[1],
-      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, under: B && B.under, seat: B && B.sea && SG_PIC.rock, hole: B && B.mire, feet: B && (B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library) && [[0, 0, b.shadowW, b.shadowW * 0.3]], info: B && B.look ? `${brief(about(b.name, B.look))}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
+      dirs: b.dirs, front: 'south', anims: b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, under: B && B.under, seat: B && B.sea && SG_PIC.rock, night: B && B.burden, hole: B && B.mire, feet: B && (B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden) && [[0, 0, b.shadowW, b.shadowW * 0.3]], info: B && B.look ? `${brief(about(b.name, B.look))}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
   }));
   add('Summons', Object.entries(ARTS.summons || {}).map(([k, s]) => ({
     key: 'summon-' + k, name: s.title || titled(k), sub: 'Summoned by a Light Art', sheet: FX(s.sheet), fw: s.frame[0], fh: s.frame[1],
@@ -84,10 +84,11 @@ const charShadow = (ctx, e, anim, dir, t, x, y) => e.feet ? e.feet.forEach(([ox,
 function drawChar(ctx, e, anim, dir, t, x, y) {
   const A = e.anims[anim] || e.anims.idle || Object.values(e.anims)[0];
   const [r0, , , other] = A;
-  const im = img(other || (typeof e.sheet === 'function' ? e.sheet() : e.sheet));
+  const path = other || (typeof e.sheet === 'function' ? e.sheet() : e.sheet), im = img(path);
   if (!ready(im)) return;
   let row = r0 + Math.max(0, e.dirs.indexOf(dir));
   if ((row + 1) * e.fh > im.naturalHeight) row = r0;            // a one-direction animation (the baked deaths)
+  if (e.night) { kgSees(ctx, path, charCol(A, anim, t) * e.fw, row * e.fh, e.fw, e.fh, x - e.ax, y - e.ay, undefined, t, null); return; }             // (one looks through him, into the Night)
   ctx.drawImage(im, charCol(A, anim, t) * e.fw, row * e.fh, e.fw, e.fh, Math.round(x - e.ax), Math.round(y - e.ay), e.fw, e.fh);
 }
 // the part of a frame worth showing: a boss's cell is drawn big for its attacks, but its figure (from `top` to its feet, up to

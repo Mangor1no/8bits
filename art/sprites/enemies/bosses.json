@@ -1433,13 +1433,13 @@
   "name": "The Hollow Keeper",
   "chapter": 21,
   "sheet": "enemies/keeper-21.png",
-  "cell": 108,
+  "cell": 168,
   "anchor": [
-   54,
-   95
+   84,
+   145
   ],
-  "top": 34,
-  "shadowW": 16,
+  "top": 63,
+  "shadowW": 39,
   "dirs": [
    "east",
    "south-east",
@@ -1453,33 +1453,162 @@
   "anims": {
    "idle": [
     0,
-    4,
-    400
+    8,
+    167
    ],
    "walk": [
     8,
-    8,
-    110
+    12,
+    83
    ],
-   "slash": [
+   "bare_walk": [
     16,
-    8,
-    80
+    12,
+    83
    ],
-   "idleX": [
-    24,
+   "split": [
+    0,
+    8,
+    83,
+    "enemies/keeper-21-2.png"
+   ],
+   "bare_idle": [
+    8,
+    8,
+    167,
+    "enemies/keeper-21-2.png"
+   ],
+   "kneel": [
+    16,
+    6,
+    167,
+    "enemies/keeper-21-2.png"
+   ],
+   "bare_kneel": [
+    0,
+    6,
+    167,
+    "enemies/keeper-21-3.png"
+   ],
+   "shrug": [
+    8,
+    5,
+    83,
+    "enemies/keeper-21-3.png"
+   ],
+   "bare_shrug": [
+    16,
+    5,
+    83,
+    "enemies/keeper-21-3.png"
+   ],
+   "cut": [
+    0,
+    5,
+    83,
+    "enemies/keeper-21-4.png"
+   ],
+   "bare_cut": [
+    8,
+    5,
+    83,
+    "enemies/keeper-21-4.png"
+   ],
+   "fell": [
+    16,
+    5,
+    83,
+    "enemies/keeper-21-4.png"
+   ],
+   "stab": [
+    0,
     4,
-    400
+    83,
+    "enemies/keeper-21-5.png"
    ],
-   "walkX": [
-    32,
+   "bare_stab": [
     8,
-    110
+    4,
+    83,
+    "enemies/keeper-21-5.png"
    ],
-   "slashX": [
-    40,
+   "reel": [
+    16,
+    4,
+    83,
+    "enemies/keeper-21-5.png"
+   ],
+   "bare_reel": [
+    0,
+    4,
+    83,
+    "enemies/keeper-21-6.png"
+   ],
+   "lift_windup": [
     8,
-    80
+    4,
+    167,
+    "enemies/keeper-21-6.png"
+   ],
+   "lift": [
+    16,
+    4,
+    83,
+    "enemies/keeper-21-6.png"
+   ],
+   "burst": [
+    0,
+    4,
+    167,
+    "enemies/keeper-21-7.png"
+   ],
+   "lamp_windup": [
+    8,
+    4,
+    167,
+    "enemies/keeper-21-7.png"
+   ],
+   "lamp": [
+    16,
+    4,
+    83,
+    "enemies/keeper-21-7.png"
+   ],
+   "shrug_windup": [
+    0,
+    3,
+    167,
+    "enemies/keeper-21-8.png"
+   ],
+   "bare_shrug_windup": [
+    8,
+    3,
+    167,
+    "enemies/keeper-21-8.png"
+   ],
+   "cut_windup": [
+    16,
+    3,
+    167,
+    "enemies/keeper-21-8.png"
+   ],
+   "bare_cut_windup": [
+    0,
+    3,
+    167,
+    "enemies/keeper-21-9.png"
+   ],
+   "stab_windup": [
+    8,
+    3,
+    167,
+    "enemies/keeper-21-9.png"
+   ],
+   "bare_stab_windup": [
+    16,
+    3,
+    167,
+    "enemies/keeper-21-9.png"
    ],
    "dissolve": [
     0,

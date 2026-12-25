@@ -20,7 +20,7 @@ import os
 import numpy as np
 from PIL import Image
 
-from builders import cleanse, shatter, spill
+from builders import cleanse, shatter, spill, windows
 from builders.common import ROOT, out
 
 SPRITES = os.path.join(ROOT, 'sprites')
@@ -177,6 +177,8 @@ def _deaths(index_path, kinds_of):
         r0 = e['anims'][rest][0]
         dirs = e['dirs']
         cells = [sheet[(r0 + d) * c:(r0 + d + 1) * c, 0:c] for d in range(len(dirs))]
+        if kind in windows.KINDS:
+            cells = [windows.shut(x) for x in cells]
         path, fall = f'enemies/deaths/{kind}-dissolve.png', e['anims'].get('death')
         if fall and (kind in cleanse.WAS or kind in shatter.GLASS or kind in spill.INK):
             lies = _load(os.path.join(SPRITES, fall[3])) if len(fall) > 3 else sheet
@@ -205,6 +207,8 @@ def _deaths(index_path, kinds_of):
 def build():
     cleaned = []
     for path in sorted(glob.glob(os.path.join(SPRITES, 'enemies', '*.png')) + glob.glob(os.path.join(SPRITES, 'npc', '*', '*.png'))):
+        if windows.has(path):                        # (there a translucent pixel is a window)
+            continue
         arr = _load(path)
         new, shadow, dithered = palette_only(arr)
         if shadow or dithered:

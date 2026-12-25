@@ -119,7 +119,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
-  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, and the Codex Guardian and the Empty Pedestal. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, the Codex Guardian and the Empty Pedestal, and the Hollow Keeper of Chapter 21, who leaves a leaf of the journal. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
@@ -160,14 +160,17 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   the letters: `python3 -m handdrawn.thornwall.things` writes `sprites/enemies/thornwall-{ground,wall,cane,foot,hook,knot,hole,bit,dust,guard,arrow,petal,bird,word}.png`.
   The Codex Guardian's vault and the two pages that lie on its floor later, the pedestal, the quill, drops, blots, strokes, boot prints, the hand it writes, loose pages, the snail, moths, the holes
   they eat and the letters: `python3 -m handdrawn.codex.things` writes `sprites/enemies/codex-{ground,pedestal,quill,drop,blot,stroke,print,script,leaf,dart,snail,moth,hole,word}.png`.
+  The Hollow Keeper's dead field with the gate, full of the Night and empty, the stars, the pieces that break off, how they are smashed, the pools they leave, his sword as it comes out of them, what
+  Lio has on his back, the halves of the helm, the leaf and the letters: `python3 -m handdrawn.hollowkeeper.things` writes `sprites/enemies/keeper-21-{ground,stars,shard,smash,pool,blade,load,helm,page,word}.png`.
+  **Windows:** in these sheets and in his own a pixel with an alpha of one half is a hole into the Night. Game and page show the same stars there, where they stand on the field (`game/shaders/window.gdshader`,
+  `kgSees` in `page/js/combat-gate.js`); `src/builders/windows.py` keeps the build from dithering them.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
   the Gloom Colossus. Things that stay put in the world (the Beacon) do not turn with the boss.
 - **From LPC layers** ([src/builders/boss_people.py](src/builders/boss_people.py), credited in
-  [LPC-CREDITS.md](LPC-CREDITS.md)): the Hollow Keeper in his two later stages
+  [LPC-CREDITS.md](LPC-CREDITS.md)): the Hollow Keeper in his last stage
   (villains-and-bosses.md §2; T-visor, frosted gauntlets, the black lantern, the black greatsword, light through the
-  cracks): `keeper-21` (Ch 21, badly cracked and smoking; its `…X` rows
-  are the helmet split, Aldric's grey face) and `hollow-keeper` (Ch 27, helmetless, redrawn 1.5x as the final boss; `…2`
+  cracks): `hollow-keeper` (Ch 27, helmetless, redrawn 1.5x as the final boss; `…2`
   rows flaking in phase 2, `…3` barely holding, the light flickering violet and gold), the Night Herald (the horn), and the six of the
   Hollow Vanguard.
 - **Lio himself**: Lio's Doubt and Shadow Lio are `hero/figure.py` turned to shadow by `src/builders/doubt.py`, kept as

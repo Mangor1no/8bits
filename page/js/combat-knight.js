@@ -179,13 +179,16 @@ function bkLunges(e, a, ms) {
 }
 const bkDark = () => { const [from, to] = bkOf().dark; return from !== null && (to === null || cb.g - to < 340); };
 function bkLight() { const D = bkOf().dark; if (D[0] !== null && D[1] === null) D[1] = cb.g; }                  // it opens again
-function bkNight(ctx) {                                // all but the light that Lio carries, in hard steps with a checker between them; and over it two eyes and a flame, and what is red (dark.gdshader)
-  const K = cb.duel, h = cb.hero, e = bkIt(); if (!K || !e || !bkDark()) return; const [from, to] = K.dark, wide = 47 + 203 * (to !== null ? bdHeld((cb.g - to) / 340, 0, 1) ** 2 : (1 - bdHeld((cb.g - from) / 620, 0, 1)) ** 2), mx = Math.round(h.x), my = Math.round(h.y) - 12, t = cb.g / 1000, W = CB.W + 8, rows = { deep: [], dusk: [], some: [] };
+function bkShuts(ctx, mx, my, wide) {                  // all is dark but for so many px round there, in hard steps with a checker between them (dark.gdshader)
+  const t = cb.g / 1000, W = CB.W + 8, rows = { deep: [], dusk: [], some: [] };
   for (let y = -8; y < CB.H + 8; y++) for (const s of [-1, 1]) {
-    const dy = (y - my) / 0.8, a = Math.atan2(dy, s * Math.sqrt(Math.max(1, wide * wide - dy * dy))), r = wide - 2 * Math.sin(a * 5 + t * 2) - 1.2 * Math.sin(a * 11 - t * 3.1), at = q => { const d = (r + q) * (r + q) - dy * dy; return d > 0 ? Math.round(Math.sqrt(d)) : 0; }, [a0, a1, a2, a3] = [at(0), at(5), at(11), at(16)], edge = s > 0 ? W - mx : mx + 8;
+    const dy = (y - my) / 0.8, a = Math.atan2(dy, s * Math.sqrt(Math.max(1, wide * wide - dy * dy))), r = wide - 2 * Math.sin(a * 5 + t * 2) - 1.2 * Math.sin(a * 11 - t * 3.1), at = q => { const d = (r + q) * (r + q) - dy * dy; return r + q > 0 && d > 0 ? Math.round(Math.sqrt(d)) : 0; }, [a0, a1, a2, a3] = [at(0), at(5), at(11), at(16)], edge = s > 0 ? W - mx : mx + 8;
     for (const [k, p, q] of [['deep', a2, edge], ['some', a2, a3], ['dusk', a1, a2], ['some', a0, a1]]) { const lo = Math.min(p, edge), n = Math.min(q, edge) - lo; if (n > 0) rows[k].push([s > 0 ? mx + lo : mx - lo - n, y, n]); }
   }
   for (const [k, tone] of [['deep', '#090712'], ['dusk', '#1b1432'], ['some', null]]) { ctx.fillStyle = tone ?? lcChecker(ctx, '#1b1432'); ctx.beginPath(); for (const [x, y, n] of rows[k]) ctx.rect(x, y, n, 1); ctx.fill(); }
+}
+function bkNight(ctx) {                                // all but the light that Lio carries; and over it two eyes and a flame, and what is red
+  const K = cb.duel, h = cb.hero, e = bkIt(); if (!K || !e || !bkDark()) return; const [from, to] = K.dark; bkShuts(ctx, Math.round(h.x), Math.round(h.y) - 12, 47 + 203 * (to !== null ? bdHeld((cb.g - to) / 340, 0, 1) ** 2 : (1 - bdHeld((cb.g - from) / 620, 0, 1)) ** 2));
   const a = bkAct(e); if (a && !e.dead) { const [act, f] = bkPose(e, a), col = act === 'lunge_windup' ? 8 + Math.min(2, f) : act === 'walk' ? f % 8 : act === 'idle' || act === 'dark' ? 0 : -1; if (col >= 0) blit(ctx, BK_PIC.glow, col * 128, (e.view ?? 0) * 128, 128, 128, Math.round(e.x) - 64, Math.round(e.y) - 104); }
   K.mark?.draw(ctx); for (const o of bkAll('feet')) o.paint(ctx);
 }
@@ -262,8 +265,8 @@ function bkFloor(ctx) {                                // over the floor, under 
   for (const [x, y] of K.frost) { ctx.fillStyle = '#9ab8e4'; ctx.fillRect(x - 2, y - 1, 4, 2); ctx.fillStyle = '#eef8ff'; ctx.fillRect(x - 1, y - 1, 2, 1); }                    // what is left of him: frost, where he trod
   const things = cb.objs.filter(o => o.duel && o.floor && o.until > cb.g).sort((p, q) => p.layer - q.layer); for (const o of things) if (o.layer < 3) o.floor(ctx); if (!bkDark()) K.mark?.draw(ctx); for (const o of things) if (o.layer > 3) o.floor(ctx);
 }
-function bkFades(p, size) {                            // the blizzard has him: pixel by pixel, in an even order
-  const gone = cb.duel?.gone ?? 0; if (gone <= 0) return; const D = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], n = Math.ceil(gone * 16); p.globalCompositeOperation = 'destination-out'; p.fillStyle = bkFades[n] ??= (() => { const c = Object.assign(document.createElement('canvas'), { width: 4, height: 4 }), q = c.getContext('2d'); D.forEach((v, i) => { if (v < n) q.fillRect(i % 4, Math.floor(i / 4), 1, 1); }); return p.createPattern(c, 'repeat'); })(); p.fillRect(0, 0, size, size); p.globalCompositeOperation = 'source-over';
+function bkFades(p, size, gone = cb.duel?.gone ?? 0) {  // the blizzard has him: pixel by pixel, in an even order
+  if (gone <= 0) return; const D = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], n = Math.ceil(gone * 16); p.globalCompositeOperation = 'destination-out'; p.fillStyle = bkFades[n] ??= (() => { const c = Object.assign(document.createElement('canvas'), { width: 4, height: 4 }), q = c.getContext('2d'); D.forEach((v, i) => { if (v < n) q.fillRect(i % 4, Math.floor(i / 4), 1, 1); }); return p.createPattern(c, 'repeat'); })(); p.fillRect(0, 0, size, size); p.globalCompositeOperation = 'source-over';
 }
 
 // ---- the end: nobody wins. He turns Lio's blow away, and Lio is on one knee; and what stops the next one is Thorga's shield

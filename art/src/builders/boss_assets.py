@@ -13,7 +13,7 @@ Where they come from:
   art/handdrawn/   drawn by hand in Pixelorama (handdrawn_assets.py), ahead of any below: the Gloomhound, the Thornmother,
                    the Shade Sentinel, the Bramblebeast, the Mirror Knight, Shadowed Pip, the Lost Caravan, the Siren, the Bog Wyrm, the Avalanche Troll, the Ice Warden, the Black Knight, the Sandshade Scorpion, the Cinder Golem, the Magma Drake,
                       the Echo of the Last Night, the Long Night's Vanguard, the Shadows of Despair,
-                      the Thornwall Sentinel, the Codex Guardian
+                      the Thornwall Sentinel, the Codex Guardian, the Hollow Keeper of Chapter 21
   boss_models.py   the bosses that are not people, modelled in 3D (lib/sculpt.py): the Gloomhound, the Thornmother,
                    the Bramblebeast, the Lost Caravan, the Bog Wyrm, the Avalanche Troll, the Sandshade Scorpion, the
                    Cinder Golem, the Magma Drake, the Echo, the Thornwall Sentinel, the Codex Guardian, the Colossus
@@ -32,7 +32,7 @@ import os
 from PIL import Image
 
 from builders.common import out, gif
-from builders import art_assets
+from builders import art_assets, windows
 
 SRC = os.path.join(os.path.dirname(__file__), '..', 'pixellab', 'bosses')
 BOSS_DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']
@@ -163,8 +163,8 @@ def pack(boss, fr, canvas, anims):
     if boss in BED:
         shadow = {'shadowW': BED[boss][1], 'shadowL': BED[boss][0]}
     name, chapter = BOSSES[boss]
-    grid = [[(lambda i, a=a, d_i=d_i, n=n: sheets[a].crop(((i % n) * cell, (table[a][0] + d_i) * cell, (i % n + 1) * cell,
-                                                        (table[a][0] + d_i + 1) * cell))) for a, n, _ in anims] for d_i in range(8)]
+    grid = [[(lambda i, a=a, d_i=d_i, n=n: windows.shown(boss, sheets[a].crop(((i % n) * cell, (table[a][0] + d_i) * cell, (i % n + 1) * cell,
+                                                        (table[a][0] + d_i + 1) * cell)))) for a, n, _ in anims] for d_i in range(8)]
     gif(out('previews', 'enemies', f'{boss}.gif'), grid, 24, scale=1, ms=110, size=(cell, cell))
     return {'name': name, 'chapter': chapter, 'sheet': f'enemies/{boss}.png', 'cell': cell, 'anchor': [cell // 2, oy - 1 - top],
             'top': idle_top, **shadow, 'dirs': BOSS_DIRS, 'anims': table}

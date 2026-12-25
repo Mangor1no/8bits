@@ -786,6 +786,23 @@ glass and all the rest of its fight, `freed.py` the small one.
   off, though the text says one can. Now the fresh ink behind the nib counts as the quill (`FRESH`). Count in the soaks how often each way out is really taken; a zero is a rule that isn't there.
 - **Letters are read by the pixel.** The old round d was a 3. Write a whole sentence in the hand, and have it read.
 
+## One who carries, and what one can look through (the Hollow Keeper, 2026-12-25)
+`src/handdrawn/hollowkeeper/`: the Black Knight nine chapters later. `things.py` draws the field, the gate, the stars and all that breaks off.
+- **The same man is the same solids.** He is built from the Black Knight's own (`handdrawn/blackknight/`), and only what has become of him is new. Whoever has met him knows him at once, by his plates
+  and his gait, and sees what has changed.
+- **Weight is a posture.** His back is bent, his head pushed forward by what lies on his neck, his feet wide apart, one hand up at the edge. Atlas and the porters of Nepal stand like that. Drawn upright
+  with the same crag over him, he only wore a hat.
+- **A window is a rule, not a colour.** A pixel with an alpha of one half is a hole, and in every hole one sees the same stars, by where it is on the *screen*, so they stand still while he walks by.
+  That alone says that the pieces, the pools, the gate and he are one. Everything drawn has an alpha of 0 or 255, and a test counts it. On the page `getImageData` throws when the page is opened from
+  the disk: a cell drawn onto itself four times with `destination-in` keeps what is solid, with `source-over` it fills up, and the difference is the holes.
+- **What the player carries has to be seen from all sides.** What lies behind his back lies higher in the picture as he faces us, and lower as he turns his back: so a height for each view (`UP`), or
+  from the front only two corners of it stick out from behind his head.
+- **Count in the picture what the story counts.** Six pairs of footprints lay round him, and one saw five: the sixth was behind his back, and so was Lio, in the one picture that all of this is about.
+  Whatever has to be counted or read stands beside a big boss, never behind him, and a hero who stands there at the end is thrown out into the open.
+- **Whoever only stands there must not be rewarded.** The first piece fell right onto Lio, so standing still was the best one could do. Let a Lio who does nothing play every move: each must
+  hit him, or ask for one step.
+- **A fight that can't be won says so by what it does**, not by a bar that stops: his HP never go below the last mark, whatever hits him, and then the fight itself becomes the scene.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -977,3 +994,6 @@ glass and all the rest of its fight, `freed.py` the small one.
 - 2026-12-25: the Codex Guardian drawn anew: 81 drawings a view, 648 in all (idle 8, glide 8, bid_windup 4, bid 5, write 6, read_windup 3, read 6, melt 5, pool 6, rise 6, turn_windup 4, turn 6,
   death 14), in the game and on the page (cell 144, five pages), with the Empty Pedestal (idle 16, shake 20). A fight of its own: Dot Dot Dot, Crossed Out, Between the Lines, In the Margin,
   Paper Cut, Turn the Page. Waiting for the verdict.
+- 2026-12-25: the Hollow Keeper of Chapter 21 drawn anew: 139 drawings a view, 1112 in all (idle 8, walk 12, kneel 6, shrug_windup 3, shrug 5, cut_windup 3, cut 5, stab_windup 3, stab 4, reel 4,
+  all of these also with his head bare, split 8, lift_windup 4, lift 4, fell 5, burst 4, lamp_windup 4, lamp 4), in the game and on the page (cell 168, nine pages). A fight of his own: Pieces of the
+  Night, Flare Slash, The Hollow Gate, A Heavy Step, Carry This, and it takes six. Waiting for the verdict.

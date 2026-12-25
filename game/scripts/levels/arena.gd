@@ -75,6 +75,8 @@ func _ready() -> void:
 				boss = Thornwall.new()
 			"codex":
 				boss = CodexGuardian.new()
+			"keeper-21":
+				boss = HollowKeeper.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

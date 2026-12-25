@@ -18,6 +18,7 @@ import os
 
 from PIL import Image, ImageDraw
 
+from builders import windows
 from builders.common import ROOT, out
 from lib.px import font
 from lib import rig
@@ -39,10 +40,11 @@ ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl'
          'embrace_windup', 'embrace', 'empty', 'fade', 'dash', 'burnt',
          'side', 'cast_windup', 'cast', 'heave', 'shut_windup', 'shut', 'plant_windup', 'plant', 'jolt', 'bare', 'mend',
          'glide', 'bid_windup', 'bid', 'write', 'read_windup', 'read', 'melt', 'pool', 'turn_windup', 'turn',
-         'dive', 'leap', 'thrust_windup', 'thrust', 'sweep_windup', 'sweep', 'stamp_windup', 'stamp', 'halt', 'free', 'daze', 'hurt', 'death']
+         'shrug_windup', 'shrug', 'stab_windup', 'stab', 'kneel', 'split', 'bare_idle', 'bare_walk', 'bare_shrug_windup', 'bare_shrug', 'bare_cut_windup', 'bare_cut', 'bare_stab_windup', 'bare_stab', 'bare_reel', 'bare_kneel', 'lift_windup',
+         'lamp_windup', 'lamp', 'dive', 'leap', 'thrust_windup', 'thrust', 'sweep_windup', 'sweep', 'stamp_windup', 'stamp', 'halt', 'free', 'daze', 'hurt', 'death']
 DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
 VIEWS = ['down', 'down-side', 'side', 'up-side', 'up', 'up-side-left', 'side-left', 'down-side-left']
-GROUND_ROW = {'thornmother': 107, 'sentinel': 112, 'mirror-knight': 112, 'pip': 108, 'caravan': 120, 'siren': 130, 'bog-wyrm': 104, 'avalanche-troll': 112, 'ice-warden': 126, 'black-knight': 144, 'sandshade-scorpion': 122, 'cinder-golem': 128, 'magma-drake': 140, 'echo': 136, 'vanguard': 140, 'despair': 94, 'thornwall': 120, 'codex': 124}      # the row under the middle of one that stands on roots spread all round it, or wide, or sits on a rock, or in a hole
+GROUND_ROW = {'thornmother': 107, 'sentinel': 112, 'mirror-knight': 112, 'pip': 108, 'caravan': 120, 'siren': 130, 'bog-wyrm': 104, 'avalanche-troll': 112, 'ice-warden': 126, 'black-knight': 144, 'sandshade-scorpion': 122, 'cinder-golem': 128, 'magma-drake': 140, 'echo': 136, 'vanguard': 140, 'despair': 94, 'thornwall': 120, 'codex': 124, 'keeper-21': 150}      # the row under the middle of one that stands on roots spread all round it, or wide, or sits on a rock, or in a hole
 VIEW_OF = {'right': ('side', False), 'down-right': ('down-side', False), 'down': ('down', False),
            'down-left': ('down-side', True), 'left': ('side', True), 'up-left': ('up-side', True), 'up': ('up', False),
            'up-right': ('up-side', False)}
@@ -89,7 +91,7 @@ def boss_frames(boss):
         fr[a] = {}
         for d8 in DIR8:
             v, flip = view_of(d8, by)
-            fr[a][d8] = [f.transpose(Image.FLIP_LEFT_RIGHT) if flip else f for f, _ in by[v]]
+            fr[a][d8] = [windows.cut(boss, f.transpose(Image.FLIP_LEFT_RIGHT) if flip else f) for f, _ in by[v]]
     w, h = fr['idle']['right'][0].size
     ground = GROUND_ROW.get(boss) or fr['idle']['right'][0].getbbox()[3]
     return fr, (w, h, w // 2, ground), [(a, len(by['side']), by['side'][0][1]) for a, by in acts.items()]
@@ -102,6 +104,8 @@ def _on(im, bg=GROUND):
 
 
 def preview(name, acts):
+    if name in windows.KINDS:                                      # with the sky in them
+        acts = {a: {v: [(windows.shown(name, windows.cut(name, f)), ms) for f, ms in fs] for v, fs in by.items()} for a, by in acts.items()}
     order = [a for a in ORDER if a in acts]
     views = VIEWS
     w, h = next(iter(acts[order[0]].values()))[0][0].size
