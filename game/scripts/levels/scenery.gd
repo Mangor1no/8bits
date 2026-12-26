@@ -83,7 +83,7 @@ class AnimProp extends Sprite2D:
 class Weather extends Node2D:
 	## "snow": three layers of flakes (24, 34, 48 px/s), each landing on its own row and resting 0.55 s;
 	## "fireflies": a few warm points drifting and blinking. Drawn over the world in screen space.
-	const WIDE := 900.0                                # as wide and high as the biggest view (Game.MOST): a smaller one shows a part
+	const WIDE := 900.0                                # wider than the biggest view (Game.MOST), and as high: a smaller one shows a part
 	const HIGH := 456.0
 	var kind := "snow"
 	var flakes := []

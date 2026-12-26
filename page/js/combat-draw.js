@@ -512,7 +512,7 @@ function cbHelp() {
 }
 function fitCombat() {
   if (state.tab !== 'combat') return;
-  fitStage($('cbCanvas'), STAGE.LEAST);
+  fitStage($('cbCanvas'));
   if (fitCombat.wide === innerWidth) return;
   fitCombat.wide = innerWidth;
   roomFor($('cbHelpText'), Object.values(ARTS.moves).map(M => cbHelpFor(M)[0]));       // what stands under it keeps its place, whatever the class
@@ -542,7 +542,7 @@ function setupCombat() {
   for (let i = 0; i < 4; i++) $('cbArt' + i).onclick = () => { manual(); cbArt(i); };
   $('cbDemo').onclick = () => { cbDemo = !cbDemo; $('cbDemo').classList.toggle('on', cbDemo); cbReset(); };
   $('cbReset').onclick = () => cbReset();
-  const at = e => { const r = c.getBoundingClientRect(), z = STAGE.H / r.height; return [(e.clientX - r.left - r.width / 2) * z + CB.MID, (e.clientY - r.top) * z]; };          // (its sides may be cut: fitStage)
+  const at = e => { const r = c.getBoundingClientRect(), z = STAGE.H / r.height; return [(e.clientX - r.left) * z + STAGE.X, (e.clientY - r.top) * z]; };
   c.onpointerdown = e => { manual(); cbPointer = at(e); c.setPointerCapture(e.pointerId); };
   c.onpointermove = e => { if (cbPointer) cbPointer = at(e); };
   c.onpointerup = c.onpointercancel = () => { cbPointer = null; };

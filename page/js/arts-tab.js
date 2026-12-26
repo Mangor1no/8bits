@@ -28,7 +28,7 @@ function artCard(id) {
     `<p>${a.does[0].toUpperCase() + a.does.slice(1)}.</p><p><i>Surged:</i> ${a.surged}.</p><div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>`;
 }
 function fitArts() {
-  fitStage($('artCanvas'), STAGE.LEAST);
+  fitStage($('artCanvas'));
   if (fitArts.wide === innerWidth) return;
   fitArts.wide = innerWidth;
   roomFor($('artcard'), [...Object.values(ARTS.moves).flatMap(m => m.arts), ...STORY_ARTS].map(a => artCard(a.id)));       // the log under it keeps its place, whatever the Art

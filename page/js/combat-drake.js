@@ -10,7 +10,7 @@ const MD_PIC = Object.fromEntries(['crater', 'lake', 'flood', 'beacon', 'coil', 
   'glint', 'word', 'spew'].map(k => [k, `enemies/magma-drake-${k}.png`]));
 // its states: ms in its coat and out of it, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own)
 const MD_OWN = {
-  sleeps: [2000, 2000, 'idle', null], wakes: [835, 835, 'rise', [0, 1, 1, 2, 2]], walks: [1900, 1000, 'walk', null],
+  sleeps: [2000, 2000, 'idle', null], wakes: [835, 835, 'rise', [0, 1, 1, 2, 2]], walks: [3100, 2900, 'walk', null],
   crouches: [500, 500, 'flap_windup', [0, 1, 2]], hops: [83, 83, 'hop', [0]], hangs: [1550, 1550, 'hang', null], strains: [1120, 1120, 'hang', null], plunges: [83, 83, 'plunge', [0]],
   whumps: [249, 249, 'whump', [0, 1, 2]], gathers: [501, 501, 'rise', [0, 1, 2]], waits: [3000, 3000, 'whump', [1]], flattened: [2500, 2500, 'flat', null],
   inhales: [700, 700, 'breath_windup', [0, 1, 2, 2]], breathes: [4900, 4900, 'spew', null], coughs: [620, 1400, 'idle', null],
@@ -24,16 +24,16 @@ const MD_TURNS = [['whump', 'breath', 'club'], ['swoop', 'puff']];              
 const MD_SOFT = ['waits', 'flattened', 'coughs', 'topples', 'turtle', 'stuck', 'pants', 'flung', 'drops', 'bonks', 'dazed'];                // then a blow does half as much again
 const MD_HURT = { krak: 0.08, turtle: 0.05, bonk: 0.06, flung: 0.08 };                                   // of its HP: what weight does to it
 const MD_STEP = 83, MD_RED = '#e4304c', MD_LETTERS = 'WHUMPKRABONFTLC!', MD_BLACK = [0, 1], MD_HOT = [2, 3];                                        // ms: a drawing; (its fire is orange, so what is red is a colder red); splinters: of basalt, and of what was still molten
-const MD_ROOM = [48, 94, 192, 258], MD_SKY = [38, 84, 202, 266], MD_LIES = [52, 88, 188, 262], MD_SPOT = [120, 90], MD_BEACON = [120, 62];                                          // where it stands; how far it flies; where it comes to lie, so that all of it is in the picture; there it sleeps; and there the Beacon stands
-const MD_WALKS = [0.032, 0.056], MD_STRIDE = [2.67, 4.67], MD_CLOSE = 112;                                // px a ms; px for a drawing of its walk; px over the ground: it comes nearer than this for its lava, and its club
-const MD_WHUMP = 34, MD_HANGS = 42, MD_FOLLOWS = 0.052, MD_OVER = [0.22, 380], MD_IN = 26;                // px: as wide as this it comes down, from so high; px a ms: so fast it comes after him up there, and so fast over to him at first, so long; px: so far in the lava comes
+const MD_ROOM = [CB.L + 48, 94, CB.R - 48, 258], MD_SKY = [CB.L + 38, 84, CB.R - 38, 266], MD_LIES = [CB.L + 52, 88, CB.R - 52, 262], MD_SPOT = [120, 90], MD_BEACON = [120, 62];                                          // where it stands; how far it flies; where it comes to lie; there it sleeps; and there the Beacon stands
+const MD_WALKS = [0.032, 0.056], MD_STRIDE = [2.67, 4.67], MD_CLOSE = 112, MD_AFAR = 200;                  // px a ms; px for a drawing of its walk; px over the ground: it comes nearer than this for its lava, and its club; and is he further off than that, in its coat, it hops over to him
+const MD_WHUMP = 34, MD_HANGS = 42, MD_FOLLOWS = 0.052, MD_OVER = [0.22, 380, 1250], MD_IN = 26;          // px: as wide as this it comes down, from so high; px a ms: so fast it comes after him up there, and so fast over to him at first, so long, or till it is there; px: so far in the lava comes
 const MD_STONE = [50, 68], MD_BACK = 42;               // px over the ground: so far from it the golden stone is; px: so high its back is
 const MD_SPIN = 0.042, MD_TOOMUCH = 126, MD_LEADS = 35;                                                  // degrees a ms: its lava goes round after him; with so much the one way it loses its balance; so far behind him it begins
 const MD_SPEWS = [84, 144], MD_BROAD = 18;             // px over the ground: so far its lava goes, at the least and at the most; so broad
 const MD_CLUB = 72, MD_SMASH = 25, MD_BACKS = 46;      // px over the ground: so far behind it its club comes down, so wide, and so far it steps back for that
 const MD_FAST = 0.22, MD_WINGED = 17, MD_DRIFTS = 0.12, MD_HOVERS = 22, MD_SWOOPS = 3, MD_PUFFS = 2;     // px a ms: it swoops, and gets into line with him before
 const MD_JET = 84, MD_FAN = 24, MD_BLOWING = 560, MD_THRUST = 0.195, MD_FLOATS = 7;                      // px over the ground, degrees to either side, ms: its breath; px a ms: and it goes the other way
-const MD_PIECES = 8, MD_FLOODS = [[60, 7], [120, 17], [180, 25], [330, 27], [480, 26], [600, 0], [730, 0], [900, 0]];                               // ms: till then each drawing of the flood is up, px: and so far in it burns
+const MD_PIECES = 12, MD_STAY = 6, MD_FLOODS = [[60, 7], [120, 17], [180, 25], [330, 27], [480, 26], [600, 0], [730, 0], [900, 0]];                               // of its coat, and so many of them stay there; ms: till then each drawing of the flood is up, px: and so far in it burns
 const MD_MOUTH = [[58, -17], [40, 3], [0, 11], [-42, 2], [-58, -18], [-40, -39], [0, -47], [42, -38]];    // out of its coat, in each view
 const MD_BLOWS = { whump: [66, 18], flood: [39, 0], lava: [27, 0], puddle: [10, 0], club: [60, 16], lump: [30, 8], tail: [18, 0], swoop: [45, 12], jet: [36, 0], rump: [45, 12] };        // how far, and how high, it throws Lio
 const MD_KEY = { low: -6, top: 16, runs: 0.27, jumps: 170, tips: [90, 430, 900], gold: 4, struck: 8, loose: 9 };                                       // the loose floor: px; px a ms: the rattle that goes out from a blow; ms: up; ms: the seesaw goes over, stays so, and comes back; and rows of its sheet
@@ -48,8 +48,8 @@ const mdLong = st => MD_OWN[st][mdHalf()];
 const mdMove = id => gbAbility(BOSSES[mdIt().boss], id);
 const mdAll = k => cb.objs.filter(o => o.lava === k && o.until > cb.g);
 const mdShakes = (amp, ms) => { cb.shake = { from: cb.real, ms, amp }; };
-const mdRim = (x, y) => Math.min(x - 13, 227 - x, y - 41, 290 - y);                                      // how far in from the rock's edge that is
-const mdRock = (x, y, pad) => x >= 15 + pad && x <= 225 - pad && y >= 45 + pad && y <= 292 - pad;        // nobody walks on lava (inArena)
+const mdRim = (x, y) => Math.min(x - CB.L - 13, CB.R - 13 - x, y - 41, 290 - y);                                      // how far in from the rock's edge that is
+const mdRock = (x, y, pad) => x >= CB.L + 15 + pad && x <= CB.R - 15 - pad && y >= 45 + pad && y <= 292 - pad;        // nobody walks on lava (inArena)
 const mdFree = (x, y, wide) => avCols().every(c => Math.hypot((x - c.x) / wide, (y - c.y) / (wide * 0.6)) >= 1);
 const mdSky = (x, y) => avKept(MD_SKY, x, y), mdOut = (x, y) => { const [sx, sy] = mdSky(x, y); return Math.hypot(x - sx, y - sy); };
 const mdIn = (c, x, y, l = 14, t = 8, r = 14, b = 10) => x > c.x0 - l && x < c.x1 + r && y > c.y0 - t && y < c.y1 + b;
@@ -61,7 +61,7 @@ function mdStand(x, y, whole = true, room = MD_ROOM, wide = 34) {               
 }
 function mdUntil(x, y, [ux, uy]) {                     // so far it flies that way: where to, and what is in its way there
   const all = avCols().filter(c => !mdIn(c, x, y)); let q = [x, y];
-  for (let i = 0; i < 90; i++) { const n = [q[0] + ux * 4, q[1] + uy * 4], post = all.find(c => mdIn(c, ...n)); if (post) return [q, post]; if (mdOut(...n) > 0.5 && mdOut(...n) >= mdOut(...q)) break; q = n; }
+  for (let i = 0; i < 100; i++) { const n = [q[0] + ux * 4, q[1] + uy * 4], post = all.find(c => mdIn(c, ...n)); if (post) return [q, post]; if (mdOut(...n) > 0.5 && mdOut(...n) >= mdOut(...q)) break; q = n; }
   return [q, null];
 }
 function mdSeen(x, y, ax, ay) {                        // there, or as near to it as it lies where nothing stands before it and hides it; that way, rather than another
@@ -87,7 +87,7 @@ function mdFan(e) { const K = mdOf(), M = K.mark, at = [e.x, e.y].map(Math.round
 function mdShore(ctx, S) {                             // so far the lava will come: a line all round, and the red fills up toward it
   if (!S || S.landed !== null && cb.g - S.landed > 90) return; const tone = S.landed === null ? MD_RED : '#ffffff';
   const band = (x, y, w, h, d) => { if (d <= 0) return; ctx.fillRect(x, y, w, d); ctx.fillRect(x, y + h - d, w, d); ctx.fillRect(x, y + d, d, h - 2 * d); ctx.fillRect(x + w - d, y + d, d, h - 2 * d); };
-  ctx.fillStyle = lcChecker(ctx, tone); band(13, 41, 214, 249, Math.round(Math.ceil(bdHeld(S.fill, 0, 1) * 4) * MD_IN / 4)); ctx.fillStyle = tone; band(11 + MD_IN, 39 + MD_IN, 218 - 2 * MD_IN, 253 - 2 * MD_IN, 2);
+  ctx.fillStyle = lcChecker(ctx, tone); band(CB.L + 13, 41, 374, 249, Math.round(Math.ceil(bdHeld(S.fill, 0, 1) * 4) * MD_IN / 4)); ctx.fillStyle = tone; band(CB.L + 11 + MD_IN, 39 + MD_IN, 378 - 2 * MD_IN, 253 - 2 * MD_IN, 2);
 }
 const mdFlooded = () => { const ms = cb.g - mdOf().flood, i = MD_FLOODS.findIndex(q => ms < q[0]); return i; };                                      // which drawing of the flood is up
 
@@ -95,13 +95,13 @@ const mdFlooded = () => { const ms = cb.g - mdOf().flood, i = MD_FLOODS.findInde
 function mdStart(e, A) {
   const K = mdOf(), h = cb.hero, a = e.act = { kind: 'lava', A, g0: cb.g, hit: Infinity, end: Infinity, x: e.x, y: e.y, struck: true }; if (!K.on) { mdBegins(e, a); return; }
   if (e.phase > 1 && !K.roused) { K.mark = K.lane = null; K.cracked = 0; if ([45, 135].includes(glDir(e.aim) * 45)) e.aim = 90; a.A = mdMove('skin'); mdEnter(e, a, 'sheds'); return; }          // it goes dark
-  const turns = MD_TURNS[mdHalf()], id = turns[K.turn % turns.length]; a.A = mdMove(id); if (['breath', 'club', 'puff'].includes(id) && ssFar(h.x, h.y, e.x, e.y) > MD_CLOSE && !K.walked) { K.walked = true; mdEnter(e, a, 'walks'); return; } mdTurn(e, a);
+  const turns = MD_TURNS[mdHalf()], id = turns[K.turn % turns.length]; a.A = mdMove(id); const off = ssFar(h.x, h.y, e.x, e.y); if (['breath', 'club', 'puff'].includes(id) && off > MD_CLOSE && !K.walked) { if (off > MD_AFAR && !K.roused) { K.turn--; a.A = mdMove('whump'); mdTurn(e, a); } else mdEnter(e, a, 'walks'); K.walked = true; return; } mdTurn(e, a);          // (on foot it would never get there)
 }
 function mdEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb.g; }
 function mdRests(e, a, ms) { const K = mdOf(); K.mark = K.lane = null; K.glints = []; K.stream.on = false; e.gbLift = 0; e.outside = false; a.end = cb.g; a.rest = ms; }
 function mdBegins(e, a) {                              // it sleeps, coiled round the Beacon
   const K = mdOf(), B = BOSSES[e.boss]; B.anims.spew ??= [0, 4, MD_STEP, MD_PIC.spew]; K.on = true; K.coil = 1; e.away = true; e.outside = true; [e.x, e.y] = MD_SPOT; e.aim = 0; ssTurned(e); cbPillars(); PILLARS.push(Object.assign([104, 62, 32, 12], { lava: true }));
-  for (let i = 0; i < 14; i++) K.embers.push(cgEmber(Math.random() * 3000)); bdAdd({ lava: 'air', over: true, update: step => mdLives(e, step), draw: ctx => mdAir(ctx) });
+  for (let i = 0; i < 30; i++) K.embers.push(cgEmber(Math.random() * 3000)); bdAdd({ lava: 'air', over: true, update: step => mdLives(e, step), draw: ctx => mdAir(ctx) });
   bdAdd({ lava: 'air', sortY: () => K.coil ? 90 : 62, draw: ctx => { if (K.coil) blit(ctx, MD_PIC.coil, (K.coil === 1 ? Math.floor(cb.g / 330) % 4 : K.coil + 2) * 176, 0, 176, 116, 32, -16); else blit(ctx, MD_PIC.beacon, 0, 0, 56, 84, 92, -8); } });
   bdAdd({ lava: 'air', sortY: () => e.y + (uv(K.stream.way)[1] < -0.3 ? -0.3 : 0.3), draw: ctx => mdSpat(ctx, e) });
   for (const near of [false, true]) bdAdd({ lava: 'air', sortY: () => e.y + (near ? 0.2 : -0.2), draw: ctx => { const up = { flattened: 62, turtle: 66, dazed: 42 }[mdAct(e)?.st]; if (up && !e.dead) ssRing(ctx, e.x, e.y - up, near); } });
@@ -109,7 +109,7 @@ function mdBegins(e, a) {                              // it sleeps, coiled roun
 }
 function mdTurn(e, a) {
   const K = mdOf(), move = a.A.id; K.walked = false; K.turn++; ssLooks(e); K.mark = K.lane = null;
-  if (move === 'whump') mdEnter(e, a, 'crouches'); else if (move === 'breath') { mdAhead(e); mdEnter(e, a, 'inhales'); } else if (move === 'club') { K.from = [e.x, e.y]; mdAims(e); mdEnter(e, a, 'turns'); }
+  if (move === 'whump') { K.left = 0; mdEnter(e, a, 'crouches'); } else if (move === 'breath') { mdAhead(e); mdEnter(e, a, 'inhales'); } else if (move === 'club') { K.from = [e.x, e.y]; mdAims(e); mdEnter(e, a, 'turns'); }
   else if (move === 'swoop') { K.left = MD_SWOOPS; mdEnter(e, a, 'lifts'); } else { K.left = MD_PUFFS; mdPoints(e, 0); mdEnter(e, a, 'fills'); }
 }
 function mdStepOn(e, step) {                           // one step of a move; at its end it rests (gbStep)
@@ -179,7 +179,7 @@ function mdLives(e, step) {                            // whatever it does: what
 
 // ---- the loose floor: like the keys of a piano. And the seesaw in it, with its golden stone
 function mdColumns() {                                 // of each: where it is, how high the rock is there, which stone
-  const all = []; for (let r = 0; r < 20; r++) for (let c = 1; c < 14; c++) { const x = 8 + 16 * c, y = 50 + 12 * r + 6 * (c % 2); if (y - 5 >= 41 && y + 5 <= 290) all.push([x, y, [0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1][(c * 5 + r * 3 + (c * c + r) % 7) % 11], [0, 0, 1, 0, 2, 0, 3, 1, 0][(c * 7 + r * 13 + (c * r) % 5) % 9]]); }
+  const all = []; for (let r = 0; r < 20; r++) for (let c = 1; c < 24; c++) { const x = -72 + 16 * c, y = 50 + 12 * r + 6 * ((c + 1) % 2); if (y - 5 >= 41 && y + 5 <= 290) all.push([x, y, [0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1][(c * 5 + r * 3 + (c * c + r) % 7) % 11], [0, 0, 1, 0, 2, 0, 3, 1, 0][(c * 7 + r * 13 + (c * r) % 5) % 9]]); }
   return all.sort((p, q) => p[1] - q[1] || p[0] - q[0]);
 }
 const mdRattles = (x, y, high, wide) => { mdOf().blows.push({ x, y, g0: cb.g, high, wide }); };
@@ -208,7 +208,7 @@ function mdKeys(ctx) {                                 // the columns that are u
 // ---- Flap, Flap, WHUMP: up there it paddles, and its wings do what they can
 function mdHangs(e, a, ms, step, k, over) {
   const K = mdOf(), h = cb.hero, hangs = a.st === 'hangs', up = hangs ? ms : ms + mdLong('hangs'); if (hangs && !a.did && ms > 330) { a.did = true; mdSays(e.x + 30, e.y - 100 - e.gbLift, 'FLAP!'); }
-  if (hangs) { const at = { x: K.at[0], y: K.at[1] }; ssGoes(at, [h.x, h.y], (ms < MD_OVER[1] ? MD_OVER[0] : MD_FOLLOWS) * step); K.at = mdStand(at.x, at.y, false); if (Math.hypot(K.at[0] - e.x, K.at[1] - e.y) > 12) e.aim = ssSees(K.at[0] - e.x, K.at[1] - e.y); }
+  if (hangs) { const at = { x: K.at[0], y: K.at[1] }; if (!K.left && ms > MD_OVER[1] && (ms > MD_OVER[2] || Math.hypot(at.x - mdStand(h.x, h.y, false)[0], at.y - mdStand(h.x, h.y, false)[1]) < 8)) K.left = 1; ssGoes(at, [h.x, h.y], (K.left ? MD_FOLLOWS : MD_OVER[0]) * step); K.at = mdStand(at.x, at.y, false); if (Math.hypot(K.at[0] - e.x, K.at[1] - e.y) > 12) e.aim = ssSees(K.at[0] - e.x, K.at[1] - e.y); }
   ssGoes(e, K.at, 0.13 * step); e.gbLift = 12 + (MD_HANGS - 12) * (1 - (1 - Math.min(1, up / 520)) ** 2) + 2.5 * Math.sin(up * 0.019); e.outside = e.gbLift > 30; mdMarks(...K.at, MD_WHUMP); K.mark.fill = hangs ? k * 0.5 : 0.5 + 0.5 * k; if (K.shore) K.shore.fill = k;
   if (!over) return; if (hangs) { K.at = K.at.map(Math.round); mdSeesaw(...K.at, false); K.shore = { fill: 0, landed: null }; mdEnter(e, a, 'strains'); } else { [e.x, e.y] = K.at; ssTurned(e); mdEnter(e, a, 'plunges'); }          // the ring stands still; one of the stones round it is loose; and there the lava will come
 }
@@ -275,12 +275,12 @@ function mdClubs(e, a) {
 // ---- Out of Its Skin: it cracks: once, twice, and again; and out!
 function mdSheds(e, a, ms) {
   const K = mdOf(); [900, 1150, 1400].forEach((at, i) => { if (K.cracked === i && ms >= at) { K.cracked++; mdShakes(1 + i, 120); mdShards(e.x, e.y, 3 + 2 * i, MD_HOT, 18, 30); } }); if (a.did || ms < 1700) return;
-  a.did = true; K.roused = true; K.turn = 0; K.walked = false; mdShakes(8, 520); mdWhumps(e.x, e.y, 'KRAAAK!', -96); mdShards(e.x, e.y, 20, [...MD_BLACK, ...MD_HOT], 22, 40); mdRattles(e.x, e.y, 7, 150); mdPlaces(e).forEach((q, i) => mdLump(e, q, i < 4 ? i : -1)); const [ux, uy] = ssToward(e.aim); mdOldTail(e.x - ux * 30, e.y - uy * 30);
+  a.did = true; K.roused = true; K.turn = 0; K.walked = false; mdShakes(8, 520); mdWhumps(e.x, e.y, 'KRAAAK!', -96); mdShards(e.x, e.y, 20, [...MD_BLACK, ...MD_HOT], 22, 40); mdRattles(e.x, e.y, 7, 150); mdPlaces(e).forEach((q, i) => mdLump(e, q, i < MD_STAY ? i % 4 : -1)); const [ux, uy] = ssToward(e.aim); mdOldTail(e.x - ux * 30, e.y - uy * 30);
 }
-function mdPlaces(e) {                                 // where the pieces come down: four that stay, with room between them; one where Lio is; and the others wherever
-  const out = [], all = [[74, 164], [152, 142], [98, 236], [176, 246], [44, 232], [192, 146], [128, 196]].map(q => [Math.random(), q]).sort((p, q) => p[0] - q[0]).map(q => q[1]), r = (lo, hi) => lo + Math.random() * (hi - lo);
-  for (const q of all) if (out.length < 4 && ssFar(...q, e.x, e.y) > 46 && mdFree(...q, 30) && out.every(p => ssFar(...p, ...q) > 60)) out.push(q); for (let n = 0; out.length < 4 && n < 200; n++) { const q = [r(40, 200), r(120, 262)]; if (ssFar(...q, e.x, e.y) > 40 && mdFree(...q, 24)) out.push(q); }
-  out.push([cb.hero.x, cb.hero.y]); while (out.length < MD_PIECES) out.push([r(26, 214), r(70, 276)]); return out;
+function mdPlaces(e) {                                 // where the pieces come down: those that stay, with room between them; one where Lio is; and the others wherever
+  const out = [], all = [[-28, 150], [43, 172], [114, 206], [168, 142], [76, 240], [-14, 236], [176, 250], [262, 236], [268, 150], [-40, 196], [218, 122]].map(q => [Math.random(), q]).sort((p, q) => p[0] - q[0]).map(q => q[1]), r = (lo, hi) => lo + Math.random() * (hi - lo);
+  for (const q of all) if (out.length < MD_STAY && ssFar(...q, e.x, e.y) > 46 && mdFree(...q, 30) && out.every(p => ssFar(...p, ...q) > 60)) out.push(q); for (let n = 0; out.length < MD_STAY && n < 200; n++) { const q = [r(CB.L + 40, CB.R - 40), r(120, 262)]; if (ssFar(...q, e.x, e.y) > 40 && mdFree(...q, 24)) out.push(q); }
+  out.push([cb.hero.x, cb.hero.y]); while (out.length < MD_PIECES) out.push([r(CB.L + 26, CB.R - 26), r(70, 276)]); return out;
 }
 function mdLump(e, to, stays, up = 40) {               // a piece of its coat: it flies, turns over and over, and comes down: some of it stays there
   const from = [e.x, e.y], g0 = cb.g, ms = 820, kind = Math.floor(Math.random() * 3), [gx, gy] = to.map(Math.round), ring = mdDisc(gx, gy, 15), A = mdMove('skin'), o = bdAdd({ lava: 'lump', x: e.x, y: e.y, ring, stays, high: up });
@@ -346,7 +346,7 @@ function mdWhumps(x, y, says = 'WHUMP!', up = -58) { mdOnce('whump', 208, 124, 1
 
 // ---- drawing
 function mdFloor(ctx) {                                // over the floor, under everyone: the lake, the rock, what comes over its rim, the loose columns, what stays of its lava, and what is red
-  const K = cb.lava; if (!K?.on) return; blit(ctx, MD_PIC.lake, Math.floor(cb.g / 190) % 6 * 240, 0, 240, 304, 0, 0); blit(ctx, MD_PIC.crater, 0, 0, 240, 304, 0, 0); mdKeys(ctx); const i = mdFlooded(); if (i >= 0) blit(ctx, MD_PIC.flood, i * 240, 0, 240, 304, 0, 0);
+  const K = cb.lava; if (!K?.on) return; const f = Math.floor(cb.g / 190) % 6; cbPic(ctx, MD_PIC.lake, f % 2, f >> 1); cbPic(ctx, MD_PIC.crater); mdKeys(ctx); const i = mdFlooded(); if (i >= 0) blit(ctx, MD_PIC.flood, i % 4 * 440, (i >> 2) * 310, 440, 310, -100, 20);
   for (const o of mdAll('puddle')) o.floor(ctx); mdShore(ctx, K.shore); for (const m of [K.mark, K.lane, ...mdAll('lump').map(o => o.ring)]) m?.draw(ctx);
 }
 function mdAir(ctx) {                                  // over all of them: the embers, and what glints

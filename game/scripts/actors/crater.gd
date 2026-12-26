@@ -11,7 +11,7 @@ const PICTURES := ["crater", "lake", "flood", "beacon", "coil", "caps", "key", "
 const LETTERS := "WHUMPKRABONFTLC!"
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const ROCK := Rect2(13, 41, 214, 249)
+const ROCK := Rect2(Stage.LEFT + 13, 41, 374, 249)
 const BEACON := Vector2(120, 62)                       # its foot
 const BLACK := [0, 1]                                  # splinters: of basalt,
 const HOT := [2, 3]                                    # and of what was still molten
@@ -103,8 +103,8 @@ class Keys extends Node2D:
 	func _init() -> void:
 		z_index = -7
 		for r in 20:
-			for c in range(1, 14):
-				var at := Vector2(8 + 16 * c, 50 + 12 * r + 6 * (c % 2))
+			for c in range(1, 24):
+				var at := Vector2(-72 + 16 * c, 50 + 12 * r + 6 * ((c + 1) % 2))
 				if at.y - 5.0 >= ROCK.position.y and at.y + 5.0 <= ROCK.end.y:
 					all.append([at, [0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1][(c * 5 + r * 3 + (c * c + r) % 7) % 11], [0, 0, 1, 0, 2, 0, 3, 1, 0][(c * 7 + r * 13 + (c * r) % 5) % 9]])
 		all.sort_custom(func(a, b): return a[0].y < b[0].y if a[0].y != b[0].y else a[0].x < b[0].x)
@@ -194,7 +194,7 @@ class Keys extends Node2D:
 class Lake extends Sprite2D:
 	## Round the rock. It moves slowly.
 	func _init() -> void:
-		Crater.dress(self, "lake", Vector2i(240, 304), Vector2i.ZERO)
+		Crater.dress(self, "lake", Vector2i(800, 400), -Vector2i(Stage.PICTURE))
 		z_index = -9
 
 	func _process(_dt: float) -> void:
@@ -208,7 +208,7 @@ class Flood extends Sprite2D:
 	var since := -1
 
 	func _init() -> void:
-		Crater.dress(self, "flood", Vector2i(240, 304), Vector2i.ZERO)
+		Crater.dress(self, "flood", Vector2i(440, 310), Vector2i(100, -20))
 		z_index = -6
 		visible = false
 

@@ -2,7 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## The screen lies on its side: Lio's HP bar with a damage trail (hud-ui skill) top left, Bag and Cast top right, the boss's bar
 ## at the foot between the thumbs. Touch controls: a joystick wherever the left half is touched, Attack and Step under the right
-## thumb. Keyboard works too (WASD/arrows, J/Space, K/Shift). Everything is placed from the view's own size: it is as wide as the phone.
+## thumb. Keyboard works too (WASD/arrows, J/Space, K/Shift). Everything is placed from the view's own size (Game.view_of).
 
 const OUTLINE := Color8(0x2B, 0x22, 0x30)
 const EMPTY := Color8(58, 28, 40)
@@ -49,8 +49,14 @@ func room() -> Rect2:
 	if not (OS.has_feature("ios") or OS.has_feature("android")):
 		return all
 	var win := Vector2(DisplayServer.window_get_size())
-	var safe := Rect2(DisplayServer.get_display_safe_area())
-	return all.grow_individual(-notch(win, safe) / Game.pixel(win), 0, -notch(win, safe) / Game.pixel(win), 0)
+	var less := lost(win, Rect2(DisplayServer.get_display_safe_area()), all.size.x)
+	return all.grow_individual(-less, 0, -less, 0)
+
+
+static func lost(win: Vector2, safe: Rect2, wide: float) -> float:
+	## So much of it at either side: what the dark beside the picture leaves of that.
+	var k := Game.pixel(win)
+	return maxf(0.0, notch(win, safe) - (win.x - wide * k) / 2.0) / k
 
 
 static func notch(win: Vector2, safe: Rect2) -> float:

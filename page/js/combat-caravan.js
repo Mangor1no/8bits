@@ -442,10 +442,11 @@ function lcFogs(K) {                                   // both sheets of it: wha
     S.tick = tick; S.of = K; const t = tick * 0.083, reach = Math.max(0, K.reach), short = Math.min(0, K.reach), dim = Math.floor(bdHeld(K.low * 1.7, 0, 1) * 6) / 6 * 0.46, mix = F.dim.map((v, i) => v + (F.haze[i] - v) * 0.6), low = S.low.was, high = S.high.was;
     S.drift.fill(0); S.bank.fill(0); lcCloud(S.drift, 38, 19, -t * 0.2 + 640, 0, 0.6); lcCloud(S.drift, 17, 9, t * 0.31, 40, 0.4); lcCloud(S.bank, 74, 47, -t * 0.05 + 640, 5, 0.66); lcCloud(S.bank, 27, 18, t * 0.09, 90, 0.34);
     const lie = [F.dim, mix, F.haze, F.mist].map(c => lcHue(...c, dim)), stand = [F.pale, F.mist, F.haze, F.dusk, F.night, F.dark].map(c => [0.32, 0.58, 0.84, 1].map(a => lcHue(...c, a)));
-    for (let y = 0, i = 0; y < H_; y++) for (let x = 0; x < W_; x++, i++) {
-      const even = (x + y) & 1, drift = S.drift[i], side = Math.min(x + X0 - CB.L, CB.R - 1 - x - X0), inside = Math.min(side, y - 22, H_ - 1 - y), d = drift * 0.9 + K.low * 0.42 - 0.7 + 0.22 * Math.max(0, Math.min(1, 1 - inside / 58)) + even * 0.022, deep = reach * (1.7 * drift - 0.1) + short - inside + even * 1.6;
+    const { drift: drifts, bank: banks } = S, left = CB.L - X0, right = CB.R - 1 - X0, thick = K.low * 0.42 - 0.7;          // (all of it out here: this runs for every pixel)
+    for (let y = 0, i = 0; y < H_; y++) for (let x = 0, up = Math.min(y - 22, H_ - 1 - y); x < W_; x++, i++) {
+      const even = (x + y) & 1, drift = drifts[i], side = Math.min(x - left, right - x), inside = side < up ? side : up, d = drift * 0.9 + thick + (inside < 58 ? 0.22 * Math.min(1, 1 - inside / 58) : 0) + even * 0.022, deep = reach * (1.7 * drift - 0.1) + short - inside + even * 1.6;
       low[i] = d < 0 ? lie[0] : d < 0.1 ? lie[1] : d < 0.21 ? lie[2] : lie[3]; if (deep <= 0) { high[i] = 0; continue; }
-      const back = Math.max(0, -side) + 74 * (0.52 - S.bank[i]) + even * 1.6; high[i] = stand[back < 7 ? 0 : back < 24 ? 1 : back < 46 ? 2 : back < 74 ? 3 : back < 108 ? 4 : 5][deep < 5 ? 0 : deep < 11 ? 1 : deep < 18 ? 2 : 3];
+      const back = Math.max(0, -side) + 74 * (0.52 - banks[i]) + even * 1.6; high[i] = stand[back < 7 ? 0 : back < 24 ? 1 : back < 46 ? 2 : back < 74 ? 3 : back < 108 ? 4 : 5][deep < 5 ? 0 : deep < 11 ? 1 : deep < 18 ? 2 : 3];
     }
   }
   const low = S.low.px, high = S.high.px, hx = cb.hero.x - X0, hy = cb.hero.y - 12, t9 = 0.05 * Math.sin(tick * 0.747); low.set(S.low.was); high.set(S.high.was);

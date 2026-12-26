@@ -15,16 +15,15 @@ function scaleFor(w, h, roomW, roomH = Infinity, most = wanted()) {
 }
 const showZoom = z => { $('zoomv').textContent = +z.toFixed(2) + 'x'; };      // what it came to, not what was asked for
 function sizeCanvas(c, z) { c.style.width = c.width * z + 'px'; c.style.height = c.height * z + 'px'; }
-// a canvas in a .stage: its .live says how wide it may get, and how much to leave for what stands beside it (--beside); on a phone on its side, the window how high. `least`: so much of its width has to be
-// seen. With no room for more, both its sides are cut, by whole pixels (style.css: object-fit)
-function fitStage(c, least = c.width) {
+// a canvas in a .stage, always shown whole (the arena in 16:9, as the game's screen is): its .live says how wide it may get, how much to leave for what stands beside it (--beside) and how far it may reach out
+// of its column (--over: on an upright phone, to both edges of the screen); on a phone on its side, the window how high
+function fitStage(c) {
   const live = c.closest('.live'), room = live.clientWidth;
   if (!room) return;                                 // its tab is not open
-  const beside = parseFloat(getComputedStyle(live).getPropertyValue('--beside')) || 0, box = getComputedStyle(c.parentElement);
+  const says = getComputedStyle(live), px = name => parseFloat(says.getPropertyValue(name)) || 0, box = getComputedStyle(c.parentElement);
   const frame = 2 * (parseFloat(box.paddingLeft) + parseFloat(box.borderLeftWidth)), low = PHONE.matches && innerHeight <= 500;
-  const free = room - beside - frame, z = scaleFor(least, c.height, free, low ? innerHeight - 8 : Infinity);
+  const z = scaleFor(c.width, c.height, room - px('--beside') + px('--over') - frame, low ? innerHeight - 8 : Infinity);
   sizeCanvas(c, z); showZoom(z);
-  if (c.width > least) c.style.width = (c.width - 2 * Math.max(0, Math.ceil((c.width - free / z) / 2 - 0.01))) * z + 'px';
 }
 // makes a box as high as the longest text it may get, so that what stands under it never moves; gives that height
 function roomFor(el, texts) {

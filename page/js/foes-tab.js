@@ -55,7 +55,7 @@ function foeCard(f) {
     f.moves.map(([n, tell, hit, beat]) => `<tr><th scope="row">${n}</th><td data-is="Tell">${tell}</td><td data-is="Hit">${hit}</td><td data-is="Beat it">${beat}</td></tr>`).join('') + '</tbody></table>';
 }
 function fitFoes() {
-  fitStage($('foeCanvas'), STAGE.LEAST);
+  fitStage($('foeCanvas'));
   if (fitFoes.wide === innerWidth) return;
   fitFoes.wide = innerWidth;
   roomFor($('foecard'), FOES.filter(f => !f.boss && foeHere(f)).map(foeCard));       // the log under it keeps its place, whatever the shadow (a boss's card is far longer)

@@ -1,9 +1,9 @@
 """What the Magma Drake's fight is played with, for the game (game/scripts/actors/magma_drake.gd, crater.gd) and the preview page (page/js/combat-drake.js). It is all about weight: the
 top of the Ember Beacon's rock is a raft of six-sided basalt columns in a lake of lava, loose as the keys of a piano. What comes down on one goes down, and another comes up:
 
-    sprites/enemies/magma-drake-crater.png    the rock and what is round it, 240 x 304; where the lake is one sees through it
-    sprites/enemies/magma-drake-lake.png      the lake, the same size: a loop of 6
-    sprites/enemies/magma-drake-flood.png     what comes over the rock's rim when it dips, the same size: eight drawings, in and out again
+    sprites/enemies/magma-drake-crater.png    the rock and the crater round it, 800 x 400 (lib/wide.py); where the lake is one sees through it
+    sprites/enemies/magma-drake-lake.png      the lake, the same size: a loop of 6, two in a row
+    sprites/enemies/magma-drake-flood.png     what comes over the rock's rim when it dips, in cells of 440 x 310 that lie at (-100, 20): eight drawings, four in a row, in and out again
     sprites/enemies/magma-drake-beacon.png    the Ember Beacon, unlit, in cells of 56 x 84, its foot at (28, 70)
     sprites/enemies/magma-drake-coil.png      the Drake asleep round it, in cells of 176 x 116, the Beacon's foot at (88, 78): it breathes (4), opens an eye, lifts its head
     sprites/enemies/magma-drake-spew.png      the Drake as its lava goes round, in the cells of its own sheet: from 24 sides, the right one first, clockwise; a loop of 4
@@ -41,6 +41,7 @@ from handdrawn.troll.things import LETTERS as FAT
 from handdrawn.troll.things import oval
 from lib.pen import Canvas, Part, compose, curve, flat, ribbon
 from lib.plate import Frame
+from lib.wide import HIGH, WIDE, X0, Y0, darker
 
 from . import drawing
 from .drawing import Eye, clamp, column, edged, loft, near, rock, step
@@ -52,7 +53,6 @@ from .views import HEAD, PARTS, VIEWS
 
 TAU = math.tau
 RIM = 14                                            # px of canvas round a cell, so that the pen has room at its edges
-WIDE, HIGH = 240, 304                               # the arena
 MORE = {'J': (33, 32, 52), 'K': (49, 48, 72), 'L': (63, 63, 89), 'M': (76, 77, 104), 'N': (93, 95, 123), 'O': (118, 121, 150), 'P': (152, 156, 184),                    # the floor: cold basalt
         'Q': (112, 62, 34), 'R': (198, 126, 44), 'S': (250, 202, 84), 'T': (255, 240, 176),                                                                              # gold: Lio's
         'U': (13, 11, 28), 'V': (22, 18, 44), 'W': (36, 29, 62), 'X': (168, 168, 214),                                                                                   # the night
@@ -103,14 +103,14 @@ def dots(im, ox, oy, pts):
 
 
 # ---- the floor: columns, seen from above
-LEFT, RIGHT, TOP, FOOT = 13, 227, 41, 290            # the rock's edges
+LEFT, RIGHT, TOP, FOOT = -67, 307, 41, 290           # the rock's edges
 UPS = range(-6, 17)                                 # px: so far a key goes down, and up
 STONE = ['LKJMN', 'MLJNO', 'LKJNM', 'KKJLM']        # its top, its shade, the joint, its light, and what glitters on it
 
 
 def keys():
-    """Every column whose top is seen, back to front: (c, r, x, y)."""
-    got = [(c, r, 8 + 16 * c, 50 + 12 * r + 6 * (c % 2)) for c in range(-1, 16) for r in range(-2, 22)]
+    """Every column whose top is seen, back to front: (c, r, x, y). On the rock itself c goes from 1 to 23."""
+    got = [(c, r, -72 + 16 * c, 50 + 12 * r + 6 * ((c + 1) % 2)) for c in range(-14, 39) for r in range(-2, 27)]
     return sorted(got, key=lambda q: (q[3], q[2]))
 
 
@@ -119,13 +119,38 @@ def kind(c, r):
     return (0, 0, 1, 0, 2, 0, 3, 1, 0)[(c * 7 + r * 13 + (c * r) % 5) % 9]
 
 
+ISLES = [(-124, 84, 27, 30), (-146, 172, 21, 17), (-112, 246, 17, 12), (-150, 306, 30, 26), (356, 66, 19, 15), (384, 132, 28, 33), (350, 206, 17, 11), (392, 262, 30, 28), (30, 336, 17, 5), (214, 340, 21, 7)]
+# out in the lake: where, how far they go, and how high they stand
+
+
+def rock_on(x, y):
+    return LEFT <= x - 10 and x + 10 <= RIGHT and TOP <= y - 5 and y + 5 <= FOOT
+
+
 def stands(c, r):
-    """How high: the rock isn't level, and at its rim it goes down into the lake. None: there is none."""
-    x, y = 8 + 16 * c, 50 + 12 * r + 6 * (c % 2)
-    if LEFT <= x - 10 and x + 10 <= RIGHT and TOP <= y - 5 and y + 5 <= FOOT:
+    """How high: the rock isn't level, and at its rim it goes down into the lake. Out there are a few isles, and the crater's wall stands round it all like the pipes of an organ.
+    None: there is none."""
+    x, y = -72 + 16 * c, 50 + 12 * r + 6 * ((c + 1) % 2)
+    if rock_on(x, y):
         return (0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1)[(c * 5 + r * 3 + (c * c + r) % 7) % 11]
-    n = (c * 31 + r * 17 + c * r) % 7
-    return None if not (-12 < x < 252 and 30 < y < 304) or n < 3 or 100 < x < 140 and y < 60 else (-7, -9, -8, -10)[n % 4]
+    n, some = (c * 31 + r * 17 + c * r) % 7, (c * 53 + r * 97 + c * c * 7) % 11
+    out_ = max(LEFT - 2 - x, x - RIGHT - 2, y - FOOT - 2, TOP - y)
+    if out_ < 19 and y > 30:                        # it goes down into it
+        return None if n < 3 or 100 < x < 140 and y < 60 else (-7, -9, -8, -10)[n % 4]
+    if y < 34:
+        return None
+    wall = max(-184 + 17 * math.sin(y / 29 + 1) + some * 1.6 - x, x - 424 + 17 * math.sin(y / 33 + 2.4) + some * 1.6)
+    if wall > 0:
+        return near(5 + wall * 1.4 + some * 2)
+    if wall > -15 and n > 4:
+        return -8
+    for at, foot, w, high in ISLES:
+        d = math.hypot((x - at) / w, (y - foot) / (w * .62))
+        if d < 1:
+            return max(1, near(high * (1 - d ** 1.7) + some * .5 - 1))
+        if d < 1.35 and n > 3:
+            return -8
+    return None
 
 
 def inside(dx, dy):
@@ -196,38 +221,59 @@ def key(row, i):
 
 
 def crater():
-    """The rock, the crater's far wall and the night over it. Where the lake is it is left open."""
+    """The rock, the crater round it and the night over it. Where the lake is it is left open."""
     im = Image.new('RGBA', (WIDE, HIGH))
-    px, rnd = im.load(), random.Random(15)
-    put = lambda x, y, ch: px.__setitem__((x, y), (*INK[ch], 255)) if 0 <= x < WIDE and 0 <= y < HIGH else None
-    for y in range(30):                             # the night
-        for x in range(WIDE):
-            put(x, y, 'U' if y < 7 else 'V' if y < 16 else 'W')
-    for _ in range(30):
-        x, y = rnd.randrange(3, WIDE - 3), rnd.randrange(1, 13)
-        put(x, y, rnd.choice('XXOP'))
-    far = lambda x: 15 - 5 * math.sin(x / 31 + .6) - 3 * math.sin(x / 11 + 2) - 1.5 * math.sin(x / 4.6)                     # its far wall, a jagged one: the nearer, the lower and the darker
-    mid = lambda x: 21 - 3.4 * math.sin(x / 19 + 3.4) - 2.4 * math.sin(x / 7.3) - 1.2 * math.sin(x / 3.1 + 1)
-    for x in range(WIDE):
-        a, b = far(x), mid(x)
-        slope, slope2 = far(x + 1) - a, mid(x + 1) - b
-        for y in range(6, 32):
+    px, rnd, sky = im.load(), random.Random(15), set()
+
+    def put(x, y, ch):
+        if X0 <= x < X0 + WIDE and Y0 <= y < Y0 + HIGH:
+            px[x - X0, y - Y0] = (*INK[ch], 255)
+    bowl = lambda x, w: 1 - math.exp(-((x - 120) / w) ** 2)                                                       # it is lowest behind the Beacon
+    far = lambda x: 11 - 24 * bowl(x, 170) - 5 * math.sin(x / 31 + .6) - 3 * math.sin(x / 11 + 2) - 1.5 * math.sin(x / 4.6)               # its far wall, a jagged one
+    for y in range(Y0, 32):                         # the night
+        for x in range(X0, X0 + WIDE):
+            step_ = (y + 48) / 17 + ((x * 3 + y * 5) % 8 - 3.5) / 26 * ((x + y) % 2)
+            put(x, y, 'U' if step_ < 1.4 else 'V' if step_ < 2.6 else 'W')
+            sky.add((x, y))
+    for _ in range(150):
+        x, y = rnd.randrange(X0 + 2, X0 + WIDE - 2), rnd.randrange(Y0 + 1, 12)
+        if y < far(x) - 3:
+            put(x, y, rnd.choice('XXOP'))
+    for x in range(X0, X0 + WIDE):
+        a = far(x)
+        slope = far(x + 1) - a
+        for y in range(Y0, 33):
             if y >= near(a):
                 put(x, y, 'k' if slope < .1 else 'b')
-                if y >= 20 + (x * 5 % 7) // 3:
-                    put(x, y, 'C')                  # (the lake shines on its foot)
-            if y >= near(b):
-                put(x, y, ('b' if slope2 < .2 else 'a') if y < 25 else 'h' if y < 27 else 'B')
-                if y >= 28.4 - 1.3 * math.sin(x / 9) - .8 * math.sin(x / 3.4 + 1):
-                    put(x, y, 'D')
+                sky.discard((x, y))
+    x, was = X0 - 3, 0                              # and before it, lower and darker, its pipes: they stand in groups, and here and there one has broken off
+    while x < X0 + WIDE:
+        w = rnd.choice((7, 9, 10, 12))
+        was = rnd.uniform(-9, 5) if rnd.random() < .3 else was + rnd.uniform(-1.6, 1.6)
+        top = min(29, near(20 - 20 * bowl(x + w / 2, 170) + was + (9 if rnd.random() < .12 else 0)))
+        cuts = [top + rnd.randrange(6, 12) + n * rnd.randrange(9, 13) for n in range(5)]
+        for X in range(x, x + w):
+            u = (X - x + .5) / w
+            for y in range(top + (1 if u < .14 or u > .86 else 0), 33):
+                ch = 'L' if y < top + 1.5 and .14 < u < .86 else 'K' if u < .5 else 'J' if u < .86 else 'a'
+                if y in cuts and u < .9:
+                    ch = {'L': 'K', 'K': 'J', 'J': 'a'}.get(ch, ch)
+                glow = 32 - y + (x * 7 % 5) * .5
+                if glow < 5.5:                      # (the lake shines on their feet)
+                    ch = 'D' if glow < 2.2 else 'C' if glow < 4 else 'B'
+                put(X, y, ch)
+                sky.discard((X, y))
+        x += w
     ground = {}
     for c, r, x, y in keys():
         h = stands(c, r)
         if h is None:
             continue
-        k, deep = kind(c, r), 9 if y > FOOT - 20 or h < 0 or x < 30 or x > 210 or y < 54 else 3
-        low = h < 0
-        for Y in range(y - 8 - max(0, h), y + 8 + deep + abs(h)):
+        on, low = rock_on(x, y), h < 0
+        k, deep = kind(c, r), 9 if not on or y > FOOT - 20 or low or x < LEFT + 17 or x > RIGHT - 17 or y < 54 else 3
+        tall = 0 if on or low else h
+        deep += tall
+        for Y in range(y - 8 - max(0, h), y + 8 + deep - tall + abs(h if low else 0)):
             for X in range(x - 11, x + 11):
                 dx, dy = X + .5 - x, Y + .5 - y
                 m = inside(dx, dy + h)
@@ -238,80 +284,96 @@ def crater():
                     ground[X, Y] = ch
                 elif dy + h > 0 and abs(dx) < 11 and dy + h < min(6, 11 - abs(dx)) + deep and not low:
                     down = dy + h - min(6, 11 - abs(dx))
+                    left = deep - down
                     ch = side_tone(dx, k)
+                    if tall and (near(down) + (c * 5 + r * 3 + (0 if dx < -5 else 4 if dx < 5 else 9)) % 13) % 14 == 9:                  # (basalt is cracked across, too)
+                        ch = {'L': 'J', 'K': 'J', 'J': 'a'}[ch]
                     if deep > 3:
-                        ch = ch if down < 4 else {'L': 'K', 'K': 'J', 'J': 'a'}[ch] if down < 6 else 'C' if down < 7.4 else 'D' if down < 8.4 else 'F'
+                        ch = ch if left > 5 else {'L': 'K', 'K': 'J', 'J': 'a', 'a': 'a'}[ch] if left > 3 else 'C' if left > 1.6 else 'D' if left > .6 else 'F'
                     ground[X, Y] = ch
     for (x, y), ch in ground.items():
         put(x, y, ch)
-    for _ in range(46):                             # ash that lies about, and grit
-        x, y, n = rnd.randrange(20, 214), rnd.randrange(56, 280), rnd.randrange(2, 4)
+        sky.discard((x, y))
+    for _ in range(80):                             # ash that lies about, and grit
+        x, y, n = rnd.randrange(LEFT + 7, RIGHT - 13), rnd.randrange(56, 280), rnd.randrange(2, 4)
         for q in range(n):
             if ground.get((x + q, y)) in ('M', 'L'):
                 put(x + q, y, {'M': 'N', 'L': 'M'}[ground[x + q, y]])
     for c, r, x, y in keys():                       # near its rim the lake shines up through the joints
         h = stands(c, r)
         d = min(x - LEFT, RIGHT - x, FOOT - y, y - TOP + 14)
-        if h is None or h < 0 or d > 40 or rnd.random() > .5 - d / 110:
+        if h is None or h < 0 or not rock_on(x, y) or d > 40 or rnd.random() > .5 - d / 110:
             continue
         for Y in range(y - 7 - h, y + 7 - h):
             for X in range(x - 11, x + 11):
                 dx, dy = X + .5 - x, Y + .5 - y + h
                 if 0 <= inside(dx, dy) < 1 and dx + dy * 1.4 > -3 and ground.get((X, Y)) == 'J':
                     put(X, Y, 'D' if d > 18 or (X + Y) % 5 == 0 else 'E')
+    for y in range(Y0, Y0 + HIGH):
+        for x in range(X0, X0 + WIDE):
+            c = px[x - X0, y - Y0]
+            if c[3]:
+                px[x - X0, y - Y0] = darker(c, x, min(y, 0), side=205, over=72, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=60)
     return im
 
 
 def open_water():
     """Where the lake is seen."""
     px = crater().load()
-    return {(x, y) for y in range(24, HIGH) for x in range(WIDE) if not px[x, y][3]}
+    return {(x, y) for y in range(24, Y0 + HIGH) for x in range(X0, X0 + WIDE) if not px[x - X0, y - Y0][3]}
 
 
-BLISTERS = [(4, 120, 0), (3, 214, 3), (236, 166, 1), (236, 74, 4), (30, 298, 2), (118, 300, 5), (196, 299, 0), (62, 35, 3), (178, 36, 1)]
+BLISTERS = [(-76, 120, 0), (-82, 214, 3), (316, 166, 1), (318, 98, 4), (-50, 312, 2), (118, 310, 5), (276, 309, 0), (62, 35, 3), (178, 36, 1), (-108, 148, 2), (-128, 212, 5), (-10, 326, 1), (344, 156, 3), (366, 226, 0), (160, 330, 4),
+            (330, 300, 2), (-96, 278, 4), (244, 36, 5), (-30, 35, 0)]
 BLISTER = [['.F.', 'FGF'], ['.GG.', 'FHGF', 'FGGF'], ['.GGG.', 'GHHGF', 'GHGGF', '.FFF.'], ['G...G', '.....', 'F...F'], ['.....'], ['.....']]
 
 
 def lake(i):
-    """It moves slowly: plates of dull crust, and what lies under them comes up between them and goes down again."""
+    """It moves slowly: plates of dull crust, and what lies under them comes up between them and goes down again. Further out it has a thicker skin."""
     im = Image.new('RGBA', (WIDE, HIGH))
     px, seen = im.load(), open_water()
     for x, y in seen:
         who, edge = crust(x + 2.2 * math.sin(y / 5 + TAU * i / 6), y * 1.9, 21, 4)
-        k = math.sin(TAU * (i / 6 + who / 255))
-        ch = 'G' if edge < .9 + .5 * k else 'F' if edge < 2.1 + .8 * k else 'E' if edge < 4 + 1.4 * k else 'D'
-        if ch == 'D' and who % 3 == 0 and edge > 7:
-            ch = 'C'
-        if any((x + a, y + b) not in seen and 0 <= x + a < WIDE and y + b < HIGH for a, b in ((1, 0), (-1, 0), (0, -1))):
-            ch = 'G' if (x + y + i) % 4 else 'H'    # it is bright where it touches the rock
-        px[x, y] = (*INK[ch], 255)
+        k, off = math.sin(TAU * (i / 6 + who / 255)), max(LEFT - 14 - x, x - RIGHT - 14, y - FOOT - 20, 0)
+        thin = 1 / (1 + off / 34)
+        ch = 'G' if edge < (.9 + .5 * k) * thin else 'F' if edge < (2.1 + .8 * k) * thin else 'E' if edge < (4 + 1.4 * k) * thin else 'D'
+        if ch == 'D' and (who % 3 == 0 and edge > 7 or off > 14 + who % 5 * 7):
+            ch = 'C' if off < 44 + who % 4 * 9 or edge < 4 else 'B'
+        if any((x + a, y + b) not in seen and X0 <= x + a < X0 + WIDE and y + b < Y0 + HIGH for a, b in (((1, 0), (-1, 0), (0, -1)) if off < 16 else ((0, -1),))):
+            ch = ('G' if (x + y + i) % 4 else 'H') if off < 30 else 'F'                                          # it is bright where it touches the rock
+        px[x - X0, y - Y0] = darker((*INK[ch], 255), x, max(y, 0), side=205, over=72)
     for x, y, late in BLISTERS:                     # and a blister now and then
         rows = BLISTER[(i + late) % 6]
         for b, row in enumerate(rows):
             for a, ch in enumerate(row):
                 q = x - len(row) // 2 + a, y - len(rows) + b
                 if ch != '.' and q in seen:
-                    px[q] = (*INK[ch], 255)
+                    px[q[0] - X0, q[1] - Y0] = (*INK[ch], 255)
     return im
 
 
 OVERFLOWS = [(7, 0), (17, 0), (25, 0), (27, 0), (26, 1), (25, 2), (24, 3), (22, 4)]                                 # how far in it comes, how much of it has cooled
 
 
+SPILL = -100, 20, 440, 310                          # where its cell lies, and how big it is
+
+
 def flood(i):
     """It comes over the rim, and runs back, and what it leaves goes black."""
     reach, cold = OVERFLOWS[i]
-    im = Image.new('RGBA', (WIDE, HIGH))
+    x0, y0, w, h = SPILL
+    im = Image.new('RGBA', (w, h))
     px = im.load()
-    for y in range(33 if cold < 2 else TOP, HIGH if cold < 2 else FOOT + 9):
-        for x in range(WIDE) if cold < 2 else range(LEFT, RIGHT):
+    for y in range(33 if cold < 2 else TOP, y0 + h if cold < 2 else FOOT + 9):
+        for x in range(x0, x0 + w) if cold < 2 else range(LEFT, RIGHT):
             sides = x - LEFT, RIGHT - 1 - x, y - TOP, FOOT - y
             d = min(sides)
             s = y if d in sides[:2] else x + 60
             if 0 < min(sides[0], sides[1]) < 26 and 0 < min(sides[2], sides[3]) < 26:                               # a round corner
                 d = 26 - math.hypot(26 - min(sides[0], sides[1]), 26 - min(sides[2], sides[3]))
-            far = reach + 2.6 * math.sin(s / 8.5 + (d in sides[1::2]) * 2) + 1.6 * math.sin(s / 3.7 + 1) - d
-            if far < 0:
+            wave = 2.6 * math.sin(s / 8.5 + (d in sides[1::2]) * 2) + 1.6 * math.sin(s / 3.7 + 1)
+            far = reach + wave - d
+            if far < 0 or d < 0 and max(LEFT - x, x - RIGHT + 1, TOP - y, y - FOOT - 9) > 11 + wave:                # (it is the lake again out there)
                 continue
             who, edge = crust(x, y * 1.7, 13, 7)
             if cold == 0:
@@ -325,7 +387,7 @@ def flood(i):
             else:
                 ch = 'D' if edge < 1 and who % 2 else 'C' if who % 3 == 0 else None
             if ch:
-                px[x, y] = (*INK[ch], 255)
+                px[x - x0, y - y0] = (*INK[ch], 255)
     return im
 
 
@@ -684,8 +746,8 @@ def word(tone, ch, i):
 
 
 ROWS = {'crater': [[(crater,)]],
-        'lake': [[(lake, i) for i in range(6)]],
-        'flood': [[(flood, i) for i in range(8)]],
+        'lake': [[(lake, i + j) for i in range(2)] for j in (0, 2, 4)],
+        'flood': [[(flood, i + j) for i in range(4)] for j in (0, 4)],
         'beacon': [[(stands_alone,)]],
         'coil': [[(coil, i) for i in range(6)]],
         'spew': [[(spew, r, i) for i in range(4)] for r in range(SIDES)],

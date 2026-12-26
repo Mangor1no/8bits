@@ -3,8 +3,10 @@ extends Node
 
 const SPRITES := "res://assets/sprites/"
 const TILE := 16
-const LEAST := Vector2i(540, 304)                    # every screen shows at least this: an arena from wall to foot, 16:9
-const MOST := Vector2i(900, 456)                     # and at the most this; what a window has over stays dark
+const SHAPE := 16.0 / 9.0                            # of the picture, on every screen; what a window has over stays dark
+const HIGH := 360.0                                  # px: 640 x 360, on 720p (two of its pixels to one of ours), 1080p (3), 1440p (4) and 4K (6),
+const LEAST := Vector2i(540, 304)                    # on others at the least this: an arena from wall to foot,
+const MOST := Vector2i(811, 456)                     # and at the most this
 
 var hero_hp := 100
 var tod := 0                                          # time of day: 0 day, 1 dusk, 2 blue hour, 3 night, 4 dawn
@@ -95,16 +97,24 @@ func _signs() -> FontFile:
 
 
 static func pixel(win: Vector2) -> int:
-	## How many of the window's pixels one of the game's is wide: whole ones only, as many as fit.
-	return maxi(1, int(minf(win.x / LEAST.x, win.y / LEAST.y)))
+	## So many of the window's pixels go to one of the game's, each way: the whole number with which the picture comes nearest to its own height.
+	var best := 1
+	var least := INF
+	for k in range(1, int(minf(win.x / LEAST.x, win.y / LEAST.y)) + 1):
+		var off := absf(log(minf(win.y / k, win.x / k / SHAPE) / HIGH))
+		if off < least:
+			least = off
+			best = k
+	return best
 
 
 static func view_of(win: Vector2) -> Vector2i:
-	## What a window of that size shows of the game: all that fits at that scale, so that no phone gets bars at the sides. The
+	## What a window of that size shows of the game: 16:9, whatever its own shape, as big as whole pixels allow; the rest of it stays dark. The
 	## engine works its scale out anew, from the two shapes: a view with which it would come out a hair too small loses a column
 	## or a row.
 	var k := pixel(win)
-	var all := Vector2i((win / k).floor()).clamp(LEAST, MOST)
+	var high := clampi(int(minf(win.y / k, win.x / k / SHAPE) + 0.01), LEAST.y, MOST.y)
+	var all := Vector2i(mini(roundi(high * SHAPE), maxi(LEAST.x, int(win.x / k))), high)
 	for less: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
 		var c := Vector2(all - less)
 		var a := c.aspect()

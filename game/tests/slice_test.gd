@@ -3088,7 +3088,7 @@ func drake() -> void:
 
 	does.call("whump", Vector2(30, 60))
 	await until(func(): return it.state == "strains", 200)
-	hero.position = Vector2(20, 170)
+	hero.position = Vector2(-60, 170)
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("flood"), "whoever stands on the rim then burns (%d)" % (1000 - hero.hp))
 
@@ -3114,6 +3114,23 @@ func drake() -> void:
 	check(full - it.hp == 60, "it has nothing to set against him (%d)" % (full - it.hp))
 	await until(func(): return it.state == "rest", 300)
 	check(it.state == "rest", "till it gets up")
+
+	var safe := []
+	for at: Vector2 in [Vector2(-62, 48), Vector2(302, 48), Vector2(-62, 284), Vector2(302, 284), Vector2(-20, 230), Vector2(262, 110)]:
+		does.call("whump", at - Vector2(120, 170))
+		await until(func(): return it.state == "whumps", 400)
+		hero.position = at
+		await until(func(): return hero.hp < 1000 or it.state == "rest", 200)
+		if hero.hp == 1000:
+			safe.append(at)
+	check(safe.is_empty(), "wherever he keeps to, the ring or the lake gets at him %s" % [safe])
+	stands.call(Vector2(-280, 60), Vector2(260, 160))
+	it.turn_i = 1
+	it.walked = false
+	it._next(hero)
+	check(it.attack == "whump" and it.state == "crouches", "is he at the other end of the rock, it hops over to him:")
+	await until(func(): return it.state == "whumps", 400)
+	check(it.position.distance_to(hero.position) < 60.0 and it.turn_i == 1, "(%d px from him)" % it.position.distance_to(hero.position))
 
 	# Lava Breath
 	does.call("breath", Vector2(60, 20))
@@ -3192,8 +3209,8 @@ func drake() -> void:
 	check(it.roused and said.call("KRAAAK!") and things.call(Crater.Lump).size() == MagmaDrake.PIECES and things.call(Crater.OldTail).size() == 1, "cracks, and bursts, and out it comes")
 	hero.safe_until = Game.now() + 1000
 	var rocks := func() -> Array: return get_tree().get_nodes_in_group("rubble")
-	await until(func(): return rocks.call().size() == 4, 100)
-	check(rocks.call().size() == 4, "four pieces of its mountain stay there")
+	await until(func(): return rocks.call().size() == MagmaDrake.STAY, 100)
+	check(rocks.call().size() == MagmaDrake.STAY, "%d pieces of its mountain stay there" % rocks.call().size())
 	await until(func(): return it.state == "rest", 100)
 	it._rest(100000)
 	var old: Crater.OldTail = things.call(Crater.OldTail)[0]
@@ -7993,22 +8010,26 @@ func o_middle() -> Vector2:
 
 
 func look() -> void:
-	# the screen lies on its side: whatever the window, whole pixels, and nothing of the arena beyond its edge
+	# the screen lies on its side: 16:9, whatever the window, in whole pixels, as big as they allow, and nothing of the arena beyond its edge
 	var wrong := []
 	for w in range(320, 4000, 37):
 		for h in range(200, 2200, 29):
 			var win := Vector2(w, h)
 			var k := Game.pixel(win)
 			var v := Vector2(Game.view_of(win))
-			if v.x < Game.LEAST.x - 1 or v.y < Game.LEAST.y - 1 or v.x > Game.MOST.x or v.y > Game.MOST.y:
+			if v.x < Game.LEAST.x - 1 or v.y < Game.LEAST.y - 1 or v.x > Game.MOST.x or v.y > Game.MOST.y or absf(v.y * Game.SHAPE - v.x) > 2.7:
 				wrong.append([win, v])
 			elif w >= Game.LEAST.x and h >= Game.LEAST.y and (v.x * k > w or v.y * k > h or scale_of(win, v) != k):
 				wrong.append([win, v, k, scale_of(win, v)])
-	check(wrong.is_empty(), "every window shows 540 x 304 to 900 x 456 px of it, each as whole pixels %s" % [wrong.slice(0, 4)])
-	# phones held on their side, a tablet, screens: the whole width is used, but for a pixel or two
-	var bars := {Vector2(2556, 1179): 6, Vector2(2340, 1080): 6, Vector2(2400, 1080): 6, Vector2(1334, 750): 4, Vector2(2360, 1640): 8, Vector2(1280, 720): 0, Vector2(1920, 1080): 0, Vector2(2560, 1440): 8, Vector2(3840, 2160): 14}
-	var wide := bars.keys().filter(func(b): return b.x - Game.view_of(b).x * Game.pixel(b) > bars[b])
-	check(wide.is_empty(), "no phone gets dark bars beside it %s" % [wide])
+			elif v.y < Game.MOST.y - 1 and minf(w - v.x * k, h - v.y * k) > 3 * k:
+				wrong.append([win, v, k, "it could be bigger"])
+	check(wrong.is_empty(), "every window shows a picture of 16:9, 540 x 304 to 811 x 456 px, each as whole pixels %s" % [wrong.slice(0, 4)])
+	var odd := [Vector2(1280, 720), Vector2(1920, 1080), Vector2(2560, 1440), Vector2(3840, 2160)].filter(func(s): return Game.view_of(s) != Vector2i(640, 360))
+	check(odd.is_empty(), "640 x 360 on every screen of that shape %s" % [odd])
+	# phones held on their side: as high as they are, but for a pixel or two
+	var low := [Vector2(2556, 1179), Vector2(2340, 1080), Vector2(2400, 1080), Vector2(1334, 750), Vector2(2250, 1020)].filter(func(s): return s.y - Game.view_of(s).y * Game.pixel(s) > 8)
+	check(low.is_empty(), "a phone shows it from its top to its foot %s" % [low])
+	check(Hud.lost(Vector2(2556, 1179), Rect2(177, 0, 2202, 1116), 698.0) == 0.0 and Hud.lost(Vector2(1920, 1080), Rect2(90, 0, 1740, 1080), 640.0) == 30.0, "and its notch lies in the dark beside that")
 
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
 	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106

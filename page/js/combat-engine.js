@@ -10,10 +10,9 @@
 // The arena lies on its side, as the game's screen does: its ground runs from x = -80 to 320, with its middle at x = 120, and from y = 0 to 304.
 // A stage shows a little of what is beside it, too: STAGE, whose left edge is the arena's x = -150. (narrow: a fight still laid out for the
 // upright arena, x = 0 to 240.)
-const STAGE = { X: -150, W: 540, H: 304, LEAST: 400 };          // LEAST: a stage may be cut to this at both sides, where there is no more room (ui.js: fitStage)
+const STAGE = { X: -150, W: 540, H: 304 };          // 16:9, and always shown whole (ui.js: fitStage)
 const CB = { H: 304, TOP: 22, MID: 120, get L() { return cb?.narrow ? 0 : -80; }, get R() { return cb?.narrow ? 240 : 320; }, get W() { return this.R - this.L; } };
-const CB_NARROW = new Set(['magma-drake',
-  'echo', 'vanguard', 'despair', 'thornwall', 'codex', 'keeper-21', 'lios-doubt', 'colossus', 'herald', 'hollow-vanguard', 'shadow-lio']);
+const CB_NARROW = new Set(['echo', 'vanguard', 'despair', 'thornwall', 'codex', 'keeper-21', 'lios-doubt', 'colossus', 'herald', 'hollow-vanguard', 'shadow-lio']);
 const cbFill = ctx => ctx.fillRect(STAGE.X - 8, -8, STAGE.W + 16, STAGE.H + 16);          // all that is seen, a shake of it included
 const cbPic = (ctx, path, i = 0, j = 0) => blit(ctx, path, i * 800, j * 400, 800, 400, -280, -48);          // an arena's picture, or one of several on a sheet (art/src/lib/wide.py)
 const cbSheetOf = () => Object.assign(document.createElement('canvas'), { width: STAGE.W, height: STAGE.H }).getContext('2d');

@@ -13,7 +13,7 @@ extends Boss
 const OWN := {
 	"sleeps": [2000, 2000, "idle", []],
 	"wakes": [835, 835, "rise", [0, 1, 1, 2, 2]],
-	"walks": [1700, 900, "walk", []],
+	"walks": [2700, 2500, "walk", []],                 # (or until it is near)
 	"crouches": [500, 500, "flap_windup", [0, 1, 2]],
 	"hops": [83, 83, "hop", [0]],
 	"hangs": [1500, 1500, "hang", []],
@@ -54,18 +54,19 @@ const TURNS := [["whump", "breath", "club"], ["swoop", "puff"]]                 
 const SOFT := {"waits": 1.5, "flattened": 1.5, "coughs": 1.5, "topples": 1.5, "turtle": 1.5, "stuck": 1.5, "pants": 1.5, "flung": 1.5, "drops": 1.5, "bonks": 1.5, "dazed": 1.5}   # so much a blow does then
 const HURT := {"krak": 0.08, "turtle": 0.05, "bonk": 0.06, "flung": 0.08}                                            # of its HP: what weight does to it
 const GROUND := Crater.GROUND
-const ROOM := Rect2(48, 94, 144, 164)                  # where it stands,
-const SKY := Rect2(38, 84, 164, 182)                   # and how far it flies
-const LIES := Rect2(52, 88, 136, 174)                  # and where it comes to lie, so that all of it is in the picture
+const ROOM := Rect2(Stage.LEFT + 48, 94, 304, 164)     # where it stands,
+const SKY := Rect2(Stage.LEFT + 38, 84, 324, 182)      # and how far it flies
+const LIES := Rect2(Stage.LEFT + 52, 88, 296, 174)     # and where it comes to lie
 const SPOT := Vector2(120, 90)                         # there it sleeps
 const HP := 1800
 const WALKS := [32.0, 64.0]                            # px a second,
 const STRIDE := [2.67, 5.33]                           # and so many px for a drawing of its walk
-const CLOSE := 112.0                                   # px over the ground: it comes nearer than this for its lava, and its club
+const CLOSE := 112.0                                   # px over the ground: it comes nearer than this for its lava, and its club;
+const AFAR := 200.0                                    # and is he further off than this, in its coat, it hops over to him
 const WHUMP := 34.0                                    # px: as wide as this it comes down,
 const HANGS := 42.0                                    # from so high,
 const FOLLOWS := 62.0                                  # px a second: so fast it comes after him up there (he walks 76),
-const OVER := [240.0, 380]                             # (but so fast over to him at first, so long)
+const OVER := [240.0, 380, 1250]                       # (but so fast over to him at first, so long, or till it is there)
 const STONE := [50.0, 68.0]                            # px over the ground: so far from it the golden stone is
 const BACK := 42.0                                     # px: so high its back is
 const SPIN := 0.87                                     # its lava goes round after him, so much of a circle's radius a second,
@@ -87,7 +88,8 @@ const FAN := 0.42                                      # so far to either side,
 const BLOWS := 520                                     # ms: as long as this it burns there;
 const THRUST := 232.0                                  # px a second: and it goes the other way
 const FLOATS := 7.0                                    # px: full of hot air it doesn't touch the ground
-const PIECES := 8
+const PIECES := 12
+const STAY := 6                                        # so many of them stay there
 const MOUTH := [Vector2(58, -17), Vector2(40, 3), Vector2(0, 11), Vector2(-42, 2), Vector2(-58, -18), Vector2(-40, -39), Vector2(0, -47), Vector2(42, -38)]       # out of its coat
 
 var roused := false                                    # it is out of its coat
@@ -136,7 +138,7 @@ func _ready() -> void:
 		shades.append([range(8).map(func(d): return footprint(coat[0], coat[1], d * PI / 4.0)),
 			range(4).map(func(i): return blob(roundi(coat[0] * (1.7 - 0.22 * i)), roundi(coat[0] * (0.62 - 0.08 * i)), 1.0 - 0.14 * i))])
 	footprints = shades[0][0]
-	var ground := Crater.picture("crater", Vector2i(240, 304), Vector2i.ZERO)
+	var ground := Crater.picture("crater", Vector2i(800, 400), -Vector2i(Stage.PICTURE))
 	ground.z_index = -8
 	stove.position = Crater.BEACON
 	shore.tone = marker.tone
@@ -152,10 +154,10 @@ func _ready() -> void:
 	for n in [Crater.Lake.new(), ground, flood, keys, stove, coil, stream, glints, lane, shore, Smithy.Embers.new()]:
 		get_parent().add_child.call_deferred(n)
 	var arena := get_parent().get_parent()
-	arena.block([0, 0, 240, 43])                       # nobody walks on lava
-	arena.block([0, 0, 15, 304])
-	arena.block([225, 0, 15, 304])
-	arena.block([0, 289, 240, 15])
+	arena.block([Stage.LEFT, 0, 400, 43])              # nobody walks on lava
+	arena.block([Stage.LEFT, 0, 15, 304])
+	arena.block([Stage.RIGHT - 15, 0, 15, 304])
+	arena.block([Stage.LEFT, 289, 400, 15])
 	arena.block([104, 50, 32, 12])                     # and the Beacon stands in the way, too
 	state = "sleeps"
 	state_at = -1
@@ -225,7 +227,7 @@ func _until(p: Vector2, to: Vector2) -> Array:
 	## So far it flies that way: where to, and what is in its way there.
 	var q := p
 	var all := _walls().filter(func(c): return not c.grow_individual(14, 8, 14, 10).has_point(p))
-	for i in 90:
+	for i in 100:
 		var n := q + to * 4.0
 		for c: Rect2 in all:
 			if c.grow_individual(14, 8, 14, 10).has_point(n):
@@ -337,9 +339,16 @@ func _next(hero: Hero) -> void:
 		_goes_dark()
 		return
 	attack = TURNS[int(roused)][turn_i % TURNS[int(roused)].size()]
-	if attack in ["breath", "club", "puff"] and Crater.far(hero.global_position, global_position) > CLOSE and not walked:
+	var off := Crater.far(hero.global_position, global_position)
+	if attack in ["breath", "club", "puff"] and off > CLOSE and not walked:
 		walked = true
-		_enter("walks")
+		if off > AFAR and not roused:                  # (on foot it would never get there)
+			turn_i -= 1
+			attack = "whump"
+			_begin_turn(hero)
+			walked = true
+		else:
+			_enter("walks")
 		return
 	_begin_turn(hero)
 
@@ -350,6 +359,7 @@ func _begin_turn(hero: Hero) -> void:
 	_looks(hero)
 	match attack:
 		"whump":
+			left_ = 0
 			_enter("crouches")
 		"breath":
 			_draws_breath(hero)
@@ -418,7 +428,9 @@ func _own(t: int, hero: Hero) -> void:
 			if not struck and ms > 330:
 				struck = true
 				Crater.say(get_parent(), global_position + Vector2(30, -100 - lift), "FLAP!")
-			at_ = _stand(at_.move_toward(hero.global_position, (OVER[0] if ms < OVER[1] else FOLLOWS) * dt), ROOM, 34.0, false)
+			if left_ == 0 and ms > OVER[1] and (ms > OVER[2] or at_.distance_to(_stand(hero.global_position, ROOM, 34.0, false)) < 8.0):
+				left_ = 1                              # it has him
+			at_ = _stand(at_.move_toward(hero.global_position, (FOLLOWS if left_ else OVER[0]) * dt), ROOM, 34.0, false)
 			_hangs(hero, ms, dt)
 			marker.progress = k * 0.5
 			if over:
@@ -904,25 +916,25 @@ func _sheds(hero: Hero, ms: int) -> void:
 	keys.rattles(global_position, 7.0, 150.0)
 	var spots := _places(hero)
 	for i in PIECES:
-		Crater.Lump.flies(self, global_position, spots[i], i if i < 4 else -1)
+		Crater.Lump.flies(self, global_position, spots[i], i % 4 if i < STAY else -1)
 	Crater.OldTail.hops(self, global_position - Crater.toward(aim * PI / 4.0) * 30.0)
 
 
 func _places(hero: Hero) -> Array:
-	## Where the pieces come down: four that stay, with room between them; one where Lio is; and the others wherever.
+	## Where the pieces come down: those that stay, with room between them; one where Lio is; and the others wherever.
 	var out := []
-	var all := [Vector2(74, 164), Vector2(152, 142), Vector2(98, 236), Vector2(176, 246), Vector2(44, 232), Vector2(192, 146), Vector2(128, 196)]
+	var all := [Vector2(-28, 150), Vector2(43, 172), Vector2(114, 206), Vector2(168, 142), Vector2(76, 240), Vector2(-14, 236), Vector2(176, 250), Vector2(262, 236), Vector2(268, 150), Vector2(-40, 196), Vector2(218, 122)]
 	all.shuffle()
 	for q: Vector2 in all:
-		if out.size() < 4 and Crater.far(q, global_position) > 46.0 and _free(q, 30.0) and out.all(func(p): return Crater.far(p, q) > 60.0):
+		if out.size() < STAY and Crater.far(q, global_position) > 46.0 and _free(q, 30.0) and out.all(func(p): return Crater.far(p, q) > 60.0):
 			out.append(q)
-	while out.size() < 4:
-		var q := Vector2(randf_range(40, 200), randf_range(120, 262))
+	while out.size() < STAY:
+		var q := Vector2(randf_range(Stage.LEFT + 40, Stage.RIGHT - 40), randf_range(120, 262))
 		if Crater.far(q, global_position) > 40.0 and _free(q, 24.0):
 			out.append(q)
 	out.append(hero.global_position)
 	while out.size() < PIECES:
-		out.append(Vector2(randf_range(26, 214), randf_range(70, 280)))
+		out.append(Vector2(randf_range(Stage.LEFT + 26, Stage.RIGHT - 26), randf_range(70, 280)))
 	return out
 
 

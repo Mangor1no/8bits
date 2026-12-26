@@ -1,7 +1,7 @@
 # The game (Godot 4.7.2)
 
-*Keeper of the Light* in Godot: GDScript, the Compatibility renderer, landscape, 640 × 360 on a 16:9 screen
-(540 × 304 to 900 × 456, whatever the window: `Game.view_of`) at whole pixels. Godot runs headless in Docker, so nothing needs installing but Docker:
+*Keeper of the Light* in Godot: GDScript, the Compatibility renderer, landscape, always 16:9: 640 × 360 at whole
+pixels, 540 × 304 to 811 × 456 where the window allows no other whole scale (`Game.view_of`). Godot runs headless in Docker, so nothing needs installing but Docker:
 
 ```
 scripts/play            # play it: rebuilds the web version if anything changed, serves it, opens the browser

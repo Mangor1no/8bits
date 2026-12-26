@@ -305,7 +305,7 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 |---|---|
 | **Tiles** | 16 × 16, a tileset per region (Wickhaven, forest, hills, coast, marsh, snow, desert, mines, ruins, elf forest, night) |
 | **Overworld character sprites** | 16 × 24, **4 directions**, walk (4 frames each), idle (2), talk (2) |
-| **Camera** | The view is 640 × 360 on a 16:9 screen (at least 540 × 304, at most 900 × 456, whatever the phone): ~40 × 22 tiles. Every area is 960 × 480 px, so no view shows its end |
+| **Camera** | The view is 16:9 on every screen, 640 × 360 where whole pixels allow it (else 540 × 304 to 811 × 456; beside it the screen stays dark): ~40 × 22 tiles. Every area is 960 × 480 px, so no view shows its end |
 | **Lio's class variants** | 6 weapon/stance sets (Knight, Breaker, Assassin, Archer, Mage, Artificer). Fights happen on the map, so the sprite that explores is the sprite that fights. |
 | **Combat effects, monsters, nests** | See [`combat.md`](combat.md#8-art-and-animation-work-list) |
 | **Portraits, comics** | Otherwise unchanged |
