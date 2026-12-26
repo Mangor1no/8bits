@@ -880,6 +880,23 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - **An empty robe is not a body.** The mask fell with the dark of the hood behind it, and it was a severed head. Now the robe sinks, the mask falls alone, face up, and the cap after it (never gore).
 - **Look at what two rules do together.** The gold answer of all six was wiped out by the rule that breaks him off, words that stood there when the last blow landed stood there for ever. Strike the last blow in every state once.
 
+## Six who share one fight (the Hollow Vanguard, 2026-12-26)
+`src/handdrawn/hollow/`: six leaders on one skeleton. `drawing.py` has tables of what each of them wears, `road.py` is the road (at night, under water, at noon), `things.py` the chairs, the letters and all the rest.
+- **One set of poses, six bodies.** A pose is given in lengths of the arm, and `BUILDS` says how long that is, how broad he is and how he stoops. What is only his (he digs, he charges, he howls) comes on top. So six figures cost
+  60 actions and not 250, and all of them have one bearing: heads of state, who do things slowly and once.
+- **Six silhouettes first.** Fill them black and put them side by side: a barrel with battlements, horns, coral, two ears and a tail, a tall crown, long hair and nothing on it. Colours come after that, twice: the night's and his own.
+- **One has the floor, the others sit.** Six who fight at once are a crowd in which nobody is anybody. Those in their chairs are a sheet of their own (sits, hurls), and they do one thing only.
+- **The rule can be in how a word reads.** NO, NO: in the middle it says ON. NO ONE has a letter too many for NOON. The player reads the answer off the very thing that is thrown at him.
+- **A rule that asks for the opposite of what one is used to has to be seen before it hurts.** Here one stands still: whoever moves has two red rings, one after another; whoever doesn't has a single one, and it is gold.
+- **Every word of a leader is his move, and its answer is what he should have said.** Tunnels, and one goes to meet him. Marsh, and one leaves the reeds standing. Look for the move in what he said in the story, and for its end in what is wrong with it.
+- **What has been turned round stays so.** The lit chair hurls an ON, the light before it is a place to lure the next one to. Each of them is easier than the one before, and that is the score.
+- **A light in a warning's colour is a warning.** The glow beside the dwarf's chair was his people's red, and everybody walked round it. It is amber now.
+- **Nothing drawn at no place at all is an error to nobody.** His wolves were invisible on the page (a position that was not a number), and no test and no log said so, only their shadows ran. Wrap `blit` in the check scripts and count
+  what is drawn at no number, outside its sheet, or before its picture is there (`stats_page.py` did it over whole fights).
+- **A way across the arena needs time for the longest way.** From the far corner she gave up in the middle. The test for it puts *her* into the corner, not Lio: with Lio there it passed, and its counter-test showed that.
+- **Sixty actions in a list are sorted by whose they are**, or nobody finds anything in the preview.
+- **Old and slow, and one walks beside him**: the last of them is no fight but a way up the road, at his pace. What comes down on the two is as wide as the road, and the place to stand is in the letter.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -1084,3 +1101,6 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
   The Gate Falls, Night Falls, and whoever strikes him while he blows has them all fall. Waiting for the verdict.
 - 2026-12-26: every strike a broad strip or an area, and the last weapons that were only carried strike: 10 more drawings a view for the Night Herald (back_windup 4, back 6), the Codex Guardian (clap_windup 4, clap 6) and the
   Siren (sweep_windup 4, sweep 6), in the game and on the page. Waiting for the verdict.
+- 2026-12-26: the Hollow Vanguard drawn anew, six figures on one skeleton: 268 drawings a view, 2144 in all (each of them: walk 8, idle 6, staff_windup 3, staff 5, no_windup 3, no 4, dazed 4, kneel 4, rise 3, the elf without
+  staff and no; the dwarf's dig 5 and out 5, the orc's horns 3 and charge 6, the queen's tide 6, the chief's howl 3 and leap 5, the king's decree 4, the elf's still 6 and stamp 4), in the game and on the page (cell 140,
+  twenty pages). A fight of its own: We Said No, Tunnels, Dwarves, Marsh, Treaty, We Need No One, and a way up the road with old Ithiel. Waiting for the verdict.

@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council"]
 
 var fails := 0
 var l: Node
@@ -6788,6 +6788,637 @@ func herald() -> void:
 	await until(func(): return it.dead, 300)
 	await frames(2)
 	check(it.dead and level().hud.title == "Six flags on one wall", "six flags on one wall")
+	await wait_for("overworld.gd", 900)
+
+
+func council() -> void:
+	# a fight of its own: six who said no. Where two NOs run into each other there is an ON, if Lio stands his ground; each of the six has a word of his own, and it can be turned round; then he sits down in his own colours.
+	# The last of them said nothing at all: he is answered by himself, seventy years older, and nobody lays a hand on him
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "hollow-vanguard")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var it: HollowVanguard = get_tree().get_first_node_in_group("boss")
+	check(it != null and it.title == "The Hollow Vanguard" and it.max_hp == HollowVanguard.HP, "the Hollow Vanguard has a fight of its own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var harm := func(move: String) -> int: return roundi(it.damage * float(HollowVanguard.HARM[move]))
+	var part := func(share: float) -> int: return roundi(it.max_hp * share)
+	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
+	var group := func(name_: String) -> Array: return get_tree().get_nodes_in_group(name_).filter(func(n): return not n.is_queued_for_deletion())
+	await until(func(): return it.state == "waits", 300)
+	await frames(2)
+	check(level().blocks.get_children().filter(func(s): return s.shape.size.x <= 32 and s.shape.size.y <= 32).is_empty(), "there are no broken columns on a road")
+	var row: Array = [it] + group.call("figures")
+	check(row.size() == 6 and row.all(func(f): return f.dir == 6 and f.position.y == HollowVanguard.ROW_Y) and not it.is_in_group("foe"), "six of them stand across it with their backs to us,")
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(it.hp == full, "(nobody strikes them there)")
+	for what: String in ["LOOK BEHIND YOU, KID.", "...THAT'S A LOT OF PEOPLE.", "WE SAID NO..."]:
+		await until(func(): return said.call(what), 200)
+		check(said.call(what), what)
+	await until(func(): return it.told.has("lanes"), 60)
+	await frames(2)
+	var lanes: Array = it.told["lanes"]
+	var free_ := range(41, 200).filter(func(x): return lanes.all(func(m): return m.visible and not m.holds(Vector2(x, 200))))
+	check(lanes.size() == 3 and free_.min() == 143 and free_.max() == 167 and free_.all(func(x): return HollowVanguard.GAP.has_point(Vector2(x, 200))), "one sees where they will say it, and where nobody will (%d to %d)" % [free_.min(), free_.max()])
+	await until(func(): return it.dir == 2 and row.slice(1).all(func(f): return f.dir == 2 or f.who == HollowVanguard.ELF), 90)
+	check(it.dir == 2 and row.slice(1).all(func(f): return f.dir == (6 if f.who == HollowVanguard.ELF else 2)), "they turn round, all but one,")
+	hero.position = Vector2(155, 200)
+	var down := func() -> float: return HollowVanguard.ROW_Y + 8.0 + (Game.now() - it.state_at - 3150 - HollowVanguard.LANES) / 1000.0 * HollowVanguard.FALLS
+	await until(func(): return down.call() > 216.0, 200)
+	check(hero.hp == 1000 and group.call("volley").size() == 5, "five NOs come down the road, but before him who says nothing there is a gap,")
+	hero.position = Vector2(110, 282)
+	await until(func(): return down.call() > 296.0, 100)
+	check(hero.hp == 1000 - harm.call("no"), "and nowhere else (%d)" % hero.hp)
+	await until(func(): return it.state == "rest", 120)
+	check(it.is_in_group("foe") and it.who == HollowVanguard.DWARF, "then the dwarf has the floor,")
+	it._rest(1000000)
+	hero.position = Vector2(120, 290)
+	hero.safe_until = never
+	await until(func(): return range(1, 6).all(func(i): return it.seats[i].does == Council.Seat.SITS), 400)
+	check(range(1, 6).all(func(i): return it.seats[i].does == Council.Seat.SITS and not it.seats[i].lit) and it.seats[0].does == Council.Seat.EMPTY and group.call("figures").is_empty(), "and the others sit down beside the road, on their chairs")
+	var kinds := {}
+	for tex: Texture2D in [it.base_sheet] + it.pages.filter(func(p): return p.resource_path.contains("hollow-vanguard")):
+		var img: Image = tex.get_image()
+		for y in range(0, img.get_height(), 13):
+			for x in range(0, img.get_width(), 13):
+				kinds[roundi(img.get_pixel(x, y).a * 255.0)] = true
+	check(kinds.size() == 2 and kinds.has(0) and kinds.has(255), "none of their pictures is half there %s" % [kinds.keys()])
+	var all_said := "".join(HollowVanguard.WORDS) + "".join(HollowVanguard.ANSWERS.map(func(a): return a[1])) + "".join(HollowVanguard.SAID.values())
+	check(Array(all_said.replace(" ", "").split("")).all(func(ch): return ch in Birthday.LETTERS), "there is a letter for all that is said")
+	check(range(6).all(func(i): return HollowVanguard.BANDS.all(func(b): return b[1] - b[0] >= 32.0) and it.info["anims"].has(it.named("walk", i)) and it.info["anims"].has(it.named("rise", i))), "(and all six of them can walk, and get up)")
+
+	var stands := func(his: Vector2, w := 0, at := Vector2(120, 156)) -> void:                # as at the beginning of a move
+		it._off()
+		for g: String in ["figures", "lamps", "chips", "old", "slabs", "shafts", "reeds", "borders", "words", "hurled", "hurls", "wolves", "tides", "walls", "lanterns"]:
+			for n in get_tree().get_nodes_in_group(g):
+				n.remove_from_group(g)
+				n.queue_free()
+		it.arrives.clear()
+		it.old = null
+		it.slab = null
+		it.border = null
+		it.ground.flood = 0.0
+		it.ground.noon_from = -100000
+		it.who = w
+		it.said = false
+		it.ending = false
+		it.times = 0
+		it.howls = 0
+		it.turn_i = 0
+		it.pair_i = 0
+		it.answered = -1
+		it.open_until = 0
+		it.attack = ""
+		for i in 6:
+			it.seats[i].does = Council.Seat.EMPTY if i == w else Council.Seat.SITS
+			it.seats[i].lit = i < w
+			it.kerbs[i].lit_at = Game.now() if i < w else -1
+		it.hp = roundi(it.max_hp * (6 - w) / 6.0)
+		it.position = at
+		it.velocity = Vector2.ZERO
+		it.sprite.visible = true
+		it.sprite.position.y = 0.0
+		it.shadow.visible = true
+		it._rest(1000000)
+		it.add_to_group("foe")
+		hero.set_physics_process(true)
+		hero.visible = true
+		hero.position = his
+		hero.velocity = Vector2.ZERO
+		hero.touch_move = Vector2.ZERO
+		hero.touch_attack = false
+		hero.step_until = 0
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+		it._face((his - at) / Vector2(1, Lesson.FLAT))
+		it.dir = it.aim
+	var does := func(move: String, his: Vector2, w: int, at := Vector2(120, 156)) -> void:
+		stands.call(his, w, at)
+		await frames(1)
+		it.attack = move
+		it.turn_i = HollowVanguard.TURNS[w].find(move) + 1
+		it._begins(hero)
+		check(it.state != "rest", "(%s: %s)" % [HollowVanguard.SIX[w], move])
+	var again := func(his: Vector2) -> void:                                                   # Lio is well again, and there
+		hero.position = his
+		hero.safe_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+
+	# each of them has a sixth of it
+	stands.call(Vector2(120, 186))
+	for n in 40:
+		it.take_hit(40, hero.position, blow)
+	check(it.hp == it.least(0) + 1 and it.least(0) == part.call(5.0 / 6.0) and it.state == "rest", "each has a sixth of it, and as long as he hasn't said his word the last of that stays with him")
+	it.turn_i = 1
+	it._rest(0)
+	await until(func(): return it.state != "rest", 20)
+	check(it.state == "dig" and it.attack == "own", "so that comes next,")
+	it._off()
+	it._rest(0)
+	await until(func(): return it.state != "rest", 20)
+	check(it.said and it.state == "kneel" and it.hp == it.least(0), "and with that he is on his knees")
+
+	# two words at once
+	var two: Array[Council.Seat] = [it.seats[1], it.seats[3]]
+	stands.call(Vector2(90, 220), 0, Vector2(150, 130))
+	var p := Council.Pair.hurled(it, two)
+	await until(func(): return p.words[0] != null, 60)
+	await frames(1)
+	check(p.marks[0].visible and p.marks[0].position.distance_to(hero.position) < 1.0 and p.marks[0].tone == Boss.Marker.RED and it.seats[1].does == Council.Seat.HURLS and it.seats[1].frame == it.seats[1].hframes + 4, "one on the left hurls a NO at him, and one sees where it comes down,")
+	hero.position = Vector2(150, 240)
+	await until(func(): return p.words[1] != null, 60)
+	await frames(1)
+	check(not p.one and p.marks.all(func(m): return m.visible) and p.marks[1].position.distance_to(hero.position) < 1.0 and it.seats[3].does == Council.Seat.HURLS, "then one on the right; he has moved, so there are two marks,")
+	check(Council.Seat.BACK + Council.Pair.FIRST - (Game.now() - p.born) > 700, "(there is time to get out of them)")
+	await until(func(): return p.landed_at >= 0, 120)
+	check(hero.hp == 1000 - harm.call("no") and group.call("lamps").is_empty() and group.call("chips").size() > 8, "and both come down at once, and break (%d)" % hero.hp)
+	stands.call(Vector2(90, 220), 0, Vector2(150, 130))
+	p = Council.Pair.hurled(it, two)
+	await until(func(): return p.words[1] != null, 120)
+	await frames(1)
+	check(p.one and not p.marks[0].visible and p.marks[1].visible and p.marks[1].tone == Council.GOLD and p.marks[1].holds(hero.position), "but if he stands his ground there is one mark, and it is gold:")
+	await until(func(): return p.landed_at >= 0, 120)
+	await frames(1)
+	var lamps: Array = group.call("lamps")
+	check(hero.hp == 1000 and lamps.size() == 1 and lamps[0].position.distance_to(hero.position) < 2.0, "they run into each other over his head, it doesn't hurt, and in the middle of N-O-N-O there stands an ON")
+	full = it.hp
+	await frames(40)
+	check(it.state == "rest" and it.hp == full and lamps[0].used < 0, "(he who has the floor is somewhere else)")
+	it.position = hero.position + Vector2(24, 6)
+	await frames(2)
+	check(it.state == "dazed" and full - it.hp == part.call(HollowVanguard.ON) and lamps[0].used >= 0, "whoever has the floor and steps into its light is moved by it (%d)" % (full - it.hp))
+	var since := it.state_at
+	full = it.hp
+	it.take_hit(20, hero.position, blow)
+	check(full - it.hp == 27, "and a blow of 20 does more then (%d)" % (full - it.hp))
+	await until(func(): return it.state == "rest", 200)
+	check(absi(Game.now() - since - int(HollowVanguard.DAZE[0])) < 60, "for as long as it lasts")
+	stands.call(Vector2(90, 220), 0, Vector2(100, 224))
+	var there_ := Council.Light.comes(it.get_parent(), Vector2(120, 226))
+	it.remove_from_group("foe")
+	await frames(2)
+	check(it.state == "rest" and there_.used < 0, "(it means nothing to somebody who isn't on the road)")
+	it.add_to_group("foe")
+	await frames(2)
+	check(it.state == "dazed", "(but if he is)")
+
+	# noon
+	two = [it.seats[0], it.seats[2]]
+	stands.call(Vector2(90, 246), 1, Vector2(170, 130))
+	p = Council.Pair.hurled(it, two)
+	await until(func(): return p.words[1] != null, 120)
+	await frames(1)
+	check(p.words[0].text == "ON" and p.words[1].text == "NO" and p.words[1].to.x < p.words[0].to.x and p.one, "whoever sits in the light already hurls an ON, and the other one says no: N-O, O-N")
+	full = it.hp
+	await until(func(): return it.state == "dazed", 120)
+	check(it.state == "dazed" and hero.hp == 1000 and full - it.hp == part.call(HollowVanguard.NOON) and group.call("lamps").is_empty(), "NOON: and wherever he is, he is moved (%d)" % (full - it.hp))
+	since = it.state_at
+	await frames(40)
+	check(it.ground.day() == 1.0 and not it.kerbs[0].glow.visible, "there is no darkness on this road any more,")
+	await until(func(): return it.state == "rest", 300)
+	check(absi(Game.now() - since - HollowVanguard.NOON_MS) < 60, "for as long as it lasts")
+	two = [it.seats[1]]
+	stands.call(Vector2(90, 246), 4, Vector2(170, 130))
+	p = Council.Pair.hurled(it, two)
+	await until(func(): return p.landed_at >= 0, 120)
+	await frames(1)
+	check(hero.hp == 1000 and group.call("lamps").size() == 1 and group.call("lamps")[0].position.distance_to(hero.position) < 2.0, "one who has nobody to say no with him throws Lio a lamp")
+	for w in 5:
+		stands.call(Vector2(90, 246), w)
+		var sides := {}
+		var lit := {}
+		for n in 24:
+			it._hurl()
+			var chairs: Array = group.call("hurls")[-1].chairs
+			sides[chairs.map(func(s): return int(s.position.x > 120.0)).count(1)] = true
+			lit[chairs.filter(func(s): return s.lit).size()] = true
+			check(chairs.all(func(s): return s.who != w and s.who != HollowVanguard.ELF), "") if chairs.any(func(s): return s.who == w or s.who == HollowVanguard.ELF) else null
+			group.call("hurls")[-1].calls_off()
+			for s in it.seats:
+				if s.does == Council.Seat.HURLS:
+					s.does = Council.Seat.SITS
+		check(sides.keys() == ([1] if w < 4 else sides.keys()) and lit.size() == [1, 2, 2, 1, 1][w] and lit.has([0, 1, 1, 1, 1][w]), "when the %s has the floor it is %s" % [HollowVanguard.SIX[w], ["one from the left and one from the right, both dark", "one from each side, and now and then one of them is in the light", "one from each side, and now and then one of them is in the light", "one from each side, one dark, one in the light", "one alone, in the light"][w]])
+	await does.call("hurl", Vector2(90, 246), 0, Vector2(150, 130))
+	check(it.state == "stalk" and group.call("hurls").size() == 1, "while they shout he only comes closer,")
+	await until(func(): return it.state != "stalk", 300)
+	check(it.state == "rest" and group.call("hurls").is_empty() and Lesson.far(it.position, Vector2(90, 246)) < 60.0, "and that was it (%d px)" % Lesson.far(it.position, hero.position))
+
+	# his staff, and the flat of his hand
+	for q: Array in [["staff", HollowVanguard.STAFF, HollowVanguard.STAFF_WIDE, "staff"], ["no", HollowVanguard.PALM, HollowVanguard.PALM_WIDE, "palm"]]:
+		for how: String in ["stands", "goes"]:
+			await does.call(q[0], Vector2(150, 196), 2, Vector2(110, 160))
+			await until(func(): return it.state == q[0] + "_up", 200)
+			await frames(2)
+			check(it.marker.visible and it.marker.holds(hero.position), "he lifts it against him")
+			var was_ := hero.position
+			hero.position = it.position * 2.0 - hero.position
+			await frames(2)
+			check(it.marker.holds(hero.position), "(wherever he goes)")
+			hero.position = was_
+			await until(func(): return Game.now() - it.state_at > it._long(q[0] + "_up") * 0.5, 60)
+			var at_: Vector2 = it.marker.position
+			var stood_: Vector2 = it.position
+			var way_: Vector2 = it.marker.ahead * Vector2(1, Lesson.FLAT)
+			var wide := range(-18, 19).filter(func(a): return it.marker.holds(at_ + (it.marker.ahead.rotated(a * PI / 18.0) * 40.0) * Vector2(1, Lesson.FLAT)))
+			check(it.marker.holds(at_ + way_ * (q[1] - 1.0)) and not it.marker.holds(at_ + way_ * (q[1] + 2.0)) and wide.size() == 2 * int(q[2] / 10.0) + 1, "it will go so far (%d), and so far round (%d)" % [q[1], wide.size()])
+			if how == "goes":
+				hero.position = at_ - way_ * 26.0
+			await until(func(): return it.struck and it.state == q[0], 100)
+			await frames(1)
+			check(hero.hp == (1000 - harm.call(q[3]) if how == "stands" else 1000), "%s: whoever %s: %d" % [q[0], how, hero.hp])
+			if q[0] == "staff":
+				check(it.position.distance_to(at_) < 2.0 and it.position.distance_to(stood_) > 8.0, "(he has made a step into it)")
+			else:
+				check(group.call("hurled").size() == 1, "(NO, to his face)")
+			await until(func(): return it.state == "rest", 100)
+	await does.call("staff", Vector2(130, 190), 2, Vector2(110, 160))
+	await until(func(): return it.state == "staff_up", 200)
+	var turn_: int = it.turn_i
+	it.moved(HollowVanguard.ON)
+	check(it.state == "dazed" and it.turn_i == turn_ - 1 and not it.marker.visible, "a blow that the light has taken from him he still owes")
+	await does.call("hurl", Vector2(130, 190), 2, Vector2(110, 160))
+	turn_ = it.turn_i
+	it.moved(HollowVanguard.ON)
+	check(it.turn_i == turn_, "(but not what the others hurl)")
+
+	# Tunnels
+	await does.call("own", Vector2(90, 240), 0, Vector2(150, 140))
+	check(it.state == "dig" and said.call("TUNNELS."), "TUNNELS.")
+	await until(func(): return it.state == "under", 60)
+	await frames(1)
+	check(not it.sprite.visible and not it.shadow.visible and not it.is_in_group("foe") and is_instance_valid(it.mound), "he digs himself in, where nobody reaches him,")
+	check(group.call("shafts").all(func(s): return s.shuts >= 0), "(and pulls it shut behind him)")
+	hero.position = Vector2(150, 260)
+	await until(func(): return it.state == "knocks", 200)
+	check(it.marker.visible and it.marker.position.distance_to(hero.position) < 9.0, "a mound runs after Lio wherever he is, and there he will come up")
+	var where_: Vector2 = it.marker.position
+	var knocked := Game.now()
+	hero.position = where_ + Vector2(HollowVanguard.COMES_UP + 3.0, 0)
+	await until(func(): return it.state == "out", 90)
+	await frames(2)
+	check(it.position.distance_to(where_) < 1.0 and it.is_in_group("foe") and it.sprite.visible and hero.hp == 1000 and Game.now() - knocked > 700, "whoever isn't there any more isn't hurt,")
+	var holes := func() -> Array: return group.call("shafts").filter(func(s): return s.shuts < 0)
+	check(holes.call().size() == 1 and not holes.call()[0].lit, "and there is a hole in the road, dark, as long as he is up here")
+	hero.position = holes.call()[0].position
+	await frames(3)
+	check(it.inside == null, "(nobody goes down there now)")
+	hero.position = Vector2(80, 270)
+	await until(func(): return it.state == "knocks", 300)
+	check(holes.call().size() == 1 and holes.call()[0].lit, "but while he is below there is light in it")
+	await until(func(): return it.state == "out", 90)
+	await frames(2)
+	check(hero.hp == 1000 - harm.call("tunnel") and holes.call().size() == 2, "whoever is still there feels it (%d)" % hero.hp)
+	check(holes.call().all(func(s): return not s.lit), "(and now that he is up here it is dark again in both of them)")
+	hero.safe_until = never
+	hero.position = Vector2(180, 200)
+	await until(func(): return it.state == "rest", 500)
+	await frames(20)
+	check(it.times == HollowVanguard.DIGS and group.call("shafts").is_empty(), "three times; then the road is whole again")
+	await does.call("own", Vector2(90, 240), 0, Vector2(150, 140))
+	await until(func(): return it.state == "looks", 400)
+	again.call(Vector2(60, 130))
+	await until(func(): return it.state == "under", 200)
+	await until(func(): return holes.call().any(func(s): return s.lit), 60)
+	full = it.hp
+	hero.position = holes.call()[0].position + Vector2(5, 2)
+	await frames(2)
+	check(it.state == "meets" and it.inside == hero and not hero.visible and not hero.is_physics_processing() and not is_instance_valid(it.mound), "whoever steps into it goes down, and they meet in the middle:")
+	await until(func(): return it.state == "dazed", 60)
+	check(hero.visible and hero.is_physics_processing() and it.inside == null and said.call("ROOM FOR TWO.") and full - it.hp == part.call(HollowVanguard.OWN_WORD) and hero.hp == 1000, "ROOM FOR TWO. That moves him (%d)" % (full - it.hp))
+	check(hero.safe_until > Game.now() + 500 and it.sprite.visible and it.is_in_group("foe") and hero.position.x > Council.WEST and hero.position.x < Council.EAST and it.position.distance_to(hero.position) > 14.0, "(there they are, side by side)")
+	await frames(20)
+	check(group.call("shafts").is_empty() and it.said, "and the road is whole again")
+
+	# Dwarves
+	await does.call("own", Vector2(90, 240), 1, Vector2(120, 130))
+	await frames(2)
+	check(it.state == "horns" and it.marker.visible and it.marker.holds(hero.position) and it.marker.radius == HollowVanguard.HORNS, "DWARVES. He lowers his horns at Lio,")
+	hero.position = Vector2(170, 220)
+	await frames(2)
+	check(it.marker.holds(hero.position), "(wherever he goes)")
+	await until(func(): return Game.now() - it.state_at > it._long("horns") * 0.4, 60)
+	var lane: Vector2 = it.marker.line
+	hero.position = Vector2(90, 240)
+	await frames(2)
+	check(it.marker.line == lane and not it.marker.holds(hero.position), "but then it stays where it is")
+	await until(func(): return it.state == "skids", 160)
+	check(hero.hp == 1000 and HollowVanguard.ROOM.grow(1).has_point(it.position) and it.position.distance_to(it.goal) < 2.0, "and whoever stands beside it sees him run past, to the other end of it")
+	await until(func(): return it.state == "charge", 120)
+	hero.kb_px = 0
+	await until(func(): return it.state == "skids", 160)
+	check(hero.hp == 1000 - harm.call("horns"), "in his way it hurts, once (%d)" % hero.hp)
+	hero.safe_until = never
+	await until(func(): return it.state == "rest", 300)
+	check(it.times == HollowVanguard.CHARGES and not it.pool.visible, "three times he runs")
+	await does.call("own", HollowVanguard.POOL + Vector2(-6, 8), 1, Vector2(80, 220))
+	await frames(2)
+	check(said.call("OVER HERE!"), "OVER HERE!")
+	await until(func(): return it.state == "charge", 90)
+	check(it.pool.visible, "there is light in front of the dwarf's chair:")
+	hero.position = Vector2(60, 280)
+	full = it.hp
+	await until(func(): return it.state != "charge", 100)
+	check(it.state == "dazed" and full - it.hp == part.call(HollowVanguard.OWN_WORD) and said.call("THAT WASN'T SO HARD.") and Lesson.far(it.position, HollowVanguard.POOL) <= HollowVanguard.POOL_R and not it.pool.visible, "whoever runs at the dwarf runs into that, and stands still (%d)" % (full - it.hp))
+	await does.call("own", Vector2(80, 240), 1, HollowVanguard.POOL)
+	await until(func(): return it.state == "charge", 90)
+	await frames(4)
+	check(it.state == "charge" and it.position.distance_to(HollowVanguard.POOL) > 6.0, "(he has to run into it)")
+
+	# Marsh
+	await does.call("own", Vector2(100, 250), 2, Vector2(186, 286))
+	check(it.state == "goes_up", "she goes to the end of the road, from wherever she is:")
+	await until(func(): return it.state == "tide", 230)
+	check(it.position.distance_to(HollowVanguard.TOP) < 4.0 and said.call("MARSH."), "MARSH.")
+	await until(func(): return it.tides.size() == 1, 90)
+	check(it.ground.flood == 1.0 and group.call("reeds").size() == 4, "the sea comes over it; and there are four clumps of reeds")
+	var wave: Council.Tide = it.tides[0]
+	hero.position = HollowVanguard.REEDS[0] + Vector2(20, -4)
+	await frames(2)
+	check(wave.mark.visible and wave.mark.holds(Vector2(50, 200)) and wave.mark.holds(Vector2(50, 296)) and not wave.mark.holds(Vector2(90, 200)), "one sees from where the wave comes,")
+	await until(func(): return wave.x > hero.position.x + 40.0, 200)
+	check(hero.hp == 1000 and wave.runs.count(false) == 4, "where it meets a clump it breaks, and behind that the water is still (%d)" % wave.runs.count(false))
+	hero.position = Vector2(180, 134)
+	await until(func(): return not is_instance_valid(wave), 100)
+	check(hero.hp == 1000 - harm.call("wave"), "and elsewhere it isn't (%d)" % hero.hp)
+	for i in HollowVanguard.REEDS.size():
+		var y_: float = HollowVanguard.REEDS[i].y
+		check(range(-22, 10).all(func(d): return absf(100.0 + 16.0 * (Council.Tide.row(y_ + d) + 0.5) - y_) < Council.Tide.LEE + 1.0), "(each of them holds off as much of it: %d)" % i)
+	hero.safe_until = never
+	full = it.hp
+	await until(func(): return it.state != "tide", 500)
+	check(it.state == "dazed" and it.tides.is_empty() and full - it.hp == part.call(HollowVanguard.OWN_WORD), "three waves; and if they still stand in the end she sees it (%d)" % (full - it.hp))
+	await frames(60)
+	check(it.ground.flood == 0.0 and group.call("reeds").is_empty(), "(the water goes back)")
+	await does.call("own", Vector2(100, 250), 2, Vector2(120, 130))
+	await until(func(): return group.call("reeds").size() == 4, 200)
+	await frames(30)
+	for i in 2:
+		var r: Council.Reed = group.call("reeds").filter(func(n): return not n.cut)[0]
+		hero.position = r.position + Vector2(-18, 0)
+		hero.dir = 0
+		hero.touch_attack = true
+		await frames(2)
+		hero.touch_attack = false
+		await frames(28)
+		check(r.cut, "(his own blade cuts them, too)")
+	hero.safe_until = never
+	await until(func(): return it.tides.size() == 1, 90)
+	wave = it.tides[0]
+	await until(func(): return wave.x > 190.0, 200)
+	check(wave.runs.count(false) == 2 * group.call("reeds").filter(func(n): return not n.cut).size(), "what is cut breaks no wave (%d)" % wave.runs.count(false))
+	full = it.hp
+	await until(func(): return it.state != "tide", 500)
+	check(it.state == "rest" and it.hp == full, "and then there is nothing for her to see")
+
+	# Treaty
+	await does.call("own", Vector2(130, 240), 3, Vector2(100, 190))
+	check(it.state == "hops" and said.call("TREATY."), "TREATY.")
+	await until(func(): return it.state == "draws", 60)
+	await frames(1)
+	var line_: Council.Border = it.border
+	check(it.position.distance_to(Vector2(130, HollowVanguard.ENDS[0].y)) < 2.0 and line_.position.y == 179.0 and line_.mark.holds(Vector2(60, 170) - line_.position) and line_.mark.holds(Vector2(190, 190) - line_.position), "he leaps to the other end of the road, and there will be a line across it:")
+	hero.position = Vector2(130, 182)
+	await frames(3)
+	check(hero.hp == 1000, "(one sees it before it burns)")
+	await until(func(): return line_.burns(), 60)
+	await frames(2)
+	check(hero.hp == 1000 - harm.call("fire"), "it burns (%d)" % hero.hp)
+	again.call(Vector2(100, 262))
+	await until(func(): return it.state == "howl", 200)
+	check(await until(func(): return group.call("wolves").size() == 3, 60), "(there are three of them)")
+	await frames(2)
+	var wolf: Council.Wolf = group.call("wolves")[0]
+	check(wolf.mark.visible and wolf.mark.holds(hero.position) and wolf.mark.holds(Vector2(50, 262)) and wolf.mark.holds(Vector2(190, 262)), "whoever keeps far away from it gets the pack, right across the road,")
+	await until(func(): return wolf.mark.landed_at >= 0, 100)
+	check(Game.now() - wolf.born >= Council.Wolf.WARNS and hero.hp == 1000, "(and sees it come)")
+	await until(func(): return not is_instance_valid(wolf), 100)
+	check(hero.hp == 1000 - harm.call("wolf"), "and is bitten (%d)" % hero.hp)
+	await until(func(): return it.state == "keeps", 100)
+	again.call(Vector2(100, 290))
+	hero.safe_until = never
+	await until(func(): return it.howls == 2 and it.state == "keeps", 200)
+	await until(func(): return it.state != "keeps", 200)
+	check(it.state == "rest" and line_.went >= 0, "twice; then the line is gone")
+	for how: String in ["goes", "stands", "is over it"]:
+		await does.call("own", Vector2(130, 240), 3, Vector2(100, 190))
+		await until(func(): return it.state == "keeps", 120)
+		line_ = it.border
+		await until(func(): return line_.burns(), 60)
+		hero.position = Vector2(110, line_.position.y + (36.0 if how != "is over it" else -HollowVanguard.CLOSE - 5.0))
+		await until(func(): return it.state == "crouch", 100)
+		await frames(3)
+		check(it.state == "crouch" and it.marker.visible and it.marker.position.distance_to(hero.position) < 2.0, "whoever %s tempts him to leap," % ("stays close to it" if how != "is over it" else how))
+		await until(func(): return it.state == "leap", 60)
+		check(it.marker.holds(hero.position), "(and sees where)")
+		if how != "stands":
+			hero.position = Vector2(176, line_.position.y + (90.0 if how == "goes" else -50.0))
+		full = it.hp
+		await until(func(): return it.state != "leap", 60)
+		if how == "goes":
+			check(it.state == "dazed" and full - it.hp == part.call(HollowVanguard.OWN_WORD) and hero.hp == 1000 and line_.went >= 0, "and so he has crossed it himself (%d)" % (full - it.hp))
+		elif how == "stands":
+			check(it.state == "lands" and it.hp == full and hero.hp == 1000 - harm.call("leap"), "if he meets Lio he doesn't notice (%d)" % hero.hp)
+		else:
+			check(it.state == "lands" and it.hp == full and hero.hp == 1000, "and if Lio has crossed it, he hasn't")
+
+	# We Need No One
+	await does.call("own", Vector2(100, 250), 4, Vector2(120, 140))
+	await until(func(): return it.state == "decree", 200)
+	check(said.call("WE NEED NO ONE."), "WE NEED NO ONE.")
+	await until(func(): return it.state == "stands", 100)
+	await frames(2)
+	var wall_: Council.Wall = it.wall
+	check(wall_.mark.visible and wall_.mark.holds(Vector2(42, 136)) and wall_.mark.holds(Vector2(198, 136)) and not wall_.mark.holds(Vector2(120, 160)), "one sees where it comes down, from kerb to kerb:")
+	hero.position = Vector2(88, 138)
+	await until(func(): return wall_.mark.landed_at >= 0, 100)
+	await frames(1)
+	check(hero.hp == 1000 - harm.call("wall") and "".join(wall_.blocks.map(func(b): return b.ch)) == "NOONE" and wall_.blocks.all(func(b): return b.visible and b.is_in_group("foe")), "NO ONE (%d)" % hero.hp)
+	again.call(Vector2(184, wall_.y + 90))
+	await frames(40)
+	var y0: float = wall_.y
+	await frames(30)
+	check(absf(wall_.y - y0 - Council.Wall.FAST[1] / 2.0) < 1.5, "it comes down the road (%d px in half a second)" % (wall_.y - y0))
+	full = it.hp
+	hero.position = wall_.blocks[4].position + Vector2(0, 20)
+	hero.dir = 6
+	for n in 2:
+		check(wall_.blocks[4].left == 2 - n, "(%d)" % n)
+		wall_.blocks[4].take_hit(10, hero.position, blow)
+	await frames(1)
+	check(it.state == "dazed" and full - it.hp == part.call(HollowVanguard.LAST_LETTER) and is_instance_valid(wall_) and wall_.blocks.slice(0, 4).all(func(b): return b.golden and not b.is_in_group("foe")) and hero.hp == 1000, "it has one letter too many: without that it is NOON (%d)" % (full - it.hp))
+	await frames(40)
+	check(it.ground.day() == 1.0, "on all of the road,")
+	await frames(40)
+	check(not is_instance_valid(wall_) and it.said, "and the wall is gone")
+	await does.call("own", Vector2(100, 250), 4, Vector2(120, 140))
+	await until(func(): return is_instance_valid(it.wall) and it.wall.mark.landed_at >= 0, 300)
+	wall_ = it.wall
+	full = it.hp
+	for n in 5:
+		wall_.blocks[1].take_hit(10, hero.position, blow)
+	check(wall_.blocks[1].left == 0 and wall_.whole().size() == 4 and it.state == "stands" and it.hp == full, "without another one there is a gap,")
+	again.call(Vector2(88, 200))
+	await until(func(): return wall_.y > 214.0, 300)
+	check(hero.hp == 1000, "and one can go through it")
+	for n in 2:
+		wall_.blocks[4].take_hit(10, hero.position, blow)
+	check(it.state == "stands" and it.hp == full, "(NON is no word)")
+	again.call(Vector2(152, 250))
+	await until(func(): return wall_.y > 256.0, 300)
+	check(hero.hp == 1000 - harm.call("wall"), "where it still stands it pushes him before it (%d)" % hero.hp)
+	hero.safe_until = never
+	await until(func(): return it.state == "rest", 300)
+	check(it.state == "rest" and not is_instance_valid(it.wall), "at the end of the road it falls to pieces")
+
+	# his turns
+	for w in 5:
+		stands.call(Vector2(120, 250), w)
+		var came := []
+		for n in HollowVanguard.TURNS[w].size():
+			it._next(hero)
+			came.append(it.attack)
+			it._off()
+			it._rest(1000000)
+		check(came == HollowVanguard.TURNS[w] and came.has("staff") and came.has("no") and came.has("own"), "the %s, in turn: %s" % [HollowVanguard.SIX[w], came])
+
+	# on his knees
+	for w in 5:
+		stands.call(Vector2(90, 250), w, Vector2(130, 190))
+		it.said = true
+		it.hp = it.least(w) + 5
+		Council.Pair.hurled(it, two)
+		await frames(2)
+		it.take_hit(200, hero.position, blow)
+		check(it.hp == it.least(w) and it.state == "kneel" and not it.is_in_group("foe") and group.call("hurls").is_empty(), "the %s has been moved so far that he is on his knees," % HollowVanguard.SIX[w])
+		await until(func(): return said.call(HollowVanguard.WORDS[w]), 60)
+		check(said.call(HollowVanguard.WORDS[w]), "and says it once more: %s" % HollowVanguard.WORDS[w])
+		await until(func(): return said.call(HollowVanguard.ANSWERS[w][1]), 200)
+		check(said.call(HollowVanguard.ANSWERS[w][1]) and it.friend.sheet == Game.tex("companions/%s.png" % HollowVanguard.ANSWERS[w][0]) and it.friend.position.distance_to(it.position) < 60.0, "%s is there: %s" % [HollowVanguard.ANSWERS[w][0], HollowVanguard.ANSWERS[w][1]])
+		await until(func(): return it.state == "rises", 100)
+		check(it.anim == it.named("rise"), "he gets up in his own colours")
+		await until(func(): return it.who == w + 1, 200)
+		check(it.who == w + 1 and it.seats[w + 1].does == Council.Seat.EMPTY and it.state in ["comes", "still"], "and the next one has the floor;")
+		await until(func(): return it.kerbs[w].lit_at >= 0, 120)
+		check(it.seats[w].lit and it.seats[w].does == Council.Seat.SITS and it.kerbs[w].lit_at >= 0, "he sits down, and there is light beside him")
+		if w < 4:
+			await until(func(): return it.state == "rest", 200)
+			check(it.is_in_group("foe") and HollowVanguard.ROOM.grow(1).has_point(it.position), "(the next one is on the road)")
+
+	# whatever he is at when he is moved so far, it is over then
+	var undone := []
+	for m: Array in [[0, "staff", "staff_up"], [0, "staff", "staff"], [1, "no", "no_up"], [1, "no", "no"], [2, "hurl", "stalk"], [0, "own", "dig"], [0, "own", "out"], [0, "own", "looks"], [1, "own", "horns"], [1, "own", "charge"], [1, "own", "skids"], [2, "own", "tide"], [3, "own", "hops"], [3, "own", "draws"],
+			[3, "own", "keeps"], [3, "own", "howl"], [3, "own", "crouch"], [3, "own", "leap"], [3, "own", "lands"], [4, "own", "decree"], [4, "own", "stands"]]:
+		await does.call(m[1], Vector2(120, 200 if m[1] != "own" else 250), m[0])
+		if m[2] in ["crouch", "leap", "lands"]:
+			await until(func(): return it.state == "keeps", 200)
+			hero.position = Vector2(110, it.border.position.y + 36.0)
+		await until(func(): return it.state == m[2], 600)
+		await frames(40 if m[2] in ["tide", "stands"] else 3)
+		if it.state != m[2]:
+			undone.append([m, "never came"])
+		it.said = true
+		it.hp = it.least(m[0]) + 1
+		it.take_hit(200, hero.position, blow)
+		await frames(34)
+		var still_: bool = ["hurls", "tides", "wolves", "walls", "reeds", "shafts"].any(func(g): return not group.call(g).is_empty()) or group.call("borders").any(func(b): return b.went < 0) or it.marker.visible or it.pool.visible or not hero.visible or not it.sprite.visible \
+			or it.sprite.position.y != 0.0 or not HollowVanguard.ROOM.grow(1).has_point(it.position)
+		if not it.state in ["kneel", "kneels"] or still_:
+			undone.append(m)
+	check(undone.is_empty(), "whatever he is at when he is moved so far, it is over then %s" % ["" if undone.is_empty() else undone])
+
+	# if Lio is beaten
+	for m: Array in [[2, "tide", "tides"], [3, "howl", "wolves"], [4, "stands", "walls"]]:
+		await does.call("own", Vector2(120, 262), m[0])
+		await until(func(): return it.state == m[1], 400)
+		await until(func(): return not group.call(m[2]).is_empty(), 100)
+		hero.hp = 1
+		hero.take_hit(5, Vector2(120, 220), HollowVanguard.HEAVY, 0)
+		await frames(20)
+		check(hero.dead and group.call(m[2]).is_empty() and not it.marker.visible, "if he is beaten they leave him alone (%s)" % m[2])
+		hero.dead = false
+		hero.play("idle")
+	Game.hero_hp = 100
+
+	# he who said nothing
+	stands.call(Vector2(60, 130), 4, Vector2(120, 190))
+	it.hp = it.least(4)
+	hero.safe_until = never
+	it._takes_the_floor(HollowVanguard.ELF)
+	await frames(1)
+	check(it.who == HollowVanguard.ELF and it.position == HollowVanguard.YOUNG and it.state == "still" and not it.is_in_group("foe") and it.seats[5].does == Council.Seat.EMPTY, "the last of them is there all at once, at the end of the road,")
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(it.hp == full and full == part.call(1.0 / 6.0), "and no blow reaches him")
+	await until(func(): return said.call("IT'S SHORTER WITH COMPANY."), 300)
+	check(said.call("IT'S SHORTER WITH COMPANY.") and it.old.position == it.old.goal, "somebody comes who has walked this road for seventy years: IT'S SHORTER WITH COMPANY.")
+	for n in 3:
+		await until(func(): return is_instance_valid(it.slab) and it.slab.landed and not it.slab.there(), 300)
+		if n == 0:
+			y0 = it.old.position.y                                                               # (there he has found a place in its O)
+		await until(func(): return not is_instance_valid(it.slab), 200)
+	check(absf(it.old.position.y - y0) < 1.0 and it.old.waits, "he doesn't go alone,")
+	hero.position = it.old.position + Vector2(-14, 4)
+	await until(func(): return is_instance_valid(it.slab) and not it.slab.there(), 200)
+	var y1: float = it.old.position.y
+	hero.position = it.old.position + Vector2(-14, 4)
+	await frames(30)
+	check(y1 - it.old.position.y > 10.0 and not it.old.waits, "but he does with somebody beside him (%d px in half a second)" % (y1 - it.old.position.y))
+	# (what is marked is what is hit: the picture and the rule)
+	var giant: Image = Game.tex(Council.SHEET % "giant").get_image()
+	for i in 2:
+		var differ := 0
+		for y in range(-25, 27):
+			for x in range(-41, 42):
+				var hits_: bool = Council.Slab.on_it(i, Vector2(x, y))
+				var inked := func(col: int, r: int) -> bool: return range(-r, r + 1).any(func(b): return range(-r, r + 1).any(func(a): return giant.get_pixel(col * 88 + 44 + x + a, i * 66 + 28 + y + b).a > 0.5))
+				if hits_ and not (inked.call(3, 1) and inked.call(5, 0)) or not hits_ and inked.call(3, 0) and not range(-1, 2).any(func(b): return range(-1, 2).any(func(a): return Council.Slab.on_it(i, Vector2(x + a, y + b)))):
+					differ += 1
+		check(differ < 9, "what is marked is what is hit, and there it lies (%d pixels differ)" % differ)
+	for how: String in ["in the O", "under it"]:
+		it.old.position.y = 288.0
+		await until(func(): return is_instance_valid(it.slab) and not it.slab.landed and Game.now() - it.slab.born > 400, 400)
+		var slab: Council.Slab = it.slab
+		again.call(slab.position + Vector2(Council.Slab.X[1] - (8.0 if how == "in the O" else 30.0), 2.0))
+		check(slab.holds(hero.position) == (how == "under it"), "a NO as wide as the road; Lio stands %s," % how)
+		await until(func(): return slab.landed, 120)
+		check(Game.now() - slab.born >= Council.Slab.WARNS and it.old.position.distance_to(slab.position + Vector2(Council.Slab.X[1], 0)) < 6.0, "(the old man stands in the O: he knows where it comes down)")
+		check(hero.hp == (1000 if how == "in the O" else 1000 - harm.call("giant")), "%s: %d" % [how, hero.hp])
+	hero.safe_until = never
+	it.old.position.y = 288.0
+	it.hp = it.least(4)
+	var shares := {}
+	for n in 1500:
+		if it.ending:
+			break
+		hero.position = it.old.position + Vector2(-14, 3)
+		shares[it.hp] = true
+		await frames(1)
+	check(it.ending and it.hp == 0 and shares.size() >= 3 and it.old.position == HollowVanguard.BEFORE, "with every third of the way there is less in his way %s, and then they stand face to face" % [shares.keys()])
+	check(it.state == "ends" and not it.is_in_group("foe"), "(nobody has struck him)")
+	again.call(Vector2(81, 214))
+	await until(func(): return is_instance_valid(it.slab) and it.slab.stays and it.slab.landed, 200)
+	await frames(2)
+	check(hero.hp == 1000 and it.slab.holds(hero.position), "once more it comes down, and does Lio nothing;")
+	await until(func(): return said.call("YES."), 200)
+	check(said.call("YES."), "YES.")
+	await until(func(): return it.slab.turns_at >= 0 and Game.now() - it.slab.turns_at > 1000, 200)
+	check(it.slab.two[0].position == Vector2(Council.Slab.X[1], 0) and it.slab.two[1].position == Vector2(Council.Slab.X[0], 0) and it.slab.two.all(func(l_): return l_.frame % 10 == 9) and not it.slab.is_queued_for_deletion(), "and its letters change places, and are of light: ON")
+	await until(func(): return it.anim == "elf_rise", 200)
+	check(it.anim == "elf_rise" and it.kerbs[5].lit_at >= 0, "he gets up, in his own colours,")
+	await until(func(): return group.call("lanterns").size() == 6, 200)
+	check(group.call("lanterns").size() == 6 and not it.sprite.visible, "and six lanterns go up")
+	await until(func(): return said.call("...GOODBYE."), 200)
+	check(said.call("...GOODBYE.") and it.seats.all(func(s): return s.does == Council.Seat.EMPTY), "...GOODBYE.")
+	await until(func(): return it.dome.visible and it.dome.frame == 4, 200)
+	check(it.dome.visible and it.dome.frame == 4, "at the end of the road the dark opens")
+	await until(func(): return it.dead, 200)
+	await frames(2)
+	check(it.dead and level().hud.title == "Shorter with company", "shorter with company")
 	await wait_for("overworld.gd", 900)
 
 

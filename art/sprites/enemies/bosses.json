@@ -2924,13 +2924,13 @@
   "name": "The Hollow Vanguard",
   "chapter": 25,
   "sheet": "enemies/hollow-vanguard.png",
-  "cell": 100,
+  "cell": 140,
   "anchor": [
-   50,
-   83
+   70,
+   127
   ],
-  "top": 20,
-  "shadowW": 40,
+  "top": 26,
+  "shadowW": 14,
   "dirs": [
    "east",
    "south-east",
@@ -2944,13 +2944,354 @@
   "anims": {
    "idle": [
     0,
-    4,
-    420
+    6,
+    167
    ],
-   "attack": [
+   "walk": [
     8,
-    7,
-    110
+    8,
+    83
+   ],
+   "dwarf_walk": [
+    16,
+    8,
+    83
+   ],
+   "orc_walk": [
+    0,
+    8,
+    83,
+    "enemies/hollow-vanguard-2.png"
+   ],
+   "queen_walk": [
+    8,
+    8,
+    83,
+    "enemies/hollow-vanguard-2.png"
+   ],
+   "chief_walk": [
+    16,
+    8,
+    83,
+    "enemies/hollow-vanguard-2.png"
+   ],
+   "elf_walk": [
+    0,
+    8,
+    83,
+    "enemies/hollow-vanguard-3.png"
+   ],
+   "dwarf_idle": [
+    8,
+    6,
+    167,
+    "enemies/hollow-vanguard-3.png"
+   ],
+   "orc_idle": [
+    16,
+    6,
+    167,
+    "enemies/hollow-vanguard-3.png"
+   ],
+   "orc_charge": [
+    0,
+    6,
+    83,
+    "enemies/hollow-vanguard-4.png"
+   ],
+   "queen_idle": [
+    8,
+    6,
+    167,
+    "enemies/hollow-vanguard-4.png"
+   ],
+   "queen_tide": [
+    16,
+    6,
+    83,
+    "enemies/hollow-vanguard-4.png"
+   ],
+   "chief_idle": [
+    0,
+    6,
+    167,
+    "enemies/hollow-vanguard-5.png"
+   ],
+   "elf_idle": [
+    8,
+    6,
+    167,
+    "enemies/hollow-vanguard-5.png"
+   ],
+   "elf_still": [
+    16,
+    6,
+    167,
+    "enemies/hollow-vanguard-5.png"
+   ],
+   "staff": [
+    0,
+    5,
+    83,
+    "enemies/hollow-vanguard-6.png"
+   ],
+   "dwarf_staff": [
+    8,
+    5,
+    83,
+    "enemies/hollow-vanguard-6.png"
+   ],
+   "dwarf_dig": [
+    16,
+    5,
+    83,
+    "enemies/hollow-vanguard-6.png"
+   ],
+   "dwarf_out": [
+    0,
+    5,
+    83,
+    "enemies/hollow-vanguard-7.png"
+   ],
+   "orc_staff": [
+    8,
+    5,
+    83,
+    "enemies/hollow-vanguard-7.png"
+   ],
+   "queen_staff": [
+    16,
+    5,
+    83,
+    "enemies/hollow-vanguard-7.png"
+   ],
+   "chief_staff": [
+    0,
+    5,
+    83,
+    "enemies/hollow-vanguard-8.png"
+   ],
+   "chief_leap": [
+    8,
+    5,
+    83,
+    "enemies/hollow-vanguard-8.png"
+   ],
+   "no": [
+    16,
+    4,
+    83,
+    "enemies/hollow-vanguard-8.png"
+   ],
+   "dazed": [
+    0,
+    4,
+    167,
+    "enemies/hollow-vanguard-9.png"
+   ],
+   "kneel": [
+    8,
+    4,
+    83,
+    "enemies/hollow-vanguard-9.png"
+   ],
+   "decree": [
+    16,
+    4,
+    167,
+    "enemies/hollow-vanguard-9.png"
+   ],
+   "dwarf_no": [
+    0,
+    4,
+    83,
+    "enemies/hollow-vanguard-10.png"
+   ],
+   "dwarf_dazed": [
+    8,
+    4,
+    167,
+    "enemies/hollow-vanguard-10.png"
+   ],
+   "dwarf_kneel": [
+    16,
+    4,
+    83,
+    "enemies/hollow-vanguard-10.png"
+   ],
+   "orc_no": [
+    0,
+    4,
+    83,
+    "enemies/hollow-vanguard-11.png"
+   ],
+   "orc_dazed": [
+    8,
+    4,
+    167,
+    "enemies/hollow-vanguard-11.png"
+   ],
+   "orc_kneel": [
+    16,
+    4,
+    83,
+    "enemies/hollow-vanguard-11.png"
+   ],
+   "queen_no": [
+    0,
+    4,
+    83,
+    "enemies/hollow-vanguard-12.png"
+   ],
+   "queen_dazed": [
+    8,
+    4,
+    167,
+    "enemies/hollow-vanguard-12.png"
+   ],
+   "queen_kneel": [
+    16,
+    4,
+    83,
+    "enemies/hollow-vanguard-12.png"
+   ],
+   "chief_no": [
+    0,
+    4,
+    83,
+    "enemies/hollow-vanguard-13.png"
+   ],
+   "chief_dazed": [
+    8,
+    4,
+    167,
+    "enemies/hollow-vanguard-13.png"
+   ],
+   "chief_kneel": [
+    16,
+    4,
+    83,
+    "enemies/hollow-vanguard-13.png"
+   ],
+   "elf_stamp": [
+    0,
+    4,
+    167,
+    "enemies/hollow-vanguard-14.png"
+   ],
+   "elf_kneel": [
+    8,
+    4,
+    83,
+    "enemies/hollow-vanguard-14.png"
+   ],
+   "no_windup": [
+    16,
+    3,
+    167,
+    "enemies/hollow-vanguard-14.png"
+   ],
+   "staff_windup": [
+    0,
+    3,
+    167,
+    "enemies/hollow-vanguard-15.png"
+   ],
+   "rise": [
+    8,
+    3,
+    167,
+    "enemies/hollow-vanguard-15.png"
+   ],
+   "dwarf_no_windup": [
+    16,
+    3,
+    167,
+    "enemies/hollow-vanguard-15.png"
+   ],
+   "dwarf_staff_windup": [
+    0,
+    3,
+    167,
+    "enemies/hollow-vanguard-16.png"
+   ],
+   "dwarf_rise": [
+    8,
+    3,
+    167,
+    "enemies/hollow-vanguard-16.png"
+   ],
+   "orc_no_windup": [
+    16,
+    3,
+    167,
+    "enemies/hollow-vanguard-16.png"
+   ],
+   "orc_staff_windup": [
+    0,
+    3,
+    167,
+    "enemies/hollow-vanguard-17.png"
+   ],
+   "orc_rise": [
+    8,
+    3,
+    167,
+    "enemies/hollow-vanguard-17.png"
+   ],
+   "orc_horns": [
+    16,
+    3,
+    167,
+    "enemies/hollow-vanguard-17.png"
+   ],
+   "queen_no_windup": [
+    0,
+    3,
+    167,
+    "enemies/hollow-vanguard-18.png"
+   ],
+   "queen_staff_windup": [
+    8,
+    3,
+    167,
+    "enemies/hollow-vanguard-18.png"
+   ],
+   "queen_rise": [
+    16,
+    3,
+    167,
+    "enemies/hollow-vanguard-18.png"
+   ],
+   "chief_no_windup": [
+    0,
+    3,
+    167,
+    "enemies/hollow-vanguard-19.png"
+   ],
+   "chief_staff_windup": [
+    8,
+    3,
+    167,
+    "enemies/hollow-vanguard-19.png"
+   ],
+   "chief_rise": [
+    16,
+    3,
+    167,
+    "enemies/hollow-vanguard-19.png"
+   ],
+   "chief_howl": [
+    0,
+    3,
+    167,
+    "enemies/hollow-vanguard-20.png"
+   ],
+   "elf_rise": [
+    8,
+    3,
+    167,
+    "enemies/hollow-vanguard-20.png"
    ],
    "dissolve": [
     0,
@@ -2958,6 +3299,67 @@
     40,
     "enemies/deaths/hollow-vanguard-dissolve.png"
    ]
+  },
+  "rig": {
+   "idle": "13 14 80 1 0 73 13 14 80 1 0 74 13 14 80 0 0 75 13 14 80 0 0 75 13 14 80 0 0 74 13 14 80 1 0 73",
+   "walk": "17 14 79 4 0 73 16 15 82 4 0 72 15 15 84 4 0 71 13 15 82 4 0 72 12 14 79 4 0 73 13 13 80 4 0 72 15 13 80 4 0 71 16 13 80 4 0 72",
+   "no_windup": "13 14 80 0 0 73 12 14 80 -4 0 72 11 14 80 -6 1 73",
+   "no": "18 14 80 12 3 70 17 14 80 9 2 71 17 14 80 9 2 71 15 14 80 4 0 73",
+   "staff_windup": "17 16 88 1 0 72 6 43 91 -3 0 73 -20 51 88 -6 0 74",
+   "staff": "31 46 60 6 1 70 56 -6 38 14 -3 66 26 -41 45 11 -6 66 28 -31 63 8 -4 69 22 9 81 4 0 71",
+   "dazed": "22 14 80 13 0 66 21 16 80 10 7 66 20 14 80 8 0 67 21 11 80 10 -7 66",
+   "kneel": "14 12 80 5 0 67 19 10 80 10 0 58 20 9 80 14 0 52 20 9 80 12 0 54",
+   "rise": "19 10 80 6 0 56 16 12 80 0 0 68 12 15 99 -2 0 73",
+   "decree": "15 18 86 0 0 73 13 31 96 -4 0 74 12 35 99 -6 0 76 40 21 92 6 0 71",
+   "dwarf_idle": "11 20 55 3 0 48 11 20 55 3 0 49 11 20 55 2 0 50 11 20 55 2 0 50 11 20 55 2 0 49 11 20 55 3 0 48",
+   "dwarf_walk": "14 19 54 6 0 48 13 20 57 6 0 48 11 20 59 6 0 47 10 20 57 6 0 48 9 19 54 6 0 48 10 18 55 6 0 48 11 18 55 6 0 47 12 18 55 6 0 48",
+   "dwarf_no_windup": "11 20 55 2 0 48 10 20 55 -2 0 48 9 20 55 -4 0 49",
+   "dwarf_no": "16 20 55 13 4 45 15 20 55 11 3 46 15 20 55 10 2 46 13 20 55 5 0 48",
+   "dwarf_staff_windup": "12 20 52 3 0 47 3 37 56 -1 1 48 -14 42 55 -4 1 50",
+   "dwarf_staff": "20 38 36 7 1 46 37 5 21 15 -4 41 19 -17 25 12 -7 42 19 -10 37 9 -4 44 15 15 48 5 -1 47",
+   "dwarf_dazed": "17 18 55 14 0 41 16 21 55 11 7 41 15 18 55 10 0 42 16 16 55 11 -7 41",
+   "dwarf_kneel": "10 18 55 7 0 46 14 16 55 11 0 42 15 15 55 14 0 39 15 15 55 13 0 40",
+   "dwarf_rise": "14 15 55 7 0 42 12 17 55 2 0 47 9 20 61 0 0 49",
+   "dwarf_dig": "8 2 65 -1 0 50 7 2 71 -2 0 53 14 2 55 14 0 39 11 2 30 8 0 18 8 2 7 4 0 -9",
+   "dwarf_out": "6 12 48 -1 0 24 9 22 87 0 0 61 18 24 73 4 0 56 13 17 55 10 0 41 11 20 55 4 0 47",
+   "orc_idle": "14 22 74 9 0 59 14 22 74 9 0 60 14 22 74 9 0 61 14 22 74 9 0 61 14 22 74 9 0 60 14 22 74 9 0 59",
+   "orc_walk": "19 21 73 12 1 58 17 22 76 12 1 58 15 22 78 12 0 57 13 22 76 12 0 58 12 21 73 12 -1 58 14 21 74 12 -1 58 15 20 74 12 0 57 17 21 74 12 0 58",
+   "orc_no_windup": "14 22 74 8 -1 59 13 22 74 4 -2 60 12 22 74 1 -2 61",
+   "orc_no": "19 22 74 18 6 54 18 22 74 16 5 56 18 22 74 16 5 56 16 22 74 11 1 58",
+   "orc_staff_windup": "18 23 74 9 1 58 5 48 79 4 3 59 -18 55 77 0 5 62",
+   "orc_staff": "29 49 50 13 2 56 52 2 30 21 -6 50 25 -30 35 16 -11 51 26 -21 52 14 -8 54 22 16 67 11 -2 57",
+   "orc_dazed": "23 21 74 19 0 50 22 23 74 17 7 50 21 21 74 15 0 51 22 18 74 17 -7 50",
+   "orc_kneel": "15 20 74 13 0 54 20 17 74 17 0 45 21 16 74 20 0 39 21 16 74 18 0 41",
+   "orc_rise": "20 17 74 14 0 44 17 19 74 8 0 55 13 23 86 6 0 60",
+   "orc_horns": "17 28 65 11 0 55 14 40 48 15 0 48 10 42 44 15 0 44",
+   "orc_charge": "31 40 45 26 3 45 27 40 48 26 2 46 19 40 47 26 -1 44 17 40 45 26 -3 45 21 40 43 26 -2 46 28 40 42 26 1 44",
+   "queen_idle": "13 13 78 0 0 70 13 13 78 0 0 71 13 13 78 0 0 72 13 13 78 0 0 72 13 13 78 0 0 71 13 13 78 0 0 70",
+   "queen_walk": "17 13 77 3 0 70 16 14 80 3 0 70 14 14 82 3 0 69 12 14 80 3 0 70 11 13 77 3 0 70 13 13 78 3 0 70 14 12 78 3 0 69 16 13 78 3 0 70",
+   "queen_no_windup": "13 13 78 -1 0 70 12 13 78 -5 1 70 11 13 78 -7 1 71",
+   "queen_no": "18 13 78 11 3 67 17 13 78 8 2 69 17 13 78 8 1 69 15 13 78 3 0 70",
+   "queen_staff_windup": "17 15 85 1 0 69 6 42 88 -4 -1 70 -20 49 84 -6 -1 72",
+   "queen_staff": "30 45 57 5 1 68 54 -6 36 13 -3 64 25 -41 43 10 -6 64 27 -31 61 7 -3 67 22 8 78 3 0 69",
+   "queen_dazed": "21 13 78 11 0 64 20 15 78 9 7 64 19 13 78 7 0 64 20 10 78 9 -7 64",
+   "queen_kneel": "14 12 78 4 0 64 18 9 78 9 0 56 19 8 78 12 0 50 19 8 78 11 0 52",
+   "queen_rise": "18 9 78 5 0 54 15 11 78 0 0 66 12 14 96 -3 0 71",
+   "queen_tide": "18 14 82 2 0 69 16 19 95 -3 0 71 12 24 100 -6 0 73 52 26 76 10 0 67 48 24 75 7 0 68 15 13 78 2 0 70",
+   "chief_idle": "13 17 74 5 0 61 13 17 74 5 0 62 13 17 74 5 0 63 13 17 74 5 0 63 13 17 74 5 0 62 13 17 74 5 0 61",
+   "chief_walk": "18 17 73 9 1 61 16 18 76 9 1 60 14 18 78 9 0 60 13 18 76 9 0 60 11 17 73 9 -1 61 13 16 74 9 -1 60 14 16 74 9 0 60 16 16 74 9 0 60",
+   "chief_no_windup": "13 17 74 4 0 61 12 17 74 1 -1 62 11 17 74 -2 -1 63",
+   "chief_no": "18 17 74 15 5 57 17 17 74 13 4 59 17 17 74 13 3 59 15 17 74 8 1 61",
+   "chief_staff_windup": "17 18 74 6 1 60 5 43 78 1 2 61 -18 50 76 -2 3 64",
+   "chief_staff": "28 45 51 10 2 58 51 -2 31 18 -5 53 24 -33 36 14 -9 54 25 -24 53 11 -6 57 21 12 68 8 -1 60",
+   "chief_dazed": "22 16 74 16 0 53 21 19 74 14 7 53 20 16 74 12 0 54 21 14 74 14 -7 53",
+   "chief_kneel": "14 15 74 10 0 56 18 13 74 14 0 48 19 12 74 17 0 42 19 12 74 15 0 44",
+   "chief_rise": "18 12 74 10 0 47 16 15 74 5 0 57 12 18 86 3 0 62",
+   "chief_leap": "14 39 45 10 0 47 26 41 83 18 0 60 26 39 98 15 0 68 50 26 75 20 0 60 51 27 28 21 0 40",
+   "chief_howl": "14 17 74 13 0 56 12 17 74 -4 0 61 12 17 74 -6 0 62",
+   "elf_idle": "13 13 76 1 0 67 13 13 76 1 0 68 13 13 76 1 0 69 13 13 76 1 0 69 13 13 76 1 0 68 13 13 76 1 0 67",
+   "elf_walk": "17 13 75 4 0 67 16 14 78 4 0 66 14 14 80 4 0 65 12 14 78 4 0 66 11 13 75 4 0 67 12 12 76 4 0 66 14 12 76 4 0 65 16 12 76 4 0 66",
+   "elf_still": "13 13 76 1 0 67 13 13 76 1 0 68 13 13 76 0 0 68 13 13 76 1 0 67 13 13 76 4 0 66 13 13 76 4 0 66",
+   "elf_stamp": "11 9 91 -2 0 68 9 9 99 -3 0 70 14 10 76 6 0 64 13 10 76 4 0 66",
+   "elf_kneel": "14 12 76 5 0 61 18 9 76 10 0 53 19 8 76 13 0 47 19 8 76 11 0 49",
+   "elf_rise": "18 9 76 6 0 52 15 11 76 0 0 63 11 14 92 -2 0 67"
   }
  },
  "caravan": {

@@ -83,6 +83,8 @@ func _ready() -> void:
 				boss = GloomColossus.new()
 			"herald":
 				boss = NightHerald.new()
+			"hollow-vanguard":
+				boss = HollowVanguard.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

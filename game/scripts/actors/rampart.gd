@@ -97,13 +97,14 @@ class Wall extends Node2D:
 class Frame extends Node2D:
 	## The dark round the arena, over everything: the army is wider than the wall, and he flies higher than the picture.
 	const FAR := 1400.0
+	var low := 306.0                                   # there the picture ends
 
 	func _init() -> void:
 		z_index = 90
 
 	func _draw() -> void:
 		var dark: Color = ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color")
-		for r: Rect2 in [Rect2(-FAR, -FAR, FAR * 2.0, FAR), Rect2(-FAR, 306, FAR * 2.0, FAR), Rect2(-FAR, -FAR, FAR, FAR * 2.0), Rect2(240, -FAR, FAR, FAR * 2.0)]:
+		for r: Rect2 in [Rect2(-FAR, -FAR, FAR * 2.0, FAR), Rect2(-FAR, low, FAR * 2.0, FAR), Rect2(-FAR, -FAR, FAR, FAR * 2.0), Rect2(240, -FAR, FAR, FAR * 2.0)]:
 			draw_rect(r, dark)
 
 
