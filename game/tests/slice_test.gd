@@ -7483,7 +7483,7 @@ func bargain() -> void:
 			for n in get_tree().get_nodes_in_group(g):
 				n.remove_from_group(g)
 				n.queue_free()
-		it.edge.visible = false
+		it.flood.visible = false
 		it.number.visible = false
 		for i in 6:
 			it.rests[i] = 0
@@ -7587,7 +7587,7 @@ func bargain() -> void:
 	hero.position = beside.call(one)
 	full = it.hp
 	it.take_hit(10, hero.position, blow)
-	check(it.state == "caught" and it.hp == full - 10 and not it.edge.visible and not it.marker.visible and it.mates[one].does == "comes" and it.raised == [one], "And now he strikes: whatever that one was doing, he breaks it off,")
+	check(it.state == "caught" and it.hp == full - 10 and not it.flood.visible and not it.marker.visible and it.mates[one].does == "comes" and it.raised == [one], "And now he strikes: whatever that one was doing, he breaks it off,")
 	await until(func(): return it.state == "reels", 60)
 	var took: int = Game.now() - it.state_at
 	check(it.state == "reels" and it.hp == full - 10 - part.call(ShadowLio.SHARE) and Lesson.far(it.mates[one].position, it.position) < 27.0 and (it.mates[one].position - it.from).dot(hero.position - it.from) < 0.0 and took < 40,
@@ -7745,18 +7745,27 @@ func bargain() -> void:
 	while it.state == "counts":
 		if shown.is_empty() or shown[-1] != it.number.frame:
 			shown.append(it.number.frame)
-			grows = grows and it.edge.long > last_
-			last_ = it.edge.long
+			grows = grows and it.flood.long > last_ and it.book.page == it.number.frame and it.lines.level == it.number.frame
+			last_ = it.flood.long
 		await frames(1)
-	check(absf(it.book.position.x - it.position.x) > 40.0 and (it.book.position.x - it.sword_x) * (it.number.position.x - it.sword_x) < 0.0, "(the Book stands on one side of him, the number on the other)")
-	check(shown == [0, 1, 2, 3] and grows and it.number.visible and it.blade.visible, "I can end this now: 9%, 99%, 999%, 9,999%; and so his sword grows")
-	check(it.state == "full" and it.edge.holds(hero.position) and it.edge.landed_at < 0, "over his head, and Lio sees where it will lie")
-	var held := it.edge.way
+	check(it.book.at == it.position + Vector2(Bargain.Book.NEAR, 0) and it.number.position.x > it.position.x + 10.0, "I can end this now: the Book comes to his side,")
+	check(shown == [0, 1, 2, 3] and grows and it.number.visible and it.lines.visible, "and writes: 9%, 99%, 999%, 9,999%; and with each the lines go once more round him")
+	var pages_ := Game.tex(Bargain.SHEET % "writes").get_image()
+	var light := range(4).map(func(n): return range(24, 32).reduce(func(sum, x): return sum + pages_.get_pixel(72 + x, n * 80 + 34).get_luminance() / 8.0, 0.0))        # (before it writes)
+	check(light[0] > light[1] and light[1] > light[2] and light[2] > light[3] and light[0] > 5.0 * light[3], "and its pages are darker each time (%s)" % [light.map(func(q): return snappedf(q, 0.01))])
+	check(not ResourceLoader.exists("res://assets/sprites/" + Bargain.SHEET % "blade"), "(his sword stays as long as it is in his hand)")
+	check(it.state == "full" and it.book.page == 4 and it.flood.holds(hero.position) and it.flood.landed_at < 0, "Now they are black, and Lio sees where all of it will run")
+	var held := it.flood.way
 	hero.position = Vector2(170, 240)
 	rests_ = Game.now()
 	await until(func(): return it.struck, 120)
-	check(Game.now() - rests_ > 850 and it.edge.way == held and hero.hp == 1000, "from now on it no longer turns: one can go,")
-	check(is_equal_approx(Bargain.Edge.half_at(0.0, 40.0), 20.0) and absf(Bargain.Edge.half_at(0.17, 43.0) - 16.4) < 0.3 and is_equal_approx(Bargain.Edge.half_at(0.62, 40.0), 40.0) and Bargain.Edge.half_at(1.0, 40.0) < 0.01, "(it is nowhere thinner than a broad row, but at its point)")
+	check(Game.now() - rests_ > 850 and it.flood.way == held and hero.hp == 1000, "from now on it no longer turns: one can go,")
+	check(is_equal_approx(Bargain.Ink.half_at(0.0, 262.0, 43.0), 17.0) and Bargain.Ink.half_at(131.0, 262.0, 43.0) == 30.0 and Bargain.Ink.half_at(236.0, 262.0, 43.0) > 40.0 and Bargain.Ink.half_at(262.0, 262.0, 43.0) < 0.01, "(it is a broad row where it leaves him, and broader and broader)")
+	var words_ := it.flood.get_children().filter(func(n): return n is Bargain.End)
+	check(words_.size() == 1 and words_[0].way == held and it.book.page == 5 and it.lines.level < 0, "And it is all gone: the pages are white, and on the floor lie two words")
+	check(Bargain.End.backwards(Vector2(-1, 0.2)) and Bargain.End.backwards(Vector2(0, -1)) and not Bargain.End.backwards(Vector2(0.2, 1)) and not Bargain.End.backwards(Vector2(1, -0.5)), "(that one can read from left to right, or down, whichever way they run)")
+	await until(func(): return it.book.page < 0 and it.book.at.y == Bargain.Book.AT.y, 160)
+	check(it.book.page < 0 and it.book.at.y == Bargain.Book.AT.y, "(and it goes back to its place)")
 	await does.call("end", Vector2(120, 262), Vector2(120, 170))
 	await until(func(): return it.struck, 400)
 	check(hero.hp == 1000 - harm.call("fell"), "or not")
@@ -7771,7 +7780,7 @@ func bargain() -> void:
 	hero.position = beside.call(2)
 	await frames(2)
 	it.take_hit(10, hero.position, blow)
-	check(it.state == "caught" and it.number.frame == 4 and not it.edge.visible and not it.blade.visible, "but with one of us behind him it is 0%")
+	check(it.state == "caught" and it.number.frame == 4 and not it.flood.visible and it.lines.level < 0 and it.book.page == 5, "but with one of us behind him it is 0%, and the ink runs off the pages")
 
 	# The Offer
 	await does.call("offer", Vector2(170, 260))
@@ -7872,7 +7881,7 @@ func bargain() -> void:
 		hero.hp = 1
 		hero.take_hit(5, Vector2(120, 220), ShadowLio.HEAVY, 0)
 		await frames(30)
-		check(hero.dead and it.raised.is_empty() and it.offer == null and group.call("offers").is_empty() and not it.edge.visible and not it.blade.visible and not it.marker.visible and it.strokes.is_empty(), "if he is beaten it is over (%s)" % m[0])
+		check(hero.dead and it.raised.is_empty() and it.offer == null and group.call("offers").is_empty() and not it.flood.visible and it.lines.level < 0 and not it.marker.visible and it.strokes.is_empty(), "if he is beaten it is over (%s)" % m[0])
 		hero.dead = false
 		hero.play("idle")
 

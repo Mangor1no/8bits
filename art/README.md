@@ -181,8 +181,8 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   writes `sprites/enemies/hollow-vanguard-{seat,road,dome,word,chip,wall,giant,shaft,mound,reed,wave,crest,foam,border,post,lamp,glow,lantern,light,spark}.png`. The six share one entry in `bosses.json`: the king's
   actions have plain names, those of the others begin with who it is (`dwarf_`, `orc_`, `queen_`, `chief_`, `elf_`).
   The round place of Shadow Lio, its dome as it opens, the Book as it flutters off, the great button in three sizes, the small one, the name in red paint stroke by stroke, a crack and bits of gold, the numbers from
-  9% to 9,999% (and 0%), the sword as it grows, his fire, the lantern's swing, ink that runs, blots, the six cracks, flakes of dried ink, and what Lio would have had: `python3 -m handdrawn.shadowlio.things` writes
-  `sprites/enemies/shadow-lio-{plaza,dome,bird,button,tile,paint,crackle,chunk,number,blade,flame,whirl,stream,blot,crack,flake,name,vision}.png`. His long shadows and the sword of ink where it comes down are
+  9% to 9,999% (and 0%), the Book as its pages turn black, the lines that wind round him, the two words in the ink (`writing.py`), his fire, the lantern's swing, ink that runs, blots, the six cracks, flakes of dried ink, and what Lio would have had: `python3 -m handdrawn.shadowlio.things` writes
+  `sprites/enemies/shadow-lio-{plaza,dome,bird,button,tile,paint,crackle,chunk,number,writes,lines,end,flame,whirl,stream,blot,crack,flake,name,vision}.png`. His long shadows and the sword of ink where it comes down are
   computed (`game/shaders/lane.gdshader`, `nib.gdshader`; `slShadows`, `SlInk` on the page). Where his cracks are in each drawing stands in `bosses.json` (`marks`), written by the rig.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):

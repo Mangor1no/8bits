@@ -2,15 +2,15 @@
 // yes: older, in the black of a Keeper, stronger than anybody, and alone. The one rule: he has done it all by himself, so there is nobody behind him. Behind Lio there are six, and each has brought a lamp. In their light
 // he throws six shadows; two of the six have an arm raised, and theirs are long and dark, with an edge in the colour of that light. Whoever stands in it has him between himself and that one; and when Lio strikes from there,
 // both do. His five moves are what the Book says. No More Waiting: he is there at once, and cuts, and cuts back, and swings the lantern once round himself. Your Friends Will Fall: black fire over one of the six, and over the
-// next; that one holds, so the place is behind him. Just Like You: he does what Lio does, on the other side of the middle, so it is Lio who decides whom he runs into. I Can End This Now: nine percent, ninety-nine, and so
-// much longer his sword gets. The Offer: a button as wide as the floor, and a small one, and that is NO. At half his strength the Book asks the six. In the end there is no small button any more: then it takes a NO.
+// next; that one holds, so the place is behind him. Just Like You: he does what Lio does, on the other side of the middle, so it is Lio who decides whom he runs into. I Can End This Now: nine percent, ninety-nine: the
+// Book writes at his side, its pages turn black, and what it writes goes round him; then he throws all of it. The Offer: a button as wide as the floor, and a small one, and that is NO. At half his strength the Book asks the six. In the end there is no small button any more: then it takes a NO.
 // The same moves as in the game, with its measures (shadow_lio.gd, bargain.gd; pictures: art/src/handdrawn/shadowlio/things.py). Lio walks here at 64 px a second, there at 76: so whatever he has to walk out of, or to,
 // takes its time here, and what comes after him is slower, by as much. What it shares with other fights is in combat-bedtime.js, combat-mirrors.js, combat-caravan.js, combat-troll.js, combat-scorpion.js,
 // combat-knight.js, combat-vanguard.js, combat-gate.js, combat-doubt.js, combat-herald.js and combat-council.js. Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
 'use strict';
 
 const SL_SHAPES = ['nomorewaiting', 'yourfriendswillfall', 'justlikeyou', 'icanendthisnow', 'theoffer'];
-const SL_PIC = Object.fromEntries(['plaza', 'dome', 'bird', 'button', 'tile', 'paint', 'crackle', 'chunk', 'number', 'blade', 'flame', 'whirl', 'stream', 'blot', 'crack', 'flake', 'name', 'vision'].map(k => [k, `enemies/shadow-lio-${k}.png`]));
+const SL_PIC = Object.fromEntries(['plaza', 'dome', 'bird', 'button', 'tile', 'paint', 'crackle', 'chunk', 'number', 'writes', 'lines', 'end', 'flame', 'whirl', 'stream', 'blot', 'crack', 'flake', 'name', 'vision'].map(k => [k, `enemies/shadow-lio-${k}.png`]));
 const SL_BOOK = 'npc/cleansed/the-book.png', SL_FRIENDS = ['kara', 'thorga', 'coralie', 'bramble', 'wren', 'ithiel'].map(k => `companions/${k}.png`);
 const SL_LAMPS = [[20, 190], [220, 190], [70, 112], [70, 268], [170, 268], [170, 112]], SL_HOMES = [[17, 215], [223, 215], [51, 107], [49, 277], [191, 277], [189, 107]];                     // the six, and where each of them stands beside his lamp
 const SL_ACROSS = [1, 0, 4, 5, 2, 3], SL_ROUND = [0, 2, 5, 1, 4, 3], SL_COLOURS = ['#ff7a30', '#78d0ff', '#5cecc8', '#ffb054', '#ffe06e', '#ecf2ff'];                                        // who stands across from whom; and one beside the other
@@ -30,15 +30,15 @@ const SL_HARM = { cut: 41, back: 41, swing: 36, fire: 36, mirror: 43, fell: 77, 
 const SL_WHAT = { cut: 'His sword', back: 'His sword, back', swing: 'His lantern', fire: 'Black fire', mirror: 'A stroke of ink', fell: '9,999%', paint: 'A letter of your name', accept: 'ACCEPT' };
 const SL_NAMES = { waiting: 'NO MORE WAITING.', fall: 'YOUR FRIENDS WILL FALL.', mirror: 'JUST LIKE YOU.', end: 'I CAN END THIS NOW.', offer: 'ONLY YOU.' };
 const SL_BLOW = 83, SL_PACE = 0.0606, SL_LOOP = 6, SL_NEAR = 50, SL_HALT = 38, SL_LUNGE = 9, SL_CUT = [62, 70], SL_WIDE = 75, SL_RING = [27, 74];                                          // ms: there it comes down; px a ms; px: a drawing of his walk; so close he cuts, and so close he comes with his dash; a step he makes into it; so far his sword reaches, there and back, and degrees to either side; between these two the lantern goes round
-const SL_POURS = [3, 4], SL_POUR = 30, SL_PAST = 32, SL_BURNS = 420, SL_CUTS = 3, SL_BAND = 18, SL_BEYOND = 26, SL_GLIDES = 0.139, SL_MEETS = 27, SL_TURNS_BY = 0.0021;                       // times; degrees; px beyond the lamp; ms; times; px; px past Lio; px a ms; so close to one of the six he runs into him; radians a ms, as his sword grows
-const SL_EDGE = [[70, 18], [120, 24], [180, 32], [262, 43]];                                                                // px over the ground, and half as wide: 9%, 99%, 999%, 9,999%
+const SL_POURS = [3, 4], SL_POUR = 30, SL_PAST = 32, SL_BURNS = 420, SL_CUTS = 3, SL_BAND = 18, SL_BEYOND = 26, SL_GLIDES = 0.139, SL_MEETS = 27, SL_TURNS_BY = 0.0021;                       // times; degrees; px beyond the lamp; ms; times; px; px past Lio; px a ms; so close to one of the six he runs into him; radians a ms, while it writes
+const SL_EDGE = [[70, 20], [120, 26], [180, 34], [262, 43]], SL_NARROW = 17, SL_LIES = [560, 300], SL_NEXT = 46, SL_WORDS = [0, 1, 2, -1, 2, 3, 4];                                         // px over the ground, and to either side at its end: 9%, 99%, 999%, 9,999%; and where it leaves him; ms: so long all of it lies there, or a stroke; px: so far from him the Book writes; T, H, E, N, D
 const SL_STAGE = [120, 105], SL_AT = [4, 86], SL_ALL = [232, 218], SL_SIZES = [[232, 218], [200, 188], [168, 158]], SL_SPOTS = [[56, 150], [184, 150], [56, 224], [184, 224], [120, 272]], SL_HOP = 104, SL_TILE = [44, 30];                              // the button, as wide as the floor; each time that somebody has signed it is a little smaller; and the small one
 const SL_UNROLLS = 500, SL_ROLLS = 340, SL_WRITES = [903, 808], SL_BETWEEN = 273, SL_CLOSES = [1069, 974], SL_HOPS = 285, SL_TERMS = 3444, SL_PRESSED = 594, SL_ALONE = 6000, SL_BRUSH = 17, SL_STAGES = [5, 4, 6], SL_WET = 42;                             // ms: a letter is on its way, and then the next; so long he stands on the small one; whoever has signed has nobody
 const SL_OPEN = 1.35, SL_SHARE = 0.026, SL_REFUSED = 0.024, SL_RECOVERS = [12469, 10094], SL_LULL = [4275, 3444], SL_LAST = 3919, SL_VISION = 1250;                                       // so much a blow does while he reels; so much of him goes when one of the six strikes him, and when Lio takes the small button; ms: then that one can again, and the next two raise their arms
 const SL_ENDS_SO = [600, 1900, 3800, 6300, 8000, 9100, 10800, 12300, 14200];                                                // ms, at the end: he cracks; they will; they did; he crumbles; it flees; a book; no to one; the dome opens; it is over
 
 const slOf = () => cb.bargain ??= { on: false, id: '', turn: 0, times: 0, lamps: [], mates: [], raised: [], rests: SL_LAMPS.map(() => -1000 - Math.random() * 500), ready: 0, useless: 0, inside: -1, from: [0, 0], goal: [0, 0], way: [0, 1], then: '', by: 0, walked: 0, still: true,
-  poured: -1, round: 1, count: -1, mark: null, marks: [], edge: null, number: { row: 0, since: -1e9, until: -1, x: 120, y: 58 }, sword: 120, cracks: Array(6).fill(null), book: { came: null, flips: -1e9, x: 120, beside: 0, gone: false }, offer: null, strokes: [], closing: null, stands: null,
+  poured: -1, round: 1, count: -1, mark: null, marks: [], edge: null, number: { row: 0, since: -1e9, until: -1, x: 120, y: 58, behind: 0 }, lines: { level: -1, pulled: null }, cracks: Array(6).fill(null), book: { came: null, flips: -1e9, x: 120, y: 87, beside: 0, gone: false, page: -1, since: 0, ms: 500 }, offer: null, strokes: [], closing: null, stands: null,
   hopped: false, grace: 0, deals: 0, asked: false, blows: 0, row: 0, again: 0, dome: null, told: {}, hit: 0, sees: null, bot: {}, up: '', words: null };
 const slIt = () => cb.enemies.find(o => o.boss && BOSSES[o.boss].bargain);
 const slAct = e => e?.act?.kind === 'bargain' ? e.act : null;
@@ -135,29 +135,31 @@ function slVision() {                                  // what he would have had
     for (let r = 0; r < q * 2; r += 4) blit(ctx, SL_PIC.vision, ((Math.floor(9 * Math.sin(r * 1.7 + ms * 0.05)) % 12) + 12) % 12, hgt / 2 - q + r, w - 12, Math.min(4, q * 2 - r), x + 6, top + r);                                                                  // the lines slip
   } });
 }
-const slHalfAt = (t, wide) => { const s = bdHeld((t - 0.16) / 0.44, 0, 1); return wide * (0.5 - 0.12 * Math.sin(Math.PI * Math.min(1, t / 0.34)) + 0.5 * s * s * (3 - 2 * s)) * (t < 0.66 ? 1 : Math.max(0, 1 - ((t - 0.66) / 0.34) ** 1.7)); };          // half as wide as his sword is there, from its grip (0) to its point (1): things.py, edge_of
+const slHalfAt = (t, long, wide) => { const end = Math.min(26, long * 0.3), past = Math.max(0, (t * long - long + end) / end); return (SL_NARROW + (wide - SL_NARROW) * t) * Math.sqrt(Math.max(0, 1 - past * past)); };                    // half as wide as it is there, from him (0) to its end (1): broader all the way, and round at its end
 function slOn(x, y, [ux, uy], long) {                  // of any place: how far it is along that line over the ground (0 to 1), and how far beside it
   return (px, py) => { const qx = px - x, qy = (py - y) / SL_FLAT; return [(qx * ux + qy * uy) / long, qx * uy - qy * ux]; };
 }
 const slBox = (x, y, [ux, uy], long, r) => { const gx = x + ux * long, gy = y + uy * long * SL_FLAT; return [Math.max(0, Math.min(x, gx) - r), Math.max(0, Math.min(y, gy) - r), Math.min(CB.W - 1, Math.max(x, gx) + r), Math.min(CB.H - 1, Math.max(y, gy) + r)]; };
-function slEdge(x, y, way, n) {                        // so long and so broad his sword will lie when it comes down
-  const [long, wide] = SL_EDGE[n], at = slOn(x, y, way, long); return Object.assign(avMark(slBox(x, y, way, long, wide), (px, py) => { const [t, off] = at(px, py); return t >= 0 && t <= 1 && Math.abs(off) <= slHalfAt(t, wide); }, (px, py, k) => at(px, py)[0] <= k), { x, y, way, n, deg: Math.atan2(way[1], way[0]) * 180 / Math.PI });
+function slEdge(x, y, way, n) {                        // so far and so broad all of it will run
+  const [long, wide] = SL_EDGE[n], at = slOn(x, y, way, long); return Object.assign(avMark(slBox(x, y, way, long, wide), (px, py) => { const [t, off] = at(px, py); return t >= 0 && t <= 1 && Math.abs(off) <= slHalfAt(t, long, wide); }, (px, py, k) => at(px, py)[0] <= k), { x, y, way, n, deg: Math.atan2(way[1], way[0]) * 180 / Math.PI });
 }
-class SlInk {                                          // as it lies there: his sword, of ink, with the slit of a nib; or a stroke with the brush. Then it dries, in flakes (nib.gdshader)
-  constructor(x, y, way, long, wide, brush) { Object.assign(this, { bargain: 'ink', ground: true, x: Math.round(x), y: Math.round(y), way, long, wide, brush, born: cb.g, until: cb.g + 700, seen: '' }); this.box = slBox(this.x, this.y, way, long, wide + 2).map(Math.round); bdAdd(this); }
+class SlInk {                                          // as it lies there: all of it, and two words in it; or a stroke with his sword. Then it dries, in flakes, from him on (ink.gdshader)
+  constructor(x, y, way, long, wide, brush) { Object.assign(this, { bargain: 'ink', ground: true, x: Math.round(x), y: Math.round(y), way, long, wide, brush, born: cb.g, lies: SL_LIES[+brush], until: cb.g + SL_LIES[+brush] + 400, seen: '' }); this.box = slBox(this.x, this.y, way, long, wide + 2).map(Math.round); bdAdd(this); }
   draw(ctx) {
-    const ms = cb.g - this.born, fill = this.brush ? Math.min(1, Math.ceil(ms / 28 + 0.5) / 4) : 1, dried = Math.floor(bdHeld((ms - 300) / 400, 0, 1) * 5) / 5, [x0, y0, x1, y1] = this.box, w = x1 - x0 + 1, h = y1 - y0 + 1; if (w < 1 || h < 1) return;
-    if (this.seen !== fill + '/' + dried) { this.seen = fill + '/' + dried; this.c ??= Object.assign(document.createElement('canvas'), { width: w, height: h }); this.paints(this.c.getContext('2d'), w, h, fill, dried); } ctx.drawImage(this.c, x0, y0);
+    const ms = cb.g - this.born, fill = Math.min(1, Math.ceil(ms / 28 + 0.5) / 4), dried = Math.floor(bdHeld((ms - this.lies) / 400, 0, 1) * 5) / 5, [x0, y0, x1, y1] = this.box, w = x1 - x0 + 1, h = y1 - y0 + 1; if (w < 1 || h < 1) return;
+    if (this.seen !== fill + '/' + dried) { this.seen = fill + '/' + dried; this.c ??= Object.assign(document.createElement('canvas'), { width: w, height: h }); this.paints(this.c.getContext('2d'), w, h, fill, dried); } ctx.drawImage(this.c, x0, y0); if (this.brush) return;
+    const [ux, uy] = this.way, back = ux < -0.35 || Math.abs(ux) <= 0.35 && uy < 0; SL_WORDS.forEach((_, k) => {                                  // whichever way it runs, one can read them
+      const which = SL_WORDS[back ? 6 - k : k], q = ms - k * 22, d = 42 + 31 * k; if (which >= 0 && q >= 0 && ms < this.lies + 200) blit(ctx, SL_PIC.end, which * 22, (q < 50 ? 0 : q < 170 ? 1 : q < this.lies ? 2 : 3) * 22, 22, 22, Math.round(this.x + ux * d) - 11, Math.round(this.y + uy * SL_FLAT * d) - 11); });
   }
   paints(p, w, h, fill, dried) {
     const im = p.createImageData(w, h), px = new Uint32Array(im.data.buffer), at = slOn(this.x, this.y, this.way, this.long), fl = Math.floor;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const X = this.box[0] + i, Y = this.box[1] + j, [t, off] = at(X, Y); if (t < 0 || t > 1) continue; const along = t * this.long, lit = off < 0, broad = this.wide; let in_;
+      const X = this.box[0] + i, Y = this.box[1] + j, [t, off] = at(X, Y); if (t < 0 || t > 1) continue; const along = t * this.long, lit = off < 0, broad = this.wide, wide = slHalfAt(t, this.long, broad), u = 11 * off / wide; let in_;
       if (this.brush) { const rag = 2.4 * slHash(fl(along / 3), lit ? 0 : 1); in_ = broad - Math.abs(off); if (in_ < rag || t > fill - 0.05 * slHash(fl(off / 2), 3) || t > 0.62 && slHash(fl(off / 1.6), 7) < (t - 0.62) * 1.9) continue; in_ -= rag; }          // the hairs of the brush run dry
-      else { in_ = slHalfAt(t, broad) - Math.abs(off); if (in_ < 0) continue; } if (slHash(fl((X - this.x) / 2), fl((Y - this.y) / 2)) < dried * 1.02) continue;
-      const line = Math.abs(off / broad + 0.36 * (1 - 0.35 * t)) < 0.075 - 0.05 * t; let c = 0xff1a0e0e;
-      if (in_ < 1.5) c = lit ? lcHue(0.918, 0.941, 0.98) : lcHue(0.384, 0.408, 0.518); else if (in_ < 3.2) c = lit ? lcHue(0.651, 0.682, 0.769) : lcHue(0.196, 0.204, 0.298); else if (!this.brush && Math.abs(off) < 1 && t > 0.1 && t < 0.62) c = lcHue(0.02, 0.01, 0.04);
-      else if (!this.brush && t > 0.07 && t < 0.84 && line) c = (along + 3 * off + 470) % 47 < 33 ? lcHue(0.588, 0.408, 0.965) : lcHue(0.402, 0.267, 0.722); else if (this.brush && slHash(fl(off / 1.5), 11) > 0.78 && slHash(fl(along / 38 + off), 5) > 0.3) c = lcHue(0.282, 0.165, 0.549);          // its light runs along it; the hairs
+      else { in_ = Math.min(wide - Math.abs(off) - 2.6 * slHash(fl(along / 5), lit ? 0 : 1) * Math.min(1, t * 10), (fill - t) * this.long - 9 * slHash(fl(u * 8 / 11), 3) + (fill < 1 ? 0 : 9)); if (in_ < 0) continue; }          // its edge is ragged, and so is its front as it runs
+      if (0.45 * slHash(fl((X - this.x) / 2), fl((Y - this.y) / 2)) + 0.55 * t < dried * 1.02) continue; const s = fl(u); let c = 0xff1a0e0e;
+      if (!this.brush && in_ < 1.6) c = lit || t > 0.93 ? lcHue(0.808, 0.667, 0.988) : lcHue(0.384, 0.235, 0.714); else if (!this.brush && in_ < 3.4) c = lit || t > 0.93 ? lcHue(0.384, 0.235, 0.714) : lcHue(0.196, 0.118, 0.384);
+      else if (!this.brush && u - s < 0.42 && slHash(s, 11) > 0.52 && slHash(fl(along / 23 + 7 * slHash(s, 2)), s) > 0.55) c = lit ? lcHue(0.329, 0.259, 0.525) : lcHue(0.196, 0.118, 0.384); else if (this.brush && slHash(fl(off / 1.5), 11) > 0.78 && slHash(fl(along / 38 + off), 5) > 0.3) c = lcHue(0.282, 0.165, 0.549);          // it runs out in streaks; the hairs of the brush
       else if (slHash(fl(along / 7), fl(off / 5)) > 0.66) c = lcHue(0.121, 0.075, 0.21); if (this.brush && in_ < 2.4) c = lit ? lcHue(0.573, 0.376, 0.902) : lcHue(0.282, 0.165, 0.549); px[j * w + i] = c;
     }
     p.putImageData(im, 0, 0);
@@ -235,11 +237,13 @@ function slClosing(ctx) {                              // the name is under it: 
   if (O.no) { O.small(ctx); frame(Math.floor(cb.g / 166) % 2 ? '#f0bc58' : '#fff6dc', O.no[0] - 26, O.no[1] - 19, 52, 38, 2); }                                                              // and there it doesn't
 }
 const slFlips = () => { slOf().book.flips = cb.g - 750; };
+const slWrites = (page, ms = 500) => Object.assign(slOf().book, { page, ms, since: cb.g }), slBlanks = () => { const { page } = slOf().book; if (page >= 0 && page < 5) slWrites(5); };          // 0 to 3 a number, 4 its pages are black, 5 all the ink runs off them; and then it begins again
 function slBook(ctx) {                                 // it comes down out of the dark, and turns its own pages
-  const N = slOf().book; if (N.came === null || N.gone) return; const ms = cb.g - N.came, k = bdHeld(ms / 1000, 0, 1), f = Math.floor((cb.g - N.flips) / 125), y = 87 - 72 - Math.round(110 * (1 - k) ** 2) - Math.round(1.5 * Math.sin(ms * 0.0026)); blit(ctx, SL_BOOK, (f < 18 ? f : Math.floor(ms / 167) % 16) * 72, f < 18 ? 80 : 0, 72, 80, Math.round(N.x) - 36, y);
+  const N = slOf().book, on = cb.g - N.since; if (N.came === null || N.gone) return; const ms = cb.g - N.came, k = bdHeld(ms / 1000, 0, 1), y = Math.round(N.y) - 72 - Math.round(110 * (1 - k) ** 2) - Math.round(1.5 * Math.sin(ms * 0.0026)); if (N.page === 5 && on >= 750) { N.page = -1; N.flips = cb.g - 1125; }
+  if (N.page >= 0) { blit(ctx, SL_PIC.writes, (N.page === 4 ? Math.floor(on / 83) % 6 : Math.min(5, Math.floor(on * 6 / N.ms))) * 72, N.page * 80, 72, 80, Math.round(N.x) - 36, y); return; } const f = Math.floor((cb.g - N.flips) / 125); blit(ctx, SL_BOOK, (f < 18 ? f : Math.floor(ms / 167) % 16) * 72, f < 18 ? 80 : 0, 72, 80, Math.round(N.x) - 36, y);
 }
 function slFlees() {                                   // no more offers. It shuts, hangs there for a moment, and flutters off into the dark
-  const N = slOf().book, g0 = cb.g, x0 = N.x, y0 = 87; N.gone = true; bdAdd({ bargain: 'bird', over: true, until: g0 + 2400, draw: ctx => {
+  const N = slOf().book, g0 = cb.g, x0 = N.x, y0 = N.y; N.gone = true; bdAdd({ bargain: 'bird', over: true, until: g0 + 2400, draw: ctx => {
     const ms = cb.g - g0, k = (ms - 900) / 1500; if (k < 0) { blit(ctx, SL_PIC.bird, Math.min(1, Math.floor(ms / 100)) * 72, 0, 72, 80, Math.round(x0) - 36, y0 - 72 + (ms > 500 ? Math.round(2 * Math.sin(ms * 0.02)) : 0)); return; }
     blit(ctx, SL_PIC.bird, (2 + Math.floor(ms / 75) % 4) * 72, 0, 72, 80, Math.round(x0 - 34 * Math.sin(k * 9) * (1 - 0.4 * k) + 60 * k) - 36, Math.round(y0 - 110 * k * k - 8 * Math.abs(Math.sin(k * 20))) - 72);
   } });
@@ -262,15 +266,16 @@ function slInto(e, st) { const a = slAct(e) ?? (e.act = { kind: 'bargain', A: sl
 function slRests(e, a, ms = BOSSES[e.boss].rest[slHalf()]) { slOf().mark = null; e.outside = e.away = false; e.since = cb.g; a.end = cb.g; a.rest = ms; }
 function slBegins(e, a) {                              // a round place, with a dome of dark over it, and nothing on it but the six
   const K = slOf(); K.on = true; [e.x, e.y] = [120, 146]; e.aim = 90; e.view = e.want = 2; PILLARS.length = 0; PILLARS.push(Object.assign([-20, SL_TOP, 280, 130], { hall: true })); a.A = { id: 'begins', name: 'Shadow Lio' };
-  K.lamps = SL_LAMPS.map((_, i) => new SlLamp(i)); K.mates = SL_LAMPS.map((_, i) => new SlMate(i)); bdAdd({ bargain: 'air', ground: true, update: step => slLives(e, step) }); bdAdd({ bargain: 'book', sortY: () => 87, draw: slBook }); bdAdd({ bargain: 'over', sortY: () => e.y + 0.2, draw: ctx => slOver(ctx, e) }); bdAdd({ bargain: 'number', over: true, draw: slNumber }); slEnter(e, a, 'waits');
+  K.lamps = SL_LAMPS.map((_, i) => new SlLamp(i)); K.mates = SL_LAMPS.map((_, i) => new SlMate(i)); bdAdd({ bargain: 'air', ground: true, update: step => slLives(e, step) }); bdAdd({ bargain: 'book', sortY: () => K.book.y - 46, draw: slBook }); bdAdd({ bargain: 'under', sortY: () => e.y - 0.2, draw: ctx => slLines(ctx, e, 0) }); bdAdd({ bargain: 'over', sortY: () => e.y + 0.2, draw: ctx => slOver(ctx, e) }); bdAdd({ bargain: 'number', sortY: () => K.number.behind, draw: slNumber }); slEnter(e, a, 'waits');
 }
+const slSide = e => e.x <= 120 ? 1 : -1;               // where there is more room beside him
 function slLives(e, step) {                            // whatever he does
   const K = slOf(), t = cb.g, st = slAct(e)?.st, N = K.book; K.marks = K.marks.filter(m => t - m.landed < 60); if (e.dead) return; const [ax, ay] = ['sinks', 'rises'].includes(st) ? K.goal : [e.x, e.y];
-  if (st === 'waits' || ay > 206 || Math.abs(ax - 120) > 62 || st === 'ends' && t - slAct(e).g0 > SL_ENDS_SO[3] + 1300) N.beside = 0; else if (['counts', 'full'].includes(st)) N.beside = K.number.x < K.sword ? 50 : -50; else if (!N.beside) N.beside = ax >= 120 ? -50 : 50;          // the Book is white, and he is black: it hovers beside him, not behind him, and the number has the other side
-  { const to = 120 + N.beside - N.x; N.x += Math.sign(to) * Math.min(Math.abs(to), 0.096 * step); } if (e.scripted) return; e.hp = Math.max(e.hp, slLeast(e)); if (st && st !== 'waits' && e.hp <= slLeast(e) && !['caught', 'reels', 'sinks', 'rises', 'asks'].includes(st)) { slAsksOrEnds(e); return; } slReady(e);
+  const near = !N.gone && (['raise', 'counts', 'full'].includes(st) || N.page === 5 || st === 'fell' && !slAct(e).did); if (st === 'waits' || ay > 206 || Math.abs(ax - 120) > 62 || st === 'ends' && t - slAct(e).g0 > SL_ENDS_SO[3] + 1300) N.beside = 0; else if (!N.beside) N.beside = ax >= 120 ? -50 : 50;                                                       // the Book is white, and he is black: it hovers beside him, not behind him. And to write for him it comes to where he is, till all has run off it
+  { const [gx, gy] = near ? [e.x + slSide(e) * SL_NEXT, e.y] : [120 + N.beside, 87], d = Math.hypot(gx - N.x, gy - N.y), q = d ? Math.min(1, (Math.abs(gy - N.y) > 0.01 ? 0.27 : 0.081) * step / d) : 0; N.x += (gx - N.x) * q; N.y += (gy - N.y) * q; } if (e.scripted) return; e.hp = Math.max(e.hp, slLeast(e)); if (st && st !== 'waits' && e.hp <= slLeast(e) && !['caught', 'reels', 'sinks', 'rises', 'asks'].includes(st)) { slAsksOrEnds(e); return; } slReady(e);
 }
 function slOff() {                                     // whatever is on its way comes to nothing
-  const K = slOf(); K.mark = null; K.edge = null; if (K.number.until < 0) K.number.on = false; for (const f of slAll('flame')) f.until = cb.g; K.strokes = []; K.closing = null; K.offer?.rolls(); K.offer = null; K.stands = null; K.poured = -1; for (const m of K.mates) if (m.does === 'holds') m.turns('stands');
+  const K = slOf(); K.mark = null; K.edge = null; K.lines.level = -1; slBlanks(); if (K.number.until < 0) K.number.on = false; for (const f of slAll('flame')) f.until = cb.g; K.strokes = []; K.closing = null; K.offer?.rolls(); K.offer = null; K.stands = null; K.poured = -1; for (const m of K.mates) if (m.does === 'holds') m.turns('stands');
 }
 function slAsksOrEnds(e) { const K = slOf(); slOff(); slLowers(); e.venom = e.burn = e.chill = e.static = e.rend = e.dazzleUntil = 0; e.marked = false; e.frozenUntil = e.stunUntil = e.pinnedUntil = e.statueUntil = 0; if (K.asked) { e.scripted = true; slSinksTo(e, SL_STAGE, 'last'); } else slSinksTo(e, SL_MID, 'asks'); }
 function slSinksTo(e, to, then) { const K = slOf(); K.from = [e.x, e.y]; K.goal = to; K.then = then; slInto(e, 'sinks'); if (K.id && then === 'offers') e.act.A = slMove('offer'); slBlot(e.x, e.y, 1400); }                          // into his own ink, and out of it somewhere else
@@ -361,16 +366,16 @@ function slCanEndIt(e, a, ms, k, over, step) {
   switch (a.st) {
     case 'raise': K.way = nhToHim(e); slSees(e); if (over) next('counts'); break;
     case 'counts': {
-      const n = Math.min(3, Math.floor(k * 4)); if (n !== K.count) { K.count = n; slCounts(n); slFlakes(e.x, e.y, 3, 18, 20); vgShakes(1 + (n >> 1), 120); } const to = nhToHim(e), was = Math.atan2(K.way[1], K.way[0]), turn = angDiff(Math.atan2(to[1], to[0]) * 180 / Math.PI, was * 180 / Math.PI) * Math.PI / 180, now = was + bdHeld(turn, -SL_TURNS_BY * step, SL_TURNS_BY * step);
-      K.way = [Math.cos(now), Math.sin(now)]; slSees(e); if (!K.edge || K.edge.n !== n || Math.abs(angDiff(now * 180 / Math.PI, K.edge.deg)) > 3 || over) K.edge = slEdge(Math.round(e.x), Math.round(e.y), K.way, n); K.edge.fill = 0; if (over) next('full'); break;
+      const n = Math.min(3, Math.floor(k * 4)); if (n !== K.count) { K.count = n; slCounts(n); slWrites(n, slFor('counts') / 4); K.lines = { level: n, pulled: null }; slFlakes(e.x, e.y, 3, 18, 20); vgShakes(1 + (n >> 1), 120); } const to = nhToHim(e), was = Math.atan2(K.way[1], K.way[0]), turn = angDiff(Math.atan2(to[1], to[0]) * 180 / Math.PI, was * 180 / Math.PI) * Math.PI / 180, now = was + bdHeld(turn, -SL_TURNS_BY * step, SL_TURNS_BY * step);
+      K.way = [Math.cos(now), Math.sin(now)]; slSees(e); if (!K.edge || K.edge.n !== n || Math.abs(angDiff(now * 180 / Math.PI, K.edge.deg)) > 3 || over) K.edge = slEdge(Math.round(e.x), Math.round(e.y), K.way, n); K.edge.fill = 0; if (over) { slWrites(4); next('full'); } break;
     }
-    case 'full': K.edge.fill = ms / (slFor('full') + SL_BLOW * 2); if (over) next('fell'); break;
+    case 'full': K.edge.fill = ms / (slFor('full') + SL_BLOW * 2); if (cb.g >= (K.flaked ?? 0)) { K.flaked = cb.g + 190; slFlakes(e.x, e.y, 1, 20, 60); } if (over) { K.lines.pulled = cb.g; next('fell'); } break;
     case 'fell':
-      if (!a.did && ms >= SL_BLOW * 2) { a.did = true; const M = K.edge; K.edge = null; slCounts(3, 260); vgShakes(6, 420); slHarms('fell', (x, y) => M.holds(Math.round(x), Math.round(y)), h.x - M.way[0] * 10, h.y - M.way[1] * 6); new SlInk(M.x, M.y, M.way, ...SL_EDGE[3], false); for (let i = 0; i < 7; i++) { const s = 34 + 30 * i, o = Math.random() * 52 - 26; slBlot(M.x + M.way[0] * s - M.way[1] * o, M.y + (M.way[1] * s + M.way[0] * o) * SL_FLAT); } }
+      if (!a.did && ms >= SL_BLOW * 2) { a.did = true; const M = K.edge; K.edge = null; slCounts(3, 260); slBlanks(); vgShakes(6, 420); slHarms('fell', (x, y) => M.holds(Math.round(x), Math.round(y)), h.x - M.way[0] * 10, h.y - M.way[1] * 6); new SlInk(M.x, M.y, M.way, ...SL_EDGE[3], false); for (let i = 0; i < 7; i++) { const s = 34 + 30 * i, o = Math.random() * 52 - 26; slBlot(M.x + M.way[0] * s - M.way[1] * o, M.y + (M.way[1] * s + M.way[0] * o) * SL_FLAT); } }
       if (over) next('stuck'); break;
     case 'stuck': if (over) slRests(e, a); break;
   }
-  const hand = slMark(e, 7); K.sword = e.x + (hand && a.st !== 'raise' ? hand[0] : -8); if (['raise', 'counts', 'full'].includes(a.st)) { const w = [34, 56, 80, 110, 34][K.number.row], off = 18 + w / 2; K.number.x = Math.round(bdHeld(K.sword + (K.sword <= 116 ? off : -off), w / 2 + 2, 238 - w / 2)); K.number.y = e.y >= 206 ? Math.round(e.y - 88) : 58; }          // beside his sword, on the side where there is room
+  if (['counts', 'full'].includes(a.st)) { const N = K.number, half = [34, 56, 80, 110, 34][N.row] / 2; N.x = Math.round(bdHeld(e.x + (slMark(e, 7)?.[0] ?? -8) + slSide(e) * (18 + half), half + 2, 238 - half)); N.y = e.y >= 206 ? Math.round(e.y - 88) : 58; N.behind = e.y - 90; }                    // over the Book, beside his sword, clear of those who stand at the back; and nobody is hidden by it
 }
 
 // ---- The Offer
@@ -457,10 +462,13 @@ function slMark(e, k) {                                // where one of the six c
   const K = slOf(); if (!e.up) return null; if (K.up !== e.up) { K.up = e.up; const [, act, d, f] = /^(\D+)(\d)\.(\d+)$/.exec(e.up), those = BOSSES[e.boss].marks[act][d].split(' '); K.word = those[Math.min(+f, those.length - 1)]; }
   const w = K.word.slice(k * 4, k * 4 + 4); return w[0] === '.' ? null : [+w.slice(0, 2) - 50, -w.slice(2)];
 }
-function slOver(ctx, e) {                              // his cracks: where one of them has struck him it stays open, and it glows in that one's light. And what the ink makes of his sword, over his head
+function slOver(ctx, e) {                              // his cracks: where one of them has struck him it stays open, and it glows in that one's light. And what the Book writes, before him
   const K = slOf(), a = slAct(e), x = Math.round(e.x), y = Math.round(e.y); if (e.away || e.dead) return;
   if (!(a?.st === 'ends' && cb.g - a.g0 > SL_ENDS_SO[3] + 420)) K.cracks.forEach((t, i) => { const m = t !== null && slMark(e, i); if (m) blit(ctx, SL_PIC.crack, (cb.g - t < 170 ? 0 : 1 + (Math.floor((cb.g - t) / 230) + i) % 2) * 13, i * 13, 13, 13, x + m[0] - 6, y + m[1] - 6); });
-  if (['counts', 'full'].includes(a?.st) && K.count >= 0) { const m = slMark(e, 7); if (m) blit(ctx, SL_PIC.blade, Math.floor(cb.g / 125) % 2 * 48, K.count * 146, 48, 146, x + m[0] - 24, y + m[1] + 50 - 138); }
+  slLines(ctx, e, 1);
+}
+function slLines(ctx, e, front) {                      // what it writes goes round him, once more with each number; and when he strikes, all of it runs up his sword
+  const N = slOf().lines, q = N.pulled === null ? -1 : Math.floor((cb.g - N.pulled) / 83); if (N.level < 0 || q > 1 || e.away || e.dead) return; blit(ctx, SL_PIC.lines, (q < 0 ? Math.floor(cb.g / 83) % 16 : 16 + q) * 64, (N.level * 2 + front) * 124, 64, 124, Math.round(e.x) - 32, Math.round(e.y) - 114);
 }
 function slPoly(ctx, pts) {                            // a flat shape, row by row: its edges stay hard
   const ys = pts.map(p => p[1]), y1 = Math.min(CB.H - 1, Math.ceil(Math.max(...ys))); for (let y = Math.max(0, Math.floor(Math.min(...ys))); y <= y1; y++) {

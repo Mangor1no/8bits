@@ -6,7 +6,7 @@ extends Boss
 ## of him is long and dark, and its edge has the colour of their light. Whoever stands in it has him between himself and that one; and when Lio strikes from there, both do, and he was looking the wrong way.
 ## His five moves are what the Book says. No More Waiting: he is there at once, and cuts, and cuts back, and swings the lantern once round himself; at his feet it is safe. Your Friends Will Fall: he pours black fire over one of
 ## the six, and over another; that one holds, so the place is behind him. Just Like You: he does what Lio does, on the other side of the middle, and cuts what lies between them; so it is Lio who decides whom he runs into. I Can
-## End This Now: nine percent, ninety-nine, and so on, and so much longer his sword gets; a blow from behind, and it is nothing. The Offer: a button as wide as the floor. A name writes itself on it, and then it holds. There is
+## End This Now: nine percent, ninety-nine, and so on: the Book writes at his side, its pages turn black, and what it writes goes round him; then he throws all of it. A blow from behind, and it is nothing. The Offer: a button as wide as the floor. A name writes itself on it, and then it holds. There is
 ## another one, small and plain. Who signs gets a glimpse of what he would have had, and is alone for a while.
 ## At half his strength the Book asks the six. In the end there is no small button any more: then it takes a NO.
 
@@ -94,10 +94,10 @@ const T := [600, 1900, 3800, 6300, 8000, 9100, 10800, 12300, 14200]            #
 var place := Bargain.Place.new()
 var shades := Bargain.Shades.new()
 var book := Bargain.Book.new()
-var edge := Bargain.Edge.new()
-var ink := Bargain.Edge.new()                          # the last stroke of it
+var flood := Bargain.Ink.new()                         # all of it
+var ink := Bargain.Ink.new()                           # the last stroke of it
 var number := Bargain.Number.new()
-var blade := Bargain.Blade.new()
+var lines: Bargain.Lines
 var cracks := Bargain.Cracks.new()
 var lamps: Array[Bargain.Lamp] = []
 var mates: Array[Bargain.Mate] = []
@@ -116,7 +116,7 @@ var walked := 0.0
 var times := 0
 var poured := -1                                       # over whom
 var count := -1
-var sword_x := 120.0
+var flakes_at := 0
 var round_ := 1                                        # so he goes round the ring, from one of the six to the next
 var offer: Bargain.Offer
 var closing: Bargain.Closing
@@ -155,10 +155,10 @@ func _ready() -> void:
 	shades.it = self
 	cracks.it = self
 	sprite.add_child(cracks)
-	add_child(blade)
+	lines = Bargain.Lines.round_(self)
 	var frame := Rampart.Frame.new()
 	frame.low = 304.0
-	for n: Node in [place, shades, book, edge, ink, number, frame]:
+	for n: Node in [place, shades, book, flood, ink, number, frame]:
 		get_parent().add_child.call_deferred(n)
 	for n in get_parent().get_children():              # there are no broken columns here
 		if n is Sprite2D and n.texture in [Game.tex("arena/column-a.png"), Game.tex("arena/column-b.png")]:
@@ -185,7 +185,7 @@ func _sets_up() -> void:
 		lamps.append(Bargain.Lamp.stands(get_parent(), i))
 		mates.append(Bargain.Mate.stands(self, i))
 		rests[i] = -1000 - randi() % 500
-	edge.strokes(Vector2(120, 40), Vector2.DOWN, 40, 18)                          # (drawn once behind the closed screen: a shader first used in the fight halts it)
+	flood.strokes(Vector2(120, 40), Vector2.DOWN, 40, 18)                         # (drawn once behind the closed screen: a shader first used in the fight halts it)
 	var hero := Lesson.hero_of(self)
 	if hero:
 		hero.swung.connect(_swung)
@@ -416,11 +416,12 @@ func _off() -> void:
 	## Whatever is on its way comes to nothing.
 	marker.visible = false
 	marker.tone = Marker.RED
-	if edge.landed_at < 0:
-		edge.visible = false
+	if flood.landed_at < 0:
+		flood.visible = false
 	if number.until < 0:
 		number.visible = false
-	blade.visible = false
+	lines.stops()
+	book.blanks()
 	for g in ["strokes", "flames"]:
 		for n in get_tree().get_nodes_in_group(g):
 			n.queue_free()
@@ -494,14 +495,21 @@ func _sinks_to(to: Vector2, next: String) -> void:
 
 
 func _makes_room() -> void:
-	## The Book is white, and he is black; it hovers beside him, not behind him.
+	## The Book is white, and he is black; it hovers beside him, not behind him. And to write for him it comes to where he is.
 	var at := goal if state in ["sinks", "rises"] else global_position
+	if state in ["raise", "counts", "full"] or book.page == 5 or state == "fell" and not struck:                   # (and there it stays till all has run off it)
+		book.goal = global_position + Vector2(side() * Bargain.Book.NEAR, 0)
+		return
 	if state == "waits" or state == "ends" and Game.now() - state_at > int(T[3]) + 1300 or at.y > 206.0 or absf(at.x - 120.0) > 62.0:
 		book.beside = 0.0
-	elif state in ["counts", "full"]:                  # and the number has the other side
-		book.beside = Bargain.Book.ASIDE * (1.0 if number.position.x < sword_x else -1.0)
 	elif book.beside == 0.0:
 		book.beside = Bargain.Book.ASIDE * (-1.0 if at.x >= 120.0 else 1.0)
+	book.goal = Bargain.Book.AT + Vector2(book.beside, 0)
+
+
+func side() -> float:
+	## Where there is more room beside him.
+	return 1.0 if global_position.x <= 120.0 else -1.0
 
 
 func _toward(hero: Hero) -> Vector2:
@@ -888,27 +896,35 @@ func _can_end_it(ms: int, k: float, over: bool, hero: Hero) -> void:
 			if n != count:
 				count = n
 				number.shows(n)
+				book.writes(n, _long(state) / 4)
+				lines.goes_round(n)
 				Bargain.Flake.rises(get_parent(), global_position, 3, 18.0, 20.0)
 				Game.shake(1 + n / 2, 120)
 			var turn := way.angle_to(_toward(hero))
 			way = way.rotated(clampf(turn, -TURNS_BY / 60.0, TURNS_BY / 60.0))
 			_face(way)
-			edge.mark(global_position, way, Bargain.Edge.LONG[n], Bargain.Edge.WIDE[n])
-			edge.progress = 0.0
+			flood.mark(global_position, way, Bargain.Ink.LONG[n], Bargain.Ink.WIDE[n])
+			flood.progress = 0.0
 			if over:
+				book.burns()
 				_enter("full")
 		"full":
-			edge.progress = float(ms) / (_long(state) + BLOW * 2)
+			flood.progress = float(ms) / (_long(state) + BLOW * 2)
+			if Game.now() >= flakes_at:
+				flakes_at = Game.now() + 160
+				Bargain.Flake.rises(get_parent(), global_position, 1, 20.0, 60.0)
 			if over:
+				lines.pulls()
 				_enter("fell")
 		"fell":
 			if not struck:
-				edge.progress = 1.0
+				flood.progress = 1.0
 			if ms >= BLOW * 2 and not struck:
 				struck = true
 				number.shows(3, 260)
-				var hit := edge.holds(hero.global_position)
-				edge.lands()
+				book.blanks()                          # that was all of it
+				var hit := flood.holds(hero.global_position)
+				flood.lands()
 				Game.shake(8, 420)
 				for i in 7:
 					var s := 34.0 + 30.0 * i
@@ -920,17 +936,9 @@ func _can_end_it(ms: int, k: float, over: bool, hero: Hero) -> void:
 		"stuck":
 			if over:
 				_rest(rest_ms)
-	if state in ["raise", "counts", "full"] or state == "fell" and ms < BLOW:
-		var hand := mark_of(7)
-		sword_x = global_position.x + (hand.x if hand.is_finite() else -8.0) if state != "raise" else global_position.x - 8.0
-		number.stands_beside(sword_x, global_position.y - 88.0 if global_position.y >= 206.0 else 22.0)
 	if state in ["counts", "full"]:
 		var point := mark_of(7)
-		blade.grows(maxi(0, count))
-		if point.is_finite():
-			blade.position = point + Vector2(0, 50)
-	else:
-		blade.visible = false
+		number.stands_over(global_position, global_position.x + (point.x if point.is_finite() else -8.0), side())
 
 
 # ---- The Offer
@@ -1144,7 +1152,7 @@ func _ends_so(ms: int, hero: Hero) -> void:
 	if ms >= T[4] and not told.has("flees"):
 		told["flees"] = true
 		book.visible = false
-		Bargain.Bird.flees(get_parent(), book.position)
+		Bargain.Bird.flees(get_parent(), book.at)
 	if ms >= T[5] and not told.has("book"):
 		told["book"] = true
 		says(SAID["book"], hero.global_position + Vector2(0, -46), 700, true)

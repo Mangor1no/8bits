@@ -11,7 +11,9 @@
     crackle   120 x 92, its middle at (60, 46): 3 a crack in the button spreads
     chunk     16 x 16: 3 bits of the button, each at 4 turns
     number    116 x 40, its middle at (58, 18), five rows: 9%, 99%, 999%, 9,999%, 0%
-    blade     48 x 146, its grip at (24, 138), four rows: the sword of ink as it grows, 2 of each
+    writes    72 x 80, its shadow at (36, 72), six rows: 6 for each number: the ink runs over the Book's pages, and it writes; 6 they are black, and the letters burn; 6 all of it runs off them (writing.py)
+    lines     64 x 124, his feet at (32, 114), two rows for each number, behind him and before him: 16 what it writes goes round him; and for the last 2 more, as it is drawn together
+    end       22 x 22, its foot at (11, 18), four rows: T, H, E, N and D, as they come, white, there, and gone
     flame     24 x 36, its foot at (12, 32), two rows, big and small: 4 the fire of his lantern
     whirl     168 x 112, its middle at (84, 56): 5 he swings it once round himself
     stream    24 x 84, its foot at (12, 78): 4 the ink runs out of the Book
@@ -34,7 +36,7 @@ from handdrawn.blackknight.things import LETTERS
 from handdrawn.hollow.road import BAYER, noise
 from handdrawn.hollow.things import disc, faces, outlined, paint
 
-from . import place
+from . import place, writing
 from .drawing import CRACKS, LIGHTS
 from .palette import PAL
 
@@ -61,6 +63,8 @@ GLYPHS = {
     'H': (.80, [('stem', .14, 0, 1), ('stem', .66, 0, 1), ('thin', .14, .52, .66, .52)]),
     'B': (.70, [('stem', .14, 0, 1), ('bow', .32, .76, .26, .24, -90, 90), ('bow', .32, .27, .32, .27, -90, 90), ('thin', .14, 1, .34, 1), ('thin', .14, .53, .34, .53), ('thin', .14, 0, .34, 0)]),
     'O': (.82, [('bow', .41, .5, .37, .5, 0, 360)]),
+    'N': (.84, [('stem', .14, 0, 1), ('stem', .70, 0, 1), ('thick', .16, 1, .68, 0)]),
+    'D': (.80, [('stem', .14, 0, 1), ('bow', .34, .5, .42, .5, -90, 90), ('thin', .14, 1, .36, 1), ('thin', .14, 0, .36, 0)]),
     'K': (.78, [('stem', .14, 0, 1), ('thin', .16, .40, .66, 1), ('thick', .32, .58, .68, 0), ('foot', .66, 1), ('foot', .70, 0)]),
     '9': (.66, [('bow', .33, .66, .29, .34, 0, 360), ('hook', .60, .62, .22, 0)]),
     '0': (.68, [('bow', .34, .5, .30, .5, 0, 360)]),
@@ -420,48 +424,6 @@ def number(row):
     return paint((116, 40), {(x - round(long / 2), y - h // 2): c for (x, y), c in px.items()}, (58, 18))
 
 
-TALL = 62, 84, 106, 126                             # px: so tall it stands over his hand
-WIDE = 7.0, 9.5, 12.5, 16.0                         # and so far it goes to either side
-
-
-def edge_of(t, wide):
-    """Half as wide as it is, so far from its grip to its point: it is drawn in above the guard, broad in the last third, and runs out into the point of a nib."""
-    return wide * (.50 - .12 * math.sin(math.pi * min(1, t / .34)) + .5 * smooth((t - .16) / .44)) * (1 if t < .66 else max(0, 1 - ((t - .66) / .34) ** 1.7))
-
-
-def blade(row, i):
-    """His sword, and what the ink makes of it."""
-    tall, wide, px = TALL[row], WIDE[row], {}
-    rag = noise(40 + 7 * i, 5)
-    for y in range(8, tall + 8):
-        t = (y - 8) / tall
-        half = edge_of(t, wide) + .9 * (rag(3, y) - .5) * (t > .1)
-        for x in range(-22, 23):
-            u = x + .5
-            if abs(u) < half:
-                k = u / half
-                c = 'y' if u < -half + 1.3 else 'x' if u < -half + 2.4 else 'v' if u > half - 1.2 else '2'
-                if -.42 < k < -.24 and t < .80:     # its light
-                    c = 'E' if (y + 3 * i) % 17 < 11 else 'V'
-                elif abs(k) < .09 and .1 < t < .62:                                                       # the slit of a nib,
-                    c = 'o'
-                elif c == '2' and rag(x * 1.5 + 40, y * .8 - 5 * i) > .66:
-                    c = '3'
-                px[x, y] = c
-    for x in range(-2, 2):                          # and its breathing hole
-        for y in range(round(.62 * tall) + 6, round(.62 * tall) + 10):
-            if row and (x, y) in px and abs(x + .5) + abs(y + .5 - round(.62 * tall) - 8) < 2.6:
-                px[x, y] = 'o'
-    outlined(px)
-    for n in range(3 + row):                        # drops come off it, upwards
-        a = random.Random(90 + n + 10 * row).random()
-        y = 20 + (a * 97 + 9 * i + 31 * n) % (tall - 10)
-        x = (1 if n % 2 else -1) * (edge_of((y - 8) / tall, wide) + 3 + (i + n) % 2)
-        for u, v, c in ((0, 0, 'N'), (0, 1, 'N'), (0, 2, 'P')):
-            px.setdefault((round(x) + u, round(y) + v), c)
-    return paint((48, 146), {(x, y): PAL[c] for (x, y), c in px.items()}, (24, 138))
-
-
 def flame(row, i):
     """The fire of his lantern, on the ground."""
     high, broad = ((28, 8.4), (17, 5.6))[row]
@@ -752,7 +714,9 @@ SHEETS = {
     'crackle': (1, 3, lambda row, i: crackle(i)),
     'chunk': (1, 12, lambda row, i: chunk(i)),
     'number': (5, 1, lambda row, i: number(row)),
-    'blade': (4, 2, blade),
+    'writes': (6, 6, writing.writes),
+    'lines': (8, writing.STEPS + 2, writing.lines),
+    'end': (4, 5, writing.end),
     'flame': (2, 4, flame),
     'whirl': (1, 5, lambda row, i: whirl(i)),
     'stream': (1, 4, lambda row, i: stream(i)),

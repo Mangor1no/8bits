@@ -2,11 +2,11 @@ class_name Bargain
 extends RefCounted
 ## What the fight with Shadow Lio is made of (shadow_lio.gd; the pictures: art/src/handdrawn/shadowlio/things.py). Six armies hold a ring of light, and in the middle of it stands Lio as he would be if he had said yes.
 ## Place: the round place, and the dome behind it. Lamp: one of the six; Mate: who has come with it. Shades: whoever stands in the light of six lamps throws six shadows. Book: it makes an offer.
-## Offer: a button as wide as the floor, and a small one; Stroke: where the next letter of a name will be; Closing: what is signed holds. Edge: his sword, as long as the ink makes it, and a stroke of its ink.
-## Number, Blade: how strong that makes one. Cracks: what is left of each who has come up behind him. Flame, Whirl, Blot, Bit, Flake, Stream, Name, No, Vision, Bird.
+## Offer: a button as wide as the floor, and a small one; Stroke: where the next letter of a name will be; Closing: what is signed holds. Ink: all that he throws at Lio, and a stroke of it; End: the two words
+## that lie there then. Number, Lines: how strong that makes one. Cracks: what is left of each who has come up behind him. Flame, Whirl, Blot, Bit, Flake, Stream, Name, No, Vision, Bird.
 
 const SHEET := "enemies/shadow-lio-%s.png"
-const PICTURES := ["plaza", "dome", "bird", "button", "tile", "paint", "crackle", "chunk", "number", "blade", "flame", "whirl", "stream", "blot", "crack", "flake", "name", "vision"]
+const PICTURES := ["plaza", "dome", "bird", "button", "tile", "paint", "crackle", "chunk", "number", "writes", "lines", "end", "flame", "whirl", "stream", "blot", "crack", "flake", "name", "vision"]
 const STEP := 83                                       # ms: a drawing
 const FLAT := 0.62                                     # the ground lies so flat
 const MID := Vector2(120, 190)
@@ -328,22 +328,53 @@ class No extends Node2D:
 # ---- the Book, and what it offers
 
 class Book extends Sprite2D:
-	## It comes down out of the dark, and turns its own pages. When he steps up beside it, it makes room for him.
+	## It comes down out of the dark, and turns its own pages. When he steps up beside it, it makes room for him; and to make him strong it comes to his side, and writes, and its pages turn black.
 	const AT := Vector2(120, 87)
 	const COMES := 1000                                # ms
 	const ASIDE := 50.0
+	const NEAR := 46.0                                 # px: so far from him it writes
+	const BEHIND := 46.0                               # px: it hovers, so whoever passes behind it goes before it
+	const PACE := [96.0, 320.0]                        # px a second: aside; to him, and back
+	const PAGE := Vector2i(6, 6)                       # drawings: of what it writes for him
 	var came := -1
 	var flips_from := -100000
 	var beside := 0.0
+	var at := AT                                       # its place on the floor
+	var goal := AT
+	var page := -1                                     # 0 to 3 a number, 4 it is black, 5 all the ink has run off it; else it does as it likes
+	var page_at := 0
+	var page_ms := 500
 
 	func _init() -> void:
-		texture = Game.tex("npc/cleansed/the-book.png")
-		hframes = 18
-		vframes = 2
 		centered = false
-		offset = Vector2(-36, -72)
-		position = AT
+		_takes("npc/cleansed/the-book.png", Vector2i(18, 2))
+		_stands(0.0)
 		visible = false
+
+	func _takes(sheet: String, drawings: Vector2i) -> void:
+		var t := Game.tex(sheet)
+		if texture == t:
+			return
+		frame = 0
+		texture = t
+		hframes = drawings.x
+		vframes = drawings.y
+
+	func _stands(up: float) -> void:
+		position = at - Vector2(0, BEHIND)
+		offset = Vector2(-36, BEHIND - 72.0 - up)
+
+	func writes(n: int, ms: int) -> void:
+		page = n
+		page_ms = ms
+		page_at = Game.now()
+
+	func burns() -> void:
+		writes(4, 500)
+
+	func blanks() -> void:
+		if page >= 0 and page < 5:
+			writes(5, 500)
 
 	func comes() -> void:
 		came = Game.now()
@@ -358,8 +389,17 @@ class Book extends Sprite2D:
 			return
 		var ms := Game.now() - came
 		var k := clampf(float(ms) / COMES, 0.0, 1.0)
-		position.x = move_toward(position.x, AT.x + beside, 96.0 * dt)
-		offset.y = -72.0 - roundf(110.0 * (1.0 - k) * (1.0 - k)) - roundf(1.5 * sin(ms * 0.0026))
+		at = at.move_toward(goal, float(PACE[int(not is_equal_approx(at.y, goal.y))]) * dt)
+		_stands(roundf(110.0 * (1.0 - k) * (1.0 - k)) + roundf(1.5 * sin(ms * 0.0026)))
+		var on := Game.now() - page_at
+		if page == 5 and on >= page_ms + 250:          # and it begins again
+			page = -1
+			flips_from = Game.now() - 9 * 125
+		if page >= 0:
+			_takes(SHEET % "writes", PAGE)
+			frame = page * PAGE.x + (on / STEP % PAGE.x if page == 4 else mini(PAGE.x - 1, on * PAGE.x / page_ms))
+			return
+		_takes("npc/cleansed/the-book.png", Vector2i(18, 2))
 		var f := (Game.now() - flips_from) / 125
 		frame = 18 + f if f < 18 else ms / 167 % 16
 
@@ -645,17 +685,18 @@ class Vision extends Node2D:
 			draw_texture_rect_region(Game.tex(SHEET % "vision"), Rect2(AT + Vector2(0, row), Vector2(SIZE.x, 4)), Rect2(posmod(int(9.0 * sin(y * 1.7 + ms * 0.05)), 12), row, SIZE.x - 12.0, 4))
 
 
-# ---- his sword
+# ---- its ink
 
-class Edge extends Node2D:
-	## So long and so broad his sword will lie when it comes down. The more percent, the more of it. Or a stroke of its ink.
+class Ink extends Node2D:
+	## So far it will run, and so broad, when he throws all of it. The more percent, the more of it. Or a stroke with his sword.
 	const LONG := [70.0, 120.0, 180.0, 262.0]          # px, over the ground
-	const WIDE := [18.0, 24.0, 32.0, 43.0]
-	const LIES := 300                                  # ms
+	const WIDE := [20.0, 26.0, 34.0, 43.0]             # to either side, at its end;
+	const NARROW := 17.0                               # and where it leaves him
+	const LIES := [560, 300]                           # ms: all of it, a stroke
 	const DRIES := 400
 	var way := Vector2.DOWN                            # over the ground
 	var long := 70.0
-	var broad := 18.0
+	var broad := 20.0
 	var progress := 0.0
 	var landed_at := -1
 	var brush := false
@@ -664,11 +705,13 @@ class Edge extends Node2D:
 		z_index = -1
 		visible = false
 		material = ShaderMaterial.new()
-		material.shader = preload("res://shaders/nib.gdshader")
+		material.shader = preload("res://shaders/ink.gdshader")
 
-	static func half_at(t: float, wide: float) -> float:
-		## Half as wide as it is there, from its grip (0) to its point (1): things.py, edge_of.
-		return wide * (0.5 - 0.12 * sin(PI * minf(1.0, t / 0.34)) + 0.5 * smoothstep(0.16, 0.6, t)) * (1.0 if t < 0.66 else maxf(0.0, 1.0 - pow((t - 0.66) / 0.34, 1.7)))
+	static func half_at(along: float, long_: float, wide: float) -> float:
+		## Half as wide as it is there: broader all the way, and round at its end.
+		var end := minf(26.0, long_ * 0.3)
+		var past := maxf(0.0, (along - long_ + end) / end)
+		return lerpf(NARROW, wide, along / long_) * sqrt(maxf(0.0, 1.0 - past * past))
 
 	func mark(at: Vector2, way_: Vector2, long_: float, broad_: float) -> void:
 		position = at.round()
@@ -687,16 +730,20 @@ class Edge extends Node2D:
 
 	func lands() -> void:
 		landed_at = Game.now()
-		Boss.Marker.slimmest = minf(Boss.Marker.slimmest, half_at(0.17, broad))
+		Boss.Marker.slimmest = minf(Boss.Marker.slimmest, NARROW)
+		var end := End.new()
+		end.way = way
+		add_child(end)
 
 	func holds(p: Vector2) -> bool:
 		var q := (p - position) / Vector2(1, FLAT)
-		var t := q.dot(way) / long
-		return t >= 0.0 and t <= 1.0 and absf(q.cross(way)) <= half_at(t, broad)
+		var along := q.dot(way)
+		return along >= 0.0 and along <= long and absf(q.cross(way)) <= half_at(along, long, broad)
 
 	func _process(_dt: float) -> void:
 		var ms := Game.now() - landed_at
-		if landed_at >= 0 and ms >= LIES + DRIES:
+		var lies := int(LIES[int(brush)])
+		if landed_at >= 0 and ms >= lies + DRIES:
 			visible = false
 		if not visible:
 			return
@@ -704,8 +751,8 @@ class Edge extends Node2D:
 		m.set_shader_parameter("line", way * long)
 		m.set_shader_parameter("broad", broad)
 		m.set_shader_parameter("kind", 0 if landed_at < 0 else 2 if brush else 1)
-		m.set_shader_parameter("fill", ceilf(progress * 5.0) / 5.0 if landed_at < 0 else minf(1.0, ceilf(ms / 28.0 + 0.5) / 4.0) if brush else 1.0)
-		m.set_shader_parameter("dried", 0.0 if landed_at < 0 else floorf(clampf(float(ms - LIES) / DRIES, 0.0, 1.0) * 5.0) / 5.0)
+		m.set_shader_parameter("fill", ceilf(progress * 5.0) / 5.0 if landed_at < 0 else minf(1.0, ceilf(ms / 28.0 + 0.5) / 4.0))
+		m.set_shader_parameter("dried", 0.0 if landed_at < 0 else floorf(clampf(float(ms - lies) / DRIES, 0.0, 1.0) * 5.0) / 5.0)
 		m.set_shader_parameter("colour", Boss.Marker.RED)
 		queue_redraw()
 
@@ -718,22 +765,52 @@ class Edge extends Node2D:
 		draw_rect(r.grow(2), Color.WHITE)
 
 
+class End extends Node2D:
+	## Two words lie in it, one letter after the other from him on; and whichever way it runs, one can read them.
+	const WORDS := [0, 1, 2, -1, 2, 3, 4]              # T, H, E, N, D
+	const FIRST := 42.0                                # px, over the ground
+	const NEXT := 31.0
+	const COMES := 22                                  # ms
+	var way := Vector2.DOWN
+	var born := Game.now()
+
+	static func backwards(way_: Vector2) -> bool:
+		return way_.x < -0.35 or absf(way_.x) <= 0.35 and way_.y < 0.0
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+		if Game.now() - born > int(Ink.LIES[0]) + 200:
+			queue_free()
+
+	func _draw() -> void:
+		var sheet := Game.tex(SHEET % "end")
+		for k in WORDS.size():
+			var which := int(WORDS[WORDS.size() - 1 - k if backwards(way) else k])
+			var ms := Game.now() - born - k * COMES
+			if which < 0 or ms < 0:
+				continue
+			var row := 0 if ms < 50 else 1 if ms < 170 else 2 if ms < int(Ink.LIES[0]) else 3
+			draw_texture_rect_region(sheet, Rect2((way * (FIRST + NEXT * k) * Vector2(1, FLAT)).round() - Vector2(11, 11), Vector2(22, 22)), Rect2(which * 22, row * 22, 22, 22))
+
+
 class Number extends Sprite2D:
-	## 9%. 99%. 999%. 9,999%.
+	## 9%. 99%. 999%. 9,999%. Nobody is hidden by it: it hangs behind all of them.
+	const WIDE := [34.0, 56.0, 80.0, 110.0, 34.0]      # px
+	const BEHIND := 90.0
 	var since := Game.now()
 	var until := -1
 
 	func _init() -> void:
 		Bargain.dress(self, "number", Vector2i(116, 40), Vector2i(58, 18))
-		z_index = 12
 		visible = false
 
-	const WIDE := [34.0, 56.0, 80.0, 110.0, 34.0]      # px
+	func stands_over(him: Vector2, sword: float, side: float) -> void:
+		## Over the Book, beside his sword, and clear of those who stand at the back.
+		var half: float = WIDE[frame] / 2.0
+		position = Vector2(clampf(sword + side * (18.0 + half), half + 2.0, 238.0 - half), him.y - BEHIND).round()
+		up = (52.0 if him.y < 206.0 else roundf(him.y) - 88.0) - position.y
 
-	func stands_beside(sword: float, y: float) -> void:
-		## Beside his sword, not behind it, on the side where there is room.
-		var off: float = 18.0 + WIDE[frame] / 2.0
-		position = Vector2(clampf(sword + (off if sword <= 116.0 else -off), WIDE[frame] / 2.0 + 2.0, 238.0 - WIDE[frame] / 2.0), y).round()
+	var up := 0.0
 
 	func shows(row: int, ms := -1) -> void:
 		frame = row
@@ -743,21 +820,48 @@ class Number extends Sprite2D:
 
 	func _process(_dt: float) -> void:
 		var ms := Game.now() - since
-		offset.y = -18.0 - (5.0 if ms < 83 else 2.0 if ms < 166 else 0.0)
+		offset.y = up - 18.0 - (5.0 if ms < 83 else 2.0 if ms < 166 else 0.0)
 		if until >= 0 and Game.now() >= until:
 			visible = false
 
 
-class Blade extends Sprite2D:
-	## What the ink makes of his sword, over his head.
-	func _init() -> void:
-		Bargain.dress(self, "blade", Vector2i(48, 146), Vector2i(24, 138))
-		visible = false
-		z_index = 1
+class Lines extends Node2D:
+	## What it writes goes round him, and once more with each number; and when he strikes, all of it runs up his sword.
+	const STEPS := 16                                  # drawings
+	var level := -1
+	var pulled := -1                                   # ms
+	var behind := Bargain.picture("lines", Vector2i(64, 124), Vector2i(32, 114))
+	var before := Bargain.picture("lines", Vector2i(64, 124), Vector2i(32, 114))
 
-	func grows(row: int) -> void:
-		visible = true
-		frame = row * 2 + Game.now() / 125 % 2
+	static func round_(him: Node2D) -> Lines:
+		var l := Lines.new()
+		l.visible = false
+		l.behind.visible = false
+		l.add_child(l.before)
+		him.add_child(l.behind)
+		him.move_child(l.behind, 0)
+		him.add_child(l)
+		return l
+
+	func goes_round(n: int) -> void:
+		level = n
+		pulled = -1
+
+	func pulls() -> void:
+		pulled = Game.now()
+
+	func stops() -> void:
+		level = -1
+
+	func _process(_dt: float) -> void:
+		if pulled >= 0 and Game.now() - pulled >= 2 * STEP:
+			stops()
+		visible = level >= 0
+		behind.visible = visible
+		if visible:
+			var i := Game.now() / STEP % STEPS if pulled < 0 else STEPS + mini(1, (Game.now() - pulled) / STEP)
+			behind.frame = level * 2 * behind.hframes + i
+			before.frame = (level * 2 + 1) * before.hframes + i
 
 
 class Cracks extends Node2D:
