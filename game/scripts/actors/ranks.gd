@@ -3,7 +3,7 @@ extends RefCounted
 ## What the Vanguard's fight is made of (long_night_vanguard.gd; the pictures: art/src/handdrawn/vanguard/things.py). A street of Concord, on the night when nobody came. The crowd stands shoulder to
 ## shoulder, and each one's shield covers the next, so nothing gets through; only the last in a row has nobody beside him. Trip that one, and they go down like dominoes, all the way to
 ## the one whom they carry.
-## Street: the paving, and later the morning on it. Windows: one of each people, and their light on the stones; they shut, one after another. Soldier: one of the crowd. Rank: a row of
+## Street: the square behind the gate, and later the morning on it. Windows: one of each people, and their light on the stones; they shut, one after another. Soldier: one of the crowd. Rank: a row of
 ## them, that knows who covers whom, and falls. And their drill: Wheel, a line that goes round him like the hand of a clock. Train: they go where he went. Ring: round Lio. Lane: two
 ## rows, and the way between them. Waves: row after row, down the street.
 
@@ -17,7 +17,7 @@ const BESIDE := 16.0                                   # px over the ground, fro
 const IRON := [0, 0, 1]                                # splinters: of a shield,
 const BRONZE := [2]                                    # of the captain's,
 const GOLD := [3]                                      # and of somebody who has nobody beside him
-const STREET := Rect2(14, 46, 212, 250)                # where one of them can stand
+const STREET := Rect2(-66, 46, 372, 250)               # where one of them can stand
 
 
 static func picture(name: String, cell: Vector2i, foot: Vector2i) -> Sprite2D:
@@ -83,10 +83,11 @@ static func glint(parent: Node, at: Vector2) -> void:
 class Street extends Sprite2D:
 	## Black water runs in its gutters. When all is over the sun comes over the roofs, and its light goes down the street.
 	const MORNING := 2600.0                            # ms: so long it takes to the end of it
+	const SLANT := 160.0                               # px: its edge lies aslant, as the roofs do
 	var dawns := -1
 
 	func _init() -> void:
-		Ranks.dress(self, "street", Vector2i(240, 304), Vector2i.ZERO)
+		Ranks.dress(self, "street", Vector2i(800, 400), -Vector2i(Stage.PICTURE))
 		z_index = -9
 
 	func _process(_dt: float) -> void:
@@ -97,21 +98,25 @@ class Street extends Sprite2D:
 	func _draw() -> void:
 		if dawns < 0:
 			return
-		var y := clampf((Game.now() - dawns) / MORNING, 0.0, 1.0) * 372.0
-		var lit := PackedVector2Array([Vector2.ZERO, Vector2(240, 0), Vector2(240, clampf(y, 0.0, 304.0))])
-		if y > 304.0:                                  # its edge lies aslant, as the roofs do
-			lit.append(Vector2(minf(240.0, (y - 304.0) / 68.0 * -240.0 + 240.0), 304.0))
-		lit.append(Vector2(0, clampf(y - 68.0, 0.0, 304.0)))
-		if y > 0.0:
-			var at := PackedVector2Array()
-			for p in lit:
-				at.append(p / Vector2(240, 304))
-			draw_polygon(lit, PackedColorArray([Color.WHITE]), at, Game.tex(SHEET % "dawn"))
+		var all := Vector2(800, 400)
+		var y := clampf((Game.now() - dawns) / MORNING, 0.0, 1.0) * (all.y + SLANT)                  # so far down it has got at the right
+		if y <= 1.0:
+			return
+		var lit := PackedVector2Array([Vector2.ZERO, Vector2(all.x, 0), Vector2(all.x, minf(y, all.y))])
+		if y > all.y:
+			lit.append(Vector2(all.x * (1.0 - (y - all.y) / SLANT), all.y))
+		if y > SLANT:
+			lit.append(Vector2(0, minf(y - SLANT, all.y)))
+		var at := PackedVector2Array()
+		for i in lit.size():
+			at.append(lit[i] / all)
+			lit[i] += Stage.PICTURE
+		draw_polygon(lit, PackedColorArray([Color.WHITE]), at, Game.tex(SHEET % "dawn"))
 
 
 class Windows extends Node2D:
 	## Six peoples, six windows; somebody stands behind each of them, and looks on. The last of them is shut when half of it is over.
-	const AT := [Vector2(15, 17), Vector2(47, 16), Vector2(78, 18), Vector2(163, 18), Vector2(194, 16), Vector2(225, 19)]          # human, elf, dwarf; the gate; orc, merfolk, beastkin
+	const AT := [Vector2(-51, 17), Vector2(7, 16), Vector2(64, 18), Vector2(176, 18), Vector2(234, 16), Vector2(292, 19)]          # human, elf, dwarf; the gate; orc, merfolk, beastkin
 	const ORDER := [2, 3, 4, 5, 0, 1]                  # as they walked out: dwarf, orc, merfolk, beastkin, human; and last of all the elf
 	const SHUTS := 110                                 # ms: a drawing
 	var shut_at: Array[int] = [-1, -1, -1, -1, -1, -1]
@@ -321,6 +326,7 @@ class Rank extends Node:
 	var held := false                                  # nobody can get at its end
 	var loose := false                                 # its beginning is an end, too
 	var to_him := true                                 # its beginning is where he stands
+	var worth := 1.0                                   # what each of them costs him: the longer the row, the less
 	var falling := 0                                   # -1: from its end to him; 1: from him outwards; 0: it stands
 	var at := 0                                        # who falls next
 	var next_at := 0
@@ -460,7 +466,7 @@ class Wheel extends Drill:
 	const WIDE := 13.0
 	var rank: Rank
 	var marker: Boss.Marker
-	var most := 7
+	var most := 10                                     # as many as it takes to the wall
 	var angle := 0.0
 	var way := 1.0
 	var stands := 290                                  # ms
@@ -477,6 +483,7 @@ class Wheel extends Drill:
 		w.stands = stands_
 		w.marker = w.mark()
 		w.rank = Rank.forms(it_)
+		w.rank.worth = 0.7
 		it_.get_parent().add_child(w)
 		return w
 
@@ -811,7 +818,7 @@ class Lane extends Drill:
 
 
 class Waves extends Drill:
-	## Row after row. Each is too short by one; and he comes up out of the last.
+	## Row after row, from wall to wall. In each there is a gap somewhere, and the two beside it have nobody; and he comes up out of the last.
 	const EVERY := 2350                                # ms from one to the next
 	const BEAT := 450                                  # a pace, and its share of the stand after it
 	const GOES := 210
@@ -819,44 +826,54 @@ class Waves extends Drill:
 	const PACES := 2                                   # and so many they take at a time: a broad strip of the street, not one row of its stones
 	const LAST := 292.0                                # px: no farther
 	const TOP := 54.0
-	const MEN := 12
+	const WALL := -58.0                                # px: there the first of them stands,
+	const PLACES := 23                                 # and so many places there are, from wall to wall
+	const GAP := 2                                     # nobody stands in these,
+	const EDGE := 3                                    # and so many stand to either side of them at the least
 	const RISES := 110.0                               # px: there they lift him up
 	const LEADS := 244.0                               # and so far he comes with them
 	var most := 3
-	var side := 1                                      # where the first of them is short: right, or left
+	var gap := 10                                      # where it is in the next of them: the first empty place
 	var rows: Array = []                               # of each: its ranks, how far down it is, since when it stands or goes, its marker, whether it goes, whether he is in it
 	var came := 0
 	var next_at := 0
 
-	static func comes(it_: LongNight, most_: int, side_: int) -> Waves:
+	static func comes(it_: LongNight, most_: int, x: float) -> Waves:
+		## The first gap isn't far from Lio.
 		var w := Waves.new()
 		w.it = it_
 		w.most = most_
-		w.side = side_
+		w.gap = clampi(roundi((x - WALL) / BESIDE) + [-5, 3].pick_random(), EDGE, PLACES - GAP - EDGE)
 		it_.get_parent().add_child(w)
 		return w
 
 	func _new_row() -> void:
 		var last := came == most - 1
-		var ranks: Array[Rank] = []
+		var parts: Array = []                          # each half of it comes down for itself
 		if last:                                       # from the middle outwards; the three in the middle will carry him
+			parts.append([])
 			for i in 3:
 				var r := Rank.forms(it)
-				var line: Array = [[104, 120, 136], [88, 72, 56, 40], [152, 168, 184, 200]][i]
+				var line: Array = [[104, 120, 136], range(88, -24, -16), range(152, 264, 16)][i]
 				r.held = i == 0
 				r.to_him = i > 0
+				r.worth = 0.65
 				for x: int in line:
 					r.joins(Vector2(x, TOP), 2)
-				ranks.append(r)
+				parts[0].append(r)
 		else:
-			var r := Rank.forms(it)
-			r.to_him = false
-			for i in MEN:
-				r.joins(Vector2(22 + 16 * i if side > 0 else 218 - 16 * i, TOP), 2)
-			ranks.append(r)
-		rows.append({"ranks": ranks, "y": TOP, "from": Game.now() + 260, "mark": mark(), "goes": false, "his": last})
+			for i in 2:                                # from either wall to the gap
+				var r := Rank.forms(it)
+				r.to_him = false
+				r.worth = 0.57
+				for k in (gap if i == 0 else PLACES - gap - GAP):
+					r.joins(Vector2(WALL + BESIDE * (k if i == 0 else PLACES - 1 - k), TOP), 2)
+				parts.append([r])
+			var on: int = randi_range(4, 7) * (1 if gap < 8 else -1 if gap > 13 else [-1, 1].pick_random())
+			gap = clampi(gap + on, EDGE, PLACES - GAP - EDGE)
+		for ranks: Array in parts:
+			rows.append({"ranks": ranks, "y": TOP, "from": Game.now() + 260, "mark": mark(), "goes": false, "his": last})
 		Ranks.say(it.get_parent(), Vector2(120, TOP + 4), "WE.")
-		side = -side
 		came += 1
 
 	func _physics_process(_dt: float) -> void:

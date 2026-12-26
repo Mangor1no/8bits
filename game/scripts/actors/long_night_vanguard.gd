@@ -9,13 +9,13 @@ extends Boss
 ## Follow the Banner: he runs, and they run after him, each in the steps of the one before; into their own file, too, if that is where Lio leads them.
 ## The Gauntlet: two rows, and their spears cross behind Lio. He who gets to the end of it stands before one whom nobody covers.
 ## Make Room!: for who stands too near.
-## How Many Waves? (from half his strength on): he goes down into the black water. Row after row comes down the street, and he out of the last of them.
+## How Many Waves? (from half his strength on): he goes down into the black water. Row after row comes down the street, with a gap in each, and he out of the last of them.
 
 ## The states of its moves: ms, the action, and which of its drawings are shown over that time (none: it loops).
 const OWN := {
 	"waits": [900, "rise", [0]],                       # an empty street, and black water in its drain
 	"rises": [1000, "rise", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9]],
-	"walks": [5200, "walk", []],
+	"walks": [7000, "walk", []],
 	"points": [560, "point_windup", [0, 1, 2]],
 	"halts": [332, "point", [0, 1, 2, 3]],
 	"wheels": [12000, "points", []],                   # (till the line has been round)
@@ -168,13 +168,13 @@ func loses_one(m: Ranks.Soldier, n: int) -> void:
 	Ranks.shards(get_parent(), m.position, 2, Ranks.IRON, 10.0, 6.0)
 	if n % 3 == 1:
 		Game.shake(1.5, 90)
-	_loses("one", m.position + Vector2(0, 6))
+	_loses("one", m.position + Vector2(0, 6), m.rank.worth)
 
 
-func _loses(how: String, where: Vector2) -> void:
+func _loses(how: String, where: Vector2, worth := 1.0) -> void:
 	if dead:
 		return
-	var much := maxi(1, roundi(max_hp * float(HURT[how])))
+	var much := maxi(1, roundi(max_hp * float(HURT[how]) * worth))
 	if not here():                                     # (nobody dies down there)
 		much = mini(much, hp - 1)
 		if much < 1:
@@ -238,7 +238,7 @@ func _next(hero: Hero) -> void:
 		"train":
 			_enter("gathers")
 		"lane":
-			_goes(Vector2(clampf(hero.global_position.x, 60.0, 180.0), ENDS[0] if hero.global_position.y > (ENDS[0] + ENDS[1]) / 2.0 else ENDS[1]), "invites")
+			_goes(Vector2(clampf(hero.global_position.x, Stage.LEFT + 60.0, Stage.RIGHT - 60.0), ENDS[0] if hero.global_position.y > (ENDS[0] + ENDS[1]) / 2.0 else ENDS[1]), "invites")
 		"waves":
 			_enter("sinks")
 
@@ -278,7 +278,7 @@ func _own(t: int, hero: Hero) -> void:
 					_enter("leads")
 		"walks":
 			if attack == "lane":
-				goal.x = clampf(hero.global_position.x, 60.0, 180.0)
+				goal.x = clampf(hero.global_position.x, Stage.LEFT + 60.0, Stage.RIGHT - 60.0)
 			var to := (goal - global_position) / GROUND
 			var step := minf(WALKS, to.length() * 60.0)
 			velocity = Ranks.toward(to.angle()) * step
@@ -370,7 +370,7 @@ func _own(t: int, hero: Hero) -> void:
 				sprite.visible = false
 				_enter("waves")
 				times += 1
-				Ranks.Waves.comes(self, 2 + times, 1 if hero.global_position.x > 120.0 else -1)
+				Ranks.Waves.comes(self, 2 + times, hero.global_position.x)
 		"waves":
 			if not _drills() and ranks.is_empty():     # all of them are down: he has to come alone
 				comes_up(HUB)
@@ -437,7 +437,7 @@ func _drawing(loop: bool) -> int:
 
 
 func _room() -> Rect2:
-	return Rect2(32, 74, 176, 212)
+	return Rect2(Stage.LEFT + 32, 74, 336, 212)
 
 
 # ---- Shoulder to Shoulder

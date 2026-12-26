@@ -249,7 +249,7 @@ const BOSS_FIGHT = {
     cleansed: { gone: true, who: 'a draw: Thorga, Wren, Coralie and Bramble stand with Lio, and he goes back into the blizzard. Where he stood lies page 8 of the journal' } },
   // ---- Arc 6 (Concord, in memory), 5-6 abilities each
   // The Echo's fight is in combat-echo.js, with the measures of the game (last_night.gd, whispers.gd): its hall is an oval, so everything comes back. In turn (LN_TURNS)
-  echo: { r: 15, hp: 50000, move: 'rooted', at: [120, 108], rest: [480, 420], motes: 'smoke', council: true, opens: 'shout',
+  echo: { r: 15, hp: 50000, move: 'rooted', at: [18, 172], rest: [480, 420], motes: 'smoke', council: true, opens: 'shout',
     where: 'Chapter 16, the council hall of drowned Concord',
     look: "Echo of the Last Night: a huge shadow that leans on the council table with both fists, six medals on its chain. In this hall all six peoples shouted at once, and nobody listened; and it has stayed here as an echo stays. It always has the last word. The hall is an oval: what is said at the table comes together again at one spot right across the floor, the Listening Stone. So everything comes back in here, and you can answer. Cleansed: the Council Stone, a round table with the signs of the six peoples.",
     phase2: { at: 0.5, say: '"Every light... goes out... eventually..." · now the night runs with its word', open: 'night' },
@@ -275,7 +275,7 @@ const BOSS_FIGHT = {
     phase2: { at: 0.5, say: 'the last window shuts · "How many waves are there?"', open: 'waves' },
     abilities: [
       { id: 'wheel', name: 'Shoulder to Shoulder', shape: 'shoulders', dmg: 45, anim: 'point',
-        tell: 'he points, and seven of them line up, from him to the wall; what the line goes over next is red', hits: 'the line goes round him like the hand of a clock, a step and a stand: 45. In the second half there are two', beat: 'stand where its end comes by, and strike the golden one. They all go down, and he with them: lying there he takes half as much again' },
+        tell: 'he points, and ten of them line up, from him to the wall; what the line goes over next is red', hits: 'the line goes round him like the hand of a clock, a step and a stand: 45. In the second half there are two', beat: 'stand where its end comes by, and strike the golden one. They all go down, and he with them: lying there he takes half as much again' },
       { id: 'ring', name: 'Close Ranks', shape: 'closeranks', dmg: 56, auto: false, anim: 'raise',
         tell: 'they come up round you, one after another, till the ring is shut (1.5 s); then it steps in twice, with a red ring on the floor', hits: 'all their spears at once: 56', beat: 'as long as it isn\'t shut the two beside the gap have nobody: strike one of them. Later: Step out between them' },
       { id: 'train', name: 'Follow the Banner', shape: 'followbanner', dmg: 52, file: 27, auto: false, anim: 'charge',
@@ -285,7 +285,7 @@ const BOSS_FIGHT = {
       { id: 'sweep', name: 'Make Room!', shape: 'makeroom', dmg: 45, auto: false, anim: 'sweep',
         tell: 'you stand too close to him: his banner goes back; a red ring round him (0.7 s)', hits: 'the banner, all the way round: 45, and it throws you high', beat: 'walk out of it, or Step' },
       { id: 'waves', name: 'How Many Waves?', shape: 'howmanywaves', dmg: 36, him: 52, auto: false, phase: 2, anim: 'rise',
-        tell: 'from half his HP: he goes down into the black water, and row after row comes down the street, two paces at a time; what it goes over next is red (0.5 s)', hits: 'a row goes over you: 36. Out of the last one they lift him up again: 52. And each time there is a wave more', beat: 'each row is too short by one. There, at its end, stands a golden one. If all of them are down he has to come up alone' },
+        tell: 'from half his HP: he goes down into the black water, and row after row comes down the street, from wall to wall, two paces at a time; what it goes over next is red (0.5 s)', hits: 'a row goes over you: 36. Out of the last one they lift him up again: 52. And each time there is a wave more', beat: 'in each row there is a gap, and the two beside it have nobody: they are golden. Strike them, or let the row go by you. If all of them are down he has to come up alone' },
     ],
     cleansed: { sheet: 'npc/cleansed/the-banner-of-concord.png', frame: [88, 96, 30, 82], dirs: ['down'], under: 'dawn', feet: [[0, 0, 19, 5]], who: 'the armour is empty. What they carried is the Banner of Concord: one sun with six rays, a ray for each people. Aldric has won, barely; it gets light in the street, and the windows stay shut' } },
   // The fight with the Shadows of Despair is in combat-despair.js, with the measures of the game (shadows_of_despair.gd, lamplight.gd): one light, and whoever stands in it has his back to it. In turn (DS_TURNS)

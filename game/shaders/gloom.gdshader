@@ -11,8 +11,8 @@ const vec3 EDGE = vec3(0.52, 0.46, 0.60);
 const vec3 WARM = vec3(0.84, 0.70, 0.64);
 const vec3 BRIGHT = vec3(1.0, 0.92, 0.78);
 
-uniform vec2 table = vec2(120.0, 92.0);
-uniform vec2 stone = vec2(120.0, 250.0);
+uniform vec2 table = vec2(18.0, 172.0);
+uniform vec2 stone = vec2(222.0, 172.0);
 uniform float comes = 0.0;                             // so far from the table it is night,
 uniform float goes = 0.0;                              // and so far from the Stone it is day again
 uniform vec3 pools[8];                                 // x, y, and how wide

@@ -13,13 +13,14 @@ const LETTERS := "BOMHEY!"
 enum { ITS, PALE, HIS }                                # who says it: the Echo, its echo, or Lio
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const MID := Vector2(120, 171)
-const HALF := 100.0                                    # px from there to the wall, across,
-const LONG := 187.0                                    # and up and down, over the ground
-const TABLE := Vector2(120, 92)
-const STONE := Vector2(120, 250)
-const WHOLE := 374.0                                   # px over the ground: from the one to the other by the wall, whichever way
-const SEATS := [Vector2(20, 124), Vector2(15, 171), Vector2(20, 218), Vector2(220, 124), Vector2(225, 171), Vector2(220, 218)]      # human, dwarf, merfolk; beastkin, orc, elf
+const MID := Vector2(120, 172)
+const HALF := 200.0                                    # px from there to the wall, across: the hall lies on its side,
+const LONG := 172.0                                    # and up and down, over the ground
+const TABLE := Vector2(18, 172)
+const STONE := Vector2(222, 172)
+const WHOLE := 400.0                                   # px over the ground: from the one to the other by the wall, whichever way
+const SEATS := [Vector2(-18, 98), Vector2(120, 76), Vector2(258, 98), Vector2(-27, 253), Vector2(120, 278), Vector2(267, 253)]      # at the back: human, dwarf, merfolk; before us: beastkin, orc, elf
+const BESIDE := [-10, 10, 10, -10, -10, 10]            # px: there stands each one's lamp
 const MEDAL := [0, 2, 4, 5, 3, 1]                      # which one is whose (its rows in the sheet)
 const COLUMN := 14.0                                   # px: half as broad as a column
 const LOUD := [0]                                      # splinters: of a shout,
@@ -68,8 +69,7 @@ static func within(p: Vector2, much := 0.92) -> Vector2:
 
 static func wall(i: int) -> Vector2:
 	## Where the wall is that a seat stands at: there its way turns.
-	var y: float = SEATS[i].y - MID.y
-	return MID + Vector2((-1.0 if SEATS[i].x < MID.x else 1.0) * HALF * sqrt(1.0 - pow(y / (LONG * GROUND.y), 2.0)), y)
+	return within(SEATS[i], 1.0)
 
 
 static func way(i: int, s: float) -> Vector2:
@@ -122,7 +122,7 @@ static func walls() -> StaticBody2D:
 class Hall extends Sprite2D:
 	## The light of the sea wanders over it.
 	func _init() -> void:
-		Whispers.dress(self, "hall", Vector2i(240, 320), Vector2i(0, 16))
+		Whispers.dress(self, "hall", Vector2i(800, 400), -Vector2i(Stage.PICTURE))
 		z_index = -9
 
 	func _process(_dt: float) -> void:
@@ -141,10 +141,10 @@ class Bubbles extends Node2D:
 
 	func _draw() -> void:
 		var t := Game.now()
-		for i in 16:
+		for i in 26:
 			var ms: float = fmod(t + i * 977.0, 7000.0 + 430.0 * (i % 5)) / 1000.0
-			var p := Vector2([4, 233, 12, 226, 60, 190, 118, 235][i % 8] + 2.0 * sin(ms * 2.4 + i), [296, 290, 250, 150, 40, 62, 34, 220][(i * 3) % 8] - ms * 14.0).round()
-			if Whispers.rim(p) > 1.28 and p.y > -14.0:
+			var p := Vector2([-92, 334, -150, 390, 30, 206, 118, 352, -124, 300, -60, 420, -180][i % 13] + 2.0 * sin(ms * 2.4 + i), [296, 290, 250, 150, 40, 62, 34, 220, 320, 130, 312, 270, 190][(i * 5) % 13] - ms * 14.0).round()
+			if Whispers.rim(p) > 1.28:
 				draw_rect(Rect2(p, Vector2.ONE * (1 + i % 2)), TONES[i % 2])
 
 
@@ -201,7 +201,7 @@ class Sound extends Node2D:
 		var feet := Drift.columns(it_.get_parent()).map(func(c): return Whispers.ground(c.get_center()))
 		for i in RAYS:
 			var d := to.rotated(PI + TAU * i / RAYS)
-			var far_ := (LONG * LONG - s.home.length_squared()) / (LONG - s.home.length() * d.dot(to))
+			var far_ := (HALF * HALF - s.home.length_squared()) / (HALF - s.home.length() * d.dot(to))
 			var turn := s.home + d * far_
 			var stop := INF
 			for q: Vector2 in feet:
@@ -493,7 +493,7 @@ class Seat extends Sprite2D:
 		Whispers.dress(s, "ghost", Vector2i(48, 48), Vector2i(24, 42))
 		s.position = SEATS[i]
 		s.self_modulate.a = 0.0
-		s.lamp.position = Vector2(-9 if SEATS[i].x < MID.x else 9, 3)
+		s.lamp.position = Vector2(BESIDE[i], 3)
 		s.lamp.frame = i % 4
 		s.bubble.position = Vector2(0, -32)
 		s.bubble.visible = false
@@ -572,7 +572,7 @@ class Here extends Node2D:
 class Balloon extends Sprite2D:
 	## It flies over the hall, comes back from the wall, smaller, and once more. Whatever it says, nobody could tell.
 	const WIDE := [12.0, 9.0, 7.0]                     # px over the ground
-	const FAST := [92.0, 80.0, 70.0]
+	const FAST := [100.0, 87.0, 76.0]
 	const HIGH := 15.0
 	var it: LastNight
 	var size := 0
@@ -711,6 +711,7 @@ class Fist extends Sprite2D:
 class Gloom extends Node2D:
 	## Every light goes out. The night runs over the floor with its last word, and the day comes back with the answer.
 	const NIGHT := Color(0.44, 0.42, 0.68)             # what stands in it
+	const ALL := 760.0                                 # px over the ground: from either place to the end of all that is seen
 	var it: LastNight
 	var word: Sound                                    # with this it comes,
 	var answer: Sound                                  # and with this it goes
@@ -726,6 +727,8 @@ class Gloom extends Node2D:
 		visible = false
 		material = ShaderMaterial.new()
 		material.shader = preload("res://shaders/gloom.gdshader")
+		material.set_shader_parameter("table", TABLE)
+		material.set_shader_parameter("stone", STONE)
 
 	func falls(with_: Sound) -> void:
 		word = with_
@@ -755,12 +758,12 @@ class Gloom extends Node2D:
 	func _process(dt: float) -> void:
 		if falling:                                    # as fast as the word, and on, when that has got there
 			comes = word.gone if is_instance_valid(word) else comes + 170.0 * dt
-			if comes > 460.0:
-				comes = 460.0
+			if comes > ALL:
+				comes = ALL
 				falling = false
 		if lifting:
 			goes = answer.gone if is_instance_valid(answer) else goes + 215.0 * dt
-			if goes > 420.0:
+			if goes > ALL:
 				ends()
 		visible = there()
 		if shine:
@@ -789,7 +792,7 @@ class Gloom extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(0, -16, 240, 320), Color.WHITE)
+		draw_rect(Stage.SEEN, Color.WHITE)
 
 
 class Shine extends Node2D:
@@ -819,4 +822,4 @@ class Shine extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(0, -16, 240, 320), Color.WHITE)
+		draw_rect(Stage.SEEN, Color.WHITE)

@@ -62,7 +62,7 @@ function avMark([x0, y0, x1, y1], holds, filled) {     // filled(x, y, k): of wh
   x0 = Math.max(CB.L, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(CB.R - 1, Math.ceil(x1)); y1 = Math.min(CB.H - 1, Math.ceil(y1));
   const w = x1 - x0 + 1, is = new Uint8Array(w * (y1 - y0 + 1)), at = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && is[(y - y0) * w + x - x0] === 1, parts = {}, M = { fill: 0, landed: null, holds };
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) is[(y - y0) * w + x - x0] = holds(x, y) ? 1 : 0;
-  const scan = test => { const runs = []; for (let y = y0; y <= y1; y++) for (let x = x0, a = -1; x <= x1 + 1; x++) { const q = at(x, y) && test(x, y); if (q && a < 0) a = x; else if (!q && a >= 0) { runs.push([a, y, x - a]); a = -1; } } return runs; };
+  const scan = test => { const runs = []; for (let y = y0; y <= y1; y++) for (let x = x0, a = null; x <= x1 + 1; x++) { const q = at(x, y) && test(x, y); if (q && a === null) a = x; else if (!q && a !== null) { runs.push([a, y, x - a]); a = null; } } return runs; };
   const edge = scan((x, y) => !at(x - 2, y) || !at(x + 2, y) || !at(x, y - 1) || !at(x, y + 1));
   M.draw = ctx => {
     if (M.landed !== null && cb.g - M.landed >= 60) return; const tone = M.landed === null ? M.red ?? LC_RED : LC_WHITE, k = M.landed === null ? Math.ceil(bdHeld(M.fill, 0, 1) * 4) / 4 : 1;

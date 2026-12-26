@@ -11,7 +11,7 @@ const PICTURE := Vector2(-280, -48)                    # the upper left corner o
 const SEEN := Rect2(-380, -148, 1000, 600)             # more than the widest screen shows of it
 const UPRIGHT := Rect2(0, 0, 240, FOOT)                # the fights still laid out for a narrow one: the wide one's middle part
 const NARROW := [
-	"echo", "vanguard", "despair", "thornwall", "codex", "keeper-21", "lios-doubt",
+	"despair", "thornwall", "codex", "keeper-21", "lios-doubt",
 	"colossus", "herald", "hollow-vanguard", "shadow-lio"]
 
 

@@ -3331,6 +3331,7 @@ func echo() -> void:
 	await until(func(): return it.state == "rest", 100)
 	await frames(2)
 	check(it.is_in_group("foe") and it.sprite.frame >= 0, "and out of it something gets up")
+	check(hero.position == LastNight.START and Whispers.rim(hero.position) < 1.0 and Whispers.rim(Vector2(Stage.LEFT + 1, 172)) < 1.0 and Whispers.rim(Vector2(Stage.RIGHT - 1, 172)) < 1.0, "the hall lies on its side, from wall to wall, and he stands in it")
 	check(it.seats.size() == 6 and it.seats.all(func(s): return s.flame == Whispers.Seat.COLD and s.part == ""), "six cold lamps stand round it")
 
 	var stands := func(at: Vector2, half := 0) -> void:                       # as at the beginning of a move
@@ -3370,20 +3371,20 @@ func echo() -> void:
 		off = maxf(off, absf(s.walls[i] + s.turns[i].distance_to(s.goal) - Whispers.WHOLE))
 		out = maxf(out, absf(Whispers.rim(Whispers.seen(s.turns[i])) - 1.0))
 	check(off < 0.02 and out < 0.001, "from the table to the Stone it is equally far by any bit of the wall (%.4f px off, %.5f)" % [off, out])
-	var lee := Vector2(200, 206)
-	var open := Vector2(130, 204)
+	var lee := Vector2(125, 106)
+	var open := Vector2(120, 160)
 	var near := [INF, INF]
 	s.set_physics_process(false)
-	for i in 370:
+	for i in 396:
 		s.gone = float(i)
-		near = [minf(near[0], s.near(lee)), minf(near[1], s.near(open))] if i < 240 else near
+		near = [minf(near[0], s.near(lee)), minf(near[1], s.near(open))] if i < 225 else near
 	check(near[0] > Whispers.Sound.WIDE and near[1] < 1.0, "behind a column it is quiet (%.1f px off; beside it %.1f)" % near)
 	s.queue_free()
 	var walked := true
 	for i in 12:                                       # and nobody walks through its wall
-		stands.call(Vector2(120, 171))
+		stands.call(Vector2(120, 172))
 		hero.touch_move = Vector2.from_angle(i * TAU / 12.0)
-		await frames(130)
+		await frames(180)
 		walked = walked and Whispers.rim(hero.position) < 1.01
 	check(walked, "the wall holds him, all round")
 
@@ -3411,7 +3412,7 @@ func echo() -> void:
 	await until(func(): return it.state == "rest", 400)
 	check(it.state == "rest", "for a while")
 
-	does.call("shout", Vector2(150, 160))
+	does.call("shout", Vector2(120, 150))
 	await until(func(): return hero.hp < 1000, 200)
 	check(hero.hp == 1000 - harm.call("shout"), "it goes through whoever stands in its way (%d)" % (1000 - hero.hp))
 	it._rest(1000000)
@@ -3426,19 +3427,19 @@ func echo() -> void:
 	hero.toss_from = -10000
 	hero.sprite.position.y = 0.0
 	hero.kb_px = 0
-	hero.position = Vector2(150, 150)
+	hero.position = Vector2(120, 150)
 	hero.hp = 1000
 	await until(func(): return hero.hp < 1000, 200)
 	check(hero.hp == 1000 - harm.call("weak"), "and goes home the way it came, weaker (%d)" % (1000 - hero.hp))
 	full = it.hp
 	await until(func(): return things.call(Whispers.Sound).is_empty(), 200)
 	check(it.hp == full and it.state == "rest", "that it knows")
-	does.call("shout", Vector2(146, 246))
+	does.call("shout", LastNight.STONE - Vector2(26, 4))
 	hero.safe_until = Game.now() + 100000
 	await until(knot, 400)
-	hero.position = Vector2(146, 246)
+	hero.position = LastNight.STONE - Vector2(26, 4)
 	hero.kb_px = 0
-	it.hand = Whispers.Fist.falls(it, 2, Vector2(170, 240), 1, 0)
+	it.hand = Whispers.Fist.falls(it, 2, LastNight.STONE - Vector2(50, 10), 1, 0)
 	await until(func(): return it.hand.lies(), 60)
 	it._enter("lies")
 	hero._start_swing(Vector2.ZERO)
@@ -3447,11 +3448,11 @@ func echo() -> void:
 		"with its fist beside him he still turns to what hangs over the Stone")
 
 	# Off the Table
-	does.call("sweep", Vector2(120, 122))
+	does.call("sweep", LastNight.TABLE + Vector2(0, 30))
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("sweep") and it.state == "sweeps", "Off the Table (%d)" % (1000 - hero.hp))
 	await until(func(): return it.state == "echoes", 60)
-	hero.position = Vector2(120, 122)
+	hero.position = LastNight.TABLE + Vector2(0, 30)
 	hero.toss_from = -10000
 	hero.sprite.position.y = 0.0
 	hero.kb_px = 0
@@ -3581,7 +3582,7 @@ func echo() -> void:
 	check(it.state == "hears" and full - it.hp == weight.call("last", 0.006), "the third time it doesn't know what to say (%d)" % (full - it.hp))
 	await until(func(): return not it.gloom.there(), 200)
 	check(not it.gloom.there() and it.seats[1].flame == Whispers.Seat.COLD, "and it is day")
-	does.call("night", Vector2(200, 206), 1)
+	does.call("night", Vector2(125, 106), 1)
 	await until(func(): return it.state == "leans", 100)
 	it._rest(1000000)
 	hero.safe_until = Game.now() + 100000
@@ -3595,7 +3596,7 @@ func echo() -> void:
 	check(it.late and it.attack == "night", "(from half its strength on it goes like that)")
 
 	# its end
-	stands.call(Vector2(120, 118))
+	stands.call(LastNight.TABLE + Vector2(50, 0))
 	it.hp = 1
 	it.take_hit(10, hero.position, blow)
 	check(it.dead and it.anim == "death" and get_tree().get_nodes_in_group("fist").is_empty() and not it.gloom.there(), "it breaks up, as an echo does")
@@ -3619,6 +3620,7 @@ func vanguard() -> void:
 	hero.max_hp = 1000
 	hero.hp = 1000
 	var one_ := roundi(it.max_hp * float(LongNight.HURT["one"]))
+	var each := func(worth: float) -> int: return roundi(it.max_hp * float(LongNight.HURT["one"]) * worth)          # (in a long row)
 	var falls := roundi(it.max_hp * float(LongNight.HURT["falls"]))
 	var harm := func(move: String) -> int: return roundi(it.damage * float(LongNight.HARM[move]))
 	var drill := func() -> Node: return get_tree().get_first_node_in_group("drill")
@@ -3670,8 +3672,8 @@ func vanguard() -> void:
 	w.angle = 0.0
 	w.way = 1.0
 	await until(func(): return it.state == "wheels", 80)
-	check(w.rank.men.size() == 7 and there.call().size() == 5, "a line from him to the wall; for two of them there is no street")
-	check(golden.call() == [w.rank.men[4]] and w.rank.men[4].first and w.rank.men[3].thing, "only the last of them has nobody beside him")
+	check(w.rank.men.size() == 10 and there.call().size() == 10 and w.rank.men[9].position.x > Ranks.STREET.end.x - 16.0, "a line from him to the wall")
+	check(golden.call() == [w.rank.men[9]] and w.rank.men[9].first and w.rank.men[8].thing, "only the last of them has nobody beside him")
 	full = it.hp
 	w.rank.men[1].take_hit(50, hero.position, blow)
 	await frames(3)
@@ -3701,12 +3703,14 @@ func vanguard() -> void:
 	await until(func(): return w.left < 14, 100)
 	check(hero.hp == 1000 and w.angle > 0.7, "behind it one is safe")
 	hero.position = Vector2(120, 290)
-	await until(func(): return w.left < 12 and not w.moving, 100)
-	check(there.call().size() == 7 and golden.call() == [w.rank.men[6]], "where there is room again, they come up again")
+	await until(func(): return w.left < 5 and not w.moving, 400)
+	check(there.call().size() == 9 and golden.call() == [w.rank.men[8]], "straight up there is no street for the last of them (%d)" % there.call().size())
+	await until(func(): return w.left < 1 and not w.moving, 200)
+	check(there.call().size() == 10 and golden.call() == [w.rank.men[9]], "where there is room again, they come up again")
 	full = it.hp
 	golden.call()[0].take_hit(10, hero.position, blow)
 	await until(func(): return it.state == "topples", 90)
-	check(it.state == "topples" and full - it.hp == 7 * one_ + falls, "trip that one, and they go down like dominoes, to the one whom they carry (%d)" % (full - it.hp))
+	check(it.state == "topples" and full - it.hp == 10 * each.call(0.7) + falls, "trip that one, and they go down like dominoes, to the one whom they carry (%d)" % (full - it.hp))
 	await until(func(): return it.state == "dazed", 90)
 	await frames(30)
 	check(said.call("..I?") and it.ranks.is_empty(), "there he sits: ..I?")
@@ -3748,7 +3752,7 @@ func vanguard() -> void:
 	await frames(30)
 	check(full - it.hp >= 6 * one_ and full - it.hp <= 9 * one_ and there.call().is_empty() and drill.call() == null, "trip the first of them, and there is no ring (%d)" % (full - it.hp))
 	check(not it.fell.has("ring"), "(they weren't carrying him)")
-	does.call("ring", Vector2(14, 236))
+	does.call("ring", Vector2(Ranks.STREET.position.x, 236))
 	await until(func(): return drill.call() != null, 60)
 	r = drill.call()
 	await until(func(): return r.stage == 0, 300)
@@ -3842,23 +3846,33 @@ func vanguard() -> void:
 	await until(func(): return not golden.call().is_empty(), 100)
 	await frames(10)
 	var v: Ranks.Waves = drill.call()
-	check(v.rows.size() == 1 and there.call().size() == Ranks.Waves.MEN and golden.call().size() == 1 and golden.call()[0].position.x < 120.0, "a row across the street, and at one end it is too short")
+	check(v.rows.size() == 2 and there.call().size() == Ranks.Waves.PLACES - Ranks.Waves.GAP and golden.call().size() == 2, "a row across the street, from wall to wall, with a gap in it")
+	var gap := func() -> Array: return golden.call().map(func(m): return m.position.x)
+	check(absf(gap.call()[1] - gap.call()[0]) == 48.0 and absf((gap.call()[0] + gap.call()[1]) / 2.0 - 60.0) < 110.0, "not far from Lio; and the two beside it have nobody")
+	check(v.rows.all(func(q): return not q["mark"].holds(Vector2((gap.call()[0] + gap.call()[1]) / 2.0, q["y"] + 12.0))), "in it nothing is red")
 	var strip: Boss.Marker = v.rows[0]["mark"]
-	check(strip.visible and [6.0, 28.0].all(func(d): return strip.holds(Vector2(150, v.rows[0]["y"] + d))) and not strip.holds(Vector2(150, v.rows[0]["y"] + 44.0)), "they come two paces at a time, and so deep is the red before them,")
-	hero.position = Vector2(150, v.rows[0]["y"] + 27.0)
+	var x0: float = v.rows[0]["ranks"][0].men[0].position.x
+	check(strip.visible and [6.0, 28.0].all(func(d): return strip.holds(Vector2(x0, v.rows[0]["y"] + d))) and not strip.holds(Vector2(x0, v.rows[0]["y"] + 44.0)), "they come two paces at a time, and so deep is the red before them,")
+	hero.position = Vector2(x0, v.rows[0]["y"] + 27.0)
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("wave"), "it doesn't stop for anybody (%d)" % (1000 - hero.hp))
 	hero.set_physics_process(false)
 	hero.safe_until = Game.now() + 100000
 	hero.position = Vector2(120, 296)
 	it.hp = 60
+	var was := (gap.call()[0] + gap.call()[1]) / 2.0 as float
 	golden.call()[0].take_hit(10, hero.position, blow)
-	await until(func(): return there.call().is_empty(), 100)
-	await until(func(): return golden.call().size() == 1 and there.call().size() == Ranks.Waves.MEN, 260)
+	await frames(2)
+	check(golden.call().size() == 1 and v.rows.size() == 1, "one half goes down, and the other comes on")
+	golden.call()[0].take_hit(10, hero.position, blow)
+	await until(func(): return there.call().is_empty(), 140)
+	await until(func(): return golden.call().size() == 2 and there.call().size() == Ranks.Waves.PLACES - Ranks.Waves.GAP, 260)
 	check(it.hp == 1 and not it.dead, "(he doesn't die down there)")
 	it.hp = it.max_hp / 2
-	check(golden.call().size() == 1 and golden.call()[0].position.x > 120.0, "the next one is too short at the other end")
-	golden.call()[0].take_hit(10, hero.position, blow)
+	var far := absf((gap.call()[0] + gap.call()[1]) / 2.0 - was)
+	check(far >= 48.0 and far <= 112.0, "in the next one it is somewhere else, but not too far (%d px)" % far)
+	for m in golden.call():
+		m.take_hit(10, hero.position, blow)
 	await until(func(): return it.state == "comes", 700)
 	check(it.position.x == 120.0 and it.position.y >= Ranks.Waves.RISES and it.sprite.visible, "out of the last of them he comes up")
 	await until(func(): return it.state == "leads", 100)
@@ -3869,7 +3883,7 @@ func vanguard() -> void:
 	golden.call()[0].take_hit(10, hero.position, blow)
 	await until(func(): return it.state == "topples", 100)
 	await until(func(): return it.ranks.is_empty(), 100)
-	check(full - it.hp == 8 * one_ + falls, "as far as somebody lets him (%d)" % (full - it.hp))
+	check(full - it.hp == 14 * each.call(0.65) + falls, "as far as somebody lets him (%d)" % (full - it.hp))
 	does.call("waves", Vector2(200, 296), 1)
 	hero.set_physics_process(false)
 	hero.safe_until = Game.now() + 100000
@@ -3890,7 +3904,7 @@ func vanguard() -> void:
 	check(it.windows.lit() == 3, "one after another they shut their windows")
 	it.hp = 1
 	w = Ranks.Wheel.turns(it, 0.0, 1.0, 290)
-	await until(func(): return there.call().size() == 5, 60)
+	await until(func(): return there.call().size() == 10, 60)
 	it.take_hit(10, hero.position, blow)
 	check(it.dead and it.anim == "death" and it.windows.lit() == 0, "it is over, and nobody has come")
 	await until(func(): return there.call().is_empty() and it.ranks.is_empty(), 100)

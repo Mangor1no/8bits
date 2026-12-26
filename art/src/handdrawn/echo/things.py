@@ -1,13 +1,14 @@
 """What the Echo's fight is played with, for the game (game/scripts/actors/last_night.gd, whispers.gd) and the preview page (page/js/combat-echo.js). The council hall of Concord is an
-oval, and an oval has two places where one hears everything: what is said at the one, the walls bring to the other, and all of it at once. At the one stands the table. At the
-other lies the Listening Stone. The brass lines in the floor are the ways that sound takes, from the table by the six seats to the Stone:
+oval, and an oval has two places where one hears everything: what is said at the one, the walls bring to the other, and all of it at once. At the one stands the table, on the left.
+At the other lies the Listening Stone. The brass lines in the floor are the ways that sound takes, from the table by the six seats to the Stone:
 
-    sprites/enemies/echo-hall.png      the hall and what is round it, 240 x 320 (it begins 16 px above the arena): a loop of 6, for the light of the sea wanders over it
+    sprites/enemies/echo-hall.png      the hall, the square of Concord round it and the drowned city, in cells of 800 x 400 (lib/wide.py), two in a row, three rows: a loop of 6, for the
+                                       light of the sea wanders over it, and the kelp sways
     sprites/enemies/echo-stone.png     the Listening Stone, in cells of 72 x 44, its middle at (36, 22): still (1), it hums (3), it has heard (3)
     sprites/enemies/echo-knot.png      a shout that has come together there, in cells of 56 x 56, its foot at (28, 40): a loop of 6
     sprites/enemies/echo-burst.png     and how it bursts, in cells of the same size: four drawings; and the same in gold, as he answers
     sprites/enemies/echo-ghost.png     those who sat here, in cells of 48 x 48, their foot at (24, 42), six rows: they shout across the hall (6), are quiet (4), have been heard (4),
-                                       and come or go (4)
+                                       and come or go (4). Three of them stand at the back and look at us, three stand before us with their backs to us
     sprites/enemies/echo-balloon.png   what they say, in cells of 44 x 36, its middle at (22, 18): shouted, in three sizes (3 each), and it pops (3); "..." (3); and six signs, in gold
     sprites/enemies/echo-lamp.png      the lamp of a seat, in cells of 24 x 56, its foot at (12, 51): cold (4), snuffed (3), lit (4)
     sprites/enemies/echo-column.png    the two columns that still stand, in cells of 44 x 68, their foot at (22, 56)
@@ -38,6 +39,7 @@ from handdrawn.troll.things import LETTERS as FAT
 from handdrawn.troll.things import oval
 from lib.pen import Canvas, Part, compose, curve, flat, ribbon
 from lib.plate import Frame, ring, turned
+from lib.wide import HIGH, WIDE, X0, Y0, darker
 
 from .drawing import PEOPLES, SIGNS, Eye, clamp, loft, near, rod, step
 from .palette import DARK, PAL
@@ -45,10 +47,9 @@ from .views import VIEWS
 
 TAU = math.tau
 RIM = 14                                            # px of canvas round a cell, so that the pen has room at its edges
-WIDE, HIGH, UP = 240, 304, 16                       # the arena; and so much more of the sea above it, for it stands at the back, and lifts its fists
-MID, HALF, DEEP = (120, 171), 100, 93.5             # the hall: its middle, half as wide, and half as deep as it looks (its ground lies at one to two)
-TABLE, STONE = (120, 92), (120, 250)                # the two places
-SEATS = [(20, 124), (15, 171), (20, 218), (220, 124), (225, 171), (220, 218)]                     # human, dwarf, merfolk; and across from them beastkin, orc, elf
+MID, HALF, DEEP = (120, 172), 200, 86               # the hall lies on its side: its middle, half as wide, and half as deep as it looks (its ground lies at one to two)
+TABLE, STONE = (18, 172), (222, 172)                # the two places
+SEATS = [(-18, 98), (120, 76), (258, 98), (-27, 253), (120, 278), (267, 253)]                     # human, dwarf, merfolk, at the back; and before us beastkin, orc, elf
 MORE = {'I': (14, 30, 44), 'J': (22, 44, 60), 'K': (30, 62, 78), 'L': (42, 82, 96), 'M': (62, 108, 118), 'N': (98, 146, 148), 'O': (150, 192, 184),                # the floor: green stone under water
         'A': (84, 74, 50), 'B': (138, 118, 70), 'C': (190, 166, 100),                                                                                             # brass, long under water
         'Q': (112, 62, 34), 'R': (198, 126, 44), 'S': (250, 202, 84), 'T': (255, 240, 176),                                                                       # gold: Lio's
@@ -58,7 +59,7 @@ MORE = {'I': (14, 30, 44), 'J': (22, 44, 60), 'K': (30, 62, 78), 'L': (42, 82, 9
 INK = {**PAL, **MORE}
 SHADE = {**DARK, 'O': 'M', 'N': 'L', 'M': 'K', 'L': 'J', 'K': 'I', 'J': 'I', 'I': 'o', 'C': 'A', 'B': 'A', 'A': 'I', 'T': 'R', 'S': 'R', 'R': 'Q', 'Q': 'o', 'z': 'x', 'y': 'w', 'x': 'v', 'w': 'v', 'v': 'v', '4': '3', '3': 'I', '6': '5', '5': 'I', '0': 'S'}
 DOWN = VIEWS['down']
-BRIGHTER = {'I': 'J', 'J': 'K', 'K': 'L', 'L': 'M', 'M': 'N', 'N': 'O', 'A': 'B', 'B': 'C', '3': '4', '5': '6'}
+BRIGHTER = {'I': 'J', 'J': 'K', 'K': 'L', 'L': 'M', 'M': 'N', 'N': 'O', 'A': 'B', 'B': 'C', '3': '4', '5': '6', 'V': 'W', 'W': 'X', 'X': 'Y'}
 
 
 # ---- canvases
@@ -99,21 +100,19 @@ def rows(im, lines, x, y, table=None):
 # ---- the hall
 def inside(x, y, k=0):
     """How far out that is in the oval, or in the k-th step round it: 1 is its rim."""
-    return math.hypot((x - MID[0]) / (HALF + 7 * k), (y - MID[1]) / (DEEP + 8.5 * k))
+    return math.hypot((x - MID[0]) / (HALF + 12 * k), (y - MID[1]) / (DEEP + 8.5 * k))
 
 
-def rim(angle):
-    """The place on the rim that way from its middle."""
-    a = math.radians(angle)
-    k = 1 / math.hypot(math.cos(a) / HALF, math.sin(a) / DEEP)
-    return MID[0] + k * math.cos(a), MID[1] + k * math.sin(a)
+def way_of(x, y):
+    """Which way that is from its middle, over the ground, in degrees."""
+    return math.degrees(math.atan2(2 * (y - MID[1]), x - MID[0])) % 360
 
 
 def seat(i):
     """Where the wall is that a seat stands at."""
     x, y = SEATS[i]
-    dx = HALF * math.sqrt(1 - ((y - MID[1]) / DEEP) ** 2)
-    return MID[0] + (dx if x > MID[0] else -dx), y
+    r = inside(x, y)
+    return MID[0] + (x - MID[0]) / r, MID[1] + (y - MID[1]) / r
 
 
 def to_line(x, y, a, b):
@@ -133,42 +132,44 @@ def mess(*n):
     return (q * 48271 % 65521) / 65521
 
 
-PLINTHS = [(188, 108), (52, 196)]                    # where the other two columns stood
-DRIFTS = [(46, 236, 24, 9), (196, 138, 16, 6), (78, 118, 9, 3.4), (164, 246, 17, 6)]              # sand has come in
-GONE = {2: [(37, 47)], 3: [(33, 55), (126, 143), (196, 207), (336, 343)]}                         # pieces of the steps that have broken off, in degrees
+POSTS = [(106, 118), (134, 226)]                     # the two columns that still stand in it
+PLINTHS = [(194, 135), (46, 209)]                    # where the other two stood
+DRIFTS = [(-38, 214, 24, 9), (270, 146, 18, 7), (8, 122, 11, 4), (186, 240, 21, 6)]               # sand has come in
+GONE = {2: [(33, 43), (150, 156)], 3: [(28, 52), (118, 130), (146, 162), (196, 207), (300, 306), (336, 343)]}                       # pieces of the steps that have broken off, in degrees
 
 
 def floor_tone(x, y):
     """One pixel of the hall's floor."""
     dx, dy = x + .5 - MID[0], y + .5 - MID[1]
     e = inside(x + .5, y + .5)
-    a = math.degrees(math.atan2(dy, dx)) % 360
+    a = way_of(x + .5, y + .5)
     if e > .97:
         return 'M' if e < .985 and 170 < a < 300 else 'L'
     if e > .955 or .9 < e <= .912:
         return 'I'
     if e > .912:                                    # a band of small stones round it
-        k = int(a / 4.5)
-        return 'I' if a % 4.5 < .55 else 'LMLKMLNKLM'[int(mess(k) * 10)]
+        k = int(a / 3.6)
+        return 'I' if a % 3.6 < .4 else 'LMLKMLNKLM'[int(mess(k) * 10)]
     for px, py in PLINTHS:
         r = math.hypot(x + .5 - px, 2 * (y + .5 - py))
         if r < 15:
             return 'I' if r > 13.4 or 8.6 < r < 9.8 else 'N' if r > 11.6 and dx + dy < px + py - sum(MID) else 'M' if r > 8 else 'K' if mess(x // 3, y // 2) < .8 else 'J'
     r1, r2 = math.hypot(x + .5 - TABLE[0], 2 * (y + .5 - TABLE[1])), math.hypot(x + .5 - STONE[0], 2 * (y + .5 - STONE[1]))
-    for r, far in ((r1, 40), (r2, 38)):
+    for r, far, at in ((r1, 40, TABLE), (r2, 38, STONE)):
+        q = math.degrees(math.atan2(2 * (y + .5 - at[1]), x + .5 - at[0])) % 360
         if far - 2.4 < r < far + 2.4:
-            return 'C' if abs(r - far) < .8 and mess(int(a / 5), far) > .2 else 'B' if abs(r - far) < 1.5 else 'I'
+            return 'C' if abs(r - far) < .8 and mess(int(q / 5), far) > .2 else 'B' if abs(r - far) < 1.5 else 'I'
         if r < far:
-            return 'LK'[int((math.degrees(math.atan2(2 * (y + .5 - (TABLE if far == 40 else STONE)[1]), dx)) % 360) / 30) % 2]
+            return 'LK'[int(q / 30) % 2]
     for i in range(6):                              # the ways of the sound
         w = seat(i)
         for q in (TABLE, STONE):
             d, t = to_line(x + .5, y + .5, q, w)
             if d < 1.9:
-                worn = mess(int(t * 23), i, q[1]) < .16
+                worn = mess(int(t * 23), i, q[0]) < .16
                 return ('K' if worn else 'C' if d < .7 and mess(int(t * 31), i) > .45 else 'B') if d < 1.25 else 'J'
     row = int((y - 60) // 10)
-    off = x + 11 * (row % 2) + 3 * (row % 3)
+    off = x + 700 + 11 * (row % 2) + 3 * (row % 3)
     col, u, v = off // 22, off % 22, (y - 60) % 10
     m = mess(row, col)
     if u == 0 or v == 0:
@@ -184,35 +185,42 @@ def floor_tone(x, y):
 
 
 def steps_tone(x, y):
-    """The steps round it, where they sat. None: the sea."""
+    """The steps round it, where they sat. None: the square outside."""
     dx, dy = x + .5 - MID[0], y + .5 - MID[1]
-    a = math.degrees(math.atan2(dy, dx)) % 360
+    a = way_of(x + .5, y + .5)
     k = next((k for k in (1, 2, 3) if inside(x + .5, y + .5, k) <= 1), None)
     if k is None or any(p < a + 2.2 * math.sin(y * .9) < q for p, q in GONE.get(k, [])) or k == 3 and any(p < a < q for p, q in GONE[2]):
         return None
     r = math.hypot(dx, dy)
     ux, uy = dx / r, dy / r
-    lo, hi = (1 / math.hypot(ux / (HALF + 7 * q), uy / (DEEP + 8.5 * q)) for q in (k - 1, k))
+    lo, hi = (1 / math.hypot(ux / (HALF + 12 * q), uy / (DEEP + 8.5 * q)) for q in (k - 1, k))
     t = (r - lo) / (hi - lo)
     tall = .58 * abs(uy)
     rises = t < tall if uy < 0 else t > 1 - tall
     if rises:
         edge = t > tall - .14 if uy < 0 else t < 1 - tall + .14
         return 'I' if (t < .12 if uy < 0 else t > .9) else 'J' if not edge else 'K'
-    if a % (15 - k) < .55 + .1 * k:
+    if a % (9 - .5 * k) < .5:
         return 'J'
     edge = t < tall + .2 if uy < 0 else t > 1 - tall - .2
-    return ('N' if uy < 0 else 'M') if edge else 'L' if mess(int(a / (15 - k)), k) > .3 else 'K'
+    if abs(uy) < .3 and abs(uy) < .04 + .26 * mess(int(a * 1.3), k, 3):                             # (at its two ends one looks along them)
+        edge = False
+    return ('N' if uy < 0 else 'M') if edge else 'L' if mess(int(a / (9 - .5 * k)), k) > .3 else 'K'
 
 
-CITY = [(-6, 22, 30, 'dome'), (20, 13, 12, 'spire'), (36, 20, 34, 'flat'), (58, 11, 20, 'spire'), (72, 26, 38, 'dome'), (101, 12, 26, 'flat'), (128, 14, 22, 'spire'), (145, 24, 40, 'flat'),
-        (170, 12, 14, 'spire'), (184, 22, 30, 'dome'), (209, 14, 20, 'flat'), (224, 22, 34, 'dome')]
+# ---- the drowned city, and the square round the hall
+LAND = 60                                           # there its square ends, and the houses stand
+FAR = [(-300, 44, 6, 'dome'), (-262, 14, -26, 'spire'), (-240, 34, 14, 'flat'), (-212, 26, -4, 'dome'), (-180, 13, -30, 'spire'), (-160, 38, 10, 'flat'), (-128, 24, 20, 'dome'), (-96, 14, -14, 'spire'),
+       (-74, 30, 18, 'flat'), (-36, 34, 6, 'dome'), (4, 13, -20, 'spire'), (22, 32, 20, 'flat'), (60, 12, -6, 'spire'), (76, 40, 8, 'dome'), (122, 26, 22, 'flat'), (150, 14, -24, 'spire'), (170, 34, 14, 'dome'),
+       (210, 24, 24, 'flat'), (238, 13, -10, 'spire'), (256, 36, 10, 'dome'), (298, 30, 20, 'flat'), (330, 14, -28, 'spire'), (348, 40, 6, 'dome'), (394, 30, 16, 'flat'), (428, 13, -18, 'spire'), (444, 38, 8, 'dome'),
+       (486, 40, 18, 'flat')]                       # its houses, far away: x, how wide, their top
+NEAR = [(-286, 50, -18, 'arches'), (-232, 26, -40, 'tower'), (-203, 52, 8, 'temple'), (-146, 38, 24, 'broken'), (344, 40, 20, 'broken'), (388, 58, 4, 'temple'), (450, 28, -34, 'tower'), (482, 52, -12, 'arches')]
 
 
-def city_top(x):
-    """How high the drowned city stands there."""
+def far_top(x):
+    """How high the drowned city stands there, far away."""
     top = 999
-    for x0, w, y, kind in CITY:
+    for x0, w, y, kind in FAR:
         u = (x - x0) / w
         if 0 <= u < 1:
             c = abs(u - .5) * 2
@@ -222,20 +230,98 @@ def city_top(x):
     return top
 
 
+def house(x, y):
+    """One pixel of the houses at the square's edge, or None: a tower without its top, a front with columns, two rows of arches, a wall that has come down."""
+    for x0, w, top, kind in NEAR:
+        u, v = x - x0, y - top
+        if not 0 <= u < w or y >= LAND + 3:
+            continue
+        side = 'K' if u < 2 else 'I' if u > w - 4 else 'J'                                         # lit from the left
+        if kind == 'tower':
+            if v < 5 * abs(math.sin(u * .31 + 1)) + 3 * mess(u // 3, x0):
+                continue
+            if v % 17 in (0, 1) and v > 8:
+                return 'K' if v % 17 == 0 else 'I'
+            if v > 14 and abs(u - w / 2) < 3 and v % 34 in (20, 21, 22, 23, 24, 25, 26, 27, 28):
+                return 'U'
+            return side if (v // 5 + u // 7) % 5 or (u + 3 * (v // 5)) % 7 else 'I'
+        if kind == 'temple':
+            peak = 15 * abs(u - w / 2) / (w / 2)
+            if v < peak:
+                continue
+            if v < 16:                              # its gable
+                return 'L' if v < peak + 1.5 else 'K' if v > 13 else 'I' if v < peak + 3.5 else 'J'
+            if v < 20:
+                return 'K' if v < 17 else 'J' if v < 19 else 'I'
+            p = (u - 3) % 9
+            if 2 < u < w - 3 and p < 5 and not (30 < u < 38 and v < 34):                            # its columns: one has lost its upper half
+                return 'KJJIK'[int(p)] if p < 3.5 else 'I'
+            return 'U' if v < 48 else 'I'
+        if kind == 'arches':
+            if v < (3 if int(u) % 8 < 4 else 0):
+                continue
+            if v < 6:
+                return 'K' if v < 4 else 'I'
+            q, r = (u + 2) % 16 - 8, (v - 6) % 30
+            if 8 < r < 28 and math.hypot(q, min(0, r - 15)) < 5.4:
+                return 'U'
+            if 7 < r < 28 and math.hypot(q, min(0, r - 15)) < 6.6:
+                return 'K' if q < 0 else 'I'
+            return 'K' if r in (0,) else 'I' if r == 1 else side
+        if v < 22 * (u / w) ** 1.6 + 4 * abs(math.sin(u * .7)) + 2 * mess(u // 2, x0):                                                     # broken: only a wall stands
+            continue
+        q, r = u - w * .34, v - 22
+        if math.hypot(q, min(0, r - 6)) < 5 and 0 < r < 18:
+            return 'V'
+        return side if (v % 6 and (u + 4 * (v // 6 % 2)) % 9) else 'I'
+    return None
+
+
+def shaft(x, y, i):
+    """Light falls down through the water."""
+    return math.sin((x + y * .55) * .052 + .5 * math.sin(TAU * i / 6)) + .4 * math.sin((x + y * .5) * .13 + 2)
+
+
 def sea_tone(x, y, i):
-    shaft = math.sin((x + y * .55) * .052 + .5 * math.sin(TAU * i / 6)) + .4 * math.sin((x + y * .5) * .13 + 2)
-    lit = shaft > .84 and y < 118
-    if y > 236:                                     # the sand of the sea bed, down there before us
-        h = 252 + 4 * math.sin(x * .07) + 2 * math.sin(x * .19 + 1)
-        if y > h:
-            return 'X' if y < h + 1.5 else 'W' if (x * 3 + y * 7) % 23 else 'X'
-        return 'V'
-    top = city_top(x)
+    """Over the houses, and between them."""
+    lit = shaft(x, y, i) > .84
+    ch = house(x, y)
+    if ch:
+        return BRIGHTER.get(ch, ch) if lit and ch in 'JK' and y < 30 else ch
+    top = far_top(x)
     if y > top:
-        if y < 70 and (x * 5 + 3) % 11 < 2 and (y - int(top)) % 9 in (4, 5, 6) and y - top > 5:                 # their windows are dark
+        if y > top + 5 and (x * 5 + 3) % 11 < 2 and (y - int(top)) % 9 in (4, 5, 6) and y < 44:       # their windows are dark
             return 'U'
-        return 'W' if lit else 'V' if y < top + 1.5 or y > 62 + 5 * math.sin(x * .1) else 'V'
-    return 'Y' if lit and y < 26 else 'X' if y < 14 + 4 * math.sin(x * .05 + TAU * i / 6) or lit else 'W'
+        return 'W' if lit else 'V'
+    return 'Y' if lit and y < 26 else 'X' if y < -6 + 5 * math.sin(x * .05 + TAU * i / 6) or lit else 'W'
+
+
+def lump(x, y):
+    """Soft hills, 0 to 1: where the sand lies."""
+    return .5 + .28 * math.sin(x * .031 + 1.3 * math.sin(y * .043 + 1)) + .22 * math.sin(y * .067 + x * .017 + 2.1 * math.sin(x * .021 + 4))
+
+
+def square_tone(x, y, i):
+    """The square of Concord: big slabs, and the sand that the sea has laid over them. Darker than the hall, so that nobody takes it for a floor to walk on."""
+    e = inside(x + .5, y + .5, 3)
+    if y < LAND + 9:                                # at the houses' feet
+        return 'V' if y < LAND + 5 or (x + y) % 2 else 'W'
+    k = lump(x, y) + .09 * math.sin(x * .5 + y * 1.3) + (.2 if e < 1.05 and y > MID[1] else 0)
+    if k > .6:                                      # sand, in ripples
+        r = (y + 2.6 * math.sin(x * .062 + y * .02) + 1.3 * math.sin(x * .15)) % 7
+        return 'Y' if r < 1 and k > .68 else 'X' if r < 3.6 or k > .8 else 'W' if (x + y) % 2 or k > .66 else 'V'
+    if e < 1.07 and (x + .5 - MID[0]) + (y + .5 - MID[1]) > 0:                                      # the hall's own shade
+        return 'V'
+    row = (y + 48) // 14
+    off = x + 700 + 17 * (row % 2) + 5 * (row % 3)
+    u, v, m = off % 34, (y + 48) % 14, mess(row, off // 34, 5)
+    if u < 1 or v < 1:
+        return 'V'
+    if m < .16 and abs((u - 17) - (v - 7) * (1.9 if m < .08 else -1.5)) < 1:
+        return 'V'
+    if v < 2 or u < 2:
+        return 'X' if m > .4 else 'W'
+    return 'W' if m > .22 or (x + y) % 2 else 'V'
 
 
 def net(x, y, i):
@@ -245,16 +331,125 @@ def net(x, y, i):
     return abs(n) < .085
 
 
-BALUSTERS = [a for a in range(204, 338, 6) if not 207 < a % 360 < 214 and not 262 < a < 266 and not 318 < a < 326]
-CORAL = [['..6.6..', '6.66.6.', '66.666.', '.66566.', '..655..', '..55...'], ['.6...6', '66.6.6', '.6665.', '..655.', '...5..']]
+# ---- what stands and lies out there
+ROOF = 262, 132                                     # once a ring of columns bore a roof over it all
+RINGED = [(180, 34), (198, 78), (216, 78), (234, 44), (252, 78), (270, 0), (288, 78), (306, 78), (324, 50), (342, 78), (0, 26), (18, 60), (36, 20), (54, 13), (126, 12), (144, 28), (162, 78)]                # which way, and how high they still are
+BEAMS = [(198, 216), (288, 306)]                    # and here a piece of what they bore still lies on them
+CORAL = [['..6.6..', '6.66.6.', '66.666.', '.66566.', '..655..', '..55...'], ['.6...6', '66.6.6', '.6665.', '..655.', '...5..'],
+         ['....6...6..', '.6..66.66..', '.66.666.6.6', '6.666.6666.', '66.66.665..', '.665566.66.', '..66665665.', '...566655..', '....5555...', '.....55....']]
 WEED = [['.4..', '.44.', '..4.', '.34.', '.3..', '.33.', '..3.', '..3.'], ['4...4', '44.44', '.4.4.', '.434.', '..33.', '..3..']]
+BALUSTERS = [a for a in range(200, 341, 4) if not 207 < a < 214 and not 262 < a < 266 and not 318 < a < 326]
+
+
+def at_ring(a, rx, ry):
+    q = math.radians(a)
+    return MID[0] + rx * math.cos(q), MID[1] + ry * math.sin(q)
+
+
+def pillar(p, cx, foot, high, seed, half=9):
+    """One of the ring of columns: fluted drums, one on the other; whole, with its head, or broken off."""
+    whole = high >= 78
+    for y in range(foot - 4, foot + 3):             # what it stands on
+        w = half + (5 if y > foot - 2 else 3)
+        for x in range(cx - w, cx + w + 1):
+            p(x, y, 'N' if y in (foot - 4, foot - 1) and x < cx + 4 else 'M' if y in (foot - 4, foot - 1) else 'I' if y == foot + 2 or x > cx + w - 3 else 'K' if x < cx else 'J')
+    for x in range(cx - half, cx + half + 1):
+        u = (x - cx) / half
+        jag = 0 if whole else near(5 * abs(math.sin(u * 2.1 + seed)) + 4 * mess(x // 3, seed) + 3 * u)
+        for y in range(foot - high + jag, foot - 4):
+            v = foot - y
+            flute = (x - cx + 40) % 4
+            ch = 'MLLKKJJII'[clamp(int((u + 1) / 2 * 9), 0, 8)]
+            if flute == 0:
+                ch = SHADE.get(ch, ch)
+            elif flute == 2 and u < .2:
+                ch = BRIGHTER.get(ch, ch)
+            if v % 15 == 8:                         # where one drum stands on the next
+                ch = 'I' if u > .1 else 'J'
+            if y < foot - high + jag + 2 and not whole:
+                ch = 'N' if u < .5 else 'M'
+            if mess(x // 2, y // 3, seed) < .035:   # a chip
+                ch = 'J' if u < .3 else 'I'
+            p(x, y, ch)
+    if whole:
+        for y, w in ((-1, half + 1), (-2, half + 2), (-3, half + 4), (-4, half + 4), (-5, half + 5), (-6, half + 5)):
+            for x in range(cx - w, cx + w + 1):
+                p(x, foot - high + y + 1, 'O' if y == -6 and x < cx + 3 else 'N' if y == -6 else 'I' if y == -1 or x > cx + w - 2 else 'M' if x < cx - 2 else 'L' if x < cx + 5 else 'K')
+    else:                                           # weed hangs from it
+        rows_ = WEED[seed % 2]
+        for j, row in enumerate(rows_):
+            for q, ch in enumerate(row):
+                if ch != '.':
+                    p(cx - half + 2 + (seed * 5) % 11 + q, foot - high + 4 + j, ch)
+
+
+def beam(p, a, b):
+    """A piece of the roof's edge, from the head of one to the head of the other."""
+    (x0, y0), (x1, y1) = a, b
+    for x in range(near(x0) - 11, near(x1) + 12):
+        y = y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        end = 3 * mess(x // 2, 9) if x > x1 + 6 else 0
+        for d in range(0, 14):
+            ch = 'O' if d == 0 else 'N' if d == 1 else 'I' if d in (4, 13) else 'L' if d in (2, 3) else ('J' if (x - near(x0) + 99) % 12 < 5 and (x - near(x0) + 99) % 12 % 2 == 0 else 'K') if d < 11 else 'J'
+            if d >= end:
+                p(x, near(y) - 14 + d, ch)
+
+
+def lying(p, x0, y0, long, r, lean, seed):
+    """A piece of a column that has come down."""
+    for x in range(-4, long + 5):
+        for v in range(-r, r + 1):
+            bend = math.sqrt(max(0, 1 - (v / r) ** 2)) * r * .42
+            if not -bend - (2 * mess(v, seed) if x < 0 else 0) <= x <= long + bend:
+                continue
+            y = near(y0 + v * .9 + x * lean)
+            t = (v + r) / (2 * r)
+            if x > long - bend:                     # the end that we see
+                p(x0 + x, y, 'M' if t < .3 else 'K' if t < .75 else 'J')
+                continue
+            ch = 'MLLKKJJII'[clamp(int(t * 9), 0, 8)]
+            if v % 3 == 0:
+                ch = SHADE.get(ch, ch)
+            if (x + 3) % 15 == 0:
+                ch = 'I'
+            p(x0 + x, y, ch)
+    for x in range(-3, long + 4):
+        for d in (1, 2):
+            p(x0 + x + 2, near(y0 + r * .9 + x * lean) + d, 'V')
+
+
+def kelp(p, x, foot, high, seed, i):
+    """A strand of it, that sways: two waves run up it, one after the other."""
+    for h in range(high):
+        way = .5 + 2.6 * (h / high) * math.sin(TAU * i / 6 - h * .11 + seed) + 3 * math.sin(h * .05 + seed)
+        X, y = near(x + way), foot - h
+        thick = 2 if h < high * .7 else 1
+        for d in range(thick):
+            p(X + d, y, '4' if d == 0 and h > 8 else '3')
+        if h % 7 == seed % 7 and 5 < h < high - 3:  # its leaves
+            s = 1 if (h // 7) % 2 else -1
+            for q in range(1, 5):
+                p(X + s * q + (1 if s > 0 else 0), y - q // 2 - 1, '4' if q > 1 else '3')
+                if q < 4:
+                    p(X + s * q + (1 if s > 0 else 0), y - q // 2, '3')
+
+
+KELP = [(-176, 330, 74), (-184, 338, 58), (-168, 340, 47), (-118, 318, 40), (-126, 322, 55), (402, 326, 70), (410, 334, 52), (394, 338, 44), (352, 316, 38), (-188, 214, 46), (-196, 220, 62), (424, 212, 58), (432, 218, 44),
+        (-152, 118, 34), (392, 112, 36), (-246, 300, 80), (486, 296, 76), (-228, 330, 50), (468, 330, 56)]
+CORALS = [(-104, 288, 2), (-72, 300, 0), (-88, 296, 1), (318, 302, 2), (336, 294, 0), (300, 306, 1), (-150, 262, 2), (388, 252, 2), (372, 262, 1), (12, 312, 1), (228, 314, 0), (-160, 150, 1), (404, 160, 0), (70, 322, 2), (182, 326, 1)]
+WEEDS = [(-60, 292, 0), (-118, 270, 1), (290, 298, 0), (330, 276, 1), (-20, 306, 0), (258, 310, 1), (110, 318, 0), (-134, 206, 0), (374, 206, 1), (-96, 132, 1), (340, 126, 0), (150, 312, 1)]
 
 
 def hall(i):
-    im = Image.new('RGBA', (WIDE, UP + HIGH))
-    px = im.load()
-    for y in range(-UP, HIGH):
-        for x in range(WIDE):
+    im = Image.new('RGB', (WIDE, HIGH), NIGHT_SEA)
+    px, sky = im.load(), set()
+
+    def p(x, y, ch):
+        if X0 <= x < X0 + WIDE and Y0 <= y < Y0 + HIGH and ch not in '. ':
+            px[x - X0, y - Y0] = INK[ch]
+            sky.discard((x, y))
+    for y in range(Y0, Y0 + HIGH):
+        for x in range(X0, X0 + WIDE):
             if inside(x + .5, y + .5) <= 1:
                 ch = floor_tone(x, y)
                 for sx, sy, w, h in DRIFTS:
@@ -266,28 +461,63 @@ def hall(i):
             else:
                 ch = steps_tone(x, y)
                 if ch is None:
-                    ch = sea_tone(x, y, i)
+                    ch = sea_tone(x, y, i) if y < LAND + 3 else square_tone(x, y, i)
+                    if y >= LAND + 9 and net(x, y, i):
+                        ch = BRIGHTER.get(ch, ch)
                 elif net(x, y, i) and ch != 'I':
                     ch = BRIGHTER.get(ch, ch)
-            px[x, UP + y] = (*INK[ch], 255)
+            px[x - X0, y - Y0] = INK[ch]
+            if y < LAND + 3 and house(x, y) is None:
+                sky.add((x, y))
+    stand = []                                      # whatever stands about, back to front
+    heads = {}
+    for n, (a, high) in enumerate(RINGED):
+        if high:
+            x, y = at_ring(a, *ROOF)
+            heads[a] = (near(x), near(y) - high - 6)
+            stand.append((near(y), lambda x=near(x), y=near(y), high=high, n=n: pillar(p, x, y, high, n)))
+    for a, b in BEAMS:
+        (x0, y0), (x1, y1) = heads[a], heads[b]
+        stand.append((max(y0, y1) + 90, lambda q=(x0, y0), r=(x1, y1): beam(p, *((q, r) if q[0] < r[0] else (r, q)))))
+    for x, y, high in KELP:
+        stand.append((y, lambda x=x, y=y, high=high: kelp(p, x, y, high, x % 13, i)))
+
+    def few(lines, x, y):
+        for j, row in enumerate(lines):
+            for q, ch in enumerate(row):
+                p(x + q, y + j - len(lines), ch)
+    for x, y, k in CORALS:
+        stand.append((y, lambda x=x, y=y, k=k: few(CORAL[k], x, y)))
+    for x, y, k in WEEDS:
+        stand.append((y, lambda x=x + (1 if i in (1, 2) and k == 0 else 0), y=y, k=k: few(WEED[k], x, y)))
+    for x, y, long, r, lean, seed in ((26, 306, 46, 7, .04, 1), (-172, 288, 40, 8, -.12, 2), (346, 330, 34, 7, .1, 3), (206, 334, 26, 6, -.05, 4), (-60, 338, 30, 6, .02, 5)):
+        stand.append((y + r, lambda x=x, y=y, long=long, r=r, lean=lean, seed=seed: lying(p, x, y, long, r, lean, seed)))
+    rails = []
     for a in range(1960, 3440):                     # the rail along the back
-        q = math.radians(a / 10)
-        if any(p < a / 10 < b for p, b in ((206, 215), (261, 267), (317, 327))):
-            continue
-        k = 1 / math.hypot(math.cos(q) / (HALF + 19), math.sin(q) / (DEEP + 23))
-        x, y = MID[0] + k * math.cos(q), MID[1] + k * math.sin(q) - 10
-        for d, ch in ((0, 'N'), (1, 'L'), (2, 'I')):
-            put(im, x, UP + y + d, ch)
-    for a in BALUSTERS:
-        q = math.radians(a)
-        k = 1 / math.hypot(math.cos(q) / (HALF + 19), math.sin(q) / (DEEP + 23))
-        x, y = near(MID[0] + k * math.cos(q)), near(MID[1] + k * math.sin(q))
-        rows(im, ['MK', 'LJ', 'NK', 'NK', 'MK', 'LJ', 'MK', 'NLJ'], x - 1, UP + y - 7)
-    for (x, y), k in (((4, 288), 0), ((226, 292), 1), ((214, 60), 1), ((52, 296), 1), ((183, 297), 0)):
-        rows(im, CORAL[k], x, UP + y - len(CORAL[k]))
-    for (x, y), k in (((16, 292), 0), ((232, 278), 1), ((20, 74), 0), ((206, 298), 0), ((36, 300), 1)):
-        rows(im, WEED[k], x + (1 if i in (1, 2) and k == 0 else 0), UP + y - len(WEED[k]))
+        if not any(q < a / 10 < b for q, b in ((206, 215), (261, 267), (317, 327))):
+            q = math.radians(a / 10)
+            k = 1 / math.hypot(math.cos(q) / (HALF + 34), math.sin(q) / (2 * (DEEP + 23)))
+            rails.append((MID[0] + k * math.cos(q), MID[1] + k * math.sin(q) / 2))
+
+    def rail():
+        for x, y in rails:
+            for d, ch in ((0, 'N'), (1, 'L'), (2, 'I')):
+                p(near(x), near(y) - 10 + d, ch)
+        for a in BALUSTERS:
+            q = math.radians(a)
+            k = 1 / math.hypot(math.cos(q) / (HALF + 34), math.sin(q) / (2 * (DEEP + 23)))
+            few(['MK', 'LJ', 'NK', 'NK', 'MK', 'LJ', 'MK', 'NLJ'], near(MID[0] + k * math.cos(q)) - 1, near(MID[1] + k * math.sin(q) / 2) + 1)
+    stand.append((62, rail))
+    for _, it in sorted(stand, key=lambda q: q[0]):
+        it()
+    for y in range(Y0, Y0 + HIGH):
+        for x in range(X0, X0 + WIDE):
+            c = px[x - X0, y - Y0]
+            px[x - X0, y - Y0] = darker(c, x, min(y, 0), side=205, over=72, first=0) if (x, y) in sky else darker(c, x, max(y, 0), side=205, over=60)
     return im
+
+
+NIGHT_SEA = (11, 22, 42)
 
 
 # ---- the Listening Stone
@@ -404,14 +634,14 @@ def faded(im, k, table, at, thin=0.0, up=0, on=None):
 
 
 def ghost(k, i):
-    faces = 10 if k < 3 else 9                       # those on the left look to the right (the sheets' rows: 8 to 11 is their talk, down, left, right, up)
-    way = 1 if k < 3 else -1
+    back = k > 2                                    # it stands before us, and looks into the hall (the sheets' rows: 0 to 3 it stands there, 8 to 11 it talks: down, left, right, up)
+    faces, way = (11, -1) if back else (8, 1)
     if i < 6:                                       # it shouts: it leans out over the hall, and shakes its fist
         lean, up = (0, 2, 3, 3, 2, 1)[i], (0, 1, 1, 0, 0, 0)[i]
-        im = faded(folk(k, faces, i), k, 'vwxyz', (24 + way * lean - way * 2, 42), up=up, on=i)
+        im = faded(folk(k, faces, i), k, 'vwxyz', (24 + way * (lean // 2), 42), up=up, on=i)
         head = im.getbbox()[1]
         z = (13, 6, 3, 4, 9, 12)[i]                 # (its fist: so far under the top of its head)
-        x0, y0, x1, y1 = 24 + way * (lean + 3), head + 19, 24 + way * (lean + 10), head + z
+        x0, y0, x1, y1 = 24 + way * (lean // 2 + 6), head + 19, 24 + way * (lean + 11), head + z
         way_ = [(x0 + (x1 - x0) * u + way * 2.6 * math.sin(math.pi * u), y0 + (y1 - y0) * u, 2.6 - .5 * u) for u in (q / 14 for q in range(15))]
         for grow, low, high in ((1, 'v', 'v'), (0, 'w', 'x')):                                     # an arm in its sleeve, lit from the upper left
             for x, y, w in way_:
@@ -423,10 +653,10 @@ def ghost(k, i):
         rows(im, fist_ if way < 0 else [r[::-1].translate(str.maketrans('zx', 'xz')) for r in fist_], near(x1) - 3, near(y1) - 4)
         return im
     if i < 10:                                      # it is quiet, and looks at him
-        return faded(folk(k, 0, (i - 6) * 2), k, 'vwxyz', (24, 42), on=i)
-    if i < 14:                                      # somebody has listened
+        return faded(folk(k, 3 if back else 0, (i - 6) * 2), k, 'vwxyz', (24, 42), on=i)
+    if i < 14:                                      # somebody has listened (and she turns round to us)
         return faded(folk(k, 8, (0, 1, 2, 1)[i - 10]), k, 'QRSTT', (24, 42), up=(0, 1, 1, 0)[i - 10], on=i)
-    return faded(folk(k, faces, 0), k, 'vwxyz', (24 - way * 2, 42), (.82, .6, .36, .14)[i - 14], up=(-3, -2, -1, 0)[i - 14], on=i)
+    return faded(folk(k, faces, 0), k, 'vwxyz', (24, 42), (.82, .6, .36, .14)[i - 14], up=(-3, -2, -1, 0)[i - 14], on=i)
 
 
 # ---- what they say
@@ -729,7 +959,7 @@ def word(tone, ch, i):
     return cell(cv, [p])
 
 
-ROWS = {'hall': [[(hall, i) for i in range(6)]],
+ROWS = {'hall': [[(hall, 2 * j + i) for i in range(2)] for j in range(3)],
         'stone': [[(stone, i) for i in range(7)]],
         'knot': [[(knot, i) for i in range(6)]],
         'burst': [[(burst, gold, i) for i in range(4)] for gold in range(2)],
@@ -764,7 +994,7 @@ def build(names=None):
     sheets = {}
     for (name, j, i, _), im in zip(jobs, done):
         if name not in sheets:
-            sheets[name] = Image.new('RGBA', (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
+            sheets[name] = Image.new(im.mode, (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
         sheets[name].paste(im, (i * im.width, j * im.height))
     for name, im in sheets.items():
         where = out('sprites', 'enemies', f'echo-{name}.png')

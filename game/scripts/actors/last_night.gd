@@ -49,6 +49,7 @@ const GROUND := Whispers.GROUND
 const TABLE := Whispers.TABLE
 const STONE := Whispers.STONE
 const HP := 1800
+const START := Vector2(120, 240)
 const BOARD := Vector2(27, 14)                         # the table: so far from its middle a sword meets it
 const BANG := 48.0                                     # px over the ground: so far its fist on the table is felt,
 const ARM := 100.0                                     # so far its arm goes round,
@@ -114,7 +115,10 @@ func _ready() -> void:
 	gloom.shine.it = self
 	for n in [Whispers.Hall.new(), Whispers.Bubbles.new(), stone, ways, gloom, gloom.shine, Whispers.walls()]:
 		get_parent().add_child.call_deferred(n)
-	get_parent().get_parent().block([98, 84, 44, 15])  # the table
+	get_parent().get_parent().block([TABLE.x - 22, TABLE.y - 8, 44, 15])
+	var hero := Lesson.hero_of(self)
+	if hero:                                           # (inside its wall)
+		hero.position = START
 	state = "waits"
 	state_at = -1
 	remove_from_group("foe")
@@ -399,7 +403,7 @@ func _physics_process(dt: float) -> void:
 	super(dt)
 	if not dead and here() and not is_in_group("foe"):
 		add_to_group("foe")
-	stone.hums = _busy() and get_tree().get_nodes_in_group("whisper").any(func(w): return w is Whispers.Knot or w is Whispers.Sound and w.goal.y > 0.0 or w is Whispers.Medals and w.speed > 0.0)
+	stone.hums = _busy() and get_tree().get_nodes_in_group("whisper").any(func(w): return w is Whispers.Knot or w is Whispers.Sound and w.goal.x > 0.0 or w is Whispers.Medals and w.speed > 0.0)
 
 
 func _striking() -> bool:

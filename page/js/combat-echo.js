@@ -2,8 +2,8 @@
 // everything: what is said at the one, the wall brings to the other, all of it, and all at once. At the one stands the table, and it leans on that; at the other lies the
 // Listening Stone. So in this hall everything comes back, and it is Lio who answers. The same moves as in the game, with its measures (game/scripts/actors/last_night.gd,
 // whispers.gd; pictures: art/src/handdrawn/echo/things.py). Lio walks here at 64 px a second, there at 76: so whatever he has to walk out of, or to, takes its time here, and
-// what runs after him is slower, by as much. The hall stands 16 px lower than there, or the picture would end below its fists. What it shares with other fights is in
-// combat-bedtime.js, combat-troll.js and combat-scorpion.js. Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
+// what runs after him is slower, by as much. The hall lies on its side, the table at its left, the Stone at its right. What it shares with other fights is in combat-bedtime.js,
+// combat-troll.js and combat-scorpion.js. Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
 'use strict';
 
 const LN_SHAPES = ['fistontable', 'offtable', 'threebooms', 'everybody', 'pointbypoint', 'lastword'];
@@ -19,11 +19,12 @@ const LN_OWN = {
 const LN_TURNS = [['shout', 'reach', 'call', 'shout', 'fling'], ['night', 'reach', 'call', 'night', 'fling']];            // in turn; in its second half
 const LN_SOFT = { hears: 1.5, deaf: 1.5, recovers: 1.5, struck: 1.5, dizzy: 1.5, lies: 1.25 }, LN_HURT = { heard: 0.06, last: 0.12, medals: 0.08, seat: 0.04 };           // so much a blow does then; and of its HP: what an answer does to it
 const LN_STEP = 83, LN_RED = '#e4304c', LN_LETTERS = 'BOMHEY!', LN_LOUD = [0], LN_SMOKE = [1], LN_GOLD = [2, 3];            // ms: a drawing; splinters: of a shout, of the Echo, and of an answer
-const LN_MID = [120, 187], LN_HALF = 100, LN_LONG = 187, LN_TABLE = [120, 108], LN_STONE = [120, 266], LN_WHOLE = 374;     // px over the ground: from the middle to the wall, across, and up and down; and from the table to the Stone by the wall, whichever way
-const LN_SEATS = [[20, 140], [15, 187], [20, 234], [220, 140], [225, 187], [220, 234]], LN_MEDAL = [0, 2, 4, 5, 3, 1];     // human, dwarf, merfolk; beastkin, orc, elf; and whose medal is whose
-const LN_POSTS = [[52, 121], [188, 209]], LN_COLUMN = 14;                                                                  // the columns' feet; px: half as broad as one
+const LN_MID = [120, 172], LN_HALF = 200, LN_LONG = 172, LN_TABLE = [18, 172], LN_STONE = [222, 172], LN_WHOLE = 400, LN_START = [120, 240];     // px over the ground: from the middle to the wall, across, and up and down; and from the table to the Stone by the wall, whichever way; where Lio stands at first
+const LN_SEATS = [[-18, 98], [120, 76], [258, 98], [-27, 253], [120, 278], [267, 253]], LN_BESIDE = [-10, 10, 10, -10, -10, 10], LN_MEDAL = [0, 2, 4, 5, 3, 1];          // at the back human, dwarf, merfolk, before us beastkin, orc, elf; px: there stands each one's lamp; and whose medal is whose
+const LN_POSTS = [[106, 115], [134, 223]], LN_COLUMN = 14;                                                                  // the columns' feet; px: half as broad as one
 const LN_BOARD = [27, 14], LN_BANG = 48, LN_ARM = 100, LN_ROUND = 102, LN_CLOSE = 100, LN_PATIENT = 6400;                    // px over the ground: the table; so far its fist on it is felt; so far its arm goes round, and so many degrees to either side; who stands nearer than this is swept off, but not more often than this
 const LN_SPEAKS = 0.139, LN_WEAKLY = 0.126, LN_ANSWERS = 0.181, LN_QUICKER = 1.2, LN_LAST = 2;                             // px a ms, over the ground: its word, what goes home unanswered, and an answer; and so much quicker is each that comes after, and so often it answers back
+const LN_ALL = 760;                                                                                                        // px over the ground: from either place to the end of all that is seen
 const LN_HOLDS = 1080, LN_KNOT = 32, LN_HIGH = 20, LN_BAND = 7, LN_CALM = 24;                                              // ms: so long it stands on the Stone; px: so far it is felt, and so high it hangs; nearer than this a ring goes through him, but not on the Stone
 const LN_FISTS = [28, 22, 16], LN_PAUSES = [665, 520], LN_LISTENS = 600, LN_NEARBY = 31, LN_EACH = 2900, LN_LOUDER = 440;  // px: the three fists; ms: from one to the next; so long he listens, and from where; so often one of them shouts; so much longer it holds its ears for each who has been heard
 const LN_BALLOON = [12, 9, 7], LN_FLIES = [0.078, 0.068, 0.06], LN_ALOFT = 15, LN_FLING = 0.126, LN_HOME = 0.181;          // px: a balloon, and then a smaller one; px a ms; px: so high; px a ms: the medals, and as they fly home golden
@@ -77,7 +78,7 @@ function lnRests(a, ms) { lnOf().mark = null; a.end = cb.g; a.rest = ms; }
 const lnLong = st => LN_OWN[st][0] + (st === 'deaf' ? LN_LOUDER * lnHeard() + (lnOf().quicker > 1.3 ? 1500 : 0) : 0);
 function lnBegins(e, a) {                              // a table in an empty hall
   const K = lnOf(); K.on = true; e.away = false; e.outside = true; [e.x, e.y] = LN_TABLE; e.aim = 90; ssTurned(e); PILLARS.length = 0;
-  for (const box of [[46, 124, 12, 6], [182, 212, 12, 6], [98, 115, 44, 15]]) PILLARS.push(Object.assign(box, { hall: true }));
+  for (const box of [[100, 118, 12, 6], [128, 226, 12, 6], [LN_TABLE[0] - 22, LN_TABLE[1] + 7, 44, 15]]) PILLARS.push(Object.assign(box, { hall: true })); if (lnRim(cb.hero.x, cb.hero.y) > 0.9) [cb.hero.x, cb.hero.y] = LN_START;
   bdAdd({ council: 'air', over: true, update: step => lnLives(step), draw: lnAir }); for (const s of K.seats) bdAdd({ council: 'seat', sortY: () => s.y, draw: ctx => lnSeat(ctx, s) });
   LN_POSTS.forEach(([x, y], i) => bdAdd({ council: 'air', sortY: () => y + 3.1, draw: ctx => lnDark(ctx, x, y, q => blit(q, LN_PIC.column, i * 44, 0, 44, 68, x - 22, y - 53)) }));
   for (const near of [false, true]) bdAdd({ council: 'air', sortY: () => e.y + (near ? 0.2 : -0.2), draw: ctx => { if (!e.dead && lnAct(e)?.st === 'dizzy') ssRing(ctx, e.x, e.y - 64, near); } }); lnEnter(e, a, 'waits');
@@ -114,8 +115,8 @@ function lnPose(e, a, t = cb.g) {                      // which of its drawings 
 }
 function lnLives(step) {                               // whatever it does: the night runs with its last word, and the day comes back with the answer
   const K = lnOf(), N = K.night; if (K.ways?.landed != null && cb.g - K.ways.landed > 90) K.ways = null;
-  if (N.falling) { N.comes = N.word?.until > cb.g ? N.word.gone : N.comes + 0.143 * step; if (N.comes > 460) { N.comes = 460; N.falling = false; } }          // (either is gone before the whole hall is crossed)
-  if (N.lifting) { N.goes = N.answer?.until > cb.g ? N.answer.gone : N.goes + LN_ANSWERS * step; if (N.goes > 420) lnDawns(); }
+  if (N.falling) { N.comes = N.word?.until > cb.g ? N.word.gone : N.comes + 0.143 * step; if (N.comes > LN_ALL) { N.comes = LN_ALL; N.falling = false; } }          // (either is gone before the whole hall is crossed)
+  if (N.lifting) { N.goes = N.answer?.until > cb.g ? N.answer.gone : N.goes + LN_ANSWERS * step; if (N.goes > LN_ALL) lnDawns(); }
   for (const s of K.seats) s.flame = s.heard ? 2 : lnNightAt(s.x, s.y) ? 1 : 0;
 }
 const lnDawns = () => Object.assign(lnOf().night, { comes: 0, goes: 0, falling: false, lifting: false });
@@ -149,7 +150,7 @@ function lnSound(kind, from, v, last = false) {
   const home = lnOver(from), goal = lnOver(from === LN_STONE ? LN_TABLE : LN_STONE), c = Math.hypot(...home), base = Math.atan2(goal[1] - home[1], goal[0] - home[0]), feet = LN_POSTS.map(lnOver), rays = [];
   const meets = (x, y, ux, uy, most) => { let near = Infinity; for (const [qx, qy] of feet) { const along = (qx - x) * ux + (qy - y) * uy, off = Math.abs((qx - x) * uy - (qy - y) * ux); if (off < LN_COLUMN && along > 0 && along < most) near = Math.min(near, along - Math.sqrt(LN_COLUMN ** 2 - off * off)); } return near; };
   for (let i = 0; i < LN_RAYS; i++) {                  // of each bit of it: which way it goes, where the wall throws it back, after so many px, and after how many a column stops it (or none)
-    const t = Math.PI + 2 * Math.PI * i / LN_RAYS, ux = Math.cos(base + t), uy = Math.sin(base + t), wall = (LN_LONG ** 2 - c * c) / (LN_LONG - c * Math.cos(t)), tx = home[0] + ux * wall, ty = home[1] + uy * wall, rest = LN_WHOLE - wall, bx = (goal[0] - tx) / rest, by = (goal[1] - ty) / rest;
+    const t = Math.PI + 2 * Math.PI * i / LN_RAYS, ux = Math.cos(base + t), uy = Math.sin(base + t), wall = (LN_HALF ** 2 - c * c) / (LN_HALF - c * Math.cos(t)), tx = home[0] + ux * wall, ty = home[1] + uy * wall, rest = LN_WHOLE - wall, bx = (goal[0] - tx) / rest, by = (goal[1] - ty) / rest;
     rays.push({ ux, uy, tx, ty, bx, by, wall, stop: Math.min(meets(home[0], home[1], ux, uy, wall), wall + meets(tx, ty, bx, by, rest)) });
   }
   const at = (r, s) => s <= r.wall ? [home[0] + r.ux * s, home[1] + r.uy * s] : [r.tx + r.bx * (s - r.wall), r.ty + r.by * (s - r.wall)];
@@ -245,7 +246,7 @@ function lnBalloon(x, y, tx, ty) {                     // it comes back from the
 function lnSeat(ctx, s) {                              // one of the six: whoever sat there, as the hall remembers them, and their lamp
   const ms = cb.g - s.since, f = { comes: () => 14 + Math.min(3, Math.floor(ms / LN_STEP)), shouts: () => Math.floor(ms / 92) % 6, quiet: () => 6 + Math.floor(ms / 260) % 4, looks: () => 6 + Math.floor(ms / 260) % 4, heard: () => 10 + Math.floor(ms / 130) % 4, goes: () => 17 - Math.min(3, Math.floor(ms / LN_STEP)) }[s.part];
   if (f) blit(ctx, LN_PIC.ghost, f() * 48, s.i * 48, 48, 48, s.x - 24, s.y - 42); if (s.part === 'goes' && ms >= 332) lnDoes(s, '');
-  const lamp = [Math.floor(cb.g / 110 + s.i) % 4, 4 + Math.floor(cb.g / 150 + s.i) % 3, 7 + Math.floor(cb.g / 110 + s.i) % 4][s.flame], x = s.x + (s.x < LN_MID[0] ? -9 : 9), y = s.y + 3, draws = q => blit(q, LN_PIC.lamp, lamp * 24, 0, 24, 56, x - 12, y - 51); if (s.flame === 1) lnDark(ctx, x, y, draws); else draws(ctx);
+  const lamp = [Math.floor(cb.g / 110 + s.i) % 4, 4 + Math.floor(cb.g / 150 + s.i) % 3, 7 + Math.floor(cb.g / 110 + s.i) % 4][s.flame], x = s.x + LN_BESIDE[s.i], y = s.y + 3, draws = q => blit(q, LN_PIC.lamp, lamp * 24, 0, 24, 56, x - 12, y - 51); if (s.flame === 1) lnDark(ctx, x, y, draws); else draws(ctx);
 }
 function lnBubble(ctx, s) {                            // there is something they would like to say; and there they have said it: their people's sign
   const ms = cb.g - s.since, shows = (row, f, up) => blit(ctx, LN_PIC.balloon, f * 44, row * 36, 44, 36, s.x - 22, s.y - 66 - Math.round(up));
@@ -253,9 +254,7 @@ function lnBubble(ctx, s) {                            // there is something the
 }
 
 // ---- Point by Point: the six medals off its chain fly along the brass in the floor, each to its own people's seat, off the wall there, and to the Stone, all at once
-const LN_WAYS = LN_SEATS.map(([x, y]) => {             // of each: where its way turns, and how long it is till there
-  const dy = y - LN_MID[1], w = lnOver([LN_MID[0] + (x < LN_MID[0] ? -1 : 1) * LN_HALF * Math.sqrt(1 - (dy / (LN_LONG * SS_FLAT)) ** 2), y]), t = lnOver(LN_TABLE); return [w, Math.hypot(w[0] - t[0], w[1] - t[1])];
-});
+const LN_WAYS = LN_SEATS.map(p => { const w = lnOver(lnWithin(...p, 1)), t = lnOver(LN_TABLE); return [w, Math.hypot(w[0] - t[0], w[1] - t[1])]; });          // of each: where its way turns, and how long it is till there
 function lnWay(i, s) { const [w, one] = LN_WAYS[i], from = lnOver(LN_TABLE), to = lnOver(LN_STONE), mix = (p, q, k) => lnSeen(p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k); return s < one ? mix(from, w, s / one) : mix(w, to, (s - one) / (LN_WHOLE - one)); }          // the brass line by that seat, so far along
 function lnMedals(back = false, gold = false) {
   const o = bdAdd({ council: 'medals', over: true, back, gold, gone: back ? LN_WHOLE - 8 : 24 }), v = back ? -(gold ? LN_HOME : LN_FLING) : LN_FLING, side = Math.sign(v);
@@ -281,8 +280,8 @@ const lnDark = (ctx, x, y, paint) => { if (lnNightAt(x, y)) bdTint(ctx, Math.rou
 
 // ---- drawing
 function lnFloor(ctx) {                                // over the floor, under everyone: the hall, the sea round it, the Stone, where one listens, the brass, the night, the light of the lamps, what runs over it, and what is red
-  const K = cb.council; if (!K?.on) return; const t = cb.g, red = [K.mark, ...lnAll('fist').map(o => o.ring), ...lnAll('knot').map(o => o.ring)]; blit(ctx, LN_PIC.hall, Math.floor(t / 200) % 6 * 240, 0, 240, 320, 0, 0);
-  for (let i = 0; i < 16; i++) { const s = (t + i * 977) % (7000 + 430 * (i % 5)) / 1000, x = Math.round([4, 233, 12, 226, 60, 190, 118, 235][i % 8] + 2 * Math.sin(s * 2.4 + i)), y = Math.round([312, 306, 266, 166, 56, 78, 50, 236][i * 3 % 8] - s * 14); if (y > 1 && lnRim(x, y) > 1.28) { ctx.fillStyle = i % 2 ? '#74b4c6' : '#447c98'; ctx.fillRect(x, y, 1 + i % 2, 1 + i % 2); } }
+  const K = cb.council; if (!K?.on) return; const t = cb.g, red = [K.mark, ...lnAll('fist').map(o => o.ring), ...lnAll('knot').map(o => o.ring)]; const f = Math.floor(t / 200) % 6; cbPic(ctx, LN_PIC.hall, f % 2, f >> 1);
+  for (let i = 0; i < 26; i++) { const s = (t + i * 977) % (7000 + 430 * (i % 5)) / 1000, x = Math.round([-92, 334, -150, 390, 30, 206, 118, 352, -124, 300, -60, 420, -180][i % 13] + 2 * Math.sin(s * 2.4 + i)), y = Math.round([296, 290, 250, 150, 40, 62, 34, 220, 320, 130, 312, 270, 190][i * 5 % 13] - s * 14); if (lnRim(x, y) > 1.28) { ctx.fillStyle = i % 2 ? '#74b4c6' : '#447c98'; ctx.fillRect(x, y, 1 + i % 2, 1 + i % 2); } }
   const hums = lnAll('knot').length || cb.objs.some(o => o.until > t && (o.council === 'sound' && o.kind === 'shout' || o.council === 'medals' && !o.back)); blit(ctx, LN_PIC.stone, (t < K.gold ? 4 + Math.floor(t / 90) % 3 : hums ? 1 + Math.floor(t / 100) % 3 : 0) * 72, 0, 72, 44, LN_STONE[0] - 36, LN_STONE[1] - 22);
   if (K.quiet?.part === 'quiet') { const [x, y] = lnThere(K.quiet), on = Math.round(bdHeld(K.quiet.listened / LN_LISTENS, 0, 1) * 18); for (let i = 0; i < 18; i++) { const a = 2 * Math.PI * (i + 0.5) / 18 - Math.PI / 2 + (on ? 0 : t / 4320), px = x + LN_NEARBY * Math.cos(a), py = y + LN_NEARBY * SS_FLAT * Math.sin(a), n = i < on ? 3 : 2; if (lnRim(px, py) < 1.02) { ctx.fillStyle = i < on ? '#fff6d0' : '#faca54'; ctx.fillRect(Math.round(px) - 1, Math.round(py) - 1, n, n); } } }
   if (K.ways) for (let i = 0; i < 6; i++) for (let s = 34; s < LN_WHOLE - 22; s += 5) { const lit = s <= LN_WHOLE * K.ways.fill; if (!lit && Math.floor(s / 5) % 3) continue; const [x, y] = lnWay(i, s); ctx.fillStyle = K.ways.landed != null ? '#ffffff' : lit ? LN_RED : '#941f31'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2); }
@@ -294,24 +293,29 @@ const LN_TONES = [[1, 1, 1], [0.72, 0.74, 0.9], [0.5, 0.5, 0.72], [0.29, 0.28, 0
 const lnFlick = (r, i) => r * (1 + 0.03 * Math.sin(cb.g * 0.007 + i * 2.1) + 0.02 * Math.sin(cb.g * 0.017 + i));
 let lnSheet = null; const lnPools = {};
 function lnNight(ctx) {
-  const K = lnOf(), N = K.night, h = cb.hero, W_ = CB.W; if (N.comes <= 0) return; lnSheet ??= (() => { const c = Object.assign(document.createElement('canvas'), { width: CB.W, height: CB.H }), p = c.getContext('2d'), d = p.createImageData(CB.W, CB.H); return { c, p, d, px: new Uint32Array(d.data.buffer), is: new Uint8Array(CB.W * CB.H) }; })();
-  const { c, p, d, px, is } = lnSheet, [tx, ty] = LN_TABLE, [sx, sy] = LN_STONE; is.fill(3); const pools = [[h.x, h.y, 44], ...K.seats.filter(s => s.heard).map(s => [s.x + (s.x < LN_MID[0] ? -9 : 9), s.y, 66])]; if (cb.g < K.gold) pools.push([sx, sy, 60]);
+  const K = lnOf(), N = K.night, h = cb.hero, W_ = STAGE.W, H_ = STAGE.H, X_ = STAGE.X; if (N.comes <= 0) return; lnSheet ??= (() => { const c = Object.assign(document.createElement('canvas'), { width: W_, height: H_ }), p = c.getContext('2d'), d = p.createImageData(W_, H_); return { c, p, d, px: new Uint32Array(d.data.buffer), is: new Uint8Array(W_ * H_) }; })();
+  const { c, p, d, px, is } = lnSheet, tx = LN_TABLE[0] - X_, ty = LN_TABLE[1], sx = LN_STONE[0] - X_, sy = LN_STONE[1]; is.fill(3); const pools = [[h.x - X_, h.y, 44], ...K.seats.filter(s => s.heard).map(s => [s.x + LN_BESIDE[s.i] - X_, s.y, 66])]; if (cb.g < K.gold) pools.push([sx, sy, 60]);
   px.fill(LN_BOTH[3 * 7 + 3]);
-  pools.forEach(([x0, y0, r], i) => { const R = lnFlick(r, i), D = R * SS_FLAT; for (let y = Math.max(0, Math.floor(y0 - D)); y <= Math.min(CB.H - 1, y0 + D); y++) for (let x = Math.max(0, Math.floor(x0 - R)); x <= Math.min(W_ - 1, x0 + R); x++) {
+  pools.forEach(([x0, y0, r], i) => { const R = lnFlick(r, i), D = R * SS_FLAT; for (let y = Math.max(0, Math.floor(y0 - D)); y <= Math.min(H_ - 1, y0 + D); y++) for (let x = Math.max(0, Math.floor(x0 - R)); x <= Math.min(W_ - 1, x0 + R); x++) {
     const k = Math.hypot(x - x0, (y - y0) / SS_FLAT) / R, even = (x + y) % 2 === 0, t = k < 0.4 ? 6 : k < 0.47 ? (even ? 6 : 5) : k < 0.72 ? 5 : k < 0.8 ? (even ? 5 : 4) : k < 0.93 ? 4 : k < 1 && even ? 4 : 3, j = y * W_ + x; if (t > is[j]) { is[j] = t; px[j] = LN_BOTH[3 * 7 + t]; }
   } });
-  if (N.comes < 460 || N.goes > 0) for (let y = 0, j = 0; y < CB.H; y++) { const fy = (y - ty) / SS_FLAT, gy = (y - sy) / SS_FLAT; for (let x = 0; x < W_; x++, j++) {          // it comes, or it goes
-    const into = N.comes - Math.hypot(x - tx, fy), day = N.goes - Math.hypot(x - sx, gy); if (into <= 0 || day > 30) { px[j] = LN_BOTH[0]; continue; } const even = (x + y) % 2 === 0;
-    if (into < 42) { const b = into < 12 ? 1 : into < 18 ? (even ? 1 : 2) : into < 34 ? 2 : even ? 2 : 3; if (b !== 3) px[j] = LN_BOTH[b * 7 + (is[j] === 3 ? b : is[j])]; } if (day > 0) px[j] = LN_BOTH[3 * 7 + (day > 14 ? 6 : Math.max(5, is[j]))];
-  } }
-  p.putImageData(d, 0, 0); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(c, 0, 0); ctx.restore();
+  // it comes, or it goes. Row by row: whole stretches are day or night, and only its edge goes pixel by pixel
+  const chord = (r, d) => r > Math.abs(d) ? Math.sqrt(r * r - d * d) : 0;
+  if (N.comes < LN_ALL || N.goes > 0) for (let y = 0; y < H_; y++) {
+    const j = y * W_, fy = (y - ty) / SS_FLAT, gy = (y - sy) / SS_FLAT, all = chord(N.comes, fy), deep = chord(N.comes - 42, fy), out = chord(N.goes, gy), bright = chord(N.goes - 30, gy);
+    const edge = x => { const into = N.comes - Math.hypot(x - tx, fy), even = (x + y) % 2 === 0; if (into <= 0) { px[j + x] = LN_BOTH[0]; return; } if (into >= 42) return; const b = into < 12 ? 1 : into < 18 ? (even ? 1 : 2) : into < 34 ? 2 : even ? 2 : 3; if (b !== 3) px[j + x] = LN_BOTH[b * 7 + (is[j + x] === 3 ? b : is[j + x])]; };
+    const l0 = bdHeld(Math.floor(tx - all), 0, W_), l1 = bdHeld(Math.ceil(tx - deep) + 1, 0, W_), r1 = bdHeld(Math.floor(tx + deep), l1, W_), r0 = bdHeld(Math.ceil(tx + all) + 1, r1, W_); px.fill(LN_BOTH[0], j, j + l0); px.fill(LN_BOTH[0], j + r0, j + W_); for (let x = l0; x < l1; x++) edge(x); for (let x = r1; x < r0; x++) edge(x);
+    const x0 = bdHeld(Math.floor(sx - bright), 0, W_), x1 = bdHeld(Math.ceil(sx + bright), x0, W_), dawns = x => { const day = N.goes - Math.hypot(x - sx, gy); if (day <= 0 || Math.abs(x - tx) >= all) return; px[j + x] = LN_BOTH[day > 30 ? 0 : 3 * 7 + (day > 14 ? 6 : Math.max(5, is[j + x]))]; };
+    if (out > 0) { if (bright > 0) px.fill(LN_BOTH[0], j + x0, j + x1); for (let x = bdHeld(Math.floor(sx - out), 0, W_); x < (bright > 0 ? x0 : bdHeld(Math.ceil(sx + out) + 1, 0, W_)); x++) dawns(x); if (bright > 0) for (let x = x1; x < bdHeld(Math.ceil(sx + out) + 1, 0, W_); x++) dawns(x); }
+  }
+  p.putImageData(d, 0, 0); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(c, X_, 0); ctx.restore();
 }
 function lnPool(r) {                                   // a pool of light, so wide (shine.gdshader)
   return lnPools[r] ??= (() => { const w = 2 * r + 1, h = 2 * Math.floor(r / 2) + 1, c = Object.assign(document.createElement('canvas'), { width: w, height: h }), p = c.getContext('2d'), tones = ['#66400d', '#422608', '#211205'];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = Math.hypot(x - r, (y - (h - 1) / 2) / SS_FLAT) / r, even = (x + y) % 2 === 0, i = k < 0.34 ? 0 : k < 0.42 ? (even ? 0 : 1) : k < 0.62 ? 1 : k < 0.72 ? (even ? 1 : 2) : k < 0.9 || k < 1 && even ? 2 : 3; if (i < 3) { p.fillStyle = tones[i]; p.fillRect(x, y, 1, 1); } } return c; })();
 }
 function lnShine(ctx) {                                // the light of the lamps that burn again, where one listens, and in the night his own
-  const K = lnOf(), pools = K.seats.filter(s => s.heard).map(s => [s.x + (s.x < LN_MID[0] ? -4 : 4), s.y + 2, 48]); if (K.quiet?.part === 'quiet') pools.push([...lnThere(K.quiet), LN_NEARBY]); if (K.night.comes > 0) pools.push([cb.hero.x, cb.hero.y, 30]); if (!pools.length) return;
+  const K = lnOf(), pools = K.seats.filter(s => s.heard).map(s => [s.x + LN_BESIDE[s.i] / 2, s.y + 2, 48]); if (K.quiet?.part === 'quiet') pools.push([...lnThere(K.quiet), LN_NEARBY]); if (K.night.comes > 0) pools.push([cb.hero.x, cb.hero.y, 30]); if (!pools.length) return;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; pools.forEach(([x, y, r], i) => { const c = lnPool(Math.round(lnFlick(r, i))); ctx.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height / 2)); }); ctx.restore();
 }
 
@@ -332,7 +336,7 @@ function lnBot(h) {
   const red = [K.mark, ...lnAll('fist').map(o => o.ring)].filter(m => m && m.landed === null).map(m => m.holds); for (const o of lnAll('balloon')) { const way = (K.knows && K.quiet ? [0, 130, 260] : [0, 130, 260, 390, 520]).map(o.soon); red.push((x, y) => way.some(q => ssFar(x, y, ...q) < o.wide() + 6)); } if (medals) for (let i = 0; i < 6; i++) red.push((x, y) => [0, 16, 32].some(s => ssFar(x, y, ...lnWay(i, bdHeld(medals.gone + (medals.back ? -s : s), 20, LN_WHOLE))) < 16));
   const near = (x, y) => [[0, 0], [5, 0], [-5, 0], [0, 4], [0, -4]].some(([dx, dy]) => red.some(is => is(Math.round(x + dx), Math.round(y + dy)))), shut = (x, y) => blocked(x, y, 5);
   if (near(h.x, h.y) && !(onStone && medals)) {        // the nearest place that is not red
-    let best = null, least = 1e9; for (let i = 0; i < 24; i++) for (const r of [10, 18, 28, 40, 54, 70]) { const [ux, uy] = uv(i * 15), x = h.x + ux * r, y = h.y + uy * r, q = r + (K.knows && (ring || medals || st === 'raises' || st === 'rears') && uy < 0 ? 8 : 0); if (q < least && !shut(x, y) && !near(x, y)) { least = q; best = [x, y]; } }
+    let best = null, least = 1e9; for (let i = 0; i < 24; i++) for (const r of [10, 18, 28, 40, 54, 70]) { const [ux, uy] = uv(i * 15), x = h.x + ux * r, y = h.y + uy * r, q = r + (K.knows && (ring || medals || st === 'raises' || st === 'rears') && ux < 0 ? 8 : 0); if (q < least && !shut(x, y) && !near(x, y)) { least = q; best = [x, y]; } }
     const last = [K.mark, ...lnAll('fist').map(o => o.ring)].some(m => m && m.landed === null && m.fill > 0.8 && m.holds(Math.round(h.x), Math.round(h.y))); if (best) cb.move = bdUnit(best[0] - h.x, best[1] - h.y); else still(); if (last && may()) cbStep(); return true;
   }
   if (K.knows && (ring?.kind === 'shout' || medals && !medals.back || knot || st === 'both' || st === 'shouts' || st === 'volleys')) {

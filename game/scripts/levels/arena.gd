@@ -4,6 +4,7 @@ extends Level
 ## and sends him back to the area he came from.
 
 const PILLARS := {Stage.WIDE: [[-5, 108], [221, 196]], Stage.UPRIGHT: [[40, 108], [176, 196]]}          # the foot of each broken column
+const OWN_PILLARS := {"echo": [[94, 118], [122, 226]]}          # where a hall has its own
 const WAVE := [["gloom-wolf", Vector2(52, 92)], ["hollow-knight", Vector2(124, 110)], ["gloom-wolf", Vector2(196, 128)]]
 
 var alive := 0
@@ -28,7 +29,7 @@ func _ready() -> void:
 	var columns := ["arena/column-a.png", "arena/column-b.png"]
 	for i in columns.size():
 		var tex := Game.tex(columns[i])
-		var foot: Array = PILLARS[field][i]
+		var foot: Array = OWN_PILLARS.get(area_id, PILLARS[field])[i]
 		prop(tex, Rect2(), Vector2(foot[0] + 12 - tex.get_width() / 2, foot[1] - tex.get_height()), foot[1])
 		block([foot[0] + 6, foot[1] - 6, 12, 6])
 	var x0 := field.position.x

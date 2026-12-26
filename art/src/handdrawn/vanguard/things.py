@@ -1,8 +1,8 @@
-"""What the Vanguard's fight is played with, for the game (game/scripts/actors/long_night_vanguard.gd, ranks.gd) and the preview page (page/js/combat-vanguard.js). A street of Concord, on the night
-when nobody came: six houses, one of each people, the gate shut, and the flood coming up between the stones:
+"""What the Vanguard's fight is played with, for the game (game/scripts/actors/long_night_vanguard.gd, ranks.gd) and the preview page (page/js/combat-vanguard.js). The square behind Concord's gate, on
+the night when nobody came (street.py): six houses, one of each people, the gate shut, and the flood coming up between the stones:
 
-    sprites/enemies/vanguard-street.png    the street and the houses at its end, 240 x 304: a loop of 6, for black water runs in its gutters
-    sprites/enemies/vanguard-dawn.png      the same street, once the sun has come over the roofs: 240 x 304
+    sprites/enemies/vanguard-street.png    the square and all that is seen round it, 800 x 400, two in a row: a loop of 6, for black water runs in its gutters
+    sprites/enemies/vanguard-dawn.png      the same square, once the sun has come over the roofs: 800 x 400
     sprites/enemies/vanguard-window.png    the six windows, a row each, in cells of 24 x 26, where they are (WINDOWS): lit (2), the shutters close (2), shut (1)
     sprites/enemies/vanguard-pool.png      their light on the stones, a row each, in cells of 72 x 64, its top middle under the window, at the houses' foot: bright, dim, nearly gone
     sprites/enemies/vanguard-soldier.png   one of the crowd, in cells of 96 x 80, his foot at (48, 57): two kinds of helmet, sixteen rows each: he faces the eight ways (from the right,
@@ -35,22 +35,20 @@ from handdrawn.troll.things import LETTERS as FAT
 from handdrawn.troll.things import oval
 from lib.pen import Canvas, Part, compose, curve, flat, ribbon
 from lib.plate import Frame
+from lib.wide import BAYER, X0, Y0
 
 from .drawing import LEAST, Eye, man
 from .palette import DARK, PAL
 from .skeleton import Man, clamp, near
+from .street import FOOT, PEOPLES, WINDOWS, hole, mess, picture, square
 from .views import VIEWS
 
 TAU = math.tau
 RIM = 14                                            # px of canvas round a cell, so that the pen has room at its edges
-WIDE, HIGH = 240, 304                               # the arena
-FOOT = 34                                           # the row where the houses stand on the street
-PEOPLES = ['human', 'elf', 'dwarf', 'orc', 'merfolk', 'beastkin']
-HOUSES = [(0, 30), (31, 62), (63, 92), (148, 177), (178, 209), (210, 240)]                    # theirs, three on each side of the gate
-WINDOWS = [(15, 17), (47, 16), (78, 18), (163, 18), (194, 16), (225, 19)]                     # the middle of each one's window
 MORE = {'A': (13, 11, 25), 'B': (21, 19, 38), 'C': (29, 27, 51), 'H': (37, 36, 65), 'I': (47, 47, 80), 'J': (60, 62, 99), 'K': (80, 86, 128),                     # stones, at night
         'L': (44, 32, 48), 'M': (66, 46, 56), 'N': (94, 66, 64), 'O': (128, 92, 74), 'P': (168, 126, 86),                                                         # the same, in the light of a window
         'U': (34, 26, 44), 'V': (52, 40, 58), 'W': (74, 58, 72), 'X': (100, 82, 90),                                                                              # plaster, beams
+        ':': (14, 22, 30), '(': (22, 38, 42), ')': (34, 58, 54), '~': (54, 84, 68),                                                                               # leaves, at night
         '!': (122, 58, 30), '@': (214, 128, 44), '$': (250, 194, 88), '%': (255, 240, 178), '0': (255, 255, 255)}                                                 # light
 INK = {**PAL, **MORE}
 WARM = {'A': 'L', 'B': 'L', 'C': 'M', 'H': 'M', 'I': 'N', 'J': 'O', 'K': 'P', '5': 'L', '6': 'M', '7': 'N', '8': 'O', '9': 'P'}
@@ -83,14 +81,6 @@ def rows(im, lines, x, y, table=None):
         for i, ch in enumerate(row):
             if ch not in '. ':
                 put(im, x + i, y + j, (table or {}).get(ch, ch))
-
-
-def mess(*n):
-    """A number from 0 to 1 that belongs to these."""
-    q = 0
-    for v in n:
-        q = (q * 73 + int(v) * 179 + 41) % 10007
-    return (q * q % 9973) / 9973
 
 
 # ---- one of the crowd
@@ -134,174 +124,32 @@ def soldier(kind, row, i):
 
 
 # ---- the street
-def paved(x, y):
-    """Old paving: it is laid in arches, one beside the other. (the tone of the stone there, or None for a joint; how far up on it)"""
-    gy = 2 * (y - FOOT)
-    c = x // 48
-    dx = x + .5 - 48 * c - 24
-    v = gy + (34 - math.sqrt(34 * 34 - dx * dx)) + (9 if c % 2 else 0) + 400
-    k = int(v // 10)
-    s = 34 * math.asin(dx / 34) + (5.2 if k % 2 else 0) + 200
-    n = int(s // 10.4)
-    if v % 10 < 2.1 or s % 10.4 < 1.3:
-        return None, 0
-    return 2 + (mess(c, k, n) > .32) + (mess(n, c, k, 7) > .8), (10 - v % 10) / 10
-
-
-SPILLS = [(58, 226, 15, 6), (187, 246, 18, 7), (34, 150, 11, 5), (203, 128, 12, 5), (118, 286, 20, 6), (92, 92, 9, 4), (150, 176, 8, 3.4)]                            # where the flood stands between the stones
-GRATE = (120, 131, 17, 8.5)                         # and where it comes from
-
-
-def water(x, y, i, d):
-    """Black water: d: how far that is from its edge, in px."""
-    w = math.sin(x * .3 + y * .55 + 2 * math.sin(y * .2 + TAU * i / 6)) + .5 * math.sin(y * 1.1 - TAU * i / 6)
-    return '7' if d < 1 else '6' if d < 2 or w > .95 else '5'
-
-
 def street(i):
-    im = Image.new('RGBA', (WIDE, HIGH))
-    for y in range(HIGH):
-        for x in range(WIDE):
-            if y < FOOT:
-                put(im, x, y, 'A')
-                continue
-            tone, up = paved(x, y)
-            ch = 'B' if tone is None else 'ABCHIJ'[tone + (up > .72 and tone > 1)]
-            side = min(x, WIDE - 1 - x)
-            if side < 4:                            # a kerb, and the gutter along it
-                ch = 'A' if (y + (3 if x < 9 else 9)) % 15 == 0 else 'IHC'[min(2, side // 2)] if side < 3 else 'A'
-            elif side < 10:
-                d = min(side - 4, 9 - side)
-                run = math.sin((y + (8 if x > 99 else 0)) * .34 - TAU * i / 6 + math.sin(side * 1.3)) + .4 * math.sin(y * .9 - TAU * i / 3)
-                ch = '6' if d == 0 else '7' if run > 1.05 else '6' if run > .5 else '5'
-            elif side == 10:
-                ch = 'I'
-            elif side == 11:
-                ch = 'A'
-            for cx, cy, rx, ry in SPILLS:
-                e = math.hypot((x + .5 - cx) / (rx * (1 + .12 * math.sin(3 * math.atan2(y - cy, x - cx) + cx))), (y + .5 - cy) / ry)
-                if e < 1:
-                    ch = water(x, y, i, (1 - e) * ry)
-                elif e < 1.18 and side > 11 and tone is not None:
-                    ch = 'BC'[tone > 2]             # the stones round it are wet
-            cx, cy, rx, ry = GRATE
-            e = math.hypot((x + .5 - cx) / rx, (y + .5 - cy) / ry)
-            if e < 1.16:                            # the drain
-                ch = 'A' if e > 1.06 else 'cd'[x + y < cx + cy - 6] if e > .86 else '5' if (x - cx + 30) % 6 in (1, 2, 3, 4) and abs(y - cy) > .5 else 'bc'[x < cx]
-                if e < .86 and ch == '5' and math.sin(x * .7 + y + TAU * i / 6) > .8:
-                    ch = '6'
-            put(im, x, y, ch)
-    for k in range(6):
-        house(im, k)
-    gate(im)
-    for x in range(WIDE):                           # the shade at their feet
-        for y, q in ((FOOT, 'A'), (FOOT + 1, 'A'), (FOOT + 2, 'B')):
-            if 11 < x < WIDE - 12:
-                put(im, x, y, q)
-    return im
+    return picture(i, INK)
 
 
 def dawn():
     """The same stones, each colour of the night with one of the morning in its place; and the windows are shut."""
-    im = street(0)
+    to = {}
+
+    def morning(c, x, y, sky):
+        if sky:                                     # peach over the roofs, and still a little of the night over that
+            k = clamp((y + 48) / 46 + (BAYER[(y % 8) * 8 + x % 8] / 64 - .5) * .3, 0, 1)
+            return tuple(near(a + (b - a) * (int(k * 5) / 5)) for a, b in zip((112, 92, 132), (250, 192, 138)))
+        if c not in to:
+            light = sum(c) / 765
+            to[c] = tuple(min(255, round(v * 1.42 + a + b * light)) for v, a, b in zip(c, (30, 22, 24), (74, 44, 6)))
+        return to[c]
+    im = picture(0, INK, morning)
     for k, (x, y) in enumerate(WINDOWS):
         w = window(k, 4)
-        im.paste(w, (x - 12, y - 13), w)
-    to = {}
-    px = im.load()
-    for y in range(HIGH):
-        for x in range(WIDE):
-            c = px[x, y][:3]
-            if c not in to:
-                light = sum(c) / 765
-                to[c] = tuple(min(255, round(v * 1.42 + a + b * light)) for v, a, b in zip(c, (30, 22, 24), (74, 44, 6)))
-            px[x, y] = (*to[c], 255)
+        px = w.load()
+        for b in range(w.height):
+            for a in range(w.width):
+                if px[a, b][3]:
+                    px[a, b] = (*morning(px[a, b][:3], 0, 0, False), 255)
+        im.paste(w, (x - 12 - X0, y - 13 - Y0), w)
     return im
-
-
-WALLS = {'human': 'UVW', 'elf': 'bcd', 'dwarf': 'CHI', 'orc': 'mst', 'merfolk': '678', 'beastkin': 'stu'}
-
-
-def hole(kind, x, y):
-    """Whether that is in the window, from its middle. Each people has its own."""
-    a = abs(x)
-    if kind == 'human':
-        return a <= 5 and abs(y) <= 5
-    if kind == 'elf':
-        return -8 < y <= 6 and a <= (4.4 if y > -2 else 4.4 * math.sqrt(max(0, 1 - ((y + 2) / 6.4) ** 2)))
-    if kind == 'dwarf':
-        return a <= 5 and abs(y) <= 4
-    if kind == 'orc':
-        return -6 <= y <= 5 and a <= (y + 7) * .5
-    if kind == 'merfolk':
-        return x * x + y * y <= 34
-    return y <= 5 and (a <= 6 if y > 0 else (a / 6.4) ** 2 + (y / 5.4) ** 2 <= 1)
-
-
-def house(im, k):
-    kind, (x0, x1), (wx, wy) = PEOPLES[k], HOUSES[k], WINDOWS[k]
-    low, mid, top = WALLS[kind]
-    for x in range(x0, x1):
-        for y in range(FOOT):
-            u, a = x - x0, abs(x + .5 - wx)
-            ch = mid
-            if kind == 'human':                     # beams and plaster
-                ch = low if x in (x0, x0 + 1, x1 - 1, x1 - 2) or y in (3, 4, 27, 28) or abs(abs(u - 14.5) - (y - 5) * .5 - 2) < .9 and y < 27 and a > 8 else 'W' if mess(k, x // 5, y // 3) > .3 else 'V'
-            elif kind == 'elf':                     # tall pale stones, and a vine
-                ch = low if x in (x0, x1 - 1) or y % 11 == 0 else top if a < 9 and y < 6 or mess(k, u // 4, y // 11) > .72 else mid
-                if u in (3, 4, 5) and math.sin(y * .7) * 1.4 + 4 > u > math.sin(y * .7) * 1.4 + 2:
-                    ch = 'I'
-            elif kind == 'dwarf':                   # great blocks
-                r = y // 7
-                ch = low if y % 7 == 0 or (u + 7 * (r % 2)) % 14 == 0 else top if y % 7 == 1 or mess(k, (u + 7 * (r % 2)) // 14, r) > .75 else mid
-            elif kind == 'orc':                     # logs
-                ch = low if y % 5 == 0 or u < 2 or x > x1 - 3 else top if y % 5 == 1 and mess(k, u // 6, y // 5) > .3 else mid
-            elif kind == 'merfolk':                 # scales
-                r = y // 4
-                e = math.hypot(((u + 3 * (r % 2)) % 6) - 2.5, (y % 4) - .5)
-                ch = low if e > 3 or x in (x0, x1 - 1) else top if e < 1.2 and mess(k, u // 6, r) > .45 else mid
-            else:                                   # earth and straw
-                ch = (low if (x * 3 + y) % 5 < 2 else 'u' if (x * 3 + y) % 5 == 2 else mid) if y < 6 + (x * 5 % 4) else mid if mess(k, x // 3, y // 2) > .25 else low
-            if hole(kind, x - wx, y - wy):
-                ch = 'A'
-            elif any(hole(kind, x - wx + p, y - wy + q) for p, q in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                ch = top if x < wx + 2 else mid
-                if low == 'U':
-                    ch = 'U'
-            if y == wy + 8 and a < 9:               # the sill
-                ch = 'I' if x < wx + 4 else 'H'
-            elif y == wy + 9 and a < 9:
-                ch = 'A'
-            if y > FOOT - 3:
-                ch = 'B' if y < FOOT - 1 else 'A'
-            put(im, x, y, ch)
-
-
-def gate(im):
-    """Two leaves of oak, a bar across, an arch of stone round it. It is shut."""
-    cx = 120
-    for x in range(93, 147):
-        for y in range(FOOT):
-            a = abs(x + .5 - cx)
-            arch = 21.4 if y > 14 else 21.4 * math.sqrt(max(0, 1 - ((14 - y) / 17) ** 2))
-            if a > arch:
-                ring_ = arch + 5
-                ch = ('I' if x < cx else 'H') if a < ring_ and int(y * .9 + a * .6) % 6 else 'B' if a < ring_ else 'C' if (y % 8 and (x + 6 * (y // 8 % 2)) % 12) else 'B'
-            else:
-                ch = 'A' if a < 1 else 'stm'[(int(a) // 5) % 2 * 2 if int(a) % 5 else 2]
-                if int(a) % 5 == 0 and a > 1:
-                    ch = 'm'
-                if y in (9, 10, 27, 28):            # iron bands
-                    ch = 'c' if y in (9, 27) else 'a'
-                    if int(a) % 5 == 2 and y in (9, 27):
-                        ch = 'e'
-                if 17 <= y <= 20 and a < 19:        # the bar
-                    ch = 'u' if y == 17 else 't' if y < 20 else 'm'
-                if 15 <= y <= 22 and 11 < a < 14:
-                    ch = 'd' if y < 17 else 'b'
-            if y > FOOT - 2:
-                ch = 'A'
-            put(im, x, y, ch)
 
 
 # somebody stands behind it, and looks out
@@ -337,20 +185,20 @@ def window(k, i):
 
 def pool(k, i):
     """Its light on the stones."""
-    im, (wx, wy) = Image.new('RGBA', (72, 64)), WINDOWS[k]
-    base = _street()
+    im, (wx, _) = Image.new('RGBA', (72, 64)), WINDOWS[k]
+    base = square(0).at
     long, slim = (56, 40, 24)[i], (1, .8, .6)[i]
     for y in range(64):
         for x in range(72):
             gx, gy = wx + x - 36, FOOT + 3 + y
-            if not (0 <= gx < WIDE and gy < HIGH) or y >= long:
+            if y >= long:
                 continue
             u = y / long
             half = (6.5 + 13 * (y / 56)) * slim * math.sqrt(max(0, 1 - max(0, (u - .72) / .28) ** 2))
             a = abs(x + .5 - 36)
             if a > half:
                 continue
-            ch = NAMED[base.getpixel((gx, gy))[:3]]
+            ch = base[gy - Y0][gx - X0]
             to = WARM.get(ch, ch)
             if i == 0 and a < half * .62 and u < .74:
                 to = {'L': 'M', 'M': 'N', 'N': 'O', 'O': 'P', 'P': 'P'}.get(to, to)
@@ -360,18 +208,6 @@ def pool(k, i):
     return im
 
 
-NAMED, _base = {}, []
-
-
-def _street():
-    if not _base:
-        for ch, c in INK.items():
-            NAMED.setdefault(c, ch)
-        _base.append(street(0))
-    return _base[0]
-
-
-# ---- the flood, wherever one of them stands
 def puddle(i):
     im = Image.new('RGBA', (40, 22))
     k = (.35, .68, .92, 1, 1, 1, 1, .82, .56, .28)[i]
@@ -563,7 +399,7 @@ def word(tone, ch, i):
     return cell(cv, [p])
 
 
-ROWS = {'street': [[(street, i) for i in range(6)]],
+ROWS = {'street': [[(street, 2 * r + i) for i in range(2)] for r in range(3)],
         'dawn': [[(dawn,)]],
         'window': [[(window, k, i) for i in range(5)] for k in range(6)],
         'pool': [[(pool, k, i) for i in range(3)] for k in range(6)],
@@ -595,7 +431,7 @@ def build(names=None):
     sheets = {}
     for (name, j, i, _), im in zip(jobs, done):
         if name not in sheets:
-            sheets[name] = Image.new('RGBA', (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
+            sheets[name] = Image.new(im.mode, (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
         sheets[name].paste(im, (i * im.width, j * im.height))
     for name, im in sheets.items():
         where = out('sprites', 'enemies', f'vanguard-{name}.png')
