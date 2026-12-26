@@ -42,7 +42,7 @@ const RUN := 216.0                                     # and as it drives
 const NEAR := Vector2(116, 88)                         # px: its arms are after who is no further off than this
 const ROOM := [52.0, 74.0, 52.0, 24.0]                 # its middle stays so far off the arena's left, top, right and lower edge
 const OUTSIDE := 92.0                                  # px beyond the edge nothing is seen of it any more
-const FLOOR := Rect2(12, 46, 216, 246)
+const FLOOR := Rect2(Stage.LEFT + 12, 46, Stage.WIDE.size.x - 24, 246)
 const LANE := 17.0                                     # px: half as wide as its way
 const ARM := 17.0                                      # and an arm's
 const BODY := [-27.0, 46.0]                            # from its hind wheels to its hands
@@ -101,7 +101,7 @@ func _ready() -> void:
 	for n in [fog, ruts, road]:
 		get_parent().add_child.call_deferred(n)
 	again = {"throw": 0, "gather": 0, "fog": 0, "circle": 0}
-	position = Vector2(-OUTSIDE, 132)
+	position = Vector2(Stage.LEFT - OUTSIDE, 132)
 	dir = 0
 	aim = 0
 	remove_from_group("foe")
@@ -131,7 +131,7 @@ func put(f: float, r: float, z: float) -> Vector2:
 
 func here() -> bool:
 	## It is on the floor, not out in the fog.
-	return global_position.x > 6.0 and global_position.x < 234.0
+	return global_position.x > Stage.LEFT + 6.0 and global_position.x < Stage.RIGHT - 6.0
 
 
 func drives() -> bool:
@@ -249,11 +249,11 @@ func _process(dt: float) -> void:
 		return
 	if state == "lurks" and state_at >= 0:             # two eyes in the fog
 		var k := clampf(float(Game.now() - state_at) / _long("lurks"), 0.0, 1.0)
-		var edge := 0.0 if side < 0.0 else 240.0
+		var edge := float(Stage.LEFT if side < 0.0 else Stage.RIGHT)
 		for x in [7.0, 22.0]:
 			fog.lamps.append(Vector3(edge - side * (x - 12.0 * (1.0 - k)), global_position.y - 24.0, lerpf(3.0, 13.0, minf(1.0, k * 1.6)) + 1.2 * sin(Game.now() / 60.0 + x)))
 		fog.eyes = 2
-	elif global_position.x > -40.0 and global_position.x < 280.0:
+	elif global_position.x > Stage.LEFT - 40.0 and global_position.x < Stage.RIGHT + 40.0:
 		var at := global_position + put(23, 0, 15)
 		fog.lamps.append(Vector3(at.x, at.y, 27.0))
 
@@ -350,7 +350,7 @@ func _windup(hero: Hero) -> void:
 
 func _way_to(at: Vector2, round_: float, past := 20.0) -> PackedVector2Array:
 	## Over the floor to there: straight out of its mouth and on past it, or out at its side, and round.
-	at = at.clamp(Vector2(8, 40), Vector2(232, 300))
+	at = at.clamp(Vector2(Stage.LEFT + 8, 40), Vector2(Stage.RIGHT - 8, 300))
 	if round_ == 0.0:
 		var a := global_position + put(21, 0, 0)
 		return PackedVector2Array([a, at + a.direction_to(at) * past])
@@ -480,10 +480,15 @@ func _maps() -> void:
 	aim = dir8(road.at(24.0) - global_position)
 
 
+func _beyond() -> float:
+	## Out there on that side nothing is seen of it.
+	return Stage.LEFT - OUTSIDE if side < 0.0 else Stage.RIGHT + OUTSIDE
+
+
 func _leaves() -> void:
 	## Out into the fog, by the nearer edge.
-	side = -1.0 if global_position.x < 120.0 else 1.0
-	road.mark(PackedVector2Array([global_position, Vector2(-OUTSIDE if side < 0.0 else 240.0 + OUTSIDE, global_position.y)]), LANE)
+	side = -1.0 if global_position.x < Stage.MIDDLE else 1.0
+	road.mark(PackedVector2Array([global_position, Vector2(_beyond(), global_position.y)]), LANE)
 	aim = 4 if side < 0.0 else 0
 
 
@@ -503,8 +508,8 @@ func _aims(hero: Hero) -> void:
 		var off := y - c.get_center().y
 		if absf(off) < 15.0:
 			y = c.get_center().y + (15.0 if off >= 0.0 else -15.0)
-	var a := Vector2(-OUTSIDE if side < 0.0 else 240.0 + OUTSIDE, y)
-	var b := Vector2(120.0 - side * 34.0, y) if more == 0 else Vector2(a.x - side * (240.0 + 2.0 * OUTSIDE + (TAIL * APART if roused else 0.0)), y)
+	var a := Vector2(_beyond(), y)
+	var b := Vector2(Stage.MIDDLE - side * 34.0, y) if more == 0 else Vector2(a.x - side * (Stage.WIDE.size.x + 2.0 * OUTSIDE + (TAIL * APART if roused else 0.0)), y)
 	global_position = a
 	aim = 0 if side < 0.0 else 4
 	var p := road.progress
@@ -592,7 +597,7 @@ func _mends() -> void:
 
 func _middle(hero: Hero) -> void:
 	## Its way round him, from where it stands on.
-	middle = hero.global_position.clamp(Vector2(92, 132), Vector2(148, 232)).round()
+	middle = hero.global_position.clamp(Vector2(Stage.LEFT + 92, 132), Vector2(Stage.RIGHT - 92, 232)).round()
 	turn = ((global_position - middle) / Fogbound.GROUND).angle()
 	spin = 1.0 if (global_position - middle).cross(Vector2.from_angle(dir * PI / 4.0)) >= 0.0 else -1.0
 	var way := PackedVector2Array()
@@ -870,7 +875,7 @@ func clear_of(to: Vector2) -> Vector2:
 			var off := Vector2(x, y)
 			var at := global_position + off
 			var toes := to - off
-			if off.length() >= least or not Rect2(62, 86, 116, 196).has_point(at) or absf(toes.x) < 62.0 and toes.y > -22.0 and toes.y < 20.0:
+			if off.length() >= least or not Rect2(Stage.LEFT + 62, 86, Stage.WIDE.size.x - 124, 196).has_point(at) or absf(toes.x) < 62.0 and toes.y > -22.0 and toes.y < 20.0:
 				continue
 			if _columns().any(func(c): return Rect2(at - Vector2(58, 14), Vector2(116, 26)).intersects(c)):
 				continue

@@ -19,10 +19,10 @@ const BD_OWN = {
 const BD_STEP = 83, BD_HITS = 249, BD_FALLS = 83, BD_BLOWS = 166;      // ms: a drawing; into a clap; into a bite or a stroke; into his breath
 const BD_FLAT = 0.62, BD_LEAN = 0.86;                  // the ground of the markers, and that of the shadows on it
 const BD_COMES = 0.3;                                  // px each ms: the night, and the day
-const BD_CANDLES = [[62, 188], [186, 112], [142, 262]], BD_POOL = 38, BD_COLD = 2400;       // where mother left them, how far their light reaches, how long a wick smokes
-const BD_HIDES = [[70, 96], [122, 84], [176, 88], [88, 146], [146, 148], [208, 146], [62, 224], [118, 206], [168, 226], [84, 276], [200, 272]];
-const BD_CORNERS = [[30, 60], [210, 74], [92, 44], [164, 46], [14, 128], [226, 168], [16, 236], [224, 262], [74, 294], [172, 290], [66, 108], [202, 190]];
-const BD_MOUTH = 107, BD_GUARD = 118, BD_FLIES = 0.34; // px: the middle of the wolf's jaws, and of the guard's blade, from where the shadow begins; the bird, each ms
+const BD_CANDLES = [[-14, 186], [178, 112], [88, 244], [262, 238]], BD_POOL = 38, BD_COLD = 2400;       // where mother left them, how far their light reaches, how long a wick smokes
+const BD_HIDES = [[-40, 96], [44, 84], [94, 98], [146, 82], [214, 88], [274, 100], [-46, 148], [30, 152], [80, 158], [124, 148], [170, 160], [226, 148], [282, 158], [-44, 226], [34, 214], [128, 206], [186, 216], [288, 204], [-10, 272], [42, 276], [134, 272], [196, 276], [240, 284]];
+const BD_CORNERS = [[-50, 64], [24, 46], [92, 44], [164, 46], [222, 58], [292, 72], [-112, 120], [-96, 206], [-118, 268], [350, 110], [338, 190], [356, 262], [-62, 128], [302, 150], [-20, 296], [74, 294], [172, 290], [262, 292], [60, 108], [190, 190]];
+const BD_MOUTH = 107, BD_GUARD = 118, BD_FLIES = 0.34, BD_BEAM = 250;      // px: the middle of the wolf's jaws, and of the guard's blade, from where the shadow begins; the bird, each ms; how far his candle shines
 const BD_DARK = '#140c24', BD_RIM = '#8a4cbe', BD_SMEAR = '#4e3276', BD_PALE = '#d6ceec', BD_FIRE = ['#fff6ce', '#ffd66e', '#ff7a30', '#7e262e'];
 const bdOf = () => cb.bed ??= { began: null, at: [0, 0], ended: null, dawn: [0, 0], deep: 0, beam: { far: 0, x: 0, y: 0, way: [1, 0], spread: 0.46 }, candles: [], rings: [], eyes: null,
   puppet: { on: false, what: 'wolf', x: 0, y: 0, way: [1, 0], out: 0, grow: 1, turns: {}, thin: {}, smear: null }, boot: { on: false, what: 'boot', x: 0, y: 0, way: [1, 0], out: 0, grow: 1, turns: {}, thin: {} },
@@ -30,6 +30,7 @@ const bdOf = () => cb.bed ??= { began: null, at: [0, 0], ended: null, dawn: [0, 
 const bdLong = (e, st) => st === 'flies' ? e.act.flight : BD_OWN[st][e.phase > 1 ? 1 : 0];
 const bdUnit = (x, y) => { const d = Math.hypot(x, y) || 1; return [x / d, y / d]; };
 const bdHeld = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const bdOnFloor = (x, y) => [Math.round(bdHeld(x, CB.L + 11, CB.R - 11)), Math.round(bdHeld(y, 41, 300))];
 const bdBeats = ms => Math.floor(ms / BD_STEP) * BD_STEP;            // so far, a drawing at a time
 const bdAhead = (h, ms) => { const [x, y] = h.moving ? cb.move : [0, 0]; return [h.x + x * 64 * ms / 1000, h.y + y * 64 * ms / 1000]; };
 
@@ -121,7 +122,7 @@ function bdStep(e) {                                   // one step of a move; at
       if (soon && ms >= BD_HITS) { lands(3); cb.anims.push({ imp: true, name: 'smash-hit', x: a.x, y: a.y - 34, g0: cb.g }); bdBites({ x: a.x, y: a.y + (N.upright ? -2 : 2) }, a.mark.inside, A); }
       if (over) { if (a.more > 0) bdClaps(e, a, 'again'); else bdRests(e, a); } break;
     case 'lamp':
-      looks(); bdShines(e, h.x, h.y, 0.46); N.beam.far = Math.floor(k * 4) / 4 * 190;
+      looks(); bdShines(e, h.x, h.y, 0.46); N.beam.far = Math.floor(k * 4) / 4 * BD_BEAM;
       if (over) { Object.assign(P, { way: N.beam.way, out: -40, turns: {}, thin: {}, smear: null }); if (N.bird) { a.more = 1 + p; bdFlutters(e, a, e.x, e.y); } else bdGapes(e, a); } break;
     case 'gape': {
       const j = bdBeats(ms), open = bdHeld(j / (all * 0.75), 0, 1), shiver = open >= 1 && j / BD_STEP % 2 ? 2 : 0;
@@ -139,11 +140,11 @@ function bdStep(e) {                                   // one step of a move; at
       if (soon && a.mark.inside(h.x, h.y) && Math.abs(his - far) < 14) { a.done = true; bdBites({ x: h.x - ux * 10, y: h.y - uy * 10 }, a.mark.inside, A); }
       if (over) { a.mark = null; if (--a.more > 0) bdFlutters(e, a, a.x, a.y); else { N.bird = false; P.on = false; next('snuff'); } } break;
     }
-    case 'snuff': case 'lower': P.on = N.boot.on = false; N.beam.far = 190 * (1 - Math.ceil(k * 2) / 2); if (over) bdRests(e, a); break;
+    case 'snuff': case 'lower': P.on = N.boot.on = false; N.beam.far = BD_BEAM * (1 - Math.ceil(k * 2) / 2); if (over) bdRests(e, a); break;
     case 'kneel': looks(); if (over) { cb.shake = { from: cb.real, ms: 200, amp: 1 }; a.next = cb.g; next('reach'); } break;
     case 'reach':
       if (a.more > 0 && cb.g >= a.next) {
-        a.more--; a.next = cb.g + (p ? 340 : 440); const [x, y] = bdAhead(h, p ? 200 : 0); bdGrab(e, Math.round(bdHeld(x, 10, 230)), Math.round(bdHeld(y, 40, 300)), p ? 440 : 540, A);
+        a.more--; a.next = cb.g + (p ? 340 : 440); bdGrab(e, ...bdOnFloor(...bdAhead(h, p ? 200 : 0)), p ? 440 : 540, A);
       } else if (a.more <= 0 && cb.g >= a.next + 700) next('pull'); break;
     case 'duck': if (over) bdSquashes(e, a); break;
     case 'squash':
@@ -161,7 +162,7 @@ function bdStep(e) {                                   // one step of a move; at
       if (cb.g >= a.next) { a.next = cb.g + 760; bdRound(e.x, e.y + 2, 17, '#ceecff'); }          // somebody sobs
       if (over) { for (const o of N.heaps) o.goes(); N.heaps = []; a.more = 1; bdSquashes(e, a); } break;
     case 'hoist':
-      looks(); bdShines(e, h.x, h.y, 0.6); N.beam.far = Math.floor(k * 4) / 4 * 210;
+      looks(); bdShines(e, h.x, h.y, 0.6); N.beam.far = Math.floor(k * 4) / 4 * (BD_BEAM + 20);
       Object.assign(P, { on: k > 0.3, what: 'guard', least: 0, x: e.x, y: e.y, way: N.beam.way, out: 0, thin: {}, turns: {}, smear: null, grow: 0.2 + 0.7 * Math.floor(k * 6) / 6 }); if (over) bdLooms(e, a); break;
     case 'looms': bdGuards(e, a, ms); if (over) next('strikes'); break;
     case 'strikes':
@@ -185,7 +186,7 @@ function bdPose(e, a, t = cb.g) {                      // which of his drawings 
 // ---- Pat-a-cake: two hands as big as Lio, from the left and the right, then from above and below
 function bdClaps(e, a, tell) {
   const N = bdOf(), h = cb.hero, p = e.phase > 1 ? 1 : 0; a.more--; N.upright = !N.upright;
-  let [x, y] = bdAhead(h, p ? 140 : 0); x = Math.round(bdHeld(x, 26, 214)); y = Math.round(bdHeld(y, 50, 296)); a.x = x; a.y = y; e.aim = glDir(angTo(e, a)) * 45;
+  let [x, y] = bdAhead(h, p ? 140 : 0); x = Math.round(bdHeld(x, CB.L + 26, CB.R - 26)); y = Math.round(bdHeld(y, 50, 296)); a.x = x; a.y = y; e.aim = glDir(angTo(e, a)) * 45;
   bdEnter(e, a, tell); const ms = bdLong(e, tell) + BD_HITS; bdTell(a, N.upright ? bdBand(x, y - 30, 0, 64, 18) : bdBand(x - 40, y, 80, 0, 18), ms);
   for (const s of [-1, 1]) {
     let plan = [[0, 0], [83, 1], [166, 2], [ms - 166, 3], [ms - 83, 4], [ms, 5], [ms + 180, 2], [ms + 245, 1], [ms + 310, 0], [ms + 370, -1]], off = N.upright ? [0, -27] : [s * 36, 0];
@@ -243,17 +244,17 @@ function bdRightThere(e, x, y) {                       // right behind him, so t
   const at = [bdHeld(x, R[0], R[2]), bdHeld(y, R[1], R[3])]; return gbShut(e, ...at) ? [e.x, e.y] : at;
 }
 function bdShout(x, y) {
-  const g0 = cb.g, X = Math.round(bdHeld(x, 46, 194)), Y = Math.round(Math.max(y - 74, 26)); cb.shake = { from: cb.real, ms: 200, amp: 3 };
+  const g0 = cb.g, X = Math.round(bdHeld(x, CB.L + 46, CB.R - 46)), Y = Math.round(Math.max(y - 74, 26)); cb.shake = { from: cb.real, ms: 200, amp: 3 };
   bdAdd({ over: true, until: g0 + 620, draw: ctx => { const ms = cb.g - g0; if (ms < 490 || Math.floor(ms / 33) % 2 === 0) blit(ctx, BD_PIC.boo, (ms < 34 ? 0 : ms < 117 ? 1 : 2 + Math.floor(ms / 100) % 2) * 88, 0, 88, 44, X - 44, Y - 22); } });
 }
 // ---- Fwooo: at first out goes the day, at half his HP every light, else the candles before him, and Lio is blown off
 function bdFwooo(e, a) {
   const N = bdOf(), h = cb.hero;
   if (a.what === 'night') {
-    N.at = [e.x, e.y]; N.began = cb.g; bdWind(e.x, e.y, 0, Math.PI, 190); for (const c of N.candles) c.low = cb.g + 300 + apart(c, e) / BD_COMES;           // they all but go out
+    N.at = [e.x, e.y]; N.began = cb.g; bdWind(e.x, e.y, 0, Math.PI, 240); for (const c of N.candles) c.low = cb.g + 300 + apart(c, e) / BD_COMES;           // they all but go out
     cbLog('Fwooo: he blows out the day · only the candles are left'); return;
   }
-  if (a.what === 'dark') { bdWind(e.x, e.y, 0, Math.PI, 230); N.candles.forEach(bdOut); N.deep = 1; N.eyes.forEach((q, i) => { q.shut = cb.g + 260 + i * 140; }); cb.shake = { from: cb.real, ms: 420, amp: 5 }; return; }
+  if (a.what === 'dark') { bdWind(e.x, e.y, 0, Math.PI, 290); N.candles.forEach(bdOut); N.deep = 1; N.eyes.forEach((q, i) => { q.shut = cb.g + 260 + i * 140; }); cb.shake = { from: cb.real, ms: 420, amp: 5 }; return; }
   bdWind(e.x, e.y, e.aim, 38 * Math.PI / 180, 165); for (const c of N.candles) if (a.mark.inside(c.x, c.y)) bdOut(c);
   if (a.mark.inside(h.x, h.y) && cb.g - cb.lastStep > cbMoves().step.untouchable_ms) { h.knock = { ang: angTo(e, h), v: 46, ms: 320, until: cb.g + 320 }; cbLog('Fwooo           blows Lio away'); }
 }
@@ -274,22 +275,22 @@ const bdBetween = (a, b, k) => { const p = Math.atan2(a[1], a[0]), t = p + angDi
 function bdShines(e, x, y, spread) { Object.assign(bdOf().beam, { x: e.x, y: e.y, way: bdUnit(...bdTo(e.x, e.y, x, y)), spread }); }
 function bdTurns(e, a, k) { const P = bdOf().puppet, s = 1 - (1 - bdHeld(k, 0, 1)) ** 2; P.x = e.x; P.y = e.y; P.way = bdBetween(a.way0, bdUnit(...bdTo(e.x, e.y, a.x, a.y)), s); P.out = a.out0 + (a.out1 - a.out0) * s; bdShines(e, a.x, a.y, 0.46); }
 function bdGapes(e, a) {                               // the wolf opens its jaws round where Lio is
-  const P = bdOf().puppet, [x, y] = bdAhead(cb.hero, e.phase > 1 ? 160 : 0); a.more--; a.x = Math.round(bdHeld(x, 12, 228)); a.y = Math.round(bdHeld(y, 42, 300));
+  const P = bdOf().puppet; a.more--; [a.x, a.y] = bdOnFloor(...bdAhead(cb.hero, e.phase > 1 ? 160 : 0));
   const far = Math.max(30, Math.hypot(...bdTo(e.x, e.y, a.x, a.y))); Object.assign(P, { on: true, what: 'wolf', least: 0, grow: bdHeld(far / BD_MOUTH, 0.66, 1.35), thin: {} });
   Object.assign(a, { way0: P.way, out0: P.out, out1: far - BD_MOUTH * P.grow }); bdTurns(e, a, 0); e.aim = glDir(angTo(e, a)) * 45; bdEnter(e, a, 'gape'); bdTell(a, bdRing(a.x, a.y, 20), bdLong(e, 'gape') + BD_FALLS);
 }
 function bdFlutters(e, a, x, y) {                      // the bird, from there through where he is, as far as the floor goes
   const P = bdOf().puppet, h = cb.hero, d = Math.hypot(h.x - x, h.y - y), [ux, uy] = d > 4 ? bdUnit(h.x - x, h.y - y) : [0, 1]; let far = 0;
-  while (far < d || x + ux * (far + 4) > 4 && x + ux * (far + 4) < 236 && y + uy * (far + 4) > 38 && y + uy * (far + 4) < 302) far += 4;
+  while (far < d || x + ux * (far + 4) > CB.L + 4 && x + ux * (far + 4) < CB.R - 4 && y + uy * (far + 4) > 38 && y + uy * (far + 4) < 302) far += 4;
   Object.assign(P, { on: true, what: 'bird', least: undefined, grow: 0.76, out: 0, x, y: y + 2 }); bdFlaps(P);
   Object.assign(a, { from: [x, y], x: x + ux * far, y: y + uy * far, flight: Math.max(332, (far + 24) / BD_FLIES), way0: P.way, way1: bdUnit(ux, uy / BD_LEAN) });
   e.aim = glDir(angTo(e, h)) * 45; bdEnter(e, a, 'flutter'); bdTell(a, bdBand(x, y, a.x - x, a.y - y, 19), bdLong(e, 'flutter'));
 }
 function bdFlaps(P) { const f = Math.floor(cb.g / BD_STEP) % 4, t = [-26, 0, 16, 0][f], q = [0.6, 1, 0.86, 1][f]; P.turns = { left: t, right: -t }; P.thin = { left: q, right: q }; }
 function bdLooms(e, a) {                               // her next stroke: a sweep all round her, a thrust along a line, or her boot
-  const N = bdOf(), P = N.puppet, [x, y] = bdAhead(cb.hero, 140); a.stroke = a.strokes.shift(); N.side = -N.side; a.x = Math.round(bdHeld(x, 12, 228)); a.y = Math.round(bdHeld(y, 42, 300));
+  const N = bdOf(), P = N.puppet; a.stroke = a.strokes.shift(); N.side = -N.side; [a.x, a.y] = bdOnFloor(...bdAhead(cb.hero, 140));
   const to = bdTo(e.x, e.y, a.x, a.y), far = Math.hypot(...to), grow = bdHeld(far / BD_GUARD, 0.84, 1.15);
-  Object.assign(P, { on: true, x: e.x, y: e.y, way: bdUnit(...to), grow, out: bdHeld(far - BD_GUARD * grow, -42, 50), turns: {}, smear: null });
+  Object.assign(P, { on: true, x: e.x, y: e.y, way: bdUnit(...to), grow, out: bdHeld(far - BD_GUARD * grow, -42, 150), turns: {}, smear: null });
   let arm = bdOn(P, 'sword', 0, 0); const mid = bdPut(P, 67, 0); P.x -= Math.round(arm[0] - mid[0]); P.y -= Math.round(arm[1] - mid[1]); arm = bdOn(P, 'sword', 0, 0);       // her sword arm is in line with him
   const on = [P.way[0], P.way[1] * BD_LEAN], tip = bdOn(P, 'sword', 96 + 34 / grow, 0); a.out0 = P.out; e.aim = glDir(angTo(e, a)) * 45; bdShines(e, a.x, a.y, 0.6);
   bdEnter(e, a, 'looms');
@@ -319,11 +320,11 @@ function bdFill(ctx, pts) {                            // in hard pixels: a canv
   }
 }
 function bdPuppet(ctx, P) {
-  if (!P.on) return; const S = PIP_SHADOWS[P.what], p = glPad('puppet', CB.W, CB.H); p.fillStyle = BD_DARK;
+  if (!P.on) return; const S = PIP_SHADOWS[P.what], p = glStage('puppet'); p.fillStyle = BD_DARK;
   for (const [n, q] of Object.entries(S.parts)) bdFill(p, q.points.map(([u, w]) => bdOn(P, n, u, w)));
   if (P.smear) { const [from, to] = P.smear, arc = Array.from({ length: 9 }, (_, i) => from + (to - from) * i / 8); ctx.fillStyle = BD_SMEAR; bdFill(ctx, [...arc.map(t => bdOn(P, 'sword', 94, 0, t)), ...arc.map((t, i) => bdOn(P, 'sword', 94 - 8 * i, 0, t)).reverse()]); }
-  const rim = glPad('rim', CB.W, CB.H); rim.drawImage(p.canvas, 0, 0); rim.globalCompositeOperation = 'source-in'; rim.fillStyle = BD_RIM; rim.fillRect(0, 0, CB.W, CB.H);
-  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.drawImage(rim.canvas, dx, dy); ctx.drawImage(p.canvas, 0, 0); ctx.fillStyle = BD_PALE;
+  const rim = glPad('rim', STAGE.W, STAGE.H); rim.drawImage(p.canvas, 0, 0); rim.globalCompositeOperation = 'source-in'; rim.fillStyle = BD_RIM; rim.fillRect(0, 0, STAGE.W, STAGE.H);
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) glLay(ctx, rim, dx, dy); glLay(ctx, p); ctx.fillStyle = BD_PALE;
   for (const q of S.eyes) { const [x, y] = bdOn(P, q.part, ...q.at), r = Math.max(1, q.r * S.size * P.grow); for (let j = -Math.floor(r); j <= r; j++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - j * j))); ctx.fillRect(Math.round(x) - w, Math.round(y) + j, w * 2 + 1, 1); } }
 }
 
@@ -368,34 +369,35 @@ function bdEnd(e) {                                    // beaten: the dark burns
 // ---- the night on the floor (night.gdshader): a multiply, pixel by pixel, in hard steps with a checker between them
 const bdHue = ([r, g, b]) => (255 << 24 | Math.round(b * 255) << 16 | Math.round(g * 255) << 8 | Math.round(r * 255)) >>> 0;
 const BD_HUES = Object.fromEntries(Object.entries({ day: [1, 1, 1], front: [0.8, 0.62, 0.74], dusk: [0.55, 0.42, 0.66], night: [0.37, 0.3, 0.58], deep: [0.25, 0.2, 0.45], edge: [0.7, 0.48, 0.54], warm: [1, 0.79, 0.55], bright: [1, 0.95, 0.78], pale: [0.74, 0.7, 0.95], white: [0.92, 0.89, 1] }).map(([k, v]) => [k, bdHue(v)]));
-const BD_ALL = 460;                                    // px: so far from anywhere to the farthest corner, and its ragged edge
+const BD_ALL = 640;                                    // px: so far from anywhere to the farthest corner, and its ragged edge
 let bdSheet = null;
 function bdMap(N) {
-  bdSheet ??= (() => { const c = Object.assign(document.createElement('canvas'), { width: CB.W, height: CB.H }), p = c.getContext('2d'), d = p.createImageData(CB.W, CB.H); return { c, p, d, px: new Uint32Array(d.data.buffer) }; })();
-  const { p, d, px } = bdSheet, H = BD_HUES, W_ = CB.W, dark = N.deep ? H.deep : H.night, out = (cb.g - N.began) * BD_COMES, back = N.ended === null ? -1 : (cb.g - N.ended) * BD_COMES, t = cb.g / 1000;
+  const X = STAGE.X, W_ = STAGE.W;                     // all that the stage shows, the trees beside the floor too
+  bdSheet ??= (() => { const c = Object.assign(document.createElement('canvas'), { width: W_, height: CB.H }), p = c.getContext('2d'), d = p.createImageData(W_, CB.H); return { c, p, d, px: new Uint32Array(d.data.buffer) }; })();
+  const { p, d, px } = bdSheet, H = BD_HUES, dark = N.deep ? H.deep : H.night, out = (cb.g - N.began) * BD_COMES, back = N.ended === null ? -1 : (cb.g - N.ended) * BD_COMES, t = cb.g / 1000;
   const ragged = (x, y, s) => { const a = Math.atan2(y, x); return Math.hypot(x, y) + 6 * Math.sin(a * 6 + s) + 3 * Math.sin(a * 15 - s * 1.7); };
   px.fill(dark);
   const B = N.beam;
-  if (B.far > 0) { const [wx, wy] = B.way, tan = Math.tan(B.spread); for (let y = CB.TOP, i = y * W_; y < CB.H; y++) for (let x = 0; x < W_; x++, i++) {
+  if (B.far > 0) { const [wx, wy] = B.way, tan = Math.tan(B.spread), l = Math.max(X, Math.floor(B.x - B.far)), r1 = Math.min(X + W_, Math.ceil(B.x + B.far)); for (let y = CB.TOP; y < CB.H; y++) for (let x = l, i = y * W_ + l - X; x < r1; x++, i++) {
     const qx = x - B.x, qy = (y - B.y) / BD_LEAN, along = qx * wx + qy * wy, r = Math.hypot(qx, qy), off = Math.abs(qx * wy - qy * wx) - 5 - along * tan; if (along <= 0 || r >= B.far || off >= 0) continue;
     const rim = Math.min(-off, B.far - r), even = (x + y) % 2 === 0; px[i] = rim < 2 ? (even ? H.pale : dark) : rim < 9 ? H.pale : rim < 11 ? (even ? H.pale : H.white) : H.white;
   } }
   N.candles.forEach((c, n) => {
     const R = BD_POOL * c.glow() * (1 + 0.03 * Math.sin(t * 7 + n * 2.1) + 0.02 * Math.sin(t * 17 + n)); if (R <= 1) return;
-    for (let y = Math.max(0, Math.floor(c.y - R * BD_FLAT)); y <= Math.min(CB.H - 1, c.y + R * BD_FLAT); y++) for (let x = Math.max(0, Math.floor(c.x - R)); x <= Math.min(W_ - 1, c.x + R); x++) {
-      const k = Math.hypot(x - c.x, (y - c.y) / BD_FLAT) / R, even = (x + y) % 2 === 0; if (k < 1) px[y * W_ + x] = k < 0.46 ? H.bright : k < 0.52 ? (even ? H.bright : H.warm) : k < 0.8 ? H.warm : k < 0.86 ? (even ? H.warm : H.edge) : H.edge;
+    for (let y = Math.max(0, Math.floor(c.y - R * BD_FLAT)); y <= Math.min(CB.H - 1, c.y + R * BD_FLAT); y++) for (let x = Math.floor(c.x - R); x <= c.x + R; x++) {
+      const k = Math.hypot(x - c.x, (y - c.y) / BD_FLAT) / R, even = (x + y) % 2 === 0; if (k < 1) px[y * W_ + x - X] = k < 0.46 ? H.bright : k < 0.52 ? (even ? H.bright : H.warm) : k < 0.8 ? H.warm : k < 0.86 ? (even ? H.warm : H.edge) : H.edge;
     }
   });
-  if (out < BD_ALL || back >= 0) for (let y = 0, i = 0; y < CB.H; y++) for (let x = 0; x < W_; x++, i++) {          // it comes, or it goes
-    const even = (x + y) % 2 === 0;
-    if (out < BD_ALL) { const k = out - ragged(x - N.at[0], (y - N.at[1]) / 0.72, t * 2); if (k <= 0) { px[i] = H.day; continue; } if (k < 28) { px[i] = k < 9 ? H.front : k < 13 ? (even ? H.front : H.dusk) : k < 24 ? H.dusk : even ? H.dusk : px[i]; } }
-    if (back >= 0) { const k = back - ragged(x - N.dawn[0], (y - N.dawn[1]) / 0.72, t); if (k > 26) px[i] = H.day; else if (k > 14) px[i] = H.warm; else if (k > 0 && px[i] === dark) px[i] = H.edge; }
+  if (out < BD_ALL || back >= 0) for (let y = 0, i = 0; y < CB.H; y++) for (let x = X; x < X + W_; x++, i++) {      // it comes, or it goes (reckoned exactly only near its edge)
+    const even = (x + y) % 2 === 0, near = (r, a, b, s) => Math.abs(r - Math.hypot(a, b) - 14) > 24 ? r - Math.hypot(a, b) : r - ragged(a, b, s);
+    if (out < BD_ALL) { const k = near(out, x - N.at[0], (y - N.at[1]) / 0.72, t * 2); if (k <= 0) { px[i] = H.day; continue; } if (k < 28) { px[i] = k < 9 ? H.front : k < 13 ? (even ? H.front : H.dusk) : k < 24 ? H.dusk : even ? H.dusk : px[i]; } }
+    if (back >= 0) { const k = near(back, x - N.dawn[0], (y - N.dawn[1]) / 0.72, t); if (k > 26) px[i] = H.day; else if (k > 14) px[i] = H.warm; else if (k > 0 && px[i] === dark) px[i] = H.edge; }
   }
   p.putImageData(d, 0, 0); return bdSheet.c;
 }
 function bdNight(ctx) {                                // over the floor, under everyone: the night, the rings on it, the shadows that he throws, and the eyes
   const N = cb.bed; if (!N) return;
-  if (N.began !== null && !(N.ended !== null && (cb.g - N.ended) * BD_COMES > BD_ALL)) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(bdMap(N), 0, 0); ctx.restore(); }
+  if (N.began !== null && !(N.ended !== null && (cb.g - N.ended) * BD_COMES > BD_ALL)) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(bdMap(N), STAGE.X, 0); ctx.restore(); }
   N.rings = N.rings.filter(r => cb.g - r.g0 < 620); for (const r of N.rings) { const k = (cb.g - r.g0) / 620; if (k < 0.75 || Math.floor(k * 40) % 2) bdCircle(ctx, r.x, r.y, 4 + r.big * Math.sqrt(k), r.tone); }
   bdPuppet(ctx, N.boot);
   for (const q of N.eyes ?? []) if (q.since !== null) { let f = Math.min(2, Math.floor((cb.g - q.since) / 66)); if (f === 2 && Math.abs(cb.hero.x - q.x) > 26) f = cb.hero.x > q.x ? 3 : 4; blit(ctx, BD_PIC.eyes, f * 15, q.sort * 9, 15, 9, q.x - 7, q.y - 5); }

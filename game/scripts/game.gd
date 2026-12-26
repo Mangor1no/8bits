@@ -15,6 +15,9 @@ var return_area := "mae-house"                     # where a lair fight sends hi
 ## is one game pixel. Antialiasing, hinting and sub-pixel positioning are off (pixel-perfect rule 6).
 const FONT_PATH := "res://assets/fonts/planes-valmore.ttf"
 const FONT_SIZE := 15
+## Signs that it lacks, in its own strokes: how high the top row lies over the line that the letters stand on, and the rows.
+const SIGNS := {"'": [10, "##", "##", "#."], "<": [9, "...##", "..##.", ".##..", "##...", ".##..", "..##.", "...##"],
+	">": [9, "##...", ".##..", "..##.", "...##", "..##.", ".##..", "##..."]}
 var font: FontFile
 var _json := {}
 var _cover: ColorRect
@@ -37,6 +40,7 @@ func _ready() -> void:
 		font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
 		font.generate_mipmaps = false
 		font.clear_cache()
+		font.fallbacks = [_signs()]
 		var theme := Theme.new()
 		theme.default_font = font
 		theme.default_font_size = FONT_SIZE
@@ -61,6 +65,33 @@ func _ready() -> void:
 	_iris_mat = mat
 	_cover.visible = false
 	layer.add_child(_cover)
+
+
+func _signs() -> FontFile:
+	var signs := FontFile.new()
+	var size := Vector2i(FONT_SIZE, 0)
+	signs.fixed_size = FONT_SIZE
+	signs.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+	signs.set_cache_ascent(0, FONT_SIZE, font.get_ascent(FONT_SIZE))
+	signs.set_cache_descent(0, FONT_SIZE, font.get_descent(FONT_SIZE))
+	var sheet := Image.create_empty(32, 16, false, Image.FORMAT_LA8)
+	var x := 1
+	for one: String in SIGNS:
+		var rows: Array = SIGNS[one].slice(1)
+		var box := Vector2i(rows[0].length(), rows.size())
+		for y in box.y:
+			for i in box.x:
+				if rows[y][i] == "#":
+					sheet.set_pixel(x + i, 1 + y, Color.WHITE)
+		var at := one.unicode_at(0)
+		signs.set_glyph_advance(0, FONT_SIZE, at, Vector2(box.x + 1, 0))
+		signs.set_glyph_offset(0, size, at, Vector2(0, -SIGNS[one][0]))
+		signs.set_glyph_size(0, size, at, box)
+		signs.set_glyph_uv_rect(0, size, at, Rect2(x, 1, box.x, box.y))
+		signs.set_glyph_texture_idx(0, size, at, 0)
+		x += box.x + 2
+	signs.set_texture_image(0, size, 0, sheet)
+	return signs
 
 
 static func pixel(win: Vector2) -> int:

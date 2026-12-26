@@ -109,7 +109,7 @@ class Night extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(-8, 0, 256, 312), Color.WHITE)
+		draw_rect(Stage.SEEN, Color.WHITE)
 
 	func _rings() -> void:
 		rings = rings.filter(func(r): return Game.now() - r[1] < RING_MS)
@@ -431,7 +431,7 @@ class Shout extends Sprite2D:
 
 	static func boo(parent: Node, at: Vector2) -> void:
 		var s := Shout.new()
-		s.position = Vector2(clampf(at.x, 46.0, 194.0), maxf(at.y - 74.0, 26.0)).round()
+		s.position = Vector2(clampf(at.x, Stage.LEFT + 46.0, Stage.RIGHT - 46.0), maxf(at.y - 74.0, 26.0)).round()
 		parent.add_child(s)
 		Game.shake(3, 200)
 
@@ -511,9 +511,10 @@ class Sparks extends Node2D:
 
 
 class Eyes extends Node2D:
-	## Pairs of them, in the dark along the walls. They open one after another, blink, and watch Lio; from light, and from him, they shrink.
-	const PLACES := [Vector2(30, 60), Vector2(210, 74), Vector2(92, 44), Vector2(164, 46), Vector2(14, 128), Vector2(226, 168), Vector2(16, 236), Vector2(224, 262), Vector2(74, 294),
-		Vector2(172, 290), Vector2(66, 108), Vector2(202, 190)]
+	## Pairs of them, in the dark along the walls and under the trees. They open one after another, blink, and watch Lio; from light, and from him, they shrink.
+	const PLACES := [Vector2(-50, 64), Vector2(24, 46), Vector2(92, 44), Vector2(164, 46), Vector2(222, 58), Vector2(292, 72), Vector2(-112, 120), Vector2(-96, 206), Vector2(-118, 268),
+		Vector2(350, 110), Vector2(338, 190), Vector2(356, 262), Vector2(-62, 128), Vector2(302, 150), Vector2(-20, 296), Vector2(74, 294), Vector2(172, 290), Vector2(262, 292),
+		Vector2(60, 108), Vector2(190, 190)]
 	const CELL := Vector2(15, 9)
 
 	var night: Night

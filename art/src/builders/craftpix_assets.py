@@ -20,7 +20,7 @@ import re
 from PIL import Image
 
 from builders.common import ROOT, out
-from lib.wide import FOOT, HIGH, LEFT, NIGHT, RIGHT, WIDE, X0, Y0, into_night, lay
+from lib.wide import FOOT, GRASS, HIGH, LEFT, NIGHT, RIGHT, STANDS, WIDE, X0, Y0, into_night, lay
 
 VENDOR = os.path.join(ROOT, 'vendor', 'craftpix')
 
@@ -51,9 +51,14 @@ def _temple():
                               L('Exterior_objects.png'), L('Objects_interior.png'), L('Spots.png'))
     rnd = random.Random(7)
     bg = Image.new('RGBA', (WIDE, HIGH), NIGHT + (255,))
+    what = Image.new('RGBA', (WIDE, HIGH), (0, 0, 0, 255))        # what is seen there: the floor (0), GRASS, or something that STANDS
 
-    def put(im, x, y):
+    def put(im, x, y, kind=0):
         lay(bg, im, x, y)
+        if kind:
+            flat = Image.new('RGBA', im.size, (kind, kind, kind, 255))
+            flat.putalpha(im.getchannel('A').point(lambda a: 255 * (a > 127)))
+            lay(what, flat, x, y)
 
     # the floor: whole paving in the middle, wearing to broken stone, then sand at the edges
     tiles = lambda im, cols, y: [im.crop((c * 16, y, c * 16 + 16, y + 16)) for c in cols]
@@ -76,9 +81,9 @@ def _temple():
         for out_ in (166, 144, 122, 100, 78, 56, 34, 12):
             for y in range(30, HIGH + Y0 + 20, 20):
                 x = (LEFT - out_ if side < 0 else RIGHT + out_) + rnd.randint(-6, 6)
-                put(patch, x - 18, y - 19 + rnd.randint(-5, 5))
+                put(patch, x - 18, y - 19 + rnd.randint(-5, 5), GRASS)
     for x, y in [(-52, 158), (300, 176), (-60, 262), (288, 296)]:
-        put(patch, x - 18, y - 19)                                 # and in two places it is on the paving
+        put(patch, x - 18, y - 19, GRASS)                          # and in four places it is on the paving
     # the back wall, its foot at y = 32 (CB.TOP + 10), a gate in the middle; at both ends it has fallen
     wall, door = ci.crop((0, 0, 144, 48)), wf.crop((80, 96, 128, 144))
     ends = [ci.crop((64, 0, 104, 48)), ci.crop((0, 0, 40, 48))]
@@ -130,6 +135,7 @@ def _temple():
     sky = into_night(bg.crop((0, 0, WIDE, 33 - Y0)), first=.5, over=26)
     bg.paste(sky, (0, 0))
     lit = bg.load()
+    lay(what, Image.new('RGBA', (WIDE, 33 - Y0), (STANDS, STANDS, STANDS, 255)), X0, Y0)
     was = whole_wall.load()
     for y in range(49):
         for x in range(WIDE):
@@ -137,10 +143,11 @@ def _temple():
                 lit[x, y - 16 - Y0] = was[x, y]
     for foot, im, x in sorted(stands, key=lambda q: q[0]):
         if foot >= 20:
-            put(im, x - im.width // 2, foot - im.height)
+            put(im, x - im.width // 2, foot - im.height, STANDS)
     into_night(bg, first=.04, over=62, keep=lambda x, y: y < -16)
     bg = bg.convert('RGB')
     bg.save(out('sprites', 'arena', 'temple.png'))
+    what.getchannel('R').save(out('sprites', 'arena', 'temple-what.png'))          # for what floods it or snows it in (lib/wide.py: Temple)
     _dusk(bg.convert('RGBA')).convert('RGB').save(out('sprites', 'arena', 'temple-dusk.png'))
     for n, b in [('a', (230, 336, 249, 369)), ('b', (233, 390, 252, 423))]:
         col = eo.crop(b)

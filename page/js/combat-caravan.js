@@ -21,16 +21,16 @@ const LC_CARGO = [3, 4], LC_TRAIN = [4, 5], LC_TAIL = 3, LC_FIRST = 62, LC_APART
 const LC_RING = [88, 54], LC_GRAB = 31, LC_LOAD = 5;   // how far off it goes round him; round the middle, there all of them reach; lights that show
 const LC_SLEWS = [1, 1, 2, 2, 2, 2, 1, 1];             // without that wheel it slides round to this side, and the gap is seen
 const LC_LINE = '#1a112a', LC_CLOTH = ['#4b6a94', '#2c406a', '#1c284a', '#7a9cc2'], LC_PALE = '#b2b4e0', LC_MIST = '#8888bc', LC_RED = '#e0503a', LC_WHITE = '#fff6dc';
-const lcOf = () => cb.trek ??= { on: false, roused: false, reach: -30, low: 0, lamps: [], eyes: 0, dawn: [0, 0], ended: null, ruts: [], road: null, ring: null, arms: [], carts: [], wheel: null, loot: [], trail: [], bend: 1, side: -1, plain: true };
+const lcOf = () => cb.trek ??= { on: false, roused: false, reach: -20, low: 0, lamps: [], eyes: 0, dawn: [0, 0], ended: null, ruts: [], road: null, ring: null, arms: [], carts: [], wheel: null, loot: [], trail: [], bend: 1, side: -1, plain: true };
 const lcHim = () => cb.enemies.find(o => o.boss && BOSSES[o.boss].fog);
 const lcLong = (e, st) => LC_OWN[st][e.phase > 1 ? 1 : 0];
 const lcWay = e => (e.view ?? 0) * Math.PI / 4;        // the way it is drawn
 const lcPut = (e, f, r, z) => { const t = lcWay(e); return [e.x + f * Math.cos(t) - r * Math.sin(t), e.y + (f * Math.sin(t) + r * Math.cos(t)) * LC_FLAT - z]; };     // a place on it: so far ahead of its middle, to its right, and up
-const lcHere = e => e.x > 6 && e.x < 234;              // it is on the floor, not out in the fog
+const lcHere = e => e.x > CB.L + 6 && e.x < CB.R - 6;              // it is on the floor, not out in the fog
 const lcFar = (ax, ay, bx, by) => Math.hypot(bx - ax, (by - ay) / LC_LEAN);
 const lcBoxes = () => PILLARS.map(pillarBox);
 function lcInside(x, y) {                              // there, or as near to it as one can walk
-  x = bdHeld(x, 12, 228); y = bdHeld(y, 46, 292);
+  x = bdHeld(x, CB.L + 12, CB.R - 12); y = bdHeld(y, 46, 292);
   for (const [px, py, pw, ph] of lcBoxes()) if (x > px - 8 && x < px + pw + 8 && y > py - ph - 4 && y < py + 8) y = y < py - ph / 2 ? py - ph - 4 : py + 8;
   return [x, y];
 }
@@ -53,7 +53,7 @@ function lcStart(e, A) {
 function lcBegins(e, a) {                              // fog, and two lights in it
   const K = lcOf(), later = { cargo: 4500, gather: 7000, across: 14000, circle: 22000 }; K.on = true; K.side = -1; a.what = 'comes'; e.outside = true;
   for (const [k, ms] of Object.entries(later)) e.cd[k] = cb.g + ms;     // one after another
-  Object.assign(e, { x: -LC_OUT, y: 132, view: 0, want: 0, aim: 0 }); K.road = lcLane([[e.x, e.y], [104, 132]], LC_LANE); K.road.shown = false; lcEnter(e, a, 'lurks');
+  Object.assign(e, { x: CB.L - LC_OUT, y: 132, view: 0, want: 0, aim: 0 }); K.road = lcLane([[e.x, e.y], [104, 132]], LC_LANE); K.road.shown = false; lcEnter(e, a, 'lurks');
   bdAdd({ y: 0, draw: () => {}, update: step => {
     const goes = (v, to, by) => v < to ? Math.min(to, v + by) : Math.max(to, v - by), lies = lcCargo().length;
     K.reach = goes(K.reach, K.roused ? 22 : 14, 0.07 * step); K.low = goes(K.low, K.roused ? 1 : 0.62, 0.0007 * step); while (K.ruts.length && cb.g - K.ruts[0][2] > 2400) K.ruts.shift();
@@ -148,7 +148,7 @@ function lcWindup(e, a) {
   (p ? [0, K.bend, -K.bend] : [0, K.bend]).forEach((b, i) => lcArm(e, lcRoute(e, h.x, h.y, b), { bend: b, waits: lcLong(e, 'bulges') + i * 170, stays: 260, grabs: true, high: b ? 30 : 33, down: 9 }));
 }
 function lcRoute(e, x, y, round, past = 20) {          // over the floor to there
-  x = bdHeld(x, 8, 232); y = bdHeld(y, 40, 300);
+  x = bdHeld(x, CB.L + 8, CB.R - 8); y = bdHeld(y, 40, 300);
   if (!round) { const [ax, ay] = lcPut(e, 21, 0, 0), [ux, uy] = bdUnit(x - ax, y - ay); return [[ax, ay], [x + ux * past, y + uy * past]]; }
   const [ax, ay_] = lcPut(e, -3, -11 * round, 0), ay = ay_ / LC_LEAN, by = y / LC_LEAN, d = Math.hypot(x - ax, by - ay) || 1, far = bdHeld(d * 0.62, 44, 78), ox = (by - ay) / d * round, oy = -(x - ax) / d * round;
   const c1 = [ax + ox * far, ay + oy * far], c2 = [x + ox * far, by + oy * far], end = [x - ox * 3, by - oy * 3];
@@ -268,13 +268,13 @@ function lcMaps(e, a) {                                // All of It!: its road f
   const to = lcAt(K.road, 24); e.aim = Math.atan2(to[1] - e.y, to[0] - e.x) * 180 / Math.PI;
 }
 function lcLeaves(e, a) {                              // Through the Fog: out, by the nearer edge
-  const K = lcOf(); K.side = e.x < 120 ? -1 : 1; K.road = lcLane([[e.x, e.y], [K.side < 0 ? -LC_OUT : 240 + LC_OUT, e.y]], LC_LANE); e.aim = K.side < 0 ? 180 : 0;
+  const K = lcOf(); K.side = e.x < CB.MID ? -1 : 1; K.road = lcLane([[e.x, e.y], [K.side < 0 ? CB.L - LC_OUT : CB.R + LC_OUT, e.y]], LC_LANE); e.aim = K.side < 0 ? 180 : 0;
 }
 function lcLurks(e, a) { const K = lcOf(); if (Math.random() < 0.4) K.side = -K.side; a.more--; lcEnter(e, a, 'lurks'); lcAims(e, a); e.view = e.want = glDir(e.aim); }         // where it comes in again
 function lcAims(e, a) {
   const K = lcOf(), S = K.side, p = e.phase > 1 ? 1 : 0; let y = bdHeld(Math.round(cb.hero.y), 64, 290);
   for (const [, py, , ph] of lcBoxes()) { const m = py - ph / 2, off = y - m; if (Math.abs(off) < 15) y = m + (off >= 0 ? 15 : -15); }                  // right beside a column, or well clear of it
-  const ax = S < 0 ? -LC_OUT : 240 + LC_OUT, bx = a.more === 0 ? 120 - S * 34 : ax - S * (240 + 2 * LC_OUT + (p ? LC_TAIL * LC_APART : 0)), f = K.road?.fill ?? 0;
+  const ax = S < 0 ? CB.L - LC_OUT : CB.R + LC_OUT, bx = a.more === 0 ? CB.MID - S * 34 : ax - S * (CB.W + 2 * LC_OUT + (p ? LC_TAIL * LC_APART : 0)), f = K.road?.fill ?? 0;
   e.x = ax; e.y = y; e.outside = true; e.aim = S < 0 ? 0 : 180; K.road = lcLane([[ax, y], [bx, y]], LC_LANE); K.road.fill = a.st === 'lurks' ? f : 0;
 }
 function lcSnag(e, a) {                                // what catches its wheel: a column; or, in the fog, what it can't see, its own cargo
@@ -315,7 +315,7 @@ function lcCart(e, gap) {                              // it follows in the wago
   return bdAdd(o);
 }
 function lcMiddle(e, a) {                              // its way round him, from where it stands on
-  const K = lcOf(), x = Math.round(bdHeld(cb.hero.x, 92, 148)), y = Math.round(bdHeld(cb.hero.y, 132, 232)), f = K.road?.fill ?? 0; a.mid = { x, y }; a.turn = Math.atan2((e.y - y) / LC_LEAN, e.x - x); a.spin = (e.x - x) * Math.sin(lcWay(e)) - (e.y - y) * Math.cos(lcWay(e)) >= 0 ? 1 : -1;
+  const K = lcOf(), x = Math.round(bdHeld(cb.hero.x, CB.L + 92, CB.R - 92)), y = Math.round(bdHeld(cb.hero.y, 132, 232)), f = K.road?.fill ?? 0; a.mid = { x, y }; a.turn = Math.atan2((e.y - y) / LC_LEAN, e.x - x); a.spin = (e.x - x) * Math.sin(lcWay(e)) - (e.y - y) * Math.cos(lcWay(e)) >= 0 ? 1 : -1;
   K.road = lcLane(Array.from({ length: 24 }, (_, i) => { const t = a.turn + a.spin * 6.2832 * i / 23; return [x + Math.cos(t) * LC_RING[0], y + Math.sin(t) * LC_RING[0] * LC_LEAN]; }), LC_LANE); K.road.fill = f;
 }
 function lcRound(e, a, ms, step) {
@@ -391,7 +391,7 @@ function lcGlow(ctx, x, y, i) {                        // one that shines throug
   for (let j = -3; j <= 3; j++) for (let k = -3; k <= 3; k++) { const d = Math.abs(j) + Math.abs(k); if (d > big || d > 1 && (j + k) % 2) continue; ctx.fillStyle = d === 0 ? '#fff8d6' : d === 1 ? '#ffe084' : '#c87a5e'; ctx.fillRect(x + k, y + j, 1, 1); }
 }
 function lcShout(x, y) {                               // MINE!
-  const g0 = cb.g; x = Math.round(bdHeld(x, 40, 200)); y = Math.round(Math.max(30, y));
+  const g0 = cb.g; x = Math.round(bdHeld(x, CB.L + 40, CB.R - 40)); y = Math.round(Math.max(30, y));
   bdAdd({ over: true, until: g0 + 720, draw: ctx => { const ms = cb.g - g0; if (ms < 560 || Math.floor(ms / 33) % 2 === 0) blit(ctx, LC_PIC.mine, (ms < 34 ? 0 : ms < 117 ? 1 : 2 + Math.floor(ms / 66) % 2) * 76, 0, 76, 34, x - 38, y - 17); } });
 }
 function lcDust(x, y) { const g0 = cb.g, I = PROJ.impacts['step-dust']; bdAdd({ y: y - 0.5, until: g0 + I.frames * 1000 / I.fps, draw: ctx => bdTint(ctx, Math.round(x) - 40, Math.round(y) - 40, 80, 80, '#c4c2ee', p => impactFrame(p, 'step-dust', Math.floor((cb.g - g0) * I.fps / 1000), Math.round(x), Math.round(y))) }); }
@@ -418,7 +418,7 @@ function lcEnd(e) {                                    // beaten: all that it to
 function lcClear(e) {                                  // three of them and the wagon: they need room, on the floor, beside the columns and off Lio's toes
   const tx = cb.hero.x - e.x, ty = cb.hero.y - e.y; let best = [0, 0], least = 1e9;
   for (let x = -66; x <= 66; x += 3) for (let y = -45; y <= 45; y += 3) {
-    const X = e.x + x, Y = e.y + y, d = Math.hypot(x, y); if (d >= least || X < 62 || X > 178 || Y < 86 || Y > 282 || Math.abs(tx - x) < 62 && ty - y > -22 && ty - y < 20) continue;
+    const X = e.x + x, Y = e.y + y, d = Math.hypot(x, y); if (d >= least || X < CB.L + 62 || X > CB.R - 62 || Y < 86 || Y > 282 || Math.abs(tx - x) < 62 && ty - y > -22 && ty - y < 20) continue;
     if (lcBoxes().some(([px, py, pw, ph]) => X + 58 > px && X - 58 < px + pw && Y + 12 > py - ph && Y - 14 < py)) continue; least = d; best = [x, y];
   }
   return best;
@@ -426,38 +426,38 @@ function lcClear(e) {                                  // three of them and the 
 
 // ---- the fog (fog.gdshader), pixel by pixel, in hard steps with a checker between them: one of it lies on the floor, one hangs in over everyone
 const lcHue = (r, g, b, a = 1) => (Math.round(a * 255) << 24 | Math.round(b * 255) << 16 | Math.round(g * 255) << 8 | Math.round(r * 255)) >>> 0;
-const LC_FOG = { pale: [0.659, 0.671, 0.863], mist: [0.51, 0.51, 0.725], haze: [0.373, 0.361, 0.565], dusk: [0.243, 0.224, 0.4], dim: [0.137, 0.106, 0.278], white: [1, 0.957, 0.788], gold: [1, 0.804, 0.482], ember: [0.804, 0.518, 0.471] };
+const LC_FOG = { pale: [0.659, 0.671, 0.863], mist: [0.51, 0.51, 0.725], haze: [0.373, 0.361, 0.565], dusk: [0.243, 0.224, 0.4], night: [0.145, 0.125, 0.243], dark: [0.07, 0.06, 0.09], dim: [0.137, 0.106, 0.278], white: [1, 0.957, 0.788], gold: [1, 0.804, 0.482], ember: [0.804, 0.518, 0.471] };
 const LC_WARM = [LC_FOG.white, LC_FOG.gold, LC_FOG.ember], LC_DICE = (() => { let s = 7; return Float32Array.from({ length: 4096 }, () => { s = Math.imul(s ^ s >>> 15, 1 | s) + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 7, 61 | s); return ((t ^ t >>> 14) >>> 0) / 4294967296; }); })();
 let lcSheet = null;
 function lcCloud(out, wide, high, ox, oy, k) {         // soft noise, so wide and so high, added to what is there
   for (let y = 0, i = 0; y < CB.H; y++) {
     const v = y / high + oy, j = Math.floor(v), g = v - j, s = g * g * (3 - 2 * g), up = (j & 63) << 6, down = (j + 1 & 63) << 6; let was = -1e9, a = 0, b = 0;
-    for (let x = 0; x < CB.W; x++, i++) { const u = x / wide + ox, n = Math.floor(u); if (n !== was) { was = n; const l = n & 63, r = n + 1 & 63; a = LC_DICE[up | l] + (LC_DICE[down | l] - LC_DICE[up | l]) * s; b = LC_DICE[up | r] + (LC_DICE[down | r] - LC_DICE[up | r]) * s; } const f = u - n; out[i] += k * (a + (b - a) * f * f * (3 - 2 * f)); }
+    for (let x = 0; x < STAGE.W; x++, i++) { const u = x / wide + ox, n = Math.floor(u); if (n !== was) { was = n; const l = n & 63, r = n + 1 & 63; a = LC_DICE[up | l] + (LC_DICE[down | l] - LC_DICE[up | l]) * s; b = LC_DICE[up | r] + (LC_DICE[down | r] - LC_DICE[up | r]) * s; } const f = u - n; out[i] += k * (a + (b - a) * f * f * (3 - 2 * f)); }
   }
 }
 function lcFogs(K) {                                   // both sheets of it: what drifts, twelve times a second; the opening round Lio, the lamps and the day that comes, every other tick
-  lcSheet ??= (() => { const n = CB.W * CB.H, one = () => { const c = Object.assign(document.createElement('canvas'), { width: CB.W, height: CB.H }), p = c.getContext('2d'), d = p.createImageData(CB.W, CB.H); return { c, p, d, px: new Uint32Array(d.data.buffer), was: new Uint32Array(n) }; }; return { low: one(), high: one(), drift: new Float32Array(n), bank: new Float32Array(n), tick: -1, at: -1, of: null }; })();
-  const S = lcSheet, tick = Math.floor(cb.g / LC_STEP), now = Math.floor(cb.g / 30), W_ = CB.W, H_ = CB.H, F = LC_FOG; if (S.at === now && S.of === K) return S; S.at = now;
+  lcSheet ??= (() => { const n = STAGE.W * CB.H, one = () => { const c = Object.assign(document.createElement('canvas'), { width: STAGE.W, height: CB.H }), p = c.getContext('2d'), d = p.createImageData(STAGE.W, CB.H); return { c, p, d, px: new Uint32Array(d.data.buffer), was: new Uint32Array(n) }; }; return { low: one(), high: one(), drift: new Float32Array(n), bank: new Float32Array(n), tick: -1, at: -1, of: null }; })();
+  const S = lcSheet, tick = Math.floor(cb.g / LC_STEP), now = Math.floor(cb.g / 30), W_ = STAGE.W, H_ = CB.H, X0 = STAGE.X, F = LC_FOG; if (S.at === now && S.of === K) return S; S.at = now;
   if (S.tick !== tick || S.of !== K) {
-    S.tick = tick; S.of = K; const t = tick * 0.083, reach = Math.max(0, K.reach), dim = Math.floor(bdHeld(K.low * 1.7, 0, 1) * 6) / 6 * 0.46, mix = F.dim.map((v, i) => v + (F.haze[i] - v) * 0.6), low = S.low.was, high = S.high.was;
+    S.tick = tick; S.of = K; const t = tick * 0.083, reach = Math.max(0, K.reach), short = Math.min(0, K.reach), dim = Math.floor(bdHeld(K.low * 1.7, 0, 1) * 6) / 6 * 0.46, mix = F.dim.map((v, i) => v + (F.haze[i] - v) * 0.6), low = S.low.was, high = S.high.was;
     S.drift.fill(0); S.bank.fill(0); lcCloud(S.drift, 38, 19, -t * 0.2 + 640, 0, 0.6); lcCloud(S.drift, 17, 9, t * 0.31, 40, 0.4); lcCloud(S.bank, 74, 47, -t * 0.05 + 640, 5, 0.66); lcCloud(S.bank, 27, 18, t * 0.09, 90, 0.34);
-    const lie = [F.dim, mix, F.haze, F.mist].map(c => lcHue(...c, dim)), stand = [F.pale, F.mist, F.haze, F.dusk].map(c => [0.32, 0.58, 0.84, 1].map(a => lcHue(...c, a)));
+    const lie = [F.dim, mix, F.haze, F.mist].map(c => lcHue(...c, dim)), stand = [F.pale, F.mist, F.haze, F.dusk, F.night, F.dark].map(c => [0.32, 0.58, 0.84, 1].map(a => lcHue(...c, a)));
     for (let y = 0, i = 0; y < H_; y++) for (let x = 0; x < W_; x++, i++) {
-      const even = (x + y) & 1, drift = S.drift[i], inside = Math.min(x, W_ - 1 - x, y - 22, H_ - 1 - y), d = drift * 0.9 + K.low * 0.42 - 0.7 + 0.22 * Math.max(0, Math.min(1, 1 - inside / 58)) + even * 0.022, deep = reach * (1.7 * drift - 0.1) - inside + even * 1.6;
-      low[i] = d < 0 ? lie[0] : d < 0.1 ? lie[1] : d < 0.21 ? lie[2] : lie[3]; if (deep <= 0 || reach <= 0) { high[i] = 0; continue; }
-      const back = 74 * (0.52 - S.bank[i]) + even * 1.6; high[i] = stand[back < 7 ? 0 : back < 24 ? 1 : back < 46 ? 2 : 3][deep < 5 ? 0 : deep < 11 ? 1 : deep < 18 ? 2 : 3];
+      const even = (x + y) & 1, drift = S.drift[i], side = Math.min(x + X0 - CB.L, CB.R - 1 - x - X0), inside = Math.min(side, y - 22, H_ - 1 - y), d = drift * 0.9 + K.low * 0.42 - 0.7 + 0.22 * Math.max(0, Math.min(1, 1 - inside / 58)) + even * 0.022, deep = reach * (1.7 * drift - 0.1) + short - inside + even * 1.6;
+      low[i] = d < 0 ? lie[0] : d < 0.1 ? lie[1] : d < 0.21 ? lie[2] : lie[3]; if (deep <= 0) { high[i] = 0; continue; }
+      const back = Math.max(0, -side) + 74 * (0.52 - S.bank[i]) + even * 1.6; high[i] = stand[back < 7 ? 0 : back < 24 ? 1 : back < 46 ? 2 : back < 74 ? 3 : back < 108 ? 4 : 5][deep < 5 ? 0 : deep < 11 ? 1 : deep < 18 ? 2 : 3];
     }
   }
-  const low = S.low.px, high = S.high.px, hx = cb.hero.x, hy = cb.hero.y - 12, t9 = 0.05 * Math.sin(tick * 0.747); low.set(S.low.was); high.set(S.high.was);
+  const low = S.low.px, high = S.high.px, hx = cb.hero.x - X0, hy = cb.hero.y - 12, t9 = 0.05 * Math.sin(tick * 0.747); low.set(S.low.was); high.set(S.high.was);
   for (let y = Math.max(0, Math.ceil(hy - 34)); y <= Math.min(H_ - 1, hy + 34); y++) for (let x = Math.max(0, Math.ceil(hx - 30)); x <= Math.min(W_ - 1, hx + 30); x++) {
     const i = y * W_ + x; if (!high[i]) continue; const near = Math.sqrt((x - hx) ** 2 + ((y - hy) / 1.15) ** 2) + ((x + y) & 1) * 2; if (near < 21) high[i] = 0; else if (near < 30 && high[i] >>> 24 > 87) high[i] = (high[i] & 0xffffff | 87 << 24) >>> 0;
   }
-  K.lamps.forEach(([lx, ly, r], n) => { for (const [px, lean, up] of [[low, 0.62, false], [high, 0.9, true]]) for (let y = Math.max(0, Math.floor(ly - r * lean)); y <= Math.min(H_ - 1, ly + r * lean); y++) for (let x = Math.max(0, Math.floor(lx - r)); x <= Math.min(W_ - 1, lx + r); x++) {
+  K.lamps.forEach(([at, ly, r], n) => { const lx = at - X0; for (const [px, lean, up] of [[low, 0.62, false], [high, 0.9, true]]) for (let y = Math.max(0, Math.floor(ly - r * lean)); y <= Math.min(H_ - 1, ly + r * lean); y++) for (let x = Math.max(0, Math.floor(lx - r)); x <= Math.min(W_ - 1, lx + r); x++) {
     const i = y * W_ + x, far = Math.sqrt((x - lx) ** 2 + ((y - ly) / lean) ** 2) / Math.max(1, r) + ((x + y) & 1) * 0.05 + t9; if (far >= 1) continue; const warm = LC_WARM[far < 0.34 ? 0 : far < 0.66 ? 1 : 2], a = (px[i] >>> 24) / 255;
     if (!up) { if (n >= K.eyes) px[i] = lcHue(...warm, far < 0.66 ? 0.36 : 0.2); } else if (n < K.eyes) px[i] = lcHue(...warm, Math.max(a, far < 0.66 ? 1 : 0.62)); else if (a > 0 && far < 0.6) px[i] = lcHue(...(far < 0.3 ? F.gold : F.ember), a);
   } });
   if (K.ended !== null) {                              // a ring of fire, wider and wider, and within it there is day
-    const goes = Math.max(0.1, (cb.g - K.ended) * 0.24), hot = LC_WARM.map(c => lcHue(...c, 0)), X = K.dawn[0], burns = (v, q) => v && (v & 0xff000000 | q) >>> 0;
+    const goes = Math.max(0.1, (cb.g - K.ended) * LC_BURNS), hot = LC_WARM.map(c => lcHue(...c, 0)), X = K.dawn[0] - X0, burns = (v, q) => v && (v & 0xff000000 | q) >>> 0;
     for (let y = 0; y < H_; y++) {
       const v = (y - K.dawn[1]) / 0.8, out = goes + 24, inn = goes - 9, row = y * W_; if (Math.abs(v) >= out) continue;
       const far = Math.sqrt(out * out - v * v), gone = inn > Math.abs(v) ? Math.sqrt(inn * inn - v * v) : -1, a = Math.max(0, Math.ceil(X - gone)), b = Math.min(W_ - 1, Math.floor(X + gone)); if (gone >= 0) { low.fill(0, row + a, row + b + 1); high.fill(0, row + a, row + b + 1); }
@@ -468,21 +468,22 @@ function lcFogs(K) {                                   // both sheets of it: wha
   }
   for (const q of [S.low, S.high]) q.p.putImageData(q.d, 0, 0); return S;
 }
-const lcGone = K => K.ended !== null && (cb.g - K.ended) * 0.24 > 420;
+const LC_BURNS = 0.34;                                  // px each ms: from where the wagon falls, outward
+const lcGone = K => K.ended !== null && (cb.g - K.ended) * LC_BURNS > 640;
 function lcFloor(ctx) {                                // over the floor, under everyone: the fog that lies there, its ruts, what is red, and the shadows of its arms
   const K = cb.trek; if (!K) return; const e = lcHim(), a = e?.act; K.lamps = []; K.eyes = 0;
   if (e && !e.dead) {
-    if (a?.kind === 'trek' && a.st === 'lurks') { const k = Math.min(1, (cb.g - a.g0) / lcLong(e, 'lurks')), edge = K.side < 0 ? 0 : 240; for (const x of [7, 22]) K.lamps.push([edge - K.side * (x - 12 * (1 - k)), e.y - 24, 3 + 10 * Math.min(1, k * 1.6) + 1.2 * Math.sin(cb.g / 60 + x)]); K.eyes = 2; }         // two eyes in it
-    else if (e.x > -40 && e.x < 280) K.lamps.push([...lcPut(e, 23, 0, 15), 27]);
+    if (a?.kind === 'trek' && a.st === 'lurks') { const k = Math.min(1, (cb.g - a.g0) / lcLong(e, 'lurks')), edge = K.side < 0 ? CB.L : CB.R; for (const x of [7, 22]) K.lamps.push([edge - K.side * (x - 12 * (1 - k)), e.y - 24, 3 + 10 * Math.min(1, k * 1.6) + 1.2 * Math.sin(cb.g / 60 + x)]); K.eyes = 2; }         // two eyes in it
+    else if (e.x > CB.L - 40 && e.x < CB.R + 40) K.lamps.push([...lcPut(e, 23, 0, 15), 27]);
   }
-  if (!lcGone(K)) ctx.drawImage(lcFogs(K).low.c, 0, 0);
+  if (!lcGone(K)) ctx.drawImage(lcFogs(K).low.c, STAGE.X, 0);
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; for (const [x, y, g] of K.ruts) { const age = cb.g - g; if (age < 1800 || (x + y) % 2 === 0) { ctx.fillStyle = age < 1200 ? '#c8c0d8' : '#ddd8e8'; ctx.fillRect(x, y, 2, 1); } } ctx.restore(); for (const o of cb.objs) if (o.floor && o.until > cb.g) o.floor(ctx);
   lcDrawLane(ctx, K.road); for (const o of K.arms) if (o.until > cb.g) lcDrawLane(ctx, o.lane); lcDrawDisc(ctx, K.ring); for (const o of cb.objs) if (o.cargo) lcDrawDisc(ctx, o.ring);
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; for (const o of K.arms) if (o.until > cb.g) o.shade(ctx); ctx.restore();
 }
-function lcOver(ctx) { const K = cb.trek; if (K && !lcGone(K)) ctx.drawImage(lcFogs(K).high.c, 0, 0); }                  // over everyone
+function lcOver(ctx) { const K = cb.trek; if (K && !lcGone(K)) ctx.drawImage(lcFogs(K).high.c, STAGE.X, 0); }                  // over everyone
 function lcDim(ctx, x, y, paint) {                     // the columns have the colours of the evening in it
-  const K = cb.trek; if (!K || K.low < 0.3 || K.ended !== null && Math.hypot(x - K.dawn[0], (y - K.dawn[1]) / 0.8) < (cb.g - K.ended) * 0.24) paint(ctx); else bdTint(ctx, Math.round(x) - 60, Math.round(y) - 90, 120, 130, '#9a9ed2', paint);
+  const K = cb.trek; if (!K || K.low < 0.3 || K.ended !== null && Math.hypot(x - K.dawn[0], (y - K.dawn[1]) / 0.8) < (cb.g - K.ended) * LC_BURNS) paint(ctx); else bdTint(ctx, Math.round(x) - 60, Math.round(y) - 90, 120, 130, '#9a9ed2', paint);
 }
 
 // ---- the demo's Lio: off its lanes, out of the rings, after his lights; and he bats its cargo back into it

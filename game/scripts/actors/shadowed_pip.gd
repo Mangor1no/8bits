@@ -54,10 +54,12 @@ const HARM := {"pat": 1.0, "puppet": 1.0, "under": 0.8, "boo": 1.0, "hide": 0.7,
 const TREAD := 26.0                                    # px/s: his walk's planted feet are drawn to hold the ground at this
 const NEAR := Vector2(112, 78)                         # px: his hands come up as far off as this
 const ROOM := [30.0, 60.0, 30.0, 10.0]                 # his feet stay so far off the arena's left, top, right and lower edge
-const CANDLES := [Vector2(62, 188), Vector2(186, 112), Vector2(142, 262)]
-const HIDES := [Vector2(70, 96), Vector2(122, 84), Vector2(176, 88), Vector2(88, 146), Vector2(146, 148), Vector2(208, 146), Vector2(62, 224), Vector2(118, 206), Vector2(168, 226),
-	Vector2(84, 276), Vector2(200, 272)]
+const CANDLES := [Vector2(-14, 186), Vector2(178, 112), Vector2(88, 244), Vector2(262, 238)]
+const HIDES := [Vector2(-40, 96), Vector2(44, 84), Vector2(94, 98), Vector2(146, 82), Vector2(214, 88), Vector2(274, 100), Vector2(-46, 148), Vector2(30, 152), Vector2(80, 158),
+	Vector2(124, 148), Vector2(170, 160), Vector2(226, 148), Vector2(282, 158), Vector2(-44, 226), Vector2(34, 214), Vector2(128, 206), Vector2(186, 216), Vector2(288, 204),
+	Vector2(-10, 272), Vector2(42, 276), Vector2(134, 272), Vector2(196, 276), Vector2(240, 284)]
 const MOUTH := 107.0                                   # px: the middle of the wolf's jaws, from where its shadow begins
+const BEAM := 250.0                                    # px: so far his candle shines
 const FLIES := 0.34                                    # px each ms: the bird
 const GUARD := 118.0                                   # px: her blade is over who stands so far off
 
@@ -252,7 +254,7 @@ func _claps(hero: Hero, tell: String) -> void:
 	struck = false
 	more -= 1
 	upright = not upright
-	var at := (hero.global_position + (hero.velocity * 0.14 if roused else Vector2.ZERO)).clamp(Vector2(26, 50), Vector2(214, 296)).round()
+	var at := (hero.global_position + (hero.velocity * 0.14 if roused else Vector2.ZERO)).clamp(Vector2(Stage.LEFT + 26, 50), Vector2(Stage.RIGHT - 26, 296)).round()
 	aim = dir8(at - global_position)
 	goal = at
 	if upright:
@@ -279,6 +281,10 @@ func _claps(hero: Hero, tell: String) -> void:
 
 # ---- Shadow Puppets, and the Guard's Shadow
 
+func _on_floor(at: Vector2) -> Vector2:
+	return at.clamp(Vector2(Stage.LEFT + 11, 41), Vector2(Stage.RIGHT - 11, 300)).round()
+
+
 func _turns_to(at: Vector2, k: float) -> void:
 	## The puppet comes round to there, so far.
 	puppet.at = global_position
@@ -298,7 +304,7 @@ func _shines(at: Vector2) -> void:
 func _gapes(hero: Hero) -> void:
 	struck = false
 	more -= 1
-	goal = (hero.global_position + (hero.velocity * 0.16 if roused else Vector2.ZERO)).clamp(Vector2(12, 42), Vector2(228, 300)).round()
+	goal = _on_floor(hero.global_position + (hero.velocity * 0.16 if roused else Vector2.ZERO))
 	marker.mark(goal, 20.0)
 	var far := maxf(30.0, Bedtime.Puppet.toward(global_position, goal).length())
 	puppet.what = "wolf"
@@ -327,7 +333,7 @@ func _flutters(hero: Hero, at: Vector2) -> void:
 	from = at
 	var on := at.direction_to(hero.global_position) if at.distance_to(hero.global_position) > 4.0 else Vector2.DOWN
 	goal = at
-	var floor_ := Rect2(4, 38, 232, 264)
+	var floor_ := Stage.WIDE.grow_individual(-4, -38, -4, -2)
 	while floor_.has_point(goal + on * 4.0) or goal.distance_to(at) < at.distance_to(hero.global_position):
 		goal += on * 4.0
 	flight = maxi(332, int(from.distance_to(goal + on * 24.0) / FLIES))
@@ -352,12 +358,12 @@ func _looms(hero: Hero) -> void:
 	struck = false
 	stroke = strokes.pop_front()
 	side = -side
-	var at := (hero.global_position + hero.velocity * 0.14).clamp(Vector2(12, 42), Vector2(228, 300)).round()
+	var at := _on_floor(hero.global_position + hero.velocity * 0.14)
 	var far := Bedtime.Puppet.toward(global_position, at).length()
 	puppet.at = global_position
 	puppet.way = Bedtime.Puppet.toward(global_position, at).normalized()
 	puppet.grow = clampf(far / GUARD, 0.84, 1.15)
-	puppet.out = clampf(far - GUARD * puppet.grow, -42.0, 50.0)
+	puppet.out = clampf(far - GUARD * puppet.grow, -42.0, 150.0)
 	puppet.visible = true
 	puppet.turns = {}
 	puppet.smear = []
@@ -484,11 +490,11 @@ func _fwooo(hero: Hero) -> void:
 	match attack:
 		"night":
 			night.falls(global_position)
-			w.far = 190.0
+			w.far = 240.0
 			for c in night.candles:                    # they all but go out
 				c.low_until = Game.now() + 300 + int(c.position.distance_to(global_position) / Bedtime.Night.COMES)
 		"dark":
-			w.far = 230.0
+			w.far = 290.0
 			for c in night.candles:
 				c.goes_out()
 			night.deep = 1.0
@@ -554,7 +560,7 @@ func _own(t: int, hero: Hero) -> void:
 			aim = dir8(hero.global_position - global_position)
 			_shines(hero.global_position)
 			night.spread = 0.46
-			night.beam = floorf(k * 4.0) / 4.0 * 190.0
+			night.beam = floorf(k * 4.0) / 4.0 * BEAM
 			if over:
 				puppet.way = night.beam_way
 				puppet.out = -40.0
@@ -625,7 +631,7 @@ func _own(t: int, hero: Hero) -> void:
 		"snuff", "lower":
 			puppet.visible = false
 			boot.visible = false
-			night.beam = 190.0 * (1.0 - ceilf(k * 2.0) / 2.0)
+			night.beam = BEAM * (1.0 - ceilf(k * 2.0) / 2.0)
 			if over:
 				_rest(rest_ms)
 		"kneel":
@@ -641,7 +647,7 @@ func _own(t: int, hero: Hero) -> void:
 				var g := Bedtime.Grab.new()
 				g.him = self
 				g.tells = 440 if roused else 540
-				g.position = (hero.global_position + (hero.velocity * 0.2 if roused else Vector2.ZERO)).clamp(Vector2(10, 40), Vector2(230, 300)).round()
+				g.position = _on_floor(hero.global_position + (hero.velocity * 0.2 if roused else Vector2.ZERO))
 				get_parent().add_child(g)
 				hands.append(g)
 			elif more <= 0 and t >= next_at + 700:
@@ -710,7 +716,7 @@ func _own(t: int, hero: Hero) -> void:
 			aim = dir8(hero.global_position - global_position)
 			_shines(hero.global_position)
 			night.spread = 0.6
-			night.beam = floorf(k * 4.0) / 4.0 * 210.0
+			night.beam = floorf(k * 4.0) / 4.0 * (BEAM + 20.0)
 			puppet.what = "guard"
 			puppet.least = 0.0
 			puppet.visible = k > 0.3

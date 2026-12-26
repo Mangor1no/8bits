@@ -78,6 +78,8 @@ func road() -> void:
 	hero = get_tree().get_first_node_in_group("hero")
 	check(hero != null and hero.position == Vector2(769, 364), "Lio starts at the garden gate")
 	check(Game.font != null and Game.font.antialiasing == TextServer.FONT_ANTIALIASING_NONE, "the UI font is loaded, unsmoothed")
+	var names: Array = Game.data("enemies/bosses.json").values().filter(func(b): return b is Dictionary and b.has("name")).map(func(b): return b["name"]) + ["Mae's Cottage"]
+	check(names.size() > 20 and names.all(func(n): return range(n.length()).all(func(i): return Game.font.has_char(n.unicode_at(i)))), "and it has a sign for every letter of every name")
 	check(hero.shadow != null and hero.shadow.material.blend_mode == CanvasItemMaterial.BLEND_MODE_MUL, "Lio's shadow is a multiply")
 	var small: Array = Game.data("overworld/areas.json").filter(func(a):
 		var size: Array = Game.data("overworld/%s.json" % a["id"])["size"]
@@ -975,8 +977,8 @@ func pip() -> void:
 	var day := not night.at(sp.position)
 	await until(func(): return sp.state == "rest", 200)
 	await frames(30)
-	check(day and night.at(hero.position) and night.at(Vector2(8, 40)) and night.candles.size() == 3 and night.candles.all(func(c): return c.lit)
-		and night.light_at(night.candles[0].position + Vector2(20, 0)) == night.candles[0] and night.light_at(Vector2(120, 60)) == null, "he blows out the day, and three candles are left")
+	check(day and night.at(hero.position) and night.at(Vector2(-70, 40)) and night.at(Vector2(330, 200)) and night.candles.size() == 4 and night.candles.all(func(c): return c.lit)
+		and night.light_at(night.candles[0].position + Vector2(20, 0)) == night.candles[0] and night.light_at(Vector2(120, 60)) == null, "he blows out the day, under the trees too, and four candles are left")
 	var faces := func(his: Vector2, off: Vector2) -> void:
 		sp.state = "none"
 		sp._rest(100000)
@@ -1017,7 +1019,7 @@ func pip() -> void:
 	await until(func(): return sp.marker.landed_at >= 0)
 	check(hero.hp == 1000 and not candle.lit and night.light_at(hero.position) == null, "it snaps, but he is in the candlelight: the candle takes it for him, and goes out")
 	await until(func(): return candle.is_in_group("foe"), 200)
-	faces.call(Vector2(90, 196), by_it - Vector2(90, 196))
+	faces.call(candle.position + Vector2(28, 8), by_it - candle.position - Vector2(28, 8))
 	full = sp.hp
 	hero.touch_attack = true
 	await until(func(): return sp.hp < full, 60)
@@ -1210,9 +1212,9 @@ func caravan() -> void:
 		return q
 	rolls.call(Vector2(90, 100), Vector2(12, 92))
 	await frames(2)
-	var wreck: Fogbound.Piece = lays.call(Vector2(30, 230))
+	var wreck: Fogbound.Piece = lays.call(Vector2(-50, 230))
 	await until(func(): return wreck.lies(), 60)
-	wreck.take_hit(10, Vector2(60, 230), blow)
+	wreck.take_hit(10, Vector2(-20, 230), blow)
 	await until(func(): return lc._cargo().is_empty() and get_tree().get_nodes_in_group("cargo").is_empty(), 60)
 	check(not is_instance_valid(wreck), "against the wall nothing is left of one")
 	rolls.call(Vector2(70, 110), Vector2(130, 150))
@@ -1258,8 +1260,8 @@ func caravan() -> void:
 	var column: Vector2 = lc._columns()[0].get_center()
 	hero.position = Vector2(200, 260)
 	lc.more = 0
-	lc.road.mark(PackedVector2Array([Vector2(-LostCaravan.OUTSIDE, column.y), Vector2(154, column.y)]), LostCaravan.LANE)
-	lc.position = Vector2(-LostCaravan.OUTSIDE, column.y)
+	lc.position = Vector2(Stage.LEFT - LostCaravan.OUTSIDE, column.y)
+	lc.road.mark(PackedVector2Array([lc.position, Vector2(154, column.y)]), LostCaravan.LANE)
 	lc.state_at = Game.now() - int(lc._long("lurks") * 0.6)
 	await until(func(): return lc.state == "dazed", 300)
 	check(lc.state == "dazed" and is_instance_valid(lc.wheel) and lc.here(), "a column in its way costs it a wheel, too")

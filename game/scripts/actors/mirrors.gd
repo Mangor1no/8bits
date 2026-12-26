@@ -66,6 +66,7 @@ static func ring(ci: CanvasItem, at: Vector2, r: float, tone: Color) -> void:
 
 class Pool extends Sprite2D:
 	## It runs out from where he stands, dawn on it, and ripples under every step. In the second half of the fight it is cracked.
+	const FAR := 420.0                                 # from the middle of the floor to its furthest corner, and more
 	const SPREAD_MS := 1100.0
 	const CRACK_MS := 420.0
 	const RING_MS := 620.0
@@ -84,11 +85,13 @@ class Pool extends Sprite2D:
 
 	func _init() -> void:
 		centered = false
+		offset = Stage.PICTURE                         # it lies in the temple as the temple is painted
 		z_index = -9                                   # over the floor, under the shadows and the markers
 		texture = Game.tex(SHEET % "pool")
 		Mirrors.look(self, WATER)
 		clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW                                  # it shows nothing beyond itself
 		cracks.texture = Game.tex(SHEET % "cracks")
+		cracks.offset = offset
 		Mirrors.look(cracks, CRACK)
 		cracks.material.set_shader_parameter("middle", Vector2(118, 160))
 		add_child(cracks)
@@ -121,9 +124,9 @@ class Pool extends Sprite2D:
 
 	func _process(_dt: float) -> void:
 		var t := Game.now()
-		material.set_shader_parameter("radius", 0.0 if born < 0 else 330.0 * float(t - born) / SPREAD_MS)
+		material.set_shader_parameter("radius", 0.0 if born < 0 else FAR * float(t - born) / SPREAD_MS)
 		var k := 0.0 if cracked < 0 else minf(1.0, float(t - cracked) / CRACK_MS)
-		cracks.material.set_shader_parameter("radius", 260.0 * (1.0 - k if whole else k))
+		cracks.material.set_shader_parameter("radius", FAR * (1.0 - k if whole else k))
 		for one: Array in shown.duplicate():
 			if not is_instance_valid(one[0]):
 				one[2].queue_free()
@@ -324,7 +327,7 @@ class Double extends Actor:
 class Lunge extends RefCounted:
 	## Along a line, through all that stands on it, a little way past Lio.
 	const WIDE := 17.0                                 # half as wide as the way it cuts through
-	const LONG := 250.0                                # so far at most,
+	const LONG := 330.0                                # so far at most,
 	const PAST := 34.0                                 # and no further than this past him
 	const TIP := Vector2(56, 21)                       # the blade's point is so far ahead, across the screen and up or down it
 
@@ -431,7 +434,7 @@ class Ray extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(-8, 0, 256, 312), Color.WHITE)
+		draw_rect(Stage.WIDE.grow(8.0), Color.WHITE)
 
 
 class Blow extends Node2D:

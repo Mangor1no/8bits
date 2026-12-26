@@ -32,6 +32,10 @@ the prompts.
 - **The preview page's stage** is 540 × 304 (x −150 to 390) and may be cut to 400 at both sides where there is no room (`fitStage`), so the HUD keeps to the field.
 - To widen a fight: what kept to an edge keeps its distance from it (0 → −80, 240 → 320); what was spread over the ground is spread again (x' = 120 + (x − 120) × 5/3); what is measured from him
   or from Lio stays as it is.
+- **What lies over a floor goes on over all that is seen** (`Stage.SEEN`; on the page a sheet as big as the stage, `glStage`, `glLay`): the night, a fog. Ending with the ground, it left the trees
+  beside it in broad daylight. And what waits outside to come in needs its fog there from the first moment.
+- **A floor that is flooded, frozen or snowed in** asks the temple's picture what is seen where, and whether that is its floor, grass or something standing (`Temple` in `lib/wide.py`), so
+  the banks, the pots and the rubble need no list of places.
 
 ## Our choices
 - Camera: the article's view is 128 × 128. Scale to ours (below). The overworld uses a dead zone plus look-ahead; boss fights use a

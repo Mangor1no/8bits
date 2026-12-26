@@ -63,7 +63,7 @@ const BOSS_FIGHT = {
 
   // ---- Arc 3 (Saltmere), 4-6 abilities each
   // its hands are drawn for these speeds; its moves are in combat-caravan.js, timed as in the game (lost_caravan.gd)
-  caravan: { r: 12, hp: 36000, speed: 37.7, room: [52, 74, 188, 280], at: [-92, 132], move: 'chase', stop: 66, rest: [850, 520], fog: true, opens: 'across', under: 31,
+  caravan: { r: 12, hp: 36000, speed: 37.7, room: [CB.L + 52, 74, CB.R - 52, CB.H - 24], at: [CB.L - 92, 132], move: 'chase', stop: 66, rest: [850, 520], fog: true, opens: 'across', under: 31,
     where: 'Chapter 7, the Saltmere coast road, in the fog',
     look: 'The Lost Caravan: a covered wagon that hauls itself along the coast road on two great arms, and no horse. They come out of the dark under its hood, in patched blue sleeves. Its crew was lost in the fog with all they had, and now it wants what everyone has: every hand on it takes, and what it took from Lio shines through its canvas. Strike it, and a light falls out for him to pick up. Cleansed: the caravan crew, a man, a woman and a merman in patched blue jackets, home at last.',
     phase2: { say: 'WANTS ALL OF IT · the fog closes in', open: 'circle' },
@@ -492,7 +492,7 @@ const BOSS_FIGHT = {
     ],
     cleansed: { sheet: 'npc/mossback/truffle.png', side: true, under: 'brambles', who: 'Truffle, a tiny confused piglet' } },
   // his feet are drawn for these two speeds; his moves are in combat-mirrors.js, timed as in the game (mirror_knight.gd)
-  'mirror-knight': { r: 12, hp: 32000, speed: 36, run: 78, room: [26, 46, 214, 286], move: 'chase', stop: 38, rest: [700, 450], motes: 'gold', pool: true,
+  'mirror-knight': { r: 12, hp: 32000, speed: 36, run: 78, room: [CB.L + 26, 46, CB.R - 26, CB.H - 18], move: 'chase', stop: 38, rest: [700, 450], motes: 'gold', pool: true,
     where: 'Chapter 5, Mossback Hills: the mirror pool of the Shrine of Dawn',
     look: "The Mirror Knight: Lio's reflection, stepped out of the pool: tall, in Aldric's armour gone as dark as night water, a mirror for a shield, a cape whose hem burns violet, and the statue's cold, confident smile: all that the town wanted him to be. Under the smile, Lio's own freckles. Beaten, he breaks like glass, and nobody is left standing there: the gold sparks go to Lio's hands, and he learns Flare Slash.",
     phase2: { say: 'THE SMILE CRACKS · and the floor with it: your own reflection climbs out', open: 'echo' },
@@ -512,7 +512,7 @@ const BOSS_FIGHT = {
     ],
     cleansed: { shatters: true, under: 'armour', who: 'nobody: he was only ever a reflection. The gold sparks sink into Lio\'s hands: Flare Slash' } },
   // his feet are drawn for this speed; his moves are in combat-bedtime.js, timed as in the game (shadowed_pip.gd)
-  pip: { r: 10, hp: 26000, speed: 26, room: [30, 60, 210, 294], move: 'chase', stop: 84, rest: [700, 450], night: true, opens: 'fwooo',
+  pip: { r: 10, hp: 26000, speed: 26, room: [CB.L + 30, 60, CB.R - 30, CB.H - 10], move: 'chase', stop: 84, rest: [700, 450], night: true, opens: 'fwooo',
     where: 'Chapter 6, Mossback Hills: the shadow of the village well',
     look: "Shadowed Pip: Wren's little brother, lost on the way home, and too scared to move. The dark has crept under his blanket and stands behind him with its arms round him, and it plays his own games. He holds his wooden toy guard, painted like Wren. He is not cruel, he is afraid: look at him, not at it. Cleansed: Pip, and it is day again.",
     phase2: { say: 'BLOWS OUT EVERY LIGHT · there are eyes in the dark', open: 'fwooo' },

@@ -35,10 +35,10 @@ static func sparks(parent: Node, at: Vector2, n: int, wide: float, high: float) 
 class Fog extends Node2D:
 	## Two layers of it (fog.gdshader): this one lies on the floor, the other goes over everyone, thick round the edges.
 	const CREEPS := 70.0                               # px a second
-	const BURNS := 0.24                                # px each ms: from where the wagon falls, outward
+	const BURNS := 0.34                                # px each ms: from where the wagon falls, outward
 
 	var wants := 14.0                                  # how far in from the edges it is on its way to come,
-	var reach := -30.0                                 # and has come
+	var reach := -20.0                                 # and has come
 	var wants_low := 0.62                              # how much of it lies on the floor
 	var low := 0.0
 	var lamps: Array[Vector3] = []                     # x, y, and how far they shine
@@ -55,7 +55,7 @@ class Fog extends Node2D:
 		for n: Node2D in [self, over]:
 			n.material = ShaderMaterial.new()
 			n.material.shader = preload("res://shaders/fog.gdshader")
-			n.draw.connect(func() -> void: n.draw_rect(Rect2(-64, -172, 368, 652), Color.WHITE))
+			n.draw.connect(func() -> void: n.draw_rect(Stage.SEEN, Color.WHITE))
 		over.material.set_shader_parameter("high", true)
 		add_child(over)
 
@@ -71,7 +71,7 @@ class Fog extends Node2D:
 		ended = Game.now()
 
 	func gone() -> bool:
-		return ended >= 0 and (Game.now() - ended) * BURNS > 420.0
+		return ended >= 0 and (Game.now() - ended) * BURNS > 640.0
 
 	func _process(dt: float) -> void:
 		reach = move_toward(reach, wants, CREEPS * dt)
@@ -80,7 +80,7 @@ class Fog extends Node2D:
 		var shine := lamps.duplicate()
 		var n := shine.size()
 		shine.resize(4)
-		var now := {"reach": maxf(0.0, reach), "lies": low, "who": hero.global_position if hero else Vector2(-999, 0), "lamps": shine, "n": n, "eyes": eyes,
+		var now := {"reach": reach, "lies": low, "who": hero.global_position if hero else Vector2(-999, 0), "lamps": shine, "n": n, "eyes": eyes,
 			"dawn": dawn, "goes": 0.0 if ended < 0 else maxf(0.1, (Game.now() - ended) * BURNS)}
 		for k in now:
 			material.set_shader_parameter(k, now[k])
@@ -780,7 +780,7 @@ class Shout extends Sprite2D:
 
 	static func mine(parent: Node, at: Vector2) -> void:
 		var s := Shout.new()
-		s.position = Vector2(clampf(at.x, 40.0, 200.0), maxf(at.y, 30.0)).round()
+		s.position = Vector2(clampf(at.x, Stage.LEFT + 40.0, Stage.RIGHT - 40.0), maxf(at.y, 30.0)).round()
 		parent.add_child(s)
 
 	func _ready() -> void:

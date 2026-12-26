@@ -18,18 +18,17 @@ from PIL import Image
 from builders.common import out
 from builders.shatter import DARK as SHARD_DARK, PAL as SHARD_PAL, _shard
 from lib.pen import Canvas, Part, compose, flat
+from lib.wide import GRASS, HIGH, LEFT, RIGHT, STANDS, WIDE, X0, Y0, Temple, darker
 
 from .palette import DARK, PAL
 
-# ---- the pool
-W, H, FOOT = 240, 304, 31                              # the arena, and the first row of its floor
+# ---- the pool (its picture lies as the temple's own does: lib/wide.py)
+WALL = 31                                              # the first row of the floor
 WATER = [(168, 112, 146), (146, 100, 144), (122, 88, 140), (100, 76, 134), (80, 66, 126), (64, 57, 114), (50, 47, 98)]        # dawn by the wall, night at our feet
 BANDS = [44, 78, 118, 162, 208, 256]                   # the rows where each of these gives way to the next
-COLUMNS = [('column-a.png', 40, 108), ('column-b.png', 176, 196)]       # (arena.gd: PILLARS)
-STANDS = [(10, 24, 50, 54), (204, 22, 227, 49), (149, 24, 186, 59)]     # pots and rubble, painted into the floor: their boxes
-GREEN = [(212, 148, 240, 188), (195, 248, 240, 304)]                     # a bush and a tree, too
-CLOUDS = [(58, 50, 30, 2), (146, 70, 38, 3), (30, 92, 26, 2), (196, 104, 30, 3), (96, 128, 44, 3), (178, 150, 26, 2), (44, 176, 34, 3), (132, 190, 30, 2), (206, 220, 24, 2),
-          (84, 232, 40, 3), (150, 262, 34, 2), (40, 280, 28, 2)]        # light that lies on it: x, y, half as wide, half as high
+COLUMNS = [('column-a.png', -5, 108), ('column-b.png', 221, 196)]       # (arena.gd: PILLARS)
+CLOUDS = [(20, 50, 46, 2), (166, 70, 58, 3), (-34, 92, 38, 2), (262, 104, 44, 3), (72, 128, 64, 3), (228, 146, 38, 2), (-12, 178, 48, 3), (142, 190, 46, 2), (272, 222, 34, 2),
+          (52, 234, 58, 3), (176, 262, 50, 2), (-30, 284, 40, 2), (250, 306, 48, 3), (84, 322, 60, 2)]        # light that lies on it: x, y, half as wide, half as high
 
 
 def _rnd(*k):
@@ -55,29 +54,25 @@ def _tone(x, y):
 
 
 def pool():
-    here = out('sprites', 'arena')
-    floor = Image.open(os.path.join(here, 'temple.png')).convert('RGB')
-    px = floor.load()
-    ground = {px[x, y] for x in range(66, 146) for y in range(64, 250)}                      # nothing stands there
-    stands = [[False] * W for _ in range(H)]
-    for x0, y0, x1, y1 in STANDS + GREEN:
-        for y in range(y0, y1):
-            row = [x for x in range(x0, x1) if px[x, y] not in ground]
-            col = {x: [v for v in range(y0, y1) if px[x, v] not in ground] for x in row}
-            for x in range(min(row, default=0), max(row, default=-1) + 1):                    # what lies between its edges is its own
-                c = col.get(x) or [v for v in range(y0, y1) if px[x, v] not in ground]
-                stands[y][x] = px[x, y] not in ground or bool(c) and c[0] <= y <= c[-1]
-    im = Image.new('RGBA', (W, H))
+    temple = Temple()
+
+    def floor(x, y):                                    # there is water: where nothing stands on it, as far as the grass
+        return WALL <= y < Y0 + HIGH and LEFT - 18 <= x < RIGHT + 18 and temple.what(x, y) == 0
+
+    im = Image.new('RGBA', (WIDE, HIGH))
     q = im.load()
     above = {}                                          # what stands in the water, upside down
-    for k in range(FOOT):
-        for x in range(W):
-            above[x, FOOT + k] = px[x, FOOT - 1 - k]
-    for x0, y0, x1, y1 in STANDS:
-        for x in range(x0, x1):
-            col = [y for y in range(y0, y1) if stands[y][x]]
-            for y in col:
-                above[x, 2 * col[-1] + 1 - y] = px[x, y]
+    for x in range(LEFT - 18, RIGHT + 18):
+        for k in range(WALL):
+            above[x, WALL + k] = temple.at(x, WALL - 1 - k)
+        for y in range(WALL + 1, Y0 + HIGH - 1):
+            kind = temple.what(x, y)
+            if kind and floor(x, y + 1):                # the bank's grass, too, a few rows of it
+                k = 0
+                while k < (60 if kind == STANDS else 5) and y - k >= WALL and temple.what(x, y - k) == kind:
+                    above[x, y + 1 + k] = temple.at(x, y - k)
+                    k += 1
+    here = out('sprites', 'arena')
     for name, x0, foot in COLUMNS:
         c = Image.open(os.path.join(here, name)).convert('RGBA')
         for y in range(c.height):
@@ -86,41 +81,50 @@ def pool():
                 if r[3]:
                     above[x0 + 12 - c.width // 2 + x, foot + c.height - 1 - y] = r[:3]
     line = {(136, 127, 117), (129, 119, 110), (149, 142, 128), (123, 113, 105), (132, 124, 112)}
-    for y in range(FOOT, H):
-        for x in range(W):
-            if stands[y][x]:
+    for y in range(WALL, Y0 + HIGH):
+        for x in range(LEFT - 18, RIGHT + 18):
+            if not floor(x, y):
                 continue
             t = _tone(x, y)
-            c = WATER[min(len(WATER) - 1, t + (px[x, y] in line and _rnd(x // 7, y // 5) > .3))]        # the flags show through, faintly
+            c = WATER[min(len(WATER) - 1, t + (temple.at(x, y) in line and _rnd(x // 7, y // 5) > .3))]        # the flags show through, faintly
             r = above.get((x - _wave(x, y), y))
             if r:
                 c = tuple(round(a * .52 + b * .48) for a, b in zip(c, r))
-            q[x, y] = (*c, 255)
+            elif temple.what(x, y + 1) == GRASS and _rnd(x // 5, y, 3) > .35:
+                c = WATER[max(0, t - 2)]                # light along the bank on our side
+            elif GRASS in (temple.what(x - 1, y), temple.what(x + 1, y)):
+                c = WATER[min(len(WATER) - 1, t + 1)]
+            q[x - X0, y - Y0] = (*darker(c, x, y, over=62), 255)
     return im
 
 
 def cracks():
     """As glass breaks: long splits from the middle of the floor out to its edges, and short ones across from one to the next."""
-    im = Image.new('RGBA', (W, H))
+    im = Image.new('RGBA', (WIDE, HIGH))
     q = im.load()
-    N, MID, RINGS = 8, (118, 160), (34, 72, 118)
+    N, MID, RINGS = 9, (118, 160), (34, 72, 118, 176, 240)
     way = [math.tau * k / N + .5 * (_rnd(k, 1) - .5) for k in range(N)]
+
+    def dot(x, y, c):
+        if LEFT - 18 <= x < RIGHT + 18 and WALL < y < Y0 + HIGH - 1:
+            q[x - X0, y - Y0] = c + (255,)
 
     def split(x0, y0, x1, y1, wide):
         n = max(1, round(max(abs(x1 - x0), abs(y1 - y0))))
-        for i in range(n + 1):
-            x, y = round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)
-            if 0 <= x < W and FOOT < y < H - 1:
-                q[x, y] = (*PAL['e'], 255)
-                if wide and q[x, y + 1][3] == 0:        # its far lip, in the shade
-                    q[x, y + 1] = (*PAL['b'], 255)
+        run = [(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)) for i in range(n + 1)]
+        if wide:                                        # its far lip, in the shade
+            for x, y in run:
+                if q[x - X0, y + 1 - Y0][3] == 0 if X0 <= x < X0 + WIDE and Y0 <= y + 1 < Y0 + HIGH else False:
+                    dot(x, y + 1, PAL['b'])
+        for x, y in run:
+            dot(x, y, PAL['e'])
 
     def at(k, r):
         a = way[k % N] + .22 * (_rnd(k % N, r, 2) - .5)
         return MID[0] + math.cos(a) * r, MID[1] + math.sin(a) * r * .72
 
     for k in range(N):
-        far = [6, *RINGS, 150 + 60 * _rnd(k, 7)]
+        far = [6, *RINGS, 290 + 70 * _rnd(k, 7)]
         for a, b in zip(far, far[1:]):
             split(*at(k, a), *at(k, b), True)
         for i, r in enumerate(RINGS):                   # not every one goes all the way across

@@ -15,7 +15,8 @@ const GL_OWN = {
   thrown: [1660, 1494, 'death', [1, 2, 3, ...Array(15).fill(4), 3, 2]], lift: [249, 166, 'guard', [0, 1]], gather: [980, 760, 'guard', null],
   ray: [415, 415, 'reflect', [3, 3, 4, 4, 5]], guard: [2000, 1800, 'guard', null], point: [660, 660, 'lunge_windup', [0, 1, 2, 3, 3, 3]] };
 const GL_HITS = 249, GL_DEEP = 76, GL_BESIDE = 32, GL_SPOT = 22, GL_LAG = 1000, GL_FLAT = 0.62, GL_LUNGE = 17, GL_RAY = 16;                    // ...; half as wide as the way of a lunge, and as the light: as broad as the mirrors
-const GL_PLACES = [[202, 104], [30, 172], [210, 248], [46, 264], [120, 74], [134, 270]];      // where mirrors rise; the first four, by turns right and left, are the light's
+const GL_PLACES = [[257, 104], [-30, 172], [270, 248], [-3, 264], [120, 74], [143, 270]];      // where mirrors rise; the first four, by turns right and left, are the light's
+const GL_FAR = 420;                                    // px: from the middle of the floor to its furthest corner, and more
 const GL_AIMS = [600, 500], GL_AFTER = [430, 330];     // in the hall: a line is on the ground for so long, and the next one comes so long after it
 const GL_DIRS = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
 const glDir = deg => ((Math.round(deg / 45) % 8) + 8) % 8;
@@ -131,7 +132,7 @@ function glMirrors(e, round) {                         // the light's stand by t
 const glUp = o => cb.g - o.born >= 332;
 // ---- Hall of Mirrors: a lunge along a red line, out of one after another; he himself comes last
 function glLine(e, x, y) {
-  const h = cb.hero, ang = Math.atan2(h.y - y, h.x - x) * 180 / Math.PI, [ux, uy] = uv(ang), most = Math.min(250, Math.hypot(h.x - x, h.y - y) + 34); let len = 0;
+  const h = cb.hero, ang = Math.atan2(h.y - y, h.x - x) * 180 / Math.PI, [ux, uy] = uv(ang), most = Math.min(330, Math.hypot(h.x - x, h.y - y) + 34); let len = 0;
   while (len < most && !gbShut(e, x + ux * (len + 4), y + uy * (len + 4))) len += 4;
   return { x, y, ang, len, tip: Math.hypot(ux * 56, uy * 21), went: 0, g0: cb.g };
 }
@@ -160,7 +161,7 @@ function glRides(o, run, e, A) {                       // off with a jerk, throu
 function glPath(e, a) {
   const h = cb.hero, up = glOf().panes.filter(glUp).sort((m, n) => m.y - n.y); if (up.length && apart(up[0], e) < apart(up.at(-1), e)) up.reverse(); if (a.more === 1 && e.phase > 1) up.reverse();
   const way = [[e.x, e.y + 2], ...up.map(o => [o.x, o.y + 3])], [x, y] = way.at(-1), ang = Math.atan2(h.y - y, h.x - x), c = Math.cos(ang), s = Math.sin(ang); let d = 0;
-  while (d < 400 && x + c * (d + 4) > 8 && x + c * (d + 4) < 232 && y + s * (d + 4) > 38 && y + s * (d + 4) < 298) d += 4;
+  while (d < 480 && x + c * (d + 4) > CB.L + 8 && x + c * (d + 4) < CB.R - 8 && y + s * (d + 4) > 38 && y + s * (d + 4) < 298) d += 4;
   way.push([x + c * d, y + s * d]);
   for (let i = 0; i < way.length - 1; i++) {
     const [p, q] = [way[i], way[i + 1]], n = Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);
@@ -263,6 +264,8 @@ function glPad(k, w, h) {
   const c = glCanvas[k] ??= Object.assign(document.createElement('canvas'), { width: w, height: h }), p = c.getContext('2d');
   p.setTransform(1, 0, 0, 1, 0, 0); p.globalCompositeOperation = 'source-over'; p.globalAlpha = 1; p.imageSmoothingEnabled = false; p.clearRect(0, 0, w, h); return p;
 }
+const glStage = k => { const p = glPad(k, STAGE.W, STAGE.H); p.setTransform(1, 0, 0, 1, -STAGE.X, 0); return p; };          // a sheet as big as the stage, in the arena's own measures
+const glLay = (ctx, p, dx = 0, dy = 0) => ctx.drawImage(p.canvas, STAGE.X + dx, dy);
 function glGlass(p, w, h, bright) {                    // what is painted there becomes glass: cold tones, as light as it was, and a bar of light runs over it
   const shape = glPad('shape', 128, 128); shape.drawImage(p.canvas, 0, 0);
   if (bright) { p.fillStyle = '#ffffff'; p.fillRect(0, 0, w, h); }
@@ -286,23 +289,23 @@ function glEdge(ctx, x, y, r) {
 }
 function glWet(oc, o, near) {                          // someone upside down in the water; near: he is right under it, clear, light along his edge
   const p = glPad('wet' + o.w, o.w, o.h); o.paint(p);
-  const put = (cv, dx, dy) => glBands(o.ay + 1, (k, n, s) => { const r = o.ay - k - n + 1; oc.setTransform(1, 0, 0, -1, Math.round(o.x) - o.ax + s + dx, Math.round(o.y) + o.ay + 1 + (o.lift || 0) + dy); oc.drawImage(cv, 0, r, o.w, n, 0, r, o.w, n); });
+  const put = (cv, dx, dy) => glBands(o.ay + 1, (k, n, s) => { const r = o.ay - k - n + 1; oc.setTransform(1, 0, 0, -1, Math.round(o.x) - STAGE.X - o.ax + s + dx, Math.round(o.y) + o.ay + 1 + (o.lift || 0) + dy); oc.drawImage(cv, 0, r, o.w, n, 0, r, o.w, n); });
   if (near) { const q = glPad('edge', o.w, o.h); q.drawImage(p.canvas, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#d6e8fa'; q.fillRect(0, 0, o.w, o.h); for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1]]) put(q.canvas, dx, dy); }
-  oc.globalAlpha = near ? 1 : 0.55; put(p.canvas, 0, 0); oc.globalAlpha = 1; oc.setTransform(1, 0, 0, 1, 0, 0);
+  oc.globalAlpha = near ? 1 : 0.55; put(p.canvas, 0, 0); oc.globalAlpha = 1; oc.setTransform(1, 0, 0, 1, -STAGE.X, 0);
 }
 function glPool(ctx) {                                 // still water over the whole floor, and all who stand on it upside down in it
   const e = cb.enemies.find(o => o.boss && BOSSES[o.boss].pool); if (!e) return;
-  const G = glOf(), B = BOSSES[e.boss], h = cb.hero, a = e.act, im = img(GL_PIC.pool), out = 330 * Math.min(1, (cb.g - G.born) / 1100); G.at ??= [e.x, e.y]; if (!ready(im)) { G.born = cb.g; return; }
-  const oc = glPad('pool', CB.W, CB.H); glBands(CB.H, (y, n, s) => oc.drawImage(im, 0, y, CB.W, n, s, y, CB.W, n)); oc.globalCompositeOperation = 'source-atop';
+  const G = glOf(), B = BOSSES[e.boss], h = cb.hero, a = e.act, im = img(GL_PIC.pool), out = GL_FAR * Math.min(1, (cb.g - G.born) / 1100); G.at ??= [e.x, e.y]; if (!ready(im)) { G.born = cb.g; return; }
+  const oc = glStage('pool'), X = STAGE.X; glBands(CB.H, (y, n, s) => oc.drawImage(im, X + 280, y + 48, STAGE.W, n, X + s, y, STAGE.W, n)); oc.globalCompositeOperation = 'source-atop';
   const who = cb.objs.filter(o => o.glass && o.paint && cb.g < o.until && cb.g >= o.born), under = a?.kind === 'glass' && e.away && ['under', 'lock'].includes(a.st), his = a?.kind === 'glass' ? glPose(e, a) : null;
   if (!h.hidden && !G.echo && !(under && a.with)) who.push({ x: h.x, y: h.y, w: W, h: H, ax: AX, ay: AY, paint: p => glLio(p) });
   if (!e.away || under) who.push({ x: e.x, y: e.y, w: B.cell, h: B.cell, ax: B.ax, ay: B.ay, lift: e.gbLift || 0, him: true, paint: p => { if (e.dead) glFallen(p, e, B); else if (his) { const v = under ? glDir(e.aim) : e.view ?? 2; glHim(p, B, ...[his[0], v, his[1]]); } else if (gbOff[B.cell]) p.drawImage(gbOff[B.cell], 0, 0); } });
   for (const o of who) { const key = o.him ? e : o.paint === undefined ? o : o.pane || o.act || o.lio ? o : h, was = G.last.get(key); if (!was || Math.hypot(was[0] - o.x, was[1] - o.y) > 13) { G.last.set(key, [o.x, o.y]); glRing(o.x, o.y); } glWet(oc, o, under && o.him); }
-  if (G.cracked !== null) { const k = Math.min(1, (cb.g - (G.healed ?? G.cracked)) / 420); oc.save(); glEdge(oc, 118, 160, 260 * (G.healed === null ? k : 1 - k)); oc.clip(); blit(oc, GL_PIC.cracks, 0, 0, CB.W, CB.H, 0, 0); oc.restore(); }
+  if (G.cracked !== null) { const k = Math.min(1, (cb.g - (G.healed ?? G.cracked)) / 420); oc.save(); glEdge(oc, 118, 160, GL_FAR * (G.healed === null ? k : 1 - k)); oc.clip(); cbPic(oc, GL_PIC.cracks); oc.restore(); }
   G.rings = G.rings.filter(r => cb.g - r.g0 < 620); oc.strokeStyle = '#c8a0c8'; oc.lineWidth = 1;
   for (const r of G.rings) { const k = (cb.g - r.g0) / 620, w = 4 + r.big * Math.sqrt(k); if (k < 0.75 || Math.floor(k * 40) % 2) { oc.beginPath(); oc.ellipse(r.x + 0.5, r.y + 0.5, w, w / 2, 0, 0, Math.PI * 2); oc.stroke(); } }
-  ctx.save(); if (out < 330) { glEdge(ctx, G.at[0], G.at[1], out); ctx.clip(); } ctx.drawImage(oc.canvas, 0, 0); ctx.restore();
-  if (out < 330) { ctx.strokeStyle = '#f6faff'; ctx.lineWidth = 2; glEdge(ctx, G.at[0], G.at[1], out); ctx.stroke(); ctx.lineWidth = 1; }
+  ctx.save(); if (out < GL_FAR) { glEdge(ctx, G.at[0], G.at[1], out); ctx.clip(); } glLay(ctx, oc); ctx.restore();
+  if (out < GL_FAR) { ctx.strokeStyle = '#f6faff'; ctx.lineWidth = 2; glEdge(ctx, G.at[0], G.at[1], out); ctx.stroke(); ctx.lineWidth = 1; }
 }
 function glTele(ctx, e, a) {                           // what is red on the ground
   const G = glOf(), f = Math.max(0, Math.min(1, (a.lead + cb.g - a.g0) / (a.tells || 1)));
