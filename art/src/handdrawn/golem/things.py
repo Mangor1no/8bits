@@ -3,7 +3,7 @@ never finishes: so Lio finishes. All that is hot takes one blow of his, till it 
 
     sprites/enemies/cinder-golem-forge.png      all of the forge that is seen, 800 x 400 (lib/wide.py): its back wall with the hearth's arch, the racks and the crane's beam, and what
                                                 has piled up at its sides
-    sprites/enemies/cinder-golem-hall.png       what is fought on, 400 x 304 of it, with the mould of a giant sword pressed into it, and the same all sooty
+    sprites/enemies/cinder-golem-hall.png       what is fought on, 400 x 304 of it, with the moulds of three giant swords pressed into it and the channel to them, and the same all sooty
     sprites/enemies/cinder-golem-caps.png       the two columns as the forge has them, in cells of 25 x 41, their foot at (12, 38)
     sprites/enemies/cinder-golem-hearth.png     the fire in the back wall, in cells of 64 x 30: they lie at (88, 4) in the hall; a loop of 6
     sprites/enemies/cinder-golem-crucible.png   what hangs before it, in cells of 96 x 128: they lie at (72, -48). It hangs (a loop of 4), it tips (4), it pours (a loop of 4), it cracks (4)
@@ -19,11 +19,18 @@ never finishes: so Lio finishes. All that is hot takes one blow of his, till it 
     sprites/enemies/cinder-golem-puff.png       smoke, in cells of 36 x 36, its middle at (18, 18): four sizes, six drawings that roll on
     sprites/enemies/cinder-golem-clang.png      where its hammer strikes, in cells of 144 x 100, its foot at (72, 72): seven drawings
     sprites/enemies/cinder-golem-crack.png      and what is left there, in cells of 80 x 44, its middle at (40, 22): it glows (3), it is cold (1), it goes (1)
+    sprites/enemies/cinder-golem-crash.png      the slabs of the floor, thrown up all round, in cells of 256 x 176, their middle at (128, 116): as far as the hammer's blow, as far as the anvil's
+                                                (BLOWN_UP); eight drawings
+    sprites/enemies/cinder-golem-rift.png       and what is left there, in cells of 208 x 112, its middle at (104, 56), for each of them; as the crack
+    sprites/enemies/cinder-golem-blaze.png      fire out of a broad crack, in cells of 72 x 64, its foot at (36, 54): two kinds, seven drawings
+    sprites/enemies/cinder-golem-gush.png       what a sword throws up that is white-hot as it comes down, in cells of 104 x 80, its foot at (52, 54): seven drawings
+    sprites/enemies/cinder-golem-chip.png       a piece of a great sword as it flies, in cells of 36 x 36, its middle at (18, 18): three kinds, twelve ways
     sprites/enemies/cinder-golem-ting.png       where Lio's blow strikes, in cells of 72 x 72, its middle at (36, 36): six drawings
     sprites/enemies/cinder-golem-glint.png      a glint, in cells of 16 x 16, its middle at (8, 8): five drawings
     sprites/enemies/cinder-golem-gleam.png      the light round what is hot, in cells of 72 x 36, its middle at (36, 18): five of them
     sprites/enemies/cinder-golem-shard.png      a splinter, in cells of 14 x 14: black (2), hot (2) and bright (1); they turn (4), and lie there (2)
-    sprites/enemies/cinder-golem-great.png      what lies in the mould, in cells of 104 x 236: it lies at (68, 58) in the hall; how it cools (5), and finished
+    sprites/enemies/cinder-golem-great.png      what lies in a mould, in cells of 104 x 236: they lie at (68, 58) in the hall, and MOULDS px beside that; how it cools (5), and finished
+    sprites/enemies/cinder-golem-runner.png     and in the channel to them, in cells of 268 x 22: they lie at (-14, 42); how it cools (5), a row each
     sprites/enemies/cinder-golem-front.png      the iron's front as it runs, in cells of 56 x 20, its middle at (28, 10): a loop of 3
     sprites/enemies/cinder-golem-flaw.png       a flaw in it, in cells of 48 x 28, its middle at (24, 14): a loop of 4
     sprites/enemies/cinder-golem-word.png       what one hears, letter by letter (WORD), in cells of 22 x 26, its foot at (11, 20), two drawings each: hot (its), and bright (Lio's)
@@ -249,6 +256,83 @@ def flame(k, i):
     return dots(im, 22, 54, [(rnd.uniform(-.7, .7) * wide, z0 + tall * up * rnd.uniform(.8, 1.12), 'HGFEEDD'[i], 1) for _ in range(3 + k)] if 0 < i < 6 else [])
 
 
+def blaze(k, i):
+    """Out of a broad crack: a row of tongues, those behind first; each has its own beat."""
+    cv = room(72, 64, 36, 54)
+    parts = []
+    for n, (x, y, tall, wide, late) in enumerate(((-21, 5, 25, 10, 1), (2, 6, 33, 12, 0), (21, 4, 23, 10, 1), (-11, 0, 38, 14, 0), (12, -1, 42, 14, .5), (-25, -4, 17, 9, 1), (27, -4, 18, 9, .6), (0, -5, 24, 12, .4))):
+        x, t = (-x if k else x), max(0, i - late * .7)
+        up = curve_at((.5, 1.06, 1.12, 1, .84, .48, .22), t)
+        z0, lean = y * DEPTH + (0, 0, 0, 0, .06, .4, .8)[min(6, int(t))] * tall * .6, (0, -5, 6, -6, 7, -8, 5)[(i + n) % 7]
+        p = Part(cv, f'tongue{n}', edge=None, crease=False)
+        for m, ch in enumerate(('GHI', 'FGHI', 'EFGH', 'EFGH', 'DEFG', 'DEF', 'CDE')[i]):
+            q = 1 - m * .25
+            w, h = wide * q, tall * up * (1 - m * .2)
+            if w > 1.3 and h > 2:
+                line = lick(x, z0 + m * .6, 90 + lean * .5 - x * .35, h, w, lean * 2.4, belly=.24)
+                p.tone(line, ch) if m else p.fill(line, ch)
+        parts.append(p)
+    im, rnd = cell(cv, parts), random.Random(5 * k + i)
+    return dots(im, 36, 54, [(rnd.uniform(-26, 26), rnd.uniform(24, 46) * (.6, .9, 1, 1, 1, .9, .8)[i], 'HGFEEDD'[i], 1 + (q == 0)) for q in range(7)] if 0 < i < 6 else [])
+
+
+def curve_at(row, t):
+    a = min(len(row) - 1, int(t))
+    b = min(len(row) - 1, a + 1)
+    return row[a] + (row[b] - row[a]) * (t - int(t))
+
+
+def gush(i):
+    """It is so hot that the floor splashes: drops leap out all round, and burn out as they fall."""
+    cv, parts = room(104, 80, 52, 54), []
+    reach, up, root, wide = ((12, 12, 9, 6), (24, 26, 8, 6.4), (31, 27, 5, 5), (35, 20, 1, 3.6), (36, 10, 0, 2.4), (0, 0, 0, 0), (0, 0, 0, 0))[i]
+    if reach:
+        for back in (True, False):
+            for n, ch in enumerate(('GHI', 'FGH', 'EFG', 'DEF', 'CDE')[i]):
+                p = Part(cv, f'{back}{ch}', edge=None, crease=False)
+                for q in range(13):
+                    a = TAU * (q + .3 * math.sin(q * 2.4)) / 13
+                    if (math.sin(a) < 0) != back:
+                        continue
+                    much = .78 + .3 * math.sin(q * 1.7) ** 2
+                    c, s = math.cos(a), math.sin(a) * DEPTH
+                    x0, z0, x1, z1 = c * reach * .4, -s * reach * .4 + root * .3, c * reach * much, -s * reach * much + up * much
+                    w = wide * (1 - n * .3)
+                    if w > .9:
+                        way = [(x0, z0), (x0 + (x1 - x0) * .55, z0 + (z1 - z0) * .8), (x1, z1), (x1 + c * 3.4, z1 - 2.6 * (i > 1))]
+                        p.fill(ribbon(curve([(x, z, False) for x, z in way], False, 4), [w * k for k in _taper(len(curve([(x, z, False) for x, z in way], False, 4)))]), ch)
+                parts.append(p)
+        if i < 3:
+            parts.append(star(cv, 'heart', (19, 24, 12)[i], (8, 7, 3)[i], 8, 'IIH'[i], .5, 2))
+    im = cell(cv, parts)
+    return dots(im, 52, 54, streaks(random.Random(8), 26, (i + .8) / 7.4, 42, 34, ('IIH', 'IHG', 'HGF', 'GFE', 'FED', 'EDD', 'DDC')[i], .06))
+
+
+def _taper(n):
+    return [.55 + .45 * math.sin(math.pi * min(1, .25 + q / max(1, n - 1) * .8)) for q in range(n)]
+
+
+CHIPS = [[(-11, -3), (-4, -6), (5, -5.4), (12, 0), (4, 4), (-2, 3), (-8, 6)], [(-8, -4), (0, -7), (8, -3), (6, 3), (-1, 6), (-6, 2)], [(-13, -2), (3, -4), (14, -1), (6, 3.4), (-3, 1.4), (-10, 3.6)]]
+
+
+def chip(k, i):
+    """A piece of it: black, one edge still in the light, and where it broke it glows."""
+    cv = room(36, 36, 18, 18)
+    a = TAU * i / 12
+    c, s = math.cos(a), math.sin(a)
+    at = lambda pts: [(x * c - y * s, -(x * s + y * c)) for x, y in pts]
+    p = Part(cv, 'chip', edge='o')
+    shape = CHIPS[k]
+    p.fill(at(shape), 'c')
+    lit = [(x, y) for x, y in shape]
+    p.tone([(x - 1.2, z + 1.6) for x, z in at(shrunk(lit, 2.2))], 'e')
+    p.tone([(x + .8, z - .8) for x, z in at(shrunk(lit, 2.6))], 'd')
+    x0, y0 = shape[0]
+    x1, y1 = shape[-1]
+    p.tone(ribbon(at([(x0 + 1.6, y0 + .8), ((x0 + x1) / 2 + 1.8, (y0 + y1) / 2), (x1 + 1.2, y1 - .8)]), [2.6, 3, 2.2]), 'E')
+    return cell(cv, [p])
+
+
 BLOWN = 4.5, 7.5, 11, 14
 
 
@@ -359,6 +443,89 @@ def crack(i):
     return im
 
 
+BLOWN_UP = 64, 92                                   # px over the ground
+
+
+def crash(k, i):
+    """Iron on stone, and the floor breaks up: its slabs tip up, those further out later, fire comes out between them, and they fall back."""
+    far, rnd = BLOWN_UP[k], random.Random(3 + k)
+    cv = room(256, 176, 128, 116)
+    slabs = []
+    for ring, n, w in ((.36, 6, .30), (.66, 10, .29), (.93, 14, .27)):
+        for q in range(n):
+            a = TAU * (q + rnd.uniform(-.22, .22)) / n + ring * 7
+            slabs.append((a, ring * far, w * far * rnd.uniform(.8, 1.1), rnd.uniform(.5, 1), rnd.uniform(.85, 1.2), ring))
+    parts = []
+    if i < 6:                                       # what glows below them
+        for much, ch in ((1, 'EFFEDC'[i]), (.8, 'GHGFED'[i]), (.5, 'IIHGFE'[i])):
+            p = Part(cv, f'fire{ch}{much}', edge=None, crease=False)
+            r = far * (.42, .8, .98, 1, .94, .8)[i] * much
+            p.fill([(r * (1 + .09 * math.sin(5 * TAU * q / 48 + k) + .06 * math.sin(11 * TAU * q / 48)) * math.cos(TAU * q / 48), r * DEPTH * (1 + .09 * math.sin(5 * TAU * q / 48 + k) + .06 * math.sin(11 * TAU * q / 48)) * math.sin(TAU * q / 48)) for q in range(48)], ch)
+            parts.append(p)
+    for a, r, w, lean, tall, ring in sorted(slabs, key=lambda s: math.sin(s[0]) * s[1]):
+        t = i + .55 - ring * 2.2                    # (its own time)
+        if t < 0:
+            continue
+        up = far * .46 * tall * max(0, math.sin(math.pi * min(1, t / 5.2))) * (1.18 - .5 * ring)
+        tip = lean * (1.05 if t < 3 else .7) * min(1, t / 1.2) * (max(0, 1 - max(0, t - 3.4) / 2.6)) * (1 if math.cos(a) > 0 else -1)
+        cx, cz = (r + up * .22) * math.cos(a), -(r + up * .22) * DEPTH * math.sin(a)
+        d = w * .52
+        rim = [(-w / 2, -d * .4), (-w * .2, -d * .56), (w * .34, -d * .5), (w / 2, -d * .1), (w * .42, d * .46), (-w * .1, d * .54), (-w * .48, d * .3)]
+        c, s = math.cos(tip), math.sin(tip)
+        top = [(cx + x * c, cz + up - y * DEPTH * 1.5 + x * s * .9) for x, y in rim]
+        p = Part(cv, 'slab', edge='o')
+        p.fill([(x, z - 4.6) for x, z in top], 'S')
+        p.fill([(x, z - 2.2) for x, z in top], 'J')
+        lit = 'L' if abs(tip) < .16 else 'M' if tip > 0 else 'K'
+        p.fill(top, lit)
+        inner = shrunk([(x, -z) for x, z in top], 1.7)
+        p.tone([(x, -z) for x, z in inner], {'L': 'M', 'M': 'N', 'K': 'L'}[lit])
+        if up > 5:                                  # lit from below
+            low = sorted(top, key=lambda q: q[1])[:3]
+            p.tone([(x, z - 4.8) for x, z in sorted(low)] + [(x, z - 3) for x, z in sorted(low, reverse=True)], 'F' if i < 4 else 'D')
+        parts.append(p)
+    if i < 3:
+        parts.append(star(cv, 'flash', far * (.62, .9, .5)[i], far * (.24, .24, .1)[i], 11, 'GGF'[i], .5, 4))
+        parts.append(star(cv, 'heart', far * (.5, .62, .24)[i], far * (.2, .16, .07)[i], 11, 'IHG'[i], .5, 4))
+    im = cell(cv, parts, cut=True)
+    return dots(im, 128, 116, streaks(random.Random(9 + k), 40 + 26 * k, (i + .7) / 8.4, far * 1.16, far * .72, ('IIH', 'IHG', 'HGF', 'GFF', 'FFE', 'EED', 'EDD', 'DD')[i]))
+
+
+def rift(k, i):
+    """What such a blow leaves: long cracks that fork, and between them the slabs lie loose."""
+    im = Image.new('RGBA', (208, 112))
+    px, rnd, far = im.load(), random.Random(21 + k), BLOWN_UP[k] * .98
+    broad, thin = ('IHG', 'HGF', 'FED', 'oSJ', 'SJJ')[i], ('G', 'F', 'D', 'J', 'J')[i]
+    reach = (.86, 1, 1, 1, .74)[i]
+
+    def draws(x, y, a, long, much, thick):
+        done_ = 0
+        while done_ < long * reach:
+            step = rnd.uniform(4, 8)
+            a += rnd.uniform(-.5, .5)
+            nx, ny = x + step * math.cos(a), y + step * DEPTH * math.sin(a)
+            n = max(1, near(max(abs(nx - x), abs(ny - y))))
+            for q in range(n):
+                X, Y = near(104 + x + (nx - x) * q / n), near(56 + y + (ny - y) * q / n)
+                w = much + (1 - much) * (done_ + step * q / n) / long
+                if 0 <= X < 208 and 1 <= Y < 111:
+                    px[X, Y] = (*INK[broad[min(2, int(w * 3))]], 255)
+                    if w < thick and i < 4:
+                        px[X, Y + 1] = (*INK[thin], 255)
+                    if w < thick - .3 and i < 3:
+                        px[X, Y - 1] = (*INK[broad[min(2, int(w * 3) + 1)]], 255)
+                    if i == 3 and w < .8 and px[X, Y - 1][3] == 0:
+                        px[X, Y - 1] = (*INK['N'], 255)
+            x, y, done_ = nx, ny, done_ + step
+        return x, y, a
+    for q in range(9 + 2 * k):
+        a = TAU * (q + rnd.uniform(-.2, .2)) / (9 + 2 * k)
+        x, y, b = draws(0, 0, a, far * .52, 0, .62)
+        for turn in (-.42, .42):
+            draws(x, y, a + turn + rnd.uniform(-.12, .12), far * rnd.uniform(.3, .46), .5, .62)
+    return im
+
+
 GLINTS = ['.....', '.....', '..9..', '.....', '.....'], ['.....', '..9..', '.909.', '..9..', '.....'], ['..8..', '..0..', '80009', '..0..', '..8..'], ['.....', '..9..', '.909.', '..9..', '.....'], ['.....', '.....', '..8..', '.....', '.....']
 
 
@@ -408,7 +575,9 @@ def shard(k, i):
 
 # ---- the great sword: it lies in the mould, and the mould is the floor
 GREAT = 104, 236
-AT = 68, 58                                         # there it lies in the hall
+AT = 68, 58                                         # there it lies in the hall,
+MOULDS = -126, 0, 126                               # and one to each side of it,
+CHANNEL = 43, 51                                    # with a channel to them, in these rows
 POMMEL = 9, 8.6                                     # the row of its middle, and how big
 GRIP = [(-6, 14), (6, 14), (6.6, 44), (-6.6, 44)]
 GUARD = [(-49, 41), (-44, 38.6), (-12, 41.4), (12, 41.4), (44, 38.6), (49, 41), (49, 51), (44, 53.4), (12, 50.6), (-12, 50.6), (-44, 53.4), (-49, 51)]
@@ -472,6 +641,26 @@ def great(i):
         c.tone(at([(-50, 36), (50, 36), (50, 44.4), (12, 45), (-12, 45), (-50, 44.4)]), '9')
         c.tone(at([(-47, 45), (47, 45), (47, 48), (-47, 48)]), '8')
     return flat(compose([p, g, c], SHADE, least=((3, 'abcde'),)), INK).crop((2, 2, w + 2, h + 2))
+
+
+def runner(i):
+    """The iron in the channel: from the middle to both sides, and down into the pommels."""
+    im = Image.new('RGBA', (268, 22))
+    px, (top, foot), rnd = im.load(), CHANNEL, random.Random(i)
+    tones = ['GHI', 'FGH', 'EFG', 'CDE', 'abc'][i]
+    for y in range(22):
+        for x in range(268):
+            X, Y = x - 14, y + 42
+            deep = min((in_channel(X, Y, less) and less + 1) or 0 for less in (0,))
+            if deep:
+                n = 1 + (in_channel(X, Y, 1.4) is True) + (in_channel(X, Y, 2.7) is True)
+                px[x, y] = (*INK[tones[n - 1]], 255)
+    for _ in range(0 if i < 1 else 14):             # scale
+        x, y = rnd.randrange(8, 258), rnd.randrange(3, 7)
+        for a in range(rnd.randrange(2, 5)):
+            if px[x + a, y][3]:
+                px[x + a, y] = (*INK[tones[0]], 255)
+    return im
 
 
 def front(i):
@@ -668,8 +857,19 @@ def flagstones():
     return out
 
 
+def in_channel(x, y, less=0.0):
+    """From under the crucible to the outer moulds, and round its corners down into them."""
+    top, foot = CHANNEL
+    u, out_ = abs(x + .5 - 120), MOULDS[2]
+    return top + less <= y + .5 <= foot - less and u <= out_ + 4 - less or out_ - 4 + less <= u <= out_ + 4 - less and top + less <= y + .5 <= AT[1] + 4
+
+
 def in_mould(x, y, less=0.0):
-    """Whether that place of the hall lies in the mould (less: so far inside its edge)."""
+    """Whether that place of the hall lies in one of the moulds, or in the channel to them (less: so far inside its edge)."""
+    return in_channel(x, y, less) or any(in_one(x - at, y, less) for at in MOULDS)
+
+
+def in_one(x, y, less=0.0):
     u, v = x + .5 - AT[0] - 52, y + .5 - AT[1]
     if math.hypot(u, v - POMMEL[0]) < POMMEL[1] - less:
         return True
@@ -876,13 +1076,13 @@ def _forge():
                     ch = 'S'
                 elif not in_mould(x + 1, y + 1) or not in_mould(x + 1, y) or not in_mould(x, y + 1):
                     ch = 'V'
-                elif abs(x - 120) < 1 and AT[1] + 60 < y < AT[1] + 200:
+                elif min(abs(x - 120 - at) for at in MOULDS) < 1 and AT[1] + 60 < y < AT[1] + 200:
                     ch = 'S'                        # where its fuller will be
-                elif x == 121 and AT[1] + 60 < y < AT[1] + 200:
+                elif any(x == 121 + at for at in MOULDS) and AT[1] + 60 < y < AT[1] + 200:
                     ch = 'U'
                 elif (x * 7 + y * 13 + (x * y) % 11) % 37 == 0:
                     ch = 'U'
-            elif 60 < x < 180 and any(in_mould(x + a, y + b) for a, b in ((-1, -1), (0, -1), (-1, 0), (1, 1), (0, 1), (1, 0))):
+            elif -66 < x < 306 and y < AT[1] + 240 and any(in_mould(x + a, y + b) for a, b in ((-1, -1), (0, -1), (-1, 0), (1, 1), (0, 1), (1, 0))):
                 ch = 'O' if in_mould(x - 1, y - 1) or in_mould(x, y - 1) or in_mould(x - 1, y) else 'K'       # its rim catches the light where it looks to it
             c, d = INK[ch], INK[{'O': 'M', 'N': 'L', 'M': 'K', 'L': 'K', 'K': 'J', 'J': 'J', 'V': 'T', 'U': 'S', 'T': 'S', 'S': 'S'}[ch]]
             near_ = math.hypot((x + .5 - 120) / 78, (y + .5 - 32) / 34)
@@ -972,6 +1172,12 @@ ROWS = {'forge': [[(forge,)]],
         'puff': [[(puff, k, i) for i in range(6)] for k in range(4)],
         'clang': [[(clang, i) for i in range(7)]],
         'crack': [[(crack, i) for i in range(5)]],
+        'crash': [[(crash, k, i) for i in range(8)] for k in range(2)],
+        'rift': [[(rift, k, i) for i in range(5)] for k in range(2)],
+        'blaze': [[(blaze, k, i) for i in range(7)] for k in range(2)],
+        'gush': [[(gush, i) for i in range(7)]],
+        'chip': [[(chip, k, i) for i in range(12)] for k in range(3)],
+        'runner': [[(runner, i)] for i in range(5)],
         'ting': [[(ting, i) for i in range(6)]],
         'glint': [[(glint, i) for i in range(5)]],
         'gleam': [[(gleam, i) for i in range(5)]],

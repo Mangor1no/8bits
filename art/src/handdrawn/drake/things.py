@@ -11,11 +11,12 @@ top of the Ember Beacon's rock is a raft of six-sided basalt columns in a lake o
     sprites/enemies/magma-drake-key.png       a column of the floor, in cells of 24 x 40, the middle of its top at (12, 28): from 6 px down to 16 px up; four kinds of stone, the golden
                                               one (a loop of 4), the one it came down on, and those that hang together with the golden one
     sprites/enemies/magma-drake-stream.png    lava that is spat, in round bits, in cells of 32 x 32, their middle at (16, 16): 2 to 13 px; its edge, its body, its heart
-    sprites/enemies/magma-drake-splash.png    where it comes down, in cells of 72 x 56, its foot at (36, 40): a loop of 4
-    sprites/enemies/magma-drake-puddle.png    what stays there, in cells of 48 x 28, its middle at (24, 14): three of them, each as it cools (7)
+    sprites/enemies/magma-drake-plunge.png    where it comes down, in cells of 144 x 104, its foot at (72, 68): a loop of 4
+    sprites/enemies/magma-drake-pool.png      what stays there, in cells of 88 x 48, its middle at (44, 24): three of them, each as it cools (7)
+    sprites/enemies/magma-drake-spout.png     and where the lake finds a way up between two columns, in cells of 104 x 152, its foot at (52, 128): nine drawings
+    sprites/enemies/magma-drake-thud.png      a piece of its coat comes down, in cells of 128 x 88, its foot at (64, 60): seven drawings
     sprites/enemies/magma-drake-whump.png     what comes down, comes down hard, in cells of 208 x 124, its foot at (104, 84): seven drawings
     sprites/enemies/magma-drake-puff.png      dust, in cells of 36 x 36, its middle at (18, 18): four sizes, six drawings
-    sprites/enemies/magma-drake-crack.png     where its club is in the rock, in cells of 80 x 44, its middle at (40, 22): it glows (3), it is cold (1), it goes (1)
     sprites/enemies/magma-drake-rubble.png    its old coat: pieces as they stand about, in cells of 60 x 68, their foot at (30, 54): four, and what is left of each
     sprites/enemies/magma-drake-lump.png      a piece that flies, in cells of 36 x 36, its middle at (18, 18): three of them, as they turn (4), and lying (1)
     sprites/enemies/magma-drake-tail.png      its old tail: it hasn't noticed yet, in cells of 72 x 56, its middle at (36, 38): eight ways, a hop of 6
@@ -34,7 +35,7 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 
 from builders.common import out
-from handdrawn.golem.things import CRACKS, GLINTS, SHARDS, cloud, star, streaks
+from handdrawn.golem.things import GLINTS, SHARDS, cloud, star, streaks
 from handdrawn.golem.things import STROKES as HEARD
 from handdrawn.scorpion.things import STROKES as THIN
 from handdrawn.troll.things import LETTERS as FAT
@@ -352,7 +353,7 @@ def lake(i):
     return im
 
 
-OVERFLOWS = [(7, 0), (17, 0), (25, 0), (27, 0), (26, 1), (25, 2), (24, 3), (22, 4)]                                 # how far in it comes, how much of it has cooled
+OVERFLOWS = [(12, 0), (30, 0), (43, 0), (46, 0), (45, 1), (44, 2), (42, 3), (39, 4)]                                 # how far in it comes, how much of it has cooled
 
 
 SPILL = -100, 20, 440, 310                          # where its cell lies, and how big it is
@@ -369,23 +370,29 @@ def flood(i):
             sides = x - LEFT, RIGHT - 1 - x, y - TOP, FOOT - y
             d = min(sides)
             s = y if d in sides[:2] else x + 60
-            if 0 < min(sides[0], sides[1]) < 26 and 0 < min(sides[2], sides[3]) < 26:                               # a round corner
-                d = 26 - math.hypot(26 - min(sides[0], sides[1]), 26 - min(sides[2], sides[3]))
+            if 0 < min(sides[0], sides[1]) < 36 and 0 < min(sides[2], sides[3]) < 36:                               # a round corner
+                d = 36 - math.hypot(36 - min(sides[0], sides[1]), 36 - min(sides[2], sides[3]))
             wave = 2.6 * math.sin(s / 8.5 + (d in sides[1::2]) * 2) + 1.6 * math.sin(s / 3.7 + 1)
             far = reach + wave - d
             if far < 0 or d < 0 and max(LEFT - x, x - RIGHT + 1, TOP - y, y - FOOT - 9) > 11 + wave:                # (it is the lake again out there)
                 continue
             who, edge = crust(x, y * 1.7, 13, 7)
-            if cold == 0:
-                ch = 'H' if far < 1.6 else 'G' if far < 3 else 'F' if far < 7 or edge < 2 else 'E'
-            elif cold == 1:
-                ch = 'G' if far < 1.4 else 'F' if edge < 2.4 else 'E'
-            elif cold == 2:
-                ch = 'F' if edge < 1.6 else 'E' if edge < 3.4 else 'D'
-            elif cold == 3:
-                ch = 'E' if edge < 1.5 else 'D' if edge < 2.6 else 'C' if who % 4 else None
-            else:
-                ch = 'D' if edge < 1 and who % 2 else 'C' if who % 3 == 0 else None
+            if cold < 2:                            # white where it comes, then it runs, then it carries plates of its old skin: the bigger, the further back
+                plate, thick = crust(x + 3 * math.sin(y / 9), y * 1.8 + 3 * math.sin(x / 11), 25, 5)
+                runs = math.sin(far / 5.2 - s / 23 + 1.7 * math.sin(s / 31)) + .5 * math.sin(s / 9 + far / 3)
+                ch = 'H' if far < 1.8 - cold else 'G' if far < 4 - 2 * cold else 'F' if far < 9 else 'F' if runs > .75 - .01 * far else 'E'
+                if far > 15 and thick > 2 + 30 / far and plate % 5 > (0 if far > 30 else 2):
+                    ch = 'D' if thick < 4.4 or plate % 2 else 'C'
+                elif far > 15 and thick < 1.2 and ch == 'E':
+                    ch = 'F'
+            else:                                   # it has a skin: big plates, and small ones where the front was
+                plate, thick = crust(x + 3 * math.sin(y / 9), y * 1.8 + 3 * math.sin(x / 11), 25, 5) if far > 15 else (who, edge)
+                if cold == 2:
+                    ch = 'F' if thick < 1.3 else 'E' if thick < 2.6 else 'D' if thick < 5 or plate % 2 else 'C'
+                elif cold == 3:
+                    ch = 'E' if thick < 1.1 else 'D' if thick < 2 else 'C' if plate % 4 else 'B'
+                else:
+                    ch = 'D' if thick < .9 and plate % 2 else 'C' if plate % 3 == 0 else 'B' if plate % 3 == 1 and thick > 3 else None
             if ch:
                 px[x - x0, y - y0] = (*INK[ch], 255)
     return im
@@ -582,54 +589,158 @@ def stream(k, i):
     return im
 
 
-def splash(i):
-    """A crown of it, that is never done."""
-    cv, rnd = room(72, 56, 36, 40), random.Random(8)
-    base = Part(cv, 'base', edge='D', crease=False)
-    r = (15, 17, 16, 14)[i]
-    base.fill(oval(r, r * .5, 0, 1, 28, .06, i), 'F')
-    base.tone(oval(r * .74, r * .34, 0, 1.4, 24, .08, i + 1), 'G')
-    base.tone(oval(r * .4, r * .17, 0, 1.8, 18), 'H')
-    drops = Part(cv, 'drops', edge='D', crease=False)
-    for q in range(11):
-        a, t = TAU * (q + .4 * rnd.random()) / 11, ((i + q * 1.7 + rnd.random()) / 4) % 1
-        far, high, big_ = 8 + 17 * t, 4 * (15 + 9 * rnd.random()) * t * (1 - t), (2.6 + rnd.random()) * (1 - .55 * t)
-        x, z = far * math.cos(a), 2 - far * .5 * math.sin(a) + high
-        drops.fill(oval(big_, big_ * 1.15, x, z, 10), 'F')
-        drops.tone(oval(big_ * .56, big_ * .6, x - .3, z + .4, 8), 'H')
-    return cell(cv, [base, drops])
+def clots(cv, spots, name='clots', cools=0):
+    """Lava that flies: round, white-hot where it is thick. (x, z, how big)"""
+    p = Part(cv, name, edge='DDC'[cools], crease=False)
+    low, mid, high, white = ('EFGH', 'EFGG', 'DEFF')[cools]
+    for x, z, r in spots:
+        p.fill(oval(r, r * 1.06, x, z, 14), low)
+    for x, z, r in spots:
+        if r > 1.4:
+            p.tone(oval(r * .74, r * .78, x - r * .14, z + r * .16, 12), mid)
+        if r > 2.6:
+            p.tone(oval(r * .48, r * .5, x - r * .24, z + r * .28, 10), high)
+        if r > 4.4:
+            p.tone(oval(r * .24, r * .24, x - r * .3, z + r * .34, 8), white)
+    return p
 
 
-POOLS = [[(0, 0, 15, 7.4), (-9, -1.6, 8, 4.4), (10, 2, 8, 4)], [(-3, .6, 12, 7), (9, -1.4, 9.4, 5.4), (-13, 2, 5, 3)], [(2, -.6, 13, 6.4), (-10, 1.6, 8, 5), (13, -2.4, 5.4, 3)]]
+def tongues(cv, r, high, flare, n, back, seed=0, base=2.4, cools=0):
+    """A crown of it: the half of it that is behind, or the half before us. r: its ring, high: its tips."""
+    p = Part(cv, 'behind' if back else 'before', edge='DDC'[cools], crease=False)
+    rnd = random.Random(seed)
+    low, mid, light = ('EFG', 'DEF', 'CDE')[cools] if back else ('FGH', 'EFG', 'DEF')[cools]
+    all_ = [(TAU * (k + .5 * rnd.random()) / n, high * (.55 + .45 * rnd.random()) * (1 if k % 2 else .7)) for k in range(n)]
+    for a, t in sorted(all_, key=lambda q: -math.sin(q[0])):
+        if (math.sin(a) > 0) != back:
+            continue
+        x, z = r * math.cos(a), r * .5 * math.sin(a)
+        way = curve([(x, z, False), (x + flare * .3 * math.cos(a), z + t * .6, False), (x + flare * math.cos(a), z + t, False)], False, 6)
+        m = len(way)
+        w = [base * 2 * (1 - q / m) ** .7 + 1 for q in range(m)]
+        p.fill(ribbon(way, w), low)
+        p.tone(ribbon([(q - .5, s) for q, s in way], [v * .56 for v in w]), mid)
+        p.tone(ribbon([(q - .7, s) for q, s in way[:m * 2 // 3]], [v * .26 for v in w[:m * 2 // 3]]), light)
+        p.dot(*way[-1], light)
+    return p
 
 
-def puddle(k, i):
-    cv = room(48, 28, 24, 14)
+def bath(cv, r, i, seed=0, cools=0):
+    """It lies on the floor, and moves: a pool that something stands in."""
+    p = Part(cv, 'bath', edge='DDC'[cools], crease=False)
+    low, mid, high = ('FGH', 'EFG', 'DEF')[cools]
+    p.fill(oval(r, r * .5, 0, 0, 34, .05, seed + i), low)
+    p.tone(oval(r * .78, r * .37, -.6, .5, 30, .07, seed + i + 1), mid)
+    p.tone(oval(r * .46, r * .2, -1, .8, 24, .06, seed + i + 2), high)
+    return p
+
+
+def plunge(i):
+    """Where all of that comes down: it is never done."""
+    cv, rnd = room(144, 104, 72, 68), random.Random(8)
+    r = (31, 33, 32, 30)[i]
+    drops = []
+    for q in range(19):
+        a, t = TAU * (q + .4 * rnd.random()) / 19, ((i + q * 1.7 + rnd.random()) / 4) % 1
+        far, high, big_ = 16 + 30 * t, 4 * (24 + 15 * rnd.random()) * t * (1 - t), (4 + 1.6 * rnd.random()) * (1 - .6 * t)
+        drops.append((far * math.cos(a), 2 + far * .5 * math.sin(a) + high, big_, math.sin(a) > 0))
+    return cell(cv, [bath(cv, r, i), tongues(cv, 21, 17 + 2 * (i % 2), 12, 13, True, i), clots(cv, [d[:3] for d in drops if d[3]], 'far'), tongues(cv, 21, 15 + 2 * (i % 2), 12, 13, False, i + 4),
+                     clots(cv, [d[:3] for d in drops if not d[3]], 'near')])
+
+
+POOLS = [[(0, 0, 27, 12.6), (-17, -3, 14, 7.6), (18, 4, 15, 7.4), (7, -7, 14, 5.6)], [(-5, 1, 23, 12.4), (16, -2.6, 17, 9.4), (-24, 4, 9, 5.2), (4, 8, 12, 4.6)],
+         [(4, -1, 24, 11.6), (-18, 3, 15, 8.6), (25, -4.4, 10, 5.4), (-6, -8, 13, 4.6)]]
+
+
+def pool(k, i):
+    """It runs together, glows, gets a skin, goes black, and crumbles."""
+    w, h = 88, 48
+    cv = room(w, h, w // 2, h // 2)
     p = Part(cv, 'pool', edge=('D', 'D', 'D', 'C', 'B', 'o', 'o')[i], crease=False)
-    grow = (1.08, 1, 1, .98, .96, .92, .8)[i]
+    grow = (1.06, 1, 1, .98, .96, .92, .8)[i]
     for x, z, a, b in POOLS[k]:
-        p.fill(oval(a * grow, b * grow, x, z, 26, .05, k + x), 'FFEDCBa'[i])
+        p.fill(oval(a * grow, b * grow, x, z, 34, .05, k + x), 'FFEDCBa'[i])
     for x, z, a, b in POOLS[k]:
-        p.tone(oval(a * .7 * grow, b * .66 * grow, x - .8, z + .5, 22, .07, k + x + (i % 2)), 'GGFEDCb'[i])
+        p.tone(oval(a * .76 * grow, b * .7 * grow, x - .8, z + .6, 30, .07, k + x + (i % 2)), 'GGFEDCb'[i])
     if i < 3:
-        for x, z, a, b in POOLS[k][:2]:
-            p.tone(oval(a * .36, b * .32, x - 1 + (i % 2), z + .7, 14), 'HHG'[i])
+        for x, z, a, b in POOLS[k][:3]:
+            p.tone(oval(a * .42, b * .36, x - 1.4 + (i % 2), z + .9, 20, .06, k), 'HHG'[i])
     im = cell(cv, [p])
     px = im.load()
-    if i in (3, 4, 5):                              # it gets a skin, and that cracks
-        for y in range(28):
-            for x in range(48):
-                if px[x, y][3] and px[x, y][:3] in [INK[c] for c in 'EDCBab']:
-                    who, edge = crust(x, y * 1.6, 9, 3 + k)
-                    if edge < (1.4, 1.1, 0)[i - 3]:
-                        px[x, y] = (*INK['GED'[i - 3]], 255)
-                    elif i == 5 and edge < 1:
-                        px[x, y] = (*INK['o'], 255)
-    if i == 6:                                      # crumbs
-        for y in range(28):
-            for x in range(48):
-                if px[x, y][3] and crust(x, y * 1.6, 7, 5 + k)[0] % 5 > 1:
-                    px[x, y] = (0, 0, 0, 0)
+    for y in range(h):
+        for x in range(w):
+            if not px[x, y][3]:
+                continue
+            if i in (3, 4, 5) and px[x, y][:3] in [INK[c] for c in 'EDCBab']:                                   # it gets a skin, and that cracks
+                who, edge = crust(x, y * 1.7, 13, 3 + k)
+                if edge < (1.7, 1.2, 0)[i - 3]:
+                    px[x, y] = (*INK['GED'[i - 3]], 255)
+                elif i == 5 and edge < 1:
+                    px[x, y] = (*INK['o'], 255)
+                elif i == 5 and edge > 3.4 and who % 2:
+                    px[x, y] = (*INK['c'], 255)
+            if i == 6 and crust(x, y * 1.6, 8, 5 + k)[0] % 5 > 1:                                               # crumbs
+                px[x, y] = (0, 0, 0, 0)
+    return im
+
+
+def spout(i):
+    """The lake finds a way up between two columns: it swells, shoots up, stands, breaks, and falls back in clots."""
+    cv, rnd = room(104, 152, 52, 128), random.Random(21)
+    cools = 0 if i < 6 else 1 if i < 8 else 2
+    flies = []
+    for q in range(17):                             # each of them has a way of its own, up and out and down
+        a, out_, fast, big_ = TAU * (q + .5 * rnd.random()) / 17, 3.4 + 4.6 * rnd.random(), 44 + 16 * rnd.random(), 3.4 + 3.2 * rnd.random()
+        t = i - 1.4 - .5 * rnd.random()
+        x, z = out_ * t * math.cos(a), out_ * .5 * t * math.sin(a) + 14 + fast * t - 10 * t * t
+        if t > .3 and z > -8 - out_ * t * .1:
+            flies.append((x, z, max(1.1, big_ * (1.1 - .13 * t)), math.sin(a) > 0))
+    parts = []
+    r = (13, 19, 24, 26, 27, 27, 26, 24, 20)[i]
+    if i < 8:
+        parts.append(bath(cv, r, i, 3, cools))
+    if i == 0:
+        p = Part(cv, 'swell', edge='D', crease=False)
+        p.fill(curve([(-12, -1), (-9, 8), (-2, 13), (6, 11), (12, 3), (12, -2), (4, -5.6), (-7, -5.4)]), 'F')
+        p.tone(curve([(-9.4, 1), (-7, 8), (-1.6, 11.6), (4, 9.4), (5, 2), (-3, -1)]), 'G')
+        p.tone(curve([(-7, 4), (-5, 8.4), (-1, 10), (1, 7), (-3, 3)]), 'H')
+        parts += [p, clots(cv, [(-9, 17, 2.2), (4, 20, 2.8), (12, 12, 2)])]
+    elif i < 5:
+        top = (0, 52, 84, 88, 70)[i]
+        foot = (0, -2, -2, -2, 30)[i]
+        wide = [(0, 25, 23, 20, 9)[i], (0, 19, 18, 16, 14)[i], (0, 15, 15, 14, 13)[i], (0, 9, 13, 13, 9)[i]]
+        sway = (0, 0, 1.6, -1.6, 1.2)[i]
+        line = curve([(0, foot, False), (sway, foot + (top - foot) * .34, False), (-sway, foot + (top - foot) * .68, False), (0, top, False)], False, 5)
+        n = len(line)
+
+        def at(q):
+            t = q / (n - 1) * 3
+            k = min(2, int(t))
+            return wide[k] + (wide[k + 1] - wide[k]) * (t - k)
+        jet = Part(cv, 'jet', edge='D', crease=False)
+        w = [at(q) for q in range(n)]
+        jet.fill(ribbon(line, w), 'E')
+        jet.tone(ribbon([(x - v * .1, z) for (x, z), v in zip(line, w)], [v * .76 for v in w]), 'F')
+        jet.tone(ribbon([(x - v * .16, z) for (x, z), v in zip(line, w)], [v * .48 for v in w]), 'G')
+        jet.tone(ribbon([(x - v * .2, z) for (x, z), v in zip(line, w)][:-1], [v * .2 for v in w][:-1]), 'H')
+        for q in range(6):                          # skin that goes up with it
+            t = (q / 6 + .29 * i) % 1
+            k = min(n - 2, int(t * (n - 1)))
+            x, z, v = line[k][0], line[k][1], w[k]
+            s = (-.3, .26, .02, .34, -.12, .16)[q]
+            jet.tone(ribbon([(x + s * v, z - 3), (x + s * v + .6, z + 4)], [1.8, 1.2]), 'D')
+        parts += [tongues(cv, r * .72, (0, 20, 22, 18, 13)[i], 11, 11, True, 5), jet, clots(cv, [(x, z, b) for x, z, b, far in flies if far], 'far')]
+        head = {1: [(-3, 52, 7), (4, 49, 6), (0, 60, 5)], 2: [(-6, 86, 8), (6, 84, 8), (0, 93, 8), (-1, 103, 5)], 3: [(-9, 89, 7.6), (8, 92, 7), (0, 97, 7), (3, 84, 7)], 4: [(-8, 70, 6), (5, 74, 6)]}[i]
+        parts += [clots(cv, head, 'head'), tongues(cv, r * .72, (0, 17, 19, 16, 11)[i], 11, 11, False, 6), clots(cv, [(x, z, b) for x, z, b, far in flies if not far], 'near')]
+    else:
+        high = (12, 7, 3, 0)[i - 5]
+        if high:
+            parts += [tongues(cv, r * .74, high, 8, 11, True, 5, 2.2, cools), tongues(cv, r * .74, high * .9, 8, 11, False, 6, 2.2, cools)]
+        parts.append(clots(cv, [(x, z, b) for x, z, b, _ in flies], 'flies', cools))
+    im = cell(cv, parts)
+    if 0 < i < 7:
+        dots(im, 52, 128, [(a * (1 + .18 * i), 20 + b * min(3, i) * .34 - 2.4 * max(0, i - 3) ** 2, 'IHGFED'[min(5, i)], 1) for a, b in [(-14, 70), (11, 86), (-22, 44), (19, 58), (-7, 98), (26, 30), (6, 104), (-29, 24), (15, 40)]
+                              if 20 + b * min(3, i) * .34 - 2.4 * max(0, i - 3) ** 2 < 124])
     return im
 
 
@@ -657,38 +768,35 @@ def whump(i):
     return im
 
 
+def thud(i):
+    """A piece of a mountain. The same, for a smaller one."""
+    w, h, x, y = 128, 88, 64, 60
+    cv, rnd, parts = room(w, h, x, y), random.Random(11), []
+    out_, size, age = (15, 25, 32, 36, 38, 39, 40)[i], (7, 9, 9.6, 9, 7.6, 6, 4.6)[i], (0, 0, 1, 2, 3, 4, 5)[i]
+    ring_ = sorted(((TAU * (q + .4 * rnd.random()) / 10, rnd.uniform(.84, 1.06), rnd.uniform(.8, 1.16), q) for q in range(10)), key=lambda q: math.sin(q[0]))
+    ring_ = [q for q in ring_ if q[3] % (1, 1, 1, 1, 2, 3, 4)[i] == 0]                                         # (many of them come down at once: their dust is gone soon)
+    for a, far, big_, q in ring_:
+        if math.sin(a) <= 0:
+            parts.append(puff_at(w, h, x, y, out_ * far * math.cos(a), -out_ * far * .5 * math.sin(a) + size * .5 + 2 * i, size * big_, 'klmn' if i < 5 else 'kllm', age, q))
+    if i < 5:
+        c = (0, 0, 0, 1, 2)[i]
+        parts += [tongues(cv, (9, 13, 16, 18, 19)[i], (18, 28, 27, 18, 8)[i], (7, 14, 18, 20, 21)[i], 11, back, 9 - back, (2.6, 2.6, 2.2, 1.8, 1.4)[i], c) for back in (True, False)]
+    for a, far, big_, q in ring_:
+        if math.sin(a) > 0:
+            parts.append(puff_at(w, h, x, y, out_ * far * math.cos(a), -out_ * far * .5 * math.sin(a) + size * .5 + 2 * i, size * big_, 'klmn' if i < 5 else 'kllm', age, q))
+    if i < 2:
+        parts += [star(cv, 'flash', (34, 40)[i], (15, 11)[i], 9, 'nH'[i], .42, 1), star(cv, 'heart', (24, 24)[i], (10, 6)[i], 9, '0I'[i], .42, 1)]
+    im = cell(cv, parts)
+    dots(im, x, y, streaks(rnd, 22, (i + .7) / 7.2, 50, 44, ('nmF', 'mnF', 'mFE', 'mlE', 'lED', 'lkD', 'kC')[i]))
+    return im
+
+
 PUFFS = 3.5, 6, 9, 13
 
 
 def puff(k, i):
     cv, r = room(36, 36, 18, 18), PUFFS[k] * (.8, 1, 1.05, 1.05, 1, .9)[i]
     return cell(cv, [cloud(cv, r, 'klmn' if i < 4 else 'kllm', (.5, .56, .64, .74, .84, .94)[i], (.74, .72, .62, .44, 0, 0)[i], (.46, .46, .42, .36, .28, .18)[i], k, i)])
-
-
-def crack(i):
-    """Where its club went in."""
-    im = Image.new('RGBA', (80, 44))
-    px = im.load()
-    broad, thin = ('IHG', 'HGF', 'FED', 'oJJ', 'JJK')[i], ('G', 'F', 'D', 'J', 'K')[i]
-    reach = (.8, 1, 1, 1, .7)[i]
-    for line in CRACKS:
-        pts = [(0, 0)] + line
-        whole = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
-        gone = 0
-        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-            n = max(abs(bx - ax), abs(by - ay))
-            for q in range(n + 1):
-                far = (gone + math.dist((ax, ay), (bx, by)) * q / n) / whole
-                if far > reach:
-                    break
-                x, y = near(40 + ax + (bx - ax) * q / n), near(22 + (ay + (by - ay) * q / n) * .9)
-                px[x, y] = (*INK[broad[min(2, int(far * 3))]], 255)
-                if far < .6 and i < 4:
-                    px[x, y + 1] = (*INK[thin], 255)
-                if i == 3 and far < .8 and px[x, y - 1][3] == 0:
-                    px[x, y - 1] = (*INK['N'], 255)
-            gone += math.dist((ax, ay), (bx, by))
-    return im
 
 
 def shard(k, i):
@@ -754,11 +862,12 @@ ROWS = {'crater': [[(crater,)]],
         'caps': [[(cap, k) for k in range(2)]],
         'key': [[(key, k, i) for i in range(len(UPS))] for k in range(10)],
         'stream': [[(stream, k, i) for i in range(12)] for k in range(3)],
-        'splash': [[(splash, i) for i in range(4)]],
-        'puddle': [[(puddle, k, i) for i in range(7)] for k in range(3)],
+        'plunge': [[(plunge, i) for i in range(4)]],
+        'pool': [[(pool, k, i) for i in range(7)] for k in range(3)],
+        'spout': [[(spout, i) for i in range(9)]],
+        'thud': [[(thud, i) for i in range(7)]],
         'whump': [[(whump, i) for i in range(7)]],
         'puff': [[(puff, k, i) for i in range(6)] for k in range(4)],
-        'crack': [[(crack, i) for i in range(5)]],
         'rubble': [[(rubble, k, i) for i in range(2)] for k in range(4)],
         'lump': [[(lump, k, i) for i in range(5)] for k in range(3)],
         'tail': [[(old_tail, v, i) for i in range(6)] for v in NAMES],

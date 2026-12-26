@@ -59,7 +59,7 @@ function avUnder(i, dx, dy) {                          // whether he lies on tha
 
 // ---- what is red on the floor, in hard pixels: its edge, and a checker that fills it by and by
 function avMark([x0, y0, x1, y1], holds, filled) {     // filled(x, y, k): of what it holds, whether this is red already when so much of its time is over
-  x0 = Math.max(CB.L, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(CB.R - 1, Math.ceil(x1)); y1 = Math.min(CB.H - 1, Math.ceil(y1));
+  const [from, to] = cb.narrow ? [CB.L, CB.R] : [STAGE.X, STAGE.X + STAGE.W]; x0 = Math.max(from, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(to - 1, Math.ceil(x1)); y1 = Math.min(CB.H - 1, Math.ceil(y1));          // (a ring goes on beside what is fought on: cut off there it isn't one)
   const w = x1 - x0 + 1, is = new Uint8Array(w * (y1 - y0 + 1)), at = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && is[(y - y0) * w + x - x0] === 1, parts = {}, M = { fill: 0, landed: null, holds };
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) is[(y - y0) * w + x - x0] = holds(x, y) ? 1 : 0;
   const scan = test => { const runs = []; for (let y = y0; y <= y1; y++) for (let x = x0, a = null; x <= x1 + 1; x++) { const q = at(x, y) && test(x, y); if (q && a === null) a = x; else if (!q && a !== null) { runs.push([a, y, x - a]); a = null; } } return runs; };

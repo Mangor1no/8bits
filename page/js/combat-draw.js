@@ -28,8 +28,8 @@ function cbBoss(kind) {
   if (B.watch) Object.values(IW_PIC).forEach(load);
   if (B.duel) [...Object.values(BK_PIC), ...Object.values(BK_FRIENDS)].forEach(load);
   if (B.desert) Object.values(SS_PIC).forEach(load);
-  if (B.forge) Object.values(CG_PIC).forEach(load);
-  if (B.lava) Object.values(MD_PIC).forEach(load);
+  if (B.forge) [...Object.values(CG_PIC), SS_PIC.gob].forEach(load);
+  if (B.lava) [...Object.values(MD_PIC), CG_PIC.rift, CG_PIC.blaze].forEach(load);
   if (B.council) Object.values(LN_PIC).forEach(load);
   if (B.crowd) Object.values(VG_PIC).forEach(load);
   if (B.square) [...Object.values(DS_PIC), DS_BOOK].forEach(load);

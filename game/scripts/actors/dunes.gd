@@ -2,11 +2,12 @@ class_name Dunes
 extends RefCounted
 ## What the Sandshade Scorpion's fight is made of (sandshade.gd; the pictures: art/src/handdrawn/scorpion/things.py). Sand is its element, and glass is Lio's: where
 ## its hot sting comes down, or the sun burns through it, the sand melts. Glowing it burns; cold it holds, and it is smooth.
-## Glass: all of it that lies in the sand. Ridge: the sand over its back, as it runs below, and its sting sticks out; under glass one sees itself.
-## Ray: the sun, through its tail. Pit: the funnel. Wave: all of that sand, thrown out again. Shards, Words, Once: a splash, a burst, a puff of dust.
+## Glass: all of it that lies in the sand: lakes, sheets, ribbons. Ridge: the sand over its back, as it runs below, and its sting sticks out; under glass one sees
+## itself. Ray: the sun, through its tail, in two spots or three. Gust: the sand that its pincers throw. Pit: the funnel, and Gob: what its tail flings out of it.
+## Wave: all of that sand, thrown out again. Shards, Words, Once: a splash, a burst, a puff of dust.
 
 const SHEET := "enemies/sandshade-scorpion-%s.png"
-const PICTURES := ["glass", "splash", "burst", "puff", "ridge", "shade", "hole", "pit", "wave", "shard", "spot", "word", "desert", "sand", "caps"]
+const PICTURES := ["glass", "lake", "splash", "melt", "gob", "gust", "clap", "burst", "puff", "ridge", "shade", "hole", "pit", "wave", "shard", "spot", "word", "desert", "sand", "caps"]
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
 const FLOOR := Rect2(Stage.LEFT + 8, 44, 384, 254)
@@ -32,16 +33,22 @@ static func toward(angle: float) -> Vector2:
 
 
 class Piece extends RefCounted:
-	## A sheet, where the sting came down, or a bead of the ribbon that the sun leaves.
+	## A sheet, or a piece of the ribbon that the sun leaves; or a lake, where the sting came down.
 	var at := Vector2.ZERO
-	var kind := 0                                      # its row of pictures: 0, 1 sheets, 2, 3 beads
+	var kind := 0                                      # its row of pictures: 0, 1 sheets; 2 a lake
 	var born := 0
+	var lasts := 0                                     # ms
 	var cracked := -1
+	var breaks := -1                                   # then it falls to pieces
 	var buried := -1
-	var glints := true                                 # (every bead with a glint is a rope)
+	var glints := true                                 # (a ribbon with a glint on every piece is a rope)
+	var over: Piece                                    # a lake lies over it: till that has gone it isn't seen
 
 	func wide() -> float:
-		return 26.0 if kind < 2 else 11.0
+		return 26.0 if kind < 2 else 69.0
+
+	func pieces() -> int:
+		return 9 if kind < 2 else 26
 
 	func shown() -> int:
 		## Which of its drawings: it glows and cools (0 to 4), it is cold (5), cracked (6), and the sand comes over it (7 to 9).
@@ -54,15 +61,15 @@ class Piece extends RefCounted:
 
 
 class Glass extends Node2D:
-	## All of it. Its rims are drawn first, then all of its insides, then what shines on it: so pieces that lie over one another are one.
+	## All of it. Its rims are drawn first, then all bevels, then all insides, then what shines on it: so pieces that lie over one another are one. What still glows
+	## lies over all that.
 	const COOLS := 180                                 # ms: a drawing, five of them till it is cold
 	const BURIES := 170
-	const LASTS := 26000                               # ms: then the wind has covered it
-	const MOST := 74
+	const LASTS := [15000, 9000, 5000]                 # ms: then the wind has covered it: a sheet, a lake, a piece of a ribbon
+	const MOST := 120
 	const FLOATS := [12.0, 12.0]                       # px a second
-	const CRUSHED := 22.0                              # px from the middle
 	const CELL := Vector2(72, 48)
-	const MIDDLE := Vector2(36, 24)
+	const LAKE := Vector2(168, 104)
 	var pieces: Array[Piece] = []
 	var rims := Node2D.new()
 	var insides := Node2D.new()
@@ -71,6 +78,7 @@ class Glass extends Node2D:
 	var beads := 0
 	var moves := false
 	var sheet := Game.tex(SHEET % "glass")
+	var lake := Game.tex(SHEET % "lake")
 
 	func _init() -> void:
 		z_index = -7
@@ -79,14 +87,21 @@ class Glass extends Node2D:
 			n.draw.connect(_draws.bind(n, layer))
 			add_child(n)
 
-	func lies(at: Vector2, sheet_ := true) -> Piece:
+	func melts(at: Vector2) -> void:
+		## All that was red melts, to a lake; and when the wind has covered that, there is a sheet in its middle still.
+		var q := lies(at)
+		q.over = lies(at, 1)
+
+	func lies(at: Vector2, how := 0) -> Piece:
+		## A sheet (0), a lake (1), or a piece of a ribbon (2).
 		var p := Piece.new()
 		p.at = at.round()
-		p.kind = (0 if sheet_ else 2) + randi() % 2
+		p.kind = 2 if how == 1 else randi() % 2
 		p.born = Game.now()
-		if not sheet_:
+		p.lasts = LASTS[how]
+		if how == 2:
 			beads += 1
-			p.glints = beads % 5 == 0
+			p.glints = beads % 2 == 0
 		pieces.append(p)
 		var whole := pieces.filter(func(q): return q.buried < 0)
 		if whole.size() > MOST:
@@ -113,7 +128,7 @@ class Glass extends Node2D:
 		var t := Game.now()
 		for q: Piece in pieces.duplicate():
 			if q.buried < 0 and Dunes.far(at, q.at) < q.wide() + wide:
-				Shards.fly(get_parent(), q.at, 9 if q.kind < 2 else 4, q.wide() * 0.8, 6.0)
+				Shards.fly(get_parent(), q.at, q.pieces(), q.wide() * 0.8, 6.0)
 				pieces.erase(q)
 		Game.shake(3, 220)
 		seen = [t]
@@ -122,6 +137,14 @@ class Glass extends Node2D:
 		for q in pieces:
 			if q.cracked < 0 and q.buried < 0 and Dunes.far(at, q.at) < q.wide():
 				q.cracked = Game.now()
+
+	func shatters() -> void:
+		## Whatever it has slid over breaks, one piece after another: it bears nobody twice.
+		var n := 0
+		for q in pieces:
+			if q.cracked >= 0 and q.buried < 0 and q.breaks < 0:
+				q.breaks = Game.now() + 80 + 90 * n
+				n += 1
 
 	func covers(at: Vector2, wide: float) -> void:
 		## Sand has come down on all of it as far as this from there.
@@ -133,8 +156,8 @@ class Glass extends Node2D:
 		## All of it runs along with the sand, slower, as rafts do; what comes to the middle is crushed there.
 		for q: Piece in pieces.duplicate():
 			q.at += pit.draws(q.at, FLOATS) * dt
-			if Dunes.far(q.at, pit.position) < CRUSHED:
-				Shards.fly(get_parent(), q.at, 9 if q.kind < 2 else 1, q.wide() * 0.8, 6.0)
+			if Dunes.far(q.at, pit.position) < q.wide() - 4.0:
+				Shards.fly(get_parent(), q.at, q.pieces(), q.wide() * 0.8, 6.0)
 				pieces.erase(q)
 		moves = true
 
@@ -142,10 +165,13 @@ class Glass extends Node2D:
 		var t := Game.now()
 		var now := []
 		for q: Piece in pieces.duplicate():
-			if q.buried < 0 and t - q.born > LASTS:
+			if q.buried < 0 and t - q.born > q.lasts:
 				q.buried = t
 			var i := q.shown()
-			if i > 9:
+			if q.breaks >= 0 and t >= q.breaks and q.buried < 0:
+				Shards.fly(get_parent(), q.at, q.pieces(), q.wide() * 0.8, 8.0)
+				pieces.erase(q)
+			elif i > 9:
 				pieces.erase(q)
 			else:
 				now.append(i)
@@ -157,20 +183,29 @@ class Glass extends Node2D:
 
 	func _draws(on: Node2D, layer: int) -> void:
 		on.draw_rect(Rect2(-40, -40, 1, 1), Color.WHITE)         # (one that draws nothing doesn't clip what is in it)
+		var cold := []
 		var hot := []
 		for q in pieces:
-			var i := mini(9, q.shown())
-			if i < 5 and layer > 0:                    # (what still glows lies over what is cold)
-				hot.append(q)
-			else:
-				_draws_one(on, q, layer, i)
-		for q: Piece in hot:
-			_draws_one(on, q, layer, mini(5, q.shown()))
+			if not (q.over and q.over.buried < 0 and q.over in pieces):
+				(cold if q.shown() > 4 else hot).append(q)
+		for row: int in [[0], [3, 1], [2]][layer]:
+			for q: Piece in cold:
+				if row != 2 or q.glints:
+					_draws_one(on, q, row)
+		if layer == 2:
+			for row in 2:
+				for q: Piece in hot:
+					_draws_one(on, q, row)
 
-	func _draws_one(on: Node2D, q: Piece, layer: int, i: int) -> void:
-		if layer == 2 and not q.glints:
-			return
-		on.draw_texture_rect_region(sheet, Rect2(q.at.round() - MIDDLE, CELL), Rect2(Vector2(i, q.kind * 3 + layer) * CELL, CELL))
+	func _draws_one(on: Node2D, q: Piece, layer: int) -> void:
+		## One of its layers: its rim, its inside within the bevel, what shines on it, all of its inside with the bevel.
+		var i := mini(9, q.shown())
+		if q.kind < 2:
+			on.draw_texture_rect_region(sheet, Rect2(q.at.round() - CELL / 2.0, CELL), Rect2(Vector2(i, q.kind * 4 + layer) * CELL, CELL))
+		else:                                          # (not over the horizon)
+			var at := q.at.round() - LAKE / 2.0
+			var cut := Vector2(0, maxf(0.0, 38.0 - at.y))
+			on.draw_texture_rect_region(lake, Rect2(at + cut, LAKE - cut), Rect2(Vector2(i, layer) * LAKE + cut, LAKE - cut))
 
 
 class Ridge extends Node2D:
@@ -251,8 +286,24 @@ class Once extends Sprite2D:
 		o.step = 66
 		return o
 
-	static func burst(parent: Node, at: Vector2, big := true) -> Once:
-		return plays(parent, "burst", Vector2i(144, 120), Vector2i(72, 90), at + Vector2(0, 1), int(big))
+	static func melt(parent: Node, at: Vector2) -> Once:
+		var o := plays(parent, "melt", Vector2i(208, 168), Vector2i(104, 118), at + Vector2(0, 1))
+		o.step = 66
+		return o
+
+	static func burst(parent: Node, at: Vector2, big := true, late := 0) -> Once:
+		var o := plays(parent, "burst", Vector2i(144, 120), Vector2i(72, 90), at + Vector2(0, 1), int(big))
+		o.born += late
+		o.visible = late == 0
+		return o
+
+	static func crown(parent: Node, at: Vector2, r: float, n: int) -> void:
+		## And all round it, too.
+		var turn := randf() * TAU
+		for i in n:
+			var p := at + Dunes.toward(turn + TAU * i / n) * r
+			if FLOOR.has_point(p):
+				burst(parent, p, false, 60 + i % 3 * 35)
 
 	static func puff(parent: Node, at: Vector2, size: int, z := 0) -> Once:
 		var o := plays(parent, "puff", Vector2i(36, 36), Vector2i(18, 18), at, size, z)
@@ -266,6 +317,9 @@ class Once extends Sprite2D:
 		return o
 
 	func _process(_dt: float) -> void:
+		if Game.now() < born:
+			return
+		visible = true
 		var f := (Game.now() - born) / step
 		if f >= hframes:
 			queue_free()
@@ -273,30 +327,63 @@ class Once extends Sprite2D:
 			frame = row * hframes + f
 
 
+class Gust extends Sprite2D:
+	## The sand that its pincers throw, as far as they reach: one of them, or both.
+	const EACH := 58                                   # ms: a drawing
+	var born := Game.now()
+	var row := 0
+	var both := false
+
+	static func goes(parent: Node, at: Vector2, both_: bool, row_: int) -> void:
+		var g := Gust.new()
+		g.both = both_
+		g.texture = Game.tex(SHEET % ("clap" if both_ else "gust"))
+		g.position = at.round()
+		g.z_index = -4
+		g.row = row_
+		parent.add_child(g)
+		g._process(0.0)
+
+	func _process(_dt: float) -> void:
+		var f := (Game.now() - born) / EACH
+		if f >= 6:
+			queue_free()
+		elif both:
+			Lesson.on_snow(self, Vector2i(340, 196), Vector2i(170, 104), f, row)
+		else:
+			Lesson.on_snow(self, Vector2i(300, 176), Vector2i(150, 94), f, row)
+
+
 class Ray extends Node2D:
-	## The sun stands over the mesas, it holds its sting up to it, and through its tail the light comes together in one spot. It follows Lio, and leaves a ribbon of glass.
+	## The sun stands over the mesas, it holds its sting up to it, and through its tail the light falls in two burning spots, and later in three. They follow Lio, and
+	## each leaves a ribbon of glass.
 	const SUN := Vector2(60, 11)
 	const PALE := [Color8(0xFF, 0xFC, 0xE8), Color8(0xFF, 0xE8, 0x9E), Color8(0xFF, 0xB8, 0x4E)]
 	var tip := Vector2.ZERO                            # its sting
-	var at := Vector2.ZERO                             # the spot
+	var spots: Array[Vector2] = []
+	var laid: Array[Vector2] = []                      # of each: the last piece of its ribbon
 	var on := false
-	var born := 0
-	var spot := Dunes.picture("spot", Vector2i(44, 32), Vector2i(22, 18))
+	var drawn := 0
+	var pictures: Array[Sprite2D] = []
 	var light := Node2D.new()
 
 	func _init() -> void:
-		spot.z_index = -6
 		light.z_index = 4
-		add_child(spot)
 		add_child(light)
+		for i in 3:
+			var s := Sprite2D.new()
+			s.texture = Game.tex(SHEET % "spot")
+			s.z_index = -6
+			pictures.append(s)
+			add_child(s)
 		light.draw.connect(_draws)
 		visible = false
 
-	func burns(tip_: Vector2, at_: Vector2) -> void:
+	func burns(tip_: Vector2, spots_: Array[Vector2]) -> void:
 		tip = tip_
-		at = at_
+		spots = spots_
+		laid.assign(spots.map(func(_p): return Vector2.INF))
 		on = true
-		born = Game.now()
 		visible = true
 
 	func goes() -> void:
@@ -304,32 +391,97 @@ class Ray extends Node2D:
 		visible = false
 
 	func _process(_dt: float) -> void:
-		if on:
-			spot.position = at.round()
-			spot.frame = Game.now() / 66 % 4
+		if not on:
+			return
+		for i in 3:
+			pictures[i].visible = i < spots.size()
+			if i < spots.size():
+				pictures[i].position = spots[i].round()
+				Lesson.on_snow(pictures[i], Vector2i(104, 64), Vector2i(52, 34), (Game.now() / 66 + i) % 4, 0)
+		if Game.now() / 33 != drawn:
+			drawn = Game.now() / 33
 			light.queue_redraw()
 
 	func _draws() -> void:
-		## Two lines of light, in whole pixels: thin from the sun, and broad and bright to the ground. They shimmer.
+		## Lines of light, in whole pixels: a thin one from the sun, and from its tail to each of the spots one that opens to the ground. They shimmer.
 		var beat := Game.now() / 66
-		_line(SUN, tip, 1, 5, beat)
-		_line(tip, at, 2, 0, beat)
+		_line(SUN, tip, true, beat)
+		for p in spots:
+			_line(tip, p, false, beat)
 
-	func _line(a: Vector2, b: Vector2, wide: int, gaps: int, beat: int) -> void:
+	func _line(a: Vector2, b: Vector2, thin: bool, beat: int) -> void:
 		var n := int(maxf(absf(b.x - a.x), absf(b.y - a.y)))
 		var flat := absf(b.x - a.x) > absf(b.y - a.y)
 		for i in n:
-			if gaps > 0 and (i + beat * 3) % (gaps * 2) >= gaps:
-				continue
 			var p := (a + (b - a) * i / n).round()
-			if gaps == 0:
-				var edge := Vector2(0, 1) if flat else Vector2(1, 0)
-				if (i + beat * 5) % 7 < 5:
-					light.draw_rect(Rect2(p - edge, Vector2.ONE), PALE[2])
-					light.draw_rect(Rect2(p + edge * wide, Vector2.ONE), PALE[2])
-				light.draw_rect(Rect2(p, Vector2(1, wide) if flat else Vector2(wide, 1)), PALE[0 if (i + beat * 5) % 11 < 7 else 1])
-			else:
-				light.draw_rect(Rect2(p, Vector2.ONE), PALE[1])
+			if thin:
+				if (i + beat * 3) % 10 < 5:
+					light.draw_rect(Rect2(p, Vector2.ONE), PALE[1])
+				continue
+			var w := 1 + roundi(5.0 * i / n)
+			if (i + beat * 5) % 7 < 5:
+				_across(p, flat, -w - 1, 1, 2)
+				_across(p, flat, w + 1, 1, 2)
+			if (i + beat * 3) % 2:
+				_across(p, flat, -w, w * 2 + 1, 1)
+			_across(p, flat, -(w / 2), w / 2 * 2 + 1, 0 if (i + beat * 5) % 11 < 7 else 1)
+
+	func _across(p: Vector2, flat: bool, start: int, long: int, tone: int) -> void:
+		light.draw_rect(Rect2(p + (Vector2(0, start) if flat else Vector2(start, 0)), Vector2(1, long) if flat else Vector2(long, 1)), PALE[tone])
+
+
+class Gob extends Node2D:
+	## A gob of molten glass out of its tail: up, over, and down on its ring. Where it lies there is a sheet, a raft for whoever waits till it is cold.
+	const WIDE := 42.0                                 # px over the ground
+	const FLIES := 640                                 # ms
+	var it: Sandshade
+	var from := Vector2.ZERO
+	var high := 60.0
+	var goal := Vector2.ZERO
+	var born := Game.now()
+	var landed := false
+	var marker := Boss.Marker.new()
+	var shadow := Actor.make_shadow(Vector2i(17, 7))
+	var gob := Dunes.picture("gob", Vector2i(28, 28), Vector2i(14, 14))
+
+	func _ready() -> void:
+		add_to_group("dunes")
+		add_child(shadow)
+		add_child(gob)
+		marker.z_index = -1
+		marker.tone = it.marker.tone
+		get_parent().add_child(marker)
+		marker.mark(goal, WIDE)
+		marker.lean = GROUND.y
+		_process(0.0)
+
+	func _process(_dt: float) -> void:
+		var ms := Game.now() - born
+		var k := minf(1.0, float(ms) / FLIES)
+		position = from.lerp(goal, k)
+		gob.position.y = -roundf(high * (1.0 - k) + 200.0 * k * (1.0 - k))
+		gob.frame = ms / 66 % 4
+		marker.progress = k
+		if k >= 1.0 and not landed:
+			landed = true
+			gob.visible = false
+			shadow.visible = false
+			marker.land()
+			Once.splash(get_parent(), goal)
+			it.glass.lies(goal)
+			Game.shake(2, 160)
+			var hero := Lesson.hero_of(self)
+			if hero and marker.holds(hero.global_position):
+				it.harms(hero, "gob", goal)
+		if ms > FLIES + 100:
+			queue_free()
+
+	func goes() -> void:
+		if not landed:
+			queue_free()
+
+	func _exit_tree() -> void:
+		marker.queue_free()
 
 
 class Pit extends Node2D:
@@ -399,17 +551,30 @@ class Wave extends Node2D:
 	const BAND := 9.0
 	var it: Sandshade
 	var born := Game.now()
+	var second := false                                # another one, a moment later: and the first has buried all of the glass
 	var met := false                                   # it has come to him: over him, or below him
 	var ring := Dunes.picture("wave", Vector2i(640, 271), Vector2i(320, 137))
 
 	func _init() -> void:
 		z_index = -6
 		add_child(ring)
+		add_to_group("dunes")
+		ring.visible = false
+
+	func goes() -> void:
+		queue_free()
 
 	func wide() -> float:
 		return FROM + EACH * (Game.now() - born) / STEP
 
 	func _physics_process(_dt: float) -> void:
+		if Game.now() < born:
+			return
+		if not ring.visible:
+			ring.visible = true
+			if second:
+				Once.burst(get_parent(), position)
+				Game.shake(4, 320)
 		var f := (Game.now() - born) / STEP
 		var hero := Lesson.hero_of(self)
 		if not met and hero and (f >= DRAWINGS or Dunes.far(hero.global_position, position) < wide() + BAND):        # (and at last it is in the corners, too)

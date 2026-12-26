@@ -2,9 +2,15 @@
 element; where its hot sting or its burning glass meets the sand, that turns to glass, and glass is Lio's:
 
     sprites/enemies/sandshade-scorpion-glass.png    glass that lies in the sand, in cells of 72 x 48, its middle at (36, 24): how it cools (5), cold (1), cracked (1), and how the
-                                                    sand covers it (3); a row for each layer (its rim, all of its inside, what shines on it), for two sheets and two beads. All rims are
-                                                    drawn first, then all insides, then the shine: so pieces that lie over one another are one
+                                                    sand covers it (3); a row for each layer (its rim, its inside within the bevel, what shines on it, all of its inside with the bevel), for
+                                                    two sheets. All rims are drawn first, then all bevels, then all insides, then the shine: so pieces that lie over one another are one
+    sprites/enemies/sandshade-scorpion-lake.png     the same as large as a sting melts it, in cells of 168 x 104, its middle at (84, 52)
     sprites/enemies/sandshade-scorpion-splash.png   molten glass that splashes up round the sting, in cells of 96 x 88, its foot at (48, 64), seven drawings
+    sprites/enemies/sandshade-scorpion-melt.png     the same where all of the red ring melts, in cells of 208 x 168, its foot at (104, 118), eight drawings
+    sprites/enemies/sandshade-scorpion-gob.png      a drop of it as it flies, in cells of 28 x 28, its middle at (14, 14), a loop of 4
+    sprites/enemies/sandshade-scorpion-gust.png     the sand before a pincer as it shuts, one crescent that runs out as far as that reaches, in cells of 300 x 176, its feet at (150, 94):
+                                                    six drawings; for each of the eight ways it looks its right one and its left one (35 degrees beside that)
+    sprites/enemies/sandshade-scorpion-clap.png     and before both, in cells of 340 x 196, its feet at (170, 104): eight ways, six drawings
     sprites/enemies/sandshade-scorpion-burst.png    sand thrown up, in cells of 144 x 120, its foot at (72, 90): two sizes, eight drawings
     sprites/enemies/sandshade-scorpion-puff.png     dust, in cells of 36 x 36, its middle at (18, 18): four sizes, six drawings that roll on
     sprites/enemies/sandshade-scorpion-ridge.png    the sand over its back as it runs below, in cells of 104 x 80, its foot at (52, 46): eight ways, from the right clockwise, a loop of 4
@@ -13,7 +19,7 @@ element; where its hot sting or its burning glass meets the sand, that turns to 
     sprites/enemies/sandshade-scorpion-pit.png      the funnel, in cells of 208 x 116, its middle at (104, 56): it opens (3), and it runs (a loop of 6)
     sprites/enemies/sandshade-scorpion-wave.png     the ring of sand that bursts out of it, over all that is seen, in cells of 640 x 271, its middle at (320, 137): 22 drawings (WAVE)
     sprites/enemies/sandshade-scorpion-shard.png    a splinter of glass, in cells of 14 x 14: four of them; they turn (4), and lie there (2)
-    sprites/enemies/sandshade-scorpion-spot.png     where the sun burns, in cells of 44 x 32, its middle at (22, 18), a loop of 4
+    sprites/enemies/sandshade-scorpion-spot.png     where the sun burns, in cells of 104 x 64, its middle at (52, 34), a loop of 4
     sprites/enemies/sandshade-scorpion-word.png     what one hears, letter by letter (WORD), in cells of 22 x 26, its foot at (11, 20), two drawings each
     sprites/enemies/sandshade-scorpion-desert.png   all of the desert that is seen, 800 x 400 (lib/wide.py): the sky and its sun, table mountains, rocks, dunes
     sprites/enemies/sandshade-scorpion-sand.png     what is fought on, 400 x 304 of it, and the same all trodden
@@ -87,7 +93,7 @@ def dots(im, ox, oy, pts):
 
 
 # ---- glass that lies in the sand: it cools from its edge inwards
-PIECES = [(26, 13, 1.0), (26, 13, 4.1), (10, 5.4, 2.2), (10, 5.4, 5.3)]             # how broad, how deep, which one
+PIECES = [(26, 13, 1.0), (26, 13, 4.1)]             # how broad, how deep, which one
 HEAT = ['IHG', 'IHF', 'HGF', 'GFE', 'EDD']          # its middle, its body, its edge
 
 
@@ -107,13 +113,16 @@ def glass(kind, layer, i):
     im = Image.new('RGBA', (72, 48))
     px = im.load()
     rx, ry, seed = PIECES[kind]
-    big = rx > 20
     k = {0: .7, 7: .82, 8: .58, 9: .3}.get(i, 1)      # it spreads; and later the sand comes over it
     rag = .13 if i > 6 else 0
     def has(x, y, more=0.0, down=0.0):
         return inside(x, y - down, rx * k + more, ry * k + more * .8, seed, rag)
+    def bevel(x, y):
+        if not has(x, y - 1.2, -1.2) and x < rx * .3:
+            return 'e' if x < -rx * .12 else 'd'                    # the light on its upper edge
+        return 'p' if not has(x, y, -2.6, -1.6) and y > 0 else None
     lines = set()
-    if i == 6 and big:
+    if i == 6:
         for line in CRACKS:
             for (ax, ay), (bx, by) in zip(line, line[1:]):
                 n = max(abs(bx - ax), abs(by - ay))
@@ -132,24 +141,105 @@ def glass(kind, layer, i):
                     if i < 5:
                         heart, body, edge = HEAT[i]
                         c = heart if has(x * 1.9, y * 1.9) else body if has(x * 1.25, y * 1.25) else edge
-                    else:
+                    elif has(x, y, -1.2) and not bevel(x, y):
                         c = 'b'
-            elif has(x, y, -1.2) and i > 3:
+            elif layer == 3:
+                if i > 4 and has(x, y):
+                    c = has(x, y, -1.2) and bevel(x, y) or 'b'
+            elif has(x, y, -1.2) and i > 4:
                 u = x + 1.6 * y + (3 if kind % 2 else 0)            # the sky stands in it, in bars, as on its plates; and the desert, at its lower edge
-                if i > 4 and big and not has(x, y, -2.6, -1.6) and y > 0:
-                    c = 'p'
-                elif i > 4 and has(x, y, -2.4):
-                    if big:
-                        c = 'd' if -20 < u < -15.6 else 'c' if -22.5 < u < -13 or 5 < u < 9.5 else None
-                    else:
-                        c = 'c' if -6.5 < u < -2.5 else None
-                if not has(x, y - 1.2, -1.2) and x < rx * .3 and i > 4:
-                    c = 'e' if x < -rx * .12 else 'd'               # the light on its upper edge
-                if i > 4 and big and (X - 36, Y - 24) in ((-13, -6), (-12, -6), (-13, -5), (-14, -6), (-13, -7)):
+                if has(x, y, -2.4) and (has(x, y, -2.6, -1.6) or y <= 0):
+                    c = 'd' if -20 < u < -15.6 else 'c' if -22.5 < u < -13 or 5 < u < 9.5 else None
+                if (X - 36, Y - 24) in ((-13, -6), (-12, -6), (-13, -5), (-14, -6), (-13, -7)):
                     c = 'g' if (X - 36, Y - 24) == (-13, -6) else 'f'
                 if (X - 36, Y - 24) in lines and has(x, y, -1.4):
                     c = 'g'
                 elif (X - 36, Y - 25) in lines and has(x, y, -1.4):
+                    c = 'a'
+            if c:
+                px[X, Y] = (*(PANE if i > 4 else INK)[c], 255)
+            if i in (7, 8) and layer == 2 and has(x, y, -1) and (X * 7 + Y * 11 + X * Y % 5) % 9 == 0:
+                px[X, Y] = (*INK['V'], 255)
+    return im
+
+
+LAKE = (73, 36.5)                                   # as broad and as deep as what a sting melts
+BARS = [(-66, -52, 'c'), (-62, -56, 'd'), (-30, -25, 'c'), (-4, 13, 'c'), (1, 8, 'd'), (44, 50, 'c'), (70, 88, 'c'), (75, 82, 'd')]             # the sky that stands in it
+SPLIT = [[(-14, -4), (-26, -9), (-38, -8), (-52, -15), (-64, -12)], [(-14, -4), (-6, -13), (-9, -21), (-1, -32)], [(-14, -4), (4, -2), (17, 5), (34, 4), (52, 12), (66, 9)], [(-14, -4), (-19, 9), (-12, 18), (-20, 32)],
+         [(-26, -9), (-34, 3), (-50, 6), (-62, 16)], [(-34, 3), (-40, 17), (-36, 26)], [(17, 5), (24, -9), (40, -14), (50, -24)], [(17, 5), (19, 17), (30, 24), (32, 32)], [(24, -9), (20, -20), (26, -31)], [(34, 4), (46, -4), (64, -6)]]
+
+
+def lobed(x, y, rx, ry, rag=0.0):
+    a = math.atan2(y / ry, x / rx)
+    r = .955 + .036 * math.sin(2 * a + .7) + .032 * math.sin(3 * a + 2.2) + .022 * math.sin(5 * a + 4) + .012 * math.sin(8 * a + 1)
+    if rag:
+        r += rag * (math.sin(9 * a + 1) * .6 + math.sin(16 * a + 2) * .5)
+    return math.hypot(x / rx, y / ry) <= r
+
+
+def _plates():
+    """The skin it gets as it cools: places that go dark, and between them it still glows."""
+    rnd = random.Random(5)
+    return [((c + .5 * (r % 2) + rnd.uniform(-.3, .3)) * 25, (r + rnd.uniform(-.28, .28)) * 11.5) for r in range(-4, 5) for c in range(-4, 5)]
+
+
+SKIN = _plates()
+
+
+def lake(layer, i):
+    im = Image.new('RGBA', (168, 104))
+    px = im.load()
+    rx, ry = LAKE
+    k = {0: .74, 7: .84, 8: .6, 9: .32}.get(i, 1)
+    rag = .1 if i > 6 else 0
+
+    def has(x, y, more=0.0, down=0.0):
+        return lobed(x, y - down, rx * k + more, ry * k + more * .7, rag)
+
+    def bevel(x, y):
+        if not has(x, y - 1.4, -1.4) and x < rx * .3:
+            return 'e' if x < -rx * .1 else 'd'
+        return 'p' if not has(x, y, -3.4, -2.4) and y > 0 else None
+    lines = set()
+    if i == 6:
+        for line in SPLIT:
+            for (ax, ay), (bx, by) in zip(line, line[1:]):
+                n = max(abs(bx - ax), abs(by - ay))
+                lines |= {(near(ax + (bx - ax) * q / n), near(ay + (by - ay) * q / n)) for q in range(n + 1)}
+    for Y in range(104):
+        for X in range(168):
+            x, y = X + .5 - 84, Y + .5 - 52
+            c = None
+            if layer == 0:
+                if has(x, y, 1.6) or has(x, y, 1.4, 2.4):
+                    c = 'E' if i < 2 else 'D' if i < 4 else 'O' if not has(x, y, .4, 1.8) or y < 0 else 'q'
+                elif i < 5 and (has(x, y, 3) or has(x, y, 5) and (X + Y) % 2):
+                    c = 'T'
+            elif layer == 1 and has(x, y):
+                if i > 4:
+                    c = 'b' if has(x, y, -1.4) and not bevel(x, y) else None
+                else:                               # (a wavy border to each heat, or it is a target)
+                    u, v = x + 3 * math.sin(y * .35 + 1), y + 1.6 * math.sin(x * .16)
+                    zone = 0 if lobed(u, v, rx * .52, ry * .52) else 1 if lobed(u, v, rx * .82, ry * .82) else 2
+                    if i < 2:
+                        c = ('IIH', 'IHG')[i][zone]
+                    else:
+                        far = sorted(math.hypot(x - a, (y - b) * 2) for a, b in SKIN)
+                        glows = far[1] - far[0] < ((5.6, 4.6, 3.6), (4.4, 3.4, 2.4), (3.2, 2.2, 0))[i - 2][zone]
+                        c = (('HGF', 'GFE', 'EED') if not glows else ('IIH', 'IHG', 'HGG'))[i - 2][zone]
+            elif layer == 3 and has(x, y) and i > 4:
+                c = has(x, y, -1.4) and bevel(x, y) or 'b'
+            elif layer == 2 and has(x, y, -1.4) and i > 4:
+                u = x + 1.6 * y
+                if has(x, y, -3) and (has(x, y, -3.4, -2.4) or y <= 0):
+                    for a, b, ch in BARS:
+                        if a < u < b:
+                            c = ch
+                if any(abs(X - 84 - a) + abs(Y - 52 - b) <= 1 for a, b in ((-40, -15), (18, -20))):
+                    c = 'g' if (X - 84, Y - 52) in ((-40, -15), (18, -20)) else 'f'
+                if (X - 84, Y - 52) in lines:
+                    c = 'g'
+                elif (X - 84, Y - 53) in lines:
                     c = 'a'
             if c:
                 px[X, Y] = (*(PANE if i > 4 else INK)[c], 255)
@@ -201,6 +291,43 @@ def splash(i):
         parts.append(p)
     im = cell(cv, parts)
     return dots(im, 48, 64, flies(rnd, 20, (i + .6) / 7, 40, 44, ['IHG', 'IHG', 'HGF', 'HGF', 'GFE', 'FED', 'EDD'][i], 2))
+
+
+def melt(i):
+    """The same where all of the ring melts: one crown in the other, the inner one tall."""
+    cv, rnd = room(208, 168, 104, 118), random.Random(5)
+    def ways(n, a, b):
+        return [(TAU * (q + .5 * rnd.random()) / n, rnd.uniform(a, b), rnd.uniform(.8, 1.15), rnd.uniform(-20, 26)) for q in range(n)]
+    outer, inner = ways(19, .74, 1.06), ways(9, .7, 1.05)
+    out_ = [(20, 14, 0, 9), (44, 34, 0, 11), (60, 46, 4, 10), (70, 46, 13, 7.6), (76, 34, 18, 5), (80, 16, 13, 2.8), None, None][i]
+    in_ = [(15, 26, 0, 11), (25, 62, 0, 13), (31, 84, 6, 11), (37, 90, 24, 7.6), (41, 74, 34, 4.4), (44, 44, 26, 2.4), None, None][i]
+    tones = [('GH', 'HI'), ('GH', 'HI'), ('FG', 'GH'), ('EF', 'FG'), ('DE', 'EF'), ('DD', 'DE'), None, None][i]
+    parts = []
+    if out_:
+        rim, heart = crown(cv, outer, out_, tones), crown(cv, inner, in_, [('GH', 'HI'), ('GH', 'HI'), ('GH', 'HI'), ('FG', 'GH'), ('EF', 'FG'), ('DE', 'EF')][i])
+        parts = [q for q in rim if q.name == 'behind'] + heart + [q for q in rim if q.name == 'before']
+    if i < 2:                                       # and where it strikes it is white
+        p = Part(cv, 'flash', edge=None, crease=False)
+        n, a, b = 11, (36, 70)[i], (13, 17)[i]
+        p.fill([((a if q % 2 == 0 else b) * (1 if q % 4 == 0 else .66) * math.cos(TAU * q / (2 * n)), 4 + (a if q % 2 == 0 else b) * (.5 if q % 4 else .62) * math.sin(TAU * q / (2 * n))) for q in range(2 * n)], 'I' if i == 0 else 'H')
+        parts.append(p)
+    im = cell(cv, parts)
+    return dots(im, 104, 118, flies(rnd, 46, (i + .6) / 8, 82, 88, ['IHG', 'IHG', 'IHG', 'HGF', 'HGF', 'GFE', 'FED', 'EDD'][i], 3 if i < 5 else 2))
+
+
+def gob(i):
+    """A drop of it, as it flies: it wobbles, and turns."""
+    cv = room(28, 28, 14, 14)
+    p = Part(cv, 'gob', edge=None, crease=False)
+    rx, rz = ((8.4, 7), (7.2, 8.2), (7, 8.6), (8.2, 7.4))[i]
+    p.fill(oval(rx + 1.6, rz + 1.6, n=18), 'E')
+    p.tone(oval(rx, rz, n=18), 'G')
+    p.tone(oval(rx * .74, rz * .74, -.9, .9, 16), 'H')
+    p.tone(oval(rx * .42, rz * .42, -1.8, 1.9, 12), 'I')
+    for q in range(3):                              # what comes off it
+        t = TAU * (q / 3 + i / 12)
+        p.fill(oval(1.7, 1.7, (rx + 3.2) * math.cos(t), (rz + 3.2) * math.sin(t), 8), 'F')
+    return cell(cv, [p])
 
 
 def plume(w, h, clumps, tones, least=.3):
@@ -418,6 +545,40 @@ def wave(i):
     return im
 
 
+GUSTS = {'gust': ((300, 176), (150, 94), 55, (36, 66, 94, 116, 130, 134), 15), 'clap': ((340, 196), (170, 104), 75, (42, 78, 110, 134, 149, 153), 17)}         # its cell, its feet there; degrees to either side; how far out it is; how high
+BESIDE = 35                                         # degrees: so far to its side one of them sweeps
+
+
+def gust(what, way, i):
+    """The sand before its pincers as they shut: one crescent, that runs out as far as they reach, and falls."""
+    (w, h), (ox, oy), half, fronts, most = GUSTS[what]
+    deg = way * 45 if what == 'clap' else way // 2 * 45 + (-BESIDE if way % 2 else BESIDE)
+    r0, tall, a0, wide = fronts[i], most * (.72, 1, 1, .86, .6, .3)[i], math.radians(deg), math.radians(half)
+
+    def crest(x, y, r1, up, broad):
+        r = math.hypot(x, y)
+        if not r1 - broad < r < r1 + 10:
+            return 0.0
+        a = (math.atan2(y, x) - a0 + math.pi) % TAU - math.pi
+        end = min(1.0, (1 - abs(a) / wide) * 3.4)     # it runs out to a point on both sides
+        if end <= 0:
+            return 0.0
+        u = r - r1 - 2.4 * math.sin(9 * a + i) - 1.5 * math.sin(17 * a + 2 * i) + 9 * (1 - end) ** 2
+        high = (up + 1.4 * math.sin(13 * a + 2 * i) + 1.2 * math.sin(29 * a + i)) * end ** .7
+        return high * (bump(u / 8.5) if u > 0 else bump(u / (broad * (.45 + .55 * end))))
+
+    def high(x, y):
+        got = crest(x, y, r0, tall, 27)
+        return got or (crest(x, y, r0 - 40, tall * .42, 15) if 0 < i < 5 else 0.0)          # (and after it a smaller one)
+    im = tidied(relief(w, h, ox, oy, high, rough=.03, seed=i, steps=(.2, .4, .6, .8, .95)), 14)
+    rnd, pts = random.Random(way * 7 + i), []
+    for q in range(46 if what == 'gust' else 62):
+        a, t = a0 + wide * .94 * (2 * rnd.random() - 1), rnd.random()
+        r = min(r0 + 4 + 13 * t, fronts[-1] + 6)
+        pts.append((r * math.cos(a), -r * DEPTH * math.sin(a) + (tall + 5) * (1 - t * t) + 3 * t, rnd.choice('WXYY'), rnd.choice((1, 1, 2))))
+    return dots(im, ox, oy, pts)
+
+
 # ---- itself, seen through the glass
 def shade(way, i):
     view = WAYS[way]
@@ -454,17 +615,26 @@ def shard(k, i):
 
 
 def spot(i):
-    cv = room(44, 32, 22, 18)
+    """All the noon that it has swallowed, in one place: as wide as it burns."""
+    cv = room(104, 64, 52, 34)
     p = Part(cv, 'spot', edge=None, crease=False)
-    r = (12, 13.5, 12.5, 14)[i]
-    for q in range(8):                              # it glitters round about
-        a = TAU * (q + .5 * (i % 2)) / 8
-        k = r * (1.22 if (q + i) % 2 else 1)
-        p.fill(ribbon([(r * .5 * math.cos(a), r * .25 * math.sin(a)), (k * math.cos(a), k * .5 * math.sin(a))], [2.6, .8]), 'G')
-    p.fill(oval(8.6, 4.6, n=20), 'G')
-    p.tone(oval(6.8, 3.6, n=20), 'H')
-    p.tone(oval(4.6 + .6 * (i % 2), 2.5, n=20), 'I')
-    return cell(cv, [p])
+    def edge(r, deep, seed):                         # light through old glass: it never lies there quite round
+        return [(k * math.cos(a), k * .5 * math.sin(a)) for q in range(48) for a in (TAU * q / 48,) for k in (r * (1 + deep * math.sin(3 * a + seed + TAU * i / 4) + .6 * deep * math.sin(7 * a - 2 * seed + TAU * i / 2)),)]
+    for q in range(16):                             # it glitters round about
+        a = TAU * (q + .5 * (i % 2)) / 16 + .1 * math.sin(5 * q)
+        k = 35 + (9, 2, 6, 0)[(q + i) % 4]
+        p.fill(ribbon([(20 * math.cos(a), 10 * math.sin(a)), (k * math.cos(a), k * .5 * math.sin(a))], [3.6, .8]), 'G')
+    p.fill(edge(32, .05, 1), 'G')
+    p.tone(edge(26, .07, 2.4), 'H')
+    p.tone(edge(18, .09, 4), 'I')
+    im = cell(cv, [p])
+    px = im.load()
+    for y in range(im.height):                      # and the sand round it glows
+        for x in range(im.width):
+            u = math.hypot(x + .5 - 52, (y + .5 - 34) * 2)
+            if not px[x, y][3] and (x + y + i) % 2 == 0 and u < 40:
+                px[x, y] = (*INK['F' if u < 36 else 'E'], 255)
+    return im
 
 
 # ---- what one hears
@@ -737,8 +907,13 @@ def caps(k):
     return res
 
 
-ROWS = {'glass': [[(glass, k, n, i) for i in range(10)] for k in range(4) for n in range(3)],
+ROWS = {'glass': [[(glass, k, n, i) for i in range(10)] for k in range(2) for n in range(4)],
+        'lake': [[(lake, n, i) for i in range(10)] for n in range(4)],
         'splash': [[(splash, i) for i in range(7)]],
+        'melt': [[(melt, i) for i in range(8)]],
+        'gob': [[(gob, i) for i in range(4)]],
+        'gust': [[(gust, 'gust', w, i) for i in range(6)] for w in range(16)],
+        'clap': [[(gust, 'clap', w, i) for i in range(6)] for w in range(8)],
         'burst': [[(burst, k, i) for i in range(8)] for k in range(2)],
         'puff': [[(puff, k, i) for i in range(6)] for k in range(4)],
         'ridge': [[(ridge, w, i) for i in range(4)] for w in range(8)],

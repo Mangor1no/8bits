@@ -582,6 +582,7 @@ class Marker extends Node2D:
 	var progress := 0.0
 	var landed_at := -1
 	var tone := RED
+	var top := -10000.0                                # y: the floor ends there, nothing of it lies on the wall
 
 	func _init() -> void:
 		material = ShaderMaterial.new()
@@ -612,6 +613,8 @@ class Marker extends Node2D:
 
 	func holds(p: Vector2) -> bool:
 		## What it shows is what is hit.
+		if p.y < top:
+			return false
 		var q := (p - position) / Vector2(1, lean)
 		var way := line / Vector2(1, lean)
 		if way:
@@ -627,6 +630,7 @@ class Marker extends Node2D:
 		if visible:
 			for k in ["lean", "radius", "hole", "line", "aims", "wide", "ahead"]:
 				material.set_shader_parameter(k, get(k))
+			material.set_shader_parameter("top", top - position.y)
 			material.set_shader_parameter("fill", ceilf(progress * 4.0) / 4.0)
 			material.set_shader_parameter("colour", WHITE if landed_at >= 0 else tone)
 			queue_redraw()

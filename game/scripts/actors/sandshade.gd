@@ -4,45 +4,48 @@ extends Boss
 ## glasses of its tail. Sand is its element: it runs below it, and it can stop on it. But its sting is so hot that sand melts, and glass is Lio's: glowing it burns
 ## him; cold it bears him, and nothing gets through it from below, and nothing can stop on it from above. So he chooses where the glass goes, by where he stands as
 ## it stings, and then he has to be behind it, or on it. What it is made of is in dunes.gd. The numbers are the preview page's, too (page/js/boss-data.js, combat-scorpion.js):
-## Sting: it strikes over its head at him, and there is a sheet of glass. Snip, Snap: the right one, and then the left; later both at once.
-## Sand Dive: it runs below at him, and up under his feet. Unless he stands on glass: BONK. Scuttle: it runs him down, and stops in time. Unless there is glass in its way.
-## The Burning Glass: it holds its sting up to the sun, and a burning spot follows him, and leaves a ribbon of glass, till its tail is empty.
-## The Hourglass: it digs itself in, and all of the sand runs down to it, and he with it; on a sheet of glass he comes slower, as on a raft. Then the glass is turned.
+## Sting: it strikes over its head at him, and there is a lake of glass, three or four times over. Snip, Snap: the right one, and then the left; later both at once.
+## Sand Dive: it runs below at him, and up under his feet. Unless he stands on glass: BONK. Scuttle: it runs him down, stops in time, turns about, and comes again.
+## Unless there is glass in its way. The Burning Glass: it holds its sting up to the sun, and two burning spots, later three, are after him, and leave ribbons of
+## glass, till its tail is empty. The Hourglass: it digs itself in, and all of the sand runs down to it, and he with it; and its tail flings molten glass at him; on
+## a sheet of it he comes slower, as on a raft. Then the glass is turned, and there are two waves of sand.
 
 ## The states of its moves: ms in the first and the second half of the fight, the action, and which of its drawings are shown over that time (none: it loops, or
 ## has a way of its own).
 const OWN := {
 	"hides": [1700, 1700, "idle", []],
-	"walks": [2600, 2200, "walk", []],                 # (or until it is there)
-	"lifts": [660, 540, "sting_windup", [0, 1, 2, 3, 3]],
-	"again": [400, 400, "sting_windup", [1, 2, 3, 3]],
-	"stings": [581, 581, "sting", [0, 1, 2, 3, 4, 5, 6]],
-	"opens": [500, 420, "snip_windup", [0, 1, 2]],
-	"snips": [664, 664, "snip", [0, 1, 2, 3, 4, 5, 6, 7]],
-	"spreads": [500, 420, "clap_windup", [0, 1, 1]],
+	"walks": [2000, 1700, "walk", []],                 # (or until it is there)
+	"lifts": [840, 720, "sting_windup", [0, 1, 2, 3, 3]],
+	"again": [570, 500, "sting_windup", [1, 2, 3, 3]],
+	"stings": [498, 498, "sting", [0, 1, 2, 3, 4, 5]],
+	"opens": [640, 550, "snip_windup", [0, 1, 2]],
+	"snips": [996, 996, "snip", [0, 1, 2, 3, 3, 3, 3, 3, 4, 5, 6, 7]],
+	"spreads": [760, 660, "clap_windup", [0, 1, 1]],
 	"claps": [415, 415, "clap", [0, 1, 2, 2, 3]],
-	"backs": [900, 900, "run", []],                    # (or until it is there)
-	"scrabbles": [640, 500, "run", []],
+	"backs": [590, 520, "run", []],                    # (or until it is there)
+	"scrabbles": [840, 720, "run", []],
+	"wheels": [690, 610, "run", []],                   # it has turned about, and its feet run again
 	"runs": [0, 0, "run", []],
 	"skids": [249, 249, "skid", [0, 1, 2]],
 	"slips": [0, 0, "slip", []],
 	"tumbles": [249, 249, "tumble", [0, 1, 2]],
-	"dazed": [2900, 2500, "daze", []],
+	"dazed": [2300, 2000, "daze", []],
 	"rights": [332, 332, "right", [0, 1, 2, 3]],
-	"dives": [664, 664, "dive", [0, 1, 2, 3, 4, 5, 6, 7]],
-	"digs": [3800, 3400, "idle", []],                  # (or until it is there)
-	"comes": [450, 400, "idle", []],
+	"dives": [498, 498, "dive", [0, 1, 2, 4, 5, 7]],
+	"digs": [3000, 2700, "idle", []],                  # (or until it is there)
+	"comes": [690, 610, "idle", []],
 	"erupts": [581, 581, "rise", [0, 1, 2, 3, 4, 5, 6]],
-	"stuck": [2700, 2300, "stuck", []],
+	"stuck": [2200, 1900, "stuck", []],
 	"frees": [581, 581, "rise", [0, 1, 2, 3, 4, 5, 6]],
 	"aims": [664, 560, "lens_windup", [0, 1, 2, 3]],
 	"burns": [4150, 4150, "lens", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]],
-	"spent": [2200, 1900, "spent", [0, 1, 2, 2, 3, 3, 4, 5, 6, 7, 8, 9]],
+	"spent": [1900, 1700, "spent", [0, 1, 2, 2, 3, 3, 4, 5, 6, 7, 8, 9]],
 	"draws": [5000, 5000, "funnel", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]],
 	"turns": [581, 581, "rise", [0, 1, 2, 3, 4, 5, 6]],
 }
 const STEP_MS := 83                                    # a drawing
-const HARM := {"sting": 1.1, "burn": 0.5, "snip": 0.8, "clap": 1.2, "burst": 1.2, "run": 1.0, "ray": 0.5, "snap": 1.0, "wave": 0.9}
+const QUICK := 1.35                                    # so much quicker its feet go than they were drawn for
+const HARM := {"sting": 1.0, "burn": 0.4, "snip": 0.7, "clap": 1.1, "burst": 1.0, "run": 0.9, "ray": 0.4, "snap": 1.0, "wave": 0.8, "gob": 0.6}
 const TURNS := [["sting", "scuttle", "lens", "dive"], ["sting", "hourglass", "sting", "scuttle", "lens", "dive"]]       # in turn, in each half
 const BELOW := ["hides", "digs", "comes"]              # nobody can strike it then,
 const SUNK := ["stuck", "draws"]                       # and then there is little of it to be seen
@@ -51,37 +54,49 @@ const GROUND := Dunes.GROUND
 const ROOM := Rect2(Stage.LEFT + 40, 84, 320, 194)                  # where it stands,
 const EDGE := Rect2(Stage.LEFT + 28, 62, 344, 224)                  # as far as this it goes when it strikes,
 const TRACK := Rect2(Stage.LEFT + 20, 58, 360, 230)                 # and as far as this when it runs
+const POOL := Rect2(Stage.LEFT + 52, 68, 296, 208)                  # where there is room for the lake that its sting melts
+const LIT := Rect2(Stage.LEFT + 22, 56, 356, 234)                   # as far as this the sun burns
 const SPOT := Vector2(120, 132)
 const MIDDLE := Vector2(120, 170)                      # of the floor: there it digs itself in
 const HP := 900
-const WALKS := 52.0                                    # px a second: its feet are drawn to hold the ground at this
-const CLOSE := 104.0                                   # px over the ground: as near as this it comes to sting,
-const NEAR := 58.0                                     # and as near as this it snips
+const WALKS := 83.0                                    # px a second
+const CLOSE := 140.0                                   # px over the ground: as near as this it comes to sting,
+const NEAR := 62.0                                     # and as near as this it snips
 const STING := 44.0                                    # px ahead of it: there its sting comes down,
-const STUNG := 24.0                                    # as wide as this,
-const LUNGE := 66.0                                    # and so far it leaps for that
-const STINGS := [2, 3]
-const SNIPS := 64.0                                    # px: so far a pincer reaches
-const CLAPS := 72.0
-const RUNS := 206.0                                    # px a second
-const SLIDES := 214.0
-const PAST := 60.0                                     # px: so far beyond him it runs,
-const BRAKES := 26.0                                   # and that is the way it stops in
-const LEAST := 84.0                                    # (for less than this it isn't worth it)
-const BACKS := 172.0                                   # px a second: backwards, for its run-up
+const STUNG := 74.0                                    # as wide as this,
+const LUNGE := 96.0                                    # and so far it leaps for that
+const STINGS := [3, 4]
+const SNIPS := 132.0                                   # px: so far a pincer reaches,
+const SIDE := deg_to_rad(35)                           # so far beside its way one of them sweeps,
+const HALF := deg_to_rad(55)                           # and so wide to either side of that
+const CLAPS := 150.0                                   # and both
+const BOTH := deg_to_rad(75)
+const RUNS := 285.0                                    # px a second
+const SLIDES := 260.0
+const PAST := 84.0                                     # px: so far beyond him it runs,
+const BRAKES := 34.0                                   # and that is the way it stops in
+const LEAST := 96.0                                    # (for less than this it isn't worth it)
+const BACKS := 285.0                                   # px a second: backwards, for its run-up
 const SKIDS := 136.0                                   # px: so far it goes on beyond the glass, until its feet catch in the sand
-const LANE := 19.0
+const LANE := 44.0                                     # px over the ground: so much to either side it strikes, itself and the sand that it throws
 const HOLDS := 34.0                                    # px: so far before it it holds its pincers
-const RUNS_ := [1, 2]
-const DIGS := [98.0, 112.0]                            # px a second
-const DIVES := [1, 2]
-const BURST := 26.0
-const FOLLOWS := [58.0, 66.0]                          # px a second: the burning spot
-const BEAD := 8.0                                      # px from one bead to the next
+const RUNS_ := [3, 4]
+const DIGS := [125.0, 143.0]                           # px a second
+const DIVES := [2, 3]
+const BURST := 78.0                                    # px: so far round it the sand flies up,
+const BURIED := 84.0                                   # and so far it covers glass
+const SPOTS := [2, 3]                                  # where the sun burns: so many spots,
+const BURNT := 33.0                                    # so wide,
+const APART := 84.0                                    # and so far from one another they keep
+const FOLLOWS := [58.0, 65.0]                          # px a second
+const BEAD := 22.0                                     # px from one piece of its ribbon to the next
 const TIP := [Vector2(-31, -87), Vector2(-23, -99), Vector2(-1, -104), Vector2(22, -100), Vector2(31, -88), Vector2(23, -77), Vector2(0, -73), Vector2(-22, -76)]       # its sting, held up to the sun
-const DRAWS := [50.0, 32.0]                            # px a second: so fast the sand runs, at the middle and at its edge
-const SNAPS := 38.0                                    # px from the middle: there are its pincers
-const HURT := {"bonk": 0.04, "crash": 0.04, "ray": 0.03}                                # of its HP: what it does to itself
+const DRAWS := [53.0, 40.0]                            # px a second: so fast the sand runs, at the middle and at its edge
+const SNAPS := 70.0                                    # px from the middle: there are its pincers
+const GOBS := 6                                        # so many its tail flings out of the funnel,
+const GOB_MS := Vector2i(500, 640)                     # the first after so long, and one after the other
+const AFTER := 900                                     # ms after the first wave there is another
+const HURT := {"bonk": 0.03, "crash": 0.03, "ray": 0.03}                                # of its HP: what it does to itself
 
 var roused := false                                    # the second half of the fight
 var turn_i := 0
@@ -92,11 +107,12 @@ var way := Vector2.DOWN
 var from := Vector2.ZERO
 var goal := Vector2.ZERO
 var at_ := Vector2.ZERO                                # where its sting comes down
-var laid := Vector2.ZERO                               # the last bead of the ribbon
+var thrown := Vector2.INF                              # there the sand flew up beside it, last
+var flung := 0
 var puffed := 0
 var spins := 1
 var post := false                                      # something stands in its way
-var pane: Dunes.Piece                                  # it has its head through this
+var pane := Vector2.ZERO                               # it has its head through a sheet there
 var flips := false                                     # it was on its back as it died
 var sand := Drift.Snow.new()
 var glass := Dunes.Glass.new()
@@ -112,7 +128,7 @@ func _ready() -> void:
 	high = 20.0
 	speed = 0.0
 	lingers = 4.4                                      # (the small one takes its time)
-	rest_ms = 560
+	rest_ms = 290
 	for p in Dunes.PICTURES:
 		pages.append(Game.tex(Dunes.SHEET % p))
 	max_hp = HP
@@ -269,7 +285,7 @@ func _rest(ms: int) -> void:
 func _next(hero: Hero) -> void:
 	if not roused and hp * 2 <= max_hp:                # with both of them, now
 		roused = true
-		rest_ms = 400
+		rest_ms = 200
 		turn_i = 0
 		walked = false
 		since = 0
@@ -278,7 +294,7 @@ func _next(hero: Hero) -> void:
 		return
 	var turns: Array = TURNS[int(roused)]
 	var to := Dunes.far(hero.global_position, global_position)
-	if to < NEAR and since >= 2:
+	if to < NEAR and since >= 1:
 		since = 0
 		attack = "snip"
 		_opens(hero)
@@ -334,7 +350,7 @@ func _own(t: int, hero: Hero) -> void:
 			if (over or Dunes.far(hero.global_position, global_position) < CLOSE - 12.0) and _stood():
 				_begin_turn(hero)
 		"lifts", "again":
-			if k < (0.55 if state == "lifts" else 0.38):
+			if k < (0.3 if state == "lifts" else 0.12):
 				_aims_at(hero)
 			marker.progress = k
 			if over:
@@ -353,7 +369,7 @@ func _own(t: int, hero: Hero) -> void:
 				else:
 					_rest(rest_ms)
 		"opens":
-			if k < 0.6:
+			if k < 0.35:
 				_looks(hero)
 				_half(1)
 			marker.progress = k
@@ -368,8 +384,8 @@ func _own(t: int, hero: Hero) -> void:
 				left_ = 1
 				_half(-1)
 			elif left_ == 1:
-				marker.progress = clampf((ms - STEP_MS * 2) / (STEP_MS * 3.0), 0.0, 1.0)
-				if ms >= STEP_MS * 5:
+				marker.progress = clampf((ms - STEP_MS * 2) / (STEP_MS * 7.0), 0.0, 1.0)
+				if ms >= STEP_MS * 9:
 					_shuts(hero, -1)
 			if over:
 				if roused:
@@ -377,7 +393,7 @@ func _own(t: int, hero: Hero) -> void:
 				else:
 					_rest(rest_ms)
 		"spreads":
-			if k < 0.55:
+			if k < 0.25:
 				_looks(hero)
 				_both()
 			marker.progress = k
@@ -395,8 +411,8 @@ func _own(t: int, hero: Hero) -> void:
 			_dust(t, 110)
 			if global_position.distance_to(goal) < 1.0 or over:
 				_scrabbles(hero)
-		"scrabbles":
-			if k < 0.6:
+		"scrabbles", "wheels":
+			if k < 0.25:
 				_lane(hero)
 			marker.progress = k
 			_dust(t, 110)
@@ -414,7 +430,7 @@ func _own(t: int, hero: Hero) -> void:
 			elif over:
 				left_ -= 1
 				if left_ > 0:
-					_backs(hero)
+					_about(hero)
 				else:
 					_rest(rest_ms)
 		"slips":
@@ -423,6 +439,7 @@ func _own(t: int, hero: Hero) -> void:
 				aim = posmod(aim + spins, 8)
 				dir = aim
 			global_position = global_position.move_toward(goal, SLIDES * dt)
+			glass.cracks(global_position)
 			_bumps(hero)
 			if global_position.distance_to(goal) < 1.0:
 				if not post and glass.holds(global_position):         # (here is more of it)
@@ -435,6 +452,7 @@ func _own(t: int, hero: Hero) -> void:
 				Dunes.Once.puff(get_parent(), global_position + Vector2(-20, 4), 2)
 				Dunes.Once.puff(get_parent(), global_position + Vector2(20, 4), 2)
 				Game.shake(2, 160)
+				glass.shatters()
 				_enter("dazed")
 		"dazed":
 			if over:
@@ -493,15 +511,14 @@ func _own(t: int, hero: Hero) -> void:
 				from = global_position
 				goal = _stand(from)
 				Dunes.Once.burst(get_parent(), from, false)
-				glass.breaks(pane.at)
+				glass.breaks(pane)
 				_enter("frees")
 		"aims":
 			if k < 0.5:
 				_looks(hero)
 			if over:
 				dir = aim
-				laid = Dunes.FLOOR.get_center()
-				ray.burns(global_position + TIP[dir], _focus(hero))
+				ray.burns(global_position + TIP[dir], _spots(hero))
 				_enter("burns")
 		"burns":
 			_burns(hero, ms, dt)
@@ -512,6 +529,8 @@ func _own(t: int, hero: Hero) -> void:
 			if over:
 				_rest(260)
 		"draws":
+			if flung < GOBS and ms >= GOB_MS.x + GOB_MS.y * flung:
+				_flings(hero)
 			_draws(hero, dt)
 			if over:
 				_turns_it()
@@ -538,7 +557,7 @@ func _round(k: float) -> Vector2:
 
 
 func _striking() -> bool:
-	return OWN.has(state) and not state in ["walks", "lifts", "again", "opens", "spreads", "backs", "scrabbles", "aims", "burns", "spent", "dazed"]
+	return OWN.has(state) and not state in ["walks", "lifts", "again", "opens", "spreads", "backs", "scrabbles", "wheels", "aims", "burns", "spent", "dazed"]
 
 
 func _drawing(loop: bool) -> int:
@@ -546,8 +565,12 @@ func _drawing(loop: bool) -> int:
 		return super(loop)
 	var ms := maxi(0, Game.now() - state_at)
 	var shown: Array = OWN[state][3]
+	if state in ["walks", "backs", "scrabbles", "wheels", "runs"]:
+		var row: Array = info["anims"][OWN[state][2]]
+		var f := int(ms * QUICK) / int(row[2]) % int(row[1])
+		return int(row[1]) - 1 - f if state == "backs" else f
 	if shown.is_empty():
-		return 3 - super(true) if state == "backs" else super(true)
+		return super(true)
 	return shown[clampi(int(float(ms) / _long(state) * shown.size()), 0, shown.size() - 1)]
 
 
@@ -563,7 +586,7 @@ func _aims_at(hero: Hero) -> void:
 	## It leaps so that its sting comes down right on him, or as near to him as it gets.
 	_looks(hero)
 	var off := Dunes.toward(aim * PI / 4.0) * STING
-	goal = global_position.move_toward(_stand(hero.global_position - off, EDGE), LUNGE).round()
+	goal = global_position.move_toward(_stand(hero.global_position.clamp(POOL.position, POOL.end) - off, EDGE), LUNGE).round()
 	at_ = goal + off
 	marker.mark(at_, STUNG)
 	marker.lean = GROUND.y
@@ -573,9 +596,9 @@ func _stings(hero: Hero) -> void:
 	struck = true
 	global_position = goal
 	marker.land()
-	Dunes.Once.splash(get_parent(), at_)
-	glass.lies(at_.clamp(Vector2(Stage.LEFT + 18, 48), Vector2(Stage.RIGHT - 18, 283)))
-	Game.shake(3, 200)
+	Dunes.Once.melt(get_parent(), at_)
+	glass.melts(at_)
+	Game.shake(5, 300)
 	if marker.holds(hero.global_position):
 		harms(hero, "sting", at_)
 
@@ -590,13 +613,14 @@ func _opens(hero: Hero) -> void:
 
 func _half(side: int) -> void:
 	## What one pincer sweeps: its right (1), or its left.
-	marker.fan(global_position, SNIPS, Dunes.toward(aim * PI / 4.0 + side * 0.44), 0.56, GROUND.y)
+	marker.fan(global_position, SNIPS, Dunes.toward(aim * PI / 4.0 + side * SIDE), HALF, GROUND.y)
 
 
 func _shuts(hero: Hero, side: int) -> void:
 	left_ -= 1
 	marker.land()
-	Game.shake(2, 120)
+	Game.shake(3, 180)
+	Dunes.Gust.goes(get_parent(), global_position, false, aim * 2 + int(side < 0))
 	Dunes.Words.say(get_parent(), ahead(46.0) + Vector2(0, -46), "SNIP!" if side > 0 else "SNAP!")
 	if marker.holds(hero.global_position):
 		harms(hero, "snip", global_position)
@@ -609,13 +633,14 @@ func _spreads(hero: Hero) -> void:
 
 
 func _both() -> void:
-	marker.fan(global_position, CLAPS, Dunes.toward(aim * PI / 4.0), 0.78, GROUND.y)
+	marker.fan(global_position, CLAPS, Dunes.toward(aim * PI / 4.0), BOTH, GROUND.y)
 
 
 func _claps(hero: Hero) -> void:
 	struck = true
 	marker.land()
-	Game.shake(4, 240)
+	Game.shake(6, 340)
+	Dunes.Gust.goes(get_parent(), global_position, true, aim)
 	Dunes.Words.say(get_parent(), ahead(46.0) + Vector2(0, -50), "CLACK!")
 	if marker.holds(hero.global_position):
 		harms(hero, "clap", global_position)
@@ -632,13 +657,25 @@ func _backs(hero: Hero) -> void:
 		way = (hero.global_position - q).normalized()
 		var end := _until(q, q.distance_to(hero.global_position) + PAST)
 		var clear := range(int(q.distance_to(end) / 10.0)).all(func(n): return glass.holds(q + way * n * 10.0) == null)
-		var worth := minf(170.0, end.distance_to(q)) + (90.0 if clear else 0.0) - 0.25 * q.distance_to(global_position) \
-			- 2.0 * maxf(0.0, 76.0 - q.distance_to(hero.global_position))
+		var worth := minf(240.0, end.distance_to(q)) + (90.0 if clear else 0.0) - 0.25 * q.distance_to(global_position) \
+			- 2.0 * maxf(0.0, 90.0 - q.distance_to(hero.global_position))
 		if worth > best:
 			best = worth
 			goal = q
 	way = (goal - global_position).normalized()
 	_enter("backs")
+
+
+func _about(hero: Hero) -> void:
+	## There he is: about it turns, and at him again, from where it stands; if there is room for it, and no glass.
+	_lane(hero)
+	var clear := range(int(global_position.distance_to(goal) / 10.0)).all(func(n): return glass.holds(global_position + way * n * 10.0) == null)
+	if clear and goal.distance_to(global_position) >= LEAST:
+		dir = aim
+		_enter("wheels")
+	else:
+		marker.visible = false
+		_backs(hero)
 
 
 func _scrabbles(hero: Hero) -> void:
@@ -675,7 +712,8 @@ func _until(p: Vector2, most: float) -> Vector2:
 
 func _runs(hero: Hero, t: int, dt: float) -> void:
 	global_position = global_position.move_toward(goal, RUNS * dt)
-	_dust(t, 120)
+	_dust(t, 90)
+	_flies()
 	_bumps(hero)
 	if glass.holds(global_position):
 		_slips()
@@ -686,6 +724,17 @@ func _runs(hero: Hero, t: int, dt: float) -> void:
 		_enter("skids")
 
 
+func _flies() -> void:
+	## To both sides of it the sand flies up, along its whole lane.
+	if thrown.distance_to(global_position) < 26.0:
+		return
+	thrown = global_position
+	var across := (way / GROUND).normalized().orthogonal() * GROUND * 32.0
+	for p: Vector2 in [global_position + across, global_position - across]:
+		if Dunes.FLOOR.has_point(p) and glass.holds(p) == null:
+			Dunes.Once.burst(get_parent(), p, false)
+
+
 func _claws() -> Vector2:
 	return way * Vector2(1, 0.7) * HOLDS
 
@@ -693,7 +742,7 @@ func _claws() -> Vector2:
 func _bumps(hero: Hero) -> void:
 	## Its body, or what it holds out before it.
 	var p := Geometry2D.get_closest_point_to_segment(hero.global_position, global_position, global_position + (Vector2.ZERO if state == "slips" else _claws()))
-	if ((hero.global_position - p) / Vector2(20, 11)).length() < 1.0:
+	if Dunes.far(hero.global_position, p) < LANE:
 		harms(hero, "run", global_position)
 
 
@@ -740,8 +789,9 @@ func _erupts(hero: Hero, strikes: bool) -> void:
 	goal = _stand(from)
 	Dunes.Once.hole(get_parent(), from)
 	Dunes.Once.burst(get_parent(), from)
-	glass.covers(from, 46.0)
-	Game.shake(4, 280)
+	Dunes.Once.crown(get_parent(), from, 50.0, 8)
+	glass.covers(from, BURIED)
+	Game.shake(6, 360)
 	if strikes:
 		marker.land()
 		if marker.holds(hero.global_position):
@@ -759,18 +809,20 @@ func _bonk(hero: Hero) -> void:
 	ridge.goes()
 	left_ = 0
 	marker.visible = false
-	pane = glass.holds(global_position)
-	glass.cracks(pane.at)
-	Dunes.Shards.fly(get_parent(), pane.at, 9, 14.0, 10.0)
-	Dunes.Words.say(get_parent(), pane.at + Vector2(0, -62), "BONK!")
+	var sheet := glass.holds(global_position)
+	sheet.cracked = Game.now()
+	if sheet.kind < 2:                                 # (through its middle; a lake is wide enough anywhere)
+		global_position = (sheet.at + Vector2(0, 3)).round()
+	pane = global_position
+	Dunes.Shards.fly(get_parent(), pane, 9, 14.0, 10.0)
+	Dunes.Words.say(get_parent(), pane + Vector2(0, -62), "BONK!")
 	Game.shake(6, 380)
 	aim = [0, 1, 2, 3, 4, 3, 2, 1][aim]                # (with its face to us)
 	dir = aim
-	global_position = (pane.at + Vector2(0, 3)).round()
-	if Dunes.far(hero.global_position, pane.at) < 34.0 and not hero.dead:
-		var to := hero.global_position - pane.at
+	if Dunes.far(hero.global_position, pane) < 44.0 and not hero.dead:
+		var to := hero.global_position - pane
 		if to.length() < 5.0:
-			to = Vector2(1.0 if pane.at.x < 120.0 else -1.0, 0.4)
+			to = Vector2(1.0 if pane.x < 120.0 else -1.0, 0.4)
 		hero.toss_from = Game.now()
 		hero.toss_way = to.normalized() * 44.0 / (Hero.TOSS_MS / 1000.0)
 		hero.safe_until = Game.now() + Hero.TOSS_MS + 200
@@ -793,15 +845,40 @@ func _focus(hero: Hero) -> Vector2:
 	return best
 
 
+func _spots(hero: Hero) -> Array[Vector2]:
+	## One goes after him, one to where he will be, and one comes from the other side.
+	var first := _focus(hero)
+	var turn := ((first - hero.global_position) / GROUND).angle()
+	var side := 1.0 if randf() < 0.5 else -1.0
+	var all: Array[Vector2] = []
+	for i: int in SPOTS[int(roused)]:
+		var at := first if i == 0 else hero.global_position + Dunes.toward(turn + [0.0, 2.0, -2.0][i] * side) * 104.0
+		all.append(at.clamp(LIT.position, LIT.end))
+	return all
+
+
 func _burns(hero: Hero, ms: int, dt: float) -> void:
 	ray.tip = global_position + TIP[dir]
-	ray.at = ray.at.move_toward(hero.global_position, FOLLOWS[int(roused)] * dt)
-	if ray.at.distance_to(laid) >= BEAD:
-		laid = ray.at
-		glass.lies(laid, false)
-	if Dunes.far(hero.global_position, ray.at) < 11.0:
-		harms(hero, "ray", ray.at)
-	if ms > 500 and ((ray.at - global_position) / Vector2(30, 14)).length() < 1.0:          # under its own belly
+	for i in ray.spots.size():
+		var at := ray.spots[i]
+		var to := hero.global_position
+		if i == 1:
+			to += hero.velocity * 0.76
+		elif i == 2 and Dunes.far(at, to) > 90.0:
+			to += (to - ray.spots[0]) * 0.5
+		at = at.move_toward(to.clamp(LIT.position, LIT.end), FOLLOWS[int(roused)] * dt)
+		for j in i:                                    # (never two of them in one place)
+			var off := (at - ray.spots[j]) / GROUND
+			if off.length() < APART:                   # (it has to give way faster than it comes)
+				at = at.move_toward(ray.spots[j] + (off if off else Vector2.RIGHT).normalized() * APART * GROUND, FOLLOWS[int(roused)] * 1.6 * dt)
+		at = at.clamp(LIT.position, LIT.end)
+		ray.spots[i] = at
+		if ray.laid[i] == Vector2.INF or Dunes.far(at, ray.laid[i]) >= BEAD:
+			ray.laid[i] = at
+			glass.lies(at, 2)
+		if Dunes.far(hero.global_position, at) < BURNT:
+			harms(hero, "ray", at)
+	if ms > 930 and ray.spots.any(func(p): return ((p - global_position) / Vector2(54, 26)).length() < 1.0):         # under its own belly
 		ray.goes()
 		Dunes.Once.puff(get_parent(), global_position + Vector2(0, 8), 3)
 		_enter("spent")
@@ -820,7 +897,22 @@ func _digs_in(hero: Hero) -> void:
 	get_parent().add_child(pit)
 	Dunes.Once.burst(get_parent(), MIDDLE, false)
 	Game.shake(3, 500)
+	flung = 0
+	marker.mark(MIDDLE, SNAPS)
+	marker.lean = GROUND.y
+	marker.progress = 1.0
 	_enter("draws")
+
+
+func _flings(hero: Hero) -> void:
+	## Its tail is out of the sand still, and full of molten glass: at him, and at where he runs to, in turn.
+	var g := Dunes.Gob.new()
+	g.it = self
+	g.goal = (hero.global_position + (hero.velocity * 0.59 if flung % 2 else Vector2.ZERO)).clamp(Vector2(Stage.LEFT + 18, 48), Vector2(Stage.RIGHT - 18, 283)).round()
+	g.from = global_position + Vector2(TIP[dir].x * 0.6, 0)
+	g.high = -TIP[dir].y * 0.7
+	flung += 1
+	get_parent().add_child(g)
 
 
 func _draws(hero: Hero, dt: float) -> void:
@@ -839,15 +931,20 @@ func _draws(hero: Hero, dt: float) -> void:
 func _turns_it() -> void:
 	## It has all run down. So the glass is turned.
 	pit.ends()
+	marker.visible = false
 	from = MIDDLE
 	goal = MIDDLE
 	Dunes.Once.hole(get_parent(), MIDDLE)
 	Dunes.Once.burst(get_parent(), MIDDLE)
+	Dunes.Once.crown(get_parent(), MIDDLE, 50.0, 8)
 	Game.shake(5, 460)
-	var w := Dunes.Wave.new()
-	w.it = self
-	w.position = MIDDLE
-	get_parent().add_child(w)
+	for i in 2:
+		var w := Dunes.Wave.new()
+		w.it = self
+		w.second = i > 0
+		w.born += AFTER * i
+		w.position = MIDDLE
+		get_parent().add_child(w)
 	_enter("turns")
 
 
@@ -859,6 +956,7 @@ func on_death() -> void:
 		Dunes.Once.burst(get_parent(), global_position, false)
 	ray.goes()
 	ridge.goes()
+	get_tree().call_group("dunes", "goes")
 	if is_instance_valid(pit):
 		pit.ends()
 	for s in stars:

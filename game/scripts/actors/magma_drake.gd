@@ -3,8 +3,8 @@ extends Boss
 ## The Magma Drake (docs/script/arc-5-two-pairs-of-hands.md, chapter 15): "a dragon of molten rock and shadow coils around the Ember Beacon". It believes that it can fly. It has
 ## wings: two tiny red ones, the only thing on it that is its own, and a mountain on its back. So Lio takes the weight off it; and the lighter it gets, the better it flies, and
 ## the more his own weight counts. What the fight is made of is in crater.gd. The numbers are the preview page's, too (page/js/boss-data.js, combat-drake.js):
-## Flap, Flap, WHUMP: it gets off the ground, for a moment. Where it comes down the rock dips, and the lava comes over its rim; and one golden stone comes up with whoever
-## stands on it: he comes down on its back. Lava Breath: all that weight goes round with its head; run round it one way, and it falls on its back like a turtle.
+## Flap, Flap, WHUMP: it gets off the ground, for a moment, and once more. Where it comes down the rock dips, the lava comes over its rim and up between the stones; and one
+## golden stone comes up with whoever stands on it: he comes down on its back. Lava Breath: all that weight goes round with its head; run round it one way, and it falls on its back like a turtle.
 ## The Tail: a club, that gets stuck. Out of Its Skin: at three fifths of its strength its coat goes dark, cracks, and bursts; its old tail doesn't notice.
 ## Swoop: now it does fly, and into whatever stands in its way; and when it sits down to pant, it is Lio's weight that throws it up.
 ## PFFFFT: its own breath drives it backwards, like a balloon that somebody has let go of. The second time it has understood that, and turns its back on him.
@@ -17,42 +17,43 @@ const OWN := {
 	"crouches": [500, 500, "flap_windup", [0, 1, 2]],
 	"hops": [83, 83, "hop", [0]],
 	"hangs": [1500, 1500, "hang", []],
-	"strains": [950, 950, "hang", []],
+	"again": [330, 330, "flap_windup", [0, 1, 2]],
+	"strains": [1040, 1040, "hang", []],
 	"plunges": [83, 83, "plunge", [0]],
 	"whumps": [249, 249, "whump", [0, 1, 2]],
-	"gathers": [501, 501, "rise", [0, 1, 2]],
+	"gathers": [420, 420, "rise", [0, 1, 2]],
 	"waits": [3000, 3000, "whump", [1]],               # (till Lio comes down)
-	"flattened": [2500, 2500, "flat", []],
+	"flattened": [1900, 1900, "flat", []],
 	"inhales": [620, 620, "breath_windup", [0, 1, 2, 2]],
 	"breathes": [4300, 4300, "breath", []],
-	"coughs": [620, 1400, "idle", []],
+	"coughs": [620, 900, "idle", []],
 	"topples": [249, 249, "topple", [0, 1, 2]],
-	"turtle": [2700, 2700, "back", []],
+	"turtle": [2000, 2000, "back", []],
 	"rolls": [249, 249, "roll", [0, 1, 2]],
 	"turns": [1000, 1000, "walk", []],                 # (or till it has its back to him)
-	"winds": [640, 640, "tail_windup", [0, 1, 2, 2]],
+	"winds": [725, 725, "tail_windup", [0, 1, 2, 2]],
 	"clubs": [249, 249, "tail", [0, 1, 2]],
-	"stuck": [1750, 1750, "stuck", []],
+	"stuck": [1420, 1420, "stuck", []],
 	"frees": [166, 166, "free", [0, 1]],
 	"sheds": [2700, 2700, "shed", []],
 	"lifts_off": [249, 249, "takeoff", [0, 1, 2]],
 	"hovers": [680, 680, "hover", []],
 	"swoops": [3000, 3000, "swoop", []],
 	"skids": [249, 249, "skid", [0, 1, 2]],
-	"pants": [2500, 2500, "idle2", []],
+	"pants": [2100, 2100, "idle2", []],
 	"flung": [780, 780, "bonk", [0]],
 	"drops": [166, 166, "bonk", [1, 2]],
-	"fills": [600, 600, "puff", [0, 1, 2, 2]],
+	"fills": [725, 725, "puff", [0, 1, 2, 2]],
 	"jets": [3000, 3000, "jet", []],
 	"bonks": [249, 249, "bonk", [0, 1, 2]],
-	"dazed": [2500, 2500, "dazed", []],
+	"dazed": [1800, 1800, "dazed", []],
 	"flips": [166, 166, "flip", [0, 1]],
 }
 const STEP_MS := 83                                    # a drawing
-const HARM := {"whump": 1.4, "flood": 0.7, "lava": 1.0, "puddle": 0.45, "club": 1.2, "lump": 0.7, "tail": 0.5, "swoop": 1.1, "jet": 1.0, "rump": 1.1}
+const HARM := {"whump": 1.4, "flood": 0.7, "spout": 0.65, "lava": 1.0, "gob": 0.6, "puddle": 0.4, "burst": 1.0, "club": 1.2, "lump": 0.7, "tail": 0.5, "swoop": 1.1, "jet": 1.0, "rump": 1.1}
 const TURNS := [["whump", "breath", "club"], ["swoop", "puff"]]                                                      # in turn, in its coat and out of it
 const SOFT := {"waits": 1.5, "flattened": 1.5, "coughs": 1.5, "topples": 1.5, "turtle": 1.5, "stuck": 1.5, "pants": 1.5, "flung": 1.5, "drops": 1.5, "bonks": 1.5, "dazed": 1.5}   # so much a blow does then
-const HURT := {"krak": 0.08, "turtle": 0.05, "bonk": 0.06, "flung": 0.08}                                            # of its HP: what weight does to it
+const HURT := {"krak": 0.065, "turtle": 0.05, "bonk": 0.045, "flung": 0.07}                                           # of its HP: what weight does to it
 const GROUND := Crater.GROUND
 const ROOM := Rect2(Stage.LEFT + 48, 94, 304, 164)     # where it stands,
 const SKY := Rect2(Stage.LEFT + 38, 84, 324, 182)      # and how far it flies
@@ -63,39 +64,52 @@ const WALKS := [32.0, 64.0]                            # px a second,
 const STRIDE := [2.67, 5.33]                           # and so many px for a drawing of its walk
 const CLOSE := 112.0                                   # px over the ground: it comes nearer than this for its lava, and its club;
 const AFAR := 200.0                                    # and is he further off than this, in its coat, it hops over to him
-const WHUMP := 34.0                                    # px: as wide as this it comes down,
+const FLAPS := 2                                       # so often on end
+const WHUMP := 80.0                                    # px: as wide as this it comes down,
 const HANGS := 42.0                                    # from so high,
 const FOLLOWS := 62.0                                  # px a second: so fast it comes after him up there (he walks 76),
 const OVER := [240.0, 380, 1250]                       # (but so fast over to him at first, so long, or till it is there)
-const STONE := [50.0, 68.0]                            # px over the ground: so far from it the golden stone is
+const STONE := [92.0, 114.0]                           # px over the ground: so far from it the golden stone is
+const SPOUTS := [6, 3, 2, 3]                           # the lake finds so many ways up: after a WHUMP, a blow of its tail, a swoop,
+const WELLS := 2200                                    # and once its coat has broken the rock, every so many ms
 const BACK := 42.0                                     # px: so high its back is
 const SPIN := 0.87                                     # its lava goes round after him, so much of a circle's radius a second,
 const TOO_MUCH := 2.2                                  # and with so much the one way it loses its balance
-const LEADS := 0.62                                    # so far behind him it begins
-const SPEWS := [84.0, 144.0]                           # px over the ground: so far its lava goes, at the least and at the most
-const BROAD := 18.0
+const LEADS := 0.8                                     # so far behind him it begins
+const SPEWS := [112.0, 206.0]                          # px over the ground: so far its lava goes, at the least and at the most,
+const BROAD := 32.0                                    # so broad,
+const THROWN := 390                                    # and every so many ms a gob of it flies off
 const CLUB := 72.0                                     # px over the ground: so far behind it its club comes down,
-const SMASH := 25.0                                    # so wide,
-const BACKS := 46.0                                    # and so far it steps back for that
-const FAST := 262.0                                    # px a second: it swoops,
-const WINGED := 17.0                                   # so wide,
+const SMASH := 66.0                                    # so wide,
+const SHAFT := 30.0                                    # its tail so broad,
+const BACKS := 64.0                                    # and so far it steps back for that;
+const CLUBS := 2                                       # so often: the last time it is stuck
+const FAST := 297.0                                    # px a second: it swoops,
+const WINGED := 34.0                                   # so wide,
 const DRIFTS := 128.0                                  # and so fast it gets into line with him before
 const HOVERS := 22.0
-const SWOOPS := 3
-const PUFFS := 2
-const JET := 84.0                                      # px over the ground: so far its breath goes,
-const FAN := 0.42                                      # so far to either side,
+const SWOOPS := 4
+const PUFFS := 3
+const JET := 168.0                                     # px over the ground: so far its breath goes,
+const FAN := 0.524                                     # so far to either side,
 const BLOWS := 520                                     # ms: as long as this it burns there;
 const THRUST := 232.0                                  # px a second: and it goes the other way
 const FLOATS := 7.0                                    # px: full of hot air it doesn't touch the ground
-const PIECES := 12
+const PIECES := 18
 const STAY := 6                                        # so many of them stay there
+const BURST := 96.0                                    # px over the ground: so wide it bursts
 const MOUTH := [Vector2(58, -17), Vector2(40, 3), Vector2(0, 11), Vector2(-42, 2), Vector2(-58, -18), Vector2(-40, -39), Vector2(0, -47), Vector2(42, -38)]       # out of its coat
 
 var roused := false                                    # it is out of its coat
 var turn_i := 0
 var walked := false
-var left_ := 0                                         # swoops or puffs still to come
+var left_ := 0                                         # swoops or puffs still to come,
+var flaps := 0                                         # and WHUMPs,
+var clubs_ := 0                                        # and blows of its tail
+var thrown := 0
+var wells := 0
+var every := WELLS
+var lit := 0
 var goal := Vector2.ZERO
 var at_ := Vector2.ZERO                                # where it comes down, or its club
 var from := Vector2.ZERO
@@ -127,9 +141,11 @@ func _ready() -> void:
 	speed = 0.0
 	high = 24.0
 	lingers = 5.2                                      # (Ember tries its wings, and lands)
-	rest_ms = 460
+	rest_ms = 340
 	for p in Crater.PICTURES:
 		pages.append(Game.tex(Crater.SHEET % p))
+	for p in ["rift", "blaze"]:
+		pages.append(Game.tex(Smithy.SHEET % p))
 	max_hp = HP
 	hp = max_hp
 	position = SPOT
@@ -145,6 +161,8 @@ func _ready() -> void:
 	lane.z_index = -1
 	lane.tone = marker.tone
 	lane.visible = false
+	marker.top = Crater.WALL
+	lane.top = Crater.WALL
 	for i in 2:
 		stars[i].near = i == 1
 		stars[i].visible = false
@@ -268,9 +286,9 @@ func harms(hero: Hero, move: String, at: Vector2) -> bool:
 	if dead or hero.dead or Game.now() < hero.safe_until:
 		return false
 	var blow := HEAVY.duplicate()
-	blow["knockback_px"] = {"lava": 18, "puddle": 6, "flood": 26, "tail": 12, "jet": 26}.get(move, 20)
-	if move in ["whump", "club", "swoop", "rump"]:
-		blow["toss_px"] = {"whump": 44.0, "club": 40.0}.get(move, 30.0)
+	blow["knockback_px"] = {"lava": 18, "puddle": 6, "flood": 26, "tail": 16, "jet": 26, "gob": 16}.get(move, 20)
+	if move in ["whump", "club", "swoop", "rump", "burst", "spout"]:
+		blow["toss_px"] = {"whump": 44.0, "club": 40.0, "burst": 40.0, "spout": 22.0}.get(move, 30.0)
 	if at.distance_to(hero.global_position) < 2.0:
 		at -= Vector2(0, 4)
 	hero.take_hit(roundi(damage * float(HARM[move])), at, blow, 0)
@@ -360,10 +378,12 @@ func _begin_turn(hero: Hero) -> void:
 	match attack:
 		"whump":
 			left_ = 0
+			flaps = FLAPS
 			_enter("crouches")
 		"breath":
 			_draws_breath(hero)
 		"club":
+			clubs_ = CLUBS
 			_turns_away(hero)
 		"swoop":
 			left_ = SWOOPS
@@ -409,11 +429,12 @@ func _own(t: int, hero: Hero) -> void:
 				keys.rattles(global_position, 2.0, 62.0)
 			if (over or Crater.far(hero.global_position, global_position) < CLOSE - 14.0) and _stood():
 				_begin_turn(hero)
-		"crouches":
+		"crouches", "again":
 			if k < 0.5:
 				_looks(hero)
 			if over:
 				dir = aim
+				left_ = 0
 				at_ = global_position
 				for x in [-26, 0, 26]:
 					Crater.puff(get_parent(), global_position + Vector2(x, 4), 2)
@@ -452,9 +473,21 @@ func _own(t: int, hero: Hero) -> void:
 		"waits":
 			if over:
 				_enter("gathers")
-		"gathers", "flips", "rolls", "frees":
+		"gathers":
 			if over:
-				_rest(rest_ms if state != "gathers" else 260)
+				flaps -= 1
+				if attack == "whump" and flaps > 0:    # it believes it can fly: so once more
+					_enter("again")
+				else:
+					_rest(200)
+		"frees":
+			if over and clubs_ > 0:
+				_turns_away(hero)
+			elif over:
+				_rest(rest_ms)
+		"flips", "rolls":
+			if over:
+				_rest(rest_ms)
 		"flattened":
 			if over:
 				_enter("gathers")
@@ -508,7 +541,8 @@ func _own(t: int, hero: Hero) -> void:
 			if not struck and ms >= STEP_MS:
 				_clubs(hero)
 			if over:
-				_enter("stuck")
+				clubs_ -= 1
+				_enter("frees" if clubs_ > 0 else "stuck")
 		"stuck":
 			if ms / 420 > left_:                       # it tugs
 				left_ += 1
@@ -550,11 +584,16 @@ func _flies(hero: Hero, ms: int, k: float, over: bool, dt: float) -> void:
 			if ms / 60 > cracked:
 				cracked = ms / 60
 				Crater.shards(get_parent(), global_position, 1, Crater.HOT, 10.0, 8.0)
+			paced += FAST * dt
+			if paced > 42.0 and Crater.rim(global_position) > 10.0:                                  # (it is red-hot: what it flies over burns)
+				paced = 0.0
+				Crater.Puddle.lies(self, global_position - (goal - from).normalized() * 14.0 + Vector2(randf_range(-3, 3), 0))
 			if global_position.distance_to(goal) < 1.0 or over:
 				lane.visible = false
 				if blocked != null:
 					_bonks()
 					return
+				_spouts(hero, SPOUTS[2])
 				left_ -= 1
 				if left_ > 0:
 					_enter("hovers")
@@ -633,12 +672,17 @@ func _physics_process(dt: float) -> void:
 	var hero := Lesson.hero_of(self)
 	if hero == null or state_at < 0 or dead:
 		return
+	if SOFT.has(state) or state == "sheds":
+		wells = Game.now()
+	elif roused and Game.now() - wells > every:        # (the rock is broken)
+		wells = Game.now()
+		_spouts(hero, SPOUTS[3])
 	if flood.burns(hero.global_position) and hero.sprite.position.y >= 0.0:
 		harms(hero, "flood", hero.global_position + (hero.global_position - Vector2(120, 170)).normalized() * 8.0)
 
 
 func _striking() -> bool:
-	return OWN.has(state) and not state in ["sleeps", "wakes", "walks", "crouches", "waits", "flattened", "inhales", "coughs", "turtle", "turns", "winds", "stuck", "hovers", "pants", "fills", "dazed"]
+	return OWN.has(state) and not state in ["sleeps", "wakes", "walks", "crouches", "again", "waits", "flattened", "inhales", "coughs", "turtle", "turns", "winds", "stuck", "hovers", "pants", "fills", "dazed"]
 
 
 func _drawing(loop: bool) -> int:
@@ -699,10 +743,10 @@ func _seesaw(here: Vector2, hero: Hero, his: bool) -> void:
 	for i in keys.all.size():
 		var q: Vector2 = keys.all[i][0]
 		var d := Crater.far(q, here)
-		if d < STONE[0] or d > STONE[1] or Crater.rim(q) < 36.0 or _walls().any(func(c): return c.grow_individual(16, 10, 16, 14).has_point(q) or Boss._cuts(c.grow(4), here, q)):
+		if d < STONE[0] or d > STONE[1] or Crater.rim(q) < (24.0 if his else Crater.Shore.IN + 10.0) or _walls().any(func(c): return c.grow_individual(16, 10, 16, 14).has_point(q) or Boss._cuts(c.grow(4), here, q)):
 			continue
-		var off := Crater.far(q, hero.global_position)
-		var cost: float = off if his else absf(off - 54.0) + randf() * 26.0
+		var off := q.distance_to(hero.global_position)
+		var cost: float = off if his else absf(off - 58.0) + randf() * 18.0
 		if cost < least:
 			least = cost
 			best = i
@@ -717,9 +761,11 @@ func _whumps(hero: Hero) -> void:
 	shore.land()
 	Game.shake(7, 420)
 	Crater.whump(get_parent(), global_position)
-	keys.rattles(global_position, 7.0, 150.0)
-	keys.dips(global_position)
+	Crater.rift(get_parent(), global_position, 1)
+	keys.rattles(global_position, 9.0, 190.0)
+	keys.dips(global_position, 58.0)
 	flood.comes()
+	_spouts(hero, SPOUTS[0])
 	var up_he_goes := keys.on(hero.global_position) and not hero.dead and hero.sprite.position.y >= 0.0
 	if marker.holds(hero.global_position):
 		harms(hero, "whump", global_position)
@@ -736,6 +782,7 @@ func _whumps(hero: Hero) -> void:
 func _krak() -> void:
 	## All of his weight, on top of all of its own.
 	var hero := Lesson.hero_of(self)
+	flaps = 0
 	Crater.say(get_parent(), global_position + Vector2(0, -92), "KRAK!", true)
 	Crater.shards(get_parent(), global_position + Vector2(0, 2), 16, Crater.BLACK + Crater.HOT, 44.0, 14.0)
 	Game.shake(6, 360)
@@ -746,6 +793,20 @@ func _krak() -> void:
 		return
 	_enter("flattened")
 	_hurts("krak")
+
+
+func _spouts(hero: Hero, n: int) -> void:
+	## What comes down on the rock presses the lake up through it: right by him, and elsewhere.
+	var box := Rect2(Stage.LEFT + 30, 66, 340, 210)
+	var got: Array[Vector2] = [(hero.global_position + hero.velocity * 0.25).clamp(box.position, box.end)]
+	for i in 90:
+		if got.size() >= n:
+			break
+		var q := box.position + Vector2(randf(), randf()) * box.size
+		if Crater.far(q, global_position) > 50.0 and got.all(func(p): return Crater.far(p, q) > 74.0):
+			got.append(q)
+	for i in got.size():
+		Crater.Spout.rises(self, got[i], 60 + i * 70)
 
 
 func _beside(p: Vector2) -> Vector2:
@@ -807,13 +868,16 @@ func _goes_round(hero: Hero, ms: int, dt: float) -> void:
 	stream.up = _mouth(way)
 	stream.reach = _spat(move_toward(stream.reach, clampf(to.length() + 8.0, SPEWS[0], SPEWS[1]), 110.0 * dt))
 	var end := stream.end()
-	if ms > 200 and Game.now() - dripped > 150 and Crater.rim(end) > 4.0:
+	if ms > 200 and Game.now() - dripped > 180 and Crater.rim(end) > 4.0:
 		dripped = Game.now()
-		Crater.Puddle.lies(self, end + Vector2(randf_range(-3, 3), randf_range(-2, 2)))
+		Crater.Puddle.lies(self, end + Vector2(randf_range(-6, 6), randf_range(-4, 4)))
+	if ms > 420 and Game.now() - thrown > THROWN:      # as fast as that it doesn't keep all of it
+		thrown = Game.now()
+		Crater.Gob.flies(self, end, (end + Crater.toward(way + randf_range(-0.9, 0.9)) * randf_range(46, 116)).clamp(Vector2(Stage.LEFT + 24, 56), Vector2(Stage.RIGHT - 24, 280)))
 	if ms > 160 and hero.sprite.position.y >= 0.0:
 		var w := Vector2.from_angle(way)
 		var along := to.dot(w)
-		if along > 18.0 and along < stream.reach + 10.0 and absf(to.cross(w)) < BROAD:
+		if along > 18.0 and along < stream.reach + 10.0 and absf(to.cross(w)) < BROAD or Crater.far(hero.global_position, end) < BROAD:
 			harms(hero, "lava", global_position + Crater.toward(way) * maxf(0.0, along - 12.0))
 	var lean := absf(wound) / TOO_MUCH
 	if lean > 0.55 and ms / 150 != cracked:            # it slips
@@ -865,7 +929,7 @@ func _aims_club(hero: Hero) -> void:
 	at_ = goal + _club()
 	marker.mark(at_, SMASH)
 	marker.lean = GROUND.y
-	lane.mark(goal + _club() * 0.4, 16.0, _club() * 0.4)
+	lane.mark(goal + _club() * 0.4, SHAFT, _club() * 0.4)
 	lane.lean = GROUND.y
 
 
@@ -875,12 +939,12 @@ func _clubs(hero: Hero) -> void:
 	marker.land()
 	lane.land()
 	Game.shake(6, 320)
-	Crater.once(get_parent(), "crack", Vector2i(80, 44), Vector2i(40, 22), at_, 0, -6, 380)
-	Crater.shards(get_parent(), at_, 10, Crater.BLACK + Crater.HOT, 8.0)
-	for i in 4:
-		Crater.puff(get_parent(), at_ + Vector2([-20, 20, -10, 12][i], [0, 0, 7, -7][i]), 2)
-	Crater.say(get_parent(), at_ + Vector2(0, -34), "THUMP!")
-	keys.rattles(at_, 6.0, 90.0)
+	Crater.rift(get_parent(), at_, 0)
+	Crater.whump(get_parent(), at_, "THUMP!", -44.0)
+	Crater.shards(get_parent(), at_, 8, Crater.BLACK, 0.0, 30.0)
+	keys.rattles(at_, 6.0, 130.0)
+	keys.dips(at_, 46.0)
+	_spouts(hero, SPOUTS[1])
 	if marker.holds(hero.global_position) or lane.holds(hero.global_position):
 		harms(hero, "club", global_position)
 
@@ -896,6 +960,11 @@ func _goes_dark() -> void:
 
 
 func _sheds(hero: Hero, ms: int) -> void:
+	if not struck and ms > 260:                        # so wide it will burst
+		if not marker.visible:
+			marker.mark(global_position, BURST)
+			marker.lean = GROUND.y
+		marker.progress = (ms - 260) / 1440.0
 	for i in 3:                                        # it cracks: once, twice, and again
 		if cracked == i and ms >= [900, 1150, 1400][i]:
 			cracked += 1
@@ -909,9 +978,15 @@ func _sheds(hero: Hero, ms: int) -> void:
 	high = 18.0
 	turn_i = 0
 	walked = false
-	rest_ms = 380
+	rest_ms = 240
 	Game.shake(8, 520)
+	if marker.holds(hero.global_position):
+		harms(hero, "burst", global_position)
+	marker.land()
+	Crater.rift(get_parent(), global_position, 1)
 	Crater.whump(get_parent(), global_position, "KRAAAK!", -96.0)
+	for i in 8:
+		Crater.thud(get_parent(), global_position + Crater.toward(i * PI / 4.0 + 0.4) * 66.0, 40)
 	Crater.shards(get_parent(), global_position, 20, Crater.BLACK + Crater.HOT, 40.0, 22.0)
 	keys.rattles(global_position, 7.0, 150.0)
 	var spots := _places(hero)
@@ -1048,7 +1123,8 @@ func _lets_go() -> void:
 	stream.up = MOUTH[dir]
 	stream.way = dir * PI / 4.0
 	stream.reach = JET
-	stream.thick = Vector2(3.0, 11.0)
+	stream.thick = Vector2(4.0, 13.0)
+	lit = 0
 	stream.falls = false
 	stream.starts()
 	dripped = Game.now()
@@ -1065,15 +1141,21 @@ func _jets(hero: Hero, ms: int, dt: float) -> void:
 	if left_ == 1 and not struck and to.length() < WINGED + 6.0:
 		struck = harms(hero, "rump", global_position + w * GROUND * 40.0)
 	if ms >= BLOWS:
-		stream.reach = maxf(66.0, stream.reach - 60.0 * dt)
+		stream.reach = maxf(66.0, stream.reach - 280.0 * dt)
 		return
-	if to.length() > 14.0 and to.length() < JET and absf(w.angle_to(to)) < FAN and hero.sprite.position.y >= 0.0:
-		harms(hero, "jet", global_position)
-	if Game.now() - dripped > 84:
+	if marker.holds(hero.global_position) and hero.sprite.position.y >= 0.0:                      # (its breath burns where the fan was, however far it has flown from there)
+		harms(hero, "jet", from)
+	if Game.now() - dripped > 74:
 		dripped = Game.now()
-		var at := global_position + (w * randf_range(52.0, 78.0)).rotated(randf_range(-0.3, 0.3)) * GROUND
+		var at := from + (w * randf_range(40.0, 144.0)).rotated(randf_range(-0.43, 0.43)) * GROUND
 		if Crater.rim(at) > 6.0:
 			Crater.Puddle.lies(self, at)
+	while lit < mini(7, ms / 32):                      # and where it goes the floor burns
+		lit += 1
+		for off: float in [-0.38, 0.0, 0.38]:
+			var at := from + (w * (14.0 + 21.0 * lit)).rotated(off + (0.14 if lit % 2 else -0.14)) * GROUND
+			if Crater.rim(at) > 4.0:
+				Smithy.once(get_parent(), "blaze", Vector2i(72, 64), Vector2i(36, 54), at + Vector2(0, 2), lit % 2, 0, 58)
 
 
 # ---- its end
@@ -1092,6 +1174,8 @@ func on_death() -> void:
 			n.fall.call_deferred()
 		elif n is Crater.Lump:
 			n.stays = -1
+		elif n is Crater.Spout:
+			n.queue_free()
 	create_tween().tween_property(self, "lift", 0.0, 0.26)
 	var hero := get_tree().get_first_node_in_group("hero") as Node2D
 	create_tween().tween_property(self, "global_position", _seen(global_position, global_position - hero.global_position if hero else Vector2.DOWN), 0.26).set_ease(Tween.EASE_OUT)

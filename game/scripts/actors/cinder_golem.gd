@@ -3,11 +3,12 @@ extends Boss
 ## The Cinder Golem (docs/script/arc-5-two-pairs-of-hands.md, chapter 14): the Forge Warden, a stove on two legs with a hammer for a hand. "Now it just... makes, and
 ## never finishes." So Lio finishes: all that is hot takes one blow of his, TING!, and is done, and then it comes home. What has gone black is scrap. What the fight is
 ## made of is in smithy.gd. The numbers are the preview page's, too (page/js/boss-data.js, combat-golem.js):
-## Klang: whoever comes too near gets the hammer, later thrice. Half-made Swords: it tears them out of its belly and throws them; they stick there and glow.
-## The Anvil: it throws it up out of the picture, and its shadow follows him; whoever stands under it as it comes down... and that may be the golem itself: BONK!
-## Two at One Anvil: where it came down it forges: a cross of fire with each blow, once straight, once aslant; and after each the bar takes one blow of Lio's.
-## Bellows: it breathes in, its grate stands open, and one blow then slams it shut. Else there comes out what was in there.
-## The Great Sword: it empties its crucible into the mould of the floor, and hammers where Lio is. Three flaws, while it is hot; or it smashes it, as it does with all.
+## Klang: whoever comes too near gets the hammer, twice, later thrice. Half-made Swords: it tears them out of its belly by the handful, and throws them; they stick
+## there and glow. The Anvil: it throws it up out of the picture, and its shadow follows him; down it comes, up it jumps again and is after him; and whoever stands
+## under it as it comes down... that may be the golem itself: BONK! Two at One Anvil: where it stays it forges: a cross of fire with each blow, to the walls, once
+## straight, once aslant; and after each the bar takes one blow of Lio's. Bellows: it breathes in, its grate stands open, and one blow then slams it shut. Else there
+## comes out what was in there. The Great Sword: it empties its crucible into the three moulds of the floor, and hammers where Lio is, with fire to both sides, and
+## drops of iron that fly up. Three flaws in each, while they are hot; or all that is left of them bursts.
 
 ## The states of its moves: ms in the first and the second half of the fight, the action, and which of its drawings are shown over that time (none: it loops, or
 ## has a way of its own).
@@ -16,8 +17,8 @@ const OWN := {
 	"sees": [560, 560, "idle", []],
 	"walks": [2600, 2200, "walk", []],                 # (or until it is near)
 	"goes": [2600, 2600, "walk", []],                  # (or until it is there)
-	"raises": [620, 520, "klang_windup", [0, 1, 2, 3]],
-	"again": [415, 380, "klang_windup", [2, 3, 3]],
+	"raises": [775, 675, "klang_windup", [0, 1, 2, 3]],
+	"again": [605, 540, "klang_windup", [2, 3, 3]],
 	"strikes": [498, 498, "klang", [0, 1, 2, 3, 4, 5]],
 	"draws": [249, 249, "draw", [0, 1, 2]],
 	"throws": [415, 415, "throw", [0, 1, 2, 3, 4]],
@@ -25,15 +26,15 @@ const OWN := {
 	"hurls": [332, 332, "hurl", [0, 1, 2, 3]],
 	"hunts": [0, 0, "walk", []],
 	"lays": [332, 332, "draw", [0, 1, 2, 2]],
-	"forges": [913, 830, "forge", []],
+	"forges": [875, 775, "forge", []],
 	"gapes": [1700, 1700, "idle", []],                 # (or until it comes home)
 	"bonked": [249, 249, "bonk", [0, 1, 2]],
-	"stub": [2700, 2400, "stub", []],
+	"stub": [2300, 2000, "stub", []],
 	"pops": [332, 332, "pop", [0, 1, 2, 3]],
 	"reels": [332, 332, "reel", [0, 1, 2, 3]],
-	"dazed": [2500, 2200, "daze", []],
+	"dazed": [2200, 1900, "daze", []],
 	"rises": [332, 332, "rise", [0, 1, 2, 3]],
-	"breathes": [1350, 1150, "breathe", []],
+	"breathes": [1390, 1110, "breathe", []],
 	"blows": [415, 415, "blow", [0, 1, 2, 2, 3]],
 	"chokes": [498, 498, "choke", [0, 1, 2, 3, 4, 5]],
 	"beats": [664, 664, "beat", [0, 1, 2, 3, 4, 4, 5, 5]],
@@ -43,51 +44,64 @@ const OWN := {
 	"shakes": [830, 830, "shake", [0, 1, 2, 3, 4, 5]],
 }
 const STEP_MS := 83                                    # a drawing
-const HARM := {"klang": 1.1, "sword": 0.8, "anvil": 1.4, "ray": 0.9, "blast": 1.1, "iron": 0.7, "splinter": 0.9}
+const HARM := {"klang": 0.9, "sword": 0.62, "anvil": 1.15, "ray": 0.75, "blast": 0.93, "iron": 0.62, "drop": 0.53, "splinter": 0.49}
 const TURNS := [["swords", "klang", "anvil", "bellows"], ["great", "swords", "klang", "anvil", "bellows"]]                                # in turn, in each half
 const SOFT := {"dazed": 1.5, "stub": 1.5, "reels": 1.5, "bonked": 1.5, "chokes": 1.5}                                  # so much a blow does then
-const HURT := {"sword": 0.02, "forge": 0.055, "bonk": 0.05, "choke": 0.04, "great": 0.11}                              # of its HP: its own works
+const HURT := {"sword": 0.008, "forge": 0.05, "bonk": 0.05, "choke": 0.04, "great": 0.06}                              # of its HP: its own works
 const GROUND := Smithy.GROUND
 const ROOM := Rect2(Stage.LEFT + 38, 86, 324, 194)                  # where it stands
 const SPOT := Vector2(120, 130)
 const HP := 1650
 const WALKS := [50.0, 58.0]                            # px a second,
 const STRIDE := 3.8                                    # and so many px for a drawing of its walk
-const NEAR := 58.0                                     # px over the ground: as near as this it gets the hammer,
-const CLOSE := 118.0                                   # and as near as this it comes for its bellows,
-const HAMMERS := 78.0                                  # or, when it is its hammer's turn, for that
+const NEAR := 64.0                                     # px over the ground: as near as this it gets the hammer,
+const CLOSE := 170.0                                   # and as near as this it comes for its bellows,
+const HAMMERS := 112.0                                 # or, when it is its hammer's turn, for that
 const HITS := [Vector2(45, 4), Vector2(25, 15), Vector2(-9, 18), Vector2(-38, 10), Vector2(-45, -4), Vector2(-25, -15), Vector2(9, -18), Vector2(38, -10)]                    # there its hammer comes down
 const GRIPS := [Vector2(39, -8), Vector2(42, 5), Vector2(20, 16), Vector2(-13, 17), Vector2(-39, 8), Vector2(-42, -5), Vector2(-20, -16), Vector2(13, -17)]                 # there its hand lets go,
 const LETS_GO := 50.0                                  # so high up
 const MOUTH := [Vector2(17, -31), Vector2(12, -27), Vector2(0, -25), Vector2(-12, -27), Vector2(-17, -31), Vector2(-12, -36), Vector2(0, -38), Vector2(12, -36)]            # its grate,
 const STACK := [Vector2(-4, -90), Vector2(2, -90), Vector2(14, -87), Vector2(17, -82), Vector2(16, -80), Vector2(-2, -76), Vector2(-14, -79), Vector2(-17, -84)]             # and its chimney
-const KLANG := 30.0                                    # px: as wide as this its blow is,
-const LUNGE := 40.0                                    # and so far it steps for that
-const KLANGS := [1, 3]
-const BLOWS := [2, 3]                                  # and so many when it has come for that
-const THROWS := [3, 5]
+const KLANG := 64.0                                    # px: as wide as this its blow is,
+const LUNGE := 74.0                                    # and so far it steps for that
+const KLANGS := [2, 3]
+const BLOWS := [3, 4]                                  # and so many when it has come for that
+const THROWS := [3, 4]                                 # handfuls of swords,
+const AT_ONCE := [3, 4]                                # so many in each,
+const BETWEEN := 76.0                                  # px from one to the next
 const BEHIND := Vector2(0, -15)                        # of the anvil: there it works
 const CALLS := 110.0                                   # px: when it is further off than this it calls it,
 const BESIDE := 56.0                                   # as near as this
 const FOLLOWS := [56.0, 62.0]                          # px a second: the shadow (he walks 76)
 const OVER := 320.0                                    # (and so fast it comes over to him, at first,
 const OVER_MS := 500                                   # so long)
-const FOLLOWED := [1450, 1300]                         # ms, and then it stays where it is,
-const LOCKED := 370                                    # so long
-const UNDER := 30.0                                    # px: whoever is as near as this is under it;
+const FOLLOWED := [1050, 885]                          # ms, and then it stays where it is,
+const LOCKED := 760                                    # so long
+const FALLS := [2, 3]                                  # it comes down so often: up it jumps again,
+const BOUNCES := 178.0                                 # and is after him, px a second,
+const AFTER := 540                                     # ms,
+const WAITS := 655                                     # and stays there so long
+const UNDER := 92.0                                    # px: whoever is as near as this is under it;
 const BROAD := 46.0                                    # the golem's shoulders are broader
 const KEEPS := 62.0                                    # (the golem doesn't come nearer to him than this, meanwhile)
-const STROKES := [3, 4]
+const STROKES := [4, 6]
 const TINGS := [2, 3]
-const RAY := 124.0                                     # px over the ground
-const RAY_WIDE := 18.0
-const GUARD_WIDE := 10.0                               # half as wide as the guard of the great sword (the rest of it is its blade)
-const REACH := 152.0                                   # of its bellows,
-const FAN := 0.55                                      # so far to either side
+const RAY_WIDE := 34.0                                 # px over the ground
+const GUARD_WIDE := 10.0                               # half as wide as the guard of a great sword (the rest of it is its blade)
+const REACH := 262.0                                   # of its bellows,
+const FAN := PI / 4.0                                      # so far to either side
 const OPENS := 0.56                                    # of its breath: then its grate stands open
+const BREATHS := [1, 2]
 const PULL := 26.0                                     # px a second
 const HAUL := Vector2(160, 88)                         # there it has its chain in its hand
-const STATION := Vector2(165, 4)                       # and here it stands beside the great sword, below a flaw
+const STATION := Vector2(45, 4)                        # and here it stands beside a great sword, below a flaw;
+const HURRIES := 2.3                                   # from one to the next it hurries
+const FLAWED := 40.0                                   # px: as wide as this its blow on a flaw is,
+const BOTH := 30.0                                     # and the fire to both sides,
+const DROPS := 5                                       # and so many drops of iron fly up
+const CHIPS := 4                                       # splinters out of each flaw,
+const CHIP := [113.0, 208.0]                           # px a second,
+const POPS := 72                                       # ms from one flaw to the next
 
 var roused := false                                    # the second half of the fight
 var turn_i := 0
@@ -104,9 +118,15 @@ var straight := false
 var paced := 0.0                                       # px it has walked
 var stays := 0                                         # ms: its head is in its shoulders
 var smoked := 0
-var alight := -1                                       # its bellows blow since then
+var alight := -1                                       # its bellows blow since then,
+var breaths := 0                                       # and so often still
+var falls := 0                                         # of its anvil, still to come
+var aslant := 0.0                                      # so this handful of swords lies
+var spots: Array[Vector2] = []
+var pops_: Array = []                                  # of each flaw that is still to burst: when, and where
 var anvil := Smithy.Anvil.new()
-var great := Smithy.Great.new()
+var greats: Array[Smithy.Great] = [Smithy.Great.new(0), Smithy.Great.new(1), Smithy.Great.new(2)]
+var channel := Smithy.Channel.new()
 var crucible := Smithy.Crucible.new()
 var hall := Drift.Snow.new()
 var rays: Array[Marker] = []
@@ -120,7 +140,7 @@ func _ready() -> void:
 	high = 34.0
 	speed = 0.0
 	lingers = 5.0                                      # (the Warden takes its time, and then the crucible cracks)
-	rest_ms = 460
+	rest_ms = 320
 	for p in Smithy.PICTURES:
 		pages.append(Game.tex(Smithy.SHEET % p))
 	max_hp = HP
@@ -134,8 +154,10 @@ func _ready() -> void:
 	hall.material.set_shader_parameter("whole", 0)
 	hall.material.set_shader_parameter("trodden", 1)
 	hall.began = 0                                     # (it lies there already)
-	for i in 6:
+	marker.top = Smithy.WALL
+	for i in 9:
 		var m := Marker.new()
+		m.top = Smithy.WALL
 		m.z_index = -1
 		m.tone = marker.tone
 		m.visible = false
@@ -149,8 +171,10 @@ func _ready() -> void:
 	add_child(lure)
 	anvil.it = self
 	anvil.position = SPOT - BEHIND
-	great.it = self
-	for n in [hall, anvil, great, crucible, draught, Smithy.Embers.new()] + rays:
+	channel.it = self
+	for g in greats:
+		g.it = self
+	for n in [hall, channel, anvil, crucible, draught, Smithy.Embers.new()] + greats + rays:
 		get_parent().add_child.call_deferred(n)
 	state = "works"
 	state_at = -1
@@ -236,9 +260,9 @@ func harms(hero: Hero, move: String, at: Vector2) -> bool:
 	if dead or hero.dead or Game.now() < hero.safe_until:
 		return false
 	var blow := HEAVY.duplicate()
-	blow["knockback_px"] = {"sword": 14, "iron": 30, "ray": 18, "blast": 26}.get(move, 22)
+	blow["knockback_px"] = {"sword": 14, "iron": 30, "ray": 18, "blast": 26, "drop": 16, "splinter": 18}.get(move, 22)
 	if move in ["klang", "anvil", "splinter"]:
-		blow["toss_px"] = {"anvil": 46.0, "klang": 34.0}.get(move, 26.0)
+		blow["toss_px"] = {"anvil": 46.0, "klang": 34.0}.get(move, 20.0)
 	if at.distance_to(hero.global_position) < 2.0:
 		at -= Vector2(0, 4)
 	hero.take_hit(roundi(damage * float(HARM[move])), at, blow, 0)
@@ -268,7 +292,7 @@ func takes(how: String, at: Vector2) -> void:
 	if dead:
 		return
 	if how == "great":
-		stays = 3600
+		stays = 2400
 		_bonk(how)
 		return
 	Smithy.once(get_parent(), "ting", Vector2i(72, 72), Vector2i(36, 36), global_position + Vector2(0, -38), 0, 3, 50)
@@ -312,7 +336,7 @@ func _rest(ms: int) -> void:
 func _next(hero: Hero) -> void:
 	if not roused and hp * 2 <= max_hp:                # its seams burst
 		roused = true
-		rest_ms = 340
+		rest_ms = 220
 		turn_i = 0
 		walked = false
 		since = 0
@@ -358,6 +382,7 @@ func _begin_turn(hero: Hero) -> void:
 			else:
 				_goes(anvil.global_position + BEHIND, _lifts)
 		"bellows":
+			breaths = BREATHS[int(roused)]
 			_fans(hero)
 			_enter("breathes")
 		"great":
@@ -413,8 +438,8 @@ func _own(t: int, hero: Hero) -> void:
 			var to := goal - global_position
 			if to.length() > 1.5:
 				_face(to)
-				if straight or over:                   # (where there is no wall, or nothing else helps)
-					var on := global_position.move_toward(goal, WALKS[int(roused)] * (1.0 if absf(to.x) > absf(to.y) or goal == HAUL else 0.86) * dt)
+				if straight or over:                   # (where there is no wall, or nothing else helps; and to a great sword it hurries)
+					var on := global_position.move_toward(goal, WALKS[int(roused)] * (HURRIES if straight else 1.0) * (1.0 if absf(to.x) > absf(to.y) or goal == HAUL else 0.86) * dt)
 					paced += on.distance_to(global_position)
 					global_position = on
 				else:
@@ -425,7 +450,7 @@ func _own(t: int, hero: Hero) -> void:
 				if dir == aim and _stood():
 					then.call(hero)
 		"raises", "again":
-			if k < (0.55 if state == "raises" else 0.4) and attack == "klang":
+			if k < (0.35 if state == "raises" else 0.14) and attack == "klang":
 				_aims_at(hero)
 			marker.progress = k
 			for m in rays:
@@ -445,7 +470,8 @@ func _own(t: int, hero: Hero) -> void:
 		"draws":
 			_looks(hero)
 			_rings(hero)
-			marker.progress = k * 0.3
+			for i in spots.size():
+				rays[i].progress = k * 0.3
 			if over:
 				dir = aim
 				_enter("throws")
@@ -454,8 +480,9 @@ func _own(t: int, hero: Hero) -> void:
 				_rings(hero)
 			elif not struck:
 				struck = true
-				marker.visible = false
-				Smithy.Sword.thrown(self, global_position + GRIPS[dir], LETS_GO, at_)
+				_dark()
+				for to in spots:
+					Smithy.Sword.thrown(self, global_position + GRIPS[dir], LETS_GO, to)
 			if over:
 				left_ -= 1
 				if left_ > 0:
@@ -517,7 +544,9 @@ func _own(t: int, hero: Hero) -> void:
 			if over:
 				_enter("rises")
 		"pops", "rises":
-			if over:
+			if over and greats.any(func(g): return g.there()):              # (there is still iron in the floor)
+				_station(hero)
+			elif over:
 				_rest(240)
 		"breathes":
 			if k < 0.5:
@@ -534,7 +563,13 @@ func _own(t: int, hero: Hero) -> void:
 			if alight >= 0 and t - alight < 300 and marker.holds(hero.global_position):
 				harms(hero, "blast", global_position)
 			if over:
-				_rest(rest_ms)
+				breaths -= 1
+				if breaths > 0:
+					_looks(hero)
+					_fans(hero)
+					_enter("breathes")
+				else:
+					_rest(rest_ms)
 		"chokes":
 			if ms / 90 > left_:
 				left_ += 1
@@ -557,28 +592,30 @@ func _own(t: int, hero: Hero) -> void:
 			elif over:
 				_rest(120)
 		"hauls":
-			for i in 2:
+			for i in 6:
 				rays[i].progress = k
 			if not struck and k > 0.45:
 				struck = true
 				crucible.turns("tips")
 				Game.shake(2, 200)
-				if absf(anvil.global_position.x - Smithy.Great.MIDDLE) < 44.0:       # out of the way
-					anvil.hops(_place(Vector2(192.0 if anvil.global_position.x > Smithy.Great.MIDDLE else 48.0, anvil.global_position.y)))
+				if greats.any(func(g): return absf(anvil.global_position.x - g.middle) < 44.0):                  # out of the way
+					anvil.hops(_place(Vector2(183.0 if anvil.global_position.x > 120.0 else 57.0, maxf(anvil.global_position.y, 140.0))))
 			if over:
 				_enter("pours")
 		"pours":
-			var r := great.rows()                      # (what is red has still to come)
-			rays[0].position.y = Smithy.Great.AT.y + 2.0 + r
-			rays[0].line.y = maxf(1.0, Smithy.Great.CELL.y - 6.0 - r)
-			rays[0].visible = r < Smithy.Great.CELL.y - 8.0
-			rays[1].visible = r < Smithy.Great.GUARD[1]
-			for i in 2:
+			for g in greats:                           # (what is red has still to come)
+				var r := g.rows()
+				rays[g.which * 2].position.y = Smithy.Great.TOP + 2.0 + r
+				rays[g.which * 2].line.y = maxf(1.0, Smithy.Great.CELL.y - 6.0 - r)
+				rays[g.which * 2].visible = r < Smithy.Great.CELL.y - 8.0
+				rays[g.which * 2 + 1].visible = r < Smithy.Great.GUARD[1]
+			for i in 6:
 				rays[i].progress = 1.0
 			if not struck and ms >= 40:
 				struck = true
 				crucible.turns("pours")
-				great.runs()
+				for g in greats:
+					g.runs()
 			if over:
 				_dark()
 				crucible.turns("rights")
@@ -597,9 +634,15 @@ func _physics_process(dt: float) -> void:
 	var hero := Lesson.hero_of(self)
 	if hero == null or state_at < 0:
 		return
-	if not dead and great.burns(hero.global_position) and hero.sprite.position.y >= 0.0:
-		harms(hero, "iron", Vector2(minf(119.0, hero.global_position.x - 1.0) if hero.global_position.x >= 120.0 else 121.0, hero.global_position.y))
+	var p := hero.global_position
+	if not dead and hero.sprite.position.y >= 0.0 and greats.any(func(g): return g.burns(p)):          # out to the side it drives him; and out of the channel, down
+		var mid := 120.0
+		for g in greats:
+			mid = g.middle if absf(p.x - g.middle) < absf(p.x - mid) else mid
+		harms(hero, "iron", p - Vector2(0, 4) if p.y < Smithy.Great.TOP else Vector2(minf(mid - 1.0, p.x - 1.0) if p.x >= mid else maxf(mid + 1.0, p.x + 1.0), p.y))
 	var t := Game.now()
+	while not dead and not pops_.is_empty() and t >= int(pops_[0][0]):
+		_bursts(pops_.pop_front()[1])
 	lure.glint.position = MOUTH[dir]
 	lure.shows(9, gapes_open())
 	draught.blows = state == "breathes"
@@ -653,30 +696,37 @@ func _aims_at(hero: Hero) -> void:
 
 
 func _strikes(hero: Hero) -> void:
-	marker.land()
-	Game.shake(5, 260)
+	if marker.visible:
+		marker.land()
+	Game.shake(7, 320)
 	match attack:
 		"klang":
 			global_position = goal
-			Smithy.klangs(get_parent(), at_)
-			_soots(at_, 16.0)
+			Smithy.crash(get_parent(), at_, 0)
+			_soots(at_, 50.0)
 			if marker.holds(hero.global_position):
 				harms(hero, "klang", at_)
 		"great":                                       # on the flaw, and the fire goes to both sides
-			Smithy.klangs(get_parent(), at_)
+			Smithy.crash(get_parent(), at_, 0)
 			for i in 2:
 				rays[i].land()
 			Smithy.Fire.runs(self, rays.slice(0, 2))
-		"smash":
+			_drops(hero)
+		"smash":                                       # all that isn't done of them bursts, one flaw after another, in no order
 			Smithy.klangs(get_parent(), at_)
-			for i in 3:
-				if not great.done[i]:
-					Smithy.shards(get_parent(), Vector2(120, Smithy.Great.FLAWS[i]), 9, Smithy.BLACK, 6.0, 26.0)
+			var all: Array[Vector2] = []
+			for g in greats:
+				if g.there():
+					for i in 3:
+						if not g.done[i]:
+							all.append(Vector2(g.middle, Smithy.Great.FLAWS[i]))
+					g.ends()
+			all.shuffle()
 			for m in rays:
 				if m.visible:
 					m.land()
-					Smithy.Splinter.flies(self, m)
-			great.ends()
+			for i in all.size():
+				pops_.append([Game.now() + i * POPS, all[i]])
 
 
 func _struck(hero: Hero) -> void:
@@ -691,20 +741,31 @@ func _struck(hero: Hero) -> void:
 		"great":
 			_station(hero)
 		"smash":
-			_rest(rest_ms)
+			_rest(rest_ms + 1100)                      # (till most of the splinters have flown)
 
 
 # ---- Half-made Swords
 
 func _draws(hero: Hero) -> void:
+	marker.visible = false
+	_dark()
+	aslant = randf_range(-0.7, 0.7)
 	_rings(hero)
 	_enter("draws")
 
 
 func _rings(hero: Hero) -> void:
+	## A handful: one for him, one to each side of that, across its way to him; and later one for where he will be. No two handfuls lie alike.
 	at_ = hero.global_position
-	marker.mark(at_, Smithy.Sword.WIDE)
-	marker.lean = GROUND.y
+	var side := Smithy.toward(((at_ - global_position) / GROUND).angle() + PI / 2.0 + aslant) * BETWEEN
+	spots.assign([at_, at_ + side, at_ - side])
+	if AT_ONCE[int(roused)] > 3:
+		var on := hero.velocity * (Smithy.Sword.FLIES + 170) / 1000.0
+		spots.append(at_ + (on if on.length() > 20.0 else Vector2(side.y * 2.0, -side.x * 0.5) * 0.8))
+	for i in spots.size():
+		spots[i] = spots[i].clamp(Smithy.FLOOR.position, Smithy.FLOOR.end).round()
+		rays[i].mark(spots[i], Smithy.Sword.WIDE)
+		rays[i].lean = GROUND.y
 
 
 func scraps() -> void:
@@ -722,41 +783,54 @@ func _lifts(_hero: Hero) -> void:
 	if anvil.coming or anvil.how == Smithy.Anvil.HOPS:                    # (it isn't here yet)
 		return
 	anvil.held()
+	falls = FALLS[int(roused)]
 	_enter("lifts")
 
 
 func _hunts(hero: Hero, ms: int, dt: float) -> void:
 	## The shadow is with him at once, and stays with him. The golem comes, too, but not so near; when the shadow stands still, it stands and looks up.
-	var on: int = FOLLOWED[int(roused)]
+	var first_ := falls == int(FALLS[int(roused)])
+	var on: int = FOLLOWED[int(roused)] if first_ else AFTER
+	var all := on + (LOCKED if first_ else WAITS)
 	var to := hero.global_position - global_position
 	if ms < on:
 		if Smithy.far(hero.global_position, global_position) > KEEPS:
 			_face(to)
 			_walks(_way(to))
-		anvil.global_position = anvil.global_position.move_toward(hero.global_position, (OVER if ms < OVER_MS else FOLLOWS[int(roused)]) * dt)
+		anvil.global_position = anvil.global_position.move_toward(hero.global_position, (BOUNCES if not first_ else OVER if ms < OVER_MS else FOLLOWS[int(roused)]) * dt)
 	marker.mark(anvil.global_position, UNDER)
 	marker.lean = GROUND.y
-	marker.progress = clampf(float(ms) / (on + LOCKED), 0.0, 1.0)
-	if ms >= on + LOCKED - Smithy.Anvil.FALL and anvil.how == Smithy.Anvil.UP:
+	marker.progress = clampf(float(ms) / all, 0.0, 1.0)
+	if ms >= all - Smithy.Anvil.FALL and anvil.how == Smithy.Anvil.UP:
 		anvil.global_position = anvil.global_position.round()
 		anvil.falls()
-	if ms >= on + LOCKED:
+	if ms >= all:
 		_lands(hero)
 
 
 func _lands(hero: Hero) -> void:
 	var at := anvil.global_position
 	marker.land()
-	Game.shake(6, 340)
+	Game.shake(9, 460)
+	Smithy.crash(get_parent(), at, 1)
+	_soots(at, 76.0)
 	if marker.holds(hero.global_position):
 		harms(hero, "anvil", at)
+	for s: Smithy.Sword in swords():
+		if s.scrap() and marker.holds(s.global_position):
+			s.crumbles()
 	if Smithy.far(at, global_position) < BROAD:
 		stays = _long_of("stub")
 		anvil.hops(_place(global_position + Vector2(34.0 if at.x > global_position.x or global_position.x < Stage.LEFT + 80.0 else -34.0, 18.0)), 80.0)
 		_bonk("bonk")
 		return
+	falls -= 1
+	if falls > 0:                                      # up it jumps again, as a stone does over water
+		anvil.lands()
+		anvil.rises(at, 0.0)
+		_enter("hunts")
+		return
 	anvil.lands()
-	_soots(at, 22.0)
 	var to := _place(at)
 	if to.distance_to(at) > 2.0:
 		anvil.hops(to)
@@ -786,7 +860,7 @@ func _bonk(how: String) -> void:
 func _forges() -> void:
 	## A cross of fire: straight, or aslant.
 	for i in 4:
-		rays[i].mark(anvil.global_position, RAY_WIDE, Smithy.toward(i * PI / 2.0 + (PI / 4.0 if stroke % 2 == 1 else 0.0)) * RAY)
+		rays[i].mark(anvil.global_position, RAY_WIDE, Smithy.until(anvil.global_position, Smithy.toward(i * PI / 2.0 + (PI / 4.0 if stroke % 2 == 1 else 0.0))))
 		rays[i].lean = GROUND.y
 	_enter("forges")
 
@@ -819,12 +893,17 @@ func _blows() -> void:
 	struck = true
 	marker.land()
 	alight = Game.now()
-	Game.shake(4, 320)
+	Game.shake(7, 440)
 	Smithy.Blast.blows(get_parent(), global_position + Vector2(0, 2), MOUTH[aim] - Vector2(0, 2), aim * PI / 4.0, FAN, REACH)
-	for i in 26:
-		var at := global_position + Smithy.toward(aim * PI / 4.0 + randf_range(-FAN, FAN)) * REACH * sqrt(randf_range(0.06, 0.95))
+	for i in 60:
+		var far := REACH * sqrt(randf_range(0.02, 0.95))
+		var at := global_position + Smithy.toward(aim * PI / 4.0 + randf_range(-FAN, FAN) * 0.95) * far
 		if Smithy.FLOOR.has_point(at):
 			hall.turns(at, randf_range(6.0, 13.0), Drift.Snow.TRODDEN)
+			if i % 3 == 0:                             # (and where it goes over the floor that burns, for a moment)
+				var o := Smithy.once(get_parent(), "blaze", Vector2i(72, 64), Vector2i(36, 54), at, i / 3 % 2, 0, 74)
+				o.born += 50 + int(far * 0.93)
+				o.visible = false
 	for s: Smithy.Sword in swords():
 		if marker.holds(s.global_position):
 			s.heats()
@@ -844,78 +923,101 @@ func _slams() -> void:
 # ---- The Great Sword
 
 func _hauls(_hero: Hero) -> void:
-	## The shape of it is there before the iron is.
-	var g := Smithy.Great
-	rays[0].mark(Vector2(g.MIDDLE, g.AT.y + 2.0), g.BLADE, Vector2(0, g.CELL.y - 6.0))
-	rays[1].mark(Vector2(g.MIDDLE - g.ARMS, g.AT.y + 45.0), GUARD_WIDE, Vector2(g.ARMS * 2.0, 0))
-	for i in 2:
+	## The shape of them is there before the iron is.
+	marker.visible = false
+	for g in greats:
+		rays[g.which * 2].mark(Vector2(g.middle, g.TOP + 2.0), g.BLADE, Vector2(0, g.CELL.y - 6.0))
+		rays[g.which * 2 + 1].mark(Vector2(g.middle - g.ARMS, g.TOP + 45.0), GUARD_WIDE, Vector2(g.ARMS * 2.0, 0))
+	for i in 6:
 		rays[i].lean = 1.0
 	_enter("hauls")
 
 
 func _station(hero: Hero) -> void:
-	## To the flaw that is nearest to him; and when it has gone black, that was that.
+	## To the flaw that is nearest to him, in whichever of them; and when they have gone black, that was that.
+	marker.visible = false
 	_dark()
-	if great.heat() >= Smithy.Great.HEATS.size():
-		_shakes(hero)
+	var there := greats.filter(func(g): return g.there())
+	if there.is_empty():
+		_rest(240)
 		return
-	var best := -1
-	for i in 3:
-		if not great.done[i] and (best < 0 or absf(Smithy.Great.FLAWS[i] - hero.global_position.y) < absf(Smithy.Great.FLAWS[best] - hero.global_position.y)):
-			best = i
-	at_ = Vector2(Smithy.Great.MIDDLE, Smithy.Great.FLAWS[best])
-	_goes(Vector2(STATION.x, at_.y + STATION.y), _hammers, 4, true)
+	if there[0].heat() >= Smithy.Great.HEATS.size():
+		_shakes()
+		return
+	var best: Smithy.Great = null
+	var flaw := 0
+	for g: Smithy.Great in there:
+		for i in 3:
+			var at := Vector2(g.middle, g.FLAWS[i])
+			if not g.done[i] and (best == null or Smithy.far(at, hero.global_position) < Smithy.far(Vector2(best.middle, best.FLAWS[flaw]), hero.global_position)):
+				best = g
+				flaw = i
+	at_ = Vector2(best.middle, best.FLAWS[flaw])
+	var side := -1.0 if best.which == 2 else 1.0       # (the outermost one from within: there is a wall behind it)
+	_goes(at_ + STATION * Vector2(side, 1.0), _hammers.bind(best), 4 if side > 0.0 else 0, true)
 
 
-func _hammers(hero: Hero) -> void:
+func _hammers(hero: Hero, g: Smithy.Great) -> void:
 	attack = "great"
-	if great.heat() >= Smithy.Great.HEATS.size():
-		_shakes(hero)
+	if g.heat() >= Smithy.Great.HEATS.size() or not g.there():
+		_station(hero)
 		return
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
-		rays[i].mark(at_ + Vector2(side * 20.0, 0), 16.0, Vector2(side * 176.0, 0))
+		rays[i].mark(at_ + Vector2(side * 14.0, 0), BOTH, Vector2((Stage.LEFT + 4.0 if i == 0 else Stage.RIGHT - 4.0) - at_.x - side * 14.0, 0))
 		rays[i].lean = GROUND.y
-	marker.mark(at_, 22.0)
+	marker.mark(at_, FLAWED)
 	marker.lean = GROUND.y
-	_enter("raises")
+	_enter("again")
 
 
-func _shakes(hero: Hero) -> void:
+func _drops(hero: Hero) -> void:
+	## Out of the flaw, hot, and up, and down: one for him, the others wherever they come down.
+	for i in DROPS:
+		var d := Smithy.Drop.new()
+		d.it = self
+		d.from = at_
+		d.goal = (hero.global_position + Smithy.toward(randf() * TAU) * (randf_range(60.0, 170.0) if i else 0.0)).clamp(Smithy.FLOOR.position, Smithy.FLOOR.end).round()
+		d.born += i * 60
+		d.flies = randi_range(640, 775)
+		get_parent().add_child(d)
+
+
+func _shakes() -> void:
 	## Not good enough. As always.
 	attack = "smash"
-	at_ = global_position + HITS[4]
-	aim = 4
+	aim = 4 if global_position.x > 120.0 else 0
+	at_ = global_position + HITS[aim]
 	var n := 0
-	for i in 3:
-		if great.done[i]:
-			continue
-		var o := Vector2(Smithy.Great.MIDDLE, Smithy.Great.FLAWS[i])
-		var to := hero.global_position - o
-		for way: Vector2 in [to, Vector2(-to.x, to.y)]:
-			rays[n].mark(o, 16.0, _until(o, way.normalized()))
-			rays[n].lean = GROUND.y
-			n += 1
-	marker.visible = false
+	for g in greats:
+		for i in 3:
+			if g.there() and not g.done[i]:
+				rays[n].mark(Vector2(g.middle, g.FLAWS[i]), FLAWED)
+				rays[n].lean = GROUND.y
+				n += 1
 	_enter("shakes")
 
 
-func _until(p: Vector2, way: Vector2) -> Vector2:
-	## So far it flies, into the wall's foot.
-	var q := p
-	for i in 80:
-		if not Smithy.FLOOR.grow(11).has_point(q + way * 4.0):
-			break
-		q += way * 4.0
-	return q - p
+func _bursts(at: Vector2) -> void:
+	## It flies to pieces: any way they like, none of them known before, and each at its own speed.
+	Smithy.shards(get_parent(), at, 7, Smithy.BLACK, 8.0, 24.0)
+	Smithy.once(get_parent(), "clang", Vector2i(144, 100), Vector2i(72, 72), at + Vector2(0, 1), 0, 1, 50)
+	Game.shake(4, 180)
+	var hero := Lesson.hero_of(self)
+	if hero and Smithy.far(hero.global_position, at) <= FLAWED:
+		harms(hero, "splinter", at)
+	var turn := randf() * TAU
+	for i in CHIPS:
+		Smithy.Splinter.flies(self, at, turn + (i + randf_range(-0.4, 0.4)) * TAU / CHIPS, randf_range(CHIP[0], CHIP[1]))
 
 
 func crowned() -> void:
-	## All of it is done. It goes up...
-	marker.visible = false
-	_dark()
+	## All of one is done. It goes up...
 	Game.shake(4, 500)
-	_enter("gapes")
+	if not state in ["bonked", "stub"]:                # (its head is still in its shoulders from the one before)
+		marker.visible = false
+		_dark()
+		_enter("gapes")
 
 
 # ---- its end
@@ -932,7 +1034,12 @@ func on_death() -> void:
 		anvil.falls()
 		anvil.hops(anvil.global_position, 90.0)
 	anvil.bar = -1
-	great.ends()
+	pops_.clear()
+	for g in greats:
+		g.ends()
+	for n in get_tree().get_nodes_in_group("smithy"):
+		if n is Smithy.Drop or n is Smithy.Splinter or n is Smithy.Fire:
+			n.queue_free()
 	super()
 
 

@@ -3,16 +3,18 @@ extends RefCounted
 ## What the Cinder Golem's fight is made of (cinder_golem.gd; the pictures: art/src/handdrawn/golem/things.py). It makes, and never finishes: so Lio finishes. All that
 ## is hot glows, lights the floor, and glints; it takes one blow of his: TING! What has gone black is scrap.
 ## Sword: half-made, and thrown away; finished it flies home. Anvil: it stands where it came down last, and a bar may lie on it. Fire: it runs out along what was
-## shown. Blast: what the bellows blow. Great, Flaw: the sword in the mould of the floor, and where it isn't done yet. Splinter: what is left of it, if it never is.
-## Crucible: it hangs over the hearth. Lure: the light round what is hot. Embers: they rise.
+## shown. Blast: what the bellows blow. Great, Flaw: a sword in one of the three moulds of the floor, and where it isn't done yet; Channel: by that the iron gets to
+## the outer ones. Drop: iron that flies up out of a flaw. Splinter: what is left of them, if they never are done. Crucible: it hangs over the hearth. Lure: the
+## light round what is hot. Embers: they rise.
 
 const SHEET := "enemies/cinder-golem-%s.png"
-const PICTURES := ["forge", "hall", "caps", "hearth", "crucible", "anvil", "shade", "sword", "spin", "home", "piece", "flame", "breath", "puff", "clang", "crack", "ting", "glint",
-	"gleam", "shard", "great", "front", "flaw", "word"]
+const PICTURES := ["forge", "hall", "caps", "hearth", "crucible", "anvil", "shade", "sword", "spin", "home", "piece", "breath", "puff", "clang", "crack", "crash", "rift", "blaze", "gush", "chip",
+	"runner", "ting", "glint", "gleam", "shard", "great", "front", "flaw", "word"]
 const LETTERS := "KLANGTIBOCRF!"
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
 const FLOOR := Rect2(Stage.LEFT + 8, 44, 384, 254)
+const WALL := 40.0                                     # y: there the floor ends, and nothing red lies beyond it
 const COLD := 5                                        # a half-made sword's heats: white 0, yellow, orange, red, dull, black
 const BLACK := [0, 1]                                  # splinters: of scrap,
 const HOT := [2, 3]                                    # of hot iron,
@@ -77,6 +79,29 @@ static func klangs(parent: Node, at: Vector2, up := 0.0, says := true) -> void:
 		say(parent, at + Vector2(0, -44 - up), "KLANG!")
 
 
+static func crash(parent: Node, at: Vector2, k: int) -> void:
+	## So hard that the floor breaks up: as far as its hammer strikes (0), or its anvil (1).
+	once(parent, "crash", Vector2i(256, 176), Vector2i(128, 116), at, k, 0, 62)
+	once(parent, "rift", Vector2i(208, 112), Vector2i(104, 56), at, k, -6, 380)
+	once(parent, "clang", Vector2i(144, 100), Vector2i(72, 72), at + Vector2(0, 1), 0, 1, 50)
+	say(parent, at + Vector2(0, -52), "KLANG!")
+
+
+static func gush(parent: Node, at: Vector2) -> void:
+	## Hot iron comes down there.
+	once(parent, "gush", Vector2i(104, 80), Vector2i(52, 54), at + Vector2(0, 1), 0, 0, 55)
+
+
+static func until(p: Vector2, way: Vector2) -> Vector2:
+	## So far something gets that goes that way: to the wall.
+	var q := p
+	for i in 200:
+		if not Rect2(Stage.LEFT - 3, WALL, 406, 267).has_point(q + way * 4.0):
+			break
+		q += way * 4.0
+	return q - p
+
+
 static func tings(parent: Node, at: Vector2) -> void:
 	## And Lio's blow.
 	once(parent, "ting", Vector2i(72, 72), Vector2i(36, 36), at, 0, 3, 50)
@@ -109,12 +134,12 @@ class Lure extends Node2D:
 class Sword extends Actor:
 	## It tears it out of its belly before it is done, and throws it away. It sticks in the floor and glows; one blow of Lio's finishes it, and it flies home. Black it
 	## stays there, in nobody's way. Fire makes it glow again.
-	const FLIES := 470                                 # ms
+	const FLIES := 505                                 # ms
 	const HIGH := 26.0
 	const HEATS := [280, 850, 1550, 2150, 2700]        # ms: till then it is white, yellow, orange, red, dull
 	const HOMEWARD := 400.0                            # px a second
-	const WIDE := 17.0
-	const MOST := 6
+	const WIDE := 34.0
+	const MOST := 14
 	const MELTS := 520                                 # ms: into the crucible
 
 	var it: CinderGolem
@@ -142,6 +167,7 @@ class Sword extends Actor:
 		s.marker.z_index = -1
 		s.marker.tone = it_.marker.tone
 		it_.get_parent().add_child(s.marker)
+		s.marker.top = WALL
 		s.marker.mark(s.rests, WIDE)
 		s.marker.lean = GROUND.y
 		return s
@@ -227,8 +253,9 @@ class Sword extends Actor:
 		sprite.frame = lean * 8
 		add_to_group("foe")
 		marker.land()
-		Game.shake(2, 110)
-		Smithy.shards(get_parent(), global_position, 4, HOT)
+		Game.shake(3, 130)
+		Smithy.gush(get_parent(), global_position)
+		it._soots(global_position, 26.0)
 		var hero := Lesson.hero_of(self)
 		if hero and marker.holds(hero.global_position):
 			it.harms(hero, "sword", global_position)
@@ -365,7 +392,6 @@ class Anvil extends Actor:
 
 	func lands() -> void:
 		_turns(STANDS)
-		Smithy.klangs(get_parent(), global_position)
 
 	func hops(to_: Vector2, up_ := 0.0) -> void:
 		from = global_position
@@ -454,8 +480,8 @@ class Anvil extends Actor:
 class Fire extends Node:
 	## It runs out along what was shown, and burns whoever stands there as it comes by.
 	const RUNS := 520.0                                # px a second, over the ground
-	const EACH := 15.0                                 # px from one flame to the next
-	const TAIL := 95.0                                 # px: so long it burns behind its front
+	const EACH := 24.0                                 # px from one flame to the next
+	const TAIL := 110.0                                # px: so long it burns behind its front
 	var it: CinderGolem
 	var lines: Array = []                              # of each: where it begins, and its way
 	var wide := 18.0
@@ -478,7 +504,7 @@ class Fire extends Node:
 		var left := false
 		while lit * EACH <= front:
 			for l in lines:
-				_burns(l, lit * EACH + 6.0, 0.45 if lit % 2 else -0.45)
+				_burns(l, lit * EACH + 12.0, 0.5 if lit % 2 else -0.5)
 			lit += 1
 		for l in lines:
 			var way: Vector2 = l[1] / GROUND
@@ -491,14 +517,14 @@ class Fire extends Node:
 		if not left:
 			queue_free()
 
-	func _burns(l: Array, far_: float, side: float) -> void:                                # (by turns left and right: as broad as it was red)
+	func _burns(l: Array, far_: float, side: float) -> void:                                # (by turns before and behind, where it goes to the side: a flame is as broad as it was red)
 		var way: Vector2 = l[1] / GROUND
 		if far_ > way.length():
 			return
-		var at: Vector2 = l[0] + (way.normalized() * far_ + way.normalized().orthogonal() * side * wide) * GROUND + Vector2(randf_range(-2, 2), randf_range(-2, 2))
-		if FLOOR.grow(6).has_point(at):
-			var u := far_ / way.length()
-			Smithy.once(get_parent(), "flame", Vector2i(44, 60), Vector2i(22, 54), at, 2 if u < 0.28 else 1 if u < 0.65 else 0, 0, 52)
+		var on := way.normalized()
+		var at: Vector2 = l[0] + (on * far_ + Vector2(0, side * wide * on.x)) * GROUND + Vector2(randf_range(-3, 3), randf_range(-2, 2))
+		if FLOOR.grow(6).has_point(at) and at.y >= 42.0:
+			Smithy.once(get_parent(), "blaze", Vector2i(72, 64), Vector2i(36, 54), at, lit % 2, 0, 58)
 			for i in 3:
 				it.hall.turns(at + Vector2(randf_range(-9, 9), randf_range(-4, 4)), randf_range(1.5, 4.0), Drift.Snow.TRODDEN)
 
@@ -506,7 +532,9 @@ class Fire extends Node:
 class Blast extends Node2D:
 	## What its bellows blow out of its belly: fire, and then smoke.
 	const CELL := Vector2(40, 40)
-	const LASTS := 380                                 # ms
+	const LASTS := 420                                 # ms
+	const MANY := 120
+	const EACH := 2.4
 	var bits: Array = []                               # of each: where it comes out, how it goes, when, how big
 	var born := Game.now()
 	var sheet := Game.tex(SHEET % "breath")
@@ -515,13 +543,13 @@ class Blast extends Node2D:
 		var b := Blast.new()
 		b.position = at.round()
 		b.z_index = -1 if sin(way) < -0.4 else 1
-		for i in 34:
+		for i in MANY:
 			var off := half * (randf() * 2.0 - 1.0)
-			b.bits.append([up, Smithy.toward(way + off) * reach * randf_range(0.55, 1.0) - up * randf_range(0.5, 0.9), i * 8, 1 + randi() % 3])
+			b.bits.append([up, Smithy.toward(way + off) * reach * (0.3 + 0.7 * sqrt(randf())) - up * randf_range(0.5, 0.9), int(i * EACH), 1 + randi() % 3])
 		parent.add_child(b)
 
 	func _process(_dt: float) -> void:
-		if Game.now() - born > LASTS + 34 * 8:
+		if Game.now() - born > LASTS + MANY * EACH:
 			queue_free()
 		queue_redraw()
 
@@ -533,15 +561,18 @@ class Blast extends Node2D:
 				continue
 			var u := float(ms) / LASTS
 			var row := mini(int(b[3]), int(u * 6.0))
-			draw_texture_rect_region(sheet, Rect2((b[0] + b[1] * (1.0 - (1.0 - u) * (1.0 - u))).round() - CELL / 2.0, CELL), Rect2(Vector2(int(u * 7.0), row) * CELL, CELL))
+			var at: Vector2 = (b[0] + b[1] * (1.0 - (1.0 - u) * (1.0 - u))).round()
+			if position.y + at.y >= 30.0:              # (not up the wall)
+				draw_texture_rect_region(sheet, Rect2(at - CELL / 2.0, CELL), Rect2(Vector2(int(u * 7.0), row) * CELL, CELL))
 
 
 class Great extends Node2D:
-	## The sword in the mould of the floor. The iron runs down from its pommel; as long as it is hot it burns, and it has three flaws: a blow of Lio's on each. What he
-	## has finished is steel, and bears him.
-	const AT := Vector2(68, 58)                        # there it lies in the hall
+	## A sword in one of the moulds of the floor. The iron runs down from its pommel; as long as it is hot it burns, and it has three flaws: a blow of Lio's on each.
+	## What he has finished is steel, and bears him. There are three of them; the outer ones get their iron by a channel, and later.
+	const TOP := 58.0                                  # there they lie in the hall,
+	const MIDDLES := [-6.0, 120.0, 246.0]
+	const LATE := [480, 0, 480]                        # ms
 	const CELL := Vector2(104, 236)
-	const MIDDLE := 120.0
 	const PARTS := [0, 110, 165, 236]                  # its rows, a part for each flaw
 	const FLAWS := [140.0, 196.0, 250.0]
 	const GUARD := [40, 52]                            # rows
@@ -554,6 +585,8 @@ class Great extends Node2D:
 	const RISES_BY := 390.0                            # px: out of the highest picture
 
 	var it: CinderGolem
+	var which := 1
+	var middle := 120.0
 	var began := -1
 	var rose := -1
 	var done: Array[bool] = [false, false, false]
@@ -563,7 +596,9 @@ class Great extends Node2D:
 	var shade := Smithy.picture("shade", Vector2i(72, 32), Vector2i(36, 16))
 	var fell := false
 
-	func _init() -> void:
+	func _init(which_ := 1) -> void:
+		which = which_
+		middle = MIDDLES[which]
 		z_index = -7
 		add_child(front)
 		add_child(shade)
@@ -580,12 +615,16 @@ class Great extends Node2D:
 			var f := Flaw.new()
 			f.great = self
 			f.i = i
-			f.position = Vector2(MIDDLE, FLAWS[i])
+			f.position = Vector2(middle, FLAWS[i])
 			get_parent().add_child(f)
 			flaws.append(f)
 
 	func rows() -> float:
-		return 0.0 if began < 0 else minf(CELL.y, RUNS * (Game.now() - began) / 1000.0)
+		return 0.0 if began < 0 else clampf(RUNS * (Game.now() - began - int(LATE[which])) / 1000.0, 0.0, CELL.y)
+
+	func along() -> float:
+		## So far the iron has got in the channel.
+		return RUNS * (Game.now() - began) / 1000.0
 
 	func heat() -> int:
 		var ms := Game.now() - began
@@ -598,17 +637,21 @@ class Great extends Node2D:
 		return began >= 0 and rose < 0
 
 	func burns(p: Vector2) -> bool:
-		var y := p.y - AT.y
-		if not there() or y < 0.0 or y > rows() or heat() >= HEATS.size():
+		var y := p.y - TOP
+		if not there() or heat() >= HEATS.size():
+			return false
+		if p.y >= Channel.FROM and p.y <= Channel.TILL and (p.x - 120.0) * (middle - 120.0) > 0.0 and absf(p.x - 120.0) <= minf(130.0, along()):
+			return true
+		if y < 0.0 or y > rows():
 			return false
 		for i in 3:
 			if done[i] and y >= PARTS[i] and y < PARTS[i + 1]:
 				return false
-		return absf(p.x - MIDDLE) <= (GRIP if y < GUARD[0] else ARMS if y < GUARD[1] else BLADE)
+		return absf(p.x - middle) <= (GRIP if y < GUARD[0] else ARMS if y < GUARD[1] else minf(BLADE, (CELL.y - y) * 0.6))
 
 	func takes(i: int) -> void:
 		done[i] = true
-		Smithy.tings(get_parent(), Vector2(MIDDLE, FLAWS[i]) + Vector2(0, -8))
+		Smithy.tings(get_parent(), Vector2(middle, FLAWS[i]) + Vector2(0, -8))
 		if not false in done:
 			rose = Game.now()
 			z_index = 5
@@ -629,8 +672,8 @@ class Great extends Node2D:
 		if began < 0:
 			return
 		var r := rows()
-		front.visible = r < CELL.y
-		front.position = Vector2(MIDDLE, AT.y + roundf(r))
+		front.visible = r > 0.0 and r < CELL.y
+		front.position = Vector2(middle, TOP + roundf(r))
 		front.frame = Game.now() / 70 % 3
 		shade.visible = false
 		if rose >= 0:
@@ -644,11 +687,11 @@ class Great extends Node2D:
 			position.y = -roundf(RISES_BY * u * u)
 			return
 		var head := it.global_position + Vector2(0, -92)
-		position.x = roundf(head.x - MIDDLE)
+		position.x = roundf(head.x - middle)
 		var u := clampf((ms - RISES - 420.0) / 190.0, 0.0, 1.0)
-		position.y = roundf(head.y - AT.y - 234.0 - RISES_BY * (1.0 - u * u))
+		position.y = roundf(head.y - TOP - 234.0 - RISES_BY * (1.0 - u * u))
 		shade.visible = not fell
-		shade.position = Vector2(MIDDLE, it.global_position.y - position.y)
+		shade.position = Vector2(middle, it.global_position.y - position.y)
 		shade.frame = clampi((ms - RISES) / 130, 0, 4)
 		if u >= 1.0 and not fell:
 			fell = true
@@ -663,15 +706,42 @@ class Great extends Node2D:
 			return
 		var r := rows()
 		var h := heat()
+		var at := Vector2(middle - CELL.x / 2.0, TOP)
 		for i in 3:
 			var a: int = PARTS[i]
 			var b := mini(PARTS[i + 1], int(r))
 			var col := 5 if done[i] else h
 			if b > a:
-				draw_texture_rect_region(sheet, Rect2(AT + Vector2(26, a), Vector2(52, b - a)), Rect2(col * CELL.x + 26, a, 52, b - a))
+				draw_texture_rect_region(sheet, Rect2(at + Vector2(26, a), Vector2(52, b - a)), Rect2(col * CELL.x + 26, a, 52, b - a))
 			if i == 0 and r > GUARD[0]:                # its arms fill from the middle
 				var half := minf(CELL.x / 2.0, roundf((r - GUARD[0]) * 1.4))
-				draw_texture_rect_region(sheet, Rect2(AT + Vector2(CELL.x / 2.0 - half, GUARD[0] - 2), Vector2(half * 2.0, 16)), Rect2(col * CELL.x + CELL.x / 2.0 - half, GUARD[0] - 2, half * 2.0, 16))
+				draw_texture_rect_region(sheet, Rect2(at + Vector2(CELL.x / 2.0 - half, GUARD[0] - 2), Vector2(half * 2.0, 16)), Rect2(col * CELL.x + CELL.x / 2.0 - half, GUARD[0] - 2, half * 2.0, 16))
+
+
+class Channel extends Node2D:
+	## Along the wall, from the middle to both sides.
+	const AT := Vector2(-14, 42)
+	const CELL := Vector2(268, 22)
+	const FROM := 43.0                                 # y: there it burns
+	const TILL := 51.0
+	var it: CinderGolem
+	var sheet := Game.tex(SHEET % "runner")
+
+	func _init() -> void:
+		z_index = -8
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var lit := it.greats.filter(func(g): return g.there())
+		if lit.is_empty():
+			return
+		var u := minf(134.0, roundf(lit[0].along()))
+		var from := 120.0 - (u if it.greats[0].began >= 0 else 0.0)
+		var till := 120.0 + (u if it.greats[2].began >= 0 else 0.0)
+		if till > from:
+			draw_texture_rect_region(sheet, Rect2(from, AT.y, till - from, CELL.y), Rect2(from - AT.x, lit[0].heat() * CELL.y, till - from, CELL.y))
 
 
 class Flaw extends Actor:
@@ -696,7 +766,7 @@ class Flaw extends Actor:
 
 	func _physics_process(_dt: float) -> void:
 		update_hit_reactions()
-		var on: bool = great.there() and great.rows() > global_position.y - Great.AT.y + 12.0 and great.heat() < Great.HEATS.size() and not great.done[i]
+		var on: bool = great.there() and great.rows() > global_position.y - Great.TOP + 12.0 and great.heat() < Great.HEATS.size() and not great.done[i]
 		if on != is_in_group("foe"):
 			if on:
 				add_to_group("foe")
@@ -712,37 +782,116 @@ class Flaw extends Actor:
 			great.takes(i)
 
 
-class Splinter extends Sprite2D:
-	## A piece of the great one: it flies along its line.
-	const FAST := 250.0
+class Drop extends Node2D:
+	## A drop of iron out of the flaw that it struck: up, over, and down on its ring.
+	const WIDE := 26.0                                 # px over the ground
+	const HIGH := 74.0
 	var it: CinderGolem
-	var way := Vector2.RIGHT
-	var left := 0.0
-	var shade := Actor.make_shadow(Vector2i(17, 5))
+	var from := Vector2.ZERO
+	var goal := Vector2.ZERO
+	var born := Game.now()                             # (some set out later)
+	var flies := 640                                   # ms
+	var landed := false
+	var marker := Boss.Marker.new()
+	var shadow := Actor.make_shadow(Vector2i(14, 5))
+	var gob := Dunes.picture("gob", Vector2i(28, 28), Vector2i(14, 14))
 
-	static func flies(it_: CinderGolem, m: Boss.Marker) -> void:
+	func _ready() -> void:
+		add_to_group("smithy")
+		add_child(shadow)
+		add_child(gob)
+		marker.z_index = -1
+		marker.tone = it.marker.tone
+		marker.top = WALL
+		get_parent().add_child(marker)
+		marker.mark(goal, WIDE)
+		marker.lean = GROUND.y
+		_process(0.0)
+
+	func _process(_dt: float) -> void:
+		var ms := Game.now() - born
+		visible = ms >= 0
+		marker.visible = ms >= 0 and (not landed or marker.visible)
+		if ms < 0:
+			return
+		var k := minf(1.0, float(ms) / flies)
+		position = from.lerp(goal, k).round()
+		gob.position.y = -roundf(4.0 * HIGH * k * (1.0 - k))
+		gob.frame = ms / 66 % 4
+		if not landed:
+			marker.progress = k
+		if k >= 1.0 and not landed:
+			landed = true
+			gob.visible = false
+			shadow.visible = false
+			marker.land()
+			Smithy.gush(get_parent(), goal)
+			it._soots(goal, 18.0)
+			var hero := Lesson.hero_of(self)
+			if hero and marker.holds(hero.global_position):
+				it.harms(hero, "drop", goal)
+		if ms > flies + 100:
+			queue_free()
+
+	func _exit_tree() -> void:
+		marker.queue_free()
+
+
+class Splinter extends Node2D:
+	## A piece of a great one: any way it likes, at a speed of its own, and once off a wall, anywhere. Then it is done for.
+	const WIDE := 15.0                                 # px over the ground
+	const WALLS := Rect2(Stage.LEFT + 5, 46, 390, 254)
+	var it: CinderGolem
+	var way := Vector2.RIGHT                           # over the ground, as it lies
+	var fast := 150.0                                  # px a second
+	var left := 1                                      # walls
+	var born := Game.now()
+	var spin := 40 + randi() % 30                      # ms for a twelfth of a turn,
+	var turns := 1 if randi() % 2 else -1              # and which way round
+	var kind := randi() % 3
+	var shade := Actor.make_shadow(Vector2i(17, 6))
+	var chip := Smithy.picture("chip", Vector2i(36, 36), Vector2i(18, 28))
+
+	static func flies(it_: CinderGolem, at: Vector2, angle: float, fast_: float) -> void:
 		var s := Splinter.new()
 		s.it = it_
-		Smithy.dress(s, "spin", Vector2i(56, 56), Vector2i(28, 38))
-		s.position = m.position
-		s.way = m.line.normalized()
-		s.left = m.line.length()
+		s.position = at
+		s.way = Smithy.toward(angle)
+		s.fast = fast_
 		s.add_child(s.shade)
+		s.add_child(s.chip)
 		s.add_to_group("smithy")
 		it_.get_parent().add_child(s)
 
 	func _physics_process(dt: float) -> void:
-		position += way * FAST * dt
-		left -= FAST * dt
-		frame = 12 + Game.now() / 42 % 12
+		position += way * fast * dt
+		var side := position.x < WALLS.position.x or position.x > WALLS.end.x
+		var end := position.y < WALLS.position.y or position.y > WALLS.end.y
+		if side or end:
+			position = position.clamp(WALLS.position, WALLS.end)
+			left -= 1
+			if left < 0:
+				_breaks()
+				return
+			var off := Smithy.toward((Vector2(-way.x if side else way.x, -way.y if end else way.y) / GROUND).angle() + randf_range(-0.44, 0.44))
+			if side:
+				off.x = maxf(0.2, absf(off.x)) * (1.0 if position.x <= WALLS.position.x else -1.0)
+			if end:
+				off.y = maxf(0.1, absf(off.y)) * (1.0 if position.y <= WALLS.position.y else -1.0)
+			way = off
+			Smithy.once(get_parent(), "ting", Vector2i(72, 72), Vector2i(36, 36), position + Vector2(0, -10), 0, 3, 40)
+		chip.frame = kind * 12 + posmod((Game.now() - born) / spin * turns, 12)
 		var hero := Lesson.hero_of(self)
-		if hero and Smithy.far(hero.global_position, position) < 16.0:
-			it.harms(hero, "splinter", position - way * 10.0)
-			left = 0.0
-		if left <= 0.0:
-			Smithy.shards(get_parent(), position, 6, BLACK, 8.0)
-			Smithy.puff(get_parent(), position + Vector2(0, -6), 1, 0)
-			queue_free()
+		if hero and hero.sprite.position.y >= 0.0 and Smithy.far(hero.global_position, position) < WIDE and it.harms(hero, "splinter", position - way * 10.0):
+			_breaks()
+
+	func _breaks() -> void:
+		Smithy.shards(get_parent(), position, 4, BLACK, 8.0)
+		Smithy.puff(get_parent(), position + Vector2(0, -6), 0, 0)
+		queue_free()
+
+	func _draw() -> void:
+		Mirrors.ring(self, Vector2.ZERO, WIDE, it.marker.tone)
 
 
 class Crucible extends Sprite2D:

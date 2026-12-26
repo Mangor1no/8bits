@@ -14,6 +14,7 @@ uniform float fill = 0.0;
 uniform bool aims = false;
 uniform float wide = 0.0;
 uniform vec2 ahead = vec2(1.0, 0.0);
+uniform float top = -10000.0;                           // the floor ends there: none of it on a wall
 
 varying vec2 at;
 
@@ -50,7 +51,7 @@ void fragment() {
 		}
 		lit = edge <= 1.0 && edge >= in_ && (edge > rim || edge < in_ + 1.8 / radius && in_ > 0.0 || (full && mod(px.x + px.y, 2.0) < 0.5));
 	}
-	if (!lit) {
+	if (!lit || px.y < top) {
 		discard;
 	}
 	COLOR = colour;

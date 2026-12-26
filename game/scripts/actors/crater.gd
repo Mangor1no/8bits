@@ -3,11 +3,11 @@ extends RefCounted
 ## What the Magma Drake's fight is made of (magma_drake.gd; the pictures: art/src/handdrawn/drake/things.py). It is all about weight. The top of the Beacon's rock is a raft of
 ## six-sided basalt columns in a lake of lava, and they are loose, like the keys of a piano: where something comes down on one end, the other end comes up.
 ## Keys: the loose floor, and the seesaw in it, with its golden stone. Lake, Flood: what lies round the rock, and what comes over its rim as it dips. Stream: lava that is
-## spat, or a breath that is let go. Puddle: what stays of it. Lump, Rubble: its old coat as it flies, and as it stands about. OldTail: hasn't noticed yet. Coil: the Drake
-## asleep round the Beacon. Throw: Lio goes up, and comes down on something.
+## spat, or a breath that is let go. Puddle: what stays of it. Gob: what flies off. Spout: where the lake finds a way up through the rock. Lump, Rubble: its old coat as it
+## flies, and as it stands about. OldTail: hasn't noticed yet. Coil: the Drake asleep round the Beacon. Throw: Lio goes up, and comes down on something.
 
 const SHEET := "enemies/magma-drake-%s.png"
-const PICTURES := ["crater", "lake", "flood", "beacon", "coil", "caps", "key", "stream", "splash", "puddle", "whump", "puff", "crack", "rubble", "lump", "tail", "shard", "glint", "word"]
+const PICTURES := ["crater", "lake", "flood", "beacon", "coil", "caps", "key", "stream", "plunge", "pool", "spout", "thud", "whump", "puff", "rubble", "lump", "tail", "shard", "glint", "word"]
 const LETTERS := "WHUMPKRABONFTLC!"
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
@@ -15,6 +15,7 @@ const ROCK := Rect2(Stage.LEFT + 13, 41, 374, 249)
 const BEACON := Vector2(120, 62)                       # its foot
 const BLACK := [0, 1]                                  # splinters: of basalt,
 const HOT := [2, 3]                                    # and of what was still molten
+const WALL := 40.0                                     # nothing red lies on the crater's wall
 
 
 static func picture(name: String, cell: Vector2i, foot: Vector2i) -> Sprite2D:
@@ -66,12 +67,31 @@ static func puff(parent: Node, at: Vector2, size: int, z := 1) -> void:
 	once(parent, "puff", Vector2i(36, 36), Vector2i(18, 18), at, size, z, 90)
 
 
+static func thud(parent: Node, at: Vector2, late := 0) -> void:
+	## What comes down there is only a piece.
+	var o := once(parent, "thud", Vector2i(128, 88), Vector2i(64, 60), at + Vector2(0, 1), 0, 0, 62)
+	if late > 0:
+		o.born += late
+		o.visible = false
+
+
+static func rift(parent: Node, at: Vector2, k: int) -> void:
+	## The floor cracks: as wide as its club (0), or as itself (1).
+	Smithy.once(parent, "rift", Vector2i(208, 112), Vector2i(104, 56), at, k, -6, 380)
+
+
 static func whump(parent: Node, at: Vector2, says := "WHUMP!", up := -58.0) -> void:
 	## What comes down, comes down hard.
 	once(parent, "whump", Vector2i(208, 124), Vector2i(104, 84), at + Vector2(0, 1), 0, 0, 62)
 	shards(parent, at, 9, HOT, 6.0, 26.0)
 	if says:
 		say(parent, at + Vector2(0, up), says)
+
+
+static func lands(ring: Boss.Marker) -> void:
+	## White for a moment, and gone.
+	ring.land()
+	ring.create_tween().tween_callback(ring.queue_free).set_delay(0.1)
 
 
 static func rim(p: Vector2) -> float:
@@ -93,7 +113,7 @@ class Keys extends Node2D:
 	const TIPS := [90, 430, 900]                       # ms: the seesaw goes over, stays so, and comes back
 	var all: Array = []                                # of each: where it is, how high the rock is there, which stone
 	var blows: Array = []                              # of each: where, since when, how high they jump, how far it goes
-	var dents: Array = []                              # where something heavy lies: where, since when
+	var dents: Array = []                              # where something heavy lies: where, since when, how wide
 	var slab: Array = []                               # the loose ones: which, and how near the golden one's end (0 to 1)
 	var gold := -1                                     # and which is golden
 	var tipped := -1                                   # it goes over since then,
@@ -112,8 +132,8 @@ class Keys extends Node2D:
 	func rattles(at: Vector2, high: float, wide: float) -> void:
 		blows.append([at, Game.now(), high, wide])
 
-	func dips(at: Vector2) -> void:
-		dents.append([at, Game.now()])
+	func dips(at: Vector2, wide: float) -> void:
+		dents.append([at, Game.now(), wide])
 
 	func joins(from: Vector2, to: int) -> void:
 		## Those between here and that one hang together.
@@ -171,10 +191,13 @@ class Keys extends Node2D:
 					h += b[2] * (1.0 - d / b[3]) * sin(PI * ms / JUMPS) * (1.0 if ms < JUMPS else 0.45)
 			for d: Array in dents:
 				var ms: int = t - int(d[1])
-				if Crater.far(at, d[0]) < 28.0:
-					h -= 4.0 * minf(1.0, (1300 - ms) / 400.0)
+				var off := Crater.far(at, d[0])
+				if off < d[2]:                         # what lies under it goes down, and all round it they stand on end
+					h -= 6.0 * minf(1.0, (1300 - ms) / 400.0)
 					if ms < 760:
 						row = STRUCK
+				elif off < d[2] + 24.0:
+					h += 15.0 * (1.0 - absf(off - d[2] - 11.0) / 13.0) * minf(minf(1.0, ms / 70.0), maxf(0.0, 760 - ms) / 420.0)
 			if over.has(i):
 				var u: float = over[i]
 				if tipped >= 0:
@@ -204,7 +227,7 @@ class Lake extends Sprite2D:
 class Flood extends Sprite2D:
 	## It comes over the rim, and runs back, and what it leaves goes black.
 	const STEPS := [60, 120, 180, 330, 480, 600, 730, 900]                                    # ms: till then each drawing is up,
-	const REACH := [7, 17, 25, 27, 26, 0, 0, 0]        # px: and so far in it burns
+	const REACH := [12, 30, 43, 46, 45, 0, 0, 0]       # px: and so far in it burns
 	var since := -1
 
 	func _init() -> void:
@@ -232,7 +255,7 @@ class Flood extends Sprite2D:
 
 class Shore extends Node2D:
 	## So far the lava will come: a line all round, and the red fills up toward it (as in a Marker: in four steps, white for a moment as it comes).
-	const IN := 26.0
+	const IN := 46.0
 	var tone := Color.RED
 	var progress := 0.0
 	var landed_at := -1
@@ -277,7 +300,7 @@ class Shore extends Node2D:
 class Stream extends Node2D:
 	## What comes out of its mouth, in round bits, each a little bigger than the one before: their edges first, then what is hot, then what is white.
 	const CELL := Vector2(32, 32)
-	const EACH := 5.0                                  # px from one to the next
+	const EACH := 6.0                                  # px from one to the next
 	var it: MagmaDrake
 	var up := Vector2.ZERO                             # its mouth, from its foot
 	var way := 0.0                                     # where to, over the ground,
@@ -287,7 +310,7 @@ class Stream extends Node2D:
 	var on := false
 	var born := 0
 	var sheet := Game.tex(SHEET % "stream")
-	var crown := Game.tex(SHEET % "splash")
+	var crown := Game.tex(SHEET % "plunge")
 
 	func starts() -> void:
 		on = true
@@ -307,30 +330,35 @@ class Stream extends Node2D:
 		var to := Crater.toward(way) * reach
 		var across := Crater.toward(way + PI / 2.0)
 		var n := maxi(3, int((to - up).length() / EACH))
-		var out := mini(n, t / 14)                     # (it takes a moment to get there)
+		var out := mini(n, t / (14 if falls else 5))   # (it takes a moment to get there)
+		var gone := 0.0 if falls else (t - 280) / 7.0
 		for layer in 3:
 			for i in out:
 				var u := float(i) / n
 				var at := up.lerp(to, u)
 				if falls:
-					at.y -= 9.0 * sin(PI * u)
+					at.y -= 13.0 * sin(PI * u)
 				var r := lerpf(thick.x, thick.y, u) + 0.9 * sin(t * 0.03 - i * 1.1)
 				if not falls:
 					r *= 1.0 - 0.5 * maxf(0.0, u - 0.7) / 0.3
 					at += Vector2(0, 1.6 * sin(t * 0.024 - i * 0.7)) * u
-				for side: float in ([-1.0, 1.0] if falls else [0.0]):                             # (lava comes in two strands, one round the other)
-					var p := at + across * side * u * (6.0 + 1.5 * sin(t * 0.012 - i * 0.5))
+				for side: float in ([-1.0, 1.0, 0.0] if falls else [-2.0, 2.0, -1.0, 1.0, 0.0]):  # (lava comes in three strands, one round the other; a breath of fire in five, each a way of its own, and as long as it likes, and then it has left its mouth)
+					if not falls and (side != 0.0 and (u < 0.12 or i < gone) or u > 1.0 - 0.2 * absf(sin(t * 0.017 + side * 2.1))):
+						continue
+					var p := at + across * side * u * (17.0 + 3.0 * sin(t * 0.012 - i * 0.4) if falls else reach * 0.23)
+					if not falls:
+						p -= Crater.toward(way) * absf(side) * u * reach * 0.05
 					draw_texture_rect_region(sheet, Rect2(p.round() - CELL / 2.0, CELL), Rect2(Vector2(clampi(roundi(r) - 2, 0, 11), layer) * CELL, CELL))
 		if falls and out >= n:
-			draw_texture_rect_region(crown, Rect2(to.round() - Vector2(36, 40), Vector2(72, 56)), Rect2(Vector2(t / 66 % 4 * 72, 0), Vector2(72, 56)))
+			draw_texture_rect_region(crown, Rect2(to.round() - Vector2(72, 68), Vector2(144, 104)), Rect2(Vector2(t / 66 % 4 * 144, 0), Vector2(144, 104)))
 
 
 class Puddle extends Sprite2D:
 	## It burns, gets a skin, goes black, and crumbles.
 	const COOLS := [1150, 1650, 2150, 2700, 3900, 4400]
 	const BURNS := 2150                                # ms
-	const WIDE := 17.0
-	const MOST := 26
+	const WIDE := 26.0
+	const MOST := 44
 	var it: MagmaDrake
 	var kind := randi() % 3
 	var born := Game.now()
@@ -341,7 +369,7 @@ class Puddle extends Sprite2D:
 			all[0].queue_free()
 		var p := Puddle.new()
 		p.it = it_
-		Crater.dress(p, "puddle", Vector2i(48, 28), Vector2i(24, 14))
+		Crater.dress(p, "pool", Vector2i(88, 48), Vector2i(44, 24))
 		p.position = at.round()
 		p.z_index = -5
 		p.add_to_group("puddle")
@@ -367,9 +395,9 @@ class Puddle extends Sprite2D:
 
 class Lump extends Sprite2D:
 	## A piece of its coat: it flies, turns over and over, and comes down: some of it stays there.
-	const FLIES := 760
+	const FLIES := 810
 	const HIGH := 74.0
-	const WIDE := 15.0
+	const WIDE := 34.0
 	var it: MagmaDrake
 	var from := Vector2.ZERO
 	var to := Vector2.ZERO
@@ -391,6 +419,7 @@ class Lump extends Sprite2D:
 		l.position = from_
 		l.ring.z_index = -1
 		l.ring.tone = it_.marker.tone
+		l.ring.top = WALL
 		l.ring.mark(l.to, WIDE)
 		l.ring.lean = GROUND.y
 		l.add_child(l.shade)
@@ -410,16 +439,121 @@ class Lump extends Sprite2D:
 			offset.y = -18.0 - roundf(lerpf(up, 6.0, k) + 4.0 * HIGH * k * (1.0 - k))
 			frame = kind * 5 + (Game.now() - born) / 70 % 4
 			return
-		Crater.shards(get_parent(), to, 8, HOT + BLACK, 6.0)
-		Crater.puff(get_parent(), to + Vector2(0, -4), 2)
+		Crater.shards(get_parent(), to, 8, HOT + BLACK, 0.0, 16.0)
+		Crater.thud(get_parent(), to)
 		Game.shake(3, 160)
-		it.keys.rattles(to, 4.0, 60.0)
+		it.keys.rattles(to, 5.0, 80.0)
 		var hero := Lesson.hero_of(self)
-		if hero and Crater.far(hero.global_position, to) <= WIDE:
+		if hero and ring.holds(hero.global_position):
 			it.harms(hero, "lump", to)
+		Crater.lands(ring)
+		ring = null
 		if stays >= 0:
 			Rubble.stands(it, to, stays)
 		queue_free()
+
+
+class Spout extends Node2D:
+	## What comes down on the rock presses the lake up through it. It shows, and shoots up, and what comes down lies there and burns.
+	const TELLS := 705                                 # ms
+	const WIDE := 28.0
+	var it: MagmaDrake
+	var born := 0
+	var ring := Boss.Marker.new()
+
+	static func rises(it_: MagmaDrake, at: Vector2, late: int) -> Spout:
+		var s := Spout.new()
+		s.it = it_
+		s.born = Game.now() + late
+		s.position = at.round()
+		s.ring.z_index = -1
+		s.ring.tone = it_.marker.tone
+		s.ring.top = WALL
+		s.ring.mark(s.position, WIDE)
+		s.ring.lean = GROUND.y
+		s.ring.visible = false
+		s.add_to_group("crater")
+		s.add_to_group("spout")
+		it_.get_parent().add_child(s.ring)
+		it_.get_parent().add_child(s)
+		return s
+
+	func _exit_tree() -> void:
+		if is_instance_valid(ring):
+			ring.queue_free()
+
+	func _physics_process(_dt: float) -> void:
+		var k := float(Game.now() - born) / TELLS
+		ring.visible = k >= 0.0
+		ring.progress = clampf(k, 0.0, 1.0)
+		if k < 1.0:
+			return
+		Crater.once(get_parent(), "spout", Vector2i(104, 152), Vector2i(52, 128), position, 0, 0, 66)
+		it.keys.rattles(position, 5.0, 52.0)
+		Puddle.lies(it, position)
+		var hero := Lesson.hero_of(self)
+		if hero and ring.holds(hero.global_position):
+			it.harms(hero, "spout", position)
+		Crater.lands(ring)
+		ring = null
+		queue_free()
+
+
+class Gob extends Node2D:
+	## As fast as its lava goes round it doesn't keep all of it: a gob flies off, and lies there, and burns.
+	const FLIES := 675
+	const HIGH := 58.0
+	const CELL := Vector2(32, 32)
+	var it: MagmaDrake
+	var from := Vector2.ZERO
+	var to := Vector2.ZERO
+	var up := 0.0
+	var born := Game.now()
+	var ring := Boss.Marker.new()
+	var shade := Actor.make_shadow(Vector2i(16, 6), 0.8)
+	var sheet := Game.tex(SHEET % "stream")
+
+	static func flies(it_: MagmaDrake, from_: Vector2, to_: Vector2) -> Gob:
+		var g := Gob.new()
+		g.it = it_
+		g.from = from_
+		g.to = to_.round()
+		g.position = from_
+		g.ring.z_index = -1
+		g.ring.tone = it_.marker.tone
+		g.ring.top = WALL
+		g.ring.mark(g.to, Spout.WIDE)
+		g.ring.lean = GROUND.y
+		g.add_child(g.shade)
+		g.add_to_group("crater")
+		it_.get_parent().add_child(g.ring)
+		it_.get_parent().add_child(g)
+		return g
+
+	func _exit_tree() -> void:
+		if is_instance_valid(ring):
+			ring.queue_free()
+
+	func _physics_process(_dt: float) -> void:
+		var k := float(Game.now() - born) / FLIES
+		ring.progress = k
+		if k < 1.0:
+			position = from.lerp(to, k)
+			up = 6.0 + 4.0 * HIGH * k * (1.0 - k)
+			queue_redraw()
+			return
+		Crater.thud(get_parent(), to)
+		Puddle.lies(it, to)
+		var hero := Lesson.hero_of(self)
+		if hero and ring.holds(hero.global_position):
+			it.harms(hero, "gob", to)
+		Crater.lands(ring)
+		ring = null
+		queue_free()
+
+	func _draw() -> void:
+		for layer in 3:
+			draw_texture_rect_region(sheet, Rect2(Vector2(-16, -16.0 - roundf(up)), CELL), Rect2(Vector2(7, layer) * CELL, CELL))
 
 
 class Rubble extends Sprite2D:
@@ -479,19 +613,29 @@ class OldTail extends Actor:
 	const HOP := 498                                   # ms
 	const GOES := 27.0                                 # px a hop
 	const LIVES := 6500
-	const WIDE := 13.0
+	const WIDE := 40.0                                 # px over the ground: so far the floor feels it
 	const UPS := [0, 5, 9, 7, 2, 0]
 	var it: MagmaDrake
 	var born := Game.now()
 	var way := Vector2.DOWN
 	var row := 2
 	var hopped := -1
+	var ring := Boss.Marker.new()                      # there it comes down next
 
 	static func hops(it_: MagmaDrake, at: Vector2) -> void:
 		var o := OldTail.new()
 		o.it = it_
 		o.position = at
+		o.ring.z_index = -1
+		o.ring.tone = it_.marker.tone
+		o.ring.top = WALL
+		o.ring.visible = false
+		it_.get_parent().add_child(o.ring)
 		it_.get_parent().add_child(o)
+
+	func _exit_tree() -> void:
+		if is_instance_valid(ring):
+			ring.queue_free()
 
 	func _ready() -> void:
 		add_to_group("foe")
@@ -514,14 +658,18 @@ class OldTail extends Actor:
 		var f := (t - born) % HOP / STEP
 		if n != hopped:
 			hopped = n
+			if n > 0:
+				Crater.thud(get_parent(), global_position)
+				it.keys.rattles(global_position, 4.0, 64.0)
+				if hero and not dead and Crater.far(hero.global_position, global_position) < WIDE:
+					it.harms(hero, "tail", global_position)
 			if hero and not hero.dead:
 				way = (hero.global_position - global_position).normalized()
 				row = dir8(way / GROUND)
-			if n > 0:
-				Crater.puff(get_parent(), global_position + Vector2(0, -2), 0, 0)
-				it.keys.rattles(global_position, 2.5, 34.0)
-				if hero and not dead and Crater.far(hero.global_position, global_position) < WIDE + 9.0:
-					it.harms(hero, "tail", global_position)
+			ring.mark(global_position + way * GOES * 0.9, WIDE)
+			ring.lean = GROUND.y
+			ring.visible = true
+		ring.progress = float((t - born) % HOP) / HOP
 		if t - born > LIVES:
 			fall()
 			return
