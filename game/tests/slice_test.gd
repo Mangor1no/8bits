@@ -1096,9 +1096,23 @@ func pip() -> void:
 	await until(func(): return sp.state == "again")
 	hero.safe_until = 0
 	hero.hp = 1000
-	hero.position = sp.goal + Vector2(26, 0)
+	hero.position = sp.goal + Vector2(34, 0)
 	await until(func(): return sp.marker.landed_at >= 0)
 	check(sp.upright and hero.hp == 1000, "the next two come from above and below: a step aside, and he is safe")
+	hero.safe_until = Game.now() + 100000
+	var claps := [2]                                   # (so many he has seen; till Pip lets his arms sink)
+	var landed := [true]
+	await until(func():
+		if sp.marker.landed_at >= 0 and not landed[0]:
+			claps[0] += 1
+		landed[0] = sp.marker.landed_at >= 0
+		return sp.state == "rest", 600)
+	check(claps[0] == 5 and not sp.twin.visible, "five claps in a row (%d)" % claps[0])
+	faces.call(Vector2(120, 100), Vector2(30, 20))
+	sp._makes_room(hero, "lamp")
+	check(sp.state == "flits", "his shadows need a floor to lie on: Lio stands too near, and off he leaps")
+	await until(func(): return sp.state == "lamp", 200)
+	check(sp.position.distance_to(hero.position) > 100.0 and sp.open(sp.position) and sp.sprite.position.y == 0.0, "to %.0f px from him" % sp.position.distance_to(hero.position))
 	var candle: Bedtime.Candle = night.candles[0]
 	var by_it := candle.position + Vector2(15, 3)
 	faces.call(Vector2(120, 90), by_it - Vector2(120, 90))
@@ -1154,7 +1168,7 @@ func pip() -> void:
 	await until(func(): return sp.state == "shuffle", 200)
 	full = sp.hp
 	sp.take_hit(50, hero.position, blow)
-	check(sp.hp == full and sp.heaps.size() == 2, "Hide-and-Seek: three blankets run about, and no blow finds them")
+	check(sp.hp == full and sp.heaps.size() == 3, "Hide-and-Seek: four blankets run about, and no blow finds them")
 	await until(func(): return sp.state == "hidden", 200)
 	var dark := sp.heaps.filter(func(q): return sp.night.light_at(q.position + Vector2(0, 14)) == null)
 	var empty: Bedtime.Heap = (dark + sp.heaps)[0]     # (beside a candle, that would take it for him)
@@ -1170,7 +1184,14 @@ func pip() -> void:
 	sp._took("hide")
 	sp.aim = 2
 	sp._enter("hush")
+	hero.safe_until = Game.now() + 100000
+	await until(func(): return sp.state == "hidden", 300)
+	var empties := sp.heaps.duplicate()
+	await until(func(): return not is_instance_valid(empties[1]) or empties[1].jumped >= 0, 300)
+	check(sp.state == "hidden" and (not is_instance_valid(empties[0]) or empties[0].struck), "the empty ones can't lie still for long: one after another jumps up by itself")
 	await until(func(): return sp.state == "squash", 600)
+	hero.safe_until = 0
+	hero.hp = 1000
 	await until(func(): return sp.state == "roar", 100)
 	check(hero.hp == bit.call("boo") and sp.position.distance_to(sp.marker.position) < 20.0, "nobody has found him: he leaps up right beside Lio (%d)" % (1000 - hero.hp))
 	candle = night.candles[2]
@@ -1190,6 +1211,11 @@ func pip() -> void:
 	await until(func(): return sp.struck, 200)
 	await frames(60)
 	check(sp.roused and night.candles.all(func(c): return not c.lit) and night.deep == 1.0 and sp.eyes.pairs.any(func(p): return p[2] >= 0), "at half his HP every light goes out, and there are eyes in the dark")
+	faces.call(Vector2(120, 80), Vector2(20, 90))
+	hero.safe_until = Game.now() + 100000
+	sp.hands = []                                      # (those of the clap he was at are still going back)
+	sp._windup(hero)
+	check(sp.more == 6 and sp.hands.size() == 4 and sp.twin.visible and (sp.twin.line.x == 0.0) != (sp.marker.line.x == 0.0) and not sp.twin.holds(hero.position), "then it is seven claps, and two more hands clap beside him, the other way round")
 	faces.call(Vector2(90, 90), Vector2(50, 90))
 	sp._took("guard")
 	sp.strokes = ["sweep", "thrust", "stomp"]
@@ -1454,8 +1480,13 @@ func siren() -> void:
 	await until(func(): return sg.sung_ == 4, 300)
 	var notes := sg._notes()
 	var rings: Array = notes.map(func(n): return n.goal)
-	check(notes.size() == 4 and notes.all(func(n): return n.marker.visible and absi(n.due - n.born - sg.bar * Siren.BEAT[0]) < 40) and rings[0].distance_to(hero.position) < 1.0,
-		"the Refrain: four strokes of the flag, four notes over four rings, each a bar before its water %s" % [rings])
+	check(notes.size() == 12 and notes.all(func(n): return n.marker.visible and absi(n.due - n.born - sg.bar * Siren.BEAT[0]) < 40) and rings[0].distance_to(hero.position) < 1.0,
+		"the Refrain: four strokes of the flag, three notes each over their rings, a bar before their water %s" % [rings])
+	var apart_ := INF
+	for i in rings.size():
+		for j in i:
+			apart_ = minf(apart_, Sung.far(rings[i], rings[j]))
+	check(apart_ > 30.0 and Sung.far(rings[1], rings[2]) < 100.0 and absf((rings[1] - rings[0]).cross(rings[2] - rings[0])) < 60.0, "each stroke's three lie in a line, and no two rings on one another (%.0f px at the least)" % apart_)
 	await until(func(): return hero.hp < 1000, 300)
 	check(hero.hp == left_him.call("refrain"), "and in that order the water leaps, first where he stood (%d)" % (1000 - hero.hp))
 	await until(func(): return sg.state == "takes", 300)
@@ -1496,10 +1527,12 @@ func siren() -> void:
 	sits.call(Vector2(-6, 96))
 	sg._refrain()
 	full = sg.hp
-	for i in 2:
+	var struck_ := 0
+	while struck_ < int(Siren.OFF_KEY[0]):
 		await until(func(): return sg._notes().any(func(n): return n.is_in_group("foe")), 300)
 		var note: Sung.Note = sg._notes().filter(func(n): return n.is_in_group("foe"))[0]
-		if i == 1:
+		if struck_ > 0:
+			struck_ += 1
 			note.take_hit(10, hero.position, blow)     # (it can hang so near her that a sword would meet her, too)
 		else:
 			hero.position = note.goal + Vector2(0, 13)
@@ -1507,11 +1540,12 @@ func siren() -> void:
 			hero._land(hero.moves["combo"][0])
 			check(note.gold >= 0 and not note.marker.visible, "a sword meets a note: it turns gold, and nothing leaps there")
 			await until(func(): return sg.hp < full, 60)
-			check(full - sg.hp == a_note and sg.state == "sings", "back at her it hurts (%d), and she sings on" % (full - sg.hp))
+			struck_ = sg._notes().filter(func(n): return n.gold >= 0).size() + (full - sg.hp) / a_note         # (its arc may meet two)
+			check((full - sg.hp) % a_note == 0 and sg.state == "sings", "back at her it hurts (%d), and she sings on" % (full - sg.hp))
 	await until(func(): return sg.state == "dazed", 60)
-	check(full - sg.hp == 2 * a_note and sg.state == "dazed" and sg._notes().is_empty() and hero.hp == 1000, "two of them, and she is off-key: her tune breaks off")
+	check(full - sg.hp == Siren.OFF_KEY[0] * a_note and sg.state == "dazed" and sg._notes().is_empty() and hero.hp == 1000, "five of them, and she is off-key: her tune breaks off")
 	sg.take_hit(30, hero.position, blow)
-	check(full - sg.hp == 2 * a_note + 30, "there she sits")
+	check(full - sg.hp == Siren.OFF_KEY[0] * a_note + 30, "there she sits")
 	hero.position = sg.position + Vector2(-6, 40)
 	hero.safe_until = 0
 	await until(func(): return sg.state == "takes", 300)
@@ -1530,14 +1564,31 @@ func siren() -> void:
 	sg.again["slap"] = 0
 	sg._next(hero)
 	await until(func(): return sg.state == "slaps", 100)
-	hero.position = sg.marker.position + Vector2(0, 26)
+	hero.position = sg.marker.position + Vector2(0, 32)
 	var stood := hero.position
 	await frames(30)
 	check(hero.hp == 1000 and hero.position.distance_to(stood) > 15.0, "beside it he only gets the wave: it throws him back (%.0f px)" % hero.position.distance_to(stood))
 
+	sits.call(Vector2(-6, 96))
+	sg._refrain()
+	await until(func(): return sg.sung_ == 4, 300)
+	sg.again["slap"] = 0
+	hero.position = sg.position + Vector2(30, 14)
+	await until(func(): return sg.state == "slaps", 200)
+	hero.position = sg.position + Vector2(170, 120)
+	await until(func(): return sg.state != "slaps", 100)
+	check(sg.state == "sings" and not sg._notes().is_empty() and sg.attack == "refrain", "in the middle of her song she uses her tail, and then takes it up again")
+	await until(func(): return sg.state != "sings", 400)
+	check(sg.state == "takes" and sg._notes().is_empty(), "to its last stroke")
+	await until(func(): return sg.state == "rest" and waves.call().is_empty(), 300)
+
 	sits.call(Vector2(0, 130))
 	sg._took("lure")
-	sg._lures(hero)
+	sg._beckons()
+	await until(func(): return sg.state == "lures", 200)
+	var teeth := get_tree().get_nodes_in_group("teeth")
+	check(teeth.size() >= 12 and teeth.all(func(n): return Sung.far(n.position, sg.position) < Siren.REEF and n.picture.frame % 10 >= 5) and sg.marker.radius == Siren.REEF and hero.hp == 1000,
+		"black rocks come up round hers (%d): so wide is the reef" % teeth.size())
 	await frames(90)
 	var drawn := 130.0 - (hero.position - sg.position).length()
 	check(drawn > 35.0 and drawn < 70.0 and hero.hp == 1000, "her Siren Song draws him to the reef (%.0f px in a second and a half)" % drawn)
@@ -1564,25 +1615,28 @@ func siren() -> void:
 	check(sg.state == "dazed" and hero.hp == 1000, "without any boats there is no song")
 	await frames(2)
 	check(not is_instance_valid(sg.stave) and sg.marker.visible == false, "and nothing is left of it")
+	await frames(40)
+	check(get_tree().get_nodes_in_group("teeth").is_empty(), "and the reef is under the water again")
 
 	sits.call(Vector2(0, 130))
 	sg._took("lure")
-	sg._lures(hero)
+	sg._beckons()
+	await until(func(): return sg.state == "lures", 200)
 	await until(func(): return get_tree().get_nodes_in_group("boats").any(func(b): return b.visible), 100)
 	var wreck: Sung.Boat = get_tree().get_nodes_in_group("boats").filter(func(b): return b.visible)[0]
-	wreck.position = sg.position + Vector2(29, 0)
+	wreck.position = sg.position + Vector2(83, 0)
 	wreck.heading = PI
 	await until(func():
-		hero.position = sg.position + Vector2(52, 4)
+		hero.position = sg.position + Vector2(112, 4)
 		return sg.lost > 0, 100)
-	check(sg.lost == 1 and hero.hp == left_him.call("wreck") and sg.strong() > 1.1, "one that gets there goes to pieces, and they hit him, too (%d); the song is stronger" % (1000 - hero.hp))
+	check(sg.lost == 1 and sg.reef() == 94.0 and hero.hp == left_him.call("wreck") and sg.strong() > 1.1, "one that gets there goes to pieces, and they hit him, too (%d); the song is stronger, and the reef wider" % (1000 - hero.hp))
 	hero.position = sg.position + Vector2(0, 66)
 	hero.safe_until = 0
 	hero.kb_px = 0
 	hero.hp = 1000
 	await until(func(): return hero.hp < 1000, 100)
 	await frames(20)
-	check(hero.hp == left_him.call("reef") and Sung.far(hero.position, sg.position) > 60.0, "and so does he: on the reef he is hurt, and thrown back (%d)" % (1000 - hero.hp))
+	check(hero.hp == left_him.call("reef") and Sung.far(hero.position, sg.position) > 100.0, "and so does he: on the reef he is hurt, and thrown back (%d)" % (1000 - hero.hp))
 
 	sits.call(Vector2(10, 90))
 	sg.again["dive"] = 0
@@ -1658,7 +1712,7 @@ func siren() -> void:
 	check(sg._voices().size() == 2 and sg._voices().all(func(v): return v.is_in_group("foe")) and Sung.Tide.DEEP[sg.tide.water] > Sung.Tide.DEEP[0], "the water is dark and high, and two of the drowned sing with her")
 	var sung_before := sg.count
 	sg._refrain()
-	check(sg.tune.size() == 6 and sg._voices().all(func(v): return v.to_sing.size() == 3), "six notes now, and the two of them sing them after her, by turns")
+	check(sg.tune.size() == 6 and sg._voices().all(func(v): return v.to_sing.size() == 3), "six strokes now, and the two of them sing after her, by turns")
 	var still: Sung.Voice = sg._voices()[0]
 	hero.position = still.position + Vector2(0, 13)
 	hero.dir = 6
@@ -1668,7 +1722,7 @@ func siren() -> void:
 		hero.position = Vector2(120, 290)
 		hero.hp = 1000
 		return sg.state == "rest", 700)
-	check(sg.count - sung_before == 9, "so there are three notes less (%d of 12)" % (sg.count - sung_before))
+	check(sg.count - sung_before == 21, "so there are three notes less (%d of 24)" % (sg.count - sung_before))
 
 	sits.call(Vector2(14, 44))
 	sg.passes = 0
@@ -1752,10 +1806,12 @@ func wyrm() -> void:
 	stands.call(Vector2(0, 30))
 	bw.left_ = 1
 	bw._next(hero)
-	hero.position += Vector2(32, 0)
+	hero.position += Vector2(50, 0)
 	await until(func(): return bw.state == "snaps" and bw.struck, 100)
 	await frames(6)
 	check(hero.hp == 1000, "one step aside, and it bites the mud")
+	var flung := things.call(Mire.Gob) as Array
+	check(flung.size() >= 5 and flung.all(func(g): return not bw.marker.holds(g.goal)), "that flies out all round it (%d gobs)" % flung.size())
 	stands.call(Vector2(0, 80))
 	bw.left_ = 1
 	bw._next(hero)
@@ -1763,7 +1819,7 @@ func wyrm() -> void:
 
 	await until(func(): return get_tree().get_nodes_in_group("mire").filter(func(n): return n is Mire.Gob).size() == BogWyrm.GOBS[0], 120)
 	var gobs := things.call(Mire.Gob) as Array
-	check(gobs.size() == 7 and gobs[0].goal.distance_to(hero.position) < 1.0 and gobs.all(func(g): return g.marker.visible), "it shakes itself like a wet dog: seven gobs, and a ring for each")
+	check(gobs.size() == 18 and gobs[0].goal.distance_to(hero.position) < 1.0 and gobs.all(func(g): return g.marker.visible and g.marker.radius == 22.0), "it shakes itself like a wet dog: eighteen gobs, and a ring for each")
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == left_him.call("gob"), "the first is for him (%d)" % (1000 - hero.hp))
 	await until(func(): return bw.state == "dries", 100)
@@ -1812,9 +1868,14 @@ func wyrm() -> void:
 	await frames(18)
 	var side := bw.position + Vector2(0, 14)
 	check(hits_it.call(side, 6) > 0, "in the air it can be struck (%d)" % (full - bw.hp))
-	hero.position = side + Vector2(0, 30 if side.y < 240.0 else -44)
-	await until(func(): return bw.state == "comes", 100)
-	check(bw.state == "comes" and hero.hp == 1000, "twice, and then it comes up,")
+	hero.safe_until = Game.now() + 60000
+	var leapt := [2, ""]
+	await until(func():
+		if bw.state != leapt[1] and bw.state == "leaps" and leapt[1] != "":
+			leapt[0] += 1
+		leapt[1] = bw.state
+		return bw.state == "comes", 400)
+	check(bw.state == "comes" and leapt[0] == 3, "three times, and then it comes up,")
 	await until(func(): return bw.state == "rises", 120)
 	var off := (hero.position - bw.position) / BogWyrm.GROUND
 	check(bw.state == "rises" and bw.is_in_group("foe") and off.length() < BogWyrm.NEAR + 20.0, "near him (%.0f px)" % off.length())
@@ -1860,16 +1921,22 @@ func wyrm() -> void:
 	stands.call(Vector2(0, 60))
 	dives.call("gulp")
 	await until(func(): return bw.state == "whirls", 60)
-	await until(func(): return bw.maw.wide() > 95.0, 80)
+	hero.safe_until = Game.now() + 60000
+	await until(func(): return bw.maw.wide() > 125.0, 80)
+	await until(func(): return things.call(Mire.Gob).size() >= 4, 40)
+	var coughed := things.call(Mire.Gob) as Array
+	check(coughed.size() == 4 and coughed[0].goal.distance_to(hero.position) < 12.0, "Gulp: half of the floor turns, and it coughs up mud, one gob for him and three round about")
+	bw.sewn = 99                                       # (no more of it now)
 	hero.position = bw.maw.position + Vector2(-60, 0)
 	await frames(30)
 	var drawn := 60.0 - (hero.position - bw.maw.position).length()
-	check(drawn > 14.0 and drawn < 26.0 and hero.hp == 1000, "Gulp: its mouth opens in the floor, and the mud draws him in (%.0f px in half a second)" % drawn)
+	check(drawn > 14.0 and drawn < 26.0 and hero.hp == 1000, "its mouth draws him in (%.0f px in half a second)" % drawn)
 	hero.touch_move = Vector2.LEFT
 	var at := hero.position.x
 	await frames(40)
 	hero.touch_move = Vector2.ZERO
 	check(hero.position.x < at - 6.0, "he can run from it")
+	hero.safe_until = 0
 	hero.position = bw.maw.position + Vector2(20, 0)
 	await until(func(): return bw.state == "gulps", 60)
 	check(bw.held == hero and not hero.visible and not hero.is_physics_processing(), "he is swallowed!")
@@ -1895,7 +1962,8 @@ func wyrm() -> void:
 	stands.call(Vector2(0, 60))
 	dives.call("gulp")
 	await until(func(): return bw.state == "whirls", 60)
-	hero.position = Vector2(20, 70) if bw.maw.position.x > 120.0 else Vector2(220, 70)
+	bw.sewn = 99
+	hero.position = Vector2(-50, 70) if bw.maw.position.x > 120.0 else Vector2(290, 70)
 	await until(func():
 		hero.position.y = 70.0
 		return bw.state == "rises", 400)

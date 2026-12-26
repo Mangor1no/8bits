@@ -280,9 +280,10 @@ class Puppet extends Node2D:
 
 
 class Hand extends Node2D:
-	## Out of the floor. Its plan says from when on it shows which drawing, and when it slides where.
+	## Out of the floor, three times as big as his whole head and shoulders. Its plan says from when on it shows which drawing, and when it slides where.
 	enum { FROM_LEFT, FROM_RIGHT, FROM_ABOVE, FROM_BELOW, GRABS }
 
+	var small := false                                 # (those that snatch round him as he shouts are only as big as Lio)
 	var row := 0
 	var plan: Array = []                               # [[ms, its drawing (-1: none)]...]; the last one is its end
 	var goal := Vector2.INF
@@ -294,7 +295,7 @@ class Hand extends Node2D:
 	func _ready() -> void:
 		add_to_group("bedtime")
 		from = position
-		sprite = Bedtime.picture("hand", Vector2i(56, 72), Vector2i(28, 67))
+		sprite = Bedtime.picture("hand", Vector2i(56, 72), Vector2i(28, 67)) if small else Bedtime.picture("big", Vector2i(84, 108), Vector2i(42, 101))
 		add_child(sprite)
 		_process(0.0)
 
@@ -318,9 +319,22 @@ class Hand extends Node2D:
 		var ms := Game.now() - born
 		plan = [[0, 1], [ms + 60, 0], [ms + 120, -1]]
 
+	static func fingers(parent: Node, at: Vector2) -> void:
+		## BOO!: all round him they snatch out of the floor.
+		for i in 9:
+			var h := Hand.new()
+			var late := i % 3 * 28
+			h.small = true
+			h.row = GRABS
+			h.plan = [[0, -1], [late, 0], [late + 60, 1], [late + 230, 0], [late + 320, -1]]
+			h.position = (at + Vector2.from_angle((i + 0.5) / 9.0 * TAU) * ShadowedPip.LOUD * 0.8 * Vector2(1, FLAT)).round()
+			parent.add_child(h)
+
 
 class Grab extends Hand:
 	## From under the bed: where he stands a ring closes, and fingers come up behind him; then it is out before him, and shut.
+	const WIDE := 30.0
+
 	var him: ShadowedPip
 	var tells := 500
 	var marker := Boss.Marker.new()
@@ -332,8 +346,8 @@ class Grab extends Hand:
 		super()
 		marker.z_index = -1
 		get_parent().add_child(marker)
-		marker.mark(position, 16.0)
-		_stands(-5)
+		marker.mark(position, WIDE)
+		_stands(-8)
 
 	func _physics_process(_dt: float) -> void:
 		var ms := Game.now() - born
@@ -342,9 +356,10 @@ class Grab extends Hand:
 		if not struck and ms >= tells:
 			struck = true
 			marker.land()
-			_stands(4)
+			_stands(6)
 			var hero := get_tree().get_first_node_in_group("hero") as Hero
-			Bedtime.puff(get_parent(), "step-dust", marker.position, 0)
+			for s in [-1, 1]:
+				Bedtime.puff(get_parent(), "step-dust", marker.position + Vector2(s * 17, 2), 0)
 			if hero and marker.holds(hero.global_position):
 				him.bites(hero, marker.position + Vector2(0, 1), "under")
 
@@ -363,9 +378,8 @@ class Grab extends Hand:
 
 
 class Heap extends Actor:
-	## An empty blanket, in the shape of him. Who strikes it is told off.
-	const LEAPS := 332                                 # ms after the blow
-	const WIDE := 27.0
+	## An empty blanket, in the shape of him. Who strikes it is told off. It can't lie still for long, either.
+	const LEAPS := 498                                 # ms after the blow, or after it could wait no longer
 
 	var him: ShadowedPip
 	var jumped := -1
@@ -389,11 +403,14 @@ class Heap extends Actor:
 		add_to_group("foe")
 
 	func take_hit(_dmg: int, _from: Vector2, _tier: Dictionary, _stun_ms := 0) -> void:
+		jumps()
+
+	func jumps() -> void:
 		if jumped >= 0:
 			return
 		jumped = Game.now()
 		remove_from_group("foe")
-		marker.mark(global_position, WIDE)
+		marker.mark(global_position, ShadowedPip.LOUD)
 		Game.shake(1, 80)
 
 	func _physics_process(_dt: float) -> void:
@@ -408,6 +425,7 @@ class Heap extends Actor:
 			struck = true
 			marker.land()
 			Shout.boo(get_parent(), global_position)
+			Hand.fingers(get_parent(), global_position)
 			var hero := get_tree().get_first_node_in_group("hero") as Hero
 			if hero and marker.holds(hero.global_position):
 				him.bites(hero, global_position, "hide")

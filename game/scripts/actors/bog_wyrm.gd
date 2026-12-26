@@ -3,13 +3,13 @@ extends Boss
 ## The Bog Wyrm (docs/script/arc-3-through-a-window.md, chapter 9): the marsh was drained, and what lived in it has put on the last of its mud. The mud does
 ## the fighting, and all of it goes by one rule: what is dark is wet, keep off; what is pale is dry, and one blow breaks it. What the marsh is made of is
 ## in mire.gd. The numbers are the preview page's, too (page/js/boss-data.js, combat-wyrm.js):
-## Breach: it goes under, and the floor heaves over it as it comes. It bursts out jaws first at one ring, right over him, and goes down again through
-## another. As it is in the air it can be struck, and he can run through under it.
+## Breach: it goes under, and the floor heaves over it as it comes. It bursts out jaws first at one wide ring, right over him, and goes down again
+## through another, and where it goes in mud flies out all round. Three times; then four, and where it comes out, too. As it is in the air it can be struck, and he can run through under it.
 ## Stitch: a seam, dash by dash, right through him. It sews itself along it, and its loops stand there; between two of them nobody is hurt. The first
 ## one dries: a blow there, and the thread is cut. If not, it pulls the thread tight, and they come down, one after another.
-## Gulp: its mouth opens in the floor, and the mud turns round it and draws him in. Swallowed, he can strike it from inside: three blows, and HIC!, out he
+## Gulp: its mouth opens in the floor, and half of the floor turns round it as mud and draws him in; and it coughs up more of it. Swallowed, he can strike it from inside: three blows, and HIC!, out he
 ## comes. If not it chews, and spits him over the whole marsh.
-## Head First: it strikes, and is stuck to its eyes. Shake: like a wet dog; it rains mud, and its own coat is dry then: strike it, and it breaks.
+## Head First: it strikes, a wide ring, and is stuck to its eyes. Shake: like a wet dog; it rains mud, eighteen gobs of it, then twenty-eight, and its own coat is dry then: strike it, and it breaks.
 ## Old Skin: a dry coat that nobody broke it leaves standing. That comes down on him.
 
 ## The states of its moves: ms in the first and the second half of the fight, the action, and which of its drawings are shown over that
@@ -20,21 +20,21 @@ const OWN := {
 	"comes": [900, 780, "idle", []],
 	"rises": [498, 498, "rise", [0, 1, 2, 3, 4, 5]],
 	"roars": [1328, 996, "rise", [2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 4, 4, 5, 5]],
-	"rears": [664, 500, "snap_windup", [0, 1, 2, 3]],
+	"rears": [664, 540, "snap_windup", [0, 1, 2, 3]],
 	"snaps": [0, 0, "snap", []],
 	"swells": [498, 415, "shake_windup", [0, 1, 2]],
 	"shakes": [664, 664, "shake", [0, 1, 2, 3, 4, 5, 6, 7]],
-	"dries": [2300, 1900, "dry", []],
+	"dries": [1900, 1600, "dry", []],
 	"breaks": [332, 332, "burst", [0, 1, 2, 3]],
-	"dazed": [2500, 2200, "daze", []],
+	"dazed": [2200, 1900, "daze", []],
 	"dives": [415, 415, "dive", [0, 1, 2, 3, 4]],
 	"slips": [420, 300, "idle", []],
-	"hunts": [1300, 1050, "idle", []],
+	"hunts": [1000, 800, "idle", []],
 	"locks": [680, 580, "idle", []],
 	"leaps": [996, 996, "idle", []],
 	"threads": [900, 760, "idle", []],
 	"sews": [0, 0, "idle", []],
-	"holds": [2700, 2300, "idle", []],
+	"holds": [2300, 1900, "idle", []],
 	"pulls": [0, 0, "idle", []],
 	"whirls": [3300, 3500, "idle", []],
 	"shuts": [415, 415, "idle", []],
@@ -48,26 +48,31 @@ const UNDER := ["cracks", "circles", "comes", "slips", "hunts", "locks", "leaps"
 const GROUND := Vector2(1, 0.5)                        # it is drawn on ground as flat as this (Mire.GROUND)
 const FLOOR := Rect2(Stage.LEFT + 14, 54, 372, 236)    # where its holes can be,
 const ROOM := Rect2(Stage.LEFT + 44, 96, 312, 172)     # where it can come up,
-const POOL := Rect2(Stage.LEFT + 100, 134, 200, 100)   # and where its mouth can open
+const POOL := Rect2(Stage.LEFT + 134, 136, 132, 74)    # and where its mouth can open
 const SPOT := Vector2(120, 128)
 const TURNS := ["breach", "stitch", "gulp"]            # what it does under the floor, in turn
-const TIMES := [2, 3]                                  # it leaps so often, and strikes so often, in each half
+const JUMPS := [3, 4]                                  # it leaps so often,
+const TIMES := [2, 3]                                  # and strikes so often, in each half
 const TUNNEL := [138.0, 160.0]                         # px a second, under the floor: he runs 76
 const STRIKES := 52.0                                  # px ahead: so far its head comes down,
-const NEAR := 88.0                                     # and it strikes at who is as near as this
-const STUCK := [980, 700]                              # ms
+const HEAD := 44.0                                     # on a ring so wide,
+const NEAR := 92.0                                     # and it strikes at who is as near as this
+const STUCK := [820, 600]                              # ms
 const LEAP := [-22.0, 6.0, 32.0, 54.0, 73.0, 92.0, 112.0, 137.0, 164.0, 191.0, 219.0, 246.0]        # how far its nape has come in each drawing of a leap (whole.py),
 const ARC := 141.4                                     # how long that way is,
 const BODY := 122.0                                    # and the wyrm
-const RINGS := [22.0, 20.0]                            # it comes out on a ring so wide, and goes in on one so wide
-const GAP := 26.0                                      # px between two stitches: there he is safe
-const BAND := 17.0                                     # half as wide as a dash
+const RINGS := [40.0, 36.0]                            # it comes out on a ring so wide, and goes in on one so wide
+const COMES := 42.0                                    # and on this one it comes up, to stay
+const GAP := 30.0                                      # px between two stitches: there he is safe
+const BAND := 26.0                                     # half as wide as a dash
 const SEWS := [250, 200]                               # ms from one stitch to the next,
 const TIGHT := 620                                     # until the first comes down,
 const SLAMS := [170, 130]                              # and from that to the next
 const DRAWS := [58.0, 24.0]                            # px a second: the mud draws him so fast close to its mouth, and at its edge
-const LIPS := 17.0                                     # px from its middle: there he goes down
-const GOBS := [7, 10]
+const COUGHS := [560, 420]                             # ms from one mouthful of mud that it coughs up to the next
+const LIPS := 26.0                                     # px from its middle: there he goes down
+const GOBS := [18, 28]
+const FLUNG := [7, 9]                                  # and so many fly all round wherever it comes down hard
 const WHOLE := 0.05                                    # of its HP: what it feels when its whole coat breaks
 const BLOWS := 3                                       # from inside
 
@@ -103,7 +108,7 @@ var landing := Marker.new()                            # the second ring
 func _ready() -> void:
 	super()
 	high = 30.0
-	rest_ms = 620
+	rest_ms = 420
 	shadow.scale = Vector2.ZERO                        # it stands in a hole
 	for k in ["leap", "loop", "hole", "heave", "burst", "gob", "shard", "maw", "swirl", "marsh", "lily", "word"]:
 		pages.append(Game.tex(Mire.SHEET % k))
@@ -213,7 +218,7 @@ func harm_of(move: String) -> int:
 
 
 func harms(hero: Hero, move: String, at: Vector2) -> bool:
-	if dead or hero.dead or Game.now() < hero.safe_until:
+	if dead or hero.dead or Game.now() < hero.safe_until or move == "gob" and held != null:
 		return false
 	var blow := HEAVY.duplicate()
 	blow["knockback_px"] = {"gob": 6, "chew": 0, "stitch": 16, "tight": 14, "snap": 20}.get(move, 26)
@@ -297,7 +302,7 @@ func _rest(ms: int) -> void:
 func _next(hero: Hero) -> void:
 	if not roused and hp * 2 <= max_hp:                # now it is angry: two seams at once
 		roused = true
-		rest_ms = 420
+		rest_ms = 260
 		turn_i = 1
 		_roars()
 		return
@@ -361,7 +366,7 @@ func _own(t: int, hero: Hero) -> void:
 			if over:
 				_enter("shakes")
 		"shakes":
-			while sewn < int(GOBS[int(roused)]) and ms >= 60 + sewn * 45:
+			while sewn < int(GOBS[int(roused)]) and ms >= 60 + sewn * 540 / int(GOBS[int(roused)]):
 				_flings(hero, sewn)
 				sewn += 1
 			if over:
@@ -477,7 +482,7 @@ func _roars() -> void:
 func _comes(to: Vector2) -> void:
 	goal = _stand(to)
 	_enter("comes")
-	_marks(marker, goal, 27.0)
+	_marks(marker, goal, COMES)
 
 
 func _surfaces(hero: Hero) -> void:
@@ -501,6 +506,7 @@ func _comes_up(hero: Hero) -> void:
 	Game.shake(3, 220)
 	if state == "comes":
 		global_position = goal
+		Mire.Once.crown(get_parent(), goal, COMES - 14.0, 7)
 		if marker.holds(hero.global_position):
 			harms(hero, "comes", goal)
 	aim = dir8((hero.global_position - global_position) / GROUND)
@@ -518,7 +524,7 @@ func _goes_on(hero: Hero) -> void:
 	heaved = Vector2.INF
 	match move:
 		"breach":
-			left_ = int(TIMES[int(roused)])
+			left_ = int(JUMPS[int(roused)])
 			_enter("hunts")
 		"stitch":
 			_threads(hero)
@@ -532,16 +538,16 @@ func _rears(hero: Hero) -> void:
 	attack = "snap"
 	aim = dir8((hero.global_position - global_position) / GROUND)
 	_enter("rears")
-	var d := Vector2.from_angle(aim * PI / 4.0) * GROUND
-	_marks(marker, global_position + d * 14.0, 19.0, d * (STRIKES + 2.0))
+	_marks(marker, (global_position + Vector2.from_angle(aim * PI / 4.0) * GROUND * STRIKES).round(), HEAD)
 
 
 func _snaps(hero: Hero) -> void:
 	struck = true
 	marker.land()
-	Game.shake(4, 220)
-	var at := global_position + put(STRIKES, 0, 0)
-	Mire.Once.plays(get_parent(), "gob", Vector2i(56, 44), Vector2i(28, 30), at + Vector2(0, 3)).born -= 4 * STEP_MS          # mud, up to its eyes
+	Game.shake(5, 240)
+	Mire.Once.splash(get_parent(), marker.position + Vector2(0, 3))       # mud, up to its eyes, and all round
+	Mire.Once.crown(get_parent(), marker.position, HEAD - 15.0, 8)
+	_flung(marker.position, 82.0)
 	if marker.holds(hero.global_position):
 		harms(hero, "snap", global_position)
 
@@ -553,15 +559,30 @@ func _flings(hero: Hero, i: int) -> void:
 	var at := hero.global_position + hero.velocity * 0.5 * float(i % 2)
 	if i > 1:
 		for tries in 12:
-			at = hero.global_position + Vector2.from_angle(randf() * TAU) * Vector2(1, 0.62) * randf_range(26.0, 96.0)
-			if FLOOR.has_point(at) and get_tree().get_nodes_in_group("mire").all(func(n): return not n is Mire.Gob or n.landed or n.goal.distance_to(at) > 24.0):
+			at = hero.global_position + Vector2.from_angle(randf() * TAU) * Vector2(1, 0.62) * randf_range(34.0, 170.0)
+			if FLOOR.has_point(at) and get_tree().get_nodes_in_group("mire").all(func(n): return not n is Mire.Gob or n.landed or ((n.goal - at) / Vector2(1, 0.62)).length() > 2.0 * Mire.Gob.WIDE - 1.0):
 				break
+	_mud(global_position + Vector2(0, 2), 50.0, at.clamp(FLOOR.position, FLOOR.end), 700 + i * 24)
+
+
+func _flung(from_: Vector2, r: float) -> void:
+	## Wherever it comes down hard, mud flies all round.
+	var many := int(FLUNG[int(roused)])
+	var a := randf() * TAU
+	for i in many:
+		var to := from_ + Vector2.from_angle(a + i * TAU / many) * Vector2(1, 0.62) * r * randf_range(0.9, 1.4)
+		if FLOOR.has_point(to):
+			_mud(from_, 12.0, to, 600 + i * 3 % many * 40)
+
+
+func _mud(from_: Vector2, high_: float, to: Vector2, flies: int) -> void:
 	var g := Mire.Gob.new()
 	g.it = self
-	g.from = global_position + Vector2(0, 2)
-	g.goal = at.clamp(FLOOR.position, FLOOR.end).round()
-	g.flies = 720 + i * 30
-	g.position = g.from
+	g.from = from_
+	g.from_high = high_
+	g.goal = to.round()
+	g.flies = flies
+	g.position = from_
 	get_parent().add_child(g)
 
 
@@ -622,7 +643,10 @@ func _leaps(hero: Hero, ms: int) -> void:
 	if hero and i >= 1 and not out:
 		out = true
 		marker.land()
-		Game.shake(3, 200)
+		Game.shake(4, 220)
+		Mire.Once.crown(get_parent(), from, float(RINGS[0]) - 13.0, 7)
+		if roused:
+			_flung(from, 80.0)
 		if marker.holds(hero.global_position):
 			harms(hero, "breach", from)
 	if i >= 5 and i < 11 and is_instance_valid(hole) and hole.position == from:
@@ -631,8 +655,10 @@ func _leaps(hero: Hero, ms: int) -> void:
 	if hero and i >= 6 and not in_:
 		in_ = true
 		landing.land()
-		Game.shake(3, 200)
-		Mire.Once.plays(get_parent(), "gob", Vector2i(56, 44), Vector2i(28, 30), goal + Vector2(0, 6)).born -= 4 * STEP_MS
+		Game.shake(4, 220)
+		Mire.Once.splash(get_parent(), goal + Vector2(0, 6))
+		Mire.Once.crown(get_parent(), goal, float(RINGS[1]) - 13.0, 7)
+		_flung(goal, 72.0)
 		if landing.holds(hero.global_position):
 			harms(hero, "dive", goal)
 
@@ -702,7 +728,8 @@ func _sews(hero: Hero, ms: int) -> void:
 		one.set_meta("i", sewn)
 		get_parent().add_child(one)
 		global_position = s[0]
-		Game.shake(1, 90)
+		Game.shake(2, 90)
+		Mire.Once.along(get_parent(), s[0], s[1], 15.0)
 		dashes[sewn].land()
 		if dashes[sewn].holds(hero.global_position):
 			harms(hero, "stitch", s[0] - Mire.way16(s[1]) * Mire.STITCH)
@@ -743,6 +770,7 @@ func _pulls(ms: int) -> void:
 func slams(one: Mire.Loop) -> void:
 	one.marker.land()
 	Game.shake(2, 120)
+	Mire.Once.along(get_parent(), one.global_position, one.way, 15.0)
 	var hero := get_tree().get_first_node_in_group("hero") as Hero
 	if hero and one.holds(hero.global_position):
 		harms(hero, "tight", one.global_position)
@@ -782,7 +810,7 @@ func _opens(hero: Hero) -> void:
 	var least := INF
 	for i in 24:
 		var p := POOL.position + Vector2(randf(), randf()) * POOL.size
-		var off := absf(Mire.far(p, hero.global_position) - 74.0)
+		var off := absf(Mire.far(p, hero.global_position) - 82.0)
 		if off < least:
 			least = off
 			best = p
@@ -791,10 +819,24 @@ func _opens(hero: Hero) -> void:
 	maw.position = global_position
 	get_parent().add_child(maw)
 	Game.shake(2, 600)
+	sewn = 0
 	_enter("whirls")
 
 
+func _coughs(hero: Hero, ms: int) -> void:
+	## It coughs up mud while it pulls: one gob for him, the others round about.
+	if ms < 700 + sewn * int(COUGHS[int(roused)]) or ms > _long("whirls") - 400:
+		return
+	sewn += 1
+	var many := 6 if roused else 4
+	var a := randf() * TAU
+	for i in many:
+		var to := hero.global_position + hero.velocity * 0.5 if i == 0 else global_position + Vector2.from_angle(a + i * TAU / many) * Vector2(1, 0.62) * randf_range(62.0, 140.0)
+		_mud(global_position + Vector2(0, 2), 6.0, to.clamp(FLOOR.position, FLOOR.end), 680 + i * 36)
+
+
 func _whirls(hero: Hero, ms: int, dt: float) -> void:
+	_coughs(hero, ms)
 	var off := (global_position - hero.global_position) / Vector2(1, 0.62)
 	var wide := maw.wide()
 	if hero.dead or hero.frozen() or ms < 420 or off.length() > wide + 8.0 or Game.now() < hero.toss_from + Hero.TOSS_MS:

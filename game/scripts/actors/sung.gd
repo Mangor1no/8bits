@@ -1,7 +1,7 @@
 class_name Sung
 extends RefCounted
 ## What the Siren of Grey Water sings, and the water does (siren.gd; the pictures: art/src/handdrawn/siren/things.py):
-## Tide: the water over the whole floor; Lio wades in it. Rock: hers. Note: it hangs over a ring, and after a while the water leaps up there; one
+## Tide: the water over the whole floor; Lio wades in it. Rock: hers. Tooth: a rock of the reef round it. Note: it hangs over a ring, and after a while the water leaps up there; one
 ## blow, and it goes back to her. Voice: a drowned one that sings with her. Stave: her song on its way to Lio, whom it draws. Boat: it follows the
 ## song, too, until its lantern is lit. Shade: she herself, under the water. Fin: her white flag, all that is seen of her over it. Figure: a note
 ## that she holds, and the shape it gives the water, which then leaps wherever it is loud (Jets). Answer: Coralie sings back.
@@ -48,8 +48,17 @@ class Once extends Node2D:
 	static func splash(parent: Node, at: Vector2) -> Once:
 		return plays(parent, "splash", Vector2i(100, 76), Vector2i(50, 54), at)
 
+	static func crown(parent: Node, at: Vector2, r: float, many: int) -> void:
+		## A ring of small ones round it, so that the water leaps wherever it was red.
+		var from := randf() * TAU
+		for i in many:
+			var o := plays(parent, "jet", Vector2i(24, 40), Vector2i(12, 32), at + Vector2.from_angle(from + i * TAU / many) * GROUND * r)
+			o.born += i * 53 % 90
+			o.visible = false
+
 	func _process(_dt: float) -> void:
-		var f := (Game.now() - born) / STEP
+		visible = Game.now() >= born
+		var f := maxi(0, Game.now() - born) / STEP
 		if f >= picture.hframes:
 			queue_free()
 		else:
@@ -240,11 +249,44 @@ class Rock extends Node2D:
 			picture.frame = f - 1 if f < 8 else 8 + Game.now() / 166 % 4
 
 
+class Tooth extends Node2D:
+	## One of the reef's black rocks. It comes up as she begins to sing, and sinks again when her song is over.
+	var kind := 0
+	var born := 0
+	var gone := -1
+	var picture := Sung.picture("reef", Vector2i(44, 48), Vector2i(22, 38))
+
+	func _ready() -> void:
+		add_to_group("sung")
+		add_to_group("teeth")
+		add_child(picture)
+		_process(0.0)
+
+	func _process(_dt: float) -> void:
+		var t := Game.now()
+		var f := (t - born) / STEP if t >= born else -1
+		if gone >= 0:
+			f = mini(f, 5) - (t - gone) / STEP
+			if f < 0:
+				queue_free()
+		elif f >= 6:
+			f = 6 + (t / 166 + kind) % 4
+		picture.visible = f >= 0
+		picture.frame = kind * picture.hframes + maxi(0, f)
+
+	func sinks() -> void:
+		if gone < 0:
+			gone = Game.now()
+
+	func goes() -> void:
+		sinks()
+
+
 class Note extends Actor:
 	## It hangs over its ring as long as her tune takes. Then the water leaps up there, unless a blow has sent the note back to her.
 	const HIGH := 27.0
-	const WIDE := 19.0
-	const STANDS := 11.0                               # px: so thick is the water, as long as it stands
+	const WIDE := 25.0
+	const STANDS := 17.0                               # px: so thick is the water, as long as it stands
 	const FLIES := 300.0                               # ms, from her to its place,
 	const HOME := 380.0                                # and back
 	const CELL := Vector2i(26, 28)
@@ -302,6 +344,7 @@ class Note extends Actor:
 			sprite.visible = false
 			shadow.visible = false
 			Once.plays(get_parent(), "spout", Vector2i(52, 88), Vector2i(26, 74), goal)
+			Once.crown(get_parent(), goal, WIDE - 9.0, 6)
 		var hero := get_tree().get_first_node_in_group("hero") as Hero
 		if t >= due and not landed:                    # and leaps
 			landed = true
@@ -490,7 +533,6 @@ class Boat extends Actor:
 	const SAILS := [27.0, 32.0]                        # px a second, as it drifts,
 	const HOME := 74.0                                 # and home
 	const TURNS := 2.4                                 # radians a second
-	const REEF := 25.0                                 # px from her rock's middle: there it strikes
 
 	var her: Siren
 	var home := Vector2.ZERO
@@ -533,7 +575,7 @@ class Boat extends Actor:
 			last = global_position
 			her.tide.ripples(global_position - Vector2.from_angle(heading) * GROUND * 14.0, 9.0)
 		sprite.frame = posmod(roundi(heading / (PI / 4.0)), 8) * sprite.hframes + (t / 332 % 2) + (2 if lit >= 0 else 0)
-		if lit < 0 and to.length() < REEF:
+		if lit < 0 and to.length() < her.reef() - 6.0:
 			her.wrecks(self)
 			goes()
 		elif lit >= 0 and (to.length() < 8.0 or t - lit > 3200):

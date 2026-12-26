@@ -93,7 +93,7 @@ function cbFrame(dt) {
   for (const e of cb.enemies) {
     if (e.dead) continue;
     if (frozenTime) { if (e.swing) e.swing.hit += step; e.nextSwing += step; if (e.act) { e.act.g0 += step; e.act.hit += step; e.act.end += step; } continue; }          // (its move stands still too, and goes on from there: it had run on unseen, past what it was about to do)
-    if (cb.real < (e.stopUntil || 0)) { if (e.swing) e.swing.hit += step; e.nextSwing += step; if (e.kb) e.kb.until += step; if (['cleaves', 'quake', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library', 'burden', 'party', 'thousand', 'rampart', 'veto', 'bargain'].includes(e.act?.kind)) e.act.g0 += step; continue; }   // its own hit stop
+    if (cb.real < (e.stopUntil || 0)) { if (e.swing) e.swing.hit += step; e.nextSwing += step; if (e.kb) e.kb.until += step; if (['cleaves', 'quake', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library', 'burden', 'party', 'thousand', 'rampart', 'veto', 'bargain'].includes(e.act?.kind)) e.act.g0 += step; else if (e.act?.kind === 'herd') { e.act.g0 += step; e.act.hit += step; } continue; }   // its own hit stop
     if (e.yank) { const k = Math.min(1, (cb.g - e.yank.g0) / e.yank.ms); e.x = e.yank.fx + (e.yank.tx - e.yank.fx) * k; e.y = e.yank.fy + (e.yank.ty - e.yank.fy) * k; if (k >= 1) e.yank = null; continue; }
     if (e.carried) continue;
     if (e.kb && cb.g < e.kb.until) {                 // knocked back: walls and other enemies stop it (a Crash if it can)

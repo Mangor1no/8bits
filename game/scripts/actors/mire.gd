@@ -39,6 +39,7 @@ class Once extends Node2D:
 	var born := Game.now()
 	var step := STEP
 	var row := 0
+	var from := 0                                      # nothing of it is seen before this drawing
 	var picture: Sprite2D
 
 	static func plays(parent: Node, name: String, cell: Vector2i, foot: Vector2i, at: Vector2, row_ := 0, z := 0) -> Once:
@@ -56,6 +57,25 @@ class Once extends Node2D:
 		## The floor breaks open.
 		return plays(parent, "burst", Vector2i(128, 96), Vector2i(64, 70), at)
 
+	static func splash(parent: Node, at: Vector2, late := 0.0) -> void:
+		## Mud, as it lands.
+		var o := plays(parent, "gob", Vector2i(80, 64), Vector2i(40, 44), at)
+		o.from = 4
+		o.born += int(late) - 4 * STEP
+		o._process(0.0)
+
+	static func crown(parent: Node, at: Vector2, r: float, many: int) -> void:
+		## A ring of it round there, so that it lands wherever it was red.
+		var a := randf() * TAU
+		for i in many:
+			splash(parent, at + Vector2.from_angle(a + i * TAU / many) * GROUND * r, i * 47 % 100)
+
+	static func along(parent: Node, at: Vector2, k: int, wide: float) -> void:
+		## And to both sides of a stitch.
+		for s: float in [-0.6, 0.6]:
+			for w: float in [-1.0, 1.0]:
+				splash(parent, at + Mire.way16(k) * s * STITCH + Mire.way16(k + 4) * w * wide, randf() * 90.0)
+
 	static func heave(parent: Node, at: Vector2, kind: int) -> Once:
 		## It goes by underneath: the plates stand up, and fall back.
 		return plays(parent, "heave", Vector2i(56, 44), Vector2i(28, 28), at, kind % 3, -8)
@@ -65,7 +85,8 @@ class Once extends Node2D:
 		if f >= picture.hframes:
 			queue_free()
 		else:
-			picture.frame = row * picture.hframes + f
+			picture.visible = f >= from
+			picture.frame = row * picture.hframes + maxi(f, 0)
 
 
 class Marsh extends Sprite2D:
@@ -233,7 +254,7 @@ class Shade extends Node2D:
 
 class Gob extends Node2D:
 	## Mud off its back: up, over, and down on its ring, where it lies and dries.
-	const WIDE := 13.0
+	const WIDE := 22.0
 	var it: BogWyrm
 	var from := Vector2.ZERO
 	var from_high := 50.0
@@ -242,8 +263,8 @@ class Gob extends Node2D:
 	var born := Game.now()
 	var landed := false
 	var marker := Boss.Marker.new()
-	var shadow := Actor.make_shadow(Vector2i(11, 5))
-	var picture := Mire.picture("gob", Vector2i(56, 44), Vector2i(28, 30))
+	var shadow := Actor.make_shadow(Vector2i(15, 7))
+	var picture := Mire.picture("gob", Vector2i(80, 64), Vector2i(40, 44))
 
 	func _ready() -> void:
 		add_to_group("mire")
@@ -375,7 +396,8 @@ class Loop extends Actor:
 class Husk extends Actor:
 	## Its dry coat, and nobody in it any more. It leans over, and comes down on whoever stands before it. A blow, and it is only crumbs.
 	const STANDS := 820
-	const LONG := 58.0
+	const LONG := 66.0
+	const HALF := 26.0
 	var it: BogWyrm
 	var born := Game.now()
 	var marker := Boss.Marker.new()
@@ -397,7 +419,7 @@ class Husk extends Actor:
 		marker.z_index = -1
 		get_parent().add_child(marker)
 		var way := Vector2.from_angle(dir * PI / 4.0) * GROUND
-		marker.mark(global_position + way * 10.0, 16.0, way * LONG)
+		marker.mark(global_position + way * 10.0, HALF, way * LONG)
 		marker.lean = GROUND.y
 		_physics_process(0.0)
 
@@ -422,8 +444,8 @@ class Husk extends Actor:
 			if hero and marker.holds(hero.global_position):
 				it.harms(hero, "skin", global_position)
 			var way := Vector2.from_angle(dir * PI / 4.0)
-			for k in 3:
-				Shards.fly(get_parent(), global_position + way * GROUND * (16.0 + 18.0 * k), 6, 12.0, 14.0)
+			for k in 6:
+				Shards.fly(get_parent(), global_position + (way * (16.0 + 11.0 * k) + way.orthogonal() * (13.0 if k % 2 else -13.0)) * GROUND, 5, 14.0, 14.0)
 
 	func take_hit(_dmg: int, _from: Vector2, _tier: Dictionary, _stun_ms := 0) -> void:
 		Game.shake(2, 120)
@@ -442,11 +464,11 @@ class Husk extends Actor:
 class Maw extends Node2D:
 	## Its mouth, open in the floor, and all the mud round it turns, and goes down there.
 	const OPENS := 700.0
-	const WIDE := 96.0                                 # px over the ground
+	const WIDE := 130.0                                # px over the ground
 	var born := Game.now()
 	var shut := -1
-	var swirl := Mire.picture("swirl", Vector2i(200, 132), Vector2i(100, 66))
-	var mouth := Mire.picture("maw", Vector2i(96, 64), Vector2i(48, 32))
+	var swirl := Mire.picture("swirl", Vector2i(272, 178), Vector2i(136, 89))
+	var mouth := Mire.picture("maw", Vector2i(128, 84), Vector2i(64, 42))
 
 	func _ready() -> void:
 		add_to_group("mire")

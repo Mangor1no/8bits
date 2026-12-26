@@ -4,7 +4,7 @@
 'use strict';
 
 const BD_SHAPES = ['claps', 'puppets', 'grabs', 'hides', 'boo', 'breath', 'guardian'];
-const BD_PIC = Object.fromEntries(['candle', 'hand', 'heap', 'boo', 'eyes'].map(k => [k, `enemies/pip-${k}.png`]));
+const BD_PIC = Object.fromEntries(['candle', 'hand', 'big', 'heap', 'boo', 'eyes'].map(k => [k, `enemies/pip-${k}.png`]));
 // his states: ms in the first and the second half of the fight, the action, and which of its drawings are up over that time (null: it loops)
 const BD_OWN = {
   breathe: [668, 500, 'blow_windup', [0, 1, 2, 3]], blow: [664, 581, 'blow', [0, 1, 2, 3, 3, 4, 5, 5]],
@@ -12,11 +12,15 @@ const BD_OWN = {
   lamp: [501, 420, 'puppet_windup', [0, 1, 2]], gape: [600, 470, 'puppet_windup', [3]], snap: [332, 332, 'puppet', [2, 3, 4, 5]],
   flutter: [700, 540, 'puppet_windup', [3]], flies: [0, 0, 'puppet', [2, 3, 4, 5, 5, 5, 5, 5]], snuff: [166, 166, 'puppet_windup', [1, 0]],
   kneel: [501, 420, 'reach_windup', [0, 1, 2, 3]], reach: [1e9, 1e9, 'reach', null], pull: [166, 166, 'reach_windup', [1, 0]],
-  duck: [249, 249, 'hide', [1, 2, 3]], squash: [415, 340, 'boo', [0]], spring: [249, 249, 'boo', [1]], roar: [415, 332, 'boo', [2, 3, 2, 3]], settle: [249, 166, 'boo', [4, 5]],
-  hush: [415, 332, 'hide', [0, 0, 1, 2, 3]], shuffle: [1260, 1260, 'hide', null], hidden: [4600, 4000, 'hide', null], found: [1670, 1500, 'daze', null],
-  hoist: [501, 420, 'toy_windup', [0, 1, 2]], looms: [640, 500, 'toy_windup', [3]], strikes: [415, 332, 'toy', [2, 3, 4, 5, 5]], lower: [166, 166, 'toy_windup', [1, 0]],
+  duck: [249, 249, 'hide', [1, 2, 3]], squash: [664, 560, 'boo', [0]], spring: [249, 249, 'boo', [1]], roar: [415, 332, 'boo', [2, 3, 2, 3]], settle: [249, 166, 'boo', [4, 5]],
+  flits: [498, 415, 'boo', [0, 1, 1, 1, 1, 4]], hush: [415, 332, 'hide', [0, 0, 1, 2, 3]], shuffle: [1260, 1260, 'hide', null], hidden: [4600, 4000, 'hide', null], found: [1670, 1500, 'daze', null],
+  hoist: [501, 420, 'toy_windup', [0, 1, 2]], looms: [640, 560, 'toy_windup', [3]], strikes: [415, 332, 'toy', [2, 3, 4, 5, 5]], lower: [166, 166, 'toy_windup', [1, 0]],
 };
 const BD_STEP = 83, BD_HITS = 249, BD_FALLS = 83, BD_BLOWS = 166;      // ms: a drawing; into a clap; into a bite or a stroke; into his breath
+// how big his games are, in px: a clap's band (half as broad, half as long, up and down the picture), the wolf's bite (at its own size), half of the bird's way, a hand's
+// grasp, BOO!, the guard's thrust and sole (half as broad, half as long); and how many of each in the first and the second half
+const BD_PAT = { broad: 26, long: 58, tall: 46 }, BD_BITE = 28, BD_WING = 30, BD_GRASP = 30, BD_LOUD = 48, BD_THRUST = 27, BD_SOLE = [28, 52];
+const BD_MANY = { claps: [5, 7], bites: [3, 4], flights: [2, 3], grabs: [7, 11], blankets: [4, 6], boos: [2, 3] };
 const BD_FLAT = 0.62, BD_LEAN = 0.86;                  // the ground of the markers, and that of the shadows on it
 const BD_COMES = 0.3;                                  // px each ms: the night, and the day
 const BD_CANDLES = [[-14, 186], [178, 112], [88, 244], [262, 238]], BD_POOL = 38, BD_COLD = 2400;       // where mother left them, how far their light reaches, how long a wick smokes
@@ -82,13 +86,24 @@ function bdStart(e, A) {
   const N = bdOf(), p = e.phase > 1 ? 1 : 0, a = e.act = { kind: 'bed', A, g0: cb.g, hit: Infinity, end: Infinity, x: e.x, y: e.y, struck: true, lead: 0, done: true, mark: null };
   if (!N.candles.length) bdBegins(e);
   bdLetGo(e);
-  if (A.shape === 'claps') { a.more = 2 + p; bdClaps(e, a, 'apart'); }
-  else if (A.shape === 'puppets') { a.more = 2 + p; bdEnter(e, a, 'lamp'); }
-  else if (A.shape === 'grabs') { a.more = p ? 8 : 5; bdEnter(e, a, 'kneel'); }
+  if (A.shape === 'claps') { a.more = BD_MANY.claps[p]; bdClaps(e, a, 'apart'); }
+  else if (A.shape === 'puppets') { a.more = BD_MANY.bites[p]; bdMakesRoom(e, a, 'lamp'); }
+  else if (A.shape === 'grabs') { a.more = BD_MANY.grabs[p]; bdEnter(e, a, 'kneel'); }
   else if (A.shape === 'hides') { e.aim = 90; bdEnter(e, a, 'hush'); }
-  else if (A.shape === 'boo') { a.more = 1 + p; bdEnter(e, a, 'duck'); }
-  else if (A.shape === 'guardian') { a.strokes = ['sweep', 'thrust', 'stomp'].sort(() => Math.random() - 0.5); bdEnter(e, a, 'hoist'); }
+  else if (A.shape === 'boo') { a.more = BD_MANY.boos[p]; bdEnter(e, a, 'duck'); }
+  else if (A.shape === 'guardian') { a.strokes = bdStrokes(); bdMakesRoom(e, a, 'hoist'); }
   else { a.what = N.began === null ? 'night' : p && !N.deep ? 'dark' : 'blow'; bdEnter(e, a, 'breathe'); bdTell(a, null, bdLong(e, 'breathe') + BD_BLOWS); }
+}
+function bdMakesRoom(e, a, then) {                     // his shadows need a floor to lie on: if Lio stands at his side, off he leaps first
+  const h = cb.hero, R = BOSSES[e.boss].room; let best = 0; a.then = then; a.to = null;
+  if (apart(h, e) < 100) for (let i = 0; i < 48; i++) {                    // to 150 px from him, but no farther round him than it needs
+    const t = i / 12 * Math.PI, far = i < 24 ? 150 : 125, x = h.x + Math.cos(t) * far, y = h.y + Math.sin(t) * far, good = far - 0.2 * Math.hypot(x - e.x, y - e.y);
+    if (good > best && x > R[0] && x < R[2] && y > R[1] && y < R[3] && !gbShut(e, x, y)) { best = good; a.to = [x, y]; }
+  }
+  a.from = [e.x, e.y]; bdEnter(e, a, a.to ? 'flits' : then);
+}
+function bdStrokes() {                                 // of the guard: each once, in any order, and two more, none twice running
+  const all = ['sweep', 'thrust', 'stomp'], mix = () => [...all].sort(() => Math.random() - 0.5), one = mix(), two = mix().filter(s => s !== one[2]); return [...one, ...two.slice(0, 2)];
 }
 function bdBegins(e) {                                 // mother's candles, and what goes on by itself
   const N = bdOf(), later = { puppets: 4000, grabs: 9000, boo: 2500, hides: 15000, fwooo: 12000 };
@@ -114,16 +129,16 @@ function bdStep(e) {                                   // one step of a move; at
   const next = st => bdEnter(e, a, st), lands = amp => { a.done = true; a.landed = cb.g; if (amp) cb.shake = { from: cb.real, ms: 180, amp }; }, looks = () => { e.aim = glDir(angTo(e, h)) * 45; };
   switch (a.st) {
     case 'breathe':
-      if (a.what === 'blow' && k < 0.6) { looks(); const [ux, uy] = uv(e.aim); a.mark = bdFan(e.x, e.y, 165, bdUnit(ux, uy / BD_FLAT), 38 * Math.PI / 180, BD_FLAT, BD_BREATH); }
+      if (a.what === 'blow' && k < 0.6) { looks(); const [ux, uy] = uv(e.aim); a.mark = bdFan(e.x, e.y, 210, bdUnit(ux, uy / BD_FLAT), 52 * Math.PI / 180, BD_FLAT, BD_BREATH); }
       if (over) next('blow'); break;
     case 'blow': if (soon && ms >= BD_BLOWS) { lands(0); bdFwooo(e, a); } if (over) bdRests(e, a); break;
     case 'apart': case 'again': if (over) next('pat'); break;
     case 'pat':
-      if (soon && ms >= BD_HITS) { lands(3); cb.anims.push({ imp: true, name: 'smash-hit', x: a.x, y: a.y - 34, g0: cb.g }); bdBites({ x: a.x, y: a.y + (N.upright ? -2 : 2) }, a.mark.inside, A); }
-      if (over) { if (a.more > 0) bdClaps(e, a, 'again'); else bdRests(e, a); } break;
+      if (soon && ms >= BD_HITS) { lands(3); for (const [x, y] of a.pats) cb.anims.push({ imp: true, name: 'smash-hit', x, y: y - 46, g0: cb.g }); bdBites({ x: a.x, y: a.y + (N.upright ? -2 : 2) }, a.mark.inside, A); }
+      if (a.more > 0 && ms >= BD_HITS + BD_STEP) bdClaps(e, a, 'again'); else if (over) bdRests(e, a); break;
     case 'lamp':
       looks(); bdShines(e, h.x, h.y, 0.46); N.beam.far = Math.floor(k * 4) / 4 * BD_BEAM;
-      if (over) { Object.assign(P, { way: N.beam.way, out: -40, turns: {}, thin: {}, smear: null }); if (N.bird) { a.more = 1 + p; bdFlutters(e, a, e.x, e.y); } else bdGapes(e, a); } break;
+      if (over) { Object.assign(P, { way: N.beam.way, out: -40, turns: {}, thin: {}, smear: null }); if (N.bird) { a.more = BD_MANY.flights[p]; bdFlutters(e, a, e.x, e.y); } else bdGapes(e, a); } break;
     case 'gape': {
       const j = bdBeats(ms), open = bdHeld(j / (all * 0.75), 0, 1), shiver = open >= 1 && j / BD_STEP % 2 ? 2 : 0;
       bdTurns(e, a, j / 250); P.turns = { skull: 22 * open - shiver, jaw: -34 * open + shiver }; P.out -= 12 * open; if (over) next('snap'); break;
@@ -131,35 +146,39 @@ function bdStep(e) {                                   // one step of a move; at
     case 'snap': {
       const late = ms >= BD_FALLS; P.turns = { skull: late ? -2 : 8, jaw: late ? 2 : -12 }; P.out = a.out1 + (late ? 3 : 8);
       if (soon && late) { lands(3); cbImpact('shadow-hit', a.x, a.y - 8); bdBites(e, a.mark.inside, A); }
-      if (over) { if (a.more > 0) bdGapes(e, a); else if (p) { a.more = 1; bdFlutters(e, a, e.x, e.y); } else { N.bird = true; next('snuff'); } } break;
+      if (over) { if (a.more > 0) bdGapes(e, a); else if (p) { a.more = 2; bdFlutters(e, a, e.x, e.y); } else { N.bird = true; next('snuff'); } } break;
     }
     case 'flutter': { const s = Math.min(1, ms / 330); P.way = bdBetween(a.way0, a.way1, s); bdFlaps(P); if (a.from[0] === e.x) bdShines(e, h.x, h.y, 0.46); if (over) next('flies'); break; }
     case 'flies': {
       const [fx, fy] = a.from, [ux, uy] = bdUnit(a.x - fx, a.y - fy), far = (Math.hypot(a.x - fx, a.y - fy) + 24) * k * (k + (1 - k) * 0.7), his = (h.x - fx) * ux + (h.y - fy) * uy;
       P.x = fx + ux * far; P.y = fy + uy * far; bdFlaps(P);
-      if (soon && a.mark.inside(h.x, h.y) && Math.abs(his - far) < 14) { a.done = true; bdBites({ x: h.x - ux * 10, y: h.y - uy * 10 }, a.mark.inside, A); }
+      if (soon && a.mark.inside(h.x, h.y) && Math.abs(his - far) < 20) { a.done = true; bdBites({ x: h.x - ux * 10, y: h.y - uy * 10 }, a.mark.inside, A); }
       if (over) { a.mark = null; if (--a.more > 0) bdFlutters(e, a, a.x, a.y); else { N.bird = false; P.on = false; next('snuff'); } } break;
     }
     case 'snuff': case 'lower': P.on = N.boot.on = false; N.beam.far = BD_BEAM * (1 - Math.ceil(k * 2) / 2); if (over) bdRests(e, a); break;
+    case 'flits':
+      e.x = a.from[0] + (a.to[0] - a.from[0]) * k; e.y = a.from[1] + (a.to[1] - a.from[1]) * k; e.gbLift = 40 * Math.max(0, Math.sin(Math.PI * k)); looks();
+      if (over) { e.gbLift = 0; bdPuff('step-dust', e.x, e.y); next(a.then); } break;
     case 'kneel': looks(); if (over) { cb.shake = { from: cb.real, ms: 200, amp: 1 }; a.next = cb.g; next('reach'); } break;
     case 'reach':
       if (a.more > 0 && cb.g >= a.next) {
-        a.more--; a.next = cb.g + (p ? 340 : 440); bdGrab(e, ...bdOnFloor(...bdAhead(h, p ? 200 : 0)), p ? 440 : 540, A);
+        a.more--; a.next = cb.g + (p ? 320 : 400); bdGrab(e, ...bdOnFloor(...bdAhead(h, p && a.more % 2 ? 260 : 0)), p ? 600 : 640, A);
       } else if (a.more <= 0 && cb.g >= a.next + 700) next('pull'); break;
     case 'duck': if (over) bdSquashes(e, a); break;
     case 'squash':
-      if (k < 0.62) { a.x = Math.round(h.x); a.y = Math.round(h.y); a.mark = bdRing(a.x, a.y, 29); }           // it follows him, then it stands
+      if (k < 0.45) { a.x = Math.round(h.x); a.y = Math.round(h.y); a.mark = bdRing(a.x, a.y, BD_LOUD); }           // it follows him, then it stands
       if (over) { a.from = [e.x, e.y]; a.to = bdRightThere(e, a.x, a.y); if (Math.hypot(a.to[0] - e.x, a.to[1] - e.y) > 4) e.aim = Math.atan2(a.to[1] - e.y, a.to[0] - e.x) * 180 / Math.PI; next('spring'); } break;
     case 'spring':
       e.x = a.from[0] + (a.to[0] - a.from[0]) * k; e.y = a.from[1] + (a.to[1] - a.from[1]) * k; e.gbLift = 38 * Math.max(0, Math.sin(Math.PI * Math.min(1, k + 0.08)));
-      if (over) { e.gbLift = 0; lands(0); bdShout(e.x, e.y); bdPuff('step-dust', e.x, e.y); looks(); bdBites(e, a.mark.inside, bdAbility(e, 'boo')); next('roar'); } break;
+      if (over) { e.gbLift = 0; lands(0); bdShout(e.x, e.y); bdFingers(a.x, a.y); bdPuff('step-dust', e.x, e.y); looks(); bdBites(e, a.mark.inside, bdAbility(e, 'boo')); next('roar'); } break;
     case 'roar': if (over) { if (a.more > 0) bdSquashes(e, a); else next('settle'); } break;
     case 'hush': if (over) bdRunsAbout(e, a); break;
     case 'shuffle':
       N.heaps.forEach((o, i) => { [o.x, o.y] = bdRunAt(a.legs, i, k); });
-      if (over) { const his = N.heaps.shift(); e.x = his.x; e.y = his.y; e.away = false; e.aim = 90; e.view = 2; his.until = cb.g; for (const o of N.heaps) o.lies = true; a.next = cb.g + 200; next('hidden'); } break;
+      if (over) { const his = N.heaps.shift(); e.x = his.x; e.y = his.y; e.away = false; e.aim = 90; e.view = 2; his.until = cb.g; for (const o of N.heaps) o.lies = true; a.next = cb.g + 200; a.tired = cb.g + 1500; next('hidden'); } break;
     case 'hidden':
       if (cb.g >= a.next) { a.next = cb.g + 760; bdRound(e.x, e.y + 2, 17, '#ceecff'); }          // somebody sobs
+      if (cb.g >= a.tired) { a.tired = cb.g + (p ? 620 : 850); N.heaps.find(o => o.jumped === null)?.struck(); }       // and the others can't lie still for long
       if (over) { for (const o of N.heaps) o.goes(); N.heaps = []; a.more = 1; bdSquashes(e, a); } break;
     case 'hoist':
       looks(); bdShines(e, h.x, h.y, 0.6); N.beam.far = Math.floor(k * 4) / 4 * (BD_BEAM + 20);
@@ -168,7 +187,7 @@ function bdStep(e) {                                   // one step of a move; at
     case 'strikes':
       bdGuards(e, a, ms);
       if (soon && ms >= BD_FALLS) {
-        lands(a.stroke === 'stomp' ? 5 : 3); if (a.stroke === 'stomp') { bdRound(a.x, a.y, 46, BD_PALE); for (const x of [-26, 26]) bdPuff('step-dust', a.x + x, a.y + 4); }
+        lands(a.stroke === 'stomp' ? 5 : 3); if (a.stroke === 'stomp') { bdRound(a.x, a.y, 66, BD_PALE); for (const [x, y] of [[-40, 8], [40, 8], [-22, -14], [22, -14]]) bdPuff('step-dust', a.x + x, a.y + y); }
         const [x, y] = a.stroke === 'stomp' ? [a.x, a.y] : bdOn(P, 'sword', 0, 0); bdBites({ x, y }, a.mark.inside, A);
       }
       if (over) { N.boot.on = false; P.smear = null; if (a.strokes.length) bdLooms(e, a); else next('lower'); } break;
@@ -183,34 +202,46 @@ function bdPose(e, a, t = cb.g) {                      // which of his drawings 
   if (!seen) { const [, n, d] = BOSSES[e.boss].anims[act]; return [act, Math.floor(ms / d) % n]; }
   return [act, seen[Math.min(seen.length - 1, Math.floor(ms / bdLong(e, a.st) * seen.length))]];
 }
-// ---- Pat-a-cake: two hands as big as Lio, from the left and the right, then from above and below
+// ---- Pat-a-cake: two hands three times as big as Lio's whole head and shoulders, from the left and the right, then from above and below; later two more beside him, the other way round
 function bdClaps(e, a, tell) {
   const N = bdOf(), h = cb.hero, p = e.phase > 1 ? 1 : 0; a.more--; N.upright = !N.upright;
   let [x, y] = bdAhead(h, p ? 140 : 0); x = Math.round(bdHeld(x, CB.L + 26, CB.R - 26)); y = Math.round(bdHeld(y, 50, 296)); a.x = x; a.y = y; e.aim = glDir(angTo(e, a)) * 45;
-  bdEnter(e, a, tell); const ms = bdLong(e, tell) + BD_HITS; bdTell(a, N.upright ? bdBand(x, y - 30, 0, 64, 18) : bdBand(x - 40, y, 80, 0, 18), ms);
-  for (const s of [-1, 1]) {
-    let plan = [[0, 0], [83, 1], [166, 2], [ms - 166, 3], [ms - 83, 4], [ms, 5], [ms + 180, 2], [ms + 245, 1], [ms + 310, 0], [ms + 370, -1]], off = N.upright ? [0, -27] : [s * 36, 0];
-    if (N.upright && s > 0) { off = [0, 42]; plan = [[0, 0], [ms - 166, 1], ...plan.slice(4)]; }      // the one before him only shows its fingers, or he would be hidden behind it
-    N.hands.push(bdHand(x + off[0], y + off[1], N.upright ? (s < 0 ? 2 : 3) : s < 0 ? 0 : 1, plan, N.upright ? [x, y + s * 8] : [x + s * 9, y], [ms - 83, ms]));
+  bdEnter(e, a, tell); const ms = bdLong(e, tell) + BD_HITS, { broad, long, tall } = BD_PAT; a.pats = [[x, y, N.upright]];
+  if (p) {
+    const at = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => [x + i * (broad + long + 4), y + j * (tall + 18), !N.upright]).filter(q => q[0] > CB.L + 40 && q[0] < CB.R - 40 && q[1] > 66 && q[1] < 286);
+    if (at.length) a.pats.push(at[Math.floor(Math.random() * at.length)]);
+  }
+  const red = a.pats.map(([px, py, up]) => up ? bdBand(px, py - tall, 0, tall * 2, broad) : bdBand(px - long, py, long * 2, 0, broad));
+  bdTell(a, { inside: (u, v) => red.some(m => m.inside(u, v)), draw: (...q) => red.forEach(m => m.draw(...q)) }, ms);
+  for (const [px, py, up] of a.pats) for (const s of [-1, 1]) {
+    let plan = [[0, 0], [83, 1], [166, 2], [ms - 166, 3], [ms - 83, 4], [ms, 5], [ms + 180, 2], [ms + 245, 1], [ms + 310, 0], [ms + 370, -1]], off = up ? [0, -40] : [s * 54, 0];
+    if (up && s > 0) { off = [0, 58]; plan = [[0, 0], [ms - 166, 1], ...plan.slice(4)]; }      // the one before him only shows its fingers, or he would be hidden behind it
+    N.hands.push(bdHand(px + off[0], py + off[1], up ? (s < 0 ? 2 : 3) : s < 0 ? 0 : 1, plan, up ? [px, py + s * 12] : [px + s * 13, py], [ms - 83, ms]));
   }
 }
-function bdHand(x0, y0, row, plan, goal, slides) {     // out of the floor. plan: from when on it shows which drawing (-1: none); the last one is its end
+function bdFingers(x, y) {                             // BOO!: all round him they snatch out of the floor
+  for (let i = 0; i < 9; i++) { const t = (i + 0.5) / 9 * Math.PI * 2, late = i % 3 * 28; bdHand(x + Math.cos(t) * BD_LOUD * 0.8, y + Math.sin(t) * BD_LOUD * 0.8 * BD_FLAT, 4, [[0, -1], [late, 0], [late + 60, 1], [late + 230, 0], [late + 320, -1]], null, null, true); }
+}
+function bdHand(x0, y0, row, plan, goal, slides, small) {      // out of the floor. plan: from when on it shows which drawing (-1: none); the last one is its end
   const o = { x: x0, y: y0, g0: cb.g, plan };
   o.update = () => { const ms = cb.g - o.g0; if (goal) { const k = bdHeld((ms - slides[0]) / (slides[1] - slides[0]), 0, 1) ** 2; o.x = x0 + (goal[0] - x0) * k; o.y = y0 + (goal[1] - y0) * k; } if (ms >= o.plan.at(-1)[0]) o.until = cb.g; };
-  o.draw = ctx => { let f = -1; for (const [at, d] of o.plan) if (cb.g - o.g0 >= at) f = d; if (f >= 0) blit(ctx, BD_PIC.hand, f * 56, row * 72, 56, 72, Math.round(o.x) - 28, Math.round(o.y) - 67); };
+  o.draw = ctx => { let f = -1; for (const [at, d] of o.plan) if (cb.g - o.g0 >= at) f = d; if (f < 0) return; const X = Math.round(o.x), Y = Math.round(o.y);
+    if (small) blit(ctx, BD_PIC.hand, f * 56, row * 72, 56, 72, X - 28, Y - 67); else blit(ctx, BD_PIC.big, f * 84, row * 108, 84, 108, X - 42, Y - 101);
+  };
   o.goes = () => { const ms = cb.g - o.g0; o.plan = [[0, 1], [ms + 60, 0], [ms + 120, -1]]; o.gone = true; }; return bdAdd(o);
 }
 // ---- Under the Bed: a ring closes where Lio stands, fingers come up behind him, and then the hand is out before him, and shut
 function bdGrab(e, x, y, tells, A) {
   const o = bdHand(x, y, 4, [[0, -1], [tells * 0.4, 0], [tells - 60, 1], [tells, 4], [tells + 83, 2], [tells + 166, 5], [tells + 380, 1], [tells + 440, 0], [tells + 500, -1]]), g0 = cb.g, was = o.update; let struck = false;
-  o.ring = bdRing(x, y, 16); o.left = () => tells - (cb.g - g0); o.sortY = () => y + (struck ? 4 : -5);
-  o.update = () => { was(); if (!struck && !o.gone && o.left() <= 0) { struck = true; bdPuff('step-dust', x, y); bdBites({ x, y: y + 1 }, o.ring.inside, A); } };
+  o.ring = bdRing(x, y, BD_GRASP); o.left = () => tells - (cb.g - g0); o.sortY = () => y + (struck ? 6 : -8);
+  o.update = () => { was(); if (!struck && !o.gone && o.left() <= 0) { struck = true; for (const s of [-1, 1]) bdPuff('step-dust', x + s * 17, y + 2); bdBites({ x, y: y + 1 }, o.ring.inside, A); } };
   bdAdd({ ground: true, until: g0 + tells + 60, draw: ctx => { if (!o.gone) o.ring.draw(ctx, 1 - o.left() / tells, struck); } }); bdOf().hands.push(o);
 }
-// ---- Hide-and-Seek: one blanket too many. They run about, and lie still. Under his one there are toes, and somebody sobs
+// ---- Hide-and-Seek: blankets too many. They run about, and lie still. Under his one there are toes, and somebody sobs. The others can't wait: one after another jumps up
+const BD_LEAPS = 498;                                  // ms from a blow, or from when it can't wait any longer
 function bdRunsAbout(e, a) {
-  const N = bdOf(), h = cb.hero; let at = []; const left = [...BD_HIDES].sort(() => Math.random() - 0.5), want = e.phase > 1 ? 4 : 3;
-  for (const [near, by] of [[58, 56], [44, 40]]) for (const q of left) { const d = Math.hypot(q[0] - h.x, q[1] - h.y); if (at.length < want && d > near && d < 170 && !gbShut(e, ...q) && at.every(r => Math.hypot(r[0] - q[0], r[1] - q[1]) > by)) at.push(q); }
+  const N = bdOf(), h = cb.hero; let at = []; const left = [...BD_HIDES].sort(() => Math.random() - 0.5), want = BD_MANY.blankets[e.phase > 1 ? 1 : 0];
+  for (const [near, by] of [[62, 56], [44, 42], [44, 34]]) for (const q of left) { const d = Math.hypot(q[0] - h.x, q[1] - h.y); if (at.length < want && d > near && d < 170 && !gbShut(e, ...q) && at.every(r => Math.hypot(r[0] - q[0], r[1] - q[1]) > by)) at.push(q); }
   a.legs = [at.map(() => [e.x, e.y])];
   for (let i = 0; i < 3; i++) { at = [...at.slice(1), at[0]]; if (i === 1) at.reverse(); a.legs.push(at); }
   N.heaps = at.map((_, i) => bdHeap(e, i === 0, a.A)); e.away = true; bdEnter(e, a, 'shuffle');
@@ -220,24 +251,24 @@ function bdRunAt(legs, i, k) {                         // where that one is, as 
   return [Math.round(ax + (bx - ax) * u + (by - ay) / d * off), Math.round(ay + (by - ay) * u - (bx - ax) / d * off * 0.7)];
 }
 function bdHeap(e, his, A) {                           // a blanket with nobody under it: who strikes it is told off (his own is his sheet's, while it runs)
-  const B = BOSSES[e.boss], o = { x: e.x, y: e.y, lies: false, jumped: null }, ring = () => bdRing(o.x, o.y, 27); let struck = false;
-  o.struck = () => { if (!o.lies || o.jumped !== null) return; o.jumped = cb.g; cb.shake = { from: cb.real, ms: 80, amp: 1 }; bdAdd({ ground: true, until: cb.g + 392, draw: ctx => ring().draw(ctx, (cb.g - o.jumped) / 332, struck) }); };
+  const B = BOSSES[e.boss], o = { x: e.x, y: e.y, lies: false, jumped: null }, ring = () => bdRing(o.x, o.y, BD_LOUD); let struck = false;
+  o.struck = () => { if (!o.lies || o.jumped !== null) return; o.jumped = cb.g; cb.shake = { from: cb.real, ms: 80, amp: 1 }; bdAdd({ ground: true, until: cb.g + BD_LEAPS + 60, draw: ctx => ring().draw(ctx, (cb.g - o.jumped) / BD_LEAPS, struck) }); };
   o.update = () => {
     if (o.jumped === null) return; const ms = cb.g - o.jumped;
-    if (!struck && ms >= 332) { struck = true; bdShout(o.x, o.y); bdBites(o, ring().inside, A); }
-    if (ms >= 747) o.goes();
+    if (!struck && ms >= BD_LEAPS) { struck = true; bdShout(o.x, o.y); bdFingers(o.x, o.y); bdBites(o, ring().inside, A); }
+    if (ms >= BD_LEAPS + 415) o.goes();
   };
   o.draw = ctx => {
     ctx.fillStyle = 'rgba(12,21,41,0.35)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 18, 4, 0, 0, Math.PI * 2); ctx.fill();
     if (his) { blit(ctx, B.anims.hide[3] || B.sheet, (4 + Math.floor((cb.g - e.act.g0) / BD_STEP) % 4) * B.cell, (B.anims.hide[0] + 2) * B.cell, B.cell, B.cell, o.x - B.ax, o.y - B.ay); return; }
-    const ms = o.jumped === null ? -1 : cb.g - o.jumped, f = ms < 0 ? Math.floor(cb.g / 125 + o.x) % 4 : ms < 249 ? 0 : ms < 332 ? 1 : 2 + Math.floor((ms - 332) / BD_STEP) % 2;
+    const ms = o.jumped === null ? -1 : cb.g - o.jumped, f = ms < 0 ? Math.floor(cb.g / 125 + o.x) % 4 : ms < BD_LEAPS - BD_STEP ? 0 : ms < BD_LEAPS ? 1 : 2 + Math.floor((ms - BD_LEAPS) / BD_STEP) % 2;
     blit(ctx, BD_PIC.heap, f * 100, ms < 0 ? 0 : 100, 100, 100, o.x - 50, o.y - 89);
   };
   o.goes = () => { if (o.until <= cb.g) return; o.until = cb.g; if (!his) bdPuff('smoke-hop', o.x, o.y - 16); const N = bdOf(); N.heaps = N.heaps.filter(q => q !== o); };
   return bdAdd(o);
 }
 // ---- Boo!: down he goes, and up again right beside Lio
-function bdSquashes(e, a) { a.more--; bdEnter(e, a, 'squash'); a.x = cb.hero.x; a.y = cb.hero.y; bdTell(a, bdRing(a.x, a.y, 29), bdLong(e, 'squash') + bdLong(e, 'spring')); }
+function bdSquashes(e, a) { a.more--; bdEnter(e, a, 'squash'); a.x = cb.hero.x; a.y = cb.hero.y; bdTell(a, bdRing(a.x, a.y, BD_LOUD), bdLong(e, 'squash') + bdLong(e, 'spring')); }
 function bdRightThere(e, x, y) {                       // right behind him, so that one sees both their faces, or at his side
   const s = e.x > x ? 1 : -1, R = BOSSES[e.boss].room;
   for (const [dx, dy] of [[s * 9, -11], [s * -9, -11], [s * 17, 2], [s * -17, 2]]) if (!gbShut(e, x + dx, y + dy)) return [x + dx, y + dy];
@@ -255,7 +286,7 @@ function bdFwooo(e, a) {
     cbLog('Fwooo: he blows out the day · only the candles are left'); return;
   }
   if (a.what === 'dark') { bdWind(e.x, e.y, 0, Math.PI, 290); N.candles.forEach(bdOut); N.deep = 1; N.eyes.forEach((q, i) => { q.shut = cb.g + 260 + i * 140; }); cb.shake = { from: cb.real, ms: 420, amp: 5 }; return; }
-  bdWind(e.x, e.y, e.aim, 38 * Math.PI / 180, 165); for (const c of N.candles) if (a.mark.inside(c.x, c.y)) bdOut(c);
+  bdWind(e.x, e.y, e.aim, 52 * Math.PI / 180, 210); for (const c of N.candles) if (a.mark.inside(c.x, c.y)) bdOut(c);
   if (a.mark.inside(h.x, h.y) && cb.g - cb.lastStep > cbMoves().step.untouchable_ms) { h.knock = { ang: angTo(e, h), v: 46, ms: 320, until: cb.g + 320 }; cbLog('Fwooo           blows Lio away'); }
 }
 function bdWind(x, y, deg, half, far) {                // his breath, in streaks that curl at their ends
@@ -276,25 +307,25 @@ function bdShines(e, x, y, spread) { Object.assign(bdOf().beam, { x: e.x, y: e.y
 function bdTurns(e, a, k) { const P = bdOf().puppet, s = 1 - (1 - bdHeld(k, 0, 1)) ** 2; P.x = e.x; P.y = e.y; P.way = bdBetween(a.way0, bdUnit(...bdTo(e.x, e.y, a.x, a.y)), s); P.out = a.out0 + (a.out1 - a.out0) * s; bdShines(e, a.x, a.y, 0.46); }
 function bdGapes(e, a) {                               // the wolf opens its jaws round where Lio is
   const P = bdOf().puppet; a.more--; [a.x, a.y] = bdOnFloor(...bdAhead(cb.hero, e.phase > 1 ? 160 : 0));
-  const far = Math.max(30, Math.hypot(...bdTo(e.x, e.y, a.x, a.y))); Object.assign(P, { on: true, what: 'wolf', least: 0, grow: bdHeld(far / BD_MOUTH, 0.66, 1.35), thin: {} });
-  Object.assign(a, { way0: P.way, out0: P.out, out1: far - BD_MOUTH * P.grow }); bdTurns(e, a, 0); e.aim = glDir(angTo(e, a)) * 45; bdEnter(e, a, 'gape'); bdTell(a, bdRing(a.x, a.y, 20), bdLong(e, 'gape') + BD_FALLS);
+  const far = Math.max(30, Math.hypot(...bdTo(e.x, e.y, a.x, a.y))); Object.assign(P, { on: true, what: 'wolf', least: 0, grow: bdHeld(far * 1.25 / BD_MOUTH, 0.85, 1.7), thin: {} });
+  Object.assign(a, { way0: P.way, out0: P.out, out1: far - BD_MOUTH * P.grow }); bdTurns(e, a, 0); e.aim = glDir(angTo(e, a)) * 45; bdEnter(e, a, 'gape'); bdTell(a, bdRing(a.x, a.y, BD_BITE * P.grow), bdLong(e, 'gape') + BD_FALLS);
 }
 function bdFlutters(e, a, x, y) {                      // the bird, from there through where he is, as far as the floor goes
   const P = bdOf().puppet, h = cb.hero, d = Math.hypot(h.x - x, h.y - y), [ux, uy] = d > 4 ? bdUnit(h.x - x, h.y - y) : [0, 1]; let far = 0;
   while (far < d || x + ux * (far + 4) > CB.L + 4 && x + ux * (far + 4) < CB.R - 4 && y + uy * (far + 4) > 38 && y + uy * (far + 4) < 302) far += 4;
-  Object.assign(P, { on: true, what: 'bird', least: undefined, grow: 0.76, out: 0, x, y: y + 2 }); bdFlaps(P);
+  Object.assign(P, { on: true, what: 'bird', least: undefined, grow: 1.2, out: 0, x, y: y + 2 }); bdFlaps(P);
   Object.assign(a, { from: [x, y], x: x + ux * far, y: y + uy * far, flight: Math.max(332, (far + 24) / BD_FLIES), way0: P.way, way1: bdUnit(ux, uy / BD_LEAN) });
-  e.aim = glDir(angTo(e, h)) * 45; bdEnter(e, a, 'flutter'); bdTell(a, bdBand(x, y, a.x - x, a.y - y, 19), bdLong(e, 'flutter'));
+  e.aim = glDir(angTo(e, h)) * 45; bdEnter(e, a, 'flutter'); bdTell(a, bdBand(x, y, a.x - x, a.y - y, BD_WING), bdLong(e, 'flutter'));
 }
 function bdFlaps(P) { const f = Math.floor(cb.g / BD_STEP) % 4, t = [-26, 0, 16, 0][f], q = [0.6, 1, 0.86, 1][f]; P.turns = { left: t, right: -t }; P.thin = { left: q, right: q }; }
 function bdLooms(e, a) {                               // her next stroke: a sweep all round her, a thrust along a line, or her boot
   const N = bdOf(), P = N.puppet; a.stroke = a.strokes.shift(); N.side = -N.side; [a.x, a.y] = bdOnFloor(...bdAhead(cb.hero, 140));
-  const to = bdTo(e.x, e.y, a.x, a.y), far = Math.hypot(...to), grow = bdHeld(far / BD_GUARD, 0.84, 1.15);
-  Object.assign(P, { on: true, x: e.x, y: e.y, way: bdUnit(...to), grow, out: bdHeld(far - BD_GUARD * grow, -42, 150), turns: {}, smear: null });
+  const to = bdTo(e.x, e.y, a.x, a.y), far = Math.hypot(...to), grow = bdHeld(far * 1.25 / BD_GUARD, 0.95, 1.6);
+  Object.assign(P, { on: true, x: e.x, y: e.y, way: bdUnit(...to), grow, out: bdHeld(far - BD_GUARD * grow, -72, 150), turns: {}, smear: null });
   let arm = bdOn(P, 'sword', 0, 0); const mid = bdPut(P, 67, 0); P.x -= Math.round(arm[0] - mid[0]); P.y -= Math.round(arm[1] - mid[1]); arm = bdOn(P, 'sword', 0, 0);       // her sword arm is in line with him
   const on = [P.way[0], P.way[1] * BD_LEAN], tip = bdOn(P, 'sword', 96 + 34 / grow, 0); a.out0 = P.out; e.aim = glDir(angTo(e, a)) * 45; bdShines(e, a.x, a.y, 0.6);
   bdEnter(e, a, 'looms');
-  bdTell(a, a.stroke === 'sweep' ? bdFan(...arm, 97 * grow, P.way, 68 * Math.PI / 180, BD_LEAN) : a.stroke === 'thrust' ? bdBand(...arm, tip[0] - arm[0], tip[1] - arm[1], 17) : bdBand(a.x - on[0] * 34, a.y - on[1] * 34, on[0] * 68, on[1] * 68, 17), bdLong(e, 'looms') + BD_FALLS);
+  bdTell(a, a.stroke === 'sweep' ? bdFan(...arm, 97 * grow, P.way, 72 * Math.PI / 180, BD_LEAN) : a.stroke === 'thrust' ? bdBand(...arm, tip[0] - arm[0], tip[1] - arm[1], BD_THRUST) : bdBand(a.x - on[0] * BD_SOLE[1], a.y - on[1] * BD_SOLE[1], on[0] * BD_SOLE[1] * 2, on[1] * BD_SOLE[1] * 2, BD_SOLE[0]), bdLong(e, 'looms') + BD_FALLS);
   Object.assign(N.boot, { x: a.x, y: a.y, way: P.way });
 }
 function bdGuards(e, a, ms) {                          // how she moves, a drawing at a time
@@ -303,7 +334,7 @@ function bdGuards(e, a, ms) {                          // how she moves, a drawi
     if (tell) P.turns = { sword: 86 * s * k, tail: 8 * s * k, head: 6 * s * k };
     else { P.turns = { sword: (late ? -78 : -20) * s, tail: -14 * s, head: -5 * s }; if (ms < BD_FALLS * 3) P.smear = [(late ? 60 : 86) * s, (late ? -78 : -20) * s]; }
   } else if (a.stroke === 'thrust') { P.turns = { sword: 0, tail: tell ? 10 * k : -16, hang: tell ? 0 : 24 }; P.out = a.out0 + (tell ? -16 * k : late ? 34 : 18); }
-  else { P.turns = { sword: 40 * s, tail: 14 }; P.out = a.out0 - 14; P.on = tell && ms < 166; N.boot.on = !P.on; N.boot.grow = tell ? 0.3 + 0.62 * k : 1.08; }      // she leaps: only the shadow of her sole is left, over his head
+  else { P.turns = { sword: 40 * s, tail: 14 }; P.out = a.out0 - 14; P.on = tell && ms < 166; N.boot.on = !P.on; N.boot.grow = tell ? 0.46 + 0.96 * k : 1.66; }      // she leaps: only the shadow of her sole is left, over his head
 }
 const bdPut = (P, u, w) => {
   const k = PIP_SHADOWS[P.what].size * P.grow, x = Math.max(u * k + P.out, P.least ?? -1e9), y = w * k * (P.way[0] >= -0.001 ? -1 : 1);

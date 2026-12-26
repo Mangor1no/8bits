@@ -3,13 +3,15 @@ extends Boss
 ## The Siren of Grey Water (docs/script/arc-3-through-a-window.md, chapter 8), a shadow that sings on a black rock, a white flag in her hand. What she
 ## sings, the water does; and one blow turns back whatever her song carries. What it is made of is in sung.gd. The numbers are the preview page's, too
 ## (page/js/boss-data.js, combat-siren.js):
-## The Refrain: she beats time with the flag, and each stroke sends out a note. It hangs over a ring. A bar later the water leaps up under them, in the
-## same order and to the same beat. A struck note turns gold and flies back at her, and nothing leaps there; two in one refrain, and she is off-key.
+## The Refrain: she beats time with the flag, and each stroke sends out three notes in a line, the next line lying another way. Each hangs over a ring.
+## A bar later the water leaps up under them, three at a time, in the same order and to the same beat. A struck note turns gold and flies back at her,
+## and nothing leaps there; five in one refrain, and she is off-key.
 ## Its last stroke is no note: with both hands she swings the flag round her, low over the water, and a broad wave runs out before it. Behind a column
 ## it breaks. She does that, too, as she comes to herself again after she has been off-key or out of breath.
 ## Tail Slap: for who comes close. The wave of it throws him back.
-## Siren Song: it draws him to the reef, and three fishing boats with him, their lanterns dark. A blow lights one: that boat sails home, and the song is
-## weaker. Without boats there is no song. Behind a column nobody hears it.
+## Siren Song: black rocks come up out of the water all round hers, and then it draws him onto that reef, and three fishing boats with him, their
+## lanterns dark. A blow lights one: that boat sails home, and the song is weaker. A wreck makes it stronger, and the reef wider. Without boats there is
+## no song. Behind a column nobody hears it.
 ## Undertow: into the water she goes, and rock and all are gone. The white flag circles him, and then she comes up under his feet. Who strikes the flag
 ## has her.
 ## Hold the Note: the water takes the note's shape, as sand does on a plate that sings, and leaps wherever it is loud; the next time, wherever it was still.
@@ -28,12 +30,13 @@ const OWN := {
 	"coils": [664, 540, "slap_windup", [0, 1, 2, 3]],
 	"slaps": [498, 498, "slap", [0, 1, 2, 3, 4, 5]],
 	"draws": [664, 540, "sing_windup", [0, 1, 2, 3]],
+	"beckons": [1080, 900, "sing_windup", [0, 1, 2, 3]],
 	"lures": [9500, 9500, "sing", []],
 	"holds": [0, 0, "sing", []],
 	"calls": [1328, 1328, "sing", []],
 	"dives": [498, 498, "dive", [0, 1, 2, 3, 4, 5]],
-	"swims": [1650, 1250, "idle", []],
-	"strikes": [600, 500, "idle", []],
+	"swims": [1500, 1100, "idle", []],
+	"strikes": [640, 540, "idle", []],
 	"bursts": [249, 249, "leap", [0, 1, 2]],
 	"falls": [249, 249, "dive", [3, 4, 5]],
 	"flies": [747, 747, "leap", [2, 2, 3, 3, 4, 4, 5, 6, 7]],
@@ -49,19 +52,24 @@ const FLOOR := Rect2(Stage.LEFT + 14, 50, 372, 238)
 const BEAT := [415, 332]                               # ms
 const LEAD := 380                                      # from the flag's going up to the first stroke
 const TUNES := [[[0, 1, 2, 3], [0, 1, 3, 4], [0, 2, 3, 4], [0, 1, 2, 4]], [[0, 1, 2, 4, 5, 6], [0, 1, 3, 4, 6, 7], [0, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 6]]]
-const OFF_KEY := [2, 3]                                # so many of her notes come back, and she loses the tune
-const NOTE_HURTS := 0.03                               # of her HP, each
+const CHORD := [3, 3]                                  # so many notes with one stroke, side by side in a line,
+const APART := 48.0                                    # px over the ground from one to the next
+const OFF_KEY := [5, 8]                                # so many of her notes come back, and she loses the tune
+const NOTE_HURTS := 0.015                              # of her HP, each,
+const FLAG_HURTS := 0.03                               # and when he has her by the flag
 const NEAR := Vector2(76, 40)                          # px: her tail gets as far as this
 const TAIL := 44.0                                     # it comes down so far ahead of her,
-const SLAP := 27.0                                     # on a ring so wide
+const SLAP := 42.0                                     # on a ring so wide
 const ROUND := [58.0, 1.4]                             # her flag sweeps so wide round her, so far to each side (px over the ground, radians),
 const RUNS := 178.0                                    # and the wave of it runs so far
 const PULL := 46.0                                     # px a second: he runs 76
-const REEF := 40.0                                     # px from her rock's middle: the song ends there
-const CRASHES := 36.0                                  # and a boat's planks fly as far as this
+const REEF := 84.0                                     # px from her rock's middle: so wide the reef is, and the song ends there;
+const WIDENS := 10.0                                   # so much wider with every wreck on it,
+const TEETH := [[42.0, 6, 0.4], [70.0, 11, 0.0]]       # and so its rocks stand round hers: how far off, how many, from where on
+const CRASHES := 54.0                                  # and a boat's planks fly as far as this
 const SWIM := 128.0                                    # px a second
 const ORBIT := 60.0                                    # she goes round him so far off
-const UPS := 24.0                                      # she comes up on a ring so wide
+const UPS := 40.0                                      # she comes up on a ring so wide
 const FILLS := [760, 620]                              # ms from one leap of the water to the next as she holds a note,
 const LAST := [2000, 1750]                             # and to the last one
 const FLAG := Vector3(9, -24, 46)                      # where a note leaves her: ahead, to her right, up
@@ -74,8 +82,10 @@ var again := {}                                        # when each move can come
 var plain := true                                      # her last move was only a refrain
 var tune: Array = []                                   # on which beats its notes are,
 var strokes: Array = []                                # and when the flag comes down, for them and for the water's answers (ms)
+var turn := 0.0                                        # the line of its first three notes lies this way
 var bar := 5                                           # so many beats later the water answers
-var sung_ := 0                                         # notes of it that are out
+var sung_ := 0                                         # strokes of it that are done
+var sang_at := -1                                      # she has left off to use her tail, and this is when her song began
 var off := 0                                           # and have come back
 var count := 0
 var lit := 0                                           # boats that sail home,
@@ -102,7 +112,7 @@ func _ready() -> void:
 	shadow.scale = Vector2.ZERO                        # she sits on a rock
 	for k in ["flare-hit", "step-dust"]:
 		pages.append(Game.tex("fx/" + Game.data("fx/projectiles.json")["impacts"][k]["sheet"]))
-	for k in ["tide", "rock", "note", "spout", "jet", "splash", "shade", "fin", "boat", "wreck", "choir", "swell"]:
+	for k in ["tide", "rock", "reef", "note", "spout", "jet", "splash", "shade", "fin", "boat", "wreck", "choir", "swell"]:
 		pages.append(Game.tex(Sung.SHEET % k))
 	position = SPOTS[0]
 	fin.her = self
@@ -222,6 +232,8 @@ func _breaks_off() -> void:
 func _quiet() -> void:
 	marker.visible = false
 	tide.wants = 0.0
+	for n in get_tree().get_nodes_in_group("teeth"):
+		n.sinks()
 	if is_instance_valid(stave):
 		stave.goes()
 	stave = null
@@ -301,6 +313,8 @@ func _next(hero: Hero) -> void:
 				_enter("dives")
 			"choir":
 				_enter("calls")
+			"lure":
+				_beckons()
 			_:
 				_enter("draws")
 	else:
@@ -351,15 +365,25 @@ func _own(t: int, hero: Hero) -> void:
 			if not struck and ms >= STEP_MS:
 				_slaps(hero)
 			if over:
-				_rest(rest_ms / 2)
+				if sang_at >= 0 and _notes():              # she takes up her song where it is by now
+					var at := sang_at
+					attack = "refrain"
+					marker.visible = false
+					_enter("sings")
+					state_at = at
+				else:
+					_rest(rest_ms / 2)
+				sang_at = -1
 		"draws":
 			_face(hero.global_position - global_position)
 			if over:
-				if attack == "lure":
-					_lures(hero)
-				else:
-					figure.sings(_shapes(hero))
-					_enter("holds")
+				figure.sings(_shapes(hero))
+				_enter("holds")
+		"beckons":
+			_face(hero.global_position - global_position)
+			marker.progress = 0.5 * k
+			if over:
+				_lures(hero)
 		"lures":
 			_face(hero.global_position - global_position)
 			_pulls(hero, ms, dt)
@@ -456,6 +480,7 @@ func _refrain() -> void:
 	var beat: int = BEAT[int(roused)]
 	tune = TUNES[int(roused)].pick_random()
 	bar = int(tune[-1]) + 2
+	turn = randi() % 4 * PI / 4.0
 	sung_ = 0
 	off = 0
 	strokes = tune.map(func(n): return LEAD + int(n) * beat) + tune.map(func(n): return LEAD + (int(n) + bar) * beat)
@@ -472,13 +497,15 @@ func _sings(hero: Hero, ms: int) -> void:
 	while sung_ < tune.size() and ms >= int(strokes[sung_]):
 		sung_ += 1
 		var p := put(FLAG.x, FLAG.y, 0.0)
-		sings_out(global_position + p, FLAG.z, Game.now() + bar * int(BEAT[int(roused)]))
+		sings_out(global_position + p, FLAG.z, Game.now() + bar * int(BEAT[int(roused)]), int(CHORD[int(roused)]))
 		tide.ripples(global_position, 30.0)
 	if sung_ == tune.size():
 		if ms >= int(strokes[-1]) + 260 and _notes().is_empty():
 			_takes(hero)
 		elif ms >= int(strokes[sung_ - 1]) + 300 and ((hero.global_position - global_position) / NEAR).length() < 0.9 and _can("slap"):
+			var at := state_at
 			_coils(hero)                               # her song goes on without her
+			sang_at = at
 
 
 func _beats(ms: int) -> int:
@@ -502,21 +529,37 @@ func _beats(ms: int) -> int:
 	return 0 if next - ms < 9999 - ms else 5
 
 
-func sings_out(at: Vector2, high_: float, due: int) -> void:
-	## A note leaves her, or one of the voices, and the water will leap under it then.
+func sings_out(at: Vector2, high_: float, due: int, many := 1) -> void:
+	## Notes leave her, side by side in a line, or one of them one of the voices, and the water will leap under them then.
 	var hero := get_tree().get_first_node_in_group("hero") as Hero
 	if dead or hero == null or hero.dead:
 		return
-	var n := Sung.Note.new()
-	n.her = self
-	n.kind = count % 3
-	n.from = at
-	n.from_high = high_
-	n.goal = _spot(hero, sung_ > 1 or state != "sings")
-	n.due = due
-	n.position = at
-	count += 1
-	get_parent().add_child(n)
+	var goals := _line(hero, sung_ > 1 or state != "sings", many)
+	for i in goals.size():
+		var n := Sung.Note.new()
+		n.her = self
+		n.kind = count % 3
+		n.from = at
+		n.from_high = high_ + 7.0 * i
+		n.goal = goals[i]
+		n.due = due
+		n.position = at
+		count += 1
+		get_parent().add_child(n)
+
+
+func _line(hero: Hero, ahead: bool, many: int) -> Array[Vector2]:
+	## So many places side by side, where no other note hangs; the line of the next stroke lies another way.
+	var res: Array[Vector2] = [_spot(hero, ahead)]
+	var hung := _notes().map(func(n): return n.goal)
+	for j in 4:
+		for s: float in [1.0, -1.0, 2.0, -2.0]:
+			var p := (res[0] + Vector2.from_angle(turn + (sung_ + j) * PI / 4.0) * s * APART * Sung.GROUND).round()
+			if res.size() < many and inside(p).distance_to(p) <= 3.0 and Sung.far(p, global_position) > 40.0 and (hung + res).all(func(q): return Sung.far(p, q) > APART - 3.0):
+				res.append(p)
+	while res.size() < many:                           # (no room for a line there: wherever there is some)
+		res.append(_spot(hero, ahead, res))
+	return res
 
 
 func _takes(hero: Hero) -> void:
@@ -542,17 +585,19 @@ func dry(p: Vector2) -> bool:
 	return _columns().any(func(c): return _cuts(c.grow_individual(2, 3, 2, 3), global_position, p))
 
 
-func _spot(hero: Hero, ahead: bool) -> Vector2:
+func _spot(hero: Hero, ahead: bool, taken: Array[Vector2] = []) -> Vector2:
 	## Where he is, or is about to be, or beside that: not where another one hangs.
 	var at := hero.global_position + (hero.velocity * 0.4 if ahead else Vector2.ZERO)
 	var best := inside(at.round())
 	var room := -INF
-	for i in 14:
-		var p := inside((at + (Vector2.ZERO if i == 0 else Vector2.from_angle(randf() * TAU) * Sung.GROUND * randf_range(24.0, 30.0 + 4.0 * i))).round())
+	for i in 22:
+		var p := inside((at + (Vector2.ZERO if i == 0 else Vector2.from_angle(randf() * TAU) * Sung.GROUND * randf_range(24.0, 30.0 + 5.0 * i))).round())
 		var least := Sung.far(p, global_position) - 14.0
 		for n in _notes():
 			least = minf(least, Sung.far(p, n.goal))
-		if least >= 35.0:
+		for q in taken:
+			least = minf(least, Sung.far(p, q))
+		if least >= APART:
 			return p
 		if least > room:
 			room = least
@@ -575,10 +620,11 @@ func _slaps(hero: Hero) -> void:
 	marker.land()
 	Game.shake(3, 200)
 	_splash(marker.position + Vector2(0, 3))
-	tide.ripples(marker.position, 60.0)
+	Sung.Once.crown(get_parent(), marker.position, SLAP - 10.0, 9)
+	tide.ripples(marker.position, 70.0)
 	if marker.holds(hero.global_position):
 		harms(hero, "slap", global_position)
-	elif Sung.far(hero.global_position, marker.position) < 62.0 and not hero.dead:           # the wave of it
+	elif Sung.far(hero.global_position, marker.position) < 78.0 and not hero.dead:           # the wave of it
 		var off_ := hero.global_position - global_position
 		hero.kb_dir = off_.normalized() if off_ else Vector2.DOWN
 		hero.kb_px = 26.0
@@ -597,11 +643,32 @@ func strong() -> float:
 	return clampf(1.0 - 0.3 * lit + 0.12 * lost, 0.25, 1.3)
 
 
-func _lures(hero: Hero) -> void:
+func reef() -> float:
+	return REEF + WIDENS * lost
+
+
+func _beckons() -> void:
+	## The reef: black rocks that come up round hers, the near ones first; as the song ends they sink again.
 	lit = 0
 	lost = 0
-	_enter("lures")
+	_enter("beckons")
 	marker.mark(global_position, REEF)
+	var k := 0
+	for row: Array in TEETH:
+		for i in int(row[1]):
+			k += 1
+			var p := (global_position + Vector2.from_angle(float(row[2]) + (i + randf_range(0.0, 0.5)) / float(row[1]) * TAU) * Sung.GROUND * (float(row[0]) + randf_range(0.0, 7.0))).round()
+			if Rect2(Stage.LEFT + 12, 48, 376, 246).has_point(p) and not (_columns() + Sung.ISLES).any(func(c): return c.grow_individual(9, 3, 9, 6).has_point(p)):
+				var tooth := Sung.Tooth.new()
+				tooth.position = p
+				tooth.kind = (k * 3 + k / 4) % 5
+				tooth.born = Game.now() + int(float(row[0]) * 5.0) + randi() % 160
+				get_parent().add_child(tooth)
+				tide.ripples(p, 16.0)
+
+
+func _lures(hero: Hero) -> void:
+	_enter("lures")
 	marker.progress = 0.5
 	stave = Sung.Stave.new()
 	stave.from = global_position + Vector2(0, -THROAT)
@@ -609,7 +676,7 @@ func _lures(hero: Hero) -> void:
 	get_parent().add_child(stave)
 	var starts := []                                   # out of the grey, along the walls, with nothing in their way
 	for p: Vector2 in [Vector2(-60, 80), Vector2(-58, 114), Vector2(-60, 208), Vector2(-22, 282), Vector2(60, 286), Vector2(180, 286), Vector2(250, 280), Vector2(302, 226), Vector2(302, 134), Vector2(302, 80), Vector2(30, 58), Vector2(210, 58)]:
-		if Sung.far(p, global_position) > 120.0 and hero.global_position.distance_to(p) > 30.0 and not (_columns() + Sung.ISLES).any(func(c): return _cuts(c.grow(11), p, global_position)):
+		if Sung.far(p, global_position) > REEF + 56.0 and hero.global_position.distance_to(p) > 30.0 and not (_columns() + Sung.ISLES).any(func(c): return _cuts(c.grow(11), p, global_position)):
 			starts.append(p)
 	starts.shuffle()
 	var took := []
@@ -642,11 +709,12 @@ func _pulls(hero: Hero, ms: int, dt: float) -> void:
 	stave.strong = strong()
 	tide.wants = strong()
 	tide.rock = global_position
+	marker.radius = reef()
 	marker.progress = 0.5
 	var way_ := global_position - hero.global_position
 	if to == hero.global_position and ms > 350 and not hero.dead and not hero.frozen() and Game.now() > hero.toss_from + Hero.TOSS_MS:
 		hero.move_and_collide(way_.normalized() * PULL * strong() * dt)
-		if Sung.far(hero.global_position, global_position) < REEF and harms(hero, "reef", global_position):
+		if Sung.far(hero.global_position, global_position) < reef() and harms(hero, "reef", global_position):
 			_splash(hero.global_position + Vector2(0, 2))
 	var out := get_tree().get_nodes_in_group("boats")
 	if ms > 2600 and out.filter(func(b): return b.lit < 0).is_empty() or ms >= _long("lures"):
@@ -666,7 +734,8 @@ func lit_one() -> void:
 func wrecks(boat: Sung.Boat) -> void:
 	lost += 1
 	Sung.Once.plays(get_parent(), "wreck", Vector2i(100, 80), Vector2i(50, 56), boat.global_position)
-	tide.ripples(boat.global_position, 46.0)
+	Sung.Once.crown(get_parent(), boat.global_position, CRASHES - 12.0, 9)
+	tide.ripples(boat.global_position, 60.0)
 	Game.shake(3, 220)
 	var hero := get_tree().get_first_node_in_group("hero") as Hero
 	if hero and Sung.far(hero.global_position, boat.global_position) < CRASHES:
@@ -694,8 +763,9 @@ func _steers() -> void:
 
 func _bursts(hero: Hero) -> void:
 	marker.land()
-	Game.shake(3, 220)
+	Game.shake(4, 240)
 	_splash(goal + Vector2(0, 2))
+	Sung.Once.crown(get_parent(), goal, UPS - 9.0, 9)
 	if marker.holds(hero.global_position):
 		harms(hero, "undertow", goal + Vector2(0, 1) if hero.global_position.distance_to(goal) > 2.0 else goal + Vector2(0, -4))
 
@@ -739,7 +809,7 @@ func caught(dmg: int, tier: Dictionary) -> void:
 	dir = 2
 	aim = 2
 	_flies()
-	take_hit(dmg + roundi(max_hp * NOTE_HURTS), global_position + Vector2(0, 6), tier)
+	take_hit(dmg + roundi(max_hp * FLAG_HURTS), global_position + Vector2(0, 6), tier)
 
 
 # ---- Hold the Note

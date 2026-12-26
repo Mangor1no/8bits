@@ -9,10 +9,10 @@ mud that it is drawn with. What is dark is wet and is best kept off; what is pal
                                          as big as its leaps need, one as big as the one it stands in
     sprites/enemies/bog-wyrm-heave.png   the floor over it as it goes by underneath, in cells of 56 x 44, its middle at (28, 28): three rows, seven drawings
     sprites/enemies/bog-wyrm-burst.png   the floor where it breaks through, in cells of 128 x 96, its foot at (64, 70), eight drawings
-    sprites/enemies/bog-wyrm-gob.png     a gob of mud, in cells of 56 x 44, its middle (or its foot) at (28, 30): it flies (4), it lands and dries (8)
+    sprites/enemies/bog-wyrm-gob.png     a gob of mud, in cells of 80 x 64, its middle (or its foot) at (40, 44): it flies (4), it lands and dries (8)
     sprites/enemies/bog-wyrm-shard.png   a piece of the dry coat, in cells of 20 x 20: six of them; it turns (4), and lies there in crumbs (2)
-    sprites/enemies/bog-wyrm-maw.png     its mouth, open in the floor, in cells of 96 x 64, its middle at (48, 32): it opens (4), it turns (8), it shuts (4)
-    sprites/enemies/bog-wyrm-swirl.png   the mud that turns round it and draws in what stands on it, 200 x 132, eight drawings that go round
+    sprites/enemies/bog-wyrm-maw.png     its mouth, open in the floor, in cells of 128 x 84, its middle at (64, 42): it opens (4), it turns (8), it shuts (4)
+    sprites/enemies/bog-wyrm-swirl.png   the mud that turns round it and draws in what stands on it, 272 x 178, eight drawings that go round
     sprites/enemies/bog-wyrm-marsh.png   the floor, 240 x 304: it cracks (5), and in the end the water comes back (7) and lies there (4)
     sprites/enemies/bog-wyrm-lily.png    and what opens on it, in cells of 28 x 24, on the water at (14, 16): four drawings
     sprites/enemies/bog-wyrm-word.png    what it says, letter by letter: G L R B H I C !, in cells of 22 x 26, its foot at (11, 18), two drawings each
@@ -285,35 +285,35 @@ def burst(i):
 
 # ---- a gob of it, shaken off
 def gob(i):
-    cv = room(56, 44, 28, 30)
+    cv = room(80, 64, 40, 44)
     if i < 4:
         p = Part(cv, 'gob')
         s = (1, 1.12, 1, .9)[i]
-        n = 20
-        pts = [((6.2 * s + .8 * math.sin(3 * a + i * 1.5)) * math.cos(a), (6.2 / s + .8 * math.sin(2 * a - i * 1.5)) * math.sin(a)) for a in (TAU * k / n for k in range(n))]
+        n = 24
+        pts = [((8.4 * s + 1.1 * math.sin(3 * a + i * 1.5)) * math.cos(a), (8.4 / s + 1.1 * math.sin(2 * a - i * 1.5)) * math.sin(a)) for a in (TAU * k / n for k in range(n))]
         p.fill(pts, '3')
-        p.tone([(x - 1.2, z + 1.2) for x, z in pts], '4')
-        p.tone([(x + 1.4, z - 2.8) for x, z in pts], '3')
-        p.tone([(x * .5 - 1.6, z * .44 + 2.2) for x, z in pts], '5')
-        p.tone([(x * .9, z - 9.4) for x, z in pts], '2')
-        p.stamp(['WW', '6.'], -4, 4)
+        p.tone([(x - 1.6, z + 1.6) for x, z in pts], '4')
+        p.tone([(x + 1.8, z - 3.8) for x, z in pts], '3')
+        p.tone([(x * .5 - 2.2, z * .44 + 3) for x, z in pts], '5')
+        p.tone([(x * .9, z - 12.7) for x, z in pts], '2')
+        p.stamp(['WW', 'W6', '6.'], -5, 6)
         bits = Part(cv, 'bits', edge=None, crease=False)
         for k in range(3):
             a = TAU * (k / 3 + i / 12)
-            bits.stamp(['5', '3'], near(10 * math.cos(a)), near(4 + 6 * math.sin(a) + 3))
+            bits.stamp(['55', '33'], near(13 * math.cos(a)), near(5 + 8 * math.sin(a) + 4))
         return cell(cv, [p, bits])
     j = i - 4
     if j < 4:                                       # it lands
-        r, high, flare, wide = ((7, 13, 5, 4), (10, 17, 8, 3.8), (12.6, 11, 9, 3.2), (14, 4, 4, 2.6))[j]
-        parts = [puddle(cv, r + 3, (r + 3) * .5, seed=2), lobes(cv, r, high, flare, 7, True, 2, wide), lobes(cv, r, high * .84, flare, 7, False, 6, wide)]
+        r, high, flare, wide = ((9.6, 18, 7, 4.6), (13.8, 23, 11, 4.4), (17.4, 15, 12, 3.7), (19.4, 5.4, 5.4, 3))[j]
+        parts = [puddle(cv, r + 4, (r + 4) * .5, seed=2), lobes(cv, r, high, flare, 9, True, 2, wide), lobes(cv, r, high * .84, flare, 9, False, 6, wide)]
         if j < 3:
             fly = Part(cv, 'bits', edge=None, crease=False)
-            for k in range(6):
-                a = TAU * (k + .4) / 6
-                fly.stamp(['5', '3'], near((8 + 5 * j) * math.cos(a)), near((14, 22, 15)[j] + 4 * math.sin(a * 2)))
+            for k in range(8):
+                a = TAU * (k + .4) / 8
+                fly.stamp(['55', '33'] if k % 2 else ['5', '3'], near((11 + 7 * j) * math.cos(a)), near((19, 30, 21)[j] + 5.4 * math.sin(a * 2)))
             parts.append(fly)
         return cell(cv, parts)
-    return cell(cv, [puddle(cv, (17, 17, 16.4, 16)[j - 4], (8.6, 8.6, 8.3, 8)[j - 4], j - 4, seed=2)])
+    return cell(cv, [puddle(cv, (23.4, 23.4, 22.6, 22)[j - 4], (11.8, 11.8, 11.4, 11)[j - 4], j - 4, seed=2)])
 
 
 # ---- a piece of the dry coat: it is violet inside, and it turns as it flies
@@ -335,7 +335,7 @@ def shard(kind, i):
 
 # ---- its mouth, open in the floor
 def maw(i):
-    cv = room(96, 64, 48, 32)
+    cv = room(128, 84, 64, 42)
     phase = 0.0
     if i < 4:
         k = (.34, .66, 1.05, 1.0)[i]
@@ -343,56 +343,56 @@ def maw(i):
         k, phase = 1 + .03 * math.sin(TAU * (i - 4) / 8), (i - 4) / 8
     else:
         k = (1.08, .8, .42, .16)[i - 12]
-    R, D = 34 * k, 19.6 * k
+    R, D = 46 * k, 26.6 * k
     p = Part(cv, 'mouth')
-    p.fill(oval(R + 6 * min(1, k), D + 3.8 * min(1, k), rough=.018, seed=1), '4')           # its lip: heaped mud, lit from the upper left
-    p.tone(oval(R + 5, D + 3, -1.2, 1.1, rough=.018, seed=1), '5')
-    p.tone(oval(R + 4, D + 2.4, 1, -.9, rough=.018, seed=1), '4')
-    p.tone(oval(R + 2, D + 1, 0, 0, rough=.018, seed=1), 'n')                               # the gum
+    p.fill(oval(R + 7.4 * min(1, k), D + 4.8 * min(1, k), rough=.018, seed=1), '4')           # its lip: heaped mud, lit from the upper left
+    p.tone(oval(R + 6.2, D + 3.8, -1.3, 1.2, rough=.018, seed=1), '5')
+    p.tone(oval(R + 5, D + 3, 1.1, -1, rough=.018, seed=1), '4')
+    p.tone(oval(R + 2.6, D + 1.4, 0, 0, rough=.018, seed=1), 'n')                               # the gum
     p.tone(oval(R, D, 0, -.8), 'M')
-    folds = 5
+    folds = 6
     for f in range(folds):                                                                  # its throat, ring by ring, going down and round
         t = (f + (phase * 2) % 1) / folds
         s = 1 - t * .86
-        x, z = .4 * math.sin(TAU * phase + t * 5) * 3 * t, -5.4 * t * k
+        x, z = .5 * math.sin(TAU * phase + t * 5) * 4 * t, -7.4 * t * k
         ch = 'nMMmmkkk'[min(7, int(t * 8))]
         dark = 'MmmmkkkO'[min(7, int(t * 8))]
         p.tone(oval(R * s, D * s, x, z, rough=.03, seed=f + TAU * phase), dark)
         p.tone(oval(R * s - 1.7, D * s - 1.2, x, z - .4, rough=.03, seed=f + TAU * phase), ch)
-    p.tone(oval(R * .22, D * .2, 0, -4.8 * k), 'k')
-    p.tone(oval(R * .15, D * .12, 0, -5 * k), 'o')
+    p.tone(oval(R * .22, D * .2, 0, -6.6 * k), 'k')
+    p.tone(oval(R * .15, D * .12, 0, -6.8 * k), 'o')
     parts = [p]
-    n = 11
+    n = 13
     teeth = {True: Part(cv, 'fangs behind'), False: Part(cv, 'fangs')}
     for j in range(n):                                                                      # fangs of mud, that hang inwards from its lip
         a = TAU * (j + .24 * math.sin(j * 2.1)) / n + .12 * math.sin(TAU * phase + j)
-        long = (9.5 + 3 * math.sin(j * 4.3)) * min(1, k) ** .7
-        root = (R + 1.6) * math.cos(a), (D + .9) * math.sin(a)
-        tip = root[0] - long * math.cos(a), root[1] - long * .72 * math.sin(a) - 1.6
+        long = (12.8 + 4 * math.sin(j * 4.3)) * min(1, k) ** .7
+        root = (R + 2) * math.cos(a), (D + 1.2) * math.sin(a)
+        tip = root[0] - long * math.cos(a), root[1] - long * .72 * math.sin(a) - 2.2
         q = teeth[math.sin(a) > 0]
         way = [root, mix(root, tip, .5), tip]
-        q.fill(ribbon(way, [6.4 * min(1, k), 4.2 * min(1, k), 1.2]), '3')
-        q.tone(ribbon([(x - .7, z + .4) for x, z in way], [3.2, 2, .8]), '4')
+        q.fill(ribbon(way, [8 * min(1, k), 5.2 * min(1, k), 1.3]), '3')
+        q.tone(ribbon([(x - .8, z + .5) for x, z in way], [4, 2.6, .9]), '4')
         q.stamp(['6'], near(root[0] - long * .28 * math.cos(a) - .6), near(root[1] - long * .2 * math.sin(a) + .4))
     parts += [teeth[True], teeth[False]]
     if i >= 13:                                                                             # it has shut: mud folds over
         shut = Part(cv, 'shut')
-        shut.fill(oval(R + 5, D + 3.4, rough=.03, seed=2), '3')
-        shut.tone(oval(R + 3, D + 2, -1, 1, rough=.03, seed=2), '4')
+        shut.fill(oval(R + 6, D + 4, rough=.03, seed=2), '3')
+        shut.tone(oval(R + 3.6, D + 2.4, -1, 1, rough=.03, seed=2), '4')
         shut.tone(oval(R * .8, D * .7, 0, 0), '3')
         shut.tone(ribbon([(-R * .7, 0), (-R * .2, -1.6), (R * .3, .8), (R * .7, -.4)], [1, 2.4, 2.4, 1]), '1')
         shut.tone(ribbon([(-R * .7, 2), (-R * .2, .8), (R * .3, 3)], [1, 1.4, 1]), '6')
         parts = [shut]
         if i == 13:
-            parts = [lobes(cv, 20, 13, 9, 7, True, 3, 4), shut, lobes(cv, 22, 11, 9, 7, False, 5, 4)]
+            parts = [lobes(cv, 27, 17, 12, 9, True, 3, 4.6), shut, lobes(cv, 30, 15, 12, 9, False, 5, 4.6)]
     return cell(cv, parts)
 
 
 # ---- the mud that turns round it. Pixel by pixel: arms of it wind inwards, each row a little faster than the one outside it
 def swirl():
-    w, h, frames = 200, 132, 8
+    w, h, frames = 272, 178, 8
     res = Image.new('RGBA', (w * frames, h))
-    R, D = 92.0, 58.0
+    R, D = 126.0, 79.0
     ramp = [PAL['1'], PAL['2'], PAL['3'], PAL['4'], PAL['5'], PAL['6']]
     for f in range(frames):
         im = Image.new('RGBA', (w, h))
@@ -421,12 +421,12 @@ def swirl():
         # pieces of the floor, drawn in
         cv = Canvas(w, h, w // 2, h // 2)
         parts = []
-        for k in range(9):
-            t = (k * .618 + f / frames / 3) % 1 if False else ((k / 9) + f / frames / 3 * 1.0) % 1
+        for k in range(12):
+            t = ((k / 12) + f / frames / 4) % 1
             r = .92 - .52 * t
             a = -(TAU * k * .382 + 2.4 * t + 1.2 * t * t)
             p = Part(cv, f'piece {k}', edge='1')
-            slab(p, R * r * math.cos(a), D * r * math.sin(a), 5.4 - 3 * t, a, .3 * math.sin(k + 6 * t), 'XY8', k)
+            slab(p, R * r * math.cos(a), D * r * math.sin(a), 6.4 - 3.4 * t, a, .3 * math.sin(k + 6 * t), 'XY8', k)
             parts.append(p)
         im.alpha_composite(flat(compose(parts, SHADE), INK))
         res.paste(im, (f * w, 0))

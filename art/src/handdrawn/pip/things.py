@@ -5,6 +5,8 @@
     sprites/enemies/pip-hand.png     a giant hand of the dark, out of the floor, in cells of 56 x 72, its wrist at (28, 67): a row each
                                      for the one from the left, the one from the right (they clap), the one from above, the one from
                                      below, and the one that grabs; six drawings: its finger tips, half out, out, drawn back, a smear, shut
+    sprites/enemies/pip-big.png      the same hands half as big again, for the games in which they strike: cells of 84 x 108, the wrist at
+                                     (42, 101)
     sprites/enemies/pip-heap.png     a heap of blanket with nobody under it (no toes), four drawings, and a row in which it jumps up, six: in
                                      cells like his own sheet's
     sprites/enemies/pip-boo.png      BOO!, in letters of the dark, four drawings of 88 x 44
@@ -80,9 +82,20 @@ CLAW = [(-46, 21, 74), (-18, 25, 60), (12, 24.4, -52), (40, 20, -72)]
 SHUT = [(-40, 18, 118), (-15, 20, 110), (12, 19.4, -108), (38, 17, -120)]
 
 
-def fingers(cv, x, z, way, how, thumb, palm, side):
+class Big(Part):
+    """The same shape so much bigger: its corners lie further apart, its line stays a pixel wide."""
+    K = 1.5
+
+    def fill(self, pts, tone):
+        return super().fill([(p[0] * self.K, p[1] * self.K) for p in pts], tone)
+
+    def tone(self, pts, tone):
+        return super().tone([(p[0] * self.K, p[1] * self.K) for p in pts], tone)
+
+
+def fingers(cv, x, z, way, how, thumb, palm, side, part=Part):
     """A hand, its palm at (x, z)."""
-    p = Part(cv, 'hand', edge='O')
+    p = part(cv, 'hand', edge='O')
     a = math.radians(way)
     for off, long, curl in how:
         b = math.radians(way + off)
@@ -108,23 +121,25 @@ def fingers(cv, x, z, way, how, thumb, palm, side):
     return p.tidy(gap=2, passes=1)
 
 
-def sleeve(cv, x, z, wide=8.4):
+def sleeve(cv, x, z, wide=8.4, part=Part):
     """The blanket's edge at its wrist, and the hole in the floor that it comes from."""
-    hole = Part(cv, 'hole', edge='O')
+    hole = part(cv, 'hole', edge='O')
     hole.fill(curve([(u, w, False) for u, w in disc(0, 1.6, 14.4, 4.6)]), '1')
     hole.tone(curve([(u, w, False) for u, w in disc(0, 1, 11.4, 3)]), 'O')
-    cuff = Part(cv, 'sleeve')
+    cuff = part(cv, 'sleeve')
     cuff.fill([(-wide - 1, 1), (-wide * .72 + x * .5, z - 1), (wide * .72 + x * .5, z - 1), (wide + 1, 1)], 'b')
     cuff.tone([(-wide - 1, 1), (-wide * .72 + x * .5, z - 1), (-wide * .1 + x * .5, z - 1), (-wide * .3, 1)], 'c')
     cuff.tone(ribbon([(-wide * .8 + x * .5, z - 3.4), (x * .5, z - 4.4), (wide * .8 + x * .5, z - 3)], [3, 3.4, 3]), 'g')
     cuff.tone(ribbon([(-wide * .8 + x * .5, z - 3), (x * .5 - 2, z - 3.8)], [1.4, 1.2]), 'h')
-    low = Part(cv, 'hole edge', edge=None, crease=False)
+    low = part(cv, 'hole edge', edge=None, crease=False)
     low.fill([(-12, 1.6), (12, 1.6), (9, -2), (0, -3), (-9, -2)], 'O')
     return hole, cuff, low
 
 
-def hand(row, i):
-    cv = Canvas(56 + 2 * RIM, 72 + 2 * RIM, 28 + RIM, 68 + RIM)
+def hand(row, i, part=Part):
+    k = getattr(part, 'K', 1)
+    w, h, foot = round(56 * k), round(72 * k), round(68 * k)
+    cv = Canvas(w + 2 * RIM, h + 2 * RIM, w // 2 + RIM, foot + RIM)
     out_ = (.3, .7, 1, 1, 1, 1)[i]                          # how far it is out
     lean, x = 0, 0.0
     if row in (0, 1):                                       # from the left, and the right: the hands that clap
@@ -143,16 +158,16 @@ def hand(row, i):
         how, thumb, palm, side = SHUT if i == 5 else [(o * .7, n * 1.1, c * .4) for o, n, c in CLAW] if i == 4 else CLAW, (74, 13, -60), (9, 8.6), 'back'
     z = -20 + 41 * out_ + (3 if i == 4 else 0)
     palm_ = (x, z + 8)
-    hole, cuff, low = sleeve(cv, x, max(2.4, z + 1))
-    h = fingers(cv, *palm_, 90 + lean, how, thumb, palm, side)
-    parts = [hole] + ([cuff] if z > 4 else []) + [h, low]
+    hole, cuff, low = sleeve(cv, x, max(2.4, z + 1), part=part)
+    it = fingers(cv, *palm_, 90 + lean, how, thumb, palm, side, part)
+    parts = [hole] + ([cuff] if z > 4 else []) + [it, low]
     for p in parts:                                         # nothing is seen that is still in the floor
-        floor = 71 if p is low or p is hole else 68
+        floor = foot + (round(3 * k) if p is low or p is hole else 0)
         for y in range(floor + RIM, cv.h):
             for u in range(cv.w):
                 p.mask.putpixel((u, y), 0)
     parts = [p for p in parts if p.mask.getbbox()]
-    return flat(compose(parts, DARK), PAL).crop((RIM, RIM, 56 + RIM, 72 + RIM))
+    return flat(compose(parts, DARK), PAL).crop((RIM, RIM, w + RIM, h + RIM))
 
 
 # ---- the empty blankets
@@ -273,6 +288,7 @@ def strip(name, rows, w, h, draw):
 if __name__ == '__main__':
     strip('candle', [11], 24, 40, lambda r, i: candle(i))
     strip('hand', [6] * 5, 56, 72, hand)
+    strip('big', [6] * 5, 84, 108, lambda r, i: hand(r, i, Big))
     strip('heap', [4, 6], CELL, CELL, heap)
     strip('boo', [4], 88, 44, lambda r, i: boo_(i))
     strip('eyes', [5] * 3, 15, 9, eyes)

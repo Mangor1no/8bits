@@ -5,6 +5,8 @@ the pen and the colours she is drawn with. What she sings, the water does:
                                         sings it in; dark, when the tide is high; and clear, once she is free
     sprites/enemies/siren-rock.png      her rock with the surf round it, in cells of 76 x 56, its foot at (38, 40): eight drawings in which it comes
                                         up out of the water, and four of the surf round it as it stands
+    sprites/enemies/siren-reef.png      the teeth of the reef round it, which her song draws up out of the water, in cells of 44 x 48, their foot at
+                                        (22, 38): a row for each of five; six drawings in which it comes up, and four of the surf round it
     sprites/enemies/siren-note.png      a note she sings, in cells of 26 x 28, its middle at (13, 15): a row for each of three kinds; two drawings of it
                                         as she sang it, two in gold, struck
     sprites/enemies/siren-spout.png     the water that leaps where a note hung, in cells of 52 x 88, its foot at (26, 74), eight drawings
@@ -314,16 +316,50 @@ def note(kind, i, gold):
 
 
 # ---- her rock and its surf
-def reef(high, i=0):
-    """high: how far it has come up, 0 to 1; i: the surf's beat."""
-    cv = room(76, 56, 38, 40)
-    p = rock(cv)
+# the reef's teeth: what each is seen as, its lit faces, its dark ones, and the edges that catch the light
+TEETH = [
+    ([(-6, -1), (-6.6, 4), (-4.8, 10), (-3.8, 16), (-2, 21.4), (-.4, 23), (.8, 19), (2, 13.4), (4.4, 8.6), (6, 3), (5, -1.6), (0, -2.6)],
+     [[(-5.6, 1), (-5.4, 5), (-3.8, 11), (-3, 17), (-1.4, 21), (-1, 13), (-2.2, 6), (-2.6, 1)]], [[(1.4, 15), (4, 8.6), (5.6, 2), (4.4, -1), (2.2, 1), (2.6, 8)]], [[(-5.4, 4.6), (-3.9, 11), (-2.9, 17)]]),
+    ([(-9, -1), (-9.2, 4.4), (-7.4, 10), (-5.4, 14.6), (-3.6, 11), (-1.8, 8.6), (.2, 12), (2.4, 19.6), (4, 17), (5.4, 11), (8, 6), (8.8, 1), (6, -2), (-2, -2.8)],
+     [[(-8.2, 1), (-8.2, 5), (-6.6, 10), (-5.2, 13), (-4.6, 8), (-5.4, 3)], [(-.4, 9), (.8, 12), (2.2, 18), (2.6, 11), (1.4, 5), (-.6, 4)]], [[(4, 13), (5, 9), (7.6, 5), (8, 1), (5.4, -.6), (4, 5)], [(-3.8, 9), (-2.2, 6.6), (-2.6, 1), (-4.2, 2)]],
+     [[(-7.8, 5), (-6.4, 10)], [(.6, 11.6), (1.9, 16.4)]]),
+    ([(-8.4, -1), (-8.8, 3.6), (-6.4, 7.4), (-2, 10.4), (2.4, 9.6), (6.2, 6.2), (8.2, 2), (7, -1.6), (2, -2.8), (-4, -2.6)],
+     [[(-7.6, 1), (-7.4, 3.6), (-5.6, 6.8), (-1.8, 9.4), (.6, 8.8), (-2.4, 5.6), (-4, 2)]], [[(2.4, 7.8), (5.6, 5.2), (7.4, 1.6), (5.8, -.8), (2.6, .4), (3.4, 4)]], [[(-6.8, 5), (-3.4, 8.4), (-.4, 9.2)]]),
+    ([(-5.6, -1), (-5.4, 4.4), (-3.4, 9.4), (-1.4, 15), (.8, 21), (2.8, 25), (4.6, 22), (4.4, 15), (5.4, 8.6), (6.6, 2.4), (4, -2), (-2, -2.4)],
+     [[(-4.8, 1), (-4.4, 4.6), (-2.6, 9.4), (-.4, 15.4), (2, 22.4), (1.6, 14), (.2, 7), (-1.4, 1)]], [[(3.6, 19), (3.6, 14), (4.6, 8), (5.8, 2), (3.4, -.6), (2.4, 5), (2.8, 12)]], [[(-3.8, 6), (-1.6, 12), (.5, 18)]]),
+    ([(-10, -1), (-9.6, 3), (-7.6, 8.4), (-5.8, 4.8), (-3.4, 5.6), (-1.4, 12.6), (.4, 11), (2, 6.4), (4.2, 5.2), (6.2, 9.8), (8.2, 5), (9.8, .6), (5, -2.2), (-4, -2.6)],
+     [[(-9, 1), (-8.6, 4), (-7.4, 7), (-6.6, 3), (-7, .6)], [(-3, 5), (-1.6, 11), (-.8, 6), (-1.6, 1)], [(4.6, 4.6), (6, 8.6), (6.2, 4), (5, 1)]], [[(.8, 8), (2, 5), (2.6, .6), (.6, .4)], [(7, 6), (8.8, 1), (6.6, -.6)]], [[(-8.6, 4), (-7.6, 7)], [(-2.7, 6.4), (-1.5, 11)]])]
+
+
+def tooth(cv, k):
+    """One of them: black, wet, with weed at its foot."""
+    whole_, lit, dim, edges = TEETH[k]
+    p = Part(cv, 'rock')
+    p.fill(curve(whole_), 'S')
+    for q in lit:
+        p.tone(curve(q), 'P')
+    for q in dim:
+        p.tone(curve(q), 'R')
+    for q in edges:
+        p.tone(ribbon(q, [1.5] * len(q)), 'Q')
+    x = whole_[0][0]
+    for way, ch in (([(x + 3.4, -1.6), (x + 3.8, 2.4), (x + 3.2, 5)], 'I'), ([(x + 9.4, -2.2), (x + 9, 1.4), (x + 9.6, 3.4)], 'H')):
+        p.tone(ribbon(way, [2.4, 2, 1.1]), ch)
+    tip = max(whole_, key=lambda q: q[1])
+    p.dot(tip[0] - .8, tip[1] - 2.4, 'D')
+    return p.tidy(gap=0, passes=1)
+
+
+def reef(high, i=0, which=None):
+    """high: how far it has come up, 0 to 1; i: the surf's beat; which: a tooth of the reef, not her rock."""
+    cv = room(76, 56, 38, 40) if which is None else room(44, 48, 22, 38)
+    p = rock(cv) if which is None else tooth(cv, which)
     px, feet = p.mask.load(), {}
     for x, y in inked(p.mask):                                                  # where it stands in the water, column by column
         feet[x] = max(feet.get(x, 0), y)
     parts = []
     if high > 0:
-        down = round((1 - high) * 28)
+        down = round((1 - high) * (28 if which is None else 24))
         up = Part(cv, 'rock')
         ink, mask = p.ink.load(), up.mask
         for x, y in inked(p.mask):
@@ -347,9 +383,9 @@ def reef(high, i=0):
         far = max(abs(x - cv.cx) for x in seen) if seen else 6
     else:
         far = 6
-    parts.insert(0, ring(cv, far + 5 + (0, 1, 2, 1)[i % 4], (far + 5) * .4 + (0, .6, 1, .6)[i % 4], 'wx', .42, i * .9))
+    parts.insert(0, ring(cv, far + (5 if which is None else 4) + (0, 1, 2, 1)[i % 4], (far + 5) * .4 + (0, .6, 1, .6)[i % 4], 'wx', .42, i * .9))
     if high < 1:
-        parts.append(drops(cv, [(-far - 2, 4, 1), (far + 2, 6, 2), (-far * .5, 9 + 20 * high, 1)]))
+        parts.append(drops(cv, [(-far - 2, 4, 1), (far + 2, 6, 2), (-far * .5, 9 + (20 if which is None else 16) * high, 1)]))
     return cell(cv, parts)
 
 
@@ -700,6 +736,7 @@ def tide():
 
 
 ROWS = {'siren-rock': lambda: [[reef((k + 1) / 8) for k in range(8)] + [reef(1, i) for i in range(4)]],
+        'siren-reef': lambda: [[reef((i + 1) / 6, 0, k) for i in range(6)] + [reef(1, i, k) for i in range(4)] for k in range(len(TEETH))],
         'siren-note': lambda: [[note(kind, i % 2, i > 1) for i in range(4)] for kind in range(3)],
         'siren-spout': lambda: [[spout(i) for i in range(8)]],
         'siren-jet': lambda: [[jet(i) for i in range(6)]],

@@ -6,11 +6,14 @@ extends Boss
 ## Fwooo: as the fight begins he blows out the day. Three candles are left, that mother put there.
 ## Only the dark bites. In a candle's light nothing gets at Lio, but the bite puts the candle out. His blow lights it again. And who is made of
 ## the dark burns in that light: a blow there hurts it half as much again.
-## Pat-a-cake: two hands as big as Lio come up out of the floor on both sides of him and clap; then two from above and below.
+## Pat-a-cake: two hands three times as tall as Lio come up out of the floor on both sides of him and clap; then two from above and below,
+## and so on, five claps in a row. In the second half seven, and each time two more hands clap right beside him, the other way round.
 ## Shadow Puppets: a candle held high, a hand before it: on the floor a wolf gapes and snaps where Lio is, or a bird flies the whole room.
+## They need a floor to lie on: if Lio stands at his side, off he leaps first.
 ## Under the Bed: his arms sink into the floor, and hands come up under Lio, one after another. He can't get away meanwhile.
-## Hide-and-Seek: one blanket too many. They run about, and lie still. Under his one there are toes, and somebody sobs. Found, he sees stars.
-## Boo!: down he goes, and up again right beside Lio.
+## Hide-and-Seek: blankets too many. They run about, and lie still. Under his one there are toes, and somebody sobs. Found, he sees stars.
+## The others can't lie still for long: one after another jumps up, BOO!
+## Boo!: down he goes, and up again right beside Lio, and fingers snatch out of the floor all round him.
 ## Fwooo, again: out go the candles before him, and Lio is blown off. It doesn't hurt.
 ## The Guard's Shadow: at half his HP every light goes out, and there are eyes in the dark. He holds up the toy that is painted like his
 ## sister, and her shadow, as big as a house, comes at Lio with the sword.
@@ -33,7 +36,8 @@ const OWN := {
 	"reach": [0, 0, "reach", []],
 	"pull": [166, 166, "reach_windup", [1, 0]],
 	"duck": [249, 249, "hide", [1, 2, 3]],
-	"squash": [415, 340, "boo", [0]],
+	"flits": [498, 415, "boo", [0, 1, 1, 1, 1, 4]],
+	"squash": [664, 560, "boo", [0]],
 	"spring": [249, 249, "boo", [1]],
 	"roar": [415, 332, "boo", [2, 3, 2, 3]],
 	"settle": [249, 166, "boo", [4, 5]],
@@ -42,15 +46,25 @@ const OWN := {
 	"hidden": [4600, 4000, "hide", []],
 	"found": [1670, 1500, "daze", []],
 	"hoist": [501, 420, "toy_windup", [0, 1, 2]],
-	"looms": [640, 500, "toy_windup", [3]],
+	"looms": [640, 560, "toy_windup", [3]],
 	"strikes": [415, 332, "toy", [2, 3, 4, 5, 5]],
 	"lower": [166, 166, "toy_windup", [1, 0]],
 }
 const HITS := 249                                      # ms into a clap: its fourth drawing
 const FALLS := 83                                      # into a bite, a stroke: its second
 const BLOWS := 166                                     # into his breath
-const EVERY := {"puppet": [8000, 7000], "under": [8500, 7500], "boo": [5000, 4200], "hide": [18000, 17000], "guard": [15000, 14000], "blow": [11000, 9000]}
-const HARM := {"pat": 1.0, "puppet": 1.0, "under": 0.8, "boo": 1.0, "hide": 0.7, "guard": 1.25}
+const EVERY := {"puppet": [6500, 5200], "under": [7000, 5600], "boo": [4400, 3400], "hide": [15000, 13000], "guard": [12000, 11000], "blow": [11000, 9000]}
+const HARM := {"pat": 0.8, "puppet": 0.9, "under": 0.65, "boo": 0.9, "hide": 0.65, "guard": 1.1}
+## How many of each in the first and in the second half,
+const MANY := {"claps": [5, 7], "bites": [3, 4], "flights": [2, 3], "grabs": [7, 11], "blankets": [4, 6], "boos": [2, 3]}
+## and how big they are, in px: a clap's band (half as broad, half as long, up and down the picture), the wolf's bite (at its own size), half
+## of the bird's way, BOO!, the guard's thrust, and her sole (half as broad, half as long).
+const PAT := Vector3(26, 58, 46)
+const BITE := 28.0
+const WING := 30.0
+const LOUD := 48.0
+const THRUST := 27.0
+const SOLE := Vector2(28, 52)
 const TREAD := 26.0                                    # px/s: his walk's planted feet are drawn to hold the ground at this
 const NEAR := Vector2(112, 78)                         # px: his hands come up as far off as this
 const ROOM := [30.0, 60.0, 30.0, 10.0]                 # his feet stay so far off the arena's left, top, right and lower edge
@@ -72,6 +86,9 @@ var more := 0                                          # of the same still to co
 var told := 0                                          # since when the ground shows where it will hit,
 var tells := 1                                         # and how long until it does
 var night := Bedtime.Night.new()
+var twin := Marker.new()                               # where two more hands clap beside him
+var then := ""                                         # what he leaps off for
+var tired_at := 0                                      # when the next of the empty blankets can lie still no longer
 var puppet := Bedtime.Puppet.new()
 var boot := Bedtime.Puppet.new()                       # hers, over his head
 var eyes := Bedtime.Eyes.new()
@@ -101,10 +118,10 @@ func _ready() -> void:
 	collision_mask = WALLS | PEN
 	_pen.call_deferred()
 	reach = NEAR
-	rest_ms = 700
+	rest_ms = 420
 	for k in ["flare-hit", "light-hit", "smash-hit", "crash", "shadow-hit", "smoke-hop", "step-dust"]:
 		pages.append(Game.tex("fx/" + Game.data("fx/projectiles.json")["impacts"][k]["sheet"]))
-	for k in ["candle", "hand", "heap", "boo", "eyes"]:
+	for k in ["candle", "hand", "big", "heap", "boo", "eyes"]:
 		pages.append(Game.tex(Bedtime.SHEET % k))
 	for at in CANDLES:
 		var c := Bedtime.Candle.new()
@@ -114,8 +131,11 @@ func _ready() -> void:
 	eyes.night = night
 	boot.what = "boot"
 	marker.z_index = -3                                # what is red lies under his shadows, or they pale just as they strike;
+	twin.z_index = -3
+	twin.radius = 0.0                                  # (nothing is red yet)
+	twin.landed_at = 0
 	puppet.z_index = -2                                # only the sole of a boot hides its own
-	for n in [night, puppet, boot, eyes]:              # (drawn once behind the closed screen, as the marker is)
+	for n in [night, twin, puppet, boot, eyes]:        # (drawn once behind the closed screen, as the marker is)
 		get_parent().add_child.call_deferred(n)
 	again = {"puppet": 0, "under": 0, "boo": 0, "hide": 0, "guard": 0, "blow": 0}
 	attack = "night"
@@ -166,7 +186,7 @@ func _gait(_far: float) -> bool:
 func _next(hero: Hero) -> void:
 	if not roused and hp * 2 <= max_hp:                # every light goes out
 		roused = true
-		rest_ms = 450
+		rest_ms = 240
 		_breathes("dark")
 		return
 	var to := hero.global_position - global_position
@@ -182,15 +202,15 @@ func _next(hero: Hero) -> void:
 		match "guard" if "guard" in may else "blow" if basks > 2.4 and "blow" in may else "boo" if to.length() > 125.0 and "boo" in may else may.pick_random():
 			"puppet":
 				_took("puppet")
-				more = 3 if roused else 2
-				_enter("lamp")
+				more = _many("bites")
+				_makes_room(hero, "lamp")
 			"under":
 				_took("under")
-				more = 8 if roused else 5
+				more = _many("grabs")
 				_enter("kneel")
 			"boo":
 				_took("boo")
-				more = 2 if roused else 1
+				more = _many("boos")
 				_enter("duck")
 			"hide":
 				_took("hide")
@@ -201,9 +221,12 @@ func _next(hero: Hero) -> void:
 				_breathes("blow")
 			"guard":
 				_took("guard")
-				strokes = ["sweep", "thrust", "stomp"]
+				strokes = ["sweep", "thrust", "stomp"]                                      # each once, in any order, and two more, none twice running
 				strokes.shuffle()
-				_enter("hoist")
+				var two := strokes.filter(func(s): return s != strokes[2])
+				two.shuffle()
+				strokes += two
+				_makes_room(hero, "hoist")
 	else:
 		super(hero)
 
@@ -211,8 +234,30 @@ func _next(hero: Hero) -> void:
 func _windup(hero: Hero) -> void:
 	attack = "pat"
 	plain = true
-	more = 3 if roused else 2
+	more = _many("claps")
 	_claps(hero, "apart")
+
+
+func _many(what: String) -> int:
+	return MANY[what][int(roused)]
+
+
+func _makes_room(hero: Hero, next: String) -> void:
+	## His shadows need a floor to lie on. If Lio stands at his side, off he leaps, 150 px from him, but no farther round him than it needs.
+	then = next
+	var at := hero.global_position
+	var best := 0.0
+	goal = Vector2.INF
+	if global_position.distance_to(at) < 100.0:
+		for i in 48:
+			var far := 150.0 if i < 24 else 125.0
+			var p := at + Vector2.from_angle(i / 12.0 * PI) * far
+			var good := far - 0.2 * p.distance_to(global_position)
+			if good > best and open(p):
+				best = good
+				goal = p
+	from = global_position
+	_enter("flits" if goal != Vector2.INF else next)
 
 
 func _enter(next: String, act := "") -> void:
@@ -257,26 +302,37 @@ func _claps(hero: Hero, tell: String) -> void:
 	var at := (hero.global_position + (hero.velocity * 0.14 if roused else Vector2.ZERO)).clamp(Vector2(Stage.LEFT + 26, 50), Vector2(Stage.RIGHT - 26, 296)).round()
 	aim = dir8(at - global_position)
 	goal = at
-	if upright:
-		marker.mark(at + Vector2(0, -30), 18.0, Vector2(0, 64))
-	else:
-		marker.mark(at + Vector2(-40, 0), 18.0, Vector2(80, 0))
 	var ms := _long(tell) + HITS
+	_pats(marker, at, upright, ms)
+	twin.visible = false
+	if roused:                                         # and two more right beside him, the other way round: where he would go
+		var beside := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)].map(func(w): return at + (w * Vector2(PAT.x + PAT.y + 4.0, PAT.z + 18.0)).round())
+		beside = beside.filter(func(p): return p.x > Stage.LEFT + 40 and p.x < Stage.RIGHT - 40 and p.y > 66 and p.y < 286)
+		if beside:
+			_pats(twin, beside.pick_random(), not upright, ms)
+	_enter(tell)
+	_tell(ms)
+
+
+func _pats(red: Marker, at: Vector2, up_: bool, ms: int) -> void:
+	## Two hands clap there, from above and below or from both sides.
+	if up_:
+		red.mark(at + Vector2(0, -PAT.z), PAT.x, Vector2(0, PAT.z * 2.0))
+	else:
+		red.mark(at + Vector2(-PAT.y, 0), PAT.x, Vector2(PAT.y * 2.0, 0))
 	for s in [-1, 1]:
 		var h := Bedtime.Hand.new()
-		h.row = (Bedtime.Hand.FROM_ABOVE if s < 0 else Bedtime.Hand.FROM_BELOW) if upright else (Bedtime.Hand.FROM_LEFT if s < 0 else Bedtime.Hand.FROM_RIGHT)
+		h.row = (Bedtime.Hand.FROM_ABOVE if s < 0 else Bedtime.Hand.FROM_BELOW) if up_ else (Bedtime.Hand.FROM_LEFT if s < 0 else Bedtime.Hand.FROM_RIGHT)
 		h.plan = [[0, 0], [83, 1], [166, 2], [ms - 166, 3], [ms - 83, 4], [ms, 5], [ms + 180, 2], [ms + 245, 1], [ms + 310, 0], [ms + 370, -1]]
-		var off := Vector2(0, -27) if upright else Vector2(s * 36, 0)
-		if upright and s > 0:                          # the one before him only shows its fingers, or he would be hidden behind it
-			off = Vector2(0, 42)
+		var off := Vector2(0, -40) if up_ else Vector2(s * 54, 0)
+		if up_ and s > 0:                              # the one before him only shows its fingers, or he would be hidden behind it
+			off = Vector2(0, 58)
 			h.plan = [[0, 0], [ms - 166, 1]] + h.plan.slice(4)
 		h.position = at + off
-		h.goal = at + (Vector2(0, s * 8) if upright else Vector2(s * 9, 0))
+		h.goal = at + (Vector2(0, s * 12) if up_ else Vector2(s * 13, 0))
 		h.slides = [ms - 83, ms]
 		get_parent().add_child(h)
 		hands.append(h)
-	_enter(tell)
-	_tell(ms)
 
 
 # ---- Shadow Puppets, and the Guard's Shadow
@@ -305,12 +361,12 @@ func _gapes(hero: Hero) -> void:
 	struck = false
 	more -= 1
 	goal = _on_floor(hero.global_position + (hero.velocity * 0.16 if roused else Vector2.ZERO))
-	marker.mark(goal, 20.0)
 	var far := maxf(30.0, Bedtime.Puppet.toward(global_position, goal).length())
 	puppet.what = "wolf"
 	puppet.least = 0.0
 	puppet.visible = true
-	puppet.grow = clampf(far / MOUTH, 0.66, 1.35)
+	puppet.grow = clampf(far * 1.25 / MOUTH, 0.85, 1.7)
+	marker.mark(goal, BITE * puppet.grow)
 	way_from = puppet.way
 	out_from = puppet.out
 	out_to = far - MOUTH * puppet.grow
@@ -326,7 +382,7 @@ func _flutters(hero: Hero, at: Vector2) -> void:
 	puppet.what = "bird"
 	puppet.least = -INF
 	puppet.visible = true
-	puppet.grow = 0.76
+	puppet.grow = 1.2
 	puppet.out = 0.0
 	puppet.at = at + Vector2(0, 2)
 	_flaps()
@@ -337,7 +393,7 @@ func _flutters(hero: Hero, at: Vector2) -> void:
 	while floor_.has_point(goal + on * 4.0) or goal.distance_to(at) < at.distance_to(hero.global_position):
 		goal += on * 4.0
 	flight = maxi(332, int(from.distance_to(goal + on * 24.0) / FLIES))
-	marker.mark(from, 19.0, goal - from)
+	marker.mark(from, WING, goal - from)
 	way_from = puppet.way
 	way_to = Bedtime.Puppet.toward(from, goal).normalized()
 	aim = dir8(hero.global_position - global_position)
@@ -362,8 +418,8 @@ func _looms(hero: Hero) -> void:
 	var far := Bedtime.Puppet.toward(global_position, at).length()
 	puppet.at = global_position
 	puppet.way = Bedtime.Puppet.toward(global_position, at).normalized()
-	puppet.grow = clampf(far / GUARD, 0.84, 1.15)
-	puppet.out = clampf(far - GUARD * puppet.grow, -42.0, 150.0)
+	puppet.grow = clampf(far * 1.25 / GUARD, 0.95, 1.6)
+	puppet.out = clampf(far - GUARD * puppet.grow, -72.0, 150.0)
 	puppet.visible = true
 	puppet.turns = {}
 	puppet.smear = []
@@ -375,11 +431,11 @@ func _looms(hero: Hero) -> void:
 	var on := puppet.way * Vector2(1, Bedtime.Puppet.LEAN)
 	match stroke:
 		"sweep":
-			marker.fan(arm, 97.0 * puppet.grow, on, deg_to_rad(68), Bedtime.Puppet.LEAN)
+			marker.fan(arm, 97.0 * puppet.grow, on, deg_to_rad(72), Bedtime.Puppet.LEAN)
 		"thrust":
-			marker.mark(arm, 17.0, puppet.on("sword", 96.0 + 34.0 / puppet.grow, 0.0) - arm)
+			marker.mark(arm, THRUST, puppet.on("sword", 96.0 + 34.0 / puppet.grow, 0.0) - arm)
 		"stomp":
-			marker.mark(at - on * 34.0, 17.0, on * 68.0)
+			marker.mark(at - on * SOLE.y, SOLE.x, on * SOLE.y * 2.0)
 			boot.at = at
 			boot.way = puppet.way
 	out_from = puppet.out
@@ -411,18 +467,18 @@ func _guards(ms: int) -> void:
 			puppet.out = out_from - 14.0
 			puppet.visible = tell and ms < 166
 			boot.visible = not puppet.visible
-			boot.grow = lerpf(0.3, 0.92, k) if tell else 1.08
+			boot.grow = lerpf(0.46, 1.42, k) if tell else 1.66
 
 
 # ---- Hide-and-Seek
 
 func _runs_about(hero: Hero) -> void:
 	## As many empty blankets, and three times each runs to another place.
-	var n := 4 if roused else 3
+	var n := _many("blankets")
 	var at: Array = []
 	var left := HIDES.duplicate()
 	left.shuffle()
-	for clear in [[58.0, 56.0], [44.0, 40.0]]:         # near him, but not under his feet, and not in a heap
+	for clear in [[62.0, 56.0], [44.0, 42.0], [44.0, 34.0]]:                                # near him, but not under his feet, and not in a heap
 		for p: Vector2 in left:
 			if at.size() < n and p.distance_to(hero.global_position) > clear[0] and p.distance_to(hero.global_position) < 170.0 and open(p) \
 					and at.all(func(q): return q.distance_to(p) > clear[1]):
@@ -461,7 +517,7 @@ func _run_at(i: int, k: float) -> Vector2:
 func _squashes(hero: Hero) -> void:
 	struck = false
 	more -= 1
-	marker.mark(hero.global_position, 29.0)
+	marker.mark(hero.global_position, LOUD)
 	_enter("squash")
 	_tell(_long("squash") + _long("spring"))
 
@@ -502,8 +558,8 @@ func _fwooo(hero: Hero) -> void:
 			Game.shake(5, 420)
 		"blow":
 			w.way = Vector2.from_angle(aim * PI / 4.0)
-			w.half = deg_to_rad(38)
-			w.far = 165.0
+			w.half = deg_to_rad(52)
+			w.far = 210.0
 			marker.land()
 			for c in night.candles:
 				if marker.holds(c.position):
@@ -523,14 +579,15 @@ func _own(t: int, hero: Hero) -> void:
 	var ms := t - state_at
 	var k := minf(1.0, float(ms) / maxi(1, _long(state)))
 	var over := k >= 1.0
-	if marker.landed_at < 0:
-		marker.progress = clampf(float(t - told) / tells, 0.0, 1.0)
+	for red: Marker in [marker, twin]:
+		if red.landed_at < 0:
+			red.progress = clampf(float(t - told) / tells, 0.0, 1.0)
 	match state:
 		"breathe":
 			if attack == "blow":
 				if k < 0.6:
 					aim = dir8(hero.global_position - global_position)
-					marker.fan(global_position, 165.0, Vector2.from_angle(aim * PI / 4.0), deg_to_rad(38))
+					marker.fan(global_position, 210.0, Vector2.from_angle(aim * PI / 4.0), deg_to_rad(52))
 					marker.tone = Bedtime.PALE          # it takes the light, it doesn't bite
 				marker.progress = clampf(float(t - told) / tells, 0.0, 1.0)
 			if over:
@@ -547,15 +604,19 @@ func _own(t: int, hero: Hero) -> void:
 			if not struck and ms >= HITS:
 				struck = true
 				marker.land()
-				FX.impact(get_parent(), "smash-hit", goal + Vector2(0, -34))
+				FX.impact(get_parent(), "smash-hit", goal + Vector2(0, -46))
+				var both := marker.holds(hero.global_position)
+				if twin.visible:
+					twin.land()
+					both = both or twin.holds(hero.global_position)
+					FX.impact(get_parent(), "smash-hit", (twin.position + twin.line / 2.0).round() + Vector2(0, -46))
 				Game.shake(3, 180)
-				if marker.holds(hero.global_position):
+				if both:
 					bites(hero, goal + Vector2(0, -1 if upright else 1) * 2.0)
-			if over:
-				if more:
-					_claps(hero, "again")
-				else:
-					_rest(rest_ms)
+			if more and ms >= HITS + Bedtime.STEP:     # (the next one begins as soon as this one is over)
+				_claps(hero, "again")
+			elif over:
+				_rest(rest_ms)
 		"lamp":
 			aim = dir8(hero.global_position - global_position)
 			_shines(hero.global_position)
@@ -567,7 +628,7 @@ func _own(t: int, hero: Hero) -> void:
 				puppet.turns = {}
 				puppet.thin = {}
 				if shows_bird:
-					more = 2 if roused else 1
+					more = _many("flights")
 					_flutters(hero, global_position)
 				else:
 					_gapes(hero)
@@ -595,7 +656,7 @@ func _own(t: int, hero: Hero) -> void:
 				if more:
 					_gapes(hero)
 				elif roused:
-					more = 1
+					more = 2
 					_flutters(hero, global_position)
 				else:
 					shows_bird = true
@@ -616,7 +677,7 @@ func _own(t: int, hero: Hero) -> void:
 			if marker.landed_at < 0:
 				marker.progress = 1.0
 			var past := (puppet.at - from).dot(on)
-			if not struck and marker.holds(hero.global_position) and absf((hero.global_position - from).dot(on) - past) < 14.0:
+			if not struck and marker.holds(hero.global_position) and absf((hero.global_position - from).dot(on) - past) < 20.0:
 				struck = true
 				bites(hero, hero.global_position - on * 10.0)
 			if over:
@@ -634,6 +695,14 @@ func _own(t: int, hero: Hero) -> void:
 			night.beam = BEAM * (1.0 - ceilf(k * 2.0) / 2.0)
 			if over:
 				_rest(rest_ms)
+		"flits":
+			global_position = from.lerp(goal, k)
+			sink(-40.0 * sin(PI * k))
+			aim = dir8(hero.global_position - global_position)
+			if over:
+				sink(0.0)
+				Bedtime.puff(get_parent(), "step-dust", global_position, 0)
+				_enter(then)
 		"kneel":
 			aim = dir8(hero.global_position - global_position)
 			if over:
@@ -643,11 +712,11 @@ func _own(t: int, hero: Hero) -> void:
 		"reach":
 			if more > 0 and t >= next_at:
 				more -= 1
-				next_at = t + (340 if roused else 440)
+				next_at = t + (320 if roused else 400)
 				var g := Bedtime.Grab.new()
 				g.him = self
-				g.tells = 440 if roused else 540
-				g.position = _on_floor(hero.global_position + (hero.velocity * 0.2 if roused else Vector2.ZERO))
+				g.tells = 560 if roused else 600
+				g.position = _on_floor(hero.global_position + (hero.velocity * 0.26 if roused and more % 2 else Vector2.ZERO))
 				get_parent().add_child(g)
 				hands.append(g)
 			elif more <= 0 and t >= next_at + 700:
@@ -659,7 +728,7 @@ func _own(t: int, hero: Hero) -> void:
 			if over:
 				_squashes(hero)
 		"squash":
-			if k < 0.62:                               # it follows him, then it stands
+			if k < 0.45:                               # it follows him, then it stands
 				marker.position = hero.global_position.round()
 			if over:
 				from = global_position
@@ -674,6 +743,7 @@ func _own(t: int, hero: Hero) -> void:
 				struck = true
 				marker.land()
 				Bedtime.Shout.boo(get_parent(), global_position)
+				Bedtime.Hand.fingers(get_parent(), marker.position)
 				Bedtime.puff(get_parent(), "step-dust", global_position, 0)
 				aim = dir8(hero.global_position - global_position)
 				if marker.holds(hero.global_position):
@@ -699,11 +769,18 @@ func _own(t: int, hero: Hero) -> void:
 				for h in heaps:
 					h.lies()
 				next_at = t + 200
+				tired_at = t + 1500
 				_enter("hidden")
 		"hidden":
 			if t >= next_at:                           # somebody sobs
 				next_at = t + 760
 				night.ring_at(global_position + Vector2(0, 2), 17.0, Color8(0xCE, 0xEC, 0xFF))
+			if t >= tired_at:                          # and the others can't lie still for long
+				tired_at = t + (620 if roused else 850)
+				for h in heaps:
+					if is_instance_valid(h) and h.jumped < 0:
+						h.jumps()
+						break
 			if over:
 				_empties_go()
 				_took("boo")
@@ -740,9 +817,9 @@ func _own(t: int, hero: Hero) -> void:
 				marker.land()
 				Game.shake(5 if stroke == "stomp" else 3, 260)
 				if stroke == "stomp":
-					night.ring_at(goal, 46.0, Bedtime.PALE)
-					for x in [-26, 26]:
-						Bedtime.puff(get_parent(), "step-dust", goal + Vector2(x, 4), 0)
+					night.ring_at(goal, 66.0, Bedtime.PALE)
+					for p in [Vector2(-40, 8), Vector2(40, 8), Vector2(-22, -14), Vector2(22, -14)]:
+						Bedtime.puff(get_parent(), "step-dust", goal + p, 0)
 				if marker.holds(hero.global_position):
 					bites(hero, goal if stroke == "stomp" else puppet.on("sword", 0.0, 0.0))
 			if over:
@@ -762,7 +839,7 @@ func _empties_go() -> void:
 
 
 func _striking() -> bool:
-	return state in ["blow", "pat", "snap", "flies", "spring", "roar", "strikes"]
+	return state in ["blow", "pat", "snap", "flits", "flies", "spring", "roar", "strikes"]
 
 
 func _rest(ms: int) -> void:
@@ -775,6 +852,7 @@ func _let_go() -> void:
 	_empties_go()
 	puppet.visible = false
 	boot.visible = false
+	twin.visible = false
 	night.beam = 0.0
 	marker.tone = Marker.RED
 	hands = hands.filter(func(h): return is_instance_valid(h))
@@ -819,6 +897,7 @@ func take_hit(dmg: int, at: Vector2, tier: Dictionary, stun_ms := 0) -> void:
 		state_at += held
 		told += held
 		next_at += held
+		tired_at += held
 		for h in hands:
 			if is_instance_valid(h) and not h is Bedtime.Grab:
 				h.born += held
