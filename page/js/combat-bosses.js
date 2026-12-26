@@ -26,7 +26,7 @@ const gbShut = (e, x, y, pad = 8) => { const R = e.boss && BOSSES[e.boss].room; 
 const gbOwner = e => e.boss ? BOSSES[e.boss] : { name: cbShadowName(e) };   // a boss, or a mob using one ability
 function gbStart(e, A, opt = {}) {
   if (e.gallops && !A.flank) gbBrake(e, DIR_DEG[BOSSES[e.boss].dirs[e.view]]);      // (it was running until now)
-  const B = gbOwner(e), h = cb.hero, p = e.phase - 1, g = cb.g, tele = opt.tele ?? gbv(A.tele, p) ?? 800, ang = angTo(e, h);
+  const B = gbOwner(e), h = cb.hero, p = e.phase - 1, g = cb.g, tele = opt.tele ?? gbv(A.tele, p) ?? 800, ang = opt.ang ?? angTo(e, h);
   if (!opt.again) e.cd[A.id] = g + (gbv(A.every, p) ?? 0);
   if (!(e.gallops && A.flank)) e.since = g;
   e.moving = false; e.aim = ang; e.gbLift = 0;
@@ -52,6 +52,8 @@ function gbStart(e, A, opt = {}) {
   if (NH_SHAPES.includes(A.shape)) { nhStart(e, A); return; }
   if (HV_SHAPES.includes(A.shape)) { hvStart(e, A); return; }
   if (SL_SHAPES.includes(A.shape)) { slStart(e, A); return; }
+  if (A.shape === 'cleaves') { seStart(e, A); return; }
+  if (A.shape === 'quake') { sqStart(e, A); return; }
   const a = { kind: A.shape, A, g0: g, hit: g + tele, end: g + tele + (A.after ?? 450), ang, x: e.x, y: e.y, brakes: e.slid?.at === g };
   const neck = Math.min(gbNeck(B, ang), Math.max(0, apart(e, h) - 18));               // no safe spot under its chin
   if (A.shape === 'cone') { Object.assign(a, gbJaws(e, ang, neck), { neck, reach: A.reach, half: A.half, combo: gbv(A.combo, p) ?? 1, side: 1 }); }
@@ -103,7 +105,7 @@ function gbStart(e, A, opt = {}) {
     for (let i = 0; i < 40 && gbShut(e, lx, ly); i++) { lx += (e.x - lx) * 0.1; ly += (e.y - ly) * 0.1; }
     Object.assign(a, { x: tx, y: ty, tx: lx, ty: ly, fx: e.x, fy: e.y, r: A.r, air: Math.min(A.air ?? 420, tele - 100), again: opt.again ?? ((gbv(A.hops, p) ?? 1) - 1) });
   } else if (A.shape === 'missiles') {
-    Object.assign(a, { n: gbv(A.n, p) ?? 1, w: 4, len: Math.min(A.range ?? T(11), T(11)), y: e.y - 4 });
+    Object.assign(a, { n: gbv(A.n, p) ?? 1, w: 4, len: Math.min(A.range ?? T(11), T(11)), y: e.y - 4, again: opt.again ?? (gbv(A.volleys, p) ?? 1) - 1 });
     if (A.spiral) a.end = a.hit + a.n * (A.spiralGap ?? 70) + (A.after ?? 300);
   }
   else if (A.shape === 'wave') Object.assign(a, { r: 16 });
@@ -183,7 +185,8 @@ function gbGround(e, A, p) {
     }); else if (A.cross) for (let k = 0; k < (A.seq ? fan : 1); k++) for (let i = 0; i < A.cross; i++) line(ang + i * 360 / A.cross + (gbv(A.twist, p) ?? 0) + k * (A.turn ?? 22), k * (A.seq || 0));
     else if (A.seq) for (let i = 0; i < fan; i++) line(null, i * A.seq);
     else for (let i = 0; i < fan; i++) line(ang + (i - (fan - 1) / 2) * (A.spread ?? 26));
-  } else if (A.shape === 'circles' && A.follow) gbFollow(e, A, p);
+  } else if (A.shape === 'circles' && A.at === 'creep') gbCreep(e, A, p);
+  else if (A.shape === 'circles' && A.follow) gbFollow(e, A, p);
   else if (A.shape === 'circles' && A.grid) gbGrid(e, A, p);
   else if (A.shape === 'circles') {
     const n = gbv(A.n, p) ?? 1, gap = gbv(A.gap, p) ?? 450;
@@ -205,13 +208,15 @@ function gbGround(e, A, p) {
 function gbCall(e, A, p) {
   if (e.dead) return;
   const kinds = (A.kinds || []).filter(k => SHADOWS[k] && SHADOW_FIGHT[k]); if (!kinds.length) return;
-  const have = alive().filter(o => o.summoned).length, n = Math.min(gbv(A.n, p) ?? 2, (A.max ?? 3) - have), L = e.boss && BOSSES[e.boss].shadowL;
+  const have = alive().filter(o => o.summoned).length, n = Math.min(gbv(A.n, p) ?? 2, (gbv(A.max, p) ?? 3) - have), L = e.boss && BOSSES[e.boss].shadowL;
   for (let i = 0; i < n; i++) {
     const c = cbShadow(kinds[i % kinds.length], 10 + cb.enemies.length, false), an = (i / Math.max(1, n)) * Math.PI * 2 + 0.6, side = i % 2 ? 1 : -1;
-    let x = Math.max(CB.L + 20, Math.min(CB.R - 20, e.x + Math.cos(an) * 26)), y = Math.max(CB.TOP + 24, Math.min(CB.H - 20, e.y + Math.sin(an) * 16));
-    const spots = L ? Array.from({ length: 26 }, (_, k) => uv(angTo(e, cb.hero) + side * (90 + (k % 2 ? -15 : 15) * (k >> 1)))).filter(([ux, uy]) => uy * 30 > 8 || Math.abs(ux) * 56 > 50).map(([ux, uy]) => ({ x: Math.round(e.x + ux * 56), y: Math.round(e.y + uy * 30) })) : [];
+    const flies = A.trees && (A.trees === 'all' || SHADOW_FIGHT[c.shadow].fly), out = n > 4 ? 46 + 26 * (i % 2) : 26;       // (a whole flock comes out all round it, and what has wings from the trees at both sides)
+    let x = flies ? side > 0 ? CB.R - 16 : CB.L + 16 : Math.max(CB.L + 20, Math.min(CB.R - 20, e.x + Math.cos(an) * out)), y = flies ? CB.TOP + 40 + (CB.H - CB.TOP - 70) * (i + 0.5) / n : Math.max(CB.TOP + 24, Math.min(CB.H - 20, e.y + Math.sin(an) * out * 0.62));
+    const spots = L && !flies ? Array.from({ length: 26 }, (_, k) => uv(angTo(e, cb.hero) + side * (90 + (k % 2 ? -15 : 15) * (k >> 1)))).filter(([ux, uy]) => uy * 30 > 8 || Math.abs(ux) * 56 > 50).map(([ux, uy]) => ({ x: Math.round(e.x + ux * 56), y: Math.round(e.y + uy * 30) })) : [];
     const at = spots.find(q => !blocked(q.x, q.y, 10) && dist(q, cb.hero) > 30 && alive().every(o => !o.summoned || dist(q, o) > 24)); if (at) ({ x, y } = at);
     Object.assign(c, { x, y, summoned: true, nextSwing: cb.g + 1500 }); cb.enemies.push(c); if (L) cbImpact('shadow-hit', x, y - 10);
+    if (A.herd) { Object.assign(c, { herd: true, hp: HERD.hp, max: HERD.hp }); cbHerd(c, side > 0 ? 180 : 0, i * 170); }          // they run right across at once
   }
   if (n > 0) { if (!L) cbImpact('shadow-hit', e.x, e.y - 10); cbLog(`${gbOwner(e).name}: ${A.say || A.name}`); }
 }
@@ -234,6 +239,8 @@ function gbBrake(e, deg) {                         // out of its gallop it comes
 function gbAct(e, a, step) {                         // what an attack does once it lands
   const B = gbOwner(e), A = a.A, h = cb.hero, g = cb.g;
   if (a.kind === 'glass') { glStep(e); return; }
+  if (a.kind === 'cleaves') { seOn(e, a); return; }
+  if (a.kind === 'quake') { sqOn(e, a); return; }
   if (a.kind === 'bed') { bdStep(e); return; }
   if (a.kind === 'trek') { lcStep(e, step); return; }
   if (a.kind === 'song') { sgStep(e, step); return; }
@@ -316,8 +323,9 @@ function gbAct(e, a, step) {                         // what an attack does once
         const [ux, uy] = uv(a.ang + s2 * a.half * 0.55), d = a.reach * i / 3.4;
         gbPuddle(e, a.x + ux * d, a.y + 6 + uy * d, 9, A.linger, A.ldmg ?? 12, A.look, A.name);
       }
+      if (A.tears) gbTears(e, a.x, a.y + 6, a.ang, a.half, a.reach);
       if (a.kind === 'cone') cbImpact(A.fx || 'slash-hit', a.x + uv(a.ang)[0] * a.reach * 0.55, a.y + uv(a.ang)[1] * a.reach * 0.55 - 6);
-      else { cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; if (B.briar) gbBriars(e, e.x, e.y, a.r * 0.75); else if (A.look) cbThornGround(e, 'circle', { x: e.x, y: e.y, r: a.r, tele: 0, what: A.name, dmg: 0, look: A.look }); }
+      else { cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; if (B.briar) gbBriars(e, e.x, e.y, 10, a.r); else if (A.look) cbThornGround(e, 'circle', { x: e.x, y: e.y, r: a.r, r0: a.r0, tele: 0, what: A.name, dmg: 0, look: A.look }); }
       cbBossStrikes(e, a, A.name, A.dmg);
       if (a.kind === 'cone' && a.combo > 1) {          // the next swing of the combo, from the other side
         a.combo--; a.side = -a.side; a.was = a.ang; a.g0 = g; a.hit = g + (A.comboGap ?? 360); a.end = a.hit + (A.after ?? 450);
@@ -372,7 +380,7 @@ function gbAct(e, a, step) {                         // what an attack does once
   } else if (a.kind === 'missiles' && !a.struck && g >= a.hit) {
     a.struck = true;
     if (A.spiral) for (let i = 0; i < a.n; i++) cbAt(g + i * (A.spiralGap ?? 70), () => { if (!e.dead) for (let k = 0; k < (A.radial ? A.arms ?? 3 : 1); k++) gbShoots(e, A, e.x, e.y - 4, a.ang + i * (A.turn ?? 27) + k * 360 / (A.arms ?? 3)); });
-    else for (let i = 0; i < a.n; i++) gbShoots(e, A, a.x, a.y, A.radial ? a.ang + i * 360 / a.n : a.ang + (i - (a.n - 1) / 2) * (A.spread ?? 18));
+    else for (let i = 0; i < a.n; i++) gbShoots(e, a.again ? { ...A, trail: 0 } : A, a.x, a.y, A.radial ? a.ang + i * 360 / a.n : a.ang + (i - (a.n - 1) / 2) * (A.spread ?? 18));
   } else if (a.kind === 'wave' && !a.struck && g >= a.hit) { a.struck = true; gbWave(e, A); }
   if ((a.kind !== 'charge' || g < a.hit) && a.kind !== 'leap') e.aim = a.ang ?? e.aim;
 }
@@ -464,8 +472,8 @@ function gbStep(e, step) {
     e.gallops = false; gbAct(e, a, step);
     if (g >= a.end) {
       e.act = null; e.gbLift = 0; e.moving = false; if (!e.up?.startsWith('idle')) e.since = g; e.nextMove = g + (a.rest ?? gbv(B.rest ?? [650, 420], p));
-      if (a.again > 0 && !a.pillar) { gbStart(e, a.A, { again: a.again - 1, tele: gbv(a.A.rebound, p) ?? 450 }); return; }
-      const then = gbv(a.A.then, p); if (then && gbAbility(B, then)) gbStart(e, gbAbility(B, then));
+      if (a.again > 0 && !a.pillar) { gbStart(e, a.A, { again: a.again - 1, tele: gbv(a.A.rebound, p) ?? 450, ang: a.kind === 'missiles' ? a.ang + 180 / a.n : undefined }); return; }
+      const then = gbv(a.A.then, p), T2 = then && gbAbility(B, then); if (T2 && !(T2.shape === 'summon' && alive().filter(o => o.summoned).length >= (gbv(T2.max, p) ?? 3))) gbStart(e, T2);
     }
     return;
   }
@@ -479,7 +487,7 @@ function gbStep(e, step) {
   const free = g >= (e.still ?? 0) && gbStood(e);
   if (g >= e.nextMove && free && cbFoesSwing()) {
     const ok = B.abilities.filter(A => ((B.phaseOf && B.phaseOf[A.id]) ?? A.phase ?? 1) <= e.phase && (e.cd[A.id] ?? 0) <= g && (!A.flank || Math.max(gbOpen(e, A, 1), gbOpen(e, A, -1)) > 0) && d - (A.shape === 'cone' ? neck : 0) <= (A.near ?? 1e9) && d >= (A.far ?? 0)
-      && !(A.shape === 'summon' && alive().filter(o => o.summoned).length >= (A.max ?? 3)) && A.auto !== false);
+      && !(A.shape === 'summon' && alive().filter(o => o.summoned).length >= (gbv(A.max, p) ?? 3)) && A.auto !== false);
     if (ok.length) {
       let r = Math.random() * ok.reduce((s, A) => s + (A.wt ?? 1), 0), pick = ok[0];
       for (const A of ok) { r -= A.wt ?? 1; if (r <= 0) { pick = A; break; } }
@@ -581,6 +589,8 @@ function gbDraw(ctx, e) {
   else if (B.rampart) { [anim, f] = nhPose(e, a, t); hold = true; }
   else if (B.veto) { [anim, f] = hvPose(e, a, t); hold = true; }                      // (and whoever has the floor just then)
   else if (B.bargain) { [anim, f] = slPose(e, a, t); hold = true; }
+  else if (a && a.kind === 'cleaves') { [anim, f] = sePose(e, a, t); hold = true; }
+  else if (a && a.kind === 'quake') { [anim, f] = sqPose(a, t); hold = true; }
   else if (B.wattle) { [anim, f] = twPose(e, a, t); hold = true; }                    // (it walks to the side, too, and backwards, and as it rests)
   else if (a) {
     const A = a.A, name = A.anim && B.anims[A.anim] ? A.anim : ['cone', 'ring', 'pull'].includes(a.kind) && !A.push ? gbStrikeAnim(B) : null;
@@ -615,7 +625,7 @@ function gbDraw(ctx, e) {
     if (A.roam && t >= a.hit) {                      // round to its left, a view with each drawing; then it stands there, dizzy
       const over = t - a.end + (A.after ?? 450), i = Math.floor((t - a.hit) / B.anims[name][2]);
       spins = over < 0; hold = false; push = 0;
-      if (spins) { anim = name; f = i; deg = (a.spun ??= DIR_DEG[B.dirs[e.view ?? 0]]) - 45 * i; }
+      if (spins) { anim = name; f = i; deg = (a.spun ??= DIR_DEG[B.dirs[e.view ?? 0]]) - 45 * i; if (A.flings && a.flung !== i) { a.flung = i; seCut(e, deg, false, 1); } }
       else { anim = 'daze'; f = Math.floor(over / B.anims.daze[2]); }
     }
     if (a.kind === 'charge' && t < a.hit && !a.running && !a.loop) {         // lowers itself, paws, leans back: then goes
@@ -704,6 +714,8 @@ function gbTele(ctx, e, a, f) {
     ctx.globalAlpha = 1; ctx.lineWidth = 1; return true;
   }
   if (a.kind === 'glass') { glTele(ctx, e, a); return true; }
+  if (a.kind === 'cleaves') { seTele(ctx, e, a); return true; }
+  if (a.kind === 'quake') { if (a.last?.landed != null && cb.g - a.last.landed < 60) a.last.draw(ctx); if (a.mark && a.mark !== a.last) a.mark.draw(ctx); return true; }
   if (a.kind === 'bed') { bdTele(ctx, e, a); return true; }
   if (['trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library', 'burden', 'party', 'thousand', 'rampart', 'veto', 'bargain'].includes(a.kind)) return true;          // (its lanes are on the floor: lcFloor; her rings on the water: sgWater; the Wyrm's on the marsh: bwFloor; the Troll's on the snow: avFloor; the Warden's on the ice: iwFloor; the Black Knight's in his circle: bkFloor; the Scorpion's on the sand: ssFloor; the Golem's in its hall: cgFloor; the Drake's on its rock: mdFloor; the Echo's in the council hall: lnFloor; the Vanguard's in the street: vgFloor; those of the Shadows of Despair on the square: dsFloor; the Thornwall's on its road: twFloor; the Codex Guardian's in its library: cdFloor; and the Hollow Keeper's on his field: kgFloor)
   if (a.kind === 'missiles') {
@@ -727,6 +739,87 @@ function gbBandTele(ctx, x, y, r0, r1, f) {
   const rr = r0 + (r1 - r0) * f; ctx.fillStyle = 'rgba(224,80,58,0.3)';
   ctx.beginPath(); ctx.ellipse(x, y, rr, rr * 0.62, 0, 0, Math.PI * 2); ctx.ellipse(x, y, r0, r0 * 0.62, 0, 0, Math.PI * 2, true); ctx.fill('evenodd');
 }
+// ---- the Shade Sentinel's cleaves: one after another, each a step nearer and from the other side, and the last comes straight down: the
+// ground splits, and the shadow bursts out of it. Its whirlwind throws the same shadow all round it (sentinel.gd: the same measures)
+const SE_PIC = { cut: 'enemies/sentinel-cut.png', rift: 'enemies/sentinel-rift.png' };
+const SE_CHAIN = [['cleave', 'back', 'cleave', 'chop'], ['cleave', 'back', 'cleave', 'back', 'cleave', 'chop']];
+const SE = { reach: 66, half: 75, due: [900, 700], next: [415, 332], step: 28, close: 22, lift: [900, 747], aims: 0.42, broad: 21, from: 24, far: 176, runs: 28, stuck: [800, 300], tooth: 20 };       // px over the ground, degrees, ms
+const seFar = (x, y, x1, y1) => Math.hypot(x1 - x, (y1 - y) / LC_LEAN), seWay = deg => { const [x, y] = uv(deg); return [x, y * LC_LEAN]; };
+const seSees = (e, h) => glDir(Math.atan2((h.y - e.y) / LC_LEAN, h.x - e.x) * 180 / Math.PI) * 45;
+const seFan = (x, y, r, deg, half) => avMark([x - r, y - r * LC_LEAN, x + r, y + r * LC_LEAN], (px, py) => { const d = seFar(x, y, px, py); return d <= r && (d <= 12 || Math.abs(angDiff(Math.atan2((py - y) / LC_LEAN, px - x) * 180 / Math.PI, deg)) <= half); }, (px, py, k) => seFar(x, y, px, py) <= r * k);
+const seOff = (x, y, ux, uy, px, py) => { const gx = px - x, gy = (py - y) / LC_LEAN, l = Math.hypot(ux, uy / LC_LEAN), cx = ux / l, cy = uy / LC_LEAN / l; return [gx * cx + gy * cy, Math.abs(gx * cy - gy * cx)]; };           // how far along that way, and how far beside it
+function seStart(e, A) {
+  const p = e.phase - 1; e.act = { kind: 'cleaves', A, g0: cb.g, hit: Infinity, end: Infinity, x: e.x, y: e.y, struck: true, n: -1, swings: SE_CHAIN[p], way: null, st: 'swing' };
+  seNext(e, e.act, SE.due[p]);
+}
+function seNext(e, a, due) {                          // the next one: he turns a little, at most, and will be a step nearer
+  const h = cb.hero, to = seSees(e, h), p = e.phase - 1; a.n++; a.was = a.way ?? to; a.way = a.way === null ? to : (a.way + bdHeld(angDiff(to, a.way), -45, 45) + 360) % 360; a.g0 = cb.g; a.due = due; a.hit = a.g0 + due;
+  a.start = [e.x, e.y]; a.goal = [e.x, e.y]; e.since = cb.g; if (a.swings[a.n] === 'chop') { a.st = 'lifts'; a.due = SE.lift[p]; a.hit = a.g0 + a.due; a.mark = null; return; }
+  const [ux, uy] = seWay(a.way); for (let i = Math.min(SE.step, seFar(e.x, e.y, h.x, h.y) - SE.close); i > 0; i--) { const x = a.goal[0] + ux, y = a.goal[1] + uy; if (gbShut(e, x, y)) break; a.goal = [x, y]; }
+  a.mark = seFan(a.goal[0], a.goal[1] - 2, SE.reach, a.way, SE.half);
+}
+function seOn(e, a) {                                 // one step of it (gbAct)
+  const ms = cb.g - a.g0, p = e.phase - 1, h = cb.hero; a.hit = a.st === 'stuck' ? Infinity : a.g0 + a.due; e.aim = ms < 160 && a.n ? a.was : a.way;
+  if (a.st === 'stuck') { if (ms >= SE.stuck[p]) { a.end = cb.g; a.rest = gbv(BOSSES[e.boss].rest, p); } return; }
+  if (a.st === 'lifts') {                             // it follows him as the blade goes up, then stands
+    if (!a.mark && ms >= a.due * SE.aims) {
+      const to = Math.atan2((h.y - e.y) / LC_LEAN, h.x - e.x) * 180 / Math.PI; a.lane = to; a.way = glDir(to) * 45; const [ux, uy] = seWay(to); let far = SE.from; while (far < SE.far && inArena(e.x + ux * (far + 4), e.y + uy * (far + 4), -4)) far += 4; a.far = far;
+      a.mark = avMark([e.x - far - 24, e.y - far - 24, e.x + far + 24, e.y + far + 24], (x, y) => { const [s, off] = seOff(e.x, e.y, ux, uy, x, y); return s >= 4 && s <= far && off <= SE.broad; }, (x, y, k) => seOff(e.x, e.y, ux, uy, x, y)[0] <= far * k);
+      a.laid = ms;
+    }
+    if (a.mark) a.mark.fill = (ms - a.laid) / (a.due - a.laid);
+    if (ms < a.due) return;
+    a.mark.landed = cb.g; a.last = a.mark; seRift(e, a); a.st = 'stuck'; a.g0 = cb.g; e.since = cb.g; cb.shake = { from: cb.real, ms: 320, amp: 5 }; return;
+  }
+  const k = bdHeld((ms - a.due + 200) / 170, 0, 1); e.x = a.start[0] + (a.goal[0] - a.start[0]) * k; e.y = a.start[1] + (a.goal[1] - a.start[1]) * k; if (k > 0 && !a.trod) { a.trod = true; if (a.goal[0] !== a.start[0] || a.goal[1] !== a.start[1]) cbImpact('step-dust', e.x, e.y + 4); }
+  a.mark.fill = ms / a.due; if (ms < a.due) return;
+  a.trod = false; a.mark.landed = cb.g; a.last = a.mark; seCut(e, a.way, a.swings[a.n] === 'back'); cb.shake = { from: cb.real, ms: 130, amp: 2 };
+  const holds = a.mark.holds; ssHarms('swing', a.A.name, a.A.dmg, holds, e.x, e.y, e, { swing: [16, 0] }); seNext(e, a, SE.next[p]);
+}
+function sePose(e, a, t) {
+  const ms = Math.max(0, t - a.g0), on = q => Math.floor(q / 83);
+  if (a.st === 'stuck') return ['chop', Math.min(5, 3 + on(ms))];
+  if (!a.n) { const up = a.due - 249; return ms < up ? ['cleave_windup', Math.min(3, Math.floor(ms / up * 4))] : ['cleave', Math.min(2, on(ms - up))]; }
+  if (ms < 166) return [a.swings[a.n - 1], 3 + on(ms)];
+  if (a.st === 'lifts') { const up = a.due - 415; return ms < 166 + up ? ['chop_windup', Math.min(3, Math.floor((ms - 166) / up * 4))] : ['chop', Math.min(2, on(ms - 166 - up))]; }
+  return [a.swings[a.n], Math.min(2, 5 - Math.round(a.due / 83) + on(ms - 166))];
+}
+function seTele(ctx, e, a) {
+  if (a.last?.landed != null && cb.g - a.last.landed < 60) a.last.draw(ctx); if (a.mark && a.mark !== a.last) a.mark.draw(ctx);
+  if (a.st === 'lifts' && !a.mark && cb.g - a.g0 > 166) { const h = cb.hero, d = Math.hypot(h.x - e.x, h.y - e.y) || 1; ctx.fillStyle = LC_RED; for (let i = 16; i < SE.far && inArena(e.x + (h.x - e.x) * i / d, e.y + (h.y - e.y) * i / d, -4); i++) if (i % 6 < 3) ctx.fillRect(Math.round(e.x + (h.x - e.x) * i / d), Math.round(e.y + (h.y - e.y) * i / d), 1, 1); }
+}
+function seCut(e, deg, back, first = 0) {             // the shadow that flies off his blade
+  const g0 = cb.g, x = Math.round(e.x), y = Math.round(e.y), far = uv(deg)[1] < -0.3; bdAdd({ until: g0 + 72 * (4 - first), sortY: () => y + (far ? -1 : 30), draw: ctx => blit(ctx, SE_PIC.cut, Math.min(3, first + Math.floor((cb.g - g0) / 72)) * 152, ((back ? 8 : 0) + glDir(deg)) * 108, 152, 108, x - 76, y - 60) });
+}
+function seBurst(x, y, late, kind) {                  // the ground bursts, and his shadow comes up out of it
+  const g0 = cb.g + late; bdAdd({ until: g0 + 7 * 83, sortY: () => y - 5, draw: ctx => { const f = Math.floor((cb.g - g0) / 83); if (f >= 0 && f < 7) blit(ctx, SE_PIC.rift, f * 72, kind * 76, 72, 76, Math.round(x) - 36, Math.round(y) - 58); } });
+}
+// his quake: the ground bursts at his feet, then ring after ring, each round the last
+const SQ = { rings: [58, 96, 134, 172], n: [3, 4], due: [770, 640], next: [500, 428] };
+function sqStart(e, A) { const p = e.phase - 1; e.act = { kind: 'quake', A, g0: cb.g, first: cb.g, hit: Infinity, end: Infinity, x: e.x, y: e.y, struck: true, n: 0 }; sqNext(e, e.act, SQ.due[p]); }
+function sqNext(e, a, due) {
+  const r1 = SQ.rings[a.n], r0 = a.n ? SQ.rings[a.n - 1] : 0, x = a.x, y = a.y; a.g0 = cb.g; a.due = due; a.hit = cb.g + due;
+  a.mark = avMark([x - r1, y - r1 * LC_LEAN, x + r1, y + r1 * LC_LEAN], (px, py) => { const d = seFar(x, y, px, py); return d <= r1 && d >= r0; }, (px, py, k) => seFar(x, y, px, py) <= r0 + (r1 - r0) * k);
+}
+function sqOn(e, a) {
+  const ms = cb.g - a.g0, p = e.phase - 1; a.hit = a.mark ? a.g0 + a.due : Infinity; if (!a.mark) { if (ms >= 300) a.end = cb.g; return; }
+  a.mark.fill = ms / a.due; if (ms < a.due) return;
+  a.mark.landed = cb.g; a.last = a.mark; cb.shake = { from: cb.real, ms: 260, amp: 4 };
+  const r1 = SQ.rings[a.n], r = a.n ? (r1 + SQ.rings[a.n - 1]) / 2 : r1 * 0.72, n = Math.round(Math.PI * 2 * r * 0.8 / 34); for (let i = 0; i < n; i++) { const [ux, uy] = uv((i + a.n * 0.5) / n * 360); seBurst(a.x + ux * r, a.y + uy * r * LC_LEAN, Math.random() * 60, i % 3); }
+  ssHarms('swing', a.A.name, a.A.dmg, a.mark.holds, a.x, a.y, e, { swing: [16, 0] }); if (++a.n >= SQ.n[p]) { a.mark = null; a.g0 = cb.g; } else sqNext(e, a, SQ.next[p]);
+}
+function sqPose(a, t) { const ms = t - a.g0; return a.n ? ['bash', a.n > 1 || ms >= 166 ? 5 : ms < 83 ? 3 : 4] : a.due - ms > 249 ? ['bash_windup', Math.min(3, Math.floor(ms / (a.due - 249) * 4))] : ['bash', Math.min(2, Math.floor((ms - a.due + 249) / 83))]; }
+function seRift(e, a) {                               // the ground splits, away from him, piece by piece
+  const [ux, uy] = seWay(a.lane), l = Math.hypot(ux, uy / LC_LEAN), g0 = cb.g, x0 = e.x, y0 = e.y; let done = false, i = 0;
+  for (let s = SE.from; s < a.far; s += SE.tooth, i++) {
+    const side = i % 2 ? 6 : -6, x = x0 + ux / l * s - uy / LC_LEAN / l * side, y = y0 + uy / l * s + ux / l * LC_LEAN * side, at = i * SE.runs, kind = i % 3, s0 = s; let up = false;
+    const holds = (px, py) => { const [q, off] = seOff(x0, y0, ux, uy, px, py); return off <= SE.broad && q >= s0 - SE.tooth * (s0 === SE.from ? 1.5 : 0.75) && q <= s0 + SE.tooth * 0.75; };
+    bdAdd({ until: g0 + at + 7 * 83, sortY: () => y - 5, update: () => {
+      const ms = cb.g - g0 - at; if (done || ms < 0 || ms > 270) return; if (up && !holds(cb.hero.x, cb.hero.y)) return; up = true; if (ssHarms('rift', a.A.name, a.A.rift, holds, x, y, e, { rift: [30, 12] })) done = true;
+    }, draw: ctx => { const f = Math.floor((cb.g - g0 - at) / 83); if (f >= 0 && f < 7) blit(ctx, SE_PIC.rift, f * 72, kind * 76, 72, 76, Math.round(x) - 36, Math.round(y) - 58); } });
+  }
+}
+
 // ---- generic boss: variants. Every ability has a mechanical signature (its shape and the variants it uses: gbSig), and no two
 // abilities in the game share one (gbCheckSigs). The variants:
 //   cone      combo (n swings, alternating sides), lunge (steps in as it strikes), thrust (long and narrow)
@@ -772,7 +865,12 @@ function gbBriar(e, x, y, ms) {
   };
   cb.objs.push(o);
 }
-function gbBriars(e, x, y, r) { const n = Math.round(r / 3.6); for (let i = 0; i < n; i++) { const [ux, uy] = uv(i * 360 / n); gbBriar(e, x + ux * r, y + uy * r * 0.62, 380); } }
+function gbBriars(e, x, y, r0, r1) {                   // all of a circle, or of a ring
+  for (let r = r0 + 10, k = 0; r <= r1 - 4; r += 18, k++) { const n = Math.round(Math.PI * 2 * r * 0.82 / 21); for (let i = 0; i < n; i++) { const [ux, uy] = uv((i + k * 0.5) * 360 / n); cbAt(cb.g + (r - r0) * 1.1, () => gbBriar(e, x + ux * r, y + uy * r * 0.62, 400)); } }
+}
+function gbTears(e, x, y, ang, half, reach) {         // his tusks tear up the ground, all over the fan before him, and brambles with it
+  for (let r = 22, k = 0; r <= reach - 5; r += 17, k++) { const n = Math.max(2, Math.round(r * half * Math.PI / 90 / 20)); for (let i = 0; i < n; i++) { const [ux, uy] = uv(ang + half * 0.92 * ((i + (k % 2) * 0.5) / Math.max(1, n - 0.5) * 2 - 1)); cbAt(cb.g + (r - 22) * 1.6, () => { gbBriar(e, x + ux * r, y + uy * r, 420); if ((i + k) % 3 === 0) cbImpact('step-dust', x + ux * r, y + uy * r); }); } }
+}
 function gbPuddle(e, x, y, r, ms, dmg, look, what) {  // a lingering hazard: it hurts on the way in, then every 0.7 s inside
   const col = GB_LOOK[look || 'shadow'], g0 = cb.g, o = { ground: true, x, y, until: g0 + ms, next: 0 };
   const inA = (hx, hy) => ((hx - x) / r) ** 2 + ((hy - y) / (r * 0.62)) ** 2 <= 1;
@@ -786,6 +884,34 @@ function gbPuddle(e, x, y, r, ms, dmg, look, what) {  // a lingering hazard: it 
     ctx.restore();
   };
   cb.objs.push(o);
+}
+// Creeping Roots: thick roots grow through the ground from her foot after Lio, each bending toward where he is now, but only so far with every piece; the
+// earth lifts over them, and piece by piece it bursts open (thornmother.gd: Root)
+const GB_BENDS = 36, GB_ROOT = { grows: 38, lump: 5 };
+function gbCreep(e, A, p) {
+  const n = gbv(A.n, p), gap = gbv(A.gap, p), many = gbv(A.roots, p), tele = gbv(A.tele, p), g0 = cb.g + 300, deg = (dy, dx) => Math.atan2(dy / 0.62, dx) * 180 / Math.PI;
+  for (let r = 0; r < many; r++) {
+    let way = deg(cb.hero.y - e.y, cb.hero.x - e.x) + (r - (many - 1) / 2) * A.apart; const ways = [[e.x, e.y]], at = g0 + r * 90, o = { ground: true, until: at + n * gap + tele + 900, k: 0 };
+    o.update = () => {
+      while (o.k < n && cb.g >= at + o.k * gap && !e.dead) {
+        const [x0, y0] = ways[ways.length - 1]; if (o.k) way += Math.max(-GB_BENDS, Math.min(GB_BENDS, angDiff(deg(cb.hero.y - y0, cb.hero.x - x0), way)));
+        const [ux, uy] = uv(way), x = Math.max(CB.L + 14, Math.min(CB.R - 14, x0 + ux * GB_ROOT.grows)), y = Math.max(CB.TOP + 22, Math.min(CB.H - 10, y0 + uy * GB_ROOT.grows * 0.62)); ways.push([x, y]); o.k++;
+        cbThornGround(e, 'circle', { x, y, r: A.r, tele, what: A.name, dmg: A.dmg, look: A.look });
+      }
+    };
+    o.draw = ctx => {                                  // the ridge that it throws up, as far as it has grown; behind it, it sinks
+      for (let i = 0; i < ways.length - 1; i++) {
+        const [ax, ay] = ways[i], [bx, by] = ways[i + 1], from = at + i * gap, N = 9;
+        for (let q = 0; q < N; q++) {
+          const age = cb.g - from - q / N * gap; if (age < 0) return; const up = Math.min(1, age / 90, Math.max(0, (tele + 420 - age) / 260)); if (up <= 0) continue;
+          const k = q / N, x = Math.round(ax + (bx - ax) * k + Math.sin((i * N + q) * 1.3) * 1.5), y = Math.round(ay + (by - ay) * k), w = Math.round((GB_ROOT.lump + (q % 3)) * up), h = Math.round(4 * up);
+          ctx.fillStyle = '#0e0a16'; ctx.fillRect(x - w, y - h, w * 2 + 1, h + 2); ctx.fillStyle = '#2f2548'; ctx.fillRect(x - w + 1, y - h + 1, w * 2 - 1, h); ctx.fillStyle = q % 2 ? '#5a4a86' : '#4a3d6c'; ctx.fillRect(x - w + 2, y - h, w * 2 - 4, 1);
+          if (q === 4 && up === 1) { ctx.fillStyle = '#0e0a16'; ctx.fillRect(x - 1, y - h - 4, 3, 4); ctx.fillStyle = '#806eae'; ctx.fillRect(x, y - h - 4, 1, 3); }
+        }
+      }
+    };
+    cb.objs.push(o);
+  }
 }
 function gbFollow(e, A, p) {                         // one red circle rides on Lio, then stops and lands
   const g0 = cb.g, track = gbv(A.follow, p), lock = A.lock ?? 450, o = { ground: true, x: cb.hero.x, y: cb.hero.y, until: g0 + track + lock + 500, done: false };
@@ -909,7 +1035,7 @@ function gbBand(e, x, y, r0, r1, ms, A) {           // a red band between two ri
   const g0 = cb.g, o = { ground: true, until: g0 + ms + 400, done: false, thorn: true };
   const inA = (hx, hy) => { const d = Math.hypot((hx - x), (hy - y) / 0.62); return d >= r0 && d <= r1; };
   o.inArea = inA;
-  o.update = () => { if (!o.done && cb.g >= g0 + ms && !e.dead) { o.done = true; cb.shake = { from: cb.real, ms: 200, amp: 3 }; if (BOSSES[e.boss]?.briar) gbBriars(e, x, y, (r0 + r1) / 2); cbStrikeHero(e, inA, A.name, A.dmg); } };
+  o.update = () => { if (!o.done && cb.g >= g0 + ms && !e.dead) { o.done = true; cb.shake = { from: cb.real, ms: 200, amp: 3 }; if (BOSSES[e.boss]?.briar) gbBriars(e, x, y, r0, r1); cbStrikeHero(e, inA, A.name, A.dmg); } };
   o.draw = ctx => {
     if (e.dead || o.done && BOSSES[e.boss]?.briar) return;
     const f = Math.min(1, (cb.g - g0) / ms), col = GB_LOOK[A.look || 'shadow'];

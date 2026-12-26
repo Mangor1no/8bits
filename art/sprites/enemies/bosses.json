@@ -118,53 +118,71 @@
     6,
     83
    ],
-   "whirl_windup": [
+   "back": [
     0,
+    6,
+    83,
+    "enemies/sentinel-2.png"
+   ],
+   "chop_windup": [
+    8,
+    4,
+    167,
+    "enemies/sentinel-2.png"
+   ],
+   "chop": [
+    16,
+    6,
+    83,
+    "enemies/sentinel-2.png"
+   ],
+   "whirl_windup": [
+    24,
     4,
     167,
     "enemies/sentinel-2.png"
    ],
    "whirl": [
-    8,
+    0,
     2,
     83,
-    "enemies/sentinel-2.png"
+    "enemies/sentinel-3.png"
    ],
    "rush_windup": [
-    16,
+    8,
     4,
     167,
-    "enemies/sentinel-2.png"
+    "enemies/sentinel-3.png"
    ],
    "rush": [
-    24,
+    16,
     6,
     83,
-    "enemies/sentinel-2.png"
+    "enemies/sentinel-3.png"
    ],
    "bash_windup": [
-    0,
+    24,
     4,
     167,
     "enemies/sentinel-3.png"
    ],
    "bash": [
-    8,
+    0,
     6,
     83,
-    "enemies/sentinel-3.png"
+    "enemies/sentinel-4.png"
    ],
    "daze": [
-    16,
+    8,
     4,
     167,
-    "enemies/sentinel-3.png"
+    "enemies/sentinel-4.png"
    ],
    "death": [
-    24,
+    16,
     8,
     83,
-    "enemies/sentinel-3.png"
+    "enemies/sentinel-4.png"
    ],
    "dissolve": [
     0,

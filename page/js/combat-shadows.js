@@ -189,9 +189,26 @@ function cbShadowMove(e, tx, ty, v, step) {
   else cbClampMove(e, nx, ny, (x, y) => blockedFor(e, x, y));
   e.moving = true;
 }
+// ---- the Bramblebeast's herd: each boar runs from wall to wall and through whoever stands in its way, gets its breath, and runs again (bramblebeast.gd: Boar)
+const HERD = { tele: 760, v: 215, broad: 17, dmg: 28, rest: [700, 1900], hp: 900, most: 4 };       // ms, px a second, px over the ground to either side; so many run at a time
+function cbHerd(e, ang, late = 0) {
+  const [ux, uy] = uv(ang); let len = 0; while (len < 460 && !blocked(e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4; if (len < 40) { e.nextSwing = cb.g + 300; return; }
+  const mark = avLane(e.x, e.y, e.x + ux * len, e.y + uy * len, HERD.broad); e.aim = ang; e.face = [ux, uy];
+  e.act = { kind: 'herd', g0: cb.g + late, hit: cb.g + late + HERD.tele, end: Infinity, ang, len, x: e.x, y: e.y, mark, inArea: mark.holds };
+}
+function cbHerdRuns(e, a, step) {
+  const ms = cb.g - a.hit, h = cb.hero; if (ms < 0) { a.mark.fill = (cb.g - a.g0) / HERD.tele; return; }
+  if (!a.dust) { a.dust = 1; a.mark.landed = cb.g; cbImpact('step-dust', e.x, e.y); }
+  const k = Math.min(1, ms * HERD.v / 1000 / a.len), [ux, uy] = uv(a.ang); e.x = a.x + ux * a.len * k; e.y = a.y + uy * a.len * k; e.moving = true;
+  if (ms > a.dust * 240) { a.dust++; cbImpact('step-dust', e.x - ux * 12, e.y - uy * 12); }
+  const on = (x, y) => a.mark.holds(x, y) && Math.hypot(x - e.x - ux * 6, (y - e.y - uy * 6) / LC_LEAN) < HERD.broad; if (!a.struck && on(h.x, h.y)) a.struck = cbStrikeHero(e, on, 'The herd', HERD.dmg);
+  if (k >= 1) { e.act = null; e.nextSwing = cb.g + rnd(...HERD.rest); }
+}
 function cbShadowStep(e, step) {
   const F = SHADOW_FIGHT[e.shadow], h = cb.hero, a = e.act;
   e.moving = false;
+  if (a && a.kind === 'herd') { cbHerdRuns(e, a, step); return; }
+  if (e.herd) { e.aim = angTo(e, h); e.face = uv(e.aim); if (cb.g >= e.nextSwing && cbFoesSwing() && alive().filter(o => o.act?.kind === 'herd').length < HERD.most) cbHerd(e, e.aim); return; }
   if (a && a.A) { gbAct(e, a, step); if (cb.g >= a.end) { e.act = null; e.nextSwing = cb.g + 700; } return; }   // its own ability
   if (a) { cbShadowAct(e, a, step); return; }
   const taunted = e.tauntTo && cb.g < e.tauntUntil && !(e.tauntTo.done || e.tauntTo.until <= cb.g);
@@ -330,7 +347,8 @@ function cbShadowBolt(e, ang) {
 }
 function cbShadowTelegraph(ctx, e) {
   if (e.act && e.act.A) { cbBossTelegraph(ctx, e); return; }
-  const a = e.act; if (!a || e.dead || !a.hit || cb.g >= a.hit || a.kind === 'spit') return;
+  const a = e.act; if (a?.kind === 'herd' && !e.dead && cb.g >= a.g0) { a.mark.draw(ctx); return; }
+  if (!a || e.dead || !a.hit || cb.g >= a.hit || a.kind === 'spit') return;
   const f = Math.max(0, Math.min(1, (cb.g - a.g0) / (a.hit - a.g0)));
   ctx.save(); ctx.strokeStyle = '#e0503a'; ctx.fillStyle = 'rgba(224,80,58,0.3)'; ctx.lineWidth = 1;
   if (a.kind === 'slam' || a.kind === 'burst') {
@@ -366,7 +384,7 @@ function cbDrawShadow(ctx, e) {
   }
   else if (a && a.kind === 'bite') { deg = a.ang; if (t < a.hit) { anim = 'idle'; f = 0; } else { anim = A.run ? 'run' : 'walk'; f = 3; } }
   else if (a && a.kind === 'slam') { deg = a.ang; anim = 'attack'; f = t < a.hit ? Math.min(1, Math.floor((t - a.g0) / 300)) : Math.min(4, 2 + Math.floor((t - a.hit) / 90)); }
-  else if (a && a.kind === 'charge') { deg = a.ang; if (t < a.hit) { anim = A.idle ? 'idle' : 'walk'; f = 0; } else loop(A.run ? 'run' : 'walk'); }
+  else if (a && (a.kind === 'charge' || a.kind === 'herd')) { deg = a.ang; if (t < a.hit) { anim = A.idle ? 'idle' : 'walk'; f = 0; } else loop(A.run ? 'run' : 'walk'); }
   else if (a && a.kind === 'spit' && t < a.hit + 180) { deg = a.ang; anim = 'attack'; f = t < a.hit ? (t - a.g0 < (a.hit - a.g0) / 2 ? 0 : 1) : 2 + Math.floor((t - a.hit) / 90); }
   else if (a && a.kind === 'burst') {                // sinks, is gone, sprouts under the circle and bursts up
     anim = 'attack'; deg = angTo(a.from, a);
@@ -427,7 +445,7 @@ function cbDrawShadow(ctx, e) {
   // the ember eyes: a faint glow always, flaring as a Rusher winds up its bite
   const eyes = !e.dead && !frozen && S.eyes && S.eyes[anim] && S.eyes[anim][di] && S.eyes[anim][di][fi];
   if (eyes && eyes.length) {
-    const flare = a && a.kind === 'bite' && t < a.hit ? Math.min(1, (t - a.g0) / (a.hit - a.g0)) : a && a.kind === 'charge' && t < a.hit ? 0.7 : 0;
+    const flare = a && a.kind === 'bite' && t < a.hit ? Math.min(1, (t - a.g0) / (a.hit - a.g0)) : a && (a.kind === 'charge' || a.kind === 'herd') && t < a.hit ? 0.7 : 0;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const [px, py] of eyes) {
       ctx.fillStyle = `rgba(255,138,61,${(0.22 + 0.5 * flare).toFixed(2)})`; ctx.fillRect(x + px - 1, y + py - 1, 3, 3);
@@ -455,6 +473,16 @@ function cbDrawShadow(ctx, e) {
 // or circle on the ground, and at the hit black spikes with violet edges and an amber tip burst up out of it.
 const THORN_RUN = 1.1;                              // px per ms the thorns run along a Bramble line
 const THORN_ROWS = [[-0.8, 0, 0.8], [-0.4, 0.4]], THORN_CRACKS = [-0.62, 0, 0.62];                          // a broad one is full of them: where they stand across it, by turns, and where the ground cracks
+// the Thornmother's own thorns, drawn (thornmother-burst.png): where they stand so that a circle, or a ring round her, is full of them: [across, down, ms later]
+const THORN_BURST = 'enemies/thornmother-burst.png';
+function cbThicket(r0, r1) {
+  const out = r0 ? [] : [[0, 0, 0]];
+  for (let r = r0 ? r0 + 14 : Math.min(24, r1 * 0.62), k = 0; r <= r1 - 6; r += 25, k++) {
+    const n = Math.max(4, Math.round(2 * Math.PI * r * 0.82 / 28));
+    for (let i = 0; i < n; i++) { const a = (i + k * 0.5) / n * Math.PI * 2; out.push([Math.cos(a) * r, Math.sin(a) * r * 0.62, (r - r0) * 0.9 + hash01(i + k * 31) * 50]); }
+  }
+  return out;
+}
 function cbThornGround(e, shape, opt) {             // a red line or circle on the ground; at the hit, thorns burst up out of it
   const g0 = cb.g, hit = g0 + opt.tele, o = Object.assign({ thorn: true, ground: true, g0, hit, until: hit + 650, burst: false, shape, seed: Math.floor(Math.random() * 999) }, opt), broad = o.w >= 12;
   o.inArea = (x, y) => shape === 'line' ? segDist({ x, y }, o, { x: o.x + uv(o.ang)[0] * o.len, y: o.y + uv(o.ang)[1] * o.len })[0] <= o.w
@@ -475,7 +503,7 @@ function cbThornGround(e, shape, opt) {             // a red line or circle on t
       const fade = Math.max(0, 1 - (cb.g - o.hit) / 650);
       ctx.fillStyle = `rgba(14,10,22,${(0.5 * fade).toFixed(2)})`;
       if (shape === 'line') { const [ux, uy] = uv(o.ang); for (const q of broad ? THORN_CRACKS : [0]) for (let s2 = 4 + Math.abs(q) * 14; s2 < o.len - Math.abs(q) * 9; s2 += 2) ctx.fillRect(Math.round(o.x + ux * s2 - uy * q * o.w + Math.sin(s2 / 3 + o.seed + q * 5) * 1.5), Math.round(o.y + uy * s2 + ux * q * o.w), 2, 1); }
-      else { ctx.beginPath(); ctx.ellipse(o.x, o.y, o.r * 0.8, o.r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
+      else if (!o.r0) { ctx.beginPath(); ctx.ellipse(o.x, o.y, o.r * 0.8, o.r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
       return;
     }
     if (e.dead) return;
@@ -492,6 +520,8 @@ function cbThornGround(e, shape, opt) {             // a red line or circle on t
   };
   o.drawList = () => {                               // the thorns: a line bursts from her end outward, a circle all at once
     if (cb.g < o.hit - 40) return [];
+    if (shape === 'circle' && (o.look ?? 'thorns') === 'thorns' && BOSSES[e.boss]?.hedges)
+      return (o.stand ??= cbThicket(o.r0 ?? 0, o.r)).map(([dx, dy, late]) => ({ y: o.y + dy, draw: ctx => { const f = Math.floor((cb.g - o.hit - late) / 83); if (f >= 0 && f < 6) blit(ctx, THORN_BURST, f * 60, 0, 60, 52, Math.round(o.x + dx) - 30, Math.round(o.y + dy) - 39); } }));
     const spots = [];
     if (shape === 'line') { const [ux, uy] = uv(o.ang), each = broad ? Math.max(9, o.len * 2.5 / 64) : 7; for (let s = 10, i = 0; s < o.len; s += each, i++) for (const q of broad ? THORN_ROWS[i % 2] : [0]) { const k = o.seed + s + q * 40; spots.push([o.x + ux * s - uy * q * o.w + (hash01(k) - 0.5) * 6, o.y + uy * s + ux * q * o.w + (hash01(k + 9) - 0.5) * 4, s / THORN_RUN]); } }
     else for (let i = 0; i < 7; i++) { const a = hash01(o.seed + i) * Math.PI * 2, r = (i ? 0.35 + 0.55 * hash01(o.seed + i + 20) : 0) * o.r; spots.push([o.x + Math.cos(a) * r, o.y + Math.sin(a) * r * 0.62, i * 15]); }

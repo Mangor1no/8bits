@@ -3,6 +3,7 @@ shader_type canvas_item;
 // that fills along it from its start, in a checker, its edge solid; while it only aims, a dotted line. With an angle, `wide`, a
 // ring is a fan, so far to either side of `ahead`, and fills outward. All are as wide here as Marker.holds has them.
 const float FEET = 9.0;
+const float RIM = 2.8;                                  // px: its edge, whatever its size
 
 uniform vec4 colour : source_color;
 uniform float lean = 0.62;                              // the ground is this flat
@@ -32,13 +33,14 @@ void fragment() {
 		float far = length(way);
 		float edge = length(p) / radius;               // 0 in the middle, 1 on the edge, more outside
 		float in_ = hole / radius;
-		bool full = edge > 1.0 - fill * (in_ > 0.0 ? 1.0 - in_ : 0.86);
+		float rim = 1.0 - RIM / radius;
+		bool full = edge > 1.0 - fill * (in_ > 0.0 ? 1.0 - in_ : rim);
 		if (wide > 0.0 && far == 0.0) {
 			float off = wide - abs(atan(ahead.x * p.y - ahead.y * p.x, dot(ahead, p)));       // inside its sides
 			float r = max(length(p), 0.01);
 			full = edge < fill;
 			bool line_ = off < 0.0 ? r > FEET - 1.6 : r > radius - 3.0 || off < 1.57 && r * sin(off) < 1.3 && r > FEET;
-			edge = r > radius || off < 0.0 && r > FEET ? 2.0 : r < hole ? 0.0 : line_ ? 0.9 : min(edge, 0.85);
+			edge = r > radius || off < 0.0 && r > FEET ? 2.0 : r < hole ? 0.0 : line_ ? 1.0 : min(edge, rim - 0.001);
 		}
 		if (far > 0.0) {
 			float along = dot(p, way) / far;
@@ -46,7 +48,7 @@ void fragment() {
 			edge = max(across / radius, 1.0 + max(-along, along - far) / radius);
 			full = along < far * fill;
 		}
-		lit = edge <= 1.0 && edge >= in_ && (edge > 0.86 || edge < in_ + 0.06 && in_ > 0.0 || (full && mod(px.x + px.y, 2.0) < 0.5));
+		lit = edge <= 1.0 && edge >= in_ && (edge > rim || edge < in_ + 1.8 / radius && in_ > 0.0 || (full && mod(px.x + px.y, 2.0) < 0.5));
 	}
 	if (!lit) {
 		discard;

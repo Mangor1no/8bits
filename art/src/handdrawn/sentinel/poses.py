@@ -80,6 +80,76 @@ HEW = [
     dict(at=(3, 0, -3), lean=18, twist=-12, nod=10, rh=(13, 13, 32), blade=(98, 62), lh=(3, -20, 29), shield=(-70, 2, 0), rf=(4, 8.8, 3, -10, 14))]
 
 
+# the backhand: the blade has gone round to his left; he winds up a little further, and it comes back the same way, higher as it goes, and
+# is up over his shoulder at the end of it, where the next cleave begins
+AGAIN = [
+    dict(at=(1, -2, -5), lean=22, twist=-54, nod=8, look=34, rh=(-1, -13, 33), blade=(-112, 6), lh=(-11, -21, 29), shield=(-112, 2, 0), rf=(7, 8.4, 0, 0, 8), burst=.3,
+         seen={'down': dict(blade=(-100, 14)), 'up': dict(rh=(4, -17, 37), blade=(-104, 10)), 'up-side': dict(rh=(8, -12, 34), blade=(-78, 4))}),
+    dict(at=(2, -1, -3), lean=18, twist=-26, nod=8, look=16, rh=(9, -9, 38), blade=(-52, 12), lh=(-7, -23, 31), shield=(-100, 2, 0), lf=(-6, -8.4, 5, 12, -10), rf=(5, 8.6, 0, 0, 8),
+         sweep=[((-1, -14, 33), (-110, 4)), ((5, -13, 36), (-82, 8))],
+         seen={'down': dict(rh=(10, -10, 36), blade=(-46, -2), sweep=[((2, -15, 35), (-96, 10)), ((8, -13, 36), (-70, 4))]),
+               'up': dict(rh=(8, -12, 42), blade=(-56, 14), sweep=[((4, -17, 38), (-100, 10)), ((7, -15, 40), (-78, 12))])}),
+    dict(at=(4, 0, -2), lean=20, twist=6, nod=10, rh=(14, 1, 38), blade=(0, 4), lh=(-4, -24, 32), shield=(-88, 0, 0), lf=(5, -8.4, 5, 16, -10), rf=(2, 8.8, 0, 0, 14),
+         sweep=[((11, -8, 39), (-44, 10)), ((14, -4, 39), (-22, 7))],
+         seen={'down': dict(rh=(12, -2, 33), blade=(-4, -22), sweep=[((11, -9, 37), (-42, -6)), ((12, -6, 35), (-24, -16))]),
+               'down-side': dict(rh=(13, 0, 34), blade=(2, -20), sweep=[((11, -8, 38), (-44, -2)), ((13, -5, 36), (-22, -12))]),
+               'up': dict(rh=(12, 2, 45), blade=(-2, 12), sweep=[((9, -9, 43), (-48, 14)), ((11, -4, 44), (-26, 13))])}),
+    dict(at=(5, 1, -4), lean=24, twist=34, nod=12, look=-22, rh=(11, 13, 33), blade=(48, -6), lh=(-1, -23, 32), shield=(-72, 2, 0), lf=(9, -8.4, 0, 0, -8), rf=(-2, 9, 0, 0, 20),
+         sweep=[((14, 5, 37), (12, 2)), ((13, 10, 35), (32, -3))], burst=.3,
+         seen={'down': dict(rh=(12, 9, 29), blade=(44, -26), sweep=[((12, 0, 32), (6, -24)), ((13, 5, 30), (26, -26))]),
+               'down-side': dict(rh=(12, 11, 30), blade=(54, -20), sweep=[((13, 3, 33), (16, -21)), ((13, 8, 31), (36, -21))]),
+               'up': dict(rh=(10, 14, 45), blade=(46, 8), sweep=[((12, 5, 45), (8, 12)), ((12, 10, 45), (28, 10))]),
+               'up-side': dict(rh=(10, 12, 33), sweep=[((13, 5, 37), (12, 2)), ((12, 9, 35), (32, -3))])}),
+    dict(at=(3, 1, -3), lean=18, twist=48, nod=10, look=-36, rh=(1, 19, 38), blade=(104, 24), lh=(4, -20, 32), shield=(-54, 4, 0), lf=(9, -8.4, 0, 0, -8), rf=(-5, 9.4, 0, 0, 26),
+         sweep=[((9, 15, 34), (62, -1)), ((5, 19, 36), (84, 10))],
+         seen={'down': dict(rh=(4, 17, 34), blade=(98, 8), sweep=[((11, 11, 30), (58, -24)), ((8, 15, 32), (80, -10))]),
+               'down-side': dict(rh=(2, 20, 36), blade=(108, 14), sweep=[((10, 14, 31), (66, -16)), ((6, 18, 33), (88, -2))]),
+               'up': dict(rh=(1, 17, 39), blade=(100, 26), sweep=[((9, 14, 40), (62, 4)), ((5, 16, 39), (82, 16))])}),
+    dict(at=(0, 2, -2), lean=8, twist=42, nod=4, look=-34, rh=(-10, 23, 51), blade=(160, 34), lh=(9, -14, 34), shield=(-26, 5, 0), lf=(8, -8.2, 0, 0, -8), rf=(-8, 9.4, 0, 0, 30), burst=.2)]
+# the last of them: he hauls it up over his head and brings it straight down before him, and the ground splits (the game draws that)
+RAISE = [
+    dict(at=(3, -1, -4), lean=20, twist=-20, nod=12, look=10, rh=(13, -5, 36), blade=(-34, 34), lh=(-1, -23, 30), shield=(-92, 0, 0), rf=(10, 8.6, 0, 0, 8)),
+    dict(at=(0, 0, 0), lean=2, twist=-4, nod=2, rh=(10, 6, 51), blade=(-8, 74), lh=(3, -24, 34), shield=(-84, -4, 0), rf=(5, 8.8, 0, 0, 14)),
+    dict(at=(-3, 0, 2), lean=-10, twist=10, nod=-6, rh=(2, 14, 56), blade=(174, 56), lh=(8, -22, 40), shield=(-70, -6, 0), rf=(1, 9, 0, 0, 20), burst=.4, eye='lit',
+         seen={'down': dict(blade=(96, 62)), 'up': dict(blade=(84, 58))}),
+    dict(at=(-4, 0, 3), lean=-14, twist=14, nod=-8, rh=(-2, 15, 60), blade=(178, 38), lh=(10, -21, 42), shield=(-64, -8, 0), rf=(1, 9, 0, 0, 20), burst=.6, eye='lit',
+         seen={'down': dict(blade=(104, 52)), 'up': dict(blade=(76, 50))})]
+CHOP = [
+    dict(at=(0, 0, 4), lean=-2, twist=8, nod=-2, rh=(5, 13, 54), blade=(170, 70), lh=(6, -23, 42), shield=(-74, -4, 0), rf=(5, 9, 7, 14, 14), burst=.5,
+         seen={'down': dict(blade=(80, 76)), 'up': dict(blade=(80, 72))}),
+    dict(at=(2, 0, 3), lean=16, twist=2, nod=6, rh=(14, 10, 53), blade=(2, 50), lh=(0, -24, 38), shield=(-86, 0, 0), rf=(10, 8.8, 4, 10, 10),
+         sweep=[((5, 13, 52), (170, 67)), ((11, 11, 50), (10, 75))],
+         seen={'down': dict(sweep=[((5, 13, 53), (70, 72)), ((11, 11, 51), (20, 72))]), 'up': dict(rh=(13, 15, 53), blade=(24, 52), sweep=[((5, 14, 52), (70, 67)), ((10, 15, 50), (40, 67))])}),
+    dict(at=(2, 0, -3), lean=32, twist=-4, nod=14, rh=(16, 7, 40), blade=(0, 8), lh=(-8, -24, 33), shield=(-96, 0, 0), rf=(11, 8.6, 0, 0, 8),
+         sweep=[((13, 9, 52), (2, 50)), ((16, 8, 47), (0, 28))],
+         seen={'down': dict(rh=(16, 7, 44), blade=(4, -14), sweep=[((13, 9, 52), (4, 46)), ((16, 8, 49), (4, 14))]),
+               'up': dict(rh=(14, 17, 46), blade=(24, 8), sweep=[((11, 14, 52), (26, 46)), ((13, 16, 50), (25, 26))])}),
+    dict(at=(2, 0, -9), lean=44, twist=-6, nod=20, rh=(16, 6, 21), blade=(0, -20), lh=(-14, -24, 29), shield=(-104, 0, 6), rf=(11, 8.6, 0, 0, 8), burst=.6, shrug=3, rise=2,
+         sweep=[((16, 7, 36), (0, 0)), ((17, 6, 28), (0, -12))],
+         seen={'down': dict(rh=(16, 6, 34), blade=(6, -46), sweep=[((17, 7, 42), (4, -18)), ((17, 6, 38), (5, -34))]),
+               'down-side': dict(rh=(16, 6, 26), blade=(4, -30), sweep=[((16, 7, 38), (2, -8)), ((17, 6, 32), (3, -20))]),
+               'up': dict(rh=(11, 19, 34), blade=(26, -18), sweep=[((12, 18, 44), (25, 0)), ((12, 18, 39), (26, -10))]),
+               'up-side': dict(rh=(15, 11, 25), blade=(10, -20), sweep=[((16, 11, 38), (8, 0)), ((16, 11, 31), (9, -12))])}),
+    dict(at=(2, 0, -8), lean=41, twist=-6, nod=18, rh=(16, 6, 22), blade=(0, -22), lh=(-13, -24, 30), shield=(-102, 0, 4), rf=(11, 8.6, 0, 0, 8), burst=.5, shrug=-1, rise=-1,
+         seen={'down': dict(rh=(16, 6, 34), blade=(6, -48)), 'down-side': dict(rh=(16, 6, 26), blade=(4, -31)), 'up': dict(rh=(11, 19, 34), blade=(26, -20)),
+               'up-side': dict(rh=(15, 11, 25), blade=(10, -22))}),
+    dict(at=(1, 0, -7), lean=36, twist=-4, nod=14, rh=(15, 6, 23), blade=(0, -23), lh=(-11, -24, 30), shield=(-98, 0, 2), rf=(11, 8.6, 0, 0, 8), burst=.4,
+         seen={'down': dict(rh=(16, 6, 34), blade=(6, -48)), 'down-side': dict(rh=(16, 6, 26), blade=(4, -31)), 'up': dict(rh=(11, 19, 34), blade=(26, -20)),
+               'up-side': dict(rh=(15, 11, 25), blade=(10, -22))})]
+
+
+def back(i):
+    return dict(AGAIN[i], flow=i / 12, eye='lit')
+
+
+def chop_windup(i):
+    return dict({'eye': 'lit', 'lf': LF}, **RAISE[i], flow=i / 8)
+
+
+def chop(i):
+    return dict(CHOP[i], flow=.5 + i / 12, eye='lit', lf=LF)
+
+
 def cleave_windup(i):
     return dict(HAUL[i], flow=i / 8, rf=None if i == 0 else RF, lf=None if i == 0 else LF)
 
@@ -197,6 +267,7 @@ def death(i):
 
 ACTIONS = {'idle': (idle, 8, 2, True, None), 'walk': (walk, 12, 1, True, None),
            'cleave_windup': (cleave_windup, 4, 2, False, 'idle'), 'cleave': (cleave, 6, 1, False, 'cleave_windup'),
+           'back': (back, 6, 1, False, 'cleave'), 'chop_windup': (chop_windup, 4, 2, False, 'cleave'), 'chop': (chop, 6, 1, False, 'chop_windup'),
            'whirl_windup': (whirl_windup, 4, 2, False, 'idle'), 'whirl': (whirl, 2, 1, True, None),
            'rush_windup': (rush_windup, 4, 2, False, 'idle'), 'rush': (rush, 6, 1, False, 'rush_windup'),
            'bash_windup': (bash_windup, 4, 2, False, 'idle'), 'bash': (bash, 6, 1, False, 'bash_windup'),

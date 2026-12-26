@@ -27,7 +27,7 @@ Z = 4
 GROUND = (96, 118, 84, 255)
 INK = (243, 237, 224, 255)
 ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl', 'lash_windup', 'lash', 'slam_windup', 'slam',
-         'weep_windup', 'weep', 'cleave_windup', 'cleave', 'whirl_windup', 'whirl', 'rush_windup', 'rush', 'bash_windup', 'bash', 'gore_windup', 'gore',
+         'weep_windup', 'weep', 'cleave_windup', 'cleave', 'chop_windup', 'chop', 'whirl_windup', 'whirl', 'rush_windup', 'rush', 'bash_windup', 'bash', 'gore_windup', 'gore',
          'stampede_windup', 'stampede', 'quills_windup', 'quills', 'wallow_windup', 'wallow', 'slash_windup', 'slash', 'back', 'blink_windup', 'blink',
          'guard', 'reflect_windup', 'reflect', 'lunge_windup', 'lunge', 'pat_windup', 'pat', 'puppet_windup', 'puppet', 'reach_windup', 'reach',
          'hide', 'boo', 'toy_windup', 'toy', 'blow_windup', 'blow', 'dig', 'skid', 'throw_windup', 'throw', 'call_windup', 'call', 'sing_windup', 'sing', 'beat', 'slap_windup', 'slap',

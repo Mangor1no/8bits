@@ -18,7 +18,7 @@ function cbBoss(kind) {
   if (B.was) load(B.cleansed.sheet);
   if (B.shadowL) load(FX(PROJ.impacts['step-dust'].sheet));      // (gbDust)
   if (B.briar || B.hedges) Object.values(BRIAR).forEach(load);
-  for (const A of B.abilities) if (A.shows === 'blade') load(GB_BLADE); else if (A.shows === 'crescent') load(BK_PIC.flare);
+  for (const A of B.abilities) if (A.shape === 'cleaves' || A.tears) [...Object.values(SE_PIC), FX(PROJ.impacts['step-dust'].sheet)].forEach(load); else if (A.shows === 'blade') load(GB_BLADE); else if (A.shows === 'crescent') load(BK_PIC.flare);
   if (B.pool) Object.values(GL_PIC).forEach(load);
   if (B.night) Object.values(BD_PIC).forEach(load);
   if (B.fog) Object.values(LC_PIC).forEach(load);
@@ -47,6 +47,7 @@ function cbBoss(kind) {
 }
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
+  if (a.kind === 'cleaves' || a.kind === 'quake') return !!a.mark && a.mark.landed === null && a.mark.holds(x, y);
   if (['slam', 'glass', 'bed', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library', 'burden', 'party', 'thousand', 'rampart', 'veto', 'bargain'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep), the Siren's (sgStep), the Bog Wyrm's (bwStep), the Avalanche Troll's (avStep), the Ice Warden's (iwStep), the Black Knight's (bkStep), the Scorpion's (ssStep), the Golem's (cgStep), the Drake's (mdStepOn) and the Echo's (lnStepOn)
   if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'current'].includes(a.kind)) return false;   // their objects strike
   if (a.r0 && Math.hypot((x - a.x) / a.r0, (y - a.y) / (a.r0 * 0.62)) <= 1) return false;   // a donut's safe middle

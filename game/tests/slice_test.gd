@@ -378,8 +378,8 @@ func bosses() -> void:
 		hero.safe_until = Game.now() + 100000             # keep him standing through the tour
 		hero.position = boss.position + Vector2(0, 30)
 		await frames(110)
-		var own: Dictionary = boss.get_script().get_script_constant_map().get("OWN", {})       # (and the moves that only this one has)
-		if (boss.state in ["windup", "strike", "rest", "move"] or own.has(boss.state)) and boss.marker != null:
+		var its: Dictionary = boss.get_script().get_script_constant_map()                      # (and the moves that only this one has)
+		if (boss.state in ["windup", "strike", "rest", "move"] or its.get("OWN", {}).has(boss.state) or boss.state in its.get("CLEAVING", [])) and boss.marker != null:
 			struck += 1
 		else:
 			print("  %s: state %s" % [bid, boss.state])
@@ -612,37 +612,80 @@ func hound() -> void:
 
 
 func thornmother() -> void:
-	# the Thornmother, rooted: she lashes who is near, sends thorns up under who is not, and weeps every third time
+	# the Thornmother, rooted: she lashes who is near, grows hedges and roots at him, weeps thorns all round her and calls the crows
 	Game.go("arena", "start", "thornmother")
 	await wait_for("arena.gd", 900)
 	var tm: Thornmother = get_tree().get_first_node_in_group("boss")
 	hero = get_tree().get_first_node_in_group("hero")
 	hero.max_hp = 1000
 	hero.hp = 1000
+	tm.rest_ms = 100000                                # (nothing by herself)
 	tm._rest(100000)
-	tm.attack_i = 0
 	var rooted := tm.position
-	var strikes := []
-	var hurts := []
-	var bursts := []
-	for at in [Vector2(40, 8), Vector2(20, 110), Vector2(-30, 10), Vector2(0, -60)]:
+	var stands := func(at: Vector2) -> void:
 		hero.position = rooted + at
+		hero.velocity = Vector2.ZERO
 		hero.safe_until = 0
 		hero.hurt_until = 0
 		hero.kb_px = 0
-		var hp_was := hero.hp
-		tm._windup(hero)
-		await until(func(): return tm.state == "strike" and tm.struck)
+		hero.hp = 1000
+	stands.call(Vector2(40, 8))
+	tm._does("lash", hero)
+	var lashed := 0
+	for i in 240:
 		await frames(1)
-		strikes.append(tm.attack)
-		hurts.append(hp_was - hero.hp)
-		for q in level().world.get_children():
-			if q is FX.OneShot and q.texture == Game.tex(Thornmother.BURST):
-				bursts.append([tm.attack, q.position - rooted])
-		tm._rest(100000)
-	check(strikes == ["lash", "slam", "weep", "slam"], "she lashes near, slams for thorns far off, and weeps every third time %s" % [strikes])
-	check(hurts.min() == tm.damage and hurts.max() == tm.damage, "each of them takes who stands still %s" % [hurts])
-	check(bursts == [["slam", Vector2(20, 110)], ["slam", Vector2(0, -60)]], "and the thorns burst out under him %s" % [bursts])
+		if hero.hp < 1000:
+			lashed += 1
+			stands.call(Vector2(40, 8) if lashed < 2 else Vector2(96, 10))
+		if tm.state == "rest":
+			break
+	check(lashed == 3 and tm.position == rooted, "she lashes from one side, then from the other, and cracks at who has run away (%d)" % lashed)
+	stands.call(Vector2(60, 90))
+	tm._does("hedge", hero)
+	await frames(2)
+	var hedges: Array = level().world.get_children().filter(func(q): return q is Thornmother.Hedge)
+	check(hedges.size() == 2 and hedges.all(func(h): return h.far > 100.0 and h.lane.radius == 20.0), "broad strips run from her to the walls (%d)" % hedges.size())
+	await until(func(): return tm.struck, 120)
+	hero.position = rooted + Vector2(150, -30)
+	await until(func(): return tm.state == "rest", 120)
+	var brambles: Array = get_tree().get_nodes_in_group("thorns").filter(func(q): return q.harm > 0)
+	check(brambles.size() > 20, "and stay there as hedges (%d brambles)" % brambles.size())
+	get_tree().call_group("thorns", "wither")
+	stands.call(Vector2(20, 110))
+	tm._does("root", hero)
+	await until(func(): return tm.struck, 120)
+	await frames(2)
+	var roots: Array = level().world.get_children().filter(func(q): return q is Thornmother.Root)
+	var burst_open := {}
+	for i in 220:
+		await frames(1)
+		for r in roots:
+			if is_instance_valid(r):
+				burst_open[r] = r.at.size() - 1
+		if i == 100:
+			hero.position = rooted + Vector2(-120, 60)
+	check(roots.size() == 2 and burst_open.values().min() == 9 and hero.hp < 1000, "two roots creep after him and burst open piece by piece %s" % [burst_open.values()])
+	stands.call(Vector2(10, 8))
+	tm._does("weep", hero)
+	await until(func(): return tm.struck, 160)
+	var at_her_feet := hero.hp
+	stands.call(Vector2(90, 30))
+	tm._does("weep", hero)
+	await until(func(): return tm.struck, 160)
+	check(at_her_feet == 1000 and hero.hp < 1000, "she weeps thorns as far as half the clearing, but nobody is hit at her feet (%d, %d)" % [at_her_feet, hero.hp])
+	await until(func(): return tm.state == "calls", 60)
+	await frames(2)
+	check(tm.pack.size() == 7 and tm.pack.filter(func(w): return w.kind == "shadow-crow").size() == 5, "and seven come to help her (%d)" % tm.pack.size())
+	tm.hp = tm.max_hp / 2
+	tm._next(hero)
+	check(tm.roused and tm.state == "sobs", "at half her HP the thorns grow wild")
+	await until(func(): return tm.state == "calls", 160)
+	await frames(2)
+	check(tm.pack.size() == 13, "then it is the whole flock (%d)" % tm.pack.size())
+	for w in tm.pack:
+		w.hp = 0
+		w.fall()
+	tm._rest(100000)
 	hero.position = rooted + Vector2(26, 0)
 	hero.dir = 4
 	whole = tm.hp
@@ -680,17 +723,48 @@ func sentinel() -> void:
 		hero.hurt_until = 0
 		hero.kb_px = 0
 		hero.hp = 1000
-	face_off.call(Vector2(110, 170), Vector2(40, 6))
+	var chain := func() -> Array:                      # the drawings of one chain, and how many blows it had
+		var shown := {}
+		var blows := 0
+		while ss.state in Sentinel.CLEAVING:
+			blows = maxi(blows, ss.n + 1)
+			shown[ss.anim] = true
+			await frames(1)
+		return [shown.keys(), blows]
+	ss.rest_ms = 100000
+	face_off.call(Vector2(60, 170), Vector2(40, 6))
 	ss._next(hero)
-	await until(func(): return ss.state == "strike" and ss.struck)
-	check(ss.attack == "cleave" and hero.hp == 1000 - roundi(ss.damage * 1.3), "he cleaves who is near (%s, %d)" % [ss.attack, 1000 - hero.hp])
-	face_off.call(Vector2(60, 230), Vector2(96, 10))
+	var first := ss.attack == "cleave" and ss.state == "cleaves"
+	await until(func(): return hero.hp < 1000)
+	check(first and ss.n == 1 and hero.hp == 1000 - roundi(ss.damage * float(Sentinel.HARM["cleave"])), "he cleaves who is near (%s, %d)" % [ss.attack, 1000 - hero.hp])
+	var there := ss.position
+	var did: Array = await chain.call()
+	check(did[1] == 4 and did[0].has("back") and did[0].has("chop") and ss.position.distance_to(there) > 8.0, "and goes on: four blows, from one side and the other, a step nearer each time (%d %s %s)" % [did[1], did[0], ss.position])
+	check(hero.hp <= 1000 - 2 * roundi(ss.damage * float(Sentinel.HARM["cleave"])), "who stands there is cut again and again (%d)" % (1000 - hero.hp))
+	face_off.call(Vector2(20, 170), Vector2(70, 0))
+	ss._cleaves(hero)
+	hero.position = Vector2(230, 170)
+	await until(func(): return ss.state == "stuck")
+	var far_off := hero.position.distance_to(ss.position)
+	await until(func(): return ss.state == "rest")
+	check(far_off > 90.0 and hero.hp == 1000 - roundi(ss.damage * float(Sentinel.HARM["rift"])), "the last one splits the ground as far as he stands (%d px, %d)" % [far_off, 1000 - hero.hp])
+	face_off.call(Vector2(20, 170), Vector2(70, 0))
+	ss._cleaves(hero)
+	await until(func(): return ss.state == "lifts" and ss.struck)
+	hero.position += Vector2(0, 34)
+	hero.hp = 1000
+	hero.safe_until = 0
+	await until(func(): return ss.state == "rest")
+	check(hero.hp == 1000, "who has walked out of its lane by then is safe")
+	face_off.call(Vector2(20, 230), Vector2(96, 10))
 	ss.again["rush"] = 0
 	ss._brace(hero)
 	await until(func(): return ss.state == "windup")
-	check(ss.attack == "bash" and hero.hp == 1000 - roundi(ss.damage * 1.2) and ss.position.x > 150 and not ss.crashes, "he rushes who is far, runs him down and stops past him %s" % ss.position)
+	check(ss.attack == "bash" and hero.hp == 1000 - roundi(ss.damage * 1.2) and ss.position.x > 135 and not ss.crashes, "he rushes who is far, runs him down and stops past him %s" % ss.position)
 	await until(func(): return ss.state == "roll")
-	check(ss.marker.radius == Sentinel.WAVES[1], "he stamps, and the second wave goes further")
+	check(ss.marker.radius == Sentinel.WAVES[1] and ss.marker.hole == Sentinel.WAVES[0], "he stamps, and the second wave goes further")
+	await until(func(): return ss.state == "rest")
+	check(ss.wave == Sentinel.QUAKES[0], "and a third beyond it (%d)" % ss.wave)
 	face_off.call(Vector2(235, 256), Vector2(-3, -76))
 	ss._brace(hero)
 	hero.position.x -= 60
@@ -711,10 +785,10 @@ func sentinel() -> void:
 	ss.take_hit(ss.max_hp / 2, hero.position, {"hitstop_ms": 0}, 0)
 	ss._next(hero)
 	var splits := ss.roused and ss.state == "coil"
-	face_off.call(Vector2(110, 170), Vector2(40, 6))
-	ss._begin("cleave", hero)
-	await until(func(): return ss.state in ["coil", "rest"])
-	check(splits and ss.state == "coil", "from half his HP on every cleave ends in the whirlwind")
+	face_off.call(Vector2(60, 170), Vector2(40, 6))
+	ss._cleaves(hero)
+	did = await chain.call()
+	check(splits and did[1] == 6 and ss.state == "coil", "from half his HP on it is six, and every chain ends in the whirlwind (%d %s)" % [did[1], ss.state])
 	face_off.call(Vector2(120, 262), Vector2(0, 41))
 	ss._coil()
 	await until(func(): return ss.state == "daze")
@@ -752,10 +826,12 @@ func bramblebeast() -> void:
 		hero.hp = 1000
 	var hurt := func(of: String) -> int:
 		return 1000 - roundi(bb.damage * float(Bramblebeast.HARM[of]))
-	stand_off.call(Vector2(90, 170), Vector2(40, 4))
+	bb.rest_ms = 100000
+	stand_off.call(Vector2(90, 170), Vector2(60, 4))
 	bb._next(hero)
-	await until(func(): return bb.state == "strike" and bb.struck)
+	await until(func(): return bb.state == "tosses" and bb.struck)
 	check(bb.attack == "gore" and hero.hp == hurt.call("gore"), "he gores who is near (%s, %d)" % [bb.attack, 1000 - hero.hp])
+	check(get_tree().get_nodes_in_group("thorns").size() > 15, "all the ground before him is torn up (%d)" % get_tree().get_nodes_in_group("thorns").size())
 	var landed := hero.position
 	var high := 0.0
 	while Game.now() < hero.toss_from + Hero.TOSS_MS or hero.sprite.position.y < 0.0:
@@ -769,7 +845,7 @@ func bramblebeast() -> void:
 	check(hero.hp == hurt.call("stampede") and bb.position.x > 150 and not bb.crashes, "he charges who is far, runs him down and past him %s" % bb.position)
 	var there := bb.position
 	await until(func(): return bb.state in ["halt", "daze"])
-	check(bb.position.distance_to(there) > 24.0 and bb.runs == 1, "then he wheels round and charges again %s" % bb.position)
+	check(bb.position.distance_to(there) > 24.0 and bb.runs == Bramblebeast.RUNS[0] - 1, "then he wheels round and charges again %s" % bb.position)
 	stand_off.call(Vector2(233, 270), Vector2(0, -90))
 	bb._stampede(hero)
 	hero.position.x -= 70
@@ -780,7 +856,10 @@ func bramblebeast() -> void:
 	check(bb.rays.filter(func(m): return m.visible).size() == Bramblebeast.RAYS[0] and bb.rays[0].holds(hero.position) and bb.rays[0].holds(hero.position + Vector2(0, 9)), "broad strips show where his thorns will fly, one of them over Lio")
 	await until(func(): return hero.hp < 1000)
 	check(bb.attack == "quills" and hero.hp == hurt.call("quills"), "his thorns fly out all round him (%d)" % (1000 - hero.hp))
-	await frames(40)
+	await until(func(): return bb.state == "again")
+	check(not bb.rays[0].holds(hero.position) and bb.rays[0].holds(bb.position + Vector2.from_angle(PI / Bramblebeast.RAYS[0]) * Vector2(1, Boss.Marker.FLAT_RING) * 90.0), "then others, between the first")
+	await until(func(): return bb.state == "rest")
+	await frames(30)
 	var grown: Array = get_tree().get_nodes_in_group("thorns")
 	hero.position = grown[0].position
 	hero.safe_until = 0
@@ -798,14 +877,26 @@ func bramblebeast() -> void:
 	hero.kb_px = 0
 	hero.safe_until = 0
 	hero.hp = 1000
-	var inside: bool = not bb.marker.holds(bb.position + Vector2(20, 0)) and bb.marker.holds(bb.position + Vector2(58, 0))
+	var inside: bool = not bb.marker.holds(bb.position + Vector2(60, 0)) and bb.marker.holds(bb.position + Vector2(100, 0))
 	await until(func(): return bb.state == "rest")
 	check(rolled and inside and hero.hp == 1000, "he rolls over who stays at his side, then the thorns come up further out, and it is safe inside")
 	stand_off.call(Vector2(120, 150), Vector2(0, 80))
 	bb.take_hit(bb.max_hp / 2, hero.position, {"hitstop_ms": 0}, 0)
 	bb._next(hero)
-	await until(func(): return bb.pack.size() == 2)
-	check(bb.roused and bb.attack == "squeal" and bb.pack.all(func(w): return w.kind == "thorn-boar" and level().camera.bounds.grow(-4).has_point(w.position)), "from half his HP on he calls the thorn boars")
+	await until(func(): return bb.pack.size() > 0)
+	check(bb.roused and bb.attack == "squeal" and bb.pack.size() == Bramblebeast.BOARS[1] and bb.pack.all(func(w): return w.kind == "thorn-boar" and level().camera.bounds.grow(-4).has_point(w.position)), "at half his HP he calls the herd (%d)" % bb.pack.size())
+	hero.position = Vector2(120, bb.pack[3].position.y)
+	hero.hp = 1000
+	hero.safe_until = 0
+	var came: float = bb.pack[2].position.x
+	await until(func(): return hero.hp < 1000, 240)
+	check(hero.hp == hurt.call("herd") or hero.hp == 1000 - 2 * roundi(bb.damage * float(Bramblebeast.HARM["herd"])), "who stands in a boar's way is run down (%d)" % (1000 - hero.hp))
+	await until(func(): return bb.pack[2].position.x > came + 300.0, 300)
+	check(bb.pack[2].position.x > came + 300.0, "they run right across, from wall to wall (%d px)" % (bb.pack[2].position.x - came))
+	var boar: Foe = bb.pack[2]
+	await until(func(): return boar.goes_at >= 0, 400)
+	boar.take_hit(1, hero.position, {"hitstop_ms": 0}, 300)
+	check(boar.goes_at < 0 and not boar.lane.visible, "a blow stops one")
 	bb.take_hit(9999, hero.position, {"hitstop_ms": 0}, 0)
 	await until(func(): return bb.freed != null, 600)
 	check(bb.freed != null and bb.freed.entry["name"] == "Truffle" and bb.freed.facing in ["left", "right"] and bb.pack.all(func(w): return not is_instance_valid(w) or w.dead),

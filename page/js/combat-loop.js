@@ -6,7 +6,7 @@
 function cbBot(onlyStep) {
   const h = cb.hero, M = cbMoves(), melee = cbMelee();
   const threat = cb.enemies.find(e => e.swing && !e.swing.bell && e.swing.hit - cb.g < 120 && e.swing.hit - cb.g > 30 && Math.hypot(e.swing.x - h.x, e.swing.y - h.y) < 18);
-  const bossHit = cb.enemies.find(e => e.boss && e.act && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && cbBossIn(e, e.act, h.x, h.y))
+  const bossHit = cb.enemies.find(e => e.boss && e.act && !e.dead && (!e.act.struck || ['cleaves', 'quake'].includes(e.act.kind)) && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && cbBossIn(e, e.act, h.x, h.y))
     || cb.objs.find(o => o.gbBolt && !o.gone && Math.hypot(o.x - h.x, o.y - h.y) < 22)
     || cb.enemies.find(e => e.shadow && e.act && e.act.hit && !e.dead && !e.act.struck && e.act.hit - cb.g < 130 && e.act.hit - cb.g > 20 && e.act.inArea && e.act.inArea(h.x, h.y));
   const ground = cb.objs.find(o => o.thorn && !o.burst && o.dmg && o.hit - cb.g < 130 && o.hit - cb.g > 20 && o.inArea(h.x, h.y));
@@ -86,14 +86,14 @@ function cbFrame(dt) {
   }
   // the dummies
   const frozenTime = cb.g < cb.timestopUntil;
-  if (cb.g >= (cb.tokensAt || 0)) {                 // fair crowds: the three nearest shadows may attack, the rest circle
-    cb.tokensAt = cb.g + 400;
-    alive().filter(e => e.shadow).sort((p, q) => dist(p, h) - dist(q, h)).forEach((e, k) => { e.token = k < 3 || !!e.act; });
+  if (cb.g >= (cb.tokensAt || 0)) {                 // fair crowds: the three nearest shadows may attack (five of those that a boss has called), the rest circle
+    cb.tokensAt = cb.g + 400; const turn = cb.enemies.some(e => e.boss) ? 5 : 3;
+    alive().filter(e => e.shadow).sort((p, q) => dist(p, h) - dist(q, h)).forEach((e, k) => { e.token = k < turn || !!e.act; });
   }
   for (const e of cb.enemies) {
     if (e.dead) continue;
     if (frozenTime) { if (e.swing) e.swing.hit += step; e.nextSwing += step; if (e.act) { e.act.g0 += step; e.act.hit += step; e.act.end += step; } continue; }          // (its move stands still too, and goes on from there: it had run on unseen, past what it was about to do)
-    if (cb.real < (e.stopUntil || 0)) { if (e.swing) e.swing.hit += step; e.nextSwing += step; if (e.kb) e.kb.until += step; if (['trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library', 'burden', 'party', 'thousand', 'rampart', 'veto', 'bargain'].includes(e.act?.kind)) e.act.g0 += step; continue; }   // its own hit stop
+    if (cb.real < (e.stopUntil || 0)) { if (e.swing) e.swing.hit += step; e.nextSwing += step; if (e.kb) e.kb.until += step; if (['cleaves', 'quake', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library', 'burden', 'party', 'thousand', 'rampart', 'veto', 'bargain'].includes(e.act?.kind)) e.act.g0 += step; continue; }   // its own hit stop
     if (e.yank) { const k = Math.min(1, (cb.g - e.yank.g0) / e.yank.ms); e.x = e.yank.fx + (e.yank.tx - e.yank.fx) * k; e.y = e.yank.fy + (e.yank.ty - e.yank.fy) * k; if (k >= 1) e.yank = null; continue; }
     if (e.carried) continue;
     if (e.kb && cb.g < e.kb.until) {                 // knocked back: walls and other enemies stop it (a Crash if it can)
