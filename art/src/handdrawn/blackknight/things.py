@@ -1,13 +1,19 @@
 """What the Black Knight's fight is played with, for the game (game/scripts/actors/black_knight.gd, lesson.gd) and the preview page (page/js/combat-knight.js). The duel
 is a lesson, and the snow is a page of Aldric's journal: what he will strike is drawn on it before he strikes, with the one place to stand.
 
-    sprites/enemies/black-knight-dial.png    the circle that a fencing master draws on the floor, and in it the Keepers' sun, in cells of 184 x 120, its middle at (92, 60):
-                                             it comes behind the point of his sword as he turns (8), its lines run through it (3), all of it (1), it lights up (1), it goes (3)
+    sprites/enemies/black-knight-dial.png    the circle that a fencing master draws on the floor, as wide as the road, and in it the Keepers' sun, in cells of 356 x 226, its
+                                             middle at (178, 113): it comes behind the point of his sword as he turns (8), its lines run through it (3), all of it (1), it lights
+                                             up (1), it goes (3)
+    sprites/enemies/black-knight-wave.png    what goes out from his blade over all that was red, up to the circle, in cells of 384 x 254, his feet at (192, 127): the five ways that
+                                             he strikes, from the right clockwise, six drawings; black fire
+    sprites/enemies/black-knight-dawn.png    the same, turned to gold
+    sprites/enemies/black-knight-slash.png   a cut that has left the blade, the great one, in cells of 120 x 120, its middle at (60, 60): sixteen ways; black fire (3), gold (3)
+    sprites/enemies/black-knight-blaze.png   a tall flame, in cells of 40 x 64, its foot at (20, 58): six drawings; black, gold
     sprites/enemies/black-knight-feet.png    where to stand, and how: the left foot forward, in cells of 40 x 28, their middle at (20, 14): eight ways, from the right
                                              clockwise; the ones after these (1), these (2), and somebody stands in them (1)
     sprites/enemies/black-knight-ring.png    how long there still is, a ring that closes round them, in cells of 64 x 44, its middle at (32, 22): eight drawings
-    sprites/enemies/black-knight-flare.png   a cut that has left the blade, in cells of 72 x 72, its middle at (36, 36): sixteen ways; black fire (3), turned to gold (3)
-    sprites/enemies/black-knight-sun.png     the Dawnbreaker, in cells of 176 x 116, its middle on the ground at (88, 100): a black sun rises, eight drawings; and a gold one
+    sprites/enemies/black-knight-flare.png   a small one, for chapter 21, in cells of 72 x 72, its middle at (36, 36): sixteen ways; black fire (3), turned to gold (3)
+    sprites/enemies/black-knight-sun.png     the Dawnbreaker, in cells of 280 x 168, its middle on the ground at (140, 150): a black sun rises, eight drawings; and a gold one
     sprites/enemies/black-knight-flame.png   what goes on burning on the snow, in cells of 20 x 32, its foot at (10, 28): six drawings; black, gold
     sprites/enemies/black-knight-clang.png   steel on steel, in cells of 104 x 88, its middle at (52, 48): six drawings
     sprites/enemies/black-knight-page.png    a page of the journal, in cells of 48 x 60, its middle at (24, 30): four lessons, one a row; it opens (2), the pen draws (3),
@@ -45,7 +51,7 @@ TAU = math.tau
 RIM = 14                                            # px of canvas round a cell, so that the pen has room at its edges
 FLAT = .62                                          # the ground is seen so flat
 WAYS = ['side', 'down-side', 'down', 'down-side-left', 'side-left', 'up-side-left', 'up', 'up-side']                  # from the right clockwise
-WIDE, NEAR = 84, 84 * math.cos(math.radians(67.5))            # px: the circle, as far as his sword reaches; and the one that the star's lines leave free: there one stands
+WIDE, INNER, NEAR = 168, 168 * math.cos(math.radians(67.5)), 38            # px: the circle, as far as what he strikes goes; the one that the star's lines leave free; and the one in which one stands
 NIGHT = {'6': (72, 76, 120), '7': (92, 97, 143), '8': (105, 111, 157), '9': (120, 128, 173), '0': (172, 182, 218),          # the snow at night, calmer than he is
          'Y': (80, 84, 129), 'Z': (90, 95, 141)}                                                                              # trodden down
 SKY = [(19, 17, 40), (28, 25, 56), (39, 35, 74), (52, 47, 94), (68, 62, 114)]
@@ -77,7 +83,7 @@ def cell(cv, parts, least=()):
 
 
 # ---- the circle in the snow
-DIAL = 184, 120
+DIAL = 356, 226
 CORNERS = [(WIDE * math.cos(TAU * (k + .5) / 8), WIDE * math.sin(TAU * (k + .5) / 8)) for k in range(8)]             # of the star: between the eight ways
 CHORDS = [(k, (k + 3) % 8) for k in range(8)]        # each line of it leaves out two corners, and goes by the inner circle
 
@@ -97,9 +103,14 @@ def dial(i):
         q = near(cx + x), near(cy + y * FLAT)
         drawn[q] = max(k, drawn.get(q, 0))
     far = (i + 1) / 8 if i < 8 else 1
-    for m in range(int(1500 * far)):
-        a = TAU / 4 + TAU * m / 1500
-        put(WIDE * math.cos(a), WIDE * math.sin(a), 3 if i < 8 and m > 1500 * (far - 1 / 8) else 2)
+    for m in range(int(3000 * far)):                   # two lines, one inside the other, with the marks of a clock between them
+        a = TAU / 4 + TAU * m / 3000
+        new = i < 8 and m > 3000 * (far - 1 / 8)
+        put(WIDE * math.cos(a), WIDE * math.sin(a), 3 if new else 2)
+        put((WIDE - 8) * math.cos(a), (WIDE - 8) * math.sin(a), 2 if new else 1)
+        if m % 125 == 0:
+            for r in range(1, 8):
+                put((WIDE - r) * math.cos(a), (WIDE - r) * math.sin(a), 1)
     if i >= 8:
         long = (.36, .72, 1)[i - 8] if i < 11 else 1
         for a, b in CHORDS:                            # they run out from their middle, where one stands
@@ -108,12 +119,13 @@ def dial(i):
             for e in (p, q):
                 for x, y in walk(mid, mix(mid, e, long)):
                     put(x, y, 1 if i < 12 else 2)
-        for m in range(700):
-            a = TAU * m / 700
+        for m in range(1200):
+            a = TAU * m / 1200
+            put(INNER * math.cos(a), INNER * math.sin(a), 1 if i < 12 else 2)
             put(NEAR * math.cos(a), NEAR * math.sin(a), 2)
-        for k in range(8):
+        for k in range(8):                             # between the points of the star, so many hours: a short stroke, and a long one where one can stand
             a = TAU * k / 8
-            for r in (WIDE - 4.5, WIDE - 3, WIDE + 3, WIDE + 4.5):
+            for r in [WIDE + 2 + q * .5 for q in range(7)] + [NEAR + 3 + q * .5 for q in range(9)]:
                 put(r * math.cos(a), r * math.sin(a), 2)
     dim = {13: 2, 14: 3, 15: 5}.get(i, 0)
     tones = {1: (146, 132, 200), 2: (172, 154, 226), 3: (228, 210, 255)} if i < 12 else {1: (170, 130, 236), 2: (206, 176, 255), 3: (246, 236, 255)}
@@ -203,9 +215,9 @@ def tone_tongue(p, root, way, long, wide, bend, ch):
     p.tone(ribbon(line, [wide * (1 - (m / n) ** 1.5) for m in range(n)] + [0]), ch)
 
 
-def flare(k, gold, i):
+def flare(k, gold, i, K=1.0, size=72):
     """A crescent that flies flat over the ground, its round side first, and behind it what is left of where it just was: two more, thinner, and torn."""
-    cv = room(72, 72, 36, 36)
+    cv = room(size, size, size // 2, size // 2)
     heart, fire, edge, hot = FIRE[gold]
     t = TAU * k / 16
     c, s = math.cos(t), math.sin(t)
@@ -216,20 +228,22 @@ def flare(k, gold, i):
     def bow(name, back, R, half, wide, ragged, tones):
         """back: px behind the first; ragged: how deep the wind has bitten into its hollow side."""
         half = math.radians(half)
+        back, R, wide, ragged = back * K, R * K, wide * K, ragged * K
         fs = [half * (2 * m / 48 - 1) for m in range(49)]
 
         def deep(f, m, k_=1.0):
             w = wide * max(0.0, math.cos(f / half * math.pi / 2)) ** .8
             return w * k_ + ragged * max(0.0, math.cos(f / half * math.pi / 2)) * max(0, math.sin(m * .92 + i * TAU / 3 + back)) ** 2 * k_
-        outer = [at(8 - back - R + R * math.cos(f), R * math.sin(f)) for f in fs]
-        inner = [at(8 - back - R + (R - deep(f, m)) * math.cos(f), (R - deep(f, m)) * math.sin(f) * 1.0) for m, f in enumerate(fs)]
+        tip = 8 * K - back
+        outer = [at(tip - R + R * math.cos(f), R * math.sin(f)) for f in fs]
+        inner = [at(tip - R + (R - deep(f, m)) * math.cos(f), (R - deep(f, m)) * math.sin(f) * 1.0) for m, f in enumerate(fs)]
         p = Part(cv, name, edge=tones[1], gap=tones[0])
         p.fill(outer + inner[::-1], tones[0])
         if len(tones) > 2:
-            lip = [at(8 - back - R + (R - 2.6) * math.cos(f), (R - 2.6) * math.sin(f)) for f in fs[6:-6]]
-            core = [at(8 - back - R + (R - deep(f, m, .72)) * math.cos(f), (R - deep(f, m, .72)) * math.sin(f)) for m, f in enumerate(fs)][6:-6]
+            lip = [at(tip - R + (R - 2.6) * math.cos(f), (R - 2.6) * math.sin(f)) for f in fs[6:-6]]
+            core = [at(tip - R + (R - deep(f, m, .72)) * math.cos(f), (R - deep(f, m, .72)) * math.sin(f)) for m, f in enumerate(fs)][6:-6]
             p.tone(lip + core[::-1], tones[2])
-            p.tone(outer[8:-8] + [at(8 - back - R + (R - 1.5) * math.cos(f), (R - 1.5) * math.sin(f)) for f in fs[8:-8]][::-1], tones[3])
+            p.tone(outer[8:-8] + [at(tip - R + (R - 1.5) * math.cos(f), (R - 1.5) * math.sin(f)) for f in fs[8:-8]][::-1], tones[3])
         return p
     sway = (0, 1.2, -.8)[i]
     far = bow('far', 21 + sway, 15, 46, 2.0, 0, (fire, fire))
@@ -238,17 +252,91 @@ def flare(k, gold, i):
     bits = Part(cv, 'bits', edge=None, crease=False)
     for m, (a, b) in enumerate(((-17, 9), (-20, -6), (-24, 3), (-12, -15), (-27, -3), (-14, 15))):
         if (m + i) % 3:
-            x, z = at(a - 2 * ((m + i) % 3), b)
+            x, z = at((a - 2 * ((m + i) % 3)) * K, b * K)
             bits.stamp([edge if (m + i) % 2 else fire], near(x), near(z))
     return cell(cv, [far, mid, bits, first.tidy()])
 
 
-SUNS = [(24, -15, 0, 0), (40, -12, 8, 0), (50, -6, 21, 0), (53, -2, 30, 0), (54, 0, 32, 0), (55, 1, 27, 0), (62, 2, 22, 1), (72, 3, 11, 2)]             # how big, how high its middle, its rays; and at last there are only those
+def slash(k, gold, i):
+    return flare(k, gold, i, 1.62, 120)
+
+
+GOES = [(54, 22, .62), (98, 38, .92), (136, 40, 1), (160, 30, 1), (168, 15, 1), (168, 7, 1)]              # how far it has come, how deep it is, and how much of the fan it covers
+
+
+def wave(k, gold, i):
+    """What goes out from his blade, over all that was red: the crescent of the great cut, black in its heart, its round side first, and behind it the tongues that the wind
+    tears off it. At the circle it burns down to them."""
+    w, h, cx, cy = 384, 254, 192, 127
+    im = Image.new('RGBA', (w, h))
+    px = im.load()
+    heart, fire, edge, hot = (INK[c] for c in FIRE[gold])
+    far, deep, share = GOES[i]
+    way, half = TAU * k / 8, 1.4 * share
+    rnd = random.Random(k * 7 + 3)
+    licks = []                                         # each tongue: where it is on the arc, how long, how broad, how it leans
+    a = -half
+    while a < half:
+        licks.append((a, rnd.uniform(.35, 1) * (34, 40, 40, 38, 40, 30)[i], rnd.uniform(4.5, 8.5), rnd.uniform(-.35, .35)))
+        a += rnd.uniform(9, 16) / far
+    there = {}
+    for y in range(h):
+        for x in range(w):
+            gx, gy = x + .5 - cx, (y + .5 - cy) / FLAT
+            r = math.hypot(gx, gy)
+            if r > far or r < 14:
+                continue
+            a = (math.atan2(gy, gx) - way + math.pi) % TAU - math.pi
+            if abs(a) >= half:
+                continue
+            thin = math.cos(a / half * math.pi / 2) ** .55
+            body, d = deep * thin, far - r
+            if i < 4 and d <= body:                    # the crescent itself
+                there[x, y] = hot if d < 1.7 and abs(a) < half * .8 else edge if d < 3 else heart if d < body * .62 else fire
+                continue
+            if i >= 4 and d <= 2.2 and int((a + 4) * far / 7) % 3 < 2 + (i == 4) - 1:
+                there[x, y] = edge
+                continue
+            for at, long, broad, lean in licks:        # and what it leaves behind
+                root = body * .8 if i < 4 else 0
+                u = (d - root) / (long * (.4 + .6 * thin))
+                if 0 <= u < 1 and abs((a - at) * far - lean * (d - root)) < broad * (1 - u) ** .8:
+                    there[x, y] = fire if u > .3 or i < 4 else heart
+                    break
+            else:
+                back = far - deep - (24, 30, 34, 30, 0, 0)[i]
+                if 0 < i < 4 and abs(a) < half * .66 and 0 <= back - r < deep * .16 * math.cos(a / half / .66 * math.pi / 2) ** .6 + 1:            # where it was a moment ago
+                    there[x, y] = fire
+    for (x, y), c in there.items():
+        if c in (fire, heart) and any((x + p, y + q) not in there for p, q in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            c = edge
+        px[x, y] = (*c, 255)
+    return im
+
+
+def blaze(gold, i):
+    """A tall one: three tongues out of one root, and they take turns."""
+    cv = room(40, 64, 20, 58)
+    heart, fire, edge, hot = FIRE[gold]
+    p = Part(cv, 'blaze', edge=edge)
+    high, wide = [(12, 9), (32, 11), (48, 12), (43, 11), (28, 9), (12, 6)][i]
+    lean = (.1, -.3, .34, -.38, .4, -.2)[i]
+    turn = (-1) ** i
+    tongue(p, (0, 0), math.pi / 2, high, wide, lean, fire)
+    if high > 20:
+        tongue(p, (6.5 * turn, 0), math.pi / 2 - .2 * turn, high * .62, wide * .8, .7 * turn, fire)
+        tongue(p, (-7 * turn, 0), math.pi / 2 + .26 * turn, high * .42, wide * .72, -.75 * turn, fire)
+        tone_tongue(p, (0, 0), math.pi / 2, high * .66, wide * .55, lean, heart)
+        tone_tongue(p, (6.5 * turn, 0), math.pi / 2 - .2 * turn, high * .36, wide * .42, .7 * turn, heart)
+    return cell(cv, [p.tidy()])
+
+
+SUNS = [(37, -23, 0, 0), (62, -18, 12, 0), (77, -9, 32, 0), (82, -3, 46, 0), (83, 0, 48, 0), (84, 2, 41, 0), (95, 3, 33, 1), (110, 5, 17, 2)]             # how big, how high its middle, its rays; and at last there are only those
 RAYS = [(10, .62), (26, 1.1), (42, .6), (58, 1.14), (74, .62), (90, 1.2), (106, .62), (122, 1.14), (138, .6), (154, 1.1), (170, .62)]                 # long and short by turns, as on the Keepers' cloaks
 
 
 def sun(gold, i):
-    cv = room(176, 116, 88, 100)
+    cv = room(280, 168, 140, 150)
     heart, fire, edge, hot = FIRE[gold]
     big, up, long, gone = SUNS[i]
     p = Part(cv, 'sun', edge=edge)
@@ -266,23 +354,23 @@ def sun(gold, i):
         r = big - (5 if not gone else 0)
         root = r * math.cos(a), max(1.5, up + r * math.sin(a))
         lean = .22 * math.sin(i * 1.3 + m * 1.7)
-        broad = (13 if k > 1 else 9) if not gone else 6 if gone == 1 else 4
+        broad = (20 if k > 1 else 14) if not gone else 9 if gone == 1 else 6
         tongue(p, root, a, far + 5, broad, lean, fire)
         if gone < 2:
             tone_tongue(p, (r * .985 * math.cos(a), max(1.5, up + r * .985 * math.sin(a))), a, (far + 5) * .66, broad * .5, lean, heart)
-    if not gone and big > 30:
-        p.tone(disc(big - 4.5), heart)
+    if not gone and big > 45:
+        p.tone(disc(big - 6), heart)
         rings = {1: [(.5, edge)], 2: [(.36, hot), (.66, edge)], 3: [(.3, hot), (.56, edge), (.8, fire)], 4: [(.56, edge), (.8, edge)], 5: [(.84, edge)]}[i]
         for q, ch in rings:                            # rings of light run out through it, as on water
             r = big * q
-            p.tone(ribbon([(r * math.cos(math.pi * m / 30), max(0, up + r * math.sin(math.pi * m / 30))) for m in range(31)], [1.7] * 31), ch)
+            p.tone(ribbon([(r * math.cos(math.pi * m / 40), max(0, up + r * math.sin(math.pi * m / 40))) for m in range(41)], [2.1] * 41), ch)
     bits = Part(cv, 'bits', edge=None, crease=False)
     if i > 3:                                          # and it goes up in sparks
         rnd = random.Random(3)
-        for m in range(34):
-            a, r = math.pi * (m + rnd.random()) / 34, rnd.uniform(18, 56) * (.72 + .1 * (i - 4))
+        for m in range(64):
+            a, r = math.pi * (m + rnd.random()) / 64, rnd.uniform(28, 86) * (.72 + .1 * (i - 4))
             z = up + r * math.sin(a) + 7 * (i - 4) * rnd.random()
-            if (m + i) % 4 and (i > 5 or r > big - 4) and z < 96:
+            if (m + i) % 4 and (i > 5 or r > big - 4) and z < 146:
                 bits.stamp([hot if m % 5 == 0 else edge if m % 2 else fire], near(r * math.cos(a) * 1.15), near(max(1, z)))
     return cell(cv, [p.tidy() if not gone else p, bits])
 
@@ -770,7 +858,9 @@ def guard(i, right):
 
 ROWS = {
     'dial': [[(dial, j * 8 + i) for i in range(8)] for j in range(2)], 'feet': [[(feet, k, i) for i in range(4)] for k in range(8)], 'ring': [[(ring, i) for i in range(8)]],
-    'flare': [[(flare, k, g, i) for g in (0, 1) for i in range(3)] for k in range(16)], 'sun': [[(sun, g, i) for i in range(8)] for g in (0, 1)], 'flame': [[(flame, g, i) for i in range(6)] for g in (0, 1)],
+    'flare': [[(flare, k, g, i) for g in (0, 1) for i in range(3)] for k in range(16)], 'slash': [[(slash, k, g, i) for g in (0, 1) for i in range(3)] for k in range(16)],
+    'wave': [[(wave, k, 0, i) for i in range(6)] for k in range(5)], 'dawn': [[(wave, k, 1, i) for i in range(6)] for k in range(5)], 'blaze': [[(blaze, g, i) for i in range(6)] for g in (0, 1)],
+    'sun': [[(sun, g, i) for i in range(8)] for g in (0, 1)], 'flame': [[(flame, g, i) for i in range(6)] for g in (0, 1)],
     'clang': [[(clang, i) for i in range(6)]], 'page': [[(page, k, i) for i in range(8)] for k in range(4)], 'word': [[(word, ch, t) for ch in LETTERS] for t in (0, 1)],
     'glow': [[(glow, v, a, i) for a, n in (('walk', 8), ('lunge_windup', 3)) for i in range(n)] for v in WAYS], 'beacon': [[(beacon, i) for i in range(4)]], 'snow': [[(ground,)]], 'peak': [[(peak,)]], 'caps': [[(caps, k) for k in range(2)]],
     'guard': [[(guard, i, r) for i in range(2)] for r in (False, True)],

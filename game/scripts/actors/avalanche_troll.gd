@@ -4,12 +4,15 @@ extends Boss
 ## winter, and the shadow has woken him too early. All he does goes as an avalanche goes: it starts small, and grows as it rolls. So he is safest to be near,
 ## and whoever runs away from him has it all come down on them at its biggest. What it is made of is in drift.gd. The numbers are the preview page's, too
 ## (page/js/boss-data.js, combat-troll.js):
-## Snow Shovel: he digs three snowballs out of the floor at him. They take along all the snow in their way. As long as one is smaller than Lio, a blow sends it
+## Snow Shovel: he digs five snowballs out of the floor at him. They take along all the snow in their way. As long as one is smaller than Lio, a blow sends it
 ## back, and it still grows: then it bowls him over. If it is bigger, it rolls Lio up, until he cuts himself out, or a wall does it.
 ## Thump: both fists, and the snow jumps in a ring: too low to matter round his fists, over Lio's head at the walls. Behind a heap or a column nothing comes.
 ## Tumble: he curls up, and comes himself, and every time he has crossed the floor he is bigger. Into a column, and it is over.
-## Snow Angel: up he goes, down he comes flat on his belly, and up and down go his arms and legs. Over his head and between his feet one is safe.
-## The Slide: all winter's snow has gathered over the back wall. He pounds on the floor until it breaks off. And then he is tired: Forty Winks.
+## At each wall small ones fall off him, and roll away.
+## Snow Angel: up he goes, down he comes flat on his belly, small ones roll out from under him all round, and up and down go his arms and legs. Over his head
+## and between his feet one is safe from those.
+## The Slide: all winter's snow has gathered over the back wall. He pounds on the floor until it breaks off, in two waves or three. And then he is tired:
+## Forty Winks.
 
 ## The states of its moves: ms in the first and the second half of the fight, the action, and which of its drawings are shown over that
 ## time (none: it loops, or has a way of its own).
@@ -18,27 +21,27 @@ const OWN := {
 	"peeps": [900, 900, "idle", []],
 	"stirs": [560, 560, "idle", []],
 	"roars": [1660, 1494, "roar", [0, 1, 2, 3, 4, 3, 4, 3, 4, 5]],
-	"walks": [1500, 1200, "walk", []],
-	"scoops": [664, 500, "shovel_windup", [0, 1, 2, 3]],
+	"walks": [1000, 800, "walk", []],
+	"scoops": [800, 640, "shovel_windup", [0, 1, 2, 3]],
 	"shovels": [498, 498, "shovel", [0, 1, 2, 3, 4, 5]],
 	"backhands": [498, 498, "backhand", [0, 1, 2, 3, 4, 5]],
-	"lifts": [700, 540, "pound_windup", [0, 1, 2, 3]],
-	"again": [332, 332, "pound_windup", [1, 2, 3, 3]],
+	"lifts": [760, 620, "pound_windup", [0, 1, 2, 3]],
+	"again": [500, 420, "pound_windup", [1, 2, 3, 3]],
 	"thumps": [498, 498, "pound", [0, 1, 2, 3, 4, 5]],
 	"curls": [249, 249, "curl", [0, 1, 2]],
-	"locks": [600, 480, "idle", []],
+	"locks": [620, 500, "idle", []],
 	"tumbles": [0, 0, "idle", []],
 	"reels": [332, 332, "death", [0, 1, 2, 3]],
 	"dazed": [0, 0, "daze", []],                       # (as long as `dizzy` says)
 	"crouches": [415, 332, "leap", [0, 0, 1, 1, 1]],
 	"leaps": [332, 332, "leap", [2, 3, 3, 3]],
 	"looms": [900, 760, "idle", []],
-	"falls": [350, 330, "idle", []],
+	"falls": [720, 620, "idle", []],
 	"sweeps": [747, 747, "idle", []],
 	"lies": [1100, 900, "idle", []],
-	"calls": [700, 540, "pound_windup", [0, 1, 2, 3]],
+	"calls": [760, 620, "pound_windup", [0, 1, 2, 3]],
 	"brings": [498, 498, "pound", [0, 1, 2, 3, 4, 5]],
-	"slides": [2750, 3300, "roar", [0, 1, 2, 3, 4, 3, 4, 3, 4, 3, 4, 5]],
+	"slides": [3350, 4250, "roar", [0, 1, 2, 3, 4, 3, 4, 3, 4, 3, 4, 5]],
 	"naps": [3000, 2600, "nap", []],
 	"wakes": [332, 332, "wake", [0, 1, 2, 3]],
 }
@@ -54,22 +57,30 @@ const TURNS := ["shovel", "thump", "tumble", "shovel", "angel", "slide"]        
 const HANGS := [0, 1, 2, 2, 3, 3]                      # and how much snow hangs over the wall by then
 const WALKS := 30.0                                    # px a second: his knuckles are drawn to hold the ground at this
 const NEAR := 62.0                                     # px: he comes as near as this first
-const SCOOP := 50.0                                    # px: so far his hand sweeps round before him,
+const SCOOP := 84.0                                    # px: so far his hand sweeps round before him, and the snow that it throws up,
 const WIDE := 1.05                                     # and so far to either side (radians)
-const FAN := [-0.49, 0.0, 0.49]                        # his three snowballs, round the way to Lio
-const THROWS := [74.0, 84.0]                           # px a second
+const FAN := [-0.77, -0.385, 0.0, 0.385, 0.77]         # his five snowballs, round the way to Lio,
+const BACK := [-0.58, -0.19, 0.19, 0.58]               # and those from the back of his hand
+const THROWS := [78.0, 89.0]                           # px a second
 const FISTS := 37.0                                    # px ahead: there they come down
-const THUMP := 22.0
-const ROLLS := 206.0                                   # px a second
-const BALLS := [20.0, 27.0, 35.0]                      # px from his middle, rolled up, each time a bit more
-const LEGS := [3, 5]                                   # so often he comes over the floor
+const THUMP := 44.0
+const THUMPS := [2, 3]                                 # so often
+const ROLLS := 217.0                                   # px a second
+const BALLS := [27.0, 37.0, 48.0]                      # px from his middle, rolled up, each time a bit more
+const LEGS := [4, 6]                                   # so often he comes over the floor
+const SHEDS := [2, 3]                                  # so many small ones fall off him at each wall,
+const ROUND := [7, 9]                                  # and roll away from under his belly
 const DIZZY := [1700, 2300]                            # ms it goes round after that; and after a column, or his own snowball
 const LOCKS := 380                                     # ms: his later legs start after this
 const LOOMS := 92.0                                    # px a second: his shadow follows Lio
-const FLOPS := [1, 2]
+const FLOPS := [2, 3]
+const FLOPR := 84.0                                    # px from his middle: all of him, and the snow that he throws up
 const QUAKE := 1080                                    # ms from his fists to the first snow
-const BOWLED := 0.05                                   # of his HP: what his own snowball does to him,
-const BUMPED := 0.02                                   # and one that is still small
+const WAVES := [2, 3]                                  # so many,
+const EACH := 900                                      # and ms from one to the next
+const BOWLED := 0.03                                   # of his HP: what his own snowball does to him,
+const BUMPED := 0.015                                  # and one that is still small
+const MOST := 13                                       # snowballs at once
 
 var roused := false                                    # the second half of the fight
 var turn_i := 0
@@ -82,14 +93,15 @@ var post := Rect2()                                    # and this column stands 
 var turn := 0.0
 var dizzy := 0
 var at_ := Vector2.ZERO                                # his shadow
-var second := false                                    # (the slide's second wave has begun)
+var waves := 0                                         # so many of the avalanche's have begun
+var back_ := 2                                         # that way he strikes with the back of his hand
 var snow := Drift.Snow.new()
 var flakes := Drift.Flakes.new()
 var cornice := Drift.Cornice.new()
 var sleeper := Drift.Sleeper.new()
 var shade: Drift.Shade
 var caps: Array[Drift.Cap] = []
-var rolled := Drift.picture("ball", Vector2i(100, 100), Vector2i(50, 84))
+var rolled := Drift.picture("ball", Vector2i(128, 128), Vector2i(64, 110))
 var angel := Drift.picture("angel", Vector2i(160, 120), Vector2i(80, 64))
 var stars: Array[Drift.Stars] = [Drift.Stars.new(), Drift.Stars.new()]
 
@@ -97,7 +109,7 @@ var stars: Array[Drift.Stars] = [Drift.Stars.new(), Drift.Stars.new()]
 func _ready() -> void:
 	super()
 	high = 34.0
-	rest_ms = 600
+	rest_ms = 380
 	for k in ["ball", "snowball", "heap", "burst", "puff", "angel", "sleeper", "cornice", "snow", "far", "caps", "clod", "word"]:
 		pages.append(Game.tex(Drift.SHEET % k))
 	position = SPOT
@@ -222,18 +234,38 @@ func shakes_off(c: Rect2) -> void:
 
 func heaps(at: Vector2, size_: int) -> void:
 	## One more, where there is room for it; the oldest falls apart then.
-	at = at.clamp(Vector2(Stage.LEFT + 18, 58), Vector2(Stage.RIGHT - 18, 286))
+	at = at.clamp(Vector2(Stage.LEFT + 24, 58), Vector2(Stage.RIGHT - 24, 286))
 	if not _free(at, 22.0) or here() and ((at - global_position) / Vector2(1, 0.6)).length() < 46.0:
 		return
 	var all := get_tree().get_nodes_in_group("heaps")
-	if all.any(func(h): return h.global_position.distance_to(at) < 22.0):
+	if all.any(func(h): return h.global_position.distance_to(at) < 28.0):
 		return
-	if all.size() >= 5:
+	if all.size() >= 6:
 		all[0].breaks()
 	var h := Drift.Heap.new()
 	h.size = size_
 	h.position = at.round()
 	get_parent().add_child(h)
+
+
+func spreads(at: Vector2, from: float, n: int, flat: float, turn_: float, all := TAU) -> void:
+	## Small ones, all round or half round: they roll away from there, and grow.
+	if get_tree().get_nodes_in_group("balls").size() >= MOST:
+		return
+	for i in n:
+		var to := Vector2.from_angle(turn_ + (i * TAU / n if all == TAU else all * (float(i) / (n - 1) - 0.5)))
+		var p := at + to * Vector2(from, from * flat)
+		if Rect2(Stage.LEFT + 14, 50, 372, 238).has_point(p) and _free(p, 20.0):
+			_ball(p, to)
+
+
+func _ball(p: Vector2, to: Vector2) -> void:
+	var b := Drift.Ball.new()
+	b.it = self
+	b.way = to
+	b.goes_ = THROWS[int(roused)]
+	b.position = p
+	get_parent().add_child(b)
 
 
 # ---- how he goes on
@@ -281,7 +313,7 @@ func _rest(ms: int) -> void:
 func _next(hero: Hero) -> void:
 	if not roused and hp * 2 <= max_hp:                # the nightcap slips: now he is properly awake
 		roused = true
-		rest_ms = 420
+		rest_ms = 260
 		turn_i = TURNS.find("slide")
 		walked = false
 		flakes.many = 110
@@ -308,7 +340,7 @@ func _begin_turn(hero: Hero) -> void:
 			_enter("scoops")
 			marker.fan(global_position, SCOOP, hero.global_position - global_position, WIDE)
 		"thump":
-			left_ = 2 if roused else 1
+			left_ = THUMPS[int(roused)]
 			_enter("lifts")
 			marker.mark(ahead(FISTS, aim), THUMP)
 		"tumble":
@@ -365,24 +397,27 @@ func _own(t: int, hero: Hero) -> void:
 			if (over or to.length() < NEAR - 8.0) and _stood():
 				_begin_turn(hero)
 		"scoops":
-			if k < 0.55:
+			if k < 0.3:
 				_looks(hero)
 				marker.fan(global_position, SCOOP, Vector2.from_angle(aim * PI / 4.0), WIDE)
 			marker.progress = k
 			if over:
 				_enter("shovels")
 		"shovels", "backhands":
-			if not struck and ms >= STEP_MS * (1 if state == "shovels" else 2):
+			var backs := state == "backhands"
+			if not struck and ms >= STEP_MS * (2 if backs else 1):
 				_throws(hero)
+			if not backs and roused and struck and ms >= 2 * STEP_MS and marker.landed_at >= 0:          # (the back of his hand is red as soon as the
+				back_ = dir8(hero.global_position - global_position)               # first stroke has landed: it is that one's way back)
+				marker.fan(global_position, SCOOP, Vector2.from_angle(back_ * PI / 4.0), WIDE)
+			if marker.landed_at < 0:
+				marker.progress = clampf(float((_long("shovels") if backs else 0) + ms - 2 * STEP_MS) / _long("shovels"), 0.0, 1.0)
 			if over:
-				if state == "shovels" and roused:
-					_looks(hero)
-					marker.fan(global_position, SCOOP, Vector2.from_angle(aim * PI / 4.0), WIDE)
+				if not backs and roused:
+					aim = back_
 					_enter("backhands")
 				else:
 					_rest(rest_ms)
-			elif state == "backhands" and not struck:
-				marker.progress = clampf(ms / (2.0 * STEP_MS), 0.0, 1.0)
 		"lifts", "again", "calls":
 			marker.progress = k
 			if over:
@@ -436,8 +471,10 @@ func _own(t: int, hero: Hero) -> void:
 			shade.position = at_.round()
 			if over:
 				shade.locks()
+				marker.mark(shade.position, FLOPR)
 				_enter("falls")
 		"falls":
+			marker.progress = k
 			if over:
 				_flops(hero)
 		"sweeps":
@@ -452,9 +489,9 @@ func _own(t: int, hero: Hero) -> void:
 			if over or left_ > 0 and ms >= 420:
 				_gets_up(hero)
 		"slides":
-			if roused and not second and ms >= 900:
-				second = true
-				_wave(hero, true)
+			if waves < int(WAVES[int(roused)]) and ms >= EACH * waves:
+				waves += 1
+				_wave(hero, waves == 2)
 			if over:
 				_enter("naps")
 		"naps":
@@ -520,14 +557,13 @@ func _throws(hero: Hero) -> void:
 		harms(hero, "scoop", global_position)
 	var from := global_position + (hero.global_position - global_position).normalized() * Vector2(30, 18)
 	var to := (hero.global_position + hero.velocity * 0.25 - from).angle()
-	snow.turns(ahead(34.0), 13.0, Drift.Snow.BARE)     # where he has dug
-	for off: float in FAN if state == "shovels" else [-0.26, 0.26]:
-		var b := Drift.Ball.new()
-		b.it = self
-		b.way = Vector2.from_angle(to + off)
-		b.goes_ = THROWS[int(roused)]
-		b.position = (from + b.way * 4.0).clamp(Vector2(Stage.LEFT + 12, 48), Vector2(Stage.RIGHT - 12, 290))
-		get_parent().add_child(b)
+	snow.turns(ahead(34.0), 13.0, Drift.Snow.BARE)     # where he has dug, and all that snow comes with it
+	for i in 5:
+		var flies := marker.ahead.rotated((i - 2) * 0.436)
+		Drift.Once.burst(get_parent(), global_position + flies * Vector2(64, 64 * Marker.FLAT_RING) + Vector2(0, 4))
+	for off: float in FAN if state == "shovels" else BACK:
+		var goes := Vector2.from_angle(to + off)
+		_ball((from + goes * 4.0).clamp(Vector2(Stage.LEFT + 12, 48), Vector2(Stage.RIGHT - 12, 290)), goes)
 
 
 # ---- Thump
@@ -535,10 +571,11 @@ func _throws(hero: Hero) -> void:
 func _thumps(hero: Hero) -> void:
 	struck = true
 	marker.land()
-	Game.shake(4, 240)
+	Game.shake(5, 260)
 	var at := ahead(FISTS)
 	Drift.Once.burst(get_parent(), at)
-	snow.turns(at, 17.0, Drift.Snow.TRODDEN)
+	_crown(at, THUMP - 14.0, 6)
+	snow.turns(at, 34.0, Drift.Snow.TRODDEN)
 	if marker.holds(hero.global_position):
 		harms(hero, "thump", at)
 	if state == "brings":
@@ -548,6 +585,12 @@ func _thumps(hero: Hero) -> void:
 	r.it = self
 	r.position = at.round()
 	get_parent().add_child(r)
+
+
+func _crown(at: Vector2, r: float, n: int) -> void:
+	## Snow thrown up in a ring, so that it comes down wherever it was red.
+	for i in n:
+		Drift.Once.burst(get_parent(), at + Vector2.from_angle(TAU * i / n + 0.52) * Vector2(r, r * Marker.FLAT_RING) + Vector2(0, 2))
 
 
 # ---- Tumble
@@ -617,6 +660,7 @@ func _tumbles(hero: Hero, dt: float) -> void:
 	else:
 		leg += 1
 		_puffs(6, r)
+		spreads(global_position, r + 14.0, SHEDS[int(roused)], 0.7, (Vector2(120, 170) - global_position).angle(), 1.92)
 		_aims(hero)
 
 
@@ -631,7 +675,7 @@ func _out_of_it() -> void:
 	_dazes(DIZZY[int(post.size != Vector2.ZERO)])
 	for i in 3:
 		var a := randf() * TAU
-		heaps(at + Vector2.from_angle(a + i * TAU / 3.0) * Vector2(52, 36), [2, 1, 1][i])
+		heaps(at + Vector2.from_angle(a + i * TAU / 3.0) * Vector2(58, 40), [3, 2, 1][i])
 
 
 func _dazes(ms: int) -> void:
@@ -661,15 +705,18 @@ func _flops(hero: Hero) -> void:
 	angel.frame = 0
 	shade.rests()
 	_enter("sweeps")
-	Game.shake(5, 320)
-	snow.turns(global_position + Vector2(0, -4), 34.0, Drift.Snow.TRODDEN)
+	Game.shake(6, 360)
+	marker.land()
+	_crown(global_position, FLOPR - 14.0, 12)
+	snow.turns(global_position + Vector2(0, -4), 52.0, Drift.Snow.TRODDEN)
 	for i in 7:
 		Drift.Once.puff(get_parent(), global_position + Vector2(-72 + i * 24, 26 - 6 * absi(i - 3)), 3)
 	Drift.Clods.fly(get_parent(), global_position, 16, 74.0, 6.0)
 	for h: Drift.Heap in get_tree().get_nodes_in_group("heaps"):
-		if Drift.under(0, h.global_position - global_position):
+		if marker.holds(h.global_position):
 			h.breaks()
-	if Drift.under(0, hero.global_position - global_position):
+	spreads(global_position + Vector2(0, -4), 44.0, ROUND[int(roused)], Marker.FLAT_RING, randf() * TAU)
+	if marker.holds(hero.global_position):
 		harms(hero, "flop", global_position + Vector2(0, 10) if hero.global_position.y < global_position.y else global_position - Vector2(0, 10))
 
 
@@ -692,7 +739,7 @@ func _gets_up(hero: Hero) -> void:
 
 func _slides(hero: Hero) -> void:
 	_enter("slides")
-	second = false
+	waves = 1
 	cornice.grows(3)
 	cornice.cracks()
 	Game.shake(2, QUAKE)
@@ -721,7 +768,7 @@ func _wave(hero: Hero, gaps: bool) -> void:
 		s.x0 = clampf(x + randf_range(-30.0, 30.0), Stage.LEFT + 20.0, Stage.RIGHT - 20.0)
 		s.warns = QUAKE
 		get_parent().add_child(s)
-	if not gaps:
+	if waves == 1:
 		get_tree().create_timer(QUAKE / 1000.0).timeout.connect(func() -> void:
 			if is_instance_valid(cornice):
 				cornice.breaks_off()

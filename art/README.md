@@ -136,10 +136,10 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `sprites/enemies/avalanche-troll-{ball,snowball,heap,burst,puff,angel,sleeper,cornice,far,snow,caps,clod,word}.png`.
   What the Ice Warden leaves hanging in the air, how it shatters, his block, his gate, the frost on the road and his letters:
   `python3 -m handdrawn.warden.things` writes
-  `sprites/enemies/ice-warden-{lance,shard,icicle,shatter,chip,statue,spike,plinth,block,word,gate,frost,rime}.png`.
+  `sprites/enemies/ice-warden-{lance,shard,icicle,shatter,chip,statue,spike,crag,plinth,block,word,gate,frost,rime}.png`.
   The circle that the Black Knight draws in the snow, where to stand in it and how long there still is, his black fire and the gold one, the pages of the
   journal, what is seen of him in the dark, his letters, the Frost Beacon and the peak by night: `python3 -m handdrawn.blackknight.things` writes
-  `sprites/enemies/black-knight-{dial,feet,ring,flare,sun,flame,clang,page,word,glow,beacon,peak,snow,caps,guard}.png`.
+  `sprites/enemies/black-knight-{dial,feet,ring,flare,slash,wave,dawn,blaze,sun,flame,clang,page,word,glow,beacon,peak,snow,caps,guard}.png`.
   The glass that the Scorpion's sting leaves in the sand and how that splashes, its splinters, all of its sand (thrown up, the ridge over its back, holes, the funnel, the wave,
   the floor), itself seen through the glass, the burning spot and its letters: `python3 -m handdrawn.scorpion.things` writes
   `sprites/enemies/sandshade-scorpion-{glass,splash,burst,puff,ridge,shade,hole,pit,wave,shard,spot,word,desert,sand,caps}.png`.

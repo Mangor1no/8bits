@@ -12,8 +12,8 @@ const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
 const NOBODY := Vector2(-99, -99)                      # the box of what one can walk through (Hero._eased_out)
 const FLOOR := Rect2(Stage.LEFT + 4, 40, 392, 260)     # where a snowball can roll
-const SIZES := [4.0, 6.0, 8.0, 11.0, 14.0, 17.0, 20.0] # px from a snowball's middle, as they are drawn
-const SMALL := 8.0                                     # up to that, one blow sends it back
+const SIZES := [4.0, 6.0, 8.0, 11.0, 14.0, 17.0, 20.0, 25.0, 31.0]           # px from a snowball's middle, as they are drawn
+const SMALL := 11.0                                    # up to that, one blow sends it back
 const LIT := Color8(0xE2, 0xEC, 0xFC)
 
 
@@ -295,7 +295,7 @@ class Sleeper extends Node2D:
 
 class Heap extends Actor:
 	## What is left of a big one: nothing that rolls or runs down gets past it but what is bigger still. A blow, and it falls apart.
-	const WIDE := [13.0, 17.0, 21.0]
+	const WIDE := [13.0, 17.0, 21.0, 27.0]
 	var size := 1
 	var born := Game.now()
 	var broke := -1
@@ -306,7 +306,7 @@ class Heap extends Actor:
 		add_to_group("foe")
 		thing = true
 		high = 7.0
-		make_sprite(Game.tex(SHEET % "heap"), Vector2i(62, 48), Vector2i(31, 34), Vector2i(0, 0))
+		make_sprite(Game.tex(SHEET % "heap"), Vector2i(78, 64), Vector2i(39, 42), Vector2i(0, 0))
 		box = Vector2(float(WIDE[size]) * 1.5, 8.0)
 		_physics_process(0.0)
 
@@ -355,18 +355,18 @@ class Heap extends Actor:
 
 class Ball extends Actor:
 	## It rolls, and all the snow that lies in its way it takes along: it is small where he throws it, and at the other end of the floor it is bigger than Lio.
-	const GROWS := 0.064                               # px, for each px of its way over snow
-	const MOST := 20.0
-	const FAST := 112.0
+	const GROWS := 0.095                               # px, for each px of its way over snow
+	const MOST := 31.0
+	const FAST := 119.0
 	const BACK := 196.0
 	const TAKES := 5.0                                 # px of it a blow takes off, if it is too big
-	const ROLLED := 17.0                               # so big it is with Lio in it
+	const ROLLED := 25.0                               # so big it is with Lio in it
 	const BOUNCES := 2                                 # it comes back off so many walls
-	const BURSTS := 16.5                               # and from this size on off none
+	const BURSTS := 24.0                               # and from this size on off none
 	static var shades := {}
 
 	var it: AvalancheTroll
-	var r := 5.0
+	var r := 6.0
 	var way := Vector2.RIGHT
 	var goes_ := 78.0                                  # px a second
 	var turn := 0.0                                    # how far round it is, in radians
@@ -382,7 +382,7 @@ class Ball extends Actor:
 		add_to_group("foe")
 		thing = true
 		box = NOBODY
-		make_sprite(Game.tex(SHEET % "snowball"), Vector2i(56, 56), Vector2i(28, 50), Vector2i(3, 3))
+		make_sprite(Game.tex(SHEET % "snowball"), Vector2i(76, 76), Vector2i(38, 68), Vector2i(3, 3))
 		_shows()
 
 	func size() -> int:
@@ -402,7 +402,7 @@ class Ball extends Actor:
 	func _shows() -> void:
 		var i := size()
 		high = r
-		sprite.frame = (7 if held else i) * sprite.hframes + dir8(way) * 6 + posmod(int(turn / (TAU / 6.0)), 6)
+		sprite.frame = (SIZES.size() if held else i) * sprite.hframes + dir8(way) * 6 + posmod(int(turn / (TAU / 6.0)), 6)
 		var wide := int(SIZES[i])
 		if not shades.has(wide):
 			shades[wide] = Actor.blob(wide * 2 - 1, maxi(3, wide), 1.0)
@@ -422,7 +422,7 @@ class Ball extends Actor:
 		puffed += px
 		if puffed > 9.0 + r:
 			puffed = 0.0
-			Once.puff(get_parent(), global_position - way * r * 0.7 + Vector2(0, -2), clampi(size() / 2, 0, 3), -1)
+			Once.puff(get_parent(), global_position - way * r * 0.7 + Vector2(0, -2), clampi(size() / 2, 0, 4), -1)
 		_shows()
 		_meets(hero)
 		if held and not done:
@@ -433,7 +433,7 @@ class Ball extends Actor:
 		for h: Heap in get_tree().get_nodes_in_group("heaps"):
 			if h.holds(p, r * 0.6):
 				h.breaks()
-				if not sent and r < 13.0:
+				if not sent and r < 14.0:
 					bursts(false)
 					return
 				r = minf(MOST, r + 2.0)                # (it takes that along, too)
@@ -489,7 +489,7 @@ class Ball extends Actor:
 			return
 		held = hero
 		r = ROLLED
-		goes_ = 104.0
+		goes_ = 112.0
 		hero.velocity = Vector2.ZERO
 		hero.swing = {}
 		hero.queued = false
@@ -562,7 +562,7 @@ class Ball extends Actor:
 		if big:
 			Game.shake(2, 140)
 		if leaves and r > 9.0:
-			it.heaps(global_position, 0 if r < 12.0 else 1 if r < 16.0 else 2)
+			it.heaps(global_position, 0 if r < 12.0 else 1 if r < 17.0 else 2 if r < 24.0 else 3)
 		queue_free()
 
 	func goes() -> void:
@@ -573,11 +573,11 @@ class Ring extends Node2D:
 	## The floor jumps, and the snow on it: no higher than a boot round his fists, and higher and higher the further it runs. Nothing gets past a column.
 	const FLAT_ := Vector2(1, 0.66)                    # as the place on the floor that his fists strike
 	const FROM := 16.0
-	const FAST := 128.0                                # px a second
-	const FAR := 260.0
-	const BITES := 44.0                                # px: nearer to his fists it is too low to hurt anybody
+	const FAST := 133.0                                # px a second
+	const FAR := 330.0
+	const BITES := 74.0                                # px: nearer to his fists it is too low to hurt anybody
 	const PUFFS := 60
-	const BAND := 7.0
+	const BAND := 10.0
 	var it: AvalancheTroll
 	var born := Game.now()
 	var there: Array = []                              # of each puff: whether it still runs
@@ -607,7 +607,7 @@ class Ring extends Node2D:
 		if r > FAR:
 			queue_free()
 			return
-		var k := 0 if r < 26.0 else 1 if r < BITES else 2 if r < 78.0 else 3 if r < 118.0 else 4
+		var k := 0 if r < 26.0 else 1 if r < BITES else 2 if r < 98.0 else 3 if r < 134.0 else 4
 		var cols := Drift.columns(get_parent())
 		for i in PUFFS:
 			var p := (Vector2.from_angle(TAU * i / PUFFS) * FLAT_ * r).round()
@@ -687,14 +687,14 @@ class Slide extends Node2D:
 	## in its way, a column, a heap, or him, and behind that there is a quiet place.
 	const TOP := 34.0
 	const BOTTOM := 304.0
-	const NARROW := 7.0                                # half as wide as it is, up there
-	const BROAD := 42.0                                # and down here
+	const NARROW := 11.0                               # half as wide as it is, up there
+	const BROAD := 50.0                                # and down here
 	const LEE := 64.0                                  # px: so far down the quiet place goes
 	const SLIVER := 7.0                                # px: what is left beside it is no wider than this? Then nothing comes there either
 	const FAST := 196.0                                # px a second
-	const LONG := 92.0                                 # so much of it runs at once
+	const LONG := 104.0                                # so much of it runs at once
 	const ROWS := 9
-	const COLS := 6
+	const COLS := 7
 	var it: AvalancheTroll
 	var x0 := 120.0
 	var x1 := 120.0

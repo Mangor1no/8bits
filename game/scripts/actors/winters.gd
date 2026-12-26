@@ -3,11 +3,11 @@ extends RefCounted
 ## What the Ice Warden's fight is made of (ice_warden.gd; the pictures: art/src/handdrawn/warden/things.py). Ice waits. Whatever he strikes stays in the air where
 ## it was, until he calls, and then it all goes on at once. One blow of Lio's, and a thing that waits is only splinters:
 ## Hung: the light of a thrust, a bit of a wide cut, or he himself as he ran. Icicle: a winter's worth of it, over a spot of the floor. Lanes: where all that
-## will go. Halt: the frost that runs out from his feet, and whoever moves his own is caught in a Block. Words: what he calls. Once: ice that bursts, and frost
-## that shoots up. Chips: what flies then. Frost: the floor. Gate, and Rime: the wall and the columns.
+## will go. Halt: the frost that runs out from his feet, and whoever moves his own is caught in a Block. Words: what he calls. Once: ice that bursts, and the road
+## itself, that freezes and stands up in crags. Chips: what flies then. Frost: the floor. Gate, and Rime: the wall and the columns.
 
 const SHEET := "enemies/ice-warden-%s.png"
-const PICTURES := ["lance", "shard", "icicle", "shatter", "chip", "statue", "spike", "plinth", "block", "word", "gate", "frost", "rime"]
+const PICTURES := ["lance", "shard", "icicle", "shatter", "chip", "statue", "spike", "crag", "plinth", "block", "word", "gate", "frost", "rime"]
 const STEP := 83                                       # ms: a drawing
 const LEAN := 0.62                                     # what flies over the floor flies along lines on it, and it is this flat
 const FLOOR := Rect2(Stage.LEFT + 4, 38, 392, 260)     # as far as anything flies
@@ -78,6 +78,11 @@ class Once extends Node2D:
 	static func spike(parent: Node, at: Vector2, kind: int, late := 0) -> Once:
 		return plays(parent, "spike", Vector2i(16, 26), Vector2i(8, 22), at, kind % 3, late)
 
+	static func crag(parent: Node, at: Vector2, kind: int, late := 0) -> void:
+		## The road, that stands up (where there is one).
+		if FLOOR.has_point(at) and not Winters.post(parent, at):
+			plays(parent, "crag", Vector2i(44, 58), Vector2i(22, 49), at, posmod(kind, 3), late)
+
 	func _process(_dt: float) -> void:
 		var ms := Game.now() - born
 		visible = ms >= 0
@@ -142,11 +147,13 @@ class Hung extends Actor:
 	## half of the fight a lance or a shard sticks in that wall, and at his next call it comes home, to him. Where it flies the road freezes: ice comes up to
 	## either side of it, and that hurts, too (`wide`, px over the ground).
 	const OUT := 90                                    # ms: from his spear to where it freezes
-	const EVERY := 11.0                                # px from one pair of spikes beside its way to the next
+	const EVERY := 17.0                                # px from one pair of crags beside its way to the next
+	const CHAIN := 46.0                                # px: a fence is one piece of ice. As near as this one splinter takes the next one with it,
+	const CHAINS := 55                                 # ms after
 	const KINDS := {
-		"lance": {"cell": Vector2i(104, 104), "foot": Vector2i(52, 52), "ways": 16, "up": 22.0, "fast": 236.0, "wide": 17.0, "front": 20.0, "back": 22.0, "size": 1, "chips": 6},
-		"shard": {"cell": Vector2i(60, 60), "foot": Vector2i(30, 30), "ways": 16, "up": 20.0, "fast": 214.0, "wide": 16.0, "front": 10.0, "back": 9.0, "size": 0, "chips": 3},
-		"statue": {"cell": Vector2i(160, 120), "foot": Vector2i(80, 100), "ways": 8, "up": 0.0, "fast": 190.0, "wide": 18.0, "front": 8.0, "back": 8.0, "size": 2, "chips": 9}}
+		"lance": {"cell": Vector2i(104, 104), "foot": Vector2i(52, 52), "ways": 16, "up": 22.0, "fast": 267.0, "wide": 32.0, "front": 20.0, "back": 22.0, "size": 1, "chips": 6},
+		"shard": {"cell": Vector2i(60, 60), "foot": Vector2i(30, 30), "ways": 16, "up": 20.0, "fast": 237.0, "wide": 26.0, "front": 10.0, "back": 9.0, "size": 0, "chips": 3},
+		"statue": {"cell": Vector2i(160, 120), "foot": Vector2i(80, 100), "ways": 8, "up": 0.0, "fast": 220.0, "wide": 32.0, "front": 8.0, "back": 8.0, "size": 2, "chips": 9}}
 
 	var it: IceWarden
 	var kind := "lance"
@@ -159,7 +166,8 @@ class Hung extends Actor:
 	var stuck := false
 	var home := false
 	var done := false
-	var way_run := 0.0                                 # px since the last spikes,
+	var falls_at := -1                                 # the one beside it has taken it along
+	var way_run := 0.0                                 # px since the last crags,
 	var pairs := 0                                     # and how many
 	var k: Dictionary
 	var ghost: Sprite2D                                # Lio's edge, on a statue that hides him
@@ -220,7 +228,10 @@ class Hung extends Actor:
 		if done or frozen():
 			return
 		var ms := Game.now() - born
-		if flies():
+		if falls_at >= 0 and Game.now() >= falls_at and called < 0:
+			_chains()
+			breaks()
+		elif flies():
 			_goes_on(dt)
 		elif not stuck and kind != "statue":
 			var u := clampf(float(ms) / OUT, 0.0, 1.0)
@@ -250,8 +261,9 @@ class Hung extends Actor:
 		var hero := get_tree().get_first_node_in_group("hero") as Hero
 		if hero and not hero.dead:
 			var flat := Vector2(1, LEAN)
-			var by := Geometry2D.get_closest_point_to_segment(hero.global_position / flat, (before - way * float(k["back"]) * 0.5) / flat, tip / flat)
-			if by.distance_to(hero.global_position / flat) < float(k["wide"]) and it.harms(hero, kind, global_position - way * 16.0):
+			var tail := (before - way * float(k["back"]) * 0.5) / flat
+			var on := (hero.global_position / flat - tail).rotated(-(way / flat).angle())      # ice comes up beside its way, not ahead of its point
+			if absf(on.y) < float(k["wide"]) and on.x > -6.0 and on.x < tail.distance_to(tip / flat) + 6.0 and it.harms(hero, kind, global_position - way * 16.0):
 				breaks()
 				return
 		way_run += float(k["fast"]) * dt
@@ -271,9 +283,7 @@ class Hung extends Actor:
 		var side := (way / flat).normalized().orthogonal() * float(k["wide"]) * flat
 		pairs += 1
 		for s: float in [-1.0, 1.0]:
-			var p := tip + side * s * (0.86 if (pairs % 2 == 0) == (s > 0.0) else 0.45)
-			if FLOOR.has_point(p) and not Winters.post(get_parent(), p, 4.0):
-				Once.spike(get_parent(), p, pairs + int(s) + 1)
+			Once.crag(get_parent(), tip + side * s * (0.7 if (pairs % 2 == 0) == (s > 0.0) else 0.3), pairs + int(s) + 1)
 
 	func _sticks(tip: Vector2) -> void:
 		stuck = true
@@ -284,8 +294,16 @@ class Hung extends Actor:
 		Game.shake(1, 60)
 		Chips.fly(get_parent(), global_position, 2, 4.0, 6.0)
 
+	func _chains() -> void:
+		if kind != "shard":
+			return
+		for h in get_tree().get_nodes_in_group("hung"):
+			if h is Hung and h != self and h.kind == "shard" and h.falls_at < 0 and h.global_position.distance_to(global_position) < CHAIN:
+				h.falls_at = Game.now() + CHAINS
+
 	func take_hit(_dmg: int, at: Vector2, _tier: Dictionary, _stun_ms := 0) -> void:
 		Game.shake(1, 70)
+		_chains()
 		breaks((global_position - at).normalized() * 60.0)
 
 	func breaks(blown := Vector2.ZERO) -> void:
@@ -306,8 +324,9 @@ class Hung extends Actor:
 class Icicle extends Actor:
 	## One winter. It grows out of the cold air, over a spot of the floor, and hangs there; when he calls, down it comes.
 	const UP := 26.0                                   # px from its point to the floor
-	const WIDE := 14.0                                 # and so far from there it hurts
-	const FALLS := 180                                 # ms
+	const WIDE := 27.0                                 # and so far from there it hurts
+	const FALLS := 200                                 # ms
+	const CALL := 594.0                                # px a second: his call runs out over the road, and where it comes by they fall
 	var it: IceWarden
 	var grows := 1200
 	var born := Game.now()
@@ -321,7 +340,7 @@ class Icicle extends Actor:
 		thing = true
 		box = Drift.NOBODY
 		high = 34.0
-		make_sprite(Game.tex(SHEET % "icicle"), Vector2i(32, 72), Vector2i(16, 68), Vector2i(17, 7))
+		make_sprite(Game.tex(SHEET % "icicle"), Vector2i(44, 96), Vector2i(22, 91), Vector2i(23, 9))
 		spot.z_index = -1
 		spot.mark(Vector2.ZERO, WIDE)
 		spot.visible = false
@@ -333,7 +352,7 @@ class Icicle extends Actor:
 		if done or frozen():
 			return
 		var t := Game.now()
-		if called >= 0:
+		if called >= 0 and t >= called:
 			var k := float(t - called) / FALLS
 			sprite.frame = 6
 			sprite.position = Vector2(0, -roundf(UP * (1.0 - k * k)))
@@ -341,15 +360,15 @@ class Icicle extends Actor:
 				_lands()
 			return
 		sprite.frame = mini(3, (t - born) * 4 / grows) if t - born < grows else 5 if t / 300 % 4 == 0 else 4
-		sprite.position = Vector2(float(t / 42 % 2) if it.calling > 0.0 else 0.0, -UP)
-		spot.visible = it.calling > 0.0
-		spot.progress = it.calling
+		sprite.position = Vector2(float(t / 42 % 2) if it.calling > 0.0 or called >= 0 else 0.0, -UP)
+		spot.visible = it.calling > 0.0 or called >= 0
+		spot.progress = 1.0 if called >= 0 else it.calling
 
 	func lane() -> Array:
 		return []
 
 	func calls() -> void:
-		called = Game.now()
+		called = Game.now() + int(Winters.far(global_position, it.global_position) / CALL * 1000.0)
 		spot.progress = 1.0
 		remove_from_group("hung")
 
@@ -360,6 +379,8 @@ class Icicle extends Actor:
 		sprite.position.y = 0.0
 		Game.shake(2, 120)
 		breaks()
+		for i in 5:
+			Once.crag(get_parent(), global_position + Vector2.from_angle(TAU * i / 5 + 0.31) * Vector2(16, 16 * LEAN), i, 20)
 
 	func take_hit(_dmg: int, at: Vector2, _tier: Dictionary, _stun_ms := 0) -> void:
 		Game.shake(1, 70)
@@ -420,24 +441,25 @@ class Lanes extends Node2D:
 
 class Halt extends Node2D:
 	## The frost runs out over the road from his feet, in a ring. Stand still, and it goes by. Whoever moves his feet as it does is frozen where he is.
-	const FAST := 150.0                                # px a second
-	const FROM := 18.0
-	const MOST := 300.0
-	const EVERY := 12.0                                # px from one ring of spikes to the next
-	const MANY := 72
-	const BAND := 7.0
+	const FAST := 157.0                                # px a second
+	const FROM := 24.0
+	const MOST := 330.0
+	const EVERY := 20.0                                # px from one ring of crags to the next
+	const MANY := 44
+	const BAND := 14.0
 	const RUNS := 12.0                                 # px a second: faster than that he moves
 	var it: IceWarden
 	var born := Game.now()
 	var asked := false                                 # it has caught him
-	var spikes: Array[Sprite2D] = []
+	var crags: Array[Sprite2D] = []
+	var shown := -1                                    # (they are laid out anew only when the ring has got that far)
 
 	func _ready() -> void:
 		add_to_group("winters")
 		y_sort_enabled = true
 		for i in MANY * 3:
-			var s := Winters.picture("spike", Vector2i(16, 26), Vector2i(8, 22))
-			spikes.append(s)
+			var s := Winters.picture("crag", Vector2i(44, 58), Vector2i(22, 49))
+			crags.append(s)
 			add_child(s)
 		_physics_process(0.0)
 
@@ -452,24 +474,30 @@ class Halt extends Node2D:
 		if r > MOST:
 			queue_free()
 			return
-		var n := int(r / EVERY)
-		var u := fmod(r, EVERY) / EVERY
-		for j in 3:                                    # this ring, and what is left of the two before it
-			var at := (n - j) * EVERY
-			var each := 4 if at < 30.0 else 2 if at < 78.0 else 1
-			for i in MANY:
-				var s := spikes[j * MANY + i]
-				var p := (Vector2.from_angle(TAU * (i + 0.5 * ((n - j) & 1)) / MANY) * Vector2(1, LEAN) * at).round()
-				s.visible = at >= FROM and i % each == 0 and FLOOR.grow(2).has_point(global_position + p)
-				s.position = p
-				s.frame = posmod(i / each + n - j, 3) * 5 + ([0, 2, 4][j] + int(u > 0.5) if j < 2 else 4)
+		var half_ := int(r / EVERY * 2.0)
+		if half_ != shown:
+			shown = half_
+			_lays(half_ / 2, half_ % 2)
 		var hero := get_tree().get_first_node_in_group("hero") as Hero
-		if asked or hero == null or hero.dead or r < 28.0 or not holds(hero.global_position) or not hero.is_physics_processing():
+		if asked or hero == null or hero.dead or r < 34.0 or not holds(hero.global_position) or not hero.is_physics_processing():
 			return
 		var t := Game.now()
 		if hero.sprite.position.y >= 0.0 and t >= hero.hurt_until and (t < hero.step_until or hero.velocity.length() > RUNS):
 			asked = true
 			it.catches(hero)
+
+	func _lays(n: int, late: int) -> void:
+		## This ring, and what is left of the two before it.
+		for j in 3:
+			var at := (n - j) * EVERY
+			var many := mini(MANY, roundi(at * 0.23))
+			for i in MANY:
+				var s := crags[j * MANY + i]
+				s.visible = at >= FROM and i < many
+				if s.visible:
+					s.position = (Vector2.from_angle(TAU * (i + 0.5 * ((n - j) & 1)) / many) * Vector2(1, LEAN) * at).round()
+					s.visible = FLOOR.grow(2).has_point(global_position + s.position)
+					s.frame = posmod(i + n - j, 3) * 5 + (j * 2 + late if j < 2 else 4)
 
 	func goes() -> void:
 		queue_free()

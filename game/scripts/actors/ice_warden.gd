@@ -4,8 +4,9 @@ extends Boss
 ## Seventy winters ago he ran to Concord for help, and back, and nobody came. He holds the gate. All he does goes as ice goes: it waits. Whatever he strikes stays in
 ## the air where it was; and when he stamps his spear on the road, and calls, it all goes on at once. What hangs there one blow breaks, and if nothing is left of it,
 ## nobody answers his call. What it is made of is in winters.gd. The numbers are the preview page's, too (page/js/boss-data.js, combat-warden.js):
-## Hold the Gate: he thrusts at him, two times, and each thrust leaves its light in the air. The Road Is Closed: one wide cut, and a fence of splinters.
-## Seventy Winters: they grow out of the cold air over the floor, one of them over Lio. HALT!: the frost runs out from his feet; whoever moves his own is frozen.
+## Hold the Gate: he thrusts at him, three times, the road stands up in crags of ice as far as the lane goes, and each thrust leaves its light in the air.
+## The Road Is Closed: one wide cut, and a fence of splinters, that is one piece of ice. Seventy Winters: they grow out of the cold air over the floor, one of
+## them over Lio. HALT!: the frost runs out from his feet, in two rings or three; whoever moves his own is frozen.
 ## Someone Will Come: the call. The Whole Way. Twice.: from half his HP on he breaks out of the ice that holds him, and runs to the far end of the road, and back,
 ## and leaves himself behind, all along it; and from then on what has flown off to the walls comes home at his second call.
 
@@ -17,21 +18,21 @@ const OWN := {
 	"raises": [500, 500, "stamp_windup", [0, 1, 2, 3]],
 	"knocks": [498, 498, "stamp", [0, 1, 2, 3, 4, 5]],
 	"gathers": [700, 700, "idle", []],
-	"aims": [700, 600, "thrust_windup", [0, 1, 2, 3]],
-	"again": [540, 480, "thrust_windup", [1, 2, 3, 3]],
-	"thrusts": [498, 415, "thrust", [0, 1, 2, 3, 4, 5]],
-	"swings": [640, 520, "sweep_windup", [0, 1, 2, 3]],
+	"aims": [770, 650, "thrust_windup", [0, 1, 2, 3]],
+	"again": [600, 520, "thrust_windup", [1, 2, 3, 3]],
+	"thrusts": [415, 332, "thrust", [0, 1, 2, 3, 4, 5]],
+	"swings": [860, 720, "sweep_windup", [0, 1, 2, 3]],
 	"sweeps": [498, 498, "sweep", [0, 1, 2, 3, 4, 5]],
 	"counts": [1300, 1080, "wake", [3, 2, 1, 1, 1, 1, 1, 1, 2, 3]],
 	"bars": [560, 460, "halt", [0]],
-	"halts": [1000, 860, "halt", [1, 2, 3, 3, 3, 3]],
-	"lifts": [920, 780, "stamp_windup", [0, 1, 2, 3, 2, 3, 2, 3]],
+	"halts": [1160, 1380, "halt", [1, 2, 3, 3, 3, 3]],
+	"lifts": [980, 840, "stamp_windup", [0, 1, 2, 3, 2, 3, 2, 3]],
 	"stamps": [498, 498, "stamp", [0, 1, 2, 3, 4, 5]],
 	"waits": [1100, 1100, "idle", []],                 # (or until all has come down)
-	"relifts": [500, 500, "stamp_windup", [1, 2, 3, 2, 3]],
+	"relifts": [660, 600, "stamp_windup", [1, 2, 3, 2, 3]],
 	"listens": [2600, 2300, "daze", []],
 	"bursts": [498, 498, "free", [0, 1, 2, 3, 4, 5]],
-	"sets": [620, 520, "free", [4, 5, 5, 5, 5]],
+	"sets": [660, 600, "free", [4, 5, 5, 5, 5]],
 	"runs": [0, 0, "run", []],
 	"skids": [332, 332, "skid", [0, 1, 2, 3]],
 }
@@ -42,19 +43,21 @@ const TURNS := [["thrust", "sweep", "stamp", "halt", "icicles", "thrust", "stamp
 const SPOT := Vector2(114, 104)                        # before the gate
 const ROOM := Rect2(Stage.LEFT + 30, 66, 340, 218)     # as far as he runs
 const GROUND := Vector2(1, 0.5)                        # he is drawn on ground as flat as this
-const REACH := Vector2(92, 62)                         # px: so far a thrust goes,
-const FREEZES := Vector2(62, 46)                       # and there its light stops, in the air
-const LANE := 18.0                                     # and so far to either side of it ice comes up out of the road
-const THRUSTS := [2, 3]
-const CUT := 82.0                                      # px: the wide cut,
+const REACH := Vector2(176, 116)                       # px: so far a thrust goes, twice as far as his spear,
+const FREEZES := Vector2(84, 58)                       # and there its light stops, in the air
+const LANE := 34.0                                     # and so far to either side of it the road stands up
+const THRUSTS := [3, 5]
+const CUT := 136.0                                     # px: the wide cut,
 const CUT_LEAN := 0.56                                 # which is drawn as flat as this,
 const WIDE := 1.25                                     # and so far to either side (radians)
-const FENCE := 7                                       # splinters, all along it
-const WINTERS := [10, 15]
-const ROUND := 46.0                                    # px: too near to the butt of his spear
-const RUN := 196.0                                     # px a second
-const BROAD := 18.0
-const EVERY := 56.0                                    # px from one of him to the next
+const FENCE := 11                                      # splinters, all along it
+const WINTERS := [22, 32]
+const RINGS := [2, 3]                                  # of frost,
+const AGAIN := 400                                     # ms one after another
+const ROUND := 88.0                                    # px: too near to the butt of his spear
+const RUN := 237.0                                     # px a second
+const BROAD := 32.0
+const EVERY := 52.0                                    # px from one of him to the next
 const SLIDES := 42.0                                   # px: at the end of the road he slides round, and comes home another way
 
 var roused := false                                    # the second half of the fight
@@ -63,7 +66,10 @@ var left_ := 0                                         # thrusts, calls or ways 
 var way := Vector2.DOWN                                # he thrusts, or runs, this way,
 var goal := Vector2.ZERO                               # as far as this
 var ends := Vector2.ZERO                               # and there he turned
-var ran := 0.0                                         # px since the last one that he left behind
+var ran := 0.0                                         # px since the last one that he left behind,
+var frost_run := 0.0                                   # and since the last crags beside his way,
+var pairs := 0                                         # and how many
+var rings := 0                                         # HALT!: so many have run out
 var calling := 0.0                                     # how far he has lifted his spear, to call
 var answered := 0                                      # so many came
 var held: Winters.Block                                # Lio, in there
@@ -79,7 +85,7 @@ func _ready() -> void:
 	super()
 	high = 40.0
 	speed = 0.0                                        # (what he was kneels where he stood)
-	rest_ms = 560
+	rest_ms = 330
 	for p in Winters.PICTURES:
 		pages.append(Game.tex(Winters.SHEET % p))
 	position = SPOT
@@ -201,7 +207,7 @@ func _rest(ms: int) -> void:
 func _next(hero: Hero) -> void:
 	if not roused and hp * 2 <= max_hp:                # nobody came. So he goes himself, once more
 		roused = true
-		rest_ms = 440
+		rest_ms = 220
 		turn_i = 0
 		flakes.many = 70
 		flakes.wind = -22.0
@@ -269,7 +275,7 @@ func _own(t: int, hero: Hero) -> void:
 			if over:
 				_rest(260)
 		"aims", "again":
-			if k < 0.4:                                # the line follows him, and then it stays: long enough to walk out of it
+			if k < 0.3:                                # the line follows him, and then it stays: long enough to walk out of it
 				_looks(hero)
 				_aims(hero)
 			marker.progress = k
@@ -286,7 +292,7 @@ func _own(t: int, hero: Hero) -> void:
 				else:
 					_rest(rest_ms)
 		"swings":
-			if k < 0.55:
+			if k < 0.3:
 				_looks(hero)
 				_measures()
 			marker.progress = k
@@ -307,6 +313,9 @@ func _own(t: int, hero: Hero) -> void:
 		"halts":
 			if not struck:
 				struck = true
+				rings = 0
+			if rings < int(RINGS[int(roused)]) and ms >= rings * AGAIN and not is_instance_valid(held):
+				rings += 1
 				Game.shake(2, 200)
 				var h := Winters.Halt.new()
 				h.it = self
@@ -396,6 +405,12 @@ func _spikes(r: float, n: int) -> void:
 		Winters.Once.spike(get_parent(), global_position + Vector2.from_angle(a) * Vector2(1, Winters.LEAN) * r, i, i % 3 * 16)
 
 
+func _crags(r: float, n: int, late := 0) -> void:
+	## The road stands up, all round him.
+	for i in n:
+		Winters.Once.crag(get_parent(), global_position + Vector2.from_angle(TAU * (i + 0.5) / n) * Vector2(1, Winters.LEAN) * r, i, late + i % 3 * 16)
+
+
 # ---- Hold the Gate
 
 func _aims(hero: Hero) -> void:
@@ -427,16 +442,14 @@ func _thrusts(hero: Hero) -> void:
 
 
 func _field() -> void:
-	## It is not only the point of his spear: the road freezes to either side of it, and stands up in spikes, from him outwards.
+	## It is not only the point of his spear: the road freezes to either side of it, and stands up in crags, from him outwards.
 	var flat := Vector2(1, Winters.LEAN)
 	var d := (goal - global_position) / flat
 	var u := d.normalized()
 	var i := 0
-	for far_ in range(24, int(d.length()) + 1, 12):
-		for side: float in ([-0.78, 0.0, 0.78] if i % 2 == 0 else [-0.42, 0.42]):
-			var p := global_position + (u * float(far_) + u.orthogonal() * side * LANE) * flat
-			if Winters.FLOOR.has_point(p) and not Winters.post(get_parent(), p, 4.0):
-				Winters.Once.spike(get_parent(), p, i + int(side * 3.0) + 3, int(far_ * 0.9))
+	for far_ in range(26, int(d.length()) + 1, 17):
+		for side: float in ([-0.66, 0.0, 0.66] if i % 2 == 0 else [-0.34, 0.34]):
+			Winters.Once.crag(get_parent(), global_position + (u * float(far_) + u.orthogonal() * side * LANE) * flat, i + int(side * 3.0) + 3, int(far_ * 0.7))
 		i += 1
 
 
@@ -454,10 +467,16 @@ func _sweeps(hero: Hero) -> void:
 	Game.shake(3, 180)
 	if marker.holds(hero.global_position):
 		harms(hero, "sweep", global_position)
+	for j in 5:                                        # and the road stands up, as far as the light of it went
+		var r := 32.0 + 25.0 * j
+		var n := roundi(2.0 * WIDE * r / 27.0) + 1
+		for i in n:
+			var u := Vector2.from_angle(aim * PI / 4.0 + ((i + 0.5) / n - 0.5) * 2.0 * (WIDE - 0.05)) * Vector2(1, CUT_LEAN)
+			Winters.Once.crag(get_parent(), global_position + u * r, i + j, j * 38 + (i % 2) * 20)
 	for i in FENCE:
 		var a := aim * PI / 4.0 + (i - (FENCE - 1) / 2.0) * 2.0 * (WIDE - 0.1) / (FENCE - 1)
 		var u := Vector2.from_angle(a) * Vector2(1, CUT_LEAN)
-		_leaves("shard", global_position + u * CUT * 0.6, global_position + u * CUT * 0.96, u, (FENCE - 1 - i) * 12)
+		_leaves("shard", global_position + u * CUT * 0.5, global_position + u * CUT * 0.97, u, (FENCE - 1 - i) * 12)
 
 
 func _leaves(kind: String, from: Vector2, there: Vector2, to: Vector2, late := 0) -> void:
@@ -472,11 +491,11 @@ func _leaves(kind: String, from: Vector2, there: Vector2, to: Vector2, late := 0
 
 func _counts(hero: Hero) -> void:
 	var spots: Array[Vector2] = [hero.global_position.clamp(Vector2(Stage.LEFT + 16, 54), Vector2(Stage.RIGHT - 16, 290))]
-	for tries in 300:
+	for tries in 900:
 		if spots.size() >= WINTERS[int(roused)]:
 			break
 		var p := Vector2(randf_range(Stage.LEFT + 18, Stage.RIGHT - 18), randf_range(58.0, 286.0))
-		if Winters.far(p, global_position) < 48.0 or Winters.post(get_parent(), p, 14.0) or spots.any(func(q): return Winters.far(p, q) < 46.0):
+		if Winters.far(p, global_position) < 48.0 or Winters.post(get_parent(), p, 14.0) or spots.any(func(q): return Winters.far(p, q) < (56.0 if tries < 600 else 50.0)):
 			continue
 		spots.append(p)
 	for i in spots.size():
@@ -496,8 +515,9 @@ func _calls(hero: Hero) -> void:
 	calling = 0.0
 	marker.land()
 	Game.shake(4, 260)
-	_spikes(ROUND * 0.52, 8)
-	_spikes(ROUND * 0.9, 14)
+	_crags(ROUND * 0.3, 6)
+	_crags(ROUND * 0.58, 11, 40)
+	_crags(ROUND * 0.86, 17, 80)
 	if marker.holds(hero.global_position):
 		harms(hero, "stamp", global_position)
 	var all := hung()
@@ -517,9 +537,11 @@ func _bursts() -> void:
 	_stands_in(Vector2(28, 8))
 	Winters.Once.shatter(get_parent(), global_position + Vector2(0, 1), 2)
 	Winters.Chips.fly(get_parent(), global_position, 16, 26.0, 26.0)
-	for i in 10:
-		var u := Vector2.from_angle(TAU * (i + 0.5) / 10) * Vector2(1, Winters.LEAN)
-		_leaves("shard", global_position + u * 20.0, global_position + u * 50.0, u)
+	_crags(30.0, 7)
+	_crags(56.0, 12, 50)
+	for i in 14:
+		var u := Vector2.from_angle(TAU * (i + 0.5) / 14) * Vector2(1, Winters.LEAN)
+		_leaves("shard", global_position + u * 24.0, global_position + u * 72.0, u)
 
 
 func _sets(hero: Hero) -> void:
@@ -560,6 +582,14 @@ func _runs(hero: Hero) -> void:
 		h.rests = (global_position - way * 6.0).round()
 		h.position = h.rests
 		get_parent().add_child(h)
+	frost_run += before.distance_to(global_position)
+	while frost_run >= 17.0:                           # the road stands up beside him
+		frost_run -= 17.0
+		pairs += 1
+		var flat := Vector2(1, Winters.LEAN)
+		var side := (way / flat).normalized().orthogonal() * BROAD * flat
+		for s: float in [-1.0, 1.0]:
+			Winters.Once.crag(get_parent(), global_position + side * s * (0.72 if (pairs % 2 == 0) == (s > 0.0) else 0.36), pairs + int(s) + 1)
 	if randi() % 6 == 0:
 		Winters.Chips.fly(get_parent(), global_position - way * 8.0, 1, 4.0, 3.0)
 	if Winters.far(hero.global_position, global_position) < BROAD + 2.0:

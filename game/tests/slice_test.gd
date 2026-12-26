@@ -2025,6 +2025,7 @@ func troll() -> void:
 		at.leg = 0
 		at.left_ = 0
 		at.global_position = Vector2(120, 130)
+		at.rest_ms = 100000                            # (nothing more by himself)
 		at._rest(100000)
 		at.aim = Actor.dir8(off)
 		at.dir = at.aim
@@ -2055,16 +2056,25 @@ func troll() -> void:
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("scoop"), "is dug out with the snow (%d)" % (1000 - hero.hp))
 	does.call("shovel", Vector2(0, 150))
-	await until(func(): return balls.call().size() == 3, 100)
-	var three: Array = balls.call()
-	check(three.size() == 3 and three.all(func(b): return b.r < 6.0 and b.is_in_group("foe")), "three snowballs, no bigger than a fist,")
+	await until(func(): return balls.call().size() == 5, 100)
+	var five: Array = balls.call()
+	check(five.size() == 5 and five.all(func(b): return b.r < 7.0 and b.is_in_group("foe")), "five snowballs, no bigger than a fist,")
 	hero.position = Vector2(20, 290)
-	var foot: Vector2 = three[1].position
+	var foot: Vector2 = five[2].position
 	await frames(80)
 	var lane := range(63).filter(func(q): return at.snow.mask.get_pixel(int(foot.x) - Stage.LEFT - 4 + q % 9, int(foot.y) + 17 + q / 9).r8 == 0)                       # (here and there it has snowed again)
-	check(three[1].r > Drift.SMALL and lane.size() >= 32, "take along the snow in their way (%.1f px now), and the stones are bare" % three[1].r)
+	check(five[2].r > Drift.SMALL and lane.size() >= 32, "take along the snow in their way (%.1f px now), and the stones are bare" % five[2].r)
 	await until(func(): return balls.call().is_empty(), 400)
 	check(get_tree().get_nodes_in_group("heaps").size() >= 1, "and leave a heap where they burst")
+
+	does.call("shovel", Vector2(60, 100))
+	at.roused = true
+	await until(func(): return at.struck, 100)
+	await until(func(): return at.marker.landed_at < 0 and at.marker.visible, 60)
+	var shown := Game.now()
+	check(at.state == "shovels" and at.marker.progress < 0.3, "awake properly he strikes with the back of his hand, too: that is red as soon as the first stroke is over,")
+	await until(func(): return at.state == "backhands" and at.struck, 100)
+	check(balls.call().size() == 9 and Game.now() - shown >= 450, "for half a second (%d ms), and brings four more" % (Game.now() - shown))
 
 	stands.call(Vector2(0, 90))
 	var small: Drift.Ball = ball.call(6.0, hero.position + Vector2(0, -16), Vector2.DOWN)
@@ -2102,15 +2112,18 @@ func troll() -> void:
 	does.call("thump", Vector2(0, 24))
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("thump"), "Thump: both fists (%d)" % (1000 - hero.hp))
-	does.call("thump", Vector2(0, 60))
+	does.call("thump", Vector2(0, 90))
+	check(at.left_ == 2, "twice, and three times when he is awake")
+	at.left_ = 1
 	await until(func(): return things.call(Drift.Ring).size() == 1, 100)
-	hero.position = things.call(Drift.Ring)[0].position + Vector2(34, 0)
+	hero.position = things.call(Drift.Ring)[0].position + Vector2(56, 0)
 	await until(func(): return things.call(Drift.Ring).is_empty(), 200)
 	check(hero.hp == 1000, "near them the snow only jumps over his boots,")
 	does.call("thump", Vector2(80, 60))
 	await until(func(): return hero.hp < 1000, 200)
 	check(hero.hp == 1000 - harm.call("wave"), "further off it is over his head (%d)" % (1000 - hero.hp))
 	does.call("thump", Vector2(-60, 80))
+	at.left_ = 1
 	at.heaps(at.ahead(AvalancheTroll.FISTS) + Vector2(-48, 48), 2)
 	var heap: Drift.Heap = get_tree().get_nodes_in_group("heaps")[0]
 	hero.position = heap.position + Vector2(-6, 9)
@@ -2124,16 +2137,16 @@ func troll() -> void:
 
 	does.call("tumble", Vector2(0, 80))
 	await until(func(): return at.state == "locks", 60)
-	check(at.marker.holds(hero.position) and at.rolled.visible and not at.sprite.visible and at.size() == 20.0, "Tumble: he curls up, and there he will roll")
+	check(at.marker.holds(hero.position) and at.rolled.visible and not at.sprite.visible and at.size() == 27.0, "Tumble: he curls up, and there he will roll")
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("roll"), "over Lio (%d)" % (1000 - hero.hp))
 	hero.position = Vector2(120, 80)
 	await until(func(): return at.leg == 1 and at.state == "tumbles", 200)
 	hero.position = Vector2(220, 80)
-	check(at.size() == 27.0, "from the wall he comes back, and he is bigger,")
+	check(at.size() == 37.0 and balls.call().size() == 2, "from the wall he comes back, and he is bigger; two small ones fell off him,")
 	await until(func(): return at.leg == 2, 200)
-	check(at.size() == 35.0, "and bigger still;")
-	hero.position = Vector2(120, 290)
+	check(at.size() == 48.0, "and bigger still;")
+	hero.position = Vector2(40, 70)
 	await until(func(): return at.state == "dazed", 300)
 	check(at.state == "dazed" and at.sprite.visible and at.dizzy == AvalancheTroll.DIZZY[0], "then he is out of all that snow, and it goes round")
 	does.call("tumble", Vector2(152, 100))               # (a column stands between them, at (230, 200))
@@ -2151,17 +2164,29 @@ func troll() -> void:
 	await until(func(): return hero.hp < 1000, 60)
 	check(hero.hp == 1000 - harm.call("flop") and at.angel.visible, "and down he comes (%d)" % (1000 - hero.hp))
 	does.call("angel", Vector2(0, 80))
+	at.left_ = 1
 	await until(func(): return at.state == "falls", 200)
-	hero.position = at.shade.position + Vector2(0, 40)
+	check(at.marker.radius == AvalancheTroll.FLOPR and at.marker.holds(at.shade.position + Vector2(76, 0)) and at.marker.holds(at.shade.position + Vector2(0, 46)), "all of him, and the snow that he throws up, is red")
+	hero.position = at.shade.position + Vector2(94, 0)
+	await until(func(): return at.state == "sweeps", 200)
+	check(hero.hp == 1000 and balls.call().size() >= 5, "%d small ones roll out from under him" % balls.call().size())
+	for b in balls.call():
+		b.bursts(false)
+	hero.position = at.global_position + Vector2(0, 40)
 	await until(func(): return at.state == "lies", 200)
-	check(hero.hp == 1000 and at.is_in_group("foe"), "between his feet one is safe,")
+	check(hero.hp == 1000 and at.is_in_group("foe"), "between his feet one is safe from his arms,")
 	full = at.hp
 	hero.dir = 6
 	hero._land(hero.moves["combo"][0])
 	check(at.hp < full, "and there he lies for a while (%d)" % (full - at.hp))
 	does.call("angel", Vector2(0, 80))
+	at.left_ = 1
 	await until(func(): return at.state == "falls", 200)
-	hero.position = at.shade.position + Vector2(64, -26)
+	hero.position = at.shade.position + Vector2(94, 0)
+	await until(func(): return at.state == "sweeps", 200)
+	for b in balls.call():
+		b.bursts(false)
+	hero.position = at.global_position + Vector2(64, -26)
 	await until(func(): return at.state == "lies" or hero.hp < 1000, 200)
 	check(hero.hp == 1000 - harm.call("sweep"), "his arms go up and down (%d)" % (1000 - hero.hp))
 	await until(func(): return at.state == "rest", 300)
@@ -2186,8 +2211,11 @@ func troll() -> void:
 	at._next(hero)
 	check(at.roused and at.state == "roars" and at.flakes.many > 100, "at half his HP he is awake properly, and it snows harder")
 	await until(func(): return at.state == "slides", 500)
-	await until(func(): return at.second, 100)
-	check(at.second and things.call(Drift.Slide).size() >= 3, "now a second wave comes down between the first")
+	await until(func(): return at.waves == 2, 100)
+	var between: Array = things.call(Drift.Slide).map(func(s): return s.x1)
+	check(between.size() >= 5 and range(between.size()).all(func(q): return range(q).all(func(z): return absf(between[q] - between[z]) > 50.0)), "a second wave comes down between the first,")
+	await until(func(): return at.waves == 3, 100)
+	check(at.waves == 3 and at.state == "slides", "and now a third")
 
 	stands.call(Vector2(0, 80))
 	big = ball.call(13.0, hero.position + Vector2(0, -20), Vector2.DOWN)
@@ -2259,7 +2287,7 @@ func warden() -> void:
 	await until(func(): return iw.state == "rest", 200)
 	await frames(20)
 	var two: Array = iw.hung()
-	check(two.size() == 2 and two.all(func(h): return h.kind == "lance" and h.called < 0 and h.global_position == h.rests), "two times, and the light of each thrust stays there, in the air")
+	check(two.size() == IceWarden.THRUSTS[0] and two.size() >= 3 and two.all(func(h): return h.kind == "lance" and h.called < 0 and h.global_position == h.rests), "three times, and the light of each thrust stays there, in the air")
 	var foot: Vector2 = two[0].global_position
 	await frames(60)
 	check(is_instance_valid(two[0]) and two[0].global_position == foot, "and waits,")
@@ -2267,7 +2295,7 @@ func warden() -> void:
 	hero.dir = 6
 	full = iw.hp
 	hero._land(hero.moves["combo"][0])
-	check(iw.hung().size() < 2 and iw.hp == full, "until one blow of Lio's: ice is all that it is (%d left)" % iw.hung().size())
+	check(iw.hung().size() < two.size() and iw.hp == full, "until one blow of Lio's: ice is all that it is (%d left)" % iw.hung().size())
 
 	does.call("stamp", Vector2(60, 100))
 	var lance: Winters.Hung = hangs.call("lance", hero.position + Vector2(-60, 0), Vector2.RIGHT)
@@ -2287,18 +2315,18 @@ func warden() -> void:
 	var along_y: float = things.call(Winters.Hung)[0].global_position.y if things.call(Winters.Hung) else hero.position.y + 30.0
 	var spikes := {}
 	await until(func():
-		for o in things.call(Winters.Once).filter(func(q): return q.shown.texture == Game.tex(Winters.SHEET % "spike")):
+		for o in things.call(Winters.Once).filter(func(q): return q.shown.texture == Game.tex(Winters.SHEET % "crag")):
 			spikes[o.get_instance_id()] = o.position
 		return things.call(Winters.Hung).is_empty(), 200)
 	check(hero.hp == 1000 and iw.answered == 1, "and further off one is safe,")
 	check(spikes.values().filter(func(p): return p.y < along_y - 3.0).size() >= 5 and spikes.values().filter(func(p): return p.y > along_y + 3.0).size() >= 5, "and the road freezes on both sides of its way (%d)" % spikes.size())
-	check(Winters.Hung.KINDS.values().all(func(q): return q["wide"] >= 16.0), "(none of it flies along a thin row)")
+	check(Winters.Hung.KINDS.values().all(func(q): return q["wide"] >= 26.0), "(none of it flies along a thin row)")
 	var post := Drift.columns(iw.get_parent())[1]
 	does.call("stamp", Vector2(post.end.x + 14.0, post.end.y) - IceWarden.SPOT)
 	hangs.call("lance", hero.position + Vector2(-100, -2), Vector2.RIGHT)
 	await until(func(): return things.call(Winters.Hung).is_empty(), 200)
 	check(hero.hp == 1000 and iw.answered == 1, "and behind a column, too")
-	does.call("stamp", Vector2(0, 22))
+	does.call("stamp", Vector2(66, 0))
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("stamp"), "too near to it is no good place (%d)" % (1000 - hero.hp))
 	await until(func(): return iw.state == "listens", 100)
@@ -2316,7 +2344,13 @@ func warden() -> void:
 	hero.position = Vector2(20, 290)
 	await until(func(): return iw.state == "rest", 100)
 	var fence: Array = iw.hung()
-	check(fence.size() >= 5 and fence.all(func(h): return h.kind == "shard" and (h.rests - iw.position).normalized().dot(h.way) > 0.9), "and across the road hangs a fence of splinters, each on its way out (%d)" % fence.size())
+	check(fence.size() >= 9 and fence.all(func(h): return h.kind == "shard" and (h.rests - iw.position).normalized().dot(h.way) > 0.9), "and across the road hangs a fence of splinters, each on its way out (%d)" % fence.size())
+	fence[0].take_hit(1, fence[0].global_position + Vector2(0, 20), blow)
+	check(iw.hung().size() == fence.size() - 1, "strike one of them,")
+	await until(func(): return iw.hung().is_empty(), 100)
+	check(iw.hung().is_empty(), "and it takes the next one with it, and that the next: it is one piece of ice")
+	does.call("sweep", Vector2(0, 68))
+	check(iw.marker.holds(hero.position), "it goes a long way over the road (%d px)" % roundi(IceWarden.CUT))
 
 	does.call("icicles", Vector2(30, 90))
 	var winters: Array = things.call(Winters.Icicle)
@@ -2328,14 +2362,18 @@ func warden() -> void:
 	iw._begin_turn(hero)
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("icicle"), "until he calls (%d)" % (1000 - hero.hp))
-	await frames(4)
-	check(things.call(Winters.Icicle).is_empty(), "and then down they come, all of them")
+	var left: int = things.call(Winters.Icicle).size()
+	await until(func(): return things.call(Winters.Icicle).is_empty(), 60)
+	check(left > 0 and things.call(Winters.Icicle).is_empty() and IceWarden.WINTERS[0] >= 20 and IceWarden.WINTERS[1] >= 30, "and then down they come, the nearest to him first, all of them (%d were still up)" % left)
 
 	does.call("halt", Vector2(0, 90))
 	check(things.call(Winters.Words).size() == 1, "HALT!")
-	await until(func(): return things.call(Winters.Halt).size() == 1, 100)
-	await until(func(): return things.call(Winters.Halt).is_empty(), 200)
-	check(iw.held == null and hero.hp == 1000, "the frost runs out over the road, and by Lio, who stands still")
+	var rings := {}
+	await until(func():
+		for h in things.call(Winters.Halt):
+			rings[h.get_instance_id()] = true
+		return rings.size() > 0 and things.call(Winters.Halt).is_empty(), 400)
+	check(rings.size() == IceWarden.RINGS[0] and rings.size() >= 2 and iw.held == null and hero.hp == 1000, "the frost runs out over the road, ring after ring, and by Lio, who stands still (%d)" % rings.size())
 	does.call("halt", Vector2(-30, 90))
 	hero.touch_move = Vector2(0.6, 0)
 	await until(func(): return is_instance_valid(iw.held), 200)
@@ -2416,7 +2454,7 @@ func knight() -> void:
 	await until(func(): return bk.state == "traces", 400)
 	check(things.call(Lesson.Words).size() == 1 and bk.dir == 2, "Turn back, child. He salutes, as one does before a duel,")
 	await until(func(): return bk.dial.traced > 0.6, 200)
-	check(bk.dial.frame in [4, 5] and bk.dial.global_position == bk.global_position, "and draws a circle round him with the point of his sword")
+	check(bk.dial.drawing in [4, 5] and bk.dial.global_position == bk.global_position, "and draws a circle round him with the point of his sword")
 	await until(func(): return bk.state == "stance", 200)
 	check(bk.attack == "chain" and bk.feet.size() == 3 and bk.feet[0].live and not bk.feet[1].live and is_instance_valid(bk.page) and hero.hp == 1000, "in it lies the first lesson: three places to stand, one after another, and a page that shows it")
 
@@ -2451,6 +2489,11 @@ func knight() -> void:
 	check(bk.places[0] == 0 and bk.marker.holds(hero.position) and bk.marker.holds(bk.feet[0].global_position), "Chain of Dawn: the red lies over Lio, and over the place to stand, too")
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("cut"), "elsewhere in it one is cut (%d)" % (1000 - hero.hp))
+	var waves: Array = things.call(Lesson.Wave)
+	check(waves.size() == 1 and waves[0].row == 0 and waves[0].position == bk.position, "and a wave of black fire goes out over all of it, up to the circle, that is as wide as the road (%d px)" % roundi(Lesson.WIDE * 2.0))
+	does.call("chain", Vector2(150, 0))
+	await until(func(): return bk.state == "cut_up", 100)
+	check(bk.marker.holds(hero.position), "there is no keeping out of it")
 	does.call("chain", Vector2(60, 0))
 	steps.call(0)
 	full = bk.hp
@@ -2486,9 +2529,11 @@ func knight() -> void:
 	check(things.call(Lesson.Feet).size() == 1 and hero.hp == 1000, "and then he shows him how to stand, with the flat of his sword: Left foot forward.")
 
 	does.call("flare", Vector2(0, 60))
-	await until(func(): return bk.state == "watches", 200)
+	await until(func(): return bk.state == "throws", 200)
 	var fire: Array = get_tree().get_nodes_in_group("flares")
-	check(fire.size() == 1 and fire[0].place == 2 and fire[0].feet.global_position.distance_to(bk.position + Vector2(0, Lesson.NEAR * Lesson.FLAT)) < 1.5, "Flare Slash: a cut leaves his blade, for the line of the star that goes by before him")
+	fire.sort_custom(func(p, q): return p.which < q.which)
+	check(fire.size() == 2 and fire[0].place == 2 and fire[0].feet.global_position.distance_to(bk.position + Vector2(0, Lesson.INNER * Lesson.FLAT)) < 1.5, "Flare Slash: a cut leaves his blade, for the line of the star that goes by before him,")
+	check(fire[1].born > fire[0].born + 400 and fire[1].place != fire[0].place and Lesson.Flare.BROAD >= 32.0, "and a second one, for another,")
 	hero.position = fire[0].corner(2, -1).lerp(fire[0].corner(2, 1), 0.85)
 	await until(func(): return hero.hp < 1000, 200)
 	check(hero.hp == 1000 - harm.call("flare"), "it runs along that line (%d)," % (1000 - hero.hp))
@@ -2498,12 +2543,12 @@ func knight() -> void:
 	hero.set_physics_process(true)
 	check(fire[0].feet == null and fire[0].after != null and fire[0].after.global_position.x > bk.position.x, "and along the next, behind him; and where to stand for the one after that lies there already")
 	does.call("flare", Vector2(0, 60))
-	hero.position = bk.position + Vector2(0, Lesson.NEAR * Lesson.FLAT)
+	hero.position = bk.position + Vector2(0, Lesson.INNER * Lesson.FLAT)
 	full = bk.hp
 	await until(func(): return bk.good == 1, 300)
-	check(hero.hp == 1000 and get_tree().get_nodes_in_group("flares").all(func(q): return q.gold), "turned there, it is gold")
+	check(hero.hp == 1000 and get_tree().get_nodes_in_group("flares").any(func(q): return q.gold), "turned there, it is gold")
 	await until(func(): return bk.state == "reels", 100)
-	check(bk.hp < full, "and flies home (%d)" % (full - bk.hp))
+	check(bk.hp < full and get_tree().get_nodes_in_group("flares").is_empty(), "and flies home (%d)" % (full - bk.hp))
 
 	does.call("lantern", Vector2(0, 80))
 	await until(func(): return bk.state == "stalks", 200)
@@ -2512,8 +2557,8 @@ func knight() -> void:
 	await until(func(): return bk.state == "aims", 200)
 	check(bk.marker.holds(hero.position) and bk.marker.z_index > bk.dark.z_index and bk.feet[0].z_index > bk.dark.z_index and bk.feet[0].global_position.distance_to(hero.position) < 24.0, "his line one sees even there, and where to stand, one step towards him")
 	await until(func(): return hero.hp < 1000, 100)
-	check(hero.hp == 1000 - harm.call("lunge"), "he comes (%d)" % (1000 - hero.hp))
-	await until(func(): return bk.state == "stalks", 100)
+	check(hero.hp == 1000 - harm.call("lunge") and BlackKnight.LANE >= 32.0, "he comes (%d)" % (1000 - hero.hp))
+	await until(func(): return bk.state == "prowls", 100)
 	await until(func(): return bk.state == "aims", 200)
 	hero.hp = 1000
 	hero.kb_px = 0
@@ -2558,7 +2603,28 @@ func knight() -> void:
 	bk._next(hero)
 	check(bk.roused and bk.state == "salutes", "Better.")
 	await until(func(): return bk.state == "throws", 700)
-	check(bk.attack == "flare" and get_tree().get_nodes_in_group("flares").size() == 2, "and now there are two cuts at once")
+	check(bk.attack == "flare" and get_tree().get_nodes_in_group("flares").size() == 3, "and now there are three cuts at once")
+	stands.call(Vector2(60, 0))
+	bk.roused = true
+	bk.attack = "chain"
+	bk._begin_turn(hero)
+	check(bk.places.size() == 5 and bk.feet.size() == 5, "and his chain has five strokes")
+	for i in 3:
+		steps.call(i)
+		await until(func(): return bk.good > i, 200)
+	await until(func(): return bk.state == "reels", 100)
+	check(bk.good == 3 and bk.stroke == 3 and hero.hp == 1000, "but three of them are enough: Good.")
+	stands.call(Vector2(0, 100))
+	bk.attack = "chain"
+	bk.goal = bk.global_position
+	hero.position = bk.position + Vector2(150, 60)
+	bk._enter("comes")
+	await until(func(): return bk.state == "aims", 100)
+	check(bk.attack == "lunge" and bk.marker.holds(hero.position), "if Lio keeps away, he comes to him,")
+	var lunged := bk.goal
+	await until(func(): return bk.state == "lunges", 100)
+	await until(func(): return bk.state == "aims", 100)
+	check(bk.attack == "lunge" and bk.goal != lunged and hero.hp < 1000, "and once more, from the other side")
 
 	stands.call(Vector2(-44, 10))
 	bk.take_hit(99999, hero.position, blow)

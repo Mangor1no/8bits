@@ -6,30 +6,30 @@
 'use strict';
 
 const IW_SHAPES = ['hold', 'road', 'winters', 'halt', 'call', 'twice'];
-const IW_PIC = Object.fromEntries(['lance', 'shard', 'icicle', 'shatter', 'chip', 'statue', 'spike', 'plinth', 'block', 'word', 'gate', 'frost', 'rime'].map(k => [k, `enemies/ice-warden-${k}.png`]));
+const IW_PIC = Object.fromEntries(['lance', 'shard', 'icicle', 'shatter', 'chip', 'statue', 'spike', 'crag', 'plinth', 'block', 'word', 'gate', 'frost', 'rime'].map(k => [k, `enemies/ice-warden-${k}.png`]));
 // his states: ms in the first and the second half of the fight, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own)
 const IW_OWN = {
   stands: [1100, 1100, 'wake', [0]], opens: [668, 668, 'wake', [1, 1, 2, 3]], raises: [500, 500, 'stamp_windup', [0, 1, 2, 3]], knocks: [498, 498, 'stamp', [0, 1, 2, 3, 4, 5]], gathers: [700, 700, 'idle', null],
-  aims: [700, 600, 'thrust_windup', [0, 1, 2, 3]], again: [540, 480, 'thrust_windup', [1, 2, 3, 3]], thrusts: [498, 415, 'thrust', [0, 1, 2, 3, 4, 5]], swings: [640, 520, 'sweep_windup', [0, 1, 2, 3]], sweeps: [498, 498, 'sweep', [0, 1, 2, 3, 4, 5]],
-  counts: [1300, 1080, 'wake', [3, 2, 1, 1, 1, 1, 1, 1, 2, 3]], bars: [560, 460, 'halt', [0]], halts: [1000, 860, 'halt', [1, 2, 3, 3, 3, 3]],
-  lifts: [920, 780, 'stamp_windup', [0, 1, 2, 3, 2, 3, 2, 3]], stamps: [498, 498, 'stamp', [0, 1, 2, 3, 4, 5]], waits: [1100, 1100, 'idle', null], relifts: [500, 500, 'stamp_windup', [1, 2, 3, 2, 3]], listens: [2600, 2300, 'daze', null],
-  bursts: [498, 498, 'free', [0, 1, 2, 3, 4, 5]], sets: [620, 520, 'free', [4, 5, 5, 5, 5]], runs: [0, 0, 'run', null], skids: [332, 332, 'skid', [0, 1, 2, 3]],
+  aims: [900, 760, 'thrust_windup', [0, 1, 2, 3]], again: [700, 610, 'thrust_windup', [1, 2, 3, 3]], thrusts: [415, 332, 'thrust', [0, 1, 2, 3, 4, 5]], swings: [1000, 840, 'sweep_windup', [0, 1, 2, 3]], sweeps: [498, 498, 'sweep', [0, 1, 2, 3, 4, 5]],
+  counts: [1300, 1080, 'wake', [3, 2, 1, 1, 1, 1, 1, 1, 2, 3]], bars: [560, 460, 'halt', [0]], halts: [1300, 1560, 'halt', [1, 2, 3, 3, 3, 3]],
+  lifts: [1150, 980, 'stamp_windup', [0, 1, 2, 3, 2, 3, 2, 3]], stamps: [498, 498, 'stamp', [0, 1, 2, 3, 4, 5]], waits: [1100, 1100, 'idle', null], relifts: [780, 700, 'stamp_windup', [1, 2, 3, 2, 3]], listens: [2600, 2300, 'daze', null],
+  bursts: [498, 498, 'free', [0, 1, 2, 3, 4, 5]], sets: [760, 700, 'free', [4, 5, 5, 5, 5]], runs: [0, 0, 'run', null], skids: [332, 332, 'skid', [0, 1, 2, 3]],
 };
 const IW_TURNS = [['hold', 'road', 'call', 'halt', 'winters', 'hold', 'call'], ['twice', 'hold', 'call', 'halt', 'winters', 'road', 'call']];                // what he does, in turn, in the first half and in the second
 const IW_STEP = 83, IW_FLAT = 0.5;                     // ms: a drawing; he is drawn on ground as flat as this
 const IW_SPOT = [114, 104], IW_ROOM = [CB.L + 30, 66, CB.R - 30, 284], IW_FLOOR = [CB.L + 4, 38, CB.R - 4, 298];                  // before the gate; as far as he runs; as far as anything flies
-const IW_REACH = [92, 62], IW_FREEZES = [62, 46], IW_LANE = 18, IW_THRUSTS = [2, 3];                     // px: so far a thrust goes, and there its light stops, in the air; so far to either side of it ice comes up
-const IW_CUT = 82, IW_LEAN = 0.56, IW_WIDE = 71.6, IW_FENCE = 7;                                         // px: the wide cut; as flat as this it is drawn; degrees to either side; splinters all along it
-const IW_WINTERS = [10, 15], IW_ROUND = 46;              // icicles; px: too near to the butt of his spear
-const IW_RUN = 0.165, IW_BROAD = 18, IW_EVERY = 56, IW_SLIDES = 42;                                      // px a ms; ...; from one of him to the next; at the end of the road he slides round, and comes home another way
+const IW_REACH = [176, 116], IW_FREEZES = [84, 58], IW_LANE = 34, IW_THRUSTS = [3, 5];                     // px: so far a thrust goes, and there its light stops, in the air; so far to either side of it the road stands up
+const IW_CUT = 136, IW_LEAN = 0.56, IW_WIDE = 71.6, IW_FENCE = 11, IW_CHAIN = 46;                        // px: the wide cut; as flat as this it is drawn; degrees to either side; splinters all along it; as near as this one takes the next one with it
+const IW_WINTERS = [22, 32], IW_ROUND = 88, IW_CALL = 0.5;               // icicles; px: too near to the butt of his spear; px a ms: his call runs out over the road
+const IW_RUN = 0.2, IW_BROAD = 32, IW_EVERY = 52, IW_SLIDES = 42;                                      // px a ms; ...; from one of him to the next; at the end of the road he slides round, and comes home another way
 const IW_OUT = 90;                                     // ms: from his spear to where it freezes
 const IW_KINDS = {
-  lance: { w: 104, h: 104, ax: 52, ay: 52, ways: 16, up: 22, v: 0.199, wide: 17, front: 20, back: 22, size: 1, chips: 6, of: 'hold', says: 'A lance of ice' },
-  shard: { w: 60, h: 60, ax: 30, ay: 30, ways: 16, up: 20, v: 0.18, wide: 16, front: 10, back: 9, size: 0, chips: 3, of: 'road', says: 'A splinter' },
-  statue: { w: 160, h: 120, ax: 80, ay: 100, ways: 8, up: 0, v: 0.16, wide: 18, front: 8, back: 8, size: 2, chips: 9, of: 'twice', says: 'He himself, in ice' },
+  lance: { w: 104, h: 104, ax: 52, ay: 52, ways: 16, up: 22, v: 0.225, wide: 32, front: 20, back: 22, size: 1, chips: 6, of: 'hold', says: 'A lance of ice' },
+  shard: { w: 60, h: 60, ax: 30, ay: 30, ways: 16, up: 20, v: 0.2, wide: 26, front: 10, back: 9, size: 0, chips: 3, of: 'road', says: 'A splinter' },
+  statue: { w: 160, h: 120, ax: 80, ay: 100, ways: 8, up: 0, v: 0.185, wide: 32, front: 8, back: 8, size: 2, chips: 9, of: 'twice', says: 'He himself, in ice' },
 };
-const IW_UP = 26, IW_POINT = 14, IW_FALLS = 180;       // an icicle: px from its point to the floor; so near it hurts; ms
-const IW_RING = { v: 0.126, from: 18, most: 300, every: 12, many: 72, band: 7 };                         // the frost that runs out from his feet: px a ms; px; px from one row of spikes to the next
+const IW_UP = 26, IW_POINT = 27, IW_FALLS = 200;       // an icicle: px from its point to the floor; so near it hurts; ms
+const IW_RING = { v: 0.132, from: 24, most: 330, every: 20, many: 44, band: 14, rings: [2, 3], apart: 470 };             // the frost that runs out from his feet: px a ms; px; px from one row of crags to the next; how many of them; half as broad as this; so many rings, ms one after another
 const IW_HOLDS = 1100, IW_TAKES = 370;                 // Lio in the ice: ms; and what a blow from inside takes off that
 const IW_BLOWS = { thrust: [24, 0], sweep: [33, 0], stamp: [39, 0], caught: [45, 0], lance: [24, 0], shard: [12, 0], icicle: [9, 0], run: [66, 22], statue: [39, 13] };             // how far, and how high, it throws Lio
 const iwOf = () => cb.watch ??= { on: false, roused: false, turn: 0, left: 0, way: [0, 1], goal: IW_SPOT, ends: IW_SPOT, ran: 0, calling: 0, answered: 0, block: null, mark: null, plinth: true, froze: null, thaws: null, cracked: null, rime: false, flakes: [], many: 26, wind: -4 };
@@ -85,13 +85,13 @@ function iwStep(e, step) {                             // one step of a move; at
     case 'raises': if (over) next('knocks'); break;
     case 'knocks': if (!a.did && ms >= IW_STEP) { a.did = true; K.froze = cb.g; cb.shake = { from: cb.real, ms: 260, amp: 3 }; iwSpikes(e, 20, 9); } if (ms > 330) K.rime = true; if (over) next('gathers'); break;                // and the whole road freezes
     case 'gathers': if (over) iwRests(e, a, 260); break;
-    case 'aims': case 'again': if (k < 0.4) { iwLooks(e); iwAims(e); } K.mark.fill = k; if (over) next('thrusts'); break;               // the line follows him, and then it stays
+    case 'aims': case 'again': if (k < 0.3) { iwLooks(e); iwAims(e); } K.mark.fill = k; if (over) next('thrusts'); break;               // the line follows him, and then it stays
     case 'thrusts': if (!a.did && ms >= IW_STEP) iwThrusts(e, a); if (over) { if (K.left > 0) { iwLooks(e); next('again'); iwAims(e); } else iwRests(e, a, rest); } break;
-    case 'swings': if (k < 0.55) { iwLooks(e); if (K.looks !== e.aim) { K.looks = e.aim; K.mark = iwFan(e); } } K.mark.fill = k; if (over) next('sweeps'); break;
+    case 'swings': if (k < 0.3) { iwLooks(e); if (K.looks !== e.aim) { K.looks = e.aim; K.mark = iwFan(e); } } K.mark.fill = k; if (over) next('sweeps'); break;
     case 'sweeps': if (!a.did && ms >= IW_STEP * 2) iwSweeps(e, a); if (over) iwRests(e, a, rest); break;
     case 'counts': if (over) iwRests(e, a, rest / 2); break;
     case 'bars': iwLooks(e); if (over) next('halts'); break;
-    case 'halts': if (!a.did) { a.did = true; cb.shake = { from: cb.real, ms: 200, amp: 2 }; iwHalt(e); } if (K.block && ms >= IW_STEP * 4) { K.left = 1; iwLooks(e); next('aims'); iwAims(e); } else if (over) iwRests(e, a, rest); break;           // and he who moved is thrust at
+    case 'halts': if (!a.did) { a.did = true; a.rings = 0; } if (a.rings < IW_RING.rings[p] && ms >= a.rings * IW_RING.apart && !K.block) { a.rings++; cb.shake = { from: cb.real, ms: 200, amp: 2 }; iwHalt(e); } if (K.block && ms >= IW_STEP * 4) { K.left = 1; iwLooks(e); next('aims'); iwAims(e); } else if (over) iwRests(e, a, rest); break;           // and he who moved is thrust at
     case 'lifts': case 'relifts': K.calling = Math.max(0.01, k); K.mark.fill = k; if (over) next('stamps'); break;
     case 'stamps': if (!a.did && ms >= IW_STEP) iwCalls(e, a); if (over) { if (!K.answered) { next('listens'); iwSays(e.x - 42, e.y - 44, '...', 1500, 12); cbLog(`${BOSSES[e.boss].name}: nobody answers him · DAZED`); } else if (K.left > 0) next('waits'); else iwRests(e, a, rest); } break;
     case 'waits': if (over || !iwAll('hung').some(o => o.flies())) { K.left = 0; if (!iwWaiting().length) iwRests(e, a, rest); else { next('relifts'); K.mark = avDisc(e.x, e.y, IW_ROUND); } } break;                  // until all of it has got where it was going
@@ -123,8 +123,8 @@ function iwThrusts(e, a) {
   const K = iwOf(), A = iwMove('hold'), [ux, uy] = K.way, far = iwOut(K.way, IW_FREEZES), r = iwOut(K.way, IW_REACH) * 0.35; let x = e.x + ux * far, y = e.y + uy * far; a.did = true; K.left--; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 140, amp: 2 };
   iwHarms(A.name, 'thrust', K.mark.holds, A.dmg, e.x, e.y);
   const long = lcFar(...K.goal, e.x, e.y), [cx, cy] = [(K.goal[0] - e.x) / long, (K.goal[1] - e.y) / LC_LEAN / long];                      // not only the point of his spear: the road freezes to either side of it, and stands up in spikes, from him outwards
-  for (let s = 24, i = 0; s <= long; s += 12, i++) for (const side of i % 2 ? [-0.42, 0.42] : [-0.78, 0, 0.78]) {
-    const px = e.x + cx * s - cy * side * IW_LANE, py = e.y + (cy * s + cx * side * IW_LANE) * LC_LEAN; if (iwOver(IW_FLOOR, px, py, 0) && !avPost(px, py, 4, 3)) iwOnce('spike', 16, 26, 8, 22, 5, (i + Math.round(side * 3) + 3) % 3, px, py, 0, s * 0.9);
+  for (let s = 26, i = 0; s <= long; s += 17, i++) for (const side of i % 2 ? [-0.34, 0.34] : [-0.66, 0, 0.66]) {
+    const px = e.x + cx * s - cy * side * IW_LANE, py = e.y + (cy * s + cx * side * IW_LANE) * LC_LEAN; if (iwOver(IW_FLOOR, px, py, 0) && !avPost(px, py, 6, 3)) iwCrag(px, py, i + Math.round(side * 3) + 3, s * 0.8);
   }
   if (Math.hypot(K.goal[0] - e.x, K.goal[1] - e.y) < far + 16 && avPost(K.goal[0] + ux * 6, K.goal[1] + uy * 6, 6, 5)) { iwShatter(...K.goal, 0, 10); iwChips(...K.goal, 5, 6, 12, 14, [-30 * ux, -30 * uy]); return; }                // (a column was in its way)
   while (iwAll('hung').some(o => Math.hypot(o.rests[0] - x, o.rests[1] - y) < 14)) { x += ux * 24; y += uy * 24; }             // (one behind the other)
@@ -134,7 +134,8 @@ function iwThrusts(e, a) {
 // ---- The Road Is Closed: one wide cut, and a fence of splinters
 function iwSweeps(e, a) {
   const K = iwOf(), A = iwMove('road'); a.did = true; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 180, amp: 3 }; iwHarms(A.name, 'sweep', K.mark.holds, A.dmg, e.x, e.y);
-  for (let i = 0; i < IW_FENCE; i++) { const u = uv(e.aim + (i - (IW_FENCE - 1) / 2) * 2 * (IW_WIDE - 5.7) / (IW_FENCE - 1)), way = [u[0], u[1] * IW_LEAN], at = k => [e.x + way[0] * IW_CUT * k, e.y + way[1] * IW_CUT * k]; iwLeaves(e, 'shard', at(0.6), at(0.96), way, (IW_FENCE - 1 - i) * 12); }
+  for (let r = 32, j = 0; r < IW_CUT; r += 25, j++) { const n = Math.round(2 * IW_WIDE * Math.PI / 180 * r / 27) + 1; for (let i = 0; i < n; i++) { const [ux, uy] = uv(e.aim + ((i + 0.5) / n - 0.5) * 2 * (IW_WIDE - 3)), px = e.x + ux * r, py = e.y + uy * r * IW_LEAN; if (iwOver(IW_FLOOR, px, py, 0) && !avPost(px, py, 6, 3)) iwCrag(px, py, i + j, j * 45 + (i % 2) * 20); } }              // and the road stands up, as far as the light of it went
+  for (let i = 0; i < IW_FENCE; i++) { const u = uv(e.aim + (i - (IW_FENCE - 1) / 2) * 2 * (IW_WIDE - 5.7) / (IW_FENCE - 1)), way = [u[0], u[1] * IW_LEAN], at = k => [e.x + way[0] * IW_CUT * k, e.y + way[1] * IW_CUT * k]; iwLeaves(e, 'shard', at(0.5), at(0.97), way, (IW_FENCE - 1 - i) * 12); }
 }
 function iwLeaves(e, kind, from, there, way, late = 0) {               // it hangs there, unless there is a wall, or a column
   if (avPost(...there, 6, 5)) iwShatter(...there, 0, 10); else if (iwOver(IW_FLOOR, ...there, 6)) iwHung(e, kind, from, there, way, late);
@@ -148,14 +149,16 @@ function iwHung(e, kind, from, rests, way, late = 0, moment = 0) {
   const pic = () => { const ms = cb.g - o.born; return still ? moment : o.stuck ? 4 : o.called !== null || ms < IW_OUT ? 3 : ms < IW_OUT + IW_STEP ? 0 : Math.floor(ms / 250) % 5 === 4 ? 2 : 1; };
   o.flies = () => !o.done && o.called !== null; o.aims = () => seen() && o.called === null; o.lane = () => o.stuck ? [[o.x, o.y], [e.x, e.y]] : [at(T_.front), iwEnds(...at(T_.front), o.way)];
   o.near = (x, y) => { if (!seen()) return { x: -999, y: -999 }; const [ax, ay] = at(-T_.back), [bx, by] = at(T_.front), t = segDist({ x, y }, { x: ax, y: ay }, { x: bx, y: by })[1]; return { x: ax + (bx - ax) * t, y: ay + (by - ay) * t }; };
-  o.struck = () => { if (!seen()) return; const h = cb.hero, u = bdUnit(o.x - h.x, o.y - h.y); cb.shake = { from: cb.real, ms: 70, amp: 1 }; o.breaks([u[0] * 60, u[1] * 60]); };
+  const chain = () => { if (kind === 'shard') for (const q of iwAll('hung')) if (q !== o && q.kind === 'shard' && q.called === null && !q.falls && Math.hypot(q.x - o.x, q.y - o.y) < IW_CHAIN) q.falls = cb.g + 55; };               // (a fence is one piece of ice: strike one splinter, and it takes the next one with it)
+  o.struck = () => { if (!seen()) return; const h = cb.hero, u = bdUnit(o.x - h.x, o.y - h.y); cb.shake = { from: cb.real, ms: 70, amp: 1 }; chain(); o.breaks([u[0] * 60, u[1] * 60]); };
   o.calls = () => { if (o.stuck) { o.stuck = false; o.home = true; o.way = bdUnit(e.x - o.x, e.y - o.y); } o.called = cb.g; };
   o.breaks = (blown = [0, 0]) => { if (o.done) return; const flew = o.flies(); if (seen()) { iwShatter(o.x, o.y, T_.size, o.stuck || still ? 0 : 8); iwChips(o.x, o.y, T_.chips, 10, 16, o.stuck ? 0 : 12, flew ? [blown[0] + o.way[0] * 40, blown[1] + o.way[1] * 40] : blown); } o.done = true; o.until = cb.g; }; o.goes = () => o.breaks();
   o.update = step => {
-    if (o.done) return; if (o.called === null) { if (!o.stuck && !still) { const u = bdHeld((cb.g - o.born) / IW_OUT, 0, 1); o.x = Math.round(from[0] + (o.rests[0] - from[0]) * u); o.y = Math.round(from[1] + (o.rests[1] - from[1]) * u); } return; }
+    if (o.done) return; if (o.falls && cb.g >= o.falls && o.called === null) { chain(); o.breaks(); return; } if (o.called === null) { if (!o.stuck && !still) { const u = bdHeld((cb.g - o.born) / IW_OUT, 0, 1); o.x = Math.round(from[0] + (o.rests[0] - from[0]) * u); o.y = Math.round(from[1] + (o.rests[1] - from[1]) * u); } return; }
     const [ax, ay] = at(-T_.back / 2), px = T_.v * step; o.x += o.way[0] * px; o.y += o.way[1] * px; const tip = at(T_.front), flat = (x, y) => ({ x, y: y / LC_LEAN });
-    if (cb.g >= o.missed) { const A = iwMove(T_.of), was = iwHarms(T_.says, kind, (x, y) => segDist(flat(x, y), flat(ax, ay), flat(...tip))[0] < T_.wide, A.flies, ...at(-16)); if (was === 'hurt') { o.breaks(); return; } if (was) o.missed = cb.g + 600; }
-    for (o.run += px; o.run >= 11; o.run -= 11) { const [sx, sy] = iwBeside(o.way, T_.wide); o.pairs++; for (const s of [-1, 1]) { const f = s * ((o.pairs % 2 === 0) === (s > 0) ? 0.86 : 0.45), qx = tip[0] + sx * f, qy = tip[1] + sy * f; if (iwOver(IW_FLOOR, qx, qy, 0) && !avPost(qx, qy, 4, 3)) iwOnce('spike', 16, 26, 8, 22, 5, (o.pairs + s + 1) % 3, qx, qy); } }
+    if (cb.g >= o.missed) { const A = iwMove(T_.of), a = flat(ax, ay), b = flat(...tip), long = Math.hypot(b.x - a.x, b.y - a.y), u = bdUnit(b.x - a.x, b.y - a.y), was = iwHarms(T_.says, kind, (x, y) => { const p = flat(x, y), dx = p.x - a.x, dy = p.y - a.y, on = dx * u[0] + dy * u[1]; return on > -6 && on < long + 6 && Math.abs(dx * u[1] - dy * u[0]) < T_.wide; }, A.flies, ...at(-16));               // (ice comes up beside its way, not ahead of its point)
+      if (was === 'hurt') { o.breaks(); return; } if (was) o.missed = cb.g + 600; }
+    for (o.run += px; o.run >= 17; o.run -= 17) { const [sx, sy] = iwBeside(o.way, T_.wide); o.pairs++; for (const s of [-1, 1]) { const f = s * ((o.pairs % 2 === 0) === (s > 0) ? 0.7 : 0.3), qx = tip[0] + sx * f, qy = tip[1] + sy * f; if (iwOver(IW_FLOOR, qx, qy, 0) && !avPost(qx, qy, 6, 3)) iwCrag(qx, qy, o.pairs + s + 1); } }
     if (o.home && lcFar(o.x, o.y, e.x, e.y) < 22 || avPost(...tip, 4, 5)) o.breaks();
     else if (!o.home && !iwOver(IW_FLOOR, ...tip)) { if (!iwOf().roused || still) { o.breaks(); return; } o.stuck = true; o.called = null; [o.x, o.y] = avKept(IW_FLOOR, ...tip).map(Math.round); o.rests = [o.x, o.y]; cb.shake = { from: cb.real, ms: 60, amp: 1 }; iwChips(o.x, o.y, 2, 4, 6); }
   };
@@ -170,21 +173,22 @@ function iwHung(e, kind, from, rests, way, late = 0, moment = 0) {
 
 // ---- Seventy Winters: they grow out of the cold air, each over a spot of the floor, one of them over Lio. When he calls, down they come
 function iwCounts(e) {
-  const p = iwHalf(e), h = cb.hero, spots = [[bdHeld(h.x, CB.L + 16, CB.R - 16), bdHeld(h.y, 54, 290)]]; for (let i = 0; i < 300 && spots.length < IW_WINTERS[p]; i++) { const x = CB.L + 18 + Math.random() * (CB.W - 36), y = 58 + Math.random() * 228; if (lcFar(x, y, e.x, e.y) >= 48 && !avPost(x, y, 14, 5) && spots.every(q => lcFar(x, y, ...q) >= 46)) spots.push([x, y]); }
+  const p = iwHalf(e), h = cb.hero, spots = [[bdHeld(h.x, CB.L + 16, CB.R - 16), bdHeld(h.y, 54, 290)]]; for (let i = 0; i < 900 && spots.length < IW_WINTERS[p]; i++) { const x = CB.L + 18 + Math.random() * (CB.W - 36), y = 58 + Math.random() * 228; if (lcFar(x, y, e.x, e.y) >= 48 && !avPost(x, y, 14, 5) && spots.every(q => lcFar(x, y, ...q) >= (i < 600 ? 56 : 50))) spots.push([x, y]); }
   spots.forEach(([x, y], i) => iwIcicle(e, Math.round(x), Math.round(y), i % 3 * 60, IW_OWN.counts[p] - 100));
 }
 function iwIcicle(e, x, y, late, grows) {
-  const born = cb.g + late, spot = avDisc(x, y, IW_POINT), o = { watch: 'icicle', x, y, called: null, done: false }, high = () => { if (o.called === null) return IW_UP; const k = (cb.g - o.called) / IW_FALLS; return Math.max(0, Math.round(IW_UP * (1 - k * k))); };
+  const born = cb.g + late, spot = avDisc(x, y, IW_POINT), o = { watch: 'icicle', x, y, called: null, done: false }, high = () => { if (o.called === null) return IW_UP; const k = Math.max(0, cb.g - o.called) / IW_FALLS; return Math.max(0, Math.round(IW_UP * (1 - k * k))); };
   o.aims = () => !o.done && o.called === null; o.near = (px, py) => o.done ? { x: -999, y: -999 } : { x, y }; o.struck = () => { if (o.done) return; const h = cb.hero, u = bdUnit(x - h.x, y - h.y); cb.shake = { from: cb.real, ms: 70, amp: 1 }; o.breaks([u[0] * 50, u[1] * 50]); };
-  o.calls = () => { o.called = cb.g; }; o.breaks = (blown = [0, 0]) => { if (o.done) return; const up = high(); o.done = true; o.until = cb.g; iwShatter(x, y, up < 1 ? 1 : 0, up); iwChips(x, y, 6, 7, 26, up, blown); }; o.goes = () => o.breaks(); o.holds = spot.holds;
-  o.update = () => { if (o.done || o.called === null || cb.g - o.called < IW_FALLS) return; const A = iwMove('winters'); iwHarms(A.name, 'icicle', spot.holds, A.dmg, x, y); cb.shake = { from: cb.real, ms: 120, amp: 2 }; o.breaks(); };
-  o.draw = ctx => { const ms = cb.g - born, call = iwOf().calling > 0, f = o.called !== null ? 6 : ms < grows ? Math.max(0, Math.min(3, Math.floor(ms * 4 / grows))) : Math.floor(cb.g / 300) % 4 === 0 ? 5 : 4; groundShadow(ctx, x, y, 8, 3); blit(ctx, IW_PIC.icicle, f * 32, 0, 32, 72, x - 16 + (call ? Math.floor(cb.g / 42) % 2 : 0), y - 68 - high()); };
+  o.calls = () => { o.called = cb.g + lcFar(x, y, e.x, e.y) / IW_CALL; };                // his call runs out over the road, and where it comes by they fall
+  o.breaks = (blown = [0, 0]) => { if (o.done) return; const up = high(); o.done = true; o.until = cb.g; iwShatter(x, y, up < 1 ? 1 : 0, up); iwChips(x, y, 6, 7, 26, up, blown); }; o.goes = () => o.breaks(); o.holds = spot.holds;
+  o.update = () => { if (o.done || o.called === null || cb.g - o.called < IW_FALLS) return; const A = iwMove('winters'); iwHarms(A.name, 'icicle', spot.holds, A.dmg, x, y); cb.shake = { from: cb.real, ms: 120, amp: 2 }; o.breaks(); for (let i = 0; i < 5; i++) { const [ux, uy] = uv(72 * i + 18), px = x + ux * 16, py = y + uy * 16 * LC_LEAN; if (iwOver(IW_FLOOR, px, py, 0) && !avPost(px, py, 6, 3)) iwCrag(px, py, i, 20); } };
+  o.draw = ctx => { const ms = cb.g - born, call = iwOf().calling > 0, f = o.called !== null && cb.g >= o.called ? 6 : ms < grows ? Math.max(0, Math.min(3, Math.floor(ms * 4 / grows))) : Math.floor(cb.g / 300) % 4 === 0 ? 5 : 4; groundShadow(ctx, x, y, 11, 4); blit(ctx, IW_PIC.icicle, f * 44, 0, 44, 96, x - 22 + (call || o.called !== null ? Math.floor(cb.g / 42) % 2 : 0), y - 91 - high()); };
   o.floor = ctx => { const c = iwOf().calling; if (c > 0 || o.called !== null) { spot.fill = o.called !== null ? 1 : c; spot.draw(ctx); } }; return bdAdd(o);
 }
 
 // ---- Someone Will Come: the butt of his spear comes down on the road. And all that has waited goes on
 function iwCalls(e, a) {
-  const K = iwOf(), A = iwMove('call'); a.did = true; K.calling = 0; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 260, amp: 4 }; iwSpikes(e, IW_ROUND * 0.52, 8); iwSpikes(e, IW_ROUND * 0.9, 14); iwHarms(A.name, 'stamp', K.mark.holds, A.dmg, e.x, e.y);
+  const K = iwOf(), A = iwMove('call'); a.did = true; K.calling = 0; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 260, amp: 4 }; iwCrags(e, IW_ROUND * 0.3, 6); iwCrags(e, IW_ROUND * 0.58, 11, 40); iwCrags(e, IW_ROUND * 0.86, 17, 80); iwHarms(A.name, 'stamp', K.mark.holds, A.dmg, e.x, e.y);
   const all = iwWaiting(); K.answered = all.length; for (const o of all) o.calls();
 }
 
@@ -192,12 +196,12 @@ function iwCalls(e, a) {
 function iwHalt(e) {
   const g0 = cb.g, R = IW_RING, x = Math.round(e.x), y = Math.round(e.y), o = { watch: 'halt', x, y, done: false }; o.r = () => R.from + (cb.g - g0) * R.v; o.holds = (px, py, more = 0) => Math.abs(lcFar(px, py, x, y) - o.r()) < R.band + more; o.goes = () => { o.done = true; o.until = cb.g; };
   o.update = () => {
-    const h = cb.hero, r = o.r(); if (r > R.most) { o.goes(); return; } if (o.asked || r < 28 || h.held || !o.holds(h.x, h.y)) return;
+    const h = cb.hero, r = o.r(); if (r > R.most) { o.goes(); return; } if (o.asked || r < 34 || h.held || !o.holds(h.x, h.y)) return;
     if (!(h.toss && cb.g - h.toss.g0 < h.toss.ms) && !(h.knock && cb.g < h.knock.until) && (h.moving || h.slide)) { o.asked = true; iwBlock(e); }
   };
   o.drawList = () => {                                 // this ring, and what is left of the two before it
     const list = [], r = o.r(), n = Math.floor(r / R.every), late = r % R.every / R.every > 0.5 ? 1 : 0;
-    for (let j = 0; j < 3; j++) { const at = (n - j) * R.every, each = at < 30 ? 4 : at < 78 ? 2 : 1; if (at < R.from) continue; for (let i = 0; i < R.many; i += each) { const [ux, uy] = uv(360 * (i + 0.5 * (n - j & 1)) / R.many), px = Math.round(x + ux * at), py = Math.round(y + uy * at * LC_LEAN); if (iwOver(IW_FLOOR, px, py, -2)) list.push({ y: py, draw: ctx => blit(ctx, IW_PIC.spike, (j < 2 ? j * 2 + late : 4) * 16, ((i / each + n - j) % 3 + 3) % 3 * 26, 16, 26, px - 8, py - 22) }); } } return list;
+    for (let j = 0; j < 3; j++) { const at = (n - j) * R.every, many = Math.min(R.many, Math.round(at * 0.23)); if (at < R.from) continue; for (let i = 0; i < many; i++) { const [ux, uy] = uv(360 * (i + 0.5 * (n - j & 1)) / many), px = Math.round(x + ux * at), py = Math.round(y + uy * at * LC_LEAN); if (iwOver(IW_FLOOR, px, py, -2)) list.push({ y: py, draw: ctx => blit(ctx, IW_PIC.crag, (j < 2 ? j * 2 + late : 4) * 44, ((i + n - j) % 3 + 3) % 3 * 58, 44, 58, px - 22, py - 49) }); } } return list;
   };
   return bdAdd(o);
 }
@@ -213,7 +217,7 @@ function iwBlock(e) {                                  // Lio, in ice. It holds 
 // ---- The Whole Way. Twice.: out of the ice that has held him, and right through Lio to the far end of the road, and home. And he leaves himself behind, all along it
 function iwBursts(e, a) {
   const K = iwOf(); a.did = true; K.plinth = false; cb.shake = { from: cb.real, ms: 400, amp: 5 }; iwShatter(e.x, e.y + 1, 2); iwChips(e.x, e.y, 16, 26, 26);
-  for (let i = 0; i < 10; i++) { const u = uv(36 * (i + 0.5)), way = [u[0], u[1] * LC_LEAN]; iwLeaves(e, 'shard', [e.x + way[0] * 20, e.y + way[1] * 20], [e.x + way[0] * 50, e.y + way[1] * 50], way); }
+  iwCrags(e, 30, 7); iwCrags(e, 56, 12, 50); for (let i = 0; i < 14; i++) { const u = uv(360 / 14 * (i + 0.5)), way = [u[0], u[1] * LC_LEAN]; iwLeaves(e, 'shard', [e.x + way[0] * 24, e.y + way[1] * 24], [e.x + way[0] * 72, e.y + way[1] * 72], way); }
 }
 function iwSets(e, a) {                                // down, like a runner
   const K = iwOf(), h = cb.hero; K.left--;
@@ -226,6 +230,7 @@ function iwSets(e, a) {                                // down, like a runner
 function iwRuns(e, a, step) {
   const K = iwOf(), A = iwMove('twice'), d = Math.hypot(K.goal[0] - e.x, K.goal[1] - e.y), px = Math.min(d, IW_RUN * step), left = d - px; if (d > 0) { e.x += (K.goal[0] - e.x) / d * px; e.y += (K.goal[1] - e.y) / d * px; } K.ran += px;
   if (K.ran >= IW_EVERY && left > (K.left > 0 ? 14 : 40)) { K.ran -= IW_EVERY; const at = [e.x - K.way[0] * 6, e.y - K.way[1] * 6]; iwHung(e, 'statue', at, at, K.way, 0, Math.floor(iwPose(e, a)[1] / 2) % 4); }
+  for (a.frost = (a.frost ?? 0) + px; a.frost >= 17; a.frost -= 17) { const [sx, sy] = iwBeside(K.way, IW_BROAD); a.pairs = (a.pairs ?? 0) + 1; for (const s of [-1, 1]) { const f = s * ((a.pairs % 2 === 0) === (s > 0) ? 0.72 : 0.36), qx = e.x + sx * f, qy = e.y + sy * f; if (iwOver(IW_FLOOR, qx, qy, 0) && !avPost(qx, qy, 6, 3)) iwCrag(qx, qy, a.pairs + s + 1); } }               // the road stands up beside him
   if (Math.random() < step / 100) iwChips(e.x - K.way[0] * 8, e.y - K.way[1] * 8, 1, 4, 3); if (cb.g >= (a.missed ?? 0) && iwHarms(A.name, 'run', (x, y) => lcFar(x, y, e.x, e.y) < IW_BROAD + 2, A.dmg, e.x - K.way[0] * 6, e.y - K.way[1] * 6)) a.missed = cb.g + 600; if (left > 1) return;
   [e.x, e.y] = K.goal.map(Math.round); cb.shake = { from: cb.real, ms: 160, amp: 2 }; iwChips(e.x, e.y, 7, 10, 4, 0, [K.way[0] * 70, K.way[1] * 70]); K.goal = [e.x, e.y]; K.ends = K.goal; const mid = q => Math.hypot(q[0] - 120, q[1] - 175);
   for (const s of [1, -1]) { const q = avKept(IW_ROOM, e.x - K.way[1] * IW_SLIDES * s, e.y + K.way[0] * IW_SLIDES * s); if (!avPost(...q, 14, 5) && mid(q) < mid(K.ends) || K.ends === K.goal) K.ends = q; } iwEnter(e, a, 'skids');             // to the side where there is more of the floor
@@ -250,6 +255,8 @@ function iwDashes(ctx, [ax, ay], [bx, by]) {           // a red dash runs along 
 function iwOnce(name, w, h, ax, ay, n, row, x, y, up = 0, late = 0) { const g0 = cb.g + late; x = Math.round(x); y = Math.round(y); bdAdd({ y, until: g0 + n * 66, draw: ctx => { if (cb.g >= g0) blit(ctx, IW_PIC[name], Math.floor((cb.g - g0) / 66) * w, row * h, w, h, x - ax, y - ay - Math.round(up)); } }); }           // a row of drawings, one after another, and gone
 const iwShatter = (x, y, size, up = 0) => iwOnce('shatter', 112, 88, 56, 62, 7, size, x, y, up);
 function iwSpikes(e, r, n) { for (let i = 0; i < n; i++) { const [ux, uy] = uv(360 * (i + 0.5) / n); iwOnce('spike', 16, 26, 8, 22, 5, i % 3, e.x + ux * r, e.y + uy * r * LC_LEAN, 0, i % 3 * 16); } }              // ice shoots up out of the road, all round him
+const iwCrag = (x, y, kind, late = 0) => iwOnce('crag', 44, 58, 22, 49, 5, (kind % 3 + 3) % 3, x, y, 0, late);
+function iwCrags(e, r, n, late = 0) { for (let i = 0; i < n; i++) { const [ux, uy] = uv(360 * (i + 0.5) / n), px = e.x + ux * r, py = e.y + uy * r * LC_LEAN; if (iwOver(IW_FLOOR, px, py, 0) && !avPost(px, py, 6, 3)) iwCrag(px, py, i, late + i % 3 * 16); } }              // the road stands up, all round him
 function iwChips(x, y, n, wide, high, up = 0, blown = [0, 0]) {         // splinters, from all over a thing so wide and so high (and so far up): they fly, they turn, and they lie there for a while
   const g0 = cb.g, r = (a, b) => a + Math.random() * (b - a), bits = Array.from({ length: n }, (_, i) => { const t = 6.2832 * (i + Math.random()) / n, q = wide * Math.random(), v = r(24, 84), u = Math.random(), z = up + Math.random() * high, vz = r(30, 120); return { px: Math.cos(t) * q, py: Math.sin(t) * q * 0.5, vx: Math.cos(t) * v + blown[0] * u, vy: Math.sin(t) * v * 0.5 + blown[1] * u, z, vz, kind: Math.floor(Math.random() * 4), ms: (vz + Math.sqrt(vz * vz + 700 * z)) / 350 * 1000 }; });
   bdAdd({ over: true, until: g0 + Math.max(0, ...bits.map(b => b.ms)) + 520, draw: ctx => bits.forEach((b, i) => { const ms = Math.min(cb.g - g0, b.ms), t = ms / 1000, late = cb.g - g0 - b.ms; if (late >= 520) return; const f = late < 0 ? (Math.floor(cb.g / 50) + i) % 4 : late < 346 ? 4 : 5; blit(ctx, IW_PIC.chip, f * 14, b.kind * 14, 14, 14, Math.round(x + b.px + b.vx * t) - 7, Math.round(y + b.py + b.vy * t - Math.max(0, b.z + b.vz * t - 175 * t * t)) - 7); }) });
@@ -277,7 +284,7 @@ function iwBot(h) {
   for (const o of iwAll('hung')) if (o.flies()) lane([o.x, o.y], [o.x + o.way[0] * 90, o.y + o.way[1] * 90], IW_KINDS[o.kind].wide + 2); else if (K.calling > 0) lane(...o.lane(), IW_KINDS[o.kind].wide + 2); for (const o of iwAll('icicle')) if (K.calling > 0 || o.called !== null) red.push(o.holds);
   const near = (x, y) => [[0, 0], [5, 0], [-5, 0], [0, 4], [0, -4]].some(([dx, dy]) => red.some(is => is(x + dx, y + dy)));
   if (red.length && near(h.x, h.y)) {                  // the nearest place that is not red
-    let best = null, least = 1e9; for (let i = 0; i < 24; i++) for (const r of [10, 18, 28, 40, 54, 70]) { const [ux, uy] = uv(i * 15), x = h.x + ux * r, y = h.y + uy * r; if (r < least && !blocked(x, y, 5) && !near(x, y)) { least = r; best = [x, y]; } }
+    let best = null, least = 1e9; for (let i = 0; i < 24; i++) for (const r of [10, 18, 28, 40, 54, 70, 92]) { const [ux, uy] = uv(i * 15), x = h.x + ux * r, y = h.y + uy * r; if (r < least && !blocked(x, y, 5) && !near(x, y)) { least = r; best = [x, y]; } }
     if (best && may() && (st === 'runs' || iwAll('hung').some(o => o.flies() && Math.hypot(o.x - h.x, o.y - h.y) < 40)) && red.some(is => is(h.x, h.y))) { to(...best); cbStep(); return true; } return best ? to(...best) : still();
   }
   if (e.outside || st === 'raises' || st === 'knocks' || st === 'bursts') return still();

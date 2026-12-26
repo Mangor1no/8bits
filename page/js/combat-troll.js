@@ -8,28 +8,28 @@ const AV_SHAPES = ['shovel', 'thump', 'tumble', 'angel', 'landslide', 'winks'];
 const AV_PIC = Object.fromEntries(['ball', 'snowball', 'heap', 'burst', 'puff', 'angel', 'sleeper', 'cornice', 'snow', 'far', 'caps', 'clod', 'word'].map(k => [k, `enemies/avalanche-troll-${k}.png`]));
 // his states: ms in the first and the second half of the fight, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own)
 const AV_OWN = {
-  sleeps: [2300, 2300, 'idle', null], peeps: [900, 900, 'idle', null], stirs: [560, 560, 'idle', null], roars: [1660, 1494, 'roar', [0, 1, 2, 3, 4, 3, 4, 3, 4, 5]], walks: [1500, 1200, 'walk', null],
-  scoops: [664, 500, 'shovel_windup', [0, 1, 2, 3]], shovels: [498, 498, 'shovel', [0, 1, 2, 3, 4, 5]], backhands: [498, 498, 'backhand', [0, 1, 2, 3, 4, 5]],
-  lifts: [700, 540, 'pound_windup', [0, 1, 2, 3]], again: [332, 332, 'pound_windup', [1, 2, 3, 3]], thumps: [498, 498, 'pound', [0, 1, 2, 3, 4, 5]],
-  curls: [249, 249, 'curl', [0, 1, 2]], locks: [600, 480, 'idle', null], tumbles: [0, 0, 'idle', null], reels: [332, 332, 'death', [0, 1, 2, 3]], dazed: [0, 0, 'daze', null],
-  crouches: [415, 332, 'leap', [0, 0, 1, 1, 1]], leaps: [332, 332, 'leap', [2, 3, 3, 3]], looms: [900, 760, 'idle', null], falls: [350, 330, 'idle', null], sweeps: [747, 747, 'idle', null], lies: [1100, 900, 'idle', null],
-  calls: [700, 540, 'pound_windup', [0, 1, 2, 3]], brings: [498, 498, 'pound', [0, 1, 2, 3, 4, 5]], slides: [3100, 3800, 'roar', null], naps: [3000, 2600, 'nap', null], wakes: [332, 332, 'wake', [0, 1, 2, 3]],
+  sleeps: [2300, 2300, 'idle', null], peeps: [900, 900, 'idle', null], stirs: [560, 560, 'idle', null], roars: [1660, 1494, 'roar', [0, 1, 2, 3, 4, 3, 4, 3, 4, 5]], walks: [1100, 850, 'walk', null],
+  scoops: [900, 720, 'shovel_windup', [0, 1, 2, 3]], shovels: [498, 498, 'shovel', [0, 1, 2, 3, 4, 5]], backhands: [498, 498, 'backhand', [0, 1, 2, 3, 4, 5]],
+  lifts: [860, 700, 'pound_windup', [0, 1, 2, 3]], again: [560, 480, 'pound_windup', [1, 2, 3, 3]], thumps: [498, 498, 'pound', [0, 1, 2, 3, 4, 5]],
+  curls: [249, 249, 'curl', [0, 1, 2]], locks: [680, 560, 'idle', null], tumbles: [0, 0, 'idle', null], reels: [332, 332, 'death', [0, 1, 2, 3]], dazed: [0, 0, 'daze', null],
+  crouches: [415, 332, 'leap', [0, 0, 1, 1, 1]], leaps: [332, 332, 'leap', [2, 3, 3, 3]], looms: [900, 760, 'idle', null], falls: [820, 700, 'idle', null], sweeps: [747, 747, 'idle', null], lies: [1100, 900, 'idle', null],
+  calls: [860, 700, 'pound_windup', [0, 1, 2, 3]], brings: [498, 498, 'pound', [0, 1, 2, 3, 4, 5]], slides: [3700, 4700, 'roar', null], naps: [3000, 2600, 'nap', null], wakes: [332, 332, 'wake', [0, 1, 2, 3]],
 };
 const AV_UNDER = ['sleeps', 'peeps', 'stirs', 'leaps', 'looms', 'falls'], AV_ELSE = ['locks', 'tumbles', 'sweeps', 'lies'];            // nobody can strike him then; and then he has another picture
 const AV_STEP = 83, AV_FLAT = 0.4;                     // ms: a drawing; he is drawn on ground as flat as this
 const AV_ROOM = [CB.L + 46, 92, CB.R - 46, 276], AV_FLOP = [CB.L + 76, 100, CB.R - 76, 260], AV_SPOT = [120, 134];               // where he can stand, and where he can lie on his belly
 const AV_TURNS = ['shovel', 'thump', 'tumble', 'shovel', 'angel', 'slide'], AV_HANGS = [0, 1, 2, 2, 3, 3];                // what he does, in turn, and how much snow hangs over the wall by then
 const AV_WALKS = 0.03, AV_NEAR = 62;                   // px a ms, as his knuckles are drawn to hold the ground; px: so near he comes first
-const AV_SCOOP = 50, AV_SWEEP = 60, AV_FAN = [-28, 0, 28], AV_HAND = [-15, 15];                         // px, degrees: so far his hand sweeps; how his snowballs fan out, and those from the back of his hand
-const AV_FISTS = 37, AV_THUMP = 22;                    // px ahead: there his fists come down, so wide
-const AV_BALLS = [20, 27, 35], AV_ROLLS = 0.173, AV_LEGS = [3, 5], AV_DIZZY = [1700, 2300];             // px from his middle, rolled up, each time a bit more; px a ms; so often he comes; ms it goes round after that, and after a column
-const AV_LOOMS = 0.077, AV_FLOPS = [1, 2], AV_QUAKE = 1080, AV_BOWLED = 0.05, AV_BUMPED = 0.02;         // ...; ms from his fists to the first snow; of his HP: what his own snowball does to him, and a small one
-const AV_THROWS = [0.062, 0.071], AV_FAST = 0.094, AV_SENT = 0.165, AV_GROWS = 0.064, AV_MOST = 20, AV_SMALL = 8, AV_SIZES = [4, 6, 8, 11, 14, 17, 20];           // a snowball: px a ms; px for each px of its way over snow; up to so big a blow sends it back
-const AV_WIDE = [13, 17, 21];                          // a heap
-const AV_PUFFS = 60, AV_LOW = 44, AV_RUNS = 0.108;     // the wave of a thump: nearer than this to his fists it is too low to hurt anybody
-const AV_TOP = 34, AV_LEE = 64, AV_FLOW = 0.165, AV_LONG = 92;        // a tongue of the avalanche: where it breaks off; so far down goes a quiet place; px a ms; so much of it runs at once
+const AV_SCOOP = 84, AV_SWEEP = 62, AV_FAN = [-44, -22, 0, 22, 44], AV_HAND = [-33, -11, 11, 33];                         // px, degrees: so far his hand sweeps, and the snow that it throws up; how his snowballs fan out, and those from the back of his hand
+const AV_FISTS = 37, AV_THUMP = 44, AV_THUMPS = [2, 3], AV_FLOPR = 84;                    // px ahead: there his fists come down, so wide, so often; and so wide all of him, flat on his belly
+const AV_BALLS = [27, 37, 48], AV_ROLLS = 0.183, AV_LEGS = [4, 6], AV_SHEDS = [2, 3], AV_ROUND = [7, 9], AV_DIZZY = [1700, 2300];             // px from his middle, rolled up, each time a bit more; px a ms; so often he comes; so many small ones fall off him at a wall, and roll away from under his belly; ms it goes round after that, and after a column
+const AV_LOOMS = 0.077, AV_FLOPS = [2, 3], AV_QUAKE = 1080, AV_BOWLED = 0.03, AV_BUMPED = 0.015;         // ...; ms from his fists to the first snow; of his HP: what his own snowball does to him, and a small one
+const AV_THROWS = [0.066, 0.075], AV_FAST = 0.1, AV_SENT = 0.165, AV_GROWS = 0.095, AV_MOST = 31, AV_SMALL = 11, AV_CAUGHT = 25, AV_FULL = 24, AV_SIZES = [4, 6, 8, 11, 14, 17, 20, 25, 31];           // a snowball: px a ms; px for each px of its way over snow; up to so big a blow sends it back; so big it is with Lio in it; from there on no wall sends it back
+const AV_WIDE = [13, 17, 21, 27], AV_HEAPS = 6;        // a heap; so many of them
+const AV_PUFFS = 60, AV_LOW = 74, AV_BAND = 12, AV_RUNS = 0.112;     // the wave of a thump: nearer than this to his fists it is too low to hurt anybody
+const AV_TOP = 34, AV_NARROW = 11, AV_BROAD = 50, AV_WAVES = [2, 3], AV_LEE = 64, AV_FLOW = 0.165, AV_LONG = 104;        // a tongue of the avalanche: where it breaks off, half as wide as it is there and down here; how many waves; so far down goes a quiet place; px a ms; so much of it runs at once
 const AV_BLOWS = { ball: [12, 0], caught: [0, 0], wave: [27, 0], sweep: [30, 0], scoop: [39, 0], thump: [39, 0], wall: [45, 16], flop: [45, 16], roll: [69, 22], slide: [93, 30] };        // how far, and how high, it throws Lio
-const avOf = () => cb.drift ??= { on: false, roused: false, turn: 0, walked: false, left: 0, leg: 0, way: [1, 0], goal: AV_SPOT, post: null, spin: 0, dizzy: 0, at: AV_SPOT, second: false, opened: null, shaken: null, mark: null, looks: -1, shade: null, prints: [], hangs: 0, off: false, cracked: null, caps: [true, true], flakes: [], many: 46, wind: -7, snow: avSnow() };
+const avOf = () => cb.drift ??= { on: false, roused: false, turn: 0, walked: false, left: 0, leg: 0, way: [1, 0], goal: AV_SPOT, post: null, spin: 0, dizzy: 0, at: AV_SPOT, waves: 0, opened: null, shaken: null, mark: null, looks: -1, shade: null, prints: [], hangs: 0, off: false, cracked: null, caps: [true, true], flakes: [], many: 46, wind: -7, snow: avSnow() };
 const avIt = () => cb.enemies.find(o => o.boss && BOSSES[o.boss].winter);
 const avHalf = e => e.phase > 1 ? 1 : 0;
 const avAct = e => e?.act?.kind === 'drift' ? e.act : null;
@@ -99,7 +99,7 @@ function avBegins(e, a) {                              // it snows; and there is
 function avTurn(e, a) {
   const K = avOf(), h = cb.hero, i = K.turn++ % AV_TURNS.length, move = AV_TURNS[i], p = avHalf(e); a.A = avMove(move); if (K.cracked === null) { K.hangs = AV_HANGS[i]; K.off = false; } avLooks(e);
   if (move === 'shovel') { avEnter(e, a, 'scoops'); K.looks = -1; K.mark = avFan(e.x, e.y, h.x - e.x, h.y - e.y); }
-  else if (move === 'thump') { K.left = p ? 2 : 1; avEnter(e, a, 'lifts'); K.mark = avDisc(...avAhead(e, AV_FISTS), AV_THUMP); }
+  else if (move === 'thump') { K.left = AV_THUMPS[p]; avEnter(e, a, 'lifts'); K.mark = avDisc(...avAhead(e, AV_FISTS), AV_THUMP); }
   else if (move === 'tumble') { K.left = AV_LEGS[p]; K.leg = 0; avEnter(e, a, 'curls'); }
   else if (move === 'angel') { K.left = AV_FLOPS[p]; avEnter(e, a, 'crouches'); }
   else { avEnter(e, a, 'calls'); K.mark = avDisc(...avAhead(e, AV_FISTS), AV_THUMP); }
@@ -112,9 +112,11 @@ function avStep(e, step) {                             // one step of a move; at
     case 'stirs': if (over) { avBurst(e.x, e.y + 1, true); avClods(e.x, e.y, 20, 34, 44); avLooks(e); avTurned(e); avRoars(e, a); } break;
     case 'roars': if (over) avRests(e, a, 300); break;
     case 'walks': avWalks(e, a, step); if ((over || Math.hypot(h.x - e.x, h.y - e.y) < AV_NEAR - 8) && gbStood(e)) avTurn(e, a); break;
-    case 'scoops': if (k < 0.55) { avLooks(e); if (K.looks !== e.aim) { K.looks = e.aim; K.mark = avFan(e.x, e.y, ...uv(e.aim)); } } K.mark.fill = k; if (over) next('shovels'); break;
-    case 'shovels': case 'backhands': { const back = a.st === 'backhands'; if (!a.did && back) K.mark.fill = ms / (2 * AV_STEP); if (!a.did && ms >= AV_STEP * (back ? 2 : 1)) avThrows(e, a, back);
-      if (over) { if (!back && p) { avLooks(e); K.mark = avFan(e.x, e.y, ...uv(e.aim)); next('backhands'); } else avRests(e, a, rest); } break; }
+    case 'scoops': if (k < 0.3) { avLooks(e); if (K.looks !== e.aim) { K.looks = e.aim; K.mark = avFan(e.x, e.y, ...uv(e.aim)); } } K.mark.fill = k; if (over) next('shovels'); break;
+    case 'shovels': case 'backhands': {                // (the back of his hand is red as soon as the first stroke has landed: it is that one's way back)
+      const back = a.st === 'backhands', warns = all; if (!a.did && ms >= AV_STEP * (back ? 2 : 1)) avThrows(e, a, back);
+      if (!back && p && a.did && ms >= 2 * AV_STEP && K.mark?.landed !== null) { K.back = glDir(angTo(e, h)) * 45; K.mark = avFan(e.x, e.y, ...uv(K.back)); } if (K.mark?.landed === null) K.mark.fill = ((back ? warns : 0) + ms - 2 * AV_STEP) / warns;
+      if (over) { if (!back && p) { e.aim = K.back; next('backhands'); } else avRests(e, a, rest); } break; }
     case 'lifts': case 'again': case 'calls': K.mark.fill = k; if (over) next(a.st === 'calls' ? 'brings' : 'thumps'); break;
     case 'thumps': case 'brings': if (!a.did && ms >= AV_STEP) avThumps(e, a); if (over) { if (a.st === 'brings') avSlides(e, a); else if (K.left > 0) { avLooks(e); K.mark = avDisc(...avAhead(e, AV_FISTS), AV_THUMP); next('again'); } else avRests(e, a, rest); } break;
     case 'curls': avLooks(e); if (over) { avPuffs(e, 5, 22); avAims(e, a); } break;
@@ -124,11 +126,11 @@ function avStep(e, step) {                             // one step of a move; at
     case 'dazed': if (over) next('wakes'); break;
     case 'crouches': if (over) { avBurst(e.x, e.y + 1); cb.shake = { from: cb.real, ms: 160, amp: 2 }; next('leaps'); } break;
     case 'leaps': e.gbLift = Math.round(300 * k * k); if (over) avLoomsUp(e, a); break;
-    case 'looms': { const [tx, ty] = avKept(AV_FLOP, ...bdAhead(h, 200)), d = Math.hypot(tx - K.at[0], ty - K.at[1]), v = Math.min(d, AV_LOOMS * step); if (d > 0.1) K.at = [K.at[0] + (tx - K.at[0]) / d * v, K.at[1] + (ty - K.at[1]) / d * v]; [K.shade.x, K.shade.y] = K.at.map(Math.round); if (over) { K.shade.locked = cb.g; next('falls'); } break; }
-    case 'falls': if (over) avFlops(e, a); break;
+    case 'looms': { const [tx, ty] = avKept(AV_FLOP, ...bdAhead(h, 200)), d = Math.hypot(tx - K.at[0], ty - K.at[1]), v = Math.min(d, AV_LOOMS * step); if (d > 0.1) K.at = [K.at[0] + (tx - K.at[0]) / d * v, K.at[1] + (ty - K.at[1]) / d * v]; [K.shade.x, K.shade.y] = K.at.map(Math.round); if (over) { K.shade.locked = cb.g; K.mark = avDisc(K.shade.x, K.shade.y, AV_FLOPR); next('falls'); } break; }
+    case 'falls': K.mark.fill = k; if (over) avFlops(e, a); break;
     case 'sweeps': { const i = avFlat(e, a), A = avMove('angel'); if (i > 0 && cb.g >= (a.missed ?? 0) && avHarms(A.name, 'sweep', (x, y) => avUnder(i, x - e.x, y - e.y), A.sweep, e.x, e.y)) a.missed = cb.g + 500; if (over) next('lies'); break; }
     case 'lies': if (over || K.left > 0 && ms >= 420) avGetsUp(e, a); break;
-    case 'slides': if (p && !K.second && ms >= 900) { K.second = true; avWave(e, true); } if (over) next('naps'); break;
+    case 'slides': if (K.waves < AV_WAVES[p] && ms >= 1000 * K.waves) { K.waves++; avWave(e, K.waves === 2); } if (over) next('naps'); break;
     case 'naps': if (over) next('wakes'); break;
     case 'wakes': if (over) avRests(e, a, 300); break;
   }
@@ -151,15 +153,16 @@ function avWalks(e, a, step) {                         // on his knuckles, strai
   const [dx, dy] = gbWay(e, cb.hero), v = AV_WALKS * step; e.aim = Math.atan2(dy, dx) * 180 / Math.PI; cbClampMove(e, e.x + dx * v, e.y + dy * v, (x, y) => gbShut(e, x, y)); avTreads(e, 11, 24, 5, 2); for (const o of avAll('heap')) if (o.holds(e.x, e.y, 12)) o.breaks();
 }
 
-// ---- Snow Shovel: three snowballs. They take along all the snow in their way
+// ---- Snow Shovel: five snowballs. They take along all the snow in their way
 function avThrows(e, a, back) {
   const K = avOf(), h = cb.hero, A = avMove('shovel'); a.did = true; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 140, amp: 2 }; avHarms(A.name, 'scoop', K.mark.holds, A.dmg, e.x, e.y);
   const [ux, uy] = bdUnit(h.x - e.x, h.y - e.y), fx = e.x + ux * 30, fy = e.y + uy * 18, [ax, ay] = bdAhead(h, 250), to = Math.atan2(ay - fy, ax - fx) * 180 / Math.PI; K.snow.turns(...avAhead(e, 34), 13, 0);               // (where he has dug)
+  const [ox, oy] = uv(e.aim), at = Math.atan2(oy / LC_LEAN, ox) * 180 / Math.PI; for (const off of [-50, -25, 0, 25, 50]) { const [vx, vy] = uv(at + off); avBurst(e.x + vx * 64, e.y + vy * 64 * LC_LEAN + 4); }          // and all that snow comes with it
   for (const off of back ? AV_HAND : AV_FAN) { const way = uv(to + off); avBall(e, ...avKept([CB.L + 12, 48, CB.R - 12, 290], fx + way[0] * 4, fy + way[1] * 4), way); }
 }
 function avBall(e, x, y, way) {
-  const K = avOf(), h = cb.hero, o = { drift: 'ball', x, y, way, r: 5, v: AV_THROWS[avHalf(e)], spin: 0, sent: false, walls: 0, puffed: 0, stop: 0, flash: 0, had: -999, missed: 0, held: false, done: false };
-  const touches = (px, py, more = 0) => Math.hypot(px - o.x, (py - o.y) / 0.6) < o.r * 0.75 + more, size = () => { const i = AV_SIZES.findIndex(s => o.r <= s + 1.4); return i < 0 ? 6 : i; };
+  const K = avOf(), h = cb.hero, o = { drift: 'ball', x, y, way, r: 6, v: AV_THROWS[avHalf(e)], spin: 0, sent: false, walls: 0, puffed: 0, stop: 0, flash: 0, had: -999, missed: 0, held: false, done: false };
+  const touches = (px, py, more = 0) => Math.hypot(px - o.x, (py - o.y) / 0.6) < o.r * 0.75 + more, size = () => { const i = AV_SIZES.findIndex(s => o.r <= s + 1.4); return i < 0 ? 8 : i; };
   o.aims = () => !o.done && !o.held && !o.sent; o.near = (px, py) => { if (!o.aims()) return { x: -999, y: -999 }; const q = Math.hypot((px - o.x) / o.r, (py - o.y) / (o.r * 0.6)); return q <= 1 ? { x: px, y: py } : { x: o.x + (px - o.x) / q, y: o.y + (py - o.y) / q }; };
   o.struck = () => {
     if (!o.aims() || cb.g - o.had < 150) return; o.had = cb.g; o.flash = cb.g + 66; o.stop = cb.g + 50; avClods(o.x, o.y, 4, o.r, o.r * 1.4);
@@ -171,16 +174,16 @@ function avBall(e, x, y, way) {
   o.goes = () => o.bursts(false);
   o.bursts = leaves => {
     if (o.done) return; o.done = true; o.lets(); o.until = cb.g; const big = o.r >= 11; avBurst(o.x, o.y, big); avClods(o.x, o.y, 4 + Math.floor(o.r / 2), o.r * 0.7, o.r); if (big) cb.shake = { from: cb.real, ms: 140, amp: 2 };
-    if (leaves && o.r > 9) avHeaps(e, o.x, o.y, o.r < 12 ? 0 : o.r < 16 ? 1 : 2);
+    if (leaves && o.r > 9) avHeaps(e, o.x, o.y, o.r < 12 ? 0 : o.r < 17 ? 1 : o.r < 24 ? 2 : 3);
   };
   const strikes = (ox, oy) => {                        // a wall, or a column: that is the way off it
     if (o.way[0] * ox + o.way[1] * oy >= 0) return;
     if (o.held) { o.lets(); h.inv = 0; cb.shake = { from: cb.real, ms: 200, amp: 3 }; avHarms('Into the wall', 'wall', () => true, avMove('shovel').wall, h.x - ox * 8, h.y - oy * 8); o.bursts(true); }
-    else if (o.sent || o.r >= 16.5 || o.walls >= 2) o.bursts(true);
+    else if (o.sent || o.r >= AV_FULL || o.walls >= 2) o.bursts(true);
     else { o.walls++; o.way = ox ? [-o.way[0], o.way[1]] : [o.way[0], -o.way[1]]; o.v *= 0.8; avClods(o.x, o.y, 3, o.r, o.r); }
   };
   const meets = () => {
-    for (const q of avAll('heap')) if (q.holds(o.x, o.y, o.r * 0.6)) { q.breaks(); if (!o.sent && o.r < 13) { o.bursts(false); return; } o.r = Math.min(AV_MOST, o.r + 2); }               // (it takes that along, too)
+    for (const q of avAll('heap')) if (q.holds(o.x, o.y, o.r * 0.6)) { q.breaks(); if (!o.sent && o.r < 14) { o.bursts(false); return; } o.r = Math.min(AV_MOST, o.r + 2); }               // (it takes that along, too)
     if (o.sent) {
       for (const q of avAll('ball')) if (q !== o && !q.done && !q.held && touches(q.x, q.y, q.r * 0.75)) { q.bursts(false); o.r = Math.min(AV_MOST, o.r + 2); }
       if (avHere(e) && touches(e.x, e.y, 20)) { avBowled(e, o); o.bursts(false); return; }
@@ -188,7 +191,7 @@ function avBall(e, x, y, way) {
       const A = avMove('shovel'), small = o.r <= AV_SMALL, was = avHarms('Snowball', small ? 'ball' : 'caught', (px, py) => touches(px, py, 5), small ? A.ball : A.caught, o.x, o.y);
       if (was === 'hurt' && small) { o.bursts(false); return; }
       if (was === 'hurt') {                            // over and over with him
-        o.held = true; o.since = cb.g; o.r = 17; o.v = 0.088; h.held = { by: o, until: Infinity }; h.hidden = { from: 0, to: Infinity }; h.knock = h.toss = h.slide = h.seq = null; cb.charging = cb.down = null; cb.shake = { from: cb.real, ms: 160, amp: 2 }; cbLog(`${BOSSES[e.boss].name}: a snowball ROLLS UP Lio! Strike`);
+        o.held = true; o.since = cb.g; o.r = AV_CAUGHT; o.v = 0.094; h.held = { by: o, until: Infinity }; h.hidden = { from: 0, to: Infinity }; h.knock = h.toss = h.slide = h.seq = null; cb.charging = cb.down = null; cb.shake = { from: cb.real, ms: 160, amp: 2 }; cbLog(`${BOSSES[e.boss].name}: a snowball ROLLS UP Lio! Strike`);
       } else if (was) o.missed = cb.g + 600;
     }
     if (!o.sent && (o.walls > 0 || avAct(e)?.st === 'tumbles') && avHere(e) && touches(e.x, e.y, 14)) { o.bursts(false); return; }           // (back off the wall: a mountain stands there. And as he rolls, he rolls over it)
@@ -198,13 +201,16 @@ function avBall(e, x, y, way) {
   o.update = step => {
     if (o.done || cb.g < o.stop) return; o.v = o.sent ? Math.min(AV_SENT, o.v + 0.00035 * step) : Math.min(AV_FAST, o.v + 0.000025 * step); const px = o.v * step; o.x += o.way[0] * px; o.y += o.way[1] * px; o.spin += px / o.r;
     o.r = Math.min(AV_MOST, o.r + px * AV_GROWS * (o.sent ? 2 : 1) * K.snow.share(o.x + o.way[0] * o.r * 0.5, o.y + o.way[1] * o.r * 0.5, o.r * 0.6, o.way)); K.snow.turns(o.x, o.y, o.r * 0.58, 0);
-    o.puffed += px; if (o.puffed > 9 + o.r) { o.puffed = 0; avPuff(o.x - o.way[0] * o.r * 0.7, o.y - o.way[1] * o.r * 0.7 - 2, bdHeld(Math.floor(size() / 2), 0, 3), true); } meets();
+    o.puffed += px; if (o.puffed > 9 + o.r) { o.puffed = 0; avPuff(o.x - o.way[0] * o.r * 0.7, o.y - o.way[1] * o.r * 0.7 - 2, bdHeld(Math.floor(size() / 2), 0, 4), true); } meets();
   };
   o.draw = ctx => {
-    const i = size(), s = AV_SIZES[i], f = glDir(Math.atan2(o.way[1], o.way[0]) * 180 / Math.PI) * 6 + (Math.floor(o.spin / 1.0472) % 6 + 6) % 6, row = o.held ? 7 : i, x = Math.round(o.x), y = Math.round(o.y); groundShadow(ctx, x, y, s, Math.max(1.5, s / 2));
-    blit(ctx, AV_PIC.snowball, f * 56, row * 56, 56, 56, x - 28, y - 50); if (cb.g < o.flash) bwLit(ctx, AV_PIC.snowball, f, row, 56, 56, x - 28, y - 50);
+    const i = size(), s = AV_SIZES[i], f = glDir(Math.atan2(o.way[1], o.way[0]) * 180 / Math.PI) * 6 + (Math.floor(o.spin / 1.0472) % 6 + 6) % 6, row = o.held ? 9 : i, x = Math.round(o.x), y = Math.round(o.y); groundShadow(ctx, x, y, s, Math.max(1.5, s / 2));
+    blit(ctx, AV_PIC.snowball, f * 76, row * 76, 76, 76, x - 38, y - 68); if (cb.g < o.flash) bwLit(ctx, AV_PIC.snowball, f, row, 76, 76, x - 38, y - 68);
   };
   return bdAdd(o);
+}
+function avSpreads(e, x, y, from, n, wide, turn, all = 360) {          // small ones, all round or half round: they roll away from there, and grow
+  if (avAll('ball').length > 12) return; for (let i = 0; i < n; i++) { const way = uv(turn + (all === 360 ? i * 360 / n : n > 1 ? all * (i / (n - 1) - 0.5) : 0)), q = [x + way[0] * from, y + way[1] * from * wide]; if (avIn([CB.L + 14, 50, CB.R - 14, 288], ...q) && avFree(...q, 20)) avBall(e, ...q, way); }
 }
 function avBowled(e, o) {                              // his own snowball comes back
   const big = o.r >= AV_SMALL, a = avAct(e); cbHit(e, { what: 'His own snowball', dmg: e.max * (big ? AV_BOWLED : AV_BUMPED), tier: big ? 'heavy' : 'light', el: 'frost', src: [o.x, o.y], note: big ? 'it BOWLS HIM OVER' : 'still small' }); if (big) cb.shake = { from: cb.real, ms: 240, amp: 4 };
@@ -213,8 +219,8 @@ function avBowled(e, o) {                              // his own snowball comes
 }
 function avShakes(c) { const K = avOf(), i = avCols().findIndex(q => q.x === c.x && q.y === c.y); if (K.caps[i]) { K.caps[i] = false; avClods(c.x, c.y1, 9, 7, 30, 26); } }        // something big has struck that column: its snow comes down
 function avHeaps(e, x, y, size) {                      // one more, where there is room for it; the oldest falls apart then
-  [x, y] = avKept([CB.L + 18, 58, CB.R - 18, 286], x, y); const all = avAll('heap').filter(o => o.broke === null); if (!avFree(x, y, 22) || avHere(e) && Math.hypot(x - e.x, (y - e.y) / 0.6) < 46 || all.some(o => Math.hypot(o.x - x, o.y - y) < 22)) return;
-  if (all.length >= 5) all[0].breaks(); avHeap(Math.round(x), Math.round(y), size);
+  [x, y] = avKept([CB.L + 24, 58, CB.R - 24, 286], x, y); const all = avAll('heap').filter(o => o.broke === null); if (!avFree(x, y, 22) || avHere(e) && Math.hypot(x - e.x, (y - e.y) / 0.6) < 46 || all.some(o => Math.hypot(o.x - x, o.y - y) < 28)) return;
+  if (all.length >= AV_HEAPS) all[0].breaks(); avHeap(Math.round(x), Math.round(y), size);
 }
 function avHeap(x, y, size) {                          // what is left of a big one: nothing that rolls or runs down gets past it but what is bigger still. A blow, and it falls apart
   const g0 = cb.g, o = { drift: 'heap', x, y, size, broke: null }, f = () => o.broke !== null ? 3 + Math.floor((cb.g - o.broke) / AV_STEP) : Math.min(2, Math.floor((cb.g - g0) / AV_STEP));
@@ -222,22 +228,23 @@ function avHeap(x, y, size) {                          // what is left of a big 
   o.near = (px, py) => { if (o.broke !== null) return { x: -999, y: -999 }; const w = AV_WIDE[o.size], q = Math.hypot((px - x) / w, (py - y) / (w * 0.45)); return q <= 1 ? { x: px, y: py } : { x: x + (px - x) / q, y: y + (py - y) / q }; };
   o.breaks = o.goes = () => { if (o.broke !== null) return; o.broke = cb.g; o.until = cb.g + 700; avClods(x, y, 6 + 3 * o.size, AV_WIDE[o.size] * 0.7, 12); }; o.struck = () => { if (o.broke === null) { cb.shake = { from: cb.real, ms: 80, amp: 1 }; o.breaks(); } };
   o.wears = () => { if (o.size === 0) o.breaks(); else if (o.broke === null) { o.size--; avClods(x, y, 4, 12, 12); } };             // the wave has broken on it
-  o.draw = ctx => { if (f() < 5) { if (o.broke === null) groundShadow(ctx, x, y, AV_WIDE[o.size], AV_WIDE[o.size] * 0.35); blit(ctx, AV_PIC.heap, f() * 62, o.size * 48, 62, 48, x - 31, y - 34); } };
-  o.floor = ctx => { if (f() >= 5) blit(ctx, AV_PIC.heap, Math.min(6, f()) * 62, o.size * 48, 62, 48, x - 31, y - 34); }; return bdAdd(o);
+  o.draw = ctx => { if (f() < 5) { if (o.broke === null) groundShadow(ctx, x, y, AV_WIDE[o.size], AV_WIDE[o.size] * 0.35); blit(ctx, AV_PIC.heap, f() * 78, o.size * 64, 78, 64, x - 39, y - 42); } };
+  o.floor = ctx => { if (f() >= 5) blit(ctx, AV_PIC.heap, Math.min(6, f()) * 78, o.size * 64, 78, 64, x - 39, y - 42); }; return bdAdd(o);
 }
 const avWalled = (x, y) => !!cb.drift && avAll('heap').some(o => o.wall(x, y));
 
 // ---- Thump: the floor jumps, and the snow on it: no higher than a boot round his fists, and higher and higher the further it runs
 function avThumps(e, a) {
-  const K = avOf(), A = avMove('thump'), [x, y] = avAhead(e, AV_FISTS).map(Math.round); a.did = true; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 240, amp: 4 }; avBurst(x, y); K.snow.turns(x, y, 17, 1);
+  const K = avOf(), A = avMove('thump'), [x, y] = avAhead(e, AV_FISTS).map(Math.round); a.did = true; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 260, amp: 5 }; avBurst(x, y); avCrown(x, y, AV_THUMP - 14, 6); K.snow.turns(x, y, 34, 1);
   avHarms(A.name, 'thump', K.mark.holds, A.dmg, x, y); if (a.st === 'brings') return; K.left--; avRing(x, y);            // (with those that bring down the slide there comes no wave)
 }
+function avCrown(x, y, r, n) { for (let i = 0; i < n; i++) { const [ux, uy] = uv(360 * i / n + 30); avBurst(x + ux * r, y + uy * r * LC_LEAN + 2); } }          // snow thrown up in a ring, so that it comes down wherever it was red
 function avRing(x, y) {
   const g0 = cb.g, there = new Array(AV_PUFFS).fill(true), broken = new Set(), o = { drift: 'wave', x, y, hit: false }, stops = i => { for (const k of [-1, 0, 1]) there[(i + k + AV_PUFFS) % AV_PUFFS] = false; };
   o.r = () => 16 + (cb.g - g0) * AV_RUNS; const at = i => { const [ux, uy] = uv(i * 360 / AV_PUFFS), r = o.r(); return [Math.round(x + ux * r), Math.round(y + uy * r * 0.66)]; };
-  o.holds = (px, py, more = 0) => { const dx = px - x, dy = (py - y) / 0.66; return Math.abs(Math.hypot(dx, dy) - o.r()) < 9 + more && there[(Math.round(Math.atan2(dy, dx) / 6.2832 * AV_PUFFS) + AV_PUFFS) % AV_PUFFS]; }; o.goes = () => { o.until = cb.g; };
+  o.holds = (px, py, more = 0) => { const dx = px - x, dy = (py - y) / 0.66; return Math.abs(Math.hypot(dx, dy) - o.r()) < AV_BAND + more && there[(Math.round(Math.atan2(dy, dx) / 6.2832 * AV_PUFFS) + AV_PUFFS) % AV_PUFFS]; }; o.goes = () => { o.until = cb.g; };
   o.update = () => {
-    const r = o.r(); if (r > 260) { o.goes(); return; }
+    const r = o.r(); if (r > 330) { o.goes(); return; }
     for (let i = 0; i < AV_PUFFS; i++) if (there[i]) {
       const [px, py] = at(i); if (px < CB.L + 2 || px > CB.R - 2 || py < 38 || py > 302) { there[i] = false; continue; } if (r <= 24) continue;
       if (avPost(px, py, 4, 4)) { stops(i); continue; } const q = avAll('heap').find(p => p.holds(px, py)); if (q) { if (!broken.has(q)) { broken.add(q); q.wears(); } stops(i); }             // nothing gets past a column, or a heap
@@ -245,7 +252,7 @@ function avRing(x, y) {
     if (!o.hit && r >= AV_LOW) { const A = avMove('thump'); o.hit = !!avHarms(A.name, 'wave', o.holds, A.wave, x, y); }
   };
   o.drawList = () => {
-    const r = o.r(), k = r < 26 ? 0 : r < AV_LOW ? 1 : r < 78 ? 2 : r < 118 ? 3 : 4, up = [2, 3, 5, 7, 9][k], beat = Math.floor(cb.g / 66), list = [];
+    const r = o.r(), k = r < 26 ? 0 : r < AV_LOW ? 1 : r < 98 ? 2 : r < 134 ? 3 : 4, up = [2, 3, 5, 7, 9][k], beat = Math.floor(cb.g / 66), list = [];
     for (let i = 0; i < AV_PUFFS; i++) if (there[i]) { const [px, py] = at(i); list.push({ y: py, draw: ctx => blit(ctx, AV_PIC.puff, (beat + i) % 6 * 36, k * 36, 36, 36, px - 18, py - 18 - up) }); } return list;
   };
   return bdAdd(o);
@@ -265,11 +272,11 @@ function avTumbles(e, a, step) {
   const K = avOf(), r = avSize(), A = avMove('tumble'), bx = e.x, by = e.y, d = Math.hypot(K.goal[0] - bx, K.goal[1] - by), v = Math.min(d, AV_ROLLS * step); if (d > 0) { e.x += (K.goal[0] - bx) / d * v; e.y += (K.goal[1] - by) / d * v; } K.spin += v / r;
   for (let i = 0; i < 3; i++) K.snow.turns(bx + (e.x - bx) * i / 2, by + (e.y - by) * i / 2, r * 0.58, 0); if (Math.random() < step / 83) avPuff(e.x - K.way[0] * r * 0.8, e.y - K.way[1] * r * 0.8, 2 + Math.min(K.leg, 1), true); for (const o of avAll('heap')) if (o.holds(e.x, e.y, r * 0.7)) o.breaks();
   if (cb.g >= (a.missed ?? 0) && avHarms(A.name, 'roll', (x, y) => Math.hypot(x - e.x, (y - e.y) / 0.6) < r * 0.78 + 5, A.dmg, e.x, e.y)) a.missed = cb.g + 600; if (d - v > 1) return;
-  K.left--; cb.shake = { from: cb.real, ms: 260, amp: K.post ? 4 : 3 }; if (K.post) { avShakes(K.post); cbLog(`${BOSSES[e.boss].name}: BONK, into the column · DAZED`); avOut(e, a); } else if (K.left <= 0) avOut(e, a); else { K.leg++; avPuffs(e, 6, r); avAims(e, a); }
+  K.left--; cb.shake = { from: cb.real, ms: 260, amp: K.post ? 4 : 3 }; if (K.post) { avShakes(K.post); cbLog(`${BOSSES[e.boss].name}: BONK, into the column · DAZED`); avOut(e, a); } else if (K.left <= 0) avOut(e, a); else { K.leg++; avPuffs(e, 6, r); avSpreads(e, e.x, e.y, r + 14, AV_SHEDS[avHalf(e)], 0.7, Math.atan2(170 - e.y, 120 - e.x) * 180 / Math.PI, 110); avAims(e, a); }
 }
 function avOut(e, a) {                                 // out of all that snow; and it all goes round
   const K = avOf(), x = e.x, y = e.y; avBurst(x, y + 1, true); avClods(x, y, 18, 30, 40); [e.x, e.y] = avStand(x, y); K.spin = 0; avDazes(e, a, AV_DIZZY[K.post ? 1 : 0]);
-  for (let i = 0, t = Math.random() * 360; i < 3; i++) { const [ux, uy] = uv(t + i * 120); avHeaps(e, x + ux * 52, y + uy * 36, [2, 1, 1][i]); }
+  for (let i = 0, t = Math.random() * 360; i < 3; i++) { const [ux, uy] = uv(t + i * 120); avHeaps(e, x + ux * 58, y + uy * 40, [3, 2, 1][i]); }
 }
 function avDazes(e, a, ms) { avOf().dizzy = ms; e.aim = [0, 1, 2, 3, 4, 3, 2, 1][glDir(e.aim)] * 45; avTurned(e); avEnter(e, a, 'dazed'); }           // he sits down with his face to us: how it all goes round in his eyes is to be seen
 
@@ -278,9 +285,10 @@ function avLoomsUp(e, a) {
   const K = avOf(), [ax, ay] = avKept(AV_FLOP, e.x, e.y), [bx, by] = avKept(AV_FLOP, cb.hero.x, cb.hero.y); K.at = [(ax + bx) / 2, (ay + by) / 2]; K.shade = { x: Math.round(K.at[0]), y: Math.round(K.at[1]), born: cb.g, grows: avLong(e, 'looms'), locked: null, printed: false }; avEnter(e, a, 'looms');
 }
 function avFlops(e, a) {
-  const K = avOf(), h = cb.hero, A = avMove('angel'); K.left--; e.x = K.shade.x; e.y = K.shade.y; e.aim = 90; avTurned(e); K.shade.locked = null; K.shade.born = -1e9; a.missed = 0; avEnter(e, a, 'sweeps'); cb.shake = { from: cb.real, ms: 320, amp: 5 }; K.snow.turns(e.x, e.y - 4, 34, 1);
-  for (let i = 0; i < 7; i++) avPuff(e.x - 72 + i * 24, e.y + 26 - 6 * Math.abs(i - 3), 3); avClods(e.x, e.y, 16, 74, 6); for (const o of avAll('heap')) if (avUnder(0, o.x - e.x, o.y - e.y)) o.breaks();
-  if (avHarms(A.name, 'flop', (x, y) => avUnder(0, x - e.x, y - e.y), A.dmg, e.x, e.y + (h.y < e.y ? 10 : -10))) a.missed = cb.g + 500;
+  const K = avOf(), h = cb.hero, A = avMove('angel'); K.left--; e.x = K.shade.x; e.y = K.shade.y; e.aim = 90; avTurned(e); K.shade.locked = null; K.shade.born = -1e9; a.missed = 0; avEnter(e, a, 'sweeps'); cb.shake = { from: cb.real, ms: 360, amp: 6 }; K.snow.turns(e.x, e.y - 4, 52, 1); K.mark.landed = cb.g; avCrown(e.x, e.y, AV_FLOPR - 14, 12);
+  for (let i = 0; i < 7; i++) avPuff(e.x - 72 + i * 24, e.y + 26 - 6 * Math.abs(i - 3), 3); avClods(e.x, e.y, 16, 74, 6); for (const o of avAll('heap')) if (K.mark.holds(o.x, o.y)) o.breaks();
+  avSpreads(e, e.x, e.y - 4, 44, AV_ROUND[avHalf(e)], LC_LEAN, Math.random() * 360);
+  if (avHarms(A.name, 'flop', K.mark.holds, A.dmg, e.x, e.y + (h.y < e.y ? 10 : -10))) a.missed = cb.g + 500;
 }
 function avGetsUp(e, a) {
   const K = avOf(); if (K.shade) { K.prints = K.prints.filter(q => Math.hypot(q.x - e.x, q.y - e.y) >= 90); K.shade.printed = true; K.prints.push(K.shade); K.shade = null; } if (K.left > 0) { avLooks(e); avTurned(e); avEnter(e, a, 'crouches'); } else avEnter(e, a, 'wakes');
@@ -288,7 +296,7 @@ function avGetsUp(e, a) {
 
 // ---- The Slide: all winter's snow has gathered over the back wall, and he pounds on the floor until it breaks off
 function avSlides(e, a) {
-  const K = avOf(); K.mark = null; K.second = false; K.hangs = 3; K.off = false; K.cracked = cb.g; cb.shake = { from: cb.real, ms: AV_QUAKE, amp: 2 }; avSays(e.x, e.y - 66, 'RRRUMBLE!'); avEnter(e, a, 'slides'); avWave(e, false);
+  const K = avOf(); K.mark = null; K.waves = 1; K.hangs = 3; K.off = false; K.cracked = cb.g; cb.shake = { from: cb.real, ms: AV_QUAKE, amp: 2 }; avSays(e.x, e.y - 66, 'RRRUMBLE!'); avEnter(e, a, 'slides'); avWave(e, false);
   cbAt(cb.g + AV_QUAKE, () => { if (cb.drift !== K) return; K.cracked = null; K.off = true; cb.shake = { from: cb.real, ms: 900, amp: 4 }; });
 }
 function avWave(e, gaps) {                             // three tongues or four, one of them at him. The second wave runs where the first did not
@@ -297,13 +305,13 @@ function avWave(e, gaps) {                             // three tongues or four,
   for (const q of ends) if (q >= CB.L + 30 && q <= CB.R - 30) avSlide(e, q);
 }
 function avSlide(e, x1) {                              // where it breaks off it is as narrow as a crack in the wall, and down here as broad as a street. It parts at what stands in its way, and behind that there is a quiet place
-  const g0 = cb.g, x0 = bdHeld(x1 - 30 + Math.random() * 60, CB.L + 20, CB.R - 20), long = CB.H - AV_TOP, o = { drift: 'slide', x1, missed: 0 }, k = y => (y - AV_TOP) / long, middle = y => x0 + (x1 - x0) * k(y), half = y => 7 + 35 * k(y); let lees = [], key = null, laid = AV_TOP, flung = 0;
+  const g0 = cb.g, x0 = bdHeld(x1 - 30 + Math.random() * 60, CB.L + 20, CB.R - 20), long = CB.H - AV_TOP, o = { drift: 'slide', x1, missed: 0 }, k = y => (y - AV_TOP) / long, middle = y => x0 + (x1 - x0) * k(y), half = y => AV_NARROW + (AV_BROAD - AV_NARROW) * k(y); let lees = [], key = null, laid = AV_TOP, flung = 0;
   const quiet = (x, y) => lees.some(([lx, ly, lw]) => { const down = y - ly; if (down <= -2 || down >= AV_LEE) return false; const w = lw * (1 - 0.75 * Math.max(0, down) / AV_LEE), side = x > lx ? 1 : -1, edge = middle(y) + side * half(y) - lx; return Math.abs(x - lx) < w || Math.abs(edge) < w + 7 && edge * side > 0; });
   const holds = (x, y) => y >= AV_TOP && Math.abs(x - middle(y)) <= half(y) && !quiet(x, y); o.comes = () => AV_TOP + (cb.g - g0 - AV_QUAKE) * AV_FLOW; o.holds = (x, y) => holds(x, y) && y > o.comes() - AV_LONG; o.goes = () => { o.until = cb.g; };
   o.update = () => {
     const ms = cb.g - g0;
     if (ms < AV_QUAKE) {                               // it is still to come
-      const now = [...avCols().map(c => [c.x, c.y0, 13]), ...avAll('heap').filter(q => q.broke === null).map(q => [q.x, q.y - 4, 6 + AV_WIDE[q.size] * 0.7]), ...(avHere(e) ? [[Math.round(e.x), Math.round(e.y) - 8, 27]] : [])]; if (now.join() !== key) { key = now.join(); lees = now; o.mark = avMark([Math.min(x0 - 7, x1 - 42), AV_TOP, Math.max(x0 + 7, x1 + 42), CB.H - 1], holds, (x, y, f) => k(y) <= f); } o.mark.fill = ms / AV_QUAKE; return;
+      const now = [...avCols().map(c => [c.x, c.y0, 13]), ...avAll('heap').filter(q => q.broke === null).map(q => [q.x, q.y - 4, 6 + AV_WIDE[q.size] * 0.7]), ...(avHere(e) ? [[Math.round(e.x), Math.round(e.y) - 8, 27]] : [])]; if (now.join() !== key) { key = now.join(); lees = now; o.mark = avMark([Math.min(x0 - AV_NARROW, x1 - AV_BROAD), AV_TOP, Math.max(x0 + AV_NARROW, x1 + AV_BROAD), CB.H - 1], holds, (x, y, f) => k(y) <= f); } o.mark.fill = ms / AV_QUAKE; return;
     }
     o.mark = null; const y = o.comes(); if (y - AV_LONG > CB.H + 8) { o.goes(); return; } const K = avOf(); while (laid < Math.min(Math.floor(y) - 40, CB.H)) { K.snow.row(laid, middle(laid) - half(laid), middle(laid) + half(laid), 2); laid++; }              // and new snow lies there
     if (y > flung + 22 && y < CB.H) { flung = y; avClods(middle(y), y, 5, half(y) * 1.1, 10, 6); } K.prints = K.prints.filter(q => !(y > q.y && holds(q.x, q.y)));
@@ -312,7 +320,7 @@ function avSlide(e, x1) {                              // where it breaks off it
   o.floor = ctx => o.mark?.draw(ctx); o.drawList = () => {              // cloud upon cloud of it: the highest at its front, and the last of it only crumbs
     if (cb.g - g0 < AV_QUAKE) return []; const y = o.comes(), beat = Math.floor(cb.g / 66), list = [];
     for (let row = 0; row < 9; row++) {
-      const back = y - row * AV_LONG / 9; if (back <= AV_TOP + 2 || back >= CB.H + 8) continue; const n = bdHeld(Math.round(half(back) / 7), 1, 6), s = bdHeld(Math.floor(half(back) / 9) + 1 - (row > 2) - (row > 4) - (row > 6), 0, 4);
+      const back = y - row * AV_LONG / 9; if (back <= AV_TOP + 2 || back >= CB.H + 8) continue; const n = bdHeld(Math.round(half(back) / 7), 1, 7), s = bdHeld(Math.floor(half(back) / 9) + 1 - (row > 2) - (row > 4) - (row > 6), 0, 4);
       for (let c = 0; c < n; c++) { const i = row * 6 + c, u = n === 1 ? 0 : bdHeld((2 * c + row % 2 * 0.8 - 0.4) / (n - 1) - 1, -1, 1), px = Math.round(middle(back) + u * half(back)), py = Math.round(back - 6 * u * u + 3 * Math.sin(i * 2.4 + beat * 0.3)); if (!quiet(px, py)) list.push({ y: py, draw: ctx => blit(ctx, AV_PIC.puff, (beat + i * 2 + row) % 6 * 36, s * 36, 36, 36, px - 18, py - 27) }); }
     } return list;
   };
@@ -352,7 +360,7 @@ function avHim(ctx, e) {                               // asleep under his heap 
   if (['sleeps', 'peeps', 'stirs'].includes(a.st)) { const j = Math.floor(cb.g / 66) % 2, f = K.shaken !== null ? 6 + j : K.opened !== null ? Math.min(5, 4 + Math.floor((cb.g - K.opened) / 166)) : [0, 1, 2, 3, 3, 2, 1, 0][Math.floor(cb.g / 210) % 8]; blit(ctx, AV_PIC.sleeper, f * 112, 0, 112, 96, x - 56 + (K.shaken !== null ? 2 * j - 1 : 0), y - 72); }
   else if (a.st === 'locks' || a.st === 'tumbles') {
     const n = Math.min(2, K.leg), r = AV_BALLS[n], row = n * 8 + glDir(Math.atan2(K.way[1], K.way[0]) * 180 / Math.PI), f = (Math.floor(K.spin / 0.7854) % 8 + 8) % 8, j = a.st === 'locks' && cb.g - a.g0 > avLong(e, 'locks') / 2 ? Math.floor(cb.g / 50) % 2 : 0; groundShadow(ctx, x, y, r, r * 0.45);
-    blit(ctx, AV_PIC.ball, f * 100, row * 100, 100, 100, x - 50 + j, y - 84); if (cb.g < e.flashUntil) bwLit(ctx, AV_PIC.ball, f, row, 100, 100, x - 50 + j, y - 84);
+    blit(ctx, AV_PIC.ball, f * 128, row * 128, 128, 128, x - 64 + j, y - 110); if (cb.g < e.flashUntil) bwLit(ctx, AV_PIC.ball, f, row, 128, 128, x - 64 + j, y - 110);
   }
 }
 const AV_STAR = ['..#..', '.###.', '#####', '.###.', '..#..'];
@@ -395,15 +403,15 @@ function avBot(h) {
   const a = avAct(e), st = a?.st, still = () => { cb.move = [0, 0]; return true; }, to = (x, y, s = 1) => { const [ux, uy] = bdUnit(x - h.x, y - h.y); cb.move = [ux * s, uy * s]; return true; }, tap = o => { cb.move = [0, 0]; h.aim = angTo(h, o); h.face = dirOf8(h.aim); if (cb.g >= cb.botNext) { cb.botNext = cb.g + 230; cbTap(); } return true; }, may = () => cb.steps > 0 && cb.g - cb.lastStep > 400;
   if (h.held) { if (cb.g >= cb.botNext && cb.g - h.held.by.since > 420) { cb.botNext = cb.g + 230; cbTap(); } return still(); }
   const slides = avAll('slide'), red = []; if (K.mark && K.mark.landed === null) red.push(K.mark.holds); for (const o of slides) red.push(o.holds);
-  if (st === 'looms' || st === 'falls') red.push((x, y) => Math.abs(x - K.at[0]) < 74 && y > K.at[1] - 60 && y < K.at[1] + 36); if (st === 'sweeps') red.push((x, y) => [0, 1, 2, 3].some(i => avUnder(i, x - e.x, y - e.y)));
+  if (st === 'looms') red.push((x, y) => lcFar(...K.at, x, y) < AV_FLOPR); if (st === 'sweeps') red.push((x, y) => [0, 1, 2, 3].some(i => avUnder(i, x - e.x, y - e.y)));
   if (st === 'tumbles') red.push((x, y) => segDist({ x, y }, e, { x: K.goal[0], y: K.goal[1] })[0] < avSize() + 9);
   const holds = (x, y) => red.some(is => is(x, y)), near = (x, y) => [[0, 0], [5, 0], [-5, 0], [0, 4], [0, -4]].some(([dx, dy]) => holds(x + dx, y + dy));
-  for (const o of avAll('wave')) { const d = Math.hypot(h.x - o.x, (h.y - o.y) / 0.66), gap = d - o.r(); if (gap < -8 || gap > 70 || d < AV_LOW - 4) continue; if (d < 74) return to(o.x, o.y); if (gap < 15 && o.holds(h.x, h.y, 8) && may()) { to(o.x, o.y); cbStep(); return true; } }
+  for (const o of avAll('wave')) { const d = Math.hypot(h.x - o.x, (h.y - o.y) / 0.66), gap = d - o.r(); if (gap < -8 || gap > 70 || d < AV_LOW - 14) continue; if (d < AV_LOW + 24) return to(o.x, o.y); if (gap < 15 && o.holds(h.x, h.y, 8) && may()) { to(o.x, o.y); cbStep(); return true; } }
   if (near(h.x, h.y)) {                                // the nearest place that is not red
-    let best = null, least = 1e9; for (let i = 0; i < 24; i++) for (const r of [12, 22, 32, 44, 58, 74]) { const [ux, uy] = uv(i * 15), x = h.x + ux * r, y = h.y + uy * r; if (r < least && !blocked(x, y, 5) && !near(x, y)) { least = r; best = [x, y]; } }
+    let best = null, least = 1e9; for (let i = 0; i < 24; i++) for (const r of [12, 22, 32, 44, 58, 74, 92]) { const [ux, uy] = uv(i * 15), x = h.x + ux * r, y = h.y + uy * r; if (r < least && !blocked(x, y, 5) && !near(x, y)) { least = r; best = [x, y]; } }
     if (best && least > 20 && holds(h.x, h.y) && may() && (st === 'falls' || st === 'tumbles' && Math.hypot(h.x - e.x, h.y - e.y) < avSize() + 34 || slides.some(o => o.comes() > h.y - 26 && o.comes() < h.y + 10))) { to(...best); cbStep(); return true; } return best ? to(...best) : still();
   }
-  const comes = avAll('ball').filter(o => !o.sent).map(o => { const dx = h.x - o.x, dy = h.y - o.y, on = dx * o.way[0] + dy * o.way[1], off = dy * o.way[0] - dx * o.way[1]; return { o, on, off, d: Math.hypot(dx, dy) }; }).filter(q => q.on > -4 && q.d < 70 && Math.abs(q.off) < q.o.r + 10).sort((p, q) => p.d - q.d)[0];
+  const comes = avAll('ball').filter(o => !o.sent).map(o => { const dx = h.x - o.x, dy = h.y - o.y, on = dx * o.way[0] + dy * o.way[1], off = dy * o.way[0] - dx * o.way[1]; return { o, on, off, d: Math.hypot(dx, dy) }; }).filter(q => q.on > -4 && q.d < 84 && Math.abs(q.off) < q.o.r + 10).sort((p, q) => p.d - q.d)[0];
   if (comes) { const { o, off, d } = comes; if (o.r <= AV_SMALL) { if (d < (cbMelee() ? 26 : 64)) return tap(o); return still(); } const s = off >= 0 ? 1 : -1, x = h.x - o.way[1] * s * 14, y = h.y + o.way[0] * s * 14; if (blocked(x, y, 5)) return d < 30 ? tap(o) : to(h.x + o.way[1] * s * 14, h.y - o.way[0] * s * 14); return to(x, y); }
   if (slides.length || e.away || e.outside || st === 'roars') return still();
   if (!cb.move.some(Boolean) && avWalled(h.x, h.y - 10)) return to(h.x + 12, h.y);

@@ -7,11 +7,13 @@ extends RefCounted
 ## lantern leaves of the night. Friend: those who come at the end. Storm: the blizzard, and it can hold its breath.
 
 const SHEET := "enemies/black-knight-%s.png"
-const PICTURES := ["dial", "feet", "ring", "flare", "sun", "flame", "clang", "page", "word", "glow", "beacon", "peak", "snow", "caps", "guard"]
+const PICTURES := ["dial", "feet", "ring", "flare", "slash", "wave", "dawn", "blaze", "sun", "flame", "clang", "page", "word", "glow", "beacon", "peak", "snow", "caps", "guard"]
 const STEP := 83                                       # ms: a drawing
 const FLAT := 0.62                                     # the ground lies so flat
-const WIDE := 84.0                                     # px: the circle. So far his sword reaches,
-const NEAR := 32.0                                     # and here, where the lines of the star leave it free, one stands
+const WIDE := 168.0                                    # px: the circle, as wide as the road. So far goes what he strikes,
+const INNER := 64.0                                    # by here go the lines of the star,
+const NEAR := 38.0                                     # and here one stands
+const SNOW := Rect2(Stage.LEFT, 40, 400, 264)          # (and what is drawn on it ends where it ends)
 
 
 static func picture(name: String, cell: Vector2i, foot: Vector2i) -> Sprite2D:
@@ -33,6 +35,26 @@ static func toward(angle: float) -> Vector2:
 	return Vector2.from_angle(angle) * Vector2(1, FLAT)
 
 
+static func on_snow(s: Sprite2D, cell: Vector2i, foot: Vector2i, f: int, row: int) -> void:
+	## That drawing of the sheet, as far as the snow goes, and no further.
+	var all := Rect2(s.global_position - Vector2(foot), cell)
+	var there := all.intersection(SNOW)
+	s.region_enabled = true
+	s.region_rect = Rect2(Vector2(f * cell.x, row * cell.y) + there.position - all.position, there.size)
+	s.centered = false
+	s.offset = there.position - s.global_position
+
+
+static func burns(parent: Node, at: Vector2, gold: bool, tall: bool, late := 0) -> void:
+	## (on the snow, and nowhere else)
+	if not Rect2(Stage.LEFT + 6, 50, 388, 249).has_point(at) or Winters.post(parent, at, 5.0):
+		return
+	if tall:
+		Once.blaze(parent, at, gold, late)
+	else:
+		Once.flame(parent, at, gold, late)
+
+
 static func hero_of(n: Node) -> Hero:
 	return n.get_tree().get_first_node_in_group("hero") as Hero
 
@@ -40,6 +62,7 @@ static func hero_of(n: Node) -> Hero:
 class Dial extends Sprite2D:
 	## It comes behind the point of his sword as he turns; or it opens round him at once, as he takes his stance.
 	const OPENS := 90                                  # ms: a drawing
+	var drawing := 0
 	var traced := 0.0                                  # so much of the circle there is, 0 to 1
 	var opened := -1
 	var lit_until := 0
@@ -48,14 +71,11 @@ class Dial extends Sprite2D:
 	static func lies(parent: Node, at: Vector2) -> Dial:
 		var d := Dial.new()
 		d.texture = Game.tex(SHEET % "dial")
-		d.hframes = 8
-		d.vframes = 2
-		d.centered = false
-		d.offset = Vector2(-92, -60)
 		d.position = at.round()
 		d.z_index = -8
 		d.add_to_group("lesson")
 		parent.add_child(d)
+		d._process(0.0)
 		return d
 
 	func opens() -> void:
@@ -72,13 +92,38 @@ class Dial extends Sprite2D:
 	func _process(_dt: float) -> void:
 		var t := Game.now()
 		if ended >= 0:
-			frame = mini(15, 13 + (t - ended) / 110)
+			drawing = mini(15, 13 + (t - ended) / 110)
 			if t - ended > 330:
 				queue_free()
 		elif opened >= 0:
-			frame = 12 if t < lit_until else mini(11, 8 + (t - opened) / OPENS)
+			drawing = 12 if t < lit_until else mini(11, 8 + (t - opened) / OPENS)
 		else:
-			frame = clampi(int(traced * 8.0), 0, 7)
+			drawing = clampi(int(traced * 8.0), 0, 7)
+		Lesson.on_snow(self, Vector2i(356, 226), Vector2i(178, 113), drawing % 8, drawing / 8)
+
+
+class Wave extends Sprite2D:
+	## What goes out from his blade, over all that was red, up to the circle: black fire, or gold, if it has been turned.
+	const EACH := 58                                   # ms: a drawing
+	var row := 0
+	var born := Game.now()
+
+	static func goes(parent: Node, at: Vector2, k: int, gold: bool) -> Wave:
+		var w := Wave.new()
+		w.texture = Game.tex(SHEET % ("dawn" if gold else "wave"))
+		w.position = at.round()
+		w.z_index = -1
+		w.row = k
+		parent.add_child(w)
+		w._process(0.0)
+		return w
+
+	func _process(_dt: float) -> void:
+		var f := (Game.now() - born) / EACH
+		if f >= 6:
+			queue_free()
+		else:
+			Lesson.on_snow(self, Vector2i(384, 254), Vector2i(192, 127), f, row)
 
 
 class Feet extends Node2D:
@@ -150,13 +195,15 @@ class Feet extends Node2D:
 class Flare extends Node2D:
 	## Black fire. It leaves his blade, flies out to the circle, and then it runs along the lines of the star, from corner to corner. Each of them goes by a place to
 	## stand: turned there, it is gold, and flies back to him.
-	const FAST := 190.0                                # px a second, over the ground
-	const HOME := 260.0
-	const BROAD := 18.0                                # px over the ground, to either side: as broad as one sees it
+	const FAST := 415.0                                # px a second, over the ground
+	const HOME := 356.0
+	const BROAD := 32.0                                # px over the ground, to either side: as broad as one sees it
+	const LINES := 4                                   # so many of the star each of them runs along
 	var it: BlackKnight
+	var which := 0                                     # the first that left his blade, or the second
 	var place := 0                                     # by which one the line goes that it is on,
 	var turn := 1                                      # and which way round
-	var left := 6                                      # lines
+	var left := LINES
 	var from := Vector2.ZERO
 	var to := Vector2.ZERO
 	var run := 0.0
@@ -169,7 +216,7 @@ class Flare extends Node2D:
 	var then := Boss.Marker.new()                      # and the one after that
 	var feet: Feet
 	var after: Feet
-	var shown := Lesson.picture("flare", Vector2i(72, 72), Vector2i(36, 46))
+	var shown := Lesson.picture("slash", Vector2i(120, 120), Vector2i(60, 70))
 
 	func _ready() -> void:
 		add_to_group("lesson")
@@ -186,7 +233,7 @@ class Flare extends Node2D:
 	func _foot(k: int, late: int) -> Feet:
 		if not k in BlackKnight.PLACES:                # (behind his back one would not see them)
 			return null
-		var f := Feet.lie(get_parent(), it.global_position + Lesson.toward(k * PI / 4.0) * NEAR, (k + 4) % 8)
+		var f := Feet.lie(get_parent(), it.global_position + Lesson.toward(k * PI / 4.0) * INNER, (k + 4) % 8)
 		f.due = Game.now() + late
 		return f
 
@@ -424,12 +471,17 @@ class Once extends Sprite2D:
 		return o
 
 	static func sun(parent: Node, at: Vector2, gold: bool) -> Once:
-		var o := plays(parent, "sun", Vector2i(176, 116), Vector2i(88, 100), at, int(gold))
+		var o := plays(parent, "sun", Vector2i(280, 168), Vector2i(140, 150), at, int(gold))
 		o.step = 75
 		return o
 
 	static func flame(parent: Node, at: Vector2, gold: bool, late := 0) -> Once:
 		var o := plays(parent, "flame", Vector2i(20, 32), Vector2i(10, 28), at, int(gold), late)
+		o.step = 75
+		return o
+
+	static func blaze(parent: Node, at: Vector2, gold: bool, late := 0) -> Once:
+		var o := plays(parent, "blaze", Vector2i(40, 64), Vector2i(20, 58), at, int(gold), late)
 		o.step = 75
 		return o
 

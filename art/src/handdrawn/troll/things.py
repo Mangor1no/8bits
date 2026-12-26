@@ -1,11 +1,11 @@
 """What the Avalanche Troll's fight is played with, for the game (game/scripts/actors/avalanche_troll.gd, drift.gd) and the preview page (page/js/combat-troll.js).
 All of it is snow, and all of it starts small and grows as it goes:
 
-    sprites/enemies/avalanche-troll-ball.png      him, rolled up, in cells of 100 x 100, his foot at (50, 84): eight drawings of a turn; eight ways, from the right
-                                                  clockwise, for each of three sizes (20, 27 and 35 px from his middle)
-    sprites/enemies/avalanche-troll-snowball.png  a snowball, in cells of 56 x 56, its foot at (28, 50): a row for each of seven sizes (SIZES), and one with Lio in it;
+    sprites/enemies/avalanche-troll-ball.png      him, rolled up, in cells of 128 x 128, his foot at (64, 110): eight drawings of a turn; eight ways, from the right
+                                                  clockwise, for each of three sizes (27, 37 and 48 px from his middle)
+    sprites/enemies/avalanche-troll-snowball.png  a snowball, in cells of 76 x 76, its foot at (38, 68): a row for each of nine sizes (SIZES), and one with Lio in it;
                                                   six drawings of a turn for each of the eight ways
-    sprites/enemies/avalanche-troll-heap.png      what is left where one bursts, in cells of 62 x 48, its foot at (31, 34): three sizes; it lands (2), lies (1), falls apart (4)
+    sprites/enemies/avalanche-troll-heap.png      what is left where one bursts, in cells of 78 x 64, its foot at (39, 42): four sizes; it lands (2), lies (1), falls apart (4)
     sprites/enemies/avalanche-troll-burst.png     snow thrown up, in cells of 128 x 96, its foot at (64, 72): two sizes, eight drawings
     sprites/enemies/avalanche-troll-puff.png      powder snow, in cells of 36 x 36, its middle at (18, 18): five sizes, six drawings that roll on
     sprites/enemies/avalanche-troll-angel.png     him, flat on his belly, in cells of 160 x 120, his middle at (80, 64): he lands (1), his arms and legs go up and down (5), he lies
@@ -43,9 +43,9 @@ from .views import VIEWS
 TAU = math.tau
 RIM = 14                                            # px of canvas round a cell, so that the pen has room at its edges
 WAYS = ['side', 'down-side', 'down', 'down-side-left', 'side-left', 'up-side-left', 'up', 'up-side']                  # from the right clockwise
-SIZES = 4, 6, 8, 11, 14, 17, 20                     # px from a snowball's middle: up to the third, one blow sends it back
-HIM = 20, 27, 35
-HEAPS = (13, 10), (17, 13), (21, 17)                # how broad and how high
+SIZES = 4, 6, 8, 11, 14, 17, 20, 25, 31             # px from a snowball's middle: up to the fourth, one blow sends it back
+HIM = 27, 37, 48
+HEAPS = (13, 10), (17, 13), (21, 17), (27, 22)      # how broad and how high
 PUFFS = 3, 5, 7.5, 10.5, 14
 FLOOR = {'6': (104, 118, 170), '7': (146, 162, 204), '8': (160, 176, 213), '9': (182, 198, 229), 'X': (226, 236, 252),                    # the snow on the floor, calmer than he is
          'Y': (108, 122, 172), 'Z': (126, 141, 188), '0': (84, 96, 148),                                                                    # trodden down; its lip
@@ -112,7 +112,7 @@ def him(size, way, i):
 
 
 def _him(size, way, i):
-    cv, v, R = room(100, 100, 50, 84), VIEWS[WAYS[way]], HIM[size]
+    cv, v, R = room(128, 128, 64, 110), VIEWS[WAYS[way]], HIM[size]
     f, e, snap = Frame((0, 0, R)).turned(pitch=45 * i), Eye(cv, v), (0, 0)
     bare = (.3, -.46, -1.02)[size]                   # how much of his pelt is left
 
@@ -123,7 +123,7 @@ def _him(size, way, i):
             return shag(s.light, (math.atan2(z, x) + 4) * R, y * R / 4.8 + 40, 40)
         ch = lump(s.light, p)
         return DARK[ch] if on < bare + .07 and s.light < .6 else ch
-    e.lay('ball', ball(v, f, (0, 0, 0), (R, R, R), snap, 32, 18), coat)
+    e.lay('ball', ball(v, f, (0, 0, 0), (R, R, R), snap, 40, 22), coat)
     sunk = (0, 2.4, 4.6)[size]
 
     def sleeve(s):                                  # his arms, round his knees; there is snow on his cuffs
@@ -162,7 +162,7 @@ def rolls(k, r, way, i, more=None):
 
 
 def _rolls(k, r, way, i, more):
-    v, cv = VIEWS[WAYS[way]], room(56, 56, 28, 50)
+    v, cv = VIEWS[WAYS[way]], room(76, 76, 38, 68)
     f, e, snap = Frame((0, 0, r)).turned(pitch=60 * i), Eye(cv, VIEWS[WAYS[way]]), (0, 0)
     small = r <= 8
     dents = [(place(1, a, b), big) for a, b, big, _ in STUCK[:3 if small else 6]]
@@ -193,19 +193,22 @@ def snowball(k, way, i):
     return rolls(k, SIZES[k], way, i)
 
 
+CAUGHT = 25                                         # so big it is with him in it
+
+
 def caught(way, i):
     """A big one, and two boots that kick."""
     def boots(e, v, f, snap):
         for side in (1, -1):
             kick = 16 if (i + (side > 0)) % 2 else -14
-            a, b = f(*place(14, 96, side * 18)), f(*place(23, 96 + kick, side * 26))
+            a, b = f(*place(CAUGHT - 3, 96, side * 12)), f(*place(CAUGHT + 6, 96 + kick, side * 19))
             if b[2] < 5:                            # (they are under it now)
                 continue
             e.lay('boots', hose(v, [a, mix(a, b, .5), b], [3, 2.9, 2.6], f.r, snap), lambda s: 'J')
-            g = along(b, f(*place(26, 96 + kick, side * 26)), f.way(*place(1, 6, 0)))
+            g = along(b, f(*place(CAUGHT + 9, 96 + kick, side * 19)), f.way(*place(1, 6, 0)))
             e.lay('boots', ball(v, g, (0, 0, .6), (2.9, 2.8, 3.2), snap, 12, 7), lambda s: 'BAK'[step(s.light, -.1, .5)])
             e.lay('boots', ball(v, g, (2.4, 0, 2.6), (4.4, 2.6, 2.2), snap, 12, 7), lambda s: 'BAK'[step(s.light, -.1, .5)])
-    return rolls(5, 17, way, i, boots)
+    return rolls(7, CAUGHT, way, i, boots)
 
 
 # ---- heaps
@@ -237,7 +240,7 @@ def clods(cv, name, pts, front=True):
 
 
 def heap(k, i):
-    cv, v = room(62, 48, 31, 34), VIEWS['down']
+    cv, v = room(78, 64, 39, 42), VIEWS['down']
     r, h = HEAPS[k]
     e = Eye(cv, v)
     rnd = random.Random(k * 5 + 2)
@@ -687,8 +690,8 @@ def word(ch, i):
 
 
 ROWS = {'ball': [[(him, k, w, i) for i in range(8)] for k in range(3) for w in range(8)],
-        'snowball': [[(snowball, k, w, i) for w in range(8) for i in range(6)] for k in range(7)] + [[(caught, w, i) for w in range(8) for i in range(6)]],
-        'heap': [[(heap, k, i) for i in range(7)] for k in range(3)],
+        'snowball': [[(snowball, k, w, i) for w in range(8) for i in range(6)] for k in range(9)] + [[(caught, w, i) for w in range(8) for i in range(6)]],
+        'heap': [[(heap, k, i) for i in range(7)] for k in range(4)],
         'burst': [[(burst, k, i) for i in range(8)] for k in range(2)],
         'puff': [[(puff, k, i) for i in range(6)] for k in range(5)],
         'angel': [[(angel, i) for i in range(8)], [(shade, i) for i in range(5)] + [(dented,)]],

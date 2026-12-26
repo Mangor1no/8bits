@@ -4,11 +4,13 @@ is what he is: something that was on its way, and froze. It hangs in the air unt
     sprites/enemies/ice-warden-lance.png     the light of a thrust, frozen where it was, in cells of 104 x 104, its middle at (52, 52): a row for each of sixteen ways, from
                                              the right clockwise; it freezes (1), hangs (2), flies (1), sticks in the ground (1, its point at the cell's middle), its shadow (1)
     sprites/enemies/ice-warden-shard.png     the same of a cut, smaller, in cells of 60 x 60, its middle at (30, 30)
-    sprites/enemies/ice-warden-icicle.png    a winter's icicle, in cells of 32 x 72, its point at (16, 68): it grows (4), hangs (2), falls (1)
+    sprites/enemies/ice-warden-icicle.png    a winter's icicle, in cells of 44 x 96, its point at (22, 91): it grows (4), hangs (2), falls (1)
     sprites/enemies/ice-warden-shatter.png   ice that bursts, in cells of 112 x 88, its middle on the ground at (56, 62): three sizes, seven drawings
     sprites/enemies/ice-warden-chip.png      what flies then, and lies there, in cells of 14 x 14: four of them; they turn (4), and lie there (2)
     sprites/enemies/ice-warden-statue.png    him, running, all of ice, in cells of 160 x 120, his foot at (80, 100): eight ways, from the right clockwise, four moments of his run
     sprites/enemies/ice-warden-spike.png     frost that shoots up out of the ground, in cells of 16 x 26, its foot at (8, 22): three of them, five drawings
+    sprites/enemies/ice-warden-crag.png      the road itself, that freezes and stands up, in cells of 44 x 58, its foot at (22, 49): three of them; it shoots up (3), stands
+                                             there (1), and falls apart (1)
     sprites/enemies/ice-warden-plinth.png    seventy winters round his legs, in cells of 88 x 56, his middle at (44, 40): what is behind him, what is before him; whole, cracked, about to burst
     sprites/enemies/ice-warden-block.png     whoever moved, in cells of 40 x 56, their foot at (20, 48): it closes (2), the light wanders over it (2), it cracks (2)
     sprites/enemies/ice-warden-word.png      what he calls, letter by letter: H A L T ! . in cells of 24 x 32, its foot at (12, 24), two drawings each
@@ -166,19 +168,24 @@ def shard(k, i):
 
 
 # ---- a winter's icicle: a bit of an eave that isn't there
+THICK = 1.34                                        # so much bigger than the first of them, and drawn at that size
+
+
 def icicle(i):
-    cv = room(32, 72, 16, 69)
+    K = THICK
+    cv = room(44, 96, 22, 92)
     with seen_from(.3):
         e = Eye(cv, View(0))
         grow = (.24, .5, .78, 1, 1, 1, 1)[i]
-        top = 50
+        top = 50 * K
         for f, long, thick in ((0, 47, 5.2), (-6.4, 24, 3.4), (6, 30, 3.8), (2.4, 15, 2.8), (-10, 11, 2.4), (10, 14, 2.4)):
+            f, long, thick = f * K, long * K, thick * K
             l_ = long * grow
-            a, b = (f, 0 if abs(f) < 3 else 2, top - .6 * abs(f)), (f * .9, 0, top - l_)
+            a, b = (f, 0 if abs(f) < 3 * K else 2, top - .6 * abs(f)), (f * .9, 0, top - l_)
             seen = rod(e, a, b, ((-.02, thick * (.6 + .4 * grow)), (.3, thick * .8), (.62, thick * .5), (1, .3)), (0, 0), (1, 0, 0), 6)
             e.lay('ice', seen, clear(seen, i))
-        crust = [ring(t, a_, a_, b_, n=9) for t, a_, b_ in ((-3.4, 4, 9), (-1, 6, 12.6 * (.5 + .5 * grow)), (1.6, 5.6, 12 * (.5 + .5 * grow)), (3.6, 2.4, 7))]
-        crust = [[(r, f, t + 1.1 * math.sin(2.1 * j + 1)) for j, (f, r, t) in enumerate(line)] for line in crust]
+        crust = [ring(t * K, a_ * K, a_ * K, b_ * K, n=11) for t, a_, b_ in ((-3.4, 4, 9), (-1, 6, 12.6 * (.5 + .5 * grow)), (1.6, 5.6, 12 * (.5 + .5 * grow)), (3.6, 2.4, 7))]
+        crust = [[(r, f, t + 1.4 * math.sin(2.1 * j + 1)) for j, (f, r, t) in enumerate(line)] for line in crust]
         seen = loft(e, Frame((0, 0, top)), crust, (0, 0))
         e.lay('rime', seen, lambda s: 'ijkk'[step(s.light, .1, .4, .72)])
         on = e.parts(('ice', 'rime'))
@@ -186,9 +193,9 @@ def icicle(i):
         parts = [on['ice'], on['rime']]
         if i == 6:
             p = Part(cv, 'streak', edge=None, crease=False)
-            for x, z, l_ in ((-7, 64, 14), (0, 68, 14), (7, 66, 15)):
-                p.fill(ribbon([(x, z - l_), (x, z)], [2.4, .8]), 'Y')
-                p.tone(ribbon([(x, z - l_), (x, z - 3)], [1.1, .8]), 'X')
+            for x, z, l_ in ((-9, 85, 18), (0, 90, 18), (9, 87, 20)):
+                p.fill(ribbon([(x, z - l_), (x, z)], [3, .8]), 'Y')
+                p.tone(ribbon([(x, z - l_), (x, z - 3)], [1.4, .8]), 'X')
             parts.insert(0, p)
         return cell(cv, parts)
 
@@ -306,6 +313,54 @@ def spike(k, i):
         for q, (x, n) in enumerate(((-4, 1), (1, 0), (4, 1), (-1, 0))):
             p.stamp(SPLINTERS[n], x - 1, 1 + q % 2)
     return cell(cv, [p], least=())
+
+
+# ---- and more than frost: the road freezes to its bottom, and stands up. Of each blade of it: where, how far back, how high, half how wide, how it leans
+CRAGS = [[(5.6, 2.2, 21, 4.6, 3.6), (-7.4, 1.6, 17, 4.4, -4), (0, 0, 35, 6.2, .8), (8.8, -.6, 9, 2.8, 3.6)],
+         [(6.6, 1.8, 25, 5, 3.4), (-5, .4, 31, 5.8, -2.6), (1.4, -.8, 14, 3.8, .8), (-10.4, -.4, 10, 3, -4)],
+         [(-6.6, 2, 22, 4.8, -3.4), (4.4, .6, 33, 6, 2.4), (-1.8, -.8, 16, 4, -1.4), (11, 0, 11, 3, 4.4)]]
+
+
+def crag(k, i):
+    cv = room(44, 58, 22, 50)
+    high, parts, rnd = (.46, 1.12, 1, .97, 0)[i], [], random.Random(11 * k + 3)
+    if not high:                                    # what is left of it
+        p = Part(cv, 'crumbs', edge='O')
+        for q in range(9):
+            x, z = rnd.uniform(-12, 12), rnd.uniform(-3.4, 4)
+            if q % 3 == 0:
+                sliver(p, x, z + 1.6, rnd.uniform(-.5, .5), rnd.uniform(7, 10), 3.6)
+            else:
+                p.stamp(SPLINTERS[q % 2], near(x), near(z) + 1)
+        return cell(cv, [p], least=())
+    for n, (x, back, h, w, lean) in enumerate(CRAGS[k]):
+        l_, foot = h * high, back * .8
+        lean, tip = lean * high, (x + lean * high, foot + l_)
+        left, right, mid = (x - w * .74 + lean * .42, foot + l_ * .5), (x + w * .62 + lean * .5, foot + l_ * .56), (x + w * .06 + lean * .46, foot + l_ * .44)
+        p = Part(cv, f'blade{n}', edge='O')
+        p.fill([(x - w, foot), left, tip, right, (x + w, foot), (x, foot - 1.6)], 'Y')
+        p.tone([(x + w * .1, foot - 2), mid, tip, right, (x + w, foot - 1)], 'e')                 # the side away from the light,
+        p.tone([(x + w * .62, foot - 1), (x + w * .42 + lean * .5, foot + l_ * .5), right, (x + w + 1, foot - 1)], 'd')
+        p.tone([(x - w, foot - 1), left, tip, mid, (x - w * .1, foot - 1)], 'X')                  # the one that has it,
+        p.tone([left, (x - w * .4 + lean * .46, foot + l_ * .56), (x - w * .52 + lean * .2, foot + l_ * .18), (x - w * .96, foot + l_ * .16)], 'Y')
+        p.tone(ribbon([(x - w * .12 + lean * .2, foot + l_ * .2), mid, (x + lean * .97 - .2, foot + l_ * .95)], [.9, 1.5, .9]), 'g')          # and the edge between them
+        if h > 24:                                  # something is shut in, in there
+            p.tone(ribbon([(x - w * .5 + lean * .34, foot + l_ * .3), (x + w * .3 + lean * .36, foot + l_ * .37)], [1.1, 1.1]), 'e')
+            p.tone(ribbon([(x - w * .4 + lean * .6, foot + l_ * .6), (x + w * .2 + lean * .64, foot + l_ * .68)], [1, 1]), 'Y')
+        parts.append(p)
+    p = Part(cv, 'rime', edge='O')                  # the frost round its foot
+    for x, z, r in ((-9.6, -.6, 2.6), (-4.6, -1.8, 3), (1, -2.2, 3.2), (6.6, -1.8, 2.8), (11, -.4, 2.4)):
+        r *= .7 + .3 * high
+        p.fill([(x + r * 1.3 * math.cos(TAU * q / 12), z + r * .72 * math.sin(TAU * q / 12)) for q in range(12)], 'j')
+        p.tone([(x - .4 + r * .9 * math.cos(TAU * q / 12), z + .5 + r * .44 * math.sin(TAU * q / 12)) for q in range(12)], 'k')
+    parts.append(p)
+    if i == 1:                                      # it has only just burst out
+        p = Part(cv, 'glitter', edge=None, crease=False)
+        for q in range(9):
+            a = math.pi * (q + .5) / 9
+            p.stamp(['g' if q % 2 else 'X'], near((15 + 4 * (q % 2)) * math.cos(a)), near(6 + (22 + 9 * (q % 3)) * math.sin(a)))
+        parts.append(p)
+    return cell(cv, parts, least=())
 
 
 # ---- the ice round his legs
@@ -615,6 +670,7 @@ def rime(k):
 ROWS = {'lance': [[(lance, k, i) for i in range(6)] for k in range(16)], 'shard': [[(shard, k, i) for i in range(6)] for k in range(16)],
         'icicle': [[(icicle, i) for i in range(7)]], 'shatter': [[(shatter, k, i) for i in range(7)] for k in range(3)], 'chip': [[(chip, k, i) for i in range(6)] for k in range(4)],
         'statue': [[(statue, w, i) for i in range(4)] for w in range(8)], 'spike': [[(spike, k, i) for i in range(5)] for k in range(3)],
+        'crag': [[(crag, k, i) for i in range(5)] for k in range(3)],
         'plinth': [[(plinth, front, i) for i in range(3)] for front in (False, True)], 'block': [[(block, i) for i in range(6)]],
         'word': [[(word, ch, i) for ch in LETTERS for i in range(2)]], 'gate': [[(gate, i)] for i in range(3)], 'frost': [[(frost,)]], 'rime': [[(rime, k) for k in range(2)]]}
 

@@ -5,9 +5,10 @@ extends Boss
 ## what he will strike, as it is in the journal, and with it the one place to stand: two footprints, the left one ahead. They lie well inside of what is red. Whoever
 ## stands in them as the stroke falls has turned it, and it comes back to him in gold. "Good." All of a lesson turned leaves him open; what was missed he shows
 ## once more: "Again." What it is made of is in lesson.gd. The numbers are the preview page's, too (page/js/boss-data.js, combat-knight.js):
-## Chain of Dawn: there, back, and down, and for each of the three another place. Flare Slash: the cut leaves his blade and runs along the lines of the star.
+## Chain of Dawn: there, back, and down, and for each of the three another place; with each stroke a wave of black fire goes out to the circle. Flare Slash: two
+## cuts leave his blade, one after the other, and run along the lines of the star, right across the road.
 ## The Black Lantern: he shakes it, and it is dark but for the light that Lio carries; two eyes go round in it, and then he comes. Dawnbreaker Cut: "Step in, turn the
-## wrist, cut upward like the sun rising." Later, "Better.", he is quicker, and two cuts run at once.
+## wrist, cut upward like the sun rising." Later, "Better.", he is quicker, his chain has five strokes, and three cuts run at once.
 ## The duel can't be won: with 30 % of his HP left he turns Lio's blow away, and Lio is on one knee, and what stops the next one is Thorga's shield.
 
 ## The states of his moves: ms in the first and the second half of the duel, the action, and which of its drawings are shown over that time (none: it loops, or
@@ -15,31 +16,40 @@ extends Boss
 const OWN := {
 	"waits": [900, 900, "idle", []],
 	"turns": [1300, 1300, "idle", []],
-	"salutes": [835, 835, "salute", [0, 1, 2, 3, 4]],
-	"traces": [1400, 1400, "trace", []],
-	"comes": [1500, 1400, "walk", []],
-	"stance": [440, 360, "idle", []],
-	"cut_up": [580, 480, "cut_windup", [0, 1, 2, 2]],
-	"cut": [415, 415, "cut", [0, 1, 2, 3, 4]],
-	"back_up": [460, 380, "back_windup", [0, 1, 1]],
-	"back": [415, 415, "back", [0, 1, 2, 3, 4]],
-	"fall_up": [580, 480, "fall_windup", [0, 1, 2, 2]],
+	"salutes": [664, 664, "salute", [0, 1, 2, 3, 4]],
+	"traces": [1300, 1300, "trace", []],
+	"comes": [1250, 1150, "walk", []],
+	"stance": [340, 280, "idle", []],
+	"cut_up": [480, 400, "cut_windup", [0, 1, 2, 2]],
+	"cut": [332, 332, "cut", [0, 1, 2, 4]],
+	"back_up": [420, 350, "back_windup", [0, 1, 1]],
+	"back": [332, 332, "back", [0, 1, 2, 4]],
+	"cut2_up": [420, 350, "cut_windup", [0, 1, 2]],
+	"cut2": [332, 332, "cut", [0, 1, 2, 4]],
+	"back2_up": [420, 350, "back_windup", [0, 1, 1]],
+	"back2": [332, 332, "back", [0, 1, 2, 4]],
+	"fall_up": [500, 420, "fall_windup", [0, 1, 2, 2]],
 	"fall": [415, 415, "fall", [0, 1, 2, 3, 4]],
-	"throw_up": [660, 560, "cut_windup", [0, 1, 2, 2]],
-	"throws": [415, 415, "cut", [0, 1, 2, 3, 4]],
-	"watches": [9000, 9000, "idle", []],               # (or until all of it has burnt out)
-	"lifts": [760, 640, "dark_windup", [0, 1, 2, 3, 3]],
-	"shakes": [415, 415, "dark", [0, 1, 2, 3, 3]],
-	"stalks": [1300, 1050, "walk", []],
-	"aims": [680, 580, "lunge_windup", [0, 1, 2, 2]],
-	"lunges": [415, 415, "lunge", [0, 1, 2, 3, 4]],
-	"dawn_up": [1250, 1060, "dawn_windup", [0, 1, 2, 3, 3, 3]],
+	"throw_up": [500, 430, "cut_windup", [0, 1, 2, 2]],
+	"throws": [332, 332, "cut", [0, 1, 2, 4]],
+	"throw2_up": [330, 260, "back_windup", [0, 1, 1]],
+	"throws2": [332, 332, "back", [0, 1, 2, 4]],
+	"throw3_up": [330, 260, "fall_windup", [0, 1, 2]],
+	"throws3": [332, 332, "fall", [0, 1, 2, 4]],
+	"watches": [6000, 6000, "idle", []],               # (or until all of it has burnt out)
+	"lifts": [580, 500, "dark_windup", [0, 1, 2, 3, 3]],
+	"shakes": [332, 332, "dark", [0, 1, 2, 3]],
+	"stalks": [900, 750, "walk", []],
+	"prowls": [560, 460, "walk", []],
+	"aims": [640, 570, "lunge_windup", [0, 1, 2, 2]],
+	"lunges": [332, 332, "lunge", [0, 1, 2, 4]],
+	"dawn_up": [970, 840, "dawn_windup", [0, 1, 2, 3, 3, 3]],
 	"dawn": [581, 581, "dawn", [0, 1, 2, 3, 4, 5, 6]],
 	"reels": [332, 332, "reel", [0, 1, 2, 3]],
-	"flung": [498, 498, "reel", [0, 1, 1, 2, 2, 3]],
-	"open": [2300, 2000, "open", []],
-	"again": [620, 520, "idle", []],
-	"corrects": [835, 835, "tap", [0, 1, 2, 3, 4]],
+	"flung": [415, 415, "reel", [0, 1, 1, 2, 3]],
+	"open": [2100, 1800, "open", []],
+	"again": [430, 360, "idle", []],
+	"corrects": [664, 664, "tap", [0, 1, 2, 3, 4]],
 	"end_turns": [498, 498, "back", [0, 1, 2, 3, 4, 4]],
 	"end_comes": [2400, 2400, "walk", []],
 	"end_raises": [800, 800, "fell", [0, 1, 1, 1]],
@@ -51,22 +61,25 @@ const OWN := {
 	"end_gone": [1500, 1500, "idle", []],
 }
 const STEP_MS := 83                                    # a drawing
-const HARM := {"cut": 1.0, "back": 1.0, "fall": 1.2, "flare": 0.9, "lunge": 1.2, "dawn": 1.7}
+const HARM := {"cut": 0.9, "back": 0.9, "fall": 1.1, "flare": 0.8, "lunge": 1.1, "dawn": 1.6}
 const TURNS := [["chain", "flare", "dawn", "lantern"], ["flare", "lantern", "dawn", "chain"]]          # what he teaches, in turn, in the first half and the second
 const PAGES := {"chain": 0, "flare": 1, "lantern": 2, "lunge": 2, "dawn": 3}
-const STROKES := ["cut", "back", "fall"]
+const STROKES := [["cut", "back", "fall"], ["cut", "back", "cut2", "back2", "fall"]]
+const THROWS := ["throws", "throws2", "throws3"]       # the strokes that send a cut on its way,
+const CUTS := [2, 3]                                   # and so many do
 const PLACES := [0, 1, 2, 3, 4]                        # where one can stand: to his right, and on round before him (behind his back one would not see them)
 const SPOT := Vector2(120, 112)                        # before the Frost Beacon
-const ROOM := Rect2(Stage.LEFT + 88, 94, 224, 152)     # there he takes his stance, so that all of the circle lies on the snow,
+const ROOM := Rect2(Stage.LEFT + 104, 112, 192, 120)   # there he takes his stance, so that most of the circle lies on the snow,
 const MIDDLE := Vector2(120, 172)                      # and rather here than at the edge
 const FIELD := Rect2(Stage.LEFT + 22, 84, 356, 202)    # and as far as this he comes
 const ARC := 1.4                                       # so far to either side goes a cut (radians)
-const SUN := 94.0                                      # px: and so far the Dawnbreaker
-const LUNGE := 36.0                                    # px beyond Lio
-const LANE := 18.0
-const LUNGES := [2, 3]
-const WALKS := 60.0                                    # px a second
-const ROUND := 82.0                                    # px: so far from Lio he goes round in the dark
+const LUNGE := 64.0                                    # px beyond Lio
+const LANE := 32.0
+const LUNGES := [3, 4]
+const VISITS := 2                                      # (and so many, when he comes to him)
+const WALKS := 80.0                                    # px a second
+const QUICK := 1.33                                    # (his feet go as fast as he does)
+const ROUND := 92.0                                    # px: so far from Lio he goes round in the dark
 const REPLY := 0.014                                   # of his HP: what comes back to him
 const OPEN := 1.25                                     # so much a blow does then,
 const GUARD := 0.7                                     # and so much on his guard
@@ -110,7 +123,7 @@ func _ready() -> void:
 	high = 40.0
 	speed = 0.0
 	farewell = "A draw"
-	rest_ms = 520
+	rest_ms = 290
 	for p in Lesson.PICTURES:
 		pages.append(Game.tex(Lesson.SHEET % p))
 	for n in ["thorga", "wren", "coralie", "bramble"]:
@@ -166,6 +179,7 @@ func _process(dt: float) -> void:
 func harms(hero: Hero, move: String, at: Vector2) -> bool:
 	if dead or ending or hero.dead or Game.now() < hero.safe_until:
 		return false
+	move = move.trim_suffix("2")
 	var blow := HEAVY.duplicate()
 	blow["knockback_px"] = {"flare": 14, "fall": 24, "lunge": 26, "dawn": 34}.get(move, 18)
 	if move == "dawn":
@@ -194,6 +208,9 @@ func _holds(ms: int) -> void:
 	for f in feet:
 		if is_instance_valid(f):
 			f.due += ms
+	for f: Lesson.Flare in get_tree().get_nodes_in_group("flares"):
+		if Game.now() < f.born:                        # (it is still on his blade)
+			f.born += ms
 
 
 func parried(hero: Hero, answers := true) -> void:
@@ -234,7 +251,7 @@ func _long(name: String) -> int:
 
 func _enter(next: String) -> void:
 	var hero := Lesson.hero_of(self)
-	if next in ["comes", "stalks", "lunges"]:          # (he goes by Lio, as one does who isn't afraid of him)
+	if next in ["comes", "stalks", "prowls", "lunges"]:          # (he goes by Lio, as one does who isn't afraid of him)
 		add_collision_exception_with(hero)
 	else:
 		remove_collision_exception_with(hero)
@@ -268,10 +285,10 @@ func _says(what: String, holds := 1100) -> void:
 func _next(hero: Hero) -> void:
 	if not roused and hp <= max_hp * BETTER:           # "Better."
 		roused = true
-		rest_ms = 400
+		rest_ms = 200
 		turn_i = 0
 		again = false
-		storm.many = 110
+		storm.many = 130
 		storm.wind = -40.0
 		_says("BETTER.")
 		_looks(hero)
@@ -372,7 +389,7 @@ func _own(t: int, hero: Hero) -> void:
 					attack = "lunge"
 					need = 1
 					good = 0
-					stroke = LUNGES[int(roused)] - 1
+					stroke = LUNGES[int(roused)] - VISITS
 					_opens_page(hero)
 					_sets(hero)
 				else:
@@ -382,33 +399,41 @@ func _own(t: int, hero: Hero) -> void:
 				_enter({"chain": "cut_up", "flare": "throw_up", "dawn": "dawn_up"}[attack])
 				if attack != "flare":
 					_measures()
-		"cut_up", "back_up", "fall_up":
+		"cut_up", "back_up", "cut2_up", "back2_up", "fall_up":
 			marker.progress = k
 			if over:
-				_enter(STROKES[stroke])
-		"cut", "back", "fall":
+				_enter(STROKES[int(roused)][stroke])
+		"cut", "back", "cut2", "back2", "fall":
 			if not struck and ms >= STEP_MS:
 				_strikes(hero)
 			if over:
 				stroke += 1
-				if stroke < STROKES.size():
+				if good < need and stroke < STROKES[int(roused)].size():
 					aim = places[stroke]
-					_enter(STROKES[stroke] + "_up")
+					_enter(STROKES[int(roused)][stroke] + "_up")
 					_measures()
 				else:
 					_judges(hero)
-		"throw_up":
+		"throw_up", "throw2_up", "throw3_up":
 			if over:
-				_enter("throws")
-		"throws":
+				_enter(THROWS[stroke])
+		"throws", "throws2", "throws3":                # one cut after the other leaves his blade
 			if not struck and ms >= STEP_MS:
 				struck = true
 				Game.shake(2, 140)
 				dial.strikes()
 			if over:
-				_enter("watches")
+				stroke += 1
+				if stroke >= int(CUTS[int(roused)]):
+					_enter("watches")
+				else:
+					for f: Lesson.Flare in get_tree().get_nodes_in_group("flares"):
+						if f.which == stroke:
+							aim = f.place
+					_enter(["throw_up", "throw2_up", "throw3_up"][stroke])
 		"watches":
-			if over or get_tree().get_nodes_in_group("flares").is_empty():
+			var fire := get_tree().get_nodes_in_group("flares")
+			if over or fire.is_empty() or good >= need and not fire.any(func(f): return f.gold):
 				_judges(hero)
 		"lifts":
 			if over:
@@ -421,10 +446,10 @@ func _own(t: int, hero: Hero) -> void:
 				page.goes()
 			if over:
 				_stalks(hero)
-		"stalks":                                      # two eyes and a flame go round him
+		"stalks", "prowls":                            # two eyes and a flame go round him
 			var a := angle + swings * k
 			var to := (hero.global_position + Vector2(cos(a), sin(a) * Lesson.FLAT) * ROUND).clamp(FIELD.position, FIELD.end)
-			global_position = global_position.move_toward(to, 260.0 * get_physics_process_delta_time())
+			global_position = global_position.move_toward(to, 356.0 * get_physics_process_delta_time())
 			_looks(hero)
 			if over:
 				_sets(hero)
@@ -440,7 +465,10 @@ func _own(t: int, hero: Hero) -> void:
 					_judges(hero)
 				elif stroke + 1 < LUNGES[int(roused)]:
 					stroke += 1
-					_stalks(hero)
+					if attack == "lunge":
+						_sets(hero)
+					else:
+						_stalks(hero, "prowls")
 				else:
 					_judges(hero)
 		"dawn_up":
@@ -482,7 +510,7 @@ func _looks(hero: Hero) -> void:
 
 
 func _striking() -> bool:
-	return state in ["cut", "back", "fall", "throws", "lunges", "dawn"]
+	return state in ["cut", "back", "cut2", "back2", "fall", "throws", "throws2", "throws3", "lunges", "dawn"]
 
 
 func _drawing(loop: bool) -> int:
@@ -490,6 +518,8 @@ func _drawing(loop: bool) -> int:
 		return super(loop)
 	var shown: Array = OWN[state][3]
 	if shown.is_empty():
+		if state == "comes":
+			return int(maxi(0, Game.now() - state_at) * QUICK) / int(info["anims"]["walk"][2]) % int(info["anims"]["walk"][1])
 		return super(true)
 	return shown[clampi(int(float(maxi(0, Game.now() - state_at)) / _long(state) * shown.size()), 0, shown.size() - 1)]
 
@@ -529,13 +559,15 @@ func _takes_stance(hero: Hero) -> void:
 	if attack == "flare":
 		var turn := 1 if first <= 2 else -1
 		need = 1 + int(roused)
-		_throws(first, turn, t)
-		if roused:
-			_throws(posmod(first + 2 * turn, 8), -turn, t + 430)
+		t += _long("throw_up") + STEP_MS
+		for i in int(CUTS[int(roused)]):
+			_throws(i, [first, posmod(first + 2 * turn, 8), first][i], turn if i == 0 else -turn, t)
+			if i + 1 < THROWS.size():
+				t += _long(THROWS[i]) + _long("throw%d_up" % (i + 2))
 		return
 	places.append(first)
 	if attack == "chain":
-		for i in 2:
+		for i in STROKES[int(roused)].size() - 1:
 			places.append(_after(places[-1], places))
 	for i in places.size():
 		feet.append(Lesson.Feet.lie(get_parent(), _place(places[i]), (places[i] + 4) % 8))
@@ -557,18 +589,19 @@ func _after(k: int, had: Array[int]) -> int:
 	return may[randi() % may.size()] if may else k
 
 
-func _throws(first: int, turn: int, t: int) -> void:
+func _throws(which: int, first: int, turn: int, t: int) -> void:
 	var f := Lesson.Flare.new()
 	f.it = self
+	f.which = which
 	f.place = first
 	f.turn = turn
-	f.born = t + _long("throw_up") + STEP_MS
+	f.born = t
 	get_parent().add_child(f)
 
 
 func _measures() -> void:
 	var u := Lesson.toward(places[stroke] * PI / 4.0)
-	marker.fan(global_position, SUN if attack == "dawn" else Lesson.WIDE, u, ARC, Lesson.FLAT)
+	marker.fan(global_position, Lesson.WIDE, u, ARC, Lesson.FLAT)
 
 
 func _strikes(hero: Hero) -> void:
@@ -581,17 +614,19 @@ func _strikes(hero: Hero) -> void:
 	Game.shake(4 if state == "dawn" else 2, 260 if state == "dawn" else 140)
 	if state == "dawn":
 		storm.still = false
-		Lesson.Once.sun(get_parent(), global_position + u * 44.0 + Vector2(0, 6), took)
-	for i in 7:                                        # where his blade went it burns
-		var a := places[stroke] * PI / 4.0 + (i - 3) * ARC / 3.2 * (1.0 if stroke % 2 == 0 else -1.0)
-		Lesson.Once.flame(get_parent(), global_position + Lesson.toward(a) * (Lesson.WIDE - 2.0), took, i * 28)
+		Lesson.Once.sun(get_parent(), global_position + u * 74.0 + Vector2(0, 6), took)
+	Lesson.Wave.goes(get_parent(), global_position, places[stroke], took)
+	for ring: Array in [[100.0, 7, false, 130], [Lesson.WIDE - 4.0, 12, true, 200]]:        # it goes out as far as the circle, and where it went it burns
+		for i in int(ring[1]):
+			var a := places[stroke] * PI / 4.0 + ((i + 0.5) / int(ring[1]) - 0.5) * 2.0 * (ARC - 0.07) * (1.0 if stroke % 2 == 0 else -1.0)
+			Lesson.burns(get_parent(), global_position + Lesson.toward(a) * float(ring[0]), took, ring[2], int(ring[3]) + i * 14)
 	if took:
 		parried(hero)
 	elif marker.holds(hero.global_position):
 		harms(hero, state, global_position)
 	f.ends(took)
 	if stroke + 1 < feet.size():
-		feet[stroke + 1].calls(Game.now() + _long(state) - STEP_MS + _long(STROKES[stroke + 1] + "_up") + STEP_MS)
+		feet[stroke + 1].calls(Game.now() + _long(state) - STEP_MS + _long(STROKES[int(roused)][stroke + 1] + "_up") + STEP_MS)
 
 
 func _judges(hero: Hero) -> void:
@@ -659,8 +694,8 @@ func _begin_lantern(hero: Hero) -> void:
 	_enter("lifts")
 
 
-func _stalks(hero: Hero) -> void:
-	_enter("stalks")
+func _stalks(hero: Hero, how := "stalks") -> void:
+	_enter(how)
 	var to := (global_position - hero.global_position) / Vector2(1, Lesson.FLAT)
 	angle = to.angle()
 	var best := -INF
@@ -709,6 +744,13 @@ func _lunges(hero: Hero, ms: int) -> void:
 			return
 		if marker.holds(hero.global_position):
 			harms(hero, "lunge", from)
+		var flat := Vector2(1, Lesson.FLAT)
+		var beside := (way / flat).normalized().orthogonal() * LANE * flat
+		var i := 0
+		for far_ in range(14, int(from.distance_to(goal)), 17):            # black fire, to either side of his way
+			for s in 2:
+				Lesson.burns(get_parent(), from + way * float(far_) + beside * (-1.0 if s == 0 else 1.0) * (0.78 if (i + s) % 2 == 0 else 0.4), false, (i + s) % 2 == 0, int(far_ * 0.6))
+			i += 1
 	global_position = at.clamp(FIELD.position, FIELD.end).round()
 
 

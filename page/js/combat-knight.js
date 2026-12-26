@@ -7,29 +7,33 @@
 'use strict';
 
 const BK_SHAPES = ['chain', 'slashes', 'blackout', 'visit', 'sunrise'];
-const BK_PIC = Object.fromEntries(['dial', 'feet', 'ring', 'flare', 'sun', 'flame', 'clang', 'page', 'word', 'glow', 'beacon', 'peak', 'snow', 'caps', 'guard'].map(k => [k, `enemies/black-knight-${k}.png`]));
+const BK_PIC = Object.fromEntries(['dial', 'feet', 'ring', 'flare', 'slash', 'wave', 'dawn', 'blaze', 'sun', 'flame', 'clang', 'page', 'word', 'glow', 'beacon', 'peak', 'snow', 'caps', 'guard'].map(k => [k, `enemies/black-knight-${k}.png`]));
 const BK_FRIENDS = Object.fromEntries(['thorga', 'wren', 'coralie', 'bramble'].map(k => [k, `companions/${k}.png`]));
 // his states: ms in the first and the second half of the duel, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own)
 const BK_OWN = {
-  waits: [900, 900, 'idle', null], turns: [1300, 1300, 'idle', null], salutes: [835, 835, 'salute', [0, 1, 2, 3, 4]], traces: [1400, 1400, 'trace', null], comes: [1780, 1660, 'walk', null],
-  stance: [520, 430, 'idle', null], cut_up: [710, 580, 'cut_windup', [0, 1, 2, 2]], cut: [415, 415, 'cut', [0, 1, 2, 3, 4]], back_up: [620, 530, 'back_windup', [0, 1, 1]], back: [415, 415, 'back', [0, 1, 2, 3, 4]],
-  fall_up: [770, 650, 'fall_windup', [0, 1, 2, 2]], fall: [415, 415, 'fall', [0, 1, 2, 3, 4]], throw_up: [760, 650, 'cut_windup', [0, 1, 2, 2]], throws: [415, 415, 'cut', [0, 1, 2, 3, 4]], watches: [10700, 10700, 'idle', null],
-  lifts: [760, 640, 'dark_windup', [0, 1, 2, 3, 3]], shakes: [415, 415, 'dark', [0, 1, 2, 3, 3]], stalks: [1300, 1050, 'walk', null], aims: [820, 700, 'lunge_windup', [0, 1, 2, 2]], lunges: [415, 415, 'lunge', [0, 1, 2, 3, 4]],
-  dawn_up: [1500, 1290, 'dawn_windup', [0, 1, 2, 3, 3, 3]], dawn: [581, 581, 'dawn', [0, 1, 2, 3, 4, 5, 6]], reels: [332, 332, 'reel', [0, 1, 2, 3]], flung: [498, 498, 'reel', [0, 1, 1, 2, 2, 3]], open: [2300, 2000, 'open', null],
-  again: [620, 520, 'idle', null], corrects: [835, 835, 'tap', [0, 1, 2, 3, 4]],
+  waits: [900, 900, 'idle', null], turns: [1300, 1300, 'idle', null], salutes: [664, 664, 'salute', [0, 1, 2, 3, 4]], traces: [1300, 1300, 'trace', null], comes: [1480, 1360, 'walk', null],
+  stance: [400, 330, 'idle', null], cut_up: [560, 470, 'cut_windup', [0, 1, 2, 2]], cut: [332, 332, 'cut', [0, 1, 2, 4]], back_up: [500, 420, 'back_windup', [0, 1, 1]], back: [332, 332, 'back', [0, 1, 2, 4]],
+  cut2_up: [500, 420, 'cut_windup', [0, 1, 2]], cut2: [332, 332, 'cut', [0, 1, 2, 4]], back2_up: [500, 420, 'back_windup', [0, 1, 1]], back2: [332, 332, 'back', [0, 1, 2, 4]], fall_up: [590, 500, 'fall_windup', [0, 1, 2, 2]], fall: [415, 415, 'fall', [0, 1, 2, 3, 4]],
+  throw_up: [580, 500, 'cut_windup', [0, 1, 2, 2]], throws: [332, 332, 'cut', [0, 1, 2, 4]], throw2_up: [330, 260, 'back_windup', [0, 1, 1]], throws2: [332, 332, 'back', [0, 1, 2, 4]], throw3_up: [330, 260, 'fall_windup', [0, 1, 2]], throws3: [332, 332, 'fall', [0, 1, 2, 4]], watches: [7000, 7000, 'idle', null],
+  lifts: [580, 500, 'dark_windup', [0, 1, 2, 3, 3]], shakes: [332, 332, 'dark', [0, 1, 2, 3]], stalks: [900, 750, 'walk', null], prowls: [560, 460, 'walk', null], aims: [760, 680, 'lunge_windup', [0, 1, 2, 2]], lunges: [332, 332, 'lunge', [0, 1, 2, 4]],
+  dawn_up: [1150, 1000, 'dawn_windup', [0, 1, 2, 3, 3, 3]], dawn: [581, 581, 'dawn', [0, 1, 2, 3, 4, 5, 6]], reels: [332, 332, 'reel', [0, 1, 2, 3]], flung: [415, 415, 'reel', [0, 1, 1, 2, 3]], open: [2100, 1800, 'open', null],
+  again: [430, 360, 'idle', null], corrects: [664, 664, 'tap', [0, 1, 2, 3, 4]],
   end_turns: [498, 498, 'back', [0, 1, 2, 3, 4, 4]], end_comes: [2400, 2400, 'walk', null], end_raises: [800, 800, 'fell', [0, 1, 1, 1]], end_falls: [1500, 1500, 'fell', [2, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 3, 3, 3, 3, 3, 3]],
   end_looks: [1900, 1900, 'looks', [0, 1, 2, 3]], end_taps: [835, 835, 'tap', [0, 1, 2, 3, 4]], end_waits: [1500, 1500, 'idle', null], end_goes: [3000, 3000, 'walk', null], end_gone: [1500, 1500, 'idle', null],
 };
-const BK_WAY = { chain: ['stance', 'cut_up', 'cut', 'back_up', 'back', 'fall_up', 'fall'], flare: ['stance', 'throw_up', 'throws'], dawn: ['stance', 'dawn_up', 'dawn'], lantern: ['aims', 'lunges'], visit: ['aims', 'lunges'] };     // so each lesson goes on, up to its last stroke
+const BK_STROKES = [['cut', 'back', 'fall'], ['cut', 'back', 'cut2', 'back2', 'fall']], BK_THROWS = ['throws', 'throws2', 'throws3'];                 // of the chain, in the first half of the duel and in the second; and the strokes that send a cut on its way
+const BK_WAY = { chain: null, flare: ['stance', 'throw_up', 'throws', 'throw2_up', 'throws2', 'throw3_up', 'throws3'], dawn: ['stance', 'dawn_up', 'dawn'], lantern: ['aims', 'lunges'], visit: ['aims', 'lunges'] };              // so each lesson goes on, up to its last stroke
+const bkWay = (e, id) => BK_WAY[id] ?? ['stance', ...BK_STROKES[bkHalf(e)].flatMap(s => [s + '_up', s])];
 const BK_TURNS = [['chain', 'flare', 'dawn', 'lantern'], ['flare', 'lantern', 'dawn', 'chain']];       // what he teaches, in turn, in the first half and in the second
-const BK_PAGES = { chain: 0, flare: 1, lantern: 2, visit: 2, dawn: 3 }, BK_STROKES = ['cut', 'back', 'fall'];
+const BK_PAGES = { chain: 0, flare: 1, lantern: 2, visit: 2, dawn: 3 };
 const BK_STEP = 83, BK_FLAT = 0.62;                    // ms: a drawing; the ground lies so flat
-const BK_WIDE = 84, BK_NEAR = 32, BK_ARC = 80.2, BK_SUN = 94;                                             // px: the circle, so far his sword reaches; and here one stands; degrees: so far to either side goes a cut; px: and so far the Dawnbreaker
-const BK_SPOT = [120, 112], BK_ROOM = [CB.L + 88, 94, CB.R - 88, 246], BK_MIDDLE = [120, 172], BK_FIELD = [CB.L + 22, 84, CB.R - 22, 286];       // before the Frost Beacon; there he takes his stance, and rather here than at the edge; and as far as this he comes
+const BK_WIDE = 168, BK_INNER = 64, BK_NEAR = 38, BK_ARC = 80.2;                                          // px: the circle, as wide as the road, so far goes what he strikes; by here go the lines of the star; and here one stands; degrees: so far to either side goes a cut
+const BK_SPOT = [120, 112], BK_ROOM = [CB.L + 104, 112, CB.R - 104, 232], BK_MIDDLE = [120, 172], BK_FIELD = [CB.L + 22, 84, CB.R - 22, 286];       // before the Frost Beacon; there he takes his stance, and rather here than at the edge; and as far as this he comes
 const BK_PLACES = [0, 1, 2, 3, 4];                     // where one can stand: to his right, and on round before him (behind his back one would not see them)
 const BK_FEET = 13, BK_LEAD = 850, BK_LATE = 130;      // px: so exactly one has to stand; ms: so long the ring closes, and Lio may just have been there
-const BK_FAST = 0.16, BK_HOME = 0.22, BK_REPLY = 0.253, BK_BROAD = 18;                                    // px a ms: a cut that has left the blade; turned, on its way back; a stroke that goes back; px: its lane, to either side
-const BK_WALKS = 0.05, BK_ROUND = 82, BK_BEYOND = 36, BK_LANE = 18, BK_LUNGES = [2, 3];                     // px a ms; px: so far from Lio he goes round in the dark, so far beyond him he lunges
+const BK_CUTS = [2, 3], BK_LINES = 4;                  // so many cuts leave his blade, one after the other; and so many lines of the star each of them runs along
+const BK_FAST = 0.35, BK_HOME = 0.3, BK_REPLY = 0.3, BK_BROAD = 32;                                       // px a ms: a cut that has left the blade; turned, on its way back; a stroke that goes back; px: its lane, to either side
+const BK_WALKS = 0.067, BK_ROUND = 92, BK_BEYOND = 64, BK_LANE = 32, BK_LUNGES = [3, 4], BK_VISITS = 2;      // px a ms; px: so far from Lio he goes round in the dark, so far beyond him he lunges; to either side of it; so many times; and when he comes to him
 const BK_BACK = 0.014, BK_OPEN = 1.25, BK_GUARD = 0.7; // of his HP: what a turned stroke does to him; and so much of a blow counts when he is open, and on his guard
 const BK_BESIDE = 68, BK_REACHES = 55, BK_COLD = 9000; // px: so far from him Lio is on one knee, at the end, and so near he comes; ms: then a print has snowed over
 const BK_BLOWS = { cut: [27, 0], back: [27, 0], fall: [36, 0], flare: [21, 0], lunge: [39, 0], dawn: [51, 24] };          // how far, and how high, it throws Lio
@@ -42,19 +46,19 @@ const bkAct = e => e?.act?.kind === 'duel' ? e.act : null;
 const bkAll = k => cb.objs.filter(o => o.duel === k && o.until > cb.g);
 const bkMove = id => gbAbility(BOSSES[bkIt().boss], id);
 const bkToward = deg => { const [x, y] = uv(deg); return [x, y * BK_FLAT]; };
-const bkPlace = (e, k) => { const [x, y] = bkToward(k * 45); return [e.x + x * BK_NEAR, e.y + y * BK_NEAR]; };
+const bkPlace = (e, k, r = BK_NEAR) => { const [x, y] = bkToward(k * 45); return [e.x + x * r, e.y + y * r]; };
 const bkSees = (e, x, y) => glDir(Math.atan2((y - e.y) / BK_FLAT, x - e.x) * 180 / Math.PI) * 45;
 const bkLooks = e => { const h = cb.hero, to = Math.atan2((h.y - e.y) / BK_FLAT, h.x - e.x) * 180 / Math.PI; if (Math.abs(angDiff(to, e.aim)) > 28) e.aim = glDir(to) * 45; };
 const bkStopped = e => cb.real < (e.stopUntil || 0) || cb.g < Math.max(e.frozenUntil, e.stunUntil, e.pinnedUntil, e.statueUntil);
 function bkLeft(e, st, at = BK_STEP) {                 // ms from now to that stroke of the lesson (a blow that stops him stops it, too)
-  const a = bkAct(e), way = a ? BK_WAY[a.A.id] : [], i = way.indexOf(a?.st), j = way.indexOf(st); if (i < 0) return 0;
+  const a = bkAct(e), way = a ? bkWay(e, a.A.id) ?? [] : [], i = way.indexOf(a?.st), j = way.indexOf(st); if (i < 0) return 0;
   let left = at - (cb.g - a.g0); for (let k = i; k < j; k++) left += BK_OWN[way[k]][bkHalf(e)]; return left;
 }
 
 // ---- how he goes on
 function bkStart(e, A) {
   const K = bkOf(), a = e.act = { kind: 'duel', A, g0: cb.g, hit: Infinity, end: Infinity, x: e.x, y: e.y, struck: true }; if (!K.on) { bkBegins(e, a); return; }
-  if (e.phase > 1 && !K.roused) { K.roused = true; K.turn = 0; K.many = 110; K.wind = -34; bkSpeaks(e, 'BETTER.'); bkLooks(e); bkEnter(e, a, 'salutes'); return; }
+  if (e.phase > 1 && !K.roused) { K.roused = true; K.turn = 0; K.many = 130; K.wind = -34; bkSpeaks(e, 'BETTER.'); bkLooks(e); bkEnter(e, a, 'salutes'); return; }
   const turns = BK_TURNS[bkHalf(e)]; a.A = bkMove(turns[K.turn++ % turns.length]); K.tries = 0; if (a.A.id === 'lantern') { bkLifts(e, a); return; }
   const h = cb.hero, to = [h.x + Math.sign(e.x - h.x) * 20, h.y - 26];              // so that Lio is before him, a few steps away, and all of the circle is on the snow: rather in the middle, but near enough to him
   for (const part of [0.6, 0.3, 0]) { K.goal = avKept(BK_ROOM, ...to.map((v, i) => v + (BK_MIDDLE[i] - v) * part)).map(Math.round); if (lcFar(...K.goal, h.x, h.y) < 96) break; } bkEnter(e, a, 'comes');
@@ -81,20 +85,23 @@ function bkStep(e, step) {                             // one step of a move; at
     case 'comes': {
       const d = Math.hypot(K.goal[0] - e.x, K.goal[1] - e.y), px = Math.min(d, BK_WALKS * step); if (d > 2) { e.aim = bkSees(e, ...K.goal); e.x += (K.goal[0] - e.x) / d * px; e.y += (K.goal[1] - e.y) / d * px; } if (!over && d - px > 2) break;
       if (a.A.id === 'dawn' || lcFar(h.x, h.y, e.x, e.y) <= 118) { bkStance(e, a); break; }
-      K.turn--; a.A = bkMove('visit'); K.need = 1; K.good = 0; K.stroke = BK_LUNGES[p] - 1; bkOpens(e, a); bkSets(e, a); break; }                  // he keeps away: then the knight comes to him
+      K.turn--; a.A = bkMove('visit'); K.need = 1; K.good = 0; K.stroke = BK_LUNGES[p] - BK_VISITS; bkOpens(e, a); bkSets(e, a); break; }                  // he keeps away: then the knight comes to him
     case 'stance': if (over) { next({ chain: 'cut_up', flare: 'throw_up', dawn: 'dawn_up' }[a.A.id]); if (a.A.id !== 'flare') bkMeasures(e, a); } break;
-    case 'cut_up': case 'back_up': case 'fall_up': K.mark.fill = k; if (over) next(BK_STROKES[K.stroke]); break;
-    case 'cut': case 'back': case 'fall': if (!a.did && ms >= BK_STEP) bkStrikes(e, a); if (over) { K.stroke++; if (K.stroke < BK_STROKES.length) { e.aim = K.places[K.stroke] * 45; next(BK_STROKES[K.stroke] + '_up'); bkMeasures(e, a); } else bkJudges(e, a); } break;
-    case 'throw_up': if (over) next('throws'); break;
-    case 'throws': if (!a.did && ms >= BK_STEP) { a.did = true; cb.shake = { from: cb.real, ms: 140, amp: 2 }; K.dial.strikes(); for (const f of bkAll('flare')) f.born = cb.g + f.late; } if (over) next('watches'); break;
-    case 'watches': if (over || !bkAll('flare').length) bkJudges(e, a); break;
+    case 'cut_up': case 'back_up': case 'cut2_up': case 'back2_up': case 'fall_up': K.mark.fill = k; if (over) next(BK_STROKES[p][K.stroke]); break;
+    case 'cut': case 'back': case 'cut2': case 'back2': case 'fall': if (!a.did && ms >= BK_STEP) bkStrikes(e, a);
+      if (over) { K.stroke++; if (K.good < K.need && K.stroke < BK_STROKES[p].length) { e.aim = K.places[K.stroke] * 45; next(BK_STROKES[p][K.stroke] + '_up'); bkMeasures(e, a); } else bkJudges(e, a); } break;
+    case 'throw_up': case 'throw2_up': case 'throw3_up': if (over) next(BK_THROWS[K.stroke]); break;
+    case 'throws': case 'throws2': case 'throws3':     // one cut after the other leaves his blade
+      if (!a.did && ms >= BK_STEP) { a.did = true; cb.shake = { from: cb.real, ms: 140, amp: 2 }; K.dial.strikes(); for (const f of bkAll('flare')) if (f.which === K.stroke) f.born = cb.g; }
+      if (over) { if (++K.stroke < BK_CUTS[p]) { const f = bkAll('flare').find(o => o.which === K.stroke); if (f) e.aim = f.place * 45; next(['throw_up', 'throw2_up', 'throw3_up'][K.stroke]); } else next('watches'); } break;
+    case 'watches': { const F = bkAll('flare'); if (over || !F.length || K.good >= K.need && !F.some(o => o.gold)) bkJudges(e, a); break; }
     case 'lifts': if (over) next('shakes'); break;
     case 'shakes': if (!a.did && ms >= BK_STEP) { a.did = true; cb.shake = { from: cb.real, ms: 260, amp: 3 }; K.dark = [cb.g, null]; K.page.goes(); } if (over) bkStalks(e, a); break;
-    case 'stalks': {                                   // two eyes and a flame go round him
-      const [ux, uy] = bkToward(K.angle + K.swings * k), to = avKept(BK_FIELD, h.x + ux * BK_ROUND, h.y + uy * BK_ROUND), d = Math.hypot(to[0] - e.x, to[1] - e.y), px = Math.min(d, 0.219 * step); if (d > 0) { e.x += (to[0] - e.x) / d * px; e.y += (to[1] - e.y) / d * px; }
+    case 'stalks': case 'prowls': {                    // two eyes and a flame go round him
+      const [ux, uy] = bkToward(K.angle + K.swings * k), to = avKept(BK_FIELD, h.x + ux * BK_ROUND, h.y + uy * BK_ROUND), d = Math.hypot(to[0] - e.x, to[1] - e.y), px = Math.min(d, 0.3 * step); if (d > 0) { e.x += (to[0] - e.x) / d * px; e.y += (to[1] - e.y) / d * px; }
       bkLooks(e); if (over) bkSets(e, a); break; }
     case 'aims': K.mark.fill = k; if (over) { K.from = [e.x, e.y]; next('lunges'); } break;
-    case 'lunges': bkLunges(e, a, ms); if (over) { if (K.good > 0 || K.stroke + 1 >= BK_LUNGES[p]) bkJudges(e, a); else { K.stroke++; bkStalks(e, a); } } break;
+    case 'lunges': bkLunges(e, a, ms); if (over) { if (K.good > 0 || K.stroke + 1 >= BK_LUNGES[p]) bkJudges(e, a); else { K.stroke++; if (a.A.id === 'visit') bkSets(e, a); else bkStalks(e, a, 'prowls'); } } break;
     case 'dawn_up': K.mark.fill = k; K.still = true; if (over) next('dawn'); break;
     case 'dawn': if (!a.did && ms >= BK_STEP * 2) bkStrikes(e, a); if (over) bkJudges(e, a); break;
     case 'reels': if (over) next('open'); break;
@@ -106,7 +113,7 @@ function bkStep(e, step) {                             // one step of a move; at
   }
 }
 function bkPose(e, a, t = cb.g) {                      // which of his drawings is up: [action, drawing]
-  const [, , act, seen] = BK_OWN[a.st], ms = Math.max(0, t - a.g0); if (!seen) { const [, n, d] = BOSSES[e.boss].anims[act]; return [act, Math.floor(ms / d) % n]; }
+  const [, , act, seen] = BK_OWN[a.st], ms = Math.max(0, t - a.g0); if (!seen) { const [, n, d] = BOSSES[e.boss].anims[act]; return [act, Math.floor(ms * (a.st === 'comes' ? 1.3 : 1) / d) % n]; }
   return [act, seen[Math.min(seen.length - 1, Math.floor(ms / BK_OWN[a.st][bkHalf(e)] * seen.length))]];
 }
 function bkHarms(move, what, dmg, inside, x, y) {      // x, y: where from. 'hurt': it did; true: he has dodged it
@@ -122,11 +129,11 @@ function bkOpens(e, a) {                               // what he does is in the
   const K = bkOf(); K.page?.goes(); K.page = bkPage(bdHeld(e.x + (cb.hero.x >= e.x ? -48 : 48), CB.L + 24, CB.R - 24), Math.max(44, e.y - 62), BK_PAGES[a.A.id]);
 }
 function bkStance(e, a) {                              // the circle opens round him, and in it lies what comes
-  const K = bkOf(), h = cb.hero, move = a.A.id, p = bkHalf(e); e.x = Math.round(e.x); e.y = Math.round(e.y); K.good = K.stroke = 0; K.need = move === 'chain' ? 3 : 1; K.places = []; K.feet = [];
+  const K = bkOf(), h = cb.hero, move = a.A.id, p = bkHalf(e); e.x = Math.round(e.x); e.y = Math.round(e.y); K.good = K.stroke = 0; K.need = move === 'chain' ? 3 : 1; K.places = []; K.feet = [];               // (three of the chain, and it is understood)
   if (K.dial && (K.dial.x !== e.x || K.dial.y !== e.y)) K.dial.goes(); if (!K.dial || K.dial.gone !== null) { K.dial = bkDial(e.x, e.y); K.dial.opens(); }
   bkOpens(e, a); bkEnter(e, a, 'stance'); const first = BK_PLACES.map(k => [k, lcFar(...bkPlace(e, k), h.x, h.y)]).sort((q, r) => q[1] - r[1])[0][0]; e.aim = first * 45;
-  if (move === 'flare') { const turn = first <= 2 ? 1 : -1; K.need = 1 + p; bkFlare(e, first, turn, 0); if (p) bkFlare(e, (first + 2 * turn + 8) % 8, -turn, 480); return; }
-  K.places.push(first); if (move === 'chain') for (let i = 0; i < 2; i++) K.places.push(bkAfter(e, K.places.at(-1), K.places, p));
+  if (move === 'flare') { const turn = first <= 2 ? 1 : -1; K.need = 1 + p; [[first, turn], [(first + 2 * turn + 8) % 8, -turn], [first, -turn]].slice(0, BK_CUTS[p]).forEach(([k, way], i) => bkFlare(e, k, way, i)); return; }
+  K.places.push(first); if (move === 'chain') for (let i = 1; i < BK_STROKES[p].length; i++) K.places.push(bkAfter(e, K.places.at(-1), K.places, p));
   K.places.forEach((k, i) => { K.feet.push(bkFeet(...bkPlace(e, k), (k + 4) % 8)); if (i === 0) K.feet[0].left = move === 'chain' ? () => bkLeft(e, 'cut') : () => bkLeft(e, 'dawn', BK_STEP * 2); }); if (move === 'dawn') bkSpeaks(e, 'STEP IN.');
 }
 function bkAfter(e, k, had, p) {                       // the next place: two away from it, on either side; in the second half of the duel it may be three. Rather one that is new
@@ -134,15 +141,15 @@ function bkAfter(e, k, had, p) {                       // the next place: two aw
   return all.length ? all[Math.floor(Math.random() * all.length)] : k;
 }
 function bkMeasures(e, a) {                            // the wide cut: what is red is what is hit (at his very feet nobody is safe)
-  const x = e.x, y = e.y, deg = bkOf().places[bkOf().stroke] * 45, r = a.A.id === 'dawn' ? BK_SUN : BK_WIDE;
+  const x = e.x, y = e.y, deg = bkOf().places[bkOf().stroke] * 45, r = BK_WIDE;
   bkOf().mark = avMark([x - r, y - r * BK_FLAT, x + r, y + r * BK_FLAT], (px, py) => { const dx = px - x, dy = (py - y) / BK_FLAT, d = Math.hypot(dx, dy); return d <= r && (d <= 9 || Math.abs(angDiff(Math.atan2(dy, dx) * 180 / Math.PI, deg)) <= BK_ARC); }, (px, py, k) => Math.hypot(px - x, (py - y) / BK_FLAT) <= r * k);
 }
 function bkStrikes(e, a) {
   const K = bkOf(), h = cb.hero, A = a.A, dawn = a.st === 'dawn', feet = K.feet[K.stroke], took = feet.took(), deg = K.places[K.stroke] * 45, [ux, uy] = bkToward(deg); a.did = true; K.mark.landed = cb.g; K.dial.strikes(); cb.shake = { from: cb.real, ms: dawn ? 260 : 140, amp: dawn ? 4 : 2 };
-  if (dawn) { K.still = false; bkOnce('sun', 176, 116, 88, 100, 8, took ? 1 : 0, 75, e.x + ux * 44, e.y + uy * 44 + 6); }
-  for (let i = 0; i < 7; i++) { const [x, y] = bkToward(deg + (i - 3) * BK_ARC / 3.2 * (K.stroke % 2 ? -1 : 1)); bkFlame(e.x + x * (BK_WIDE - 2), e.y + y * (BK_WIDE - 2), took, i * 28); }             // where his blade went it burns
-  if (took) bkParried(e, `${A.name}${dawn ? '' : ` ${K.stroke + 1}/3`}`); else if (K.mark.holds(h.x, h.y) || cb.stepFrom) bkHarms(a.st, A.name, a.st === 'fall' ? A.last : A.dmg, K.mark.holds, e.x, e.y);
-  feet.ends(took); const then = K.feet[K.stroke + 1]; if (then) { const st = BK_STROKES[K.stroke + 1]; then.left = () => bkLeft(e, st); }
+  if (dawn) { K.still = false; bkOnce('sun', 280, 168, 140, 150, 8, took ? 1 : 0, 75, e.x + ux * 74, e.y + uy * 74 + 6); }
+  bkWave(e, K.places[K.stroke], took); for (const [r, n, tall, late] of [[100, 7, false, 130], [BK_WIDE - 4, 12, true, 200]]) for (let i = 0; i < n; i++) { const [x, y] = bkToward(deg + ((i + 0.5) / n - 0.5) * 2 * (BK_ARC - 4) * (K.stroke % 2 ? -1 : 1)); bkBurns(e.x + x * r, e.y + y * r, took, tall, late + i * 14); }             // it goes out as far as the circle, and where it went it burns
+  if (took) bkParried(e, `${A.name}${dawn ? '' : ` ${K.good + 1}/${K.need}`}`); else if (K.mark.holds(h.x, h.y) || cb.stepFrom) bkHarms(a.st.replace('2', ''), A.name, a.st === 'fall' ? A.last : A.dmg, K.mark.holds, e.x, e.y);
+  feet.ends(took); const then = K.feet[K.stroke + 1]; if (then) { const st = BK_STROKES[bkHalf(e)][K.stroke + 1]; then.left = () => bkLeft(e, st); }
 }
 function bkParried(e, what, answers = true) {          // Lio stood where he should: he has turned a stroke of his, and it goes back
   const K = bkOf(), h = cb.hero; K.good++; bkClang((h.x + e.x) / 2, (h.y + e.y) / 2 - 20); cb.shake = { from: cb.real, ms: 200, amp: 4 }; e.stopUntil = Math.max(e.stopUntil || 0, cb.real + 120); h.stopUntil = Math.max(h.stopUntil || 0, cb.real + 120); h.inv = Math.max(h.inv, cb.g + 520);
@@ -160,8 +167,8 @@ function bkJudges(e, a) {                              // "Good." Or: "Again." A
 
 // ---- the black lantern: he shakes it, and it is dark but for the light that Lio carries. Two eyes go round in it, and then he comes
 function bkLifts(e, a) { const K = bkOf(); K.good = K.stroke = 0; K.need = 1; K.dial?.goes(); bkOpens(e, a); bkLooks(e); bkEnter(e, a, 'lifts'); }
-function bkStalks(e, a) {                              // to one side of Lio, or behind him: from before him he would hide him, and where a wall is there is no room for him
-  const K = bkOf(), h = cb.hero; bkEnter(e, a, 'stalks'); K.angle = Math.atan2((e.y - h.y) / BK_FLAT, e.x - h.x) * 180 / Math.PI; let best = -Infinity;
+function bkStalks(e, a, st = 'stalks') {               // to one side of Lio, or behind him: from before him he would hide him, and where a wall is there is no room for him
+  const K = bkOf(), h = cb.hero; bkEnter(e, a, st); K.angle = Math.atan2((e.y - h.y) / BK_FLAT, e.x - h.x) * 180 / Math.PI; let best = -Infinity;
   for (let i = 0; i < 12; i++) { const way = (80 + Math.random() * 70) * (i % 2 ? 1 : -1), [ux, uy] = bkToward(K.angle + way), x = h.x + ux * BK_ROUND, y = h.y + uy * BK_ROUND, [kx, ky] = avKept(BK_FIELD, x, y), good = -Math.max(0, uy / BK_FLAT - 0.25) * 60 - Math.hypot(x - kx, y - ky); if (good > best) { best = good; K.swings = way; } }
 }
 function bkSets(e, a) {                                // a line, right through Lio; and on it, a step towards him, the place to stand
@@ -174,6 +181,7 @@ function bkLunges(e, a, ms) {
   if (!a.did && ms >= BK_STEP) {
     a.did = true; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 180, amp: 3 }; const took = K.feet[0].took(); K.feet[0].ends(took);
     if (took) { put(h.x - K.way[0] * 34, h.y - K.way[1] * 34); bkLight(); bkParried(e, a.A.name); return; } bkHarms('lunge', a.A.name, a.A.dmg, K.mark.holds, ...K.from);
+    const long = Math.hypot(K.goal[0] - K.from[0], K.goal[1] - K.from[1]), [sx, sy] = iwBeside(K.way, BK_LANE); for (let s = 14, i = 0; s < long; s += 17, i++) for (const side of [-1, 1]) { const f = side * (i % 2 === (side > 0 ? 0 : 1) ? 0.78 : 0.4); bkBurns(K.from[0] + K.way[0] * s + sx * f, K.from[1] + K.way[1] * s + sy * f, false, (i + (side > 0 ? 1 : 0)) % 2 === 0, s * 0.7); }               // black fire, to either side of his way
   }
   put(K.from[0] + (K.goal[0] - K.from[0]) * u, K.from[1] + (K.goal[1] - K.from[1]) * u);
 }
@@ -196,8 +204,12 @@ function bkNight(ctx) {                                // all but the light that
 // ---- the things of it
 function bkDial(x, y) {                                // the circle that a fencing master draws on the floor. It comes behind the point of his sword, or it opens round him at once
   const o = { duel: 'dial', x: Math.round(x), y: Math.round(y), traced: 0, opened: null, lit: -1, gone: null, layer: 0, opens: () => { o.opened = cb.g; }, strikes: () => { o.lit = cb.g + 130; }, goes: () => { if (o.gone === null) { o.gone = cb.g; o.until = cb.g + 330; } } };
-  o.floor = ctx => { const f = o.gone !== null ? Math.min(15, 13 + Math.floor((cb.g - o.gone) / 110)) : o.opened === null ? bdHeld(Math.floor(o.traced * 8), 0, 7) : cb.g < o.lit ? 12 : Math.min(11, 8 + Math.floor((cb.g - o.opened) / 90)); blit(ctx, BK_PIC.dial, f % 8 * 184, Math.floor(f / 8) * 120, 184, 120, o.x - 92, o.y - 60); }; return bdAdd(o);
+  o.floor = ctx => { const f = o.gone !== null ? Math.min(15, 13 + Math.floor((cb.g - o.gone) / 110)) : o.opened === null ? bdHeld(Math.floor(o.traced * 8), 0, 7) : cb.g < o.lit ? 12 : Math.min(11, 8 + Math.floor((cb.g - o.opened) / 90)); bkOnSnow(ctx, BK_PIC.dial, f % 8 * 356, Math.floor(f / 8) * 226, 356, 226, o.x - 178, o.y - 113); }; return bdAdd(o);
 }
+function bkOnSnow(ctx, pic, sx, sy, w, h, x, y) {       // as far as the snow goes, and no further
+  const x0 = Math.max(x, CB.L), y0 = Math.max(y, 40), x1 = Math.min(x + w, CB.R), y1 = Math.min(y + h, CB.H); if (x1 > x0 && y1 > y0) blit(ctx, pic, sx + x0 - x, sy + y0 - y, x1 - x0, y1 - y0, x0, y0);
+}
+function bkWave(e, k, gold) { const g0 = cb.g, x = Math.round(e.x) - 192, y = Math.round(e.y) - 127; bdAdd({ duel: 'wave', layer: 5, until: g0 + 6 * 58, floor: ctx => bkOnSnow(ctx, BK_PIC[gold ? 'dawn' : 'wave'], Math.floor((cb.g - g0) / 58) * 384, k * 254, 384, 254, x, y) }); }               // what goes out from his blade
 function bkFeet(x, y, way) {                           // where to stand, and how. A ring closes round them as the stroke comes (left: ms to it)
   const o = { duel: 'feet', x: Math.round(x), y: Math.round(y), left: null, stood: -1e9, gone: null, layer: 4, holds: (px, py) => lcFar(o.x, o.y, px, py) <= BK_FEET, took: () => cb.g - o.stood <= BK_LATE };
   o.ends = (good, ms = 260) => { if (o.gone === null) { o.gone = cb.g; o.until = good ? cb.g + ms : cb.g; } }; o.goes = () => o.ends(false); o.update = () => { if (o.gone === null && o.holds(cb.hero.x, cb.hero.y)) o.stood = cb.g; };
@@ -207,10 +219,10 @@ function bkFeet(x, y, way) {                           // where to stand, and ho
   }; o.floor = ctx => { if (!bkDark()) o.paint(ctx); }; return bdAdd(o);
 }
 // a cut that has left the blade. It flies out to the circle, and then it runs along the lines of the star, from corner to corner. Each of them goes by a place to stand
-function bkFlare(e, first, turn, late) {
-  const [ex, ey] = [e.x, e.y], corner = (k, end) => { const [x, y] = bkToward((k + 1.5 * end * turn) * 45); return [ex + x * BK_WIDE, ey + y * BK_WIDE]; }, lies = k => BK_PLACES.includes(k) ? bkFeet(...bkPlace(e, k), (k + 4) % 8) : null;
-  const o = { duel: 'flare', x: ex, y: ey, late, born: null, gone: null, layer: 2, place: first, lines: 6, out: true, gold: false, passed: false, run: 0, long: 1, from: null, to: null, feet: null, after: null, lane: null, then: null };
-  const ms = () => { const half = lcFar(...corner(o.place, -1), ...corner(o.place, 1)) / 2, way = o.out ? o.long - o.run + half : half - o.run; return way / BK_FAST + (o.born === null ? bkLeft(e, 'throws') + late : Math.max(0, o.born - cb.g)); };
+function bkFlare(e, first, turn, which) {
+  const [ex, ey] = [e.x, e.y], corner = (k, end) => { const [x, y] = bkToward((k + 1.5 * end * turn) * 45); return [ex + x * BK_WIDE, ey + y * BK_WIDE]; }, lies = k => BK_PLACES.includes(k) ? bkFeet(...bkPlace(e, k, BK_INNER), (k + 4) % 8) : null;
+  const o = { duel: 'flare', x: ex, y: ey, which, born: null, gone: null, layer: 2, place: first, lines: BK_LINES, out: true, gold: false, passed: false, run: 0, long: 1, from: null, to: null, feet: null, after: null, lane: null, then: null };
+  const ms = () => { const half = lcFar(...corner(o.place, -1), ...corner(o.place, 1)) / 2, way = o.out ? o.long - o.run + half : half - o.run; return way / BK_FAST + (o.born === null ? bkLeft(e, BK_THROWS[which]) : 0); };
   const takes = () => {                                // the line that it takes now, and the one after it
     const a = corner(o.place, -1), b = corner(o.place, 1), next = (o.place + 3 * turn + 8) % 8; o.passed = false; o.run = 0; const [ux, uy] = bkToward((o.place - 1.5 * turn) * 45); [o.from, o.to] = o.out ? [[ex + ux * 20, ey + uy * 20], a] : [a, b]; o.long = lcFar(...o.from, ...o.to); [o.x, o.y] = o.from;
     o.lane = avLane(...a, ...b, BK_BROAD); o.then = o.lines > 1 ? [corner(next, -1), corner(next, 1)] : null; o.feet = o.out ? lies(o.place) : o.after; o.after = o.lines > 1 ? lies(next) : null; if (o.feet) o.feet.left = ms;
@@ -228,10 +240,10 @@ function bkFlare(e, first, turn, late) {
     if (u < 1) return; if (o.out) { o.out = false; o.run = 0; o.from = o.to; o.to = corner(o.place, 1); o.long = lcFar(...o.from, ...o.to); return; }
     if (--o.lines <= 0) { o.goes(); return; } o.place = (o.place + 3 * turn + 8) % 8; takes();
   };
-  o.floor = ctx => { if (o.gone !== null || o.gold) return; if (o.then) iwDashes(ctx, ...o.then); o.lane?.draw(ctx); }; o.draw = ctx => { if (o.gone === null && o.born !== null && cb.g >= o.born) bkCrescent(ctx, o.x, o.y, o.gold ? [e.x - o.x, e.y - o.y] : [o.to[0] - o.from[0], o.to[1] - o.from[1]], o.gold); };
+  o.floor = ctx => { if (o.gone !== null || o.gold) return; if (o.then) iwDashes(ctx, ...o.then); o.lane?.draw(ctx); }; o.draw = ctx => { if (o.gone === null && o.born !== null && cb.g >= o.born) bkCrescent(ctx, o.x, o.y, o.gold ? [e.x - o.x, e.y - o.y] : [o.to[0] - o.from[0], o.to[1] - o.from[1]], o.gold, true); };
   takes(); return bdAdd(o);
 }
-function bkCrescent(ctx, x, y, [dx, dy], gold) { const k = (Math.round(Math.atan2(dy / BK_FLAT, dx) * 8 / Math.PI) + 16) % 16; blit(ctx, BK_PIC.flare, ((gold ? 3 : 0) + Math.floor(cb.g / 60) % 3) * 72, k * 72, 72, 72, Math.round(x) - 36, Math.round(y) - 46); }
+function bkCrescent(ctx, x, y, [dx, dy], gold, big = false) { const k = (Math.round(Math.atan2(dy / BK_FLAT, dx) * 8 / Math.PI) + 16) % 16; if (big) blit(ctx, BK_PIC.slash, ((gold ? 3 : 0) + Math.floor(cb.g / 60) % 3) * 120, k * 120, 120, 120, Math.round(x) - 60, Math.round(y) - 70); else blit(ctx, BK_PIC.flare, ((gold ? 3 : 0) + Math.floor(cb.g / 60) % 3) * 72, k * 72, 72, 72, Math.round(x) - 36, Math.round(y) - 46); }
 function bkPage(x, y, row) {                           // a leaf of the journal: it opens, and what he will do draws itself; gold, if it has been understood; then the wind has it
   const o = { duel: 'page', x: Math.round(x), y: Math.round(y), born: cb.g, gone: null, gold: false, layer: 1, understood: () => { o.gold = true; o.gone = cb.g; o.until = cb.g + 900; }, goes: () => { if (o.gone === null) { o.gone = cb.g; o.until = cb.g + 240; } } };
   o.floor = ctx => {
@@ -240,6 +252,7 @@ function bkPage(x, y, row) {                           // a leaf of the journal:
   }; return bdAdd(o);
 }
 function bkOnce(name, w, h, ax, ay, n, row, ms, x, y, late = 0, over = false) { const g0 = cb.g + late; x = Math.round(x); y = Math.round(y); bdAdd({ duel: 'once', y, over, until: g0 + n * ms, draw: ctx => { if (cb.g >= g0) blit(ctx, BK_PIC[name], Math.floor((cb.g - g0) / ms) * w, row * h, w, h, x - ax, y - ay); } }); }          // a row of drawings, one after another, and gone
+const bkBurns = (x, y, gold, tall, late = 0) => { if (x < CB.L + 6 || x > CB.R - 6 || y < 50 || y > 299 || avPost(x, y, 5, 3)) return; if (tall) bkOnce('blaze', 40, 64, 20, 58, 6, gold ? 1 : 0, 75, x, y, late); else bkFlame(x, y, gold, late); };             // (on the snow, and nowhere else)
 const bkFlame = (x, y, gold, late = 0) => bkOnce('flame', 20, 32, 10, 28, 6, gold ? 1 : 0, 75, x, y, late), bkClang = (x, y) => bkOnce('clang', 104, 88, 52, 48, 6, 0, 58, x, y, 0, true);
 const bkSpeaks = (e, text, holds) => { bkSays(e.x, e.y - 98, text, holds); };
 function bkSays(x, y, text, holds = 1100, theirs = false) {             // the few words that he says: they come letter by letter, stand there, and the wind has them
@@ -316,8 +329,8 @@ function bkEndsSo(e, a, step, ms, k, over) {
 // ---- the demo's Lio: into the footprints, mostly; else out of what is red; and at him when he is open
 function bkBot(h) {
   const K = cb.duel, e = K && bkIt(); if (!e) return false; const a = bkAct(e), st = a?.st, looks = () => { cb.move = [0, 0]; if (!h.seq) { h.aim = angTo(h, e); h.face = dirOf8(h.aim); } return true; }, to = (x, y) => { cb.move = bdUnit(x - h.x, y - h.y); return true; }, may = () => cb.steps > 0 && cb.g - cb.lastStep > 400;
-  if (e.dead || e.scripted) { cb.move = [0, 0]; return true; } if (e.outside || ['salutes', 'traces', 'shakes', 'stalks'].includes(st) && !cb.shots.length) return looks();
-  const o = bkAll('feet').filter(q => q.left && q.gone === null).sort((p, q) => p.left() - q.left())[0]; if (o) o.knows ??= Math.random() < 0.84;
+  if (e.dead || e.scripted) { cb.move = [0, 0]; return true; } if (e.outside || ['salutes', 'traces', 'shakes', 'stalks', 'prowls'].includes(st) && !cb.shots.length) return looks();
+  const o = bkAll('feet').filter(q => q.left && q.gone === null && Math.hypot(q.x - h.x, q.y - h.y) / 0.064 <= q.left() + (may() ? 330 : 90)).sort((p, q) => p.left() - q.left())[0]; if (o) o.knows ??= Math.random() < 0.84;
   if (o?.knows) {
     const d = Math.hypot(o.x - h.x, o.y - h.y), left = o.left(); if (d > 3) { if (d / 0.064 > left + 80 && may() && !cbMoves().step.backwards) { to(o.x, o.y); cbStep(); return true; } return to(o.x, o.y); }
     looks(); if (left > 760 && cb.g >= cb.botNext && !h.seq && (!cbMelee() || dist(h, e) < 26)) { cb.botNext = cb.g + 300; cbTap(); } return true;
@@ -325,7 +338,7 @@ function bkBot(h) {
   const red = bkAll('flare').filter(q => !q.gold).flatMap(q => [q.lane?.holds, (x, y) => lcFar(x, y, q.x, q.y) < 20]).filter(Boolean); if (K.mark && K.mark.landed === null) red.push(K.mark.holds);
   const near = (x, y) => [[0, 0], [5, 0], [-5, 0], [0, 4], [0, -4]].some(([dx, dy]) => red.some(is => is(x + dx, y + dy)));
   if (red.length && near(h.x, h.y)) {                  // the nearest place that is not red
-    let best = null, least = 1e9; for (let i = 0; i < 24; i++) for (const r of [10, 18, 28, 40, 54, 70, 90]) { const [ux, uy] = uv(i * 15), x = h.x + ux * r, y = h.y + uy * r; if (r < least && !blocked(x, y, 5) && !near(x, y)) { least = r; best = [x, y]; } } return best ? to(...best) : looks();
+    let best = null, least = 1e9; for (let i = 0; i < 24; i++) for (const r of [10, 18, 28, 40, 54, 70, 90, 120, 150]) { const [ux, uy] = uv(i * 15), x = h.x + ux * r, y = h.y + uy * r; if (r < least && !blocked(x, y, 5) && !near(x, y)) { least = r; best = [x, y]; } } if (best && least > 24 && may()) { to(...best); cbStep(); return true; } return best ? to(...best) : looks();
   }
   return false;
 }
