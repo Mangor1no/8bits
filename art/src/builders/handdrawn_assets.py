@@ -39,7 +39,7 @@ ORDER = ['idle', 'walk', 'run', 'attack_windup', 'attack', 'howl_windup', 'howl'
          'point_windup', 'point', 'points', 'charge_windup', 'charge', 'raise_windup', 'raise', 'topple', 'dazed', 'again',
          'embrace_windup', 'embrace', 'empty', 'fade', 'dash', 'burnt',
          'side', 'cast_windup', 'cast', 'heave', 'shut_windup', 'shut', 'plant_windup', 'plant', 'jolt', 'bare', 'mend',
-         'glide', 'bid_windup', 'bid', 'write', 'read_windup', 'read', 'melt', 'pool', 'turn_windup', 'turn',
+         'glide', 'bid_windup', 'bid', 'write', 'read_windup', 'read', 'melt', 'pool', 'turn_windup', 'turn', 'clap_windup', 'clap',
          'shrug_windup', 'shrug', 'stab_windup', 'stab', 'kneel', 'split', 'bare_idle', 'bare_walk', 'bare_shrug_windup', 'bare_shrug', 'bare_cut_windup', 'bare_cut', 'bare_stab_windup', 'bare_stab', 'bare_reel', 'bare_kneel', 'lift_windup',
          'okay', 'second', 'other', 'toss', 'go', 'trip', 'hide', 'leave', 'reel', 'mid_idle', 'mid_walk', 'mid_okay', 'mid_second', 'mid_other', 'mid_toss', 'mid_go', 'mid_trip', 'mid_hide', 'mid_leave', 'mid_reel', 'grow', 'swell',
          'start', 'cross_l', 'cross_r', 'stop', 'sow_windup', 'sow', 'sow_back', 'tower_windup', 'tower', 'totter', 'build', 'full', 'mid_shrink', 'small_shrink', 'small_idle', 'small_walk', 'small_offer', 'lamp_windup', 'lamp', 'dive', 'leap', 'thrust_windup', 'thrust', 'sweep_windup', 'sweep', 'stamp_windup', 'stamp', 'halt', 'free', 'breath', 'word', 'broken', 'level', 'blast', 'hand_up', 'hand_down', 'night_up', 'night_down', 'last', 'shatter', 'ask', 'daze', 'hurt', 'death']

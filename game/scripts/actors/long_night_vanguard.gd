@@ -308,7 +308,7 @@ func _own(t: int, hero: Hero) -> void:
 			if not struck:
 				struck = true
 				Ranks.Train.forms(self, (global_position - hero.global_position) / GROUND, 17 if late else 14)
-			marker.mark(global_position, 11.0, hero.global_position - global_position)
+			marker.mark(global_position, 20.0, hero.global_position - global_position)
 			marker.lean = GROUND.y
 			marker.aims = k < 0.7
 			marker.progress = k

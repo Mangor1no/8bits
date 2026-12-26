@@ -305,6 +305,7 @@ class Stream extends Node2D:
 	func _draw() -> void:
 		var t := Game.now() - born
 		var to := Crater.toward(way) * reach
+		var across := Crater.toward(way + PI / 2.0)
 		var n := maxi(3, int((to - up).length() / EACH))
 		var out := mini(n, t / 14)                     # (it takes a moment to get there)
 		for layer in 3:
@@ -317,7 +318,9 @@ class Stream extends Node2D:
 				if not falls:
 					r *= 1.0 - 0.5 * maxf(0.0, u - 0.7) / 0.3
 					at += Vector2(0, 1.6 * sin(t * 0.024 - i * 0.7)) * u
-				draw_texture_rect_region(sheet, Rect2(at.round() - CELL / 2.0, CELL), Rect2(Vector2(clampi(roundi(r) - 2, 0, 11), layer) * CELL, CELL))
+				for side: float in ([-1.0, 1.0] if falls else [0.0]):                             # (lava comes in two strands, one round the other)
+					var p := at + across * side * u * (6.0 + 1.5 * sin(t * 0.012 - i * 0.5))
+					draw_texture_rect_region(sheet, Rect2(p.round() - CELL / 2.0, CELL), Rect2(Vector2(clampi(roundi(r) - 2, 0, 11), layer) * CELL, CELL))
 		if falls and out >= n:
 			draw_texture_rect_region(crown, Rect2(to.round() - Vector2(36, 40), Vector2(72, 56)), Rect2(Vector2(t / 66 % 4 * 72, 0), Vector2(72, 56)))
 

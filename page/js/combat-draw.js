@@ -6,9 +6,9 @@ let BOSSES = {};                                     // bosses.json and BOSS_FIG
 const DIR_DEG = { east: 0, 'south-east': 45, south: 90, 'south-west': 135, west: 180, 'north-west': 225, north: 270, 'north-east': 315 };
 const cbBossDeg = (B, deg) => B.dirs.length === 1 ? B.dirs[0]          // the sheet's direction nearest the angle (1, 4 or 8 of them)
   : B.dirs.reduce((best, d) => Math.abs(angDiff(deg, DIR_DEG[d])) < Math.abs(angDiff(deg, DIR_DEG[best])) ? d : best, B.dirs[0]);
-// a boss begins once his pictures are here: a release loads them all anew, and over a slow line his whole entrance went by unseen. When none has come for 8 s, he begins without
-const cbWaits = fight => !!fight && fight.enemies.some(e => {
-  const now = performance.now(), missing = e.needs ? e.needs.filter(im => !ready(im)).length : 0;
+// a fight begins once its pictures are here, the boss's and Lio's: a release loads them all anew, and over a slow line his whole entrance went by unseen. When none has come for 8 s, it begins without
+const cbWaits = (fight, weapon) => !!fight && fight.enemies.some(e => {
+  const now = performance.now(), missing = [...e.needs ?? [], ...heroSheets(weapon).map(img)].filter(im => !ready(im)).length;
   if (missing !== e.missing) Object.assign(e, { missing, since: now });
   return missing > 0 && now - e.since < 8000;
 });
@@ -17,7 +17,8 @@ function cbBoss(kind) {
   for (const sheet of [B.sheet, ...Object.values(B.anims).map(a => a[3])]) if (sheet) load(sheet);   // now, or it vanishes at its first strike while they load; the first one, too: who hides at the start needs it only as he comes out
   if (B.was) load(B.cleansed.sheet);
   if (B.shadowL) load(FX(PROJ.impacts['step-dust'].sheet));      // (gbDust)
-  if (B.briar) Object.values(BRIAR).forEach(load);
+  if (B.briar || B.hedges) Object.values(BRIAR).forEach(load);
+  for (const A of B.abilities) if (A.shows === 'blade') load(GB_BLADE); else if (A.shows === 'crescent') load(BK_PIC.flare);
   if (B.pool) Object.values(GL_PIC).forEach(load);
   if (B.night) Object.values(BD_PIC).forEach(load);
   if (B.fog) Object.values(LC_PIC).forEach(load);

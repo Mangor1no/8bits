@@ -10,6 +10,8 @@ the pen and the colours she is drawn with. What she sings, the water does:
     sprites/enemies/siren-spout.png     the water that leaps where a note hung, in cells of 52 x 88, its foot at (26, 74), eight drawings
     sprites/enemies/siren-jet.png       a small one: a held note makes hundreds, in cells of 24 x 40, its foot at (12, 32), six drawings
     sprites/enemies/siren-splash.png    who goes into the water or comes out of it, in cells of 100 x 76, its foot at (50, 54), eight drawings
+    sprites/enemies/siren-swell.png     the broad wave that her flag throws up, a bow of it round her rock, in cells of 236 x 176, the crest's middle at
+                                        (118, 92): a row for each of eight ways that it runs, from the right clockwise; nine drawings, 19 px further each
     sprites/enemies/siren-shade.png     she herself under the water, seen from above, in cells of 96 x 72, her middle at (48, 36): a row for each of sixteen
                                         ways, from the right clockwise, six drawings
     sprites/enemies/siren-fin.png       all that is seen of her over it: the white flag, in cells of 40 x 44, where it cuts the water at (20, 34): a row
@@ -220,6 +222,75 @@ def splash(i):
         if 0 < t < 1 and z > 0:
             spots.append(((9 + far * (.3 + t)) * math.cos(a), (9 + far * (.3 + t)) * .42 * math.sin(a) + z, min(big, 4 if t < .7 else 2)))
     parts.append(drops(cv, [q for q in spots if abs(q[0]) < 46 and -14 < q[1] < 50]))
+    return cell(cv, parts)
+
+
+# ---- the broad wave that her flag throws up: a bow of it runs out from her rock, over the water, and thins out
+# cut through, in the way it runs: how far ahead, how high; its lip hangs over, and under it there is a hollow
+CURL = [(-13, 0), (-9.6, 3), (-6, 6.8), (-2.4, 10.2), (1.4, 12.4), (5, 12.6), (8.2, 10.6), (9.4, 8), (7, 9), (4.8, 8), (3.6, 5.4), (4.4, 2.4), (8, 0)]
+WAVE = dict(first=40, step=19, half=34, stands=(.8, 1.2, 1.5, 1.6, 1.55, 1.4, 1.1, .66, 0))                                     # px over the ground, degrees; how high it is, drawing by drawing
+
+
+def foamy(t, k, seed):
+    """An uneven number from -1 to 1 along the crest."""
+    return .5 * math.sin(k * t + seed) + .3 * math.sin(2.3 * k * t + 1.7 * seed) + .2 * math.sin(4.1 * k * t + 2.9 * seed)
+
+
+def swell(d, i):
+    far, stands = WAVE['first'] + WAVE['step'] * i, WAVE['stands'][i]
+    v, half = View(-45 * d), math.radians(WAVE['half'])
+    cv, parts, rnd = room(236, 176, 118, 92), [], random.Random(d * 16 + i)
+
+    def there(f, a, u=0.0):
+        """So far ahead of the crest, so far round, so high: in the frame of the crest's middle."""
+        r = far + f
+        return r * math.cos(a) - far, r * math.sin(a), u
+
+    def foam(f, share, tones, seed, wide=1):
+        p = Part(cv, 'foam', edge=None, crease=False)
+        n = round(2 * half * (far + f) / 2.2)
+        for j in range(n + 1):
+            t = 2 * j / n - 1
+            if foamy(t, .055 * far + 3, seed) > share or abs(t) > .97:
+                continue
+            x, z = v.at(*there(f + 2.4 * foamy(t, .1 * far + 2, seed + 5), half * t), FLOOR)
+            p.stamp([tones[int(rnd.random() * len(tones))] * wide], near(x), near(z))
+        return p
+    for back, share, tones, wide in ((-23, .02, 'xw', 3), (-31, -.1, 'w', 3), (-41, -.24, 'wv', 2), (-52, -.38, 'v', 2)):                   # what it leaves behind it
+        if far + back > 20:
+            parts.append(foam(back, share, tones, i + back, wide))
+    if stands:
+        rings, placed, n = [], [], 40
+        for j in range(n + 1):
+            t = 2 * j / n - 1
+            tall = stands * (1 - abs(t) ** 4) * (1 + .16 * foamy(t, .07 * far + 2, .8 * i + d))
+            row, at = [], []
+            for f, u in CURL:
+                row.append((f, u, t))
+                at.append(there(f * (.5 + .55 * tall) - 6 * t ** 4, half * t, u * tall))
+            rings.append(row)
+            placed.append(at)
+        p = Part(cv, 'swell', edge='u', crease=False)
+
+        def paint(s):
+            f, u, t = s.p
+            long = .1 * far + 2
+            if f > 3 and u < 9.4:                                               # the hollow under its lip
+                return 'v' if u > 6.6 or foamy(t, 3 * long, i + 2) > .62 else 'u'
+            if f > 1.6 + 2.6 * foamy(t, 2.2 * long, 1.3 * i):                   # its lip is foam, and torn
+                return 'U' if f > 5 or foamy(t, 3.4 * long, i) > .1 else 'x'
+            if f > -7 and foamy(t, 2.6 * long, 2.1 * i + 1) > .5 + .05 * abs(f):         # and runs down its back in threads
+                return 'x' if f > -3 else 'w'
+            return 'vw'[s.light + .2 * foamy(t, 1.6 * long, i + 4) > .5]
+        lay(p, look(v, Frame(), rings, FLOOR, placed=placed, inside=True), paint)
+        parts.append(whole(p))
+    parts.append(foam(15 if stands else 4, .0 if stands else -.2, 'Ux', i + 7, 2))          # it runs before it
+    spots = []
+    for k in range((6, 9, 11, 12, 11, 9, 7, 5, 2)[i]):
+        a, up = half * (rnd.random() * 1.8 - .9), (9 + 12 * rnd.random()) * max(.3, stands)
+        x, z = v.at(*there(4 + 12 * rnd.random(), a, up), FLOOR)
+        spots.append((x, z, 1 + int(rnd.random() * 2.6)))
+    parts.append(drops(cv, spots))
     return cell(cv, parts)
 
 
@@ -643,6 +714,7 @@ ROWS = {'siren-rock': lambda: [[reef((k + 1) / 8) for k in range(8)] + [reef(1, 
         'siren-spout': lambda: [[spout(i) for i in range(8)]],
         'siren-jet': lambda: [[jet(i) for i in range(6)]],
         'siren-splash': lambda: [[splash(i) for i in range(8)]],
+        'siren-swell': lambda: [[swell(d, i) for i in range(9)] for d in range(8)],
         'siren-shade': lambda: [[shade(k, i) for i in range(6)] for k in range(16)],
         'siren-fin': lambda: [[fin(k, i) for i in range(4)] for k in range(8)],
         'siren-boat': lambda: [[boat(k, i % 2, i > 1) for i in range(4)] for k in range(8)],

@@ -403,7 +403,7 @@ class Ways extends Node2D:
 
 class Medals extends Node2D:
 	## Out they fly, each to its own people's seat, off the wall there, and to the Stone, all at once. And from there home again.
-	const WIDE := 11.0                                 # px over the ground
+	const WIDE := 17.0                                 # px over the ground: it ploughs through the air, and that throws one over, too
 	const HIGH := 11.0
 	const CELL := Vector2(18, 18)
 	var it: LastNight
@@ -453,7 +453,15 @@ class Medals extends Node2D:
 			under.draw_texture(shade, Whispers.way(i, gone).round() - Vector2(5, 2))
 
 	func _draw() -> void:
+		var hue := Color8(250, 202, 84) if gold else Color8(112, 212, 226)
 		for i in 6:
+			var at_ := Whispers.way(i, gone) - Vector2(0, HIGH)
+			var ahead := (Whispers.way(i, gone + signf(speed) * 4.0) - Whispers.way(i, gone)) / GROUND
+			var u := ahead.normalized()
+			for side: float in [-1.0, 1.0]:            # its bow wave, to either side
+				for k in 5:
+					var p := at_ + (u * (8.0 - k * 5.0) + u.orthogonal() * side * (5.0 + k * 3.0)) * GROUND
+					draw_rect(Rect2(p.round() - Vector2(1, 1), Vector2(3, 2) if k < 3 else Vector2(2, 1)), hue.lightened(0.5) if k < 2 else hue)
 			for back in [14.0, 7.0, 0.0]:              # (and behind each what it was a moment ago)
 				var at := Whispers.way(i, clampf(gone - signf(speed) * back, 20.0, WHOLE)) - Vector2(0, HIGH)
 				if back > 0.0:

@@ -21,7 +21,7 @@ FLAG = (8.6, -13.4, 9.0)                            # where her left hand holds 
 REST = (6.4, 9.6, 3.4)                              # and her right hand lies: on her lap
 
 PARAMS = dict(at=(0.0, 0.0, SEAT), turn=0.0, pitch=0.0, roll=0.0, lean=(1.0, 0.0), lift=0.0, twist=0.0, breath=0, nod=0.0, look=0.0, cock=0.0,
-              flow=0.0, late=2.2, float_=1.0, fan=0.0, sway=1.0, spread=1.0, voice=0.0, hugs=0, staff=(0.0, 0.0), droop=0.0, wind=0.0, wave=1.0, wet=0.0)
+              flow=0.0, late=2.2, float_=1.0, fan=0.0, sway=1.0, spread=1.0, voice=0.0, hugs=0, staff=(0.0, 0.0), droop=0.0, wind=0.0, wave=1.0, wet=0.0, grip=0.0)
 
 
 class Pose:
@@ -35,14 +35,17 @@ class Pose:
     fan: it stands out all round her; late: how many drawings behind her its tips follow. voice: how brightly her throat glows.
     eye, mouth: her face. flag: False: it isn't in her hand; staff: how far the flag leans forward and to her right, in degrees; hugs: she holds it to her; droop: its cloth hangs down;
     wind: that much wilder it flies; fly: the way it flies on the picture, 1 right, -1 left, None: as the view has it.
+    points: the way the flag goes from her hand (f, r, z), whatever `staff` says: so she strikes with it; grip: so far down it she has it; streams: the way its cloth flies then, in her own frame. sweep: where
+    she had it before that, [(her hand, the way it pointed)], the oldest first: it leaves a crescent in the air.
     cut: what is under water isn't drawn; (f, r): where she goes through it. drops: [(where, how big)]; splash: (which, where).
     smears: [(a path, its width, its tones)]; gone: what isn't drawn. seen: what a view shows otherwise. before: the poses that led here."""
 
     def __init__(self, eye='half', mouth='hum', rh=REST, lh=FLAG, rp='rest', lp='fist', rw=None, lw=None, rk=None, lk=None, tail=None, fin=FIN, flag=True, fly=None, cut=None, drops=(),
-                 splash=None, smears=(), gone=(), seen=None, before=(), **kw):
+                 splash=None, smears=(), gone=(), seen=None, before=(), points=None, streams=None, sweep=(), **kw):
         self.eye, self.mouth, self.rh, self.lh, self.rp, self.lp, self.rw, self.lw, self.rk, self.lk = eye, mouth, rh, lh, rp, lp, rw, lw, rk, lk
         self.tail, self.fin, self.flag, self.fly, self.cut, self.drops = tail or TAIL, fin, flag, fly, cut, drops
         self.splash, self.smears, self.gone, self.seen, self.before = splash, smears, gone, seen or {}, before
+        self.points, self.streams, self.sweep = points, streams, sweep
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:
@@ -121,9 +124,9 @@ YAWS = {'down': -90, 'down-side': -45, 'side': 0, 'up-side': 45, 'up': 90, 'up-s
 def staff_of(pose):
     """The flag's staff, its two ends, and the way it points."""
     f = pose.hips()
-    way = unit(f.way(math.tan(math.radians(pose.staff[0])), math.tan(math.radians(pose.staff[1])), 1))
+    way = unit(f.way(*pose.points)) if pose.points else unit(f.way(math.tan(math.radians(pose.staff[0])), math.tan(math.radians(pose.staff[1])), 1))
     w = f(*pose.lh)
-    return tuple(p - q * STAFF[0] for p, q in zip(w, way)), tuple(p + q * STAFF[1] for p, q in zip(w, way)), way
+    return tuple(p - q * (STAFF[0] - pose.grip) for p, q in zip(w, way)), tuple(p + q * (STAFF[1] + pose.grip) for p, q in zip(w, way)), way
 
 
 REACH = {'up-side': 13.0}                           # (there her left hand is behind her: it has to come round)
@@ -172,8 +175,8 @@ def staged(name, pose):
     vars(pose).update(pose.seen.get(name, {}))
     if pose.rp == 'open' and pose.rh[1] > 9 and name in SPREAD:                 # her open arm is seen from its side, not from its end
         pose.rh = tuple(p + q for p, q in zip(pose.rh, SPREAD[name]))
-    if name == 'side' and not pose.pitch and pose.lh[2] > 11:                   # (her far arm goes by under her chin)
+    if name == 'side' and not pose.pitch and pose.lh[2] > 11 and not pose.points:                   # (her far arm goes by under her chin)
         pose.lh = pose.lh[0], pose.lh[1], 11 + (pose.lh[2] - 11) * .3
-    if pose.flag and pose.lp == 'fist' and not pose.pitch and 'staff' not in pose.gone:
+    if pose.flag and pose.lp == 'fist' and not pose.pitch and not pose.points and 'staff' not in pose.gone:
         clear(name, pose)
     return pose

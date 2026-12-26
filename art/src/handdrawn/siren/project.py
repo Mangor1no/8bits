@@ -12,12 +12,12 @@ from .skeleton import CHEST, Pose, staff_of, staged
 from .views import DRAW, VIEWS
 
 # small parts share the layer of the one they belong to
-WITH = {'face': 'head', 'ears': 'head', 'cloth': 'flag', 'staff': 'flag'}
+WITH = {'face': 'head', 'ears': 'head', 'cloth': 'flag', 'staff': 'flag', 'smear behind': 'smear'}
 
 
 class Figure(project.Figure):
     """She as she is drawn in one view."""
-    size, pal, loose = (W, H), PAL, ('drops', 'smear', 'cloth', 'staff', 'fin', 'right hand', 'left hand', 'hair', 'right lock', 'left lock')
+    size, pal, loose = (W, H), PAL, ('drops', 'smear', 'smear behind', 'cloth', 'staff', 'fin', 'right hand', 'left hand', 'hair', 'right lock', 'left lock')
     actions = {a: (n, beats) for a, (_, n, beats, _, _) in ACTIONS.items()}
     root, rest = 'body', Pose
 

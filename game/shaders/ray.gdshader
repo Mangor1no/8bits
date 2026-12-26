@@ -10,7 +10,7 @@ const vec3 DEEP = vec3(0.8, 0.565, 0.29);
 
 uniform vec2 way[7];
 uniform int n = 0;                                     // points on the way
-uniform float half_wide = 7.0;
+uniform float half_wide = 16.0;
 uniform float shown = 0.0;                             // so much of it, 0 to 1,
 uniform float fill = 0.0;                              // and so much of that is filled
 uniform bool lit = false;
@@ -24,7 +24,7 @@ void vertex() {
 
 void fragment() {
 	vec2 px = floor(at);
-	vec2 flat_ = lit ? vec2(1.0) : vec2(1.0, FLAT);
+	vec2 flat_ = vec2(1.0, FLAT);                       // it lies level, over the floor, as its mark lies on it
 	float whole = 0.0;
 	for (int i = 0; i + 1 < n; i++) {
 		whole += length((way[i + 1] - way[i]) / flat_);
@@ -45,17 +45,17 @@ void fragment() {
 			if (along >= -1.0 && along <= end) {
 				near = min(near, off);
 				full = full || off <= half_wide && before + along < whole * fill;
-				knot = knot || off < 5.0 && mod(before + along - TIME * 420.0, 46.0) < 7.0;
+				knot = knot || mod(before + along + off * 1.1 - TIME * 420.0, 46.0) < 9.0;            // (arrowheads, and they run)
 			}
 			before += far;
 		}
 	}
 	if (lit) {
-		float r = 4.5 * thick;
-		if (near > r + (knot ? 1.2 : 0.0)) {
+		float r = half_wide * thick;
+		if (near > r) {
 			discard;
 		}
-		COLOR = vec4(near < r * 0.42 || knot && near < r * 0.7 ? WHITE : near < r * 0.8 ? GOLD : DEEP, 1.0);
+		COLOR = vec4(near < r * 0.42 || knot && near < r * 0.74 ? WHITE : near < r * 0.86 ? GOLD : DEEP, 1.0);
 	} else {
 		if (near > half_wide || !(near > half_wide - 1.1 || full && mod(px.x + px.y, 2.0) < 0.5)) {
 			discard;

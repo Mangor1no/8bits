@@ -5,11 +5,11 @@ import math
 
 from handdrawn.sentinel.drawing import spot
 from handdrawn.warden import drawing as ice
-from lib.pen import Canvas, compose, flat
+from lib.pen import Canvas, Part, compose, flat
 from lib.plate import LIGHT, Frame, along, cross, dot, look, step, turned, unit
 
 from .palette import DARK, PAL
-from .skeleton import DEPTH, SHOULDER, WAIST, clamp, near  # noqa: F401 (SHOULDER: for the bones)
+from .skeleton import DEPTH, SHOULDER, WAIST, clamp, mix, near  # noqa: F401 (SHOULDER: for the bones)
 
 W, H, CX, GY = 156, 154, 78, 124                    # the cell, its middle and the ground row under it
 TAU = math.tau
@@ -509,6 +509,31 @@ def raft(e, pose):
         way = g.way(math.cos(a), math.sin(a), .06 * math.sin(TAU * pose.flow + n * 2))
         q = g(f * k - 5 * math.cos(a), r * k - 5 * math.sin(a), z)
         leaf(e, 'raft', q, way, (0, 0, 1), 8, 10.6, (0, 0), n + 60, curl=.6)
+
+
+def came(pose, u):
+    """Where its right hand was, on its way here: 0 as it set off, 1 here. It goes in a bow."""
+    a, b, c = *pose.sweep, pose.rh
+    return tuple((1 - u) ** 2 * p + 2 * u * (1 - u) * q + u * u * r for p, q, r in zip(a, b, c))
+
+
+def swoosh(cv, v, pose, side):
+    """The way a hand came, and the pages along its arm after it: a crescent, broad where the two meet, and it thins out to where it came from."""
+    n, g, tips, inner = 18, pose.ground(), [], []
+    since = .3 if v.c < -.1 else 0                  # (from behind one sees the last of it)
+    for m in range(n + 1):
+        u = since + (1 - since) * m / n
+        q = came(pose, u)
+        out = unit((q[0] - 4, q[1], .5 * (q[2] - 40)))
+        for to, line in ((15, tips), (14 - 27 * (m / n) ** 1.4, inner)):
+            f, r, z = (a + to * b for a, b in zip(q, out))
+            line.append(v.at(*g(f, side * r, max(1.0, z))))
+    p = Part(cv, f'{SIDE[side]} smear', edge='p')
+    p.fill(tips + inner[::-1], 'q')
+    for since, deep, ch in ((.25, .8, 'r'), (.45, .55, 's'), (.62, .3, 't')):
+        a = int((n + 1) * since)
+        p.tone(tips[a:] + [mix(x, y, deep) for x, y in zip(tips, inner)][:a - 1:-1], ch)
+    return p.tidy()
 
 
 LEAST = (4, 'cba'), (3, 'tsrqp'), (3, 'EDCBA'), (3, 'UTSR')

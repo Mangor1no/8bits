@@ -3,33 +3,35 @@
 // the army has heard is "fall", and it does: those behind the wall, those on it. He reels, and two whom Lio has helped climb up and hold that stretch of the wall: there is no ladder there any more, and no arrow
 // comes down behind them. With every word a ring of sound runs out from him; one has to step through it. Now and then he blows from beyond the wall, over a stretch that nobody holds, where no blow reaches him.
 // Between his orders he does something himself: three blasts, each with a hole in it; a portcullis; and in the second half a piece of the night. When all six stretches are held he is answered. No blow ends this
-// fight: he says it once more, that it always falls, and it doesn't, and his horn bursts; and there was nobody in the robe. The same moves as in the game, with its measures (night_herald.gd, rampart.gd;
+// fight: he says it once more, that it always falls, and it doesn't, and his horn bursts; and there was nobody in the robe. One order he doesn't blow: FALL BACK. He goes for Lio when he has come to himself again, and swings his horn like a club. The same moves as in the game, with its measures (night_herald.gd, rampart.gd;
 // pictures: art/src/handdrawn/herald/things.py). Lio walks here at 64 px a second, there at 76: so whatever he has to walk out of, or to, takes its time here, and what comes after him is slower, by as much.
 // What it shares with other fights is in combat-bedtime.js, combat-mirrors.js, combat-caravan.js, combat-wyrm.js, combat-troll.js, combat-scorpion.js, combat-knight.js, combat-vanguard.js, combat-gate.js and
 // combat-doubt.js. Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
 'use strict';
 
 const NH_SHAPES = ['fallin', 'falllikerain', 'fallonhim', 'thekeeperfalls', 'thegatefalls', 'nightfalls'];
-const NH_PIC = Object.fromEntries(['sky', 'wall', 'army', 'soldier', 'ladder', 'arrow', 'mark', 'word', 'gate', 'crash', 'night', 'bump', 'fire', 'pennant', 'shard', 'sound'].map(k => [k, `enemies/herald-${k}.png`]));
+const NH_PIC = Object.fromEntries(['sky', 'wall', 'army', 'soldier', 'ladder', 'arrow', 'mark', 'word', 'gate', 'crash', 'flag', 'night', 'bump', 'fire', 'pennant', 'shard', 'sound'].map(k => [k, `enemies/herald-${k}.png`]));
 // what he does: ms in the first half and in the second, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own: nhPose)
 const NH_OWN = {
   waits: [3500, 3500, 'idle', null], glides: [1, 1, 'glide', null],
   breath: [665, 558, 'breath', [0, 1, 2, 3, 4, 5]], words: [974, 831, 'word', null], heard: [499, 428, 'word', [2, 3, 2, 3]], lowers: [166, 166, 'breath', [3, 1]],          // (words: each of them)
   broken: [498, 498, 'broken', [0, 1, 2, 3, 4, 5]], reel: [1, 1, 'reel', null],
+  back_windup: [760, 641, 'back_windup', [0, 1, 2, 3, 3, 3]], back: [498, 498, 'back', [0, 1, 2, 3, 4, 5]],
   level: [903, 760, 'level', [0, 1, 2, 3, 3]], blasts: [784, 677, 'blast', null], spent: [1128, 1009, 'spent', null],                                                      // (and each of the blasts)
   hand_up: [1366, 1164, 'hand_up', [0, 1, 2, 3, 3, 3, 3]], hand_down: [332, 332, 'hand_down', [0, 1, 2, 3]], shut_in: [2969, 2613, 'spent', null],
   night_up: [1188, 1021, 'night_up', [0, 1, 2, 3, 3, 3]], night_down: [415, 415, 'night_down', [0, 1, 2, 3, 4]], ends: [10600, 10600, 'glide', null],
 };
-const NH_STEP = 83, NH_LETTERS = 'ACEFGHIKLMNOPRSTWXY?.';                                                                   // ms: a drawing
-const NH_ORDERS = { in: ['FALL', 'IN'], rain: ['FALL', 'LIKE', 'RAIN'], him: ['FALL', 'ON', 'HIM'], keeper: ['THE', 'KEEPER', 'FALLS'], gate: ['THE GATE', 'FALLS'], night: ['NIGHT', 'FALLS'], last: ['IT', 'ALWAYS', 'FALLS'] };
+const NH_STEP = 83, NH_LETTERS = 'ACEFGHIKLMNOPRSTWXY?.B';                                                                   // ms: a drawing
+const NH_ORDERS = { in: ['FALL', 'IN'], rain: ['FALL', 'LIKE', 'RAIN'], him: ['FALL', 'ON', 'HIM'], keeper: ['THE', 'KEEPER', 'FALLS'], gate: ['THE GATE', 'FALLS'], night: ['NIGHT', 'FALLS'], back: ['FALL', 'BACK'], last: ['IT', 'ALWAYS', 'FALLS'] };
 const NH_TURNS = [['in!', 'him', 'keeper', 'in', 'rain!', 'him', 'gate'], ['night', 'rain', 'keeper', 'in!', 'him!', 'gate', 'in', 'keeper', 'rain', 'him']], NH_BEHIND = ['rain', 'in', 'him'];          // in turn, in the first half and in the second ("!": from beyond the wall); and what he blows behind the gate
-const NH_HARM = { ring: 20, wave: 43, rain: 34, leap: 32, gate: 59 }, NH_FROM = { wave: 'keeper', rain: 'rain', leap: 'him', gate: 'gate' };
-const NH_BLOWS = { ring: [78, 0], wave: [60, 0], rain: [12, 0], leap: [24, 0], gate: [30, 0] }, NH_PUSH = 102;              // how far it throws Lio; and what only throws him back
+const NH_HARM = { ring: 20, wave: 43, rain: 34, leap: 32, gate: 59, back: 47 }, NH_FROM = { wave: 'keeper', rain: 'rain', leap: 'him', gate: 'gate', back: 'in' };
+const NH_BLOWS = { ring: [78, 0], wave: [60, 0], rain: [12, 0], leap: [24, 0], gate: [30, 0], back: [108, 0] }, NH_PUSH = 102;              // how far it throws Lio; and what only throws him back
 const NH_OPEN = { broken: 1.35, reel: 1.35, spent: 1.25, shut_in: 1.35 }, NH_NOTES = { broken: 'HE REELS: +35%', reel: 'HE REELS: +35%', spent: 'OUT OF BREATH: +25%', shut_in: 'SHUT IN: +35%' };          // so much a blow does then
 const NH_LEAST = 1, NH_BROKEN = 0.035, NH_REELS = [3444, 2494];                                                             // no blow takes the last of it; so much each order costs him that he can't finish; ms: broken off in the first word, or later
 const NH_LADDERS = [2, 3], NH_CLIMB = [2, 3], NH_VOLLEYS = [[4, 784, 808], [5, 665, 677]], NH_LEAPERS = [4, 6], NH_MOST = 9;                                  // ladders at once; so many up each; volleys: how many, ms of warning, ms from one to the next; as many leap at the least; so many of them on the wall
 const NH_SPOTS = [[56, 164], [120, 176], [184, 164], [40, 206], [92, 214], [148, 214], [200, 206], [64, 250], [120, 256], [176, 250]];                       // where they stand in rank
-const NH_WIDE = 48, NH_HOLE = 13, NH_HOLES = [19, -23, 16], NH_GATE = 178, NH_TEETH = 8, NH_COVERED = 3900, NH_CUTS = 3;    // degrees: a blast, to either side, half of the hole in it, and so far beside Lio; where the teeth come down, and px to either side; ms under the night, and blows out of it
+const NH_WIDE = 48, NH_HOLE = 13, NH_HOLES = [19, -23, 16], NH_GATE = 178, NH_TEETH = 24, NH_COVERED = 3900, NH_CUTS = 3;    // degrees: a blast, to either side, half of the hole in it, and so far beside Lio; where the teeth come down, and px to either side; ms under the night, and blows out of it
+const NH_SWINGS = 66, NH_ROUND = 104, NH_BY = 42, NH_NEAR = [26, 120, 214, 276];                                             // px over the ground: so far his horn reaches, the cock's beak first; degrees: and so far round, to either side; so near he comes for that; and where he goes to strike
 const NH_ROOM = [44, 138, 196, 230], NH_BEGINS = [98, 117], NH_BEYOND = 142, NH_OVERLOOKS = 118, NH_OVER = 88, NH_CROSSES = [1100, 950];        // where he hangs; behind the wall, in a gap of it; out there he calls, one sees his plumes, and all of his horn, and then he comes up and looks over the parapet; px: so high he goes over the wall; ms: and so long it takes
 const NH_LOOKS_ON = { in: 2000, rain: 2700, him: 2200 }, NH_BESIDE = [18, -52], NH_ENDS = [650, 3350, 4250, 6750, 8450, 10600];                              // ms: he stays there, and watches them do it; there the words stand that he doesn't blow over the wall; at the end: he is there, he has said it, his horn has burst, he has asked, he has fallen, it is over
 const NH_SILL = 60, NH_EDGE = 92, NH_DEEP = 0.35, NH_HALF = [58, 34], NH_MANY = 6;                                          // there one looks out; and here the floor begins; how deep a body is as it is drawn; the piece of night; stretches of the wall, 40 px each
@@ -65,7 +67,7 @@ function nhBell(e, act, f) {
 // ---- blows
 function nhHarms(move, inside, x, y) {                 // x, y: where from
   const K = nhOf(), e = nhIt(), h = cb.hero; if (cb.g < K.hit || ssAloft(h) || !e || e.dead || e.scripted) return false;
-  const got = ssHarms(move, nhMove(NH_FROM[move] ?? nhAct(e)?.id ?? 'in').name, NH_HARM[move], inside, x, y, e, NH_BLOWS); if (got) K.hit = cb.g + (got === 'hurt' ? 600 : 160); if (K.inside) h.knock = h.toss = null; return got;          // (under the night nothing throws him anywhere)
+  const got = ssHarms(move, move === 'back' ? 'Fall Back' : nhMove(NH_FROM[move] ?? nhAct(e)?.id ?? 'in').name, NH_HARM[move], inside, x, y, e, NH_BLOWS); if (got) K.hit = cb.g + (got === 'hurt' ? 600 : 160); if (K.inside) h.knock = h.toss = null; return got;          // (under the night nothing throws him anywhere)
 }
 function nhThrows(x, y) {                              // it only throws him back
   const h = cb.hero; if (cb.g < h.inv || h.held || ssAloft(h)) return; h.knock = { ang: Math.atan2(h.y - y, h.x - x) * 180 / Math.PI, v: NH_PUSH, ms: 260, until: cb.g + 260 };
@@ -88,7 +90,7 @@ function nhShown(i) {
 const nhRises = i => { const K = nhOf(); if (K.rose[i] === null) { K.rose[i] = cb.g; vgShakes(3, 700); } };                 // somebody great looks over the parapet
 
 // ---- what it is made of
-function nhOnce(name, w, h, ax, ay, n, ms, x, y, row = 0, over = false) { const g0 = cb.g; x = Math.round(x); y = Math.round(y); bdAdd({ rampart: 'once', x, y, over, sortY: () => y, until: g0 + n * ms, draw: ctx => blit(ctx, NH_PIC[name], Math.min(n - 1, Math.floor((cb.g - g0) / ms)) * w, row * h, w, h, x - ax, y - ay) }); }
+function nhOnce(name, w, h, ax, ay, n, ms, x, y, row = 0, over = false, late = 0) { const g0 = cb.g + late; x = Math.round(x); y = Math.round(y); bdAdd({ rampart: 'once', x, y, over, sortY: () => y, until: g0 + n * ms, draw: ctx => cb.g >= g0 && blit(ctx, NH_PIC[name], Math.min(n - 1, Math.floor((cb.g - g0) / ms)) * w, row * h, w, h, x - ax, y - ay) }); }
 class NhOrder {                                        // what he blows. A word at a time it comes out of the beak, and stands there; whole, it goes over the wall to them; broken off, it falls on the floor, and lies there in pieces
   constructor(words, beak, right) {
     Object.assign(this, { rampart: 'order', over: true, words, from: beak, at: [], since: [], does: 'stands', when: 0, floor: 0, whispers: false, stays: 0 }); let x = 0;
@@ -215,7 +217,9 @@ class NhGate {                                         // a portcullis, as wide 
   callsOff() { this.lifts(); }
   update() {
     if (this.gone !== null) { if (cb.g - this.gone >= 620) this.until = cb.g; return; } if (this.down || cb.g - this.born < 166) return;
-    this.down = true; PILLARS.push(this.bars); vgShakes(7, 380); for (let i = 0; i < 6; i++) nhOnce('crash', 40, 26, 20, 22, 6, 70, 20 + 40 * i, this.y + 1); nhGateIsDown();
+    this.down = true; PILLARS.push(this.bars); vgShakes(7, 380); for (let i = 0; i < 6; i++) nhOnce('crash', 40, 26, 20, 22, 6, 70, 20 + 40 * i, this.y + 1);
+    for (let i = 0; i < 16; i++) { const j = i >> 1; nhOnce('flag', 36, 48, 18, 38, 8, 62, 8 + 32 * j + i % 2 * 12 + Math.random() * 6 - 3, this.y + (i % 2 ? -15 : 16), (j + i) % 2, false, Math.random() * 60); }              // and to either side of it the flagstones fly out of their beds
+    nhGateIsDown();
   }
   draw(ctx) { const k = this.gone === null ? 1 - bdHeld((cb.g - this.born) / 166, 0, 1) ** 2 : ((cb.g - this.gone) / 620) ** 2; blit(ctx, NH_PIC.gate, 0, 0, 240, 74, 0, this.y - 72 - Math.round(260 * k)); }
 }
@@ -290,7 +294,7 @@ function nhAway(e, far) {                              // he stays where he is i
   for (let i = 0; i < 12; i++) { const p = [x0 + Math.random() * (x1 - x0), y0 + Math.random() * (y1 - y0)], bad = Math.abs(lcFar(...p, h.x, h.y) - far - 26) + Math.hypot(p[0] - e.x, p[1] - e.y) * 0.12 + (p[1] > h.y ? 40 : 0); if (bad < least) { least = bad; best = p; } } return best;                                          // (and not before him: one wouldn't see him)
 }
 function nhGoes(e, a, to, then, out = false) {
-  const K = nhOf(); K.from = [e.x, e.y]; K.out = out; K.crosses = K.beyond !== out; K.goal = (out ? to : avKept(NH_ROOM, ...to)).map(Math.round); K.then = then; K.right = K.goal[0] < 120; const d = Math.hypot(K.goal[0] - e.x, K.goal[1] - e.y); if (!K.crosses && d < 7) { nhArrives(e, a); return; }
+  const K = nhOf(); K.from = [e.x, e.y]; K.out = out; K.crosses = K.beyond !== out; K.goal = (out ? to : avKept(then === 'back_windup' ? NH_NEAR : NH_ROOM, ...to)).map(Math.round); K.then = then; K.right = K.goal[0] < 120; const d = Math.hypot(K.goal[0] - e.x, K.goal[1] - e.y); if (!K.crosses && d < 7) { nhArrives(e, a); return; }
   K.long = 300 + d * (nhHalf(e) ? 4.4 : 5.1); if (K.crosses) K.long = Math.max(K.long, NH_CROSSES[nhHalf(e)]); nhEnter(e, a, 'glides'); e.aim = glDir(Math.atan2(K.goal[1] - e.y, K.goal[0] - e.x) * 180 / Math.PI) * 45;
 }
 function nhFlies(e, a, ms) {
@@ -298,7 +302,7 @@ function nhFlies(e, a, ms) {
   if (K.long - ms < 260) { if (K.then === 'breath') e.aim = K.right ? 315 : 225; else nhFaces(e); } if (k >= 1) nhArrives(e, a);                                                                                         // (he comes round before he is there)
 }
 function nhArrives(e, a) {
-  const K = nhOf(); e.gbLift = 0; if (K.crosses) K.beyond = K.out; K.crosses = false; if (K.then === 'rest') { nhRests(e, a); return; } if (K.then === 'breath') e.aim = K.right ? 315 : 225; nhEnter(e, a, K.then); if (K.then === 'hand_up' || K.then === 'night_up') nhSpeaks(e, a);                                     // (to blow: his back to us, and his horn over the wall)
+  const K = nhOf(); e.gbLift = 0; if (K.crosses) K.beyond = K.out; K.crosses = false; if (K.then === 'rest') { nhRests(e, a); return; } if (K.then === 'breath') e.aim = K.right ? 315 : 225; nhEnter(e, a, K.then); if (['hand_up', 'night_up', 'back_windup'].includes(K.then)) nhSpeaks(e, a);                                     // (to blow: his back to us, and his horn over the wall)
 }
 const nhBeside = e => [e.x + NH_BESIDE[0] * (nhOf().right ? 1 : -1), e.y + NH_BESIDE[1]];                                   // beside his chest, on bare stone
 function nhSpeaks(e, a) { const K = nhOf(); K.order = new NhOrder(NH_ORDERS[a.id], nhBeside(e), K.right); K.order.says(); }          // what he does himself he says, too
@@ -332,7 +336,19 @@ function nhHeldNow(stretch) {                          // they are there. Behind
   for (const l of nhAll('ladder')) if (l.stretch === stretch) l.goes(true); const up = nhOf().pairs.filter(p => p.up !== null).map(p => p.stretch); NH_GREAT.forEach((g, i) => { if (up.includes(g[3]) && up.includes(g[4])) nhRises(i); });
 }
 function nhFlare() { for (const p of nhOf().pairs) p.flares = cb.g; new NhSound(120, 96, 'push', { kind: true, fast: 0.278, most: 190 }); vgShakes(3, 260); }
-function nhLeaves(e, a) { new NhSound(e.x, e.y, 'push', { fast: 0.16, most: 48 }); nhGoes(e, a, [cb.hero.x < 120 ? NH_ROOM[2] : NH_ROOM[0], NH_ROOM[1] + Math.random() * 60], 'rest'); }             // he takes off, and it throws back whoever stands near him
+function nhFallsBack(e, a) {                           // he has come to himself again, and goes for Lio. (Not before him: one wouldn't see him)
+  const h = cb.hero, K = nhOf(); a.id = 'back'; a.A = { ...nhMove('in'), name: 'Fall Back' }; K.mark = null; let best = [e.x, e.y], least = Infinity;
+  for (let i = 0; i < 12; i++) { const [ux, uy] = bkToward(i * 30), p = [h.x + ux * NH_BY, h.y + uy * NH_BY], q = avKept(NH_NEAR, ...p), bad = Math.hypot(q[0] - e.x, q[1] - e.y) + 3 * Math.hypot(p[0] - q[0], p[1] - q[1]) + (q[1] > h.y + 6 ? 50 : 0); if (bad < least) { least = bad; best = q; } }
+  nhGoes(e, a, best, 'back_windup'); if (nhFirst('back')) cbLog('His horn is free now, and he is angry: he swings it like a club');
+}
+function nhAimsIt(e, k) {                              // a red fan that goes round with him, and then it stays
+  const K = nhOf(); if (k < 0.55 || !K.mark) { K.way = nhToHim(e); nhFaces(e); const deg = Math.atan2(K.way[1], K.way[0]) * 180 / Math.PI; if (!K.mark || Math.abs(angDiff(deg, K.mark.deg)) > 3) K.mark = Object.assign(kgFan(e.x, e.y, NH_SWINGS, deg, NH_ROUND), { deg }); } K.mark.fill = k;
+}
+function nhSwings(e) {                                 // it doesn't ask whom it meets
+  const K = nhOf(), M = K.mark, holds = (x, y) => M.holds(Math.round(x), Math.round(y)); M.landed = cb.g; vgShakes(3, 200); nhHarms('back', holds, e.x, e.y); for (const s of nhMen()) if (holds(s.x, s.y)) s.falls();
+  const deg = Math.atan2(K.way[1], K.way[0]) * 180 / Math.PI; for (let i = 0; i < 6; i++) { const [ux, uy] = bkToward(deg + 80 - 32 * i); nhOnce('crash', 40, 26, 20, 22, 6, 70, e.x + ux * 54, e.y + uy * 54, 0, false, 14 * i); }                               // from his right to his left
+}
+function nhLeaves(e, a) { nhGoes(e, a, [cb.hero.x < 120 ? NH_ROOM[2] : NH_ROOM[0], NH_ROOM[1] + Math.random() * 60], 'rest'); }             // and off he goes, to the other side
 
 // ---- The Keeper Falls
 const nhToHim = e => { const h = cb.hero, d = Math.hypot(h.x - e.x, (h.y - e.y) / BK_FLAT) || 1; return [(h.x - e.x) / d, (h.y - e.y) / BK_FLAT / d]; };
@@ -383,13 +399,15 @@ function nhStepOn(e) {
     case 'heard': if (over) next('lowers'); break;
     case 'lowers': if (over) { K.gate?.lifts(); nhRests(e, a, K.beyond ? NH_LOOKS_ON[a.id] : undefined); } break;
     case 'broken': if (over) next('reel'); break;
-    case 'reel': if (cb.g >= K.open) nhLeaves(e, a); break;
+    case 'reel': if (cb.g >= K.open) nhFallsBack(e, a); break;
+    case 'back_windup': nhAimsIt(e, k); if (over) { next('back'); K.order?.says(); } break;
+    case 'back': if (!a.did && ms >= NH_STEP) { a.did = true; nhSwings(e); } if (over) { K.order?.goes(); nhLeaves(e, a); } break;
     case 'level': nhLevels(e, k); if (over) { K.mark.landed = cb.g; K.word = -1; K.order = null; next('blasts'); } break;
     case 'blasts': nhBlasts(e, a, ms); break;
     case 'spent': if (over) nhRests(e, a); break;
     case 'hand_up': K.mark ??= avLane(0, NH_GATE, 240, NH_GATE, NH_TEETH / LC_LEAN); K.mark.fill = k; if (over) { next('hand_down'); K.order?.says(); } break;
     case 'hand_down': if (!a.did && ms >= NH_STEP) { a.did = true; K.gate = new NhGate(); } if (over && K.gate?.down) nhGateStands(e, a); break;
-    case 'shut_in': nhFaces(e); if (over) { K.gate?.lifts(); nhLeaves(e, a); } break;
+    case 'shut_in': nhFaces(e); if (over) { K.gate?.lifts(); nhFallsBack(e, a); } break;
     case 'night_up': if (k < 0.74 || !K.mark) K.mark = nhFollows(avKept([40, 128, 200, 276], ...bdAhead(h, 119))); K.mark.fill = k; nhFaces(e); if (over) { next('night_down'); K.order?.says(); } break;                                              // it follows him, and then it doesn't
     case 'night_down': if (!a.did && ms >= NH_STEP) { a.did = true; K.night = new NhNight(K.mark.x, K.mark.y); K.covered = null; } if (over) { K.order?.goes(); nhRests(e, a); } break;
     case 'ends': nhEndsSo(e, a, ms); break;

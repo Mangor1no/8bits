@@ -256,9 +256,9 @@ func _claps(hero: Hero, tell: String) -> void:
 	aim = dir8(at - global_position)
 	goal = at
 	if upright:
-		marker.mark(at + Vector2(0, -30), 15.0, Vector2(0, 64))
+		marker.mark(at + Vector2(0, -30), 18.0, Vector2(0, 64))
 	else:
-		marker.mark(at + Vector2(-40, 0), 14.0, Vector2(80, 0))
+		marker.mark(at + Vector2(-40, 0), 18.0, Vector2(80, 0))
 	var ms := _long(tell) + HITS
 	for s in [-1, 1]:
 		var h := Bedtime.Hand.new()
@@ -371,7 +371,7 @@ func _looms(hero: Hero) -> void:
 		"sweep":
 			marker.fan(arm, 97.0 * puppet.grow, on, deg_to_rad(68), Bedtime.Puppet.LEAN)
 		"thrust":
-			marker.mark(arm, 13.0, puppet.on("sword", 96.0 + 34.0 / puppet.grow, 0.0) - arm)
+			marker.mark(arm, 17.0, puppet.on("sword", 96.0 + 34.0 / puppet.grow, 0.0) - arm)
 		"stomp":
 			marker.mark(at - on * 34.0, 17.0, on * 68.0)
 			boot.at = at

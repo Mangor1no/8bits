@@ -28,6 +28,7 @@ const HUNTS := [28.0, 112.0]                           # it hunts from between t
 const ROUND := deg_to_rad(165)
 const WIDE := [[51.0, 72.0], [42.0, 58.0]]             # how far from him it circles, at its gallop: closer, so sooner round
 const LUNGE := 128.0
+const SWATH := 17.0                                    # px: half as wide as the way it tears through: all of it, not only its jaws
 const SKIDS := 0.14                                    # the last of its lunge, braking
 const DRAWN := 83                                      # ms: one drawing, at 12 a second
 const SPRINGS := 3                                     # the drawing of its gallop in which it springs off its hind paws
@@ -234,7 +235,7 @@ func _hunt(hero: Hero) -> void:
 	past = 0
 	attack = "hunt"
 	struck = false
-	marker.mark(global_position, JAWS)
+	marker.mark(global_position, SWATH)
 	marker.aims = true
 	var ran := anim == "run"
 	_enter("circle")
@@ -319,7 +320,7 @@ func _lock(hero: Hero) -> void:
 	from = global_position
 	goal = from + (wall.get_travel() if wall else way * LUNGE)
 	aim = dir8(way)
-	marker.mark(from, JAWS, goal - from + way * JAWS)
+	marker.mark(from, SWATH, goal - from + way * JAWS)
 	_enter("lock")
 
 

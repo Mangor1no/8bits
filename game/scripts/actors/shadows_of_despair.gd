@@ -74,7 +74,7 @@ const LUNGE := 22.0
 const PATIENT := 900                                   # ms: so long he can stand before her,
 const LONELY := 9000                                   # and so long at least from one embrace to the next
 const FLIES := 400.0                                   # px a second, over the ground
-const LANE := 13.0                                     # half as wide as her way
+const LANE := 18.0                                     # half as wide as her way
 const AGAIN := 3500                                    # ms: so long the light does nothing to her then
 const LATE := 0.55                                     # of her HP: the second half
 const LEFT := 0.1                                      # of her HP, and it is over
@@ -407,11 +407,11 @@ func _own(t: int, hero: Hero) -> void:
 			if over:
 				_hangs(hero)
 		"hangs":
-			if k < 0.6:
+			if k < 0.5:
 				_draws_line(hero)
 			scarf.lies(from, goal, k * 1.5)
 			marker.progress = k
-			marker.aims = k < 0.6
+			marker.aims = k < 0.5
 			if over:
 				marker.land()
 				global_position = from
@@ -585,7 +585,7 @@ func _flies(hero: Hero, ms: int) -> void:
 		if Game.now() >= unburnt:
 			burns()
 			return
-	if not struck and Lamplight.far(hero.global_position, global_position) < LANE + 1.0 and harms(hero, "scarf", from):
+	if not struck and Lamplight.far(hero.global_position, global_position) < LANE and harms(hero, "scarf", from):
 		struck = true
 	if gone >= long:
 		scarf.visible = false

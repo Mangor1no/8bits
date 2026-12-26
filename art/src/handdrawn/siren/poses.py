@@ -71,6 +71,48 @@ def beat(i):
     return kw
 
 
+# the last stroke of a refrain is no note: she takes the flag in both hands, and swings it round her, low over the water, from her left to her right
+def swung(way, up, hand, butt=6.4, **kw):
+    """The flag points so far to her right of ahead of her, and so far up; hand: where her left hand has it, her right one is at its lower end."""
+    a, b = math.radians(way), math.radians(up)
+    w = math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)
+    return dict(lh=hand, points=w, rh=tuple(p - butt * q for p, q in zip(hand, w)), rp='fist', lk=(-.3, -.8, -.5), rk=(-.2, .8, -.6), grip=6, streams=(math.sin(a), -math.cos(a), .16)) | kw
+
+
+def held(way, up, hand):
+    return hand, swung(way, up, hand)['points']
+
+
+BACK_THERE, OUT_THERE = (-138, 24, (-2.4, -14.2, 15)), (-60, -6, (9, -11.6, 11.6))
+HANGS = -.15, -.25, -1                                                          # as long as it is still, its cloth hangs
+
+
+def above(way, up, hand):
+    """Where her head and her hair would hide the flag behind her, she holds it up over them."""
+    q = swung(way, up, hand)
+    return {v: dict(lh=q['lh'], rh=q['rh'], points=q['points'], streams=s) for v, s in (('side', (-.9, -.2, .12)), ('down-side', (.1, -.95, .12)))}
+
+
+TAKES = [swung(-84, 50, (6, -13.6, 11.4), twist=-10, lean=(1, -1), nod=2, eye='open', mouth='hum', fan=.06, streams=(.2, -1, -.3), seen=above(-84, 68, (5, -13, 13.4))),
+         swung(-116, 34, (1.4, -14.4, 14), twist=-26, lean=(-2.4, -2.4), nod=-1, look=14, eye='glare', mouth='grit', lift=.8, fan=.2, wind=.2, streams=HANGS, seen=above(-110, 72, (1, -13, 18))),
+         swung(*BACK_THERE, twist=-36, lean=(-4.4, -3.4), nod=2, look=26, eye='glare', mouth='grit', lift=-.8, fan=.3, wind=.3, streams=HANGS, seen=above(-130, 74, (-1, -12.4, 20.4))),
+         swung(-143, 26, (-3, -14, 15.4), twist=-39, lean=(-5, -3.8), nod=3, look=28, eye='glare', mouth='grit', lift=-1.4, fan=.34, wind=.35, streams=HANGS, seen=above(-140, 71, (-1.6, -12.4, 20.8)))]
+SWEEPS = [swung(*OUT_THERE, twist=-16, lean=(1.4, -2), nod=6, look=8, eye='glare', mouth='grit', fan=.4, wind=1, sweep=[held(*BACK_THERE)]),
+          swung(30, -17, (13.6, 1.6, 8.4), twist=16, lean=(5, .6), nod=13, eye='glare', mouth='loud', fan=.5, wind=1, voice=.6, sweep=[held(*BACK_THERE), held(*OUT_THERE)]),
+          swung(96, 4, (8.4, 8.6, 11.6), twist=34, lean=(3, 3.4), nod=9, look=-14, eye='glare', mouth='loud', fan=.44, wind=.8, voice=.4, sweep=[held(-10, -14, (13, -5, 9)), held(30, -17, (13.6, 1.6, 8.4))]),
+          swung(110, 26, (5.4, 8.4, 13.4), twist=37, lean=(1.4, 4), nod=6, look=-18, eye='glare', mouth='grit', fan=.3, wind=.5),
+          swung(38, 28, (11.8, -2, 10), twist=12, lean=(2, 1), nod=3, look=-6, eye='half', mouth='gasp', fan=.16, wind=.2, streams=(-.2, 1, .1)),
+          dict(lh=(11, -10.6, 9.6), staff=(16, 6), lean=(1.8, .2), nod=1, rh=REST, eye='half', mouth='hum', fan=.08)]
+
+
+def sweep_windup(i):
+    return dict(TAKES[i], flow=.1 + i / 9, late=1.8)
+
+
+def sweep(i):
+    return dict(SWEEPS[i], flow=.5 + i / 8, late=1.5, sway=(1, 1.6, 1.8, 1.5, 1.2, 1)[i], drops=[((27 + 5 * k, -14 + 11 * k, 6 + 5 * (k % 2)), 1 + k % 3) for k in range(4)] if i in (1, 2) else ())
+
+
 # the slap: her tail comes out of the water, over her head, and down on it
 HIGH = [(0, 0, .6), (9, .6, 2.4), (18, 2, 4), (25, 4, 11), (25.6, 5.6, 20), (20.6, 6, 28)]
 RISING = [(0, 0, .6), (9.4, .6, 2), (18, 2.4, -.4), (25.6, 6.4, -3), (31, 11, 1), (32, 14, 8.6)]
@@ -174,6 +216,7 @@ def fall(i):
 
 # what each action does, how many drawings it has, how many beats each is held, whether it goes round, and what comes before its first drawing
 ACTIONS = {'idle': (idle, 8, 2, True, None), 'sing_windup': (sing_windup, 4, 2, False, ('idle', 0)), 'sing': (sing, 8, 1, True, ('sing_windup', 3)), 'beat': (beat, 6, 1, False, ('idle', 0)),
+           'sweep_windup': (sweep_windup, 4, 2, False, ('idle', 0)), 'sweep': (sweep, 6, 1, False, ('sweep_windup', 3)),
            'slap_windup': (slap_windup, 4, 2, False, ('idle', 0)), 'slap': (slap, 6, 1, False, ('slap_windup', 3)), 'dive': (dive, 6, 1, False, ('idle', 0)), 'leap': (leap, 8, 1, False, None),
            'daze': (daze, 8, 2, True, None), 'death': (fall, 8, 1, False, ('daze', 0))}
 _all = {}

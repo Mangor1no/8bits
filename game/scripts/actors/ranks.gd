@@ -786,12 +786,12 @@ class Lane extends Drill:
 			var mark_ := marks[n % marks.size()]
 			if t >= due:
 				thrust = n + 1
-				mark_.mark(Vector2(x - WIDE, y(j)), GAP + 1.0, Vector2(WIDE * 2.0, 0))
+				mark_.mark(Vector2(x - WIDE, y(j)), 16.0, Vector2(WIDE * 2.0, 0))
 				mark_.lean = GROUND.y
 				mark_.land()
 				_strikes(x, y(j))
 				continue
-			mark_.mark(Vector2(x - WIDE, y(j)), GAP + 1.0, Vector2(WIDE * 2.0, 0))
+			mark_.mark(Vector2(x - WIDE, y(j)), 16.0, Vector2(WIDE * 2.0, 0))
 			mark_.lean = GROUND.y
 			mark_.progress = 1.0 - (due - t) / float(LEAD)
 			for r in rows:
@@ -813,9 +813,11 @@ class Lane extends Drill:
 class Waves extends Drill:
 	## Row after row. Each is too short by one; and he comes up out of the last.
 	const EVERY := 2350                                # ms from one to the next
-	const BEAT := 450
+	const BEAT := 450                                  # a pace, and its share of the stand after it
 	const GOES := 210
-	const STEP_ := 14.0                                # px: a step
+	const STEP_ := 14.0                                # px: a pace
+	const PACES := 2                                   # and so many they take at a time: a broad strip of the street, not one row of its stones
+	const LAST := 292.0                                # px: no farther
 	const TOP := 54.0
 	const MEN := 12
 	const RISES := 110.0                               # px: there they lift him up
@@ -879,6 +881,8 @@ class Waves extends Drill:
 			mark_.visible = false
 			return
 		var ms: int = t - int(row["from"])
+		var n: int = PACES if row["y"] + STEP_ * PACES <= LAST else 1                                   # (down there is room for one more)
+		var rests := (BEAT - GOES) * PACES
 		if not row["goes"]:
 			if ms < 0:
 				return
@@ -888,10 +892,11 @@ class Waves extends Drill:
 					for m in r.men:
 						if is_instance_valid(m) and not m.dead:
 							xs = [minf(xs[0], m.position.x), maxf(xs[1], m.position.x)]
-				mark_.mark(Vector2(xs[0] - 9.0, row["y"] + STEP_ * 0.5 + 2.0), STEP_, Vector2(xs[1] - xs[0] + 18.0, 0))
+				var deep := STEP_ * n + (4.0 if n == PACES else 10.0)
+				mark_.mark(Vector2(xs[0] - 9.0, row["y"] + 2.0 + deep * 0.5), deep * 0.5 / GROUND.y, Vector2(xs[1] - xs[0] + 18.0, 0))
 				mark_.lean = GROUND.y
-			mark_.progress = clampf(ms / float(BEAT - GOES), 0.0, 1.0)
-			if ms >= BEAT - GOES:
+			mark_.progress = clampf(ms / float(rests), 0.0, 1.0)
+			if ms >= rests:
 				if row["his"] and it.state == "waves" and row["y"] >= RISES:
 					row["ranks"][0].goes()
 					it.comes_up(Vector2(120, row["y"]))
@@ -904,12 +909,13 @@ class Waves extends Drill:
 				row["from"] = t
 				mark_.land()
 		else:
-			var k := clampf(ms / float(GOES), 0.0, 1.0)
-			var at: float = row["y"] + STEP_ * (1.0 - (1.0 - k) * (1.0 - k))
+			var k := clampf(ms / float(GOES), 0.0, float(n))
+			var done := minf(floorf(k), n - 1.0)
+			var at: float = row["y"] + STEP_ * (done + 1.0 - (1.0 - k + done) * (1.0 - k + done))
 			_stand(row, at, true)
-			_touches(row, at)
-			if k >= 1.0:
-				row["y"] += STEP_
+			_touches(row, at, 6.0 if n == PACES else 12.0)
+			if k >= n:
+				row["y"] += STEP_ * n
 				row["goes"] = false
 				row["from"] = t
 				_stand(row, row["y"], false)
@@ -925,9 +931,9 @@ class Waves extends Drill:
 		if row["his"] and it.state == "leads":
 			it.position = Vector2(120, at)
 
-	func _touches(row: Dictionary, at: float) -> void:
+	func _touches(row: Dictionary, at: float, before: float) -> void:
 		var hero := Lesson.hero_of(it)
-		if hero == null or hero.global_position.y < at - 3.0 or hero.global_position.y > at + 8.0:
+		if hero == null or hero.global_position.y < at - 3.0 or hero.global_position.y > at + before:
 			return
 		for r: Rank in row["ranks"]:
 			for m in r.men:

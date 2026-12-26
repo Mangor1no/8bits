@@ -5,6 +5,8 @@ extends Boss
 ## (page/js/boss-data.js, combat-siren.js):
 ## The Refrain: she beats time with the flag, and each stroke sends out a note. It hangs over a ring. A bar later the water leaps up under them, in the
 ## same order and to the same beat. A struck note turns gold and flies back at her, and nothing leaps there; two in one refrain, and she is off-key.
+## Its last stroke is no note: with both hands she swings the flag round her, low over the water, and a broad wave runs out before it. Behind a column
+## it breaks. She does that, too, as she comes to herself again after she has been off-key or out of breath.
 ## Tail Slap: for who comes close. The wave of it throws him back.
 ## Siren Song: it draws him to the reef, and three fishing boats with him, their lanterns dark. A blow lights one: that boat sails home, and the song is
 ## weaker. Without boats there is no song. Behind a column nobody hears it.
@@ -21,6 +23,8 @@ const OWN := {
 	"laps": [1500, 1500, "idle", []],
 	"leaps": [664, 664, "leap", [0, 1, 2, 3, 4, 5, 6, 7]],
 	"sings": [0, 0, "beat", []],
+	"takes": [664, 540, "sweep_windup", [0, 1, 2, 3]],
+	"sweeps": [498, 498, "sweep", [0, 1, 2, 3, 4, 5]],
 	"coils": [664, 540, "slap_windup", [0, 1, 2, 3]],
 	"slaps": [498, 498, "slap", [0, 1, 2, 3, 4, 5]],
 	"draws": [664, 540, "sing_windup", [0, 1, 2, 3]],
@@ -37,7 +41,7 @@ const OWN := {
 }
 const STEP_MS := 83                                    # a drawing
 const EVERY := {"slap": [2300, 1900], "lure": [24000, 21000], "hold": [19000, 16000], "dive": [16000, 13000], "choir": [15000, 15000]}
-const HARM := {"refrain": 0.9, "slap": 1.0, "reef": 0.9, "wreck": 0.9, "undertow": 1.3, "hold": 1.1}
+const HARM := {"refrain": 0.9, "slap": 1.0, "reef": 0.9, "wreck": 0.9, "undertow": 1.3, "hold": 1.1, "swell": 0.9}
 const UNDER := ["floods", "laps", "swims", "strikes"]  # she is under the water
 const AWAY := ["floods", "laps", "leaps", "dives", "swims", "strikes", "bursts", "falls", "flies"]      # and no blow finds her
 const SPOTS := [Vector2(120, 104), Vector2(68, 200), Vector2(172, 246)]                                  # where her rock comes up
@@ -50,6 +54,8 @@ const NOTE_HURTS := 0.03                               # of her HP, each
 const NEAR := Vector2(76, 40)                          # px: her tail gets as far as this
 const TAIL := 44.0                                     # it comes down so far ahead of her,
 const SLAP := 27.0                                     # on a ring so wide
+const ROUND := [58.0, 1.4]                             # her flag sweeps so wide round her, so far to each side (px over the ground, radians),
+const RUNS := 178.0                                    # and the wave of it runs so far
 const PULL := 46.0                                     # px a second: he runs 76
 const REEF := 40.0                                     # px from her rock's middle: the song ends there
 const CRASHES := 36.0                                  # and a boat's planks fly as far as this
@@ -96,7 +102,7 @@ func _ready() -> void:
 	shadow.scale = Vector2.ZERO                        # she sits on a rock
 	for k in ["flare-hit", "step-dust"]:
 		pages.append(Game.tex("fx/" + Game.data("fx/projectiles.json")["impacts"][k]["sheet"]))
-	for k in ["tide", "rock", "note", "spout", "jet", "splash", "shade", "fin", "boat", "wreck", "choir"]:
+	for k in ["tide", "rock", "note", "spout", "jet", "splash", "shade", "fin", "boat", "wreck", "choir", "swell"]:
 		pages.append(Game.tex(Sung.SHEET % k))
 	position = SPOTS[0]
 	fin.her = self
@@ -180,7 +186,7 @@ func harms(hero: Hero, move: String, at: Vector2) -> bool:
 	if hero.dead or Game.now() < hero.safe_until:
 		return false
 	var blow := HEAVY.duplicate()
-	blow["knockback_px"] = {"refrain": 12, "hold": 8, "reef": 46}.get(move, 26)
+	blow["knockback_px"] = {"refrain": 12, "hold": 8, "reef": 46, "swell": 36}.get(move, 26)
 	if move == "undertow":
 		blow["toss_px"] = 34.0
 	hero.take_hit(harm_of(move), at, blow, 0)
@@ -328,6 +334,15 @@ func _own(t: int, hero: Hero) -> void:
 		"sings":
 			_face(hero.global_position - global_position)
 			_sings(hero, ms)
+		"takes":
+			marker.progress = k
+			if over:
+				_enter("sweeps")
+		"sweeps":
+			if not struck and ms >= STEP_MS:
+				_sweeps(hero)
+			if over:
+				_rest(rest_ms)
 		"coils":
 			marker.progress = k
 			if over:
@@ -413,12 +428,12 @@ func _own(t: int, hero: Hero) -> void:
 					_rest(rest_ms)
 		"dazed":
 			if over:
-				_rest(200)
+				_takes(hero)                               # she comes to herself again, and the first thing she does is swing that flag
 	rock.global_position = (goal if state == "flies" else global_position) - Vector2(0, 0.5) if rock.up > 0.0 else rock.global_position
 
 
 func _striking() -> bool:
-	return state in ["slaps", "holds"] or not here()
+	return state in ["slaps", "sweeps", "holds"] or not here()
 
 
 func _drawing(loop: bool) -> int:
@@ -461,7 +476,7 @@ func _sings(hero: Hero, ms: int) -> void:
 		tide.ripples(global_position, 30.0)
 	if sung_ == tune.size():
 		if ms >= int(strokes[-1]) + 260 and _notes().is_empty():
-			_rest(rest_ms)
+			_takes(hero)
 		elif ms >= int(strokes[sung_ - 1]) + 300 and ((hero.global_position - global_position) / NEAR).length() < 0.9 and _can("slap"):
 			_coils(hero)                               # her song goes on without her
 
@@ -502,6 +517,29 @@ func sings_out(at: Vector2, high_: float, due: int) -> void:
 	n.position = at
 	count += 1
 	get_parent().add_child(n)
+
+
+func _takes(hero: Hero) -> void:
+	## The last stroke. She takes the flag in both hands, and swings it back.
+	aim = dir8((hero.global_position - global_position) / Sung.GROUND)
+	_enter("takes")
+	marker.fan(global_position, RUNS, Vector2.from_angle(aim * PI / 4.0) * Sung.GROUND, Sung.Swell.HALF)
+
+
+func _sweeps(hero: Hero) -> void:
+	struck = true
+	marker.land()
+	Game.shake(3, 220)
+	tide.ripples(global_position, 60.0)
+	Sung.Swell.runs(self, aim)
+	var to := (hero.global_position - global_position) / Sung.GROUND
+	if to.length() < float(ROUND[0]) and absf(angle_difference(to.angle(), aim * PI / 4.0)) < float(ROUND[1]):
+		harms(hero, "swell", global_position)
+
+
+func dry(p: Vector2) -> bool:
+	## There stands a column between her and that place.
+	return _columns().any(func(c): return _cuts(c.grow_individual(2, 3, 2, 3), global_position, p))
 
 
 func _spot(hero: Hero, ahead: bool) -> Vector2:

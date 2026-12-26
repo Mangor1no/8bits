@@ -139,12 +139,14 @@ class Chips extends Node2D:
 
 class Hung extends Actor:
 	## It comes out of his blow, and freezes in the air. It hangs there. When he calls it goes on, to the wall, or into whatever stands in its way. In the second
-	## half of the fight a lance or a shard sticks in that wall, and at his next call it comes home, to him.
+	## half of the fight a lance or a shard sticks in that wall, and at his next call it comes home, to him. Where it flies the road freezes: ice comes up to
+	## either side of it, and that hurts, too (`wide`, px over the ground).
 	const OUT := 90                                    # ms: from his spear to where it freezes
+	const EVERY := 11.0                                # px from one pair of spikes beside its way to the next
 	const KINDS := {
-		"lance": {"cell": Vector2i(104, 104), "foot": Vector2i(52, 52), "ways": 16, "up": 22.0, "fast": 236.0, "wide": 6.0, "front": 20.0, "back": 22.0, "size": 1, "chips": 6},
-		"shard": {"cell": Vector2i(60, 60), "foot": Vector2i(30, 30), "ways": 16, "up": 20.0, "fast": 214.0, "wide": 5.0, "front": 10.0, "back": 9.0, "size": 0, "chips": 3},
-		"statue": {"cell": Vector2i(160, 120), "foot": Vector2i(80, 100), "ways": 8, "up": 0.0, "fast": 190.0, "wide": 10.0, "front": 8.0, "back": 8.0, "size": 2, "chips": 9}}
+		"lance": {"cell": Vector2i(104, 104), "foot": Vector2i(52, 52), "ways": 16, "up": 22.0, "fast": 236.0, "wide": 17.0, "front": 20.0, "back": 22.0, "size": 1, "chips": 6},
+		"shard": {"cell": Vector2i(60, 60), "foot": Vector2i(30, 30), "ways": 16, "up": 20.0, "fast": 214.0, "wide": 16.0, "front": 10.0, "back": 9.0, "size": 0, "chips": 3},
+		"statue": {"cell": Vector2i(160, 120), "foot": Vector2i(80, 100), "ways": 8, "up": 0.0, "fast": 190.0, "wide": 18.0, "front": 8.0, "back": 8.0, "size": 2, "chips": 9}}
 
 	var it: IceWarden
 	var kind := "lance"
@@ -157,6 +159,8 @@ class Hung extends Actor:
 	var stuck := false
 	var home := false
 	var done := false
+	var way_run := 0.0                                 # px since the last spikes,
+	var pairs := 0                                     # and how many
 	var k: Dictionary
 	var ghost: Sprite2D                                # Lio's edge, on a statue that hides him
 
@@ -247,9 +251,13 @@ class Hung extends Actor:
 		if hero and not hero.dead:
 			var flat := Vector2(1, LEAN)
 			var by := Geometry2D.get_closest_point_to_segment(hero.global_position / flat, (before - way * float(k["back"]) * 0.5) / flat, tip / flat)
-			if by.distance_to(hero.global_position / flat) < float(k["wide"]) + 4.0 and it.harms(hero, kind, global_position - way * 16.0):
+			if by.distance_to(hero.global_position / flat) < float(k["wide"]) and it.harms(hero, kind, global_position - way * 16.0):
 				breaks()
 				return
+		way_run += float(k["fast"]) * dt
+		while way_run >= EVERY:
+			way_run -= EVERY
+			_freezes(tip)
 		if home and Winters.far(global_position, it.global_position) < 22.0 or Winters.post(get_parent(), tip, 4.0):
 			breaks()
 		elif not FLOOR.has_point(tip) and not home:
@@ -257,6 +265,15 @@ class Hung extends Actor:
 				_sticks(tip)
 			else:
 				breaks()
+
+	func _freezes(tip: Vector2) -> void:
+		var flat := Vector2(1, LEAN)
+		var side := (way / flat).normalized().orthogonal() * float(k["wide"]) * flat
+		pairs += 1
+		for s: float in [-1.0, 1.0]:
+			var p := tip + side * s * (0.86 if (pairs % 2 == 0) == (s > 0.0) else 0.45)
+			if FLOOR.has_point(p) and not Winters.post(get_parent(), p, 4.0):
+				Once.spike(get_parent(), p, pairs + int(s) + 1)
 
 	func _sticks(tip: Vector2) -> void:
 		stuck = true
@@ -364,7 +381,7 @@ class Icicle extends Actor:
 
 
 class Lanes extends Node2D:
-	## Where all that hangs there will go: while he lifts his spear, a red dash runs along each line, over the floor.
+	## Where all that hangs there will go, and how broad: while he lifts his spear, red dashes run along either side of its way, over the floor.
 	const DASH := 7.0
 	const GAP := 6.0
 	const FAST := 70.0                                 # px a second
@@ -385,17 +402,20 @@ class Lanes extends Node2D:
 			var l: Array = h.lane()
 			if l.is_empty():
 				continue
-			var a: Vector2 = l[0]
-			var way: Vector2 = l[1] - a
-			var long := way.length()
-			way = way.normalized()
-			var d := on - DASH
-			while d < long:
-				var p := a + way * maxf(0.0, d)
-				var q := a + way * minf(long, d + DASH)
-				if d + DASH > 1.0:
-					draw_line((p - global_position).round(), (q - global_position).round(), RED, 2.0)
-				d += DASH + GAP
+			var flat := Vector2(1, LEAN)
+			var side: Vector2 = ((l[1] - l[0]) / flat).normalized().orthogonal() * float(h.k["wide"]) * flat
+			for s: float in [-1.0, 1.0]:
+				_dashes(l[0] + side * s, l[1] + side * s, on - DASH)
+
+	func _dashes(a: Vector2, b: Vector2, d: float) -> void:
+		var long := a.distance_to(b)
+		var way := a.direction_to(b)
+		while d < long:
+			var p := a + way * maxf(0.0, d)
+			var q := a + way * minf(long, d + DASH)
+			if d + DASH > 1.0 and FLOOR.has_point(p) and FLOOR.has_point(q):
+				draw_line((p - global_position).round(), (q - global_position).round(), RED, 2.0)
+			d += DASH + GAP
 
 
 class Halt extends Node2D:

@@ -10,9 +10,9 @@ function tick(now) {
   if (state.tab === 'chars') charsFrame(t);
   if (state.tab === 'hero') heroFrame(t);
   if (state.tab === 'maps') mapsFrame(state.clock);
-  if (state.tab === 'foes' && (run || !foeShow.key)) foeShowFrame(cbWaits(foeShow.cb) ? 0 : step);      // paused, a newly picked one still shows
+  if (state.tab === 'foes' && (run || !foeShow.key)) foeShowFrame(cbWaits(foeShow.cb, STANCE_PICK[$('foeClass').value]) ? 0 : step);      // paused, a newly picked one still shows
   if (state.tab === 'arts' && (run || !artShow.key)) artShowFrame(step);
-  if (state.tab === 'combat') { if (run) cbFrame(cbWaits(cb) ? 0 : step); cbDraw(); }
+  if (state.tab === 'combat') { if (run) cbFrame(cbWaits(cb, cbWeapon()) ? 0 : step); cbDraw(); }
   requestAnimationFrame(tick);
 }
 

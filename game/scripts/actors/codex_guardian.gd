@@ -6,7 +6,7 @@ extends Boss
 ## The one rule: it has to read whatever is written, to the last word; it can't help it. (What its own quill has written it knows already.) And its ink is wet: whoever has stepped into it writes, with
 ## his boots. So it comes, bends down, and goes along his steps with its finger, and for every few of them it pays with a page. When it has none left it can't stand any more. WHOEVER READS, PAYS.
 ## Dot, Dot, Dot: one where he is, one where he will be. Crossed Out: through him, one way and the other. Between the Lines: over the whole floor, every other line; and then what is between them.
-## In the Margin: a snail, as the monks drew them. Paper Cut: the pages that it has paid with fly back to it, edge on. Turn the Page (from half its HP on): it does, and they all stand on it. Moths
+## In the Margin: a snail, as the monks drew them; and a moth, that has come to his light. Moths eat books: it goes after it, spreads its hands, and claps them shut over it, and over him. Paper Cut: the pages that it has paid with fly back to it, edge on. Turn the Page (from half its HP on): it does, and they all stand on it. Moths
 ## have been at that page.
 
 ## The states of its moves: ms, the action, and which of its drawings are shown over that time (none: it loops).
@@ -19,6 +19,9 @@ const OWN := {
 	"crosses": [9000, "bid", []],                      # (till the last line is drawn)
 	"leads": [9000, "write", []],                      # (till it has come to the end)
 	"draws": [1020, "write", []],
+	"hunts": [2400, "glide", []],                      # (till it stands beside him)
+	"spreads": [640, "clap_windup", [0, 1, 2, 3]],
+	"claps": [996, "clap", [0, 1, 2, 2, 3, 3, 4, 4, 4, 4, 5, 5]],                                       # and looks whether it has got it
 	"breaks": [900, "read_windup", [0, 0, 1, 1, 1]],
 	"hears": [501, "read_windup", [0, 1, 2]],
 	"comes": [9000, "glide", []],                      # (till it is where the line begins)
@@ -37,8 +40,8 @@ const OWN := {
 	"home": [498, "rise", [0, 1, 2, 3, 4, 5]],
 }
 const STEP_MS := 83                                    # a drawing
-const HARM := {"dot": 0.8, "cross": 1.0, "line": 0.8, "stop": 0.9, "snail": 0.7, "dart": 0.45, "page": 1.3}
-const TURNS := [["dots", "cross", "lines", "snail", "dots", "lines"], ["turn", "cross", "lines", "snail", "turn", "dots", "lines"]]     # in turn; in the second half
+const HARM := {"dot": 0.8, "cross": 1.0, "line": 0.8, "stop": 0.9, "snail": 0.7, "clap": 1.0, "dart": 0.45, "page": 1.3}
+const TURNS := [["dots", "cross", "lines", "snail", "dots", "moth", "lines"], ["turn", "cross", "moth", "lines", "snail", "turn", "dots", "lines"]]     # in turn; in the second half
 const OPEN := {"reads": 1.5, "melts": 1.5, "pool": 1.5, "calls": 1.5}                                  # so much a blow does then
 const PAYS := 0.007                                    # of its HP: for a page
 const BREAKS := 0.015                                  # and for a sentence that breaks off
@@ -54,6 +57,8 @@ const DOTS := [3, 4]
 const CROSSES := [2, 3]
 const APART := 350                                     # ms: from one line through him to the next
 const SNAILS := [1, 2]
+const CLAP := 28.0                                     # px over the ground: a ring so wide is under its hands,
+const HANDS := 51.0                                    # and so far ahead of it they meet
 const HOME := Vector2(120, 128)
 const ROOM := Rect2(18, 108, 204, 186)                 # where it stands,
 const DRIPS := Rect2(14, 100, 212, 200)                # and where a drop can fall: from there its ring reaches into every corner
@@ -68,6 +73,8 @@ var behind := Unwritten.Whirl.new()                    # its pages, those on the
 var before := Unwritten.Whirl.new()                    # and on the near one
 var lines: Unwritten.Lines
 var page: Unwritten.Turned
+var prey: Unwritten.Moth                               # the one that it is after
+var side := 0                                          # which way it looks as it stands beside him
 var turn_i := 0
 var late := false
 var count := 0
@@ -158,7 +165,7 @@ func harms(hero: Hero, move: String, at: Vector2) -> bool:
 	if dead or ending or hero.dead or Game.now() < hero.safe_until:
 		return false
 	var blow := HEAVY.duplicate()
-	blow["knockback_px"] = {"dot": 14, "cross": 18, "line": 20, "stop": 14, "snail": 18, "dart": 6, "page": 0}[move]
+	blow["knockback_px"] = {"dot": 14, "cross": 18, "line": 20, "stop": 14, "snail": 18, "clap": 24, "dart": 6, "page": 0}[move]
 	if move == "page":
 		blow["toss_px"] = 26.0
 	if at.distance_to(hero.global_position) < 2.0:
@@ -270,6 +277,9 @@ func _next(hero: Hero) -> void:
 	if attack == "turn":
 		_enter("goes")
 		return
+	if attack == "moth":
+		_enter("hunts")
+		return
 	_enter("bids")
 	if attack == "dots":
 		quill.then(hero.global_position, Unwritten.Drop.FROM + 6.0, Game.now() + int(OWN["bids"][0]) - 40)
@@ -325,9 +335,28 @@ func _own(t: int, hero: Hero) -> void:
 					_drips(hero)
 				else:
 					_enter("drips")
-		"drips", "draws":
+		"drips":
 			if over:
 				quill.leaves()
+				_rest(rest_ms)
+		"draws":
+			_face(to)
+			_lures(hero)
+			if over:
+				quill.leaves()
+				_enter("hunts")
+		"hunts":
+			_lures(hero)
+			if ms > 60 and _hunts(hero) or over:
+				_spreads(hero)
+		"spreads":
+			marker.progress = float(ms) / long
+			if over:
+				_enter("claps")
+		"claps":
+			if not struck and ms >= STEP_MS:
+				_claps(hero)
+			if over:
 				_rest(rest_ms)
 		"crosses":
 			_face(to)
@@ -441,6 +470,63 @@ func _drips(hero: Hero) -> void:
 	quill.then(at, Unwritten.Drop.FROM, Game.now() + 540)
 
 
+# ---- a moth in the margin
+
+func _lures(hero: Hero) -> void:
+	## It comes to his light, and flies round it.
+	if not is_instance_valid(prey) or prey.over == Vector2.INF:
+		for m: Unwritten.Moth in get_tree().get_nodes_in_group("moths"):
+			if not is_instance_valid(prey) or m.global_position.distance_to(hero.global_position) < prey.global_position.distance_to(hero.global_position):
+				prey = m
+	prey.over = hero.global_position + Vector2(0, -16)
+
+
+func _hunts(hero: Hero) -> bool:
+	## It goes there, and stands beside him, or behind him: from the near side it would hide him. True: there it is.
+	var best := INF
+	var goal := global_position
+	for d in 8:
+		var at := hero.global_position - Vector2.from_angle(d * PI / 4.0) * GROUND * HANDS
+		var q := at.clamp(ROOM.position, ROOM.end)
+		var costs := Unwritten.far(q, global_position) + 6.0 * Unwritten.far(q, at) + (0.0 if d < 5 else 140.0) - (30.0 if d == side else 0.0)
+		if costs < best:
+			best = costs
+			goal = q
+			side = d
+	var there := _glides(goal, 175.0)
+	if Unwritten.far(goal, global_position) < 34.0:
+		aim = side
+	else:
+		_face(hero.global_position - global_position)
+	return there and dir == side
+
+
+func _spreads(hero: Hero) -> void:
+	aim = dir8((hero.global_position - global_position) / GROUND) if dir != side else side
+	var at := (global_position + Vector2.from_angle(aim * PI / 4.0) * GROUND * HANDS).round()
+	if Unwritten.far(at, hero.global_position) < 24.0:
+		at = hero.global_position.round()
+	_enter("spreads")
+	marker.mark(at.clamp(DRIPS.position, DRIPS.end), CLAP)
+	marker.lean = GROUND.y
+	prey.over = marker.position + Vector2(0, -14)
+	Unwritten.say(get_parent(), global_position + Vector2(0, -112), "SHH...", 500)
+
+
+func _claps(hero: Hero) -> void:
+	struck = true
+	marker.land()
+	Game.shake(3, 220)
+	Unwritten.Plays.at(get_parent(), "dust", Vector2i(100, 64), Vector2i(50, 42), marker.position, 0, 6, 1)
+	floor_.blot(marker.position, 1)                    # its hands are wet, too
+	prey.over = marker.position + Vector2(0, -70)      # (it has got away)
+	get_tree().create_timer(0.7).timeout.connect(func() -> void:
+		if is_instance_valid(prey) and state != "hunts" and state != "draws":
+			prey.over = Vector2.INF)
+	if marker.holds(hero.global_position):
+		harms(hero, "clap", global_position)
+
+
 # ---- it reads
 
 func _looks_along(ps: Array[Unwritten.Print]) -> void:
@@ -541,7 +627,7 @@ func _frame(loop: bool) -> void:
 
 
 func _striking() -> bool:
-	return state in ["melts", "pool", "calls", "rises", "turns", "goes", "returns"] or ending
+	return state in ["melts", "pool", "calls", "rises", "turns", "goes", "returns", "claps"] or ending
 
 
 func _physics_process(dt: float) -> void:

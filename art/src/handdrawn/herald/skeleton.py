@@ -28,11 +28,12 @@ class Pose:
     there. palm: the way the fingers of his left hand point (in his chest's frame), or None: a fist; finger: only the first one. puff: how full his chest is. flow: where his robe and his feathers are in their sway; late:
     how many drawings they come after him; flare: how much the robe is blown out behind him; ruffle: his feathers stand on end. eye: 'shut', 'tight', 'half', 'open'; mouth: 'o', 'horn', 'wide', 'small'. empty: there is
     nobody in the robe any more, 0 to 1: it sinks; fallen: where his mask is then (f, r, z, bowed, tilted), and cap: where that is. crack: his horn has cracks (1), and light comes out of them (2). rpalm: the way the fingers of his right hand point, when
-    it is empty. gone: what isn't there. seen: what a view shows otherwise. rests: he only hangs there. before: the poses that led here."""
+    it is empty. gone: what isn't there. seen: what a view shows otherwise. rests: he only hangs there. two: he swings it with both hands, and there his left one has it; peck: so far the horn is turned round itself (0: the cock looks ahead); sweep: where it has just come from: (his right fist, the way it pointed), the oldest first. before: the poses that led here."""
 
-    def __init__(self, rh=None, lh=None, horn=None, hold=None, lips=False, both=.42, palm=None, rpalm=None, finger=False, fallen=None, cap=None, eye='shut', mouth='o', gone=(), seen=None, before=(), rests=False, **kw):
+    def __init__(self, rh=None, lh=None, horn=None, hold=None, lips=False, both=.42, palm=None, rpalm=None, finger=False, fallen=None, cap=None, eye='shut', mouth='o', gone=(), seen=None, before=(), rests=False, two=None, peck=0.0, sweep=(), **kw):
         self.rh, self.lh, self.horn, self.hold, self.lips, self.both, self.palm, self.finger = rh, lh, horn or CARRIED[1], CARRIED[2] if hold is None else hold, lips, both, palm, finger
         self.rpalm, self.fallen, self.cap = rpalm, fallen, cap
+        self.two, self.peck, self.sweep = two, peck, sweep
         self.eye, self.mouth, self.gone, self.seen, self.before, self.rests = eye, mouth, gone, seen or {}, before, rests
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
@@ -67,6 +68,9 @@ class Pose:
         d = dot(ahead, u)
         f = unit(tuple(a - d * b for a, b in zip(ahead, u)))
         r = (u[1] * f[2] - u[2] * f[1], u[2] * f[0] - u[0] * f[2], u[0] * f[1] - u[1] * f[0])
+        if self.peck:
+            c, s = math.cos(math.radians(self.peck)), math.sin(math.radians(self.peck))
+            f, r = tuple(c * a + s * b for a, b in zip(f, r)), tuple(c * b - s * a for a, b in zip(f, r))
         if self.lips:
             m = self.head()(*LIPS)
             o = tuple(m[k] - BEND[0] * f[k] - BEND[1] * r[k] - BEND[2] * u[k] for k in range(3))
@@ -83,6 +87,8 @@ class Pose:
             return self.rh if self.rh and not self.lips else t(0, 0, self.hold * LONG)
         if self.lips and self.both is not None:
             return t(0, 0, self.both * LONG)
+        if self.two is not None:
+            return t(0, 0, self.two * LONG)
         f, r, z = FREE
         return self.lh or self.chest()(f, r, z + self.hang)
 

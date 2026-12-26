@@ -6,8 +6,8 @@ extends RefCounted
 ## a stretch of the wall, with a fire and a flag. Shard: of his horn. Once: a row of drawings.
 
 const SHEET := "enemies/herald-%s.png"
-const PICTURES := ["sky", "wall", "army", "soldier", "ladder", "arrow", "mark", "word", "gate", "crash", "night", "bump", "fire", "pennant", "shard", "sound"]
-const LETTERS := "ACEFGHIKLMNOPRSTWXY?."
+const PICTURES := ["sky", "wall", "army", "soldier", "ladder", "arrow", "mark", "word", "gate", "crash", "flag", "night", "bump", "fire", "pennant", "shard", "sound"]
+const LETTERS := "ACEFGHIKLMNOPRSTWXY?.B"
 const STEP := 83                                       # ms: a drawing
 const FLAT := 0.62                                     # the ground lies so flat
 const MANY := 6                                        # stretches of the wall, 40 px each: an elf's, a human's, a merman's, an orc's, a beast's, a dwarf's
@@ -728,6 +728,9 @@ class Gate extends Node2D:
 			Game.shake(7, 380)
 			for i in 6:
 				Once.plays(get_parent(), "crash", Vector2i(40, 26), Vector2i(20, 22), position + Vector2(-100 + 40 * i, 1), 70)
+			for i in 16:                               # and to either side of it the flagstones fly out of their beds
+				var s := Once.plays(get_parent(), "flag", Vector2i(36, 48), Vector2i(18, 38), position + Vector2(-112 + 32 * (i / 2) + (12 if i % 2 else 0) + randi_range(-3, 3), -15 if i % 2 else 16), 62, (i / 2 + i) % 2)
+				s.born += randi_range(0, 60)
 			it.gate_is_down()
 
 	func _process(_dt: float) -> void:
@@ -928,7 +931,7 @@ class Once extends Sprite2D:
 		return o
 
 	func _process(_dt: float) -> void:
-		var i := (Game.now() - born) / step
+		var i := maxi(0, Game.now() - born) / step
 		if i >= many:
 			queue_free()
 		else:

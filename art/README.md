@@ -120,14 +120,15 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
   Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, the Codex Guardian and the Empty Pedestal, the Hollow Keeper of Chapter 21, who leaves a leaf of the journal, Lio's Doubt, in three sizes, and Lio at Sixteen, the Gloom Colossus, which was nobody but a thousand small ones, and the Night Herald, in whose robe there was nobody at all. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  The Shade Sentinel's blade as it whirls: `python3 -m handdrawn.sentinel.blade` (from `src/`) writes `sprites/enemies/sentinel-blade.png`.
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
   `python3 -m handdrawn.pip.things` writes `sprites/enemies/pip-{candle,hand,heap,boo,eyes}.png`, `pip-shadows.json` and
   `page/js/pip-shadows.js`. The caravan's long arms, its cargo, a lost wheel, its barrel carts, the lights it takes and MINE!:
   `python3 -m handdrawn.caravan.things` writes `sprites/enemies/caravan-{hand,sleeve,cargo,crash,wheel,cart,light,mine}.png` (how the cargo
-  goes to pieces: `crash.py`). The Siren's water in three tides, her rock, her notes and the spouts under them, the shade and
+  goes to pieces: `crash.py`). The Siren's water in three tides, her rock, her notes and the spouts under them, the wave that her flag sends out, the shade and
   the flag she swims with, the boats and their wrecks, and the voices that sing with her: `python3 -m handdrawn.siren.things`
-  writes `sprites/enemies/siren-{tide,rock,note,spout,jet,splash,shade,fin,boat,wreck,choir}.png`. The Bog Wyrm at full length, as it leaps and as it
+  writes `sprites/enemies/siren-{tide,rock,note,spout,jet,splash,shade,fin,boat,wreck,choir,swell}.png`. The Bog Wyrm at full length, as it leaps and as it
   sews (`whole.py`), its holes, the heaving floor, mud wet and dry, its mouth in the floor, the marsh that cracks and fills again, lilies, and its letters:
   `python3 -m handdrawn.bogwyrm.things` writes `sprites/enemies/bog-wyrm-{leap,loop,hole,heave,burst,gob,shard,maw,swirl,marsh,lily,word}.png`.
   The Avalanche Troll rolled up, on his belly and asleep under his heap, and all of his snow (balls, heaps, powder, clods, the floor, what hangs over
@@ -159,7 +160,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   The Thornwall's road, overgrown and clean, the wall in all its states, the links of a cane, roots, its hook, the knots of its net, splinters, dust, the guard, his arrow, petals, nightingales and
   the letters: `python3 -m handdrawn.thornwall.things` writes `sprites/enemies/thornwall-{ground,wall,cane,foot,hook,knot,hole,bit,dust,guard,arrow,petal,bird,word}.png`.
   The Codex Guardian's vault and the two pages that lie on its floor later, the pedestal, the quill, drops, blots, strokes, boot prints, the hand it writes, loose pages, the snail, moths, the holes
-  they eat and the letters: `python3 -m handdrawn.codex.things` writes `sprites/enemies/codex-{ground,pedestal,quill,drop,blot,stroke,print,script,leaf,dart,snail,moth,hole,word}.png`.
+  they eat, the dust of its clap and the letters: `python3 -m handdrawn.codex.things` writes `sprites/enemies/codex-{ground,pedestal,quill,drop,blot,stroke,print,script,leaf,dart,snail,moth,hole,dust,word}.png`.
   The Hollow Keeper's dead field with the gate, full of the Night and empty, the stars, the pieces that break off, how they are smashed, the pools they leave, his sword as it comes out of them, what
   Lio has on his back, the halves of the helm, the leaf and the letters: `python3 -m handdrawn.hollowkeeper.things` writes `sprites/enemies/keeper-21-{ground,stars,shard,smash,pool,blade,load,helm,page,word}.png`.
   **Windows:** in these sheets and in his own a pixel with an alpha of one half is a hole into the Night. Game and page show the same stars there, where they stand on the field (`game/shaders/window.gdshader`,
@@ -172,8 +173,8 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `python3 -m handdrawn.colossus.things` writes `sprites/enemies/colossus-{field,small,sun,hand,mark,thud,print,sheaf,tuft,free,mote,bubble,glow,count,army}.png`. `bosses.json` has, for every one of its drawings, where its
   feet, its wrists and the black sun are (`rig`), and how far a stride takes it (`go`): the game sets its feet and lays its arms by that.
   The wall of Wickhaven and the sky behind it (two pictures, the army stands between them), the army, a soldier from eight sides, ladders, arrows, the squares they fall on, the letters of his orders, the
-  portcullis, a piece of the night and the bump under it, fires, the flags of six races, the bits of his horn and its sound: `python3 -m handdrawn.herald.things` writes
-  `sprites/enemies/herald-{sky,wall,army,soldier,ladder,arrow,mark,word,gate,crash,night,bump,fire,pennant,shard,sound}.png`. `bosses.json` has, for every one of his drawings, where the cock's beak and his
+  portcullis and the flagstones that fly up under it, a piece of the night and the bump under it, fires, the flags of six races, the bits of his horn and its sound: `python3 -m handdrawn.herald.things` writes
+  `sprites/enemies/herald-{sky,wall,army,soldier,ladder,arrow,mark,word,gate,crash,flag,night,bump,fire,pennant,shard,sound}.png`. `bosses.json` has, for every one of his drawings, where the cock's beak and his
   own head are (`rig`): the sound comes out of the one, and the words go by the other.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):

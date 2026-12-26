@@ -10,7 +10,7 @@ const IW_PIC = Object.fromEntries(['lance', 'shard', 'icicle', 'shatter', 'chip'
 // his states: ms in the first and the second half of the fight, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own)
 const IW_OWN = {
   stands: [1100, 1100, 'wake', [0]], opens: [668, 668, 'wake', [1, 1, 2, 3]], raises: [500, 500, 'stamp_windup', [0, 1, 2, 3]], knocks: [498, 498, 'stamp', [0, 1, 2, 3, 4, 5]], gathers: [700, 700, 'idle', null],
-  aims: [620, 500, 'thrust_windup', [0, 1, 2, 3]], again: [380, 300, 'thrust_windup', [1, 2, 3, 3]], thrusts: [498, 415, 'thrust', [0, 1, 2, 3, 4, 5]], swings: [640, 520, 'sweep_windup', [0, 1, 2, 3]], sweeps: [498, 498, 'sweep', [0, 1, 2, 3, 4, 5]],
+  aims: [700, 600, 'thrust_windup', [0, 1, 2, 3]], again: [540, 480, 'thrust_windup', [1, 2, 3, 3]], thrusts: [498, 415, 'thrust', [0, 1, 2, 3, 4, 5]], swings: [640, 520, 'sweep_windup', [0, 1, 2, 3]], sweeps: [498, 498, 'sweep', [0, 1, 2, 3, 4, 5]],
   counts: [1300, 1080, 'wake', [3, 2, 1, 1, 1, 1, 1, 1, 2, 3]], bars: [560, 460, 'halt', [0]], halts: [1000, 860, 'halt', [1, 2, 3, 3, 3, 3]],
   lifts: [920, 780, 'stamp_windup', [0, 1, 2, 3, 2, 3, 2, 3]], stamps: [498, 498, 'stamp', [0, 1, 2, 3, 4, 5]], waits: [1100, 1100, 'idle', null], relifts: [500, 500, 'stamp_windup', [1, 2, 3, 2, 3]], listens: [2600, 2300, 'daze', null],
   bursts: [498, 498, 'free', [0, 1, 2, 3, 4, 5]], sets: [620, 520, 'free', [4, 5, 5, 5, 5]], runs: [0, 0, 'run', null], skids: [332, 332, 'skid', [0, 1, 2, 3]],
@@ -18,15 +18,15 @@ const IW_OWN = {
 const IW_TURNS = [['hold', 'road', 'call', 'halt', 'winters', 'hold', 'call'], ['twice', 'hold', 'call', 'halt', 'winters', 'road', 'call']];                // what he does, in turn, in the first half and in the second
 const IW_STEP = 83, IW_FLAT = 0.5;                     // ms: a drawing; he is drawn on ground as flat as this
 const IW_SPOT = [114, 104], IW_ROOM = [30, 66, 210, 284], IW_FLOOR = [4, 38, 236, 298];                  // before the gate; as far as he runs; as far as anything flies
-const IW_REACH = [92, 62], IW_FREEZES = [62, 46], IW_LANE = 8, IW_THRUSTS = [2, 3];                      // px: so far a thrust goes, and there its light stops, in the air
+const IW_REACH = [92, 62], IW_FREEZES = [62, 46], IW_LANE = 18, IW_THRUSTS = [2, 3];                     // px: so far a thrust goes, and there its light stops, in the air; so far to either side of it ice comes up
 const IW_CUT = 82, IW_LEAN = 0.56, IW_WIDE = 71.6, IW_FENCE = 7;                                         // px: the wide cut; as flat as this it is drawn; degrees to either side; splinters all along it
 const IW_WINTERS = [6, 9], IW_ROUND = 46;              // icicles; px: too near to the butt of his spear
-const IW_RUN = 0.165, IW_BROAD = 11, IW_EVERY = 56, IW_SLIDES = 42;                                      // px a ms; ...; from one of him to the next; at the end of the road he slides round, and comes home another way
+const IW_RUN = 0.165, IW_BROAD = 18, IW_EVERY = 56, IW_SLIDES = 42;                                      // px a ms; ...; from one of him to the next; at the end of the road he slides round, and comes home another way
 const IW_OUT = 90;                                     // ms: from his spear to where it freezes
 const IW_KINDS = {
-  lance: { w: 104, h: 104, ax: 52, ay: 52, ways: 16, up: 22, v: 0.199, wide: 6, front: 20, back: 22, size: 1, chips: 6, of: 'hold', says: 'A lance of ice' },
-  shard: { w: 60, h: 60, ax: 30, ay: 30, ways: 16, up: 20, v: 0.18, wide: 5, front: 10, back: 9, size: 0, chips: 3, of: 'road', says: 'A splinter' },
-  statue: { w: 160, h: 120, ax: 80, ay: 100, ways: 8, up: 0, v: 0.16, wide: 10, front: 8, back: 8, size: 2, chips: 9, of: 'twice', says: 'He himself, in ice' },
+  lance: { w: 104, h: 104, ax: 52, ay: 52, ways: 16, up: 22, v: 0.199, wide: 17, front: 20, back: 22, size: 1, chips: 6, of: 'hold', says: 'A lance of ice' },
+  shard: { w: 60, h: 60, ax: 30, ay: 30, ways: 16, up: 20, v: 0.18, wide: 16, front: 10, back: 9, size: 0, chips: 3, of: 'road', says: 'A splinter' },
+  statue: { w: 160, h: 120, ax: 80, ay: 100, ways: 8, up: 0, v: 0.16, wide: 18, front: 8, back: 8, size: 2, chips: 9, of: 'twice', says: 'He himself, in ice' },
 };
 const IW_UP = 26, IW_POINT = 14, IW_FALLS = 180;       // an icicle: px from its point to the floor; so near it hurts; ms
 const IW_RING = { v: 0.126, from: 18, most: 236, every: 12, many: 56, band: 7 };                         // the frost that runs out from his feet: px a ms; px; px from one row of spikes to the next
@@ -85,7 +85,7 @@ function iwStep(e, step) {                             // one step of a move; at
     case 'raises': if (over) next('knocks'); break;
     case 'knocks': if (!a.did && ms >= IW_STEP) { a.did = true; K.froze = cb.g; cb.shake = { from: cb.real, ms: 260, amp: 3 }; iwSpikes(e, 20, 9); } if (ms > 330) K.rime = true; if (over) next('gathers'); break;                // and the whole road freezes
     case 'gathers': if (over) iwRests(e, a, 260); break;
-    case 'aims': case 'again': if (k < 0.55) { iwLooks(e); iwAims(e); } K.mark.fill = k; if (over) next('thrusts'); break;               // the line follows him, and then it stays
+    case 'aims': case 'again': if (k < 0.4) { iwLooks(e); iwAims(e); } K.mark.fill = k; if (over) next('thrusts'); break;               // the line follows him, and then it stays
     case 'thrusts': if (!a.did && ms >= IW_STEP) iwThrusts(e, a); if (over) { if (K.left > 0) { iwLooks(e); next('again'); iwAims(e); } else iwRests(e, a, rest); } break;
     case 'swings': if (k < 0.55) { iwLooks(e); if (K.looks !== e.aim) { K.looks = e.aim; K.mark = iwFan(e); } } K.mark.fill = k; if (over) next('sweeps'); break;
     case 'sweeps': if (!a.did && ms >= IW_STEP * 2) iwSweeps(e, a); if (over) iwRests(e, a, rest); break;
@@ -122,6 +122,10 @@ function iwAims(e) {
 function iwThrusts(e, a) {
   const K = iwOf(), A = iwMove('hold'), [ux, uy] = K.way, far = iwOut(K.way, IW_FREEZES), r = iwOut(K.way, IW_REACH) * 0.35; let x = e.x + ux * far, y = e.y + uy * far; a.did = true; K.left--; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 140, amp: 2 };
   iwHarms(A.name, 'thrust', K.mark.holds, A.dmg, e.x, e.y);
+  const long = lcFar(...K.goal, e.x, e.y), [cx, cy] = [(K.goal[0] - e.x) / long, (K.goal[1] - e.y) / LC_LEAN / long];                      // not only the point of his spear: the road freezes to either side of it, and stands up in spikes, from him outwards
+  for (let s = 24, i = 0; s <= long; s += 12, i++) for (const side of i % 2 ? [-0.42, 0.42] : [-0.78, 0, 0.78]) {
+    const px = e.x + cx * s - cy * side * IW_LANE, py = e.y + (cy * s + cx * side * IW_LANE) * LC_LEAN; if (iwOver(IW_FLOOR, px, py, 0) && !avPost(px, py, 4, 3)) iwOnce('spike', 16, 26, 8, 22, 5, (i + Math.round(side * 3) + 3) % 3, px, py, 0, s * 0.9);
+  }
   if (Math.hypot(K.goal[0] - e.x, K.goal[1] - e.y) < far + 16 && avPost(K.goal[0] + ux * 6, K.goal[1] + uy * 6, 6, 5)) { iwShatter(...K.goal, 0, 10); iwChips(...K.goal, 5, 6, 12, 14, [-30 * ux, -30 * uy]); return; }                // (a column was in its way)
   while (iwAll('hung').some(o => Math.hypot(o.rests[0] - x, o.rests[1] - y) < 14)) { x += ux * 24; y += uy * 24; }             // (one behind the other)
   iwLeaves(e, 'lance', [e.x + ux * r, e.y + uy * r], [x, y], K.way);
@@ -136,9 +140,10 @@ function iwLeaves(e, kind, from, there, way, late = 0) {               // it han
   if (avPost(...there, 6, 5)) iwShatter(...there, 0, 10); else if (iwOver(IW_FLOOR, ...there, 6)) iwHung(e, kind, from, there, way, late);
 }
 // it comes out of his blow, and freezes in the air. It hangs there. When he calls it goes on, to the wall, or into whatever stands in its way. In the second half
-// of the fight a lance or a splinter sticks in that wall, and at his next call it comes home, to him
+// of the fight a lance or a splinter sticks in that wall, and at his next call it comes home, to him. Where it flies the road freezes: ice comes up to either
+// side of it, and that hurts, too (wide, px over the ground)
 function iwHung(e, kind, from, rests, way, late = 0, moment = 0) {
-  const T_ = IW_KINDS[kind], still = kind === 'statue', o = { watch: 'hung', kind, x: from[0], y: from[1], way: bdUnit(...way), rests: rests.map(Math.round), born: cb.g + late, called: null, stuck: false, home: false, done: false, missed: 0 }; if (still) [o.x, o.y] = o.rests;
+  const T_ = IW_KINDS[kind], still = kind === 'statue', o = { watch: 'hung', kind, x: from[0], y: from[1], way: bdUnit(...way), rests: rests.map(Math.round), born: cb.g + late, called: null, stuck: false, home: false, done: false, missed: 0, run: 0, pairs: 0 }; if (still) [o.x, o.y] = o.rests;
   const at = d => [o.x + o.way[0] * d, o.y + o.way[1] * d], row = () => { const n = T_.ways; return (Math.round(Math.atan2(o.way[1], o.way[0]) / 6.2832 * n) % n + n) % n; }, seen = () => !o.done && cb.g >= o.born;
   const pic = () => { const ms = cb.g - o.born; return still ? moment : o.stuck ? 4 : o.called !== null || ms < IW_OUT ? 3 : ms < IW_OUT + IW_STEP ? 0 : Math.floor(ms / 250) % 5 === 4 ? 2 : 1; };
   o.flies = () => !o.done && o.called !== null; o.aims = () => seen() && o.called === null; o.lane = () => o.stuck ? [[o.x, o.y], [e.x, e.y]] : [at(T_.front), iwEnds(...at(T_.front), o.way)];
@@ -149,7 +154,8 @@ function iwHung(e, kind, from, rests, way, late = 0, moment = 0) {
   o.update = step => {
     if (o.done) return; if (o.called === null) { if (!o.stuck && !still) { const u = bdHeld((cb.g - o.born) / IW_OUT, 0, 1); o.x = Math.round(from[0] + (o.rests[0] - from[0]) * u); o.y = Math.round(from[1] + (o.rests[1] - from[1]) * u); } return; }
     const [ax, ay] = at(-T_.back / 2), px = T_.v * step; o.x += o.way[0] * px; o.y += o.way[1] * px; const tip = at(T_.front), flat = (x, y) => ({ x, y: y / LC_LEAN });
-    if (cb.g >= o.missed) { const A = iwMove(T_.of), was = iwHarms(T_.says, kind, (x, y) => segDist(flat(x, y), flat(ax, ay), flat(...tip))[0] < T_.wide + 4, A.flies, ...at(-16)); if (was === 'hurt') { o.breaks(); return; } if (was) o.missed = cb.g + 600; }
+    if (cb.g >= o.missed) { const A = iwMove(T_.of), was = iwHarms(T_.says, kind, (x, y) => segDist(flat(x, y), flat(ax, ay), flat(...tip))[0] < T_.wide, A.flies, ...at(-16)); if (was === 'hurt') { o.breaks(); return; } if (was) o.missed = cb.g + 600; }
+    for (o.run += px; o.run >= 11; o.run -= 11) { const [sx, sy] = iwBeside(o.way, T_.wide); o.pairs++; for (const s of [-1, 1]) { const f = s * ((o.pairs % 2 === 0) === (s > 0) ? 0.86 : 0.45), qx = tip[0] + sx * f, qy = tip[1] + sy * f; if (iwOver(IW_FLOOR, qx, qy, 0) && !avPost(qx, qy, 4, 3)) iwOnce('spike', 16, 26, 8, 22, 5, (o.pairs + s + 1) % 3, qx, qy); } }
     if (o.home && lcFar(o.x, o.y, e.x, e.y) < 22 || avPost(...tip, 4, 5)) o.breaks();
     else if (!o.home && !iwOver(IW_FLOOR, ...tip)) { if (!iwOf().roused || still) { o.breaks(); return; } o.stuck = true; o.called = null; [o.x, o.y] = avKept(IW_FLOOR, ...tip).map(Math.round); o.rests = [o.x, o.y]; cb.shake = { from: cb.real, ms: 60, amp: 1 }; iwChips(o.x, o.y, 2, 4, 6); }
   };
@@ -220,7 +226,7 @@ function iwSets(e, a) {                                // down, like a runner
 function iwRuns(e, a, step) {
   const K = iwOf(), A = iwMove('twice'), d = Math.hypot(K.goal[0] - e.x, K.goal[1] - e.y), px = Math.min(d, IW_RUN * step), left = d - px; if (d > 0) { e.x += (K.goal[0] - e.x) / d * px; e.y += (K.goal[1] - e.y) / d * px; } K.ran += px;
   if (K.ran >= IW_EVERY && left > (K.left > 0 ? 14 : 40)) { K.ran -= IW_EVERY; const at = [e.x - K.way[0] * 6, e.y - K.way[1] * 6]; iwHung(e, 'statue', at, at, K.way, 0, Math.floor(iwPose(e, a)[1] / 2) % 4); }
-  if (Math.random() < step / 100) iwChips(e.x - K.way[0] * 8, e.y - K.way[1] * 8, 1, 4, 3); if (cb.g >= (a.missed ?? 0) && iwHarms(A.name, 'run', (x, y) => lcFar(x, y, e.x, e.y) < IW_BROAD + 5, A.dmg, e.x - K.way[0] * 6, e.y - K.way[1] * 6)) a.missed = cb.g + 600; if (left > 1) return;
+  if (Math.random() < step / 100) iwChips(e.x - K.way[0] * 8, e.y - K.way[1] * 8, 1, 4, 3); if (cb.g >= (a.missed ?? 0) && iwHarms(A.name, 'run', (x, y) => lcFar(x, y, e.x, e.y) < IW_BROAD + 2, A.dmg, e.x - K.way[0] * 6, e.y - K.way[1] * 6)) a.missed = cb.g + 600; if (left > 1) return;
   [e.x, e.y] = K.goal.map(Math.round); cb.shake = { from: cb.real, ms: 160, amp: 2 }; iwChips(e.x, e.y, 7, 10, 4, 0, [K.way[0] * 70, K.way[1] * 70]); K.goal = [e.x, e.y]; K.ends = K.goal; const mid = q => Math.hypot(q[0] - 120, q[1] - 175);
   for (const s of [1, -1]) { const q = avKept(IW_ROOM, e.x - K.way[1] * IW_SLIDES * s, e.y + K.way[0] * IW_SLIDES * s); if (!avPost(...q, 14, 5) && mid(q) < mid(K.ends) || K.ends === K.goal) K.ends = q; } iwEnter(e, a, 'skids');             // to the side where there is more of the floor
 }
@@ -230,9 +236,13 @@ function iwFloor(ctx) {
   const K = cb.watch; if (!K?.on) return; const e = iwIt();
   if (K.froze !== null) { const n = Math.min(5, Math.floor((cb.g - K.froze) / 130)), f = K.thaws === null ? n : Math.min(n, 5 - Math.floor((cb.g - K.thaws) / 190)); if (f >= 0) blit(ctx, IW_PIC.frost, f * 240, 0, 240, 304, 0, 0); }
   if ($('ground').value.startsWith('temple')) blit(ctx, IW_PIC.gate, 0, (K.cracked === null ? 0 : cb.g - K.cracked < 900 ? 1 : 2) * 56, 240, 56, 0, 0);
-  for (const o of cb.objs) if (o.floor && o.until > cb.g) o.floor(ctx); K.mark?.draw(ctx); if (K.calling > 0 && e && !e.dead) for (const o of iwAll('hung')) if (o.called === null) iwDashes(ctx, ...o.lane());
+  for (const o of cb.objs) if (o.floor && o.until > cb.g) o.floor(ctx); K.mark?.draw(ctx); if (K.calling > 0 && e && !e.dead) for (const o of iwAll('hung')) if (o.called === null) iwLanes(ctx, o);
 }
-function iwDashes(ctx, [ax, ay], [bx, by]) {           // where it will go: a red dash runs along that line, over the floor, 7 px long and 6 px apart
+function iwBeside([ux, uy], half) { const q = Math.hypot(ux, uy / LC_LEAN) || 1; return [-uy / LC_LEAN / q * half, ux / q * half * LC_LEAN]; }                    // so far to one side of that way, over the ground
+function iwLanes(ctx, o) {                             // where it will go, and how broad: dashes along either side of its way
+  const [a, b] = o.lane(), [sx, sy] = iwBeside([b[0] - a[0], b[1] - a[1]], IW_KINDS[o.kind].wide); for (const s of [-1, 1]) iwDashes(ctx, [a[0] + sx * s, a[1] + sy * s], [b[0] + sx * s, b[1] + sy * s]);
+}
+function iwDashes(ctx, [ax, ay], [bx, by]) {           // a red dash runs along that line, over the floor, 7 px long and 6 px apart
   const long = Math.hypot(bx - ax, by - ay), [ux, uy] = bdUnit(bx - ax, by - ay), on = cb.g * 0.07 % 13; ctx.fillStyle = LC_RED; for (let d = 0; d < long; d++) if (((d - on) % 13 + 13) % 13 < 7) ctx.fillRect(Math.round(ax + ux * d), Math.round(ay + uy * d), 2, 2);
 }
 
@@ -264,7 +274,7 @@ function iwBot(h) {
   if (h.held) { if (cb.g >= cb.botNext && cb.g - h.held.by.still > 420) { cb.botNext = cb.g + 230; cbTap(); } return still(); }
   if (iwAll('halt').some(o => { const gap = lcFar(h.x, h.y, o.x, o.y) - o.r(); return gap > -12 && gap < 30; })) return still();
   const red = [], lane = (p, q, w) => red.push((x, y) => segDist({ x, y: y / LC_LEAN }, { x: p[0], y: p[1] / LC_LEAN }, { x: q[0], y: q[1] / LC_LEAN })[0] < w); if (K.mark && K.mark.landed === null) red.push(K.mark.holds); if (st === 'runs') lane([e.x, e.y], K.goal, IW_BROAD + 8);
-  for (const o of iwAll('hung')) if (o.flies()) lane([o.x, o.y], [o.x + o.way[0] * 90, o.y + o.way[1] * 90], IW_KINDS[o.kind].wide + 6); else if (K.calling > 0) lane(...o.lane(), IW_KINDS[o.kind].wide + 6); for (const o of iwAll('icicle')) if (K.calling > 0 || o.called !== null) red.push(o.holds);
+  for (const o of iwAll('hung')) if (o.flies()) lane([o.x, o.y], [o.x + o.way[0] * 90, o.y + o.way[1] * 90], IW_KINDS[o.kind].wide + 2); else if (K.calling > 0) lane(...o.lane(), IW_KINDS[o.kind].wide + 2); for (const o of iwAll('icicle')) if (K.calling > 0 || o.called !== null) red.push(o.holds);
   const near = (x, y) => [[0, 0], [5, 0], [-5, 0], [0, 4], [0, -4]].some(([dx, dy]) => red.some(is => is(x + dx, y + dy)));
   if (red.length && near(h.x, h.y)) {                  // the nearest place that is not red
     let best = null, least = 1e9; for (let i = 0; i < 24; i++) for (const r of [10, 18, 28, 40, 54, 70]) { const [ux, uy] = uv(i * 15), x = h.x + ux * r, y = h.y + uy * r; if (r < least && !blocked(x, y, 5) && !near(x, y)) { least = r; best = [x, y]; } }

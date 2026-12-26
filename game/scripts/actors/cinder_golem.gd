@@ -43,7 +43,7 @@ const OWN := {
 }
 const STEP_MS := 83                                    # a drawing
 const HARM := {"klang": 1.1, "sword": 0.8, "anvil": 1.4, "ray": 0.9, "blast": 1.1, "iron": 0.7, "splinter": 0.9}
-const TURNS := [["swords", "anvil", "bellows"], ["great", "swords", "anvil", "bellows"]]                                # in turn, in each half
+const TURNS := [["swords", "klang", "anvil", "bellows"], ["great", "swords", "klang", "anvil", "bellows"]]                                # in turn, in each half
 const SOFT := {"dazed": 1.5, "stub": 1.5, "reels": 1.5, "bonked": 1.5, "chokes": 1.5}                                  # so much a blow does then
 const HURT := {"sword": 0.02, "forge": 0.055, "bonk": 0.05, "choke": 0.04, "great": 0.11}                              # of its HP: its own works
 const GROUND := Smithy.GROUND
@@ -53,7 +53,8 @@ const HP := 1650
 const WALKS := [50.0, 58.0]                            # px a second,
 const STRIDE := 3.8                                    # and so many px for a drawing of its walk
 const NEAR := 58.0                                     # px over the ground: as near as this it gets the hammer,
-const CLOSE := 118.0                                   # and as near as this it comes for its bellows
+const CLOSE := 118.0                                   # and as near as this it comes for its bellows,
+const HAMMERS := 78.0                                  # or, when it is its hammer's turn, for that
 const HITS := [Vector2(45, 4), Vector2(25, 15), Vector2(-9, 18), Vector2(-38, 10), Vector2(-45, -4), Vector2(-25, -15), Vector2(9, -18), Vector2(38, -10)]                    # there its hammer comes down
 const GRIPS := [Vector2(39, -8), Vector2(42, 5), Vector2(20, 16), Vector2(-13, 17), Vector2(-39, 8), Vector2(-42, -5), Vector2(-20, -16), Vector2(13, -17)]                 # there its hand lets go,
 const LETS_GO := 50.0                                  # so high up
@@ -62,6 +63,7 @@ const STACK := [Vector2(-4, -90), Vector2(2, -90), Vector2(14, -87), Vector2(17,
 const KLANG := 30.0                                    # px: as wide as this its blow is,
 const LUNGE := 40.0                                    # and so far it steps for that
 const KLANGS := [1, 3]
+const BLOWS := [2, 3]                                  # and so many when it has come for that
 const THROWS := [3, 5]
 const BEHIND := Vector2(0, -15)                        # of the anvil: there it works
 const FOLLOWS := [56.0, 62.0]                          # px a second: the shadow (he walks 76)
@@ -75,7 +77,8 @@ const KEEPS := 62.0                                    # (the golem doesn't come
 const STROKES := [3, 4]
 const TINGS := [2, 3]
 const RAY := 124.0                                     # px over the ground
-const RAY_WIDE := 13.0
+const RAY_WIDE := 18.0
+const GUARD_WIDE := 10.0                               # half as wide as the guard of the great sword (the rest of it is its blade)
 const REACH := 152.0                                   # of its bellows,
 const FAN := 0.55                                      # so far to either side
 const OPENS := 0.56                                    # of its breath: then its grate stands open
@@ -321,7 +324,7 @@ func _next(hero: Hero) -> void:
 		_enter("raises")
 		return
 	attack = turns[turn_i % turns.size()]
-	if attack == "bellows" and to > CLOSE and not walked:
+	if to > float({"bellows": CLOSE, "klang": HAMMERS}.get(attack, INF)) and not walked:
 		walked = true
 		_enter("walks")
 		return
@@ -337,6 +340,11 @@ func _begin_turn(hero: Hero) -> void:
 		"swords":
 			left_ = THROWS[int(roused)]
 			_draws(hero)
+		"klang":                                       # it goes after him with its hammer
+			since = 0
+			left_ = BLOWS[int(roused)]
+			_aims_at(hero)
+			_enter("raises")
 		"anvil":
 			_goes(anvil.global_position + BEHIND, _lifts)
 		"bellows":
@@ -389,7 +397,7 @@ func _own(t: int, hero: Hero) -> void:
 			var to := hero.global_position - global_position
 			_face(to)
 			_walks(_way(to))
-			if (over or Smithy.far(hero.global_position, global_position) < CLOSE - 12.0) and _stood():
+			if (over or Smithy.far(hero.global_position, global_position) < (CLOSE - 12.0 if attack == "bellows" else HAMMERS - 8.0)) and _stood():
 				_begin_turn(hero)
 		"goes":
 			var to := goal - global_position
@@ -822,7 +830,7 @@ func _hauls(_hero: Hero) -> void:
 	## The shape of it is there before the iron is.
 	var g := Smithy.Great
 	rays[0].mark(Vector2(g.MIDDLE, g.AT.y + 2.0), g.BLADE, Vector2(0, g.CELL.y - 6.0))
-	rays[1].mark(Vector2(g.MIDDLE - g.ARMS, g.AT.y + 45.0), 7.0, Vector2(g.ARMS * 2.0, 0))
+	rays[1].mark(Vector2(g.MIDDLE - g.ARMS, g.AT.y + 45.0), GUARD_WIDE, Vector2(g.ARMS * 2.0, 0))
 	for i in 2:
 		rays[i].lean = 1.0
 	_enter("hauls")
@@ -868,7 +876,7 @@ func _shakes(hero: Hero) -> void:
 		var o := Vector2(Smithy.Great.MIDDLE, Smithy.Great.FLAWS[i])
 		var to := hero.global_position - o
 		for way: Vector2 in [to, Vector2(-to.x, to.y)]:
-			rays[n].mark(o, 9.0, _until(o, way.normalized()))
+			rays[n].mark(o, 16.0, _until(o, way.normalized()))
 			rays[n].lean = GROUND.y
 			n += 1
 	marker.visible = false

@@ -339,7 +339,7 @@ class Pool extends Sprite2D:
 class Blade extends Node2D:
 	## One stroke, and it comes out of every one of them.
 	const REACH := 84.0                                # px, over the ground
-	const BROAD := 9.0
+	const BROAD := 18.0
 	const MS := [60, 83, 83, 260, 83]                  # its point, all of it, a little further, there it stands, back it goes
 	var it: HollowKeeper
 	var pool: Pool
@@ -398,8 +398,8 @@ class Blade extends Node2D:
 class Wave extends Node2D:
 	## The Flare Slash. It isn't gold any more.
 	const FAST := 230.0                                # px a second, over the ground
-	const BROAD := 9.0
-	const TOLD := 420                                  # ms: so long the line lies there
+	const BROAD := 18.0                                # to either side: as broad as one sees it
+	const TOLD := 560                                  # ms: so long the line lies there (Lio can walk out of it)
 	var it: HollowKeeper
 	var way := 0
 	var told := Game.now()
@@ -427,7 +427,6 @@ class Wave extends Node2D:
 		if not gold_:
 			w.lane.mark(from, BROAD, w.u * edge(from, w.u))
 			w.lane.z_index = -2
-			w.lane.aims = true
 		w.lane.visible = not gold_
 		parent.add_child(w.lane)
 		parent.add_child(w)
@@ -458,7 +457,7 @@ class Wave extends Node2D:
 		position += u * FAST * (1.5 if gold else 1.0) * dt
 		shown.frame = way * 6 + (3 if gold else 0) + t / 60 % 3
 		var hero := Lesson.hero_of(self)
-		if hero and not harmless and Lesson.far(hero.global_position, position) < 11.0:
+		if hero and not harmless and Lesson.far(hero.global_position, position) < BROAD:
 			harmless = it.harms(hero, "wave", position - u * 8.0)
 		if not Burden.ARENA.grow(26).has_point(position):
 			lane.queue_free()

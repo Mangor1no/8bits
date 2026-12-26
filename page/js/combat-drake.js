@@ -29,7 +29,7 @@ const MD_WALKS = [0.032, 0.056], MD_STRIDE = [2.67, 4.67], MD_CLOSE = 112;      
 const MD_WHUMP = 34, MD_HANGS = 42, MD_FOLLOWS = 0.052, MD_OVER = [0.22, 380], MD_IN = 26;                // px: as wide as this it comes down, from so high; px a ms: so fast it comes after him up there, and so fast over to him at first, so long; px: so far in the lava comes
 const MD_STONE = [50, 68], MD_BACK = 42;               // px over the ground: so far from it the golden stone is; px: so high its back is
 const MD_SPIN = 0.042, MD_TOOMUCH = 126, MD_LEADS = 35;                                                  // degrees a ms: its lava goes round after him; with so much the one way it loses its balance; so far behind him it begins
-const MD_SPEWS = [84, 144], MD_BROAD = 11;             // px over the ground: so far its lava goes, at the least and at the most; so broad
+const MD_SPEWS = [84, 144], MD_BROAD = 18;             // px over the ground: so far its lava goes, at the least and at the most; so broad
 const MD_CLUB = 72, MD_SMASH = 25, MD_BACKS = 46;      // px over the ground: so far behind it its club comes down, so wide, and so far it steps back for that
 const MD_FAST = 0.22, MD_WINGED = 17, MD_DRIFTS = 0.12, MD_HOVERS = 22, MD_SWOOPS = 3, MD_PUFFS = 2;     // px a ms: it swoops, and gets into line with him before
 const MD_JET = 84, MD_FAN = 24, MD_BLOWING = 560, MD_THRUST = 0.195, MD_FLOATS = 7;                      // px over the ground, degrees to either side, ms: its breath; px a ms: and it goes the other way
@@ -233,7 +233,7 @@ const mdMouth = deg => { const [x, y] = uv(deg); return [65 * x, 32.5 * y - 17.5
 function mdAhead(e) { const h = cb.hero, [ux, uy] = ssToward(e.aim), far = bdHeld(ssFar(h.x, h.y, e.x, e.y) + 12, ...MD_SPEWS); mdLane(e.x + ux * 24, e.y + uy * 24, e.x + ux * far, e.y + uy * far, MD_BROAD); }
 function mdBreathes(e, a) {
   const K = mdOf(), h = cb.hero, to = Math.atan2((h.y - e.y) / SS_FLAT, h.x - e.x) * 180 / Math.PI, off = angDiff(to, e.aim); K.lane = null; K.way = Math.abs(off) > MD_LEADS * 0.6 ? e.aim : to - (Math.sign(off) || 1) * MD_LEADS; K.wound = 0; K.cracked = 0; K.left = 0;          // he has left already: it comes after him
-  Object.assign(K.stream, { on: true, born: cb.g, up: mdMouth(K.way), way: K.way, reach: MD_SPEWS[0], thin: 3.6, thick: 7.6, falls: true }); mdSide(e); mdEnter(e, a, 'breathes');
+  Object.assign(K.stream, { on: true, born: cb.g, up: mdMouth(K.way), way: K.way, reach: MD_SPEWS[0], thin: 4.4, thick: 11, falls: true }); mdSide(e); mdEnter(e, a, 'breathes');
 }
 const mdSide = e => { const K = mdOf(); K.way = angDiff(K.way, 0); K.side = ((Math.round(K.way / 15) % 24) + 24) % 24; e.aim = glDir(K.way) * 45; };          // it is seen from 24 sides then
 function mdRound(e, a, ms, step) {
@@ -241,7 +241,7 @@ function mdRound(e, a, ms, step) {
   K.way += by; if (Math.abs(off) > 2.3) K.wound = Math.sign(by) === Math.sign(K.wound) || !K.wound ? K.wound + by : by; mdSide(e); S.way = K.way; S.up = mdMouth(K.way);                                          // the one way, and on, and on
   S.reach = mdStops(e, S.reach + bdHeld(bdHeld(ssFar(h.x, h.y, e.x, e.y) + 8, ...MD_SPEWS) - S.reach, -0.11 * step, 0.11 * step)); const [ux, uy] = ssToward(K.way), end = [e.x + ux * S.reach, e.y + uy * S.reach];
   if (ms > 200 && cb.g - K.dripped > 170 && mdRim(...end) > 4) { K.dripped = cb.g; mdPuddle(end[0] + Math.random() * 6 - 3, end[1] + Math.random() * 4 - 2); }
-  if (ms > 160 && cb.g >= K.burnt) { const [cx, cy] = uv(K.way), on = (x, y) => { const dx = x - e.x, dy = (y - e.y) / SS_FLAT, along = dx * cx + dy * cy; return along > 18 && along < S.reach + 10 && Math.abs(dx * cy - dy * cx) < MD_BROAD + 3; }, back = Math.max(0, ssFar(h.x, h.y, e.x, e.y) - 12); if (mdHarms('lava', a.A.name, a.A.dmg, on, e.x + ux * back, e.y + uy * back)) K.burnt = cb.g + 620; }
+  if (ms > 160 && cb.g >= K.burnt) { const [cx, cy] = uv(K.way), on = (x, y) => { const dx = x - e.x, dy = (y - e.y) / SS_FLAT, along = dx * cx + dy * cy; return along > 18 && along < S.reach + 10 && Math.abs(dx * cy - dy * cx) < MD_BROAD; }, back = Math.max(0, ssFar(h.x, h.y, e.x, e.y) - 12); if (mdHarms('lava', a.A.name, a.A.dmg, on, e.x + ux * back, e.y + uy * back)) K.burnt = cb.g + 620; }
   const lean = Math.abs(K.wound) / MD_TOOMUCH, n = Math.floor(ms / 150); if (lean > 0.55 && n !== K.cracked) { K.cracked = n; mdShards(e.x + Math.random() * 40 - 20, e.y + 4, 1, MD_BLACK, 0, 20); mdShakes(1, 80); } if (lean >= 1) { S.on = false; mdPuff(e.x + S.up[0], e.y + S.up[1], 2); mdEnter(e, a, 'topples'); }         // it slips; and over it goes
 }
 function mdStops(e, reach) { const [ux, uy] = ssToward(mdOf().way), all = avCols(); for (let far = 32; far < reach; far += 4) if (all.some(c => mdIn(c, e.x + ux * far, e.y + uy * far, 3, 3, 3, 3))) return far - 4; return reach; }          // a column stops it
@@ -255,7 +255,9 @@ function mdSpat(ctx, e) {                              // what comes out of its 
   const S = mdOf().stream; if (!S.on || e.dead) return; const t = cb.g - S.born, [ux, uy] = ssToward(S.way), to = [ux * S.reach, uy * S.reach], n = Math.max(3, Math.floor(Math.hypot(to[0] - S.up[0], to[1] - S.up[1]) / 5)), out = Math.min(n, Math.floor(t / 14)), y0 = e.y - (S.falls ? 0 : e.gbLift || 0);
   for (let layer = 0; layer < 3; layer++) for (let i = 0; i < out; i++) {
     const u = i / n; let x = S.up[0] + (to[0] - S.up[0]) * u, y = S.up[1] + (to[1] - S.up[1]) * u, r = S.thin + (S.thick - S.thin) * u + 0.9 * Math.sin(t * 0.03 - i * 1.1); if (S.falls) y -= 9 * Math.sin(Math.PI * u); else { r *= 1 - 0.5 * Math.max(0, u - 0.7) / 0.3; y += 1.6 * Math.sin(t * 0.024 - i * 0.7) * u; }
-    blit(ctx, MD_PIC.stream, bdHeld(Math.round(r) - 2, 0, 11) * 32, layer * 32, 32, 32, Math.round(e.x + x) - 16, Math.round(y0 + y) - 16);
+    for (const side of S.falls ? [-1, 1] : [0]) {      // (lava comes in two strands, one round the other)
+      const w = side * u * (6 + 1.5 * Math.sin(t * 0.012 - i * 0.5)); blit(ctx, MD_PIC.stream, bdHeld(Math.round(r) - 2, 0, 11) * 32, layer * 32, 32, 32, Math.round(e.x + x - uy / SS_FLAT * w) - 16, Math.round(y0 + y + ux * SS_FLAT * w) - 16);
+    }
   }
   if (S.falls && out >= n) blit(ctx, MD_PIC.splash, Math.floor(t / 66) % 4 * 72, 0, 72, 56, Math.round(e.x + to[0]) - 36, Math.round(e.y + to[1]) - 40);
 }
@@ -263,7 +265,7 @@ function mdSpat(ctx, e) {                              // what comes out of its 
 // ---- The Tail: it turns its back on him, and steps so that its club comes down on him, or as near to that as it gets
 function mdAims(e) {
   const K = mdOf(), h = cb.hero; e.aim = ssSees(e.x - h.x, e.y - h.y); const [ux, uy] = ssToward(e.aim), cx = -ux * MD_CLUB, cy = -uy * MD_CLUB, here = mdAct(e)?.st === 'winds' ? K.from : [e.x, e.y], at = { x: here[0], y: here[1] }; ssGoes(at, [h.x - cx, h.y - cy], MD_BACKS); K.goal = mdStand(at.x, at.y);
-  K.at = [Math.round(K.goal[0] + cx), Math.round(K.goal[1] + cy)]; mdMarks(...K.at, MD_SMASH); mdLane(K.goal[0] + cx * 0.4, K.goal[1] + cy * 0.4, K.goal[0] + cx * 0.8, K.goal[1] + cy * 0.8, 9);
+  K.at = [Math.round(K.goal[0] + cx), Math.round(K.goal[1] + cy)]; mdMarks(...K.at, MD_SMASH); mdLane(K.goal[0] + cx * 0.4, K.goal[1] + cy * 0.4, K.goal[0] + cx * 0.8, K.goal[1] + cy * 0.8, 16);
 }
 function mdClubs(e, a) {
   const K = mdOf(), [x, y] = K.at, was = [K.mark, K.lane]; a.did = true; K.left = 0; for (const m of was) m.landed = cb.g; mdShakes(6, 320); mdOnce('crack', 80, 44, 40, 22, 5, 380, x, y, 0, 'low'); mdShards(x, y, 10, [...MD_BLACK, ...MD_HOT]); [[-20, 0], [20, 0], [-10, 7], [12, -7]].forEach(([dx, dy]) => mdPuff(x + dx, y + dy, 2));

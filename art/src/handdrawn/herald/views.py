@@ -1,5 +1,5 @@
 """What lies over what in each of his eight views: the solids sort themselves out (drawing.Eye), the lines between them go round the near ones."""
-from .drawing import Eye, arm, canvas, head, horn, robe, tabard
+from .drawing import Eye, arm, canvas, halfway, head, horn, robe, swoosh, tabard
 from .skeleton import YAWS, View, staged
 
 VIEWS = {name: View(yaw) for name, yaw in YAWS.items()}
@@ -23,6 +23,8 @@ def draw(name, pose):
     far = 'left' if v.c > .3 else 'right' if v.c < -.3 else None
     order = [n for n in PARTS if n not in pose.gone]
     parts = [p for p in e.parts(order, {f'{far} {n}' for n in ('sleeve', 'arm', 'hand')}).values() if p.mask.getbbox()]
+    if pose.sweep:                                  # over him where it goes by on our side of him
+        parts.insert(len(parts) if v.near(*halfway(pose)[:2]) > 0 else 0, swoosh(cv, v, pose))
     for p in parts:
         p.view = v
     return parts

@@ -444,7 +444,7 @@ class Fire extends Node:
 	const TAIL := 95.0                                 # px: so long it burns behind its front
 	var it: CinderGolem
 	var lines: Array = []                              # of each: where it begins, and its way
-	var wide := 13.0
+	var wide := 18.0
 	var born := Game.now()
 	var lit := 0
 
@@ -464,7 +464,7 @@ class Fire extends Node:
 		var left := false
 		while lit * EACH <= front:
 			for l in lines:
-				_burns(l, lit * EACH + 6.0)
+				_burns(l, lit * EACH + 6.0, 0.45 if lit % 2 else -0.45)
 			lit += 1
 		for l in lines:
 			var way: Vector2 = l[1] / GROUND
@@ -477,11 +477,11 @@ class Fire extends Node:
 		if not left:
 			queue_free()
 
-	func _burns(l: Array, far_: float) -> void:
+	func _burns(l: Array, far_: float, side: float) -> void:                                # (by turns left and right: as broad as it was red)
 		var way: Vector2 = l[1] / GROUND
 		if far_ > way.length():
 			return
-		var at: Vector2 = l[0] + way.normalized() * far_ * GROUND + Vector2(randf_range(-2, 2), randf_range(-2, 2))
+		var at: Vector2 = l[0] + (way.normalized() * far_ + way.normalized().orthogonal() * side * wide) * GROUND + Vector2(randf_range(-2, 2), randf_range(-2, 2))
 		if FLOOR.grow(6).has_point(at):
 			Smithy.once(get_parent(), "flame", Vector2i(44, 60), Vector2i(22, 54), at, 2 if far_ < 34.0 else 1 if far_ < 80.0 else 0, 0, 52)
 			for i in 3:
@@ -720,7 +720,7 @@ class Splinter extends Sprite2D:
 		left -= FAST * dt
 		frame = 12 + Game.now() / 42 % 12
 		var hero := Lesson.hero_of(self)
-		if hero and Smithy.far(hero.global_position, position) < 13.0:
+		if hero and Smithy.far(hero.global_position, position) < 16.0:
 			it.harms(hero, "splinter", position - way * 10.0)
 			left = 0.0
 		if left <= 0.0:

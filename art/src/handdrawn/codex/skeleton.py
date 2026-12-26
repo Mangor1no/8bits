@@ -25,11 +25,13 @@ class Pose:
     the ink has run, 0 to 1, round and round; sway: so far its hem is off to the front and to its right. ruffle: its pages stand on end, 0 to 1. sink: so far it has gone down into its pool; pour: how big
     that is. scan: where in the line its eyes are, -1 to 1. spread: its fingers. flat: 0 to 1, its head is off, and lies at `bed`, tipped back by
     `slope`: on the pool, or in its hands. thin: 0 to 1, the ink runs out of it, afloat: 0 to 1, its pages lie on
-    the pool. eye: 'look', 'wide', 'read', 'mad', 'shut', 'dizzy', 'sad' or 'blank'. swept: what went too fast to be seen since the drawing before: 'right' or 'left'. gone: what isn't there. seen: what a view
+    the pool. eye: 'look', 'wide', 'read', 'mad', 'shut', 'dizzy', 'sad' or 'blank'. swept: what went too fast to be seen since the drawing before: 'right' or 'left'. sweep: the way its right hand came (and the
+    left one, on its own side): from where, and by where: each leaves a smear in the air. gone: what isn't there. seen: what a view
     shows otherwise. before: the poses that led here."""
 
-    def __init__(self, rh=None, lh=None, elbows=None, hands=('loose', 'loose'), ways=(None, None), holds=False, eye='look', swept=(), gone=(), seen=None, before=(), **kw):
+    def __init__(self, rh=None, lh=None, elbows=None, hands=('loose', 'loose'), ways=(None, None), holds=False, eye='look', swept=(), gone=(), seen=None, before=(), sweep=(), **kw):
         self.rh, self.lh, self.elbows, self.hands, self.ways, self.holds, self.eye, self.swept, self.gone, self.seen, self.before = rh, lh, elbows or {}, hands, ways, holds, eye, swept, gone, seen or {}, before
+        self.sweep = sweep
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:

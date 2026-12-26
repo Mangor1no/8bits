@@ -12,6 +12,7 @@
     word      the letters of his orders, 10 x 12: as they come out of the horn, as they stand there, as they lie on the floor
     gate      240 x 74: a portcullis, its teeth at the lower edge
     crash     40 x 26, its foot at (20, 22): 6 where that comes down
+    flag      36 x 48, its bed at (18, 38), a row for each of two sizes: 8 a flagstone that this throws out of its bed, to either side of it
     night     132 x 116, its middle at (66, 74), a piece of the night: 3 it comes down, 4 it lies there, 4 it is cut open
     bump      30 x 26, its foot at (15, 22): 4 somebody is under it
     fire      26 x 38, its foot at (13, 35): 1 a basket of iron, 3 it is lit, 6 it burns
@@ -292,13 +293,14 @@ def mark(i):
 
 
 # ---- the letters of his orders, cut in ivory
-ABC = 'ACEFGHIKLMNOPRSTWXY?.'
+ABC = 'ACEFGHIKLMNOPRSTWXY?.B'
 FONT = {
     'A': '..##.. .####. ##..## ##..## ###### ##..## ##..## ##..##', 'E': '###### ##...# ##.... ####.. ##.... ##.... ##...# ######', 'F': '###### ##...# ##.... ####.. ##.... ##.... ##.... ####..', 'G': '.####. ##..## ##.... ##.### ##..## ##..## ##..## .####.',
     'H': '##..## ##..## ##..## ###### ##..## ##..## ##..## ##..##', 'I': '.####. ..##.. ..##.. ..##.. ..##.. ..##.. ..##.. .####.', 'K': '##..## ##.##. ####.. ###... ####.. ##.##. ##..## ##..##', 'L': '####.. .##... .##... .##... .##... .##... .##..# ######',
     'M': '##..## ###### ###### ##..## ##..## ##..## ##..## ##..##', 'N': '##..## ###.## ###### ##.### ##..## ##..## ##..## ##..##', 'O': '.####. ##..## ##..## ##..## ##..## ##..## ##..## .####.', 'P': '#####. ##..## ##..## #####. ##.... ##.... ##.... ####..',
     'R': '#####. ##..## ##..## #####. ####.. ##.##. ##..## ##..##', 'S': '.##### ##...# ##.... .####. ....## #...## ##..## .####.', 'T': '###### #.##.# ..##.. ..##.. ..##.. ..##.. ..##.. .####.', 'W': '##..## ##..## ##..## ##..## ##..## ###### ###### ##..##',
     'Y': '##..## ##..## ##..## .####. ..##.. ..##.. ..##.. .####.', 'C': '.####. ##..## ##.... ##.... ##.... ##.... ##..## .####.', 'X': '##..## ##..## .####. ..##.. ..##.. .####. ##..## ##..##',
+    'B': '#####. ##..## ##..## #####. ##..## ##..## ##..## #####.',
     '?': '.####. ##..## ....## ...##. ..##.. ..##.. ...... ..##..', '.': '...... ...... ...... ...... ...... ...... ..##.. ..##..',
 }
 
@@ -374,6 +376,74 @@ def crash(i):
         y = 18 * t * (1.3 - t) * (.5 + mess(n, 9)) * 1.6
         px[round(x), round(y)] = (196, 190, 214)
     return paint((40, 26), {q: c for q, c in px.items() if -20 <= q[0] < 20 and -3 <= q[1] < 23}, (20, 22))
+
+
+# ---- a flagstone of the wall-walk, thrown out of its bed and back into it
+STONE = {'top': (74, 66, 108), 'lit': (112, 102, 152), 'low': (52, 46, 80), 'face': (40, 35, 62), 'edge': (17, 13, 29), 'bed': (20, 16, 34), 'rim': (62, 55, 90)}
+FLIES = [(2, 8, 3), (10, 24, 9), (17, 46, 17), (20, 62, 21), (15, 40, 12), (6, 16, -6), (1, 5, -4), (0, 0, 0)]     # how high its middle is, how far it is tipped up, and to one side (degrees), drawing by drawing
+
+
+def flag(row, i):
+    """36 x 48: up goes the edge that is nearer to the gate, all of it hangs there on end, and it falls flat again. Its bed is dark as long as it is out of it."""
+    wide, deep, thick = (12.5, 8.5, 4.4) if row == 0 else (8.5, 8, 4.0)
+    up, tip, lean = FLIES[i]
+    a, b = math.radians(tip), math.radians(lean if row == 0 else -lean)
+    px = {}
+
+    def spot(x, y, z):                              # the stone turns about its middle, from left to right; y goes back, z up
+        yy, zz = y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a)
+        sx, sz = x, zz + yy * FLAT
+        return sx * math.cos(b) - sz * math.sin(b), sx * math.sin(b) + sz * math.cos(b) + up
+
+    def face(corners, tone):
+        n = len(corners)
+        for x in range(-18, 18):
+            for v in range(-10, 38):
+                inside = False
+                for k in range(n):
+                    (ax, ay), (bx, by) = corners[k], corners[(k + 1) % n]
+                    if (ay > v + .5) != (by > v + .5) and x + .5 < (bx - ax) * (v + .5 - ay) / (by - ay) + ax:
+                        inside = not inside
+                if inside:
+                    px[x, v] = tone(x, v)
+    if i < 7:                                       # the bed
+        for x in range(-round(wide), round(wide)):
+            for v in range(-round(deep * FLAT), round(deep * FLAT) + 1):
+                px[x, v] = STONE['rim'] if v == -round(deep * FLAT) else STONE['bed']
+    stone = {}
+    for name, corners in (('top', [spot(-wide, -deep, thick), spot(wide, -deep, thick), spot(wide, deep, thick), spot(-wide, deep, thick)]),
+                          ('face', [spot(-wide, -deep, 0), spot(wide, -deep, 0), spot(wide, -deep, thick), spot(-wide, -deep, thick)])):
+        keep, px_ = dict(px), px
+        px.clear()
+        face(corners, lambda x, v: name)
+        for q in px:
+            stone[q] = name
+        px.clear()
+        px.update(keep)
+    dark = tip > 30                                 # (on end it turns its top to us, away from the light above)
+    for (x, v), name in stone.items():
+        at = STONE['face'] if name == 'face' else STONE['low'] if dark and mess(x // 6, v // 4, row) > .7 else STONE['top'] if not mess(x // 5, v // 3, row + 2) > .8 else STONE['low']
+        if name == 'top' and stone.get((x, v + 1)) != 'top' or stone.get((x - 1, v)) != name and name == 'top':
+            at = STONE['lit']
+        px[x, v] = at
+    for x, v in list(stone):
+        for u, w in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + u, v + w) not in stone:
+                px[x + u, v + w] = STONE['edge']
+    for n in range(7):                              # what it takes along, and the dust as it falls back
+        x = (wide + 2) * (mess(n, row, 5) * 2 - 1)
+        if 0 < i < 6:
+            z = (up * .8 + 6 * mess(n, 7)) * (.4 + .8 * mess(n, 8)) - (4 if i > 3 else 0)
+            if z > 0:
+                px[round(x), round(z)] = STONE['lit'] if n % 3 else (190, 182, 214)
+        elif i >= 6:
+            for s in (-1, 1):
+                r = 2.2 if i == 6 else 1.2
+                for u in range(-2, 3):
+                    for w in range(-2, 3):
+                        if math.hypot(u, w) <= r and n < 3:
+                            px[round(s * (wide + 1 + n * .8 + (i - 6) * 1.5)) + u, round(-deep * FLAT + 2 + n * 3) + w] = (112, 104, 142) if u + w > 0 else (146, 138, 176)
+    return paint((36, 48), {q: c for q, c in px.items() if -18 <= q[0] < 18 and -9 <= q[1] < 38}, (18, 38))
 
 
 # ---- a piece of the night
@@ -584,6 +654,7 @@ SHEETS = {
     'word': (3, len(ABC), letter),
     'gate': (1, 1, lambda row, i: gate()),
     'crash': (1, 6, lambda row, i: crash(i)),
+    'flag': (2, 8, flag),
     'night': (1, 11, lambda row, i: night(i)),
     'bump': (1, 4, lambda row, i: bump(i)),
     'fire': (1, 10, lambda row, i: fire(i)),

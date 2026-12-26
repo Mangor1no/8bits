@@ -55,6 +55,62 @@ class Once extends Node2D:
 			picture.frame = f
 
 
+class Swell extends Sprite2D:
+	## The broad wave that her flag throws up: a bow of it runs out from her rock over the water, and thins out.
+	const CELL := Vector2i(236, 176)
+	const FOOT := Vector2i(118, 92)
+	const FIRST := 40.0                                # px over the ground: there it rises,
+	const EACH := 19.0                                 # and so much further it is with every drawing
+	const N := 9                                       # (the last one is only foam)
+	const HALF := 0.593                                # 34 degrees to each side
+	const DEEP := 11.0                                 # px: so far before it and behind it it still carries him off
+	const FLOOR := Rect2(0, 36, 240, 268)
+	var her: Siren
+	var from := Vector2.ZERO
+	var way := 0                                       # one of eight
+	var born := Game.now()
+	var had := false
+
+	static func runs(her_: Siren, way_: int) -> Swell:
+		var s := Swell.new()
+		s.her = her_
+		s.from = her_.global_position.round()
+		s.way = way_
+		s.texture = Game.tex(SHEET % "swell")
+		s.region_enabled = true
+		s.centered = false
+		s.add_to_group("sung")
+		her_.get_parent().add_child(s)
+		s._process(0.0)
+		return s
+
+	func goes() -> void:
+		queue_free()
+
+	func crest() -> float:
+		return FIRST + EACH * (Game.now() - born) / float(STEP)
+
+	func holds(p: Vector2) -> bool:
+		var q := (p - from) / GROUND
+		return absf(q.length() - crest()) <= DEEP and absf(angle_difference(q.angle(), way * PI / 4.0)) <= HALF
+
+	func _physics_process(_dt: float) -> void:
+		var hero := get_tree().get_first_node_in_group("hero") as Hero
+		if not had and hero and not her.dead and Game.now() - born < (N - 1) * STEP and holds(hero.global_position) and not her.dry(hero.global_position):
+			had = her.harms(hero, "swell", from)
+
+	func _process(_dt: float) -> void:
+		var f := (Game.now() - born) / STEP
+		if f >= N:
+			queue_free()
+			return
+		position = (from + Vector2.from_angle(way * PI / 4.0) * GROUND * (FIRST + EACH * f)).round()
+		var corner := position - Vector2(FOOT)
+		var box := Rect2(corner, CELL).intersection(FLOOR)                                             # (not over the wall)
+		offset = box.position - position
+		region_rect = Rect2(Vector2(f * CELL.x, way * CELL.y) + box.position - corner, box.size)
+
+
 class Tide extends Sprite2D:
 	## It runs in over the floor, wave after wave, and lies there. At half her strength it is high, and dark; once she is free it is clear.
 	const RUNS := 1500.0

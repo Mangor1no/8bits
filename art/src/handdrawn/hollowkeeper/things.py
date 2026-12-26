@@ -238,19 +238,20 @@ def blade(i, k):
     x, z = x1 / long, z1 / long
     left = (-z, x) if -z * -.56 + x * .62 > 0 else (z, -x)
     shown = clamp(long / (REACH * .98), .3, 1)
+    broad = math.hypot(math.sin(a), .5 * math.cos(a))       # it lies as flat as the ground does: up or down the picture one sees all its breadth
 
     def b(t, side):
         return x * long * t + left[0] * side, z * long * t + left[1] * side
     parts = []
     if i in (1, 2):                                     # black fire goes ahead of it, and stays behind where it has been
         s = Part(cv, 'smear', edge='W')
-        wide = (13, 7.5)[i - 1]
+        wide = (max(13, 19.5 * broad), max(9, 14 * broad))[i - 1]
         s.fill(curve([b(.08, 2), b(.4, wide * .72), b(.78, wide), (*b(1.02, wide * .52), True), b(.93, 0), (*b(1.02, -wide * .52), True), b(.78, -wide), b(.4, -wide * .72), b(.08, -2)], n=5), 'V')
         s.tone(curve([b(.1, 1), b(.4, wide * .5), b(.8, wide * .66), b(.9, 0), b(.8, -wide * .66), b(.4, -wide * .5), b(.1, -1)], n=5), 'B')
         parts.append(s)
     p = Part(cv, 'sword')
-    w = 5.4
-    tip = 1 - .16 / shown
+    w = max(6.6, 10.4 * broad)
+    tip = 1 - .2 / shown
     p.fill([b(0, w * .92), b(tip, w * .84), b(1, 0), b(tip, -w * .84), b(0, -w * .92)], 'v')
     p.tone([b(0, w * 1.2), b(tip, w), b(1.01, .4), b(1.01, 0), b(tip, w * .5), b(0, w * .56)], 'x')
     p.tone([b(0, w * .56), b(tip, w * .5), b(1, .1), b(tip, w * .2), b(0, w * .22)], 'w')

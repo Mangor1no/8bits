@@ -48,7 +48,7 @@ class Figure(project.Figure):
             return chest(f, side * r, z), chest(f - 4, side * (r + 4), z - 12)
         lies = g(*pose.at[:2], 0)
         return {'robe': (hips.o, lies), 'pool': (lies, g(pose.at[0] + 14, pose.at[1], 0)), 'raft': (lies, g(pose.at[0], pose.at[1] + 12, 0)), 'stuck': (hips.o, hips(6, 0, -14)), 'collar': (chest(-4, 0, 21), chest(-12, 0, 36)), 'tail': (chest(-8, 0, 8), chest(-16, 0, -10)),
-                'body': (chest.o, chest(0, 0, 18)), 'mantle': (chest(0, 0, 21), chest(-10, 0, 16)), 'ribbon': (head(-4, 0, -TALL), head(-4, 0, -TALL - 14)), 'head': (head.o, head(0, 0, 11)), 'drips': (hips.o, hips(0, 0, 10))}[part]
+                'body': (chest.o, chest(0, 0, 18)), 'mantle': (chest(0, 0, 21), chest(-10, 0, 16)), 'ribbon': (head(-4, 0, -TALL), head(-4, 0, -TALL - 14)), 'head': (head.o, head(0, 0, 11)), 'drips': (hips.o, hips(0, 0, 10)), 'left smear': (chest(6, -14, 10), chest(16, -8, 10)), 'right smear': (chest(6, 14, 10), chest(16, 8, 10))}[part]
 
 
 def job(view):

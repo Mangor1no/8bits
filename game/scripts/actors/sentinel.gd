@@ -31,7 +31,7 @@ const RUSHES := [56.0, 150.0]                          # px: it rushes from betw
 const RUSH := 144.0                                    # so far at most,
 const PAST := 34.0                                     # and no further than this past him
 const HALTS := 0.12                                    # the last of its rush, braking
-const SHIELD := Vector2(11, 20)                        # px: half as wide as the way it clears, and how far ahead of its middle it is
+const SHIELD := Vector2(17, 20)                        # px: half as wide as the way it clears, and how far ahead of its middle it is
 const WAVES := [46.0, 72.0]                            # the quake's two rings
 const ROOM := [26.0, 46.0, 26.0, 18.0]                 # px: his feet stay so far off the arena's left, top, right and lower edge, or
                                                        # what is left of him, and the journal in it, lies over the dark beyond

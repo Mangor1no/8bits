@@ -186,7 +186,7 @@ function bdPose(e, a, t = cb.g) {                      // which of his drawings 
 function bdClaps(e, a, tell) {
   const N = bdOf(), h = cb.hero, p = e.phase > 1 ? 1 : 0; a.more--; N.upright = !N.upright;
   let [x, y] = bdAhead(h, p ? 140 : 0); x = Math.round(bdHeld(x, 26, 214)); y = Math.round(bdHeld(y, 50, 296)); a.x = x; a.y = y; e.aim = glDir(angTo(e, a)) * 45;
-  bdEnter(e, a, tell); const ms = bdLong(e, tell) + BD_HITS; bdTell(a, N.upright ? bdBand(x, y - 30, 0, 64, 15) : bdBand(x - 40, y, 80, 0, 14), ms);
+  bdEnter(e, a, tell); const ms = bdLong(e, tell) + BD_HITS; bdTell(a, N.upright ? bdBand(x, y - 30, 0, 64, 18) : bdBand(x - 40, y, 80, 0, 18), ms);
   for (const s of [-1, 1]) {
     let plan = [[0, 0], [83, 1], [166, 2], [ms - 166, 3], [ms - 83, 4], [ms, 5], [ms + 180, 2], [ms + 245, 1], [ms + 310, 0], [ms + 370, -1]], off = N.upright ? [0, -27] : [s * 36, 0];
     if (N.upright && s > 0) { off = [0, 42]; plan = [[0, 0], [ms - 166, 1], ...plan.slice(4)]; }      // the one before him only shows its fingers, or he would be hidden behind it
@@ -293,7 +293,7 @@ function bdLooms(e, a) {                               // her next stroke: a swe
   let arm = bdOn(P, 'sword', 0, 0); const mid = bdPut(P, 67, 0); P.x -= Math.round(arm[0] - mid[0]); P.y -= Math.round(arm[1] - mid[1]); arm = bdOn(P, 'sword', 0, 0);       // her sword arm is in line with him
   const on = [P.way[0], P.way[1] * BD_LEAN], tip = bdOn(P, 'sword', 96 + 34 / grow, 0); a.out0 = P.out; e.aim = glDir(angTo(e, a)) * 45; bdShines(e, a.x, a.y, 0.6);
   bdEnter(e, a, 'looms');
-  bdTell(a, a.stroke === 'sweep' ? bdFan(...arm, 97 * grow, P.way, 68 * Math.PI / 180, BD_LEAN) : a.stroke === 'thrust' ? bdBand(...arm, tip[0] - arm[0], tip[1] - arm[1], 13) : bdBand(a.x - on[0] * 34, a.y - on[1] * 34, on[0] * 68, on[1] * 68, 17), bdLong(e, 'looms') + BD_FALLS);
+  bdTell(a, a.stroke === 'sweep' ? bdFan(...arm, 97 * grow, P.way, 68 * Math.PI / 180, BD_LEAN) : a.stroke === 'thrust' ? bdBand(...arm, tip[0] - arm[0], tip[1] - arm[1], 17) : bdBand(a.x - on[0] * 34, a.y - on[1] * 34, on[0] * 68, on[1] * 68, 17), bdLong(e, 'looms') + BD_FALLS);
   Object.assign(N.boot, { x: a.x, y: a.y, way: P.way });
 }
 function bdGuards(e, a, ms) {                          // how she moves, a drawing at a time

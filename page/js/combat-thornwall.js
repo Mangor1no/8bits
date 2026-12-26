@@ -23,7 +23,7 @@ const TW_STEP = 83, TW_LINE = 128, TW_ROOM = [72, 168], TW_GAP = 120, TW_FIELD =
 const TW_FOLLOWS = 0.0286, TW_ENTERS = 0.026, TW_BACK = 0.06, TW_HOMEWARD = 0.052, TW_STRODE = 2.84;                       // px a ms; px over the ground: a drawing of its step
 const TW_REACH = 78, TW_INSIDE = 30, TW_SWEEP = 80, TW_PATIENT = 1300, TW_AGAIN = 13600, TW_NOTICES = 900;                 // px over the ground: as far as its wings get, and so near it they don't; degrees to either side; ms he can stand near it, and from one time to the next; and so long till it notices him at its breast
 const TW_ROOTS = [3, 4], TW_STITCHES = [7, 9], TW_TEARS = [3, 4], TW_RINGS = { root: [15, 855], over: [12, 500], under: [12, 500] }, TW_FLIES_BACK = 250;                             // so many canes, stitches, knots; px over the ground: so near it one is hit as it comes, and ms till then; ms: a cut one is on its way back
-const TW_HOOK = { fast: 0.438, lane: 9, up: 15, reels: 0.0438, slack: 22, pricks: 535, sticks: 1480, catches: 36 };       // px a ms; half as wide as its way; px over the ground, up; px a ms: so fast it takes him in; px: so much nearer than it holds him he is free; ms; px: so near he is there
+const TW_UP = 17, TW_HOOK = { fast: 0.438, lane: 17, up: 15, reels: 0.0438, slack: 22, pricks: 535, sticks: 1480, catches: 36 };       // px over the ground, to either side: as broad as that the earth comes up with a cane; px a ms; half as wide as its way; px over the ground, up; px a ms: so fast it takes him in; px: so much nearer than it holds him he is free; ms; px: so near he is there
 const TW_NET = { rows: [150, 184, 218, 252, 286], top: 104, hole: 31 }, TW_HOME = 88, TW_NEAR = 9, TW_THROUGH = 13, TW_SECTIONS = [[0, 42], [42, 84], [156, 198], [198, 240]];        // its knots; its upper edge; px over the ground: a hole. The wall's foot, at home; so near it he can stand; px to either side of its middle: so wide it is open; its pieces
 const TW_WALL = { each: 1190, slides: 180, stride: 22, strides: 7, back: 420 }, TW_ROTTEN = 1, TW_OPENED = 4, TW_MISSING = 5, TW_FLOWERS = 6, TW_FALLS = 7;                              // ms, ms, px: its steps; rows of its sheet
 const TW_BLOWS = { root: [48, 0], heave: [60, 0], shut: [66, 0], squeeze: [84, 14], hook: [0, 0], thorn: [0, 0], stitch: [36, 0], step: [12, 0], pressed: [6, 12], thrown: [117, 44], net: [63, 26], seam: [66, 30] };          // how far, and how high, it throws Lio
@@ -100,10 +100,12 @@ class TwFoot {                                         // where one has taken ro
   aims() { return this.way === 'holds' && !this.e.scripted; }
   struck() { if (this.way !== 'holds' || this.e.scripted) return; this.is('cut'); this.mark = null; twBits(this.x, this.y - 6, 6, 1); cbLog('It was rotten there: the cane flies back'); twCuts(this.e, this); }
   goes() { if (this.way === 'comes' || this.way === 'holds') { this.is('cut'); this.told = true; this.mark = null; } }           // its hand has let it go
-  strains(k) { this.strain = k; if (this.way !== 'holds') return; if (this.mark?.landed !== null) this.mark = vgRed(ssPath(...this.from(), this.x, this.y, 10)); this.mark.fill = k; }                 // it is pulled at, and one sees where it will come along
+  strains(k) { this.strain = k; if (this.way !== 'holds') return; if (this.mark?.landed !== null) this.mark = vgRed(ssPath(...this.from(), this.x, this.y, TW_UP)); this.mark.fill = k; }                 // it is pulled at, and one sees where it will come along
   pulled(move) {
     if (this.way !== 'holds') return; const e = this.e, h = cb.hero, M = this.mark, [ux, uy] = bdUnit(h.x - e.x, h.y - e.y); this.is('pulled'); if (M) { M.fill = 1; M.landed = cb.g; twHarms(move, (x, y) => M.holds(Math.round(x), Math.round(y)), h.x + ux * 12, h.y + uy * 12); }           // (and it drags him along)
     twDust(this.x, this.y); twBits(this.x, this.y, 5, 2);
+    const [fx, fy] = this.from(), dx = this.x - fx, dy = (this.y - fy) / SS_FLAT, long = Math.hypot(dx, dy) || 1, n = bdHeld(Math.floor(long / 26), 1, 6);              // (all along it, to the left and to the right)
+    for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, s = (i % 2 ? 0.6 : -0.6) * TW_UP / long, px = fx + dx * u - dy * s, py = fy + (dy * u + dx * s) * SS_FLAT; twDust(px, py, i * 25); twBits(px, py, 2, 2); }
   }
   update(step) {
     if (twStill(this.e)) return; this.ms += step; const { ms, mark: M } = this;
@@ -141,7 +143,7 @@ class TwHook {                                         // its thorns point back.
     if (twStill(this.e)) return; this.ms += step; const { e, from, to, ms } = this, h = cb.hero, H = TW_HOOK;
     if (this.way === 'flies') {
       const long = ssFar(...from, ...to), gone = Math.min(long, ms * H.fast), k = gone / Math.max(1, long); this.x = from[0] + (to[0] - from[0]) * k; this.y = from[1] + (to[1] - from[1]) * k;
-      if (ssFar(h.x, h.y, this.x, this.y) < H.lane + 5 && twHarms('hook', (x, y) => ssFar(x, y, this.x, this.y) < H.lane + 5, ...from) === 'hurt') { this.is('has'); this.line = ssFar(h.x, h.y, e.x, e.y); h.knock = null; this.pricked = cb.g; if (twAct(e)?.st === 'flings') { twEnter(e, e.act, 'reels'); vgShakes(2, 120); cbLog('Its thorns point back. Who pulls away is held; who goes back a little is free'); } }
+      if (ssFar(h.x, h.y, this.x, this.y) < H.lane && twHarms('hook', (x, y) => ssFar(x, y, this.x, this.y) < H.lane, ...from) === 'hurt') { this.is('has'); this.line = ssFar(h.x, h.y, e.x, e.y); h.knock = null; this.pricked = cb.g; if (twAct(e)?.st === 'flings') { twEnter(e, e.act, 'reels'); vgShakes(2, 120); cbLog('Its thorns point back. Who pulls away is held; who goes back a little is free'); } }
       else if (gone >= long) { this.is('stuck'); twDust(this.x, this.y); twBits(this.x, this.y, 4, 2); vgShakes(2, 120); if (twAct(e)?.st === 'flings') twEnter(e, e.act, 'tugs'); }
     } else if (this.way === 'has') this.holds(h, step); else if (this.way === 'stuck') { if (ms >= H.sticks) this.goes(); } else if (ms >= TW_FLIES_BACK) { if (this.way === 'cut') twSnaps(e, ...twHand(e)); this.until = cb.g; }
   }
@@ -159,7 +161,7 @@ class TwHook {                                         // its thorns point back.
     const { way, ms } = this, a = twHand(this.e), blinks = Math.floor(cb.g / 90) % 2 === 0; let deg = Math.atan2(this.to[1] - this.from[1], this.to[0] - this.from[0]), at = [this.x, this.y - TW_HOOK.up], path, red = false;
     if (way === 'flies') path = twArch(a, at, 5 * Math.sin(ms / 30)); else if (way === 'has') { at = [this.x, this.y - 16]; deg = Math.atan2(this.y - this.e.y, this.x - this.e.x); red = this.sags <= 0.5 && blinks; path = twArch(a, at, -Math.min(16, this.sags * 0.9)); }
     else if (way === 'stuck') { at = [this.x + Math.round(Math.sin(ms / 28)), this.y - 4]; red = blinks; path = twArch(a, at, 0); } else { const k = Math.min(1, ms / TW_FLIES_BACK); path = twWhips(a, [this.x, this.y], k); at = [this.x + (a[0] - this.x) * k * k, this.y + (a[1] - this.y) * k * k]; }
-    twLays(ctx, path, [0, 1, 2], red); blit(ctx, TW_PIC.hook, (Math.round(deg * 8 / Math.PI) + 16) % 16 * 29, 0, 29, 29, Math.round(at[0]) - 14, Math.round(at[1]) - 14);
+    twLays(ctx, path, [0, 1, 2], red); blit(ctx, TW_PIC.hook, (Math.round(deg * 8 / Math.PI) + 16) % 16 * 45, 0, 45, 45, Math.round(at[0]) - 22, Math.round(at[1]) - 22);
   }
 }
 
@@ -329,7 +331,7 @@ function twStepOn(e, step) {                           // one step of a move; at
     case 'holds':
       if (ssFar(h.x, h.y, e.x, e.y) > TW_INSIDE + 8) { twRests(e, a, 420); break; } if (ms >= TW_NOTICES) { K.mark ??= vgRed(ssDisc(e.x, e.y, TW_INSIDE + 6)); K.mark.fill = (ms - TW_NOTICES) / (all - TW_NOTICES); } if (over) next('squeezes'); break;           // he has slipped out; or it has noticed him
     case 'squeezes': lands(TW_STEP, () => { const M = K.mark; M.fill = 1; M.landed = cb.g; vgShakes(3, 160); twHarms('squeeze', on(M), e.x, e.y); }); if (over) twRests(e, a); break;
-    case 'aims': if (k < 0.6) twAims(true); else if (K.mark.aims) twAims(false); e.aim = glDir(vgWay(K.goal[0] - e.x, K.goal[1] - e.y)) * 45; K.mark.fill = k; if (over) { K.mark.fill = 1; K.mark.landed = cb.g; K.hook = new TwHook(e, [e.x, e.y + 2], K.goal); next('flings'); } break;
+    case 'aims': if (k < 0.5) twAims(true); else if (K.mark.aims) twAims(false); e.aim = glDir(vgWay(K.goal[0] - e.x, K.goal[1] - e.y)) * 45; K.mark.fill = k; if (over) { K.mark.fill = 1; K.mark.landed = cb.g; K.hook = new TwHook(e, [e.x, e.y + 2], K.goal); next('flings'); } break;
     case 'flings': case 'tugs': if (K.hook.until <= cb.g || K.hook.way === 'back') twRests(e, a); break;
     case 'reels': ssLooks(e); if (K.hook.until <= cb.g) twRests(e, a); break;
     case 'lifts': ssLooks(e); if (over) next('plants'); break;
@@ -342,7 +344,7 @@ function twStepOn(e, step) {                           // one step of a move; at
     case 'goes': if (twGoes(e, TW_GAP, TW_HOME + 4, TW_HOMEWARD * step) && down()) { next('stands'); K.guard.does('holds'); } else down(); break;
     case 'stands': if (over) { next('gate'); K.steps = 0; W.walks = true; twRots(Math.floor(Math.random() * 4)); vgShakes(4, 260); K.guard.shoots(twMiddle(W.rotten), W.y - 26); twSays(TW_GAP, W.y + 26, 'NONE LEAVE...'); } break;
     case 'gate': {
-      const Q = TW_WALL, i = Math.floor(ms / Q.each), u = ms % Q.each / (Q.each - Q.slides); if (i !== K.steps) break; if (u < 1) { twMarks(W.y + 2, W.y + Q.stride + 5, u); break; }
+      const Q = TW_WALL, i = Math.floor(ms / Q.each), u = ms % Q.each / (Q.each - Q.slides); if (i < K.steps) break; if (i === K.steps && u < 1) { twMarks(W.y + 2, W.y + Q.stride + 5, u); break; }               // (blows that held it still may have swallowed the moment: then it takes the step now)
       K.steps++; twLands(); for (let j = 0; j < 9; j++) twDust(8 + j * 28 + Math.random() * 18 - 9, W.y + Q.stride + Math.random() * 9 - 4, 1 + Math.random() * 130); twComesOn(Q.stride, Q.slides); vgShakes(3, 180); if (K.steps >= Q.strides) next('presses'); break;
     }
     case 'presses': if (ms >= TW_WALL.slides) twMarks(W.y + 2, 303, (ms - TW_WALL.slides) / (all - TW_WALL.slides)); if (over) { twLands(); vgShakes(6, 420); if (!twOpened(h.x)) twHarms('pressed', () => true, h.x, h.y - 8); next('withdraws'); K.steps = 0; } break;

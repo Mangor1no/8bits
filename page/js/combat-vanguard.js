@@ -28,7 +28,7 @@ const VG_NEAR = 36, VG_WIDE = 13, VG_TURN = 22.5, VG_GOES = 200, VG_STANDS = [34
 const VG_GAP = 15, VG_TOUCH = 12, VG_RUNS_IN = 17;                                                                         // Follow the Banner. px: from one to the next; so near they are felt, and so near he has run into them
 const VG_MEN = 15, VG_RINGS = [46, 36, 27], VG_SHUTS = 100, VG_HOLDS = [356, 451], VG_THRUSTS = 546;                       // Close Ranks. px: it steps in twice; ms: from one to the next, before each step, and before they thrust
 const VG_LANE = { wide: 25, gap: 13, near: 27, waits: 760, behind: 30, lead: 617, each: [228, 209] };                      // The Gauntlet. px: to either side, from pair to pair, from him to the first; ms till the first of them thrust; px behind Lio; ms: so long before it one sees where, and from pair to pair
-const VG_WAVE = { every: 2790, beat: 534, goes: 250, step: 14, top: 54, men: 12, rises: 110, leads: 244 };                 // How Many Waves? ms from one to the next, a step of it; px: a step; ...; there they lift him up, and so far he comes with them
+const VG_WAVE = { every: 2790, beat: 534, goes: 250, step: 14, paces: 2, top: 54, men: 12, rises: 110, leads: 244, last: 292 };                 // How Many Waves? ms from one to the next, a pace of it; px: a pace, two of them at a time; ...; there they lift him up, so far he comes with them, and no farther
 const VG_AT = [[15, 17], [47, 16], [78, 18], [163, 18], [194, 16], [225, 19]], VG_ORDER = [2, 3, 4, 5, 0, 1], VG_MORNING = 2600;          // the windows: human, elf, dwarf; the gate; orc, merfolk, beastkin. They shut as they walked out; ms: so long the morning takes down the street
 const VG_BLOWS = { wheel: [60, 0], ring: [60, 20], run: [60, 44], train: [36, 0], lane: [30, 0], sweep: [60, 44], wave: [60, 0] };            // how far, and how high, it throws Lio
 
@@ -215,7 +215,7 @@ class VgLane extends VgDrill {                         // The Gauntlet: two rows
       this.next = t + 48; if (this.formed > pairs) { this.from = t; vgSays(x, this.y(pairs) + 12, 'WE.'); } return;
     }
     for (let n = this.thrust; n <= pairs; n++) {       // n: how many pairs from the end of it
-      const due = this.from + L.waits + n * this.each, j = pairs - n; if (t < due - L.lead) break; const M = this.bands[j] ??= vgRed(ssPath(x - L.wide, this.y(j), x + L.wide, this.y(j), L.gap + 1));
+      const due = this.from + L.waits + n * this.each, j = pairs - n; if (t < due - L.lead) break; const M = this.bands[j] ??= vgRed(ssPath(x - L.wide, this.y(j), x + L.wide, this.y(j), 16));
       if (t >= due) { this.thrust = n + 1; M.fill = 1; M.landed = t; this.strikes(x, this.y(j)); continue; } M.fill = 1 - (due - t) / L.lead;
       for (const r of rows) if (t >= due - VG_PULLS) r.men[j].does('thrusts'); else if (r.men[j].part === 'stands') r.men[j].does('levels');
     }
@@ -237,14 +237,14 @@ class VgWaves extends VgDrill {                        // How Many Waves? Row af
   }
   men(w) { return w.ranks.flatMap(r => r.men).filter(m => !m.dead); }
   marches(w) {
-    const t = cb.g, W = VG_WAVE, st = vgAct(this.e)?.st, rests = W.beat - W.goes; if (w.his && st === 'comes') { w.from = t; w.mark = null; return; }          // they wait for him
+    const t = cb.g, W = VG_WAVE, st = vgAct(this.e)?.st, n = w.y + W.step * W.paces <= W.last ? W.paces : 1, rests = (W.beat - W.goes) * W.paces; if (w.his && st === 'comes') { w.from = t; w.mark = null; return; }          // they wait for him
     const ms = t - w.from; if (!w.goes) {
-      if (ms < 0) return; if (!w.mark || w.mark.landed !== null) { const xs = this.men(w).map(m => m.x), at = w.y + W.step * 0.5 + 2; w.mark = vgRed(ssPath(Math.min(...xs) - 9, at, Math.max(...xs) + 9, at, W.step)); }
+      if (ms < 0) return; if (!w.mark || w.mark.landed !== null) { const xs = this.men(w).map(m => m.x), deep = W.step * n + (n > 1 ? 4 : 10), at = w.y + 2 + deep / 2; w.mark = vgRed(ssPath(Math.min(...xs) - 9, at, Math.max(...xs) + 9, at, deep)); }
       w.mark.fill = ms / rests; if (ms < rests) return; if (w.his && st === 'waves' && w.y >= W.rises) { w.ranks[0].goes(); vgComesUp(this.e, 120, w.y); return; }
       if (w.y >= (w.his ? W.leads : 284)) { for (const r of w.ranks) r.goes(); return; } w.goes = true; w.from = t; w.mark.fill = 1; w.mark.landed = t;
     } else {
-      const k = Math.min(1, ms / W.goes), at = w.y + W.step * vgEased(k); this.stand(w, at, true);
-      vgHarms('wave', 'waves', 'dmg', (x, y) => y >= at - 3 && y <= at + 8 && this.men(w).some(m => m.there() && Math.abs(m.x - x) < 11), cb.hero.x, cb.hero.y - 12); if (k >= 1) { w.y += W.step; w.goes = false; w.from = t; this.stand(w, w.y, false); }
+      const k = Math.min(n, ms / W.goes), done = Math.min(n - 1, Math.floor(k)), at = w.y + W.step * (done + vgEased(k - done)); this.stand(w, at, true);
+      vgHarms('wave', 'waves', 'dmg', (x, y) => y >= at - 3 && y <= at + (n > 1 ? 6 : 12) && this.men(w).some(m => m.there() && Math.abs(m.x - x) < 11), cb.hero.x, cb.hero.y - 12); if (k >= n) { w.y += W.step * n; w.goes = false; w.from = t; this.stand(w, w.y, false); }
     }
   }
   stand(w, at, going) { for (const m of this.men(w)) { m.y = at; m.going = going; if (m.part === 'stands') m.does('marches'); } if (w.his && vgAct(this.e)?.st === 'leads') { this.e.x = 120; this.e.y = at; } }
@@ -317,7 +317,7 @@ function vgLinesUp(e) {                                // far enough from Lio th
 }
 function vgPath(e, h, aims) {                          // where he will run: dotted, as long as he only looks
   const K = vgOf(), at = [e.x, e.y, h.x, h.y].map(Math.round), M = K.mark; if (M?.line && M.aims === aims && at.every((v, i) => v === M.line[i])) return;
-  K.mark = Object.assign(aims ? { holds: () => false, landed: null, draw: ctx => { const [x0, y0, x1, y1] = at, n = Math.hypot(x1 - x0, y1 - y0); ctx.fillStyle = VG_RED; for (let i = 0; i < n; i++) if (i % 6 < 3) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 1, 1); } } : vgRed(ssPath(...at, 11)), { aims, line: at });
+  K.mark = Object.assign(aims ? { holds: () => false, landed: null, draw: ctx => { const [x0, y0, x1, y1] = at, n = Math.hypot(x1 - x0, y1 - y0); ctx.fillStyle = VG_RED; for (let i = 0; i < n; i++) if (i % 6 < 3) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 1, 1); } } : vgRed(ssPath(...at, 20)), { aims, line: at });
 }
 function vgRuns(e, ms, step) {
   const K = vgOf(), h = cb.hero, [gx, gy] = cb.g >= K.past ? [h.x, h.y] : [VG_HUB[0], VG_HUB[1] + 40]; K.heading += bdHeld(angDiff(vgWay(gx - e.x, gy - e.y), K.heading), -VG_BENDS * step, VG_BENDS * step);

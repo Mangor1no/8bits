@@ -159,6 +159,7 @@ class Lane extends Node2D:
 
 	func land() -> void:
 		landed_at = Game.now()
+		Boss.Marker.slimmest = minf(Boss.Marker.slimmest, wide)
 
 	func at(s: float) -> Vector2:
 		return fine[clampi(roundi(s / SEG), 0, fine.size() - 1)]

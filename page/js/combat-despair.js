@@ -22,7 +22,7 @@ const DS_TURNS = [['shadow', 'round', 'shadow', 'scarf', 'shadow', 'leave'], ['a
 const DS_OPEN = { empty: 1.5, breathes: 1.5, burns: 1.5, dazed: 1.5 }, DS_ALL_ROUND = ['burns', 'dazed'], DS_SMOKE = 0.25, DS_HURT = { burns: 0.03, faced: 0.006 };  // so much a blow does then; then from everywhere; from behind; and of her HP: the light through her, and one of them looked in the face
 const DS_STEP = 83, DS_MIDDLE = [120, 166], DS_ROOM = [36, 84, 204, 262], DS_RINGS = [70, 102, 170, 248], DS_FIELD = [20, 58, 220, 290], DS_STONES = [8, 42, 232, 298];   // ms: a drawing; the sun in the stones; so far from the walls that one gets before her; that there is room for all of them round the light; as far as she flies; where somebody can stand
 const DS_NEAREST = 56, DS_FARTHEST = 110, DS_GLIDES = 0.056, DS_DRIFTS = 0.0169, DS_MOST = 210, DS_LEAST = 120, DS_LOW = 46, DS_EACH = 0.1, DS_EASES = 0.19;           // px over the ground: how near she keeps to the light, and how far; px a ms; degrees a ms, to where Lio isn't; so far the lantern shines at first, at last, and while she hunts; so much of it one of them takes along
-const DS_BODY = [9, 5], DS_ARMS = 46, DS_WIDE = 71.6, DS_LUNGE = 22, DS_PATIENT = 1070, DS_LONELY = 9000, DS_FLIES = 0.337, DS_LANE = 13, DS_AGAIN = 3500, DS_BREAKS = 0.05, DS_BITES = 740;   // she stands on so much ground; as far as she reaches, and so far to either side; ms he can stand before her, and from one embrace to the next; px a ms; half as wide as her way; ms the light does nothing to her then; of her HP: the ring breaks; ms he can stand in the night
+const DS_BODY = [9, 5], DS_ARMS = 46, DS_WIDE = 71.6, DS_LUNGE = 22, DS_PATIENT = 1070, DS_LONELY = 9000, DS_FLIES = 0.337, DS_LANE = 18, DS_AGAIN = 3500, DS_BREAKS = 0.05, DS_BITES = 740;   // she stands on so much ground; as far as she reaches, and so far to either side; ms he can stand before her, and from one embrace to the next; px a ms; half as wide as her way; ms the light does nothing to her then; of her HP: the ring breaks; ms he can stand in the night
 const DS_LAMP = { sets: 0.205, slows: 0.0002, room: [26, 62, 214, 284], aims: 24, near: 14 };                                                                       // px a ms, over the ground, and so much less each ms; so nearly at her is at her; so near its light goes through her
 const DS_ROUND = { fast: 0.0241, warns: 1300, lasts: 9000, far: 40, shut: 46, gap: 20.6, beside: 19.5 }, DS_LEAVES = 0.0253, DS_WALKS_OVER = 11;                     // degrees a ms; ms; px; half as wide as what the ten leave open, and so far from its middle stands she
 const DS_LAST = [134, 192], DS_KNEES = [117, 191], DS_BESIDE_HIM = [119, 150];                                                                                      // where the lantern is at the end, where he is, and what comes to him then
@@ -176,7 +176,7 @@ function dsStepOn(e, step) {                           // one step of a move; at
     case 'calls': dsTurnsAway(e); if (a.A.id === 'round') dsHandsIn(step); if (over) { next('calling'); dsCalls(h, a.A.id); } break;
     case 'calling': dsTurnsAway(e); if (ms > 700 && !dsFolk().length || over) { dsClears(); dsRests(e, a); } break;
     case 'sinks': if (over) dsHangs(e, a); break;
-    case 'hangs': if (k < 0.6) dsLine(h, true); else if (K.mark.aims) dsLine(h, false); K.mark.fill = k; K.scarf = [...K.from, ...K.goal, Math.min(1, k * 1.5)]; if (over) { K.mark.fill = 1; K.mark.landed = cb.g; [e.x, e.y] = K.from; e.aim = glDir(vgWay(K.goal[0] - e.x, K.goal[1] - e.y)) * 45; ssTurned(e); next('flies'); } break;
+    case 'hangs': if (k < 0.5) dsLine(h, true); else if (K.mark.aims) dsLine(h, false); K.mark.fill = k; K.scarf = [...K.from, ...K.goal, Math.min(1, k * 1.5)]; if (over) { K.mark.fill = 1; K.mark.landed = cb.g; [e.x, e.y] = K.from; e.aim = glDir(vgWay(K.goal[0] - e.x, K.goal[1] - e.y)) * 45; ssTurned(e); next('flies'); } break;
     case 'flies': dsFlies(e, a, ms); break;
     case 'slips': if (over) { K.hunts++; if (K.hunts < (K.late ? 4 : 3)) dsHangs(e, a); else dsComesUp(e, a); } break;
     case 'comes': if (over) next('breathes'); break;
@@ -232,7 +232,7 @@ function dsLine(h, aims) {                             // where she will come: d
 function dsFlies(e, a, ms) {
   const K = dsOf(), L = K.lamp, long = ssFar(...K.from, ...K.goal), gone = Math.min(long, ms * DS_FLIES), [ux, uy] = ssToward(vgWay(K.goal[0] - K.from[0], K.goal[1] - K.from[1])); e.x = K.from[0] + ux * gone; e.y = K.from[1] + uy * gone; K.scarf = [e.x, e.y, ...K.goal, 1];
   if (ssFar(L.x, L.y, e.x, e.y) < DS_LANE) { K.scarf = null; if (cb.g >= K.unburnt) { dsBurns(e); return; } }           // it stands in her way
-  if (!a.did && dsHarms('scarf', a.A.name, a.A.dmg, (x, y) => ssFar(x, y, e.x, e.y) < DS_LANE + 1, ...K.from)) a.did = true; if (gone >= long) { K.scarf = null; dsEnter(e, a, 'slips'); }
+  if (!a.did && dsHarms('scarf', a.A.name, a.A.dmg, (x, y) => ssFar(x, y, e.x, e.y) < DS_LANE, ...K.from)) a.did = true; if (gone >= long) { K.scarf = null; dsEnter(e, a, 'slips'); }
 }
 function dsComesUp(e, a) { const L = dsOf().lamp, h = cb.hero; dsOf().mark = null; [e.x, e.y] = dsRoomed(e, vgWay(L.x - h.x, L.y - h.y), 84); dsTurnsAway(e); ssTurned(e); dsEnter(e, a, 'comes'); }
 

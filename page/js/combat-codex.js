@@ -1,36 +1,39 @@
 // Keeper of the Light preview page: the Codex Guardian's moves. It is the ink of a book that lay on that pedestal for a thousand years, with what loose pages there were. The one rule: it has to
 // read whatever is written, to the last word, and it can't help it (what its own quill has written it knows already). And its ink is wet: whoever steps into it writes, with his boots. So it
-// comes, bends down, goes along his steps with its finger, and pays with a page for every two of them; and when it has none left it can't stand any more. WHOEVER READS, PAYS. The same moves as
+// comes, bends down, goes along his steps with its finger, and pays with a page for every two of them; and when it has none left it can't stand any more. WHOEVER READS, PAYS. And moths eat books: one that has come to Lio's light it claps its hands shut over, and
+// over him. The same moves as
 // in the game, with its measures (game/scripts/actors/codex_guardian.gd, unwritten.gd; pictures: art/src/handdrawn/codex/things.py). Lio walks here at 64 px a second, there at 76: so whatever
 // he has to walk out of, or to, takes its time here, and what comes after him is slower, by as much. What it shares with other fights is in combat-bedtime.js, combat-mirrors.js,
 // combat-troll.js, combat-scorpion.js and combat-vanguard.js. Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
 'use strict';
 
 const CD_SHAPES = ['dotdotdot', 'crossedout', 'betweenlines', 'inthemargin', 'papercut', 'turnthepage'];
-const CD_PIC = Object.fromEntries(['ground', 'pedestal', 'quill', 'drop', 'blot', 'stroke', 'print', 'script', 'leaf', 'dart', 'snail', 'moth', 'hole', 'word'].map(k => [k, `enemies/codex-${k}.png`]));
+const CD_PIC = Object.fromEntries(['ground', 'pedestal', 'quill', 'drop', 'blot', 'stroke', 'print', 'script', 'leaf', 'dart', 'snail', 'moth', 'hole', 'word', 'dust'].map(k => [k, `enemies/codex-${k}.png`]));
 // its states: ms, the action, and which of its drawings are up over that time (null: it loops)
 const CD_OWN = {
   waits: [1600, 'rise', [0]], wells: [498, 'rise', [0, 1, 2, 3, 4, 5]], bids: [710, 'bid_windup', [0, 1, 2, 3]], dots: [535, 'bid', [0, 1, 2, 3, 4]], drips: [500, 'bid', [4]], crosses: [9000, 'bid', null], leads: [12000, 'write', null], draws: [1210, 'write', null],
+  hunts: [2850, 'glide', null], spreads: [760, 'clap_windup', [0, 1, 2, 3]], claps: [996, 'clap', [0, 1, 2, 2, 3, 3, 4, 4, 4, 4, 5, 5]],
   breaks: [1070, 'read_windup', [0, 0, 1, 1, 1]], hears: [501, 'read_windup', [0, 1, 2]], comes: [9000, 'glide', null], reads: [9000, 'read', null], stops: [1070, 'idle', null], melts: [415, 'melt', [0, 1, 2, 3, 4]], pool: [3560, 'pool', null], calls: [1190, 'pool', null],
   rises: [498, 'rise', [0, 1, 2, 3, 4, 5]], returns: [9000, 'glide', null], goes: [9000, 'glide', null], grips: [2490, 'turn_windup', [0, 1, 2, 3, 2, 3, 2, 3, 2, 3]], turns: [830, 'turn', [0, 0, 1, 1, 2, 2, 2, 3, 4, 5]],
   ebbs: [415, 'melt', [0, 1, 2, 3, 4]], pours: [9000, 'pool', null], home: [498, 'rise', [0, 1, 2, 3, 4, 5]],
 };
-const CD_TURNS = [['dots', 'cross', 'lines', 'snail', 'dots', 'lines'], ['turn', 'cross', 'lines', 'snail', 'turn', 'dots', 'lines']];           // in turn; in the second half
+const CD_TURNS = [['dots', 'cross', 'lines', 'snail', 'dots', 'moth', 'lines'], ['turn', 'cross', 'moth', 'lines', 'snail', 'turn', 'dots', 'lines']];           // in turn; in the second half
 const CD_OPEN = { reads: 1.5, melts: 1.5, pool: 1.5, calls: 1.5 }, CD_PAYS = 0.007, CD_BREAKS = 0.015;                       // so much a blow does then; and of its HP: a page, and a sentence that breaks off
 const CD_STEP = 83, CD_HOME = [120, 128], CD_ROOM = [18, 108, 222, 294], CD_STAND = [120, 100], CD_BEHIND = [120, 91], CD_FOOT = 88, CD_FIELD = [14, 106, 226, 292], CD_DRIPS = [14, 100, 226, 300], CD_BODY = [13, 5];          // ms: a drawing; where it stands, and can stand; the pedestal, and there it ends; the foot of the shelves; where a thing can lie; where a drop can fall (from there its ring reaches into every corner); so much ground it takes
 const CD_GLIDES = { comes: 0.147, reads: 0.126, home: 0.143, ends: 0.076 }, CD_PAGES = [10, 13], CD_EACH = 2, CD_ENOUGH = 7, CD_A_WORD = 119;                                 // px a ms, over the ground; so many pages it has, one for so many steps, and so many make a line that it can't leave alone; ms: a step
 const CD_DOTS = [3, 4], CD_CROSSES = [2, 3], CD_SNAILS = [1, 2], CD_APART = 415;                                             // so many of them; ms from one line through him to the next
 // where the finger is with which it reads, in px from its feet, for each of its ways (art/src/handdrawn/codex/poses.py)
 const CD_FINGER = [[39, 1], [30, 13], [-2, 18], [-34, 12], [-43, -1], [-26, -12], [2, -18], [29, -10]];
-const CD_DROP = { takes: 950, ring: 15, falls: 250, from: 92 }, CD_STOP = { takes: 830, ring: 16 }, CD_CROSS = { takes: 890, races: 130, half: 9 };                              // ms; px over the ground
+const CD_DROP = { takes: 950, ring: 15, falls: 250, from: 92 }, CD_STOP = { takes: 830, ring: 16 }, CD_CROSS = { takes: 890, races: 130, half: 18 };                              // ms; px over the ground
 const CD_LINES = { top: 100, each: 24, floor: [88, 306], lead: 1070, writes: [480, 390], between: [140, 130], pause: [500, 310], ways: [[0, 2, 4, 6, 1, 3, 5, 7], [0, 2, 4, 6, 7, 5, 3, 1]] };               // eight bands, as on the page that it writes on later (the first begins at the shelves, the last goes to the edge); ms; every other line, and then between them (later as an ox ploughs)
 const CD_SAYS = ['a boy came down the stairs with a light', 'his friends came down the stairs with him', 'they read what was written on the door', 'and then all of them went in together', 'you would be faster on your own', 'they will only slow you down', 'he would have understood', 'whoever reads, pays'];
 const CD_BLOTS = [[13, 6.2], [20, 9.6], [28, 13.2]], CD_ENDS = [[66, 33], [66, -33], [78, 0]], CD_WET = 10100;               // px: a puddle; from the middle of a line through him to its end; ms: so long it stays wet
 const CD_FRESH = [60, 30];                                                                                                 // px: where the quill has just been, and where it is going, on its line, a blow meets it, too: it goes by faster than one can strike
 const CD_BOOTS = { full: 10, apart: 9, lasts: 11900, read: 900 }, CD_DRIES = 1200, CD_LASTS = 5600;                          // so many steps they write, px from one to the next, ms: so long they stay; ms: a line of its script
-const CD_SNAIL = { each: 170, crawls: 0.021, lives: 17000, touches: 12, hides: 1100 }, CD_LEAF = { falls: 950, fast: 0.387, half: 4 };                                          // ms: a drawing of it, as it is drawn; px a ms; ms; px over the ground; ms
+const CD_CLAP = { ring: 28, hands: 51, takes: 843 };                                                                      // px over the ground: a ring so wide is under its hands, and so far ahead of it they meet; ms: from the red ring to there
+const CD_SNAIL = { each: 170, crawls: 0.021, lives: 17000, touches: 12, hides: 1100 }, CD_LEAF = { falls: 950, fast: 0.387, half: 16 };                                          // ms: a drawing of it, as it is drawn; px a ms; ms; px over the ground; ms
 const CD_PAGE = { grips: 2490, angles: [80, 70, 58, 45, 31, 18, 8], cuts: 450, hole: 19.5 };                                 // ms: so long it stands there; and so it falls, drawing by drawing; ms: so near it is that a blow goes through it; px over the ground
-const CD_BLOWS = { dot: [42, 0], cross: [54, 0], line: [60, 0], stop: [42, 0], snail: [54, 0], dart: [18, 0], page: [12, 26] };          // how far, and how high, it throws Lio
+const CD_BLOWS = { dot: [42, 0], cross: [54, 0], line: [60, 0], stop: [42, 0], snail: [54, 0], clap: [72, 0], dart: [18, 0], page: [12, 26] };          // how far, and how high, it throws Lio
 const CD_LETTERS = '.?ADEHORSWIKNPTY', CD_LONG = [1, 4, 5, 5, 4, 5, 5, 4, 4, 5, 1, 4, 5, 4, 5, 5];                          // what it says,
 const CD_ORDER = "abcdefghijklmnopqrstuvwxyz.,'?", CD_WIDE = [4, 4, 3, 4, 4, 3, 4, 4, 1, 2, 4, 2, 5, 4, 4, 4, 4, 4, 4, 3, 4, 4, 5, 4, 4, 4, 1, 2, 1, 3];                       // and the hand it writes
 const CD_MOTHS = [[30, 66, 24, 44], [206, 72, 220, 30], [58, 150, 66, 26], [192, 172, 176, 60], [122, 236, 98, 14], [34, 246, 40, 72], [214, 266, 202, 58]];                      // where each flies, and where it sits at the end
@@ -52,7 +55,7 @@ const cdUnread = () => cdOf().prints.filter(p => p.read === null);
 const cdShoulder = e => { const [ux, uy] = uv((e.view ?? 2) * 45); return [e.x - uy * 34 - ux * 5, e.y + (ux * 34 - uy * 5) * SS_FLAT]; };          // there its quill hangs in the air
 function cdHarms(move, inside, x, y) {                 // x, y: where from
   const K = cdOf(), e = cdIt(), h = cb.hero; if (cb.g < K.hit || h.held || ssAloft(h) || !e || e.dead || e.scripted) return false;
-  const A = cdMove({ dot: 'dots', cross: 'cross', line: 'lines', stop: 'cut', dart: 'cut', snail: 'snail', page: 'turn' }[move]), got = ssHarms(move, A.name, move === 'stop' ? A.stop : A.dmg, inside, x, y, e, CD_BLOWS); if (got) K.hit = cb.g + (got === 'hurt' ? 600 : 160); return got;
+  const A = cdMove({ dot: 'dots', cross: 'cross', line: 'lines', stop: 'cut', dart: 'cut', snail: 'snail', clap: 'snail', page: 'turn' }[move]), got = ssHarms(move, A.name, move === 'stop' ? A.stop : move === 'clap' ? A.clap : A.dmg, inside, x, y, e, CD_BLOWS); if (got) K.hit = cb.g + (got === 'hurt' ? 600 : 160); return got;
 }
 function cdHurt(e, h, notes) {                         // a blow on it (cbHit)
   if (!cb.library || !BOSSES[e.boss]?.library || h.own) return; const st = cdAct(e)?.st, k = CD_OPEN[st]; if (!k) return;
@@ -68,7 +71,7 @@ function cdBlot(x, y, kind, wet = CD_WET) { const b = { x: Math.round(x), y: Mat
 const cdBlotShown = b => { let ms = cb.g - b.born; if (ms < b.wet) return Math.floor(ms / 420) % 2; ms -= b.wet; return ms < 900 ? 2 : ms < 1500 ? 3 : ms < 1900 ? 4 : -1; };
 function cdBlotHolds(b, x, y) {
   if (b.kind < 3) return Math.hypot((x - b.x) / CD_BLOTS[b.kind][0], (y - b.y) / CD_BLOTS[b.kind][1]) <= 1;
-  const [ex, ey] = CD_ENDS[b.kind - 3], y2 = v => v / SS_FLAT, a = { x: b.x - ex, y: y2(b.y - ey) }; return segDist({ x, y: y2(y) }, a, { x: a.x + 2 * ex * b.drawn, y: a.y + y2(2 * ey * b.drawn) })[0] <= 8;
+  const [ex, ey] = CD_ENDS[b.kind - 3], y2 = v => v / SS_FLAT, a = { x: b.x - ex, y: y2(b.y - ey) }; return segDist({ x, y: y2(y) }, a, { x: a.x + 2 * ex * b.drawn, y: a.y + y2(2 * ey * b.drawn) })[0] <= 16;
 }
 const cdWetAt = (x, y) => cdOf().blots.some(b => cb.g - b.born < b.wet && cdBlotHolds(b, x, y));
 const cdGone = (x, y) => { const w = cdOf().washes; return w !== null && Math.hypot(x - CD_STAND[0], (y - CD_STAND[1]) / 0.8) < (cb.g - w) * 0.17; };             // washed off, at the end
@@ -210,12 +213,15 @@ class CdLeaf {                                         // one that it has paid w
     if (this.does === 'falls') { const k = Math.min(1, ms / CD_LEAF.falls); this.up = fu * (1 - k) + (fu < 1 ? 34 : 14) * 4 * k * (1 - k); this.x = fx + (gx - fx) * k + Math.sin(k * 9 + this.i) * 9 * (1 - k); this.y = fy + (gy - fy) * k; if (k >= 1) this.is('lies'); }
     else if (this.does === 'edge') { if (this.mark) this.mark.fill = ms / this.late; if (ms >= this.late) { if (this.mark) this.mark.landed = cb.g; this.is('flies'); } }
     else if (this.does === 'flies') {
-      const k = Math.min(1, ms * CD_LEAF.fast / Math.max(1, ssFar(fx, fy, e.x, e.y))); this.x = fx + (e.x - fx) * k; this.y = fy + (e.y - fy) * k; this.up = 7 + 33 * k * k; const near = (x, y) => ssFar(x, y, this.x, this.y) < CD_LEAF.half + 6;
+      const k = Math.min(1, ms * CD_LEAF.fast / Math.max(1, ssFar(fx, fy, e.x, e.y))); this.x = fx + (e.x - fx) * k; this.y = fy + (e.y - fy) * k; this.up = 7 + 33 * k * k; const near = (x, y) => ssFar(x, y, this.x, this.y) < CD_LEAF.half;
       if (!this.hit && !this.tame && near(h.x, h.y)) this.hit = !!cdHarms('dart', near, this.x, this.y); if (k >= 1) { const K = cdOf(); if (!this.tame) K.pages = Math.min(CD_PAGES[cdHalf()], K.pages + 1); this.until = cb.g; }
     } else if (this.does === 'home' && ms >= this.late) { const k = Math.min(1, (ms - this.late) / 1100), u = k * k * (3 - 2 * k); this.x = fx + (gx - fx) * u + Math.sin(k * 8 + this.i) * 10 * (1 - k); this.y = fy + (91 - fy) * u; this.up = fu + (91 - gy - fu) * u + 40 * k * (1 - k); if (k >= 1) this.until = cb.g; }
   }
   draw(ctx) {
-    const x = Math.round(this.x), y = Math.round(this.y - this.up), t = cb.g; if (this.does === 'flies') { const [fx, fy] = this.from; blit(ctx, CD_PIC.dart, (Math.round(Math.atan2(this.e.y - fy - 33, this.e.x - fx) * 8 / Math.PI) + 16) % 16 * 23, 0, 23, 23, x - 11, y - 11); return; }
+    const x = Math.round(this.x), y = Math.round(this.y - this.up), t = cb.g; if (this.does === 'flies') {                       // (on edge it is three strips of paper, side by side)
+      const [fx, fy] = this.from, [ux, uy] = bdUnit(this.e.x - fx, (this.e.y - fy) / SS_FLAT), f = (Math.round(Math.atan2(this.e.y - fy - 33, this.e.x - fx) * 8 / Math.PI) + 16) % 16, much = this.tame ? 0.35 : 1;
+      for (const s of [-1, 1, 0]) blit(ctx, CD_PIC.dart, f * 23, 0, 23, 23, x - 11 + Math.round((-uy * s * 11 - (s ? ux * 7 : 0)) * much), y - 11 + Math.round((ux * s * 11 - (s ? uy * 7 : 0)) * SS_FLAT * much)); return;
+    }
     blit(ctx, CD_PIC.leaf, (this.does === 'lies' ? 8 + this.i % 4 : this.does === 'edge' ? Math.min(13, 12 + Math.floor((t - this.since) / CD_STEP)) : (Math.floor(t / CD_STEP) + this.i * 3) % 8) * 22, 0, 22, 18, x - 11, y - 9);
   }
 }
@@ -271,7 +277,7 @@ function cdStart(e, A) {
   const K = cdOf(), a = e.act = { kind: 'library', A, g0: cb.g, hit: Infinity, end: Infinity, x: e.x, y: e.y, struck: true }, h = cb.hero, q = K.quill; if (!K.on) { cdBegins(e, a); return; }
   if (!K.late && e.phase > 1) { K.late = true; K.turn = 0; K.pages += CD_PAGES[1] - CD_PAGES[0]; }
   if (K.owes > 0 && cdUnread().length >= CD_ENOUGH) { a.A = cdMove('cut'); K.owes = 0; cdSays(e.x, e.y - 112, K.heard ? 'WHO...?' : 'WHO... WROTE... THIS?', 700); if (!K.heard) cbLog("Your steps: it has to read them, and it can't help it"); K.heard = true; cdEnter(e, a, 'hears'); return; }               // something is written there!
-  K.owes++; K.n = 0; const turns = CD_TURNS[cdHalf()], id = turns[K.turn++ % turns.length]; a.A = cdMove(id); if (id === 'turn') { cdEnter(e, a, 'goes'); return; }
+  K.owes++; K.n = 0; const turns = CD_TURNS[cdHalf()], id = turns[K.turn++ % turns.length]; a.A = cdMove(id === 'moth' ? 'snail' : id); if (id === 'turn') { cdEnter(e, a, 'goes'); return; } if (id === 'moth') { cdEnter(e, a, 'hunts'); return; }
   cdEnter(e, a, 'bids'); const by = cb.g + CD_OWN.bids[0]; if (id === 'dots') q.then(h.x, h.y, cdHigh(h.y, CD_DROP.from) + 6, by - 45); else q.then(q.x, q.y, Math.min(q.up + 16, cdHigh(q.y, 90)), by - 70);
 }
 function cdEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb.g; e.outside = ['waits', 'wells'].includes(st); e.away = st === 'waits'; }
@@ -300,6 +306,26 @@ function cdBeside(e, ps) {                             // it stands beside the l
   const a = ps[0], b = ps[Math.min(4, ps.length - 1)]; let ux = b.x - a.x, uy = (b.y - a.y) / SS_FLAT; if (Math.hypot(ux, uy) < 8) [ux, uy] = [1, 0]; let [nx, ny] = bdUnit(uy, -ux); const room = k => { const x = a.x + nx * k, y = a.y + ny * k; return x >= CD_ROOM[0] && x <= CD_ROOM[2] && y >= CD_ROOM[1] && y <= CD_ROOM[3]; };
   if (Math.abs(ny) > 0.35) { if (ny < 0) [nx, ny] = [-nx, -ny]; } else if ((e.x - a.x) * nx > 0 && room(44) || !room(-44)) [nx, ny] = [-nx, -ny]; e.aim = glDir(Math.atan2(ny * SS_FLAT, nx) * 180 / Math.PI) * 45; return CD_FINGER[glDir(e.aim)];                                  // (or on the side where it is)
 }
+function cdLures(K, h) { if (!K.prey?.over) K.prey = cdAll('moth').sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y))[0]; K.prey.over = [h.x, h.y - 16]; }          // a moth comes to his light, and flies round it
+function cdHunts(e, a, step) {                         // they eat books! It goes there, and stands beside him, or behind him: from the near side it would hide him. True: there it is
+  const h = cb.hero, n = CD_CLAP.hands; let best = 1e9, goal = [e.x, e.y], side = a.side; for (let d = 0; d < 8; d++) {
+    const [ux, uy] = uv(d * 45), x = h.x - ux * n, y = h.y - uy * n * SS_FLAT, q = cdKept(x, y, CD_ROOM), costs = ssFar(...q, e.x, e.y) + 6 * ssFar(...q, x, y) + (d < 5 ? 0 : 140) - (d === a.side ? 30 : 0); if (costs < best) { best = costs; goal = q; side = d; }
+  }
+  a.side = side; const there = cdGlides(e, ...goal, CD_GLIDES.comes * step); e.aim = ssFar(...goal, e.x, e.y) < 34 ? side * 45 : angTo(e, h); return there && e.view === side;
+}
+function cdSpreads(e, a) {                             // it spreads its hands, and claps them shut over the moth, and over him
+  const h = cb.hero, K = cdOf(), d = e.view === a.side ? a.side : glDir(Math.atan2((h.y - e.y) / SS_FLAT, h.x - e.x) * 180 / Math.PI), [ux, uy] = uv(d * 45); e.aim = d * 45; let x = e.x + ux * CD_CLAP.hands, y = e.y + uy * CD_CLAP.hands * SS_FLAT; if (ssFar(x, y, h.x, h.y) < 24) [x, y] = [h.x, h.y];
+  cdEnter(e, a, 'spreads'); const c = new CdClap(e, ...cdKept(x, y, CD_DRIPS)); K.prey.over = [c.x, c.y - 14]; cdSays(e.x, e.y - 112, 'SHH...', 600);
+}
+class CdClap {
+  constructor(e, x, y) { Object.assign(this, { library: 'marked', e, x: Math.round(x), y: Math.round(y), g0: cb.g, sortY: null, ground: true }); this.mark = vgRed(ssDisc(this.x, this.y, CD_CLAP.ring)); bdAdd(this); }
+  update() {
+    const ms = cb.g - this.g0, M = this.mark, K = cdOf(); if (M.landed !== null) { if (ms >= CD_CLAP.takes + 700) { if (K.prey && !['draws', 'hunts'].includes(cdAct(this.e)?.st)) K.prey.over = null; this.until = cb.g; } return; } M.fill = ms / CD_CLAP.takes; if (ms < CD_CLAP.takes) return;
+    M.fill = 1; M.landed = cb.g; vgShakes(3, 220); cdBlot(this.x, this.y, 1); K.prey.over = [this.x, this.y - 70]; const g0 = cb.g, { x, y } = this; bdAdd({ library: 'plays', x, y, sortY: () => y + 9, until: g0 + 7 * CD_STEP, draw: ctx => blit(ctx, CD_PIC.dust, Math.floor((cb.g - g0) / CD_STEP) * 100, 0, 100, 64, x - 50, y - 42) });          // its hands are wet, too; and the moth has got away
+    cdHarms('clap', (px, py) => M.holds(Math.round(px), Math.round(py)), this.e.x, this.e.y);
+  }
+  draw() {}
+}
 function cdComes(e, a, step) {
   const K = cdOf(), ps = cdUnread(); if (!ps.length) { cdEnter(e, a, 'returns'); return; } const [fx, fy] = cdBeside(e, ps), p = ps[0]; if (cdGlides(e, p.x - fx, p.y - fy, CD_GLIDES.comes * step) && e.view === glDir(e.aim)) { K.word = [p.x, p.y]; K.readAt = cb.g; cdEnter(e, a, 'reads'); }
 }
@@ -321,7 +347,11 @@ function cdStepOn(e, step) {                           // one step of a move; at
     case 'wells': if (over) { K.pages = CD_PAGES[0]; cdRests(e, a, 800); } break;
     case 'bids': ssLooks(e); if (over) cdGoesOn(e, a); break;
     case 'dots': ssLooks(e); if (over) if (++K.n < CD_DOTS[cdHalf()]) { next('dots'); cdDrips(); } else next('drips'); break;
-    case 'drips': case 'draws': if (over) { q.leaves(); cdRests(e, a); } break;
+    case 'drips': if (over) { q.leaves(); cdRests(e, a); } break;
+    case 'draws': ssLooks(e); cdLures(K, h); if (over) { q.leaves(); next('hunts'); } break;
+    case 'hunts': cdLures(K, h); if (ms > 60 && cdHunts(e, a, step) || over) cdSpreads(e, a); break;
+    case 'spreads': if (over) next('claps'); break;
+    case 'claps': if (over) cdRests(e, a); break;
     case 'crosses': { ssLooks(e); const n = CD_CROSSES[cdHalf()]; if (K.n < n && ms >= K.n * CD_APART) { new CdCross(...(K.n === 2 ? bdAhead(h, 712) : [h.x, h.y]), K.n); K.n++; } if (ms >= (n - 1) * CD_APART + CD_CROSS.takes + CD_CROSS.races + 310) { q.leaves(); cdRests(e, a); } break; }
     case 'leads': ssLooks(e); if (!K.writes || K.writes.over) { K.writes = null; cdRests(e, a); } break;
     case 'breaks': case 'rises': if (over) cdRests(e, a); break;

@@ -19,23 +19,23 @@ const CG_OWN = {
   breathes: [1600, 1370, 'breathe', null], blows: [415, 415, 'blow', [0, 1, 2, 2, 3]], chokes: [498, 498, 'choke', [0, 1, 2, 3, 4, 5]],
   beats: [664, 664, 'beat', [0, 1, 2, 3, 4, 4, 5, 5]], hauls: [780, 780, 'haul', [0, 1, 2, 3]], pours: [1160, 1160, 'haul', [3, 2, 3, 2, 3]], shakes: [990, 990, 'shake', [0, 1, 2, 3, 4, 5]],
 };
-const CG_TURNS = [['swords', 'anvil', 'bellows'], ['great', 'swords', 'anvil', 'bellows']];             // in turn, in each half
+const CG_TURNS = [['swords', 'klang', 'anvil', 'bellows'], ['great', 'swords', 'klang', 'anvil', 'bellows']];             // in turn, in each half
 const CG_SOFT = ['dazed', 'stub', 'reels', 'bonked', 'chokes'], CG_HURT = { sword: 0.02, forge: 0.055, bonk: 0.05, choke: 0.04, great: 0.11 };          // then a blow does half as much again; and of its HP: what its own works do to it
 const CG_STEP = 83, CG_RED = '#e4304c', CG_LETTERS = 'KLANGTIBOCRF!', CG_NOWHERE = { x: -999, y: -999 };                                             // ms: a drawing; (its fire is orange, so what is red is a colder red)
 const CG_BLACK = [0, 1], CG_HOT = [2, 3], CG_BRIGHT = [4];                                               // splinters: of scrap, of hot iron, and of what is finished
 const CG_ROOM = [38, 86, 202, 280], CG_FLOOR = [8, 44, 232, 298], CG_SPOT = [120, 130];                 // where it stands; the floor; and where it works at first, 15 px behind its anvil
-const CG_WALKS = [0.042, 0.049], CG_STRIDE = 3.8, CG_NEAR = 58, CG_CLOSE = 118;                         // px a ms; px for a drawing of its walk; px over the ground: as near as this it gets the hammer, and as near as this it comes for its bellows
+const CG_WALKS = [0.042, 0.049], CG_STRIDE = 3.8, CG_NEAR = 58, CG_CLOSE = 118, CG_HAMMERS = 78;                         // px a ms; px for a drawing of its walk; px over the ground: as near as this it gets the hammer, and as near as this it comes for its bellows, or, when it is its hammer's turn, for that
 const CG_HITS = [[45, 4], [25, 15], [-9, 18], [-38, 10], [-45, -4], [-25, -15], [9, -18], [38, -10]];   // in each view: there its hammer comes down,
 const CG_GRIPS = [[39, -8], [42, 5], [20, 16], [-13, 17], [-39, 8], [-42, -5], [-20, -16], [13, -17]], CG_LETS_GO = 50;                               // there its hand lets go, so high up,
 const CG_MOUTH = [[17, -31], [12, -27], [0, -25], [-12, -27], [-17, -31], [-12, -36], [0, -38], [12, -36]];                                             // its grate,
 const CG_STACK = [[-4, -90], [2, -90], [14, -87], [17, -82], [16, -80], [-2, -76], [-14, -79], [-17, -84]];                                             // and its chimney
-const CG_KLANG = 30, CG_LUNGE = 40, CG_KLANGS = [1, 3];                                                 // px: as wide as this its blow is, and so far it steps for that
+const CG_KLANG = 30, CG_LUNGE = 40, CG_KLANGS = [1, 3], CG_BLOWN = [2, 3];                                                 // px: as wide as this its blow is, and so far it steps for that; so many of them if somebody comes too near, and when it has come for that
 const CG_THROWS = [3, 5], CG_FLIES = 560, CG_HIGH = 26, CG_WIDE = 17, CG_MOST = 6;                      // half-made swords: ms in the air; px; so many of them at the most
 const CG_HEATS = [330, 1000, 1850, 2550, 3200], CG_HOMEWARD = 0.4, CG_MELTS = 520;                      // ms: till then one is white, yellow, orange, red, dull, and then black; px a ms: home; ms: into the crucible
 const CG_FOLLOWS = [0.047, 0.052], CG_OVER = [0.27, 500], CG_FOLLOWED = [1450, 1300], CG_LOCKED = 440;  // px a ms: the anvil's shadow, and so fast it comes over to him at first, so long; ms: then it stays where it is, so long
 const CG_UNDER = 30, CG_BROAD = 46, CG_KEEPS = 62;                                                      // px: whoever is as near as this is under it; the golem's shoulders are broader; (it doesn't come nearer to him than this, meanwhile)
 const CG_FACE = 17, CG_RISES = 240, CG_FALL = 170, CG_HOP = 300;                                        // the anvil: px over the floor; ms
-const CG_STROKES = [3, 4], CG_TINGS = [2, 3], CG_RAY = 124, CG_BROADS = 13, CG_FIRE = [0.44, 15, 95];   // two at one anvil: its strokes, and his; px over the ground; px a ms, px from one flame to the next, px: so long the fire burns behind its front
+const CG_STROKES = [3, 4], CG_TINGS = [2, 3], CG_RAY = 124, CG_BROADS = 18, CG_FIRE = [0.44, 15, 95];   // two at one anvil: its strokes, and his; px over the ground; px a ms, px from one flame to the next, px: so long the fire burns behind its front
 const CG_REACH = 152, CG_FAN = 31.5, CG_OPENS = 0.56, CG_PULL = 0.022;                                  // its bellows: px; degrees to either side; of its breath: then its grate stands open; px a ms
 const CG_HAUL = [160, 88], CG_STATION = [165, 4], CG_MELT = [120, 34];                                  // there it has its chain in its hand; here it stands beside the great sword, below a flaw; the mouth of the crucible
 const CG_GREAT = { x: 68, y: 58, w: 104, h: 236, parts: [0, 110, 165, 236], flaws: [140, 196, 250], guard: [40, 52], blade: 20, arms: 50, grip: 8, runs: 0.226, heats: [1780, 3930, 7020, 10350], rises: 460 };          // the mould in the floor; ms: till then it is white, yellow, orange, red, and then black
@@ -77,7 +77,7 @@ function cgStart(e, A) {
   const K = cgOf(), h = cb.hero, p = cgHalf(e), a = e.act = cgActs(A, e); if (!K.on) { cgBegins(e, a); return; }
   if (e.phase > 1 && !K.roused) { K.roused = true; K.turn = K.since = K.left = 0; K.walked = false; e.aim = 90; cgEnter(e, a, 'beats'); return; }           // its seams burst
   const turns = CG_TURNS[p], id = turns[K.turn % turns.length], to = ssFar(h.x, h.y, e.x, e.y); if (to < CG_NEAR && K.since >= 1) { K.since = 0; a.A = cgMove('klang'); K.left = CG_KLANGS[p]; K.move = 'klang'; K.mark = null; cgAims(e); cgEnter(e, a, 'raises'); return; }
-  a.A = cgMove(id); if (id === 'bellows' && to > CG_CLOSE && !K.walked) { K.walked = true; cgEnter(e, a, 'walks'); return; } cgTurn(e, a);
+  a.A = cgMove(id); if (to > ({ bellows: CG_CLOSE, klang: CG_HAMMERS }[id] ?? Infinity) && !K.walked) { K.walked = true; cgEnter(e, a, 'walks'); return; } cgTurn(e, a);
 }
 function cgEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb.g; e.gbLift = 0; }
 function cgRests(e, a, ms) { const K = cgOf(); K.mark = K.mould = null; K.rays = []; a.end = cb.g; a.rest = ms; }
@@ -89,7 +89,8 @@ function cgBegins(e, a) {                              // it stands at its empty
 }
 function cgTurn(e, a) {
   const K = cgOf(), p = cgHalf(e), move = a.A.id; K.walked = false; K.since++; K.turn++; ssLooks(e);
-  if (move === 'swords') { K.left = CG_THROWS[p]; cgDraws(e, a); } else if (move === 'anvil') cgGoes(e, a, [K.anvil.x, K.anvil.y - 15], () => { K.anvil.held(); cgEnter(e, a, 'lifts'); });
+  if (move === 'klang') { K.since = 0; K.left = CG_BLOWN[p]; K.move = 'klang'; K.mark = null; cgAims(e); cgEnter(e, a, 'raises'); }          // it goes after him with its hammer
+  else if (move === 'swords') { K.left = CG_THROWS[p]; cgDraws(e, a); } else if (move === 'anvil') cgGoes(e, a, [K.anvil.x, K.anvil.y - 15], () => { K.anvil.held(); cgEnter(e, a, 'lifts'); });
   else if (move === 'bellows') { K.mark = null; cgFans(e); cgEnter(e, a, 'breathes'); } else { let late = 0; for (const o of cgAll('sword')) if (o.done === null) { o.into(late); late += 110; } cgGoes(e, a, CG_HAUL, () => cgHauls(e, a), 270); }
 }
 function cgGoes(e, a, goal, then, face = 90, straight = false) { Object.assign(cgOf(), { goal, then, face, straight }); cgEnter(e, a, 'goes'); }
@@ -99,7 +100,7 @@ function cgStep(e, step) {                             // one step of a move; at
   switch (a.st) {
     case 'works': if (K.left > 0 && ms >= (3 - K.left) * 664 + CG_STEP * 4) { K.left--; cgKlangs(K.anvil.x, K.anvil.y, CG_FACE); cgShakes(2, 130); } if (over) { ssLooks(e); next('sees'); } break;
     case 'sees': if (over) { K.left = 1; cgDraws(e, a); } break;
-    case 'walks': ssLooks(e); walks(h); if ((over || ssFar(h.x, h.y, e.x, e.y) < CG_CLOSE - 12) && gbStood(e)) cgTurn(e, a); break;
+    case 'walks': ssLooks(e); walks(h); if ((over || ssFar(h.x, h.y, e.x, e.y) < (a.A.id === 'klang' ? CG_HAMMERS - 8 : CG_CLOSE - 12)) && gbStood(e)) cgTurn(e, a); break;
     case 'goes': {                                     // (straight, where there is no wall, or nothing else helps; and to its chain it hurries)
       const dx = K.goal[0] - e.x, dy = K.goal[1] - e.y; if (Math.hypot(dx, dy) > 1.5) { e.aim = ssSees(dx, dy); if (K.straight || over) { const x = e.x, y = e.y; ssGoes(e, K.goal, CG_WALKS[p] * step * (Math.abs(dx) > Math.abs(dy) || K.goal === CG_HAUL ? 1 : 0.86)); K.paced += Math.hypot(e.x - x, e.y - y); } else walks({ x: K.goal[0], y: K.goal[1] }, K.goal === CG_HAUL ? 1 : 0.76); }
       else { [e.x, e.y] = K.goal; e.aim = K.face; if (e.view === glDir(e.aim) && gbStood(e)) K.then(); } break;
@@ -221,10 +222,11 @@ function cgForges(e, a) {                              // a cross of fire: strai
 }
 function cgFires(A, wide = CG_BROADS) {                // it runs out along what was shown, and burns whoever stands there as it comes by
   const K = cgOf(), g0 = cb.g, [fast, each, tail] = CG_FIRE, lines = K.rays.map(m => { m.landed = cb.g; return m.line; }); let lit = 0;
-  const burns = ([x, y, gx, gy], far) => { const u = far / ssFar(x, y, gx, gy); if (u > 1) return; const px = x + (gx - x) * u + Math.random() * 4 - 2, py = y + (gy - y) * u + Math.random() * 4 - 2; if (!avIn([2, 38, 238, 304], px, py)) return;
+  const burns = ([x, y, gx, gy], far, side) => { const long = ssFar(x, y, gx, gy), u = far / long; if (u > 1) return; const px = x + (gx - x) * u - (gy - y) / SS_FLAT / long * side + Math.random() * 4 - 2, py = y + (gy - y) * u + (gx - x) / long * side * SS_FLAT + Math.random() * 4 - 2;         // (by turns left and right: as broad as it was red)
+    if (!avIn([2, 38, 238, 304], px, py)) return;
     cgOnce('flame', 44, 60, 22, 54, 7, 52, px, py, far < 34 ? 2 : far < 80 ? 1 : 0, null); for (let i = 0; i < 3; i++) K.soot.turns(px + Math.random() * 18 - 9, py + Math.random() * 8 - 4, 1.5 + Math.random() * 2.5); };
   const o = bdAdd({ forge: 'fire', y: 0, lines, wide, update: () => {
-    const front = fast * (cb.g - g0); for (; lit * each <= front; lit++) for (const l of lines) burns(l, lit * each + 6);
+    const front = fast * (cb.g - g0); for (; lit * each <= front; lit++) for (const l of lines) burns(l, lit * each + 6, (lit % 2 ? 0.45 : -0.45) * wide);
     const on = (px, py) => lines.some(([x, y, gx, gy]) => { const dx = gx - x, dy = (gy - y) / SS_FLAT, long = Math.hypot(dx, dy), s = ((px - x) * dx + (py - y) / SS_FLAT * dy) / long; return s >= Math.max(0, front - tail) && s <= Math.min(front, long) && Math.abs((px - x) * dy - (py - y) / SS_FLAT * dx) / long <= wide; });
     if (cb.g >= K.burnt && !ssAloft(cb.hero) && cgHarms('ray', 'Fire', A.ray ?? A.dmg, on, lines[0][0], lines[0][1])) K.burnt = cb.g + 600; if (front - tail > CG_RAY) o.until = cb.g;
   } });
@@ -266,10 +268,10 @@ function cgStation(e, a) {                             // to the flaw that is ne
 }
 function cgShakesHead(e, a) {                          // not good enough. As always
   const K = cgOf(), h = cb.hero; K.move = 'smash'; K.mark = null; K.at = [e.x + CG_HITS[4][0], e.y + CG_HITS[4][1]]; e.aim = 180; K.rays = [];
-  CG_GREAT.flaws.forEach((y, i) => { if (K.great.done[i]) return; const [ux, uy] = bdUnit(h.x - 120, h.y - y); for (const side of [1, -1]) { let gx = 120, gy = y; for (let n = 0; n < 70 && avIn([-3, 33, 243, 309], gx + ux * side * 4, gy + uy * 4); n++) { gx += ux * side * 4; gy += uy * 4; } const line = [120, y, gx, gy]; K.rays.push(Object.assign(cgLane(...line, 9), { line })); } }); cgEnter(e, a, 'shakes');
+  CG_GREAT.flaws.forEach((y, i) => { if (K.great.done[i]) return; const [ux, uy] = bdUnit(h.x - 120, h.y - y); for (const side of [1, -1]) { let gx = 120, gy = y; for (let n = 0; n < 70 && avIn([-3, 33, 243, 309], gx + ux * side * 4, gy + uy * 4); n++) { gx += ux * side * 4; gy += uy * 4; } const line = [120, y, gx, gy]; K.rays.push(Object.assign(cgLane(...line, 16), { line })); } }); cgEnter(e, a, 'shakes');
 }
 function cgSplinter([x, y, gx, gy], A) {               // a piece of it: it flies along its line, into the wall's foot
-  const o = bdAdd({ forge: 'splinter', x, y }); o.update = step => { const left = ssGoes(o, [gx, gy], CG_SPLINTS * step); if (left < 1 || cgHarms('splinter', 'A splinter', A.splinter, (px, py) => ssFar(px, py, o.x, o.y) < 13, o.x - (gx - x) * 0.1, o.y - (gy - y) * 0.1)) { cgShards(o.x, o.y, 6, CG_BLACK, 8); cgPuff(o.x, o.y - 6, 1, null); o.until = cb.g; } };
+  const o = bdAdd({ forge: 'splinter', x, y }); o.update = step => { const left = ssGoes(o, [gx, gy], CG_SPLINTS * step); if (left < 1 || cgHarms('splinter', 'A splinter', A.splinter, (px, py) => ssFar(px, py, o.x, o.y) < 16, o.x - (gx - x) * 0.1, o.y - (gy - y) * 0.1)) { cgShards(o.x, o.y, 6, CG_BLACK, 8); cgPuff(o.x, o.y - 6, 1, null); o.until = cb.g; } };
   o.draw = ctx => { groundShadow(ctx, o.x, o.y, 8.5, 2.5); blit(ctx, CG_PIC.spin, Math.floor(cb.g / 42) % 12 * 56, 56, 56, 56, o.x - 28, o.y - 38); };
 }
 

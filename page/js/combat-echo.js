@@ -261,10 +261,14 @@ function lnMedals(back = false, gold = false) {
   const o = bdAdd({ council: 'medals', over: true, back, gold, gone: back ? LN_WHOLE - 8 : 24 }), v = back ? -(gold ? LN_HOME : LN_FLING) : LN_FLING, side = Math.sign(v);
   o.update = step => {
     o.gone += v * step; const h = cb.hero, K = lnOf(); if (o.gone < 20 || o.gone > LN_WHOLE - 6) { o.until = cb.g; lnArrives(o); return; } if (gold || cb.g < K.hit) return;
-    for (let i = 0; i < 6; i++) if (lnHarms('medal', lnMove('fling').name, lnMove('fling').dmg, (x, y) => ssFar(x, y, ...lnWay(i, o.gone)) < 11, ...lnWay(i, o.gone - side * 8))) { K.hit = cb.g + 600; break; }
+    for (let i = 0; i < 6; i++) if (lnHarms('medal', lnMove('fling').name, lnMove('fling').dmg, (x, y) => ssFar(x, y, ...lnWay(i, o.gone)) < 17, ...lnWay(i, o.gone - side * 8))) { K.hit = cb.g + 600; break; }
   };
   o.shades = ctx => { for (let i = 0; i < 6; i++) groundShadow(ctx, ...lnWay(i, o.gone).map(Math.round), 5.5, 2.5); };
-  o.draw = ctx => { for (let i = 0; i < 6; i++) for (const far of [14, 7, 0]) {                                             // (and behind each what it was a moment ago)
+  const bows = (ctx, i) => {                           // it ploughs through the air: a wave to either side of it
+    const [x, y] = lnWay(i, o.gone), [ax, ay] = lnWay(i, bdHeld(o.gone + side * 4, 20, LN_WHOLE)), [ux, uy] = bdUnit(ax - x, (ay - y) / SS_FLAT);
+    for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const on = 8 - k * 5, off = s * (5 + k * 3); ctx.fillStyle = k < 2 ? '#fff6dc' : gold ? '#faca54' : '#70d4e2'; ctx.fillRect(Math.round(x + ux * on - uy * off) - 1, Math.round(y - 11 + (uy * on + ux * off) * SS_FLAT) - 1, k < 3 ? 3 : 2, k < 3 ? 2 : 1); }
+  };
+  o.draw = ctx => { for (let i = 0; i < 6; i++) bows(ctx, i); for (let i = 0; i < 6; i++) for (const far of [14, 7, 0]) {                                             // (and behind each what it was a moment ago)
     const [x, y] = lnWay(i, bdHeld(o.gone - side * far, 20, LN_WHOLE)).map(Math.round); if (!far) { blit(ctx, LN_PIC.medal, (Math.floor(cb.g / 60) + i) % 4 * 18, (LN_MEDAL[i] + (gold ? 6 : 0)) * 18, 18, 18, x - 9, y - 20); continue; } ctx.fillStyle = gold ? '#faca54' : '#70d4e2'; const n = far < 10 ? 3 : 2; ctx.fillRect(x - 1, y - 12, n, n);
   } }; return o;
 }

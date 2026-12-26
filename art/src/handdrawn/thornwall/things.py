@@ -524,23 +524,25 @@ def foot(i):
 
 
 def hook(i):
-    """The end of a cane that wants to hold on: two thorns bent back, one ahead. 22.5 x i degrees from the right (the way the clock goes)."""
-    cv = room(29, 29, 14, 14)
+    """The end of a cane that wants to hold on: two great thorns bent back, one ahead: as broad as its way is. 22.5 x i degrees from the right (the way the clock goes)."""
+    cv = room(45, 45, 22, 22)
+    k_ = 1.62
     a = math.radians(22.5 * i)
     u, v = (math.cos(a), -math.sin(a)), (math.sin(a), math.cos(a))
 
     def q(along, across):
+        along, across = along * k_, across * k_
         return along * u[0] + across * v[0] + .5, along * u[1] + across * v[1] - .5
     p = Part(cv, 'stem')
-    p.fill(ribbon([q(-8, 0), q(-2, 0), q(4, 0)], [2.4, 2.9, 2.2]), 'c')
+    p.fill(ribbon([q(-8, 0), q(-2, 0), q(4, 0)], [3.0, 3.8, 3.2]), 'c')
     p.tone(ribbon([q(-8, .8 if v[1] > 0 else -.8), q(4, .8 if v[1] > 0 else -.8)], [1.0, .8]), 'e')
     parts = [p]
     for s in (1, -1):
         h = Part(cv, f'hook {s}')
         lit_ = v[1] * s > 0
         line = curve([(*q(1, 1.2 * s), False), (*q(5.4, 4.2 * s), False), (*q(3.4, 8.6 * s), False), (*q(-3.0, 10.4 * s), False)], False, 6)
-        h.fill(ribbon(line, [2.0 * (1 - k / (len(line) - 1)) ** .7 + .25 for k in range(len(line))]), 'u')
-        h.tone(ribbon([(x - .35, z + .45) for x, z in line[:-3]], [1.0 * (1 - k / len(line)) + .1 for k in range(len(line) - 3)]), 'v' if lit_ else 'u')
+        h.fill(ribbon(line, [3.0 * (1 - k / (len(line) - 1)) ** .7 + .3 for k in range(len(line))]), 'u')
+        h.tone(ribbon([(x - .5, z + .7) for x, z in line[:-3]], [1.5 * (1 - k / len(line)) + .1 for k in range(len(line) - 3)]), 'v' if lit_ else 'u')
         parts.append(h)
     t = Part(cv, 'tip')
     t.fill([q(2, -2.1), q(2, 2.1), q(11.4, 0)], 'u')

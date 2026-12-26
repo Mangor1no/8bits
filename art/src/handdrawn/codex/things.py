@@ -15,6 +15,7 @@
     dart      a page that flies edge on, sixteen ways
     snail     from the margin, two rows (to the right, to the left): 4 it is drawn, 2 it stands up, 6 it crawls, 3 it is in its shell, 4 it bursts
     moth      4 it flies, 2 it sits
+    dust      7 what flies out between its hands when it claps them shut: the dust of a thousand years, and scraps of paper
     hole      what moths have eaten into a page, and what a sword has cut: 3 and 1; below them the same, as what is not there
     word      the letters of what is said
 """
@@ -427,6 +428,51 @@ def drop(i):
     return cell(cv, [p], least=())
 
 
+PUFFS = (12, 9, 5), (21, 10, 7), (27.5, 8.6, 8), (31, 6.4, 10), (33.5, 4.2, 12.5), (35, 2.4, 15)                              # how far out it is, how thick, how high
+
+
+def dust(i):
+    """One ragged cloud rolls out over the ground from where its hands met, tears, and thins out; and scraps of paper fly up out of the middle."""
+    cv, parts = room(100, 64, 50, 42), []
+    if i < 6:
+        out_, big, up = PUFFS[i]
+        lumps = []
+        for n in range(26):                         # large ones and small ones by turns, so that its edge is torn and no string of pearls
+            a = TAU * (n + .8 * mess(n, 42)) / 26
+            far = max(0.0, math.sin(a))
+            b = big * ((.95 if n % 2 else .56) + .5 * (mess(n, 44) - .5))
+            if mess(n, 45) < (0, 0, .06, .3, .5, .62)[i]:
+                continue
+            r = out_ * (.86 + .26 * mess(n, 43))
+            lumps.append((r * math.cos(a), r * .5 * math.sin(a) + up * (.25 + .5 * mess(n, 46) + .6 * far), b))
+        for near_, name in ((False, 'far'), (True, 'near')):
+            p = Part(cv, name, edge='p' if i < 5 else None, crease=False)
+            mine = [q for q in lumps if (q[1] < up * .6) == near_]
+            for x, z, b in mine:
+                p.fill(oval(b * 1.15, b * .82, x, z, 14), 'q')
+            for x, z, b in mine:
+                if b > 2.4:
+                    p.tone(oval(b * .95, b * .56, x - .2 * b, z + .26 * b, 12), 'r')
+            for n, (x, z, b) in enumerate(mine):
+                if b > 4.4 and n % 3 != 1:
+                    p.tone(oval(b * .62, b * .3, x - .3 * b, z + .5 * b, 10), 's')
+            parts.append(p)
+        if i < 2:                                   # and through the middle of it one sees that it was squeezed out there
+            p = Part(cv, 'burst', edge=None)
+            for n in range(9):
+                a = TAU * (n + .3 * mess(n, 41)) / 9
+                r0, r1 = (2, 15)[i], (17, 27)[i]
+                p.fill(ribbon([(r0 * math.cos(a), 5 + r0 * .5 * math.sin(a)), (r1 * math.cos(a), 5 + r1 * .5 * math.sin(a))], [3 - i, .8]), 't')
+            parts.insert(1, p)
+    p = Part(cv, 'scraps', edge='o' if i < 5 else None)
+    for n in range(8):
+        a, t = TAU * (n + .7 * mess(n, 47)) / 8, (i + .7) / 7
+        r = (9 + 27 * t ** .7) * (.6 + .5 * mess(n, 48))
+        x, z = r * math.cos(a), r * .4 * math.sin(a) + 40 * t * (1.25 - t) * (.5 + .8 * mess(n, 49)) + 2
+        p.stamp((['.tts', 'tvs.', 'ss..'], ['tts', 'tvs', 'sss'], ['ts.', 'tvs', '.ss'], ['tttt', 'svvs'])[(n + i) % 4] if i < 5 else ['ts', 's.'] if i < 6 else ['s'], x - 1, z + 1)
+    return cell(cv, [*parts, p], least=())
+
+
 SIZES = (13, 6.2), (20, 9.6), (28, 13.2)
 
 
@@ -766,6 +812,7 @@ ROWS = {
     'dart': [[(dart, i) for i in range(16)]],
     'snail': [[(snail, r, i) for i in range(19)] for r in range(2)],
     'moth': [[(moth, i) for i in range(6)]],
+    'dust': [[(dust, i) for i in range(7)]],
     'hole': [[(hole, r, i) for i in range(4)] for r in range(2)],
     'word': [[(word, i) for i in range(len(SPOKEN))]],
 }

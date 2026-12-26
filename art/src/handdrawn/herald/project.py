@@ -12,7 +12,7 @@ from .skeleton import LONG, Pose, staged
 from .views import DRAW, VIEWS
 
 # small parts share the layer of the one they belong to
-WITH = {'collar': 'tabard', 'mask': 'head', 'feathers': 'cap', 'throat': 'horn', 'cock': 'horn', 'beak': 'horn', 'comb': 'horn', 'left sleeve': 'left arm', 'right sleeve': 'right arm', 'left hand': 'left arm', 'right hand': 'right arm'}
+WITH = {'smear': 'horn', 'collar': 'tabard', 'mask': 'head', 'feathers': 'cap', 'throat': 'horn', 'cock': 'horn', 'beak': 'horn', 'comb': 'horn', 'left sleeve': 'left arm', 'right sleeve': 'right arm', 'left hand': 'left arm', 'right hand': 'right arm'}
 
 
 class Figure(project.Figure):

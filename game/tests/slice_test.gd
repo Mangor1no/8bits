@@ -58,7 +58,10 @@ func _ready() -> void:
 	await until(func(): return not Game._busy)         # (until the screen is open, it goes nowhere else)
 	for part in asked if asked else PARTS:
 		never = Game.now() + 1000000
+		Boss.Marker.slimmest = INF
 		await call(part)
+		if Boss.Marker.slimmest < INF:
+			check(Boss.Marker.slimmest >= (CinderGolem.GUARD_WIDE if part == "golem" else 16.0), "no strike along a line was narrower than 32 px (%.0f)" % (Boss.Marker.slimmest * 2.0))
 	print("TESTS %s: %d failed" % ["PASSED" if fails == 0 else "FAILED", fails])
 	get_tree().quit(fails)
 
@@ -369,6 +372,10 @@ func bosses() -> void:
 			boss.take_hit(int(boss.max_hp * 0.55), hero.position, {"hitstop_ms": 0}, 0)
 			check(boss.phase == 1 and boss._name("idle") != "idle", "%s changes form (%s)" % [boss.title, boss._name("idle")])
 	check(struck == bosses.size(), "all %d bosses fight in the arena (%d did)" % [bosses.size(), struck])
+	var broad := {"lunge": Mirrors.Lunge.WIDE, "light": Mirrors.Ray.WIDE, "the lesson's wave": Lesson.Flare.BROAD, "his medals": Whispers.Medals.WIDE, "the anvil's fire": CinderGolem.RAY_WIDE,
+			"lava": MagmaDrake.BROAD, "a swoop": MagmaDrake.WINGED, "a hook": Wattle.Hook.LANE, "roots": Wattle.Foot.UP, "ink": Unwritten.Cross.HALF, "pages": Unwritten.Leaf.HALF,
+			"the Keeper's blade": Burden.Blade.BROAD, "and its wave": Burden.Wave.BROAD, "quills": Bramblebeast.SHEAF}
+	check(broad.values().min() >= 16.0, "whatever flies, runs or burns along a line is two tiles broad or more (%s)" % [broad.keys().filter(func(k): return broad[k] < 16.0)])
 
 
 func hound() -> void:
@@ -743,7 +750,7 @@ func bramblebeast() -> void:
 	check(bb.state == "daze" and bb.crashes and hero.hp == 1000 and bb.position.y > 200.0, "into the column he crashes, and is dazed %s" % bb.position)
 	stand_off.call(Vector2(120, 150), Vector2(60, 0))
 	bb._hunch(hero)
-	check(bb.rays.filter(func(m): return m.visible).size() == 6 and bb.rays[0].holds(hero.position), "six lines show where his thorns will fly, one of them to Lio")
+	check(bb.rays.filter(func(m): return m.visible).size() == Bramblebeast.RAYS[0] and bb.rays[0].holds(hero.position) and bb.rays[0].holds(hero.position + Vector2(0, 9)), "broad strips show where his thorns will fly, one of them over Lio")
 	await until(func(): return hero.hp < 1000)
 	check(bb.attack == "quills" and hero.hp == hurt.call("quills"), "his thorns fly out all round him (%d)" % (1000 - hero.hp))
 	await frames(40)
@@ -1333,8 +1340,40 @@ func siren() -> void:
 		"the Refrain: four strokes of the flag, four notes over four rings, each a bar before its water %s" % [rings])
 	await until(func(): return hero.hp < 1000, 300)
 	check(hero.hp == left_him.call("refrain"), "and in that order the water leaps, first where he stood (%d)" % (1000 - hero.hp))
+	await until(func(): return sg.state == "takes", 300)
+	check(sg._notes().is_empty() and sg.marker.visible and sg.marker.wide == Sung.Swell.HALF and sg.marker.holds(hero.position), "its last stroke is no note: she takes the flag in both hands, and a broad fan lies over the water")
+	hero.position = sg.position + Vector2(0, 96)
+	hero.hp = 1000
+	hero.safe_until = 0
+	hero.kb_px = 0
+	await until(func(): return sg.state == "sweeps", 100)
+	var waves := func() -> Array: return get_tree().get_nodes_in_group("sung").filter(func(n): return n is Sung.Swell)
+	await until(func(): return waves.call().size() == 1, 20)
+	var wave: Sung.Swell = waves.call()[0]
+	check(wave.way == 2 and hero.hp == 1000, "round comes the flag, and a wave runs out before it, not at him yet")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == left_him.call("swell") and absf(wave.crest() - Sung.far(hero.position, sg.position)) < 30.0, "it takes him along as it gets there (%d)" % (1000 - hero.hp))
 	await until(func(): return sg.state == "rest", 300)
-	check(sg._notes().is_empty(), "and it is over")
+	check(waves.call().size() <= 1, "and it is over")
+
+	var strikes := func(off_: Vector2) -> int:         # her last stroke, with him there
+		sits.call(Vector2(0, 96))
+		sg._takes(hero)
+		hero.position = sg.position + off_
+		await until(func(): return sg.state == "rest", 200)
+		await until(func(): return waves.call().is_empty(), 100)
+		return 1000 - hero.hp
+	check(await strikes.call(Vector2(30, 8)) == sg.harm_of("swell"), "who stands beside her rock gets the flag itself")
+	check(await strikes.call(Vector2(94, 20)) == 0, "beside the fan he stays dry")
+	sits.call(Vector2.ZERO)                            # (from her rock near the lower edge)
+	sg.position = Siren.SPOTS[2]
+	var pillar: Rect2 = sg._columns().filter(func(c): return c.get_center().x > 120.0 and c.get_center().y > 120.0)[0]
+	hero.position = pillar.get_center() + sg.position.direction_to(pillar.get_center()) * 22.0
+	sg._takes(hero)
+	check(sg.marker.holds(hero.position) and sg.dry(hero.position), "and with a column between them")
+	await until(func(): return sg.state == "rest", 200)
+	await until(func(): return waves.call().is_empty(), 100)
+	check(hero.hp == 1000, "behind it he stays dry, too")
 
 	sits.call(Vector2(-6, 96))
 	sg._refrain()
@@ -1355,6 +1394,13 @@ func siren() -> void:
 	check(full - sg.hp == 2 * a_note and sg.state == "dazed" and sg._notes().is_empty() and hero.hp == 1000, "two of them, and she is off-key: her tune breaks off")
 	sg.take_hit(30, hero.position, blow)
 	check(full - sg.hp == 2 * a_note + 30, "there she sits")
+	hero.position = sg.position + Vector2(-6, 40)
+	hero.safe_until = 0
+	await until(func(): return sg.state == "takes", 300)
+	check(sg.state == "takes" and sg.marker.holds(hero.position) and hero.hp == 1000, "and as she comes to herself again she takes the flag in both hands,")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == left_him.call("swell"), "and round it comes (%d)" % (1000 - hero.hp))
+	await until(func(): return sg.state == "rest" and waves.call().is_empty(), 300)
 
 	sits.call(Vector2(30, 14))
 	sg.again["slap"] = 0
@@ -1829,8 +1875,8 @@ func troll() -> void:
 	hero.position = Vector2(20, 290)
 	var foot: Vector2 = three[1].position
 	await frames(80)
-	var lane := range(-4, 5).filter(func(q): return at.snow.mask.get_pixel(int(foot.x) + q, int(foot.y) + 20).r8 == 0)                                # (a pixel or two may be snowed on again)
-	check(three[1].r > Drift.SMALL and lane.size() >= 5, "take along the snow in their way (%.1f px now), and the stones are bare" % three[1].r)
+	var lane := range(63).filter(func(q): return at.snow.mask.get_pixel(int(foot.x) - 4 + q % 9, int(foot.y) + 17 + q / 9).r8 == 0)                       # (here and there it has snowed again)
+	check(three[1].r > Drift.SMALL and lane.size() >= 32, "take along the snow in their way (%.1f px now), and the stones are bare" % three[1].r)
 	await until(func(): return balls.call().is_empty(), 400)
 	check(get_tree().get_nodes_in_group("heaps").size() >= 1, "and leave a heap where they burst")
 
@@ -2045,9 +2091,22 @@ func warden() -> void:
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("lance") and things.call(Winters.Hung).is_empty(), "down it comes, and it all goes on (%d)" % (1000 - hero.hp))
 	does.call("stamp", Vector2(60, 100))
+	hangs.call("lance", hero.position + Vector2(-60, 9), Vector2.RIGHT)
+	await until(func(): return hero.hp < 1000 or things.call(Winters.Hung).is_empty(), 200)
+	check(hero.hp == 1000 - harm.call("lance"), "ice comes up beside its way, too (%d)," % (1000 - hero.hp))
+	does.call("stamp", Vector2(60, 100))
 	hangs.call("lance", hero.position + Vector2(-60, 30), Vector2.RIGHT)
-	await until(func(): return things.call(Winters.Hung).is_empty(), 200)
-	check(hero.hp == 1000 and iw.answered == 1, "beside its line one is safe,")
+	await until(func(): return iw.state == "stamps", 200)
+	await until(func(): return things.call(Winters.Once).is_empty(), 100)
+	var along_y: float = things.call(Winters.Hung)[0].global_position.y if things.call(Winters.Hung) else hero.position.y + 30.0
+	var spikes := {}
+	await until(func():
+		for o in things.call(Winters.Once).filter(func(q): return q.shown.texture == Game.tex(Winters.SHEET % "spike")):
+			spikes[o.get_instance_id()] = o.position
+		return things.call(Winters.Hung).is_empty(), 200)
+	check(hero.hp == 1000 and iw.answered == 1, "and further off one is safe,")
+	check(spikes.values().filter(func(p): return p.y < along_y - 3.0).size() >= 5 and spikes.values().filter(func(p): return p.y > along_y + 3.0).size() >= 5, "and the road freezes on both sides of its way (%d)" % spikes.size())
+	check(Winters.Hung.KINDS.values().all(func(q): return q["wide"] >= 16.0), "(none of it flies along a thin row)")
 	var post := Drift.columns(iw.get_parent())[1]
 	does.call("stamp", Vector2(post.end.x + 14.0, post.end.y) - IceWarden.SPOT)
 	hangs.call("lance", hero.position + Vector2(-100, -2), Vector2.RIGHT)
@@ -2790,6 +2849,21 @@ func golem() -> void:
 	check(it.marker.holds(hero.position), "whoever comes too near gets the hammer")
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("klang"), "KLANG! (%d)" % (1000 - hero.hp))
+	stands.call(Vector2(60, 130))
+	it.turn_i = CinderGolem.TURNS[0].find("klang")
+	it._next(hero)
+	check(it.attack == "klang" and it.state == "walks" and Smithy.far(hero.position, it.position) > CinderGolem.HAMMERS, "and when it is its hammer's turn it comes for him, wherever he is:")
+	var klangs_ := 0
+	var had := 0
+	for i in 600:
+		var before_ := it.struck
+		var hp_ := hero.hp
+		await frames(1)
+		klangs_ += int(it.struck and not before_ and it.state == "strikes")
+		had += int(hero.hp < hp_)
+		if it.state == "rest":
+			break
+	check(klangs_ == CinderGolem.BLOWS[0] and had >= 1, "KLANG! KLANG! (%d of %d)" % [had, klangs_])
 
 	stands.call(Vector2(-70, 100))
 	it.hp = it.max_hp / 2
@@ -3717,8 +3791,10 @@ func vanguard() -> void:
 	await frames(10)
 	var v: Ranks.Waves = drill.call()
 	check(v.rows.size() == 1 and there.call().size() == Ranks.Waves.MEN and golden.call().size() == 1 and golden.call()[0].position.x < 120.0, "a row across the street, and at one end it is too short")
-	hero.position = Vector2(150, v.rows[0]["y"] + 10.0)
-	await until(func(): return hero.hp < 1000, 60)
+	var strip: Boss.Marker = v.rows[0]["mark"]
+	check(strip.visible and [6.0, 28.0].all(func(d): return strip.holds(Vector2(150, v.rows[0]["y"] + d))) and not strip.holds(Vector2(150, v.rows[0]["y"] + 44.0)), "they come two paces at a time, and so deep is the red before them,")
+	hero.position = Vector2(150, v.rows[0]["y"] + 27.0)
+	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("wave"), "it doesn't stop for anybody (%d)" % (1000 - hero.hp))
 	hero.set_physics_process(false)
 	hero.safe_until = Game.now() + 100000
@@ -4497,6 +4573,9 @@ func thornwall() -> void:
 	check(it.marker.visible and it.marker.holds(Vector2(200, home + 20)) and not it.marker.holds(Vector2(200, home + 40)), "one sees how far it will come,")
 	await until(func(): return it.steps == 1 and not wall.sliding(), 90)
 	check(absf(wall.position.y - home - Thornwall.STRIDE) < 1.0 and it.position.y == wall.position.y + 4, "and it comes, wall and all (%d px)" % (wall.position.y - home))
+	it.stop_until = it.state_at + Thornwall.EACH * 2 + 100                                          # (blows hold it still, all through its next step)
+	await frames(80)
+	check(it.steps == 2, "what held it still doesn't stop the wall for good (%d)" % it.steps)
 	hero.position = Vector2(20, wall.position.y + 16)
 	hero.safe_until = 0
 	await until(func(): return hero.hp < 1000, 90)
@@ -4848,7 +4927,27 @@ func codex() -> void:
 	check(sn.does == Unwritten.Snail.HID and sn.is_in_group("foe"), "struck it is in its shell")
 	sn.take_hit(10, hero.position, blow)
 	check(sn.does == Unwritten.Snail.BURST and not sn.is_in_group("foe") and ground.blots[-1].kind == 2 and ground.wet_at(sn.position), "after three blows it is what it was: ink")
-	await until(func(): return it.state == "rest", 90)
+	await until(func(): return it.state == "rest", 400)
+	stands.call(Vector2(150, 220))
+	it.turn_i = CodexGuardian.TURNS[0].find("moth")
+	it._next(hero)
+	await until(func(): return it.state == "spreads", 300)
+	await frames(2)
+	check(it.attack == "moth" and it.prey.over != Vector2.INF and it.marker.visible and it.marker.radius == CodexGuardian.CLAP and it.marker.holds(hero.position) and said.call("SHH..."), "a moth has come to his light: it goes after it, and spreads its hands")
+	check(it.global_position.y < hero.position.y + 8.0, "(beside him, or behind him: it doesn't hide him)")
+	await until(func(): return hero.hp < 1000, 90)
+	check(hero.hp == 1000 - harm.call("clap") and it.state == "claps" and ground.blots[-1].at.distance_to(it.marker.position) < 1.0, "it claps them shut (%d), and they are wet, too" % (1000 - hero.hp))
+	check(it.prey.over.y < it.marker.position.y - 50.0, "the moth has got away")
+	await until(func(): return it.state == "rest", 120)
+	for q in [Vector2(20, 104), Vector2(222, 104), Vector2(120, 290), Vector2(20, 290)]:                        # wherever he is
+		stands.call(q)
+		it.turn_i = CodexGuardian.TURNS[0].find("moth")
+		it._next(hero)
+		await until(func(): return it.state == "spreads", 300)
+		check(it.attack == "moth" and it.marker.holds(hero.position), "at %s its hands find him" % hero.position)
+		hero.position += Vector2(0, -40 if q.y > 200 else 40)
+		await until(func(): return it.state == "rest", 200)
+		check(hero.hp == 1000, "and he can step out of them")
 
 	# Turn the Page
 	stands.call(Vector2(80, 210))
@@ -6246,6 +6345,8 @@ func herald() -> void:
 	check(group.call("soldiers").size() == 3 and ladders[0].does == Rampart.Ladder.GOES, "pushed off, it takes with it whoever is still on it (%d)" % group.call("soldiers").size())
 	await until(func(): return men.call(Rampart.Soldier.STANDS).size() == 3, 300)
 	check(men.call(Rampart.Soldier.STANDS).size() == 3 and men.call(Rampart.Soldier.STANDS).all(func(s): return s.position == s.spot), "the others stand in rank,")
+	for o in group.call("orders"):                                                           # (he may have begun with his next one)
+		o.goes()
 	it._rest(1000000)
 	hero.position = men.call(Rampart.Soldier.STANDS)[0].position + Vector2(12, 4)
 	await frames(90)
@@ -6286,16 +6387,48 @@ func herald() -> void:
 	var i_: int = it.pairs[0].stretch
 	check(it.pairs[0].up >= 0 and it.pairs[0].fire.visible and it.pairs[0].flag.visible and it.pairs[0].two.all(func(f): return f.position.y < 92.0) and said.call(Rampart.THEY_SAY[i_]), "they are there, with a fire and a flag, and say: %s" % Rampart.THEY_SAY[i_])
 	it.position = Vector2(150, 150)
-	hero.position = Vector2(170, 162)
+	hero.position = Vector2(70, 240)
 	hero.safe_until = 0
 	hero.hp = 1000
-	var was := hero.position
 	await until(func(): return it.state == "glides", 300)
 	check(absi(Game.now() - since) < 40, "(he reels for as long as he should)")
-	await frames(20)
-	check(hero.hp == 1000 and hero.position.distance_to(was) > 12.0 and hero.position.distance_to(was) < 38.0, "as he takes off it throws Lio back, but it doesn't hurt (%d px)" % hero.position.distance_to(was))
-	await until(func(): return it.state == "rest", 100)
-	check(absf(it.position.x - hero.position.x) > 60.0, "and he is far away from him")
+
+	# Fall Back
+	for how: String in ["stands", "goes behind him"]:
+		if how != "stands":
+			hero.position = Vector2(200, 130)
+			hero.safe_until = 0
+			hero.kb_px = 0
+			hero.hp = 1000
+			it._falls_back(hero)
+		await until(func(): return it.state == "back_windup", 200)
+		await frames(2)
+		var wound := Game.now()
+		check(words.call() == "FALL" and it.position.y <= hero.position.y + 7.0 and it.marker.visible and it.marker.holds(hero.position), "then he goes for Lio, wherever he is, and winds up with his horn: FALL,")
+		var stood_at := hero.position
+		hero.position = it.position * 2.0 - hero.position
+		await frames(2)
+		check(it.marker.holds(hero.position) and it.way.dot(hero.position - it.position) > 0.0, "(round him Lio can't get: it goes with him)")
+		hero.position = stood_at
+		await frames(2)
+		var in_it := range(-9, 10).filter(func(a): return it.marker.holds(it.position + it.way.rotated(a * PI / 9.0) * 50.0 * Vector2(1, Lesson.FLAT)))
+		check(in_it.size() == 11 and in_it.min() == -5 and in_it.max() == 5, "it will go nearly all the way round him (%s)" % [in_it])
+		var by := Rampart.Soldier.climbs(it, 0, hero.position, 0)
+		by.position = it.position + it.way.rotated(0.6) * 48.0 * Vector2(1, Lesson.FLAT)
+		by._does(Rampart.Soldier.STANDS)
+		if how != "stands":
+			await until(func(): return Game.now() - it.state_at > it._long("back_windup") * 0.7, 100)
+			hero.position = it.position - it.way * 30.0 * Vector2(1, Lesson.FLAT)
+		var was_at := hero.position
+		await until(func(): return it.struck, 100)
+		await frames(1)
+		check(words.call() == "FALL BACK" and Game.now() - wound > 640 and by.does == Rampart.Soldier.FALLEN, "BACK. It bowls over his own men, too,")
+		check(hero.hp == (1000 - harm.call("back") if how == "stands" else 1000), "and Lio, who %s: %d" % [how, hero.hp])
+		await frames(20)
+		check((hero.position.distance_to(was_at) > 20.0) == (how == "stands"), "(it throws him back: %d px)" % hero.position.distance_to(was_at))
+		await until(func(): return it.state == "rest", 200)
+		check(it.state == "rest" and NightHerald.ROOM.grow(1).has_point(it.position) and absf(it.position.x - hero.position.x) > 50.0, "then he goes away")
+	var was := hero.position
 	await does.call("in", Vector2(120, 270))
 	await until(func(): return it.state == "words", 200)
 	await until(func(): return it.word_i == 1, 100)
@@ -6459,7 +6592,7 @@ func herald() -> void:
 	await does.call("gate", Vector2(120, 250))
 	await until(func(): return it.state == "hand_up", 100)
 	await frames(1)
-	check(it.marker.visible and it.marker.holds(Vector2(10, NightHerald.GATE_AT)) and it.marker.holds(Vector2(230, NightHerald.GATE_AT)) and not it.marker.holds(Vector2(120, NightHerald.GATE_AT + 14)) and words.call() == "THE GATE", "one sees where its teeth will come down, from wall to wall,")
+	check(it.marker.visible and it.marker.holds(Vector2(10, NightHerald.GATE_AT)) and it.marker.holds(Vector2(230, NightHerald.GATE_AT)) and not it.marker.holds(Vector2(120, NightHerald.GATE_AT + NightHerald.TEETH + 2)) and words.call() == "THE GATE", "one sees where its teeth will come down, from wall to wall,")
 	hero.position = Vector2(120, NightHerald.GATE_AT + 2)
 	await until(func(): return not group.call("gates").is_empty() and group.call("gates")[0].down, 200)
 	check(hero.hp == 1000 - harm.call("gate") and hero.position.y >= NightHerald.GATE_AT + 8, "under them it hurts (%d), and one is on one side of it or the other" % hero.hp)
@@ -6602,10 +6735,10 @@ func herald() -> void:
 
 	# the last blow may land at any moment: whatever he is doing then is over
 	var undone := []
-	for m: Array in [["in", "glides"], ["in", "breath"], ["in", "words"], ["in", "heard"], ["in", "lowers"], ["rain", "heard"], ["him", "heard"], ["in", "broken"], ["in", "reel"], ["keeper", "level"], ["keeper", "blasts"], ["keeper", "spent"],
+	for m: Array in [["in", "glides"], ["in", "breath"], ["in", "words"], ["in", "heard"], ["in", "lowers"], ["rain", "heard"], ["him", "heard"], ["in", "broken"], ["in", "reel"], ["in", "back_windup"], ["in", "back"], ["keeper", "level"], ["keeper", "blasts"], ["keeper", "spent"],
 			["gate", "hand_up"], ["gate", "hand_down"], ["gate", "shut_in"], ["night", "night_up"], ["night", "night_down"]]:
 		await does.call(m[0], Vector2(120, 262 if m[0] != "gate" else 162), true)
-		if m[1] in ["broken", "reel"]:
+		if m[1] in ["broken", "reel", "back_windup", "back"]:
 			await until(func(): return it.state == "words", 500)
 			it.take_hit(20, hero.position, blow)
 		await until(func(): return it.state == m[1], 500)

@@ -454,8 +454,9 @@ function cbDrawShadow(ctx, e) {
 // ---- thorns from the ground (the Thornmother's brambles and roots, and every boss's ground lines and circles): a red line
 // or circle on the ground, and at the hit black spikes with violet edges and an amber tip burst up out of it.
 const THORN_RUN = 1.1;                              // px per ms the thorns run along a Bramble line
+const THORN_ROWS = [[-0.8, 0, 0.8], [-0.4, 0.4]], THORN_CRACKS = [-0.62, 0, 0.62];                          // a broad one is full of them: where they stand across it, by turns, and where the ground cracks
 function cbThornGround(e, shape, opt) {             // a red line or circle on the ground; at the hit, thorns burst up out of it
-  const g0 = cb.g, hit = g0 + opt.tele, o = Object.assign({ thorn: true, ground: true, g0, hit, until: hit + 650, burst: false, shape, seed: Math.floor(Math.random() * 999) }, opt);
+  const g0 = cb.g, hit = g0 + opt.tele, o = Object.assign({ thorn: true, ground: true, g0, hit, until: hit + 650, burst: false, shape, seed: Math.floor(Math.random() * 999) }, opt), broad = o.w >= 12;
   o.inArea = (x, y) => shape === 'line' ? segDist({ x, y }, o, { x: o.x + uv(o.ang)[0] * o.len, y: o.y + uv(o.ang)[1] * o.len })[0] <= o.w
     : ((x - o.x) / o.r) ** 2 + ((y - o.y) / (o.r * 0.62)) ** 2 <= 1;
   o.update = () => {
@@ -473,7 +474,7 @@ function cbThornGround(e, shape, opt) {             // a red line or circle on t
     if (cb.g >= o.hit) {
       const fade = Math.max(0, 1 - (cb.g - o.hit) / 650);
       ctx.fillStyle = `rgba(14,10,22,${(0.5 * fade).toFixed(2)})`;
-      if (shape === 'line') { const [ux, uy] = uv(o.ang); for (let s2 = 4; s2 < o.len; s2 += 2) ctx.fillRect(Math.round(o.x + ux * s2 + Math.sin(s2 / 3 + o.seed) * 1.5), Math.round(o.y + uy * s2), 2, 1); }
+      if (shape === 'line') { const [ux, uy] = uv(o.ang); for (const q of broad ? THORN_CRACKS : [0]) for (let s2 = 4 + Math.abs(q) * 14; s2 < o.len - Math.abs(q) * 9; s2 += 2) ctx.fillRect(Math.round(o.x + ux * s2 - uy * q * o.w + Math.sin(s2 / 3 + o.seed + q * 5) * 1.5), Math.round(o.y + uy * s2 + ux * q * o.w), 2, 1); }
       else { ctx.beginPath(); ctx.ellipse(o.x, o.y, o.r * 0.8, o.r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
       return;
     }
@@ -492,7 +493,7 @@ function cbThornGround(e, shape, opt) {             // a red line or circle on t
   o.drawList = () => {                               // the thorns: a line bursts from her end outward, a circle all at once
     if (cb.g < o.hit - 40) return [];
     const spots = [];
-    if (shape === 'line') { const [ux, uy] = uv(o.ang); for (let s = 10; s < o.len; s += 7) spots.push([o.x + ux * s + (hash01(o.seed + s) - 0.5) * 6, o.y + uy * s + (hash01(o.seed + s + 9) - 0.5) * 4, s / THORN_RUN]); }
+    if (shape === 'line') { const [ux, uy] = uv(o.ang), each = broad ? Math.max(9, o.len * 2.5 / 64) : 7; for (let s = 10, i = 0; s < o.len; s += each, i++) for (const q of broad ? THORN_ROWS[i % 2] : [0]) { const k = o.seed + s + q * 40; spots.push([o.x + ux * s - uy * q * o.w + (hash01(k) - 0.5) * 6, o.y + uy * s + ux * q * o.w + (hash01(k + 9) - 0.5) * 4, s / THORN_RUN]); } }
     else for (let i = 0; i < 7; i++) { const a = hash01(o.seed + i) * Math.PI * 2, r = (i ? 0.35 + 0.55 * hash01(o.seed + i + 20) : 0) * o.r; spots.push([o.x + Math.cos(a) * r, o.y + Math.sin(a) * r * 0.62, i * 15]); }
     return spots.map(([x, y, delay], i) => ({ y, draw: ctx => cbThornSpike(ctx, x, y, cb.g - o.hit - delay, 10 + hash01(o.seed + i * 3) * (shape === 'line' ? 6 : 8), i, GB_LOOK[o.look || 'thorns']) }));
   };

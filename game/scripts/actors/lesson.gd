@@ -152,7 +152,7 @@ class Flare extends Node2D:
 	## stand: turned there, it is gold, and flies back to him.
 	const FAST := 190.0                                # px a second, over the ground
 	const HOME := 260.0
-	const BROAD := 7.0
+	const BROAD := 18.0                                # px over the ground, to either side: as broad as one sees it
 	var it: BlackKnight
 	var place := 0                                     # by which one the line goes that it is on,
 	var turn := 1                                      # and which way round
@@ -250,7 +250,7 @@ class Flare extends Node2D:
 				if feet:
 					feet.ends()
 					feet = null
-		if hero and not hero.dead and Lesson.far(hero.global_position, position) < 11.0 and not (feet and not passed and feet.took()):
+		if hero and not hero.dead and Lesson.far(hero.global_position, position) < BROAD and not (feet and not passed and feet.took()):
 			it.harms(hero, "flare", global_position - (to - from).normalized() * 8.0)
 		if u >= 1.0:
 			if out:

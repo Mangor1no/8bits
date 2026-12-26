@@ -1,5 +1,6 @@
 """How the Siren is drawn. Her body, arms and tail are solids laid out once (their lacing, their scales) and seen from all eight sides, so the
 light always falls from the upper left; her hair, her fins and the flag are the pen's; her face and her hands are placed pixel by pixel."""
+import copy
 import math
 
 from handdrawn.mirrorknight.drawing import lay as _lay
@@ -354,6 +355,11 @@ def flies(v, pose, name):
     x0, x1, z0, z1 = x0 + sx, x1 + sx, z0 + sz, z1 + sz
     long = math.dist((x0, z0), (x1, z1)) or 1
     u = (x1 - x0) / long, (z1 - z0) / long
+    if pose.streams:                                                            # it streams after the staff as she strikes with it
+        d = v.at(*pose.hips().way(*unit(pose.streams)))
+        n = math.hypot(*d) or 1
+        k = max(.45, min(1, n)) / n
+        return (x0, z0), (x1, z1), u, (d[0] * k, d[1] * k), 1 if d[0] > 0 else -1
     way = pose.fly or FLY[name]
     d = way * mix(1, abs(u[1]), .8), -way * u[0] * .8
     n = math.hypot(*d) or 1
@@ -432,6 +438,49 @@ def smears(cv, v, pose, name):
             one.fill(ribbon(line, [max(.7, wide * (1 - .3 * i) * (k / n) ** 1.1 * (1 if k < n - 1 else .72 if k < n else .3)) for k in range(n + 1)]), ch)
             p.mask.paste(255, (0, 0), whole(one).mask)
             p.ink.paste(ord(ch), (0, 0), one.mask)
+    return p
+
+
+def halfway(pose):
+    """Where the end of the flag was in the middle of its way here."""
+    return swept(pose, .55)[0]
+
+
+def swept(pose, u):
+    """The flag's staff on its way here, 0 as it set off, 1 here: its end, and the way it points, in her own frame."""
+    keys = [*pose.sweep, (pose.lh, pose.points)]
+    m = len(keys) - 1
+    i = min(m - 1, int(u * m))
+    k, then = u * m - i, copy.copy(pose)
+    (h0, w0), (h1, w1) = keys[i], keys[i + 1]
+    a0, a1 = math.atan2(w0[1], w0[0]), math.atan2(w1[1], w1[0])
+    up0, up1 = (math.asin(unit(w)[2]) for w in (w0, w1))
+    a, up = mix(a0, a1, k), mix(up0, up1, k)
+    then.lh, then.points = mix(h0, h1, k), (math.cos(a) * math.cos(up), math.sin(a) * math.cos(up), math.sin(up))
+    _, b, way = staff_of(then)
+    return b, way
+
+
+def crescent(cv, v, pose, near_):
+    """The flag's way through the air: one white crescent, broad where it is now, and it thins out to where it came from. What of it is before her, and what is behind her."""
+    p, n, runs = Part(cv, 'smear' if near_ else 'smear behind', edge=None, crease=False), 30, [[]]
+    axis = v.near(*pose.body(0, 0, 9)[:2])
+    path = [(m / n, *swept(pose, m / n)) for m in range(n + 1)]
+    ours = [(v.near(*b[:2]) - axis > -2) == near_ for _, b, _ in path]
+    for m, q in enumerate(path):
+        if any(ours[max(0, m - 1):m + 2]):          # (the two meet without a gap)
+            runs[-1].append(q)
+        elif runs[-1]:
+            runs.append([])
+    for run in runs:
+        if len(run) < 3:
+            continue
+        line = [(u, v.at(*(q + 2 * w for q, w in zip(b, way))), v.at(*(q - (1 + 18 * u ** 1.3) * w for q, w in zip(b, way)))) for u, b, way in run]
+        p.fill([q for _, q, _ in line] + [q for _, _, q in line[::-1]], 'Z')
+        for since, deep, ch in ((.12, .86, 'Y'), (.34, .62, 'X'), (.55, .36, 'W')):
+            some = [q for q in line if q[0] >= since]
+            if len(some) > 2:
+                p.tone([a for _, a, _ in some] + [mix(a, b, deep) for _, a, b in some[::-1]], ch)
     return p
 
 

@@ -44,7 +44,7 @@ const ROOM := [52.0, 74.0, 52.0, 24.0]                 # its middle stays so far
 const OUTSIDE := 92.0                                  # px beyond the edge nothing is seen of it any more
 const FLOOR := Rect2(12, 46, 216, 246)
 const LANE := 17.0                                     # px: half as wide as its way
-const ARM := 12.0                                      # and an arm's
+const ARM := 17.0                                      # and an arm's
 const BODY := [-27.0, 46.0]                            # from its hind wheels to its hands
 const CARGO := [3, 4]
 const TRAIN := [4, 5]                                  # carts that follow it round,
@@ -598,7 +598,7 @@ func _middle(hero: Hero) -> void:
 	var way := PackedVector2Array()
 	for i in Fogbound.Lane.MOST:
 		way.append(middle + Vector2.from_angle(turn + spin * TAU * i / (Fogbound.Lane.MOST - 1)) * Fogbound.GROUND * RING[0])
-	road.mark(way, 14.0)
+	road.mark(way, LANE)
 
 
 func _round(ms: int) -> Vector2:

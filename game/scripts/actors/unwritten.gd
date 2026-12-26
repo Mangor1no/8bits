@@ -7,7 +7,7 @@ extends RefCounted
 ## Turned: the page that it throws over them all. Moth: they glow, and they eat holes. Stand: the pedestal. Rain: at the end. Words: what is said.
 
 const SHEET := "enemies/codex-%s.png"
-const PICTURES := ["ground", "pedestal", "quill", "drop", "blot", "stroke", "print", "script", "leaf", "dart", "snail", "moth", "hole", "word"]
+const PICTURES := ["ground", "pedestal", "quill", "drop", "blot", "stroke", "print", "script", "leaf", "dart", "snail", "moth", "hole", "word", "dust"]
 const LETTERS := ".?ADEHORSWIKNPTY"
 const LONG := [1, 4, 5, 5, 4, 5, 5, 4, 4, 5, 1, 4, 5, 4, 5, 5]
 const ORDER := "abcdefghijklmnopqrstuvwxyz.,'?"                                                    # the hand it writes,
@@ -73,7 +73,7 @@ class Blot extends RefCounted:
 			return ((p - at) / SIZES[kind]).length() <= 1.0
 		var e: Vector2 = ENDS[kind - 3] / GROUND
 		var a := at / GROUND - e
-		return Geometry2D.get_closest_point_to_segment(p / GROUND, a, a + e * 2.0 * drawn).distance_to(p / GROUND) <= 8.0
+		return Geometry2D.get_closest_point_to_segment(p / GROUND, a, a + e * 2.0 * drawn).distance_to(p / GROUND) <= 16.0
 
 	func drawing() -> int:
 		var ms := Game.now() - born
@@ -435,7 +435,7 @@ class Cross extends Node2D:
 	## A line through somebody.
 	const TAKES := 750                                 # ms
 	const RACES := 130
-	const HALF := 9.0                                  # px over the ground
+	const HALF := 18.0                                 # px over the ground: as broad as the ink
 	var it: CodexGuardian
 	var kind := 0
 	var born := Game.now()
@@ -784,7 +784,7 @@ class Leaf extends Sprite2D:
 	const MIDDLE := Vector2i(11, 9)
 	const FALLS := 950                                 # ms
 	const FAST := 460.0                                # px a second
-	const HALF := 4.0                                  # px over the ground: half as wide as its way
+	const HALF := 16.0                                 # px over the ground: half as wide as its way: it comes in three strips, side by side
 	enum { FALLING, LYING, EDGE, FLYING, HOME }
 	var it: CodexGuardian
 	var i := 0
@@ -840,6 +840,15 @@ class Leaf extends Sprite2D:
 		marker.mark(to, HALF, it.global_position - to)
 		marker.lean = GROUND.y
 
+	func _draw() -> void:
+		## On edge it is three strips of paper, side by side.
+		if does != FLYING:
+			return
+		var u := ((it.global_position - from) / GROUND).normalized()
+		for side: float in [-1.0, 1.0]:
+			var p := (u.orthogonal() * side * 11.0 - u * 7.0) * GROUND * (0.35 if tame else 1.0)
+			draw_texture_rect_region(texture, Rect2(offset + p.round(), Vector2(23, 23)), Rect2(frame * 23, 0, 23, 23))
+
 	func home(place: Vector2, late_: int) -> void:
 		marker.visible = false
 		from = Vector2(position.x, position.y)
@@ -869,7 +878,7 @@ class Leaf extends Sprite2D:
 				position = from.lerp(goal, k)
 				up = 7.0 + 33.0 * k * k
 				var hero := Lesson.hero_of(self)
-				if hero and not hit and not tame and Unwritten.far(hero.global_position, position) < HALF + 6.0:
+				if hero and not hit and not tame and Unwritten.far(hero.global_position, position) < HALF:
 					hit = it.harms(hero, "dart", position)
 				if k >= 1.0:
 					if not tame:
@@ -892,6 +901,7 @@ class Leaf extends Sprite2D:
 			Unwritten.dress(self, "dart", Vector2i(23, 23), Vector2i(11, 11))
 			frame = posmod(roundi((it.global_position - from + Vector2(0, -33)).angle() / (TAU / 16.0)), 16)
 			offset = Vector2(-11, -11 - roundf(up))
+			queue_redraw()
 			return
 		Unwritten.dress(self, "leaf", CELL, MIDDLE)
 		offset = Vector2(-11, -9 - roundf(up))

@@ -91,6 +91,18 @@ TURN = [dict(lean=5, twist=-19, tilt=-4, at=(0, -3, 1), lh=(17, -37, 50), rh=(22
         dict(lean=9, twist=20, tilt=7, at=(1, 3, 1), lh=(10, 21, 79), rh=(6, 41, 62), hands=('open', 'open'), ways=((.2, 1, .1), (.2, 1, .2)), nod=9, swept=('right', 'left'), flow=0, eye='mad', ruffle=.3), dict(lean=28, twist=30, tilt=13, at=(2, 5, -5.4), lh=(27, 18, 16), rh=(17, 46, 10), hands=('flat', 'flat'), ways=((.4, .6, -.5), (.2, .8, -.5)), nod=22, flow=.15, eye='mad', spread=.8),
         dict(lean=22, twist=21, tilt=8, at=(1, 3, -3), lh=(25, 8, 24), rh=(16, 42, 17), hands=('open', 'open'), nod=15, flow=.3), dict(lean=16, twist=9, tilt=3, at=(0, 1, -.6), lh=(18, -15, 23), rh=(14, 33, 20), nod=12, flow=.45)]
 
+# a moth has come to his light. They eat books! It spreads its hands, and claps them shut over it
+_WIDE = dict(hands=('open', 'open'), ways=((.35, .5, 1), (.35, -.5, 1)), spread=.9)
+CLAP_UP = [dict(lean=17, at=(1, 0, 0), **both(20, 29, 33), hands=('open', 'open'), spread=.6, nod=19, cock=12, flow=.1, eye='wide', ruffle=.3), dict(_WIDE, lean=6, at=(-2, 0, 3), **both(22, 43, 50), nod=15, cock=5, flow=.25, eye='mad', ruffle=.6),
+           dict(_WIDE, lean=-3, at=(-5, 0, 5), **both(17, 50, 62), nod=13, flow=.4, eye='mad', ruffle=.9, breath=1), dict(_WIDE, lean=-6, at=(-6, 0, 6), **both(14, 51, 67), nod=12, flow=.55, eye='mad', ruffle=1, breath=1.2)]
+_SHUT = dict(hands=('open', 'open'), ways=((1, -.12, .1), (1, .12, .1)), spread=.15)
+CLAP = [dict(lean=13, at=(1, 0, 2), **both(33, 34, 48), hands=('open', 'open'), ways=((.9, -.3, .5), (.9, .3, .5)), spread=.6, nod=17, swept=('right', 'left'), flow=.7, eye='mad', ruffle=.4),
+        dict(_SHUT, lean=37, at=(6, 0, -5), **both(43, 3.6, 17), nod=29, sweep=((12, 48, 66), (38, 54, 26)), flow=.85, eye='shut', ruffle=0),
+        dict(_SHUT, lean=41, at=(7, 0, -7), **both(43, 3.6, 12), nod=33, flow=0, eye='shut'),
+        dict(lean=34, at=(5, 0, -4), **both(40, 8, 17), hands=('open', 'open'), ways=((1, .15, .3), (1, -.15, .3)), spread=.3, nod=38, flow=.15, eye='read', ruffle=.05),
+        dict(lean=26, at=(3, 0, -2), **both(33, 15, 25), hands=('open', 'open'), ways=((.9, .5, .4), (.9, -.5, .4)), spread=.6, nod=33, cock=10, flow=.3, eye='wide', ruffle=.1),
+        dict(lean=18, at=(1, 0, -.6), **both(20, 24, 22), hands=('loose', 'loose'), nod=18, cock=4, flow=.45)]
+
 # its last blow. It sinks into its ink, and holds up its head, so that the book at least stays dry
 OFFER = dict(bed=(17, 0, 47), slope=-50)
 HOLDS = dict(holds=True, hands=('open', 'open'), elbows={1: (-.3, 1, -.6), -1: (-.3, 1, -.6)}, spread=.6)
@@ -106,7 +118,7 @@ DEATH = [dict(lean=-13, twist=9, at=(-5, 0, 2), rh=(6, 37, 56), lh=(10, -35, 60)
 # the action: how it is made, its drawings, how long each is up (in twelfths of a second), whether it goes round, what it follows
 ACTIONS = {'idle': (idle, 8, 2, True, None), 'glide': (glide, 8, 1, True, None), 'bid_windup': (BID_UP.__getitem__, 4, 2, False, 'idle'), 'bid': (BID.__getitem__, 5, 1, False, 'bid_windup'), 'write': (write, 6, 2, True, None),
            'read_windup': (READ_UP.__getitem__, 3, 2, False, 'idle'), 'read': (read, 6, 1, True, None), 'melt': (MELT.__getitem__, 5, 1, False, 'read'), 'pool': (pool, 6, 2, True, None), 'rise': (RISE.__getitem__, 6, 1, False, 'pool'),
-           'turn_windup': (TURN_UP.__getitem__, 4, 2, False, 'idle'), 'turn': (TURN.__getitem__, 6, 1, False, 'turn_windup'), 'death': (DEATH.__getitem__, 14, 1, False, 'idle')}
+           'turn_windup': (TURN_UP.__getitem__, 4, 2, False, 'idle'), 'turn': (TURN.__getitem__, 6, 1, False, 'turn_windup'), 'clap_windup': (CLAP_UP.__getitem__, 4, 2, False, 'idle'), 'clap': (CLAP.__getitem__, 6, 1, False, 'clap_windup'), 'death': (DEATH.__getitem__, 14, 1, False, 'idle')}
 _made = {}
 
 

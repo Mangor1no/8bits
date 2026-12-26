@@ -20,7 +20,7 @@ const BW_FLOOR = [14, 54, 226, 290], BW_ROOM = [44, 96, 196, 268], BW_POOL = [10
 const BW_TURNS = ['breach', 'stitch', 'gulp'], BW_TIMES = [2, 3], BW_TUNNEL = [0.116, 0.135];                // what it does under the floor, in turn; how often it leaps, and strikes; px a ms
 const BW_STRIKES = 52, BW_NEAR = 88;                   // px ahead: so far its head comes down; and it strikes at who is as near as this
 const BW_LEAP = 44, BW_LEAPS = [-22, 6, 32, 54, 73, 92, 112, 137, 164, 191, 219, 246], BW_ARC = 141.4, BW_BODY = 122, BW_RINGS = [22, 20];                  // px from the middle of a leap to its holes; how far its nape has come in each drawing; that way; the wyrm
-const BW_STITCH = 30, BW_GAP = 26, BW_BAND = 13, BW_SEWS = [250, 200], BW_TIGHT = 620, BW_SLAMS = [170, 130];              // px from the middle of a stitch to its holes, and between two; ms from one to the next, until the first comes down, and from that to the next
+const BW_STITCH = 30, BW_GAP = 26, BW_BAND = 17, BW_SEWS = [250, 200], BW_TIGHT = 620, BW_SLAMS = [170, 130];              // px from the middle of a stitch to its holes, and between two; ms from one to the next, until the first comes down, and from that to the next
 const BW_WIDE = 96, BW_DRAWS = [0.049, 0.02], BW_LIPS = 17;                // px: so wide its mud turns; px a ms: it draws him, close to its mouth and at its edge; there he goes down
 const BW_GOBS = [7, 10], BW_WHOLE = 0.05, BW_BLOWS = 3;                    // of its HP: what it feels when its whole coat breaks; from inside
 const BW_LILIES = [[34, 104], [208, 92], [88, 88], [24, 164], [66, 214], [152, 262], [206, 232], [214, 150], [150, 84], [96, 280], [30, 268], [176, 160], [104, 160]];

@@ -8,7 +8,8 @@ extends Boss
 ## of sound runs out from him; one has to step through it.
 ## Now and then he blows from beyond the wall, over his army, where no blow reaches him: over a stretch that nobody holds. The more of them are held, the fewer such places he has.
 ## Between his orders he does something himself: The Keeper Falls, three blasts, each with a hole in it, which bowl over his own men, too; The Gate Falls: whoever is in under it in time has him to himself, and who isn't
-## hears a whole order; Night Falls, in the second half: a piece of it comes down like a sheet, and one cuts oneself out.
+## hears a whole order; Night Falls, in the second half: a piece of it comes down like a sheet, and one cuts oneself out. And one order he doesn't blow: when he has come to himself again he goes for Lio, FALL BACK, takes his
+## horn by its thin end, and swings it round him like a club.
 ## When all six stretches are held he is answered. No blow ends this fight: he says it once more, that it always falls, and it doesn't, and his horn bursts. And there was nobody in the robe.
 
 ## The states of what he does: ms in the first half and in the second, the action, and which of its drawings are shown over that time (none: it loops, or has a way of its own).
@@ -21,6 +22,8 @@ const OWN := {
 	"lowers": [166, 166, "breath", [3, 1]],
 	"broken": [498, 498, "broken", [0, 1, 2, 3, 4, 5]],
 	"reel": [1, 1, "reel", []],
+	"back_windup": [640, 540, "back_windup", [0, 1, 2, 3, 3, 3]],
+	"back": [498, 498, "back", [0, 1, 2, 3, 4, 5]],
 	"level": [760, 640, "level", [0, 1, 2, 3, 3]],
 	"blasts": [660, 570, "blast", []],                 # each of them
 	"spent": [950, 850, "spent", []],
@@ -32,12 +35,12 @@ const OWN := {
 	"ends": [10600, 10600, "glide", []],
 }
 const STEP_MS := 83                                    # a drawing
-const ORDERS := {"in": ["FALL", "IN"], "rain": ["FALL", "LIKE", "RAIN"], "him": ["FALL", "ON", "HIM"], "keeper": ["THE", "KEEPER", "FALLS"], "gate": ["THE GATE", "FALLS"], "night": ["NIGHT", "FALLS"], "last": ["IT", "ALWAYS", "FALLS"]}
+const ORDERS := {"in": ["FALL", "IN"], "rain": ["FALL", "LIKE", "RAIN"], "him": ["FALL", "ON", "HIM"], "keeper": ["THE", "KEEPER", "FALLS"], "gate": ["THE GATE", "FALLS"], "night": ["NIGHT", "FALLS"], "back": ["FALL", "BACK"], "last": ["IT", "ALWAYS", "FALLS"]}
 const CALLS := ["in", "rain", "him"]                   # those that he blows for them
 const TURNS := [["in!", "him", "keeper", "in", "rain!", "him", "gate"], ["night", "rain", "keeper", "in!", "him!", "gate", "in", "keeper", "rain", "him"]]          # in turn, in the first half and in the second; "!": from beyond the wall
 const BEHIND := ["rain", "in", "him"]                  # and what he blows behind the gate
-const HARM := {"ring": 0.45, "wave": 0.95, "rain": 0.75, "leap": 0.7, "gate": 1.3, "push": 0.0}
-const KNOCKS := {"ring": 26, "wave": 20, "rain": 4, "leap": 8, "gate": 10, "push": 34}
+const HARM := {"ring": 0.45, "wave": 0.95, "rain": 0.75, "leap": 0.7, "gate": 1.3, "back": 1.05, "push": 0.0}
+const KNOCKS := {"ring": 26, "wave": 20, "rain": 4, "leap": 8, "gate": 10, "back": 36, "push": 34}
 const OPEN := {"broken": 1.35, "reel": 1.35, "spent": 1.25, "shut_in": 1.35}       # so much a blow does then
 const HP := 1750
 const LEAST := 1                                       # no blow takes the last of them
@@ -55,10 +58,14 @@ const WIDE := 48.0                                     # degrees: a blast, to ei
 const HOLE := 13.0                                     # and half of the hole in it,
 const HOLES := [19.0, -23.0, 16.0]                     # which is so far beside Lio
 const GATE_AT := 178.0                                 # where its teeth come down
-const TEETH := 8.0                                     # px: to either side of that
+const TEETH := 24.0                                    # px: to either side of that
+const SWINGS := 66.0                                   # px, over the ground: so far his horn reaches, the cock's beak first,
+const ROUND := 104.0                                   # degrees: and so far round, to either side;
+const BY := 42.0                                       # and so near he comes for that
 const COVERED := 3300                                  # ms: so long it lies there with him under it
 const CUTS := 3                                        # blows, and he is out
 const ROOM := Rect2(44, 138, 152, 92)                  # where he hangs: one has to see his horn
+const NEAR := Rect2(26, 120, 188, 156)                 # and where he goes to strike
 const BEGINS := Vector2(98, 117)                       # behind the wall, in a gap of it, and the black sun beside his head
 const BEYOND := 142.0                                  # out there he calls: one sees his plumes, and all of his horn;
 const OVERLOOKS := 118.0                               # and then he comes up, and looks over the parapet: one sees his mask
@@ -327,7 +334,8 @@ func _goes(to: Vector2, then_: String, out_ := false) -> void:
 	from = global_position
 	out = out_
 	crosses = beyond != out
-	goal = to.round() if out else to.clamp(ROOM.position, ROOM.end).round()
+	var room := NEAR if then_ == "back_windup" else ROOM
+	goal = to.round() if out else to.clamp(room.position, room.end).round()
 	then = then_
 	to_right = goal.x < 120.0
 	if not crosses and from.distance_to(goal) < 7.0:
@@ -365,7 +373,7 @@ func _arrives() -> void:
 			_enter("breath")
 		_:
 			_enter(then)
-			if then in ["hand_up", "night_up"]:
+			if then in ["hand_up", "night_up", "back_windup"]:
 				_speaks()
 
 
@@ -417,6 +425,24 @@ func _own(t: int, hero: Hero) -> void:
 				_enter("reel")
 		"reel":
 			if t >= open_until:
+				_falls_back(hero)
+		"back_windup":
+			if k < 0.55 or not marker.visible:         # it goes round with him, and then it stays
+				way = ((hero.global_position - global_position) / Vector2(1, Lesson.FLAT)).normalized()
+				_face(way)
+				marker.fan(global_position, SWINGS, way * Vector2(1, Lesson.FLAT), deg_to_rad(ROUND))
+			marker.progress = k
+			if over:
+				_enter("back")
+				if is_instance_valid(order):
+					order.says()
+		"back":
+			if not struck and ms >= STEP_MS:
+				struck = true
+				_swings(hero)
+			if over:
+				if is_instance_valid(order):
+					order.goes()
 				_leaves(hero)
 		"level":
 			_levels(hero, k)
@@ -449,7 +475,7 @@ func _own(t: int, hero: Hero) -> void:
 			if over:
 				if is_instance_valid(gate):
 					gate.lifts()
-				_leaves(hero)
+				_falls_back(hero)
 		"night_up":
 			if k < 0.74 or not marker.visible:         # it follows him, and then it doesn't
 				marker.mark((hero.global_position + hero.velocity * 0.1).clamp(Vector2(40, 128), Vector2(200, 276)), Rampart.Night.HALF.x)
@@ -644,11 +670,37 @@ func _flare() -> void:
 	Game.shake(3, 260)
 
 
+func _falls_back(hero: Hero) -> void:
+	## He has come to himself again, and goes for Lio. (Not before him: one wouldn't see him.)
+	attack = "back"
+	var best := global_position
+	var least := INF
+	for i in 12:
+		var p := hero.global_position + Lesson.toward(i * TAU / 12.0) * BY
+		var q := p.clamp(NEAR.position, NEAR.end)
+		var bad := q.distance_to(global_position) + 3.0 * p.distance_to(q) + (50.0 if q.y > hero.global_position.y + 6.0 else 0.0)
+		if bad < least:
+			least = bad
+			best = q
+	_goes(best, "back_windup")
+
+
+func _swings(hero: Hero) -> void:
+	## His horn goes round him. It doesn't ask whom it meets.
+	marker.land()
+	Game.shake(3, 200)
+	if marker.holds(hero.global_position):
+		hurts(hero, "back", global_position)
+	for s: Rampart.Soldier in men():
+		if marker.holds(s.position):
+			s.falls()
+	for i in 6:                                        # from his right to his left
+		var at := global_position + way.rotated(deg_to_rad(80.0 - 32.0 * i)) * 54.0 * Vector2(1, Lesson.FLAT)
+		Rampart.Once.plays(get_parent(), "crash", Vector2i(40, 26), Vector2i(20, 22), at, 70).born += 14 * i
+
+
 func _leaves(hero: Hero) -> void:
-	## He takes off, and it throws back whoever stands near him.
-	var s := Rampart.Sound.out(self, global_position, "push")
-	s.fast = 190.0
-	s.most = 48.0
+	## And off he goes, to the other side.
 	_goes(Vector2(ROOM.end.x if hero.global_position.x < 120.0 else ROOM.position.x, ROOM.position.y + randf() * 60.0), "rest")
 
 
@@ -813,7 +865,7 @@ static func _blown(ms: int, whole: int, more: bool) -> int:
 
 
 func _striking() -> bool:
-	return state in ["hand_down", "ends"] or ending or crosses
+	return state in ["hand_down", "back", "ends"] or ending or crosses
 
 
 func _physics_process(dt: float) -> void:

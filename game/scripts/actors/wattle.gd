@@ -162,6 +162,7 @@ class Foot extends Actor:
 	const STANDS := Vector2i(22, 30)
 	const NECK := Vector2(0, -11)                      # there the cane goes into it
 	const BACK := 250                                  # ms: so long a cut one is on its way back
+	const UP := 17.0                                   # px over the ground, to either side: as broad as that the earth comes up with it
 	enum { ROOT, OVER, UNDER }
 	enum { COMES, HOLDS, PULLED, CUT }
 	var it: Thornwall
@@ -226,7 +227,7 @@ class Foot extends Actor:
 			return
 		if not marker.visible:
 			var a := it.global_position if kind == ROOT or not is_instance_valid(before) else before.position
-			marker.mark(a, 10.0, position - a)
+			marker.mark(a, UP, position - a)
 			marker.lean = GROUND.y
 		marker.progress = k
 
@@ -241,6 +242,13 @@ class Foot extends Actor:
 			it.harms(hero, move, hero.global_position + (hero.global_position - it.global_position).normalized() * 12.0)
 		Wattle.dust(get_parent(), position)
 		Bit.burst(get_parent(), position, 5, 2)
+		var along := position - marker.position
+		var out := (along / GROUND).normalized().orthogonal() * GROUND * UP * 0.6
+		var n := clampi(int((along / GROUND).length() / 26.0), 1, 6)
+		for i in n:                                    # (all along it, to the left and to the right)
+			var p := marker.position + along * (i + 0.5) / n + out * (1.0 if i % 2 else -1.0)
+			Wattle.dust(get_parent(), p, 0, i * 25)
+			Bit.burst(get_parent(), p, 2, 2)
 
 	func take_hit(_dmg: int, _from: Vector2, _tier: Dictionary, _stun_ms := 0) -> void:
 		if way == HOLDS:
@@ -350,11 +358,11 @@ class Foot extends Actor:
 
 class Hook extends Actor:
 	## Its thorns point back. Whoever pulls away from it is held; whoever goes back a little is free.
-	const CELL := Vector2i(29, 29)
-	const MIDDLE := Vector2i(14, 14)
+	const CELL := Vector2i(45, 45)
+	const MIDDLE := Vector2i(22, 22)
 	const OVER_GROUND := 15.0                          # px: so high it flies
 	const FAST := 520.0                                # px a second, over the ground
-	const LANE := 9.0                                  # half as wide as its way
+	const LANE := 17.0                                 # half as wide as its way
 	const REELS := 52.0                                # px a second: so fast it takes him in,
 	const SLACK := 22.0                                # px: and so much nearer than it holds him he is free
 	const PRICKS := 450                                # ms: so often it hurts to pull away
@@ -422,7 +430,7 @@ class Hook extends Actor:
 				var long := Wattle.far(from, to)
 				var gone := minf(long, ms * FAST / 1000.0)
 				position = from.lerp(to, gone / maxf(1.0, long))
-				if Wattle.far(hero.global_position, position) < LANE + 5.0 and not hero.dead and it.harms(hero, "hook", from):
+				if Wattle.far(hero.global_position, position) < LANE and not hero.dead and it.harms(hero, "hook", from):
 					_is(HAS_HIM)
 					line = Wattle.far(hero.global_position, it.global_position)
 					hero.kb_px = 0
@@ -754,7 +762,7 @@ class Wall extends Node2D:
 				it.through(hero)
 			return
 		hero.global_position.y += by
-		if walks and by > 3.0:
+		if walks and sliding() and to > from:              # (standing at it does nothing)
 			it.harms(hero, "step", hero.global_position + Vector2(0, -12))
 
 	func _process(_dt: float) -> void:

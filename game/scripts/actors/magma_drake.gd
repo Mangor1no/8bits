@@ -72,7 +72,7 @@ const SPIN := 0.87                                     # its lava goes round aft
 const TOO_MUCH := 2.2                                  # and with so much the one way it loses its balance
 const LEADS := 0.62                                    # so far behind him it begins
 const SPEWS := [84.0, 144.0]                           # px over the ground: so far its lava goes, at the least and at the most
-const BROAD := 11.0
+const BROAD := 18.0
 const CLUB := 72.0                                     # px over the ground: so far behind it its club comes down,
 const SMASH := 25.0                                    # so wide,
 const BACKS := 46.0                                    # and so far it steps back for that
@@ -774,7 +774,7 @@ func _breathes_out(hero: Hero) -> void:
 	stream.up = _mouth(way)
 	stream.way = way
 	stream.reach = SPEWS[0]
-	stream.thick = Vector2(3.6, 7.6)
+	stream.thick = Vector2(4.4, 11.0)
 	stream.falls = true
 	stream.starts()
 	_enter("breathes")
@@ -801,7 +801,7 @@ func _goes_round(hero: Hero, ms: int, dt: float) -> void:
 	if ms > 160 and hero.sprite.position.y >= 0.0:
 		var w := Vector2.from_angle(way)
 		var along := to.dot(w)
-		if along > 18.0 and along < stream.reach + 10.0 and absf(to.cross(w)) < BROAD + 3.0:
+		if along > 18.0 and along < stream.reach + 10.0 and absf(to.cross(w)) < BROAD:
 			harms(hero, "lava", global_position + Crater.toward(way) * maxf(0.0, along - 12.0))
 	var lean := absf(wound) / TOO_MUCH
 	if lean > 0.55 and ms / 150 != cracked:            # it slips
@@ -853,7 +853,7 @@ func _aims_club(hero: Hero) -> void:
 	at_ = goal + _club()
 	marker.mark(at_, SMASH)
 	marker.lean = GROUND.y
-	lane.mark(goal + _club() * 0.4, 9.0, _club() * 0.4)
+	lane.mark(goal + _club() * 0.4, 16.0, _club() * 0.4)
 	lane.lean = GROUND.y
 
 

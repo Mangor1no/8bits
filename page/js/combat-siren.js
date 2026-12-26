@@ -1,14 +1,16 @@
 // Keeper of the Light preview page: the Siren of Grey Water's moves: what she sings, the water does, and one blow turns back whatever her
-// song carries. The same moves as in the game, with its times and measures (game/scripts/actors/siren.gd, sung.gd; pictures:
+// song carries. The last stroke of a refrain is no note: she swings her flag round her with both hands, and does it again whenever she
+// comes to herself after a daze. The same moves as in the game, with its times and measures (game/scripts/actors/siren.gd, sung.gd; pictures:
 // art/src/handdrawn/siren/things.py). Lio walks here at 64 px a second, there at 76: what he has to outrun is slower here by as much.
 // Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
 'use strict';
 
 const SG_SHAPES = ['refrain', 'tail', 'lure', 'figure', 'undertow', 'voices'];
-const SG_PIC = Object.fromEntries(['tide', 'rock', 'note', 'spout', 'jet', 'splash', 'shade', 'fin', 'boat', 'wreck', 'choir'].map(k => [k, `enemies/siren-${k}.png`]));
+const SG_PIC = Object.fromEntries(['tide', 'rock', 'note', 'spout', 'jet', 'splash', 'shade', 'fin', 'boat', 'wreck', 'choir', 'swell'].map(k => [k, `enemies/siren-${k}.png`]));
 // her states: ms in the first and the second half of the fight, the action, and which of its drawings are up over that time (null: it loops)
 const SG_OWN = {
   floods: [1150, 1150, 'idle', null], laps: [1500, 1500, 'idle', null], leaps: [664, 664, 'leap', [0, 1, 2, 3, 4, 5, 6, 7]], sings: [0, 0, 'beat', null],
+  takes: [790, 640, 'sweep_windup', [0, 1, 2, 3]], sweeps: [498, 498, 'sweep', [0, 1, 2, 3, 4, 5]],
   coils: [664, 540, 'slap_windup', [0, 1, 2, 3]], slaps: [498, 498, 'slap', [0, 1, 2, 3, 4, 5]],
   draws: [664, 540, 'sing_windup', [0, 1, 2, 3]], lures: [9500, 9500, 'sing', null], holds: [0, 0, 'sing', null], calls: [1328, 1328, 'sing', null],
   dives: [498, 498, 'dive', [0, 1, 2, 3, 4, 5]], swims: [1650, 1250, 'idle', null], strikes: [600, 500, 'idle', null], bursts: [249, 249, 'leap', [0, 1, 2]], falls: [249, 249, 'dive', [3, 4, 5]],
@@ -22,6 +24,7 @@ const SG_TUNES = [[[0, 1, 2, 3], [0, 1, 3, 4], [0, 2, 3, 4], [0, 1, 2, 4]], [[0,
 const SG_OFF_KEY = [2, 3], SG_STINGS = 0.03;           // so many of her notes come back, and she loses the tune; of her HP, each
 const SG_HIGH = 27, SG_WIDE = 19, SG_STANDS = 11;      // px: a note over its ring; that ring; the water while it stands
 const SG_TAIL = 44, SG_SLAP = 27, SG_PULL = 0.039, SG_REEF = 40, SG_CRASHES = 36;             // px: her tail comes down so far ahead, on a ring so wide; px a ms; the song ends so near her rock; a boat's planks
+const SG_ROUND = [58, 80], SG_SWELL = { first: 40, each: 19, step: 98, n: 9, half: 34, deep: 11, runs: 178 };                    // the last stroke of a refrain: her flag sweeps so wide round her, so many degrees to each side; and its wave: px over the ground, ms from one drawing to the next
 const SG_SWIM = 0.128, SG_ORBIT = 60, SG_UPS = 24, SG_THROAT = 49;
 const SG_FILLS = [900, 740], SG_LAST = [2350, 2050], SG_HOLE = 47, SG_LOUD = 0.15;            // ms from one leap of the water to the next as she holds a note, and to the last; px: there it is still then
 const SG_DIVES = [1, 1, 0.8, 0.4, 0.1, 0], SG_DIES = [1, 1, 1, 0.9, 0.6, 0.2, 0, 0];         // how much of the rock there still is in each drawing as she dives, and as she falls
@@ -79,7 +82,7 @@ function sgBegins(e, a) {                              // grey water runs in ove
 }
 function sgEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; a.dazed = st === 'dazed'; e.since = cb.g; e.away = SG_UNDER.includes(st); e.outside = SG_AWAY.includes(st); }
 function sgRests(e, a, ms) { sgQuiet(); e.away = e.outside = false; a.end = cb.g; a.rest = ms; }
-function sgQuiet() { const K = sgOf(); K.ring = null; K.wants = 0; K.stave = null; }
+function sgQuiet() { const K = sgOf(); K.ring = K.fan = null; K.wants = 0; K.stave = null; }
 function sgStep(e, step) {                             // one step of a move; at its end she rests (gbStep)
   const K = sgOf(), a = e.act, h = cb.hero, p = sgHalf(e), ms = cb.g - a.g0, all = sgLong(e, a.st), k = all ? Math.min(1, ms / all) : 1, over = ms >= all, next = st => sgEnter(e, a, st);
   const rest = BOSSES[e.boss].rest[p], looks = () => { e.aim = angTo(e, h); }, faces = () => { e.aim = 90; e.view = e.want = 2; };
@@ -88,6 +91,8 @@ function sgStep(e, step) {                             // one step of a move; at
     case 'laps': sgSwims(e, a, 120, 176, 84, 0.19, step); if (over) { [e.x, e.y] = SG_SPOTS[0]; faces(); next('leaps'); sgSplash(e.x, e.y + 2); } break;
     case 'leaps': K.rock.up = [0, 0.25, 0.7, 1, 1, 1, 1, 1][Math.min(7, Math.floor(k * 8))]; if (over) sgRests(e, a, 500); break;
     case 'sings': looks(); sgSings(e, a, ms); break;
+    case 'takes': K.fan.fill = k; if (over) next('sweeps'); break;
+    case 'sweeps': if (!a.did && ms >= SG_STEP) { a.did = true; sgSweeps(e, a); } if (over) sgRests(e, a, rest); break;
     case 'coils': K.ring.fill = k; if (over) next('slaps'); break;
     case 'slaps': if (!a.did && ms >= SG_STEP) { a.did = true; sgSlaps(e, a); } if (over) sgRests(e, a, rest / 2); break;
     case 'draws': looks(); if (over) { if (a.A.id === 'lure') sgLures(e, a); else { K.figure = { x: e.x, y: e.y, beats: sgShapes(e), i: 0, at: cb.g, landed: null, did: false }; next('holds'); } } break;
@@ -111,7 +116,7 @@ function sgStep(e, step) {                             // one step of a move; at
       if (up >= 1 && !a.did) { a.did = true; cb.shake = { from: cb.real, ms: 160, amp: 2 }; sgRipple(...a.goal, 40); }
       if (over) { if (a.had) next('dazed'); else sgRests(e, a, rest); }
     } break;
-    case 'dazed': if (over) sgRests(e, a, 200); break;
+    case 'dazed': if (over) sgTurnsHer(e, a); break;                      // she comes to herself again, and the first thing she does is swing that flag
   }
   if (K.rock.up > 0) [K.rock.x, K.rock.y] = a.st === 'flies' ? a.goal : [e.x, e.y];
 }
@@ -134,8 +139,28 @@ function sgRefrain(e, a) {
 function sgSings(e, a, ms) {
   const K = sgOf(), n = a.tune.length; while (a.out < n && ms >= a.strokes[a.out]) { a.out++; sgNote(e, ...lcPut(e, 9, -24, 0), 46, cb.g + a.bar * SG_BEAT[sgHalf(e)], a.out > 1); sgRipple(e.x, e.y, 30); }
   if (a.out < n) return;
-  if (ms >= a.strokes.at(-1) + 260 && !sgAll('note').length) sgRests(e, a, BOSSES[e.boss].rest[sgHalf(e)]);
+  if (ms >= a.strokes.at(-1) + 260 && !sgAll('note').length) sgTurnsHer(e, a);
   else if (ms >= a.strokes[n - 1] + 300 && sgNear(e) < 0.9 && cb.g >= K.again.slap) sgTakes(e, a, 'slap');          // her song goes on without her
+}
+function sgTurnsHer(e, a) {                            // its last stroke is no note: she takes the flag in both hands, and swings it back
+  const K = sgOf(), h = cb.hero; a.way = glDir(Math.atan2((h.y - e.y) / LC_LEAN, h.x - e.x) * 180 / Math.PI) * 45; e.aim = a.way; sgEnter(e, a, 'takes'); K.ring = null; K.fan = kgFan(e.x, e.y, SG_SWELL.runs, a.way, SG_SWELL.half);
+}
+const sgRound = (x0, y0, x, y, deg) => Math.abs(angDiff(Math.atan2((y - y0) / LC_LEAN, x - x0) * 180 / Math.PI, deg));
+function sgSweeps(e, a) {                              // round it comes, low over the water, and a broad wave runs out before it
+  const [r, half] = SG_ROUND, A = sgMove('refrain'), x0 = Math.round(e.x), y0 = Math.round(e.y); sgOf().fan.landed = cb.g; cb.shake = { from: cb.real, ms: 220, amp: 3 }; sgRipple(x0, y0, 60);
+  new SgSwell(e, x0, y0, a.way); sgHarms(A.name, (x, y) => lcFar(x0, y0, x, y) < r && sgRound(x0, y0, x, y, a.way) < half, A.dmg, x0, y0, 36);
+}
+class SgSwell {                                        // a bow of it runs out from her rock, and thins out. Behind a column it breaks
+  constructor(e, x0, y0, way) { Object.assign(this, { swell: true, sung: true, e, x0, y0, way, g0: cb.g, had: false, until: Infinity }); this.update(); bdAdd(this); }
+  goes() { this.until = cb.g; }
+  sortY() { return this.y; }
+  crest() { return SG_SWELL.first + SG_SWELL.each * (cb.g - this.g0) / SG_SWELL.step; }
+  holds(x, y) { return Math.abs(lcFar(this.x0, this.y0, x, y) - this.crest()) <= SG_SWELL.deep && sgRound(this.x0, this.y0, x, y, this.way) <= SG_SWELL.half && !lcBoxes().some(c => sgCuts(c, 2, 3, this.x0, this.y0, x, y)); }
+  update() {
+    const f = this.f = Math.floor((cb.g - this.g0) / SG_SWELL.step), t = this.way * Math.PI / 180, r = SG_SWELL.first + SG_SWELL.each * f; if (f >= SG_SWELL.n) return this.goes();
+    this.x = Math.round(this.x0 + Math.cos(t) * r); this.y = Math.round(this.y0 + Math.sin(t) * r * LC_LEAN); if (!this.had && !this.e.dead && f < SG_SWELL.n - 1) this.had = !!sgHarms(sgMove('refrain').name, (x, y) => this.holds(x, y), sgMove('refrain').dmg, this.x0, this.y0, 36);
+  }
+  draw(ctx) { ctx.save(); ctx.beginPath(); ctx.rect(0, 36, 240, 268); ctx.clip(); blit(ctx, SG_PIC.swell, this.f * 236, this.way / 45 * 176, 236, 176, this.x - 118, this.y - 92); ctx.restore(); }                    // (not over the wall)
 }
 function sgBeats(a, ms) {                              // the flag goes up, and down, and back, however long the beat is
   const last = a.strokes.filter(s => s <= ms).at(-1) ?? -9999, next = a.strokes.find(s => s > ms) ?? 9999;
@@ -374,7 +399,7 @@ function sgWater(ctx) {                                // over the floor, under 
   }
   const breath = Math.floor(cb.g / 250) % 2; for (const [x, y, r] of K.stones) if (sgWetAt(y)) bdCircle(ctx, x, y, r + breath, SG_FOAM); if (sgDeep()) bdCircle(ctx, Math.round(h.x), Math.round(h.y) - 1, 7 + breath, SG_FOAM);            // round the columns, and round his legs
   if (e && !e.dead && sgShown(e.act)) blit(ctx, SG_PIC.shade, Math.floor(cb.g / SG_STEP) % 6 * 96, ((Math.round(K.way / (Math.PI / 8)) % 16) + 16) % 16 * 72, 96, 72, Math.round(e.x) - 48, Math.round(e.y) - 36);            // she herself, long and dark
-  if (K.figure) sgFigure(ctx, K.figure); lcDrawDisc(ctx, K.ring); for (const o of sgAll('note')) lcDrawDisc(ctx, o.ring);
+  if (K.figure) sgFigure(ctx, K.figure); lcDrawDisc(ctx, K.ring); K.fan?.draw(ctx); for (const o of sgAll('note')) lcDrawDisc(ctx, o.ring);
 }
 function sgOver(ctx) { const K = cb.song; if (K?.stave) sgStave(ctx, K.stave); }              // over everyone
 
@@ -394,6 +419,10 @@ function sgBot(h) {
   if (here) { if (here.due - cb.g < 110 && cb.steps > 0 && cb.g - cb.lastStep > 400) { still(); cbStep(); return true; } return out(...here.goal, 25); }
   if (a && K.ring?.shown && K.ring.landed === null && (a.st === 'coils' || a.st === 'strikes') && lcFar(K.ring.x, K.ring.y, h.x, h.y) < K.ring.r + 5) {
     if (a.st === 'strikes' && dist(h, sgFin(e)) < reach + 4) return tap(sgFin(e)); if (all < 110 && cb.steps > 0 && cb.g - cb.lastStep > 400) { still(); cbStep(); return true; } return out(K.ring.x, K.ring.y, K.ring.r + 8);
+  }
+  const wave = sgAll('swell')[0], fan = a?.st === 'takes' && K.fan; if (wave && !wave.had && sgRound(wave.x0, wave.y0, h.x, h.y, wave.way) <= SG_SWELL.half) { const gap = lcFar(wave.x0, wave.y0, h.x, h.y) - wave.crest(); if (gap > 0 && gap < 24 && cb.steps > 0 && cb.g - cb.lastStep > 400) { h.aim = angTo(h, e); still(); cbStep(); return true; } }
+  if (fan && fan.landed === null && fan.holds(h.x, h.y) && lcFar(h.x, h.y, e.x, e.y) > 30) {                 // out of it, to the side that is nearer
+    const r = Math.max(34, lcFar(h.x, h.y, e.x, e.y)), ends = [-1, 1].map(s => { const t = (a.way + s * (SG_SWELL.half + 9)) * Math.PI / 180; return [e.x + Math.cos(t) * r, e.y + Math.sin(t) * r * LC_LEAN]; }).filter(q => !blocked(...q, 5)).sort((p, q) => Math.hypot(p[0] - h.x, p[1] - h.y) - Math.hypot(q[0] - h.x, q[1] - h.y)); if (ends.length) return to(...ends[0]);
   }
   if (a && ['swims', 'strikes'].includes(a.st)) { const f = sgFin(e); return dist(h, f) < reach ? tap(f) : to(f.x, f.y); }
   if (a?.st === 'lures') {                             // clear of the reef first; then the boats that are clear of it, too

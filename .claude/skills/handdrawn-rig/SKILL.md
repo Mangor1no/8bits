@@ -457,6 +457,25 @@ They needed no new drawing of him, only glass (`glass.py`), two shaders and his 
   and a check that failed now and then failed every time, which showed why. Three whole fights against a scripted Lio run in 6 s that way.
 - **On the page a state may not start the next act itself**: `gbStep` clears it. Name it in the row's `then` (one for each half of the fight).
 
+## A strike is an area, and what he holds strikes (all bosses, 2026-12-26)
+"I noticed that some boss abilities are dealing damage on a single row. I think they should be changed from row to area, or at least increase the width of the row. Some bosses have a melee weapon like a sword but never use it,
+need to give them at least 1 attack move like slashing or something else. Same with the hand/javelin too."
+- **No strip under 32 px**, 16 to either side of its middle, measured over the ground (a strip that runs across the picture looks lower than it is). Most are 17 or 18 to a side. One constant for the red, the hit and the picture.
+  `Boss.Marker.slimmest` keeps the narrowest that was shown, and every group of the game's tests ends by asking for it. It found one that I had not seen: a whole row of soldiers, one stone deep.
+- **Broader means leaving it takes longer**: Lio needs about 0.3 s for 17 px. So 0.55 s of warning at the least, or what comes twice comes half as often (the rows march two paces at a time now, and are told twice as long).
+  What counts is how long the strip lies **still**: one that follows him till shortly before the blow is told late, however long it was red. Measure it over a fight of every boss (ms from the last time it moved to the time it lands, and add the way
+  that the beast still has to run or fly): that showed four at 0.27 to 0.42 s which nobody had felt while they were thin (the Warden's thrusts, the waves out of the Keeper's pools, the scarf, the hook).
+- **What flies must fill the way it hurts.** A thin thing in a broad strip looks like a mistake. Three arrows or sheets abreast; a blade that whirls flat; a medal with a bow wave; ice that comes up beside a lance as it flies, every 11 px,
+  by turns near and far; flagstones that fly out of their beds to either side of a gate. Then look at it at 2x with the red still there.
+- **A dotted line may say where from; what hurts is shown as wide as it hurts**, also when it comes later (the wave that leaves the Keeper's sword).
+- **What he holds strikes**: the Herald's horn by its tube, like a club; the Siren's flag, low round her with both hands; the Golem's hammer in a turn of its own; the Codex's hands, clapped shut over a moth. Each from the theme, each with a
+  wind-up of its own in the opposite way, in all eight views.
+- **It has to come in every fight.** The flag came only after a lost refrain, and the demo's Lio never loses one: nobody who plays well would have seen it. Now it comes as she wakes from the daze, too. Count each action of the sheet over whole
+  fights with all six classes, bow and staff first: what waits for Lio to stand close never comes for them.
+- **A swing is one crescent**, not three pieces laid side by side (dark seams between them, a striped caterpillar). It thins out where it began, and its broad end is at the weapon's head. Two hands leave two crescents: straight ones were tusks.
+  The dust of a blow is one ragged cloud, not a string of pearls.
+- **Halfway round, a weapon changes sides**: at the back it is behind him, at the front before him, and so are his arms. Ask of each drawing where the head of the weapon is (`halfway` in `herald/drawing.py`), or it comes out behind his neck.
+
 ## Two on one sheet, and a night (Shadowed Pip, 2026-12-24)
 `src/handdrawn/pip/`: a boy, and his blanket that has grown a face, ears and arms and holds him. `things.py` draws what his games are played with.
 - **His moves are the games of a child who can't sleep**, and the dark plays them: pat-a-cake, shadow puppets, the hand under the bed, hide-and-seek,
@@ -1063,3 +1082,5 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
   Room for One More, Not a Sound, and nobody strikes it down. Waiting for the verdict.
 - 2026-12-25: the Night Herald drawn anew: 98 drawings a view, 784 in all (idle 8, glide 8, reel 8, death 14, breath 6, broken 6, word 5, night_down 5, last 5, shatter 5, level 4, blast 4, spent 4, hand_up 4, hand_down 4, night_up 4, ask 4), in the game and on the page (cell 168, six pages). A fight of its own: Fall In, Fall Like Rain, Fall On Him, The Keeper Falls,
   The Gate Falls, Night Falls, and whoever strikes him while he blows has them all fall. Waiting for the verdict.
+- 2026-12-26: every strike a broad strip or an area, and the last weapons that were only carried strike: 10 more drawings a view for the Night Herald (back_windup 4, back 6), the Codex Guardian (clap_windup 4, clap 6) and the
+  Siren (sweep_windup 4, sweep 6), in the game and on the page. Waiting for the verdict.

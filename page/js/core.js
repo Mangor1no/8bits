@@ -4,7 +4,7 @@
 
 // Browsers may keep index.html for 10 minutes after a release, too. If it is older than these scripts, open it at an address that no
 // cache has seen. Raise the number here and in <html data-page> when a release changes what the scripts find in index.html.
-const PAGE = '21', FRESH = '?page=' + PAGE;
+const PAGE = '22', FRESH = '?page=' + PAGE;
 const STALE = document.documentElement.dataset.page !== PAGE && location.search !== FRESH;
 if (STALE) location.replace(location.pathname + FRESH + location.hash);
 else if (location.search === FRESH) history.replaceState(null, '', location.pathname + location.hash);
@@ -106,6 +106,9 @@ function look() {
   return { face: $('face').value, hair: $('hair').value, rank: $('rank').value.toLowerCase() };
 }
 // the hero: aura, weapon back, body, hair, weapon front, rank power
+function heroSheets(weapon) {                          // what drawHero can't do without
+  const L = look(), st = STANCE[weapon]; return [`hero/weapons/${weapon}-back.png`, `hero/${st}/base/${L.face}-${L.rank}.png`, ...(L.hair === 'none' ? [] : [`hero/${st}/hair/${L.hair}-${L.rank}.png`]), `hero/weapons/${weapon}-front.png`];
+}
 function drawHero(ctx, weapon, action, dir, f, x, y, opts, between) {
   const L = look(), st = STANCE[weapon], a = ACT[action];
   const row = a.i * HERO_DIRS.length + Math.max(0, HERO_DIRS.indexOf(dir)), sx = f * W, sy = row * H, dx = x - AX, dy = y - AY;

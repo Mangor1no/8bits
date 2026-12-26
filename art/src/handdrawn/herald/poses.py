@@ -105,6 +105,27 @@ NIGHT_DOWN = [dict(at=(2, 0, 3), lean=11, nod=4, rh=(20, 13, 80), horn=(0, 72), 
               dict(at=(2, 0, -9), lean=31, nod=17, rh=(22, 13, 42), horn=(0, 60), hold=.46, lh=(20, -12, 41), flow=.8, ruffle=.1, flare=.3, mouth='o'),
               dict(at=(1, 0, -4), lean=15, nod=8, rh=(14, 15, 53), horn=(0, 78), hold=.38, lh=(12, -14, 49), flow=.92, mouth='o')]
 
+# "FALL BACK." He takes his horn by its thin end, with both hands, and swings it round him like a club, the cock's beak first. He weighs nothing, and it does: it takes him along
+_CLUB = dict(hold=.25, two=.07, eye='tight')
+BACK_UP = [dict(_CLUB, at=(0, 0, -2), lean=6, twist=8, nod=4, rh=(15, 13, 52), horn=(24, 80), peck=-20, flow=.05, mouth='small'),
+           dict(_CLUB, at=(-2, 1, 1), lean=-2, twist=26, nod=-3, look=-18, rh=(7, 20, 59), horn=(98, 58), peck=-50, flow=.16, puff=.5, ruffle=.2, mouth='small'),
+           dict(_CLUB, at=(-4, 2, 3), lean=-8, twist=42, nod=-6, look=-36, rh=(-3, 22, 63), horn=(140, 32), peck=-75, flow=.29, puff=.9, ruffle=.4, lift=1, mouth='o',
+                seen={'down': dict(horn=(112, 46)), 'up': dict(horn=(106, 44)), 'up-side': dict(horn=(158, 38)), 'down-side-left': dict(horn=(120, 44))}),
+           dict(_CLUB, at=(-5, 3, 4), lean=-11, twist=50, nod=-8, look=-44, rh=(-7, 21, 64), horn=(154, 20), peck=-85, flow=.42, puff=1.1, ruffle=.6, lift=2, mouth='wide',
+                seen={'down': dict(horn=(118, 34)), 'up': dict(horn=(112, 32)), 'up-side': dict(horn=(170, 26)), 'down-side-left': dict(horn=(126, 32))})]
+_SWUNG = dict(_CLUB, peck=-90, mouth='wide')
+BACK = [dict(_SWUNG, at=(0, 2, -1), lean=6, twist=32, nod=5, look=-26, rh=(9, 22, 52), horn=(108, 2), sweep=[((-7, 21, 64), (154, 20))], flow=.5, flare=.3, ruffle=.8, puff=.6,
+             seen={'down': dict(sweep=[((-7, 21, 64), (118, 34))], horn=(84, -4)), 'up': dict(rh=(9, 22, 58), horn=(86, 16), sweep=[((-7, 21, 64), (112, 36))]), 'up-side': dict(rh=(9, 22, 56), horn=(112, 16), sweep=[((-7, 21, 66), (170, 30))]),
+                   'up-side-left': dict(rh=(9, 22, 58), horn=(100, 18), sweep=[((-7, 21, 66), (150, 34))]), 'down-side-left': dict(sweep=[((-7, 21, 64), (126, 32))], horn=(96, 0))}),
+        dict(_SWUNG, at=(6, 0, -7), lean=23, twist=-6, nod=15, rh=(21, 7, 42), horn=(10, -20), sweep=[((9, 22, 52), (108, 2)), ((18, 17, 46), (60, -12))], flow=.6, flare=.9, ruffle=1.1,
+             seen={'up': dict(horn=(22, -24), sweep=[((9, 22, 60), (100, 34)), ((18, 17, 50), (60, 0))]), 'up-side': dict(horn=(14, -26), sweep=[((9, 22, 60), (106, 32)), ((18, 17, 50), (60, 0))]), 'up-side-left': dict(horn=(20, -26), sweep=[((9, 22, 60), (106, 34)), ((18, 17, 50), (60, 2))])}),
+        dict(_SWUNG, at=(5, -3, -7), lean=20, twist=-40, nod=12, look=24, rh=(15, -13, 42), horn=(-68, -12), sweep=[((21, 7, 42), (10, -20)), ((20, -4, 41), (-30, -18))], flow=.7, flare=.7, ruffle=.8,
+             seen={'up': dict(horn=(-72, 8), sweep=[((21, 7, 42), (4, -30)), ((20, -4, 41), (-36, -14))]), 'up-side': dict(horn=(-76, 14), sweep=[((21, 7, 42), (4, -28)), ((20, -4, 41), (-36, -10))]), 'up-side-left': dict(horn=(-70, 4), sweep=[((21, 7, 42), (6, -30)), ((20, -4, 41), (-32, -16))]),
+                   'side': dict(horn=(-14, 14), sweep=[((21, 7, 42), (28, -26)), ((20, -4, 41), (8, -8))])}),
+        dict(_SWUNG, at=(0, -6, -2), lean=8, twist=-54, turn=-16, nod=4, look=34, rh=(2, -20, 50), horn=(-126, 14), sweep=[((15, -13, 42), (-68, -12))], flow=.8, flare=.3, ruffle=.4, mouth='o'),
+        dict(_CLUB, at=(-2, -5, 0), lean=5, twist=-46, turn=-12, nod=3, look=30, rh=(6, -17, 53), horn=(-108, 42), peck=-60, flow=.9, flare=-.1, ruffle=.2, mouth='o'),
+        dict(_CLUB, at=(-1, -2, -1), lean=5, twist=-16, turn=-4, nod=4, look=10, rh=(14, 3, 53), horn=(-34, 76), peck=-20, flow=.97, mouth='small')]
+
 # "It always falls." The horn has cracks, and light in them
 LAST = _blow(1.0)
 SHATTER = [dict(LAST[0], glow=1.0, crack=2.0, gape=1.5, ruffle=1.5),
@@ -135,7 +156,7 @@ def death(i):
 # the action: how it is made, its drawings, how long each is up (in twelfths of a second), whether it goes round, what it follows
 ACTIONS = {'idle': (idle, 8, 2, True, None), 'glide': (glide, 8, 1, True, None), 'reel': (reel, 8, 2, True, None), 'death': (death, 14, 1, False, 'ask'), 'breath': (BREATH, 6, 1, False, 'idle'), 'broken': (BROKEN, 6, 1, False, 'word'),
            'word': (WORD, 5, 1, False, 'breath'), 'night_down': (NIGHT_DOWN, 5, 1, False, 'night_up'), 'last': (LAST, 5, 1, False, 'breath'), 'shatter': (SHATTER, 5, 1, False, 'last'), 'level': (LEVEL, 4, 2, False, 'idle'), 'blast': (BLAST, 4, 1, False, 'level'),
-           'spent': (spent, 4, 2, True, None), 'hand_up': (HAND_UP, 4, 2, False, 'idle'), 'hand_down': (HAND_DOWN, 4, 1, False, 'hand_up'), 'night_up': (NIGHT_UP, 4, 2, False, 'idle'), 'ask': (ask, 4, 2, True, None)}
+           'spent': (spent, 4, 2, True, None), 'hand_up': (HAND_UP, 4, 2, False, 'idle'), 'hand_down': (HAND_DOWN, 4, 1, False, 'hand_up'), 'night_up': (NIGHT_UP, 4, 2, False, 'idle'), 'ask': (ask, 4, 2, True, None), 'back_windup': (BACK_UP, 4, 2, False, 'idle'), 'back': (BACK, 6, 1, False, 'back_windup')}
 _made = {}
 
 

@@ -28,8 +28,8 @@ const BK_WIDE = 84, BK_NEAR = 32, BK_ARC = 80.2, BK_SUN = 94;                   
 const BK_SPOT = [120, 112], BK_ROOM = [88, 94, 152, 246], BK_MIDDLE = [120, 172], BK_FIELD = [22, 84, 218, 286];       // before the Frost Beacon; there he takes his stance, and rather here than at the edge; and as far as this he comes
 const BK_PLACES = [0, 1, 2, 3, 4];                     // where one can stand: to his right, and on round before him (behind his back one would not see them)
 const BK_FEET = 13, BK_LEAD = 850, BK_LATE = 130;      // px: so exactly one has to stand; ms: so long the ring closes, and Lio may just have been there
-const BK_FAST = 0.16, BK_HOME = 0.22, BK_REPLY = 0.253, BK_BROAD = 7;                                     // px a ms: a cut that has left the blade; turned, on its way back; a stroke that goes back; px: its lane, to either side
-const BK_WALKS = 0.05, BK_ROUND = 82, BK_BEYOND = 36, BK_LANE = 9, BK_LUNGES = [2, 3];                     // px a ms; px: so far from Lio he goes round in the dark, so far beyond him he lunges
+const BK_FAST = 0.16, BK_HOME = 0.22, BK_REPLY = 0.253, BK_BROAD = 18;                                    // px a ms: a cut that has left the blade; turned, on its way back; a stroke that goes back; px: its lane, to either side
+const BK_WALKS = 0.05, BK_ROUND = 82, BK_BEYOND = 36, BK_LANE = 18, BK_LUNGES = [2, 3];                     // px a ms; px: so far from Lio he goes round in the dark, so far beyond him he lunges
 const BK_BACK = 0.014, BK_OPEN = 1.25, BK_GUARD = 0.7; // of his HP: what a turned stroke does to him; and so much of a blow counts when he is open, and on his guard
 const BK_BESIDE = 68, BK_REACHES = 55, BK_COLD = 9000; // px: so far from him Lio is on one knee, at the end, and so near he comes; ms: then a print has snowed over
 const BK_BLOWS = { cut: [27, 0], back: [27, 0], fall: [36, 0], flare: [21, 0], lunge: [39, 0], dawn: [51, 24] };          // how far, and how high, it throws Lio
@@ -224,7 +224,7 @@ function bkFlare(e, first, turn, late) {
       o.lane.fill = u;
       if (!o.passed && u >= 0.5) { o.passed = true; const f = o.feet; o.feet = null; if (f?.took()) { f.ends(true); o.gold = true; o.lane = o.then = null; o.after?.goes(); o.after = null; bkParried(e, A.name, false); return; } f?.goes(); }
     }
-    if (lcFar(h.x, h.y, o.x, o.y) < 11 && !(o.feet && !o.passed && o.feet.took())) { const [ux, uy] = bdUnit(o.to[0] - o.from[0], o.to[1] - o.from[1]); bkHarms('flare', A.name, A.dmg, (x, y) => lcFar(x, y, o.x, o.y) < 11, o.x - ux * 8, o.y - uy * 8); }
+    if (lcFar(h.x, h.y, o.x, o.y) < BK_BROAD && !(o.feet && !o.passed && o.feet.took())) { const [ux, uy] = bdUnit(o.to[0] - o.from[0], o.to[1] - o.from[1]); bkHarms('flare', A.name, A.dmg, (x, y) => lcFar(x, y, o.x, o.y) < BK_BROAD, o.x - ux * 8, o.y - uy * 8); }
     if (u < 1) return; if (o.out) { o.out = false; o.run = 0; o.from = o.to; o.to = corner(o.place, 1); o.long = lcFar(...o.from, ...o.to); return; }
     if (--o.lines <= 0) { o.goes(); return; } o.place = (o.place + 3 * turn + 8) % 8; takes();
   };

@@ -570,6 +570,7 @@ class Marker extends Node2D:
 	const WHITE := Color8(0xFF, 0xF6, 0xDC)
 	const WHITE_MS := 60
 	const FEET := 9.0                                  # px (as in marker.gdshader)
+	static var slimmest := INF                         # half as wide as the narrowest band that ever landed: under 16 px a strike is one thin row, and no boss has that (slice_test.gd)
 
 	var radius := 20.0                                 # half as wide as the band, too
 	var lean := FLAT_RING                              # the ground is this flat
@@ -606,6 +607,8 @@ class Marker extends Node2D:
 
 	func land() -> void:
 		landed_at = Game.now()
+		if line:
+			slimmest = minf(slimmest, radius if lean < 0.9 else radius / FLAT_RING)                     # (measured over the ground)
 
 	func holds(p: Vector2) -> bool:
 		## What it shows is what is hit.

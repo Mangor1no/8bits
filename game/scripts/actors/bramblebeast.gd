@@ -29,12 +29,13 @@ const TOSSED := 90.0                                   # px: how far off Lio com
 const RUNS := [2, 3]                                   # the charges in a stampede,
 const RUN := 176.0                                     # each so far at most,
 const RUSH := 320.0                                    # px/s
-const WIDE := 14.0                                     # and half as wide as the way he clears
+const WIDE := 18.0                                     # and half as wide as the way he clears
 const HALTS := 0.1                                     # the last of it, braking
 const CHARGES := 56.0                                  # px: he charges who is further off than this,
 const ROLLS := 40.0                                    # rolls over who is nearer than this,
 const FLINGS := 112.0                                  # and flings his thorns at who is nearer than this
-const RAYS := [6, 8]
+const RAYS := [5, 6]                                   # ways that he flings his thorns,
+const SHEAF := 16.0                                    # px over the ground, to either side: three of them abreast each way
 const QUILLS := 96.0                                   # px: how far they fly
 const RINGS := [44.0, 75.0]                            # the wallow's ring, and the band's outer edge
 const BOARS := 2
@@ -173,7 +174,7 @@ func _hunch(hero: Hero) -> void:
 	for i in RAYS[int(roused)]:                        # all round him, one of them at Lio, as far as nothing is in the way
 		var line := Vector2.from_angle(first + TAU * i / RAYS[int(roused)]) * flat * QUILLS
 		var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(global_position, global_position + line, WALLS))
-		rays[i].mark(global_position, 4.0, hit["position"] - global_position if hit else line)
+		rays[i].mark(global_position, SHEAF, hit["position"] - global_position if hit else line)
 	aim = dir8(to)
 	_enter("hunch")
 
@@ -304,12 +305,17 @@ func _land(hero: Hero, _dmg: int) -> void:
 			for m in rays:
 				if m.visible:
 					m.land()
-					var q := Quill.new()
-					q.position = m.position
-					q.line = m.line
-					q.harm = _harm()
-					q.prick = roundi(damage * PRICK)
-					get_parent().add_child(q)
+					var flat := Vector2(1, Marker.FLAT_RING)
+					var across := (m.line / flat).normalized().orthogonal() * flat
+					for i in 3:
+						var q := Quill.new()
+						q.position = m.position
+						q.line = m.line
+						q.aside = across * 11.0 * (i - 1)
+						q.sown += Quill.APART * i
+						q.harm = _harm()
+						q.prick = roundi(damage * PRICK)
+						get_parent().add_child(q)
 		_:
 			super(hero, _harm())
 			Game.shake(3, 250)
@@ -368,6 +374,7 @@ class Quill extends Sprite2D:
 	var harm := 0
 	var prick := 0
 	var from := Vector2.ZERO
+	var aside := Vector2.ZERO                          # so far beside the middle one it flies
 	var gone := 0.0
 	var sown := 22.0
 
@@ -382,16 +389,16 @@ class Quill extends Sprite2D:
 	func _physics_process(dt: float) -> void:
 		var far := (line / Vector2(1, Marker.FLAT_RING)).length()
 		gone += SPEED * dt
-		position = from + line * minf(1.0, gone / far)
+		position = from + line * minf(1.0, gone / far) + aside * minf(1.0, gone / 26.0)
 		offset.y = -lerpf(34.0, 9.0, minf(1.0, gone / 44.0))
 		if gone >= sown:
-			sown += APART
+			sown += APART * 3.0
 			var b := Thorns.new()
 			b.position = position.round()
 			b.harm = prick
 			get_parent().add_child(b)
 		var hero := get_tree().get_first_node_in_group("hero") as Hero
-		if hero and gone > 8.0 and ((hero.global_position - global_position) / Vector2(1, Marker.FLAT_RING)).length() < 9.0:
+		if hero and gone > 8.0 and ((hero.global_position - global_position) / Vector2(1, Marker.FLAT_RING)).length() < 6.0:
 			hero.take_hit(harm, position - line.normalized() * 10.0, BLOW, 0)
 			queue_free()
 		elif gone >= far:

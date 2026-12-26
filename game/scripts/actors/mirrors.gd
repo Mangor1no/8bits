@@ -323,7 +323,7 @@ class Double extends Actor:
 
 class Lunge extends RefCounted:
 	## Along a line, through all that stands on it, a little way past Lio.
-	const WIDE := 8.0                                  # half as wide as the way it cuts through
+	const WIDE := 17.0                                 # half as wide as the way it cuts through
 	const LONG := 250.0                                # so far at most,
 	const PAST := 34.0                                 # and no further than this past him
 	const TIP := Vector2(56, 21)                       # the blade's point is so far ahead, across the screen and up or down it
@@ -381,7 +381,7 @@ class Ray extends Node2D:
 	## Light, from his shield to one mirror after another, and from the last through where Lio stood. Before it comes, its way is red on
 	## the ground; it goes over it at the height of a breast. A column stops it.
 	const HIGH := 15.0
-	const WIDE := 7.0
+	const WIDE := 16.0                                 # px over the ground, to either side: as broad as the mirrors
 
 	var way := PackedVector2Array()                    # on the ground
 	var shown := 0.0
@@ -425,7 +425,7 @@ class Ray extends Node2D:
 		var seven := way.duplicate()
 		seven.resize(7)
 		var now := {"way": seven, "n": way.size(), "half_wide": WIDE, "shown": 1.0 if on else shown, "fill": ceilf(fill * 8.0) / 8.0, "lit": on,
-			"thick": 1.35 if k < 0.25 else 1.0 if k < 0.7 else 0.5}
+			"thick": 1.12 if k < 0.25 else 1.0 if k < 0.7 else 0.45}
 		for v in now:
 			material.set_shader_parameter(v, now[v])
 		queue_redraw()

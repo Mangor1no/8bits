@@ -17,8 +17,8 @@ const OWN := {
 	"raises": [500, 500, "stamp_windup", [0, 1, 2, 3]],
 	"knocks": [498, 498, "stamp", [0, 1, 2, 3, 4, 5]],
 	"gathers": [700, 700, "idle", []],
-	"aims": [620, 500, "thrust_windup", [0, 1, 2, 3]],
-	"again": [380, 300, "thrust_windup", [1, 2, 3, 3]],
+	"aims": [700, 600, "thrust_windup", [0, 1, 2, 3]],
+	"again": [540, 480, "thrust_windup", [1, 2, 3, 3]],
 	"thrusts": [498, 415, "thrust", [0, 1, 2, 3, 4, 5]],
 	"swings": [640, 520, "sweep_windup", [0, 1, 2, 3]],
 	"sweeps": [498, 498, "sweep", [0, 1, 2, 3, 4, 5]],
@@ -44,7 +44,7 @@ const ROOM := Rect2(30, 66, 180, 218)                  # as far as he runs
 const GROUND := Vector2(1, 0.5)                        # he is drawn on ground as flat as this
 const REACH := Vector2(92, 62)                         # px: so far a thrust goes,
 const FREEZES := Vector2(62, 46)                       # and there its light stops, in the air
-const LANE := 8.0
+const LANE := 18.0                                     # and so far to either side of it ice comes up out of the road
 const THRUSTS := [2, 3]
 const CUT := 82.0                                      # px: the wide cut,
 const CUT_LEAN := 0.56                                 # which is drawn as flat as this,
@@ -53,7 +53,7 @@ const FENCE := 7                                       # splinters, all along it
 const WINTERS := [6, 9]
 const ROUND := 46.0                                    # px: too near to the butt of his spear
 const RUN := 196.0                                     # px a second
-const BROAD := 11.0
+const BROAD := 18.0
 const EVERY := 56.0                                    # px from one of him to the next
 const SLIDES := 42.0                                   # px: at the end of the road he slides round, and comes home another way
 
@@ -269,7 +269,7 @@ func _own(t: int, hero: Hero) -> void:
 			if over:
 				_rest(260)
 		"aims", "again":
-			if k < 0.55:                               # the line follows him, and then it stays
+			if k < 0.4:                                # the line follows him, and then it stays: long enough to walk out of it
 				_looks(hero)
 				_aims(hero)
 			marker.progress = k
@@ -415,6 +415,7 @@ func _thrusts(hero: Hero) -> void:
 	Game.shake(2, 140)
 	if marker.holds(hero.global_position):
 		harms(hero, "thrust", global_position)
+	_field()
 	var there := global_position + way * Winters.out(way, FREEZES)
 	if global_position.distance_to(goal) < global_position.distance_to(there) + 16.0 and Winters.post(get_parent(), goal + way * 6.0):
 		Winters.Once.shatter(get_parent(), goal, 0, 10.0)               # (a column was in its way)
@@ -423,6 +424,20 @@ func _thrusts(hero: Hero) -> void:
 	while hung().any(func(h): return h is Winters.Hung and h.rests.distance_to(there) < 14.0):
 		there += way * 24.0                            # (one behind the other)
 	_leaves("lance", tip(0.35), there, way)
+
+
+func _field() -> void:
+	## It is not only the point of his spear: the road freezes to either side of it, and stands up in spikes, from him outwards.
+	var flat := Vector2(1, Winters.LEAN)
+	var d := (goal - global_position) / flat
+	var u := d.normalized()
+	var i := 0
+	for far_ in range(24, int(d.length()) + 1, 12):
+		for side: float in ([-0.78, 0.0, 0.78] if i % 2 == 0 else [-0.42, 0.42]):
+			var p := global_position + (u * float(far_) + u.orthogonal() * side * LANE) * flat
+			if Winters.FLOOR.has_point(p) and not Winters.post(get_parent(), p, 4.0):
+				Winters.Once.spike(get_parent(), p, i + int(side * 3.0) + 3, int(far_ * 0.9))
+		i += 1
 
 
 # ---- The Road Is Closed
@@ -547,7 +562,7 @@ func _runs(hero: Hero) -> void:
 		get_parent().add_child(h)
 	if randi() % 6 == 0:
 		Winters.Chips.fly(get_parent(), global_position - way * 8.0, 1, 4.0, 3.0)
-	if Winters.far(hero.global_position, global_position) < BROAD + 5.0:
+	if Winters.far(hero.global_position, global_position) < BROAD + 2.0:
 		harms(hero, "run", global_position - way * 6.0)
 	if global_position.distance_to(goal) <= 1.0:
 		global_position = goal.round()

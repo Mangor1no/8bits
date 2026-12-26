@@ -3,7 +3,7 @@ import math
 
 from lib.plate import Frame
 
-from .drawing import DEPTH, arm, body, canvas, drops, faces, fin, flag, fringe, hair, hand, inked, rock, smears, tail
+from .drawing import DEPTH, arm, body, canvas, crescent, drops, faces, fin, flag, fringe, hair, hand, inked, rock, smears, tail
 from .heads import head
 from .skeleton import SEAT, View, mix, staged
 
@@ -76,6 +76,8 @@ def draw(name, pose):
         parts.append((at + 2, hand(cv, v, pose, side)))
     if pose.smears:
         parts.append((top + 14, smears(cv, v, pose, name)))
+    if pose.sweep:
+        parts += [(top + 14, crescent(cv, v, pose, True)), (mid - 50, crescent(cv, v, pose, False))]
     if pose.drops:
         parts.append((top + 20, drops(cv, v, pose)))
     parts = [p for _, p in sorted(parts, key=lambda q: q[0]) if p.mask.getbbox() and p.name not in pose.gone]

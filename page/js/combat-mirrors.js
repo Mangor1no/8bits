@@ -14,7 +14,7 @@ const GL_OWN = {
   inside: [1e9, 1e9, 'idle', null], lunge: [440, 440, 'lunge', [0, 1, 2, 3, 3]], halt: [332, 249, 'lunge', [4, 5, 5]],
   thrown: [1660, 1494, 'death', [1, 2, 3, ...Array(15).fill(4), 3, 2]], lift: [249, 166, 'guard', [0, 1]], gather: [980, 760, 'guard', null],
   ray: [415, 415, 'reflect', [3, 3, 4, 4, 5]], guard: [2000, 1800, 'guard', null], point: [660, 660, 'lunge_windup', [0, 1, 2, 3, 3, 3]] };
-const GL_HITS = 249, GL_DEEP = 76, GL_BESIDE = 32, GL_SPOT = 22, GL_LAG = 1000, GL_FLAT = 0.62;
+const GL_HITS = 249, GL_DEEP = 76, GL_BESIDE = 32, GL_SPOT = 22, GL_LAG = 1000, GL_FLAT = 0.62, GL_LUNGE = 17, GL_RAY = 16;                    // ...; half as wide as the way of a lunge, and as the light: as broad as the mirrors
 const GL_PLACES = [[202, 104], [30, 172], [210, 248], [46, 264], [120, 74], [134, 270]];      // where mirrors rise; the first four, by turns right and left, are the light's
 const GL_AIMS = [600, 500], GL_AFTER = [430, 330];     // in the hall: a line is on the ground for so long, and the next one comes so long after it
 const GL_DIRS = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
@@ -153,7 +153,7 @@ function glRides(o, run, e, A) {                       // off with a jerk, throu
   const ms = cb.g - run.g0, c = v => Math.max(0, Math.min(1, v)), at = run.len * (0.92 * c((ms - 40) / 240) + 0.08 * c((ms - 280) / 160)), [ux, uy] = uv(run.ang), h = cb.hero;
   o.x = run.x + ux * at; o.y = run.y + uy * at;
   const his = (h.x - run.x) * ux + (h.y - run.y) * uy, before = run.went; run.went = at + run.tip;
-  const on = (x, y) => Math.abs((x - run.x) * -uy + (y - run.y) * ux) <= 9;
+  const on = (x, y) => Math.abs((x - run.x) * -uy + (y - run.y) * ux) <= GL_LUNGE;
   if (!run.hit && his >= before - 4 && his <= run.went && on(h.x, h.y)) run.hit = glHits(e, on, A.name, A.dmg, run);
 }
 // ---- Mirror Ray: from his shield to the mirrors, the far one first, and from the last through where Lio is; a column stops it
@@ -168,7 +168,7 @@ function glPath(e, a) {
   }
   return way;
 }
-const glOnWay = (way, x, y) => way.some((p, i) => i && segDist({ x, y: y / GL_FLAT }, { x: way[i - 1][0], y: way[i - 1][1] / GL_FLAT }, { x: p[0], y: p[1] / GL_FLAT })[0] <= 7);
+const glOnWay = (way, x, y) => way.some((p, i) => i && segDist({ x, y: y / GL_FLAT }, { x: way[i - 1][0], y: way[i - 1][1] / GL_FLAT }, { x: p[0], y: p[1] / GL_FLAT })[0] <= GL_RAY);
 function glTrace(ctx, way, upTo = 1) {                 // so much of its way
   let left = upTo * way.reduce((s, p, i) => s + (i ? Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) : 0), 0);
   ctx.beginPath(); ctx.moveTo(way[0][0], way[0][1] / GL_FLAT);
@@ -309,16 +309,17 @@ function glTele(ctx, e, a) {                           // what is red on the gro
   const fan = (x, y, d, reach = 54, half = 62, k = f) => { const m = d * Math.PI / 4, r = half * Math.PI / 180; for (const q of [1, k]) { ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.arc(x, y - 6, reach * q, m - r, m + r); ctx.closePath(); if (q === 1) ctx.stroke(); if (q === k) ctx.fill(); } };
   if (['draw', 'cut', 'through'].includes(a.st) && !a.done) { fan(a.tx, a.ty, a.dir); if (G.twin) fan(G.twin.tx, G.twin.ty, G.twin.face); }
   if (a.st === 'under' || a.st === 'lock') { ctx.beginPath(); ctx.ellipse(a.rx ?? cb.hero.x, a.ry ?? cb.hero.y, GL_SPOT, GL_SPOT * GL_FLAT, 0, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(a.rx ?? cb.hero.x, a.ry ?? cb.hero.y, GL_SPOT * f, GL_SPOT * GL_FLAT * f, 0, 0, Math.PI * 2); ctx.fill(); }
-  for (const q of G.aims) { const k = Math.min(1, (cb.g - q.g0) / GL_AIMS[e.phase > 1 ? 1 : 0]); ctx.save(); ctx.translate(q.run.x, q.run.y); ctx.rotate(q.run.ang * Math.PI / 180); ctx.strokeRect(0, -7.5, q.run.len + q.run.tip, 16); ctx.fillRect(0, -8, (q.run.len + q.run.tip) * k, 16); ctx.restore(); }
+  for (const q of G.aims) { const k = Math.min(1, (cb.g - q.g0) / GL_AIMS[e.phase > 1 ? 1 : 0]); ctx.save(); ctx.translate(q.run.x, q.run.y); ctx.rotate(q.run.ang * Math.PI / 180); ctx.strokeRect(0, 0.5 - GL_LUNGE, q.run.len + q.run.tip, 2 * GL_LUNGE); ctx.fillRect(0, -GL_LUNGE, (q.run.len + q.run.tip) * k, 2 * GL_LUNGE); ctx.restore(); }
   if (a.st === 'gather') {
     const k = Math.min(1, (cb.g - a.g0) / glLong(e, 'gather')); ctx.save(); ctx.scale(1, GL_FLAT); ctx.lineJoin = 'bevel';
-    ctx.globalAlpha = 0.18; ctx.lineWidth = 14; glTrace(ctx, a.way, Math.min(1, k / 0.4)); ctx.stroke(); ctx.globalAlpha = 0.5; glTrace(ctx, a.way, Math.max(0, (k - 0.3) / 0.7)); ctx.stroke(); ctx.restore();
+    ctx.globalAlpha = 0.18; ctx.lineWidth = 2 * GL_RAY; glTrace(ctx, a.way, Math.min(1, k / 0.4)); ctx.stroke(); ctx.globalAlpha = 0.5; glTrace(ctx, a.way, Math.max(0, (k - 0.3) / 0.7)); ctx.stroke(); ctx.restore();
   }
 }
 function glOver(ctx) {                                 // over everyone: the light, on its way from mirror to mirror; and on the ground, where Lio's reflection will strike
   const e = cb.enemies.find(o => o.act?.kind === 'glass'), a = e?.act; if (!a || a.st !== 'ray') return;
-  const k = (cb.g - a.g0) / 332, thick = k < 0.25 ? 1.35 : k < 0.7 ? 1 : 0.5; if (k >= 1) return;
-  ctx.save(); ctx.translate(0, -15); ctx.scale(1, GL_FLAT); ctx.lineJoin = 'round'; for (const [col, w] of [['#cc904a', 8], ['#ffd45a', 6], ['#fff6dc', 3]]) { ctx.strokeStyle = col; ctx.lineWidth = w * thick; glTrace(ctx, a.way); ctx.stroke(); } ctx.restore();
+  const k = (cb.g - a.g0) / 332, thick = k < 0.25 ? 1.12 : k < 0.7 ? 1 : 0.45; if (k >= 1) return;
+  ctx.save(); ctx.translate(0, -15); ctx.scale(1, GL_FLAT); ctx.lineJoin = 'round'; for (const [col, w] of [['#cc904a', 2], ['#ffd45a', 1.7], ['#fff6dc', 0.84]]) { ctx.strokeStyle = col; ctx.lineWidth = GL_RAY * w * thick; glTrace(ctx, a.way); ctx.stroke(); }          // as broad as the mirrors
+  ctx.lineCap = 'butt'; ctx.setLineDash([9, 37]); ctx.lineDashOffset = -cb.g * 0.42; ctx.strokeStyle = '#fff6dc'; ctx.lineWidth = GL_RAY * 1.7 * thick; glTrace(ctx, a.way); ctx.stroke(); ctx.restore();                              // and light runs along it
 }
 function glGround(ctx) {                               // where Lio's reflection will strike, shown as for every strike
   const b = cb.glass?.echo?.blows[0], left = b ? b.g + GL_LAG - cb.g : 1e9; if (left > 320 || left < 0) return;

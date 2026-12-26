@@ -1,11 +1,12 @@
 """How the Night Herald is drawn. Solids laid out once (lib/plate.py) and seen from all eight sides; at each place one sees what is nearest there (Eye). He is a robe that hangs in the air, and over it a herald's
 tabard, which is a board of cloth before him and one behind him and stands off him like a playing card; the coat of arms goes with the cloth. His mask and the cock on his horn have what is small on them placed by the
 pixel."""
+import copy
 import math
 
 from handdrawn.doubt.drawing import Eye as Base
 from handdrawn.doubt.drawing import head_frame, tones
-from lib.pen import Canvas, compose, flat
+from lib.pen import Canvas, Part, compose, flat
 from lib.plate import Frame, along, cross, dot, look, ring, step, turned, unit
 
 from .palette import DARK, FAR, PAL
@@ -214,7 +215,7 @@ def arm(e, pose, side):
 def hand(e, pose, side, el, w, snap):
     """Ivory gloves. On the horn the fingers go round it, one over the other."""
     name = f'{SIDE[side]} hand'
-    held = 'horn' not in pose.gone and (side > 0 or (pose.lips and pose.both is not None))
+    held = 'horn' not in pose.gone and (side > 0 or (pose.lips and pose.both is not None) or pose.two is not None)
     if held:
         t = pose.tube()
         a, b = tuple(p - 3.1 * q for p, q in zip(w, t.u)), tuple(p + 3.1 * q for p, q in zip(w, t.u))
@@ -380,6 +381,32 @@ def cock(e, pose, t, snap):
             it = e.at.get((at[0] + i, at[1]))
             if it and it[2] == 'cock' and it[0] <= e.far(q) + 1.6:
                 e.at[at[0] + i, at[1]] = it[0], ch, 'cock', True
+
+
+def halfway(pose):
+    """Where the cock's head was in the middle of its way here."""
+    a, then = pose.sweep[-1], copy.copy(pose)
+    then.rh, then.horn = mix(a[0], pose.rh, .4), tuple(p + (q - p) * .4 for p, q in zip(a[1], pose.horn))
+    return then.bell()
+
+
+def swoosh(cv, v, pose):
+    """The horn's way through the air as he swings it: one clean crescent, broad behind the cock's head, and it thins out to where it came from."""
+    keys, tips, inner, n = [*pose.sweep, (pose.rh, pose.horn)], [], [], 8
+    steps = [(i, j / n) for i in range(len(keys) - 1) for j in range(n)] + [(len(keys) - 2, 1.0)]
+    for m, (i, k) in enumerate(steps):
+        u, then = m / (len(steps) - 1), copy.copy(pose)
+        then.rh, then.horn = mix(keys[i][0], keys[i + 1][0], k), tuple(a + (b - a) * k for a, b in zip(keys[i][1], keys[i + 1][1]))
+        t = then.tube()
+        tips.append(v.at(*t(2, 0, LONG + 11)))
+        inner.append(v.at(*t(0, 0, LONG + 10 - (LONG * .62) * u ** 1.6)))
+    p = Part(cv, 'smear', edge='f')
+    p.fill(tips + inner[::-1], 'h')
+    m = len(tips)
+    for since, deep, ch in ((.2, .8, 'k'), (.42, .55, 'l'), (.62, .3, 'n')):
+        a = int(m * since)
+        p.tone(tips[a:] + [mix(x, y, deep) for x, y in zip(tips, inner)][:a - 1 if a else None:-1], ch)
+    return p.tidy()
 
 
 LEAST = (4, 'edcba'), (4, 'jihgf'), (3, 'pnmlk'), (3, 'tsrq'), (3, 'xwvu'), (4, 'CBAzy')

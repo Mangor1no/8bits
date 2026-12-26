@@ -484,11 +484,11 @@ func _own(t: int, hero: Hero) -> void:
 			if over:
 				_rest(rest_ms)
 		"aims":
-			if k < 0.6:
+			if k < 0.5:
 				_aims(hero)
 			_face(marker.line)
 			marker.progress = k
-			marker.aims = k < 0.6
+			marker.aims = k < 0.5
 			if over:
 				marker.land()
 				hook = Wattle.Hook.flies(self, global_position + Vector2(0, 2), marker.position + marker.line)
@@ -569,7 +569,7 @@ func _own(t: int, hero: Hero) -> void:
 				_enter("withdraws")
 			elif u < 1.0 and ms / EACH == steps:
 				_marks(wall.position.y + 2, wall.position.y + STRIDE + 5, u)
-			elif ms / EACH == steps:
+			elif ms / EACH >= steps:                   # (blows that held it still may have swallowed the moment: then it takes the step now)
 				steps += 1
 				marker.land()
 				band.land()

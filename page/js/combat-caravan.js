@@ -15,7 +15,7 @@ const LC_OWN = {
 };
 const LC_STEP = 83, LC_FLAT = 0.35, LC_LEAN = 0.62;    // ms: a drawing; the ground under bodies, and under the lanes
 const LC_RUN = 0.216;                                  // px each ms: its hands are drawn to hold the ground at this
-const LC_OUT = 92, LC_LANE = 17, LC_ARM = 12;          // px: so far beyond the edge nothing is seen of it; half as wide as its way, and as an arm's
+const LC_OUT = 92, LC_LANE = 17, LC_ARM = 17;          // px: so far beyond the edge nothing is seen of it; half as wide as its way, and as an arm's
 const LC_BODY = [-27, 46];                             // from its hind wheels to its hands
 const LC_CARGO = [3, 4], LC_TRAIN = [4, 5], LC_TAIL = 3, LC_FIRST = 62, LC_APART = 44;       // pieces it throws; carts that follow it round, and through the fog; how far behind it, and from one to the next
 const LC_RING = [88, 54], LC_GRAB = 31, LC_LOAD = 5;   // how far off it goes round him; round the middle, there all of them reach; lights that show
@@ -316,7 +316,7 @@ function lcCart(e, gap) {                              // it follows in the wago
 }
 function lcMiddle(e, a) {                              // its way round him, from where it stands on
   const K = lcOf(), x = Math.round(bdHeld(cb.hero.x, 92, 148)), y = Math.round(bdHeld(cb.hero.y, 132, 232)), f = K.road?.fill ?? 0; a.mid = { x, y }; a.turn = Math.atan2((e.y - y) / LC_LEAN, e.x - x); a.spin = (e.x - x) * Math.sin(lcWay(e)) - (e.y - y) * Math.cos(lcWay(e)) >= 0 ? 1 : -1;
-  K.road = lcLane(Array.from({ length: 24 }, (_, i) => { const t = a.turn + a.spin * 6.2832 * i / 23; return [x + Math.cos(t) * LC_RING[0], y + Math.sin(t) * LC_RING[0] * LC_LEAN]; }), 14); K.road.fill = f;
+  K.road = lcLane(Array.from({ length: 24 }, (_, i) => { const t = a.turn + a.spin * 6.2832 * i / 23; return [x + Math.cos(t) * LC_RING[0], y + Math.sin(t) * LC_RING[0] * LC_LEAN]; }), LC_LANE); K.road.fill = f;
 }
 function lcRound(e, a, ms, step) {
   const u = Math.min(1, ms / lcLong(e, 'circles')), r = LC_RING[0] + (LC_RING[1] - LC_RING[0]) * u * u * (3 - 2 * u); a.turn += a.spin * LC_RUN * step / (r * Math.hypot(Math.sin(a.turn), LC_LEAN * Math.cos(a.turn)));       // as fast on the screen all the way round
