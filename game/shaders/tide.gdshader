@@ -1,7 +1,8 @@
 shader_type canvas_item;
 // The water over the temple's floor (sung.gd, Tide). Its sheet has eight drawings of it across and three waters down: grey, dark and clear. It runs in
 // from the back wall as far as `front`, foam along its edge; and round a `middle`, as far as `radius`, it is the next water already.
-const vec2 SIZE = vec2(240.0, 304.0);
+const vec2 SIZE = vec2(400.0, 304.0);
+const float LEFT = -80.0;                              // where its floor begins
 const vec3 FOAM = vec3(0.894, 0.980, 0.941);
 
 uniform float front = 0.0;
@@ -26,7 +27,7 @@ void fragment() {
 	vec2 p = (px - middle) / vec2(1.0, 0.62);
 	float far = length(p) + 4.0 * sin(atan(p.y, p.x) * 7.0) + 2.5 * sin(atan(p.y, p.x) * 17.0 + 1.0);
 	bool turned = far < radius;
-	vec4 c = texture(TEXTURE, (px + vec2(float(shown), float(turned ? next : water)) * SIZE + 0.5) * TEXTURE_PIXEL_SIZE);
+	vec4 c = texture(TEXTURE, (px - vec2(LEFT, 0.0) + vec2(float(shown), float(turned ? next : water)) * SIZE + 0.5) * TEXTURE_PIXEL_SIZE);
 	if (c.a < 0.5) {
 		discard;
 	}

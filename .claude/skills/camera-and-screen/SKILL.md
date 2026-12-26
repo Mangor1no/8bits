@@ -35,7 +35,8 @@ the prompts.
 - **What lies over a floor goes on over all that is seen** (`Stage.SEEN`; on the page a sheet as big as the stage, `glStage`, `glLay`): the night, a fog. Ending with the ground, it left the trees
   beside it in broad daylight. And what waits outside to come in needs its fog there from the first moment.
 - **A floor that is flooded, frozen or snowed in** asks the temple's picture what is seen where, and whether that is its floor, grass or something standing (`Temple` in `lib/wide.py`), so
-  the banks, the pots and the rubble need no list of places.
+  the banks, the pots and the rubble need no list of places. What is recoloured beside the ground takes the colour as it was before the night
+  (`Temple.bare`) and gets its share of the dark afterwards (`darker`), or it goes dark twice.
 
 ## Our choices
 - Camera: the article's view is 128 × 128. Scale to ours (below). The overworld uses a dead zone plus look-ahead; boss fights use a

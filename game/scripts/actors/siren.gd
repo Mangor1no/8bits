@@ -44,8 +44,8 @@ const EVERY := {"slap": [2300, 1900], "lure": [24000, 21000], "hold": [19000, 16
 const HARM := {"refrain": 0.9, "slap": 1.0, "reef": 0.9, "wreck": 0.9, "undertow": 1.3, "hold": 1.1, "swell": 0.9}
 const UNDER := ["floods", "laps", "swims", "strikes"]  # she is under the water
 const AWAY := ["floods", "laps", "leaps", "dives", "swims", "strikes", "bursts", "falls", "flies"]      # and no blow finds her
-const SPOTS := [Vector2(120, 104), Vector2(68, 200), Vector2(172, 246)]                                  # where her rock comes up
-const FLOOR := Rect2(14, 50, 212, 238)
+const SPOTS := [Vector2(120, 104), Vector2(33, 200), Vector2(207, 246)]                                  # where her rock comes up
+const FLOOR := Rect2(Stage.LEFT + 14, 50, 372, 238)
 const BEAT := [415, 332]                               # ms
 const LEAD := 380                                      # from the flag's going up to the first stroke
 const TUNES := [[[0, 1, 2, 3], [0, 1, 3, 4], [0, 2, 3, 4], [0, 1, 2, 4]], [[0, 1, 2, 4, 5, 6], [0, 1, 3, 4, 6, 7], [0, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 6]]]
@@ -318,12 +318,12 @@ func _own(t: int, hero: Hero) -> void:
 	match state:
 		"floods":
 			if over:
-				global_position = Vector2(26, 66)
+				global_position = Vector2(-54, 66)
 				way = 0.6
 				spin = 1.0
 				_enter("laps")
 		"laps":
-			_swims(Vector2(120, 176), 84.0, 190.0, dt)
+			_swims(Vector2(120, 176), 140.0, 260.0, dt)
 			if over:
 				from = global_position
 				_comes_up(SPOTS[0])
@@ -608,13 +608,13 @@ func _lures(hero: Hero) -> void:
 	stave.to = stave.from
 	get_parent().add_child(stave)
 	var starts := []                                   # out of the grey, along the walls, with nothing in their way
-	for p: Vector2 in [Vector2(18, 70), Vector2(18, 170), Vector2(20, 262), Vector2(74, 284), Vector2(150, 286), Vector2(222, 262), Vector2(222, 160), Vector2(222, 74), Vector2(70, 58), Vector2(176, 58)]:
-		if Sung.far(p, global_position) > 104.0 and hero.global_position.distance_to(p) > 30.0 and not _columns().any(func(c): return _cuts(c.grow(11), p, global_position)):
+	for p: Vector2 in [Vector2(-60, 80), Vector2(-58, 114), Vector2(-60, 208), Vector2(-22, 282), Vector2(60, 286), Vector2(180, 286), Vector2(250, 280), Vector2(302, 226), Vector2(302, 134), Vector2(302, 80), Vector2(30, 58), Vector2(210, 58)]:
+		if Sung.far(p, global_position) > 120.0 and hero.global_position.distance_to(p) > 30.0 and not (_columns() + Sung.ISLES).any(func(c): return _cuts(c.grow(11), p, global_position)):
 			starts.append(p)
 	starts.shuffle()
 	var took := []
 	for p: Vector2 in starts:                          # from three sides
-		if took.size() < 3 and took.all(func(q): return p.distance_to(q) > 84.0):
+		if took.size() < 3 and took.all(func(q): return p.distance_to(q) > 130.0):
 			took.append(p)
 	for p: Vector2 in starts:
 		if took.size() < 3 and not p in took:
@@ -765,7 +765,7 @@ func _shapes(hero: Hero) -> Array:
 # ---- the Choir
 
 func _calls_voices(hero: Hero) -> void:
-	var places := [Vector2(34, 160), Vector2(206, 118), Vector2(30, 256), Vector2(210, 236), Vector2(206, 66), Vector2(120, 282)]
+	var places := [Vector2(-20, 156), Vector2(263, 112), Vector2(-16, 262), Vector2(276, 240), Vector2(263, 66), Vector2(120, 282), Vector2(-40, 90)]
 	places.shuffle()
 	var took := []
 	for p: Vector2 in places:
@@ -793,7 +793,7 @@ func on_death() -> void:
 	for i in 3:                                        # Coralie sings back
 		var a := Sung.Answer.new()
 		a.her = self
-		a.from = Vector2(252, 150 + i * 34)
+		a.from = Vector2(400, 150 + i * 34)
 		a.waits = 60 + i * 190
 		a.kind = i
 		get_parent().add_child(a)

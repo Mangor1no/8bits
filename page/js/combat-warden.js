@@ -17,10 +17,10 @@ const IW_OWN = {
 };
 const IW_TURNS = [['hold', 'road', 'call', 'halt', 'winters', 'hold', 'call'], ['twice', 'hold', 'call', 'halt', 'winters', 'road', 'call']];                // what he does, in turn, in the first half and in the second
 const IW_STEP = 83, IW_FLAT = 0.5;                     // ms: a drawing; he is drawn on ground as flat as this
-const IW_SPOT = [114, 104], IW_ROOM = [30, 66, 210, 284], IW_FLOOR = [4, 38, 236, 298];                  // before the gate; as far as he runs; as far as anything flies
+const IW_SPOT = [114, 104], IW_ROOM = [CB.L + 30, 66, CB.R - 30, 284], IW_FLOOR = [CB.L + 4, 38, CB.R - 4, 298];                  // before the gate; as far as he runs; as far as anything flies
 const IW_REACH = [92, 62], IW_FREEZES = [62, 46], IW_LANE = 18, IW_THRUSTS = [2, 3];                     // px: so far a thrust goes, and there its light stops, in the air; so far to either side of it ice comes up
 const IW_CUT = 82, IW_LEAN = 0.56, IW_WIDE = 71.6, IW_FENCE = 7;                                         // px: the wide cut; as flat as this it is drawn; degrees to either side; splinters all along it
-const IW_WINTERS = [6, 9], IW_ROUND = 46;              // icicles; px: too near to the butt of his spear
+const IW_WINTERS = [10, 15], IW_ROUND = 46;              // icicles; px: too near to the butt of his spear
 const IW_RUN = 0.165, IW_BROAD = 18, IW_EVERY = 56, IW_SLIDES = 42;                                      // px a ms; ...; from one of him to the next; at the end of the road he slides round, and comes home another way
 const IW_OUT = 90;                                     // ms: from his spear to where it freezes
 const IW_KINDS = {
@@ -29,7 +29,7 @@ const IW_KINDS = {
   statue: { w: 160, h: 120, ax: 80, ay: 100, ways: 8, up: 0, v: 0.16, wide: 18, front: 8, back: 8, size: 2, chips: 9, of: 'twice', says: 'He himself, in ice' },
 };
 const IW_UP = 26, IW_POINT = 14, IW_FALLS = 180;       // an icicle: px from its point to the floor; so near it hurts; ms
-const IW_RING = { v: 0.126, from: 18, most: 236, every: 12, many: 56, band: 7 };                         // the frost that runs out from his feet: px a ms; px; px from one row of spikes to the next
+const IW_RING = { v: 0.126, from: 18, most: 300, every: 12, many: 72, band: 7 };                         // the frost that runs out from his feet: px a ms; px; px from one row of spikes to the next
 const IW_HOLDS = 1100, IW_TAKES = 370;                 // Lio in the ice: ms; and what a blow from inside takes off that
 const IW_BLOWS = { thrust: [24, 0], sweep: [33, 0], stamp: [39, 0], caught: [45, 0], lance: [24, 0], shard: [12, 0], icicle: [9, 0], run: [66, 22], statue: [39, 13] };             // how far, and how high, it throws Lio
 const iwOf = () => cb.watch ??= { on: false, roused: false, turn: 0, left: 0, way: [0, 1], goal: IW_SPOT, ends: IW_SPOT, ran: 0, calling: 0, answered: 0, block: null, mark: null, plinth: true, froze: null, thaws: null, cracked: null, rime: false, flakes: [], many: 26, wind: -4 };
@@ -42,7 +42,7 @@ const iwMove = id => gbAbility(BOSSES[iwIt().boss], id);
 const iwOut = ([ux, uy], [a, b]) => 1 / Math.hypot(ux / a, uy / b);        // from the middle of an ellipse to its edge, this way
 const iwOver = ([x0, y0, x1, y1], x, y, less = 0) => x >= x0 + less && x < x1 - less && y >= y0 + less && y < y1 - less;
 const iwLooks = e => { const h = cb.hero, to = Math.atan2((h.y - e.y) / IW_FLAT, h.x - e.x) * 180 / Math.PI; if (Math.abs(angDiff(to, e.aim)) > 28) e.aim = glDir(to) * 45; };
-function iwEnds(x, y, [ux, uy], most = 400) {          // so far it gets: to a wall, or to a column
+function iwEnds(x, y, [ux, uy], most = 500) {          // so far it gets: to a wall, or to a column
   const feet = avCols(); for (let i = 0; i < most / 2; i++) { const qx = x + ux * 2, qy = y + uy * 2; if (!iwOver(IW_FLOOR, qx, qy) || feet.some(c => qx > c.x0 - 4 && qx < c.x1 + 4 && qy > c.y0 - 3 && qy < c.y1 + 3)) break; x = qx; y = qy; } return [x, y];
 }
 function iwOn(e, x, y) {                               // where a blow meets him: anywhere on the ice that he stands in (nearOn)
@@ -170,7 +170,7 @@ function iwHung(e, kind, from, rests, way, late = 0, moment = 0) {
 
 // ---- Seventy Winters: they grow out of the cold air, each over a spot of the floor, one of them over Lio. When he calls, down they come
 function iwCounts(e) {
-  const p = iwHalf(e), h = cb.hero, spots = [[bdHeld(h.x, 16, 224), bdHeld(h.y, 54, 290)]]; for (let i = 0; i < 200 && spots.length < IW_WINTERS[p]; i++) { const x = 18 + Math.random() * 204, y = 58 + Math.random() * 228; if (lcFar(x, y, e.x, e.y) >= 48 && !avPost(x, y, 14, 5) && spots.every(q => lcFar(x, y, ...q) >= 46)) spots.push([x, y]); }
+  const p = iwHalf(e), h = cb.hero, spots = [[bdHeld(h.x, CB.L + 16, CB.R - 16), bdHeld(h.y, 54, 290)]]; for (let i = 0; i < 300 && spots.length < IW_WINTERS[p]; i++) { const x = CB.L + 18 + Math.random() * (CB.W - 36), y = 58 + Math.random() * 228; if (lcFar(x, y, e.x, e.y) >= 48 && !avPost(x, y, 14, 5) && spots.every(q => lcFar(x, y, ...q) >= 46)) spots.push([x, y]); }
   spots.forEach(([x, y], i) => iwIcicle(e, Math.round(x), Math.round(y), i % 3 * 60, IW_OWN.counts[p] - 100));
 }
 function iwIcicle(e, x, y, late, grows) {
@@ -218,7 +218,7 @@ function iwBursts(e, a) {
 function iwSets(e, a) {                                // down, like a runner
   const K = iwOf(), h = cb.hero; K.left--;
   if (K.left > 0) {
-    let u = bdUnit(h.x - e.x, h.y - e.y), x = e.x, y = e.y; if (!u[0] && !u[1]) u = [0, 1]; for (let i = 0; i < 200; i++) { const qx = x + u[0] * 2, qy = y + u[1] * 2; if (!iwOver(IW_ROOM, qx, qy) || avPost(qx, qy, 14, 5)) break; x = qx; y = qy; }
+    let u = bdUnit(h.x - e.x, h.y - e.y), x = e.x, y = e.y; if (!u[0] && !u[1]) u = [0, 1]; for (let i = 0; i < 260; i++) { const qx = x + u[0] * 2, qy = y + u[1] * 2; if (!iwOver(IW_ROOM, qx, qy) || avPost(qx, qy, 14, 5)) break; x = qx; y = qy; }
     if (Math.hypot(x - e.x, y - e.y) < 60) { u = [0, 1]; x = e.x; y = IW_ROOM[3]; } K.way = u; K.goal = [x, y];                  // (there is no way there: down the road, then)
   } else { K.goal = IW_SPOT; K.way = bdUnit(IW_SPOT[0] - e.x, IW_SPOT[1] - e.y); }
   e.aim = glDir(Math.atan2(K.way[1], K.way[0]) * 180 / Math.PI) * 45; iwEnter(e, a, 'sets'); K.mark = avLane(e.x, e.y, ...K.goal, IW_BROAD);
@@ -234,8 +234,8 @@ function iwRuns(e, a, step) {
 // ---- over the floor, under everyone: the frost, the gate, what is red, and the shadows of what hangs there
 function iwFloor(ctx) {
   const K = cb.watch; if (!K?.on) return; const e = iwIt();
-  if (K.froze !== null) { const n = Math.min(5, Math.floor((cb.g - K.froze) / 130)), f = K.thaws === null ? n : Math.min(n, 5 - Math.floor((cb.g - K.thaws) / 190)); if (f >= 0) blit(ctx, IW_PIC.frost, f * 240, 0, 240, 304, 0, 0); }
-  if ($('ground').value.startsWith('temple')) blit(ctx, IW_PIC.gate, 0, (K.cracked === null ? 0 : cb.g - K.cracked < 900 ? 1 : 2) * 56, 240, 56, 0, 0);
+  if (K.froze !== null) { const n = Math.min(5, Math.floor((cb.g - K.froze) / 130)), f = K.thaws === null ? n : Math.min(n, 5 - Math.floor((cb.g - K.thaws) / 190)); if (f >= 0) cbPic(ctx, IW_PIC.frost, f % 3, Math.floor(f / 3)); }
+  if ($('ground').value.startsWith('temple')) blit(ctx, IW_PIC.gate, 0, (K.cracked === null ? 0 : cb.g - K.cracked < 900 ? 1 : 2) * 72, 800, 72, -280, -16);
   for (const o of cb.objs) if (o.floor && o.until > cb.g) o.floor(ctx); K.mark?.draw(ctx); if (K.calling > 0 && e && !e.dead) for (const o of iwAll('hung')) if (o.called === null) iwLanes(ctx, o);
 }
 function iwBeside([ux, uy], half) { const q = Math.hypot(ux, uy / LC_LEAN) || 1; return [-uy / LC_LEAN / q * half, ux / q * half * LC_LEAN]; }                    // so far to one side of that way, over the ground

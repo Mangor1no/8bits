@@ -7,7 +7,7 @@ extends RefCounted
 ## lantern leaves of the night. Friend: those who come at the end. Storm: the blizzard, and it can hold its breath.
 
 const SHEET := "enemies/black-knight-%s.png"
-const PICTURES := ["dial", "feet", "ring", "flare", "sun", "flame", "clang", "page", "word", "glow", "beacon", "snow", "caps", "guard"]
+const PICTURES := ["dial", "feet", "ring", "flare", "sun", "flame", "clang", "page", "word", "glow", "beacon", "peak", "snow", "caps", "guard"]
 const STEP := 83                                       # ms: a drawing
 const FLAT := 0.62                                     # the ground lies so flat
 const WIDE := 84.0                                     # px: the circle. So far his sword reaches,
@@ -380,7 +380,7 @@ class Words extends Node2D:
 		for ch in what:
 			w.at.append(x)
 			x += 3 if ch == " " else LONG[LETTERS.find(ch)] + 2
-		w.position = Vector2(clampf(where.x - x / 2.0, 6.0, maxf(6.0, 234.0 - x)), maxf(16.0, where.y)).round()
+		w.position = Vector2(clampf(where.x - x / 2.0, Stage.LEFT + 6.0, Stage.RIGHT - 6.0 - x), maxf(16.0, where.y)).round()
 		w.add_to_group("words")
 		parent.add_child(w)
 		return w
@@ -451,7 +451,7 @@ class Once extends Sprite2D:
 class Dark extends Node2D:
 	## It closes in from the edges, as far as the light that Lio carries.
 	const LEAST := 47.0
-	const MOST := 250.0
+	const MOST := 420.0
 	const CLOSES := 620.0                              # ms
 	const OPENS := 340.0
 	var began := -1
@@ -492,7 +492,7 @@ class Dark extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(-8, -8, 256, 320), Color.WHITE)
+		draw_rect(Stage.SEEN, Color.WHITE)
 
 
 class Storm extends Drift.Flakes:
@@ -507,10 +507,12 @@ class Storm extends Drift.Flakes:
 
 
 class Friend extends Sprite2D:
-	## Those who come at the end: they run to where they are needed, and stand there.
+	## Those who come at the end: out of the blizzard they run to where they are needed, and stand there.
 	const FAST := 170.0
 	const CELL := Vector2(64, 56)
+	const SHOWS := 260.0                               # ms
 	var goal := Vector2.ZERO
+	var born := Game.now()
 	var fast := FAST
 	var faces := 1                                     # which way, once there: down, left, right, up
 	var braced := -1                                   # Thorga, behind her shield: since then
@@ -531,6 +533,9 @@ class Friend extends Sprite2D:
 		f.faces = faces_
 		if ms > 0:
 			f.fast = from.distance_to(to) / ms * 1000.0
+		f.material = ShaderMaterial.new()
+		f.material.shader = Actor.FLASH
+		f.material.set_shader_parameter("gone", 1.0)
 		f.add_child(f.shade)
 		f.shade.show_behind_parent = true
 		parent.add_child(f)
@@ -541,6 +546,7 @@ class Friend extends Sprite2D:
 
 	func _process(dt: float) -> void:
 		var way := goal - position
+		material.set_shader_parameter("gone", clampf(1.0 - (Game.now() - born) / SHOWS, 0.0, 1.0))
 		if braced >= 0:
 			if texture == sheet:
 				texture = Game.tex(SHEET % "guard")

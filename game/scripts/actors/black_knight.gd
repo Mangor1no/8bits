@@ -57,9 +57,9 @@ const PAGES := {"chain": 0, "flare": 1, "lantern": 2, "lunge": 2, "dawn": 3}
 const STROKES := ["cut", "back", "fall"]
 const PLACES := [0, 1, 2, 3, 4]                        # where one can stand: to his right, and on round before him (behind his back one would not see them)
 const SPOT := Vector2(120, 112)                        # before the Frost Beacon
-const ROOM := Rect2(88, 94, 64, 152)                   # there he takes his stance, so that all of the circle lies on the snow,
+const ROOM := Rect2(Stage.LEFT + 88, 94, 224, 152)     # there he takes his stance, so that all of the circle lies on the snow,
 const MIDDLE := Vector2(120, 172)                      # and rather here than at the edge
-const FIELD := Rect2(22, 84, 196, 202)                 # and as far as this he comes
+const FIELD := Rect2(Stage.LEFT + 22, 84, 356, 202)    # and as far as this he comes
 const ARC := 1.4                                       # so far to either side goes a cut (radians)
 const SUN := 94.0                                      # px: and so far the Dawnbreaker
 const LUNGE := 36.0                                    # px beyond Lio
@@ -120,6 +120,8 @@ func _ready() -> void:
 	position = SPOT
 	box = Vector2(26, 8)
 	snow.texture = Game.tex(Lesson.SHEET % "snow")
+	snow.round_.texture = Game.tex(Lesson.SHEET % "peak")
+	snow.round_.hframes = 1
 	snow.material.set_shader_parameter("whole", 0)
 	snow.material.set_shader_parameter("trodden", 1)
 	snow.began = 0                                     # (it lies there already)
@@ -502,7 +504,7 @@ func _page_goes() -> void:
 func _opens_page(hero: Hero) -> void:
 	_page_goes()
 	var off := -48.0 if hero.global_position.x >= global_position.x else 48.0
-	var at := Vector2(clampf(global_position.x + off, 24.0, 216.0), maxf(36.0, global_position.y - 62.0))
+	var at := Vector2(clampf(global_position.x + off, Stage.LEFT + 24.0, Stage.RIGHT - 24.0), maxf(36.0, global_position.y - 62.0))
 	page = Lesson.Page.opens(get_parent(), at, PAGES[attack])
 
 
@@ -725,7 +727,7 @@ func _ends() -> void:
 	remove_from_group("foe")
 	velocity = Vector2.ZERO
 	side = 1.0 if hero.global_position.x >= global_position.x else -1.0
-	goal = _clear(global_position.clamp(Vector2(76 if side > 0.0 else 90, 108), Vector2(150 if side > 0.0 else 164, 236))).round()
+	goal = _clear(global_position.clamp(Vector2(Stage.LEFT + (76 if side > 0.0 else 90), 108), Vector2(Stage.RIGHT - (90 if side > 0.0 else 76), 236))).round()
 	thrown = hero.global_position
 	hero.swing = {}
 	hero.queued = false
@@ -762,8 +764,8 @@ func _kneels(hero: Hero, act: String, f: int) -> void:
 
 func _brings(name: String, off: Vector2, faces: int, ms := 0) -> Lesson.Friend:
 	var hero := Lesson.hero_of(self)
-	var to := (hero.global_position + off).clamp(Vector2(12, 50), Vector2(228, 296))
-	var f := Lesson.Friend.comes(get_parent(), name, Vector2(256 if side > 0.0 else -16, to.y), to, faces, ms)
+	var to := (hero.global_position + off).clamp(Vector2(Stage.LEFT + 12, 50), Vector2(Stage.RIGHT - 12, 296))
+	var f := Lesson.Friend.comes(get_parent(), name, Vector2(clampf(to.x + 140.0 * side, Stage.LEFT - 40.0, Stage.RIGHT + 40.0), to.y), to, faces, ms)
 	friends.append(f)
 	return f
 

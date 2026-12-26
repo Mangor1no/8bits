@@ -139,14 +139,14 @@ const BOSS_FIGHT = {
       { id: 'angel', name: 'Snow Angel', shape: 'angel', dmg: 55, sweep: 34, auto: false, anim: 'leap',
         tell: 'he jumps out of the picture; his shadow follows you and grows, then stays, edged in red (0.4 s)', hits: 'down he comes, flat on his belly: 55. Then his arms and legs go up and down: 34. Twice in phase 2', beat: 'over his head and between his feet it is safe. While he lies there making his snow angel, hit him' },
       { id: 'slide', name: 'The Slide', shape: 'landslide', dmg: 50, auto: false, anim: 'pound',
-        tell: 'all the while snow has gathered over the back wall. Now he pounds on the floor until it cracks; two red tongues down the floor (1.1 s)', hits: 'the avalanche: 50, and it carries you off. In phase 2 a second one runs where the first did not', beat: 'it parts at whatever stands there: behind a column, a heap of snow, or him, it is quiet' },
+        tell: 'all the while snow has gathered over the back wall. Now he pounds on the floor until it cracks; three or four red tongues down the floor (1.1 s)', hits: 'the avalanche: 50, and it carries you off. In phase 2 a second one runs where the first did not', beat: 'it parts at whatever stands there: behind a column, a heap of snow, or him, it is quiet' },
       { id: 'winks', name: 'Forty Winks', shape: 'winks', dmg: 0, auto: false, anim: 'nap',
         tell: 'all that made him tired: he sits down in the snow, and snores', hits: 'nothing at all, for three seconds', beat: 'this is when to hit him' },
     ],
     cleansed: { sheet: 'npc/cleansed/old-grumbles.png', under: 'snow', who: 'Old Grumbles, a huge fluffy troll; he yawns and falls asleep across the path like a pillow', feet: [[0, 0, 52, 8]] } },
   // he holds the gate, frozen to the road he once ran; his moves are in combat-warden.js, timed as in the game (ice_warden.gd, winters.gd). One after the other, in
   // a round (iwTurn)
-  'ice-warden': { r: 8, hp: 38000, move: 'rooted', at: [114, 104], rest: [560, 440], room: [30, 66, 210, 284], motes: 'snow', watch: true, opens: 'hold',
+  'ice-warden': { r: 8, hp: 38000, move: 'rooted', at: [114, 104], rest: [560, 440], room: [CB.L + 30, 66, CB.R - 30, 284], motes: 'snow', watch: true, opens: 'hold',
     where: "Chapter 11, the orc stronghold's frozen gate",
     look: 'The Ice Warden: an orc guard in black ice, still standing at attention, facing the road. A brass message tube is frozen into his hand. All that he does goes as ice goes: it waits. Whatever he strikes stays in the air where it was, and when he stamps his spear and calls, it all goes on at once. Cleansed: the old runner, who ran to Concord for help seventy years ago, and back.',
     phase2: { say: 'NOBODY CAME · he breaks out of the ice, and runs the whole way himself, once more', open: 'twice' },
@@ -156,7 +156,7 @@ const BOSS_FIGHT = {
       { id: 'road', name: 'The Road Is Closed', shape: 'road', dmg: 40, flies: 24, auto: false, anim: 'sweep',
         tell: 'the spear goes back over his shoulder; a wide red fan (0.6 s)', hits: 'one wide cut: 40. Along its edge hangs a fence of seven splinters: 24 each, when they fly', beat: 'behind him, or out of its reach. Every splinter you break is one less' },
       { id: 'winters', name: 'Seventy Winters', shape: 'winters', dmg: 36, auto: false, anim: 'wake',
-        tell: 'he looks at the message in his hand, and counts. Icicles grow out of the cold air, one of them over you', hits: 'nothing yet: six of them hang there, nine in phase 2. At his call they come down: 36 each', beat: 'a blow breaks an icicle, too. Or see where their red rings are when he calls' },
+        tell: 'he looks at the message in his hand, and counts. Icicles grow out of the cold air, one of them over you', hits: 'nothing yet: ten of them hang there, fifteen in phase 2. At his call they come down: 36 each', beat: 'a blow breaks an icicle, too. Or see where their red rings are when he calls' },
       { id: 'halt', name: 'HALT!', shape: 'halt', dmg: 56, auto: false, anim: 'halt',
         tell: 'he bars the way with his spear, and calls it, in letters of ice', hits: 'a ring of frost runs out from his feet. Whoever moves as it goes by is FROZEN in a block of ice, and thrust at: 56', beat: 'do as he says: stand still. In the ice? Strike: three blows, and you are out' },
       { id: 'call', name: 'Someone Will Come', shape: 'call', dmg: 44, auto: false, anim: 'stamp',
@@ -168,7 +168,7 @@ const BOSS_FIGHT = {
   // ---- Arc 5 (Cinder Desert, Ember Mines), 5-6 abilities each
   // sand is its element: it runs below it, and it can stop on it; its hot sting melts it, and glass is Lio's; its moves are in combat-scorpion.js, timed as in the game
   // (sandshade.gd, dunes.gd). One after the other, in a round (SS_TURNS)
-  'sandshade-scorpion': { r: 14, hp: 50000, move: 'rooted', at: [120, 132], rest: [560, 400], room: [40, 84, 200, 278], under: 33, motes: 'sand', desert: true, opens: 'sting',
+  'sandshade-scorpion': { r: 14, hp: 50000, move: 'rooted', at: [120, 132], rest: [560, 400], room: [CB.L + 40, 84, CB.R - 40, 278], under: 33, motes: 'sand', desert: true, opens: 'sting',
     where: 'Chapter 13, the Cinder Desert, the dwarf patrol road',
     look: 'Sandshade Scorpion: a giant scorpion of black glass and packed sand. It has swallowed the noon of the desert, and carries it in the five glasses of its tail. Sand is its element: it runs below it, and it can stop on it. But where its hot sting comes down the sand melts, and glass is yours: glowing it burns, cold it bears you, and it can neither come through it nor stop on it. Cleansed: a normal-sized scorpion that scuttles off under a rock.',
     phase2: { say: 'CLACK! · both pincers at once now, and it turns the hourglass', open: 'snip' },
@@ -189,7 +189,7 @@ const BOSS_FIGHT = {
     cleansed: { sheet: 'npc/cleansed/a-small-scorpion.png', under: 'glass', who: 'a normal-sized scorpion; it snips at you, twice, and scuttles under a rock', feet: [[34, -1, 17, 3]] } },
   // it makes, and never finishes; so whatever is hot there takes one blow of Lio's, and comes home; its moves are in combat-golem.js, timed as in the game
   // (cinder_golem.gd, smithy.gd). One after the other, in a round (CG_TURNS)
-  'cinder-golem': { r: 12, hp: 86000, move: 'rooted', at: [120, 130], rest: [540, 400], room: [38, 86, 202, 280], motes: 'embers', forge: true, opens: 'swords',
+  'cinder-golem': { r: 12, hp: 86000, move: 'rooted', at: [120, 130], rest: [540, 400], room: [CB.L + 38, 86, CB.R - 38, 280], motes: 'embers', forge: true, opens: 'swords',
     where: 'Chapter 14, the Ember Mines, the deep forge',
     look: "Cinder Golem: a stove on two legs, of black iron and lava, with a hammer for a hand. KLANG. KLANG. KLANG. It makes, and never finishes: all that it makes it throws away half-made. So you finish it. Whatever is still hot glints, and takes one blow of yours, TING!, and is done; and then it flies home, right at the one who made it. What has gone black is scrap. Cleansed: the Forge Warden, who guarded the deep forge for a thousand years, and sits down by the anvil like a big, patient dog.",
     phase2: { say: 'KLANG! KLANG! · it beats its own chest, and its seams burst: now for the great one', open: 'great' },
@@ -199,7 +199,7 @@ const BOSS_FIGHT = {
       { id: 'klang', name: 'KLANG', shape: 'hammer', dmg: 44, auto: false, anim: 'klang',
         tell: 'it walks up to you, or you have stayed too close: up goes the hammer, and a red ring comes with you, and then stops (0.8 s)', hits: 'KLANG: 44, and once more. In phase 2 three times, and each time it steps after you', beat: 'one step out of the ring, as it stops' },
       { id: 'anvil', name: 'The Anvil', shape: 'skyanvil', dmg: 56, auto: false, anim: 'hurl',
-        tell: 'it picks up its anvil, and throws it straight up, out of the picture. Its shadow comes over you, and stays with you (1.9 s)', hits: 'down it comes: 56', beat: 'lead the shadow over the golem, and get away from there as it stops. BONK! Its head is in its shoulders, and it stands there, STUCK' },
+        tell: 'it picks up its anvil (if that is far away, it beats its chest, and it comes hopping), and throws it straight up, out of the picture. Its shadow comes over you, and stays with you (1.9 s)', hits: 'down it comes: 56', beat: 'lead the shadow over the golem, and get away from there as it stops. BONK! Its head is in its shoulders, and it stands there, STUCK' },
       { id: 'strikers', name: 'Two at One Anvil', shape: 'strikers', dmg: 36, auto: false, anim: 'forge',
         tell: 'where the anvil came down it lays a bar on it. Four red lanes, straight; with the next blow aslant; and then straight again', hits: 'KLANG, and fire runs along them: 36. Three blows, four in phase 2, and then it throws that sword away, too', beat: 'stand between the lanes, and strike the bar right after its blow, as a smith and a striker do. Two TINGs, three in phase 2, and it is done: it sits there, DAZED' },
       { id: 'bellows', name: 'Bellows', shape: 'bellows', dmg: 44, auto: false, anim: 'blow',
@@ -229,7 +229,7 @@ const BOSS_FIGHT = {
     cleansed: { sheet: 'npc/cleansed/ember.png', frame: [88, 72, 44, 56], under: 'the last of the lava', who: 'Ember, a small red magma lizard. It tries its wings, and flies, and lands by Lio and purrs (Kara: "...I\'m keeping it.")', feet: [[0, 0, 11, 3.4]] } },
   // ---- the Black Knight: the Hollow Keeper, the first time (Ch 12, a draw the story writes). His duel is a lesson; it is in combat-knight.js, with the measures of
   // the game (black_knight.gd, lesson.gd). One lesson after the other, in a round (BK_TURNS)
-  'black-knight': { r: 12, hp: 58000, move: 'rooted', at: [120, 112], rest: [520, 400], room: [22, 84, 218, 286], motes: 'smoke', duel: true, opens: 'chain',
+  'black-knight': { r: 12, hp: 58000, move: 'rooted', at: [120, 112], rest: [520, 400], room: [CB.L + 22, 84, CB.R - 22, 286], motes: 'smoke', duel: true, opens: 'chain',
     where: 'Chapter 12, the peak, before the Frost Beacon',
     look: "The Black Knight: tall in black plate, a black greatsword in his right hand and a black lantern in his left. He was a Keeper once, and a teacher, and he still is one: with the point of his sword he draws the fencing master's circle in the snow, and in it, as it is in the journal, what he will strike. And with it the one place to stand: two footprints, the left one ahead. Whoever stands in them as the stroke falls has turned it, and it goes back to him in gold. The duel is a draw: with 30 % of his HP left it is over.",
     script: { at: 0.3, kind: 'draw' },

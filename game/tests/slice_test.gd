@@ -1902,7 +1902,7 @@ func troll() -> void:
 	hero.position = Vector2(20, 290)
 	var foot: Vector2 = three[1].position
 	await frames(80)
-	var lane := range(63).filter(func(q): return at.snow.mask.get_pixel(int(foot.x) - 4 + q % 9, int(foot.y) + 17 + q / 9).r8 == 0)                       # (here and there it has snowed again)
+	var lane := range(63).filter(func(q): return at.snow.mask.get_pixel(int(foot.x) - Stage.LEFT - 4 + q % 9, int(foot.y) + 17 + q / 9).r8 == 0)                       # (here and there it has snowed again)
 	check(three[1].r > Drift.SMALL and lane.size() >= 32, "take along the snow in their way (%.1f px now), and the stones are bare" % three[1].r)
 	await until(func(): return balls.call().is_empty(), 400)
 	check(get_tree().get_nodes_in_group("heaps").size() >= 1, "and leave a heap where they burst")
@@ -1970,14 +1970,14 @@ func troll() -> void:
 	check(hero.hp == 1000 - harm.call("roll"), "over Lio (%d)" % (1000 - hero.hp))
 	hero.position = Vector2(120, 80)
 	await until(func(): return at.leg == 1 and at.state == "tumbles", 200)
-	hero.position = Vector2(20, 80)
+	hero.position = Vector2(220, 80)
 	check(at.size() == 27.0, "from the wall he comes back, and he is bigger,")
 	await until(func(): return at.leg == 2, 200)
 	check(at.size() == 35.0, "and bigger still;")
-	hero.position = Vector2(230, 290)
+	hero.position = Vector2(120, 290)
 	await until(func(): return at.state == "dazed", 300)
 	check(at.state == "dazed" and at.sprite.visible and at.dizzy == AvalancheTroll.DIZZY[0], "then he is out of all that snow, and it goes round")
-	does.call("tumble", Vector2(56, 78))
+	does.call("tumble", Vector2(152, 100))               # (a column stands between them, at (230, 200))
 	for c in at.caps:
 		c.visible = true
 	await until(func(): return at.state == "dazed", 200)
@@ -2012,7 +2012,7 @@ func troll() -> void:
 	check(at.cornice.visible and at.cornice.frame == 3, "all winter's snow hangs over the wall:")
 	await until(func(): return at.state == "slides", 200)
 	var tongues: Array = things.call(Drift.Slide)
-	check(tongues.size() == 2 and tongues.any(func(s): return s.holds(hero.position)), "he pounds on the floor until it breaks off, in two tongues, and one is at him")
+	check(tongues.size() in [3, 4] and tongues.any(func(s): return s.holds(hero.position)), "he pounds on the floor until it breaks off, in %d tongues, and one is at him" % tongues.size())
 	await until(func(): return hero.hp < 1000, 200)
 	check(hero.hp == 1000 - harm.call("slide") and not at.cornice.visible, "down it comes (%d)" % (1000 - hero.hp))
 	var post := Drift.columns(at.get_parent())[1]
@@ -2033,11 +2033,11 @@ func troll() -> void:
 	stands.call(Vector2(0, 80))
 	big = ball.call(13.0, hero.position + Vector2(0, -20), Vector2.DOWN)
 	await until(func(): return big.held != null, 60)
-	at.global_position = Vector2(50, 150)
+	at.global_position = Vector2(-34, 150)
 	at.take_hit(99999, hero.position, blow)
 	check(at.dead and hero.visible and hero.is_physics_processing() and balls.call().is_empty(), "he falls, and the ball lets Lio go")
 	await until(func(): return is_instance_valid(at.freed), 600)
-	check(at.freed != null and at.freed.entry["name"] == "Old Grumbles" and at.global_position.x >= 83.0, "the shadow burns off: Old Grumbles, who naps here every winter")
+	check(at.freed != null and at.freed.entry["name"] == "Old Grumbles" and at.global_position.x >= 3.0, "the shadow burns off: Old Grumbles, who naps here every winter")
 	await until(func(): return level().hud.title == "Cleansed!", 300)
 	check([Drift.Ball, Drift.Ring, Drift.Slide, Drift.Heap].all(func(k): return things.call(k).is_empty()) and at.snow.visible and at.flakes.many < 46, "nothing rolls any more, and it snows softly")
 	check(await wait_for("overworld.gd", 900), "and he sleeps across the path like a giant pillow")
@@ -2638,7 +2638,7 @@ func scorpion() -> void:
 
 	# wherever Lio stands, it gets at him
 	var safe := []
-	for at: Vector2 in [Vector2(6, 42), Vector2(234, 42), Vector2(6, 302), Vector2(234, 302), Vector2(120, 42), Vector2(6, 170), Vector2(234, 170), Vector2(52, 92), Vector2(188, 212)]:
+	for at: Vector2 in [Vector2(-74, 42), Vector2(314, 42), Vector2(-74, 302), Vector2(314, 302), Vector2(120, 42), Vector2(-74, 170), Vector2(314, 170), Vector2(6, 92), Vector2(234, 212)]:
 		for move: String in ["sting", "scuttle", "dive", "lens"]:
 			does.call(move, at - Sandshade.SPOT)
 			if move == "sting":                        # (it walks up to him before)
@@ -2652,7 +2652,7 @@ func scorpion() -> void:
 				await get_tree().physics_frame
 			if hero.hp == 1000:
 				safe.append([move, at, it.global_position])
-	for at: Vector2 in [Vector2(120, 302), Vector2(6, 42)]:
+	for at: Vector2 in [Vector2(120, 302), Vector2(-74, 42), Vector2(314, 302)]:
 		does.call("hourglass", at - Sandshade.SPOT)
 		await until(func(): return it.state == "draws", 200)
 		hero.position = at
@@ -2810,6 +2810,14 @@ func golem() -> void:
 	full = it.hp
 	it.take_hit(40, hero.position, blow)
 	check(full - it.hp == 60, "and has nothing to set against him (%d)" % (full - it.hp))
+	stands.call(Vector2(-50, 60))
+	it.anvil.position = Vector2(296, 262)
+	it.attack = "anvil"
+	it._begin_turn(hero)
+	check(it.state == "calls", "is its anvil far away, it beats its chest,")
+	await until(func(): return it.anvil.coming, 60)
+	await until(func(): return it.state == "lifts", 400)
+	check(it.state == "lifts" and it.anvil.how == Smithy.Anvil.HELD and it.position.distance_to(CinderGolem.SPOT) < CinderGolem.BESIDE + 4.0, "and it comes to it, hop by hop (%d px)" % it.position.distance_to(CinderGolem.SPOT))
 	does.call("anvil", Vector2(-50, 100))
 	await until(func(): return it.state == "forges", 600)
 	hero.position = Vector2(200, 280) if it.anvil.position.x < 120.0 else Vector2(40, 280)
@@ -2954,7 +2962,7 @@ func golem() -> void:
 
 	# wherever Lio stands, it gets at him
 	var safe := []
-	for at: Vector2 in [Vector2(6, 42), Vector2(234, 42), Vector2(6, 302), Vector2(234, 302), Vector2(120, 42), Vector2(6, 170), Vector2(234, 170), Vector2(52, 92), Vector2(188, 212)]:
+	for at: Vector2 in [Vector2(-74, 42), Vector2(314, 42), Vector2(-74, 302), Vector2(314, 302), Vector2(120, 42), Vector2(-74, 170), Vector2(314, 170), Vector2(6, 92), Vector2(234, 212)]:
 		for move: String in ["swords", "anvil", "bellows", "klang", "great"]:
 			var from := it._stand(at.move_toward(Vector2(120, 170), 74.0))
 			if move == "klang":                        # (that is for whoever comes near it)

@@ -28,8 +28,8 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 
 from builders.common import out
-from handdrawn.siren.things import shrubs
 from lib.pen import Canvas, Part, compose, curve, flat, ribbon
+from lib.wide import FOOT, GRASS, LEFT, RIGHT, Temple
 
 from .drawing import whole
 from .growth import lip, pool, ring_of
@@ -435,14 +435,14 @@ def swirl():
 
 # ---- the marsh that dried up: the floor cracks into plates; and the water, when it comes back up through the cracks
 WATER = [(40, 76, 118), (52, 104, 142), (76, 140, 166), (110, 178, 186), (166, 220, 206), (244, 255, 240)]
-MIDDLE = 120, 176
+MIDDLE = 120 - LEFT, 176
 CRACKING, RISING, LYING = 5, 7, 4
 
 
 def marsh():
-    floor = Image.open(out('sprites', 'arena', 'temple.png'))
-    stands = shrubs(floor)
-    w, h = floor.size
+    """Sixteen drawings, eight in a row. The mud lies over all the temple's floor, up to the grass on both sides."""
+    temple = Temple()
+    w, h = RIGHT - LEFT, FOOT
     rnd, wide, deep = random.Random(21), 30, 19
     sites = {}
     for j in range(-1, h // deep + 2):
@@ -452,7 +452,7 @@ def marsh():
     for y in range(40, h):
         j = y // deep
         for x in range(w):
-            if (x, y) in stands:
+            if temple.what(x + LEFT, y):
                 continue
             X = x + 1.6 * math.sin(y * .31) + 1.1 * math.sin(y * .13 + x * .07)
             Y = y + 1.3 * math.sin(x * .27 + 1) + 1.0 * math.sin(x * .11 - y * .05)
@@ -465,10 +465,10 @@ def marsh():
             best.sort()
             who[x, y], edge[x, y] = best[0][1], best[1][0] - best[0][0]
     # the plates that are mud: not where jars and rubble stand along the wall
-    mud = {k for k, (x, y, _) in sites.items() if y > 70 + 5 * math.sin(x * .05)}
+    mud = {k for k, (x, y, _) in sites.items() if 70 + 5 * math.sin(x * .05) < y < 291}
     when = {k: math.hypot(x - MIDDLE[0], (y - MIDDLE[1]) / .8) / 40 + .7 * n for k, (x, y, n) in sites.items()}          # in which drawing it dries out
     last = max(when[k] for k in mud)
-    res = Image.new('RGBA', (w * (CRACKING + RISING + LYING), h))
+    res = Image.new('RGBA', (w * 8, h * 2))
     pal = {k: (*c, 255) for k, c in FLOOR.items()}
 
     def crack(x, y, more=0.0):
@@ -499,7 +499,7 @@ def marsh():
                 p[q] = pal[ch]
             elif t < f + 1.5 and ch in '07':        # the cracks run on ahead
                 p[q] = pal['7' if ch == '0' else '8']
-        res.paste(px, (f * w, 0))
+        res.paste(px, (f % 8 * w, f // 8 * h))
     far = {q: math.hypot(q[0] - MIDDLE[0], (q[1] - MIDDLE[1]) / .8) for q in dry}
     rnd = random.Random(8)
     spots = {}
@@ -545,10 +545,10 @@ def marsh():
                     tone = 4
                 elif gap < 2.7 and swell > -.9:
                     tone = 3
-            if any(n not in dry and n in who for n in ((x, y - 1), (x - 1, y), (x + 1, y))):    # its shore along the wall's dry plates
+            if any(n not in dry and (n in who or temple.what(n[0] + LEFT, n[1]) == GRASS) for n in ((x, y - 1), (x - 1, y), (x + 1, y), (x, y + 1))):    # its shore
                 tone = 4
             p[q] = (*WATER[tone], 255)
-        res.paste(px, ((CRACKING + f) * w, 0))
+        res.paste(px, ((CRACKING + f) % 8 * w, (CRACKING + f) // 8 * h))
     return res
 
 

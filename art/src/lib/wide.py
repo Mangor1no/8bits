@@ -14,7 +14,8 @@ NIGHT = (0x14, 0x10, 0x1A)                             # what lies outside every
 BAYER = (0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
          3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21)
 TONES = (1.0, .84, .67, .5, .34, .19, .08, 0.0)         # how much of a colour is left, a step further out each
-GRASS, STANDS = 128, 255                               # what is seen at a place of the temple, if it isn't its floor (0)
+GRASS, WALL, STANDS = 128, 192, 255                    # what is seen at a place of the temple, if it isn't its floor (0)
+TEMPLE_OVER = 62                                       # px: so far past its foot the temple can be seen
 
 
 def lay(im, what, x, y):
@@ -36,27 +37,37 @@ def dimmed(c, k):
     return tuple(round(n + (v - n) * k) for v, n in zip(c[:3], NIGHT))
 
 
-def darker(c, fx, fy, side=170.0, over=44.0, first=.04):
-    """The colour `c` as it is seen at (fx, fy), in the fights' measures: itself on the ground, darker the further out."""
+def kept(fx, fy, side=170.0, over=44.0, first=.04):
+    """How much of a colour is left at (fx, fy), in the fights' measures: all of it on the ground, less the further out."""
     far = outside(fx, fy, side, over)
     if far <= 0:
-        return c
+        return 1.0
     step = first * (len(TONES) - 1) + far * (len(TONES) - 1 - first * (len(TONES) - 1)) if far < 1 else len(TONES) - 1
     i = int(step)
     if i < len(TONES) - 1 and step - i > (BAYER[(fy // 2 % 8) * 8 + fx // 2 % 8] + .5) / 64:
         i += 1
-    return dimmed(c, TONES[i]) + tuple(c[3:])
+    return TONES[i]
+
+
+def darker(c, fx, fy, side=170.0, over=44.0, first=.04):
+    """The colour `c` as it is seen at (fx, fy): itself on the ground, darker the further out."""
+    return dimmed(c, kept(fx, fy, side, over, first)) + tuple(c[3:])
 
 
 class Temple:
     """The temple as it is painted, for a fight that floods it, freezes it or snows it in: the colour that is seen at a place, in
-    the fights' measures, and whether that is its floor (0), GRASS or something that STANDS there."""
+    the fights' measures, and whether that is its floor (0), GRASS, the back WALL or something that STANDS there."""
     def __init__(self):
         self.picture = Image.open(out('sprites', 'arena', 'temple.png')).convert('RGB')
         self._px, self._what = self.picture.load(), Image.open(out('sprites', 'arena', 'temple-what.png')).convert('L').load()
 
     def at(self, x, y):
         return self._px[x - X0, y - Y0]
+
+    def bare(self, x, y):
+        """The same, but as it was before the Night took its share of it: for what is recoloured first and darkened then."""
+        c, k = self.at(x, y), kept(x, y, over=TEMPLE_OVER)
+        return c if k == 1.0 else NIGHT if k < .02 else tuple(max(0, min(255, round(n + (v - n) / k))) for v, n in zip(c, NIGHT))
 
     def what(self, x, y):
         return self._what[x - X0, y - Y0] if 0 <= x - X0 < WIDE and 0 <= y - Y0 < HIGH else STANDS

@@ -10,7 +10,7 @@ const SHEET := "enemies/ice-warden-%s.png"
 const PICTURES := ["lance", "shard", "icicle", "shatter", "chip", "statue", "spike", "plinth", "block", "word", "gate", "frost", "rime"]
 const STEP := 83                                       # ms: a drawing
 const LEAN := 0.62                                     # what flies over the floor flies along lines on it, and it is this flat
-const FLOOR := Rect2(4, 38, 232, 260)                  # as far as anything flies
+const FLOOR := Rect2(Stage.LEFT + 4, 38, 392, 260)     # as far as anything flies
 const RED := Color8(0xE0, 0x50, 0x3A)
 
 
@@ -34,7 +34,7 @@ static func out(way: Vector2, half: Vector2) -> float:
 	return 1.0 / Vector2(way.x / half.x, way.y / half.y).length()
 
 
-static func ends(world: Node, from: Vector2, way: Vector2, most := 400.0, wide := 4.0) -> Vector2:
+static func ends(world: Node, from: Vector2, way: Vector2, most := 500.0, wide := 4.0) -> Vector2:
 	## So far it gets: to a wall, or to a column.
 	var feet := Drift.columns(world)
 	var p := from
@@ -422,9 +422,9 @@ class Halt extends Node2D:
 	## The frost runs out over the road from his feet, in a ring. Stand still, and it goes by. Whoever moves his feet as it does is frozen where he is.
 	const FAST := 150.0                                # px a second
 	const FROM := 18.0
-	const MOST := 236.0
+	const MOST := 300.0
 	const EVERY := 12.0                                # px from one ring of spikes to the next
-	const MANY := 56
+	const MANY := 72
 	const BAND := 7.0
 	const RUNS := 12.0                                 # px a second: faster than that he moves
 	var it: IceWarden
@@ -591,7 +591,7 @@ class Words extends Node2D:
 
 
 class Frost extends Sprite2D:
-	## The floor. Where the butt of his spear meets the road the frost begins, and it runs out over all of it; and when he falls it goes back there.
+	## Where the butt of his spear meets the road the frost begins, and it runs out over all of it, and over the trees beside it; and when he falls it goes back there.
 	const SPREADS := 130                               # ms: a drawing
 	const THAWS := 190
 	var began := -1
@@ -599,8 +599,10 @@ class Frost extends Sprite2D:
 
 	func _init() -> void:
 		texture = Game.tex(SHEET % "frost")
-		hframes = 6
+		hframes = 3
+		vframes = 2
 		centered = false
+		offset = Stage.PICTURE
 		z_index = -9
 		visible = false
 
@@ -632,6 +634,7 @@ class Gate extends Sprite2D:
 		texture = Game.tex(SHEET % "gate")
 		vframes = 3
 		centered = false
+		offset = Vector2(Stage.PICTURE.x, -16)         # (the wall's upper edge)
 		z_index = -8
 
 	func cracks() -> void:

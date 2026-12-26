@@ -34,6 +34,7 @@ from builders.common import out
 from handdrawn.mirrorknight.drawing import lay
 from lib.pen import Canvas, Part, compose, curve, flat, ribbon
 from lib.plate import Frame, look, step
+from lib.wide import FOOT, GRASS, LEFT, RIGHT, STANDS, X0, Y0, Temple
 
 from .drawing import inked, rock, whole
 from .palette import DARK, PAL
@@ -627,35 +628,24 @@ TIDES = {'grey': [(30, 34, 62), (42, 52, 84), (56, 74, 104), (66, 88, 116), (86,
 FRAMES = 8
 
 
-def shrubs(floor):
-    """What stands higher than the water: the leaves at the arena's edge, with their dark line."""
-    w, h = floor.size
-    px = floor.convert('RGB').load()
-    leaf = {(x, y) for y in range(34, h) for x in range(w) if px[x, y][1] > px[x, y][0] + 8 and px[x, y][1] > px[x, y][2] + 8}
-    stands, left = set(), set(leaf)
-    while left:                                                                 # only what is big: a tuft between two stones is under it
-        one, edge = set(), [left.pop()]
-        while edge:
-            x, y = edge.pop()
-            one.add((x, y))
-            for q in [(x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]:
-                if q in left:
-                    left.remove(q)
-                    edge.append(q)
-        if len(one) > 260:
-            stands |= one
-    line = {(x + a, y + b) for x, y in stands for a in (-1, 0, 1) for b in (-1, 0, 1)}
-    return stands | {(x, y) for x, y in line if 0 <= x < w and y < h and sum(px[x, y]) < 330}
-
-
 def tide():
-    """All eight drawings, and the three waters."""
-    floor = Image.open(out('sprites', 'arena', 'temple.png'))
-    dry = shrubs(floor)
-    floor = floor.convert('L')
-    w, h = floor.size
-    light = [list(floor.crop((0, y, w, y + 1)).getdata()) for y in range(h)]
-    order = sorted(q for row in light[40:] for q in row)
+    """All eight drawings, and the three waters. The grass on both sides is its shore, and what is painted on the floor stands in it."""
+    temple = Temple()
+    w, h = RIGHT - LEFT, FOOT
+    what = {(x, y): temple.what(x + LEFT, y) if y < h - 5 - 2 * math.sin(x * .19) - 1.5 * math.sin(x * .07 + 1) else GRASS for y in range(h + 1) for x in range(-1, w + 1)}
+    dry = {q for q, k in what.items() if k or not 0 <= q[0] < w}
+    floor = temple.picture.convert('L')
+    light = [list(floor.crop((LEFT - X0, y - Y0, RIGHT - X0, y - Y0 + 1)).getdata()) for y in range(h)]
+    order = sorted(q for y in range(40, h) for x, q in enumerate(light[y]) if (x, y) not in dry)
+
+    def foams(x, y):
+        """Foam lies all along the grass, but only round the foot of what stands: higher up it is the floor behind it that is seen."""
+        for a, b in ((1, 0), (-1, 0), (0, -1), (0, 1)):
+            q = x + a, y + b
+            if q in dry and (what.get(q) != STANDS or b == -1 or b == 0 and any((q[0], q[1] + n) not in dry for n in range(1, 5))):
+                return True
+        return False
+
     lo, hi = order[len(order) * 3 // 100], order[len(order) * 97 // 100]
     res = Image.new('RGBA', (w * FRAMES, h * len(TIDES)))
     # the light on moving water: a net of bright lines, the edges of cells that wander (each its own small circle, so that eight drawings go round)
@@ -697,7 +687,7 @@ def tide():
                     tone = 4
                 elif edge < 2.6 and swell > -.8:
                     tone = 3
-                if any((x + a, y + b) in dry for a, b in ((1, 0), (-1, 0), (0, -1), (0, 1))):                    # foam round what stands in it
+                if foams(x, y):
                     tone = 5 if (x + y + f) % 7 < 5 else 4
                 px[x, y] = tone
         for j, pal in enumerate(TIDES.values()):

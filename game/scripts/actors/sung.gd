@@ -9,6 +9,7 @@ extends RefCounted
 const SHEET := "enemies/siren-%s.png"
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.62)                       # it is this flat (Boss.Marker.FLAT_RING)
+const ISLES := [Rect2(-71, 140, 36, 36), Rect2(-77, 245, 35, 35), Rect2(282, 158, 34, 36), Rect2(270, 278, 38, 30)]      # the grass in the temple's floor: the water doesn't reach over it
 const NOBODY := Vector2(-99, -99)                      # the box of what hangs in the air, or only cuts the water: he doesn't bump into it (Hero._eased_out)
 const LINE := Color8(0x18, 0x16, 0x32)
 const VOICE := Color8(0x74, 0xE8, 0xD4)
@@ -64,7 +65,7 @@ class Swell extends Sprite2D:
 	const N := 9                                       # (the last one is only foam)
 	const HALF := 0.593                                # 34 degrees to each side
 	const DEEP := 11.0                                 # px: so far before it and behind it it still carries him off
-	const FLOOR := Rect2(0, 36, 240, 268)
+	const FLOOR := Rect2(Stage.LEFT, 36, 400, 268)
 	var her: Siren
 	var from := Vector2.ZERO
 	var way := 0                                       # one of eight
@@ -136,7 +137,8 @@ class Tide extends Sprite2D:
 		texture = Game.tex(SHEET % "tide")
 		centered = false
 		region_enabled = true
-		region_rect = Rect2(0, 0, 240, 304)
+		region_rect = Rect2(0, 0, 400, 304)
+		offset = Vector2(Stage.LEFT, 0)
 		z_index = -9                                   # over the floor, under the shadows and the markers
 		material = ShaderMaterial.new()
 		material.shader = preload("res://shaders/tide.gdshader")
@@ -164,7 +166,11 @@ class Tide extends Sprite2D:
 		return 30.0 + 296.0 * minf(1.0, k + 0.07 * sin(minf(k, 1.0) * TAU * 3.0))          # three waves, and between them it draws back a little
 
 	func over_him(at: Vector2) -> bool:
-		return at.y < front() - 6.0
+		return at.y < front() - 6.0 and not ISLES.any(func(isle): return isle.has_point(at))
+
+	static func wet(at: Vector2) -> bool:
+		## Whether the water gets there at all: between the temple's two banks of grass, and round what grows in its floor.
+		return Rect2(Stage.LEFT + 9, 36, 382, 261).has_point(at) and not ISLES.any(func(isle): return isle.has_point(at))
 
 	func ripples(at: Vector2, big := 11.0) -> void:
 		rings.append([at.round(), Game.now(), big])
@@ -195,7 +201,7 @@ class Tide extends Sprite2D:
 		for r: Array in rings:
 			var k := (t - int(r[1])) / (RING_MS * maxf(1.0, float(r[2]) / 60.0))
 			if k < 0.7 or int(k * 40.0) % 2:
-				Mirrors.ring(over, r[0], 4.0 + float(r[2]) * sqrt(k), FOAM)
+				Mirrors.ring(over, r[0], 4.0 + float(r[2]) * sqrt(k), FOAM, wet)
 		if draws > 0.0:
 			_runs(t)
 		var breath := t / 250 % 2
@@ -208,14 +214,14 @@ class Tide extends Sprite2D:
 
 	func _runs(t: int) -> void:
 		## Foam on it, from all sides in to her rock, quicker and quicker.
-		for i in int(46.0 * minf(1.0, draws)):
+		for i in int(72.0 * minf(1.0, draws)):
 			var k := fposmod(i * 0.377 + t / 2300.0, 1.0)
-			var r := 236.0 - 206.0 * k * sqrt(k)
+			var r := 330.0 - 300.0 * k * sqrt(k)
 			var a := i * 2.39996 + 0.5 * (1.0 - k)
 			var long := 4.0 + 13.0 * k
 			var p := rock + Vector2.from_angle(a) * GROUND * r
-			var q := rock + Vector2.from_angle(a + 0.5 * long / 206.0) * GROUND * (r + long)
-			if Rect2(3, 38, 234, 262).has_point(p) and Rect2(3, 38, 234, 262).has_point(q):
+			var q := rock + Vector2.from_angle(a + 0.5 * long / 300.0) * GROUND * (r + long)
+			if wet(p) and wet(q):
 				over.draw_line(p.round() + Vector2(0.5, 0.5), q.round() + Vector2(0.5, 0.5), FOAM if k > 0.45 else Color8(0x78, 0xA8, 0xB4), 1.0)
 
 
@@ -687,7 +693,7 @@ class Figure extends Node2D:
 			next()
 
 	func _draw() -> void:
-		draw_rect(Rect2(0, 34, 240, 270), Color.WHITE)
+		draw_rect(Stage.WIDE.grow_individual(0, -34, 0, 0), Color.WHITE)
 
 
 class Jets extends Node2D:
@@ -705,8 +711,8 @@ class Jets extends Node2D:
 		while y < 304.0:
 			var row := Jets.new()
 			row.position = Vector2(0, y)
-			var x := 6.0
-			while x < 236.0:
+			var x := Stage.LEFT + 6.0
+			while x < Stage.RIGHT - 4.0:
 				var spot := Vector2(x + randf_range(-4, 4), y + randf_range(-3, 3)).round()
 				if Figure.value(beat, spot - middle) > 0.05:
 					row.spots.append([spot.x, spot.y - y, randi() % 60])

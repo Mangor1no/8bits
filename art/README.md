@@ -133,19 +133,19 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `python3 -m handdrawn.bogwyrm.things` writes `sprites/enemies/bog-wyrm-{leap,loop,hole,heave,burst,gob,shard,maw,swirl,marsh,lily,word}.png`.
   The Avalanche Troll rolled up, on his belly and asleep under his heap, and all of his snow (balls, heaps, powder, clods, the floor, what hangs over
   the wall, his letters): `python3 -m handdrawn.troll.things` writes
-  `sprites/enemies/avalanche-troll-{ball,snowball,heap,burst,puff,angel,sleeper,cornice,snow,caps,clod,word}.png`.
+  `sprites/enemies/avalanche-troll-{ball,snowball,heap,burst,puff,angel,sleeper,cornice,far,snow,caps,clod,word}.png`.
   What the Ice Warden leaves hanging in the air, how it shatters, his block, his gate, the frost on the road and his letters:
   `python3 -m handdrawn.warden.things` writes
   `sprites/enemies/ice-warden-{lance,shard,icicle,shatter,chip,statue,spike,plinth,block,word,gate,frost,rime}.png`.
   The circle that the Black Knight draws in the snow, where to stand in it and how long there still is, his black fire and the gold one, the pages of the
   journal, what is seen of him in the dark, his letters, the Frost Beacon and the peak by night: `python3 -m handdrawn.blackknight.things` writes
-  `sprites/enemies/black-knight-{dial,feet,ring,flare,sun,flame,clang,page,word,glow,beacon,snow,caps,guard}.png`.
+  `sprites/enemies/black-knight-{dial,feet,ring,flare,sun,flame,clang,page,word,glow,beacon,peak,snow,caps,guard}.png`.
   The glass that the Scorpion's sting leaves in the sand and how that splashes, its splinters, all of its sand (thrown up, the ridge over its back, holes, the funnel, the wave,
   the floor), itself seen through the glass, the burning spot and its letters: `python3 -m handdrawn.scorpion.things` writes
-  `sprites/enemies/sandshade-scorpion-{glass,splash,burst,puff,ridge,shade,hole,pit,wave,shard,spot,word,sand,caps}.png`.
+  `sprites/enemies/sandshade-scorpion-{glass,splash,burst,puff,ridge,shade,hole,pit,wave,shard,spot,word,desert,sand,caps}.png`.
   The Golem's hall with the mould in its floor, the hearth and the crucible, the anvil and its shadow, half-made swords as they cool and as they are done, the great sword and its flaws, fire,
   sparks and its letters: `python3 -m handdrawn.golem.things` writes
-  `sprites/enemies/cinder-golem-{hall,caps,hearth,crucible,anvil,shade,sword,spin,home,piece,flame,breath,puff,clang,crack,ting,glint,gleam,shard,great,front,flaw,word}.png`.
+  `sprites/enemies/cinder-golem-{forge,hall,caps,hearth,crucible,anvil,shade,sword,spin,home,piece,flame,breath,puff,clang,crack,ting,glint,gleam,shard,great,front,flaw,word}.png`.
   The Drake's crater, the lake round it and how that runs over, the Beacon and the Drake asleep round it, every loose column of the floor, its lava, the pieces of its coat, its old tail,
   itself from 24 sides as its breath goes round, and its letters: `python3 -m handdrawn.drake.things` writes
   `sprites/enemies/magma-drake-{crater,lake,flood,beacon,coil,caps,key,stream,splash,puddle,whump,puff,crack,rubble,lump,tail,shard,glint,word,spew}.png`.

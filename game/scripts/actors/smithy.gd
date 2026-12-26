@@ -7,12 +7,12 @@ extends RefCounted
 ## Crucible: it hangs over the hearth. Lure: the light round what is hot. Embers: they rise.
 
 const SHEET := "enemies/cinder-golem-%s.png"
-const PICTURES := ["hall", "caps", "hearth", "crucible", "anvil", "shade", "sword", "spin", "home", "piece", "flame", "breath", "puff", "clang", "crack", "ting", "glint",
+const PICTURES := ["forge", "hall", "caps", "hearth", "crucible", "anvil", "shade", "sword", "spin", "home", "piece", "flame", "breath", "puff", "clang", "crack", "ting", "glint",
 	"gleam", "shard", "great", "front", "flaw", "word"]
 const LETTERS := "KLANGTIBOCRF!"
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const FLOOR := Rect2(8, 44, 224, 254)
+const FLOOR := Rect2(Stage.LEFT + 8, 44, 384, 254)
 const COLD := 5                                        # a half-made sword's heats: white 0, yellow, orange, red, dull, black
 const BLACK := [0, 1]                                  # splinters: of scrap,
 const HOT := [2, 3]                                    # of hot iron,
@@ -303,6 +303,7 @@ class Anvil extends Actor:
 	const RISES := 240                                 # ms
 	const FALL := 170
 	const HOP := 300
+	const BOUND := 90.0                                # px: so far it gets with one
 
 	var it: CinderGolem
 	var how := STANDS
@@ -313,6 +314,8 @@ class Anvil extends Actor:
 	var bar := -1                                      # so many blows of Lio's has the bar that lies on it, -1: nothing lies there
 	var need := 2
 	var open := -1                                     # it was struck then, and takes one of his
+	var whither := Vector2.ZERO
+	var coming := false                                # it was called, and isn't there yet
 	var piece := Smithy.picture("piece", Vector2i(56, 52), Vector2i(28, 40))
 	var shade := Smithy.picture("shade", Vector2i(72, 32), Vector2i(36, 16))
 	var lure := Lure.new(Vector2(-6, -FACE - 3))
@@ -348,6 +351,7 @@ class Anvil extends Actor:
 	func held() -> void:
 		## (It is in the golem's drawings now.)
 		bar = -1
+		coming = false
 		_turns(HELD)
 
 	func rises(at: Vector2, up_: float) -> void:
@@ -366,8 +370,16 @@ class Anvil extends Actor:
 	func hops(to_: Vector2, up_ := 0.0) -> void:
 		from = global_position
 		to = to_.round()
+		whither = to
+		coming = false
 		up = up_
 		_turns(HOPS)
+
+	func comes(to_: Vector2) -> void:
+		## Its master has called it: hop by hop, over all that lies between.
+		hops(to_)
+		to = from.move_toward(whither, BOUND).round()
+		coming = to != whither
 
 	func lies(need_: int) -> void:
 		## A bar, white-hot.
@@ -402,6 +414,8 @@ class Anvil extends Actor:
 				Game.shake(2, 140)
 				Smithy.puff(get_parent(), global_position + Vector2(-20, 0), 1, 0)
 				Smithy.puff(get_parent(), global_position + Vector2(20, 0), 1, 0)
+		elif coming and how == STANDS and Game.now() - since >= STEP:
+			comes(whither)
 		_shows()
 
 	func _shows() -> void:
@@ -483,7 +497,8 @@ class Fire extends Node:
 			return
 		var at: Vector2 = l[0] + (way.normalized() * far_ + way.normalized().orthogonal() * side * wide) * GROUND + Vector2(randf_range(-2, 2), randf_range(-2, 2))
 		if FLOOR.grow(6).has_point(at):
-			Smithy.once(get_parent(), "flame", Vector2i(44, 60), Vector2i(22, 54), at, 2 if far_ < 34.0 else 1 if far_ < 80.0 else 0, 0, 52)
+			var u := far_ / way.length()
+			Smithy.once(get_parent(), "flame", Vector2i(44, 60), Vector2i(22, 54), at, 2 if u < 0.28 else 1 if u < 0.65 else 0, 0, 52)
 			for i in 3:
 				it.hall.turns(at + Vector2(randf_range(-9, 9), randf_range(-4, 4)), randf_range(1.5, 4.0), Drift.Snow.TRODDEN)
 
@@ -536,6 +551,7 @@ class Great extends Node2D:
 	const RUNS := 262.0                                # px a second
 	const HEATS := [1500, 3300, 5900, 8700]            # ms: till then it is white, yellow, orange, red; then it is black
 	const RISES := 460
+	const RISES_BY := 390.0                            # px: out of the highest picture
 
 	var it: CinderGolem
 	var began := -1
@@ -625,12 +641,12 @@ class Great extends Node2D:
 		## Up out of the picture, over the golem, and down, point first.
 		if ms < RISES:
 			var u := maxf(0.0, (ms - 120.0) / (RISES - 120.0))
-			position.y = -roundf(330.0 * u * u)
+			position.y = -roundf(RISES_BY * u * u)
 			return
 		var head := it.global_position + Vector2(0, -92)
 		position.x = roundf(head.x - MIDDLE)
 		var u := clampf((ms - RISES - 420.0) / 190.0, 0.0, 1.0)
-		position.y = roundf(head.y - AT.y - 234.0 - 330.0 * (1.0 - u * u))
+		position.y = roundf(head.y - AT.y - 234.0 - RISES_BY * (1.0 - u * u))
 		shade.visible = not fell
 		shade.position = Vector2(MIDDLE, it.global_position.y - position.y)
 		shade.frame = clampi((ms - RISES) / 130, 0, 4)
@@ -738,8 +754,8 @@ class Crucible extends Sprite2D:
 	var cracks_at := -1
 
 	func _init() -> void:
-		Smithy.dress(self, "crucible", Vector2i(96, 80), Vector2i.ZERO)
-		position = Vector2(72, 0)
+		Smithy.dress(self, "crucible", Vector2i(96, 128), Vector2i.ZERO)
+		position = Vector2(72, -48)                    # (its chain goes up out of the picture)
 		z_index = -4
 
 	func turns(to: String) -> void:
@@ -769,11 +785,11 @@ class Embers extends Node2D:
 
 	func _init() -> void:
 		z_index = 6
-		for i in 18:
+		for i in 38:
 			bits.append(_one(randf() * 3.0))
 
 	func _one(left: float) -> Array:
-		return [Vector2(randf() * 240.0, 40.0 + randf() * 270.0), 9.0 + randf() * 14.0, randf() * TAU, left]
+		return [Vector2(Stage.LEFT - 60.0 + randf() * 520.0, 40.0 + randf() * 270.0), 9.0 + randf() * 14.0, randf() * TAU, left]
 
 	func _process(dt: float) -> void:
 		for i in bits.size():

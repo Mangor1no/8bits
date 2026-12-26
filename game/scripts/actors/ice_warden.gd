@@ -40,7 +40,7 @@ const HARM := {"thrust": 1.0, "sweep": 1.0, "stamp": 1.1, "lance": 0.8, "shard":
 const TURNS := [["thrust", "sweep", "stamp", "halt", "icicles", "thrust", "stamp"],       # what he does, in turn, in the first half and in the second
 	["run", "thrust", "stamp", "halt", "icicles", "sweep", "stamp"]]
 const SPOT := Vector2(114, 104)                        # before the gate
-const ROOM := Rect2(30, 66, 180, 218)                  # as far as he runs
+const ROOM := Rect2(Stage.LEFT + 30, 66, 340, 218)     # as far as he runs
 const GROUND := Vector2(1, 0.5)                        # he is drawn on ground as flat as this
 const REACH := Vector2(92, 62)                         # px: so far a thrust goes,
 const FREEZES := Vector2(62, 46)                       # and there its light stops, in the air
@@ -50,7 +50,7 @@ const CUT := 82.0                                      # px: the wide cut,
 const CUT_LEAN := 0.56                                 # which is drawn as flat as this,
 const WIDE := 1.25                                     # and so far to either side (radians)
 const FENCE := 7                                       # splinters, all along it
-const WINTERS := [6, 9]
+const WINTERS := [10, 15]
 const ROUND := 46.0                                    # px: too near to the butt of his spear
 const RUN := 196.0                                     # px a second
 const BROAD := 18.0
@@ -471,11 +471,11 @@ func _leaves(kind: String, from: Vector2, there: Vector2, to: Vector2, late := 0
 # ---- Seventy Winters
 
 func _counts(hero: Hero) -> void:
-	var spots: Array[Vector2] = [hero.global_position.clamp(Vector2(16, 54), Vector2(224, 290))]
-	for tries in 200:
+	var spots: Array[Vector2] = [hero.global_position.clamp(Vector2(Stage.LEFT + 16, 54), Vector2(Stage.RIGHT - 16, 290))]
+	for tries in 300:
 		if spots.size() >= WINTERS[int(roused)]:
 			break
-		var p := Vector2(randf_range(18.0, 222.0), randf_range(58.0, 286.0))
+		var p := Vector2(randf_range(Stage.LEFT + 18, Stage.RIGHT - 18), randf_range(58.0, 286.0))
 		if Winters.far(p, global_position) < 48.0 or Winters.post(get_parent(), p, 14.0) or spots.any(func(q): return Winters.far(p, q) < 46.0):
 			continue
 		spots.append(p)
@@ -530,7 +530,7 @@ func _sets(hero: Hero) -> void:
 		if not way:
 			way = Vector2.DOWN
 		goal = global_position
-		for i in 200:
+		for i in 260:
 			var q := goal + way * 2.0
 			if not ROOM.has_point(q) or Winters.post(get_parent(), q, 14.0):
 				break
@@ -599,5 +599,5 @@ func on_death() -> void:
 
 func _end(hero: Hero) -> void:
 	if anim == "death" and anim_time() < CRASH * STEP_MS and anim_time() > 0:            # (he reels to where he has room to kneel)
-		global_position = global_position.move_toward(global_position.clamp(Vector2(48, 78), Vector2(192, 272)), 2.0)
+		global_position = global_position.move_toward(global_position.clamp(Vector2(Stage.LEFT + 48, 78), Vector2(Stage.RIGHT - 48, 272)), 2.0)
 	super(hero)

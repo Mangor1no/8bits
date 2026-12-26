@@ -6,10 +6,10 @@ extends RefCounted
 ## Ray: the sun, through its tail. Pit: the funnel. Wave: all of that sand, thrown out again. Shards, Words, Once: a splash, a burst, a puff of dust.
 
 const SHEET := "enemies/sandshade-scorpion-%s.png"
-const PICTURES := ["glass", "splash", "burst", "puff", "ridge", "shade", "hole", "pit", "wave", "shard", "spot", "word", "sand", "caps"]
+const PICTURES := ["glass", "splash", "burst", "puff", "ridge", "shade", "hole", "pit", "wave", "shard", "spot", "word", "desert", "sand", "caps"]
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const FLOOR := Rect2(8, 44, 224, 254)
+const FLOOR := Rect2(Stage.LEFT + 8, 44, 384, 254)
 
 
 static func picture(name: String, cell: Vector2i, foot: Vector2i) -> Sprite2D:
@@ -335,7 +335,7 @@ class Ray extends Node2D:
 class Pit extends Node2D:
 	## The hourglass: all the sand runs round and down to the middle, and takes along what stands on it. What lies on it, floats: glass stays where it is.
 	const WIDE := 150.0                                # px over the ground: beyond that it runs no slower
-	const REACH := 270.0                               # and from as far as this: from everywhere on the floor
+	const REACH := 300.0                               # and from as far as this: from everywhere on the floor
 	const TONES := [Color8(0xCD, 0xA7, 0x92), Color8(0xE3, 0xC4, 0xA7), Color8(0xA1, 0x77, 0x75)]
 	var born := Game.now()
 	var ended := -1
@@ -345,7 +345,7 @@ class Pit extends Node2D:
 	func _init() -> void:
 		z_index = -8
 		add_child(bowl)
-		for i in 150:
+		for i in 190:
 			grains.append([randf() * TAU, randf_range(14.0, REACH), randf_range(0.8, 1.25), i % 3])
 
 	func ends() -> void:
@@ -395,12 +395,12 @@ class Wave extends Node2D:
 	## The glass is turned: all of that sand comes out again, one ring, and buries what lies there. Whoever stands on glass has it run through below him.
 	const FROM := 14.0                                 # px over the ground: drawing by drawing it is so much further out (things.WAVE)
 	const EACH := 13.5
-	const DRAWINGS := 19                               # as far as the edges of the floor
+	const DRAWINGS := 22                               # as far as the edges of the floor
 	const BAND := 9.0
 	var it: Sandshade
 	var born := Game.now()
 	var met := false                                   # it has come to him: over him, or below him
-	var ring := Dunes.picture("wave", Vector2i(240, 271), Vector2i(120, 137))
+	var ring := Dunes.picture("wave", Vector2i(640, 271), Vector2i(320, 137))
 
 	func _init() -> void:
 		z_index = -6
@@ -433,15 +433,15 @@ class Wind extends Node2D:
 
 	func _init() -> void:
 		z_index = -5
-		for i in 9:
-			wisps.append([Vector2(randf() * 260.0, randf_range(48.0, 298.0)), randf_range(46.0, 88.0), i % 2, randf() * TAU])
+		for i in 16:
+			wisps.append([Vector2(Stage.LEFT - 40.0 + randf() * 460.0, randf_range(48.0, 298.0)), randf_range(46.0, 88.0), i % 2, randf() * TAU])
 
 	func _process(dt: float) -> void:
 		var t := Game.now()
 		for w: Array in wisps:
 			w[0] += Vector2(-w[1], 5.0 * sin(t * 0.0016 + w[3])) * dt
-			if w[0].x < -24.0:
-				w[0] = Vector2(246.0 + randf() * 40.0, randf_range(48.0, 298.0))
+			if w[0].x < Stage.LEFT - 40.0:
+				w[0] = Vector2(Stage.RIGHT + 20.0 + randf() * 40.0, randf_range(48.0, 298.0))
 		queue_redraw()
 
 	func _draw() -> void:
@@ -519,7 +519,7 @@ class Words extends Node2D:
 			w.letters = letters_
 			w.sheet = sheet_
 			w.row = row_
-		w.position = Vector2(clampf(at.x, 34.0, 206.0), maxf(44.0, at.y)).round()
+		w.position = Vector2(clampf(at.x, Stage.LEFT + 34.0, Stage.RIGHT - 34.0), maxf(44.0, at.y)).round()
 		w.text = what
 		w.z_index = 9
 		parent.add_child(w)

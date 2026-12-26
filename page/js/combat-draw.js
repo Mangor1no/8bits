@@ -440,7 +440,7 @@ function cbDraw() {
   for (const b of cb.bolts) cbDrawBolt(ctx, b, g);
   for (const a of cb.anims) if (a.imp) {
     const f = Math.floor((g - a.g0) / (1000 / PROJ.impacts[a.name].fps)), x = Math.round(a.x), y = Math.round(a.y);
-    if (a.name === 'step-dust' && (sgWetAt(y) || bwWetAt(y))) bdTint(ctx, x - 40, y - 40, 80, 80, '#8ee4de', p => impactFrame(p, a.name, f, x, y)); else impactFrame(ctx, a.name, f, a.x, a.y);       // (out of the water, no dust)
+    if (a.name === 'step-dust' && (sgWetAt(x, y) || bwWetAt(x, y))) bdTint(ctx, x - 40, y - 40, 80, 80, '#8ee4de', p => impactFrame(p, a.name, f, x, y)); else impactFrame(ctx, a.name, f, a.x, a.y);       // (out of the water, no dust)
   }
   for (const a of cb.anims) if (a.vfx && !a.under) vfxFrame(ctx, a.name, 'front', cbVfxK(a), a.dir, vx(a), vy(a));
   for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a));

@@ -11,11 +11,12 @@ element; where its hot sting or its burning glass meets the sand, that turns to 
     sprites/enemies/sandshade-scorpion-shade.png    itself, as one sees it through the glass: in cells of 176 x 136, its foot at (88, 92): eight ways, a loop of 4
     sprites/enemies/sandshade-scorpion-hole.png     where it went in or came out, in cells of 112 x 64, its middle at (56, 30): how it fills again, five drawings
     sprites/enemies/sandshade-scorpion-pit.png      the funnel, in cells of 208 x 116, its middle at (104, 56): it opens (3), and it runs (a loop of 6)
-    sprites/enemies/sandshade-scorpion-wave.png     the ring of sand that bursts out of it, over the whole floor, in cells of 240 x 271, its middle at (120, 137): 19 drawings (WAVE)
+    sprites/enemies/sandshade-scorpion-wave.png     the ring of sand that bursts out of it, over all that is seen, in cells of 640 x 271, its middle at (320, 137): 22 drawings (WAVE)
     sprites/enemies/sandshade-scorpion-shard.png    a splinter of glass, in cells of 14 x 14: four of them; they turn (4), and lie there (2)
     sprites/enemies/sandshade-scorpion-spot.png     where the sun burns, in cells of 44 x 32, its middle at (22, 18), a loop of 4
     sprites/enemies/sandshade-scorpion-word.png     what one hears, letter by letter (WORD), in cells of 22 x 26, its foot at (11, 20), two drawings each
-    sprites/enemies/sandshade-scorpion-sand.png     the desert's floor, 240 x 304, and the same all trodden
+    sprites/enemies/sandshade-scorpion-desert.png   all of the desert that is seen, 800 x 400 (lib/wide.py): the sky and its sun, table mountains, rocks, dunes
+    sprites/enemies/sandshade-scorpion-sand.png     what is fought on, 400 x 304 of it, and the same all trodden
     sprites/enemies/sandshade-scorpion-caps.png     the two columns as the desert has them, in cells of 19 x 33
 
     python3 -m handdrawn.scorpion.things [name ...]
@@ -32,6 +33,8 @@ from builders.common import out
 from handdrawn.troll.things import LETTERS as FAT
 from handdrawn.troll.things import oval
 from lib.pen import Canvas, Part, compose, curve, flat, lick, ribbon
+from lib.wide import FOOT, HIGH, LEFT, RIGHT, X0, Y0, darker
+from lib.wide import WIDE as ACROSS
 
 from . import drawing
 from .palette import DARK, PAL
@@ -385,12 +388,12 @@ def pit(i):
     return relief(208, 116, 104, 56, high, least=.3, steps=(.22, .5, .7, .86, .955))
 
 
-WAVE = [14 + 13.5 * i for i in range(19)]           # px from the middle, over the ground: there its crest is, drawing by drawing, to the edges of the floor
+WAVE = [14 + 13.5 * i for i in range(22)]           # px from the middle, over the ground: there its crest is, drawing by drawing, to the edges of the floor
 
 
 def wave(i):
     """The sand that bursts out of the funnel, all of it one ring: it leans the way it goes. Its middle is the arena's (MIDDLE), its top the edge of the sky."""
-    r0, tall = WAVE[i], 15 * min(1, .55 + .2 * i) * (1 - .3 * max(0, i - 8) / 10)
+    r0, tall = WAVE[i], 15 * min(1, .55 + .2 * i) * (1 - .3 * max(0, i - 8) / 13)
 
     def high(x, y):
         r = math.hypot(x, y)
@@ -399,13 +402,20 @@ def wave(i):
         a = math.atan2(y, x)
         u = r - r0 - 2.2 * math.sin(9 * a + i) - 1.4 * math.sin(17 * a + 2 * i)
         return (tall + 1.4 * math.sin(13 * a + 2 * i) + 1.2 * math.sin(31 * a + i)) * (bump(u / 8.5) if u > 0 else bump(u / 23))
-    im = relief(240, 304 - EDGE, 120, MIDDLE - EDGE, high, rough=.05, seed=i, steps=(.2, .4, .6, .8, .95))
+    im = relief(640, FOOT - EDGE, 320, MIDDLE - EDGE, high, rough=.05, seed=i, steps=(.2, .4, .6, .8, .95))
     rnd, pts = random.Random(i), []
     for q in range(70):
         a, t = TAU * (q + rnd.random()) / 70, rnd.random()
         r = r0 + 5 + 9 * t
         pts.append((r * math.cos(a), -r * DEPTH * math.sin(a) + tall * (1 - t * t) + 3 * t, rnd.choice('WXYY'), rnd.choice((1, 1, 2))))
-    return dots(im, 120, MIDDLE - EDGE, pts)
+    im = dots(im, 320, MIDDLE - EDGE, pts)
+    px, stands = im.load(), {p for _, it in standing() for p in it}                       # beside the field it goes on, behind the rocks, and into the dark
+    for y in range(im.height):
+        for x in range(im.width):
+            if px[x, y][3]:
+                at = x - 320 + 120, y + EDGE
+                px[x, y] = (0, 0, 0, 0) if at in stands else darker(px[x, y], *at, over=52)
+    return im
 
 
 # ---- itself, seen through the glass
@@ -488,23 +498,41 @@ def word(ch, i):
 
 
 # ---- the desert
-ROCKS = [(26, 41, 21, 17), (223, 40, 15, 14), (232, 172, 17, 21), (222, 284, 25, 31), (184, 43, 13, 9)]                 # where jars, bushes and a tree stand on the temple's floor: here it is red rock
 EDGE = 33
-SKY = [(150, 74, 88), (186, 98, 92), (216, 130, 100), (238, 170, 120), (250, 206, 150)]
+SKY = [(66, 38, 66), (96, 50, 74), (124, 62, 82), (150, 74, 88), (186, 98, 92), (216, 130, 100), (238, 170, 120), (250, 206, 150)]              # from high up down to the horizon
 STONE = ((58, 34, 48), (94, 54, 62), (134, 82, 78), (174, 116, 98), (212, 160, 128))
 SUN = 60, 11
+# table mountains, that stand beside it: their middle, their foot, half as wide, as high, and a seed. Below them a slope of rubble in steps, over it the bare cliff with its cracks, on top a cap
+BUTTES = [(-226, 88, 62, 62, 3), (-150, 78, 30, 34, 9), (-246, 184, 66, 84, 5), (-162, 176, 40, 50, 2), (-232, 282, 66, 74, 8), (-146, 262, 24, 26, 4), (-178, 356, 60, 54, 6),
+          (392, 82, 36, 42, 7), (470, 98, 58, 70, 1), (412, 188, 48, 62, 4), (510, 204, 62, 88, 6), (384, 264, 27, 30, 3), (466, 292, 62, 70, 9), (412, 356, 54, 48, 5)]
+ROCKS = [(-62, 42, 18, 14), (-24, 39, 9, 7), (26, 41, 21, 17), (96, 38, 8, 6), (150, 39, 11, 8), (204, 41, 13, 9), (262, 42, 19, 16), (302, 40, 12, 10),                 # at the edge of the sky,
+         (-94, 62, 14, 13), (-98, 122, 18, 22), (-88, 176, 8, 8), (-97, 226, 16, 17), (-90, 290, 12, 12), (330, 66, 11, 11), (336, 128, 17, 21), (328, 188, 9, 9), (338, 238, 18, 22), (331, 292, 11, 11),
+         (-70, 322, 26, 24), (-18, 330, 22, 22), (36, 324, 15, 15), (84, 334, 27, 25), (140, 326, 14, 14), (190, 332, 24, 25), (246, 325, 18, 17), (298, 330, 25, 26)]         # beside what is fought on, and before it
 
 
-CRESTS = [([(-8, 66), (22, 58), (52, 63), (84, 54), (112, 58)], 6), ([(120, 82), (148, 72), (176, 79), (206, 68), (246, 74)], 7), ([(28, 122), (58, 111), (88, 117), (120, 105), (146, 109)], 6),
-          ([(150, 142), (178, 131), (206, 138), (248, 125)], 6), ([(-8, 172), (24, 163), (58, 170), (92, 157), (126, 161)], 7), ([(112, 206), (142, 194), (172, 202), (202, 189), (232, 194)], 6),
-          ([(-8, 238), (28, 226), (62, 234), (96, 221), (118, 224)], 6), ([(86, 276), (118, 264), (150, 272), (182, 259), (206, 262)], 6)]             # of the dunes: from the left to the right, and how broad the shade behind each
+def _crests():
+    """Of the dunes: from the left to the right, and how broad the shade behind each. Long ones and short ones, none right over another."""
+    rnd, res, taken = random.Random(21), [], []
+    for tries in range(1500):
+        long = (190 if tries < 90 else 140 if tries < 500 else rnd.choice((64, 88, 104))) + rnd.randrange(-14, 15)
+        x, y, high = rnd.uniform(X0 - 60, X0 + ACROSS - 40), rnd.uniform(62, Y0 + HIGH + 10), .055 * long + 3
+        box = x - 9, y - 1.8 * high - 15, x + long + 9, y + 15
+        if any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3] for q in taken):
+            continue
+        taken.append((x, y - 1.8 * high, x + long, y))
+        w = [rnd.uniform(.7, 1.05), rnd.uniform(.25, .6), rnd.uniform(1.2, 1.7), rnd.uniform(.9, 1.2)]
+        res.append(([(x, y)] + [(x + (i + 1) * long / 4, y - k * high) for i, k in enumerate(w)], 4 if long < 80 else 6 if long < 140 else 8))
+    return res
+
+
+CRESTS = _crests()
 
 
 def dunes():
     """Low ones: before a crest the light lies on the sand, along it runs one bright line, and behind it is shade."""
     got = {}
     for pts, wide in CRESTS:
-        line = curve([(x, y, False) for x, y in pts], False, 40)
+        line = curve([(x, y, False) for x, y in pts], False, 80)
         x0, x1 = pts[0][0], pts[-1][0]
         row = {}
         for x, y in line:
@@ -536,39 +564,94 @@ def mesa(x, seed, tall):
     return tall * clamp((k + .1) * 2.2, 0, 1) + .8 * math.sin(x * .4 + seed)
 
 
-def rock(x, y):
-    """The nearest rock that is there: (how high up on it, 0 to 1; how far to its right side; how far under its top)"""
-    for cx, foot, w, h in ROCKS:
-        u = (x + .5 - cx) / (w + 1.4 * math.sin(y * .7 + cx))
-        top = foot - h * max(0, 1 - abs(u) ** 2.6) * (1 + .12 * math.sin(u * 7 + cx))
-        if abs(u) < 1 and top <= y < foot - 2.2 * u * u:
-            return (foot - y) / h, u, y - top
-    return None
+def rock(cx, foot, w, h):
+    """A rock that the wind has worn round, in layers: place by place, what one sees there."""
+    res = {}
+    for y in range(near(foot - 1.2 * h), foot):
+        for x in range(cx - w - 2, cx + w + 3):
+            u = (x + .5 - cx) / (w + 1.4 * math.sin(y * .7 + cx))
+            top = foot - h * max(0, 1 - abs(u) ** 2.6) * (1 + .12 * math.sin(u * 7 + cx))
+            if not (abs(u) < 1 and top <= y < foot - 2.2 * u * u):
+                continue
+            up, deep = (foot - y) / h, y - top
+            k = 3.4 - 2.2 * (u + .5) - 1.1 * (1 - up) - .9 * (math.sin(y * 1.15 + .3 * math.sin(x * .3)) > .62)
+            c = STONE[4 if deep < 1.2 and u < .5 else clamp(near(k), 0, 3)]
+            if foot > 60 and up < .16 or up < .1:
+                c = SAND['W' if u < 0 else 'V']                                                          # and the sand has drifted against it
+            res[x, y] = c
+    return res
 
 
-def ground():
-    w, h = 240, 304
-    im = Image.new('RGBA', (w * 2, h))
-    px, rnd, low = im.load(), random.Random(8), dunes()
-    glints = {(rnd.randrange(w), rnd.randrange(EDGE + 4, h)) for _ in range(120)}
+def butte(cx, foot, half, high, seed):
+    """A table mountain: broad towers of bare rock, flat on top, cut by a few cracks from top to foot; and under the cliff the slope of all that has come down from it."""
+    rnd, res = random.Random(seed * 31 + half), {}
+    left, right = -rnd.uniform(.72, .78), rnd.uniform(.72, .78)
+    n = 3 if half < 34 else 4
+    cuts = [left + (right - left) * (i + (rnd.uniform(-.24, .24) if 0 < i < n else 0)) / n for i in range(n + 1)]
+    main = rnd.randrange(1, n - 1) if n > 2 else 0
+    tops = [1 if i == main else .97 if 0 < i < n - 1 else rnd.uniform(.7, .9) for i in range(n)]
+    bands = [rnd.uniform(.42, .5), rnd.uniform(.6, .68), rnd.uniform(.8, .86)]                       # its layers: as high as this
+    for x in range(near(cx - half), near(cx + half) + 1):
+        u = (x + .5 - cx) / half
+        i = next((i for i in range(n) if cuts[i] <= u < cuts[i + 1]), None)
+        slope = .3 * clamp((1 - abs(u)) / .3, 0, 1) ** .9 + .02 * math.sin(x * .35 + seed)
+        h = max(slope, 0 if i is None else tops[i]) * high
+        if i is not None:                           # (the corners of its top are broken off)
+            to = min(u - cuts[i], cuts[i + 1] - u) * half
+            h -= 2 if to < 1.5 else 1 if to < 3.5 else 0
+        top, low = foot - near(h), foot + near(2.4 * (1 - u * u))
+        for y in range(top, low):
+            up, deep = (foot - y) / high, y - top
+            if i is not None and up > slope + .015:
+                a_, b_ = x + .5 - cx - cuts[i] * half, cuts[i + 1] * half - x - .5 + cx
+                k = 3.1 - 2.1 * (u + .5) - (.5 if b_ < .3 * (a_ + b_) else 0)             # each tower has its own dark side,
+                if a_ < 1.5 and i:
+                    k += .8                         # its lit edge,
+                if b_ < 1.1 and i < n - 1:
+                    k = 0 if deep > 2 else 1        # and the crack that parts it from the next
+                for q, at in enumerate(bands):
+                    d = near((up - at) * high + .8 * math.sin(x * .13 + q + seed))
+                    if d == 0 and math.sin(x * .37 + 2 * q + seed) > -.6:
+                        k -= 1                      # a layer: the ledge's shade, and its light
+                    elif d == 1:
+                        k += .7
+                if deep < 1:
+                    k = 4 if u < .45 else 3
+                elif deep < 2:
+                    k = max(k, 2.6 if u < .45 else 1.6)
+                elif deep == 3:
+                    k -= .8                         # (under its cap)
+            else:
+                g = math.sin(x * .55 - up * 30 * u + seed) + .6 * math.sin(x * 1.3 + 3 * seed)                       # gullies, the way the rubble runs
+                k = 2.7 - 1.7 * (u + .35) - (.9 if g > 1 else 0) + (.6 if g < -1.1 else 0)
+                if up > slope - .035:
+                    k += .6
+            c = STONE[clamp(near(k), 0, 4)]
+            if y > low - 3 - 1.6 * math.sin(x * .3 + seed) and abs(u) < .98:
+                c = SAND['W' if u < -.1 and y > low - 3 else 'V' if u < .4 else 'U']
+            res[x, y] = c
+    return res
+
+
+def standing():
+    """What stands there: where its foot is, and place by place what one sees of it."""
+    return sorted([(foot, rock(cx, foot, w, h)) for cx, foot, w, h in ROCKS] + [(q[1], butte(*q)) for q in BUTTES], key=lambda q: q[0])
+
+
+def _desert():
+    """All that is seen of it, as the sun goes down. And of each place on the sand, how it looks when it is trodden."""
+    rnd, low, res, trod, sky = random.Random(8), dunes(), {}, {}, set()
+    glints = {(rnd.randrange(X0, X0 + ACROSS), rnd.randrange(EDGE + 4, Y0 + HIGH)) for _ in range(560)}
     stones = {}
-    for _ in range(26):                             # small ones, that the wind has laid bare
-        x, y = rnd.randrange(6, w - 8), rnd.randrange(EDGE + 14, h - 6)
+    for _ in range(110):                            # small ones, that the wind has laid bare
+        x, y = rnd.randrange(X0, X0 + ACROSS), rnd.randrange(EDGE + 14, Y0 + HIGH - 4)
         for a, b, c in ((0, 0, 'W'), (1, 0, 'U'), (2, 0, 'T'), (0, 1, 'S'), (1, 1, 'S'), (2, 1, 'S')) if rnd.random() < .4 else ((0, 0, 'U'), (1, 0, 'S')):
             stones[x + a, y + b] = c
-    for y in range(h):
-        for x in range(w):
-            lip = EDGE + near(1.3 * math.sin(x * .07 + 1) + .8 * math.sin(x * .19))
-            r = rock(x, y)
-            if r and y > 21:
-                up, u, deep = r
-                k = 3.4 - 2.2 * (u + .5) - 1.1 * (1 - up) - .9 * (math.sin(y * 1.15 + .3 * math.sin(x * .3)) > .62)                 # it lies in layers
-                c = STONE[4 if deep < 1.2 and u < .5 else clamp(near(k), 0, 3)]
-                if y > ROCKS[0][1] and up < .16 or up < .1:
-                    c = SAND['W' if u < 0 else 'V']                                                  # and the sand has drifted against it
-                t = c
-            elif y < lip:
-                far, mid = 24 + -mesa(x, 1.3, 10), 31 - mesa(x, 4.4, 7)
+    for x in range(X0, X0 + ACROSS):
+        lip = EDGE + near(1.3 * math.sin(x * .07 + 1) + .8 * math.sin(x * .19))
+        far, mid = 24 - mesa(x, 1.3, 10), 31 - mesa(x, 4.4, 7)
+        for y in range(Y0, Y0 + HIGH):
+            if y < lip:
                 d = math.hypot(x + .5 - SUN[0], y + .5 - SUN[1])
                 if y >= mid:
                     c = STONE[2] if y < mid + 1.2 else STONE[1] if (y + (x // 9)) % 4 else (108, 62, 68)
@@ -581,23 +664,54 @@ def ground():
                 elif d < 26 and (near(math.degrees(math.atan2(y - SUN[1], x - SUN[0])) / 15) % 2 == 0) and d > 11 and (d < 17 or (x + y) % 2):
                     c = (255, 220, 160)
                 else:
-                    k = clamp(y / 26 * 4.4 + 1.4 * max(0, 1 - d / 40) + .4 * math.sin(x * .02 + 1), 0, 4)
-                    c = SKY[min(4, int(k + (.5 if (x + y) % 2 else 0) * (k % 1 > .7)))]
-                t = c
+                    k = 3 + clamp(y / 26 * 4.4 + 1.4 * max(0, 1 - d / 40) + .4 * math.sin(x * .02 + 1), 0, 4) if y >= 0 else 3 + y / 13 + 1.4 * max(0, 1 - d / 40) + .3 * math.sin(x * .02 + 1)
+                    k = clamp(k, 0, 7)
+                    c = SKY[min(7, int(k + (.5 if (x + y) % 2 else 0) * (k % 1 > .7)))]
+                if y < mid:
+                    sky.add((x, y))
             elif y < lip + 2:
-                c = t = SAND['X' if y < lip + 1 else 'W']
+                c = SAND['X' if y < lip + 1 else 'W']
+                trod[x, y] = c
             else:
                 ch = low.get((x, y)) or ('W' if ripple(x, y) else 'V')
                 if (x, y) in stones:
                     ch = stones[x, y]
                 elif (x, y) in glints:
                     ch = 'X' if ch in 'WX' else 'W'
-                if any(rock(x - a, y - b) for a, b in ((1, 1), (3, 1), (5, 2), (2, 3), (7, 3))):
-                    ch = 'T'                        # in the shade of a rock: the sun stands to the left
                 c = SAND[ch]
-                t = SAND['T' if (x * 5 + y * 3) % 7 == 0 or ch in 'ST' else 'U']
-            px[x, y] = (*c, 255)
-            px[w + x, y] = (*t, 255)
+                trod[x, y] = SAND['T' if (x * 5 + y * 3) % 7 == 0 or ch in 'ST' else 'U']
+            res[x, y] = c
+    for foot, it in standing():
+        far = 1 if foot < 60 else 2 if len(it) < 1200 else 4
+        shade = {(x + a, y + b) for x, y in it for a, b in ((1, 1), (3, 1), (5, 2), (2, 3), (7, 3), (9, 3), (12, 4), (15, 5))[:far * 2]}                                     # (the sun stands to the left)
+        for p in shade:
+            if p in res and p in trod:
+                res[p] = trod[p] = SAND['T']
+        for p, c in it.items():
+            if p in res:
+                res[p] = c
+                trod.pop(p, None)
+                sky.discard(p)
+    return {(x, y): darker(c, x, y, side=205, over=64, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=52) for (x, y), c in res.items()}, trod
+
+
+def desert():
+    im = Image.new('RGB', (ACROSS, HIGH))
+    px = im.load()
+    for (x, y), c in _desert()[0].items():
+        px[x - X0, y - Y0] = tuple(c)
+    return im
+
+
+def ground():
+    """What is fought on, as it lies there and trodden."""
+    seen, trod = _desert()
+    im = Image.new('RGBA', ((RIGHT - LEFT) * 2, FOOT))
+    px = im.load()
+    for y in range(FOOT):
+        for x in range(LEFT, RIGHT):
+            px[x - LEFT, y] = (*seen[x, y], 255)
+            px[x - LEFT + RIGHT - LEFT, y] = (*trod.get((x, y), seen[x, y]), 255)
     return im
 
 
@@ -631,10 +745,11 @@ ROWS = {'glass': [[(glass, k, n, i) for i in range(10)] for k in range(4) for n 
         'shade': [[(shade, w, i) for i in range(4)] for w in range(8)],
         'hole': [[(hole, i) for i in range(5)]],
         'pit': [[(pit, i) for i in range(3)], [(pit, i) for i in range(3, 6)], [(pit, i) for i in range(6, 9)]],
-        'wave': [[(wave, i) for i in range(r, min(r + 7, len(WAVE)))] for r in range(0, len(WAVE), 7)],
+        'wave': [[(wave, i) for i in range(r, min(r + 6, len(WAVE)))] for r in range(0, len(WAVE), 6)],
         'shard': [[(shard, k, i) for i in range(6)] for k in range(4)],
         'spot': [[(spot, i) for i in range(4)]],
         'word': [[(word, ch, i) for ch in WORD for i in range(2)]],
+        'desert': [[(desert,)]],
         'sand': [[(ground,)]],
         'caps': [[(caps, k) for k in range(2)]]}
 
@@ -648,7 +763,7 @@ def _one(job):
 
 def build(names=None):
     jobs = [(name, j, i, job) for name in names or ROWS for j, row in enumerate(ROWS[name]) for i, job in enumerate(row)]
-    jobs.sort(key=lambda q: q[0] not in ('sand', 'pit', 'wave'))
+    jobs.sort(key=lambda q: q[0] not in ('desert', 'sand', 'pit', 'wave'))
     with ProcessPoolExecutor(8) as ex:
         done = list(ex.map(_one, [q[3] for q in jobs], chunksize=1))
     if any(isinstance(q, str) for q in done):
@@ -656,7 +771,7 @@ def build(names=None):
     sheets = {}
     for (name, j, i, _), im in zip(jobs, done):
         if name not in sheets:
-            sheets[name] = Image.new('RGBA', (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
+            sheets[name] = Image.new(im.mode, (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
         sheets[name].paste(im, (i * im.width, j * im.height))
     for name, im in sheets.items():
         where = out('sprites', 'enemies', f'sandshade-scorpion-{name}.png')

@@ -7,15 +7,15 @@
 'use strict';
 
 const SS_SHAPES = ['sting', 'pincers', 'scuttle', 'sanddive', 'sunlens', 'hourglass'];
-const SS_PIC = Object.fromEntries(['glass', 'splash', 'burst', 'puff', 'ridge', 'shade', 'hole', 'pit', 'wave', 'shard', 'spot', 'word', 'sand', 'caps'].map(k => [k, `enemies/sandshade-scorpion-${k}.png`]));
+const SS_PIC = Object.fromEntries(['glass', 'splash', 'burst', 'puff', 'ridge', 'shade', 'hole', 'pit', 'wave', 'shard', 'spot', 'word', 'desert', 'sand', 'caps'].map(k => [k, `enemies/sandshade-scorpion-${k}.png`]));
 // its states: ms in the first and the second half of the fight, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own)
 const SS_OWN = {
-  hides: [1700, 1700, 'idle', null], walks: [1600, 1300, 'walk', null],
+  hides: [1700, 1700, 'idle', null], walks: [3000, 2550, 'walk', null],
   lifts: [780, 640, 'sting_windup', [0, 1, 2, 3, 3]], again: [470, 470, 'sting_windup', [1, 2, 3, 3]], stings: [581, 581, 'sting', [0, 1, 2, 3, 4, 5, 6]],
   opens: [590, 500, 'snip_windup', [0, 1, 2]], snips: [664, 664, 'snip', [0, 1, 2, 3, 4, 5, 6, 7]], spreads: [590, 500, 'clap_windup', [0, 1, 1]], claps: [415, 415, 'clap', [0, 1, 2, 2, 3]],
   backs: [900, 900, 'run', null], scrabbles: [760, 600, 'run', null], runs: [0, 0, 'run', null], skids: [249, 249, 'skid', [0, 1, 2]],
   slips: [0, 0, 'slip', null], tumbles: [249, 249, 'tumble', [0, 1, 2]], dazed: [2900, 2500, 'daze', null], rights: [332, 332, 'right', [0, 1, 2, 3]],
-  dives: [664, 664, 'dive', [0, 1, 2, 3, 4, 5, 6, 7]], digs: [2600, 2600, 'idle', null], comes: [530, 470, 'idle', null], erupts: [581, 581, 'rise', [0, 1, 2, 3, 4, 5, 6]],
+  dives: [664, 664, 'dive', [0, 1, 2, 3, 4, 5, 6, 7]], digs: [4400, 3950, 'idle', null], comes: [530, 470, 'idle', null], erupts: [581, 581, 'rise', [0, 1, 2, 3, 4, 5, 6]],
   stuck: [2700, 2300, 'stuck', null], frees: [581, 581, 'rise', [0, 1, 2, 3, 4, 5, 6]],
   aims: [664, 560, 'lens_windup', [0, 1, 2, 3]], burns: [4150, 4150, 'lens', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]], spent: [2200, 1900, 'spent', [0, 1, 2, 2, 3, 3, 4, 5, 6, 7, 8, 9]],
   draws: [5000, 5000, 'funnel', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]], turns: [581, 581, 'rise', [0, 1, 2, 3, 4, 5, 6]],
@@ -24,7 +24,7 @@ const SS_BELOW = ['hides', 'digs', 'comes'], SS_SUNK = ['stuck', 'draws'];      
 const SS_SOFT = { dazed: 1.5, stuck: 1.25, spent: 1.25 }, SS_HURT = { bonk: 0.04, crash: 0.04, ray: 0.03 };            // so much a blow does then: its belly has no glass on it; and of its HP: what it does to itself
 const SS_TURNS = [['sting', 'scuttle', 'lens', 'dive'], ['sting', 'hourglass', 'sting', 'scuttle', 'lens', 'dive']];     // in turn, in each half
 const SS_STEP = 83, SS_FLAT = 0.5, SS_RED = '#a8143c';                                                  // ms: a drawing; the ground is this flat; (the red of the others would be lost on this sand)
-const SS_ROOM = [40, 84, 200, 278], SS_EDGE = [28, 62, 212, 286], SS_TRACK = [20, 58, 220, 288], SS_FIELD = [8, 44, 232, 298];      // where it stands; as far as this it goes when it strikes, and when it runs; the floor
+const SS_ROOM = [CB.L + 40, 84, CB.R - 40, 278], SS_EDGE = [CB.L + 28, 62, CB.R - 28, 286], SS_TRACK = [CB.L + 20, 58, CB.R - 20, 288], SS_FIELD = [CB.L + 8, 44, CB.R - 8, 298];      // where it stands; as far as this it goes when it strikes, and when it runs; the floor
 const SS_SPOT = [120, 132], SS_MIDDLE = [120, 170];    // where it comes out; and where it digs itself in
 const SS_WALKS = 0.052, SS_CLOSE = 104, SS_NEAR = 58;  // px a ms, as its feet are drawn to hold the ground; px over the ground: as near as this it comes to sting, and as near as this it snips
 const SS_STING = 44, SS_STUNG = 24, SS_LUNGE = 66, SS_STINGS = [2, 3];                                 // px ahead of it: there its sting comes down; so wide; and so far it leaps for that
@@ -34,9 +34,9 @@ const SS_PAST = 60, SS_BRAKES = 26, SS_LEAST = 84, SS_SKIDS = 136, SS_LANE = 19,
 const SS_DIGS = [0.0825, 0.0943], SS_DIVES = [1, 2], SS_BURST = 26;
 const SS_FOLLOWS = [0.0488, 0.0556], SS_BEAD = 8, SS_SUN = [60, 11];                                    // px a ms: the burning spot; px from one bead to the next; where the sun stands
 const SS_TIP = [[-31, -87], [-23, -99], [-1, -104], [22, -100], [31, -88], [23, -77], [0, -73], [-22, -76]];            // its sting, held up to that
-const SS_DRAWS = [0.0421, 0.0269], SS_FLOATS = [0.0101, 0.0101], SS_SNAPS = 38, SS_PIT = [150, 270], SS_CRUSHED = 22;   // px a ms: so fast the sand runs, at the middle and further out, and glass on it; px: there are its pincers; so far it slows down, and so far it runs, from everywhere on the floor; there glass is crushed
+const SS_DRAWS = [0.0421, 0.0269], SS_FLOATS = [0.0101, 0.0101], SS_SNAPS = 38, SS_PIT = [150, 300], SS_CRUSHED = 22;   // px a ms: so fast the sand runs, at the middle and further out, and glass on it; px: there are its pincers; so far it slows down, and so far it runs, from everywhere on the floor; there glass is crushed
 const SS_COOLS = 180, SS_BURIES = 170, SS_LASTS = 26000, SS_MOST = 74;                                  // ms: a drawing of glass, five of them till it is cold; ...; then the wind has covered it; so many pieces
-const SS_WAVE = [14, 13.5, 19, 9];                     // px over the ground: where it begins, and so much further with each drawing; so many, as far as the edges of the floor; its crest
+const SS_WAVE = [14, 13.5, 22, 9];                     // px over the ground: where it begins, and so much further with each drawing; so many, as far as the edges of the floor; its crest
 const SS_BLOWS = { sting: [36, 0], burn: [15, 0], snip: [27, 0], clap: [51, 14], burst: [66, 18], run: [51, 14], ray: [12, 0], snap: [111, 24], wave: [51, 14] };            // how far, and how high, it throws Lio
 const ssOf = () => cb.dunes ??= { on: false, roused: false, turn: 0, since: 0, walked: false, left: 0, way: [0, 1], from: SS_SPOT, goal: SS_SPOT, at: SS_SPOT, saw: null, laid: null, puffed: 0, turned: 0, spins: 1, post: false, pane: null, mark: null, burnt: 0, sees: null, knows: false,
   glass: [], beads: 0, seen: null, layers: null, ridge: { on: false, x: 0, y: 0, way: [1, 0], last: [0, 0] }, ray: { on: false, tip: SS_SPOT, at: SS_SPOT }, pit: null, wave: null, sand: bkSnow(SS_PIC.sand) };
@@ -83,7 +83,7 @@ function ssStart(e, A) {
 }
 function ssEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb.g; e.gbLift = 0; e.outside = e.away = SS_BELOW.includes(st); }
 function ssRests(e, a, ms) { const K = ssOf(); K.mark = null; K.ray.on = false; e.outside = e.away = false; a.end = cb.g; a.rest = ms; }
-const ssRound = k => { const t = (-2.7 + 5.4 * k) * 180 / Math.PI, [x, y] = uv(t), r = 1 - k * k; return avKept([20, 60, 220, 280], SS_SPOT[0] + x * 92 * r, SS_SPOT[1] + y * 50 * r); };                // as it runs round, at the beginning
+const ssRound = k => { const t = (-2.7 + 5.4 * k) * 180 / Math.PI, [x, y] = uv(t), r = 1 - k * k; return avKept([CB.L + 20, 60, CB.R - 20, 280], SS_SPOT[0] + x * 140 * r, SS_SPOT[1] + y * 50 * r); };                // as it runs round, at the beginning
 function ssBegins(e, a) {                              // nobody. But something runs round below the sand
   const K = ssOf(); K.on = true; [e.x, e.y] = ssRound(0); e.aim = 90; ssTurned(e); ssRidge(e.x, e.y, [1, 0]);
   bdAdd({ dunes: 'air', over: true, update: () => ssLives(e), draw: ssLight }); for (const near of [false, true]) bdAdd({ dunes: 'air', sortY: () => e.y + (near ? 0.2 : -0.2), draw: ctx => ssStars(ctx, e, near) });
@@ -117,7 +117,7 @@ function ssStep(e, step) {                             // one step of a move; at
     case 'dazed': if (over) next('rights'); break;
     case 'rights': if (over) ssRests(e, a, 260); break;
     case 'dives': if (!a.did && ms >= SS_STEP * 3) { a.did = true; ssBurst(...ssAhead(e, 20)); ssHole(...ssAhead(e, 18)); cb.shake = { from: cb.real, ms: 200, amp: 2 }; } if (over) { ssRidge(e.x, e.y, [h.x - e.x, (h.y - e.y) / SS_FLAT]); next('digs'); } break;
-    case 'digs': { const deep = a.A.id === 'hourglass', to = deep ? SS_MIDDLE : [h.x, h.y], d = ssGoes(e, to, (deep ? 0.15 : SS_DIGS[p]) * step); ssRidge(e.x, e.y); if (d >= 6 && !over) break; if (deep) ssDigsIn(e, a); else { [e.x, e.y] = avKept([16, 52, 224, 292], ...to).map(Math.round); K.mark = ssDisc(e.x, e.y, SS_BURST); next('comes'); } break; }
+    case 'digs': { const deep = a.A.id === 'hourglass', to = deep ? SS_MIDDLE : [h.x, h.y], d = ssGoes(e, to, (deep ? 0.15 : SS_DIGS[p]) * step); ssRidge(e.x, e.y); if (d >= 6 && !over) break; if (deep) ssDigsIn(e, a); else { [e.x, e.y] = avKept([CB.L + 16, 52, CB.R - 16, 292], ...to).map(Math.round); K.mark = ssDisc(e.x, e.y, SS_BURST); next('comes'); } break; }
     case 'comes': K.mark.fill = k; if (over) { if (ssHolds(e.x, e.y)) ssBonk(e, a); else ssErupts(e, a, true); } break;
     case 'erupts': case 'frees': case 'turns': between(bdHeld((ms - 166) / 166, 0, 1)); if (!a.did && ms >= SS_STEP * 4) { a.did = true; cb.shake = { from: cb.real, ms: 160, amp: 2 }; ssPuff(e.x - 26, e.y + 6, 2); ssPuff(e.x + 26, e.y + 6, 2); }
       if (over) { if (a.st === 'turns') next('spent'); else if (a.st === 'erupts' && K.left > 0) { ssLooks(e); next('dives'); } else ssRests(e, a, rest); } break;
@@ -143,7 +143,7 @@ function ssAims(e) {                                   // it leaps so that its s
   K.goal = [Math.round(e.x + (tx - e.x) * k), Math.round(e.y + (ty - e.y) * k)]; const at = [K.goal[0] + ox, K.goal[1] + oy]; if (!K.mark || K.mark.landed !== null || at[0] !== K.at[0] || at[1] !== K.at[1]) { const fill = K.mark?.landed === null ? K.mark.fill : 0; K.at = at; K.mark = ssDisc(...at, SS_STUNG); K.mark.fill = fill; }
 }
 function ssStings(e, a) {
-  const K = ssOf(), A = ssMove('sting'); a.did = true; [e.x, e.y] = K.goal; K.mark.landed = cb.g; ssOnce('splash', 96, 88, 48, 64, 7, 0, 66, K.at[0], K.at[1] + 1); ssLies(...avKept([18, 48, 222, 283], ...K.at)); cb.shake = { from: cb.real, ms: 200, amp: 3 }; ssHarms('sting', A.name, A.dmg, K.mark.holds, ...K.at);
+  const K = ssOf(), A = ssMove('sting'); a.did = true; [e.x, e.y] = K.goal; K.mark.landed = cb.g; ssOnce('splash', 96, 88, 48, 64, 7, 0, 66, K.at[0], K.at[1] + 1); ssLies(...avKept([CB.L + 18, 48, CB.R - 18, 283], ...K.at)); cb.shake = { from: cb.real, ms: 200, amp: 3 }; ssHarms('sting', A.name, A.dmg, K.mark.holds, ...K.at);
 }
 
 // ---- Snip, Snap: its right one first, and then the left. Later both at once
@@ -201,7 +201,7 @@ function ssBonk(e, a) {                                // glass. Its head is thr
 
 // ---- The Burning Glass: the sun, through its tail, in one spot. It follows him, and leaves a ribbon of glass
 function ssFocus(e) {                                  // where it begins to burn: between them, or, with him close by, out beyond him. So it has to be led under its own belly, round it
-  const h = cb.hero, dx = h.x - e.x, dy = h.y - e.y; if (ssFar(h.x, h.y, e.x, e.y) > 80) return [h.x - dx * 0.58, h.y - dy * 0.58]; let best = [h.x, h.y]; const deg = Math.atan2(dy / SS_FLAT, dx) * 180 / Math.PI;
+  const h = cb.hero, dx = h.x - e.x, dy = h.y - e.y; if (ssFar(h.x, h.y, e.x, e.y) > 80) { const k = Math.min(0.58, 100 / Math.hypot(dx, dy)); return [h.x - dx * k, h.y - dy * k]; } let best = [h.x, h.y]; const deg = Math.atan2(dy / SS_FLAT, dx) * 180 / Math.PI;
   for (const turn of [0, 40, -40, 80, -80]) { const [x, y] = ssToward(deg + turn), q = avKept(SS_FIELD, h.x + x * 62, h.y + y * 62); if (ssFar(...q, h.x, h.y) > ssFar(...best, h.x, h.y) + 8) best = q; } return best;
 }
 function ssBurning(e, a, ms, step) {
@@ -212,7 +212,7 @@ function ssBurning(e, a, ms, step) {
 
 // ---- The Hourglass: all of the sand runs down to it, and he with it; on a sheet of glass he comes slower, as on a raft. Then the glass is turned
 function ssDigsIn(e, a) {
-  const K = ssOf(); K.ridge.on = false; [e.x, e.y] = SS_MIDDLE; ssLooks(e); ssTurned(e); K.pit = { born: cb.g, ended: null, grains: Array.from({ length: 150 }, (_, i) => [Math.random() * 360, 14 + Math.random() * (SS_PIT[1] - 14), 0.8 + Math.random() * 0.45, i % 3]) }; ssBurst(e.x, e.y); cb.shake = { from: cb.real, ms: 500, amp: 3 }; ssEnter(e, a, 'draws');
+  const K = ssOf(); K.ridge.on = false; [e.x, e.y] = SS_MIDDLE; ssLooks(e); ssTurned(e); K.pit = { born: cb.g, ended: null, grains: Array.from({ length: 190 }, (_, i) => [Math.random() * 360, 14 + Math.random() * (SS_PIT[1] - 14), 0.8 + Math.random() * 0.45, i % 3]) }; ssBurst(e.x, e.y); cb.shake = { from: cb.real, ms: 500, amp: 3 }; ssEnter(e, a, 'draws');
 }
 const ssOpen = P => !P ? 0 : P.ended === null ? bdHeld((cb.g - P.born) / 500, 0, 1) : bdHeld(1 - (cb.g - P.ended) / 250, 0, 1);
 function ssPull(x, y, [near, far]) {                   // so fast it takes along who stands there: down, and round
@@ -245,11 +245,11 @@ const ssBurns = (x, y) => cb.dunes.glass.find(q => q.buried === null && ssFar(x,
 const ssCovers = (x, y, wide) => { for (const q of cb.dunes.glass) if (q.buried === null && ssFar(x, y, q.x, q.y) < wide) q.buried = cb.g; };
 function ssBreaks(at) { const K = ssOf(); for (const q of [...K.glass]) if (q.buried === null && ssFar(at.x, at.y, q.x, q.y) < ssWide(q) + 16) { ssShards(q.x, q.y, q.kind < 2 ? 9 : 4, ssWide(q) * 0.8, 6); K.glass.splice(K.glass.indexOf(q), 1); } cb.shake = { from: cb.real, ms: 220, amp: 3 }; }
 function ssPanes(ctx) {                                // its rims first, then all of its insides, then what shines on it: so pieces that lie over one another are one. And what is below it is seen through it, and only there
-  const K = cb.dunes, im = img(SS_PIC.glass), W = CB.W, H = CB.H; if (!ready(im)) return; for (const q of [...K.glass]) { if (q.buried === null && cb.g - q.born > SS_LASTS) q.buried = cb.g; if (ssShown(q) > 9) K.glass.splice(K.glass.indexOf(q), 1); }
-  K.layers ??= [0, 1, 2].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d')); const now = K.glass.map(q => `${ssShown(q)},${Math.round(q.x)},${Math.round(q.y)}`).join();
-  if (now !== K.seen) { K.seen = now; K.layers.forEach((p, n) => { p.clearRect(0, 0, W, H); for (const hot of n ? [false, true] : [null]) for (const q of K.glass) { const f = ssShown(q); if (hot !== null && hot !== f < 5 || n === 2 && !q.glints) continue; p.drawImage(im, f * 72, (q.kind * 3 + n) * 48, 72, 48, Math.round(q.x) - 36, Math.round(q.y) - 24, 72, 48); } }); }               // (what still glows lies over what is cold)
-  if (!K.glass.length) return; const [rims, insides, shine] = K.layers.map(p => p.canvas), R = K.ridge; ctx.drawImage(rims, 0, 0);
-  if (R.on) { const p = glPad('dunes', W, H); p.drawImage(insides, 0, 0); p.globalCompositeOperation = 'source-atop'; blit(p, SS_PIC.shade, Math.floor(cb.g / 66) % 4 * 176, ssRow(R) * 136, 176, 136, Math.round(R.x) - 88, Math.round(R.y) + 8 - 92); ctx.drawImage(p.canvas, 0, 0); } else ctx.drawImage(insides, 0, 0); ctx.drawImage(shine, 0, 0);
+  const K = cb.dunes, im = img(SS_PIC.glass), W = STAGE.W, H = CB.H; if (!ready(im)) return; for (const q of [...K.glass]) { if (q.buried === null && cb.g - q.born > SS_LASTS) q.buried = cb.g; if (ssShown(q) > 9) K.glass.splice(K.glass.indexOf(q), 1); }
+  K.layers ??= [0, 1, 2].map(() => Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d')); K.layers.forEach(p => p.setTransform(1, 0, 0, 1, -STAGE.X, 0)); const now = K.glass.map(q => `${ssShown(q)},${Math.round(q.x)},${Math.round(q.y)}`).join();
+  if (now !== K.seen) { K.seen = now; K.layers.forEach((p, n) => { p.clearRect(STAGE.X, 0, W, H); for (const hot of n ? [false, true] : [null]) for (const q of K.glass) { const f = ssShown(q); if (hot !== null && hot !== f < 5 || n === 2 && !q.glints) continue; p.drawImage(im, f * 72, (q.kind * 3 + n) * 48, 72, 48, Math.round(q.x) - 36, Math.round(q.y) - 24, 72, 48); } }); }               // (what still glows lies over what is cold)
+  if (!K.glass.length) return; const [rims, insides, shine] = K.layers.map(p => p.canvas), R = K.ridge; ctx.drawImage(rims, STAGE.X, 0);
+  if (R.on) { const p = glPad('dunes', W, H); p.drawImage(insides, 0, 0); p.globalCompositeOperation = 'source-atop'; p.setTransform(1, 0, 0, 1, -STAGE.X, 0); blit(p, SS_PIC.shade, Math.floor(cb.g / 66) % 4 * 176, ssRow(R) * 136, 176, 136, Math.round(R.x) - 88, Math.round(R.y) + 8 - 92); ctx.drawImage(p.canvas, STAGE.X, 0); } else ctx.drawImage(insides, STAGE.X, 0); ctx.drawImage(shine, STAGE.X, 0);
 }
 
 // ---- it runs below: a ridge of sand, its sting sticks out like a shark's fin, and behind it the sand falls in again
@@ -262,18 +262,18 @@ function ssRidge(x, y, way) {
 // ---- drawing
 const SS_GRAINS = ['#cda792', '#e3c4a7', '#a17775'], SS_WISPS = ['#d4ae98', '#e3c4a7'], SS_LIGHT = ['#fffce8', '#ffe89e', '#ffb84e'];
 function ssFloor(ctx) {                                // over the floor, under everyone: the sand, where it went in, the funnel, the ridge, the glass, the burning spot, the wave, the wind, and what is red
-  const K = cb.dunes; if (!K?.on) return; const sand = K.sand.seen(); if (sand) ctx.drawImage(sand, 0, 0); for (const o of cb.objs) if (o.dunes === 'hole' && o.until > cb.g) o.floor(ctx); ssFunnel(ctx, K.pit);
+  const K = cb.dunes; if (!K?.on) return; const sand = K.sand.seen(); cbPic(ctx, SS_PIC.desert); if (sand) ctx.drawImage(sand, CB.L, 0); for (const o of cb.objs) if (o.dunes === 'hole' && o.until > cb.g) o.floor(ctx); ssFunnel(ctx, K.pit);
   const R = K.ridge, W = K.wave; if (R.on) blit(ctx, SS_PIC.ridge, Math.floor(cb.g / 66) % 4 * 104, ssRow(R) * 80, 104, 80, Math.round(R.x) - 52, Math.round(R.y) - 46); ssPanes(ctx); if (K.ray.on) blit(ctx, SS_PIC.spot, Math.floor(cb.g / 66) % 4 * 44, 0, 44, 32, Math.round(K.ray.at[0]) - 22, Math.round(K.ray.at[1]) - 18);
-  if (W) { const f = Math.min(SS_WAVE[2] - 1, Math.floor((cb.g - W.born) / SS_STEP)); blit(ctx, SS_PIC.wave, f % 7 * 240, Math.floor(f / 7) * 271, 240, 271, W.x - 120, W.y - 137); }
-  for (let i = 0; i < 9; i++) {                        // wisps of sand, low over the floor
-    const way = hash01(i) * 290 + cb.g * (0.046 + 0.042 * hash01(i + 9)), n = Math.floor(way / 290), x = Math.round(250 - way % 290), y = Math.round(48 + 250 * hash01(i * 7 + n) + 4 * Math.sin(cb.g * 0.0016 + i)); ctx.fillStyle = SS_WISPS[i % 2]; ctx.fillRect(x, y, 7, 1); ctx.fillRect(x + 9, y + 1, 4, 1); ctx.fillRect(x + 15, y, 2, 1);
+  if (W) { const f = Math.min(SS_WAVE[2] - 1, Math.floor((cb.g - W.born) / SS_STEP)); blit(ctx, SS_PIC.wave, f % 6 * 640, Math.floor(f / 6) * 271, 640, 271, W.x - 320, W.y - 137); }
+  for (let i = 0; i < 16; i++) {                       // wisps of sand, low over the floor
+    const way = hash01(i) * 470 + cb.g * (0.046 + 0.042 * hash01(i + 9)), n = Math.floor(way / 470), x = Math.round(CB.R + 30 - way % 470), y = Math.round(48 + 250 * hash01(i * 7 + n) + 4 * Math.sin(cb.g * 0.0016 + i)); ctx.fillStyle = SS_WISPS[i % 2]; ctx.fillRect(x, y, 7, 1); ctx.fillRect(x + 9, y + 1, 4, 1); ctx.fillRect(x + 15, y, 2, 1);
   } K.mark?.draw(ctx);
 }
 function ssFunnel(ctx, P) {                            // all the sand runs round and down to the middle: short streaks, along the way it runs
   const k = ssOpen(P), [mx, my] = SS_MIDDLE; if (k <= 0) return; const f = k < 1 ? Math.floor(k * 2.99) : 3 + Math.floor(cb.g / 83) % 6, step = Math.min(50, cb.g - (P.at ?? cb.g)) / 1000; P.at = cb.g; blit(ctx, SS_PIC.pit, f % 3 * 208, Math.floor(f / 3) * 116, 208, 116, mx - 104, my - 56);
   for (const q of P.grains) {
     const v = (54 + 2600 / (q[1] + 12)) * q[2]; q[0] += v * 0.62 / Math.max(12, q[1]) * step * 57.3; q[1] -= v * step; if (q[1] < 12) { q[1] = 105 + Math.random() * (SS_PIT[1] - 105); q[0] = Math.random() * 360; } if (q[1] > SS_PIT[1] * k) continue; ctx.fillStyle = SS_GRAINS[q[3]];
-    for (let i = 0; i < 3; i++) { const [ux, uy] = ssToward(q[0] - i * 137.5 / Math.max(14, q[1])), r = q[1] + i * 1.8, x = Math.round(mx + ux * r), y = Math.round(my + uy * r); if (x > 2 && x < 238 && y > 38 && y < 303) ctx.fillRect(x, y, 1, 1); }
+    for (let i = 0; i < 3; i++) { const [ux, uy] = ssToward(q[0] - i * 137.5 / Math.max(14, q[1])), r = q[1] + i * 1.8, x = Math.round(mx + ux * r), y = Math.round(my + uy * r); if (x > CB.L + 2 && x < CB.R - 2 && y > 38 && y < 303) ctx.fillRect(x, y, 1, 1); }
   }
 }
 function ssLight(ctx) {                                // two lines of light, in whole pixels: thin from the sun, and broad and bright to the ground. They shimmer
@@ -304,7 +304,7 @@ function ssShards(x, y, n, wide, high, pic = SS_PIC.shard, kinds = [0, 1, 2, 3],
     const ms = Math.min(cb.g - g0, b.ms), t = ms / 1000, late = cb.g - g0 - b.ms; if (late >= 900) return; const f = late < 0 ? (Math.floor(cb.g / 50) + i) % 4 : late < 450 ? 4 : 5; blit(ctx, pic, f * 14, b.kind * 14, 14, 14, Math.round(x + b.px + b.vx * t) - 7, Math.round(y + b.py + b.vy * t - Math.max(0, b.z + b.vz * t - 165 * t * t)) - 7); }) });
 }
 function ssSays(x, y, text, pic = SS_PIC.word, letters = 'BONKSIPACL!', row = 0) {               // what one hears: it jumps out, letter by letter, shakes, and drops
-  const g0 = cb.g, n = text.length; x = Math.round(bdHeld(x, 34, 206)); y = Math.round(Math.max(44, y)); bdAdd({ dunes: 'word', over: true, until: g0 + n * 38 + 600, draw: ctx => { for (let i = 0; i < n; i++) {
+  const g0 = cb.g, n = text.length; x = Math.round(bdHeld(x, CB.L + 34, CB.R - 34)); y = Math.round(Math.max(44, y)); bdAdd({ dunes: 'word', over: true, until: g0 + n * 38 + 600, draw: ctx => { for (let i = 0; i < n; i++) {
     const ms = cb.g - g0 - i * 38, late = ms - 300; if (ms < 0 || late > 200) continue; const px = (i - (n - 1) / 2) * 13 + (ms > 130 && ms < 330 ? Math.floor(ms / 33) % 2 * 2 - 1 : 0), py = -12 * Math.sin(Math.PI / 2 * Math.min(1, ms / 130)) - 4 * Math.sin(Math.PI * i / Math.max(1, n - 1)) + (late > 0 ? 0.0007 * late * late : 0);
     blit(ctx, pic, (letters.indexOf(text[i]) * 2 + (ms > 90 && ms < 200 || late > 0 ? 1 : 0)) * 22, row * 26, 22, 26, Math.round(x + px) - 11, Math.round(y + py) - 20); } } });
 }
@@ -314,7 +314,7 @@ function ssEnd(e) {
   const K = cb.dunes, st = ssAct(e)?.st; if (!K || !BOSSES[e.boss].desert) return; e.flips = ['tumbles', 'dazed', 'rights'].includes(st); if (SS_SUNK.includes(st) || ['dives', 'erupts', 'frees', 'turns'].includes(st)) ssBurst(e.x, e.y); K.mark = null; K.ray.on = K.ridge.on = false; e.away = e.outside = false; if (K.pit) K.pit.ended ??= cb.g; K.wave?.goes();
 }
 function ssClear(e) {                                  // beside Lio, not behind him, and not in a wall (cbDrawFall)
-  const dx = cb.hero.x - e.x, dy = cb.hero.y - e.y, x = bdHeld(0, 38 - e.x, 180 - e.x); return [x, dy > 0 && dy < 34 && Math.abs(dx - x - 11) < 52 ? Math.max(-Math.min(34 - dy, 22), 66 - e.y) : 0].map(Math.round);
+  const dx = cb.hero.x - e.x, dy = cb.hero.y - e.y, x = bdHeld(0, CB.L + 38 - e.x, CB.R - 60 - e.x); return [x, dy > 0 && dy < 34 && Math.abs(dx - x - 11) < 52 ? Math.max(-Math.min(34 - dy, 22), 66 - e.y) : 0].map(Math.round);
 }
 
 // ---- the demo's Lio: out of what is red, and mostly onto the glass as it dives, and behind it as it runs
@@ -323,7 +323,7 @@ function ssBot(h) {
   if (st !== K.sees) { K.sees = st; if (['dives', 'backs', 'draws'].includes(st)) K.knows = Math.random() < 0.8; } const pane = far => K.glass.filter(q => q.kind < 2 && q.buried === null && ssShown(q) >= 5 && Math.hypot(q.x - h.x, q.y - h.y) < far).sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y))[0];
   const w = K.wave; if (w && !w.met) { if (ssHolds(h.x, h.y)) return still(); const q = pane(40); if (q) return to(q.x, q.y); if (ssFar(h.x, h.y, w.x, w.y) - w.wide() < 22 && may()) { to(w.x, w.y); cbStep(); return true; } return to(h.x * 2 - w.x, h.y * 2 - w.y); }
   if (K.knows && a?.A.id === 'dive' && ['dives', 'digs', 'comes'].includes(st)) { const q = pane(110); if (q) return to(q.x, q.y); }
-  if (K.knows && ['backs', 'scrabbles'].includes(st)) { const q = pane(120); if (q) { const [ux, uy] = bdUnit(q.x - e.x, q.y - e.y), [x, y] = avKept([18, 58, 222, 288], q.x + ux * 42, q.y + uy * 34); if (!blocked(x, y, 5)) return to(x, y); } }
+  if (K.knows && ['backs', 'scrabbles'].includes(st)) { const q = pane(120); if (q) { const [ux, uy] = bdUnit(q.x - e.x, q.y - e.y), [x, y] = avKept([CB.L + 18, 58, CB.R - 18, 288], q.x + ux * 42, q.y + uy * 34); if (!blocked(x, y, 5)) return to(x, y); } }
   if (st === 'draws') { const q = K.knows && pane(70); if (q) return to(q.x, q.y); return to(h.x * 2 - e.x, h.y * 2 - e.y); }
   const red = [(x, y) => !!ssBurns(x, y)]; if (K.mark && K.mark.landed === null) red.push(K.mark.holds); if (K.ray.on) red.push((x, y) => ssFar(x, y, ...K.ray.at) < 34); const near = (x, y) => [[0, 0], [5, 0], [-5, 0], [0, 4], [0, -4]].some(([dx, dy]) => red.some(is => is(x + dx, y + dy)));
   if (near(h.x, h.y)) {                                // the nearest place that is not red

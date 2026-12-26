@@ -46,9 +46,10 @@ const STEP_MS := 83                                    # a drawing
 const HARM := {"scoop": 0.9, "ball": 0.5, "caught": 0.4, "wall": 0.9, "thump": 1.1, "wave": 0.8, "roll": 1.2, "flop": 1.3, "sweep": 0.8, "slide": 1.2}
 const UNDER := ["sleeps", "peeps", "stirs", "leaps", "looms", "falls"]           # nobody can strike him then
 const GROUND := Vector2(1, 0.4)                        # he is drawn on ground as flat as this
-const ROOM := Rect2(46, 92, 148, 184)                  # where he can stand,
-const FLAT_ := Rect2(76, 100, 88, 160)                 # where he can lie on his belly
+const ROOM := Rect2(Stage.LEFT + 46, 92, 308, 184)     # where he can stand,
+const FLAT_ := Rect2(Stage.LEFT + 76, 100, 248, 160)   # where he can lie on his belly
 const SPOT := Vector2(120, 134)
+const APART := 112.0                                   # px from the middle of one tongue of the avalanche to the next
 const TURNS := ["shovel", "thump", "tumble", "shovel", "angel", "slide"]          # what he does, in turn,
 const HANGS := [0, 1, 2, 2, 3, 3]                      # and how much snow hangs over the wall by then
 const WALKS := 30.0                                    # px a second: his knuckles are drawn to hold the ground at this
@@ -97,7 +98,7 @@ func _ready() -> void:
 	super()
 	high = 34.0
 	rest_ms = 600
-	for k in ["ball", "snowball", "heap", "burst", "puff", "angel", "sleeper", "cornice", "snow", "caps", "clod", "word"]:
+	for k in ["ball", "snowball", "heap", "burst", "puff", "angel", "sleeper", "cornice", "snow", "far", "caps", "clod", "word"]:
 		pages.append(Game.tex(Drift.SHEET % k))
 	position = SPOT
 	flakes.many = 46
@@ -221,7 +222,7 @@ func shakes_off(c: Rect2) -> void:
 
 func heaps(at: Vector2, size_: int) -> void:
 	## One more, where there is room for it; the oldest falls apart then.
-	at = at.clamp(Vector2(18, 58), Vector2(222, 286))
+	at = at.clamp(Vector2(Stage.LEFT + 18, 58), Vector2(Stage.RIGHT - 18, 286))
 	if not _free(at, 22.0) or here() and ((at - global_position) / Vector2(1, 0.6)).length() < 46.0:
 		return
 	var all := get_tree().get_nodes_in_group("heaps")
@@ -525,7 +526,7 @@ func _throws(hero: Hero) -> void:
 		b.it = self
 		b.way = Vector2.from_angle(to + off)
 		b.goes_ = THROWS[int(roused)]
-		b.position = (from + b.way * 4.0).clamp(Vector2(12, 48), Vector2(228, 290))
+		b.position = (from + b.way * 4.0).clamp(Vector2(Stage.LEFT + 12, 48), Vector2(Stage.RIGHT - 12, 290))
 		get_parent().add_child(b)
 
 
@@ -557,10 +558,10 @@ func _aims(hero: Hero) -> void:
 	if not way:
 		way = Vector2.DOWN
 	var r := size()
-	var room := Rect2(r - 2.0, 46.0 + r * 0.4, 240.0 - 2.0 * (r - 2.0), 296.0 - 46.0 - r * 0.4)
+	var room := Rect2(Stage.LEFT + r - 2.0, 46.0 + r * 0.4, 400.0 - 2.0 * (r - 2.0), 296.0 - 46.0 - r * 0.4)
 	goal = global_position.clamp(room.position, room.end)
 	post = Rect2()
-	for i in 200:
+	for i in 240:
 		var p := goal + way * 2.0
 		if not room.has_point(p):
 			if i < 8:                                  # (he lies right at that wall: along it, then)
@@ -700,23 +701,24 @@ func _slides(hero: Hero) -> void:
 
 
 func _wave(hero: Hero, gaps: bool) -> void:
-	## Two tongues, one of them at him. The second wave runs where the first did not.
+	## Three tongues or four, one of them at him. The second wave runs where the first did not.
 	var ends: Array = []
 	if gaps:
 		var was_: Array = get_tree().get_nodes_in_group("slides").map(func(s): return s.x1)
-		for x: float in [44.0, 82.0, 120.0, 158.0, 196.0]:
-			if was_.all(func(w): return absf(w - x) > 58.0) and ends.all(func(e): return absf(e - x) > 90.0):
-				ends.append(x)
+		for x in range(Stage.LEFT + 30, Stage.RIGHT - 29, 5):
+			if was_.all(func(w): return absf(w - x) > 54.0) and ends.all(func(e): return absf(e - x) > 90.0):
+				ends.append(float(x))
 	else:
-		var x := clampf(hero.global_position.x, 44.0, 196.0)
-		ends = [x, x + 104.0 if x < 92.0 else x - 104.0 if x > 148.0 else x + [-104.0, 104.0][randi() % 2]]
+		var x := clampf(hero.global_position.x, Stage.LEFT + 44.0, Stage.RIGHT - 44.0)
+		for i in range(-3, 4):
+			ends.append(x + i * APART)
 	for x: float in ends:
-		if x < 30.0 or x > 210.0:
+		if x < Stage.LEFT + 30.0 or x > Stage.RIGHT - 30.0:
 			continue
 		var s := Drift.Slide.new()
 		s.it = self
 		s.x1 = x
-		s.x0 = clampf(x + randf_range(-30.0, 30.0), 20.0, 220.0)
+		s.x0 = clampf(x + randf_range(-30.0, 30.0), Stage.LEFT + 20.0, Stage.RIGHT - 20.0)
 		s.warns = QUAKE
 		get_parent().add_child(s)
 	if not gaps:
@@ -756,5 +758,5 @@ func _end(hero: Hero) -> void:
 	flakes.wind = -4.0
 	snow.hard = false
 	if anim == "death" and anim_time() < CRASH * STEP_MS and anim_time() > 0:            # (he reels to where he has room to lie)
-		global_position.x = move_toward(global_position.x, clampf(global_position.x, 84.0, 158.0), 2.0)
+		global_position.x = move_toward(global_position.x, clampf(global_position.x, Stage.LEFT + 84.0, Stage.RIGHT - 82.0), 2.0)
 	super(hero)

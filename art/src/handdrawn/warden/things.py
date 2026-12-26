@@ -12,8 +12,9 @@ is what he is: something that was on its way, and froze. It hangs in the air unt
     sprites/enemies/ice-warden-plinth.png    seventy winters round his legs, in cells of 88 x 56, his middle at (44, 40): what is behind him, what is before him; whole, cracked, about to burst
     sprites/enemies/ice-warden-block.png     whoever moved, in cells of 40 x 56, their foot at (20, 48): it closes (2), the light wanders over it (2), it cracks (2)
     sprites/enemies/ice-warden-word.png      what he calls, letter by letter: H A L T ! . in cells of 24 x 32, its foot at (12, 24), two drawings each
-    sprites/enemies/ice-warden-gate.png      the frozen gate and the wall it is in, 240 x 56: frozen, cracked, thawed
-    sprites/enemies/ice-warden-frost.png     the frost that runs over the floor from the butt of his spear, 240 x 304: how far it has come (6)
+    sprites/enemies/ice-warden-gate.png      the frozen gate and the wall it is in, 800 x 72, its corner at (-280, -16): frozen, cracked, thawed
+    sprites/enemies/ice-warden-frost.png     the frost that runs from the butt of his spear over all that is seen, 800 x 400, its corner at (-280, -48): how far it has come (6,
+                                             three in a row)
     sprites/enemies/ice-warden-rime.png      what of it is on the two columns, in cells of 19 x 33
 
     python3 -m handdrawn.warden.things [name ...]
@@ -31,6 +32,7 @@ from PIL import Image
 from builders.common import out
 from lib.pen import Canvas, Part, compose, curve, flat, ribbon
 from lib.plate import Frame, dot, ring, step
+from lib.wide import FOOT, HIGH, LEFT, NIGHT, RIGHT, STANDS, TEMPLE_OVER, WALL, WIDE, X0, Y0, Temple, darker
 
 from . import drawing, skeleton
 from .drawing import SPLINTERS, Eye, edges, loft, rod
@@ -439,63 +441,82 @@ def noise(x, a, b, c):
     return math.sin(x * a + b) + .6 * math.sin(x * a * 2.3 + c) + .4 * math.sin(x * a * 4.1 + b * c)
 
 
+EAVES = -16                                         # the wall's upper edge
+
+
+def eaves(x):
+    """The upper edge of the wall there: at both ends it has fallen, course by course."""
+    k = (-132 - x) // 9 if x < -132 else (x - 372) // 9 if x >= 372 else 0
+    return min(33, EAVES + 8 * k + 3 * (k % 2))
+
+
 def gate(i):
-    """The wall has icicles along its eaves and rime on its foot; the gate is shut with water that froze as it fell. At the end only the drops are left."""
-    w, h = 240, 56
-    im, rnd = Image.new('RGBA', (w, h)), random.Random(70)
+    """The wall has icicles along its eaves and rime on its head and its foot; the gate is shut with water that froze as it fell. At the end only the drops are left."""
+    im, rnd = Image.new('RGBA', (WIDE, 72)), random.Random(70)
     px = im.load()
     x0, x1, low = DOOR
+
+    def put(x, y, ch):
+        if X0 <= x < X0 + WIDE and EAVES <= y < EAVES + 72:
+            px[x - X0, y - EAVES] = (*darker(PAL[ch], x, y, over=TEMPLE_OVER), 255)
     if i < 2:
         for x in range(x0 - 3, x1 + 3):             # the curtain: columns of ice, side by side
             u = (x - x0) / (x1 - x0)
             col = noise(x, .9, 1, 2)
             foot = low + 3 + near(2.2 * math.sin(math.pi * clamp(u, 0, 1)) + .8 * math.sin(x * 1.3))
-            for y in range(0, foot + 1):
+            for y in range(-3 + near(1.4 * math.sin(x * .8)), foot + 1):
                 t = .2 + .34 * col + .16 * math.sin(y * .31 + 2 * col) - .5 * (abs(u - .5) < .34 and y > 7) * (1 - abs(u - .5) * 2)
                 ch = 'abcdYXg'[step(t, -.46, -.12, .2, .5, .84, 1.2)]
                 if x in (x0 - 3, x1 + 2) or y == foot:
                     ch = 'O'
-                px[x, y] = (*PAL[ch], 255)
+                put(x, y, ch)
         for x in range(x0 - 7, x1 + 7):             # and it has come out over the threshold
             u = (x - (x0 + x1) / 2) / 17
             for y in range(low + 1, low + 1 + near(6 * math.sqrt(max(0, 1 - u * u)))):
-                px[x, y] = (*PAL['O' if y == low + near(6 * math.sqrt(max(0, 1 - u * u))) else 'gXYf'[(x * 3 + y * 5) % 4] if y < low + 3 else 'e'], 255)
-    for x in range(w):                              # rime along the foot of the wall
-        if i == 2 and not (x0 - 12 < x < x1 + 12):
+                put(x, y, 'O' if y == low + near(6 * math.sqrt(max(0, 1 - u * u))) else 'gXYf'[(x * 3 + y * 5) % 4] if y < low + 3 else 'e')
+    here = {(x, y) for x in range(x0 - 3, x1 + 3) for y in range(-4, 40) if px[x - X0, y - EAVES][3]}
+    for x in range(X0, X0 + WIDE):                  # rime along the foot of the wall, and on its head
+        head = eaves(x)
+        if head > 24 or i == 2 and not (x0 - 12 < x < x1 + 12):
             continue
         deep = near(1.6 + 1.1 * noise(x, .21, 0, 3)) - (i == 2) * 2
         for q in range(deep):
-            if not px[x, 27 + q][3] and not x0 <= x <= x1:
-                px[x, 27 + q] = (*PAL['k' if q == 0 else 'j' if q < deep - 1 else 'i'], 255)
-    x = 2
-    while x < w:                                    # and icicles from above
-        inside = x0 - 2 < x < x1
-        long = rnd.choice((4, 6, 8, 9, 12, 15)) * (.5 + .5 * abs(math.sin(x * .05 + .4)))
+            if (x, 27 + q) not in here and not x0 <= x <= x1:
+                put(x, 27 + q, 'k' if q == 0 else 'j' if q < deep - 1 else 'i')
+        if i < 2:
+            for q in range(near(2.6 + noise(x, .17, 2, 1))):
+                put(x, head + q, 'k' if q < 1 else 'j')
+    x = X0 + 2
+    while x < X0 + WIDE:                            # and icicles from its eaves, the longest of them down over the banners
+        head = eaves(x)
+        long = rnd.choice((6, 9, 11, 14, 18, 23, 29)) * (.55 + .45 * abs(math.sin(x * .05 + .4)))
+        if head > EAVES:
+            long = min(long, 26 - head)
         if i == 2:
-            long *= .45
-        if not inside or i == 2:
-            wide = 3 if long > 7 else 2
+            long *= .4
+        if long > 2:
+            wide = 3 if long > 9 else 2
             for y in range(near(long)):
                 k = y / long
-                for a in range(wide if k < .45 else max(1, wide - 1) if k < .8 else 1):
-                    if x + a < w:
-                        px[x + a, y] = (*PAL['g' if a == 0 else 'X' if a < wide - 1 else 'd'], 255)
-                if x + wide < w and k < .5 and wide > 2:
-                    px[x + wide, y] = (*PAL['O'], 255)
-            if x < w:
-                px[x, near(long)] = (*PAL['O' if i < 2 else 'X'], 255)
+                for a_ in range(wide if k < .45 else max(1, wide - 1) if k < .8 else 1):
+                    if (x + a_, head + 1 + y) not in here:
+                        put(x + a_, head + 1 + y, 'g' if a_ == 0 else 'X' if a_ < wide - 1 else 'd')
+                if k < .5 and wide > 2 and (x + wide, head + 1 + y) not in here:
+                    put(x + wide, head + 1 + y, 'O')
+            if (x, head + 1 + near(long)) not in here:
+                put(x, head + 1 + near(long), 'O' if i < 2 else 'X')
         x += rnd.choice((3, 4, 4, 5, 7)) + (i == 2) * 6
     if i == 1:
-        for line in ([(113, 0), (109, 6), (112, 12), (107, 18), (110, 25), (106, 33)], [(112, 12), (118, 15), (117, 22), (122, 28)], [(109, 6), (104, 9)], [(118, 15), (124, 11)]):
-            for a, b in zip(line, line[1:]):
-                for x, y in drawing._line(a, b):
-                    px[x, y] = (*PAL['g'], 255)
-                    px[x + 1, y] = (*PAL['o'], 255)
+        for line in ([(113, -3), (109, 4), (112, 11), (107, 18), (110, 25), (106, 33)], [(112, 11), (118, 15), (117, 22), (122, 28)], [(109, 4), (104, 7)], [(118, 15), (124, 11)]):
+            for a_, b_ in zip(line, line[1:]):
+                for x, y in drawing._line(a_, b_):
+                    put(x, y, 'g')
+                    put(x + 1, y, 'o')
     return im
 
 
-# ---- the floor, as the frost runs over it
-def ferns():
+# ---- all that is seen, as the frost runs over it
+def ferns(temple):
     """Frost ferns: from the butt of his spear long stems run out over the road, each bends as it goes, and off both sides of it, at sixty degrees, come its fronds, and theirs. When each bit of them is there."""
     rnd, res = random.Random(11), {}
 
@@ -503,35 +524,36 @@ def ferns():
         n, since, side = int(long), 0, 1
         for j in range(n):
             x, y, a, t = x + math.cos(a), y + math.sin(a) * .8, a + bend + rnd.uniform(-.02, .02), t + (1 if rank == 0 else 1.5)
-            if not (-6 < x < 246 and 26 < y < 310):
-                return
             q = near(x), near(y)
-            if q not in res or res[q][1] > rank:
+            if not (LEFT - 60 < x < RIGHT + 60 and 26 < y < FOOT + 20):
+                return
+            if temple.what(*q) not in (STANDS, WALL) and (q not in res or res[q][1] > rank):               # (it runs on behind what stands there)
                 res[q] = t, rank
             since += 1
-            if rank < 2 and since >= (7, 4)[rank]:
+            if rank < 2 and since >= (8, 4)[rank]:
                 since, side = 0, -side
                 left = (n - j) / n
-                grow(x, y, a + side * math.radians(58), ((30, 7)[rank]) * (.35 + .65 * left) * rnd.uniform(.7, 1.1), t, rank + 1, -side * (.012, .03)[rank])
-    for j, long in enumerate((150, 210, 235, 260, 270, 220, 150, 120, 100, 90)):
-        grow(*AT, math.radians((-18, 16, 40, 62, 84, 108, 134, 164, 200, 316)[j]), long, 0, 0, (.004, -.003, .002, -.0025, .002, -.002, .003, -.004, .006, -.006)[j])
+                grow(x, y, a + side * math.radians(58), ((40, 8)[rank]) * (.35 + .65 * left) * rnd.uniform(.7, 1.1), t, rank + 1, -side * (.010, .03)[rank])
+    for deg, long, bend in ((-13, 290, -.0006), (8, 330, .0014), (30, 330, .0004), (50, 300, -.0008), (72, 270, .0008), (97, 250, -.0012), (118, 260, .0010), (139, 270, -.0006),
+                            (160, 250, -.0008), (178, 230, .0018), (207, 170, .0016), (322, 90, -.006)):
+        grow(*AT, math.radians(deg), long, 0, 0, bend)
     return res
 
 
-def cold(rgb):
-    """The same floor, seen through ice."""
-    v = .3 * rgb[0] + .59 * rgb[1] + .11 * rgb[2]
-    return '567890'[step(v, 98, 132, 158, 176, 200)]
+def cold(rgb, steps=(98, 132, 158, 176, 200)):
+    """The same, seen through ice."""
+    return '567890'[step(.3 * rgb[0] + .59 * rgb[1] + .11 * rgb[2], *steps)]
 
 
 def frost():
-    floor = Image.open(out('sprites', 'arena', 'temple.png')).convert('RGB')
-    w, h = floor.size
-    px, foot = floor.load(), 31
-    lines = ferns()
+    """The floor first, and then what stands round it: rime on every upper edge of it, and on each clump of leaves."""
+    temple, foot, n = Temple(), 31, 6
+    lines = ferns(temple)
+    what = {(x, y): temple.what(x, y) for y in range(Y0 - 1, Y0 + HIGH) for x in range(X0, X0 + WIDE)}
+    here = {q for q, k in what.items() if q[1] >= Y0 and (q[1] >= foot or k == STANDS)}
     when, todo = {}, []
     for q, (t, rank) in lines.items():
-        if foot <= q[1] < h and 0 <= q[0] < w:
+        if q in here:
             when[q] = t
             heapq.heappush(todo, (t, q))
     while todo:                                     # from every line of it the ice closes over what lies between
@@ -540,28 +562,34 @@ def frost():
             continue
         for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             q = x + a, y + b
-            if foot <= q[1] < h and 0 <= q[0] < w and t + 2.4 < when.get(q, 1e9):
+            if q in here and t + 2.4 < when.get(q, 1e9):
                 when[q] = t + 2.4
                 heapq.heappush(todo, (t + 2.4, q))
-    last, n = max(when.values()), 6
-    res = Image.new('RGBA', (w * n, h))
+    last = max(t for (x, y), t in when.items() if LEFT <= x < RIGHT and foot <= y < FOOT)
+    ends = [last * ((f + 1) / (n - 1)) ** 1.25 for f in range(n - 1)] + [1e9]
+    res = Image.new('RGBA', (WIDE * 3, HIGH * 2))
     dpx = res.load()
     for (x, y), t in when.items():
-        base = cold(px[x, y])
+        c = temple.bare(x, y)
         rank = lines.get((x, y), (0, 9))[1]
-        calm = clamp(math.hypot((x - 120) / 100, (y - 180) / 120), 0, 1)                      # where he is fought there is less of it
-        ch = base
-        if rank == 0:
-            ch = 'i' if calm < .55 else 'j'
-        elif rank == 1:
-            ch = '0' if calm < .7 else 'i'
-        elif rank == 2 and calm > .4:
-            ch = '0' if base < '9' else 'i'
+        if what[x, y] == STANDS:
+            leaf = c[1] > c[0] + 8 and c[1] > c[2] + 8
+            ch = cold(c, (46, 62, 76, 90, 108)) if leaf else cold(c)
+            if what[x, y - 1] != STANDS or leaf and c[1] > 150 and (x + y) % 3:
+                ch = 'k' if what[x, y - 1] != STANDS and x % 3 else 'j'
+        else:
+            ch = base = cold(c)
+            calm = clamp(math.hypot((x - 120) / 165, (y - 180) / 120), 0, 1)                  # where he is fought there is less of it
+            if rank == 0:
+                ch = 'i' if calm < .55 else 'j'
+            elif rank == 1:
+                ch = '0' if calm < .7 else 'i'
+            elif rank == 2 and calm > .4:
+                ch = '0' if base < '9' else 'i'
         for f in range(n):
-            until = last * ((f + 1) / n) ** 1.25
-            if t <= until:
-                edge = f < n - 1 and t > until - 7
-                dpx[f * w + x, y] = (*INK['k' if edge and rank < 3 else 'j' if edge and (x + y) % 2 else ch], 255)
+            if t <= ends[f]:
+                edge = f < n - 1 and t > ends[f] - 7
+                dpx[f % 3 * WIDE + x - X0, f // 3 * HIGH + y - Y0] = (*darker(INK['k' if edge and rank < 3 else 'j' if edge and (x + y) % 2 else ch], x, y, over=TEMPLE_OVER), 255)
     return res
 
 

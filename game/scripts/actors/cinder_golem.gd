@@ -14,7 +14,7 @@ extends Boss
 const OWN := {
 	"works": [1992, 1992, "forge", []],
 	"sees": [560, 560, "idle", []],
-	"walks": [1500, 1200, "walk", []],
+	"walks": [2600, 2200, "walk", []],                 # (or until it is near)
 	"goes": [2600, 2600, "walk", []],                  # (or until it is there)
 	"raises": [620, 520, "klang_windup", [0, 1, 2, 3]],
 	"again": [415, 380, "klang_windup", [2, 3, 3]],
@@ -37,6 +37,7 @@ const OWN := {
 	"blows": [415, 415, "blow", [0, 1, 2, 2, 3]],
 	"chokes": [498, 498, "choke", [0, 1, 2, 3, 4, 5]],
 	"beats": [664, 664, "beat", [0, 1, 2, 3, 4, 4, 5, 5]],
+	"calls": [664, 664, "beat", [0, 1, 2, 3, 4, 4, 5, 5]],
 	"hauls": [668, 668, "haul", [0, 1, 2, 3]],
 	"pours": [1000, 1000, "haul", [3, 2, 3, 2, 3]],
 	"shakes": [830, 830, "shake", [0, 1, 2, 3, 4, 5]],
@@ -47,7 +48,7 @@ const TURNS := [["swords", "klang", "anvil", "bellows"], ["great", "swords", "kl
 const SOFT := {"dazed": 1.5, "stub": 1.5, "reels": 1.5, "bonked": 1.5, "chokes": 1.5}                                  # so much a blow does then
 const HURT := {"sword": 0.02, "forge": 0.055, "bonk": 0.05, "choke": 0.04, "great": 0.11}                              # of its HP: its own works
 const GROUND := Smithy.GROUND
-const ROOM := Rect2(38, 86, 164, 194)                  # where it stands
+const ROOM := Rect2(Stage.LEFT + 38, 86, 324, 194)                  # where it stands
 const SPOT := Vector2(120, 130)
 const HP := 1650
 const WALKS := [50.0, 58.0]                            # px a second,
@@ -66,6 +67,8 @@ const KLANGS := [1, 3]
 const BLOWS := [2, 3]                                  # and so many when it has come for that
 const THROWS := [3, 5]
 const BEHIND := Vector2(0, -15)                        # of the anvil: there it works
+const CALLS := 110.0                                   # px: when it is further off than this it calls it,
+const BESIDE := 56.0                                   # as near as this
 const FOLLOWS := [56.0, 62.0]                          # px a second: the shadow (he walks 76)
 const OVER := 320.0                                    # (and so fast it comes over to him, at first,
 const OVER_MS := 500                                   # so long)
@@ -126,6 +129,8 @@ func _ready() -> void:
 	shadow.texture = blob(77, 27)
 	marker.tone = Color8(0xE4, 0x30, 0x4C)             # (its fire is orange)
 	hall.texture = Game.tex(Smithy.SHEET % "hall")
+	hall.round_.texture = Game.tex(Smithy.SHEET % "forge")
+	hall.round_.hframes = 1
 	hall.material.set_shader_parameter("whole", 0)
 	hall.material.set_shader_parameter("trodden", 1)
 	hall.began = 0                                     # (it lies there already)
@@ -346,7 +351,12 @@ func _begin_turn(hero: Hero) -> void:
 			_aims_at(hero)
 			_enter("raises")
 		"anvil":
-			_goes(anvil.global_position + BEHIND, _lifts)
+			if (anvil.global_position + BEHIND).distance_to(global_position) > CALLS:
+				left_ = 0
+				aim = 2
+				_enter("calls")
+			else:
+				_goes(anvil.global_position + BEHIND, _lifts)
 		"bellows":
 			_fans(hero)
 			_enter("breathes")
@@ -533,13 +543,18 @@ func _own(t: int, hero: Hero) -> void:
 				Smithy.puff(get_parent(), global_position + MOUTH[dir] + Vector2(randf_range(-9, 9), randf_range(-4, 4)), 1 + randi() % 3)
 			if over:
 				_enter("dazed")
-		"beats":
+		"beats", "calls":
 			for i in 2:
 				if left_ == i and ms >= STEP_MS * (1 + 2 * i):
 					left_ += 1
 					Smithy.klangs(get_parent(), global_position + Vector2(0, 2), 40.0)
 					Game.shake(3 + i, 200)
-			if over:
+					if state == "calls" and i == 0:    # and its anvil comes to it
+						var off := anvil.global_position + BEHIND - global_position
+						anvil.comes(_place(global_position - BEHIND + off.limit_length(BESIDE)))
+			if over and state == "calls":
+				_goes(anvil.whither + BEHIND, _lifts)
+			elif over:
 				_rest(120)
 		"hauls":
 			for i in 2:
@@ -704,6 +719,8 @@ func scraps() -> void:
 # ---- The Anvil
 
 func _lifts(_hero: Hero) -> void:
+	if anvil.coming or anvil.how == Smithy.Anvil.HOPS:                    # (it isn't here yet)
+		return
 	anvil.held()
 	_enter("lifts")
 
@@ -735,7 +752,7 @@ func _lands(hero: Hero) -> void:
 		harms(hero, "anvil", at)
 	if Smithy.far(at, global_position) < BROAD:
 		stays = _long_of("stub")
-		anvil.hops(_place(global_position + Vector2(34.0 if at.x > global_position.x or global_position.x < 80.0 else -34.0, 18.0)), 80.0)
+		anvil.hops(_place(global_position + Vector2(34.0 if at.x > global_position.x or global_position.x < Stage.LEFT + 80.0 else -34.0, 18.0)), 80.0)
 		_bonk("bonk")
 		return
 	anvil.lands()
@@ -857,7 +874,7 @@ func _hammers(hero: Hero) -> void:
 		return
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
-		rays[i].mark(at_ + Vector2(side * 20.0, 0), 16.0, Vector2(side * 96.0, 0))
+		rays[i].mark(at_ + Vector2(side * 20.0, 0), 16.0, Vector2(side * 176.0, 0))
 		rays[i].lean = GROUND.y
 	marker.mark(at_, 22.0)
 	marker.lean = GROUND.y
@@ -886,7 +903,7 @@ func _shakes(hero: Hero) -> void:
 func _until(p: Vector2, way: Vector2) -> Vector2:
 	## So far it flies, into the wall's foot.
 	var q := p
-	for i in 70:
+	for i in 80:
 		if not Smithy.FLOOR.grow(11).has_point(q + way * 4.0):
 			break
 		q += way * 4.0
@@ -922,7 +939,7 @@ func on_death() -> void:
 func _free_it(hero: Hero) -> void:
 	## The Warden sits down by its anvil, and all that it never finished is done.
 	super(hero)
-	var spot := Vector2(clampf(0.0, 62.0 - global_position.x, 152.0 - global_position.x), 0)
+	var spot := Vector2(clampf(0.0, Stage.LEFT + 62.0 - global_position.x, Stage.RIGHT - 88.0 - global_position.x), 0)
 	var to := hero.global_position - global_position if hero else Vector2(0, 99)
 	if to.y > 0.0 and to.y < 40.0 and absf(to.x - spot.x - 10.0) < 76.0:
 		spot.y = maxf(-minf(40.0 - to.y, 24.0), 76.0 - global_position.y)

@@ -11,7 +11,7 @@ const SHEET := "enemies/avalanche-troll-%s.png"
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
 const NOBODY := Vector2(-99, -99)                      # the box of what one can walk through (Hero._eased_out)
-const FLOOR := Rect2(4, 40, 232, 260)                  # where a snowball can roll
+const FLOOR := Rect2(Stage.LEFT + 4, 40, 392, 260)     # where a snowball can roll
 const SIZES := [4.0, 6.0, 8.0, 11.0, 14.0, 17.0, 20.0] # px from a snowball's middle, as they are drawn
 const SMALL := 8.0                                     # up to that, one blow sends it back
 const LIT := Color8(0xE2, 0xEC, 0xFC)
@@ -90,11 +90,11 @@ class Once extends Node2D:
 class Snow extends Sprite2D:
 	## The floor, white after a while. What rolls over it takes it along, what walks over it treads it down, and it snows again.
 	enum { BARE = 0, TRODDEN = 128, WHITE = 255 }
-	const WIDE := 240
+	const WIDE := 400
 	const HIGH := 304
 	const TOP := 34                                    # px: there the floor begins
 	const SETTLES := 300                               # ms: a drawing in which it settles
-	const HEALS := [90, 40]                            # ms from one patch of new snow to the next
+	const HEALS := [54, 24]                            # ms from one patch of new snow to the next
 	const BOOT := 9.0                                  # px from one print to the next
 
 	var began := -1
@@ -104,6 +104,7 @@ class Snow extends Sprite2D:
 	var stale := false
 	var heals_at := 0
 	var trod := {}                                     # who walks there: where he trod last, and with which foot
+	var round_ := Sprite2D.new()                       # the trees, the stones and the grass that stand round it
 
 	func _init() -> void:
 		mask.fill(Color.WHITE)
@@ -112,6 +113,13 @@ class Snow extends Sprite2D:
 		centered = false
 		region_enabled = true
 		region_rect = Rect2(0, 0, WIDE, HIGH)
+		offset = Vector2(Stage.LEFT, 0)
+		round_.texture = Game.tex(SHEET % "far")
+		round_.centered = false
+		round_.offset = Stage.PICTURE
+		round_.hframes = 5
+		round_.show_behind_parent = true
+		add_child(round_)
 		z_index = -9                                   # over the floor, under the shadows and the markers
 		material = ShaderMaterial.new()
 		material.shader = preload("res://shaders/snowfloor.gdshader")
@@ -126,7 +134,7 @@ class Snow extends Sprite2D:
 
 	func on(p: Vector2) -> bool:
 		## There is snow there.
-		return Rect2(0, TOP, WIDE, HIGH - TOP).has_point(p) and mask.get_pixel(int(p.x), int(p.y)).r8 > 0
+		return Rect2(Stage.LEFT, TOP, WIDE, HIGH - TOP).has_point(p) and mask.get_pixel(int(p.x - Stage.LEFT), int(p.y)).r8 > 0
 
 	func share(at: Vector2, half: float, way: Vector2) -> float:
 		## How much of its way there is white, 0 to 1.
@@ -141,12 +149,12 @@ class Snow extends Sprite2D:
 		for y in range(-int(deep), int(deep) + 1):
 			var w := int(half * sqrt(maxf(0.0, 1.0 - y * y / (deep * deep))) + 0.5)
 			if int(at.y) + y >= TOP:
-				mask.fill_rect(Rect2i(int(at.x) - w, int(at.y) + y, 2 * w + 1, 1), Color8(to, to, to))
+				mask.fill_rect(Rect2i(int(at.x) - Stage.LEFT - w, int(at.y) + y, 2 * w + 1, 1), Color8(to, to, to))
 		stale = true
 
 	func white(y: int, x0: float, x1: float) -> void:
 		## New snow in one row of it.
-		mask.fill_rect(Rect2i(int(x0), y, int(x1 - x0) + 1, 1), Color.WHITE)
+		mask.fill_rect(Rect2i(int(x0) - Stage.LEFT, y, int(x1 - x0) + 1, 1), Color.WHITE)
 		stale = true
 
 	func walks(who: Node2D, every: float, apart: float, half: Vector2i) -> void:
@@ -161,7 +169,7 @@ class Snow extends Sprite2D:
 			for x in range(-half.x, half.x + 1):
 				var p := Vector2i(at) + Vector2i(x, y)
 				if (absi(x) < half.x or absi(y) < half.y or half.x < 2) and on(p):
-					mask.set_pixelv(p, Color8(TRODDEN, TRODDEN, TRODDEN))
+					mask.set_pixel(p.x - Stage.LEFT, p.y, Color8(TRODDEN, TRODDEN, TRODDEN))
 		stale = true
 
 	func _process(_dt: float) -> void:
@@ -170,10 +178,11 @@ class Snow extends Sprite2D:
 			return
 		var t := Game.now()
 		material.set_shader_parameter("stage", stage())
+		round_.frame = mini(stage(), round_.hframes - 1)
 		if stage() >= 4 and t >= heals_at:             # it snows into the tracks
 			heals_at = t + int(HEALS[int(hard)])
 			for tries in 14:
-				var p := Vector2(randf_range(2, WIDE - 2), randf_range(TOP + 4, HIGH - 2))
+				var p := Vector2(randf_range(Stage.LEFT + 2, Stage.RIGHT - 2), randf_range(TOP + 4, HIGH - 2))
 				if not on(p):
 					turns(p, randf_range(2.0, 5.0), WHITE)
 					break
@@ -185,27 +194,30 @@ class Snow extends Sprite2D:
 class Flakes extends Node2D:
 	## It snows: far ones, small and slow, and near ones.
 	const TONES := [Color8(0x9A, 0xAE, 0xD6), Color8(0xC4, 0xD4, 0xF0), Color8(0xFF, 0xFF, 0xFF)]
+	const EVERY := 1860.0                              # px of the screen for each of them, if there are 46 (`many`)
 	var many := 0
 	var wind := -7.0
 	var fresh := true
 	var bits: Array = []                               # of each: where, how near it is, and where in its sway
+	var sky := Rect2(Vector2(Stage.MIDDLE, 152) - Game.view() / 2.0 - Vector2(20, 6), Game.view() + Vector2(40, 12))         # it snows on all that is seen
 
 	func _init() -> void:
 		z_index = 6
 
 	func _process(dt: float) -> void:
-		while bits.size() < many and (bits.is_empty() or fresh):
-			bits.append([Vector2(randf() * 260.0, randf() * 300.0), randi() % 3, randf() * TAU])
+		var all := int(many * sky.get_area() / EVERY / 46.0)
+		while bits.size() < all and (bits.is_empty() or fresh):
+			bits.append([sky.position + Vector2(randf(), randf()) * sky.size, randi() % 3, randf() * TAU])
 		fresh = false
-		if bits.size() < many:                         # it snows harder now: they come in from above, one by one
-			bits.append([Vector2(randf() * 280.0, randf() * -40.0), randi() % 3, randf() * TAU])
+		for i in mini(3, all - bits.size()):           # it snows harder now: they come in from above, one by one
+			bits.append([sky.position + Vector2(randf() * sky.size.x, randf() * -40.0), randi() % 3, randf() * TAU])
 		var t := Game.now()
 		for b: Array in bits:
 			b[0] += Vector2(wind * (0.6 + 0.4 * b[1]) + 7.0 * sin(t * 0.0012 + b[2]), 26.0 + 17.0 * b[1] - 0.5 * wind) * dt
-			if b[0].y > 306.0:
-				b[0] = Vector2(randf() * 280.0 - (0.0 if wind < 0.0 else 40.0), -3.0)
-		if bits.size() > many:
-			bits.resize(maxi(many, bits.size() - 1))
+			if b[0].y > sky.end.y:
+				b[0] = sky.position + Vector2(randf() * (sky.size.x + 40.0) - (0.0 if wind < 0.0 else 40.0), 0.0)
+		if bits.size() > all:
+			bits.resize(maxi(all, bits.size() - 1))
 		queue_redraw()
 
 	func _draw() -> void:
@@ -221,6 +233,7 @@ class Cornice extends Sprite2D:
 		texture = Game.tex(SHEET % "cornice")
 		vframes = 7
 		centered = false
+		offset = Vector2(Stage.PICTURE.x, -24)         # (the wall's top is at y = -15)
 		z_index = -8
 		visible = false
 
@@ -500,7 +513,7 @@ class Ball extends Actor:
 	func lets_go() -> void:
 		if held == null:
 			return
-		held.global_position = global_position.clamp(Vector2(10, 46), Vector2(230, 296))
+		held.global_position = global_position.clamp(Vector2(Stage.LEFT + 10, 46), Vector2(Stage.RIGHT - 10, 296))
 		held.visible = true
 		held.touch_attack = false
 		held.set_physics_process(true)
@@ -561,7 +574,7 @@ class Ring extends Node2D:
 	const FLAT_ := Vector2(1, 0.66)                    # as the place on the floor that his fists strike
 	const FROM := 16.0
 	const FAST := 128.0                                # px a second
-	const FAR := 190.0
+	const FAR := 260.0
 	const BITES := 44.0                                # px: nearer to his fists it is too low to hurt anybody
 	const PUFFS := 60
 	const BAND := 7.0
@@ -600,7 +613,7 @@ class Ring extends Node2D:
 			var p := (Vector2.from_angle(TAU * i / PUFFS) * FLAT_ * r).round()
 			var at := global_position + p
 			if there[i]:
-				if not Rect2(2, 38, 236, 264).has_point(at):
+				if not Rect2(Stage.LEFT + 2, 38, 396, 264).has_point(at):
 					there[i] = false
 				elif r > 24.0 and cols.any(func(c): return c.grow(4.0).has_point(at)):
 					_stops(i)
@@ -699,7 +712,8 @@ class Slide extends Node2D:
 		y_sort_enabled = true
 		warning.texture = Game.tex(SHEET % "snow")     # (any: the shader paints it)
 		warning.region_enabled = true
-		warning.region_rect = Rect2(0, 0, 240, 304)
+		warning.region_rect = Rect2(0, 0, 400, 304)
+		warning.offset = Vector2(Stage.LEFT, 0)
 		warning.centered = false
 		warning.z_index = -6
 		warning.material = ShaderMaterial.new()

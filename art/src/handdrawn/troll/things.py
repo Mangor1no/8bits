@@ -11,8 +11,9 @@ All of it is snow, and all of it starts small and grows as it goes:
     sprites/enemies/avalanche-troll-angel.png     him, flat on his belly, in cells of 160 x 120, his middle at (80, 64): he lands (1), his arms and legs go up and down (5), he lies
                                                   there (2); below them his shadow as he comes down (5), and the print that he leaves (1)
     sprites/enemies/avalanche-troll-sleeper.png   the heap that he sleeps in, in cells of 112 x 96, its foot at (56, 72): it breathes (4), two eyes open (2), it shakes (2)
-    sprites/enemies/avalanche-troll-cornice.png   the snow that hangs over the back wall, 240 x 40: little, more, all of it (4), and how it cracks (3)
-    sprites/enemies/avalanche-troll-snow.png      the snow on the floor, 240 x 304: how it settles (4), all of it, and all of it trodden down
+    sprites/enemies/avalanche-troll-cornice.png   the snow that hangs over the back wall, 800 x 64: little, more, all of it (4), and how it cracks (3)
+    sprites/enemies/avalanche-troll-snow.png      the snow on the floor, 400 x 304: how it settles (4), all of it, and all of it trodden down
+    sprites/enemies/avalanche-troll-far.png       and on all that is seen beside it, 800 x 400: how it settles (4), and all of it
     sprites/enemies/avalanche-troll-caps.png      what of it lies on the two columns, in cells of 19 x 33
     sprites/enemies/avalanche-troll-clod.png      clods, in cells of 14 x 14: four of them; they turn (4), and lie there (2)
     sprites/enemies/avalanche-troll-word.png      what he says, letter by letter: G R U M B L E ! Z, in cells of 22 x 26, its foot at (11, 20), two drawings each
@@ -29,9 +30,9 @@ from contextlib import contextmanager
 from PIL import Image, ImageChops, ImageFilter
 
 from builders.common import out
-from handdrawn.siren.things import shrubs
 from lib.pen import Canvas, Part, compose, curve, flat, ribbon
 from lib.plate import Frame, along, look, step
+from lib.wide import FOOT, GRASS, HIGH, LEFT, RIGHT, STANDS, TEMPLE_OVER, WIDE, X0, Y0, Temple, darker, kept
 
 from . import drawing, skeleton
 from .drawing import SIDE, Eye, arm, ball, bobble, bulk, cap, cap_line, fringe, hand, head, hose, knit, leg, shag, skin, snow
@@ -466,8 +467,12 @@ def sleeper(i):
 
 
 # ---- the snow over the back wall
+OVER = 24                                           # px of it over y = 0: the wall's top is at y = -15
+
+
 def cornice(i):
-    w, h = 240, 40
+    """As long as the wall is, 800 px: its left end is at x = -280, its upper edge at y = -24."""
+    w, h = WIDE, OVER + 40
     im = Image.new('RGBA', (w, h))
     px = im.load()
     full = (.24, .5, .76, 1, 1, 1, 1)[i]
@@ -475,22 +480,28 @@ def cornice(i):
     ice = {x: rnd.uniform(.4, 1) for x in range(3, w, 1) if rnd.random() < .11}
 
     def lip(x):
-        return full * (21 + 3.4 * math.sin(x * .052 + 1) + 2.2 * math.sin(x * .13 + 2) + 1.3 * math.sin(x * .29)) + 1.5
+        return OVER + full * (21 + 3.4 * math.sin(x * .052 + 1) + 2.2 * math.sin(x * .13 + 2) + 1.3 * math.sin(x * .29)) + 1.5
+
+    def put(x, y, ch):
+        px[x, y] = (*darker(PAL[ch], x + X0, y - OVER), 255)
     for x in range(w):
         low = lip(x)
         turn = lip(x + 2) - lip(x - 2)              # which way its edge faces there
-        for y in range(h):
+        top = round(9 - 5 * full + 1.2 * math.sin(x * .037 + 2) + .8 * math.sin(x * .11))
+        for y in range(top, h):
             if y > low:
                 break
             u = low - y
             roll = min(1, u / (9 * full + 2))       # it bulges, and bends back under itself
             light = 1.25 * roll - .42 - .14 * turn + .1 * math.sin(x * .21 + y * .5) + .07 * math.sin(x * .07 - y * .3)
             ch = 'abcde'[step(light, -.2, .12, .46, .78)]
-            if u < 1:
+            if u < 1 or y == top:
                 ch = 'O'
             elif u < 2.2:
                 ch = 'a'
-            px[x, y] = (*PAL[ch], 255)
+            elif y == top + 1:
+                ch = 'c'
+            put(x, y, ch)
     for x, k in ice.items():                        # icicles
         if full < .4:
             continue
@@ -498,41 +509,21 @@ def cornice(i):
         for y in range(top, min(h, top + long + 2)):
             for a, ch in ((0, 'd' if y < top + long else 'c'), (1, 'b')) if y < top + long * .55 else ((0, 'c'),):
                 if x + a < w:
-                    px[x + a, y] = (*PAL[ch], 255)
+                    put(x + a, y, ch)
     if i > 3:                                       # the crown line: it runs out from the middle, and all below it hangs loose
-        reach = (46, 88, 124)[i - 4]
-        for x in range(max(0, 120 - reach), min(w, 120 + reach)):
-            y = 8 + round(2.4 * math.sin(x * .19) + 1.7 * math.sin(x * .47 + 1) + (x % 5 == 0))
-            thick = 2 if abs(x - 120) < reach - 12 else 1
+        reach = (76, 146, 206)[i - 4]
+        for x in range(120 - X0 - reach, 120 - X0 + reach):
+            y = OVER + 8 + round(2.4 * math.sin(x * .19) + 1.7 * math.sin(x * .47 + 1) + (x % 5 == 0))
+            thick = 2 if abs(x - 120 + X0) < reach - 18 else 1
             for q in range(thick):
-                px[x, y + q] = (*PAL['O' if q < 1 else 'o'], 255)
-            px[x, y + thick] = (*PAL['e'], 255)
+                put(x, y + q, 'O' if q < 1 else 'o')
+            put(x, y + thick, 'e')
     return im
 
 
-# ---- the snow on the floor, and on all that stands on it
-BOXES = [(8, 24, 52, 56), (148, 24, 188, 60), (204, 22, 228, 50)]                    # jars and rubble along the wall
-
-
-def stands(floor):
-    """What is higher than the snow."""
-    px = floor.convert('RGB').load()
-    plain = {px[x, y] for x in range(56, 146) for y in range(66, 290)}
-    res = shrubs(floor)
-    for x0, y0, x1, y1 in BOXES:
-        got = {(x, y) for x in range(x0, x1) for y in range(y0, y1) if px[x, y] not in plain}
-        grown = {(x + a, y + b) for x, y in got for a in (-1, 0, 1) for b in (-1, 0, 1)}
-        for q in list(got):
-            if sum((q[0] + a, q[1] + b) in got for a in (-1, 0, 1) for b in (-1, 0, 1)) < 5:
-                got.discard(q)                      # a grain of sand
-        closed = {q for q in grown if sum((q[0] + a, q[1] + b) in got for a in (-1, 0, 1) for b in (-1, 0, 1)) >= 5}
-        res |= {q for q in got | closed if (y0 + 6 <= q[1] or px[q] not in plain) and not (x0 == 148 and q[0] > 176 + 2 * math.sin(q[1] * .7) - (q[1] - 44) * .1)}        # (the rubble is cut off straight there: snow lies over that)
-    return res
-
-
-def capped(high, x, y):
-    """Snow on its upper edges."""
-    return any((x, y - k) not in high for k in range(1, 3 + int(1.2 + 1.2 * math.sin(x * .9))))
+# ---- the snow on the floor, and on all that stands round it
+WALL = 31                                           # px: the foot of the back wall
+COLD = (70, 84, 140)                                # what isn't white is blue: the light comes off the snow
 
 
 def drift(x, y):
@@ -540,26 +531,31 @@ def drift(x, y):
     return math.sin(x * .043 + 1.7 * math.sin(y * .026 + 1) + .4) + .9 * math.sin(y * .061 - 1.3 * math.sin(x * .031) + 2) + .34 * math.sin(x * .11 + y * .083 + 1.2 * math.sin(y * .05))
 
 
-def ground():
-    floor = Image.open(out('sprites', 'arena', 'temple.png'))
-    w, h = floor.size
-    high = stands(floor)
-    foot = 31                                       # the wall's
-    res = Image.new('RGBA', (w * 6, h))
-    dpx = res.load()
-    rnd = random.Random(12)
-    seeds = [(rnd.uniform(0, w), rnd.uniform(30, h), rnd.random()) for _ in range(90)]
+def _cooler(c, k):
+    return tuple(round(v + (n - v) * k) for v, n in zip(c, COLD))
+
+
+def _snowed():
+    """All of the temple, snowed in: of each place its colour, whether the snow there can be trodden down, and when it is white (0 to 4)."""
+    temple, rnd = Temple(), random.Random(12)
+    what = {(x, y): temple.what(x, y) for y in range(Y0 - 6, Y0 + HIGH + 3) for x in range(X0 - 3, X0 + WIDE + 3)}
+    seeds = {}
+    for _ in range(440):
+        a, b, c = rnd.uniform(X0, X0 + WIDE), rnd.uniform(30, Y0 + HIGH), rnd.random()
+        seeds.setdefault((int(a // 40), int(b // 40)), []).append((a, b, c))
     marks = {}                                      # little hollows, and lumps with their shade
-    for _ in range(120):
-        x, y, long = rnd.randrange(w), rnd.randrange(foot, h), rnd.choice((2, 3, 3, 4))
+    for _ in range(560):
+        x, y, long = rnd.randrange(X0, X0 + WIDE), rnd.randrange(WALL, Y0 + HIGH), rnd.choice((2, 3, 3, 4))
         for q in range(long):
             marks[x + q, y] = '7'
             if 0 < q < long - 1 or long < 3:
                 marks[x + q, y - 1] = '9'
-    for y in range(foot, h):
-        for x in range(w):
-            up = (x, y) in high
-            if up and not capped(high, x, y):
+    res = {}
+    for y in range(Y0, Y0 + HIGH):
+        for x in range(X0, X0 + WIDE):
+            kind = what[x, y]
+            up = kind == STANDS
+            if y < WALL and not up:                 # (the wall itself stays bare)
                 continue
             slope = drift(x - 1.5, y - 1.5) - drift(x + 1.5, y + 1.5)                   # the light comes from the upper left
             ch = '9' if slope < -.17 else '7' if slope > .19 else '8'
@@ -567,20 +563,75 @@ def ground():
                 ch = marks[x, y]
             elif ch != '7' and (x * 7 + y * 13) % 97 == 0 and (x * 3 + y * 5) % 11 < 3:
                 ch = 'X'                            # it glitters
-            near_high = not up and any((x + a, y + b) in high for a, b in ((-1, -1), (0, -1), (-1, 0), (0, -2)))
-            if near_high:
-                ch = '7'                            # in the lee of what stands there
+            colour = None
             if up:
-                ch = 'X' if (x, y - 1) not in high else '9'
-            elif y < foot + 3:
-                ch = '6' if y < foot + 1 else '7'
-            when = min(math.hypot(x - a, (y - b) * 1.5) + 26 * c for a, b, c in seeds) / 9.4 + .4 * math.sin(x * .6) * math.sin(y * .7)
-            for f in range(4):
-                if when < f + .6 or up and f > 0:
-                    dpx[f * w + x, y] = (*INK[ch if f > 1 else '7' if ch != 'X' else '8'], 255)
-            dpx[4 * w + x, y] = (*INK[ch], 255)
-            t = 'Y' if (x * 5 + y * 3) % 7 == 0 or ch == '7' else 'Z'
-            dpx[5 * w + x, y] = (*INK[t if not up else ch], 255)
+                c = temple.bare(x, y)
+                capped = any(what[x, y - k] != STANDS for k in range(1, 3 + int(1.2 + 1.2 * math.sin(x * .9))))
+                if capped:                          # snow on its upper edges
+                    ch = 'X' if what[x, y - 1] != STANDS else '9'
+                elif c[1] > c[0] + 8 and c[1] > c[2] + 8:                                 # leaves: it lies on every clump that the light falls on
+                    bright = .3 * c[0] + .59 * c[1] + .11 * c[2]
+                    if bright > 92:
+                        ch = 'X' if bright > 112 else '9'
+                    elif bright > 74:
+                        ch = '7'
+                    else:
+                        colour = _cooler(c, .3)
+                elif max(c) - min(c) < 34 and 118 < c[1] < 196 and temple.bare(x, y - 2)[1] < c[1] - 26:       # stone: on each ledge that looks up
+                    ch = '9'
+                else:
+                    colour = _cooler(c, .16)
+            elif kind == GRASS:                     # it lies over the grass as well: only the blades at its edge look out
+                near = min((abs(a) + abs(b) for a in range(-2, 3) for b in range(-2, 3) if what[x + a, y + b] == 0), default=9)
+                tuft = math.sin(x * .41 + 1.7 * math.sin(y * .23)) + math.sin(y * .37 - 1.1 * math.sin(x * .19) + 2)                 # (in tufts, or it is a line)
+                if near <= 2 and tuft > -.35 or near < 4 and tuft > .8 or (x * 13 + y * 7) % 61 == 0 and x * y % 3 == 0:
+                    colour = _cooler(temple.bare(x, y), .42)
+                elif near < 5:
+                    ch = '9'
+            elif any(what[x + a, y + b] == STANDS for a, b in ((-1, -1), (0, -1), (-1, 0), (0, -2))):
+                ch = '7'                            # in the lee of what stands there
+            elif y < WALL + 3:
+                ch = '6' if y < WALL + 1 else '7'
+            i, j = x // 40, y // 40
+            near = min((math.hypot(x - a, (y - b) * 1.5) + 26 * c for p in range(i - 2, i + 3) for q in range(j - 2, j + 3) for a, b, c in seeds.get((p, q), ())), default=99)
+            res[x, y] = ch, colour, not up and colour is None, near / 9.4 + .4 * math.sin(x * .6) * math.sin(y * .7), up
+    return res
+
+
+def _still(f, ch, when, up):
+    """The tone of a snowy place while it settles, in the f-th of its first four drawings (None: nothing lies there yet)."""
+    return (ch if f > 1 else '7' if ch != 'X' else '8') if when < f + .6 or up and f > 0 else None
+
+
+def ground():
+    """The fight's floor, 400 px of it: how the snow settles (4), all of it, and all of it trodden down."""
+    w, h = RIGHT - LEFT, FOOT
+    res = Image.new('RGBA', (w * 6, h))
+    px = res.load()
+    for (x, y), (ch, colour, soft, when, up) in _snowed().items():
+        if not (LEFT <= x < RIGHT and 0 <= y < FOOT):
+            continue
+        for f in range(4):
+            tone = _still(f, ch, when, up)
+            if tone:
+                px[f * w + x - LEFT, y] = (*(colour or INK[tone]), 255)
+        px[4 * w + x - LEFT, y] = (*(colour or INK[ch]), 255)
+        t = 'Y' if (x * 5 + y * 3) % 7 == 0 or ch == '7' else 'Z'
+        px[5 * w + x - LEFT, y] = (*(colour or INK[t if soft else ch]), 255)
+    return res
+
+
+def far():
+    """All that lies round the floor, 800 x 400: how it is snowed in (4), and all of it white."""
+    res = Image.new('RGBA', (WIDE * 5, HIGH))
+    px = res.load()
+    for (x, y), (ch, colour, _, when, up) in _snowed().items():
+        if LEFT <= x < RIGHT and 0 <= y < FOOT or kept(x, y, over=TEMPLE_OVER) < .02:
+            continue
+        for f in range(5):
+            tone = ch if f == 4 else _still(f, ch, when, up)
+            if tone:
+                px[f * WIDE + x - X0, y - Y0] = (*darker(colour or INK[tone], x, y, over=TEMPLE_OVER), 255)
     return res
 
 
@@ -644,6 +695,7 @@ ROWS = {'ball': [[(him, k, w, i) for i in range(8)] for k in range(3) for w in r
         'sleeper': [[(sleeper, i) for i in range(8)]],
         'cornice': [[(cornice, i)] for i in range(7)],
         'snow': [[(ground,)]],
+        'far': [[(far,)]],
         'caps': [[(caps, k) for k in range(2)]],
         'clod': [[(clod, k, i) for i in range(6)] for k in range(4)],
         'word': [[(word, ch, i) for ch in LETTERS for i in range(2)]]}

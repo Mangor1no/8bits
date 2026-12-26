@@ -7,7 +7,7 @@
 'use strict';
 
 const BK_SHAPES = ['chain', 'slashes', 'blackout', 'visit', 'sunrise'];
-const BK_PIC = Object.fromEntries(['dial', 'feet', 'ring', 'flare', 'sun', 'flame', 'clang', 'page', 'word', 'glow', 'beacon', 'snow', 'caps', 'guard'].map(k => [k, `enemies/black-knight-${k}.png`]));
+const BK_PIC = Object.fromEntries(['dial', 'feet', 'ring', 'flare', 'sun', 'flame', 'clang', 'page', 'word', 'glow', 'beacon', 'peak', 'snow', 'caps', 'guard'].map(k => [k, `enemies/black-knight-${k}.png`]));
 const BK_FRIENDS = Object.fromEntries(['thorga', 'wren', 'coralie', 'bramble'].map(k => [k, `companions/${k}.png`]));
 // his states: ms in the first and the second half of the duel, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own)
 const BK_OWN = {
@@ -25,7 +25,7 @@ const BK_TURNS = [['chain', 'flare', 'dawn', 'lantern'], ['flare', 'lantern', 'd
 const BK_PAGES = { chain: 0, flare: 1, lantern: 2, visit: 2, dawn: 3 }, BK_STROKES = ['cut', 'back', 'fall'];
 const BK_STEP = 83, BK_FLAT = 0.62;                    // ms: a drawing; the ground lies so flat
 const BK_WIDE = 84, BK_NEAR = 32, BK_ARC = 80.2, BK_SUN = 94;                                             // px: the circle, so far his sword reaches; and here one stands; degrees: so far to either side goes a cut; px: and so far the Dawnbreaker
-const BK_SPOT = [120, 112], BK_ROOM = [88, 94, 152, 246], BK_MIDDLE = [120, 172], BK_FIELD = [22, 84, 218, 286];       // before the Frost Beacon; there he takes his stance, and rather here than at the edge; and as far as this he comes
+const BK_SPOT = [120, 112], BK_ROOM = [CB.L + 88, 94, CB.R - 88, 246], BK_MIDDLE = [120, 172], BK_FIELD = [CB.L + 22, 84, CB.R - 22, 286];       // before the Frost Beacon; there he takes his stance, and rather here than at the edge; and as far as this he comes
 const BK_PLACES = [0, 1, 2, 3, 4];                     // where one can stand: to his right, and on round before him (behind his back one would not see them)
 const BK_FEET = 13, BK_LEAD = 850, BK_LATE = 130;      // px: so exactly one has to stand; ms: so long the ring closes, and Lio may just have been there
 const BK_FAST = 0.16, BK_HOME = 0.22, BK_REPLY = 0.253, BK_BROAD = 18;                                    // px a ms: a cut that has left the blade; turned, on its way back; a stroke that goes back; px: its lane, to either side
@@ -62,7 +62,7 @@ function bkStart(e, A) {
 function bkEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb.g; e.outside = st === 'waits' || st === 'turns'; }              // (nobody can strike him then)
 function bkRests(e, a, ms) { const K = bkOf(); K.mark = null; K.still = false; a.end = cb.g; a.rest = ms; }
 function bkBegins(e, a) {                              // he stands before the Frost Beacon, his lantern in his hand, and his back to Lio
-  const K = bkOf(); K.on = true; e.away = false; [e.x, e.y] = BK_SPOT; e.aim = 270; e.view = e.want = glDir(270); K.flakes = Array.from({ length: K.many }, () => [Math.random() * 260, Math.random() * 300, Math.floor(Math.random() * 3), Math.random() * 6.283]);
+  const K = bkOf(); K.on = true; e.away = false; [e.x, e.y] = BK_SPOT; e.aim = 270; e.view = e.want = glDir(270); K.flakes = Array.from({ length: avMany(K) }, () => [STAGE.X + Math.random() * STAGE.W, Math.random() * 300, Math.floor(Math.random() * 3), Math.random() * 6.283]);
   bdAdd({ duel: 'sky', over: true, update: step => { if (!K.still) avFlies(step, K); }, draw: ctx => avFlakes(ctx, K) });
   bdAdd({ duel: 'sky', over: true, draw: ctx => bkNight(ctx) });
   avCols().forEach((c, i) => bdAdd({ duel: 'sky', sortY: () => c.y1 + 0.1, draw: ctx => { if ($('ground').value.startsWith('temple')) blit(ctx, BK_PIC.caps, i * 19, 0, 19, 33, Math.round(c.x) - 9, c.y1 - 30); } }));
@@ -119,7 +119,7 @@ function bkHurt(e, h, notes) {                         // a blow on him (cbHit):
 
 // ---- a lesson
 function bkOpens(e, a) {                               // what he does is in the journal
-  const K = bkOf(); K.page?.goes(); K.page = bkPage(bdHeld(e.x + (cb.hero.x >= e.x ? -48 : 48), 24, 216), Math.max(44, e.y - 62), BK_PAGES[a.A.id]);
+  const K = bkOf(); K.page?.goes(); K.page = bkPage(bdHeld(e.x + (cb.hero.x >= e.x ? -48 : 48), CB.L + 24, CB.R - 24), Math.max(44, e.y - 62), BK_PAGES[a.A.id]);
 }
 function bkStance(e, a) {                              // the circle opens round him, and in it lies what comes
   const K = bkOf(), h = cb.hero, move = a.A.id, p = bkHalf(e); e.x = Math.round(e.x); e.y = Math.round(e.y); K.good = K.stroke = 0; K.need = move === 'chain' ? 3 : 1; K.places = []; K.feet = [];
@@ -180,15 +180,15 @@ function bkLunges(e, a, ms) {
 const bkDark = () => { const [from, to] = bkOf().dark; return from !== null && (to === null || cb.g - to < 340); };
 function bkLight() { const D = bkOf().dark; if (D[0] !== null && D[1] === null) D[1] = cb.g; }                  // it opens again
 function bkShuts(ctx, mx, my, wide) {                  // all is dark but for so many px round there, in hard steps with a checker between them (dark.gdshader)
-  const t = cb.g / 1000, W = CB.W + 8, rows = { deep: [], dusk: [], some: [] };
+  const t = cb.g / 1000, left = STAGE.X - 8, right = STAGE.X + STAGE.W + 8, rows = { deep: [], dusk: [], some: [] };
   for (let y = -8; y < CB.H + 8; y++) for (const s of [-1, 1]) {
-    const dy = (y - my) / 0.8, a = Math.atan2(dy, s * Math.sqrt(Math.max(1, wide * wide - dy * dy))), r = wide - 2 * Math.sin(a * 5 + t * 2) - 1.2 * Math.sin(a * 11 - t * 3.1), at = q => { const d = (r + q) * (r + q) - dy * dy; return r + q > 0 && d > 0 ? Math.round(Math.sqrt(d)) : 0; }, [a0, a1, a2, a3] = [at(0), at(5), at(11), at(16)], edge = s > 0 ? W - mx : mx + 8;
+    const dy = (y - my) / 0.8, a = Math.atan2(dy, s * Math.sqrt(Math.max(1, wide * wide - dy * dy))), r = wide - 2 * Math.sin(a * 5 + t * 2) - 1.2 * Math.sin(a * 11 - t * 3.1), at = q => { const d = (r + q) * (r + q) - dy * dy; return r + q > 0 && d > 0 ? Math.round(Math.sqrt(d)) : 0; }, [a0, a1, a2, a3] = [at(0), at(5), at(11), at(16)], edge = s > 0 ? right - mx : mx - left;
     for (const [k, p, q] of [['deep', a2, edge], ['some', a2, a3], ['dusk', a1, a2], ['some', a0, a1]]) { const lo = Math.min(p, edge), n = Math.min(q, edge) - lo; if (n > 0) rows[k].push([s > 0 ? mx + lo : mx - lo - n, y, n]); }
   }
   for (const [k, tone] of [['deep', '#090712'], ['dusk', '#1b1432'], ['some', null]]) { ctx.fillStyle = tone ?? lcChecker(ctx, '#1b1432'); ctx.beginPath(); for (const [x, y, n] of rows[k]) ctx.rect(x, y, n, 1); ctx.fill(); }
 }
 function bkNight(ctx) {                                // all but the light that Lio carries; and over it two eyes and a flame, and what is red
-  const K = cb.duel, h = cb.hero, e = bkIt(); if (!K || !e || !bkDark()) return; const [from, to] = K.dark; bkShuts(ctx, Math.round(h.x), Math.round(h.y) - 12, 47 + 203 * (to !== null ? bdHeld((cb.g - to) / 340, 0, 1) ** 2 : (1 - bdHeld((cb.g - from) / 620, 0, 1)) ** 2));
+  const K = cb.duel, h = cb.hero, e = bkIt(); if (!K || !e || !bkDark()) return; const [from, to] = K.dark; bkShuts(ctx, Math.round(h.x), Math.round(h.y) - 12, 47 + 373 * (to !== null ? bdHeld((cb.g - to) / 340, 0, 1) ** 2 : (1 - bdHeld((cb.g - from) / 620, 0, 1)) ** 2));
   const a = bkAct(e); if (a && !e.dead) { const [act, f] = bkPose(e, a), col = act === 'lunge_windup' ? 8 + Math.min(2, f) : act === 'walk' ? f % 8 : act === 'idle' || act === 'dark' ? 0 : -1; if (col >= 0) blit(ctx, BK_PIC.glow, col * 128, (e.view ?? 0) * 128, 128, 128, Math.round(e.x) - 64, Math.round(e.y) - 104); }
   K.mark?.draw(ctx); for (const o of bkAll('feet')) o.paint(ctx);
 }
@@ -243,15 +243,15 @@ function bkOnce(name, w, h, ax, ay, n, row, ms, x, y, late = 0, over = false) { 
 const bkFlame = (x, y, gold, late = 0) => bkOnce('flame', 20, 32, 10, 28, 6, gold ? 1 : 0, 75, x, y, late), bkClang = (x, y) => bkOnce('clang', 104, 88, 52, 48, 6, 0, 58, x, y, 0, true);
 const bkSpeaks = (e, text, holds) => { bkSays(e.x, e.y - 98, text, holds); };
 function bkSays(x, y, text, holds = 1100, theirs = false) {             // the few words that he says: they come letter by letter, stand there, and the wind has them
-  for (const o of bkAll('word')) o.until = cb.g; const g0 = cb.g, at = []; let long = 0; for (const c of text) { at.push(long); long += c === ' ' ? 3 : BK_LONG[BK_LETTERS.indexOf(c)] + 2; } x = Math.round(bdHeld(x - long / 2, 6, Math.max(6, 234 - long))); y = Math.round(Math.max(21, y));
+  for (const o of bkAll('word')) o.until = cb.g; const g0 = cb.g, at = []; let long = 0; for (const c of text) { at.push(long); long += c === ' ' ? 3 : BK_LONG[BK_LETTERS.indexOf(c)] + 2; } x = Math.round(bdHeld(x - long / 2, CB.L + 6, CB.R - 6 - long)); y = Math.round(Math.max(21, y));
   bdAdd({ duel: 'word', over: true, until: g0 + text.length * 90 + holds + 400, draw: ctx => { for (let i = 0; i < text.length; i++) {
     const ms = cb.g - g0 - i * 45, late = ms - holds - (text.length - i) * 12; if (ms < 0 || late > 320 || text[i] === ' ') continue; const dx = late > 0 ? -0.0009 * late * late : 0, dy = (ms < 60 ? 2 : 0) + (late > 0 ? -0.00025 * late * late + 2 * Math.sin(late * 0.02 + i) : 0); blit(ctx, BK_PIC.word, BK_LETTERS.indexOf(text[i]) * 12, theirs ? 14 : 0, 12, 14, x + at[i] - 2 + dx, y + dy); } } });
 }
 
 // ---- the ground: night, and snow. It is trodden down where they walk, and it snows into the prints
 function bkSnow(path = BK_PIC.snow) {
-  const p = Object.assign(document.createElement('canvas'), { width: CB.W, height: CB.H }).getContext('2d'), S = { laid: false, prints: [], steps: new Map() }, lay = ([x, y, w], half, deep = 1) => { for (let j = -deep; j <= deep; j++) { const r = deep > 1 ? Math.round(w * Math.sqrt(1 - (j / (deep + 0.4)) ** 2)) : w > 1 && j ? w - 1 : w; p.drawImage(img(path), half * CB.W + x - r, y + j, 2 * r + 1, 1, x - r, y + j, 2 * r + 1, 1); } };
-  S.treads = (x, y, w) => { if (S.laid && x > 4 && x < CB.W - 5 && y > 36 && y < CB.H - 2) { S.prints.push([x, y, w, cb.g]); lay(S.prints.at(-1), 1); } };
+  const p = Object.assign(document.createElement('canvas'), { width: CB.W, height: CB.H }).getContext('2d'), S = { laid: false, prints: [], steps: new Map() }, lay = ([x, y, w], half, deep = 1) => { for (let j = -deep; j <= deep; j++) { const r = deep > 1 ? Math.round(w * Math.sqrt(1 - (j / (deep + 0.4)) ** 2)) : w > 1 && j ? w - 1 : w; p.drawImage(img(path), half * CB.W + x - CB.L - r, y + j, 2 * r + 1, 1, x - CB.L - r, y + j, 2 * r + 1, 1); } };
+  S.treads = (x, y, w) => { if (S.laid && x > CB.L + 4 && x < CB.R - 5 && y > 36 && y < CB.H - 2) { S.prints.push([x, y, w, cb.g]); lay(S.prints.at(-1), 1); } };
   S.turns = (x, y, r) => { if (S.laid && y > 36) lay([Math.round(x), Math.round(y), Math.round(r)], 1, Math.max(1, Math.floor(r * 0.6))); };             // (a round spot of the other half, for good)
   S.clears = there => { S.prints = S.prints.filter(q => { const goes = there(q[0], q[1]); if (goes) lay(q, 0); return !goes; }); };
   S.seen = () => { const im = img(path); if (!S.laid && ready(im)) { S.laid = true; p.drawImage(im, 0, 0, CB.W, CB.H, 0, 0, CB.W, CB.H); } while (S.prints.length && cb.g - S.prints[0][3] > BK_COLD) lay(S.prints.shift(), 0); return S.laid ? p.canvas : null; }; return S;
@@ -261,7 +261,7 @@ function bkTreads(who, every, apart, wide, S = bkOf().snow) {           // one p
   const [ux, uy] = bdUnit(dx, dy); S.treads(Math.round(who.x + uy * apart * last[2]), Math.round(who.y - ux * apart * last[2] * 0.6), wide);
 }
 function bkFloor(ctx) {                                // over the floor, under everyone: the snow, the Frost Beacon, the circle, the journal, what is red, and where to stand
-  const K = cb.duel; if (!K?.on) return; const snow = K.snow.seen(); if (snow) ctx.drawImage(snow, 0, 0); blit(ctx, BK_PIC.beacon, Math.max(0, Math.floor(cb.g / 160) % 22 - 18) * 72, 0, 72, 72, 84, -12);
+  const K = cb.duel; if (!K?.on) return; const snow = K.snow.seen(); cbPic(ctx, BK_PIC.peak); if (snow) ctx.drawImage(snow, CB.L, 0); blit(ctx, BK_PIC.beacon, Math.max(0, Math.floor(cb.g / 160) % 22 - 18) * 72, 0, 72, 72, 84, -12);
   for (const [x, y] of K.frost) { ctx.fillStyle = '#9ab8e4'; ctx.fillRect(x - 2, y - 1, 4, 2); ctx.fillStyle = '#eef8ff'; ctx.fillRect(x - 1, y - 1, 2, 1); }                    // what is left of him: frost, where he trod
   const things = cb.objs.filter(o => o.duel && o.floor && o.until > cb.g).sort((p, q) => p.layer - q.layer); for (const o of things) if (o.layer < 3) o.floor(ctx); if (!bkDark()) K.mark?.draw(ctx); for (const o of things) if (o.layer > 3) o.floor(ctx);
 }
@@ -273,7 +273,7 @@ function bkFades(p, size, gone = cb.duel?.gone ?? 0) {  // the blizzard has him:
 function bkEnds(e) {                                   // (gbScripted)
   const K = bkOf(), h = cb.hero, a = e.act = { kind: 'duel', A: { id: 'draw', name: 'nobody wins' }, g0: cb.g, hit: Infinity, end: Infinity, x: e.x, y: e.y, struck: true }; e.scripted = true; e.hp = Math.round(e.max * BOSSES[e.boss].script.at); K.mark = null; K.still = false; bkLight(); K.page?.goes(); K.dial?.goes();
   for (const o of cb.objs) if (o.until > cb.g && !['sky', 'once', 'dial', 'page'].includes(o.duel)) { if (o.duel && o.goes) o.goes(); o.until = cb.g; } for (const o of cb.anims) if (o.loop || o.follow || o.until > cb.g + 300) o.until = cb.g + 200;           // (of Lio's own things, too: nothing burns or spins between the two of them now)
-  K.side = h.x >= e.x ? 1 : -1; const [x, y] = avKept(K.side > 0 ? [76, 108, 150, 236] : [90, 108, 164, 236], e.x, e.y); K.goal = bkClear(x + BK_BESIDE * K.side, y + 2).map(Math.round); K.thrown = [h.x, h.y]; K.lio = { x: h.x, y: h.y - 2, cuts() {} };
+  K.side = h.x >= e.x ? 1 : -1; const [x, y] = avKept(K.side > 0 ? [CB.L + 76, 108, CB.R - 90, 236] : [CB.L + 90, 108, CB.R - 76, 236], e.x, e.y); K.goal = bkClear(x + BK_BESIDE * K.side, y + 2).map(Math.round); K.thrown = [h.x, h.y]; K.lio = { x: h.x, y: h.y - 2, cuts() {} };
   Object.assign(h, { held: { by: K.lio, until: Infinity }, seq: null, slide: null, knock: null, toss: null, ride: null, hidden: null, mode: null, hurtAt: -1e9, busyUntil: cb.g }); cb.charging = cb.down = null; cb.queued = false; cb.combo = 0; e.aim = K.side > 0 ? 0 : 180; e.stopUntil = 0; e.venom = e.burn = e.chill = e.static = e.dazzleUntil = 0; bkEnter(e, a, 'end_turns');
 }
 function bkClear(x, y) {                               // so near to there that none of them stands behind a column
@@ -281,11 +281,12 @@ function bkClear(x, y) {                               // so near to there that 
   for (const dy of [0, -14, 14, -28, 28, -42, 42, -56, 56]) if (y + dy >= 108 && y + dy <= 238 && !BK_STAND.some(([ox, oy]) => hides(x + ox * s, y + dy + oy))) return [x, y + dy]; return [x, y];
 }
 function bkKneels(act, f) { const h = cb.hero; h.aim = bkOf().side > 0 ? 180 : 0; h.face = dirOf8(h.aim); h.seq = act ? [[act, f, 1e9]] : null; h.t0 = cb.g; }
-function bkFriend(name, off, ms = 0) {                 // they run to where they are needed, and stand there
-  const K = bkOf(), s = K.side, goal = avKept([12, 50, 228, 296], K.goal[0] + off[0] * s, K.goal[1] + off[1]).map(Math.round), x0 = s > 0 ? 256 : -16, o = { duel: 'friend', x: x0, y: goal[1], goal, fast: ms ? Math.abs(goal[0] - x0) / ms : 0.17, braced: false, held: false, runs: true };
+function bkFriend(name, off, ms = 0) {                 // out of the blizzard they run to where they are needed, and stand there
+  const K = bkOf(), s = K.side, goal = avKept([CB.L + 12, 50, CB.R - 12, 296], K.goal[0] + off[0] * s, K.goal[1] + off[1]).map(Math.round), x0 = bdHeld(goal[0] + 140 * s, CB.L - 40, CB.R + 40), g0 = cb.g, o = { duel: 'friend', x: x0, y: goal[1], goal, fast: ms ? Math.abs(goal[0] - x0) / ms : 0.17, braced: false, held: false, runs: true };
   o.update = step => { const d = Math.hypot(o.goal[0] - o.x, o.goal[1] - o.y); o.runs = d > 0.5; if (!o.runs) { [o.x, o.y] = o.goal; return; } const px = Math.min(d, o.fast * step); o.wx = o.goal[0] - o.x; o.wy = o.goal[1] - o.y; o.x += o.wx / d * px; o.y += o.wy / d * px; };
   o.draw = ctx => {
     const px = Math.round(o.x), py = Math.round(o.y), row = !o.runs ? (s > 0 ? 1 : 2) : Math.abs(o.wx) >= Math.abs(o.wy) ? (o.wx < 0 ? 5 : 6) : o.wy < 0 ? 7 : 4; groundShadow(ctx, px, py);
+    if (cb.g - g0 < 260) { const p = glPad('comes', 64, 56); blit(p, BK_FRIENDS[name], Math.floor(cb.g / 80) % 8 * 64, row * 56, 64, 56, 0, 0); bkFades(p, 64, 1 - (cb.g - g0) / 260); ctx.drawImage(p.canvas, px - 32, py - 46); return; }
     if (o.braced) blit(ctx, BK_PIC.guard, (o.held ? 1 : 0) * 64, (s > 0 ? 0 : 1) * 56, 64, 56, px - 32, py - 46); else blit(ctx, BK_FRIENDS[name], (o.runs ? Math.floor(cb.g / 80) % 8 : Math.floor(cb.g / 140) % 10) * 64, row * 56, 64, 56, px - 32, py - 46);
   }; K.friends.push(o); return bdAdd(o);
 }

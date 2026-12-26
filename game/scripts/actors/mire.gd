@@ -76,7 +76,7 @@ class Marsh extends Sprite2D:
 	const LIES := 250                                  # and in which it lies there
 	const DEEP := 3.0                                  # px that he stands in it
 	const FOAM := Color8(0xBE, 0xEE, 0xE0)
-	const LILIES := [Vector2(34, 104), Vector2(208, 92), Vector2(88, 88), Vector2(24, 164), Vector2(66, 214), Vector2(152, 262), Vector2(206, 232), Vector2(214, 150), Vector2(150, 84), Vector2(96, 280), Vector2(30, 268), Vector2(176, 160), Vector2(104, 160)]
+	const LILIES := [Vector2(-23, 104), Vector2(267, 92), Vector2(67, 88), Vector2(-22, 170), Vector2(30, 214), Vector2(173, 262), Vector2(263, 232), Vector2(266, 146), Vector2(170, 84), Vector2(80, 280), Vector2(-30, 268), Vector2(196, 148), Vector2(93, 160), Vector2(-56, 220), Vector2(224, 276), Vector2(300, 122), Vector2(118, 230)]
 
 	var cracked := -1
 	var flooded := -1
@@ -88,7 +88,8 @@ class Marsh extends Sprite2D:
 		texture = Game.tex(SHEET % "marsh")
 		centered = false
 		region_enabled = true
-		region_rect = Rect2(0, 0, 240, 304)
+		region_rect = Rect2(0, 0, 400, 304)
+		offset = Vector2(Stage.LEFT, 0)
 		z_index = -9                                   # over the floor, under the holes, the shadows and the markers
 		visible = false
 		over.draw.connect(_foam)
@@ -118,11 +119,11 @@ class Marsh extends Sprite2D:
 		if flooded >= 0:
 			var ms := t - flooded
 			shown = 5 + ms / RISES if ms < 7 * RISES else 12 + ms / LIES % 4
-		region_rect.position.x = shown * 240.0
+		region_rect.position = Vector2(shown % 8, shown / 8) * region_rect.size
 		if wet():
 			var hero := get_tree().get_first_node_in_group("hero") as Hero
 			if hero and hero.sprite.position.y >= 0.0:
-				var in_ := hero.global_position.y > 78.0
+				var in_ := hero.global_position.y > 78.0 and not Sung.ISLES.any(func(isle): return isle.has_point(hero.global_position))
 				hero.sink(DEEP if in_ else 0.0)
 				hero.shadow.visible = not in_
 			over.queue_redraw()

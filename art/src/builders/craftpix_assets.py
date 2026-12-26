@@ -20,7 +20,7 @@ import re
 from PIL import Image
 
 from builders.common import ROOT, out
-from lib.wide import FOOT, GRASS, HIGH, LEFT, NIGHT, RIGHT, STANDS, WIDE, X0, Y0, into_night, lay
+from lib.wide import FOOT, GRASS, HIGH, LEFT, NIGHT, RIGHT, STANDS, TEMPLE_OVER, WALL, WIDE, X0, Y0, into_night, lay
 
 VENDOR = os.path.join(ROOT, 'vendor', 'craftpix')
 
@@ -107,9 +107,10 @@ def _temple():
     stands = []                                                    # (foot, drawn from the back to the front)
     for i in range(24):                                            # tree tops behind the wall
         stands.append((-8 + rnd.randint(-6, 6), trees[i % 7], X0 + 8 + i * 34 + rnd.randint(-8, 8)))
-    for b, x, y in [((262, 1, 287, 30), 10, 26), ((293, 6, 310, 28), 32, 30), ((327, 36, 346, 61), 226, 24), ((26, 167, 61, 202), 150, 26), ((259, 36, 268, 45), 214, 42),
-                    ((78, 169, 115, 196), -34, 28), ((294, 38, 312, 60), -66, 28), ((325, 1, 345, 22), 296, 26), ((292, 68, 310, 92), 276, 30)]:
+    for b, x, y in [((262, 1, 287, 30), 10, 26), ((293, 6, 310, 28), 32, 30), ((327, 36, 346, 61), 226, 24), ((260, 33, 270, 46), 213, 38),
+                    ((78, 169, 116, 199), -34, 28), ((294, 38, 312, 60), -66, 28), ((331, 1, 348, 22), 300, 26), ((295, 71, 312, 92), 278, 33)]:
         stands.append((y + b[3] - b[1], oi.crop(b), x + (b[2] - b[0]) // 2))                        # pots and rubble along the wall
+    stands.append((58, oi.crop((78, 169, 116, 199)).transpose(Image.FLIP_LEFT_RIGHT), 170))        # (the pack's other heap leans on a wall at its right: here it looked sawn off)
     stands.append((295, oi.crop((177, 198, 208, 219)), 200))                                       # bones
     stands.append((60, oi.crop((133, 198, 168, 219)), 112 + 146))
     for side in (-1, 1):
@@ -135,7 +136,7 @@ def _temple():
     sky = into_night(bg.crop((0, 0, WIDE, 33 - Y0)), first=.5, over=26)
     bg.paste(sky, (0, 0))
     lit = bg.load()
-    lay(what, Image.new('RGBA', (WIDE, 33 - Y0), (STANDS, STANDS, STANDS, 255)), X0, Y0)
+    lay(what, Image.new('RGBA', (WIDE, 33 - Y0), (WALL, WALL, WALL, 255)), X0, Y0)
     was = whole_wall.load()
     for y in range(49):
         for x in range(WIDE):
@@ -144,7 +145,7 @@ def _temple():
     for foot, im, x in sorted(stands, key=lambda q: q[0]):
         if foot >= 20:
             put(im, x - im.width // 2, foot - im.height, STANDS)
-    into_night(bg, first=.04, over=62, keep=lambda x, y: y < -16)
+    into_night(bg, first=.04, over=TEMPLE_OVER, keep=lambda x, y: y < -16)
     bg = bg.convert('RGB')
     bg.save(out('sprites', 'arena', 'temple.png'))
     what.getchannel('R').save(out('sprites', 'arena', 'temple-what.png'))          # for what floods it or snows it in (lib/wide.py: Temple)

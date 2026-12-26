@@ -16,7 +16,8 @@ is a lesson, and the snow is a page of Aldric's journal: what he will strike is 
     sprites/enemies/black-knight-glow.png    what is seen of him in the dark: two eyes and a flame, in cells of 128 x 128, his feet at (64, 104): eight ways, eight drawings of
                                              his walk and three before his lunge
     sprites/enemies/black-knight-beacon.png  the Frost Beacon, a pillar of blue ice, in cells of 72 x 72, its foot at (36, 60): four drawings, a light that wanders in it
-    sprites/enemies/black-knight-snow.png    the peak by night, 240 x 304; and the same, trodden down
+    sprites/enemies/black-knight-peak.png    the peak by night, 800 x 400, its corner at (-280, -48)
+    sprites/enemies/black-knight-snow.png    the snow on it that is fought on, 400 x 304; and the same, trodden down
     sprites/enemies/black-knight-caps.png    the two columns by night, with snow on them, in cells of 19 x 33
     sprites/enemies/black-knight-guard.png   "Not today.": Thorga under her shield, in cells of 64 x 56, her feet at (32, 46): she holds it up (1), and it holds (1); to the
                                              left, and to the right
@@ -33,6 +34,7 @@ from PIL import Image
 
 from builders.common import out
 from lib.pen import Canvas, Part, compose, flat, ribbon
+from lib.wide import FOOT, HIGH, LEFT, RIGHT, WIDE as ACROSS, X0, Y0, darker
 
 from .drawing import CX, GY, ink
 from .palette import DARK, PAL
@@ -544,65 +546,110 @@ def drift(x, y):
     return math.sin(x * .036 + 1.5 * math.sin(y * .024 + 2) + 1.1) + .9 * math.sin(y * .055 - 1.2 * math.sin(x * .028) + .7) + .3 * math.sin(x * .1 + y * .075 + 1.1 * math.sin(y * .05))
 
 
-ROCKS = [(26, 41, 21, 17), (223, 40, 15, 14), (232, 172, 17, 21), (222, 284, 25, 31), (184, 43, 13, 9)]                 # where jars, bushes and a tree stand on the temple's floor: here it is rock, with snow on it
-EDGE = 33
+EDGE = 33                                           # where the snow ends and the sky begins
+CRAG = ((30, 28, 58), (44, 42, 78), (58, 56, 98), (76, 74, 120), (98, 98, 146))
+CRAGS = [                                           # the rocks round it, from the back to the front: the middle of its foot, half its width, its height, which one
+    (-262, 40, 30, 40, 5), (-214, 44, 34, 58, 2), (-160, 40, 26, 34, 8), (-116, 42, 22, 26, 3), (-46, 40, 16, 12, 9), (24, 41, 21, 17, 1), (184, 43, 13, 9, 4), (224, 40, 15, 14, 6),
+    (286, 42, 18, 15, 2), (348, 42, 24, 30, 7), (398, 44, 32, 50, 1), (452, 42, 28, 42, 9), (500, 40, 30, 60, 3),
+    (-104, 84, 23, 38, 6), (346, 90, 25, 46, 4), (-160, 104, 36, 66, 1), (402, 112, 38, 74, 8), (-236, 120, 44, 84, 9), (478, 134, 44, 86, 2), (-94, 134, 13, 16, 2), (333, 140, 12, 14, 5),
+    (-122, 172, 28, 44, 4), (358, 182, 30, 50, 3), (-186, 196, 42, 78, 7), (424, 204, 42, 72, 6), (-97, 214, 16, 21, 5), (336, 222, 15, 22, 9), (-140, 246, 34, 58, 3), (376, 254, 36, 62, 1),
+    (-214, 276, 46, 80, 6), (456, 284, 48, 84, 4), (-102, 288, 21, 30, 8), (342, 296, 22, 34, 7), (-152, 322, 38, 56, 2), (398, 330, 40, 58, 5), (-70, 326, 22, 25, 1), (-26, 322, 19, 17, 6),
+    (26, 332, 24, 21, 9), (76, 326, 17, 14, 4), (124, 334, 23, 18, 2), (170, 326, 18, 15, 7), (216, 332, 24, 24, 5), (262, 324, 19, 18, 3), (306, 328, 23, 27, 8)]
 
 
 def ridge(x, seed, rough):
     return sum(rough / (1 + m) * math.sin(x * (.021 + .034 * m) * (1 + .13 * seed) + seed * (m + 1) * 1.9) for m in range(5))
 
 
-def rock(x, y):
-    """The nearest rock that is there: (how high up on it, 0 to 1; how far to its right side)"""
-    for cx, foot, w, h in ROCKS:
-        u = (x + .5 - cx) / (w + 1.4 * math.sin(y * .7 + cx))
-        top = foot - h * max(0, 1 - abs(u) ** 2.3) * (1 + .12 * math.sin(u * 7 + cx))
-        if abs(u) < 1 and top <= y < foot - 2.2 * u * u:
-            return (foot - y) / h, u, y - top
-    return None
+def crag(put, cx, foot, half, high, seed):
+    """A rock: two or three teeth of it, broken in planes (one to the light, one to us, one in the dark), snow on all that looks up, and a drift against its foot."""
+    rnd = random.Random(seed * 7 + half)
+    teeth = [(cx + rnd.uniform(-.16, .2) * half, high, .9)]
+    if half > 14:
+        side = rnd.choice((-1, 1))
+        teeth += [(cx + side * rnd.uniform(.4, .5) * half, high * rnd.uniform(.58, .76), .58), (cx - side * rnd.uniform(.5, .62) * half, high * rnd.uniform(.3, .46), .46)]
+    planes = []                                     # of each: its outline from the left to the right, and how its two edges run down from the top
+    for tx, h, w in teeth:
+        w *= half
+        way = [(-1, 0), (-rnd.uniform(.82, .9), .3), (-rnd.uniform(.5, .62), rnd.uniform(.52, .66)), (-rnd.uniform(.14, .26), rnd.uniform(.86, .95)), (rnd.uniform(0, .1), 1),
+               (rnd.uniform(.26, .36), rnd.uniform(.78, .9)), (rnd.uniform(.56, .68), rnd.uniform(.44, .56)), (rnd.uniform(.84, .92), .24), (1, 0)]
+        planes.append(([(tx + u * w, v * h) for u, v in way], tx, h, -rnd.uniform(.34, .46) * w, rnd.uniform(.26, .42) * w))
+
+    def stands(way, x):
+        for (x0, h0), (x1, h1) in zip(way, way[1:]):
+            if x0 <= x <= x1 and x1 > x0:
+                return h0 + (h1 - h0) * (x - x0) / (x1 - x0)
+        return 0
+    tops = {}
+    for x in range(near(cx - 1.6 * half), near(cx + 1.6 * half) + 1):
+        h, k = max((stands(way, x), k) for k, (way, *_) in enumerate(planes))
+        if h > 0:
+            tops[x] = foot - near(h + .7 * math.sin(x * .9 + seed)), k
+    x0, x1 = min(tops), max(tops)
+    round_ = {x: near(2.8 * (1 - ((x - (x0 + x1) / 2) / ((x1 - x0) / 2 + 1)) ** 2)) for x in tops}                      # (its foot is round)
+    for x, (top, k) in tops.items():
+        _, tx, h, left, right = planes[k]
+        ends = foot + round_[x]
+        steep = tops.get(x + 2, (foot, 0))[0] - tops.get(x - 2, (foot, 0))[0]      # below nothing: this side looks to the left; over it: to the right
+        cap = max(2, near((5.2 if steep < -2 else 4.4 if steep < 3 else 2.4) + 1.3 * math.sin(x * .55 + seed) + h * .035))
+        for y in range(top, ends):
+            deep, down = y - top, (y - (foot - h)) / h
+            a_, b_ = tx + left * down + 1.2 * math.sin(y * .23 + seed), tx + right * down + 1.2 * math.sin(y * .29 + 2 * seed)
+            face = 0 if x < a_ else 1 if x < b_ else 2
+            t = (3, 2, 1)[face]
+            if min(abs(x - a_), abs(x - b_)) < .7 and deep > 3:
+                t += 1 if face < 2 else 0           # (an edge catches the light)
+            crack = (y + near(x * (.7, -.25, .55)[face]) + 3 * k) % 13
+            if crack < 1 and math.sin(x * .19 + y * .07 + seed + face) > .1:
+                t -= 1
+            if y > foot - 2 - h * .08:
+                t -= 1
+            c = CRAG[max(0, min(4, t))]
+            if deep < cap:
+                c = NIGHT['0' if deep < cap - 1 and (face < 2 or deep < 1) else '9' if deep < cap - 1 or face < 2 else '8']
+            elif face < 2 and crack == 1 and math.sin(x * .19 + y * .07 + seed + face) > .35:       # and on a ledge
+                c = NIGHT['9']
+            elif y > ends - 2 - (1.2 + 1.2 * math.sin(x * .33 + seed)):               # snow has blown up against it
+                c = NIGHT['9' if y < ends - 1 else '8']
+            put(x, y, c)
+    for x in range(x0 + 4, x1 + 7):                 # and it keeps the light off the snow at its right
+        u = (x - (x0 + x1) / 2 - 3) / ((x1 - x0) / 2 + 2)
+        for y in range(foot + round_.get(x, -1), foot + 4):
+            if y >= foot and y - foot < 3.6 * math.sqrt(max(0, 1 - u * u)):
+                put(x, y, NIGHT['6'])
 
 
-def ground():
-    w, h = 240, 304
-    im = Image.new('RGBA', (w * 2, h))
-    px = im.load()
-    rnd = random.Random(4)
-    marks = {}
-    for _ in range(150):
-        x, y, long = rnd.randrange(w), rnd.randrange(EDGE, h), rnd.choice((2, 3, 3, 4, 5))
+def _peak():
+    """The peak by night: all that is seen of it. And of each place in the field, how it looks when it is trodden down."""
+    rnd, res, trod = random.Random(4), {}, {}
+    marks, sky = {}, set()
+    for _ in range(620):
+        x, y, long = rnd.randrange(X0, X0 + ACROSS), rnd.randrange(EDGE, Y0 + HIGH), rnd.choice((2, 3, 3, 4, 5))
         for q in range(long):
             marks[x + q, y] = '7'
             if 0 < q < long - 1:
                 marks[x + q, y - 1] = '9'
-    stars = {(rnd.randrange(w), rnd.randrange(0, 20)) for _ in range(34)}
-    for y in range(h):
-        for x in range(w):
-            lip = EDGE + near(1.3 * math.sin(x * .07 + 1) + .8 * math.sin(x * .19))
-            r = rock(x, y)
-            t = None
-            if r and y > 21:
-                up, u, deep = r
-                cap = 4.5 + 2.2 * math.sin(x * .8) + 3 * (up > .7)
-                c = NIGHT['0' if deep < 1.2 else '9' if u < .2 else '8'] if deep < cap else [(44, 42, 78), (56, 54, 94), (72, 70, 114)][2 if u < -.35 else 1 if u < .3 else 0]
-                if deep >= cap and (x * 5 + y * 9 + (x * y) % 7) % 11 == 0:
-                    c = (38, 35, 68)
-                t = c
-            elif y < lip:
-                far, mid = 22 + ridge(x, 1.0, 5.2), 29 + ridge(x, 2.4, 3.4)
+    stars = {(rnd.randrange(X0, X0 + ACROSS), rnd.randrange(Y0, 20)) for _ in range(230)}
+    for x in range(X0, X0 + ACROSS):
+        lip = EDGE + near(1.3 * math.sin(x * .07 + 1) + .8 * math.sin(x * .19))
+        away = abs(x - 120) / 400                   # the mountains stand higher at both sides
+        far = 21 - 15 * away + ridge(x, 1.0, 6.4) - 7 * max(0, math.sin(x * .013 + .5)) ** 3
+        mid = 29 - 5 * away + ridge(x, 2.4, 3.6)
+        for y in range(Y0, Y0 + HIGH):
+            if y < lip:
                 if y >= mid:
                     c = NIGHT['7'] if y < mid + 1.4 and math.sin(x * .33) > -.4 else (58, 57, 102)
                 elif y >= far:
                     c = (112, 116, 164) if y < far + 1.5 + 1.8 * (math.sin(x * .27 + 2) > 0) else (46, 44, 86)
                 else:
-                    k = y / 26 * 4.4 + .5 * math.sin(x * .02 + 1)
-                    j = max(0, min(4, int(k + (.5 if (x + y) % 2 else 0) * (k % 1 > .7))))
-                    c = SKY[j]
+                    k = (y + 40) / 66 * 4.4 + .5 * math.sin(x * .02 + 1)
+                    c = SKY[max(0, min(4, int(k + (.5 if (x + y) % 2 else 0) * (k % 1 > .7))))]
                     if (x, y) in stars and y < far - 2:
                         c = (206, 204, 244) if (x + y) % 3 else (132, 128, 184)
-                t = c
+                    elif (x - 1, y) in stars and (x + y) % 5 == 0 and y < far - 3:
+                        c = (132, 128, 184)
             elif y < lip + 2:
                 c = NIGHT['0' if y < lip + 1 else '9']
-                t = c
             else:
                 slope = drift(x - 1.5, y - 1.5) - drift(x + 1.5, y + 1.5)                   # what light there is comes from the upper left
                 ch = '9' if slope < -.185 else '7' if slope > .2 else '8'
@@ -610,12 +657,39 @@ def ground():
                     ch = marks[x, y]
                 elif ch != '7' and (x * 7 + y * 13) % 113 == 0 and (x * 3 + y * 5) % 11 < 4:
                     ch = '0'                            # it glitters
-                if any(rock(x - a, y - b) for a, b in ((1, 1), (2, 1), (0, 2), (3, 2))):
-                    ch = '6'                            # in the lee of a rock
                 c = NIGHT[ch]
-                t = NIGHT['Y' if (x * 5 + y * 3) % 7 == 0 or ch in '67' else 'Z']
-            px[x, y] = (*c, 255)
-            px[w + x, y] = (*t, 255)
+                trod[x, y] = NIGHT['Y' if (x * 5 + y * 3) % 7 == 0 or ch in '67' else 'Z']
+            res[x, y] = c
+            if y < mid:
+                sky.add((x, y))
+
+    def put(x, y, c):
+        if (x, y) in res:
+            res[x, y] = c
+            trod.pop((x, y), None)
+            sky.discard((x, y))
+    for one in sorted(CRAGS, key=lambda q: q[1]):
+        crag(put, *one)
+    return {(x, y): darker(c, x, 0, side=205, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=52) for (x, y), c in res.items()}, trod
+
+
+def peak():
+    im = Image.new('RGB', (ACROSS, HIGH))
+    px = im.load()
+    for (x, y), c in _peak()[0].items():
+        px[x - X0, y - Y0] = tuple(c)
+    return im
+
+
+def ground():
+    """What is fought on, 400 px of it: as it lies there, and trodden down."""
+    seen, trod = _peak()
+    im = Image.new('RGBA', ((RIGHT - LEFT) * 2, FOOT))
+    px = im.load()
+    for y in range(FOOT):
+        for x in range(LEFT, RIGHT):
+            px[x - LEFT, y] = (*seen[x, y], 255)
+            px[x - LEFT + RIGHT - LEFT, y] = (*trod.get((x, y), seen[x, y]), 255)
     return im
 
 
@@ -698,7 +772,7 @@ ROWS = {
     'dial': [[(dial, j * 8 + i) for i in range(8)] for j in range(2)], 'feet': [[(feet, k, i) for i in range(4)] for k in range(8)], 'ring': [[(ring, i) for i in range(8)]],
     'flare': [[(flare, k, g, i) for g in (0, 1) for i in range(3)] for k in range(16)], 'sun': [[(sun, g, i) for i in range(8)] for g in (0, 1)], 'flame': [[(flame, g, i) for i in range(6)] for g in (0, 1)],
     'clang': [[(clang, i) for i in range(6)]], 'page': [[(page, k, i) for i in range(8)] for k in range(4)], 'word': [[(word, ch, t) for ch in LETTERS] for t in (0, 1)],
-    'glow': [[(glow, v, a, i) for a, n in (('walk', 8), ('lunge_windup', 3)) for i in range(n)] for v in WAYS], 'beacon': [[(beacon, i) for i in range(4)]], 'snow': [[(ground,)]], 'caps': [[(caps, k) for k in range(2)]],
+    'glow': [[(glow, v, a, i) for a, n in (('walk', 8), ('lunge_windup', 3)) for i in range(n)] for v in WAYS], 'beacon': [[(beacon, i) for i in range(4)]], 'snow': [[(ground,)]], 'peak': [[(peak,)]], 'caps': [[(caps, k) for k in range(2)]],
     'guard': [[(guard, i, r) for i in range(2)] for r in (False, True)],
 }
 
@@ -720,7 +794,7 @@ def build(names=None):
     sheets = {}
     for (name, j, i, _), im in zip(jobs, done):
         if name not in sheets:
-            sheets[name] = Image.new('RGBA', (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
+            sheets[name] = Image.new(im.mode, (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
         sheets[name].paste(im, (i * im.width, j * im.height))
     for name, im in sheets.items():
         where = out('sprites', 'enemies', f'black-knight-{name}.png')

@@ -13,7 +13,7 @@ extends Boss
 ## has a way of its own).
 const OWN := {
 	"hides": [1700, 1700, "idle", []],
-	"walks": [1400, 1100, "walk", []],
+	"walks": [2600, 2200, "walk", []],                 # (or until it is there)
 	"lifts": [660, 540, "sting_windup", [0, 1, 2, 3, 3]],
 	"again": [400, 400, "sting_windup", [1, 2, 3, 3]],
 	"stings": [581, 581, "sting", [0, 1, 2, 3, 4, 5, 6]],
@@ -30,7 +30,7 @@ const OWN := {
 	"dazed": [2900, 2500, "daze", []],
 	"rights": [332, 332, "right", [0, 1, 2, 3]],
 	"dives": [664, 664, "dive", [0, 1, 2, 3, 4, 5, 6, 7]],
-	"digs": [2600, 2600, "idle", []],                  # (or until it is there)
+	"digs": [3800, 3400, "idle", []],                  # (or until it is there)
 	"comes": [450, 400, "idle", []],
 	"erupts": [581, 581, "rise", [0, 1, 2, 3, 4, 5, 6]],
 	"stuck": [2700, 2300, "stuck", []],
@@ -48,9 +48,9 @@ const BELOW := ["hides", "digs", "comes"]              # nobody can strike it th
 const SUNK := ["stuck", "draws"]                       # and then there is little of it to be seen
 const SOFT := {"dazed": 1.5, "stuck": 1.25, "spent": 1.25}                              # so much a blow does then: its belly has no glass on it
 const GROUND := Dunes.GROUND
-const ROOM := Rect2(40, 84, 160, 194)                  # where it stands,
-const EDGE := Rect2(28, 62, 184, 224)                  # as far as this it goes when it strikes,
-const TRACK := Rect2(20, 58, 200, 230)                 # and as far as this when it runs
+const ROOM := Rect2(Stage.LEFT + 40, 84, 320, 194)                  # where it stands,
+const EDGE := Rect2(Stage.LEFT + 28, 62, 344, 224)                  # as far as this it goes when it strikes,
+const TRACK := Rect2(Stage.LEFT + 20, 58, 360, 230)                 # and as far as this when it runs
 const SPOT := Vector2(120, 132)
 const MIDDLE := Vector2(120, 170)                      # of the floor: there it digs itself in
 const HP := 900
@@ -121,6 +121,8 @@ func _ready() -> void:
 	shadow.texture = blob(63, 25)
 	marker.tone = Color8(0xA8, 0x14, 0x3C)             # (red would be lost on this sand)
 	sand.texture = Game.tex(Dunes.SHEET % "sand")
+	sand.round_.texture = Game.tex(Dunes.SHEET % "desert")
+	sand.round_.hframes = 1
 	sand.material.set_shader_parameter("whole", 0)
 	sand.material.set_shader_parameter("trodden", 1)
 	sand.began = 0                                     # (it lies there already)
@@ -459,7 +461,7 @@ func _own(t: int, hero: Hero) -> void:
 				if attack == "hourglass":
 					_digs_in(hero)
 				else:
-					global_position = to.clamp(Vector2(16, 52), Vector2(224, 292)).round()
+					global_position = to.clamp(Vector2(Stage.LEFT + 16, 52), Vector2(Stage.RIGHT - 16, 292)).round()
 					marker.mark(global_position, BURST)
 					marker.lean = GROUND.y
 					_enter("comes")
@@ -532,7 +534,7 @@ func _physics_process(dt: float) -> void:
 
 func _round(k: float) -> Vector2:
 	## As it runs round, at the beginning.
-	return (SPOT + Vector2.from_angle(-2.7 + 5.4 * k) * Vector2(92, 50) * (1.0 - k * k)).clamp(Vector2(20, 60), Vector2(220, 280))
+	return (SPOT + Vector2.from_angle(-2.7 + 5.4 * k) * Vector2(140, 50) * (1.0 - k * k)).clamp(Vector2(Stage.LEFT + 20, 60), Vector2(Stage.RIGHT - 20, 280))
 
 
 func _striking() -> bool:
@@ -572,7 +574,7 @@ func _stings(hero: Hero) -> void:
 	global_position = goal
 	marker.land()
 	Dunes.Once.splash(get_parent(), at_)
-	glass.lies(at_.clamp(Vector2(18, 48), Vector2(222, 283)))
+	glass.lies(at_.clamp(Vector2(Stage.LEFT + 18, 48), Vector2(Stage.RIGHT - 18, 283)))
 	Game.shake(3, 200)
 	if marker.holds(hero.global_position):
 		harms(hero, "sting", at_)
@@ -782,7 +784,7 @@ func _focus(hero: Hero) -> Vector2:
 	## Where it begins to burn: between them, or, with him close by, out beyond him. So it has to be led under its own belly, round it.
 	var off := hero.global_position - global_position
 	if Dunes.far(hero.global_position, global_position) > 80.0:
-		return hero.global_position - off * 0.58
+		return hero.global_position - (off * 0.58).limit_length(100.0)
 	var best := hero.global_position
 	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
 		var p := (hero.global_position + Dunes.toward((off / GROUND).angle() + turn) * 62.0).clamp(Dunes.FLOOR.position, Dunes.FLOOR.end)
@@ -876,7 +878,7 @@ func _frame(loop: bool) -> void:
 func _free_it(hero: Hero) -> void:
 	## A small one, and a stone: beside Lio, not behind him, and not in a wall.
 	super(hero)
-	var spot := Vector2(clampf(0.0, 38.0 - global_position.x, 180.0 - global_position.x), 0)
+	var spot := Vector2(clampf(0.0, Stage.LEFT + 38.0 - global_position.x, Stage.RIGHT - 60.0 - global_position.x), 0)
 	var to := hero.global_position - global_position if hero else Vector2(0, 99)
 	if to.y > 0.0 and to.y < 34.0 and absf(to.x - spot.x - 11.0) < 52.0:
 		spot.y = maxf(-minf(34.0 - to.y, 22.0), 66.0 - global_position.y)

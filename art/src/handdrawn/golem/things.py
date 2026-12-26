@@ -1,10 +1,12 @@
 """What the Cinder Golem's fight is played with, for the game (game/scripts/actors/cinder_golem.gd, smithy.gd) and the preview page (page/js/combat-golem.js). It makes, and
 never finishes: so Lio finishes. All that is hot takes one blow of his, till it has gone black:
 
-    sprites/enemies/cinder-golem-hall.png       the forge's floor, 240 x 304, with the mould of a giant sword pressed into it, and the same all sooty
+    sprites/enemies/cinder-golem-forge.png      all of the forge that is seen, 800 x 400 (lib/wide.py): its back wall with the hearth's arch, the racks and the crane's beam, and what
+                                                has piled up at its sides
+    sprites/enemies/cinder-golem-hall.png       what is fought on, 400 x 304 of it, with the mould of a giant sword pressed into it, and the same all sooty
     sprites/enemies/cinder-golem-caps.png       the two columns as the forge has them, in cells of 25 x 41, their foot at (12, 38)
     sprites/enemies/cinder-golem-hearth.png     the fire in the back wall, in cells of 64 x 30: they lie at (88, 4) in the hall; a loop of 6
-    sprites/enemies/cinder-golem-crucible.png   what hangs before it, in cells of 96 x 80: they lie at (72, 0). It hangs (a loop of 4), it tips (4), it pours (a loop of 4), it cracks (4)
+    sprites/enemies/cinder-golem-crucible.png   what hangs before it, in cells of 96 x 128: they lie at (72, -48). It hangs (a loop of 4), it tips (4), it pours (a loop of 4), it cracks (4)
     sprites/enemies/cinder-golem-anvil.png      the anvil, in cells of 56 x 52, its foot at (28, 40): it stands, it has come down, it springs back, it falls
     sprites/enemies/cinder-golem-shade.png      its shadow as it falls, in cells of 72 x 32, its middle at (36, 16): five sizes
     sprites/enemies/cinder-golem-sword.png      a half-made sword that sticks in the floor, in cells of 48 x 56, its foot at (24, 46): a row for each way it leans (3); how it cools
@@ -42,6 +44,8 @@ from handdrawn.troll.things import LETTERS as FAT
 from handdrawn.troll.things import oval
 from lib.pen import Canvas, Part, compose, curve, flat, lick, ribbon
 from lib.plate import Frame, cross, turned, unit
+from lib.wide import FOOT, HIGH, LEFT, RIGHT, X0, Y0, darker
+from lib.wide import WIDE as ACROSS
 
 from . import drawing
 from .drawing import HOT, Eye, iron, loft
@@ -573,7 +577,7 @@ def hearth(i):
     return im
 
 
-PIVOT = 48, 27                                      # of the crucible, in its cell
+PIVOT = 48, 75                                      # of the crucible, in its cell
 
 
 def bucket(e, tip, name='it', open_=0.0, half_=0):
@@ -613,7 +617,7 @@ def rigging(e):
         for p, q in ((a, b), (b, c)):
             e.lay('bow', drawing.rod(e, p, q, ((-.04, 1.7), (1.04, 1.7)), (0, 0), n=6, hard=True), lambda s: 'e' if s.light > .5 else 'd' if s.light > 0 else 'b')
         e.lay('bow', drawing.ball(e, a, 3, (0, 0)), lambda s: 'e' if s.light > .5 else 'd' if s.light > 0 else 'b')
-    for i in range(4):
+    for i in range(12):
         f = Frame((0, 0, 19 + 6 * i), *((OVER, TO) if i % 2 else (TO, OVER)), UP)
         seen = loft(e, f, [[(x, y, z) for x, y in ((1, 2.6), (1, -2.6), (-1, -2.6), (-1, 2.6))] for z in (-.6, 6.6)], (0, 0))
         e.lay('bow', seen, lambda s, i=i: 'o' if not i % 2 and abs(s.p[1]) < 1.0 and 1.4 < s.t < 4.8 else 'e' if s.p[1] < -1 else 'd')
@@ -648,15 +652,15 @@ def crucible(kind, i):
             p.tone(ribbon(way, [(.8, 1.4, 1.8)[i]] * len(way)), 'I')
             out.append(p)
         return out
-    return solid(96, 80, *PIVOT, lay, names=('it', 'bow'), cut=True, more=more)
+    return solid(96, 128, *PIVOT, lay, names=('it', 'bow'), cut=True, more=more)
 
 
 def flagstones():
     """Rows of slabs, as wide as they please: (from, to, top, foot, how light)."""
     rnd, out, y = random.Random(14), [], EDGE - 5
-    while y < 304:
-        h, x = rnd.choice((21, 23, 26)), -rnd.randrange(8, 30)
-        while x < 240:
+    while y < Y0 + HIGH:
+        h, x = rnd.choice((21, 23, 26)), X0 - rnd.randrange(8, 30)
+        while x < X0 + ACROSS:
             w = rnd.choice((29, 34, 38, 43))
             out.append((x, x + w, y, y + h, rnd.choice((0, 0, 0, 0, 1, -1))))
             x += w
@@ -681,15 +685,105 @@ def in_mould(x, y, less=0.0):
     return False
 
 
-def hall():
-    w, h = 240, 304
-    im = Image.new('RGBA', (w * 2, h))
-    px, rnd = im.load(), random.Random(41)
+RACKS = (-166, -80, 6, 160, 246, 332)               # along the back wall: what it never finished hangs there, by the tang
+CHAINS = ((-44, 5), (43, 3), (200, 4), (288, 6), (-128, 4), (366, 3))                                  # from the crane's beam: where, and so many links
+# and what has piled up beside what is fought on, and before it: which kind, its middle, its foot, half as wide, as high, a seed
+PILES = [('coal', -150, 78, 46, 30, 1), ('bars', -98, 62, 13, 13, 2), ('scrap', -190, 142, 52, 44, 3), ('tub', -104, 118, 13, 22, 4), ('coal', -96, 168, 12, 10, 5), ('bars', -138, 190, 27, 22, 6), ('scrap', -122, 256, 32, 30, 7),
+         ('coal', -212, 236, 48, 36, 8), ('tub', -94, 288, 13, 22, 9), ('coal', -168, 318, 50, 30, 10), ('scrap', -240, 330, 46, 40, 11),
+         ('scrap', 388, 88, 46, 36, 12), ('tub', 338, 70, 13, 22, 13), ('coal', 440, 144, 50, 38, 14), ('bars', 342, 130, 18, 17, 15), ('scrap', 362, 196, 30, 28, 16), ('coal', 334, 232, 11, 9, 17),
+         ('tub', 372, 238, 13, 22, 18), ('coal', 424, 262, 50, 38, 19), ('bars', 344, 290, 24, 17, 20), ('scrap', 402, 328, 48, 38, 21),
+         ('coal', -62, 322, 30, 19, 22), ('bars', -8, 324, 22, 17, 23), ('coal', 52, 326, 23, 13, 24), ('scrap', 124, 332, 34, 20, 25), ('bars', 190, 324, 18, 13, 26), ('coal', 246, 328, 32, 20, 27), ('bars', 304, 324, 22, 17, 28)]
+
+
+def blade(put, x, y, deg, long, wide, tones, guard=True):
+    """A half-made sword, point first from (x, y) up that way: its line, its lit side, its dark one."""
+    dx, dy = math.cos(math.radians(deg)), -math.sin(math.radians(deg))
+    for py in range(near(y - long - 6), near(y + long + 7)):
+        for px in range(near(x - long - 6), near(x + long + 7)):
+            a, b = (px - x) * dx + (py - y) * dy, (px - x) * -dy + (py - y) * dx
+            half = wide / 2 * min(1, (long - a) / (wide * 1.6)) if a > 0 else 1.1
+            if -5 < a < long and abs(b) <= half + 1:
+                put(px, py, 'o' if abs(b) > half or a > long - 1.4 or a < -4 else tones[0] if b * (1 if dx < 0 else -1) > .2 else tones[1])
+            elif guard and abs(a) < 1.6 and abs(b) < wide * .5 + 3.4:
+                put(px, py, 'o' if abs(a) > .9 or abs(b) > wide * .5 + 2.4 else tones[0])
+
+
+def pile(put, kind, cx, foot, half, high, seed):
+    rnd = random.Random(seed * 13 + half)
+    for x in range(near(cx - half * .92), near(cx + half * 1.12) + 1):                                     # its shade, to the right
+        u = (x - cx - half * .1) / (half * 1.02)
+        for y in range(foot - 2, foot + near(4.5 * math.sqrt(max(0, 1 - u * u))) + 1):
+            put(x, y, 'J', True)
+    if kind == 'coal':                              # one lump before the other, each lit from the upper left; some of them still glow
+        lumps = []
+        for _ in range(int(half * high / 9)):
+            u, v = rnd.uniform(-1, 1), rnd.random() ** 1.4
+            if abs(u) + v * .92 < 1.02:
+                lumps.append((cx + u * half, foot - v * high, rnd.uniform(3, 4.6)))
+        for x, y, q in sorted(lumps, key=lambda l: l[1]):
+            hot = rnd.random() < .05
+            for py in range(near(y - q), near(y + q) + 1):
+                for px in range(near(x - q), near(x + q) + 1):
+                    d, l = math.hypot(px - x, (py - y) * 1.15), (px - x) + (py - y) * 1.2
+                    if d <= q:
+                        put(px, py, 'h' if d > q - 1 else 'l' if l < -q * .75 else 'D' if hot and l > -q * .2 else 'j' if l < q * .55 else 'i')
+    elif kind == 'scrap':                           # all that it threw away: they stick out as they fell
+        for y in range(near(foot - high * .62), foot + 1):
+            w = half * .84 * math.sqrt(max(0, 1 - ((foot - y) / (high * .66)) ** 2)) + 1.6 * math.sin(y * 1.3 + seed)
+            for x in range(near(cx - w), near(cx + w) + 1):
+                put(x, y, 'h' if (x * 3 + y * 5) % 7 else 'i')
+        got = []
+        for _ in range(int(half * .95)):
+            u, v = rnd.uniform(-.9, .9), rnd.random()
+            if abs(u) + v * .7 < 1:
+                got.append((cx + u * half * .86, foot - 3 - v * high * .5, 90 - u * 74 + rnd.uniform(-26, 26), rnd.uniform(.34, .56) * high + 5, rnd.choice((4, 5, 5, 6))))
+        for x, y, deg, long, wide in sorted(got, key=lambda q: q[1]):
+            blade(put, x, y, deg, long, wide, rnd.choice(('dc', 'cb', 'db', 'cb')), rnd.random() < .6)
+    elif kind == 'bars':                            # ingots, one layer across the other
+        n, y = max(2, high // 5), foot
+        for row in range(n):
+            w = half - row * half * .22
+            x = near(cx - w)
+            while x < cx + w - 4:
+                long = 6 if row % 2 else 15
+                long = min(long, near(cx + w) - x)
+                hot = rnd.random() < .08
+                for py in range(y - 5, y + 1):
+                    for px in range(x, x + long):
+                        edge = px in (x, x + long - 1) or py == y
+                        put(px, py, 'o' if edge else ('E' if hot else 'e') if py == y - 5 else ('D' if hot else 'c') if py < y - 2 else ('C' if hot else 'b'))
+                x += long
+            y -= 5
+        for x in range(near(cx - half + n * half * .11), near(cx + half - n * half * .22)):                # its top
+            put(x, y, 'o')
+    else:                                           # a tub to quench them in: staves, two hoops, black water
+        for y in range(foot - high, foot + 1):
+            v = (foot - y) / high
+            w = half * (.86 + .14 * math.sin(math.pi * v))
+            for x in range(near(cx - w), near(cx + w) + 1):
+                u = (x + .5 - cx) / (w + .5)
+                low = foot - 2.6 * (1 - math.sqrt(max(0, 1 - u * u)))
+                top = foot - high + 4 + 3.4 * math.sqrt(max(0, 1 - u * u))
+                if y > low:
+                    continue
+                if y < top:                         # looked down into
+                    r = math.hypot(u, (y - (foot - high + 4)) / 3.6)
+                    if r <= 1:
+                        put(x, y, 'R' if r > .78 and y < foot - high + 4 else 'Q' if r > .78 else 'b' if y < foot - high + 4 and abs(u) < .5 else 'a')
+                    continue
+                hoop = any(abs(y - (top + at * (low - top))) < 1.2 for at in (.22, .74))
+                stave = near((math.asin(max(-1, min(1, u))) / 1.5708 * 3.5) * 10) % 10 < 1
+                put(x, y, ('d' if u < -.2 else 'c' if u < .5 else 'b') if hoop else 'p' if stave else 'R' if u < -.1 else 'Q')
+
+
+def _forge():
+    """All that is seen of it: place by place, the colour; and of the floor, what it is when it is all sooty."""
+    rnd = random.Random(41)
     ground = {}
     for x0, x1, y0, y1, k in flagstones():
         chip = rnd.randrange(4)
-        for y in range(max(EDGE, y0), min(h, y1)):
-            for x in range(max(0, x0), min(w, x1)):
+        for y in range(max(EDGE, y0), min(Y0 + HIGH, y1)):
+            for x in range(max(X0, x0), min(X0 + ACROSS, x1)):
                 corner = min(x - x0, x1 - 1 - x) + min(y - y0, y1 - 1 - y)
                 ch = 'M' if k == 0 else 'N' if k > 0 else 'L'
                 if x == x1 - 1 or y == y1 - 1 or corner < (2 if chip else 1):
@@ -703,18 +797,18 @@ def hall():
                 if (x, y) in ground and y < y1 - 1 and x0 < x < x1 - 1:
                     ground[x, y] = 'K'
                 x, y = x + rnd.choice((-1, 0, 1, 1)), y + 1
-    for _ in range(70):                             # ash, in small drifts
-        x, y, n = rnd.randrange(4, w - 6), rnd.randrange(EDGE + 6, h - 4), rnd.randrange(2, 5)
+    for _ in range(300):                            # ash, in small drifts
+        x, y, n = rnd.randrange(X0, X0 + ACROSS - 6), rnd.randrange(EDGE + 6, Y0 + HIGH - 4), rnd.randrange(2, 5)
         for q in range(n):
             if ground.get((x + q, y)) in ('M', 'L'):
                 ground[x + q, y] = {'M': 'N', 'L': 'M'}[ground[x + q, y]]
     warm = lambda c, k: tuple(near(a + (b - a) * k) for a, b in zip(c, (232, 112, 62)))
     slots = {}
-    for side, x0, n_ in ((-1, 10, 6), (1, 163, 6)):     # on each side of the hearth a rack, and what it never finished hangs there, by the tang
-        for n in range(n_):
-            if (side, n) in ((-1, 3), (1, 1)):          # (one is out)
+    for side, x0 in enumerate(RACKS):
+        for n in range(6):
+            if (side, n) in ((0, 1), (1, 4), (2, 3), (3, 1), (4, 2), (5, 0), (5, 4)):                          # (one is out)
                 continue
-            x, long, askew = x0 + n * 12, (17, 21, 19, 22, 18, 20)[(n * 5 + (side > 0)) % 6], 1 if (n + side) % 3 else -1
+            x, long, askew = x0 + 4 + n * 12, (17, 21, 19, 22, 18, 20)[(n * 5 + side) % 6], 1 if (n + side) % 3 else -1
             for y in range(6, 11):
                 slots[x + 2, y], slots[x + 3, y] = 'c', 'a'
             for y in range(11, 11 + long):
@@ -722,21 +816,42 @@ def hall():
                     cut = (a if askew > 0 else 5 - a) * .8
                     if y < 11 + long - cut:
                         slots[x + a, y] = 'o' if a in (0, 5) or y in (11,) or y + 1 >= 11 + long - cut else 'dcba'[a - 1]
-    for y in range(h):
-        for x in range(w):
+    beam = {}                                       # the crane's, over all of it, and the chains that hang from it
+    for x in range(X0, X0 + ACROSS):
+        for y in range(-26, -16):
+            beam[x, y] = 'o' if y in (-26, -17) else 'd' if y == -25 else 'c' if y == -24 else 'a' if y in (-21, -20) else 'b'
+        if x % 17 < 2:
+            beam[x, -23], beam[x, -19] = 'e' if x % 17 == 0 else 'c', 'd' if x % 17 == 0 else 'b'
+    for x, n in CHAINS:
+        for i in range(n):
+            for y in range(7):
+                for a, ch in ((-2, 'o'), (-1, 'd'), (0, 'o' if 1 < y < 5 else 'c'), (1, 'b'), (2, 'o')) if i % 2 == 0 else ((-1, 'o'), (0, 'c'), (1, 'o')):
+                    beam[x + a, -17 + i * 6 + y] = ch
+        y0 = -17 + n * 6 + 1                        # and its hook
+        for a, row in enumerate(('.oco.', '.oco.', '.obo.', 'o.obo', 'oooco', '.obo.')):
+            for b, ch in enumerate(row):
+                if ch != '.':
+                    beam[x - 2 + b, y0 + a] = ch
+    res, soot, floor = {}, {}, set()
+    for y in range(Y0, Y0 + HIGH):
+        for x in range(X0, X0 + ACROSS):
             if y < EDGE:
                 row = y // 9
                 a = (x + (row % 2) * 11 + row * 5) % 23
                 ch = 'h' if y % 9 == 8 or a == 22 else 'k' if y % 9 == 0 and a > 1 else 'j' if (x // 23 + row * 3) % 4 == 1 else 'i'
                 if y > EDGE - 4:
                     ch = 'h' if y < EDGE - 1 else 'o'
-                rack = (6 <= x < 80 or 160 <= x < 234) and y in (4, 5, 6)
+                rack = any(x0 <= x < x0 + 74 for x0 in RACKS) and y in (4, 5, 6)
                 if rack:
                     ch = 'k' if y == 4 else 'i' if y == 5 else 'h'
                 if (x, y) in slots:
                     ch = slots[x, y]
                 elif (x - 2, y - 2) in slots and not rack:
                     ch = 'h'
+                if (x, y) in beam:
+                    ch = beam[x, y]
+                elif (x - 3, y - 4) in beam:        # (its shade on the wall)
+                    ch = 'h' if ch in 'ijk' else ch
                 c = INK[ch]
                 near_ = math.hypot((x + .5 - 120) / 62, (y + .5 - 30) / 40)
                 if inside_arch(x, y, 2):
@@ -747,8 +862,9 @@ def hall():
                     c = warm(INK['h' if seam else 'l' if x < 120 and not inside_arch(x, y, -3.6) else 'k'], .16)
                 elif near_ < 1:
                     c = warm(c, .2 if near_ < .82 else .1)
-                px[x, y] = px[w + x, y] = (*c, 255)
+                res[x, y] = c
                 continue
+            floor.add((x, y))
             ch = ground[x, y]
             if y < EDGE + 3:
                 ch = 'J' if y < EDGE + 2 else 'K'   # the wall's shade
@@ -766,14 +882,41 @@ def hall():
                     ch = 'U'
                 elif (x * 7 + y * 13 + (x * y) % 11) % 37 == 0:
                     ch = 'U'
-            elif any(in_mould(x + a, y + b) for a, b in ((-1, -1), (0, -1), (-1, 0), (1, 1), (0, 1), (1, 0))):
+            elif 60 < x < 180 and any(in_mould(x + a, y + b) for a, b in ((-1, -1), (0, -1), (-1, 0), (1, 1), (0, 1), (1, 0))):
                 ch = 'O' if in_mould(x - 1, y - 1) or in_mould(x, y - 1) or in_mould(x - 1, y) else 'K'       # its rim catches the light where it looks to it
             c, d = INK[ch], INK[{'O': 'M', 'N': 'L', 'M': 'K', 'L': 'K', 'K': 'J', 'J': 'J', 'V': 'T', 'U': 'S', 'T': 'S', 'S': 'S'}[ch]]
             near_ = math.hypot((x + .5 - 120) / 78, (y + .5 - 32) / 34)
             if near_ < 1:                           # the hearth shines out on the floor
                 k = .24 if near_ < .55 else .15 if near_ < .8 else .07
                 c, d = warm(c, k), warm(d, k)
-            px[x, y], px[w + x, y] = (*c, 255), (*d, 255)
+            res[x, y], soot[x, y] = c, d
+
+    def put(x, y, ch, low=False):
+        if (x, y) in res and not (low and (x, y) not in floor):
+            res[x, y] = INK[ch]
+            soot.pop((x, y), None)
+    for one in sorted(PILES, key=lambda q: q[2]):
+        pile(put, *one)
+    return {(x, y): darker(c, x, y, side=190, over=66, first=0) if y < 0 else darker(c, x, y, over=52) for (x, y), c in res.items()}, soot
+
+
+def forge():
+    im = Image.new('RGB', (ACROSS, HIGH))
+    px = im.load()
+    for (x, y), c in _forge()[0].items():
+        px[x - X0, y - Y0] = tuple(c)
+    return im
+
+
+def hall():
+    """What is fought on, as it lies there and all sooty."""
+    seen, soot = _forge()
+    im = Image.new('RGBA', ((RIGHT - LEFT) * 2, FOOT))
+    px = im.load()
+    for y in range(FOOT):
+        for x in range(LEFT, RIGHT):
+            px[x - LEFT, y] = (*seen[x, y], 255)
+            px[x - LEFT + RIGHT - LEFT, y] = (*soot.get((x, y), seen[x, y]), 255)
     return im
 
 
@@ -813,7 +956,8 @@ def caps(k):
     return im
 
 
-ROWS = {'hall': [[(hall,)]],
+ROWS = {'forge': [[(forge,)]],
+        'hall': [[(hall,)]],
         'caps': [[(caps, k) for k in range(2)]],
         'hearth': [[(hearth, i) for i in range(6)]],
         'crucible': [[(crucible, kind, i) for i in range(4)] for kind in ('hangs', 'tips', 'pours', 'cracks')],
@@ -847,7 +991,7 @@ def _one(job):
 
 def build(names=None):
     jobs = [(name, j, i, job) for name in names or ROWS for j, row in enumerate(ROWS[name]) for i, job in enumerate(row)]
-    jobs.sort(key=lambda q: q[0] not in ('hall', 'great'))
+    jobs.sort(key=lambda q: q[0] not in ('forge', 'hall', 'great'))
     with ProcessPoolExecutor(8) as ex:
         done_ = list(ex.map(_one, [q[3] for q in jobs], chunksize=1))
     if any(isinstance(q, str) for q in done_):
@@ -855,7 +999,7 @@ def build(names=None):
     sheets = {}
     for (name, j, i, _), im in zip(jobs, done_):
         if name not in sheets:
-            sheets[name] = Image.new('RGBA', (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
+            sheets[name] = Image.new(im.mode, (im.width * len(ROWS[name][0]), im.height * len(ROWS[name])))
         sheets[name].paste(im, (i * im.width, j * im.height))
     for name, im in sheets.items():
         where = out('sprites', 'enemies', f'cinder-golem-{name}.png')

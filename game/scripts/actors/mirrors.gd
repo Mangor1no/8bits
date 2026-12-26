@@ -53,14 +53,16 @@ static func outlines(g: Sprite2D, hero: Hero, on: Node2D) -> void:
 		g.global_position = hero.sprite.global_position
 
 
-static func ring(ci: CanvasItem, at: Vector2, r: float, tone: Color) -> void:
-	## A ring on the water, a pixel wide.
+static func ring(ci: CanvasItem, at: Vector2, r: float, tone: Color, wet := Callable()) -> void:
+	## A ring on the water, a pixel wide. `wet(p)`: whether there is any at that place (none given: everywhere).
 	var last := roundf(r)
 	for y in range(0, int(r * 0.5) + 1):
 		var out := roundf(sqrt(maxf(0.0, r * r - 4.0 * y * y)))
+		var wide := maxf(1.0, last - out)
 		for up in ([1, -1] if y else [1]):
-			ci.draw_rect(Rect2(at.x + out, at.y + y * up, maxf(1.0, last - out), 1), tone)
-			ci.draw_rect(Rect2(at.x - out - maxf(0.0, last - out - 1.0), at.y + y * up, maxf(1.0, last - out), 1), tone)
+			for p: Vector2 in [Vector2(at.x + out, at.y + y * up), Vector2(at.x - out - wide + 1.0, at.y + y * up)]:
+				if wet.is_null() or wet.call(p):
+					ci.draw_rect(Rect2(p, Vector2(wide, 1)), tone)
 		last = out
 
 

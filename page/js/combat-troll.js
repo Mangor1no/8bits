@@ -5,7 +5,7 @@
 'use strict';
 
 const AV_SHAPES = ['shovel', 'thump', 'tumble', 'angel', 'landslide', 'winks'];
-const AV_PIC = Object.fromEntries(['ball', 'snowball', 'heap', 'burst', 'puff', 'angel', 'sleeper', 'cornice', 'snow', 'caps', 'clod', 'word'].map(k => [k, `enemies/avalanche-troll-${k}.png`]));
+const AV_PIC = Object.fromEntries(['ball', 'snowball', 'heap', 'burst', 'puff', 'angel', 'sleeper', 'cornice', 'snow', 'far', 'caps', 'clod', 'word'].map(k => [k, `enemies/avalanche-troll-${k}.png`]));
 // his states: ms in the first and the second half of the fight, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own)
 const AV_OWN = {
   sleeps: [2300, 2300, 'idle', null], peeps: [900, 900, 'idle', null], stirs: [560, 560, 'idle', null], roars: [1660, 1494, 'roar', [0, 1, 2, 3, 4, 3, 4, 3, 4, 5]], walks: [1500, 1200, 'walk', null],
@@ -17,7 +17,7 @@ const AV_OWN = {
 };
 const AV_UNDER = ['sleeps', 'peeps', 'stirs', 'leaps', 'looms', 'falls'], AV_ELSE = ['locks', 'tumbles', 'sweeps', 'lies'];            // nobody can strike him then; and then he has another picture
 const AV_STEP = 83, AV_FLAT = 0.4;                     // ms: a drawing; he is drawn on ground as flat as this
-const AV_ROOM = [46, 92, 194, 276], AV_FLOP = [76, 100, 164, 260], AV_SPOT = [120, 134];               // where he can stand, and where he can lie on his belly
+const AV_ROOM = [CB.L + 46, 92, CB.R - 46, 276], AV_FLOP = [CB.L + 76, 100, CB.R - 76, 260], AV_SPOT = [120, 134];               // where he can stand, and where he can lie on his belly
 const AV_TURNS = ['shovel', 'thump', 'tumble', 'shovel', 'angel', 'slide'], AV_HANGS = [0, 1, 2, 2, 3, 3];                // what he does, in turn, and how much snow hangs over the wall by then
 const AV_WALKS = 0.03, AV_NEAR = 62;                   // px a ms, as his knuckles are drawn to hold the ground; px: so near he comes first
 const AV_SCOOP = 50, AV_SWEEP = 60, AV_FAN = [-28, 0, 28], AV_HAND = [-15, 15];                         // px, degrees: so far his hand sweeps; how his snowballs fan out, and those from the back of his hand
@@ -59,7 +59,7 @@ function avUnder(i, dx, dy) {                          // whether he lies on tha
 
 // ---- what is red on the floor, in hard pixels: its edge, and a checker that fills it by and by
 function avMark([x0, y0, x1, y1], holds, filled) {     // filled(x, y, k): of what it holds, whether this is red already when so much of its time is over
-  x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(CB.W - 1, Math.ceil(x1)); y1 = Math.min(CB.H - 1, Math.ceil(y1));
+  x0 = Math.max(CB.L, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(CB.R - 1, Math.ceil(x1)); y1 = Math.min(CB.H - 1, Math.ceil(y1));
   const w = x1 - x0 + 1, is = new Uint8Array(w * (y1 - y0 + 1)), at = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && is[(y - y0) * w + x - x0] === 1, parts = {}, M = { fill: 0, landed: null, holds };
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) is[(y - y0) * w + x - x0] = holds(x, y) ? 1 : 0;
   const scan = test => { const runs = []; for (let y = y0; y <= y1; y++) for (let x = x0, a = -1; x <= x1 + 1; x++) { const q = at(x, y) && test(x, y); if (q && a < 0) a = x; else if (!q && a >= 0) { runs.push([a, y, x - a]); a = -1; } } return runs; };
@@ -91,7 +91,7 @@ function avEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb
 function avRests(e, a, ms) { e.away = e.outside = false; e.gbLift = 0; avOf().mark = null; a.end = cb.g; a.rest = ms; }
 const avLooks = e => { e.aim = glDir(angTo(e, cb.hero)) * 45; }, avTurned = e => { e.view = e.want = glDir(e.aim); };
 function avBegins(e, a) {                              // it snows; and there is a heap of snow that wears a nightcap
-  const K = avOf(); K.on = true; K.snow.began = cb.g; [e.x, e.y] = AV_SPOT; e.aim = 90; avTurned(e); K.flakes = Array.from({ length: K.many }, () => [Math.random() * 260, Math.random() * 300, Math.floor(Math.random() * 3), Math.random() * 6.283]);
+  const K = avOf(); K.on = true; K.snow.began = cb.g; [e.x, e.y] = AV_SPOT; e.aim = 90; avTurned(e); K.flakes = Array.from({ length: avMany(K) }, () => [STAGE.X + Math.random() * STAGE.W, Math.random() * 300, Math.floor(Math.random() * 3), Math.random() * 6.283]);
   bdAdd({ over: true, update: step => { avSnows(); avFlies(step); }, draw: avFlakes }); bdAdd({ sortY: () => e.y, draw: ctx => avHim(ctx, e) }); for (const near of [false, true]) bdAdd({ sortY: () => e.y + (near ? 0.2 : -0.2), draw: ctx => avStars(ctx, e, near) });
   avCols().forEach((c, i) => bdAdd({ sortY: () => c.y1 + 0.1, draw: ctx => { if (K.caps[i] && K.snow.stage() >= 3 && $('ground').value.startsWith('temple')) blit(ctx, AV_PIC.caps, i * 19, 0, 19, 33, Math.round(c.x) - 9, c.y1 - 30); } }));
   avEnter(e, a, 'sleeps');
@@ -155,7 +155,7 @@ function avWalks(e, a, step) {                         // on his knuckles, strai
 function avThrows(e, a, back) {
   const K = avOf(), h = cb.hero, A = avMove('shovel'); a.did = true; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 140, amp: 2 }; avHarms(A.name, 'scoop', K.mark.holds, A.dmg, e.x, e.y);
   const [ux, uy] = bdUnit(h.x - e.x, h.y - e.y), fx = e.x + ux * 30, fy = e.y + uy * 18, [ax, ay] = bdAhead(h, 250), to = Math.atan2(ay - fy, ax - fx) * 180 / Math.PI; K.snow.turns(...avAhead(e, 34), 13, 0);               // (where he has dug)
-  for (const off of back ? AV_HAND : AV_FAN) { const way = uv(to + off); avBall(e, ...avKept([12, 48, 228, 290], fx + way[0] * 4, fy + way[1] * 4), way); }
+  for (const off of back ? AV_HAND : AV_FAN) { const way = uv(to + off); avBall(e, ...avKept([CB.L + 12, 48, CB.R - 12, 290], fx + way[0] * 4, fy + way[1] * 4), way); }
 }
 function avBall(e, x, y, way) {
   const K = avOf(), h = cb.hero, o = { drift: 'ball', x, y, way, r: 5, v: AV_THROWS[avHalf(e)], spin: 0, sent: false, walls: 0, puffed: 0, stop: 0, flash: 0, had: -999, missed: 0, held: false, done: false };
@@ -192,7 +192,7 @@ function avBall(e, x, y, way) {
       } else if (was) o.missed = cb.g + 600;
     }
     if (!o.sent && (o.walls > 0 || avAct(e)?.st === 'tumbles') && avHere(e) && touches(e.x, e.y, 14)) { o.bursts(false); return; }           // (back off the wall: a mountain stands there. And as he rolls, he rolls over it)
-    if (o.x < 4 + o.r || o.x > 236 - o.r) strikes(o.x < 120 ? 1 : -1, 0); else if (o.y < 40 || o.y > 300) strikes(0, o.y < 170 ? 1 : -1);
+    if (o.x < CB.L + 4 + o.r || o.x > CB.R - 4 - o.r) strikes(o.x < 120 ? 1 : -1, 0); else if (o.y < 40 || o.y > 300) strikes(0, o.y < 170 ? 1 : -1);
     else { const c = avPost(o.x, o.y, o.r * 0.8, o.r * 0.4); if (c) { const dx = (o.x - c.x) / (12 + o.r * 1.6), dy = (o.y - c.y) / (6 + o.r * 0.8); avShakes(c); Math.abs(dx) > Math.abs(dy) ? strikes(Math.sign(dx), 0) : strikes(0, Math.sign(dy) || 1); } }
   };
   o.update = step => {
@@ -213,7 +213,7 @@ function avBowled(e, o) {                              // his own snowball comes
 }
 function avShakes(c) { const K = avOf(), i = avCols().findIndex(q => q.x === c.x && q.y === c.y); if (K.caps[i]) { K.caps[i] = false; avClods(c.x, c.y1, 9, 7, 30, 26); } }        // something big has struck that column: its snow comes down
 function avHeaps(e, x, y, size) {                      // one more, where there is room for it; the oldest falls apart then
-  [x, y] = avKept([18, 58, 222, 286], x, y); const all = avAll('heap').filter(o => o.broke === null); if (!avFree(x, y, 22) || avHere(e) && Math.hypot(x - e.x, (y - e.y) / 0.6) < 46 || all.some(o => Math.hypot(o.x - x, o.y - y) < 22)) return;
+  [x, y] = avKept([CB.L + 18, 58, CB.R - 18, 286], x, y); const all = avAll('heap').filter(o => o.broke === null); if (!avFree(x, y, 22) || avHere(e) && Math.hypot(x - e.x, (y - e.y) / 0.6) < 46 || all.some(o => Math.hypot(o.x - x, o.y - y) < 22)) return;
   if (all.length >= 5) all[0].breaks(); avHeap(Math.round(x), Math.round(y), size);
 }
 function avHeap(x, y, size) {                          // what is left of a big one: nothing that rolls or runs down gets past it but what is bigger still. A blow, and it falls apart
@@ -237,9 +237,9 @@ function avRing(x, y) {
   o.r = () => 16 + (cb.g - g0) * AV_RUNS; const at = i => { const [ux, uy] = uv(i * 360 / AV_PUFFS), r = o.r(); return [Math.round(x + ux * r), Math.round(y + uy * r * 0.66)]; };
   o.holds = (px, py, more = 0) => { const dx = px - x, dy = (py - y) / 0.66; return Math.abs(Math.hypot(dx, dy) - o.r()) < 9 + more && there[(Math.round(Math.atan2(dy, dx) / 6.2832 * AV_PUFFS) + AV_PUFFS) % AV_PUFFS]; }; o.goes = () => { o.until = cb.g; };
   o.update = () => {
-    const r = o.r(); if (r > 190) { o.goes(); return; }
+    const r = o.r(); if (r > 260) { o.goes(); return; }
     for (let i = 0; i < AV_PUFFS; i++) if (there[i]) {
-      const [px, py] = at(i); if (px < 2 || px > 238 || py < 38 || py > 302) { there[i] = false; continue; } if (r <= 24) continue;
+      const [px, py] = at(i); if (px < CB.L + 2 || px > CB.R - 2 || py < 38 || py > 302) { there[i] = false; continue; } if (r <= 24) continue;
       if (avPost(px, py, 4, 4)) { stops(i); continue; } const q = avAll('heap').find(p => p.holds(px, py)); if (q) { if (!broken.has(q)) { broken.add(q); q.wears(); } stops(i); }             // nothing gets past a column, or a heap
     }
     if (!o.hit && r >= AV_LOW) { const A = avMove('thump'); o.hit = !!avHarms(A.name, 'wave', o.holds, A.wave, x, y); }
@@ -253,8 +253,8 @@ function avRing(x, y) {
 
 // ---- Tumble: he curls up, and comes himself, and every time he has crossed the floor he is bigger
 function avAims(e, a) {                                // right at him, and as far as the floor goes; if a column stands in the way, that is as far as he gets
-  const K = avOf(), h = cb.hero, r = avSize(), room = [r - 2, 46 + r * 0.4, 242 - r, 296]; let [ux, uy] = bdUnit(h.x - e.x, h.y - e.y), [gx, gy] = avKept(room, e.x, e.y); if (!ux && !uy) uy = 1; K.post = null;
-  for (let i = 0; i < 200 && !K.post; i++) {
+  const K = avOf(), h = cb.hero, r = avSize(), room = [CB.L + r - 2, 46 + r * 0.4, CB.R + 2 - r, 296]; let [ux, uy] = bdUnit(h.x - e.x, h.y - e.y), [gx, gy] = avKept(room, e.x, e.y); if (!ux && !uy) uy = 1; K.post = null;
+  for (let i = 0; i < 240 && !K.post; i++) {
     const x = gx + ux * 2, y = gy + uy * 2;
     if (!avIn(room, x, y)) { if (i >= 8) break; const q = avKept(room, gx + Math.sign(120 - gx) * 2 * Math.abs(uy), gy + Math.sign(170 - gy) * 2 * Math.abs(ux)); [ux, uy] = q[0] !== gx || q[1] !== gy ? bdUnit(q[0] - gx, q[1] - gy) : [-ux, -uy]; continue; }             // (he lies right at that wall: along it, then)
     gx = x; gy = y; if (i > 4) K.post = avPost(x, y, r * 0.75, r * 0.4) ?? null;
@@ -291,13 +291,13 @@ function avSlides(e, a) {
   const K = avOf(); K.mark = null; K.second = false; K.hangs = 3; K.off = false; K.cracked = cb.g; cb.shake = { from: cb.real, ms: AV_QUAKE, amp: 2 }; avSays(e.x, e.y - 66, 'RRRUMBLE!'); avEnter(e, a, 'slides'); avWave(e, false);
   cbAt(cb.g + AV_QUAKE, () => { if (cb.drift !== K) return; K.cracked = null; K.off = true; cb.shake = { from: cb.real, ms: 900, amp: 4 }; });
 }
-function avWave(e, gaps) {                             // two tongues, one of them at him. The second wave runs where the first did not
-  const x = bdHeld(cb.hero.x, 44, 196), was = avAll('slide').map(o => o.x1), ends = [];
-  if (gaps) { for (const q of [44, 82, 120, 158, 196]) if (was.every(w => Math.abs(w - q) > 58) && ends.every(w => Math.abs(w - q) > 90)) ends.push(q); } else ends.push(x, x < 92 ? x + 104 : x > 148 ? x - 104 : x + (Math.random() < 0.5 ? -104 : 104));
-  for (const q of ends) if (q >= 30 && q <= 210) avSlide(e, q);
+function avWave(e, gaps) {                             // three tongues or four, one of them at him. The second wave runs where the first did not
+  const x = bdHeld(cb.hero.x, CB.L + 44, CB.R - 44), was = avAll('slide').map(o => o.x1), ends = [];
+  if (gaps) { for (let q = CB.L + 30; q <= CB.R - 30; q += 5) if (was.every(w => Math.abs(w - q) > 54) && ends.every(w => Math.abs(w - q) > 90)) ends.push(q); } else for (let i = -3; i < 4; i++) ends.push(x + i * 112);
+  for (const q of ends) if (q >= CB.L + 30 && q <= CB.R - 30) avSlide(e, q);
 }
 function avSlide(e, x1) {                              // where it breaks off it is as narrow as a crack in the wall, and down here as broad as a street. It parts at what stands in its way, and behind that there is a quiet place
-  const g0 = cb.g, x0 = bdHeld(x1 - 30 + Math.random() * 60, 20, 220), long = CB.H - AV_TOP, o = { drift: 'slide', x1, missed: 0 }, k = y => (y - AV_TOP) / long, middle = y => x0 + (x1 - x0) * k(y), half = y => 7 + 35 * k(y); let lees = [], key = null, laid = AV_TOP, flung = 0;
+  const g0 = cb.g, x0 = bdHeld(x1 - 30 + Math.random() * 60, CB.L + 20, CB.R - 20), long = CB.H - AV_TOP, o = { drift: 'slide', x1, missed: 0 }, k = y => (y - AV_TOP) / long, middle = y => x0 + (x1 - x0) * k(y), half = y => 7 + 35 * k(y); let lees = [], key = null, laid = AV_TOP, flung = 0;
   const quiet = (x, y) => lees.some(([lx, ly, lw]) => { const down = y - ly; if (down <= -2 || down >= AV_LEE) return false; const w = lw * (1 - 0.75 * Math.max(0, down) / AV_LEE), side = x > lx ? 1 : -1, edge = middle(y) + side * half(y) - lx; return Math.abs(x - lx) < w || Math.abs(edge) < w + 7 && edge * side > 0; });
   const holds = (x, y) => y >= AV_TOP && Math.abs(x - middle(y)) <= half(y) && !quiet(x, y); o.comes = () => AV_TOP + (cb.g - g0 - AV_QUAKE) * AV_FLOW; o.holds = (x, y) => holds(x, y) && y > o.comes() - AV_LONG; o.goes = () => { o.until = cb.g; };
   o.update = () => {
@@ -322,8 +322,8 @@ function avSlide(e, x1) {                              // where it breaks off it
 // ---- the snow on the floor: white, trodden down, or gone. What rolls takes it along, what walks treads it down, and it snows again
 function avSnow() {
   const W = CB.W, H = CB.H, pad = () => Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d'), S = { lies: new Uint8Array(W * H).fill(2), white: pad(), trod: pad(), seen: pad(), began: null, hard: false, stale: true, heals: 0, steps: new Map() }; S.white.fillRect(0, 0, W, H);
-  S.stage = () => S.began === null ? -1 : Math.min(4, Math.floor((cb.g - S.began) / 300)); S.on = (x, y) => { x = Math.floor(x); y = Math.floor(y); return x >= 0 && x < W && y >= AV_TOP && y < H && S.lies[y * W + x] > 0; };
-  S.row = (y, x0, x1, to) => { x0 = Math.max(0, Math.floor(x0)); x1 = Math.min(W - 1, Math.floor(x1)); if (y < AV_TOP || y >= H || x1 < x0) return; S.lies.fill(to, y * W + x0, y * W + x1 + 1); for (const [c, v] of [[S.white, 2], [S.trod, 1]]) c[to === v ? 'fillRect' : 'clearRect'](x0, y, x1 - x0 + 1, 1); S.stale = true; };            // 2: new snow; 1: trodden down; 0: the bare stones
+  S.stage = () => S.began === null ? -1 : Math.min(4, Math.floor((cb.g - S.began) / 300)); S.on = (x, y) => { x = Math.floor(x) - CB.L; y = Math.floor(y); return x >= 0 && x < W && y >= AV_TOP && y < H && S.lies[y * W + x] > 0; };
+  S.row = (y, x0, x1, to) => { x0 = Math.max(0, Math.floor(x0) - CB.L); x1 = Math.min(W - 1, Math.floor(x1) - CB.L); if (y < AV_TOP || y >= H || x1 < x0) return; S.lies.fill(to, y * W + x0, y * W + x1 + 1); for (const [c, v] of [[S.white, 2], [S.trod, 1]]) c[to === v ? 'fillRect' : 'clearRect'](x0, y, x1 - x0 + 1, 1); S.stale = true; };            // 2: new snow; 1: trodden down; 0: the bare stones
   S.turns = (x, y, half, to) => { const deep = Math.max(1, half * 0.6); x = Math.floor(x); y = Math.floor(y); for (let j = -Math.floor(deep); j <= deep; j++) { const w = Math.floor(half * Math.sqrt(Math.max(0, 1 - j * j / (deep * deep))) + 0.5); S.row(y + j, x - w, x + w, to); } };            // a round spot of it, as flat as the ground
   S.share = (x, y, half, [ux, uy]) => { let n = 0; for (let i = -2; i <= 2; i++) if (S.on(x + uy * half * i / 2, y - ux * half * i / 2)) n++; return n / 5; }; return S;                   // how much of its way there is white, 0 to 1
 }
@@ -332,8 +332,8 @@ function avTreads(who, every, apart, hx, hy) {          // one print after the o
   const [ux, uy] = bdUnit(dx, dy), x = Math.round(who.x + uy * apart * last[2]), y = Math.round(who.y - ux * apart * last[2] * 0.6); for (let j = -hy; j <= hy; j++) for (let i = -hx; i <= hx; i++) if ((Math.abs(i) < hx || Math.abs(j) < hy || hx < 2) && S.on(x + i, y + j)) S.row(y + j, x + i, x + i, 1);
 }
 function avSnows() {
-  const S = avOf().snow, h = cb.hero; if (!h.held && !(h.toss && cb.g - h.toss.g0 < h.toss.ms)) avTreads(h, 9, 3, 1, 1); if (S.stage() < 4 || cb.g < S.heals) return; S.heals = cb.g + (S.hard ? 40 : 90);
-  for (let i = 0; i < 14; i++) { const x = 2 + Math.random() * (CB.W - 4), y = AV_TOP + 4 + Math.random() * (CB.H - AV_TOP - 6); if (!S.on(x, y)) { S.turns(x, y, 2 + Math.random() * 3, 2); return; } }                // it snows into the tracks
+  const S = avOf().snow, h = cb.hero; if (!h.held && !(h.toss && cb.g - h.toss.g0 < h.toss.ms)) avTreads(h, 9, 3, 1, 1); if (S.stage() < 4 || cb.g < S.heals) return; S.heals = cb.g + (S.hard ? 24 : 54);
+  for (let i = 0; i < 14; i++) { const x = CB.L + 2 + Math.random() * (CB.W - 4), y = AV_TOP + 4 + Math.random() * (CB.H - AV_TOP - 6); if (!S.on(x, y)) { S.turns(x, y, 2 + Math.random() * 3, 2); return; } }                // it snows into the tracks
 }
 function avSeen(S) {                                   // what of it is to be seen: laid together anew only when something has changed. The snow over a bare place throws a lip of shade on it
   const im = img(AV_PIC.snow), W = CB.W, H = CB.H; if (!S.stale || !ready(im)) return S.seen.canvas; S.stale = false; const p = S.seen, mode = m => { p.globalCompositeOperation = m; }, lay = (c, y = 0) => p.drawImage(c.canvas, 0, y), sheet = (c, f) => c.drawImage(im, f * W, 0, W, H, 0, 0, W, H);
@@ -341,8 +341,8 @@ function avSeen(S) {                                   // what of it is to be se
   for (const [mask, f] of [[S.white, 4], [S.trod, 5]]) { const q = glPad('winter', W, H); q.drawImage(mask.canvas, 0, 0); q.globalCompositeOperation = 'source-in'; sheet(q, f); p.drawImage(q.canvas, 0, 0); } return p.canvas;
 }
 function avFloor(ctx) {                                // over the floor, under everyone: the snow, what hangs over the wall, his prints, what is red, and he, when he lies on his belly
-  const K = cb.drift, im = img(AV_PIC.snow); if (!K || K.snow.began === null || !ready(im)) return; const e = avIt(), a = avAct(e), n = K.snow.stage(); if (n < 4) ctx.drawImage(im, n * CB.W, 0, CB.W, CB.H, 0, 0, CB.W, CB.H); else ctx.drawImage(avSeen(K.snow), 0, 0);
-  if (n >= 3 && !K.off) blit(ctx, AV_PIC.cornice, 0, (K.cracked === null ? K.hangs : 4 + Math.min(2, Math.floor((cb.g - K.cracked) / 180))) * 40, 240, 40, 0, 0);
+  const K = cb.drift, im = img(AV_PIC.snow); if (!K || K.snow.began === null || !ready(im)) return; const e = avIt(), a = avAct(e), n = K.snow.stage(); cbPic(ctx, AV_PIC.far, n, 0); if (n < 4) ctx.drawImage(im, n * CB.W, 0, CB.W, CB.H, CB.L, 0, CB.W, CB.H); else ctx.drawImage(avSeen(K.snow), CB.L, 0);
+  if (n >= 3 && !K.off) blit(ctx, AV_PIC.cornice, 0, (K.cracked === null ? K.hangs : 4 + Math.min(2, Math.floor((cb.g - K.cracked) / 180))) * 64, 800, 64, -280, -24);
   const flat = (f, x, y) => blit(ctx, AV_PIC.angel, f % 8 * 160, Math.floor(f / 8) * 120, 160, 120, x - 80, y - 64); for (const q of K.prints) flat(13, q.x, q.y); const s = K.shade; if (s) flat(8 + (s.locked === null ? Math.min(2, Math.floor(3 * (cb.g - s.born) / s.grows)) : 3 + Math.floor((cb.g - s.locked) / 66) % 2), s.x, s.y);
   for (const o of cb.objs) if (o.floor && o.until > cb.g) o.floor(ctx); K.mark?.draw(ctx);
   if (e && !e.dead && (a?.st === 'sweeps' || a?.st === 'lies')) { const f = avFlat(e, a), x = Math.round(e.x), y = Math.round(e.y); flat(f, x, y); if (cb.g < e.flashUntil) bwLit(ctx, AV_PIC.angel, f, 0, 160, 120, x - 80, y - 64); }
@@ -375,9 +375,10 @@ function avSays(x, y, text, rises = false) {           // letter by letter, snow
     else { const k = Math.min(1, ms / 220), s = 1 - (1 - k) * (1 - k), late = ms - 900 - i * 55; if (late > 360) continue; px = (i - (n - 1) / 2) * 13 * s + (k >= 1 && ms < 760 ? Math.round(1.3 * Math.sin(ms / 23 + i * 2)) : 0); py = (-26 - 8 * Math.sin(Math.PI * i / Math.max(1, n - 1))) * s - 10 * Math.sin(Math.PI * k) + (late > 0 ? 0.0004 * late * late : 0); f = ms < 330 || late > 0 ? 1 : 0; }
     blit(ctx, AV_PIC.word, ('GRUMBLE!Z'.indexOf(text[i]) * 2 + f) * 22, 0, 22, 26, Math.round(x + px) - 11, Math.round(Math.max(20, y + py)) - 20); } } });
 }
+const avMany = K => Math.round(K.many * STAGE.W / 280);             // (it snows on all that is seen, and as thick as over a floor of 280 px)
 function avFlies(step, K = avOf()) {                   // it snows: far ones, small and slow, and near ones
-  const F = K.flakes, dt = step / 1000; if (F.length < K.many) F.push([Math.random() * 280, Math.random() * -40, Math.floor(Math.random() * 3), Math.random() * 6.283]); else if (F.length > K.many) F.pop();
-  for (const b of F) { b[0] += (K.wind * (0.6 + 0.4 * b[2]) + 7 * Math.sin(cb.g * 0.0012 + b[3])) * dt; b[1] += (26 + 17 * b[2] - 0.5 * K.wind) * dt; if (b[1] > 306) { b[0] = Math.random() * 280; b[1] = -3; } }
+  const F = K.flakes, dt = step / 1000, all = avMany(K); if (F.length < all) F.push([STAGE.X + Math.random() * (STAGE.W + 20), Math.random() * -40, Math.floor(Math.random() * 3), Math.random() * 6.283]); else if (F.length > all) F.pop();
+  for (const b of F) { b[0] += (K.wind * (0.6 + 0.4 * b[2]) + 7 * Math.sin(cb.g * 0.0012 + b[3])) * dt; b[1] += (26 + 17 * b[2] - 0.5 * K.wind) * dt; if (b[1] > 306) { b[0] = STAGE.X + Math.random() * (STAGE.W + 40); b[1] = -3; } }
 }
 function avFlakes(ctx, K = avOf()) { for (const [x, y, near] of K.flakes) { ctx.fillStyle = ['#9aaed6', '#c4d4f0', '#ffffff'][near]; const s = near < 2 ? 1 : 2; ctx.fillRect(Math.round(x), Math.round(y), s, s); } }
 
@@ -385,7 +386,7 @@ function avFlakes(ctx, K = avOf()) { for (const [x, y, near] of K.flakes) { ctx.
 function avEnd(e) {
   const K = cb.drift, B = BOSSES[e.boss], a = avAct(e); if (!K || !B.winter) return; for (const o of avAll('ball')) o.lets(); if (a && ['looms', 'falls'].includes(a.st)) [e.x, e.y] = K.at; [e.x, e.y] = avStand(e.x, e.y); if (K.shade && ['sweeps', 'lies'].includes(a?.st)) K.prints.push(K.shade);
   e.away = e.outside = false; e.gbLift = 0; K.shade = K.mark = null; K.cracked = null; K.off = true; K.many = 30; K.wind = -4; K.snow.hard = false; for (const o of cb.objs) if (o.drift && o.until > cb.g) o.goes(); avClods(e.x, e.y, 14, 26, 50);
-  bdAdd({ over: true, until: e.diedAt + 150 + CB_CRASH * B.anims.death[2], update: step => { const to = bdHeld(e.x, 84, 158); e.x += bdHeld(to - e.x, -0.12 * step, 0.12 * step); } });                // (he reels to where he has room to lie)
+  bdAdd({ over: true, until: e.diedAt + 150 + CB_CRASH * B.anims.death[2], update: step => { const to = bdHeld(e.x, CB.L + 84, CB.R - 82); e.x += bdHeld(to - e.x, -0.12 * step, 0.12 * step); } });                // (he reels to where he has room to lie)
 }
 
 // ---- the demo's Lio: near him, off what is red, small snowballs back to him, out of the big ones' way, through the ring, and behind something when it all comes down

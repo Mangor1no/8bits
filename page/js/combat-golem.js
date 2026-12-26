@@ -6,24 +6,24 @@
 'use strict';
 
 const CG_SHAPES = ['hammer', 'halfmade', 'skyanvil', 'strikers', 'bellows', 'greatsword'];
-const CG_PIC = Object.fromEntries(['hall', 'caps', 'hearth', 'crucible', 'anvil', 'shade', 'sword', 'spin', 'home', 'piece', 'flame', 'breath', 'puff', 'clang', 'crack', 'ting', 'glint',
+const CG_PIC = Object.fromEntries(['forge', 'hall', 'caps', 'hearth', 'crucible', 'anvil', 'shade', 'sword', 'spin', 'home', 'piece', 'flame', 'breath', 'puff', 'clang', 'crack', 'ting', 'glint',
   'gleam', 'shard', 'great', 'front', 'flaw', 'word'].map(k => [k, `enemies/cinder-golem-${k}.png`]));
 // its states: ms in the first and the second half of the fight, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own)
 const CG_OWN = {
-  works: [1992, 1992, 'forge', null], sees: [560, 560, 'idle', null], walks: [1700, 1400, 'walk', null], goes: [3000, 3000, 'walk', null],
+  works: [1992, 1992, 'forge', null], sees: [560, 560, 'idle', null], walks: [3000, 2550, 'walk', null], goes: [3000, 3000, 'walk', null],
   raises: [740, 620, 'klang_windup', [0, 1, 2, 3]], again: [490, 450, 'klang_windup', [2, 3, 3]], strikes: [498, 498, 'klang', [0, 1, 2, 3, 4, 5]],
   draws: [249, 249, 'draw', [0, 1, 2]], throws: [415, 415, 'throw', [0, 1, 2, 3, 4]],
   lifts: [830, 700, 'lift', [0, 0, 1, 2, 3, 4]], hurls: [332, 332, 'hurl', [0, 1, 2, 3]], hunts: [0, 0, 'walk', null],
   lays: [332, 332, 'draw', [0, 1, 2, 2]], forges: [1080, 980, 'forge', null], gapes: [1700, 1700, 'idle', null],
   bonked: [249, 249, 'bonk', [0, 1, 2]], stub: [2700, 2400, 'stub', null], pops: [332, 332, 'pop', [0, 1, 2, 3]], reels: [332, 332, 'reel', [0, 1, 2, 3]], dazed: [2500, 2200, 'daze', null], rises: [332, 332, 'rise', [0, 1, 2, 3]],
   breathes: [1600, 1370, 'breathe', null], blows: [415, 415, 'blow', [0, 1, 2, 2, 3]], chokes: [498, 498, 'choke', [0, 1, 2, 3, 4, 5]],
-  beats: [664, 664, 'beat', [0, 1, 2, 3, 4, 4, 5, 5]], hauls: [780, 780, 'haul', [0, 1, 2, 3]], pours: [1160, 1160, 'haul', [3, 2, 3, 2, 3]], shakes: [990, 990, 'shake', [0, 1, 2, 3, 4, 5]],
+  beats: [664, 664, 'beat', [0, 1, 2, 3, 4, 4, 5, 5]], calls: [664, 664, 'beat', [0, 1, 2, 3, 4, 4, 5, 5]], hauls: [780, 780, 'haul', [0, 1, 2, 3]], pours: [1160, 1160, 'haul', [3, 2, 3, 2, 3]], shakes: [990, 990, 'shake', [0, 1, 2, 3, 4, 5]],
 };
 const CG_TURNS = [['swords', 'klang', 'anvil', 'bellows'], ['great', 'swords', 'klang', 'anvil', 'bellows']];             // in turn, in each half
 const CG_SOFT = ['dazed', 'stub', 'reels', 'bonked', 'chokes'], CG_HURT = { sword: 0.02, forge: 0.055, bonk: 0.05, choke: 0.04, great: 0.11 };          // then a blow does half as much again; and of its HP: what its own works do to it
 const CG_STEP = 83, CG_RED = '#e4304c', CG_LETTERS = 'KLANGTIBOCRF!', CG_NOWHERE = { x: -999, y: -999 };                                             // ms: a drawing; (its fire is orange, so what is red is a colder red)
 const CG_BLACK = [0, 1], CG_HOT = [2, 3], CG_BRIGHT = [4];                                               // splinters: of scrap, of hot iron, and of what is finished
-const CG_ROOM = [38, 86, 202, 280], CG_FLOOR = [8, 44, 232, 298], CG_SPOT = [120, 130];                 // where it stands; the floor; and where it works at first, 15 px behind its anvil
+const CG_ROOM = [CB.L + 38, 86, CB.R - 38, 280], CG_FLOOR = [CB.L + 8, 44, CB.R - 8, 298], CG_SPOT = [120, 130];                 // where it stands; the floor; and where it works at first, 15 px behind its anvil
 const CG_WALKS = [0.042, 0.049], CG_STRIDE = 3.8, CG_NEAR = 58, CG_CLOSE = 118, CG_HAMMERS = 78;                         // px a ms; px for a drawing of its walk; px over the ground: as near as this it gets the hammer, and as near as this it comes for its bellows, or, when it is its hammer's turn, for that
 const CG_HITS = [[45, 4], [25, 15], [-9, 18], [-38, 10], [-45, -4], [-25, -15], [9, -18], [38, -10]];   // in each view: there its hammer comes down,
 const CG_GRIPS = [[39, -8], [42, 5], [20, 16], [-13, 17], [-39, 8], [-42, -5], [-20, -16], [13, -17]], CG_LETS_GO = 50;                               // there its hand lets go, so high up,
@@ -34,7 +34,7 @@ const CG_THROWS = [3, 5], CG_FLIES = 560, CG_HIGH = 26, CG_WIDE = 17, CG_MOST = 
 const CG_HEATS = [330, 1000, 1850, 2550, 3200], CG_HOMEWARD = 0.4, CG_MELTS = 520;                      // ms: till then one is white, yellow, orange, red, dull, and then black; px a ms: home; ms: into the crucible
 const CG_FOLLOWS = [0.047, 0.052], CG_OVER = [0.27, 500], CG_FOLLOWED = [1450, 1300], CG_LOCKED = 440;  // px a ms: the anvil's shadow, and so fast it comes over to him at first, so long; ms: then it stays where it is, so long
 const CG_UNDER = 30, CG_BROAD = 46, CG_KEEPS = 62;                                                      // px: whoever is as near as this is under it; the golem's shoulders are broader; (it doesn't come nearer to him than this, meanwhile)
-const CG_FACE = 17, CG_RISES = 240, CG_FALL = 170, CG_HOP = 300;                                        // the anvil: px over the floor; ms
+const CG_FACE = 17, CG_RISES = 240, CG_FALL = 170, CG_HOP = 300, CG_BOUND = 90, CG_CALLS = 110, CG_BESIDE = 56;                                        // the anvil: px over the floor; ms; px: so far it gets with one hop; and when it is further off than this it calls it, as near as this
 const CG_STROKES = [3, 4], CG_TINGS = [2, 3], CG_RAY = 124, CG_BROADS = 18, CG_FIRE = [0.44, 15, 95];   // two at one anvil: its strokes, and his; px over the ground; px a ms, px from one flame to the next, px: so long the fire burns behind its front
 const CG_REACH = 152, CG_FAN = 31.5, CG_OPENS = 0.56, CG_PULL = 0.022;                                  // its bellows: px; degrees to either side; of its breath: then its grate stands open; px a ms
 const CG_HAUL = [160, 88], CG_STATION = [165, 4], CG_MELT = [120, 34];                                  // there it has its chain in its hand; here it stands beside the great sword, below a flaw; the mouth of the crucible
@@ -83,16 +83,17 @@ function cgEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb
 function cgRests(e, a, ms) { const K = cgOf(); K.mark = K.mould = null; K.rays = []; a.end = cb.g; a.rest = ms; }
 function cgBegins(e, a) {                              // it stands at its empty anvil, below its crucible. KLANG. KLANG. KLANG.
   const K = cgOf(); K.on = true; e.away = e.outside = false; [e.x, e.y] = CG_SPOT; e.aim = 90; ssTurned(e); K.left = 3; K.anvil = cgAnvil(CG_SPOT[0], CG_SPOT[1] + 15);
-  for (let i = 0; i < 18; i++) K.embers.push(cgEmber(Math.random() * 3000)); bdAdd({ forge: 'air', over: true, update: step => cgLives(e, step), draw: ctx => cgAir(ctx, e) });
+  for (let i = 0; i < 38; i++) K.embers.push(cgEmber(Math.random() * 3000)); bdAdd({ forge: 'air', over: true, update: step => cgLives(e, step), draw: ctx => cgAir(ctx, e) });
   for (const near of [false, true]) bdAdd({ forge: 'air', sortY: () => e.y + (near ? 0.2 : -0.2), draw: ctx => { const st = cgAct(e)?.st; if (!e.dead && (st === 'dazed' || st === 'stub')) ssRing(ctx, e.x, e.y - (st === 'stub' ? 74 : 58), near); } });
   avCols().forEach((c, i) => bdAdd({ forge: 'air', sortY: () => c.y1 + 0.1, draw: ctx => { if ($('ground').value.startsWith('temple')) blit(ctx, CG_PIC.caps, i * 25, 0, 25, 41, Math.round(c.x) - 12, c.y1 - 35); } })); cgEnter(e, a, 'works');
 }
 function cgTurn(e, a) {
   const K = cgOf(), p = cgHalf(e), move = a.A.id; K.walked = false; K.since++; K.turn++; ssLooks(e);
   if (move === 'klang') { K.since = 0; K.left = CG_BLOWN[p]; K.move = 'klang'; K.mark = null; cgAims(e); cgEnter(e, a, 'raises'); }          // it goes after him with its hammer
-  else if (move === 'swords') { K.left = CG_THROWS[p]; cgDraws(e, a); } else if (move === 'anvil') cgGoes(e, a, [K.anvil.x, K.anvil.y - 15], () => { K.anvil.held(); cgEnter(e, a, 'lifts'); });
+  else if (move === 'swords') { K.left = CG_THROWS[p]; cgDraws(e, a); } else if (move === 'anvil') { if (Math.hypot(K.anvil.x - e.x, K.anvil.y - 15 - e.y) > CG_CALLS) { K.left = 0; e.aim = 90; cgEnter(e, a, 'calls'); } else cgFetch(e, a, K.anvil.x, K.anvil.y); }
   else if (move === 'bellows') { K.mark = null; cgFans(e); cgEnter(e, a, 'breathes'); } else { let late = 0; for (const o of cgAll('sword')) if (o.done === null) { o.into(late); late += 110; } cgGoes(e, a, CG_HAUL, () => cgHauls(e, a), 270); }
 }
+const cgFetch = (e, a, x, y) => cgGoes(e, a, [x, y - 15], () => { const A = cgOf().anvil; if (A.coming || A.how === 'hops') return; A.held(); cgEnter(e, a, 'lifts'); });               // (when it is there)
 function cgGoes(e, a, goal, then, face = 90, straight = false) { Object.assign(cgOf(), { goal, then, face, straight }); cgEnter(e, a, 'goes'); }
 function cgStep(e, step) {                             // one step of a move; at its end it rests (gbStep)
   const K = cgOf(), a = e.act, h = cb.hero, p = cgHalf(e), ms = cb.g - a.g0, all = cgLong(e, a.st), k = bdHeld(ms / Math.max(1, all), 0, 1), over = ms >= all, next = st => cgEnter(e, a, st), rest = BOSSES[e.boss].rest[p];
@@ -127,6 +128,8 @@ function cgStep(e, step) {                             // one step of a move; at
     case 'blows': if (!a.did && ms >= CG_STEP) { a.did = true; cgBlows(e); } if (a.did && ms < CG_STEP + 300 && cb.g >= K.burnt && cgHarms('blast', a.A.name, a.A.dmg, K.mark.holds, e.x, e.y)) K.burnt = cb.g + 600; if (over) cgRests(e, a, rest); break;
     case 'chokes': while (K.left < Math.floor(ms / 90)) { const [x, y] = CG_MOUTH[e.view]; if (++K.left === 4) cgSays(e.x, e.y - 78, 'COFF!'); cgPuff(e.x + x + Math.random() * 18 - 9, e.y + y + Math.random() * 8 - 4, 1 + Math.floor(Math.random() * 3)); } if (over) next('dazed'); break;
     case 'beats': if (K.left < 2 && ms >= CG_STEP * (1 + 2 * K.left)) { cgShakes(3 + K.left++, 200); cgKlangs(e.x, e.y + 2, 40); } if (over) cgRests(e, a, 120); break;
+    case 'calls': if (K.left < 2 && ms >= CG_STEP * (1 + 2 * K.left)) { cgShakes(3 + K.left, 200); cgKlangs(e.x, e.y + 2, 40);
+        if (!K.left++) { const A = K.anvil, dx = A.x - e.x, dy = A.y - 15 - e.y, u = Math.min(1, CG_BESIDE / Math.hypot(dx, dy)); A.comes(...cgPlace(e.x + dx * u, e.y + 15 + dy * u)); } } if (over) cgFetch(e, a, ...K.anvil.whither); break;           // and its anvil comes to it
     case 'hauls': K.mould.fill = k; if (!a.did && k > 0.45) { a.did = true; cgTips('tips'); cgShakes(2, 200); const A = K.anvil; if (Math.abs(A.x - 120) < 44) A.hops(...cgPlace(A.x > 120 ? 192 : 48, A.y)); } if (over) next('pours'); break;             // (out of the way)
     case 'pours': if (!a.did && ms >= 40) { a.did = true; cgTips('pours'); cgRuns(); } if (over) { K.mould = null; cgTips('rights'); cgStation(e, a); } break;
     case 'shakes': for (const m of K.rays) m.fill = 0.5 * k; if (over) next('raises'); break;
@@ -189,14 +192,16 @@ function cgSword(x, y, up, to, made = 'sword') {       // it flies there, turnin
 // ---- The Anvil: it throws it up out of the picture, and its shadow follows him. And where it has come down it forges: Two at One Anvil
 function cgAnvil(x, y) {                               // it stands where it came down last. It gives way like a body, and a blow on it does nothing, but for when a bar lies there and has just been struck
   const o = bdAdd({ forge: 'anvil', x, y, how: 'stands', since: -9999, bar: -1, need: 2, open: null }); let from = [x, y], to = [x, y], up = 0; const turns = how => { o.how = how; o.since = cb.g; };
-  o.held = () => { o.bar = -1; turns('held'); }; o.rises = (px, py, high) => { o.x = Math.round(px); o.y = Math.round(py); up = high; turns('up'); }; o.falls = () => { o.x = Math.round(o.x); o.y = Math.round(o.y); up = 260; turns('falls'); };          // (held: it is in the golem's drawings)
-  o.lands = () => { turns('stands'); cgKlangs(o.x, o.y); }; o.hops = (px, py, high = 0) => { from = [o.x, o.y]; to = [Math.round(px), Math.round(py)]; up = high; turns('hops'); }; o.lies = need => Object.assign(o, { bar: 0, need, open: null });
+  o.held = () => { o.bar = -1; o.coming = false; turns('held'); }; o.rises = (px, py, high) => { o.x = Math.round(px); o.y = Math.round(py); up = high; turns('up'); }; o.falls = () => { o.x = Math.round(o.x); o.y = Math.round(o.y); up = 260; turns('falls'); };          // (held: it is in the golem's drawings)
+  o.lands = () => { turns('stands'); cgKlangs(o.x, o.y); }; o.hops = (px, py, high = 0) => { from = [o.x, o.y]; o.whither = to = [Math.round(px), Math.round(py)]; o.coming = false; up = high; turns('hops'); };
+  o.comes = (px, py) => { o.hops(px, py); const dx = to[0] - o.x, dy = to[1] - o.y, d = Math.hypot(dx, dy); if (d > CG_BOUND) { o.coming = true; to = [Math.round(o.x + dx / d * CG_BOUND), Math.round(o.y + dy / d * CG_BOUND)]; } };              // hop by hop, over all that lies between
+  o.lies = need => Object.assign(o, { bar: 0, need, open: null });
   o.takes = () => o.how === 'stands' && o.bar >= 0 && o.open !== null; o.aims = o.takes; o.near = (px, py) => o.takes() ? { x: bdHeld(px, o.x - 21, o.x + 21), y: bdHeld(py, o.y - 5, o.y + 5) } : CG_NOWHERE;
   o.struck = () => {
     if (!o.takes()) return; const e = cgIt(), a = cgAct(e); o.open = null; o.bar++; cgTings(o.x - 4, o.y - CG_FACE - 6); cgShakes(1, 80); if (o.bar < o.need) { cbLog(`TING!            ${o.bar} of ${o.need}: once more after its next blow`); return; }
     o.bar = -1; cgSword(o.x, o.y + 1, CG_FACE, [o.x, o.y], 'forge'); cgOf().rays = []; if (a) cgEnter(e, a, 'gapes'); cbLog('TING!            it is done. The first thing that ever was, here');
   };
-  o.update = () => { if (o.how !== 'hops') return; const u = bdHeld((cb.g - o.since) / CG_HOP, 0, 1); o.x = Math.round(from[0] + (to[0] - from[0]) * u); o.y = Math.round(from[1] + (to[1] - from[1]) * u); if (u >= 1) { turns('stands'); cgShakes(2, 140); cgPuff(o.x - 20, o.y, 1, null); cgPuff(o.x + 20, o.y, 1, null); } };
+  o.update = () => { if (o.coming && o.how === 'stands' && cb.g - o.since >= CG_STEP) o.comes(...o.whither); if (o.how !== 'hops') return; const u = bdHeld((cb.g - o.since) / CG_HOP, 0, 1); o.x = Math.round(from[0] + (to[0] - from[0]) * u); o.y = Math.round(from[1] + (to[1] - from[1]) * u); if (u >= 1) { turns('stands'); cgShakes(2, 140); cgPuff(o.x - 20, o.y, 1, null); cgPuff(o.x + 20, o.y, 1, null); } };
   o.shade = () => o.how === 'up' ? Math.min(2, Math.floor((cb.g - o.since) / 450)) : o.how === 'falls' ? 3 + (cb.g - o.since > CG_FALL / 2 ? 1 : 0) : -1;
   o.hue = () => o.bar < 0 || o.how !== 'stands' ? 9 : o.open !== null ? Math.min(2, Math.floor((cb.g - o.open) / 260)) : 2 + (Math.floor(cb.g / 260) % 3 ? 0 : 1);
   o.draw = ctx => {
@@ -210,7 +215,7 @@ function cgHunts(e, a, ms, step, walks) {              // the shadow is with him
   const K = cgOf(), h = cb.hero, p = cgHalf(e), on = CG_FOLLOWED[p], A = K.anvil; if (ms < on) { if (ssFar(h.x, h.y, e.x, e.y) > CG_KEEPS) { ssLooks(e); walks(h); } ssGoes(A, [h.x, h.y], (ms < CG_OVER[1] ? CG_OVER[0] : CG_FOLLOWS[p]) * step); }
   cgMarks(Math.round(A.x), Math.round(A.y), CG_UNDER); K.mark.fill = bdHeld(ms / (on + CG_LOCKED), 0, 1); if (ms >= on + CG_LOCKED - CG_FALL && A.how === 'up') A.falls(); if (ms < on + CG_LOCKED) return;
   K.mark.landed = cb.g; cgShakes(6, 340); cgHarms('anvil', a.A.name, a.A.dmg, K.mark.holds, A.x, A.y);
-  if (ssFar(A.x, A.y, e.x, e.y) < CG_BROAD) { K.stays = CG_OWN.stub[p]; A.hops(...cgPlace(e.x + (A.x > e.x || e.x < 80 ? 34 : -34), e.y + 18), 80); cgBonks(e, a, 'bonk'); return; }
+  if (ssFar(A.x, A.y, e.x, e.y) < CG_BROAD) { K.stays = CG_OWN.stub[p]; A.hops(...cgPlace(e.x + (A.x > e.x || e.x < CB.L + 80 ? 34 : -34), e.y + 18), 80); cgBonks(e, a, 'bonk'); return; }
   A.lands(); cgSoots(A.x, A.y, 22); const to = cgPlace(A.x, A.y); if (Math.hypot(to[0] - A.x, to[1] - A.y) > 2) A.hops(...to); cgGoes(e, a, [to[0], to[1] - 15], () => { a.A = cgMove('strikers'); cgEnter(e, a, 'lays'); });
 }
 function cgBonks(e, a, how) {                          // on its own head
@@ -223,12 +228,12 @@ function cgForges(e, a) {                              // a cross of fire: strai
 function cgFires(A, wide = CG_BROADS) {                // it runs out along what was shown, and burns whoever stands there as it comes by
   const K = cgOf(), g0 = cb.g, [fast, each, tail] = CG_FIRE, lines = K.rays.map(m => { m.landed = cb.g; return m.line; }); let lit = 0;
   const burns = ([x, y, gx, gy], far, side) => { const long = ssFar(x, y, gx, gy), u = far / long; if (u > 1) return; const px = x + (gx - x) * u - (gy - y) / SS_FLAT / long * side + Math.random() * 4 - 2, py = y + (gy - y) * u + (gx - x) / long * side * SS_FLAT + Math.random() * 4 - 2;         // (by turns left and right: as broad as it was red)
-    if (!avIn([2, 38, 238, 304], px, py)) return;
-    cgOnce('flame', 44, 60, 22, 54, 7, 52, px, py, far < 34 ? 2 : far < 80 ? 1 : 0, null); for (let i = 0; i < 3; i++) K.soot.turns(px + Math.random() * 18 - 9, py + Math.random() * 8 - 4, 1.5 + Math.random() * 2.5); };
+    if (!avIn([CB.L + 2, 38, CB.R - 2, 304], px, py)) return;
+    cgOnce('flame', 44, 60, 22, 54, 7, 52, px, py, u < 0.28 ? 2 : u < 0.65 ? 1 : 0, null); for (let i = 0; i < 3; i++) K.soot.turns(px + Math.random() * 18 - 9, py + Math.random() * 8 - 4, 1.5 + Math.random() * 2.5); };
   const o = bdAdd({ forge: 'fire', y: 0, lines, wide, update: () => {
     const front = fast * (cb.g - g0); for (; lit * each <= front; lit++) for (const l of lines) burns(l, lit * each + 6, (lit % 2 ? 0.45 : -0.45) * wide);
     const on = (px, py) => lines.some(([x, y, gx, gy]) => { const dx = gx - x, dy = (gy - y) / SS_FLAT, long = Math.hypot(dx, dy), s = ((px - x) * dx + (py - y) / SS_FLAT * dy) / long; return s >= Math.max(0, front - tail) && s <= Math.min(front, long) && Math.abs((px - x) * dy - (py - y) / SS_FLAT * dx) / long <= wide; });
-    if (cb.g >= K.burnt && !ssAloft(cb.hero) && cgHarms('ray', 'Fire', A.ray ?? A.dmg, on, lines[0][0], lines[0][1])) K.burnt = cb.g + 600; if (front - tail > CG_RAY) o.until = cb.g;
+    if (cb.g >= K.burnt && !ssAloft(cb.hero) && cgHarms('ray', 'Fire', A.ray ?? A.dmg, on, lines[0][0], lines[0][1])) K.burnt = cb.g + 600; if (front - tail > Math.max(...lines.map(l => ssFar(...l)))) o.until = cb.g;
   } });
 }
 
@@ -263,12 +268,12 @@ function cgGone() { Object.assign(cgOf().great, { began: null, rose: null }); }
 function cgStation(e, a) {                             // to the flaw that is nearest to him; and when it has gone black, that was that
   const K = cgOf(), G = K.great; K.mark = null; K.rays = []; if (cgHeat(G) >= 4) { cgShakesHead(e, a); return; } const y = CG_GREAT.flaws.filter((_, i) => !G.done[i]).sort((p, q) => Math.abs(p - cb.hero.y) - Math.abs(q - cb.hero.y))[0];
   cgGoes(e, a, [CG_STATION[0], y + CG_STATION[1]], () => {
-    K.move = 'great'; if (cgHeat(G) >= 4) { cgShakesHead(e, a); return; } K.mark = null; cgMarks(120, y, 22); K.rays = [-1, 1].map(side => { const line = [120 + side * 20, y, 120 + side * 116, y]; return Object.assign(cgLane(...line, 16), { line }); }); cgEnter(e, a, 'raises');
+    K.move = 'great'; if (cgHeat(G) >= 4) { cgShakesHead(e, a); return; } K.mark = null; cgMarks(120, y, 22); K.rays = [-1, 1].map(side => { const line = [120 + side * 20, y, 120 + side * 196, y]; return Object.assign(cgLane(...line, 16), { line }); }); cgEnter(e, a, 'raises');
   }, 180, true);
 }
 function cgShakesHead(e, a) {                          // not good enough. As always
   const K = cgOf(), h = cb.hero; K.move = 'smash'; K.mark = null; K.at = [e.x + CG_HITS[4][0], e.y + CG_HITS[4][1]]; e.aim = 180; K.rays = [];
-  CG_GREAT.flaws.forEach((y, i) => { if (K.great.done[i]) return; const [ux, uy] = bdUnit(h.x - 120, h.y - y); for (const side of [1, -1]) { let gx = 120, gy = y; for (let n = 0; n < 70 && avIn([-3, 33, 243, 309], gx + ux * side * 4, gy + uy * 4); n++) { gx += ux * side * 4; gy += uy * 4; } const line = [120, y, gx, gy]; K.rays.push(Object.assign(cgLane(...line, 16), { line })); } }); cgEnter(e, a, 'shakes');
+  CG_GREAT.flaws.forEach((y, i) => { if (K.great.done[i]) return; const [ux, uy] = bdUnit(h.x - 120, h.y - y); for (const side of [1, -1]) { let gx = 120, gy = y; for (let n = 0; n < 80 && avIn([CB.L - 3, 33, CB.R + 3, 309], gx + ux * side * 4, gy + uy * 4); n++) { gx += ux * side * 4; gy += uy * 4; } const line = [120, y, gx, gy]; K.rays.push(Object.assign(cgLane(...line, 16), { line })); } }); cgEnter(e, a, 'shakes');
 }
 function cgSplinter([x, y, gx, gy], A) {               // a piece of it: it flies along its line, into the wall's foot
   const o = bdAdd({ forge: 'splinter', x, y }); o.update = step => { const left = ssGoes(o, [gx, gy], CG_SPLINTS * step); if (left < 1 || cgHarms('splinter', 'A splinter', A.splinter, (px, py) => ssFar(px, py, o.x, o.y) < 16, o.x - (gx - x) * 0.1, o.y - (gy - y) * 0.1)) { cgShards(o.x, o.y, 6, CG_BLACK, 8); cgPuff(o.x, o.y - 6, 1, null); o.until = cb.g; } };
@@ -283,18 +288,18 @@ function cgKlangs(x, y, up = 0, says = true) { cgOnce('clang', 144, 100, 72, 72,
 function cgTings(x, y) { cgOnce('ting', 72, 72, 36, 36, 6, 50, x, y); cgShards(x, y + 14, 5, CG_BRIGHT, 14); cgSays(x, y - 20, 'TING!', 1); }        // and Lio's blow
 function cgGlint(ctx, x, y, shift) { const f = Math.floor((cb.g + shift) % 760 / 70); if (f < 5) blit(ctx, CG_PIC.glint, f * 16, 0, 16, 16, x - 8, y - 8); }                    // this is for Lio
 function cgSoots(x, y, wide) { for (let i = 0; i < 9; i++) { const [ux, uy] = ssToward(Math.random() * 360), r = wide * Math.random(); cgOf().soot.turns(x + ux * r, y + uy * r, 2 + Math.random() * 3); } }
-const cgEmber = left => ({ x: Math.random() * 240, y: 40 + Math.random() * 270, v: 0.009 + Math.random() * 0.014, sway: Math.random() * 6.28, left });
+const cgEmber = left => ({ x: CB.L - 60 + Math.random() * 520, y: 40 + Math.random() * 270, v: 0.009 + Math.random() * 0.014, sway: Math.random() * 6.28, left });
 
 // ---- drawing
 const CG_EMBERS = ['#ffd06a', '#ff8a36', '#c8442a'], CG_DRAUGHT = ['#e8dae6', '#b4a2b8', '#ffb058'];
 const CG_CRUCIBLE = { hangs: [0, 200, 1], tips: [1, 150, 0], pours: [2, 90, 1], rights: [1, 110, 0], cracks: [3, 170, 0] };           // its row, ms for a drawing, and whether it goes round
 function cgFloor(ctx) {                                // over the floor, under everyone: the hall, its hearth, the great sword, the crucible, the light of what is hot, shadows of what is up there, and what is red
-  const K = cb.forge; if (!K?.on) return; const hall = K.soot.seen(), G = K.great, A = K.anvil, C = K.crucible, [row, d, round] = CG_CRUCIBLE[C.how], n = Math.floor((cb.g - C.since) / d); if (hall) ctx.drawImage(hall, 0, 0); blit(ctx, CG_PIC.hearth, Math.floor(cb.g / 100) % 6 * 64, 0, 64, 30, 88, 4);
+  const K = cb.forge; if (!K?.on) return; const hall = K.soot.seen(), G = K.great, A = K.anvil, C = K.crucible, [row, d, round] = CG_CRUCIBLE[C.how], n = Math.floor((cb.g - C.since) / d); cbPic(ctx, CG_PIC.forge); if (hall) ctx.drawImage(hall, CB.L, 0); blit(ctx, CG_PIC.hearth, Math.floor(cb.g / 100) % 6 * 64, 0, 64, 30, 88, 4);
   if (cgThere(G)) { cgPours(ctx, G, 0, 0); const r = cgRows(G); if (r < CG_GREAT.h) blit(ctx, CG_PIC.front, Math.floor(cb.g / 70) % 3 * 56, 0, 56, 20, 92, CG_GREAT.y + r - 10); }
-  if (C.how === 'rights' && n > 3) cgTips('hangs'); const f = round ? n % 4 : Math.min(3, n); blit(ctx, CG_PIC.crucible, (C.how === 'rights' ? 3 - f : f) * 96, row * 80, 96, 80, 72, 0);
+  if (C.how === 'rights' && n > 3) cgTips('hangs'); const f = round ? n % 4 : Math.min(3, n); blit(ctx, CG_PIC.crucible, (C.how === 'rights' ? 3 - f : f) * 96, row * 128, 96, 128, 72, -48);
   const gleam = (x, y, heat) => { if (heat < 5) blit(ctx, CG_PIC.gleam, heat * 72, 0, 72, 36, x - 36, y - 18); }; for (const o of cgAll('sword')) if (o.stuck !== null && o.done === null && o.melts === null) gleam(o.x, o.y, o.heat()); if (A.until > cb.g) { gleam(A.x, A.y, A.hue()); if (A.shade() >= 0) blit(ctx, CG_PIC.shade, A.shade() * 72, 0, 72, 32, A.x - 36, A.y - 16); }
   if (G.rose !== null && !G.fell && cb.g - G.rose > CG_GREAT.rises) { const e = cgIt(); blit(ctx, CG_PIC.shade, Math.min(4, Math.floor((cb.g - G.rose - CG_GREAT.rises) / 130)) * 72, 0, 72, 32, e.x - 36, e.y - 16); }
-  for (const m of [K.mark, ...K.rays, ...cgAll('sword').map(o => o.ring)]) m?.draw(ctx); if (K.mould) { ctx.save(); ctx.beginPath(); ctx.rect(0, CG_GREAT.y + Math.round(cgRows(G)), CB.W, CB.H); ctx.clip(); K.mould.draw(ctx); ctx.restore(); }                  // (what is red has still to come)
+  for (const m of [K.mark, ...K.rays, ...cgAll('sword').map(o => o.ring)]) m?.draw(ctx); if (K.mould) { ctx.save(); ctx.beginPath(); ctx.rect(STAGE.X, CG_GREAT.y + Math.round(cgRows(G)), STAGE.W, CB.H); ctx.clip(); K.mould.draw(ctx); ctx.restore(); }                  // (what is red has still to come)
 }
 function cgPours(ctx, G, ox, oy) {                     // it fills from its pommel; its arms fill from the middle; and what Lio has finished is steel
   const S = CG_GREAT, r = Math.floor(cgRows(G)), heat = cgHeat(G); for (let i = 0; i < 3; i++) { const top = S.parts[i], end = Math.min(S.parts[i + 1], r), col = (G.done[i] ? 5 : heat) * S.w; if (end > top) blit(ctx, CG_PIC.great, col + 26, top, 52, end - top, S.x + 26 + ox, S.y + top + oy); if (!i && r > S.guard[0]) { const half = Math.min(52, Math.round((r - S.guard[0]) * 1.4)); blit(ctx, CG_PIC.great, col + 52 - half, S.guard[0] - 2, half * 2, 16, S.x + 52 - half + ox, S.y + S.guard[0] - 2 + oy); } }
@@ -302,7 +307,7 @@ function cgPours(ctx, G, ox, oy) {                     // it fills from its pomm
 function cgAir(ctx, e) {                               // over all of them: the great sword, on its way up, and down; the embers, what it breathes in, and the glint in its open grate
   const K = cgOf(), G = K.great, [mx, my] = CG_MOUTH[e.view ?? 2]; if (cgGapes(e)) cgGlint(ctx, e.x + mx, e.y + my, 0);
   if (G.rose !== null && G.began !== null) {           // up out of the picture, over the golem, and down, point first
-    const ms = cb.g - G.rose, S = CG_GREAT; if (ms < S.rises) cgPours(ctx, G, 0, -Math.round(330 * Math.max(0, (ms - 120) / (S.rises - 120)) ** 2)); else { const u = bdHeld((ms - S.rises - 420) / 190, 0, 1); cgPours(ctx, G, Math.round(e.x) - 120, Math.round(e.y - 92 - S.y - 234 - 330 * (1 - u * u))); if (u >= 1 && !G.fell) { G.fell = true; cbAt(cb.g, () => cgTakes('great')); } }
+    const ms = cb.g - G.rose, S = CG_GREAT; if (ms < S.rises) cgPours(ctx, G, 0, -Math.round(390 * Math.max(0, (ms - 120) / (S.rises - 120)) ** 2)); else { const u = bdHeld((ms - S.rises - 420) / 190, 0, 1); cgPours(ctx, G, Math.round(e.x) - 120, Math.round(e.y - 92 - S.y - 234 - 390 * (1 - u * u))); if (u >= 1 && !G.fell) { G.fell = true; cbAt(cb.g, () => cgTakes('great')); } }
     if (ms > S.rises + 870) { for (let i = 0; i < 5; i++) cgShards(e.x + Math.random() * 12 - 6, e.y + 4, 4, CG_BRIGHT, 90 + i * 42, 14); cgGone(); }
   }
   for (const b of K.embers) { ctx.fillStyle = CG_EMBERS[b.left > 1600 ? 0 : b.left > 600 ? 1 : 2]; ctx.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); }
@@ -314,7 +319,7 @@ function cgEnd(e) {
   const K = cb.forge; if (!K || !BOSSES[e.boss].forge) return; const A = K.anvil; K.mark = K.mould = null; K.rays = []; K.draught = []; A.bar = -1; if (A.how !== 'stands' && A.how !== 'hops') { [A.x, A.y] = cgPlace(e.x + 36, e.y + 16); A.hops(A.x, A.y, 90); } cgGone(); for (const o of [...cgAll('fire'), ...cgAll('splinter')]) o.until = cb.g;
 }
 function cgClear(e) {                                  // where the Warden sits: not in a wall, and never behind Lio (cbDrawFall)
-  const x = bdHeld(0, 62 - e.x, 152 - e.x), dx = cb.hero.x - e.x, dy = cb.hero.y - e.y; return [x, dy > 0 && dy < 40 && Math.abs(dx - x - 10) < 76 ? Math.max(-Math.min(40 - dy, 24), 76 - e.y) : 0].map(Math.round);
+  const x = bdHeld(0, CB.L + 62 - e.x, CB.R - 88 - e.x), dx = cb.hero.x - e.x, dy = cb.hero.y - e.y; return [x, dy > 0 && dy < 40 && Math.abs(dx - x - 10) < 76 ? Math.max(-Math.min(40 - dy, 24), 76 - e.y) : 0].map(Math.round);
 }
 
 // ---- the demo's Lio: out of what is red; and he finishes what is hot

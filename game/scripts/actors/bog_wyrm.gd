@@ -46,9 +46,9 @@ const STEP_MS := 83                                    # a drawing
 const HARM := {"snap": 1.0, "gob": 0.7, "breach": 1.2, "dive": 0.9, "stitch": 0.9, "tight": 1.0, "chew": 0.35, "spit": 0.8, "skin": 1.0, "comes": 0.7}
 const UNDER := ["cracks", "circles", "comes", "slips", "hunts", "locks", "leaps", "threads", "sews", "holds", "pulls", "whirls", "shuts"]
 const GROUND := Vector2(1, 0.5)                        # it is drawn on ground as flat as this (Mire.GROUND)
-const FLOOR := Rect2(14, 54, 212, 236)                 # where its holes can be,
-const ROOM := Rect2(44, 96, 152, 172)                  # where it can come up,
-const POOL := Rect2(100, 134, 40, 100)                 # and where its mouth can open
+const FLOOR := Rect2(Stage.LEFT + 14, 54, 372, 236)    # where its holes can be,
+const ROOM := Rect2(Stage.LEFT + 44, 96, 312, 172)     # where it can come up,
+const POOL := Rect2(Stage.LEFT + 100, 134, 200, 100)   # and where its mouth can open
 const SPOT := Vector2(120, 128)
 const TURNS := ["breach", "stitch", "gulp"]            # what it does under the floor, in turn
 const TIMES := [2, 3]                                  # it leaps so often, and strikes so often, in each half
@@ -321,7 +321,7 @@ func _own(t: int, hero: Hero) -> void:
 	match state:
 		"cracks":
 			if over:
-				global_position = Vector2(30, 90)
+				global_position = Vector2(-50, 90)
 				_enter("circles")
 		"circles":
 			var a := -2.4 + ms * 0.0042                # round him, closer and closer
@@ -852,7 +852,7 @@ func _from_inside(hero: Hero, t: int) -> void:
 
 func _lets_go(hero: Hero, off: Vector2) -> void:
 	held = null
-	hero.global_position = (global_position + off).clamp(Vector2(10, 46), Vector2(230, 296))
+	hero.global_position = (global_position + off).clamp(Vector2(Stage.LEFT + 10, 46), Vector2(Stage.RIGHT - 10, 296))
 	hero.visible = true
 	hero.touch_attack = false
 	hero.set_physics_process(true)
