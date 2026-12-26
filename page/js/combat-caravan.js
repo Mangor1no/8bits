@@ -98,9 +98,9 @@ function lcStep(e, step) {                             // one step of a move; at
     case 'throws': if (!a.threw && ms >= LC_STEP) { a.threw = true; lcThrows(e, a); } if (over) lcRests(e, a); break;
     case 'digs':
       K.road.fill = k;
-      if (over) { lcSetsOff(e, a); if (a.what === 'across') { a.more++; a.heading = [K.side, 0]; } next(a.what === 'gather' ? 'drives' : 'across'); } break;                // (that one is only its way out)
+      if (over) { lcSetsOff(e, a); if (a.what === 'across') a.more++; next(a.what === 'gather' ? 'drives' : 'across'); } break;                // (that one is only its way out)
     case 'rears':
-      if (a.what === 'circle') { if (k < 0.6) lcMiddle(e, a); K.road.fill = k * 0.45; }
+      if (a.what === 'circle') { if (k < 0.6 || !a.mid) lcMiddle(e, a); K.road.fill = k * 0.45; }
       looks(); if (over) { next('calls'); lcShout(e.x, e.y - 92); cb.shake = { from: cb.real, ms: 300, amp: 2 }; } break;
     case 'calls':
       if (a.what === 'circle') K.road.fill = 0.45 + 0.55 * k;
@@ -255,7 +255,9 @@ function lcRolls(e, a, x, y, harms) {                  // on to there, over whoe
   const inside = (px, py) => lcFar(...lcOn(e, px, py), px, py) < LC_LANE, q = lcOn(e, h.x, h.y); if (!inside(h.x, h.y)) return;
   if (lcHarms(a.A.name, inside, a.A.runs ?? a.A.dmg, q[0] - a.heading[0] * 8, q[1] - a.heading[1] * 8)) a.spares = cb.g + 700;
 }
-function lcSetsOff(e, a) { const K = lcOf(); K.road.landed = cb.g; a.on = 0; K.trail = [[e.x, e.y]]; if (lcHere(e)) lcDust(...lcPut(e, -24, 0, 0)); }
+function lcSetsOff(e, a) {                             // (it has a way it goes from the first: on a quick screen its first step is less than a pixel, and it has not moved yet)
+  const K = lcOf(); K.road.landed = cb.g; a.on = 0; a.heading = lcAlong(K.road, 0); K.trail = [[e.x, e.y]]; if (lcHere(e)) lcDust(...lcPut(e, -24, 0, 0));
+}
 const lcBehind = (e, gap) => { const t = lcOf().trail; return t.length ? t[bdHeld(t.length - 1 - Math.round(gap / 2), 0, t.length - 1)] : [e.x, e.y]; };           // where it was, so many px ago
 function lcMaps(e, a) {                                // All of It!: its road from piece to piece, the nearest one first
   const K = lcOf(), left = lcCargo(), stops = [], [x0, y0, x1, y1] = BOSSES[e.boss].room; let at = e;

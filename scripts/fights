@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Play the preview page's boss fights at fast-forward, and see whether one of them trips over itself or never comes back.
+
+    scripts/fights [boss ...]          all of them (a minute and a half), or only these: ids of page/js/boss-data.js
+        --seed N                       other luck
+        --root DIR                     another copy of the page
+
+Every boss meets all six classes, and each class plays at another pace: 120 pictures a second as on a MacBook Pro, 144, 60, 30, and uneven
+ones. The Lost Caravan stood still for good on a screen with 120: its first step was less than a pixel there, so it had no way it was going,
+and nobody had ever looked at more than 60. Half of the classes are played by the page's own bot, half by keys pressed at random.
+After 36 s the boss has a twelfth of its HP left, so its second half, its end and the next round are played as well.
+Needs Google Chrome (or CHROME=/path/to/it). Exits with 1 if anything went wrong."""
+import argparse
+import functools
+import http.server
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+CHROME = os.environ.get('CHROME') or next((p for p in ('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', shutil.which('google-chrome'),
+                                                      shutil.which('chromium')) if p and Path(p).exists()), None)
+AT_ONCE, PATIENCE = 4, 150                               # browsers side by side; s until one of them counts as hung
+PLAY = r"""
+<script>
+(async () => {
+  let ends = 0; const wait = ms => new Promise(r => setTimeout(r, ms)), out = [], KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], boss = 'BOSS';
+  await wait(2500); $('paused').checked = true; await wait(60);
+  const pace = { knight: [1000 / 120], heavy: [1000 / 60], daggers: [4, 16, 50], bow: [1000 / 144], staff: [1000 / 30], crossbow: [1000 / 120] };
+  for (const [n, cls] of Object.keys(pace).entries()) {
+    let s = SEED * 7919 + n * 101 + boss.length; const luck = () => (s = s * 16807 % 2147483647) / 2147483647, bot = n % 2 === 0; Math.random = luck;
+    let t = 0, i = 0, next = 0, up = 0, e = null, ended = false;
+    try {
+      $('foeClass').value = $('cbClass').value = cls; $('foeLio').value = 'fight'; $('cbFoe').value = boss; state.foe = boss; state.tab = bot ? 'foes' : 'combat';
+      if (bot) { foeShow.key = ''; foeShowFrame(1); } else { $('cbClass').onchange?.(); cbDemo = false; cbReset(); }
+      for (; t < 90000; i++) {
+        const ms = pace[cls][Math.floor(luck() * pace[cls].length)], draws = DRAWS; t += ms;
+        if (!bot && t > next) {                          // a person's fingers
+          next = t + 80 + luck() * 420; cbKeys.clear(); if (luck() < 0.85) cbKeys.add(KEYS[Math.floor(luck() * 4)]).add(KEYS[Math.floor(luck() * 4)]);
+          const q = luck(); if (q < 0.45) { cbDown(); up = t + (luck() < 0.3 ? 900 : 40); } else if (q < 0.6) cbStep(); else if (q < 0.72) cbArt(Math.floor(luck() * 4));
+        }
+        if (up && t > up) { cbUp(); up = 0; }
+        if (bot) { const all = cbDraw; if (!draws) cbDraw = () => {}; try { foeShowFrame(ms); } finally { cbDraw = all; } } else { cbFrame(ms); if (draws) cbDraw(); }
+        const f = bot ? foeShow.cb : cb, h = f.hero; e = f.enemies.find(q => q.boss);
+        if (!e.dead && !e.scripted && t < 72000) e.hp = Math.min(e.hp, t > 56000 ? 1 : t > 36000 ? e.max / 12 : e.max); if (e.dead || e.scripted) ended = true;
+        if (![e.x, e.y, e.hp, h.x, h.y, f.g].every(isFinite)) throw new Error('not a number: ' + [e.x, e.y, e.hp, h.x, h.y, f.g]);
+      }
+    } catch (x) {
+      out.push(`${boss}, ${cls}, ${(t / 1000).toFixed(1)} s, ${pace[cls].map(Math.round)} ms a picture, ${e?.act?.what ?? e?.act?.kind ?? '-'}/${e?.act?.st ?? '-'}: ` + String(x.stack || x).split('\n').slice(0, 5).map(l => l.replace(/http:\S*\/js\//, '').replace(/\?v=\d+/, '').trim()).join(' < '));
+    }
+    ends += ended; await wait(0);
+  }
+  document.body.innerHTML = '<pre id="log"></pre>'; document.getElementById('log').textContent = out.join('\n') || `fine, ${ends} of 6 to its end`;
+})();
+</script>"""
+
+
+class Page(http.server.SimpleHTTPRequestHandler):
+    """The page as it is on the disk, and /probe?boss: the same with a player in it."""
+    def do_GET(self):
+        path, _, boss = self.path.partition('?')
+        if path != '/probe':
+            return super().do_GET()
+        html = (Path(self.directory) / 'index.html').read_text()
+        saved = "<script>localStorage.setItem('kotl-preview', JSON.stringify({ tab: 'foes', foe: '%s', controls: {}, scroll: {} }));</script>" % boss
+        body = html.replace('<head>', '<head>' + saved, 1).replace('</body>', PLAY.replace('BOSS', boss).replace('SEED', str(SEED)).replace('DRAWS', 'i % 5 === 0') + '</body>', 1).encode()
+        self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+
+    def log_message(self, *_):
+        pass
+
+
+def fight(boss, port, again=True):
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) else tempfile.TemporaryDirectory() as profile:
+        try:
+            dom = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--user-data-dir=' + profile + '/p', '--virtual-time-budget=400000',
+                                  '--dump-dom', f'http://127.0.0.1:{port}/probe?{boss}#foes'], capture_output=True, text=True, timeout=PATIENCE).stdout
+        except subprocess.TimeoutExpired:
+            if again:                                # (now and then it is Chrome's own counted clock that stands still)
+                return fight(boss, port, False)
+            return boss, f'{boss}: IT HANGS (no answer for {PATIENCE} s)'
+    found = re.search(r'<pre id="log">(.*?)</pre>', dom, re.S)
+    return boss, found[1].replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&') if found else f'{boss}: no answer from the page'
+
+
+if __name__ == '__main__':
+    ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ask.add_argument('bosses', nargs='*'); ask.add_argument('--seed', type=int, default=1); ask.add_argument('--root', default=Path(__file__).resolve().parent.parent)
+    args = ask.parse_args(); SEED = args.seed
+    if not CHROME:
+        sys.exit('Google Chrome was not found: say where it is with CHROME=...')
+    names = list(dict.fromkeys(re.findall(r"^  '?([a-z0-9-]+)'?: \{", (Path(args.root) / 'page/js/boss-data.js').read_text(), re.M)))
+    unknown = [b for b in args.bosses if b not in names]
+    if unknown:
+        sys.exit(f'no such boss: {", ".join(unknown)}. There are: {", ".join(names)}')
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Page, directory=str(args.root)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    wrong = 0
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        for boss, says in pool.map(lambda b: fight(b, server.server_port), args.bosses or names):
+            fine = says.startswith('fine'); wrong += not fine; print(f'ok   {boss}{says[4:]}' if fine else f'FAIL {boss}\n     ' + says.replace('\n', '\n     '), flush=True)
+    print(f'{wrong} of {len(args.bosses or names)} bosses went wrong' if wrong else 'every fight went on to the end')
+    sys.exit(1 if wrong else 0)

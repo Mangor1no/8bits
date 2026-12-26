@@ -37,21 +37,22 @@ def dimmed(c, k):
     return tuple(round(n + (v - n) * k) for v, n in zip(c[:3], NIGHT))
 
 
-def kept(fx, fy, side=170.0, over=44.0, first=.04):
-    """How much of a colour is left at (fx, fy), in the fights' measures: all of it on the ground, less the further out."""
+def kept(fx, fy, side=170.0, over=44.0, first=.04, row=None):
+    """How much of a colour is left at (fx, fy), in the fights' measures: all of it on the ground, less the further out. `row`: where that pixel is, if it is to be as dark as another one
+    (without it one column of dots runs down all that way, as a stripe)."""
     far = outside(fx, fy, side, over)
     if far <= 0:
         return 1.0
     step = first * (len(TONES) - 1) + far * (len(TONES) - 1 - first * (len(TONES) - 1)) if far < 1 else len(TONES) - 1
     i = int(step)
-    if i < len(TONES) - 1 and step - i > (BAYER[(fy // 2 % 8) * 8 + fx // 2 % 8] + .5) / 64:
+    if i < len(TONES) - 1 and step - i > (BAYER[((fy if row is None else row) // 2 % 8) * 8 + fx // 2 % 8] + .5) / 64:
         i += 1
     return TONES[i]
 
 
-def darker(c, fx, fy, side=170.0, over=44.0, first=.04):
+def darker(c, fx, fy, side=170.0, over=44.0, first=.04, row=None):
     """The colour `c` as it is seen at (fx, fy): itself on the ground, darker the further out."""
-    return dimmed(c, kept(fx, fy, side, over, first)) + tuple(c[3:])
+    return dimmed(c, kept(fx, fy, side, over, first, row)) + tuple(c[3:])
 
 
 class Temple:

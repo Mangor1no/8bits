@@ -13,7 +13,7 @@ const LONG := [5, 4, 4, 5, 4, 5, 5, 1, 4, 5, 5, 5, 4, 4, 5, 5, 5, 5, 5, 1, 2]
 enum { ITS, THE_WOODS }                                # who says it: the Sentinel, or the forest behind it
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const FIELD := Rect2(18, 112, 204, 180)                # where a cane can take root
+const FIELD := Rect2(Stage.LEFT + 18, 112, 364, 180)   # where a cane can take root
 const LINK := 5.0                                      # px: so long is a link of a cane
 const THICK := [0, 1, 2]                               # and so thick one is, from its hand to its end (0 the most)
 const THIN := [2, 2, 2]
@@ -58,7 +58,7 @@ static func say(parent: Node, at: Vector2, what: String, who := ITS, holds := 11
 	for ch in what:
 		w.at.append(x)
 		x += 4 if ch == " " else LONG[LETTERS.find(ch)] + 2
-	w.position = Vector2(clampf(at.x - x / 2.0, 6.0, maxf(6.0, 234.0 - x)), maxf(16.0, at.y)).round()
+	w.position = Vector2(clampf(at.x - x / 2.0, Stage.LEFT + 6.0, Stage.RIGHT - 6.0 - x), maxf(16.0, at.y)).round()
 	w.add_to_group("words")
 	parent.add_child(w)
 
@@ -514,6 +514,7 @@ class Net extends Node2D:
 	var it: Thornwall
 	var knots: Array[Knot] = []
 	var ways: Array[Vector2i] = []
+	var held: Array[Vector2i] = []                     # the three that it has in its hand
 	var holes: Array[Vector3] = []
 	var born := Game.now()
 	var fill := 0.0
@@ -537,10 +538,10 @@ class Net extends Node2D:
 
 	func _ready() -> void:
 		for j in ROWS.size():
-			for i in 5 - j % 2:
+			for i in 9 - j % 2:
 				var k := Knot.new()
 				k.net = self
-				k.position = Vector2(30 + 45 * i + 22 * (j % 2), ROWS[j])
+				k.position = Vector2(Stage.LEFT + 20 + 45 * i + 22 * (j % 2), ROWS[j])
 				k.late = roundi(Wattle.far(k.position, it.global_position) * 2.6)
 				get_parent().add_child(k)
 				knots.append(k)
@@ -548,6 +549,8 @@ class Net extends Node2D:
 			for b in range(a + 1, knots.size()):
 				if knots[a].position.distance_to(knots[b].position) < 50.0:
 					ways.append(Vector2i(a, b))
+		var near := clampi(roundi((it.global_position.x - knots[0].position.x) / 45.0), 1, 7)
+		held = [Vector2i(-1, near - 1), Vector2i(-1, near), Vector2i(-1, near + 1)]
 
 	func holds(p: Vector2) -> bool:
 		if p.y < FROM:
@@ -581,7 +584,7 @@ class Net extends Node2D:
 		var u := 0.0 if gone < 0 else pow((t - gone) / 240.0, 2.0)
 		if u >= 1.0:
 			return
-		for w in ways + [Vector2i(-1, 1), Vector2i(-1, 2), Vector2i(-1, 3)]:
+		for w in ways + held:
 			var b := knots[w.y]
 			var a: Knot = knots[w.x] if w.x >= 0 else null
 			if b.is_cut or a and a.is_cut:
@@ -617,7 +620,7 @@ class Mesh_ extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(0, Net.FROM, 240, 304 - Net.FROM), Color.WHITE)
+		draw_rect(Rect2(Stage.LEFT, Net.FROM, 400, Stage.FOOT - Net.FROM), Color.WHITE)
 
 
 class Knot extends Actor:
@@ -671,17 +674,19 @@ class Knot extends Actor:
 # ---- the wall
 
 class Wall extends Node2D:
-	## Trees, plaited into each other, taller than a castle. Its position is its foot.
+	## Trees, plaited into each other, taller than a castle, and as long as one can see. Its position is its foot, in the middle of the way.
 	const TALL := 92
 	const FOOT := 84                                   # the row of it that stands on the ground
 	const HOME := 88.0
 	const NEAR := 9.0                                  # px: so near it Lio can stand
-	const SECTIONS := [Vector2i(0, 42), Vector2i(42, 84), Vector2i(156, 198), Vector2i(198, 240)]
+	const SECTIONS := [Vector2i(-84, -42), Vector2i(-42, 0), Vector2i(0, 42), Vector2i(42, 84), Vector2i(156, 198), Vector2i(198, 240), Vector2i(240, 282), Vector2i(282, 324)]
+	const ENDS := Vector2i(-280, 520)                  # so far its picture goes
+	const WALK := 200.0                                # px: it is rotten no farther from him than that
 	const THROUGH := 13.0                              # px to either side of its middle: so wide it is open
 	enum { WHOLE, ROTTEN, HOLED, TORN, OPENED, GAP, FLOWERS, FALLS }
 	var it: Thornwall
 	var whole := true                                  # its gate is still in it
-	var sections := [GAP, GAP, GAP, GAP]
+	var sections := [GAP, GAP, GAP, GAP, GAP, GAP, GAP, GAP]
 	var rotten := -1
 	var spot := Spot.new()
 	var from := HOME
@@ -702,6 +707,11 @@ class Wall extends Node2D:
 
 	static func middle(i: int) -> float:
 		return (SECTIONS[i].x + SECTIONS[i].y) / 2.0
+
+	static func somewhere(x: float) -> int:
+		## A section that he can walk to from there while the wall comes on.
+		var near := range(SECTIONS.size()).filter(func(i: int) -> bool: return absf(middle(i) - x) <= WALK)
+		return near.pick_random()
 
 	func opened(x: float) -> bool:
 		return rotten >= 0 and sections[rotten] == OPENED and absf(x - middle(rotten)) <= THROUGH
@@ -773,28 +783,30 @@ class Wall extends Node2D:
 		var t := Game.now()
 		var jolt := Vector2((t / 40 % 3 - 1) if t - shakes < 160 else 0, 0)
 		if whole:
-			_piece(sheet, WHOLE, 0, 240, jolt)
+			_piece(sheet, WHOLE, ENDS.x, ENDS.y, jolt)
 			return
 		var growing := FALLS + 3 - (t - grown) / 130
 		if growing >= FALLS:                           # (its fall, backwards)
-			_piece(sheet, growing, 0, 240)
+			_piece(sheet, growing, ENDS.x, ENDS.y)
 			return
 		if flowers_at < 0:
 			var gate := it.state in ["stands", "gate", "presses", "withdraws", "home"] or it.dead
 			if not gate:                               # nobody gets through there, either: what is left of it has closed over the way
 				Wattle.lays(self, Wattle.arch(Vector2(80, -26), Vector2(160, -7), -5.0), [1, 2, 1])
 				Wattle.lays(self, Wattle.arch(Vector2(160, -29), Vector2(80, -6), -5.0), [1, 2, 1])
+		_piece(sheet, GAP, ENDS.x, SECTIONS[0].x)
 		_piece(sheet, GAP, 84, 156)
-		for i in 4:
+		_piece(sheet, GAP, SECTIONS[-1].y, ENDS.y)
+		for i in SECTIONS.size():
 			_piece(sheet, sections[i], SECTIONS[i].x, SECTIONS[i].y, jolt if i == rotten else Vector2.ZERO)
 		if flowers_at >= 0:                            # and from its gate on it comes out in flower
-			var far_ := (t - flowers_at) * 0.16
-			for x in range(0, 240, 3):
-				if absf(x - 118.5) + (x * 7) % 23 < far_:
+			var far_ := (t - flowers_at) * 0.24
+			for x in range(ENDS.x, ENDS.y, 3):
+				if absf(x - 118.5) + posmod(x * 7, 23) < far_:
 					_piece(sheet, FLOWERS, x, x + 3)
 
 	func _piece(sheet: Texture2D, row: int, x0: int, x1: int, off := Vector2.ZERO) -> void:
-		draw_texture_rect_region(sheet, Rect2(Vector2(x0, -FOOT) + off, Vector2(x1 - x0, TALL)), Rect2(x0, row * TALL, x1 - x0, TALL))
+		draw_texture_rect_region(sheet, Rect2(Vector2(x0, -FOOT) + off, Vector2(x1 - x0, TALL)), Rect2(x0 - ENDS.x, row * TALL, x1 - x0, TALL))
 
 
 class Heap extends Node2D:
@@ -805,9 +817,9 @@ class Heap extends Node2D:
 		var h := Heap.new()
 		h.position = Vector2(0, y)
 		parent.add_child(h)
-		for i in 9:
-			Wattle.dust(parent, Vector2(14 + i * 26.5, y + 3 + (i * 5) % 7))
-			Bit.burst(parent, Vector2(14 + i * 26.5, y - 24), 3, i % 3)
+		for i in 15:
+			Wattle.dust(parent, Vector2(Stage.LEFT + 14 + i * 26.5, y + 3 + (i * 5) % 7))
+			Bit.burst(parent, Vector2(Stage.LEFT + 14 + i * 26.5, y - 24), 3, i % 3)
 
 	func _process(_dt: float) -> void:
 		if Game.now() - born > 4 * 125 + 500:
@@ -818,7 +830,7 @@ class Heap extends Node2D:
 		var f := mini(3, (Game.now() - born) / 125)
 		if f == 3 and Game.now() / 70 % 2:
 			return
-		draw_texture_rect_region(Game.tex(SHEET % "wall"), Rect2(0, -Wall.FOOT, 240, Wall.TALL), Rect2(0, (Wall.FALLS + f) * Wall.TALL, 240, Wall.TALL))
+		draw_texture_rect_region(Game.tex(SHEET % "wall"), Rect2(Wall.ENDS.x, -Wall.FOOT, 800, Wall.TALL), Rect2(0, (Wall.FALLS + f) * Wall.TALL, 800, Wall.TALL))
 
 
 class Spot extends Actor:
@@ -948,14 +960,15 @@ class Ground extends Sprite2D:
 	func _init() -> void:
 		texture = Game.tex(SHEET % "ground")
 		region_enabled = true
-		region_rect = Rect2(0, 0, 240, 304)
+		region_rect = Rect2(0, 0, 800, 400)
 		centered = false
+		offset = Stage.PICTURE
 		z_index = -9
 		material = ShaderMaterial.new()
 		material.shader = preload("res://shaders/spreads.gdshader")
 
 	func _process(_dt: float) -> void:
-		material.set_shader_parameter("wide", 0.0 if spreads < 0 else (Game.now() - spreads) * 0.17)
+		material.set_shader_parameter("wide", 0.0 if spreads < 0 else (Game.now() - spreads) * 0.25)
 
 
 class Bit extends Sprite2D:
@@ -1007,7 +1020,7 @@ class Petal extends Sprite2D:
 	func _process(_dt: float) -> void:
 		var s := (Game.now() - born) / 1000.0
 		position = (from + Vector2(6.0 * sin(s * 2.6 + from.x), 26.0 * s)).round()
-		frame = (int(s * 6.0) + int(from.x)) % 4
+		frame = posmod(int(s * 6.0) + int(from.x), 4)
 		if s > 3.4 or position.y > 300.0:
 			queue_free()
 

@@ -155,11 +155,11 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   The Vanguard's street by night and in the morning, its six windows and their light, one soldier of the crowd from eight sides (covered, and golden), the flood round his feet, splashes, the
   path of the banner, sparks, splinters, and its letters: `python3 -m handdrawn.vanguard.things` writes
   `sprites/enemies/vanguard-{street,dawn,window,pool,soldier,puddle,splash,crash,swirl,spark,shard,glint,word}.png`.
-  The square of the Shadows of Despair in six lights, five of the townsfolk from eight sides, Aldric's lantern, hands, moths, bits of light, smoke, his one swing, a torn page and the letters:
+  The square of the Shadows of Despair in six lights (`square.py`), five of the townsfolk from eight sides, Aldric's lantern, hands, moths, bits of light, smoke, his one swing, a torn page and the letters:
   `python3 -m handdrawn.despair.things` writes `sprites/enemies/despair-{floor,folk,lantern,hand,moth,glow,puff,slash,page,word}.png`.
-  The Thornwall's road, overgrown and clean, the wall in all its states, the links of a cane, roots, its hook, the knots of its net, splinters, dust, the guard, his arrow, petals, nightingales and
+  The Thornwall's road, overgrown and clean (`road.py`), the wall in all its states, the links of a cane, roots, its hook, the knots of its net, splinters, dust, the guard, his arrow, petals, nightingales and
   the letters: `python3 -m handdrawn.thornwall.things` writes `sprites/enemies/thornwall-{ground,wall,cane,foot,hook,knot,hole,bit,dust,guard,arrow,petal,bird,word}.png`.
-  The Codex Guardian's vault and the two pages that lie on its floor later, the pedestal, the quill, drops, blots, strokes, boot prints, the hand it writes, loose pages, the snail, moths, the holes
+  The Codex Guardian's vault and the two pages that lie on its floor later (`vault.py`), the pedestal, the quill, drops, blots, strokes, boot prints, the hand it writes, loose pages, the snail, moths, the holes
   they eat, the dust of its clap and the letters: `python3 -m handdrawn.codex.things` writes `sprites/enemies/codex-{ground,pedestal,quill,drop,blot,stroke,print,script,leaf,dart,snail,moth,hole,dust,word}.png`.
   The Hollow Keeper's dead field with the gate, full of the Night and empty, the stars, the pieces that break off, how they are smashed, the pools they leave, his sword as it comes out of them, what
   Lio has on his back, the halves of the helm, the leaf and the letters: `python3 -m handdrawn.hollowkeeper.things` writes `sprites/enemies/keeper-21-{ground,stars,shard,smash,pool,blade,load,helm,page,word}.png`.

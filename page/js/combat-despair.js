@@ -20,10 +20,10 @@ const DS_OWN = {
 const DS_GONE = ['waits', 'rises', 'hangs', 'slips', 'gathers', 'enters'], DS_HUNTS = ['sinks', 'hangs', 'flies', 'slips'], DS_CALM = ['calls', 'calling'];           // nobody can strike her then; the light is low, and there are no hands in the dark, for there is she; she keeps behind it
 const DS_TURNS = [['shadow', 'round', 'shadow', 'scarf', 'shadow', 'leave'], ['alone', 'shadow', 'round', 'scarf', 'shadow', 'leave']];                                // in turn; in the second half
 const DS_OPEN = { empty: 1.5, breathes: 1.5, burns: 1.5, dazed: 1.5 }, DS_ALL_ROUND = ['burns', 'dazed'], DS_SMOKE = 0.25, DS_HURT = { burns: 0.03, faced: 0.006 };  // so much a blow does then; then from everywhere; from behind; and of her HP: the light through her, and one of them looked in the face
-const DS_STEP = 83, DS_MIDDLE = [120, 166], DS_ROOM = [36, 84, 204, 262], DS_RINGS = [70, 102, 170, 248], DS_FIELD = [20, 58, 220, 290], DS_STONES = [8, 42, 232, 298];   // ms: a drawing; the sun in the stones; so far from the walls that one gets before her; that there is room for all of them round the light; as far as she flies; where somebody can stand
+const DS_STEP = 83, DS_MIDDLE = [120, 166], DS_ROOM = [-44, 84, 284, 262], DS_RINGS = [-10, 102, 250, 248], DS_FIELD = [-60, 58, 300, 290], DS_STONES = [-72, 42, 312, 298];   // ms: a drawing; the sun in the stones; so far from the walls that one gets before her; that there is room for all of them round the light; as far as she flies; where somebody can stand
 const DS_NEAREST = 56, DS_FARTHEST = 110, DS_GLIDES = 0.056, DS_DRIFTS = 0.0169, DS_MOST = 210, DS_LEAST = 120, DS_LOW = 46, DS_EACH = 0.1, DS_EASES = 0.19;           // px over the ground: how near she keeps to the light, and how far; px a ms; degrees a ms, to where Lio isn't; so far the lantern shines at first, at last, and while she hunts; so much of it one of them takes along
 const DS_BODY = [9, 5], DS_ARMS = 46, DS_WIDE = 71.6, DS_LUNGE = 22, DS_PATIENT = 1070, DS_LONELY = 9000, DS_FLIES = 0.337, DS_LANE = 18, DS_AGAIN = 3500, DS_BREAKS = 0.05, DS_BITES = 740;   // she stands on so much ground; as far as she reaches, and so far to either side; ms he can stand before her, and from one embrace to the next; px a ms; half as wide as her way; ms the light does nothing to her then; of her HP: the ring breaks; ms he can stand in the night
-const DS_LAMP = { sets: 0.205, slows: 0.0002, room: [26, 62, 214, 284], aims: 24, near: 14 };                                                                       // px a ms, over the ground, and so much less each ms; so nearly at her is at her; so near its light goes through her
+const DS_LAMP = { sets: 0.205, slows: 0.0002, room: [-54, 62, 294, 284], aims: 24, near: 14 };                                                                       // px a ms, over the ground, and so much less each ms; so nearly at her is at her; so near its light goes through her
 const DS_ROUND = { fast: 0.0241, warns: 1300, lasts: 9000, far: 40, shut: 46, gap: 20.6, beside: 19.5 }, DS_LEAVES = 0.0253, DS_WALKS_OVER = 11;                     // degrees a ms; ms; px; half as wide as what the ten leave open, and so far from its middle stands she
 const DS_LAST = [134, 192], DS_KNEES = [117, 191], DS_BESIDE_HIM = [119, 150];                                                                                      // where the lantern is at the end, where he is, and what comes to him then
 const DS_BLOWS = { shadow: [60, 0], embrace: [60, 40], round: [60, 0], leave: [42, 0], scarf: [60, 40], ring: [36, 0], night: [48, 0] };                             // how far, and how high, it throws Lio
@@ -100,7 +100,7 @@ function dsHand(x, y, shade = null, along = 0, aside = 0, late = 0) {           
 }
 const dsPuff = (x, y) => { const o = ssOnce('puff', 32, 26, 16, 13, 5, 0, 66, x, y, false, DS_PIC.puff); o.over = true; o.sortY = null; };                          // a blow goes through her as through smoke
 function dsSays(x, y, text, who = DS_THEIRS, holds = 1100) {            // it comes letter by letter, stands there, and goes as it came
-  for (const o of cb.objs) if (o.square === 'words') o.until = cb.g; let w = 0; const at = [...text].map(c => { const q = w; w += c === ' ' ? 4 : DS_LONG[DS_LETTERS.indexOf(c)] + 2; return q; }), g0 = cb.g, n = text.length, x0 = Math.round(bdHeld(x - w / 2, 6, Math.max(6, 234 - w))), y0 = Math.round(Math.max(16, y));
+  for (const o of cb.objs) if (o.square === 'words') o.until = cb.g; let w = 0; const at = [...text].map(c => { const q = w; w += c === ' ' ? 4 : DS_LONG[DS_LETTERS.indexOf(c)] + 2; return q; }), g0 = cb.g, n = text.length, x0 = Math.round(bdHeld(x - w / 2, CB.L + 6, CB.R - 6 - w)), y0 = Math.round(Math.max(16, y));
   bdAdd({ square: 'words', text, over: true, until: g0 + n * 90 + holds, draw: ctx => { for (let i = 0; i < n; i++) { const ms = cb.g - g0 - i * 45; if (ms >= 0 && ms <= holds + n * 45 && text[i] !== ' ') blit(ctx, DS_PIC.word, DS_LETTERS.indexOf(text[i]) * 12, who * 14, 12, 14, x0 + at[i] - 2, y0 + (ms < 60 ? 2 : 0)); } } });
 }
 
@@ -263,40 +263,43 @@ function dsOver(ctx) {                                 // over everyone: her sca
 const DS_WALL = 34, DS_GRAIN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16 - 0.5), DS_WHITE = 0xffffffff;
 const DS_TONES = { edge: lcHue(0.894, 0.188, 0.298), wakes: lcHue(0.894, 0.188, 0.298, 0.1), fills: lcHue(0.894, 0.188, 0.298, 0.3), last: lcHue(0.554, 0.117, 0.185), awake: lcHue(0.092, 0, 0.053, 0.38) };
 let dsSheet = null;
-const dsPad = () => { const c = Object.assign(document.createElement('canvas'), { width: CB.W, height: CB.H }), p = c.getContext('2d'), d = p.createImageData(CB.W, CB.H); return { c, p, d, px: new Uint32Array(d.data.buffer) }; };
-function dsLays(K, wide, grey, dawn) {
-  const S = dsSheet ??= { out: dsPad(), rows: [1, 2, 3, 4, 5].map(dsPad), red: dsPad(), shade: new Uint8Array(CB.W * CB.H), key: '', at: -1e9 }, W_ = CB.W, H_ = CB.H, h = cb.hero, L = K.lamp, lx = Math.round(L.x), ly = Math.round(L.y), im = img(DS_PIC.floor); K.his.x = h.x; K.his.y = h.y;
-  const folk = [...K.shades, ...(Math.hypot(h.x - L.x, h.y - L.y) > 5 ? [K.his] : [])], key = [ready(im), lx, ly, Math.round(wide), Math.floor(grey), Math.floor(dawn), ...folk.flatMap(s => [Math.round(s.x * 2), Math.round(s.y * 2), s.half, Math.ceil(s.wakes * 4), s.wakes >= 1])].join();
+const dsPad = () => { const c = Object.assign(document.createElement('canvas'), { width: STAGE.W, height: CB.H }), p = c.getContext('2d'), d = p.createImageData(STAGE.W, CB.H); return { c, p, d, px: new Uint32Array(d.data.buffer) }; };
+function dsPart(ctx, k) { ctx.drawImage(img(DS_PIC.floor), k % 2 * 800 + STAGE.X + 280, (k >> 1) * 400 + 48, STAGE.W, CB.H, 0, 0, STAGE.W, CB.H); }                   // the stage's part of one of its six pictures
+function dsLays(K, wide, grey, dawn) {                 // (here x = 0 is the stage's left edge)
+  const S = dsSheet ??= { out: dsPad(), rows: [1, 2, 3, 4, 5].map(dsPad), red: dsPad(), shade: new Uint8Array(STAGE.W * CB.H), key: '', at: -1e9 }, W_ = STAGE.W, H_ = CB.H, h = cb.hero, L = K.lamp, lx = Math.round(L.x) - STAGE.X, ly = Math.round(L.y), im = img(DS_PIC.floor); K.his.x = h.x; K.his.y = h.y;
+  const folk = [...K.shades, ...(Math.hypot(h.x - L.x, h.y - L.y) > 5 ? [K.his] : [])], key = [ready(im), lx, ly, Math.round(wide), Math.floor(grey), dawn === null ? '' : Math.floor(dawn), ...folk.flatMap(s => [Math.round(s.x * 2), Math.round(s.y * 2), s.half, Math.ceil(s.wakes * 4), s.wakes >= 1])].join();
   if (key === S.key && S.of === K || cb.real - S.at < 30 && S.of === K) return S.out.c; S.key = key; S.of = K; S.at = cb.real; const shade = S.shade; shade.fill(0);
   for (const s of folk) {                              // row by row: from where to where it reaches. 1: it sleeps; 2, and 3 as far as it is full: it wakes; 4: it is awake
-    const bx = s.x - lx, by = (s.y - ly) / SS_FLAT, far = Math.max(1, Math.hypot(bx, by)), ux = bx / far, uy = by / far, to = Math.ceil(s.wakes * 4) / 4 * 230, v = s.wakes >= 1 ? 4 : s.wakes > 0 ? 2 : 1;
+    const bx = s.x - STAGE.X - lx, by = (s.y - ly) / SS_FLAT, far = Math.max(1, Math.hypot(bx, by)), ux = bx / far, uy = by / far, to = Math.ceil(s.wakes * 4) / 4 * 230, v = s.wakes >= 1 ? 4 : s.wakes > 0 ? 2 : 1;
     for (let y = 0; y < H_; y++) {
       const Y = (Math.max(y, DS_WALL) - ly) / SS_FLAT; let lo = -1e9, hi = 1e9; for (const [A, C] of [[ux, Y * uy - far], [s.half * ux - far * uy, Y * (s.half * uy + far * ux)], [s.half * ux + far * uy, Y * (s.half * uy - far * ux)]]) if (Math.abs(A) < 1e-9) { if (C <= 0) hi = -1e9; } else if (A > 0) lo = Math.max(lo, -C / A); else hi = Math.min(hi, -C / A);
       const x0 = Math.max(0, Math.floor(lx + lo) + 1), x1 = Math.min(W_ - 1, Math.ceil(lx + hi) - 1); for (let x = x0, i = y * W_ + x0; x <= x1; x++, i++) { const q = v === 2 && (x - lx) * ux + Y * uy - far < to ? 3 : v; if (shade[i] < q) shade[i] = q; }
     }
   }
   const M = S.rows.map(r => r.px), red = S.red.px, on = [false, false, false, false, false]; for (const m of M) m.fill(0); red.fill(0); let reds = false;
-  for (let y = 0, i = 0; y < H_; y++) {
-    const Y = (Math.max(y, DS_WALL) - ly) / SS_FLAT, wall = Math.max(0, DS_WALL - y) * 0.8; for (let x = 0; x < W_; x++, i++) {
-      const grain = DS_GRAIN[(y & 3) * 4 + (x & 3)]; if (dawn > 0 && y + x * 0.28 + grain * 18 < dawn) { M[4][i] = DS_WHITE; on[4] = true; continue; } const X = x - lx, far = Math.sqrt(X * X + Y * Y) + wall, d = far + grain * 15; if (grey > 0 && d < grey) { M[3][i] = DS_WHITE; on[3] = true; continue; }
-      let row = d < wide * 0.27 ? 3 : d < wide * 0.74 ? 2 : d < wide ? 1 : 0; const s = shade[i];
+  const from = [wide * 0.27, wide * 0.74, wide], most = Math.max(wide, grey) + 8, edges = wide + 8;
+  for (let y = 0; y < H_; y++) {                       // what the light doesn't reach stays as it is: only the shadows in it are looked at
+    const Y = (Math.max(y, DS_WALL) - ly) / SS_FLAT, wall = Math.max(0, DS_WALL - y) * 0.8, YY = Y * Y, line = y * W_, reach = most - wall, half = reach > Math.abs(Y) ? Math.sqrt(reach * reach - YY) : -1, x0 = Math.max(0, Math.floor(lx - half)), x1 = Math.min(W_ - 1, Math.ceil(lx + half)), g = (y & 3) * 4;
+    for (let x = 0, i = line; x < W_; x++, i++) {
+      if (dawn !== null && y + (x + STAGE.X) * 0.28 + DS_GRAIN[g + (x & 3)] * 18 < dawn) { M[4][i] = DS_WHITE; on[4] = true; continue; } const s = shade[i], near = half >= 0 && x >= x0 && x <= x1; if (!near && s < 2) continue;
+      let row = 0, far = 1e9; if (near) { const X = x - lx; far = Math.sqrt(X * X + YY) + wall; const d = far + DS_GRAIN[g + (x & 3)] * 15; if (grey > 0 && d < grey) { M[3][i] = DS_WHITE; on[3] = true; continue; } row = d < from[0] ? 3 : d < from[1] ? 2 : d < from[2] ? 1 : 0; }
       if (s) {
-        row = s > 2 ? 0 : Math.min(row, 1); if (s > 1) { const edge = far < wide + 8 && Math.min(x < W_ - 1 ? shade[i + 1] : s, x ? shade[i - 1] : s, y < H_ - 1 ? shade[i + W_] : s, y ? shade[i - W_] : s) < 2; red[i] = s > 3 ? edge ? DS_TONES.last : DS_TONES.awake : edge ? DS_TONES.edge : s > 2 ? DS_TONES.fills : DS_TONES.wakes; reds = true; }
+        row = s > 2 ? 0 : row > 1 ? 1 : row; if (s > 1) { const edge = far < edges && ((x < W_ - 1 ? shade[i + 1] : s) < 2 || (x ? shade[i - 1] : s) < 2 || (y < H_ - 1 ? shade[i + W_] : s) < 2 || (y ? shade[i - W_] : s) < 2); red[i] = s > 3 ? edge ? DS_TONES.last : DS_TONES.awake : edge ? DS_TONES.edge : s > 2 ? DS_TONES.fills : DS_TONES.wakes; reds = true; }
       }
       if (row) { M[row - 1][i] = DS_WHITE; on[row - 1] = true; }
     }
   }
-  const p = S.out.p; p.clearRect(0, 0, W_, H_); if (ready(im)) p.drawImage(im, 0, 0, W_, H_, 0, 0, W_, H_);
-  S.rows.forEach((r, k) => { if (!on[k] || !ready(im)) return; r.p.globalCompositeOperation = 'source-over'; r.p.putImageData(r.d, 0, 0); r.p.globalCompositeOperation = 'source-in'; r.p.drawImage(im, 0, (k + 1) * H_, W_, H_, 0, 0, W_, H_); p.drawImage(r.c, 0, 0); });
+  const p = S.out.p; p.clearRect(0, 0, W_, H_); if (ready(im)) dsPart(p, 0);
+  S.rows.forEach((r, k) => { if (!on[k] || !ready(im)) return; r.p.globalCompositeOperation = 'source-over'; r.p.putImageData(r.d, 0, 0); r.p.globalCompositeOperation = 'source-in'; dsPart(r.p, k + 1); p.drawImage(r.c, 0, 0); });
   if (reds) { S.red.p.putImageData(S.red.d, 0, 0); p.drawImage(S.red.c, 0, 0); } return S.out.c;
 }
 function dsFloor(ctx) {                                // over the floor, under everyone
-  const K = cb.square; if (!K?.on) return; const t = cb.g, grey = K.greys === null ? 0 : Math.min(460, (t - K.greys) * 0.62), dawn = K.dawns === null ? 0 : (t - K.dawns) * 0.19, wide = Math.max(0, K.wide + [0, 2, -1, 3, 1, -2][Math.floor(t / 110) % 6] * Math.min(1, K.wide / 60));
-  ctx.drawImage(dsLays(K, wide, grey, dawn), 0, 0); if (!grey) dsEyes(ctx, K, wide, t); K.mark?.draw(ctx); if (K.book) dsBook(ctx, K.book);
+  const K = cb.square; if (!K?.on) return; const t = cb.g, grey = K.greys === null ? 0 : Math.min(680, (t - K.greys) * 0.92), dawn = K.dawns === null ? null : -45 + (t - K.dawns) * 0.24, wide = Math.max(0, K.wide + [0, 2, -1, 3, 1, -2][Math.floor(t / 110) % 6] * Math.min(1, K.wide / 60));
+  ctx.drawImage(dsLays(K, wide, grey, dawn), STAGE.X, 0); if (!grey) dsEyes(ctx, K, wide, t); K.mark?.draw(ctx); if (K.book) dsBook(ctx, K.book);
 }
 function dsEyes(ctx, K, wide, t) {                     // somebody looks at him out of the dark
-  const h = cb.hero, L = K.lamp; for (let j = 0, i = 0; j < 9; j++) for (let k = 0; k < 7; k++, i++) {
-    const x = 22 + k * 33 + j % 2 * 14 + (k * 7 + j * 5) % 9, y = 50 + j * 28 + (k * 11 + j * 3) % 13, beat = (Math.floor(t / 90) + i * 37) % 61; if (beat < 3 || i * 5 % 3 === 0 || x > 232 || !(ssFar(x, y, L.x, L.y) > wide + 12 || K.shades.some(s => s.wakes >= 1 && dsHolds(s, x, y)))) continue;
+  const h = cb.hero, L = K.lamp; for (let j = 0, i = 0; j < 9; j++) for (let k = 0; k < 17; k++) {       // (between the trees beside the square, too)
+    if ((k * 5 + j) % 3 === 0) continue; const x = -150 + k * 33 + j % 2 * 14 + (k * 7 + j * 5) % 9, y = 50 + j * 28 + (k * 11 + j * 3) % 13, beat = (Math.floor(t / 90) + i++ * 37) % 61; if (beat < 3 || !(ssFar(x, y, L.x, L.y) > wide + 12 || K.shades.some(s => s.wakes >= 1 && dsHolds(s, x, y)))) continue;
     const [ux, uy] = bdUnit(h.x - x, h.y - y); ctx.fillStyle = beat < 6 ? '#8a3422' : '#e87a30'; for (const q of [-2, 2]) ctx.fillRect(x + Math.round(ux) + q, y + Math.round(uy), 1, 1);
   }
 }
@@ -318,17 +321,17 @@ function dsEndsSo(e, a, step, ms, over) {
       looks(); dsGoes(L, DS_LAST, 0.19 * step); once(0, () => { shakes(5, 420); cbLog('This fight cannot be won'); }); if (!over) break; next('end_walks'); dsSays(120, 78, "YOU'RE ALONE.", DS_THEIRS, 1200); cbLog('  "You\'re alone."');
       for (let i = 0; i < 8; i++) { const d = 45 * (i + 0.5), [ux, uy] = ssToward(d), m = new DsMan(L.x + ux * 34, L.y + uy * 34, i * 2 + 1, glDir(d), (i * 3 % 8) * 60); m.leaves = m.harmless = true; } break;
     case 'end_walks': {                                // everyone leaves
-      dsGoes(L, DS_LAST, 0.19 * step); K.shines = 104; dsTurnsAway(e); const [ux, uy] = ssToward(vgWay(e.x - L.x, e.y - L.y)); [e.x, e.y] = dsKept([30, 74, 210, 280], e.x + ux * 0.015 * step, e.y + uy * 0.015 * step); if (dsHeGoes(step)) looks(); if (over) { next('end_looks'); dsSays(120, 78, 'YOU WERE ALWAYS ALONE.', DS_THEIRS, 900); cbLog('  "You were always alone."'); } break; }
+      dsGoes(L, DS_LAST, 0.19 * step); K.shines = 104; dsTurnsAway(e); const [ux, uy] = ssToward(vgWay(e.x - L.x, e.y - L.y)); [e.x, e.y] = dsKept([-50, 74, 290, 280], e.x + ux * 0.015 * step, e.y + uy * 0.015 * step); if (dsHeGoes(step)) looks(); if (over) { next('end_looks'); dsSays(120, 78, 'YOU WERE ALWAYS ALONE.', DS_THEIRS, 900); cbLog('  "You were always alone."'); } break; }
     case 'end_looks': K.shines = 82; if (dsHeGoes(step)) looks(); if (over) next('end_kneels'); break;                      // she looks round, once, and Mae waves
     case 'end_kneels':
       e.away = true; K.shines = 26; if (dsHeGoes(step * 1.6)) dsHe(ms < 260 ? 'hurt' : 'death', ms < 260 ? 1 : 2); else a.g0 = cb.g; L.low = ms > 300; once(800, () => { dsSays(h.x, h.y - 58, 'I KNOW.', DS_HIS, 900); cbLog('  "...I know."'); }); if (over) { next('end_book'); e.away = true; K.book = { at: DS_BESIDE_HIM, born: cb.g, gone: 0 }; } break;
     case 'end_book': e.away = true; dsHe('death', 2); once(1750, () => { dsSays(DS_BESIDE_HIM[0], DS_BESIDE_HIM[1] - 92, 'DO YOU WANT TO SAVE THEM?', DS_INK, 1500); cbLog('In the black, a book floats open. DO YOU WANT TO SAVE THEM?'); }); if (over) { next('end_yes'); e.away = true; dsSays(h.x, h.y - 58, 'YES.', DS_HIS, 700); cbLog('  "Yes."'); } break;           // in the black, a soft glow
     case 'end_yes':                                    // his hand touches the page
-      e.away = true; if (ms < 420) dsHe('death', 2); else dsHe('cast', Math.min(4, 1 + Math.floor((ms - 420) / 90))); once(760, () => { K.greys = cb.g; L.low = false; L.grey = true; K.shines = 0; shakes(3, 700); for (let i = 0; i < 7; i++) new DsMan(120 + (i - 3) * 32, 84 + (i - 3) * (i - 3) * 3, i, 6, i * 30); });
+      e.away = true; if (ms < 420) dsHe('death', 2); else dsHe('cast', Math.min(4, 1 + Math.floor((ms - 420) / 90))); once(760, () => { K.greys = cb.g; L.low = false; L.grey = true; K.shines = 0; shakes(3, 700); for (let i = 0; i < 11; i++) new DsMan(120 + (i - 5) * 34, 84 + (i - 5) * (i - 5) * 1.6, i, 6, i * 24); });
       if (K.book) K.book.gone = bdHeld((ms - 900) / 600, 0, 1); if (over) { K.book = null; next('end_stands'); e.away = true; } break;
     case 'end_stands': e.away = true; dsHe('idle', 0); if (over) { next('end_swings'); e.away = true; } break;
     case 'end_swings':                                 // one swing
-      e.away = true; dsHe('attack', Math.min(7, Math.floor(ms / 80))); once(200, () => { shakes(7, 420); dsSwing(120, DS_KNEES[1] - 4); }); if (a.did) for (const m of dsFolk()) if ((ms - 200) / 330 * 240 > m.x) m.goes(); if (over) { K.dawns = cb.g; next('end_dawns'); e.away = true; } break;
+      e.away = true; dsHe('attack', Math.min(7, Math.floor(ms / 80))); once(200, () => { shakes(7, 420); dsSwing(120, DS_KNEES[1] - 4); }); if (a.did) for (const m of dsFolk()) if (CB.L + (ms - 200) / 330 * CB.W > m.x) m.goes(); if (over) { K.dawns = cb.g; next('end_dawns'); e.away = true; } break;
     case 'end_dawns': e.away = true; dsHe('idle', 0, 90); if (over) { next('end_page'); e.away = true; dsLeaf(DS_KNEES[0] - 22, DS_KNEES[1] + 12); } break;
     case 'end_page': e.away = true; dsHe('idle', Math.floor(ms / 140) % 10, 90); once(500, () => dsSays(h.x, h.y - 62, 'FORGIVE ME.', DS_HIS, 700)); if (over) { next('end_words'); e.away = true; dsSays(h.x, h.y - 62, 'I HAD NO OTHER WAY.', DS_HIS, 900); } break;
     case 'end_words': e.away = true; dsHe('idle', Math.floor(ms / 140) % 10, 90); if (over && !a.did) { a.did = true; h.held = null; h.seq = null; K.lio = null; cbKill(e, {}); } break;
@@ -338,7 +341,7 @@ function dsBook(ctx, B) {                              // it comes out of the bl
   const P = PAGE_DATA.cast.people.find(p => p.name === 'The Book'), S = P.anims.shake, I = P.anims.idle, f = Math.floor((cb.g - B.born) / S[2]), [a, col] = f < S[1] ? [S, f] : [I, Math.floor((cb.g - B.born - S[1] * S[2]) / I[2]) % I[1]], [w, h] = P.frame, p = glPad('ds-book', w, h); groundShadow(ctx, ...B.at, 14, 4); blit(p, P.sheet, col * w, a[0] * h, w, h, 0, 0);
   if (B.gone > 0) { p.globalCompositeOperation = 'destination-out'; p.fillStyle = '#000000'; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (DS_GRAIN[(y & 3) * 4 + (x & 3)] + 0.5 < B.gone) p.fillRect(x, y, 1, 1); } ctx.drawImage(p.canvas, 0, 0, w, h, B.at[0] - P.anchor[0], B.at[1] - P.anchor[1], w, h);
 }
-function dsSwing(x, y) { const g0 = cb.g; bdAdd({ square: 'swing', over: true, until: g0 + 375, draw: ctx => { ctx.save(); ctx.translate(0, y + 14); ctx.scale(1, -1); blit(ctx, DS_PIC.slash, 0, (1 + Math.min(4, Math.floor((cb.g - g0) / 75))) * 150, 240, 150, x - 120, 0); ctx.restore(); } }); }          // a half-moon over the whole square, away from us
+function dsSwing(x, y) { const g0 = cb.g; bdAdd({ square: 'swing', over: true, until: g0 + 375, draw: ctx => { ctx.save(); ctx.translate(0, y + 14); ctx.scale(1, -1); blit(ctx, DS_PIC.slash, 0, (1 + Math.min(4, Math.floor((cb.g - g0) / 75))) * 168, 400, 168, x - 200, 0); ctx.restore(); } }); }          // a half-moon over the whole square, away from us
 function dsLeaf(x, y) { const g0 = cb.g; bdAdd({ square: 'leaf', x, y, sortY: () => cb.g - g0 < 1500 ? 999 : y - 40, draw: ctx => { const ms = cb.g - g0, k = Math.min(1, ms / 1500); blit(ctx, DS_PIC.page, (k >= 1 ? 4 : Math.floor(ms / 130) % 4) * 14, 0, 14, 12, x - 7 + Math.round(10 * Math.sin(k * 9) * (1 - k)), y - 8 - Math.round(70 * (1 - k))); } }); }          // a torn page comes down, and lies there
 
 // ---- the demo's Lio: out of what is red or black; and either he sends the lantern through her, or he goes round to her face

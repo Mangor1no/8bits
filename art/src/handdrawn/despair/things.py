@@ -2,8 +2,8 @@
 
     python3 -m handdrawn.despair.things [sheet ...]        writes art/sprites/enemies/despair-<sheet>.png
 
-    floor     the square before Concord's shut doors, 240 x 304, six times, one below the other: each stone in the tones of the night, of the rim of the light, of the light, of right beside the
-              lantern, of the light when it has turned grey-violet, and of the morning. The game takes each pixel from the one whose light falls there (page: dsLays; game: lamplight.gdshader)
+    floor     the square before Concord's shut doors (square.py), 800 x 400, six times, two in a row: each stone in the tones of the night, of the rim of the light, of the light, of right beside
+              the lantern, of the light when it has turned grey-violet, and of the morning. The game takes each pixel from the one whose light falls there (page: dsLays; game: lamplight.gdshader)
     folk      the people of the town, five of them (a bowler, a straw hat, a basket, a shawl and stick, a boy with a cap), eight rows each, the way they face from the right clockwise:
               3 come up out of the floor, 2 stand, 4 walk, 4 go up in smoke because somebody looks them in the face
     lantern   4 it burns, 4 it slides and rocks, 2 it is low, 1 it is out, 4 it burns grey-violet, 2 that low
@@ -30,11 +30,10 @@ from lib.plate import Frame, along, look, ring, turned, unit
 from .drawing import APRON, CLOTH, HAIR, LEAST, SKIN, TAU, Eye, ball, embers, face, hose, loft, rod, spot, vanish
 from .palette import DARK, PAL
 from .skeleton import DEPTH, Pose, clamp, joint, near
+from .square import picture
 from .views import VIEWS
 
 RIM = 14                                            # px of canvas round a cell, so that the pen has room at its edges
-WIDE, HIGH = 240, 304                               # the arena
-FOOT = 34                                           # the row where the houses stand on the square
 WAYS = ['side', 'down-side', 'down', 'down-side-left', 'side-left', 'up-side-left', 'up', 'up-side']                                                              # from the right, clockwise
 MORE = {'!': (122, 58, 30), '@': (214, 128, 44), '$': (250, 194, 88), '%': (255, 240, 178), '0': (255, 255, 255),                                                 # light
         'P': (34, 30, 44), 'Q': (62, 56, 74), 'R': (104, 98, 116), 'S': (156, 150, 164), 'T': (212, 208, 214),                                                    # iron
@@ -72,124 +71,9 @@ def stamp(im, lines, x, y):
                 put(im, x + i, y + j, ch)
 
 
-def mess(*n):
-    """A number from 0 to 1 that belongs to these."""
-    q = 0
-    for v in n:
-        q = (q * 73 + int(v) * 179 + 41) % 10007
-    return (q * q % 9973) / 9973
-
-
-# ---- the square
-MID = 120, 166                                      # the middle of the sun that is laid into it
-LIGHTS = [((8, 7, 16), (11, 10, 22), (14, 12, 28), (18, 15, 35), (22, 19, 42), (27, 23, 50), (33, 29, 59), (41, 37, 71)),                                         # the night
-          ((13, 10, 22), (22, 16, 31), (32, 22, 40), (43, 30, 49), (55, 39, 57), (69, 49, 66), (85, 62, 76), (104, 78, 86)),                                      # the rim of the light
-          ((28, 19, 32), (45, 31, 42), (64, 45, 51), (82, 59, 60), (102, 75, 70), (124, 94, 81), (150, 117, 94), (182, 148, 114)),                              # in the light
-          ((46, 30, 36), (72, 49, 47), (99, 70, 59), (125, 91, 70), (151, 114, 82), (178, 140, 97), (206, 170, 119), (234, 204, 150)),                         # right beside the lantern
-          ((22, 20, 38), (36, 34, 58), (52, 50, 82), (70, 68, 106), (90, 88, 130), (113, 111, 155), (141, 139, 182), (176, 174, 210)),                            # the other light
-          ((52, 42, 62), (76, 64, 84), (102, 88, 104), (130, 112, 122), (158, 138, 140), (185, 163, 154), (210, 189, 170), (236, 217, 192))]                      # the morning
-
-
-def sun(x, y):
-    """The sun of Concord in the middle: six rays. (whether that is stone of the sun, 0 to 1 how far out; or None)"""
-    dx, dy = x + .5 - MID[0], 2 * (y + .5 - MID[1])
-    d, a = math.hypot(dx, dy), math.degrees(math.atan2(dy, dx))
-    if d < 21:
-        return 1, d
-    off = abs((a + 90 + 30 + 360) % 60 - 30)
-    return (2, d) if 26 < d < 60 and math.radians(off) * d < 9.4 * (1 - (d - 26) / 36) else (0, d)
-
-
-def stone(x, y):
-    """The tone (0 to 7) of the square there. Its flagstones lie in rings round the sun."""
-    dx, dy = x + .5 - MID[0], 2 * (y + .5 - MID[1])
-    what, d = sun(x, y)
-    a = math.atan2(dy, dx)
-    if d < 64:
-        rim = min(abs(sun(x + i, y + j)[0] - what) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))) if False else any(sun(x + i, y + j)[0] != what for i, j in ((1, 0), (0, 1)))
-        if rim or 61.4 < d < 64:
-            return 1
-        if what == 1:
-            k = int(d // 7), int((a + 4) * 3)
-            return 0 if d > 20 else (5 + (mess(*k) > .5)) if d % 7 > 1.2 else 3
-        if what == 2:
-            return 6 if mess(int(d // 9), int(a * 5) + 40) > .3 else 5
-        return (3 if mess(int(d // 9), int((a + 4) * 4), 3) > .35 else 2) if d % 9 > 1 else 1
-    r = int((d - 64) // 17)
-    n = 12 + 5 * r
-    u = ((a / TAU + .5 + .37 * r) * n) % 1
-    k = int((a / TAU + .5 + .37 * r) * n) % n
-    arc = TAU * d / n
-    if (d - 64) % 17 < 1.9 or u * arc < 1.5:
-        return 1 if mess(r, k, x // 5) > .2 else 0
-    q = mess(r, k, 7)
-    tone = 2 + (q > .3) + (q > .72)
-    if (d - 64) % 17 > 14.6 or (1 - u) * arc < 1.6:  # its edge to the light
-        tone += 1
-    elif (d - 64) % 17 < 3.6:
-        tone -= 1
-    if mess(x // 2, y, 5) > .965:                   # worn
-        tone -= 1
-    if q > .9 and abs(math.sin(x * .31 + y * .43 + 3 * math.sin(x * .11 + q * 9))) < .08:                              # a crack in some
-        return 1
-    return clamp(tone, 1, 6)
-
-
-# the fronts of the houses: three doors and four windows, all of them shut
-FRONTS = [(0, 44, 'w'), (44, 92, 'd'), (92, 148, 'g'), (148, 196, 'd'), (196, 240, 'w')]
-
-
-def front(x, y):
-    """The tone of the houses there."""
-    x0, x1, kind = next(q for q in FRONTS if q[0] <= x < q[1])
-    u, mid = x - x0, (x0 + x1) / 2
-    a = abs(x + .5 - mid)
-    if y >= FOOT - 3:                               # a step along all of them
-        return 5 if y == FOOT - 3 else 3 if y == FOOT - 2 else 1
-    if x in (x0, x1 - 1):
-        return 0
-    if y < 4:
-        return 1 if y == 3 else 3 if (x // 5 + y // 2) % 2 else 2                                 # the eaves
-    if kind == 'g':                                 # the great door of the hall: two leaves, a bar across
-        if a < 17 and y > 6 + 9 * (1 - math.sqrt(max(0, 1 - (a / 17.4) ** 2))):
-            if a < .8:
-                return 0
-            if y in (19, 20, 21):
-                return (6, 5, 2)[y - 19] if a < 15 else 1
-            if y in (11, 29):
-                return 5 if int(a) % 4 == 1 else 2
-            return 1 if int(a) % 5 == 0 else 3
-        if a < 20.5 and y > 3:
-            return 5 if int(y * .8 + a * .5) % 5 else 1
-        return 1 if y % 8 == 0 or (x + 7 * (y // 8 % 2)) % 14 == 0 else 3 if mess(x // 14, y // 8) > .4 else 4
-    if kind == 'd':
-        if a < 7.5 and y > 11:                      # a door, and nobody opens
-            if a > 6.4 or y == 12:
-                return 5
-            return 1 if int(x) % 4 == 0 else 2 if (y > 21) == (int(x) % 4 == 2) else 3
-        if a < 3 and 6 < y < 10:
-            return 2
-        for wx in (-15, 15):
-            b = abs(x + .5 - mid - wx)
-            if b < 5 and 9 < y < 22:
-                return 5 if b > 4 or y in (10, 21) else 1 if b < .6 or y % 3 == 0 else 3
-        return 1 if (y in (24, 25) or abs(u - 23.5) in (22, 21)) else 4 if mess(x // 6, y // 3, x0) > .35 else 3
-    for wx in (-10, 10):                            # windows with their shutters closed
-        b = abs(x + .5 - mid - wx)
-        if b < 6 and 9 < y < 24:
-            return 5 if b > 5 or y in (10, 23) else 1 if b < .6 or y % 3 == 0 else 3
-        if b < 7 and y == 24:
-            return 6
-    return 1 if y % 7 == 0 or (x + 6 * (y // 7 % 2)) % 12 == 0 else 3 if mess(x // 12, y // 7, x0) > .5 else 4
-
-
+# ---- the square (square.py)
 def floor(k):
-    im = Image.new('RGBA', (WIDE, HIGH))
-    for y in range(HIGH):
-        for x in range(WIDE):
-            t = front(x, y) if y < FOOT else max(0, stone(x, y) - (2 if y < FOOT + 2 else 1 if y < FOOT + 4 else 0))
-            im.putpixel((x, y), (*LIGHTS[k][t], 255))
-    return im
+    return picture(k)
 
 
 # ---- the people of the town
@@ -449,12 +333,12 @@ def puff(i):
 
 
 def slash(i):
-    """One swing: a half-moon of grey-violet light across the whole square. 240 x 150."""
-    im = Image.new('RGBA', (WIDE, 150))
+    """One swing: a half-moon of grey-violet light across the whole square. 400 x 168."""
+    im = Image.new('RGBA', (400, 168))
     lead, tail_ = ((-.1, -.5), (.35, -.4), (.86, -.2), (1.2, .22), (1.2, .62), (1.2, .92))[i]
-    for y in range(150):
-        for x in range(WIDE):
-            dx, dy = (x + .5 - 120) / 126, (y + .5 - 14) / 118
+    for y in range(168):
+        for x in range(400):
+            dx, dy = (x + .5 - 200) / 204, (y + .5 - 14) / 148
             d, a = math.hypot(dx, dy), math.atan2(dy, dx) / math.pi
             u = 1 - a                               # from the left (0) under it to the right (1)
             if dy < 0 or not tail_ < u < lead or d > 1:
@@ -503,7 +387,7 @@ def word(row, i):
     return im
 
 
-ROWS = {'floor': [[(floor, k)] for k in range(6)],
+ROWS = {'floor': [[(floor, k), (floor, k + 1)] for k in (0, 2, 4)],
         'folk': [[(folk, k, r, i) for i in range(13)] for k in range(5) for r in range(8)],
         'lantern': [[(lantern, i) for i in range(17)]],
         'hand': [[(hand, k, i) for i in range(7)] for k in range(3)],

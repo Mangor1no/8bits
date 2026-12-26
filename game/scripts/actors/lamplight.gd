@@ -14,7 +14,7 @@ enum { THEIRS, HIS, INK }                              # who says it: the shadow
 enum { LIT, ASLEEP, WAKES, AWAKE, NIGHT }              # what it is like where somebody stands
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const STONES := Rect2(8, 42, 224, 256)                 # where somebody can stand
+const STONES := Rect2(Stage.LEFT + 8, 42, 384, 256)     # where somebody can stand
 const RED := [Color8(0x4E, 0x12, 0x20), Color8(0x8A, 0x1E, 0x2A), Color8(0xC4, 0x30, 0x34), Color8(0xEE, 0x5A, 0x48)]    # the scarf's
 
 
@@ -86,15 +86,16 @@ class Square extends Sprite2D:
 	var dark_since := -1
 	var dark_at := 0
 	var grey := 0.0
-	var dawn := 0.0
+	var dawn := -1000.0
 	var greys := -1                                    # since then the other light grows
 	var dawns := -1
 
 	func _init() -> void:
 		texture = Game.tex(SHEET % "floor")
 		region_enabled = true
-		region_rect = Rect2(0, 0, 240, 304)
+		region_rect = Rect2(0, 0, 800, 400)
 		centered = false
+		offset = Stage.PICTURE
 		z_index = -9
 		material = ShaderMaterial.new()
 		material.shader = preload("res://shaders/lamplight.gdshader")
@@ -129,9 +130,9 @@ class Square extends Sprite2D:
 		var t := Game.now()
 		wide = move_toward(wide, it.light(), EASES * dt)
 		if greys >= 0:
-			grey = minf(460.0, (t - greys) * 0.62)
+			grey = minf(680.0, (t - greys) * 0.92)
 		if dawns >= 0:
-			dawn = (t - dawns) * 0.19
+			dawn = -130.0 + (t - dawns) * 0.33             # (from the upper left corner of the picture)
 		var hero := Lesson.hero_of(self)
 		var all := shades.duplicate()
 		if hero and lamp.position.distance_to(hero.global_position) > 5.0:
@@ -222,8 +223,9 @@ class Eyes extends Node2D:
 	func _init() -> void:
 		z_index = -7
 		for j in 9:
-			for i in 7:
-				there.append(Vector2(22 + i * 33 + (j % 2) * 14 + (i * 7 + j * 5) % 9, 50 + j * 28 + (i * 11 + j * 3) % 13))
+			for i in 17:                               # (between the trees beside the square, too)
+				if (i * 5 + j) % 3:
+					there.append(Vector2(-150 + i * 33 + (j % 2) * 14 + (i * 7 + j * 5) % 9, 50 + j * 28 + (i * 11 + j * 3) % 13))
 
 	func _process(_dt: float) -> void:
 		queue_redraw()
@@ -236,7 +238,7 @@ class Eyes extends Node2D:
 		for i in there.size():
 			var p := there[i]
 			var beat := (t / 90 + i * 37) % 61
-			if beat < 3 or (i * 5) % 3 == 0 or p.x > 232.0:
+			if beat < 3:
 				continue
 			var black := Lamplight.far(p, square.lamp.position) > square.wide + 12.0
 			for s in square.shades:
@@ -255,7 +257,7 @@ class Lamp extends Actor:
 	const FOOT := Vector2i(12, 23)
 	const SETS_OFF := 205.0                            # px a second, over the ground
 	const SLOWS := 200.0                               # and so much less, each second
-	const ROOM := Rect2(26, 62, 188, 222)
+	const ROOM := Rect2(Stage.LEFT + 26, 62, 348, 222)
 	const AIMS := 0.42                                 # so nearly at her (radians) is at her
 	const NEAR := 14.0                                 # px over the ground: then its light goes through her
 	var it: Despair
@@ -628,7 +630,7 @@ class Swing extends Sprite2D:
 
 	static func goes(parent: Node, at: Vector2) -> void:
 		var s := Swing.new()
-		Lamplight.dress(s, "slash", Vector2i(240, 150), Vector2i(120, 136))
+		Lamplight.dress(s, "slash", Vector2i(400, 168), Vector2i(200, 154))
 		s.flip_v = true
 		s.frame = 1
 		s.position = at.round()
@@ -686,7 +688,7 @@ class Words extends Node2D:
 		for ch in what:
 			w.at.append(x)
 			x += 4 if ch == " " else LONG[LETTERS.find(ch)] + 2
-		w.position = Vector2(clampf(where.x - x / 2.0, 6.0, maxf(6.0, 234.0 - x)), maxf(16.0, where.y)).round()
+		w.position = Vector2(clampf(where.x - x / 2.0, Stage.LEFT + 6.0, Stage.RIGHT - 6.0 - x), maxf(16.0, where.y)).round()
 		w.add_to_group("words")
 		parent.add_child(w)
 

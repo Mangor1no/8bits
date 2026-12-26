@@ -313,7 +313,7 @@ def crater():
         for x in range(X0, X0 + WIDE):
             c = px[x - X0, y - Y0]
             if c[3]:
-                px[x - X0, y - Y0] = darker(c, x, min(y, 0), side=205, over=72, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=60)
+                px[x - X0, y - Y0] = darker(c, x, y, side=205, over=72, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=60, row=y)
     return im
 
 

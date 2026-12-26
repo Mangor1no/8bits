@@ -56,9 +56,9 @@ const CALM := ["rest", "calls", "calling"]             # then she keeps behind t
 const GROUND := Lamplight.GROUND
 const HP := 1900
 const MIDDLE := Vector2(120, 166)                      # of the sun in the stones: there stands the lantern
-const ROOM := Rect2(36, 84, 168, 178)                  # so far from the walls that one gets before her
-const RINGS := Rect2(70, 102, 100, 146)                # so far from them that there is room round the lantern for all of them, and for Lio round those
-const FIELD := Rect2(20, 58, 200, 232)                 # and as far as this she flies
+const ROOM := Rect2(Stage.LEFT + 36, 84, 328, 178)                # so far from the walls that one gets before her
+const RINGS := Rect2(Stage.LEFT + 70, 102, 260, 146)                # so far from them that there is room round the lantern for all of them, and for Lio round those
+const FIELD := Rect2(Stage.LEFT + 20, 58, 360, 232)                # and as far as this she flies
 const NEAREST := 56.0                                  # px over the ground: she keeps no nearer to the light,
 const FARTHEST := 110.0                                # and no farther
 const GLIDES := 66.0                                   # px a second, over the ground
@@ -693,7 +693,7 @@ func _ends_so(hero: Hero, ms: int, _k: float, over: bool) -> void:
 			lamp.position = Lamplight.goes(lamp.position, LAMP_END, 190.0 * dt)
 			shines = 104.0
 			_face(Vector2.ZERO)
-			global_position = (global_position + ((global_position - lamp.position) / GROUND).normalized() * GROUND * 15.0 * dt).clamp(Vector2(30, 74), Vector2(210, 280))
+			global_position = (global_position + ((global_position - lamp.position) / GROUND).normalized() * GROUND * 15.0 * dt).clamp(Vector2(Stage.LEFT + 30, 74), Vector2(Stage.RIGHT - 30, 280))
 			if _he_goes(hero, dt):
 				_he(hero, "idle", 0, dir8(global_position - hero.global_position))
 			if over:
@@ -740,8 +740,8 @@ func _ends_so(hero: Hero, ms: int, _k: float, over: bool) -> void:
 				lamp.grey = true
 				shines = 0.0
 				Game.shake(3, 700)
-				for i in 7:                            # and there they stand, all of them, with their backs to him
-					Lamplight.Townsman.comes(self, Vector2(120 + (i - 3) * 32, 84 + (i - 3) * (i - 3) * 3), i, 6, i * 30)
+				for i in 11:                           # and there they stand, all of them, with their backs to him
+					Lamplight.Townsman.comes(self, Vector2(Stage.MIDDLE + (i - 5) * 34, 84 + (i - 5) * (i - 5) * 1.6), i, 6, i * 24)
 			if ms > 900:
 				freed.material.set_shader_parameter("gone", clampf((ms - 900) / 600.0, 0.0, 1.0))
 			if over:
@@ -759,7 +759,7 @@ func _ends_so(hero: Hero, ms: int, _k: float, over: bool) -> void:
 				Lamplight.Swing.goes(get_parent(), Vector2(120, KNEES.y - 4))
 			if struck:
 				for m: Lamplight.Townsman in get_tree().get_nodes_in_group("folk"):
-					if (ms - 200) / 330.0 * 240.0 > m.position.x:
+					if Stage.LEFT + (ms - 200) / 330.0 * 400.0 > m.position.x:
 						m.goes()
 			if over:
 				square.dawns = Game.now()

@@ -18,7 +18,7 @@ void fragment() {
 	for (int i = 0; i < n; i++) {
 		edge = min(edge, length((px + 0.5 - holes[i].xy) / vec2(1.0, 0.5)) - holes[i].z);
 	}
-	bool lit = edge > 0.0 && (edge < 2.6 || px.x > 240.0 * (1.0 - fill) && mod(px.x + px.y, 2.0) < 0.5);
+	bool lit = edge > 0.0 && (edge < 2.6 || px.x > 320.0 - 400.0 * fill && mod(px.x + px.y, 2.0) < 0.5);
 	if (!lit) {
 		discard;
 	}

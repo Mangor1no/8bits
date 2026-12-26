@@ -1,10 +1,11 @@
 shader_type canvas_item;
-// The square before Concord's shut doors, and the one light on it (lamplight.gd: Square). The sheet holds it six times, one below the other: each stone in the tones of the night, of the
+// The square before Concord's shut doors, and the one light on it (lamplight.gd: Square). The sheet holds it six times, two in a row: each stone in the tones of the night, of the
 // light's rim, of the light, of right beside the lantern, of the other light, and of the morning. Every pixel is taken from the one whose light falls there: nothing is mixed, every edge
 // is hard. A shadow falls away from the light, always, so whoever stands in it throws a band out to the night. One that sleeps is only dusky. One that is about to wake has a red line
 // round it and fills up. What is black has hands.
 const vec2 GROUND = vec2(1.0, 0.5);                    // the ground is this flat
-const vec2 SIZE = vec2(240.0, 304.0);
+const vec2 SIZE = vec2(800.0, 400.0);
+const vec2 CORNER = vec2(-280.0, -48.0);              // where the picture begins
 const float WALL = 34.0;                               // the row where the houses stand on it: a shadow climbs up them
 const vec3 RED = vec3(0.894, 0.188, 0.298);
 const int AT_NIGHT = 0;
@@ -19,7 +20,7 @@ uniform float wide = 200.0;                            // so far its light gets,
 uniform vec4 folk[18];                                 // who stands in it: where, half as wide as he is, and his shadow: 0 it sleeps, to 1 it wakes, 1 it is awake
 uniform int n = 0;
 uniform float grey = 0.0;                              // so far the other light has got,
-uniform float dawn = 0.0;                              // and so far down the morning
+uniform float dawn = -1000.0;                          // and so far down the morning (it comes from beyond the picture's corner)
 
 varying vec2 at;
 
@@ -78,10 +79,10 @@ void fragment() {
 		keeps = 1.0;
 		red = vec3(0.0);
 	}
-	if (dawn > 0.0 && px.y + px.x * 0.28 + grain * 18.0 < dawn) {
+	if (px.y + px.x * 0.28 + grain * 18.0 < dawn) {
 		row = AT_DAWN;
 		keeps = 1.0;
 		red = vec3(0.0);
 	}
-	COLOR = vec4(texture(TEXTURE, (vec2(px.x, px.y + float(row) * SIZE.y) + 0.5) / vec2(SIZE.x, SIZE.y * 6.0)).rgb * keeps + red, 1.0);
+	COLOR = vec4(texture(TEXTURE, (px - CORNER + vec2(float(row % 2), float(row / 2)) * SIZE + 0.5) / (SIZE * vec2(2.0, 3.0))).rgb * keeps + red, 1.0);
 }

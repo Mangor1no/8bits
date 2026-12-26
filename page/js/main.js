@@ -2,18 +2,28 @@
 // Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
 'use strict';
 
+// a fight that trips over itself is reported in the console and starts over. It must never stop the page: once an error in one stood here for good, the clock with it
+function trips(x) {
+  (window.reportError ?? console.error)(x);
+  if (performance.now() - (trips.at ?? -1e9) < 1000) return;
+  trips.at = performance.now();
+  if (state.tab === 'foes') foeShow.key = ''; else if (state.tab === 'arts') artShow.key = ''; else if (state.tab === 'combat') cbReset();
+}
 function tick(now) {
+  requestAnimationFrame(tick);                         // asked for first: whatever happens below, the next picture comes
   const dt = now - state.last, speed = +$('speed').value, run = !$('paused').checked, step = run ? Math.min(dt, 50) * speed : 1;
   state.last = now;
   if (run) state.clock += dt * speed;
   const t = state.clock - state.t0;
+  try { tabFrame(t, run, step); } catch (x) { trips(x); }
+}
+function tabFrame(t, run, step) {
   if (state.tab === 'chars') charsFrame(t);
   if (state.tab === 'hero') heroFrame(t);
   if (state.tab === 'maps') mapsFrame(state.clock);
   if (state.tab === 'foes' && (run || !foeShow.key)) foeShowFrame(cbWaits(foeShow.cb, STANCE_PICK[$('foeClass').value]) ? 0 : step);      // paused, a newly picked one still shows
   if (state.tab === 'arts' && (run || !artShow.key)) artShowFrame(step);
   if (state.tab === 'combat') { if (run) cbFrame(cbWaits(cb, cbWeapon()) ? 0 : step); cbDraw(); }
-  requestAnimationFrame(tick);
 }
 
 // ---------------------------------------------------------------- remember where you were (tab, controls, scroll) across reloads

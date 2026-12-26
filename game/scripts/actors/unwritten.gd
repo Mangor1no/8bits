@@ -15,8 +15,10 @@ const WIDE := [4, 4, 3, 4, 4, 3, 4, 4, 1, 2, 4, 2, 5, 4, 4, 4, 4, 4, 4, 3, 4, 4,
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
 const FOOT := 88                                       # where the shelves stand on the floor
-const ROOM := Rect2(0, 90, 240, 214)                   # what one sees of the floor
-const FIELD := Rect2(14, 106, 212, 186)                # and where somebody can stand
+const TALL := 304 - FOOT                               # and so deep the floor is,
+const BROAD := 400                                     # and so broad
+const ROOM := Rect2(Stage.LEFT, 90, BROAD, 214)        # what one sees of it
+const FIELD := Rect2(Stage.LEFT + 14, 106, BROAD - 28, 186)      # and where somebody can stand
 const STAND := Vector2(120, 100)                       # the pedestal
 
 
@@ -48,7 +50,7 @@ static func say(parent: Node, at: Vector2, what: String, holds := 1100) -> void:
 	for ch in what:
 		w.at.append(x)
 		x += 4 if ch == " " else LONG[LETTERS.find(ch)] + 2
-	w.position = Vector2(clampf(at.x - x / 2.0, 6.0, maxf(6.0, 234.0 - x)), maxf(16.0, at.y)).round()
+	w.position = Vector2(clampf(at.x - x / 2.0, Stage.LEFT + 6.0, Stage.RIGHT - 6.0 - x), maxf(16.0, at.y)).round()
 	w.add_to_group("words")
 	parent.add_child(w)
 
@@ -92,9 +94,11 @@ class Print extends RefCounted:
 
 
 class Writing extends RefCounted:
-	## A line of its script: thin, and dry at once.
+	## A line of its script, over both columns of a page: thin, and dry at once.
 	const DRIES := 1200
 	const LASTS := 5600
+	const COLUMNS := [22, 218]                         # their middles,
+	const BESIDE := [41, 237]                          # and of a first line: beside the great letter, if that column begins with one
 	var y := 0.0
 	var text := ""
 	var at: Array[int] = []
@@ -102,18 +106,20 @@ class Writing extends RefCounted:
 	var back := false                                  # it comes from the right
 	var done := -1
 
-	static func of(text_: String, y_: float, back_: bool) -> Writing:
+	static func of(halves: Array, y_: float, back_: bool, letter := -1) -> Writing:
 		var w := Writing.new()
-		w.text = text_
 		w.y = y_
 		w.back = back_
-		w.upto = 240.0 if back_ else 0.0
-		var x := 0
-		for ch in text_:
-			w.at.append(x)
-			x += 3 if ch == " " else int(WIDE[ORDER.find(ch)]) + 1
-		for i in w.at.size():
-			w.at[i] += (240 - x) / 2
+		w.upto = Stage.RIGHT if back_ else Stage.LEFT
+		for n in halves.size():
+			var x := 0
+			for ch: String in halves[n]:
+				x += 3 if ch == " " else int(WIDE[ORDER.find(ch)]) + 1
+			x = int((BESIDE if n == letter else COLUMNS)[n]) - x / 2
+			for ch: String in halves[n]:
+				w.text += ch
+				w.at.append(x)
+				x += 3 if ch == " " else int(WIDE[ORDER.find(ch)]) + 1
 		return w
 
 
@@ -122,7 +128,7 @@ class Floor extends Node2D:
 	const APART := 9.0                                 # px from one to the next (nearer to each other up and down the picture)
 	const LASTS := 10000                               # ms: and so long they stay
 	const READ := 900
-	const WASHES := 0.17                               # px a ms
+	const WASHES := 0.25                               # px a ms
 	var it: CodexGuardian
 	var under: Image                                   # what lies there now
 	var shown: ImageTexture
@@ -134,15 +140,17 @@ class Floor extends Node2D:
 	var last := Vector2.ZERO
 	var left := false
 	var washes := -1                                   # since then it all runs off
+	var letter := -1                                   # the column that begins with a great letter, on the page that lies there
 
 	func _init() -> void:
 		z_index = -8
 		var sheet := Game.tex(SHEET % "ground")
-		under = sheet.get_image().get_region(Rect2i(0, 0, 240, 304))
+		under = sheet.get_image().get_region(Rect2i(0, 0, 800, 400))
 		under.convert(Image.FORMAT_RGBA8)
 		shown = ImageTexture.create_from_image(under)
 		base.texture = shown
 		base.centered = false
+		base.offset = Stage.PICTURE
 		base.z_index = -1
 		base.material = ShaderMaterial.new()
 		base.material.shader = preload("res://shaders/washes.gdshader")
@@ -163,9 +171,10 @@ class Floor extends Node2D:
 	func unread() -> Array[Print]:
 		return prints.filter(func(p: Print) -> bool: return p.read_at < 0)
 
-	func turns_to(next: Image) -> void:
+	func turns_to(next: Image, which: int) -> void:
 		## Another page lies on it. What was written is under that.
-		under.blend_rect(next, Rect2i(0, FOOT, 240, 304 - FOOT), Vector2i(0, FOOT))
+		letter = which - 1
+		under.blend_rect(next, Rect2i(0, 0, BROAD, TALL), Vector2i(Stage.LEFT, FOOT) - Vector2i(Stage.PICTURE))
 		shown.update(under)
 		blots.clear()
 		prints.clear()
@@ -447,12 +456,12 @@ class Cross extends Node2D:
 	static func middle(at: Vector2, way: Vector2) -> Vector2:
 		## Where its middle has to be, so that all of it is on the floor. Near a wall it is moved along the line itself: that still goes through him.
 		if way.y == 0.0:
-			return Vector2(clampf(at.x, 56, 184), clampf(at.y, 100, 300))
+			return Vector2(clampf(at.x, Stage.LEFT + 56, Stage.RIGHT - 56), clampf(at.y, 100, 300))
 		for i in 41:
 			var p := at + way * (ceilf(i / 2.0) * (1.0 if i % 2 else -1.0) / 20.0)
-			if Rect2(56, 116, 129, 165).has_point(p):
+			if Rect2(Stage.LEFT + 56, 116, BROAD - 111, 165).has_point(p):
 				return p
-		return Vector2(clampf(at.x, 56, 184), clampf(at.y, 116, 280))                                  # (into this corner it can't go: the other one does)
+		return Vector2(clampf(at.x, Stage.LEFT + 56, Stage.RIGHT - 56), clampf(at.y, 116, 280))                                  # (into this corner it can't go: the other one does)
 
 	static func through(it_: CodexGuardian, at: Vector2, kind_: int) -> Cross:
 		var c := Cross.new()
@@ -506,10 +515,11 @@ class Lines extends Node2D:
 	const EACH := 24.0                                 # and so tall each is: as on the page that it writes on later
 	const FLOOR_ := Vector2(88, 306)                   # the first begins at the shelves, and the last goes to the edge: one can stand there, too
 	const LEAD := 900                                  # ms: so long before one sees where
-	const SAYS := ["a boy came down the stairs with a light", "his friends came down the stairs with him", "they read what was written on the door", "and then all of them went in together",
-		"you would be faster on your own", "they will only slow you down", "he would have understood", "whoever reads, pays"]
+	const SAYS := [["a boy came down with a light,", "and asked what was written here."], ["his friends came down the stairs with him,", "for nobody should read alone."],
+		["they read what was written on the door,", "and one of them read it twice."], ["and then all of them went in together,", "the smallest of them first."],
+		["you would be faster on your own,", "and you have always known it."], ["they will only slow you down,", "look how often you wait for them."], ["he would have understood,", "he went up there alone."], ["whoever reads, pays,", "and you have read all of it."]]
 	const WAYS := [[0, 2, 4, 6, 1, 3, 5, 7], [0, 2, 4, 6, 7, 5, 3, 1]]                                 # (later, as an ox ploughs)
-	const WRITES := [480, 390]                         # ms: a line,
+	const WRITES := [720, 590]                         # ms: a line,
 	const BETWEEN := [120, 110]                        # and from its end to the next one's beginning
 	const PAUSE := [420, 260]                          # before it goes back
 	var it: CodexGuardian
@@ -539,9 +549,9 @@ class Lines extends Node2D:
 			get_parent().add_child(m)
 			tree_exiting.connect(m.queue_free)
 			var band: int = WAYS[late][i]
-			jobs.append([band, at, at + int(WRITES[late]), back, Writing.of(SAYS[i], TOP + EACH * (band + 1) - 1, back), m, false])
+			jobs.append([band, at, at + int(WRITES[late]), back, Writing.of(SAYS[i], TOP + EACH * (band + 1) - 1, back, it.floor_.letter if band == 0 else -1), m, false])
 			at += int(WRITES[late]) + int(BETWEEN[late])
-		it.quill.then(Vector2(6, _y(0)), 24.0, born + LEAD)
+		it.quill.then(Vector2(Stage.LEFT + 6, _y(0)), 24.0, born + LEAD)
 
 	func _y(i: int) -> float:
 		return TOP + EACH * (int(jobs[i][0]) + 1) - 3
@@ -563,34 +573,34 @@ class Lines extends Node2D:
 			if ms < int(j[1]) - LEAD or ms >= int(j[2]):
 				if ms >= int(j[2]) and j[4].done < 0:   # the line is written
 					j[4].done = Game.now()
-					j[4].upto = 0.0 if j[3] else 240.0
+					j[4].upto = Stage.LEFT if j[3] else Stage.RIGHT
 					m.visible = false
 					if i == jobs.size() - 1:
 						over = true
 						it.quill.leaves()
 				elif ms >= int(j[2]) and i + 1 < jobs.size() and ms < int(jobs[i + 1][1]):
 					var k := clampf((ms - int(j[2])) / float(int(jobs[i + 1][1]) - int(j[2])), 0.0, 1.0)
-					var a := Vector2(0 if j[3] else 240, _y(i))
-					var b := Vector2(240 if jobs[i + 1][3] else 0, _y(i + 1))
+					var a := Vector2(Stage.LEFT if j[3] else Stage.RIGHT, _y(i))
+					var b := Vector2(Stage.RIGHT if jobs[i + 1][3] else Stage.LEFT, _y(i + 1))
 					it.quill.rises_from(a.lerp(b, k), 26.0 * 4.0 * k * (1.0 - k))
 				continue
 			var x := 0.0
 			if ms >= int(j[1]):
 				var k := (ms - int(j[1])) / float(int(j[2]) - int(j[1]))
-				x = 240.0 * k
+				x = BROAD * k
 				if j[4].done < 0 and not it.floor_.lines.has(j[4]):
 					it.floor_.lines.append(j[4])
 					x_was = 0.0
-				var at := 240.0 - x if j[3] else x
+				var at := Stage.RIGHT - x if j[3] else Stage.LEFT + x
 				j[4].upto = at
 				it.quill.writes(Vector2(at, _y(i)), j[3])
 				if hero and not j[6] and absf(hero.global_position.y - mid) <= half:
-					var his := 240.0 - hero.global_position.x if j[3] else hero.global_position.x
+					var his := Stage.RIGHT - hero.global_position.x if j[3] else hero.global_position.x - Stage.LEFT
 					if his >= x_was - 7.0 and his <= x + 7.0:
 						j[6] = true
 						it.harms(hero, "line", hero.global_position + Vector2(8 if j[3] else -8, 0))
 				x_was = x
-			m.mark(Vector2(0.0 if j[3] else x, mid), half - 1.0, Vector2(240.0 - x, 0))                    # (what is not written yet)
+			m.mark(Vector2(Stage.LEFT if j[3] else Stage.LEFT + x, mid), half - 1.0, Vector2(BROAD - x, 0))                    # (what is not written yet)
 			m.lean = 1.0
 			m.progress = clampf((ms - int(j[1]) + LEAD) / float(LEAD), 0.0, 1.0)
 
@@ -651,11 +661,16 @@ class Snail extends Actor:
 	var blows := 0
 	var trail := Vector2.ZERO
 
-	static func from_margin(it_: CodexGuardian, at: Vector2, second := 0) -> Snail:
+	const MARGINS := [Stage.LEFT + 24, 120, Stage.RIGHT - 24]        # a page has three: at its sides, and between its columns
+
+	static func from_margin(it_: CodexGuardian, hero: Hero, second := 0) -> Snail:
+		## Out of the next one that is not too near to him; the second one out of the one after that.
 		var s := Snail.new()
 		s.it = it_
-		s.position = at.round()
-		s.left = at.x > 120.0
+		var all := MARGINS.duplicate()
+		all.sort_custom(func(a: int, b: int) -> bool: return absf(absf(a - hero.global_position.x) - 130.0) < absf(absf(b - hero.global_position.x) - 130.0))
+		s.position = Vector2(all[second], clampf(hero.global_position.y + 34.0 * second, 128, 280)).round()
+		s.left = s.position.x > hero.global_position.x
 		s.add_to_group("snails")
 		it_.get_parent().add_child(s)
 		if second:                                     # (the other one comes by itself)
@@ -914,8 +929,8 @@ class Turned extends Node2D:
 	const ANGLES := [80.0, 70.0, 58.0, 45.0, 31.0, 18.0, 8.0]                                          # and so it falls, drawing by drawing
 	const CUTS := 380                                  # ms before it lies there: so near it is that a blow goes through it
 	const HOLE := 19.5                                 # px over the ground
-	const TALL := 304 - FOOT
 	const EDGE := Color8(0xE8, 0xE2, 0xF0)
+	const SEEN := -90.0                                # the row above which nothing is seen on any screen
 	var it: CodexGuardian
 	var which := 1                                     # of the two pages
 	var next: Image
@@ -933,7 +948,7 @@ class Turned extends Node2D:
 		p.z_index = 3
 		p.add_to_group("unwritten")
 		var sheet := Game.tex(SHEET % "ground").get_image()
-		p.next = sheet.get_region(Rect2i(0, 304 * which_, 240, 304))
+		p.next = sheet.get_region(Rect2i(BROAD * (which_ - 1), 400, BROAD, TALL))
 		p.next.convert(Image.FORMAT_RGBA8)
 		p.tex = ImageTexture.create_from_image(p.next)
 		it_.get_parent().add_child(p)
@@ -944,7 +959,7 @@ class Turned extends Node2D:
 		red.z_index = -6                               # (on the ground: -3)
 		red.material = ShaderMaterial.new()
 		red.material.shader = preload("res://shaders/turned.gdshader")
-		red.draw.connect(func() -> void: red.draw_rect(Rect2(0, FOOT, 240, TALL), Color.WHITE))
+		red.draw.connect(func() -> void: red.draw_rect(Rect2(Stage.LEFT, FOOT, BROAD, TALL), Color.WHITE))
 		add_child(red)
 		var m := CanvasItemMaterial.new()
 		m.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
@@ -968,7 +983,7 @@ class Turned extends Node2D:
 		var at := hero.global_position if hero else Vector2(120, 220)
 		for i in n:
 			for tries in 60:
-				var p := Vector2(randf_range(36, 204), randf_range(124, 280))
+				var p := Vector2(randf_range(Stage.LEFT + 36, Stage.RIGHT - 36), randf_range(124, 280))
 				var d := p.distance_to(at)
 				if (i == 0 and (d < 38.0 or d > 92.0)) or d < 30.0 and tries < 40:
 					continue
@@ -986,7 +1001,7 @@ class Turned extends Node2D:
 		var sheet := Game.tex(SHEET % "hole").get_image()
 		sheet.convert(Image.FORMAT_RGBA8)
 		var none := Image.create(sheet.get_width(), sheet.get_height(), false, Image.FORMAT_RGBA8)
-		var at := Vector2i(p) - Vector2i(26, 16)
+		var at := Vector2i(p) - Vector2i(26, 16) - Vector2i(Stage.LEFT, FOOT)
 		next.blit_rect_mask(none, sheet, Rect2i(kind * 52, 32, 52, 32), at)
 		next.blend_rect(sheet, Rect2i(kind * 52, 0, 52, 32), at)
 		tex.update(next)
@@ -1003,7 +1018,7 @@ class Turned extends Node2D:
 	func _physics_process(_dt: float) -> void:
 		if ms() < falls_at():
 			return
-		it.floor_.turns_to(next)
+		it.floor_.turns_to(next, which)
 		Game.shake(5, 320)
 		var hero := Lesson.hero_of(self)
 		if hero and holds(hero.global_position):
@@ -1034,23 +1049,23 @@ class Turned extends Node2D:
 			c.queue_redraw()
 
 	func _shades() -> void:
-		var wide := 240.0 * cos(angle())
-		shade.draw_rect(Rect2(roundf(240.0 - wide), FOOT, roundf(wide), TALL), Actor.SHADOW_SHADE)
+		var wide := roundf(BROAD * cos(angle()))
+		shade.draw_rect(Rect2(Stage.RIGHT - wide, FOOT, wide, TALL), Actor.SHADOW_SHADE)
 
 	func _draw() -> void:
 		var a := angle()
 		var c := cos(a)
 		var s := sin(a)
-		var x0 := 240 - roundi(240.0 * c)
+		var x0 := Stage.RIGHT - roundi(BROAD * c)
 		var tint := Color.WHITE.darkened(0.36 * s)
-		for x in range(x0, 240):                       # column by column: the further from where it is bound, the higher up
-			var d := minf(239.5, (240 - x - 0.5) / c)
+		for x in range(x0, Stage.RIGHT):               # column by column: the further from where it is bound, the higher up
+			var d := minf(BROAD - 0.5, (Stage.RIGHT - x - 0.5) / c)
 			var y := roundf(FOOT - d * s)
-			var cut_ := maxf(0.0, -y)                   # (over the room there is nothing)
+			var cut_ := maxf(0.0, SEEN - y)             # (over the picture nobody sees it)
 			if cut_ < TALL:
-				draw_texture_rect_region(tex, Rect2(x, y + cut_, 1, TALL - cut_), Rect2(240 - d, FOOT + cut_, 1, TALL - cut_), tint)
-		var top := maxf(0.0, roundf(FOOT - 240.0 * s))
-		draw_rect(Rect2(x0 - 1, top, 1, maxf(0.0, FOOT + TALL - 240.0 * s - top)), EDGE)
+				draw_texture_rect_region(tex, Rect2(x, y + cut_, 1, TALL - cut_), Rect2(BROAD - d, cut_, 1, TALL - cut_), tint)
+		var top := maxf(SEEN, roundf(FOOT - BROAD * s))
+		draw_rect(Rect2(x0 - 1, top, 1, maxf(0.0, FOOT + TALL - BROAD * s - top)), EDGE)
 
 
 class Over extends Actor:
@@ -1086,8 +1101,8 @@ class Over extends Actor:
 
 class Moth extends Sprite2D:
 	## By their light one reads here. They live on paper.
-	const WHERE := [Vector2(30, 66), Vector2(206, 72), Vector2(58, 150), Vector2(192, 172), Vector2(122, 236), Vector2(34, 246), Vector2(214, 266)]
-	const SITS := [Vector2(24, 44), Vector2(220, 30), Vector2(66, 26), Vector2(176, 60), Vector2(98, 14), Vector2(40, 72), Vector2(202, 58)]
+	const WHERE := [Vector2(-30, 66), Vector2(262, 72), Vector2(26, 150), Vector2(226, 172), Vector2(122, 236), Vector2(-44, 246), Vector2(290, 266), Vector2(62, 62), Vector2(-52, 160), Vector2(182, 284)]
+	const SITS := [Vector2(-24, 44), Vector2(270, 30), Vector2(66, 26), Vector2(176, 60), Vector2(98, 14), Vector2(-60, 72), Vector2(306, 58), Vector2(30, 60), Vector2(-112, 28), Vector2(214, 74)]
 	var i := 0
 	var over := Vector2.INF                            # there it has eaten a hole
 	var sits := false
@@ -1122,7 +1137,7 @@ class Stand extends Sprite2D:
 
 class Rain extends Node2D:
 	## It has held on for a thousand years. Now it lets go.
-	const N := 46
+	const N := 76
 	const FALLS := 260
 	var born := Game.now()
 	var at: Array[Vector3] = []                        # where, and when
@@ -1130,7 +1145,7 @@ class Rain extends Node2D:
 	func _init() -> void:
 		z_index = 3
 		for i in N:
-			at.append(Vector3(randf_range(10, 230), randf_range(100, 298), randf_range(0, 1500)))
+			at.append(Vector3(randf_range(Stage.LEFT + 10, Stage.RIGHT - 10), randf_range(100, 298), randf_range(0, 1500)))
 
 	func _process(_dt: float) -> void:
 		if Game.now() - born > 1500 + FALLS + 4 * STEP:

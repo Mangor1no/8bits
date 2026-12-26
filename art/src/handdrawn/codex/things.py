@@ -2,8 +2,7 @@
 
     python3 -m handdrawn.codex.things [sheet ...]      writes art/sprites/enemies/codex-<sheet>.png
 
-    ground    the deepest vault of the library, 240 x 304, one below the other: its floor of stone, with the way down inlaid in it, a spiral; and two pages that lie on that floor once it has turned them.
-              Behind it the shelves, between the roots of the Great Tree, and the niche
+    ground    the deepest vault of the library, 800 x 400, and below it the two pages that lie on its floor once it has turned them, 400 x 216 each, side by side (vault.py)
     pedestal  2 as it stands there, its writing under the ink that runs over it; 6 the ink runs down into the letters; 2 one can read it
     quill     its nib is the cell's anchor: 4 it hangs in the air; 2 it writes to the right, 2 to the left; 4 it has been struck, and tumbles; 2 it stands up straight, and shakes a drop off
     drop      a drop of ink: 3 it falls; 5 it bursts; 4 what flies when something is torn, or washed away
@@ -28,246 +27,20 @@ from PIL import Image
 
 from builders.common import out
 from handdrawn.blackknight.things import LETTERS
-from lib.pen import Canvas, Part, compose, curve, flat, ribbon
+from lib.pen import Part, curve, ribbon
 from lib.plate import Frame, unit
 
-from .drawing import LEAST, TAU, Eye, ball, hose, loft, rod, torn, wet, written
-from .palette import DARK, PAL
+from .canvas import DIM, INK, RIM, cell, cloud, mess, put, room, stamp
+from .drawing import TAU, Eye, ball, hose, loft, rod, torn, wet, written
 from .skeleton import clamp, near
+from .vault import ground
 from .views import VIEWS
 
-RIM = 14                                            # px of canvas round a cell, so that the pen has room at its edges
-WIDE, HIGH = 240, 304                               # the arena
-FOOT = 88                                           # the row where its back wall stands on the floor
 FRONT = VIEWS['down']
-MORE = {'0': (22, 18, 34), '5': (36, 30, 54), '6': (52, 45, 74), '7': (72, 64, 98), '8': (94, 85, 122), '9': (118, 109, 148), '@': (146, 137, 174), '$': (178, 170, 202),                # stone, and the pages underfoot
-        'h': (30, 21, 30), 'i': (50, 35, 44), 'j': (74, 53, 60), 'k': (102, 76, 78), 'l': (134, 106, 100),                                                                                 # roots and boards
-        'G': (56, 72, 46), 'H': (120, 150, 74), 'I': (196, 222, 118), 'J': (246, 255, 206),                                                                                                 # what glows
-        'K': (52, 32, 50), 'L': (88, 46, 62), 'M': (122, 66, 72), 'N': (36, 46, 74), 'O': (56, 74, 104), 'P': (40, 58, 58), 'Q': (62, 88, 78), 'V': (96, 78, 52), 'W': (134, 112, 72),        # the backs of the books
-        'X': (112, 44, 38), 'Y': (176, 76, 54), 'Z': (222, 132, 84)}                                                                                                                       # red chalk: the snail's shell
-INK = {**PAL, **MORE}
-DIM = {**DARK, '$': '9', '@': '8', '9': '7', '8': '6', '7': '5', '6': '0', '5': '0', '0': 'o', 'l': 'j', 'k': 'i', 'j': 'h', 'i': 'h', 'h': 'o', 'J': 'I', 'I': 'H', 'H': 'G', 'G': 'o', 'M': 'K', 'L': 'K', 'K': 'o',
-       'O': 'N', 'N': 'o', 'Q': 'P', 'P': 'o', 'W': 'V', 'V': 'i', 'Z': 'Y', 'Y': 'X', 'X': 'o'}
-
-
-# ---- canvases
-def room(w, h, x, y):
-    return Canvas(w + 2 * RIM, h + 2 * RIM, x + RIM, y + RIM)
-
-
-def cell(cv, parts, least=LEAST, cut=False, shade=DIM):
-    parts = [p for p in parts if p.mask.getbbox()]
-    im = flat(compose(parts, shade, least=least), INK) if parts else Image.new('RGBA', (cv.w, cv.h))
-    x0, y0, x1, y1 = im.getbbox() or (RIM, RIM, RIM, RIM)
-    if not cut and (min(x0, y0) < RIM or x1 > cv.w - RIM or y1 > cv.h - RIM):
-        raise SystemExit(f'it is cut off: {x0 - RIM, y0 - RIM, x1 - RIM, y1 - RIM} in {cv.w - 2 * RIM, cv.h - 2 * RIM}')
-    return im.crop((RIM, RIM, cv.w - RIM, cv.h - RIM))
-
-
-def put(im, x, y, ch):
-    x, y = near(x), near(y)
-    if 0 <= x < im.width and 0 <= y < im.height:
-        im.putpixel((x, y), (*INK[ch], 255))
-
-
-def stamp(im, lines, x, y, turn=None):
-    for j, row in enumerate(lines):
-        for i, ch in enumerate(row):
-            if ch not in '. ':
-                put(im, x + i, y + j, (turn or {}).get(ch, ch))
-
-
-def mess(*n):
-    """A number from 0 to 1 that belongs to these."""
-    q = 0
-    for v in n:
-        q = (q * 73 + int(v) * 179 + 41) % 10007
-    return (q * q % 9973) / 9973
-
-
-def cloud(x, y, big, seed=0):
-    """A soft, uneven number from 0 to 1 over the ground."""
-    u, v = x / big, y / big
-    i, j = math.floor(u), math.floor(v)
-    a, b = u - i, v - j
-    a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b)
-    top, low = (mess(i + 50, k + 50, seed) * (1 - a) + mess(i + 51, k + 50, seed) * a for k in (j, j + 1))
-    return top * (1 - b) + low * b
 
 
 def oval(rx, ry, x, z, n=16):
     return [(x + rx * math.cos(TAU * k / n), z + ry * math.sin(TAU * k / n)) for k in range(n)]
-
-
-# ---- the vault
-MIDDLE = 120, 196                                   # of the floor
-BACKS = ('NO', 'KL', 'PQ', '67', 'LM', 'VW', '56', 'NO', '78', 'KL', 'hj')                    # the books: a dark tone and a light one
-
-
-def shelf(im, x0, x1, y0, y1):
-    """Books on a board. No two stand alike, here and there one leans, and one is missing."""
-    seed = x0 * 7 + y0
-    for y in range(y0, y1):
-        for x in range(x0, x1):
-            put(im, x, y, 'o' if y < y0 + 3 else '0')
-    x, n = x0 + 1, 0
-    while x < x1 - 2:
-        n += 1
-        q = mess(n, seed, 1)
-        wide = 3 + int(4 * mess(n, seed, 2))
-        tall = y1 - y0 - 2 - int(4.4 * mess(n, seed, 3) ** 1.6)
-        if q < .1:                                  # it is out
-            x += wide
-            continue
-        dark, light = BACKS[int(mess(n, seed, 4) * len(BACKS))]
-        lean = q > .9 and x + wide + 4 < x1
-        for j in range(tall):
-            dx = near((tall - j) * .28) if lean else 0
-            for i in range(wide):
-                if x + i + dx >= x1:
-                    continue
-                ch = light if i == 0 or i == 1 and wide > 4 else 'o' if i == wide - 1 else dark
-                put(im, x + i + dx, y1 - tall + j, ch)
-            if not lean and j in (2, tall - 3) and wide > 3 and mess(n, seed, 5) > .35:              # the bands on its back
-                for i in range(1, wide - 1):
-                    put(im, x + i, y1 - tall + j, 'W' if mess(n, seed, 6) > .7 else light)
-        x += wide + (4 if lean else 0)
-    for x in range(x0, x1):
-        put(im, x, y1, 'k' if mess(x // 5, y1) > .2 else 'l')
-        put(im, x, y1 + 1, 'j')
-        put(im, x, y1 + 2, 'h')
-
-
-def root(cv, name, pts, thick, seed=0):
-    """A root of the Great Tree, lit from the left."""
-    p = Part(cv, name, edge='o')
-    line = curve([(*q, False) for q in pts], closed=False)
-    m = len(line)
-    wide = [thick[0] + (thick[1] - thick[0]) * k / (m - 1) + .8 * math.sin(k * .5 + seed) for k in range(m)]
-    p.fill(ribbon(line, wide), 'i')
-    p.tone(ribbon([(x - w * .16, y + w * .1) for (x, y), w in zip(line, wide)], [w * .62 for w in wide]), 'j')
-    p.tone(ribbon([(x - w * .28, y + w * .14) for (x, y), w in zip(line, wide)], [w * .24 for w in wide]), 'k')
-    return p
-
-
-def vault(im):
-    """The back wall: shelves in the rock, roots that have grown down through it, and in the middle the niche where it lay for a thousand years."""
-    for y in range(FOOT):
-        for x in range(WIDE):
-            put(im, x, y, '0' if cloud(x, y, 7, 2) > .4 else 'o')
-    for a, b in ((8, 50), (54, 88), (152, 186), (190, 232)):
-        for y0 in (2, 19, 36, 53, 69):
-            shelf(im, a, b, y0, y0 + 14)
-    for a in (6, 50, 88, 150, 186, 232):             # the uprights
-        for y in range(FOOT - 1):
-            for i, ch in enumerate('kjih' if a not in (6, 150) else 'hjki'):
-                put(im, a + i, y, ch)
-    for y in range(4, FOOT):                        # the niche: its rim of cut stone, and deep dark
-        for x in range(92, 150):
-            u, v = (x + .5 - 121) / 25, (34 - y) / 27 if y < 34 else 0
-            d = math.hypot(u, v)
-            if d < 1:
-                put(im, x, y, 'o' if d < .9 - .1 * (y > 60) else '0')
-            elif d < 1.17:
-                up = -u * .6 + v * .8
-                joint = (int(math.atan2(v, u) * 9) if v else y // 9) % 2 == 0 and abs((y % 9) if not v else (math.atan2(v, u) * 9) % 1) < (.9 if not v else .16)
-                put(im, x, y, '5' if joint else '8' if up > .7 else '7' if up > .1 else '6')
-    cv = room(WIDE, FOOT + 6, 0, FOOT)
-    roots = [root(cv, 'far', [(66, 96), (71, 70), (66, 44), (73, 20), (70, 1)], (5, 3), 3), root(cv, 'far2', [(176, 98), (170, 74), (176, 48), (168, 22), (171, 1)], (5, 3), 1),
-             root(cv, 'left', [(-6, 98), (4, 70), (1, 44), (7, 22), (1, -4)], (15, 11), 2), root(cv, 'right', [(247, 98), (236, 72), (240, 46), (232, 24), (238, -4)], (15, 11), 5),
-             root(cv, 'over', [(84, 99), (92, 80), (89, 58), (94, 36), (86, 14), (92, -4)], (11, 8), 4), root(cv, 'over2', [(158, 99), (149, 82), (153, 60), (146, 40), (154, 16), (148, -4)], (11, 8), 6),
-             root(cv, 'top', [(-8, 92), (34, 82), (78, 90), (120, 80), (164, 90), (206, 81), (250, 92)], (9, 9), 7)]
-    im.alpha_composite(cell(cv, roots, cut=True), (0, 0))
-
-
-def spiral(x, y):
-    """How far that is from the line of the spiral that goes down in the middle, in px."""
-    dx, dy = x + .5 - MIDDLE[0], (y + .5 - MIDDLE[1]) * 1.5
-    r, a = math.hypot(dx, dy), math.atan2(dy, dx) / TAU
-    turn = 27.0
-    k = r / turn - a
-    return abs(k - round(k)) * turn, r
-
-
-def stone(x, y):
-    """The tone of the floor there: slabs that somebody has worn hollow, with the way down inlaid in them."""
-    j = math.floor((y + 3) / 15)
-    off = 13 * (j % 2) + 5 * (mess(j + 5, 3) - .5)
-    i = math.floor((x + off) / 26)
-    u, v = (x + off) - i * 26, (y + 3) - j * 15
-    d, r = spiral(x, y)
-    lit = 2 + (mess(i + 9, j + 9, 1) > .42) - (mess(i + 9, j + 9, 2) > .84)
-    k = .7 * cloud(x, y, 34, 5) + .3 * cloud(x, y, 8, 6) + (.04 if (x + y) % 2 else -.04)
-    if k > .68:
-        lit += 1
-    if u < 1 or v < 1:
-        lit = 1
-    elif u < 2 or v < 2:
-        lit += 1
-    elif u > 24.6 or v > 13.4:
-        lit -= 1
-    if 8 < r < 118 and d < 1.5:                     # the inlay
-        lit = 0 if d < .8 else 1
-    if mess(x // 2, y, 8) > .985:
-        lit -= 1
-    return '56789'[clamp(lit, 0, 4)]
-
-
-def page(x, y, n):
-    """The tone of a page there: ruled, with a margin, and the fibres in it."""
-    k = .55 * cloud(x, y, 40, 21 + n) + .3 * cloud(x, y, 11, 23 + n) + .15 * cloud(x, y * 3, 5, 25 + n) + (.03 if (x + y) % 2 else -.03)
-    lit = 2 + (k > .47) - (k < .24)
-    if (y - 100) % 24 in (0,) and 18 < x < 222 and y > 98:                                   # ruled
-        lit = 1 if (x * 7 + y) % 11 else 2
-    if x in (16, 223) and y > 92:
-        lit = 1
-    edge = min(x, WIDE - 1 - x) - 1.6 * cloud(1, y, 6, 31) - 1
-    if edge < 3 or y > HIGH - 5 - 2 * cloud(x, 1, 6, 32):                                     # it has gone brown at its edges
-        lit -= 1
-    if mess(x, y, 27 + n) > .991:
-        lit += 1 if mess(x, y, 28) > .5 else -1
-    return '6789@'[clamp(lit, 0, 4)]
-
-
-VINE = [['..7..', '.777.', '..7..'], ['.7', '77'], ['7.', '77'], ['77.', '.7.']]
-
-
-def initial(im, x, y, n):
-    """An illuminated letter, long faded: a square with a vine in it, and what it began."""
-    for j in range(30):
-        for i in range(30):
-            rim_ = min(i, j, 29 - i, 29 - j)
-            q = math.sin(i * .6 + 2.2 * math.sin(j * .33 + n)) + math.sin(j * .52 - i * .21)
-            put(im, x + i, y + j, '6' if rim_ in (0, 2) else '9' if rim_ == 1 else '7' if q > .9 else '6' if q > .55 else '8')
-    big = LETTERS['WHO'[n % 3]]
-    for j, row in enumerate(big):
-        for i, ch in enumerate(row):
-            if ch == '#':
-                for p in range(4):
-                    put(im, x + 15 - len(row) + i * 2 + p % 2, y + 15 - len(big) + j * 2 + p // 2, '5')
-
-
-def ground(k):
-    im = Image.new('RGBA', (WIDE, HIGH))
-    for y in range(FOOT, HIGH):
-        for x in range(WIDE):
-            put(im, x, y, page(x, y, k) if k else stone(x, y))
-    if k:
-        initial(im, 24 if k == 1 else 186, 106, k)
-        for n in range(22):                         # a vine down its margin
-            y = 104 + n * 9
-            s = math.sin(n * .9)
-            x = (8 if k == 1 else 228) + 2.4 * s
-            stamp(im, VINE[n % 4], x, y, {'7': '7' if n % 3 else '6'})
-    for y in range(FOOT, FOOT + 11):                # under the wall it is dark
-        for x in range(WIDE):
-            reach = 4 + 5 * cloud(x, 1, 13, 41)
-            if y - FOOT < reach:
-                px = im.getpixel((x, y))[:3]
-                ch = next(c for c in '056789@$' if INK[c] == px)
-                put(im, x, y, DIM[ch] if y - FOOT > reach - 2.4 else DIM[DIM[ch]] if ch not in '05' else 'o')
-    vault(im)
-    return im
 
 
 # ---- the pedestal
@@ -800,7 +573,7 @@ def word(i):
 
 
 ROWS = {
-    'ground': [[(ground, k)] for k in range(3)],
+    'ground': [[(ground,)]],
     'pedestal': [[(pedestal, i) for i in range(10)]],
     'quill': [[(quill, r, i) for i in range(len(row))] for r, row in enumerate(QUILL)],
     'drop': [[(drop, i) for i in range(12)]],

@@ -19,12 +19,12 @@ const TW_OWN = {
 const TW_TURNS = [['root', 'hook', 'net', 'stitch', 'root'], ['wall', 'root', 'stitch', 'hook', 'net', 'root']];           // in turn; in the second half
 const TW_OPEN = { falls: 1.5, bare: 1.5, gate: 0.35, presses: 0.35, withdraws: 0.35, stands: 0.35 }, TW_SHIELD = 0.35, TW_HURT = { snap: 0.018, net: 0.03, wall: 0.04 };       // so much a blow does then; and from outside, when its wings are shut; and of its HP: a cane that flies back, the net, the wall
 const TW_LIES = { root: 3090, hook: 2140, stitch: 2140, net: 3560, wall: 3800 }, TW_WALKS = ['enters', 'returns', 'goes', 'goes_home'], TW_SHUT = ['gate', 'presses', 'withdraws'];         // ms: so long it lies there then; when it walks; when it is a gate
-const TW_STEP = 83, TW_LINE = 128, TW_ROOM = [72, 168], TW_GAP = 120, TW_FIELD = [18, 112, 222, 292], TW_BODY = [40, 5], TW_SHADE = 'rgba(12,21,41,0.35)';                      // ms: a drawing; there it stands in the way, as far as this to either side; here it belongs; where a cane can take root; it stands on so much ground
+const TW_STEP = 83, TW_LINE = 128, TW_ROOM = [-8, 248], TW_GAP = 120, TW_FIELD = [-62, 112, 302, 292], TW_BODY = [40, 5], TW_SHADE = 'rgba(12,21,41,0.35)';                      // ms: a drawing; there it stands in the way, as far as this to either side; here it belongs; where a cane can take root; it stands on so much ground
 const TW_FOLLOWS = 0.0286, TW_ENTERS = 0.026, TW_BACK = 0.06, TW_HOMEWARD = 0.052, TW_STRODE = 2.84;                       // px a ms; px over the ground: a drawing of its step
 const TW_REACH = 78, TW_INSIDE = 30, TW_SWEEP = 80, TW_PATIENT = 1300, TW_AGAIN = 13600, TW_NOTICES = 900;                 // px over the ground: as far as its wings get, and so near it they don't; degrees to either side; ms he can stand near it, and from one time to the next; and so long till it notices him at its breast
 const TW_ROOTS = [3, 4], TW_STITCHES = [7, 9], TW_TEARS = [3, 4], TW_RINGS = { root: [15, 855], over: [12, 500], under: [12, 500] }, TW_FLIES_BACK = 250;                             // so many canes, stitches, knots; px over the ground: so near it one is hit as it comes, and ms till then; ms: a cut one is on its way back
 const TW_UP = 17, TW_HOOK = { fast: 0.438, lane: 17, up: 15, reels: 0.0438, slack: 22, pricks: 535, sticks: 1480, catches: 36 };       // px over the ground, to either side: as broad as that the earth comes up with a cane; px a ms; half as wide as its way; px over the ground, up; px a ms: so fast it takes him in; px: so much nearer than it holds him he is free; ms; px: so near he is there
-const TW_NET = { rows: [150, 184, 218, 252, 286], top: 104, hole: 31 }, TW_HOME = 88, TW_NEAR = 9, TW_THROUGH = 13, TW_SECTIONS = [[0, 42], [42, 84], [156, 198], [198, 240]];        // its knots; its upper edge; px over the ground: a hole. The wall's foot, at home; so near it he can stand; px to either side of its middle: so wide it is open; its pieces
+const TW_NET = { rows: [150, 184, 218, 252, 286], top: 104, hole: 31 }, TW_HOME = 88, TW_NEAR = 9, TW_THROUGH = 13, TW_SECTIONS = [-84, -42, 0, 42, 156, 198, 240, 282].map(x => [x, x + 42]), TW_WALK = 200;        // its knots; its upper edge; px over the ground: a hole. The wall's foot, at home; so near it he can stand; px to either side of its middle: so wide it is open; its pieces; px: it is rotten no farther from him than that
 const TW_WALL = { each: 1190, slides: 180, stride: 22, strides: 7, back: 420 }, TW_ROTTEN = 1, TW_OPENED = 4, TW_MISSING = 5, TW_FLOWERS = 6, TW_FALLS = 7;                              // ms, ms, px: its steps; rows of its sheet
 const TW_BLOWS = { root: [48, 0], heave: [60, 0], shut: [66, 0], squeeze: [84, 14], hook: [0, 0], thorn: [0, 0], stitch: [36, 0], step: [12, 0], pressed: [6, 12], thrown: [117, 44], net: [63, 26], seam: [66, 30] };          // how far, and how high, it throws Lio
 const TW_LETTERS = 'ABCDEGHILMNORSTUVWY.,', TW_LONG = [5, 4, 4, 5, 4, 5, 5, 1, 4, 5, 5, 5, 4, 4, 5, 5, 5, 5, 5, 1, 2], TW_ITS = 0, TW_THE_WOODS = 1;                                  // who says it: the Sentinel, or the forest behind it
@@ -37,7 +37,7 @@ const TW_HANDS = {
 };
 
 const twOf = () => cb.wattle ??= { on: false, late: false, turn: 0, thrown: 0, steps: 0, why: 'root', lies: 3000, strode: 0, gait: null, fast: false, jolted: -1e9, near: 0, shut: -1e9, stirs: 0, inIt: false, hit: 0, seam: [], hook: null, net: null, mark: null, band: null, marks: '', spreads: null, guard: null, sees: null, plan: 'cut',
-  wall: { y: TW_HOME, from: TW_HOME, to: TW_HOME, ms: 0, takes: 0, whole: true, parts: [5, 5, 5, 5], rotten: -1, walks: false, grown: -1e9, flowers: null, shakes: -1e9 } };
+  wall: { y: TW_HOME, from: TW_HOME, to: TW_HOME, ms: 0, takes: 0, whole: true, parts: TW_SECTIONS.map(() => 5), rotten: -1, walks: false, grown: -1e9, flowers: null, shakes: -1e9 } };
 const twIt = () => cb.enemies.find(o => o.boss && BOSSES[o.boss].wattle);
 const twAct = e => e?.act?.kind === 'wattle' ? e.act : null;
 const twMove = id => gbAbility(BOSSES[twIt().boss], id);
@@ -46,6 +46,7 @@ const twRooted = () => twFeet().filter(f => f.way === 'holds');
 const twStill = e => cb.real < (e.stopUntil || 0) || cb.g < Math.max(e.frozenUntil, e.stunUntil, e.pinnedUntil, e.statueUntil);         // it has stopped, and with it whatever is in its hands
 const twKept = (x, y, [x0, y0, x1, y1] = TW_FIELD) => [bdHeld(x, x0, x1), bdHeld(y, y0, y1)];
 const twMiddle = i => (TW_SECTIONS[i][0] + TW_SECTIONS[i][1]) / 2;
+const twSomewhere = x => { const near = TW_SECTIONS.map((_, i) => i).filter(i => Math.abs(twMiddle(i) - x) <= TW_WALK); return near[Math.floor(Math.random() * near.length)]; };          // a section that he can walk to from there while the wall comes on
 const twOpened = x => { const W = cb.wattle.wall; return W.rotten >= 0 && W.parts[W.rotten] === TW_OPENED && Math.abs(x - twMiddle(W.rotten)) <= TW_THROUGH; };
 const twRoom = (x, y, pad) => { const y0 = cb.wattle.wall.y; return y - pad >= y0 + (pad ? TW_NEAR - 4 : -14) || twOpened(x) && y > y0 - 44; };          // (inArena) nobody gets into the wall; what is shot at it does (it asks without a pad: cbShotStep)
 const twOn = (e, x, y) => ({ x: bdHeld(x, e.x - TW_BODY[0], e.x + TW_BODY[0]), y: bdHeld(y, e.y - TW_BODY[1], e.y + TW_BODY[1]) });          // where a blow meets it (nearOn)
@@ -176,29 +177,29 @@ class TwKnot {
 }
 class TwNet {                                          // they go all over the ground. Where a knot is cut there is a hole in it, so wide; and with so many cut it tears
   constructor(e) {
-    Object.assign(this, { wattle: 'net', e, knots: [], ways: [[-1, 1], [-1, 2], [-1, 3]], holes: [], ms: 0, fill: 0, gone: null, at: -1, key: '', ground: true }); bdAdd(this);
-    TW_NET.rows.forEach((y, j) => { for (let i = 0; i < 5 - j % 2; i++) this.knots.push(new TwKnot(this, 30 + 45 * i + 22 * (j % 2), y)); }); const Q = this.knots; for (let a = 0; a < Q.length; a++) for (let b = a + 1; b < Q.length; b++) if (Math.hypot(Q[a].x - Q[b].x, Q[a].y - Q[b].y) < 50) this.ways.push([a, b]);
+    Object.assign(this, { wattle: 'net', e, knots: [], ways: [], holes: [], ms: 0, fill: 0, gone: null, at: -1, key: '', ground: true }); bdAdd(this); const n = bdHeld(Math.round((e.x - CB.L - 20) / 45), 1, 7); this.ways = [n - 1, n, n + 1].map(i => [-1, i]);          // (the three nearest go to its hand)
+    TW_NET.rows.forEach((y, j) => { for (let i = 0; i < 9 - j % 2; i++) this.knots.push(new TwKnot(this, CB.L + 20 + 45 * i + 22 * (j % 2), y)); }); const Q = this.knots; for (let a = 0; a < Q.length; a++) for (let b = a + 1; b < Q.length; b++) if (Math.hypot(Q[a].x - Q[b].x, Q[a].y - Q[b].y) < 50) this.ways.push([a, b]);
   }
   holds(x, y) { return y >= TW_NET.top && !this.holes.some(([hx, hy]) => ssFar(x, y, hx, hy) <= TW_NET.hole); }
   goes() { if (this.gone !== null) return; this.gone = this.ms; for (const k of this.knots) k.goes(); }
   update(step) { if (twStill(this.e)) return; this.ms += step; if (this.gone !== null && this.ms - this.gone > 3 * TW_STEP) { this.until = cb.g; const K = twOf(); if (K.net === this) K.net = null; } }
   red(ctx) {                                           // what it takes along when it is pulled: all of the ground but its holes. It fills from above, where it is held
-    if (this.fill <= 0 || this.gone !== null) return; const k = Math.ceil(this.fill * 4) / 4, key = k + '.' + this.holes.length, p = glPad('tw-red', 240, 200);
+    if (this.fill <= 0 || this.gone !== null) return; const k = Math.ceil(this.fill * 4) / 4, key = k + '.' + this.holes.length, L = CB.L, p = glPad('tw-red', CB.W, 200);
     if (this.key !== key) {
-      this.key = key; const d = this.pad ??= p.createImageData(240, 200), px = this.px ??= new Uint32Array(d.data.buffer), red = lcHue(0.894, 0.188, 0.298); px.fill(0);
-      for (let y = 0, i = 0; y < 200; y++) for (let x = 0; x < 240; x++, i++) { let edge = 100; for (const [hx, hy] of this.holes) edge = Math.min(edge, ssFar(x + 0.5, y + TW_NET.top + 0.5, hx, hy) - TW_NET.hole); if (edge > 0 && (edge < 2.6 || y < 2 || y < 200 * k && (x + y) % 2 === 0)) px[i] = red; }
+      this.key = key; const W = CB.W, d = this.pad ??= p.createImageData(W, 200), px = this.px ??= new Uint32Array(d.data.buffer), red = lcHue(0.894, 0.188, 0.298); px.fill(0);
+      for (let y = 0, i = 0; y < 200; y++) for (let x = 0; x < W; x++, i++) { let edge = 100; for (const [hx, hy] of this.holes) edge = Math.min(edge, ssFar(L + x + 0.5, y + TW_NET.top + 0.5, hx, hy) - TW_NET.hole); if (edge > 0 && (edge < 2.6 || y < 2 || y < 200 * k && (x + y) % 2 === 0)) px[i] = red; }
     }
-    p.putImageData(this.pad, 0, 0); ctx.drawImage(p.canvas, 0, 0, 240, 200, 0, TW_NET.top, 240, 200);
+    p.putImageData(this.pad, 0, 0); ctx.drawImage(p.canvas, L, TW_NET.top);
   }
   draw(ctx) {                                          // (all of its canes on a sheet of their own, laid anew fifteen times a second)
-    const t = Math.floor(this.ms / 66), p = glPad('tw-net', 240, 304); if (this.at !== t) {
-      this.at = t; const hand = twHand(this.e), Q = this.knots, u = this.gone === null ? 0 : ((this.ms - this.gone) / 240) ** 2, tight = this.fill > 0 && this.gone === null && Math.floor(cb.g / 90) % 2 === 0;
+    if (this.gone !== null && this.ms - this.gone > 240) return; const t = Math.floor(this.ms / 66); if (this.at !== t) {
+      this.at = t; const p = this.sheet = glStage('tw-net'), hand = twHand(this.e), Q = this.knots, u = this.gone === null ? 0 : ((this.ms - this.gone) / 240) ** 2, tight = this.fill > 0 && this.gone === null && Math.floor(cb.g / 90) % 2 === 0;
       if (u < 1) for (const [i, j] of this.ways) {
         const a = i < 0 ? null : Q[i], b = Q[j], k = bdHeld((this.ms - b.late + 170) / 170, 0, 1); if (b.cut || a?.cut || k <= 0) continue; const drawn = ([x, y]) => [x + (hand[0] - x) * u, y + (hand[1] - y) * u];
         twLays(p, twArch(drawn(a ? [a.x, a.y - 4] : hand), drawn([b.x, b.y - 4]), (a ? 4 : 12) * (1 - this.fill), k), a ? [2, 2, 2] : [1, 1, 2], tight);
-      } this.sheet ??= Object.assign(document.createElement('canvas'), { width: 240, height: 304 }); const s = this.sheet.getContext('2d'); s.clearRect(0, 0, 240, 304); s.drawImage(p.canvas, 0, 0, 240, 304, 0, 0, 240, 304);
+      }
     }
-    ctx.drawImage(this.sheet, 0, 0);
+    glLay(ctx, this.sheet);
   }
 }
 
@@ -214,15 +215,15 @@ function twSpot() {                                    // where it is rotten. It
   o.update = () => { o.x = twMiddle(Math.max(0, W.rotten)); o.y = W.y; }; o.struck = () => { if (!o.aims()) return; W.parts[W.rotten]++; W.shakes = cb.g; twBits(bdHeld(cb.hero.x, o.x - 12, o.x + 12), W.y - 12, 8, 1); const open = W.parts[W.rotten] === TW_OPENED; vgShakes(open ? 3 : 2, open ? 220 : 120); if (open) cbLog('It is open: let it walk over you'); }; return bdAdd(o);
 }
 function twThrough(e) {                                // he has gone through where it was rotten: the wall is behind him, and falls
-  const K = twOf(), W = K.wall; if (!['gate', 'presses'].includes(twAct(e)?.st)) return; K.hit = cb.g + 500; const y = W.y, g0 = cb.g; for (let i = 0; i < 9; i++) { twDust(14 + i * 26.5, y + 3 + i * 5 % 7); twBits(14 + i * 26.5, y - 24, 3, i % 3); }
-  bdAdd({ wattle: 'heap', y, until: g0 + 1000, draw: ctx => { const f = Math.min(3, Math.floor((cb.g - g0) / 125)); if (f < 3 || Math.floor(cb.g / 70) % 2 === 0) blit(ctx, TW_PIC.wall, 0, (TW_FALLS + f) * 92, 240, 92, 0, y - 84); } });                 // to pieces, where it stands; and at home it grows again, from below
+  const K = twOf(), W = K.wall; if (!['gate', 'presses'].includes(twAct(e)?.st)) return; K.hit = cb.g + 500; const y = W.y, g0 = cb.g; for (let i = 0; i < 15; i++) { twDust(CB.L + 14 + i * 26.5, y + 3 + i * 5 % 7); twBits(CB.L + 14 + i * 26.5, y - 24, 3, i % 3); }
+  bdAdd({ wattle: 'heap', y, until: g0 + 1000, draw: ctx => { const f = Math.min(3, Math.floor((cb.g - g0) / 125)); if (f < 3 || Math.floor(cb.g / 70) % 2 === 0) blit(ctx, TW_PIC.wall, 0, (TW_FALLS + f) * 92, 800, 92, -280, y - 84); } });                 // to pieces, where it stands; and at home it grows again, from below
   const G = K.guard; G.from = [212, y - 50]; G.does('leaps'); W.walks = false; twRots(-1); Object.assign(W, { y: TW_HOME, from: TW_HOME, to: TW_HOME, ms: 0, takes: 0, grown: cb.g }); vgShakes(6, 520); cbLog('Through, and it falls behind you'); twLoses('wall', e.x, e.y - 40); twFalls(e, 'wall');
 }
 function twDrawsWall(ctx, e) {
-  const W = twOf().wall, t = cb.g, jolt = t - W.shakes < 160 ? Math.floor(t / 40) % 3 - 1 : 0, piece = (row, x0, x1, off = 0) => blit(ctx, TW_PIC.wall, x0, row * 92, x1 - x0, 92, x0 + off, W.y - 84), grows = TW_FALLS + 3 - Math.floor((t - W.grown) / 130);
-  if (W.whole) { piece(0, 0, 240, jolt); return; } if (grows >= TW_FALLS) { piece(grows, 0, 240); return; }
+  const W = twOf().wall, t = cb.g, jolt = t - W.shakes < 160 ? Math.floor(t / 40) % 3 - 1 : 0, piece = (row, x0, x1, off = 0) => blit(ctx, TW_PIC.wall, x0 + 280, row * 92, x1 - x0, 92, x0 + off, W.y - 84), grows = TW_FALLS + 3 - Math.floor((t - W.grown) / 130);
+  if (W.whole) { piece(0, -280, 520, jolt); return; } if (grows >= TW_FALLS) { piece(grows, -280, 520); return; }          // (it goes on to both sides as far as one can see)
   if (W.flowers === null && !e.dead && !['stands', 'home', ...TW_SHUT].includes(twAct(e)?.st)) for (const [a, b] of [[[80, -26], [160, -7]], [[160, -29], [80, -6]]]) twLays(ctx, twArch([a[0], W.y + a[1]], [b[0], W.y + b[1]], -5), [1, 2, 1]);           // nobody gets through there, either: what is left of it has closed over the way
-  piece(TW_MISSING, 84, 156); TW_SECTIONS.forEach(([x0, x1], i) => piece(W.parts[i], x0, x1, i === W.rotten ? jolt : 0)); if (W.flowers !== null) for (let x = 0; x < 240; x += 3) if (Math.abs(x - 118.5) + x * 7 % 23 < (t - W.flowers) * 0.16) piece(TW_FLOWERS, x, x + 3);          // and from its gate on it comes out in flower
+  for (const [x0, x1] of [[-280, -84], [84, 156], [324, 520]]) piece(TW_MISSING, x0, x1); TW_SECTIONS.forEach(([x0, x1], i) => piece(W.parts[i], x0, x1, i === W.rotten ? jolt : 0)); if (W.flowers !== null) for (let x = -151; x < 390; x += 3) if (Math.abs(x - 118.5) + (x + 280) * 7 % 23 < (t - W.flowers) * 0.24) piece(TW_FLOWERS, x, x + 3);          // and from its gate on it comes out in flower
 }
 function twGuard() {
   const W = twOf().wall, G = { wattle: 'guard', part: 'stands', since: 0, mark: [0, 0], from: [212, 38], x: 212, y: 38, sortY: () => W.y + 0.1 };
@@ -255,7 +256,7 @@ function twBird(x0, y0, x1, y1, beat) {                // a nightingale. For sev
   } });
 }
 function twSays(x, y, text, who = TW_ITS, holds = 900) {                // it comes letter by letter, stands there, and goes as it came
-  for (const o of cb.objs) if (o.wattle === 'words') o.until = cb.g; let w = 0; const at = [...text].map(c => { const q = w; w += c === ' ' ? 4 : TW_LONG[TW_LETTERS.indexOf(c)] + 2; return q; }), g0 = cb.g, n = text.length, x0 = Math.round(bdHeld(x - w / 2, 6, Math.max(6, 234 - w))), y0 = Math.round(Math.max(16, y));
+  for (const o of cb.objs) if (o.wattle === 'words') o.until = cb.g; let w = 0; const at = [...text].map(c => { const q = w; w += c === ' ' ? 4 : TW_LONG[TW_LETTERS.indexOf(c)] + 2; return q; }), g0 = cb.g, n = text.length, x0 = Math.round(bdHeld(x - w / 2, CB.L + 6, CB.R - 6 - w)), y0 = Math.round(Math.max(16, y));
   bdAdd({ wattle: 'words', text, over: true, until: g0 + n * 90 + holds, draw: ctx => { for (let i = 0; i < n; i++) { const ms = cb.g - g0 - i * 45; if (ms >= 0 && ms <= holds + n * 45 && text[i] !== ' ') blit(ctx, TW_PIC.word, TW_LETTERS.indexOf(text[i]) * 12, who * 14, 12, 14, x0 + at[i] - 2, y0 + (ms < 60 ? 2 : 0)); } } });
 }
 
@@ -291,18 +292,18 @@ function twPlace(e, x, y, apart_) {                    // there, or as near to i
 }
 function twThrows(e, a) { const K = twOf(), h = cb.hero, [x, y] = ++K.thrown % 2 === 0 ? bdAhead(h, 500) : [h.x, h.y]; twEnter(e, a, 'throws'); new TwFoot(e, ...twPlace(e, x, y, 34)); }
 function twSews(e, a) {                                // up out of the ground, and down into it again, and always after him
-  const K = twOf(), h = cb.hero, last = K.seam.at(-1) ?? null, { x, y } = last ?? e, [mx, my] = last ? [42, 32] : [120, 116], [hx, hy] = bdAhead(h, 340); let tx = (hx - x) / mx, ty = (hy - y) / my, d = Math.hypot(tx, ty); if (d < 0.05) [tx, ty, d] = [0, 1, 1]; const k = bdHeld(d, 0.6, 1) / d;
-  twEnter(e, a, 'sews'); const f = new TwFoot(e, ...twKept(x + tx * k * mx, y + ty * k * my), K.seam.length % 2 ? 'over' : 'under', last); if (!last) { f.comes = 830; a.g0 += 330; } K.seam.push(f);                       // (it has a way to go)
+  const K = twOf(), h = cb.hero, last = K.seam.at(-1) ?? null, { x, y } = last ?? e, [mx, my] = last ? [42, 32] : [180, 116], [hx, hy] = bdAhead(h, 340); let tx = (hx - x) / mx, ty = (hy - y) / my, d = Math.hypot(tx, ty); if (d < 0.05) [tx, ty, d] = [0, 1, 1]; const k = bdHeld(d, 0.6, 1) / d;
+  twEnter(e, a, 'sews'); const f = new TwFoot(e, ...twKept(x + tx * k * mx, y + ty * k * my), K.seam.length % 2 ? 'over' : 'under', last); if (!last) { f.comes = 830 + Math.max(0, Math.hypot(f.x - x, f.y - y) - 120) * 4.75; a.g0 += f.comes - 500; } K.seam.push(f);                       // (it has a way to go)
 }
 function twAims(aims) {                                // through him, and on, as far as there is room. Dotted, as long as it only looks
   const K = twOf(), e = twIt(), h = cb.hero, x0 = e.x, y0 = e.y + 2, d = ssFar(x0, y0, h.x, h.y) || 1, ux = (h.x - x0) / d, uy = (h.y - y0) / d, M = K.mark;
-  if (aims || !M) { let to = [x0, y0]; for (let i = 1; i < 80; i++) { const x = x0 + ux * i * 4, y = y0 + uy * i * 4; if (x < 12 || x > 228 || y < 98 || y > 296 || i * 4 > d + 60) break; to = [x, y]; } K.goal = to.map(Math.round); }
+  if (aims || !M) { let to = [x0, y0]; for (let i = 1; i < 80; i++) { const x = x0 + ux * i * 4, y = y0 + uy * i * 4; if (x < CB.L + 12 || x > CB.R - 12 || y < 98 || y > 296 || i * 4 > d + 60) break; to = [x, y]; } K.goal = to.map(Math.round); }
   const at = [Math.round(x0), Math.round(y0), ...K.goal], fill = M?.fill ?? 0; if (M?.aims === aims && at.every((v, i) => v === M.line?.[i])) return; const [ax, ay, bx, by] = at, n = Math.hypot(bx - ax, by - ay);
   K.mark = Object.assign(aims ? { holds: () => false, landed: null, draw: ctx => { ctx.fillStyle = VG_RED; for (let i = 0; i < n; i++) if (i % 6 < 3) ctx.fillRect(Math.round(ax + (bx - ax) * i / n), Math.round(ay + (by - ay) * i / n), 1, 1); } } : vgRed(ssPath(...at, TW_HOOK.lane)), { aims, line: at, fill });
 }
 function twMarks(y0, y1, k) {                          // all that the wall is about to walk over; not where it is open
   const K = twOf(), W = K.wall, gap = W.rotten >= 0 && W.parts[W.rotten] === TW_OPENED ? twMiddle(W.rotten) : null, key = [y0, y1, gap].join(), band = (x0, x1) => vgRed(avMark([x0, y0, x1, y1], (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1, (x, y, q) => x <= x0 + (x1 - x0) * q));
-  if (K.marks !== key) { K.marks = key; K.mark = band(0, gap === null ? 239 : gap - TW_THROUGH - 1); K.band = gap === null ? null : band(gap + TW_THROUGH + 1, 239); } K.mark.fill = k; if (K.band) K.band.fill = k;
+  if (K.marks !== key) { K.marks = key; K.mark = band(CB.L, gap === null ? CB.R - 1 : gap - TW_THROUGH - 1); K.band = gap === null ? null : band(gap + TW_THROUGH + 1, CB.R - 1); } K.mark.fill = k; if (K.band) K.band.fill = k;
 }
 const twLands = () => { const K = twOf(); for (const M of [K.mark, K.band]) if (M) { M.fill = 1; M.landed = cb.g; } K.marks = ''; };
 function twStepOn(e, step) {                           // one step of a move; at its end it rests (gbStep)
@@ -342,10 +343,10 @@ function twStepOn(e, step) {                           // one step of a move; at
     case 'bare': if (over) next('mends'); break;
     case 'mends': if (over) if (Math.abs(e.y - TW_LINE) > 1) next('returns'); else twRests(e, a, 420); break;
     case 'goes': if (twGoes(e, TW_GAP, TW_HOME + 4, TW_HOMEWARD * step) && down()) { next('stands'); K.guard.does('holds'); } else down(); break;
-    case 'stands': if (over) { next('gate'); K.steps = 0; W.walks = true; twRots(Math.floor(Math.random() * 4)); vgShakes(4, 260); K.guard.shoots(twMiddle(W.rotten), W.y - 26); twSays(TW_GAP, W.y + 26, 'NONE LEAVE...'); } break;
+    case 'stands': if (over) { next('gate'); K.steps = 0; W.walks = true; twRots(twSomewhere(h.x)); vgShakes(4, 260); K.guard.shoots(twMiddle(W.rotten), W.y - 26); twSays(TW_GAP, W.y + 26, 'NONE LEAVE...'); } break;
     case 'gate': {
       const Q = TW_WALL, i = Math.floor(ms / Q.each), u = ms % Q.each / (Q.each - Q.slides); if (i < K.steps) break; if (i === K.steps && u < 1) { twMarks(W.y + 2, W.y + Q.stride + 5, u); break; }               // (blows that held it still may have swallowed the moment: then it takes the step now)
-      K.steps++; twLands(); for (let j = 0; j < 9; j++) twDust(8 + j * 28 + Math.random() * 18 - 9, W.y + Q.stride + Math.random() * 9 - 4, 1 + Math.random() * 130); twComesOn(Q.stride, Q.slides); vgShakes(3, 180); if (K.steps >= Q.strides) next('presses'); break;
+      K.steps++; twLands(); for (let j = 0; j < 15; j++) twDust(CB.L + 4 + j * 28 + Math.random() * 18 - 9, W.y + Q.stride + Math.random() * 9 - 4, 1 + Math.random() * 130); twComesOn(Q.stride, Q.slides); vgShakes(3, 180); if (K.steps >= Q.strides) next('presses'); break;
     }
     case 'presses': if (ms >= TW_WALL.slides) twMarks(W.y + 2, 303, (ms - TW_WALL.slides) / (all - TW_WALL.slides)); if (over) { twLands(); vgShakes(6, 420); if (!twOpened(h.x)) twHarms('pressed', () => true, h.x, h.y - 8); next('withdraws'); K.steps = 0; } break;
     case 'withdraws': W.walks = false; if (W.rotten >= 0) twRots(-1); if (ms < K.steps * TW_WALL.back || W.ms < W.takes) break; if (W.y <= TW_HOME) { K.guard.does('stands'); next('returns'); } else { K.steps = Math.floor(ms / TW_WALL.back) + 1; twComesOn(-52, 380); } break;
@@ -365,12 +366,13 @@ function twLives(e, step) {                            // whatever it does: the 
 
 // ---- the road, overgrown, and behind the wall the silver forest
 function twFloor(ctx) {                                // over the floor, under everyone
-  const K = cb.wattle; if (!K?.on) return; const wide = K.spreads === null ? 0 : (cb.g - K.spreads) * 0.17; blit(ctx, TW_PIC.ground, 0, wide > 330 ? 304 : 0, 240, 304, 0, 0); if (wide > 0 && wide <= 330) twAnew(ctx, wide);
+  const K = cb.wattle; if (!K?.on) return; const wide = K.spreads === null ? 0 : (cb.g - K.spreads) * 0.25; cbPic(ctx, TW_PIC.ground, 0, wide > 400 ? 1 : 0); if (wide > 0 && wide <= 400) twAnew(ctx, wide);
   const feet = twFeet(); for (const f of feet) f.floor(ctx); if (K.hook?.until > cb.g) K.hook.floor(ctx); K.net?.red(ctx); for (const M of [K.mark, K.band, ...feet.map(f => f.mark)]) M?.draw(ctx);
 }
 function twAnew(ctx, wide) {                           // at the end it comes up anew, all round the gate, with a checker for its edge
-  const p = glPad('tw-anew', 240, 304), d = p.createImageData(240, 304), px = new Uint32Array(d.data.buffer); for (let y = 0, i = 0; y < 304; y++) for (let x = 0; x < 240; x++, i++) { const far = Math.hypot(x - 120, (y - TW_HOME) / 0.8); if (far < wide - 14 || far < wide && (x + y) % 2 === 0) px[i] = 0xffffffff; }
-  p.putImageData(d, 0, 0); p.globalCompositeOperation = 'source-in'; blit(p, TW_PIC.ground, 0, 304, 240, 304, 0, 0); p.globalCompositeOperation = 'source-over'; ctx.drawImage(p.canvas, 0, 0, 240, 304, 0, 0, 240, 304);
+  const p = glStage('tw-anew'), W = STAGE.W, H = STAGE.H, d = p.createImageData(W, H), px = new Uint32Array(d.data.buffer), c = 120 - STAGE.X, half = (r, v) => r > Math.abs(v) ? Math.sqrt(r * r - v * v) : -1;
+  for (let y = 0; y < H; y++) { const v = (y - TW_HOME) / 0.8, out = half(wide, v), full = half(wide - 14, v); if (out >= 0) for (let x = Math.max(0, Math.ceil(c - out)), end = Math.min(W - 1, c + out); x <= end; x++) if (Math.abs(x - c) < full || (x + y) % 2 === 0) px[y * W + x] = 0xffffffff; }
+  p.putImageData(d, 0, 0); p.globalCompositeOperation = 'source-in'; cbPic(p, TW_PIC.ground, 0, 1); p.globalCompositeOperation = 'source-over'; glLay(ctx, p);
 }
 
 // ---- the end: it goes home. The rot burns away, the thorns come out in flower, and it is what it was: a gate, and open
@@ -381,8 +383,8 @@ function twEnd(e) {
   const K = cb.wattle; if (!K || !BOSSES[e.boss].wattle) return; const B = BOSSES[e.boss], x = TW_GAP; e.away = e.outside = false; e.before = 0;
   cbAt(cb.g + 150 + B.anims.death[1] * B.anims.death[2] + CB_LIES + B.reveal * B.anims.dissolve[2], () => {
     if (cb.wattle !== K) return; const g = K.wall.flowers = K.spreads = cb.g; K.guard.does('bows'); cbAt(g + 1300, () => { if (cb.wattle === K) { twSays(x, 62, 'COME IN.', TW_THE_WOODS, 1500); cbLog('  "Come in."'); } });
-    for (const [ms, ...way] of [[1000, 2, -8, 63, 62, 0], [1350, 238, -8, 177, 62, 6], [1700, -8, -4, 44, 15, 11]]) cbAt(g + ms, () => { if (cb.wattle === K) twBird(...way); });
-    for (let i = 0; i < 26; i++) { const g1 = g + 300 + i * 120, x0 = 10 + Math.random() * 220, y0 = 20 + Math.random() * 64; bdAdd({ wattle: 'petal', over: true, until: g1 + 3400, draw: ctx => { const s = (cb.g - g1) / 1000; if (s >= 0) blit(ctx, TW_PIC.petal, (Math.floor(s * 6) + i) % 4 * 5, 0, 5, 5, Math.round(x0 + 6 * Math.sin(s * 2.6 + x0)) - 2, Math.round(y0 + 26 * s) - 2); } }); }
+    for (const [ms, ...way] of [[1000, -60, -84, 63, 62, 0], [1350, 300, -84, 177, 62, 6], [1700, -96, -72, 44, 15, 11]]) cbAt(g + ms, () => { if (cb.wattle === K) twBird(...way); });
+    for (let i = 0; i < 44; i++) { const g1 = g + 300 + i * 70, x0 = CB.L - 60 + Math.random() * 520, y0 = 20 + Math.random() * 64; bdAdd({ wattle: 'petal', over: true, until: g1 + 3400, draw: ctx => { const s = (cb.g - g1) / 1000; if (s >= 0) blit(ctx, TW_PIC.petal, (Math.floor(s * 6) + i) % 4 * 5, 0, 5, 5, Math.round(x0 + 6 * Math.sin(s * 2.6 + x0)) - 2, Math.round(y0 + 26 * s) - 2); } }); }
   });
 }
 
@@ -409,7 +411,7 @@ function twBot(h) {
   if (K.plan === 'cut') {
     if (N) { const Q = N.knots.filter(k => k.aims()).sort(near), hole = N.holes.at(-1); if (N.fill > 0.75 && hole) return Math.hypot(hole[0] - h.x, hole[1] - h.y) > 5 ? (cb.move = bdUnit(hole[0] - h.x, hole[1] - h.y), true) : still(); if (Q[0]) return cuts(Q[0]); }
     if (H?.aims()) return cuts(H); const F = twRooted().sort(near)[0]; if (F && !(F.strain > 0.85 && F.mark?.holds(Math.round(h.x), Math.round(h.y)))) return cuts(F);
-    if (st === 'sews') { const [ux, uy] = uv(cb.g / 30); return to(bdHeld(h.x + ux * 30, 30, 210), bdHeld(h.y + uy * 30, 160, 280)); }
+    if (st === 'sews') { const [ux, uy] = uv(cb.g / 30); return to(bdHeld(h.x + ux * 30, CB.L + 30, CB.R - 30), bdHeld(h.y + uy * 30, 160, 280)); }
   }
   const q = twOn(e, h.x, h.y); if (melee) return Math.hypot(q.x - h.x, q.y - h.y) < 24 ? tap(e) : to(q.x, q.y + 14); return ssFar(h.x, h.y, e.x, e.y) < 92 ? to(h.x, h.y + 20) : false;
 }

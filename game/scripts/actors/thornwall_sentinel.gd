@@ -54,8 +54,8 @@ const GROUND := Wattle.GROUND
 const HP := 2100
 const LATE := 0.55                                     # of its HP: the second half
 const LINE := 128.0                                    # there it stands in the way,
-const FROM := 72.0                                     # as far as this to either side
-const TO := 168.0
+const FROM := Stage.LEFT + 72.0                        # as far as this to either side
+const TO := Stage.RIGHT - 72.0
 const GAP := 120.0                                     # and here is where it belongs
 const STRODE := 2.84                                   # px over the ground: a drawing of its step
 const PATIENT := 1100                                  # ms: so long he can stand near it,
@@ -558,7 +558,7 @@ func _own(t: int, hero: Hero) -> void:
 				_enter("gate")
 				steps = 0
 				wall.walks = true
-				wall.rots(randi() % 4)
+				wall.rots(Wattle.Wall.somewhere(hero.global_position.x))
 				Game.shake(4, 260)
 				guard.shoots(Vector2(Wattle.Wall.middle(wall.rotten), wall.position.y - 26))
 				Wattle.say(get_parent(), Vector2(GAP, wall.position.y + 26), "NONE LEAVE...", Wattle.ITS, 900)
@@ -575,8 +575,8 @@ func _own(t: int, hero: Hero) -> void:
 				band.land()
 				wall.steps(STRIDE, SLIDES)
 				Game.shake(3, 180)
-				for i in 9:
-					Wattle.dust(get_parent(), Vector2(8 + i * 28 + randf_range(-9, 9), wall.position.y + STRIDE + randf_range(-4, 5)), 0, randi() % 130)
+				for i in 15:
+					Wattle.dust(get_parent(), Vector2(Stage.LEFT + 4 + i * 28 + randf_range(-9, 9), wall.position.y + STRIDE + randf_range(-4, 5)), 0, randi() % 130)
 				if steps >= STRIDES:
 					_enter("presses")
 		"presses":
@@ -585,7 +585,7 @@ func _own(t: int, hero: Hero) -> void:
 				_enter("withdraws")
 				return
 			if ms >= SLIDES:
-				_marks(wall.position.y + 2, 304, (ms - SLIDES) / (long - SLIDES))
+				_marks(wall.position.y + 2, Stage.FOOT, (ms - SLIDES) / (long - SLIDES))
 			if over:
 				marker.land()
 				band.land()
@@ -714,14 +714,14 @@ func _striking() -> bool:
 
 func _marks(y0: float, y1: float, k: float) -> void:
 	## All that the wall is about to walk over; not where it is open.
-	var gap := Wattle.Wall.middle(wall.rotten) if wall.rotten >= 0 and wall.sections[wall.rotten] == Wattle.Wall.OPENED else -1.0
+	var gap := Wattle.Wall.middle(wall.rotten) if wall.rotten >= 0 and wall.sections[wall.rotten] == Wattle.Wall.OPENED else Stage.RIGHT + Wattle.Wall.THROUGH
 	var y := (y0 + y1) / 2.0
-	marker.mark(Vector2(0, y), (y1 - y0) / 2.0, Vector2(240.0 if gap < 0.0 else gap - Wattle.Wall.THROUGH, 0))
+	marker.mark(Vector2(Stage.LEFT, y), (y1 - y0) / 2.0, Vector2(gap - Wattle.Wall.THROUGH - Stage.LEFT, 0))
 	marker.lean = 1.0
 	marker.progress = k
 	band.visible = false
-	if gap >= 0.0:
-		band.mark(Vector2(gap + Wattle.Wall.THROUGH, y), (y1 - y0) / 2.0, Vector2(240.0 - gap - Wattle.Wall.THROUGH, 0))
+	if gap < Stage.RIGHT:
+		band.mark(Vector2(gap + Wattle.Wall.THROUGH, y), (y1 - y0) / 2.0, Vector2(Stage.RIGHT - gap - Wattle.Wall.THROUGH, 0))
 		band.lean = 1.0
 		band.progress = k
 
@@ -739,15 +739,15 @@ func _sews(hero: Hero) -> void:
 	_enter("sews")
 	var last: Wattle.Foot = seam.back() if seam else null
 	var from := last.position if last else global_position
-	var most := Vector2(42, 32) if last else Vector2(120, 116)
+	var most := Vector2(42, 32) if last else Vector2(180, 116)
 	var to := (hero.global_position + hero.velocity * 0.34 - from) / most
 	if to.length() < 0.6:
 		to = (to.normalized() if to.length() > 0.05 else Vector2.DOWN) * 0.6
 	var at := (from + to.limit_length(1.0) * most).clamp(Wattle.FIELD.position, Wattle.FIELD.end)
 	var f := Wattle.Foot.grows(self, at, Wattle.Foot.UNDER if seam.size() % 2 == 0 else Wattle.Foot.OVER, last)
-	if last == null:
-		f.comes = 700
-		state_at += 280                                # (it has a way to go)
+	if last == null:                                   # (it has a way to go)
+		f.comes = 700 + int(maxf(0.0, from.distance_to(at) - 120.0) * 4.0)
+		state_at += f.comes - 420
 	seam.append(f)
 
 
@@ -760,7 +760,7 @@ func _aims(hero: Hero) -> void:
 	var goal := from
 	for i in range(1, 80):
 		var p := from + u * GROUND * i * 4.0
-		if not Rect2(12, 98, 216, 198).has_point(p) or i * 4.0 > Wattle.far(from, hero.global_position) + 60.0:
+		if not Rect2(Stage.LEFT + 12, 98, 376, 198).has_point(p) or i * 4.0 > Wattle.far(from, hero.global_position) + 60.0:
 			break
 		goal = p
 	marker.mark(from, Wattle.Hook.LANE, goal - from)
@@ -776,11 +776,11 @@ func _free_it(hero: Hero) -> void:
 	wall.flowers_at = t
 	ground.spreads = t
 	guard.now(Wattle.Guard.BOWS)
-	for i in 26:
-		get_tree().create_timer(0.3 + i * 0.12).timeout.connect(func() -> void:
+	for i in 44:
+		get_tree().create_timer(0.3 + i * 0.07).timeout.connect(func() -> void:
 			if is_instance_valid(guard):
-				Wattle.Petal.falls(guard.get_parent(), Vector2(randf_range(10, 230), randf_range(20, 84))))
-	for b in [[1.0, Vector2(2, -8), Vector2(63, 62), 0], [1.35, Vector2(238, -8), Vector2(177, 62), 6], [1.7, Vector2(-8, -4), Vector2(44, 15), 11]]:
+				Wattle.Petal.falls(guard.get_parent(), Vector2(randf_range(Stage.LEFT - 60, Stage.RIGHT + 60), randf_range(20, 84))))
+	for b in [[1.0, Vector2(-60, -84), Vector2(63, 62), 0], [1.35, Vector2(300, -84), Vector2(177, 62), 6], [1.7, Vector2(-96, -72), Vector2(44, 15), 11]]:
 		get_tree().create_timer(b[0]).timeout.connect(func() -> void:
 			if is_instance_valid(guard):
 				Wattle.Bird.comes(guard.get_parent(), b[1], b[2], b[3]))

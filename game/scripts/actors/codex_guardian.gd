@@ -60,8 +60,8 @@ const SNAILS := [1, 2]
 const CLAP := 28.0                                     # px over the ground: a ring so wide is under its hands,
 const HANDS := 51.0                                    # and so far ahead of it they meet
 const HOME := Vector2(120, 128)
-const ROOM := Rect2(18, 108, 204, 186)                 # where it stands,
-const DRIPS := Rect2(14, 100, 212, 200)                # and where a drop can fall: from there its ring reaches into every corner
+const ROOM := Rect2(Stage.LEFT + 18, 108, 364, 186)    # where it stands,
+const DRIPS := Rect2(Stage.LEFT + 14, 100, 372, 200)                # and where a drop can fall: from there its ring reaches into every corner
 const BEHIND := Vector2(120, 91)                       # the pedestal: there it ends
 ## Where the finger is with which it reads, in px from its feet, for each of its ways (art/src/handdrawn/codex/poses.py).
 const FINGER := [Vector2(39, 1), Vector2(30, 13), Vector2(-2, 18), Vector2(-34, 12), Vector2(-43, -1), Vector2(-26, -12), Vector2(2, -18), Vector2(29, -10)]
@@ -125,7 +125,7 @@ func _ready() -> void:
 	for s: CollisionShape2D in level.blocks.get_children():
 		if s.shape.size.x <= 32 and s.shape.size.y <= 32:
 			s.queue_free()
-	level.block([0, 34, 240, 56])                      # the shelves,
+	level.block([Stage.LEFT, 34, 400, 56])             # the shelves,
 	level.block([98, 92, 44, 9])                       # and the pedestal
 	aim = 2
 	dir = 2
@@ -293,7 +293,7 @@ func _own(t: int, hero: Hero) -> void:
 		floor_.blot(HOME, 2, 2600)
 		for i in PAGES[0]:
 			var a := TAU * i / PAGES[0] + 0.3
-			var at := HOME + Vector2(cos(a) * 74.0, sin(a) * 26.0 + 22.0)
+			var at := HOME + Vector2(cos(a) * 112.0, sin(a) * 30.0 + 24.0)
 			var l := Unwritten.Leaf.torn(self, i, at + Vector2(8, -4), 6.0, at)
 			l.tame = true
 	var ms := t - state_at
@@ -416,7 +416,7 @@ func _own(t: int, hero: Hero) -> void:
 					_face(Vector2.DOWN)
 					if dir == 2:
 						_enter("grips")
-						page = Unwritten.Turned.stands_up(self, 1 + pages_turned % 2, 3 if pages_turned == 0 else 2)
+						page = Unwritten.Turned.stands_up(self, 1 + pages_turned % 2, 4 if pages_turned == 0 else 3)
 						pages_turned += 1
 						Unwritten.say(get_parent(), HOME + Vector2(0, -112), "READ ON...", 900)
 			elif global_position.distance_to(HOME) > 6.0:
@@ -458,8 +458,7 @@ func _begins(hero: Hero) -> void:
 		"snail":
 			_enter("draws")
 			for i in int(SNAILS[int(late)]):
-				var x := 24.0 if (hero.global_position.x > 120.0) != (i == 1) else 216.0
-				Unwritten.Snail.from_margin(self, Vector2(x, clampf(hero.global_position.y + 34.0 * i, 128, 280)), i)
+				Unwritten.Snail.from_margin(self, hero, i)
 
 
 func _drips(hero: Hero) -> void:
@@ -658,11 +657,11 @@ func _free_it(hero: Hero) -> void:
 	quill.unseen = true
 	Unwritten.Plays.at(get_parent(), "drop", Unwritten.Drop.CELL, Unwritten.Drop.STANDS, quill.position, 3, 7, 0)
 	get_parent().add_child(Unwritten.Rain.new())
-	for i in 12:                                       # and its pages go back to where they belong
+	for i in 16:                                       # and its pages go back to where they belong
 		var l := Unwritten.Leaf.torn(self, i, global_position + Vector2(randf_range(-30, 30), 4), randf_range(40, 100), global_position)
-		l.home(Vector2([14, 40, 68, 172, 200, 226][i % 6] + randf_range(-5, 5), [24, 48, 70][i % 3]), i * 90)
+		l.home(Vector2([-66, -22, 26, 68, 172, 212, 260, 306][i % 8] + randf_range(-5, 5), [24, 48, 70][i % 3]), i * 70)
 	for l: Unwritten.Leaf in get_tree().get_nodes_in_group("leaves"):
 		if l.does == Unwritten.Leaf.LYING:
-			l.home(Vector2([20, 52, 78, 164, 190, 220][l.i % 6], [30, 54, 74][l.i % 3]), 300 + l.i * 60)
+			l.home(Vector2([-58, -26, 30, 74, 166, 206, 254, 298][l.i % 8], [30, 54, 74][l.i % 3]), 300 + l.i * 60)
 	for m: Unwritten.Moth in get_tree().get_nodes_in_group("moths"):
 		m.sits = true
