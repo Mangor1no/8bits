@@ -40,13 +40,14 @@ function cbBoss(kind) {
   if (B.thousand) [...Object.values(GC_PIC), LD_PIC.word, FX(PROJ.impacts['step-dust'].sheet)].forEach(load);
   if (B.rampart) nhSheets().forEach(load);
   if (B.veto) hvSheets().forEach(load);
+  if (B.bargain) slSheets().forEach(load);
   for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) load(s);     // what it summons
   return Object.assign(e, { boss: kind, needs, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
-    act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire || B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden || B.party || B.thousand || B.rampart || B.veto) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
+    act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire || B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden || B.party || B.thousand || B.rampart || B.veto || B.bargain) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
 function cbBossIn(e, a, x, y) {
-  if (['slam', 'glass', 'bed', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library', 'burden', 'party', 'thousand', 'rampart', 'veto'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep), the Siren's (sgStep), the Bog Wyrm's (bwStep), the Avalanche Troll's (avStep), the Ice Warden's (iwStep), the Black Knight's (bkStep), the Scorpion's (ssStep), the Golem's (cgStep), the Drake's (mdStepOn) and the Echo's (lnStepOn)
+  if (['slam', 'glass', 'bed', 'trek', 'song', 'mire', 'drift', 'watch', 'duel', 'dunes', 'forge', 'lava', 'council', 'crowd', 'square', 'wattle', 'library', 'burden', 'party', 'thousand', 'rampart', 'veto', 'bargain'].includes(a.kind)) return false;     // what a slam does is on the ground (cbThornGround); the Mirror Knight's moves see to that themselves (glStep), and so do Pip's (bdStep), the Caravan's (lcStep), the Siren's (sgStep), the Bog Wyrm's (bwStep), the Avalanche Troll's (avStep), the Ice Warden's (iwStep), the Black Knight's (bkStep), the Scorpion's (ssStep), the Golem's (cgStep), the Drake's (mdStepOn) and the Echo's (lnStepOn)
   if (a.A && ['missiles', 'wave', 'circles', 'lines', 'summon', 'beam', 'wall', 'mark', 'guard', 'orbit', 'safe', 'ripple', 'dark', 'tether', 'clones', 'spokes', 'half', 'current'].includes(a.kind)) return false;   // their objects strike
   if (a.r0 && Math.hypot((x - a.x) / a.r0, (y - a.y) / (a.r0 * 0.62)) <= 1) return false;   // a donut's safe middle
   if (a.kind === 'cone') {
@@ -92,7 +93,7 @@ function cbHeroStruck(e, a, dmg) {                   // the weight of a boss's h
   h.inv = Math.max(h.inv, cb.g + 260);                // one swing can't land twice
   cb.stopUntil = Math.max(cb.stopUntil, cb.real + (heavy ? 95 : 65));
   cb.shake = { from: cb.real, ms: heavy ? 260 : 180, amp: heavy ? 4 : 3 };
-  cbImpact(heavy && !cb.bed && !cb.trek && !cb.song && !cb.marsh && !cb.drift && !cb.watch && !cb.duel && !cb.dunes && !cb.forge && !cb.lava && !cb.council && !cb.crowd && !cb.square && !cb.wattle && !cb.library && !cb.burden && !cb.party && !cb.thousand && !cb.rampart && !cb.veto ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night, nor in the fog, nor out of water, mud, snow, ice, sand or fire, nor in a duel, a council hall, a street or a square, nor from thorns, nor out of ink)
+  cbImpact(heavy && !cb.bed && !cb.trek && !cb.song && !cb.marsh && !cb.drift && !cb.watch && !cb.duel && !cb.dunes && !cb.forge && !cb.lava && !cb.council && !cb.crowd && !cb.square && !cb.wattle && !cb.library && !cb.burden && !cb.party && !cb.thousand && !cb.rampart && !cb.veto && !cb.bargain ? 'smash-hit' : 'slash-hit', h.x, h.y - 12);     // (no blue stones in Pip's night, nor in the fog, nor out of water, mud, snow, ice, sand or fire, nor in a duel, a council hall, a street or a square, nor from thorns, nor out of ink)
 }
 // its telegraphs on the ground: red, filling in as the attack comes
 function cbBossTelegraph(ctx, e) {
@@ -128,7 +129,7 @@ function cbDrawCleanse(ctx, e) {
   const B = BOSSES[e.boss], C = B.cleansed, k = cb.g - e.diedAt, c = B.cell;
   const x = Math.round(e.x), y = Math.round(e.y), d = e.view ?? B.dirs.indexOf(cbBossDeg(B, e.aim));
   if (B.rampart) { nhHeap(ctx, e); return; }            // there was nobody in it
-  if (B.duel || B.square || B.burden || B.party || B.thousand || B.veto) return;        // (the blizzard has him already: bkEndsSo; and she has gone, as all of them have: dsEndsSo; and nobody saw this one go: kgEndsSo; and he stands there already: ldBoy; and there is no giant any more: gcEndsSo)
+  if (B.duel || B.square || B.burden || B.party || B.thousand || B.veto || B.bargain) return;        // (the blizzard has him already: bkEndsSo; and she has gone, as all of them have: dsEndsSo; and nobody saw this one go: kgEndsSo; and he stands there already: ldBoy; and there is no giant any more: gcEndsSo)
   if (C.gone) {                                      // not cleansed: it walks off into its own smoke
     if (k < 1600) { const [r0, n, ms, sh] = gbRows(B, e, 'idle'); ctx.globalAlpha = 1 - k / 1600; blit(ctx, sh || B.sheet, (Math.floor(k / ms) % n) * c, (r0 + Math.max(0, d)) * c, c, c, x - B.ax, y - B.ay - Math.round(k / 80)); ctx.globalAlpha = 1; }
     for (let i = 0; i < 18 && k < 2000; i++) { const s = ((k / 1200) + hash01(i) * 0.6) % 1, a = hash01(i + 40) * Math.PI * 2, r = 6 + s * 26;
@@ -321,6 +322,19 @@ function cbShows(ctx, on, x, y, light) {                  // Lio's edge in Flick
   p.globalCompositeOperation = 'destination-out'; p.drawImage(cbOff, 0, 0); p.globalCompositeOperation = 'source-in'; p.fillStyle = light; p.fillRect(0, 0, W, H);
   p.globalCompositeOperation = 'destination-in'; p.drawImage(on, x - hx, y - hy); ctx.drawImage(p.canvas, hx, hy);
 }
+// Time stands still: all but Lio goes grey, by blending over what has been drawn so far, once. (A filter on the context is paid for with every single
+// picture: a quarter of a second for one drawing of a place with many things in it.)
+function cbGreys(c) {
+  c.save(); c.globalAlpha = 1;
+  for (const [how, tone] of [['saturation', '#808080'], ['multiply', '#cccccc']]) { c.globalCompositeOperation = how; c.fillStyle = tone; c.fillRect(-16, -16, CB.W + 32, CB.H + 32); }
+  c.restore();
+}
+const cbFront = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = CB.W; c.height = CB.H; return c.getContext('2d'); });
+function cbGreyFront(ctx, items) {                   // and so does what stands in front of him, on a sheet of its own
+  const [F, G] = cbFront; for (const c of [F, G]) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, CB.W, CB.H); }
+  F.imageSmoothingEnabled = false; for (const it of items) it.draw(F);
+  G.drawImage(F.canvas, 0, 0); cbGreys(F); F.save(); F.globalCompositeOperation = 'destination-in'; F.drawImage(G.canvas, 0, 0); F.restore(); ctx.drawImage(F.canvas, 0, 0);
+}
 function cbDraw() {
   const ctx = cbCtx, g = cb.g, h = cb.hero, M = cbMoves(); cb.heroAt = null;
   ctx.save();
@@ -330,7 +344,6 @@ function cbDraw() {
     ctx.translate(Math.round((Math.random() * 2 - 1) * a), Math.round((Math.random() * 2 - 1) * a));
   }
   const grey = g < cb.timestopUntil;
-  if (grey) ctx.filter = 'grayscale(1) brightness(0.8)';
   cbField(ctx);
   glPool(ctx);
   bdNight(ctx);
@@ -353,6 +366,7 @@ function cbDraw() {
   gcFloor(ctx);
   nhFloor(ctx);
   hvFloor(ctx);
+  slFloor(ctx);
   if (cb.dim && g < cb.dim.until) {                  // an Art dims the field so its light reads
     const k = Math.min(1, (g - cb.dim.from) / 200, (cb.dim.until - g) / 300);
     ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
@@ -395,8 +409,9 @@ function cbDraw() {
   } });
   for (const gh of cb.ghosts) list.push({ y: gh.y, draw: c => { const sv = h.face; h.face = gh.face; cbDrawHero(c, gh.x, gh.y, 0.55 * (1 - (g - gh.g0) / gh.ms), ['#ff2a2a', 0.7]); h.face = sv; } });
   list.sort((a, b) => a.y - b.y);
-  for (const it of list) { if (grey && it.hero) ctx.filter = 'none'; it.draw(ctx); if (grey && it.hero) ctx.filter = 'grayscale(1) brightness(0.8)'; }
-  ctx.filter = 'none';
+  const his = grey ? list.findIndex(it => it.hero) : list.length;
+  for (const it of list.slice(0, his)) it.draw(ctx);
+  if (grey) { cbGreys(ctx); list[his].draw(ctx); cbGreyFront(ctx, list.slice(his + 1)); }
   lcOver(ctx);
   sgOver(ctx);
   dsOver(ctx);

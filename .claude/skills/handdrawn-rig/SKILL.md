@@ -897,6 +897,24 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - **Sixty actions in a list are sorted by whose they are**, or nobody finds anything in the preview.
 - **Old and slow, and one walks beside him**: the last of them is no fight but a way up the road, at his pace. What comes down on the two is as wide as the road, and the place to stand is in the letter.
 
+## The hero himself, if he had said yes (Shadow Lio, 2026-12-26)
+`src/handdrawn/shadowlio/`: `drawing.py` the figure, `place.py` the round place and its dome, `things.py` the Book's button, the red name, the numbers, the ink.
+- **The same person, not a recolour.** Lio's face and hair by the pixel, on a grown body with a bearing of its own: he stands still where Lio bobs. What is missing says who he is (no scarf), so nothing red comes near his neck.
+- **Ask what he is made of, and make everything of that.** A book: ink for the coat, written pages for its lining, the silver corners of the cover on the coat's corners, a pen's nib for a sword. One idea in five places
+  holds a figure together better than five ornaments.
+- **The rule of a fight can be a drawing on the floor.** Six lamps throw six shadows of him, and to stand in one of them is to have a friend on the other side of him. Nobody has to be told where to go: the two that count are
+  long and dark, with an edge that runs in the light's colour, and once one is inside, it stands still and shines.
+- **Say what the others are for.** The friends round the ring don't cheer. They strike, each in turn, and rest for longer than the others; a crack in the colour of their light stays in him, so one sees who has been.
+- **A copy that mirrors the player is led, not dodged.** Whoever only does as Lio does goes where Lio sends him. The way there has to be short: the lamp across from the nearest one.
+- **What follows Lio stops before it strikes.** The great sword turns with him while the number runs, and then lies still for a second. The number stands beside the sword, on the side where there is room, never over it.
+- **A temptation must be tempting.** The great button is the loveliest thing in the game, and it lies under one's feet; NO is small and plain and a walk away. Under the red name one can hardly read it. What one gets for YES is shown
+  (the vision), and what it costs is felt (the lamps are out). It never kills outright: one may try it.
+- **Words need a calm ground**, once more. A white page behind them, a gold button under them, or a sword through them, and they are gone. While the button lies there, all that is said stands at the top edge.
+- **Where a thing sits in each drawing is written down by the rig** (`marks` in `bosses.json`: eight numbers a drawing). The cracks, the flame and the sword's point are laid over him in the game, so they needn't be drawn 101 times six.
+- **Shapes that turn are computed, not turned.** The long shadows and the sword of ink are worked out per pixel from two directions (`lane.gdshader`, `nib.gdshader`), lit from one side like all the rest, with hard edges.
+- **A test that breaks off has not failed.** One counter-test let a fault through because the check read from a thing that was already gone: the group stopped there, and no line said FAIL. Ask whether it is there first, and count the
+  checks of a group. Another looked at the middle of the floor only, and the fault was at its edge.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -1104,3 +1122,6 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - 2026-12-26: the Hollow Vanguard drawn anew, six figures on one skeleton: 268 drawings a view, 2144 in all (each of them: walk 8, idle 6, staff_windup 3, staff 5, no_windup 3, no 4, dazed 4, kneel 4, rise 3, the elf without
   staff and no; the dwarf's dig 5 and out 5, the orc's horns 3 and charge 6, the queen's tide 6, the chief's howl 3 and leap 5, the king's decree 4, the elf's still 6 and stamp 4), in the game and on the page (cell 140,
   twenty pages). A fight of its own: We Said No, Tunnels, Dwarves, Marsh, Treaty, We Need No One, and a way up the road with old Ithiel. Waiting for the verdict.
+- 2026-12-26: Shadow Lio drawn anew: 101 drawings a view, 808 in all (idle 8, walk 8, dash 3, cut_windup 3, cut 5, back_windup 1, back 5, swing 6, pour_windup 3, pour 4, raise 4, hold 4, fell 6, offer 4, offered 4,
+  refused 3, reel 4, dazed 4, kneel 4, form 8, crumble 10), in the game and on the page (cell 168, seven pages). A fight of its own round one rule (whoever has done it all alone has nobody behind him): No More Waiting, Your
+  Friends Will Fall, Just Like You, I Can End This Now, The Offer, and three blows that are each a NO. Waiting for the verdict.

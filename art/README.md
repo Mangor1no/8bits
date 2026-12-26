@@ -119,7 +119,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
-  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, the Codex Guardian and the Empty Pedestal, the Hollow Keeper of Chapter 21, who leaves a leaf of the journal, Lio's Doubt, in three sizes, and Lio at Sixteen, the Gloom Colossus, which was nobody but a thousand small ones, the Night Herald, in whose robe there was nobody at all, and the six of the Hollow Vanguard, in the night's colours and in their own. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, the Codex Guardian and the Empty Pedestal, the Hollow Keeper of Chapter 21, who leaves a leaf of the journal, Lio's Doubt, in three sizes, and Lio at Sixteen, the Gloom Colossus, which was nobody but a thousand small ones, the Night Herald, in whose robe there was nobody at all, the six of the Hollow Vanguard, in the night's colours and in their own, and Shadow Lio, who is made out of the Book. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   The Shade Sentinel's blade as it whirls: `python3 -m handdrawn.sentinel.blade` (from `src/`) writes `sprites/enemies/sentinel-blade.png`.
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
@@ -180,6 +180,10 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   road) and their bits, shafts and the mound, reeds, the waves and where they break, the border and its posts, the lamps and their light, the ON as it goes up, and the six lanterns: `python3 -m handdrawn.hollow.things`
   writes `sprites/enemies/hollow-vanguard-{seat,road,dome,word,chip,wall,giant,shaft,mound,reed,wave,crest,foam,border,post,lamp,glow,lantern,light,spark}.png`. The six share one entry in `bosses.json`: the king's
   actions have plain names, those of the others begin with who it is (`dwarf_`, `orc_`, `queen_`, `chief_`, `elf_`).
+  The round place of Shadow Lio, its dome as it opens, the Book as it flutters off, the great button in three sizes, the small one, the name in red paint stroke by stroke, a crack and bits of gold, the numbers from
+  9% to 9,999% (and 0%), the sword as it grows, his fire, the lantern's swing, ink that runs, blots, the six cracks, flakes of dried ink, and what Lio would have had: `python3 -m handdrawn.shadowlio.things` writes
+  `sprites/enemies/shadow-lio-{plaza,dome,bird,button,tile,paint,crackle,chunk,number,blade,flame,whirl,stream,blot,crack,flake,name,vision}.png`. His long shadows and the sword of ink where it comes down are
+  computed (`game/shaders/lane.gdshader`, `nib.gdshader`; `slShadows`, `SlInk` on the page). Where his cracks are in each drawing stands in `bosses.json` (`marks`), written by the rig.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
   nobody any more; the Gloom Colossus was the last.
@@ -188,8 +192,6 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   (villains-and-bosses.md §2; T-visor, frosted gauntlets, the black lantern, the black greatsword, light through the
   cracks): `hollow-keeper` (Ch 27, helmetless, redrawn 1.5x as the final boss; `…2`
   rows flaking in phase 2, `…3` barely holding, the light flickering violet and gold).
-- **Lio himself**: Shadow Lio is `hero/figure.py` turned to shadow by `src/builders/doubt.py`, kept as
-  strips in `src/pixellab/bosses/<boss>/` (the folder's old name; nothing in it is from PixelLab).
 
 ## PixelLab pieces
 

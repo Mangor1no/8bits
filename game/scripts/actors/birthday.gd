@@ -7,8 +7,8 @@ extends RefCounted
 
 const SHEET := "enemies/doubt-%s.png"
 const PICTURES := ["ground", "banner", "table", "statue", "candle", "shade", "cake", "boom", "eye", "look", "ink", "step", "puff", "hug", "word"]
-const LETTERS := "ABCDEFGHIKLMNOPRSTUVWY.,?'-!"
-const LONG := [5, 4, 4, 5, 4, 4, 5, 5, 1, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5, 5, 1, 2, 4, 1, 2, 1]
+const LETTERS := "ABCDEFGHIKLMNOPRSTUVWY.,?'-!J"
+const LONG := [5, 4, 4, 5, 4, 4, 5, 5, 1, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5, 5, 1, 2, 4, 1, 2, 1, 4]
 const STEP := 83                                       # ms: a drawing
 const FRIENDS := ["wren", "thorga", "coralie", "bramble", "kara"]
 const THEY_SAY := ["OBVIOUSLY.", "ALWAYS.", "I'VE BEEN WAITING FOR YOU TO ASK!", "...TOOK YOU LONG ENOUGH.", "ANVIL'S WARM."]

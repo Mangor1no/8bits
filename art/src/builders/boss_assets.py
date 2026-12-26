@@ -13,15 +13,13 @@ Where they come from:
   art/handdrawn/   drawn by hand in Pixelorama (handdrawn_assets.py), ahead of any below: the Gloomhound, the Thornmother,
                    the Shade Sentinel, the Bramblebeast, the Mirror Knight, Shadowed Pip, the Lost Caravan, the Siren, the Bog Wyrm, the Avalanche Troll, the Ice Warden, the Black Knight, the Sandshade Scorpion, the Cinder Golem, the Magma Drake,
                       the Echo of the Last Night, the Long Night's Vanguard, the Shadows of Despair,
-                      the Thornwall Sentinel, the Codex Guardian, the Hollow Keeper of Chapter 21, Lio's Doubt, the Gloom Colossus, the Night Herald, the Hollow Vanguard
+                      the Thornwall Sentinel, the Codex Guardian, the Hollow Keeper of Chapter 21, Lio's Doubt, the Gloom Colossus, the Night Herald, the Hollow Vanguard, Shadow Lio
   boss_models.py   the bosses that are not people, modelled in 3D (lib/sculpt.py): the Gloomhound, the Thornmother,
                    the Bramblebeast, the Lost Caravan, the Bog Wyrm, the Avalanche Troll, the Sandshade Scorpion, the
                    Cinder Golem, the Magma Drake, the Echo, the Thornwall Sentinel, the Codex Guardian, the Colossus
   boss_people.py   the people, from the LPC generator's layers: the Shade Sentinel, the Mirror Knight, Shadowed Pip,
                    the Siren, the Ice Warden, the Black Knight (the Hollow Keeper), the Vanguard, the Shadows of
                    Despair, the Night Herald, the Hollow Vanguard
-  doubt.py         Lio's Doubt and Shadow Lio: Lio himself (hero/figure.py) turned to shadow, as strips in
-                   pixellab/bosses/<boss>/<anim>/<dir>.png (the folder's old name; nothing in it comes from PixelLab)
 
 The attack animations have the strike at their middle frame (the game holds the wind-up while the telegraph fills,
 then plays the rest once it lands).
@@ -31,10 +29,9 @@ import os
 
 from PIL import Image
 
-from builders.common import out, gif
+from builders.common import ROOT, out, gif
 from builders import art_assets, windows
 
-SRC = os.path.join(os.path.dirname(__file__), '..', 'pixellab', 'bosses')
 BOSS_DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']
 
 BOSSES = {                                           # name and chapter (villains-and-bosses.md §4)
@@ -68,20 +65,6 @@ BOSSES = {                                           # name and chapter (villain
 }
 
 
-def _strips(boss):
-    """Lio's Doubt and Shadow Lio: doubt.py's strips, one per animation and direction."""
-    frames = {}
-    for a in sorted(os.listdir(os.path.join(SRC, boss))):
-        if not os.path.isdir(os.path.join(SRC, boss, a)):
-            continue
-        frames[a] = {}
-        for d, bd in zip(DIR8, BOSS_DIRS):
-            im = Image.open(os.path.join(SRC, boss, a, f'{bd}.png')).convert('RGBA')
-            h = im.height
-            frames[a][d] = [im.crop((i * h, 0, (i + 1) * h, h)) for i in range(im.width // h)]
-    return frames
-
-
 def frames_of(boss):
     """({anim: {dir: [images]}}, (W, H, ox, oy) the feet, [(anim, frames, ms)])."""
     from builders import boss_models as BM, boss_people as BP
@@ -105,15 +88,14 @@ def frames_of(boss):
         fn, anims = BP.PEOPLE[boss]
         fr, canvas = fn()
         return fr, canvas, anims
-    fr = _strips(boss)                                   # doubt.py's (64 cells, the feet at (32, 54))
-    ms = {'idle': 110, 'walk': 90, 'attack': 70 if boss == 'lios-doubt' else 65}
-    return fr, (64, 64, 32, 54), [(a, len(fr[a]['down']), ms[a]) for a in ('idle', 'walk', 'attack')]
+    raise SystemExit(f'nobody has drawn {boss}')
 
 
 PAGE = 2896 * 2896                                   # the most pixels in one sheet
 SIDE = 4096                                          # and the longest side that every phone's graphics can hold
 FOUR_LEGS = {'gloomhound': 4, 'bramblebeast': 6}     # its shadow lies along its body; its paws are the lowest so-many-th of it
 SHOWN = {'hollow-vanguard': ('dwarf_idle', 'orc_idle', 'queen_idle', 'chief_idle', 'idle', 'elf_idle', 'walk', 'no', 'staff', 'dazed', 'rise')}     # of one that has too many for its preview, these
+FEET = {'shadow-lio': 13}                            # his sword hangs down lower than he stands
 BED = {'caravan': (29, 17)}                          # a wagon's lies under its bed: half as long, half as wide as this
 
 
@@ -158,7 +140,7 @@ def pack(boss, fr, canvas, anims):
         bb = foot.getbbox()
         low = foot.crop((0, bb[3] - max(3, (bb[3] - bb[1]) // part), cell, bb[3])).getbbox() or bb
         return low[2] - low[0]
-    shadow = {'shadowW': max(6, round(footing('down') * 0.45))}
+    shadow = {'shadowW': FEET.get(boss) or max(6, round(footing('down') * 0.45))}
     if boss in FOUR_LEGS:                            # (its paws alone: a loose end of its collar hangs low in front)
         shadow = {'shadowW': round(footing('down', 6) * 0.45), 'shadowL': round(footing('right', FOUR_LEGS[boss]) * 0.55)}
     if boss in BED:
@@ -175,9 +157,6 @@ DIR8 = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up
 
 
 def build(only=None):
-    from builders import doubt                       # Lio's Doubt's strips are drawn, not generated
-    if not only or set(only) & {'lios-doubt', 'shadow-lio'}:
-        doubt.build()
     path = out('sprites', 'enemies', 'bosses.json')
     catalogue = {}
     if only and os.path.exists(path):
@@ -202,6 +181,9 @@ def build(only=None):
         if boss == 'hollow-vanguard':                # and where each of the six has his light and his mouth
             from handdrawn.hollow.poses import rig
             catalogue[boss].update(rig())
+        if boss == 'shadow-lio':                     # and where on him the six cracks are, and his flame, and the point of his sword
+            with open(os.path.join(ROOT, 'handdrawn', 'shadow-lio-marks.json')) as fh:
+                catalogue[boss]['marks'] = json.load(fh)
         print('boss', boss, catalogue[boss]['cell'], {a: v[1] for a, v in catalogue[boss]['anims'].items()})
     with open(path, 'w') as fh:
         json.dump(catalogue, fh, indent=1)

@@ -13,7 +13,7 @@ Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/pr
   vfx       the effects drawn with pixelfx (pixelfx/src/fx/8bits): sprites/fx/vfx/, vfx.json (needs Node)
   craftpix  the temple arena and the orc foes, from the CraftPix packs in art/vendor/craftpix/ (skipped without them)
   mobs      every shadow (shadows.json): the people from LPC (lpc_assets), the creatures modelled in 3D (creatures)
-  bosses    every boss in 8 directions: modelled (boss_models), from LPC (boss_people), Lio drawn (doubt) (bosses.json)
+  bosses    every boss in 8 directions: drawn by hand (src/handdrawn, handdrawn_assets), the last of them from LPC (boss_people) (bosses.json)
   regions   a first area for every region from the CraftPix packs (needs numpy, scipy: scripts/art regions)
   extras    art for the remaining technique skills: rune circle, title parallax, UI frame and icons, potion
             bottle, stacked boat, laundry, spider, birds and fish (needs numpy: scripts/art extras)

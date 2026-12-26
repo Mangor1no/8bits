@@ -43,7 +43,7 @@ const LD_INK = [[21, 14], [24, 10], [20, 14], [24, 10], [31, 14]], LD_STICKS = 0
 const LD_CHAIRS = [72, 96, 120, 144, 168], LD_SEAT = 67, LD_TABLE = [120, 86], LD_PLINTH = [120, 26], LD_EYES = [[17, 33, 0], [39, 36, 0], [64, 38, 0], [176, 38, 1], [201, 36, 1], [223, 33, 1]];           // they stand behind the table; the windows, and which way their house leans
 const LD_HOUSES = [[0, 34, 56, 48], [184, 34, 56, 48], [56, 34, 128, 52]], LD_ROOM = [34, 128, 206, 278], LD_LAND = [20, 100, 220, 294];                       // where nobody goes (the last is the table); where he stands; where a cake lands
 const LD_HUG = [21, 1], LD_DAWN = { takes: 2770, most: 410, lean: 0.8 }, LD_STATUE = 420;                                   // px: from Lio to him; ms and px: so long, and so far, it gets light; ms: the statue, a drawing
-const LD_LETTERS = "ABCDEFGHIKLMNOPRSTUVWY.,?'-!", LD_LONG = [5, 4, 4, 5, 4, 4, 5, 5, 1, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5, 5, 1, 2, 4, 1, 2, 1];
+const LD_LETTERS = "ABCDEFGHIKLMNOPRSTUVWY.,?'-!J", LD_LONG = [5, 4, 4, 5, 4, 4, 5, 5, 1, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5, 5, 1, 2, 4, 1, 2, 1, 4];
 
 const ldOf = () => cb.party ??= { on: false, size: 0, there: [], leavesAt: 0, rounds: 0, moves: 0, asked: 0, turn: 0, jab: 0, side: 0, sided: 0, tossed: 0, had: [], ranAt: -1e9, stay: null, trips: false, ending: false, told: {}, marks: [], lit: [true, true, true, true, true], looks: null, shut: null, left: null, trod: 0, dawn: null, lio: null, hug: null, at: null, hit: 0, sees: null, bot: {} };
 const ldIt = () => cb.enemies.find(o => o.boss && BOSSES[o.boss].party);
