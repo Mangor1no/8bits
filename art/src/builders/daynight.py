@@ -109,11 +109,11 @@ def build():
     night.pop('times')
     night.update({'id': 'wickhaven-night', 'name': 'Wickhaven at Night', 'fixed_time': 'night',
                   'ground': times['ground'][3], 'props_sheet': times['props'][3], 'exits': [], 'people': [],
-                  'foes': [{'kind': 'long-night-shade', 'pos': [120, 470]}, {'kind': 'gloom-wolf', 'pos': [330, 420]},
-                           {'kind': 'shadow-crow', 'pos': [250, 150]}, {'kind': 'ink-shade', 'pos': [80, 200]}]})
+                  'foes': [{'kind': 'long-night-shade', 'pos': [470, 330]}, {'kind': 'gloom-wolf', 'pos': [858, 212]},
+                           {'kind': 'shadow-crow', 'pos': [330, 170]}, {'kind': 'ink-shade', 'pos': [240, 380]}]})
     with open(out('sprites', 'overworld', 'wickhaven-night.json'), 'w') as f:
         json.dump(night, f, indent=1)
-    prev = [Image.open(os.path.join(ROOT, 'sprites', g)).crop((120, 336, 360, 560)) for g in times['ground']]
+    prev = [Image.open(os.path.join(ROOT, 'sprites', g)).crop((648, 128, 888, 352)) for g in times['ground']]
     sheet = Image.new('RGBA', (240 * 5 + 40, 224))
     for i, p in enumerate(prev):
         sheet.alpha_composite(p, (i * 250, 0))

@@ -9,7 +9,7 @@ const BOSS_FIGHT = {
   // low: the drawings, first to last, in which it sits or lies; ahead: how far ahead its body is in each drawing of its bite
   // (both for its shadow: beastShadow, hound.gd); room: where its feet may go (left, top, right, bottom), or its long body hangs
   // out over the arena's edge (hound.gd: ROOM)
-  gloomhound: { r: 14, hp: 16000, speed: 34, gallop: 118, bound: [['attack', 0], 4, 4, 5], low: { howl_windup: [1, 3], howl: [0, 6], death: [5, 7], dissolve: [0, 8] }, ahead: [0, 5, 10, 12, 9, 2], room: [46, 62, 194, 296], move: 'chase', stop: 30, rest: [520, 380], motes: 'smoke',
+  gloomhound: { r: 14, hp: 16000, speed: 34, gallop: 118, bound: [['attack', 0], 4, 4, 5], low: { howl_windup: [1, 3], howl: [0, 6], death: [5, 7], dissolve: [0, 8] }, ahead: [0, 5, 10, 12, 9, 2], room: [CB.L + 46, 62, CB.R - 46, 296], move: 'chase', stop: 30, rest: [520, 380], motes: 'smoke',
     where: 'Chapter 1, Wickhaven green',
     look: "Gloomhound Alpha: a huge smoke wolf with ember eyes and a frayed red collar with a bell. It hunts like a wolf: it circles, it gets behind you, it calls its pack. Beaten, it is cleansed into Biscuit, the Hendersons' old sheepdog.",
     phase2: { say: 'HOWLS · the pack answers (faster; gloom-wolves join the hunt)', open: 'howl' },
@@ -26,7 +26,7 @@ const BOSS_FIGHT = {
         tell: 'from half HP, with a Howl', hits: 'two gloom-wolves join the hunt', beat: 'kill them while the Alpha is circling' },
     ],
     cleansed: { sheet: 'npc/wickhaven/biscuit.png', who: "Biscuit, the Hendersons' old sheepdog" } },
-  thornmother: { r: 20, hp: 22000, hedges: true, move: 'rooted', at: [CB.W / 2, 128], rest: [640, 440], motes: 'smoke',
+  thornmother: { r: 20, hp: 22000, hedges: true, move: 'rooted', at: [CB.MID, 128], rest: [640, 440], motes: 'smoke',
     where: 'Chapter 2, the heart of the Whispering Woods',
     look: 'The Thornmother: a towering tangle of black thorns with a sorrowful face, a grieving mother who rocks the last of her light in her hands, amber sparks glowing among the thorns. She never moves: she grows the arena against you, hedge by hedge. Beaten, the thorns burn off and Old Mother Oak stands there, the last tree the elves planted.',
     phase2: { say: 'WEEPS · the thorns grow wild (three bramble hedges at once; crows)', open: 'weep' },
@@ -43,7 +43,7 @@ const BOSS_FIGHT = {
         tell: 'from half HP, after she Weeps', hits: 'shadow crows and bramble-snakes', beat: 'sweeping Arts take the crows; the snakes are slow' },
     ],
     cleansed: { sheet: 'npc/wickhaven/old-mother-oak.png', under: 'thorns', who: 'Old Mother Oak, the last tree the elves planted' } },
-  sentinel: { r: 12, hp: 26000, speed: 28, room: [26, 46, CB.W - 26, CB.H - 18], move: 'chase', stop: 36, at: [CB.W / 2, 96], rest: [560, 400], motes: 'smoke',
+  sentinel: { r: 12, hp: 26000, speed: 28, room: [CB.L + 26, 46, CB.R - 26, CB.H - 18], move: 'chase', stop: 36, at: [CB.MID, 96], rest: [560, 400], motes: 'smoke',
     where: "Chapter 3, the Ruined Keeper's Tower",
     look: "Shade Sentinel: a suit of hollow armour full of shadow, guarding the ruined tower, ember eyes in the empty helm. Slow, heavy, and it never stops coming. Through a crack in its chest plate, a leather journal. Beaten, the armour falls empty and the journal is Aldric's.",
     phase2: { say: 'THE ARMOUR SPLITS · shadow pours out (faster; every Cleave ends in a Whirlwind)', open: 'whirl' },
@@ -474,7 +474,7 @@ const BOSS_FIGHT = {
     abilities: [KEEPER_MOVES[0], KEEPER_MOVES[5], KEEPER_MOVES[1], KEEPER_MOVES[4], KEEPER_MOVES[6], KEEPER_MOVES[7]],
     cleansed: { sheet: 'npc/aldric/old-aldric.png', under: 'black armour', who: 'Aldric, freed: an old man in a plain brown coat; the frost melts from his fingers' } },
   // ---- Arc 2 (Mossback Hills), 4-5 abilities each
-  bramblebeast: { r: 16, hp: 30000, speed: 36, room: [46, 62, CB.W - 46, CB.H - 12], briar: true, move: 'chase', stop: 40, rest: [500, 360],
+  bramblebeast: { r: 16, hp: 30000, speed: 36, room: [CB.L + 46, 62, CB.R - 46, CB.H - 12], briar: true, move: 'chase', stop: 40, rest: [500, 360],
     where: 'Chapter 4, the Mossback Hills: the trampled turnip fields',
     look: 'Bramblebeast: a huge boar of shadow wound in black brambles, low on his short legs, tusks pale as bone. At his back, a curly pink tail that no boar ever had. Cleansed: Truffle, a tiny confused piglet, and the tail is his.',
     phase2: { say: 'SQUEALS · the brambles on its back stand up (faster, more thorns; the thorn boars come)', open: 'squeal' },
@@ -492,7 +492,7 @@ const BOSS_FIGHT = {
     ],
     cleansed: { sheet: 'npc/mossback/truffle.png', side: true, under: 'brambles', who: 'Truffle, a tiny confused piglet' } },
   // his feet are drawn for these two speeds; his moves are in combat-mirrors.js, timed as in the game (mirror_knight.gd)
-  'mirror-knight': { r: 12, hp: 32000, speed: 36, run: 78, room: [26, 46, CB.W - 26, CB.H - 18], move: 'chase', stop: 38, rest: [700, 450], motes: 'gold', pool: true,
+  'mirror-knight': { r: 12, hp: 32000, speed: 36, run: 78, room: [26, 46, 214, 286], move: 'chase', stop: 38, rest: [700, 450], motes: 'gold', pool: true,
     where: 'Chapter 5, Mossback Hills: the mirror pool of the Shrine of Dawn',
     look: "The Mirror Knight: Lio's reflection, stepped out of the pool: tall, in Aldric's armour gone as dark as night water, a mirror for a shield, a cape whose hem burns violet, and the statue's cold, confident smile: all that the town wanted him to be. Under the smile, Lio's own freckles. Beaten, he breaks like glass, and nobody is left standing there: the gold sparks go to Lio's hands, and he learns Flare Slash.",
     phase2: { say: 'THE SMILE CRACKS · and the floor with it: your own reflection climbs out', open: 'echo' },
@@ -512,7 +512,7 @@ const BOSS_FIGHT = {
     ],
     cleansed: { shatters: true, under: 'armour', who: 'nobody: he was only ever a reflection. The gold sparks sink into Lio\'s hands: Flare Slash' } },
   // his feet are drawn for this speed; his moves are in combat-bedtime.js, timed as in the game (shadowed_pip.gd)
-  pip: { r: 10, hp: 26000, speed: 26, room: [30, 60, CB.W - 30, CB.H - 10], move: 'chase', stop: 84, rest: [700, 450], night: true, opens: 'fwooo',
+  pip: { r: 10, hp: 26000, speed: 26, room: [30, 60, 210, 294], move: 'chase', stop: 84, rest: [700, 450], night: true, opens: 'fwooo',
     where: 'Chapter 6, Mossback Hills: the shadow of the village well',
     look: "Shadowed Pip: Wren's little brother, lost on the way home, and too scared to move. The dark has crept under his blanket and stands behind him with its arms round him, and it plays his own games. He holds his wooden toy guard, painted like Wren. He is not cruel, he is afraid: look at him, not at it. Cleansed: Pip, and it is day again.",
     phase2: { say: 'BLOWS OUT EVERY LIGHT · there are eyes in the dark', open: 'fwooo' },

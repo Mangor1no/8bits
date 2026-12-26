@@ -3,7 +3,7 @@ shader_type canvas_item;
 // canvas_items stretch while it is on): slight curvature, each game row a scanline beam that widens with
 // brightness, an RGB phosphor mask 2 screen px per stripe, the edges darkened, a boost. Off by default.
 uniform sampler2D screen : hint_screen_texture, filter_nearest;
-uniform vec2 game_size = vec2(360.0, 640.0);
+uniform vec2 game_size = vec2(640.0, 360.0);
 
 void fragment() {
 	vec2 uv = SCREEN_UV;

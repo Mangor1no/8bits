@@ -3,6 +3,8 @@ extends Node
 
 const SPRITES := "res://assets/sprites/"
 const TILE := 16
+const LEAST := Vector2i(540, 304)                    # every screen shows at least this: an arena from wall to foot, 16:9
+const MOST := Vector2i(900, 456)                     # and at the most this; what a window has over stays dark
 
 var hero_hp := 100
 var tod := 0                                          # time of day: 0 day, 1 dusk, 2 blue hour, 3 night, 4 dawn
@@ -26,6 +28,8 @@ var _shake := {"from": 0, "ms": 0, "amp": 0.0}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().root.size_changed.connect(_fit)
+	_fit()
 	if ResourceLoader.exists(FONT_PATH):
 		font = (load(FONT_PATH) as FontFile).duplicate()
 		font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
@@ -57,6 +61,36 @@ func _ready() -> void:
 	_iris_mat = mat
 	_cover.visible = false
 	layer.add_child(_cover)
+
+
+static func pixel(win: Vector2) -> int:
+	## How many of the window's pixels one of the game's is wide: whole ones only, as many as fit.
+	return maxi(1, int(minf(win.x / LEAST.x, win.y / LEAST.y)))
+
+
+static func view_of(win: Vector2) -> Vector2i:
+	## What a window of that size shows of the game: all that fits at that scale, so that no phone gets bars at the sides. The
+	## engine works its scale out anew, from the two shapes: a view with which it would come out a hair too small loses a column
+	## or a row.
+	var k := pixel(win)
+	var all := Vector2i((win / k).floor()).clamp(LEAST, MOST)
+	for less: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		var c := Vector2(all - less)
+		var a := c.aspect()
+		var shown := win if is_equal_approx(a, win.aspect()) else Vector2(win.y * a - 0.01, win.y) if a < win.aspect() else Vector2(win.x, win.x / a - 0.01)
+		if int(shown.x) >= k * int(c.x) and int(shown.y) >= k * int(c.y):
+			return all - less
+	return all
+
+
+func _fit() -> void:
+	var win := Vector2(get_tree().root.size)
+	if win.x > 0 and win.y > 0:
+		get_tree().root.content_scale_size = view_of(win)
+
+
+func view() -> Vector2:
+	return get_viewport().get_visible_rect().size
 
 
 func _bind(action: String, keys: Array) -> void:
@@ -120,8 +154,9 @@ func _iris(from: float, to: float) -> void:
 	var c := Vector2(0.5, 0.5)
 	var hero := get_tree().get_first_node_in_group("hero") as Node2D
 	if hero:
-		c = hero.get_global_transform_with_canvas().origin / get_viewport().get_visible_rect().size
+		c = hero.get_global_transform_with_canvas().origin / view()
 	mat.set_shader_parameter("center", c)
+	mat.set_shader_parameter("view", view())
 	for i in range(34):
 		mat.set_shader_parameter("progress", lerpf(from, to, i / 33.0))
 		if mat == _iris_mat:
@@ -144,7 +179,7 @@ func toggle_crt() -> void:
 		root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 		return
 	var win := Vector2(root.size)
-	if minf(win.x / 360.0, win.y / 640.0) < 2.0:
+	if pixel(win) < 2:
 		print("CRT: the window is under 2x the game; scanlines need room (camera-and-screen)")
 		return
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -155,6 +190,7 @@ func toggle_crt() -> void:
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/crt.gdshader")
+	m.set_shader_parameter("game_size", view())
 	r.material = m
 	crt.add_child(r)
 	add_child(crt)

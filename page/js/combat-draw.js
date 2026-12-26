@@ -42,7 +42,7 @@ function cbBoss(kind) {
   if (B.veto) hvSheets().forEach(load);
   if (B.bargain) slSheets().forEach(load);
   for (const A of B.abilities || []) for (const k of A.kinds || []) if (SHADOWS[k]) for (const s of [SHADOWS[k].sheet, ...Object.values(SHADOWS[k].anims).map(a => a[3])]) if (s) load(s);     // what it summons
-  return Object.assign(e, { boss: kind, needs, x: CB.W / 2, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
+  return Object.assign(e, { boss: kind, needs, x: CB.MID, y: 92, hp: B.hp, max: B.hp, shownHp: B.hp, big: true, r: B.r, aim: 90, phase: 1,
     act: null, nextMove: 1400, moving: false, hurtShownAt: -1e9, cd: {}, gbLift: 0, away: !!(B.sea || B.mire || B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden || B.party || B.thousand || B.rampart || B.veto || B.bargain) }, B.at ? { x: B.at[0], y: B.at[1] } : {});
 }
 // is (x, y) inside what this attack will hit?
@@ -217,12 +217,12 @@ function cbSparks(ctx, x, y, t) {
 // the boss bar along the bottom of the field: its name, its HP (a pale trail where it was), a notch where its next phase begins, and where a duel is over
 function cbBossBar(ctx) {
   const e = cb.enemies.find(o => o.boss); if (!e || cb.burden?.empty) return;               // (nor is there one in the dark: '...Lio...')
-  const B = BOSSES[e.boss], w = 150, x = Math.round((CB.W - w) / 2), y = CB.H - 12;
+  const B = BOSSES[e.boss], w = 150, x = Math.round(CB.MID - w / 2), y = CB.H - 12;
   const gone = e.dead ? Math.min(1, Math.max(0, 1 - (cb.g - e.diedAt) / 1500)) : 1; if (!gone) return;
   ctx.globalAlpha = gone;
   ctx.font = 'bold 7px ui-monospace, monospace'; ctx.textAlign = 'center';
-  ctx.fillStyle = '#0c1529'; ctx.fillText(B.name.toUpperCase(), CB.W / 2 + 1, y - 3);
-  ctx.fillStyle = e.phase === 2 ? '#ff8a3d' : '#e8e0f0'; ctx.fillText(B.name.toUpperCase(), CB.W / 2, y - 4);
+  ctx.fillStyle = '#0c1529'; ctx.fillText(B.name.toUpperCase(), CB.MID + 1, y - 3);
+  ctx.fillStyle = e.phase === 2 ? '#ff8a3d' : '#e8e0f0'; ctx.fillText(B.name.toUpperCase(), CB.MID, y - 4);
   ctx.textAlign = 'start';
   ctx.fillStyle = '#0c1529'; ctx.fillRect(x - 1, y - 1, w + 2, 6);
   ctx.fillStyle = '#e8e0f0'; ctx.fillRect(x, y, Math.max(0, Math.round(w * e.shownHp / e.max)), 4);
@@ -326,19 +326,19 @@ function cbShows(ctx, on, x, y, light) {                  // Lio's edge in Flick
 // picture: a quarter of a second for one drawing of a place with many things in it.)
 function cbGreys(c) {
   c.save(); c.globalAlpha = 1;
-  for (const [how, tone] of [['saturation', '#808080'], ['multiply', '#cccccc']]) { c.globalCompositeOperation = how; c.fillStyle = tone; c.fillRect(-16, -16, CB.W + 32, CB.H + 32); }
+  for (const [how, tone] of [['saturation', '#808080'], ['multiply', '#cccccc']]) { c.globalCompositeOperation = how; c.fillStyle = tone; cbFill(c); }
   c.restore();
 }
-const cbFront = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = CB.W; c.height = CB.H; return c.getContext('2d'); });
+const cbFront = [0, 1].map(cbSheetOf);
 function cbGreyFront(ctx, items) {                   // and so does what stands in front of him, on a sheet of its own
-  const [F, G] = cbFront; for (const c of [F, G]) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, CB.W, CB.H); }
+  const [F, G] = cbFront; for (const c of [F, G]) { c.setTransform(1, 0, 0, 1, -STAGE.X, 0); c.clearRect(STAGE.X, 0, STAGE.W, STAGE.H); }
   F.imageSmoothingEnabled = false; for (const it of items) it.draw(F);
-  G.drawImage(F.canvas, 0, 0); cbGreys(F); F.save(); F.globalCompositeOperation = 'destination-in'; F.drawImage(G.canvas, 0, 0); F.restore(); ctx.drawImage(F.canvas, 0, 0);
+  G.drawImage(F.canvas, STAGE.X, 0); cbGreys(F); F.save(); F.globalCompositeOperation = 'destination-in'; F.drawImage(G.canvas, STAGE.X, 0); F.restore(); ctx.drawImage(F.canvas, STAGE.X, 0);
 }
 function cbDraw() {
   const ctx = cbCtx, g = cb.g, h = cb.hero, M = cbMoves(); cb.heroAt = null;
   ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, -STAGE.X, 0);          // everything is drawn in the arena's own measures
   if (cb.shake && cb.real - cb.shake.from < cb.shake.ms) {
     const k = 1 - (cb.real - cb.shake.from) / cb.shake.ms, a = Math.round(Math.min(VFX_TONE.shakeMax, cb.shake.amp * VFX_TONE.shake) * k);
     ctx.translate(Math.round((Math.random() * 2 - 1) * a), Math.round((Math.random() * 2 - 1) * a));
@@ -369,15 +369,15 @@ function cbDraw() {
   slFloor(ctx);
   if (cb.dim && g < cb.dim.until) {                  // an Art dims the field so its light reads
     const k = Math.min(1, (g - cb.dim.from) / 200, (cb.dim.until - g) / 300);
-    ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
+    ctx.globalAlpha = cb.dim.amt * VFX_TONE.dim * Math.max(0, k); ctx.fillStyle = '#05070c'; cbFill(ctx); ctx.globalAlpha = 1;
   }
   const vx = a => a.follow ? h.x : a.x, vy = a => a.follow ? h.y : a.y;
   for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'back', cbVfxK(a), a.dir, vx(a), vy(a));
   if (cb.moon && g < cb.moon.until) {                // Pack Hunt's red moon over the wall
     const k = Math.min(1, (g - (cb.moon.until - 3500)) / 400);
-    ctx.fillStyle = '#5a0a14'; ctx.beginPath(); ctx.arc(CB.W / 2, CB.TOP - 2 + 12 * (1 - k), 13, 0, 7); ctx.fill();
-    ctx.fillStyle = '#c0202a'; ctx.beginPath(); ctx.arc(CB.W / 2, CB.TOP - 2 + 12 * (1 - k), 11, 0, 7); ctx.fill();
-    ctx.fillStyle = '#ff5a5a'; ctx.fillRect(CB.W / 2 - 5, CB.TOP - 8 + 12 * (1 - k), 3, 2);
+    ctx.fillStyle = '#5a0a14'; ctx.beginPath(); ctx.arc(CB.MID, CB.TOP - 2 + 12 * (1 - k), 13, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c0202a'; ctx.beginPath(); ctx.arc(CB.MID, CB.TOP - 2 + 12 * (1 - k), 11, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff5a5a'; ctx.fillRect(CB.MID - 5, CB.TOP - 8 + 12 * (1 - k), 3, 2);
   }
   // on the ground
   for (const a of cb.anims) if (!a.imp && !a.vfx && a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(ctx, a.name, 'front', f, a.row, a.follow ? h.x : a.x, a.follow ? h.y : a.y); }
@@ -452,34 +452,35 @@ function cbDraw() {
     const s = n.big && $('cbFeel').value === 'new' ? 2 : 1, pop = e < 80 && s === 2 ? 3 : s;
     cbDigits(ctx, n.v, n.x, Math.round(n.y - Math.min(14, e * 0.04)), n.el === 'hurt' ? '#ff6a5a' : ELEMENT[n.el] || '#ffffff', pop);
   }
-  if (cb.dark && g >= cb.dark.from && g < cb.dark.until) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#0c1529'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1; }
+  if (cb.dark && g >= cb.dark.from && g < cb.dark.until) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#0c1529'; cbFill(ctx); ctx.globalAlpha = 1; }
   // the Art moment: the field dims, he is outlined, the name slides in
   if (cb.moment && cb.real < cb.moment.until + 400) {
     const live = cb.real < cb.moment.until;
     if (live) {
-      ctx.globalAlpha = 0.6; ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.6; ctx.fillStyle = '#05070c'; cbFill(ctx); ctx.globalAlpha = 1;
       const col = M.gauge.colour;
       for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) cbDrawHero(ctx, Math.round(h.x) + dx, Math.round(h.y) + dy, 1, [col, 1]);
       cbDrawHero(ctx, Math.round(h.x), Math.round(h.y));
     }
-    const k = Math.min(1, (cb.real - (cb.moment.until - cbFlow().art_moment_ms)) / 120), bx = Math.round(-120 + 132 * k);
+    const k = Math.min(1, (cb.real - (cb.moment.until - cbFlow().art_moment_ms)) / 120), bx = Math.round(CB.L - 120 + 132 * k);
     ctx.globalAlpha = live ? 1 : Math.max(0, 1 - (cb.real - cb.moment.until) / 400);
     ctx.fillStyle = '#0c1529'; ctx.fillRect(bx - 2, 44, 124, 15); ctx.fillStyle = M.gauge.colour; ctx.fillRect(bx - 2, 58, 124, 1);
     ctx.font = 'bold 9px ui-monospace, monospace'; ctx.fillStyle = '#ffffff'; ctx.fillText(cb.moment.name.toUpperCase(), bx + 4, 54);
     ctx.globalAlpha = 1;
   }
-  if (cb.flash && cb.real < cb.flash.until) { ctx.globalAlpha = 0.35 * VFX_TONE.flash; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, CB.W, CB.H); ctx.globalAlpha = 1; }
-  if (cb.tint && cb.real < cb.tint.until) { ctx.globalAlpha = 0.22 * VFX_TONE.flash; ctx.fillStyle = cb.tint.colour; ctx.fillRect(-8, -8, CB.W + 16, CB.H + 16); ctx.globalAlpha = 1; }
+  if (cb.flash && cb.real < cb.flash.until) { ctx.globalAlpha = 0.35 * VFX_TONE.flash; ctx.fillStyle = '#ffffff'; cbFill(ctx); ctx.globalAlpha = 1; }
+  if (cb.tint && cb.real < cb.tint.until) { ctx.globalAlpha = 0.22 * VFX_TONE.flash; ctx.fillStyle = cb.tint.colour; cbFill(ctx); ctx.globalAlpha = 1; }
+  if (cb.narrow) { ctx.fillStyle = '#14101a'; ctx.fillRect(STAGE.X - 8, -8, CB.L - STAGE.X + 8, STAGE.H + 16); ctx.fillRect(CB.R, -8, STAGE.X + STAGE.W - CB.R + 8, STAGE.H + 16); }       // nothing beside a fight still laid out upright
   // the HUD: gauge, Step charges, counter, the four Arts
   for (let k = 0; k < 3; k++) {
-    const x = 10 + k * 10, y = 8, on = k < cb.gauge, glow = cb.gauge === 3 && Math.floor(cb.real / 150) % 2;
+    const x = CB.L + 10 + k * 10, y = 8, on = k < cb.gauge, glow = cb.gauge === 3 && Math.floor(cb.real / 150) % 2;
     ctx.fillStyle = '#0c1529'; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.fill();
     ctx.fillStyle = on ? (glow ? '#ffffff' : M.gauge.colour) : '#2e3a48'; ctx.beginPath(); ctx.moveTo(x, y - 3); ctx.lineTo(x + 3, y); ctx.lineTo(x, y + 3); ctx.lineTo(x - 3, y); ctx.fill();
   }
-  for (let k = 0; k < M.step.charges; k++) { ctx.fillStyle = k < cb.steps ? '#e8e0f0' : '#2e3a48'; ctx.fillRect(8 + k * 8, 16, 6, 2); }
-  if (cb.counter) { ctx.fillStyle = Math.floor(cb.real / 120) % 2 ? '#ffffff' : '#e8b04b'; ctx.fillRect(40, 16, 14, 2); }
+  for (let k = 0; k < M.step.charges; k++) { ctx.fillStyle = k < cb.steps ? '#e8e0f0' : '#2e3a48'; ctx.fillRect(CB.L + 8 + k * 8, 16, 6, 2); }
+  if (cb.counter) { ctx.fillStyle = Math.floor(cb.real / 120) % 2 ? '#ffffff' : '#e8b04b'; ctx.fillRect(CB.L + 40, 16, 14, 2); }
   M.arts.forEach((a, i) => {
-    const x = CB.W - 4 - (4 - i) * 16, y = 3, left = Math.max(0, (cb.cds[a.id] || 0) - g), full = a.cooldown_s * 1000 * cbCd();
+    const x = CB.R - 4 - (4 - i) * 16, y = 3, left = Math.max(0, (cb.cds[a.id] || 0) - g), full = a.cooldown_s * 1000 * cbCd();
     ctx.fillStyle = '#0c1529'; ctx.fillRect(x, y, 14, 14);
     ctx.fillStyle = cb.recast[a.id] ? '#ffffff' : left ? '#2e3a48' : M.gauge.colour; ctx.fillRect(x + 1, y + 1, 12, 12);
     if (left) { ctx.fillStyle = '#5a6478'; ctx.fillRect(x + 1, y + 1 + Math.round(12 * (1 - left / full)), 12, Math.round(12 * left / full)); }
@@ -511,7 +512,7 @@ function cbHelp() {
 }
 function fitCombat() {
   if (state.tab !== 'combat') return;
-  fitStage($('cbCanvas'));
+  fitStage($('cbCanvas'), STAGE.LEAST);
   if (fitCombat.wide === innerWidth) return;
   fitCombat.wide = innerWidth;
   roomFor($('cbHelpText'), Object.values(ARTS.moves).map(M => cbHelpFor(M)[0]));       // what stands under it keeps its place, whatever the class
@@ -525,7 +526,7 @@ function cbClassChanged() {
 const STANCE_PICK = { knight: 'broadsword', heavy: 'great-axe', daggers: 'twin-knives', bow: 'longbow', staff: 'orb-staff', crossbow: 'arbalest' };
 function setupCombat() {
   const c = $('cbCanvas');
-  c.width = CB.W; c.height = CB.H;
+  c.width = STAGE.W; c.height = STAGE.H;
   cbCtx = c.getContext('2d'); cbCtx.imageSmoothingEnabled = false;
   cbOff = document.createElement('canvas'); cbOff.width = W; cbOff.height = H;
   $('cbClass').innerHTML = Object.entries(ARTS.moves).map(([st, m]) => `<option value="${st}">${m.class}</option>`).join('');
@@ -541,7 +542,7 @@ function setupCombat() {
   for (let i = 0; i < 4; i++) $('cbArt' + i).onclick = () => { manual(); cbArt(i); };
   $('cbDemo').onclick = () => { cbDemo = !cbDemo; $('cbDemo').classList.toggle('on', cbDemo); cbReset(); };
   $('cbReset').onclick = () => cbReset();
-  const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * CB.W, (e.clientY - r.top) / r.height * CB.H]; };
+  const at = e => { const r = c.getBoundingClientRect(), z = STAGE.H / r.height; return [(e.clientX - r.left - r.width / 2) * z + CB.MID, (e.clientY - r.top) * z]; };          // (its sides may be cut: fitStage)
   c.onpointerdown = e => { manual(); cbPointer = at(e); c.setPointerCapture(e.pointerId); };
   c.onpointermove = e => { if (cbPointer) cbPointer = at(e); };
   c.onpointerup = c.onpointercancel = () => { cbPointer = null; };

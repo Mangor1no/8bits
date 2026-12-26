@@ -1,16 +1,19 @@
 class_name Hud
 extends CanvasLayer
-## HP bar with a damage trail (hud-ui skill) and touch controls: a joystick wherever the left half is
-## touched, Attack and Step buttons bottom right. Keyboard works too (WASD/arrows, J/Space, K/Shift).
+## The screen lies on its side: Lio's HP bar with a damage trail (hud-ui skill) top left, Bag and Cast top right, the boss's bar
+## at the foot between the thumbs. Touch controls: a joystick wherever the left half is touched, Attack and Step under the right
+## thumb. Keyboard works too (WASD/arrows, J/Space, K/Shift). Everything is placed from the view's own size: it is as wide as the phone.
 
 const OUTLINE := Color8(0x2B, 0x22, 0x30)
 const EMPTY := Color8(58, 28, 40)
 const FILL := Color8(228, 52, 60)
 const TRAIL := Color8(255, 236, 186)
-const ATTACK_AT := Vector2(306, 560)
-const STEP_AT := Vector2(258, 604)
-const CAST_BUTTON := Rect2(310, 0, 50, 22)
-const BAG_BUTTON := Rect2(268, 0, 40, 22)
+const ATTACK := Vector2(-50, -52)                      # from the lower right corner of the room
+const STEP := Vector2(-98, -27)
+const ATTACK_R := 24.0
+const STEP_R := 16.0
+const STICK_R := 26.0
+const BAR := 240                                       # the boss's bar
 
 var hero: Hero
 var view: Control
@@ -40,6 +43,36 @@ func _ready() -> void:
 	add_child(view)
 
 
+func room() -> Rect2:
+	## The view, less what a phone's notch and round corners take of it: as much on either side, so that the middle stays the middle.
+	var all := Rect2(Vector2.ZERO, Game.view())
+	if not (OS.has_feature("ios") or OS.has_feature("android")):
+		return all
+	var win := Vector2(DisplayServer.window_get_size())
+	var safe := Rect2(DisplayServer.get_display_safe_area())
+	return all.grow_individual(-notch(win, safe) / Game.pixel(win), 0, -notch(win, safe) / Game.pixel(win), 0)
+
+
+static func notch(win: Vector2, safe: Rect2) -> float:
+	return clampf(maxf(safe.position.x, win.x - safe.end.x), 0.0, win.x / 8.0)
+
+
+func attack_at() -> Vector2:
+	return room().end + ATTACK
+
+
+func step_at() -> Vector2:
+	return room().end + STEP
+
+
+func cast_button() -> Rect2:
+	return Rect2(room().end.x - 50, 0, 50, 22)
+
+
+func bag_button() -> Rect2:
+	return Rect2(room().end.x - 92, 0, 40, 22)
+
+
 func _process(_dt: float) -> void:
 	if not is_instance_valid(hero):
 		return
@@ -58,7 +91,9 @@ func _process(_dt: float) -> void:
 func _draw_hud() -> void:
 	if not is_instance_valid(hero):
 		return
-	var at := Vector2(6, 6)
+	var all := room()
+	var mid := roundf(all.get_center().x)
+	var at := all.position + Vector2(6, 6)
 	var w := 80
 	var shake := Vector2.ZERO
 	var since := Game.now() - hit_at
@@ -73,23 +108,23 @@ func _draw_hud() -> void:
 	# the area's name when he arrives: 2.2 s, then it blinks out
 	var k := Game.now() - title_at
 	if title != "" and k >= 0 and k < 2200 and not (k > 1900 and (k / 80) % 2 == 1):
-		FX.draw_text(view, title, Vector2(180, 30), Color8(0xFF, 0xD2, 0x7A), true)
-	_boss_bar()
+		FX.draw_text(view, title, Vector2(mid, 26), Color8(0xFF, 0xD2, 0x7A), true)
+	_boss_bar(Vector2(mid, all.end.y))
 	# step charges
 	for i in 2:
 		view.draw_rect(Rect2(at + Vector2(i * 5, 9), Vector2(3, 3)), Color8(120, 200, 255) if i < hero.step_charges else EMPTY)
-	FX.draw_text(view, "Cast", Vector2(335, 4), Color8(0xFF, 0xD2, 0x7A), true)
-	FX.draw_text(view, "Bag", Vector2(288, 4), Color8(0xFF, 0xD2, 0x7A), true)
+	FX.draw_text(view, "Cast", Vector2(cast_button().get_center().x, 4), Color8(0xFF, 0xD2, 0x7A), true)
+	FX.draw_text(view, "Bag", Vector2(bag_button().get_center().x, 4), Color8(0xFF, 0xD2, 0x7A), true)
 	# touch controls
-	_button(ATTACK_AT, 20, Color8(0xFF, 0xB2, 0x38))
-	_button(STEP_AT, 13, Color8(0x78, 0xC8, 0xFF))
+	_button(attack_at(), ATTACK_R, Color8(0xFF, 0xB2, 0x38))
+	_button(step_at(), STEP_R, Color8(0x78, 0xC8, 0xFF))
 	if stick_id >= 0:
-		view.draw_circle(stick_origin, 22, Color(1, 1, 1, 0.12))
-		view.draw_circle(stick_at, 9, Color(1, 1, 1, 0.35))
+		view.draw_circle(stick_origin, STICK_R, Color(1, 1, 1, 0.12))
+		view.draw_circle(stick_at, 10, Color(1, 1, 1, 0.35))
 
 
-func _boss_bar() -> void:
-	## The boss's name and HP under Lio's: the same damage trail (hud-ui), red, 300 px.
+func _boss_bar(foot: Vector2) -> void:
+	## The boss's name and HP at the foot of the screen: the same damage trail (hud-ui), red.
 	if not is_instance_valid(boss) or boss.dead:
 		return
 	var f: float = float(boss.hp) / boss.max_hp
@@ -99,12 +134,12 @@ func _boss_bar() -> void:
 	boss_hp = boss.hp
 	var u := clampf((Game.now() - boss_hit_at - 200) / 250.0, 0.0, 1.0)
 	boss_trail = maxf(lerpf(boss_from, f, u * u * (3.0 - 2.0 * u)), f)
-	var r := Rect2(30, 66, 300, 6)
-	FX.draw_text(view, boss.title, Vector2(180, 48), Color8(0xFF, 0xD2, 0x7A), true)
+	var r := Rect2(foot + Vector2(-BAR / 2 - 1, -10), Vector2(BAR + 2, 6))
+	FX.draw_text(view, boss.title, foot + Vector2(0, -26), Color8(0xFF, 0xD2, 0x7A), true)
 	view.draw_rect(r, OUTLINE)
-	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(298, 4)), EMPTY)
-	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(roundi(298 * boss_trail), 4)), TRAIL)
-	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(roundi(298 * f), 4)), Color8(0xB0, 0x28, 0x1C))
+	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(BAR, 4)), EMPTY)
+	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(roundi(BAR * boss_trail), 4)), TRAIL)
+	view.draw_rect(Rect2(r.position + Vector2.ONE, Vector2(roundi(BAR * f), 4)), Color8(0xB0, 0x28, 0x1C))
 
 
 func show_title(text: String, delay_ms := 0) -> void:
@@ -173,20 +208,21 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var p: Vector2 = event.position
-		if event.pressed and BAG_BUTTON.has_point(p):
+		if event.pressed and bag_button().has_point(p):
 			open_bag()
 			get_viewport().set_input_as_handled()
 			return
-		if event.pressed and CAST_BUTTON.has_point(p):
+		if event.pressed and cast_button().has_point(p):
 			open_showcase()
 			get_viewport().set_input_as_handled()
 			return
 		if event.pressed:
-			if p.distance_to(ATTACK_AT) < 26:
-				hero.touch_attack = true
-			elif p.distance_to(STEP_AT) < 20:
-				hero.touch_step = true
-			elif p.x < 220 and stick_id < 0:
+			var a := p.distance_to(attack_at()) - ATTACK_R
+			var s := p.distance_to(step_at()) - STEP_R
+			if minf(a, s) < 8:                            # (a thumb is broad: between the two, the nearer one)
+				hero.touch_attack = a <= s or hero.touch_attack
+				hero.touch_step = s < a or hero.touch_step
+			elif p.x < Game.view().x * 0.5 and stick_id < 0:
 				stick_id = event.index
 				stick_origin = p
 				stick_at = p
@@ -195,5 +231,5 @@ func _input(event: InputEvent) -> void:
 			hero.touch_move = Vector2.ZERO
 	elif event is InputEventScreenDrag and event.index == stick_id:
 		var d: Vector2 = event.position - stick_origin
-		stick_at = stick_origin + d.limit_length(22)
-		hero.touch_move = (d / 22.0).limit_length(1.0) if d.length() > 4 else Vector2.ZERO
+		stick_at = stick_origin + d.limit_length(STICK_R)
+		hero.touch_move = (d / STICK_R).limit_length(1.0) if d.length() > 4 else Vector2.ZERO

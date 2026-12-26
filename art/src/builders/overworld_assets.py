@@ -24,7 +24,8 @@ HOUSE = ['House_wall', 'windows1', 'windows2', 'House_roof']
 OBJECTS = ['Objects4', 'Objects1', 'Objects2', 'Objects3', 'Birds', 'cat']
 DETAILS = ['Grass_detail6', 'Grass_details3', 'Grass_details4', 'Grass_details5']
 
-NORTH = 21                                           # tiles of meadow added north of the cottage (fills a portrait screen)
+WEST, NORTH, SOUTH = 33, 8, 2                        # tiles of meadow round the cottage's own map (27 x 20): 960 x 480 in all, wider and
+                                                     # higher than any view (Game.MOST in the game)
 DIRT = 1116                                          # the pack's ground tile
 # grass over dirt, chosen by which corners are grass (TL 1, TR 2, BL 4, BR 8): the pack's island and hole pieces,
 # read off its tileset (its edges run through the middle of each tile, so this is a dual-grid set). The two
@@ -72,73 +73,173 @@ def _foot(im, box, band):
     return [round(mid - w / 2), y1 - band, w, band]
 
 
-def _north(m, W, cottage_props):
-    """The meadow between the cottage and the village: grass over dirt autotiled from a corner grid, a path
-    winding north, grass details, and a forest edge made of the cottage's own trees, bushes and rocks."""
+def _trunk(im, x, y):
+    """What blocks at a tree's foot, for a tree that lies at (x, y): the longest run of its lowest rows, not the tufts beside it."""
+    a, band = im.getchannel('A').load(), max(4, min(8, im.height // 6))
+    runs, run = [], []
+    for q in range(im.width + 1):
+        if q < im.width and sum(1 for v in range(im.height - band, im.height) if a[q, v]) >= band / 2:
+            run.append(q)
+        elif run:
+            runs.append(run)
+            run = []
+    best = max(runs, key=len)
+    w = max(6, round(len(best) * 0.7))
+    return [[round(x + (best[0] + best[-1] + 1) / 2 - w / 2), y + im.height - band, w, band]]
+
+
+LINE = (434, 266), (514, 266)                         # Mae's washing line, in the meadow west of the house
+
+
+def _meadow(m, W, H, cottage, cottage_props):
+    """The meadow west of the cottage, and what closes its own map to the north and the south: grass over dirt autotiled
+    from one corner grid. The village path comes from the west and runs into the road past the cottage. Grass details, a
+    forest edge made of the cottage's own trees, a few of them out in the meadow, bushes and rocks."""
     import math
     import random
     rng = random.Random(11)
-    cols, rows, t = W // m.tw, NORTH, m.tw
-    img = Image.new('RGBA', (W, rows * t))
+    t = m.tw
+    cols, rows = W // t, H // t
+    ox, oy = WEST * t, NORTH * t
+    img = Image.new('RGBA', (W, H))
     grass = {(i, j): True for i in range(cols + 1) for j in range(rows + 1)}
-    path, cx = [], 11
-    for j in range(rows - 1):                         # the path fades out just above the cottage's trees
-        want = 11 + round(2.2 * math.sin(j / 4.0 + 0.6))
-        cx += (want > cx) - (want < cx)                # at most one tile per row: no diagonal pieces needed
-        path.append(cx)
-        for i in range(cx, cx + 3):
+    path = {}                                          # column: its upper and its lower corner
+    top, low = 14, 16
+    for i in range(4, WEST + 1):                      # it fades out at the lantern post; one tile a column at the most: no diagonal pieces needed
+        k = min(1, max(0, (i - 11) / 19))
+        mid = 14 + 2.0 * math.sin(i / 3.6 + 0.2) * (1 - k) + 8 * k * k * (3 - 2 * k)
+        broad = max(0, i - WEST + 4)                   # and widens to the road that runs past the cottage (corners 22 to 27)
+        up, down = min(22, round(mid)), min(27, round(mid) + 2 + broad)
+        top += (up > top) - (up < top)
+        low += (down > low) - (down < low)
+        path[i] = (top, low)
+        for j in range(top, low + 1):
             grass[(i, j)] = False
+    px = cottage.load()
+    last = 19                                          # its map ends here: the row under it is empty
+    for i in range(cottage.width // t + 1):
+        r, g, b, a = px[min(cottage.width - 1, i * t), last * t - 2]
+        grass[(WEST + i, NORTH + last)] = not (a and not g > 1.08 * r)
     details = [g for name, cells in m.layers if name in DETAILS for g in cells.values()]
     for ty in range(rows):
         for tx in range(cols):
+            if tx >= WEST and NORTH <= ty < NORTH + last:
+                continue
             mask = sum(b for b, q in ((1, (tx, ty)), (2, (tx + 1, ty)), (4, (tx, ty + 1)), (8, (tx + 1, ty + 1))) if grass[q])
             img.alpha_composite(m.tile(DIRT), (tx * t, ty * t))
             if mask:
                 img.alpha_composite(m.tile(GRASS_OF_MASK.get(mask, GRASS_OF_MASK[15])), (tx * t, ty * t))
-            near_path = ty < len(path) and path[ty] - 2 <= tx <= path[ty] + 3
+            near_path = tx in path and path[tx][0] - 2 <= ty <= path[tx][1] + 1
             if mask == 15 and not near_path and rng.random() < 0.12:
                 img.alpha_composite(m.tile(rng.choice(details)), (tx * t, ty * t))
 
-    def path_x(y):
-        j = min(len(path) - 1, max(0, int(y // t)))
-        return (path[j] + 1) * t
+    def path_y(x):
+        i = max(4, min(WEST, int(x // t)))
+        return (path[i][0] + 1) * t
+
     def look(im):
         px = [c for c in im.getdata() if c[3]]
         r, g, b = (sum(c[k] for c in px) / len(px) for k in range(3))
         return r, g, b, len(px) / (im.width * im.height)
+
     def green(im):
         r, g, b, _ = look(im)
         return g > 1.12 * r and g > b
+
     def natural(im):                                 # bushes, rocks, stumps; not crates, barrels or the well
         r, g, b, fill = look(im)
         return fill < 0.72 and (green(im) or (abs(r - g) < 14 and abs(g - b) < 22) or r > g > b)
-    trees = [p for p in cottage_props if p[4] and p[0].height >= 44 and p[0].width >= 36 and green(p[0])]
-    small = [p for p in cottage_props if p[4] and 12 <= p[0].height < 40 and p[0].width < 40 and natural(p[0])]
+    cut = min(p[2] for p in cottage_props)            # the first row of its map: it cuts through what stands there, and at its left and right
+    whole = [p for p in cottage_props if p[4] and p[1] > 0 and p[2] > cut and p[1] + p[0].width < cottage.width]
+    well = (338, 150)
+    trees = [p for p in whole if p[0].height >= 44 and p[0].width >= 36 and green(p[0])]
+    small = [p for p in whole if 12 <= p[0].height < 40 and p[0].width < 40 and natural(p[0])
+             and not (p[1] <= well[0] < p[1] + p[0].width and p[2] <= well[1] < p[3])]
     placed, out_props = [], []
+    (wx, wy), (we, _) = LINE
 
     def put(src, bx, by, gap):
         im, sx, sy, base, blocks = src
+        if bx + im.width / 2 > wx - 14 and bx - im.width / 2 < we + 14 and by > wy - 56 and by - im.height < wy + 14:
+            return False                                                                  # there the washing hangs
         x, y = round(bx - im.width / 2), round(by - im.height)
         x = max(-im.width // 3, min(W - 2 * im.width // 3, x))
-        if by > rows * t - 6 or abs(bx - path_x(by)) < 30 + im.width / 3:
+        if by > oy + 6 and bx + im.width / 2 > ox - 4:                                    # the cottage's own
             return False
-        if any(abs(bx - px) < (gap + pw) / 2 and abs(by - py) < 18 for px, py, pw in placed):
+        if bx > 40 and any(path_y(q) - 30 < by and by - im.height * .8 < path_y(q) + 30 for q in range(int(bx - im.width / 2), int(bx + im.width / 2) + 1, 8)):
+            return False                                                                  # nothing on the path, and no crown over it
+        if any(abs(bx - qx) < (gap + pw) / 2 and abs(by - qy) < 18 for qx, qy, pw in placed):
             return False
         placed.append((bx, by, im.width))
         dx, dy = x - sx, y - sy
-        out_props.append((im, x, y, by, [[b[0] + dx, b[1] + dy, b[2], b[3]] for b in blocks]))
+        out_props.append((im, x, y, by, _trunk(im, x, y) if im.height >= 44 else [[b[0] + dx, b[1] + dy, b[2], b[3]] for b in blocks]))
         return True
-    # the forest edge: a row of trees along the top and down both sides
-    for band in ([(x, rng.randint(46, 62)) for x in range(10, W, 34)] +
-                 [(rng.randint(6, 26), y) for y in range(110, rows * t - 20, 44)] +
-                 [(W - rng.randint(6, 26), y) for y in range(96, rows * t - 20, 44)]):
-        put(rng.choice(trees), band[0], band[1], 6)
-    # a few bushes, stumps and rocks in the meadow
-    for _ in range(80):
-        if sum(1 for p in out_props if p[0].height < 40) >= 10:
+    # the forest edge: a row of trees along the top and down the west side, and on the east down to the cottage's own
+    for bx, by in ([(x, rng.randint(46, 62)) for x in range(10, W, 34)] +
+                   [(rng.randint(6, 26), y) for y in range(110, H - 10, 44)] +
+                   [(W - rng.randint(6, 26), y) for y in range(96, oy, 44)]):
+        put(rng.choice(trees), bx, by, 6)
+    for p in cottage_props:                          # whole ones where its map has cut one off
+        if p[4] and p[0].height >= 24 and (p[1] == 0 or p[2] == cut) and green(p[0]):
+            im, sx, sy, base, blocks = max(trees, key=lambda q: (q[0].width, q[3])) if p[1] == 0 and p[0].width > 60 else rng.choice(trees)
+            bx, by = p[1] + ox + (p[0].width - 34 if p[1] == 0 else p[0].width // 2), p[3] + oy
+            dx, dy = round(bx - im.width / 2) - sx, by - im.height - sy
+            placed.append((bx, by, im.width))
+            out_props.append((im, sx + dx, sy + dy, by, _trunk(im, sx + dx, sy + dy)))
+    for _ in range(200):                             # some trees stand out in the meadow
+        if sum(1 for p in out_props if p[0].height >= 44 and p[3] > 70 and p[1] > 40) >= 7:
             break
-        put(rng.choice(small), rng.randint(56, W - 56), rng.randint(96, rows * t - 20), 34)
-    return img, out_props
+        put(rng.choice(trees), rng.randint(70, ox - 40), rng.randint(110, H - 14), 70)
+    for _ in range(300):                             # and bushes, stumps and rocks between them
+        if sum(1 for p in out_props if p[0].height < 40) >= 24:
+            break
+        put(rng.choice(small), rng.randint(56, ox - 24), rng.randint(96, H - 12), 34)
+    return img, out_props, path_y
+
+
+def _loose_stones(im, x0, wide=48):
+    """The cottage's cobbled road runs out to the west in loose stones: `wide` px of its own pattern once more (it repeats
+    after so many), each stone kept less likely the further out it lies, the joints only where both their stones are left."""
+    import random
+    rng = random.Random(5)
+    light, shade = (231, 220, 196, 255), (154, 123, 113, 255)
+    px = im.load()
+    rows = [y for y in range(im.height) if px[x0 + 6, y] == light or px[x0 + 12, y] == light]
+    y0, y1 = min(rows) - 1, max(rows) + 2
+    stone, stones = {}, []
+    for x in range(x0, x0 + wide):
+        for y in range(y0, y1):
+            if px[x, y] != light or (x, y) in stone:
+                continue
+            todo, one = [(x, y)], []
+            stone[(x, y)] = len(stones)
+            while todo:
+                a, b = todo.pop()
+                one.append((a, b))
+                for q in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                    if x0 <= q[0] < x0 + wide and y0 <= q[1] < y1 and q not in stone and px[q] == light:
+                        stone[q] = len(stones)
+                        todo.append(q)
+            stones.append(one)
+    left = set()
+    for i, one in enumerate(stones):
+        k = (sum(q[0] for q in one) / len(one) - x0) / wide            # 0 far out .. 1 at the road
+        if len(one) >= 4 and rng.random() < 1.25 * k:
+            left.add(i)
+    new = {}
+    for x in range(x0, x0 + wide):
+        for y in range(y0, y1):
+            if (x, y) in stone:
+                if stone[(x, y)] in left:
+                    new[(x - wide, y)] = light
+                continue
+            by = {stone[q] for q in ((x + a, y + b) for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)) if q in stone}
+            if by and by <= left:
+                new[(x - wide, y)] = px[x, y]
+            elif stone.get((x, y - 1)) in left or stone.get((x - 1, y)) in left:
+                new[(x - wide, y)] = shade
+    for q, c in new.items():
+        px[q] = c
 
 
 def _mae_house():
@@ -186,23 +287,26 @@ def _mae_house():
         props.append((t.crop(bb), x + bb[0], y + bb[1], y + bb[3],
                       [[x + bb[0], y + max(bb[1], bb[3] - 6), bb[2] - bb[0], min(6, bb[3] - bb[1])]]))
 
-    # the meadow north of the cottage, with the path to the village; the cottage moves down by its height
-    nh = NORTH * m.th
-    north, north_props = _north(m, W, objects)
-    full = Image.new('RGBA', (W, H + nh))
+    # the meadow west of the cottage, with the path from the village; the cottage's own map lies in the east of it
+    ox, oy = WEST * m.tw, NORTH * m.th
+    cut = min(p[2] for p in objects)                 # what its map cuts through is left out: whole trees stand there (_meadow)
+    meadow, meadow_props, path_y = _meadow(m, W + ox, H + oy + SOUTH * m.th, ground, objects)
+    W, H = meadow.size
     under = m.tile(DIRT).copy()
     under.alpha_composite(m.tile(GRASS_OF_MASK[15]))
-    for ty in range(0, H + nh, m.th):
+    full = Image.new('RGBA', (W, H))
+    for ty in range(0, H, m.th):
         for tx in range(0, W, m.tw):
             full.alpha_composite(under, (tx, ty))     # fills the gaps in the cottage map's edge rows
-    full.alpha_composite(north, (0, 0))
-    full.alpha_composite(ground, (0, nh))
-    ground, H = full, H + nh
-    props = [(im, x, y + nh, base + nh, [[b[0], b[1] + nh, b[2], b[3]] for b in blocks])
-             for im, x, y, base, blocks in props] + north_props
+    full.alpha_composite(meadow, (0, 0))
+    full.alpha_composite(ground, (ox, oy))
+    _loose_stones(full, ox)
+    ground = full
+    props = [(im, x + ox, y + oy, base + oy, [[b[0] + ox, b[1] + oy, b[2], b[3]] for b in blocks])
+             for im, x, y, base, blocks in props if x > 0 and y > cut or im.height < 12] + meadow_props
     # the lantern post at the end of the meadow path: fast travel to every region (regions.py)
     lamp = Image.open(os.path.join(VENDOR, 'fields-tileset', '2 Objects', '7 Decor', 'Lamp1.png')).convert('RGBA')
-    post = (150, 322)
+    post = (100, path_y(100) - 26)
     props.append((lamp, post[0] - lamp.width // 2, post[1] - lamp.height, post[1],
                   [[post[0] - 3, post[1] - 5, 6, 5]]))
 
@@ -220,7 +324,7 @@ def _mae_house():
         atlas.alpha_composite(im, (ax, ay))
 
     # walls round the area; the road leaves east (to the arena) through a gap
-    road = (214 + nh, 266 + nh)                      # the east road's gap
+    road = (214 + oy, 266 + oy)                      # the east road's gap
     edge = [[-8, -8, W + 16, 8], [-8, H, W + 16, 8], [-8, 0, 8, H], [W, 0, 8, road[0]], [W, road[1], 8, H - road[1]]]
     data = {
         'size': [W, H], 'tile': m.tw,
@@ -228,10 +332,10 @@ def _mae_house():
         'props': [{'rect': [ax, ay, im.width, im.height], 'pos': [px_, py_], 'base': base, 'blocks': blocks}
                   for (im, px_, py_, base, blocks), (ax, ay) in zip(props, places)],
         'blocks': edge,
-        'spawns': {'start': [241, 236 + nh], 'from_arena': [410, 240 + nh], 'post': [post[0] + 26, post[1] + 10]},
+        'spawns': {'start': [241 + ox, 236 + oy], 'from_arena': [410 + ox, 240 + oy], 'post': [post[0] + 26, post[1] + 24]},
         'post': list(post), 'name': "Mae's Cottage", 'lights': [],
         'exits': [{'rect': [W - 2, road[0], 10, road[1] - road[0]], 'to': 'arena', 'spawn': 'start'}],
-        'people': [{'sheet': 'npc/wickhaven/mae.png', 'pos': [262, 176 + nh], 'dir': 'down'}],
+        'people': [{'sheet': 'npc/wickhaven/mae.png', 'pos': [262 + ox, 176 + oy], 'dir': 'down'}],
         'source': 'CraftPix "Main Character\'s Home" (Exterior.tmx); licence: use in the game, no raw files',
     }
     d = os.path.dirname(out('sprites', 'overworld', 'x'))

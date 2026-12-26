@@ -1,6 +1,7 @@
 class_name Travel
 extends CanvasLayer
-## The lantern post's fast travel: every area with a post (overworld/areas.json). The game waits behind it.
+## The lantern post's fast travel: every area with a post (overworld/areas.json) on the left, the lairs near this one on the right.
+## The game waits behind it.
 
 signal closed
 
@@ -36,31 +37,34 @@ func _process(_dt: float) -> void:
 
 func _draw_ui() -> void:
 	buttons.clear()
-	FX.draw_text(view, "The lantern posts", Vector2(180, 40), GOLD, true)
-	var y := 66
+	var all := Game.view()
+	var mid := roundf(all.x / 2.0)
+	var top := roundf((all.y - 286.0) / 2.0)             # both columns together are 496 wide, and 286 high
+	FX.draw_text(view, "The lantern posts", Vector2(mid - 128, top), GOLD, true)
+	var y := top + 22
 	for i in areas.size():
 		var a: Dictionary = areas[i]
-		var r := Rect2(60, y, 240, 26)
+		var r := Rect2(mid - 248, y, 240, 26)
 		view.draw_rect(r, Color8(0x3A, 0x2D, 0x54) if a["id"] == here else Color8(0x1E, 0x19, 0x26))
 		FX.draw_text(view, a["name"], r.position + Vector2(r.size.x / 2, 6), INK if a["id"] != here else GOLD, true)
 		buttons.append([r, a["id"]])
-		y += 30
+		y += 29
+	y = top
 	var mine: Array = []
 	for a in areas:
 		if a["id"] == here:
 			mine = a.get("bosses", [])
 	if not mine.is_empty():
-		y += 10
-		FX.draw_text(view, "The lairs nearby", Vector2(180, y), GOLD, true)
+		FX.draw_text(view, "The lairs nearby", Vector2(mid + 128, y), GOLD, true)
 		y += 22
 		var bj: Dictionary = Game.data("enemies/bosses.json")
 		for b in mine:
-			var r := Rect2(40, y, 280, 26)
+			var r := Rect2(mid + 8, y, 240, 26)
 			view.draw_rect(r, Color8(0x2E, 0x14, 0x1C))
 			FX.draw_text(view, "%d  %s" % [int(bj[b]["chapter"]), bj[b]["name"]], r.position + Vector2(r.size.x / 2, 6), Color8(0xFF, 0xB0, 0x8A), true)
 			buttons.append([r, "boss:" + b])
-			y += 30
-	var stay := Rect2(60, y + 8, 240, 26)
+			y += 29
+	var stay := Rect2(mid + 8, top + 22 + 29 * (areas.size() - 1), 240, 26)
 	FX.draw_text(view, "Stay here", stay.position + Vector2(stay.size.x / 2, 8), DIM, true)
 	buttons.append([stay, ""])
 

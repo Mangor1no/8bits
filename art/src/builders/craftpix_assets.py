@@ -2,7 +2,7 @@
 
 The packs themselves stay out of the repo (their licence forbids handing the raw files on): they live, unzipped,
 in the git-ignored art/vendor/craftpix/ (see art/README.md). This builds only finished game art from them:
-  sprites/arena/temple.png, temple-dusk.png         the arena floor and back wall, 240 x 304, baked
+  sprites/arena/temple.png, temple-dusk.png         the arena: floor, back wall and what stands round it (lib/wide.py)
   sprites/arena/column-{a,b}[-dusk].png             the two broken columns that stand in for the pillars
   sprites/fx/craftpix/*.png, sprites/fx/craftpix.json   effects from the explosion pack, halved to our scale,
                                                     in vfx.json's format (the page plays them like pixelfx's):
@@ -20,9 +20,9 @@ import re
 from PIL import Image
 
 from builders.common import ROOT, out
+from lib.wide import FOOT, HIGH, LEFT, NIGHT, RIGHT, WIDE, X0, Y0, into_night, lay
 
 VENDOR = os.path.join(ROOT, 'vendor', 'craftpix')
-W, H = 240, 304                                    # the arena (CB in index.html)
 
 
 def _dusk(im):
@@ -43,15 +43,17 @@ def _dusk(im):
 
 
 def _temple():
+    """The ruined temple: whole paving in the middle that wears to sand, the back wall with its gate, and at both sides a row of
+    broken columns where the forest has come in. The picture is wide.WIDE x HIGH; (x, y) here are the fights' own measures."""
     src = os.path.join(VENDOR, 'ruined-temple', 'PNG')
     L = lambda f: Image.open(os.path.join(src, f)).convert('RGBA')
     wf, ci, te, eo, oi, sp = (L('Walls_floor.png'), L('Decorative_cracks_interior.png'), L('Tiles_exterior.png'),
                               L('Exterior_objects.png'), L('Objects_interior.png'), L('Spots.png'))
     rnd = random.Random(7)
-    bg = Image.new('RGBA', (W, H))
+    bg = Image.new('RGBA', (WIDE, HIGH), NIGHT + (255,))
 
     def put(im, x, y):
-        bg.paste(im, (x, y), im) if x < 0 or y < 0 else bg.alpha_composite(im, (x, y))
+        lay(bg, im, x, y)
 
     # the floor: whole paving in the middle, wearing to broken stone, then sand at the edges
     tiles = lambda im, cols, y: [im.crop((c * 16, y, c * 16 + 16, y + 16)) for c in cols]
@@ -59,30 +61,87 @@ def _temple():
     broken = tiles(ci, range(9), 304) + tiles(ci, range(6), 320)
     sandy = tiles(ci, range(5, 9), 320) + tiles(ci, range(5, 9), 336) + tiles(ci, range(6, 9), 352)
     sand = tiles(wf, range(1, 10), 224) + tiles(wf, range(7, 10), 208)
-    for ty in range(0, H, 16):
-        for tx in range(0, W, 16):
-            cx, cy = (tx + 8 - W / 2) / (W / 2), (ty + 8 - 170) / 150
-            wear = math.hypot(cx, cy) + rnd.uniform(-0.25, 0.25) + 0.18 * math.sin(tx * 0.09 + ty * 0.05)
+    for ty in range(0, HIGH + Y0, 16):
+        for tx in range(X0 - 8, X0 + WIDE, 16):                   # (it goes on past the foot: only the light ends there)
+            cx, cy = (tx + 8 - 120) / 200, (ty + 8 - 170) / 150
+            wear = math.hypot(cx, cy) + rnd.uniform(-0.22, 0.22) + 0.16 * math.sin(tx * 0.06 + ty * 0.05)
             pool = whole if wear < 0.55 else broken if wear < 0.8 else sandy if wear < 1.0 else sand
-            bg.alpha_composite(rnd.choice(pool), (tx, ty))
-    for b, x, y in [((10, 88, 22, 99), 60, 70), ((166, 107, 185, 123), 150, 120), ((35, 90, 51, 100), 100, 210),
-                    ((193, 110, 212, 125), 30, 260), ((162, 83, 174, 96), 200, 80)]:
+            put(rnd.choice(pool), tx, ty)
+    for b, x, y in [((10, 88, 22, 99), 40, 70), ((166, 107, 185, 123), 190, 120), ((35, 90, 51, 100), 100, 210), ((10, 88, 22, 99), -40, 226),
+                    ((193, 110, 212, 125), -10, 262), ((162, 83, 174, 96), 262, 84), ((166, 107, 185, 123), -58, 120), ((35, 90, 51, 100), 236, 250)]:
         put(sp.crop(b), x, y)                                      # stains
-    put(te.crop((262, 151, 299, 189)), 214, 150)                   # a bush on the right edge
-    # the back wall, its foot at y = 32 (CB.TOP + 10), a doorway in the middle
+    # the forest has come in at both sides: grass, laid leaf edge over leaf edge
+    patch = te.crop((262, 151, 299, 189))
+    for side in (-1, 1):
+        for out_ in (166, 144, 122, 100, 78, 56, 34, 12):
+            for y in range(30, HIGH + Y0 + 20, 20):
+                x = (LEFT - out_ if side < 0 else RIGHT + out_) + rnd.randint(-6, 6)
+                put(patch, x - 18, y - 19 + rnd.randint(-5, 5))
+    for x, y in [(-52, 158), (300, 176), (-60, 262), (288, 296)]:
+        put(patch, x - 18, y - 19)                                 # and in two places it is on the paving
+    # the back wall, its foot at y = 32 (CB.TOP + 10), a gate in the middle; at both ends it has fallen
     wall, door = ci.crop((0, 0, 144, 48)), wf.crop((80, 96, 128, 144))
-    for x in range(-24, W, 144):
+    ends = [ci.crop((64, 0, 104, 48)), ci.crop((0, 0, 40, 48))]
+    for x in range(-312, RIGHT + 224, 144):
         put(wall, x, -16)
+    clear = Image.new('RGBA', (1, 1), NIGHT + (255,))
+    for x0, x1, way in ((X0, -132, 1), (372, X0 + WIDE, -1)):       # it steps down, course by course, to nothing: beyond what the preview page shows
+        for x in range(x0, x1):
+            k = (x1 - x if way > 0 else x - x0) // 9
+            for y in range(-16, 33):
+                if y < -16 + 8 * k + (3 if k % 2 else 0):
+                    put(clear, x, y)
     put(door, 96, -16)
-    for b, x in [((6, 108, 27, 151), 44), ((108, 108, 129, 151), 176)]:
+    for b, x in [((6, 108, 27, 151), 44), ((108, 108, 129, 151), 176), ((38, 108, 59, 151), -52), ((63, 108, 84, 151), 272)]:
         put(oi.crop(b), x, -12)                                    # banners
-    for b, x, y in [((262, 1, 287, 30), 10, 26), ((293, 6, 310, 28), 32, 30), ((327, 36, 346, 61), 206, 24),
-                    ((26, 167, 61, 202), 150, 26)]:
-        put(oi.crop(b), x, y)                                      # pots and rubble along the wall
-    put(oi.crop((177, 198, 208, 219)), 196, 276)                   # bones
-    put(eo.crop((195, 439, 253, 509)), 196, 250)                   # a tree, bottom right
+    trees = [eo.crop(b) for b in ((195, 439, 253, 509), (258, 433, 319, 509), (194, 513, 254, 590), (262, 513, 315, 575), (262, 577, 312, 640), (56, 580, 107, 635),
+                                  (121, 583, 159, 632))]
+    bushes = [eo.crop(b) for b in ((214, 599, 249, 632), (320, 561, 350, 588), (321, 594, 349, 616), (321, 624, 350, 653), (96, 625, 128, 656))]
+    statue = [eo.crop(b) for b in ((10, 472, 56, 566), (141, 480, 184, 566))]
+    stubs = [eo.crop(b) for b in ((230, 336, 249, 369), (263, 343, 283, 369), (295, 350, 313, 369), (326, 349, 346, 369), (233, 390, 252, 423), (258, 397, 279, 423), (325, 402, 344, 423))]
+    stands = []                                                    # (foot, drawn from the back to the front)
+    for i in range(24):                                            # tree tops behind the wall
+        stands.append((-8 + rnd.randint(-6, 6), trees[i % 7], X0 + 8 + i * 34 + rnd.randint(-8, 8)))
+    for b, x, y in [((262, 1, 287, 30), 10, 26), ((293, 6, 310, 28), 32, 30), ((327, 36, 346, 61), 226, 24), ((26, 167, 61, 202), 150, 26), ((259, 36, 268, 45), 214, 42),
+                    ((78, 169, 115, 196), -34, 28), ((294, 38, 312, 60), -66, 28), ((325, 1, 345, 22), 296, 26), ((292, 68, 310, 92), 276, 30)]:
+        stands.append((y + b[3] - b[1], oi.crop(b), x + (b[2] - b[0]) // 2))                        # pots and rubble along the wall
+    stands.append((295, oi.crop((177, 198, 208, 219)), 200))                                       # bones
+    stands.append((60, oi.crop((133, 198, 168, 219)), 112 + 146))
+    for side in (-1, 1):
+        edge = LEFT - 10 if side < 0 else RIGHT + 10
+        for n, y in enumerate(range(66, 330, 44)):                 # where he can go no further: the side rows of columns
+            stands.append((y, stubs[(n * 3 + (side > 0) * 2) % 7], edge + side * rnd.randint(0, 5)))
+            if n % 2:
+                stands.append((y + 20, bushes[(n + (side > 0)) % 5], edge + side * rnd.randint(16, 22)))
+        for y, far in ((112, 44), (250, 40)):
+            stands.append((y, statue[(side > 0) ^ (y > 200)], edge + side * far))
+        for y, far, k in ((92, 88, 1), (150, 74, 3), (184, 34, 5), (196, 108, 2), (224, 78, 4), (290, 92, 0), (306, 50, 3), (340, 24, 1), (344, 80, 2), (120, 128, 0), (252, 130, 5), (330, 124, 4), (166, 158, 1), (290, 160, 2)):
+            stands.append((y, trees[k], edge + side * far))
+    for x in range(-74, 330, 27):                                  # and in front of it all, at the foot, bushes: none so high that he would walk on it
+        im = bushes[rnd.randrange(5)]
+        stands.append((FOOT + im.height - 5 + rnd.randint(0, 7), im, x + rnd.randint(-7, 7)))
+    for x in (-40, 34, 180, 262):
+        im = trees[rnd.randrange(3, 7)]
+        stands.append((FOOT + im.height - 3, im, x + rnd.randint(-10, 10)))
+    whole_wall = bg.crop((0, -16 - Y0, WIDE, 33 - Y0))             # (the tree tops stand behind it)
+    for foot, im, x in sorted(stands, key=lambda q: q[0]):
+        if foot < 20:
+            put(im, x - im.width // 2, foot - im.height + 14)
+    sky = into_night(bg.crop((0, 0, WIDE, 33 - Y0)), first=.5, over=26)
+    bg.paste(sky, (0, 0))
+    lit = bg.load()
+    was = whole_wall.load()
+    for y in range(49):
+        for x in range(WIDE):
+            if was[x, y][:3] != NIGHT:
+                lit[x, y - 16 - Y0] = was[x, y]
+    for foot, im, x in sorted(stands, key=lambda q: q[0]):
+        if foot >= 20:
+            put(im, x - im.width // 2, foot - im.height)
+    into_night(bg, first=.04, over=62, keep=lambda x, y: y < -16)
+    bg = bg.convert('RGB')
     bg.save(out('sprites', 'arena', 'temple.png'))
-    _dusk(bg).save(out('sprites', 'arena', 'temple-dusk.png'))
+    _dusk(bg.convert('RGBA')).convert('RGB').save(out('sprites', 'arena', 'temple-dusk.png'))
     for n, b in [('a', (230, 336, 249, 369)), ('b', (233, 390, 252, 423))]:
         col = eo.crop(b)
         col.save(out('sprites', 'arena', f'column-{n}.png'))

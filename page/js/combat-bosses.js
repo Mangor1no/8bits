@@ -98,7 +98,7 @@ function gbStart(e, A, opt = {}) {
   else if (A.shape === 'current') { gbCurrent(e, A, p); Object.assign(a, { hit: g + 300, end: g + Math.min(tele, 700), struck: true }); } else if (A.shape === 'leap') {                   // onto where Lio stands now (or the nearest free spot short of it)
     let tx = h.x, ty = h.y; const [ux, uy] = uv(angTo(h, e));
     for (let i = 0; i < 20 && blocked(tx, ty, 8); i++) { tx += ux * 4; ty += uy * 4; }
-    const paws = gbJaws({ x: 0, y: 6 }, ang, neck * 0.7), R = B.room || [0, 0, CB.W, CB.H], held = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const paws = gbJaws({ x: 0, y: 6 }, ang, neck * 0.7), R = B.room || [CB.L, 0, CB.R, CB.H], held = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     let lx = held(tx - paws.x, R[0], R[2]), ly = held(ty - paws.y, R[1], R[3]); if (gbShut(e, lx, ly)) { lx = tx; ly = ty; }   // its forepaws come down there
     for (let i = 0; i < 40 && gbShut(e, lx, ly); i++) { lx += (e.x - lx) * 0.1; ly += (e.y - ly) * 0.1; }
     Object.assign(a, { x: tx, y: ty, tx: lx, ty: ly, fx: e.x, fy: e.y, r: A.r, air: Math.min(A.air ?? 420, tele - 100), again: opt.again ?? ((gbv(A.hops, p) ?? 1) - 1) });
@@ -126,17 +126,17 @@ function gbChargeLen(e, a, A) {                     // how far a charge runs fro
   while (len < A.len && !gbShut(e, e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
   a.len = len; a.x = e.x; a.y = e.y; const stop = [e.x + ux * (len + 4), e.y + uy * (len + 4), 6]; a.pillar = !!A.daze && len < A.len && inArena(...stop) && blocked(...stop);
 }
-const gbMid = () => ({ x: CB.W / 2, y: (CB.TOP + CB.H) / 2 + 8 });
+const gbMid = () => ({ x: CB.MID, y: (CB.TOP + CB.H) / 2 + 8 });
 function gbCurrent(e, A, p) {                         // the water runs one way across the whole arena, dragging Lio with it
   const g0 = cb.g, ms = gbv(A.ms, p) ?? 3000, side = e.currentSide = -(e.currentSide || -1), ang = side > 0 ? 0 : 180, v = (gbv(A.drift, p) ?? 30) / 1000;
   cb.current = { from: g0 + 500, until: g0 + 500 + ms, ang, v };
   const o = { ground: true, until: g0 + 500 + ms + 300 }, col = GB_LOOK[A.look || 'water'];
   o.draw = ctx => {
     const k = Math.min(1, (cb.g - g0) / 500) * Math.min(1, (o.until - cb.g) / 300), run = (cb.g - g0) * (cb.g < g0 + 500 ? 0.02 : v * 2.2);
-    ctx.save(); ctx.fillStyle = col[1]; ctx.globalAlpha = 0.12 * k; ctx.fillRect(0, CB.TOP, CB.W, CB.H - CB.TOP);   // the floor goes under water
+    ctx.save(); ctx.fillStyle = col[1]; ctx.globalAlpha = 0.12 * k; ctx.fillRect(CB.L, CB.TOP, CB.W, CB.H - CB.TOP);   // the floor goes under water
     ctx.strokeStyle = col[2]; ctx.lineWidth = 2;
     for (let i = 0; i < 44; i++) {                    // streaks running with the current
-      const y = CB.TOP + 10 + (i * 37) % (CB.H - CB.TOP - 16), x0 = ((i * 71 + run) % (CB.W + 40)) - 20, x = side > 0 ? x0 : CB.W - x0;
+      const y = CB.TOP + 10 + (i * 37) % (CB.H - CB.TOP - 16), x0 = ((i * 71 + run) % (CB.W + 40)) - 20, x = side > 0 ? CB.L + x0 : CB.R - x0;
       ctx.globalAlpha = 0.7 * k * (0.55 + 0.45 * Math.sin(i * 1.7 + cb.g / 300));
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - side * 14, y); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - side * 4, y - 3); ctx.stroke();
@@ -177,7 +177,7 @@ function gbGround(e, A, p) {
     if (A.edge) for (let k = 0; k < (A.seq ? fan : 1); k++) cbAt(g + k * (A.seq || 0), () => {   // wall to wall through where Lio stands, across and down
       if (e.dead) return;
       const hx = cb.hero.x, hy = cb.hero.y, wd = A.w ?? 17;
-      cbThornGround(e, 'line', { x: 10, y: hy, ang: 0, len: CB.W - 20, w: wd, tele, what: A.name, dmg: A.dmg, look });
+      cbThornGround(e, 'line', { x: CB.L + 10, y: hy, ang: 0, len: CB.W - 20, w: wd, tele, what: A.name, dmg: A.dmg, look });
       if (!A.seq) cbThornGround(e, 'line', { x: hx, y: CB.TOP + 16, ang: 90, len: CB.H - CB.TOP - 24, w: wd, tele: tele + (A.lag ?? 300), what: A.name, dmg: A.dmg, look });
       if (A.cross) for (const d of [35, 145]) { const [ux, uy] = uv(d), L = T(14); cbThornGround(e, 'line', { x: hx - ux * L / 2, y: hy - uy * L / 2, ang: d, len: L, w: wd, tele: tele + 2 * (A.lag ?? 300), what: A.name, dmg: A.dmg, look }); }
     }); else if (A.cross) for (let k = 0; k < (A.seq ? fan : 1); k++) for (let i = 0; i < A.cross; i++) line(ang + i * 360 / A.cross + (gbv(A.twist, p) ?? 0) + k * (A.turn ?? 22), k * (A.seq || 0));
@@ -193,7 +193,7 @@ function gbGround(e, A, p) {
       if (A.at === 'rain') { const s = A.spread ?? T(3); x += (Math.random() - 0.5) * 2 * s; y += (Math.random() - 0.5) * 1.4 * s; }
       else if (A.at === 'around') { const an = Math.random() * Math.PI * 2, r = (A.near ?? 60) * (0.4 + 0.6 * Math.random()); x = e.x + Math.cos(an) * r; y = e.y + Math.sin(an) * r * 0.62; }
       else if (A.at === 'walk') { const [ux, uy] = uv(e.walkAng ?? 90), d = 22 + i * (A.r ?? 14) * 1.7; x = e.x + ux * d; y = e.y + uy * d; }
-      x = Math.max(16, Math.min(CB.W - 16, x)); y = Math.max(CB.TOP + 20, Math.min(CB.H - 10, y));
+      x = Math.max(CB.L + 16, Math.min(CB.R - 16, x)); y = Math.max(CB.TOP + 20, Math.min(CB.H - 10, y));
       cbThornGround(e, 'circle', { x, y, r: A.r ?? 14, tele, what: A.name, dmg: A.dmg, look, linger: A.linger, ldmg: A.ldmg });
     });
     e.walkAng = angTo(e, h);
@@ -208,7 +208,7 @@ function gbCall(e, A, p) {
   const have = alive().filter(o => o.summoned).length, n = Math.min(gbv(A.n, p) ?? 2, (A.max ?? 3) - have), L = e.boss && BOSSES[e.boss].shadowL;
   for (let i = 0; i < n; i++) {
     const c = cbShadow(kinds[i % kinds.length], 10 + cb.enemies.length, false), an = (i / Math.max(1, n)) * Math.PI * 2 + 0.6, side = i % 2 ? 1 : -1;
-    let x = Math.max(20, Math.min(CB.W - 20, e.x + Math.cos(an) * 26)), y = Math.max(CB.TOP + 24, Math.min(CB.H - 20, e.y + Math.sin(an) * 16));
+    let x = Math.max(CB.L + 20, Math.min(CB.R - 20, e.x + Math.cos(an) * 26)), y = Math.max(CB.TOP + 24, Math.min(CB.H - 20, e.y + Math.sin(an) * 16));
     const spots = L ? Array.from({ length: 26 }, (_, k) => uv(angTo(e, cb.hero) + side * (90 + (k % 2 ? -15 : 15) * (k >> 1)))).filter(([ux, uy]) => uy * 30 > 8 || Math.abs(ux) * 56 > 50).map(([ux, uy]) => ({ x: Math.round(e.x + ux * 56), y: Math.round(e.y + uy * 30) })) : [];
     const at = spots.find(q => !blocked(q.x, q.y, 10) && dist(q, cb.hero) > 30 && alive().every(o => !o.summoned || dist(q, o) > 24)); if (at) ({ x, y } = at);
     Object.assign(c, { x, y, summoned: true, nextSwing: cb.g + 1500 }); cb.enemies.push(c); if (L) cbImpact('shadow-hit', x, y - 10);
@@ -286,7 +286,7 @@ function gbAct(e, a, step) {                         // what an attack does once
     e.aim = a.ang; return;
   }
   if (a.kind === 'charge' && a.loop) {               // the lap: rolls to the circle, drives once round it, a trail behind
-    const pt = th => { const [c, s2] = uv(th); return [Math.max(14, Math.min(CB.W - 14, a.cx + c * a.R)), Math.max(CB.TOP + 26, Math.min(CB.H - 14, a.cy + s2 * a.R * 0.8))]; };
+    const pt = th => { const [c, s2] = uv(th); return [Math.max(CB.L + 14, Math.min(CB.R - 14, a.cx + c * a.R)), Math.max(CB.TOP + 26, Math.min(CB.H - 14, a.cy + s2 * a.R * 0.8))]; };
     if (g < a.hit) {
       const [tx, ty] = pt(a.a0), d = Math.hypot(tx - e.x, ty - e.y), v = 0.12 * step;
       if (d > 1) { e.x += (tx - e.x) / d * Math.min(d, v); e.y += (ty - e.y) / d * Math.min(d, v); e.moving = true; }
@@ -398,8 +398,8 @@ function gbBolt(e, A, x, y, ang, nth = 0) {          // a bolt: flies straight, 
     if (!o.back && o.went >= (A.range ?? 1e9)) { pop(); return; }
     if (!inArena(o.x, o.y, -4)) {
       if (o.bounces > 0) {                           // off the wall
-        o.bounces--; if (o.x < 6 || o.x > CB.W - 6) ang = 180 - ang; else ang = -ang;
-        o.x = Math.max(7, Math.min(CB.W - 7, o.x)); o.y = Math.max(CB.TOP + 15, Math.min(CB.H - 7, o.y));
+        o.bounces--; if (o.x < CB.L + 6 || o.x > CB.R - 6) ang = 180 - ang; else ang = -ang;
+        o.x = Math.max(CB.L + 7, Math.min(CB.R - 7, o.x)); o.y = Math.max(CB.TOP + 15, Math.min(CB.H - 7, o.y));
       } else if (!o.back) { pop(); return; }
     }
     if (!A.ghost && !o.back && inPillar(o.x, o.y, 0)) { pop(); return; }
@@ -507,7 +507,7 @@ function gbStep(e, step) {
 }
 // the way to him, or as near to him as it can come: straight, or, round a column, by the corner that makes it shortest (boss.gd: _way)
 function gbWay(e, h) {
-  const R = BOSSES[e.boss].room || [18, CB.TOP + 22, CB.W - 18, CB.H - 14], at = [e.x, e.y], goal = [Math.max(R[0], Math.min(R[2], h.x)), Math.max(R[1], Math.min(R[3], h.y))];
+  const R = BOSSES[e.boss].room || [CB.L + 18, CB.TOP + 22, CB.R - 18, CB.H - 14], at = [e.x, e.y], goal = [Math.max(R[0], Math.min(R[2], h.x)), Math.max(R[1], Math.min(R[3], h.y))];
   const far = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), to = p => { const d = far(at, p); return d > 2 ? [(p[0] - e.x) / d, (p[1] - e.y) / d] : uv(angTo(e, h)); };
   for (const [px, py, pw, ph] of PILLARS.map(pillarBox)) {
     const x0 = px - 8, y0 = py - ph - 8, x1 = px + pw + 8, y1 = py + 8, round = [[x0 - 2, y0 - 2], [x1 + 2, y0 - 2], [x1 + 2, y1 + 2], [x0 - 2, y1 + 2]];
@@ -815,17 +815,17 @@ function gbGrid(e, A, p) {                           // a checkerboard of red sq
   const S = A.cell ?? T(2), tele = gbv(A.tele, p) ?? 1000;
   const half = (par, at) => {
     const g0 = cb.g + at, o = { ground: true, until: g0 + tele + 500, done: false, thorn: true };
-    const sq = (x, y) => y >= CB.TOP + 14 && (Math.floor(x / S) + Math.floor((y - CB.TOP) / S)) % 2 === par;
+    const sq = (x, y) => y >= CB.TOP + 14 && (Math.floor((x - CB.L) / S) + Math.floor((y - CB.TOP) / S)) % 2 === par;
     o.inArea = sq;
     o.update = () => { if (!o.done && cb.g >= g0 + tele && !e.dead) { o.done = true; cb.shake = { from: cb.real, ms: 160, amp: 2 }; cbStrikeHero(e, sq, A.name, A.dmg);
       if (A.linger && par === 0) for (let i = 0; i < (A.pools ?? 5); i++) {     // some squares keep burning
-        const gx = Math.floor(Math.random() * CB.W / S), gy = Math.floor(Math.random() * (CB.H - CB.TOP - 14) / S); const cx = gx * S + S / 2, cy = CB.TOP + 14 + gy * S + S / 2;
+        const gx = Math.floor(Math.random() * CB.W / S), gy = Math.floor(Math.random() * (CB.H - CB.TOP - 14) / S); const cx = CB.L + gx * S + S / 2, cy = CB.TOP + 14 + gy * S + S / 2;
         if (sq(cx, cy)) gbPuddle(e, cx, cy, S * 0.45, A.linger, A.ldmg ?? 12, A.look, A.name);
       } } };
     o.draw = ctx => {
       if (cb.g < g0 || e.dead) return;
       const f = Math.min(1, (cb.g - g0) / tele), col = GB_LOOK[A.look || 'shadow'];
-      for (let y = CB.TOP + 14; y < CB.H; y += S) for (let x = 0; x < CB.W; x += S) {
+      for (let y = CB.TOP + 14; y < CB.H; y += S) for (let x = CB.L; x < CB.R; x += S) {
         if (!sq(x + 1, y + 1)) continue;
         if (!o.done) { ctx.strokeStyle = '#e0503a'; ctx.strokeRect(x + 1.5, y + 1.5, S - 3, S - 3); ctx.fillStyle = 'rgba(224,80,58,0.3)'; const w = (S - 4) * f; ctx.fillRect(x + 2 + (S - 4 - w) / 2, y + 2 + (S - 4 - w) / 2, w, w); }
         else if (cb.g < o.until) { ctx.globalAlpha = 1 - (cb.g - g0 - tele) / 500; ctx.fillStyle = col[1]; ctx.fillRect(x + 2, y + 2, S - 4, S - 4); ctx.globalAlpha = 1; }
@@ -838,12 +838,12 @@ function gbGrid(e, A, p) {                           // a checkerboard of red sq
 const GB_WALL = 16;                                  // px: half as thick as a wall that comes
 function gbWall(e, A, p) {                           // a wall sweeping across the arena; walk into its gap, or Step through
   const g0 = cb.g + (gbv(A.tele, p) ?? 900), horiz = (A.dir ?? 'y') === 'y', col = GB_LOOK[A.look || 'shadow'];
-  const len = horiz ? CB.W : CB.H - CB.TOP, gw = A.gapW ?? 28, gap = 20 + Math.random() * (len - 40 - gw);
-  const from = horiz ? (e.y < CB.H / 2 ? CB.TOP + 16 : CB.H - 8) : (e.x < CB.W / 2 ? 8 : CB.W - 8);
-  const to = horiz ? (from < CB.H / 2 ? CB.H - 8 : CB.TOP + 16) : (from < CB.W / 2 ? CB.W - 8 : 8);
+  const len = horiz ? CB.W : CB.H - CB.TOP, gw = A.gapW ?? 28, gap = 20 + Math.random() * (len - 40 - gw), L = horiz ? CB.L : CB.TOP;
+  const from = horiz ? (e.y < CB.H / 2 ? CB.TOP + 16 : CB.H - 8) : (e.x < CB.MID ? CB.L + 8 : CB.R - 8);
+  const to = horiz ? (from < CB.H / 2 ? CB.H - 8 : CB.TOP + 16) : (from < CB.MID ? CB.R - 8 : CB.L + 8);
   const o = { ground: true, until: g0 + A.ms + 100, done: false };
   const pos = () => from + (to - from) * Math.max(0, Math.min(1, (cb.g - g0) / A.ms));
-  const inGap = (hx, hy) => { const s = horiz ? hx : hy - CB.TOP; return s > gap && s < gap + gw; };
+  const inGap = (hx, hy) => { const s = (horiz ? hx : hy) - L; return s > gap && s < gap + gw; };
   const on = (hx, hy) => Math.abs((horiz ? hy : hx) - pos()) < GB_WALL && !inGap(hx, hy);
   o.update = () => { if (!o.done && cb.g >= g0 && !e.dead && on(cb.hero.x, cb.hero.y)) o.done = cbStrikeHero(e, on, A.name, A.dmg); };
   o.draw = ctx => {
@@ -851,10 +851,10 @@ function gbWall(e, A, p) {                           // a wall sweeping across t
     ctx.save();
     if (cb.g < g0) {                                   // the warning: where it starts, and the gap marked
       ctx.strokeStyle = '#e0503a'; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(cb.g / 60);
-      if (horiz) { ctx.beginPath(); ctx.moveTo(0, from); ctx.lineTo(gap, from); ctx.moveTo(gap + gw, from); ctx.lineTo(CB.W, from); ctx.stroke(); }
+      if (horiz) { ctx.beginPath(); ctx.moveTo(L, from); ctx.lineTo(L + gap, from); ctx.moveTo(L + gap + gw, from); ctx.lineTo(CB.R, from); ctx.stroke(); }
       else { ctx.beginPath(); ctx.moveTo(from, CB.TOP); ctx.lineTo(from, CB.TOP + gap); ctx.moveTo(from, CB.TOP + gap + gw); ctx.lineTo(from, CB.H); ctx.stroke(); }
     } else {
-      const v = Math.round(pos()), on = Math.sign(to - from), W = GB_WALL, all = horiz ? CB.W : CB.H - CB.TOP, put = (s, d, ls, ld, c) => { ctx.fillStyle = c; if (horiz) ctx.fillRect(s, v + d, ls, ld); else ctx.fillRect(v + d, CB.TOP + s, ld, ls); };
+      const v = Math.round(pos()), on = Math.sign(to - from), W = GB_WALL, all = horiz ? CB.W : CB.H - CB.TOP, put = (s, d, ls, ld, c) => { ctx.fillStyle = c; if (horiz) ctx.fillRect(L + s, v + d, ls, ld); else ctx.fillRect(v + d, L + s, ld, ls); };
       for (const [s0, s1] of [[0, gap], [gap + gw, all]]) {              // it rolls: high in front, thin at the back
         put(s0, -W, s1 - s0, 2 * W, col[1]); put(s0, on > 0 ? W - 5 : -W, s1 - s0, 5, col[2]); put(s0, on > 0 ? W - 1 : -W, s1 - s0, 1, col[3]); put(s0, on > 0 ? -W : W - 7, s1 - s0, 7, col[0]);
         for (let i = 0; i < (s1 - s0) / 9; i++) { const s = s0 + (hash01(i + s0) * (s1 - s0) + cb.g * 0.02 * (i % 2 ? 1 : -1) + 9999 * (s1 - s0)) % (s1 - s0 - 7), d = ((hash01(i * 7 + 3) * 2 - 1) * W * 0.6 - on * (cb.g * 0.03 + i * 5) % 12); put(Math.round(s), Math.round(bdHeld(d, 2 - W, W - 4)), 7, 2, col[i % 3 ? 2 : 0]); }
@@ -945,7 +945,7 @@ function gbOrbit(e, A, p) {                          // blades circling it, the 
 }
 function gbSafe(e, A, p) {                           // everything goes dark but one lit circle: get in it
   const tele = gbv(A.tele, p) ?? 1600, g0 = cb.g, h = cb.hero; let x, y;
-  for (let i = 0; i < 30; i++) { x = 30 + Math.random() * (CB.W - 60); y = CB.TOP + 40 + Math.random() * (CB.H - CB.TOP - 70); if (Math.hypot(x - h.x, y - h.y) > (A.away ?? T(4)) && !inPillar(x, y, 10)) break; }
+  for (let i = 0; i < 30; i++) { x = CB.L + 30 + Math.random() * (CB.W - 60); y = CB.TOP + 40 + Math.random() * (CB.H - CB.TOP - 70); if (Math.hypot(x - h.x, y - h.y) > (A.away ?? T(4)) && !inPillar(x, y, 10)) break; }
   const r = A.r ?? 22, out = (hx, hy) => ((hx - x) / r) ** 2 + ((hy - y) / (r * 0.62)) ** 2 > 1;
   const o = { ground: true, until: g0 + tele + 500, done: false, thorn: true, inArea: out };
   o.update = () => { if (!o.done && cb.g >= g0 + tele && !e.dead) { o.done = true; cb.shake = { from: cb.real, ms: 300, amp: 4 }; cb.dark = { from: cb.g, until: cb.g + 300 }; cbStrikeHero(e, out, A.name, A.dmg); } };
@@ -954,10 +954,10 @@ function gbSafe(e, A, p) {                           // everything goes dark but
     const f = Math.min(1, (cb.g - g0) / tele), col = GB_LOOK[A.look || 'gold'];
     ctx.save();
     if (!o.done) {
-      ctx.fillStyle = `rgba(224,80,58,${(0.08 + 0.22 * f).toFixed(2)})`; ctx.beginPath(); ctx.rect(0, CB.TOP + 14, CB.W, CB.H); ctx.ellipse(x, y, r, r * 0.62, 0, 0, Math.PI * 2, true); ctx.fill('evenodd');
+      ctx.fillStyle = `rgba(224,80,58,${(0.08 + 0.22 * f).toFixed(2)})`; ctx.beginPath(); ctx.rect(CB.L, CB.TOP + 14, CB.W, CB.H); ctx.ellipse(x, y, r, r * 0.62, 0, 0, Math.PI * 2, true); ctx.fill('evenodd');
       ctx.strokeStyle = col[2]; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = col[3]; for (let i = 0; i < 6; i++) { const an = i * 1.05 + cb.g / 400; ctx.fillRect(Math.round(x + Math.cos(an) * r * 0.5), Math.round(y - 4 + Math.sin(an) * r * 0.3 - (cb.g / 30 + i * 5) % 10), 1, 1); }
-    } else { ctx.globalAlpha = Math.max(0, 1 - (cb.g - g0 - tele) / 500); ctx.fillStyle = 'rgba(14,10,22,0.5)'; ctx.beginPath(); ctx.rect(0, CB.TOP + 14, CB.W, CB.H); ctx.ellipse(x, y, r, r * 0.62, 0, 0, Math.PI * 2, true); ctx.fill('evenodd'); }
+    } else { ctx.globalAlpha = Math.max(0, 1 - (cb.g - g0 - tele) / 500); ctx.fillStyle = 'rgba(14,10,22,0.5)'; ctx.beginPath(); ctx.rect(CB.L, CB.TOP + 14, CB.W, CB.H); ctx.ellipse(x, y, r, r * 0.62, 0, 0, Math.PI * 2, true); ctx.fill('evenodd'); }
     ctx.restore();
   };
   cb.objs.push(o);
@@ -982,7 +982,7 @@ function gbDark(e, A, p) {                           // the light goes out: only
     if (e.dead && !o.done) o.until = cb.g;
     const k = Math.min(1, (cb.g - g0) / 400, (g0 + ms + 400 - cb.g) / 400), r = R(), h = cb.hero;
     ctx.save(); ctx.globalAlpha = 0.86 * Math.max(0, k); ctx.fillStyle = '#07050c';
-    ctx.beginPath(); ctx.rect(0, 0, CB.W, CB.H); ctx.ellipse(h.x, h.y - 10, r, r * 0.8, 0, 0, Math.PI * 2, true); ctx.fill('evenodd');
+    ctx.beginPath(); ctx.rect(STAGE.X - 8, -8, STAGE.W + 16, STAGE.H + 16); ctx.ellipse(h.x, h.y - 10, r, r * 0.8, 0, 0, Math.PI * 2, true); ctx.fill('evenodd');
     ctx.globalAlpha = 0.5 * Math.max(0, k); ctx.strokeStyle = A.inward ? '#e0503a' : '#4a3866'; ctx.beginPath(); ctx.ellipse(h.x, h.y - 10, r, r * 0.8, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   };
@@ -1056,8 +1056,8 @@ function gbSpokes(e, A, p) {                         // n beams out of it, turni
   cb.objs.push(o);
 }
 function gbHalf(e, A, p, side) {                     // half the field (left, right, top or bottom) comes down at once
-  const tele = gbv(A.tele, p) ?? 1300, g0 = cb.g, h = cb.hero, S = side ?? (A.vert ? (h.y < (CB.TOP + CB.H) / 2 ? 'top' : 'bottom') : (h.x < CB.W / 2 ? 'left' : 'right'));
-  const box = { left: [0, CB.TOP + 14, CB.W / 2, CB.H], right: [CB.W / 2, CB.TOP + 14, CB.W, CB.H], top: [0, CB.TOP + 14, CB.W, (CB.TOP + 14 + CB.H) / 2], bottom: [0, (CB.TOP + 14 + CB.H) / 2, CB.W, CB.H] }[S];
+  const tele = gbv(A.tele, p) ?? 1300, g0 = cb.g, h = cb.hero, S = side ?? (A.vert ? (h.y < (CB.TOP + CB.H) / 2 ? 'top' : 'bottom') : (h.x < CB.MID ? 'left' : 'right'));
+  const box = { left: [CB.L, CB.TOP + 14, CB.MID, CB.H], right: [CB.MID, CB.TOP + 14, CB.R, CB.H], top: [CB.L, CB.TOP + 14, CB.R, (CB.TOP + 14 + CB.H) / 2], bottom: [CB.L, (CB.TOP + 14 + CB.H) / 2, CB.R, CB.H] }[S];
   const inA = (x, y) => x >= box[0] && x < box[2] && y >= box[1] && y < box[3];
   const o = { ground: true, thorn: true, inArea: inA, until: g0 + tele + 500, done: false };
   o.update = () => { if (!o.done && cb.g >= g0 + tele && !e.dead) { o.done = true; cb.shake = { from: cb.real, ms: 360, amp: 5 }; cbStrikeHero(e, inA, A.name, A.dmg);

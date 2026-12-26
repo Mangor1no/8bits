@@ -166,23 +166,24 @@ function cbDigits(ctx, n, x, y, col, s) {
   }
 }
 function cbField(ctx) {
-  const g = $('ground').value;
-  if (g.startsWith('temple')) {                     // baked from the CraftPix Ruined Temple pack (build.py craftpix)
+  const g = $('ground').value, L = CB.L, R = CB.R;
+  ctx.fillStyle = '#14101a'; cbFill(ctx);
+  if (g.startsWith('temple')) {                     // baked from the CraftPix Ruined Temple pack (build.py craftpix), with what stands round it (art/src/lib/wide.py)
     const im = img(`arena/${g === 'temple' ? 'temple' : 'temple-dusk'}.png`);
-    if (ready(im)) { ctx.drawImage(im, 0, 0); return; }
+    if (ready(im)) { if (cb.narrow) ctx.drawImage(im, 280, 48, 240, 304, 0, 0, 240, 304); else ctx.drawImage(im, -280, -48); return; }
   }
   ctx.fillStyle = g === 'grass' ? '#627c54' : g === 'dark' ? '#2c2436' : '#c8d0c4';
-  ctx.fillRect(0, 0, CB.W, CB.H);
-  if (g === 'grass') { ctx.fillStyle = '#6e8a5e'; for (let k = 0; k < 140; k++) { const x = (k * 97) % CB.W, y = (k * 61 + (k * k) % 37) % CB.H; ctx.fillRect(x, y, 1, 2); ctx.fillRect(x + 2, y + 1, 1, 1); } }
+  ctx.fillRect(L, 0, R - L, CB.H);
+  if (g === 'grass') { ctx.fillStyle = '#6e8a5e'; for (let k = 0; k < 240; k++) { const x = L + (k * 97) % (R - L), y = (k * 61 + (k * k) % 37) % CB.H; ctx.fillRect(x, y, 1, 2); ctx.fillRect(x + 2, y + 1, 1, 1); } }
   // the arena wall: a stone rim, taller at the top
-  ctx.fillStyle = '#3a3546'; ctx.fillRect(0, 0, CB.W, CB.TOP + 10); ctx.fillRect(0, 0, 8, CB.H); ctx.fillRect(CB.W - 8, 0, 8, CB.H); ctx.fillRect(0, CB.H - 4, CB.W, 4);
-  ctx.fillStyle = '#5a5568'; ctx.fillRect(0, CB.TOP + 4, CB.W, 6); ctx.fillRect(6, CB.TOP + 4, 2, CB.H); ctx.fillRect(CB.W - 8, CB.TOP + 4, 2, CB.H);
-  ctx.fillStyle = '#7a7590'; for (let x = 0; x < CB.W; x += 12) ctx.fillRect(x + ((x / 12) % 2) * 6, CB.TOP + 4, 5, 1);
+  ctx.fillStyle = '#3a3546'; ctx.fillRect(L, 0, R - L, CB.TOP + 10); ctx.fillRect(L, 0, 8, CB.H); ctx.fillRect(R - 8, 0, 8, CB.H); ctx.fillRect(L, CB.H - 4, R - L, 4);
+  ctx.fillStyle = '#5a5568'; ctx.fillRect(L, CB.TOP + 4, R - L, 6); ctx.fillRect(L + 6, CB.TOP + 4, 2, CB.H); ctx.fillRect(R - 8, CB.TOP + 4, 2, CB.H);
+  ctx.fillStyle = '#7a7590'; for (let x = 0; x < R - L; x += 12) ctx.fillRect(L + x + ((x / 12) % 2) * 6, CB.TOP + 4, 5, 1);
 }
 function cbPillar(ctx, [x, y, w, h]) {
   const g = $('ground').value;
   if (g.startsWith('temple')) {                     // a broken column standing on the pillar's spot
-    const im = img(`arena/column-${x < CB.W / 2 ? 'a' : 'b'}${g === 'temple' ? '' : '-dusk'}.png`);
+    const im = img(`arena/column-${x < CB.MID ? 'a' : 'b'}${g === 'temple' ? '' : '-dusk'}.png`);
     if (ready(im)) { ctx.drawImage(im, Math.round(x + w / 2 - im.width / 2), y - im.height + 3); return; }
   }
   ctx.fillStyle = '#0c1529'; ctx.fillRect(x - 1, y - h - 13, w + 2, h + 14);

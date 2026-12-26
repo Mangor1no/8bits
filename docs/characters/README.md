@@ -47,7 +47,7 @@
 
 | Asset | Size (px) | Notes |
 |---|---|---|
-| **Game canvas** | 360 × 640 (portrait) | Scaled ×3 to 1080 × 1920. Battle area is the top ~40%. |
+| **Game canvas** | 640 × 360 (landscape) | Scaled by whole numbers (×3 to 1920 × 1080). Wider phones see more to both sides: at least 540 × 304, at most 900 × 456. An arena's ground is 400 × 304. |
 | **Human-size battle sprite** | 24 × 32 | Lio, Wren, most humans and elves (elves 24 × 36, taller and thinner). |
 | **Dwarf sprite** | 22 × 26 | Wider than tall. |
 | **Orc sprite** | 28 × 36 | Broad shoulders, big hands. |

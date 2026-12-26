@@ -23,6 +23,11 @@ func _ready() -> void:
 	await shot("0-bag-reveal")
 	get_tree().root.get_children().filter(func(x): return x is Bag)[0].close()
 	await get_tree().process_frame
+	lv0.hud.open_travel("mossback")
+	await get_tree().create_timer(0.3).timeout
+	await shot("0-travel")
+	get_tree().root.get_children().filter(func(x): return x is Travel)[0].go("")
+	await get_tree().process_frame
 	var l: Level = get_tree().current_scene.get_child(0)
 	l.hud.open_showcase()
 	await get_tree().process_frame
@@ -42,10 +47,10 @@ func _ready() -> void:
 	sc.do("close")
 	await get_tree().process_frame
 	var hero: Hero = get_tree().get_first_node_in_group("hero")
-	hero.position = Vector2(200, 200)
+	hero.position = Vector2(250, 236)
 	await get_tree().create_timer(1.2).timeout
 	await shot("2-meadow")
-	hero.position = Vector2(420, 576)
+	hero.position = Vector2(948, 368)
 	hero.touch_move = Vector2.RIGHT
 	await get_tree().create_timer(2.6).timeout
 	hero = get_tree().get_first_node_in_group("hero")
@@ -64,20 +69,20 @@ func _ready() -> void:
 		Game.go("overworld", "post", a["id"])
 		await get_tree().create_timer(2.0).timeout
 		var h: Hero = get_tree().get_first_node_in_group("hero")
-		h.position = Vector2(h.position.x, h.position.y - 120)
+		h.position = Vector2(h.position.x + 330, h.position.y + 20)
 		await get_tree().create_timer(0.8).timeout
 		await shot("%d-%s" % [n, a["id"]])
 		n += 1
 		var lv = get_tree().current_scene.get_child(0)
 		if a["id"] == "mossback":
-			h.position = Vector2(200, 330)
+			h.position = Vector2(400, 214)
 			await get_tree().create_timer(0.5).timeout
 			await shot("%d-pond" % n)
 			n += 1
 		if a["id"] == "frostpeak":
 			lv.snow_from = Game.now() - 20000
-			h.position = Vector2(70, 420)
-			h.touch_move = Vector2.UP
+			h.position = Vector2(150, 330)
+			h.touch_move = Vector2.RIGHT
 			await get_tree().create_timer(1.0).timeout
 			h.touch_move = Vector2.ZERO
 			await shot("%d-snow-settled" % n)

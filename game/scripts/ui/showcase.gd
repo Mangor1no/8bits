@@ -1,7 +1,7 @@
 class_name Showcase
 extends CanvasLayer
 ## The character showcase: everyone in the game, by group, animating in place at 1x. Tap one to see it
-## alone: turn it, play each animation, cycle the hero's ranks, step to the next. Opened from the HUD's
+## alone, on the left; on the right one turns it, plays each animation, cycles the hero's ranks. Opened from the HUD's
 ## "Cast" button or C; Esc, C or Close shuts it. The game is paused behind it.
 ##
 ## Data: hero/full sheets, npc/cast.json (companions, townsfolk, creatures), enemies/shadows.json and
@@ -22,6 +22,7 @@ const INK := Color8(0xFF, 0xF6, 0xDC)
 const DIM := Color8(0x9A, 0x8F, 0xA8)
 const GOLD := Color8(0xFF, 0xD2, 0x7A)
 const TOP := 56                                           # the grid starts under the title and tabs
+const PANEL_W := 200                                      # one alone: its name and what one can do with it, on the right
 
 var groups := {}                                          # tab -> [entry]
 var tab := 0
@@ -35,6 +36,7 @@ var clip: Control
 var grid: Node2D
 var stage: Node2D
 var stage_sprite: Sprite2D
+var laid := Vector2.ZERO                                  # the view that all this was laid out for
 var press_at := Vector2.ZERO
 var press_scroll := 0.0
 var dragging := false
@@ -52,7 +54,6 @@ func _ready() -> void:
 	add_child(bg)
 	clip = Control.new()
 	clip.position = Vector2(0, TOP)
-	clip.size = Vector2(360, 640 - TOP)
 	clip.clip_contents = true
 	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(clip)
@@ -65,7 +66,24 @@ func _ready() -> void:
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.draw.connect(_draw_ui)
 	add_child(view)
+	_lay()
+
+
+func _lay() -> void:
+	laid = Game.view()
+	clip.size = laid - Vector2(0, TOP)
+	var was := scroll
 	_fill_grid()
+	scroll = was
+	_apply_scroll()
+	if detail >= 0:
+		for c: Node2D in stage.get_children():
+			c.position = feet()
+
+
+func feet() -> Vector2:
+	## Where one stands who is looked at alone: in the middle of what the panel leaves free.
+	return Vector2(roundf((Game.view().x - PANEL_W) / 2.0), Game.view().y - 40)
 
 
 # ---------------------------------------------------------------------------- data
@@ -154,11 +172,11 @@ static func region_of(e: Dictionary, sheet_i: int, anim: String, dir: int, t: in
 # ---------------------------------------------------------------------------- the grid
 
 func _cols() -> int:
-	return 2 if TABS[tab] == "Bosses" else 3
+	return int(Game.view().x) / (180 if TABS[tab] == "Bosses" else 108)
 
 
 func _cell_size() -> Vector2:
-	return Vector2(360 / _cols(), 196 if TABS[tab] == "Bosses" else 112)
+	return Vector2(int(Game.view().x) / _cols(), 196 if TABS[tab] == "Bosses" else 112)
 
 
 func _fill_grid() -> void:
@@ -198,12 +216,12 @@ func open_detail(i: int) -> void:
 	for c in stage.get_children():
 		c.queue_free()
 	var under := under_it(e)
-	under.position = Vector2(180, 400)
+	under.position = feet()
 	stage.add_child(under)
 	stage_sprite = Sprite2D.new()
 	stage_sprite.centered = false
 	stage_sprite.region_enabled = true
-	stage_sprite.position = Vector2(180, 400)
+	stage_sprite.position = feet()
 	stage_sprite.offset = -Vector2(e["anchor"])
 	stage.add_child(stage_sprite)
 
@@ -225,6 +243,8 @@ func anim_names() -> Array:
 
 
 func _process(_dt: float) -> void:
+	if laid != Game.view():
+		_lay()
 	if stage_sprite:
 		var e := current()
 		var r := region_of(e, sheet_i, anim_names()[anim_i], dir_i, Game.now())
@@ -237,10 +257,11 @@ func _process(_dt: float) -> void:
 
 func _draw_ui() -> void:
 	buttons.clear()
-	view.draw_rect(Rect2(0, 0, 360, TOP), BG)
+	var all := Game.view()
+	view.draw_rect(Rect2(0, 0, all.x, TOP), BG)
 	FX.draw_text(view, "Characters", Vector2(8, 4), GOLD)
-	_button("Close", Rect2(300, 0, 60, 24), "close", INK)
-	var w := 72
+	_button("Close", Rect2(all.x - 60, 0, 60, 24), "close", INK)
+	var w := int(all.x) / TABS.size()
 	for i in TABS.size():
 		var r := Rect2(i * w, 28, w, 24)
 		view.draw_rect(Rect2(r.position + Vector2(2, 0), r.size - Vector2(4, 2)), PANEL if i != tab else Color8(0x3A, 0x2D, 0x54))
@@ -248,18 +269,26 @@ func _draw_ui() -> void:
 	if detail < 0:
 		return
 	var e := current()
-	FX.draw_text(view, e["name"], Vector2(180, 92), GOLD, true)
-	FX.draw_text(view, e["sub"], Vector2(180, 112), DIM, true)
-	FX.draw_text(view, "%d / %d" % [detail + 1, groups[TABS[tab]].size()], Vector2(180, 132), DIM, true)
-	view.draw_rect(Rect2(40, 404, 280, 1), PANEL)
-	_button("<", Rect2(0, 260, 44, 120), "prev", INK)
-	_button(">", Rect2(316, 260, 44, 120), "next", INK)
-	var y := 470
-	_button("Turn: " + str(e["dirs"][dir_i]), Rect2(20, y, 320, 26), "turn", INK)
-	_button("Move: " + str(anim_names()[anim_i]).replace("_", " "), Rect2(20, y + 30, 320, 26), "anim", INK)
+	var stands := feet()
+	view.draw_rect(Rect2(20, stands.y + 4, stands.x * 2 - 40, 1), PANEL)
+	_button("<", Rect2(0, stands.y - 160, 44, 160), "prev", INK)
+	_button(">", Rect2(stands.x * 2 - 44, stands.y - 160, 44, 160), "next", INK)
+	var x := all.x - PANEL_W
+	var mid := x + PANEL_W / 2.0 - 5
+	FX.draw_text(view, e["name"], Vector2(mid, 68), GOLD, true)
+	FX.draw_text(view, e["sub"], Vector2(mid, 86), DIM, true)
+	FX.draw_text(view, "%d / %d" % [detail + 1, groups[TABS[tab]].size()], Vector2(mid, 104), DIM, true)
+	var y := 130
+	_choice("Turn: " + str(e["dirs"][dir_i]), Rect2(x, y, PANEL_W - 10, 26), "turn", INK)
+	_choice("Move: " + str(anim_names()[anim_i]).replace("_", " "), Rect2(x, y + 32, PANEL_W - 10, 26), "anim", INK)
 	if e["sheets"].size() > 1:
-		_button("Rank: " + str(e["sheets"][sheet_i][0]), Rect2(20, y + 60, 320, 26), "rank", INK)
-	_button("Back to the list", Rect2(20, y + 100, 320, 26), "back", DIM)
+		_choice("Rank: " + str(e["sheets"][sheet_i][0]), Rect2(x, y + 64, PANEL_W - 10, 26), "rank", INK)
+	_choice("Back to the list", Rect2(x, y + 108, PANEL_W - 10, 26), "back", DIM)
+
+
+func _choice(label: String, r: Rect2, action: String, colour: Color) -> void:
+	view.draw_rect(r, PANEL)
+	_button(label, r, action, colour)
 
 
 func _button(label: String, r: Rect2, action: String, colour: Color) -> void:
@@ -379,4 +408,4 @@ class Cell extends Node2D:
 
 	func _draw() -> void:
 		var half := FX.text_width(entry["name"]) / 2.0          # (a long name stays inside the picture)
-		FX.draw_text(self, entry["name"], Vector2(roundf(clampf(size.x / 2, 3 + half - position.x, 357 - half - position.x)), size.y - 20), Showcase.INK, true)
+		FX.draw_text(self, entry["name"], Vector2(roundf(clampf(size.x / 2, 3 + half - position.x, Game.view().x - 3 - half - position.x)), size.y - 20), Showcase.INK, true)

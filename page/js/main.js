@@ -39,7 +39,7 @@ function restore(id) {                                   // put a saved value ba
   else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === v)) el.value = v;
 }
 // what sizes the canvases of the tab that is open: when it opens, when the Zoom changes and when the window does
-const FIT = { chars: fitChars, hero: fitHero, arts: () => fitStage($('artCanvas')), combat: fitCombat, foes: () => fitStage($('foeCanvas')), maps: fitMap };
+const FIT = { chars: fitChars, hero: fitHero, arts: fitArts, combat: fitCombat, foes: fitFoes, maps: fitMap };
 const fitTab = () => { if (FIT[state.tab]) FIT[state.tab](); };
 function showTab(tab) {
   const first = !showTab.done;

@@ -14,7 +14,7 @@ These notes override the prompts.
 - **The bag** (`game/scripts/ui/bag.gd`, B or "Bag"): a nine-slice window (corners fixed, edges and middle tiled), 5 x 3 slots of 34 px in rarity colours with the notch, icons from `extras.py`. The cottage's chest opens it as the **loot reveal**: the window rises 6 px, items land 150 ms apart with the rarity's sparkles and rings, legendary flashes white. The sliver trick is not used (this bar shows its number).
 
 ## Our choices
-- The UI is drawn at base resolution (360 × 640) in the same pixel size as the world, with pixel
+- The UI is drawn at base resolution (640 × 360; every place is counted from the view's edges, `Game.view()`) in the same pixel size as the world, with pixel
   fonts at their native size. Bar shake is 2–3 px (the article's 28 px was on a 1160 px bar),
   rounded.
 - Health-bar colour bands are **stepped** palette colours, not a live mix. The frame uses our plum

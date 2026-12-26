@@ -66,13 +66,23 @@ func _ready() -> void:
 	get_tree().quit(fails)
 
 
+func scale_of(win: Vector2, size: Vector2) -> int:
+	## The scale that the engine takes for a picture of that size (Window._update_viewport_size: aspect kept, whole numbers only).
+	var a := size.aspect()
+	var shown := win if is_equal_approx(a, win.aspect()) else Vector2(int(win.y * a), win.y) if a < win.aspect() else Vector2(win.x, int(win.x / a))
+	return maxi(1, int(minf(shown.x / size.x, shown.y / size.y)))
+
+
 func road() -> void:
 	l = level()
 	hero = get_tree().get_first_node_in_group("hero")
-	check(hero != null and hero.position == Vector2(241, 572), "Lio starts at the garden gate")
+	check(hero != null and hero.position == Vector2(769, 364), "Lio starts at the garden gate")
 	check(Game.font != null and Game.font.antialiasing == TextServer.FONT_ANTIALIASING_NONE, "the UI font is loaded, unsmoothed")
 	check(hero.shadow != null and hero.shadow.material.blend_mode == CanvasItemMaterial.BLEND_MODE_MUL, "Lio's shadow is a multiply")
-	check(int(Game.data("overworld/mae-house.json")["size"][1]) >= 640, "the area is at least a screen tall")
+	var small: Array = Game.data("overworld/areas.json").filter(func(a):
+		var size: Array = Game.data("overworld/%s.json" % a["id"])["size"]
+		return size[0] < Game.MOST.x or size[1] < Game.MOST.y).map(func(a): return a["id"])
+	check(small.is_empty(), "every area is wider and higher than the biggest view %s" % [small])
 	check(l.world.get_child_count() > 80, "the cottage's props are placed (%d)" % l.world.get_child_count())
 	check(l.blocks.get_child_count() > 60, "the props block movement (%d shapes)" % l.blocks.get_child_count())
 
@@ -142,7 +152,8 @@ func road() -> void:
 	check(flock.agents[0][0].distance_to(bird0) > 10 and flock.agents.size() == 14, "a flock of 14 birds wheels over the meadow")
 	check(hang > 20 and swung, "the laundry hangs (%.0f px) and moves as he passes" % hang)
 	check(level().camera.lead.length() > 5, "the camera leads the way he walks (%.0f px)" % level().camera.lead.length())
-	hero.position = Vector2(180, 342)                 # 36 px from the post: in its pull, clear of its travel trigger
+	var lamp: Array = Game.data("overworld/mae-house.json")["post"]
+	hero.position = Vector2(lamp[0] + 32, lamp[1] + 16)      # 36 px from the post: in its pull, clear of its travel trigger
 	await frames(90)
 	check(level().camera.pull.length() > 2, "the lantern post draws the camera (%.0f px)" % level().camera.pull.length())
 
@@ -153,7 +164,7 @@ func road() -> void:
 	hero.position = rooster.home + Vector2(-150, 60)
 	await frames(240)
 	check(fled > 15 and rooster.state in ["home", "idle"], "a rooster flees (%.0f px) and walks home" % fled)
-	hero.position = Vector2(241, 572)
+	hero.position = Vector2(769, 364)
 
 	# walking: holding right moves him and he faces right
 	var x0 := hero.position.x
@@ -162,21 +173,23 @@ func road() -> void:
 	hero.touch_move = Vector2.ZERO
 	check(hero.position.x > x0 + 15 and hero.dir == 0, "he runs right (%.0f px)" % (hero.position.x - x0))
 	# a tree trunk blocks him: walk into the bottom-right apple tree's foot from the left
-	hero.position = Vector2(300, 634)              # the trunk's foot is x 324-342, y 629-637
+	hero.position = Vector2(828, 426)              # the trunk's foot is x 852-870, y 421-429
 	hero.touch_move = Vector2.RIGHT
 	await frames(60)
 	hero.touch_move = Vector2.ZERO
-	check(hero.position.x < 324, "a trunk stops him (x %.0f)" % hero.position.x)
+	check(hero.position.x > 832 and hero.position.x < 852, "a trunk stops him (x %.0f)" % hero.position.x)
 
-	# the meadow path north: he can walk up it from the cottage
-	hero.position = Vector2(200, 300)
-	hero.touch_move = Vector2.UP
-	await frames(90)
+	# the meadow path west: nothing stands on it, all the way from the cottage's road to the lantern post
+	hero.position = Vector2(520, 392)
+	for at: Vector2 in [Vector2(400, 352), Vector2(330, 300), Vector2(270, 246), Vector2(200, 228), Vector2(136, 250)]:
+		await until(func():
+			hero.touch_move = hero.position.direction_to(at)
+			return hero.position.distance_to(at) < 6, 240)
 	hero.touch_move = Vector2.ZERO
-	check(hero.position.y < 220, "he walks up the meadow path (y %.0f)" % hero.position.y)
+	check(hero.position.distance_to(Vector2(136, 250)) < 8, "he walks the meadow path to the lantern post (%s)" % [hero.position.round()])
 
 	# the road east leads to the arena
-	hero.position = Vector2(420, 576)
+	hero.position = Vector2(948, 368)
 	hero.touch_move = Vector2.RIGHT
 	check(await wait_for("arena.gd"), "the road east leads to the arena")
 	await frames(60)
@@ -208,7 +221,7 @@ func road() -> void:
 	check(get_tree().get_nodes_in_group("foe").all(func(x): return x.dead), "every shadow falls")
 	check(await wait_for("overworld.gd", 900), "the cleared arena sends him home")
 	hero = get_tree().get_first_node_in_group("hero")
-	check(hero != null and hero.position == Vector2(410, 576), "he comes back on the east road")
+	check(hero != null and hero.position == Vector2(938, 368), "he comes back on the east road")
 
 
 func places() -> void:
@@ -342,16 +355,17 @@ func places() -> void:
 	Game.go("overworld", "post", "saltmere")
 	await wait_for("overworld.gd", 900)
 	hero = get_tree().get_first_node_in_group("hero")
-	hero.position = Vector2(250, 500)
-	hero.touch_move = Vector2.RIGHT
+	hero.position = Vector2(520, 270)
+	hero.touch_move = Vector2.DOWN
 	await frames(120)
 	hero.touch_move = Vector2.ZERO
-	check(hero.position.x < 300, "the sea stops him at the shore (x %.0f)" % hero.position.x)
+	check(hero.position.y > 280 and hero.position.y < 345, "the sea stops him at the shore (y %.0f)" % hero.position.y)
 
 
 func bosses() -> void:
 	# every boss: into the arena from a lair, a few seconds of fight, then the phases and a win
 	var bosses: Dictionary = Game.data("enemies/bosses.json")
+	check(Stage.NARROW.all(func(b): return bosses.has(b)), "every arena still laid out upright belongs to a boss")
 	var struck := 0
 	for bid in bosses:
 		Game.return_area = "saltmere"
@@ -384,8 +398,19 @@ func hound() -> void:
 	await wait_for("arena.gd", 900)
 	var gh: Hound = get_tree().get_first_node_in_group("boss")
 	check(gh.title == "Gloomhound Alpha" and level().hud.boss == gh and level().hud.title == "", "the boss bar names the Gloomhound Alpha, once")
-	# a long beast strikes as far ahead as its jaws are drawn, and is met all along its body
+	# the arena lies on its side, as the screen does: he can walk from one end to the other, and no further
 	hero = get_tree().get_first_node_in_group("hero")
+	var ends := []
+	for way in [Vector2.LEFT, Vector2.RIGHT]:
+		gh.position = Vector2(120, 60)
+		gh.stop_until = Game.now() + 2000
+		hero.position = Vector2(120 + way.x * 180, 240)
+		hero.touch_move = way
+		await frames(24)
+		ends.append(roundi(hero.position.x))
+	hero.touch_move = Vector2.ZERO
+	check(ends[0] > Stage.LEFT and ends[0] < Stage.LEFT + 9 and ends[1] < Stage.RIGHT and ends[1] > Stage.RIGHT - 9, "the arena is as wide as the screen: from %d to %d" % ends)
+	# a long beast strikes as far ahead as its jaws are drawn, and is met all along its body
 	var missed := []
 	for turn in 96:
 		hero.position = gh.position + Vector2.from_angle(turn * PI / 16.0) * gh.reach * [0.1, 0.5, 1.0][turn / 32]
@@ -481,7 +506,7 @@ func hound() -> void:
 	# all of its long body stays on the temple's floor, and Lio is safe from it nowhere: not at a wall, not in a corner
 	var outside := 0.0
 	var reached := []
-	for at in [Vector2(6, 41), Vector2(120, 41), Vector2(234, 170), Vector2(234, 303), Vector2(6, 303), Vector2(6, 110)]:
+	for at in [Vector2(-74, 41), Vector2(120, 41), Vector2(314, 170), Vector2(314, 303), Vector2(-74, 303), Vector2(-74, 110)]:
 		gh.position = Vector2(120, 170)
 		gh._rest(0)
 		hero.hp = 1000
@@ -500,7 +525,7 @@ func hound() -> void:
 	hero.safe_until = Game.now() + 100000
 	var trod := 0
 	var came := 0
-	for c in [Vector2(52, 105), Vector2(188, 193)]:
+	for c in [Vector2(7, 105), Vector2(233, 193)]:
 		for off in [Vector2(0, -34), Vector2(0, 40), Vector2(34, 0), Vector2(-34, 0)]:
 			gh.position = (c + off * 1.6).clamp(gh._room().position, gh._room().end)
 			hero.position = c - off
@@ -569,7 +594,7 @@ func hound() -> void:
 	check([Vector2(3, 24), Vector2(-6, 9), Vector2(0, 40), Vector2(40, 10), Vector2(0, -20)].map(gh.clear_of)
 		== [Vector2(0, -10), Vector2(0, -18), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], "who stands back where Lio would hide him")
 	var by_wall := []
-	for x in [120, 220]:
+	for x in [120, 300]:
 		gh.global_position = Vector2(x, 40)
 		by_wall.append(gh.clear_of(Vector2(0, 16)))
 	check(by_wall == [Vector2(22, 0), Vector2(-22, 0)], "or beside him, with a wall behind %s" % [by_wall])
@@ -664,7 +689,7 @@ func sentinel() -> void:
 	check(ss.attack == "bash" and hero.hp == 1000 - roundi(ss.damage * 1.2) and ss.position.x > 150 and not ss.crashes, "he rushes who is far, runs him down and stops past him %s" % ss.position)
 	await until(func(): return ss.state == "roll")
 	check(ss.marker.radius == Sentinel.WAVES[1], "he stamps, and the second wave goes further")
-	face_off.call(Vector2(190, 256), Vector2(-3, -76))
+	face_off.call(Vector2(235, 256), Vector2(-3, -76))
 	ss._brace(hero)
 	hero.position.x -= 60
 	await until(func(): return ss.state == "daze" or ss.state == "windup")
@@ -743,7 +768,7 @@ func bramblebeast() -> void:
 	var there := bb.position
 	await until(func(): return bb.state in ["halt", "daze"])
 	check(bb.position.distance_to(there) > 24.0 and bb.runs == 1, "then he wheels round and charges again %s" % bb.position)
-	stand_off.call(Vector2(188, 270), Vector2(0, -90))
+	stand_off.call(Vector2(233, 270), Vector2(0, -90))
 	bb._stampede(hero)
 	hero.position.x -= 70
 	await until(func(): return bb.state in ["halt", "daze"])
@@ -7958,6 +7983,23 @@ func o_middle() -> Vector2:
 
 
 func look() -> void:
+	# the screen lies on its side: whatever the window, whole pixels, and nothing of the arena beyond its edge
+	var wrong := []
+	for w in range(320, 4000, 37):
+		for h in range(200, 2200, 29):
+			var win := Vector2(w, h)
+			var k := Game.pixel(win)
+			var v := Vector2(Game.view_of(win))
+			if v.x < Game.LEAST.x - 1 or v.y < Game.LEAST.y - 1 or v.x > Game.MOST.x or v.y > Game.MOST.y:
+				wrong.append([win, v])
+			elif w >= Game.LEAST.x and h >= Game.LEAST.y and (v.x * k > w or v.y * k > h or scale_of(win, v) != k):
+				wrong.append([win, v, k, scale_of(win, v)])
+	check(wrong.is_empty(), "every window shows 540 x 304 to 900 x 456 px of it, each as whole pixels %s" % [wrong.slice(0, 4)])
+	# phones held on their side, a tablet, screens: the whole width is used, but for a pixel or two
+	var bars := {Vector2(2556, 1179): 6, Vector2(2340, 1080): 6, Vector2(2400, 1080): 6, Vector2(1334, 750): 4, Vector2(2360, 1640): 8, Vector2(1280, 720): 0, Vector2(1920, 1080): 0, Vector2(2560, 1440): 8, Vector2(3840, 2160): 14}
+	var wide := bars.keys().filter(func(b): return b.x - Game.view_of(b).x * Game.pixel(b) > bars[b])
+	check(wide.is_empty(), "no phone gets dark bars beside it %s" % [wide])
+
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
 	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106
 	var lm := Scenery.LightMap.new()
@@ -7976,7 +8018,7 @@ func look() -> void:
 	check(Game._cover.material == Game._dither, "lantern travel covers the screen with the Bayer dither")
 	await wait_for("overworld.gd", 900)
 	var win := Vector2(get_tree().root.size)
-	var big := minf(win.x / 360.0, win.y / 640.0) >= 2.0
+	var big := Game.pixel(win) >= 2
 	Game.toggle_crt()
 	await frames(2)
 	if big:

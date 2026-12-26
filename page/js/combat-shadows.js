@@ -158,7 +158,7 @@ function cbShadow(kind, i, elite) {
     nextAbility: 2500 + i * 600 + Math.random() * 2500,
     nextSwing: 1400 + i * 450 + Math.random() * 800, nextCharge: 3000 + Math.random() * 1500, orbit: Math.random() < 0.5 ? 1 : -1,
     orbAng: Math.random() * 360, seed: Math.floor(Math.random() * 1000) },
-    i >= SPOTS.length ? { x: 36 + (i * 67) % 168, y: CB.TOP + 26 + (i % 2) * 14 } : {});
+    i >= SPOTS.length ? { x: -20 + (i * 107) % 280, y: CB.TOP + 26 + (i % 2) * 14 } : {});
 }
 const cbShadowName = e => (e.elite ? 'elite ' : '') + SHADOW_FIGHT[e.shadow].name;
 // Lio in what a shadow's attack covers: a Step through it dodges, a Perfect Step counters

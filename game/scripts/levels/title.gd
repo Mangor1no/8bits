@@ -1,7 +1,8 @@
 extends Node2D
 ## The title screen (camera-and-screen skill): six parallax layers baked by art builders/extras.py, each
-## following the drifting view by its own share (sky 0.03 ... ground 1.0) and tiling every 720 px; the far
-## layers were hazed toward the sky behind their rows when baked. Any key or tap begins.
+## following the drifting view by its own share (sky 0.03 ... ground 1.0) and tiling every 960 px; the far
+## layers were hazed toward the sky behind their rows when baked. They stand on the foot of the screen, however
+## high it is. Any key or tap begins.
 
 var spawn_name := ""
 var layers := []                                      # [sprite, speed]
@@ -17,7 +18,6 @@ func _ready() -> void:
 		s.centered = false
 		s.region_enabled = true
 		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		s.region_rect = Rect2(0, 0, 360, 640)
 		add_child(s)
 		layers.append([s, float(l["speed"])])
 	var layer := CanvasLayer.new()
@@ -36,17 +36,21 @@ func _ready() -> void:
 
 func _process(_dt: float) -> void:
 	var cam_x := Game.now() / 1000.0 * 14.0           # the view drifts east
+	var all := Game.view()
 	for l in layers:
-		l[0].region_rect = Rect2(round(cam_x * l[1]), 0, 360, 640)
+		l[0].region_rect = Rect2(Vector2(round(cam_x * l[1]), l[0].texture.get_height() - all.y), all)
 	view.queue_redraw()
 
 
 func _draw_text() -> void:
-	FX.draw_text(view, "Keeper of the Light", Vector2(180, 150), Color8(0xFF, 0xD2, 0x7A), true)
-	FX.draw_text(view, "a tale of lanterns and shadows", Vector2(180, 172), Color8(0xE6, 0xDC, 0xC4), true)
+	var all := Game.view()
+	var mid := roundf(all.x / 2.0)
+	var top := roundf(all.y * 0.2)
+	FX.draw_text(view, "Keeper of the Light", Vector2(mid, top), Color8(0xFF, 0xD2, 0x7A), true)
+	FX.draw_text(view, "a tale of lanterns and shadows", Vector2(mid, top + 20), Color8(0xE6, 0xDC, 0xC4), true)
 	if (Game.now() / 600) % 2 == 0:
-		FX.draw_text(view, "Tap to begin", Vector2(180, 600), Color8(0xFF, 0xF6, 0xDC), true)
-	FX.draw_text(view, "V: CRT look", Vector2(180, 620), Color8(0x9A, 0x8F, 0xA8), true)
+		FX.draw_text(view, "Tap to begin", Vector2(mid, all.y - 38), Color8(0xFF, 0xF6, 0xDC), true)
+	FX.draw_text(view, "V: CRT look", Vector2(mid, all.y - 19), Color8(0x9A, 0x8F, 0xA8), true)
 
 
 func _unhandled_input(event: InputEvent) -> void:

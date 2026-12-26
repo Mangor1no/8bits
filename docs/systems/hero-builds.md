@@ -381,7 +381,7 @@ A local record of every finished save: class pair, title, Capstones, final Power
 
 ## 7. Light Arts
 
-Lio has up to **4 Light Arts**, plus his basic attack. Each Art has a button next to the attack button: tap to cast at the target, or drag to aim ([`combat.md`](combat.md#1-controls-portrait-two-thumbs)). With VIP auto-attack on, he casts them off cooldown by himself.
+Lio has up to **4 Light Arts**, plus his basic attack. Each Art has a button next to the attack button: tap to cast at the target, or drag to aim ([`combat.md`](combat.md#1-controls-landscape-two-thumbs)). With VIP auto-attack on, he casts them off cooldown by himself.
 
 | Slot | Unlocks at rank |
 |---|---|

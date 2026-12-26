@@ -87,7 +87,7 @@ case "$cmd" in
     rm -rf "$ROOT/.shots" && mkdir -p "$ROOT/.shots"
     # Xvfb started by hand: xvfb-run waits forever after Godot quits in this image.
     docker run --rm -v "$ROOT":/work -w /work/game --entrypoint sh "$IMAGE" -c \
-      "Xvfb :99 -screen 0 720x1280x24 >/dev/null 2>&1 & sleep 1; DISPLAY=:99 timeout 120 godot --rendering-driver opengl3 --resolution 720x1280 -- --shots 2>&1" \
+      "Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 & sleep 1; DISPLAY=:99 timeout 120 godot --rendering-driver opengl3 --resolution 1280x720 -- --shots 2>&1" \
       | grep -E 'SHOT|SCRIPT ERROR|Parse Error' || true
     ls "$ROOT/.shots" ;;
   web)

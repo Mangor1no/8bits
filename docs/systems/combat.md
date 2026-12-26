@@ -21,27 +21,26 @@
 
 ---
 
-## 1. Controls (portrait, two thumbs)
+## 1. Controls (landscape, two thumbs)
+
+The game is played with the phone on its side (since 2026-12-26; before, it stood upright). The arenas lie on their side, too: 400 px across and 304 deep, with what stands round them beside that.
 
 ```
-┌──────────────────────────────┐
-│ ♥ ███████████░░  Lv 23  ✦    │  ← Lio's HP · level · Resolve ready
-│ ◆◆◇  Arcana                  │  ← class gauge (§2)
-│ [Burn][Haste]      Wave 2/3  │  ← buffs · nest wave counter
-│ ═════ THE MARSHMOTHER ═════  │  ← boss bar (lairs only)
-│                              │
-│         FIELD VIEW           │
-│   (camera follows Lio, eases │
-│    out ~1 tile in a fight)   │
-│                              │
-│                    (Art2)    │
-│              (Art1)    (Art3)│
-│  ( ◯ )        (»)  ( ⚔ )     │  ← joystick · STEP · ATTACK
-│ [🧪3]   [AUTO]       (Art4)  │  ← potion · auto (VIP)
-└──────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────┐
+│ ♥ ███████████░░  Lv 23  ✦        Wave 2/3               [AUTO] (☰) │  ← Lio's HP · level · Resolve ready · nest wave counter · auto (VIP) · menu
+│ ◆◆◇  Arcana   [Burn][Haste]                                        │  ← class gauge (§2) · buffs
+│                                                                    │
+│                            FIELD VIEW                              │
+│              (the camera follows Lio, or shows the                 │
+│                   whole arena where it fits)              (Art2)   │
+│                                                     (Art1)  (Art3) │
+│                                                                    │
+│   ( ◯ )                                             (»)  ( ⚔ )     │  ← joystick · STEP · ATTACK
+│                  ═════ THE MARSHMOTHER ═════       [🧪3]  (Art4)   │  ← boss bar between the thumbs (lairs only) · potion
+└────────────────────────────────────────────────────────────────────┘
 ```
 
-When a nest wakes, the bottom bar (Bag, Build, Map, Quests) slides away and the combat buttons slide in; they leave again a moment after the fight ends. Exploring uses the overworld controls ([`overworld.md`](overworld.md#2-controls-portrait-one-hand)).
+When a nest wakes, the menu buttons (Bag, Build, Map, Quests) make way for the combat buttons; those leave again a moment after the fight ends. Exploring uses the overworld controls ([`overworld.md`](overworld.md#2-controls-landscape)).
 
 | Control | How |
 |---|---|

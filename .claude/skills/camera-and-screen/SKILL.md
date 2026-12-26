@@ -18,9 +18,23 @@ the prompts.
 - **Title screen** (`levels/title.gd`): six parallax layers baked by `extras.py` (sky 0.03 ... ground 1.0, tiling 720 px), the far ones hazed toward the sky behind their rows and stepped into bands.
 - **CRT** (V): `shaders/crt.gdshader` at the window's real pixels (the stretch switches to canvas_items while it is on); only from 2x up.
 
+## The view and the arenas (landscape since 2026-12-26: "we are changing the game perspective from vertical to horizontal")
+- **The view** is 640 × 360 on a 16:9 screen. Other screens see more or less of the world at the same whole scale: `Game.view_of(window)` gives at least 540 × 304 and at
+  most 900 × 456, so no phone gets bars. Nothing may be placed by a number from the left or the top alone: take `Game.view()`.
+- **Every area** is larger than the widest view (960 × 480), so its end is never seen.
+- **An arena lies on its side, too**: its ground is 400 × 304, x −80 to 320 with its middle at x = 120 (`Stage` in `levels/stage.gd`; `CB.L`, `CB.R`, `CB.MID` on the page). An upright
+  arena in the middle of a wide screen still looked like an upright game: seen in a mock-up before anything was built.
+- **Round the ground stands what belongs there**, painted by the arena's own painter into one still picture of 800 × 400 px whose corner is at (−280, −48): `art/src/lib/wide.py` has the
+  measures, `lay` (in the fight's own measures) and `into_night`, which darkens it in seven dithered steps from the ground's edge out. Things that stop him stand
+  in a row at the edge (the temple's broken columns), bigger ones further out; the ground's own ragged edge reaches a few pixels into the field. Nothing painted into the
+  field may look as if he had to walk round it, and at its foot only low bushes stand, or he would walk over them.
+- What moves is painted for the field only (400 × 304 a picture), and no sheet has a side over 4096 px.
+- **The preview page's stage** is 540 × 304 (x −150 to 390) and may be cut to 400 at both sides where there is no room (`fitStage`), so the HUD keeps to the field.
+- To widen a fight: what kept to an edge keeps its distance from it (0 → −80, 240 → 320); what was spread over the ground is spread again (x' = 120 + (x − 120) × 5/3); what is measured from him
+  or from Lio stays as it is.
+
 ## Our choices
-- Camera: the article's view is 128 × 128. Scale to ours (the 360 px wide portrait view, or the
-  combat stage's 240 × 304). The overworld uses a dead zone plus look-ahead; boss fights use a
+- Camera: the article's view is 128 × 128. Scale to ours (below). The overworld uses a dead zone plus look-ahead; boss fights use a
   point of interest. Round the camera when drawing, add shake to the offset, and **don't zoom by
   fractions** (whole steps or none).
 - Transitions: the **iris** into lairs and nests and for lantern-post fast travel (centred on the

@@ -15,19 +15,29 @@ function setupArts() {
   artPick = makePick('artlist', 'Light Art', [...Object.values(ARTS.moves).map(m => [m.class, m.arts]), ['Story Arts', STORY_ARTS]]
     .map(([title, arts]) => [title, arts.map(a => [a.id, a.name, slot(a)])]), selectArt);
   const c = $('artCanvas');
-  c.width = CB.W; c.height = CB.H;
+  c.width = STAGE.W; c.height = STAGE.H;
   artCtx = c.getContext('2d'); artCtx.imageSmoothingEnabled = false;
   selectArt(artFind(state.art) ? state.art : ARTS.moves.knight.arts[0].id);
 }
-function selectArt(id) {
-  state.art = id;
+function artCard(id) {
   const [st, a] = artFind(id);
-  artPick.set(id);
   const tags = [`Cooldown ${a.cooldown_s} s`, `Action: ${titled(a.action)}`, ...(a.vfx || []).map(v => 'Effect: ' + v),
     ...(a.projectiles || []).map(p => 'Projectile: ' + p), ...(a.summon ? ['Summon: ' + a.summon] : [])];
   const who = st === 'any' ? 'any weapon' : `${ARTS.moves[st].class} ${a.slot === 'Affinity' ? 'Affinity Art' : 'Art ' + a.slot}`;
-  $('artcard').innerHTML = `<h2>${a.name}</h2><div class="from">${st === 'any' ? a.slot + ' &middot; ' : ''}${who}</div>` +
+  return `<h2>${a.name}</h2><div class="from">${st === 'any' ? a.slot + ' &middot; ' : ''}${who}</div>` +
     `<p>${a.does[0].toUpperCase() + a.does.slice(1)}.</p><p><i>Surged:</i> ${a.surged}.</p><div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>`;
+}
+function fitArts() {
+  fitStage($('artCanvas'), STAGE.LEAST);
+  if (fitArts.wide === innerWidth) return;
+  fitArts.wide = innerWidth;
+  roomFor($('artcard'), [...Object.values(ARTS.moves).flatMap(m => m.arts), ...STORY_ARTS].map(a => artCard(a.id)));       // the log under it keeps its place, whatever the Art
+}
+function selectArt(id) {
+  state.art = id;
+  const [st] = artFind(id);
+  artPick.set(id);
+  $('artcard').innerHTML = artCard(id);
   const ws = CLASSES.filter(([, s2]) => st === 'any' || s2 === st).map(([l, , w]) => [l, w.map(x => [x, titled(x)])]);
   const keep = $('artWeapon').value;
   fillSelect($('artWeapon'), ws, ws.some(([, w]) => w.some(([x]) => x === keep)) ? keep : st === 'any' ? 'broadsword' : STANCE_PICK[st]);
@@ -39,7 +49,7 @@ let artCtx = null;
 function artShowCast(a) {
   const log = cb.log; cbReset(); cb.log = log; artShow.cb = cb;
   const h = cb.hero, deg = [-90, 0, 90, 180][artShow.n++ % 4], [ux, uy] = uv(deg), [px, py] = [-uy, ux];
-  h.x = CB.W / 2; h.y = Math.round((CB.TOP + CB.H) / 2) + 6; h.aim = deg; h.face = dirOf8(deg);
+  h.x = CB.MID; h.y = Math.round((CB.TOP + CB.H) / 2) + 6; h.aim = deg; h.face = dirOf8(deg);
   const spots = [[40, 0], [56, -24], [56, 24], [88, -12], [88, 14]];
   cb.enemies.forEach((e, k) => {
     let [f, sd] = spots[k];

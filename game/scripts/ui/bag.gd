@@ -11,7 +11,6 @@ signal closed
 
 const W := 222
 const H := 172
-const ORIGIN := Vector2(69, 220)
 const INK := Color8(0xFF, 0xF6, 0xDC)
 const OUTLINE := Color8(0x2B, 0x22, 0x30)
 
@@ -58,13 +57,17 @@ func _ready() -> void:
 			potions[n] = p
 
 
+func origin() -> Vector2:
+	return ((Game.view() - Vector2(W, H)) / 2.0).round() - Vector2(0, 4)       # (a line of text stands under it)
+
+
 func land_at(n: int) -> int:
 	return 380 + 150 * (n - reveal_from) if reveal_from >= 0 and n >= reveal_from else -1
 
 
 func _window_y() -> float:
 	var t := Game.now() - opened_at
-	return ORIGIN.y + (6.0 - 6.0 * clampf(t / 220.0, 0.0, 1.0)) if reveal_from >= 0 else ORIGIN.y
+	return origin().y + (6.0 - 6.0 * clampf(t / 220.0, 0.0, 1.0)) if reveal_from >= 0 else origin().y
 
 
 func _process(dt: float) -> void:
@@ -90,7 +93,7 @@ func _landed(n: int) -> void:
 
 
 func _slot_pos(n: int) -> Vector2:
-	return Vector2(ORIGIN.x + 20 + 37 * (n % 5), _window_y() + 22 + 37 * (n / 5))
+	return Vector2(origin().x + 20 + 37 * (n % 5), _window_y() + 22 + 37 * (n / 5))
 
 
 func _nine(pos: Vector2, size: Vector2) -> void:
@@ -122,7 +125,7 @@ func _nine(pos: Vector2, size: Vector2) -> void:
 func _draw_bag() -> void:
 	buttons.clear()
 	var t := Game.now() - opened_at
-	var pos := Vector2(ORIGIN.x, round(_window_y()))
+	var pos := Vector2(origin().x, round(_window_y()))
 	_nine(pos, Vector2(W, H))
 	view.draw_texture(plate, pos + Vector2((W - 64) / 2, -7))
 	FX.draw_text(view, "Bag", pos + Vector2(W / 2, -6), INK, true)

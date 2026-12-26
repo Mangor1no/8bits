@@ -2,7 +2,7 @@
 
   sprites/overworld/<id>-ground.png   flat ground: the cottage pack's grass/dirt autotile pieces (a dual grid,
                                       tiles-and-mapgen) recoloured to the region's ramps, a winding path, baked
-                                      ice, lava banks lit in 3 hard bands (color-cycling)
+                                      ice, lava banks lit in 3 hard bands (color-cycling); the road runs from west to east
   sprites/overworld/<id>-props.png    standing things from the packs' shadow-less sets, packed
   sprites/overworld/<id>-water.png    distance from land, 8 bits (d / 32), on water pixels only: the game's
                                       water shader draws depth bands, waves and foam from it (pixel-water)
@@ -26,10 +26,10 @@ from PIL import Image, ImageFilter
 from scipy import ndimage
 
 from builders.common import ROOT, out
-from builders.overworld_assets import DIRT, GRASS_OF_MASK, VENDOR, DETAILS
+from builders.overworld_assets import DIRT, GRASS_OF_MASK, VENDOR, DETAILS, LINE, NORTH, WEST
 from lib.tmx import Map
 
-W, H, T = 432, 656, 16
+W, H, T = 960, 480, 16                                # a landscape screen, wider and higher than any view (Game.MOST in the game)
 COLS, ROWS = W // T, H // T
 P = lambda *p: os.path.join(VENDOR, *p)
 TREES = P('trees', 'PNG', 'Assets_separately', 'Trees')
@@ -47,22 +47,22 @@ CAMPFIRE = P('fields-tileset', '3 Animated Objects', '2 Campfire', '2.png')     
 
 REGIONS = {
     'mossback': {
-        'name': 'Mossback Hills', 'seed': 4, 'path_x': 13,
+        'name': 'Mossback Hills', 'seed': 4, 'path_y': 16,
         'grass': ['#34452a', '#475c2e', '#5e7335', '#7a8a40', '#98a04e', '#bab768'],
         'dirt': ['#5a4232', '#6e523c', '#846548', '#9a7a58', '#b39270'],
-        'water': {'kind': 'pond', 'at': (118, 300), 'r': (70, 44),
+        'water': {'kind': 'pond', 'at': (400, 152), 'r': (84, 44),
                   'colours': ['#1d3a44', '#2e6468', '#3f8484', '#5d9fa6', '#8fc8c0', '#d8f0e4']},
         'border': [(TREES, 'Autumn_tree*'), (TREES, 'Moss_tree*'), (TREES, 'Fruit_tree*')],
         'big': [(TREES, 'Autumn_tree2'), (TREES, 'Moss_tree3'), (ROCKS, 'Rock1_1_no_shadow'), (ROCKS, 'Rock2_1_no_shadow')],
         'small': [(BUSHES, 'Autumn_bush*'), (BUSHES, 'Fern*'), (BUSHES, 'Bush_orange_flowers*'), (FOREST, 'Chanterelles*'),
                   (ROCKS, 'Rock1_[345]_no_shadow')],
-        'tufts': 70, 'wind': True, 'wang': True, 'foes': ['thorn-boar', 'dusk-hare', 'bramble-snake', 'thorn-boar'], 'people': 'mossback',
+        'tufts': 115, 'wind': True, 'wang': True, 'foes': ['thorn-boar', 'dusk-hare', 'bramble-snake', 'thorn-boar'], 'people': 'mossback',
     },
     'saltmere': {
-        'name': 'The Fogbound Road', 'seed': 7, 'path_x': 8,
+        'name': 'The Fogbound Road', 'seed': 7, 'path_y': 10,
         'grass': ['#a88a58', '#bd9e68', '#cfb27a', '#ddc28c', '#e9d4a4', '#f4e6c4'],
         'dirt': ['#8a7660', '#9c8870', '#ae9a80', '#c0ac92'],
-        'water': {'kind': 'sea', 'coast': 0.62,
+        'water': {'kind': 'sea', 'coast': 0.67,
                   'colours': ['#1c4a80', '#226296', '#348cb0', '#60bec4', '#96d6da', '#ecf6f4']},
         'border': [(TREES, 'Palm_tree1_*'), (TREES, 'Palm_tree2_*')],
         'big': [(ROCKS, 'Rock3_1_no_shadow'), (ROCKS, 'Rock4_1_no_shadow'), (RUINS, 'Sand_ruins[12]')],
@@ -72,10 +72,10 @@ REGIONS = {
         'wind': True, 'foes': ['fog-crab', 'drowned-lantern', 'fog-crab', 'net-wraith'], 'people': 'saltmere',
     },
     'frostpeak': {
-        'name': 'The Frozen Pass', 'seed': 10, 'path_x': 12,
+        'name': 'The Frozen Pass', 'seed': 10, 'path_y': 16,
         'grass': ['#7e90b8', '#9cb0d4', '#bccce6', '#d8e2f2', '#eef3fb', '#f8faff'],
         'dirt': ['#6a7088', '#7e869e', '#949cb4', '#aab2c8'],
-        'ice': {'at': (310, 250), 'r': (74, 46)},
+        'ice': {'at': (600, 142), 'r': (100, 44)},
         'bare': {'grass': ['#3e4a3c', '#4c5a48', '#5c6a56', '#6e7c66', '#828e78', '#98a08a'],
                  'dirt': ['#4c4a50', '#5c5a60', '#6e6c72', '#828088']},
         'border': [(TREES, 'Snow_tree*'), (TREES, 'Snow_christmass_tree*')],
@@ -84,18 +84,18 @@ REGIONS = {
         'weather': 'snow', 'foes': ['frost-wolf', 'snow-shade', 'ice-bat', 'frost-wolf'], 'people': 'frostpeak',
     },
     'embermines': {
-        'name': 'The Ember Mines', 'seed': 13, 'path_x': 12,
+        'name': 'The Ember Mines', 'seed': 13, 'path_y': 14,
         'grass': ['#2a2430', '#362e3c', '#443a48', '#544858', '#665868', '#7a6a7a'],
         'dirt': ['#3c2a2c', '#4c3434', '#5c403c', '#6e4c44'],
-        'lava': {'y': 0.40, 'amp': 30, 'half': 13},
+        'lava': {'x': 0.46, 'amp': 34, 'half': 14},
         'border': [(TREES, 'Burned_tree*'), (CRYSTALS, 'Dark_red_ crystal[12]'), (CRYSTALS, 'Black_crystal[12]')],
         'big': [(CRYSTALS, 'Red_crystal1'), (CRYSTALS, 'Red_crystal2'), (ROCKS, 'Rock2_1_no_shadow')],
         'small': [(CRYSTALS, 'Red_crystal[34]'), (CRYSTALS, 'Dark_red_ crystal[34]'), (CRYSTALS, 'Yellow_crystal[34]'),
                   (ROCKS, 'Rock2_[345]_no_shadow'), (BUSHES, 'Burned_tree*')],
-        'fires': 4, 'dark': '#3a2e48', 'foes': ['slag-imp', 'cinder-slime', 'mine-shade', 'sand-scorpion'], 'people': 'embermines',
+        'fires': 7, 'dark': '#3a2e48', 'foes': ['slag-imp', 'cinder-slime', 'mine-shade', 'sand-scorpion'], 'people': 'embermines',
     },
     'concord': {
-        'name': 'Concord, Seventy Years Ago', 'seed': 16, 'path_x': 12,
+        'name': 'Concord, Seventy Years Ago', 'seed': 16, 'path_y': 14,
         'grass': ['#5a5240', '#6e6650', '#837a62', '#988e74', '#ada288', '#c4b8a0'],
         'dirt': ['#6a604e', '#7c7260', '#908672', '#a49a86'],
         'tint': ['#3c3428', '#564c3c', '#706450', '#8c7e66', '#a89a80', '#c8bca0', '#e6dcc4'],
@@ -105,17 +105,17 @@ REGIONS = {
         'wind': True, 'wfc': True, 'foes': ['page-wraith', 'silent-ghost', 'ink-shade', 'net-wraith'], 'people': 'aldric',
     },
     'sylvanreach': {
-        'name': 'Thornwall', 'seed': 19, 'path_x': 13,
+        'name': 'Thornwall', 'seed': 19, 'path_y': 15,
         'grass': ['#1c3632', '#26463c', '#305846', '#3e6c50', '#52825e', '#6c9a70'],
         'dirt': ['#3c3240', '#4c4048', '#5c5054', '#6e6262'],
         'border': [(FOREST, 'Willow*'), (FOREST, 'Curved_tree*'), (TREES, 'Tree[123]'), (FOREST, 'Mega_tree1')],
         'big': [(FOREST, 'Luminous_tree*'), (FOREST, 'Light_balls_tree*'), (RUINS, 'Blue-gray_ruins[12]'), (FOREST, 'Tree_idol_deer')],
         'small': [(FOREST, 'Beige_green_mushroom[23]'), (FOREST, 'White-red_mushroom[23]'), (BUSHES, 'Fern*'),
                   (BUSHES, 'Bush_blue_flowers*'), (RUINS, 'Blue-gray_ruins[45]')],
-        'tufts': 90, 'wind': True, 'weather': 'fireflies', 'foes': ['rot-treant', 'rot-stag', 'shadow-crow', 'ink-moth'], 'people': 'sylvanreach',
+        'tufts': 145, 'wind': True, 'weather': 'fireflies', 'foes': ['rot-treant', 'rot-stag', 'shadow-crow', 'ink-moth'], 'people': 'sylvanreach',
     },
     'heart-of-night': {
-        'name': 'The Heart of Night', 'seed': 26, 'path_x': 12,
+        'name': 'The Heart of Night', 'seed': 26, 'path_y': 14,
         'grass': ['#0a0810', '#100c18', '#16121f', '#1e1828', '#2a2236', '#3a2f4a'],
         'dirt': ['#05040a', '#0a0810', '#100c18', '#16121f'],
         'border': [(TREES, 'Burned_tree*'), (CRYSTALS, 'Black_crystal[12]'), (CRYSTALS, 'Violet_crystal[12]')],
@@ -134,10 +134,10 @@ ORDER = ['mae-house', 'mossback', 'saltmere', 'frostpeak', 'embermines', 'concor
 # The remaining techniques, placed per area: fish in the pond, a sprite-stacked boat on the sea, cave spiders on
 # IK legs, the rune circle's colour cycling.
 EXTRAS = {
-    'mossback': {'flock': {'kind': 'fish', 'centre': [118, 300], 'swing': [40, 14]}},
-    'saltmere': {'boat': {'path': [[352, 120], [380, 330], [356, 560]]}},
-    'embermines': {'spiders': [[90, 470], [320, 520], [250, 140]]},
-    'heart-of-night': {'rune': [216, 330]},
+    'mossback': {'flock': {'kind': 'fish', 'centre': [400, 152], 'swing': [48, 14]}},
+    'saltmere': {'boat': {'path': [[130, 420], [470, 398], [850, 428]]}},
+    'embermines': {'spiders': [[250, 130], [610, 390], [760, 120]]},
+    'heart-of-night': {'rune': [500, 250]},
 }
 
 # Each area's three lairs, by chapter (docs/systems/overworld.md): the lantern post's menu lists them.
@@ -403,21 +403,21 @@ class Area:
 
     # ------------------------------------------------------------------ ground
     def path(self):
-        cx = self.cfg['path_x']
-        self.path_cols = []
-        for j in range(ROWS + 1):
-            want = self.cfg['path_x'] + round(2.4 * math.sin(j / 4.3 + self.cfg['seed']))
-            cx += (want > cx) - (want < cx)
-            self.path_cols.append(cx)
-            for i in range(cx, cx + 3):
+        cy = self.cfg['path_y']
+        self.path_rows = []
+        for i in range(COLS + 1):
+            want = self.cfg['path_y'] + round(2.4 * math.sin(i / 4.3 + self.cfg['seed']))
+            cy += (want > cy) - (want < cy)
+            self.path_rows.append(cy)
+            for j in range(cy, cy + 3):
                 self.grass[(i, j)] = False
-        for j, cx in enumerate(self.path_cols):      # keep things off the path (and a step either side)
-            y0, y1 = max(0, j * T - 8), min(H, j * T + T + 8)
-            self.free[y0:y1, max(0, cx * T - 18):min(W, (cx + 3) * T + 18)] = False
+        for i, cy in enumerate(self.path_rows):      # keep things off the path (and a step either side)
+            x0, x1 = max(0, i * T - 8), min(W, i * T + T + 8)
+            self.free[max(0, cy * T - 18):min(H, (cy + 3) * T + 18), x0:x1] = False
 
-    def path_x(self, y):
-        j = min(len(self.path_cols) - 1, max(0, int(y // T)))
-        return (self.path_cols[j] + 1.5) * T
+    def path_y(self, x):
+        i = min(len(self.path_rows) - 1, max(0, int(x // T)))
+        return (self.path_rows[i] + 1.5) * T
 
     def ground(self):
         m = self.m
@@ -492,8 +492,8 @@ class Area:
             mask = self._blob(*w['at'], *w['r'])
         else:
             yy, xx = np.mgrid[0:H, 0:W]
-            coast = W * w['coast'] + 18 * np.sin(yy / 57.0) + 9 * np.sin(yy / 23.0 + 1)
-            mask = xx > coast
+            coast = H * w['coast'] + 18 * np.sin(xx / 57.0) + 9 * np.sin(xx / 23.0 + 1)
+            mask = yy > coast
         self.wet |= mask
         self.free &= ~ndimage.binary_dilation(mask, iterations=10)
         self._set_dirt_under(mask)
@@ -548,11 +548,11 @@ class Area:
         if not c:
             return
         yy, xx = np.mgrid[0:H, 0:W]
-        mid = H * c['y'] + c['amp'] * np.sin(xx / 61.0 + 0.7) + 8 * np.sin(xx / 23.0)
-        half = c['half'] + 3 * np.sin(xx / 17.0)
-        mask = np.abs(yy - mid) < half
-        bx = self.path_x(H * c['y'])
-        mask &= ~(np.abs(xx - bx) < 22)               # a rock bridge where the path crosses
+        mid = W * c['x'] + c['amp'] * np.sin(yy / 61.0 + 0.7) + 8 * np.sin(yy / 23.0)
+        half = c['half'] + 3 * np.sin(yy / 17.0)
+        mask = np.abs(xx - mid) < half
+        by = self.path_y(W * c['x'])
+        mask &= ~(np.abs(yy - by) < 25)               # a rock bridge where the path crosses
         self.wet |= mask
         self.free &= ~ndimage.binary_dilation(mask, iterations=10)
         self._set_dirt_under(mask)
@@ -576,10 +576,10 @@ class Area:
         ramp.save(out('sprites', 'overworld', f'{self.id}-lava-ramp.png'))
         self.data['lava'] = {'index': f'overworld/{self.id}-lava.png', 'ramp': f'overworld/{self.id}-lava-ramp.png',
                              'steps_per_s': 12}
-        for x in range(20, W, 70):                     # the river glows
-            ys = np.nonzero(mask[:, x])[0]
-            if len(ys):
-                self.lights.append([x, int(ys.mean()), 70, '#ff8a3d'])
+        for y in range(20, H, 70):                     # the river glows
+            xs = np.nonzero(mask[y])[0]
+            if len(xs):
+                self.lights.append([int(xs.mean()), y, 70, '#ff8a3d'])
 
     def light_banks(self):
         """Rock beside the lava moves toward red-brown in 3 hard bands (85%, 60%, 35%)."""
@@ -620,16 +620,16 @@ class Area:
                 radius[y, x] = rng.uniform(r0, r1) * grow
             d, (iy, ix) = ndimage.distance_transform_edt(~seeds, return_indices=True)
             return (d + noise * 2.5) / np.maximum(radius[iy, ix], 0.5)
-        first = clusters(270, 0.7, 2.6)
-        second = clusters(440, 0.8, 2.8)
+        first = clusters(440, 0.7, 2.6)
+        second = clusters(720, 0.8, 2.8)
         stage = np.full((H, W), 4, np.uint8)
         stage[(shelter < 0.45) & (noise > 0.0)] = 3
         stage[(first / 3.2 <= 1) | (second / 2.2 <= 1)] = 3
         stage[(first / 2.4 <= 1) | (second / 1.6 <= 1)] = 2
         stage[first <= 1] = 1
         never = np.zeros((H, W), bool)
-        for j, cx in enumerate(self.path_cols):          # the trodden path keeps clear
-            never[max(0, j * T - 4):min(H, j * T + T + 4), max(0, cx * T + 4):min(W, (cx + 3) * T - 4)] = True
+        for i, cy in enumerate(self.path_rows):          # the trodden path keeps clear
+            never[max(0, cy * T + 4):min(H, (cy + 3) * T - 4), max(0, i * T - 4):min(W, i * T + T + 4)] = True
         if hasattr(self, 'ice_mask'):
             never |= self.ice_mask
         stage[never] = 0
@@ -706,6 +706,9 @@ class Area:
         fy0, fy1 = max(0, by - 10), min(H, by + 2)
         if fx1 <= fx0 or fy1 <= fy0 or (not force and not self.free[fy0:fy1, fx0:fx1].all()):
             return False
+        road = self.path_y((fx0 + fx1) / 2) + 24
+        if not force and by > road and y + im.height * .12 < road:      # south of the road: it may not hide it
+            return False
         self.free[max(0, by - 14 - gap):min(H, by + gap), max(0, x - gap):min(W, x + im.width + gap)] = False
         f = _foot(im) if block else None
         blocks = [[x + f[0], y + f[1], f[2], f[3]]] if f else []
@@ -730,10 +733,9 @@ class Area:
             self.place(rng.choice(border), x + rng.randint(-4, 4), rng.randint(44, 66))
         for y in range(110, H - 30, 46):
             self.place(rng.choice(border), rng.randint(6, 28), y + rng.randint(-8, 8))
-            if 'water' not in cfg or cfg['water']['kind'] != 'sea':
-                self.place(rng.choice(border), W - rng.randint(6, 28), y + rng.randint(-8, 8))
-        for _ in range(200):
-            if len(self.props) > 60:
+            self.place(rng.choice(border), W - rng.randint(6, 28), y + rng.randint(-8, 8))
+        for _ in range(400):
+            if len(self.props) > 100:
                 break
             pool = big if rng.random() < 0.3 else small
             x, y = rng.randint(30, W - 30), rng.randint(90, H - 30)
@@ -744,7 +746,7 @@ class Area:
             d = ndimage.distance_transform_edt(~self.wet)
             ys, xs = np.nonzero((d > 6) & (d < 14))
             for k in rng.sample(range(len(ys)), min(400, len(ys))):
-                if sum(1 for p in self.props if p[0] in shore) >= 8:
+                if sum(1 for p in self.props if p[0] in shore) >= 14:
                     break
                 self.place(rng.choice(shore), int(xs[k]), int(ys[k]), gap=18, block=False)
 
@@ -808,8 +810,8 @@ class Area:
                 ruins[max(0, base - 12):min(H, base + 12), max(0, x - 8):min(W, x + im.width + 8)] = True
         on_path = ~self.free & ~self.wet & ~ndimage.binary_dilation(ruins, iterations=2)
         path_px = np.zeros((H, W), bool)
-        for j, cx in enumerate(self.path_cols):
-            path_px[max(0, j * T):min(H, j * T + T), max(0, cx * T + 6):min(W, (cx + 3) * T - 6)] = True
+        for i, cy in enumerate(self.path_rows):
+            path_px[max(0, cy * T + 6):min(H, (cy + 3) * T - 6), max(0, i * T):min(W, i * T + T)] = True
         def allowed(sx, sy):
             x0, y = sx * S, y0 + sy * S
             cell = (slice(y, y + S), slice(x0, x0 + S))
@@ -868,26 +870,25 @@ class Area:
         self.tuft_sprites, self.tuft_at = sprites, at
 
     def post_and_spawn(self):
-        y = H - 64
-        px = self.path_x(y)
+        x = 84                                          # where the road comes in, the lantern post beside it
+        y = round(self.path_y(x + 34)) - 28
         lamp = Image.open(LAMP).convert('RGBA')
-        self.free[max(0, y - 40):min(H, y + 20), max(0, int(px - 60)):min(W, int(px + 70))] = True
-        self.place(lamp, px + 34, y, gap=4)
-        self.data['post'] = [round(px + 34), y]
-        self.lights.append([round(px + 34), y - 30, 56, '#ffd27a'])
-        self.data['spawns'] = {'post': [round(px), y + 8], 'start': [round(px), y + 8]}
-        self.free[max(0, y - 70):min(H, y + 40), max(0, int(px - 80)):min(W, int(px + 90))] = False
+        self.free[max(0, y - 40):y + 20, x - 30:x + 100] = True
+        self.place(lamp, x + 34, y, gap=4)
+        self.data['post'] = [x + 34, y]
+        self.lights.append([x + 34, y - 30, 56, '#ffd27a'])
+        self.data['spawns'] = {'post': [x, round(self.path_y(x)) + 4], 'start': [x, round(self.path_y(x)) + 4]}
+        self.free[max(0, y - 60):y + 70, 0:x + 110] = False
 
     def people_and_foes(self, cast):
         rng = self.rng
         people = [p for p in cast['people'] if p['region'] == self.cfg['people']][:5]
         placed = []
-        y0 = H - 150
         for k, p in enumerate(people):
             for _ in range(60):
-                x = self.path_x(y0) + rng.choice([-1, 1]) * rng.randint(40, 120)
-                y = y0 + rng.randint(-50, 40)
-                if 20 < x < W - 20 and not self.wet[int(y), int(x)] and all(abs(x - a) + abs(y - b) > 36 for a, b in placed):
+                x = rng.randint(170, 380)
+                y = self.path_y(x) + rng.choice([-1, 1]) * rng.randint(44, 104)
+                if 40 < y < H - 20 and not self.wet[int(y), int(x)] and all(abs(x - a) + abs(y - b) > 36 for a, b in placed):
                     placed.append((x, y))
                     self.data.setdefault('people', []).append({**{k2: p[k2] for k2 in ('name', 'sheet', 'frame', 'anchor', 'dirs', 'anims')},
                                                                'pos': [round(x), round(y)], 'dir': 'down'})
@@ -897,7 +898,7 @@ class Area:
             self.data['fog'] = True
         for kind in self.cfg['foes']:
             for _ in range(80):
-                x, y = rng.randint(50, W - 50), rng.randint(110, H - 240)
+                x, y = rng.randint(440, W - 60), rng.randint(100, H - 50)
                 if not self.wet[y, x] and all(abs(x - a) + abs(y - b) > 70 for a, b, _k in foes):
                     foes.append((x, y, kind))
                     break
@@ -1049,10 +1050,11 @@ def build():
     with open(out('sprites', 'overworld', 'mae-house.json')) as f:
         cottage = json.load(f)
     _mark_post(cottage)
-    cottage['critters'] = [{'kind': 'rooster', 'pos': [180, 528]}, {'kind': 'rooster', 'pos': [292, 520]}]
-    cottage['chests'] = [{'pos': [128, 520], 'loot': True}]
-    cottage['flock'] = {'kind': 'birds', 'centre': [216, 170], 'swing': [150, 40]}
-    cottage['laundry'] = {'from': [170, 600], 'to': [250, 600]}
+    ox, oy = WEST * T, NORTH * T                        # where the cottage's own map lies in it
+    cottage['critters'] = [{'kind': 'rooster', 'pos': [180 + ox, 192 + oy]}, {'kind': 'rooster', 'pos': [292 + ox, 184 + oy]}]
+    cottage['chests'] = [{'pos': [128 + ox, 184 + oy], 'loot': True}]
+    cottage['flock'] = {'kind': 'birds', 'centre': [340, 170], 'swing': [190, 40]}
+    cottage['laundry'] = {'from': list(LINE[0]), 'to': list(LINE[1])}
     with open(out('sprites', 'overworld', 'mae-house.json'), 'w') as f:
         json.dump(cottage, f, indent=1)
     daynight.build()

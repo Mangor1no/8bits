@@ -1,6 +1,6 @@
 /* Keeper of the Light: the preview page (index.html).
    Colours, base, header, controls, cards, stages, the compass, the tabs; at the end what changes with the width.
-   Up to 599 px wide, or 500 px high: a phone. From 900 px: a stage with its card beside it. From 1200 px: the lists beside both.
+   Up to 599 px wide, or 500 px high: a phone. From 1200 px: the arena's buttons beside it, and the lists beside everything.
    ui.js uses the same widths, and sizes every canvas in whole pixels.
    Nothing may move when something is picked: boxes have fixed columns, and what has no fixed height comes last. */
 
@@ -83,7 +83,7 @@ label { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); 
 .tab { display: none; min-width: 0; margin-bottom: 32px; }
 .tab.on { display: block; }
 .stage { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--dusk); }
-.stage canvas { margin: 0 auto; border-radius: 4px; }
+.stage canvas { margin: 0 auto; border-radius: 4px; object-fit: cover; }
 .stage .fields { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 8px; margin-bottom: 8px; }
 .stage .status { margin-top: 6px; }
 .stage .fields, .stage .status { contain: inline-size; }        /* a stage is as wide as its canvas, whatever they say */
@@ -136,6 +136,8 @@ label { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); 
 /* ---- Combat */
 .side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 .side .fields { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.side .fields label { max-width: 100%; }
+.side .fields select { min-width: 0; }
 .pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .pad button { min-height: 48px; padding: 4px 8px; line-height: 1.25; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .pad button:active { border-color: var(--gold); }
@@ -163,6 +165,7 @@ label { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); 
 }
 
 /* ---- Maps */
+#tab-maps .stage { overflow-x: auto; }                  /* a map is 960 px wide, and never less than a screen pixel for each */
 #mapHead { margin-bottom: 8px; }
 #mapcard h3 { margin-top: 14px; }
 #mapcard p { margin-top: 14px; font-size: 13px; }
@@ -219,21 +222,29 @@ label { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); 
   .gal img { height: 160px; }
 }
 
-/* ==== from 900 px (or a phone on its side): a stage with its card beside it */
-@media (min-width: 900px), (min-width: 600px) and (max-height: 500px) and (pointer: coarse) {
-  .live { grid-template: auto 1fr / auto minmax(0, 1fr); align-items: start; }
-  .live > .stage { min-width: 380px; }
-  .live > .card { grid-area: 1 / 2 / span 2; }
-  .live > .log { grid-area: 2 / 1; }
+/* ==== from 1200 px: the arena's buttons beside it. A phone on its side: every fight's card, too; only a map takes the whole width */
+@media (min-width: 1200px), (min-width: 600px) and (max-height: 500px) and (pointer: coarse) {
+  #tab-combat .live { --beside: 276px; grid-template-columns: auto minmax(0, 1fr); align-items: start; }          /* with the gap (ui.js: fitStage) */
+  .pad { grid-template-columns: repeat(2, minmax(0, 1fr)); }                          /* an Art's name on one line, whatever the class */
+  #cbAttack, #cbStep, #cbDemo, #cbReset { grid-column: auto; }
+}
+@media (min-width: 900px) and (min-height: 500.02px), (min-width: 900px) and (pointer: fine) {
+  #tab-arts .live, #tab-foes .live { grid-template-columns: minmax(0, 1fr) 330px; align-items: start; }          /* under it the card, and the log beside that: neither moves the other */
+  #tab-arts .stage, #tab-foes .stage { grid-column: 1 / -1; }
 }
 @media (min-width: 600px) and (max-height: 500px) and (pointer: coarse) {
+  #tab-combat .live, #tab-arts .live, #tab-foes .live { --beside: 184px; }
+  #tab-arts .live, #tab-foes .live { grid-template: auto 1fr / auto minmax(0, 1fr); align-items: start; }
+  #tab-arts .live > .card, #tab-foes .live > .card { grid-area: 1 / 2 / span 2; }
+  #tab-arts .live > .log, #tab-foes .live > .log { grid-area: 2 / 1; }
   .brand .word { display: none; }
   .tabs { order: 0; flex: 0 1 auto; margin: 0; }
   .pad { position: sticky; top: 0; z-index: 1; padding: 6px 0; background: var(--night); }      /* the buttons stay beside the arena */
+  .pad button { padding: 4px 2px; font-size: 14px; }
 }
 @media (min-width: 900px) and (max-width: 1199.98px) {
-  .pad { grid-template-columns: repeat(2, minmax(0, 1fr)); }                          /* an Art's name on one line, whatever the class */
-  #cbAttack, #cbStep, #cbDemo, #cbReset { grid-column: auto; }
+  .side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pad, .side .fields, .side > :last-child { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) {
   #tab-chars.on { grid-template-columns: minmax(400px, 38%) minmax(0, 1fr); align-items: start; }
@@ -251,8 +262,6 @@ label { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); 
   .pick .step { display: none; }
   .pick .list { display: block; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--dusk); }
   .pick { position: sticky; top: calc(var(--top) + var(--gap)); max-height: calc(100vh - var(--top) - 2 * var(--gap)); overflow-y: auto; border-radius: 10px; }
-  .side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .pad, .side .fields, .side > :last-child { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

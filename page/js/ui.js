@@ -5,7 +5,6 @@
 // ---------------------------------------------------------------- sizes (the widths are style.css's)
 const PHONE = matchMedia('(max-width: 599.98px), (max-height: 500px) and (pointer: coarse)'), WIDE = matchMedia('(min-width: 900px)'),
   ROOMY = matchMedia('(min-width: 1100px)');
-const SIDE = 276;                                    // what a stage leaves for the card beside it, with the gap
 
 // How big art is shown: a whole number of screen pixels to each of its own (or it blurs), as big as fits, at most the Zoom.
 // A phone has no Zoom: there it is as big as fits.
@@ -16,14 +15,16 @@ function scaleFor(w, h, roomW, roomH = Infinity, most = wanted()) {
 }
 const showZoom = z => { $('zoomv').textContent = +z.toFixed(2) + 'x'; };      // what it came to, not what was asked for
 function sizeCanvas(c, z) { c.style.width = c.width * z + 'px'; c.style.height = c.height * z + 'px'; }
-// a canvas in a .stage: its .live says how wide it may get; on a phone on its side, the window how high
-function fitStage(c) {
+// a canvas in a .stage: its .live says how wide it may get, and how much to leave for what stands beside it (--beside); on a phone on its side, the window how high. `least`: so much of its width has to be
+// seen. With no room for more, both its sides are cut, by whole pixels (style.css: object-fit)
+function fitStage(c, least = c.width) {
   const live = c.closest('.live'), room = live.clientWidth;
   if (!room) return;                                 // its tab is not open
-  const two = getComputedStyle(live).gridTemplateColumns.includes(' '), box = getComputedStyle(c.parentElement);
+  const beside = parseFloat(getComputedStyle(live).getPropertyValue('--beside')) || 0, box = getComputedStyle(c.parentElement);
   const frame = 2 * (parseFloat(box.paddingLeft) + parseFloat(box.borderLeftWidth)), low = PHONE.matches && innerHeight <= 500;
-  const z = scaleFor(c.width, c.height, room - (two ? SIDE : 0) - frame, low ? innerHeight - 8 : Infinity);
+  const free = room - beside - frame, z = scaleFor(least, c.height, free, low ? innerHeight - 8 : Infinity);
   sizeCanvas(c, z); showZoom(z);
+  if (c.width > least) c.style.width = (c.width - 2 * Math.max(0, Math.ceil((c.width - free / z) / 2 - 0.01))) * z + 'px';
 }
 // makes a box as high as the longest text it may get, so that what stands under it never moves; gives that height
 function roomFor(el, texts) {

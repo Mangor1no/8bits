@@ -11,7 +11,7 @@
 | **NPCs** | Lio **talks to NPCs in person**: quests, gifts, shops, Trust scenes, chatter that changes every chapter. |
 | **Combat** | **Real time, on the map, controlled by the player**: move, attack, cast Light Arts. Monsters rise out of their **nests** when Lio walks into the nest's trigger zone. VIP owners get an **auto-attack** button (Lio attacks and casts by himself; the player still moves him). Full rules: [`combat.md`](combat.md). |
 | **Idle** | Stays, as a separate layer: **the Vigil**, an endless wave ladder that runs in the background and while the app is closed. |
-| **Orientation** | **Portrait**, one-handed. |
+| **Orientation** | **Landscape** (since 2026-12-26): the phone lies on its side, a thumb at each end. |
 | **Time** | In-game clock: 1 day = 24 real minutes of exploring. |
 | **Saving** | **At lantern posts** (and beds). See §8. |
 | **Cooking** | Yes: Mae's kitchen and campfires. See §7. |
@@ -47,25 +47,21 @@ Meanwhile, always: the Vigil earns in the background and offline.
 
 ---
 
-## 2. Controls (portrait, one hand)
+## 2. Controls (landscape)
 
 ```
-┌──────────────────────────────┐
-│ ☀ Morning  💰 1,240  💎 37   │  ← time of day, gold, diamonds
-│                              │
-│                              │
-│        OVERWORLD VIEW        │
-│     (Lio centered, camera    │
-│      follows, ~11 tiles      │
-│      wide × ~17 tall)        │
-│                              │
-│                              │
-│                              │
-├──────────────────────────────┤
-│ Vigil: Wave 1,284 ▲ +3/min   │  ← idle ticker (tap to open)
-│  ( ◯ )            [ TALK ]   │  ← joystick (optional) · context button
-│ [Bag] [Build] [Map] [Quests] │
-└──────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────┐
+│ ☀ Morning  💰 1,240  💎 37               [Bag][Build][Map][Quests] │  ← time of day, gold, diamonds · menus
+│                                                                    │
+│                                                                    │
+│                          OVERWORLD VIEW                            │
+│                     (Lio in the middle, the                        │
+│                       camera follows him)                          │
+│                                                                    │
+│                                                                    │
+│   ( ◯ )                                               [ TALK ]     │  ← joystick (optional) · context button
+│                   Vigil: Wave 1,284 ▲ +3/min                       │  ← idle ticker (tap to open)
+└────────────────────────────────────────────────────────────────────┘
 ```
 
 | Control | How |
@@ -75,9 +71,9 @@ Meanwhile, always: the Vigil earns in the background and offline.
 | **Interact** | Walk into an NPC or object, or tap it. A context button shows the action: **Talk**, **Gift**, **Read**, **Open**, **Fight**. |
 | **Inspect** | Long-press anything: **Flick comments on it** (one line). Cheap humor and hints. |
 | **Auto-walk** | Tap a quest in the log → Lio walks to the next marker. |
-| **Menus** | Bottom bar: Bag, Build, Map, Quests. Settings in the top corner. |
+| **Menus** | Top right corner: Bag, Build, Map, Quests, Settings. |
 
-In a fight the bottom bar slides away for the combat buttons (joystick, attack, Light Arts, potion, auto): see [`combat.md`](combat.md#1-controls-portrait-two-thumbs).
+In a fight the menu buttons make way for the combat buttons (joystick, attack, Light Arts, potion, auto): see [`combat.md`](combat.md#1-controls-landscape-two-thumbs).
 
 ---
 
@@ -147,7 +143,7 @@ Unlocks in **Ch 3**, when Lio relights the Great Lantern in the Keeper's Tower.
 - **Offline bonus:** Bramble's *Patience* lesson (Ch 5) gives **+5% offline earnings** for good; his Allied perk adds +2 h to the offline cap.
 - **Vigil loadout:** the build used for the Vigil (see [`hero-builds.md`](hero-builds.md#loadouts)). You can explore with one class while the Vigil runs the other.
 - **Rekindle (prestige)** resets **Vigil wave progress** (never the story, the map or the build) for permanent power.
-- **The Vigil ticker** sits above the bottom bar: current wave, rewards per minute. Tap it to watch the Vigil fight live.
+- **The Vigil ticker** sits at the foot of the screen, between the thumbs: current wave, rewards per minute. Tap it to watch the Vigil fight live.
 - Flick's offline notifications describe the Vigil (*"Held the tower all night. You're welcome. Legendary."*).
 
 ---
@@ -309,7 +305,7 @@ New asset types (see [`../characters/README.md`](../characters/README.md) for sp
 |---|---|
 | **Tiles** | 16 × 16, a tileset per region (Wickhaven, forest, hills, coast, marsh, snow, desert, mines, ruins, elf forest, night) |
 | **Overworld character sprites** | 16 × 24, **4 directions**, walk (4 frames each), idle (2), talk (2) |
-| **Camera** | 2× zoom on the 360 × 640 canvas: ~11 tiles wide × ~17 tall above the bottom bar |
+| **Camera** | The view is 640 × 360 on a 16:9 screen (at least 540 × 304, at most 900 × 456, whatever the phone): ~40 × 22 tiles. Every area is 960 × 480 px, so no view shows its end |
 | **Lio's class variants** | 6 weapon/stance sets (Knight, Breaker, Assassin, Archer, Mage, Artificer). Fights happen on the map, so the sprite that explores is the sprite that fights. |
 | **Combat effects, monsters, nests** | See [`combat.md`](combat.md#8-art-and-animation-work-list) |
 | **Portraits, comics** | Otherwise unchanged |

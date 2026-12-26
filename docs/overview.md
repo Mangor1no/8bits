@@ -24,7 +24,7 @@
 | Platform | iOS first |
 | Connectivity | **Strictly offline.** Nothing connects except Apple's own services (the purchase sheet, and iCloud save sync if the player has it on). No ads, no analytics, no backend. |
 | Monetization | In-app purchases: **diamond packs** (consumables), **VIP Lifetime** (one-time: offline cap 8 h → 16 h and the auto-attack button) and **VIP Monthly** (auto-renewing subscription: the same plus daily diamonds). StoreKit 2 with on-device verification. Diamonds buy Radiant gear and talismans in game. No ads. |
-| Orientation | Portrait. Exploring is one-handed (overworld above a bottom bar); fights happen on the same map with two-thumb combat buttons in place of the bottom bar. |
+| Orientation | Landscape (since 2026-12-26). The phone lies on its side, a thumb at each end: the joystick left, the buttons right. Fights happen on the same map, with the combat buttons in place of the menus. |
 | Companions | Give **passive bonuses only** (do not fight). Bonus strength scales with that race's Trust. |
 
 ## Core loop

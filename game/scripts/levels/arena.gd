@@ -1,12 +1,10 @@
 extends Level
-## The temple arena (art/sprites/arena, 240 x 304, the preview page's combat stage): clear the shadows,
+## The temple arena (art/sprites/arena, the preview page's combat stage; its ground: stage.gd): clear the shadows,
 ## then the road leads home. Entered from a lair (area_id = a boss id), it holds that boss's fight instead,
 ## and sends him back to the area he came from.
 
-const W := 240
-const H := 304
-const PILLARS := [[40, 108], [176, 196]]               # the foot of each broken column
-const WAVE := [["gloom-wolf", Vector2(70, 92)], ["hollow-knight", Vector2(124, 110)], ["gloom-wolf", Vector2(178, 128)]]
+const PILLARS := {Stage.WIDE: [[-5, 108], [221, 196]], Stage.UPRIGHT: [[40, 108], [176, 196]]}          # the foot of each broken column
+const WAVE := [["gloom-wolf", Vector2(52, 92)], ["hollow-knight", Vector2(124, 110)], ["gloom-wolf", Vector2(196, 128)]]
 
 var alive := 0
 var cleared := false
@@ -15,23 +13,31 @@ var area_id := ""                                    # a boss id for a lair figh
 
 func _ready() -> void:
 	Game.tod = 0
+	var field := Stage.of(area_id)
 	var floor_ := Sprite2D.new()
 	floor_.texture = Game.tex("arena/temple.png")
 	floor_.centered = false
 	floor_.z_index = -10
+	if field == Stage.WIDE:
+		floor_.position = Stage.PICTURE
+	else:
+		floor_.region_enabled = true
+		floor_.region_rect = Rect2(field.position - Stage.PICTURE, field.size)
 	add_child(floor_)
 	setup_world()
 	var columns := ["arena/column-a.png", "arena/column-b.png"]
-	for i in PILLARS.size():
+	for i in columns.size():
 		var tex := Game.tex(columns[i])
-		var foot: Array = PILLARS[i]
+		var foot: Array = PILLARS[field][i]
 		prop(tex, Rect2(), Vector2(foot[0] + 12 - tex.get_width() / 2, foot[1] - tex.get_height()), foot[1])
 		block([foot[0] + 6, foot[1] - 6, 12, 6])
-	block([0, 0, W, 34])                               # the back wall, its foot at y = 32
-	block([-8, 0, 8, H])
-	block([W, 0, 8, H])
-	block([0, H, W, 8])
-	add_hero(Vector2(120, 262), 6)
+	var x0 := field.position.x
+	var x1 := field.end.x
+	block([x0, 0, x1 - x0, 34])                        # the back wall, its foot at y = 32
+	block([x0 - 8, 0, 8, Stage.FOOT])
+	block([x1, 0, 8, Stage.FOOT])
+	block([x0, Stage.FOOT, x1 - x0, 8])
+	add_hero(Vector2(Stage.MIDDLE, 262), 6)
 	if area_id != "":
 		var boss: Boss
 		match area_id:                                 # those with moves of their own
@@ -90,14 +96,14 @@ func _ready() -> void:
 			_:
 				boss = Boss.new()
 		boss.id = area_id
-		boss.position = Vector2(120, 130)
+		boss.position = Vector2(Stage.MIDDLE, 130)
 		boss.died.connect(func() -> void: _on_boss_died(boss.lingers if boss.freed else 1.4, boss.farewell))       # time to see who it was
 		world.add_child(boss)
-		add_camera(Rect2(0, 0, W, H))                  # (its bar names it)
+		add_camera(field)                              # (its bar names it)
 		hud.boss = boss
 		camera.pois.append(boss)
 		return
-	add_camera(Rect2(0, 0, W, H), "The Ruined Temple")
+	add_camera(field, "The Ruined Temple")
 	await get_tree().create_timer(0.6).timeout
 	for w in WAVE:
 		var f := Foe.new()

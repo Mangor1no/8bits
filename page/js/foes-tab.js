@@ -40,21 +40,30 @@ function setupFoes() {
   foePick = makePick('foelist', 'Foe', groups, selectFoe);
   $('foeClass').innerHTML = Object.entries(ARTS.moves).map(([st, m]) => `<option value="${st}">${m.class}</option>`).join('');
   const c = $('foeCanvas');
-  c.width = CB.W; c.height = CB.H;
+  c.width = STAGE.W; c.height = STAGE.H;
   foeCtx = c.getContext('2d'); foeCtx.imageSmoothingEnabled = false;
   selectFoe(FOES.some(f => f.id === state.foe && foeHere(f)) ? state.foe : FOES.find(foeHere).id);
 }
-function selectFoe(id) {
-  state.foe = id;
-  const f = FOES.find(q => q.id === id), F = f.boss ? BOSSES[id] : SHADOW_FIGHT[f.group[0][0]];
-  foePick.set(id);
+function foeCard(f) {
+  const F = f.boss ? BOSSES[f.id] : SHADOW_FIGHT[f.group[0][0]];
   const hp = f.boss ? F.hp : Math.round(F.hp * (f.group[0][1] ? ELITE.hp : 1));
   const tags = f.boss ? [`Chapter ${F.chapter}`, `${hp.toLocaleString('en')} HP`, `${(F.abilities || f.moves).length} abilities`, F.party ? 'Smaller with every friend who stays' : `New phase at ${F.phase2?.at ? Math.round(F.phase2.at * 100) + '%' : 'half'} HP`, 'Stunned for 0.4 s at most, then immune for 2.5 s']
     : [`${f.id === 'elite-wolf' ? 'Elite ' : ''}${F.arch}`, `${hp.toLocaleString('en')} HP`, `Speed ${F.speed}`, ...(F.fly ? ['Flies'] : []), ...(F.big ? ['Too big to throw'] : [])];
-  $('foecard').innerHTML = `<h2>${foeName(f)}</h2><div class="from">${f.where}</div><p>${about(foeName(f), f.look)}</p>` +
+  return `<h2>${foeName(f)}</h2><div class="from">${f.where}</div><p>${about(foeName(f), f.look)}</p>` +
     `<div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>` +
     `<table class="moves"><thead><tr><th>Move</th><th>Tell</th><th>Hit</th><th>How to beat it</th></tr></thead><tbody>` +
     f.moves.map(([n, tell, hit, beat]) => `<tr><th scope="row">${n}</th><td data-is="Tell">${tell}</td><td data-is="Hit">${hit}</td><td data-is="Beat it">${beat}</td></tr>`).join('') + '</tbody></table>';
+}
+function fitFoes() {
+  fitStage($('foeCanvas'), STAGE.LEAST);
+  if (fitFoes.wide === innerWidth) return;
+  fitFoes.wide = innerWidth;
+  roomFor($('foecard'), FOES.filter(f => !f.boss && foeHere(f)).map(foeCard));       // the log under it keeps its place, whatever the shadow (a boss's card is far longer)
+}
+function selectFoe(id) {
+  state.foe = id;
+  foePick.set(id);
+  $('foecard').innerHTML = foeCard(FOES.find(q => q.id === id));
   foeShow.key = '';
 }
 function foeShowFrame(dt) {

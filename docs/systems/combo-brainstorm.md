@@ -263,8 +263,8 @@ Rush). They:
   doesn't matter.
 - **Grow only in numbers.** Surged means "twice as wide" or "twice as long". You don't see anything
   new.
-- **Are small on screen.** On a portrait phone, a 2-tile circle is a small blot. Nothing uses the
-  height of the screen.
+- **Are small on screen.** On a phone, a 2-tile circle is a small blot. Nothing uses the whole
+  screen.
 
 The few that already work (Maelstrom's pull and collapse, Frost Comet's falling shadow, Avalanche
 Rift's line of spikes) all have **a wind-up, a payoff and something left behind**.
@@ -297,8 +297,8 @@ Rift's line of spikes) all have **a wind-up, a payoff and something left behind*
 4. **Recast where it's natural.** Throw, then press again to call it back, set it off or swap.
 5. **Surged = Evolved.** At 3 pips the Art doesn't just grow: it gains a **new stage or a new
    look** (a second wave, a clone, a colour change, a different finish).
-6. **Use the height of the screen.** Big Arts come from the top of the screen (sky) or roll up
-   from the bottom. Portrait is our stage.
+6. **Use the whole screen.** Big Arts come from the sky or roll over all of its breadth. The stage
+   lies on its side.
 7. **The Affinity Art is the Awakening.** It gets the **Art moment** (0.4 s: the field dims to
    40%, Lio is outlined in his class colour, the Art's name slides in, a deep hit-stop) and a
    **mentor cameo**: the mentor who taught it appears as a spirit for the Art (Wren, Thorga,

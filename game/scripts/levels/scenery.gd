@@ -83,6 +83,8 @@ class AnimProp extends Sprite2D:
 class Weather extends Node2D:
 	## "snow": three layers of flakes (24, 34, 48 px/s), each landing on its own row and resting 0.55 s;
 	## "fireflies": a few warm points drifting and blinking. Drawn over the world in screen space.
+	const WIDE := 900.0                                # as wide and high as the biggest view (Game.MOST): a smaller one shows a part
+	const HIGH := 456.0
 	var kind := "snow"
 	var flakes := []
 
@@ -90,14 +92,14 @@ class Weather extends Node2D:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 7
 		if kind == "snow":
-			for layer in [[70, 24.0, Color8(0xCD, 0xD6, 0xE8), 1], [50, 34.0, Color8(0xF0, 0xF4, 0xFC), 1], [20, 48.0, Color.WHITE, 2]]:
+			for layer in [[125, 24.0, Color8(0xCD, 0xD6, 0xE8), 1], [90, 34.0, Color8(0xF0, 0xF4, 0xFC), 1], [36, 48.0, Color.WHITE, 2]]:
 				for i in layer[0]:
-					flakes.append({"x": rng.randf() * 360.0, "y": rng.randf() * 640.0, "speed": layer[1] * rng.randf_range(0.85, 1.15),
-						"land": rng.randf_range(80, 640), "sway": rng.randf_range(1.5, 4.0), "hz": rng.randf_range(0.3, 0.7),
+					flakes.append({"x": rng.randf() * WIDE, "y": rng.randf() * HIGH, "speed": layer[1] * rng.randf_range(0.85, 1.15),
+						"land": rng.randf_range(60, HIGH), "sway": rng.randf_range(1.5, 4.0), "hz": rng.randf_range(0.3, 0.7),
 						"c": layer[2], "s": layer[3], "rest": -1.0, "ph": rng.randf() * TAU})
 		else:
-			for i in 26:
-				flakes.append({"x": rng.randf() * 360.0, "y": rng.randf() * 640.0, "vx": rng.randf_range(-6, 6),
+			for i in 46:
+				flakes.append({"x": rng.randf() * WIDE, "y": rng.randf() * HIGH, "vx": rng.randf_range(-6, 6),
 					"vy": rng.randf_range(-4, 4), "ph": rng.randf() * TAU})
 
 	func _process(dt: float) -> void:
@@ -109,15 +111,15 @@ class Weather extends Node2D:
 					if f["rest"] > 0.55:
 						f["rest"] = -1.0
 						f["y"] = -4.0
-						f["x"] = fposmod(f["x"] + 37.0, 360.0)
+						f["x"] = fposmod(f["x"] + 37.0, WIDE)
 				else:
 					f["y"] += f["speed"] * dt
-					f["x"] = fposmod(f["x"] + 4.0 * dt, 360.0)
+					f["x"] = fposmod(f["x"] + 4.0 * dt, WIDE)
 					if f["y"] >= f["land"]:
 						f["rest"] = 0.0
 			else:
-				f["x"] = fposmod(f["x"] + (f["vx"] + 3.0 * sin(t + f["ph"])) * dt, 360.0)
-				f["y"] = fposmod(f["y"] + (f["vy"] + 3.0 * cos(t * 0.7 + f["ph"])) * dt, 640.0)
+				f["x"] = fposmod(f["x"] + (f["vx"] + 3.0 * sin(t + f["ph"])) * dt, WIDE)
+				f["y"] = fposmod(f["y"] + (f["vy"] + 3.0 * cos(t * 0.7 + f["ph"])) * dt, HIGH)
 		queue_redraw()
 
 	func _draw() -> void:

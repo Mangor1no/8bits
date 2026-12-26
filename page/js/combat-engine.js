@@ -6,9 +6,18 @@
 // Driven by ARTS.flow and ARTS.moves (art/src/effects/moves.py; combo-brainstorm.md §0). Lio moves freely (WASD or
 // arrows, or hold the mouse on the field), foes (orcs or dummies, the Foes picker) close in and swing (the red
 // ring), the pillars (broken columns on temple ground) and the arena edge are walls. Attack J/Space (hold to charge), Step K/Shift, Arts 1-4. The demo plays a bot.
-const CB = { W: 240, H: 304, TOP: 22 };
+//
+// The arena lies on its side, as the game's screen does: its ground runs from x = -80 to 320, with its middle at x = 120, and from y = 0 to 304.
+// A stage shows a little of what is beside it, too: STAGE, whose left edge is the arena's x = -150. (narrow: a fight still laid out for the
+// upright arena, x = 0 to 240.)
+const STAGE = { X: -150, W: 540, H: 304, LEAST: 400 };          // LEAST: a stage may be cut to this at both sides, where there is no more room (ui.js: fitStage)
+const CB = { H: 304, TOP: 22, MID: 120, get L() { return cb?.narrow ? 0 : -80; }, get R() { return cb?.narrow ? 240 : 320; }, get W() { return this.R - this.L; } };
+const CB_NARROW = new Set(['mirror-knight', 'mirrored-knight', 'pip', 'caravan', 'siren', 'bog-wyrm', 'avalanche-troll', 'ice-warden', 'black-knight', 'sandshade-scorpion', 'cinder-golem', 'magma-drake',
+  'echo', 'vanguard', 'despair', 'thornwall', 'codex', 'keeper-21', 'lios-doubt', 'colossus', 'herald', 'hollow-vanguard', 'shadow-lio']);
+const cbFill = ctx => ctx.fillRect(STAGE.X - 8, -8, STAGE.W + 16, STAGE.H + 16);          // all that is seen, a shake of it included
+const cbSheetOf = () => Object.assign(document.createElement('canvas'), { width: STAGE.W, height: STAGE.H }).getContext('2d');
 const PILLARS = [];                                      // x, y (the foot), w, h
-const cbPillars = () => { PILLARS.length = 0; PILLARS.push([40, 108, 24, 14], [176, 196, 24, 14]); }; cbPillars();          // (a boss may have others: the Drake's rubble, the Echo's hall; or none: the Vanguard's street, the square of the Shadows of Despair, the Thornwall's road, the library, and the field before the Hollow Gate)
+const cbPillars = () => { PILLARS.length = 0; PILLARS.push(...CB_NARROW.has(cbFoe()) ? [[40, 108, 24, 14], [176, 196, 24, 14]] : [[-5, 108, 24, 14], [221, 196, 24, 14]]); };          // (a boss may have others: the Drake's rubble, the Echo's hall; or none: the Vanguard's street, the square of the Shadows of Despair, the Thornwall's road, the library, and the field before the Hollow Gate)
 const DIGITS = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'],
   3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
   6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'],
@@ -60,7 +69,7 @@ function cbLog(s) { cb.log.unshift(s); cb.log.length = Math.min(cb.log.length, 1
 // ---- the field
 const pillarBox = p => p.lava || p.hall ? p : $('ground').value.startsWith('temple') ? [p[0] + p[2] / 2 - 6, p[1], 12, 6] : p;   // a column's foot, or the block
 const inPillar = (x, y, pad = 0) => PILLARS.map(pillarBox).some(([px, py, pw, ph]) => x > px - pad && x < px + pw + pad && y > py - ph - pad && y < py + pad);
-const inArena = (x, y, pad = 0) => x >= 10 + pad && x <= CB.W - 10 - pad && y >= CB.TOP + 14 + pad && y <= CB.H - 6 - pad && (!cb?.lava?.on || mdRock(x, y, pad)) && (!cb?.council?.on || lnHall(x, y, pad)) && (!cb?.wattle?.on || twRoom(x, y, pad)) && (!cb?.library?.on || cdRoom(x, y, pad)) && (!cb?.burden?.on || kgRoom(x, y, pad));
+const inArena = (x, y, pad = 0) => x >= CB.L + 10 + pad && x <= CB.R - 10 - pad && y >= CB.TOP + 14 + pad && y <= CB.H - 6 - pad && (!cb?.lava?.on || mdRock(x, y, pad)) && (!cb?.council?.on || lnHall(x, y, pad)) && (!cb?.wattle?.on || twRoom(x, y, pad)) && (!cb?.library?.on || cdRoom(x, y, pad)) && (!cb?.burden?.on || kgRoom(x, y, pad));
 const blocked = (x, y, pad = 0) => !inArena(x, y, pad) || inPillar(x, y, pad);
 const noRoom = (e, x, y) => e.boss ? gbShut(e, x, y) : blocked(x, y, 2);     // where it can't be pushed: a boss needs room for its feet, or it can't walk away from there
 const cbRooted = e => BOSSES[e.boss]?.move === 'rooted';                     // nothing pushes it: it has roots, or sits on a rock
@@ -73,7 +82,7 @@ function cbClampMove(o, nx, ny, test) {             // move with sliding along w
 }
 
 // ---- reset
-const SPOTS = [[120, 70], [64, 150], [186, 132], [92, 212], [160, 92]];
+const SPOTS = [[120, 70], [20, 150], [236, 132], [70, 212], [186, 92]];
 function cbEnemy(i) {
   const [x, y] = SPOTS[i % SPOTS.length];
   const big = i === 0;
@@ -85,7 +94,7 @@ function cbEnemy(i) {
 function cbReset() {
   const M = cbMoves(); cbPillars();
   cb = { g: 0, real: 0, stopUntil: 0, slowUntil: 0, shake: null, tint: null, flash: null, moment: null, timestopUntil: 0,
-    dark: null, moon: null, move: [0, 0],
+    dark: null, moon: null, move: [0, 0], narrow: CB_NARROW.has(cbFoe()),
     hero: { x: 120, y: 262, aim: -90, face: 'up', seq: null, t0: 0, busyUntil: 0, rootUntil: 0, slide: null, hidden: null,
       hurtAt: -1e9, inv: 0, mode: null, modeUntil: 0, ride: null, moving: false, spinDir: 0 },
     enemies: BOSSES[cbFoe()] ? [cbBoss(cbFoe())] : cbShadowGroup() ? cbShadowGroup().map(([k, el], i) => cbShadow(k, i, el)) : [0, 1, 2, 3, 4].map(cbEnemy),
@@ -330,7 +339,7 @@ function cbKill(e, h) {
   }
   if (e.summoned) return;
   cbAt(cb.g + 2600, () => {                          // a new dummy walks in from the top
-    Object.assign(e, e.shadow ? cbShadow(e.shadow, e.id, e.elite) : cbEnemy(e.id), { x: 30 + Math.random() * 180, y: CB.TOP + 24, nextSwing: cb.g + 2000 });
+    Object.assign(e, e.shadow ? cbShadow(e.shadow, e.id, e.elite) : cbEnemy(e.id), { x: CB.L + 40 + Math.random() * (CB.W - 80), y: CB.TOP + 24, nextSwing: cb.g + 2000 });
   });
 }
 function cbCrash(e, other, h) {
@@ -694,7 +703,7 @@ function cbCastArt(a) {
     cb.stopUntil = Math.max(cb.stopUntil, cb.real + cbFlow().art_moment_ms);
     cb.moment = { until: cb.real + cbFlow().art_moment_ms, name: a.name };
     const top = a.id === 'avalanche';
-    cb.spirits.push({ path: a.mentor, x: top ? CB.W / 2 : h.x - 14, y: top ? CB.TOP + 40 : h.y - 6, real0: cb.real, ms: 2200 });
+    cb.spirits.push({ path: a.mentor, x: top ? CB.MID : h.x - 14, y: top ? CB.TOP + 40 : h.y - 6, real0: cb.real, ms: 2200 });
   }
   cbAt(cb.g + rel, () => ART[a.id](a, surged));
 }

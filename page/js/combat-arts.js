@@ -77,7 +77,7 @@ const ART = {
   'sanctuary-bell'(a, s) {
     const h = cb.hero, tgt = cbNearest(h, T(6)), [ux, uy] = uv(h.aim);
     let x = tgt ? tgt.x : h.x + ux * T(a.at_tiles), y = tgt ? tgt.y + 2 : h.y + uy * T(a.at_tiles);   // right on top of them
-    x = Math.max(30, Math.min(CB.W - 30, x)); y = Math.max(CB.TOP + 40, Math.min(CB.H - 14, y));
+    x = Math.max(CB.L + 30, Math.min(CB.R - 30, x)); y = Math.max(CB.TOP + 40, Math.min(CB.H - 14, y));
     const g0 = cb.g, ms = 1000 / 16;
     const bell = { x, y, g0, until: g0 + a.lasts_s * 1000, ringG: -1e9, ringNext: g0 + 1000, bell: true };
     bell.ring = why => {
@@ -239,7 +239,7 @@ const ART = {
     const roll = (from, to, t0, set, row) => ({ until: t0 + a.roll_ms + 100, over: true, update() {
       const k = (cb.g - t0) / a.roll_ms; if (k < 0) return;
       this.fy = from + (to - from) * Math.min(1, k);
-      if (VFX['snow-front']) { if (!this.fx) this.fx = cbVfx('snow-front', CB.W / 2, this.fy, { until: t0 + a.roll_ms + 100 }); this.fx.y = this.fy + (to > from ? 0 : 20); }
+      if (VFX['snow-front']) { this.fx ??= (cb.narrow ? [CB.MID] : [CB.MID - 135, CB.MID + 135]).map(x => cbVfx('snow-front', x, this.fy, { until: t0 + a.roll_ms + 100 })); for (const f of this.fx) f.y = this.fy + (to > from ? 0 : 20); }
       for (const e of alive()) if (!set.has(e) && Math.abs(e.y - this.fy) < 10) {
         set.add(e);
         cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', src: [e.x, e.y - (to - from) * 0.1], note: 'buried: a statue', kb: 0 });
@@ -249,9 +249,9 @@ const ART = {
       if (this.fy === undefined) return;
       const f = Math.floor(cb.g / 83) % 8;
       ctx.globalAlpha = 0.3; ctx.fillStyle = '#eef8ff';
-      if (to > from) ctx.fillRect(0, CB.TOP, CB.W, Math.max(0, this.fy - CB.TOP - 20)); else ctx.fillRect(0, this.fy, CB.W, CB.H - this.fy);
+      if (to > from) ctx.fillRect(CB.L, CB.TOP, CB.W, Math.max(0, this.fy - CB.TOP - 20)); else ctx.fillRect(CB.L, this.fy, CB.W, CB.H - this.fy);
       ctx.globalAlpha = 1;
-      if (!VFX['snow-front']) for (let x = 12; x < CB.W + 20; x += 38) effectFrame(ctx, 'avalanche-front', 'front', (f + x) % 8, 0, x, Math.round(this.fy));
+      if (!VFX['snow-front']) for (let x = CB.L + 12; x < CB.R + 20; x += 38) effectFrame(ctx, 'avalanche-front', 'front', (f + x) % 8, 0, x, Math.round(this.fy));
       void row;
     } });
     cb.objs.push(roll(CB.TOP, CB.H + 30, g0, hitDown));
@@ -362,7 +362,7 @@ const ART = {
     const h = cb.hero, [hx, hy] = cbHand();
     cbShot({ name: 'starshot', x: hx, y: hy, deg: -90, range: 400, ghost: true });
     cb.dark = { from: cb.g + 500, until: cb.g + a.delay_ms + 1600 + (s ? 900 : 0) };
-    cbVfx('star-rain', CB.W / 2, CB.H / 2 + 20, { delay: 400 });
+    for (const x of cb.narrow ? [CB.MID] : [CB.MID - 120, CB.MID, CB.MID + 120]) cbVfx('star-rain', x, CB.H / 2 + 20, { delay: 400 });
     let extra = 0;
     const comet = e => {
       if (!e || e.dead) return;
@@ -421,7 +421,7 @@ const ART = {
     const h = cb.hero, near = alive().sort((p, q) => dist(p, h) - dist(q, h)), [ux, uy] = uv(h.aim), R = T(a.area_tiles);
     const first = near[0] && dist(near[0], h) < T(7) ? { x: near[0].x, y: near[0].y } : { x: h.x + ux * T(4), y: h.y + uy * T(4) };
     const spots = (s ? [0, 1, 2] : [0]).map(k => ({
-      x: Math.max(R, Math.min(CB.W - R, first.x + ux * k * R * 2)),
+      x: Math.max(CB.L + R, Math.min(CB.R - R, first.x + ux * k * R * 2)),
       y: Math.max(CB.TOP + R * 0.6 + 8, Math.min(CB.H - R * 0.6, first.y + uy * k * R * 1.2)) }));
     const drawMs = VFX['rune-draw'] ? VFX['rune-draw'].duration * 1000 : 300, hotMs = 500;
     const lead = VFX['cp-thunder'] ? VFX['cp-thunder'].cues.hit * 1000 : 110;
@@ -465,7 +465,7 @@ const ART = {
   'ball-lightning'(a, s) {
     const h = cb.hero, tgt = cbNearest(h, T(6)), [ux, uy] = uv(h.aim), [px, py] = uv(h.aim + 90), R = T(a.pull_tiles);
     const make = (x, y) => {
-      x = Math.max(24, Math.min(CB.W - 24, x)); y = Math.max(CB.TOP + 30, Math.min(CB.H - 14, y));
+      x = Math.max(CB.L + 24, Math.min(CB.R - 24, x)); y = Math.max(CB.TOP + 30, Math.min(CB.H - 14, y));
       const b = { x: h.x + ux * 12, y: h.y + uy * 12, tx: x, ty: y, ball: true, ground: true, until: cb.g + a.lasts_s * 1000, next: cb.g + a.tick_ms };
       b.anim = cbVfx('cp-arcane-orb', b.x, b.y, { until: b.until });
       b.update = (dt) => {
@@ -505,7 +505,7 @@ const ART = {
     const storm = t0 => cbAt(t0, () => {
       cbDim(a.storm_ms + 900, 0.85); cbLog('  the sky goes black: TEMPEST');
       const hit = new Set(), spots = alive().map(e => ({ e }));
-      while (spots.length < a.strikes) spots.push({ x: 20 + Math.random() * (CB.W - 40), y: CB.TOP + 36 + Math.random() * (CB.H - CB.TOP - 56) });
+      while (spots.length < a.strikes) spots.push({ x: CB.L + 20 + Math.random() * (CB.W - 40), y: CB.TOP + 36 + Math.random() * (CB.H - CB.TOP - 56) });
       spots.sort(() => Math.random() - 0.5).forEach((sp, i) => cbAt(cb.g + i * a.storm_ms / spots.length, () => {
         const x = sp.e ? (sp.e.dead ? sp.e.x : sp.e.x) : sp.x, y = sp.e ? sp.e.y : sp.y;
         cbVfx('cp-thunder', x, y);

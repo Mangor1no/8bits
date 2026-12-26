@@ -3,7 +3,8 @@
   rune-index.png, rune-ramp.png   color-cycling: the Heart of Night's rune circle, a light running round it
   title-*.png                     camera-and-screen: the title screen's parallax layers (sky, peaks, ranges,
                                   hills, trees, ground), each hazed toward the sky behind its rows and stepped
-                                  into bands, tiling every 720 px
+                                  into bands, tiling every 960 px; 456 high, as high as the widest view (Game.MOST):
+                                  a lower one shows its lower end
   frame.png, plate.png, button.png  hud-ui: a 96 x 96 nine-slice frame (16 px border), the title plate, a button
   icons.png                       hud-ui: 32 x 32 item icons (potions drawn here, shards and caps from the packs)
   bottle.png, bottle-mask.png     procedural-animation: the potion bottle, empty, and its interior (eroded 1 px)
@@ -77,6 +78,10 @@ def rune():
 SKY = ['#1a1428', '#26193a', '#3a2248', '#58305a', '#7c425c', '#a85c62', '#d0806a', '#e9a878']
 
 
+WIDE, HIGH = 960, 456                                # the title's layers: a landscape screen
+GRASS = HIGH - 46                                    # where the trees stand
+
+
 def _sky_row(y, h):
     return _hex(SKY[min(len(SKY) - 1, int(y / h * len(SKY)))])
 
@@ -87,13 +92,13 @@ def _ridge(w, h, base, amp, freqs, seed, colour, amount, mist):
     rng = np.random.RandomState(seed)
     xs = np.arange(w)
     top = base + sum(amp / (i + 1) * np.sin(2 * math.pi * f * xs / w + rng.rand() * 6.28) for i, f in enumerate(freqs))
-    arr = np.zeros((640, w, 4), np.uint8)
+    arr = np.zeros((h, w, 4), np.uint8)
     col = np.array(_hex(colour), float)
     art_top = int(top.min())
-    for y in range(art_top, 640):
+    for y in range(art_top, h):
         band = (y // 6) * 6 + 3
-        k = min(1.0, amount + mist * (band - art_top) / max(1, 640 - art_top))
-        c = col * (1 - k) + np.array(_sky_row(band, 640), float) * k
+        k = min(1.0, amount + mist * (band - art_top) / max(1, h - art_top))
+        c = col * (1 - k) + np.array(_sky_row(band, h), float) * k
         hit = y >= top
         arr[y, hit, :3] = np.round(c).astype(np.uint8)
         arr[y, hit, 3] = 255
@@ -101,18 +106,18 @@ def _ridge(w, h, base, amp, freqs, seed, colour, amount, mist):
 
 
 def title():
-    w = 720
-    sky = Image.new('RGBA', (w, 640))
+    w, h = WIDE, HIGH
+    sky = Image.new('RGBA', (w, h))
     px = sky.load()
-    for y in range(640):
-        c = _sky_row(y, 640)
+    for y in range(h):
+        c = _sky_row(y, h)
         for x in range(w):
             px[x, y] = (*c, 255)
     layers = [('sky', sky, 0.03)]
-    layers.append(('peaks', _ridge(w, 640, 330, 70, [2, 5, 9], 1, '#3a2d54', 0.80, 0.20), 0.08))
-    layers.append(('range', _ridge(w, 640, 390, 50, [3, 7, 13], 2, '#2a2440', 0.52, 0.22), 0.19))
-    layers.append(('hills', _ridge(w, 640, 450, 30, [2, 4, 11], 3, '#1e2a2a', 0.28, 0.0), 0.38))
-    trees = Image.new('RGBA', (w, 640))
+    layers.append(('peaks', _ridge(w, h, 268, 52, [3, 7, 12], 1, '#3a2d54', 0.80, 0.20), 0.08))
+    layers.append(('range', _ridge(w, h, 312, 36, [4, 9, 17], 2, '#2a2440', 0.52, 0.22), 0.19))
+    layers.append(('hills', _ridge(w, h, 352, 22, [3, 5, 14], 3, '#1e2a2a', 0.28, 0.0), 0.38))
+    trees = Image.new('RGBA', (w, h))
     pool = []
     for pat in ('Tree[123]', 'Moss_tree*', 'Autumn_tree[23]'):
         for f in sorted(glob.glob(os.path.join(VENDOR, 'trees', 'PNG', 'Assets_separately', 'Trees', pat + '.png'))):
@@ -122,18 +127,18 @@ def title():
     x = 0
     while x < w:
         t = pool[rng.randint(len(pool))]
-        y = 560 - t.height + rng.randint(-6, 6)
+        y = GRASS - t.height + rng.randint(-6, 6)
         for dx in (0, -w):
             trees.alpha_composite(t, (x + dx, y)) if 0 <= x + dx + t.width and x + dx < w else None
         x += t.width - 18 + rng.randint(0, 10)
     a = np.array(trees)
-    sky_c = np.array(_sky_row(540, 640), float)
+    sky_c = np.array(_sky_row(GRASS - 14, h), float)
     a[..., :3] = np.round(a[..., :3] * 0.96 + sky_c * 0.04).astype(np.uint8)   # trees behind the player: haze 0.04
     layers.append(('trees', Image.fromarray(a, 'RGBA'), 0.6))
-    ground = Image.new('RGBA', (w, 640))
+    ground = Image.new('RGBA', (w, h))
     g = ground.load()
-    for y in range(560, 640):
-        c = _hex(['#2c3a24', '#34452a', '#3c502e'][min(2, (y - 560) // 8)])
+    for y in range(GRASS, h):
+        c = _hex(['#2c3a24', '#34452a', '#3c502e'][min(2, (y - GRASS) // 8)])
         for x in range(w):
             g[x, y] = (*c, 255)
     layers.append(('ground', ground, 1.0))

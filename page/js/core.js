@@ -4,7 +4,7 @@
 
 // Browsers may keep index.html for 10 minutes after a release, too. If it is older than these scripts, open it at an address that no
 // cache has seen. Raise the number here and in <html data-page> when a release changes what the scripts find in index.html.
-const PAGE = '25', FRESH = '?page=' + PAGE;
+const PAGE = '26', FRESH = '?page=' + PAGE;
 const STALE = document.documentElement.dataset.page !== PAGE && location.search !== FRESH;
 if (STALE) location.replace(location.pathname + FRESH + location.hash);
 else if (location.search === FRESH) history.replaceState(null, '', location.pathname + location.hash);
@@ -96,7 +96,7 @@ function fillGround(ctx, w, h) {
   ctx.fillStyle = g === 'grass' ? '#627c54' : g === 'light' ? '#c8d0c4' : '#2c2436';
   ctx.fillRect(0, 0, w, h);
   for (let y = 0; y < h; y += 96) for (let x = 0; x < w; x += 96) {
-    if (ready(im)) ctx.drawImage(im, 64, 112, 96, 96, x, y, 96, 96);      // a patch of the temple arena's paving, repeated
+    if (ready(im)) ctx.drawImage(im, 344, 160, 96, 96, x, y, 96, 96);      // a patch of the temple arena's paving, repeated
     if (g !== 'grass') continue;
     ctx.fillStyle = '#6e8a5e';
     for (let k = 0; k < 12; k++) { const tx = x + (k * 41) % 93, ty = y + (k * 67 + (k * k) % 37) % 94; ctx.fillRect(tx, ty, 1, 2); ctx.fillRect(tx + 2, ty + 1, 1, 1); }
