@@ -1,14 +1,17 @@
 class_name HollowVanguard
 extends Boss
 ## The Hollow Vanguard (docs/script/arc-9-once-and-for-all.md, chapter 25; docs/characters/villains-and-bosses.md, 2). On the road of black stone stand six shadows: the six leaders who said no at the Council, one of them a
-## young elf with silver hair, who said nothing at all. What the fight is made of is in council.gd. The numbers are the preview page's, too (page/js/boss-data.js, combat-council.js):
-## One after the other has the floor, as at the Council: dwarf, orc, queen, chief, king, and the elf. He walks after Lio, and strikes with his staff, and says NO to his face with the flat of his hand. The others sit beside
-## the road, and hurl it: one from the left and one from the right, so that both come down at once.
+## young elf with silver hair, who said nothing at all. What the fight is made of is in council.gd. The numbers are the preview page's, too (page/js/boss-data.js, combat-council.js); whatever Lio has to walk out of, or to,
+## takes its time there, as he walks at 64 px a second and not at 76, and what comes after him is slower, by as much.
+## One after the other has the floor, as at the Council: dwarf, orc, queen, chief, king, and the elf. He walks after Lio, and strikes with his staff, there and back, and then its butt comes down; or he says NO to his face with
+## the flat of his hand, again and again. The others sit at the end of the land, and hurl it: one from the left and one from the right at Lio, and many more round him and all over the land. While somebody does his own word, two
+## of them at a time come down at Lio's heels. And whenever one of them has gone, the rest say it all together: row after row from edge to edge, with one gap in it.
 ## The one rule: where two NOs run into each other there is an ON in the middle. They do that over him who has stood his ground. Whoever has the floor and is in that light, or walks into it, is moved by it. And
-## when somebody on the right is in the light already he hurls an ON, and it is NOON on this road, for as long as it lasts.
-## Each of them has a word of his own, the one with which he said no: Tunnels: he digs himself one, and it is his; but whoever goes down it meets him in the middle. Dwarves: he runs at everything with his horns; and if it is
-## the dwarf's chair he runs at, there sits a dwarf. Marsh: the sea comes over the road, and what holds it off is a clump of reeds; if they still stand in the end she sees it. Treaty: a line that nobody may cross; whoever
-## stays close to it will see him cross it himself. We Need No One: NO ONE comes down the road, letter by letter, and has one letter too many.
+## when somebody on the right is in the light already he hurls an ON, and it is NOON on this land, for as long as it lasts.
+## Each of them has a word of his own, the one with which he said no: Tunnels: he digs himself one, and it falls in behind him; but whoever goes down it meets him in the middle. Dwarves: he runs at everything with his horns; and
+## if it is the dwarf's chair he runs at, there sits a dwarf. Marsh: the sea comes from both sides at once; where two waves meet nothing is left of them, and what holds it off is a clump of reeds; if they still stand in the end
+## she sees it. Treaty: a line that nobody may cross, and again and again he draws it closer; whoever stays close to it will see him cross it himself. We Need No One: NO ONE comes down the land, letter by letter, and has one
+## letter too many.
 ## Who has been moved so far that he is on his knees is answered by one of ours, and sits down on his chair in his own colours, and there is light beside it.
 ## The last of them says nothing, and no blow reaches him; his silence was a no, too. Old Ithiel goes up to him, as long as somebody goes with him, and says yes.
 
@@ -22,97 +25,114 @@ const ELF := 5
 const WORDS := ["TUNNELS.", "DWARVES.", "MARSH.", "TREATY.", "WE NEED NO ONE.", "..."]
 const ANSWERS := [["thorga", "SHARED."], ["kara", "RIGHT HERE."], ["coralie", "IT'S BACK."], ["wren", "KEPT, THIS TIME."], ["bramble", "EVERYONE DOES."], ["ithiel", "YES."]]
 const SAID := {"no": "WE SAID NO...", "look": "LOOK BEHIND YOU, KID.", "lot": "...THAT'S A LOT OF PEOPLE.", "room": "ROOM FOR TWO.", "here": "OVER HERE!", "hard": "THAT WASN'T SO HARD.", "letter": "ONE LETTER TOO MANY, KID.", "company": "IT'S SHORTER WITH COMPANY.", "bye": "...GOODBYE."}
-## The states: ms for the first three of them, and for the others; the action, and which of its drawings are shown over that time (none: it loops, or has a way of its own).
+## The states: ms for the first three of them, and for the others; the action, and which of its drawings are shown over that time (none: it loops, or has a way of its own; [action, drawing]: borrowed from another).
 const OWN := {
 	"waits": [6050, 6050, "idle", []],
 	"comes": [1, 1, "walk", []],
-	"stalk": [3400, 3000, "walk", []],
-	"staff_up": [660, 560, "staff_windup", [0, 1, 2, 2]],
-	"staff": [415, 415, "staff", [0, 1, 2, 3, 4]],
-	"no_up": [620, 520, "no_windup", [0, 1, 2, 2]],
-	"no": [498, 498, "no", [0, 1, 2, 3, 3, 3]],
+	"stalk": [2000, 1700, "walk", []],
+	"staff_up": [660, 580, "staff_windup", [0, 1, 2, 2]],
+	"staff": [332, 332, "staff", [0, 1, 2, 3]],
+	"back_up": [540, 480, "staff", [3]],
+	"back": [332, 332, "staff", [2, 1, 0, ["staff_windup", 2]]],
+	"ram_up": [610, 540, "staff_windup", [2, 1, 1, 1]],
+	"ram": [415, 415, "staff", [4]],
+	"no_up": [640, 560, "no_windup", [0, 1, 2, 2]],
+	"no_more": [500, 440, "no_windup", [1, 2, 2]],
+	"no": [332, 332, "no", [0, 1, 2, 3]],
 	"dazed": [1, 1, "dazed", []],
 	"kneel": [332, 332, "kneel", [0, 1, 2, 3]],
 	"kneels": [2400, 2400, "kneel", [3]],
-	"rises": [760, 760, "rise", [0, 1, 2, 2, 2]],
-	"gone": [520, 520, "idle", []],
-	"dig": [498, 498, "dig", [0, 1, 2, 3, 4, 4]],
+	"rises": [640, 640, "rise", [0, 1, 2, 2, 2]],
+	"gone": [440, 440, "idle", []],
+	"dig": [415, 415, "dig", [0, 1, 2, 3, 4]],
 	"under": [2300, 2300, "idle", []],
-	"knocks": [880, 800, "idle", []],
+	"knocks": [740, 660, "idle", []],
 	"out": [415, 415, "out", [0, 1, 2, 3, 4]],
-	"looks": [620, 540, "idle", []],
+	"looks": [249, 210, "idle", []],
 	"meets": [460, 460, "idle", []],
-	"horns": [900, 800, "horns", [0, 1, 2, 2, 2, 2]],
+	"horns": [830, 740, "horns", [0, 1, 2, 2, 2, 2]],
+	"again": [660, 590, "horns", [1, 2, 2, 2]],
 	"charge": [1, 1, "charge", []],
-	"skids": [500, 420, "horns", [2, 1, 0]],
-	"goes_up": [3400, 3400, "walk", []],
-	"tide": [7000, 7000, "tide", []],
-	"hops": [500, 500, "leap", [0, 1, 2, 2, 3, 4]],
-	"draws": [560, 560, "no", [0, 1, 2, 3, 3, 3]],
-	"keeps": [6000, 6000, "idle", []],
-	"howl": [760, 760, "howl", [0, 1, 2, 2, 2]],
-	"crouch": [480, 440, "leap", [0]],
-	"leap": [430, 400, "leap", [1, 2, 2, 3]],
+	"skids": [300, 249, "horns", [2, 1, 0]],
+	"goes_up": [3000, 3000, "walk", []],
+	"tide": [24000, 24000, "tide", []],
+	"hops": [480, 480, "leap", [0, 1, 2, 2, 3, 4]],
+	"draws": [480, 480, "no", [0, 1, 2, 3, 3, 3]],
+	"keeps": [7000, 7000, "idle", []],
+	"howl": [700, 700, "howl", [0, 1, 2, 2, 2]],
+	"crouch": [590, 540, "leap", [0]],
+	"leap": [420, 390, "leap", [1, 2, 2, 3]],
 	"lands": [415, 415, "leap", [4]],
-	"decree": [840, 840, "decree", [0, 1, 2, 3, 3]],
-	"stands": [9000, 9000, "decree", [3]],
+	"decree": [700, 700, "decree", [0, 1, 2, 3, 3]],
+	"stands": [20000, 20000, "decree", [3]],
 	"still": [1, 1, "still", []],
-	"stamp": [668, 668, "stamp", [0, 1, 2, 3]],
+	"stamp": [500, 500, "stamp", [0, 1, 2, 3]],
 	"ends": [8700, 8700, "still", []],
 }
-const HP := 2600
-const HARM := {"no": 0.7, "palm": 0.8, "staff": 1.0, "tunnel": 1.0, "horns": 1.25, "wave": 0.8, "fire": 0.5, "wolf": 0.7, "leap": 1.1, "wall": 0.9, "giant": 1.2}
-const KNOCKS := {"no": 6, "palm": 34, "staff": 18, "tunnel": 20, "horns": 30, "wave": 22, "fire": 18, "wolf": 10, "leap": 16, "wall": 26, "giant": 6}
+const HP := 1800
+const HARM := {"no": 0.58, "palm": 0.72, "staff": 0.85, "ram": 0.9, "tunnel": 0.94, "stone": 0.54, "horns": 1.08, "wave": 0.76, "fire": 0.5, "wolf": 0.58, "leap": 1.03, "wall": 0.85, "giant": 1.1}
+const KNOCKS := {"no": 8, "palm": 34, "staff": 20, "ram": 24, "tunnel": 22, "stone": 6, "horns": 32, "wave": 22, "fire": 18, "wolf": 10, "leap": 22, "wall": 26, "giant": 6}
 const TURNS := [["staff", "hurl", "own", "no", "hurl", "own"], ["hurl", "staff", "own", "no", "hurl", "own"], ["no", "hurl", "staff", "own", "hurl", "own"], ["hurl", "staff", "own", "no", "hurl", "own"],
 	["no", "hurl", "staff", "own", "hurl", "own"]]     # each of them, in turn; "hurl": he only comes closer, and the others hurl it
-const RESTS := [520, 380]                              # ms
-const PACE := 44.0                                     # px a second: so far he gets with a loop of his walk, drawn 12 times a second;
-const STRIDE := 60.0                                   # and further off he makes haste
-const LOOP := 3.65                                     # px: a drawing of it
-const NEAR := 50.0                                     # px, over the ground: so close he strikes
-const LUNGE := 15.0                                    # px: a step he makes into it
-const STAFF := 56.0                                    # px: so far his staff reaches,
-const STAFF_WIDE := 66.0                               # degrees: and so far round, to either side
-const PALM := 66.0                                     # px: so far his NO flies,
-const PALM_WIDE := 34.0
+const RESTS := [300, 220]                              # ms
+const PACE := 54.0                                     # px a second: he walks;
+const STRIDE := 72.0                                   # and further off he makes haste
+const LOOP := 5.4                                      # px: a drawing of it
+const FANS := {"staff_up": [104.0, 80.0, 20.0, 0.34], "back_up": [104.0, 80.0, 20.0, 0.3], "no_up": [196.0, 29.0, 0.0, 0.32], "no_more": [196.0, 29.0, 0.0, 0.32]}
+	# his staff, there and back, and his NO: px over the ground, degrees to either side, px that he steps into it, and for so much of its time it turns with Lio
+const NEAR := [62.0, 118.0]                            # px: so close he strikes, or says it
+const RAM := 74.0                                      # px: and with its butt he strikes the ground
+const SHOUTS := [2, 3]                                 # so many times on end he says it;
+const VOLLEYS := [2, 3]                                # and so many times the others hurl it,
+const HEEL := [1100, 930]                              # ms: and every so often two of them come down at his heels
 const OPEN := 1.35                                     # so much a blow does while he is moved
-const ON := 0.04                                       # so much of it an ON is worth,
-const NOON := 0.055
+const ON := 0.03                                       # so much of it an ON is worth,
+const NOON := 0.05
 const OWN_WORD := 0.045                                # his own word, turned round,
 const LAST_LETTER := 0.065                             # and the king's
-const DAZE := [2300, 2100]                             # ms
-const NOON_MS := 2900
-const ROOM := Rect2(52, 110, 136, 178)                 # where they walk
-const ROW := [184.0, 57.0, 82.0, 107.0, 132.0, 156.0]  # how they stand at first, shoulder to shoulder; the elf has the gap before him
-const ROW_Y := 118.0
-const GAP := Rect2(142, 100, 26, 204)                  # nobody says no there
-const BANDS := [[40.0, 91.0], [91.0, 142.0], [168.0, 200.0]]       # but here; and these are the NOs:
-const FIVE := [53.0, 78.0, 104.0, 129.0, 184.0]
-const TOP := Vector2(120, 114)
-const DIGS := 3                                        # times
-const MOUND := 104.0                                   # px a second
-const COMES_UP := 24.0                                 # px
-const CHARGES := 3
-const FAST := 212.0                                    # px a second
-const HORNS := 18.0                                    # px to either side
-const POOL := Vector2(188, 128)                        # there is light before the dwarf's chair,
-const POOL_R := 25.0                                   # px
-const REEDS := [Vector2(72, 170), Vector2(162, 186), Vector2(96, 234), Vector2(150, 266)]
-const WAVES := [900, 2650, 4400]                       # ms
-const STILL_STAND := 3                                 # of them
-const ENDS := [Vector2(120, 118), Vector2(120, 282)]   # of the road, for him who draws a line across it
-const CLOSE := 54.0                                    # px: whoever is as close to the middle of it as this tempts him
-const LEAP := 27.0                                     # px
-const COMPANY := 46.0                                  # px
+const DAZE := [1950, 1750]                             # ms
+const NOON_MS := 3000
+const ROOM := Rect2(Stage.LEFT + 14, 114, Stage.BROAD - 28, 174)       # where they walk
+const TOP := 116.0
+const ROW := [260.0, -20.0, 36.0, 148.0, 92.0, 204.0]  # how they stand at first, across the road and beyond it; the elf has the gap before him
+const ROW_Y := 124.0
+const GAP := Vector2(178, 230)                         # from there to there nobody says no
+const TIMES := 3                                       # rows of it
+const DIGS := [4, 5]                                   # (the first time, and from then on)
+const MOUND := 150.0                                   # px a second
+const CAVES := 0.42                                    # of his knocking: then his tunnel falls in
+const CHARGES := [4, 5]
+const FAST := 330.0                                    # px a second
+const HORNS := 34.0                                    # px to either side
+const HITS := 62.0                                     # px: so far the ground breaks up where he runs against the edge of it,
+const FLYING := 5                                      # and so many stones fly
+const STONES := [7, 9]
+const POOL := Vector2(264, 142)                        # there is light before the dwarf's chair,
+const POOL_R := 43.0                                   # px
+const REEDS := [Vector2(-146, 162), Vector2(-77, 238), Vector2(-6, 142), Vector2(49, 276), Vector2(156, 190), Vector2(220, 268), Vector2(288, 156), Vector2(362, 230)]
+const SURGES := [3, 4]                                 # so many times it comes from both sides
+const STILL_STAND := 6                                 # of them
+const ENDS := [120.0, 284.0]                           # of the land, for him who draws a line across it:
+const FIRE := [174.0, 230.0]                           # there, if Lio is below it, or above;
+const CLOSER := 24.0                                   # px: and each time so much closer
+const PACKS := [2, 3]                                  # so often he howls
+const AFTER := 910                                     # ms: and some of them come late
+const CLOSE := 56.0                                    # px: whoever is as close to the middle of it as this tempts him
+const LEAP := 74.0                                     # px
+const MANY := [2, 3]                                   # walls, one after another:
+const NEXT := 212.0                                    # as soon as one is that far down;
+const ALONE := 620                                     # ms: and whoever is still with him behind them gets his hand
+const COMPANY := 48.0                                  # px
 const YOUNG := Vector2(120, 126)                       # there he stands, who said nothing,
 const BEFORE := Vector2(120, 156)                      # and here he who says it now
-const STAMPS := 2650                                   # ms
-const OLD := [30.0, 54.0]                              # px a second: he walks; he knows where to
+const STAMPS := 1820                                   # ms
+const OLD := [52.0, 74.0]                              # px a second: he walks; he knows where to
 const T := [250, 1150, 1750, 2700, 3900, 5700, 6500, 8700]      # ms, at the end: the last NO; YES; its letters turn round; he gets up; lanterns; goodbye; the dome opens; it is over
+const STEP_MS := 83                                    # a drawing
 
 var ground := Council.Ground.new()
 var dome := Council.picture("dome", Vector2i(240, 100), Vector2i.ZERO)
-var pool := Council.picture("light", Vector2i(96, 64), Vector2i(48, 32))
+var pool := Council.picture("light", Vector2i(128, 84), Vector2i(64, 42))
 var seats: Array[Council.Seat] = []
 var kerbs: Array[Council.Kerb] = []
 var figures: Array[Council.Figure] = []
@@ -120,7 +140,10 @@ var who := DWARF
 var turn_i := 0
 var open_until := 0
 var pair_i := 0
-var said := false                                     # his own word
+var volleys := 0                                       # of them are still to come
+var heckles_at := 0
+var said := false                                      # his own word;
+var agains := 0                                        # so often he has said it
 var walked := 0.0
 var stands_still := false
 var from := Vector2.ZERO
@@ -133,16 +156,27 @@ var answered := -1
 var times := 0                                         # how often he has done it now
 var shaft: Council.Shaft
 var mound: Council.Mound
+var cave: Council.Cave
 var inside: Hero
-var tides: Array = []
+var trail := 0.0                                       # px: so far the ground is torn up behind him
+var surge: Council.Surge
+var surges := 0
 var border: Council.Border
 var his_side := 1                                      # Lio's: below it, or above it
 var near_for := 0.0
 var howls := 0
-var wall: Council.Wall
+var called := false                                    # he has howled since he drew it
+var then_at := 0
+var late: Array = []                                   # [when, way]: some of them come late
+var given_up := false                                  # nobody has tempted him: he comes all the same
+var walls: Array = []
+var fallen := 0
+var ordered := 0
 var old: Council.Old
-var slab: Council.Slab
+var slabs: Array = []
 var stamps_at := 0
+var stamped := 0
+var says_nothing_at := 0
 var ending := false
 
 
@@ -164,14 +198,13 @@ func _ready() -> void:
 		if c is CollisionShape2D:
 			box = Vector2(18, 8)
 			c.shape.size = box
+	marker.top = Council.END
 	pool.z_index = -5
 	pool.position = POOL
 	pool.visible = false
 	dome.z_index = -9
 	dome.visible = false
-	var frame := Rampart.Frame.new()
-	frame.low = 304.0
-	for n: Node in [ground, dome, pool, frame]:
+	for n: Node in [ground, dome, pool, Rampart.Reds.new()]:
 		get_parent().add_child.call_deferred(n)
 	for n in get_parent().get_children():              # there are no broken columns here
 		if n is Sprite2D and n.texture in [Game.tex("arena/column-a.png"), Game.tex("arena/column-b.png")]:
@@ -180,9 +213,7 @@ func _ready() -> void:
 	for s: CollisionShape2D in level.blocks.get_children():
 		if s.shape.size.x <= 32 and s.shape.size.y <= 32:
 			s.queue_free()
-	level.block([0, 0, 240, Council.END])
-	level.block([0, 0, Council.WEST, 304])             # beside the road there is nothing
-	level.block([Council.EAST, 0, 240 - Council.EAST, 304])
+	level.block([Stage.LEFT, 0, Stage.BROAD, Council.END])                   # the step
 	_sets_up.call_deferred()
 	position = Vector2(ROW[DWARF], ROW_Y)
 	aim = 6
@@ -227,6 +258,11 @@ func _long(name: String) -> int:
 	return int(OWN[name][half()])
 
 
+func often(list: Array) -> int:
+	## The first time he says his own word; and from then on.
+	return list[clampi(agains - 1, 0, list.size() - 1)]
+
+
 func least(w: int) -> int:
 	## So much is left when he has been moved.
 	return roundi(max_hp * (5.0 - w) / 6.0)
@@ -252,7 +288,7 @@ func over_him() -> Vector2:
 
 
 func told_at() -> Vector2:
-	return global_position + Vector2(0, -40)
+	return global_position + Vector2(0, -74)
 
 
 # ---- blows
@@ -284,7 +320,7 @@ func _loses(part: float) -> void:
 	if much > 0:
 		hp -= much
 		hp_changed.emit()
-		if much > 9:                                 # (hardly anything was left of his sixth)
+		if much > 5:                                   # (hardly anything was left of his sixth)
 			FX.number(get_parent(), (told_at() + Vector2(0, -30)).round(), much, true)
 	if hp <= least(who):
 		_sinks()
@@ -294,7 +330,7 @@ func moved(part: float, ms := 0) -> void:
 	## Light has got to him.
 	if not up_():
 		return
-	if state in ["staff_up", "no_up"] or state == "stalk" and attack != "hurl":            # (that blow he still owes him)
+	if attack != "own" and state in ["staff_up", "no_up"] or state == "stalk" and attack != "hurl":            # (that blow he still owes him)
 		turn_i -= 1
 	if attack == "own":
 		said = true
@@ -308,12 +344,10 @@ func moved(part: float, ms := 0) -> void:
 
 
 func at_noon(at: Vector2, how: String) -> void:
-	## N-O-O-N. For as long as it lasts there is no darkness on this road.
+	## N-O-O-N. For as long as it lasts there is no darkness on this land.
 	ground.noon(at, NOON_MS)
 	Game.shake(6, 340)
-	for g in ["tides", "wolves"]:
-		for n in get_tree().get_nodes_in_group(g):
-			n.calls_off()
+	_calls_off(["surges", "tides", "wolves", "heckles"])
 	moved(NOON if how != "" else LAST_LETTER, NOON_MS)
 
 
@@ -325,6 +359,8 @@ func _enter(next: String) -> void:
 	struck = false
 	anim = ""
 	play(named(OWN[next][2]))
+	if FANS.has(next) or next in ["ram_up", "crouch"]:
+		marker.visible = false                         # (he shows anew where it goes)
 
 
 func _rest(ms: int) -> void:
@@ -334,25 +370,36 @@ func _rest(ms: int) -> void:
 	play(named("idle"))
 
 
+func all_of(kind: String) -> Array:
+	return get_tree().get_nodes_in_group(kind).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
+
+
+func _calls_off(kinds: Array) -> void:
+	for kind: String in kinds:
+		for n: Node in all_of(kind):
+			if not n.is_queued_for_deletion():         # (a surge takes its two waves with it)
+				n.calls_off()
+
+
 func _off() -> void:
 	## Whatever is on its way comes to nothing.
 	marker.visible = false
 	marker.tone = Marker.RED
-	for g in ["hurls", "tides", "wolves", "walls"]:
-		for n in get_tree().get_nodes_in_group(g):
-			if not n.is_queued_for_deletion():
-				n.calls_off()
-	for s in get_tree().get_nodes_in_group("shafts"):
+	volleys = 0
+	late.clear()
+	_calls_off(["rows", "hurls", "heckles", "surges", "tides", "wolves", "walls", "stones", "caves"])
+	for s: Council.Shaft in all_of("shafts"):
 		s.goes()
-	for r in get_tree().get_nodes_in_group("reeds"):
+	for r: Council.Reed in all_of("reeds"):
 		r.goes()
 	if is_instance_valid(border):
 		border.goes()
 	if is_instance_valid(mound):
 		mound.queue_free()
 	mound = null
-	wall = null
-	tides.clear()
+	cave = null
+	surge = null
+	walls.clear()
 	pool.visible = false
 	_comes_out()
 
@@ -361,7 +408,7 @@ func _next(hero: Hero) -> void:
 	if who == ELF:
 		return
 	rest_ms = RESTS[half()]
-	if attack == "own":                                 # that was it
+	if attack == "own":                                # that was it
 		said = true
 		if hp <= least(who) + 1:
 			hp = least(who)
@@ -376,15 +423,18 @@ func _next(hero: Hero) -> void:
 	_begins(hero)
 
 
-func _begins(_hero: Hero) -> void:
+func _begins(hero: Hero) -> void:
+	times = 0
+	howls = 0
+	heckles_at = Game.now() + 600
 	if attack != "own":
 		_enter("stalk")
 		stands_still = false
 		if attack == "hurl":
+			volleys = int(VOLLEYS[half()]) - 1
 			_hurl()
 		return
-	times = 0
-	howls = 0
+	agains += 1
 	match who:
 		DWARF:
 			says(WORDS[who], over_him(), 800)
@@ -394,12 +444,12 @@ func _begins(_hero: Hero) -> void:
 			pool.visible = true
 			_enter("horns")
 		QUEEN, KING:
-			_goes(TOP, "goes_up")
+			_goes(Vector2(clampf(global_position.x, 60.0, 180.0), TOP), "goes_up")
+			_hurl()
 		CHIEF:
 			says(WORDS[who], over_him(), 800)
-			var end: Vector2 = ENDS[int(_hero.global_position.y < 200.0)]
-			_goes(Vector2(clampf(_hero.global_position.x, 76.0, 164.0), end.y), "hops")
-			his_side = 1 if end.y < 200.0 else -1
+			his_side = -1 if hero.global_position.y < 200.0 else 1
+			_goes(Vector2(clampf(hero.global_position.x, ROOM.position.x + 20.0, ROOM.end.x - 20.0), ENDS[0 if his_side > 0 else 1]), "hops")
 
 
 func _goes(to: Vector2, how: String) -> void:
@@ -431,9 +481,9 @@ func _physics_process(dt: float) -> void:
 		if not ending and state != "waits" and who != ELF:
 			_off()
 		return
-	if up_():
+	if up_() and state != "dazed":
 		for l: Council.Light in get_tree().get_nodes_in_group("lamps"):
-			if state != "dazed" and l.holds(global_position):
+			if l.holds(global_position):
 				l.goes()
 				moved(ON)
 				break
@@ -453,37 +503,56 @@ func _own(t: int, hero: Hero) -> void:
 		"waits":
 			_waits(ms, hero, over)
 		"comes":
-			velocity = global_position.direction_to(goal) * STRIDE
-			walked += STRIDE / 60.0
-			_face(velocity)
-			if global_position.distance_to(goal) < 2.0 or ms > 1600:
-				_rest(200)
+			if global_position.distance_to(goal) >= 2.0 and ms <= 1900:
+				_walks_to(goal, STRIDE)
+			elif all_of("rows").all(func(r: Council.Rows) -> bool: return r.goes_by()):
+				_rest(100)
+			else:
+				_face(to)
+				play(named("idle"))
 		"stalk":
-			_stalks(ms, to, over)
-		"staff_up", "no_up":
-			var staff := state == "staff_up"
-			if k < 0.4 or not marker.visible:          # it goes round with him, and then it stays
-				way = (to / Vector2(1, Lesson.FLAT)).normalized() if to.length() > 2.0 else Vector2.DOWN
-				_face(way)
-				var at := (global_position + way * Vector2(1, Lesson.FLAT) * (LUNGE if staff else 0.0)).clamp(ROOM.position, ROOM.end)
-				marker.fan(at, STAFF if staff else PALM, way * Vector2(1, Lesson.FLAT), deg_to_rad(STAFF_WIDE if staff else PALM_WIDE))
+			_stalks(to, over)
+		"staff_up", "back_up", "no_up", "no_more":
+			_heckles(1.3)
+			_aims(to, k)
+			if over:
+				from = global_position
+				_enter({"staff_up": "staff", "back_up": "back"}.get(state, "no"))
+		"staff", "back":
+			global_position = from.lerp(marker.position, clampf(ms / float(STEP_MS), 0.0, 1.0)).round()
+			_strikes(ms, hero, "staff")
+			if over:                                   # there, and back
+				_enter("back_up" if state == "staff" else "ram_up")
+		"ram_up":
+			_heckles(1.3)
+			if not marker.visible:
+				marker.mark(global_position, RAM)
 				marker.tone = Marker.RED
 			marker.progress = k
 			if over:
-				from = global_position
-				_enter("staff" if staff else "no")
-		"staff":
-			global_position = from.lerp(marker.position, clampf(ms / float(STEP_MS), 0.0, 1.0)).round()
-			_strikes(ms, hero, "staff")
+				_enter("ram")
+		"ram":
+			if not struck:                             # and with its butt he strikes the ground
+				struck = true
+				marker.land()
+				Council.quake(self, marker.position)
+				if marker.holds(hero.global_position):
+					hurts(hero, "ram", global_position)
 			if over:
 				_rest(rest_ms)
 		"no":
 			_strikes(ms, hero, "palm")
 			if over:
-				_rest(rest_ms)
+				times += 1
+				if times < int(SHOUTS[half()]):
+					_enter("no_more")
+				elif attack == "own":                  # and he goes on with his walls
+					_enter("stands")
+				else:
+					_rest(rest_ms)
 		"dazed":
 			if t >= open_until:
-				_rest(260)
+				_rest(190)
 		"kneel":
 			if over:
 				_enter("kneels")
@@ -498,23 +567,24 @@ func _own(t: int, hero: Hero) -> void:
 				_takes_the_floor(who + 1)
 		"dig", "under", "knocks", "out", "looks", "meets":
 			_tunnels(ms, k, over, hero)
-		"horns", "charge", "skids":
+		"horns", "again", "charge", "skids":
 			_dwarves(ms, k, over, hero)
 		"goes_up":
-			velocity = global_position.direction_to(goal) * STRIDE
-			walked += STRIDE / 60.0
-			_face(velocity)
-			if global_position.distance_to(goal) < 3.0 or over:
-				velocity = Vector2.ZERO
+			if global_position.distance_to(goal) >= 2.0 and not over:
+				_walks_to(goal, STRIDE)
+			elif all_of("hurls").is_empty():
 				aim = 2
 				says(WORDS[who], over_him(), 1000)
 				_enter("tide" if who == QUEEN else "decree")
+			else:
+				aim = 2
+				play(named("idle"))
 		"tide":
 			_marsh(ms, over, hero)
 		"hops", "draws", "keeps", "howl", "crouch", "leap", "lands":
 			_treaty(ms, k, over, hero)
 		"decree", "stands":
-			_no_one(over)
+			_no_one(ms, over, hero)
 		"still":
 			aim = 2
 		"stamp":
@@ -524,26 +594,46 @@ func _own(t: int, hero: Hero) -> void:
 			_ends_so(ms)
 
 
-const STEP_MS := 83                                    # a drawing
+func _walks_to(there: Vector2, pace: float) -> void:
+	velocity = global_position.direction_to(there) * minf(pace, global_position.distance_to(there) * 60.0)
+	walked += pace / 60.0
+	_face(velocity)
+	play(named("walk"))
 
 
-func _stalks(ms: int, to: Vector2, over: bool) -> void:
+func _stalks(to: Vector2, over: bool) -> void:
 	var far := Lesson.far(Vector2.ZERO, to)
-	var hurled := not get_tree().get_nodes_in_group("hurls").is_empty()
 	stands_still = far < 26.0 or (stands_still and far < 34.0)
+	if stands_still:
+		play(named("idle"))
+	else:
+		_walks_to((global_position + to).clamp(ROOM.position, ROOM.end), STRIDE if far > 76.0 else PACE)
 	_face(to / Vector2(1, Lesson.FLAT))
-	if not stands_still:
-		var pace := STRIDE if far > 76.0 else PACE
-		velocity = global_position.direction_to((global_position + to).clamp(ROOM.position, ROOM.end)) * pace
-		walked += pace / 60.0
-	play(named("idle" if stands_still else "walk"))
-	if attack == "hurl":                                # they are shouting: he only comes closer
-		if not hurled:
-			_rest(160)
-	elif far <= NEAR:
-		_enter("staff_up" if attack == "staff" else "no_up")
-	elif over:
-		_rest(120)
+	if attack == "hurl":                               # they are shouting: he only comes closer
+		if all_of("hurls").is_empty():
+			if volleys > 0:
+				volleys -= 1
+				_hurl()
+			else:
+				_rest(140)
+		return
+	_heckles()
+	if attack == "staff" and far <= NEAR[0]:
+		_enter("staff_up")
+	elif attack == "no" and far <= NEAR[1] or over:
+		_enter("no_up")
+
+
+func _aims(to: Vector2, k: float) -> void:
+	## A red fan that goes round with him, and then it stays.
+	var f: Array = FANS[state]
+	if k < float(f[3]) or not marker.visible:
+		way = (to / Vector2(1, Lesson.FLAT)).normalized() if Lesson.far(Vector2.ZERO, to) > 2.0 else Vector2.DOWN
+		_face(way)
+		var at := (global_position + way * Vector2(1, Lesson.FLAT) * float(f[2])).clamp(ROOM.position, ROOM.end)
+		marker.fan(at, f[0], way * Vector2(1, Lesson.FLAT), deg_to_rad(f[1]))
+		marker.tone = Marker.RED
+	marker.progress = k
 
 
 func _strikes(ms: int, hero: Hero, move: String) -> void:
@@ -551,25 +641,39 @@ func _strikes(ms: int, hero: Hero, move: String) -> void:
 		return
 	struck = true
 	marker.land()
-	Game.shake(3, 180)
+	Game.shake(4, 200)
 	if marker.holds(hero.global_position):
 		hurts(hero, move, global_position)
-	if move == "palm":                                 # it is said to his face
-		var at := global_position + way * Vector2(1, Lesson.FLAT) * 16.0
-		var w := Council.Word.flies(get_parent(), "NO", at, at + way * Vector2(1, Lesson.FLAT) * (PALM - 22.0), 230)
-		w.from_high = 44.0
-		w.to_high = 16.0
-		w.arc = 0.0
-		w.set_meta("palm", true)
-		get_tree().create_timer(0.23, false, true).timeout.connect(func() -> void:
-			if is_instance_valid(w) and not w.is_queued_for_deletion():
-				w.breaks(18.0))
+	var ahead := way.angle()
+	if move == "staff":                                # wherever his staff goes by, it says NO
+		var wide := deg_to_rad(float(FANS["staff_up"][1])) * 0.95
+		for q: Array in [[40.0, 3], [69.0, 5], [96.0, 7]]:
+			for i: int in q[1]:
+				var on := (i + 0.5) / float(q[1])
+				Council.Sprout.up(get_parent(), marker.position + Lesson.toward(ahead + wide * (2.0 * on - 1.0)) * float(q[0]), int(110 * (1.0 - on if state == "back" else on)))
+		return
+	var fan := deg_to_rad(float(FANS["no_up"][1])) * 0.84
+	for q: Array in [[24.0, 1], [62.0, 2], [100.0, 3], [138.0, 4], [172.0, 5]]:           # it is said to his face
+		for i: int in q[1]:
+			var goes := Lesson.toward(ahead + (fan * (2.0 * i / (q[1] - 1) - 1.0) if q[1] > 1 else 0.0))
+			var there: Vector2 = marker.position + goes * (float(q[0]) + 24.0)
+			if Council.on_land(there, -6.0):
+				var w := Council.Word.flies(get_parent(), "NO", marker.position + goes * float(q[0]), there, 160 + int(q[0] * 0.34))
+				w.from_high = 32.0
+				w.to_high = 10.0
+				w.arc = 0.0
+				w.ends = 14.0
+				w.bits = 2
 
 
 # ---- what the others hurl
 
 func sitting(left: bool, lit: bool) -> Array:
-	return seats.filter(func(s: Council.Seat) -> bool: return s.does == Council.Seat.SITS and s.lit == lit and s.who != ELF and (s.position.x < 120.0) == left)
+	return seats.filter(func(s: Council.Seat) -> bool: return s.does != Council.Seat.EMPTY and s.lit == lit and s.who != ELF and (s.position.x < Stage.MIDDLE) == left)
+
+
+func who_say_no() -> Array:
+	return seats.filter(func(s: Council.Seat) -> bool: return s.does != Council.Seat.EMPTY and not s.lit and s.who != ELF)
 
 
 func _hurl() -> void:
@@ -590,16 +694,31 @@ func _hurl() -> void:
 		two.append(right.pick_random())
 		if pair_i % 4 > 1:
 			two.reverse()
-	if not two.is_empty():
-		Council.Pair.hurled(self, two)
-		if pair_i == 2 and who in [DWARF, QUEEN] and get_tree().get_nodes_in_group("words").is_empty():
-			says(WORDS[ELF], Council.SEATS[ELF] + Vector2(-14, -74), 700)                # (he only sits there)
+	if two.is_empty():
+		return
+	var rest := who_say_no()
+	Council.Pair.hurled(self, two, rest if not rest.is_empty() else [self])
+	if pair_i == 2 and who in [DWARF, QUEEN] and get_tree().get_nodes_in_group("words").is_empty():
+		says(WORDS[ELF], Council.SEATS[ELF] + Vector2(-14, -74), 700)                 # (he only sits there)
+
+
+func _heckles(slower := 1.0) -> void:
+	## While one of them does something, the others go on: two at a time, one at Lio's heels.
+	var those := who_say_no()
+	if Game.now() < heckles_at or those.is_empty() or not all_of("rows").is_empty():
+		return
+	heckles_at = Game.now() + int(HEEL[half()] * slower)
+	var one: Council.Seat = those.pick_random()
+	those.erase(one)
+	Council.Heckle.says(self, one)
+	if not those.is_empty():
+		Council.Heckle.says(self, those.pick_random(), randf() * TAU)
 
 
 # ---- how it begins
 
 func _waits(ms: int, hero: Hero, over: bool) -> void:
-	for q: Array in [[300, "look", hero.global_position + Vector2(0, -44)], [1700, "lot", hero.global_position + Vector2(0, -44)], [3150, "no", Vector2(120, 26)]]:
+	for q: Array in [[300, "look", hero.global_position + Vector2(0, -58)], [1700, "lot", hero.global_position + Vector2(0, -58)], [3150, "no", Vector2(120, 26)]]:
 		if ms >= int(q[0]) and not told.has(q[1]):
 			told[q[1]] = true
 			says(SAID[q[1]], q[2], 700, q[1] != "no")
@@ -608,11 +727,10 @@ func _waits(ms: int, hero: Hero, over: bool) -> void:
 					if f.who != ELF:
 						f.turns_at = Game.now() + [330, 0, 90, 250, 170, 0][f.who]
 				told["turns"] = Game.now() + 420
+				Council.Rows.come(self, GAP, TIMES)    # and before him there is a gap
 	if told.has("turns") and Game.now() >= int(told["turns"]):
 		dir = [6, 7, 0, 1, 2][mini(4, (Game.now() - int(told["turns"])) / STEP_MS)]
 		aim = dir
-	if ms >= 3150:
-		_first_no(ms - 3150, hero)
 	if over:
 		for f in figures:
 			if is_instance_valid(f) and f.goes_at < 0:
@@ -621,43 +739,15 @@ func _waits(ms: int, hero: Hero, over: bool) -> void:
 		_rest(200)
 
 
-const LANES := 1050                                    # ms: so long they are to be seen
-const FALLS := 128.0                                   # px a second
-
-func _first_no(ms: int, hero: Hero) -> void:
-	## Five times, down the road. Before him who says nothing there is a gap.
-	marker.visible = false
-	if not told.has("lanes"):
-		told["lanes"] = []
-		for b: Array in BANDS:
-			var m := Marker.new()
-			m.z_index = -1
-			get_parent().add_child(m)
-			m.mark(Vector2((b[0] + b[1]) / 2.0, ROW_Y), (b[1] - b[0]) / 2.0, Vector2(0, 184))
-			told["lanes"].append(m)
-	for m: Marker in told["lanes"]:
-		if is_instance_valid(m):
-			m.progress = clampf(float(ms) / LANES, 0.0, 1.0)
-	if ms < LANES:
-		return
-	if not told.has("fall"):
-		told["fall"] = true
-		Game.shake(3, 200)
-		for m: Marker in told["lanes"]:
-			m.land()
-		for x: float in FIVE:
-			var w := Council.Word.flies(get_parent(), "NO", Vector2(x, ROW_Y + 8.0), Vector2(x, 298), int(172.0 / FALLS * 1000.0))
-			w.from_high = 40.0
-			w.to_high = 9.0
-			w.arc = 0.0
-			w.add_to_group("volley")
-			w.remove_from_group("hurled")
-	var y := ROW_Y + 8.0 + (ms - LANES) / 1000.0 * FALLS
-	if absf(hero.global_position.y - y) < 9.0 and not GAP.has_point(hero.global_position) and not told.has("struck") and hurts(hero, "no", hero.global_position + Vector2(0, -6)):
-		told["struck"] = true
-	for w: Council.Word in get_tree().get_nodes_in_group("volley"):
-		if w.over and not w.is_queued_for_deletion():
-			w.breaks()
+func _all_say_no(hero: Hero) -> void:
+	## Somebody has got up and gone to the light: and those who are left say it all together.
+	var d := (36.0 + randf() * 44.0) * (1.0 if randf() < 0.5 else -1.0)
+	var x := hero.global_position.x + d
+	if x < Stage.LEFT + 40.0 or x > Stage.RIGHT - 40.0:
+		x = hero.global_position.x - d
+	x = roundf(x / 2.0) * 2.0
+	says(SAID["no"], Vector2(120, 26), 600)
+	Council.Rows.come(self, Vector2(x - 26.0, x + 26.0), mini(3, who_say_no().size() + 1))
 
 
 # ---- how one of them goes, and the next one comes
@@ -681,18 +771,18 @@ func _sinks() -> void:
 
 func _is_answered() -> void:
 	says(WORDS[who], over_him() + Vector2(0, 24), 700)
-	var side := 1.0 if global_position.x < 120.0 else -1.0
-	var there := Council.on_the_road(global_position + Vector2(27.0 * side, 9.0), 12.0)
-	friend = Lesson.Friend.comes(get_parent(), ANSWERS[who][0], Vector2(clampf(there.x + 14.0 * side, 60.0, 180.0), 324), there, 1 if side > 0.0 else 2)
-	friend.fast = 190.0
+	var side := 1.0 if global_position.x < Stage.MIDDLE else -1.0
+	var there := Council.on_the_road(global_position + Vector2(27.0 * side, 9.0), 16.0)
+	friend = Lesson.Friend.comes(get_parent(), ANSWERS[who][0], Vector2(there.x + 14.0 * side, 324), there, 1 if side > 0.0 else 2)
+	friend.fast = 300.0
 
 
 func _kneels(ms: int) -> void:
 	if answered < 0:
-		if ms >= 620 and (friend.position == friend.goal or ms > 1500):
+		if ms >= 420 and (friend.position == friend.goal or ms > 1200):
 			answered = Game.now()
-			says(ANSWERS[who][1], over_him() + Vector2(0, 24), 1000, true)              # (where he has said his)
-	elif Game.now() - answered >= 620:
+			says(ANSWERS[who][1], over_him() + Vector2(0, 24), 1000, true)               # (where he has said his)
+	elif Game.now() - answered >= 440:
 		Council.Spark.burst(get_parent(), global_position, 34.0, who, 14, 36.0)
 		_enter("rises")
 
@@ -719,6 +809,7 @@ func _takes_the_floor(next: int) -> void:
 	attack = ""
 	turn_i = 0
 	pair_i = 0
+	agains = 0
 	walked = 0.0
 	var s := seats[who]
 	s.does = Council.Seat.EMPTY
@@ -728,13 +819,15 @@ func _takes_the_floor(next: int) -> void:
 	if who == ELF:
 		_says_nothing()
 		return
-	var left := s.position.x < 120.0
-	global_position = Vector2(Council.WEST + 13.0 if left else Council.EAST - 13.0, s.position.y + 2.0)
-	aim = 0 if left else 4
+	var hero := Lesson.hero_of(self)
+	global_position = Vector2(s.position.x, ROOM.position.y)
+	aim = 0 if s.position.x < Stage.MIDDLE else 4
 	dir = aim
-	goal = Vector2(86.0 if left else 154.0, clampf(global_position.y, 124.0, 256.0))
+	goal = Vector2(s.position.x + (Stage.MIDDLE - s.position.x) * 0.24, 138.0).round()
 	add_to_group("foe")
 	_enter("comes")
+	if hero:
+		_all_say_no(hero)
 
 
 # ---- Tunnels
@@ -749,9 +842,11 @@ func _below(is_: bool) -> void:
 
 
 func _tunnels(ms: int, k: float, over: bool, hero: Hero) -> void:
+	if state != "meets":
+		_heckles()
 	match state:
 		"dig":
-			if not struck and ms >= 190:
+			if not struck and ms >= 160:
 				struck = true
 				if times == 0:
 					shaft = Council.Shaft.opens(get_parent(), global_position)
@@ -761,21 +856,28 @@ func _tunnels(ms: int, k: float, over: bool, hero: Hero) -> void:
 					shaft.goes()
 				times += 1
 				mound = Council.Mound.runs(get_parent(), global_position)
+				cave = Council.Cave.digs(self)
 				_enter("under")
 		"under":
-			_light_below(ms > 260)
+			_light_below(ms > 170)
 			if _goes_in(hero):
 				return
 			var to := hero.global_position - mound.position
-			if to.length() > 4.0:
-				mound.position += to.normalized() * minf(MOUND / 60.0, to.length())
-			if int(ms / 130.0) != int((ms - 16) / 130.0):
+			if to.length() > 4.0:                      # (far off he makes haste)
+				mound.position += to.normalized() * minf((MOUND if to.length() < 150.0 else MOUND * 1.5) / 60.0, to.length())
+			if is_instance_valid(cave):
+				cave.goes(mound.position)
+			if int(ms / 90.0) != int((ms - 16) / 90.0):          # the ground is broken wherever he has been
 				Council.Chip.puff(get_parent(), mound.position + Vector2(0, 2))
-			if ms > 420 and to.length() < 7.0 or over:
-				mound.position = Council.on_the_road(mound.position, 14.0).round()
-				marker.mark(mound.position, COMES_UP)
+				Council.Chip.burst(get_parent(), mound.position, 4.0, 1, 22.0)
+				Council.cracks(get_parent(), mound.position)
+			if ms > 320 and to.length() < 8.0 or over:
+				mound.position = Council.on_the_road(mound.position, 18.0).round()
+				marker.mark(mound.position, Council.QUAKE)
 				marker.tone = Marker.RED
 				_enter("knocks")
+				if is_instance_valid(cave):
+					cave.falls = Game.now() + int(_long("knocks") * CAVES)
 		"knocks":
 			_light_below(true)
 			if _goes_in(hero):
@@ -795,9 +897,8 @@ func _tunnels(ms: int, k: float, over: bool, hero: Hero) -> void:
 			if not struck:
 				struck = true
 				marker.land()
-				Game.shake(4, 240)
 				shaft = Council.Shaft.opens(get_parent(), global_position + Vector2(0, -2))
-				Council.Chip.burst(get_parent(), global_position, 8.0, 8, 34.0)
+				Council.quake(self, global_position, often(STONES))
 				if marker.holds(hero.global_position):
 					hurts(hero, "tunnel", global_position)
 			if over:
@@ -805,8 +906,8 @@ func _tunnels(ms: int, k: float, over: bool, hero: Hero) -> void:
 		"looks":
 			_face((hero.global_position - global_position) / Vector2(1, Lesson.FLAT))
 			if over:
-				if times >= DIGS:
-					for s in get_tree().get_nodes_in_group("shafts"):
+				if times >= often(DIGS):
+					for s: Council.Shaft in all_of("shafts"):
 						s.goes()
 					_rest(rest_ms)
 				else:
@@ -816,17 +917,17 @@ func _tunnels(ms: int, k: float, over: bool, hero: Hero) -> void:
 				Council.Chip.puff(get_parent(), shaft.position + Vector2(randf_range(-20, 20), randf_range(-6, 10)))
 				Game.shake(2, 100)
 			if over:
-				var side := 1.0 if shaft.position.x < 120.0 else -1.0
+				var side := 1.0 if shaft.position.x < Stage.MIDDLE else -1.0
 				_below(false)
-				global_position = Council.on_the_road(shaft.position + Vector2(30.0 * side, 2.0), 14.0)
+				global_position = Council.on_the_road(shaft.position + Vector2(30.0 * side, 2.0), 18.0)
 				aim = 4 if side > 0.0 else 0
 				dir = aim
-				var his := Council.on_the_road(shaft.position + Vector2(-16.0 * side, 8.0), 9.0)
+				var his := Council.on_the_road(shaft.position + Vector2(-16.0 * side, 8.0), 14.0)
 				_comes_out()
 				hero.global_position = his
 				hero.dir = 0 if side > 0.0 else 4
 				Council.Chip.burst(get_parent(), shaft.position, 6.0, 9, 34.0)
-				says(SAID["room"], hero.global_position + Vector2(0, -44), 900, true)
+				says(SAID["room"], hero.global_position + Vector2(0, -58), 900, true)
 				moved(OWN_WORD)
 
 
@@ -841,6 +942,7 @@ func _goes_in(hero: Hero) -> bool:
 		if s.lit and s.holds(hero.global_position) and not hero.dead:
 			shaft = s
 			inside = hero
+			_calls_off(["heckles", "caves"])
 			Birthday.takes_hold(hero)
 			hero.visible = false
 			hero.global_position = s.position
@@ -876,7 +978,7 @@ func _exit_tree() -> void:
 # ---- Dwarves
 
 func _through(at: Vector2, along: Vector2) -> Vector2:
-	## From there on that way (in the picture), as far as the road goes.
+	## From there on that way (in the picture), as far as the land goes.
 	var far := INF
 	for q: Array in [[along.x, ROOM.position.x - at.x, ROOM.end.x - at.x], [along.y, ROOM.position.y - at.y, ROOM.end.y - at.y]]:
 		if absf(q[0]) > 0.001:
@@ -884,79 +986,106 @@ func _through(at: Vector2, along: Vector2) -> Vector2:
 	return at + along * far
 
 
+func _runs_to(at: Vector2, his: Vector2) -> Vector2:
+	## Through Lio, to the edge of the land. With the edge right behind Lio he runs along it; and if that is the short way, then back across the land.
+	var to := (his - at).normalized() if his.distance_to(at) > 3.0 else Vector2.DOWN
+	var side := Vector2(-1.0 if to.x < 0.0 else 1.0, 0)
+	var down := Vector2(0, -1.0 if to.y < 0.0 else 1.0)
+	var ways: Array = [to]
+	ways.append_array([down, -down, -side] if absf(to.x) > absf(to.y) else [side, -side, -down])
+	for w: Vector2 in ways:
+		if _through(at, w).distance_to(at) >= 70.0:
+			return _through(at, w).round()
+	return _through(at, to).round()
+
+
 func _dwarves(ms: int, k: float, over: bool, hero: Hero) -> void:
 	match state:
-		"horns":
+		"horns", "again":
 			pool.visible = times > 0 or ms / 110 % 2 == 0 or k > 0.6           # over here
 			if not struck:
 				struck = true
-				if not told.has("here") or times == 0:
-					told["here"] = true
-					says(SAID["here"], Vector2(190, 48), 900, true)
-			if k < 0.34 or not marker.visible:         # it follows him, and then it doesn't
-				var to := hero.global_position - global_position
-				if to.length() < 3.0:
-					to = Vector2.DOWN
-				_face(to)
+				marker.visible = false
+				if times == 0:
+					says(SAID["here"], Vector2(Council.SEATS[DWARF].x, 26), 900, true)
+			if k < 0.32 or not marker.visible:         # it follows him, and then it doesn't
 				from = global_position
-				goal = _through(from, to.normalized())
-				if goal.distance_to(from) < 40.0:      # he stands with his back to the kerb: then back across the road
-					goal = _through(from, (hero.global_position + Vector2(0, 1) - from).normalized())
+				goal = _runs_to(from, hero.global_position)
+				_face(goal - from)
 				marker.mark(from, HORNS, goal - from)
+				marker.head = HITS
 				marker.tone = Marker.RED
 			marker.progress = k
 			if over:
 				marker.land()
 				times += 1
+				trail = 0.0
 				_enter("charge")
 		"charge":
-			var far := from.distance_to(goal)
+			var far := maxf(1.0, from.distance_to(goal))
 			var on := minf(far, FAST * ms / 1000.0)
-			global_position = (from + (goal - from).normalized() * on).round() if far > 0.5 else from
 			var along := ((goal - from) / Vector2(1, Lesson.FLAT)).normalized()
+			global_position = from.lerp(goal, on / far).round()
+			while trail + 24.0 <= on:                  # to both sides of him it is torn up
+				trail += 24.0
+				Council.crash(get_parent(), from.lerp(goal, trail / far) + along.orthogonal() * Vector2(1, Lesson.FLAT) * (15.0 if roundi(trail / 24.0) % 2 == 0 else -15.0))
 			var off := (hero.global_position - global_position) / Vector2(1, Lesson.FLAT)
-			if not struck and absf(off.dot(along) - 4.0) <= 16.0 and absf(off.cross(along)) <= HORNS and hurts(hero, "horns", global_position - along * 6.0):
+			if not struck and absf(off.dot(along) - 4.0) <= 18.0 and absf(off.cross(along)) <= HORNS and hurts(hero, "horns", global_position - along * Vector2(1, Lesson.FLAT) * 6.0):
 				struck = true
 			if seats[DWARF].lit and Lesson.far(global_position, POOL) <= POOL_R and Lesson.far(from, POOL) > POOL_R:          # (he has to run into it)
-				Council.Stand.up(get_parent(), "ON", global_position, 60.0)
-				says(SAID["hard"], Vector2(190, 48), 1100, true)
+				Council.Stand.up(get_parent(), "ON", global_position + Vector2(-44, 0), 62.0)           # (beside him: over his head stands how much it was)
+				says(SAID["hard"], Vector2(Council.SEATS[DWARF].x, 26), 1100, true)
 				moved(OWN_WORD)
 				return
-			if on >= far:
-				Council.Chip.puff(get_parent(), global_position)
-				Game.shake(3, 180)
+			if on >= far:                              # there he runs against the edge of it, and the ground breaks up
+				Council.quake(self, global_position, FLYING)
+				if not struck and Lesson.far(goal, hero.global_position) <= HITS:
+					hurts(hero, "horns", global_position)
 				_enter("skids")
 		"skids":
 			_face((hero.global_position - global_position) / Vector2(1, Lesson.FLAT))
 			if over:
-				if times >= CHARGES:
+				if times >= often(CHARGES):
 					pool.visible = false
 					_rest(rest_ms)
 				else:
-					_enter("horns")
+					_enter("again")
 
 
 # ---- Marsh
 
-func _marsh(ms: int, over: bool, _hero: Hero) -> void:
+func _marsh(ms: int, over: bool, hero: Hero) -> void:
 	aim = 2
 	ground.flood = clampf(ms / 700.0, 0.0, 1.0)
-	if ms >= 380 and not struck:
-		struck = true
-		for p: Vector2 in REEDS:
-			Council.Reed.grows(get_parent(), p)
-	for i in WAVES.size():
-		if ms >= int(WAVES[i]) and tides.size() <= i:
-			tides.append(Council.Tide.comes(self, 1 if i % 2 == 0 else -1))
-	if over:
-		var those := standing()
-		if those.size() >= STILL_STAND:                # it is still there
-			for r: Council.Reed in those:
-				Council.Spark.burst(get_parent(), r.position, 22.0, QUEEN, 7)
-			moved(OWN_WORD)
-		else:
-			_off()
-			_rest(rest_ms)
+	if not struck:
+		if ms >= 380:
+			struck = true
+			surges = 0
+			surge = null
+			for p: Vector2 in REEDS:
+				Council.Reed.grows(get_parent(), p)
+		return
+	var goes := is_instance_valid(surge) and not surge.over()
+	if surges < often(SURGES):                         # and the next one sets out before these two have met
+		if ms > 640 and (not goes or Game.now() >= surge.meets - 550):
+			surges += 1
+			var d := (34.0 + randf() * 54.0) * (1.0 if randf() < 0.5 else -1.0)                         # a few steps from him
+			var x := hero.global_position.x + d
+			if x < Stage.LEFT + 130.0 or x > Stage.RIGHT - 130.0:
+				x = hero.global_position.x - d
+			surge = Council.Surge.comes(self, clampf(x, Stage.LEFT + 130.0, Stage.RIGHT - 130.0))
+		if not over:
+			return
+	elif goes and not over:
+		return
+	var those := standing()
+	if those.size() >= STILL_STAND:                    # it is still there
+		for r: Council.Reed in those:
+			Council.Spark.burst(get_parent(), r.position, 22.0, QUEEN, 7)
+		moved(OWN_WORD)
+	else:
+		_off()
+		_rest(rest_ms)
 
 
 func standing() -> Array:
@@ -974,40 +1103,88 @@ func _across(hero: Hero) -> bool:
 	return (hero.global_position.y - border.position.y) * his_side < 0.0
 
 
+func _draws_it(y: float) -> void:
+	## That is as far as you go.
+	if is_instance_valid(border):
+		border.goes()
+	border = Council.Border.drawn(self, y)
+	near_for = 0.0
+	called = false
+	_enter("draws")
+
+
+func _zone() -> Vector2:
+	## So much of the land is Lio's: from there to there.
+	return Vector2(border.position.y + Council.Border.HALF, 300.0) if his_side > 0 else Vector2(Council.END + 4.0, border.position.y - Council.Border.HALF)
+
+
+func _packs(goes: int, hero: Hero) -> void:
+	## They run at him, and beside him; and there is a place left where none of them runs.
+	var zone := _zone()
+	var high_ := Council.Pack.HALF
+	var y := roundf(clampf(hero.global_position.y, zone.x + high_, zone.y - high_))
+	Council.Pack.runs(self, y, goes)
+	if zone.y - zone.x < 92.0:
+		return
+	var best := 0.0
+	var most := -1.0
+	var q := zone.x + high_
+	while q <= zone.y - high_:
+		if absf(q - y) >= 2.0 * high_:
+			var a := minf(y, q)
+			var b := maxf(y, q)
+			var free_ := maxf(maxf(a - high_ - zone.x, b - a - 2.0 * high_), zone.y - b - high_)
+			if free_ > most:
+				most = free_
+				best = q
+		q += 3.0
+	if most >= 20.0:
+		Council.Pack.runs(self, best, -goes, 80)
+
+
 func _treaty(ms: int, k: float, over: bool, hero: Hero) -> void:
+	for q: Array in late.duplicate():                  # some of them come late
+		if Game.now() >= int(q[0]):
+			late.erase(q)
+			if is_instance_valid(border) and border.burns():
+				var zone := _zone()
+				Council.Pack.runs(self, clampf(hero.global_position.y, zone.x + Council.Pack.HALF, zone.y - Council.Pack.HALF), q[1])
 	match state:
 		"hops":
-			_jumps(clampf((k - 0.16) / 0.68, 0.0, 1.0), 30.0)
+			_jumps(clampf((k - 0.16) / 0.68, 0.0, 1.0), 34.0)
 			if over:
 				_face(hero.global_position - global_position)
 				Council.Chip.puff(get_parent(), global_position)
-				border = Council.Border.drawn(self, clampf(roundf((global_position.y + hero.global_position.y) / 2.0), 162.0, 240.0))
-				if absf(hero.global_position.y - border.position.y) < 4.0:
-					border.position.y -= 22.0 * his_side
-				near_for = 0.0
-				_enter("draws")
+				border = null
+				given_up = false
+				_draws_it(FIRE[0 if his_side > 0 else 1])
 		"draws":
 			_burns(hero)
 			_face(hero.global_position - global_position)
 			if over:
+				then_at = Game.now() + 590
 				_enter("keeps")
 		"keeps":
-			_keeps(ms, over, hero)
+			_heckles()
+			_keeps(ms, hero)
 		"howl":
 			_burns(hero)
-			if not struck and ms >= 330:
+			if not struck and ms >= 300:
 				struck = true
-				var y := clampf(hero.global_position.y, 122.0, 286.0)
-				for i in 2 + half():
-					Council.Wolf.runs(self, clampf(y + [0.0, -26.0, 26.0][i], 122.0, 290.0), 1 if (i + howls) % 2 == 0 else -1, 360 * i)
 				howls += 1
+				var goes := -1 if randf() < 0.5 else 1
+				_packs(goes, hero)
+				late.append([Game.now() + AFTER, goes])
 			if over:
 				near_for = 0.0
+				called = true
+				then_at = Game.now() + 1560
 				_enter("keeps")
 		"crouch":
-			_burns(hero)
-			if k < 0.8 or not marker.visible:
-				goal = Council.on_the_road(hero.global_position, 14.0)
+			if not given_up:
+				_burns(hero)
+			if k < 0.4 or not marker.visible:
+				goal = Council.on_the_road(hero.global_position, 18.0).round()
 				marker.mark(goal, LEAP)
 				marker.tone = Marker.RED
 				_face(goal - global_position)
@@ -1016,9 +1193,10 @@ func _treaty(ms: int, k: float, over: bool, hero: Hero) -> void:
 				from = global_position
 				_enter("leap")
 		"leap":
-			_burns(hero)
+			if not given_up:
+				_burns(hero)
 			marker.progress = 0.5 + k * 0.5
-			_jumps(k, 40.0)
+			_jumps(k, 46.0)
 			if over:
 				sprite.position.y = 0.0
 				_lands(hero)
@@ -1036,39 +1214,38 @@ func _burns(hero: Hero) -> bool:
 	return _across(hero) and not border.holds(hero.global_position)
 
 
-func _keeps(ms: int, over: bool, hero: Hero) -> void:
+func _keeps(ms: int, hero: Hero) -> void:
 	## On his side of it he walks to and fro, as Lio does on the other.
 	var broken := _burns(hero)
 	var x := clampf(hero.global_position.x, ROOM.position.x + 6.0, ROOM.end.x - 6.0) - global_position.x
 	stands_still = absf(x) < 5.0 or (stands_still and absf(x) < 13.0)
 	if not stands_still:
-		velocity = Vector2(signf(x) * PACE, 0)
-		walked += PACE / 60.0
+		velocity = Vector2(signf(x) * STRIDE, 0)
+		walked += STRIDE / 60.0
 	play(named("idle" if stands_still else "walk"))
 	_face(hero.global_position - global_position if stands_still else velocity)
 	var close := absf(hero.global_position.y - border.position.y) < CLOSE
 	near_for = near_for + 1.0 / 60.0 if close else 0.0
-	if broken or near_for > 0.45 and ms > 300:
+	if broken or near_for > 0.45 and ms > 250:
 		_enter("crouch")
-	elif ms > 1250 and not close:
-		if howls >= 2:
-			border.goes()
-			_rest(rest_ms)
-		else:
+	elif Game.now() >= then_at:
+		if not called:
 			_enter("howl")
-	elif over:
-		border.goes()
-		_rest(rest_ms)
+		elif howls >= often(PACKS):                    # nobody has tempted him: then he comes all the same
+			border.goes()
+			given_up = true
+			_enter("crouch")
+		else:
+			_draws_it(border.position.y + CLOSER * his_side)
 
 
 func _lands(hero: Hero) -> void:
-	var broken := not _across(hero)                    # he has come over to Lio: he has crossed it himself
+	var broken := not given_up and not _across(hero)   # he has come over to Lio: he has crossed it himself
 	marker.land()
-	Game.shake(5, 260)
-	Council.Chip.burst(get_parent(), global_position, 4.0, 6, 30.0)
-	Council.Chip.puff(get_parent(), global_position)
 	var hit := marker.holds(hero.global_position) and hurts(hero, "leap", global_position)
-	border.goes(true)
+	Council.quake(self, global_position, 0 if broken and not hit else often(STONES))
+	if is_instance_valid(border):
+		border.goes(true)
 	if broken and not hit:
 		moved(OWN_WORD)
 	else:
@@ -1077,18 +1254,30 @@ func _lands(hero: Hero) -> void:
 
 # ---- We Need No One
 
-func _no_one(over: bool) -> void:
+func _no_one(ms: int, over: bool, hero: Hero) -> void:
 	aim = 2
 	if state == "decree":
 		if over:
-			wall = Council.Wall.comes(self, 138.0)
+			walls.clear()
+			fallen = 0
 			_enter("stands")
 		return
-	if not told.has("letter") and Game.now() - state_at > 1200:
+	if not told.has("letter") and ms > 1200:
 		told["letter"] = true
-		says(SAID["letter"], Vector2(120, 290), 1300, true)
-	if not is_instance_valid(wall) or wall.over or over:
-		wall = null
+		says(SAID["letter"], Vector2(120, 262), 1300, true)
+	walls = walls.filter(func(w: Variant) -> bool: return is_instance_valid(w) and not w.over)
+	if ms > ALONE and not walls.is_empty() and walls.all(func(w: Council.Wall) -> bool: return w.stands() and hero.global_position.y < w.y - 6.0):
+		times = int(SHOUTS[half()]) - 1                # he needs no one
+		_enter("no_up")
+		return
+	if fallen < often(MANY):
+		if walls.is_empty() or walls[-1].stands() and walls[-1].y >= NEXT:
+			fallen += 1
+			ordered = Game.now()
+			walls.append(Council.Wall.comes(self, 142.0))
+	elif walls.is_empty() or over:
+		_calls_off(["walls"])
+		walls.clear()
 		_rest(rest_ms)
 
 
@@ -1104,6 +1293,16 @@ func _says_nothing() -> void:
 	_enter("still")
 	old = Council.Old.comes(get_parent(), Vector2(150, 326), Vector2(150, 288))
 	stamps_at = -1
+	stamped = 0
+	slabs.clear()
+
+
+func slab() -> Council.Slab:
+	## The one that Ithiel has to look out for.
+	for s: Variant in slabs:
+		if is_instance_valid(s) and s.there():
+			return s
+	return null
 
 
 func _goes_with_him(hero: Hero) -> void:
@@ -1113,25 +1312,29 @@ func _goes_with_him(hero: Hero) -> void:
 	if stamps_at < 0:
 		if old.position != old.goal:
 			return
-		stamps_at = Game.now() + 1100
-		says(SAID["company"], old.position + Vector2(0, -44), 1200, true)
+		stamps_at = Game.now() + 1000
+		says(SAID["company"], old.position + Vector2(0, -58), 1200, true)
 		says_nothing_at = Game.now() + 1500
 	var t := Game.now()
-	var there := is_instance_valid(slab) and slab.there()
+	var falls := slab()
 	var near := Lesson.far(old.position, hero.global_position) <= COMPANY
-	if there:
-		old.goal = slab.position + Vector2(Council.Slab.X[1], 0)
+	if falls:
+		old.goal = falls.position + Vector2(Council.Slab.X[1], 0)
 		old.fast = OLD[1]
 	elif near:
 		old.goal = Vector2(148, maxf(BEFORE.y + 22.0, old.position.y - 30.0)) if old.position.y > BEFORE.y + 24.0 else BEFORE
 		old.fast = OLD[0]
 	else:
 		old.goal = old.position
-	old.waits = not near and not there
+	old.waits = not near and falls == null
 	if t >= stamps_at and old.position.y > BEFORE.y + 26.0:
 		stamps_at = t + STAMPS
+		stamped += 1
 		_enter("stamp")
-		slab = Council.Slab.falls(self, clampf(old.position.y - (12.0 if near else 0.0), 178.0, 268.0))                # (alone he gets no further)
+		var y := roundf(clampf(old.position.y - (14.0 if near else 0.0), 178.0, 268.0))        # (alone he gets no further)
+		slabs = [Council.Slab.falls(self, y)]
+		if stamped > 1:
+			slabs.append(Council.Slab.falls(self, y - 60.0 if y > 214.0 else y + 60.0))
 	if t >= says_nothing_at and says_nothing_at > 0:
 		says_nothing_at = 0
 		says(WORDS[ELF], over_him() + Vector2(0, 10), 900)
@@ -1142,11 +1345,8 @@ func _goes_with_him(hero: Hero) -> void:
 		hp = left
 		hp_changed.emit()
 		Council.Spark.burst(get_parent(), old.position, 24.0, ELF, 9)
-	if old.position == BEFORE and not there:
+	if old.position == BEFORE and falls == null:
 		_ends()
-
-
-var says_nothing_at := 0
 
 
 # ---- the end: yes
@@ -1165,15 +1365,16 @@ func _ends_so(ms: int) -> void:
 	aim = 2
 	if ms >= T[0] and not told.has("last"):
 		told["last"] = true
-		slab = Council.Slab.falls(self, 214.0)
-		slab.stays = true
-		slab.born -= Council.Slab.WARNS - 620
+		var s := Council.Slab.falls(self, 214.0, [[Council.Slab.X[0], 0], [Council.Slab.X[1], 1]])
+		s.stays = true
+		s.born -= Council.Slab.WARNS - 520
+		slabs = [s]
 	if ms >= T[1] and not told.has("yes"):
 		told["yes"] = true
-		says(ANSWERS[ELF][1], old.position + Vector2(26, -40), 1500, true)
+		says(ANSWERS[ELF][1], old.position + Vector2(26, -54), 1500, true)
 	if ms >= T[2] and not told.has("on"):
 		told["on"] = true
-		slab.turns()
+		slabs[0].turns()
 	if ms >= T[3] and not told.has("light"):
 		told["light"] = true
 		Game.shake(3, 260)
@@ -1198,7 +1399,7 @@ func _ends_so(ms: int) -> void:
 				Council.Spark.burst(get_parent(), seats[i].position, 40.0, i, 9)
 	if ms >= T[5] and not told.has("bye"):
 		told["bye"] = true
-		says(SAID["bye"], old.position + Vector2(0, -44), 1500, true)
+		says(SAID["bye"], old.position + Vector2(0, -58), 1500, true)
 	if ms >= T[6]:
 		dome.visible = true
 		dome.frame = mini(4, (ms - int(T[6])) / 230)
@@ -1212,6 +1413,11 @@ func _ends_so(ms: int) -> void:
 
 # ---- how he is seen
 
+func _frame(loop: bool) -> void:
+	var f := _drawing(loop)                            # (it may be one of another action)
+	_show(anim, f)
+
+
 func _drawing(loop: bool) -> int:
 	if dead or not OWN.has(state):
 		return super(loop)
@@ -1220,16 +1426,22 @@ func _drawing(loop: bool) -> int:
 		return int(walked / LOOP) % 8
 	match state:
 		"charge":
-			return ms / 62 % 6
-		"tide":                                        # with every wave she lifts it, and lets it go
-			var wave := (ms - int(WAVES[0]) + 1750) % 1750
-			return 0 if ms < 160 else 1 if ms < 320 else 2 + ms / 170 % 2 if wave < 640 else 4 if wave < 760 else 5 if wave < 1200 else 1 + ms / 250 % 2
+			return ms / 76 % 6
+		"tide":                                        # with every one of them she lifts it, and lets it go
+			var w := Game.now() - surge.born if is_instance_valid(surge) else 1000000
+			return 0 if ms < 160 else 1 if ms < 320 else 2 + ms / 170 % 2 if w < 470 else 4 if w < 600 else 5 if w < 1260 else 1 + ms / 250 % 2
+		"stands":                                      # and for every wall he points anew
+			return mini(3, (Game.now() - ordered) / 120)
 		"ends":
 			return _drawing_at_the_end(ms)
 	var shown: Array = OWN[state][3]
 	if shown.is_empty():
 		return super(true)
-	return shown[clampi(int(float(maxi(0, ms)) / _long(state) * shown.size()), 0, shown.size() - 1)]
+	var f: Variant = shown[clampi(int(float(maxi(0, ms)) / _long(state) * shown.size()), 0, shown.size() - 1)]
+	if f is Array:
+		play(named(f[0]))
+		return f[1]
+	return f
 
 
 func _drawing_at_the_end(ms: int) -> int:
@@ -1248,7 +1460,7 @@ func _drawing_at_the_end(ms: int) -> int:
 
 
 func _striking() -> bool:
-	return state in ["staff", "no", "out", "charge", "leap", "ends", "waits"] or ending
+	return state in ["staff", "back", "ram", "no", "out", "charge", "leap", "ends", "waits"] or ending
 
 
 func _end(_hero: Hero) -> void:

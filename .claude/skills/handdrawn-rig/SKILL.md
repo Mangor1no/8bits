@@ -918,6 +918,14 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - **A way across the arena needs time for the longest way.** From the far corner she gave up in the middle. The test for it puts *her* into the corner, not Lio: with Lio there it passed, and its counter-test showed that.
 - **Sixty actions in a list are sorted by whose they are**, or nobody finds anything in the preview.
 - **Old and slow, and one walks beside him**: the last of them is no fight but a way up the road, at his pace. What comes down on the two is as wide as the road, and the place to stand is in the letter.
+- **A chorus hurls all at once** ("not intense enough for a boss battle", 2026-12-27). One stone from the left and one from the right was two men throwing. A dozen that land in the same moment, two of them on Lio, is a parliament, and the
+  one place where one may stand still is worth more for it. While the one who has the floor does something slow, the others go on: a move of six seconds in which only one thing happens is a rest.
+- **When one of them falls, those who are left answer together.** A change of phase is dead seconds, five times in this fight. The rows of NO that began it come down again there, with another gap in them.
+- **Shelter is a place, not a strip.** A clump of reeds that stilled the wave behind it for the rest of its way left thin ribbons in the middle of the land, and one stood before the queen dry-shod. The water closes again a few steps
+  behind it. The wave's rounded ends may not hide the calm between them either: 7 px of them are enough.
+- **Stand beside him while he does his great move**, and see what he does about it. The king only pointed, and whoever was behind his walls with him struck him for eight seconds. Now he gets the flat of his hand.
+- **Paving is polygons.** Courses of blocks, foreshortened under an arch, were a wall. The black road is laid like the Via Appia, blocks of lava with many corners fitted into one another (`slabs` in `road.py`).
+- **A way of no length strikes everywhere.** At the edge of the land his charge had nowhere to go, its direction was 0, 0, and the band along it held for every place. Look for the shortest way a move can have.
 
 ## The hero himself, if he had said yes (Shadow Lio, 2026-12-26)
 `src/handdrawn/shadowlio/`: `drawing.py` the figure, `place.py` the round place and its dome, `things.py` the Book's button, the red name, the numbers, the ink.
@@ -1153,7 +1161,8 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
   Siren (sweep_windup 4, sweep 6), in the game and on the page. Waiting for the verdict.
 - 2026-12-26: the Hollow Vanguard drawn anew, six figures on one skeleton: 268 drawings a view, 2144 in all (each of them: walk 8, idle 6, staff_windup 3, staff 5, no_windup 3, no 4, dazed 4, kneel 4, rise 3, the elf without
   staff and no; the dwarf's dig 5 and out 5, the orc's horns 3 and charge 6, the queen's tide 6, the chief's howl 3 and leap 5, the king's decree 4, the elf's still 6 and stamp 4), in the game and on the page (cell 140,
-  twenty pages). A fight of its own: We Said No, Tunnels, Dwarves, Marsh, Treaty, We Need No One, and a way up the road with old Ithiel. Waiting for the verdict.
+  twenty pages). A fight of its own: We Said No, Tunnels, Dwarves, Marsh, Treaty, We Need No One, and a way up the road with old Ithiel. "The Hollow Vanguard abilities radius needs to be increased. The abilities are also not
+  intense enough for a boss battle" (2026-12-27): a dozen NOs at once over a land that goes on to both edges of the screen, seven times as much ground struck in a second as before. Waiting for the verdict.
 - 2026-12-26: Shadow Lio drawn anew: 101 drawings a view, 808 in all (idle 8, walk 8, dash 3, cut_windup 3, cut 5, back_windup 1, back 5, swing 6, pour_windup 3, pour 4, raise 4, hold 4, fell 6, offer 4, offered 4,
   refused 3, reel 4, dazed 4, kneel 4, form 8, crumble 10), in the game and on the page (cell 168, seven pages). A fight of its own round one rule (whoever has done it all alone has nobody behind him): No More Waiting, Your
   Friends Will Fall, Just Like You, I Can End This Now, The Offer, and three blows that are each a NO. The user on I Can End This Now: "the sword when bigger is mismatched with the sword on his hand": the Book writes him strong now.

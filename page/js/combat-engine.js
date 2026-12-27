@@ -13,7 +13,7 @@
 const STAGE = { X: -150, W: 540, H: 304 };          // 16:9, and always shown whole (ui.js: fitStage)
 const CB = { H: 304, TOP: 22, MID: 120, get L() { return cb?.narrow ? 0 : STAGE.X; }, get R() { return cb?.narrow ? 240 : STAGE.X + STAGE.W; }, get W() { return this.R - this.L; } };
 const cbWide = x => 120 + (x - 120) * STAGE.W / 400;          // places that were laid out for a ground of 400 px, spread over this one (stage.gd: wide)
-const CB_NARROW = new Set(['hollow-vanguard', 'shadow-lio']);
+const CB_NARROW = new Set(['shadow-lio']);
 const cbFill = ctx => ctx.fillRect(STAGE.X - 8, -8, STAGE.W + 16, STAGE.H + 16);          // all that is seen, a shake of it included
 const cbPic = (ctx, path, i = 0, j = 0) => blit(ctx, path, i * 800, j * 400, 800, 400, -280, -48);          // an arena's picture, or one of several on a sheet (art/src/lib/wide.py)
 const cbSheetOf = () => Object.assign(document.createElement('canvas'), { width: STAGE.W, height: STAGE.H }).getContext('2d');

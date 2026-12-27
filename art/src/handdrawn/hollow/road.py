@@ -1,33 +1,45 @@
-"""The road of chapter 25: "a road of black stone, heading into total darkness" (docs/script/arc-9-once-and-for-all.md). Its stones are laid once and seen in three lights: at night there is nothing beside it; under the queen's marsh it
-is flooded; and at NOON one sees what this land was before the Night: a road through meadows. At its upper end stands a dome of darkness, and at the very end that opens (dome)."""
+"""The road of chapter 25: "a road of black stone, heading into total darkness" (docs/script/arc-9-once-and-for-all.md), and the land it runs through, as far as the screen reaches to both sides (lib/wide.py). It is laid
+once and seen in three lights: at night the meadows are dead and the hills hardly to be told from the sky; under the queen's marsh it is all flooded; and at NOON one sees what this land was before the Night. Behind the ground
+runs a step of stone, on which the chairs of the Council stand (council.gd), and at the road's upper end a dome of darkness, which opens at the very end (dome)."""
+import functools
 import math
 import random
 
 from PIL import Image
 
-W, H = 240, 304
-L, R = 40, 200                                      # between the kerbs
+from lib.trees import bare
+from lib.wide import HIGH, WIDE, X0, Y0
+
+W, H = 240, 304                                     # what the dome's drawings are cut from
+L, R = 8, 232                                       # the road runs between its kerbs, which lie flat in the ground; beside them is a meadow
 KERB = 8
-SEATS = ((220, 118), (20, 118), (220, 192), (20, 192), (220, 266), (20, 266))                                   # dwarf, orc, chief, queen, elf, king: where the middle of a chair stands
-TOP = 96                                            # above that it is the dome's
+FLAT = .62                                          # the ground is seen at a slant
+STEP, RISER, GROUND = 76, 97, 104                   # the step for the chairs: its top begins, its front begins, and from here on down one walks
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 SIX = {'dwarf': (255, 122, 36), 'orc': (134, 212, 244), 'queen': (111, 232, 212), 'chief': (255, 176, 104), 'king': (255, 208, 96), 'elf': (230, 240, 255)}
+XS, YS = range(X0, X0 + WIDE), range(Y0, Y0 + HIGH)
 
 STONES = {'night': ((7, 5, 14), (13, 11, 24), (18, 16, 32), (24, 21, 41), (31, 27, 51), (41, 36, 66), (59, 52, 90), (84, 75, 122)),
           'marsh': ((5, 11, 20), (8, 20, 31), (10, 26, 38), (13, 33, 46), (18, 42, 56), (27, 56, 69), (46, 84, 95), (92, 140, 146)),
           'noon': ((92, 66, 48), (136, 108, 80), (160, 132, 100), (182, 154, 120), (202, 176, 140), (220, 198, 162), (238, 222, 188), (254, 246, 222))}
-VOID = {'night': ((7, 5, 14), (11, 8, 21), (16, 12, 30), (24, 18, 44)), 'marsh': ((5, 13, 23), (8, 22, 34), (13, 34, 47), (40, 82, 92)), 'noon': ((62, 104, 50), (82, 130, 58), (106, 156, 68), (142, 188, 86))}
+# beside the road: the ground in five tones, a blade's shade, its middle, its light
+LAND = {'night': ((18, 15, 30), (22, 18, 35), (26, 22, 40), (30, 25, 46), (35, 30, 52), (14, 11, 24), (42, 36, 62), (56, 48, 80)),
+        'marsh': ((10, 25, 36), (12, 30, 41), (15, 35, 46), (18, 41, 52), (22, 48, 58), (7, 18, 28), (26, 60, 62), (44, 88, 80)),
+        'noon': ((88, 134, 58), (96, 144, 62), (106, 156, 66), (118, 168, 74), (132, 182, 82), (70, 112, 52), (146, 194, 88), (176, 214, 108))}
+SKY = {'night': ((7, 5, 14), (10, 8, 20), (13, 10, 26)), 'marsh': ((5, 13, 23), (7, 19, 30), (10, 26, 38)), 'noon': ((96, 162, 222), (150, 202, 230), (214, 232, 226))}
+HILLS = {'night': (((16, 12, 31), (30, 23, 54)), ((11, 8, 22), (22, 17, 41))), 'marsh': (((11, 31, 44), (24, 58, 70)), ((8, 22, 33), (17, 44, 56))), 'noon': (((126, 172, 158), (158, 198, 176)), ((92, 142, 74), (128, 178, 90)))}
+WOOD = {'night': ((7, 5, 14), (17, 13, 31), (26, 20, 46), (38, 30, 64), (56, 45, 90), (56, 45, 90)), 'marsh': ((5, 11, 20), (9, 24, 34), (14, 36, 48), (24, 54, 66), (44, 84, 92), (44, 84, 92)),
+        'noon': ((66, 42, 36), (88, 58, 44), (116, 78, 54), (146, 102, 68), (180, 134, 88), (180, 134, 88))}
+CROWN = (44, 88, 50), (62, 114, 54), (88, 146, 62), (124, 180, 76), (170, 212, 102)
+TREES = (-176, 64, 3), (-108, 52, 8), (-50, 58, 5), (289, 55, 11), (348, 60, 2), (420, 64, 14)                  # behind the chairs: x, how high, its number
 
 
 def noise(seed, cell):
-    rnd = random.Random(seed)
-    grid = {}
-
     def at(i, j):
-        if (i, j) not in grid:
-            grid[i, j] = random.Random(f'{seed} {i} {j}').random()
-        return grid[i, j]
-    del rnd
+        n = (i * 374761393 + j * 668265263 + seed * 2246822519) & 0xFFFFFFFF
+        n = (n ^ (n >> 13)) * 1274126177 & 0xFFFFFFFF
+        return ((n ^ (n >> 16)) & 0xFFFF) / 65536
+    at = functools.lru_cache(None)(at)
 
     def f(x, y):
         x, y = x / cell, y / cell
@@ -38,95 +50,85 @@ def noise(seed, cell):
     return f
 
 
-def slabs():
-    """{(x, y): tone 0 to 7} of the road between its kerbs, from the dome down."""
-    rnd, out = random.Random(25), {}
+def slabs(x0=L, x1=R, y0=58, y1=Y0 + HIGH, seed=25):
+    """{(x, y): tone 0 to 7} of the road: blocks of black lava with as many sides as they have neighbours, each cut to fit the ones round it (as in the Via Appia), and worn round at their edges. It lies on the ground, so it is as flat
+    as the ground (FLAT); laid in straight rows it was a wall of bricks under an arch."""
+    rnd, out = random.Random(seed), {}
     big, small = noise(3, 9), noise(5, 4)
-    y, last = 58, []
-    while y < H:
-        high = rnd.choice((17, 18, 19, 20, 21))
-        while True:
-            cuts, x = [L], L
-            while x < R:
-                x += rnd.choice((26, 29, 32, 35, 38, 41))
-                cuts.append(min(R, x))
-            if cuts[-1] - cuts[-2] >= 18 and all(min((abs(c - d) for d in last), default=99) > 5 for c in cuts[1:-1]):
-                break
-        last = cuts[1:-1]
-        for a, b in zip(cuts, cuts[1:]):
-            base = rnd.choice((2, 2, 3, 3, 3, 4))
-            crack = None
-            if rnd.random() < .3:                   # one that has given way
-                p = [rnd.uniform(a + 5, b - 5), y + 1]
-                crack = {}
-                way = rnd.choice((-1, 1))
-                while p[1] < y + high - 1 and a + 2 < p[0] < b - 2:
-                    crack[int(p[0]), int(p[1])] = 1
-                    p[0] += way * rnd.choice((0, 0, 1, 1, -1))
-                    p[1] += rnd.choice((1, 1, 0)) or 1
-            chip = rnd.random() < .3 and (rnd.choice((a + 1, b - 1)), rnd.choice((y + 1, y + high - 1)), rnd.uniform(2, 4))
-            for py in range(y, min(H, y + high)):
-                for px in range(a, b):
-                    if px == a or py == y:
-                        t = 0
-                    else:
-                        t = base + (big(px, py) > .62) - (big(px, py) < .34) + (small(px, py) > .8)
-                        if py == y + 1:
-                            t = base + 2
-                        elif px == a + 1:
-                            t = base + 1
-                        elif py == y + high - 1 or px == b - 1:
-                            t = base - 1
-                        if crack and (px, py) in crack:
-                            t = 0
-                        elif crack and (px - 1, py) in crack:
-                            t = base + 2
-                        if chip and math.hypot(px - chip[0], py - chip[1]) < chip[2]:
-                            t = 1
-                    out[px, py] = max(0, min(6, t))
-        y += high
+    wide, deep = 27, 15.5                           # from one stone to the next
+    sites = {}
+    for j in range(math.floor((y0 - 40) / deep), math.ceil((y1 + 40) / deep)):
+        for i in range(math.floor((x0 - 60) / wide), math.ceil((x1 + 60) / wide)):
+            x, y = (i + .5 * (j % 2) + rnd.uniform(-.27, .27)) * wide, (j + rnd.uniform(-.27, .27)) * deep
+            worn = abs(x - 120) < 62                # here they all walked
+            sites[i, j] = (x, y / FLAT, rnd.choice((2, 3, 3, 3) if worn else (2, 2, 3, 3)), rnd.random(), rnd.uniform(-.9, .9))
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            px, py = x + .5, (y + .5) / FLAT
+            gi, gj = round(px / wide), round((y + .5) / deep)
+            near = [sites[i, j] for j in range(gj - 2, gj + 3) for i in range(gi - 2, gi + 3) if (i, j) in sites]
+            near.sort(key=lambda s: (s[0] - px) ** 2 + (s[1] - py) ** 2)
+            me = near[0]
+            d0 = (me[0] - px) ** 2 + (me[1] - py) ** 2
+            soft, e, side = 0, 99, None
+            for s in near[1:8]:
+                gap = math.hypot(s[0] - me[0], s[1] - me[1])
+                far = ((s[0] - px) ** 2 + (s[1] - py) ** 2 - d0) / (2 * gap)
+                soft += math.exp(-.9 * far)
+                if far < e:
+                    e, side = far, ((s[0] - me[0]) / gap, (s[1] - me[1]) / gap)
+            e = -math.log(soft) / .9 + .35          # (its corners are worn off)
+            lit = -.6 * side[0] - .8 * side[1]      # which way this edge looks
+            t = me[2] + (big(x, y) > .64) - (big(x, y) < .33)
+            if e < 1.15:
+                t = 0 if e < .55 else 1
+            elif e < 2.7:
+                t = me[2] + (2 if lit > .55 else 1 if lit > .05 else 0 if lit > -.45 else -1)
+            elif e < 4.4 and lit > .55:
+                t = me[2] + 1
+            elif small(x, y) > .86:
+                t += 1
+            if me[3] < .16 and e > .9:              # one that has given way
+                along = (px - me[0]) * math.cos(me[4]) + (py - me[1]) * math.sin(me[4])
+                off = -(px - me[0]) * math.sin(me[4]) + (py - me[1]) * math.cos(me[4]) + 2.4 * math.sin(along * .5 + me[3] * 40)
+                t = 1 if abs(off) < .8 else t + 1 if .8 <= off < 1.9 else t
+            out[x, y] = max(0, min(6, t))
     return out
 
 
 def kerbs():
+    """The road's edge: long stones, laid flush with the ground, one behind the other."""
     rnd, out = random.Random(9), {}
     for x0 in (L - KERB, R):
-        y = 60
-        while y < H:
+        y = GROUND
+        while y < Y0 + HIGH:
             long = rnd.choice((21, 24, 26, 28))
-            for py in range(y, min(H, y + long)):
+            for py in range(y, min(Y0 + HIGH, y + long)):
                 for px in range(x0, x0 + KERB):
                     i, j = px - x0, py - y
-                    t = 0 if j == 0 or i in (0, KERB - 1) else 6 if j == 1 else 5 if i == 1 else 3 if i == KERB - 2 or j == long - 1 else 4
-                    out[px, py] = t
+                    out[px, py] = 0 if j == 0 or i in (0, KERB - 1) else 5 if j == 1 else 4 if i == 1 else 2 if i == KERB - 2 or j == long - 1 else 3
             y += long
     return out
 
 
-def bays():
-    """What the chairs stand on: a block beside the road, and its front goes down into nothing. {(x, y): tone}"""
-    out = {}
-    for x, y in SEATS:
-        x0, x1 = (0, L - KERB + 1) if x < 120 else (R + KERB - 1, W)
-        wave = noise(x + y, 5)
-        for py in range(y - 13, y + 27):
-            for px in range(x0, x1):
-                top = py <= y + 11
-                if top:
-                    t = 6 if py == y - 12 else 0 if py == y - 13 else 5 if py == y + 11 else 3 + (wave(px, py) > .6) - (wave(px, py) < .3)
-                    if py == y - 1 and False:
-                        t = 1
-                else:
-                    deep = py - y - 11
-                    if deep > 10 + 5 * wave(px, 7):
-                        continue
-                    t = 2 if deep < 3 else 1 if deep < 9 else 0
-                    if (px - x0 + 7 * (deep // 6)) % 15 == 0:
-                        t = 0
-                out[px, py] = t
-        for py in range(y - 12, y + 12):            # its joint in the middle, and its outer edge
-            for px in ((x0 + x1) // 2,):
-                out[px, py] = 1
+def step():
+    """Where the chairs stand: a step of broad slabs behind the ground, on both sides of the road, seen from above, and its front. {(x, y): tone}"""
+    rnd, out = random.Random(17), {}
+    wave = noise(77, 9)
+    for x0, x1 in ((X0, L), (R, X0 + WIDE)):
+        x = x0
+        while x < x1:
+            long = rnd.choice((44, 50, 56, 62))
+            end = x1 if x1 - x - long < 30 else x + long
+            base = rnd.choice((3, 4, 4))
+            for px in range(x, end):
+                for py in range(STEP, GROUND):
+                    if py < RISER:                  # what one stands on
+                        t = 0 if px == x else 5 if py == STEP else base + (wave(px, py * 1.6) > .66) - (wave(px, py * 1.6) < .34)
+                    else:                           # its front
+                        t = 7 if py == RISER else 0 if px == x or py >= GROUND - 1 else 2 if py == RISER + 1 else 1
+                    out[px, py] = t
+            x = end
     return out
 
 
@@ -135,137 +137,227 @@ def dark(x, y):
     return 1 - math.hypot((x + .5 - 120) / 113, (y + .5 - 104) / 97)
 
 
+def ridges(x):
+    """How high the hills stand there: the far ones, the near ones."""
+    return 50 + 8 * math.sin(x * .0125 + 1.2) + 4 * math.sin(x * .031 + .4), 64 + 5 * math.sin(x * .019 + 2.6) + 3 * math.sin(x * .047)
+
+
+def blades():
+    """Grass, as it stands in the meadow: {(x, y): 5 its shade, 6, 7 its light}, and where flowers are."""
+    rnd, out, heads = random.Random(12), {}, []
+    clump = noise(23, 34)
+    for _ in range(2900):
+        x, y = rnd.choice(XS), rnd.randrange(GROUND + 4, Y0 + HIGH - 1)
+        if L - KERB - 6 <= x < R + KERB + 1 or clump(x, y * 1.6) < .5 and rnd.random() < .92:
+            continue
+        for i, high, lean in ((0, 3, -1), (2, 4, 0), (4, 3, 1))[:rnd.choice((1, 2, 3, 3))]:
+            for k in range(high):
+                out[x + i + (lean if k == high - 1 else 0), y - k] = 7 if k == high - 1 else 6
+        for i in range(5):
+            out.setdefault((x + i - 1, y + 1), 5)
+    for _ in range(620):
+        x, y = rnd.choice(XS), rnd.randrange(GROUND + 5, Y0 + HIGH - 2)
+        if L - KERB - 3 <= x < R + KERB + 1 or clump(x + 40, y * 1.6) < .5:
+            continue
+        heads.append((x, y, rnd.randrange(4), rnd.random() < .5))
+    return out, heads
+
+
+@functools.lru_cache(None)
 def ground(light):
-    im = Image.new('RGB', (W, H))
-    px = im.load()
-    road, edge, seat = slabs(), kerbs(), bays()
-    far, fine, drift = noise(11, 26), noise(12, 7), noise(13, 60)
-    rnd = random.Random(4)
-    tones, void = STONES[light], VOID[light]
-    for y in range(H):
-        for x in range(W):
-            b = (BAYER[y % 4][x % 4] + .5) / 16
+    """The whole picture, 800 x 400, its corner at (X0, Y0)."""
+    im = Image.new('RGB', (WIDE, HIGH))
+    put = im.load()
+    px = At(put)
+    road, edge, seat = slabs(), kerbs(), step()
+    far, fine, lie = noise(11, 26), noise(12, 7), noise(13, 60)
+    tones, land = STONES[light], LAND[light]
+    grass, heads = blades()
+    for y in YS:
+        for x in XS:
             q = (x, y)
-            t = seat.get(q) if q in seat and not (L - KERB <= x < R + KERB) else edge.get(q, road.get(q))
-            if t is None:
-                n = far(x, y * (2.2 if light != 'noon' else 1.2)) * .7 + fine(x, y * 2) * .3
-                if light == 'noon':                 # grass
-                    k = 1 + (n > .56) - (n < .38)
-                    if (x * 7 + y * 13 + int(9 * fine(x, y))) % 11 == 0:
-                        k = min(3, k + 1)
-                else:
-                    k = (n > .5) + (n > .64)
-                px[x, y] = void[k]
+            b = (BAYER[y % 4][x % 4] + .5) / 16
+            t = seat.get(q)
+            if t is None and y >= GROUND or 0 <= x < W and y >= 58 and dark(x, y) > -.02:
+                t = edge.get(q, road.get(q))
+            if t is None and y >= GROUND:           # the meadow
+                n = far(x, y * 1.5) * .5 + fine(x, y * 1.8) * .2 + lie(x, y) * .3
+                k = max(0, min(4, int((n - .22) * 8.6 + (b - .5) * .7)))
+                g = grass.get(q)
+                px[x, y] = land[k if g is None else g]
                 continue
-            if light == 'night':                    # darker towards the dome; behind Lio come six lights
-                shade = (150 - y) / 46 if y < 150 else 0
+            if t is None:
+                px[x, y] = _behind(x, y, light, b)
+                continue
+            if light == 'night':                    # darker towards the dome
+                shade = 3.0 * (1 - math.hypot((x - 120) / 190, (y - 98) / 60))
                 t = max(0 if t == 0 else 1, t - (int(shade) + (shade % 1 > b))) if shade > 0 else t
-                up = (y - 246) / 58
-                if up > b and t:
-                    t = min(7, t + 1)
             px[x, y] = tones[t]
+    _trees(px, light, seat)
     if light == 'night':
-        _lanterns(px, road, edge)
-        for _ in range(46):                         # dust, out there
-            x, y = rnd.choice((rnd.randrange(0, L - KERB - 2), rnd.randrange(R + KERB + 2, W))), rnd.randrange(TOP, H)
-            if (x, y) not in seat:
-                px[x, y] = void[3]
+        _lanterns(px)
     if light == 'marsh':
         _water(px, seat)
     if light == 'noon':
-        _meadow(px, road, edge, seat, rnd)
-    _dome(px, light, road, edge)
+        _meadow(px, road, edge, seat, heads)
+    else:
+        for x, y, _, _ in heads[::3]:               # dry heads, that were flowers
+            px[x, y] = land[7]
+    _dome(px, light)
     return im
 
 
-def _lanterns(px, road, edge):
-    """Six armies walk behind him, and each has its own light: so the stones are coloured there, each as far as it is lit."""
-    order = [SIX[w] for w in ('dwarf', 'king', 'chief', 'elf', 'orc', 'queen')]
-    for y in range(222, H):
-        for x in range(L - KERB, R + KERB):
-            t = edge.get((x, y), road.get((x, y), 0))
-            if not t:
-                continue
-            u = max(0, min(4.999, (x - (L - KERB)) / (R - L + 2 * KERB) * 6 - .5))
+class At:
+    """The picture's pixels by the fights' measures; what lies outside is let go."""
+    def __init__(self, put):
+        self.put = put
+
+    def __getitem__(self, q):
+        return self.put[q[0] - X0, q[1] - Y0]
+
+    def __setitem__(self, q, c):
+        if 0 <= q[0] - X0 < WIDE and 0 <= q[1] - Y0 < HIGH:
+            self.put[q[0] - X0, q[1] - Y0] = c
+
+
+swirl = noise(31, 13)
+CLOUDS = (-262, 14, 1.1), (-196, 30, .8), (-134, 6, 1), (-26, 24, 1.05), (66, 2, .75), (182, 4, .8), (262, 20, 1), (330, 0, .8), (398, 26, 1.1), (470, 8, .9)          # at noon: x, its flat foot, how big
+PUFFS = (-19, -3, 6.5), (-9, -6, 10), (4, -9, 12.5), (15, -4, 8.5), (23, -2, 5)
+
+
+def _cloud(x, y):
+    """Its colour there: heaped up, lit from the top left, and flat below."""
+    for cx, foot, k in CLOUDS:
+        if y > foot or abs(x - cx) > 32 * k:
+            continue
+        lit = [(-.6 * (x - cx - a * k) - .8 * (y - foot - b * k)) / (r * k) for a, b, r in PUFFS if math.hypot(x - cx - a * k, y - foot - b * k) <= r * k]
+        if lit:
+            return (254, 254, 250) if max(lit) > .1 else (232, 242, 244) if max(lit) > -.35 and y < foot - 1 else (204, 224, 234)
+    return None
+
+
+def _behind(x, y, light, b):
+    """The sky, and the hills."""
+    one, two = ridges(x)
+    if y >= two or y >= one:
+        body, rim = HILLS[light][int(y >= two)]
+        top = two if y >= two else one
+        return rim if y < top + 1.6 else body if y - top > 5 or b < .5 else tuple((p + q) // 2 for p, q in zip(body, rim)) if y - top < 3 else body
+    sky = SKY[light]
+    if light == 'noon':
+        k = max(0, min(1.999, (y + 48) / 100 * 2 + (b - .5) * .4))
+        cloud = _cloud(x, y)
+        if cloud:
+            return cloud
+        i = int(k)
+        f = int((k - i) * 5 + b) / 5
+        return tuple(round(p + (q - p) * f) for p, q in zip(sky[i], sky[i + 1]))
+    n = swirl(x * .5, y * 1.7)
+    return sky[(n > .5) + (n > .72)]
+
+
+def _trees(px, light, seat):
+    """They stand behind the step. They bear leaves at noon only."""
+    for cx, high, n in TREES:
+        got = {}
+        bare(lambda x, y, t: got.__setitem__((x, y), t), cx, STEP - 1, high, n)
+        for (x, y), t in got.items():
+            if y < STEP and (x, y) not in seat:
+                px[x, y] = WOOD[light][t]
+        if light == 'noon':
+            _crown(px, cx, STEP - 1, high, n, seat)
+
+
+def _crown(px, cx, foot, high, n, seat):
+    rnd, lumps = random.Random(n), []
+    for i in range(19):
+        a = math.tau * i / 19 + rnd.uniform(-.15, .15)
+        r = high * (.36 if i % 3 else .16)
+        lumps.append((cx + r * math.cos(a) * 1.2, foot - high * .74 + r * math.sin(a) * .9, high * rnd.uniform(.16, .21)))
+    leaf = noise(n + 90, 2.2)
+    for lx, ly, r in sorted(lumps, key=lambda q: q[1]):
+        for y in range(math.floor(ly - r - 2), math.ceil(ly + r + 2)):
+            for x in range(math.floor(lx - r - 2), math.ceil(lx + r + 2)):
+                d = math.hypot(x + .5 - lx, y + .5 - ly) / r + .3 * (leaf(x, y) - .5)
+                if d < 1 and (x, y) not in seat:
+                    lit = -.62 * (x - lx) / r - .74 * (y - ly) / r + .8 * (leaf(x + 9, y) - .5)
+                    px[x, y] = CROWN[0 if d > .9 and lit < .2 else 4 if lit > .72 else 3 if lit > .3 else 2 if lit > -.25 else 1]
+
+
+def _lanterns(px):
+    """Six armies walk behind him, and each has its own light: so the ground is coloured there, each part of it as far as it is lit."""
+    order = [(255, 158, 76)] + [SIX[w] for w in ('king', 'chief', 'elf', 'orc', 'queen')]
+    for y in range(214, Y0 + HIGH):
+        k0 = min(1, (y - 214) / 90) ** 1.35
+        for x in XS:
+            u = max(0, min(4.999, (x + 160) / 560 * 6 - .5))
             i, f = int(u), u - int(u)
-            f = min(1, max(0, (f - .3) / .4))
+            f = min(1, max(0, (f - .25) / .5))
             c = tuple(p + (q - p) * f for p, q in zip(order[i], order[i + 1]))
-            k = ((y - 222) / (H - 222)) ** 1.3 * (.8 + .2 * math.cos(math.tau * (u + .5)))
-            m = int(k * 5 + (BAYER[y % 4][x % 4] + .5) / 16) / 5
-            glow = tuple(v * (.10 + .115 * t) for v in c)
-            px[x, y] = tuple(round(a + (max(a, b) - a) * m * .8) for a, b in zip(px[x, y], glow))
+            k = k0 * (.82 + .18 * math.cos(math.tau * ((x + 160) / 560 * 6)))
+            m = int(k * 6 + (BAYER[y % 4][x % 4] + .5) / 16) / 6
+            if m <= 0:
+                continue
+            was = px[x, y]
+            bright = .12 + sum(was) / 3 / 150
+            glow = tuple(v * min(.92, bright) for v in c)
+            px[x, y] = tuple(round(a + (max(a, b) - a) * m * .8) for a, b in zip(was, glow))
 
 
 def _water(px, seat):
     """It stands a hand high: the stones shine through, and it is never quite still."""
     rnd = random.Random(8)
     line, light = STONES['marsh'][6], STONES['marsh'][7]
-    for _ in range(330):
-        x, y, long = rnd.randrange(-4, W), rnd.randrange(TOP - 20, H - 1), rnd.choice((4, 5, 6, 8, 11))
+    for _ in range(1250):
+        x, y, long = rnd.choice(XS), rnd.randrange(GROUND + 2, Y0 + HIGH - 1), rnd.choice((4, 5, 6, 8, 11))
         for i in range(long):
-            q = x + i, y + (1 if i in (0, long - 1) else 0)
-            if 0 <= q[0] < W and q[1] < H and q not in seat and (q[1] > TOP or dark(*q) < 0):
-                px[q] = light if long > 7 and 2 < i < long - 3 else line
-    for _ in range(60):                             # reeds stand in it, beside the road
-        x, y = rnd.choice((rnd.randrange(1, L - KERB - 2), rnd.randrange(R + KERB + 2, W - 1))), rnd.randrange(TOP + 14, H)
-        if (x, y) in seat or (x, y - 6) in seat:
-            continue
-        for i in range(rnd.choice((5, 7, 9))):
-            q = x + (i > 5) * rnd.choice((1, 1, -1)), y - i
-            if 0 <= q[0] < W and q not in seat:
-                px[q] = (22, 60, 46) if i < 3 else (40, 92, 62) if i < 6 else (84, 132, 78)
+            px[x + i, y + (1 if i in (0, long - 1) else 0)] = light if long > 7 and 2 < i < long - 3 else line
+    for x in XS:                                    # where it meets the step
+        if (x, GROUND - 1) in seat:
+            px[x, GROUND - 1] = light if (x * 7) % 23 < 9 else line
+            px[x, GROUND] = STONES['marsh'][5]
 
 
-def _meadow(px, road, edge, seat, rnd):
+def _meadow(px, road, edge, seat, heads):
     """What was here. Grass comes up between the stones."""
-    for y in range(TOP - 10, H):
-        for x in range(L - KERB, R + KERB):
-            if road.get((x, y)) == 0 and edge.get((x, y)) is None and (x * 5 + y * 3) % 7 < 3:
-                px[x, y] = VOID['noon'][(x + y) % 2]
+    land = LAND['noon']
+    for (x, y), t in list(road.items()) + list(edge.items()):
+        if t == 0 and y >= GROUND - 6 and (x * 5 + y * 3) % 7 < 3 and dark(x, y) < -.05:
+            px[x, y] = land[(x + y) % 3]
     flowers = ((255, 250, 236), (250, 214, 92), (130, 160, 236), (240, 132, 128))
-    for _ in range(150):
-        x, y = rnd.choice((rnd.randrange(2, L - KERB - 3), rnd.randrange(R + KERB + 2, W - 3))), rnd.randrange(TOP, H - 3)
-        if any((x + i, y + j) in seat for i in range(-1, 3) for j in range(-1, 4)):
-            continue
-        c = rnd.choice(flowers)
-        for i, j in ((0, 0), (1, 0), (0, 1), (1, 1)) if rnd.random() < .5 else ((0, 0),):
-            px[x + i, y + j] = c
-        px[x, y + 2] = (54, 92, 44)
-    for _ in range(90):                             # tufts
-        x, y = rnd.choice((rnd.randrange(2, L - KERB - 4), rnd.randrange(R + KERB + 2, W - 4))), rnd.randrange(TOP, H - 4)
-        if (x, y) in seat or (x + 2, y + 3) in seat:
-            continue
-        for i, j in ((0, 0), (1, 1), (2, 2), (3, 1), (4, -1 + 1)):
-            if x + i < W:
-                px[x + i, y + j] = VOID['noon'][3]
+    for x, y, i, big in heads:
+        for a, b in ((0, 0), (1, 0), (0, 1), (1, 1)) if big else ((0, 0),):
+            px[x + a, y + b] = flowers[i]
+        px[x, y + 2] = land[5]
+    rnd = random.Random(3)
+    for x in XS:                                    # and in front of the step
+        if (x, GROUND - 1) in seat:
+            for k in range(rnd.choice((0, 1, 2, 3, 4))):
+                px[x, GROUND - k] = land[6 if k > 1 else 2]
 
 
-def _dome(px, light, road, edge):
-    swirl = noise(31, 11)
-    for y in range(0, 112):
-        for x in range(W):
+def _dome(px, light):
+    curl = noise(31, 11)
+    for y in range(Y0, 112):
+        for x in range(-12, W + 12):
             d = dark(x, y)
-            if y > TOP - 26 and d > 0 and (L - KERB <= x < R + KERB):   # the road goes on into it, for a little
-                keep = (y - (TOP - 26)) / 34
-                if keep > (BAYER[y % 4][x % 4] + .5) / 16:
+            if y > STEP - 6 and d > 0 and L - KERB <= x < R + KERB:       # the road goes on into it, for a little
+                if (y - (STEP - 6)) / 34 > (BAYER[y % 4][x % 4] + .5) / 16:
                     continue
-            if d > 0 and y < 104:
+            if d > 0 and y < GROUND:
                 a = math.atan2(y - 104, x - 120)
-                n = swirl(12 * a + 60, 40 * d + 2 * a)
+                n = curl(12 * a + 60, 40 * d + 2 * a)
                 px[x, y] = (5, 4, 10) if n < .6 or d < .02 else (9, 7, 18) if n < .74 else (15, 11, 28)
-                if d < .016 and swirl(x, y) > .3:
+                if d < .016 and curl(x, y) > .3:
                     px[x, y] = {'night': (58, 44, 104), 'marsh': (40, 92, 104), 'noon': (120, 96, 150)}[light]
-            elif y < 104 and light == 'night' and d > -.09 and -d / .09 < 1 - (BAYER[y % 4][x % 4] + .5) / 16:
+            elif y < GROUND and light == 'night' and d > -.09 and -d / .09 < 1 - (BAYER[y % 4][x % 4] + .5) / 16:
                 px[x, y] = (18, 13, 34)
-            elif y < TOP and light == 'noon':       # a sky
-                k = y / TOP
-                px[x, y] = tuple(round(a + (b - a) * (int(k * 5 + (BAYER[y % 4][x % 4]) / 16) / 5)) for a, b in zip((96, 162, 222), (214, 232, 226)))
 
 
 # ---- at the very end
 def dome(i):
     """240 x 100, over the road's upper end: 0 shut, 1 to 3 it parts, 4 open: what stands there."""
-    base = ground('night').crop((0, 0, W, 100)).convert('RGB')
+    base = ground('night').crop((-X0, -Y0, W - X0, 100 - Y0)).convert('RGB')
     if not i:
         return base.convert('RGBA')
     px, rag = base.load(), noise(41, 8)
@@ -282,8 +374,8 @@ def dome(i):
                 elif e < 5 and (x + y) % 2:
                     px[x, y] = (30, 22, 56)
                 continue
-            keep = (y - (TOP - 26)) / 34            # the road, up to its steps
-            if y > TOP - 26 and L <= x < R and keep > (BAYER[y % 4][x % 4] + .5) / 16:
+            keep = (y - (STEP - 6)) / 34            # the road, up to its steps
+            if y > STEP - 6 and L <= x < R and keep > (BAYER[y % 4][x % 4] + .5) / 16:
                 continue
             k = min(1, math.hypot((x - 120) / 80, (y - 44) / 60))
             band = int(k * 5 + (BAYER[y % 4][x % 4] + .5) / 16)

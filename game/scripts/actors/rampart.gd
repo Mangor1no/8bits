@@ -189,6 +189,7 @@ class Reds extends Node2D:
 	const MOST := 64
 	var at: Array[Vector2] = []
 	var r := 26.0                                      # px over the ground
+	var top := -10000.0                                # y: the floor ends there
 	var fill := 0.0
 	var landed_at := 0                                 # (drawn once behind the closed screen: a shader first used in the fight halts it)
 
@@ -215,7 +216,17 @@ class Reds extends Node2D:
 
 	func holds(p: Vector2) -> bool:
 		## What it shows is what is hit.
-		return at.any(func(q: Vector2) -> bool: return ((p - q) / Vector2(1, Rampart.FLAT)).length_squared() <= r * r)
+		return p.y >= top and at.any(func(q: Vector2) -> bool: return ((p - q) / Vector2(1, Rampart.FLAT)).length_squared() <= r * r)
+
+	func nearest(p: Vector2) -> Vector2:
+		## The middle of the ring that strikes there.
+		var best := p
+		var least := INF
+		for q in at:
+			if q.distance_squared_to(p) < least:
+				least = q.distance_squared_to(p)
+				best = q
+		return best
 
 	func _process(_dt: float) -> void:
 		if landed_at >= 0 and Game.now() - landed_at >= Boss.Marker.WHITE_MS or at.is_empty():
@@ -230,6 +241,7 @@ class Reds extends Node2D:
 		material.set_shader_parameter("spots", two)
 		material.set_shader_parameter("n", mini(MOST, at.size()))
 		material.set_shader_parameter("r", r)
+		material.set_shader_parameter("top", top)
 		material.set_shader_parameter("fill", 1.0 if landed_at >= 0 else ceilf(fill * 4.0) / 4.0)
 		material.set_shader_parameter("colour", Boss.Marker.WHITE if landed_at >= 0 else Boss.Marker.RED)
 		queue_redraw()

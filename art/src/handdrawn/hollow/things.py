@@ -3,24 +3,27 @@
     python3 -m handdrawn.hollow.things [sheet ...]      writes art/sprites/enemies/hollow-vanguard-<sheet>.png
 
     seat      72 x 104, the middle of the chair at (30, 92), a row for each of the six in the Council's order (dwarf, orc, queen, chief, king, elf): 1 the empty chair, 2 he sits, 3 he hurls a word; and the last five once more, lit
-    road      240 x 304, three of them: at night, under water, at noon (road.py)
+    road      800 x 400, its corner at (-280, -48), three of them: the land at night, under water, at noon (road.py)
     dome      240 x 100, five of them: the road's upper end, as it opens
     word      26 x 28, its middle at (13, 12), two rows, of stone and of light: N O E, each as it leans to the left, stands, leans to the right
     chip      12 x 12: 4 bits of stone, each at 4 turns; a second row of light
-    wall      36 x 50, its foot at (18, 46), a row for N, O, E: whole, 2 cracked, its rubble, of light
+    wall      132 x 86, its foot at (66, 80), a row for N, O, E, so broad that five of them reach over the page's stage, and three rows more for the game's: whole, 2 cracked, its rubble, of light
     giant     88 x 66, the middle of the letter at (44, 28), it lies on the road; a row for N, O: 4 its mark, 1 it lands, of stone, 3 it crumbles, of light
     shaft     48 x 34, its middle at (24, 17): 3 it opens, 1 it is open, 2 there is light in it
     mound     30 x 22, its foot at (15, 16): 3 somebody is under it
     reed      48 x 42, its foot at (20, 38): 3 they sway, 1 a wave leans on them, 1 cut
-    wave      48 x 48, one over the other, its crest at 34 (from the left; the second row from the right): 4 as it runs
-    crest     48 x 16, where a wave ends, a row for each way it runs: 4 its upper end, 4 its lower end
+    wave      96 x 48, one over the other, its crest at 70 (from the left; the second row from the right): 4 as it runs
+    crest     96 x 16, where a wave ends (7 px of it), a row for each way it runs: 4 its upper end, 4 its lower end
     foam      32 x 30, its foot at (16, 24): 5 where it breaks
     border    18 x 32, its foot at (9, 28): 4 a flame of the border
     post      18 x 42, its foot at (9, 39): a boundary post, and it lies broken
     lamp      16 x 30, its foot at (8, 27), a row for each of the six: 1 unlit, 3 lit
     glow      60 x 38, a row for each of the six: light on the ground
     lantern   22 x 28, a row for each of the six: three sizes, 2 of each
-    light     96 x 64: 4 an ON goes up, 2 it stays
+    light     128 x 84: 4 an ON goes up, 2 it stays
+    rock      22 x 22, its middle at (11, 11): 3 stones of the road, each at 4 turns
+    crash     76 x 62, its middle at (38, 40): 10 the ground breaks up where a stone comes down
+    quake     188 x 138, its middle at (94, 88): 10 and where one of the six comes down on it
     spark     11 x 11, a row for each of the six: 3
 """
 import math
@@ -32,6 +35,7 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 
 from builders.common import out
+from handdrawn.hollowkeeper.things import mess, splits
 
 from . import road
 from .road import BAYER
@@ -109,14 +113,14 @@ def carved(face, side, seed=0, up=False, crack=()):
     return px
 
 
-def cracks(seed, n, box):
+def cracks(seed, n, box, long=(9, 17)):
     """Lines of a break: n of them, from an edge inwards."""
     rnd, out_ = random.Random(seed), set()
     x0, y0, x1, y1 = box
     for _ in range(n):
         x, y = rnd.choice((x0, x1)), rnd.uniform(y0 + 4, y1 - 4)
         way = 1 if x == x0 else -1
-        for _ in range(rnd.randrange(9, 17)):
+        for _ in range(rnd.randrange(*long)):
             out_.add((round(x), round(y)))
             x += way * rnd.choice((.6, 1))
             y += rnd.choice((-1, -1, 0, 1))
@@ -141,21 +145,40 @@ def chip(row, i):
     return paint((12, 12), outlined(carved(face, 0)), (6, 6), (STONE, LIGHT)[row])
 
 
+BROAD = 108, 128                                    # px from one letter to the next: five of them reach over the page's stage, and over the game's ground
+COURSE = 16                                         # px: so high is a stone of it
+
+
 def wall(row, i):
-    """A letter as tall as a man, standing in the road."""
-    ch = 'NOE'[row]
+    """A letter as high as two men, built of stones, and as broad as a house."""
+    ch, wide = 'NOE'[row % 3], BROAD[row // 3]
+    size, foot = (132, 86), (66, 80)
     pal = LIGHT if i == 4 else STONE
     if i == 3:                                      # what is left of it
         rnd, px = random.Random(row), {}
-        for n in range(15):
-            x, y, r = rnd.uniform(-12, 12), 0, rnd.uniform(2.2, 4.6)
-            y = max(0, rnd.uniform(0, 7) * (1 - abs(x) / 15))
-            face = {(u, v) for u in range(-17, 17) for v in range(0, 16) if abs(u + .5 - x) + .8 * abs(v + .5 - y - r * .5) < r}
+        heap = []
+        for n in range(34):
+            x = rnd.uniform(-.42, .42) * wide
+            heap.append((x, max(0, rnd.uniform(0, 15) * (1 - abs(x) / wide * 1.7)), rnd.uniform(3.0, 6.6), rnd.uniform(-.4, .4)))
+        for n, (x, y, r, lean) in enumerate(sorted(heap, key=lambda q: -q[1])):
+            face = {(u, v) for u in range(-64, 64) for v in range(0, 30) if abs(u + .5 - x + lean * (v - y)) + .85 * abs(v + .5 - y - r * .5) < r}
             px.update(outlined(carved(face, 2, n, up=True)) if face else {})
-        return paint((36, 50), {q: c for q, c in px.items() if -1 <= q[1]}, (18, 46), pal)
-    face = {(x, y + 17) for x, y in faces(ch, 14.0 if ch != 'E' else 12.0, 17.0, 8.4, t=7.6)}
-    px = carved(face, 5, row, up=True, crack=cracks(row * 7 + 3, 3 * i, (-14, 0, 13, 34)) if i in (1, 2) else ())
-    return paint((36, 50), outlined(px), (18, 46), pal)
+        return paint(size, {q: c for q, c in px.items() if -1 <= q[1]}, foot, pal)
+    a, b, s = wide / 2 - 3, 32.0, wide * .22
+    f = cut(ch, a, b, s, 17.0)
+    face = {(x, y) for x in range(-66, 66) for y in range(0, 64) if f(x + .5, y + .5 - b)}
+    broken = cracks(row * 7 + 3, (0, 7, 17, 0, 0)[i], (-round(a), 0, round(a), 63), (14, 34))
+    px = carved(face, 8, row, up=True, crack=broken)
+    for x, y in face:                               # stone upon stone
+        course = y // COURSE
+        joint = (x + 200 + 15 * (course % 2) + 4 * (course % 3)) % 31 == 0
+        if (y % COURSE == 0 and y or joint) and px[x, y] not in 'e':
+            px[x, y] = 'd'
+        elif (y % COURSE == COURSE - 1 or (x - 1 + 200 + 15 * (course % 2) + 4 * (course % 3)) % 31 == 0) and px[x, y] == 'f':
+            px[x, y] = 'F'
+        if (x, y) in broken:
+            px[x, y] = 'c'
+    return paint(size, outlined(px), foot, pal)
 
 
 def giant(row, i):
@@ -235,6 +258,90 @@ def mound(i):
     return paint((30, 22), {q: c for q, c in px.items() if -5 <= q[1] <= 16 and -15 <= q[0] < 15}, (15, 16), STONE)
 
 
+# ---- a road that breaks up
+def rock(i):
+    """A stone of it, torn out; at four turns."""
+    kind, a = i // 4, TAU * (i % 4) / 16 + i // 4
+    shape = [((-7, -4), (0, -7.4), (7.4, -2), (5, 5), (-4, 7)), ((-6, -6), (5, -5), (8, 2), (1, 7.4), (-7, 3)), ((-8, -1), (-2, -7), (6, -6), (7, 3), (-1, 6))][kind]
+    pts = [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in shape]
+    face = {(x, y) for x in range(-11, 11) for y in range(-10, 11) if all((q[0] - p[0]) * (y + .5 - p[1]) - (q[1] - p[1]) * (x + .5 - p[0]) >= 0 for p, q in zip(pts, pts[1:] + pts[:1]))}
+    return paint((22, 22), {q: c for q, c in outlined(carved({(x, y + 1) for x, y in face}, 3, i)).items() if -11 <= q[0] < 11 and -11 < q[1] <= 11}, (11, 11), STONE)
+
+
+BREAKS = (76, 62, 38, 40, 26, 11, 9), (188, 138, 94, 88, 74, 20, 22)                                         # its cell, its middle, and in px: how far over the ground, how big a stone, how high it leaps
+
+
+def breaks(k, i):
+    """Along the lines that were in it: stone by stone it leaps, those further out later, and between them it is dark. They fall back into their places; the cracks stay for a while."""
+    w, h, cx, cy, far, size, jump = BREAKS[k]
+    px, cells = {}, {}
+    deep = math.ceil(far * FLAT)
+    for y in range(cy - deep - 10, cy + deep + 11):
+        for x in range(cx - far - 12, cx + far + 12):
+            piece, gap = splits(x + .5 - cx + 400, (y + .5 - cy) / FLAT + 400, size, size, 3 + k)
+            cells.setdefault(piece, []).append((x, y, gap))
+    slabs, open_ = [], set()
+    for piece, all_ in cells.items():
+        mx, my = sum(q[0] for q in all_) / len(all_) - cx, (sum(q[1] for q in all_) / len(all_) - cy) / FLAT
+        r = math.hypot(mx, my) / far
+        if r > .9:
+            continue
+        t = i + .6 - 2.3 * r                        # (its own time)
+        up = jump * (.7 + .7 * mess(*piece, 31)) * math.sin(math.pi * min(1, max(0, t / 4.8))) * (.3 + .8 * math.sin(math.pi * .85 * r))
+        if t > 0:
+            slabs.append((my, mx, all_, up, t))
+        if up > 1:
+            open_ |= {(x, y) for x, y, _ in all_}
+    for x, y in open_:                              # what is under it
+        near_ = any((x + a, y + b) not in open_ for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        px[x, y] = ('e' if i < 1 else 'F' if i < 3 else 'd') if near_ else 'n'
+    for my, mx, all_, up, t in sorted(slabs, key=lambda q: q[0]):
+        if up <= 1:                                 # it lies there again, a little askew
+            for x, y, gap in all_:
+                if gap < (1.5 if i < 7 else 1.0) and (i < 8 or mess(x // 2, y // 2, 7) < (.62, .3)[min(1, i - 8)]):
+                    px[x, y] = 'n'
+                elif gap < 2.5 and mess(x // 4, y // 3, 2) < (.55 if i < 8 else .2):
+                    px[x, y] = 'd' if (x - cx - mx) + (y - cy - my * FLAT) < 0 else 'S'
+            continue
+        d = math.hypot(mx, my) or 1
+        lean = up * .9 / size * (1 if t < 3 else .5)
+        own, top = {(x, y) for x, y, gap in all_ if gap > 1.4}, set()
+
+        def lifted(x, y):                           # (its inner edge goes up first)
+            return y - math.floor(up - lean * ((x - cx - mx) * mx + ((y - cy) / FLAT - my) * my) / d + .5)
+        for x, y in own:
+            to = lifted(x, y)
+            top |= {(x, q) for q in range(to, max(to + 1, lifted(x, y + 1) if (x, y + 1) in own else 0))}
+        rows_ = {}
+        for x, y in top:
+            rows_.setdefault(x, []).append(y)
+        for x, ys in rows_.items():                 # how thick it is
+            for q in range(1, (4, 6)[k]):
+                px[x, max(ys) + q] = 'o' if q == (3, 5)[k] else 's'
+        face = 'f' if mx * .6 + my * .8 > 0 else 'd'                                                         # (tipped towards the light, or away from it)
+        edge_on = sum(max(ys) - min(ys) + 1 for ys in rows_.values()) < 3.4 * len(rows_)
+        for x, ys in rows_.items():
+            for y in range(min(ys), max(ys) + 1):
+                px[x, y] = 'e' if y == min(ys) or (x - 1) not in rows_ and not edge_on else 'S' if edge_on or y == max(ys) or (x + 1) not in rows_ else face
+    rnd = random.Random(9 + k)
+    many = (14, 34)[k]
+    for n in range(many):                           # crumbs of it
+        a, v, high = TAU * (n + rnd.random() * .7) / many, rnd.uniform(.08, .2) * far, rnd.uniform(6, 11) * (.7, 1.05)[k]
+        t, b = i + .5, rnd.choice((1, 2, 2, 3))
+        x, y, z = v * t * math.cos(a), v * t * math.sin(a), high * t - 1.5 * t * t
+        if z < 0 or math.hypot(x, y) > far * 1.1:
+            continue
+        for q in range(b):
+            for p in range(b):
+                px[round(cx + x) + p, round(cy + FLAT * y - z) + q] = 'e' if q == 0 else 'd'
+    im = Image.new('RGBA', (w, h))
+    put, pal = im.load(), {**STONE, 'n': (6, 5, 12)}
+    for (x, y), ch in px.items():
+        if 0 <= x < w and 0 <= y < h:
+            put[x, y] = (*pal[ch], 255)
+    return im
+
+
 # ---- the queen's marsh
 REED = {'o': (6, 18, 22), '1': (18, 54, 44), '2': (34, 88, 60), '3': (70, 126, 74), '4': (128, 170, 92), 'b': (72, 44, 30), 'B': (122, 78, 46), 'w': (92, 140, 146)}
 
@@ -271,35 +378,42 @@ def reed(i):
 WATER = (8, 24, 38), (14, 44, 60), (24, 74, 92), (46, 118, 132), (112, 188, 190), (226, 250, 244)
 
 
+ENDS = 7                                            # px: so soon it falls away beside a clump of reeds. Any longer, and the still water behind them can't be seen
+
+
 def wave(row, i, high=48):
-    """A wall of water that runs across the road. Its front is on the right; one tile stands on the other."""
+    """A wall of water that runs across the land. Its front is on the right; one tile stands on the other."""
     f, part = i % 4, i // 4 + (high < 48)
-    im = Image.new('RGBA', (48, high))
+    im = Image.new('RGBA', (96, high))
     put = im.load()
     for y in range(high):
         q = TAU * y / 48
         a = TAU * f / 4
-        crest = 34 + 1.9 * math.sin(q + a) + 1.0 * math.sin(3 * q - a + 1) + .5 * math.sin(7 * q + a)
-        back = 8 + 3.4 * math.sin(q - a) + 1.7 * math.sin(4 * q + a) + 1.0 * math.sin(9 * q - a)
-        front = 43 + 1.6 * math.sin(2 * q + a) + .9 * math.sin(7 * q - a)
+        crest = 70 + 3.0 * math.sin(q + a) + 1.7 * math.sin(3 * q - a + 1) + .8 * math.sin(7 * q + a)
+        back = 11 + 4.8 * math.sin(q - a) + 2.4 * math.sin(4 * q + a) + 1.4 * math.sin(9 * q - a)
+        front = 88 + 2.6 * math.sin(2 * q + a) + 1.4 * math.sin(7 * q - a)
         if part:                                    # an end of it: it falls away there
-            k = (y + .5) / 16 if part == 1 else 1 - (y + .5) / 16
+            k = (y + .5 - (16 - ENDS)) / ENDS if part == 1 else 1 - (y + .5) / ENDS
+            if k <= 0:
+                continue
             r = math.sqrt(max(0, 1 - (1 - k) ** 2))
-            mid = 27
+            mid = 58
             crest, back, front = mid + (crest - mid) * r, mid + (back - mid) * r, mid + (front - mid) * r
-        for x in range(48):
+        for x in range(96):
             if x < back or x > front:
                 continue
             t = (x - back) / max(1, crest - back)
             if x >= crest:                          # its hollow front
                 d = (x - crest) / max(1, front - crest)
-                c = 5 if d < .22 else 1 if d < .62 else 2 if d < .8 else 5 if (x + y + f) % 3 else 4
+                c = 5 if d < .17 else 1 if d < .5 else 2 if d < .7 else 3 if d < .82 else 5 if (x + y + f) % 3 else 4
             else:
-                stripe = math.sin(TAU * (t * 3.1 - f / 4) + 1.5 * math.sin(2 * q) + .9 * math.sin(5 * q + 1))
-                c = 5 if t > .9 or t < .05 and (y + f) % 3 else 4 if t > .8 or stripe > .86 else 3 if stripe > .35 and t > .25 else 2 if t > .12 else 3
+                stripe = math.sin(TAU * (t * 4.6 - f / 4) + 1.7 * math.sin(2 * q) + 1.0 * math.sin(5 * q + 1) + .6 * math.sin(3 * q + 9 * t))
+                c = 5 if t > .93 or t < .04 and (y + f) % 3 else 4 if t > .86 or stripe > .9 else 3 if stripe > .5 and t > .2 or t > .78 else 2 if t > .1 else 3
+                if c == 2 and stripe < -.72 and .15 < t < .75:
+                    c = 1
             if part and (r < .5 or x - back < 1.5 or front - x < 1.5):
                 c = 5 if (x + y) % 3 else 4
-            put[x if row == 0 else 47 - x, y] = (*WATER[c], 255)
+            put[x if row == 0 else 95 - x, y] = (*WATER[c], 255)
     return im
 
 
@@ -459,17 +573,17 @@ GOLD = (64, 40, 34), (120, 74, 38), (190, 122, 46), (244, 190, 84), (255, 236, 1
 
 def light(i):
     if i < 4:
-        r = (20, 36, 44, 47)[i]
-        im = disc((96, 64), r, GOLD[(2, 1, 1, 0)[i]:], (2.4, 1.8, 1.0, .5)[i], (.5, .35, .1, 0)[i])
+        r = (27, 48, 58, 62)[i]
+        im = disc((128, 84), r, GOLD[(2, 1, 1, 0)[i]:], (2.4, 1.8, 1.0, .5)[i], (.5, .35, .1, 0)[i])
         put = im.load()
         ring_ = r * (.9, .96, .98, 1)[i]
-        for a in range(720):                        # and its rim runs out
+        for a in range(1080):                       # and its rim runs out
             for w in ((0, -1, -2), (0, -1), (0,), ())[i]:
-                x, y = 48 + (ring_ + w) * math.cos(math.radians(a / 2)), 32 + (ring_ + w) * FLAT * math.sin(math.radians(a / 2))
-                if 0 <= x < 96 and 0 <= y < 64:
+                x, y = 64 + (ring_ + w) * math.cos(math.radians(a / 3)), 42 + (ring_ + w) * FLAT * math.sin(math.radians(a / 3))
+                if 0 <= x < 128 and 0 <= y < 84:
                     put[int(x), int(y)] = (*GOLD[5 if i < 2 else 4], 255)
         return im
-    return disc((96, 64), 31 + (i == 5), GOLD[:5], 1.0, .04 * (i == 5))
+    return disc((128, 84), 43 + (i == 5), GOLD[:5], 1.0, .04 * (i == 5))
 
 
 def spark(row, i):
@@ -496,7 +610,7 @@ SHEETS = {
     'dome': (5, 1, lambda row, i: road.dome(row)),
     'word': (2, 9, word),
     'chip': (2, 16, chip),
-    'wall': (3, 5, wall),
+    'wall': (6, 5, wall),
     'giant': (2, 10, giant),
     'shaft': (1, 6, lambda row, i: shaft(i)),
     'mound': (1, 3, lambda row, i: mound(i)),
@@ -511,6 +625,9 @@ SHEETS = {
     'lantern': (6, 6, lantern),
     'light': (1, 6, lambda row, i: light(i)),
     'spark': (6, 3, spark),
+    'rock': (1, 12, lambda row, i: rock(i)),
+    'crash': (1, 10, lambda row, i: breaks(0, i)),
+    'quake': (1, 10, lambda row, i: breaks(1, i)),
 }
 
 

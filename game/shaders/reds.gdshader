@@ -6,6 +6,7 @@ uniform vec4 spots[32];                                 // two rings in each
 uniform int n = 0;
 uniform float r = 26.0;                                 // px over the ground
 uniform float fill = 0.0;
+uniform float top = -10000.0;                           // the floor ends there
 uniform vec4 colour : source_color = vec4(0.878, 0.314, 0.227, 1.0);
 
 varying vec2 at;
@@ -24,7 +25,7 @@ void fragment() {
 		deep = max(deep, in_);
 		hot = hot || in_ >= 0.0 && in_ <= r * fill;
 	}
-	if (deep < 0.0 || deep > 2.4 && (!hot || mod(px.x + px.y, 2.0) > 0.5)) {
+	if (px.y < top || deep < 0.0 || deep > 2.4 && (!hot || mod(px.x + px.y, 2.0) > 0.5)) {
 		discard;
 	}
 	COLOR = colour;
