@@ -890,8 +890,13 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - **Letters need a calm ground.** Over the crowd nobody could read them: those of his own moves stand beside his chest, on bare stone, and those for the army above it, in the sky.
 - **Each word comes out of the beak, and a ring runs over the floor from under him.** It runs over the floor, so it stops at the foot of the wall.
 - **What a skilled bot breaks off every time, no player ever sees.** It broke off nearly every order, so he blows some of them from where no blow reaches him. Count for each move how often it comes to its end.
-- **Whoever is on the player's side should be seen to do something.** Two whom Lio has helped hold a stretch: a fire and a flag say so, and it is a rule, too (no ladder, no arrow). The wall is the score.
-- **His men wait in fixed places, in rank, and do nothing without an order**; then they leap one after another, each with its ring, and lie there on their faces. A crowd that acts one by one can be dodged, and struck.
+- **Whoever is on the player's side has to do something that one would miss.** Two whom Lio has helped held a stretch of the wall, with a fire and a flag, and stood there: "the companions are quite useless here" (the user). Now one of
+  them holds it and throws brands down among the army, and the other fights beside Lio: he fells men, pushes ladders, strikes the Herald while he is open, and sound breaks at him. He may not fight alone in the player's stead
+  (a blow of his is worth a third of a percent), he gets out of what is red by himself, and what meets him only throws him back. The wall is still the score.
+- **A crowd acts at once.** His men stand in rank and do nothing without an order. Then they leapt one after another, and that was "very slow" (the user). Now eight land in the same moment, one on Lio and seven round him, with room for
+  one between them, and the next eight set off before those have got up; and all who stand in rank swing their spears together. What makes it fair is not that they come one by one but that there is always one free place near: look
+  for it as the marks are laid down, and leave a man out if there is none.
+- **Many rings that touch are one red area with one rim** (`Rampart.Reds`, `NhReds`): forty rings drawn over each other were a net in which nobody saw a way.
 - **A warning that covers the floor is a chessboard**: squares as big as a step, first the ones and then the others, so that there is always a way, and it is always the next square.
 - **Lio under a sheet is still seen**: a bump goes where he goes, with a light in it.
 - **An empty robe is not a body.** The mask fell with the dark of the hood behind it, and it was a severed head. Now the robe sinks, the mask falls alone, face up, and the cap after it (never gore).
@@ -1142,7 +1147,8 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
   Room for One More, Not a Sound, and nobody strikes it down. "Very interesting concept. Need to increase his abilities radius and the number of A Handful" (2026-12-27): fifteen at a throw, there and back, both
   hands at once, a fall half across the field, and the field lies on its side.
 - 2026-12-25: the Night Herald drawn anew: 98 drawings a view, 784 in all (idle 8, glide 8, reel 8, death 14, breath 6, broken 6, word 5, night_down 5, last 5, shatter 5, level 4, blast 4, spent 4, hand_up 4, hand_down 4, night_up 4, ask 4), in the game and on the page (cell 168, six pages). A fight of its own: Fall In, Fall Like Rain, Fall On Him, The Keeper Falls,
-  The Gate Falls, Night Falls, and whoever strikes him while he blows has them all fall. Waiting for the verdict.
+  The Gate Falls, Night Falls, and whoever strikes him while he blows has them all fall. "Need to increase his number of minions", "Fall On Him are very slow", "the companions are quite useless here" (2026-12-27): up to
+  forty-eight men on a wall that goes on to both edges of the screen, all at once, two orders more (Fall To, Fall Back in three strokes), and the six fight.
 - 2026-12-26: every strike a broad strip or an area, and the last weapons that were only carried strike: 10 more drawings a view for the Night Herald (back_windup 4, back 6), the Codex Guardian (clap_windup 4, clap 6) and the
   Siren (sweep_windup 4, sweep 6), in the game and on the page. Waiting for the verdict.
 - 2026-12-26: the Hollow Vanguard drawn anew, six figures on one skeleton: 268 drawings a view, 2144 in all (each of them: walk 8, idle 6, staff_windup 3, staff 5, no_windup 3, no 4, dazed 4, kneel 4, rise 3, the elf without

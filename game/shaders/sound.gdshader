@@ -1,6 +1,6 @@
 shader_type canvas_item;
-// A sound as it runs over the floor (rampart.gd, Sound), pixel by pixel: three lines, one behind the other, the first the brightest. It goes round him, or only so far to either side of `way`, and there it may have a hole.
-// Before it ends it comes apart. What ours blow is gold.
+// A sound as it runs over the floor (rampart.gd, Sound), pixel by pixel: three lines, one behind the other, the first the brightest. It goes round him, or only so far to either side of `way`, and there it may have a hole;
+// and it breaks at whoever fights beside Lio: behind him it is quiet. Before it ends it comes apart. What ours blow is gold.
 const float FLAT = 0.62;                                // the ground lies so flat
 const float TURN = 6.28318;
 
@@ -10,6 +10,8 @@ uniform vec2 way = vec2(1.0, 0.0);                      // over the ground
 uniform float wide = 3.2;
 uniform float gap = 0.0;                                // from `way` on
 uniform float half_gap = 0.0;
+uniform vec4 quiet[8];                                  // there it has broken: which way, and so far to either side
+uniform int n = 0;
 uniform bool ours = false;
 uniform float beat = 0.0;
 
@@ -29,17 +31,20 @@ void fragment() {
 	float r = length(p);
 	float a = atan(p.y, p.x);
 	float mid = atan(way.y, way.x);
-	float off = turned(a - mid);
-	if (off > wide) {
+	float to = 9.0;                                     // the angle from there to where nothing sounds
+	if (wide < 3.14) {
+		to = wide - turned(a - mid);
+	}
+	if (half_gap > 0.0) {
+		to = min(to, turned(a - mid - gap) - half_gap);
+	}
+	for (int i = 0; i < n; i++) {
+		to = min(to, turned(a - quiet[i].x) - quiet[i].y);
+	}
+	if (to < 0.0) {
 		discard;
 	}
-	float rim = 100.0;                                  // px to the edge of its hole
-	if (half_gap > 0.0) {
-		rim = (turned(a - mid - gap) - half_gap) * r;
-		if (rim < 0.0) {
-			discard;
-		}
-	}
+	float rim = to * r;                                 // px
 	float left = 1.0 - radius / most;                   // it dies away
 	float wave = r + 1.2 * sin(a * 11.0 + beat) * sin(a * 5.0 - beat * 2.0 + 1.0);              // it trembles
 	vec3 c;

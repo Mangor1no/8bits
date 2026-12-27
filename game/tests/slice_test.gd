@@ -7118,7 +7118,7 @@ func colossus() -> void:
 
 
 func herald() -> void:
-	# a fight of its own: the army does what the horn says, and every order begins with FALL; who breaks it off has them all fall, and two of ours hold a stretch of the wall; no blow ends it: he is answered
+	# a fight of its own: the army does what the horn says, and every order begins with FALL; who breaks it off has them all fall, and two of ours come: one holds a stretch of the wall, the other fights beside Lio; no blow ends it: he is answered
 	Game.return_area = "mae-house"
 	Game.go("arena", "start", "herald")
 	await wait_for("arena.gd", 900)
@@ -7132,7 +7132,6 @@ func herald() -> void:
 	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
 	var group := func(name_: String) -> Array: return get_tree().get_nodes_in_group(name_).filter(func(n): return not n.is_queued_for_deletion())
 	var men := func(does_: int) -> Array: return group.call("soldiers").filter(func(s): return s.does == does_)
-	var stood := [Rampart.Soldier.RUNS, Rampart.Soldier.STANDS]
 	var words := func() -> String: return " ".join(group.call("orders").filter(func(o): return o.does == Rampart.Order.STANDS).map(func(o): return " ".join(o.words.slice(0, o.since.size()))))
 	await until(func(): return it.state == "waits", 300)
 	await frames(2)
@@ -7157,14 +7156,17 @@ func herald() -> void:
 	check(Array(his_words.replace(" ", "").split("")).all(func(ch): return ch in Rampart.LETTERS), "there is a letter for all that he says")
 	var our_words := "NOT THIS TIME. I'M NOT HOLDING IT ALONE. GET USED TO IT." + " ".join(Rampart.THEY_SAY)
 	check(Array(our_words.replace(" ", "").split("")).all(func(ch): return ch in Birthday.LETTERS), "and for all that they do")
-	check(range(6).all(func(i): return Rampart.PAIRS[i].all(func(who): return not Rampart.who_is(who).is_empty() and "up" in Rampart.who_is(who)["dirs"])) and Rampart.GREAT.all(func(g): return not Rampart.who_is(g[0]).is_empty()), "(everybody who comes is there)")
+	check(range(6).all(func(i): return Rampart.PAIRS[i].all(func(who): return not Rampart.who_is(who).is_empty() and "up" in Rampart.who_is(who)["dirs"]) and Rampart.who_is(Rampart.PAIRS[i][0])["anims"].has("attack") and Rampart.who_is(Rampart.PAIRS[i][0])["anims"].has("hurt"))
+		and Rampart.GREAT.all(func(g): return not Rampart.who_is(g[0]).is_empty()), "(everybody who comes is there)")
+	check(Rampart.gaps_of(0).size() + Rampart.gaps_of(5).size() == 8 and range(6).all(func(i): return Rampart.gaps_of(i).all(func(x): return Rampart.stretch_at(x) == i)) and Rampart.gaps_of(0).min() < Stage.LEFT + 32 and Rampart.gaps_of(5).max() > Stage.RIGHT - 32, "the wall has a gap for a ladder all along, from one edge of the screen to the other")
 
 	var stands := func(his: Vector2, second := false, at := Vector2(120, 156)) -> void:       # as at the beginning of a move
 		it._off()
-		for g: String in ["soldiers", "ladders", "orders", "sound", "rain", "shards", "gates", "night"]:
+		for g: String in ["soldiers", "ladders", "orders", "sound", "rain", "waves", "spears", "shards", "gates", "night", "brands"]:
 			for n in get_tree().get_nodes_in_group(g):
 				n.remove_from_group(g)
 				n.queue_free()
+		it.gate = null
 		it.crosses = false
 		it.out = false
 		it._is_beyond(false)
@@ -7193,8 +7195,9 @@ func herald() -> void:
 		it.dir = it.aim
 	var alone := func() -> void:                                                              # nobody holds anything
 		for p in group.call("pairs"):
-			for f in p.two:
+			for f in [p.holds, p.fights]:
 				if is_instance_valid(f):
+					f.remove_from_group("fighters")
 					f.queue_free()
 			p.queue_free()
 		it.pairs.clear()
@@ -7207,9 +7210,13 @@ func herald() -> void:
 		await frames(1)
 		it.attack = move
 		it.out = out_
-		it.turn_i = maxi(0, NightHerald.TURNS[int(second)].find(move)) + 1
 		it._begins(hero)
 		check(it.state != "rest", "(%s%s)" % [move, " from beyond" if out_ else ""])
+	var rank := func(p: Vector2) -> Rampart.Soldier:                                          # one of them, over the wall
+		var s := Rampart.Soldier.climbs(it, p.x, p, 0)
+		s.position = p
+		s._does(Rampart.Soldier.STANDS)
+		return s
 	var inked := func(p: Vector2, r := 2) -> bool:                                            # something of him is drawn there
 		var at := (p - it.position - it.sprite.position - it.sprite.offset).round()
 		var frame_ := Vector2(it.sprite.frame % it.sprite.hframes, it.sprite.frame / it.sprite.hframes) * it.cell
@@ -7229,11 +7236,9 @@ func herald() -> void:
 	# Fall In, from beyond the wall
 	await does.call("in", Vector2(120, 250), false, true)
 	var highest := 0.0
-	var seen_ := {}
 	for i in 100:
 		await frames(1)
 		highest = maxf(highest, -it.sprite.position.y)
-		seen_[[it.beyond, it.position.y + it.sprite.position.y < Rampart.SILL - 6.0]] = true
 		if it.state != "glides":
 			break
 	check(it.beyond and highest > 80.0 and not it.is_in_group("foe") and it.position.y == NightHerald.BEYOND and it.sprite.position.y == 0.0 and it.z_index < 0, "he flies over the wall (%d px high)" % highest)
@@ -7247,27 +7252,27 @@ func herald() -> void:
 	await until(func(): return it.state == "heard", 90)
 	await frames(1)
 	var ladders: Array = group.call("ladders")
-	check(ladders.size() == NightHerald.LADDERS[0] and ladders[0].stretch != ladders[1].stretch and ladders.all(func(x): return x.stretch != Rampart.stretch_at(it.position.x)), "and there are two ladders, neither of them where he hangs,")
-	check(group.call("soldiers").size() == 2 * NightHerald.CLIMB[0], "with two of them on each (%d)" % group.call("soldiers").size())
+	check(ladders.size() == NightHerald.LADDERS[0] and ladders.all(func(x): return absf(x.position.x - it.position.x) > 25.0 and ladders.all(func(y): return x == y or absf(x.position.x - y.position.x) > 39.0)), "and there are %d ladders, none of them where he hangs," % ladders.size())
+	check(group.call("soldiers").size() == NightHerald.LADDERS[0] * NightHerald.CLIMB[0], "with %d of them on each (%d)" % [NightHerald.CLIMB[0], group.call("soldiers").size()])
 	check(ladders.all(func(x): return x.nearest(Vector2(x.position.x + 30, 120)).y < 98.0 and x.is_in_group("foe")), "Lio can reach them over the parapet")
-	await until(func(): return men.call(Rampart.Soldier.RUNS).size() == 2, 200)
-	full = it.hp
+	await until(func(): return it.state == "rest", 90)
+	it._rest(1000000)
+	await until(func(): return men.call(Rampart.Soldier.RUNS).size() >= 6, 200)
+	var on_it: int = ladders[0].men.filter(func(s): return is_instance_valid(s) and s.does in [Rampart.Soldier.WAITS, Rampart.Soldier.CLIMBS]).size()
 	ladders[0].take_hit(10, hero.position, blow)
 	await frames(2)
-	check(group.call("soldiers").size() == 3 and ladders[0].does == Rampart.Ladder.GOES, "pushed off, it takes with it whoever is still on it (%d)" % group.call("soldiers").size())
-	await until(func(): return men.call(Rampart.Soldier.STANDS).size() == 3, 300)
-	check(men.call(Rampart.Soldier.STANDS).size() == 3 and men.call(Rampart.Soldier.STANDS).all(func(s): return s.position == s.spot), "the others stand in rank,")
-	for o in group.call("orders"):                                                           # (he may have begun with his next one)
-		o.goes()
-	it._rest(1000000)
+	var many: int = 24 - on_it
+	check(on_it > 0 and group.call("soldiers").size() == many and ladders[0].does == Rampart.Ladder.GOES, "pushed off, it takes with it whoever is still on it (%d)" % on_it)
+	await until(func(): return men.call(Rampart.Soldier.STANDS).size() == many, 400)
+	check(men.call(Rampart.Soldier.STANDS).size() == many and men.call(Rampart.Soldier.STANDS).all(func(s): return s.position == s.spot and ladders.any(func(l): return not is_instance_valid(l) or absf(l.position.x - s.spot.x) < 8.0)), "the others stand in files,")
 	hero.position = men.call(Rampart.Soldier.STANDS)[0].position + Vector2(12, 4)
 	await frames(90)
-	check(hero.hp == 1000 and men.call(Rampart.Soldier.STANDS).size() == 3, "and do nothing without an order")
+	check(hero.hp == 1000 and men.call(Rampart.Soldier.STANDS).size() == many, "and do nothing without an order")
 	men.call(Rampart.Soldier.STANDS)[0].take_hit(10, hero.position, blow)
 	await frames(1)
 	check(men.call(Rampart.Soldier.FALLEN).size() == 1, "one blow fells one,")
 	await frames(70)
-	check(group.call("soldiers").size() == 2, "and he is ink again")
+	check(group.call("soldiers").size() == many - 1, "and he is ink again")
 	it.attack = "him"
 	it.out = false
 	it._begins(hero)
@@ -7278,41 +7283,47 @@ func herald() -> void:
 	full = it.hp
 	it.take_hit(20, hero.position, blow)
 	check(it.state == "breath" and full - it.hp == 20, "(as long as he only takes breath there is nothing to break off)")
-	hero.position = Vector2(30, 290)
+	hero.position = Vector2(-150, 290)
 	await until(func(): return it.state == "words", 60)
 	await frames(6)
 	var x_ := it.position.x
 	full = it.hp
+	it.broken_i = 0
 	it.take_hit(20, Vector2(120, 200), blow)
 	check(it.state == "broken" and full - it.hp == 20 + roundi(it.max_hp * NightHerald.BROKEN), "struck as he blows, he breaks off, and it costs him something (%d)" % (full - it.hp))
 	var lies: Rampart.Order = group.call("orders")[-1]
 	check(lies.does == Rampart.Order.FALLS and lies.since.size() == 1, "all that they have heard is FALL,")
-	await frames(30)
-	check(it.wall.host.falls() >= 8 and men.call(Rampart.Soldier.FALLEN).size() == 2, "and they do: those behind the wall (%d) and those on it (%s)" % [it.wall.host.falls(), group.call("soldiers").map(func(s): return s.does)])
-	check(it.held.count(true) == 1 and group.call("pairs").size() == 1 and absf(Rampart.x_of(it.held.find(true)) - x_) <= 21.0, "and two come, to that stretch of it")
+	await frames(48)
+	var behind_: int = it.wall.host.falls()
+	await until(func(): return men.call(Rampart.Soldier.STANDS).is_empty(), 25)                # (the sound takes a moment to the far end of the wall)
+	check(behind_ >= 12 and men.call(Rampart.Soldier.STANDS).is_empty(), "and they do: those behind the wall (%d) and those on it (%s)" % [behind_, group.call("soldiers").map(func(s): return s.does)])
+	check(it.held.count(true) == 2 and group.call("pairs").size() == 2 and range(6).all(func(i): return it.held[i] == (absf(Rampart.x_of(i) - x_) <= 81.0 and it.held[i])), "and the first time two and two come, to the stretches nearest to him")
 	await until(func(): return it.state == "reel", 60)
 	full = it.hp
 	it.take_hit(20, Vector2(120, 200), blow)
 	check(full - it.hp == roundi(20 * NightHerald.OPEN["reel"]) and full - it.hp > 20, "he reels, and a blow does more")
 	var since: int = it.open_until
-	await until(func(): return it.pairs[0].up >= 0, 300)
-	var i_: int = it.pairs[0].stretch
-	check(it.pairs[0].up >= 0 and it.pairs[0].fire.visible and it.pairs[0].flag.visible and it.pairs[0].two.all(func(f): return f.position.y < 92.0) and said.call(Rampart.THEY_SAY[i_]), "they are there, with a fire and a flag, and say: %s" % Rampart.THEY_SAY[i_])
-	it.position = Vector2(150, 150)
+	var with_him: Rampart.Fighter = it.pairs[0].fights
+	with_him.position = it.position + Vector2(34, 14)
+	full = it.hp
+	await until(func(): return it.hp < full, 200)
+	check(it.hp < full and it.state == "reel" and with_him.prey == it, "and whoever fights at Lio's side goes for him as long as he does (%d)" % (full - it.hp))
+	await until(func(): return it.pairs.all(func(p): return p.up >= 0), 300)
+	var i_: int = it.pairs[0].stretch if it.pairs[0].up > it.pairs[1].up else it.pairs[1].stretch
+	check(it.pairs.all(func(p): return p.up >= 0 and p.holds.position.y == Rampart.POST and absf(p.holds.position.x - Rampart.x_of(p.stretch)) < 1.0) and group.call("words").any(func(w): return w.text in Rampart.THEY_SAY), "the others are up there, one on each of the two, and say something: %s" % Rampart.THEY_SAY[i_])
+	await frames(2)
+	check(it.pairs.all(func(p): return p.fire.visible and p.flag.visible), "with a fire and a flag")
 	hero.position = Vector2(70, 240)
 	hero.safe_until = 0
 	hero.hp = 1000
 	await until(func(): return it.state == "glides", 300)
-	check(absi(Game.now() - since) < 40, "(he reels for as long as he should)")
+	check(absi(Game.now() - since) < 40 and it.attack == "back", "(he reels for as long as he should)")
+	alone.call()
 
 	# Fall Back
 	for how: String in ["stands", "goes behind him"]:
-		if how != "stands":
-			hero.position = Vector2(200, 130)
-			hero.safe_until = 0
-			hero.kb_px = 0
-			hero.hp = 1000
-			it._falls_back(hero)
+		stands.call(Vector2(70, 240) if how == "stands" else Vector2(200, 150), how != "stands")
+		it._falls_back(hero)
 		await until(func(): return it.state == "back_windup", 200)
 		await frames(2)
 		var wound := Game.now()
@@ -7323,68 +7334,96 @@ func herald() -> void:
 		check(it.marker.holds(hero.position) and it.way.dot(hero.position - it.position) > 0.0, "(round him Lio can't get: it goes with him)")
 		hero.position = stood_at
 		await frames(2)
-		var in_it := range(-9, 10).filter(func(a): return it.marker.holds(it.position + it.way.rotated(a * PI / 9.0) * 50.0 * Vector2(1, Lesson.FLAT)))
-		check(in_it.size() == 11 and in_it.min() == -5 and in_it.max() == 5, "it will go nearly all the way round him (%s)" % [in_it])
-		var by := Rampart.Soldier.climbs(it, 0, hero.position, 0)
-		by.position = it.position + it.way.rotated(0.6) * 48.0 * Vector2(1, Lesson.FLAT)
-		by._does(Rampart.Soldier.STANDS)
+		var in_it := range(-9, 10).filter(func(a): return it.marker.holds(it.position + it.way.rotated(a * PI / 9.0) * 90.0 * Vector2(1, Lesson.FLAT)))
+		check(in_it.size() == 9 and in_it.min() == -4 and in_it.max() == 4, "it will go more than half the way round him, 104 px out (%s)" % [in_it])
+		var by: Rampart.Soldier = rank.call(it.position + it.way.rotated(0.6) * 88.0 * Vector2(1, Lesson.FLAT))
 		if how != "stands":
 			await until(func(): return Game.now() - it.state_at > it._long("back_windup") * 0.7, 100)
 			hero.position = it.position - it.way * 30.0 * Vector2(1, Lesson.FLAT)
 		var was_at := hero.position
 		await until(func(): return it.struck, 100)
 		await frames(1)
-		check(words.call() == "FALL BACK" and Game.now() - wound > 640 and by.does == Rampart.Soldier.FALLEN, "BACK. It bowls over his own men, too,")
+		check(words.call() == "FALL BACK" and Game.now() - wound > 500 and by.does == Rampart.Soldier.FALLEN, "BACK. It bowls over his own men, too,")
 		check(hero.hp == (1000 - harm.call("back") if how == "stands" else 1000), "and Lio, who %s: %d" % [how, hero.hp])
 		await frames(20)
 		check((hero.position.distance_to(was_at) > 20.0) == (how == "stands"), "(it throws him back: %d px)" % hero.position.distance_to(was_at))
-		await until(func(): return it.state == "rest", 200)
+		hero.safe_until = never
+		await until(func(): return it.state == "again_windup", 60)
+		await frames(3)
+		var after := it.state == "again_windup" and it.marker.visible and it.marker.landed_at < 0
+		var came_at := it.at_
+		await until(func(): return it.state == "back" and it.struck, 100)
+		check(after and it.again == 1 and it.position == came_at and Lesson.far(it.position, hero.position) < NightHerald.SWINGS, "and back again it comes, after him")
+		await until(func(): return it.state in ["rest", "round_windup"], 200)
+		check((it.state == "round_windup") == (how != "stands"), "%s" % ("that is all in the first half," if how == "stands" else "and in the second once more,"))
+		if how != "stands":
+			await until(func(): return it.state == "round", 100)
+			await until(func(): return it.eighth == 3, 60)
+			await frames(1)
+			var left := range(16).filter(func(a): return it.marker.holds(it.at_ + Vector2.from_angle((a + 0.5) * TAU / 16.0) * 70.0 * Vector2(1, Lesson.FLAT))).size()
+			check(left == 10, "all round: red is only what it hasn't passed yet (%d of 16)" % left)
+			hero.safe_until = 0
+			hero.hp = 1000
+			hero.position = it.at_ + Vector2(0, 60) * Vector2(1, Lesson.FLAT) if it.eighth < 3 else it.at_ + Vector2.from_angle(deg_to_rad(202.5 - 45.0 * 5.5)) * 60.0 * Vector2(1, Lesson.FLAT)
+			await until(func(): return it.eighth == 8, 60)
+			check(hero.hp == 1000 - harm.call("round"), "and there it hurts (%d)" % hero.hp)
+			await until(func(): return it.state == "rest", 200)
 		check(it.state == "rest" and NightHerald.ROOM.grow(1).has_point(it.position) and absf(it.position.x - hero.position.x) > 50.0, "then he goes away")
-	var was := hero.position
 	await does.call("in", Vector2(120, 270))
 	await until(func(): return it.state == "words", 200)
 	await until(func(): return it.word_i == 1, 100)
 	it._fall_in()
 	await frames(4)
-	check(group.call("ladders").size() == 2, "(two ladders)")
+	check(group.call("ladders").size() == NightHerald.LADDERS[0], "(ladders)")
 	it.take_hit(20, Vector2(120, 200), blow)
 	check(absi(it.open_until - Game.now() - int(NightHerald.OWN["broken"][0]) - int(NightHerald.REELS[1])) < 20 and NightHerald.REELS[1] < NightHerald.REELS[0], "whoever strikes later has less time then")
 	await frames(1)
 	check(group.call("ladders").all(func(x): return x.does == Rampart.Ladder.GOES) and group.call("soldiers").is_empty(), "and the ladders go, too, with those who are on them")
+	alone.call()
 
 	# the ring
-	for how: String in ["stands", "steps"]:
+	for how: String in ["stands", "steps", "stands behind somebody"]:
 		await does.call("rain", Vector2(120, 270))
 		await until(func(): return it.state == "words", 200)
-		hero.position = it.position + Vector2(44, 0) * (1.0 if it.position.x < 120.0 else -1.0)
+		var off := Vector2(44, 0) * (1.0 if it.position.x < 120.0 else -1.0)
+		hero.position = it.position + off
 		var was_ := hero.position
+		if how == "stands behind somebody":
+			it._come(0)
+			await frames(1)
+			it.pairs[0].fights.set_physics_process(false)
+			it.pairs[0].fights.position = it.position + off * 0.6
 		await frames(1)
 		var ring: Rampart.Sound = group.call("sound")[0]
-		await until(func(): return not is_instance_valid(ring) or ring.radius() > 33.0, 60)
 		if how == "steps":
+			await until(func(): return not is_instance_valid(ring) or ring.radius() > 33.0, 60)
 			hero.touch_move = (it.position - hero.position).normalized()
 			hero.touch_step = true
 			await frames(1)
 			hero.touch_step = false
-		await frames(16)
+			await frames(16)
+		else:
+			await until(func(): return not is_instance_valid(ring) or ring.radius() > 74.0, 100)
 		hero.touch_move = Vector2.ZERO
 		if how == "stands":
 			check(hero.hp == 1000 - harm.call("ring") and hero.position.distance_to(it.position) > was_.distance_to(it.position) + 10.0, "a word runs over the floor, and throws back whoever stands in its way (%d HP, %d px)" % [1000 - hero.hp, hero.position.distance_to(was_)])
-			await frames(12)
-			check(hero.hp == 1000 - harm.call("ring"), "(once)")
-		else:
+			check(is_instance_valid(ring) and ring.past, "(once)")
+		elif how == "steps":
 			check(hero.hp == 1000 and hero.position.distance_to(it.position) < 30.0, "with a step he goes through it")
+		else:
+			check(hero.hp == 1000 and hero.position == was_ and is_instance_valid(ring) and ring.quiet.size() == 1, "and it breaks at whoever fights beside him: behind that one it is quiet")
+	alone.call()
 
 	# those who hold the wall
-	alone.call()
 	await does.call("in", Vector2(120, 270))
 	await until(func(): return it.state == "heard", 400)
 	await frames(1)
+	it._rest(1000000)
 	var l_: Rampart.Ladder = group.call("ladders")[0]
 	it._come(l_.stretch)
 	await until(func(): return it.pairs[0].up >= 0, 300)
 	await frames(2)
-	check(l_ == null or not is_instance_valid(l_) or l_.does == Rampart.Ladder.GOES, "where two of ours are there is no ladder,")
+	check(not is_instance_valid(l_) or l_.does == Rampart.Ladder.GOES, "where two of ours are there is no ladder,")
 	var where := {}
 	for n in 12:
 		for x in group.call("ladders") + group.call("soldiers"):
@@ -7394,7 +7433,44 @@ func herald() -> void:
 		it._fall_in()
 		for x in group.call("ladders"):
 			where[x.stretch] = true
-	check(where.size() >= 4 and not where.has(it.pairs[0].stretch), "and never again (%s, not %d)" % [where.keys(), it.pairs[0].stretch])
+	check(where.size() == 5 and not where.has(it.pairs[0].stretch), "and never again (%s, not %d)" % [where.keys(), it.pairs[0].stretch])
+	for x in group.call("ladders") + group.call("soldiers"):
+		x.remove_from_group("ladders")
+		x.remove_from_group("soldiers")
+		x.queue_free()
+	it.wall.host.fell.fill(-100000)
+	await until(func(): return not group.call("brands").is_empty(), 200)
+	var brand: Rampart.Brand = group.call("brands")[0]
+	await until(func(): return not is_instance_valid(brand) or brand.burns >= 0, 100)
+	await frames(8)
+	check(is_instance_valid(brand) and brand.position.y < Rampart.SILL and it.wall.host.falls() >= 1 and it.wall.host.falls() <= 5, "from there burning brands fly over the wall, and those who stand where one comes down fall (%d)" % it.wall.host.falls())
+	var f_: Rampart.Fighter = it.pairs[0].fights
+	var three := [Vector2(40, 200), Vector2(74, 214), Vector2(108, 200)]
+	for p: Vector2 in three:
+		rank.call(p)
+	f_.position = Vector2(20, 180)
+	hero.position = Vector2(300, 280)
+	await until(func(): return men.call(Rampart.Soldier.STANDS).is_empty(), 500)
+	check(men.call(Rampart.Soldier.STANDS).is_empty() and hero.hp == 1000, "the other one fells whoever stands in rank, one after another,")
+	it._fall_in()
+	var there_: Array = group.call("ladders")
+	f_.position = there_[0].nearest(f_.position) + Vector2(10, 12)
+	await until(func(): return there_.any(func(l): return not is_instance_valid(l) or l.dead and l.does == Rampart.Ladder.GOES and Game.now() - l.since < 200), 60)
+	check(there_.any(func(l): return not is_instance_valid(l) or l.does == Rampart.Ladder.GOES), "and pushes ladders off")
+	stands.call(Vector2(120, 270))
+	await frames(2)
+	f_.position = Vector2(200, 210)
+	f_._does(Rampart.Fighter.RUNS)
+	it.strikes("back", func(p: Vector2) -> bool: return p.distance_to(f_.position) < 4.0, f_.position + Vector2(-20, 0))
+	check(f_.does == Rampart.Fighter.THROWN and hero.hp == 1000, "what strikes him only throws him back,")
+	await until(func(): return f_.does != Rampart.Fighter.THROWN, 60)
+	check(f_.position.x > 222.0, "(%d px)" % (f_.position.x - 200.0))
+	var red := Rampart.Reds.new()
+	here.add_child(red)
+	red.lies([f_.position, f_.position + Vector2(20, 8)], 26.0)
+	await until(func(): return not red.holds(f_.position), 60)
+	check(not red.holds(f_.position), "and he gets out of the way of what comes down")
+	red.queue_free()
 	alone.call()
 	await frames(2)
 	for n in [2, 1]:
@@ -7403,29 +7479,36 @@ func herald() -> void:
 	await frames(2)
 	check(it.wall.rose[1] >= 0 and it.wall.rose.count(-1) == 3, "behind two of them somebody great looks over the wall: %s," % Rampart.GREAT[1][0])
 	await frames(60)
-	check(it.wall.great[1].visible and it.wall.great[1].position.y == Rampart.GREAT[1][2] and not it.wall.great[0].visible, "(and she stays)")
+	check(it.wall.great[1].visible and absf(it.wall.great[1].position.y - Rampart.GREAT[1][2]) <= 2.0 and not it.wall.great[0].visible, "(and she stays)")
+	it.wall.host.fell.fill(-100000)
+	await until(func(): return it.wall.treads[1] - Game.now() > 2900, 300)
+	await frames(6)
+	check(it.wall.host.falls() >= 3, "and treads about among them (%d)" % it.wall.host.falls())
 
 	# Fall Like Rain
 	await does.call("rain", Vector2(120, 270), false, true)
 	await until(func(): return it.state == "heard", 400)
 	await frames(1)
+	for p in it.pairs:                                                                        # (those two look on)
+		p.fights.set_physics_process(false)
+		p.fights.position = Vector2(60, 330)
 	var rain: Rampart.Rain = group.call("rain")[0]
 	var first: Array = rain.squares(0)
 	var next_: Array = rain.squares(1)
 	await until(func(): return it.state == "rest", 60)
 	check(it.beyond and it.state_at - Game.now() > NightHerald.LOOKS_ON["rain"] - 60, "and from out there he watches them do it")
-	check(first.size() == 16 and first.all(func(p): return not next_.has(p)) and first.all(func(p): return not it.held[Rampart.stretch_at(p.x)]), "arrows, on every other square; then on the others; and none behind those who hold the wall")
-	hero.position = first[7]
-	var s_ := Rampart.Soldier.climbs(it, 0, first[2], 0)
-	s_.position = first[2]
-	s_._does(Rampart.Soldier.STANDS)
+	it._rest(1000000)
+	check(first.size() == 15 and next_.size() == 15 and first.all(func(p): return not next_.has(p)) and first.all(func(p): return not it.held[Rampart.stretch_at(p.x)]), "arrows, on every other square; then on the others; and none behind those who hold the wall")
+	check(first.map(func(p): return p.x).min() + next_.map(func(p): return p.x).min() < -230.0 and first.map(func(p): return p.x).max() > 300.0, "(from one edge of the screen to the other)")
+	var sq: Vector2 = first.filter(func(p): return p.x == Rampart.x_of(4))[0]
+	hero.position = sq
+	var s_: Rampart.Soldier = rank.call(first.filter(func(p): return p.x == Rampart.x_of(5))[0])
 	await until(func(): return rain.hit.size() == 1, 100)
 	check(hero.hp == 1000 - harm.call("rain") and s_.does == Rampart.Soldier.FALLEN, "whoever stands there feels it (%d), and so does one of theirs" % hero.hp)
 	check(Game.now() - rain.born >= NightHerald.VOLLEYS[0][1], "(and has seen it for long enough)")
 	hero.hp = 1000
-	hero.position = first[7] + Vector2(0, Rampart.Rain.SQUARE.y / 2.0 + 1.0)
 	hero.safe_until = 0
-	hero.position = Vector2(first[7].x, first[7].y)                                          # (the next time that is a place where one is safe)
+	hero.position = sq                                                                        # (the next time that is a place where one is safe)
 	hero.kb_px = 0
 	await until(func(): return not is_instance_valid(rain) or rain.hit.size() == 2, 100)
 	check(hero.hp == 1000, "there he is safe the next time")
@@ -7433,49 +7516,76 @@ func herald() -> void:
 	hero.position = Vector2(Rampart.x_of(2), 200)
 	hero.safe_until = 0
 	await until(func(): return group.call("rain").is_empty(), 400)
-	check(hero.hp == 1000, "and behind his friends for as long as it lasts")
+	check(hero.hp == 1000 and rain == null or not is_instance_valid(rain), "and behind his friends for as long as it lasts")
+	check(hero.hp == 1000, "(%d)" % hero.hp)
 	alone.call()
 
-	# Fall On Him
-	await does.call("him", Vector2(120, 250))
-	for p: Vector2 in NightHerald.SPOTS.slice(0, 5):
-		var s := Rampart.Soldier.climbs(it, 0, p, 0)
-		s.position = p
-		s.visible = true
-		s._does(Rampart.Soldier.STANDS)
-	await until(func(): return it.state == "heard", 400)
-	await until(func(): return men.call(Rampart.Soldier.LEAPS).size() == 1, 60)
-	var one: Rampart.Soldier = men.call(Rampart.Soldier.LEAPS)[0]
-	check(it.leapers.size() == 4 and one.ring.holds(hero.position) and range(5).all(func(n): return NightHerald.SPOTS[n].distance_to(hero.position) >= one.from.distance_to(hero.position) - 1.0), "they leap at him one after another, the nearest first, and one sees where he will come down,")
-	hero.hurt_until = 0
-	await until(func(): return not is_instance_valid(one) or one.does == Rampart.Soldier.FALLEN, 60)
-	check(hero.hp == 1000 - harm.call("leap"), "there it hurts (%d)" % hero.hp)
-	hero.position = Vector2(120, 290)
-	await until(func(): return it.leapers.is_empty(), 300)
-	await frames(2)
-	hero.hp = 1000
-	hero.position = Vector2(20, 110)
-	await until(func(): return men.call(Rampart.Soldier.LEAPS).is_empty(), 100)
-	check(hero.hp == 1000 and men.call(Rampart.Soldier.STANDS).is_empty(), "and whoever isn't there any more has them all on their faces")
-	await does.call("him", Vector2(120, 250))
-	await until(func(): return it.state == "heard", 400)
+	# Fall To
+	stands.call(Vector2(120, 210))
+	check(it._can("to") == "in" and it._can("in") == "in", "when nobody stands there he tells nobody to fall to: they are to fall in first")
+	await does.call("to", Vector2(120, 210), false, false, Vector2(-60, 150))
+	for x: float in [60.0, 100.0, 140.0, 180.0, 220.0]:
+		for p: Vector2 in Rampart.file(x):
+			rank.call(p)
+	check(it._can("to") == "to" and it.men().size() == 25, "(25 of them)")
+	await until(func(): return not group.call("spears").is_empty(), 400)
+	var sp: Rampart.Spears = group.call("spears")[0]
 	await frames(1)
-	check(group.call("soldiers").size() == NightHerald.LEAPERS[0] and group.call("soldiers").all(func(s): return s.then_leaps), "if none stand there they come over the wall for it")
-	var leapt := {}
-	for n in 260:
+	var told_ := sp.men.size()
+	check(told_ >= 15 and sp.red.at.size() == told_ and sp.men.all(func(s): return s.does == Rampart.Soldier.STEPS and s.from.distance_to(s.to) <= 18.5), "FALL TO: all who stand in rank take a step towards him, all at once (%d)," % told_)
+	var safe := range(16 * 5).map(func(n): return hero.position + Vector2.from_angle(n * PI / 8.0) * (n / 16) * 11.0).filter(func(p): return not sp.red.holds(p))
+	check(not safe.is_empty(), "one sees how far their spears will go round, and there is always a place near him where none does (%d of 80)" % safe.size())
+	var gone_: Rampart.Soldier = sp.men[0]
+	gone_.take_hit(10, hero.position, blow)
+	check(sp.red.at.size() == told_ - 1 and sp.men.size() == told_ - 1, "whoever is felled takes his ring with him,")
+	hero.position = sp.red.at[3]
+	hero.safe_until = 0
+	hero.kb_px = 0
+	await until(func(): return sp.swings, 100)
+	check(hero.hp == 1000 - harm.call("spear") and men.call(Rampart.Soldier.SWINGS).size() == told_ - 1, "then they swing them: %d" % hero.hp)
+	hero.hp = 1000
+	await until(func(): return not is_instance_valid(sp) or not sp.swings, 60)
+	check(is_instance_valid(sp) and sp.times == 0 and not sp.red.at.is_empty(), "and once more")
+	await until(func(): return not is_instance_valid(sp) or sp.red.landed_at < 0, 60)
+	hero.position = Vector2(-180, 290)
+	hero.hp = 1000
+	await until(func(): return group.call("spears").is_empty(), 200)
+	await frames(30)
+	check(hero.hp == 1000 and men.call(Rampart.Soldier.STANDS).size() + men.call(Rampart.Soldier.RUNS).size() >= 20, "then they stand in their files again (%d)" % men.call(Rampart.Soldier.STANDS).size())
+	stands.call(Vector2(120, 210))
+
+	# Fall On Him
+	await does.call("him", Vector2(120, 220))
+	var near_ := [Vector2(40, 230), Vector2(200, 240), Vector2(60, 180)]
+	for p: Vector2 in near_:
+		rank.call(p)
+	await until(func(): return not group.call("waves").is_empty(), 400)
+	var wave_: Rampart.Wave = group.call("waves")[0]
+	check(it.due.size() == NightHerald.WAVES[0][0] - 1 and wave_.spots.size() == 8 and wave_.spots[0].distance_to(hero.position) < 2.0 and wave_.spots.slice(1).all(func(p): return absf(Lesson.far(p, hero.position) - Rampart.Wave.ROUND) < 1.0), "ON HIM: eight of them at once, one on Lio and seven all round him,")
+	check(wave_.red.holds(hero.position) and range(16).all(func(a): return not wave_.red.holds(hero.position + Lesson.toward(a * TAU / 16.0) * 33.0)), "and between him and them there is room for one")
+	await until(func(): return not is_instance_valid(wave_) or wave_.red.landed_at >= 0, 100)
+	check(hero.hp == 1000 - harm.call("leap") and group.call("soldiers").filter(func(s): return s.does == Rampart.Soldier.LEAPS and s.long == 0).is_empty(), "they all come down in the same moment (%d)" % hero.hp)
+	await frames(2)
+	check(men.call(Rampart.Soldier.FALLEN).size() >= 8, "on their faces (%d);" % men.call(Rampart.Soldier.FALLEN).size())
+	check(near_.any(func(p): return not men.call(Rampart.Soldier.STANDS).any(func(s): return s.position == p)), "whoever stood in rank near there has leapt, and the others have come over the wall,")
+	var waves_ := {wave_.lands: 8}
+	hero.safe_until = never
+	for n in 200:
 		await frames(1)
-		for s in men.call(Rampart.Soldier.LEAPS):
-			leapt[s] = true
-	check(leapt.size() == NightHerald.LEAPERS[0], "(all of them)")
+		for w in group.call("waves"):
+			waves_[w.lands] = w.spots.size()
+	check(waves_.size() == NightHerald.WAVES[0][0] and waves_.values().all(func(n): return n == 8), "and again, and again (%s)" % [waves_])
+	stands.call(Vector2(-186, 292))
+	it._on_him([1, 800, 0])
+	await until(func(): return not group.call("waves").is_empty(), 20)
+	check(group.call("waves")[0].spots.size() == 8 and group.call("waves")[0].spots.all(func(p): return Rampart.ON.grow(1).has_point(p)), "in a corner of the wall as many come down, further in %s" % [group.call("waves")[0].spots])
 
 	# The Keeper Falls
 	for how: String in ["in the hole", "beside it", "steps"]:
-		await does.call("keeper", Vector2(120, 262), false, false, Vector2(120, 160))
+		await does.call("keeper", Vector2(120, 262), false, false, Vector2(120, 190))
 		await frames(2)
 		check(it.state == "level" and it.marker.visible, "he levels his horn at him")
-		var s := Rampart.Soldier.climbs(it, 0, Vector2(120, 200), 0)
-		s.position = Vector2(100, 206)
-		s._does(Rampart.Soldier.STANDS)
+		var s: Rampart.Soldier = rank.call(Vector2(142, 226))
 		await until(func(): return it.state == "blasts", 200)
 		await frames(1)
 		var wave: Rampart.Sound = group.call("sound")[0]
@@ -7495,23 +7605,40 @@ func herald() -> void:
 		check(hero.hp == (1000 - harm.call("wave") if how == "beside it" else 1000), "%s: %d" % [how, hero.hp])
 		if how == "beside it":
 			check(not is_instance_valid(s) or s.does == Rampart.Soldier.FALLEN, "it bowls over his own men, too")
-	hero.position = Vector2(20, 290)
+	hero.position = Vector2(120, 262)
 	hero.safe_until = never
-	await until(func(): return it.state == "spent", 300)
-	check(it.word_i == 2 and words.call() == "" and it.OPEN["spent"] > 1.0, "three of them, and he has no breath left")
+	var sides := []
+	var blast := {}
+	for n in 300:
+		await frames(1)
+		for w in group.call("sound").filter(func(s): return s.move == "wave"):
+			blast[w.born] = signf(w.gap)
+		if it.state == "spent":
+			break
+	sides = blast.values()
+	check(it.word_i == NightHerald.BLASTS[0] - 1 and sides.size() >= 4 and range(1, sides.size()).all(func(n): return sides[n] == -sides[n - 1]), "one after another, now left of him, now right (%s)" % [sides])
+	await frames(2)
+	check(words.call() == "" and it.OPEN["spent"] > 1.0, "and he has no breath left")
 
 	# The Gate Falls
-	await does.call("gate", Vector2(120, 250))
+	await does.call("gate", Vector2(120, 240))
 	await until(func(): return it.state == "hand_up", 100)
 	await frames(1)
-	check(it.marker.visible and it.marker.holds(Vector2(10, NightHerald.GATE_AT)) and it.marker.holds(Vector2(230, NightHerald.GATE_AT)) and not it.marker.holds(Vector2(120, NightHerald.GATE_AT + NightHerald.TEETH + 2)) and words.call() == "THE GATE", "one sees where its teeth will come down, from wall to wall,")
-	hero.position = Vector2(120, NightHerald.GATE_AT + 2)
-	await until(func(): return not group.call("gates").is_empty() and group.call("gates")[0].down, 200)
-	check(hero.hp == 1000 - harm.call("gate") and hero.position.y >= NightHerald.GATE_AT + 8, "under them it hurts (%d), and one is on one side of it or the other" % hero.hp)
-	await until(func(): return it.state == "breath", 60)
-	check(it.state == "breath" and it.attack == NightHerald.BEHIND[(it.behind_i - 1) % 3], "whoever is outside hears a whole order: %s," % it.attack)
-	hero.touch_move = Vector2(0, -1)
+	check(it.marker.visible and range(Stage.LEFT + 6, Stage.RIGHT, 30).all(func(x): return it.marker.holds(Vector2(x, 240))) and not it.marker.holds(Vector2(120, 240 + NightHerald.TEETH + 2)) and words.call() == "THE GATE", "one sees where its teeth will come down: over him, and from one edge of the wall to the other,")
+	await until(func(): return it.state == "hand_down", 100)
+	hero.position = Vector2(120, it.marker.position.y + 2.0)
+	await until(func(): return not group.call("gates").is_empty() and group.call("gates")[0].fell >= 0, 60)
+	check(hero.hp == 1000 - harm.call("gate"), "under them it hurts (%d)" % hero.hp)
+	await until(func(): return it.state == "hand_again", 60)
+	await frames(3)
+	check(it.state == "hand_again" and it.marker.position.y == NightHerald.GATE_AT and it.marker.landed_at < 0, "and again, the last time across the middle,")
+	hero.position = Vector2(120, NightHerald.GATE_AT + 6)
 	hero.safe_until = never
+	await until(func(): return it.shut(), 200)
+	check(it.shut() and hero.position.y >= NightHerald.GATE_AT + 8.0 and group.call("gates").size() == 1, "and one is on one side of it or the other")
+	await until(func(): return it.state == "breath", 60)
+	check(it.state == "breath" and (it.attack == NightHerald.BEHIND[(it.behind_i - 1) % 3] or it.attack == "him"), "whoever is outside hears a whole order: %s," % it.attack)
+	hero.touch_move = Vector2(0, -1)
 	await frames(60)
 	check(hero.position.y > NightHerald.GATE_AT - 1.0, "for nobody gets through it (%d)" % hero.position.y)
 	hero.touch_move = Vector2.ZERO
@@ -7519,8 +7646,9 @@ func herald() -> void:
 	await until(func(): return group.call("gates").is_empty(), 100)
 	check(group.call("gates").is_empty(), "then it lifts")
 	await does.call("gate", Vector2(120, 250))
-	await until(func(): return it.state == "hand_down", 200)
-	hero.position = Vector2(120, 160)
+	hero.safe_until = never
+	await until(func(): return it.state == "hand_down" and it.again == 1, 300)
+	hero.position = Vector2(120, 130)
 	await until(func(): return it.state == "shut_in", 100)
 	full = it.hp
 	it.take_hit(20, hero.position, blow)
@@ -7540,41 +7668,51 @@ func herald() -> void:
 	hero.position = Vector2(80, 240)
 	await frames(3)
 	check(it.marker.position.distance_to(hero.position) < 3.0, "it is over him wherever he goes,")
-	await until(func(): return Game.now() - it.state_at > it._long("night_up") * 0.8, 100)
+	await until(func(): return Game.now() - it.state_at > it._long("night_up") - 480, 100)
 	var stays: Vector2 = it.marker.position
-	hero.position = Vector2(200, 130)
+	hero.position = Vector2(220, 130)
 	await until(func(): return it.state == "night_down", 100)
 	check(it.marker.position == stays, "then not any more,")
-	await until(func(): return it.state == "rest", 100)
+	var pieces := {}
+	for n in 400:
+		await frames(1)
+		for q in group.call("night"):
+			pieces[q.position] = true
+		if it.state == "night_again" and Game.now() - it.state_at > 110 and it.marker.position.distance_to(hero.position) < 40.0:
+			hero.position.x = 220.0 if hero.position.x < 120.0 else 20.0                     # (he is always gone again)
+			await until(func(): return it.state != "night_again", 60)
+		if it.state == "rest":
+			break
+	check(pieces.size() == NightHerald.PIECES, "three pieces of it come down (%s)" % [pieces.keys()])
 	await until(func(): return group.call("night").is_empty(), 200)
-	check(it.inside == null and hero.visible and hero.hp == 1000 and group.call("night").is_empty(), "and whoever is out from under it sees it go again")
+	check(it.inside == null and hero.visible and hero.hp == 1000 and group.call("night").is_empty(), "and whoever is out from under them sees them go again")
 	await does.call("night", Vector2(120, 230), true)
 	await until(func(): return it.state == "night_down", 200)
-	var gone := Rampart.Soldier.climbs(it, 0, Vector2(120, 230), 0)
-	gone.position = hero.position + Vector2(20, 6)
-	gone._does(Rampart.Soldier.STANDS)
+	var gone: Rampart.Soldier = rank.call(hero.position + Vector2(20, 6))
 	await until(func(): return it.inside != null, 100)
 	await frames(1)
 	check(it.inside == hero and not hero.visible and it.bump.visible and it.bump.position == hero.position.round() and not is_instance_valid(gone), "it comes down on him, and on one of theirs: he is a bump under it,")
-	was = hero.position
+	var was := hero.position
 	hero.touch_move = Vector2(1, 0)
 	await frames(30)
 	check(hero.position.x - was.x > 10.0 and hero.position.x - was.x < 24.0, "and goes slowly there (%d px in half a second)" % (hero.position.x - was.x))
 	hero.touch_move = Vector2(0, 1)
-	await frames(90)
+	hero.safe_until = never
+	await frames(100)
 	check(it.inside == hero and it.night.holds(hero.position), "not out of it,")
 	hero.touch_move = Vector2.ZERO
+	var over_him: Rampart.Night = it.night
 	for n in NightHerald.CUTS:
 		check(it.inside == hero, "(%d)" % n)
 		hero.touch_attack = true
 		await frames(3)
-	check(it.inside == null and hero.visible and hero.is_physics_processing() and it.night.does == Rampart.Night.OPENS, "but it is thin: three blows, and he is out")
+	check(it.inside == null and hero.visible and hero.is_physics_processing() and over_him.does == Rampart.Night.OPENS, "but it is thin: three blows, and he is out")
 	await does.call("night", Vector2(120, 230), true)
 	await until(func(): return it.inside != null, 200)
 	hero.hp = 1000
 	var dark := Game.now()
 	await until(func(): return it.inside == null, 400)
-	check(hero.hp < 1000 and (1000 - hero.hp) % harm.call("leap") == 0 and Game.now() - dark < NightHerald.COVERED + 100, "they leap at the bump, too; and it doesn't last (%d HP, %d ms)" % [1000 - hero.hp, Game.now() - dark])
+	check(1000 - hero.hp == harm.call("leap") and Game.now() - dark < NightHerald.COVERED + 100, "they leap at the bump, too; and it doesn't last (%d HP, %d ms)" % [1000 - hero.hp, Game.now() - dark])
 
 	# in turn
 	for half_ in 2:
@@ -7586,20 +7724,20 @@ func herald() -> void:
 			came.append(it.attack)
 			outs.append(it.out)
 			it._rest(1000000)
-		check(came == NightHerald.TURNS[half_].map(func(m): return m.trim_suffix("!")) and outs == NightHerald.TURNS[half_].map(func(m): return m.ends_with("!")), "his moves in turn: %s" % [came])
+		check(came == NightHerald.TURNS[half_].map(func(m): return m.trim_suffix("!").replace("to", "in")) and range(came.size()).all(func(n): return it.TURNS[half_][n].ends_with("!") or not it.TURNS[half_][n].trim_suffix("!") in ["in", "to", "rain", "him"] or outs[n] == false), "his moves in turn: %s" % [came])
 	for x in [0, 1, 2, 4, 5]:
 		it.held[x] = true
 	it.out = true
 	check(range(20).all(func(n): return Rampart.stretch_at(it._place_to_call(hero).x) == 3), "beyond the wall he hangs where nobody holds it")
 	it.held.fill(false)
 	var spots := {}
-	for his: Vector2 in [Vector2(20, 280), Vector2(120, 280), Vector2(220, 280), Vector2(120, 110)]:
+	for his: Vector2 in [Vector2(-180, 280), Vector2(120, 280), Vector2(420, 280), Vector2(120, 110)]:
 		stands.call(his)
 		it.out = false
 		for n in 20:
 			var p: Vector2 = it._place_to_call(hero)
-			spots[absf(p.x - his.x) > 40.0] = true
-	check(spots.keys() == [true], "on this side of it he keeps away from Lio")
+			spots[absf(p.x - his.x) > 40.0 and absf(p.x - his.x) < 200.0] = true
+	check(spots.keys() == [true], "on this side of it he keeps away from Lio, but not far")
 
 	# all six
 	alone.call()
@@ -7608,14 +7746,17 @@ func herald() -> void:
 		it._come(n)
 	await until(func(): return it.pairs.all(func(p): return p.up >= 0), 400)
 	await frames(70)
-	check(it.wall.great.all(func(g): return g.visible) and it.all_held(), "when all six stretches are held")
-	it.turn_i = NightHerald.TURNS[0].find("in!")
+	check(it.wall.great.all(func(g): return g.visible) and it.all_held() and group.call("fighters").size() == 6, "when all six stretches are held, and six fight beside him,")
+	check(range(20).all(func(n): return not it._can("in") in ["in", "to"]), "(they can't fall in any more)")
+	it.turn_i = NightHerald.TURNS[0].find("rain!")
 	it._next(hero)
-	check(it.attack == "in" and not it.out, "there is no place for him out there any more,")
+	check(it.attack == "rain" and not it.out, "there is no place for him out there any more,")
 	await until(func(): return it.state == "words", 200)
 	full = it.hp
 	hero.position = Vector2(60, 190)
 	hero.step_until = never
+	for p in it.pairs:
+		p.fights.set_physics_process(false)
 	await until(func(): return it.state == "broken", 60)
 	hero.step_until = 0
 	hero.kb_px = 0
@@ -7632,11 +7773,11 @@ func herald() -> void:
 	hero.hp = 1
 	await until(func(): return hero.dead, 300)
 	await frames(40)
-	check(hero.dead and hero.visible and it.inside == null and not it.marker.visible and it.leapers.is_empty(), "if he is beaten one sees him, and they leave him alone")
+	check(hero.dead and hero.visible and it.inside == null and not it.marker.visible and it.due.is_empty(), "if he is beaten one sees him, and they leave him alone")
 	hero.dead = false
 	hero.play("idle")
 	stands.call(Vector2(120, 230))
-	Rampart.Rain.over(it, 4, 660, 680)
+	Rampart.Rain.over(it, NightHerald.VOLLEYS[0])
 	hero.hp = 1
 	hero.take_hit(5, Vector2(120, 220), NightHerald.HEAVY, 0)
 	await frames(20)
@@ -7647,20 +7788,27 @@ func herald() -> void:
 
 	# the last blow may land at any moment: whatever he is doing then is over
 	var undone := []
-	for m: Array in [["in", "glides"], ["in", "breath"], ["in", "words"], ["in", "heard"], ["in", "lowers"], ["rain", "heard"], ["him", "heard"], ["in", "broken"], ["in", "reel"], ["in", "back_windup"], ["in", "back"], ["keeper", "level"], ["keeper", "blasts"], ["keeper", "spent"],
-			["gate", "hand_up"], ["gate", "hand_down"], ["gate", "shut_in"], ["night", "night_up"], ["night", "night_down"]]:
-		await does.call(m[0], Vector2(120, 262 if m[0] != "gate" else 162), true)
-		if m[1] in ["broken", "reel", "back_windup", "back"]:
+	for m: Array in [["in", "glides"], ["in", "breath"], ["in", "words"], ["in", "heard"], ["in", "lowers"], ["rain", "heard"], ["him", "lowers"], ["to", "lowers"], ["in", "broken"], ["in", "reel"], ["in", "back_windup"], ["in", "back"], ["in", "again_windup"], ["in", "round_windup"],
+			["in", "round"], ["keeper", "level"], ["keeper", "blasts"], ["keeper", "spent"], ["gate", "hand_up"], ["gate", "hand_down"], ["gate", "hand_again"], ["gate", "shut_in"], ["night", "night_up"], ["night", "night_down"], ["night", "night_again"]]:
+		await does.call(m[0], Vector2(120, 262 if m[1] != "shut_in" else 130), true)
+		hero.safe_until = never
+		if m[0] == "night":                                                                      # (it doesn't get hold of him)
+			hero.step_until = never
+		if m[0] == "to":
+			for p: Vector2 in Rampart.file(140):
+				rank.call(p)
+		if m[1] in ["broken", "reel", "back_windup", "back", "again_windup", "round_windup", "round"]:
 			await until(func(): return it.state == "words", 500)
 			it.take_hit(20, hero.position, blow)
-		await until(func(): return it.state == m[1], 500)
+		await until(func(): return it.state == m[1], 600)
 		await frames(3)
+		var was_in: bool = it.state == m[1]
 		it.hp = 30
 		it.take_hit(200, hero.position, blow)
 		await frames(30)
-		var still_: bool = group.call("rain").size() > 0 or group.call("gates").any(func(g): return g.goes < 0) or group.call("sound").any(func(s): return not s.kind) or group.call("orders").any(func(o): return o.does == Rampart.Order.STANDS) \
+		var still_: bool = ["rain", "waves", "spears"].any(func(g): return group.call(g).size() > 0) or group.call("gates").any(func(g): return g.goes < 0) or group.call("sound").any(func(s): return not s.kind) or group.call("orders").any(func(o): return o.does == Rampart.Order.STANDS) \
 			or it.marker.visible or it.inside != null or not hero.visible or group.call("ladders").any(func(l): return l.does != Rampart.Ladder.GOES) or men.call(Rampart.Soldier.LEAPS).size() + men.call(Rampart.Soldier.STANDS).size() > 0
-		if it.state != "ends" or still_:
+		if it.state != "ends" or still_ or not was_in:
 			undone.append(m)
 		it.ending = false                                                                       # (the next one begins at once, before he ends again)
 	check(undone.is_empty(), "whatever he is at when the last blow lands is over then %s" % ["" if undone.is_empty() else undone])
@@ -7671,6 +7819,7 @@ func herald() -> void:
 	it._come(1)
 	await until(func(): return it.pairs[0].up >= 0, 300)
 	await does.call("keeper", Vector2(120, 262), true)
+	hero.safe_until = never
 	await until(func(): return words.call() == "THE KEEPER", 400)
 	var blown: Rampart.Order = it.order
 	it.hp = 30
@@ -7695,6 +7844,7 @@ func herald() -> void:
 	await until(func(): return words.call().ends_with("...TOGETHER?"), 200)
 	check(words.call().ends_with("...TOGETHER?") and it.pairs.size() == 6 and it.pairs.all(func(p): return p.up >= 0) and it.wall.great.all(func(g): return g.visible), "...TOGETHER? he asks; and there they stand")
 	await until(func(): return it.anim == "death", 200)
+	check(it.pairs.all(func(p): return Lesson.far(p.fights.position, Vector2(120, 160)) < 110.0), "(six of them round him)")
 	await until(func(): return said.call("GET USED TO IT."), 300)
 	check(said.call("GET USED TO IT.") and it._drawing(false) == 13 and it.wall.host.gone >= 0, "nobody was in that robe, and his army wavers. GET USED TO IT.")
 	await until(func(): return it.dead, 300)

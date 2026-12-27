@@ -13,7 +13,7 @@
 const STAGE = { X: -150, W: 540, H: 304 };          // 16:9, and always shown whole (ui.js: fitStage)
 const CB = { H: 304, TOP: 22, MID: 120, get L() { return cb?.narrow ? 0 : STAGE.X; }, get R() { return cb?.narrow ? 240 : STAGE.X + STAGE.W; }, get W() { return this.R - this.L; } };
 const cbWide = x => 120 + (x - 120) * STAGE.W / 400;          // places that were laid out for a ground of 400 px, spread over this one (stage.gd: wide)
-const CB_NARROW = new Set(['herald', 'hollow-vanguard', 'shadow-lio']);
+const CB_NARROW = new Set(['hollow-vanguard', 'shadow-lio']);
 const cbFill = ctx => ctx.fillRect(STAGE.X - 8, -8, STAGE.W + 16, STAGE.H + 16);          // all that is seen, a shake of it included
 const cbPic = (ctx, path, i = 0, j = 0) => blit(ctx, path, i * 800, j * 400, 800, 400, -280, -48);          // an arena's picture, or one of several on a sheet (art/src/lib/wide.py)
 const cbSheetOf = () => Object.assign(document.createElement('canvas'), { width: STAGE.W, height: STAGE.H }).getContext('2d');
@@ -370,7 +370,7 @@ function cbShotStep(s, dt) {
     if (s.carry) for (const e of s.carry) { e.x = s.x - ux * 6; e.y = s.y + 16 - uy * 6; }
     if (s.travelled >= s.range) { s.done = true; if (s.onEnd) s.onEnd(s, false); break; }
     if (!s.ghost && blocked(s.x, s.y + 16, 0)) { s.done = true; if (s.onEnd) s.onEnd(s, true); else cbImpact('arrow-hit', s.x, s.y); break; }
-    for (const ob of cb.objs) if (ob.struck && !s.hits.has(ob)) { const q = cbAtObj(ob, s.x, s.y + 14); if (Math.hypot(q.x - s.x, q.y - 14 - s.y) < 10) { s.hits.add(ob); ob.struck(); if (s.onHit && ob.halts?.()) s.done = true; } }          // (halts: nothing gets through one of the Vanguard's shields)
+    for (const ob of cb.objs) if (ob.struck && !s.hits.has(ob)) { const q = cbAtObj(ob, s.x, s.y + 14); if (Math.hypot(q.x - s.x, q.y - 14 - s.y) < 10) { s.hits.add(ob); ob.struck(); if (s.onHit && ob.halts?.(s)) s.done = true; } }          // (halts: nothing gets through one of the Vanguard's shields)
     if (s.done && s.onEnd) s.onEnd(s, true);
     if (!s.onHit || s.done) continue;                // a shot that only lands where it is aimed flies over bodies
     for (const e of alive()) {
