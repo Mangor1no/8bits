@@ -2283,6 +2283,10 @@ func warden() -> void:
 
 	does.call("thrust", Vector2(0, 44))
 	check(iw.marker.holds(hero.position) and iw.marker.line.y > 40.0, "Hold the Gate: the line follows Lio,")
+	for far: Vector2 in [Vector2(Stage.LEFT + 8, 200), Vector2(Stage.RIGHT - 8, 150), Vector2(Stage.LEFT + 60, 284), Vector2(150, 286)]:
+		does.call("thrust", far - IceWarden.SPOT)
+		check(iw.marker.holds(hero.position), "and the road freezes as far as the edge of it: %s" % far)
+	does.call("thrust", Vector2(0, 44))
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("thrust"), "and he thrusts at him (%d)" % (1000 - hero.hp))
 	hero.position = Vector2(220, 280)
@@ -2730,6 +2734,16 @@ func scorpion() -> void:
 	does.call("sting", Vector2(-60, -30))
 	await until(func(): return it.state == "again", 200)
 	check(it.glass.pieces.size() == 2 and it.marker.holds(hero.position) and it.left_ == 2, "once more, and there is a second one to come, and a third")
+	for quick: bool in [false, true]:
+		stands.call(Vector2(210, 90))
+		it.roused = quick
+		it.turn_i = Sandshade.TURNS[int(quick)].find("sting")
+		it.walked = false
+		it.since = 0
+		it._next(hero)
+		check(it.state == "walks", "from far off it comes nearer first,")
+		await until(func(): return it.state != "walks", 240)
+		check(it.state == "lifts", "and then it stings, even if nobody strikes it (its feet go so fast that it had walked on for ever)")
 
 	does.call("scuttle", Vector2(0, 40))
 	check(it.state == "backs", "Scuttle: first it goes back, as far as it takes,")
@@ -5859,8 +5873,8 @@ func gate() -> void:
 	check(pools.call().size() == 5, "and so does every other one (%d)" % pools.call().size())
 	var bad := []
 	for i in 40:
-		stands.call(Vector2(randf_range(-74, 314), randf_range(96, 302)))
-		he.position = Vector2(randf_range(-52, 292), randf_range(106, 284)).round()
+		stands.call(Vector2(randf_range(Stage.LEFT + 6, Stage.RIGHT - 6), randf_range(96, 302)))
+		he.position = Vector2(randf_range(HollowKeeper.ROOM.position.x, HollowKeeper.ROOM.end.x), randf_range(106, 284)).round()
 		he.bare = i % 2 == 1
 		he._throws_off(hero)
 		p = all.call(Burden.Piece)
@@ -9220,6 +9234,8 @@ func bargain() -> void:
 	var landed := []
 	var rings := []
 	for n in 130:
+		if rings.size() == bursts.size():
+			break
 		await frames(1)
 		for b in bursts:
 			if is_instance_valid(b) and b.done_at >= 0 and not b in landed:

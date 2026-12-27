@@ -152,11 +152,11 @@ const BOSS_FIGHT = {
     phase2: { say: 'NOBODY CAME · he breaks out of the ice, and runs the whole way himself, once more', open: 'twice' },
     abilities: [
       { id: 'hold', name: 'Hold the Gate', shape: 'hold', dmg: 40, flies: 32, anim: 'thrust',
-        tell: 'he draws the spear back; a broad red lane that follows you, and then stays (0.9 s)', hits: 'three thrusts, five in phase 2, and the road stands up in crags of ice, twice as far as his spear: 40 each. And each leaves a lance of ice hanging in the air: 32, when it flies', beat: 'aside, out of the lane. Then break the lance: one blow is enough' },
+        tell: 'he draws the spear back; a broad red lane that follows you, and then stays (0.9 s)', hits: 'three thrusts, five in phase 2, and each time the road stands up in crags of ice, from him to the very edge of it: 40 each. And each leaves a lance of ice hanging in the air: 32, when it flies', beat: 'aside, out of the lane. Then break the lance: one blow is enough' },
       { id: 'road', name: 'The Road Is Closed', shape: 'road', dmg: 40, flies: 24, auto: false, anim: 'sweep',
         tell: 'the spear goes back over his shoulder; a red fan, half the road wide (1 s)', hits: 'one wide cut, and ice bursts out of the road wherever it was red: 40. Along its edge hangs a fence of eleven splinters: 24 each, when they fly', beat: 'behind him, or out of its reach. The fence is one piece of ice: strike one splinter, and the next ones go with it' },
       { id: 'winters', name: 'Seventy Winters', shape: 'winters', dmg: 36, auto: false, anim: 'wake',
-        tell: 'he looks at the message in his hand, and counts. Icicles grow out of the cold air, one of them over you', hits: 'nothing yet: twenty-two of them hang there, thirty-two in phase 2. At his call they come down, the nearest to him first: 36 each', beat: 'a blow breaks an icicle, too. Or stand between their red rings when he calls' },
+        tell: 'he looks at the message in his hand, and counts. Icicles grow out of the cold air, one of them over you', hits: 'nothing yet: thirty of them hang there, forty-three in phase 2. At his call they come down, the nearest to him first: 36 each', beat: 'a blow breaks an icicle, too. Or stand between their red rings when he calls' },
       { id: 'halt', name: 'HALT!', shape: 'halt', dmg: 56, auto: false, anim: 'halt',
         tell: 'he bars the way with his spear, and calls it, in letters of ice', hits: 'two rings of frost run out from his feet, three in phase 2. Whoever moves as one goes by is FROZEN in a block of ice, and thrust at: 56', beat: 'do as he says: stand still. In the ice? Strike: three blows, and you are out' },
       { id: 'call', name: 'Someone Will Come', shape: 'call', dmg: 44, auto: false, anim: 'stamp',

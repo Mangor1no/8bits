@@ -226,7 +226,7 @@ function gbDust(e, deg, end) {
   cb.objs.push({ until: g0 + I.frames * 1000 / I.fps, sortY: () => y, draw: c => impactFrame(c, 'step-dust', Math.floor((cb.g - g0) * I.fps / 1000), Math.round(x), Math.round(y)) });
 }
 // the drawing that is up has had its twelfth of a second: another action may begin, or the next view come (boss.gd: _stood)
-const gbStood = e => cb.g - (e.upAt ?? -1e9) >= 75;
+const gbStood = e => { const up = cb.g - (e.upAt ?? -1e9); return up >= 75 || up >= 45 && e.upFor < 75; };          // (its feet can go so fast that no drawing is up for so long: the Scorpion and the Golem walked on for ever, then)
 function gbSetOff(e) {                             // for one drawing it gathers itself, then it springs into its gallop, in the fourth of its drawings
   e.still = e.offAt = cb.g + 83; e.since = e.offAt - 3 * 83;
 }
@@ -647,7 +647,7 @@ function gbDraw(ctx, e) {
   else if (brakes) { f = a || since < 83 ? 4 : 5; anim = gbStrikeAnim(B); hold = true; }
   const bob = B.move === 'float' ? Math.round(Math.sin(t / 420) * 2) - (B.hover ?? 6) : (anim === 'idle' && B.anims.idle[1] === 1 && !a ? Math.floor(t / 650) % 2 : 0);
   const R = gbRows(B, e, anim), [row0, n] = R, d = gbView(B, e, deg, spins), col = hold ? Math.min(f, n - 1) : f % n;
-  if (e.up !== anim + d + '.' + col) { e.up = anim + d + '.' + col; e.upAt = g; }
+  if (e.up !== anim + d + '.' + col) { e.up = anim + d + '.' + col; e.upFor = g - (e.upAt ?? -1e9); e.upAt = g; }
   const slide = brakes ? Math.max(0, 1 - since / 170) ** 2 : 0, led = brakes ? beastShadow(B, DIR_DEG[B.dirs[d]], anim, col).slice(2) : [0, 0];       // its body is where it is, its paws where they will be
   const back = brakes ? [Math.round(e.slid.x * slide) + led[0], Math.round(e.slid.y * slide) + led[1]] : [0, 0];
   const [pux, puy] = uv(deg), ox = Math.round(pux * push) + wob - back[0], oy = Math.round(puy * push * 0.6) + bob - (e.gbLift || 0) - back[1];

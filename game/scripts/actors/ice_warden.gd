@@ -43,9 +43,9 @@ const TURNS := [["thrust", "sweep", "stamp", "halt", "icicles", "thrust", "stamp
 const SPOT := Vector2(114, 104)                        # before the gate
 const ROOM := Rect2(Stage.LEFT + 30, 66, Stage.BROAD - 60, 218)     # as far as he runs
 const GROUND := Vector2(1, 0.5)                        # he is drawn on ground as flat as this
-const REACH := Vector2(176, 116)                       # px: so far a thrust goes, twice as far as his spear,
+const SPEAR := Vector2(88, 58)                         # px: so far his spear goes. But the road freezes before it, to the edge of it,
 const FREEZES := Vector2(84, 58)                       # and there its light stops, in the air
-const LANE := 34.0                                     # and so far to either side of it the road stands up
+const LANE := 34.0                                     # and so far to either side
 const THRUSTS := [3, 5]
 const CUT := 136.0                                     # px: the wide cut,
 const CUT_LEAN := 0.56                                 # which is drawn as flat as this,
@@ -135,7 +135,7 @@ func nearest(at: Vector2) -> Vector2:
 
 func tip(k := 1.0) -> Vector2:
 	## Where the point of his spear is, over the ground, this much of the way out.
-	return global_position + way * Winters.out(way, REACH) * k
+	return global_position + way * Winters.out(way, SPEAR) * k
 
 
 # ---- blows
@@ -417,7 +417,9 @@ func _aims(hero: Hero) -> void:
 	way = (hero.global_position - global_position).normalized()
 	if not way:
 		way = Vector2.DOWN
-	goal = Winters.ends(get_parent(), global_position, way, Winters.out(way, REACH))
+	goal = Winters.ends(get_parent(), global_position, way)
+	if absf(goal.x - Stage.MIDDLE) > Stage.BROAD / 2.0 - 10.0:         # (and over it, at the sides)
+		goal += way * 20.0
 	var k := marker.progress
 	marker.mark(global_position, LANE, goal - global_position)
 	marker.progress = k
@@ -438,18 +440,18 @@ func _thrusts(hero: Hero) -> void:
 		return
 	while hung().any(func(h): return h is Winters.Hung and h.rests.distance_to(there) < 14.0):
 		there += way * 24.0                            # (one behind the other)
-	_leaves("lance", tip(0.35), there, way)
+	_leaves("lance", tip(0.7), there, way)
 
 
 func _field() -> void:
-	## It is not only the point of his spear: the road freezes to either side of it, and stands up in crags, from him outwards.
+	## It is not only the point of his spear: the road freezes before it, to the edge of it, and stands up in crags, from him outwards.
 	var flat := Vector2(1, Winters.LEAN)
 	var d := (goal - global_position) / flat
 	var u := d.normalized()
 	var i := 0
 	for far_ in range(26, int(d.length()) + 1, 17):
 		for side: float in ([-0.66, 0.0, 0.66] if i % 2 == 0 else [-0.34, 0.34]):
-			Winters.Once.crag(get_parent(), global_position + (u * float(far_) + u.orthogonal() * side * LANE) * flat, i + int(side * 3.0) + 3, int(far_ * 0.7))
+			Winters.Once.crag(get_parent(), global_position + (u * float(far_) + u.orthogonal() * side * LANE) * flat, i + int(side * 3.0) + 3, int(far_ * 0.4))
 		i += 1
 
 

@@ -9,6 +9,8 @@ Every boss meets all six classes, and each class plays at another pace: 120 pict
 ones. The Lost Caravan stood still for good on a screen with 120: its first step was less than a pixel there, so it had no way it was going,
 and nobody had ever looked at more than 60. Half of the classes are played by the page's own bot, half by keys pressed at random.
 After 36 s the boss has a twelfth of its HP left, so its second half, its end and the next round are played as well.
+Then a Lio who only stands there: 30 s at the left edge of the field, in its middle and at its right edge. A boss has to come and strike
+him, wherever that is. (The Scorpion walked up to him and never struck, unless he struck it first; and Lio could rest at an arena's sides.)
 Needs Google Chrome (or CHROME=/path/to/it). Exits with 1 if anything went wrong."""
 import argparse
 import functools
@@ -26,6 +28,7 @@ from pathlib import Path
 CHROME = os.environ.get('CHROME') or next((p for p in ('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', shutil.which('google-chrome'),
                                                       shutil.which('chromium')) if p and Path(p).exists()), None)
 AT_ONCE, PATIENCE = 4, 150                               # browsers side by side; s until one of them counts as hung
+LEAST = 3                                                # so often in 30 s, wherever Lio stands
 PLAY = r"""
 <script>
 (async () => {
@@ -55,7 +58,21 @@ PLAY = r"""
     }
     ends += ended; await wait(0);
   }
-  document.body.innerHTML = '<pre id="log"></pre>'; document.getElementById('log').textContent = out.join('\n') || `fine, ${ends} of 6 to its end`;
+  const struck = [];                                   // and how often it strikes a Lio who only stands there
+  try {
+    let s = SEED * 104729 + boss.length; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; state.tab = 'foes'; $('foeClass').value = 'knight'; $('foeLio').value = 'stand'; foeShow.key = ''; foeShowFrame(1);
+    const all = cbDraw; let i = 0; cbDraw = () => { if (i++ % 5 === 0) all(); };                               // (never not at all: a boss turns through its views as it is drawn)
+    try {
+      for (let t = 0; t < 9000; t += 1000 / 60) foeShowFrame(1000 / 60);                                      // (until it has said who it is)
+      for (const x of [CB.L + 14, CB.MID, CB.R - 14]) {
+        let n = 0, last = foeShow.cb.hero.hurtAt;
+        for (let i = 0; i < 1800; i++) { const f = foeShow.cb, h = f.hero, e = f.enemies.find(q => q.boss); if (i % 90 === 0) { h.x = x; h.y = 200; } if (!e.dead && !e.scripted) e.hp = e.max; foeShowFrame(1000 / 60); if (h.hurtAt !== last) { last = h.hurtAt; n++; } }
+        struck.push(n);
+      }
+    } finally { cbDraw = all; }
+    if (Math.min(...struck) < LEAST) out.push(`${boss}: in 30 s it strikes a Lio who only stands there ${struck.join(', ')} times (at the left edge, in the middle, at the right edge)`);
+  } catch (x) { out.push(`${boss}, and Lio only stands there: ` + String(x.stack || x).split('\n').slice(0, 5).join(' < ')); }
+  document.body.innerHTML = '<pre id="log"></pre>'; document.getElementById('log').textContent = out.join('\n') || `fine, ${ends} of 6 to its end; whoever only stands there is struck ${struck.join(', ')} times`;
 })();
 </script>"""
 
@@ -68,7 +85,7 @@ class Page(http.server.SimpleHTTPRequestHandler):
             return super().do_GET()
         html = (Path(self.directory) / 'index.html').read_text()
         saved = "<script>localStorage.setItem('kotl-preview', JSON.stringify({ tab: 'foes', foe: '%s', controls: {}, scroll: {} }));</script>" % boss
-        body = html.replace('<head>', '<head>' + saved, 1).replace('</body>', PLAY.replace('BOSS', boss).replace('SEED', str(SEED)).replace('DRAWS', 'i % 5 === 0') + '</body>', 1).encode()
+        body = html.replace('<head>', '<head>' + saved, 1).replace('</body>', PLAY.replace('BOSS', boss).replace('SEED', str(SEED)).replace('DRAWS', 'i % 5 === 0').replace('LEAST', str(LEAST)) + '</body>', 1).encode()
         self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
 
     def log_message(self, *_):

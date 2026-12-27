@@ -103,7 +103,7 @@ const CLOSE := 84.0                                    # as near as this he come
 const AFAR := 170.0                                    # and before all else
 const RISES := 640                                     # ms: so long before he gets up one sees where his foot comes down
 const DRIPS := 177                                     # ms: from one splinter to the next, as he holds it over his head
-const ROOM := Rect2(-52, 106, 344, 178)                # where he stands
+const ROOM := Rect2(Stage.LEFT + 28, 106, Stage.BROAD - 56, 178)      # where he stands
 const MIDDLE := Vector2(120, 190)
 const PLACES := [0, 1, 2, 3, 4]                        # where one can stand beside him (behind his back one would not see it)
 const BESIDE := 27.0                                   # px
@@ -570,7 +570,7 @@ func _room_for(at: Vector2, had: Array[Vector2], off: Array) -> Vector2:
 	## Not under him, not in the gate, not on another one.
 	var best := at.clamp(Burden.FALLS.position, Burden.FALLS.end)
 	var most := -INF
-	for i in 120:
+	for i in 240:
 		var p := (at + Lesson.toward(randf() * TAU) * randf_range(off[0], off[1])).round()
 		var q := p.clamp(Burden.FALLS.position, Burden.FALLS.end)
 		var good := -p.distance_to(q) * 2.0

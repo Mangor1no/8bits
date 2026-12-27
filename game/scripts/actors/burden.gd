@@ -14,7 +14,7 @@ const LETTERS := "ACDEFGHIKLMNOPRSTUVWY.,?'-!"
 const LONG := [5, 4, 5, 4, 4, 5, 5, 1, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5, 5, 1, 2, 4, 1, 2, 1]
 const LIES := 0.5                                      # so flat lie the pools, and the blades over them (rings and footprints: Lesson.FLAT)
 const ARENA := Rect2(Stage.LEFT, 44, Stage.BROAD, 260)         # the field,
-const FALLS := Rect2(-62, 106, 364, 184)               # and where something can fall
+const FALLS := Rect2(Stage.LEFT + 18, 106, Stage.BROAD - 36, 184)     # and where something can fall
 const ALL := Rect2(-380, 46, 1000, 406)                # all of the ground that one sees, on the widest screen, too
 const GATE := Rect2(66, 34, 108, 60)                   # black stone
 

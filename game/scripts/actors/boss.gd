@@ -46,6 +46,7 @@ var turned_at := 0                                     # follows, turning
 var still := 0                                         # until then it stays on its spot, about to go after him
 var up: Array = []                                     # the drawing it shows (action, view, which), and since when
 var drawn_at := 0
+var drawn_for := 0                                     # ms: and so long the one before it was up
 var reach := Vector2(24, 24)                           # how far ahead it strikes: across the screen, and up or down it
 var length := 0.0                                      # half the body of a boss on four legs
 var safe_until := 0
@@ -371,8 +372,9 @@ func _drawing(loop: bool) -> int:
 
 func _stood() -> bool:
 	## The drawing that is up has had its time. It goes on to another action, or another view, only then: one that is there for a
-	## tick or two flickers.
-	return Game.now() - drawn_at >= STANDS
+	## tick or two flickers. (Its feet can go so fast that none is up for so long: the Scorpion walked on for ever, then.)
+	var ms := Game.now() - drawn_at
+	return ms >= STANDS or ms >= STANDS * 3 / 5 and drawn_for < STANDS
 
 
 func _show(act: String, f: int) -> void:
@@ -386,6 +388,7 @@ func _show(act: String, f: int) -> void:
 	var rows_per: int = info["dirs"].size()
 	if up != [act, dir, f]:
 		up = [act, dir, f]
+		drawn_for = Game.now() - drawn_at
 		drawn_at = Game.now()
 	set_frame(int(a[0]) + (dir if rows_per > 1 else 0), f)
 	if footprints:

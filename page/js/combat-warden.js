@@ -18,7 +18,7 @@ const IW_OWN = {
 const IW_TURNS = [['hold', 'road', 'call', 'halt', 'winters', 'hold', 'call'], ['twice', 'hold', 'call', 'halt', 'winters', 'road', 'call']];                // what he does, in turn, in the first half and in the second
 const IW_STEP = 83, IW_FLAT = 0.5;                     // ms: a drawing; he is drawn on ground as flat as this
 const IW_SPOT = [114, 104], IW_ROOM = [CB.L + 30, 66, CB.R - 30, 284], IW_FLOOR = [CB.L + 4, 38, CB.R - 4, 298];                  // before the gate; as far as he runs; as far as anything flies
-const IW_REACH = [176, 116], IW_FREEZES = [84, 58], IW_LANE = 34, IW_THRUSTS = [3, 5];                     // px: so far a thrust goes, and there its light stops, in the air; so far to either side of it the road stands up
+const IW_SPEAR = [88, 58], IW_FREEZES = [84, 58], IW_LANE = 34, IW_THRUSTS = [3, 5];                     // px: so far his spear goes (but the road freezes before it, to the edge of it), and there its light stops, in the air; so far to either side of it the road stands up
 const IW_CUT = 136, IW_LEAN = 0.56, IW_WIDE = 71.6, IW_FENCE = 11, IW_CHAIN = 46;                        // px: the wide cut; as flat as this it is drawn; degrees to either side; splinters all along it; as near as this one takes the next one with it
 const IW_WINTERS = [30, 43], IW_ROUND = 88, IW_CALL = 0.5;               // icicles; px: too near to the butt of his spear; px a ms: his call runs out over the road
 const IW_RUN = 0.2, IW_BROAD = 32, IW_EVERY = 52, IW_SLIDES = 42;                                      // px a ms; ...; from one of him to the next; at the end of the road he slides round, and comes home another way
@@ -117,14 +117,15 @@ function iwHurt(e) { if (cb.watch && BOSSES[e.boss]?.watch) iwChips(e.x, e.y, 3,
 
 // ---- Hold the Gate: he thrusts at him, and each thrust leaves its light in the air
 function iwAims(e) {
-  const K = iwOf(), h = cb.hero, u = bdUnit(h.x - e.x, h.y - e.y); K.way = u[0] || u[1] ? u : [0, 1]; K.goal = iwEnds(e.x, e.y, K.way, iwOut(K.way, IW_REACH)); K.mark = avLane(e.x, e.y, ...K.goal, IW_LANE);
+  const K = iwOf(), h = cb.hero, u = bdUnit(h.x - e.x, h.y - e.y); K.way = u[0] || u[1] ? u : [0, 1]; K.goal = iwEnds(e.x, e.y, K.way); if (K.goal[0] < CB.L + 10 || K.goal[0] > CB.R - 10) K.goal = K.goal.map((v, i) => v + K.way[i] * 20);          // (and over it, at the sides)
+  K.mark = avLane(e.x, e.y, ...K.goal, IW_LANE);
 }
 function iwThrusts(e, a) {
-  const K = iwOf(), A = iwMove('hold'), [ux, uy] = K.way, far = iwOut(K.way, IW_FREEZES), r = iwOut(K.way, IW_REACH) * 0.35; let x = e.x + ux * far, y = e.y + uy * far; a.did = true; K.left--; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 140, amp: 2 };
+  const K = iwOf(), A = iwMove('hold'), [ux, uy] = K.way, far = iwOut(K.way, IW_FREEZES), r = iwOut(K.way, IW_SPEAR) * 0.7; let x = e.x + ux * far, y = e.y + uy * far; a.did = true; K.left--; K.mark.landed = cb.g; cb.shake = { from: cb.real, ms: 140, amp: 2 };
   iwHarms(A.name, 'thrust', K.mark.holds, A.dmg, e.x, e.y);
-  const long = lcFar(...K.goal, e.x, e.y), [cx, cy] = [(K.goal[0] - e.x) / long, (K.goal[1] - e.y) / LC_LEAN / long];                      // not only the point of his spear: the road freezes to either side of it, and stands up in spikes, from him outwards
+  const long = lcFar(...K.goal, e.x, e.y), [cx, cy] = [(K.goal[0] - e.x) / long, (K.goal[1] - e.y) / LC_LEAN / long];                      // not only the point of his spear: the road freezes before it, to the edge of it, and stands up in spikes, from him outwards
   for (let s = 26, i = 0; s <= long; s += 17, i++) for (const side of i % 2 ? [-0.34, 0.34] : [-0.66, 0, 0.66]) {
-    const px = e.x + cx * s - cy * side * IW_LANE, py = e.y + (cy * s + cx * side * IW_LANE) * LC_LEAN; if (iwOver(IW_FLOOR, px, py, 0) && !avPost(px, py, 6, 3)) iwCrag(px, py, i + Math.round(side * 3) + 3, s * 0.8);
+    const px = e.x + cx * s - cy * side * IW_LANE, py = e.y + (cy * s + cx * side * IW_LANE) * LC_LEAN; if (iwOver(IW_FLOOR, px, py, 0) && !avPost(px, py, 6, 3)) iwCrag(px, py, i + Math.round(side * 3) + 3, s * 0.45);
   }
   if (Math.hypot(K.goal[0] - e.x, K.goal[1] - e.y) < far + 16 && avPost(K.goal[0] + ux * 6, K.goal[1] + uy * 6, 6, 5)) { iwShatter(...K.goal, 0, 10); iwChips(...K.goal, 5, 6, 12, 14, [-30 * ux, -30 * uy]); return; }                // (a column was in its way)
   while (iwAll('hung').some(o => Math.hypot(o.rests[0] - x, o.rests[1] - y) < 14)) { x += ux * 24; y += uy * 24; }             // (one behind the other)
