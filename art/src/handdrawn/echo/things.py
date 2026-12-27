@@ -5,16 +5,17 @@ At the other lies the Listening Stone. The brass lines in the floor are the ways
     sprites/enemies/echo-hall.png      the hall, the square of Concord round it and the drowned city, in cells of 800 x 400 (lib/wide.py), two in a row, three rows: a loop of 6, for the
                                        light of the sea wanders over it, and the kelp sways
     sprites/enemies/echo-stone.png     the Listening Stone, in cells of 72 x 44, its middle at (36, 22): still (1), it hums (3), it has heard (3)
-    sprites/enemies/echo-knot.png      a shout that has come together there, in cells of 56 x 56, its foot at (28, 40): a loop of 6
+    sprites/enemies/echo-knot.png      a shout that has come together there, in cells of 84 x 84, its foot at (42, 60): a loop of 6
     sprites/enemies/echo-burst.png     and how it bursts, in cells of the same size: four drawings; and the same in gold, as he answers
     sprites/enemies/echo-ghost.png     those who sat here, in cells of 48 x 48, their foot at (24, 42), six rows: they shout across the hall (6), are quiet (4), have been heard (4),
                                        and come or go (4). Three of them stand at the back and look at us, three stand before us with their backs to us
-    sprites/enemies/echo-balloon.png   what they say, in cells of 44 x 36, its middle at (22, 18): shouted, in three sizes (3 each), and it pops (3); "..." (3); and six signs, in gold
+    sprites/enemies/echo-shout.png     what they shout, in cells of 76 x 60, its middle at (38, 30): as it is shouted (3), and as it comes back from the wall (3); and how either pops (3)
+    sprites/enemies/echo-balloon.png   what they say, in cells of 44 x 36, its middle at (22, 18): "..." (3); and six signs, in gold
     sprites/enemies/echo-lamp.png      the lamp of a seat, in cells of 24 x 56, its foot at (12, 51): cold (4), snuffed (3), lit (4)
     sprites/enemies/echo-column.png    the two columns that still stand, in cells of 44 x 68, their foot at (22, 56)
-    sprites/enemies/echo-fist.png      its fist, thrown, in cells of 72 x 88, its foot at (36, 72): three sizes, each falling (1), landed (1), lying there (1), and gone (3)
-    sprites/enemies/echo-arc.png       where its arm has swept, in cells of 224 x 112, the table's middle at (112, 62): eight ways, four drawings; and the same, as its echo
-    sprites/enemies/echo-boom.png      its fist on the table, in cells of 160 x 104, the table's foot at (80, 68): six drawings
+    sprites/enemies/echo-fist.png      its fist, thrown, in cells of 104 x 128, its foot at (52, 108): five sizes, each falling (1), landed (1), lying there (1), and gone (3)
+    sprites/enemies/echo-arc.png       where its arm has swept, in cells of 296 x 148, the table's middle at (148, 82): eight ways, four drawings; and the same, as its echo
+    sprites/enemies/echo-bang.png      BOOM!, in cells of 256 x 164, its foot at (128, 96): six drawings, for each of the sizes in BANGS
     sprites/enemies/echo-medal.png     the six of its chain, as they fly, in cells of 18 x 18, their middle at (9, 9): a turn of 4; and in gold
     sprites/enemies/echo-shard.png     bits of a shout (2 kinds), and of an answer (2), in cells of 14 x 14: they turn (4), and lie there (2)
     sprites/enemies/echo-puff.png      smoke, in cells of 36 x 36, its middle at (18, 18): four sizes, six drawings
@@ -558,6 +559,7 @@ def jagged(cv, name, r, n, i, edge='o', ch='f', wide=1.0, z=0.0, deep=.66):
         a = TAU * q / (2 * n) + .11 * math.sin(q * 2.4 + i * 2.1)
         k = r * (1 + .13 * math.sin(q * 1.7 + i * 2.6)) if q % 2 == 0 else r * deep
         pts.append((k * wide * math.cos(a), z + k * math.sin(a)))
+    p.last = pts
     return p.fill(pts, ch)
 
 
@@ -570,26 +572,26 @@ def scribble(p, r, i, tones, z=0.0):
 
 
 def knot(i):
-    cv = room(56, 56, 28, 40)
-    p = jagged(cv, 'it', (14, 15, 14, 16, 14, 15)[i], 9, i, ch='s', z=12, deep=.62)
-    for r, ch in ((10, 't'), (6.4, 'g'), (3, '0')):
-        p.tone([(r * (1 if q % 2 == 0 else .7) * math.cos(TAU * q / 14 + i), 12 + r * (1 if q % 2 == 0 else .7) * math.sin(TAU * q / 14 + i)) for q in range(14)], ch)
-    return cell(cv, [scribble(p, 13, i, 's', 12)])
+    cv, z = room(84, 84, 42, 60), 18
+    p = jagged(cv, 'it', (21, 23, 21, 25, 22, 23)[i], 11, i, ch='s', z=z, deep=.64)
+    for r, ch in ((16.4, 't'), (11, 'g'), (5.4, '0')):
+        p.tone([(r * (1 if q % 2 == 0 else .7) * math.cos(TAU * q / 18 + i), z + r * (1 if q % 2 == 0 else .7) * math.sin(TAU * q / 18 + i)) for q in range(18)], ch)
+    return cell(cv, [scribble(scribble(p, 20, i, 's', z), 15, i + 2, 't', z)])
 
 
 def burst(gold, i):
-    cv, z = room(56, 56, 28, 40), 12
+    cv, z = room(84, 84, 42, 60), 18
     tones = '0TSR' if gold else '0gts'
     if i == 0:
-        p = star(cv, 'it', 24, 14, 9, '0', .92, z, .2)
+        p = star(cv, 'it', 36, 21, 10, '0', .92, z, .2)
         p.edge = 'o'
         return cell(cv, [p], cut=True)
     parts = []
-    for q in range(18):                             # lines that fly out, long at first, then short
-        a, far = TAU * (q + .4 * math.sin(q * 2.7)) / 18 + .1, 1 + .18 * math.sin(q * 1.9)
-        r0, r1 = (v * far for v in ((9, 25), (17, 28), (24, 29))[i - 1])
+    for q in range(22):                             # lines that fly out, long at first, then short
+        a, far = TAU * (q + .4 * math.sin(q * 2.7)) / 22 + .1, 1 + .16 * math.sin(q * 1.9)
+        r0, r1 = (v * far for v in ((13, 36), (25, 40), (35, 42))[i - 1])
         s = Part(cv, 'lines', edge=None, crease=False)
-        s.fill(ribbon([(r0 * math.cos(a), z + r0 * .92 * math.sin(a)), (r1 * math.cos(a), z + r1 * .92 * math.sin(a))], ((1, 1.9), (1, 1.4), (1, 1))[i - 1]), tones[i] if q % 3 else tones[i - 1])
+        s.fill(ribbon([(r0 * math.cos(a), z + r0 * .92 * math.sin(a)), (r1 * math.cos(a), z + r1 * .92 * math.sin(a))], ((1.4, 2.8), (1.2, 2), (1, 1.2))[i - 1]), tones[i] if q % 3 else tones[i - 1])
         parts.append(s)
     return cell(cv, parts, cut=True)
 
@@ -660,38 +662,40 @@ def ghost(k, i):
 
 
 # ---- what they say
+def shout(kind, i):
+    cv = room(76, 60, 38, 30)
+    if kind < 2:                                    # shouted; and it comes back smaller
+        r, n, k = (21, 14.6)[kind], (13, 11)[kind], (1.5, 1.06)[kind]
+        p = jagged(cv, 'it', r, n, i, ch=('f', 'e')[kind], wide=1.3, deep=.74)
+        p.tone([(x * .9 - .8 * k, z * .88 + 1.1 * k) for x, z in jagged(cv, 'light', r, n, i, wide=1.3, deep=.74).last], ('g', 'f')[kind])
+        z = 4.8 * k
+        for q, x in enumerate((-r * .66, 0, r * .66)):                                           # a word, and another, and none of them means anything
+            if (q + i) % 3 == 1:
+                p.tone(ribbon([(x - 2 * k, z), (x + 2 * k, z * .34), (x - 2 * k, -z * .3), (x + 2 * k, -z)], [1.5 * k] * 4), 'b')
+            else:
+                p.tone([(x - 1.2 * k, z), (x + 1.2 * k, z), (x + .8 * k, -z * .2), (x - .8 * k, -z * .2)], 'b')
+                p.tone([(x - .9 * k, -z * .56), (x + .9 * k, -z * .56), (x + .9 * k, -z), (x - .9 * k, -z)], 'b')
+        return cell(cv, [p])
+    k = (1.5, 1.06)[kind - 2]                       # it pops
+    p = star(cv, 'it', (15, 18, 19)[i] * k, (9, 8, 6)[i] * k, 11, ('0', 'g', 'e')[i], .84, 0, .3 * i)
+    if i:
+        q = Part(cv, 'hole', edge=None, crease=False).fill(oval((0, 10, 15)[i] * k, (0, 8, 12.6)[i] * k, 0, 0, 20, .14, i), '0')
+        p.mask.paste(0, (0, 0), q.mask)
+    return cell(cv, [p], cut=True)
+
+
 def balloon(kind, i):
     cv = room(44, 36, 22, 18)
-    if kind < 3:                                    # shouted; and it comes back smaller, and smaller
-        r, n = (13.4, 9.6, 6.4)[kind], (10, 9, 7)[kind]
-        p = jagged(cv, 'it', r, n, i, ch=('g', 'f', 'e')[kind], wide=1.3, deep=.68)
-        ink, z = 'b', (4.6, 3.4, 2.4)[kind]
-        for k, x in enumerate((-r * .62, 0, r * .62)):                                           # a word, and another, and none of them means anything
-            if kind == 2 and k != 1:
-                continue
-            if (k + i) % 3 == 1:
-                p.line([(x - 1.6, z), (x + 1.6, z * .3), (x - 1.6, -z * .3), (x + 1.6, -z)], ink)
-            else:
-                for d in (0, 1):
-                    p.line([(x + d, z), (x + d, -z * .16)], ink)
-                    p.dot(x + d, -z * .8, ink)
-        return cell(cv, [p])
-    if kind == 3:                                   # it pops
-        p = star(cv, 'it', (15, 18, 19)[i], (9, 8, 6)[i], 9, ('0', 'g', 'e')[i], .84, 0, .3 * i)
-        if i:
-            q = Part(cv, 'hole', edge=None, crease=False).fill(oval((0, 10, 15)[i], (0, 8, 12.6)[i], 0, 0, 20, .14, i), '0')
-            p.mask.paste(0, (0, 0), q.mask)
-        return cell(cv, [p], cut=True)
     p = Part(cv, 'it')
-    p.fill(oval(12, 8.6, 0, 2), 'z' if kind == 4 else 'T')
-    p.fill([(-3.4, -4), (3.4, -4), (0, -12)], 'z' if kind == 4 else 'T')
-    p.tone(oval(12, 8.6, 1.4, .4), 'z' if kind == 4 else 'S')
-    p.tone(oval(11, 7.4, -.4, 2.8), 'z' if kind == 4 else 'T')
-    if kind == 4:                                   # somebody has something to say
+    p.fill(oval(12, 8.6, 0, 2), 'T' if kind else 'z')
+    p.fill([(-3.4, -4), (3.4, -4), (0, -12)], 'T' if kind else 'z')
+    p.tone(oval(12, 8.6, 1.4, .4), 'S' if kind else 'z')
+    p.tone(oval(11, 7.4, -.4, 2.8), 'T' if kind else 'z')
+    if not kind:                                    # somebody has something to say
         for k in range(i + 1):
             p.stamp(['bb', 'bb'], -7 + 6 * k, 3)
     else:
-        p.stamp([row.replace('#', 'Q').replace('o', 'R') for row in SIGNS[FOLKS[kind - 5]]], -2, 5 - (i == 1))
+        p.stamp([row.replace('#', 'Q').replace('o', 'R') for row in SIGNS[FOLKS[kind - 1]]], -2, 5 - (i == 1))
     return cell(cv, [p])
 
 
@@ -763,18 +767,18 @@ def column(k):
 
 
 # ---- its fist, thrown
-SIZES = 2.1, 1.6, 1.15
+SIZES = 2.5, 2.2, 1.9, 1.6, 1.3
 
 
 def fist(k, i):
     """As it comes down on somebody, its knuckles first: four fingers, the thumb over them, and behind them its arm of smoke. (The smaller ones aren't the big one made smaller: they are drawn
     at their own size, and are darker, as an echo is.)"""
     s = SIZES[k]
-    cv = room(72, 88, 36, 72)
+    cv = room(104, 128, 52, 108)
     if i >= 3:                                      # and it is smoke again
         q = i - 3
         return cell(cv, [_shift(cloud(cv, (8.6, 9.4, 9)[q] * s, 'abcd' if q < 2 else 'aabb', (.6, .8, .95)[q], (.72, .5, 0)[q], (.46, .36, .22)[q], k, q), 8 * s)], cut=True)
-    dim = {0: {}, 1: {'f': 'e', 'e': 'd', 'd': 'c', 'c': 'b'}, 2: {'f': 'd', 'e': 'c', 'd': 'c', 'c': 'b', 'b': 'a'}}[k]
+    dim = ({}, {'f': 'e', 'e': 'd', 'd': 'c', 'c': 'b'}, {'f': 'd', 'e': 'c', 'd': 'c', 'c': 'b', 'b': 'a'})[(k + 1) // 2]
     wide, low, z0 = ((.97, 1.06, 1.5), (1.14, .8, 0), (1, 1, 0))[i]                               # it falls long, lands broad, and lies there
 
     def at(*pts):
@@ -784,7 +788,7 @@ def fist(k, i):
         return dim.get(ch, ch)
     top = z0 + 14.5 * s * low
     arm = Part(cv, 'arm')
-    long = min(70, top + (18, 11, 12)[i] * s) - top
+    long = min(104, top + (18, 11, 12)[i] * s) - top
     spine = [(.4 * s, top - 4 * s), *((x * s, top + long * u) for x, u in (((.4, .2), (-.8, .5), (.4, .8), (0, 1)), ((1.4, .3), (5, .7), (9, .9), (12, .72)), ((-1.4, .3), (-1.2, .62), (2, .84), (4.6, .74)))[i])]
     way = curve([(x, z, False) for x, z in spine], False, 5)
     arm.fill(ribbon(way, [6.4 * s * (1 - (q / (len(way) - 1)) ** 1.35) + .7 for q in range(len(way))]), tone('b'))        # it ends in a curl of smoke, as its head does
@@ -819,25 +823,25 @@ def _shift(p, z):
 # ---- its arm, over the table and all round
 def arc(row, i):
     """row: which way it faces (from the right, clockwise), and from 8 on the same, as it comes back out of the walls."""
-    im = Image.new('RGBA', (224, 112))
+    im = Image.new('RGBA', (296, 148))
     pale = row >= 8
     way = (row % 8) * 45
     lead = (62, -8, -78, -104)[i]                   # from its right to its left: so far its hand has come
     if pale:
         lead = -lead                                # (and the echo, from the other side)
     long = (54, 112, 96, 50)[i]
-    for y in range(112):
-        for x in range(224):
-            gx, gy = x + .5 - 112, 2 * (y + .5 - 62 + 9)
+    for y in range(148):
+        for x in range(296):
+            gx, gy = x + .5 - 148, 2 * (y + .5 - 82 + 9)
             r = math.hypot(gx, gy)
             a = (math.degrees(math.atan2(gy, gx)) - way + 180) % 360 - 180
             behind = (a - lead) * (1 if not pale else -1)
             if not 0 <= behind <= long:
                 continue
             u = behind / long
-            lo, hi = 50 + 17 * u, 99 - 13 * u ** 2
+            lo, hi = 46 + 44 * u, 131 - 17 * u ** 2
             if i == 3:
-                lo, hi = 68 + 9 * u, 93 - 7 * u
+                lo, hi = 84 + 16 * u, 124 - 10 * u
             if not lo < r < hi:
                 continue
             k = (r - lo) / (hi - lo)
@@ -848,22 +852,43 @@ def arc(row, i):
     return im
 
 
-# ---- its fist on the table
-def boom(i):
-    cv = room(160, 104, 80, 68)
-    parts = []
-    z = 15
+# ---- BOOM!
+BANGS = 110, 92, 80, 62, 54, 46, 38, 30             # px over the ground: so far (both its fists on the table, or one; the star as it bursts; and its fists, one after another)
+
+
+def teeth(r, i, seed, much=.05):
+    """A ring of sound, as it runs over the floor: jagged."""
+    n = near(r / 3.4)
+    pts = [(r * (1 + much * (1 if q % 2 else -1) + .02 * math.sin(q * 2.3 + seed + i)) * math.cos(TAU * q / (2 * n) + .07 * i), .5 * r * (1 + much * (1 if q % 2 else -1)) * math.sin(TAU * q / (2 * n) + .07 * i)) for q in range(2 * n)]
+    return pts + pts[:2]
+
+
+def bang(k, i):
+    cv, R, parts = room(256, 164, 128, 96), BANGS[k], []
+    u = min(1, R / 96)
+    for at, wide, ch in (((.5, 3.4, 't'),), ((.62, 2.6, 's'), (.8, 4.4, 't')), ((.72, 2.4, 's'), (.85, 3.2, 's'), (.97, 4.4, 't')), ((.8, 1.6, 's'), (1, 2.8, 's')), ((1.02, 1.4, 's'),), ())[i]:           # rings of it run out over the floor
+        w = Part(cv, 'waves', edge=None, crease=False)
+        pts = teeth(at * R, i, k)
+        w.fill(ribbon(pts, [max(1, wide * (.55 + .45 * u))] * len(pts)), ch)
+        if i > 2:                                   # (and end)
+            for q in range(0, 26):
+                if mess(q, i, k) < (.3 if i == 3 else .55):
+                    a = TAU * q / 26
+                    w.mask.paste(0, (0, 0), Part(cv, 'gap', edge=None, crease=False).fill([(0, 0), (2 * R * math.cos(a), R * math.sin(a)), (2 * R * math.cos(a + TAU / 26), R * math.sin(a + TAU / 26))], '0').mask)
+        parts.append(w)
+    z = 6 + 9 * u
     if i in (2, 3):                                 # what is left of it are lines that fly out
-        for q in range(20):
-            a, far = TAU * (q + .5 * math.sin(q * 2.7)) / 20, 1 + .16 * math.sin(q * 1.9)
-            r0, r1 = (((34, 52), (50, 60))[i - 2][n] * far for n in (0, 1))
+        many = 12 + near(14 * u)
+        for q in range(many):
+            a, far = TAU * (q + .5 * math.sin(q * 2.7)) / many, 1 + .16 * math.sin(q * 1.9)
+            r0, r1 = (((.42, .68), (.64, .78))[i - 2][n] * R * far * .8 for n in (0, 1))
             s = Part(cv, 'lines', edge=None, crease=False)
-            s.fill(ribbon([(r0 * 1.25 * math.cos(a), z + r0 * .56 * math.sin(a)), (r1 * 1.25 * math.cos(a), z + r1 * .56 * math.sin(a))], ((1.2, 2.6), (1.6, 1))[i - 2]), 'gt'[i - 2] if q % 3 else 'ts'[i - 2])
+            s.fill(ribbon([(r0 * 1.25 * math.cos(a), z + r0 * .56 * math.sin(a)), (r1 * 1.25 * math.cos(a), z + r1 * .56 * math.sin(a))], [max(1, w * (.6 + .6 * u)) for w in ((1.4, 3), (1.8, 1))[i - 2]]), 'gt'[i - 2] if q % 3 else 'ts'[i - 2])
             parts.append(s)
     if i < 2:
-        r = (26, 40)[i]
+        r = (.36, .54)[i] * R
         p = Part(cv, 'it', edge='o', crease=False)
-        n = 13
+        n = 9 + near(7 * u)
         pts = []
         for q in range(2 * n):
             a = TAU * q / (2 * n) + .06 * math.sin(3 * q)
@@ -875,10 +900,12 @@ def boom(i):
             hole = Part(cv, 'hole', edge=None, crease=False).fill(oval(r * .62, r * .27, 0, z, 30, .06, i), '0')
             p.mask.paste(0, (0, 0), hole.mask)
         parts.append(p)
-    for q in range(12):                             # and all that lay there flies up
-        a, k = TAU * (q + .4 * math.sin(q * 5)) / 12, (.32, .62, .84, .97, 1.06, 1.1)[i]
-        x, h = 62 * k * math.cos(a), z + 24 * k * math.sin(a) + 26 * math.sin(math.pi * min(1, k * .92)) * (.5 + .5 * abs(math.sin(q * 2.3)))
-        big = 2 if i < 3 and q % 3 == 0 else 1
+    many = 6 + near(18 * u)
+    for q in range(many):                           # and all that lay there flies up
+        a, k = TAU * (q + .4 * math.sin(q * 5)) / many, (.32, .62, .84, .97, 1.06, 1.1)[i]
+        far = R * k * (.62 + .3 * abs(math.sin(q * 3.1)))
+        x, h = far * math.cos(a), .5 * far * math.sin(a) + (16 + 22 * u) * math.sin(math.pi * min(1, k * .92)) * (.5 + .5 * abs(math.sin(q * 2.3)))
+        big = (3 if q % 4 == 0 and u > .7 else 2) if i < 4 and q % 2 == 0 else 1
         s = Part(cv, 'bits', edge=None, crease=False)
         s.fill([(x, h), (x + big, h), (x + big, h + big), (x, h + big)], 'kltm'[q % 4] if i < 4 else 'ij'[q % 2])
         parts.append(s)
@@ -964,12 +991,13 @@ ROWS = {'hall': [[(hall, 2 * j + i) for i in range(2)] for j in range(3)],
         'knot': [[(knot, i) for i in range(6)]],
         'burst': [[(burst, gold, i) for i in range(4)] for gold in range(2)],
         'ghost': [[(ghost, k, i) for i in range(18)] for k in range(6)],
-        'balloon': [[(balloon, k, i) for i in range(3)] for k in range(11)],
+        'shout': [[(shout, k, i) for i in range(3)] for k in range(4)],
+        'balloon': [[(balloon, k, i) for i in range(3)] for k in range(7)],
         'lamp': [[(lamp, i) for i in range(11)]],
         'column': [[(column, k) for k in range(2)]],
-        'fist': [[(fist, k, i) for i in range(6)] for k in range(3)],
+        'fist': [[(fist, k, i) for i in range(6)] for k in range(5)],
         'arc': [[(arc, r, i) for i in range(4)] for r in range(16)],
-        'boom': [[(boom, i) for i in range(6)]],
+        'bang': [[(bang, k, i) for i in range(6)] for k in range(len(BANGS))],
         'medal': [[(medal, r, i) for i in range(4)] for r in range(12)],
         'shard': [[(shard, k, i) for i in range(6)] for k in range(4)],
         'puff': [[(puff, k, i) for i in range(6)] for k in range(4)],

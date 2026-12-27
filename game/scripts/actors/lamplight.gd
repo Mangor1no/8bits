@@ -59,11 +59,12 @@ static func say(parent: Node, at: Vector2, what: String, who := THEIRS, holds :=
 
 
 class Shade extends RefCounted:
-	## What he throws who stands in the light: a band, away from it, as wide as he is and wider and wider.
+	## What he throws who stands in the light: a band, away from it, as wide as he is and wider and wider. The nearer he stands to it, the larger it is.
 	var at := Vector2.ZERO                             # where he stands
 	var half := 7.0                                    # px over the ground: half as wide as he is
 	var wakes := 0.0                                   # 0: it sleeps; to 1: it is about to wake; 1: it is awake
 	var move := "shadow"                               # and does this
+	var huge := false                                  # it is hers, and she stands right at the light: it takes many more hands
 	var hand_at := 0
 
 	func holds(p: Vector2, lamp: Vector2) -> bool:
@@ -141,8 +142,8 @@ class Square extends Sprite2D:
 		var folk: Array[Vector4] = []
 		for s: Shade in all:
 			folk.append(Vector4(s.at.x, s.at.y, s.half, s.wakes))
-		var n := mini(18, folk.size())
-		folk.resize(18)
+		var n := mini(28, folk.size())
+		folk.resize(28)
 		var now := {"lamp": lamp.position.round(), "wide": maxf(0.0, wide + [0.0, 2.0, -1.0, 3.0, 1.0, -2.0][t / 110 % 6] * minf(1.0, wide / 60.0)), "folk": folk, "n": n, "grey": grey, "dawn": dawn}
 		for k in now:
 			material.set_shader_parameter(k, now[k])
@@ -154,10 +155,11 @@ class Square extends Sprite2D:
 			if s.wakes < 1.0 or t < s.hand_at:
 				continue
 			if t - s.hand_at > 400:                    # it has just got up: they come up along it, one after another
-				for i in 9:
-					Hand.comes(self, Vector2.ZERO, s, 16.0 + i * 19.0, [-0.5, 0.5, 0.0][i % 3], i * 24)
+				for i in 34 if s.huge else 9:
+					Hand.comes(self, Vector2.ZERO, s, 10.0 + i * 6.0 if s.huge else 16.0 + i * 19.0, sin(i * 2.4) * 0.92 if s.huge else [-0.5, 0.5, 0.0][i % 3], i * (7 if s.huge else 24))
 			else:
-				Hand.comes(self, Vector2.ZERO, s, randf_range(14.0, 180.0), randf_range(-0.75, 0.75))
+				for i in 4 if s.huge else 1:
+					Hand.comes(self, Vector2.ZERO, s, randf_range(14.0, 200.0), randf_range(-0.8, 0.8))
 			s.hand_at = t + 105
 		if hero == null or it.hunting() or t < dark_at:
 			return
@@ -369,8 +371,9 @@ class Townsman extends Actor:
 	const CELL := Vector2i(48, 72)
 	const FOOT := Vector2i(24, 60)
 	const COMES := 83                                  # ms: a drawing
-	const LEAVES := 30.0                               # px a second over the ground, as they go
-	const WIDE := 11.0                                 # and who stands so near is walked over
+	const LEAVES := 47.5                               # px a second over the ground, as they go
+	const SETS_OFF := 840                              # ms: so long they stand first, and their shadows wake
+	const WIDE := 14.0                                 # and who stands so near is walked over
 	var it: Despair
 	var shade := Shade.new()
 	var kind := 0
@@ -378,6 +381,7 @@ class Townsman extends Actor:
 	var since := Game.now()
 	var steps := false                                 # he walks
 	var leaves := false                                # away from the light, into the night, and takes some of it along
+	var stood := 0.0                                   # ms
 	var harmless := false
 
 	static func comes(it_: Despair, at: Vector2, kind_: int, facing: int, late := 0) -> Townsman:
@@ -433,6 +437,12 @@ class Townsman extends Actor:
 		shade.at = position
 		if part != "stands" or not leaves or it.frozen():
 			return
+		if not harmless:                               # it wakes before him, and then he sets off
+			stood += dt * 1000.0
+			shade.move = "leave"
+			shade.wakes = clampf(stood / SETS_OFF, 0.01, 0.999) if stood < SETS_OFF else 1.0
+			if stood < SETS_OFF:
+				return
 		var out := (position - it.lamp.position) / GROUND
 		position += out.normalized() * GROUND * LEAVES * dt
 		faces(out)
@@ -474,10 +484,13 @@ class Townsman extends Actor:
 
 class Round extends Node:
 	## They go round the light, and their shadows go with them like the spokes of a wheel. Six leave room between them. Ten don't: only where the smallest stands does the light get over.
-	const FAST := 0.5                                  # radians a second
-	const WARNS := 1100                                # ms: so long they only throw a shadow
-	const LASTS := 8000
-	const FAR := 40.0                                  # px over the ground: so far from the light they go,
+	const FAST := 0.7                                  # radians a second,
+	const SHUTS := 0.6                                 # and the ten of them
+	const WARNS := 1010                                # ms: so long they only throw a shadow
+	const LASTS := 6900
+	const HALF := 9.5                                  # px over the ground: half as wide as one of the six is;
+	const FAR := 40.0                                  # so far from the light they go,
+	const OUT := 84.0                                  # and later six more, and those the other way,
 	const SHUT := 46.0                                 # and the ten of them
 	const GAP := 0.36                                  # radians: half as wide as what they leave open
 	const BESIDE := 0.34                               # and so far from its middle stands she (and Mae in it)
@@ -488,30 +501,38 @@ class Round extends Node:
 	var way := 1.0
 	var ten := false
 	var angle := 0.0                                   # where the gap is
-	var back := false                                  # once it goes the other way
+	var from := 0.0
+	var backs := 0                                     # so often it has turned about
 	var born := Game.now()
 	var ended := false
 
-	static func comes(it_: Despair, from: float, way_: float, ten_ := false) -> Round:
+	static func comes(it_: Despair, from_: float, way_: float, ten_ := false, more := false) -> Round:
 		var r := Round.new()
 		r.it = it_
 		r.middle = it_.lamp.position
 		r.way = way_
 		r.ten = ten_
-		r.angle = from
+		r.from = from_
+		r.angle = from_
 		var wide := (TAU - 2.0 * GAP) / 10.0
-		for i in 10 if ten_ else 6:
-			r.at.append(GAP + wide * (i + 0.5) if ten_ else TAU * (i + 0.5) / 6.0)
-			var m := Townsman.comes(it_, r.place(i), i * 3 + int(absf(from) * 7.0), Actor.dir8(Vector2.from_angle(from + r.at[i])), (i * 3 % 10) * 45)
-			m.shade.half = SHUT * tan(wide / 2.0 + 0.02) if ten_ else 6.5
+		for i in 10 if ten_ else 12 if more else 6:
+			r.at.append(GAP + wide * (i + 0.5) if ten_ else TAU * (i % 6 + 0.5) / 6.0)
+			var m := Townsman.comes(it_, r.place(i), i * 3 + int(absf(from_) * 7.0), Actor.dir8(Vector2.from_angle(from_ + r.at[i])), (i * 3 % 10) * 45)
+			m.shade.half = SHUT * tan(wide / 2.0 + 0.02) if ten_ else HALF
 			m.shade.move = "ring" if ten_ else "round"
 			r.men.append(m)
 		r.add_to_group("round")
 		it_.get_parent().add_child(r)
 		return r
 
+	func out(i: int) -> bool:
+		return not ten and i > 5
+
+	func goes_at(i: int) -> float:
+		return (2.0 * from - angle if out(i) else angle) + at[i]
+
 	func place(i: int) -> Vector2:
-		return middle + Lamplight.toward(angle + at[i]) * (SHUT if ten else FAR)
+		return middle + Lamplight.toward(goes_at(i)) * (SHUT if ten else OUT if out(i) else FAR)
 
 	func hers() -> Vector2:
 		return middle + Lamplight.toward(angle - BESIDE) * SHUT
@@ -533,10 +554,11 @@ class Round extends Node:
 		if ms > LASTS or Lamplight.far(it.lamp.position, middle) > FAR - 2.0:                # (it has got out: they have lost the light)
 			ends()
 			return
-		if ten and not back and ms > WARNS + (LASTS - WARNS) / 2:
-			back = true
+		var n := 3 if ten else 2
+		if backs < n - 1 and ms > WARNS + (LASTS - WARNS) / n * (backs + 1):
+			backs += 1
 			way = -way
-		angle += way * (FAST * 0.86 if ten else FAST) * dt * clampf((ms - 300) / 900.0, 0.0, 1.0)
+		angle += way * (SHUTS if ten else FAST) * dt * clampf((ms - 300) / 900.0, 0.0, 1.0)
 		var left := false
 		for i in men.size():
 			var m := men[i]
@@ -546,7 +568,7 @@ class Round extends Node:
 			m.position = place(i)
 			m.shade.at = m.position
 			m.steps = ms > 400
-			m.faces(Vector2.from_angle(angle + at[i] + (0.0 if ten else way * PI / 2.0)))
+			m.faces(Vector2.from_angle(goes_at(i) + (0.0 if ten else way * (-PI / 2.0 if out(i) else PI / 2.0))))
 			m.shade.wakes = clampf(float(ms - 260) / (WARNS - 260), 0.0, 1.0)
 		if not left:
 			ends()

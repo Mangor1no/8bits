@@ -4,11 +4,11 @@ extends RefCounted
 ## hears everything: what is said at the one, the wall brings to the other, all of it, and all at once, for each way there is as long as any other. At the one stands the table;
 ## at the other lies the Listening Stone. So in this hall everything comes back.
 ## Sound: a shout as it runs out, is thrown back, and comes together; behind a column it is quiet. Knot: what has come together on the Stone; whoever strikes it, answers.
-## Ways: the brass lines in the floor. Medals: the six off its chain, and they fly along them. Seat: a lamp, and who sat beside it. Balloon: what they shout, and it comes
-## back smaller and smaller. Fist: comes down on somebody. Gloom: the night that runs with its last word. Bubbles: they are on the bottom of the sea, after all.
+## Ways: the brass lines in the floor. Medals: the six off its chain, and they fly along them; and their echoes, between them. Seat: a lamp, and who sat beside it. Balloon: what
+## they shout, and it comes back in two. Fist: comes down on somebody. Gloom: the night that runs with its last word. Bubbles: they are on the bottom of the sea, after all.
 
 const SHEET := "enemies/echo-%s.png"
-const PICTURES := ["hall", "stone", "knot", "burst", "ghost", "balloon", "lamp", "column", "fist", "arc", "boom", "medal", "shard", "puff", "glint", "word"]
+const PICTURES := ["hall", "stone", "knot", "burst", "ghost", "shout", "balloon", "lamp", "column", "fist", "arc", "bang", "medal", "shard", "puff", "glint", "word"]
 const LETTERS := "BOMHEY!"
 enum { ITS, PALE, HIS }                                # who says it: the Echo, its echo, or Lio
 const STEP := 83                                       # ms: a drawing
@@ -21,6 +21,7 @@ const STONE := Vector2(222, 172)
 const WHOLE := 400.0                                   # px over the ground: from the one to the other by the wall, whichever way
 const SEATS := [Vector2(-18, 98), Vector2(120, 76), Vector2(258, 98), Vector2(-27, 253), Vector2(120, 278), Vector2(267, 253)]      # at the back: human, dwarf, merfolk; before us: beastkin, orc, elf
 const BESIDE := [-10, 10, 10, -10, -10, 10]            # px: there stands each one's lamp
+const BETWEEN := [-109.0, -70.0, 25.0, 109.0, 71.0, -25.0]                 # degrees, from its middle: and six more ways, between those by the seats
 const MEDAL := [0, 2, 4, 5, 3, 1]                      # which one is whose (its rows in the sheet)
 const COLUMN := 14.0                                   # px: half as broad as a column
 const LOUD := [0]                                      # splinters: of a shout,
@@ -68,8 +69,8 @@ static func within(p: Vector2, much := 0.92) -> Vector2:
 
 
 static func wall(i: int) -> Vector2:
-	## Where the wall is that a seat stands at: there its way turns.
-	return within(SEATS[i], 1.0)
+	## Where the wall is that a seat stands at: there its way turns. (From 6 on: between them.)
+	return within(SEATS[i], 1.0) if i < 6 else seen(Vector2(HALF, LONG) * Vector2.from_angle(deg_to_rad(BETWEEN[i - 6])))
 
 
 static func way(i: int, s: float) -> Vector2:
@@ -97,6 +98,11 @@ static func say(parent: Node, at: Vector2, what: String, who := ITS) -> void:
 
 static func shards(parent: Node, at: Vector2, n: int, kinds: Array, up := 0.0, wide := 8.0) -> void:
 	Dunes.Shards.fly(parent, at, n, wide, 8.0, up, Game.tex(SHEET % "shard"), kinds)
+
+
+static func booms(parent: Node, at: Vector2, row: int, z := 1) -> void:
+	## As far as it is felt: both fists on the table (0), or one (1), the star (2), and its fists, one after another (3 to 7).
+	once(parent, "bang", Vector2i(256, 164), Vector2i(128, 96), at + Vector2(0, 1 if z else -1), row, z, 66)
 
 
 static func puff(parent: Node, at: Vector2, size: int, z := 1) -> void:
@@ -166,13 +172,13 @@ class Stone extends Sprite2D:
 class Sound extends Node2D:
 	## It is a ring as it runs out. The wall throws each bit of it back, and because the hall is an oval, all of them get to the other place at the same moment.
 	const RAYS := 240
-	const WIDE := 7.0                                  # px over the ground: nearer than this it goes through whoever stands there,
-	const CALM := 24.0                                 # but not on the Stone: what comes together there does it no harm
+	const BAND := [[16.0, 12.0], [11.0, 6.0], [0.0, 0.0]]                  # px over the ground: it is so broad, to either side, and its middle so far behind its front;
+	const CALM := 24.0                                 # but on the Stone what comes together does nobody any harm
 	const TOOTH := 7.0                                 # px from tip to foot: a shout has teeth
 	const BITE := 3.0
 	enum { SHOUT, WEAK, ANSWER }
-	const LOOK := [[[11.0, Color8(48, 112, 142), 1.0], [5.5, Color8(112, 212, 226), 2.0], [0.0, Color8(240, 254, 255), 2.0]],
-		[[5.0, Color8(72, 64, 122), 1.0], [0.0, Color8(142, 164, 208), 1.0]],
+	const LOOK := [[[28.0, Color8(48, 112, 142), 1.0], [21.0, Color8(48, 112, 142), 2.0], [14.0, Color8(112, 212, 226), 2.0], [7.0, Color8(112, 212, 226), 3.0], [0.0, Color8(240, 254, 255), 2.0]],
+		[[14.0, Color8(72, 64, 122), 1.0], [7.0, Color8(102, 95, 162), 2.0], [0.0, Color8(142, 164, 208), 2.0]],
 		[[11.0, Color8(198, 126, 44), 2.0], [5.5, Color8(250, 202, 84), 2.0], [0.0, Color8(255, 246, 208), 2.0]]]
 	var it: LastNight
 	var kind := SHOUT
@@ -224,20 +230,24 @@ class Sound extends Node2D:
 		## Where that bit of it is after so many px, over the ground.
 		return home + ways[i] * s if s <= walls[i] else turns[i].lerp(goal, (s - walls[i]) / (WHOLE - walls[i]))
 
-	func near(p: Vector2) -> float:
-		## How near it is to somebody who stands there.
+	func _ray(g: Vector2) -> int:
+		return posmod(roundi(((g - home).angle() - (goal - home).angle() - PI) / TAU * RAYS), RAYS)
+
+	func meets(p: Vector2) -> Vector3:
+		## It comes by whoever stands there twice, as it runs out, and as it comes back from the wall: how near its middle is (behind a column it never comes), and which way it goes.
 		var g := Whispers.ground(p)
-		var best := INF
-		var last := Vector2.INF
-		for i in RAYS + 1:
-			var k := i % RAYS
-			if gone > stops[k]:
-				last = Vector2.INF
-				continue
-			var q := at(k, gone)
-			best = minf(best, (q if last == Vector2.INF else Geometry2D.get_closest_point_to_segment(g, last, q)).distance_to(g))
-			last = q
-		return best
+		var back := (g - goal).normalized()
+		var half := home.length()
+		var turn := goal + back * (HALF * HALF - half * half) / (HALF + half * back.dot((goal - home).normalized()))
+		var far_ := WHOLE - g.distance_to(goal)
+		var middle: float = gone - BAND[kind][1]
+		var out := absf(g.distance_to(home) - middle) if stops[_ray(g)] > g.distance_to(home) else INF
+		var in_ := absf(far_ - middle) if stops[_ray(turn)] > far_ else INF
+		var to := (g - home).normalized() if out <= in_ else -back
+		return Vector3(minf(out, in_), to.x, to.y)
+
+	func near(p: Vector2) -> float:
+		return meets(p).x
 
 	func _physics_process(dt: float) -> void:
 		if it.dead and not last:
@@ -252,9 +262,10 @@ class Sound extends Node2D:
 				it.arrives(self)
 			return
 		var hero := Lesson.hero_of(self)
-		if kind != ANSWER and hero and hero.sprite.position.y >= 0.0 and Game.now() >= hero.safe_until and Whispers.far(hero.global_position, STONE) > CALM and near(hero.global_position) < WIDE:
-			var i := roundi(((Whispers.ground(hero.global_position) - home).angle() - (goal - home).angle() - PI) / TAU * RAYS)
-			it.harms(hero, "shout" if kind == SHOUT else "weak", hero.global_position - ways[posmod(i, RAYS)] * GROUND * 8.0)
+		if kind != ANSWER and hero and hero.sprite.position.y >= 0.0 and Game.now() >= hero.safe_until and Whispers.far(hero.global_position, STONE) > CALM:
+			var m := meets(hero.global_position)
+			if m.x < BAND[kind][0]:
+				it.harms(hero, "shout" if kind == SHOUT else "weak", hero.global_position - Vector2(m.y, m.z) * GROUND * 8.0)
 
 	func _process(_dt: float) -> void:
 		queue_redraw()
@@ -307,12 +318,13 @@ class Sound extends Node2D:
 
 class Knot extends Actor:
 	## All of it in one place, for a moment. It waits for an answer; without one it bursts, and goes home the way it came.
-	const WIDE := 32.0                                 # px over the ground
+	const WIDE := 80.0                                 # px over the ground
 	const HIGH := 20.0
 	var it: LastNight
 	var what := "shout"
 	var holds := 900
 	var born := Game.now()
+	var more_at := -10000                              # and more has come
 	var ring := Boss.Marker.new()
 	var done := false
 
@@ -335,16 +347,20 @@ class Knot extends Actor:
 		add_to_group("whisper")
 		first = true
 		high = 12.0
-		make_sprite(Game.tex(SHEET % "knot"), Vector2i(56, 56), Vector2i(28, 40), Vector2i(27, 9))
+		make_sprite(Game.tex(SHEET % "knot"), Vector2i(84, 84), Vector2i(42, 60), Vector2i(38, 13))
 		add_box(Vector2(8, 4), FOES)
 
 	func _exit_tree() -> void:
 		if is_instance_valid(ring):
 			ring.queue_free()
 
+	func more() -> void:
+		more_at = Game.now()
+		Whispers.shards(get_parent(), STONE, 6, LOUD, 12.0 + HIGH, 10.0)
+
 	func _physics_process(_dt: float) -> void:
 		var ms := Game.now() - born
-		set_frame(0, ms / (62 if ms < holds - 260 else 34) % 6)
+		set_frame(0, ms / (62 if ms < holds - 260 and Game.now() - more_at > 260 else 34) % 6)
 		sprite.position.y = -HIGH - float(ms / 170 % 2)    # (over the Stone, or he hides it who stands before it)
 		ring.progress = clampf(float(ms) / holds, 0.0, 1.0)
 		if it.dead:
@@ -354,7 +370,7 @@ class Knot extends Actor:
 			var hero := Lesson.hero_of(self)
 			if hero and Whispers.far(hero.global_position, STONE) <= WIDE:
 				it.harms(hero, "burst", STONE)
-			Game.shake(4, 220)
+			Game.shake(5, 260)
 			_bursts(false)
 			it.unanswered(self)
 
@@ -366,47 +382,64 @@ class Knot extends Actor:
 		it.answered(self)
 
 	func _bursts(gold: bool) -> void:
-		Whispers.once(get_parent(), "burst", Vector2i(56, 56), Vector2i(28, 40 + int(HIGH)), STONE, int(gold), 2, 70)
-		Whispers.shards(get_parent(), STONE, 14, GOLD if gold else LOUD, 12.0 + HIGH)
+		Whispers.once(get_parent(), "burst", Vector2i(84, 84), Vector2i(42, 60 + int(HIGH)), STONE, int(gold), 2, 70)
+		Whispers.shards(get_parent(), STONE, 18, GOLD if gold else LOUD, 12.0 + HIGH, 12.0 if gold else 34.0)
+		if not gold:
+			Whispers.booms(get_parent(), STONE, 2)
 		queue_free()
 
 
 class Ways extends Node2D:
-	## The brass in the floor lights up, from the table on, before something comes along it.
-	var progress := -1.0
+	## The brass in the floor lights up, from the table on, before something comes along it; and then what lies between it.
+	const FROM := 34.0                                 # px from the table: there it begins
 	var tone := Color.RED
-	var landed_at := -1
+	var told: Array[Dictionary] = []                   # which row, since when, how long it takes, and when something flew
+	var dots: Array[PackedVector2Array] = []
 
 	func _init() -> void:
 		z_index = -5
+		for i in 12:
+			var line := PackedVector2Array()
+			for n in ceili((WHOLE - 22.0 - FROM) / 5.0):
+				line.append(Whispers.way(i, FROM + n * 5.0).round() - Vector2.ONE)
+			dots.append(line)
 
-	func _process(_dt: float) -> void:
-		if landed_at >= 0 and Game.now() - landed_at > 90:
-			landed_at = -1
-			progress = -1.0
-		queue_redraw()
+	func tells(row: int, ms: int) -> void:
+		told.append({"row": row, "born": Game.now(), "ms": ms, "landed": -1})
 
 	func lands() -> void:
-		landed_at = Game.now()
-		progress = 1.0
+		for w in told:
+			if w["landed"] < 0:
+				w["landed"] = Game.now()
+
+	func clears() -> void:
+		told.clear()
+
+	func _process(_dt: float) -> void:
+		if not told.is_empty():
+			told = told.filter(func(w): return w["landed"] < 0 or Game.now() - w["landed"] < 90)
+			queue_redraw()
 
 	func _draw() -> void:
-		if progress < 0.0:
-			return
-		for i in 6:
-			var s := 34.0
-			while s < WHOLE - 22.0:
-				if s <= WHOLE * progress or int(s / 5.0) % 3 == 0:
-					draw_rect(Rect2(Whispers.way(i, s).round() - Vector2.ONE, Vector2(2, 2)), Color.WHITE if landed_at >= 0 else tone if s <= WHOLE * progress else tone.darkened(0.35))
-				s += 5.0
+		for w in told:
+			var till: float = WHOLE * (Game.now() - w["born"]) / w["ms"]
+			for i in 6:
+				var line := dots[w["row"] * 6 + i]
+				for n in line.size():
+					var s := FROM + n * 5.0
+					if s <= till or int(s / 5.0) % 3 == 0:
+						draw_rect(Rect2(line[n], Vector2(2, 2)), Color.WHITE if w["landed"] >= 0 else tone if s <= till else tone.darkened(0.35))
 
 
 class Medals extends Node2D:
-	## Out they fly, each to its own people's seat, off the wall there, and to the Stone, all at once. And from there home again.
-	const WIDE := 17.0                                 # px over the ground: it ploughs through the air, and that throws one over, too
+	## Out they fly, each to its own people's seat, off the wall there, and to the Stone, all at once. And from there home again. The second time they fly between the lines.
+	const WIDE := 20.0                                 # px over the ground: it ploughs through the air, and that throws one over, too
 	const HIGH := 11.0
 	const CELL := Vector2(18, 18)
+	const WAKE := [[Vector2(-6, 4), Vector2(-26, 15), 0, 2.0], [Vector2(-4, 11), Vector2(-22, 20), 1, 2.0], [Vector2(9, 4), Vector2(-6, 12), 2, 3.0]]       # px: so far on and off its way, from there to there, in which tone, and how thick
+	const TONES := [[Color8(48, 112, 142), Color8(112, 212, 226), Color8(240, 254, 255)], [Color8(198, 126, 44), Color8(250, 202, 84), Color8(255, 246, 208)]]
 	var it: LastNight
+	var row := 0                                       # along the brass, or between it
 	var gone := 24.0
 	var speed := 150.0
 	var gold := false
@@ -414,9 +447,10 @@ class Medals extends Node2D:
 	var shade := Actor.blob(11, 5)
 	var under := Node2D.new()                          # their shadows
 
-	static func fly(it_: LastNight, back := false, gold_ := false) -> Medals:
+	static func fly(it_: LastNight, row_: int, back := false, gold_ := false) -> Medals:
 		var m := Medals.new()
 		m.it = it_
+		m.row = row_
 		m.gold = gold_
 		m.gone = WHOLE - 8.0 if back else 24.0
 		m.speed = (-215.0 if gold_ else -150.0) if back else 150.0
@@ -430,6 +464,14 @@ class Medals extends Node2D:
 		it_.get_parent().add_child(m)
 		return m
 
+	func turns() -> void:
+		## Wherever they are: home, and golden.
+		gold = true
+		speed = -215.0
+
+	func at(i: int, s: float) -> Vector2:
+		return Whispers.way(row * 6 + i, s)
+
 	func _physics_process(dt: float) -> void:
 		gone += speed * dt
 		if it.dead or gone < 20.0 or gone > WHOLE - 6.0:
@@ -438,11 +480,11 @@ class Medals extends Node2D:
 				it.arrives(self)
 			return
 		var hero := Lesson.hero_of(self)
-		if gold or hero == null or hero.sprite.position.y < 0.0:
+		if gold or hero == null or hero.sprite.position.y < 0.0 or Whispers.far(hero.global_position, STONE) <= Sound.CALM:
 			return
 		for i in 6:
-			if Whispers.far(hero.global_position, Whispers.way(i, gone)) < WIDE:
-				it.harms(hero, "medal", Whispers.way(i, gone - signf(speed) * 8.0))
+			if Whispers.far(hero.global_position, at(i, gone)) < WIDE:
+				it.harms(hero, "medal", at(i, gone - signf(speed) * 8.0))
 
 	func _process(_dt: float) -> void:
 		queue_redraw()
@@ -450,24 +492,25 @@ class Medals extends Node2D:
 
 	func _shades() -> void:
 		for i in 6:
-			under.draw_texture(shade, Whispers.way(i, gone).round() - Vector2(5, 2))
+			under.draw_texture(shade, at(i, gone).round() - Vector2(5, 2))
 
 	func _draw() -> void:
-		var hue := Color8(250, 202, 84) if gold else Color8(112, 212, 226)
+		var tones: Array = TONES[int(gold)]
+		var side := signf(speed)
 		for i in 6:
-			var at_ := Whispers.way(i, gone) - Vector2(0, HIGH)
-			var ahead := (Whispers.way(i, gone + signf(speed) * 4.0) - Whispers.way(i, gone)) / GROUND
-			var u := ahead.normalized()
-			for side: float in [-1.0, 1.0]:            # its bow wave, to either side
-				for k in 5:
-					var p := at_ + (u * (8.0 - k * 5.0) + u.orthogonal() * side * (5.0 + k * 3.0)) * GROUND
-					draw_rect(Rect2(p.round() - Vector2(1, 1), Vector2(3, 2) if k < 3 else Vector2(2, 1)), hue.lightened(0.5) if k < 2 else hue)
+			var here_ := at(i, gone)
+			var u := ((at(i, clampf(gone + side * 4.0, 20.0, WHOLE)) - here_) / GROUND).normalized()
+			for w: Array in WAKE:                      # as broad as it is felt
+				for s: float in [-1.0, 1.0]:
+					var ends := [w[0], w[1]].map(func(q: Vector2) -> Vector2: return (here_ + (u * q.x + u.orthogonal() * q.y * s) * GROUND - Vector2(0, HIGH)).round())
+					draw_line(ends[0], ends[1], tones[w[2]], w[3])
+		for i in 6:
 			for back in [14.0, 7.0, 0.0]:              # (and behind each what it was a moment ago)
-				var at := Whispers.way(i, clampf(gone - signf(speed) * back, 20.0, WHOLE)) - Vector2(0, HIGH)
+				var p := at(i, clampf(gone - side * back, 20.0, WHOLE)) - Vector2(0, HIGH)
 				if back > 0.0:
-					draw_rect(Rect2(at.round() - Vector2(1, 1), Vector2(3, 3) if back < 10.0 else Vector2(2, 2)), Color8(250, 202, 84) if gold else Color8(112, 212, 226))
+					draw_rect(Rect2(p.round() - Vector2(1, 1), Vector2(3, 3) if back < 10.0 else Vector2(2, 2)), tones[1])
 				else:
-					draw_texture_rect_region(sheet, Rect2(at.round() - CELL / 2.0, CELL), Rect2(Vector2((Game.now() / 60 + i) % 4, MEDAL[i] + (6 if gold else 0)) * CELL, CELL))
+					draw_texture_rect_region(sheet, Rect2(p.round() - CELL / 2.0, CELL), Rect2(Vector2((Game.now() / 60 + i) % 4, MEDAL[i] + (6 if gold else 0)) * CELL, CELL))
 
 
 class Seat extends Sprite2D:
@@ -537,11 +580,11 @@ class Seat extends Sprite2D:
 					does("")
 		if part == "quiet":                            # there is something they would like to say
 			bubble.visible = true
-			bubble.frame = 4 * 3 + (clampi(int(listened / LastNight.LISTENS * 3.0), 0, 2) if listened > 0.0 else ms / 330 % 3)
+			bubble.frame = (clampi(int(listened / LastNight.LISTENS * 3.0), 0, 2) if listened > 0.0 else ms / 330 % 3)
 			bubble.position.y = -32 - (1 if ms / 330 % 2 else 0)
 		elif part == "heard":
 			bubble.visible = ms < 1500
-			bubble.frame = (5 + which) * 3 + (ms / 110 % 3)
+			bubble.frame = (1 + which) * 3 + (ms / 110 % 3)
 			bubble.position.y = -32 - minf(4.0, ms / 40.0)
 
 
@@ -570,33 +613,34 @@ class Here extends Node2D:
 
 
 class Balloon extends Sprite2D:
-	## It flies over the hall, comes back from the wall, smaller, and once more. Whatever it says, nobody could tell.
-	const WIDE := [12.0, 9.0, 7.0]                     # px over the ground
-	const FAST := [100.0, 87.0, 76.0]
-	const HIGH := 15.0
+	## It flies over the hall, and comes back from the wall in two. Whatever it says, nobody could tell.
+	const WIDE := [20.0, 14.0]                         # px over the ground
+	const FAST := [104.5, 90.0]
+	const HIGH := 18.0
+	const APART := 0.33                                # so far to either side each of the two flies
 	var it: LastNight
 	var size := 0
 	var way := Vector2.RIGHT                           # over the ground
 	var at := Vector2.ZERO
 	var born := Game.now()
-	var shade := Actor.make_shadow(Vector2i(21, 7), 0.7)
 
-	static func flies(it_: LastNight, from: Vector2, to: Vector2) -> void:
+	static func flies(it_: LastNight, from: Vector2, way_: Vector2, size_ := 0) -> void:
 		var b := Balloon.new()
 		b.it = it_
-		Whispers.dress(b, "balloon", Vector2i(44, 36), Vector2i(22, 18 + int(HIGH)))
+		b.size = size_
+		Whispers.dress(b, "shout", Vector2i(76, 60), Vector2i(38, 30 + int(HIGH)))
+		b.frame = size_ * 3
 		b.at = Whispers.ground(from)
-		b.way = (Whispers.ground(to) - b.at).normalized()
+		b.way = way_.normalized()
 		b.position = from.round()
-		b.add_child(b.shade)
+		b.add_child(Actor.make_shadow([Vector2i(35, 11), Vector2i(25, 9)][size_], 0.7))
 		b.add_to_group("balloon")
 		it_.get_parent().add_child(b)
 
 	func pops() -> void:
 		if is_queued_for_deletion():
 			return
-		var o := Whispers.once(get_parent(), "balloon", Vector2i(44, 36), Vector2i(22, 18 + int(HIGH)), position, 3, 1, 62)
-		o.scale = Vector2.ONE
+		Whispers.once(get_parent(), "shout", Vector2i(76, 60), Vector2i(38, 30 + int(HIGH)), position, 2 + size, 1, 62)
 		queue_free()
 
 	func _physics_process(dt: float) -> void:
@@ -606,13 +650,13 @@ class Balloon extends Sprite2D:
 		frame = size * 3 + (Game.now() - born) / 90 % 3
 		if Whispers.rim(p) > 0.985:
 			var n := (at / Vector2(HALF * HALF, LONG * LONG)).normalized()
-			if way.dot(n) > 0.0:                       # it comes back, and it is smaller
-				if size == 2:
-					pops()
-					return
-				way = way.bounce(n)
-				size += 1
-				Whispers.shards(get_parent(), p, 4, LOUD, HIGH, 3.0)
+			if way.dot(n) > 0.0:                       # it comes back, and there are two of it
+				pops()
+				Whispers.shards(get_parent(), p, 4, LOUD, HIGH, 4.0)
+				if size == 0:
+					for side in [-APART, APART]:
+						Balloon.flies(it, Whispers.within(p, 0.97), way.bounce(n).rotated(side), 1)
+				return
 		if Drift.columns(get_parent()).any(func(c): return Whispers.far(c.get_center(), p) < COLUMN + float(WIDE[size]) * 0.5):
 			pops()
 			return
@@ -622,28 +666,31 @@ class Balloon extends Sprite2D:
 
 
 class Fist extends Sprite2D:
-	## It comes down on somebody, and a smaller one after it, and a smaller one after that.
-	const WIDE := [28.0, 22.0, 16.0]                   # px over the ground
+	## It comes down on somebody, and a smaller one after it, and a smaller one after that, five of them.
+	const WIDE := [62.0, 54.0, 46.0, 38.0, 30.0]       # px over the ground
 	const FALLS := 110                                 # ms
-	const HIGH := 92.0
+	const HIGH := 110.0
 	const GOES := 270
 	var it: LastNight
 	var size := 0
 	var lands_at := 0
 	var born := Game.now()
-	var follows := 0                                   # ms: so long its ring goes after him
+	var follows := 0                                   # ms: so long its ring goes after him,
+	var stays := -1                                    # and so long it lies there (or till it lets go)
 	var down := false
 	var goes_at := -1
 	var ring := Boss.Marker.new()
-	var shade := Actor.make_shadow(Vector2i(33, 13), 0.9)
+	var shade: Node2D
 
-	static func falls(it_: LastNight, size_: int, at: Vector2, in_ms: int, follows_ := 0) -> Fist:
+	static func falls(it_: LastNight, size_: int, at: Vector2, in_ms: int, follows_ := 0, stays_ := -1) -> Fist:
 		var f := Fist.new()
 		f.it = it_
 		f.size = size_
 		f.lands_at = Game.now() + in_ms
 		f.follows = follows_
-		Whispers.dress(f, "fist", Vector2i(72, 88), Vector2i(36, 72))
+		f.stays = stays_
+		f.shade = Actor.make_shadow([Vector2i(39, 17), Vector2i(35, 15), Vector2i(29, 13), Vector2i(25, 11), Vector2i(21, 9)][size_], 0.9)
+		Whispers.dress(f, "fist", Vector2i(104, 128), Vector2i(52, 108))
 		f.frame = size_ * 6
 		f.visible = false
 		f.position = Whispers.within(at).round()
@@ -691,21 +738,24 @@ class Fist extends Sprite2D:
 			ring.progress = clampf(float(t - born) / (lands_at - born), 0.0, 1.0)
 			var left := float(lands_at - t) / FALLS
 			visible = left <= 1.0
-			offset.y = -72.0 - roundf(HIGH * maxf(0.0, left))
+			offset.y = -108.0 - roundf(HIGH * maxf(0.0, left))
 			if t < lands_at:
 				return
 			down = true
-			offset.y = -72.0
+			offset.y = -108.0
 			ring.land()
-			Game.shake([6, 4, 2][size], [260, 200, 140][size])
-			Whispers.say(get_parent(), position + Vector2(0, [-44, -36, -28][size]), "BOOM!", ITS if size == 0 else PALE)
-			Whispers.shards(get_parent(), position, [10, 7, 5][size], LOUD + SMOKE, 3.0, 14.0)
+			Game.shake([6, 5, 4, 3, 2][size], [260, 220, 200, 160, 140][size])
+			Whispers.say(get_parent(), position + Vector2(0, [-54, -48, -42, -36, -30][size]), "BOOM!", ITS if size == 0 else PALE)
+			Whispers.shards(get_parent(), position, 12 - 2 * size, LOUD + SMOKE, 3.0, WIDE[size] * 0.4)
+			Whispers.booms(get_parent(), position, 3 + size, 0)
 			for x in [-1, 1]:
-				Whispers.puff(get_parent(), position + Vector2(x * WIDE[size] * 0.7, 0), 2 - size)
+				Whispers.puff(get_parent(), position + Vector2(x * WIDE[size] * 0.6, 0), 2 if size < 2 else 1)
 			if hero and ring.holds(hero.global_position):
 				it.harms(hero, "fist%d" % size, position)
 		visible = true
 		frame = size * 6 + (1 if t - lands_at < 120 else 2)
+		if stays >= 0 and t - lands_at > stays:
+			goes()
 
 
 class Gloom extends Node2D:

@@ -1001,6 +1001,9 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
   stick out a little, the hero may never be out of his reach. Let the hero stand at every place in turn and time the first hit.
 - **What a big beast calls must be seen as it comes**: put to his left and right, one of the two wolves came out hidden behind his body
   whenever the hero stood beside him (`_flank`, `gbCall`). On the page their pictures have to be loaded before, too (`cbBoss`).
+- **Play every page fight at 120 pictures a second, too** (`scripts/fights [boss …]`: all six classes, at 30, 60, 120, 144 and uneven rates, to the end and into the next
+  round, in under two minutes for all of them). Many screens draw that fast, and there the first step of anything is less than a pixel: what "has moved, so it has a direction"
+  has none yet. One such error froze the whole page. Run it before each release.
 - **Rebuild `play/` too** (`scripts/godot web`): it is the game people open, and it kept showing the old hound for three days.
   With unfinished art in the tree, build from `git archive HEAD` (plus the font) in another folder and copy `play/` back.
 - Keep a boss's second sheet loaded (`pages`): with the processor slowed four times, its first use in a fight halts the picture

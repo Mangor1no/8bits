@@ -3,10 +3,12 @@ extends Boss
 ## The Shadows of Despair (docs/script/arc-6-no-one-offered.md, chapter 18). "Shadows shaped like everyone he loves: Elise, little Mae, the townsfolk, all turning their backs on him." It is a
 ## memory of Aldric's, and Lio stands in it with Aldric's lantern. What the fight is made of is in lamplight.gd. The numbers are the preview page's, too (page/js/boss-data.js, combat-despair.js):
 ## The one rule: a shadow falls away from the light, always. So she stands behind it, and has her back to it, wherever it goes, and a blow from behind goes through her as through smoke. Either
-## Lio goes round her, into her shadow, or he sends the lantern through her: she never sees it come, for she never looks at it.
-## The Long Shadow: hers gets up, with hands, all the way out to the night. Move the light, and it falls elsewhere.
+## Lio gets before her, or he sends the lantern through her: she never sees it come, for she never looks at it.
+## The Long Shadow: the nearer somebody stands to a light, the larger his shadow. She comes between Lio and his, right up to it, and hers gets up, with hands, all the way out to the night; and
+## again, wherever he is now. Move the light, and it falls elsewhere.
 ## Come Here: for who stands before her for long. She has nobody in her arms, then.
-## Round and Round: six of them go round the light, and their shadows are the spokes of a wheel. Everyone Leaves: eight walk out into the night, and each takes a little of the light along.
+## Round and Round: six of them go round the light, and their shadows are the spokes of a wheel; later six more, the other way. Everyone Leaves: eight walk out into the night, and then eight more,
+## and each takes a little of the light along.
 ## The Red Scarf: the light goes down, and all that one sees of her is where she will come. If the lantern stands in her way, she runs into it.
 ## You Were Always Alone (from a little over half on): ten of them shut the light in, and it only gets out over the smallest.
 ## The end is in the script. "The fight cannot be won."
@@ -16,23 +18,24 @@ const OWN := {
 	"waits": [900, "rise", [0]],                       # an empty square, and a lantern
 	"rises": [830, "rise", [0, 0, 1, 2, 3, 4, 4, 4]],
 	"stirs": [800, "call_windup", [0, 1, 2, 2]],
-	"wakes": [640, "call", []],
-	"opens": [720, "embrace_windup", [0, 1, 2, 3, 3]],
+	"again": [580, "call_windup", [1, 2, 2]],
+	"wakes": [420, "call", []],
+	"opens": [800, "embrace_windup", [0, 1, 2, 3, 3]],
 	"closes": [332, "embrace", [0, 1, 2, 3]],
-	"empty": [1900, "empty", []],
+	"empty": [1300, "empty", []],
 	"calls": [500, "call_windup", [0, 1, 2]],
 	"calling": [12000, "call", []],                    # (till they are gone)
 	"sinks": [415, "fade", [0, 1, 2, 3, 4]],
-	"hangs": [650, "fade", [4]],
+	"hangs": [580, "fade", [4]],
 	"flies": [900, "dash", []],                        # (till she is there)
 	"slips": [166, "fade", [3, 4]],
 	"comes": [415, "rise", [0, 1, 2, 3, 4]],
-	"breathes": [1400, "empty", []],
+	"breathes": [1000, "empty", []],
 	"gathers": [415, "fade", [0, 1, 2, 3, 4]],
 	"enters": [415, "rise", [0, 1, 2, 3, 4]],
 	"alone": [12000, "idle", []],                      # (till they are gone)
 	"burns": [332, "burnt", [0, 1, 2, 3]],
-	"dazed": [2400, "dazed", []],
+	"dazed": [1800, "dazed", []],
 	"end_gust": [900, "burnt", [0, 1, 2, 3, 3, 3, 3]],
 	"end_walks": [1900, "walk", []],
 	"end_looks": [2700, "death", [0, 1, 2, 3, 4, 5, 5, 5, 5, 6, 7, 6, 7, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14]],
@@ -46,7 +49,7 @@ const OWN := {
 	"end_words": [2300, "death", [14]],
 }
 const STEP_MS := 83                                    # a drawing
-const HARM := {"shadow": 1.0, "embrace": 1.25, "round": 0.8, "leave": 0.65, "scarf": 1.05, "ring": 0.35, "night": 0.35}
+const HARM := {"shadow": 0.9, "embrace": 1.25, "round": 0.7, "leave": 0.55, "scarf": 0.9, "ring": 0.35, "night": 0.35}
 const TURNS := [["shadow", "round", "shadow", "scarf", "shadow", "leave"], ["alone", "shadow", "round", "scarf", "shadow", "leave"]]       # in turn; in the second half
 const OPEN := {"empty": 1.5, "breathes": 1.5, "burns": 1.5, "dazed": 1.5}                                                                  # so much a blow does then
 const SMOKE := 0.25                                    # and from behind so much
@@ -57,7 +60,7 @@ const GROUND := Lamplight.GROUND
 const HP := 1900
 const MIDDLE := Vector2(120, 166)                      # of the sun in the stones: there stands the lantern
 const ROOM := Rect2(Stage.LEFT + 36, 84, 328, 178)                # so far from the walls that one gets before her
-const RINGS := Rect2(Stage.LEFT + 70, 102, 260, 146)                # so far from them that there is room round the lantern for all of them, and for Lio round those
+const RINGS := Rect2(Stage.LEFT + 92, 102, 216, 146)                # so far from them that there is room round the lantern for all of them, and for Lio round those
 const FIELD := Rect2(Stage.LEFT + 20, 58, 360, 232)                # and as far as this she flies
 const NEAREST := 56.0                                  # px over the ground: she keeps no nearer to the light,
 const FARTHEST := 110.0                                # and no farther
@@ -66,16 +69,25 @@ const DRIFTS := 0.35                                   # radians a second: and t
 const MOST := 210.0                                    # px over the ground: so far the lantern shines at first,
 const LEAST := 120.0                                   # and at last
 const LOW := 46.0                                      # and while she hunts
-const EACH := 0.1                                      # so much of its light one of them takes along
+const EACH := 0.06                                     # so much of its light one of them takes along
 const BODY := Vector2(9, 5)                            # she stands on so much ground
-const ARMS := 46.0                                     # px over the ground: as far as she reaches,
+const STEPS_UP := 24.0                                 # px over the ground from the light: there she stands for the Long Shadow,
+const SPREADS := 14.0                                  # and with her arms open she is so wide, to either side;
+const TIMES := [2, 3]                                  # and so often it gets up
+const LONG := ["stirs", "again", "wakes"]
+const ARMS := 84.0                                     # px over the ground: as far as she reaches (and the hands in the ground with her),
 const WIDE := 1.25                                     # and so far to either side (radians)
-const LUNGE := 22.0
-const PATIENT := 900                                   # ms: so long he can stand before her,
-const LONELY := 9000                                   # and so long at least from one embrace to the next
-const FLIES := 400.0                                   # px a second, over the ground
-const LANE := 18.0                                     # half as wide as her way
-const AGAIN := 3500                                    # ms: so long the light does nothing to her then
+const LUNGE := 24.0
+const PATIENT := 670                                   # ms: so long he can stand before her,
+const LONELY := 4600                                   # and so long at least from one embrace to the next
+const FLIES := 500.0                                   # px a second, over the ground
+const LANE := 30.0                                     # half as wide as her way,
+const TOUCHES := 18.0                                  # and so near the lantern is in it
+const HUNTS_ON := [4, 6]                               # so often she comes
+const WAVES := [2, 3]                                  # so many times eight of them leave,
+const NEXT := 1260                                     # ms from the one to the next,
+const SETS := 32.0                                     # px from the light
+const AGAIN := 3800                                    # ms: so long the light does nothing to her then
 const LATE := 0.55                                     # of her HP: the second half
 const LEFT := 0.1                                      # of her HP, and it is over
 const BREAKS := 0.05                                   # of her HP: so much, and the ring breaks
@@ -89,6 +101,13 @@ var scarf := Lamplight.Scarf.new()
 var moths := Lamplight.Moths.new()
 var eyes := Lamplight.Eyes.new()
 var shade := Lamplight.Shade.new()
+var huge: Lamplight.Shade                              # what she throws, right at the light,
+var huge_way := 0.0                                    # and where to
+var came := Vector2.ZERO                               # where she was, seen from the light: which way, and how far
+var stays := false                                     # it has been struck: she stands where she is
+var times := 0
+var waves := 0
+var leave_way := 0.0
 var ring: Lamplight.Round
 var turn_i := 0
 var late := false
@@ -115,7 +134,7 @@ func _ready() -> void:
 	speed = 0.0
 	farewell = "Dawn"
 	lingers = 2.6
-	rest_ms = 900
+	rest_ms = 240
 	for p in Lamplight.PICTURES:
 		pages.append(Game.tex(Lamplight.SHEET % p))
 	for p: Dictionary in Game.data("npc/cast.json")["people"]:
@@ -273,18 +292,20 @@ func _enter(next: String) -> void:
 	struck = false
 	anim = ""
 	play(OWN[next][1])
-	shade.wakes = 0.0
+	if not next in LONG:
+		_sleeps()
 
 
 func _rest(ms: int) -> void:
 	marker.visible = false
 	scarf.visible = false
-	shade.wakes = 0.0
+	_sleeps()
 	super(ms)
 
 
 func _clears() -> void:
 	## All of them go.
+	_sleeps()
 	marker.visible = false
 	scarf.visible = false
 	for r in get_tree().get_nodes_in_group("round"):
@@ -307,6 +328,7 @@ func _next(hero: Hero) -> void:
 	if not late and hp <= max_hp * LATE:
 		late = true
 		turn_i = 0
+		rest_ms = 150
 	if _hugs(hero, PATIENT / 2):
 		return
 	var turns: Array = TURNS[int(late)]
@@ -314,7 +336,8 @@ func _next(hero: Hero) -> void:
 	turn_i += 1
 	match attack:
 		"shadow":
-			_enter("stirs")
+			times = 0
+			_stirs(hero, "stirs")
 		"round", "leave":
 			_enter("calls")
 		"scarf":
@@ -357,18 +380,20 @@ func _own(t: int, hero: Hero) -> void:
 				_enter("rises")
 		"rises":
 			if over:
-				_rest(600)
-		"stirs":
-			_face(Vector2.ZERO)
-			shade.move = "shadow"
-			shade.wakes = k * 0.999
+				_rest(250)
+		"stirs", "again":
+			_steps_up(k)
 			if over:
+				times += 1
 				_enter("wakes")
-				Game.shake(3, 220)
+				huge.wakes = 1.0
+				Game.shake(4, 260)
 		"wakes":
 			_face(Vector2.ZERO)
-			shade.wakes = 1.0
-			if over:
+			huge.at = global_position
+			if over and times < int(TIMES[int(late)]) and not hero.dead:
+				_stirs(hero, "again")
+			elif over:
 				_rest(rest_ms)
 		"opens":
 			marker.progress = k
@@ -384,7 +409,8 @@ func _own(t: int, hero: Hero) -> void:
 				struck = true
 				marker.land()
 				hugs = marker.holds(hero.global_position) and harms(hero, "embrace", global_position)
-				Game.shake(3, 160)
+				_grasps(30)
+				Game.shake(4, 200)
 			if over:
 				if hugs:
 					_rest(rest_ms)
@@ -395,13 +421,16 @@ func _own(t: int, hero: Hero) -> void:
 				_rest(rest_ms / 2)
 		"calls":
 			_face(Vector2.ZERO)
-			if attack == "round":
-				_hands_it_in()
+			_hands_it_in()
 			if over:
 				_calls(hero)
 		"calling":
 			_face(Vector2.ZERO)
-			if ms > 700 and not _folk() or over:
+			var waits: bool = attack == "leave" and waves < int(WAVES[int(late)]) and not hero.dead
+			if waits and ms >= waves * NEXT:
+				_leave()
+			if ms > 700 and not waits and not _folk() or over:
+				_clears()
 				_rest(rest_ms)
 		"sinks":
 			if over:
@@ -423,7 +452,7 @@ func _own(t: int, hero: Hero) -> void:
 		"slips":
 			if over:
 				hunts += 1
-				if hunts < (4 if late else 3) and not hero.dead:
+				if hunts < int(HUNTS_ON[int(late)]) and not hero.dead:
 					_hangs(hero)
 				else:
 					_comes_up(hero)
@@ -446,7 +475,7 @@ func _own(t: int, hero: Hero) -> void:
 			_face(Vector2.ZERO)
 			if over:
 				unburnt = t + AGAIN
-				_rest(260)
+				_rest(140)
 
 
 func _physics_process(dt: float) -> void:
@@ -519,6 +548,55 @@ func _drawing(loop: bool) -> int:
 	return shown[clampi(int(float(Game.now() - state_at) / float(OWN[state][0]) * shown.size()), 0, shown.size() - 1)]
 
 
+# ---- The Long Shadow
+
+func _sleeps() -> void:
+	if huge:
+		huge.wakes = 0.0                               # (and the hands in it go down)
+		square.shades.erase(huge)
+		huge = null
+
+
+func _stirs(hero: Hero, next: String) -> void:
+	## She comes between him and his light.
+	_sleeps()
+	_enter(next)
+	huge_way = ((hero.global_position + hero.velocity.limit_length(Hero.SPEED) * 0.27 - lamp.position) / GROUND).angle()
+	var q := (global_position - lamp.position) / GROUND
+	came = Vector2(q.angle(), q.length())
+	stays = false
+	huge = Lamplight.Shade.new()
+	huge.half = SPREADS
+	huge.huge = true
+	square.shades.append(huge)
+	_steps_up(0.0)
+
+
+func _steps_up(k: float) -> void:
+	## Round it, and up to it. Once it has been struck she stands where she is (she hasn't seen it), and what she throws falls elsewhere.
+	if lamp.fast > 30.0:
+		stays = true
+	if stays:
+		huge.at = global_position
+	else:
+		var u := k * k * (3.0 - 2.0 * k)
+		huge.at = lamp.position + Lamplight.toward(huge_way) * STEPS_UP
+		global_position = lamp.position + Lamplight.toward(came.x + angle_difference(came.x, huge_way) * u) * lerpf(came.y, STEPS_UP, u)
+	huge.wakes = clampf(k, 0.01, 0.999)
+	_face(Vector2.ZERO)
+
+
+func _grasps(many: int) -> void:
+	## And with her arms all of theirs close: the ground is full of hands.
+	var got := 0
+	for i in 300:
+		var d := ARMS * sqrt(randf())
+		var p := from + Lamplight.toward(randf() * TAU) * d
+		if got < many and d > 18.0 and marker.holds(p) and Lamplight.STONES.has_point(p):
+			Lamplight.Hand.comes(square, p, null, 0.0, 0.0, roundi(d))
+			got += 1
+
+
 # ---- Round and Round, and Everyone Leaves
 
 func _hands_it_in() -> void:
@@ -536,13 +614,18 @@ func _hands_it_in() -> void:
 
 func _calls(hero: Hero) -> void:
 	_enter("calling")
+	waves = 0
+	leave_way = ((hero.global_position - lamp.position) / GROUND).angle()
 	if attack == "round":
-		Lamplight.Round.comes(self, randf() * TAU, 1.0 if randf() < 0.5 else -1.0)
-		return
-	var to := ((hero.global_position - lamp.position) / GROUND).angle()
+		Lamplight.Round.comes(self, randf() * TAU, 1.0 if randf() < 0.5 else -1.0, false, late)
+
+
+func _leave() -> void:
+	## Eight of them, and then eight more where those have left room.
 	for i in 8:
-		var a := to + TAU * (i + 0.5) / 8.0
-		Lamplight.Townsman.comes(self, lamp.position + Lamplight.toward(a) * 26.0, i * 2 + 1, dir8(Vector2.from_angle(a)), (i * 3 % 8) * 110).leaves = true
+		var a := leave_way + TAU * (i + (0.0 if waves % 2 else 0.5)) / 8.0
+		Lamplight.Townsman.comes(self, lamp.position + Lamplight.toward(a) * SETS, i * 2 + 1 + waves, dir8(Vector2.from_angle(a))).leaves = true
+	waves += 1
 
 
 # ---- The Red Scarf
@@ -580,12 +663,17 @@ func _flies(hero: Hero, ms: int) -> void:
 	var gone := minf(long, ms * FLIES / 1000.0)
 	global_position = from + ((goal - from) / GROUND).normalized() * GROUND * gone
 	scarf.lies(global_position, goal, 1.0)
-	if Lamplight.far(lamp.position, global_position) < LANE:           # it stands in her way
+	if Game.now() >= hands_at:                         # and hands behind her, to either side
+		hands_at = Game.now() + 30
+		var side := ((goal - from) / GROUND).normalized().orthogonal() * GROUND
+		for q: float in [-1.0, 1.0]:
+			Lamplight.Hand.comes(square, global_position + side * q * randf_range(8.0, 28.0))
+	if Lamplight.far(lamp.position, global_position) < TOUCHES:        # it stands in her way
 		scarf.visible = false
 		if Game.now() >= unburnt:
 			burns()
 			return
-	if not struck and Lamplight.far(hero.global_position, global_position) < LANE and harms(hero, "scarf", from):
+	if not struck and Lamplight.far(hero.global_position, global_position) < LANE and marker.holds(hero.global_position) and harms(hero, "scarf", from):
 		struck = true
 	if gone >= long:
 		scarf.visible = false

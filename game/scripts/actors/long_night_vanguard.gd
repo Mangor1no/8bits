@@ -4,39 +4,40 @@ extends Boss
 ## What he meets there is the very thing that he hasn't got: a crowd that stands shoulder to shoulder, each one's shield over the next; and over it one whom they carry. What the fight is
 ## made of is in ranks.gd. The numbers are the preview page's, too (page/js/boss-data.js, combat-vanguard.js):
 ## The one rule: nothing gets through where somebody stands beside you. Only the last in a row has nobody (he is gold). Trip that one, and they go down like dominoes, to the captain, too.
-## Shoulder to Shoulder: a line, from him to the wall, goes round him like the hand of a clock.
-## Close Ranks: a ring round Lio; as long as it isn't shut, the ones beside the gap have nobody.
-## Follow the Banner: he runs, and they run after him, each in the steps of the one before; into their own file, too, if that is where Lio leads them.
-## The Gauntlet: two rows, and their spears cross behind Lio. He who gets to the end of it stands before one whom nobody covers.
-## Make Room!: for who stands too near.
+## Shoulder to Shoulder: two lines, from him to the wall, later three, go round him like the hands of a clock; and about turn.
+## Close Ranks: a ring round Lio; as long as it isn't shut, the ones beside the gap have nobody. They thrust, inwards, and then outwards.
+## Follow the Banner: he runs, and they run after him, two abreast, later three, each in the steps of the one before; into their own files, too, if that is where Lio leads them.
+## The Gauntlet: two rows, and their spears cross behind Lio, and before him two gates of them. He who gets to the end of it stands before one whom nobody covers.
+## Make Room!: for who stands too near. And more room; and more.
 ## How Many Waves? (from half his strength on): he goes down into the black water. Row after row comes down the street, with a gap in each, and he out of the last of them.
 
 ## The states of its moves: ms, the action, and which of its drawings are shown over that time (none: it loops).
 const OWN := {
-	"waits": [900, "rise", [0]],                       # an empty street, and black water in its drain
+	"waits": [700, "rise", [0]],                       # an empty street, and black water in its drain
 	"rises": [1000, "rise", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9]],
-	"walks": [7000, "walk", []],
-	"points": [560, "point_windup", [0, 1, 2]],
+	"walks": [5200, "walk", []],
+	"points": [505, "point_windup", [0, 1, 2]],
 	"halts": [332, "point", [0, 1, 2, 3]],
 	"wheels": [12000, "points", []],                   # (till the line has been round)
-	"gathers": [960, "charge_windup", [0, 1, 1, 2, 2]],
-	"runs": [6000, "charge", []],
-	"stops": [1500, "idle", []],                       # (till it has got to him)
+	"gathers": [842, "charge_windup", [0, 1, 1, 2, 2]],
+	"runs": [5000, "charge", []],
+	"stops": [1300, "idle", []],                       # (till it has got to him)
 	"lifts": [249, "raise_windup", [0, 1, 2]],
-	"closes": [6000, "raise", []],
+	"closes": [7600, "raise", []],
 	"invites": [9000, "points", []],
-	"swings": [600, "sweep_windup", [0, 1, 2]],
+	"swings": [640, "sweep_windup", [0, 1, 2]],
 	"sweeps": [415, "sweep", [0, 1, 2, 3, 4]],
+	"more": [180, "sweep_windup", [1, 2]],
 	"sinks": [830, "rise", [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]],
 	"waves": [40000, "rise", [0]],
 	"comes": [830, "rise", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]],
 	"leads": [20000, "walk", []],
 	"topples": [664, "topple", [0, 1, 2, 3, 4, 5, 6, 7]],
-	"dazed": [3000, "dazed", []],
+	"dazed": [2000, "dazed", []],
 	"again": [415, "again", [0, 1, 2, 3, 4]],
 }
 const STEP_MS := 83                                    # a drawing
-const HARM := {"wheel": 1.0, "ring": 1.25, "run": 1.15, "train": 0.6, "lane": 0.9, "sweep": 1.0, "wave": 0.8}
+const HARM := {"wheel": 0.9, "ring": 1.1, "run": 1.05, "train": 0.53, "lane": 0.8, "sweep": 0.93, "wave": 0.7}
 const TURNS := [["wheel", "ring", "train", "lane"], ["waves", "wheel", "train", "ring", "lane"]]                       # in turn; in the second half
 const SOFT := {"topples": 1.5, "dazed": 1.5, "again": 1.5}                                                             # so much a blow does then
 const HURT := {"one": 0.004, "falls": 0.03}            # of his HP: each of them who goes down, and he himself
@@ -44,15 +45,18 @@ const GROUND := Ranks.GROUND
 const HP := 1900
 const HUB := Vector2(120, 132)                         # the drain in the middle of the street
 const BOARD := Vector2(26, 14)                         # his shield: so far from its middle a sword meets it
-const WALKS := 88.0                                    # px a second, over the ground,
-const RUNS := 112.0                                    # and as he runs;
-const TURNS_BY := 2.9                                  # so far he can turn then, a second,
-const PASSES := 1500                                   # and so long he runs on, when he has run somebody down: ms
-const SWEEP := 88.0                                    # px over the ground: so far his banner goes round
-const CLOSE := 100.0                                   # who stands nearer than this
-const PATIENT := 5200                                  # is swept off, but not more often than this
+const WALKS := 119.0                                   # px a second, over the ground,
+const RUNS := 133.0                                    # and as he runs;
+const TURNS_BY := 3.6                                  # so far he can turn then, a second,
+const PASSES := 1260                                   # and so long he runs on, when he has run somebody down: ms
+const ROOMS := [96.0, 132.0, 168.0]                    # px over the ground: so far his banner goes round, then the black water that it sends out, and later that once more
+const UP := 64.0                                       # and so far as he comes up out of it
+const BROAD := 32.0                                    # so far to either side of his way it is red
+const CLOSE := 110.0                                   # who stands nearer than this
+const PATIENT := 3900                                  # is swept off, but not more often than this
 const ENDS := [122.0, 262.0]                           # px: the two ends of the Gauntlet
 const OPEN := 100.0                                    # px over the ground: from here Lio can get at him there
+const LINES := [2, 3]                                  # so many go round him
 
 var turn_i := 0
 var late := false                                      # it is his second half
@@ -64,9 +68,12 @@ var heading := 0.0                                     # over the ground, as he 
 var swept_at := 0
 var rang_at := 0
 var tripped_at := -1
+var about_at := -10000                                 # he has pointed the other way
+var rooms := 0                                         # so often he has made room
 var past := 0                                          # until then he runs on, to the middle of the street
 var fell := {}                                         # how often he has come down, and by what
 var times := 0                                         # so often the waves have come
+var beat := 0                                          # (his steps, as he runs)
 var met := Vector2.ZERO                                # where the last blow met him
 var street := Ranks.Street.new()
 var windows := Ranks.Windows.new()
@@ -77,7 +84,7 @@ func _ready() -> void:
 	speed = 0.0
 	high = 26.0
 	lingers = 5.2                                      # (the morning comes down the street)
-	rest_ms = 480
+	rest_ms = 220
 	for p in Ranks.PICTURES:
 		pages.append(Game.tex(Ranks.SHEET % p))
 	max_hp = HP
@@ -221,6 +228,7 @@ func _next(hero: Hero) -> void:
 	if not late and hp * 2 <= max_hp:
 		late = true
 		turn_i = 0
+		rest_ms = 150
 	if Ranks.far(hero.global_position, global_position) < CLOSE and Game.now() - swept_at > PATIENT:
 		attack = "sweep"
 	else:
@@ -245,7 +253,8 @@ func _next(hero: Hero) -> void:
 
 func _swings() -> void:
 	swept_at = Game.now()
-	marker.mark(global_position, SWEEP)
+	rooms = 0
+	marker.mark(global_position, ROOMS[0])
 	marker.lean = GROUND.y
 	_enter("swings")
 
@@ -271,9 +280,17 @@ func _own(t: int, hero: Hero) -> void:
 				struck = true
 				Game.shake(3, 400)
 				Ranks.splash(get_parent(), global_position + Vector2(0, 6), true)
+			if state == "comes" and marker.landed_at < 0:
+				marker.progress = k / 0.8
+				if k >= 0.8:                           # and it runs out from him
+					marker.land()
+					Ranks.surge(get_parent(), global_position, 0)
+					Game.shake(5, 260)
+					if marker.holds(hero.global_position):
+						harms(hero, "run", global_position)
 			if over:
 				if state == "rises":
-					_rest(420)
+					_rest(260)
 				else:
 					_enter("leads")
 		"walks":
@@ -299,6 +316,9 @@ func _own(t: int, hero: Hero) -> void:
 					d.goes()
 		"wheels":
 			var w := get_tree().get_first_node_in_group("drill") as Ranks.Wheel
+			var says := "point" if t - about_at < STEP_MS * 4 else "points"
+			if anim != says:                           # the other way!
+				play(says)
 			if w:
 				_face(Vector2.from_angle(w.angle))
 			elif ranks.is_empty() or over:
@@ -307,8 +327,8 @@ func _own(t: int, hero: Hero) -> void:
 			_looks(hero)
 			if not struck:
 				struck = true
-				Ranks.Train.forms(self, (global_position - hero.global_position) / GROUND, 17 if late else 14)
-			marker.mark(global_position, 20.0, hero.global_position - global_position)
+				Ranks.Train.forms(self, (global_position - hero.global_position) / GROUND, Ranks.Train.FILES[int(late)])
+			marker.mark(global_position, BROAD, hero.global_position - global_position)
 			marker.lean = GROUND.y
 			marker.aims = k < 0.7
 			marker.progress = k
@@ -330,7 +350,7 @@ func _own(t: int, hero: Hero) -> void:
 			_looks(hero)
 			if over:
 				_enter("closes")
-				Ranks.Ring.closes(self, hero.global_position)
+				Ranks.Ring.closes(self, hero.global_position, Ranks.Ring.BEATS[int(late)])
 		"closes":
 			_looks(hero)
 			if not _drills() and (ranks.is_empty() or over):
@@ -339,7 +359,7 @@ func _own(t: int, hero: Hero) -> void:
 			_looks(hero)
 			if not struck:
 				struck = true
-				Ranks.Lane.opens(self, hero, 176 if late else 192)
+				Ranks.Lane.opens(self, hero, int(late))
 			elif not _drills() and (ranks.is_empty() or over):
 				if Ranks.far(hero.global_position, global_position) < CLOSE:
 					_swings()                          # (too late)
@@ -352,15 +372,20 @@ func _own(t: int, hero: Hero) -> void:
 			if over:
 				dir = aim
 				_enter("sweeps")
-		"sweeps":
-			if not struck and ms >= STEP_MS:
+		"sweeps", "more":
+			var each := int(OWN["sweeps"][0]) + int(OWN["more"][0])
+			if state == "sweeps" and not struck and ms >= STEP_MS:
 				struck = true
-				marker.land()
-				Ranks.once(get_parent(), "swirl", Vector2i(176, 108), Vector2i(88, 62), global_position + Vector2(0, 1), dir, 1, 72)
-				Game.shake(4, 200)
-				if marker.holds(hero.global_position):
-					harms(hero, "sweep", global_position)
-			if over:
+				_sweeps(hero)
+			elif rooms and marker.landed_at < 0:
+				marker.progress = clampf((t - swept_at) / float(each), 0.0, 1.0)
+			if over and state == "more":
+				_looks(hero)
+				dir = aim
+				_enter("sweeps")
+			elif over and marker.landed_at < 0:
+				_enter("more")
+			elif over:
 				_rest(rest_ms)
 		"sinks":
 			if not struck:
@@ -370,12 +395,12 @@ func _own(t: int, hero: Hero) -> void:
 				sprite.visible = false
 				_enter("waves")
 				times += 1
-				Ranks.Waves.comes(self, 2 + times, hero.global_position.x)
+				Ranks.Waves.comes(self, 3 + times, hero.global_position.x)
 		"waves":
 			if not _drills() and ranks.is_empty():     # all of them are down: he has to come alone
 				comes_up(HUB)
 		"leads":
-			if Ranks.far(hero.global_position, global_position) < 24.0:
+			if Ranks.far(hero.global_position, global_position) < 32.0:
 				harms(hero, "run", global_position)
 			if not _drills():
 				_rest(rest_ms)
@@ -384,7 +409,8 @@ func _own(t: int, hero: Hero) -> void:
 				struck = true
 				Game.shake(5, 320)
 				Ranks.splash(get_parent(), global_position + Vector2(0, 5), true)
-				Ranks.shards(get_parent(), global_position, 9, Ranks.BRONZE + Ranks.IRON, 14.0, 16.0)
+				Ranks.surge(get_parent(), global_position, 0)
+				Ranks.shards(get_parent(), global_position, 14, Ranks.BRONZE + Ranks.IRON, 14.0, 16.0)
 			if over:
 				_enter("dazed")
 		"dazed":
@@ -398,7 +424,23 @@ func _own(t: int, hero: Hero) -> void:
 				struck = true
 				Ranks.splash(get_parent(), global_position + Vector2(0, 6), true)
 			if over:
-				_rest(260)
+				_rest(140)
+
+
+func _sweeps(hero: Hero) -> void:
+	## Make Room! And, before one has got one's breath back, more.
+	marker.land()
+	swept_at = Game.now()
+	Ranks.once(get_parent(), "swirl", Vector2i(200, 128), Vector2i(100, 74), global_position + Vector2(0, 1), dir, 1, 72)
+	Game.shake(4 + rooms, 200)
+	if rooms:
+		Ranks.surge(get_parent(), global_position, 1 + rooms)
+	if marker.holds(hero.global_position):
+		harms(hero, "sweep", global_position)
+	rooms += 1
+	if rooms < (3 if late else 2):
+		marker.mark(global_position, ROOMS[rooms])
+		marker.lean = GROUND.y
 
 
 func _there(hero: Hero) -> void:
@@ -424,13 +466,15 @@ func _physics_process(dt: float) -> void:
 
 
 func _striking() -> bool:
-	return OWN.has(state) and not state in ["waits", "walks", "points", "gathers", "swings", "lifts", "dazed"]
+	return OWN.has(state) and not state in ["waits", "walks", "points", "gathers", "swings", "more", "lifts", "dazed"]
 
 
 func _drawing(loop: bool) -> int:
 	if dead or not OWN.has(state):
 		return super(loop)
 	var shown: Array = OWN[state][2]
+	if anim == "point" and state == "wheels":
+		return clampi((Game.now() - about_at) / STEP_MS, 0, 3)
 	if shown.is_empty():
 		return super(true)
 	return shown[clampi(int(float(Game.now() - state_at) / float(OWN[state][0]) * shown.size()), 0, shown.size() - 1)]
@@ -446,10 +490,12 @@ func _lines_up(hero: Hero) -> void:
 	## Far enough from Lio that he sees what it is.
 	var way := [-1.0, 1.0][randi() % 2] as float
 	var to := ((hero.global_position - global_position) / GROUND).angle()
-	var from := snappedf(to - way * 2.2, Ranks.Wheel.STEP_)
+	var n: int = LINES[int(late)]
+	var from := snappedf(to - way * TAU * 0.7 / n, Ranks.Wheel.STEP_)
+	var about := [randi_range(8, 10), randi_range(3, 5)]             # so many steps are left when they turn about
 	_face(Vector2.from_angle(from))
-	for i in 2 if late else 1:
-		Ranks.Wheel.turns(self, from + PI * i, way, 250 if late else 290)
+	for i in n:
+		Ranks.Wheel.turns(self, from + TAU / n * i, way, 223 if late else 261, about)
 
 
 # ---- Follow the Banner
@@ -463,8 +509,11 @@ func _runs(hero: Hero, ms: int) -> void:
 	velocity = (to - global_position) * 60.0
 	_face(Vector2.from_angle(heading))
 	for ahead in [0.0, 24.0]:
-		if Ranks.far(hero.global_position, global_position + Ranks.toward(heading) * ahead) < 20.0 and harms(hero, "run", global_position):
+		if Ranks.far(hero.global_position, global_position + Ranks.toward(heading) * ahead) < 30.0 and harms(hero, "run", global_position):
 			past = Game.now() + PASSES
+	if ms / 126 != beat:                               # (through the black water)
+		beat = ms / 126
+		Ranks.splash(get_parent(), global_position + Vector2.from_angle(heading + PI / 2.0) * GROUND * (24.0 if beat % 2 else -24.0))
 
 
 func _halts() -> void:
@@ -523,6 +572,8 @@ func _topples() -> void:
 
 func comes_up(at: Vector2) -> void:
 	position = at
+	marker.mark(at, UP)
+	marker.lean = GROUND.y
 	aim = 2
 	dir = 2
 	sprite.visible = true

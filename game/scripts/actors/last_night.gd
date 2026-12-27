@@ -7,10 +7,10 @@ extends Boss
 ## Fist on the Table: BOOM! The ring runs out, the oval wall throws it back, and all of it comes together on the Listening Stone, right across the hall. Whoever strikes it
 ## there answers: HEY! And that is something it has never heard: it holds its ears shut. Unanswered it bursts, and goes home the way it came.
 ## Off the Table: its arm, all round; and half a second later its arm's echo, from the other side.
-## Boom, Boom, Boom: its fist comes down on Lio, and then a smaller one, and then a smaller one still.
-## Everybody Shouting: the six stand at their seats, and what they shout flies to and fro through the hall. One of them is quiet, and would like to say something: go and listen.
-## Their lamp burns from then on, and they shout no more.
-## Point by Point: the six medals off its chain fly along the brass in the floor, and all come together on the Stone, too. Struck there, they fly home.
+## Boom, Boom, Boom: its fist comes down on Lio, and before that is over a smaller one where he is going, and a smaller one still, five of them.
+## Everybody Shouting: the six stand at their seats, and shout, all of them at once, again and again; and what they shout comes back from the wall in two. One of them is quiet, and
+## would like to say something: go and listen. Their lamp burns from then on, and they shout no more.
+## Point by Point: the six medals off its chain fly along the brass in the floor, and then their echoes between it, and all come together on the Stone, too. Struck there, they fly home.
 ## The Last Word (from half its strength on): both fists, and every light goes out as its word runs through the hall. The answer brings the light back; but it has to have the last
 ## word, and answers again, and quicker. The third time it doesn't know what to say.
 
@@ -18,54 +18,64 @@ extends Boss
 const OWN := {
 	"waits": [1000, "rise", [0]],                      # a table in an empty hall
 	"rises": [1000, "rise", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9]],
-	"raises": [668, "shout_windup", [0, 1, 2, 3]],
+	"raises": [716, "shout_windup", [0, 1, 2, 3]],
 	"shouts": [498, "shout", [0, 1, 2, 3, 4, 5]],
 	"leans": [6000, "idle", []],                       # (till it has come back)
 	"hears": [332, "heard", [0, 1, 2, 3]],
-	"deaf": [2900, "deaf", []],
+	"deaf": [2300, "deaf", []],
 	"recovers": [249, "recover", [0, 1, 2]],
-	"swings": [560, "sweep_windup", [0, 1, 2]],
+	"swings": [741, "sweep_windup", [0, 1, 2]],
 	"sweeps": [415, "sweep", [0, 1, 2, 3, 4]],
-	"echoes": [600, "idle", []],
-	"aims": [640, "reach_windup", [0, 1, 1, 2]],
+	"echoes": [540, "idle", []],
+	"aims": [690, "reach_windup", [0, 1, 1, 2]],
 	"reaches": [332, "reach", [0, 1, 2, 3]],
-	"lies": [2050, "reach", [3]],                      # its hand is out there
+	"lies": [1600, "reach", [3]],                      # its hand is out there
 	"beckons": [249, "call_windup", [0, 1, 2]],
 	"calls": [8600, "call", []],
 	"struck": [249, "struck", [0, 1, 2]],
-	"dizzy": [2700, "dizzy", []],
+	"dizzy": [2150, "dizzy", []],
 	"counts": [900, "sweep_windup", [0, 1, 1, 2, 2]],
 	"flings": [415, "sweep", [0, 1, 2, 3, 4]],
-	"rears": [900, "both_windup", [0, 1, 2, 3, 3]],
+	"once_more": [300, "sweep_windup", [1, 2]],
+	"rears": [1010, "both_windup", [0, 1, 2, 3, 3]],
 	"both": [498, "both", [0, 1, 2, 3, 4, 5]],
 	"volleys": [332, "volley", [0, 1, 2, 3]],
 }
 const STEP_MS := 83                                    # a drawing
-const HARM := {"boom": 1.1, "shout": 0.75, "weak": 0.45, "burst": 1.0, "sweep": 1.0, "swept": 0.6, "fist0": 1.2, "fist1": 0.9, "fist2": 0.6, "balloon0": 0.6, "balloon1": 0.45, "balloon2": 0.3, "medal": 0.7}
+const HARM := {"boom": 1.1, "shout": 0.7, "weak": 0.4, "burst": 0.9, "sweep": 1.0, "swept": 0.55, "fist0": 1.1, "fist1": 0.85, "fist2": 0.7, "fist3": 0.55, "fist4": 0.45, "balloon0": 0.5, "balloon1": 0.35, "medal": 0.6}
 const TURNS := [["shout", "reach", "call", "shout", "fling"], ["night", "reach", "call", "night", "fling"]]           # in turn; in the second half
 const SOFT := {"hears": 1.5, "deaf": 1.5, "recovers": 1.5, "struck": 1.5, "dizzy": 1.5, "lies": 1.25}                 # so much a blow does then
-const HURT := {"heard": 0.06, "last": 0.12, "medals": 0.08, "seat": 0.04}                                              # of its HP: what an answer does to it
+const HURT := {"heard": 0.05, "last": 0.1, "medals": 0.065, "seat": 0.04}                                              # of its HP: what an answer does to it
 const GROUND := Whispers.GROUND
 const TABLE := Whispers.TABLE
 const STONE := Whispers.STONE
 const HP := 1800
 const START := Vector2(120, 240)
 const BOARD := Vector2(27, 14)                         # the table: so far from its middle a sword meets it
-const BANG := 48.0                                     # px over the ground: so far its fist on the table is felt,
-const ARM := 100.0                                     # so far its arm goes round,
-const ROUND := 1.78                                    # and so far to either side
-const SPEAKS := 165.0                                  # px a second, over the ground: its word,
-const WEAKLY := 150.0                                  # what goes home unanswered,
-const ANSWERS := 215.0                                 # and an answer
+const BANG := 92.0                                     # px over the ground: so far its fist on the table is felt,
+const BOTH := 110.0                                    # and both of them;
+const ARM := 132.0                                     # so far its arm goes round,
+const ROUND := 1.78                                    # and so far to either side,
+const BACKS := [1, 2]                                  # and so often that comes back
+const SPEAKS := 184.0                                  # px a second, over the ground: its word,
+const WEAKLY := 166.0                                  # what goes home unanswered,
+const ANSWERS := 238.0                                 # and an answer
 const QUICKER := 1.2                                   # and so much with each word that comes after
 const LAST := 2                                        # so often it answers back
 const HOLDS := 950                                     # ms: so long it stands on the Stone
-const PAUSES := [560, 440]                             # ms from one fist to the next
+const FISTS := [740, 573, 505, 446, 396]               # ms: so long each fist is on its way;
+const SOON := 472                                      # so soon the second one sets out,
+const AFTER := 320                                     # so long after that the next,
+const STAYS := [674, 404]                              # and so long its other one lies there, and an echo
+const HAUNTS := [1263, 1937]                           # ms: in its second half one comes by itself, as the hall waits for its word, and as they shout
+const SALVOS := [2, 3]                                 # so often the medals fly,
+const SALVO := 715                                     # ms: and so long after one another
+const MANY := [5, 8]                                   # so many shout at once, at least
 const LISTENS := 600.0                                 # ms: as long as that Lio listens
 const NEARBY := 62.0                                   # px over the ground, from where one stands to listen
-const EACH := 2500                                     # ms: so often one of them shouts
+const EACH := 1900                                     # ms: so often they shout
 const LOUDER := 380                                    # ms: so much longer it holds its ears for each who has been heard
-const CLOSE := 100.0                                   # px over the ground: who stands nearer than this
+const CLOSE := 118.0                                   # px over the ground: who stands nearer than this
 const PATIENT := 5600                                  # is swept off, but not more often than this
 
 var turn_i := 0
@@ -78,6 +88,9 @@ var met := TABLE                                       # where the last blow met
 var hand: Whispers.Fist                                # its own, out there
 var fists := 0
 var fist_at := 0
+var backs := 0                                         # so often its arm will come back yet
+var salvo := 0
+var home := 0                                          # which of the medals hang over the Stone (bits)
 var quiet: Whispers.Seat                               # who would like to say something
 var seats: Array[Whispers.Seat] = []
 var stone := Whispers.Stone.new()
@@ -91,7 +104,7 @@ func _ready() -> void:
 	speed = 0.0
 	high = 22.0
 	lingers = 5.4                                      # (its signs light up, one after another)
-	rest_ms = 460
+	rest_ms = 260
 	for p in Whispers.PICTURES:
 		pages.append(Game.tex(Whispers.SHEET % p))
 	max_hp = HP
@@ -146,7 +159,7 @@ func nearest(at: Vector2) -> Vector2:
 	## A sword meets it anywhere round the table; and on its fist, where that lies.
 	var best := _edge(at, global_position, BOARD)
 	if is_instance_valid(hand) and hand.lies():
-		var q := _edge(at, hand.position, Vector2(14, 8))
+		var q := _edge(at, hand.position, Vector2(18, 10))
 		if q.distance_to(at) < best.distance_to(at):
 			best = q
 	return best
@@ -182,7 +195,7 @@ func take_hit(dmg: int, at: Vector2, tier: Dictionary, stun_ms := 0) -> void:
 	if dead or not here():
 		return
 	met = global_position
-	if is_instance_valid(hand) and hand.lies() and nearest(at).distance_to(hand.position) < 18.0:
+	if is_instance_valid(hand) and hand.lies() and nearest(at).distance_to(hand.position) < 22.0:
 		met = hand.position
 	var t := maxi(stop_until, Game.now())
 	super(roundi(dmg * float(SOFT.get(state, 1.0))), at, tier, stun_ms)
@@ -229,6 +242,7 @@ func _next(hero: Hero) -> void:
 	if not late and hp * 2 <= max_hp and not _busy():
 		late = true
 		turn_i = 0
+		rest_ms = 170
 	if Whispers.far(hero.global_position, TABLE) < CLOSE and Game.now() - swept_at > PATIENT:
 		attack = "sweep"
 	else:
@@ -247,22 +261,25 @@ func _next(hero: Hero) -> void:
 			marker.lean = GROUND.y
 			_enter("raises")
 		"night":
-			marker.mark(TABLE, BANG * 1.2)
+			marker.mark(TABLE, BOTH)
 			marker.lean = GROUND.y
 			last_words = LAST
 			_enter("rears")
 		"sweep":
 			swept_at = Game.now()
+			backs = BACKS[int(late)]
 			_enter("swings")
 			_fans(hero)
 		"reach":
-			hand = Whispers.Fist.falls(self, 0, hero.global_position, int(OWN["aims"][0]) + 60, 260)
+			hand = Whispers.Fist.falls(self, 0, hero.global_position, FISTS[0], 260)
 			fists = 1
+			fist_at = Game.now() + SOON
 			_enter("aims")
 		"call":
 			_enter("beckons")
 		"fling":
-			ways.progress = 0.0
+			salvo = 0
+			ways.tells(0, int(OWN["counts"][0]))
 			_enter("counts")
 
 
@@ -316,6 +333,8 @@ func _own(t: int, hero: Hero) -> void:
 					_enter("leans")
 		"leans":
 			_looks(hero)
+			if _busy():
+				_haunts(HAUNTS[0], hero)
 			if over or not _busy():
 				_rest(rest_ms)
 		"volleys":
@@ -350,22 +369,25 @@ func _own(t: int, hero: Hero) -> void:
 			marker.progress = k
 			if over:
 				_sweeps(hero, true)
-				_rest(rest_ms)
+				backs -= 1
+				if backs > 0:
+					_enter("echoes")
+					_fans(null)
+				else:
+					_rest(rest_ms)
 		"aims":
 			_looks(hero)
+			_echoes(hero)
 			if over:
 				dir = aim
 				_enter("reaches")
 		"reaches":
+			_echoes(hero)
 			if over:
 				_enter("lies")
-				fist_at = Game.now() + PAUSES[0] - int(OWN["reaches"][0])
 		"lies":
 			_looks(hero)
-			if fists < 3 and t >= fist_at:
-				Whispers.Fist.falls(self, fists, hero.global_position, PAUSES[fists - 1])
-				fist_at = t + PAUSES[fists - 1] + 60
-				fists += 1
+			_echoes(hero)
 			if over:
 				_lets_go()
 				Whispers.puff(get_parent(), global_position + Vector2.from_angle(dir * PI / 4.0) * Vector2(24, 12) + Vector2(0, -16), 1)
@@ -375,6 +397,7 @@ func _own(t: int, hero: Hero) -> void:
 				_calls(hero)
 		"calls":
 			_looks(hero)
+			_haunts(HAUNTS[1], hero)
 			_goes_round(hero, t)
 			if state == "calls" and over:
 				_hush()
@@ -385,7 +408,6 @@ func _own(t: int, hero: Hero) -> void:
 		"counts":
 			if k < 0.6:
 				_looks(hero)
-			ways.progress = k
 			if over:
 				dir = aim
 				_enter("flings")
@@ -393,9 +415,18 @@ func _own(t: int, hero: Hero) -> void:
 			if not struck and ms >= STEP_MS:
 				struck = true
 				ways.lands()
-				Whispers.Medals.fly(self)
+				Whispers.Medals.fly(self, salvo % 2)
+				salvo += 1
+				if salvo < SALVOS[int(late)]:          # and as they fly the floor turns red between them
+					ways.tells(salvo % 2, SALVO)
 			if over:
-				_rest(rest_ms)
+				if salvo < SALVOS[int(late)]:
+					_enter("once_more")
+				else:
+					_rest(rest_ms)
+		"once_more":
+			if over:
+				_enter("flings")
 
 
 
@@ -407,7 +438,7 @@ func _physics_process(dt: float) -> void:
 
 
 func _striking() -> bool:
-	return OWN.has(state) and not state in ["waits", "rises", "raises", "leans", "deaf", "recovers", "swings", "aims", "calls", "beckons", "dizzy", "counts", "rears"]
+	return OWN.has(state) and not state in ["waits", "rises", "raises", "leans", "deaf", "recovers", "swings", "aims", "calls", "beckons", "dizzy", "counts", "once_more", "rears"]
 
 
 func _drawing(loop: bool) -> int:
@@ -428,11 +459,12 @@ func _speaks(hero: Hero, fast: float) -> void:
 	if marker.visible and marker.holds(hero.global_position):
 		harms(hero, "boom", global_position)
 	Game.shake(7 if night else 5, 380)
-	Whispers.once(get_parent(), "boom", Vector2i(160, 104), Vector2i(80, 68), TABLE + Vector2(0, 1), 0, 1, 66)
-	Whispers.shards(get_parent(), TABLE, 10, Whispers.LOUD + Whispers.SMOKE, 18.0, 20.0)
+	Whispers.booms(get_parent(), TABLE, 0 if state == "both" else 1)
+	Whispers.shards(get_parent(), TABLE, 16, Whispers.LOUD + Whispers.SMOKE, 18.0, 44.0)
 	Whispers.say(get_parent(), TABLE + Vector2(0, -66), "BOOM!")
 	var s := Whispers.Sound.goes(self, TABLE, Whispers.Sound.SHOUT, fast)
 	if night:
+		fist_at = Game.now() + 760
 		gloom.falls(s)
 
 
@@ -441,9 +473,15 @@ func arrives(what: Node) -> void:
 	if dead:
 		return
 	if what is Whispers.Medals:
-		if what.speed > 0.0:
-			Whispers.Knot.ties(self, "medals", HOLDS)
-		elif what.gold:                                # there it has its six points back
+		var all := get_tree().get_nodes_in_group("whisper").filter(func(w): return not w.is_queued_for_deletion())
+		var knots := all.filter(func(w): return w is Whispers.Knot)
+		if what.speed > 0.0 and not knots.is_empty():
+			home |= 1 << what.row
+			knots[0].more()
+		elif what.speed > 0.0:
+			home = 1 << what.row
+			Whispers.Knot.ties(self, "medals", HOLDS + SALVO * (SALVOS[int(late)] - 1))
+		elif what.gold and not all.any(func(w): return w is Whispers.Medals and w.gold):             # there it has its six points back
 			_lets_go()
 			_hush()
 			Whispers.shards(get_parent(), TABLE, 18, Whispers.GOLD, 30.0, 18.0)
@@ -473,7 +511,12 @@ func answered(knot: Whispers.Knot) -> void:
 		if s.heard and s.part == "":
 			s.does("heard")
 	if knot.what == "medals":
-		Whispers.Medals.fly(self, true, true)
+		for m in get_tree().get_nodes_in_group("whisper"):
+			if m is Whispers.Medals:
+				m.turns()
+		for row in 2:
+			if home >> row & 1:
+				Whispers.Medals.fly(self, row, true, true)
 	else:
 		var s := Whispers.Sound.goes(self, STONE, Whispers.Sound.ANSWER, ANSWERS * quicker)
 		if gloom.there():
@@ -484,7 +527,13 @@ func unanswered(knot: Whispers.Knot) -> void:
 	last_words = 0
 	quicker = 1.0
 	if knot.what == "medals":
-		Whispers.Medals.fly(self, true)
+		var late_ := 0.0
+		for row in 2:
+			if home >> row & 1:                        # (one after the other, as they came)
+				get_tree().create_timer(late_).timeout.connect(func():
+					if is_inside_tree() and not dead:
+						Whispers.Medals.fly(self, row, true))
+				late_ += SALVO / 1000.0
 	else:
 		Whispers.Sound.goes(self, STONE, Whispers.Sound.WEAK, WEAKLY)
 
@@ -505,7 +554,7 @@ func _hears() -> void:
 func _sweeps(hero: Hero, back: bool) -> void:
 	struck = true
 	marker.land()
-	Whispers.once(get_parent(), "arc", Vector2i(224, 112), Vector2i(112, 62), TABLE + Vector2(0, 1), dir + (8 if back else 0), 1, 72)
+	Whispers.once(get_parent(), "arc", Vector2i(296, 148), Vector2i(148, 82), TABLE + Vector2(0, 1), dir + (8 if back else 0), 1, 72)
 	Game.shake(2 if back else 4, 200)
 	if marker.holds(hero.global_position):
 		harms(hero, "swept" if back else "sweep", global_position)
@@ -516,15 +565,38 @@ func _sweeps(hero: Hero, back: bool) -> void:
 func _lets_go() -> void:
 	## Its fists are smoke again.
 	marker.visible = false
-	ways.progress = -1.0
+	ways.clears()
+	fists = 0
 	for f in get_tree().get_nodes_in_group("fist"):
 		f.goes()
+
+
+func _echoes(hero: Hero) -> void:
+	## A smaller one, where he is going, before the last one has come down. (In its second half its other fist comes after them all.)
+	if fists == 0 or fists >= FISTS.size() + int(late) or Game.now() < fist_at:
+		return
+	var size := fists % FISTS.size()
+	Whispers.Fist.falls(self, size, _ahead(hero, FISTS[size] * 0.4), FISTS[size], 0, STAYS[int(size > 0)])
+	fist_at = Game.now() + AFTER
+	fists += 1
+
+
+func _haunts(every: int, hero: Hero) -> void:
+	## And what it has said before comes down on him by itself.
+	if late and Game.now() >= fist_at:
+		fist_at = Game.now() + every
+		Whispers.Fist.falls(self, 2, _ahead(hero, 200.0), FISTS[2] + 100, 0, 390)
+
+
+static func _ahead(hero: Hero, ms: float) -> Vector2:
+	return hero.global_position + hero.velocity.limit_length(76.0) * ms / 1000.0
 
 
 # ---- Everybody Shouting
 
 func _calls(hero: Hero) -> void:
 	_enter("calls")
+	fist_at = Game.now() + 1600
 	quiet = null
 	for s in seats:                                    # the one who is furthest from him
 		if not s.heard and (quiet == null or Whispers.far(s.position, hero.global_position) > Whispers.far(quiet.position, hero.global_position)):
@@ -534,17 +606,20 @@ func _calls(hero: Hero) -> void:
 		s.listened = 0.0
 		s.does("comes")
 		if not s.heard and s != quiet:
-			s.shouts_at = Game.now() + 700 + n * EACH / 5
+			s.shouts_at = Game.now() + 540 + n * 60
 			n += 1
 
 
 func _goes_round(hero: Hero, t: int) -> void:
+	var many := ceili(float(MANY[int(late)]) / maxi(1, seats.filter(func(s): return not s.heard and s != quiet).size()))
 	for s in seats:
 		if s.part == "comes" and t - s.since >= Whispers.Seat.COMES:
 			s.does("quiet" if s == quiet else "looks" if s.heard else "shouts")
 		elif s.part == "shouts" and t >= s.shouts_at:
 			s.shouts_at = t + EACH
-			Whispers.Balloon.flies(self, Whispers.within(s.position, 0.97), hero.global_position)
+			var from := Whispers.within(s.position, 0.96)
+			for i in many:
+				Whispers.Balloon.flies(self, from, ((hero.global_position - from) / GROUND).rotated((i - (many - 1) / 2.0) * 0.3))
 	if quiet and quiet.part == "quiet":
 		var by := Whispers.far(hero.global_position, quiet.inside()) < NEARBY * 0.5 and hero.sprite.position.y >= 0.0
 		quiet.listened = maxf(0.0, quiet.listened + (1.0 if by else -0.6) * get_physics_process_delta_time() * 1000.0)

@@ -1,6 +1,6 @@
 // Keeper of the Light preview page: the Shadows of Despair's moves. It is a memory of Aldric's: the square before Concord's shut doors, his lantern on the stones, and round it shadows
 // shaped like everyone he loves, all with their backs to him. The one rule: a shadow falls away from the light, always. So she stands behind it wherever it goes, and a blow from behind
-// goes through her as through smoke. Either Lio goes round her, into her shadow, or he sends the lantern through her: she never sees it come, for she never looks at it. The same moves
+// goes through her as through smoke. The nearer she comes to it, the larger is her shadow. Either Lio gets before her, or he sends the lantern through her: she never sees it come, for she never looks at it. The same moves
 // as in the game, with its measures (game/scripts/actors/shadows_of_despair.gd, lamplight.gd, shaders/lamplight.gdshader; pictures: art/src/handdrawn/despair/things.py). Lio walks here
 // at 64 px a second, there at 76: so whatever he has to walk out of, or to, takes its time here, and what goes round or runs is slower, by as much. What it shares with other fights is in
 // combat-bedtime.js, combat-troll.js, combat-scorpion.js and combat-vanguard.js. Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
@@ -10,28 +10,30 @@ const DS_SHAPES = ['longshadow', 'comehere', 'roundandround', 'everyoneleaves', 
 const DS_PIC = Object.fromEntries(['floor', 'folk', 'lantern', 'hand', 'moth', 'glow', 'puff', 'slash', 'page', 'word'].map(k => [k, `enemies/despair-${k}.png`])), DS_BOOK = 'npc/cleansed/the-book.png';
 // her states: ms, the action, and which of its drawings are up over that time (null: it loops)
 const DS_OWN = {
-  waits: [900, 'rise', [0]], rises: [830, 'rise', [0, 0, 1, 2, 3, 4, 4, 4]], stirs: [950, 'call_windup', [0, 1, 2, 2]], wakes: [640, 'call', null], opens: [855, 'embrace_windup', [0, 1, 2, 3, 3]],
-  closes: [332, 'embrace', [0, 1, 2, 3]], empty: [2250, 'empty', null], calls: [500, 'call_windup', [0, 1, 2]], calling: [14000, 'call', null], sinks: [415, 'fade', [0, 1, 2, 3, 4]],
-  hangs: [770, 'fade', [4]], flies: [1100, 'dash', null], slips: [166, 'fade', [3, 4]], comes: [415, 'rise', [0, 1, 2, 3, 4]], breathes: [1660, 'empty', null], gathers: [415, 'fade', [0, 1, 2, 3, 4]],
-  enters: [415, 'rise', [0, 1, 2, 3, 4]], alone: [14000, 'idle', null], burns: [332, 'burnt', [0, 1, 2, 3]], dazed: [2850, 'dazed', null],
+  waits: [900, 'rise', [0]], rises: [830, 'rise', [0, 0, 1, 2, 3, 4, 4, 4]], stirs: [950, 'call_windup', [0, 1, 2, 2]], again: [690, 'call_windup', [1, 2, 2]], wakes: [500, 'call', null], opens: [950, 'embrace_windup', [0, 1, 2, 3, 3]],
+  closes: [332, 'embrace', [0, 1, 2, 3]], empty: [1500, 'empty', null], calls: [500, 'call_windup', [0, 1, 2]], calling: [14000, 'call', null], sinks: [415, 'fade', [0, 1, 2, 3, 4]],
+  hangs: [690, 'fade', [4]], flies: [1100, 'dash', null], slips: [166, 'fade', [3, 4]], comes: [415, 'rise', [0, 1, 2, 3, 4]], breathes: [1200, 'empty', null], gathers: [415, 'fade', [0, 1, 2, 3, 4]],
+  enters: [415, 'rise', [0, 1, 2, 3, 4]], alone: [14000, 'idle', null], burns: [332, 'burnt', [0, 1, 2, 3]], dazed: [2100, 'dazed', null],
   end_gust: [900, 'burnt', [0, 1, 2, 3, 3, 3, 3]], end_walks: [1900, 'walk', null], end_looks: [2700, 'death', [0, 1, 2, 3, 4, 5, 5, 5, 5, 6, 7, 6, 7, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14]], end_kneels: [2300, 'death', [14]],
   end_book: [4500, 'death', [14]], end_yes: [1700, 'death', [14]], end_stands: [700, 'death', [14]], end_swings: [900, 'death', [14]], end_dawns: [2100, 'death', [14]], end_page: [2000, 'death', [14]], end_words: [2300, 'death', [14]],
 };
 const DS_GONE = ['waits', 'rises', 'hangs', 'slips', 'gathers', 'enters'], DS_HUNTS = ['sinks', 'hangs', 'flies', 'slips'], DS_CALM = ['calls', 'calling'];           // nobody can strike her then; the light is low, and there are no hands in the dark, for there is she; she keeps behind it
 const DS_TURNS = [['shadow', 'round', 'shadow', 'scarf', 'shadow', 'leave'], ['alone', 'shadow', 'round', 'scarf', 'shadow', 'leave']];                                // in turn; in the second half
 const DS_OPEN = { empty: 1.5, breathes: 1.5, burns: 1.5, dazed: 1.5 }, DS_ALL_ROUND = ['burns', 'dazed'], DS_SMOKE = 0.25, DS_HURT = { burns: 0.03, faced: 0.006 };  // so much a blow does then; then from everywhere; from behind; and of her HP: the light through her, and one of them looked in the face
-const DS_STEP = 83, DS_MIDDLE = [120, 166], DS_ROOM = [-44, 84, 284, 262], DS_RINGS = [-10, 102, 250, 248], DS_FIELD = [-60, 58, 300, 290], DS_STONES = [-72, 42, 312, 298];   // ms: a drawing; the sun in the stones; so far from the walls that one gets before her; that there is room for all of them round the light; as far as she flies; where somebody can stand
-const DS_NEAREST = 56, DS_FARTHEST = 110, DS_GLIDES = 0.056, DS_DRIFTS = 0.0169, DS_MOST = 210, DS_LEAST = 120, DS_LOW = 46, DS_EACH = 0.1, DS_EASES = 0.19;           // px over the ground: how near she keeps to the light, and how far; px a ms; degrees a ms, to where Lio isn't; so far the lantern shines at first, at last, and while she hunts; so much of it one of them takes along
-const DS_BODY = [9, 5], DS_ARMS = 46, DS_WIDE = 71.6, DS_LUNGE = 22, DS_PATIENT = 1070, DS_LONELY = 9000, DS_FLIES = 0.337, DS_LANE = 18, DS_AGAIN = 3500, DS_BREAKS = 0.05, DS_BITES = 740;   // she stands on so much ground; as far as she reaches, and so far to either side; ms he can stand before her, and from one embrace to the next; px a ms; half as wide as her way; ms the light does nothing to her then; of her HP: the ring breaks; ms he can stand in the night
+const DS_STEP = 83, DS_MIDDLE = [120, 166], DS_ROOM = [-44, 84, 284, 262], DS_RINGS = [12, 102, 228, 248], DS_FIELD = [-60, 58, 300, 290], DS_STONES = [-72, 42, 312, 298];   // ms: a drawing; the sun in the stones; so far from the walls that one gets before her; that there is room for all of them round the light; as far as she flies; where somebody can stand
+const DS_NEAREST = 56, DS_FARTHEST = 110, DS_GLIDES = 0.056, DS_DRIFTS = 0.0169, DS_MOST = 210, DS_LEAST = 120, DS_LOW = 46, DS_EACH = 0.06, DS_EASES = 0.19;           // px over the ground: how near she keeps to the light, and how far; px a ms; degrees a ms, to where Lio isn't; so far the lantern shines at first, at last, and while she hunts; so much of it one of them takes along
+const DS_STEPS_UP = 24, DS_SPREADS = 14, DS_TIMES = [2, 3], DS_LONG_STATES = ['stirs', 'again', 'wakes'], DS_HUNTS_ON = [4, 6], DS_WAVES = [2, 3];                    // px over the ground from the light: there she stands for the Long Shadow, and with her arms open she is so wide, to either side; so often it gets up; so often she comes for him; so many times eight of them leave
+const DS_BODY = [9, 5], DS_ARMS = 84, DS_WIDE = 71.6, DS_LUNGE = 24, DS_PATIENT = 800, DS_LONELY = 5500, DS_FLIES = 0.42, DS_LANE = 30, DS_TOUCHES = 18, DS_AGAIN = 4500, DS_BREAKS = 0.05, DS_BITES = 740;   // she stands on so much ground; as far as she reaches, and so far to either side; ms he can stand before her, and from one embrace to the next; px a ms; half as wide as her way; so near the lantern is in it; ms the light does nothing to her then; of her HP: the ring breaks; ms he can stand in the night
 const DS_LAMP = { sets: 0.205, slows: 0.0002, room: [-54, 62, 294, 284], aims: 24, near: 14 };                                                                       // px a ms, over the ground, and so much less each ms; so nearly at her is at her; so near its light goes through her
-const DS_ROUND = { fast: 0.0241, warns: 1300, lasts: 9000, far: 40, shut: 46, gap: 20.6, beside: 19.5 }, DS_LEAVES = 0.0253, DS_WALKS_OVER = 11;                     // degrees a ms; ms; px; half as wide as what the ten leave open, and so far from its middle stands she
+const DS_ROUND = { fast: 0.034, shuts: 0.029, warns: 1200, lasts: 8200, far: 40, out: 84, half: 9.5, shut: 46, gap: 20.6, beside: 19.5 };                             // degrees a ms, and the ten; ms; px: so far from the light they go round, and later six more, so wide; half as wide as what the ten leave open, and so far from its middle stands she
+const DS_LEAVES = 0.04, DS_FROM = 32, DS_SETS_OFF = 1000, DS_NEXT = 1500, DS_WALKS_OVER = 14;                                                                        // px a ms; from there; ms they stand first, and to the next eight
 const DS_LAST = [134, 192], DS_KNEES = [117, 191], DS_BESIDE_HIM = [119, 150];                                                                                      // where the lantern is at the end, where he is, and what comes to him then
 const DS_BLOWS = { shadow: [60, 0], embrace: [60, 40], round: [60, 0], leave: [42, 0], scarf: [60, 40], ring: [36, 0], night: [48, 0] };                             // how far, and how high, it throws Lio
 const DS_LIT = 0, DS_ASLEEP = 1, DS_WAKES = 2, DS_AWAKE = 3, DS_NIGHT = 4, DS_THEIRS = 0, DS_HIS = 1, DS_INK = 2;                                                    // what it is like where somebody stands; who says it: the shadows, he, or the Book
 const DS_LETTERS = "ABCDEFGHIKLMNOPRSTUVWY.,?'", DS_LONG = [5, 4, 4, 5, 4, 4, 5, 5, 1, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5, 5, 1, 2, 4, 1], DS_SCARF = ['#4e1220', '#8a1e2a', '#c43034', '#ee5a48'];
 
 const dsOf = () => cb.square ??= { on: false, late: false, turn: 0, lamp: null, shades: [], hers: { x: 0, y: 0, half: 9, wakes: 0, move: 'shadow', at: 0 }, his: { x: 0, y: 0, half: 4, wakes: 0 }, wide: 170, stolen: 0, shines: 0, near: 0, hugged: -1e9, hugs: false,
-  from: DS_MIDDLE, goal: DS_MIDDLE, hunts: 0, unburnt: 0, burnt: 0, ring: null, hp0: 0, glides: false, hit: 0, dark: -1, darkAt: 0, handsAt: 0, mark: null, moths: [0, 72, 144, 216, 288], swarm: null, greys: null, dawns: null, book: null, lio: null, sees: null, plan: 'face' };
+  from: DS_MIDDLE, goal: DS_MIDDLE, hunts: 0, unburnt: 0, burnt: 0, ring: null, hp0: 0, glides: false, hit: 0, dark: -1, darkAt: 0, handsAt: 0, mark: null, long: null, stays: false, moths: [0, 72, 144, 216, 288], swarm: null, greys: null, dawns: null, book: null, lio: null, sees: null, plan: 'face' };
 const dsIt = () => cb.enemies.find(o => o.boss && BOSSES[o.boss].square);
 const dsAct = e => e?.act?.kind === 'square' ? e.act : null;
 const dsMove = id => gbAbility(BOSSES[dsIt().boss], id);
@@ -55,6 +57,17 @@ function dsHurt(e, h, notes) {                         // a blow on her (cbHit):
 function dsLoses(how, x, y) {                          // what the light takes from her. (It is over before she has nothing left: gbScripted)
   const e = dsIt(), least = Math.round(e.max * BOSSES[e.boss].script.at), much = Math.min(Math.round(e.max * DS_HURT[how]), e.hp - least); if (e.dead || e.scripted || much < 1) return;
   e.hp -= much; cb.nums.push({ v: much, x: x + Math.random() * 8 - 4, y: y - 12, g0: cb.g, el: 'gold', big: how === 'burns' });
+}
+
+// ---- The Long Shadow: she comes between him and his light. The nearer somebody stands to a light, the larger his shadow
+function dsSleeps() { const K = dsOf(), S = K.long; if (S) { S.wakes = 0; K.shades = K.shades.filter(s => s !== S); K.long = null; } }
+function dsStirs(e, a, st) {
+  const K = dsOf(), L = K.lamp, [x, y] = bdAhead(cb.hero, 320); dsSleeps(); dsEnter(e, a, st); K.from = [vgWay(e.x - L.x, e.y - L.y), ssFar(e.x, e.y, L.x, L.y)]; K.stays = false;
+  K.long = { x: e.x, y: e.y, half: DS_SPREADS, wakes: 0.01, move: 'shadow', at: 0, way: vgWay(x - L.x, y - L.y) }; K.shades = [...K.shades, K.long]; dsStepsUp(e, 0);
+}
+function dsStepsUp(e, k) {                             // round it, and up to it. Once it has been struck she stands where she is (she hasn't seen it), and what she throws falls elsewhere
+  const K = dsOf(), L = K.lamp, S = K.long, u = k * k * (3 - 2 * k); if (L.fast > 0.03) K.stays = true; if (K.stays) { S.x = e.x; S.y = e.y; dsTurnsAway(e); return; }
+  const [ux, uy] = ssToward(S.way), [vx, vy] = ssToward(K.from[0] + angDiff(S.way, K.from[0]) * u), r = K.from[1] + (DS_STEPS_UP - K.from[1]) * u; S.x = L.x + ux * DS_STEPS_UP; S.y = L.y + uy * DS_STEPS_UP; e.x = L.x + vx * r; e.y = L.y + vy * r; dsTurnsAway(e);
 }
 
 // ---- the light, and what is in it
@@ -106,7 +119,7 @@ function dsSays(x, y, text, who = DS_THEIRS, holds = 1100) {            // it co
 
 // ---- one of those whom he knows: a baker, a farmer, a neighbour, somebody's grandmother, a boy. He who gets before one of them and strikes finds that it was only smoke
 class DsMan {
-  constructor(x, y, kind, dir, late = 0) { Object.assign(this, { square: 'man', x, y, kind: kind % 5, dir, part: 'comes', since: cb.g + late, steps: false, leaves: false, harmless: false, dead: false, shade: { x, y, half: 6.5, wakes: 0, move: 'round', at: 0 } }); bdAdd(this); }
+  constructor(x, y, kind, dir, late = 0) { Object.assign(this, { square: 'man', x, y, kind: kind % 5, dir, part: 'comes', since: cb.g + late, stood: 0, steps: false, leaves: false, harmless: false, dead: false, shade: { x, y, half: 6.5, wakes: 0, move: 'round', at: 0 } }); bdAdd(this); }
   sortY() { return this.y; }
   there() { return this.part === 'stands'; }
   faces(deg) { if (Math.abs(angDiff(deg, this.dir * 45)) > 28) this.dir = glDir(deg); }                                    // on the edge of two views he keeps to the one that he has
@@ -119,7 +132,8 @@ class DsMan {
   goes() { if (this.part === 'goes') return; const K = dsOf(); this.part = 'goes'; this.since = Math.max(this.since, cb.g); this.dead = true; K.shades = K.shades.filter(s => s !== this.shade); this.shade.wakes = 0; }
   update(step) {
     const K = dsOf(), L = K.lamp, ms = cb.g - this.since; this.shade.x = this.x; this.shade.y = this.y; if (this.part === 'comes' && ms >= DS_STEP * 3) { this.part = 'stands'; K.shades.push(this.shade); } if (this.part === 'goes' && ms >= DS_STEP * 4) this.until = cb.g;
-    if (!this.there() || !this.leaves) return; const dx = this.x - L.x, dy = (this.y - L.y) / SS_FLAT, far = Math.hypot(dx, dy) || 1; this.x += dx / far * DS_LEAVES * step; this.y += dy / far * SS_FLAT * DS_LEAVES * step; this.faces(Math.atan2(dy, dx) * 180 / Math.PI); this.steps = true;
+    if (!this.there() || !this.leaves) return; if (!this.harmless) { this.stood += step; this.shade.move = 'leave'; this.shade.wakes = this.stood < DS_SETS_OFF ? Math.max(0.01, this.stood / DS_SETS_OFF * 0.999) : 1; if (this.stood < DS_SETS_OFF) return; }          // it wakes before him, and then he sets off
+    const dx = this.x - L.x, dy = (this.y - L.y) / SS_FLAT, far = Math.hypot(dx, dy) || 1; this.x += dx / far * DS_LEAVES * step; this.y += dy / far * SS_FLAT * DS_LEAVES * step; this.faces(Math.atan2(dy, dx) * 180 / Math.PI); this.steps = true;
     const out = !dsIn(DS_STONES, this.x, this.y); if (this.harmless) { if (far > K.wide + 6 || out) this.goes(); return; } const A = dsMove('leave'); dsHarms('leave', A.name, A.dmg, (x, y) => ssFar(x, y, this.x, this.y) < DS_WALKS_OVER, this.x, this.y); if (far > K.wide || out) { K.stolen = Math.min(0.6, K.stolen + DS_EACH); this.goes(); }
   }
   draw(ctx) {
@@ -128,30 +142,32 @@ class DsMan {
   }
 }
 class DsRound {                                        // they go round the light, and their shadows go with them like the spokes of a wheel. Six leave room between them; ten don't: only where the smallest stands does it get out
-  constructor(from, way, ten = false) {
-    const K = dsOf(), R = DS_ROUND, wide = (360 - 2 * R.gap) / 10; Object.assign(this, { x: K.lamp.x, y: K.lamp.y, way, ten, angle: from, back: false, born: cb.g, ended: false, men: [], at: [] }); K.ring = this;
-    for (let i = 0; i < (ten ? 10 : 6); i++) { this.at.push(ten ? R.gap + wide * (i + 0.5) : 60 * (i + 0.5)); const m = new DsMan(...this.place(i), i * 3 + Math.floor(Math.abs(from) / 8), glDir(from + this.at[i]), (i * 3 % 10) * 45); if (ten) { m.shade.half = 14.1; m.shade.move = 'ring'; } this.men.push(m); }
+  constructor(from, way, ten = false, more = false) {  // (more: six others, further out, and they go the other way)
+    const K = dsOf(), R = DS_ROUND, wide = (360 - 2 * R.gap) / 10; Object.assign(this, { x: K.lamp.x, y: K.lamp.y, way, ten, from, angle: from, backs: 0, born: cb.g, ended: false, men: [], at: [] }); K.ring = this;
+    for (let i = 0; i < (ten ? 10 : more ? 12 : 6); i++) { this.at.push(ten ? R.gap + wide * (i + 0.5) : 60 * (i % 6 + 0.5)); const m = new DsMan(...this.place(i), i * 3 + Math.floor(Math.abs(from) / 8), glDir(from + this.at[i]), (i * 3 % 10) * 45); m.shade.half = ten ? 14.1 : R.half; if (ten) m.shade.move = 'ring'; this.men.push(m); }
   }
-  place(i) { const [ux, uy] = ssToward(this.angle + this.at[i]), r = this.ten ? DS_ROUND.shut : DS_ROUND.far; return [this.x + ux * r, this.y + uy * r]; }
+  out(i) { return !this.ten && i > 5; }
+  goesAt(i) { return (this.out(i) ? 2 * this.from - this.angle : this.angle) + this.at[i]; }
+  place(i) { const [ux, uy] = ssToward(this.goesAt(i)), R = DS_ROUND, r = this.ten ? R.shut : this.out(i) ? R.out : R.far; return [this.x + ux * r, this.y + uy * r]; }
   hers() { const [ux, uy] = ssToward(this.angle - DS_ROUND.beside); return [this.x + ux * DS_ROUND.shut, this.y + uy * DS_ROUND.shut]; }
   ends() { if (this.ended) return; this.ended = true; for (const m of this.men) m.goes(); }
   update(step) {
     const K = dsOf(), R = DS_ROUND, ms = cb.g - this.born; if (this.ended) return; if (ms > R.lasts || ssFar(K.lamp.x, K.lamp.y, this.x, this.y) > R.far - 2) { this.ends(); return; }                 // (it has got out: they have lost the light)
-    if (this.ten && !this.back && ms > R.warns + (R.lasts - R.warns) / 2) { this.back = true; this.way *= -1; } this.angle += this.way * R.fast * (this.ten ? 0.86 : 1) * step * bdHeld((ms - 300) / 900, 0, 1); if (this.men.every(m => m.dead)) { this.ends(); return; }
-    this.men.forEach((m, i) => { if (m.dead) return; [m.x, m.y] = this.place(i); m.shade.x = m.x; m.shade.y = m.y; m.steps = ms > 400; m.faces(this.angle + this.at[i] + (this.ten ? 0 : this.way * 90)); m.shade.wakes = bdHeld((ms - 300) / (R.warns - 300), 0, 1); });
+    const n = this.ten ? 3 : 2; if (this.backs < n - 1 && ms > R.warns + (R.lasts - R.warns) / n * (this.backs + 1)) { this.backs++; this.way *= -1; } this.angle += this.way * (this.ten ? R.shuts : R.fast) * step * bdHeld((ms - 300) / 900, 0, 1); if (this.men.every(m => m.dead)) { this.ends(); return; }
+    this.men.forEach((m, i) => { if (m.dead) return; [m.x, m.y] = this.place(i); m.shade.x = m.x; m.shade.y = m.y; m.steps = ms > 400; m.faces(this.goesAt(i) + (this.ten ? 0 : this.way * (this.out(i) ? -90 : 90))); m.shade.wakes = bdHeld((ms - 300) / (R.warns - 300), 0, 1); });
   }
 }
-function dsClears() { const K = dsOf(); K.mark = K.scarf = null; K.ring?.ends(); for (const m of dsFolk()) m.goes(); K.lamp.shut = false; }                           // all of them go
+function dsClears() { const K = dsOf(); K.mark = K.scarf = null; dsSleeps(); K.ring?.ends(); for (const m of dsFolk()) m.goes(); K.lamp.shut = false; }                           // all of them go
 
 // ---- how it goes on
 function dsStart(e, A) {
   const K = dsOf(), a = e.act = { kind: 'square', A, g0: cb.g, hit: Infinity, end: Infinity, x: e.x, y: e.y, struck: true }; if (!K.on) { dsBegins(e, a); return; }
   if (!K.late && e.phase > 1) { K.late = true; K.turn = 0; } if (dsHugs(e, DS_PATIENT / 2)) return; const turns = DS_TURNS[K.late ? 1 : 0], id = turns[K.turn++ % turns.length]; a.A = dsMove(id); if (id === 'scarf') K.hunts = 0;
-  dsEnter(e, a, { shadow: 'stirs', round: 'calls', leave: 'calls', scarf: 'sinks', alone: 'gathers' }[id]);
+  if (id === 'shadow') dsStirs(e, a, 'stirs'); else dsEnter(e, a, { round: 'calls', leave: 'calls', scarf: 'sinks', alone: 'gathers' }[id]);
 }
-function dsEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb.g; e.outside = DS_GONE.includes(st); e.away = false; dsOf().hers.wakes = 0; }
+function dsEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb.g; e.outside = DS_GONE.includes(st); e.away = false; if (!DS_LONG_STATES.includes(st)) dsSleeps(); }
 function dsInto(e, st, id = 'shadow') { const a = dsAct(e) ?? (e.act = { kind: 'square', A: dsMove(id), g0: cb.g, hit: Infinity, x: e.x, y: e.y, struck: true }); a.end = Infinity; a.rest = undefined; dsEnter(e, a, st); }          // whatever she was about to do
-function dsRests(e, a, ms = BOSSES[e.boss].rest[dsOf().late ? 1 : 0]) { const K = dsOf(); K.mark = K.scarf = null; K.hers.wakes = 0; a.end = cb.g; a.rest = ms; }
+function dsRests(e, a, ms = BOSSES[e.boss].rest[dsOf().late ? 1 : 0]) { const K = dsOf(); K.mark = K.scarf = null; dsSleeps(); a.end = cb.g; a.rest = ms; }
 function dsBegins(e, a) {                              // an empty square, and a lantern in the middle of it. (A square has no columns)
   const K = dsOf(); K.on = true; e.x = DS_MIDDLE[0]; e.y = DS_MIDDLE[1] - 42; e.aim = 270; ssTurned(e); PILLARS.length = 0; K.lamp = dsLantern(DS_MIDDLE); bdAdd({ square: 'air', ground: true, update: step => dsLives(e, step) }); bdAdd({ square: 'moths', over: true, update: dsMoths, draw: dsDrawMoths }); dsEnter(e, a, 'waits');
 }
@@ -164,26 +180,26 @@ function dsStepOn(e, step) {                           // one step of a move; at
   const K = dsOf(), a = e.act, h = cb.hero, st = a.st, ms = cb.g - a.g0, all = DS_OWN[st][0], k = bdHeld(ms / all, 0, 1), over = ms >= all, next = s => dsEnter(e, a, s); if (e.scripted) { dsEndsSo(e, a, step, ms, over); return; }
   switch (st) {
     case 'waits': if (over) next('rises'); break;
-    case 'rises': if (over) { e.outside = false; dsRests(e, a, 600); } break;
-    case 'stirs': dsTurnsAway(e); K.hers.wakes = k * 0.999; if (over) { next('wakes'); K.hers.wakes = 1; cb.shake = { from: cb.real, ms: 220, amp: 3 }; } break;
-    case 'wakes': dsTurnsAway(e); K.hers.wakes = 1; if (over) dsRests(e, a); break;
+    case 'rises': if (over) { e.outside = false; dsRests(e, a, 300); } break;
+    case 'stirs': case 'again': dsStepsUp(e, k); K.long.wakes = Math.max(0.01, k * 0.999); if (over) { next('wakes'); a.times = (a.times ?? 0) + 1; K.long.wakes = 1; cb.shake = { from: cb.real, ms: 260, amp: 4 }; } break;
+    case 'wakes': dsTurnsAway(e); K.long.x = e.x; K.long.y = e.y; if (!over) break; if (a.times < DS_TIMES[K.late ? 1 : 0]) dsStirs(e, a, 'again'); else dsRests(e, a); break;
     case 'opens': K.mark.fill = k; if (over) { const [ux, uy] = ssToward(e.view * 45); K.from = [e.x, e.y]; K.goal = [e.x + ux * DS_LUNGE, e.y + uy * DS_LUNGE]; K.hugs = false; next('closes'); } break;
     case 'closes': {
       const u = bdHeld(ms / 200, 0, 1), v = 1 - (1 - u) * (1 - u), M = K.mark; [e.x, e.y] = dsKept(DS_FIELD, K.from[0] + (K.goal[0] - K.from[0]) * v, K.from[1] + (K.goal[1] - K.from[1]) * v);
-      if (!a.did && ms >= DS_STEP) { a.did = true; M.fill = 1; M.landed = cb.g; cb.shake = { from: cb.real, ms: 160, amp: 3 }; K.hugs = dsHarms('embrace', a.A.name, a.A.dmg, (x, y) => M.holds(Math.round(x), Math.round(y)), e.x, e.y) === 'hurt'; } if (over) if (K.hugs) dsRests(e, a); else { next('empty'); K.mark = null; } break;
+      if (!a.did && ms >= DS_STEP) { a.did = true; M.fill = 1; M.landed = cb.g; cb.shake = { from: cb.real, ms: 200, amp: 4 }; dsGrasps(M, ...K.from, DS_ARMS, 30); K.hugs = dsHarms('embrace', a.A.name, a.A.dmg, (x, y) => M.holds(Math.round(x), Math.round(y)), e.x, e.y) === 'hurt'; } if (over) if (K.hugs) dsRests(e, a); else { next('empty'); K.mark = null; } break;
     }
-    case 'empty': case 'breathes': if (over) dsRests(e, a, 420); break;
-    case 'calls': dsTurnsAway(e); if (a.A.id === 'round') dsHandsIn(step); if (over) { next('calling'); dsCalls(h, a.A.id); } break;
-    case 'calling': dsTurnsAway(e); if (ms > 700 && !dsFolk().length || over) { dsClears(); dsRests(e, a); } break;
+    case 'empty': case 'breathes': if (over) dsRests(e, a, 200); break;
+    case 'calls': dsTurnsAway(e); dsHandsIn(step); if (over) { next('calling'); a.waves = 0; if (a.A.id === 'round') new DsRound(Math.random() * 360, Math.random() < 0.5 ? 1 : -1, false, K.late); } break;
+    case 'calling': { const waits = a.A.id === 'leave' && a.waves < DS_WAVES[K.late ? 1 : 0]; dsTurnsAway(e); if (waits && ms >= a.waves * DS_NEXT) dsLeave(h, a); if (ms > 700 && !waits && !dsFolk().length || over) { dsClears(); dsRests(e, a); } break; }
     case 'sinks': if (over) dsHangs(e, a); break;
     case 'hangs': if (k < 0.5) dsLine(h, true); else if (K.mark.aims) dsLine(h, false); K.mark.fill = k; K.scarf = [...K.from, ...K.goal, Math.min(1, k * 1.5)]; if (over) { K.mark.fill = 1; K.mark.landed = cb.g; [e.x, e.y] = K.from; e.aim = glDir(vgWay(K.goal[0] - e.x, K.goal[1] - e.y)) * 45; ssTurned(e); next('flies'); } break;
     case 'flies': dsFlies(e, a, ms); break;
-    case 'slips': if (over) { K.hunts++; if (K.hunts < (K.late ? 4 : 3)) dsHangs(e, a); else dsComesUp(e, a); } break;
+    case 'slips': if (over) { K.hunts++; if (K.hunts < DS_HUNTS_ON[K.late ? 1 : 0]) dsHangs(e, a); else dsComesUp(e, a); } break;
     case 'comes': if (over) next('breathes'); break;
     case 'gathers': dsHandsIn(step); if (over) dsShutsIn(e, a); break;
     case 'enters': case 'alone': dsInRing(e, a, step); if (a.st === 'enters' && over) next('alone'); break;
     case 'burns': dsTurnsAway(e); if (over) next('dazed'); break;
-    case 'dazed': dsTurnsAway(e); if (over) { K.unburnt = cb.g + DS_AGAIN; dsRests(e, a, 260); } break;
+    case 'dazed': dsTurnsAway(e); if (over) { K.unburnt = cb.g + DS_AGAIN; dsRests(e, a, 160); } break;
   }
 }
 function dsPose(e, a, t = cb.g) {                      // which of her drawings is up: [action, drawing]
@@ -200,9 +216,13 @@ function dsLives(e, step) {                            // whatever she does: the
 }
 function dsHands(e, h, t) {
   const K = dsOf(), L = K.lamp; for (const s of K.shades) {
-    if (s.wakes < 1 || t < s.at) continue; if (t - s.at > 400) for (let i = 0; i < 9; i++) dsHand(0, 0, s, 16 + i * 19, [-0.5, 0.5, 0][i % 3], i * 24); else dsHand(0, 0, s, 14 + Math.random() * 166, Math.random() * 1.5 - 0.75); s.at = t + 105;          // it has just got up: they come up along it, one after another
+    if (s.wakes < 1 || t < s.at) continue; const wide = s === K.long; if (t - s.at > 400) for (let i = 0; i < (wide ? 34 : 9); i++) dsHand(0, 0, s, wide ? 10 + i * 6 : 16 + i * 19, wide ? Math.sin(i * 2.4) * 0.92 : [-0.5, 0.5, 0][i % 3], i * (wide ? 7 : 24));          // it has just got up: they come up along it, one after another
+    else for (let i = 0; i < (wide ? 4 : 1); i++) dsHand(0, 0, s, 14 + Math.random() * 186, Math.random() * 1.6 - 0.8); s.at = t + 105;
   }
   if (dsHunts(e) || t < K.darkAt) return; K.darkAt = t + 60; const [ux, uy] = ssToward(Math.random() * 360), r = 13 + Math.random() * 21, x = h.x + ux * r, y = h.y + uy * r; if (ssFar(x, y, L.x, L.y) > K.wide + 9 && dsIn(DS_STONES, x, y)) dsHand(x, y);
+}
+function dsGrasps(M, x, y, far, n) {                   // and with her arms all of theirs close: the ground is full of hands
+  for (let i = 0, got = 0; i < 300 && got < n; i++) { const [ux, uy] = ssToward(Math.random() * 360), d = far * Math.sqrt(Math.random()), px = x + ux * d, py = y + uy * d; if (d > 18 && M.holds(Math.round(px), Math.round(py)) && dsIn(DS_STONES, px, py)) { dsHand(px, py, null, 0, 0, d * 1.2); got++; } }
 }
 function dsGlides(e, h, step) {                        // she keeps behind the light, as a shadow does: never near, never far, and rather where Lio isn't. (While it slides she doesn't: she hasn't seen it)
   const K = dsOf(), L = K.lamp; if (L.fast > 0.04) return; const is = vgWay(e.x - L.x, e.y - L.y), a = is + bdHeld(angDiff(vgWay(L.x - h.x, L.y - h.y), is), -DS_DRIFTS * step, DS_DRIFTS * step), to = dsRoomed(e, a, bdHeld(ssFar(e.x, e.y, L.x, L.y), DS_NEAREST, DS_FARTHEST));
@@ -214,9 +234,8 @@ function dsRoomed(e, deg, d) {                         // so far from the lanter
 function dsHandsIn(step) {                             // beside a wall there is no room round the light: hands take it and push it out into the square
   const K = dsOf(), L = K.lamp, to = dsKept(DS_RINGS, L.x, L.y); if (to[0] === L.x && to[1] === L.y) return; L.fast = 0; const [ux, uy] = bdUnit(L.x - to[0], L.y - to[1]); dsGoes(L, to, 0.26 * step); if (cb.g >= K.handsAt) { K.handsAt = cb.g + 45; dsHand(L.x + ux * 9 + Math.random() * 14 - 7, L.y + uy * 9 + Math.random() * 6 - 3); }
 }
-function dsCalls(h, id) {
-  const L = dsOf().lamp, to = vgWay(h.x - L.x, h.y - L.y); if (id === 'round') { new DsRound(Math.random() * 360, Math.random() < 0.5 ? 1 : -1); return; }
-  for (let i = 0; i < 8; i++) { const a = to + 45 * (i + 0.5), [ux, uy] = ssToward(a); new DsMan(L.x + ux * 26, L.y + uy * 26, i * 2 + 1, glDir(a), (i * 3 % 8) * 110).leaves = true; }
+function dsLeave(h, a) {                               // eight of them, and then eight more where those have left room
+  const L = dsOf().lamp; a.to ??= vgWay(h.x - L.x, h.y - L.y); for (let i = 0; i < 8; i++) { const deg = a.to + 45 * (i + (a.waves % 2 ? 0 : 0.5)), [ux, uy] = ssToward(deg); new DsMan(L.x + ux * DS_FROM, L.y + uy * DS_FROM, i * 2 + 1 + a.waves, glDir(deg)).leaves = true; } a.waves++;
 }
 
 // ---- The Red Scarf
@@ -231,8 +250,9 @@ function dsLine(h, aims) {                             // where she will come: d
 }
 function dsFlies(e, a, ms) {
   const K = dsOf(), L = K.lamp, long = ssFar(...K.from, ...K.goal), gone = Math.min(long, ms * DS_FLIES), [ux, uy] = ssToward(vgWay(K.goal[0] - K.from[0], K.goal[1] - K.from[1])); e.x = K.from[0] + ux * gone; e.y = K.from[1] + uy * gone; K.scarf = [e.x, e.y, ...K.goal, 1];
-  if (ssFar(L.x, L.y, e.x, e.y) < DS_LANE) { K.scarf = null; if (cb.g >= K.unburnt) { dsBurns(e); return; } }           // it stands in her way
-  if (!a.did && dsHarms('scarf', a.A.name, a.A.dmg, (x, y) => ssFar(x, y, e.x, e.y) < DS_LANE, ...K.from)) a.did = true; if (gone >= long) { K.scarf = null; dsEnter(e, a, 'slips'); }
+  if (cb.g >= K.handsAt) { K.handsAt = cb.g + 30; const [sx, sy] = [-uy / SS_FLAT, ux * SS_FLAT]; for (const q of [-1, 1]) { const w = q * (8 + Math.random() * 20); dsHand(e.x + sx * w, e.y + sy * w); } }          // and hands behind her, to either side
+  if (ssFar(L.x, L.y, e.x, e.y) < DS_TOUCHES) { K.scarf = null; if (cb.g >= K.unburnt) { dsBurns(e); return; } }           // it stands in her way
+  if (!a.did && dsHarms('scarf', a.A.name, a.A.dmg, (x, y) => ssFar(x, y, e.x, e.y) < DS_LANE && K.mark.holds(Math.round(x), Math.round(y)), ...K.from)) a.did = true; if (gone >= long) { K.scarf = null; dsEnter(e, a, 'slips'); }
 }
 function dsComesUp(e, a) { const L = dsOf().lamp, h = cb.hero; dsOf().mark = null; [e.x, e.y] = dsRoomed(e, vgWay(L.x - h.x, L.y - h.y), 84); dsTurnsAway(e); ssTurned(e); dsEnter(e, a, 'comes'); }
 
@@ -270,7 +290,7 @@ function dsLays(K, wide, grey, dawn) {                 // (here x = 0 is the sta
   const folk = [...K.shades, ...(Math.hypot(h.x - L.x, h.y - L.y) > 5 ? [K.his] : [])], key = [ready(im), lx, ly, Math.round(wide), Math.floor(grey), dawn === null ? '' : Math.floor(dawn), ...folk.flatMap(s => [Math.round(s.x * 2), Math.round(s.y * 2), s.half, Math.ceil(s.wakes * 4), s.wakes >= 1])].join();
   if (key === S.key && S.of === K || cb.real - S.at < 30 && S.of === K) return S.out.c; S.key = key; S.of = K; S.at = cb.real; const shade = S.shade; shade.fill(0);
   for (const s of folk) {                              // row by row: from where to where it reaches. 1: it sleeps; 2, and 3 as far as it is full: it wakes; 4: it is awake
-    const bx = s.x - STAGE.X - lx, by = (s.y - ly) / SS_FLAT, far = Math.max(1, Math.hypot(bx, by)), ux = bx / far, uy = by / far, to = Math.ceil(s.wakes * 4) / 4 * 230, v = s.wakes >= 1 ? 4 : s.wakes > 0 ? 2 : 1;
+    const bx = s.x - STAGE.X - lx, by = (s.y - ly) / SS_FLAT, far = Math.max(1, Math.hypot(bx, by)), ux = bx / far, uy = by / far, to = Math.ceil(s.wakes * 4) / 4 * 340, v = s.wakes >= 1 ? 4 : s.wakes > 0 ? 2 : 1;
     for (let y = 0; y < H_; y++) {
       const Y = (Math.max(y, DS_WALL) - ly) / SS_FLAT; let lo = -1e9, hi = 1e9; for (const [A, C] of [[ux, Y * uy - far], [s.half * ux - far * uy, Y * (s.half * uy + far * ux)], [s.half * ux + far * uy, Y * (s.half * uy - far * ux)]]) if (Math.abs(A) < 1e-9) { if (C <= 0) hi = -1e9; } else if (A > 0) lo = Math.max(lo, -C / A); else hi = Math.min(hi, -C / A);
       const x0 = Math.max(0, Math.floor(lx + lo) + 1), x1 = Math.min(W_ - 1, Math.ceil(lx + hi) - 1); for (let x = x0, i = y * W_ + x0; x <= x1; x++, i++) { const q = v === 2 && (x - lx) * ux + Y * uy - far < to ? 3 : v; if (shade[i] < q) shade[i] = q; }

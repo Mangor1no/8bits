@@ -17,7 +17,7 @@ const int AT_DAWN = 5;
 
 uniform vec2 lamp = vec2(120.0, 166.0);
 uniform float wide = 200.0;                            // so far its light gets, px over the ground
-uniform vec4 folk[18];                                 // who stands in it: where, half as wide as he is, and his shadow: 0 it sleeps, to 1 it wakes, 1 it is awake
+uniform vec4 folk[28];                                 // who stands in it: where, half as wide as he is, and his shadow: 0 it sleeps, to 1 it wakes, 1 it is awake
 uniform int n = 0;
 uniform float grey = 0.0;                              // so far the other light has got,
 uniform float dawn = -1000.0;                          // and so far down the morning (it comes from beyond the picture's corner)
@@ -43,7 +43,7 @@ float shade(vec2 px) {
 		float along = dot(p, u);
 		if (along > far && abs(p.x * u.y - p.y * u.x) * far < folk[i].z * along) {
 			float w = folk[i].w;
-			res = max(res, w >= 1.0 ? 4.0 : w > 0.0 ? (along - far < ceil(w * 4.0) / 4.0 * 230.0 ? 3.0 : 2.0) : 1.0);
+			res = max(res, w >= 1.0 ? 4.0 : w > 0.0 ? (along - far < ceil(w * 4.0) / 4.0 * 340.0 ? 3.0 : 2.0) : 1.0);
 		}
 	}
 	return res;

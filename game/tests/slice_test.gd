@@ -3660,7 +3660,8 @@ func echo() -> void:
 			n.queue_free()
 		it._hush()
 		it.gloom.ends()
-		it.ways.progress = -1.0
+		it.ways.clears()
+		it.fists = 0
 		it.late = half == 1
 		it.spoke = true
 		it.last_words = 0
@@ -3699,7 +3700,7 @@ func echo() -> void:
 	for i in 396:
 		s.gone = float(i)
 		near = [minf(near[0], s.near(lee)), minf(near[1], s.near(open))] if i < 225 else near
-	check(near[0] > Whispers.Sound.WIDE and near[1] < 1.0, "behind a column it is quiet (%.1f px off; beside it %.1f)" % near)
+	check(near[0] > Whispers.Sound.BAND[0][0] and near[1] < 1.0, "behind a column it is quiet (%.1f px off; beside it %.1f)" % near)
 	s.queue_free()
 	var walked := true
 	for i in 12:                                       # and nobody walks through its wall
@@ -3787,26 +3788,34 @@ func echo() -> void:
 	check(it.attack == "reach", "(not over and over)")
 
 	# Boom, Boom, Boom
-	does.call("reach", Vector2(120, 200))
-	var fell := []
-	for i in 260:
-		await get_tree().physics_frame
-		for f: Whispers.Fist in things.call(Whispers.Fist):
-			if f.down and not f in fell:
-				fell.append(f)
-		if hero.hp < 1000:
+	var fists := func(at: Vector2, half: int, n: int) -> Array:               # each as it comes down: how big, how far it is felt, where; and whether the next one showed before that
+		does.call("reach", at, half)
+		var seen := []
+		var fell := []
+		for i in 320:
+			await get_tree().physics_frame
+			var all: Array = things.call(Whispers.Fist)
+			for f: Whispers.Fist in all:
+				if f.down and not f.get_instance_id() in seen:
+					seen.append(f.get_instance_id())
+					fell.append([f.size, f.ring.radius, f.position, all.any(func(q): return not q.down)])
 			hero.hp = 1000
-		if fell.size() == 3:
-			break
-	check(fell.map(func(f): return f.size) == [0, 1, 2] and fell[0].ring.radius > fell[1].ring.radius and fell[1].ring.radius > fell[2].ring.radius, "Boom, Boom, Boom: one fist after another, each smaller")
+			if fell.size() == n:
+				break
+		return fell
+	var fell: Array = await fists.call(Vector2(120, 200), 0, 5)
+	check(fell.map(func(f): return f[0]) == [0, 1, 2, 3, 4] and [1, 2, 3, 4].all(func(i): return fell[i][1] < fell[i - 1][1]) and fell[0][1] > 60.0, "Boom, Boom, Boom: one fist after another, five of them, each smaller")
+	check([0, 1, 2, 3].all(func(i): return fell[i][3]), "and before one has come down he sees where the next one will")
 	full = it.hp
-	hero.position = fell[0].position + Vector2(18, 4)
+	hero.position = fell[0][2] + Vector2(22, 4)
 	check(it.nearest(hero.position).distance_to(hero.position) < 12.0, "the first is its own, and lies there")
 	it.take_hit(40, hero.position, blow)
-	check(full - it.hp == 50 and it.told_at() == fell[0].position, "(it feels that: %d)" % (full - it.hp))
+	check(full - it.hp == 50 and it.told_at() == fell[0][2], "(it feels that: %d)" % (full - it.hp))
 	await until(func(): return it.state == "rest", 200)
 	await frames(30)
 	check(things.call(Whispers.Fist).is_empty(), "then they are smoke again")
+	fell = await fists.call(Vector2(120, 200), 1, 6)
+	check(fell.map(func(f): return f[0]) == [0, 1, 2, 3, 4, 0], "in its second half its other fist comes after them")
 	does.call("reach", Vector2(120, 200))
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("fist0"), "(%d)" % (1000 - hero.hp))
@@ -3818,10 +3827,11 @@ func echo() -> void:
 	check(it.seats.all(func(x): return x.part in ["shouts", "quiet"]) and it.quiet == it.seats[0], "Everybody Shouting: all six stand there, and the one furthest off is quiet")
 	hero.position = Vector2(110, 210)
 	hero.safe_until = Game.now() + 100000
-	await until(func(): return get_tree().get_nodes_in_group("balloon").size() > 1, 100)
-	var b: Whispers.Balloon = get_tree().get_nodes_in_group("balloon")[0]
-	await until(func(): return not is_instance_valid(b) or b.size == 1, 200)
-	check(is_instance_valid(b) and b.size == 1, "what they shout comes back from the wall, smaller")
+	var shouts := func(size: int) -> int: return get_tree().get_nodes_in_group("balloon").filter(func(b): return b.size == size and not b.is_queued_for_deletion()).size()
+	await until(func(): return shouts.call(0) == 5, 100)
+	check(shouts.call(0) == 5, "all five others shout at once")
+	await until(func(): return shouts.call(1) > 1, 300)
+	check(shouts.call(1) > 1, "and what they shout comes back from the wall in two")
 	hero.position = it.quiet.inside()
 	await frames(20)
 	check(it.quiet.listened > 200.0 and it.state == "calls", "he goes over, and listens")
@@ -3841,7 +3851,7 @@ func echo() -> void:
 	hero.safe_until = 0
 	hero.hp = 1000
 	await until(func(): return hero.hp < 1000, 400)
-	check(1000 - hero.hp in [harm.call("balloon0"), harm.call("balloon1"), harm.call("balloon2")], "(a shout hurts: %d)" % (1000 - hero.hp))
+	check(1000 - hero.hp in [harm.call("balloon0"), harm.call("balloon1")], "(a shout hurts: %d)" % (1000 - hero.hp))
 	for x in it.seats:
 		x.heard = true
 	it._rest(1000000)
@@ -3854,23 +3864,32 @@ func echo() -> void:
 	# Point by Point
 	does.call("fling", stone)
 	await frames(30)
-	check(it.ways.progress > 0.3, "Point by Point: the brass in the floor lights up,")
+	check(it.ways.told.size() == 1 and it.ways.told[0]["row"] == 0, "Point by Point: the brass in the floor lights up,")
 	await until(func(): return not things.call(Whispers.Medals).is_empty(), 100)
-	it._rest(1000000)
 	var m: Whispers.Medals = things.call(Whispers.Medals)[0]
 	var apart := 0.0
-	await frames(60)
+	await frames(20)
+	check(it.ways.told.any(func(w): return w["row"] == 1 and w["landed"] < 0), "(and then what lies between it)")
+	await frames(40)
 	for i in 6:
 		apart = maxf(apart, Whispers.far(Whispers.way(i, m.gone), Whispers.way((i + 1) % 6, m.gone)))
 	check(apart > 100.0 and hero.hp == 1000, "and the six fly along it, each to its own people")
+	var between := INF
+	for i in range(6, 12):
+		for k_ in 6:
+			between = minf(between, Whispers.far(Whispers.way(i, 200.0), Whispers.way(k_, 200.0)))
+	check(things.call(Whispers.Medals).map(func(x): return x.row) == [0, 1] and between > 40.0, "and their echoes fly between them (%.0f px off)" % between)
+	it._rest(1000000)
 	await until(knot, 200)
-	check(knot.call() and things.call(Whispers.Knot)[0].what == "medals", "and they, too, meet on the Stone")
+	check(knot.call() and things.call(Whispers.Knot)[0].what == "medals" and hero.hp == 1000, "and they, too, meet on the Stone, and do him no harm there")
+	await until(func(): return it.home == 3, 80)
+	check(it.home == 3 and knot.call() and hero.hp == 1000, "where the first ones wait for the others")
 	full = it.hp
 	things.call(Whispers.Knot)[0].take_hit(10, hero.position, blow)
 	await frames(2)
-	check(things.call(Whispers.Medals)[0].gold and things.call(Whispers.Medals)[0].speed < 0.0, "HEY! they fly home, golden")
+	check(things.call(Whispers.Medals).size() == 2 and things.call(Whispers.Medals).all(func(x): return x.gold and x.speed < 0.0), "HEY! they fly home, golden, all twelve")
 	await until(func(): return it.state == "struck", 160)
-	check(full - it.hp == weight.call("medals"), "all six at once (%d)" % (full - it.hp))
+	check(full - it.hp == weight.call("medals"), "and that it feels (%d)" % (full - it.hp))
 	var hit := func() -> bool: return hero.hp < 1000
 	does.call("fling", Vector2(120, 200))
 	await until(func(): return not things.call(Whispers.Medals).is_empty(), 150)
@@ -3887,6 +3906,7 @@ func echo() -> void:
 	check(it.gloom.at(LastNight.TABLE + Vector2(0, 2)) and not it.gloom.at(stone), "The Last Word: it is night round the table,")
 	await until(knot, 200)
 	check(it.gloom.at(it.seats[1].position) and it.seats[1].flame == Whispers.Seat.OUT and it.seats[2].flame == Whispers.Seat.LIT, "and where it has got to every light goes out, but not those who have been heard")
+	check(it.gloom.there(), "(it is night)")
 	var said_ := 0
 	full = it.hp
 	var fast := [0.0, 0.0, 0.0]
@@ -3905,6 +3925,8 @@ func echo() -> void:
 	check(not it.gloom.there() and it.seats[1].flame == Whispers.Seat.COLD, "and it is day")
 	does.call("night", Vector2(125, 106), 1)
 	await until(func(): return it.state == "leans", 100)
+	await until(func(): return not things.call(Whispers.Fist).is_empty(), 100)
+	check(not things.call(Whispers.Fist).is_empty(), "and out of the dark fists come down on him")
 	it._rest(1000000)
 	hero.safe_until = Game.now() + 100000
 	await until(knot, 200)
@@ -3987,12 +4009,21 @@ func vanguard() -> void:
 		check(it.attack == move, "(%s)" % move)
 
 	# Shoulder to Shoulder
-	does.call("wheel", Vector2(120, 290))
-	await until(func(): return drill.call() != null, 30)
-	var w: Ranks.Wheel = drill.call()
-	w.angle = 0.0
-	w.way = 1.0
-	await until(func(): return it.state == "wheels", 80)
+	var one := func() -> Ranks.Wheel:                  # only the first of its lines, from him to the right, and it goes all the way round
+		does.call("wheel", Vector2(120, 290))
+		await until(func(): return drill.call() != null, 30)
+		var all := get_tree().get_nodes_in_group("drill")
+		check(all.size() == 2 and absf(absf(angle_difference(all[0].angle, all[1].angle)) - PI) < 0.01, "(two lines, one on either side of him)")
+		all[1].rank.goes()
+		all[1].ends()
+		all[0].angle = 0.0
+		all[0].way = 1.0
+		all[0].left = 16
+		all[0].about = []
+		await until(func(): return it.state == "wheels" and there.call().size() == 10, 80)
+		await frames(2)
+		return all[0]
+	var w: Ranks.Wheel = await one.call()
 	check(w.rank.men.size() == 10 and there.call().size() == 10 and w.rank.men[9].position.x > Ranks.STREET.end.x - 16.0, "a line from him to the wall")
 	check(golden.call() == [w.rank.men[9]] and w.rank.men[9].first and w.rank.men[8].thing, "only the last of them has nobody beside him")
 	full = it.hp
@@ -4005,21 +4036,11 @@ func vanguard() -> void:
 	hero.position = red
 	await until(func(): return hero.hp < 1000, 60)
 	check(hero.hp == 1000 - harm.call("wheel") and w.moving, "and there it hits (%d)" % (1000 - hero.hp))
-	does.call("wheel", Vector2(120, 290))
-	await until(func(): return drill.call() != null, 30)
-	w = drill.call()
-	w.angle = 0.0
-	w.way = 1.0
-	await until(func(): return it.state == "wheels", 80)
+	w = await one.call()
 	hero.position = it.position + Ranks.toward(0.2) * 16.0
 	await until(func(): return hero.hp < 1000, 60)
 	check(hero.hp == 1000 - harm.call("wheel"), "and at his very feet nobody is safe, either (%d)" % (1000 - hero.hp))
-	does.call("wheel", Vector2(120, 290))
-	await until(func(): return drill.call() != null, 30)
-	w = drill.call()
-	w.angle = 0.0
-	w.way = 1.0
-	await until(func(): return it.state == "wheels", 80)
+	w = await one.call()
 	hero.position = clear
 	await until(func(): return w.left < 14, 100)
 	check(hero.hp == 1000 and w.angle > 0.7, "behind it one is safe")
@@ -4031,7 +4052,7 @@ func vanguard() -> void:
 	full = it.hp
 	golden.call()[0].take_hit(10, hero.position, blow)
 	await until(func(): return it.state == "topples", 90)
-	check(it.state == "topples" and full - it.hp == 10 * each.call(0.7) + falls, "trip that one, and they go down like dominoes, to the one whom they carry (%d)" % (full - it.hp))
+	check(it.state == "topples" and full - it.hp == 10 * each.call(0.35) + falls, "trip that one, and they go down like dominoes, to the one whom they carry (%d)" % (full - it.hp))
 	await until(func(): return it.state == "dazed", 90)
 	await frames(30)
 	check(said.call("..I?") and it.ranks.is_empty(), "there he sits: ..I?")
@@ -4042,8 +4063,15 @@ func vanguard() -> void:
 	check(it.state == "rest", "till they lift him up again")
 	does.call("wheel", Vector2(120, 290), 1)
 	await until(func(): return drill.call() != null, 30)
-	var two := get_tree().get_nodes_in_group("drill")
-	check(two.size() == 2 and absf(absf(angle_difference(two[0].angle, two[1].angle)) - PI) < 0.01 and it.windows.lit() == 0, "in the second half two lines go round, and no window is lit")
+	var three := get_tree().get_nodes_in_group("drill")
+	check(three.size() == 3 and [[0, 1], [1, 2], [2, 0]].all(func(q): return absf(absf(angle_difference(three[q[0]].angle, three[q[1]].angle)) - TAU / 3.0) < 0.01) and it.windows.lit() == 0, "in the second half three lines go round, and no window is lit")
+	w = three[0]
+	for x: Ranks.Wheel in three:
+		x.about = [12]
+	var way := w.way
+	await until(func(): return w.left == 12, 120)
+	check(three.all(func(x): return x.way == -way and x.rests == Ranks.Wheel.ABOUT), "he points the other way, and about they turn")
+	check(w.marker.holds(it.position + Ranks.toward(w.angle - way * 0.2) * 80.0) and not w.marker.holds(it.position + Ranks.toward(w.angle + way * 0.2) * 80.0), "and it is red where they came from")
 
 	# Close Ranks
 	does.call("ring", Vector2(120, 236))
@@ -4060,18 +4088,37 @@ func vanguard() -> void:
 	await until(func(): return drill.call() != null, 60)
 	r = drill.call()
 	await until(func(): return r.stage == 1, 300)
-	hero.position = Vector2(120, 180)
+	hero.position = Vector2(120, 198)
 	await until(func(): return r.stage == 3, 120)
 	await frames(5)
-	check(hero.hp == 1000, "he who has got out of it stands and looks on")
+	check(hero.hp == 1000, "he who has got out of it isn't struck")
+	await until(func(): return hero.hp < 1000, 80)
+	check(hero.hp == 1000 - harm.call("ring") and r.beat == 1, "but then they turn about, and thrust outwards (%d)" % (1000 - hero.hp))
+	does.call("ring", Vector2(120, 236))
+	await until(func(): return drill.call() != null, 60)
+	r = drill.call()
+	await until(func(): return r.stage == 1, 300)
+	hero.position = Vector2(120, 174)
+	await until(func(): return r.beat == 1, 120)
+	await frames(3)
+	check([[0.0, false], [40.0, false], [48.0, true], [108.0, true], [116.0, false]].all(func(q): return r.marker.holds(r.middle + Vector2(q[0], 0)) == q[1]), "in the middle of it, and far enough out, nothing is red")
+	hero.position = r.middle
+	await until(func(): return drill.call() == null, 120)
+	check(hero.hp == 1000, "and he who goes back in as they turn stands there and looks on")
+	does.call("ring", Vector2(120, 236), 1)
+	await until(func(): return drill.call() != null, 60)
+	r = drill.call()
+	hero.hp = 100000
+	await until(func(): return r.beat == 2, 500)
+	check(r.beat == 2 and r.marker.holds(r.middle), "in the second half inwards once more")
 	does.call("ring", Vector2(120, 236))
 	await until(func(): return there.call().size() == 6, 120)
 	full = it.hp
 	r = drill.call()
 	r.rank.men[0].take_hit(10, hero.position, blow)
 	await until(func(): return it.ranks.is_empty(), 200)
-	await frames(30)
-	check(full - it.hp >= 6 * one_ and full - it.hp <= 9 * one_ and there.call().is_empty() and drill.call() == null, "trip the first of them, and there is no ring (%d)" % (full - it.hp))
+	await frames(2)
+	check(full - it.hp >= 6 * each.call(0.75) and full - it.hp <= 12 * each.call(0.75) and there.call().is_empty() and drill.call() == null, "trip the first of them, and there is no ring (%d, %d, %s)" % [full - it.hp, there.call().size(), drill.call()])
 	check(not it.fell.has("ring"), "(they weren't carrying him)")
 	does.call("ring", Vector2(Ranks.STREET.position.x, 236))
 	await until(func(): return drill.call() != null, 60)
@@ -4083,14 +4130,14 @@ func vanguard() -> void:
 	does.call("train", Vector2(120, 236))
 	await until(func(): return it.state == "runs", 100)
 	var f: Ranks.Train = drill.call()
-	check(f.rank.men.size() == 14 and golden.call() == [f.rank.men[13]] and there.call().all(func(m): return Ranks.STREET.has_point(m.position)), "all of them stand behind him")
+	check(f.files.size() == 2 and f.files.all(func(x): return x.men.size() == 14) and golden.call().size() == 2 and there.call().all(func(m): return Ranks.STREET.has_point(m.position)), "all of them stand behind him, two abreast")
 	hero.safe_until = Game.now() + 100000
 	hero.position = Vector2(200, 200)
 	await frames(80)
-	var gaps := range(1, 14).map(func(i): return Ranks.far(f.rank.men[i].position, f.rank.men[i - 1].position))
-	check(gaps.min() > 9.0 and gaps.max() < 15.6, "each goes in the steps of the one before (%.1f to %.1f px)" % [gaps.min(), gaps.max()])
+	var gaps := range(2, 28).map(func(i): return Ranks.far(f.files[i % 2].men[i / 2].position, f.files[i % 2].men[i / 2 - 1].position))
+	check(gaps.min() > 7.0 and gaps.max() < 20.0, "each goes in the steps of the one before (%.1f to %.1f px)" % [gaps.min(), gaps.max()])
 	hero.safe_until = 0
-	hero.position = f.rank.men[7].position
+	hero.position = f.files[0].men[7].position
 	await until(func(): return hero.hp < 1000, 10)
 	check(hero.hp == 1000 - harm.call("train"), "into them one doesn't run (%d)" % (1000 - hero.hp))
 	does.call("train", Vector2(120, 200))
@@ -4105,20 +4152,24 @@ func vanguard() -> void:
 	await frames(2)
 	check(it.state == "stops", "somebody has tripped the last of them; he looks round")
 	await until(func(): return it.state == "topples", 100)
-	check(it.state == "topples" and full - it.hp == 14 * one_ + falls, "too late (%d)" % (full - it.hp))
+	check(it.state == "topples" and full - it.hp - falls in [14 * each.call(0.4), 15 * each.call(0.4)], "too late (%d)" % (full - it.hp))
 	does.call("train", Vector2(120, 236))
 	await until(func(): return it.state == "runs", 100)
 	hero.set_physics_process(false)
 	hero.safe_until = Game.now() + 100000
 	full = it.hp
 	for i in 300:                                      # he stands where that one would have to turn
-		hero.position = it.position + Ranks.toward(it.heading + PI / 2.0) * 34.0
+		hero.position = it.position + Ranks.toward(it.heading + PI / 2.0) * 30.0
 		await get_tree().physics_frame
 		if it.state != "runs":
 			break
 	check(it.state == "topples" and full - it.hp >= falls and said.call("CLANG"), "round and round, and into the end of his own file: CLANG")
 	await until(func(): return it.ranks.is_empty(), 200)
-	check(full - it.hp == 14 * one_ + falls, "and all of them over him (%d)" % (full - it.hp))
+	check(full - it.hp == 28 * each.call(0.4) + falls, "and all of them over him (%d)" % (full - it.hp))
+	does.call("train", Vector2(120, 236), 1)
+	await until(func(): return it.state == "runs", 100)
+	f = drill.call()
+	check(f.files.size() == 3 and there.call().size() >= 30 and it.marker.radius == 32.0, "(in the second half three abreast: %d)" % there.call().size())
 
 	# The Gauntlet
 	does.call("lane", Vector2(120, 256))
@@ -4126,12 +4177,23 @@ func vanguard() -> void:
 	check(absf(it.position.y - LongNight.ENDS[0]) < 4.0, "he goes to the other end of the street")
 	await until(func(): return drill.call() != null and drill.call().from >= 0, 100)
 	var g: Ranks.Lane = drill.call()
+	check(g.gates.size() == 2 and g.gates[0]["next"] != g.gates[1]["next"], "(two gates on the way, and they shut in turn)")
 	await frames(18)
 	check(there.call().size() == 2 * (g.pairs + 1) and golden.call().is_empty() and g.y(g.pairs) > hero.position.y, "two rows, shut behind Lio; nobody in them stands alone (%d)" % there.call().size())
 	it.take_hit(10, hero.position, blow)
 	check(it.state == "invites", "(from there one doesn't get at him)")
 	await until(func(): return hero.hp < 1000, 120)
 	check(hero.hp == 1000 - harm.call("lane"), "their spears cross, from behind (%d)" % (1000 - hero.hp))
+	does.call("lane", Vector2(120, 256))
+	await until(func(): return drill.call() is Ranks.Lane and drill.call().from >= 0, 300)
+	g = drill.call()
+	await until(func(): return g.gates[1]["mark"] != null and g.gates[1]["mark"].progress > 0.5, 100)
+	hero.position = Vector2(it.position.x, (g.y(5) + g.y(6)) / 2.0)
+	check(g.gates[1]["mark"].holds(hero.position), "it is red before a gate shuts")
+	await until(func(): return hero.hp < 1000, 40)
+	check(hero.hp == 1000 - harm.call("lane") and g.gates[1]["since"] > 0, "who stands in it then has been too slow (%d)" % (1000 - hero.hp))
+	await frames(16)
+	check(g.gates[1]["mark"] == null and g.rows[0].men[5].part == "levels", "and then it is open again")
 	does.call("lane", Vector2(120, 256))
 	await until(func(): return drill.call() is Ranks.Lane and drill.call().ready_(), 300)
 	hero.position = it.position + Vector2(0, 34)
@@ -4140,7 +4202,7 @@ func vanguard() -> void:
 	check(it.state == "topples" and full - it.hp == 10 + falls, "he who gets through stands before one whom nobody covers")
 	var men := there.call().size() as int
 	await until(func(): return it.ranks.is_empty(), 200)
-	check(full - it.hp == 10 + falls + men * one_, "down they all go (%d of them)" % men)
+	check(full - it.hp == 10 + falls + men * each.call(0.8), "down they all go (%d of them)" % men)
 	does.call("lane", Vector2(120, 195), 0, Vector2(120, 122))
 	await until(func(): return it.state in ["swings", "invites"], 60)
 	check(it.state == "swings", "(Lio is here already)")
@@ -4153,8 +4215,22 @@ func vanguard() -> void:
 	does.call("sweep", Vector2(120, 172))
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("sweep") and it.state == "sweeps", "Make Room! (%d)" % (1000 - hero.hp))
+	does.call("sweep", Vector2(120, 172))
+	hero.position = Vector2(230, 132)
+	await until(func(): return it.rooms == 1, 100)
+	await frames(2)
+	check(hero.hp == 1000 and it.marker.holds(hero.position), "he who has got out of it sees that that isn't enough")
+	await until(func(): return hero.hp < 1000, 100)
+	check(hero.hp == 1000 - harm.call("sweep") and it.rooms == 2, "more room (%d)" % (1000 - hero.hp))
+	await until(func(): return it.state == "rest", 100)
+	does.call("sweep", Vector2(120, 172), 1)
+	hero.position = Vector2(270, 132)
+	await until(func(): return hero.hp < 1000, 200)
+	check(it.rooms == 3 and hero.hp == 1000 - harm.call("sweep"), "and in the second half more still")
 	it._rest(1000000)
 	it.swept_at = Game.now()
+	it.late = false
+	it.hp = it.max_hp
 	it.turn_i = 1
 	it._next(hero)
 	check(it.attack == "ring", "(not over and over)")
@@ -4192,10 +4268,22 @@ func vanguard() -> void:
 	it.hp = it.max_hp / 2
 	var far := absf((gap.call()[0] + gap.call()[1]) / 2.0 - was)
 	check(far >= 48.0 and far <= 112.0, "in the next one it is somewhere else, but not too far (%d px)" % far)
-	for m in golden.call():
-		m.take_hit(10, hero.position, blow)
-	await until(func(): return it.state == "comes", 700)
+	for i in 700:                                      # (all but the last of them)
+		await get_tree().physics_frame
+		for m in golden.call():
+			if not m.rank.to_him:
+				m.take_hit(10, hero.position, blow)
+		if it.state == "comes":
+			break
 	check(it.position.x == 120.0 and it.position.y >= Ranks.Waves.RISES and it.sprite.visible, "out of the last of them he comes up")
+	check(v.came == 4 and it.marker.holds(it.position + Vector2(50, 0)), "(there were four; and round him it is red)")
+	hero.position = it.position + Vector2(40, 8)
+	hero.safe_until = 0
+	hero.hp = 1000
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("run"), "the water runs out from him (%d)" % (1000 - hero.hp))
+	hero.position = Vector2(120, 296)
+	hero.safe_until = Game.now() + 100000
 	await until(func(): return it.state == "leads", 100)
 	var y := it.position.y
 	await frames(60)
@@ -4204,7 +4292,7 @@ func vanguard() -> void:
 	golden.call()[0].take_hit(10, hero.position, blow)
 	await until(func(): return it.state == "topples", 100)
 	await until(func(): return it.ranks.is_empty(), 100)
-	check(full - it.hp == 14 * each.call(0.65) + falls, "as far as somebody lets him (%d)" % (full - it.hp))
+	check(full - it.hp == 14 * each.call(0.5) + falls, "as far as somebody lets him (%d)" % (full - it.hp))
 	does.call("waves", Vector2(200, 296), 1)
 	hero.set_physics_process(false)
 	hero.safe_until = Game.now() + 100000
@@ -4311,6 +4399,7 @@ func despair() -> void:
 		ways[i] = it.aim
 	check(range(8).all(func(i): return ways[i] == i), "wherever it stands, she has her back to it")
 	stands.call(Vector2(200, 250))
+	it.hugged_at = Game.now() + 1000000                 # (she doesn't open her arms now)
 	var was_ := it.position
 	lamp.position = Vector2(60, 230)
 	await frames(240)
@@ -4402,22 +4491,40 @@ func despair() -> void:
 	await until(func(): return it.state == "wakes", 60)
 	await frames(2)
 	check(hero.hp == 1000 - harm.call("shadow"), "all the way out")
-	does.call("shadow", Vector2(160, 100))
+	does.call("shadow", Vector2(90, 230))
+	check(it.huge.holds(hero.position, lamp.position) and square.look(Vector2(120, 100)) != Lamplight.WAKES, "she comes between him and his light, wherever he is:")
+	var steep := [at.call(it.huge_way + 0.45, 150.0), at.call(it.huge_way + 0.6, 150.0), at.call(it.huge_way, 20.0)].map(func(p): return it.huge.holds(p, lamp.position))
+	check(steep == [true, false, false], "the nearer she is to it, the larger is what she throws")
+	await until(func(): return it.state == "wakes", 60)
+	d = Lamplight.far(it.position, lamp.position)
+	check(absf(d - Despair.STEPS_UP) < 1.0 and it.before(hero.position), "there she stands, right at the light, and looks at him (%d px)" % d)
+	does.call("shadow", Vector2(120, 84))
+	await frames(4)
+	hero.position = Vector2(200, 120)
+	await until(func(): return it.state == "again", 120)
+	check(hero.hp == 1000, "beside it he is safe,")
+	check(it.huge.holds(hero.position, lamp.position), "but there it comes once more")
+	hero.safe_until = never
 	await until(func(): return it.state == "rest", 120)
-	check(hero.hp == 1000, "beside it he is safe")
+	check(it.times == 2 and it.huge == null and not square.shades.any(func(x): return x.huge), "twice, and then it sleeps again")
+	does.call("shadow", Vector2(120, 84), 1)
+	hero.safe_until = never
+	await until(func(): return it.state == "rest", 300)
+	check(it.times == 3, "in the second half three times")
 	does.call("shadow", Vector2(120, 84))
 	await frames(6)
 	lamp.slides(Vector2(1, 0))
-	await until(func(): return it.state == "rest", 120)
+	await until(func(): return it.state == "again", 120)
 	check(hero.hp == 1000 and lamp.position.x > 200.0, "and where the light goes, it falls elsewhere")
 
 	# Come Here
 	stands.call(Vector2(120, 108))
 	it.hugged_at = -100000
 	await until(func(): return it.state == "opens", 100)
-	check(it.state == "opens" and it.marker.holds(Vector2(120, 108)) and not it.marker.holds(Vector2(120, 140)), "who stands before her for long: her arms go open")
+	check(it.state == "opens" and it.marker.holds(Vector2(120, 108)) and not it.marker.holds(Vector2(120, 140)) and it.marker.holds(Vector2(60, 118)), "who stands before her for long: her arms go open")
 	await until(func(): return hero.hp < 1000, 80)
 	check(hero.hp == 1000 - harm.call("embrace"), "and close on him (%d)" % (1000 - hero.hp))
+	check(get_tree().get_nodes_in_group("hands").size() > 20, "(and with them hands all over the ground)")
 	stands.call(Vector2(120, 108))
 	it.hugged_at = -100000
 	await until(func(): return it.state == "opens", 100)
@@ -4477,33 +4584,58 @@ func despair() -> void:
 	await until(func(): return folk.call().size() == 6, 90)
 	check(Despair.RINGS.grow(1).has_point(lamp.position) and folk.call().all(func(m): return Lamplight.STONES.has_point(m.position)), "beside a wall there is no room for them: hands push it out into the square (to %s)" % lamp.position.round())
 
+	does.call("round", Vector2(120, 250), 1)
+	hero.safe_until = never
+	await until(func(): return folk.call().size() == 12 and folk.call().all(func(m): return m.there()), 90)
+	r = round_.call()
+	var a_in: float = ((r.men[0].position - lamp.position) / Lamplight.GROUND).angle()
+	var a_out: float = ((r.men[6].position - lamp.position) / Lamplight.GROUND).angle()
+	await frames(50)
+	var b_in := angle_difference(a_in, ((r.men[0].position - lamp.position) / Lamplight.GROUND).angle())
+	var b_out := angle_difference(a_out, ((r.men[6].position - lamp.position) / Lamplight.GROUND).angle())
+	check(absf(b_in) > 0.1 and absf(b_in + b_out) < 0.02 and Lamplight.far(r.men[6].position, lamp.position) > 80.0, "in the second half six more, further out, and those go the other way")
+	it._clears()
+	it._rest(1000000)
+
 	# Everyone Leaves
 	does.call("leave", Vector2(120, 290))
 	hero.safe_until = never
 	await until(func(): return folk.call().size() == 8 and folk.call().all(func(m): return m.there()), 120)
-	await frames(30)
+	await frames(10)
+	var eight: Array = folk.call()
+	check(eight.all(func(m): return m.shade.wakes > 0.0 and m.shade.wakes < 1.0) and square.look(at.call(it.leave_way + PI / 8.0, 90.0)) == Lamplight.WAKES and square.look(at.call(it.leave_way, 90.0)) == Lamplight.LIT, "eight of them come up, and their shadows wake before them")
 	var out := func(m) -> float: return Lamplight.far(m.position, lamp.position)
-	var before_: Array = folk.call().map(out)
-	await frames(30)
-	var after: Array = folk.call().map(out)
-	check(folk.call().size() == 8 and range(8).all(func(i): return after[i] - before_[i] > 12.0) and folk.call().all(func(m): return ((m.position - lamp.position) / Lamplight.GROUND).normalized().dot(Vector2.from_angle(m.dir * PI / 4.0)) > 0.8), "eight of them walk out of the light, and nobody looks back")
-	check(folk.call().all(func(m): return m.shade.wakes == 0.0), "(their shadows sleep)")
-	var one: Lamplight.Townsman = folk.call()[0]
+	var before_: Array = eight.map(out)
+	await until(func(): return eight[0].shade.wakes >= 1.0, 90)
+	await frames(20)
+	var after: Array = eight.map(out)
+	check(range(8).all(func(i): return after[i] - before_[i] > 12.0) and eight.all(func(m): return ((m.position - lamp.position) / Lamplight.GROUND).normalized().dot(Vector2.from_angle(m.dir * PI / 4.0)) > 0.8), "then they walk out of the light, and nobody looks back")
+	var one: Lamplight.Townsman = eight[0]
 	hero.safe_until = 0
-	hero.position = one.position + Vector2(1, 1)
+	hero.position = at.call(it.leave_way + PI / 8.0, 120.0)
 	await frames(2)
-	check(hero.hp == 1000 - harm.call("leave"), "they walk over him who stands in their way (%d)" % (1000 - hero.hp))
+	check(hero.hp == 1000 - harm.call("leave"), "who stands in their way stands in their shadow (%d)" % (1000 - hero.hp))
+	hero.hp = 1000
+	hero.kb_px = 0
+	hero.safe_until = 0
+	hero.position = one.position + (lamp.position - one.position).normalized() * 3.0
+	await frames(2)
+	check(hero.hp == 1000 - harm.call("leave"), "or they walk over him (%d)" % (1000 - hero.hp))
 	hero.safe_until = never
 	hero.position = Vector2(120, 290)
+	await until(func(): return it.waves == 2, 90)
+	await until(func(): return folk.call().filter(func(m): return m.there()).size() > 8, 60)
+	var ways_: Array = folk.call().filter(func(m): return not m in eight).map(func(m): return absf(angle_difference(((m.position - lamp.position) / Lamplight.GROUND).angle(), it.leave_way)))
+	check(ways_.size() == 8 and ways_.min() < 0.01, "and then eight more, where those have left room")
 	lamp.position = one.position + ((one.position - lamp.position) / Lamplight.GROUND).normalized() * Lamplight.GROUND * 40.0
 	var d0: float = out.call(one)
-	await frames(40)
+	await frames(30)
 	check(out.call(one) > d0 + 10.0 and not one.dead, "the lantern beyond them turns them round")
 	lamp.position = Despair.MIDDLE
 	await until(func(): return it.stolen > 0.0, 500)
 	var had := it.stolen
 	await until(func(): return folk.call().is_empty(), 700)
-	check(had == Despair.EACH and it.stolen >= 0.4, "who gets out into the dark takes a little of it along (%.1f)" % it.stolen)
+	check(had >= Despair.EACH - 0.001 and it.stolen >= 0.3, "who gets out into the dark takes a little of it along (%.2f)" % it.stolen)
 	await until(func(): return it.state == "rest", 200)
 	it._rest(1000000)
 	hero.position = Vector2(120, 200)
@@ -4519,7 +4651,7 @@ func despair() -> void:
 	one.take_hit(10, one.position + Vector2.from_angle(one.dir * PI / 4.0) * Lamplight.GROUND * 16.0, blow)
 	check(one.dead and it.stolen == 0.3 and it.get_parent().get_children().any(func(n): return n is Lamplight.Bit and n.lamp == lamp), "he who is looked in the face gives it back:")
 	await until(func(): return it.stolen < 0.3, 160)
-	check(absf(it.stolen - 0.2) < 0.001 and it.state == "calling", "it finds its way to the lantern")
+	check(absf(it.stolen - 0.3 + Despair.EACH) < 0.001 and it.state == "calling", "it finds its way to the lantern")
 
 	# The Red Scarf
 	does.call("scarf", Vector2(60, 230))
@@ -4532,9 +4664,9 @@ func despair() -> void:
 	does.call("scarf", Vector2(60, 230))
 	await until(func(): return it.state == "flies", 100)
 	var u := ((it.goal - it.from) / Lamplight.GROUND).normalized()
-	hero.position += Vector2(-u.y, u.x) * Lamplight.GROUND * 26.0 * (1.0 if hero.position.x < 120.0 else -1.0)
+	hero.position += Vector2(-u.y, u.x) * Lamplight.GROUND * 40.0 * (1.0 if hero.position.x < 120.0 else -1.0)
 	await until(func(): return it.state == "slips", 60)
-	check(hero.hp == 1000, "one step to the side, and she runs past him")
+	check(hero.hp == 1000, "out of it to the side, and she runs past him")
 	hero.safe_until = never
 	hero.position = Vector2(200, 270)
 	await until(func(): return it.state == "hangs", 60)
@@ -4544,7 +4676,7 @@ func despair() -> void:
 	check(hero.hp == 1000 and square.look(hero.position) == Lamplight.NIGHT, "in this dark there are no hands: there is she")
 	hero.safe_until = never
 	await until(func(): return it.state == "comes", 600)
-	check(it.hunts == 3, "three times")
+	check(it.hunts == 4, "four times")
 	await until(func(): return it.state == "breathes", 60)
 	full = it.hp
 	it.take_hit(40, it.position + Vector2.from_angle(it.dir * PI / 4.0) * Lamplight.GROUND * 20.0, blow)

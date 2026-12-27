@@ -151,10 +151,10 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `sprites/enemies/magma-drake-{crater,lake,flood,beacon,coil,caps,key,stream,plunge,pool,spout,thud,whump,puff,rubble,lump,tail,shard,glint,word,spew}.png`.
   The Echo's council hall under the sea, the Listening Stone, the star that its word gathers to and how that bursts, the six who sat there and what they say, their lamps, the columns, its fist,
   the path of its arm, its medals, smoke and splinters, and its letters: `python3 -m handdrawn.echo.things` writes
-  `sprites/enemies/echo-{hall,stone,knot,burst,ghost,balloon,lamp,column,fist,arc,boom,medal,shard,puff,glint,word}.png`.
+  `sprites/enemies/echo-{hall,stone,knot,burst,ghost,shout,balloon,lamp,column,fist,arc,bang,medal,shard,puff,glint,word}.png`.
   The Vanguard's street by night and in the morning, its six windows and their light, one soldier of the crowd from eight sides (covered, and golden), the flood round his feet, splashes, the
   path of the banner, sparks, splinters, and its letters: `python3 -m handdrawn.vanguard.things` writes
-  `sprites/enemies/vanguard-{street,dawn,window,pool,soldier,puddle,splash,crash,swirl,spark,shard,glint,word}.png`.
+  `sprites/enemies/vanguard-{street,dawn,window,pool,soldier,puddle,splash,crash,surge,swirl,spark,shard,glint,word}.png`.
   The square of the Shadows of Despair in six lights (`square.py`), five of the townsfolk from eight sides, Aldric's lantern, hands, moths, bits of light, smoke, his one swing, a torn page and the letters:
   `python3 -m handdrawn.despair.things` writes `sprites/enemies/despair-{floor,folk,lantern,hand,moth,glow,puff,slash,page,word}.png`.
   The Thornwall's road, overgrown and clean (`road.py`), the wall in all its states, the links of a cane, roots, its hook, the knots of its net, splinters, dust, the guard, his arrow, petals, nightingales and

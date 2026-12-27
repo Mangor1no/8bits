@@ -14,7 +14,7 @@ index.html   the preview page (its code in page/): every character, map, Light A
 
 - **The game:** `scripts/play` builds it if needed and opens it in the browser. `scripts/art <parts>` runs
   the art build in Docker (with numpy and scipy) for the parts the Mac's Python can't.
-  [`game/README.md`](game/README.md) has the rest: `scripts/godot test` plays the slice headless,
+  [`game/README.md`](game/README.md) has the rest: `scripts/godot test` plays the slice headless, `scripts/fights` plays every boss of the preview page with every class at several frame rates,
   `scripts/godot shots` renders screenshots, `scripts/godot web` rebuilds `play/`.
 - **Design docs:** start with the [project overview](docs/overview.md); everything else is listed in
   [`docs/README.md`](docs/README.md).

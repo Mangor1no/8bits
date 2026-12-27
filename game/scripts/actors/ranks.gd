@@ -4,11 +4,11 @@ extends RefCounted
 ## shoulder, and each one's shield covers the next, so nothing gets through; only the last in a row has nobody beside him. Trip that one, and they go down like dominoes, all the way to
 ## the one whom they carry.
 ## Street: the square behind the gate, and later the morning on it. Windows: one of each people, and their light on the stones; they shut, one after another. Soldier: one of the crowd. Rank: a row of
-## them, that knows who covers whom, and falls. And their drill: Wheel, a line that goes round him like the hand of a clock. Train: they go where he went. Ring: round Lio. Lane: two
-## rows, and the way between them. Waves: row after row, down the street.
+## them, that knows who covers whom, and falls. And their drill: Wheel, a line that goes round him like the hand of a clock, and turns about. Train: they go where he went, two and three
+## abreast. Ring: round Lio; they thrust inwards, turn about, and thrust outwards. Lane: two rows, the way between them, and two gates of spears on it. Waves: row after row, down the street.
 
 const SHEET := "enemies/vanguard-%s.png"
-const PICTURES := ["street", "dawn", "window", "pool", "soldier", "puddle", "splash", "crash", "swirl", "spark", "shard", "glint", "word"]
+const PICTURES := ["street", "dawn", "window", "pool", "soldier", "puddle", "splash", "crash", "surge", "swirl", "spark", "shard", "glint", "word"]
 const LETTERS := "WEI?.CLANG"
 enum { CROWD, HIS, RINGS }                             # who says it: the crowd, their captain, or iron
 const STEP := 83                                       # ms: a drawing
@@ -70,6 +70,11 @@ static func splash(parent: Node, at: Vector2, big := false) -> void:
 		once(parent, "crash", Vector2i(112, 96), Vector2i(56, 70), at)
 	else:
 		once(parent, "splash", Vector2i(56, 48), Vector2i(28, 36), at, 0, 0, 66)
+
+
+static func surge(parent: Node, at: Vector2, k: int) -> void:
+	## The black water runs out from there: 64, 112, 132, 168 px.
+	once(parent, "surge", Vector2i(400, 228), Vector2i(200, 130), at + Vector2(0, 1), k, 0, 62)
 
 
 static func spark(parent: Node, at: Vector2, gold := false) -> void:
@@ -460,30 +465,36 @@ class Drill extends Node:
 class Wheel extends Drill:
 	## Shoulder to shoulder, from him to the wall: a step, and a stand. What it goes over next is red.
 	const STEP_ := TAU / 16.0
-	const GOES := 170                                  # ms: a step
+	const STEPS := 13
+	const GOES := 152                                  # ms: a step,
+	const ABOUT := 540                                 # and so long they stand before they come back
 	const NEAR := 36.0                                 # px over the ground from him to the first of them
 	const EACH := 62
-	const WIDE := 13.0
+	const WIDE := 15.0
 	var rank: Rank
 	var marker: Boss.Marker
 	var most := 10                                     # as many as it takes to the wall
 	var angle := 0.0
 	var way := 1.0
-	var stands := 290                                  # ms
-	var left := 16                                     # steps
+	var stands := 261                                  # ms
+	var rests := 261                                   # (this time)
+	var about := []                                    # when so many steps are left he points the other way
+	var left := STEPS
 	var from := -1                                     # (it waits for his word)
 	var moving := false
 	var next_at := 0
 
-	static func turns(it_: LongNight, angle_: float, way_: float, stands_: int) -> Wheel:
+	static func turns(it_: LongNight, angle_: float, way_: float, stands_: int, about_ := []) -> Wheel:
 		var w := Wheel.new()
 		w.it = it_
 		w.angle = angle_
 		w.way = way_
 		w.stands = stands_
+		w.rests = stands_
+		w.about = about_
 		w.marker = w.mark()
 		w.rank = Rank.forms(it_)
-		w.rank.worth = 0.7
+		w.rank.worth = 0.35
 		it_.get_parent().add_child(w)
 		return w
 
@@ -497,6 +508,14 @@ class Wheel extends Drill:
 	func far_out() -> float:
 		var last := rank.end()
 		return NEAR + BESIDE * maxi(0, rank.men.find(last)) + 11.0
+
+	func _turns() -> void:
+		## About!
+		way = -way
+		rests = ABOUT
+		it.about_at = Game.now()
+		for m in rank.men:
+			m.dir = Actor.dir8(Vector2.from_angle(angle + way * PI / 2.0))
 
 	func _shows() -> void:
 		marker.fan(it.global_position, far_out(), Ranks.toward(angle + way * STEP_ / 2.0), STEP_ / 2.0, GROUND.y)
@@ -513,8 +532,8 @@ class Wheel extends Drill:
 			return
 		var ms := t - from
 		if not moving:
-			marker.progress = clampf(ms / float(stands), 0.0, 1.0)
-			if ms < stands:
+			marker.progress = clampf(ms / float(rests), 0.0, 1.0)
+			if ms < rests:
 				return
 			if left == 0:
 				rank.goes()
@@ -537,6 +556,9 @@ class Wheel extends Drill:
 				moving = false
 				from = t
 				left -= 1
+				rests = stands
+				if left in about:
+					_turns()
 				_shows()
 		for m in rank.men:
 			m.going = moving
@@ -553,31 +575,35 @@ class Wheel extends Drill:
 
 
 class Train extends Drill:
-	## Each in the steps of the one before him, wherever those lead.
+	## Two and three abreast, each in the steps of the one before him, wherever those lead.
 	const FIRST := 36.0                                # px over the ground, from him to the first of them,
 	const GAP := 15.0                                  # and to the next
 	const EACH := 50
-	const TOUCH := 12.0
+	const TOUCH := 13.0
 	const RUNS_IN := 17.0
-	var rank: Rank
-	var most := 14
+	const MOST := 14                                   # in a file
+	const FILES := [[-9.0, 9.0], [-17.0, 0.0, 17.0]]   # px over the ground: they run beside one another
+	var files: Array[Rank] = []
+	var off := []
 	var pts := PackedVector2Array()                    # where he went, the last of it last
 	var runs := false
 	var next_at := 0
 
-	static func forms(it_: LongNight, away: Vector2, most_: int) -> Train:
+	static func forms(it_: LongNight, away: Vector2, off_: Array) -> Train:
 		var f := Train.new()
 		f.it = it_
-		f.most = most_
-		f.pts = way_back(it_.global_position, away, FIRST + GAP * most_ + 12.0)
-		f.rank = Rank.forms(it_)
+		f.off = off_
+		f.pts = way_back(it_.global_position, away, FIRST + GAP * MOST + 12.0, off_.max())
+		for i in off_.size():
+			f.files.append(Rank.forms(it_))
+			f.files[i].worth = 0.4
 		it_.get_parent().add_child(f)
 		return f
 
-	static func way_back(from: Vector2, away: Vector2, long: float) -> PackedVector2Array:
+	static func way_back(from: Vector2, away: Vector2, long: float, wide: float) -> PackedVector2Array:
 		## Where he would have come from: straight, and along the houses where those are in the way.
 		var out := PackedVector2Array([from])
-		var room := STREET.grow(-8)
+		var room := STREET.grow_individual(-8 - wide, -8 - wide / 2.0, -8 - wide, -8 - wide / 2.0)
 		var p := from
 		var h := away.angle()
 		for i in int(long / 4.0):
@@ -591,44 +617,49 @@ class Train extends Drill:
 
 	func _physics_process(_dt: float) -> void:
 		var t := Game.now()
-		if not stood(rank):
+		if not files.all(func(f): return stood(f)):
 			ends()
 			return
 		if runs and Ranks.far(it.global_position, pts[-1]) > 0.8:
 			pts.append(it.global_position)
-		if rank.men.size() < most and t >= next_at:
-			rank.joins(Vector2(-100, -100), it.dir)
+		if files[0].men.size() < MOST and t >= next_at:
+			for f in files:
+				f.joins(Vector2(-100, -100), it.dir)
 			next_at = t + EACH
 			_places()
-			var m := rank.men[-1]
-			m.stands_at(m.position)
+			for f in files:
+				f.men[-1].stands_at(f.men[-1].position)
 		else:
 			_places()
 		if not runs:
 			return
 		var hero := Lesson.hero_of(it)
-		for i in rank.men.size():
-			var m := rank.men[i]
-			if m.part == "stands":
-				m.does("marches")
-			m.going = it.velocity != Vector2.ZERO
-			if not m.there():
-				continue
-			if hero and Ranks.far(hero.global_position, m.position) < TOUCH:
-				it.harms(hero, "train", m.position)
-			if i > 4 and Ranks.far(it.global_position, m.position) < RUNS_IN:
-				it.runs_into(m)
-				return
+		for f in files:
+			for i in f.men.size():
+				var m := f.men[i]
+				if m.part == "stands":
+					m.does("marches")
+				m.going = it.velocity != Vector2.ZERO
+				if not m.there():
+					continue
+				if hero and Ranks.far(hero.global_position, m.position) < TOUCH:
+					it.harms(hero, "train", m.position)
+				if i > 4 and Ranks.far(it.global_position, m.position) < RUNS_IN:
+					it.runs_into(m)
+					return
 
 	func _places() -> void:
 		var i := pts.size() - 1
 		var gone := 0.0
 		var k := 0
-		while i > 0 and k < rank.men.size():
+		var many := files[0].men.size()
+		while i > 0 and k < many:
 			var l := Ranks.far(pts[i], pts[i - 1])
-			while k < rank.men.size() and l > 0.0 and gone + l >= FIRST + GAP * k:
-				rank.men[k].position = pts[i].lerp(pts[i - 1], (FIRST + GAP * k - gone) / l)
-				rank.men[k].faces((pts[i] - pts[i - 1]) / GROUND)
+			while k < many and l > 0.0 and gone + l >= FIRST + GAP * k:
+				var on := (pts[i] - pts[i - 1]) / GROUND
+				for n in files.size():
+					files[n].men[k].position = pts[i].lerp(pts[i - 1], (FIRST + GAP * k - gone) / l) + on.normalized().orthogonal() * GROUND * -off[n]
+					files[n].men[k].faces(on)
 				k += 1
 			gone += l
 			i -= 1
@@ -637,29 +668,38 @@ class Train extends Drill:
 
 
 class Ring extends Drill:
-	## Round Lio, one after another. As long as it isn't shut, the ones beside the gap have nobody.
-	const MEN := 15
-	const WIDE := [46.0, 36.0, 27.0]                   # px over the ground: it steps in twice
-	const EACH := 84
-	const STANDS := [300, 380]                         # ms before each step,
-	const THRUSTS := 460                               # and before they thrust
+	## Round Lio, one after another. As long as it isn't shut, the ones beside the gap have nobody. Then they thrust, inwards; and turn about, and outwards; and later inwards again.
+	const MEN := 20
+	const WIDE := [84.0, 66.0, 52.0]                   # px over the ground: it steps in twice
+	const IN := 58.0                                   # so far that is felt inside,
+	const OUT := [44.0, 112.0]                         # and as they have turned about from there to there
+	const EACH := 56
+	const STANDS := [253, 303]                         # ms before each step,
+	const THRUSTS := 421                               # and before they thrust
 	const GOES := 160
+	const ABOUT := 194                                 # so long they stay, then they turn about,
+	const AGAIN := 606                                 # and so long it takes them this time
+	const BEATS := [2, 3]                              # so often they thrust
+	var beats := 2
+	var beat := 0
 	var rank: Rank
 	var marker: Boss.Marker
 	var middle := Vector2.ZERO
 	var angles: Array[float] = []
 	var next_at := 0
-	var stage := -1                                    # -1: it isn't shut yet; 0, 1: before a step; 2: before the thrust; 3: after it
+	var stage := -1                                    # -1: it isn't shut yet; 0, 1: before a step; 2: before a thrust; 3: after it
 	var from := 0
 
-	static func closes(it_: LongNight, at: Vector2) -> Ring:
+	static func closes(it_: LongNight, at: Vector2, beats_ := 2) -> Ring:
 		var r := Ring.new()
 		r.it = it_
+		r.beats = beats_
 		r.middle = at
 		r.marker = r.mark()
 		r.rank = Rank.forms(it_)
 		r.rank.to_him = false
 		r.rank.loose = true
+		r.rank.worth = 0.75
 		var first_ := randi() % MEN
 		for i in MEN:                                  # it begins at a wall, if there is one
 			if r.inside(i) and not r.inside(i - 1):
@@ -688,14 +728,16 @@ class Ring extends Drill:
 				rank.held = true
 				stage = 0
 				from = t
-				marker.mark(middle, WIDE[2] + 6.0)
+				marker.mark(middle, IN)
 				marker.lean = GROUND.y
-				Ranks.say(it.get_parent(), middle + Vector2(0, -56), "WE.")
+				Ranks.say(it.get_parent(), middle + Vector2(0, -70), "WE.")
 				for m in rank.men:
 					m.does("levels")
 			return
 		var ms := t - from
-		marker.progress = clampf((ms + (0 if stage == 0 else STANDS[0] if stage == 1 else STANDS[0] + STANDS[1])) / float(STANDS[0] + STANDS[1] + THRUSTS), 0.0, 1.0)
+		var all := AGAIN if beat else THRUSTS
+		if stage < 3:
+			marker.progress = clampf(ms / float(all) if beat else (ms + (0 if stage == 0 else STANDS[0] if stage == 1 else STANDS[0] + STANDS[1])) / float(STANDS[0] + STANDS[1] + THRUSTS), 0.0, 1.0)
 		if stage < 2:
 			var k := clampf((ms - STANDS[stage] + GOES) / float(GOES), 0.0, 1.0)
 			for i in rank.men.size():
@@ -707,32 +749,55 @@ class Ring extends Drill:
 		elif stage == 2:
 			for m in rank.men:
 				m.going = false
-				if ms >= THRUSTS - Soldier.PULLS:
+				if ms >= all - Soldier.PULLS:
 					m.does("thrusts")
-			if ms >= THRUSTS:
+			if ms >= all:
 				stage = 3
 				from = t
 				marker.land()
 				Game.shake(4, 220)
+				if beat % 2:
+					Ranks.surge(it.get_parent(), middle, 1)
+				else:
+					Ranks.splash(it.get_parent(), middle + Vector2(0, 1), true)
 				var hero := Lesson.hero_of(it)
 				if hero and marker.holds(hero.global_position):
 					it.harms(hero, "ring", middle)
-		elif ms >= 420:
-			rank.goes()
-			ends()
+		elif ms >= ABOUT:
+			beat += 1
+			if beat >= beats:
+				rank.goes()
+				ends()
+				return
+			stage = 2
+			from = t
+			for m in rank.men:                         # about turn
+				m.does("levels")
+				m.dir = (m.dir + 4) % 8
+			marker.mark(middle, OUT[1] if beat % 2 else IN)
+			marker.hole = OUT[0] if beat % 2 else 0.0
+			marker.lean = GROUND.y
+			Ranks.say(it.get_parent(), middle + Vector2(0, -70), "WE.")
 
 
 class Lane extends Drill:
-	## Two rows, and at the end of the way between them he waits. Their spears cross behind Lio, and then where he stood a moment ago.
-	const WIDE := 25.0                                 # px to either side
+	## Two rows, and at the end of the way between them he waits. Their spears cross behind Lio, and then where he stood a moment ago; and further on two gates of them open and shut.
+	const WIDE := 36.0                                 # px to either side
 	const GAP := 13.0                                  # px from pair to pair
 	const NEAR := 27.0                                 # px from him to the first of them
-	const EACH := 40
+	const EACH := 34
+	const DEEP := 32.0                                 # px over the ground: so far before and behind them they are felt
+	const GATES := [[2, 3], [5, 6]]                    # which pairs those are;
+	const BEATS := [893, 758]                          # ms from one time that such a one shuts to the next,
+	const OPENS := 404                                 # and so long before that one sees it
 	const WAITS := 640                                 # ms till the first of them thrust,
 	const BEHIND := 30.0                               # px behind Lio
 	const LEAD := 520                                  # so long before it one sees where
 	var rows: Array[Rank] = []
-	var each := 190                                    # ms from pair to pair
+	var each := 145                                    # ms from pair to pair
+	var beat := 893
+	var gates: Array[Dictionary] = []                  # of each: its pairs, when it shuts next, its marker, and since when it has been shut
+	var bands := {}                                    # the marker of each of the others
 	var way := -1.0                                    # to him: up, or down the street
 	var pairs := 0
 	var formed := 0
@@ -740,10 +805,11 @@ class Lane extends Drill:
 	var from := -1
 	var thrust := 0
 
-	static func opens(it_: LongNight, hero: Hero, each_: int) -> Lane:
+	static func opens(it_: LongNight, hero: Hero, half: int) -> Lane:
 		var l := Lane.new()
 		l.it = it_
-		l.each = each_
+		l.each = [145, 128][half]
+		l.beat = BEATS[half]
 		l.way = signf(it_.global_position.y - hero.global_position.y)
 		l.pairs = int((absf(hero.global_position.y - it_.global_position.y) + BEHIND - NEAR) / GAP) + 1
 		while not STREET.has_point(Vector2(120, l.y(l.pairs))):
@@ -751,8 +817,7 @@ class Lane extends Drill:
 		for i in 2:
 			l.rows.append(Rank.forms(it_))
 			l.rows[i].held = true                      # its last two stand shoulder to shoulder
-		for i in 4:
-			l.mark()
+			l.rows[i].worth = 0.8
 		it_.get_parent().add_child(l)
 		return l
 
@@ -782,46 +847,70 @@ class Lane extends Drill:
 			if formed > pairs:
 				from = t
 				Ranks.say(it.get_parent(), Vector2(x, y(pairs)) + Vector2(0, 12), "WE.")
+				var hero := Lesson.hero_of(it)
+				for i in 2:
+					if hero and absf(y(GATES[i][1]) - it.global_position.y) < absf(hero.global_position.y - it.global_position.y) - 26.0:
+						gates.append({"js": GATES[i], "next": t + 438 + (1 - i) * beat / 2, "mark": null, "since": 0})
 			return
-		for m in marks:
-			m.visible = m.visible and m.landed_at >= 0
-		for n in range(thrust, pairs + 1):             # n: how many pairs from the end of it
+		for n in range(thrust, pairs + 1, 2):          # n: how many pairs from the end of it; two of them at a time
 			var due := from + WAITS + n * each
 			if t < due - LEAD:
 				break
 			var j := pairs - n
-			var mark_ := marks[n % marks.size()]
+			var js := [j, j - 1] if j else [j]
+			if not bands.has(j):
+				bands[j] = _band(js)
 			if t >= due:
-				thrust = n + 1
-				mark_.mark(Vector2(x - WIDE, y(j)), 16.0, Vector2(WIDE * 2.0, 0))
-				mark_.lean = GROUND.y
-				mark_.land()
-				_strikes(x, y(j))
+				thrust = n + 2
+				_strikes(bands[j])
 				continue
-			mark_.mark(Vector2(x - WIDE, y(j)), 16.0, Vector2(WIDE * 2.0, 0))
-			mark_.lean = GROUND.y
-			mark_.progress = 1.0 - (due - t) / float(LEAD)
-			for r in rows:
-				if t >= due - Soldier.PULLS:
-					r.men[j].does("thrusts")
-				elif r.men[j].part == "stands":
-					r.men[j].does("levels")
+			bands[j].progress = 1.0 - (due - t) / float(LEAD)
+			_does(js, "thrusts" if t >= due - Soldier.PULLS else "levels")
+		for g in gates:
+			if g["mark"] and g["mark"].landed_at >= 0 and t - g["since"] > 220:
+				g["mark"] = null
+				_does(g["js"], "levels")
+			if g["mark"] == null:
+				if g["js"][1] >= pairs - thrust - 4 or t < g["next"] - OPENS:                           # (so far those behind Lio have got)
+					continue
+				g["mark"] = _band(g["js"])
+			if g["mark"].landed_at < 0:
+				g["mark"].progress = 1.0 - (g["next"] - t) / float(OPENS)
+				if t >= g["next"] - Soldier.PULLS:
+					_does(g["js"], "thrusts")
+				if t >= g["next"]:
+					g["since"] = t
+					g["next"] = t + beat
+					_strikes(g["mark"])
 		if t >= from + WAITS + pairs * each + 300:
 			for r in rows:
 				r.goes()
 			ends()
 
-	func _strikes(x: float, at: float) -> void:
+	func _band(js: Array) -> Boss.Marker:
+		var m := mark()
+		m.mark(Vector2(it.global_position.x - WIDE, (y(js[0]) + y(js[-1])) / 2.0), DEEP, Vector2(WIDE * 2.0, 0))
+		m.lean = GROUND.y
+		return m
+
+	func _does(js: Array, what: String) -> void:
+		for r in rows:
+			for j: int in js:
+				if r.men[j].part != "comes":
+					r.men[j].does(what)
+
+	func _strikes(band: Boss.Marker) -> void:
 		var hero := Lesson.hero_of(it)
-		if hero and absf(hero.global_position.y - at) <= GAP * 0.62 and absf(hero.global_position.x - x) <= WIDE + 5.0:
+		band.land()
+		if hero and band.holds(hero.global_position):
 			it.harms(hero, "lane", hero.global_position - Vector2(0, way * 12.0))
 
 
 class Waves extends Drill:
 	## Row after row, from wall to wall. In each there is a gap somewhere, and the two beside it have nobody; and he comes up out of the last.
-	const EVERY := 2350                                # ms from one to the next
-	const BEAT := 450                                  # a pace, and its share of the stand after it
-	const GOES := 210
+	const EVERY := 1516                                # ms from one to the next
+	const BEAT := 387                                  # a pace, and its share of the stand after it
+	const GOES := 181
 	const STEP_ := 14.0                                # px: a pace
 	const PACES := 2                                   # and so many they take at a time: a broad strip of the street, not one row of its stones
 	const LAST := 292.0                                # px: no farther
@@ -857,7 +946,7 @@ class Waves extends Drill:
 				var line: Array = [[104, 120, 136], range(88, -24, -16), range(152, 264, 16)][i]
 				r.held = i == 0
 				r.to_him = i > 0
-				r.worth = 0.65
+				r.worth = 0.5
 				for x: int in line:
 					r.joins(Vector2(x, TOP), 2)
 				parts[0].append(r)
@@ -865,11 +954,11 @@ class Waves extends Drill:
 			for i in 2:                                # from either wall to the gap
 				var r := Rank.forms(it)
 				r.to_him = false
-				r.worth = 0.57
+				r.worth = 0.42
 				for k in (gap if i == 0 else PLACES - gap - GAP):
 					r.joins(Vector2(WALL + BESIDE * (k if i == 0 else PLACES - 1 - k), TOP), 2)
 				parts.append([r])
-			var on: int = randi_range(4, 7) * (1 if gap < 8 else -1 if gap > 13 else [-1, 1].pick_random())
+			var on: int = randi_range(3, 5) * (1 if gap < 8 else -1 if gap > 13 else [-1, 1].pick_random())
 			gap = clampi(gap + on, EDGE, PLACES - GAP - EDGE)
 		for ranks: Array in parts:
 			rows.append({"ranks": ranks, "y": TOP, "from": Game.now() + 260, "mark": mark(), "goes": false, "his": last})

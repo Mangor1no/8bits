@@ -11,7 +11,9 @@ the night when nobody came (street.py): six houses, one of each people, the gate
                                            under where he lies (2 each)
     sprites/enemies/vanguard-puddle.png    the flood round his feet, in cells of 40 x 22, its middle at (20, 11): it comes (3), a loop of 4, it goes (3)
     sprites/enemies/vanguard-splash.png    somebody comes up, or falls in, in cells of 56 x 48, its foot at (28, 36): 6 drawings; and the captain himself, in cells twice as large (crash)
-    sprites/enemies/vanguard-swirl.png     where the banner has swept, all round, in cells of 176 x 108, his middle at (88, 62): eight ways (he sets off where he looks, and goes round to
+    sprites/enemies/vanguard-surge.png     the black water runs out from him over the stones, all round, in cells of 400 x 228, its middle at (200, 130): 6 drawings each, a row for each reach
+                                           (SURGES)
+    sprites/enemies/vanguard-swirl.png     where the banner has swept, all round, in cells of 200 x 128, his middle at (100, 74): eight ways (he sets off where he looks, and goes round to
                                            his right), 5 drawings each
     sprites/enemies/vanguard-spark.png     a blow on a covered one: in cells of 28 x 28, its middle at (14, 14): 4 drawings; and the same in gold
     sprites/enemies/vanguard-shard.png     bits of iron, of a red shield, of bronze, of gold, in cells of 14 x 14: they turn (4), and lie there (2)
@@ -308,27 +310,104 @@ def crash(i):
     return splash(1, i)
 
 
+SURGES = 64, 112, 132, 168                          # px over the ground: he comes up; their spears, outward; and room, and more room
+
+
+def surge(k, i):
+    """The same water, but it runs: a low wall of it goes out over the stones, foam on its rim, and drops fly ahead of it. Behind it a film lies on the ground, and is torn."""
+    w, h, cx, cy = 400, 228, 200, 130
+    im = Image.new('RGBA', (w, h))
+    big = SURGES[k]
+    r = (.4, .66, .86, .97, 1, 1.02)[i] * big
+    tall, lean = (9, 17, 19, 11, 0, 0)[i], (2, 5, 8, 8, 0, 0)[i]
+    n = round(TAU * big / 15)                                               # tongues
+    film = (.5, .42, .3, .2, .12, 0)[i] * big + 4                           # so far behind it the ground is wet
+
+    def lobe(a):
+        q = a * n / TAU
+        j = int(math.floor(q)) % n
+        return (.4 + .6 * mess(j, k, 15)) * abs(math.sin(math.pi * (q % 1))) ** .55
+
+    def bent(a):                                                            # no wave runs out as a circle
+        return 1 + .022 * math.sin(3 * a + k) + .016 * math.sin(7 * a + 2 * k)
+
+    for y in range(h):                                                      # the film: where it has just been
+        for x in range(w):
+            gx, gy = x + .5 - cx, 2 * (y + .5 - cy)
+            d, a = math.hypot(gx, gy), math.atan2(gy, gx)
+            rim = r * bent(a)
+            behind = rim - d
+            if not 0 < behind < film:
+                continue
+            u = behind / film
+            j = int((a % TAU) * big / 9 + .5 * math.sin(d / 9))
+            if u > .22 + .8 * mess(j, k, 7) ** 1.4 or i > 1 and mess(int((a % TAU) * big / 5), int(d / 21), 3) < .3 * u:                    # it is torn into tongues, and each of them ends somewhere else
+                continue
+            put(im, x, y, '8' if i > 3 and behind < 1.6 else '7' if behind < 3 or mess(j, 9) > .86 and u < .5 else '6' if u < .34 else '5')
+    if tall:
+        steps = int(8 * r)
+        for side in (-1, 1):                                                # its far half, seen from within, and then the near one
+            for q in range(steps):
+                a = TAU * q / steps
+                if (math.sin(a) < 0) != (side < 0):
+                    continue
+                l_ = lobe(a)
+                high = tall * (.3 + .7 * l_)
+                rr = r * bent(a)
+                m = max(2, int(2 * high))
+                for j in range(m + 1):
+                    up = j / m
+                    out_ = rr + lean * up ** 1.5
+                    x, y = cx + out_ * math.cos(a), cy + out_ * .5 * math.sin(a) - high * up
+                    left = high * (1 - up)
+                    streak = mess(int(a * n * 1.9), 3, k) > .6
+                    if side < 0:
+                        ch = '9' if left < 1 and l_ > .55 else '8' if left < 1.8 else '6' if left < 5 and not streak else '5'
+                    else:
+                        lit = math.cos(a) < -.15
+                        ch = '9' if left < 1.1 else '8' if left < (3.4 if lit else 2) else '7' if lit and up > .25 or streak and up > .35 else '6'
+                        if up < .1:
+                            ch = '8'
+                    put(im, int(x), int(y), ch)
+    elif i == 4:                                                            # foam lies on the stones
+        for q in range(int(5 * r)):
+            a = TAU * q / int(5 * r)
+            if mess(int(a * n * 1.4), 21, k) > .42:
+                rr = r * bent(a) + 1.4 * mess(int(a * n * 4), 2)
+                put(im, int(cx + rr * math.cos(a)), int(cy + rr * .5 * math.sin(a)), '9' if math.sin(a) > -.3 else '8')
+    if i < 5:                                                               # drops, ahead of it
+        for j in range(n):
+            if mess(j, 31, k) < .3:
+                continue
+            a = TAU * (j + .5) / n
+            far = r + (5, 9, 13, 17, 20)[i] * (.6 + .7 * mess(j, 8))
+            high = (8, 19, 23, 15, 4)[i] * (.55 + .6 * mess(j, 4, k))
+            ball(im, cx + far * math.cos(a), cy + far * .5 * math.sin(a) - high, (.8, 1.7, 1.8, 1.4, .8)[i] * (.7 + .6 * mess(j, 2)))
+    return im
+
+
 # ---- the banner, all round
 def swirl(row, i):
-    im = Image.new('RGBA', (176, 108))
+    im = Image.new('RGBA', (200, 128))
     way = row * 45
     lead, long = (14, 104, 200, 286, 330)[i], (46, 118, 130, 112, 70)[i]
-    for y in range(108):
-        for x in range(176):
-            gx, gy = x + .5 - 88, 2 * (y + .5 - 62 + 12)
+    for y in range(128):
+        for x in range(200):
+            gx, gy = x + .5 - 100, 2 * (y + .5 - 74 + 12)
             r = math.hypot(gx, gy)
             a = (math.degrees(math.atan2(gy, gx)) - way) % 360
             behind = (lead - a) % 360
             if behind > long:
                 continue
             u = behind / long
-            lo, hi = 34 + 14 * u, 68 - 9 * u ** 2
+            lo, hi = 40 + 22 * u, 95 - 13 * u ** 2
             if i == 4:
-                lo, hi = 46 + 8 * u, 64 - 8 * u
-            if not lo < r < hi or u > .35 and mess(int(r / 3.4), row) < (u - .35) * 1.5:                    # it tears into streaks
+                lo, hi = 62 + 12 * u, 90 - 11 * u
+            if not lo < r < hi or u > .3 and mess(int(r / 3.6), row) < (u - .3) * 1.45:                     # it tears into streaks
                 continue
             k = (r - lo) / (hi - lo)
-            put(im, x, y, 'l' if k > .86 and u < .3 else 'k' if k > .84 else 'j' if k > .72 else '4' if k > .4 and u < .7 else '3')
+            fold = mess(int((a + 40 * k) / 9), row, 5) > .72 and .16 < k < .7                                # the cloth, in folds
+            put(im, x, y, 'l' if k > .88 and u < .34 else 'k' if k > .85 else 'j' if k > .74 else 'j' if fold and u < .5 else '4' if k > .4 and u < .7 else '3')
     return im
 
 
@@ -407,6 +486,7 @@ ROWS = {'street': [[(street, 2 * r + i) for i in range(2)] for r in range(3)],
         'puddle': [[(puddle, i) for i in range(10)]],
         'splash': [[(splash, 0, i) for i in range(6)]],
         'crash': [[(crash, i) for i in range(6)]],
+        'surge': [[(surge, k, i) for i in range(6)] for k in range(len(SURGES))],
         'swirl': [[(swirl, r, i) for i in range(5)] for r in range(8)],
         'spark': [[(spark, g, i) for i in range(4)] for g in range(2)],
         'shard': [[(shard, k, i) for i in range(6)] for k in range(4)],
