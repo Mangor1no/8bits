@@ -874,6 +874,10 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **More HP doesn't lengthen a fight in which most of it goes by fixed shares.** 30 % more added five seconds. Measure first, state by state, what takes how much.
 - **The page's engine asks its objects for `lights`, `near`, `struck`, `aims`, `drawList`, `fire`, `hold`, `over`, `ground`.** A method of one's own with such a name is called by it, and breaks the page.
 - **Count the specks by script** (`pinholes`, in every drawing of every view): one missing pixel in its corona had blinked in 149 of 976 drawings.
+- **What a blow does to the ground shows how big it is.** Dust said little; now the wheat lies down all round, its blades bent outward with light tips, 24, 46 or 74 px far (`thud`, `plop`), and stays so in circles (`print`).
+- **A hand twice as big is twice as many of them**, never the same ones bigger (`hand`, `mark`, `reaches`).
+- **Two hands whose thumbs meet on somebody leave him in the gap between them.** Now one palm comes down on him and the other where he is going. Let a test stand still under every strike.
+- **What is thrown out at random is chosen inside the field**, not pushed back into it: pushed back, it all came down in a row along the edge.
 
 ## One who gives orders (the Night Herald, 2026-12-25)
 `src/handdrawn/herald/`: a robe that hangs in the air, a stiff tabard over it, a mask, and a horn taller than he is, with a cock's head. `wall.py` is Wickhaven's wall, `things.py` the army, ladders, arrows,
@@ -1135,7 +1139,8 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
   now, in chains, on a square that lies on its side; and he beats the ground.
 - 2026-12-25: the Gloom Colossus drawn anew: 122 drawings a view, 976 in all (idle 8, start 8, cross_l 10, cross_r 10, stop 4, sow_windup 3, sow 5, sow_back 5, reach_windup 4, reach 4, back 3, tower_windup 5,
   tower 3, totter 6, topple 5, clap_windup 3, clap 4, full 6, build 10, death 16), in the game and on the page (cell 180, ten pages). A fight of its own: In Its Stride, The Hand, A Handful, Like a Tower,
-  Room for One More, Not a Sound, and nobody strikes it down. Waiting for the verdict.
+  Room for One More, Not a Sound, and nobody strikes it down. "Very interesting concept. Need to increase his abilities radius and the number of A Handful" (2026-12-27): fifteen at a throw, there and back, both
+  hands at once, a fall half across the field, and the field lies on its side.
 - 2026-12-25: the Night Herald drawn anew: 98 drawings a view, 784 in all (idle 8, glide 8, reel 8, death 14, breath 6, broken 6, word 5, night_down 5, last 5, shatter 5, level 4, blast 4, spent 4, hand_up 4, hand_down 4, night_up 4, ask 4), in the game and on the page (cell 168, six pages). A fight of its own: Fall In, Fall Like Rain, Fall On Him, The Keeper Falls,
   The Gate Falls, Night Falls, and whoever strikes him while he blows has them all fall. Waiting for the verdict.
 - 2026-12-26: every strike a broad strip or an area, and the last weapons that were only carried strike: 10 more drawings a view for the Night Herald (back_windup 4, back 6), the Codex Guardian (clap_windup 4, clap 6) and the

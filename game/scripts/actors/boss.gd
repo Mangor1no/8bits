@@ -565,7 +565,8 @@ class Marker extends Node2D:
 	## a ring that fills inward (with a `hole`, only as far as that: who stands in it is safe), or, with a `line`, a band that
 	## fills along it. While it only `aims`, that line is dotted. With an angle `wide` it is a fan, that far to either side of
 	## `ahead`, and fills outward (a blade's sweep; at his very feet nobody is safe). With `lids` it is an eye, so far to its
-	## corners and so far up to its lid, and fills from the pupil.
+	## corners and so far up to its lid, and fills from the pupil. A band with a `head` ends in a disc so far round, and the two
+	## have one edge.
 	const FLAT_RING := 0.62
 	const RED := Color8(0xE0, 0x50, 0x3A)
 	const WHITE := Color8(0xFF, 0xF6, 0xDC)
@@ -578,6 +579,7 @@ class Marker extends Node2D:
 	var lean := FLAT_RING                              # the ground is this flat
 	var hole := 0.0
 	var line := Vector2.ZERO
+	var head := 0.0
 	var aims := false
 	var wide := 0.0
 	var ahead := Vector2.RIGHT
@@ -597,6 +599,7 @@ class Marker extends Node2D:
 		lean = FLAT_RING
 		hole = 0.0
 		line = along
+		head = 0.0
 		aims = false
 		wide = 0.0
 		lids = Vector2.ZERO
@@ -630,6 +633,8 @@ class Marker extends Node2D:
 		var way := line / Vector2(1, lean)
 		if way:
 			var along := q.dot(way) / way.length()
+			if head and q.distance_to(way) <= head:
+				return true
 			return along >= 0.0 and along <= way.length() and absf(q.cross(way)) / way.length() <= radius
 		if wide and q.length() > FEET and absf(ahead.angle_to(q)) > wide:
 			return false
@@ -639,7 +644,7 @@ class Marker extends Node2D:
 		if landed_at >= 0 and Game.now() - landed_at >= WHITE_MS:
 			visible = false
 		if visible:
-			for k in ["lean", "radius", "hole", "line", "aims", "wide", "ahead", "lids"]:
+			for k in ["lean", "radius", "hole", "line", "head", "aims", "wide", "ahead", "lids"]:
 				material.set_shader_parameter(k, get(k))
 			material.set_shader_parameter("top", top - position.y)
 			material.set_shader_parameter("odd", float(posmod(roundi(position.x + position.y), 2)))
@@ -648,4 +653,4 @@ class Marker extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, line.round()).abs().grow(ceilf(radius) + 1.0), Color.WHITE)
+		draw_rect(Rect2(Vector2.ZERO, line.round()).abs().grow(ceilf(maxf(radius, head)) + 1.0), Color.WHITE)

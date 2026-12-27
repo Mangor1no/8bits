@@ -1,8 +1,8 @@
 shader_type canvas_item;
 // A strike's telegraph on the ground (boss.gd, Marker), pixel by pixel: a ring that fills inward, to its hole if it has one, or, with a line, a band
 // that fills along it from its start, in a checker, its edge solid; while it only aims, a dotted line. With an angle, `wide`, a
-// ring is a fan, so far to either side of `ahead`, and fills outward. With `lids` it is an eye that fills from its pupil. All are as wide
-// here as Marker.holds has them.
+// ring is a fan, so far to either side of `ahead`, and fills outward. With `lids` it is an eye that fills from its pupil. A band with a
+// `head` ends in a disc so far round. All are as wide here as Marker.holds has them.
 const float FEET = 9.0;
 const float RIM = 2.8;                                  // px: its edge, whatever its size
 const float LID = 1.75;
@@ -12,6 +12,7 @@ uniform float lean = 0.62;                              // the ground is this fl
 uniform float radius = 20.0;
 uniform float hole = 0.0;
 uniform vec2 line = vec2(0.0);
+uniform float head = 0.0;
 uniform float fill = 0.0;
 uniform bool aims = false;
 uniform float wide = 0.0;
@@ -55,7 +56,10 @@ void fragment() {
 			float along = dot(p, way) / far;
 			float across = abs(p.x * way.y - p.y * way.x) / far;
 			edge = max(across / radius, 1.0 + max(-along, along - far) / radius);
-			full = along < far * fill;
+			full = along < (far + head) * fill;
+			if (head > 0.0) {                          // (as deep inside as in the one of the two that has it deeper)
+				edge = max(0.0, 1.0 - max((1.0 - edge) * radius, head - length(p - way)) / radius);
+			}
 		}
 		lit = edge <= 1.0 && edge >= in_ && (edge > rim || edge < in_ + 1.8 / radius && in_ > 0.0 || (full && mod(px.x + px.y + odd, 2.0) < 0.5));
 	}

@@ -2,14 +2,15 @@
 
     python3 -m handdrawn.colossus.things [sheet ...]      writes art/sprites/enemies/colossus-<sheet>.png
 
-    field     the Eclipse Fields, 240 x 304: in the dark | in the light of the motes; the wind goes over them in 6 (fields.py)
+    field     the Eclipse Fields, 800 x 400 (lib/wide.py): in the dark | in the light of the motes; the wind goes over them in 6 (fields.py)
     small     one of the thousand, a row for each way it faces (from the right, clockwise), three hoods one below the other: 2 it stands, 4 it runs, 2 it is dazed, 4 it tumbles, 2 it holds something up, 1 it covers its
               head, 3 it turns to light
     sun       the black sun: 6 it hangs, 4 it lies in the wheat, 3 it is struck
     hand      its hand on the ground, a row for each way it points, first its right one, then its left one: 1 it comes, 1 it is down, 1 it lies there
     mark      where that will be: 4 it fills, 1 it is there
-    thud      6 its foot comes down
-    print     and what is left of the wheat: 3 it stands up again; in the dark, in the light
+    thud      6 its foot or its hand comes down, and the wheat lies down all round, 46 px far; and all of it comes down, 74 px far (THUDS)
+    plop      5 one of them comes down, 24 px far
+    print     and what is left of the wheat, a circle pressed into it: 3 it stands up again; in the dark, in the light
     sheaf     sheaves that stand because they lean on one another: 2 the wind; in the dark, in the light
     tuft      wheat before somebody's feet: 3 the wind; in the dark, in the light
     free      6 a light gets out
@@ -17,7 +18,7 @@
     bubble    4 what it says
     glow      4 a lantern, seen through them
     count     how many are still in it: 10 figures and a hood
-    army      4 on the horizon
+    army      4 on the horizon, as wide as the picture, one below the other
 """
 import math
 import os
@@ -29,10 +30,11 @@ from PIL import Image
 
 from builders.common import out
 from lib.pen import flat, compose
+from lib.wide import WIDE, X0, into_night
 
 from . import drawing as D
 from . import fields
-from .fields import GOLD, NIGHT, TUFTS
+from .fields import GOLD, INKS, NIGHT, TUFTS
 from .palette import HOODS, PAL
 from .skeleton import SUN, Pose
 from .small import ACTS, HEADS, TRUNKS, WAYS, inked, one
@@ -104,10 +106,10 @@ def black_sun(i):
 
 
 # ---- its hand on the ground
-PALM = 17.0
-FINGERS = [(-50, 53), (-17, 62), (17, 62), (50, 53)]                                            # (how far to the side of where it points, how long from the middle of the palm)
-THUMB = 100, 37                                     # and that is on its left if it is its right hand
-THICK = 5.5                                         # half as wide as a finger
+PALM = 29.0
+FINGERS = [(-50, 88), (-17, 104), (17, 104), (50, 88)]                                          # (how far to the side of where it points, how long from the middle of the palm)
+THUMB = 100, 62                                     # and that is on its left if it is its right hand
+THICK = 9.0                                         # half as wide as a finger: two of them side by side
 
 
 def reaches(way, hand):
@@ -127,33 +129,35 @@ def holds(x, y, way, hand, more=0.0):
 
 
 def hand(row, i):
-    """144 x 104, the middle of its palm at (72, 56)."""
+    """240 x 156, the middle of its palm at (120, 86)."""
     way, which = row % 8, row // 8
     who = []
-    for k, (r, n) in enumerate(((3, 3), (12, 9))):
+    for k, (r, n) in enumerate(((4, 3), (13, 9), (22, 15))):
         for j in range(n):
             a = TAU * (j + .5 * k) / n
-            who.append((r * math.cos(a), r * math.sin(a), 5, 60 + 10 * k + j))
+            who.append((r * math.cos(a), r * math.sin(a), 6 - k, 60 + 20 * k + j))
     for f, (a, long) in enumerate(reaches(way, which)):
         a = math.radians(a)
         reach = long * (.9 if i == 0 else 1)
-        n = max(2, round((reach - 17) / 6.0) + 1)
+        n = round((reach - 28) / 6.4) + 1
         for j in range(n):
             u = j / (n - 1)
-            r = 15 + (reach - 4 - 15) * u
-            z = 4 + (5 * math.sin(math.pi * u) if i == 0 else 2.2 * math.sin(math.pi * u) if i == 1 else 3 * math.sin(math.pi * u))
-            who.append((r * math.cos(a), r * math.sin(a), z, 100 * f + j))
+            r = 26 + (reach - 5 - 26) * u
+            z = 4 + (8 * math.sin(math.pi * u) if i == 0 else 3 * math.sin(math.pi * u) if i == 1 else 4 * math.sin(math.pi * u))
+            for side in (-1, 1) if j < n - 1 else (0,):                                         # two abreast, and one goes ahead
+                q = r + 1.6 * side
+                who.append((q * math.cos(a) - 4.3 * side * math.sin(a), q * math.sin(a) + 4.3 * side * math.cos(a), z, 100 * f + 10 * j + side))
     px = {}
     if i:                                           # what is dark between them
-        for x in range(-70, 71):
-            for y in range(-46, 47):
-                if holds(x, y / FLAT, way, which) > 1.6:
+        for x in range(-114, 115):
+            for y in range(-76, 77):
+                if holds(x, y / FLAT, way, which) > 2:
                     px[x, 3 - y] = 'a'
     for x, y, z, seed in sorted(who, key=lambda q: (q[1], q[0])):
         seed += 1000 * row
         look = mess(seed, 1) > (.8 if i < 2 else .7)
         head = WAYS[[2, 1, 3][int(mess(seed, 6) * 3)]] if look else WAYS[[6, 5, 7][int(mess(seed, 6) * 3)]]
-        level = 1 + (mess(seed, 9) > .35) + ((-.56 * x - .8 * y) > 14) - ((-.56 * x - .8 * y) < -26)
+        level = 1 + (mess(seed, 9) > .35) + ((-.56 * x - .8 * y) > 20) - ((-.56 * x - .8 * y) < -44)
         hood = HOODS[(0, 0, 1, 2)[int(mess(seed, 7) * 4)]]
         x0, y0 = round(x), round(-y * FLAT + z)
         for j, r in enumerate(HEADS[head] + TRUNKS['up'][:3]):
@@ -168,21 +172,21 @@ def hand(row, i):
                 px[q] = hood[max(0, min(5, int(ch) - 2 + level))] if ch in '1234' else ('x' if level > 1 else 'w') if ch == 'x' else 'u' if ch == 'v' and i == 1 else ch
     edge = {(x + a, y + b) for x, y in px for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(px)
     px.update({q: 'o' for q in edge})
-    return paint((144, 104), px, (72, 56))
+    return paint((240, 156), px, (120, 86))
 
 
 def mark(row, i):
     way, which = row % 8, row // 8
-    im = Image.new('RGBA', (144, 104))
+    im = Image.new('RGBA', (240, 156))
     put = im.load()
-    for X in range(144):
-        for Y in range(104):
-            x, y = X - 71.5, (Y - 55.5) / FLAT
+    for X in range(240):
+        for Y in range(156):
+            x, y = X - 119.5, (Y - 85.5) / FLAT
             d = holds(x, y, way, which)
             if d < 0:
                 continue
             line = min(holds(x + a, y + b / FLAT, way, which) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) < 0
-            full = math.hypot(x, y) < 66 * (i + 1) / 4 and (X + Y) % 2 == 0
+            full = math.hypot(x, y) < 108 * (i + 1) / 4 and (X + Y) % 2 == 0
             if line or full:
                 put[X, Y] = (*(RED if i < 4 else WHITE), 255)
     return im
@@ -203,82 +207,88 @@ def straws(rnd, n, r0, r1, high, k):
     return px
 
 
-def thud(i):
-    """88 x 64, the foot at (44, 42)."""
-    rnd = random.Random(5)
-    k = (.12, .34, .55, .74, .9, 1)[i]
-    px = {}
-    dust = [(52, 56, 78), (72, 76, 100), (98, 100, 124)]
-    for j in range(21):                             # it rolls away over the ground, and tears
-        a = TAU * (j + .6 * rnd.random()) / 21
-        r = 9 + 25 * (1 - (1 - k) ** 2) * (.76 + .34 * rnd.random())
-        big = (4.4, 5.8, 5.4, 4.4, 3.4, 2.4)[i] * (.6 + .6 * rnd.random())
-        x0, y0 = r * math.cos(a), -r * math.sin(a) * FLAT + 2 + 5 * k
-        if rnd.random() < (0, 0, .15, .45, .7, .86)[i]:
+THUDS = 46, 74                                      # px, over the ground: so far the wheat lies down when a foot or a hand of its comes down; and when all of it does
+DUST = [(58, 62, 86), (84, 88, 114), (120, 122, 146)]
+BOWED = [(43, 56, 68), (62, 80, 90), (92, 112, 116), (134, 146, 140), (186, 188, 170)]
+
+
+def lies_down(px, rnd, r, many, long, back=0.0):
+    """Blades that bow outwards, their light tips on a ring so far out. back: how far they have stood up again."""
+    for j in range(many):
+        a = TAU * (j + .7 * rnd.random()) / many
+        far, n = r - 5 * rnd.random() * rnd.random() - 1, long + rnd.randrange(3)
+        for d in range(n):
+            u = d / (n - 1)
+            q = far - n + 1 + d * (1 - .5 * back)
+            px[round(q * math.cos(a)), round(-q * math.sin(a) * FLAT + back * 5 * u + (1 - back) * 2.4 * math.sin(math.pi * u))] = BOWED[min(4, int(u * 5))]
+
+
+def rolls(px, rnd, r, many, big, torn, k):
+    """Dust that rolls away over the ground, and tears."""
+    for j in range(many):
+        a = TAU * (j + .6 * rnd.random()) / many
+        q, size = r * (.88 + .12 * rnd.random()), big * (.6 + .6 * rnd.random())
+        x0, y0 = q * math.cos(a), -q * math.sin(a) * FLAT + 1 + 4 * k
+        if rnd.random() < torn:
             continue
-        for x in range(math.floor(x0 - big), math.ceil(x0 + big) + 1):
-            for y in range(math.floor(y0 - big), math.ceil(y0 + big) + 1):
-                d = math.hypot((x - x0) * (.8 - .1 * (i > 2)), (y - y0) * (1.25 + .3 * (i > 2))) + .9 * mess(x + 60, y + 60, j)
-                if d <= big:
-                    light = (-(x - x0) + (y - y0)) / big
-                    px[x, y] = dust[2 if light > .75 else 1 if light > -.35 else 0]
-    px.update(straws(random.Random(9), 16, 8, 34, 15, k))
-    return paint((88, 64), px, (44, 42))
+        for x in range(math.floor(x0 - size), math.ceil(x0 + size) + 1):
+            for y in range(math.floor(y0 - size), math.ceil(y0 + size) + 1):
+                d = math.hypot((x - x0) * (.8 - .1 * (k > .6)), (y - y0) * (1.25 + .3 * (k > .6))) + .9 * mess(x + 160, y + 160, j)
+                if d <= size:
+                    light = (-(x - x0) + (y - y0)) / size
+                    px[x, y] = DUST[2 if light > .75 else 1 if light > -.35 else 0]
+
+
+def thud(row, i):
+    """176 x 124, the foot at (88, 70)."""
+    px, far, k = {}, THUDS[row], (.3, .6, .84, 1, 1, 1)[i]
+    r = far * k
+    if i > 1:                                       # the ring that is on its way behind it
+        lies_down(px, random.Random(31), far * (0, 0, .56, .72, .74, .74)[i], (0, 0, 50, 60, 36, 18)[i] * far // 46, 9, (0, 0, 0, .1, .5, .9)[i])
+    rolls(px, random.Random(5), r - 8, 26 * far // 40, (5.4, 7.6, 8.0, 6.6, 4.8, 3.2)[i] * (1 if row == 0 else 1.2), (0, 0, .1, .34, .62, .84)[i], (.2, .4, .6, .75, .9, 1)[i])
+    lies_down(px, random.Random(8), r, int((60, 96, 120, 120, 76, 36)[i] * far / 46), (7, 11, 13, 12, 10, 7)[i], (0, 0, 0, .1, .5, .9)[i])
+    px.update(straws(random.Random(9), 16 + 12 * row, 8, far, 18 + 8 * row, (.12, .34, .55, .74, .9, 1)[i]))
+    return paint((176, 124), px, (88, 70))
+
+
+def plop(i):
+    """64 x 48, whoever comes down there at (32, 30)."""
+    px, r = {}, 24 * (.5, .84, 1, 1, 1)[i]
+    rolls(px, random.Random(15), r - 5, 17, (4.2, 5.2, 4.8, 3.8, 2.6)[i], (0, .04, .22, .54, .8)[i], (.2, .5, .7, .9, 1)[i])
+    lies_down(px, random.Random(18), r, (34, 56, 58, 36, 16)[i], (6, 8, 8, 7, 6)[i], (0, 0, .1, .5, .9)[i])
+    px.update(straws(random.Random(19), 9, 4, 22, 12, (.14, .42, .68, .88, 1)[i]))
+    return paint((64, 48), px, (32, 30))
 
 
 def trodden(row, i):
-    """56 x 36, its middle at (28, 18): where the giant has stood."""
+    """104 x 68, its middle at (52, 34): where the giant has stood. It lies there in a circle, all of it one way round."""
     ink = (NIGHT, GOLD)[row]
     rnd = random.Random(12)
     px = {}
     if i == 0:
-        for x in range(-17, 18):
-            for y in range(-11, 12):
-                d = math.hypot(x / 16.5, y / 10.0) + .13 * (mess(x // 2 + 50, y // 2 + 50, 3) - .5)
+        for x in range(-46, 47):
+            for y in range(-29, 30):
+                d = math.hypot(x, y / FLAT) / 45 + .05 * (mess(x // 3 + 50, y // 2 + 50, 3) - .5)
                 if d < 1:
-                    px[x, y] = ink['soil'][mess(x + 70, y + 70) > .72]
-    for j in range((30, 22, 13)[i]):                # and all round it lies flat, away from it
-        a = TAU * (j + .6 * rnd.random()) / (30, 22, 13)[i]
-        r = (9 + 8 * rnd.random()) if j % 3 else 4 + 5 * rnd.random()
-        long = 4 + int(4 * rnd.random())
+                    px[x, y] = ink['soil'][mess(x + 70, y + 70) > .72] if d > .2 else ink['soil'][0]
+    many = (230, 120, 56)[i]
+    for j in range(many):                           # and all of it leans the same way, further out the longer
+        r = 45 * math.sqrt((j + .5 * rnd.random()) / many)
+        a = 2.399963 * j
+        long = 5 + int(4 * rnd.random())
+        if r < 5:
+            continue
         for d in range(long):
-            x, y = (r + d) * math.cos(a), -(r + d) * math.sin(a) * FLAT + (0, 1.2, 2.6)[i] * d / long
-            px[round(x), round(y)] = ink['wheat'][min(4, 1 + d * 4 // long)]
-    return paint((56, 36), px, (28, 18))
+            b = a + d / max(7, r)
+            q = r + .28 * d
+            x, y = q * math.cos(b), -q * math.sin(b) * FLAT + (0, 1.6, 3.4)[i] * d / long
+            px[round(x), round(y)] = ink['wheat'][min(4, (1 if i else 0) + d * 4 // long)]
+    return paint((104, 68), px, (52, 34))
 
 
 def sheaf(row, i):
-    """44 x 48, its foot at (22, 43). Six sheaves, bound, with their heads together: none of them would stand alone."""
-    dark, mid, light, tip = (NIGHT, GOLD)[row]['sheaf']
-    line = (NIGHT, GOLD)[row]['line']
-    band = (96, 84, 120) if row == 0 else (150, 60, 48)
-    px = {}
-
-    def bundle(x0, x1, tall, tones, seed):
-        for u in range(0, tall):
-            k = u / tall
-            c = x0 + (x1 - x0) * k + (i * 1.2 * k * k)
-            wide = 5.2 - 3.0 * (k / .62) if k < .62 else 2.2 + 3.6 * (k - .62) / .38
-            for x in range(round(c - wide), round(c + wide) + 1):
-                off = (x - c) / max(1, wide)
-                if u > tall - 1 - 6 * off * off - 3.4 * mess(x + 30, seed, 4):
-                    continue
-                t = 0 if off > .45 else 2 if off < -.25 else 1
-                if (x * 3 + seed) % 5 == 0 and k < .9:
-                    t = max(0, t - 1)
-                if k > .74 and mess(x + 40, u, seed) > .5:
-                    t = 3
-                px[x, u] = tones[t] if abs(k - .62) > .035 else band
-            if .7 < k and u < tall - 9 and u % 2 == seed % 2:                                   # its ears hang over
-                px[round(c - wide) - 1, u] = tones[2]
-                px[round(c + wide) + 1, u] = tones[1]
-    for x0, x1, tall, seed in ((-9, -2, 35, 1), (9, 3, 34, 2)):
-        bundle(x0, x1, tall, (line, dark, mid, mid), seed)
-    for x0, x1, tall, seed in ((-13, -3, 32, 3), (13, 4, 31, 4), (1, 0, 34, 5)):
-        bundle(x0, x1, tall, (dark, mid, light, tip), seed)
-    edge = {(x + a, y + b) for x, y in px for a, b in ((1, 0), (-1, 0), (0, 1)) if y + b >= 0} - set(px)
-    px.update({q: line for q in edge})
-    return paint((44, 48), px, (22, 43))
+    """44 x 48, its foot at (22, 43)."""
+    return paint((44, 48), fields.stook(INKS[row], i), (22, 43))
 
 
 def tuft(row, i):
@@ -390,19 +400,19 @@ def count(i):
 
 
 def army(i):
-    """240 x 26: "a black army as wide as the land". It comes up behind the hills, in 4."""
+    """800 x 26, as wide as the picture: "a black army as wide as the land". It comes up behind the hills, in 4."""
     rnd = random.Random(23)
-    im = Image.new('RGBA', (240, 26))
+    im = Image.new('RGBA', (WIDE, 26))
     put = im.load()
     up = (4, 9, 13, 15)[i]
     ink, rim, tip = (7, 5, 14), (28, 20, 48), (206, 190, 236)
 
     def dot(x, y, c):
-        if 0 <= x < 240 and 0 <= y < 26:
+        if 0 <= x < WIDE and 0 <= y < 26:
             put[x, y] = (*c, 255)
     for rank, (gap, high, off) in enumerate(((5, 0, 0), (6, -3, 2))):
         x = off
-        while x < 240:
+        while x < WIDE:
             base = 25 - (up - 9) - high - 4 + round(1.5 * math.sin(x * .05))
             lance = 9 + int(5 * rnd.random())
             lean = rnd.choice((0, 0, 1))
@@ -418,17 +428,19 @@ def army(i):
                     for u in range(4 - a // 3):
                         dot(x + 3 + a, base - lance + u + (a // 2) % 2, rim if u == 0 else ink)
             x += gap + int(2 * rnd.random())
-    return im
+    return into_night(im, X0, 0)
 
 
 # ---- the sheets: (rows, columns, how each is drawn)
+FLAT_ONES = 'field',
 SHEETS = {
     'field': (6, 2, lambda row, i: fields.field(row, (NIGHT, GOLD)[i]).convert('RGBA')),
     'small': (24, sum(ACTS.values()), small),
     'sun': (1, 13, lambda row, i: black_sun(i)),
     'hand': (16, 3, hand),
     'mark': (16, 5, mark),
-    'thud': (1, 6, lambda row, i: thud(i)),
+    'thud': (2, 6, thud),
+    'plop': (1, 5, lambda row, i: plop(i)),
     'print': (2, 3, trodden),
     'sheaf': (2, 2, sheaf),
     'tuft': (2, 3, tuft),
@@ -437,7 +449,7 @@ SHEETS = {
     'bubble': (1, 4, lambda row, i: bubble(i)),
     'glow': (1, 4, lambda row, i: glow(i)),
     'count': (1, 11, lambda row, i: count(i)),
-    'army': (1, 4, lambda row, i: army(i)),
+    'army': (4, 1, lambda row, i: army(row)),
 }
 
 
@@ -458,6 +470,8 @@ def build(names):
             for i in range(cols):
                 sheet.paste(made[name, r, i], (i * w, r * h))
         path = out('sprites', 'enemies', f'colossus-{name}.png')
+        if name in FLAT_ONES:                       # (few colours, and big: a third of the size)
+            sheet = sheet.convert('RGB').quantize(256, dither=0)
         sheet.save(path, optimize=True)
         print(os.path.basename(path), sheet.size, 'cell', (w, h), os.path.getsize(path) // 1024, 'KB')
 

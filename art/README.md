@@ -169,8 +169,8 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   what they see, what he says to himself and how it falls, footprints, the hug and the letters: `python3 -m handdrawn.doubt.things` writes `sprites/enemies/doubt-{ground,banner,table,statue,candle,shade,cake,soot,boom,drop,eye,look,ink,step,puff,hug,word}.png`,
   and `python3 -m handdrawn.doubt.freed` draws Lio at Sixteen.
   The Eclipse Fields by night and in the light, in six gusts of wind, the small ones that the Gloom Colossus is made of, the black sun as it hangs, as it lies in the wheat and as it is struck, its hand and
-  where that comes down, dust, footprints, sheaves, the wheat before Lio's feet, how one of them lets go, the lights, what it says, Lio's light in it, the count and the army on the horizon:
-  `python3 -m handdrawn.colossus.things` writes `sprites/enemies/colossus-{field,small,sun,hand,mark,thud,print,sheaf,tuft,free,mote,bubble,glow,count,army}.png`. `bosses.json` has, for every one of its drawings, where its
+  where that comes down, how the wheat lies down round it, in three sizes, the circles that stay in it, sheaves, the wheat before Lio's feet, how one of them lets go, the lights, what it says, Lio's light in it, the count and the army on the horizon:
+  `python3 -m handdrawn.colossus.things` writes `sprites/enemies/colossus-{field,small,sun,hand,mark,thud,plop,print,sheaf,tuft,free,mote,bubble,glow,count,army}.png`. `bosses.json` has, for every one of its drawings, where its
   feet, its wrists and the black sun are (`rig`), and how far a stride takes it (`go`): the game sets its feet and lays its arms by that.
   The wall of Wickhaven and the sky behind it (two pictures, the army stands between them), the army, a soldier from eight sides, ladders, arrows, the squares they fall on, the letters of his orders, the
   portcullis and the flagstones that fly up under it, a piece of the night and the bump under it, fires, the flags of six races, the bits of his horn and its sound: `python3 -m handdrawn.herald.things` writes

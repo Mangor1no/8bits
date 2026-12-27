@@ -6,11 +6,11 @@ extends RefCounted
 ## head. Bubble: what it says. Count: how many are still in it. Once: a row of drawings.
 
 const SHEET := "enemies/colossus-%s.png"
-const PICTURES := ["field", "small", "sun", "hand", "mark", "thud", "print", "sheaf", "tuft", "free", "mote", "bubble", "glow", "count", "army"]
+const PICTURES := ["field", "small", "sun", "hand", "mark", "thud", "plop", "print", "sheaf", "tuft", "free", "mote", "bubble", "glow", "count", "army"]
 const STEP := 83                                       # ms: a drawing
 const DOES := {"stand": [0, 2, 420], "run": [2, 4, 83], "daze": [6, 2, 260], "ball": [8, 4, 83], "push": [12, 2, 210], "cower": [14, 1, 100], "light": [15, 3, 83]}      # its drawings: the first, how many, ms
-const LAND := Rect2(14, 58, 212, 236)                  # where one of them lies
-const SHEAVES := [Vector2(20, 96), Vector2(221, 128), Vector2(17, 246), Vector2(224, 272)]
+const LAND := Rect2(-68, 54, 376, 238)                 # where one of them lies
+const SHEAVES := [Vector2(-60, 96), Vector2(301, 128), Vector2(-63, 246), Vector2(304, 272)]
 
 
 static func picture(name: String, cell: Vector2i, foot: Vector2i) -> Sprite2D:
@@ -36,11 +36,12 @@ class Field extends Node2D:
 	const WIND := 150                                  # ms: a drawing
 	const GROWS := 420.0                               # ms: a pool of light
 	const BRIGHT := 2600.0                             # ms: so long the light needs to the corners in the end
-	const WIDEST := 400.0
+	const WIDEST := 640.0
+	const SOWN := Rect2(-120, 0, 480, 352)             # what the mask covers: no pool of light reaches further
 	const POOLS := [12.0, 19.0]                        # px, over the ground: that of one on its own, and of one who has held its foot
 	var ground := Sprite2D.new()
-	var army := Crowd.picture("army", Vector2i(240, 26), Vector2i.ZERO)
-	var mask := Image.create(240, 304, false, Image.FORMAT_L8)
+	var army := Crowd.picture("army", Vector2i(800, 26), Vector2i(-Stage.PICTURE.x, 0))
+	var mask := Image.create(int(SOWN.size.x), int(SOWN.size.y), false, Image.FORMAT_L8)
 	var seen: ImageTexture
 	var pools: Array = []                              # those that still grow: [where, how wide, since when, a number of its own, so far]
 	var shapes := {}                                   # how a pool of light looks, in four steps: [its white, its shape]
@@ -59,8 +60,9 @@ class Field extends Node2D:
 		seen = ImageTexture.create_from_image(mask)
 		ground.texture = Game.tex(Crowd.SHEET % "field")
 		ground.region_enabled = true
-		ground.region_rect = Rect2(0, 0, 240, 304)
+		ground.region_rect = Rect2(0, 0, 800, 400)
 		ground.centered = false
+		ground.offset = Stage.PICTURE
 		ground.material = ShaderMaterial.new()
 		ground.material.shader = preload("res://shaders/wheat.gdshader")
 		ground.material.set_shader_parameter("mask", seen)
@@ -89,7 +91,8 @@ class Field extends Node2D:
 
 	func lit(p: Vector2) -> bool:
 		## It is light there.
-		return Rect2(0, 0, 240, 304).has_point(p) and mask.get_pixel(int(p.x), int(p.y)).r8 > 127 or dawn >= 0 and ((p - middle) / Vector2(1, 0.8)).length() < wide() - 9.0
+		var q := (p - SOWN.position).floor()
+		return SOWN.has_point(p) and mask.get_pixel(int(q.x), int(q.y)).r8 > 127 or dawn >= 0 and ((p - middle) / Vector2(1, 0.8)).length() < wide() - 9.0
 
 	func wide() -> float:
 		return -20.0 if dawn < 0 else WIDEST * clampf((Game.now() - dawn) / BRIGHT, 0.0, 1.0)
@@ -99,7 +102,7 @@ class Field extends Node2D:
 		var best := near
 		var least := INF
 		for i in 14:
-			var p := (near + Lesson.toward(randf() * TAU) * sqrt(randf()) * most).clamp(Vector2(8, 34), Vector2(232, 298))
+			var p := (near + Lesson.toward(randf() * TAU) * sqrt(randf()) * most).clamp(Vector2(Stage.LEFT + 8, 34), Vector2(Stage.RIGHT - 8, 298))
 			var good := near.distance_to(p) * 0.012
 			for q: Vector2 in [Vector2.ZERO, Vector2(10, 0), Vector2(-10, 0), Vector2(0, 6), Vector2(0, -6)]:
 				good += 1.0 if lit(p + q) else 0.0
@@ -129,7 +132,7 @@ class Field extends Node2D:
 				q[4] = k
 				changed = true
 				var s: Array = shapes[[q[1], q[3], roundi(k * 4.0) - 1]]
-				var at := Vector2i(q[0]) - Vector2i(s[2])
+				var at := Vector2i(q[0]) - Vector2i(s[2]) - Vector2i(SOWN.position)
 				var under := maxi(0, 25 - at.y)        # (not the sky)
 				mask.blit_rect_mask(s[0], s[1], Rect2i(0, under, s[0].get_width(), s[0].get_height() - under), at + Vector2i(0, under))
 		pools = pools.filter(func(q: Array) -> bool: return float(q[4]) < 1.0)
@@ -145,7 +148,7 @@ class Field extends Node2D:
 class Lights extends Node2D:
 	## Whoever isn't afraid any more hangs over the field, and it is light under them.
 	const FLIES := 760.0
-	const MOST := 90
+	const MOST := 120
 	var all: Array = []                                # [from, to, since, how much light it is, a number of its own]
 	var field: Field
 	var sheet := Game.tex(Crowd.SHEET % "mote")
@@ -184,7 +187,7 @@ class Lights extends Node2D:
 class Small extends Actor:
 	## One of the thousand. It holds a foot of the giant; it falls, and holds its head; and it runs home, for it is afraid alone. A blow lets it go; and so does the light, if it stands in it long enough to notice.
 	enum { HOLDS, FALLS, DAZED, HOME, ROUND, LIGHT }
-	const FAST := 78.0                                 # px a second
+	const FAST := 109.0                                # px a second
 	const NOTICES := 340.0                             # ms: so long it has to stand in the light,
 	const AT_WORK := 3200.0                            # and with its hands full longer
 	var it: GloomColossus
@@ -275,6 +278,28 @@ class Small extends Actor:
 		it.lights.goes(at, wide, Vector2.INF, 200)
 		Crowd.Once.plays(get_parent(), "free", Vector2i(32, 32), Vector2i(16, 22), position + Vector2(0, -up), 55).z_index = 14
 
+	func red() -> Small:
+		## Whoever stands there gets it on the head.
+		harms = "sow"
+		ring = Boss.Marker.new()
+		ring.mark(to, GloomColossus.PLOP)
+		ring.z_index = -2
+		get_parent().add_child(ring)
+		return self
+
+	func rolls(to_: Vector2, long_: int, arc_: float, dazed_: int) -> void:
+		## It goes on from where it is.
+		_does(FALLS, "ball")
+		from = position
+		to = to_.clamp(Crowd.LAND.position, Crowd.LAND.end).round()
+		top = 0.0
+		up = 0.0
+		tips = 0.0
+		arc = arc_
+		long = long_
+		dazed = dazed_
+		red()
+
 	func calls_off() -> void:
 		if is_instance_valid(ring):
 			ring.queue_free()
@@ -300,7 +325,7 @@ class Small extends Actor:
 			HOLDS:
 				var foot := it.foot(side)
 				var place := foot + Vector2.from_angle(TAU * (slot + 0.5) / GloomColossus.BASE) * Vector2(14, 8)
-				if _walk(place, 108.0, dt):
+				if _walk(place, 142.0, dt):
 					act = "push"
 					dir = Actor.dir8(foot - place)
 				else:
@@ -324,7 +349,7 @@ class Small extends Actor:
 						if hero and not hero.dead and ring.holds(hero.global_position):
 							it.hurts(hero, harms, position)
 						ring.get_tree().create_timer(0.1).timeout.connect(ring.queue_free)
-						FX.impact(get_parent(), "step-dust", position, 0)
+						Crowd.Once.plays(get_parent(), "plop", Vector2i(64, 48), Vector2i(32, 30), position, 66)
 					_does(DAZED, "daze")
 			DAZED:
 				if ms >= dazed:
@@ -339,7 +364,7 @@ class Small extends Actor:
 					dazed = 500 + randi() % 500
 					_does(DAZED, "daze")
 				else:
-					var there := _walk(it.ring_at(angle), 150.0, dt)
+					var there := _walk(it.ring_at(angle), 166.0 if it.closing() else 237.0, dt)
 					act = "push" if there or it.closing() else "run"
 					if hero and act == "push":
 						dir = Actor.dir8(hero.global_position - position)
@@ -369,10 +394,10 @@ class Small extends Actor:
 
 class Hand extends Actor:
 	## Its hand, made of whoever has climbed out along its arm. It is there to be struck, too. Then it falls apart, and all of them run home.
-	const PALM := 17.0                                 # px, over the ground, as it is drawn (things.py)
-	const FINGERS := [[-50, 53.0], [-17, 62.0], [17, 62.0], [50, 53.0]]
-	const THUMB := [100, 37.0]
-	const THICK := 5.5
+	const PALM := 29.0                                 # px, over the ground, as it is drawn (things.py)
+	const FINGERS := [[-50, 88.0], [-17, 104.0], [17, 104.0], [50, 88.0]]
+	const THUMB := [100, 62.0]
+	const THICK := 9.0
 	enum { UP, COMES, LIES, SLIDES }
 	var it: GloomColossus
 	var way := 0
@@ -399,7 +424,7 @@ class Hand extends Actor:
 		return h
 
 	func _ready() -> void:
-		sprite = Crowd.picture("hand", Vector2i(144, 104), Vector2i(72, 56))
+		sprite = Crowd.picture("hand", Vector2i(240, 156), Vector2i(120, 86))
 		sprite.material = ShaderMaterial.new()
 		sprite.material.shader = FLASH
 		add_child(sprite)
@@ -458,11 +483,11 @@ class Hand extends Actor:
 		remove_from_group("foe")
 		remove_from_group("hand")
 		for f: Array in reaches(way, which):
-			var n := 3 if float(f[1]) > 60.0 else 2
+			var n := 3 if float(f[1]) > 70.0 else 2
 			for j in n:
-				var r := lerpf(20.0, float(f[1]) - 4.0, float(j) / maxf(1.0, n - 1.0))
+				var r := lerpf(32.0, float(f[1]) - 6.0, float(j) / maxf(1.0, n - 1.0))
 				var at := position + Lesson.toward(deg_to_rad(f[0])) * r
-				var s := Small.falls(it, at, 5.0, at + Lesson.toward(deg_to_rad(f[0])) * 6.0, 200, 7.0)
+				var s := Small.falls(it, at, 5.0, at + Lesson.toward(deg_to_rad(f[0])) * 6.0, 200, 9.0)
 				s.dazed = 700 + randi() % 700
 		queue_free()
 
@@ -529,9 +554,11 @@ class Arm extends Node2D:
 			if u > k:
 				continue
 			var p := a.lerp(b, u) + Vector2(0, -far * SAGS * 4.0 * u * (1.0 - u))
+			var aside := (b - a).normalized().orthogonal() * (5.5 - 1.5 * u)
 			rows.append([p.round(), i])
-			if u < 0.55:                               # (it is thicker where it leaves its body)
-				rows.append([(p + Vector2(0, 5.0 - 4.0 * u).rotated((b - a).angle())).round(), i + 40])
+			rows.append([(p - aside).round(), i + 40])
+			if u < 0.6:                                # (it is thicker where it leaves its body)
+				rows.append([(p + aside).round(), i + 80])
 		for r: Array in rows:
 			var i: int = r[1]
 			var row := (6 if Crowd.pick(i, 5) < 0.7 else 2) + 8 * (i % 3)
@@ -547,8 +574,9 @@ class Print extends Sprite2D:
 
 	static func of(parent: Node, at: Vector2, way_: int, which_: int) -> Print:
 		var p := Print.new()
-		Crowd.dress(p, "mark", Vector2i(144, 104), Vector2i(72, 56))
+		Crowd.dress(p, "mark", Vector2i(240, 156), Vector2i(120, 86))
 		p.position = at.round()
+		p.position.y += posmod(int(p.position.x + p.position.y), 2)        # (where two of them lie on each other their dots are the same)
 		p.way = way_
 		p.which = which_
 		p.z_index = -2
@@ -573,21 +601,22 @@ class Print extends Sprite2D:
 
 
 class Evening extends Sprite2D:
-	## Its shadow, as long as it is tall: it goes round to where Lio is, and stays there; and then it falls into it.
+	## Its shadow, longer than it is tall: it goes round to where Lio is, and stays there; and then it falls into it.
 	var way := Vector2.RIGHT                           # over the ground
-	var far := 135.0
 
 	static func of(parent: Node, at: Vector2) -> Evening:
 		var e := Evening.new()
 		e.texture = Game.tex(Crowd.SHEET % "count")        # (any will do: the shader draws)
 		e.region_enabled = true
-		e.region_rect = Rect2(0, 0, 320, 210)
+		e.region_rect = Rect2(0, 0, 460, 292)
 		e.centered = false
-		e.offset = Vector2(-160, -105)
+		e.offset = Vector2(-230, -146)
 		e.position = at.round()
 		e.z_index = -3
 		e.material = ShaderMaterial.new()
 		e.material.shader = preload("res://shaders/evening.gdshader")
+		e.material.set_shader_parameter("far", GloomColossus.TALL)
+		e.material.set_shader_parameter("broad", GloomColossus.FALLS)
 		e.add_to_group("print")
 		parent.add_child(e)
 		e._process(0.0)
@@ -598,13 +627,12 @@ class Evening extends Sprite2D:
 
 	func _process(_dt: float) -> void:
 		material.set_shader_parameter("way", way)
-		material.set_shader_parameter("far", far)
 
 
 class Trodden extends Sprite2D:
 	## Where it has stood. The wheat stands up again.
 	const LIES := 5200                                 # ms
-	const MOST := 9
+	const MOST := 12
 	var field: Field
 	var born := Game.now()
 
@@ -613,7 +641,7 @@ class Trodden extends Sprite2D:
 		if all.size() >= MOST:
 			all[0].born = mini(all[0].born, Game.now() - LIES)
 		var p := Trodden.new()
-		Crowd.dress(p, "print", Vector2i(56, 36), Vector2i(28, 18))
+		Crowd.dress(p, "print", Vector2i(104, 68), Vector2i(52, 34))
 		p.field = field_
 		p.position = at.round()
 		p.z_index = -7
@@ -660,7 +688,7 @@ class Bubble extends Sprite2D:
 	static func over(parent: Node, at: Vector2, holds_ := 900) -> Bubble:
 		var b := Bubble.new()
 		Crowd.dress(b, "bubble", Vector2i(24, 20), Vector2i(9, 18))
-		b.position = at.clamp(Vector2(12, 24), Vector2(222, 290)).round()
+		b.position = at.clamp(Vector2(Stage.LEFT + 12, 24), Vector2(Stage.RIGHT - 18, 290)).round()
 		b.holds = holds_
 		b.z_index = 16
 		parent.add_child(b)
@@ -691,7 +719,7 @@ class Count extends Node2D:
 
 	func _init() -> void:
 		z_index = 17
-		position = Vector2(198, 5)
+		position = Vector2(220, 5)
 
 	func _process(dt: float) -> void:
 		visible = it.field.comes < 0                   # (then nobody counts any more)
@@ -737,12 +765,15 @@ class Once extends Sprite2D:
 	## A row of drawings, one after another, and gone.
 	var born := Game.now()
 	var step := 66
+	var row := 0
 
-	static func plays(parent: Node, name: String, cell: Vector2i, foot: Vector2i, at: Vector2, step_: int) -> Once:
+	static func plays(parent: Node, name: String, cell: Vector2i, foot: Vector2i, at: Vector2, step_: int, row_ := 0) -> Once:
 		var o := Once.new()
 		Crowd.dress(o, name, cell, foot)
 		o.position = at.round()
 		o.step = step_
+		o.row = row_
+		o.frame = row_ * o.hframes
 		parent.add_child(o)
 		return o
 
@@ -751,4 +782,4 @@ class Once extends Sprite2D:
 		if i >= hframes:
 			queue_free()
 		else:
-			frame = i
+			frame = row * hframes + i
