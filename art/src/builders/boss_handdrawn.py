@@ -2007,12 +2007,12 @@ HAND['colossus'] = colossus
 # ---------------------------------------------------------------------------
 # the bosses redrawn from references in eight views (boss_rig.py): they replace the pack-based ones above
 # ---------------------------------------------------------------------------
-RIGGED = {'gloomhound', 'bramblebeast', 'avalanche-troll', 'thornwall', 'cinder-golem', 'echo', 'codex', 'thornmother', 'herald', 'sentinel', 'pip', 'mirror-knight', 'ice-warden', 'despair', 'vanguard', 'hollow-vanguard', 'black-knight', 'keeper-21', 'hollow-keeper', 'siren'}
+RIGGED = {'gloomhound', 'bramblebeast', 'avalanche-troll', 'thornwall', 'cinder-golem', 'echo', 'codex', 'thornmother', 'herald', 'sentinel', 'pip', 'mirror-knight', 'ice-warden', 'despair', 'vanguard', 'hollow-vanguard', 'black-knight', 'keeper-21', 'hollow-keeper', 'siren', 'lios-doubt', 'shadow-lio'}
 
 
 def _rigged(name):
     def f():
-        from builders import boss_rig
+        from builders import boss_rig, mob_people  # noqa: F401  (mob_people registers Lio's dark selves)
         return boss_rig.build(name)
     return f
 

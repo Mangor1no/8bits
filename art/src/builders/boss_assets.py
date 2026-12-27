@@ -9,17 +9,17 @@
                                  <boss>-2.png, ...]}; the page reads it from page-data.js
     previews/enemies/<boss>.gif  every animation (columns) in every direction (rows)
 
-Where they come from:
-  art/handdrawn/   drawn by hand in Pixelorama (handdrawn_assets.py), ahead of any below: the Gloomhound, the Thornmother,
-                   the Shade Sentinel, the Bramblebeast, the Mirror Knight, Shadowed Pip, the Lost Caravan, the Siren, the Bog Wyrm, the Avalanche Troll, the Ice Warden, the Black Knight, the Sandshade Scorpion, the Cinder Golem, the Magma Drake,
-                      the Echo of the Last Night, the Long Night's Vanguard, the Shadows of Despair,
-                      the Thornwall Sentinel, the Codex Guardian, the Hollow Keeper of Chapter 21, Lio's Doubt, the Gloom Colossus, the Night Herald, the Hollow Vanguard, Shadow Lio
-  boss_models.py   the bosses that are not people, modelled in 3D (lib/sculpt.py): the Gloomhound, the Thornmother,
-                   the Bramblebeast, the Lost Caravan, the Bog Wyrm, the Avalanche Troll, the Sandshade Scorpion, the
-                   Cinder Golem, the Magma Drake, the Echo, the Thornwall Sentinel, the Codex Guardian, the Colossus
-  boss_people.py   the people, from the LPC generator's layers: the Shade Sentinel, the Mirror Knight, Shadowed Pip,
-                   the Siren, the Ice Warden, the Black Knight (the Hollow Keeper), the Vanguard, the Shadows of
-                   Despair, the Night Herald, the Hollow Vanguard
+Where they come from (docs/characters/bestiary-art.md has every boss's references, design and animations):
+  art/handdrawn/      drawn by hand in Pixelorama (handdrawn_assets.py): the Gloomhound, the Thornmother, the Shade Sentinel, the
+                      Bramblebeast, the Mirror Knight, Shadowed Pip, the Lost Caravan and the Siren, ahead of any below
+  boss_rig.py         drawn on the rig (parts placed in 3D, turned to each view, drawn back to front at the cast's
+                      pixel size): the Gloomhound, the Thornmother, the Bramblebeast, the Avalanche Troll, the Cinder
+                      Golem, the Echo, the Thornwall, the Codex, the Night Herald, the Shade Sentinel, Shadowed Pip,
+                      the Mirror Knight, the Ice Warden, the Shadows of Despair, the Vanguard, the Hollow Vanguard,
+                      the Black Knight and the Hollow Keeper (one figure, every stage), the Siren
+  mob_people.py       Lio's Doubt and Shadow Lio, drawn like the people mobs, with painted faces
+  boss_handdrawn.py   drawn small with their own three-quarter views, then enlarged: the Sandshade Scorpion, the
+                      Magma Drake, the Bog Wyrm, the Lost Caravan, the Colossus (and it routes the rig's bosses)
 
 The attack animations have the strike at their middle frame (the game holds the wind-up while the telegraph fills,
 then plays the rest once it lands).
@@ -29,7 +29,7 @@ import os
 
 from PIL import Image
 
-from builders.common import ROOT, out, gif
+from builders.common import out, gif
 from builders import art_assets, windows
 
 BOSS_DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']
@@ -88,14 +88,12 @@ def frames_of(boss):
         fn, anims = BP.PEOPLE[boss]
         fr, canvas = fn()
         return fr, canvas, anims
-    raise SystemExit(f'nobody has drawn {boss}')
+    raise KeyError(f'boss {boss}: no builder draws it')
 
 
 PAGE = 2896 * 2896                                   # the most pixels in one sheet
 SIDE = 4096                                          # and the longest side that every phone's graphics can hold
 FOUR_LEGS = {'gloomhound': 4, 'bramblebeast': 6}     # its shadow lies along its body; its paws are the lowest so-many-th of it
-SHOWN = {'hollow-vanguard': ('dwarf_idle', 'orc_idle', 'queen_idle', 'chief_idle', 'idle', 'elf_idle', 'walk', 'no', 'staff', 'dazed', 'rise')}     # of one that has too many for its preview, these
-FEET = {'shadow-lio': 13}                            # his sword hangs down lower than he stands
 BED = {'caravan': (29, 17)}                          # a wagon's lies under its bed: half as long, half as wide as this
 
 
@@ -140,14 +138,14 @@ def pack(boss, fr, canvas, anims):
         bb = foot.getbbox()
         low = foot.crop((0, bb[3] - max(3, (bb[3] - bb[1]) // part), cell, bb[3])).getbbox() or bb
         return low[2] - low[0]
-    shadow = {'shadowW': FEET.get(boss) or max(6, round(footing('down') * 0.45))}
+    shadow = {'shadowW': max(6, round(footing('down') * 0.45))}
     if boss in FOUR_LEGS:                            # (its paws alone: a loose end of its collar hangs low in front)
         shadow = {'shadowW': round(footing('down', 6) * 0.45), 'shadowL': round(footing('right', FOUR_LEGS[boss]) * 0.55)}
     if boss in BED:
         shadow = {'shadowW': BED[boss][1], 'shadowL': BED[boss][0]}
     name, chapter = BOSSES[boss]
     grid = [[(lambda i, a=a, d_i=d_i, n=n: windows.shown(boss, sheets[a].crop(((i % n) * cell, (table[a][0] + d_i) * cell, (i % n + 1) * cell,
-                                                        (table[a][0] + d_i + 1) * cell)))) for a, n, _ in anims if a in SHOWN.get(boss, [a])] for d_i in range(8)]
+                                                                      (table[a][0] + d_i + 1) * cell)))) for a, n, _ in anims] for d_i in range(8)]
     gif(out('previews', 'enemies', f'{boss}.gif'), grid, 24, scale=1, ms=110, size=(cell, cell))
     return {'name': name, 'chapter': chapter, 'sheet': f'enemies/{boss}.png', 'cell': cell, 'anchor': [cell // 2, oy - 1 - top],
             'top': idle_top, **shadow, 'dirs': BOSS_DIRS, 'anims': table}
@@ -169,21 +167,7 @@ def build(only=None):
         if got is None:                              # its source pack is not here: keep what was built
             continue
         fr, canvas, anims = got
-        if boss in SHOWN:                            # six in one: those that are as long go on one page
-            anims = sorted(anims, key=lambda a: (a[0] != 'idle', -a[1]))
         catalogue[boss] = pack(boss, fr, canvas, anims)
-        if boss == 'colossus':                       # the game has to know where its feet, its hands and the black sun are
-            from handdrawn.colossus.poses import rig
-            catalogue[boss].update(rig())
-        if boss == 'herald':                         # and where the beak of his horn is, for what comes out of it
-            from handdrawn.herald.poses import rig
-            catalogue[boss].update(rig())
-        if boss == 'hollow-vanguard':                # and where each of the six has his light and his mouth
-            from handdrawn.hollow.poses import rig
-            catalogue[boss].update(rig())
-        if boss == 'shadow-lio':                     # and where on him the six cracks are, and his flame, and the point of his sword
-            with open(os.path.join(ROOT, 'handdrawn', 'shadow-lio-marks.json')) as fh:
-                catalogue[boss]['marks'] = json.load(fh)
         print('boss', boss, catalogue[boss]['cell'], {a: v[1] for a, v in catalogue[boss]['anims'].items()})
     with open(path, 'w') as fh:
         json.dump(catalogue, fh, indent=1)

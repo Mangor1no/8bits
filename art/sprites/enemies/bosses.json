@@ -1770,9 +1770,9 @@
   "cell": 140,
   "anchor": [
    70,
-   117
+   115
   ],
-  "top": 36,
+  "top": 34,
   "shadowW": 13,
   "dirs": [
    "east",
@@ -1872,89 +1872,101 @@
     167,
     "enemies/lios-doubt-5.png"
    ],
-   "okay": [
+   "beat": [
     0,
+    8,
+    83,
+    "enemies/lios-doubt-6.png"
+   ],
+   "mid_beat": [
+    8,
+    8,
+    83,
+    "enemies/lios-doubt-6.png"
+   ],
+   "okay": [
+    16,
     7,
     83,
     "enemies/lios-doubt-6.png"
    ],
    "mid_okay": [
+    0,
+    7,
+    83,
+    "enemies/lios-doubt-7.png"
+   ],
+   "hide": [
     8,
     7,
     83,
-    "enemies/lios-doubt-6.png"
-   ],
-   "hide": [
-    16,
-    7,
-    83,
-    "enemies/lios-doubt-6.png"
+    "enemies/lios-doubt-7.png"
    ],
    "mid_hide": [
-    0,
+    16,
     7,
     83,
     "enemies/lios-doubt-7.png"
    ],
    "leave": [
+    0,
+    7,
+    167,
+    "enemies/lios-doubt-8.png"
+   ],
+   "mid_leave": [
     8,
     7,
     167,
-    "enemies/lios-doubt-7.png"
-   ],
-   "mid_leave": [
-    16,
-    7,
-    167,
-    "enemies/lios-doubt-7.png"
+    "enemies/lios-doubt-8.png"
    ],
    "reel": [
-    0,
+    16,
     6,
     167,
     "enemies/lios-doubt-8.png"
    ],
    "mid_reel": [
-    8,
+    0,
     6,
     167,
-    "enemies/lios-doubt-8.png"
+    "enemies/lios-doubt-9.png"
    ],
    "grow": [
-    16,
+    8,
     6,
     83,
-    "enemies/lios-doubt-8.png"
+    "enemies/lios-doubt-9.png"
    ],
    "mid_shrink": [
-    0,
+    16,
     6,
     83,
     "enemies/lios-doubt-9.png"
    ],
    "small_shrink": [
+    0,
+    6,
+    83,
+    "enemies/lios-doubt-10.png"
+   ],
+   "small_walk": [
     8,
     6,
     83,
-    "enemies/lios-doubt-9.png"
-   ],
-   "small_walk": [
-    16,
-    6,
-    83,
-    "enemies/lios-doubt-9.png"
+    "enemies/lios-doubt-10.png"
    ],
    "swell": [
-    0,
+    16,
     4,
     83,
     "enemies/lios-doubt-10.png"
    ],
    "small_offer": [
-    8,
+    0,
     4,
     167,
-    "enemies/lios-doubt-10.png"
+    "enemies/lios-doubt-11.png"
    ],
    "dissolve": [
     0,

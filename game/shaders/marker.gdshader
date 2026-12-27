@@ -1,9 +1,11 @@
 shader_type canvas_item;
 // A strike's telegraph on the ground (boss.gd, Marker), pixel by pixel: a ring that fills inward, to its hole if it has one, or, with a line, a band
 // that fills along it from its start, in a checker, its edge solid; while it only aims, a dotted line. With an angle, `wide`, a
-// ring is a fan, so far to either side of `ahead`, and fills outward. All are as wide here as Marker.holds has them.
+// ring is a fan, so far to either side of `ahead`, and fills outward. With `lids` it is an eye that fills from its pupil. All are as wide
+// here as Marker.holds has them.
 const float FEET = 9.0;
 const float RIM = 2.8;                                  // px: its edge, whatever its size
+const float LID = 1.75;
 
 uniform vec4 colour : source_color;
 uniform float lean = 0.62;                              // the ground is this flat
@@ -14,7 +16,9 @@ uniform float fill = 0.0;
 uniform bool aims = false;
 uniform float wide = 0.0;
 uniform vec2 ahead = vec2(1.0, 0.0);
+uniform vec2 lids = vec2(0.0);
 uniform float top = -10000.0;                           // the floor ends there: none of it on a wall
+uniform float odd = 0.0;                                // the checker is the ground's, not its own: where two of them lie on each other it stays one
 
 varying vec2 at;
 
@@ -28,6 +32,10 @@ void fragment() {
 	if (aims) {
 		float t = abs(line.x) > abs(line.y) ? px.x / line.x : px.y / line.y;
 		lit = t >= 0.0 && t <= 1.0 && floor(line * t + 0.5) == px && mod(t * length(line), 6.0) < 3.0;
+	} else if (lids.x > 0.0) {
+		float u = abs(px.x) / lids.x;
+		float left = u < 1.0 ? lids.y * (1.0 - pow(u, LID)) - abs(px.y) : -1.0;      // px: up or down, to its lid
+		lit = left >= 0.0 && (left < 2.4 || length(px / vec2(1.0, lean)) < 1.18 * lids.x * fill && mod(px.x + px.y + odd, 2.0) < 0.5);
 	} else {
 		vec2 p = px / vec2(1.0, lean);
 		vec2 way = line / vec2(1.0, lean);
@@ -49,7 +57,7 @@ void fragment() {
 			edge = max(across / radius, 1.0 + max(-along, along - far) / radius);
 			full = along < far * fill;
 		}
-		lit = edge <= 1.0 && edge >= in_ && (edge > rim || edge < in_ + 1.8 / radius && in_ > 0.0 || (full && mod(px.x + px.y, 2.0) < 0.5));
+		lit = edge <= 1.0 && edge >= in_ && (edge > rim || edge < in_ + 1.8 / radius && in_ > 0.0 || (full && mod(px.x + px.y + odd, 2.0) < 0.5));
 	}
 	if (!lit || px.y < top) {
 		discard;

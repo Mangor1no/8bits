@@ -2,14 +2,16 @@
 
     python3 -m handdrawn.doubt.things [sheet ...]      writes art/sprites/enemies/doubt-<sheet>.png
 
-    ground    the square of Wickhaven, 240 x 304, one below the other: as he dreams it; as it is (square.py)
-    banner    HAPPY 16TH, LIO!, 240 x 40, one below the other: as he dreams it; as it is
+    ground    the square of Wickhaven, 800 x 400 (lib/wide.py), one below the other: as he dreams it; as it is (square.py)
+    banner    HAPPY 16TH, LIO!, and the small flags all over the square, 800 x 88, one below the other: as he dreams it; as it is
     table     laid for five and nobody came; and as it is
-    statue    the hero's boots on their plinth: 5 he goes, one foot after the other; 1 as they are
+    statue    the hero's legs on their plinth: 1 he stands, 6 he goes, one foot after the other; 1 as they are
     candle    one for each guest: 1 out, 3 it burns
     shade     the five who are still missing, a row for each way they go (down, left, right, up): 1 they stand, 8 they walk
     cake      4 it flies, its candle lit; 10 it lies there and the candle burns down, two flickers for each of five lengths; 3 eaten
-    boom      8 fwoomp
+    soot      what his broom sweeps up: small clouds, of which many are one (first all their edges are laid, then all their insides): 7 ages, their edges; 7, their insides; rows: three sizes, two of each
+    boom      the same of fire and smoke, for a cake that nobody has eaten
+    drop      3 what he says to himself, on its way down
     eye       the windows of the crooked houses: 4 they open, 1 their pupil; rows: on the left, on the right
     look      what they see, on the ground: 3 it opens, 2 it looks, 2 it has seen you
     ink       what he says to himself lies in the way: 3 it runs out, 4 it lies, 4 it breaks up; a row for each
@@ -30,6 +32,7 @@ from builders.common import ROOT, out
 from handdrawn.blackknight import things as lesson
 from lib.pen import Canvas, Part, compose, curve, flat, ribbon
 from lib.plate import Frame
+from lib.wide import into_night
 
 from . import drawing as D
 from . import square, views
@@ -105,24 +108,24 @@ class Statue(D.Eye):
 
 
 def statue(i):
-    """Seen from the front, from where the picture ends down to his toes, his heels on the 26th row. i: 0 he stands; 1, 2 his left foot goes up; 3 he has stepped off with it; 4 the other goes; 5 as he is, in the light."""
-    cv = room(76, 36, 38, 26)
+    """Seen from the front, from where the picture ends down to his toes, his heels on the 74th row of 84. i: 0 he stands; 1 to 3 his left foot goes up, out of the picture; 4 he has stepped off with it; 5, 6 the other goes; 7 as he is, in the light."""
+    cv = room(76, 84, 38, 74)
     e = Statue(cv, VIEWS['down'])
-    up = {1: (5, 0), 2: (19, 0), 3: (None, 0), 4: (None, 12)}.get(i, (0, 0))
-    sway = (0, 2, 5, 9, 14, 0)[i]
+    up = {1: (6, 0), 2: (26, 0), 3: (56, 0), 4: (None, 0), 5: (None, 14), 6: (None, 48)}.get(i, (0, 0))
+    sway = (0, 2, 4, 7, 10, 13, 16, 0)[i]
 
-    def metal(s):
-        k = max(0, min(5, int(1.2 + 3.4 * s.light)))
+    def metal(s, more=0):
+        k = max(0, min(5, int(1.2 + more + 3.4 * s.light)))
         across = round(s.p[1] * 1.1)
-        long = 34 * square.mess(across, 5)          # verdigris: it runs down him in streaks
+        long = 44 * square.mess(across, 5)          # verdigris: it runs down him in streaks
         if s.p[2] > 11 and square.mess(across, 9) > .62 and s.p[2] < 12 + long and k < 5:
             return '7' if k < 3 else '8'
         return 'cdefgh'[k]
 
     def shoe(s):
         return 'c' if s.p[2] < 1.4 else metal(s)
-    if i < 5 and up[1] < 10 or i == 5:              # his cloak hangs down behind him
-        e.lay('cloak', D.loft(e, Frame((-9, sway, 2)), [D.ring(t, 2.4, 2.4, w, n=30) for t, w in ((0, 27), (14, 25), (44, 22))], (0, 0)), lambda s: None if s.t < 2.2 + 1.8 * math.sin(math.radians(s.a) * 6) else 'klm'[max(0, min(2, int(1.2 + 1.6 * math.sin(s.p[1] * .55 + .2) + s.light)))])
+    if i < 6 or i == 7:                             # his cloak hangs down behind him
+        e.lay('cloak', D.loft(e, Frame((-9, sway, 2)), [D.ring(t, 2.4, 2.4, w, n=30) for t, w in ((0, 28), (14, 26), (44, 23), (90, 21))], (0, 0)), lambda s: None if s.t < 2.2 + 1.8 * math.sin(math.radians(s.a) * 6) else 'klm'[max(0, min(2, int(1.2 + 1.6 * math.sin(s.p[1] * .55 + .2) + s.light)))])
     for side, lift in ((-1, up[0]), (1, up[1])):
         if lift is None:
             continue
@@ -130,11 +133,16 @@ def statue(i):
         f = Frame((0, x, lift))
         toe = Frame(f(0, 0, 0), (0, 0, 1), (0, -1, 0), (1, 0, 0))
         e.lay('boots', D.loft(e, toe, [D.ring(t, a, .1, c, n=18, square=.2) for t, a, c in ((-8, 6, 5), (-3, 11, 8), (4, 10, 8.4), (11, 7.6, 7.8), (14.5, 4.4, 5.6), (15.6, 1, 2))], (0, 0)), shoe)
-        e.lay('boots', D.loft(e, f, D.turned((6, 7.4), (12, 8.0), (13, 9.6), (15, 9.8), (16, 8.0), (26, 9.0), (38, 10.4), n=24), (0, 0)), metal)
+        e.lay('boots', D.loft(e, f, D.turned((6, 7.4), (12, 8.0), (13, 9.6), (15, 9.8), (16, 8.0), (26, 9.0), (38, 10.4), (41, 11.4), (43, 11.4), n=24), (0, 0)), metal)
+        e.lay('boots', D.loft(e, f, D.turned((43, 8.8), (58, 10.2), (84, 11.6), n=24), (0, 0)), lambda s: metal(s, -.6))                                           # his breeches,
+        e.lay('boots', D.ball(e, f(4.5, 0, 46), 8.6, (0, 0), n=18), lambda s: metal(s, .3))                                                                      # and a plate over his knee
+    if i in (0, 1, 2, 7):                           # and the hem of his tabard
+        e.lay('cloak', D.loft(e, Frame((3, sway * .5, 0)), [D.ring(t, 8, 8, w, n=30) for t, w in ((62, 19), (74, 18), (90, 17))], (0, 0)), lambda s: None if abs(s.a) > 96 or s.t < 63.5 + 1.5 * math.sin(math.radians(s.a) * 5) else 'lm'[int(s.light > .35 + .3 * math.sin(s.p[1] * .7))])
     e.close()
     parts = e.parts(('cloak', 'boots'))
-    im = flat(compose([p for p in parts.values() if p.mask.getbbox()], Statue.dark), {**PAL, **(LIT if i == 5 else BRONZE), 'o': square.DAWN['shade'] if i == 5 else (11, 10, 24)})
-    return im.crop((RIM, RIM, cv.w - RIM, cv.h - RIM))
+    im = flat(compose([p for p in parts.values() if p.mask.getbbox()], Statue.dark), {**PAL, **(LIT if i == 7 else BRONZE), 'o': square.DAWN['shade'] if i == 7 else (11, 10, 24)})
+    im = im.crop((RIM, RIM, cv.w - RIM, cv.h - RIM))
+    return into_night(im, 120 - 38, 26 - 74)
 
 
 # ---- a candle for each of them
@@ -247,44 +255,101 @@ def on_floor(i):
     return cell(cv, [p, parts['cake']], ink={**PAL, '8': (176, 128, 88), '9': (232, 196, 140)}, least=())
 
 
-def boom(i):
-    """112 x 92; it stands on the ground 60 rows down, its middle in the 56th column. A cake that nobody has eaten: a ball of black smoke with all its embers in it."""
-    cv = room(112, 92, 56, 60)
-    t = i / 7
-    out_ = Part(cv, 'smoke', edge='o')
-    core = Part(cv, 'core', edge=None, crease=False)
-    bits = Part(cv, 'bits', edge=None, crease=False)
-    grow = (.45, .8, 1.0, 1.1, 1.14, 1.12, 1.04, .9)[i]
-    thick = (1.0, 1.0, 1.0, .92, .74, .52, .30, .12)[i]
-    rnd = random.Random(3)
-    for n in range(15):
-        a = TAU * n / 15 + .3 * rnd.random()
-        far, big = 23 * grow * (.72 + .4 * rnd.random()), 11.5 * (.75 + .5 * rnd.random()) * thick
-        x, z = far * math.cos(a), .60 * far * math.sin(a) + 7 * t + (9 * grow if n % 3 == 0 else 3)
-        if big < 2:
-            continue
-        ball = curve([(x + big * math.cos(q), z + .86 * big * math.sin(q), False) for q in (0, .8, 1.6, 2.4, 3.14, 3.9, 4.7, 5.5)])
-        out_.fill(ball, '1' if i > 3 else 'G')
-        out_.tone(curve([(x - .22 * big + .62 * big * math.cos(q), z + .26 * big + .5 * big * math.sin(q), False) for q in (0, 1.05, 2.1, 3.14, 4.2, 5.2)]), '2' if i > 3 else 'H')
-        if i > 2 and big > 5:
-            out_.tone(curve([(x - .34 * big + .3 * big * math.cos(q), z + .42 * big + .22 * big * math.sin(q), False) for q in (0, 1.05, 2.1, 3.14, 4.2, 5.2)]), '3')
-    if i < 4:
-        for q, ch in ((1.0, 'K'), (.78, 'L'), (.54, 'M'), (.30, 'N')):
-            r = (13, 21, 17, 9)[i] * q
-            pts = [(r * (1 + .22 * (n % 2)) * math.cos(TAU * n / 14), 6 + .72 * r * (1 + .22 * (n % 2)) * math.sin(TAU * n / 14), bool(n % 2)) for n in range(14)]
-            if r > 2:
-                core.fill(curve(pts), ch)
-    for n in range(16):                             # what flies off
-        a = TAU * (n + .5 * rnd.random()) / 16
-        far = 10 + 34 * (1 - (1 - t) ** 2.2) * (.7 + .5 * rnd.random())
-        x, z = far * math.cos(a), .56 * far * math.sin(a) + 26 * math.sin(math.pi * min(1, t * 1.15)) * (.4 + .6 * rnd.random())
-        if i < 7 and (n + i) % 5:
-            bits.dot(x, z, 'M' if i < 3 else 'L' if i < 5 else 'K')
-            if i < 4:
-                bits.dot(x + 1, z, 'L')
-            if n % 4 == 0:
-                bits.stamp(['HI', 'GH'], round(x), round(z) + 3)
-    return cell(cv, [out_, core, bits], least=((4, '1'), (4, '2'), (3, '3')))
+# ---- soot. One of them is a small cloud; many of them are one, for first all their edges are laid, and then all their insides
+CELL = 36                                           # px, its middle in the middle
+SOOT = [(30, 27, 58), (52, 47, 92), (82, 76, 136), (122, 115, 178), (172, 166, 216)]
+SMOKE = [(27, 21, 36), (45, 34, 50), (68, 53, 74), (98, 80, 108), (134, 116, 146)]
+AGES = .62, .92, 1.0, .96, .84, .62, .36            # how big it is, at each age
+
+
+def lumps(row, i, big):
+    """Where the lumps of it are, and how big. The older, the further apart."""
+    rnd = random.Random(row * 7 + 3)
+    grow, apart = AGES[i], (0, 0, .04, .12, .24, .40, .56)[i]
+    got = [(0.0, 0.0, big * (.74 - .5 * apart) * grow)]
+    n, a0 = 5, rnd.random() * TAU
+    for q in range(n):
+        a, r = a0 + TAU * (q + .5 * rnd.random()) / n, big * (.40 + .16 * rnd.random() + apart) * (.6 + .4 * grow)
+        got.append((r * math.cos(a), .82 * r * math.sin(a) + apart * 5, big * (.40 + .16 * rnd.random()) * grow * (1 - .5 * apart)))
+    return [q for q in got if q[2] > .9]
+
+
+def small_cloud(row, i, tones, hot=None):
+    """Its edge (a dark line all round it), and its inside: lit from the upper left, as all is here."""
+    big = (14.2, 10.6, 7.2)[row // 2]
+    all_ = lumps(row, i, big)
+    def inside(x, y):
+        best = None
+        for a, b, r in all_:
+            u, v = x - a, y + b
+            d = u * u + v * v
+            if d < r * r and (best is None or r - math.sqrt(d) > best[0]):
+                z = math.sqrt(r * r - d)
+                best = r - math.sqrt(d), (-.56 * u - .62 * v + .55 * z) / r
+        return best
+    im = [Image.new('RGBA', (CELL, CELL)) for _ in range(2)]
+    edge, body = (q.load() for q in im)
+    there = {}
+    for y in range(CELL):
+        for x in range(CELL):
+            got = inside(x + .5 - CELL / 2, y + .5 - CELL / 2)
+            if got:
+                there[x, y] = got
+    for (x, y), (d, light) in there.items():
+        k = 0 if light < .02 else 1 if light < .34 else 2 if light < .68 else 3 if light < .93 else 4
+        if hot:
+            u, v = x + .5 - CELL / 2, y + .5 - CELL / 2
+            heart = 1 - math.hypot(u, v) / (big * AGES[i]) + .12 * math.sin(u * 1.3 + row) * math.sin(v * 1.1 + i)
+            c = hot(heart, k)
+        else:
+            c = tones[max(0, min(4, k - (i > 4)))]
+        body[x, y] = (*c, 255)
+    for x, y in there:
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = x + a, y + b
+            if q not in there and 0 <= q[0] < CELL and 0 <= q[1] < CELL:
+                edge[q] = (*PAL['o'], 255)
+    crumbs = {}
+    for q in there:                                 # no speck of one tone alone
+        c = body[q]
+        by = [body[r] for r in ((q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)) if r in there]
+        if by and c not in by:
+            crumbs[q] = max(set(by), key=by.count)
+    for q, c in crumbs.items():
+        body[q] = c
+    return im
+
+
+def soot(row, i):
+    return small_cloud(row, i % 7, SOOT)[i // 7]
+
+
+def boom(row, i):
+    """Fire first, and then the smoke of it, with a red heart that goes out."""
+    age = i % 7
+    def hot(heart, k):
+        if age < 2:
+            return PAL['N' if heart > (.42, .62)[age] else 'M' if heart > (.2, .36)[age] else 'L' if heart > (.04, .14)[age] else 'K']
+        if age < 4 and heart > (.44, .7)[age - 2]:
+            return PAL['M' if heart > (.62, .9)[age - 2] else 'L']
+        if age < 5 and heart > (.26, .5, .72)[age - 2]:
+            return PAL['K']
+        return SMOKE[max(0, k - (age > 5))]
+    return small_cloud(row, age, SMOKE, hot)[i // 7]
+
+
+def drop(i):
+    """24 x 44, its lower end in the 40th row: a heavy drop of ink, and what comes after it."""
+    cv = room(24, 44, 12, 40)
+    p = Part(cv, 'ink', edge='o')
+    s = (-1, 0, 1)[i]
+    p.fill(curve([(0, 38 + s, True), (2.2 + .5 * s, 26, False), (6.4, 14, False), (9.0 - .4 * s, 6, False), (6.6, .8, False), (0, -.8, False), (-6.6, .8, False), (-9.0 - .4 * s, 6, False), (-6.4, 14, False), (-2.2 + .5 * s, 26, False)]), '1')
+    p.tone(curve([(-1, 27, True), (3.0, 14, False), (5.4, 6.4, False), (3.2, 3, False), (-2, 3.4, False), (-5.6, 7, False), (-4.2, 14, False)]), '2')
+    p.tone(curve([(-3.4, 13, False), (-2.2, 8, False), (-3.8, 5.6, False), (-5.6, 8, False)]), '4')
+    b = Part(cv, 'bits', edge='o')
+    for n, (x, z, r) in enumerate(((3.6, 34, 1.7), (-3.8, 36.4, 1.3))):
+        b.fill(curve([(x + r * math.cos(q), z - s * (1 - 2 * n) + r * math.sin(q), False) for q in (0, 1.05, 2.1, 3.14, 4.2, 5.2)]), '2')
+    return cell(cv, [b, p], least=())
 
 
 # ---- "Don't look."
@@ -318,26 +383,29 @@ LOOK = [(36, 34, 74), (66, 66, 122), (108, 116, 178), (166, 184, 226), (222, 232
 
 
 def look(i):
-    """68 x 44, its middle in the middle. An eye's look on the ground: a pale shape like an eye, a ring round what it looks at. When it has seen somebody, it narrows and burns."""
-    im = Image.new('RGBA', (68, 44))
+    """136 x 88, its middle in the middle. An eye's look on the ground: a pale shape like an eye, a ring round what it looks at. When it has seen somebody, it narrows and burns."""
+    im = Image.new('RGBA', (136, 88))
     px = im.load()
-    wide, high = [(30, 3), (32, 11), (32, 18), (32, 18), (31.4, 17.4), (33, 20), (33, 16)][i]
+    wide, high = [(60, 5), (64, 22), (65, 37), (65, 37), (64, 36), (67, 41), (67, 33)][i]
     hot = i > 4
-    for y in range(44):
-        for x in range(68):
-            u, v = x + .5 - 34, y + .5 - 22
+    for y in range(88):
+        for x in range(136):
+            u, v = x + .5 - 68, y + .5 - 44
             lid = high * (1 - (abs(u) / wide) ** 1.75) if abs(u) < wide else 0
             d = lid - abs(v)
             if d <= 0:
                 continue
             r = math.hypot(u, v / .62)
-            iris = (14.6, 15.0, 13.6)[(i - 2) % 3 if not hot else 2]
-            if d < 1.6 or i > 1 and abs(r - iris) < 1.1:
+            iris = (31.4, 32.0, 29.6)[(i - 2) % 3 if not hot else 2]
+            a = (math.degrees(math.atan2(v / .62, u)) + 3 * i) % 15
+            if d < 2 or i > 1 and abs(r - iris) < 1.3:
                 c = LOOK[4 if hot else 3]           # the lids, and the ring
-            elif i > 1 and r < 5.2:
-                c = LOOK[0]
+            elif i > 1 and r < 10.5:
+                c = LOOK[0] if math.hypot(u + 3, v + 2) > 2.6 else LOOK[4]                    # (with a glint)
+            elif i > 1 and r < 12.2:
+                c = LOOK[2]
             elif i > 1 and r < iris:
-                c = LOOK[3 if hot else 2] if (math.degrees(math.atan2(v / .62, u)) + 4 * i) % 24 < 5 and r > 7 else LOOK[2 if hot else 1] if (x + y) % 2 else None
+                c = LOOK[3 if hot else 2] if a < 3.4 and r > 14 + 4 * square.mess(int((math.degrees(math.atan2(v / .62, u)) + 3 * i) // 15), 4) else LOOK[2 if hot else 1] if (x + y) % 2 else None
             else:
                 c = LOOK[2] if hot and (x + y) % 2 else LOOK[1] if (x + 2 * (y % 2)) % 4 == 0 else None
             if c:
@@ -348,65 +416,68 @@ def look(i):
 # ---- what he says to himself. It lies in the way, and one gets stuck in it
 DOUBTS = ["THEY'RE BUSY", 'NOT NOW', "DON'T BOTHER", 'TOO LATE', 'WHY WOULD THEY?']
 INKS = {'0': (16, 13, 32), '1': (30, 25, 56), '2': (48, 41, 84), '3': (134, 124, 188), '4': (188, 180, 226)}
+BLOT = 40, 24.8                                     # px: so big it lies there, and as big is the ring in which it comes down
 
 
 def said(text):
-    """The places of the letters' dots of it, across from its middle, down: small letters, 5 rows high, on one line or on two."""
+    """The places of the letters' dots of it, across from its middle, down; and which letter it is: on two lines."""
+    lesson.LETTERS.update(MORE)
     words = text.split(' ')
-    lines = [text] if len(text) < 9 else [' '.join(words[:-1]), words[-1]] if len(words) < 3 else [words[0], ' '.join(words[1:])]
+    lines = [' '.join(words[:-1]), words[-1]]
     got = []
     for n, line in enumerate(lines):
-        rows = [SMALL.get(ch, ['..'] * 5) for ch in line]
+        rows = [lesson.LETTERS[ch] if ch != ' ' else ['...'] * 7 for ch in line]
         wide = sum(len(r[0]) + 1 for r in rows) - 1
         x = -(wide // 2)
         for m, r in enumerate(rows):
-            got += [(x + i, round(7.5 * (n - (len(lines) - 1) / 2)) - 2 + j + round(.6 * math.sin(m * 2.1 + n)), m) for j, row in enumerate(r) for i, c in enumerate(row) if c == '#']
+            got += [(x + i, (-10, 1)[n] + j + round(.7 * math.sin(m * 2.1 + n)), m + 9 * n) for j, row in enumerate(r) for i, c in enumerate(row) if c == '#']
             x += len(r[0]) + 1
     return got
 
 
-SMALL = {**{k: v for k, v in square.LETTERS.items() if k not in 'IT1,'}, 'I': ['#', '#', '#', '#', '#'], 'T': ['###', '.#.', '.#.', '.#.', '.#.'], "'": ['#', '#', '.', '.', '.'], ' ': ['..'] * 5, 'E': ['###', '#..', '##.', '#..', '###'], 'R': ['##.', '#.#', '##.', '#.#', '#.#'],
-         'B': ['##.', '#.#', '##.', '#.#', '##.'], 'U': ['#.#', '#.#', '#.#', '#.#', '###'], 'S': ['.##', '#..', '.#.', '..#', '##.'], 'N': ['#..#', '##.#', '#.##', '#..#', '#..#'], 'W': ['#...#', '#...#', '#.#.#', '##.##', '#...#'], 'D': ['##.', '#.#', '#.#', '#.#', '##.'],
-         'Y': ['#.#', '#.#', '.#.', '.#.', '.#.'], '?': ['##.', '..#', '.#.', '...', '.#.'], 'L': ['#..', '#..', '#..', '#..', '###'], 'H': ['#.#', '#.#', '###', '#.#', '#.#'], 'A': ['.#.', '#.#', '###', '#.#', '#.#'], 'O': ['.#.', '#.#', '#.#', '#.#', '.#.'], 'P': ['##.', '#.#', '##.', '#..', '#..']}
-
-
 def ink(row, i):
-    """80 x 36, its middle in the middle."""
-    im = Image.new('RGBA', (80, 36))
+    """112 x 68, its middle in the middle: 3 it comes down and bursts, 4 it lies there, 4 it breaks up."""
+    im = Image.new('RGBA', (112, 68))
     px = im.load()
     dots = said(DOUBTS[row])
-    wide = max(abs(x) for x, _, _ in dots) + 9
-    tall = max(abs(y) for _, y, _ in dots) + 7
-    grow = (.42, .8, 1.06, 1, 1, 1, 1, 1.04, .86, .6, .34)[i]
+    wide, tall = BLOT
+    grow = (.50, .92, 1.08, 1, 1, 1, 1, 1.04, .84, .58, .32)[i]
     flow = (i - 3) / 4 if 3 <= i < 7 else 0
 
     def edge(a):
-        return 1 + .10 * math.sin(3 * a + row) + .07 * math.sin(5 * a + TAU * flow + 2 * row) + .05 * math.sin(8 * a - TAU * flow)
-    blobs = []
+        return .93 + .05 * math.sin(3 * a + row) + .035 * math.sin(5 * a + TAU * flow + 2 * row) + .03 * math.sin(8 * a - TAU * flow)
+    blobs, rnd = [], random.Random(row * 5 + 1)
+    if i < 4:                                       # tongues of it with round heads, and drops that fly on
+        for n in range(15):
+            a = TAU * (n + .6 * rnd.random()) / 15
+            far = (.62, 1.04, 1.16, 1.12)[i] + .16 * rnd.random()
+            for q, big in ((far, (3.4, 3.6, 2.8, 1.7)[i]), (far - .12, (2.8, 2.6, 1.8, .9)[i])):
+                blobs.append((wide * q * math.cos(a), tall * q * math.sin(a), big * (.7 + .5 * rnd.random())))
     if i > 6:                                       # it runs apart into drops
-        for n in range(9):
-            a, far = TAU * n / 9 + row, (i - 6) * 3.4
-            blobs.append((wide * .62 * math.cos(a) + far * math.cos(a), tall * .55 * math.sin(a) + .6 * far * math.sin(a), 5.6 - (i - 6) * 1.1))
+        for n in range(13):
+            a, far = TAU * n / 13 + row, (i - 6) * 4.4
+            blobs.append((wide * .66 * math.cos(a) + far * math.cos(a), tall * .62 * math.sin(a) + .6 * far * math.sin(a), 8.4 - (i - 6) * 1.7))
     depth = {}
-    for y in range(36):
-        for x in range(80):
-            u, v = x + .5 - 40, y + .5 - 18
+    for y in range(68):
+        for x in range(112):
+            u, v = x + .5 - 56, y + .5 - 34
             a = math.atan2(v / tall, u / wide)
             r = math.hypot(u / wide, v / tall) / (grow * edge(a))
             if i > 6:
-                r = min([r * 1.5 if i < 9 else 9] + [math.hypot(u - p, (v - q) / .62) / max(.6, big) for p, q, big in blobs])
+                r = r * 1.5 if i < 9 else 9
+            r = min([r] + [math.hypot(u - p, (v - q) / .7) / max(.6, big) for p, q, big in blobs])
             if r < 1:
                 depth[x, y] = r
     for (x, y), r in depth.items():
         rim = any((x + a, y + b) not in depth for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        shine = (x, y - 2) not in depth and (x, y - 1) in depth and math.sin(x * .5 + row) > .1
-        px[x, y] = (*INKS['3' if shine else '0' if rim else '2' if r > .84 else '1'], 255)
+        shine = (x, y - 2) not in depth and (x, y - 1) in depth and math.sin(x * .32 + row) > -.2
+        px[x, y] = (*INKS['3' if shine else '0' if rim else '2' if r > .86 else '1'], 255)
     if i > 1:
         for x, y, m in dots:
             if i > 6:                               # the letters come loose
-                x, y = x + round((i - 6) * 1.6 * math.cos(m * 1.9)), y + round((i - 6) * 1.2 * math.sin(m * 2.7)) - (i - 6)
-            X, Y = 40 + x, 18 + y
-            if 0 <= X < 80 and 0 <= Y < 36 and (i < 7 or (x + y + m) % 5 > i - 7):
+                x, y = x + round((i - 6) * 2.2 * math.cos(m * 1.9)), y + round((i - 6) * 1.6 * math.sin(m * 2.7)) - (i - 6)
+            X, Y = 56 + x, 34 + y
+            if 0 <= X < 112 and 0 <= Y < 68 and (i < 7 or (x + y + m) % 5 > i - 7):
                 px[X, Y] = (*INKS['3' if i in (2, 9, 10) else '4'], 255)
     return im
 
@@ -504,11 +575,13 @@ ROWS = {
     'ground': [[(square.ground,)]],
     'banner': [[(square.banner, k)] for k in range(2)],
     'table': [[(table, k) for k in range(2)]],
-    'statue': [[(statue, i) for i in range(6)]],
+    'statue': [[(statue, i) for i in range(8)]],
     'candle': [[(candle, i) for i in range(4)]],
     'shade': [[(shade, r, i) for i in range(9)] for r in range(20)],
     'cake': [[(cake, i) for i in range(17)]],
-    'boom': [[(boom, i) for i in range(8)]],
+    'soot': [[(soot, r, i) for i in range(14)] for r in range(6)],
+    'boom': [[(boom, r, i) for i in range(14)] for r in range(6)],
+    'drop': [[(drop, i) for i in range(3)]],
     'eye': [[(eye, r, i) for i in range(5)] for r in range(2)],
     'look': [[(look, i) for i in range(7)]],
     'ink': [[(ink, r, i) for i in range(11)] for r in range(5)],
