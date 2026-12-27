@@ -1106,9 +1106,9 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - 2026-12-25: the Shadows of Despair drawn anew: 80 drawings a view, 640 in all (idle 10, walk 8, call_windup 3, call 6, embrace_windup 4, embrace 4, empty 6, fade 5, rise 5, dash 4, burnt 4,
   dazed 6, death 15), in the game and on the page (cell 100, three pages), with the Book (idle 16, shake 18). A fight of its own: The Long Shadow, Come Here, Round and Round, Everyone Leaves,
   The Red Scarf, You Were Always Alone, and an end that is lost, as the story has it. Waiting for the verdict.
-- 2026-12-25: the Thornwall Sentinel drawn anew: 93 drawings a view, 744 in all (idle 8, walk 8, side 8, cast_windup 4, cast 5, heave 6, shut_windup 4, shut 6, plant_windup 3, plant 4, dig 4,
-  jolt 3, fall 5, bare 6, mend 5, death 14), in the game and on the page (cell 148, six pages), with the Gate of Sylvanreach (idle 16, shake 20). A fight of its own: Take Root, None Enter,
-  Wait a Bit, Over and Under, None Leave, The Wall Walks. Waiting for the verdict.
+- 2026-12-25: the Thornwall Sentinel drawn anew: 107 drawings a view, 856 in all (idle 8, walk 8, side 8, cast_windup 4, cast 5, slam_windup 3, slam 4, knock_windup 3, knock 4, heave 6, shut_windup 4, shut 6, plant_windup 3, plant 4, dig 4,
+  jolt 3, fall 5, bare 6, mend 5, death 14), in the game and on the page (cell 148, seven pages), with the Gate of Sylvanreach (idle 16, shake 20). A fight of its own: Knock, Knock, None Enter,
+  Wait a Bit, Over and Under, None Leave, The Wall Walks. "He has big hands but no slam attack moves?" (2026-12-27): now it knocks with both wings of the gate.
 - 2026-12-25: the Codex Guardian drawn anew: 81 drawings a view, 648 in all (idle 8, glide 8, bid_windup 4, bid 5, write 6, read_windup 3, read 6, melt 5, pool 6, rise 6, turn_windup 4, turn 6,
   death 14), in the game and on the page (cell 144, five pages), with the Empty Pedestal (idle 16, shake 20). A fight of its own: Dot Dot Dot, Crossed Out, Between the Lines, In the Margin,
   Paper Cut, Turn the Page. Waiting for the verdict.

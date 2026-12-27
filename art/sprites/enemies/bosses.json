@@ -2731,41 +2731,65 @@
     83,
     "enemies/thornwall-4.png"
    ],
-   "dig": [
+   "slam_windup": [
+    8,
+    3,
+    167,
+    "enemies/thornwall-4.png"
+   ],
+   "slam": [
+    16,
+    4,
+    83,
+    "enemies/thornwall-4.png"
+   ],
+   "knock_windup": [
+    0,
+    3,
+    167,
+    "enemies/thornwall-5.png"
+   ],
+   "knock": [
     8,
     4,
+    83,
+    "enemies/thornwall-5.png"
+   ],
+   "dig": [
+    16,
+    4,
     167,
-    "enemies/thornwall-4.png"
+    "enemies/thornwall-5.png"
    ],
    "jolt": [
-    16,
+    0,
     3,
     83,
-    "enemies/thornwall-4.png"
+    "enemies/thornwall-6.png"
    ],
    "fall": [
-    0,
-    5,
-    83,
-    "enemies/thornwall-5.png"
-   ],
-   "bare": [
     8,
-    6,
-    167,
-    "enemies/thornwall-5.png"
-   ],
-   "mend": [
-    16,
     5,
-    83,
-    "enemies/thornwall-5.png"
-   ],
-   "death": [
-    0,
-    14,
     83,
     "enemies/thornwall-6.png"
+   ],
+   "bare": [
+    16,
+    6,
+    167,
+    "enemies/thornwall-6.png"
+   ],
+   "mend": [
+    0,
+    5,
+    83,
+    "enemies/thornwall-7.png"
+   ],
+   "death": [
+    8,
+    14,
+    83,
+    "enemies/thornwall-7.png"
    ],
    "dissolve": [
     0,

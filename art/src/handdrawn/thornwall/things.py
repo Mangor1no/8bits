@@ -9,6 +9,8 @@
               (red), and two rows of thorns, twenty-four ways
     foot      where a cane has come down and taken root, rotten: 2 it comes down, 2 it holds, 2 it is pulled at, 3 it is cut
     hook      the hooked end of a cane, sixteen ways: 1
+    brier     what shoots up out of the ground wherever its hand comes down, three kinds: 1 the earth lifts, 1 they shoot up, 1 too far, 2 they stand, 2 they sink back, 1 a hole
+    crack     the ground that such a blow breaks up, 52 and 92 px round: 4 (it opens, it is open, it crumbles)
     knot      of the net: 2 it holds, 2 it is pulled at, 3 it is cut
     hole      where a cane goes into the ground and comes out again: 2
     bit       splinters and earth: 3 rows of 4
@@ -21,6 +23,7 @@
 """
 import math
 import os
+import random
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -354,10 +357,94 @@ def foot(i):
     return cell(cv, parts, cut=True)
 
 
+# a bush of them: where each comes out (to the right, to us), how tall it is, and how far it leans over
+BUSHES = [((-9, 0, 17, -.95), (-4, 2, 27, -.42), (1, -1, 35, .10), (5, 2, 25, .52), (10, 0, 16, 1.0)), ((-10, 1, 13, -1.1), (-6, -1, 24, -.62), (-1, 2, 31, -.2), (4, -1, 33, .34), (9, 1, 21, .86)), ((-8, -1, 23, -.8), (-3, 1, 34, -.26), (2, 2, 22, .3), (6, -1, 29, .6), (10, 1, 14, 1.15))]
+
+
+def brier(k, i):
+    """They come out of the ground tip first, whole as they are, too far, and sink back in. At their foot they are rotten."""
+    cv = room(64, 60, 32, 48)
+    e, snap = Eye(cv, FRONT), (0, 0)
+    out_ = (.16, 1.06, 1.18, 1.0, .98, .62, .26, 0)[i]
+    wind = (0, 0, .9, -.3, .2, 0, 0, 0)[i]
+    if out_:
+        for n, (x0, f, tall, lean) in enumerate(BUSHES[k]):
+            pts, m = [], 9
+            for j in range(m + 1):
+                t = j / m
+                x = x0 + (lean + .1 * wind) * tall * .62 * t ** 1.7 + 1.1 * math.sin(t * 7 + n * 2 + k)
+                z = tall * (t - .16 * abs(lean) * t ** 3) - (1 - out_) * tall
+                pts.append((f, -x, z, t))
+            seen = [q for q in pts if q[2] > -2.5]
+            if len(seen) < 3:
+                continue
+            thick = [(2.9 if i != 1 else 2.3) * (1 - q[3]) ** .75 + .35 for q in seen]
+            low = 6 + 3 * mess(n, k, 5)
+
+            def bark(s, seen=seen, n=n, low=low):
+                q = seen[min(len(seen) - 1, int(s.t * (len(seen) - 1) + .5))]
+                return rotten(s, s.a / 9 + n, q[2]) if q[2] < low else tone(s.light - .42 * (2 * ((s.a / 180 + s.t * 5) % 1) - 1.1) * (1 if s.light > .2 else .6))
+            e.lay(f'cane{n}', hose(e, [q[:3] for q in seen], thick, (0, 0, 1) if abs(lean) > .9 else (1, 0, 0), snap, n=10), bark)
+            for j, q in enumerate(seen[1:-1]):
+                if (j + n) % 2 or q[2] < 5:
+                    continue
+                side = 1 if (j // 2 + n) % 2 else -1
+                thorn(e, f'cane{n}', Frame(q[:3]), (0, side * thick[j + 1] * .5, 0), (.3, side, .5), 5.4, 1.35, snap)
+    parts = [earth(cv, (8, 12, 13, 13, 13, 12, 11, 9)[i], (8, 12, 13, 12, 12, 11, 10, 9)[i], k * 3 + min(i, 4), (2, 5, 2, 0, 0, 0, 0, 0)[i])]
+    order = sorted(range(5), key=lambda n: BUSHES[k][n][1])
+    parts += [p for p in e.parts([f'cane{n}' for n in order]).values()]
+    if i < 4:                                       # earth, that flies up with them
+        far, high = ((9, 7), (15, 24), (20, 27), (24, 15))[i]
+        m = Part(cv, 'clods', edge='o', crease=False)
+        for n in range(9 - i):
+            a = math.pi * (n + .3 + .5 * mess(n, k, 7)) / (9 - i)
+            m.stamp([['TU', 'ST'], ['.V', 'UT'], ['T']][n % 3 if i < 3 else 2], near(far * math.cos(a)) - 1, near(3 + high * math.sin(a) * (.6 + .6 * mess(n, i, k, 8))))
+        parts.append(m)
+    return cell(cv, parts, cut=True)
+
+
+BREAKS = 52, 92                                     # px over the ground
+
+
+def crack(k, i):
+    """The old road, where a wing of a gate has come down on it: long cracks that fork, and what lay between them has tipped up a little."""
+    im, rnd, far = Image.new('RGBA', (208, 112)), random.Random(5 + k), BREAKS[k] * .96
+    reach = (.62, 1, 1, .8)[i]
+
+    def draws(x, y, a, long, much, thick):
+        done_ = 0
+        while done_ < long:
+            step_ = rnd.uniform(4, 8)
+            a += rnd.uniform(-.55, .55)
+            nx, ny = x + step_ * math.cos(a), y + step_ * .5 * math.sin(a)
+            n = max(1, near(max(abs(nx - x), abs(ny - y))))
+            for q in range(n):
+                X, Y, w = near(104 + x + (nx - x) * q / n), near(56 + y + (ny - y) * q / n), much + (1 - much) * (done_ + step_ * q / n) / long
+                if w > reach or i == 3 and mess(X, Y, 3) > .55:                        # (it grows along the same lines)
+                    continue
+                put(im, X, Y, 'o' if i < 2 or w < .5 else 'R')
+                if w < thick:
+                    put(im, X, Y + 1, 'o' if i < 2 and w < thick * .6 else 'R')
+                if i < 3 and w < .85 and 0 <= Y - 1 and not im.getpixel((max(0, min(207, X)), max(0, min(111, Y - 1))))[3]:
+                    put(im, X, Y - 1, 'V' if w < .4 and i < 2 else 'U')                     # (the edge that stands up has the light)
+            x, y, done_ = nx, ny, done_ + step_
+        return x, y, a
+    for q in range(9 + 3 * k):
+        a = TAU * (q + rnd.uniform(-.2, .2)) / (9 + 3 * k)
+        x, y, _ = draws(0, 0, a, far * .5, 0, .6)
+        for turn in (-.45, .4):
+            draws(x, y, a + turn + rnd.uniform(-.12, .12), far * rnd.uniform(.32, .48), .5, .6)
+    for q in range(16 + 14 * k):                    # clods
+        a, r = TAU * mess(q, k, 21), far * (.25 + .72 * mess(q, k, 22))
+        if i < 3 or q % 2:
+            stamp(im, [['.UU.', 'STTU', '.SS.'], ['.V.', 'TUU', 'SST'], ['UV', 'ST']][q % 3], near(104 + r * math.cos(a)) - 2, near(56 + .5 * r * math.sin(a)) - 1)
+    return im
+
+
 def hook(i):
     """The end of a cane that wants to hold on: two great thorns bent back, one ahead: as broad as its way is. 22.5 x i degrees from the right (the way the clock goes)."""
-    cv = room(45, 45, 22, 22)
-    k_ = 1.62
+    cv = room(65, 65, 32, 32)
+    k_ = 2.42
     a = math.radians(22.5 * i)
     u, v = (math.cos(a), -math.sin(a)), (math.sin(a), math.cos(a))
 
@@ -365,15 +452,16 @@ def hook(i):
         along, across = along * k_, across * k_
         return along * u[0] + across * v[0] + .5, along * u[1] + across * v[1] - .5
     p = Part(cv, 'stem')
-    p.fill(ribbon([q(-8, 0), q(-2, 0), q(4, 0)], [3.0, 3.8, 3.2]), 'c')
-    p.tone(ribbon([q(-8, .8 if v[1] > 0 else -.8), q(4, .8 if v[1] > 0 else -.8)], [1.0, .8]), 'e')
+    p.fill(ribbon([q(-8, 0), q(-2, 0), q(4, 0)], [3.6, 5.0, 4.4]), 'c')
+    p.tone(ribbon([q(-8, .8 if v[1] > 0 else -.8), q(4, .8 if v[1] > 0 else -.8)], [1.4, 1.1]), 'e')
     parts = [p]
     for s in (1, -1):
         h = Part(cv, f'hook {s}')
         lit_ = v[1] * s > 0
         line = curve([(*q(1, 1.2 * s), False), (*q(5.4, 4.2 * s), False), (*q(3.4, 8.6 * s), False), (*q(-3.0, 10.4 * s), False)], False, 6)
-        h.fill(ribbon(line, [3.0 * (1 - k / (len(line) - 1)) ** .7 + .3 for k in range(len(line))]), 'u')
-        h.tone(ribbon([(x - .5, z + .7) for x, z in line[:-3]], [1.5 * (1 - k / len(line)) + .1 for k in range(len(line) - 3)]), 'v' if lit_ else 'u')
+        h.fill(ribbon(line, [4.0 * (1 - k / (len(line) - 1)) ** .7 + .3 for k in range(len(line))]), 'u')
+        h.tone(ribbon([(x + .9, z - 1.2) for x, z in line[:-4]], [1.3 * (1 - k / len(line)) + .1 for k in range(len(line) - 4)]), 't')
+        h.tone(ribbon([(x - .6, z + .9) for x, z in line[:-3]], [1.9 * (1 - k / len(line)) + .1 for k in range(len(line) - 3)]), 'v' if lit_ else 'u')
         parts.append(h)
     t = Part(cv, 'tip')
     t.fill([q(2, -2.1), q(2, 2.1), q(11.4, 0)], 'u')
@@ -574,7 +662,7 @@ def birdie(row, i):
 
 # ---- what is said
 ABC = {**LETTERS, 'M': ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'], 'V': ['#...#', '#...#', '#...#', '.#.#.', '.#.#.', '..#..', '..#..']}
-SAID = 'ABCDEGHILMNORSTUVWY.,'
+SAID = 'ABCDEGHILMNORSTUVWY.,K'
 TONES = [((255, 190, 110), (236, 104, 52), (28, 10, 26)), ((250, 255, 255), (150, 206, 232), (14, 20, 44))]                                                    # above, below, round it
 
 
@@ -597,6 +685,8 @@ ROWS = {'ground': [[(ground, k)] for k in range(2)],
         'cane': [[(link, r, i) for i in range(12)] for r in range(9)] + [[(spike, r, i) for i in range(12)] for r in range(2)],
         'foot': [[(foot, i) for i in range(9)]],
         'hook': [[(hook, i) for i in range(16)]],
+        'brier': [[(brier, k, i) for i in range(8)] for k in range(3)],
+        'crack': [[(crack, k, i) for i in range(4)] for k in range(2)],
         'knot': [[(knot, i) for i in range(7)]],
         'hole': [[(hole, i) for i in range(2)]],
         'bit': [[(bit, r, i) for i in range(4)] for r in range(3)],

@@ -3,13 +3,13 @@ extends RefCounted
 ## What the fight with the Thornwall Sentinel is made of (thornwall_sentinel.gd; the pictures: art/src/handdrawn/thornwall/things.py). A cane that is bent stands under strain: it lies still only as
 ## long as something holds both its ends, and here what holds the far one is rotten.
 ## Cane: laid link by link from its hand to where it ends, so it can bend and nothing is ever turned. Foot: where one has taken root; one blow, and it flies back to whoever pulls at it. Hook: the
-## end of one that wants to hold on. Net: they go all over the ground, knot by knot. Wall: the living wall of Sylvanreach, with a gap in it since its gate went for a walk. Spot: where the wall is
+## end of one that wants to hold on. Bands: all the ground along the canes that it pulls at. Net: they go all over the ground, knot by knot, and it hauls them in. brier: thorns that shoot up. Wall: the living wall of Sylvanreach, with a gap in it since its gate went for a walk. Spot: where the wall is
 ## rotten. Guard: the elf on top of it. Bit: a splinter. Words: what is said.
 
 const SHEET := "enemies/thornwall-%s.png"
-const PICTURES := ["ground", "wall", "cane", "foot", "hook", "knot", "hole", "bit", "dust", "guard", "arrow", "petal", "bird", "word"]
-const LETTERS := "ABCDEGHILMNORSTUVWY.,"
-const LONG := [5, 4, 4, 5, 4, 5, 5, 1, 4, 5, 5, 5, 4, 4, 5, 5, 5, 5, 5, 1, 2]
+const PICTURES := ["ground", "wall", "cane", "foot", "hook", "knot", "hole", "bit", "dust", "guard", "arrow", "petal", "bird", "word", "brier", "crack"]
+const LETTERS := "ABCDEGHILMNORSTUVWY.,K"
+const LONG := [5, 4, 4, 5, 4, 5, 5, 1, 4, 5, 5, 5, 4, 4, 5, 5, 5, 5, 5, 1, 2, 5]
 enum { ITS, THE_WOODS }                                # who says it: the Sentinel, or the forest behind it
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
@@ -43,6 +43,44 @@ static func dust(parent: Node, at: Vector2, z := 0, late := 0) -> void:
 	o.position = at.round()
 	o.z_index = z
 	o.step = 75
+	parent.add_child(o)
+
+
+static func brier(parent: Node, at: Vector2, late := 0) -> void:
+	## Thorns: up out of the ground, and down again.
+	if at.y > Stage.FOOT + 14:
+		return
+	var o := Late.new()
+	o.visible = late == 0
+	o.born += late
+	dress(o, "brier", Vector2i(64, 60), Vector2i(32, 48))
+	o.position = at.round()
+	o.row = randi() % 3
+	o.frame = o.row * o.hframes
+	o.step = 64
+	parent.add_child(o)
+
+
+static func briers(parent: Node, at: Vector2, r: float, rows: Array, holds := Callable()) -> void:
+	## In rings round there: how far out (of r), how many, and ms later.
+	for q: Array in rows:
+		var turn := randf()
+		for i in int(q[1]):
+			var p := at + Vector2.from_angle(TAU * (i + turn) / float(q[1])) * GROUND * r * float(q[0])
+			if not holds.is_valid() or holds.call(p):
+				brier(parent, p, int(q[2]) + randi() % 30)
+
+
+static func crack(parent: Node, at: Vector2, big: bool) -> void:
+	## Where the gate has come down.
+	var o := Late.new()
+	dress(o, "crack", Vector2i(208, 112), Vector2i(104, 56))
+	o.position = at.round()
+	o.row = int(big)
+	o.frame = o.row * o.hframes
+	o.step = 260
+	o.z_index = -7
+	o.z_as_relative = false
 	parent.add_child(o)
 
 
@@ -154,40 +192,98 @@ class Cane extends Node2D:
 			Wattle.lays(self, path, sizes, red)
 
 
+class Bands extends Node2D:
+	## One red area out of several strips on the ground, so far to either side of each: all that is pulled at. It goes red from its root on (bands.gdshader).
+	var ways: Array[Vector4] = []                      # from where to where
+	var broad := 34.0                                  # px over the ground
+	var root := Vector2.ZERO
+	var most := 1.0
+	var progress := 0.0
+	var landed_at := 0                                 # (drawn once behind the closed screen: a shader first used in the fight halts it)
+
+	func _init() -> void:
+		z_index = -1
+		material = ShaderMaterial.new()
+		material.shader = preload("res://shaders/bands.gdshader")
+
+	func lies(ways_: Array[Vector4], broad_: float, root_: Vector2) -> void:
+		ways = ways_
+		broad = broad_
+		root = root_.round()
+		most = 1.0
+		for w in ways:
+			most = maxf(most, Wattle.far(root, Vector2(w.z, w.w)) + broad)
+		landed_at = -1
+		visible = not ways.is_empty()
+
+	func land() -> void:
+		landed_at = Game.now()
+		progress = 1.0
+		Boss.Marker.slimmest = minf(Boss.Marker.slimmest, broad)
+
+	func holds(p: Vector2) -> bool:
+		## What it shows is what is hit.
+		var q := p / GROUND
+		return ways.any(func(w: Vector4) -> bool: return Geometry2D.get_closest_point_to_segment(q, Vector2(w.x, w.y) / GROUND, Vector2(w.z, w.w) / GROUND).distance_to(q) <= broad)
+
+	func _process(_dt: float) -> void:
+		if landed_at >= 0 and Game.now() - landed_at >= Boss.Marker.WHITE_MS:
+			visible = false
+		if not visible:
+			return
+		var all := PackedVector4Array(ways)
+		all.resize(16)
+		material.set_shader_parameter("ways", all)
+		material.set_shader_parameter("n", mini(16, ways.size()))
+		material.set_shader_parameter("broad", broad)
+		material.set_shader_parameter("root", root)
+		material.set_shader_parameter("most", most)
+		material.set_shader_parameter("fill", ceilf(progress * 4.0) / 4.0)
+		material.set_shader_parameter("colour", Boss.Marker.WHITE if landed_at >= 0 else Boss.Marker.RED)
+		queue_redraw()
+
+	func _draw() -> void:
+		var box := Rect2(root, Vector2.ZERO)
+		for w in ways:
+			box = box.expand(Vector2(w.x, w.y)).expand(Vector2(w.z, w.w))
+		draw_rect(box.grow(ceilf(broad) + 1.0), Color.WHITE)
+
+
 # ---- where one has taken root
 
 class Foot extends Actor:
-	## ROOT: a cane comes down from its hand, and grows in. OVER and UNDER: one that sews, up out of the ground and down into it again, from the last place to this.
+	## ROOT: its hand has knocked it in there. OVER and UNDER: one that sews, up out of the ground and down into it again, from the last place to this.
 	const CELL := Vector2i(44, 40)
 	const STANDS := Vector2i(22, 30)
 	const NECK := Vector2(0, -11)                      # there the cane goes into it
 	const BACK := 250                                  # ms: so long a cut one is on its way back
-	const UP := 17.0                                   # px over the ground, to either side: as broad as that the earth comes up with it
+	const UP := 34.0                                   # px over the ground, to either side: as broad as that the earth comes up with it
+	const RING := 36.0                                 # px over the ground: so near a stitch one is hit as it comes,
+	const COMES_MS := 520                              # and so long one sees it
 	enum { ROOT, OVER, UNDER }
 	enum { COMES, HOLDS, PULLED, CUT }
 	var it: Thornwall
 	var kind := ROOT
+	var side := 0                                      # which hand holds it
 	var before: Foot                                   # the last place of the seam (none: its hands)
 	var way := COMES
 	var since := Game.now()
-	var comes := 720                                   # ms
-	var ring := 15.0                                   # px over the ground: so near it one is hit as it comes
-	var high_ := 30.0                                  # so high the cane goes over the ground
+	var comes := COMES_MS
 	var strain := 0.0
 	var told := false
 	var cane := Cane.new()
 	var ridge := Node2D.new()
 	var marker := Boss.Marker.new()
 
-	static func grows(it_: Thornwall, at: Vector2, kind_ := ROOT, before_: Foot = null) -> Foot:
+	static func grows(it_: Thornwall, at: Vector2, kind_ := ROOT, before_: Foot = null, side_ := 0) -> Foot:
 		var f := Foot.new()
 		f.it = it_
 		f.kind = kind_
 		f.before = before_
+		f.side = side_
 		f.position = at.round()
-		if kind_ != ROOT:
-			f.comes = 420
-			f.ring = 12.0
+		if kind_ == ROOT:                              # (it is in there already)
+			f.way = HOLDS
 		it_.get_parent().add_child(f)
 		return f
 
@@ -208,47 +304,48 @@ class Foot extends Actor:
 		add_child(ridge)
 		marker.z_index = -1
 		marker.tone = Boss.Marker.RED
-		marker.mark(position, ring)
+		marker.mark(position, RING)
 		marker.lean = GROUND.y
+		marker.visible = kind != ROOT
 		get_parent().add_child(marker)
 		tree_exiting.connect(marker.queue_free)
-		high_ = clampf(start().distance_to(position + NECK) * 0.34, 14.0, 50.0) if kind == ROOT else 24.0
+		if kind == ROOT:
+			add_to_group("foe")
 
 	func start() -> Vector2:
-		return it.hand() if kind == ROOT or not is_instance_valid(before) else before.position + NECK
+		return it.hand(side) if kind == ROOT or not is_instance_valid(before) else before.position + NECK
+
+	func from() -> Vector2:
+		return it.global_position if kind == ROOT or not is_instance_valid(before) else before.position
+
+	func high_() -> float:
+		## So high the cane goes over the ground.
+		return clampf(start().distance_to(position + NECK) * 0.3, 4.0, 44.0) if kind == ROOT else 24.0
 
 	func rooted() -> bool:
 		return way == HOLDS
 
-	func strains(k: float) -> void:
-		## It is pulled at, and one sees where it will come along.
-		strain = k
-		if way != HOLDS:
-			return
-		if not marker.visible:
-			var a := it.global_position if kind == ROOT or not is_instance_valid(before) else before.position
-			marker.mark(a, UP, position - a)
-			marker.lean = GROUND.y
-		marker.progress = k
-
-	func pulled(hero: Hero, move: String) -> void:
+	func pulled() -> void:
+		## Up it comes, all along: to the left of it, and to the right.
 		if way != HOLDS:
 			return
 		way = PULLED
 		since = Game.now()
 		remove_from_group("foe")
-		marker.land()
-		if marker.holds(hero.global_position):         # (and it drags him along)
-			it.harms(hero, move, hero.global_position + (hero.global_position - it.global_position).normalized() * 12.0)
 		Wattle.dust(get_parent(), position)
 		Bit.burst(get_parent(), position, 5, 2)
-		var along := position - marker.position
-		var out := (along / GROUND).normalized().orthogonal() * GROUND * UP * 0.6
-		var n := clampi(int((along / GROUND).length() / 26.0), 1, 6)
-		for i in n:                                    # (all along it, to the left and to the right)
-			var p := marker.position + along * (i + 0.5) / n + out * (1.0 if i % 2 else -1.0)
-			Wattle.dust(get_parent(), p, 0, i * 25)
-			Bit.burst(get_parent(), p, 2, 2)
+		var a := from()
+		var along := position - a
+		var out := (along / GROUND).normalized().orthogonal() * GROUND * UP * 0.55
+		var n := clampi(roundi((along / GROUND).length() / 22.0), 1, 9)
+		for i in n:
+			var u := (i + 0.5) / n
+			var p := a + along * u + out * (1.0 if i % 2 else -1.0)
+			Wattle.brier(get_parent(), p, int((1.0 - u) * 110.0))
+			if i % 2:
+				Wattle.dust(get_parent(), p, 0, i * 20)
+			else:
+				Bit.burst(get_parent(), p, 2, 2)
 
 	func take_hit(_dmg: int, _from: Vector2, _tier: Dictionary, _stun_ms := 0) -> void:
 		if way == HOLDS:
@@ -287,10 +384,12 @@ class Foot extends Actor:
 					marker.land()
 					var hero := Lesson.hero_of(self)
 					if hero and marker.holds(hero.global_position):
-						it.harms(hero, "root" if kind == ROOT else "stitch", position)
+						it.harms(hero, "stitch", position)
+					for i in 6:
+						Wattle.brier(get_parent(), position + Vector2.from_angle(TAU * (i + randf() / 2.0) / 6.0) * GROUND * 24.0, 15 * i)
 					Wattle.dust(get_parent(), position, -1)
-					Bit.burst(get_parent(), position, 4, 2)
-					Game.shake(2 if kind == ROOT else 1, 120)
+					Bit.burst(get_parent(), position, 5, 2)
+					Game.shake(2, 120)
 					add_to_group("foe")
 			CUT:
 				if ms >= BACK and not told:
@@ -327,18 +426,18 @@ class Foot extends Actor:
 		match way:
 			COMES:
 				var k := clampf(ms / float(comes), 0.0, 1.0)
-				return Wattle.arch(a, b, high_ * 1.15, 1.0 - pow(1.0 - k, 1.6))
+				return Wattle.arch(a, b, high_() * 1.15, 1.0 - pow(1.0 - k, 1.6))
 			PULLED:
 				return Wattle.arch(a, b + sprite.position, 0.0)
 			CUT:
 				return Wattle.whips(a, b, minf(1.0, ms / float(BACK))) if ms < BACK else PackedVector2Array()
 		var swings := 1.0 + 0.22 * exp(-ms / 160.0) * cos(ms / 48.0)          # (it swings as it stands still)
-		return Wattle.arch(a, b, high_ * swings * (1.0 - 0.94 * minf(1.0, strain * 1.6)))
+		return Wattle.arch(a, b, high_() * swings * (1.0 - 0.94 * minf(1.0, strain * 1.6)))
 
 	func _under(ms: int) -> PackedVector2Array:
 		if kind == UNDER or way == CUT:
 			return PackedVector2Array()
-		var a := it.global_position if kind == ROOT or not is_instance_valid(before) else before.position
+		var a := from()
 		return PackedVector2Array([a, a.lerp(position, clampf(ms / float(comes), 0.0, 1.0) if way == COMES else 1.0) + sprite.position])
 
 	func _draws_ridge() -> void:
@@ -358,15 +457,15 @@ class Foot extends Actor:
 
 class Hook extends Actor:
 	## Its thorns point back. Whoever pulls away from it is held; whoever goes back a little is free.
-	const CELL := Vector2i(45, 45)
-	const MIDDLE := Vector2i(22, 22)
+	const CELL := Vector2i(65, 65)
+	const MIDDLE := Vector2i(32, 32)
 	const OVER_GROUND := 15.0                          # px: so high it flies
 	const FAST := 520.0                                # px a second, over the ground
-	const LANE := 17.0                                 # half as wide as its way
-	const REELS := 52.0                                # px a second: so fast it takes him in,
-	const SLACK := 22.0                                # px: and so much nearer than it holds him he is free
+	const LANE := 26.0                                 # half as wide as its way
+	const REELS := 55.0                                # px a second: so fast it takes him in,
+	const WAITS := 590                                 # and after so many ms ever faster,
+	const SLACK := 16.0                                # px: and so much nearer than it holds him he is free
 	const PRICKS := 450                                # ms: so often it hurts to pull away
-	const STUCK_MS := 1250
 	enum { FLIES, HAS_HIM, STUCK, CUT, BACK }
 	var it: Thornwall
 	var way := FLIES
@@ -394,6 +493,7 @@ class Hook extends Actor:
 		thing = true
 		high = 6.0
 		add_child(cane)
+		add_to_group("hooks")
 		cane.show_behind_parent = true
 
 	func has_him() -> bool:
@@ -419,6 +519,22 @@ class Hook extends Actor:
 			if is_in_group("foe"):
 				remove_from_group("foe")
 
+	func tears() -> void:
+		## Out of the ground, and back along the way that it came.
+		if way != STUCK:
+			return
+		goes()
+		var over := (position - from) / GROUND
+		var out := over.normalized().orthogonal() * GROUND * 12.0
+		var n := maxi(2, roundi(over.length() / 20.0))
+		for i in range(1, n + 1):
+			var late := int((1.0 - i / float(n)) * 170.0)
+			var p := from.lerp(position, i / float(n))
+			Wattle.brier(get_parent(), p + out * (1.0 if i % 2 else -1.0), late)
+			if i % 2:
+				Wattle.dust(get_parent(), p, 0, late)
+		Bit.burst(get_parent(), position, 6, 2)
+
 	func _physics_process(dt: float) -> void:
 		var hero := Lesson.hero_of(self)
 		if it.frozen() or hero == null:
@@ -430,7 +546,7 @@ class Hook extends Actor:
 				var long := Wattle.far(from, to)
 				var gone := minf(long, ms * FAST / 1000.0)
 				position = from.lerp(to, gone / maxf(1.0, long))
-				if Wattle.far(hero.global_position, position) < LANE and not hero.dead and it.harms(hero, "hook", from):
+				if it.state == "flings" and Wattle.far(hero.global_position, position) < LANE and not hero.dead and it.harms(hero, "hook", from):
 					_is(HAS_HIM)
 					line = Wattle.far(hero.global_position, it.global_position)
 					hero.kb_px = 0
@@ -442,12 +558,8 @@ class Hook extends Actor:
 					Wattle.dust(get_parent(), position)
 					Bit.burst(get_parent(), position, 4, 2)
 					Game.shake(2, 120)
-					it.stuck()
 			HAS_HIM:
 				_holds(hero, dt)
-			STUCK:
-				if ms >= STUCK_MS:
-					goes()
 			CUT, BACK:
 				if ms >= 250:
 					if way == CUT:
@@ -457,7 +569,7 @@ class Hook extends Actor:
 	func _holds(hero: Hero, dt: float) -> void:
 		var at := hero.global_position
 		var d := Wattle.far(at, it.global_position)
-		line -= REELS * dt
+		line -= REELS * clampf(1.0 + (Game.now() - since - WAITS) / 300.0, 1.0, 3.0) * dt
 		position = at
 		sags = maxf(0.0, line - d)
 		if hero.dead:
@@ -507,15 +619,20 @@ class Hook extends Actor:
 # ---- all over the ground
 
 class Net extends Node2D:
-	## Where a knot is cut there is a hole in it, so wide; and with so many cut it tears.
-	const HOLE := 31.0                                 # px over the ground
-	const ROWS := [150, 184, 218, 252, 286]
+	## Where a knot is cut there is a hole in it, so wide; and with so many cut it tears. It is hauled in, and all that is in it goes along, the holes too.
+	const HOLE := 34.0                                 # px over the ground
+	const ROWS := [150, 184, 218, 252, 286, 320, 354]  # (it is longer than the road)
+	const HAUL := 34.0                                 # px: so much of it comes in each time,
+	const SLIDES := 200.0                              # ms: in this time
 	const FROM := 104.0                                # its upper edge
 	var it: Thornwall
 	var knots: Array[Knot] = []
 	var ways: Array[Vector2i] = []
 	var held: Array[Vector2i] = []                     # the three that it has in its hand
-	var holes: Array[Vector3] = []
+	var holes: Array[Vector3] = []                     # (where they were when it was tied)
+	var off := 0.0                                     # so much of it has come in
+	var slid := 0.0
+	var cut_at := 0
 	var born := Game.now()
 	var fill := 0.0
 	var gone := -1                                     # since then it is on its way back
@@ -541,27 +658,44 @@ class Net extends Node2D:
 			for i in 9 - j % 2:
 				var k := Knot.new()
 				k.net = self
+				k.y0 = ROWS[j]
 				k.position = Vector2(Stage.LEFT + 20 + 45 * i + 22 * (j % 2), ROWS[j])
-				k.late = roundi(Wattle.far(k.position, it.global_position) * 2.6)
+				k.late = roundi(Wattle.far(Vector2(k.position.x, minf(k.y0, 290.0)), it.global_position) * 1.8)
 				get_parent().add_child(k)
 				knots.append(k)
 		for a in knots.size():
 			for b in range(a + 1, knots.size()):
 				if knots[a].position.distance_to(knots[b].position) < 50.0:
 					ways.append(Vector2i(a, b))
-		var near := clampi(roundi((it.global_position.x - knots[0].position.x) / 45.0), 1, 7)
-		held = [Vector2i(-1, near - 1), Vector2i(-1, near), Vector2i(-1, near + 1)]
+		_held()
+
+	func _held() -> void:
+		## The three nearest go to its hand.
+		var row: float = ROWS[roundi(slid / HAUL)]
+		var near := range(knots.size()).filter(func(i: int) -> bool: return knots[i].y0 == row)
+		near.sort_custom(func(a: int, b: int) -> bool: return absf(knots[a].position.x - it.global_position.x) < absf(knots[b].position.x - it.global_position.x))
+		held.assign(near.slice(0, 3).map(func(i: int) -> Vector2i: return Vector2i(-1, i)))
+
+	func slides() -> void:
+		slid += HAUL
+		fill = 0.0
+		_held()
+
+	func _physics_process(dt: float) -> void:
+		if not it.frozen():
+			off = minf(slid, off + HAUL * dt * 1000.0 / SLIDES)
 
 	func holds(p: Vector2) -> bool:
 		if p.y < FROM:
 			return false
 		for h in holes:
-			if Wattle.far(p, Vector2(h.x, h.y)) <= h.z:
+			if Wattle.far(p, Vector2(h.x, h.y - off)) <= h.z:
 				return false
 		return true
 
 	func cut(k: Knot) -> void:
-		holes.append(Vector3(k.position.x, k.position.y, HOLE))
+		cut_at = Game.now()
+		holes.append(Vector3(k.position.x, k.y0, HOLE))
 		it.cut_one(k)
 
 	func goes(torn_ := false) -> void:
@@ -587,7 +721,7 @@ class Net extends Node2D:
 		for w in ways + held:
 			var b := knots[w.y]
 			var a: Knot = knots[w.x] if w.x >= 0 else null
-			if b.is_cut or a and a.is_cut:
+			if b.is_cut or a and a.is_cut or gone < 0 and (b.gone or a and a.gone) or b.position.y > Stage.FOOT + 24 and (a == null or a.position.y > Stage.FOOT):
 				continue
 			var from := a.position + Vector2(0, -4) if a else hand
 			var to := b.position + Vector2(0, -4)
@@ -612,6 +746,8 @@ class Mesh_ extends Node2D:
 
 	func _process(_dt: float) -> void:
 		var all: Array[Vector3] = net.holes.duplicate()
+		for i in all.size():
+			all[i].y -= net.off
 		var n := all.size()
 		all.resize(12)
 		material.set_shader_parameter("holes", all)
@@ -627,6 +763,7 @@ class Knot extends Actor:
 	const CELL := Vector2i(32, 26)
 	const STANDS := Vector2i(16, 16)
 	var net: Net
+	var y0 := 0.0                                      # where it was tied; the net is hauled in, and it goes along
 	var late := 0
 	var since := Game.now()
 	var is_cut := false
@@ -641,7 +778,7 @@ class Knot extends Actor:
 		sprite.visible = false
 
 	func take_hit(_dmg: int, _from: Vector2, _tier: Dictionary, _stun_ms := 0) -> void:
-		if not is_cut and not gone:
+		if not is_cut and not gone and net.cut_at != Game.now():        # (with one blow one of them)
 			is_cut = true
 			since = Game.now()
 			remove_from_group("foe")
@@ -649,11 +786,18 @@ class Knot extends Actor:
 			net.cut(self)
 
 	func goes() -> void:
+		if gone:
+			return
 		gone = true
 		if is_in_group("foe"):
 			remove_from_group("foe")
 		if not is_cut:
 			since = Game.now()
+
+	func _physics_process(_dt: float) -> void:
+		position.y = roundf(y0 - net.off)
+		if position.y < Net.FROM + 16.0:               # (up there it is in its hands already)
+			goes()
 
 	func _process(_dt: float) -> void:
 		var t := Game.now()
@@ -666,8 +810,10 @@ class Knot extends Actor:
 			return
 		if not sprite.visible:
 			sprite.visible = true
+			if position.y < Stage.FOOT:
+				Bit.burst(get_parent(), position, 2, 2)
+		if position.y < Stage.FOOT - 6 and not is_in_group("foe"):
 			add_to_group("foe")
-			Bit.burst(get_parent(), position, 2, 2)
 		sprite.frame = 2 + t / STEP % 2 if net.fill > 0.0 else t / 380 % 2
 
 

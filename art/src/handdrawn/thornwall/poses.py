@@ -99,6 +99,54 @@ PLANT = [dict(both(31, 24, 44), lean=20, at=(2, 0, 0), nod=6, hands=('open', 'op
          dict(both(30, 16, 3), lean=49, at=(3.6, 0, -9.4), nod=24, hands=('open', 'open'), ways=((.1, 0, -1), (.1, 0, -1)), flow=0, eye='mad', rf=(-4, 15, 0, 0, 20), lf=(-2, -15, 0, 0, -20)),
          dict(both(30, 16, 5), lean=41, at=(2.6, 0, -6), nod=18, hands=('open', 'open'), ways=((.1, 0, -1), (.1, 0, -1)), flow=.15, eye='mad', rf=(-4, 15, 0, 0, 20), lf=(-2, -15, 0, 0, -20))]
 
+# it knocks. For seventy years nobody has knocked on it; now it does it itself, with a whole wing of the gate for a knuckle: up over its head, a hop, and down flat on the ground, first the one and then the other
+def shown(front, half, side_, twist=0):
+    """Which way its door looks, for each view: one always sees it broad. (front: from before and from behind, half: from the four corners, side_: from its sides; twist: how far it is turned to us, seen from there)"""
+    ways = {'down': front, 'up': front, 'side': side_, 'side-left': side_}
+    res = {n: dict(faces={1: ways.get(n, half)}) for n in ('down', 'down-side', 'side', 'up-side', 'up', 'up-side-left', 'side-left', 'down-side-left')}
+    res['side']['twist'] = twist
+    return res
+
+
+SLAM_UP = [dict(lean=17, twist=14, tilt=4, at=(-2, 1, -3.4), rh=(-4, 37, 28), lh=(19, -26, 24), nod=8, flow=.1, eye='mad', rf=(-6, 15, 0, 0, 22), lf=(7, -14, 0, 0, -12)),
+           dict(lean=-6, twist=22, tilt=-6, at=(-4, 1, 1), rh=(-8, 33, 80), lh=(21, -24, 26), hands=('fist', 'loose'), ways=((-.3, .1, 1), None), elbows={1: (-.4, 1, -.2)}, seen=shown((1, .2, .2), (.7, .7, .2), (.2, 1, .1), 14), nod=-2, flow=.3, eye='mad', glow=1.3, rf=(-7, 15, 0, 0, 22),
+                lf=(8, -14, 0, 6, -12)),
+           dict(lean=-12, twist=26, tilt=-8, at=(-5, 1, 3), rh=(-7, 27, 90), lh=(24, -23, 28), hands=('fist', 'loose'), ways=((-.4, 0, 1), None), elbows={1: (-.4, 1, -.2)}, seen=shown((1, .1, .3), (.7, .7, .3), (.2, 1, .1), 16), nod=-6, flow=.5, eye='mad', glow=1.6, rf=(-7, 15, 0, 0, 22),
+                lf=(9, -14, 3, 14, -12))]
+SLAM = [dict(lean=10, twist=2, tilt=2, at=(5, 0, 7), rh=(28, 22, 76), lh=(-2, -36, 30), hands=('fist', 'loose'), elbows={1: (.0, 1, .3)}, seen=shown((.7, 0, .7), (.6, .5, .6), (.1, 1, .1), 10), swept=('right',), nod=4, flow=.7, eye='mad', glow=1.6, rf=(2, 15, 9, -20, 18), lf=(14, -14, 11, 18, -12)),
+        dict(lean=36, twist=-22, tilt=9, at=(10, 0, -8), rh=(45, 11, 10), lh=(-6, -38, 24), hands=('fist', 'open'), elbows={1: (.1, .7, .7)}, seen=shown((.75, 0, .65), (.6, .7, .4), (.0, 1, .1), -2), swept=('right',), nod=8, flow=.85, eye='mad', glow=1.4, rf=(-9, 16, 0, -10, 20),
+             lf=(20, -15, 0, 0, -14)),
+        dict(lean=40, twist=-25, tilt=11, at=(11, 0, -9.6), rh=(46, 10, 8), lh=(-9, -38, 28), hands=('fist', 'open'), elbows={1: (.1, .7, .7)}, seen=shown((.75, 0, .65), (.6, .7, .4), (.0, 1, .1), -4), nod=10, flow=0, eye='mad', rf=(-9, 16, 0, -10, 20), lf=(20, -15, 0, 0, -14)),
+        dict(lean=32, twist=-18, tilt=8, at=(9, 0, -7), rh=(43, 13, 12), lh=(-3, -37, 22), hands=('fist', 'loose'), elbows={1: (.1, .7, .7)}, seen=shown((.75, 0, .65), (.6, .7, .4), (.0, 1, .1), 0), nod=8, flow=.15, eye='mad', rf=(-9, 16, 0, -10, 20), lf=(20, -15, 0, 0, -14))]
+
+
+def other(p):
+    """The same with its other hand."""
+    p, res = dict(p), {}
+    turn = lambda q: q if q is None else (q[0], -q[1], *q[2:4], *(-v for v in q[4:]))
+    for a, b in (('rh', 'lh'), ('lh', 'rh'), ('rf', 'lf'), ('lf', 'rf')):
+        if a in p:
+            res[b] = turn(p.pop(a))
+    for n in ('twist', 'tilt', 'look', 'cock'):
+        if n in p:
+            res[n] = -p.pop(n)
+    for n in ('elbows', 'faces'):
+        if n in p:
+            res[n] = {-side: q for side, q in p.pop(n).items()}
+    if 'hands' in p:
+        res['hands'] = p.pop('hands')[::-1]
+    if 'ways' in p:
+        res['ways'] = tuple(q and (q[0], -q[1], q[2]) for q in p.pop('ways')[::-1])
+    if 'at' in p:
+        f, r, z = p.pop('at')
+        res['at'] = f, -r, z
+    if 'swept' in p:
+        res['swept'] = tuple({'right': 'left', 'left': 'right'}[n] for n in p.pop('swept'))
+    if 'seen' in p:
+        ends = lambda n: n[:-5] if n.endswith('-left') else n if n in ('up', 'down') else n + '-left'          # (from its other side)
+        res['seen'] = {ends(n): {**({'twist': -v['twist']} if 'twist' in v else {}), 'faces': {-side: q for side, q in v['faces'].items()}} for n, v in p.pop('seen').items()}
+    return {**p, **res}
+
 
 def dig(i):
     """Up to its wrists in the ground: first the one shoulder, then the other."""
@@ -148,7 +196,9 @@ DEATH = [dict(lean=-24, twist=10, at=(-6, 0, -1), rh=(10, 36, 48), lh=(12, -34, 
 
 # the action: how it is made, its drawings, how long each is up (in twelfths of a second), whether it goes round, what it follows
 ACTIONS = {'idle': (idle, 8, 2, True, None), 'walk': (walk, 8, 1, True, None), 'side': (side, 8, 1, True, None), 'cast_windup': (CAST_UP.__getitem__, 4, 2, False, 'idle'), 'cast': (CAST.__getitem__, 5, 1, False, 'cast_windup'), 'heave': (heave, 6, 1, True, None),
-           'shut_windup': (SHUT_UP.__getitem__, 4, 2, False, 'idle'), 'shut': (SHUT.__getitem__, 6, 1, False, 'shut_windup'), 'plant_windup': (PLANT_UP.__getitem__, 3, 2, False, 'idle'), 'plant': (PLANT.__getitem__, 4, 1, False, 'plant_windup'), 'dig': (dig, 4, 2, True, None),
+           'shut_windup': (SHUT_UP.__getitem__, 4, 2, False, 'idle'), 'shut': (SHUT.__getitem__, 6, 1, False, 'shut_windup'), 'plant_windup': (PLANT_UP.__getitem__, 3, 2, False, 'idle'), 'plant': (PLANT.__getitem__, 4, 1, False, 'plant_windup'),
+           'slam_windup': (SLAM_UP.__getitem__, 3, 2, False, 'idle'), 'slam': (SLAM.__getitem__, 4, 1, False, 'slam_windup'),
+           'knock_windup': (lambda i: other(SLAM_UP[i]), 3, 2, False, 'idle'), 'knock': (lambda i: other(SLAM[i]), 4, 1, False, 'knock_windup'), 'dig': (dig, 4, 2, True, None),
            'jolt': (JOLT.__getitem__, 3, 1, False, 'heave'), 'fall': (FALL.__getitem__, 5, 1, False, 'heave'), 'bare': (bare, 6, 2, True, None), 'mend': (MEND.__getitem__, 5, 1, False, 'bare'), 'death': (DEATH.__getitem__, 14, 1, False, 'idle')}
 _made = {}
 
