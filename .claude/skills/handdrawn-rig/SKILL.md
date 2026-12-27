@@ -468,7 +468,7 @@ need to give them at least 1 attack move like slashing or something else. Same w
 - **What flies must fill the way it hurts.** A thin thing in a broad strip looks like a mistake. Three arrows or sheets abreast; a blade that whirls flat; a medal with a bow wave; ice that comes up beside a lance as it flies, every 11 px,
   by turns near and far; flagstones that fly out of their beds to either side of a gate. Then look at it at 2x with the red still there.
 - **A dotted line may say where from; what hurts is shown as wide as it hurts**, also when it comes later (the wave that leaves the Keeper's sword).
-- **What he holds strikes**: the Herald's horn by its tube, like a club; the Siren's flag, low round her with both hands; the Golem's hammer in a turn of its own; the Codex's hands, clapped shut over a moth. Each from the theme, each with a
+- **What he holds strikes**: the Herald's horn by its tube, like a club; the Siren's flag, low round her with both hands; the Golem's hammer in a turn of its own; the Codex's hands, clapped shut over the moths. Each from the theme, each with a
   wind-up of its own in the opposite way, in all eight views.
 - **It has to come in every fight.** The flag came only after a lost refrain, and the demo's Lio never loses one: nobody who plays well would have seen it. Now it comes as she wakes from the daze, too. Count each action of the sheet over whole
   fights with all six classes, bow and staff first: what waits for Lio to stand close never comes for them.
@@ -795,14 +795,20 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **A line is read beside it, not on it.** It stands on the far side of the line and looks down at it, so one sees the finger, the steps and Lio. Its finger's place is known for all eight ways
   (`FINGER`), so the nib goes from step to step, and the body goes after it.
 - **What is written is seen in the order it was written**: wet, dry, read. One that is read fades, so one sees how much it still has to pay for.
-- **It read too often at first**, and its own moves never got their turn: seven steps make a line now, not five, and after each reading it does one thing of its own.
+- **It read too often at first**, and its own moves never got their turn: nine steps make a line now, not five, and after each reading it does two things of its own.
+- **A small helper that crawls after the hero is useless; one that is a wheel is a move.** The snail was a quarter of his size and touched him if he waited. Now it is as big as he is, says where it will
+  roll, right across the floor, and *his* blow says where it goes then: into the next one, or into its master. A helper needs a lane, a number, and a use for the hero.
+- **Hatching is a good way to many strokes**: three beside each other, three across. One sees the pattern, so one knows where the next gap is, though nine come in two seconds. Its strokes go on under the
+  shelves where it must, or somebody at the wall is never crossed out.
+- **It must not stand in front of him while it only stands there**: it glides on till he can be seen (`_shows_him`).
+- **A brush stroke is hairs**: each has its own end and runs dry by itself. Its noise changes slowly along the line, or it is made of blocks.
 - **A page that turns is shown column by column**, the further from where it is bound, the higher up. No rotated picture: every column is a whole pixel wide. It stands up, trembles, and falls in
   seven drawings, and what is not under it is shown long before by its holes.
 - **A warning that covers the whole floor must cover all of it.** Lio, thrown into a corner, stood 2 px below the last line, and above the first one, and nothing hit him there. Put him into
   every corner, as far as he can walk, and ask each move (`no corner is safe` in the tests). A line through him that is held inside the room is moved along itself, or it goes past him.
 - **Something that lies over the hero needs a point ahead of him** for his blow. With no way from him to it, it counted as behind him when he looked left. Test such things looking left as well.
 - **What goes by faster than one can strike needs its wake to count.** A blow lands 0.13 s after the press, and by then the quill is 66 px further on: in twelve fights nobody ever broke a sentence
-  off, though the text says one can. Now the fresh ink behind the nib counts as the quill (`FRESH`). Count in the soaks how often each way out is really taken; a zero is a rule that isn't there.
+  off, though the text says one can. Now the fresh ink behind the nib counts as the quill (`FRESH`; it writes twice as fast since, so more of it counts). Count in the soaks how often each way out is really taken; a zero is a rule that isn't there.
 - **Letters are read by the pixel.** The old round d was a 3. Write a whole sentence in the hand, and have it read.
 
 ## One who carries, and what one can look through (the Hollow Keeper, 2026-12-25)
@@ -1109,9 +1115,9 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - 2026-12-25: the Thornwall Sentinel drawn anew: 107 drawings a view, 856 in all (idle 8, walk 8, side 8, cast_windup 4, cast 5, slam_windup 3, slam 4, knock_windup 3, knock 4, heave 6, shut_windup 4, shut 6, plant_windup 3, plant 4, dig 4,
   jolt 3, fall 5, bare 6, mend 5, death 14), in the game and on the page (cell 148, seven pages), with the Gate of Sylvanreach (idle 16, shake 20). A fight of its own: Knock, Knock, None Enter,
   Wait a Bit, Over and Under, None Leave, The Wall Walks. "He has big hands but no slam attack moves?" (2026-12-27): now it knocks with both wings of the gate.
-- 2026-12-25: the Codex Guardian drawn anew: 81 drawings a view, 648 in all (idle 8, glide 8, bid_windup 4, bid 5, write 6, read_windup 3, read 6, melt 5, pool 6, rise 6, turn_windup 4, turn 6,
-  death 14), in the game and on the page (cell 144, five pages), with the Empty Pedestal (idle 16, shake 20). A fight of its own: Dot Dot Dot, Crossed Out, Between the Lines, In the Margin,
-  Paper Cut, Turn the Page. Waiting for the verdict.
+- 2026-12-25: the Codex Guardian drawn anew: 104 drawings a view, 832 in all (idle 8, glide 8, bid_windup 4, bid 5, write 6, read_windup 3, read 6, melt 5, pool 6, rise 6, turn_windup 4, turn 6,
+  clap_windup 4, clap 6, jab_windup 2, jab 3, slap_windup 3, slap 5, death 14), in the game and on the page (cell 144, seven pages), with the Empty Pedestal (idle 16, shake 20). A fight of its own: Dot Dot Dot, Crossed Out,
+  Between the Lines, In the Margin, Paper Cut, Turn the Page. "Has big hands but no melee attacks?", "the snail is quite useless" (2026-12-27): now it jabs, slaps and claps, and the snails roll.
 - 2026-12-25: the Hollow Keeper of Chapter 21 drawn anew: 139 drawings a view, 1112 in all (idle 8, walk 12, kneel 6, shrug_windup 3, shrug 5, cut_windup 3, cut 5, stab_windup 3, stab 4, reel 4,
   all of these also with his head bare, split 8, lift_windup 4, lift 4, fell 5, burst 4, lamp_windup 4, lamp 4), in the game and on the page (cell 168, nine pages). A fight of his own: Pieces of the
   Night, Flare Slash, The Hollow Gate, A Heavy Step, Carry This, and it takes six. Waiting for the verdict.

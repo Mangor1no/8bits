@@ -103,6 +103,24 @@ CLAP = [dict(lean=13, at=(1, 0, 2), **both(33, 34, 48), hands=('open', 'open'), 
         dict(lean=26, at=(3, 0, -2), **both(33, 15, 25), hands=('open', 'open'), ways=((.9, .5, .4), (.9, -.5, .4)), spread=.6, nod=33, cock=10, flow=.3, eye='wide', ruffle=.1),
         dict(lean=18, at=(1, 0, -.6), **both(20, 24, 22), hands=('loose', 'loose'), nod=18, cock=4, flow=.45)]
 
+# it taps at the place with its finger, as one does in a book: there, and there, and there
+JAB_UP = [dict(lean=17, twist=7, at=(-1, 0, 0), rh=(20, 27, 50), lh=(14, -28, 26), hands=('point', 'loose'), ways=((.5, 0, .4), None), nod=16, flow=.1, eye='mad'),
+          dict(lean=3, twist=18, at=(-3, 1, 3), rh=(-4, 33, 84), lh=(18, -26, 28), hands=('point', 'loose'), ways=((.9, -.1, -.35), None), elbows={1: (-.6, .8, 0)}, nod=15, flow=.25, eye='mad', ruffle=.3)]
+JAB = [dict(lean=33, twist=-10, at=(5, 0, -3), rh=(42, 12, 27), lh=(0, -33, 30), hands=('point', 'open'), ways=((.35, -.05, -1), None), nod=26, flow=.4, eye='mad', sweep=((6, 29, 80), (40, 25, 66)), smears=(1,)),
+       dict(lean=38, twist=-14, at=(6, 0, -5), rh=(43, 10, 15), lh=(-4, -34, 30), hands=('point', 'open'), ways=((.25, -.05, -1), None), nod=31, flow=.55, eye='mad'),
+       dict(lean=22, twist=3, at=(1, 0, 1), rh=(30, 20, 52), lh=(6, -32, 28), hands=('point', 'loose'), ways=((.6, -.05, -.8), None), nod=20, flow=.7, eye='mad', ruffle=.12)]
+# and then the flat of its other hand comes down on the page
+SLAP_UP = [dict(lean=22, twist=-8, at=(2, 0, -1), rh=(30, 20, 28), lh=(4, -36, 52), hands=('loose', 'open'), ways=(None, (-.1, -.25, 1)), spread=.7, nod=20, flow=.1, eye='mad', ruffle=.2),
+           dict(lean=3, twist=-22, at=(-3, -1, 4), rh=(25, 23, 30), lh=(-3, -35, 81), hands=('loose', 'open'), ways=(None, (-.2, -.1, 1)), spread=1, elbows={-1: (-.5, .9, -.1)}, nod=12, flow=.25, eye='mad', ruffle=.6, breath=1),
+           dict(lean=-2, twist=-26, at=(-5, -1, 5), rh=(25, 22, 32), lh=(-7, -34, 85), hands=('loose', 'open'), ways=(None, (-.3, -.1, 1)), spread=1, elbows={-1: (-.5, .9, -.1)}, nod=10, flow=.4, eye='mad', ruffle=.9, breath=1.2)]
+# (end on it would be a spike: from in front one sees it lie there aslant)
+_PALM = dict(down=dict(ways=(None, (.75, -.8, -.04)), lh=(40, -12, 5)))
+SLAP = [dict(lean=30, twist=12, at=(4, 0, 0), rh=(6, 32, 28), lh=(41, -13, 36), hands=('loose', 'flat'), ways=(None, (1, .1, -.35)), spread=.9, nod=24, flow=.55, eye='mad', sweep=((-4, 34, 88), (34, 32, 76)), smears=(-1,)),
+        dict(lean=45, twist=18, at=(8, 0, -8), rh=(-6, 33, 32), lh=(42, -7, 5), hands=('loose', 'flat'), ways=(None, (1, .12, -.05)), spread=1, nod=31, flow=.7, eye='shut', seen=_PALM),
+        dict(lean=48, twist=20, at=(9, 0, -10), rh=(-7, 32, 36), lh=(43, -7, 3.6), hands=('open', 'flat'), ways=(None, (1, .12, -.03)), spread=1.1, nod=33, flow=.85, eye='mad', ruffle=.7, seen=_PALM),
+        dict(lean=36, twist=13, at=(5, 0, -5), rh=(2, 32, 30), lh=(38, -11, 17), hands=('loose', 'open'), ways=(None, (.9, 0, -.6)), spread=.7, nod=25, flow=0, eye='mad', ruffle=.3),
+        dict(lean=21, twist=4, at=(1, 0, -1), rh=(11, 28, 22), lh=(21, -23, 23), nod=16, flow=.15, ruffle=.08)]
+
 # its last blow. It sinks into its ink, and holds up its head, so that the book at least stays dry
 OFFER = dict(bed=(17, 0, 47), slope=-50)
 HOLDS = dict(holds=True, hands=('open', 'open'), elbows={1: (-.3, 1, -.6), -1: (-.3, 1, -.6)}, spread=.6)
@@ -118,7 +136,8 @@ DEATH = [dict(lean=-13, twist=9, at=(-5, 0, 2), rh=(6, 37, 56), lh=(10, -35, 60)
 # the action: how it is made, its drawings, how long each is up (in twelfths of a second), whether it goes round, what it follows
 ACTIONS = {'idle': (idle, 8, 2, True, None), 'glide': (glide, 8, 1, True, None), 'bid_windup': (BID_UP.__getitem__, 4, 2, False, 'idle'), 'bid': (BID.__getitem__, 5, 1, False, 'bid_windup'), 'write': (write, 6, 2, True, None),
            'read_windup': (READ_UP.__getitem__, 3, 2, False, 'idle'), 'read': (read, 6, 1, True, None), 'melt': (MELT.__getitem__, 5, 1, False, 'read'), 'pool': (pool, 6, 2, True, None), 'rise': (RISE.__getitem__, 6, 1, False, 'pool'),
-           'turn_windup': (TURN_UP.__getitem__, 4, 2, False, 'idle'), 'turn': (TURN.__getitem__, 6, 1, False, 'turn_windup'), 'clap_windup': (CLAP_UP.__getitem__, 4, 2, False, 'idle'), 'clap': (CLAP.__getitem__, 6, 1, False, 'clap_windup'), 'death': (DEATH.__getitem__, 14, 1, False, 'idle')}
+           'turn_windup': (TURN_UP.__getitem__, 4, 2, False, 'idle'), 'turn': (TURN.__getitem__, 6, 1, False, 'turn_windup'), 'clap_windup': (CLAP_UP.__getitem__, 4, 2, False, 'idle'), 'clap': (CLAP.__getitem__, 6, 1, False, 'clap_windup'),
+           'jab_windup': (JAB_UP.__getitem__, 2, 2, False, 'idle'), 'jab': (JAB.__getitem__, 3, 1, False, 'jab_windup'), 'slap_windup': (SLAP_UP.__getitem__, 3, 2, False, 'jab'), 'slap': (SLAP.__getitem__, 5, 1, False, 'slap_windup'), 'death': (DEATH.__getitem__, 14, 1, False, 'idle')}
 _made = {}
 
 

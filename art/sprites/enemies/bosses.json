@@ -2904,11 +2904,35 @@
     83,
     "enemies/codex-5.png"
    ],
-   "death": [
+   "jab_windup": [
     16,
+    2,
+    167,
+    "enemies/codex-5.png"
+   ],
+   "jab": [
+    0,
+    3,
+    83,
+    "enemies/codex-6.png"
+   ],
+   "slap_windup": [
+    8,
+    3,
+    167,
+    "enemies/codex-6.png"
+   ],
+   "slap": [
+    16,
+    5,
+    83,
+    "enemies/codex-6.png"
+   ],
+   "death": [
+    0,
     14,
     83,
-    "enemies/codex-5.png"
+    "enemies/codex-7.png"
    ],
    "dissolve": [
     0,

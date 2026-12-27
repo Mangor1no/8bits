@@ -511,9 +511,9 @@ def raft(e, pose):
         leaf(e, 'raft', q, way, (0, 0, 1), 8, 10.6, (0, 0), n + 60, curl=.6)
 
 
-def came(pose, u):
-    """Where its right hand was, on its way here: 0 as it set off, 1 here. It goes in a bow."""
-    a, b, c = *pose.sweep, pose.rh
+def came(pose, u, side=1):
+    """Where that hand was, on its way here: 0 as it set off, 1 here. It goes in a bow. (As if it were the right one.)"""
+    a, b, c = *pose.sweep, pose.rh if side > 0 else (pose.lh[0], -pose.lh[1], pose.lh[2])
     return tuple((1 - u) ** 2 * p + 2 * u * (1 - u) * q + u * u * r for p, q, r in zip(a, b, c))
 
 
@@ -523,7 +523,7 @@ def swoosh(cv, v, pose, side):
     since = .3 if v.c < -.1 else 0                  # (from behind one sees the last of it)
     for m in range(n + 1):
         u = since + (1 - since) * m / n
-        q = came(pose, u)
+        q = came(pose, u, side)
         out = unit((q[0] - 4, q[1], .5 * (q[2] - 40)))
         for to, line in ((15, tips), (14 - 27 * (m / n) ** 1.4, inner)):
             f, r, z = (a + to * b for a, b in zip(q, out))

@@ -26,12 +26,12 @@ class Pose:
     that is. scan: where in the line its eyes are, -1 to 1. spread: its fingers. flat: 0 to 1, its head is off, and lies at `bed`, tipped back by
     `slope`: on the pool, or in its hands. thin: 0 to 1, the ink runs out of it, afloat: 0 to 1, its pages lie on
     the pool. eye: 'look', 'wide', 'read', 'mad', 'shut', 'dizzy', 'sad' or 'blank'. swept: what went too fast to be seen since the drawing before: 'right' or 'left'. sweep: the way its right hand came (and the
-    left one, on its own side): from where, and by where: each leaves a smear in the air. gone: what isn't there. seen: what a view
+    left one, on its own side): from where, and by where: each leaves a smear in the air; smears: which of them does (1 the right one, -1 the left one). gone: what isn't there. seen: what a view
     shows otherwise. before: the poses that led here."""
 
-    def __init__(self, rh=None, lh=None, elbows=None, hands=('loose', 'loose'), ways=(None, None), holds=False, eye='look', swept=(), gone=(), seen=None, before=(), sweep=(), **kw):
+    def __init__(self, rh=None, lh=None, elbows=None, hands=('loose', 'loose'), ways=(None, None), holds=False, eye='look', swept=(), gone=(), seen=None, before=(), sweep=(), smears=(1, -1), **kw):
         self.rh, self.lh, self.elbows, self.hands, self.ways, self.holds, self.eye, self.swept, self.gone, self.seen, self.before = rh, lh, elbows or {}, hands, ways, holds, eye, swept, gone, seen or {}, before
-        self.sweep = sweep
+        self.sweep, self.smears = sweep, smears
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:

@@ -22,8 +22,8 @@ def draw(name, pose):
     drips(e, pose)
     parts = [p for p in e.parts([p for p in PARTS if 'smear' not in p]).values() if p.mask.getbbox()]
     if pose.sweep:                                  # over its body on the side that is nearer to us, and behind it on the other
-        f, r, _ = came(pose, .7)
-        for side in (1, -1):
+        for side in pose.smears:
+            f, r, _ = came(pose, .7, side)
             hands = next(i for i, p in enumerate(parts) if p.name in ('left hand', 'right hand', 'drips'))
             parts.insert(hands if v.near(f, side * r) > 0 else 0, swoosh(cv, v, pose, side))
     for p in parts:
