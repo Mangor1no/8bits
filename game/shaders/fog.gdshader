@@ -2,8 +2,8 @@ shader_type canvas_item;
 // The fog that the Lost Caravan rolls out of (fogbound.gd: Fog), pixel by pixel, in hard steps with a checker between them. It stands like a
 // wall round the temple, reaches in over its floor, and drifts; it opens round Lio, and its lanterns turn it gold. One of it lies on the
 // floor, and one, `high`, over everyone. From where the wagon falls it burns away.
-const vec2 ROOM = vec2(400.0, 304.0);
-const float LEFT = -80.0;                              // (levels/stage.gd)
+const vec2 ROOM = vec2(640.0, 304.0);
+const float LEFT = -200.0;                             // (levels/stage.gd)
 const float WALL = 22.0;                               // so far down the back wall it hangs
 const vec3 PALE = vec3(0.659, 0.671, 0.863);
 const vec3 MIST = vec3(0.510, 0.510, 0.725);

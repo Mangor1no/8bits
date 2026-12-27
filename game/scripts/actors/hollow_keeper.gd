@@ -166,7 +166,7 @@ func _ready() -> void:
 	for s: CollisionShape2D in level.blocks.get_children():
 		if s.shape.size.x <= 32 and s.shape.size.y <= 32:
 			s.queue_free()
-	level.block([Stage.LEFT, 34, 400, 20])             # (as far as that one can go)
+	level.block([Stage.LEFT, 34, Stage.BROAD, 20])             # (as far as that one can go)
 	level.block([Burden.GATE.position.x, Burden.GATE.position.y, Burden.GATE.size.x, Burden.GATE.size.y])
 	reach = Vector2(CLOSE, CLOSE * Lesson.FLAT)
 	collision_mask |= PEN
@@ -401,7 +401,7 @@ func _begins(hero: Hero) -> void:
 		"lift":
 			var far := Lesson.far(hero.global_position, global_position)
 			var by := (hero.global_position - global_position) * (maxf(0.0, far - 80.0) / maxf(far, 1.0) if far > 88.0 else 0.0)
-			goal = (global_position + by).clamp(Vector2(-30, 128), Vector2(270, 262)).round()
+			goal = (global_position + by).clamp(Vector2(Stage.LEFT + 50, 128), Vector2(Stage.RIGHT - 50, 262)).round()
 			if global_position.distance_to(goal) > 12.0:
 				_enter("goes")
 			else:
@@ -984,7 +984,7 @@ func _ends_so(hero: Hero, ms: int, over: bool) -> void:
 				Game.shake(8, 700)
 				var from := PackedVector2Array()
 				for s: Vector2 in SIX:
-					from.append(goal + s if back.many == 0 or (goal + s).distance_to(hero.global_position) > 26.0 else Vector2(-400, -400))
+					from.append(goal + s if back.many == 0 or (goal + s).distance_to(hero.global_position) > 26.0 else Vector2(-4000, -4000))
 				thrown = [hero.global_position, _in_the_open(hero.global_position)]
 				flood = Burden.Flood.runs(get_parent(), from, Vector3(thrown[1].x, thrown[1].y, 26.0))
 				_enter("end_floods")
@@ -1028,7 +1028,7 @@ func _ends_so(hero: Hero, ms: int, over: bool) -> void:
 			if over:
 				_enter("end_page")
 				dusk.lights()
-				Burden.Page.falls(get_parent(), hero.global_position + Vector2(36 if hero.global_position.x < 262.0 else -36, 3))
+				Burden.Page.falls(get_parent(), hero.global_position + Vector2(36 if hero.global_position.x < Stage.RIGHT - 58.0 else -36, 3))
 		"end_page":
 			if over:
 				_enter("end_gate")

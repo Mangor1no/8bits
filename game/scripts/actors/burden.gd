@@ -13,7 +13,7 @@ const PICTURES := ["ground", "stars", "shard", "smash", "pool", "blade", "sweep"
 const LETTERS := "ACDEFGHIKLMNOPRSTUVWY.,?'-!"
 const LONG := [5, 4, 5, 4, 4, 5, 5, 1, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5, 5, 1, 2, 4, 1, 2, 1]
 const LIES := 0.5                                      # so flat lie the pools, and the blades over them (rings and footprints: Lesson.FLAT)
-const ARENA := Rect2(Stage.LEFT, 44, 400, 260)         # the field,
+const ARENA := Rect2(Stage.LEFT, 44, Stage.BROAD, 260)         # the field,
 const FALLS := Rect2(-62, 106, 364, 184)               # and where something can fall
 const ALL := Rect2(-380, 46, 1000, 406)                # all of the ground that one sees, on the widest screen, too
 const GATE := Rect2(66, 34, 108, 60)                   # black stone
@@ -714,7 +714,7 @@ class Rain extends Node2D:
 
 class Rush extends Node2D:
 	## And as it comes down it runs over all of the field, out from him; but for that one place.
-	const TAKES := 1080                                # ms
+	const TAKES := 1180                                # ms
 	const FAST := 0.86                                 # px a ms, over the ground
 	var began := Game.now()
 
@@ -800,7 +800,7 @@ class Flood extends Node2D:
 class Dusk extends Node2D:
 	## His lantern gives no light, it takes it: from the edges in, till there is none.
 	const TAKES := 900.0                               # ms
-	const MOST := 620.0
+	const MOST := 780.0
 	const SMALL := 44.0                                # what there is then: one light
 	var middle := Vector2.ZERO
 	var wide := MOST

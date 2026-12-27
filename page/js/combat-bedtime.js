@@ -23,9 +23,9 @@ const BD_PAT = { broad: 26, long: 58, tall: 46 }, BD_BITE = 28, BD_WING = 30, BD
 const BD_MANY = { claps: [5, 7], bites: [3, 4], flights: [2, 3], grabs: [7, 11], blankets: [4, 6], boos: [2, 3] };
 const BD_FLAT = 0.62, BD_LEAN = 0.86;                  // the ground of the markers, and that of the shadows on it
 const BD_COMES = 0.3;                                  // px each ms: the night, and the day
-const BD_CANDLES = [[-14, 186], [178, 112], [88, 244], [262, 238]], BD_POOL = 38, BD_COLD = 2400;       // where mother left them, how far their light reaches, how long a wick smokes
-const BD_HIDES = [[-40, 96], [44, 84], [94, 98], [146, 82], [214, 88], [274, 100], [-46, 148], [30, 152], [80, 158], [124, 148], [170, 160], [226, 148], [282, 158], [-44, 226], [34, 214], [128, 206], [186, 216], [288, 204], [-10, 272], [42, 276], [134, 272], [196, 276], [240, 284]];
-const BD_CORNERS = [[-50, 64], [24, 46], [92, 44], [164, 46], [222, 58], [292, 72], [-112, 120], [-96, 206], [-118, 268], [350, 110], [338, 190], [356, 262], [-62, 128], [302, 150], [-20, 296], [74, 294], [172, 290], [262, 292], [60, 108], [190, 190]];
+const BD_CANDLES = [[-61, 186], [198, 112], [77, 244], [312, 238], [46, 122]], BD_POOL = 38, BD_COLD = 2400;       // where mother left them, how far their light reaches, how long a wick smokes
+const BD_HIDES = [[-40, 96], [44, 84], [94, 98], [146, 82], [214, 88], [274, 100], [-46, 148], [30, 152], [80, 158], [124, 148], [170, 160], [226, 148], [282, 158], [-44, 226], [34, 214], [128, 206], [186, 216], [288, 204], [-10, 272], [42, 276], [134, 272], [196, 276], [240, 284], [-98, 112], [-104, 184], [-92, 254], [-54, 284], [336, 106], [344, 176], [334, 246], [296, 276]];
+const BD_CORNERS = [[-76, 64], [10, 46], [88, 44], [171, 46], [237, 58], [318, 72], [-138, 120], [-126, 206], [-140, 268], [378, 110], [366, 190], [380, 262], [-89, 128], [329, 150], [-41, 296], [67, 294], [180, 290], [283, 292], [51, 108], [200, 190]];
 const BD_MOUTH = 107, BD_GUARD = 118, BD_FLIES = 0.34, BD_BEAM = 250;      // px: the middle of the wolf's jaws, and of the guard's blade, from where the shadow begins; the bird, each ms; how far his candle shines
 const BD_DARK = '#140c24', BD_RIM = '#8a4cbe', BD_SMEAR = '#4e3276', BD_PALE = '#d6ceec', BD_FIRE = ['#fff6ce', '#ffd66e', '#ff7a30', '#7e262e'];
 const bdOf = () => cb.bed ??= { began: null, at: [0, 0], ended: null, dawn: [0, 0], deep: 0, beam: { far: 0, x: 0, y: 0, way: [1, 0], spread: 0.46 }, candles: [], rings: [], eyes: null,
@@ -261,7 +261,7 @@ function bdHeap(e, his, A) {                           // a blanket with nobody 
   o.draw = ctx => {
     ctx.fillStyle = 'rgba(12,21,41,0.35)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 1, 18, 4, 0, 0, Math.PI * 2); ctx.fill();
     if (his) { blit(ctx, B.anims.hide[3] || B.sheet, (4 + Math.floor((cb.g - e.act.g0) / BD_STEP) % 4) * B.cell, (B.anims.hide[0] + 2) * B.cell, B.cell, B.cell, o.x - B.ax, o.y - B.ay); return; }
-    const ms = o.jumped === null ? -1 : cb.g - o.jumped, f = ms < 0 ? Math.floor(cb.g / 125 + o.x) % 4 : ms < BD_LEAPS - BD_STEP ? 0 : ms < BD_LEAPS ? 1 : 2 + Math.floor((ms - BD_LEAPS) / BD_STEP) % 2;
+    const ms = o.jumped === null ? -1 : cb.g - o.jumped, f = ms < 0 ? (Math.floor(cb.g / 125 + o.x) % 4 + 4) % 4 : ms < BD_LEAPS - BD_STEP ? 0 : ms < BD_LEAPS ? 1 : 2 + Math.floor((ms - BD_LEAPS) / BD_STEP) % 2;
     blit(ctx, BD_PIC.heap, f * 100, ms < 0 ? 0 : 100, 100, 100, o.x - 50, o.y - 89);
   };
   o.goes = () => { if (o.until <= cb.g) return; o.until = cb.g; if (!his) bdPuff('smoke-hop', o.x, o.y - 16); const N = bdOf(); N.heaps = N.heaps.filter(q => q !== o); };
@@ -367,7 +367,7 @@ function bdCandle(x, y) {                              // it burns; a bite of th
   c.glow = () => { const ms = cb.g - c.since; return !c.lit ? bdHeld(1 - ms / 130, 0, 1) : cb.g < c.low ? 0.45 : Math.min(1, ms / 200) + 0.16 * Math.sin(Math.PI * bdHeld(ms / 420, 0, 1)); };
   c.update = () => { const N = cb.bed; if (N.ended !== null && !bdNightAt(x, y)) bdBurns(c); };
   c.draw = ctx => {
-    const ms = cb.g - c.since, t = Math.floor(cb.g), f = c.lit ? (cb.g < c.low ? 8 : ms < 249 ? 8 + Math.floor(ms / BD_STEP) : (Math.floor(t / 125) + x) % 4) : ms < BD_COLD ? 5 + Math.floor(ms / 125) % 3 : 4;
+    const ms = cb.g - c.since, t = Math.floor(cb.g), f = c.lit ? (cb.g < c.low ? 8 : ms < 249 ? 8 + Math.floor(ms / BD_STEP) : ((Math.floor(t / 125) + x) % 4 + 4) % 4) : ms < BD_COLD ? 5 + Math.floor(ms / 125) % 3 : 4;
     if (warm()) { if (Math.floor(t / 415) % 2 === 0) bdCircle(ctx, x, y, 13, BD_FIRE[1]); }          // a ring says where a blow lights it
     blit(ctx, BD_PIC.candle, f * 24, 0, 24, 40, x - 12, y - 36);
     if (warm()) { ctx.fillStyle = BD_FIRE[Math.floor(t / 166) % 2 ? 1 : 2]; ctx.fillRect(x - 1, y - 18, 1, 1); for (const i of [0, 1]) { const k = (t + i * 300) % 600 / 600; ctx.fillStyle = BD_FIRE[k < 0.5 ? 1 : 2]; ctx.fillRect(Math.round(x - 1 + 2 * Math.sin(k * 7 + i * 3)), Math.round(y - 20 - 9 * k), 1, 1); } }

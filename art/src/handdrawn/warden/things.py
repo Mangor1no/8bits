@@ -499,12 +499,6 @@ def noise(x, a, b, c):
 EAVES = -16                                         # the wall's upper edge
 
 
-def eaves(x):
-    """The upper edge of the wall there: at both ends it has fallen, course by course."""
-    k = (-132 - x) // 9 if x < -132 else (x - 372) // 9 if x >= 372 else 0
-    return min(33, EAVES + 8 * k + 3 * (k % 2))
-
-
 def gate(i):
     """The wall has icicles along its eaves and rime on its head and its foot; the gate is shut with water that froze as it fell. At the end only the drops are left."""
     im, rnd = Image.new('RGBA', (WIDE, 72)), random.Random(70)
@@ -531,8 +525,8 @@ def gate(i):
                 put(x, y, 'O' if y == low + near(6 * math.sqrt(max(0, 1 - u * u))) else 'gXYf'[(x * 3 + y * 5) % 4] if y < low + 3 else 'e')
     here = {(x, y) for x in range(x0 - 3, x1 + 3) for y in range(-4, 40) if px[x - X0, y - EAVES][3]}
     for x in range(X0, X0 + WIDE):                  # rime along the foot of the wall, and on its head
-        head = eaves(x)
-        if head > 24 or i == 2 and not (x0 - 12 < x < x1 + 12):
+        head = EAVES
+        if i == 2 and not (x0 - 12 < x < x1 + 12):
             continue
         deep = near(1.6 + 1.1 * noise(x, .21, 0, 3)) - (i == 2) * 2
         for q in range(deep):
@@ -543,10 +537,8 @@ def gate(i):
                 put(x, head + q, 'k' if q < 1 else 'j')
     x = X0 + 2
     while x < X0 + WIDE:                            # and icicles from its eaves, the longest of them down over the banners
-        head = eaves(x)
+        head = EAVES
         long = rnd.choice((6, 9, 11, 14, 18, 23, 29)) * (.55 + .45 * abs(math.sin(x * .05 + .4)))
-        if head > EAVES:
-            long = min(long, 26 - head)
         if i == 2:
             long *= .4
         if long > 2:
@@ -589,8 +581,8 @@ def ferns(temple):
                 since, side = 0, -side
                 left = (n - j) / n
                 grow(x, y, a + side * math.radians(58), ((40, 8)[rank]) * (.35 + .65 * left) * rnd.uniform(.7, 1.1), t, rank + 1, -side * (.010, .03)[rank])
-    for deg, long, bend in ((-13, 290, -.0006), (8, 330, .0014), (30, 330, .0004), (50, 300, -.0008), (72, 270, .0008), (97, 250, -.0012), (118, 260, .0010), (139, 270, -.0006),
-                            (160, 250, -.0008), (178, 230, .0018), (207, 170, .0016), (322, 90, -.006)):
+    for deg, long, bend in ((-13, 420, -.0006), (8, 440, .0010), (30, 400, .0004), (50, 300, -.0008), (72, 270, .0008), (97, 250, -.0012), (118, 260, .0010), (139, 320, -.0006),
+                            (160, 380, -.0006), (178, 400, .0010), (207, 260, .0012), (322, 90, -.006)):
         grow(*AT, math.radians(deg), long, 0, 0, bend)
     return res
 
@@ -634,7 +626,7 @@ def frost():
                 ch = 'k' if what[x, y - 1] != STANDS and x % 3 else 'j'
         else:
             ch = base = cold(c)
-            calm = clamp(math.hypot((x - 120) / 165, (y - 180) / 120), 0, 1)                  # where he is fought there is less of it
+            calm = clamp(math.hypot((x - 120) / 270, (y - 180) / 130), 0, 1)                  # where he is fought there is less of it
             if rank == 0:
                 ch = 'i' if calm < .55 else 'j'
             elif rank == 1:

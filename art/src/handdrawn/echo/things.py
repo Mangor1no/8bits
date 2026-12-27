@@ -2,8 +2,8 @@
 oval, and an oval has two places where one hears everything: what is said at the one, the walls bring to the other, and all of it at once. At the one stands the table, on the left.
 At the other lies the Listening Stone. The brass lines in the floor are the ways that sound takes, from the table by the six seats to the Stone:
 
-    sprites/enemies/echo-hall.png      the hall, the square of Concord round it and the drowned city, in cells of 800 x 400 (lib/wide.py), two in a row, three rows: a loop of 6, for the
-                                       light of the sea wanders over it, and the kelp sways
+    sprites/enemies/echo-hall.png      the hall, and the drowned city behind it, in cells of 800 x 400 (lib/wide.py), two in a row, three rows: a loop of 6, for the light of the sea wanders
+                                       over it, and the kelp sways. The oval is laid into its floor, and the floor goes on to both sides past it: nothing stands there
     sprites/enemies/echo-stone.png     the Listening Stone, in cells of 72 x 44, its middle at (36, 22): still (1), it hums (3), it has heard (3)
     sprites/enemies/echo-knot.png      a shout that has come together there, in cells of 84 x 84, its foot at (42, 60): a loop of 6
     sprites/enemies/echo-burst.png     and how it bursts, in cells of the same size: four drawings; and the same in gold, as he answers
@@ -135,8 +135,8 @@ def mess(*n):
 
 POSTS = [(106, 118), (134, 226)]                     # the two columns that still stand in it
 PLINTHS = [(194, 135), (46, 209)]                    # where the other two stood
-DRIFTS = [(-38, 214, 24, 9), (270, 146, 18, 7), (8, 122, 11, 4), (186, 240, 21, 6)]               # sand has come in
-GONE = {2: [(33, 43), (150, 156)], 3: [(28, 52), (118, 130), (146, 162), (196, 207), (300, 306), (336, 343)]}                       # pieces of the steps that have broken off, in degrees
+DRIFTS = [(-38, 214, 24, 9), (270, 146, 18, 7), (8, 122, 11, 4), (186, 240, 21, 6), (-152, 128, 25, 8), (-178, 242, 28, 9), (386, 152, 26, 9), (410, 258, 22, 8), (330, 96, 15, 5), (-236, 178, 20, 7), (468, 206, 22, 8)]               # sand has come in
+BACK, FRONT = 62, 297                                # the rows where its floor begins and ends
 
 
 def floor_tone(x, y):
@@ -144,11 +144,9 @@ def floor_tone(x, y):
     dx, dy = x + .5 - MID[0], y + .5 - MID[1]
     e = inside(x + .5, y + .5)
     a = way_of(x + .5, y + .5)
-    if e > .97:
-        return 'M' if e < .985 and 170 < a < 300 else 'L'
-    if e > .955 or .9 < e <= .912:
-        return 'I'
-    if e > .912:                                    # a band of small stones round it
+    if .97 < e < 1 or .955 < e <= .97 or .9 < e <= .912:                                              # the oval is laid into it,
+        return 'I' if e < .97 else 'C' if e < .988 else 'B'
+    if .912 < e <= .955:                            # with a band of small stones round it
         k = int(a / 3.6)
         return 'I' if a % 3.6 < .4 else 'LMLKMLNKLM'[int(mess(k) * 10)]
     for px, py in PLINTHS:
@@ -162,7 +160,7 @@ def floor_tone(x, y):
             return 'C' if abs(r - far) < .8 and mess(int(q / 5), far) > .2 else 'B' if abs(r - far) < 1.5 else 'I'
         if r < far:
             return 'LK'[int(q / 30) % 2]
-    for i in range(6):                              # the ways of the sound
+    for i in range(6) if e < 1 else ():             # the ways of the sound
         w = seat(i)
         for q in (TABLE, STONE):
             d, t = to_line(x + .5, y + .5, q, w)
@@ -185,32 +183,8 @@ def floor_tone(x, y):
     return base
 
 
-def steps_tone(x, y):
-    """The steps round it, where they sat. None: the square outside."""
-    dx, dy = x + .5 - MID[0], y + .5 - MID[1]
-    a = way_of(x + .5, y + .5)
-    k = next((k for k in (1, 2, 3) if inside(x + .5, y + .5, k) <= 1), None)
-    if k is None or any(p < a + 2.2 * math.sin(y * .9) < q for p, q in GONE.get(k, [])) or k == 3 and any(p < a < q for p, q in GONE[2]):
-        return None
-    r = math.hypot(dx, dy)
-    ux, uy = dx / r, dy / r
-    lo, hi = (1 / math.hypot(ux / (HALF + 12 * q), uy / (DEEP + 8.5 * q)) for q in (k - 1, k))
-    t = (r - lo) / (hi - lo)
-    tall = .58 * abs(uy)
-    rises = t < tall if uy < 0 else t > 1 - tall
-    if rises:
-        edge = t > tall - .14 if uy < 0 else t < 1 - tall + .14
-        return 'I' if (t < .12 if uy < 0 else t > .9) else 'J' if not edge else 'K'
-    if a % (9 - .5 * k) < .5:
-        return 'J'
-    edge = t < tall + .2 if uy < 0 else t > 1 - tall - .2
-    if abs(uy) < .3 and abs(uy) < .04 + .26 * mess(int(a * 1.3), k, 3):                             # (at its two ends one looks along them)
-        edge = False
-    return ('N' if uy < 0 else 'M') if edge else 'L' if mess(int(a / (9 - .5 * k)), k) > .3 else 'K'
-
-
-# ---- the drowned city, and the square round the hall
-LAND = 60                                           # there its square ends, and the houses stand
+# ---- the drowned city, and the square before the hall
+LAND = 60                                           # there the hall ends, and the houses stand
 FAR = [(-300, 44, 6, 'dome'), (-262, 14, -26, 'spire'), (-240, 34, 14, 'flat'), (-212, 26, -4, 'dome'), (-180, 13, -30, 'spire'), (-160, 38, 10, 'flat'), (-128, 24, 20, 'dome'), (-96, 14, -14, 'spire'),
        (-74, 30, 18, 'flat'), (-36, 34, 6, 'dome'), (4, 13, -20, 'spire'), (22, 32, 20, 'flat'), (60, 12, -6, 'spire'), (76, 40, 8, 'dome'), (122, 26, 22, 'flat'), (150, 14, -24, 'spire'), (170, 34, 14, 'dome'),
        (210, 24, 24, 'flat'), (238, 13, -10, 'spire'), (256, 36, 10, 'dome'), (298, 30, 20, 'flat'), (330, 14, -28, 'spire'), (348, 40, 6, 'dome'), (394, 30, 16, 'flat'), (428, 13, -18, 'spire'), (444, 38, 8, 'dome'),
@@ -303,15 +277,12 @@ def lump(x, y):
 
 
 def square_tone(x, y, i):
-    """The square of Concord: big slabs, and the sand that the sea has laid over them. Darker than the hall, so that nobody takes it for a floor to walk on."""
-    e = inside(x + .5, y + .5, 3)
-    if y < LAND + 9:                                # at the houses' feet
-        return 'V' if y < LAND + 5 or (x + y) % 2 else 'W'
-    k = lump(x, y) + .09 * math.sin(x * .5 + y * 1.3) + (.2 if e < 1.05 and y > MID[1] else 0)
+    """The square of Concord, before it: big slabs, and the sand that the sea has laid over them. Darker than the hall, so that nobody takes it for a floor to walk on."""
+    k = lump(x, y) + .09 * math.sin(x * .5 + y * 1.3)
     if k > .6:                                      # sand, in ripples
         r = (y + 2.6 * math.sin(x * .062 + y * .02) + 1.3 * math.sin(x * .15)) % 7
         return 'Y' if r < 1 and k > .68 else 'X' if r < 3.6 or k > .8 else 'W' if (x + y) % 2 or k > .66 else 'V'
-    if e < 1.07 and (x + .5 - MID[0]) + (y + .5 - MID[1]) > 0:                                      # the hall's own shade
+    if y < FRONT + 11:                              # the hall's own shade
         return 'V'
     row = (y + 48) // 14
     off = x + 700 + 17 * (row % 2) + 5 * (row % 3)
@@ -333,18 +304,13 @@ def net(x, y, i):
 
 
 # ---- what stands and lies out there
-ROOF = 262, 132                                     # once a ring of columns bore a roof over it all
-RINGED = [(180, 34), (198, 78), (216, 78), (234, 44), (252, 78), (270, 0), (288, 78), (306, 78), (324, 50), (342, 78), (0, 26), (18, 60), (36, 20), (54, 13), (126, 12), (144, 28), (162, 78)]                # which way, and how high they still are
-BEAMS = [(198, 216), (288, 306)]                    # and here a piece of what they bore still lies on them
+RINGED = [(-262, 78), (-206, 44), (-150, 78), (-94, 78), (-38, 18), (22, 50), (66, 12), (174, 30), (218, 13), (278, 78), (334, 78), (390, 24), (446, 78), (502, 52)]                         # columns stand along its back, and once they bore a roof over it all: where, and how high they still are
+BEAMS = [(-150, -94), (278, 334)]                   # and here a piece of what they bore still lies on them
+STANDS_AT = 68                                      # the row of their feet
 CORAL = [['..6.6..', '6.66.6.', '66.666.', '.66566.', '..655..', '..55...'], ['.6...6', '66.6.6', '.6665.', '..655.', '...5..'],
          ['....6...6..', '.6..66.66..', '.66.666.6.6', '6.666.6666.', '66.66.665..', '.665566.66.', '..66665665.', '...566655..', '....5555...', '.....55....']]
 WEED = [['.4..', '.44.', '..4.', '.34.', '.3..', '.33.', '..3.', '..3.'], ['4...4', '44.44', '.4.4.', '.434.', '..33.', '..3..']]
-BALUSTERS = [a for a in range(200, 341, 4) if not 207 < a < 214 and not 262 < a < 266 and not 318 < a < 326]
-
-
-def at_ring(a, rx, ry):
-    q = math.radians(a)
-    return MID[0] + rx * math.cos(q), MID[1] + ry * math.sin(q)
+RAIL = [(X0, -124), (-116, 40), (58, 182), (190, 298), (310, 420), (428, X0 + WIDE)]                # the rail along its back, from where to where: pieces of it are gone
 
 
 def pillar(p, cx, foot, high, seed, half=9):
@@ -435,10 +401,10 @@ def kelp(p, x, foot, high, seed, i):
                     p(X + s * q + (1 if s > 0 else 0), y - q // 2, '3')
 
 
-KELP = [(-176, 330, 74), (-184, 338, 58), (-168, 340, 47), (-118, 318, 40), (-126, 322, 55), (402, 326, 70), (410, 334, 52), (394, 338, 44), (352, 316, 38), (-188, 214, 46), (-196, 220, 62), (424, 212, 58), (432, 218, 44),
-        (-152, 118, 34), (392, 112, 36), (-246, 300, 80), (486, 296, 76), (-228, 330, 50), (468, 330, 56)]
-CORALS = [(-104, 288, 2), (-72, 300, 0), (-88, 296, 1), (318, 302, 2), (336, 294, 0), (300, 306, 1), (-150, 262, 2), (388, 252, 2), (372, 262, 1), (12, 312, 1), (228, 314, 0), (-160, 150, 1), (404, 160, 0), (70, 322, 2), (182, 326, 1)]
-WEEDS = [(-60, 292, 0), (-118, 270, 1), (290, 298, 0), (330, 276, 1), (-20, 306, 0), (258, 310, 1), (110, 318, 0), (-134, 206, 0), (374, 206, 1), (-96, 132, 1), (340, 126, 0), (150, 312, 1)]
+KELP = [(-258, 348, 42), (-250, 344, 34), (-168, 346, 38), (-160, 350, 30), (-84, 347, 36), (66, 346, 34), (74, 350, 28), (196, 347, 38), (318, 346, 36), (326, 350, 30), (410, 348, 40), (494, 346, 38), (502, 350, 30),
+        (-222, 62, 40), (-6, 62, 34), (240, 62, 38), (470, 62, 44)]                                 # before it, no higher than its floor; and behind the rail
+CORALS = [(-274, 322, 2), (-226, 318, 0), (-188, 324, 1), (-132, 319, 2), (-104, 326, 0), (-40, 320, 1), (12, 324, 2), (70, 322, 2), (112, 318, 0), (182, 326, 1), (228, 320, 0), (288, 324, 2), (346, 319, 1), (372, 326, 0), (432, 321, 2), (470, 325, 1), (508, 319, 0)]
+WEEDS = [(-240, 316, 0), (-150, 326, 1), (-66, 317, 0), (-20, 322, 0), (38, 318, 1), (110, 326, 0), (150, 320, 1), (212, 317, 0), (258, 322, 1), (330, 318, 0), (396, 324, 1), (452, 317, 0), (488, 326, 1)]
 
 
 def hall(i):
@@ -451,32 +417,32 @@ def hall(i):
             sky.discard((x, y))
     for y in range(Y0, Y0 + HIGH):
         for x in range(X0, X0 + WIDE):
-            if inside(x + .5, y + .5) <= 1:
+            if BACK <= y < FRONT:
                 ch = floor_tone(x, y)
+                if y < BACK + 7:                    # in the shade of the rail
+                    ch = 'I' if y < BACK + 1 else SHADE.get(ch, ch)
                 for sx, sy, w, h in DRIFTS:
                     e = math.hypot((x - sx) / w, (y - sy) / h) + .12 * math.sin(x * .5 + sy) + .1 * math.sin(y * .9 + x * .2)
                     if e < 1:
                         ch = 'N' if e < .55 and (x + 2 * y) % 5 == 0 else 'M' if e < .86 or (x + y) % 2 else ch
                 if net(x, y, i):
                     ch = BRIGHTER.get(ch, ch)
+            elif y < BACK:
+                ch = sea_tone(x, y, i)
+            elif y < FRONT + 8:                     # a step down, at its front: its edge, and the joints in it
+                ch = 'N' if y < FRONT + 1 else 'M' if y < FRONT + 2 else 'I' if y < FRONT + 3 or y == FRONT + 7 or (x + 700) % 31 == 0 else 'K' if mess((x + 700) // 31, 3) > .4 else 'J'
             else:
-                ch = steps_tone(x, y)
-                if ch is None:
-                    ch = sea_tone(x, y, i) if y < LAND + 3 else square_tone(x, y, i)
-                    if y >= LAND + 9 and net(x, y, i):
-                        ch = BRIGHTER.get(ch, ch)
-                elif net(x, y, i) and ch != 'I':
+                ch = square_tone(x, y, i)
+                if net(x, y, i):
                     ch = BRIGHTER.get(ch, ch)
             px[x - X0, y - Y0] = INK[ch]
-            if y < LAND + 3 and house(x, y) is None:
+            if y < BACK and house(x, y) is None:
                 sky.add((x, y))
     stand = []                                      # whatever stands about, back to front
     heads = {}
-    for n, (a, high) in enumerate(RINGED):
-        if high:
-            x, y = at_ring(a, *ROOF)
-            heads[a] = (near(x), near(y) - high - 6)
-            stand.append((near(y), lambda x=near(x), y=near(y), high=high, n=n: pillar(p, x, y, high, n)))
+    for n, (x, high) in enumerate(RINGED):
+        heads[x] = (x, STANDS_AT - high - 6)
+        stand.append((STANDS_AT, lambda x=x, high=high, n=n: pillar(p, x, STANDS_AT, high, n)))
     for a, b in BEAMS:
         (x0, y0), (x1, y1) = heads[a], heads[b]
         stand.append((max(y0, y1) + 90, lambda q=(x0, y0), r=(x1, y1): beam(p, *((q, r) if q[0] < r[0] else (r, q)))))
@@ -491,30 +457,23 @@ def hall(i):
         stand.append((y, lambda x=x, y=y, k=k: few(CORAL[k], x, y)))
     for x, y, k in WEEDS:
         stand.append((y, lambda x=x + (1 if i in (1, 2) and k == 0 else 0), y=y, k=k: few(WEED[k], x, y)))
-    for x, y, long, r, lean, seed in ((26, 306, 46, 7, .04, 1), (-172, 288, 40, 8, -.12, 2), (346, 330, 34, 7, .1, 3), (206, 334, 26, 6, -.05, 4), (-60, 338, 30, 6, .02, 5)):
+    for x, y, long, r, lean, seed in ((26, 326, 46, 7, .04, 1), (-212, 330, 40, 8, -.06, 2), (346, 332, 34, 7, .05, 3), (206, 334, 26, 6, -.05, 4), (-60, 336, 30, 6, .02, 5), (440, 333, 38, 7, -.03, 6)):
         stand.append((y + r, lambda x=x, y=y, long=long, r=r, lean=lean, seed=seed: lying(p, x, y, long, r, lean, seed)))
-    rails = []
-    for a in range(1960, 3440):                     # the rail along the back
-        if not any(q < a / 10 < b for q, b in ((206, 215), (261, 267), (317, 327))):
-            q = math.radians(a / 10)
-            k = 1 / math.hypot(math.cos(q) / (HALF + 34), math.sin(q) / (2 * (DEEP + 23)))
-            rails.append((MID[0] + k * math.cos(q), MID[1] + k * math.sin(q) / 2))
 
     def rail():
-        for x, y in rails:
-            for d, ch in ((0, 'N'), (1, 'L'), (2, 'I')):
-                p(near(x), near(y) - 10 + d, ch)
-        for a in BALUSTERS:
-            q = math.radians(a)
-            k = 1 / math.hypot(math.cos(q) / (HALF + 34), math.sin(q) / (2 * (DEEP + 23)))
-            few(['MK', 'LJ', 'NK', 'NK', 'MK', 'LJ', 'MK', 'NLJ'], near(MID[0] + k * math.cos(q)) - 1, near(MID[1] + k * math.sin(q) / 2) + 1)
+        for x0, x1 in RAIL:
+            for x in range(x0, x1):
+                for d, ch in ((0, 'N'), (1, 'L'), (2, 'I')):
+                    p(x, BACK - 9 + d, ch)
+            for x in range(x0 + 3, x1 - 2, 13):
+                few(['MK', 'LJ', 'NK', 'MK', 'LJ', 'MK', 'NLJ'], x, BACK + 1)
     stand.append((62, rail))
     for _, it in sorted(stand, key=lambda q: q[0]):
         it()
     for y in range(Y0, Y0 + HIGH):
         for x in range(X0, X0 + WIDE):
             c = px[x - X0, y - Y0]
-            px[x - X0, y - Y0] = darker(c, x, y, side=205, over=72, first=0) if (x, y) in sky else darker(c, x, max(y, 0), side=205, over=60, row=y)
+            px[x - X0, y - Y0] = darker(c, x, y, over=72, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=60, row=y)
     return im
 
 

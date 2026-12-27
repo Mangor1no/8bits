@@ -887,12 +887,11 @@ def in_one(x, y, less=0.0):
 
 RACKS = (-166, -80, 6, 160, 246, 332)               # along the back wall: what it never finished hangs there, by the tang
 CHAINS = ((-44, 5), (43, 3), (200, 4), (288, 6), (-128, 4), (366, 3))                                  # from the crane's beam: where, and so many links
-# and what has piled up beside what is fought on, and before it: which kind, its middle, its foot, half as wide, as high, a seed
-PILES = [('coal', -150, 78, 46, 30, 1), ('bars', -98, 62, 13, 13, 2), ('scrap', -190, 142, 52, 44, 3), ('tub', -104, 118, 13, 22, 4), ('coal', -96, 168, 12, 10, 5), ('bars', -138, 190, 27, 22, 6), ('scrap', -122, 256, 32, 30, 7),
-         ('coal', -212, 236, 48, 36, 8), ('tub', -94, 288, 13, 22, 9), ('coal', -168, 318, 50, 30, 10), ('scrap', -240, 330, 46, 40, 11),
-         ('scrap', 388, 88, 46, 36, 12), ('tub', 338, 70, 13, 22, 13), ('coal', 440, 144, 50, 38, 14), ('bars', 342, 130, 18, 17, 15), ('scrap', 362, 196, 30, 28, 16), ('coal', 334, 232, 11, 9, 17),
-         ('tub', 372, 238, 13, 22, 18), ('coal', 424, 262, 50, 38, 19), ('bars', 344, 290, 24, 17, 20), ('scrap', 402, 328, 48, 38, 21),
-         ('coal', -62, 322, 30, 19, 22), ('bars', -8, 324, 22, 17, 23), ('coal', 52, 326, 23, 13, 24), ('scrap', 124, 332, 34, 20, 25), ('bars', 190, 324, 18, 13, 26), ('coal', 246, 328, 32, 20, 27), ('bars', 304, 324, 22, 17, 28)]
+# and what has piled up behind what is fought on, along the wall, and before it, low (none beside it: lib/wide.py): which kind, its middle, its foot, half as wide, as high, a seed
+PILES = [('coal', -248, 40, 26, 19, 1), ('tub', -204, 41, 13, 22, 4), ('bars', -62, 40, 15, 13, 2), ('scrap', -106, 41, 24, 22, 3), ('coal', 218, 40, 15, 12, 5), ('bars', 306, 41, 18, 13, 15), ('tub', 402, 41, 13, 22, 13), ('scrap', 430, 40, 22, 20, 16),
+         ('coal', 486, 41, 30, 21, 14),
+         ('coal', -246, 330, 34, 20, 8), ('bars', -196, 325, 22, 13, 9), ('scrap', -146, 333, 32, 20, 10), ('bars', -102, 324, 18, 13, 11), ('coal', -62, 326, 26, 16, 22), ('bars', -8, 324, 22, 13, 23), ('coal', 52, 327, 23, 13, 24), ('scrap', 124, 332, 34, 19, 25),
+         ('bars', 190, 324, 18, 13, 26), ('coal', 246, 328, 32, 18, 27), ('bars', 304, 324, 22, 13, 28), ('scrap', 356, 332, 30, 18, 12), ('bars', 402, 325, 18, 13, 17), ('coal', 452, 329, 32, 19, 18), ('bars', 502, 325, 18, 13, 19)]
 
 
 def blade(put, x, y, deg, long, wide, tones, guard=True):
@@ -1082,7 +1081,7 @@ def _forge():
                     ch = 'U'
                 elif (x * 7 + y * 13 + (x * y) % 11) % 37 == 0:
                     ch = 'U'
-            elif -66 < x < 306 and y < AT[1] + 240 and any(in_mould(x + a, y + b) for a, b in ((-1, -1), (0, -1), (-1, 0), (1, 1), (0, 1), (1, 0))):
+            elif -86 < x < 326 and y < AT[1] + 240 and any(in_mould(x + a, y + b) for a, b in ((-1, -1), (0, -1), (-1, 0), (1, 1), (0, 1), (1, 0))):
                 ch = 'O' if in_mould(x - 1, y - 1) or in_mould(x, y - 1) or in_mould(x - 1, y) else 'K'       # its rim catches the light where it looks to it
             c, d = INK[ch], INK[{'O': 'M', 'N': 'L', 'M': 'K', 'L': 'K', 'K': 'J', 'J': 'J', 'V': 'T', 'U': 'S', 'T': 'S', 'S': 'S'}[ch]]
             near_ = math.hypot((x + .5 - 120) / 78, (y + .5 - 32) / 34)
@@ -1097,7 +1096,7 @@ def _forge():
             soot.pop((x, y), None)
     for one in sorted(PILES, key=lambda q: q[2]):
         pile(put, *one)
-    return {(x, y): darker(c, x, y, side=190, over=66, first=0) if y < 0 else darker(c, x, y, over=52) for (x, y), c in res.items()}, soot
+    return {(x, y): darker(c, x, y, over=66, first=0) if y < 0 else darker(c, x, y, over=52) for (x, y), c in res.items()}, soot
 
 
 def forge():

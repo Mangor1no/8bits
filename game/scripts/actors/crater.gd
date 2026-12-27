@@ -11,7 +11,7 @@ const PICTURES := ["crater", "lake", "flood", "beacon", "coil", "caps", "key", "
 const LETTERS := "WHUMPKRABONFTLC!"
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const ROCK := Rect2(Stage.LEFT + 13, 41, 374, 249)
+const ROCK := Rect2(Stage.LEFT, 41, Stage.BROAD, 249)
 const BEACON := Vector2(120, 62)                       # its foot
 const BLACK := [0, 1]                                  # splinters: of basalt,
 const HOT := [2, 3]                                    # and of what was still molten
@@ -95,8 +95,8 @@ static func lands(ring: Boss.Marker) -> void:
 
 
 static func rim(p: Vector2) -> float:
-	## How far in from the rock's edge that is.
-	return minf(minf(p.x - ROCK.position.x, ROCK.end.x - p.x), minf(p.y - ROCK.position.y, ROCK.end.y - p.y))
+	## How far in from the rock's edge that is: above it and below it there is lava, to both sides the rock runs on.
+	return minf(p.y - ROCK.position.y, ROCK.end.y - p.y)
 
 
 class Keys extends Node2D:
@@ -123,10 +123,10 @@ class Keys extends Node2D:
 	func _init() -> void:
 		z_index = -7
 		for r in 20:
-			for c in range(1, 24):
-				var at := Vector2(-72 + 16 * c, 50 + 12 * r + 6 * ((c + 1) % 2))
+			for c in range(-8, 33):
+				var at := Vector2(-72 + 16 * c, 50 + 12 * r + 6 * posmod(c + 1, 2))
 				if at.y - 5.0 >= ROCK.position.y and at.y + 5.0 <= ROCK.end.y:
-					all.append([at, [0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1][(c * 5 + r * 3 + (c * c + r) % 7) % 11], [0, 0, 1, 0, 2, 0, 3, 1, 0][(c * 7 + r * 13 + (c * r) % 5) % 9]])
+					all.append([at, [0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1][posmod(c * 5 + r * 3 + (c * c + r) % 7, 11)], [0, 0, 1, 0, 2, 0, 3, 1, 0][posmod(c * 7 + r * 13 + posmod(c * r, 5), 9)]])
 		all.sort_custom(func(a, b): return a[0].y < b[0].y if a[0].y != b[0].y else a[0].x < b[0].x)
 
 	func rattles(at: Vector2, high: float, wide: float) -> void:
@@ -225,13 +225,13 @@ class Lake extends Sprite2D:
 
 
 class Flood extends Sprite2D:
-	## It comes over the rim, and runs back, and what it leaves goes black.
+	## It comes over the rim, from above and from below, and runs back, and what it leaves goes black.
 	const STEPS := [60, 120, 180, 330, 480, 600, 730, 900]                                    # ms: till then each drawing is up,
 	const REACH := [12, 30, 43, 46, 45, 0, 0, 0]       # px: and so far in it burns
 	var since := -1
 
 	func _init() -> void:
-		Crater.dress(self, "flood", Vector2i(440, 310), Vector2i(100, -20))
+		Crater.dress(self, "flood", Vector2i(800, 310), Vector2i(280, -20))
 		z_index = -6
 		visible = false
 
@@ -254,7 +254,7 @@ class Flood extends Sprite2D:
 
 
 class Shore extends Node2D:
-	## So far the lava will come: a line all round, and the red fills up toward it (as in a Marker: in four steps, white for a moment as it comes).
+	## So far the lava will come, from above and from below: a line, and the red fills up toward it (as in a Marker: in four steps, white for a moment as it comes).
 	const IN := 46.0
 	var tone := Color.RED
 	var progress := 0.0
@@ -287,14 +287,12 @@ class Shore extends Node2D:
 	func _draw() -> void:
 		var c := tone if landed_at < 0 else Color.WHITE
 		_band(ROCK, ceilf(progress * 4.0) * IN / 4.0, func(r): draw_texture_rect(check, r, true, c))
-		_band(ROCK.grow(2.0 - IN), 2.0, func(r): draw_rect(r, c))
+		_band(ROCK.grow_individual(0.0, 2.0 - IN, 0.0, 2.0 - IN), 2.0, func(r): draw_rect(r, c))
 
 	static func _band(r: Rect2, w: float, how: Callable) -> void:
 		if w > 0.0:
 			how.call(Rect2(r.position, Vector2(r.size.x, w)))
 			how.call(Rect2(r.position.x, r.end.y - w, r.size.x, w))
-			how.call(Rect2(r.position.x, r.position.y + w, w, r.size.y - 2.0 * w))
-			how.call(Rect2(r.end.x - w, r.position.y + w, w, r.size.y - 2.0 * w))
 
 
 class Stream extends Node2D:

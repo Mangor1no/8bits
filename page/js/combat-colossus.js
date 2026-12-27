@@ -8,7 +8,7 @@
 'use strict';
 
 const GC_SHAPES = ['initsstride', 'itshand', 'ahandful', 'likeatower', 'roomforonemore', 'notasound'];
-const GC_PIC = Object.fromEntries(['field', 'small', 'sun', 'hand', 'mark', 'thud', 'plop', 'print', 'sheaf', 'tuft', 'free', 'mote', 'bubble', 'glow', 'count', 'army'].map(k => [k, `enemies/colossus-${k}.png`]));
+const GC_PIC = Object.fromEntries(['field', 'small', 'sun', 'hand', 'mark', 'thud', 'plop', 'print', 'tuft', 'free', 'mote', 'bubble', 'glow', 'count', 'army'].map(k => [k, `enemies/colossus-${k}.png`]));
 // what it does: ms in the first half and in the second, the action, and which of its drawings are up over that time (null: it loops, or has a way of its own: gcPose)
 const GC_OWN = {
   waits: [3300, 3300, 'idle', null], strides: [1, 1, 'start', null],
@@ -20,7 +20,7 @@ const GC_OWN = {
   clap_up: [800, 700, 'clap_windup', [0, 1, 2]], claps: [540, 500, 'clap', [0, 1]], clapped: [950, 830, 'clap', [2, 3, 3, 3, 3, 3]],
   rounds: [2050, 1900, 'idle', null], holds: [2900, 2900, 'full', null], spits: [415, 415, 'sow', [0, 1, 2, 3, 4]], ends: [9000, 9000, 'death', null],
 };
-const GC_STEP = 83, GC_BEAT = [91, 83], GC_LANDS = { start: 5, cross: 6 }, GC_STRIDES = [3, 5];                            // ms: a drawing; and one of its strides, as slowly as it goes here; the drawing in which the foot comes down; so many strides
+const GC_STEP = 83, GC_BEAT = [91, 83], GC_LANDS = { start: 5, cross: 6 }, GC_STRIDES = [4, 6];                            // ms: a drawing; and one of its strides, as slowly as it goes here; the drawing in which the foot comes down; so many strides
 const GC_TURNS = [['stride', 'sow', 'hand', 'stride', 'tower', 'sow', 'hand'], ['round', 'sow', 'stride', 'clap', 'tower', 'hand', 'sow']];                       // in turn: in the first half, and in the second
 const GC_HARM = { step: 42, hand: 50, sow: 25, tower: 68, round: 50, clap: 56, up: 42 }, GC_FROM = { step: 'stride', hand: 'hand', sow: 'sow', tower: 'tower', round: 'round', clap: 'clap', up: 'tower' };
 const GC_BLOWS = { step: [60, 0], hand: [42, 0], sow: [24, 0], tower: [90, 0], round: [69, 26], clap: [36, 0], up: [69, 0] };                                     // how far, and how high, it throws Lio
@@ -32,8 +32,8 @@ const GC_TALL = 210, GC_FALLS = 34, GC_HEAD = 74, GC_FOOT = 46, GC_PLOP = 24, GC
 const GC_SHAKES = [3, 5], GC_ROLL_ON = [8, 12];                                                                             // so many lose their hold with each step; and so many roll on when all of it has come down
 const GC_APART = 120, GC_SOWS = 15, GC_THROWS = [2, 3], GC_BOTH = [1, 2], GC_CLAPS = 2;                                      // px, over the ground: one palm from the other when both come down; a handful; so many of them, one after another; so often both its hands come after the one; so often it claps
 const GC_ROUND = { from: 96, to: 22, many: 18, needs: 11, after: 0.052, late: 480, out: 4, again: 1 }, GC_CLAP = { off: 126, half: 62, ahead: 33, ends: 193, shut: 31 };                                                      // the round: px, as it begins and when it is closed; so many in it, and with fewer there is none; px a ms; ms; blows from in there; so often they try once more. The clap: px from its middle to its palms, half as broad as a hand is long, how far ahead of its palms the middle of a hand is, how far it goes, and how near its palms come to each other
-const GC_ROOM = [-38, 150, 278, 240], GC_LANDS_IN = [-62, 72, 302, 290], GC_LIES_IN = [-40, 92, 280, 270], GC_BUILDS_IN = [-6, 152, 246, 224], GC_ROLLS = 420, GC_FIELD = [-68, 54, 308, 292];                              // where it stands; where the black sun comes down, bounces to, and is carried to; where one of them lies
-const GC_SHEAVES = [[-60, 96], [301, 128], [-63, 246], [304, 272]], GC_POOLS = [12, 19], GC_FLIES = 760, GC_MOST = 120, GC_WIND = 150, GC_WIDEST = 640;
+const GC_ROOM = [CB.L + 42, 150, CB.R - 42, 240], GC_LANDS_IN = [CB.L + 18, 72, CB.R - 18, 290], GC_LIES_IN = [CB.L + 40, 92, CB.R - 40, 270], GC_BUILDS_IN = [CB.L + 74, 152, CB.R - 74, 224], GC_ROLLS = 420, GC_FIELD = [CB.L + 12, 54, CB.R - 12, 292];                              // where it stands; where the black sun comes down, bounces to, and is carried to; where one of them lies
+const GC_POOLS = [12, 19], GC_FLIES = 760, GC_MOST = 120, GC_WIND = 150, GC_WIDEST = 660;
 const GC_DOES = { stand: [0, 2, 420], run: [2, 4, 83], daze: [6, 2, 260], ball: [8, 4, 83], push: [12, 2, 210], light: [15, 3, 83] };                           // the small ones' drawings: the first, how many, ms
 const GC_RUNS = 0.092, GC_GOES = 0.12, GC_CLOSES = 0.2, GC_CARRY = 0.062, GC_NOTICES = 404, GC_AT_WORK = 3800;             // px a ms: home; to its feet; into the round; with the black sun; ms: so long they have to stand in the light, and with their hands full longer
 const GC_PALM = 29, GC_FINGERS = [[-50, 88], [-17, 104], [17, 104], [50, 88]], GC_THUMB = [100, 62], GC_THICK = 9;         // px, over the ground: its hand, as it is drawn (between its fingers one is safe)
@@ -245,9 +245,9 @@ function gcOff() {                                     // what it was about to d
   const K = gcOf(); for (const m of K.marks) if (!m.small && m.landed === null) m.off = true; K.prints = []; K.evening = null; K.hands = []; for (const kind of ['hand', 'arm']) for (const o of gcAll(kind)) { o.dead = true; o.until = cb.g; }
 }
 const gcFaces = e => { e.aim = bkSees(e, cb.hero.x, cb.hero.y); };
-function gcBegins(e, a) {                              // the Eclipse Fields, at noon. (There are no broken columns, but sheaves)
-  const K = gcOf(); K.on = true; [e.x, e.y] = [120, 158]; e.aim = 90; ssTurned(e); PILLARS.length = 0; for (const [x, y] of GC_SHEAVES) PILLARS.push(Object.assign([x - 12, y, 24, 7], { hall: true }));
-  bdAdd({ thousand: 'air', ground: true, update: step => gcLives(e, step) }); for (const [i, [x, y]] of GC_SHEAVES.entries()) bdAdd({ thousand: 'sheaf', sortY: () => y, draw: ctx => blit(ctx, GC_PIC.sheaf, Math.floor((cb.g + i * 300) / 700) % 2 * 44, gcLit(x, y + 3) ? 48 : 0, 44, 48, x - 22, y - 43) });
+function gcBegins(e, a) {                              // the Eclipse Fields, at noon. (There are no broken columns, and no sheaves but on the horizon: nobody walks into anything here)
+  const K = gcOf(); K.on = true; [e.x, e.y] = [120, 158]; e.aim = 90; ssTurned(e); PILLARS.length = 0;
+  bdAdd({ thousand: 'air', ground: true, update: step => gcLives(e, step) });
   bdAdd({ thousand: 'tuft', sortY: () => cb.hero.y + 0.1, draw: gcTuft }); bdAdd({ thousand: 'sun', sortY: () => K.sun.y, draw: gcSun }); bdAdd({ thousand: 'sky', over: true, draw: ctx => { gcMotes(ctx); gcGlow(ctx, e); gcCount(ctx); } }); gcEnter(e, a, 'waits'); gcGathers(e);
 }
 function gcLives(e, step) {                            // whatever it does
@@ -293,7 +293,7 @@ function gcTreads(e, a) {
 
 // ---- The Hand, and Not a Sound
 function gcFlings(e, which, to, way, long, act) { const K = gcOf(), p = gcPart(e, 2 + which, act, 1), [x, y] = gcAt(e, gcDown(p)), o = new GcHand(x, y, p[2], to, way, which, long); K.hands.push(o); new GcArm(o); K.blowsOnHand = 0; }
-const GC_UNDER = [-66, 58, 306, 296], gcPrint = (x, y, which) => { x = Math.round(x); y = Math.round(y); return { x, y: y + (x + y & 1), way: gcOf().handway, which, fill: 0, landed: null }; };       // where one of its hands will be (the dots of two that lie over one another are the same)
+const GC_UNDER = [CB.L + 14, 58, CB.R - 14, 296], gcPrint = (x, y, which) => { x = Math.round(x); y = Math.round(y); return { x, y: y + (x + y & 1), way: gcOf().handway, which, fill: 0, landed: null }; };       // where one of its hands will be (the dots of two that lie over one another are the same)
 const gcSide = which => bkToward(gcOf().handway * 45 + (which ? -90 : 90)), gcHandsAt = (which, off = GC_CLAP.off) => { const K = gcOf(), [ux, uy] = gcSide(which), [ax, ay] = bkToward(K.handway * 45); return [K.middle[0] + ux * off - ax * GC_CLAP.ahead, K.middle[1] + uy * off - ay * GC_CLAP.ahead]; };         // where that palm lies before it claps: to its own side of him
 function gcLands(e, move = 'hand') {                   // they are down
   const K = gcOf(); for (const o of K.hands) { o.lies(); gcHarms(move, (x, y) => gcHolds(x, y, ...o.to, o.way, o.which), ...o.to); gcThuds(...o.to, 5); } for (const P of K.prints) P.landed = cb.g;
@@ -303,7 +303,7 @@ function gcBothUp(e, a) {                              // and now both of them: 
   let on = Math.abs(goes) < 1 ? Math.floor(Math.random() * 2) : goes > 0 ? 1 : 0; if (!avIn([CB.L + 14, 14, CB.R - 14, 290], ...beside(1 - on))) on = 1 - on; K.prints = [0, 1].map(w => gcPrint(...w === on ? [px, py] : beside(w), w)); gcEnter(e, a, 'both_up');                                        // (but not beyond the field)
 }
 function gcClapsAt(e, a, turned = false) {             // a strip as broad as its hands are long, from one side of him to the other. The second one goes across the first
-  const K = gcOf(), was = K.handway; K.claps--; K.middle = avKept([-50, 84, 290, 276], ...bdAhead(cb.hero, 140)).map(Math.round); K.handway = gcDir(K.middle[0] - e.x, K.middle[1] - e.y); if (turned && (K.handway - was + 8) % 4 !== 2) K.handway = (was + 2) % 8; e.aim = gcDir(K.middle[0] - e.x, K.middle[1] - e.y) * 45;
+  const K = gcOf(), was = K.handway; K.claps--; K.middle = avKept([CB.L + 30, 84, CB.R - 30, 276], ...bdAhead(cb.hero, 140)).map(Math.round); K.handway = gcDir(K.middle[0] - e.x, K.middle[1] - e.y); if (turned && (K.handway - was + 8) % 4 !== 2) K.handway = (was + 2) % 8; e.aim = gcDir(K.middle[0] - e.x, K.middle[1] - e.y) * 45;
   const [ux, uy] = gcSide(0), n = GC_CLAP.ends; a.mark = gcMark(avLane(K.middle[0] - ux * n, K.middle[1] - uy * n, K.middle[0] + ux * n, K.middle[1] + uy * n, GC_CLAP.half)); gcEnter(e, a, 'clap_up');
 }
 const gcGone = () => gcOf().hands.every(o => o.dead);
@@ -376,7 +376,7 @@ function gcFromIn(e) {
   if (K.blows < GC_ROUND.out) return; gcLetsOut(e, false); gcTotters(e); e.act.g0 -= gcFor(e, 'totters') - 200; cbLog('One of them in there has had enough of the dark');                       // so it comes down from in there, too
 }
 function gcLetsOut(e, thrown) {
-  const K = gcOf(), h = cb.hero; if (!K.inside) return; K.inside = K.glow = false; h.held = h.hidden = null; const [ux, uy] = bkToward(gcView(e) * 45); [h.x, h.y] = avKept([-60, 66, 300, 288], e.x + ux * 22, e.y + uy * 22).map(Math.round); h.inv = 0; cb.stepFrom = null;
+  const K = gcOf(), h = cb.hero; if (!K.inside) return; K.inside = K.glow = false; h.held = h.hidden = null; const [ux, uy] = bkToward(gcView(e) * 45); [h.x, h.y] = avKept([CB.L + 20, 66, CB.R - 20, 288], e.x + ux * 22, e.y + uy * 22).map(Math.round); h.inv = 0; cb.stepFrom = null;
   if (thrown) { gcHarms('round', () => true, e.x, e.y); return; } const ang = Math.atan2(uy, ux) * 180 / Math.PI; h.knock = { ang, v: 36, ms: 480, until: cb.g + 480 }; h.toss = { g0: cb.g, ms: 480, hgt: 24 }; h.inv = cb.g + 980; h.aim = ang; h.face = dirOf8(ang);
 }
 
@@ -434,7 +434,7 @@ function gcEnds(e) {
 function gcEndsSo(e, a, ms, over) {
   const K = gcOf(), i = gcPose(e, a)[1]; if (i >= 3 && gcFirst('light')) vgShakes(2, 500);
   if (i >= 5 && !K.dawn) { K.dawn = { at: cb.g, x: Math.round(e.x), y: Math.round(e.y) }; for (const s of gcAll('small')) if (!s.dead) s.freesIt(0); }
-  if (i >= 6 && !e.away) for (let j = 6; j <= i; j++) if (gcFirst('up' + j)) { const high = [128, 112, 94, 76, 58, 42, 28, 16, 8, 3][j - 6]; for (let q = 0; q < 7; q++) gcGoes(e.x + gcRand(-17, 17), e.y - high + gcRand(-6, 8), 0, [Math.round(gcRand(-66, 306)), Math.round(gcRand(46, 284))], q * 14); }
+  if (i >= 6 && !e.away) for (let j = 6; j <= i; j++) if (gcFirst('up' + j)) { const high = [128, 112, 94, 76, 58, 42, 28, 16, 8, 3][j - 6]; for (let q = 0; q < 7; q++) gcGoes(e.x + gcRand(-17, 17), e.y - high + gcRand(-6, 8), 0, [Math.round(gcRand(CB.L + 14, CB.R - 14)), Math.round(gcRand(46, 284))], q * 14); }
   if (ms > 2870) e.away = true; if (ms > 4300 && K.comes === null) { K.comes = cb.g; vgShakes(2, 1400); }                  // and on the horizon
   if (ms > 5200 && gcFirst('wave')) { ldSays(120, 43, "THAT'S NOT A WAVE.", 700, true); cbLog('Thorga: "That\'s not a wave."'); } if (ms > 7100 && gcFirst('all')) { ldSays(120, 43, "THAT'S EVERYTHING.", 1100, true); cbLog('"That\'s everything."'); } if (over) cbKill(e, {});
 }

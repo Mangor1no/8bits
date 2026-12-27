@@ -13,7 +13,7 @@ const PICTURES := ["forge", "hall", "caps", "hearth", "crucible", "anvil", "shad
 const LETTERS := "KLANGTIBOCRF!"
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const FLOOR := Rect2(Stage.LEFT + 8, 44, 384, 254)
+const FLOOR := Rect2(Stage.LEFT + 8, 44, Stage.BROAD - 16, 254)
 const WALL := 40.0                                     # y: there the floor ends, and nothing red lies beyond it
 const COLD := 5                                        # a half-made sword's heats: white 0, yellow, orange, red, dull, black
 const BLACK := [0, 1]                                  # splinters: of scrap,
@@ -96,7 +96,7 @@ static func until(p: Vector2, way: Vector2) -> Vector2:
 	## So far something gets that goes that way: to the wall.
 	var q := p
 	for i in 200:
-		if not Rect2(Stage.LEFT - 3, WALL, 406, 267).has_point(q + way * 4.0):
+		if not Rect2(Stage.LEFT - 3, WALL, Stage.BROAD + 6, 267).has_point(q + way * 4.0):
 			break
 		q += way * 4.0
 	return q - p
@@ -840,7 +840,7 @@ class Drop extends Node2D:
 class Splinter extends Node2D:
 	## A piece of a great one: any way it likes, at a speed of its own, and once off a wall, anywhere. Then it is done for.
 	const WIDE := 15.0                                 # px over the ground
-	const WALLS := Rect2(Stage.LEFT + 5, 46, 390, 254)
+	const WALLS := Rect2(Stage.LEFT + 5, 46, Stage.BROAD - 10, 254)
 	var it: CinderGolem
 	var way := Vector2.RIGHT                           # over the ground, as it lies
 	var fast := 150.0                                  # px a second
@@ -934,11 +934,11 @@ class Embers extends Node2D:
 
 	func _init() -> void:
 		z_index = 6
-		for i in 38:
+		for i in 58:
 			bits.append(_one(randf() * 3.0))
 
 	func _one(left: float) -> Array:
-		return [Vector2(Stage.LEFT - 60.0 + randf() * 520.0, 40.0 + randf() * 270.0), 9.0 + randf() * 14.0, randf() * TAU, left]
+		return [Vector2(Stage.LEFT - 20.0 + randf() * (Stage.BROAD + 40.0), 40.0 + randf() * 270.0), 9.0 + randf() * 14.0, randf() * TAU, left]
 
 	func _process(dt: float) -> void:
 		for i in bits.size():

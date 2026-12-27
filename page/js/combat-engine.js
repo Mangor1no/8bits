@@ -7,11 +7,12 @@
 // arrows, or hold the mouse on the field), foes (orcs or dummies, the Foes picker) close in and swing (the red
 // ring), the pillars (broken columns on temple ground) and the arena edge are walls. Attack J/Space (hold to charge), Step K/Shift, Arts 1-4. The demo plays a bot.
 //
-// The arena lies on its side, as the game's screen does: its ground runs from x = -80 to 320, with its middle at x = 120, and from y = 0 to 304.
-// A stage shows a little of what is beside it, too: STAGE, whose left edge is the arena's x = -150. (narrow: a fight still laid out for the
-// upright arena, x = 0 to 240.)
+// The arena lies on its side, as the game's screen does, and its ground is all that the stage shows: from x = -150 to 390, with its middle at
+// x = 120, and from y = 0 to 304. Lio can walk to both edges, and nothing stands there. (narrow: a fight still laid out for the upright arena,
+// x = 0 to 240.)
 const STAGE = { X: -150, W: 540, H: 304 };          // 16:9, and always shown whole (ui.js: fitStage)
-const CB = { H: 304, TOP: 22, MID: 120, get L() { return cb?.narrow ? 0 : -80; }, get R() { return cb?.narrow ? 240 : 320; }, get W() { return this.R - this.L; } };
+const CB = { H: 304, TOP: 22, MID: 120, get L() { return cb?.narrow ? 0 : STAGE.X; }, get R() { return cb?.narrow ? 240 : STAGE.X + STAGE.W; }, get W() { return this.R - this.L; } };
+const cbWide = x => 120 + (x - 120) * STAGE.W / 400;          // places that were laid out for a ground of 400 px, spread over this one (stage.gd: wide)
 const CB_NARROW = new Set(['herald', 'hollow-vanguard', 'shadow-lio']);
 const cbFill = ctx => ctx.fillRect(STAGE.X - 8, -8, STAGE.W + 16, STAGE.H + 16);          // all that is seen, a shake of it included
 const cbPic = (ctx, path, i = 0, j = 0) => blit(ctx, path, i * 800, j * 400, 800, 400, -280, -48);          // an arena's picture, or one of several on a sheet (art/src/lib/wide.py)

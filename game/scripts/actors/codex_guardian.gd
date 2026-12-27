@@ -79,8 +79,8 @@ const CLAP := 56.0                                     # px over the ground: a r
 const CLAP_TAKES := [715, 470, 420]                    # ms: the first time, and then, and later on,
 const CLAP_HUNTS := 280                                # and so long it goes after him before the next
 const HOME := Vector2(120, 128)
-const ROOM := Rect2(Stage.LEFT + 18, 108, 364, 186)    # where it stands,
-const DRIPS := Rect2(Stage.LEFT + 14, 100, 372, 200)                # and where a drop can fall: from there its ring reaches into every corner
+const ROOM := Rect2(Stage.LEFT + 18, 108, Stage.BROAD - 36, 186)    # where it stands,
+const DRIPS := Rect2(Stage.LEFT + 14, 100, Stage.BROAD - 28, 200)                # and where a drop can fall: from there its ring reaches into every corner
 const BEHIND := Vector2(120, 91)                       # the pedestal: there it ends
 ## Where the finger is with which it reads, in px from its feet, for each of its ways (art/src/handdrawn/codex/poses.py).
 const JAB := [Vector2(50, 2), Vector2(32, 16), Vector2(-5, 21), Vector2(-40, 13), Vector2(-51, -2), Vector2(-33, -16), Vector2(12, -21), Vector2(35, -13)]                  # where that finger comes down,
@@ -150,7 +150,7 @@ func _ready() -> void:
 	for s: CollisionShape2D in level.blocks.get_children():
 		if s.shape.size.x <= 32 and s.shape.size.y <= 32:
 			s.queue_free()
-	level.block([Stage.LEFT, 34, 400, 56])             # the shelves,
+	level.block([Stage.LEFT, 34, Stage.BROAD, 56])     # the shelves,
 	level.block([98, 92, 44, 9])                       # and the pedestal
 	aim = 2
 	dir = 2
@@ -870,9 +870,9 @@ func _free_it(hero: Hero) -> void:
 	get_parent().add_child(Unwritten.Rain.new())
 	for i in 16:                                       # and its pages go back to where they belong
 		var l := Unwritten.Leaf.torn(self, i, global_position + Vector2(randf_range(-30, 30), 4), randf_range(40, 100), global_position)
-		l.home(Vector2([-66, -22, 26, 68, 172, 212, 260, 306][i % 8] + randf_range(-5, 5), [24, 48, 70][i % 3]), i * 70)
+		l.home(Vector2([-178, -107, -30, 37, 203, 267, 344, 418][i % 8] + randf_range(-5, 5), [24, 48, 70][i % 3]), i * 70)
 	for l: Unwritten.Leaf in get_tree().get_nodes_in_group("leaves"):
 		if l.does == Unwritten.Leaf.LYING:
-			l.home(Vector2([-58, -26, 30, 74, 166, 206, 254, 298][l.i % 8], [30, 54, 74][l.i % 3]), 300 + l.i * 60)
+			l.home(Vector2([-165, -114, -24, 46, 194, 258, 334, 405][l.i % 8], [30, 54, 74][l.i % 3]), 300 + l.i * 60)
 	for m: Unwritten.Moth in get_tree().get_nodes_in_group("moths"):
 		m.sits = true

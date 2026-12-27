@@ -41,7 +41,7 @@ const HARM := {"thrust": 1.0, "sweep": 1.0, "stamp": 1.1, "lance": 0.8, "shard":
 const TURNS := [["thrust", "sweep", "stamp", "halt", "icicles", "thrust", "stamp"],       # what he does, in turn, in the first half and in the second
 	["run", "thrust", "stamp", "halt", "icicles", "sweep", "stamp"]]
 const SPOT := Vector2(114, 104)                        # before the gate
-const ROOM := Rect2(Stage.LEFT + 30, 66, 340, 218)     # as far as he runs
+const ROOM := Rect2(Stage.LEFT + 30, 66, Stage.BROAD - 60, 218)     # as far as he runs
 const GROUND := Vector2(1, 0.5)                        # he is drawn on ground as flat as this
 const REACH := Vector2(176, 116)                       # px: so far a thrust goes, twice as far as his spear,
 const FREEZES := Vector2(84, 58)                       # and there its light stops, in the air
@@ -51,7 +51,7 @@ const CUT := 136.0                                     # px: the wide cut,
 const CUT_LEAN := 0.56                                 # which is drawn as flat as this,
 const WIDE := 1.25                                     # and so far to either side (radians)
 const FENCE := 11                                      # splinters, all along it
-const WINTERS := [22, 32]
+const WINTERS := [35, 50]
 const RINGS := [2, 3]                                  # of frost,
 const AGAIN := 400                                     # ms one after another
 const ROUND := 88.0                                    # px: too near to the butt of his spear
@@ -491,11 +491,11 @@ func _leaves(kind: String, from: Vector2, there: Vector2, to: Vector2, late := 0
 
 func _counts(hero: Hero) -> void:
 	var spots: Array[Vector2] = [hero.global_position.clamp(Vector2(Stage.LEFT + 16, 54), Vector2(Stage.RIGHT - 16, 290))]
-	for tries in 900:
+	for tries in 1500:
 		if spots.size() >= WINTERS[int(roused)]:
 			break
 		var p := Vector2(randf_range(Stage.LEFT + 18, Stage.RIGHT - 18), randf_range(58.0, 286.0))
-		if Winters.far(p, global_position) < 48.0 or Winters.post(get_parent(), p, 14.0) or spots.any(func(q): return Winters.far(p, q) < (56.0 if tries < 600 else 50.0)):
+		if Winters.far(p, global_position) < 48.0 or Winters.post(get_parent(), p, 14.0) or spots.any(func(q): return Winters.far(p, q) < (56.0 if tries < 1000 else 50.0)):
 			continue
 		spots.append(p)
 	for i in spots.size():

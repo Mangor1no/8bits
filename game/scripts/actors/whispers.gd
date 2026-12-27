@@ -1,9 +1,9 @@
 class_name Whispers
 extends RefCounted
-## What the Echo's fight is made of (last_night.gd; the pictures: art/src/handdrawn/echo/things.py). The council hall of Concord is an oval, and an oval has two places where one
-## hears everything: what is said at the one, the wall brings to the other, all of it, and all at once, for each way there is as long as any other. At the one stands the table;
-## at the other lies the Listening Stone. So in this hall everything comes back.
-## Sound: a shout as it runs out, is thrown back, and comes together; behind a column it is quiet. Knot: what has come together on the Stone; whoever strikes it, answers.
+## What the Echo's fight is made of (last_night.gd; the pictures: art/src/handdrawn/echo/things.py). In the floor of Concord's council hall lies a ring of brass, an oval, and an oval has
+## two places where one hears everything: what is said at the one, the brass brings to the other, all of it, and all at once, for each way there is as long as any other. At the one stands
+## the table; at the other lies the Listening Stone. So in this hall everything comes back. The floor goes on beyond the brass, as far as one sees, and there it only gets louder.
+## Sound: a shout as it runs out, is thrown back, and comes together; and beyond the brass it runs on. Behind a column it is quiet. Knot: what has come together on the Stone; whoever strikes it, answers.
 ## Ways: the brass lines in the floor. Medals: the six off its chain, and they fly along them; and their echoes, between them. Seat: a lamp, and who sat beside it. Balloon: what
 ## they shout, and it comes back in two. Fist: comes down on somebody. Gloom: the night that runs with its last word. Bubbles: they are on the bottom of the sea, after all.
 
@@ -14,11 +14,12 @@ enum { ITS, PALE, HIS }                                # who says it: the Echo, 
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
 const MID := Vector2(120, 172)
-const HALF := 200.0                                    # px from there to the wall, across: the hall lies on its side,
+const HALF := 200.0                                    # px from there to the brass, across: the oval lies on its side,
 const LONG := 172.0                                    # and up and down, over the ground
+const ROOM := Rect2(Stage.LEFT, 62, Stage.BROAD, 235)  # and this is all of the floor, from the rail to the step
 const TABLE := Vector2(18, 172)
 const STONE := Vector2(222, 172)
-const WHOLE := 400.0                                   # px over the ground: from the one to the other by the wall, whichever way
+const WHOLE := 400.0                                   # px over the ground: from the one to the other by the brass, whichever way
 const SEATS := [Vector2(-18, 98), Vector2(120, 76), Vector2(258, 98), Vector2(-27, 253), Vector2(120, 278), Vector2(267, 253)]      # at the back: human, dwarf, merfolk; before us: beastkin, orc, elf
 const BESIDE := [-10, 10, 10, -10, -10, 10]            # px: there stands each one's lamp
 const BETWEEN := [-109.0, -70.0, 25.0, 109.0, 71.0, -25.0]                 # degrees, from its middle: and six more ways, between those by the seats
@@ -60,12 +61,16 @@ static func seen(g: Vector2) -> Vector2:
 
 
 static func rim(p: Vector2) -> float:
-	## How far out it is: 1 is the wall.
+	## How far out it is: 1 is the brass.
 	return ((p - MID) / Vector2(HALF, LONG * GROUND.y)).length()
 
 
 static func within(p: Vector2, much := 0.92) -> Vector2:
 	return p if rim(p) <= much else MID + (p - MID) * much / rim(p)
+
+
+static func on_floor(p: Vector2) -> Vector2:
+	return p.clamp(ROOM.position + Vector2(12, 8), ROOM.end - Vector2(12, 6))
 
 
 static func wall(i: int) -> Vector2:
@@ -109,22 +114,6 @@ static func puff(parent: Node, at: Vector2, size: int, z := 1) -> void:
 	once(parent, "puff", Vector2i(36, 36), Vector2i(18, 18), at, size, z, 90)
 
 
-static func walls() -> StaticBody2D:
-	## The hall's wall: as many straight ones as it takes to be round.
-	var body := StaticBody2D.new()
-	body.collision_layer = Actor.WALLS
-	body.collision_mask = 0
-	var half := Vector2(HALF, LONG * GROUND.y) - Vector2(1, 1)
-	for i in 28:
-		var a := TAU * i / 28.0
-		var s := CollisionShape2D.new()
-		s.shape = WorldBoundaryShape2D.new()
-		s.shape.normal = -(Vector2.from_angle(a) / half).normalized()
-		s.shape.distance = s.shape.normal.dot(MID + Vector2.from_angle(a) * half)
-		body.add_child(s)
-	return body
-
-
 class Hall extends Sprite2D:
 	## The light of the sea wanders over it.
 	func _init() -> void:
@@ -136,7 +125,7 @@ class Hall extends Sprite2D:
 
 
 class Bubbles extends Node2D:
-	## Out there.
+	## Out there, behind the rail.
 	const TONES := [Color8(0x44, 0x7C, 0x98), Color8(0x74, 0xB4, 0xC6)]
 
 	func _init() -> void:
@@ -149,9 +138,8 @@ class Bubbles extends Node2D:
 		var t := Game.now()
 		for i in 26:
 			var ms: float = fmod(t + i * 977.0, 7000.0 + 430.0 * (i % 5)) / 1000.0
-			var p := Vector2([-92, 334, -150, 390, 30, 206, 118, 352, -124, 300, -60, 420, -180][i % 13] + 2.0 * sin(ms * 2.4 + i), [296, 290, 250, 150, 40, 62, 34, 220, 320, 130, 312, 270, 190][(i * 5) % 13] - ms * 14.0).round()
-			if Whispers.rim(p) > 1.28:
-				draw_rect(Rect2(p, Vector2.ONE * (1 + i % 2)), TONES[i % 2])
+			var p := Vector2(Stage.LEFT - 60.0 + (i * 197) % (Stage.BROAD + 120) + 2.0 * sin(ms * 2.4 + i), 58.0 - ms * 14.0).round()
+			draw_rect(Rect2(p, Vector2.ONE * (1 + i % 2)), TONES[i % 2])
 
 
 class Stone extends Sprite2D:
@@ -170,8 +158,10 @@ class Stone extends Sprite2D:
 
 
 class Sound extends Node2D:
-	## It is a ring as it runs out. The wall throws each bit of it back, and because the hall is an oval, all of them get to the other place at the same moment.
+	## It is a ring as it runs out. The brass throws each bit of it back, and because that is an oval, all of them get to the other place at the same moment. But it is loud: beyond
+	## the brass it runs on, too, to the end of the floor.
 	const RAYS := 240
+	const ALL := 640.0                                 # px: then it has run out, there too
 	const BAND := [[16.0, 12.0], [11.0, 6.0], [0.0, 0.0]]                  # px over the ground: it is so broad, to either side, and its middle so far behind its front;
 	const CALM := 24.0                                 # but on the Stone what comes together does nobody any harm
 	const TOOTH := 7.0                                 # px from tip to foot: a shout has teeth
@@ -187,10 +177,12 @@ class Sound extends Node2D:
 	var home := Vector2.ZERO                           # where it was said, and where it goes, over the ground
 	var goal := Vector2.ZERO
 	var ways := PackedVector2Array()                   # of each bit of it: which way it goes,
-	var turns := PackedVector2Array()                  # where the wall throws it back,
+	var turns := PackedVector2Array()                  # where the brass throws it back,
 	var walls := PackedFloat32Array()                  # after so many px,
 	var stops := PackedFloat32Array()                  # and after how many a column stops it (or none)
 	var runs: Array = []                               # its line, as it is drawn: unbroken pieces, of each tip and foot: which bit, and which of the two
+	var beyond: Array = []                             # and out there
+	var there := false                                 # it has come together
 	var cut_at := -999
 	var last := false                                  # the last of all, when it is over
 
@@ -230,12 +222,25 @@ class Sound extends Node2D:
 		## Where that bit of it is after so many px, over the ground.
 		return home + ways[i] * s if s <= walls[i] else turns[i].lerp(goal, (s - walls[i]) / (WHOLE - walls[i]))
 
+	func on(i: int, s: float) -> Vector2:
+		## And what of it runs on.
+		return home + ways[i] * s
+
+	func runs_on(i: int) -> bool:
+		return gone > walls[i] and stops[i] > walls[i] and ROOM.has_point(Whispers.seen(on(i, gone)))
+
 	func _ray(g: Vector2) -> int:
 		return posmod(roundi(((g - home).angle() - (goal - home).angle() - PI) / TAU * RAYS), RAYS)
 
 	func meets(p: Vector2) -> Vector3:
 		## It comes by whoever stands there twice, as it runs out, and as it comes back from the wall: how near its middle is (behind a column it never comes), and which way it goes.
 		var g := Whispers.ground(p)
+		if Whispers.rim(p) > 1.0:                      # out there it comes by once
+			var i := _ray(g)
+			var way_ := (g - home).normalized()
+			return Vector3(absf(g.distance_to(home) - gone + BAND[kind][1]) if stops[i] > walls[i] else INF, way_.x, way_.y)
+		if there:
+			return Vector3(INF, 0, 0)
 		var back := (g - goal).normalized()
 		var half := home.length()
 		var turn := goal + back * (HALF * HALF - half * half) / (HALF + half * back.dot((goal - home).normalized()))
@@ -254,12 +259,15 @@ class Sound extends Node2D:
 			queue_free()
 			return
 		gone += speed * dt
-		if gone >= WHOLE - 4.0:
-			queue_free()
+		if gone >= WHOLE - 4.0 and not there:
+			there = true
+			remove_from_group("whisper")
 			if last:
 				it.stone.gold_until = Game.now() + 9000
 			else:
 				it.arrives(self)
+		if gone >= ALL:
+			queue_free()
 			return
 		var hero := Lesson.hero_of(self)
 		if kind != ANSWER and hero and hero.sprite.position.y >= 0.0 and Game.now() >= hero.safe_until and Whispers.far(hero.global_position, STONE) > CALM:
@@ -273,27 +281,32 @@ class Sound extends Node2D:
 	func _cuts() -> void:
 		## Its teeth are cut anew with each drawing, as long as it grows.
 		cut_at = Game.now()
-		runs = []
+		runs = [] if there else _cut(at, func(i): return gone <= stops[i])
+		beyond = _cut(on, runs_on)
+
+	func _cut(where: Callable, shows: Callable) -> Array:
+		var got: Array = []
 		var run: Array = []
 		var side := 1
 		var since := INF
-		var last := at(0, gone)
+		var was: Vector2 = where.call(0, gone)
 		for i in RAYS + 1:
 			var k := i % RAYS
-			var q := at(k, gone)
-			since += ((q - last) * GROUND).length()
-			last = q
-			if gone > stops[k]:
+			var q: Vector2 = where.call(k, gone)
+			since += ((q - was) * GROUND).length()
+			was = q
+			if not shows.call(k):
 				if run.size() > 1:
-					runs.append(run)
+					got.append(run)
 				run = []
 				continue
-			if run.is_empty() or since >= (TOOTH if kind != ANSWER else 4.0) or i == RAYS or gone > stops[(k + 1) % RAYS]:
+			if run.is_empty() or since >= (TOOTH if kind != ANSWER else 4.0) or i == RAYS or not shows.call((k + 1) % RAYS):
 				run.append([k, side])
 				side = -side
 				since = 0.0
 		if run.size() > 1:
-			runs.append(run)
+			got.append(run)
+		return got
 
 	func _draw() -> void:
 		if Game.now() - cut_at >= STEP:
@@ -302,16 +315,17 @@ class Sound extends Node2D:
 			var s: float = gone - layer[0]
 			if s < 5.0:
 				continue
-			for run: Array in runs:
-				var line := PackedVector2Array()
-				for tip: Array in run:
-					var q := at(tip[0], s)
-					if kind != ANSWER:
-						var on := (at(tip[0], s + 1.0) - q) * GROUND
-						q = at(tip[0], maxf(1.0, s + tip[1] * (BITE if kind == SHOUT else 2.0) / maxf(0.4, on.length())))
-					line.append(Whispers.seen(q).round())
-				draw_polyline(line, layer[1], layer[2])
-		for i in range(0, RAYS, 2):                    # it strikes sparks from the wall
+			for part: Array in [[runs, at], [beyond, on]]:
+				for run: Array in part[0]:
+					var line := PackedVector2Array()
+					for tip: Array in run:
+						var q: Vector2 = part[1].call(tip[0], s)
+						if kind != ANSWER:
+							var step: Vector2 = (part[1].call(tip[0], s + 1.0) - q) * GROUND
+							q = part[1].call(tip[0], maxf(1.0, s + tip[1] * (BITE if kind == SHOUT else 2.0) / maxf(0.4, step.length())))
+						line.append(Whispers.seen(q).round())
+					draw_polyline(line, layer[1], layer[2])
+		for i in range(0, RAYS, 2):                    # it strikes sparks from the brass
 			if absf(gone - walls[i]) < 5.0 and gone < stops[i]:
 				draw_rect(Rect2(Whispers.seen(turns[i]).round() + Vector2(i % 5 - 2, i % 3 - 2), Vector2(2, 2)), LOOK[kind][-1][1])
 
@@ -608,12 +622,11 @@ class Here extends Node2D:
 		for i in DOTS:
 			var a := TAU * (i + 0.5) / DOTS - PI / 2.0 + (0.0 if on else turn)
 			var p := Vector2(cos(a), sin(a) * GROUND.y) * (LastNight.NEARBY * 0.5)
-			if Whispers.rim(position + p) < 1.02:
-				draw_rect(Rect2(p.round() - Vector2(1, 1), Vector2(3, 3) if i < on else Vector2(2, 2)), Color8(255, 246, 208) if i < on else Color8(250, 202, 84))
+			draw_rect(Rect2(p.round() - Vector2(1, 1), Vector2(3, 3) if i < on else Vector2(2, 2)), Color8(255, 246, 208) if i < on else Color8(250, 202, 84))
 
 
 class Balloon extends Sprite2D:
-	## It flies over the hall, and comes back from the wall in two. Whatever it says, nobody could tell.
+	## It flies over the hall, and comes back from its end in two. Whatever it says, nobody could tell.
 	const WIDE := [20.0, 14.0]                         # px over the ground
 	const FAST := [104.5, 90.0]
 	const HIGH := 18.0
@@ -648,14 +661,15 @@ class Balloon extends Sprite2D:
 		var p := Whispers.seen(at)
 		position = p.round()
 		frame = size * 3 + (Game.now() - born) / 90 % 3
-		if Whispers.rim(p) > 0.985:
-			var n := (at / Vector2(HALF * HALF, LONG * LONG)).normalized()
+		var in_ := p.clamp(ROOM.position + Vector2(6, 3), ROOM.end - Vector2(6, 3))
+		if in_ != p:
+			var n := Vector2(signf(p.x - in_.x), 0) if p.x != in_.x else Vector2(0, signf(p.y - in_.y))
 			if way.dot(n) > 0.0:                       # it comes back, and there are two of it
 				pops()
-				Whispers.shards(get_parent(), p, 4, LOUD, HIGH, 4.0)
+				Whispers.shards(get_parent(), in_, 4, LOUD, HIGH, 4.0)
 				if size == 0:
 					for side in [-APART, APART]:
-						Balloon.flies(it, Whispers.within(p, 0.97), way.bounce(n).rotated(side), 1)
+						Balloon.flies(it, in_, way.bounce(n).rotated(side), 1)
 				return
 		if Drift.columns(get_parent()).any(func(c): return Whispers.far(c.get_center(), p) < COLUMN + float(WIDE[size]) * 0.5):
 			pops()
@@ -693,7 +707,7 @@ class Fist extends Sprite2D:
 		Whispers.dress(f, "fist", Vector2i(104, 128), Vector2i(52, 108))
 		f.frame = size_ * 6
 		f.visible = false
-		f.position = Whispers.within(at).round()
+		f.position = Whispers.on_floor(at).round()
 		f.ring.z_index = -1
 		f.ring.tone = it_.marker.tone
 		f.add_child(f.shade)
@@ -732,7 +746,7 @@ class Fist extends Sprite2D:
 			return
 		if not down:
 			if t - born < follows and hero:
-				position = Whispers.within(hero.global_position).round()
+				position = Whispers.on_floor(hero.global_position).round()
 				ring.mark(position, WIDE[size])
 				ring.lean = GROUND.y
 			ring.progress = clampf(float(t - born) / (lands_at - born), 0.0, 1.0)

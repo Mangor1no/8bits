@@ -20,17 +20,17 @@ const VG_BELOW = ['waits', 'rises', 'sinks', 'waves', 'comes'];                 
 const VG_TURNS = [['wheel', 'ring', 'train', 'lane'], ['waves', 'wheel', 'train', 'ring', 'lane']];                        // in turn; in his second half
 const VG_SOFT = { topples: 1.5, dazed: 1.5, again: 1.5 }, VG_HURT = { one: 0.004, falls: 0.03 };                           // so much a blow does then; and of his HP: each of them who goes down, and he himself
 const VG_STEP = 83, VG_RED = '#e4304c', VG_LETTERS = 'WEI?.CLANG', VG_IRON = [0, 0, 1], VG_BRONZE = [2], VG_GOLD = [3];    // ms: a drawing; splinters: of a shield, of the captain's, and of one who has nobody beside him
-const VG_HUB = [120, 132], VG_BOARD = [26, 14], VG_STREET = [-66, 46, 306, 296], VG_ROOM = [-48, 74, 288, 286];              // the drain in the middle of the street; so far from the middle of his shield a blow meets him; where one of them can stand, and he
-const VG_WALKS = 0.1, VG_RUNS = 0.112, VG_BENDS = 0.175, VG_PASSES = 1500;                                               // px a ms, over the ground; as he runs, and so many degrees a ms he can turn then; ms: so long he runs on when he has run somebody down
+const VG_HUB = [120, 132], VG_BOARD = [26, 14], VG_STREET = [CB.L + 14, 46, CB.R - 14, 296], VG_ROOM = [CB.L + 32, 74, CB.R - 32, 286];              // the drain in the middle of the street; so far from the middle of his shield a blow meets him; where one of them can stand, and he
+const VG_WALKS = 0.12, VG_RUNS = 0.112, VG_BENDS = 0.175, VG_PASSES = 1500;                                               // px a ms, over the ground; as he runs, and so many degrees a ms he can turn then; ms: so long he runs on when he has run somebody down
 const VG_ROOMS = [96, 132, 168], VG_CLOSE = 110, VG_PATIENT = 4600, VG_ENDS = [122, 262], VG_OPEN = 100;                   // px over the ground: so far his banner goes round, and then the black water that it sends out, and that once more (in his second half); who stands nearer than this is swept off, but not more often than this; the two ends of the Gauntlet, and from here one can get at him there
 const VG_UP = 64, VG_SURGES = [64, 112, 132, 168];                                                                         // px over the ground: as he comes up out of the water; the rows of its picture
 const VG_BESIDE = 16, VG_COMES = 60, VG_FALLS = [80, 66, 50, 420], VG_SINKS = 100, VG_PULLS = 190, VG_NEXT = 62;           // px from one to the next; ms: a drawing, as one of them comes up, falls, lies there, and goes under; so long his spear goes back; and as they fall, from one to the next
-const VG_NEAR = 36, VG_WIDE = 15, VG_TURN = 22.5, VG_GOES = 180, VG_STANDS = [310, 265], VG_LINE = 10;                    // Shoulder to Shoulder. px: from him to the first of them, and so far ahead of it their spears are felt; degrees, and ms: a step, and a stand; so many of them it takes to the wall
+const VG_NEAR = 36, VG_WIDE = 15, VG_TURN = 22.5, VG_GOES = 180, VG_STANDS = [310, 265], VG_LINE = 15;                    // Shoulder to Shoulder. px: from him to the first of them, and so far ahead of it their spears are felt; degrees, and ms: a step, and a stand; so many of them it takes to the end of the street
 const VG_LINES = [2, 3], VG_STEPS = 13, VG_ABOUT = 640;                                                                    // so many lines, and steps; ms: twice they turn about, and stand so long before that
 const VG_GAP = 15, VG_TOUCH = 13, VG_RUNS_IN = 17, VG_FILE = 14, VG_FILES = [[-9, 9], [-17, 0, 17]], VG_BROAD = 32;        // Follow the Banner. px: from one to the next; so near they are felt, and so near he has run into them; so many in a file; px: the files, beside one another; so far to either side it is red
 const VG_MEN = 20, VG_RINGS = [84, 66, 52], VG_SHUTS = 66, VG_HOLDS = [300, 360], VG_THRUSTS = 500, VG_IN = 58, VG_OUT = [44, 112], VG_BEATS = [2, 3], VG_AGAIN = [230, 720];                       // Close Ranks. px: it steps in twice; ms: from one to the next, before each step, and before they thrust; px: so far that is felt, and as they have turned about, from there to there; how often they thrust; ms: they stand, and have turned about
 const VG_LANE = { wide: 36, gap: 13, near: 27, waits: 760, behind: 30, lead: 617, each: [172, 152], deep: 32, gates: [[2, 3], [5, 6]], beat: [1060, 900], opens: 480 };   // The Gauntlet. px: to either side, from pair to pair, from him to the first; ms till the first of them thrust; px behind Lio; ms: so long before it one sees where, and from pair to pair; px over the ground: so deep to either side; its two gates; ms: from one time that such a one shuts to the next, and so long before one sees it
-const VG_WAVE = { every: 1800, beat: 460, goes: 215, step: 14, paces: 2, top: 54, wall: -58, places: 23, gap: 2, edge: 3, rises: 110, leads: 244, last: 292 };          // How Many Waves? ms from one to the next, a pace of it; px: a pace, two of them at a time; where the first of them stands, by the wall; so many places there are, nobody stands in two of them, and to either side of those at least so many; there they lift him up, so far he comes with them, and no farther
+const VG_WAVE = { every: 1800, beat: 460, goes: 215, step: 14, paces: 2, top: 54, wall: CB.L + 22, places: 32, gap: 2, edge: 3, rises: 110, leads: 244, last: 292 };          // How Many Waves? ms from one to the next, a pace of it; px: a pace, two of them at a time; where the first of them stands, at the end of the street; so many places there are, nobody stands in two of them, and to either side of those at least so many; there they lift him up, so far he comes with them, and no farther
 const VG_AT = [[-51, 17], [7, 16], [64, 18], [176, 18], [234, 16], [292, 19]], VG_ORDER = [2, 3, 4, 5, 0, 1], VG_MORNING = 2600, VG_SLANT = 160;          // the windows: human, elf, dwarf; the gate; orc, merfolk, beastkin. They shut as they walked out; ms: so long the morning takes down the street; px: so much further it has got at the right
 const VG_BLOWS = { wheel: [60, 0], ring: [60, 20], run: [60, 44], train: [36, 0], lane: [30, 0], sweep: [60, 44], wave: [60, 0] };            // how far, and how high, it throws Lio
 
@@ -131,8 +131,8 @@ class VgDrill {
   constructor(e, rank) { Object.assign(this, { e, rank, over: false, marks: [], next: 0, from: null }); vgOf().drills.push(this); }
   ends() { this.over = true; }
 }
-class VgWheel extends VgDrill {                        // Shoulder to Shoulder: lines, from him to the wall, go round him like the hands of a clock: a step, and a stand. And twice he points the other way: about turn
-  constructor(e, angle, way, stands, about) { super(e, new VgRank({ worth: 0.35 })); Object.assign(this, { angle, way, stands, about, rests: stands, left: VG_STEPS, moving: false }); }
+class VgWheel extends VgDrill {                        // Shoulder to Shoulder: lines, from him to the end of the street, go round him like the hands of a clock: a step, and a stand. And twice he points the other way: about turn
+  constructor(e, angle, way, stands, about) { super(e, new VgRank({ worth: 0.23 })); Object.assign(this, { angle, way, stands, about, rests: stands, left: VG_STEPS, moving: false }); }
   place(i, a) { const [ux, uy] = ssToward(a), d = VG_NEAR + VG_BESIDE * i; return [this.e.x + ux * d, this.e.y + uy * d]; }
   out() { return VG_NEAR + VG_BESIDE * Math.max(0, this.rank.men.indexOf(this.rank.end())) + 11; }
   goes() { this.from = cb.g; this.shows(); }
@@ -140,7 +140,7 @@ class VgWheel extends VgDrill {                        // Shoulder to Shoulder: 
   turns() { this.way *= -1; this.rests = VG_ABOUT; for (const m of this.rank.men) m.dir = glDir(this.angle + this.way * 90); const a = vgAct(this.e); if (a) a.about = cb.g; }
   update() {
     const t = cb.g, R = this.rank, M = this.marks[0]; if (!R.stood()) { this.ends(); return; }
-    if (R.men.length < VG_LINE && t >= this.next) { R.joins(...this.place(R.men.length, this.angle), glDir(this.angle + this.way * 90)); this.next = t + 74; }
+    if (R.men.length < VG_LINE && t >= this.next) { R.joins(...this.place(R.men.length, this.angle), glDir(this.angle + this.way * 90)); this.next = t + 50; }
     if (this.from === null) return; const ms = t - this.from;
     if (!this.moving) {
       M.fill = ms / this.rests; if (ms < this.rests) return; if (!this.left) { R.goes(); this.ends(); return; }
@@ -239,15 +239,15 @@ class VgLane extends VgDrill {                         // The Gauntlet: two rows
   }
   strikes(M) { const h = cb.hero; M.fill = 1; M.landed = cb.g; vgHarms('lane', 'lane', 'dmg', (x, y) => M.holds(Math.round(x), Math.round(y)), h.x, h.y - this.way * 12); }
 }
-class VgWaves extends VgDrill {                        // How Many Waves? Row after row, from wall to wall. In each there is a gap somewhere, and the two beside it have nobody; and he comes up out of the last
+class VgWaves extends VgDrill {                        // How Many Waves? Row after row, from one end of the street to the other. In each there is a gap somewhere, and the two beside it have nobody; and he comes up out of the last
   constructor(e, most, x) { super(e, null); Object.assign(this, { most, came: 0, rows: [], gap: this.fits(Math.round((x - VG_WAVE.wall) / VG_BESIDE) + (Math.random() < 0.5 ? -5 : 3)) }); }          // (the first isn't far from Lio)
   fits(k) { return bdHeld(k, VG_WAVE.edge, VG_WAVE.places - VG_WAVE.gap - VG_WAVE.edge); }
   row() {                                              // either half of it comes down for itself
     const W = VG_WAVE, his = this.came === this.most - 1, line = (from, n, way) => Array.from({ length: n }, (_, i) => from + way * VG_BESIDE * i), last = W.wall + VG_BESIDE * (W.places - 1);
-    const parts = his ? [[[104, 120, 136], line(88, 7, -1), line(152, 7, 1)].map((xs, i) => [new VgRank({ held: i === 0, toHim: i > 0, worth: 0.5 }), xs])]                                   // (from the middle outwards; the three in the middle will carry him)
-      : [line(W.wall, this.gap, 1), line(last, W.places - this.gap - W.gap, -1)].map(xs => [[new VgRank({ toHim: false, worth: 0.42 }), xs]]);
+    const parts = his ? [[[104, 120, 136], line(88, 9, -1), line(152, 9, 1)].map((xs, i) => [new VgRank({ held: i === 0, toHim: i > 0, worth: 0.4 }), xs])]                                   // (from the middle outwards; the three in the middle will carry him)
+      : [line(W.wall, this.gap, 1), line(last, W.places - this.gap - W.gap, -1)].map(xs => [[new VgRank({ toHim: false, worth: 0.3 }), xs]]);
     for (const ranks of parts) { for (const [r, xs] of ranks) for (const x of xs) r.joins(x, W.top, 2); this.rows.push({ ranks: ranks.map(q => q[0]), y: W.top, from: cb.g + 300, mark: null, goes: false, his }); }
-    if (!his) this.gap = this.fits(this.gap + (3 + Math.floor(Math.random() * 3)) * (this.gap < 8 ? 1 : this.gap > 13 || Math.random() < 0.5 ? -1 : 1)); vgSays(120, W.top + 4, 'WE.'); this.came++;
+    if (!his) this.gap = this.fits(this.gap + (3 + Math.floor(Math.random() * 3)) * (this.gap < 11 ? 1 : this.gap > 19 || Math.random() < 0.5 ? -1 : 1)); vgSays(120, W.top + 4, 'WE.'); this.came++;
   }
   update() {
     if (this.came < this.most && cb.g >= this.next) { this.next = cb.g + VG_WAVE.every; this.row(); }

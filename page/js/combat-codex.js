@@ -20,7 +20,7 @@ const CD_OWN = {
 };
 const CD_TURNS = [['dots', 'cross', 'snail', 'lines', 'moth'], ['turn', 'dots', 'cross', 'moth', 'snail', 'lines']];           // in turn; in the second half
 const CD_OPEN = { reads: 1.5, melts: 1.5, pool: 1.5, calls: 1.5, looks: 1.5 }, CD_PAYS = 0.006, CD_BREAKS = 0.015, CD_KNOCKED = 0.025;             // so much a blow does then; and of its HP: a page, a sentence that breaks off, and its own snail in its side
-const CD_STEP = 83, CD_HOME = [120, 128], CD_ROOM = [-62, 108, 302, 294], CD_STAND = [120, 100], CD_BEHIND = [120, 91], CD_FOOT = 88, CD_FIELD = [-66, 106, 306, 292], CD_DRIPS = [-66, 100, 306, 300], CD_BODY = [13, 5];          // ms: a drawing; where it stands, and can stand; the pedestal, and there it ends; the foot of the shelves; where a thing can lie; where a drop can fall (from there its ring reaches into every corner); so much ground it takes
+const CD_STEP = 83, CD_HOME = [120, 128], CD_ROOM = [CB.L + 18, 108, CB.R - 18, 294], CD_STAND = [120, 100], CD_BEHIND = [120, 91], CD_FOOT = 88, CD_FIELD = [CB.L + 14, 106, CB.R - 14, 292], CD_DRIPS = [CB.L + 14, 100, CB.R - 14, 300], CD_BODY = [13, 5];          // ms: a drawing; where it stands, and can stand; the pedestal, and there it ends; the foot of the shelves; where a thing can lie; where a drop can fall (from there its ring reaches into every corner); so much ground it takes
 const CD_GLIDES = { nears: 0.28, hunts: 0.3, comes: 0.24, reads: 0.2, home: 0.26, ends: 0.076 }, CD_PAGES = [14, 20], CD_EACH = 2, CD_ENOUGH = 9, CD_BUSY = 2, CD_A_WORD = 75;                                 // px a ms, over the ground; so many pages it has, one for so many steps, and so many make a line that it can't leave alone, after so many moves of its own; ms: a step
 const CD_STANDS = ['bids', 'hears', 'crosses', 'leads', 'draws', 'looks', 'breaks'];                                          // in these it only stands there
 const CD_CROSSES = [6, 9], CD_SNAILS = [2, 3], CD_CLAPS = [3, 5];                                                          // so many of them
@@ -29,10 +29,10 @@ const CD_FINGER = [[39, 1], [30, 13], [-2, 18], [-34, 12], [-43, -1], [-26, -12]
 const CD_JAB = [[50, 2], [32, 16], [-5, 21], [-40, 13], [-51, -2], [-33, -16], [12, -21], [35, -13]], CD_PALM = [[50, -5], [39, 9], [16, 15], [-32, 12], [-51, -1], [-42, -18], [-6, -23], [31, -15]];
 const CD_DOTS = { first: 640, each: [332, 249], ring: 42, apart: [52, 40], rounds: [1, 2] }, CD_SLAP = { takes: 760, ring: 86, spats: [6, 8] }, CD_SPAT = { takes: [560, 760], ring: 19, out: [72, 122], high: 44 };                     // ms: the first dot, and each after it; px over the ground, and on the picture from one to the next; and so much ink flies out from under its hand
 const CD_CROSS = { takes: 860, races: 120, half: 26, each: [290, 255], beside: [119, 46] };                                  // ms; px over the ground; ms from one to the next; px on the picture from one stroke to the one beside it: slanting ones, straight ones
-const CD_LINES = { top: 100, each: 24, floor: [88, 306], lead: [950, 900], writes: [430, 400], between: [100, 110], pause: 330, ways: [[[0, 2, 4, 6, 1, 3, 5, 7]], [[0, 2, 1, 3], [4, 6, 5, 7]]] };               // eight bands, as on the page that it writes on later (the first begins at the shelves, the last goes to the edge); ms; every other line, to and fro as an ox ploughs, and then between them; later with a quill for each half of the page
+const CD_LINES = { top: 100, each: 24, floor: [88, 306], lead: [1060, 1000], writes: [500, 465], between: [100, 110], pause: 330, ways: [[[0, 2, 4, 6, 1, 3, 5, 7]], [[0, 2, 1, 3], [4, 6, 5, 7]]] };               // eight bands, as on the page that it writes on later (the first begins at the shelves, the last goes to the edge); ms; every other line, to and fro as an ox ploughs, and then between them; later with a quill for each half of the page
 const CD_SAYS = [['a boy came down with a light,', 'and asked what was written here.'], ['his friends came down the stairs with him,', 'for nobody should read alone.'], ['they read what was written on the door,', 'and one of them read it twice.'], ['and then all of them went in together,', 'the smallest of them first.'], ['you would be faster on your own,', 'and you have always known it.'], ['they will only slow you down,', 'look how often you wait for them.'], ['he would have understood,', 'he went up there alone.'], ['whoever reads, pays,', 'and you have read all of it.']];          // over both columns of a page
 const CD_BLOTS = [[13, 6.2], [20, 9.6], [28, 13.2], [42, 20], [62, 29.5]], CD_ENDS = [[112, 56], [112, -56], [124, 0]], CD_WET = 7600;               // px: a puddle; from the middle of a stroke to its end; ms: so long it stays wet
-const CD_FRESH = [100, 40];                                                                                                 // px: where the quill has just been, and where it is going, on its line, a blow meets it, too: it goes by faster than one can strike
+const CD_FRESH = [120, 48];                                                                                                 // px: where the quill has just been, and where it is going, on its line, a blow meets it, too: it goes by faster than one can strike
 const CD_BOOTS = { full: 10, apart: 9, lasts: 11900, read: 900 }, CD_DRIES = 1200, CD_LASTS = 5600;                          // so many steps they write, px from one to the next, ms: so long they stay; ms: a line of its script
 const CD_CLAP = { ring: 56, hands: 51, takes: [850, 560, 500], hunts: 330 };                                                // px over the ground: a ring so wide is under its hands, and so far ahead of it they meet; ms: from the red ring to there, the first time, and then, and later on; and so long it goes after him before the next
 const CD_SNAIL = { each: 130, stands: 260, tucks: 640, fast: 0.3, half: 26, rolls: [3, 4], comes: 330, crawls: 0.03, kicked: 0.36, drips: 26 }, CD_LEAF = { falls: 950, fast: 0.387, half: 22 };                   // ms: a drawing of it, as it is drawn; it stands up, and draws itself in; px a ms; px over the ground; so often it rolls; ms: it comes out again; px a ms
@@ -41,7 +41,7 @@ const CD_BLOWS = { dot: [40, 0], slap: [66, 22], spat: [18, 0], cross: [54, 0], 
 const CD_HARM = { dot: ['dots', 'dmg'], slap: ['dots', 'slap'], spat: ['dots', 'spat'], cross: ['cross', 'dmg'], line: ['lines', 'dmg'], stop: ['cut', 'stop'], burst: ['cut', 'burst'], dart: ['cut', 'dmg'], snail: ['snail', 'dmg'], clap: ['snail', 'clap'], page: ['turn', 'dmg'] };          // which of its moves that is, and what it does
 const CD_LETTERS = '.?ADEHORSWIKNPTY', CD_LONG = [1, 4, 5, 5, 4, 5, 5, 4, 4, 5, 1, 4, 5, 4, 5, 5];                          // what it says,
 const CD_ORDER = "abcdefghijklmnopqrstuvwxyz.,'?", CD_WIDE = [4, 4, 3, 4, 4, 3, 4, 4, 1, 2, 4, 2, 5, 4, 4, 4, 4, 4, 4, 3, 4, 4, 5, 4, 4, 4, 1, 2, 1, 3];                       // and the hand it writes
-const CD_MOTHS = [[-30, 66, -24, 44], [262, 72, 270, 30], [26, 150, 66, 26], [226, 172, 176, 60], [122, 236, 98, 14], [-44, 246, -60, 72], [290, 266, 306, 58], [62, 62, 30, 60], [-52, 160, -112, 28], [182, 284, 214, 74]];                      // where each flies, and where it sits at the end
+const CD_MOTHS = [[-83, 66, -74, 44], [312, 72, 323, 30], [-7, 150, 47, 26], [263, 172, 196, 60], [123, 236, 90, 14], [-101, 246, -123, 72], [350, 266, 371, 58], [42, 62, -2, 60], [-112, 160, -140, 28], [204, 284, 247, 74]];                      // where each flies, and where it sits at the end
 const CD_SHADE = 'rgba(12,21,41,0.35)', CD_EDGE = '#e8e2f0';
 
 const cdOf = () => cb.library ??= { on: false, late: false, turn: 0, n: 0, pages: 0, read: 0, shed: 0, readAt: 0, word: [0, 0], owes: 0, turned: 0, heard: false, hit: 0, stirs: 0, boots: 0, from: [0, 0], left: false, under: null, letter: -1, washes: null, stand: true, blots: [], prints: [], lines: [], quills: [], writes: [], page: null, side: 0, dots: [], ring: null, hatch: null, order: [0, 1, 2], swarm: null, sees: null, plan: 'face', wrote: null };
@@ -53,7 +53,7 @@ const cdHalf = () => cdOf().late ? 1 : 0;
 const cdKept = (x, y, [x0, y0, x1, y1] = CD_FIELD) => [bdHeld(x, x0, x1), bdHeld(y, y0, y1)];
 const cdRand = (a, b) => a + Math.random() * (b - a);
 const cdCanvas = () => { const c = Object.assign(document.createElement('canvas'), { width: STAGE.W, height: STAGE.H }), p = c.getContext('2d'); p.imageSmoothingEnabled = false; p.setTransform(1, 0, 0, 1, -STAGE.X, 0); return p; };          // (as big as the stage, in the arena's measures)
-const cdPaper = (p, n) => blit(p, CD_PIC.ground, 400 * (n - 1), 400, 400, 304 - CD_FOOT, CB.L, CD_FOOT);                      // the page that is turned
+const cdPaper = (p, n) => blit(p, CD_PIC.ground, 0, 400 + (n + 1) * 216, CB.W, 304 - CD_FOOT, CB.L, CD_FOOT);                      // the page that is turned
 const cdRoom = (x, y, pad) => y - pad >= (pad ? CD_FOOT + 2 : 60);                                                           // (inArena) nobody gets into the shelves; what is shot does (it asks without a pad: cbShotStep)
 const cdOn = (e, x, y) => ({ x: bdHeld(x, e.x - CD_BODY[0], e.x + CD_BODY[0]), y: bdHeld(y, e.y - CD_BODY[1], e.y + CD_BODY[1]) });          // where a blow meets it (nearOn)
 const cdHigh = (y, most) => Math.min(most, Math.max(20, y - 62));                                                               // so high up a feather can hang there: the page's picture ends sooner than the game's
@@ -86,7 +86,7 @@ function cdBoots(h) {                                  // Lio writes, whether he
   const [ux, uy] = bdUnit(x - fx, (y - fy) / SS_FLAT), side = (K.left = !K.left) ? 2.6 : -2.6; K.prints.push({ x: Math.round(x + uy * side), y: Math.round(y - ux * side * SS_FLAT), way: (Math.round(Math.atan2(uy, ux) * 8 / Math.PI) + 16) % 16, left: K.left, born: cb.g, read: null }); K.from = [x, y]; K.boots--;
 }
 function cdWriting(halves, y, back, letter = -1) {     // one line of its script, over both columns (a first line stands beside the great letter, if its column begins with one)
-  const at = [], wide = c => c === ' ' ? 3 : CD_WIDE[CD_ORDER.indexOf(c)] + 1; halves.forEach((text, n) => { let x = (n === letter ? [41, 237] : [22, 218])[n] - Math.floor([...text].reduce((w, c) => w + wide(c), 0) / 2); for (const c of text) { at.push(x); x += wide(c); } }); return { text: halves.join(''), y, back, at, upto: back ? CB.R : CB.L, done: null };
+  const at = [], wide = c => c === ' ' ? 3 : CD_WIDE[CD_ORDER.indexOf(c)] + 1; halves.forEach((text, n) => { let x = (n === letter ? [3, 269] : [-13, 253])[n] - Math.floor([...text].reduce((w, c) => w + wide(c), 0) / 2); for (const c of text) { at.push(x); x += wide(c); } }); return { text: halves.join(''), y, back, at, upto: back ? CB.R : CB.L, done: null };
 }
 
 // ---- what writes
@@ -183,7 +183,7 @@ class CdLines {                                        // line after line, over 
   breaks() { this.over = true; this.until = cb.g; for (const j of this.jobs) j.words.done ??= cb.g; }
   marks(ctx) {
     for (const j of this.jobs) {
-      if (!this.shows(j)) continue; const half = j.half - 1, M = j.mark ??= vgRed(avMark([CB.L, j.mid - half, CB.R - 1, j.mid + half - 1], (x, y) => y >= j.mid - half && y < j.mid + half, (x, y, k) => j.back ? x >= CB.R - 1 - 399 * k : x <= CB.L + 399 * k)); M.fill = (cb.g - this.g0 - j.at + this.lead) / this.lead;
+      if (!this.shows(j)) continue; const half = j.half - 1, M = j.mark ??= vgRed(avMark([CB.L, j.mid - half, CB.R - 1, j.mid + half - 1], (x, y) => y >= j.mid - half && y < j.mid + half, (x, y, k) => j.back ? x >= CB.R - 1 - (CB.W - 1) * k : x <= CB.L + (CB.W - 1) * k)); M.fill = (cb.g - this.g0 - j.at + this.lead) / this.lead;
       const x = Math.round(this.front(j)), [a, b] = j.back ? [CB.L, x] : [x, CB.R]; ctx.save(); ctx.beginPath(); ctx.rect(a, j.mid - half, b - a, half * 2); ctx.clip(); M.draw(ctx); ctx.fillStyle = VG_RED; ctx.fillRect(j.back ? b - 1 : a, j.mid - half, 1, half * 2); ctx.restore();
     }
   }
@@ -450,7 +450,7 @@ function cdFloor(ctx) {                                // over the floor, under 
   for (const o of cdAll('marked')) if (o instanceof CdLines) o.marks(ctx); else if (o instanceof CdPage) o.floor(ctx); else o.mark.draw(ctx); for (const l of cdAll('leaf')) l.mark?.draw(ctx); for (const o of cdAll('snail')) o.marks(ctx); ctx.restore();
 }
 function cdWashes(ctx, wide) {                         // at the end the ink runs off, and one sees the stones again, from the pedestal on, with a checker for its edge
-  if (wide > 340) { cbPic(ctx, CD_PIC.ground, 0, 0); return; } const p = glStage('cd-stones'), W = STAGE.W, H = STAGE.H, d = p.createImageData(W, H), px = new Uint32Array(d.data.buffer), cx = CD_STAND[0] - STAGE.X, half = (r, v) => r > Math.abs(v) ? Math.sqrt(r * r - v * v) : -1;
+  if (wide > 400) { cbPic(ctx, CD_PIC.ground, 0, 0); return; } const p = glStage('cd-stones'), W = STAGE.W, H = STAGE.H, d = p.createImageData(W, H), px = new Uint32Array(d.data.buffer), cx = CD_STAND[0] - STAGE.X, half = (r, v) => r > Math.abs(v) ? Math.sqrt(r * r - v * v) : -1;
   for (let y = 0; y < H; y++) { const v = (y - CD_STAND[1]) / 0.8, out = half(wide, v), full = half(wide - 14, v); if (out >= 0) for (let x = Math.max(0, Math.ceil(cx - out)), end = Math.min(W - 1, cx + out); x <= end; x++) if (Math.abs(x - cx) < full || (x + y) % 2 === 0) px[y * W + x] = 0xffffffff; }
   p.putImageData(d, 0, 0); p.globalCompositeOperation = 'source-in'; cbPic(p, CD_PIC.ground, 0, 0); p.globalCompositeOperation = 'source-over'; glLay(ctx, p);
 }
@@ -464,12 +464,12 @@ function cdEnd(e) {
   const K = cb.library; if (!K || !BOSSES[e.boss].library) return; const B = BOSSES[e.boss], [sx, sy] = CD_BEHIND; e.away = e.outside = false; e.before = 0; cbAt(cb.g + 950, () => { if (cb.library === K) cdSays(sx, sy - 62, 'WHO... READS...?', 700); });
   cbAt(cb.g + 150 + B.anims.death[1] * B.anims.death[2] + CB_LIES + B.reveal * B.anims.dissolve[2], () => {
     if (cb.library !== K) return; K.stand = false; K.washes = cb.g; for (const q of K.quills) { q.unseen = true; cdPlays(q.x, q.y, 3, 7); } cdRains(); cbLog('Carved on it: WHOEVER READS, PAYS'); for (const m of cdAll('moth')) m.sits = true;
-    for (let i = 0; i < 16; i++) { const l = new CdLeaf(e, i, sx + cdRand(-30, 30), sy + 4, cdRand(40, 100), sx, sy); l.home([-66, -22, 26, 68, 172, 212, 260, 306][i % 8] + cdRand(-5, 5), [24, 48, 70][i % 3], i * 70); }                       // its pages go back to where they belong
-    for (const l of cdAll('leaf')) if (l.does === 'lies') l.home([-58, -26, 30, 74, 166, 206, 254, 298][l.i % 8], [30, 54, 74][l.i % 3], 300 + l.i % 12 * 60);
+    for (let i = 0; i < 16; i++) { const l = new CdLeaf(e, i, sx + cdRand(-30, 30), sy + 4, cdRand(40, 100), sx, sy); l.home([-131, -72, -7, 50, 190, 244, 309, 371][i % 8] + cdRand(-5, 5), [24, 48, 70][i % 3], i * 70); }                       // its pages go back to where they belong
+    for (const l of cdAll('leaf')) if (l.does === 'lies') l.home([-120, -77, -2, 58, 182, 236, 301, 360][l.i % 8], [30, 54, 74][l.i % 3], 300 + l.i % 12 * 60);
   });
 }
 function cdRains() {                                   // it has held on for a thousand years. Now it lets go
-  const g0 = cb.g, at = Array.from({ length: 76 }, () => [cdRand(CB.L + 10, CB.R - 10), cdRand(100, 298), cdRand(0, 1500)]); bdAdd({ library: 'rain', over: true, until: g0 + 1760 + 4 * CD_STEP, draw: ctx => { for (const [x, y, late] of at) { const ms = cb.g - g0 - late; if (ms < 0 || ms >= 260 + 4 * CD_STEP) continue; const k = Math.min(1, ms / 260); blit(ctx, CD_PIC.drop, (ms < 260 ? Math.min(2, Math.floor(k * 3)) : 8 + Math.floor((ms - 260) / CD_STEP)) * 44, 0, 44, 40, x - 22, y - 30 - 120 * (1 - k * k)); } } });
+  const g0 = cb.g, at = Array.from({ length: 102 }, () => [cdRand(CB.L + 10, CB.R - 10), cdRand(100, 298), cdRand(0, 1500)]); bdAdd({ library: 'rain', over: true, until: g0 + 1760 + 4 * CD_STEP, draw: ctx => { for (const [x, y, late] of at) { const ms = cb.g - g0 - late; if (ms < 0 || ms >= 260 + 4 * CD_STEP) continue; const k = Math.min(1, ms / 260); blit(ctx, CD_PIC.drop, (ms < 260 ? Math.min(2, Math.floor(k * 3)) : 8 + Math.floor((ms - 260) / CD_STEP)) * 44, 0, 44, 40, x - 22, y - 30 - 120 * (1 - k * k)); } } });
 }
 
 // ---- the demo's Lio: he strikes, leaves what is red, and mostly walks through its ink, so that it has something to read

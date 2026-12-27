@@ -55,7 +55,7 @@ const SPOT := 22.0                                     # the ring through which 
 const DEEP := 76.0                                     # as deep as he sinks: all of him
 const FRONT := deg_to_rad(80)                          # what the mirror covers, to either side
 const ROOM := [26.0, 46.0, 26.0, 18.0]                 # px: his feet stay so far off the arena's left, top, right and lower edge
-const PLACES := [Vector2(257, 104), Vector2(-30, 172), Vector2(270, 248), Vector2(-3, 264), Vector2(120, 74), Vector2(143, 270)]      # where
+const PLACES := [Vector2(339, 104), Vector2(-120, 172), Vector2(360, 248), Vector2(-77, 264), Vector2(120, 74), Vector2(157, 270)]      # where
 													   # mirrors rise; the first four, by turns right and left, are the light's
 const AIMS := [600, 500]                               # in the hall: a line is on the ground for so long,
 const AFTER := [430, 330]                              # and the next one comes so long after it
@@ -456,7 +456,7 @@ func _path(hero: Hero) -> PackedVector2Array:
 	var on := last.direction_to(hero.global_position) if last != hero.global_position else Vector2.DOWN
 	var edge := last
 	var floor_ := Stage.WIDE.grow_individual(-8, -38, -8, -6)
-	while floor_.has_point(edge + on * 4.0) and edge.distance_to(last) < 480.0:
+	while floor_.has_point(edge + on * 4.0) and edge.distance_to(last) < 720.0:
 		edge += on * 4.0
 	way.append(edge)
 	for i in way.size() - 1:                           # a column stops it

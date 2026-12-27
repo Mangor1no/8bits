@@ -42,7 +42,7 @@ from .road import FRONT, ground
 from .skeleton import clamp, near
 
 GAP = 84, 156                                       # from here to there it tore itself out of the wall,
-SECTIONS = [(x, x + 42) for x in (-84, -42, 0, 42, 156, 198, 240, 282)]                                        # and what is left of it on the ground they fight on
+SECTIONS = [(x, x + 42) for x in (*range(-210, 84, 42), *range(156, 450, 42))]                                 # and what is left of it on the ground they fight on
 TALL = 92, 84                                       # a picture of the wall: how high it is, and the row its foot is on
 RED = dict(zip('abcdef', 'XXYZ%%'))
 
@@ -228,7 +228,7 @@ def wall(n):
     for y in range(im.height):
         for x in range(im.width):
             if px[x, y][3]:
-                px[x, y] = darker(px[x, y], x + X0, y, side=205, over=54, first=0)
+                px[x, y] = darker(px[x, y], x + X0, y, over=54, first=0)
     return im
 
 

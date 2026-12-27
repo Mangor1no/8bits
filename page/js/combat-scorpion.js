@@ -34,10 +34,10 @@ const SS_PAST = 84, SS_BRAKES = 34, SS_LEAST = 96, SS_SKIDS = 136, SS_LANE = 44,
 const SS_DIGS = [0.105, 0.12], SS_DIVES = [2, 3], SS_BURST = 78, SS_BURIED = 84;                         // px a ms: the ridge; px: so far round it the sand flies up; and so far it covers glass
 const SS_FOLLOWS = [0.0488, 0.0545], SS_SPOTS = [2, 3], SS_BURNT = 33, SS_APART = 84, SS_BEAD = 22, SS_SUN = [60, 11];   // px a ms: a burning spot; so many; so wide, and so far from one another they keep; px from one sheet of its ribbon to the next; where the sun stands
 const SS_TIP = [[-31, -87], [-23, -99], [-1, -104], [22, -100], [31, -88], [23, -77], [0, -73], [-22, -76]];            // its sting, held up to that
-const SS_DRAWS = [0.045, 0.034], SS_FLOATS = [0.0101, 0.0101], SS_SNAPS = 70, SS_PIT = [150, 300];   // px a ms: so fast the sand runs, at the middle and further out, and glass on it; px: there are its pincers; so far it slows down, and so far it runs, from everywhere on the floor
+const SS_DRAWS = [0.045, 0.034], SS_FLOATS = [0.0101, 0.0101], SS_SNAPS = 70, SS_PIT = [150, 345];   // px a ms: so fast the sand runs, at the middle and further out, and glass on it; px: there are its pincers; so far it slows down, and so far it runs, from everywhere on the floor
 const SS_GOBS = [6, 500, 640, 760], SS_GOB = 42;       // what its tail flings out of the funnel: so many, the first after so long, one after the other, so long in the air; so wide
 const SS_COOLS = 180, SS_BURIES = 170, SS_LASTS = [15000, 9000, 5000], SS_MOST = 120;                   // ms: a drawing of glass, five of them till it is cold; ...; then the wind has covered it: a sheet, a lake, a piece of the ribbon; so many pieces
-const SS_WAVE = [14, 13.5, 22, 9], SS_AFTER = 900;                  // px over the ground: where it begins, and so much further with each drawing; so many, as far as the edges of the floor; its crest; ms: then comes another one
+const SS_WAVE = [14, 13.5, 28, 9], SS_AFTER = 900;                  // px over the ground: where it begins, and so much further with each drawing; so many, as far as the edges of the floor; its crest; ms: then comes another one
 const SS_BLOWS = { sting: [36, 0], burn: [15, 0], snip: [27, 0], clap: [51, 14], burst: [66, 18], run: [66, 18], ray: [12, 0], snap: [111, 24], wave: [51, 14], gob: [40, 10] };            // how far, and how high, it throws Lio
 const ssOf = () => cb.dunes ??= { on: false, roused: false, turn: 0, since: 0, walked: false, left: 0, way: [0, 1], from: SS_SPOT, goal: SS_SPOT, at: SS_SPOT, saw: null, laid: null, puffed: 0, turned: 0, spins: 1, post: false, pane: null, mark: null, burnt: 0, sees: null, knows: false,
   glass: [], beads: 0, seen: null, layers: null, ridge: { on: false, x: 0, y: 0, way: [1, 0], last: [0, 0] }, rays: [], tip: SS_SPOT, pit: null, waves: [], sand: bkSnow(SS_PIC.sand) };
@@ -240,7 +240,7 @@ function ssBurning(e, a, ms, step) {
 
 // ---- The Hourglass: all of the sand runs down to it, and he with it; on a sheet of glass he comes slower, as on a raft. Then the glass is turned
 function ssDigsIn(e, a) {
-  const K = ssOf(); K.ridge.on = false; [e.x, e.y] = SS_MIDDLE; ssLooks(e); ssTurned(e); K.pit = { born: cb.g, ended: null, grains: Array.from({ length: 190 }, (_, i) => [Math.random() * 360, 14 + Math.random() * (SS_PIT[1] - 14), 0.8 + Math.random() * 0.45, i % 3]) }; ssBurst(e.x, e.y); cb.shake = { from: cb.real, ms: 500, amp: 3 }; a.flung = 0; K.mark = ssDisc(e.x, e.y, SS_SNAPS); K.mark.fill = 1; ssEnter(e, a, 'draws');
+  const K = ssOf(); K.ridge.on = false; [e.x, e.y] = SS_MIDDLE; ssLooks(e); ssTurned(e); K.pit = { born: cb.g, ended: null, grains: Array.from({ length: 240 }, (_, i) => [Math.random() * 360, 14 + Math.random() * (SS_PIT[1] - 14), 0.8 + Math.random() * 0.45, i % 3]) }; ssBurst(e.x, e.y); cb.shake = { from: cb.real, ms: 500, amp: 3 }; a.flung = 0; K.mark = ssDisc(e.x, e.y, SS_SNAPS); K.mark.fill = 1; ssEnter(e, a, 'draws');
 }
 function ssFlings(e, a) {                              // its tail is out of the sand still, and full of molten glass: at him, and at where he runs to, in turn
   const h = cb.hero, [hx, hy] = a.flung % 2 ? bdAhead(h, 700) : [h.x, h.y], [tx, ty] = SS_TIP[e.view ?? 2]; a.flung++; ssGob(e.x + tx * 0.6, e.y, -ty * 0.7, ...avKept([CB.L + 18, 48, CB.R - 18, 283], hx, hy).map(Math.round), SS_GOBS[3]);
@@ -313,8 +313,8 @@ function ssFloor(ctx) {                                // over the floor, under 
   const K = cb.dunes; if (!K?.on) return; const sand = K.sand.seen(); cbPic(ctx, SS_PIC.desert); if (sand) ctx.drawImage(sand, CB.L, 0); for (const o of cb.objs) if (o.dunes === 'hole' && o.until > cb.g) o.floor(ctx); ssFunnel(ctx, K.pit);
   const R = K.ridge; if (R.on) blit(ctx, SS_PIC.ridge, Math.floor(cb.g / 66) % 4 * 104, ssRow(R) * 80, 104, 80, Math.round(R.x) - 52, Math.round(R.y) - 46); ssPanes(ctx); K.rays.forEach((q, i) => bkOnSnow(ctx, SS_PIC.spot, (Math.floor(cb.g / 66) + i) % 4 * 104, 0, 104, 64, Math.round(q.at[0]) - 52, Math.round(q.at[1]) - 34));
   for (const W of K.waves) if (cb.g >= W.born) { const f = Math.min(SS_WAVE[2] - 1, Math.floor((cb.g - W.born) / SS_STEP)); blit(ctx, SS_PIC.wave, f % 6 * 640, Math.floor(f / 6) * 271, 640, 271, W.x - 320, W.y - 137); }
-  for (let i = 0; i < 16; i++) {                       // wisps of sand, low over the floor
-    const way = hash01(i) * 470 + cb.g * (0.046 + 0.042 * hash01(i + 9)), n = Math.floor(way / 470), x = Math.round(CB.R + 30 - way % 470), y = Math.round(48 + 250 * hash01(i * 7 + n) + 4 * Math.sin(cb.g * 0.0016 + i)); ctx.fillStyle = SS_WISPS[i % 2]; ctx.fillRect(x, y, 7, 1); ctx.fillRect(x + 9, y + 1, 4, 1); ctx.fillRect(x + 15, y, 2, 1);
+  for (let i = 0; i < 22; i++) {                       // wisps of sand, low over the floor
+    const way = hash01(i) * 610 + cb.g * (0.046 + 0.042 * hash01(i + 9)), n = Math.floor(way / 610), x = Math.round(CB.R + 30 - way % 610), y = Math.round(48 + 250 * hash01(i * 7 + n) + 4 * Math.sin(cb.g * 0.0016 + i)); ctx.fillStyle = SS_WISPS[i % 2]; ctx.fillRect(x, y, 7, 1); ctx.fillRect(x + 9, y + 1, 4, 1); ctx.fillRect(x + 15, y, 2, 1);
   } for (const o of cb.objs) if (o.dunes === 'gust' && o.until > cb.g) o.floor(ctx); K.mark?.draw(ctx); for (const o of cb.objs) if (o.dunes === 'gob') o.ring.draw(ctx);
 }
 function ssFunnel(ctx, P) {                            // all the sand runs round and down to the middle: short streaks, along the way it runs

@@ -263,11 +263,11 @@ function bkSays(x, y, text, holds = 1100, theirs = false) {             // the f
 
 // ---- the ground: night, and snow. It is trodden down where they walk, and it snows into the prints
 function bkSnow(path = BK_PIC.snow) {
-  const p = Object.assign(document.createElement('canvas'), { width: CB.W, height: CB.H }).getContext('2d'), S = { laid: false, prints: [], steps: new Map() }, lay = ([x, y, w], half, deep = 1) => { for (let j = -deep; j <= deep; j++) { const r = deep > 1 ? Math.round(w * Math.sqrt(1 - (j / (deep + 0.4)) ** 2)) : w > 1 && j ? w - 1 : w; p.drawImage(img(path), half * CB.W + x - CB.L - r, y + j, 2 * r + 1, 1, x - CB.L - r, y + j, 2 * r + 1, 1); } };
+  const p = Object.assign(document.createElement('canvas'), { width: CB.W, height: CB.H }).getContext('2d'), S = { laid: false, prints: [], steps: new Map() }, lay = ([x, y, w], half, deep = 1) => { for (let j = -deep; j <= deep; j++) { const r = deep > 1 ? Math.round(w * Math.sqrt(1 - (j / (deep + 0.4)) ** 2)) : w > 1 && j ? w - 1 : w; p.drawImage(img(path), half * 640 + x + 200 - r, y + j, 2 * r + 1, 1, x - CB.L - r, y + j, 2 * r + 1, 1); } };
   S.treads = (x, y, w) => { if (S.laid && x > CB.L + 4 && x < CB.R - 5 && y > 36 && y < CB.H - 2) { S.prints.push([x, y, w, cb.g]); lay(S.prints.at(-1), 1); } };
   S.turns = (x, y, r) => { if (S.laid && y > 36) lay([Math.round(x), Math.round(y), Math.round(r)], 1, Math.max(1, Math.floor(r * 0.6))); };             // (a round spot of the other half, for good)
   S.clears = there => { S.prints = S.prints.filter(q => { const goes = there(q[0], q[1]); if (goes) lay(q, 0); return !goes; }); };
-  S.seen = () => { const im = img(path); if (!S.laid && ready(im)) { S.laid = true; p.drawImage(im, 0, 0, CB.W, CB.H, 0, 0, CB.W, CB.H); } while (S.prints.length && cb.g - S.prints[0][3] > BK_COLD) lay(S.prints.shift(), 0); return S.laid ? p.canvas : null; }; return S;
+  S.seen = () => { const im = img(path); if (!S.laid && ready(im)) { S.laid = true; p.drawImage(im, CB.L + 200, 0, CB.W, CB.H, 0, 0, CB.W, CB.H); } while (S.prints.length && cb.g - S.prints[0][3] > BK_COLD) lay(S.prints.shift(), 0); return S.laid ? p.canvas : null; }; return S;
 }
 function bkTreads(who, every, apart, wide, S = bkOf().snow) {           // one print after the other, left and right
   const last = S.steps.get(who) ?? [who.x, who.y, 1], dx = who.x - last[0], dy = who.y - last[1]; if (S.steps.has(who) && Math.hypot(dx, dy) < every) return; S.steps.set(who, [who.x, who.y, -last[2]]);

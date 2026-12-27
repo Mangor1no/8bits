@@ -636,13 +636,12 @@ def drift(x, y):
 
 EDGE = 33                                           # where the snow ends and the sky begins
 CRAG = ((30, 28, 58), (44, 42, 78), (58, 56, 98), (76, 74, 120), (98, 98, 146))
-CRAGS = [                                           # the rocks round it, from the back to the front: the middle of its foot, half its width, its height, which one
+CRAGS = [                                           # the rocks: behind it, along the edge of the sky, and before it, low ones. None beside it (lib/wide.py). The middle of its foot, half its width, its height, which one
     (-262, 40, 30, 40, 5), (-214, 44, 34, 58, 2), (-160, 40, 26, 34, 8), (-116, 42, 22, 26, 3), (-46, 40, 16, 12, 9), (24, 41, 21, 17, 1), (184, 43, 13, 9, 4), (224, 40, 15, 14, 6),
     (286, 42, 18, 15, 2), (348, 42, 24, 30, 7), (398, 44, 32, 50, 1), (452, 42, 28, 42, 9), (500, 40, 30, 60, 3),
-    (-104, 84, 23, 38, 6), (346, 90, 25, 46, 4), (-160, 104, 36, 66, 1), (402, 112, 38, 74, 8), (-236, 120, 44, 84, 9), (478, 134, 44, 86, 2), (-94, 134, 13, 16, 2), (333, 140, 12, 14, 5),
-    (-122, 172, 28, 44, 4), (358, 182, 30, 50, 3), (-186, 196, 42, 78, 7), (424, 204, 42, 72, 6), (-97, 214, 16, 21, 5), (336, 222, 15, 22, 9), (-140, 246, 34, 58, 3), (376, 254, 36, 62, 1),
-    (-214, 276, 46, 80, 6), (456, 284, 48, 84, 4), (-102, 288, 21, 30, 8), (342, 296, 22, 34, 7), (-152, 322, 38, 56, 2), (398, 330, 40, 58, 5), (-70, 326, 22, 25, 1), (-26, 322, 19, 17, 6),
-    (26, 332, 24, 21, 9), (76, 326, 17, 14, 4), (124, 334, 23, 18, 2), (170, 326, 18, 15, 7), (216, 332, 24, 24, 5), (262, 324, 19, 18, 3), (306, 328, 23, 27, 8)]
+    (-258, 330, 26, 26, 6), (-208, 326, 21, 17, 4), (-158, 332, 25, 24, 2), (-112, 325, 18, 15, 7), (-70, 330, 22, 20, 1), (-26, 324, 19, 16, 6),
+    (26, 332, 24, 20, 9), (76, 326, 17, 14, 4), (124, 334, 23, 18, 2), (170, 326, 18, 15, 7), (216, 332, 24, 22, 5), (262, 324, 19, 16, 3), (306, 330, 23, 21, 8), (354, 325, 18, 15, 1),
+    (400, 332, 25, 23, 5), (448, 326, 20, 17, 9), (498, 331, 27, 25, 2)]
 
 
 def ridge(x, seed, rough):
@@ -758,7 +757,7 @@ def _peak():
             sky.discard((x, y))
     for one in sorted(CRAGS, key=lambda q: q[1]):
         crag(put, *one)
-    return {(x, y): darker(c, x, 0, side=205, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=52) for (x, y), c in res.items()}, trod
+    return {(x, y): darker(c, x, 0, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=52) for (x, y), c in res.items()}, trod
 
 
 def peak():
@@ -770,7 +769,7 @@ def peak():
 
 
 def ground():
-    """What is fought on, 400 px of it: as it lies there, and trodden down."""
+    """What is fought on, as far as he can walk: as it lies there, and trodden down."""
     seen, trod = _peak()
     im = Image.new('RGBA', ((RIGHT - LEFT) * 2, FOOT))
     px = im.load()

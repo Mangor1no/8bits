@@ -1,8 +1,8 @@
-"""The dead field before the Hollow Gate (keeper-21-ground.png), as wide as every arena is (lib/wide.py) and in the fights' measures: x = 120 is the middle, and Lio walks from x -80 to 320.
+"""The dead field before the Hollow Gate (keeper-21-ground.png), as wide as every arena is (lib/wide.py) and in the fights' measures: x = 120 is the middle, and it goes on to both sides as far as one sees.
 
-The story: "A dead field. A black stone gate on the horizon. Lio walks toward it alone. Each stage he clears stays dark." So the sky lies low on it all round. Somebody ploughed it once, and nobody has
-harvested it: beside the way there is still what stood there last. The fences have fallen in, the trees are bare, a scarecrow is left, and the lantern posts are out. One man's footprints lead to the
-gate, and none back.
+The story: "A dead field. A black stone gate on the horizon. Lio walks toward it alone. Each stage he clears stays dark." So the sky lies low on it. Somebody ploughed it once, and nobody has harvested it:
+along its far edge and at our feet there is still what stood there last. All that stands, stands at that far edge, behind the fight: bare trees, a scarecrow, and lantern posts that are out. One man's
+footprints lead to the gate, and none back.
 """
 import math
 import random
@@ -19,7 +19,7 @@ from .palette import PAL
 from .skeleton import clamp, near
 
 FAR, GATE = 44, 88                                  # the rows where the field begins, and where the gate stands on it
-SIDES = -98, 338                                    # where the fences ran
+PLOUGHED = 62, 300                                  # above that row and below that one the furrows are still seen
 NIGHT = PAL['n']
 EARTH = {'0': (52, 46, 66), '1': (68, 61, 82), '2': (82, 75, 95), '3': (94, 86, 106), '4': (111, 102, 121), '5': (134, 124, 140), '6': (158, 148, 158)}
 STONE = {'0': (14, 11, 23), '1': (25, 20, 38), '2': (39, 33, 56), '3': (58, 50, 80), '4': (86, 76, 112), '5': (124, 112, 154)}
@@ -55,8 +55,8 @@ FOREST = [(18, 1.0, 1), (43, .7, 2), (196, .8, 3), (222, 1.15, 4), (61, .5, 5), 
           (258, .6, 19), (290, .95, 20), (331, .6, 22), (356, 1.15, 23), (399, .75, 24), (434, .5, 25), (467, 1.2, 26), (501, .7, 27)]
 BOOT = ['.111.', '11111', '11111', '11111', '.1111', '..44.', '.111.', '.111.', '..44.']
 STEPS = [(120 + 9 * math.sin(m * .42) * min(1, m / 5), 98 + m * 12.4, m % 2) for m in range(21)]                                                    # his, on his way there: the left, the right
-BARE = [(-168, 150, 88, 3), (-238, 236, 98, 7), (-142, 330, 84, 5), (456, 120, 80, 8), (432, 292, 92, 12), (506, 210, 92, 2)]                       # trees that stand near: where, how high, which
-POSTS = [(-116, 206), (356, 108), (370, 340)]                                                                                                       # lanterns that nobody lights
+BARE = [(-240, 52, 88, 7), (-166, 50, 76, 3), (-22, 49, 58, 5), (268, 49, 60, 8), (398, 51, 80, 12), (486, 52, 86, 2)]                              # trees that stand at its far edge: where, how high, which
+POSTS = [(-112, 51), (206, 50), (340, 51)]                                                                                                          # lanterns that nobody lights
 
 
 class Field:
@@ -75,13 +75,11 @@ class Field:
                 for a, ch in enumerate(line[::-1] if left else line):
                     if ch in EARTH:
                         self.p(near(x + (-7 if left else 3)) + a, near(y) + b, EARTH[ch])
-        self.grass(8, 64, 6, 234, 302)              # what is left of it, where they fight
-        self.stones(18, 26, 4, 234, 300)
-        self.grass(41, 210, X0, X0 + WIDE, Y0 + HIGH, beside=True)
-        self.stones(43, 70, X0, X0 + WIDE, Y0 + HIGH, beside=True)
-        stands = [(y, self.tree, (x, y, high, seed)) for x, y, high, seed in BARE] + [(y, self.post, (x, y)) for x, y in POSTS] + [(188, self.scarecrow, (394, 188))]
-        for n, x in enumerate(SIDES):
-            stands += [(y, self.rail, (x, y, n)) for y in range(66, 372, 26)]
+        self.grass(8, 210, X0, X0 + WIDE, PLOUGHED[1])          # what is left of it, where they fight
+        self.stones(18, 84, X0, X0 + WIDE, PLOUGHED[1])
+        self.grass(41, 130, X0, X0 + WIDE, Y0 + HIGH, corn=True)
+        self.stones(43, 30, X0, X0 + WIDE, Y0 + HIGH, corn=True)
+        stands = [(y, self.tree, (x, y, high, seed)) for x, y, high, seed in BARE] + [(y, self.post, (x, y)) for x, y in POSTS] + [(53, self.scarecrow, (-62, 53))]
         for _, what, at in sorted(stands, key=lambda s: s[0]):
             what(*at)
 
@@ -124,8 +122,8 @@ class Field:
     @staticmethod
     def ploughed(x, y):
         """Where it was ploughed, and between two furrows: 0 to 1. They come nearer to each other the further away they are."""
-        out = max(SIDES[0] - 6 - x, x - SIDES[1] - 6)
-        if out < 7 * math.sin(y * .09) + 5 * math.sin(y * .23 + 1) or y < FAR + 5:
+        out = max(PLOUGHED[0] - y, y - PLOUGHED[1])
+        if out < 3 * math.sin(x * .061) + 2 * math.sin(x * .143 + 1) or y < FAR + 5 or y < GATE and abs(x - 120) < 78:
             return None
         far = (y + 2.2 * math.sin(x * .021) + 1.1 * math.sin(x * .067 + 2) - FAR) / 308
         return (15.5 * math.log(1 + 5.6 * max(0, far))) % 1
@@ -161,13 +159,13 @@ class Field:
                             self.p(last[0] + m, near(last[1] - h + (y - last[1]) * m / (x - last[0])), WOOD[1])
             last = x, y
 
-    def grass(self, seed, many, left, right, foot, beside=False):
+    def grass(self, seed, many, left, right, foot, corn=False):
         rnd = random.Random(seed)
         for n in range(many):
-            x, y = rnd.randrange(left, right), rnd.randrange(FAR + 8, foot)
-            if beside and -2 < x < 242 or abs(x - 120) < 62 and y < GATE + 8 or any(abs(x - a) < 11 and abs(y - b) < 8 for a, b, _ in STEPS):
+            x, y = rnd.randrange(left, right), rnd.randrange(PLOUGHED[1] + 4 if corn else FAR + 8, foot)
+            if abs(x - 120) < 62 and y < GATE + 8 or any(abs(x - a) < 11 and abs(y - b) < 8 for a, b, _ in STEPS):
                 continue
-            tall = beside and self.ploughed(x, y) is not None                                                                                       # (that was corn)
+            tall = corn                             # (nobody has cut it)
             for m in range(rnd.choice((3, 4, 5, 6) if tall else (2, 3, 4, 5))):
                 lean, high = rnd.uniform(-.7, .7), rnd.randrange(6, 12) if tall else rnd.randrange(3, 7)
                 for h in range(high):
@@ -177,18 +175,18 @@ class Field:
                     for a, b in ((1, 0), (2, 1), (2, 2)):
                         self.p(q + (a if lean > 0 else -a), y - high + b, EARTH['5'])
 
-    def stones(self, seed, many, left, right, foot, beside=False):
+    def stones(self, seed, many, left, right, foot, corn=False):
         rnd = random.Random(seed)
         for n in range(many):
-            x, y, r = rnd.randrange(left, right), rnd.randrange(FAR + 14, foot), rnd.choice((1.6, 2.2, 3, 4.6) if beside else (1.6, 2.2, 3))
-            if beside and -4 < x < 244 or abs(x - 120) < 56 and y < GATE + 6 or any(abs(x - a) < 11 and abs(y - b) < 8 for a, b, _ in STEPS):
+            x, y, r = rnd.randrange(left, right), rnd.randrange(PLOUGHED[1] + 6 if corn else FAR + 14, foot), rnd.choice((1.6, 2.2, 3, 4.6) if corn else (1.6, 2.2, 3))
+            if abs(x - 120) < 56 and y < GATE + 6 or any(abs(x - a) < 11 and abs(y - b) < 8 for a, b, _ in STEPS):
                 continue
             for a in range(-7, 8):
                 for b in range(-5, 6):
                     if math.hypot(a / 1.4, b) < r:
                         self.p(x + a, y + b, EARTH['5' if a + b < -r * .7 else '4' if a + b < r * .4 else '1'])
 
-    # ---- what stands beside the field
+    # ---- what stands at its far edge
     def shade(self, x, foot, half, deep=4):
         for b in range(-deep, deep + 1):
             for a in range(-half, half + 1):
@@ -198,31 +196,6 @@ class Field:
     def tree(self, cx, foot, high, seed):
         self.shade(cx + 6, foot + 1, 25, 6)
         bare(lambda x, y, t: self.p(x, y, WOOD[t]), cx, foot, high, seed)
-
-    def rail(self, x, y, n):
-        """A post of the fence, and what is still left between it and the last one, further off."""
-        k = (y - 66) // 26
-        x += near((mess(k, n, 2) - .5) * 5)
-        gone, lean = mess(k, n, 6) < .2, (mess(k, n, 9) - .5) * (9 if mess(k, n, 13) < .4 else 2)
-        if mess(k, n, 21) > .34 and k:              # the bars to the last one, seen along them: one has come off at one end and lies there
-            for b, off in enumerate((-1, 2)):
-                falls = b == 1 and mess(k, n, 23) < .5
-                for m in range(26):
-                    a = near(off + (0 if not falls else (13 if n else -13) * m / 25))
-                    h = 11 - 5 * b if not falls else near((11 - 5 * b) * (1 - m / 25))
-                    for w in range(2):
-                        self.p(x + a + w, y - 26 + m - h, WOOD[4 - w - (falls and 1)])
-        high = 5 if gone else 17
-        self.shade(x + 3, y, 7, 2)
-        for h in range(high):
-            q = x + near(lean * h / 17)
-            for w in range(-3, 4):
-                if abs(w) < 3 or 0 < h < high - 1:
-                    c = 0 if abs(w) == 3 or h == high - 1 and (w + h) % 2 and gone else 4 if w == -2 else 3 if w < 1 else 2 if w < 2 else 1
-                    self.p(q + w, y - h, WOOD[c])
-        if not gone:
-            for w in range(-2, 3):
-                self.p(x + near(lean) + w, y - high, WOOD[5 if w < 1 else 4])
 
     def post(self, x, foot):
         """Nobody lights it: a pole, an arm, and a lantern that hangs from it."""
@@ -294,7 +267,7 @@ def ground(k):
     for j in range(HIGH):
         for i in range(WIDE):
             x, y = i + X0, j + Y0
-            px[i, j] = darker(px[i, j], x, y, side=205, over=68 if y < FAR else 58, first=0)
+            px[i, j] = darker(px[i, j], x, y, over=68 if y < FAR else 58, first=0)
     im.alpha_composite(gate(k), (-X0, -Y0 - UP))
     for j in range(HIGH):                           # (the Night is a window: whoever shows this puts the stars there)
         for i in range(WIDE):

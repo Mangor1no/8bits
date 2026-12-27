@@ -95,13 +95,17 @@ class Night extends Node2D:
 		for c in candles:
 			pools.append(Vector3(c.global_position.x, c.global_position.y, Candle.POOL * c.glow()))
 		var n := pools.size()
-		pools.resize(4)
+		pools.resize(8)
 		var now := {"middle": middle, "comes": 0.0 if began < 0 else (t - began) * COMES, "dawn": dawn, "goes": 0.0 if ended < 0 else maxf(0.1, (t - ended) * COMES),
 			"deep": deep, "pools": pools, "n": n, "from": beam_from, "way": beam_way, "spread": spread, "far": beam}
 		for k in now:
 			material.set_shader_parameter(k, now[k])
 		for s: Sprite2D in columns:
 			s.material.set_shader_parameter("tod", 2 if at(s.position) else 0)
+		if ended >= 0:                                 # wherever it is day again mother's candle burns again
+			for c in candles:
+				if not at(c.global_position):
+					c.burns()
 		var hero := get_tree().get_first_node_in_group("hero") as Hero
 		if hero:
 			hero.sprite.material.set_shader_parameter("tod", 2 if at(hero.global_position) and light_at(hero.global_position) == null else 0)
@@ -182,7 +186,7 @@ class Candle extends Actor:
 	func _process(_dt: float) -> void:
 		var ms := Game.now() - since
 		if lit:
-			sprite.frame = 8 if Game.now() < low_until else 8 + ms / STEP if ms < 3 * STEP else (Game.now() / 125 + int(position.x)) % 4
+			sprite.frame = 8 if Game.now() < low_until else 8 + ms / STEP if ms < 3 * STEP else posmod(Game.now() / 125 + int(position.x), 4)
 		else:
 			sprite.frame = 5 + ms / 125 % 3 if ms < COLD else 4
 		if warm() and not is_in_group("foe"):
@@ -415,7 +419,7 @@ class Heap extends Actor:
 
 	func _physics_process(_dt: float) -> void:
 		if jumped < 0:
-			sprite.frame = (Game.now() / 125 + int(position.x)) % 4
+			sprite.frame = posmod(Game.now() / 125 + int(position.x), 4)
 			return
 		var ms := Game.now() - jumped
 		sprite.frame = sprite.hframes + (0 if ms < LEAPS - STEP else 1 if ms < LEAPS else 2 + (ms - LEAPS) / STEP % 2)
@@ -530,9 +534,9 @@ class Sparks extends Node2D:
 
 class Eyes extends Node2D:
 	## Pairs of them, in the dark along the walls and under the trees. They open one after another, blink, and watch Lio; from light, and from him, they shrink.
-	const PLACES := [Vector2(-50, 64), Vector2(24, 46), Vector2(92, 44), Vector2(164, 46), Vector2(222, 58), Vector2(292, 72), Vector2(-112, 120), Vector2(-96, 206), Vector2(-118, 268),
-		Vector2(350, 110), Vector2(338, 190), Vector2(356, 262), Vector2(-62, 128), Vector2(302, 150), Vector2(-20, 296), Vector2(74, 294), Vector2(172, 290), Vector2(262, 292),
-		Vector2(60, 108), Vector2(190, 190)]
+	const PLACES := [Vector2(-106, 64), Vector2(-8, 46), Vector2(83, 44), Vector2(179, 46), Vector2(256, 58), Vector2(349, 72), Vector2(-189, 120), Vector2(-167, 206),
+		Vector2(-197, 268), Vector2(426, 110), Vector2(410, 190), Vector2(434, 262), Vector2(-122, 128), Vector2(362, 150), Vector2(-66, 296), Vector2(59, 294),
+		Vector2(189, 290), Vector2(309, 292), Vector2(40, 108), Vector2(213, 190)]
 	const CELL := Vector2(15, 9)
 
 	var night: Night

@@ -18,8 +18,8 @@ const CHAIRS := [72, 96, 120, 144, 168]
 const SEAT := 67.0                                     # they stand behind the table
 const TABLE := Vector2(120, 86)
 const PLINTH := Vector2(120, 26)
-const EYES := [[17, 33, 0], [39, 36, 0], [64, 38, 0], [176, 38, 1], [201, 36, 1], [223, 33, 1], [-54, 18, 0], [-28, 20, 0], [268, 20, 1], [294, 18, 1]]          # the windows: where, and which way their house leans
-const HOUSES := [[-80, 34, 72, 34], [-8, 34, 64, 48], [184, 34, 64, 48], [248, 34, 72, 34], [56, 34, 128, 52]]          # where nobody goes: the last is the table
+const EYES := [[17, 33, 0], [39, 36, 0], [64, 38, 0], [176, 38, 1], [201, 36, 1], [223, 33, 1], [-54, 18, 0], [-28, 20, 0], [268, 20, 1], [294, 18, 1], [-115, 17, 0], [-86, 19, 0], [326, 19, 1], [355, 17, 1], [-188, 17, 0], [-157, 19, 0], [397, 19, 1], [428, 17, 1]]          # the windows: where, and which way their house leans
+const HOUSES := [[Stage.LEFT, 34, -8 - Stage.LEFT, 34], [-8, 34, 64, 48], [184, 34, 64, 48], [248, 34, Stage.RIGHT - 248, 34], [56, 34, 128, 52]]          # where nobody goes: the last is the table
 
 
 static func picture(name: String, cell: Vector2i, foot: Vector2i) -> Sprite2D:
@@ -377,10 +377,10 @@ class Table extends Sprite2D:
 class Guest extends Node2D:
 	## One of them. It has its back to Lio and goes; whoever gets to it before it is out of the picture has asked, and it stays.
 	enum { SITS, SLIPS, STANDS, GOES, TURNS, FLIES }
-	const FAST := 20.0                                 # px a second
+	const FAST := 25.0                                 # px a second
 	const NEAR := 15.0                                 # px, over the ground: so near he has to come
 	const WAITS := 900                                 # ms: it stands there first
-	const WAY := [112.0, 124.0, 124.0]                 # px: from where it stands to where it is out of the picture: down, left, right
+	const WAY := [140.0, 200.0, 200.0]                 # px: from where it stands to where it is out of the picture: down, left, right
 	const RISES := 480                                 # ms: its colours, from its feet up
 	const LEAVES := [Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2.UP]
 	var it: LiosDoubt
@@ -485,7 +485,7 @@ class Guest extends Node2D:
 	func _process(_dt: float) -> void:
 		var ms := Game.now() - since
 		var goes := does == GOES or does == SLIPS
-		var col := 1 + ms / 100 % 8 if goes else 0
+		var col := 1 + ms / (80 if does == GOES else 100) % 8 if goes else 0
 		var h := 0                                     # so many rows of it have their colours back
 		match does:
 			TURNS:

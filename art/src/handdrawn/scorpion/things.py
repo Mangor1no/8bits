@@ -17,7 +17,7 @@ element; where its hot sting or its burning glass meets the sand, that turns to 
     sprites/enemies/sandshade-scorpion-shade.png    itself, as one sees it through the glass: in cells of 176 x 136, its foot at (88, 92): eight ways, a loop of 4
     sprites/enemies/sandshade-scorpion-hole.png     where it went in or came out, in cells of 112 x 64, its middle at (56, 30): how it fills again, five drawings
     sprites/enemies/sandshade-scorpion-pit.png      the funnel, in cells of 208 x 116, its middle at (104, 56): it opens (3), and it runs (a loop of 6)
-    sprites/enemies/sandshade-scorpion-wave.png     the ring of sand that bursts out of it, over all that is seen, in cells of 640 x 271, its middle at (320, 137): 22 drawings (WAVE)
+    sprites/enemies/sandshade-scorpion-wave.png     the ring of sand that bursts out of it, over all that is seen, in cells of 640 x 271, its middle at (320, 137): 30 drawings (WAVE)
     sprites/enemies/sandshade-scorpion-shard.png    a splinter of glass, in cells of 14 x 14: four of them; they turn (4), and lie there (2)
     sprites/enemies/sandshade-scorpion-spot.png     where the sun burns, in cells of 104 x 64, its middle at (52, 34), a loop of 4
     sprites/enemies/sandshade-scorpion-word.png     what one hears, letter by letter (WORD), in cells of 22 x 26, its foot at (11, 20), two drawings each
@@ -515,7 +515,7 @@ def pit(i):
     return relief(208, 116, 104, 56, high, least=.3, steps=(.22, .5, .7, .86, .955))
 
 
-WAVE = [14 + 13.5 * i for i in range(22)]           # px from the middle, over the ground: there its crest is, drawing by drawing, to the edges of the floor
+WAVE = [14 + 13.5 * i for i in range(30)]           # px from the middle, over the ground: there its crest is, drawing by drawing, to the edges of the floor
 
 
 def wave(i):
@@ -672,12 +672,11 @@ EDGE = 33
 SKY = [(66, 38, 66), (96, 50, 74), (124, 62, 82), (150, 74, 88), (186, 98, 92), (216, 130, 100), (238, 170, 120), (250, 206, 150)]              # from high up down to the horizon
 STONE = ((58, 34, 48), (94, 54, 62), (134, 82, 78), (174, 116, 98), (212, 160, 128))
 SUN = 60, 11
-# table mountains, that stand beside it: their middle, their foot, half as wide, as high, and a seed. Below them a slope of rubble in steps, over it the bare cliff with its cracks, on top a cap
-BUTTES = [(-226, 88, 62, 62, 3), (-150, 78, 30, 34, 9), (-246, 184, 66, 84, 5), (-162, 176, 40, 50, 2), (-232, 282, 66, 74, 8), (-146, 262, 24, 26, 4), (-178, 356, 60, 54, 6),
-          (392, 82, 36, 42, 7), (470, 98, 58, 70, 1), (412, 188, 48, 62, 4), (510, 204, 62, 88, 6), (384, 264, 27, 30, 3), (466, 292, 62, 70, 9), (412, 356, 54, 48, 5)]
-ROCKS = [(-62, 42, 18, 14), (-24, 39, 9, 7), (26, 41, 21, 17), (96, 38, 8, 6), (150, 39, 11, 8), (204, 41, 13, 9), (262, 42, 19, 16), (302, 40, 12, 10),                 # at the edge of the sky,
-         (-94, 62, 14, 13), (-98, 122, 18, 22), (-88, 176, 8, 8), (-97, 226, 16, 17), (-90, 290, 12, 12), (330, 66, 11, 11), (336, 128, 17, 21), (328, 188, 9, 9), (338, 238, 18, 22), (331, 292, 11, 11),
-         (-70, 322, 26, 24), (-18, 330, 22, 22), (36, 324, 15, 15), (84, 334, 27, 25), (140, 326, 14, 14), (190, 332, 24, 25), (246, 325, 18, 17), (298, 330, 25, 26)]         # beside what is fought on, and before it
+# table mountains, far behind it: their middle, their foot, half as wide, as high, and a seed. Below them a slope of rubble in steps, over it the bare cliff with its cracks, on top a cap
+BUTTES = [(-238, 47, 44, 44, 3), (-150, 44, 26, 27, 9), (366, 45, 30, 31, 7), (452, 47, 46, 47, 1)]
+ROCKS = [(-196, 41, 10, 7), (-104, 42, 15, 11), (-62, 42, 18, 14), (-24, 39, 9, 7), (26, 41, 21, 17), (96, 38, 8, 6), (150, 39, 11, 8), (204, 41, 13, 9), (262, 42, 19, 16), (302, 40, 12, 10), (410, 41, 9, 7), (508, 42, 14, 10),        # at the edge of the sky,
+         (-262, 328, 22, 19), (-212, 334, 27, 24), (-160, 325, 17, 15), (-116, 332, 23, 21), (-70, 324, 18, 16), (-18, 330, 22, 20), (36, 324, 15, 14), (84, 334, 27, 24), (140, 326, 14, 13), (190, 332, 24, 22), (246, 325, 18, 16),
+         (298, 330, 25, 22), (348, 324, 15, 14), (396, 333, 26, 24), (450, 326, 18, 16), (500, 331, 24, 22)]                                                                                               # and before it, low ones. None beside it (lib/wide.py)
 
 
 def _crests():
@@ -862,7 +861,7 @@ def _desert():
                 res[p] = c
                 trod.pop(p, None)
                 sky.discard(p)
-    return {(x, y): darker(c, x, y, side=205, over=64, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=52) for (x, y), c in res.items()}, trod
+    return {(x, y): darker(c, x, y, over=64, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=52) for (x, y), c in res.items()}, trod
 
 
 def desert():

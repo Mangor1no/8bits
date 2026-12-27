@@ -42,7 +42,7 @@ const RUN := 216.0                                     # and as it drives
 const NEAR := Vector2(116, 88)                         # px: its arms are after who is no further off than this
 const ROOM := [52.0, 74.0, 52.0, 24.0]                 # its middle stays so far off the arena's left, top, right and lower edge
 const OUTSIDE := 92.0                                  # px beyond the edge nothing is seen of it any more
-const FLOOR := Rect2(Stage.LEFT + 12, 46, Stage.WIDE.size.x - 24, 246)
+const FLOOR := Rect2(Stage.LEFT + 12, 46, Stage.BROAD - 24, 246)
 const LANE := 17.0                                     # px: half as wide as its way
 const ARM := 17.0                                      # and an arm's
 const BODY := [-27.0, 46.0]                            # from its hind wheels to its hands
@@ -509,7 +509,7 @@ func _aims(hero: Hero) -> void:
 		if absf(off) < 15.0:
 			y = c.get_center().y + (15.0 if off >= 0.0 else -15.0)
 	var a := Vector2(_beyond(), y)
-	var b := Vector2(Stage.MIDDLE - side * 34.0, y) if more == 0 else Vector2(a.x - side * (Stage.WIDE.size.x + 2.0 * OUTSIDE + (TAIL * APART if roused else 0.0)), y)
+	var b := Vector2(Stage.MIDDLE - side * 34.0, y) if more == 0 else Vector2(a.x - side * (Stage.BROAD + 2.0 * OUTSIDE + (TAIL * APART if roused else 0.0)), y)
 	global_position = a
 	aim = 0 if side < 0.0 else 4
 	var p := road.progress
@@ -875,7 +875,7 @@ func clear_of(to: Vector2) -> Vector2:
 			var off := Vector2(x, y)
 			var at := global_position + off
 			var toes := to - off
-			if off.length() >= least or not Rect2(Stage.LEFT + 62, 86, Stage.WIDE.size.x - 124, 196).has_point(at) or absf(toes.x) < 62.0 and toes.y > -22.0 and toes.y < 20.0:
+			if off.length() >= least or not Rect2(Stage.LEFT + 62, 86, Stage.BROAD - 124, 196).has_point(at) or absf(toes.x) < 62.0 and toes.y > -22.0 and toes.y < 20.0:
 				continue
 			if _columns().any(func(c): return Rect2(at - Vector2(58, 14), Vector2(116, 26)).intersects(c)):
 				continue

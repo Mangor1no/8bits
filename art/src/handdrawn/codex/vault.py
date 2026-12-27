@@ -1,6 +1,7 @@
 """The deepest vault of the library of Sylvanreach, 800 x 400 px (lib/wide.py): the Great Tree has grown down through the rock, and between its roots stand the books, bay beside bay, each under an arch of
-root; under the tallest one is the niche. On both sides of the floor cases stand free, one row behind the other, until it is too dark to see. In the middle of the floor the way down is inlaid, a spiral.
-Below it on the sheet lie the two pages that it throws over that floor, 400 x 216 each: ruled in two columns, as in the big books that lay on a stand.
+root; under the tallest one is the niche. The wall and the floor go on to both sides, and nothing stands there (lib/wide.py): what somebody has left lies at the foot of the shelves. In the middle of the
+floor the way down is inlaid, a spiral. Below it on the sheet lie the two pages that it throws over that floor, as wide as the floor and 216 deep, one under the other (and once more, 540 wide, for the preview page): ruled in two columns, as in the big
+books that lay on a stand.
 """
 import math
 
@@ -18,9 +19,10 @@ from .skeleton import clamp, near
 FOOT = 88                                           # the row where its back wall stands on the floor
 MIDDLE = 120, 196                                   # of the floor
 BACKS = ('NO', 'KL', 'PQ', '67', 'LM', 'VW', '56', 'NO', '78', 'KL', 'hj')                    # the books: a dark tone and a light one
-COLUMNS = (-66, 110), (130, 306)                    # of a page
+PAGES = {'game': (LEFT, RIGHT, ((-186, 110), (130, 426))), 'page': (-150, 390, ((-136, 110), (130, 376)))}     # from where to where they go, and their columns: the preview page shows less of the floor
 GREAT = -282, -190, -94, 2, 239, 335, 431, 523      # where the great roots come down along the wall; the bay in the middle is the niche's
-CASES = (164, -92, 1), (244, -96, 2), (324, -90, 3), (164, 332, 4), (244, 336, 5), (324, 330, 6)                   # the free ones: where they stand, their near end, and which
+HEAPS = (-246, 2), (-117, 3), (28, 2), (206, 1), (361, 3), (457, 2)                          # books that somebody has left at the foot of the shelves: where, and how many
+LADDERS = (-214, 9), (408, -9)                      # and by which one gets up to them: where, and how far each leans
 
 
 class Picture:
@@ -99,41 +101,6 @@ def lying(pic, x, y, n, seed):
                 if i in (0, wide - 1) and j in (0, high - 1):
                     continue
                 pic.put(x + dx + i, y + j, ch)
-
-
-def case(pic, foot, near_end, seed):
-    """A case that stands free on the floor, seen from the front; it goes on outwards into the dark. At its near end a post, with a bud carved on it."""
-    left = near_end < 120
-    a, b = (X0, near_end) if left else (near_end, X0 + WIDE)
-    top = foot - 58
-    for x in range(a - 2 if left else a - 1, b + 2):                                                # the shade before it
-        for y in range(foot, foot + 4 + int(4 * cloud(x, foot, 9, 51))):
-            pic.dims(x, y, 2 if y < foot + 3 else 1)
-    for y in range(top, foot):
-        for x in range(a, b):
-            pic.put(x, y, 'h' if y > foot - 3 else 'o')
-    cuts, x = [], near_end                          # its uprights, from the near end on
-    while X0 - 40 < x < X0 + WIDE + 40:
-        cuts.append(x)
-        x += (-1 if left else 1) * (39 + int(9 * mess(seed, len(cuts), 11)))
-    for p, q in zip(cuts, cuts[1:]):
-        lo, hi = min(p, q) + 4, max(p, q)
-        for y0 in (top + 6, top + 23, top + 40):
-            shelf(pic, lo, hi, y0, y0 + (12 if y0 > top + 30 else 14))
-    for y in range(top, top + 6):                   # its top, seen from above
-        for x in range(a, b):
-            pic.put(x, y, 'l' if y == top else 'k' if y < top + 4 and mess(x // 7, y, seed) > .12 else 'j' if y < top + 5 else 'h')
-    for n, x in enumerate(cuts):
-        x0 = x - (4 if left and not n else 0)
-        for y in range(top + 5 if n else top - 3, foot):
-            for i, ch in enumerate('lkjh' if n else 'llkjih'):
-                pic.put(x0 + i - (1 if not n and left else 0), y, ch)
-        if not n:
-            pic.stamp(['..kl..', '.kllj.', 'kllkji', 'kkkjii', '.jjii.', '..ih..'], x0 - (1 if left else 0), top - 9)
-    for n in range(2):                              # what nobody has put back
-        x = near_end + (-1 if left else 1) * (26 + 62 * n + int(18 * mess(seed, n, 12)))
-        if mess(seed, n, 13) > .25:
-            lying(pic, x - 8, top + 3, 1 + int(3 * mess(seed, n, 14)), seed * 9 + n)
 
 
 def ladder(pic, x, foot, high=62, lean=9):
@@ -265,22 +232,22 @@ def under(pic, x0, x1):
                 pic.dims(x, y, 1 if y - FOOT > reach - 2.4 else 2)
 
 
-def paper(x, y, n):
+def paper(x, y, n, left, right, columns):
     """The tone of a page there: ruled in two columns, with its margins, and the fibres in it. None: it has crumbled away at its edge."""
     k = .55 * cloud(x, y, 40, 21 + n) + .3 * cloud(x, y, 11, 23 + n) + .15 * cloud(x, y * 3, 5, 25 + n) + (.03 if (x + y) % 2 else -.03)
     lit = 2 + (k > .47) - (k < .24)
-    if (y - 100) % 24 == 0 and y > 98 and any(a <= x < b for a, b in COLUMNS):                   # ruled
+    if (y - 100) % 24 == 0 and y > 98 and any(a <= x < b for a, b in columns):                   # ruled
         lit = 1 if (x * 7 + y) % 11 else 2
-    if x in (COLUMNS[0][0] - 1, COLUMNS[0][1] + 1, COLUMNS[1][0] - 2, COLUMNS[1][1]) and 92 < y < END - 7:
+    if x in (columns[0][0] - 1, columns[0][1] + 1, columns[1][0] - 2, columns[1][1]) and 92 < y < END - 7:
         lit = 1
-    edge = min(x - LEFT - 1.6 * cloud(1, y, 6, 31), END - 1 - y - 1.8 * cloud(x, 1, 6, 32))
+    edge = min(x - left - 1.6 * cloud(1, y, 6, 31), END - 1 - y - 1.8 * cloud(x, 1, 6, 32))
     if edge < 0:
         return None
     if edge < 1:                                    # its shadow lies round it,
         return '5'
-    if edge < 4 or x > RIGHT - 5:                   # it has gone brown there; and at its right side it is bound
+    if edge < 4 or x > right - 5:                   # it has gone brown there; and at its right side it is bound
         lit -= 1
-    if x > RIGHT - 3:
+    if x > right - 3:
         lit = 0
     if mess(x, y, 27 + n) > .991:
         lit += 1 if mess(x, y, 28) > .5 else -1
@@ -305,52 +272,52 @@ def initial(pic, x, y, n):
                     pic.put(x + 15 - len(row) + i * 2 + p % 2, y + 15 - len(big) + j * 2 + p // 2, '5')
 
 
-def page(n):
+def page(n, whose):
     """A page, as wide and as deep as the floor."""
-    pic = Picture(RIGHT - LEFT, END - FOOT, LEFT, FOOT)
+    left, right, columns = PAGES[whose]
+    pic = Picture(right - left, END - FOOT, left, FOOT)
     for y in range(FOOT, END):
-        for x in range(LEFT, RIGHT):
-            ch = paper(x, y, n)
+        for x in range(left, right):
+            ch = paper(x, y, n, left, right, columns)
             if ch:
                 pic.put(x, y, ch)
-    initial(pic, COLUMNS[n - 1][0] + 5, 106, n)
+    initial(pic, columns[n - 1][0] + 5, 106, n)
     for k in range(22):                             # a vine down its margins
         y = 104 + k * 9
-        for m, x in enumerate((LEFT + 7, COLUMNS[1][1] + 6)):
+        for m, x in enumerate((left + 7, columns[1][1] + 6)):
             if (k + m) % 9 and (m == n - 1 or k > 9):
                 pic.stamp(VINE[(k + m) % 4], x + 2.2 * math.sin(k * .9 + m), y, {'7': '7' if k % 3 else '6'})
     for k in range(9):                              # the thread it is bound with
         for j in range(5):
-            pic.put(RIGHT - 3, 104 + k * 24 + j, '@' if j < 4 else '6')
-    under(pic, LEFT, RIGHT)
+            pic.put(right - 3, 104 + k * 24 + j, '@' if j < 4 else '6')
+    under(pic, left, right)
     return pic.im
 
 
 def chamber():
-    """The vault itself, 800 x 400."""
+    """The vault itself, as wide as the picture."""
     pic = Picture(WIDE, HIGH, X0, Y0)
     for y in range(FOOT, Y0 + HIGH):
         for x in range(X0, X0 + WIDE):
             pic.put(x, y, stone(x, y))
     under(pic, X0, X0 + WIDE)
     vault(pic)
-    for foot, end, seed in sorted(CASES):
-        case(pic, foot, end, seed)
-        if seed in (2, 4):
-            ladder(pic, end + (-46 if end < 120 else 30), foot + 3, 62, 9 if end < 120 else -9)
-        if seed in (1, 3, 5, 6):                    # and what somebody has left on the floor
-            lying(pic, end + (-16 if end < 120 else 2), foot + 11, 2 + seed % 3, seed * 31)
+    for x, lean in LADDERS:
+        ladder(pic, x, FOOT + 4, 74, lean)
+    for k, (x, n) in enumerate(HEAPS):
+        lying(pic, x, FOOT + 6, n, k * 31 + 7)
     px = pic.im.load()
     for y in range(HIGH):
         for x in range(WIDE):
             fx, fy = x + X0, y + Y0
-            px[x, y] = darker(px[x, y], fx, fy, side=205, over=60 if fy < FOOT else 56, first=0)
+            px[x, y] = darker(px[x, y], fx, fy, over=60 if fy < FOOT else 56, first=0)
     return pic.im
 
 
 def ground():
-    im = Image.new('RGBA', (WIDE, HIGH + END - FOOT))
+    im = Image.new('RGBA', (WIDE, HIGH + 4 * (END - FOOT)))
     im.paste(chamber(), (0, 0))
-    for n in (1, 2):
-        im.paste(page(n), ((n - 1) * (RIGHT - LEFT), HIGH))
+    for m, whose in enumerate(PAGES):
+        for n in (1, 2):
+            im.paste(page(n, whose), (0, HIGH + (2 * m + n - 1) * (END - FOOT)))
     return im

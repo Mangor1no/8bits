@@ -43,7 +43,7 @@ float shade(vec2 px) {
 		float along = dot(p, u);
 		if (along > far && abs(p.x * u.y - p.y * u.x) * far < folk[i].z * along) {
 			float w = folk[i].w;
-			res = max(res, w >= 1.0 ? 4.0 : w > 0.0 ? (along - far < ceil(w * 4.0) / 4.0 * 340.0 ? 3.0 : 2.0) : 1.0);
+			res = max(res, w >= 1.0 ? 4.0 : w > 0.0 ? (along - far < ceil(w * 4.0) / 4.0 * 640.0 ? 3.0 : 2.0) : 1.0);
 		}
 	}
 	return res;

@@ -11,7 +11,6 @@
     thud      6 its foot or its hand comes down, and the wheat lies down all round, 46 px far; and all of it comes down, 74 px far (THUDS)
     plop      5 one of them comes down, 24 px far
     print     and what is left of the wheat, a circle pressed into it: 3 it stands up again; in the dark, in the light
-    sheaf     sheaves that stand because they lean on one another: 2 the wind; in the dark, in the light
     tuft      wheat before somebody's feet: 3 the wind; in the dark, in the light
     free      6 a light gets out
     mote      4 and hangs over the field
@@ -34,7 +33,7 @@ from lib.wide import WIDE, X0, into_night
 
 from . import drawing as D
 from . import fields
-from .fields import GOLD, INKS, NIGHT, TUFTS
+from .fields import GOLD, NIGHT, TUFTS
 from .palette import HOODS, PAL
 from .skeleton import SUN, Pose
 from .small import ACTS, HEADS, TRUNKS, WAYS, inked, one
@@ -286,11 +285,6 @@ def trodden(row, i):
     return paint((104, 68), px, (52, 34))
 
 
-def sheaf(row, i):
-    """44 x 48, its foot at (22, 43)."""
-    return paint((44, 48), fields.stook(INKS[row], i), (22, 43))
-
-
 def tuft(row, i):
     """16 x 8, the feet it hides at (8, 7)."""
     im = Image.new('RGBA', (16, 8))
@@ -442,7 +436,6 @@ SHEETS = {
     'thud': (2, 6, thud),
     'plop': (1, 5, lambda row, i: plop(i)),
     'print': (2, 3, trodden),
-    'sheaf': (2, 2, sheaf),
     'tuft': (2, 3, tuft),
     'free': (1, 6, lambda row, i: free(i)),
     'mote': (1, 4, lambda row, i: mote(i)),

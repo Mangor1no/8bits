@@ -6,7 +6,7 @@ import random
 
 from PIL import Image, ImageDraw
 
-from lib.wide import HIGH, LEFT, RIGHT, WIDE, X0, Y0, into_night
+from lib.wide import HIGH, WIDE, X0, Y0, into_night
 
 BACK, NEAR, FAR_ = 54, 82, 66                       # where the houses at the back stand, the ones beside the table, and those further out
 MIDDLE = 120, 44                                    # what the cobbles go round
@@ -77,7 +77,7 @@ def lit(x, y, end):
     """How light a stone is that lies there, 0 to 5."""
     u, v = x - MIDDLE[0], (y - MIDDLE[1]) / .64
     r = math.hypot(u, v)
-    edge = max(abs(x - 120) / 210, (y - 175) / 135 if y > 175 else 0)
+    edge = max(abs(x - 120) / 520, (y - 175) / 135 if y > 175 else 0)                          # (it goes on to both sides: only before us it grows darker)
     if end:
         return 2.2 + 1.5 * math.exp(-((x - 120) / 90) ** 2 - ((y - 104) / 46) ** 2) + sum(.9 * math.exp(-((x - q) / 24) ** 2 - ((y - 96) / 26) ** 2) for q in (-41, 28, 212, 281)) - 1.3 * max(0, min(1, edge) - .6) / .4
     return 1.6 + .5 * math.exp(-(r / 150) ** 2) - 1.5 * max(0, min(1, edge) - .55) / .45
@@ -252,7 +252,7 @@ def plinth(s, C):
 
 
 def lantern(s, x, foot, C, lean):
-    """A lamp by the way out of the square: nobody has lit it, in the dream."""
+    """A lamp between two houses: nobody has lit it, in the dream."""
     for y in range(foot - 58, foot + 1):
         t = round(lean * ((foot - y) / 58) ** 2 * 7)
         for i in range(2):
@@ -327,7 +327,7 @@ def windows(s, C, warp):
     for x, y, lean in EYES:
         pane(s, x, y, lean, C, warp)
     for name, h in HOUSES.items():
-        if h.x1 > LEFT and h.x0 < RIGHT:
+        if any(h.x0 - 12 < x < h.x1 + 12 for x, _, _ in EYES):
             continue
         for u in (.3, .7):
             x, y = h.at(u, 48, warp)
@@ -347,8 +347,8 @@ def square(end):
     plinth(s, C)
     for i, x in enumerate(CHAIRS):
         chair(s, x, 70, C, 0 if end else (-1.5, .6, 0, 1.2, -1)[i])
-    for x, lean in ((-93, 1), (331, -1)):
-        lantern(s, x, 128, C, 0 if end else lean)
+    for x, lean in ((-216, 1), (-76, 1), (315, -1), (456, -1)):                               # between the houses, and nowhere else (lib/wide.py)
+        lantern(s, x, 72, C, 0 if end else lean)
     if end:                                         # paper bits on the ground
         rnd = random.Random(16)
         for _ in range(170):

@@ -6,11 +6,10 @@ extends RefCounted
 ## head. Bubble: what it says. Count: how many are still in it. Once: a row of drawings.
 
 const SHEET := "enemies/colossus-%s.png"
-const PICTURES := ["field", "small", "sun", "hand", "mark", "thud", "plop", "print", "sheaf", "tuft", "free", "mote", "bubble", "glow", "count", "army"]
+const PICTURES := ["field", "small", "sun", "hand", "mark", "thud", "plop", "print", "tuft", "free", "mote", "bubble", "glow", "count", "army"]
 const STEP := 83                                       # ms: a drawing
 const DOES := {"stand": [0, 2, 420], "run": [2, 4, 83], "daze": [6, 2, 260], "ball": [8, 4, 83], "push": [12, 2, 210], "cower": [14, 1, 100], "light": [15, 3, 83]}      # its drawings: the first, how many, ms
-const LAND := Rect2(-68, 54, 376, 238)                 # where one of them lies
-const SHEAVES := [Vector2(-60, 96), Vector2(301, 128), Vector2(-63, 246), Vector2(304, 272)]
+const LAND := Rect2(Stage.LEFT + 12, 54, Stage.BROAD - 24, 238)       # where one of them lies
 
 
 static func picture(name: String, cell: Vector2i, foot: Vector2i) -> Sprite2D:
@@ -35,9 +34,9 @@ class Field extends Node2D:
 	## The wheat. What is gold in it is written in a mask, pixel by pixel.
 	const WIND := 150                                  # ms: a drawing
 	const GROWS := 420.0                               # ms: a pool of light
-	const BRIGHT := 2600.0                             # ms: so long the light needs to the corners in the end
-	const WIDEST := 640.0
-	const SOWN := Rect2(-120, 0, 480, 352)             # what the mask covers: no pool of light reaches further
+	const BRIGHT := 2900.0                             # ms: so long the light needs to the corners in the end
+	const WIDEST := 740.0
+	const SOWN := Rect2(-250, 0, 740, 352)             # what the mask covers: no pool of light reaches further
 	const POOLS := [12.0, 19.0]                        # px, over the ground: that of one on its own, and of one who has held its foot
 	var ground := Sprite2D.new()
 	var army := Crowd.picture("army", Vector2i(800, 26), Vector2i(-Stage.PICTURE.x, 0))
@@ -48,7 +47,6 @@ class Field extends Node2D:
 	var dawn := -1
 	var middle := Vector2(120, 200)
 	var comes := -1                                    # since then they are on the horizon
-	var sheaves: Array[Sprite2D] = []
 
 	func _init() -> void:
 		z_index = -8
@@ -138,8 +136,6 @@ class Field extends Node2D:
 		pools = pools.filter(func(q: Array) -> bool: return float(q[4]) < 1.0)
 		if changed:
 			seen.update(mask)
-		for i in sheaves.size():
-			sheaves[i].frame = (t + i * 300) / 700 % 2 + (2 if lit(sheaves[i].position + Vector2(0, 3)) else 0)
 		army.visible = comes >= 0
 		if comes >= 0:
 			army.frame = mini(3, (t - comes) / 420)

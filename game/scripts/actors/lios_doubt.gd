@@ -32,7 +32,7 @@ const OWN := {
 	"tosses": [249, 249, "toss", [3, 4, 5]],
 	"empty": [415, 332, "toss", [5, 6, 6, 7]],
 	"go_up": [420, 350, "go", [0, 1, 2, 2]],
-	"goes": [2700, 2700, "go", []],
+	"goes": [3500, 3500, "go", []],
 	"stops": [249, 249, "go", [9, 10, 11]],
 	"stays": [2400, 2300, "go", []],
 	"leap_up": [570, 490, "go", [0, 1, 2, 2, 1, 2]],
@@ -62,10 +62,10 @@ const STEP_MS := 83                                    # a drawing
 const HARM := {"jab": 0.6, "beat": 1.0, "sweep": 0.9, "cake": 1.0, "leap": 0.9, "look": 0.65, "word": 0.7}
 const BLOWS := {"jab": 12, "beat": 28, "sweep": 26, "cake": 28, "leap": 22, "look": 4, "word": 8}         # px: so far it throws Lio
 const TURNS := [["jab", "cake", "go", "second", "hide", "jab", "second"], ["hide", "go", "jab", "second", "cake"], ["second", "go", "hide", "jab", "cake"]]       # in turn: alone; with one friend; and smaller
-const CLOSE := {"jab": 104.0, "second": 84.0, "cake": 190.0, "go": 460.0, "hide": 460.0}                  # px, over the ground: as near as this he comes first
+const CLOSE := {"jab": 104.0, "second": 84.0, "cake": 260.0, "go": 640.0, "hide": 640.0}                  # px, over the ground: as near as this he comes first
 const OPEN := {"reels": 1.3, "amazed": 1.5, "gives_up": 1.25, "stays": 1.5, "lies": 1.35}               # so much a blow does then
 const SCENES := ["waits", "alone", "turns", "answers", "swells", "grows", "shrinks"]                       # (there he can't be hurt)
-const HP := 2200
+const HP := 1900
 const ROUND := 0.18                                    # of his HP: after so many blows they leave
 const STAYS := 0.07                                   # so much one who stays takes from him,
 const LEFT := 0.06                                     # and so much it gives him when they are all gone
@@ -82,7 +82,7 @@ const HALVES := [3, 4]                                 # and so many halves
 const STEPS := 16.0                                    # px: with each quick one he comes nearer
 const WALKS := [64.0, 58.0, 24.0]                      # px a second, as his feet are drawn
 const RUNS := [104.0, 88.0]
-const AFAR := 190.0                                    # px: who is further away than this is leaving, surely
+const AFAR := 265.0                                    # px: who is further away than this is leaving, surely
 const AGAIN := 8000                                    # ms: but he doesn't think so all the time
 const LEAPS := [100.0, 90.0]                           # so far he gets,
 const FALLS := [52.0, 48.0]                            # and there he comes down,
@@ -93,8 +93,8 @@ const EYES := [6, 5, 5, 4, 4, 0]                       # so many of the windows'
 const WORDS := [1, 2, 2]                               # so many of his doubts come down at once, the first time somebody leaves, the second and the third,
 const EACH := 840                                      # ms: so often,
 const LIE := 7                                         # and more than that never lie there
-const ROOM := Rect2(-46, 118, 332, 162)                # where he stands
-const LAND := Rect2(-60, 104, 360, 188)                # where a cake lands
+const ROOM := Rect2(Stage.LEFT + 34, 118, Stage.BROAD - 68, 162)       # where he stands
+const LAND := Rect2(Stage.LEFT + 20, 104, Stage.BROAD - 40, 188)       # where a cake lands
 
 var size := 0                                          # 0 big, 1 smaller, 2 as he is
 var field := Birthday.Field.new()
@@ -806,7 +806,7 @@ func _words_fall(hero: Hero) -> void:
 func _street(way: int, k: float) -> Vector2:
 	## Where one stands who goes that way.
 	var w: float = Birthday.Guest.WAY[way]
-	return Vector2(Stage.LEFT - 10.0 + w, lerpf(112.0, 262.0, k)) if way == 1 else Vector2(Stage.RIGHT + 10.0 - w, lerpf(112.0, 262.0, k)) if way == 2 else Vector2(lerpf(-30.0, 270.0, k), Stage.FOOT + 10.0 - w)
+	return Vector2(Stage.LEFT - 10.0 + w, lerpf(112.0, 262.0, k)) if way == 1 else Vector2(Stage.RIGHT + 10.0 - w, lerpf(112.0, 262.0, k)) if way == 2 else Vector2(lerpf(-90.0, 330.0, k), Stage.FOOT + 10.0 - w)
 
 
 func stays(_guest: Birthday.Guest, _hero: Hero) -> void:
@@ -944,7 +944,7 @@ func _ends_so(hero: Hero, ms: int, over: bool) -> void:
 				stay.calls_off()
 				Birthday.takes_hold(hero)
 				velocity = Vector2.ZERO
-				global_position = global_position.clamp(Vector2(-30, 112), Vector2(294, 286)).round()
+				global_position = global_position.clamp(Vector2(Stage.LEFT + 50, 112), Vector2(Stage.RIGHT - 26, 286)).round()
 				from = hero.global_position
 				met = global_position - Birthday.Hug.APART
 				_enter("end_meets")

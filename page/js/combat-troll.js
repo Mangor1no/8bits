@@ -261,7 +261,7 @@ function avRing(x, y) {
 // ---- Tumble: he curls up, and comes himself, and every time he has crossed the floor he is bigger
 function avAims(e, a) {                                // right at him, and as far as the floor goes; if a column stands in the way, that is as far as he gets
   const K = avOf(), h = cb.hero, r = avSize(), room = [CB.L + r - 2, 46 + r * 0.4, CB.R + 2 - r, 296]; let [ux, uy] = bdUnit(h.x - e.x, h.y - e.y), [gx, gy] = avKept(room, e.x, e.y); if (!ux && !uy) uy = 1; K.post = null;
-  for (let i = 0; i < 240 && !K.post; i++) {
+  for (let i = 0; i < 340 && !K.post; i++) {
     const x = gx + ux * 2, y = gy + uy * 2;
     if (!avIn(room, x, y)) { if (i >= 8) break; const q = avKept(room, gx + Math.sign(120 - gx) * 2 * Math.abs(uy), gy + Math.sign(170 - gy) * 2 * Math.abs(ux)); [ux, uy] = q[0] !== gx || q[1] !== gy ? bdUnit(q[0] - gx, q[1] - gy) : [-ux, -uy]; continue; }             // (he lies right at that wall: along it, then)
     gx = x; gy = y; if (i > 4) K.post = avPost(x, y, r * 0.75, r * 0.4) ?? null;
@@ -301,7 +301,7 @@ function avSlides(e, a) {
 }
 function avWave(e, gaps) {                             // three tongues or four, one of them at him. The second wave runs where the first did not
   const x = bdHeld(cb.hero.x, CB.L + 44, CB.R - 44), was = avAll('slide').map(o => o.x1), ends = [];
-  if (gaps) { for (let q = CB.L + 30; q <= CB.R - 30; q += 5) if (was.every(w => Math.abs(w - q) > 54) && ends.every(w => Math.abs(w - q) > 90)) ends.push(q); } else for (let i = -3; i < 4; i++) ends.push(x + i * 112);
+  if (gaps) { for (let q = CB.L + 30; q <= CB.R - 30; q += 5) if (was.every(w => Math.abs(w - q) > 54) && ends.every(w => Math.abs(w - q) > 90)) ends.push(q); } else for (let i = -5; i < 6; i++) ends.push(x + i * 112);
   for (const q of ends) if (q >= CB.L + 30 && q <= CB.R - 30) avSlide(e, q);
 }
 function avSlide(e, x1) {                              // where it breaks off it is as narrow as a crack in the wall, and down here as broad as a street. It parts at what stands in its way, and behind that there is a quiet place
@@ -340,16 +340,16 @@ function avTreads(who, every, apart, hx, hy) {          // one print after the o
   const [ux, uy] = bdUnit(dx, dy), x = Math.round(who.x + uy * apart * last[2]), y = Math.round(who.y - ux * apart * last[2] * 0.6); for (let j = -hy; j <= hy; j++) for (let i = -hx; i <= hx; i++) if ((Math.abs(i) < hx || Math.abs(j) < hy || hx < 2) && S.on(x + i, y + j)) S.row(y + j, x + i, x + i, 1);
 }
 function avSnows() {
-  const S = avOf().snow, h = cb.hero; if (!h.held && !(h.toss && cb.g - h.toss.g0 < h.toss.ms)) avTreads(h, 9, 3, 1, 1); if (S.stage() < 4 || cb.g < S.heals) return; S.heals = cb.g + (S.hard ? 24 : 54);
+  const S = avOf().snow, h = cb.hero; if (!h.held && !(h.toss && cb.g - h.toss.g0 < h.toss.ms)) avTreads(h, 9, 3, 1, 1); if (S.stage() < 4 || cb.g < S.heals) return; S.heals = cb.g + (S.hard ? 18 : 40);
   for (let i = 0; i < 14; i++) { const x = CB.L + 2 + Math.random() * (CB.W - 4), y = AV_TOP + 4 + Math.random() * (CB.H - AV_TOP - 6); if (!S.on(x, y)) { S.turns(x, y, 2 + Math.random() * 3, 2); return; } }                // it snows into the tracks
 }
 function avSeen(S) {                                   // what of it is to be seen: laid together anew only when something has changed. The snow over a bare place throws a lip of shade on it
-  const im = img(AV_PIC.snow), W = CB.W, H = CB.H; if (!S.stale || !ready(im)) return S.seen.canvas; S.stale = false; const p = S.seen, mode = m => { p.globalCompositeOperation = m; }, lay = (c, y = 0) => p.drawImage(c.canvas, 0, y), sheet = (c, f) => c.drawImage(im, f * W, 0, W, H, 0, 0, W, H);
+  const im = img(AV_PIC.snow), W = CB.W, H = CB.H; if (!S.stale || !ready(im)) return S.seen.canvas; S.stale = false; const p = S.seen, mode = m => { p.globalCompositeOperation = m; }, lay = (c, y = 0) => p.drawImage(c.canvas, 0, y), sheet = (c, f) => c.drawImage(im, f * 640 + CB.L + 200, 0, W, H, 0, 0, W, H);          // (its drawings are as wide as the game's field)
   mode('source-over'); p.clearRect(0, 0, W, H); for (const d of [1, 2]) { lay(S.white, d); lay(S.trod, d); } mode('destination-out'); lay(S.white); lay(S.trod); mode('source-in'); p.fillStyle = '#546094'; p.fillRect(0, 0, W, H); mode('destination-in'); sheet(p, 4); mode('source-over');
   for (const [mask, f] of [[S.white, 4], [S.trod, 5]]) { const q = glPad('winter', W, H); q.drawImage(mask.canvas, 0, 0); q.globalCompositeOperation = 'source-in'; sheet(q, f); p.drawImage(q.canvas, 0, 0); } return p.canvas;
 }
 function avFloor(ctx) {                                // over the floor, under everyone: the snow, what hangs over the wall, his prints, what is red, and he, when he lies on his belly
-  const K = cb.drift, im = img(AV_PIC.snow); if (!K || K.snow.began === null || !ready(im)) return; const e = avIt(), a = avAct(e), n = K.snow.stage(); cbPic(ctx, AV_PIC.far, n, 0); if (n < 4) ctx.drawImage(im, n * CB.W, 0, CB.W, CB.H, CB.L, 0, CB.W, CB.H); else ctx.drawImage(avSeen(K.snow), CB.L, 0);
+  const K = cb.drift, im = img(AV_PIC.snow); if (!K || K.snow.began === null || !ready(im)) return; const e = avIt(), a = avAct(e), n = K.snow.stage(); cbPic(ctx, AV_PIC.far, n, 0); if (n < 4) ctx.drawImage(im, n * 640 + CB.L + 200, 0, CB.W, CB.H, CB.L, 0, CB.W, CB.H); else ctx.drawImage(avSeen(K.snow), CB.L, 0);
   if (n >= 3 && !K.off) blit(ctx, AV_PIC.cornice, 0, (K.cracked === null ? K.hangs : 4 + Math.min(2, Math.floor((cb.g - K.cracked) / 180))) * 64, 800, 64, -280, -24);
   const flat = (f, x, y) => blit(ctx, AV_PIC.angel, f % 8 * 160, Math.floor(f / 8) * 120, 160, 120, x - 80, y - 64); for (const q of K.prints) flat(13, q.x, q.y); const s = K.shade; if (s) flat(8 + (s.locked === null ? Math.min(2, Math.floor(3 * (cb.g - s.born) / s.grows)) : 3 + Math.floor((cb.g - s.locked) / 66) % 2), s.x, s.y);
   for (const o of cb.objs) if (o.floor && o.until > cb.g) o.floor(ctx); K.mark?.draw(ctx);

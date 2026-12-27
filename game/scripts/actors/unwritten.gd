@@ -16,7 +16,7 @@ const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
 const FOOT := 88                                       # where the shelves stand on the floor
 const TALL := 304 - FOOT                               # and so deep the floor is,
-const BROAD := 400                                     # and so broad
+const BROAD := Stage.BROAD                             # and so broad
 const ROOM := Rect2(Stage.LEFT, 90, BROAD, 214)        # what one sees of it
 const FIELD := Rect2(Stage.LEFT + 14, 106, BROAD - 28, 186)      # and where somebody can stand
 const STAND := Vector2(120, 100)                       # the pedestal
@@ -104,8 +104,8 @@ class Writing extends RefCounted:
 	## A line of its script, over both columns of a page: thin, and dry at once.
 	const DRIES := 1200
 	const LASTS := 5600
-	const COLUMNS := [22, 218]                         # their middles,
-	const BESIDE := [41, 237]                          # and of a first line: beside the great letter, if that column begins with one
+	const COLUMNS := [-38, 278]                        # their middles,
+	const BESIDE := [-28, 288]                         # and of a first line: beside the great letter, if that column begins with one
 	var y := 0.0
 	var text := ""
 	var at: Array[int] = []
@@ -266,7 +266,7 @@ class Quill extends Actor:
 	const NIB := Vector2i(40, 58)
 	const FLOATS := 54.0                               # px: so high it hangs at its shoulder
 	const TUMBLES := 1100                              # ms
-	const FRESH := Vector2(100, 40)                    # px: where it has just been, and where it is going, on its line, a blow meets it, too: it goes by faster than one can strike
+	const FRESH := Vector2(160, 64)                    # px: where it has just been, and where it is going, on its line, a blow meets it, too: it goes by faster than one can strike
 	enum { HANGS, GOES, RACES, WRITES, FALLS }
 	var it: CodexGuardian
 	var hangs := 1.0                                   # at which of its shoulders
@@ -575,12 +575,12 @@ class Lines extends Node2D:
 	const TOP := 100.0                                 # the first of eight bands,
 	const EACH := 24.0                                 # and so tall each is: as on the page that it writes on later
 	const FLOOR_ := Vector2(88, 306)                   # the first begins at the shelves, and the last goes to the edge: one can stand there, too
-	const LEAD := [800, 760]                           # ms: so long before one sees where
+	const LEAD := [900, 860]                           # ms: so long before one sees where
 	const SAYS := [["a boy came down with a light,", "and asked what was written here."], ["his friends came down the stairs with him,", "for nobody should read alone."],
 		["they read what was written on the door,", "and one of them read it twice."], ["and then all of them went in together,", "the smallest of them first."],
 		["you would be faster on your own,", "and you have always known it."], ["they will only slow you down,", "look how often you wait for them."], ["he would have understood,", "he went up there alone."], ["whoever reads, pays,", "and you have read all of it."]]
 	const WAYS := [[[0, 2, 4, 6, 1, 3, 5, 7]], [[0, 2, 1, 3], [4, 6, 5, 7]]]                            # to and fro, as an ox ploughs; later with a quill for each half of the page
-	const WRITES := [360, 340]                         # ms: a line,
+	const WRITES := [470, 440]                         # ms: a line,
 	const BETWEEN := [90, 95]                          # and from its end to the next one's beginning
 	const PAUSE := 280                                 # before it goes back
 	var it: CodexGuardian
@@ -1113,7 +1113,7 @@ class Turned extends Node2D:
 		p.z_index = 3
 		p.add_to_group("unwritten")
 		var sheet := Game.tex(SHEET % "ground").get_image()
-		p.next = sheet.get_region(Rect2i(BROAD * (which_ - 1), 400, BROAD, TALL))
+		p.next = sheet.get_region(Rect2i(0, 400 + TALL * (which_ - 1), BROAD, TALL))
 		p.next.convert(Image.FORMAT_RGBA8)
 		p.tex = ImageTexture.create_from_image(p.next)
 		it_.get_parent().add_child(p)
@@ -1269,8 +1269,8 @@ class Over extends Actor:
 
 class Moth extends Sprite2D:
 	## By their light one reads here. They live on paper. When it is their turn all of them come to his light, and scatter as it claps its hands.
-	const WHERE := [Vector2(-30, 66), Vector2(262, 72), Vector2(26, 150), Vector2(226, 172), Vector2(122, 236), Vector2(-44, 246), Vector2(290, 266), Vector2(62, 62), Vector2(-52, 160), Vector2(182, 284)]
-	const SITS := [Vector2(-24, 44), Vector2(270, 30), Vector2(66, 26), Vector2(176, 60), Vector2(98, 14), Vector2(-60, 72), Vector2(306, 58), Vector2(30, 60), Vector2(-112, 28), Vector2(214, 74)]
+	const WHERE := [Vector2(-120, 66), Vector2(347, 72), Vector2(-30, 150), Vector2(290, 172), Vector2(123, 236), Vector2(-142, 246), Vector2(392, 266), Vector2(27, 62), Vector2(-155, 160), Vector2(219, 284)]
+	const SITS := [Vector2(-110, 44), Vector2(360, 30), Vector2(34, 26), Vector2(210, 60), Vector2(85, 14), Vector2(-168, 72), Vector2(418, 58), Vector2(-24, 60), Vector2(-190, 28), Vector2(270, 74)]
 	var i := 0
 	var it: CodexGuardian
 	var over := Vector2.INF                            # there it has eaten a hole
@@ -1315,7 +1315,7 @@ class Stand extends Sprite2D:
 
 class Rain extends Node2D:
 	## It has held on for a thousand years. Now it lets go.
-	const N := 76
+	const N := 120
 	const FALLS := 260
 	var born := Game.now()
 	var at: Array[Vector3] = []                        # where, and when

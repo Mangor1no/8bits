@@ -4,9 +4,8 @@ extends Node
 const SPRITES := "res://assets/sprites/"
 const TILE := 16
 const SHAPE := 16.0 / 9.0                            # of the picture, on every screen; what a window has over stays dark
-const HIGH := 360.0                                  # px: 640 x 360, on 720p (two of its pixels to one of ours), 1080p (3), 1440p (4) and 4K (6),
-const LEAST := Vector2i(540, 304)                    # on others at the least this: an arena from wall to foot,
-const MOST := Vector2i(811, 456)                     # and at the most this
+const MOST := Vector2i(640, 360)                     # px: never more than this, an arena from side to side (levels/stage.gd): so he can go to the very edge of the picture. 720p (two of its pixels to one of ours), 1080p (3), 1440p (4) and 4K (6) show just that,
+const LEAST := Vector2i(540, 304)                    # and others at the least this: an arena from wall to foot
 
 var hero_hp := 100
 var tod := 0                                          # time of day: 0 day, 1 dusk, 2 blue hour, 3 night, 4 dawn
@@ -97,19 +96,15 @@ func _signs() -> FontFile:
 
 
 static func pixel(win: Vector2) -> int:
-	## So many of the window's pixels go to one of the game's, each way: the whole number with which the picture comes nearest to its own height.
-	var best := 1
-	var least := INF
-	for k in range(1, int(minf(win.x / LEAST.x, win.y / LEAST.y)) + 1):
-		var off := absf(log(minf(win.y / k, win.x / k / SHAPE) / HIGH))
-		if off < least:
-			least = off
-			best = k
-	return best
+	## So many of the window's pixels go to one of the game's, each way: the least whole number with which it shows no more than an arena is wide. Where
+	## that would show too little of it, one less, and what the window has over stays dark.
+	var wide := minf(win.x, win.y * SHAPE)
+	var k := maxi(1, ceili(wide / MOST.x - 0.005))
+	return k if k == 1 or wide / k >= LEAST.x - 0.5 else k - 1
 
 
 static func view_of(win: Vector2) -> Vector2i:
-	## What a window of that size shows of the game: 16:9, whatever its own shape, as big as whole pixels allow; the rest of it stays dark. The
+	## What a window of that size shows of the game: 16:9, whatever its own shape; the rest of it stays dark. The
 	## engine works its scale out anew, from the two shapes: a view with which it would come out a hair too small loses a column
 	## or a row.
 	var k := pixel(win)

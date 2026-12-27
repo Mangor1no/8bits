@@ -97,7 +97,10 @@ class Marsh extends Sprite2D:
 	const LIES := 250                                  # and in which it lies there
 	const DEEP := 3.0                                  # px that he stands in it
 	const FOAM := Color8(0xBE, 0xEE, 0xE0)
-	const LILIES := [Vector2(-23, 104), Vector2(267, 92), Vector2(67, 88), Vector2(-22, 170), Vector2(30, 214), Vector2(173, 262), Vector2(263, 232), Vector2(266, 146), Vector2(170, 84), Vector2(80, 280), Vector2(-30, 268), Vector2(196, 148), Vector2(93, 160), Vector2(-56, 220), Vector2(224, 276), Vector2(300, 122), Vector2(118, 230)]
+	const LILIES := [Vector2(-109, 104), Vector2(355, 92), Vector2(36, 88), Vector2(-108, 170), Vector2(-25, 214), Vector2(205, 262), Vector2(349, 232), Vector2(353, 146),
+	Vector2(201, 84), Vector2(56, 280), Vector2(-121, 268), Vector2(242, 148), Vector2(77, 160), Vector2(-162, 220), Vector2(286, 276), Vector2(408, 122),
+	Vector2(116, 230), Vector2(-174, 134), Vector2(-48, 130), Vector2(414, 204), Vector2(381, 274), Vector2(-58, 252), Vector2(288, 192), Vector2(-176, 176),
+	Vector2(-182, 262), Vector2(416, 166), Vector2(424, 246), Vector2(-150, 92), Vector2(400, 92)]
 
 	var cracked := -1
 	var flooded := -1
@@ -109,8 +112,8 @@ class Marsh extends Sprite2D:
 		texture = Game.tex(SHEET % "marsh")
 		centered = false
 		region_enabled = true
-		region_rect = Rect2(0, 0, 400, 304)
-		offset = Vector2(Stage.LEFT, 0)
+		region_rect = Rect2(0, 0, 800, 304)
+		offset = Vector2(Stage.PICTURE.x, 0)
 		z_index = -9                                   # over the floor, under the holes, the shadows and the markers
 		visible = false
 		over.draw.connect(_foam)
@@ -140,11 +143,11 @@ class Marsh extends Sprite2D:
 		if flooded >= 0:
 			var ms := t - flooded
 			shown = 5 + ms / RISES if ms < 7 * RISES else 12 + ms / LIES % 4
-		region_rect.position = Vector2(shown % 8, shown / 8) * region_rect.size
+		region_rect.position = Vector2(shown % 4, shown / 4) * region_rect.size
 		if wet():
 			var hero := get_tree().get_first_node_in_group("hero") as Hero
 			if hero and hero.sprite.position.y >= 0.0:
-				var in_ := hero.global_position.y > 78.0 and not Sung.ISLES.any(func(isle): return isle.has_point(hero.global_position))
+				var in_ := hero.global_position.y > 78.0
 				hero.sink(DEEP if in_ else 0.0)
 				hero.shadow.visible = not in_
 			over.queue_redraw()

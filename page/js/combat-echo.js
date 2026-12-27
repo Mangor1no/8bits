@@ -1,5 +1,5 @@
-// Keeper of the Light preview page: the Echo of the Last Night's moves. The council hall of drowned Concord is an oval, and an oval has two places where one hears
-// everything: what is said at the one, the wall brings to the other, all of it, and all at once. At the one stands the table, and it leans on that; at the other lies the
+// Keeper of the Light preview page: the Echo of the Last Night's moves. In the floor of drowned Concord's council hall lies an oval of brass, and an oval has two places where one
+// hears everything: what is said at the one, the brass brings to the other, all of it, and all at once; and beyond the brass it runs on, to the end of the floor. At the one stands the table, and it leans on that; at the other lies the
 // Listening Stone. So in this hall everything comes back, and it is Lio who answers. The same moves as in the game, with its measures (game/scripts/actors/last_night.gd,
 // whispers.gd; pictures: art/src/handdrawn/echo/things.py). Lio walks here at 64 px a second, there at 76: so whatever he has to walk out of, or to, takes its time here, and
 // what runs after him is slower, by as much. The hall lies on its side, the table at its left, the Stone at its right. What it shares with other fights is in combat-bedtime.js,
@@ -19,29 +19,30 @@ const LN_OWN = {
 const LN_TURNS = [['shout', 'reach', 'call', 'shout', 'fling'], ['night', 'reach', 'call', 'night', 'fling']];            // in turn; in its second half
 const LN_SOFT = { hears: 1.5, deaf: 1.5, recovers: 1.5, struck: 1.5, dizzy: 1.5, lies: 1.25 }, LN_HURT = { heard: 0.05, last: 0.1, medals: 0.065, seat: 0.04 };           // so much a blow does then; and of its HP: what an answer does to it
 const LN_STEP = 83, LN_RED = '#e4304c', LN_LETTERS = 'BOMHEY!', LN_LOUD = [0], LN_SMOKE = [1], LN_GOLD = [2, 3];            // ms: a drawing; splinters: of a shout, of the Echo, and of an answer
-const LN_MID = [120, 172], LN_HALF = 200, LN_LONG = 172, LN_TABLE = [18, 172], LN_STONE = [222, 172], LN_WHOLE = 400, LN_START = [120, 240];     // px over the ground: from the middle to the wall, across, and up and down; and from the table to the Stone by the wall, whichever way; where Lio stands at first
+const LN_MID = [120, 172], LN_HALF = 200, LN_LONG = 172, LN_TABLE = [18, 172], LN_STONE = [222, 172], LN_WHOLE = 400, LN_OUT = 470, LN_START = [120, 240], LN_ROOM = [62, 297];     // px over the ground: from the middle to the brass, across, and up and down; and from the table to the Stone by the brass, whichever way; so far it runs on beyond it; where Lio stands at first; and all of the floor, from the rail to the step
 const LN_SEATS = [[-18, 98], [120, 76], [258, 98], [-27, 253], [120, 278], [267, 253]], LN_BESIDE = [-10, 10, 10, -10, -10, 10], LN_MEDAL = [0, 2, 4, 5, 3, 1];          // at the back human, dwarf, merfolk, before us beastkin, orc, elf; px: there stands each one's lamp; and whose medal is whose
 const LN_POSTS = [[106, 115], [134, 223]], LN_COLUMN = 14;                                                                  // the columns' feet; px: half as broad as one
 const LN_BOARD = [27, 14], LN_BANG = 92, LN_ARM = 132, LN_ROUND = 102, LN_BACK = [1, 2], LN_CLOSE = 118, LN_PATIENT = 6400;  // px over the ground: the table; so far its fist on it is felt; so far its arm goes round, and so many degrees to either side; so often that comes back; who stands nearer than this is swept off, but not more often than this
 const LN_SPEAKS = 0.155, LN_WEAKLY = 0.14, LN_ANSWERS = 0.2, LN_QUICKER = 1.2, LN_LAST = 2;                             // px a ms, over the ground: its word, what goes home unanswered, and an answer; and so much quicker is each that comes after, and so often it answers back
 const LN_ALL = 760;                                                                                                        // px over the ground: from either place to the end of all that is seen
 const LN_HOLDS = 1080, LN_KNOT = 80, LN_HIGH = 20, LN_BAND = { shout: [16, 12], weak: [11, 6] }, LN_CALM = 24;             // ms: so long it stands on the Stone; px: so far it is felt, and so high it hangs; a ring is so broad to either side, and its middle so far behind its front; but not on the Stone
-const LN_FISTS = [62, 54, 46, 38, 30], LN_FALLS = [880, 680, 600, 530, 470], LN_SOON = 560, LN_AFTER = 380, LN_HAUNTS = [1500, 2300], LN_LISTENS = 600, LN_NEARBY = 31, LN_EACH = 2250, LN_LOUDER = 440;  // px: its fist, and that again and again; ms: so long each is on its way; so soon the second sets out, and so long after that the next; so often one comes by itself in its second half, as the hall waits for its word, and as they shout; so long he listens, and from where; so often they all shout; so much longer it holds its ears for each who has been heard
-const LN_BALLOON = [20, 14], LN_FLIES = [0.088, 0.076], LN_MANY = [5, 8], LN_ALOFT = 18;                                            // px: a balloon, and each of the two that come back from the wall; px a ms; at least so many at a time; px: so high
+const LN_FISTS = [62, 54, 46, 38, 30], LN_FALLS = [880, 680, 600, 530, 470], LN_SOON = 560, LN_AFTER = 380, LN_HAUNTS = [1500, 2300], LN_BEYOND = 1140, LN_LISTENS = 600, LN_NEARBY = 31, LN_EACH = 2250, LN_LOUDER = 440;  // px: its fist, and that again and again; ms: so long each is on its way; so soon the second sets out, and so long after that the next; so often one comes by itself in its second half, as the hall waits for its word, and as they shout, and always on him who stands beyond the brass; so long he listens, and from where; so often they all shout; so much longer it holds its ears for each who has been heard
+const LN_BALLOON = [20, 14], LN_FLIES = [0.088, 0.076], LN_MANY = [6, 10], LN_ALOFT = 18;                                            // px: a balloon, and each of the two that come back from the wall; px a ms; at least so many at a time; px: so high
 const LN_FLING = 0.126, LN_HOME = 0.181, LN_SALVOS = [2, 3], LN_SALVO = 770, LN_PLOUGH = 20;                             // px a ms: the medals, and as they fly home golden; so often they fly, one half and the other; ms: from one time to the next; px: each ploughs through the air as broad as this, to either side
 const LN_BLOWS = { boom: [60, 0], shout: [36, 0], weak: [18, 0], burst: [60, 26], sweep: [60, 44], swept: [42, 0], fist0: [60, 26], fist1: [60, 0], fist2: [48, 0], fist3: [42, 0], fist4: [36, 0], balloon0: [28, 0], balloon1: [18, 0], medal: [30, 0] };          // how far, and how high, it throws Lio
 
-const lnOf = () => cb.council ??= { on: false, late: false, turn: 0, spoke: false, lasts: 0, quicker: 1, swept: -1e9, backs: 0, fists: 0, fistAt: 0, hand: null, quiet: null, mark: null, ways: [], salvo: 0, home: 0, gold: -1, hit: 0, sees: null, knows: false,
+const lnOf = () => cb.council ??= { on: false, late: false, turn: 0, spoke: false, lasts: 0, quicker: 1, swept: -1e9, backs: 0, fists: 0, fistAt: 0, hand: null, beyond: 0, quiet: null, mark: null, ways: [], salvo: 0, home: 0, gold: -1, hit: 0, sees: null, knows: false,
   night: { comes: 0, goes: 0, word: null, answer: null, falling: false, lifting: false }, seats: LN_SEATS.map(([x, y], i) => ({ i, x, y, part: '', since: 0, heard: false, listened: 0, shouts: 0, flame: 0 })) };
 const lnIt = () => cb.enemies.find(o => o.boss && BOSSES[o.boss].council);
 const lnAct = e => e?.act?.kind === 'council' ? e.act : null;
 const lnMove = id => gbAbility(BOSSES[lnIt().boss], id);
 const lnAll = k => cb.objs.filter(o => o.council === k && o.until > cb.g);
-const lnBusy = () => cb.objs.some(o => ['sound', 'knot', 'medals'].includes(o.council) && o.until > cb.g && !o.last);                                 // something of it is still under way, and will come back
+const lnBusy = () => cb.objs.some(o => ['sound', 'knot', 'medals'].includes(o.council) && o.until > cb.g && !o.last && !o.there);                                 // something of it is still under way, and will come back
 const lnHeard = () => cb.council ? cb.council.seats.filter(s => s.heard).length : 0;
 const lnShakes = (amp, ms) => { cb.shake = { from: cb.real, ms, amp }; };
-const lnRim = (x, y) => Math.hypot((x - LN_MID[0]) / LN_HALF, (y - LN_MID[1]) / (LN_LONG * SS_FLAT));                      // how far out it is: 1 is the wall
-const lnHall = (x, y, pad) => Math.hypot((x - LN_MID[0]) / (LN_HALF - pad), (y - LN_MID[1]) / (LN_LONG * SS_FLAT - pad)) <= 1;                        // inArena
+const lnRim = (x, y) => Math.hypot((x - LN_MID[0]) / LN_HALF, (y - LN_MID[1]) / (LN_LONG * SS_FLAT));                      // how far out it is: 1 is the brass
+const lnHall = (x, y, pad) => y >= LN_ROOM[0] + pad && y <= LN_ROOM[1] - pad;                                              // inArena
+const lnOnFloor = (x, y) => avKept([CB.L + 12, LN_ROOM[0] + 8, CB.R - 12, LN_ROOM[1] - 6], x, y);
 const lnWithin = (x, y, much = 0.92) => { const r = lnRim(x, y); return r <= much ? [x, y] : [LN_MID[0] + (x - LN_MID[0]) * much / r, LN_MID[1] + (y - LN_MID[1]) * much / r]; };
 const lnOver = ([x, y]) => [x - LN_MID[0], (y - LN_MID[1]) / SS_FLAT], lnSeen = (x, y) => [LN_MID[0] + x, LN_MID[1] + y * SS_FLAT];                    // a place on the picture, over the ground, from the hall's middle; and back
 const lnThere = s => lnWithin(s.x, s.y, 0.9);                                                                              // where one stands to listen to them
@@ -79,7 +80,7 @@ function lnRests(a, ms) { lnOf().mark = null; a.end = cb.g; a.rest = ms; }
 const lnLong = st => LN_OWN[st][0] + (st === 'deaf' ? LN_LOUDER * lnHeard() + (lnOf().quicker > 1.3 ? 1500 : 0) : 0);
 function lnBegins(e, a) {                              // a table in an empty hall
   const K = lnOf(); K.on = true; e.away = false; e.outside = true; [e.x, e.y] = LN_TABLE; e.aim = 90; ssTurned(e); PILLARS.length = 0;
-  for (const box of [[100, 118, 12, 6], [128, 226, 12, 6], [LN_TABLE[0] - 22, LN_TABLE[1] + 7, 44, 15]]) PILLARS.push(Object.assign(box, { hall: true })); if (lnRim(cb.hero.x, cb.hero.y) > 0.9) [cb.hero.x, cb.hero.y] = LN_START;
+  for (const box of [[100, 118, 12, 6], [128, 226, 12, 6], [LN_TABLE[0] - 22, LN_TABLE[1] + 7, 44, 15]]) PILLARS.push(Object.assign(box, { hall: true })); if (blocked(cb.hero.x, cb.hero.y, 4)) [cb.hero.x, cb.hero.y] = LN_START;
   bdAdd({ council: 'air', over: true, update: step => lnLives(step), draw: lnAir }); for (const s of K.seats) bdAdd({ council: 'seat', sortY: () => s.y, draw: ctx => lnSeat(ctx, s) });
   LN_POSTS.forEach(([x, y], i) => bdAdd({ council: 'air', sortY: () => y + 3.1, draw: ctx => lnDark(ctx, x, y, q => blit(q, LN_PIC.column, i * 44, 0, 44, 68, x - 22, y - 53)) }));
   for (const near of [false, true]) bdAdd({ council: 'air', sortY: () => e.y + (near ? 0.2 : -0.2), draw: ctx => { if (!e.dead && lnAct(e)?.st === 'dizzy') ssRing(ctx, e.x, e.y - 64, near); } }); lnEnter(e, a, 'waits');
@@ -117,8 +118,9 @@ function lnStepOn(e, step) {                           // one step of a move; at
 function lnPose(e, a, t = cb.g) {                      // which of its drawings is up: [action, drawing]
   const [, act, seen] = LN_OWN[a.st], ms = Math.max(0, t - a.g0); if (!seen) { const [, n, d] = BOSSES[e.boss].anims[act]; return [act, Math.floor(ms / d) % n]; } return [act, seen[Math.min(seen.length - 1, Math.floor(ms / lnLong(a.st) * seen.length))]];
 }
-function lnLives(step) {                               // whatever it does: the night runs with its last word, and the day comes back with the answer
-  const K = lnOf(), N = K.night; if (K.ways.length) K.ways = K.ways.filter(w => w.landed === null || cb.g - w.landed < 90);
+function lnLives(step) {                               // whatever it does: the night runs with its last word, and the day comes back with the answer; and beyond the brass nobody answers: there what it has said comes down on him, again and again
+  const K = lnOf(), N = K.night, e = lnIt(), h = cb.hero; if (!e || e.dead || e.outside || lnRim(h.x, h.y) < 1.04) K.beyond = cb.g + LN_BEYOND / 2; else if (cb.g >= K.beyond) { K.beyond = cb.g + LN_BEYOND; lnFist(1, ...bdAhead(h, 240), LN_FALLS[1] + 120, 0, 360); }
+  if (K.ways.length) K.ways = K.ways.filter(w => w.landed === null || cb.g - w.landed < 90);
   if (N.falling) { N.comes = N.word?.until > cb.g ? N.word.gone : N.comes + 0.143 * step; if (N.comes > LN_ALL) { N.comes = LN_ALL; N.falling = false; } }          // (either is gone before the whole hall is crossed)
   if (N.lifting) { N.goes = N.answer?.until > cb.g ? N.answer.gone : N.goes + LN_ANSWERS * step; if (N.goes > LN_ALL) lnDawns(); }
   for (const s of K.seats) s.flame = s.heard ? 2 : lnNightAt(s.x, s.y) ? 1 : 0;
@@ -148,43 +150,45 @@ function lnAnswered(knot) {
 }
 function lnUnanswered(knot) { const K = lnOf(); K.lasts = 0; K.quicker = 1; if (knot.what === 'medals') [0, 1].filter(set => K.home >> set & 1).forEach((set, n) => cbAt(cb.g + n * LN_SALVO, () => { if (!lnIt()?.dead) lnMedals(set, true); })); else lnSound('weak', LN_STONE, LN_WEAKLY); }
 
-// a sound is a ring as it runs out. The wall throws each bit of it back, and because the hall is an oval, all of them get to the other place at the same moment. Behind a column it has gaps
+// a sound is a ring as it runs out. The brass throws each bit of it back, and because that is an oval, all of them get to the other place at the same moment; but it is loud, and beyond the brass it runs on. Behind a column it has gaps
 const LN_RAYS = 240, LN_LOOK = { shout: [[28, '#30708e', 1], [21, '#30708e', 2], [14, '#70d4e2', 2], [7, '#70d4e2', 3], [0, '#f0feff', 2]], weak: [[14, '#48407a', 1], [7, '#665fa2', 2], [0, '#8ea4d0', 2]], answer: [[11, '#c67e2c', 2], [5.5, '#faca54', 2], [0, '#fff6d0', 2]] };
 function lnSound(kind, from, v, last = false) {
   const home = lnOver(from), goal = lnOver(from === LN_STONE ? LN_TABLE : LN_STONE), c = Math.hypot(...home), base = Math.atan2(goal[1] - home[1], goal[0] - home[0]), feet = LN_POSTS.map(lnOver), rays = [];
   const meets = (x, y, ux, uy, most) => { let near = Infinity; for (const [qx, qy] of feet) { const along = (qx - x) * ux + (qy - y) * uy, off = Math.abs((qx - x) * uy - (qy - y) * ux); if (off < LN_COLUMN && along > 0 && along < most) near = Math.min(near, along - Math.sqrt(LN_COLUMN ** 2 - off * off)); } return near; };
-  for (let i = 0; i < LN_RAYS; i++) {                  // of each bit of it: which way it goes, where the wall throws it back, after so many px, and after how many a column stops it (or none)
+  for (let i = 0; i < LN_RAYS; i++) {                  // of each bit of it: which way it goes, where the brass throws it back, after so many px, and after how many a column stops it (or none)
     const t = Math.PI + 2 * Math.PI * i / LN_RAYS, ux = Math.cos(base + t), uy = Math.sin(base + t), wall = (LN_HALF ** 2 - c * c) / (LN_HALF - c * Math.cos(t)), tx = home[0] + ux * wall, ty = home[1] + uy * wall, rest = LN_WHOLE - wall, bx = (goal[0] - tx) / rest, by = (goal[1] - ty) / rest;
     rays.push({ ux, uy, tx, ty, bx, by, wall, stop: Math.min(meets(home[0], home[1], ux, uy, wall), wall + meets(tx, ty, bx, by, rest)) });
   }
   const at = (r, s) => s <= r.wall ? [home[0] + r.ux * s, home[1] + r.uy * s] : [r.tx + r.bx * (s - r.wall), r.ty + r.by * (s - r.wall)];
-  const o = bdAdd({ council: 'sound', ground: true, kind, last, gone: 6, x: from[0], y: from[1] }), [band, deep] = LN_BAND[kind] ?? [0, 0]; let runs = [], cut = -999;
+  const on = (r, s) => [home[0] + r.ux * s, home[1] + r.uy * s], outside = r => { if (o.gone <= r.wall || r.stop <= r.wall) return false; const [x, y] = lnSeen(...on(r, o.gone)); return x > CB.L - 24 && x < CB.R + 24 && y >= LN_ROOM[0] && y <= LN_ROOM[1]; };          // and what of it runs on
+  const o = bdAdd({ council: 'sound', ground: true, kind, last, there: false, gone: 6, x: from[0], y: from[1] }), [band, deep] = LN_BAND[kind] ?? [0, 0]; let runs = [], beyond = [], cut = -999;
   const ray = (x, y) => rays[(Math.round((Math.atan2(y - home[1], x - home[0]) - base - Math.PI) / (2 * Math.PI) * LN_RAYS) % LN_RAYS + LN_RAYS) % LN_RAYS];
-  const meet = (x, y) => {                             // it comes by whoever stands there twice, as it runs out, and as it comes back from the wall: which way, how near its middle is, and whether a column keeps it off
-    const [gx, gy] = lnOver([x, y]), s = o.gone - deep, out = Math.hypot(gx - home[0], gy - home[1]) || 1, back = Math.hypot(gx - goal[0], gy - goal[1]) || 1, ux = (gx - goal[0]) / back, uy = (gy - goal[1]) / back, far = (LN_HALF ** 2 - c * c) / (LN_HALF + c * (ux * Math.cos(base) + uy * Math.sin(base)));
+  const meet = (x, y) => {                             // it comes by whoever stands there twice, as it runs out, and as it comes back from the brass (beyond it only once): which way, how near its middle is, and whether a column keeps it off
+    const [gx, gy] = lnOver([x, y]), s = o.gone - deep, out = Math.hypot(gx - home[0], gy - home[1]) || 1; if (lnRim(x, y) > 1) { const r = ray(gx, gy); return [r.stop > r.wall ? Math.abs(out - s) : Infinity, (gx - home[0]) / out, (gy - home[1]) / out]; } if (o.there) return [Infinity, 0, 0];
+    const back = Math.hypot(gx - goal[0], gy - goal[1]) || 1, ux = (gx - goal[0]) / back, uy = (gy - goal[1]) / back, far = (LN_HALF ** 2 - c * c) / (LN_HALF + c * (ux * Math.cos(base) + uy * Math.sin(base)));
     const both = [[out, ray(gx, gy), (gx - home[0]) / out, (gy - home[1]) / out], [LN_WHOLE - back, ray(goal[0] + ux * far, goal[1] + uy * far), -ux, -uy]].map(([q, r, wx, wy]) => [r.stop > q ? Math.abs(q - s) : Infinity, wx, wy]); return both[0][0] <= both[1][0] ? both[0] : both[1];
   };
   o.near = null; o.band = band; o.dist = (x, y) => meet(x, y)[0];
   o.way = (x, y) => { const [, wx, wy] = meet(x, y); return [wx, wy * SS_FLAT]; };                                      // which way it goes there
   o.update = step => {
-    o.gone += v * step; const h = cb.hero, K = lnOf(); if (o.gone >= LN_WHOLE - 4) { o.until = cb.g; if (last) K.gold = cb.g + 9000; else lnArrives(o); return; }
+    o.gone += v * step; const h = cb.hero, K = lnOf(); if (o.gone >= LN_WHOLE - 4 && !o.there) { o.there = true; if (last) K.gold = cb.g + 9000; else lnArrives(o); } if (o.gone >= LN_OUT) { o.until = cb.g; return; }
     if (kind === 'answer' || cb.g < K.hit) return; const [wx, wy] = o.way(h.x, h.y), A = lnMove('shout');
     if (lnHarms(kind, kind === 'shout' ? 'Its word' : 'What comes back', kind === 'shout' ? A.ring : A.home, (x, y) => ssFar(x, y, ...LN_STONE) > LN_CALM && o.dist(x, y) < band, h.x - wx * 8, h.y - wy * 8)) K.hit = cb.g + 600;
   };
-  const cuts = () => {                                 // its teeth are cut anew with each drawing, as long as it grows
-    cut = cb.g; runs = []; let run = [], side = 1, since = Infinity, was = at(rays[0], o.gone); const tooth = kind === 'answer' ? 4 : 7;
+  const cuts = (where, shows) => {                     // its teeth are cut anew with each drawing, as long as it grows
+    const got = []; let run = [], side = 1, since = Infinity, was = where(rays[0], o.gone); const tooth = kind === 'answer' ? 4 : 7;
     for (let i = 0; i <= LN_RAYS; i++) {
-      const r = rays[i % LN_RAYS], q = at(r, o.gone); since += Math.hypot(q[0] - was[0], (q[1] - was[1]) * SS_FLAT); was = q; if (o.gone > r.stop) { if (run.length > 1) runs.push(run); run = []; continue; }
-      if (!run.length || since >= tooth || i === LN_RAYS || o.gone > rays[(i + 1) % LN_RAYS].stop) { run.push([r, side]); side = -side; since = 0; }
+      const r = rays[i % LN_RAYS], q = where(r, o.gone); since += Math.hypot(q[0] - was[0], (q[1] - was[1]) * SS_FLAT); was = q; if (!shows(r)) { if (run.length > 1) got.push(run); run = []; continue; }
+      if (!run.length || since >= tooth || i === LN_RAYS || !shows(rays[(i + 1) % LN_RAYS])) { run.push([r, side]); side = -side; since = 0; }
     }
-    if (run.length > 1) runs.push(run);
+    if (run.length > 1) got.push(run); return got;
   };
   o.floor = ctx => {
-    if (cb.g - cut >= LN_STEP) cuts();
-    for (const [back, tone, w] of LN_LOOK[kind]) { const s = o.gone - back; if (s < 5) continue; ctx.fillStyle = tone; for (const run of runs) { let was = null; for (const [r, side] of run) {
-      let q = at(r, s); if (kind !== 'answer') { const [nx, ny] = at(r, s + 1); q = at(r, Math.max(1, s + side * (kind === 'shout' ? 3 : 2) / Math.max(0.4, Math.hypot(nx - q[0], (ny - q[1]) * SS_FLAT)))); }
+    if (cb.g - cut >= LN_STEP) { cut = cb.g; runs = o.there ? [] : cuts(at, r => o.gone <= r.stop); beyond = cuts(on, outside); }
+    for (const [back, tone, w] of LN_LOOK[kind]) { const s = o.gone - back; if (s < 5) continue; ctx.fillStyle = tone; for (const [all, where] of [[runs, at], [beyond, on]]) for (const run of all) { let was = null; for (const [r, side] of run) {
+      let q = where(r, s); if (kind !== 'answer') { const [nx, ny] = where(r, s + 1); q = where(r, Math.max(1, s + side * (kind === 'shout' ? 3 : 2) / Math.max(0.4, Math.hypot(nx - q[0], (ny - q[1]) * SS_FLAT)))); }
       q = lnSeen(...q).map(Math.round); if (was) lnStroke(ctx, ...was, ...q, w); was = q; } } }
-    ctx.fillStyle = LN_LOOK[kind].at(-1)[1]; rays.forEach((r, i) => { if (i % 2 === 0 && Math.abs(o.gone - r.wall) < 5 && o.gone < r.stop) { const [x, y] = lnSeen(r.tx, r.ty); ctx.fillRect(Math.round(x) + i % 5 - 2, Math.round(y) + i % 3 - 2, 2, 2); } });          // it strikes sparks from the wall
+    ctx.fillStyle = LN_LOOK[kind].at(-1)[1]; rays.forEach((r, i) => { if (i % 2 === 0 && Math.abs(o.gone - r.wall) < 5 && o.gone < r.stop) { const [x, y] = lnSeen(r.tx, r.ty); ctx.fillRect(Math.round(x) + i % 5 - 2, Math.round(y) + i % 3 - 2, 2, 2); } });          // it strikes sparks from the brass
   };
   return o;
 }
@@ -213,7 +217,7 @@ function lnEchoes(e) {
 }
 function lnHaunts(every) { const K = lnOf(); if (!K.late || cb.g < K.fistAt) return; K.fistAt = cb.g + every; lnFist(2, ...bdAhead(cb.hero, 240), LN_FALLS[2] + 120, 0, 460); }          // and what it has said before comes down on him by itself
 function lnFist(size, x, y, inMs, follows = 0, stays = Infinity) {
-  const g0 = cb.g, lands = g0 + inMs, h = cb.hero, r = LN_FISTS[size], at = (px, py) => lnWithin(px, py).map(Math.round), o = bdAdd({ council: 'fist', size, down: false, left: null }); [o.x, o.y] = at(x, y); o.ring = lnDisc(o.x, o.y, r); o.sortY = () => o.y + (o.left === null ? 0 : -0.5);
+  const g0 = cb.g, lands = g0 + inMs, h = cb.hero, r = LN_FISTS[size], at = (px, py) => lnOnFloor(px, py).map(Math.round), o = bdAdd({ council: 'fist', size, down: false, left: null }); [o.x, o.y] = at(x, y); o.ring = lnDisc(o.x, o.y, r); o.sortY = () => o.y + (o.left === null ? 0 : -0.5);
   o.lies = () => o.down && o.left === null && o.until > cb.g; o.goes = () => { if (o.left !== null) return; o.left = cb.g; o.until = o.down ? cb.g + 270 : cb.g; };                                                            // smoke again
   o.update = () => {
     if (o.left !== null) return; if (o.down) { if (cb.g - lands > stays) o.goes(); return; } if (cb.g - g0 < follows) { const p = at(h.x, h.y); if (p[0] !== o.x || p[1] !== o.y) { [o.x, o.y] = p; o.ring = lnDisc(...p, r); } } o.ring.fill = (cb.g - g0) / inMs; if (cb.g < lands) return;
@@ -228,7 +232,7 @@ function lnFist(size, x, y, inMs, follows = 0, stays = Infinity) {
 }
 function lnLetsGo() { const K = lnOf(); K.mark = null; K.ways = []; K.fists = 0; for (const o of lnAll('fist')) o.goes(); K.hand = null; }
 
-// ---- Everybody Shouting: the six stand at their seats, and shout, all of them at once, again and again; and what they shout comes back from the wall in two. One of them is quiet, and would like to say something: go and listen
+// ---- Everybody Shouting: the six stand at their seats, and shout, all of them at once, again and again; and what they shout comes back from the hall's end in two. One of them is quiet, and would like to say something: go and listen
 const lnDoes = (s, part) => { s.part = part; s.since = cb.g; };
 function lnCalls(e, a) {
   const K = lnOf(), h = cb.hero, far = s => ssFar(s.x, s.y, h.x, h.y); let n = 0; K.fistAt = cb.g + 1900; lnEnter(e, a, 'calls'); K.quiet = K.seats.filter(s => !s.heard).sort((p, q) => far(q) - far(p))[0] ?? null;                                    // the one who is furthest from him
@@ -241,12 +245,12 @@ function lnGoesRound(e, step) {
   q.heard = true; lnDoes(q, 'heard'); lnShards(q.x, q.y, 12, LN_GOLD, 24, 10); lnHush(q); cbLog('  Somebody listens to them. Their lamp burns again'); lnInto(e, 'struck'); lnHurts(e, 'seat', 'Somebody listens', 'DIZZY: strike');
 }
 function lnHush(but = null) { const K = lnOf(); for (const o of lnAll('balloon')) o.pops(); for (const s of K.seats) if (s !== but && ['comes', 'shouts', 'quiet', 'looks'].includes(s.part)) lnDoes(s, 'goes'); K.quiet = null; }
-function lnBalloon(x, y, deg, size = 0) {              // it comes back from the wall, in two. Whatever it says, nobody could tell
+function lnBalloon(x, y, deg, size = 0) {              // it comes back from the end of the hall, in two. Whatever it says, nobody could tell
   let [gx, gy] = lnOver([x, y]), spent = 0; const g0 = cb.g, [ux, uy] = uv(deg), o = bdAdd({ council: 'balloon', x, y, sortY: () => o.y });
   o.pops = () => { if (o.until <= cb.g) return; o.until = cb.g; const q = lnOnce('shout', 76, 60, 38, 30 + LN_ALOFT, 3, 62, o.x, o.y, 2 + size); q.over = true; q.sortY = null; };
   o.wide = () => LN_BALLOON[size] + 3; o.soon = ms => lnSeen(gx + ux * LN_FLIES[size] * ms, gy + uy * LN_FLIES[size] * ms); o.update = step => {
     gx += ux * LN_FLIES[size] * step; gy += uy * LN_FLIES[size] * step; [o.x, o.y] = lnSeen(gx, gy);
-    if (lnRim(o.x, o.y) > 0.985) { const [nx, ny] = bdUnit(gx / LN_HALF ** 2, gy / LN_LONG ** 2), into = ux * nx + uy * ny; if (into > 0) { o.pops(); lnShards(o.x, o.y, 4, LN_LOUD, LN_ALOFT, 4); const back = Math.atan2(uy - 2 * into * ny, ux - 2 * into * nx) * 180 / Math.PI, at = lnWithin(o.x, o.y, 0.97); if (!size) for (const s of [-19, 19]) lnBalloon(...at, back + s, 1); return; } }
+    const at = avKept([CB.L + 6, LN_ROOM[0] + 3, CB.R - 6, LN_ROOM[1] - 3], o.x, o.y); if (at[0] !== o.x || at[1] !== o.y) { const [nx, ny] = at[0] !== o.x ? [Math.sign(o.x - at[0]), 0] : [0, Math.sign(o.y - at[1])], into = ux * nx + uy * ny; if (into > 0) { o.pops(); lnShards(...at, 4, LN_LOUD, LN_ALOFT, 4); const back = Math.atan2(uy - 2 * into * ny, ux - 2 * into * nx) * 180 / Math.PI; if (!size) for (const s of [-19, 19]) lnBalloon(...at, back + s, 1); return; } }
     if (LN_POSTS.some(q => ssFar(...q, o.x, o.y) < LN_COLUMN + LN_BALLOON[size] * 0.5)) { o.pops(); return; } if (cb.g < spent) return;
     const A = lnMove('call'), got = lnHarms('balloon' + size, 'A shout', [A.dmg, A.again][size], (px, py) => ssFar(px, py, o.x, o.y) < o.wide(), o.x - ux * 6, o.y - uy * 3); if (got === 'hurt') o.pops(); else if (got) spent = cb.g + 500;
   };
@@ -262,7 +266,7 @@ function lnBubble(ctx, s) {                            // there is something the
   if (s.part === 'quiet') shows(0, s.listened > 0 ? Math.min(2, Math.floor(s.listened / LN_LISTENS * 3)) : Math.floor(ms / 330) % 3, Math.floor(ms / 330) % 2); else if (s.part === 'heard' && ms < 1500) shows(1 + s.i, Math.floor(ms / 110) % 3, Math.min(4, ms / 40));
 }
 
-// ---- Point by Point: the six medals off its chain fly along the brass in the floor, each to its own people's seat, off the wall there, and to the Stone, all at once; then six more between
+// ---- Point by Point: the six medals off its chain fly along the brass in the floor, each to its own people's seat, off the brass there, and to the Stone, all at once; then six more between
 // them; and in its second half six along the brass once more
 const LN_WAYS = [...LN_SEATS.map(p => lnWithin(...p, 1)), ...[-109, -70, 25, 109, 71, -25].map(d => [LN_MID[0] + LN_HALF * Math.cos(d * Math.PI / 180), LN_MID[1] + LN_LONG * SS_FLAT * Math.sin(d * Math.PI / 180)])].map(p => { const w = lnOver(p), t = lnOver(LN_TABLE); return [w, Math.hypot(w[0] - t[0], w[1] - t[1])]; });          // of each: where its way turns, and how long it is till there
 function lnWay(i, s) { const [w, one] = LN_WAYS[i], from = lnOver(LN_TABLE), to = lnOver(LN_STONE), mix = (p, q, k) => lnSeen(p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k); return s < one ? mix(from, w, s / one) : mix(w, to, (s - one) / (LN_WHOLE - one)); }          // the brass line by that seat, so far along
@@ -293,9 +297,9 @@ const lnDark = (ctx, x, y, paint) => { if (lnNightAt(x, y)) bdTint(ctx, Math.rou
 // ---- drawing
 function lnFloor(ctx) {                                // over the floor, under everyone: the hall, the sea round it, the Stone, where one listens, the brass, the night, the light of the lamps, what runs over it, and what is red
   const K = cb.council; if (!K?.on) return; const t = cb.g, red = [K.mark, ...lnAll('fist').map(o => o.ring), ...lnAll('knot').map(o => o.ring)]; const f = Math.floor(t / 200) % 6; cbPic(ctx, LN_PIC.hall, f % 2, f >> 1);
-  for (let i = 0; i < 26; i++) { const s = (t + i * 977) % (7000 + 430 * (i % 5)) / 1000, x = Math.round([-92, 334, -150, 390, 30, 206, 118, 352, -124, 300, -60, 420, -180][i % 13] + 2 * Math.sin(s * 2.4 + i)), y = Math.round([296, 290, 250, 150, 40, 62, 34, 220, 320, 130, 312, 270, 190][i * 5 % 13] - s * 14); if (lnRim(x, y) > 1.28) { ctx.fillStyle = i % 2 ? '#74b4c6' : '#447c98'; ctx.fillRect(x, y, 1 + i % 2, 1 + i % 2); } }
-  const hums = lnAll('knot').length || cb.objs.some(o => o.until > t && (o.council === 'sound' && o.kind === 'shout' || o.council === 'medals' && !o.back)); blit(ctx, LN_PIC.stone, (t < K.gold ? 4 + Math.floor(t / 90) % 3 : hums ? 1 + Math.floor(t / 100) % 3 : 0) * 72, 0, 72, 44, LN_STONE[0] - 36, LN_STONE[1] - 22);
-  if (K.quiet?.part === 'quiet') { const [x, y] = lnThere(K.quiet), on = Math.round(bdHeld(K.quiet.listened / LN_LISTENS, 0, 1) * 18); for (let i = 0; i < 18; i++) { const a = 2 * Math.PI * (i + 0.5) / 18 - Math.PI / 2 + (on ? 0 : t / 4320), px = x + LN_NEARBY * Math.cos(a), py = y + LN_NEARBY * SS_FLAT * Math.sin(a), n = i < on ? 3 : 2; if (lnRim(px, py) < 1.02) { ctx.fillStyle = i < on ? '#fff6d0' : '#faca54'; ctx.fillRect(Math.round(px) - 1, Math.round(py) - 1, n, n); } } }
+  for (let i = 0; i < 26; i++) { const s = (t + i * 977) % (7000 + 430 * (i % 5)) / 1000, x = Math.round(CB.L - 20 + i * 197 % (CB.W + 40) + 2 * Math.sin(s * 2.4 + i)), y = Math.round(58 - s * 14); ctx.fillStyle = i % 2 ? '#74b4c6' : '#447c98'; ctx.fillRect(x, y, 1 + i % 2, 1 + i % 2); }
+  const hums = lnAll('knot').length || cb.objs.some(o => o.until > t && (o.council === 'sound' && o.kind === 'shout' && !o.there || o.council === 'medals' && !o.back)); blit(ctx, LN_PIC.stone, (t < K.gold ? 4 + Math.floor(t / 90) % 3 : hums ? 1 + Math.floor(t / 100) % 3 : 0) * 72, 0, 72, 44, LN_STONE[0] - 36, LN_STONE[1] - 22);
+  if (K.quiet?.part === 'quiet') { const [x, y] = lnThere(K.quiet), on = Math.round(bdHeld(K.quiet.listened / LN_LISTENS, 0, 1) * 18); for (let i = 0; i < 18; i++) { const a = 2 * Math.PI * (i + 0.5) / 18 - Math.PI / 2 + (on ? 0 : t / 4320), px = x + LN_NEARBY * Math.cos(a), py = y + LN_NEARBY * SS_FLAT * Math.sin(a), n = i < on ? 3 : 2; ctx.fillStyle = i < on ? '#fff6d0' : '#faca54'; ctx.fillRect(Math.round(px) - 1, Math.round(py) - 1, n, n); } }
   for (const w of K.ways) for (let i = 0; i < 6; i++) for (let s = 34; s < LN_WHOLE - 22; s += 5) { const lit = s <= LN_WHOLE * (t - w.g0) / w.ms; if (!lit && Math.floor(s / 5) % 3) continue; const [x, y] = lnWay(w.set * 6 + i, s); ctx.fillStyle = w.landed !== null ? '#ffffff' : lit ? LN_RED : '#941f31'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2); }
   lnNight(ctx); lnShine(ctx); for (const o of lnAll('medals')) o.shades(ctx); for (const o of lnAll('sound')) o.floor(ctx); for (const M of red) M?.draw(ctx);
 }
@@ -341,7 +345,7 @@ function lnEnd(e) {
 // ---- the demo's Lio: out of what is red; to the Stone, when something is on its way there; and to the one who is quiet
 function lnBot(h) {
   const K = cb.council, e = K && lnIt(); if (!K?.on || !e || e.dead) return false; const a = lnAct(e), st = a?.st, still = () => { cb.move = [0, 0]; return true; }, may = () => cb.steps > 0 && cb.g - cb.lastStep > 400;
-  const ring = lnAll('sound').find(o => o.kind !== 'answer'), knot = lnAll('knot')[0], flying = lnAll('medals').filter(o => !o.gold), medals = flying[0], go = (x, y) => { if (Math.hypot(x - h.x, y - h.y) < 3) return still(); cb.move = bdUnit(x - h.x, y - h.y); return true; };
+  const inner = lnRim(h.x, h.y) <= 1, ring = lnAll('sound').find(o => o.kind !== 'answer' && !(o.there && inner)), knot = lnAll('knot')[0], flying = lnAll('medals').filter(o => !o.gold), medals = flying[0], go = (x, y) => { if (Math.hypot(x - h.x, y - h.y) < 3) return still(); cb.move = bdUnit(x - h.x, y - h.y); return true; };
   if (st !== K.sees) { if (['raises', 'rears', 'counts', 'beckons'].includes(st)) K.knows = Math.random() < 0.85; K.sees = st; }
   if (knot && apart(h, knot) < 40) { h.aim = angTo(h, knot); h.face = dirOf8(h.aim); cb.move = apart(h, knot) > 16 ? bdUnit(knot.x - h.x, knot.y - h.y) : [0, 0]; if (cb.g >= cb.botNext) { cb.botNext = cb.g + 200; cbTap(); } return true; }                                                     // HEY!
   const onStone = ssFar(h.x, h.y, ...LN_STONE) < LN_CALM - 4; if (ring && !onStone && cb.g >= K.hit) { const d = ring.dist(h.x, h.y), [wx, wy] = ring.way(h.x, h.y); if (d < ring.band + 14) { if (may()) { cb.move = bdUnit(-wx, -wy); cbStep(); return true; } } }                                         // through it
@@ -351,10 +355,10 @@ function lnBot(h) {
     let best = null, least = 1e9; for (let i = 0; i < 24; i++) for (const r of [10, 18, 28, 40, 54, 70]) { const [ux, uy] = uv(i * 15), x = h.x + ux * r, y = h.y + uy * r, q = r + (K.knows && (ring || medals || st === 'raises' || st === 'rears') && ux < 0 ? 8 : 0); if (q < least && !shut(x, y) && !near(x, y)) { least = q; best = [x, y]; } }
     const last = [K.mark, ...lnAll('fist').map(o => o.ring)].some(m => m && m.landed === null && m.fill > 0.8 && m.holds(Math.round(h.x), Math.round(h.y))); if (best) cb.move = bdUnit(best[0] - h.x, best[1] - h.y); else still(); if (last && may()) cbStep(); return true;
   }
-  if (K.knows && (ring?.kind === 'shout' || medals && !medals.back || knot || st === 'both' || st === 'shouts' || st === 'volleys')) {
+  if (K.knows && (ring?.kind === 'shout' && !ring.there || medals && !medals.back || knot || st === 'both' || st === 'shouts' || st === 'volleys')) {
     if (!cbMelee() && onStone && cb.g >= cb.botNext) { cb.botNext = cb.g + 380; h.aim = angTo(h, e); h.face = dirOf8(h.aim); cbTap(); } return go(LN_STONE[0], LN_STONE[1] + 7);          // (and shoots, while he waits for it)
   }
-  if (K.knows && K.quiet && ['comes', 'quiet'].includes(K.quiet.part)) return go(...lnThere(K.quiet));
+  if (K.knows && K.quiet && ['comes', 'quiet'].includes(K.quiet.part)) return go(...lnThere(K.quiet)); if (!inner) return go(...lnWithin(h.x, h.y, 0.92));
   if (e.outside) return still(); if (h.mode === 'blizzard' && apart(lnOn(e, h.x, h.y), h) > 12) { const q = lnOn(e, h.x, h.y); return go(q.x, q.y + 8); }          // (it won't come to him)
   if (cbMelee()) { const q = lnOn(e, h.x, h.y), [ux, uy] = bdUnit(q.x - h.x, q.y - h.y); if (Math.hypot(q.x - h.x, q.y - h.y) > 16 && near(h.x + ux * 14, h.y + uy * 14)) return still(); } return false;
 }

@@ -1,6 +1,7 @@
 """The ground the Sentinel stands on: the old road to Sylvanreach and what has overgrown it, 800 x 400 px (lib/wide.py). Behind the wall, above FOOT, lies the silver forest: one sees its crowns over it, a
-strip of it through the gap, and all of it when the wall walks. Along the wall runs a trodden path, from those who walked by it for seventy years and looked for a way in. And on both sides the wall has
-crept out: its canes arch over the grass and take root again where they come down, as brambles do. Everything on the ground itself is flat; nobody has to walk round it.
+strip of it through the gap, and all of it when the wall walks. Along the wall runs a trodden path, from those who walked by it for seventy years and looked for a way in. The meadow goes on to both sides
+as far as one sees, and everything on it is flat: nobody has to walk round it, and nothing stands beside it (lib/wide.py). Only along the foot of the picture has the wall crept out: its canes arch over
+the grass and take root again where they come down, as brambles do.
 """
 import math
 
@@ -69,7 +70,7 @@ def paved(x, y):
 def track(x, y):
     """How far beyond the edge of the trodden path that is; less than 0 on it. It keeps away from the wall, as they did, and fades out to both sides."""
     way = 126 + 6 * math.sin(x / 47) + 3 * math.sin(x / 19 + 1)
-    return abs(y + .5 - way) - 9.5 - 2.5 * math.sin(x / 13 + (1 if y > way else 4)) - 7 * (cloud(x, y, 8, 44) - .5) + 11 * clamp((abs(x - 120) - 190) / 90, 0, 1)
+    return abs(y + .5 - way) - 9.5 - 2.5 * math.sin(x / 13 + (1 if y > way else 4)) - 7 * (cloud(x, y, 8, 44) - .5) + 11 * clamp((abs(x - 120) - 330) / 90, 0, 1)
 
 
 def trodden(x, y, d):
@@ -87,11 +88,6 @@ TUFTS = [['..P..', 'P.PQ.', 'NPNPN'], ['.P...', '.QP.P', 'NPNPN'], ['...Q.', '.P
 FLOWERS = [['.y.', 'yzy', '.y.'], ['.x.', 'xzx', '.w.'], ['y.', '.w']]
 LEAVES = [['.k', 'kl'], ['l.', 'lk'], ['klm']]
 FERNS = [['....m....', '.m..l..m.', '..l.l.l..', 'm.kllklm.', '.lkklkkl.', '..kkkkk..'], ['..m...m..', '...l.l...', 'm.lklkl.m', '.lkkkkkl.', '..kkkkk..'], ['.m....', '..l.m.', 'mkllk.', '.kkkkl', '..kkk.']]
-STONE = ['....VV.....', '...VWUT....', '..VUUUTS...', '..VUUUTS...', '..UUDUTS...', '..UDEDTS...', '..UUDUTR...', '..UUDUTR...', '..UUUUTR...', '..UTUUTR...', '..UUUTSR...', '.PUUUTSRP..', 'PNPUTSRPNP.', 'NPNPNPNPNPN']
-FALLEN = ['.......VVVVVV.....', '....VVVUUUUUUTT...', '..PVUUUUUDUUUTTS..', '.PNUTUUUDEDUTTSSP.', 'NPNPTTTUUDUTSSPNPN', 'MNPNPNPNPNPNPNPNPM']
-
-
-STONES = (-101, 196, STONE), (330, 248, FALLEN), (329, 152, STONE)           # they showed the way: a silver leaf on each
 
 
 def meadow(x, y):
@@ -174,31 +170,28 @@ def runner(n, long, high, deep, bloom):
 
 
 def runners():
-    """[(where one of them comes up, its number, how far it goes to the right, how high, how far down the picture)], the far ones first. All of them stand in the thicket."""
+    """[(where one of them comes up, its number, how far it goes to the right, how high, how far down the picture)], the far ones first. All of them stand in the thicket at the foot."""
     res = []
-    for s in (-1, 1):
-        for i in range(17):
-            def by(k, i=i, s=s):
-                return mess(i, s + 5, k)
-            y = 98 + 15.2 * i + 9 * by(83)
-            x = (212 + 12 * by(84), 236 + 22 * by(84), 224 + 40 * by(84))[i % 3]                  # how far from the middle: at the edge, or deeper in it
-            long = (34 + 40 * by(85), -(20 + 22 * by(85)) if x > 246 else 16 + 20 * by(85), 26 + 26 * by(85))[i % 3]                             # out of it, back into it, or along it
-            res.append((120 + s * x, y, i + (50 if s > 0 else 0), round(s * long) or 1, round((20 + 13 * by(86), 15 + 9 * by(86), 24 + 9 * by(86))[i % 3]), round((20 * (by(87) - .3), 14 * by(87), 22 - 40 * by(87))[i % 3])))
+    for i in range(16):
+        def by(k, i=i):
+            return mess(i, 6, k)
+        long = (34 + 40 * by(85)) * (1 if i % 3 else -1)
+        res.append((X0 + 22 + 50 * i + 20 * (by(84) - .5), 326 + 7 * by(83), i, round(long), round(9 + 9 * by(86)), round(5 * by(87))))
     return sorted(res, key=lambda q: q[1])
 
 
 def thicket(x, y):
-    """The tone of the brambles' leaves there: clumps of them, each lit from the upper left. None: there are none."""
-    best = None
-    far = abs(x + .5 - 120) - 207 - 26 * cloud(9 if x > 120 else 60, y, 23, 61) ** 1.6
-    if far < -9 or far > 66 + 50 * (cloud(3 if x > 120 else 80, y, 29, 62) - .5) or y < FOOT:
+    """The tone of the brambles' leaves there, along the foot of it all: clumps of them, each lit from the upper left. None: there are none."""
+    edge = lambda at: 313 + 11 * cloud(at, 9, 23, 61) ** 1.6
+    best, far = None, y - edge(x)
+    if far < -9:
         return None
     i, j = x // 9, y // 7
     for b in range(j - 2, j + 3):
         for a in range(i - 2, i + 3):
             n = a + 90, b + 90
             cx, cy, r = a * 9 + 4 + 6 * (mess(*n, 63) - .5), b * 7 + 3 + 4 * (mess(*n, 64) - .5), 5.4 + 2.8 * mess(*n, 65)
-            if abs(cx - 120) < 212 + 26 * cloud(9 if x > 120 else 60, cy, 23, 61) ** 1.6 + 7 * (mess(*n, 66) - .5) or mess(*n, 67) > .9:
+            if cy < edge(cx) + 5 + 5 * (mess(*n, 66) - .5) or mess(*n, 67) > .9:
                 continue
             dx, dy = (x + .5 - cx) / r, (y + .5 - cy) / (r * .8)
             if math.hypot(dx, dy) < 1 - .34 * cloud(x, y, 2, 68) and (best is None or cy > best[0]):
@@ -252,7 +245,7 @@ def ground(k):
             continue
         x -= s * (1 + int(2.4 * mess(n, 7)))
         stamp([['P', 'N'], ['QP', '.N'], ['P.', 'PN']][n * 7 % 3], x, y)
-    for n in range(1500):
+    for n in range(2100):
         x, y = X0 + WIDE * mess(n, 1, 40), FOOT + 12 + 256 * mess(n, 2, 40)
         if side(x, y) > 5 and side(x + 5, y) > 5 and track(x, y + 1) > 0 and thicket(round(x), round(y)) is None:
             lines = TUFTS[n % len(TUFTS)]
@@ -266,15 +259,12 @@ def ground(k):
             stamp([''.join({'k': 'S', 'l': 'T', 'm': 'U'}.get(ch, ch) for ch in line) for line in lines] if n % 18 == 0 else lines, x, y)
     im = Image.new('RGBA', (WIDE, HIGH))
     px = im.load()
-    for n in range(64):                             # ferns, along the thicket's edge
-        s = -1 if n % 2 else 1
-        y = FOOT + 14 + 250 * mess(n, 4, 41)
-        x = 120 + s * (204 + 26 * cloud(9 if s > 0 else 60, y, 23, 61) ** 1.6 + 9 * mess(n, 3, 41))
+    for n in range(46):                             # ferns, along the thicket's edge
+        x = X0 + 8 + 17.4 * n + 9 * mess(n, 4, 41)
+        y = 317 + 11 * cloud(x, 9, 23, 61) ** 1.6 + 4 * mess(n, 3, 41)
         lines = FERNS[n % 3]
         stamp(lines, x - len(lines[0]) / 2, y - len(lines))
-    for x, y, lines in STONES:
-        stamp(lines, x, y - len(lines))
-    canes = [q for q in runners() if not any(abs(q[0] - x - 5) < 21 and -8 < q[1] - y < 22 for x, y, _ in STONES)]                                          # (none stands before a stone)
+    canes = runners()
     for x, y, n, long, high, deep in canes:         # it has rotted where it has gone in
         for a, b in ((x, y), (x + long, y + deep)):
             for i in range(-6, 7):
@@ -293,5 +283,5 @@ def ground(k):
     for j in range(HIGH):                           # and it all runs out into the Night
         y = j + Y0
         for i in range(WIDE):
-            px[i, j] = darker(px[i, j], i + X0, y, side=205, over=66 if y < FOOT else 54, first=0)
+            px[i, j] = darker(px[i, j], i + X0, y, over=66 if y < FOOT else 54, first=0)
     return im

@@ -18,7 +18,7 @@ void fragment() {
 	float far = length((px - at) / vec2(1.0, lean));
 	bool stone = px.x >= GATE.x && px.x <= GATE.z && px.y <= GATE.w;
 	bool line = far >= hole && far < hole + 2.6;
-	float in_ = hole + (1.0 - fill) * 330.0;           // so far it has come by now: its front is thicker than what lies behind it
+	float in_ = hole + (1.0 - fill) * 520.0;           // so far it has come by now: its front is thicker than what lies behind it
 	bool full = far >= hole + 2.6 && far > in_ && mod(px.x + px.y, 2.0) < 0.5 && (far < in_ + 9.0 || mod(px.y, 2.0) < 0.5);
 	if (stone || !(line || full)) {
 		discard;

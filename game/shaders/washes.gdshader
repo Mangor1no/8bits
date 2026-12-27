@@ -13,6 +13,6 @@ void fragment() {
 	vec2 px = floor(at);
 	float far = length((px - vec2(120.0, 100.0)) / vec2(1.0, 0.8));
 	if (far < wide - 14.0 || far < wide && mod(px.x + px.y, 2.0) < 0.5) {
-		COLOR = texture(stones, (px + vec2(280.0, 48.0) + 0.5) / vec2(800.0, 616.0));
+		COLOR = texture(stones, (px + vec2(280.0, 48.0) + 0.5) / vec2(800.0, 1264.0));
 	}
 }

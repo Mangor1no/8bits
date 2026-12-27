@@ -23,7 +23,7 @@ const BW_LEAP = 44, BW_LEAPS = [-22, 6, 32, 54, 73, 92, 112, 137, 164, 191, 219,
 const BW_STITCH = 30, BW_GAP = 30, BW_BAND = 26, BW_SEWS = [250, 200], BW_TIGHT = 620, BW_SLAMS = [170, 130];              // px from the middle of a stitch to its holes, and between two; ms from one to the next, until the first comes down, and from that to the next
 const BW_WIDE = 130, BW_DRAWS = [0.049, 0.02], BW_LIPS = 26;                // px: so wide its mud turns; px a ms: it draws him, close to its mouth and at its edge; there he goes down
 const BW_GOBS = [18, 28], BW_FLUNG = [7, 9], BW_MUD = 22, BW_HUSK = [66, 26], BW_WHOLE = 0.05, BW_BLOWS = 3;           // px: a gob's ring; its old coat, as it lies: how long, and half as wide; of its HP: what it feels when its whole coat breaks; from inside
-const BW_LILIES = [[-23, 104], [267, 92], [67, 88], [-22, 170], [30, 214], [173, 262], [263, 232], [266, 146], [170, 84], [80, 280], [-30, 268], [196, 148], [93, 160], [-56, 220], [224, 276], [300, 122], [118, 230]];
+const BW_LILIES = [[-73, 104], [318, 92], [49, 88], [-72, 170], [-2, 214], [192, 262], [313, 232], [317, 146], [188, 84], [66, 280], [-83, 268], [223, 148], [84, 160], [-118, 220], [260, 276], [363, 122], [117, 230], [-128, 134], [-22, 130], [368, 204], [340, 274], [-30, 252], [262, 192]];
 const bwOf = () => cb.marsh ??= { on: false, cracked: null, flooded: null, middle: BW_SPOT, turn: 0, left: 0, shaken: false, cries: true, roused: false, way: 0, heaved: [-99, -99], kind: 0, ring: null, landing: null, dashes: [], seams: [], sewn: 0, blows: 0, blowAt: 0, maw: null, hole: null };
 const bwIt = () => cb.enemies.find(o => o.boss && BOSSES[o.boss].mire);
 const bwHalf = e => e.phase > 1 ? 1 : 0;
@@ -285,8 +285,9 @@ function bwLetsGo(e, f) { const h = cb.hero; h.held = null; h.hidden = null; [h.
 function bwHiccups(e, a) {                             // out, high, and on his feet
   const K = bwOf(), h = cb.hero; bwLetsGo(e, 26); h.inv = cb.g + 900; h.knock = { ang: angTo(e, h), v: 34, ms: 520, until: cb.g + 520 }; bwUp(34); bwSays(e.x, e.y - 60, 'HIC!', 22, 12); bdSparks(e.x, e.y - 44, 16, 8, 10); K.shaken = true; K.left = 0; cbLog(`${BOSSES[e.boss].name}: HIC! · DAZED`); bwBreaks(e, a);
 }
-function bwRoomiest(e) {                               // to where there is most room
-  let best = 2, most = -1; for (let i = 0; i < 8; i++) { const [ux, uy] = uv(i * 45); let r = 0; while (r < 170 && bwIn(BW_FLOOR, e.x + ux * (r + 8), e.y + uy * LC_LEAN * (r + 8))) r += 8; if (r > most) { most = r; best = i; } } return best;
+function bwRoomiest(e) {                               // to where there is most room, and no column in the way
+  const free = (x, y) => bwIn(BW_FLOOR, x, y) && !lcBoxes().some(c => sgCuts(c, 9, 9, e.x, e.y, x, y));
+  let best = 2, most = -1; for (let i = 0; i < 8; i++) { const [ux, uy] = uv(i * 45); let r = 0; while (r < 170 && free(e.x + ux * (r + 8), e.y + uy * LC_LEAN * (r + 8))) r += 8; if (r > most) { most = r; best = i; } } return best;
 }
 function bwSpits(e, a) {
   const h = cb.hero; if (h.held?.by !== e) return; const d = glDir(e.aim); e.view = e.want = d; bwLetsGo(e, 30); h.inv = 0; cb.shake = { from: cb.real, ms: 200, amp: 3 }; bwHarms(a.A.name, () => true, a.A.dmg, e.x, e.y); const [ux, uy] = uv(d * 45); h.knock = { ang: Math.atan2(uy * LC_LEAN, ux) * 180 / Math.PI, v: 104, ms: 520, until: cb.g + 520 }; bwUp(30); h.inv = cb.g + 900; cbLog(`${BOSSES[e.boss].name}: spits Lio out`);
@@ -316,12 +317,12 @@ function bwEnd(e) {
   for (const o of cb.objs) if (o.until > cb.g) { if (o.loop) o.breaks(); else if (o.goes) o.goes(); } bwShards(e.x, e.y, 16, 18, 60);
   cbAt(e.diedAt + 150 + B.anims.death[1] * B.anims.death[2] + CB_LIES, () => { K.flooded = cb.g; K.middle = [Math.round(e.x), Math.round(e.y)]; for (const [x, y] of BW_LILIES) if (Math.hypot((x - e.x) / 76, (y - e.y) / 46) > 1) bwLily(x, y, 500 + Math.hypot(x - 120, y - 176) * 4 + Math.random() * 300); });
 }
-function bwLily(x, y, waits) { const g0 = cb.g + waits; bdAdd({ y, draw: ctx => { const ms = cb.g - g0; if (ms >= 0) blit(ctx, BW_PIC.lily, Math.min(3, Math.floor(ms / 190)) * 28, 0, 28, 24, x - 14, y - 16 + Math.floor((cb.g + x * 90) / 700) % 2); } }); }            // her leaf comes up, the bud, and it opens
-const bwWetAt = (x, y) => { const K = cb.marsh; return !!K && K.flooded !== null && cb.g - K.flooded > 520 && y > 78 && !sgOnIsle(x, y); };
+function bwLily(x, y, waits) { const g0 = cb.g + waits; bdAdd({ y, draw: ctx => { const ms = cb.g - g0; if (ms >= 0) blit(ctx, BW_PIC.lily, Math.min(3, Math.floor(ms / 190)) * 28, 0, 28, 24, x - 14, y - 16 + Math.floor((cb.g + x * 90) / 700 + 40) % 2); } }); }            // her leaf comes up, the bud, and it opens
+const bwWetAt = (x, y) => { const K = cb.marsh; return !!K && K.flooded !== null && cb.g - K.flooded > 520 && y > 78; };
 function bwDeep(ride = 0) { const h = cb.hero; return ride || !bwWetAt(h.x, h.y) || h.toss && cb.g - h.toss.g0 < h.toss.ms ? 0 : 3; }                // px that he stands in it
 function bwFloor(ctx) {                                // over the floor, under everyone: the marsh, its holes, what lies on it, and what is red
   const K = cb.marsh, im = img(BW_PIC.marsh); if (!K || K.cracked === null || !ready(im)) return; const e = bwIt(), h = cb.hero, ms = K.flooded === null ? 0 : cb.g - K.flooded, f = K.flooded === null ? Math.min(4, Math.floor((cb.g - K.cracked) / 230)) : ms < 910 ? 5 + Math.floor(ms / 130) : 12 + Math.floor(ms / 250) % 4;
-  ctx.drawImage(im, f % 8 * CB.W, Math.floor(f / 8) * CB.H, CB.W, CB.H, CB.L, 0, CB.W, CB.H); for (const o of cb.objs) if (o.floor && o.until > cb.g) o.floor(ctx);
+  ctx.drawImage(im, f % 4 * 800 + CB.L + 280, (f >> 2) * CB.H, CB.W, CB.H, CB.L, 0, CB.W, CB.H); for (const o of cb.objs) if (o.floor && o.until > cb.g) o.floor(ctx);
   if (e?.act?.kind === 'mire' && e.act.st === 'leaps') { const [p, q] = bwSpan(e); bwShade(ctx, (p.x + q.x) / 2, (p.y + q.y) / 2, e.act.way, Math.max(9, bwFar(p.x, p.y, q.x, q.y) / 2), 11); }
   for (const M of [K.ring, K.landing, ...K.dashes, ...bwAll('husk').map(o => o.ring)]) M?.draw(ctx); for (const o of bwAll('gob')) lcDrawDisc(ctx, o.ring);
   const breath = Math.floor(cb.g / 250) % 2; if (bwDeep()) bdCircle(ctx, Math.round(h.x), Math.round(h.y) - 1, 7 + breath, SG_FOAM); if (K.flooded !== null && ms > 520) bdCircle(ctx, K.middle[0] + 2, K.middle[1] - 4, 50 + breath, SG_FOAM);

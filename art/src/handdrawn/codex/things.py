@@ -2,7 +2,7 @@
 
     python3 -m handdrawn.codex.things [sheet ...]      writes art/sprites/enemies/codex-<sheet>.png
 
-    ground    the deepest vault of the library, 800 x 400, and below it the two pages that lie on its floor once it has turned them, 400 x 216 each, side by side (vault.py)
+    ground    the deepest vault of the library, 800 x 400, and below it the two pages that lie on its floor once it has turned them, 640 x 216 each, one under the other, and the same two for the preview page, 540 wide (vault.py)
     pedestal  2 as it stands there, its writing under the ink that runs over it; 6 the ink runs down into the letters; 2 one can read it
     quill     its nib is the cell's anchor: 4 it hangs in the air; 2 it writes to the right, 2 to the left; 4 it has been struck, and tumbles; 2 it stands up straight, and shakes a drop off
     drop      a drop of ink: 3 it falls; 5 it bursts; 4 what flies when something is torn, or washed away

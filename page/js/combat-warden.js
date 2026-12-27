@@ -20,7 +20,7 @@ const IW_STEP = 83, IW_FLAT = 0.5;                     // ms: a drawing; he is d
 const IW_SPOT = [114, 104], IW_ROOM = [CB.L + 30, 66, CB.R - 30, 284], IW_FLOOR = [CB.L + 4, 38, CB.R - 4, 298];                  // before the gate; as far as he runs; as far as anything flies
 const IW_REACH = [176, 116], IW_FREEZES = [84, 58], IW_LANE = 34, IW_THRUSTS = [3, 5];                     // px: so far a thrust goes, and there its light stops, in the air; so far to either side of it the road stands up
 const IW_CUT = 136, IW_LEAN = 0.56, IW_WIDE = 71.6, IW_FENCE = 11, IW_CHAIN = 46;                        // px: the wide cut; as flat as this it is drawn; degrees to either side; splinters all along it; as near as this one takes the next one with it
-const IW_WINTERS = [22, 32], IW_ROUND = 88, IW_CALL = 0.5;               // icicles; px: too near to the butt of his spear; px a ms: his call runs out over the road
+const IW_WINTERS = [30, 43], IW_ROUND = 88, IW_CALL = 0.5;               // icicles; px: too near to the butt of his spear; px a ms: his call runs out over the road
 const IW_RUN = 0.2, IW_BROAD = 32, IW_EVERY = 52, IW_SLIDES = 42;                                      // px a ms; ...; from one of him to the next; at the end of the road he slides round, and comes home another way
 const IW_OUT = 90;                                     // ms: from his spear to where it freezes
 const IW_KINDS = {
@@ -62,7 +62,7 @@ function iwStart(e, A) {
 function iwEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb.g; iwOf().calling = 0; e.outside = ['stands', 'opens', 'runs'].includes(st); }             // (nobody can strike him then)
 function iwRests(e, a, ms) { const K = iwOf(); e.outside = false; K.mark = null; K.calling = 0; a.end = cb.g; a.rest = ms; }
 function iwBegins(e, a) {                              // there he stands, as he has for seventy winters
-  const K = iwOf(); K.on = true; e.away = false; [e.x, e.y] = IW_SPOT; e.aim = 90; e.view = e.want = glDir(90); K.flakes = Array.from({ length: K.many }, () => [Math.random() * 260, Math.random() * 300, Math.floor(Math.random() * 3), Math.random() * 6.283]);
+  const K = iwOf(); K.on = true; e.away = false; [e.x, e.y] = IW_SPOT; e.aim = 90; e.view = e.want = glDir(90); K.flakes = Array.from({ length: avMany(K) }, () => [STAGE.X + Math.random() * STAGE.W, Math.random() * 300, Math.floor(Math.random() * 3), Math.random() * 6.283]);
   bdAdd({ over: true, update: step => avFlies(step, K), draw: ctx => avFlakes(ctx, K) });
   for (const near of [0, 1]) bdAdd({ sortY: () => e.y + near * 0.4 - 0.2, draw: ctx => { if (K.plinth) blit(ctx, IW_PIC.plinth, (e.hp > e.max * 0.8 ? 0 : e.hp > e.max * 0.62 ? 1 : 2) * 88, near * 56, 88, 56, Math.round(e.x) - 44, Math.round(e.y) - 40); } });            // the ice that holds him: what is behind him, and what is before him
   avCols().forEach((c, i) => bdAdd({ sortY: () => c.y1 + 0.1, draw: ctx => { if (K.rime && $('ground').value.startsWith('temple')) blit(ctx, IW_PIC.rime, i * 19, 0, 19, 33, Math.round(c.x) - 9, c.y1 - 33); } }));
@@ -173,7 +173,7 @@ function iwHung(e, kind, from, rests, way, late = 0, moment = 0) {
 
 // ---- Seventy Winters: they grow out of the cold air, each over a spot of the floor, one of them over Lio. When he calls, down they come
 function iwCounts(e) {
-  const p = iwHalf(e), h = cb.hero, spots = [[bdHeld(h.x, CB.L + 16, CB.R - 16), bdHeld(h.y, 54, 290)]]; for (let i = 0; i < 900 && spots.length < IW_WINTERS[p]; i++) { const x = CB.L + 18 + Math.random() * (CB.W - 36), y = 58 + Math.random() * 228; if (lcFar(x, y, e.x, e.y) >= 48 && !avPost(x, y, 14, 5) && spots.every(q => lcFar(x, y, ...q) >= (i < 600 ? 56 : 50))) spots.push([x, y]); }
+  const p = iwHalf(e), h = cb.hero, spots = [[bdHeld(h.x, CB.L + 16, CB.R - 16), bdHeld(h.y, 54, 290)]]; for (let i = 0; i < 1300 && spots.length < IW_WINTERS[p]; i++) { const x = CB.L + 18 + Math.random() * (CB.W - 36), y = 58 + Math.random() * 228; if (lcFar(x, y, e.x, e.y) >= 48 && !avPost(x, y, 14, 5) && spots.every(q => lcFar(x, y, ...q) >= (i < 900 ? 56 : 50))) spots.push([x, y]); }
   spots.forEach(([x, y], i) => iwIcicle(e, Math.round(x), Math.round(y), i % 3 * 60, IW_OWN.counts[p] - 100));
 }
 function iwIcicle(e, x, y, late, grows) {

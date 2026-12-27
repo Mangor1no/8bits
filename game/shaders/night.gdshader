@@ -20,7 +20,7 @@ uniform float comes = 0.0;                             // so far out from there 
 uniform vec2 dawn = vec2(0.0);
 uniform float goes = 0.0;                              // and so far out from there it is day again
 uniform float deep = 0.0;
-uniform vec3 pools[4];                                 // x, y, and how wide
+uniform vec3 pools[8];                                 // x, y, and how wide
 uniform int n = 0;
 uniform vec2 from = vec2(0.0);                         // the pale light: from here,
 uniform vec2 way = vec2(1.0, 0.0);

@@ -211,7 +211,7 @@ class HvReed {                                         // a clump of it. A wave 
   goes() { this.ebbs ??= cb.g; }
   update() { if (this.ebbs !== null && cb.g - this.ebbs >= 420) this.until = cb.g; }
   draw(ctx) {
-    const ms = cb.g - this.born, up = this.ebbs === null ? bdHeld(ms / 420, 0, 1) : 1 - bdHeld((cb.g - this.ebbs) / 420, 0, 1), down = Math.round(36 * (1 - up)), i = this.cut ? 4 : cb.g < this.bent ? 3 : [0, 1, 2, 1][(Math.floor(ms / 190) + this.x) % 4];          // out of the water, and back into it
+    const ms = cb.g - this.born, up = this.ebbs === null ? bdHeld(ms / 420, 0, 1) : 1 - bdHeld((cb.g - this.ebbs) / 420, 0, 1), down = Math.round(36 * (1 - up)), i = this.cut ? 4 : cb.g < this.bent ? 3 : [0, 1, 2, 1][((Math.floor(ms / 190) + this.x) % 4 + 4) % 4];          // out of the water, and back into it
     blit(ctx, HV_PIC.reed, i * 48, 0, 48, down ? 39 - down : 42, this.x - 20, this.y - 38 + down);
   }
 }

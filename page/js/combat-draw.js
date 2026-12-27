@@ -340,10 +340,6 @@ function cbDraw() {
   const ctx = cbCtx, g = cb.g, h = cb.hero, M = cbMoves(); cb.heroAt = null;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, -STAGE.X, 0);          // everything is drawn in the arena's own measures
-  if (cb.shake && cb.real - cb.shake.from < cb.shake.ms) {
-    const k = 1 - (cb.real - cb.shake.from) / cb.shake.ms, a = Math.round(Math.min(VFX_TONE.shakeMax, cb.shake.amp * VFX_TONE.shake) * k);
-    ctx.translate(Math.round((Math.random() * 2 - 1) * a), Math.round((Math.random() * 2 - 1) * a));
-  }
   const grey = g < cb.timestopUntil;
   cbField(ctx);
   glPool(ctx);
@@ -471,6 +467,10 @@ function cbDraw() {
   }
   if (cb.flash && cb.real < cb.flash.until) { ctx.globalAlpha = 0.35 * VFX_TONE.flash; ctx.fillStyle = '#ffffff'; cbFill(ctx); ctx.globalAlpha = 1; }
   if (cb.tint && cb.real < cb.tint.until) { ctx.globalAlpha = 0.22 * VFX_TONE.flash; ctx.fillStyle = cb.tint.colour; cbFill(ctx); ctx.globalAlpha = 1; }
+  if (cb.shake && cb.real - cb.shake.from < cb.shake.ms) {               // the finished picture shakes as a whole: beside it is its own edge, not the floor that lies under this one
+    const k = 1 - (cb.real - cb.shake.from) / cb.shake.ms, a = Math.round(Math.min(VFX_TONE.shakeMax, cb.shake.amp * VFX_TONE.shake) * k), off = () => Math.round((Math.random() * 2 - 1) * a);
+    if (a) ctx.drawImage(ctx.canvas, STAGE.X + off(), off());
+  }
   if (cb.narrow) { ctx.fillStyle = '#14101a'; ctx.fillRect(STAGE.X - 8, -8, CB.L - STAGE.X + 8, STAGE.H + 16); ctx.fillRect(CB.R, -8, STAGE.X + STAGE.W - CB.R + 8, STAGE.H + 16); }       // nothing beside a fight still laid out upright
   // the HUD: gauge, Step charges, counter, the four Arts
   for (let k = 0; k < 3; k++) {

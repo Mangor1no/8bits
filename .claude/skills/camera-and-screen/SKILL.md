@@ -20,19 +20,21 @@ the prompts.
 
 ## The view and the arenas (landscape since 2026-12-26: "we are changing the game perspective from vertical to horizontal")
 - **The view is always 16:9** (the user, 2026-12-26: "Use 16:9 res for landscape"; before that it took the shape of the window): 640 × 360 on 720p, 1080p, 1440p and 4K. Elsewhere
-  `Game.view_of(window)` gives the 16:9 picture nearest to that which fills the most of the window at a whole scale, 540 × 304 to 811 × 456; what is left over stays dark (a wide phone:
+  `Game.view_of(window)` gives the 16:9 picture nearest to that which fills the most of the window at a whole scale, 540 × 304 to 640 × 360, never wider than an arena; what is left over stays dark (a wide phone:
   a bar at either side, and its notch lies in it: `Hud.lost`). Nothing may be placed by a number from the left or the top alone: take `Game.view()`.
 - **Every area** is larger than the widest view (960 × 480), so its end is never seen.
-- **An arena lies on its side, too**: its ground is 400 × 304, x −80 to 320 with its middle at x = 120 (`Stage` in `levels/stage.gd`; `CB.L`, `CB.R`, `CB.MID` on the page). An upright
+- **An arena goes on to both edges of the screen** (the user, 2026-12-27: "Don't cap the sides of the playground like that"): its ground is 640 × 304, x −200 to 440 with its middle at x = 120
+  (`Stage` in `levels/stage.gd`), on the page the whole stage, x −150 to 390 (`CB.L`, `CB.R`, `CB.MID`). Lio can walk to the edge of the picture. **Nothing stands at the sides and it isn't darker
+  there.** Until then the ground was only 400 px wide, with columns, rocks or trees and the night on either side of it: that read as a playground with its sides fenced off. An upright
   arena in the middle of a wide screen still looked like an upright game: seen in a mock-up before anything was built.
-- **Round the ground stands what belongs there**, painted by the arena's own painter into one still picture of 800 × 400 px whose corner is at (−280, −48): `art/src/lib/wide.py` has the
-  measures, `lay` (in the fight's own measures) and `into_night`, which darkens it in seven dithered steps from the ground's edge out. Things that stop him stand
-  in a row at the edge (the temple's broken columns), bigger ones further out; the ground's own ragged edge reaches a few pixels into the field. Nothing painted into the
-  field may look as if he had to walk round it, and at its foot only low bushes stand, or he would walk over them.
-- What moves is painted for the field only (400 × 304 a picture), and no sheet has a side over 4096 px.
+- **What there is to be seen stands behind the ground**, along its upper edge, or lies flat on it, and in front, at the foot, there are only low things. The arena's own painter puts it all into
+  one still picture of 800 × 400 px whose corner is at (−280, −48), so that 80 px more go on at either side when the picture shakes: `art/src/lib/wide.py` has the measures, `lay` (in the fight's
+  own measures) and `into_night`, for what lies beyond the screen. Nothing painted into the field may look as if he had to walk round it.
+- What moves is painted for the field (640 × 304 a picture, from x = −200) or for the whole picture (800 wide, from −280), and no sheet has a side over 4096 px. The page shows its part of it.
 - **The preview page's stage** is 540 × 304 (x −150 to 390), 16:9 too, and is always shown whole (`fitStage`): where a list or the buttons would take the room beside it, they go above or below it.
-- To widen a fight: what kept to an edge keeps its distance from it (0 → −80, 240 → 320); what was spread over the ground is spread again (x' = 120 + (x − 120) × 5/3); what is measured from him
-  or from Lio stays as it is.
+- To widen a fight: what kept to an edge keeps its distance from it; what was spread over the ground is spread again (`Stage.wide(x)`, `cbWide(x)`), with so many more of it that no strip at the
+  sides is safe; what is measured from him or from Lio stays as it is, unless it no longer crosses the room. A charge has a pace, not a time, and a slow boss needs another way over a wide room.
+- **The page shakes its finished picture as a whole** (the end of `cbDraw`): shaken layer by layer, the temple's bright floor flashed at the edge of a dark arena.
 - **What lies over a floor goes on over all that is seen** (`Stage.SEEN`; on the page a sheet as big as the stage, `glStage`, `glLay`): the night, a fog. Ending with the ground, it left the trees
   beside it in broad daylight. And what waits outside to come in needs its fog there from the first moment.
 - **A floor that is flooded, frozen or snowed in** asks the temple's picture what is seen where, and whether that is its floor, grass or something standing (`Temple` in `lib/wide.py`), so

@@ -104,13 +104,13 @@ def dots(im, ox, oy, pts):
 
 
 # ---- the floor: columns, seen from above
-LEFT, RIGHT, TOP, FOOT = -67, 307, 41, 290           # the rock's edges
+LEFT, RIGHT, TOP, FOOT = X0 - 40, X0 + WIDE + 40, 41, 290          # the rock's edges: to both sides it goes on past the picture, there is lava only behind it and before it (lib/wide.py)
 UPS = range(-6, 17)                                 # px: so far a key goes down, and up
 STONE = ['LKJMN', 'MLJNO', 'LKJNM', 'KKJLM']        # its top, its shade, the joint, its light, and what glitters on it
 
 
 def keys():
-    """Every column whose top is seen, back to front: (c, r, x, y). On the rock itself c goes from 1 to 23."""
+    """Every column whose top is seen, back to front: (c, r, x, y). The rock itself has all of them, from one side of the picture to the other."""
     got = [(c, r, -72 + 16 * c, 50 + 12 * r + 6 * ((c + 1) % 2)) for c in range(-14, 39) for r in range(-2, 27)]
     return sorted(got, key=lambda q: (q[3], q[2]))
 
@@ -120,7 +120,7 @@ def kind(c, r):
     return (0, 0, 1, 0, 2, 0, 3, 1, 0)[(c * 7 + r * 13 + (c * r) % 5) % 9]
 
 
-ISLES = [(-124, 84, 27, 30), (-146, 172, 21, 17), (-112, 246, 17, 12), (-150, 306, 30, 26), (356, 66, 19, 15), (384, 132, 28, 33), (350, 206, 17, 11), (392, 262, 30, 28), (30, 336, 17, 5), (214, 340, 21, 7)]
+ISLES = [(-232, 336, 18, 6), (-146, 340, 22, 8), (-62, 337, 15, 5), (30, 336, 17, 5), (214, 340, 21, 7), (296, 337, 16, 5), (388, 339, 23, 8), (474, 336, 18, 6)]
 # out in the lake: where, how far they go, and how high they stand
 
 
@@ -129,8 +129,7 @@ def rock_on(x, y):
 
 
 def stands(c, r):
-    """How high: the rock isn't level, and at its rim it goes down into the lake. Out there are a few isles, and the crater's wall stands round it all like the pipes of an organ.
-    None: there is none."""
+    """How high: the rock isn't level, and at its rim it goes down into the lake. Out there, before us, are a few low isles. None: there is none."""
     x, y = -72 + 16 * c, 50 + 12 * r + 6 * ((c + 1) % 2)
     if rock_on(x, y):
         return (0, 1, 0, 2, 1, 0, 0, 1, 2, 0, 1)[(c * 5 + r * 3 + (c * c + r) % 7) % 11]
@@ -140,11 +139,6 @@ def stands(c, r):
         return None if n < 3 or 100 < x < 140 and y < 60 else (-7, -9, -8, -10)[n % 4]
     if y < 34:
         return None
-    wall = max(-184 + 17 * math.sin(y / 29 + 1) + some * 1.6 - x, x - 424 + 17 * math.sin(y / 33 + 2.4) + some * 1.6)
-    if wall > 0:
-        return near(5 + wall * 1.4 + some * 2)
-    if wall > -15 and n > 4:
-        return -8
     for at, foot, w, high in ISLES:
         d = math.hypot((x - at) / w, (y - foot) / (w * .62))
         if d < 1:
@@ -295,8 +289,8 @@ def crater():
     for (x, y), ch in ground.items():
         put(x, y, ch)
         sky.discard((x, y))
-    for _ in range(80):                             # ash that lies about, and grit
-        x, y, n = rnd.randrange(LEFT + 7, RIGHT - 13), rnd.randrange(56, 280), rnd.randrange(2, 4)
+    for _ in range(170):                            # ash that lies about, and grit
+        x, y, n = rnd.randrange(X0 + 2, X0 + WIDE - 6), rnd.randrange(56, 280), rnd.randrange(2, 4)
         for q in range(n):
             if ground.get((x + q, y)) in ('M', 'L'):
                 put(x + q, y, {'M': 'N', 'L': 'M'}[ground[x + q, y]])
@@ -314,7 +308,7 @@ def crater():
         for x in range(X0, X0 + WIDE):
             c = px[x - X0, y - Y0]
             if c[3]:
-                px[x - X0, y - Y0] = darker(c, x, y, side=205, over=72, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=60, row=y)
+                px[x - X0, y - Y0] = darker(c, x, y, over=72, first=0) if (x, y) in sky else darker(c, x, max(y, 0), over=60, row=y)
     return im
 
 
@@ -324,8 +318,8 @@ def open_water():
     return {(x, y) for y in range(24, Y0 + HIGH) for x in range(X0, X0 + WIDE) if not px[x - X0, y - Y0][3]}
 
 
-BLISTERS = [(-76, 120, 0), (-82, 214, 3), (316, 166, 1), (318, 98, 4), (-50, 312, 2), (118, 310, 5), (276, 309, 0), (62, 35, 3), (178, 36, 1), (-108, 148, 2), (-128, 212, 5), (-10, 326, 1), (344, 156, 3), (366, 226, 0), (160, 330, 4),
-            (330, 300, 2), (-96, 278, 4), (244, 36, 5), (-30, 35, 0)]
+BLISTERS = [(-246, 36, 1), (-184, 35, 4), (-98, 36, 0), (-30, 35, 0), (62, 35, 3), (178, 36, 1), (244, 36, 5), (322, 35, 2), (404, 36, 4), (478, 35, 0),
+            (-252, 312, 3), (-196, 306, 0), (-128, 314, 5), (-50, 312, 2), (-10, 326, 1), (58, 314, 3), (118, 310, 5), (160, 330, 4), (238, 312, 1), (276, 309, 0), (344, 313, 2), (418, 309, 5), (486, 314, 3)]
 BLISTER = [['.F.', 'FGF'], ['.GG.', 'FHGF', 'FGGF'], ['.GGG.', 'GHHGF', 'GHGGF', '.FFF.'], ['G...G', '.....', 'F...F'], ['.....'], ['.....']]
 
 
@@ -342,7 +336,7 @@ def lake(i):
             ch = 'C' if off < 44 + who % 4 * 9 or edge < 4 else 'B'
         if any((x + a, y + b) not in seen and X0 <= x + a < X0 + WIDE and y + b < Y0 + HIGH for a, b in (((1, 0), (-1, 0), (0, -1)) if off < 16 else ((0, -1),))):
             ch = ('G' if (x + y + i) % 4 else 'H') if off < 30 else 'F'                                          # it is bright where it touches the rock
-        px[x - X0, y - Y0] = darker((*INK[ch], 255), x, max(y, 0), side=205, over=72)
+        px[x - X0, y - Y0] = darker((*INK[ch], 255), x, max(y, 0), over=72)
     for x, y, late in BLISTERS:                     # and a blister now and then
         rows = BLISTER[(i + late) % 6]
         for b, row in enumerate(rows):
@@ -356,17 +350,17 @@ def lake(i):
 OVERFLOWS = [(12, 0), (30, 0), (43, 0), (46, 0), (45, 1), (44, 2), (42, 3), (39, 4)]                                 # how far in it comes, how much of it has cooled
 
 
-SPILL = -100, 20, 440, 310                          # where its cell lies, and how big it is
+SPILL = X0, 20, WIDE, 310                           # where its cell lies, and how big it is
 
 
 def flood(i):
-    """It comes over the rim, and runs back, and what it leaves goes black."""
+    """It comes over the rim, from behind and from before us, and runs back, and what it leaves goes black."""
     reach, cold = OVERFLOWS[i]
     x0, y0, w, h = SPILL
     im = Image.new('RGBA', (w, h))
     px = im.load()
     for y in range(33 if cold < 2 else TOP, y0 + h if cold < 2 else FOOT + 9):
-        for x in range(x0, x0 + w) if cold < 2 else range(LEFT, RIGHT):
+        for x in range(x0, x0 + w):
             sides = x - LEFT, RIGHT - 1 - x, y - TOP, FOOT - y
             d = min(sides)
             s = y if d in sides[:2] else x + 60

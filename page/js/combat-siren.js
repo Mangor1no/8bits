@@ -18,7 +18,7 @@ const SG_OWN = {
 };
 const SG_UNDER = ['floods', 'laps', 'swims', 'strikes'], SG_AWAY = [...SG_UNDER, 'leaps', 'dives', 'bursts', 'falls', 'flies'];      // she is under the water; and no blow finds her
 const SG_EVERY = { slap: [2300, 1900], lure: [24000, 21000], hold: [19000, 16000], dive: [16000, 13000], choir: [15000, 15000] };
-const SG_STEP = 83, SG_SPOTS = [[120, 104], [33, 200], [207, 246]];          // ms: a drawing; and where her rock comes up
+const SG_STEP = 83, SG_SPOTS = [[120, 104], [3, 200], [237, 246]];          // ms: a drawing; and where her rock comes up
 const SG_BEAT = [415, 332], SG_LEAD = 380;             // ms; and from the flag's going up to its first stroke
 const SG_TUNES = [[[0, 1, 2, 3], [0, 1, 3, 4], [0, 2, 3, 4], [0, 1, 2, 4]], [[0, 1, 2, 4, 5, 6], [0, 1, 3, 4, 6, 7], [0, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 6]]];
 const SG_CHORD = [3, 3], SG_APART = 48;                // so many notes with one stroke, side by side in a line; px from one to the next
@@ -32,8 +32,6 @@ const SG_SWIM = 0.128, SG_ORBIT = 60, SG_UPS = 40, SG_THROAT = 49;
 const SG_FILLS = [900, 740], SG_LAST = [2350, 2050], SG_HOLE = 47, SG_LOUD = 0.15;            // ms from one leap of the water to the next as she holds a note, and to the last; px: there it is still then
 const SG_DIVES = [1, 1, 0.8, 0.4, 0.1, 0], SG_DIES = [1, 1, 1, 0.9, 0.6, 0.2, 0, 0];         // how much of the rock there still is in each drawing as she dives, and as she falls
 const SG_DEEP = [4, 6, 4];                             // px that he stands in the water: grey, dark, clear
-const SG_ISLES = [[-71, 176, 36, 36], [-77, 280, 35, 35], [282, 194, 34, 36], [270, 308, 38, 30]];           // the grass in the temple's floor (as a column is given: x, its foot, how wide, how high): the water doesn't reach over it
-const sgOnIsle = (x, y) => SG_ISLES.some(([ix, iy, w, h]) => x >= ix && x < ix + w && y > iy - h && y <= iy);
 const SG_LINE = '#181632', SG_VOICE = '#74e8d4', SG_BRIGHT = '#dafff0', SG_FOAM = '#b8e6dc', SG_FAR = '#78a8b4';
 const sgOf = () => cb.song ??= { on: false, again: {}, plain: true, count: 0, off: 0, lit: 0, lost: 0, way: 0, born: null, water: 0, next: 0, turned: null, middle: null, far: null, rings: [], stones: [], draws: 0, wants: 0,
   last: [-99, -99], step: null, rock: { x: 120, y: 104, up: 0 }, ring: null, figure: null, stave: null };
@@ -235,7 +233,7 @@ function sgCuts([px, py, pw, ph], wide, high, ax, ay, bx, by) {               //
   const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 2); for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n; if (x > px - wide && x < px + pw + wide && y > py - ph - high && y < py + high) return true; } return false;
 }
 function sgTeeth(e) {                                  // the reef: black rocks that come up round hers, the near ones first; as the song ends they sink again
-  const boxes = [...lcBoxes(), ...SG_ISLES]; let k = 0;
+  const boxes = lcBoxes(); let k = 0;
   for (const [r, n, from] of SG_TEETH) for (let i = 0; i < n; i++, k++) {
     const t = from + (i + 0.5 * hash01(k * 5 + 1)) / n * 6.283, far = r + 7 * hash01(k * 3 + 2), x = Math.round(e.x + Math.cos(t) * far), y = Math.round(e.y + Math.sin(t) * far * LC_LEAN), row = (k * 3 + (k >> 2)) % 5, g0 = cb.g + r * 5 + 160 * hash01(k + 9);
     if (x < CB.L + 12 || x > CB.R - 12 || y < 48 || y > 294 || boxes.some(([px, py, pw, ph]) => x > px - 9 && x < px + pw + 9 && y > py - ph - 3 && y < py + 6)) continue;
@@ -246,8 +244,8 @@ function sgTeeth(e) {                                  // the reef: black rocks 
 }
 function sgLures(e, a) {
   const K = sgOf(), h = cb.hero; sgEnter(e, a, 'lures'); K.stave = { from: [e.x, e.y - SG_THROAT], to: [e.x, e.y - SG_THROAT], born: cb.g };
-  const starts = [[-60, 80], [-58, 114], [-60, 208], [-22, 282], [60, 286], [180, 286], [250, 280], [302, 226], [302, 134], [302, 80], [30, 58], [210, 58]]               // out of the grey, along the walls, with nothing in their way
-    .filter(([x, y]) => lcFar(x, y, e.x, e.y) > SG_REEF + 56 && Math.hypot(h.x - x, h.y - y) > 30 && ![...lcBoxes(), ...SG_ISLES].some(c => sgCuts(c, 11, 11, x, y, e.x, e.y))).map(q => [Math.random(), q]).sort((p, q) => p[0] - q[0]).map(q => q[1]), took = [];
+  const starts = [[-106, 80], [-104, 114], [-106, 208], [-58, 282], [45, 286], [195, 286], [284, 280], [348, 226], [348, 134], [348, 80], [6, 58], [234, 58]]               // out of the grey, with nothing in their way
+    .filter(([x, y]) => lcFar(x, y, e.x, e.y) > SG_REEF + 84 && lcFar(x, y, e.x, e.y) < 300 && Math.hypot(h.x - x, h.y - y) > 30 && !lcBoxes().some(c => sgCuts(c, 11, 11, x, y, e.x, e.y))).map(q => [Math.random(), q]).sort((p, q) => p[0] - q[0]).map(q => q[1]), took = [];
   for (const q of starts) if (took.length < 3 && took.every(r => Math.hypot(q[0] - r[0], q[1] - r[1]) > 130)) took.push(q);                      // from three sides
   for (const q of starts) if (took.length < 3 && !took.includes(q)) took.push(q);
   took.forEach((q, i) => sgBoat(e, ...q, 250 + i * 700));
@@ -273,7 +271,7 @@ function sgBoat(e, x, y, waits) {                      // it steers for her voic
   };
   o.update = step => {
     const g = cb.g; if (g - g0 < waits) return; if (!o.there) { o.there = true; sgMist(o.x, o.y - 10, 9); }
-    const to = o.lit === null ? [e.x, e.y] : home, dx = to[0] - o.x, dy = (to[1] - o.y) / LC_LEAN, far = Math.hypot(dx, dy), most = 0.0024 * step * (o.lit === null ? 1 : 1.6), v = (o.lit === null ? [27, 32][sgHalf(e)] * sgStrong() : 20 + 54 * bdHeld((g - o.lit) / 900, 0, 1)) * step / 1000;
+    const to = o.lit === null ? [e.x, e.y] : home, dx = to[0] - o.x, dy = (to[1] - o.y) / LC_LEAN, far = Math.hypot(dx, dy), most = 0.0024 * step * (o.lit === null ? 1 : 1.6), v = (o.lit === null ? [33, 38][sgHalf(e)] * sgStrong() : 20 + 54 * bdHeld((g - o.lit) / 900, 0, 1)) * step / 1000;
     o.way += bdHeld(sgBent(o.way, Math.atan2(dy, dx)), -most, most); o.x += Math.cos(o.way) * v; o.y += Math.sin(o.way) * LC_LEAN * v; if (Math.hypot(o.x - last[0], o.y - last[1]) > 15) { last = [o.x, o.y]; sgRipple(o.x - Math.cos(o.way) * 14, o.y - Math.sin(o.way) * LC_LEAN * 14, 9); }
     if (o.lit === null && far < sgReef() - 6) { o.goes(); K.lost++; sgOnce('wreck', 100, 80, 50, 56, o.x, o.y); sgCrown(o.x, o.y, SG_CRASHES - 12, 9); sgRipple(o.x, o.y, 60); cb.shake = { from: cb.real, ms: 220, amp: 3 }; sgHarms('The wreck', (px, py) => lcFar(px, py, o.x, o.y) < SG_CRASHES, 40, o.x, o.y); }
     else if (o.lit !== null && (far < 8 || g - o.lit > 3200)) { o.goes(); sgMist(o.x, o.y - 10, 7); bdSparks(o.x, o.y - 20, 8, 10, 8); }
@@ -384,7 +382,7 @@ function sgVoice(e, x, y) {                            // one whom the grey wate
 function sgEnd(e) {
   const K = cb.song; if (!K) return; sgQuiet(); K.figure = null; e.away = e.outside = false; e.gbLift = 0; for (const o of cb.objs) if (o.sung && o.until > cb.g) o.goes();
   for (let i = 0; i < 3; i++) {
-    const g0 = cb.g + 60 + i * 190, x0 = 400, y0 = 150 + i * 34, tx = e.x, ty = e.y - SG_THROAT * 0.7, o = bdAdd({ over: true, x: x0, y: y0,
+    const g0 = cb.g + 60 + i * 190, x0 = CB.R + 80, y0 = 150 + i * 34, tx = e.x, ty = e.y - SG_THROAT * 0.7, o = bdAdd({ over: true, x: x0, y: y0,
       update: () => { const k = (cb.g - g0) / 640; if (k >= 1) { o.until = cb.g; bdSparks(tx, ty, 10, 8, 8); sgFlare(tx, ty); } else if (k > 0) { o.x = x0 + (tx - x0) * k; o.y = y0 + (ty - y0) * k + 13 * Math.sin(k * 9 + i) * (1 - k) - 22 * Math.sin(Math.PI * k); } },
       draw: ctx => { if (cb.g >= g0) blit(ctx, SG_PIC.note, (2 + Math.floor((cb.g - g0) / SG_STEP) % 2) * 26, i * 28, 26, 28, Math.round(o.x) - 13, Math.round(o.y) - 15); } });
   }
@@ -392,7 +390,7 @@ function sgEnd(e) {
 
 // ---- the water. It runs in over the floor, wave after wave, and lies there; at half her strength it is high, and dark; once she is free it is clear
 const sgFront = K => { if (K.born === null) return -20; const k = (cb.g - K.born) / 1500; return 30 + 296 * Math.min(1, k + 0.07 * Math.sin(Math.min(k, 1) * 18.85)); };         // three waves, and between them it draws back a little
-const sgWetAt = (x, y) => { const K = cb.song; return !!K && y < sgFront(K) - 6 && !sgOnIsle(x, y); };
+const sgWetAt = (x, y) => { const K = cb.song; return !!K && y < sgFront(K) - 6; };
 function sgDeep(ride = 0) { const h = cb.hero; return ride || !sgWetAt(h.x, h.y) || h.toss && cb.g - h.toss.g0 < h.toss.ms ? 0 : SG_DEEP[cb.song.water]; }                               // px that he stands in it
 function sgTurns(to, x, y) {                           // from there outward it is the next water
   const K = sgOf(), far = K.far ??= new Float32Array(CB.W * CB.H); K.next = to; K.turned = cb.g; K.middle = [x, y];
@@ -406,25 +404,25 @@ function sgCrown(x, y, r, n) {                          // a ring of small ones 
 function sgSplash(x, y) { sgOnce('splash', 100, 76, 50, 54, x, y); sgRipple(x, y, 34); }
 function sgMist(x, y, n) { lcWisps(x, y, n); const o = cb.objs.at(-1), draws = o.draw; o.draw = ctx => bdTint(ctx, Math.round(x) - 50, Math.round(y) - 50, 100, 100, '#c2faf0', draws); }
 function sgWater(ctx) {                                // over the floor, under everyone: the water, what swims in it, and what is red
-  const K = cb.song, im = img(SG_PIC.tide); if (!K || K.born === null || !ready(im)) return; const W_ = CB.W, H_ = CB.H, sx = Math.floor(cb.g / 166) % 8 * W_, e = sgHer(), h = cb.hero, front = sgFront(K);
+  const K = cb.song, im = img(SG_PIC.tide); if (!K || K.born === null || !ready(im)) return; const W_ = CB.W, H_ = CB.H, f = Math.floor(cb.g / 166) % 8, sx = f % 4 * 800 + CB.L + 280, sy = w => (w * 2 + (f >> 2)) * H_, e = sgHer(), h = cb.hero, front = sgFront(K);          // (its sheet: three waters, of each eight drawings, four in a row, and as wide as the whole picture)
   if (K.turned !== null && cb.g - K.turned > 2200) { K.water = K.next; K.turned = null; }
-  if (front >= 325.9) ctx.drawImage(im, sx, K.water * H_, W_, H_, CB.L, 0, W_, H_);
+  if (front >= 325.9) ctx.drawImage(im, sx, sy(K.water), W_, H_, CB.L, 0, W_, H_);
   else {                                               // its foremost edge is foam (tide.gdshader)
     const { c, p } = sgPad('front'); p.clearRect(0, 0, W_, H_); p.fillStyle = '#e4faf0';
     for (let x = 0; x < W_; x++) {
-      const w = x + CB.L, n = Math.min(H_, Math.floor(front + 5 * Math.sin(w * 0.06 + 1) + 3 * Math.sin(w * 0.17 + front * 0.03) + 1.5 * Math.sin(w * 0.41)) + 1); if (n <= 0) continue; p.globalCompositeOperation = 'source-over'; p.drawImage(im, sx + x, K.water * H_, 1, n, x, 0, 1, n);
+      const w = x + CB.L, n = Math.min(H_, Math.floor(front + 5 * Math.sin(w * 0.06 + 1) + 3 * Math.sin(w * 0.17 + front * 0.03) + 1.5 * Math.sin(w * 0.41)) + 1); if (n <= 0) continue; p.globalCompositeOperation = 'source-over'; p.drawImage(im, sx + x, sy(K.water), 1, n, x, 0, 1, n);
       p.globalCompositeOperation = 'source-atop'; p.fillRect(x, n - 3, 1, 3); for (let y = n - 16; y < n - 3; y++) if (Math.sin(w * 0.55 + 2 * Math.sin(y * 0.4)) * Math.sin(y * 0.8 + w * 0.2) > (n - y) / 16) p.fillRect(x, y, 1, 1);
     }
     ctx.drawImage(c, CB.L, 0);
   }
   if (K.turned !== null) {                             // round the middle it is the next water already, and foam where the two meet
     const r = (cb.g - K.turned) * 0.21, A = sgPad('turn'), B = sgPad('rim'), far = K.far; for (let i = 0; i < far.length; i++) { const on = far[i] < r; A.px[i] = on ? 0xffffffff : 0; B.px[i] = on && far[i] > r - 2.5 ? SG_TONES.edge : 0; }
-    A.p.globalCompositeOperation = 'source-over'; A.p.putImageData(A.d, 0, 0); B.p.putImageData(B.d, 0, 0); A.p.globalCompositeOperation = 'source-in'; A.p.drawImage(im, sx, K.next * H_, W_, H_, 0, 0, W_, H_); A.p.globalCompositeOperation = 'source-atop'; A.p.drawImage(B.c, 0, 0); ctx.drawImage(A.c, CB.L, 0);
+    A.p.globalCompositeOperation = 'source-over'; A.p.putImageData(A.d, 0, 0); B.p.putImageData(B.d, 0, 0); A.p.globalCompositeOperation = 'source-in'; A.p.drawImage(im, sx, sy(K.next), W_, H_, 0, 0, W_, H_); A.p.globalCompositeOperation = 'source-atop'; A.p.drawImage(B.c, 0, 0); ctx.drawImage(A.c, CB.L, 0);
   }
-  ctx.save(); ctx.beginPath(); ctx.rect(CB.L + 9, 36, CB.W - 18, 261); for (const [x, y, w, hh] of SG_ISLES) ctx.rect(x, y - hh, w, hh); ctx.clip('evenodd');                 // (only where the water gets to)
+  ctx.save(); ctx.beginPath(); ctx.rect(CB.L, 36, CB.W, 268); ctx.clip();                 // (only where the water gets to)
   K.rings = K.rings.filter(([, , g, big]) => cb.g - g < 720 * Math.max(1, big / 60)); for (const [x, y, g, big] of K.rings) { const k = (cb.g - g) / (720 * Math.max(1, big / 60)); if (k < 0.7 || Math.floor(k * 40) % 2) bdCircle(ctx, x, y, 4 + big * Math.sqrt(k), SG_FOAM); }
-  if (K.draws > 0) for (let i = 0; i < Math.floor(72 * Math.min(1, K.draws)); i++) {                    // foam on it, from all sides in to her rock, quicker and quicker
-    const k = (i * 0.377 + cb.g / 2300) % 1, r = 330 - 300 * k * Math.sqrt(k), t = i * 2.39996 + 0.5 * (1 - k), l = 4 + 13 * k, u = t + 0.5 * l / 300, q = [K.rock.x + Math.cos(t) * r, K.rock.y + Math.sin(t) * r * LC_LEAN, K.rock.x + Math.cos(u) * (r + l), K.rock.y + Math.sin(u) * (r + l) * LC_LEAN];
+  if (K.draws > 0) for (let i = 0; i < Math.floor(100 * Math.min(1, K.draws)); i++) {                    // foam on it, from all sides in to her rock, quicker and quicker
+    const k = (i * 0.377 + cb.g / 2300) % 1, r = 410 - 380 * k * Math.sqrt(k), t = i * 2.39996 + 0.5 * (1 - k), l = 4 + 13 * k, u = t + 0.5 * l / 300, q = [K.rock.x + Math.cos(t) * r, K.rock.y + Math.sin(t) * r * LC_LEAN, K.rock.x + Math.cos(u) * (r + l), K.rock.y + Math.sin(u) * (r + l) * LC_LEAN];
     ctx.fillStyle = k > 0.45 ? SG_FOAM : SG_FAR; sgLine(ctx, ...q.map(Math.round));
   }
   ctx.restore();

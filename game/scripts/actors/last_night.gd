@@ -68,9 +68,10 @@ const SOON := 472                                      # so soon the second one 
 const AFTER := 320                                     # so long after that the next,
 const STAYS := [674, 404]                              # and so long its other one lies there, and an echo
 const HAUNTS := [1263, 1937]                           # ms: in its second half one comes by itself, as the hall waits for its word, and as they shout
+const BEYOND := 960                                    # and as often as this, always, on him who stands beyond the brass
 const SALVOS := [2, 3]                                 # so often the medals fly,
 const SALVO := 715                                     # ms: and so long after one another
-const MANY := [5, 8]                                   # so many shout at once, at least
+const MANY := [7, 11]                                  # so many shout at once, at least
 const LISTENS := 600.0                                 # ms: as long as that Lio listens
 const NEARBY := 62.0                                   # px over the ground, from where one stands to listen
 const EACH := 1900                                     # ms: so often they shout
@@ -88,6 +89,7 @@ var met := TABLE                                       # where the last blow met
 var hand: Whispers.Fist                                # its own, out there
 var fists := 0
 var fist_at := 0
+var out_at := 0                                        # then the next comes down on him out there
 var backs := 0                                         # so often its arm will come back yet
 var salvo := 0
 var home := 0                                          # which of the medals hang over the Stone (bits)
@@ -126,11 +128,13 @@ func _ready() -> void:
 	gloom.it = self
 	gloom.shine = Whispers.Shine.new()
 	gloom.shine.it = self
-	for n in [Whispers.Hall.new(), Whispers.Bubbles.new(), stone, ways, gloom, gloom.shine, Whispers.walls()]:
+	for n in [Whispers.Hall.new(), Whispers.Bubbles.new(), stone, ways, gloom, gloom.shine]:
 		get_parent().add_child.call_deferred(n)
-	get_parent().get_parent().block([TABLE.x - 22, TABLE.y - 8, 44, 15])
+	var room := Whispers.ROOM
+	for wall in [[TABLE.x - 22, TABLE.y - 8, 44, 15], [Stage.LEFT, 34, Stage.BROAD, room.position.y - 34.0], [Stage.LEFT, room.end.y, Stage.BROAD, 304.0 - room.end.y]]:
+		get_parent().get_parent().block(wall)
 	var hero := Lesson.hero_of(self)
-	if hero:                                           # (inside its wall)
+	if hero:
 		hero.position = START
 	state = "waits"
 	state_at = -1
@@ -434,6 +438,7 @@ func _physics_process(dt: float) -> void:
 	super(dt)
 	if not dead and here() and not is_in_group("foe"):
 		add_to_group("foe")
+	_beyond()
 	stone.hums = _busy() and get_tree().get_nodes_in_group("whisper").any(func(w): return w is Whispers.Knot or w is Whispers.Sound and w.goal.x > 0.0 or w is Whispers.Medals and w.speed > 0.0)
 
 
@@ -586,6 +591,16 @@ func _haunts(every: int, hero: Hero) -> void:
 	if late and Game.now() >= fist_at:
 		fist_at = Game.now() + every
 		Whispers.Fist.falls(self, 2, _ahead(hero, 200.0), FISTS[2] + 100, 0, 390)
+
+
+func _beyond() -> void:
+	## Beyond the brass nobody answers: there what it has said comes down on him, again and again.
+	var hero := Lesson.hero_of(self)
+	if dead or not here() or hero == null or hero.dead or Whispers.rim(hero.global_position) < 1.04:
+		out_at = Game.now() + BEYOND / 2
+	elif Game.now() >= out_at:
+		out_at = Game.now() + BEYOND
+		Whispers.Fist.falls(self, 1, _ahead(hero, 200.0), FISTS[1] + 100, 0, 300)
 
 
 static func _ahead(hero: Hero, ms: float) -> Vector2:

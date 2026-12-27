@@ -14,7 +14,7 @@ enum { THEIRS, HIS, INK }                              # who says it: the shadow
 enum { LIT, ASLEEP, WAKES, AWAKE, NIGHT }              # what it is like where somebody stands
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const STONES := Rect2(Stage.LEFT + 8, 42, 384, 256)     # where somebody can stand
+const STONES := Rect2(Stage.LEFT + 8, 42, Stage.BROAD - 16, 256)     # where somebody can stand
 const RED := [Color8(0x4E, 0x12, 0x20), Color8(0x8A, 0x1E, 0x2A), Color8(0xC4, 0x30, 0x34), Color8(0xEE, 0x5A, 0x48)]    # the scarf's
 
 
@@ -155,11 +155,11 @@ class Square extends Sprite2D:
 			if s.wakes < 1.0 or t < s.hand_at:
 				continue
 			if t - s.hand_at > 400:                    # it has just got up: they come up along it, one after another
-				for i in 34 if s.huge else 9:
-					Hand.comes(self, Vector2.ZERO, s, 10.0 + i * 6.0 if s.huge else 16.0 + i * 19.0, sin(i * 2.4) * 0.92 if s.huge else [-0.5, 0.5, 0.0][i % 3], i * (7 if s.huge else 24))
+				for i in 52 if s.huge else 15:
+					Hand.comes(self, Vector2.ZERO, s, 10.0 + i * 6.0 if s.huge else 16.0 + i * 19.0, sin(i * 2.4) * 0.92 if s.huge else [-0.5, 0.5, 0.0][i % 3], i * (5 if s.huge else 15))
 			else:
-				for i in 4 if s.huge else 1:
-					Hand.comes(self, Vector2.ZERO, s, randf_range(14.0, 200.0), randf_range(-0.8, 0.8))
+				for i in 6 if s.huge else 1:
+					Hand.comes(self, Vector2.ZERO, s, randf_range(14.0, 300.0), randf_range(-0.8, 0.8))
 			s.hand_at = t + 105
 		if hero == null or it.hunting() or t < dark_at:
 			return
@@ -225,9 +225,9 @@ class Eyes extends Node2D:
 	func _init() -> void:
 		z_index = -7
 		for j in 9:
-			for i in 17:                               # (between the trees beside the square, too)
+			for i in 20:                               # (all over the square)
 				if (i * 5 + j) % 3:
-					there.append(Vector2(-150 + i * 33 + (j % 2) * 14 + (i * 7 + j * 5) % 9, 50 + j * 28 + (i * 11 + j * 3) % 13))
+					there.append(Vector2(Stage.LEFT + 2 + i * 33 + (j % 2) * 14 + (i * 7 + j * 5) % 9, 50 + j * 28 + (i * 11 + j * 3) % 13))
 
 	func _process(_dt: float) -> void:
 		queue_redraw()
@@ -259,7 +259,7 @@ class Lamp extends Actor:
 	const FOOT := Vector2i(12, 23)
 	const SETS_OFF := 205.0                            # px a second, over the ground
 	const SLOWS := 200.0                               # and so much less, each second
-	const ROOM := Rect2(Stage.LEFT + 26, 62, 348, 222)
+	const ROOM := Rect2(Stage.LEFT + 26, 62, Stage.BROAD - 52, 222)
 	const AIMS := 0.42                                 # so nearly at her (radians) is at her
 	const NEAR := 14.0                                 # px over the ground: then its light goes through her
 	var it: Despair

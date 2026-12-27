@@ -10,7 +10,7 @@ const SHEET := "enemies/sandshade-scorpion-%s.png"
 const PICTURES := ["glass", "lake", "splash", "melt", "gob", "gust", "clap", "burst", "puff", "ridge", "shade", "hole", "pit", "wave", "shard", "spot", "word", "desert", "sand", "caps"]
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const FLOOR := Rect2(Stage.LEFT + 8, 44, 384, 254)
+const FLOOR := Rect2(Stage.LEFT + 8, 44, Stage.BROAD - 16, 254)
 
 
 static func picture(name: String, cell: Vector2i, foot: Vector2i) -> Sprite2D:
@@ -487,7 +487,7 @@ class Gob extends Node2D:
 class Pit extends Node2D:
 	## The hourglass: all the sand runs round and down to the middle, and takes along what stands on it. What lies on it, floats: glass stays where it is.
 	const WIDE := 150.0                                # px over the ground: beyond that it runs no slower
-	const REACH := 300.0                               # and from as far as this: from everywhere on the floor
+	const REACH := 390.0                               # and from as far as this: from everywhere on the floor
 	const TONES := [Color8(0xCD, 0xA7, 0x92), Color8(0xE3, 0xC4, 0xA7), Color8(0xA1, 0x77, 0x75)]
 	var born := Game.now()
 	var ended := -1
@@ -497,7 +497,7 @@ class Pit extends Node2D:
 	func _init() -> void:
 		z_index = -8
 		add_child(bowl)
-		for i in 190:
+		for i in 260:
 			grains.append([randf() * TAU, randf_range(14.0, REACH), randf_range(0.8, 1.25), i % 3])
 
 	func ends() -> void:
@@ -547,7 +547,7 @@ class Wave extends Node2D:
 	## The glass is turned: all of that sand comes out again, one ring, and buries what lies there. Whoever stands on glass has it run through below him.
 	const FROM := 14.0                                 # px over the ground: drawing by drawing it is so much further out (things.WAVE)
 	const EACH := 13.5
-	const DRAWINGS := 22                               # as far as the edges of the floor
+	const DRAWINGS := 30                               # as far as the edges of the floor
 	const BAND := 9.0
 	var it: Sandshade
 	var born := Game.now()
@@ -598,8 +598,8 @@ class Wind extends Node2D:
 
 	func _init() -> void:
 		z_index = -5
-		for i in 16:
-			wisps.append([Vector2(Stage.LEFT - 40.0 + randf() * 460.0, randf_range(48.0, 298.0)), randf_range(46.0, 88.0), i % 2, randf() * TAU])
+		for i in 25:
+			wisps.append([Vector2(Stage.LEFT - 40.0 + randf() * (Stage.BROAD + 80.0), randf_range(48.0, 298.0)), randf_range(46.0, 88.0), i % 2, randf() * TAU])
 
 	func _process(dt: float) -> void:
 		var t := Game.now()

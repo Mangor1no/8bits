@@ -15,7 +15,7 @@ const GL_OWN = {
   thrown: [1660, 1494, 'death', [1, 2, 3, ...Array(15).fill(4), 3, 2]], lift: [249, 166, 'guard', [0, 1]], gather: [980, 760, 'guard', null],
   ray: [415, 415, 'reflect', [3, 3, 4, 4, 5]], guard: [2000, 1800, 'guard', null], point: [660, 660, 'lunge_windup', [0, 1, 2, 3, 3, 3]] };
 const GL_HITS = 249, GL_DEEP = 76, GL_BESIDE = 32, GL_SPOT = 22, GL_LAG = 1000, GL_FLAT = 0.62, GL_LUNGE = 17, GL_RAY = 16;                    // ...; half as wide as the way of a lunge, and as the light: as broad as the mirrors
-const GL_PLACES = [[257, 104], [-30, 172], [270, 248], [-3, 264], [120, 74], [143, 270]];      // where mirrors rise; the first four, by turns right and left, are the light's
+const GL_PLACES = [[305, 104], [-82, 172], [322, 248], [-46, 264], [120, 74], [151, 270]];      // where mirrors rise; the first four, by turns right and left, are the light's
 const GL_FAR = 420;                                    // px: from the middle of the floor to its furthest corner, and more
 const GL_AIMS = [600, 500], GL_AFTER = [430, 330];     // in the hall: a line is on the ground for so long, and the next one comes so long after it
 const GL_DIRS = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
@@ -161,7 +161,7 @@ function glRides(o, run, e, A) {                       // off with a jerk, throu
 function glPath(e, a) {
   const h = cb.hero, up = glOf().panes.filter(glUp).sort((m, n) => m.y - n.y); if (up.length && apart(up[0], e) < apart(up.at(-1), e)) up.reverse(); if (a.more === 1 && e.phase > 1) up.reverse();
   const way = [[e.x, e.y + 2], ...up.map(o => [o.x, o.y + 3])], [x, y] = way.at(-1), ang = Math.atan2(h.y - y, h.x - x), c = Math.cos(ang), s = Math.sin(ang); let d = 0;
-  while (d < 480 && x + c * (d + 4) > CB.L + 8 && x + c * (d + 4) < CB.R - 8 && y + s * (d + 4) > 38 && y + s * (d + 4) < 298) d += 4;
+  while (d < 620 && x + c * (d + 4) > CB.L + 8 && x + c * (d + 4) < CB.R - 8 && y + s * (d + 4) > 38 && y + s * (d + 4) < 298) d += 4;
   way.push([x + c * d, y + s * d]);
   for (let i = 0; i < way.length - 1; i++) {
     const [p, q] = [way[i], way[i + 1]], n = Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3);

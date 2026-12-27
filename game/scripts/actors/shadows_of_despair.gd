@@ -59,15 +59,15 @@ const CALM := ["rest", "calls", "calling"]             # then she keeps behind t
 const GROUND := Lamplight.GROUND
 const HP := 1900
 const MIDDLE := Vector2(120, 166)                      # of the sun in the stones: there stands the lantern
-const ROOM := Rect2(Stage.LEFT + 36, 84, 328, 178)                # so far from the walls that one gets before her
-const RINGS := Rect2(Stage.LEFT + 92, 102, 216, 146)                # so far from them that there is room round the lantern for all of them, and for Lio round those
-const FIELD := Rect2(Stage.LEFT + 20, 58, 360, 232)                # and as far as this she flies
+const ROOM := Rect2(Stage.LEFT + 36, 84, Stage.BROAD - 72, 178)                # so far from the walls that one gets before her
+const RINGS := Rect2(Stage.LEFT + 92, 102, Stage.BROAD - 184, 146)                # so far from them that there is room round the lantern for all of them, and for Lio round those
+const FIELD := Rect2(Stage.LEFT + 20, 58, Stage.BROAD - 40, 232)                # and as far as this she flies
 const NEAREST := 56.0                                  # px over the ground: she keeps no nearer to the light,
 const FARTHEST := 110.0                                # and no farther
 const GLIDES := 66.0                                   # px a second, over the ground
 const DRIFTS := 0.35                                   # radians a second: and to where Lio isn't
-const MOST := 210.0                                    # px over the ground: so far the lantern shines at first,
-const LEAST := 120.0                                   # and at last
+const MOST := 310.0                                    # px over the ground: so far the lantern shines at first,
+const LEAST := 150.0                                   # and at last
 const LOW := 46.0                                      # and while she hunts
 const EACH := 0.06                                     # so much of its light one of them takes along
 const BODY := Vector2(9, 5)                            # she stands on so much ground
@@ -153,7 +153,7 @@ func _ready() -> void:
 	lamp.position = MIDDLE
 	square.it = self
 	square.lamp = lamp
-	square.wide = 170.0
+	square.wide = 250.0
 	moths.lamp = lamp
 	eyes.square = square
 	for n in [square, lamp, scarf, moths, eyes]:
@@ -847,7 +847,7 @@ func _ends_so(hero: Hero, ms: int, _k: float, over: bool) -> void:
 				Lamplight.Swing.goes(get_parent(), Vector2(120, KNEES.y - 4))
 			if struck:
 				for m: Lamplight.Townsman in get_tree().get_nodes_in_group("folk"):
-					if Stage.LEFT + (ms - 200) / 330.0 * 400.0 > m.position.x:
+					if Stage.LEFT + (ms - 200) / 330.0 * Stage.BROAD > m.position.x:
 						m.goes()
 			if over:
 				square.dawns = Game.now()

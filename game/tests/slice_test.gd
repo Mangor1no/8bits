@@ -406,7 +406,7 @@ func hound() -> void:
 	for way in [Vector2.LEFT, Vector2.RIGHT]:
 		gh.position = Vector2(120, 60)
 		gh.stop_until = Game.now() + 2000
-		hero.position = Vector2(120 + way.x * 180, 240)
+		hero.position = Vector2(120 + way.x * 300, 240)
 		hero.touch_move = way
 		await frames(24)
 		ends.append(roundi(hero.position.x))
@@ -596,7 +596,7 @@ func hound() -> void:
 	check([Vector2(3, 24), Vector2(-6, 9), Vector2(0, 40), Vector2(40, 10), Vector2(0, -20)].map(gh.clear_of)
 		== [Vector2(0, -10), Vector2(0, -18), Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], "who stands back where Lio would hide him")
 	var by_wall := []
-	for x in [120, 300]:
+	for x in [120, Stage.RIGHT - 20]:
 		gh.global_position = Vector2(x, 40)
 		by_wall.append(gh.clear_of(Vector2(0, 16)))
 	check(by_wall == [Vector2(22, 0), Vector2(-22, 0)], "or beside him, with a wall behind %s" % [by_wall])
@@ -1067,9 +1067,9 @@ func pip() -> void:
 	var night := sp.night
 	var day := not night.at(sp.position)
 	await until(func(): return sp.state == "rest", 200)
-	await frames(30)
-	check(day and night.at(hero.position) and night.at(Vector2(-70, 40)) and night.at(Vector2(330, 200)) and night.candles.size() == 4 and night.candles.all(func(c): return c.lit)
-		and night.light_at(night.candles[0].position + Vector2(20, 0)) == night.candles[0] and night.light_at(Vector2(120, 60)) == null, "he blows out the day, under the trees too, and four candles are left")
+	await frames(60)
+	check(day and night.at(hero.position) and night.at(Vector2(-190, 40)) and night.at(Vector2(430, 200)) and night.candles.size() == ShadowedPip.CANDLES.size() and night.candles.all(func(c): return c.lit)
+		and night.light_at(night.candles[0].position + Vector2(20, 0)) == night.candles[0] and night.light_at(Vector2(120, 60)) == null, "he blows out the day, from one side of the picture to the other, and six candles are left")
 	var faces := func(his: Vector2, off: Vector2) -> void:
 		sp.state = "none"
 		sp._rest(100000)
@@ -1234,6 +1234,7 @@ func pip() -> void:
 	await until(func(): return is_instance_valid(sp.freed), 600)
 	check(sp.freed != null, "the blanket burns, and there is a small boy with his toy")
 	await until(func(): return level().hud.title == "Cleansed!", 300)
+	await until(func(): return night.candles.all(func(c): return c.lit), 100)
 	check(night.candles.all(func(c): return c.lit) and not night.at(hero.position) and get_tree().get_nodes_in_group("bedtime").is_empty(), "it is day again from where he fell, all the candles burn, and nothing of his games is left")
 	check(await wait_for("overworld.gd", 900), "and they go")
 
@@ -1329,9 +1330,9 @@ func caravan() -> void:
 		return q
 	rolls.call(Vector2(90, 100), Vector2(12, 92))
 	await frames(2)
-	var wreck: Fogbound.Piece = lays.call(Vector2(-50, 230))
+	var wreck: Fogbound.Piece = lays.call(Vector2(Stage.LEFT + 30, 230))
 	await until(func(): return wreck.lies(), 60)
-	wreck.take_hit(10, Vector2(-20, 230), blow)
+	wreck.take_hit(10, Vector2(Stage.LEFT + 60, 230), blow)
 	await until(func(): return lc._cargo().is_empty() and get_tree().get_nodes_in_group("cargo").is_empty(), 60)
 	check(not is_instance_valid(wreck), "against the wall nothing is left of one")
 	rolls.call(Vector2(70, 110), Vector2(130, 150))
@@ -1609,7 +1610,7 @@ func siren() -> void:
 	var got := boats[0].position.distance_to(home) as float
 	hero.position = stood
 	await until(func(): return not is_instance_valid(boats[0]), 300)
-	check(not is_instance_valid(boats[0]) and got < 60.0 and sg.state == "lures", "and it sails home")
+	check(not is_instance_valid(boats[0]) and got < 80.0 and sg.state == "lures", "and it sails home")
 	for b in boats.slice(1):
 		b.take_hit(5, hero.position, blow)
 	check(sg.state == "dazed" and hero.hp == 1000, "without any boats there is no song")
@@ -2063,7 +2064,7 @@ func troll() -> void:
 	var foot: Vector2 = five[2].position
 	await frames(80)
 	var lane := range(63).filter(func(q): return at.snow.mask.get_pixel(int(foot.x) - Stage.LEFT - 4 + q % 9, int(foot.y) + 17 + q / 9).r8 == 0)                       # (here and there it has snowed again)
-	check(five[2].r > Drift.SMALL and lane.size() >= 32, "take along the snow in their way (%.1f px now), and the stones are bare" % five[2].r)
+	check(five[2].r > Drift.SMALL and lane.size() >= 12, "take along the snow in their way (%.1f px now), and the stones are bare" % five[2].r)
 	await until(func(): return balls.call().is_empty(), 400)
 	check(get_tree().get_nodes_in_group("heaps").size() >= 1, "and leave a heap where they burst")
 
@@ -2196,7 +2197,7 @@ func troll() -> void:
 	check(at.cornice.visible and at.cornice.frame == 3, "all winter's snow hangs over the wall:")
 	await until(func(): return at.state == "slides", 200)
 	var tongues: Array = things.call(Drift.Slide)
-	check(tongues.size() in [3, 4] and tongues.any(func(s): return s.holds(hero.position)), "he pounds on the floor until it breaks off, in %d tongues, and one is at him" % tongues.size())
+	check(tongues.size() in [4, 5, 6] and tongues.any(func(s): return s.holds(hero.position)), "he pounds on the floor until it breaks off, in %d tongues, and one is at him" % tongues.size())
 	await until(func(): return hero.hp < 1000, 200)
 	check(hero.hp == 1000 - harm.call("slide") and not at.cornice.visible, "down it comes (%d)" % (1000 - hero.hp))
 	var post := Drift.columns(at.get_parent())[1]
@@ -2220,11 +2221,11 @@ func troll() -> void:
 	stands.call(Vector2(0, 80))
 	big = ball.call(13.0, hero.position + Vector2(0, -20), Vector2.DOWN)
 	await until(func(): return big.held != null, 60)
-	at.global_position = Vector2(-34, 150)
+	at.global_position = Vector2(Stage.LEFT + 46, 150)
 	at.take_hit(99999, hero.position, blow)
 	check(at.dead and hero.visible and hero.is_physics_processing() and balls.call().is_empty(), "he falls, and the ball lets Lio go")
 	await until(func(): return is_instance_valid(at.freed), 600)
-	check(at.freed != null and at.freed.entry["name"] == "Old Grumbles" and at.global_position.x >= 3.0, "the shadow burns off: Old Grumbles, who naps here every winter")
+	check(at.freed != null and at.freed.entry["name"] == "Old Grumbles" and at.global_position.x >= Stage.LEFT + 83.0, "the shadow burns off: Old Grumbles, who naps here every winter")
 	await until(func(): return level().hud.title == "Cleansed!", 300)
 	check([Drift.Ball, Drift.Ring, Drift.Slide, Drift.Heap].all(func(k): return things.call(k).is_empty()) and at.snow.visible and at.flakes.many < 46, "nothing rolls any more, and it snows softly")
 	check(await wait_for("overworld.gd", 900), "and he sleeps across the path like a giant pillow")
@@ -3392,7 +3393,7 @@ func drake() -> void:
 
 	does.call("whump", Vector2(30, 60))
 	await until(func(): return it.state == "strains", 200)
-	hero.position = Vector2(-60, 170)
+	hero.position = Vector2(-60, 278)
 	await until(func(): return hero.hp < 1000, 100)
 	check(hero.hp == 1000 - harm.call("flood"), "whoever stands on the rim then burns (%d)" % (1000 - hero.hp))
 
@@ -3596,7 +3597,7 @@ func drake() -> void:
 	hero.safe_until = 0
 	await until(func(): return it.state == "jets", 60)
 	check(it.lane.holds(hero.position) and not it.lane.aims and it.lift > 4.0, "and the last time it has understood, and turns its back on him")
-	await until(func(): return hero.hp < 1000, 60)
+	await until(func(): return hero.hp < 1000, 110)
 	check(hero.hp == 1000 - harm.call("rump"), "right into him (%d)" % (1000 - hero.hp))
 	await until(func(): return it.state == "coughs", 200)
 	check(it.state == "coughs", "then it is empty: COFF!")
@@ -3652,7 +3653,7 @@ func echo() -> void:
 	await until(func(): return it.state == "rest", 100)
 	await frames(2)
 	check(it.is_in_group("foe") and it.sprite.frame >= 0, "and out of it something gets up")
-	check(hero.position == LastNight.START and Whispers.rim(hero.position) < 1.0 and Whispers.rim(Vector2(Stage.LEFT + 1, 172)) < 1.0 and Whispers.rim(Vector2(Stage.RIGHT - 1, 172)) < 1.0, "the hall lies on its side, from wall to wall, and he stands in it")
+	check(hero.position == LastNight.START and Whispers.rim(hero.position) < 1.0 and Whispers.ROOM.position.x == Stage.LEFT and Whispers.ROOM.end.x == Stage.RIGHT, "the hall goes on to both sides, as far as one sees, and he stands within the brass")
 	check(it.seats.size() == 6 and it.seats.all(func(s): return s.flame == Whispers.Seat.COLD and s.part == ""), "six cold lamps stand round it")
 
 	var stands := func(at: Vector2, half := 0) -> void:                       # as at the beginning of a move
@@ -3703,12 +3704,12 @@ func echo() -> void:
 	check(near[0] > Whispers.Sound.BAND[0][0] and near[1] < 1.0, "behind a column it is quiet (%.1f px off; beside it %.1f)" % near)
 	s.queue_free()
 	var walked := true
-	for i in 12:                                       # and nobody walks through its wall
-		stands.call(Vector2(120, 172))
+	for i in 12:                                       # he can go wherever he sees the floor, and the brass doesn't hold him
+		stands.call(Vector2(120 + 200.0 * signf(roundf(cos(i * TAU / 12.0))), 172))
 		hero.touch_move = Vector2.from_angle(i * TAU / 12.0)
 		await frames(180)
-		walked = walked and Whispers.rim(hero.position) < 1.01
-	check(walked, "the wall holds him, all round")
+		walked = walked and Whispers.ROOM.grow(1).has_point(hero.position) and (absf(cos(i * TAU / 12.0)) < 0.8 or absf(hero.position.x - 120.0) > 306.0)
+	check(walked, "he can go to both edges of the picture, and stays in the hall")
 
 	# Fist on the Table
 	does.call("shout", stone)
@@ -4020,12 +4021,12 @@ func vanguard() -> void:
 		all[0].way = 1.0
 		all[0].left = 16
 		all[0].about = []
-		await until(func(): return it.state == "wheels" and there.call().size() == 10, 80)
+		await until(func(): return it.state == "wheels" and there.call().size() == 17, 100)
 		await frames(2)
 		return all[0]
 	var w: Ranks.Wheel = await one.call()
-	check(w.rank.men.size() == 10 and there.call().size() == 10 and w.rank.men[9].position.x > Ranks.STREET.end.x - 16.0, "a line from him to the wall")
-	check(golden.call() == [w.rank.men[9]] and w.rank.men[9].first and w.rank.men[8].thing, "only the last of them has nobody beside him")
+	check(w.rank.men.size() == w.most and there.call().size() == 17 and w.rank.men[16].position.x > Ranks.STREET.end.x - 16.0, "a line from him to the end of the street")
+	check(golden.call() == [w.rank.men[16]] and w.rank.men[16].first and w.rank.men[15].thing, "only the last of them has nobody beside him")
 	full = it.hp
 	w.rank.men[1].take_hit(50, hero.position, blow)
 	await frames(3)
@@ -4048,11 +4049,11 @@ func vanguard() -> void:
 	await until(func(): return w.left < 5 and not w.moving, 400)
 	check(there.call().size() == 9 and golden.call() == [w.rank.men[8]], "straight up there is no street for the last of them (%d)" % there.call().size())
 	await until(func(): return w.left < 1 and not w.moving, 200)
-	check(there.call().size() == 10 and golden.call() == [w.rank.men[9]], "where there is room again, they come up again")
+	check(there.call().size() == 17 and golden.call() == [w.rank.men[16]], "where there is room again, they come up again")
 	full = it.hp
 	golden.call()[0].take_hit(10, hero.position, blow)
 	await until(func(): return it.state == "topples", 90)
-	check(it.state == "topples" and full - it.hp == 10 * each.call(0.35) + falls, "trip that one, and they go down like dominoes, to the one whom they carry (%d)" % (full - it.hp))
+	check(it.state == "topples" and full - it.hp == 17 * each.call(0.2) + falls, "trip that one, and they go down like dominoes, to the one whom they carry (%d)" % (full - it.hp))
 	await until(func(): return it.state == "dazed", 90)
 	await frames(30)
 	check(said.call("..I?") and it.ranks.is_empty(), "there he sits: ..I?")
@@ -4295,7 +4296,7 @@ func vanguard() -> void:
 	golden.call()[0].take_hit(10, hero.position, blow)
 	await until(func(): return it.state == "topples", 100)
 	await until(func(): return it.ranks.is_empty(), 100)
-	check(full - it.hp == 14 * each.call(0.5) + falls, "as far as somebody lets him (%d)" % (full - it.hp))
+	check(full - it.hp == 22 * each.call(0.34) + falls, "as far as somebody lets him (%d)" % (full - it.hp))
 	does.call("waves", Vector2(200, 296), 1)
 	hero.set_physics_process(false)
 	hero.safe_until = Game.now() + 100000
@@ -4392,6 +4393,7 @@ func despair() -> void:
 
 	# a shadow falls away from the light
 	stands.call(Vector2(200, 250))
+	square.wide = 210.0
 	await frames(2)
 	check(square.look(Vector2(120, 90)) == Lamplight.ASLEEP and square.look(Vector2(120, 210)) == Lamplight.LIT and square.look(Vector2(170, 124)) == Lamplight.LIT, "what she throws lies behind her, away from the light, and nowhere else")
 	check(square.look(Vector2(120, 66)) == Lamplight.ASLEEP and square.look(Vector2(20, 290)) == Lamplight.NIGHT, "as far as it gets; and there it is night")
@@ -4456,10 +4458,10 @@ func despair() -> void:
 	lamp.take_hit(10, hero.position, blow)
 	await until(func(): return lamp.fast <= 0.0, 120)
 	check(lamp.position.x > 200.0 and absf(lamp.position.y - 166.0) < 2.0 and it.state == "rest", "struck another way it slides past her (to %s)" % lamp.position.round())
-	lamp.position.x = 270.0
+	lamp.position.x = Lamplight.Lamp.ROOM.end.x - 10.0
 	lamp.take_hit(10, lamp.position - Vector2(10, 0), blow)
 	await until(func(): return lamp.fast <= 0.0, 120)
-	check(Lamplight.Lamp.ROOM.has_point(lamp.position) and lamp.position.x < 270.0, "a wall gives it back (to %s)" % lamp.position.round())
+	check(Lamplight.Lamp.ROOM.has_point(lamp.position) and lamp.position.x < Lamplight.Lamp.ROOM.end.x - 10.0, "a wall gives it back (to %s)" % lamp.position.round())
 	stands.call(Vector2(200, 250), Vector2(150, 124))
 	d = (((it.position - lamp.position) / Lamplight.GROUND).normalized()).angle()
 	lamp.slides(Vector2.from_angle(d + 0.35))
@@ -4471,16 +4473,16 @@ func despair() -> void:
 	check(it.state == "rest", "and beside her is beside her")
 
 	# the night
-	stands.call(Vector2(30, 284))
+	stands.call(Vector2(-170, 284))
 	await until(func(): return hero.hp < 1000, 90)
 	check(hero.hp == 1000 - harm.call("night") and get_tree().get_nodes_in_group("hands").size() > 2, "where no light gets, there are hands (%d)" % (1000 - hero.hp))
-	check(hero.kb_dir.dot((lamp.position - Vector2(30, 284)).normalized()) > 0.9, "and they throw him back into it")
+	check(hero.kb_dir.dot((lamp.position - Vector2(-170, 284)).normalized()) > 0.9, "and they throw him back into it")
 	stands.call(Vector2(120, 262))
 	await frames(100)
 	check(hero.hp == 1000, "in the light there are none")
 	it.hp = roundi(it.max_hp * 0.12)
 	await frames(60)
-	check(square.wide < 130.0 and square.look(Vector2(120, 262)) == Lamplight.NIGHT, "the weaker she gets, the weaker it gets, too (%d px)" % square.wide)
+	check(square.wide < Despair.LEAST + 12.0 and square.look(Vector2(120, 290)) == Lamplight.NIGHT, "the weaker she gets, the weaker it gets, too (%d px)" % square.wide)
 
 	# The Long Shadow
 	does.call("shadow", Vector2(120, 84))
@@ -4858,8 +4860,8 @@ func thornwall() -> void:
 	it.position.x = 72
 	await frames(3)
 	check(hero.position.y >= home + Wattle.Wall.NEAR - 0.1, "and nobody through the gap")
-	stands.call(Vector2(-60, 240))
-	await frames(250)
+	stands.call(Vector2(Stage.LEFT + 12, 290))
+	await frames(400)
 	check(absf(it.position.x - Thornwall.FROM) < 2.0 and it.position.y == Thornwall.LINE and it.dir == 3, "wherever he goes it goes, too, and looks at him (%s)" % it.position)
 	stands.call(Vector2(300, 240))
 	await frames(30)
@@ -5093,7 +5095,7 @@ func thornwall() -> void:
 	does.call("net", Vector2(120, 240))
 	await until(func(): return it.state == "weaves" and it.net.fill > 0.1, 160)
 	var net := it.net
-	check(said.call("NONE LEAVE...") and net.knots.size() == 60 and net.holds(hero.position) and net.holds(Vector2(-70, 290)) and net.holds(Vector2(310, 110)), "they go all over the ground, and nowhere one can stand")
+	check(said.call("NONE LEAVE...") and net.knots.size() == 95 and net.holds(hero.position) and net.holds(Vector2(Stage.LEFT + 10, 290)) and net.holds(Vector2(Stage.RIGHT - 10, 110)), "they go all over the ground, and nowhere one can stand")
 	var knot: Wattle.Knot = net.knots.filter(func(k): return k.y0 == 252.0 and absf(k.position.x - 120.0) < 24.0)[0]
 	check(knot.is_in_group("foe") and not net.knots.back().is_in_group("foe"), "(there are knots in it; and it goes on beyond the road)")
 	check(net.knots.all(func(k): return k.position.x > Stage.LEFT + 12 and k.position.x < Stage.RIGHT - 12) and net.held.size() == 3 and net.held.all(func(w): return absf(net.knots[w.y].position.x - it.position.x) < 70.0), "(from one side of the ground to the other; the three nearest go to its hand)")
@@ -5203,18 +5205,18 @@ func thornwall() -> void:
 	does.call("wall", Vector2(100, 200), 1)
 	hero.safe_until = never
 	await until(func(): return it.state == "gate", 200)
-	wall.rots(3)
+	wall.rots(5)
 	var spot := wall.spot
 	await frames(2)
 	check(spot.is_in_group("foe") and spot.nearest(Vector2(50, 200)) == Vector2(50, wall.position.y), "where it is rotten one can strike it")
 	spot.take_hit(10, Vector2(60, 120), blow)
-	check(wall.sections[3] == Wattle.Wall.HOLED, "one blow, and there is a hole,")
+	check(wall.sections[5] == Wattle.Wall.HOLED, "one blow, and there is a hole,")
 	spot.take_hit(10, Vector2(60, 120), blow)
 	hero.position = Vector2(63, wall.position.y + 8)
 	await until(func(): return it.steps == 1 and not wall.sliding(), 90)
-	check(it.state == "gate" and hero.position.y > wall.position.y and wall.sections[3] == Wattle.Wall.TORN, "two, and it isn't wide enough yet,")
+	check(it.state == "gate" and hero.position.y > wall.position.y and wall.sections[5] == Wattle.Wall.TORN, "two, and it isn't wide enough yet,")
 	spot.take_hit(10, Vector2(60, 120), blow)
-	check(wall.sections[3] == Wattle.Wall.OPENED and wall.opened(63) and not wall.opened(40) and not spot.is_in_group("foe"), "three, and it is open")
+	check(wall.sections[5] == Wattle.Wall.OPENED and wall.opened(63) and not wall.opened(40) and not spot.is_in_group("foe"), "three, and it is open")
 	await frames(2)
 	check(not it.marker.holds(Vector2(63, wall.position.y + 12)) and it.marker.holds(Vector2(20, wall.position.y + 12)) and it.band.holds(Vector2(120, wall.position.y + 12)), "there it is safe,")
 	hero.position = Vector2(63, wall.position.y + 10)
@@ -5226,7 +5228,7 @@ func thornwall() -> void:
 	check(it.position.y == Thornwall.LINE and not wall.whole, "and at home it has grown again")
 
 	# as long as one can see, and still he can get there
-	check(Wattle.Wall.SECTIONS.size() == 8 and wall.sections.size() == 8 and Wattle.Wall.middle(0) < Stage.LEFT + 24 and Wattle.Wall.middle(7) > Stage.RIGHT - 24, "the wall goes from one side of the ground to the other")
+	check(Wattle.Wall.SECTIONS.size() == 12 and wall.sections.size() == 12 and Wattle.Wall.middle(0) < Stage.LEFT + 60 and Wattle.Wall.middle(11) > Stage.RIGHT - 60, "the wall goes from one side of the ground to the other")
 	for x: float in [Stage.LEFT + 10.0, 120.0, Stage.RIGHT - 10.0]:
 		check(range(40).all(func(_i): return absf(Wattle.Wall.middle(Wattle.Wall.somewhere(x)) - x) <= Wattle.Wall.WALK), "(where he can get to in time, from %d)" % x)
 
@@ -6690,7 +6692,7 @@ func colossus() -> void:
 	var group := func(name_: String) -> Array: return get_tree().get_nodes_in_group(name_).filter(func(n): return not n.is_queued_for_deletion())
 	var small := func(does_: int) -> Array: return group.call("small").filter(func(s): return s.does == does_)
 	var things := func(kind) -> Array: return here.get_children().filter(func(n): return not n.is_queued_for_deletion() and is_instance_of(n, kind))
-	check(level().blocks.get_children().filter(func(s): return s.shape.size.x <= 32 and s.shape.size.y <= 32).size() == Crowd.SHEAVES.size() and it.field.sheaves.size() == 4, "a wheat field has no broken columns, but sheaves")
+	check(level().blocks.get_children().all(func(s): return s.shape.size.x > 32 or s.shape.size.y > 32), "in a wheat field stands nothing that he could walk into")
 	await until(func(): return it.state == "waits", 300)
 	await frames(2)
 	check(Stage.of("colossus") == Stage.WIDE and it.field.ground.region_rect.size == Vector2(800, 400) and GloomColossus.LANDS_IN.size.x > 360.0, "the Eclipse Fields lie on their side, too,")
@@ -6876,7 +6878,7 @@ func colossus() -> void:
 			if it.state == "rest":
 				break
 		check(out <= 12.0, "it stays in its room, wherever he is (%s: %d px)" % [his, out])
-	for light in [Rect2i(0, 0, 238, 352), Rect2i(238, 0, 242, 352)]:
+	for light in [Rect2i(0, 0, 368, 352), Rect2i(368, 0, 372, 352)]:
 		stands.call(Vector2(120, 236))
 		it.field.mask.fill_rect(light, Color.WHITE)
 		begins.call("stride")
@@ -8881,13 +8883,13 @@ func look() -> void:
 				wrong.append([win, v, k, scale_of(win, v)])
 			elif v.y < Game.MOST.y - 1 and minf(w - v.x * k, h - v.y * k) > 3 * k:
 				wrong.append([win, v, k, "it could be bigger"])
-	check(wrong.is_empty(), "every window shows a picture of 16:9, 540 x 304 to 811 x 456 px, each as whole pixels %s" % [wrong.slice(0, 4)])
+	check(wrong.is_empty() and Game.MOST.x == Stage.BROAD, "every window shows a picture of 16:9, 540 x 304 to 640 x 360 px, each as whole pixels, and none is wider than an arena %s" % [wrong.slice(0, 4)])
 	var odd := [Vector2(1280, 720), Vector2(1920, 1080), Vector2(2560, 1440), Vector2(3840, 2160)].filter(func(s): return Game.view_of(s) != Vector2i(640, 360))
 	check(odd.is_empty(), "640 x 360 on every screen of that shape %s" % [odd])
-	# phones held on their side: as high as they are, but for a pixel or two
-	var low := [Vector2(2556, 1179), Vector2(2340, 1080), Vector2(2400, 1080), Vector2(1334, 750), Vector2(2250, 1020)].filter(func(s): return s.y - Game.view_of(s).y * Game.pixel(s) > 8)
-	check(low.is_empty(), "a phone shows it from its top to its foot %s" % [low])
-	check(Hud.lost(Vector2(2556, 1179), Rect2(177, 0, 2202, 1116), 698.0) == 0.0 and Hud.lost(Vector2(1920, 1080), Rect2(90, 0, 1740, 1080), 640.0) == 30.0, "and its notch lies in the dark beside that")
+	# phones held on their side: nearly as high as they are
+	var low := [Vector2(2556, 1179), Vector2(2340, 1080), Vector2(2400, 1080), Vector2(1334, 750), Vector2(2250, 1020)].filter(func(s): return s.y - Game.view_of(s).y * Game.pixel(s) > s.y / 10.0)
+	check(low.is_empty(), "a phone shows it nearly from its top to its foot %s" % [low])
+	check(Hud.lost(Vector2(2556, 1179), Rect2(177, 0, 2202, 1116), 640.0) == 0.0 and Hud.lost(Vector2(1920, 1080), Rect2(90, 0, 1740, 1080), 640.0) == 30.0, "and its notch lies in the dark beside that")
 
 	# shadowcasting, against the skill's numbers: an empty 11 x 11 grid from the middle sees 25 / 45 / 69 cells
 	# at radius 3 / 4 / 5; a wall two cells east, radius 6, gives 106

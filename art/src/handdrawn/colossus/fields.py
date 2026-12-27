@@ -1,6 +1,6 @@
-"""The Eclipse Fields outside Wickhaven, at noon, with the sun out: as wide as every arena is (lib/wide.py: 800 x 400, x -280 to 520 and y -48 to 352 in the fights' measures; Lio walks from x -80 to 320). Wheat up to the
-horizon, and a cart track that leads down to the town. It is the middle of the harvest: on both sides of the field it has been cut already, and stands there in sheaves; everybody has run home. Drawn twice at the same spots, as it
-stands in the dark and as it stands in the light of the motes, so that each pixel can be taken from the one whose light falls there. The wind goes over it in a loop of 6."""
+"""The Eclipse Fields outside Wickhaven, at noon, with the sun out: as wide as every arena is (lib/wide.py: 800 x 400, x -280 to 520 and y -48 to 352 in the fights' measures). Wheat on and on to both sides, and a cart track
+that leads down to the town. It is the middle of the harvest: along the horizon it has been cut already, and stands there in sheaves; everybody has run home. Drawn twice at the same spots, as it stands in the dark and as it
+stands in the light of the motes, so that each pixel can be taken from the one whose light falls there. The wind goes over it in a loop of 6."""
 import math
 
 from PIL import Image
@@ -40,8 +40,8 @@ def on_track(x, y):
 
 
 def beside(x, y):
-    """How far beyond the wheat that place is: below 0 it still stands there; up to 10 there is grass, and then they have cut it."""
-    return max(-95 - 3.4 * math.sin(y * .043) - 1.6 * math.sin(y * .13 + 2) - x, x - 335 - 3.4 * math.sin(y * .039 + 1) - 1.6 * math.sin(y * .11))
+    """How far behind the wheat that place is: below 0 it still stands there; up to 4 there is grass, and then they have cut it, as far as the horizon."""
+    return SKY + 13 + 2.2 * math.sin(x * .031) + 1.4 * math.sin(x * .083 + 2) - y
 
 
 # three tufts, as they stand, as they lean, as they bow: 0 the darkest tone to 4
@@ -82,10 +82,9 @@ def stook(ink, i):
     return px
 
 
-STOOKS = [(-128, 84), (-176, 92), (-226, 80), (-140, 138), (-196, 146), (-250, 134), (-138, 270), (-192, 278), (-246, 266), (-130, 334), (-186, 340), (-240, 330),
-          (374, 76), (424, 88), (476, 78), (366, 132), (482, 142), (384, 258), (436, 268), (488, 254), (368, 326), (424, 338), (480, 330)]                                    # where they have bound it already
-RICKS = [(394, 204, 23, 44), (446, 198, 20, 37), (-226, 206, 21, 40)]                                                                                                                                # and built ricks of it: where, half as broad, how high
-CART = -152, 212
+STOOKS = [(-262, 36), (-214, 38), (-58, 36), (-14, 38), (74, 37), (296, 38), (340, 36), (500, 38)]                                          # where they have bound it already
+RICKS = [(-106, 37, 21, 40), (394, 38, 23, 44), (450, 36, 20, 37)]                                                                                                                                   # and built ricks of it: where, half as broad, how high
+CART = -160, 39
 POPLARS = [(-262, 15), (-255, 19), (-247, 14), (-70, 13), (-64, 17), (-57, 15), (-51, 12), (300, 12), (306, 17), (313, 19), (320, 15), (326, 17), (470, 17), (477, 20), (484, 15)]
 MILL = 40, 13                                       # it stands still. (Where, and how high its tower is)
 
@@ -162,7 +161,7 @@ class Field:
                     q = (x - middle(y)) / (7 + (y - SKY) * .034)
                     rut = min(abs(q - .52), abs(q + .52)) < .17
                     c = ink['track'][0 if rut else 1 + (noise(x, y * 1.6, 5) > .62)]
-                elif off > 9 + 2 * math.sin(y * .21 + x * .1):                                   # cut, and only stubble there, in rows
+                elif off > 4 + 1.4 * math.sin(x * .19):                                          # cut, and only stubble there, in rows
                     row = (y - SKY + 1.4 * math.sin(x * .05)) % 6
                     c = ink['wheat'][3 if row < 1.6 and mess(x // 2, y // 3, 7) > .42 else 2 if row < 2.6 and mess(x // 2, y // 3, 8) > .3 else 1] if noise(x, y, 26) < .74 or row < 2.6 else ink['soil'][1]
                 elif off > 0:
@@ -170,10 +169,9 @@ class Field:
                 else:
                     c = ink['soil'][noise(x, y, 4) > .55]
                 self.p(x, y, c)
-        for n in range(120):                        # poppies, along it
-            y = SKY + 10 + int(mess(n, 21) * 312)
-            left = mess(n, 22) > .5
-            x = next(v for v in (range(-60, -130, -1) if left else range(300, 370)) if beside(v, y) > 1) + (-1 if left else 1) * int(8 * mess(n, 23))
+        for n in range(150):                        # poppies, along it
+            x = X0 + int(mess(n, 21) * WIDE)
+            y = next(v for v in range(SKY, SKY + 30) if beside(x, v) < 4) + int(3 * mess(n, 23)) - 1
             for a, b, t in ((0, 0, 1), (1, 0, 0), (0, 1, 0), (0, 2, None)):
                 self.p(x + a, y + b, ink['grass'][2] if t is None else ink['poppy'][t])
 
@@ -182,7 +180,7 @@ class Field:
         wave = TAU * self.i / LOOP
         for row in range((Y0 + HIGH - SKY) // 5 + 3):
             y = SKY + 3 + row * 5
-            for col in range(-18, 60):
+            for col in range(-48, 88):
                 x = col * 6 - 3 + 3 * (row % 2) + int(mess(col, row, 1) * 3) - 1
                 if beside(x + 3, y) > 0 or any(on_track(x + d, y) for d in (0, 3, 5)) and (mess(col, row, 6) > .3 or on_track(x + 3, y)):
                     continue
@@ -191,7 +189,7 @@ class Field:
                 tone = (noise(x, y, 30) > .55) - (noise(x + 90, y, 22) > .66) + (blow > 1.3)
                 self.stamp(TUFTS[lean][int(mess(col, row, 2) * 3)], x, y, self.ink['wheat'], tone)
 
-    # ---- what stands on what is cut
+    # ---- what stands on what is cut, along the horizon
     def shade(self, x, foot, half, deep):
         for b in range(-deep, deep + 1):
             for a in range(-half, half + 1):

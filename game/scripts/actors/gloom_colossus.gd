@@ -59,7 +59,7 @@ const FALLS := 34.0                                    # and half as broad,
 const HEAD := 74.0                                     # and so far round it the wheat lies down where the black sun comes down, and where it stands up again;
 const FOOT := 46.0                                     # so far round its foot,
 const PLOP := 24.0                                     # and round one of them who comes down
-const STRIDES := [3, 5]
+const STRIDES := [4, 6]
 const SHAKES := [3, 5]                                 # so many lose their hold with each of them,
 const ROLL_ON := [8, 12]                               # and so many roll on when all of it has come down
 const RESTS := [355, 220]                              # ms
@@ -83,13 +83,13 @@ const SHUT := 31.0                                     # and when it has;
 const BROAD := 62.0                                    # half as broad as a hand is long,
 const AHEAD := 33.0                                    # its middle is so far ahead of its palm,
 const ENDS := 193.0                                    # and so far to each side goes what it strikes
-const ROOM := Rect2(-38, 150, 316, 90)                 # where it stands: one has to see its head, and there is room for him before it
-const LANDS_IN := Rect2(-62, 72, 364, 218)             # where the black sun comes down,
-const LIES_IN := Rect2(-40, 92, 320, 178)              # and where it bounces to, if that is out of his reach
+const ROOM := Rect2(Stage.LEFT + 42, 150, Stage.BROAD - 84, 90)        # where it stands: one has to see its head, and there is room for him before it
+const LANDS_IN := Rect2(Stage.LEFT + 18, 72, Stage.BROAD - 36, 218)    # where the black sun comes down,
+const LIES_IN := Rect2(Stage.LEFT + 40, 92, Stage.BROAD - 80, 178)     # and where it bounces to, if that is out of his reach
 const ROLLS := 420                                     # ms
 const CARRY := 74.0                                    # px a second: so fast they carry it
-const BUILDS_IN := Rect2(-6, 152, 252, 72)             # to where there is room round them
-const UNDER := Rect2(-66, 58, 372, 238)                # where its hands come down
+const BUILDS_IN := Rect2(Stage.LEFT + 74, 152, Stage.BROAD - 148, 72)  # to where there is room round them
+const UNDER := Rect2(Stage.LEFT + 14, 58, Stage.BROAD - 28, 238)       # where its hands come down
 
 var twin := Marker.new()                                # a second red area
 var field := Crowd.Field.new()
@@ -170,12 +170,6 @@ func _ready() -> void:
 	for s: CollisionShape2D in level.blocks.get_children():
 		if s.shape.size.x <= 32 and s.shape.size.y <= 32:
 			s.queue_free()
-	for at: Vector2 in Crowd.SHEAVES:
-		var s := Crowd.picture("sheaf", Vector2i(44, 48), Vector2i(22, 43))
-		s.position = at
-		get_parent().add_child.call_deferred(s)
-		field.sheaves.append(s)
-		level.block([at.x - 12, at.y - 7, 24, 7])
 	position = Vector2(120, 158)
 	aim = 2
 	dir = 2
@@ -803,7 +797,7 @@ func _claps_at(hero: Hero, turned_ := false) -> void:
 	## A strip as broad as its hands are long, from one side of him to the other. The second one goes across the first.
 	var was_ := hands_i
 	claps -= 1
-	middle = (hero.global_position + hero.velocity.limit_length(76) * 0.12).clamp(Vector2(-50, 84), Vector2(290, 284)).round()
+	middle = (hero.global_position + hero.velocity.limit_length(76) * 0.12).clamp(Vector2(Stage.LEFT + 30, 84), Vector2(Stage.RIGHT - 30, 284)).round()
 	hands_i = Actor.dir8((middle - global_position) / Vector2(1, Lesson.FLAT))
 	aim = hands_i
 	if turned_ and posmod(hands_i - was_, 4) != 2:
@@ -1126,7 +1120,7 @@ func _lets_out(thrown: bool) -> void:
 	hero.visible = true
 	hero.set_physics_process(true)
 	var out := Lesson.toward(dir * PI / 4.0)
-	hero.global_position = (global_position + out * 22.0).clamp(Vector2(-60, 66), Vector2(300, 292)).round()
+	hero.global_position = (global_position + out * 22.0).clamp(Vector2(Stage.LEFT + 20, 66), Vector2(Stage.RIGHT - 20, 292)).round()
 	hero.safe_until = 0
 	if thrown and not ending:
 		var blow := HEAVY.duplicate()
@@ -1206,7 +1200,7 @@ func _ends_so(ms: int) -> void:
 		told[i] = true
 		var high_: float = [128, 112, 94, 76, 58, 42, 28, 16, 8, 3][clampi(i - 6, 0, 9)]
 		for j in 7:
-			var to := Vector2(randf_range(-66, 306), randf_range(46, 292))
+			var to := Vector2(randf_range(Stage.LEFT + 14, Stage.RIGHT - 14), randf_range(46, 292))
 			lights.goes(global_position + Vector2(randf_range(-17, 17), -high_ + randf_range(-6, 8)), 0.0, to.round(), j * 14)
 	if i >= 15 and ms > 1620 + 125 * 10:
 		sprite.visible = false

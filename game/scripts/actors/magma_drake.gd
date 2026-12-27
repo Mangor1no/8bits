@@ -55,9 +55,9 @@ const TURNS := [["whump", "breath", "club"], ["swoop", "puff"]]                 
 const SOFT := {"waits": 1.5, "flattened": 1.5, "coughs": 1.5, "topples": 1.5, "turtle": 1.5, "stuck": 1.5, "pants": 1.5, "flung": 1.5, "drops": 1.5, "bonks": 1.5, "dazed": 1.5}   # so much a blow does then
 const HURT := {"krak": 0.065, "turtle": 0.05, "bonk": 0.045, "flung": 0.07}                                           # of its HP: what weight does to it
 const GROUND := Crater.GROUND
-const ROOM := Rect2(Stage.LEFT + 48, 94, 304, 164)     # where it stands,
-const SKY := Rect2(Stage.LEFT + 38, 84, 324, 182)      # and how far it flies
-const LIES := Rect2(Stage.LEFT + 52, 88, 296, 174)     # and where it comes to lie
+const ROOM := Rect2(Stage.LEFT + 48, 94, Stage.BROAD - 96, 164)     # where it stands,
+const SKY := Rect2(Stage.LEFT + 38, 84, Stage.BROAD - 76, 182)      # and how far it flies
+const LIES := Rect2(Stage.LEFT + 52, 88, Stage.BROAD - 104, 174)     # and where it comes to lie
 const SPOT := Vector2(120, 90)                         # there it sleeps
 const HP := 1800
 const WALKS := [32.0, 64.0]                            # px a second,
@@ -172,10 +172,8 @@ func _ready() -> void:
 	for n in [Crater.Lake.new(), ground, flood, keys, stove, coil, stream, glints, lane, shore, Smithy.Embers.new()]:
 		get_parent().add_child.call_deferred(n)
 	var arena := get_parent().get_parent()
-	arena.block([Stage.LEFT, 0, 400, 43])              # nobody walks on lava
-	arena.block([Stage.LEFT, 0, 15, 304])
-	arena.block([Stage.RIGHT - 15, 0, 15, 304])
-	arena.block([Stage.LEFT, 289, 400, 15])
+	arena.block([Stage.LEFT, 0, Stage.BROAD, 43])      # nobody walks on lava
+	arena.block([Stage.LEFT, 289, Stage.BROAD, 15])
 	arena.block([104, 50, 32, 12])                     # and the Beacon stands in the way, too
 	state = "sleeps"
 	state_at = -1
@@ -678,7 +676,7 @@ func _physics_process(dt: float) -> void:
 		wells = Game.now()
 		_spouts(hero, SPOUTS[3])
 	if flood.burns(hero.global_position) and hero.sprite.position.y >= 0.0:
-		harms(hero, "flood", hero.global_position + (hero.global_position - Vector2(120, 170)).normalized() * 8.0)
+		harms(hero, "flood", hero.global_position + Vector2(0, 8 if hero.global_position.y > 170.0 else -8))
 
 
 func _striking() -> bool:
@@ -797,7 +795,7 @@ func _krak() -> void:
 
 func _spouts(hero: Hero, n: int) -> void:
 	## What comes down on the rock presses the lake up through it: right by him, and elsewhere.
-	var box := Rect2(Stage.LEFT + 30, 66, 340, 210)
+	var box := Rect2(Stage.LEFT + 30, 66, Stage.BROAD - 60, 210)
 	var got: Array[Vector2] = [(hero.global_position + hero.velocity * 0.25).clamp(box.position, box.end)]
 	for i in 90:
 		if got.size() >= n:

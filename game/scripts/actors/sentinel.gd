@@ -43,8 +43,9 @@ const RING := 66.0                                     # the whirlwind's: as far
 const WHIRLS := 40.0                                   # px/s, slower than Lio walks
 const TICK := 420                                      # ms between the cuts
 const DIZZY := 700
-const RUSHES := [70.0, 270.0]                          # px: it rushes from between these,
-const RUSH := 224.0                                    # so far at most,
+const RUSHES := [70.0, 560.0]                          # px: it rushes from between these,
+const RUSH := 320.0                                    # so far at most,
+const RUNS := 415.0                                    # so fast (px/s),
 const PAST := 34.0                                     # and no further than this past him
 const HALTS := 0.12                                    # the last of its rush, braking
 const SHIELD := Vector2(22, 20)                        # px: half as wide as the way it clears, and how far ahead of its middle it is
@@ -226,7 +227,7 @@ func _brace(hero: Hero) -> void:
 
 func _own(t: int, hero: Hero) -> void:
 	velocity = Vector2.ZERO
-	var k := minf(1.0, float(t - state_at) / float(OWN[state][int(roused)] if OWN.has(state) else due))
+	var k := minf(1.0, float(t - state_at) / float(_long(state)))
 	var over := k >= 1.0
 	match state:
 		"cleaves":
@@ -381,6 +382,10 @@ func _land(hero: Hero, _dmg: int) -> void:
 		Rift.bursts(self, marker.position + Vector2.from_angle((i + wave * 0.5) / many * TAU) * Vector2(1, Marker.FLAT_RING) * r, randi() % 60)
 
 
+func _long(what: String) -> int:
+	return maxi(200, int(from.distance_to(goal) / RUNS * 1000.0)) if what == "rush" else int(OWN[what][int(roused)]) if OWN.has(what) else due
+
+
 func _dust(ahead: float) -> void:
 	FX.impact(get_parent(), "step-dust", global_position + Vector2.from_angle(dir * PI / 4.0) * Vector2(1, FLAT) * ahead, 0)
 
@@ -391,7 +396,7 @@ func _drawing(loop: bool) -> int:
 	var shown: Array = OWN[state][3]
 	if shown.is_empty():
 		return super(true)
-	var k := float(Game.now() - state_at) / float(OWN[state][int(roused)])
+	var k := float(Game.now() - state_at) / float(_long(state))
 	return shown[clampi(int(k * shown.size()), 0, shown.size() - 1)]
 
 

@@ -11,7 +11,7 @@ const SHEET := "enemies/avalanche-troll-%s.png"
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
 const NOBODY := Vector2(-99, -99)                      # the box of what one can walk through (Hero._eased_out)
-const FLOOR := Rect2(Stage.LEFT + 4, 40, 392, 260)     # where a snowball can roll
+const FLOOR := Rect2(Stage.LEFT + 4, 40, Stage.BROAD - 8, 260)     # where a snowball can roll
 const SIZES := [4.0, 6.0, 8.0, 11.0, 14.0, 17.0, 20.0, 25.0, 31.0]           # px from a snowball's middle, as they are drawn
 const SMALL := 11.0                                    # up to that, one blow sends it back
 const LIT := Color8(0xE2, 0xEC, 0xFC)
@@ -90,11 +90,11 @@ class Once extends Node2D:
 class Snow extends Sprite2D:
 	## The floor, white after a while. What rolls over it takes it along, what walks over it treads it down, and it snows again.
 	enum { BARE = 0, TRODDEN = 128, WHITE = 255 }
-	const WIDE := 400
+	const WIDE := Stage.BROAD
 	const HIGH := 304
 	const TOP := 34                                    # px: there the floor begins
 	const SETTLES := 300                               # ms: a drawing in which it settles
-	const HEALS := [54, 24]                            # ms from one patch of new snow to the next
+	const HEALS := [34, 15]                            # ms from one patch of new snow to the next
 	const BOOT := 9.0                                  # px from one print to the next
 
 	var began := -1
@@ -613,7 +613,7 @@ class Ring extends Node2D:
 			var p := (Vector2.from_angle(TAU * i / PUFFS) * FLAT_ * r).round()
 			var at := global_position + p
 			if there[i]:
-				if not Rect2(Stage.LEFT + 2, 38, 396, 264).has_point(at):
+				if not Rect2(Stage.LEFT + 2, 38, Stage.BROAD - 4, 264).has_point(at):
 					there[i] = false
 				elif r > 24.0 and cols.any(func(c): return c.grow(4.0).has_point(at)):
 					_stops(i)
@@ -712,7 +712,7 @@ class Slide extends Node2D:
 		y_sort_enabled = true
 		warning.texture = Game.tex(SHEET % "snow")     # (any: the shader paints it)
 		warning.region_enabled = true
-		warning.region_rect = Rect2(0, 0, 400, 304)
+		warning.region_rect = Rect2(0, 0, Stage.BROAD, 304)
 		warning.offset = Vector2(Stage.LEFT, 0)
 		warning.centered = false
 		warning.z_index = -6

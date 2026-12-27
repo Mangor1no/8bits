@@ -1,5 +1,5 @@
-"""The square before Concord's shut doors, as Aldric remembers it (despair-floor.png). In the middle lies the sun of Concord, and the flagstones lie in rings round it. The doors are shut, the shutters
-are closed, nobody sits on the benches, and the trees beside the square have lost their leaves. Wide as every arena is (lib/wide.py), and in the fights' measures: x = 120 is the middle, and the houses
+"""The square before Concord's shut doors, as Aldric remembers it (despair-floor.png). In the middle lies the sun of Concord, and the flagstones lie in rings round it, on and on to both sides: nothing stands
+there (lib/wide.py). The doors are shut, the shutters are closed, nobody sits on the benches before them, and nobody has lit the lamps. In the fights' measures: x = 120 is the middle, and the houses
 stand on the square at FOOT.
 
 It is painted once, in eight tones, 0 to 7 (and the sky over the roofs in four of its own), and then coloured six times: LIGHTS. The game takes each pixel from the picture whose light falls there.
@@ -9,13 +9,12 @@ from functools import lru_cache
 
 from PIL import Image
 
-from lib.trees import bare, mess, near
+from lib.trees import mess, near
 from lib.wide import BAYER, HIGH, WIDE, X0, Y0, darker
 
 TAU = math.tau
 FOOT = 34                                           # the row where the houses stand on the square
 MID = 120, 166                                      # the middle of the sun that is laid into it
-KERB = -75, 315                                     # where the pavements beside it begin, a step higher
 STEPS = 307                                         # and where stairs lead down from it
 LIGHTS = [((8, 7, 16), (11, 10, 22), (14, 12, 28), (18, 15, 35), (22, 19, 42), (27, 23, 50), (33, 29, 59), (41, 37, 71)),                                         # the night
           ((13, 10, 22), (22, 16, 31), (32, 22, 40), (43, 30, 49), (55, 39, 57), (69, 49, 66), (85, 62, 76), (104, 78, 86)),                                      # the rim of the light
@@ -77,35 +76,12 @@ def stone(x, y):
     return clamp(tone, 1, 6)
 
 
-def pavement(x, y):
-    """Beside the square: slabs, a step higher."""
-    e = KERB[0] - 1 - x if x < MID[0] else x - KERB[1]
-    if e < 7:                                       # its edge: long stones
-        if (y + 11 + (4 if x > 0 else 0)) % 26 == 0:
-            return 1
-        return (6 if x < MID[0] else 4) if e < 1 else 1 if e == 6 else 5 if e < 4 else 4
-    row = (y + 400) // 14
-    off = x + 700 + 15 * (row % 2) + 4 * (row % 3)
-    u, v, m = off % 30, (y + 400) % 14, mess(row, off // 30, 5)
-    if u == 0 or v == 0:
-        return 1
-    if m > .93 and abs((u - 15) - (v - 7) * (1.9 if m > .965 else -1.6)) < 1:                                          # a crack
-        return 1
-    return clamp(2 + (m > .3) + (m > .74) + (v == 1 or u == 1) - (v > 11) - (mess(x // 2, y, 9) > .97), 1, 5)
-
-
 def ground(x, y):
     if y >= STEPS:                                  # stairs, down into the town
         v = (y - STEPS) % 9
-        if x < KERB[0] - 7 or x >= KERB[1] + 7 or y - STEPS > 45:
-            return pavement(x, y)
         joint = (x + 700 + 17 * ((y - STEPS) // 9 % 2)) % 38 == 0
         return 6 if v == 0 else 1 if joint else 4 if v < 4 else 0 if v == 4 else 2
-    if KERB[0] <= x < KERB[1]:
-        t = stone(x, y)
-        low = 2 if x == KERB[0] or y < FOOT + 2 else 1 if x < KERB[0] + 3 or y < FOOT + 4 or x >= KERB[1] - 1 else 0                                   # the shade at the foot of the houses, and of the step
-        return max(0, t - low)
-    return max(0, pavement(x, y) - (2 if y < FOOT + 2 else 1 if y < FOOT + 4 else 0))
+    return max(0, stone(x, y) - (2 if y < FOOT + 2 else 1 if y < FOOT + 4 else 0))                 # the shade at the foot of the houses
 
 
 # ---- the houses. All of them are shut
@@ -223,7 +199,7 @@ def roof(x, y):
     return clamp(1 + (m > .25) + (m > .8) + (v < 2 and u < 4), 1, 4)
 
 
-# ---- what stands beside the square
+# ---- what stands before the houses
 class Square:
     """The tones, place by place; -1 to -5 is the sky."""
     def __init__(self):
@@ -242,7 +218,7 @@ class Square:
             self.chimney(x, w, top)
         for it, _ in sorted(STANDS, key=lambda q: q[1]):
             it(self)
-        for x, y in LEAVES:                         # what has fallen off them
+        for x, y in LEAVES:                         # leaves lie about
             self.p(x, y, 5)
             self.p(x + 1, y + (mess(x, y) > .5), 4)
 
@@ -299,22 +275,10 @@ class Square:
             for a in range(-1, 5):
                 self.p(cx - w // 2 + x + a, foot + 1, 0)
 
-    def tree(self, cx, foot, high=78, seed=1):
-        """A tree in a ring of stones, and it has no leaves."""
-        for y in range(foot - 8, foot + 9):
-            for x in range(cx - 21, cx + 22):
-                e = math.hypot((x + .5 - cx) / 20, (y + .5 - foot) / 7.4)
-                if e < 1:
-                    q = math.degrees(math.atan2((y - foot) * 2.7, x - cx)) % 360
-                    self.p(x, y, (1 if q % 30 < 4 else 5 if y < foot or x < cx - 8 else 4) if e > .74 else 0 if e > .66 else 1 if (x * 3 + y * 5) % 7 else 2)
-        bare(self.p, cx, foot, high, seed)
 
-
-STANDS = [(lambda s, a=a: s.tree(*a), a[1]) for a in ((-122, 112, 82, 3), (362, 112, 82, 8), (-126, 204, 84, 5), (366, 204, 84, 12), (-120, 296, 80, 14), (360, 296, 80, 21),
-                                                       (-202, 158, 80, 7), (442, 158, 80, 17), (-206, 250, 82, 11), (446, 250, 82, 2), (-198, 340, 80, 19), (438, 340, 80, 24))]
-STANDS += [(lambda s, a=a: s.bench(*a), a[1]) for a in ((-164, 132), (404, 132), (-164, 226), (404, 226), (-164, 316), (404, 316))]
-STANDS += [(lambda s, a=a: s.lamp(*a), a[1]) for a in ((-91, 74), (331, 74), (-91, 176), (331, 176), (-91, 278), (331, 278))]
-LEAVES = [(x, y) for x, y in ((near(-280 + 800 * mess(i, 5, 2)), near(FOOT + 14 + 300 * mess(i, 2, 9))) for i in range(300)) if (x < -62 or x > 300) or mess(x, y, 3) > .82]
+STANDS = [(lambda s, a=a: s.bench(*a), a[1]) for a in ((-212, 43), (-116, 43), (-24, 43), (218, 43), (356, 43), (448, 43))]                                                                         # along the houses, and nowhere else
+STANDS += [(lambda s, a=a: s.lamp(*a), a[1]) for a in ((-258, 42), (-164, 42), (-70, 42), (50, 42), (190, 42), (310, 42), (402, 42), (498, 42))]
+LEAVES = [(x, y) for x, y in ((near(-280 + 800 * mess(i, 5, 2)), near(FOOT + 14 + 300 * mess(i, 2, 9))) for i in range(300)) if mess(x, y, 3) > .7]                                                  # the wind has brought them
 
 
 @lru_cache(None)
@@ -330,6 +294,6 @@ def picture(k):
         for i in range(WIDE):
             t, x, y = at[j][i], i + X0, j + Y0
             c = SKIES[k][-1 - t] if t < 0 else LIGHTS[k][t]
-            c = darker(c, x, y, side=205, over=66 if y < FOOT else 54, first=0)
+            c = darker(c, x, y, over=66 if y < FOOT else 54, first=0)
             px[i, j] = (*c[:3], 255)
     return im

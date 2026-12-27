@@ -47,8 +47,8 @@ const EVERY := {"slap": [2300, 1900], "lure": [24000, 21000], "hold": [19000, 16
 const HARM := {"refrain": 0.9, "slap": 1.0, "reef": 0.9, "wreck": 0.9, "undertow": 1.3, "hold": 1.1, "swell": 0.9}
 const UNDER := ["floods", "laps", "swims", "strikes"]  # she is under the water
 const AWAY := ["floods", "laps", "leaps", "dives", "swims", "strikes", "bursts", "falls", "flies"]      # and no blow finds her
-const SPOTS := [Vector2(120, 104), Vector2(33, 200), Vector2(207, 246)]                                  # where her rock comes up
-const FLOOR := Rect2(Stage.LEFT + 14, 50, 372, 238)
+const SPOTS := [Vector2(120, 104), Vector2(-19, 200), Vector2(259, 246)]                                  # where her rock comes up
+const FLOOR := Rect2(Stage.LEFT + 14, 50, Stage.BROAD - 28, 238)
 const BEAT := [415, 332]                               # ms
 const LEAD := 380                                      # from the flag's going up to the first stroke
 const TUNES := [[[0, 1, 2, 3], [0, 1, 3, 4], [0, 2, 3, 4], [0, 1, 2, 4]], [[0, 1, 2, 4, 5, 6], [0, 1, 3, 4, 6, 7], [0, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 6]]]
@@ -658,7 +658,7 @@ func _beckons() -> void:
 		for i in int(row[1]):
 			k += 1
 			var p := (global_position + Vector2.from_angle(float(row[2]) + (i + randf_range(0.0, 0.5)) / float(row[1]) * TAU) * Sung.GROUND * (float(row[0]) + randf_range(0.0, 7.0))).round()
-			if Rect2(Stage.LEFT + 12, 48, 376, 246).has_point(p) and not (_columns() + Sung.ISLES).any(func(c): return c.grow_individual(9, 3, 9, 6).has_point(p)):
+			if Rect2(Stage.LEFT + 12, 48, Stage.BROAD - 24, 246).has_point(p) and not _columns().any(func(c): return c.grow_individual(9, 3, 9, 6).has_point(p)):
 				var tooth := Sung.Tooth.new()
 				tooth.position = p
 				tooth.kind = (k * 3 + k / 4) % 5
@@ -674,9 +674,9 @@ func _lures(hero: Hero) -> void:
 	stave.from = global_position + Vector2(0, -THROAT)
 	stave.to = stave.from
 	get_parent().add_child(stave)
-	var starts := []                                   # out of the grey, along the walls, with nothing in their way
-	for p: Vector2 in [Vector2(-60, 80), Vector2(-58, 114), Vector2(-60, 208), Vector2(-22, 282), Vector2(60, 286), Vector2(180, 286), Vector2(250, 280), Vector2(302, 226), Vector2(302, 134), Vector2(302, 80), Vector2(30, 58), Vector2(210, 58)]:
-		if Sung.far(p, global_position) > REEF + 56.0 and hero.global_position.distance_to(p) > 30.0 and not (_columns() + Sung.ISLES).any(func(c): return _cuts(c.grow(11), p, global_position)):
+	var starts := []                                   # out of the grey, with nothing in their way
+	for p: Vector2 in [Vector2(-132, 80), Vector2(-130, 114), Vector2(-132, 208), Vector2(-79, 282), Vector2(36, 286), Vector2(204, 286), Vector2(302, 280), Vector2(375, 226), Vector2(375, 134), Vector2(375, 80), Vector2(-6, 58), Vector2(246, 58)]:
+		if Sung.far(p, global_position) > REEF + 84.0 and Sung.far(p, global_position) < 340.0 and hero.global_position.distance_to(p) > 30.0 and not _columns().any(func(c): return _cuts(c.grow(11), p, global_position)):
 			starts.append(p)
 	starts.shuffle()
 	var took := []
@@ -863,7 +863,7 @@ func on_death() -> void:
 	for i in 3:                                        # Coralie sings back
 		var a := Sung.Answer.new()
 		a.her = self
-		a.from = Vector2(400, 150 + i * 34)
+		a.from = Vector2(Stage.RIGHT + 80, 150 + i * 34)
 		a.waits = 60 + i * 190
 		a.kind = i
 		get_parent().add_child(a)

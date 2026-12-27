@@ -13,7 +13,7 @@ const LONG := [5, 4, 4, 5, 4, 5, 5, 1, 4, 5, 5, 5, 4, 4, 5, 5, 5, 5, 5, 1, 2, 5]
 enum { ITS, THE_WOODS }                                # who says it: the Sentinel, or the forest behind it
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.5)                        # the ground is this flat
-const FIELD := Rect2(Stage.LEFT + 18, 112, 364, 180)   # where a cane can take root
+const FIELD := Rect2(Stage.LEFT + 18, 112, Stage.BROAD - 36, 180)   # where a cane can take root
 const LINK := 5.0                                      # px: so long is a link of a cane
 const THICK := [0, 1, 2]                               # and so thick one is, from its hand to its end (0 the most)
 const THIN := [2, 2, 2]
@@ -655,12 +655,12 @@ class Net extends Node2D:
 
 	func _ready() -> void:
 		for j in ROWS.size():
-			for i in 9 - j % 2:
+			for i in 14 - j % 2:
 				var k := Knot.new()
 				k.net = self
 				k.y0 = ROWS[j]
 				k.position = Vector2(Stage.LEFT + 20 + 45 * i + 22 * (j % 2), ROWS[j])
-				k.late = roundi(Wattle.far(Vector2(k.position.x, minf(k.y0, 290.0)), it.global_position) * 1.8)
+				k.late = roundi(Wattle.far(Vector2(k.position.x, minf(k.y0, 290.0)), it.global_position) * 1.2)
 				get_parent().add_child(k)
 				knots.append(k)
 		for a in knots.size():
@@ -756,7 +756,7 @@ class Mesh_ extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Stage.LEFT, Net.FROM, 400, Stage.FOOT - Net.FROM), Color.WHITE)
+		draw_rect(Rect2(Stage.LEFT, Net.FROM, Stage.BROAD, Stage.FOOT - Net.FROM), Color.WHITE)
 
 
 class Knot extends Actor:
@@ -825,14 +825,15 @@ class Wall extends Node2D:
 	const FOOT := 84                                   # the row of it that stands on the ground
 	const HOME := 88.0
 	const NEAR := 9.0                                  # px: so near it Lio can stand
-	const SECTIONS := [Vector2i(-84, -42), Vector2i(-42, 0), Vector2i(0, 42), Vector2i(42, 84), Vector2i(156, 198), Vector2i(198, 240), Vector2i(240, 282), Vector2i(282, 324)]
+	const SECTIONS := [Vector2i(-168, -126), Vector2i(-126, -84), Vector2i(-84, -42), Vector2i(-42, 0), Vector2i(0, 42), Vector2i(42, 84),
+		Vector2i(156, 198), Vector2i(198, 240), Vector2i(240, 282), Vector2i(282, 324), Vector2i(324, 366), Vector2i(366, 408)]
 	const ENDS := Vector2i(-280, 520)                  # so far its picture goes
 	const WALK := 200.0                                # px: it is rotten no farther from him than that
 	const THROUGH := 13.0                              # px to either side of its middle: so wide it is open
 	enum { WHOLE, ROTTEN, HOLED, TORN, OPENED, GAP, FLOWERS, FALLS }
 	var it: Thornwall
 	var whole := true                                  # its gate is still in it
-	var sections := [GAP, GAP, GAP, GAP, GAP, GAP, GAP, GAP]
+	var sections := [GAP, GAP, GAP, GAP, GAP, GAP, GAP, GAP, GAP, GAP, GAP, GAP]
 	var rotten := -1
 	var spot := Spot.new()
 	var from := HOME
@@ -963,7 +964,7 @@ class Heap extends Node2D:
 		var h := Heap.new()
 		h.position = Vector2(0, y)
 		parent.add_child(h)
-		for i in 15:
+		for i in 24:
 			Wattle.dust(parent, Vector2(Stage.LEFT + 14 + i * 26.5, y + 3 + (i * 5) % 7))
 			Bit.burst(parent, Vector2(Stage.LEFT + 14 + i * 26.5, y - 24), 3, i % 3)
 

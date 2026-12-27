@@ -49,8 +49,8 @@ const STEP_MS := 83                                    # a drawing
 const HARM := {"scoop": 0.9, "ball": 0.5, "caught": 0.4, "wall": 0.9, "thump": 1.1, "wave": 0.8, "roll": 1.2, "flop": 1.3, "sweep": 0.8, "slide": 1.2}
 const UNDER := ["sleeps", "peeps", "stirs", "leaps", "looms", "falls"]           # nobody can strike him then
 const GROUND := Vector2(1, 0.4)                        # he is drawn on ground as flat as this
-const ROOM := Rect2(Stage.LEFT + 46, 92, 308, 184)     # where he can stand,
-const FLAT_ := Rect2(Stage.LEFT + 76, 100, 248, 160)   # where he can lie on his belly
+const ROOM := Rect2(Stage.LEFT + 46, 92, Stage.BROAD - 92, 184)     # where he can stand,
+const FLAT_ := Rect2(Stage.LEFT + 76, 100, Stage.BROAD - 152, 160)   # where he can lie on his belly
 const SPOT := Vector2(120, 134)
 const APART := 112.0                                   # px from the middle of one tongue of the avalanche to the next
 const TURNS := ["shovel", "thump", "tumble", "shovel", "angel", "slide"]          # what he does, in turn,
@@ -255,7 +255,7 @@ func spreads(at: Vector2, from: float, n: int, flat: float, turn_: float, all :=
 	for i in n:
 		var to := Vector2.from_angle(turn_ + (i * TAU / n if all == TAU else all * (float(i) / (n - 1) - 0.5)))
 		var p := at + to * Vector2(from, from * flat)
-		if Rect2(Stage.LEFT + 14, 50, 372, 238).has_point(p) and _free(p, 20.0):
+		if Rect2(Stage.LEFT + 14, 50, Stage.BROAD - 28, 238).has_point(p) and _free(p, 20.0):
 			_ball(p, to)
 
 
@@ -601,10 +601,10 @@ func _aims(hero: Hero) -> void:
 	if not way:
 		way = Vector2.DOWN
 	var r := size()
-	var room := Rect2(Stage.LEFT + r - 2.0, 46.0 + r * 0.4, 400.0 - 2.0 * (r - 2.0), 296.0 - 46.0 - r * 0.4)
+	var room := Rect2(Stage.LEFT + r - 2.0, 46.0 + r * 0.4, Stage.BROAD - 2.0 * (r - 2.0), 296.0 - 46.0 - r * 0.4)
 	goal = global_position.clamp(room.position, room.end)
 	post = Rect2()
-	for i in 240:
+	for i in 380:
 		var p := goal + way * 2.0
 		if not room.has_point(p):
 			if i < 8:                                  # (he lies right at that wall: along it, then)
@@ -748,7 +748,7 @@ func _slides(hero: Hero) -> void:
 
 
 func _wave(hero: Hero, gaps: bool) -> void:
-	## Three tongues or four, one of them at him. The second wave runs where the first did not.
+	## Five tongues or six, one of them at him. The second wave runs where the first did not.
 	var ends: Array = []
 	if gaps:
 		var was_: Array = get_tree().get_nodes_in_group("slides").map(func(s): return s.x1)
@@ -757,7 +757,7 @@ func _wave(hero: Hero, gaps: bool) -> void:
 				ends.append(float(x))
 	else:
 		var x := clampf(hero.global_position.x, Stage.LEFT + 44.0, Stage.RIGHT - 44.0)
-		for i in range(-3, 4):
+		for i in range(-6, 7):
 			ends.append(x + i * APART)
 	for x: float in ends:
 		if x < Stage.LEFT + 30.0 or x > Stage.RIGHT - 30.0:

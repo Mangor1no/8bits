@@ -74,7 +74,7 @@ function cgLane(x, y, gx, gy, r) {
   const dx = gx - x, dy = (gy - y) / SS_FLAT, len = Math.hypot(dx, dy) || 1, on = (px, py) => ((px - x) * dx + (py - y) / SS_FLAT * dy) / len, off = (px, py) => Math.abs((px - x) * dy - (py - y) / SS_FLAT * dx) / len;
   return cgRed(avMark([Math.min(x, gx) - r, Math.max(40, Math.min(y, gy) - r * SS_FLAT), Math.max(x, gx) + r, Math.max(y, gy) + r * SS_FLAT], (px, py) => { const s = on(px, py); return s >= 0 && s <= len && off(px, py) <= r; }, (px, py, k) => on(px, py) <= len * k));
 }
-const cgWall = (x, y, ux, uy) => { let n = 0; while (n < 200 && avIn([CB.L - 3, 40, CB.R + 3, 307], x + ux * (n + 4), y + uy * (n + 4))) n += 4; return [Math.round(x + ux * n), Math.round(y + uy * n)]; };                // so far something gets that goes that way
+const cgWall = (x, y, ux, uy) => { let n = 0; while (n < 560 && avIn([CB.L - 3, 40, CB.R + 3, 307], x + ux * (n + 4), y + uy * (n + 4))) n += 4; return [Math.round(x + ux * n), Math.round(y + uy * n)]; };                // so far something gets that goes that way
 const cgIron = (G, x, y) => { const S = CG_GREAT, r = y - S.y; return r >= 0 && r <= S.h && Math.abs(x - G.x) <= (r < S.guard[0] ? S.grip : r < S.guard[1] ? S.arms : Math.min(S.blade, (S.h - r) * 0.6)); };        // the shape of a mould
 const cgMould = () => { const all = CG_GREAT.at.map(x => ({ x })); return cgRed(avMark([-58, 44, 298, 294], (x, y) => all.some(G => cgIron(G, x, y)), (x, y, k) => y <= CG_GREAT.y + CG_GREAT.h * k)); };
 
@@ -90,7 +90,7 @@ function cgEnter(e, a, st) { a.st = st; a.g0 = cb.g; a.did = false; e.since = cb
 function cgRests(e, a, ms) { const K = cgOf(); K.mark = K.mould = null; K.rays = []; a.end = cb.g; a.rest = ms; }
 function cgBegins(e, a) {                              // it stands at its empty anvil, below its crucible. KLANG. KLANG. KLANG.
   const K = cgOf(); K.on = true; e.away = e.outside = false; [e.x, e.y] = CG_SPOT; e.aim = 90; ssTurned(e); K.left = 3; K.anvil = cgAnvil(CG_SPOT[0], CG_SPOT[1] + 15);
-  for (let i = 0; i < 38; i++) K.embers.push(cgEmber(Math.random() * 3000)); bdAdd({ forge: 'air', over: true, update: step => cgLives(e, step), draw: ctx => cgAir(ctx, e) });
+  for (let i = 0; i < 50; i++) K.embers.push(cgEmber(Math.random() * 3000)); bdAdd({ forge: 'air', over: true, update: step => cgLives(e, step), draw: ctx => cgAir(ctx, e) });
   for (const near of [false, true]) bdAdd({ forge: 'air', sortY: () => e.y + (near ? 0.2 : -0.2), draw: ctx => { const st = cgAct(e)?.st; if (!e.dead && (st === 'dazed' || st === 'stub')) ssRing(ctx, e.x, e.y - (st === 'stub' ? 74 : 58), near); } });
   avCols().forEach((c, i) => bdAdd({ forge: 'air', sortY: () => c.y1 + 0.1, draw: ctx => { if ($('ground').value.startsWith('temple')) blit(ctx, CG_PIC.caps, i * 25, 0, 25, 41, Math.round(c.x) - 12, c.y1 - 35); } })); cgEnter(e, a, 'works');
 }
@@ -327,7 +327,7 @@ function cgKlangs(x, y, up = 0, says = true) { cgOnce('clang', 144, 100, 72, 72,
 function cgTings(x, y) { cgOnce('ting', 72, 72, 36, 36, 6, 50, x, y); cgShards(x, y + 14, 5, CG_BRIGHT, 14); cgSays(x, y - 20, 'TING!', 1); }        // and Lio's blow
 function cgGlint(ctx, x, y, shift) { const f = Math.floor((cb.g + shift) % 760 / 70); if (f < 5) blit(ctx, CG_PIC.glint, f * 16, 0, 16, 16, x - 8, y - 8); }                    // this is for Lio
 function cgSoots(x, y, wide) { for (let i = 0; i < 9; i++) { const [ux, uy] = ssToward(Math.random() * 360), r = wide * Math.random(); cgOf().soot.turns(x + ux * r, y + uy * r, 2 + Math.random() * 3); } }
-const cgEmber = left => ({ x: CB.L - 60 + Math.random() * 520, y: 40 + Math.random() * 270, v: 0.009 + Math.random() * 0.014, sway: Math.random() * 6.28, left });
+const cgEmber = left => ({ x: CB.L - 20 + Math.random() * (CB.W + 40), y: 40 + Math.random() * 270, v: 0.009 + Math.random() * 0.014, sway: Math.random() * 6.28, left });
 
 // ---- drawing
 const CG_EMBERS = ['#ffd06a', '#ff8a36', '#c8442a'], CG_DRAUGHT = ['#e8dae6', '#b4a2b8', '#ffb058'];

@@ -43,8 +43,8 @@ def _dusk(im):
 
 
 def _temple():
-    """The ruined temple: whole paving in the middle that wears to sand, the back wall with its gate, and at both sides a row of
-    broken columns where the forest has come in. The picture is wide.WIDE x HIGH; (x, y) here are the fights' own measures."""
+    """The ruined temple: whole paving in the middle that wears to sand further out, and the back wall with its gate and its four guards. It goes
+    on past the screen to both sides. The picture is wide.WIDE x HIGH; (x, y) here are the fights' own measures."""
     src = os.path.join(VENDOR, 'ruined-temple', 'PNG')
     L = lambda f: Image.open(os.path.join(src, f)).convert('RGBA')
     wf, ci, te, eo, oi, sp = (L('Walls_floor.png'), L('Decorative_cracks_interior.png'), L('Tiles_exterior.png'),
@@ -68,65 +68,45 @@ def _temple():
     sand = tiles(wf, range(1, 10), 224) + tiles(wf, range(7, 10), 208)
     for ty in range(0, HIGH + Y0, 16):
         for tx in range(X0 - 8, X0 + WIDE, 16):                   # (it goes on past the foot: only the light ends there)
-            cx, cy = (tx + 8 - 120) / 200, (ty + 8 - 170) / 150
+            cx, cy = (tx + 8 - 120) / 350, (ty + 8 - 170) / 165
             wear = math.hypot(cx, cy) + rnd.uniform(-0.22, 0.22) + 0.16 * math.sin(tx * 0.06 + ty * 0.05)
             pool = whole if wear < 0.55 else broken if wear < 0.8 else sandy if wear < 1.0 else sand
             put(rnd.choice(pool), tx, ty)
     for b, x, y in [((10, 88, 22, 99), 40, 70), ((166, 107, 185, 123), 190, 120), ((35, 90, 51, 100), 100, 210), ((10, 88, 22, 99), -40, 226),
-                    ((193, 110, 212, 125), -10, 262), ((162, 83, 174, 96), 262, 84), ((166, 107, 185, 123), -58, 120), ((35, 90, 51, 100), 236, 250)]:
+                    ((193, 110, 212, 125), -10, 262), ((162, 83, 174, 96), 262, 84), ((166, 107, 185, 123), -58, 120), ((35, 90, 51, 100), 236, 250),
+                    ((10, 88, 22, 99), -150, 104), ((193, 110, 212, 125), -186, 232), ((166, 107, 185, 123), 372, 210), ((35, 90, 51, 100), 410, 96), ((162, 83, 174, 96), 330, 282)]:
         put(sp.crop(b), x, y)                                      # stains
-    # the forest has come in at both sides: grass, laid leaf edge over leaf edge
+    # grass that has come up between the stones, a tuft or three together: flat, so that he walks over it
     patch = te.crop((262, 151, 299, 189))
-    for side in (-1, 1):
-        for out_ in (166, 144, 122, 100, 78, 56, 34, 12):
-            for y in range(30, HIGH + Y0 + 20, 20):
-                x = (LEFT - out_ if side < 0 else RIGHT + out_) + rnd.randint(-6, 6)
-                put(patch, x - 18, y - 19 + rnd.randint(-5, 5), GRASS)
-    for x, y in [(-52, 158), (300, 176), (-60, 262), (288, 296)]:
-        put(patch, x - 18, y - 19, GRASS)                          # and in four places it is on the paving
-    # the back wall, its foot at y = 32 (CB.TOP + 10), a gate in the middle; at both ends it has fallen
+    for x, y in [(-52, 158), (300, 176), (-60, 262), (288, 292), (-176, 120), (-160, 132), (-184, 254), (404, 112), (418, 236), (400, 246), (-246, 184), (492, 170), (350, 300), (-112, 298), (66, 288)]:
+        put(patch, x - 18, y - 19, GRASS)
+    # the back wall, its foot at y = 32 (CB.TOP + 10), a gate in the middle
     wall, door = ci.crop((0, 0, 144, 48)), wf.crop((80, 96, 128, 144))
-    ends = [ci.crop((64, 0, 104, 48)), ci.crop((0, 0, 40, 48))]
-    for x in range(-312, RIGHT + 224, 144):
+    for x in range(-312, X0 + WIDE, 144):
         put(wall, x, -16)
-    clear = Image.new('RGBA', (1, 1), NIGHT + (255,))
-    for x0, x1, way in ((X0, -132, 1), (372, X0 + WIDE, -1)):       # it steps down, course by course, to nothing: beyond what the preview page shows
-        for x in range(x0, x1):
-            k = (x1 - x if way > 0 else x - x0) // 9
-            for y in range(-16, 33):
-                if y < -16 + 8 * k + (3 if k % 2 else 0):
-                    put(clear, x, y)
     put(door, 96, -16)
-    for b, x in [((6, 108, 27, 151), 44), ((108, 108, 129, 151), 176), ((38, 108, 59, 151), -52), ((63, 108, 84, 151), 272)]:
+    for b, x in [((6, 108, 27, 151), 44), ((108, 108, 129, 151), 176), ((38, 108, 59, 151), -52), ((63, 108, 84, 151), 272), ((63, 108, 84, 151), -166), ((38, 108, 59, 151), 386), ((6, 108, 27, 151), -262), ((108, 108, 129, 151), 482)]:
         put(oi.crop(b), x, -12)                                    # banners
     trees = [eo.crop(b) for b in ((195, 439, 253, 509), (258, 433, 319, 509), (194, 513, 254, 590), (262, 513, 315, 575), (262, 577, 312, 640), (56, 580, 107, 635),
                                   (121, 583, 159, 632))]
     bushes = [eo.crop(b) for b in ((214, 599, 249, 632), (320, 561, 350, 588), (321, 594, 349, 616), (321, 624, 350, 653), (96, 625, 128, 656))]
     statue = [eo.crop(b) for b in ((10, 472, 56, 566), (141, 480, 184, 566))]
-    stubs = [eo.crop(b) for b in ((230, 336, 249, 369), (263, 343, 283, 369), (295, 350, 313, 369), (326, 349, 346, 369), (233, 390, 252, 423), (258, 397, 279, 423), (325, 402, 344, 423))]
     stands = []                                                    # (foot, drawn from the back to the front)
     for i in range(24):                                            # tree tops behind the wall
         stands.append((-8 + rnd.randint(-6, 6), trees[i % 7], X0 + 8 + i * 34 + rnd.randint(-8, 8)))
     for b, x, y in [((262, 1, 287, 30), 10, 26), ((293, 6, 310, 28), 32, 30), ((327, 36, 346, 61), 226, 24), ((260, 33, 270, 46), 213, 38),
-                    ((78, 169, 116, 199), -34, 28), ((294, 38, 312, 60), -66, 28), ((331, 1, 348, 22), 300, 26), ((295, 71, 312, 92), 278, 33)]:
+                    ((78, 169, 116, 199), -34, 28), ((294, 38, 312, 60), -66, 28), ((331, 1, 348, 22), 300, 26), ((295, 71, 312, 92), 278, 33),
+                    ((262, 1, 287, 30), -198, 27), ((294, 38, 312, 60), -176, 29), ((327, 36, 346, 61), 412, 25), ((293, 6, 310, 28), 432, 30), ((78, 169, 116, 199), 372, 28), ((331, 1, 348, 22), -232, 28), ((295, 71, 312, 92), 470, 30)]:
         stands.append((y + b[3] - b[1], oi.crop(b), x + (b[2] - b[0]) // 2))                        # pots and rubble along the wall
     stands.append((58, oi.crop((78, 169, 116, 199)).transpose(Image.FLIP_LEFT_RIGHT), 170))        # (the pack's other heap leans on a wall at its right: here it looked sawn off)
     stands.append((295, oi.crop((177, 198, 208, 219)), 200))                                       # bones
     stands.append((60, oi.crop((133, 198, 168, 219)), 112 + 146))
-    for side in (-1, 1):
-        edge = LEFT - 10 if side < 0 else RIGHT + 10
-        for n, y in enumerate(range(66, 330, 44)):                 # where he can go no further: the side rows of columns
-            stands.append((y, stubs[(n * 3 + (side > 0) * 2) % 7], edge + side * rnd.randint(0, 5)))
-            if n % 2:
-                stands.append((y + 20, bushes[(n + (side > 0)) % 5], edge + side * rnd.randint(16, 22)))
-        for y, far in ((112, 44), (250, 40)):
-            stands.append((y, statue[(side > 0) ^ (y > 200)], edge + side * far))
-        for y, far, k in ((92, 88, 1), (150, 74, 3), (184, 34, 5), (196, 108, 2), (224, 78, 4), (290, 92, 0), (306, 50, 3), (340, 24, 1), (344, 80, 2), (120, 128, 0), (252, 130, 5), (330, 124, 4), (166, 158, 1), (290, 160, 2)):
-            stands.append((y, trees[k], edge + side * far))
-    for x in range(-74, 330, 27):                                  # and in front of it all, at the foot, bushes: none so high that he would walk on it
+    for x, k in ((-108, 0), (348, 1), (-214, 1), (454, 0)):        # the guards of the gate stand with their backs to the wall
+        stands.append((44, statue[k], x))
+    for x in range(X0 + 6, X0 + WIDE, 27):                         # and in front of it all, at the foot, bushes: none so high that he would walk on it
         im = bushes[rnd.randrange(5)]
         stands.append((FOOT + im.height - 5 + rnd.randint(0, 7), im, x + rnd.randint(-7, 7)))
-    for x in (-40, 34, 180, 262):
+    for x in (-232, -142, -40, 34, 180, 262, 356, 470):
         im = trees[rnd.randrange(3, 7)]
         stands.append((FOOT + im.height - 3, im, x + rnd.randint(-10, 10)))
     whole_wall = bg.crop((0, -16 - Y0, WIDE, 33 - Y0))             # (the tree tops stand behind it)

@@ -704,7 +704,7 @@ class Reed extends Actor:
 			queue_free()
 			return
 		sink(roundf(36.0 * (1.0 - up_)))               # out of the water, and back into it
-		sprite.frame = 4 if cut else 3 if Game.now() < bent else [0, 1, 2, 1][(ms / 190 + int(position.x)) % 4]
+		sprite.frame = 4 if cut else 3 if Game.now() < bent else [0, 1, 2, 1][posmod(ms / 190 + int(position.x), 4)]
 
 
 class Tide extends Node2D:

@@ -36,7 +36,7 @@ from builders.common import out
 from handdrawn.mirrorknight.drawing import lay
 from lib.pen import Canvas, Part, compose, curve, flat, ribbon
 from lib.plate import Frame, look, step
-from lib.wide import FOOT, GRASS, LEFT, RIGHT, STANDS, X0, Y0, Temple
+from lib.wide import FOOT, GRASS, STANDS, WIDE, X0, Y0, Temple
 
 from .drawing import inked, rock, whole
 from .palette import DARK, PAL
@@ -665,13 +665,13 @@ FRAMES = 8
 
 
 def tide():
-    """All eight drawings, and the three waters. The grass on both sides is its shore, and what is painted on the floor stands in it."""
+    """All eight drawings, four in a row, and the three waters. It lies over all of the picture (its left edge is at X0), and what is painted on the floor stands in it."""
     temple = Temple()
-    w, h = RIGHT - LEFT, FOOT
-    what = {(x, y): temple.what(x + LEFT, y) if y < h - 5 - 2 * math.sin(x * .19) - 1.5 * math.sin(x * .07 + 1) else GRASS for y in range(h + 1) for x in range(-1, w + 1)}
+    w, h = WIDE, FOOT
+    what = {(x, y): temple.under(x + X0, y) if y < h - 5 - 2 * math.sin(x * .19) - 1.5 * math.sin(x * .07 + 1) else GRASS for y in range(h + 1) for x in range(-1, w + 1)}
     dry = {q for q, k in what.items() if k or not 0 <= q[0] < w}
     floor = temple.picture.convert('L')
-    light = [list(floor.crop((LEFT - X0, y - Y0, RIGHT - X0, y - Y0 + 1)).getdata()) for y in range(h)]
+    light = [list(floor.crop((0, y - Y0, w, y - Y0 + 1)).getdata()) for y in range(h)]
     order = sorted(q for y in range(40, h) for x, q in enumerate(light[y]) if (x, y) not in dry)
 
     def foams(x, y):
@@ -683,7 +683,7 @@ def tide():
         return False
 
     lo, hi = order[len(order) * 3 // 100], order[len(order) * 97 // 100]
-    res = Image.new('RGBA', (w * FRAMES, h * len(TIDES)))
+    res = Image.new('RGBA', (w * 4, h * 2 * len(TIDES)))
     # the light on moving water: a net of bright lines, the edges of cells that wander (each its own small circle, so that eight drawings go round)
     rnd, wide, deep, spots = random.Random(8), 30, 17, {}
     for y in range(-2, h // deep + 3):
@@ -731,7 +731,7 @@ def tide():
             c.putpalette([q for p in pal for q in p] + [0] * (768 - 18))
             c = c.convert('RGBA')
             c.putalpha(one.point(lambda q: 0 if q == 255 else 255))
-            res.paste(c, (f * w, j * h))
+            res.paste(c, (f % 4 * w, (2 * j + f // 4) * h))
     return res
 
 

@@ -68,10 +68,12 @@ const SOLE := Vector2(28, 52)
 const TREAD := 26.0                                    # px/s: his walk's planted feet are drawn to hold the ground at this
 const NEAR := Vector2(112, 78)                         # px: his hands come up as far off as this
 const ROOM := [30.0, 60.0, 30.0, 10.0]                 # his feet stay so far off the arena's left, top, right and lower edge
-const CANDLES := [Vector2(-14, 186), Vector2(178, 112), Vector2(88, 244), Vector2(262, 238)]
-const HIDES := [Vector2(-40, 96), Vector2(44, 84), Vector2(94, 98), Vector2(146, 82), Vector2(214, 88), Vector2(274, 100), Vector2(-46, 148), Vector2(30, 152), Vector2(80, 158),
-	Vector2(124, 148), Vector2(170, 160), Vector2(226, 148), Vector2(282, 158), Vector2(-44, 226), Vector2(34, 214), Vector2(128, 206), Vector2(186, 216), Vector2(288, 204),
-	Vector2(-10, 272), Vector2(42, 276), Vector2(134, 272), Vector2(196, 276), Vector2(240, 284)]
+const CANDLES := [Vector2(-94, 186), Vector2(213, 112), Vector2(69, 244), Vector2(347, 238), Vector2(40, 124), Vector2(338, 122)]
+const HIDES := [Vector2(-40, 96), Vector2(44, 84), Vector2(94, 98), Vector2(146, 82), Vector2(214, 88), Vector2(274, 100), Vector2(-46, 148), Vector2(30, 152),
+	Vector2(80, 158), Vector2(124, 148), Vector2(170, 160), Vector2(226, 148), Vector2(282, 158), Vector2(-44, 226), Vector2(34, 214), Vector2(128, 206),
+	Vector2(186, 216), Vector2(288, 204), Vector2(-10, 272), Vector2(42, 276), Vector2(134, 272), Vector2(196, 276), Vector2(240, 284), Vector2(-98, 112),
+	Vector2(-104, 184), Vector2(-92, 254), Vector2(-54, 284), Vector2(336, 106), Vector2(344, 176), Vector2(334, 246), Vector2(296, 276), Vector2(-160, 140),
+	Vector2(-164, 216), Vector2(-150, 282), Vector2(392, 138), Vector2(400, 212), Vector2(388, 280)]
 const MOUTH := 107.0                                   # px: the middle of the wolf's jaws, from where its shadow begins
 const BEAM := 250.0                                    # px: so far his candle shines
 const FLIES := 0.34                                    # px each ms: the bird
@@ -918,7 +920,4 @@ func _end(hero: Hero) -> void:
 		if not dawned:
 			dawned = true
 			night.lifts(global_position)
-		for c in night.candles:
-			if not night.at(c.position):
-				c.burns()
 	super(hero)

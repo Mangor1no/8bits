@@ -17,7 +17,7 @@ const LD_OWN = {
   jab_up: [700, 600, 'okay', [0, 1, 2, 2]], again_up: [440, 380, 'okay', [1, 2]], jabs: [332, 332, 'okay', [3, 4, 5, 6]], beat_up: [850, 740, 'beat', [0, 1, 1, 2, 2, 2]], beat_on: [440, 400, 'beat', [6, 1, 2, 2, 2]], beats: [498, 498, 'beat', [3, 4, 5, 6, 7, 7]],
   second_up: [900, 760, 'second', [0, 1, 2, 2, 2]], or: [620, 530, 'second', [3, 4, 4]], other_up: [523, 440, 'second', [5]], sweeps: [415, 415, 'second', [6, 7, 8, 9, 10]], gives_up: [1450, 1350, 'reel', null],
   toss_up: [475, 415, 'toss', [0, 1, 2, 2]], tosses: [249, 249, 'toss', [3, 4, 5]], empty: [415, 332, 'toss', [5, 6, 6, 7]],
-  go_up: [499, 415, 'go', [0, 1, 2, 2]], goes: [3206, 3206, 'go', null], stops: [249, 249, 'go', [9, 10, 11]], stays: [2400, 2300, 'go', null],
+  go_up: [499, 415, 'go', [0, 1, 2, 2]], goes: [4156, 4156, 'go', null], stops: [249, 249, 'go', [9, 10, 11]], stays: [2400, 2300, 'go', null],
   leap_up: [680, 580, 'go', [0, 1, 2, 2, 1, 2]], leaps: [415, 415, 'trip', [0, 1, 2, 3, 4]], sprawls: [332, 249, 'trip', [4]], lies: [1700, 1600, 'trip', null], rises: [332, 332, 'trip', [7, 8, 9, 10]],
   hides: [249, 249, 'hide', [0, 1, 2]], hidden: [5200, 4800, 'hide', null], peeps: [249, 249, 'hide', [5, 5, 6]],
   leave_up: [501, 501, 'leave', [0, 1, 2]], leaves: [12000, 12000, 'leave', null], swells: [332, 332, 'swell', [0, 1, 2, 3]], grows: [498, 498, 'grow', [0, 1, 2, 3, 4, 5]], proud: [1500, 1500, 'idle', null],
@@ -28,7 +28,7 @@ const LD_OWN = {
 const LD_STEP = 83, LD_TREADS = 99;                                                                                         // ms: a drawing; and one of his walk, and of his run, as slowly as he goes here
 const LD_SCENES = ['waits', 'alone', 'turns', 'answers', 'swells', 'grows', 'shrinks'];                                    // (there he can't be hurt)
 const LD_TURNS = [['jab', 'cake', 'go', 'second', 'hide', 'jab', 'second'], ['hide', 'go', 'jab', 'second', 'cake'], ['second', 'go', 'hide', 'jab', 'cake']];          // in turn: alone; with one friend; and smaller
-const LD_CLOSE = { jab: 104, second: 84, cake: 190, go: 460, hide: 460 }, LD_AFAR = 190, LD_AGAIN = 8000;                    // px, over the ground: as near as this he comes first; who is further away than this is leaving, surely; ms: but he doesn't think so all the time
+const LD_CLOSE = { jab: 104, second: 84, cake: 235, go: 560, hide: 560 }, LD_AFAR = 235, LD_AGAIN = 8000;                    // px, over the ground: as near as this he comes first; who is further away than this is leaving, surely; ms: but he doesn't think so all the time
 const LD_OPEN = { reels: 1.3, amazed: 1.5, gives_up: 1.25, stays: 1.5, lies: 1.35 }, LD_NOTES = { reels: 'BUT... WHY?: +30%', amazed: 'YOU ATE IT: +50%', gives_up: 'NEVER MIND: +25%', stays: 'YOU STAYED: +50%', lies: 'HE FELL OVER: +35%' };              // so much a blow does then
 const LD_ROUND = 0.18, LD_STAYS = 0.07, LD_LEFT = 0.06, LD_LEAST = 0.1;                                                    // of his HP: after so many blows they leave; so much one who stays takes from him; so much it gives him when all are gone; nobody strikes him lower than this
 const LD_SIZE = [1, 0.7, 0.37], LD_SHADE = [[13, 4], [10.5, 3.2], [8.5, 2.5]];                                              // big, smaller, as he is
@@ -40,12 +40,12 @@ const LD_FROM = { jab: 'jab', beat: 'jab', sweep: 'second', cake: 'cake', leap: 
 const LD_CAKE = { many: [5, 7], flies: 560, burns: 2500, wide: 62, near: 12, eats: 220, high: 52, heals: 6, apart: 86 };   // (its candle is the fuse; and so far apart they lie that whoever eats one stands beside the rings of the others)
 const LD_LOOK = { many: [6, 5, 5, 4, 4, 0], fast: 0.046, sees: 420, stares: 780, first: 1100, each: [900, 780], wide: 32, again: 600, lids: [66, 37] };              // so many of the windows' looks, with so many friends at the table; ms: who stays in one so long is stared at, so long, and that hurts; and one after another they stare where he is going, anyway; so big is each of them
 const LD_STAY = { long: 850, falls: 3.6 };                                                                                  // ms: so long he stands there, and it has closed
-const LD_GUEST = { fast: 0.01684, near: 15, waits: 1069, way: [112, 124, 124], rises: 480, says: 120, flies: 1250, flight: 460 }, LD_LEAVE = [[0, 1], [-1, 0], [1, 0], [0, -1]];           // px a ms; so near he has to come; ms: it stands there first; px: from there to where it is out of the picture; down, left, right, up
+const LD_GUEST = { fast: 0.0205, near: 15, waits: 1069, way: [140, 160, 160], rises: 480, says: 120, flies: 1250, flight: 460 }, LD_LEAVE = [[0, 1], [-1, 0], [1, 0], [0, -1]];           // px a ms; so near he has to come; ms: it stands there first; px: from there to where it is out of the picture; down, left, right, up
 const LD_INK = [38, 23.5], LD_STICKS = 0.55, LD_WORD = { r: 40, warns: 950, falls: 415, each: 1000, first: 650, most: 7, many: [1, 2, 2] }; // px: so big are his words on the ground; so much of his pace they take; and how they come down
 const LD_CHAIRS = [72, 96, 120, 144, 168], LD_SEAT = 67, LD_TABLE = [120, 86], LD_PLINTH = [120, 26];                       // they stand behind the table
-const LD_EYES = [[17, 33, 0], [39, 36, 0], [64, 38, 0], [176, 38, 1], [201, 36, 1], [223, 33, 1], [-54, 18, 0], [-28, 20, 0], [268, 20, 1], [294, 18, 1]];           // the windows, and which way their house leans
-const LD_HOUSES = [[-80, 34, 72, 34], [-8, 34, 64, 48], [184, 34, 64, 48], [248, 34, 72, 34], [56, 34, 128, 52]], LD_ROOM = [-46, 118, 286, 280], LD_LAND = [-60, 104, 300, 292];                       // where nobody goes (the last is the table); where he stands; where a cake lands
-const LD_HUG = [21, 1], LD_DAWN = { takes: 3100, most: 560, lean: 0.8 }, LD_STATUE = 420;                                   // px: from Lio to him; ms and px: so long, and so far, it gets light; ms: the statue, a drawing
+const LD_EYES = [[17, 33, 0], [39, 36, 0], [64, 38, 0], [176, 38, 1], [201, 36, 1], [223, 33, 1], [-54, 18, 0], [-28, 20, 0], [268, 20, 1], [294, 18, 1], [-115, 17, 0], [-86, 19, 0], [326, 19, 1], [355, 17, 1]];           // the windows, and which way their house leans
+const LD_HOUSES = [[CB.L, 34, -8 - CB.L, 34], [-8, 34, 64, 48], [184, 34, 64, 48], [248, 34, CB.R - 248, 34], [56, 34, 128, 52]], LD_ROOM = [CB.L + 34, 118, CB.R - 34, 280], LD_LAND = [CB.L + 20, 104, CB.R - 20, 292];                       // where nobody goes (the last is the table); where he stands; where a cake lands
+const LD_HUG = [21, 1], LD_DAWN = { takes: 3400, most: 650, lean: 0.8 }, LD_STATUE = 420;                                   // px: from Lio to him; ms and px: so long, and so far, it gets light; ms: the statue, a drawing
 const LD_LETTERS = "ABCDEFGHIKLMNOPRSTUVWY.,?'-!J", LD_LONG = [5, 4, 4, 5, 4, 4, 5, 5, 1, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5, 5, 1, 2, 4, 1, 2, 1, 4];
 
 const ldOf = () => cb.party ??= { on: false, size: 0, there: [], leavesAt: 0, rounds: 0, moves: 0, asked: 0, turn: 0, jab: 0, side: 0, seen: 0, sided: 0, swept: 0, beaten: 0, stareAt: Infinity, tossed: 0, had: [], leapt: 0, wordAt: Infinity, worded: 0, ranAt: -1e9, stay: null, trips: false, ending: false, told: {}, marks: [], lit: [true, true, true, true, true], looks: null, shut: null, left: null, trod: 0, dawn: null, lio: null, hug: null, at: null, hit: 0, sees: null, bot: {} };
@@ -139,7 +139,7 @@ class LdGuest {                                        // one of them. It has it
   ring(ctx) { const ms = cb.g - this.since; if (this.leaves() || this.does === 'turns' && ms < 420) blit(ctx, LD_PIC.step, (this.leaves() ? 1 + Math.floor(cb.g / 260) % 2 : ms < 120 ? 3 : 4) * 36, 0, 36, 22, Math.round(this.x) - 18, Math.round(this.y) - 11); }
   draw(ctx) {
     const t = cb.g, ms = t - this.since, x = Math.round(this.x) - 32, y = Math.round(this.y) - 46, does = this.does; if (does === 'flies') return; if (does !== 'sits') groundShadow(ctx, this.x, this.y);
-    const cut = does === 'sits' ? 40 : 56, h = does === 'turns' ? 7 * bdHeld(Math.floor(ms * 8 / LD_GUEST.rises), 0, 8) : this.stays ? 56 : 0, col = does === 'goes' ? 1 + Math.floor(ms / 119) % 8 : does === 'slips' ? 1 + Math.floor(ms / 100) % 8 : 0, p = glPad('ld-guest', 64, 56);           // so many rows of it have their colours back; and behind the table its feet aren't seen
+    const cut = does === 'sits' ? 40 : 56, h = does === 'turns' ? 7 * bdHeld(Math.floor(ms * 8 / LD_GUEST.rises), 0, 8) : this.stays ? 56 : 0, col = does === 'goes' ? 1 + Math.floor(ms / 98) % 8 : does === 'slips' ? 1 + Math.floor(ms / 100) % 8 : 0, p = glPad('ld-guest', 64, 56);           // so many rows of it have their colours back; and behind the table its feet aren't seen
     const part = (path, c, row, from, n, up = 0) => { if (n > 0) blit(p, path, c * 64, row * 56 + from, 64, n, 0, from + up); };
     if (does === 'sits' && h) part(LD_FRIENDS[this.who], (Math.floor(t / 140) + this.who * 3) % 10, 0, 0, cut, this.cheers ? -Math.abs(Math.round(3 * Math.sin(t / 130 + this.who * 1.3))) : 0);
     else { part(LD_PIC.shade, col, this.who * 4 + this.way, 0, Math.min(cut, 56 - h)); part(LD_FRIENDS[this.who], Math.floor(t / 140) % 10, this.way, 56 - h, h); }
@@ -280,7 +280,7 @@ function ldLeaps(e, a, far) {                          // whom he can't stop he 
 }
 
 // ---- They'll Leave
-const ldStreet = (way, k) => way === 1 ? [CB.L - 10 + LD_GUEST.way[1], 112 + 150 * k] : way === 2 ? [CB.R + 10 - LD_GUEST.way[2], 112 + 150 * k] : [-30 + 300 * k, 314 - LD_GUEST.way[0]];                                       // where one stands who goes that way
+const ldStreet = (way, k) => way === 1 ? [CB.L - 10 + LD_GUEST.way[1], 112 + 150 * k] : way === 2 ? [CB.R + 10 - LD_GUEST.way[2], 112 + 150 * k] : [-60 + 360 * k, 314 - LD_GUEST.way[0]];                                       // where one stands who goes that way
 function ldTheyLeave(e, a) {
   const K = ldOf(), h = cb.hero, r = Math.min(K.rounds, 2), missing = [0, 1, 2, 3, 4].filter(i => !K.there.includes(i)), n = Math.min(missing.length, r + 1), to = [], lie = []; ldClears(); K.asked = K.moves = 0; a.A = ldMove('leave'); a.id = 'leave'; ldEnter(e, a, 'leave_up');
   ldHeSays(e, ["THEY'LL LEAVE.", 'EVEN HE LEFT.', 'EVERYONE LEAVES.'][r], 900); cbLog(['One of them leaves: go after them', 'Two of them leave, and even the statue does', 'Whoever is still missing leaves'][r]); if (K.rounds >= 1 && K.left === null) { K.left = cb.g; K.trod = 0; } K.rounds++;
@@ -408,7 +408,7 @@ function ldEndsSo(e, a, step, ms, over, next, once) {
     case 'end_stands': ldShows(e, h.x - e.x, h.y - e.y); if (over) { next('end_offers'); K.stay = ldStay(e); cbLog('He holds out his cake. Go to him'); } break;
     case 'end_offers': case 'end_comes': {             // and if nobody comes, he does
       ldShows(e, h.x - e.x, h.y - e.y); if (a.st === 'end_comes') { const [ux, uy] = bdUnit(h.x - e.x, h.y - e.y), v = LD_WALKS[2] * step; e.x += ux * v; e.y += uy * v; }
-      if (lcFar(h.x, h.y, e.x, e.y) <= 30 && !h.slide && !ssAloft(h) && !(h.knock && cb.g < h.knock.until)) { K.stay?.callsOff(); ldTakesHold(h); [e.x, e.y] = avKept([-30, 112, 294, 286], e.x, e.y).map(Math.round); a.met = [e.x - LD_HUG[0], e.y - LD_HUG[1]]; next('end_meets'); } else if (over && a.st === 'end_offers') next('end_comes'); break;
+      if (lcFar(h.x, h.y, e.x, e.y) <= 30 && !h.slide && !ssAloft(h) && !(h.knock && cb.g < h.knock.until)) { K.stay?.callsOff(); ldTakesHold(h); [e.x, e.y] = avKept([CB.L + 50, 112, CB.R - 26, 286], e.x, e.y).map(Math.round); a.met = [e.x - LD_HUG[0], e.y - LD_HUG[1]]; next('end_meets'); } else if (over && a.st === 'end_offers') next('end_comes'); break;
     }
     case 'end_meets': {
       const L = K.lio, x = L.x, y = L.y + 2, [mx, my] = a.met, left = Math.hypot(mx - x, my - y), [gx, gy] = x < e.x - 12 || left < 6 ? [mx, my] : [e.x - 14, e.y + 13], d = Math.hypot(gx - x, gy - y), px = Math.min(d, LD_LIO * step); if (d > 0) { L.x += (gx - x) / d * px; L.y += (gy - y) / d * px; }

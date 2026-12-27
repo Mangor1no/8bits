@@ -13,7 +13,7 @@ const FLAT := 0.62                                     # the ground lies so flat
 const WIDE := 168.0                                    # px: the circle, as wide as the road. So far goes what he strikes,
 const INNER := 64.0                                    # by here go the lines of the star,
 const NEAR := 38.0                                     # and here one stands
-const SNOW := Rect2(Stage.LEFT, 40, 400, 264)          # (and what is drawn on it ends where it ends)
+const SNOW := Rect2(Stage.LEFT, 40, Stage.BROAD, 264)          # (and what is drawn on it ends where it ends)
 
 
 static func picture(name: String, cell: Vector2i, foot: Vector2i) -> Sprite2D:
@@ -47,7 +47,7 @@ static func on_snow(s: Sprite2D, cell: Vector2i, foot: Vector2i, f: int, row: in
 
 static func burns(parent: Node, at: Vector2, gold: bool, tall: bool, late := 0) -> void:
 	## (on the snow, and nowhere else)
-	if not Rect2(Stage.LEFT + 6, 50, 388, 249).has_point(at) or Winters.post(parent, at, 5.0):
+	if not Rect2(Stage.LEFT + 6, 50, Stage.BROAD - 12, 249).has_point(at) or Winters.post(parent, at, 5.0):
 		return
 	if tall:
 		Once.blaze(parent, at, gold, late)

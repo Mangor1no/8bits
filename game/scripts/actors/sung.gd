@@ -9,7 +9,6 @@ extends RefCounted
 const SHEET := "enemies/siren-%s.png"
 const STEP := 83                                       # ms: a drawing
 const GROUND := Vector2(1, 0.62)                       # it is this flat (Boss.Marker.FLAT_RING)
-const ISLES := [Rect2(-71, 140, 36, 36), Rect2(-77, 245, 35, 35), Rect2(282, 158, 34, 36), Rect2(270, 278, 38, 30)]      # the grass in the temple's floor: the water doesn't reach over it
 const NOBODY := Vector2(-99, -99)                      # the box of what hangs in the air, or only cuts the water: he doesn't bump into it (Hero._eased_out)
 const LINE := Color8(0x18, 0x16, 0x32)
 const VOICE := Color8(0x74, 0xE8, 0xD4)
@@ -74,7 +73,7 @@ class Swell extends Sprite2D:
 	const N := 9                                       # (the last one is only foam)
 	const HALF := 0.593                                # 34 degrees to each side
 	const DEEP := 11.0                                 # px: so far before it and behind it it still carries him off
-	const FLOOR := Rect2(Stage.LEFT, 36, 400, 268)
+	const FLOOR := Rect2(Stage.LEFT, 36, Stage.BROAD, 268)
 	var her: Siren
 	var from := Vector2.ZERO
 	var way := 0                                       # one of eight
@@ -146,8 +145,8 @@ class Tide extends Sprite2D:
 		texture = Game.tex(SHEET % "tide")
 		centered = false
 		region_enabled = true
-		region_rect = Rect2(0, 0, 400, 304)
-		offset = Vector2(Stage.LEFT, 0)
+		region_rect = Rect2(0, 0, 800, 304)
+		offset = Vector2(Stage.PICTURE.x, 0)
 		z_index = -9                                   # over the floor, under the shadows and the markers
 		material = ShaderMaterial.new()
 		material.shader = preload("res://shaders/tide.gdshader")
@@ -175,11 +174,11 @@ class Tide extends Sprite2D:
 		return 30.0 + 296.0 * minf(1.0, k + 0.07 * sin(minf(k, 1.0) * TAU * 3.0))          # three waves, and between them it draws back a little
 
 	func over_him(at: Vector2) -> bool:
-		return at.y < front() - 6.0 and not ISLES.any(func(isle): return isle.has_point(at))
+		return at.y < front() - 6.0
 
 	static func wet(at: Vector2) -> bool:
 		## Whether the water gets there at all: between the temple's two banks of grass, and round what grows in its floor.
-		return Rect2(Stage.LEFT + 9, 36, 382, 261).has_point(at) and not ISLES.any(func(isle): return isle.has_point(at))
+		return Rect2(Stage.LEFT + 9, 36, Stage.BROAD - 18, 261).has_point(at)
 
 	func ripples(at: Vector2, big := 11.0) -> void:
 		rings.append([at.round(), Game.now(), big])
@@ -530,7 +529,7 @@ class Stave extends Node2D:
 class Boat extends Actor:
 	## A fishing boat out of the grey, its lantern dark. It steers for her voice, and for the rock under it. A blow lights the lantern: then it sees
 	## where it is, comes about, and sails home.
-	const SAILS := [27.0, 32.0]                        # px a second, as it drifts,
+	const SAILS := [37.0, 43.0]                        # px a second, as it drifts,
 	const HOME := 74.0                                 # and home
 	const TURNS := 2.4                                 # radians a second
 

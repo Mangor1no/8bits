@@ -30,7 +30,7 @@ const KG_TURNS = [['shrug', 'cut', 'stab', 'step', 'shrug', 'stab', 'cut', 'step
 const KG_OPEN = { reels: 1.25, sticks: 1.5, chopped: 1.5, gives_way: 1.6, kneels: 1.6, lies: 1.5, pulls: 1.25 }, KG_GIVES = [0.022, 0.055];           // so much a blow does then; of his HP: one piece, two
 const KG_LEAST = [0.6, 0.25];                                                                                              // of his HP: and there is a face; and it is over
 const KG_PIECES = { many: [5, 7], first: [1420, 1270], next: [330, 270], near: [15, 22], away: [62, 100], back: [56, 70], ring: 46, calls: 1190, seen: [380, 420], high: 250, last: 2256, ahead: [2, 3], bits: 5, rests: [950, 760] };           // ms: so long the first of them takes to come down, and each of the others after it; px: so far from Lio the first one falls, over the ground (he is in its ring, but not in its footprints), and the others from each other; ms: so long before it falls the footprints call him; so long one sees it go, and come; so many fall over his head as he can't stop; so many splinters come down round each; ms: and so long he lets them fall
-const KG_FALLS = [-62, 106, 302, 290], KG_ROOM = [-52, 106, 292, 284], KG_MIDDLE = [120, 190], KG_GATE = [66, 94, 108, 60], KG_TOP = 54;           // where something can fall; where he stands; black stone, and how far one can go up
+const KG_FALLS = [CB.L + 18, 106, CB.R - 18, 290], KG_ROOM = [CB.L + 28, 106, CB.R - 28, 284], KG_MIDDLE = [120, 190], KG_GATE = [66, 94, 108, 60], KG_TOP = 54;           // where something can fall; where he stands; black stone, and how far one can go up
 const KG_POOL = { lasts: 13000, most: 8, near: 30 }, KG_CUT = { r: 96, half: 75, near: 44, runs: 54 }, KG_STICKS = { far: 26, r: 44 }, KG_STEPS = { r: 92, tread: 44, half: 44, hugs: 44, after: 1190, apart: 4750, past: 26, least: 122, most: 232 }, KG_CLOSE = 84, KG_FAR = 170;
 const KG_CHOP = { from: 34, gap: 26, many: 9, half: 28, each: 30, lasts: 700 };                                              // px: where the ground first breaks before him, and then on and on; ms
 const KG_BLADE = { reach: 152, half: 26, many: 10, from: 12, gap: 15, aside: 13, each: 20, least: [4, 5], strokes: [2, 3], ms: [50, 83, 83, 200, 83] }, KG_WAVE = { fast: 0.242, half: 28, told: 665, turn: 210, from: 62 };           // so many swords in a row, each its point, all of it, a little further, there it stands, back it goes; so many pools have a part in one stroke; px a ms, over the ground; ms: so long its line lies there; from one pool to the next
@@ -40,7 +40,7 @@ const KG_HARM = { piece: 36, bit: 18, cut: 41, wave: 32, chop: 45, blade: 41, st
 const KG_FROM = { piece: 'shrug', bit: 'lift', cut: 'cut', wave: 'cut', chop: 'cut', blade: 'stab', stab: 'stab', step: 'step', run: 'step', night: 'lift' };          // which of his moves that is
 const KG_SIX = [[-50, -46], [50, -46], [86, 0], [50, 46], [-50, 46], [-86, 0]];                                             // six pairs of footprints, round one light (and none of them behind his back: there nobody would see it)
 const KG_LETTERS = "ACDEFGHIKLMNOPRSTUVWY.,?'-!", KG_LONG = [5, 4, 5, 4, 4, 5, 5, 1, 4, 4, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5, 5, 1, 2, 4, 1, 2, 1];
-const KG_SKY = { passes: 300, beats: 640, goes: 240 }, KG_DUSK = { takes: 900, most: 430, small: 44, none: -20 };           // ms: it goes by a px; ms: a drawing; and as the stars go out; px: how far one sees
+const KG_SKY = { passes: 300, beats: 640, goes: 240 }, KG_DUSK = { takes: 900, most: 640, small: 44, none: -20 };           // ms: it goes by a px; ms: a drawing; and as the stars go out; px: how far one sees
 const KG_FACES = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'], KG_CUTS = new Map(), KG_TILES = [];
 
 const kgOf = () => cb.burden ??= { on: false, half: 0, bare: false, turn: 0, way: 0, near: 0, stepped: -1e9, said: 0, load: 0, had: -1e9, hit: 0, gone: 1, out: null, empty: false, goal: KG_MIDDLE, ban: null, place: null, caught: false, marks: [], pools: [], rift: [], low: [], halves: [], comes: [], goal2: null, strokes: 0, again: 0, treads: 0, rains: 0, next: null, rush: null, flood: null, dusk: null, leaf: null, lio: null, sees: null, wants: 1 };
@@ -153,7 +153,7 @@ function kgSword(x, y, way, late) {                    // one of them
 class KgWave {                                         // the Flare Slash. It isn't gold any more. (Lio's is, once)
   constructor(x, y, tx, ty, ms, gold = false) {
     const way = kgWay(tx - x, ty - y), [ux, uy] = bkToward(way * 22.5); Object.assign(this, { burden: 'wave', x, y, way, ux, uy, born: cb.g + ms, told: cb.g, gold, harmless: gold, mark: null });
-    if (!gold) { const far = Math.min(...[[ux, x, CB.L, CB.R], [uy, y, 44, 304]].map(([u, at, lo, hi]) => Math.abs(u) > 0.001 ? Math.max(0, ((u > 0 ? hi : lo) - at) / u) : 400)); this.mark = kgMark(avLane(x, y, x + ux * far, y + uy * far, KG_WAVE.half)); } bdAdd(this);
+    if (!gold) { const far = Math.min(...[[ux, x, CB.L, CB.R], [uy, y, 44, 304]].map(([u, at, lo, hi]) => Math.abs(u) > 0.001 ? Math.max(0, ((u > 0 ? hi : lo) - at) / u) : 700)); this.mark = kgMark(avLane(x, y, x + ux * far, y + uy * far, KG_WAVE.half)); } bdAdd(this);
   }
   sortY() { return this.y; }
   callsOff() { if (cb.g < this.born) { this.until = cb.g; if (this.mark) this.mark.off = true; } }
@@ -171,7 +171,7 @@ function kgBan(x, y) {                                 // all of the field, but 
   M.draw = ctx => {
     if (M.landed !== null) return; const k = Math.ceil(bdHeld(M.fill, 0, 1) * 6) / 6, p = glPad('kg-ban', wide, tall);
     if (k !== shown) {
-      shown = k; pad ??= p.createImageData(wide, tall); const px = new Uint32Array(pad.data.buffer), red = lcHue(224 / 255, 80 / 255, 58 / 255), line = KG_HOLE + 2.6, front = KG_HOLE + (1 - k) * 330;
+      shown = k; pad ??= p.createImageData(wide, tall); const px = new Uint32Array(pad.data.buffer), red = lcHue(224 / 255, 80 / 255, 58 / 255), line = KG_HOLE + 2.6, front = KG_HOLE + (1 - k) * 440;
       for (let j = 0, i = 0; j < tall; j++) { const gy = j + top, dy = (gy - y) / BK_FLAT; for (let q = left; q < left + wide; q++, i++) { const far = Math.sqrt((q - x) * (q - x) + dy * dy), stone = q >= 69 && q <= 173 && gy <= 93; px[i] = !stone && far >= KG_HOLE && (far < line || far > front && ((q + gy) & 1) === 0 && (far < front + 9 || (gy & 1) === 0)) ? red : 0; } }
     }
     p.putImageData(pad, 0, 0); ctx.drawImage(p.canvas, 0, 0, wide, tall, left, top, wide, tall);
@@ -179,7 +179,7 @@ function kgBan(x, y) {                                 // all of the field, but 
 }
 function kgRush(x, y, [fx, fy]) {                      // and as it comes down it runs over all of it, out from him; but for that one place
   const top = 46, tall = 258, left = STAGE.X, wide = STAGE.W, n = wide * tall, far = new Float32Array(n); for (let j = 0, i = 0; j < tall; j++) for (let q = 0; q < wide; q++, i++) { const dx = q + left + 0.5 - x, dy = 2 * (j + top + 0.5 - y), a = Math.atan2(dy, dx), g = Math.hypot(q + left + 0.5 - fx, (j + top + 0.5 - fy) / BK_FLAT); far[i] = g < KG_HOLE + 3 ? -1e6 : Math.sqrt(dx * dx + dy * dy) * (1 + 0.06 * Math.sin(5 * a) + 0.035 * Math.sin(11 * a + 1) + 0.02 * Math.sin(23 * a)); }
-  let g0 = null, sea = null, rim = null; return { begins() { g0 = cb.g; }, get over() { return g0 !== null && cb.g - g0 > 940; }, draw(ctx) {
+  let g0 = null, sea = null, rim = null; return { begins() { g0 = cb.g; }, get over() { return g0 !== null && cb.g - g0 > 1060; }, draw(ctx) {
     if (g0 === null || this.over) return; const ms = cb.g - g0, front = 20 + ms * 0.86, back = front - 130 - ms * 0.16, p = glPad('kg-rim', wide, tall), s = glPad('kg-sea', wide, tall); sea ??= s.createImageData(wide, tall); rim ??= p.createImageData(wide, tall); const a = new Uint32Array(sea.data.buffer), b = new Uint32Array(rim.data.buffer), pale = lcHue(206 / 255, 192 / 255, 236 / 255), mid = lcHue(146 / 255, 96 / 255, 230 / 255), deep = lcHue(56 / 255, 41 / 255, 106 / 255);
     for (let i = 0; i < n; i++) { const d = front - far[i], q = far[i] - back; if (d < 0 || q < 0) { a[i] = b[i] = 0; continue; } const e = d < q ? d : q; a[i] = e >= 5 ? 0xffffffff : 0; b[i] = e >= 5 ? 0 : d < q ? d < 1.7 ? pale : mid : deep; }
     s.putImageData(sea, 0, 0); s.globalCompositeOperation = 'source-in'; kgSky(s, left, top, wide, tall, cb.g, null); s.globalCompositeOperation = 'source-over'; p.putImageData(rim, 0, 0); for (const q of [s, p]) ctx.drawImage(q.canvas, 0, 0, wide, tall, left, top, wide, tall);
@@ -224,7 +224,7 @@ function kgLives(e, step) {                            // whatever he does
 function kgGoes(e, [x, y], px) { const d = Math.hypot(x - e.x, y - e.y); if (d <= px) { e.x = x; e.y = y; return true; } e.x += (x - e.x) / d * px; e.y += (y - e.y) / d * px; return false; }
 function kgGoesOn(e, a) {
   const K = kgOf(), h = cb.hero, id = a.A.id; K.turn++; if (id === 'shrug') kgEnter(e, a, 'shrug_up'); else if (id === 'stab') { bkLooks(e); K.strokes = KG_BLADE.strokes[K.half]; kgAims(e, a, 'stab_up'); } else if (id === 'step') { K.again = K.half; kgFallsOn(e, a); }
-  else if (id === 'lift') { const far = lcFar(h.x, h.y, e.x, e.y), k = far > 88 ? (far - 80) / far : 0; K.goal = avKept([-30, 128, 270, 262], e.x + (h.x - e.x) * k, e.y + (h.y - e.y) * k).map(Math.round); if (Math.hypot(K.goal[0] - e.x, K.goal[1] - e.y) > 12) kgEnter(e, a, 'goes'); else kgOffers(e, a); }
+  else if (id === 'lift') { const far = lcFar(h.x, h.y, e.x, e.y), k = far > 88 ? (far - 80) / far : 0; K.goal = avKept([CB.L + 50, 128, CB.R - 50, 262], e.x + (h.x - e.x) * k, e.y + (h.y - e.y) * k).map(Math.round); if (Math.hypot(K.goal[0] - e.x, K.goal[1] - e.y) > 12) kgEnter(e, a, 'goes'); else kgOffers(e, a); }
   else { kgEnter(e, a, 'cut_up'); K.way = kgWay(h.x - e.x, h.y - e.y); K.way = Math.round(K.way / 2) % 8 * 2; e.aim = K.way * 22.5; a.mark = kgMark(kgFan(e.x, e.y, KG_CUT.r, K.way * 22.5, KG_CUT.half)); kgFlies(e.x, e.y, K.way, kgFor('cut_up') + KG_STEP); }
 }
 function kgFlies(x, y, way, ms) { const [ux, uy] = bkToward(way * 22.5), q = KG_WAVE.from; new KgWave(x + ux * q, y + uy * q, x + ux * 120, y + uy * 120, ms); }                 // what leaves his blade as he cuts
@@ -370,7 +370,7 @@ function kgEndsSo(e, a, step, ms, over, next, once) {
     case 'end_swings': down(); once(KG_STEP, () => { vgShakes(5, 500); K.out = cb.g; K.lio.out = true; cbLog('The black lantern swings, and the stars go out'); }); if (ms >= 720) K.dusk ??= kgDusk(Math.round(h.x), Math.round(h.y - 8)); if (over) next('end_black'); break;           // (one sees them go)
     case 'end_black':                                  // nobody sees it
       if (ms >= 260) { e.away = true; dsHe('death', 6, 90); } else down(); once(260, () => { K.load = 0; K.flood = null; K.pools = []; K.empty = true; kgSays(120, 150, '...LIO...', 700, true); });
-      if (ms >= 1700 && K.said < 100) { K.said = 100; kgSays(120, 150, 'LIO!', 900, true); vgShakes(2, 200); } if (over) { next('end_page'); K.dusk.to(KG_DUSK.small); K.leaf = { x: Math.round(h.x) + (h.x < 262 ? 36 : -36), y: Math.round(h.y) + 3, born: cb.g }; } break;
+      if (ms >= 1700 && K.said < 100) { K.said = 100; kgSays(120, 150, 'LIO!', 900, true); vgShakes(2, 200); } if (over) { next('end_page'); K.dusk.to(KG_DUSK.small); K.leaf = { x: Math.round(h.x) + (h.x < CB.R - 58 ? 36 : -36), y: Math.round(h.y) + 3, born: cb.g }; } break;
     case 'end_page': dsHe('death', 6, 90); if (over) { next('end_gate'); K.dusk.to(KG_DUSK.most); } break;
     case 'end_gate': dsHe('death', 6, 90); if (over && !a.did) { a.did = true; h.held = null; K.lio = null; h.seq = [['death', 6, 900], ['death', 5, 110], ['death', 4, 110], ['death', 3, 110], ['death', 2, 500]]; h.t0 = cb.g; cbKill(e, {}); } break;
   }

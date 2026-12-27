@@ -46,9 +46,9 @@ const STEP_MS := 83                                    # a drawing
 const HARM := {"snap": 1.0, "gob": 0.7, "breach": 1.2, "dive": 0.9, "stitch": 0.9, "tight": 1.0, "chew": 0.35, "spit": 0.8, "skin": 1.0, "comes": 0.7}
 const UNDER := ["cracks", "circles", "comes", "slips", "hunts", "locks", "leaps", "threads", "sews", "holds", "pulls", "whirls", "shuts"]
 const GROUND := Vector2(1, 0.5)                        # it is drawn on ground as flat as this (Mire.GROUND)
-const FLOOR := Rect2(Stage.LEFT + 14, 54, 372, 236)    # where its holes can be,
-const ROOM := Rect2(Stage.LEFT + 44, 96, 312, 172)     # where it can come up,
-const POOL := Rect2(Stage.LEFT + 134, 136, 132, 74)    # and where its mouth can open
+const FLOOR := Rect2(Stage.LEFT + 14, 54, Stage.BROAD - 28, 236)    # where its holes can be,
+const ROOM := Rect2(Stage.LEFT + 44, 96, Stage.BROAD - 88, 172)     # where it can come up,
+const POOL := Rect2(Stage.LEFT + 134, 136, Stage.BROAD - 268, 74)    # and where its mouth can open
 const SPOT := Vector2(120, 128)
 const TURNS := ["breach", "stitch", "gulp"]            # what it does under the floor, in turn
 const JUMPS := [3, 4]                                  # it leaps so often,
@@ -913,12 +913,15 @@ func _hiccups(hero: Hero) -> void:
 
 
 func _roomiest() -> int:
-	## Where there is most room: that way it spits.
+	## Where there is most room, and no column in the way: there it spits.
 	var best := 2
 	var most := -INF
 	for i in 8:
 		var room := 0.0
-		while FLOOR.has_point(global_position + Vector2.from_angle(i * PI / 4.0) * Vector2(1, 0.62) * (room + 8.0)) and room < 170.0:
+		while room < 170.0:
+			var there := global_position + Vector2.from_angle(i * PI / 4.0) * Vector2(1, 0.62) * (room + 8.0)
+			if not FLOOR.has_point(there) or not _free(global_position, there):
+				break
 			room += 8.0
 		if room > most:
 			most = room

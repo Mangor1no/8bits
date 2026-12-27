@@ -45,7 +45,7 @@ const GROUND := Ranks.GROUND
 const HP := 1900
 const HUB := Vector2(120, 132)                         # the drain in the middle of the street
 const BOARD := Vector2(26, 14)                         # his shield: so far from its middle a sword meets it
-const WALKS := 119.0                                   # px a second, over the ground,
+const WALKS := 140.0                                   # px a second, over the ground,
 const RUNS := 133.0                                    # and as he runs;
 const TURNS_BY := 3.6                                  # so far he can turn then, a second,
 const PASSES := 1260                                   # and so long he runs on, when he has run somebody down: ms
@@ -481,7 +481,7 @@ func _drawing(loop: bool) -> int:
 
 
 func _room() -> Rect2:
-	return Rect2(Stage.LEFT + 32, 74, 336, 212)
+	return Rect2(Stage.LEFT + 32, 74, Stage.BROAD - 64, 212)
 
 
 # ---- Shoulder to Shoulder

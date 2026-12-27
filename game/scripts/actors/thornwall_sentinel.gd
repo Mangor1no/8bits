@@ -68,7 +68,7 @@ const TO := Stage.RIGHT - 72.0
 const GAP := 120.0                                     # and here is where it belongs
 const STRODE := 2.84                                   # px over the ground: a drawing of its step
 const KEEPS := 59.0                                    # px a second: to the side, as he goes
-const KNOCKS_IN := Rect2(Stage.LEFT + 40, 112, 320, 172)  # there it can stand when it knocks
+const KNOCKS_IN := Rect2(Stage.LEFT + 40, 112, Stage.BROAD - 80, 172)  # there it can stand when it knocks
 const PAIRS := [2, 3]                                  # so often it knocks, always twice:
 const RING := 52.0                                     # px over the ground: as far round as its one hand is felt,
 const BOTH := 92.0                                     # and both,
@@ -167,7 +167,7 @@ func _ready() -> void:
 	band.z_index = -1
 	band.visible = false
 	red = marker
-	for i in 5:
+	for i in 6:
 		lanes.append(Marker.new())
 	for m: Marker in lanes + [twin]:
 		m.tone = Marker.RED
@@ -817,7 +817,7 @@ func _own(t: int, hero: Hero) -> void:
 				_shoots(hero)
 				wall.steps(STRIDE, SLIDES)
 				Game.shake(3, 180)
-				for i in 15:
+				for i in 23:
 					Wattle.dust(get_parent(), Vector2(Stage.LEFT + 4 + i * 28 + randf_range(-9, 9), wall.position.y + STRIDE + randf_range(-4, 5)), 0, randi() % 130)
 				if steps >= STRIDES:
 					_enter("presses")
@@ -971,10 +971,10 @@ func _marks(y0: float, y1: float, k: float) -> void:
 # ---- its canes
 
 func _spears(hero: Hero, y0: float) -> void:
-	## Canes shoot out from under the wall, as far as there is ground: one at him, and one to either side of him; and the next time none at him.
+	## Canes shoot out from under the wall, as far as there is ground: one at him, and two to either side of him; and the next time none at him.
 	var open := Wattle.Wall.middle(wall.rotten) if wall.rotten >= 0 and wall.sections[wall.rotten] == Wattle.Wall.OPENED else -1000.0
 	var i := 0
-	for d: int in [-96, 0, 96] if steps % 2 else [-144, -48, 48, 144]:
+	for d: int in [-192, -96, 0, 96, 192] if steps % 2 else [-240, -144, -48, 48, 144, 240]:
 		var x := roundf(hero.global_position.x + d)
 		if x > Stage.LEFT + 10 and x < Stage.RIGHT - 10 and absf(x - open) > SPEAR + Wattle.Wall.THROUGH + 4.0:
 			lanes[i].mark(Vector2(x, y0), SPEAR, Vector2(0, Stage.FOOT + 2 - y0))
@@ -1030,7 +1030,7 @@ func _aims(hero: Hero) -> void:
 		var to := from
 		for i in range(1, 130):
 			var p := from + way * i * 4.0
-			if not Rect2(Stage.LEFT + 12, 98, 376, 198).has_point(p):
+			if not Rect2(Stage.LEFT + 12, 98, Stage.BROAD - 24, 198).has_point(p):
 				break
 			to = p
 		if Wattle.far(from, to) > 60.0:

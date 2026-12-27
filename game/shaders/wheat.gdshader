@@ -3,7 +3,7 @@ shader_type canvas_item;
 // Each pixel is taken from the one whose light falls there. In the end the light goes out over all of it from one place, with a line of white at its edge.
 const vec2 SIZE = vec2(800.0, 400.0);
 const vec2 CORNER = vec2(-280.0, -48.0);                // Stage.PICTURE
-const vec4 SOWN = vec4(-120.0, 0.0, 480.0, 352.0);      // where the mask lies (crowd.gd)
+const vec4 SOWN = vec4(-250.0, 0.0, 740.0, 352.0);      // where the mask lies (crowd.gd)
 const float SKY = 25.0;
 const vec3 EDGE = vec3(255.0, 246.0, 214.0) / 255.0;
 

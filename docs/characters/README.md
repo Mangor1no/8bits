@@ -47,7 +47,7 @@
 
 | Asset | Size (px) | Notes |
 |---|---|---|
-| **Game canvas** | 640 × 360 (landscape, 16:9) | Scaled by whole numbers (×2 to 720p, ×3 to 1080p, ×4 to 1440p, ×6 to 4K). The picture is 16:9 on every screen: on one of another shape the rest stays dark, and it shows 540 × 304 to 811 × 456, so that it is as big as whole pixels allow. An arena's ground is 400 × 304. |
+| **Game canvas** | 640 × 360 (landscape, 16:9) | Scaled by whole numbers (×2 to 720p, ×3 to 1080p, ×4 to 1440p, ×6 to 4K). The picture is 16:9 on every screen: on one of another shape the rest stays dark, and it shows 540 × 304 to 640 × 360, so that it is as big as whole pixels allow and never wider than an arena. An arena's ground is 640 × 304: it goes on to both edges of the screen. |
 | **Human-size battle sprite** | 24 × 32 | Lio, Wren, most humans and elves (elves 24 × 36, taller and thinner). |
 | **Dwarf sprite** | 22 × 26 | Wider than tall. |
 | **Orc sprite** | 28 × 36 | Broad shoulders, big hands. |

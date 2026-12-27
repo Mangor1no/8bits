@@ -17,7 +17,7 @@ const BESIDE := 16.0                                   # px over the ground, fro
 const IRON := [0, 0, 1]                                # splinters: of a shield,
 const BRONZE := [2]                                    # of the captain's,
 const GOLD := [3]                                      # and of somebody who has nobody beside him
-const STREET := Rect2(-66, 46, 372, 250)               # where one of them can stand
+const STREET := Rect2(Stage.LEFT + 14, 46, Stage.BROAD - 28, 250)                      # where one of them can stand
 
 
 static func picture(name: String, cell: Vector2i, foot: Vector2i) -> Sprite2D:
@@ -463,17 +463,17 @@ class Drill extends Node:
 
 
 class Wheel extends Drill:
-	## Shoulder to shoulder, from him to the wall: a step, and a stand. What it goes over next is red.
+	## Shoulder to shoulder, from him to the end of the street: a step, and a stand. Where the houses are nobody can stand. What it goes over next is red.
 	const STEP_ := TAU / 16.0
 	const STEPS := 13
 	const GOES := 152                                  # ms: a step,
 	const ABOUT := 540                                 # and so long they stand before they come back
 	const NEAR := 36.0                                 # px over the ground from him to the first of them
-	const EACH := 62
+	const EACH := 36
 	const WIDE := 15.0
 	var rank: Rank
 	var marker: Boss.Marker
-	var most := 10                                     # as many as it takes to the wall
+	var most := 18                                     # as many as it takes to the end of it
 	var angle := 0.0
 	var way := 1.0
 	var stands := 261                                  # ms
@@ -494,7 +494,7 @@ class Wheel extends Drill:
 		w.about = about_
 		w.marker = w.mark()
 		w.rank = Rank.forms(it_)
-		w.rank.worth = 0.35
+		w.rank.worth = 0.2
 		it_.get_parent().add_child(w)
 		return w
 
@@ -907,7 +907,7 @@ class Lane extends Drill:
 
 
 class Waves extends Drill:
-	## Row after row, from wall to wall. In each there is a gap somewhere, and the two beside it have nobody; and he comes up out of the last.
+	## Row after row, from one end of the street to the other. In each there is a gap somewhere, and the two beside it have nobody; and he comes up out of the last.
 	const EVERY := 1516                                # ms from one to the next
 	const BEAT := 387                                  # a pace, and its share of the stand after it
 	const GOES := 181
@@ -915,8 +915,8 @@ class Waves extends Drill:
 	const PACES := 2                                   # and so many they take at a time: a broad strip of the street, not one row of its stones
 	const LAST := 292.0                                # px: no farther
 	const TOP := 54.0
-	const WALL := -58.0                                # px: there the first of them stands,
-	const PLACES := 23                                 # and so many places there are, from wall to wall
+	const WALL := Stage.LEFT + 22.0                    # px: there the first of them stands,
+	const PLACES := 38                                 # and so many places there are, from end to end
 	const GAP := 2                                     # nobody stands in these,
 	const EDGE := 3                                    # and so many stand to either side of them at the least
 	const RISES := 110.0                               # px: there they lift him up
@@ -943,22 +943,22 @@ class Waves extends Drill:
 			parts.append([])
 			for i in 3:
 				var r := Rank.forms(it)
-				var line: Array = [[104, 120, 136], range(88, -24, -16), range(152, 264, 16)][i]
+				var line: Array = [[104, 120, 136], range(88, -88, -16), range(152, 328, 16)][i]
 				r.held = i == 0
 				r.to_him = i > 0
-				r.worth = 0.5
+				r.worth = 0.34
 				for x: int in line:
 					r.joins(Vector2(x, TOP), 2)
 				parts[0].append(r)
 		else:
-			for i in 2:                                # from either wall to the gap
+			for i in 2:                                # from either end to the gap
 				var r := Rank.forms(it)
 				r.to_him = false
-				r.worth = 0.42
+				r.worth = 0.26
 				for k in (gap if i == 0 else PLACES - gap - GAP):
 					r.joins(Vector2(WALL + BESIDE * (k if i == 0 else PLACES - 1 - k), TOP), 2)
 				parts.append([r])
-			var on: int = randi_range(3, 5) * (1 if gap < 8 else -1 if gap > 13 else [-1, 1].pick_random())
+			var on: int = randi_range(3, 5) * (1 if gap < 13 else -1 if gap > 23 else [-1, 1].pick_random())
 			gap = clampi(gap + on, EDGE, PLACES - GAP - EDGE)
 		for ranks: Array in parts:
 			rows.append({"ranks": ranks, "y": TOP, "from": Game.now() + 260, "mark": mark(), "goes": false, "his": last})

@@ -89,8 +89,7 @@ function gbStart(e, A, opt = {}) {
     Object.assign(a, { loop: true, cx: h.x, cy: h.y, R, a0: angTo(h, e), dir: Math.random() < 0.5 ? 1 : -1, w: A.w, len: 0, ms: gbv(A.ms, p), end: a.hit + gbv(A.ms, p) + (A.after ?? 400), again: 0 });
   }
   else if (A.shape === 'charge') {                   // to the first wall or column, past Lio
-    Object.assign(a, { w: A.w, end: a.hit + A.ms + (A.skid ?? 0) + (A.after ?? 400), again: opt.again ?? (gbv(A.bounces, p) ?? 0) });
-    gbChargeLen(e, a, A);
+    gbChargeLen(e, a, A); Object.assign(a, { w: A.w, ms: gbRuns(a, A), end: a.hit + gbRuns(a, A) + (A.skid ?? 0) + (A.after ?? 400), again: opt.again ?? (gbv(A.bounces, p) ?? 0) });
     if (A.flank) {                                   // flank: runs round behind him first, from where it stands, on the side with room (then it locks its line: gbAct)
       const a0 = Math.atan2((e.y - h.y) / 0.8, e.x - h.x) * 180 / Math.PI, room = s => gbOpen(e, A, s);
       Object.assign(a, { flank: true, running: true, hit: Infinity, end: Infinity, turn: a0, left: 165 * ((Math.max(room(1), room(-1)) + 3) % 4 + 1) / 4, side: Math.sign(room(1) - room(-1) || Math.random() - 0.5) });
@@ -123,6 +122,7 @@ function gbOpen(e, A, side) {                       // how far round him it gets
   if (n < 2) return 0;
   const d = Math.hypot(h.x - x, h.y - y), k = Math.max(0, 1 - A.w / d); return n + (clear(x, y, x + (h.x - x) * k, y + (h.y - y) * k) ? 4 : 0);
 }
+const gbRuns = (a, A) => A.pace ? Math.max(200, Math.round(a.len / A.pace)) : A.ms;          // ms that a charge takes: as long as its way is (pace: px a ms), or always as long
 function gbChargeLen(e, a, A) {                     // how far a charge runs from here: to the first wall or column
   const [ux, uy] = uv(a.ang); let len = 0;
   while (len < A.len && !gbShut(e, e.x + ux * (len + 4), e.y + uy * (len + 4), 6)) len += 4;
@@ -350,7 +350,7 @@ function gbAct(e, a, step) {                         // what an attack does once
     if (!a.struck && g >= a.hit && A.shock) gbWave(e, { look: A.look, ...A.shock, name: A.name + ' shock' });
     if (!a.struck && g >= a.hit) { a.struck = true; cbImpact(A.fx || 'shadow-hit', e.x, e.y - 12); cb.shake = { from: cb.real, ms: 260, amp: 3 }; if (cbBossStrikes(e, a, A.name, A.dmg) && A.grab) gbGulp(e, A); }
   } else if (a.kind === 'charge' && g >= a.hit && !a.stopped) {
-    const run = Math.min(1, (g - a.hit) / A.ms), s = A.skid ? 0.14 : 0, b = s ? Math.max(0, Math.min(1, (g - a.hit - A.ms) / A.skid)) : 0;   // skid: it brakes over the last of the way
+    const run = Math.min(1, (g - a.hit) / a.ms), s = A.skid ? 0.14 : 0, b = s ? Math.max(0, Math.min(1, (g - a.hit - a.ms) / A.skid)) : 0;   // skid: it brakes over the last of the way
     const k = s ? b : run, at = run * (1 - s) + s * (1 - (1 - b) * (1 - b)), [ux, uy] = uv(a.ang);
     if (B.shadowL && !a.dust) { a.dust = 1; gbDust(e, a.ang, -1); }
     if (a.dust < 2 && b > 0) { a.dust = 2; gbDust(e, a.ang, 1); }
@@ -601,12 +601,12 @@ function gbDraw(ctx, e) {
     }
     else if ((a.kind === 'charge' && (t >= a.hit && !a.stopped || a.running || a.loop && e.moving)) || (a.kind === 'leap' && t >= a.hit - a.air && t < a.hit)) {
       anim = DASH; f = B.bound || B.run ? beat(DASH) : Math.floor(t / 55);
-      if (a.kind === 'charge' && B.anims[name + '_windup']) { anim = name; hold = true; f = Math.floor(A.skid ? (t - a.hit) / B.anims[name][2] : (t - a.hit) / A.ms * (B.anims[name][1] - 1)); }       // (in its last drawing it brakes)
+      if (a.kind === 'charge' && B.anims[name + '_windup']) { anim = name; hold = true; f = Math.floor(A.skid ? (t - a.hit) / B.anims[name][2] : (t - a.hit) / a.ms * (B.anims[name][1] - 1)); }       // (in its last drawing it brakes)
       deg = a.kind === 'leap' ? angTo({ x: a.fx, y: a.fy }, a) : a.running ? a.way : a.ang;
-      const k = a.kind === 'leap' ? 1 - (a.hit - t) / a.air : a.kind === 'charge' && !a.loop ? (t - a.hit) / A.ms : -1;
+      const k = a.kind === 'leap' ? 1 - (a.hit - t) / a.air : a.kind === 'charge' && !a.loop ? (t - a.hit) / a.ms : -1;
       if (B.bound && k >= 0) { hold = true; f = B.bound[Math.min(B.bound.length - 1, Math.floor(k * B.bound.length))]; if (f.length) [anim, f] = f; }
     }
-    else if (a.dazed && B.anims.daze) { anim = 'daze'; f = Math.floor((t - a.hit - A.ms) / B.anims.daze[2]); deg = a.ang; }
+    else if (a.dazed && B.anims.daze) { anim = 'daze'; f = Math.floor((t - a.hit - a.ms) / B.anims.daze[2]); deg = a.ang; }
     else if (a.dazed) { wob = Math.round(Math.sin(t / 70) * 2); f = 0; }
     else if (name) {                                 // wind up over the telegraph to its strike frame, then play out
       const n = B.anims[name][1], hf = Math.min(n - 1, A.hitFrame ?? Math.floor(n / 2)), ms = B.anims[name][2], own = B.anims[name + '_windup'], go = a.hit - hf * ms;

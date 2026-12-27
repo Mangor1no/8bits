@@ -33,8 +33,8 @@ first" step is already answered here:
   iris, shake), `actors/actor.gd` (hit stop, flash, knockback, multiply blob shadow), `actors/hero.gd`,
   `actors/foe.gd`, `levels/*.gd`, `ui/hud.gd`, `fx.gd`, `follow_camera.gd`, `shaders/`.
   `game/tests/slice_test.gd` plays the slice headless, so extend it with each technique's checks.
-- **Resolution:** the game is landscape and always 16:9: 640 × 360, or on odd windows 540 × 304 to 811 × 456 (`Game.view_of`),
-  integer-scaled; an arena's ground is 400 × 304 (`camera-and-screen`: The view and the arenas).
+- **Resolution:** the game is landscape and always 16:9: 640 × 360, or on odd windows down to 540 × 304 (`Game.view_of`),
+  integer-scaled; an arena's ground is 640 × 304, as wide as the widest view (`camera-and-screen`: The view and the arenas).
 - **Sizes:** humans 24 × 32 (skeleton in `docs/characters/README.md`), normal enemies 16–32, bosses
   48–96 facing 8 directions (`bosses.json`). Scale a prompt's distances by our sprite height
   divided by its sprite height.

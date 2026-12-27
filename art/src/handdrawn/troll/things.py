@@ -514,7 +514,7 @@ def cornice(i):
                 if x + a < w:
                     put(x + a, y, ch)
     if i > 3:                                       # the crown line: it runs out from the middle, and all below it hangs loose
-        reach = (76, 146, 206)[i - 4]
+        reach = (120, 236, 336)[i - 4]
         for x in range(120 - X0 - reach, 120 - X0 + reach):
             y = OVER + 8 + round(2.4 * math.sin(x * .19) + 1.7 * math.sin(x * .47 + 1) + (x % 5 == 0))
             thick = 2 if abs(x - 120 + X0) < reach - 18 else 1
@@ -543,11 +543,11 @@ def _snowed():
     temple, rnd = Temple(), random.Random(12)
     what = {(x, y): temple.what(x, y) for y in range(Y0 - 6, Y0 + HIGH + 3) for x in range(X0 - 3, X0 + WIDE + 3)}
     seeds = {}
-    for _ in range(440):
+    for _ in range(620):
         a, b, c = rnd.uniform(X0, X0 + WIDE), rnd.uniform(30, Y0 + HIGH), rnd.random()
         seeds.setdefault((int(a // 40), int(b // 40)), []).append((a, b, c))
     marks = {}                                      # little hollows, and lumps with their shade
-    for _ in range(560):
+    for _ in range(800):
         x, y, long = rnd.randrange(X0, X0 + WIDE), rnd.randrange(WALL, Y0 + HIGH), rnd.choice((2, 3, 3, 4))
         for q in range(long):
             marks[x + q, y] = '7'
@@ -584,13 +584,13 @@ def _snowed():
                     ch = '9'
                 else:
                     colour = _cooler(c, .16)
-            elif kind == GRASS:                     # it lies over the grass as well: only the blades at its edge look out
-                near = min((abs(a) + abs(b) for a in range(-2, 3) for b in range(-2, 3) if what[x + a, y + b] == 0), default=9)
-                tuft = math.sin(x * .41 + 1.7 * math.sin(y * .23)) + math.sin(y * .37 - 1.1 * math.sin(x * .19) + 2)                 # (in tufts, or it is a line)
-                if near <= 2 and tuft > -.35 or near < 4 and tuft > .8 or (x * 13 + y * 7) % 61 == 0 and x * y % 3 == 0:
+            elif kind == GRASS:                     # it lies over the grass as well: a low lump, and a blade or two look out
+                if what[x + 1, y + 1] != GRASS or what[x + 2, y + 2] != GRASS:
+                    ch = '7'
+                elif what[x - 1, y - 1] != GRASS or what[x - 2, y - 2] != GRASS:
+                    ch = 'X' if (x + y) % 5 else '9'
+                elif (x * 13 + (y // 2) * 7) % 53 == 0:
                     colour = _cooler(temple.bare(x, y), .42)
-                elif near < 5:
-                    ch = '9'
             elif any(what[x + a, y + b] == STANDS for a, b in ((-1, -1), (0, -1), (-1, 0), (0, -2))):
                 ch = '7'                            # in the lee of what stands there
             elif y < WALL + 3:
@@ -607,7 +607,7 @@ def _still(f, ch, when, up):
 
 
 def ground():
-    """The fight's floor, 400 px of it: how the snow settles (4), all of it, and all of it trodden down."""
+    """The fight's floor, as far as he can walk (its left edge is at LEFT): how the snow settles (4), all of it, and all of it trodden down."""
     w, h = RIGHT - LEFT, FOOT
     res = Image.new('RGBA', (w * 6, h))
     px = res.load()

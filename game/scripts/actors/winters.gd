@@ -10,7 +10,7 @@ const SHEET := "enemies/ice-warden-%s.png"
 const PICTURES := ["lance", "shard", "icicle", "shatter", "chip", "statue", "spike", "crag", "plinth", "block", "word", "gate", "frost", "rime"]
 const STEP := 83                                       # ms: a drawing
 const LEAN := 0.62                                     # what flies over the floor flies along lines on it, and it is this flat
-const FLOOR := Rect2(Stage.LEFT + 4, 38, 392, 260)     # as far as anything flies
+const FLOOR := Rect2(Stage.LEFT + 4, 38, Stage.BROAD - 8, 260)     # as far as anything flies
 const RED := Color8(0xE0, 0x50, 0x3A)
 
 
