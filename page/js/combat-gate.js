@@ -240,7 +240,7 @@ function kgThrowsOff(e, ahead = 0) {                   // the first a step from 
   const K = kgOf(), h = cb.hero, Q = KG_PIECES, had = [], [ux, uy] = bkToward(e.aim); for (let i = 0, n = ahead || Q.many[K.half]; i < n; i++) { const last = !ahead && i === n - 1, from = last ? had[0] : i ? had[i - 1] : ahead ? [e.x + ux * 84, e.y + uy * 84] : bdAhead(h, 400), at = kgSpot(e, ...from, had, last ? Q.back : i ? Q.away : Q.near); had.push(at); new KgPiece(e, ...at, i % 3, Q.first[K.half] + i * Q.next[K.half]); }
 }
 function kgSpot(e, x, y, had, [a, b]) {                        // not under him, not in the gate, not on another one
-  let best = kgKept(x, y), most = -Infinity; for (let i = 0; i < 40; i++) {
+  let best = kgKept(x, y), most = -Infinity; for (let i = 0; i < 120; i++) {
     const far = a + Math.random() * (b - a), [ux, uy] = uv(Math.random() * 360), p = [x + ux * far, y + uy * far * BK_FLAT], q = kgKept(...p), good = -2 * Math.hypot(p[0] - q[0], p[1] - q[1]) - 3 * Math.max(0, 40 - lcFar(...q, e.x, e.y)) - had.reduce((s, h) => s + 3 * Math.max(0, 56 - lcFar(...q, ...h)), 0); if (good > most) { most = good; best = q; }
   } return best;
 }

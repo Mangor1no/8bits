@@ -12,7 +12,7 @@ from lib.plate import Frame, along, cross, dot, look, ring, step, turned, unit
 from .palette import DARK, FAR, PAL
 from .skeleton import DEPTH, HANDLE, TWIGS, clamp, heading, mix, near
 
-W, H, CX, GY = 148, 132, 74, 104                    # the cell, its middle and the ground row under it
+W, H, CX, GY = 148, 142, 74, 114                    # the cell, its middle and the ground row under it
 TAU = math.tau
 SIDE = {1: 'right', -1: 'left'}
 

@@ -570,7 +570,7 @@ func _room_for(at: Vector2, had: Array[Vector2], off: Array) -> Vector2:
 	## Not under him, not in the gate, not on another one.
 	var best := at.clamp(Burden.FALLS.position, Burden.FALLS.end)
 	var most := -INF
-	for i in 40:
+	for i in 120:
 		var p := (at + Lesson.toward(randf() * TAU) * randf_range(off[0], off[1])).round()
 		var q := p.clamp(Burden.FALLS.position, Burden.FALLS.end)
 		var good := -p.distance_to(q) * 2.0

@@ -564,12 +564,14 @@ class Marker extends Node2D:
 	## The telegraph on the ground, red, filled in 4 hard steps, and white for a moment as it lands (marker.gdshader):
 	## a ring that fills inward (with a `hole`, only as far as that: who stands in it is safe), or, with a `line`, a band that
 	## fills along it. While it only `aims`, that line is dotted. With an angle `wide` it is a fan, that far to either side of
-	## `ahead`, and fills outward (a blade's sweep; at his very feet nobody is safe).
+	## `ahead`, and fills outward (a blade's sweep; at his very feet nobody is safe). With `lids` it is an eye, so far to its
+	## corners and so far up to its lid, and fills from the pupil.
 	const FLAT_RING := 0.62
 	const RED := Color8(0xE0, 0x50, 0x3A)
 	const WHITE := Color8(0xFF, 0xF6, 0xDC)
 	const WHITE_MS := 60
 	const FEET := 9.0                                  # px (as in marker.gdshader)
+	const LID := 1.75                                  # (that is how round a lid is; art/src/handdrawn/doubt/things.py, look())
 	static var slimmest := INF                         # half as wide as the narrowest band that ever landed: under 16 px a strike is one thin row, and no boss has that (slice_test.gd)
 
 	var radius := 20.0                                 # half as wide as the band, too
@@ -579,6 +581,7 @@ class Marker extends Node2D:
 	var aims := false
 	var wide := 0.0
 	var ahead := Vector2.RIGHT
+	var lids := Vector2.ZERO
 	var progress := 0.0
 	var landed_at := -1
 	var tone := RED
@@ -596,6 +599,7 @@ class Marker extends Node2D:
 		line = along
 		aims = false
 		wide = 0.0
+		lids = Vector2.ZERO
 		progress = 0.0
 		landed_at = -1
 		visible = true
@@ -606,6 +610,10 @@ class Marker extends Node2D:
 		wide = half
 		ahead = (way / Vector2(1, lean)).normalized()
 
+	func eye(at: Vector2, size: Vector2) -> void:
+		mark(at, size.x)
+		lids = size
+
 	func land() -> void:
 		landed_at = Game.now()
 		if line:
@@ -615,6 +623,9 @@ class Marker extends Node2D:
 		## What it shows is what is hit.
 		if p.y < top:
 			return false
+		if lids:
+			var u := absf(p.x - position.x) / lids.x
+			return u < 1.0 and absf(p.y - position.y) <= lids.y * (1.0 - pow(u, LID))
 		var q := (p - position) / Vector2(1, lean)
 		var way := line / Vector2(1, lean)
 		if way:
@@ -628,9 +639,10 @@ class Marker extends Node2D:
 		if landed_at >= 0 and Game.now() - landed_at >= WHITE_MS:
 			visible = false
 		if visible:
-			for k in ["lean", "radius", "hole", "line", "aims", "wide", "ahead"]:
+			for k in ["lean", "radius", "hole", "line", "aims", "wide", "ahead", "lids"]:
 				material.set_shader_parameter(k, get(k))
 			material.set_shader_parameter("top", top - position.y)
+			material.set_shader_parameter("odd", float(posmod(roundi(position.x + position.y), 2)))
 			material.set_shader_parameter("fill", ceilf(progress * 4.0) / 4.0)
 			material.set_shader_parameter("colour", WHITE if landed_at >= 0 else tone)
 			queue_redraw()

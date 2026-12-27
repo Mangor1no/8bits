@@ -850,6 +850,10 @@ glass and all the rest of its fight, `freed.py` the small one.
 - **For the hug everything that glows is put out**: the ring under Lio's feet, his doubles, sparks, numbers. Two small figures are the whole picture then.
 - **Try the fight with a bot that goes the wrong way.** The bow's dash is a flip backwards: it threw him away from the friend he was running to, each time, and
   two whole rounds were lost before anybody noticed why.
+- **Dust, soot and fire of any size are many small clouds that are one** (`small_cloud`): each cloud is drawn twice, its edge and its inside. First all the edges are laid, then all the insides,
+  so they share one outline, and a fan, a half disc or a whole ring is filled by saying where they go. Nothing is ever scaled.
+- **What falls on somebody who has to run comes down at his heels.** Ahead of him it stopped him, and every friend got away. At his heels it drives him on, and whoever runs is safe.
+- **Great things that follow him are kept apart by their own shape** (the lids of six eyes), pushed harder than they pull; by a circle round each they lay on one another.
 
 ## One made of many (Gloom Colossus, 2026-12-25)
 `src/handdrawn/colossus/`: a thousand small ones on one another's shoulders, with the black sun for a head. `drawing.py` puts them on its limbs, `small.py` draws one of them from eight sides,
@@ -1125,9 +1129,10 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
   reel 4, all of these also with his head bare, chop_windup 2, chop 4, split 8, lift_windup 4, lift 4, fell 5, burst 4, lamp_windup 4, lamp 4), in the game and on the page (cell 168, twelve pages). A fight of his
   own: Pieces of the Night, Flare Slash, The Hollow Gate, A Heavy Step, Carry This, and it takes six. "In some frames his blade is being cut off", "his moves are too slow" (2026-12-27): now he runs, cuts
   back and splits the ground, and his blade is whole in every drawing.
-- 2026-12-25: Lio's Doubt drawn anew, in three sizes: 240 drawings a view, 1920 in all (big, and smaller as `mid_`: idle 8, walk 8, okay 7, second 11, other 11, toss 8, go 16, trip 11, hide 7, leave 7,
-  reel 6; swell 4, grow 6, mid_shrink 6, small_shrink 6; small_idle 8, small_walk 6, small_offer 4), in the game and on the page (cell 140, ten pages), with Lio at Sixteen (idle 16, shake 26).
-  A fight of his own: They'll Leave, Okay Okay Okay, Second Thoughts, Burnt Cake, Don't Go, Don't Look, and it ends with a hug. Waiting for the verdict.
+- 2026-12-25: Lio's Doubt drawn anew, in three sizes: 256 drawings a view, 2048 in all (big, and smaller as `mid_`: idle 8, walk 8, okay 7, beat 8, second 11, other 11, toss 8, go 16, trip 11, hide 7, leave 7,
+  reel 6; swell 4, grow 6, mid_shrink 6, small_shrink 6; small_idle 8, small_walk 6, small_offer 4), in the game and on the page (cell 140, eleven pages), with Lio at Sixteen (idle 16, shake 26).
+  A fight of his own: They'll Leave, Okay Okay Okay, Second Thoughts, Burnt Cake, Don't Go, Don't Look, and it ends with a hug. "Too small in radius. Need to be doubled at least" (2026-12-27): all of it is twice as big
+  now, in chains, on a square that lies on its side; and he beats the ground.
 - 2026-12-25: the Gloom Colossus drawn anew: 122 drawings a view, 976 in all (idle 8, start 8, cross_l 10, cross_r 10, stop 4, sow_windup 3, sow 5, sow_back 5, reach_windup 4, reach 4, back 3, tower_windup 5,
   tower 3, totter 6, topple 5, clap_windup 3, clap 4, full 6, build 10, death 16), in the game and on the page (cell 180, ten pages). A fight of its own: In Its Stride, The Hand, A Handful, Like a Tower,
   Room for One More, Not a Sound, and nobody strikes it down. Waiting for the verdict.

@@ -165,8 +165,8 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   Lio has on his back, the halves of the helm, the leaf and the letters: `python3 -m handdrawn.hollowkeeper.things` writes `sprites/enemies/keeper-21-{ground,stars,shard,smash,pool,blade,sweep,quake,load,helm,page,word}.png`.
   **Windows:** in these sheets and in his own a pixel with an alpha of one half is a hole into the Night. Game and page show the same stars there, where they stand on the field (`game/shaders/window.gdshader`,
   `kgSees` in `page/js/combat-gate.js`); `src/builders/windows.py` keeps the build from dithering them.
-  The square of Wickhaven as Lio's Doubt dreams it and as it is, the banner, the table, the statue's boots, candles, the five friends as shadows, the cake and how it goes off, the windows' eyes and
-  what they see, what he says to himself, footprints, soot, the hug and the letters: `python3 -m handdrawn.doubt.things` writes `sprites/enemies/doubt-{ground,banner,table,statue,candle,shade,cake,boom,eye,look,ink,step,puff,hug,word}.png`,
+  The square of Wickhaven as Lio's Doubt dreams it and as it is, the banner, the table, the statue's boots, candles, the five friends as shadows, the cake, soot and fire, the windows' eyes and
+  what they see, what he says to himself and how it falls, footprints, the hug and the letters: `python3 -m handdrawn.doubt.things` writes `sprites/enemies/doubt-{ground,banner,table,statue,candle,shade,cake,soot,boom,drop,eye,look,ink,step,puff,hug,word}.png`,
   and `python3 -m handdrawn.doubt.freed` draws Lio at Sixteen.
   The Eclipse Fields by night and in the light, in six gusts of wind, the small ones that the Gloom Colossus is made of, the black sun as it hangs, as it lies in the wheat and as it is struck, its hand and
   where that comes down, dust, footprints, sheaves, the wheat before Lio's feet, how one of them lets go, the lights, what it says, Lio's light in it, the count and the army on the horizon:

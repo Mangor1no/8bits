@@ -11,7 +11,7 @@ from .skeleton import SIZES, Pose
 
 FPS = 12
 STEPS = 8                                           # drawings in his walk
-WALK_SPEED = {'big': 44.0, 'mid': 40.0, 'small': 24.0}                                        # px a second: how fast a planted foot goes back under him
+WALK_SPEED = {'big': 64.0, 'mid': 58.0, 'small': 24.0}                                        # px a second: how fast a planted foot goes back under him
 RUN_SPEED = {'big': 104.0, 'mid': 88.0}
 
 
@@ -50,6 +50,16 @@ JAB = [dict(at=(4, 0, -5), lean=12, twist=2, nod=14, rh=(12, 11, 32), broom=(1, 
        dict(at=(8, -1, -8), lean=22, twist=-18, look=10, nod=14, rh=(25, 5, 32), broom=(-1, -8), hold=.62, thrust=.6, rf=(15, 6.6, 0, 0, 12), lf=(-6, -5.6, 0, -30, -12), lh=(-3, -17, 41), tin=(-18, -10), wind=(-.5, 0, .2), flow=.56, face='hurt'),
        dict(at=(7, -1, -7), lean=19, twist=-14, look=8, nod=10, rh=(22, 6, 31), broom=(-1, -10), hold=.62, rf=(15, 6.6, 0, 0, 12), lf=(-6, -5.6, 0, -24, -12), lh=(0, -17, 37), tin=(8, 6), flow=.68, face='try'),
        dict(at=(2, 0, -4), lean=6, twist=8, rh=(6, 14, 30), broom=(8, -24), hold=.5, rf=(6, 6.6, 0, 0, 12), lf=(-2, -5.6, 0, 0, -12), lh=(6, -15, 32), flow=.84, face='scared')]
+
+# And then it isn't okay at all: he goes up with it, as high as he can, and comes down on the stones, boots, broom and all
+LOWER = lambda z: {'side-left': dict(lh=(17, -15, z - 7)), 'down-side-left': dict(lh=(11, -20, z - 6)), 'side': dict(broom=(158, 40))}                       # (or one would see a cake instead of a face, or an arm)
+BEHIND = {'up-side-left': dict(lh=(13, -20, 33)), 'down': dict(sweep=()), 'up': dict(sweep=())}
+BEAT_UP = [dict(at=(-1, 0, -7), lean=17, twist=8, nod=12, rh=(3, 19, 27), broom=(74, -34), hold=.42, lh=(9, -16, 27), tin=(6, 0), flow=.1, face='try'), dict(at=(-2, 1, -2), lean=-5, twist=20, nod=-2, rh=(-3, 17, 48), broom=(126, 44), hold=.48, lh=(6, -18, 40), tin=(0, -8), wind=(0, 0, -.2), flow=.24, face='cry', seen=LOWER(38)),
+           dict(at=(-3, 1, .6), lean=-12, twist=25, nod=-10, rh=(-6, 14, 52), broom=(150, 60), hold=.5, rf=(-3, 6, 0, -24, 18), lf=(2, -5.6, 0, -20, -12), lh=(4, -19, 46), tin=(0, -12), wind=(0, 0, -.3), flow=.38, face='cry', seen=LOWER(40))]
+BEAT = [dict(at=(1, 0, 10), lean=-3, twist=12, nod=-6, rh=(6, 13, 61), broom=(96, 76), hold=.5, rf=(4, 7, 11, -26, 16), lf=(-5, -6, 13, -44, -12), lh=(2, -20, 58), tin=(-6, -10), wind=(-.1, 0, -.9), flow=.46, face='cry', seen={**LOWER(49), 'side': dict(broom=(132, 72))}),
+        dict(at=(5, 0, -11), lean=30, twist=-3, nod=6, rh=(25, 8, 19), broom=(3, -34), hold=.6, sweep=[((11, 12, 52), (40, 58)), ((20, 10, 40), (14, 22)), ((25, 8, 28), (6, -8))], rf=(10, 9, 0, 0, 24), lf=(0, -9, 0, 0, -22), lh=(-5, -20, 40), tin=(-20, -8), wind=(-.2, 0, .9), flow=.54, face='hurt', seen=BEHIND),
+        dict(at=(5, 0, -13), lean=33, twist=-3, nod=8, rh=(25, 8, 16), broom=(3, -30), hold=.6, rf=(10, 9, 0, 0, 24), lf=(0, -9, 0, 0, -22), lh=(-3, -20, 34), tin=(8, 4), wind=(-.1, 0, .5), puff=.5, flow=.62, face='hurt', seen=BEHIND), dict(at=(4, 0, -9), lean=24, twist=0, nod=10, rh=(21, 10, 21), broom=(4, -32), hold=.58, rf=(9, 8.6, 0, 0, 24), lf=(0, -8.6, 0, 0, -20), lh=(2, -18, 32), puff=.8, flow=.72, face='try', seen=BEHIND),
+        dict(at=(1, 0, -4), lean=12, twist=6, nod=12, rh=(6, 15, 29), broom=(20, -48), hold=.48, rf=(5, 7.4, 0, 0, 20), lf=(1, -7, 0, 0, -14), lh=(9, -14, 28), puff=.6, flow=.86, face='scared')]
 
 # Second Thoughts: over one shoulder with it, "...or...", over the other, and across the floor from there
 HIGH_CAKE = (3, -19, 42)
@@ -210,7 +220,7 @@ def seq(*parts):
 
 
 # the action: how it is made, its drawings, how long each is up (in twelfths of a second), whether it goes round, what it follows
-FIGHTS = {'idle': (idle, 8, 2, True, None), 'walk': (walk, STEPS, 1, True, None), 'okay': (*seq(JAB_UP, JAB), 1, False, 'idle'), 'second': (*seq(RIGHT_UP, TO_LEFT, FROM_LEFT), 1, False, 'idle'), 'other': (*seq(LEFT_UP, TO_RIGHT, FROM_RIGHT), 1, False, 'idle'),
+FIGHTS = {'idle': (idle, 8, 2, True, None), 'walk': (walk, STEPS, 1, True, None), 'okay': (*seq(JAB_UP, JAB), 1, False, 'idle'), 'beat': (*seq(BEAT_UP, BEAT), 1, False, 'idle'), 'second': (*seq(RIGHT_UP, TO_LEFT, FROM_LEFT), 1, False, 'idle'), 'other': (*seq(LEFT_UP, TO_RIGHT, FROM_RIGHT), 1, False, 'idle'),
           'toss': (*seq(CAKE_UP, CAKE), 1, False, 'idle'), 'go': (*seq(GO_UP, [('go', i) for i in range(6)], STOP, [('hold', i) for i in range(4)]), 1, False, 'idle'), 'trip': (*seq(TRIP, [('lie', i) for i in range(2)], RISE), 1, False, None),
           'hide': (*seq(HIDE, [('hide', i) for i in range(2)], PEEK), 1, False, 'idle'), 'leave': (*seq(LEAVE_UP, [('leave', i) for i in range(4)]), 2, False, 'idle'), 'reel': (reel, 6, 2, False, 'idle')}
 LOOPS = {'go': go, 'hold': hold, 'lie': lie, 'hide': hide, 'leave': leave}
@@ -229,7 +239,7 @@ ACTIONS = {**{a: (sized(m, 'big'), n, b, loop, after) for a, (m, n, b, loop, aft
            **{f'mid_{a}': (sized(m, 'mid'), n, b, loop, after and f'mid_{after}') for a, (m, n, b, loop, after) in FIGHTS.items()}, 'mid_shrink': (shrink, 6, 1, False, None),
            'small_shrink': (lambda i: shrink(i, 'mid', 'small'), 6, 1, False, None), 'small_idle': (small_idle, 8, 2, True, None), 'small_walk': (small_walk, 6, 1, True, None), 'small_offer': (offer, 4, 2, True, None)}
 # as they lie in the sheets: those of one length side by side, so that little is empty there
-LIE = ['go', 'mid_go', 'second', 'other', 'trip', 'mid_second', 'mid_other', 'mid_trip', 'idle', 'walk', 'toss', 'mid_idle', 'mid_walk', 'mid_toss', 'small_idle', 'okay', 'mid_okay', 'hide', 'mid_hide', 'leave', 'mid_leave', 'reel', 'mid_reel', 'grow', 'mid_shrink', 'small_shrink',
+LIE = ['go', 'mid_go', 'second', 'other', 'trip', 'mid_second', 'mid_other', 'mid_trip', 'idle', 'walk', 'toss', 'mid_idle', 'mid_walk', 'mid_toss', 'small_idle', 'beat', 'mid_beat', 'okay', 'mid_okay', 'hide', 'mid_hide', 'leave', 'mid_leave', 'reel', 'mid_reel', 'grow', 'mid_shrink', 'small_shrink',
        'small_walk', 'swell', 'small_offer']
 ACTIONS = {a: ACTIONS[a] for a in sorted(ACTIONS, key=LIE.index)}
 _made = {}
