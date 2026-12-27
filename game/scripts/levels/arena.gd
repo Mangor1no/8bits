@@ -3,7 +3,7 @@ extends Level
 ## then the road leads home. Entered from a lair (area_id = a boss id), it holds that boss's fight instead,
 ## and sends him back to the area he came from.
 
-const PILLARS := {Stage.WIDE: [[-5, 108], [221, 196]], Stage.UPRIGHT: [[40, 108], [176, 196]]}          # the foot of each broken column
+const PILLARS := [[-5, 108], [221, 196]]             # the foot of each broken column
 const OWN_PILLARS := {"echo": [[94, 118], [122, 226]]}          # where a hall has its own
 const WAVE := [["gloom-wolf", Vector2(52, 92)], ["hollow-knight", Vector2(124, 110)], ["gloom-wolf", Vector2(196, 128)]]
 
@@ -14,22 +14,18 @@ var area_id := ""                                    # a boss id for a lair figh
 
 func _ready() -> void:
 	Game.tod = 0
-	var field := Stage.of(area_id)
+	var field := Stage.WIDE
 	var floor_ := Sprite2D.new()
 	floor_.texture = Game.tex("arena/temple.png")
 	floor_.centered = false
 	floor_.z_index = -10
-	if field == Stage.WIDE:
-		floor_.position = Stage.PICTURE
-	else:
-		floor_.region_enabled = true
-		floor_.region_rect = Rect2(field.position - Stage.PICTURE, field.size)
+	floor_.position = Stage.PICTURE
 	add_child(floor_)
 	setup_world()
 	var columns := ["arena/column-a.png", "arena/column-b.png"]
 	for i in columns.size():
 		var tex := Game.tex(columns[i])
-		var foot: Array = OWN_PILLARS.get(area_id, PILLARS[field])[i]
+		var foot: Array = OWN_PILLARS.get(area_id, PILLARS)[i]
 		prop(tex, Rect2(), Vector2(foot[0] + 12 - tex.get_width() / 2, foot[1] - tex.get_height()), foot[1])
 		block([foot[0] + 6, foot[1] - 6, 12, 6])
 	var x0 := field.position.x

@@ -471,7 +471,6 @@ function cbDraw() {
     const k = 1 - (cb.real - cb.shake.from) / cb.shake.ms, a = Math.round(Math.min(VFX_TONE.shakeMax, cb.shake.amp * VFX_TONE.shake) * k), off = () => Math.round((Math.random() * 2 - 1) * a);
     if (a) ctx.drawImage(ctx.canvas, STAGE.X + off(), off());
   }
-  if (cb.narrow) { ctx.fillStyle = '#14101a'; ctx.fillRect(STAGE.X - 8, -8, CB.L - STAGE.X + 8, STAGE.H + 16); ctx.fillRect(CB.R, -8, STAGE.X + STAGE.W - CB.R + 8, STAGE.H + 16); }       // nothing beside a fight still laid out upright
   // the HUD: gauge, Step charges, counter, the four Arts
   for (let k = 0; k < 3; k++) {
     const x = CB.L + 10 + k * 10, y = 8, on = k < cb.gauge, glow = cb.gauge === 3 && Math.floor(cb.real / 150) % 2;

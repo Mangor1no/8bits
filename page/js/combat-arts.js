@@ -239,7 +239,7 @@ const ART = {
     const roll = (from, to, t0, set, row) => ({ until: t0 + a.roll_ms + 100, over: true, update() {
       const k = (cb.g - t0) / a.roll_ms; if (k < 0) return;
       this.fy = from + (to - from) * Math.min(1, k);
-      if (VFX['snow-front']) { this.fx ??= (cb.narrow ? [CB.MID] : [CB.MID - 190, CB.MID + 190, CB.MID]).map(x => cbVfx('snow-front', x, this.fy, { until: t0 + a.roll_ms + 100 })); this.fx.forEach((f, i) => { f.y = this.fy + (to > from ? 0 : 20) + (i === 2 ? 4 : 0); }); }          // (they overlap, or there is a gap in it)
+      if (VFX['snow-front']) { this.fx ??= [CB.MID - 190, CB.MID + 190, CB.MID].map(x => cbVfx('snow-front', x, this.fy, { until: t0 + a.roll_ms + 100 })); this.fx.forEach((f, i) => { f.y = this.fy + (to > from ? 0 : 20) + (i === 2 ? 4 : 0); }); }          // (they overlap, or there is a gap in it)
       for (const e of alive()) if (!set.has(e) && Math.abs(e.y - this.fy) < 10) {
         set.add(e);
         cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', src: [e.x, e.y - (to - from) * 0.1], note: 'buried: a statue', kb: 0 });
@@ -248,7 +248,7 @@ const ART = {
     }, draw(ctx) {
       if (this.fy === undefined) return;
       const f = Math.floor(cb.g / 83) % 8;
-      const [L, W, T] = cb.narrow ? [CB.L, CB.W, CB.TOP] : [STAGE.X, STAGE.W, 0]; ctx.globalAlpha = 0.3; ctx.fillStyle = '#eef8ff';          // (snow in the air, over all that is seen)
+      const [L, W, T] = [STAGE.X, STAGE.W, 0]; ctx.globalAlpha = 0.3; ctx.fillStyle = '#eef8ff';          // (snow in the air, over all that is seen)
       if (to > from) ctx.fillRect(L, T, W, Math.max(0, this.fy - T - 20)); else ctx.fillRect(L, this.fy, W, CB.H - this.fy);
       ctx.globalAlpha = 1;
       if (!VFX['snow-front']) for (let x = CB.L + 12; x < CB.R + 20; x += 38) effectFrame(ctx, 'avalanche-front', 'front', (f + x) % 8, 0, x, Math.round(this.fy));
@@ -362,7 +362,7 @@ const ART = {
     const h = cb.hero, [hx, hy] = cbHand();
     cbShot({ name: 'starshot', x: hx, y: hy, deg: -90, range: 400, ghost: true });
     cb.dark = { from: cb.g + 500, until: cb.g + a.delay_ms + 1600 + (s ? 900 : 0) };
-    for (const x of cb.narrow ? [CB.MID] : [CB.MID - 120, CB.MID, CB.MID + 120]) cbVfx('star-rain', x, CB.H / 2 + 20, { delay: 400 });
+    for (const x of [CB.MID - 120, CB.MID, CB.MID + 120]) cbVfx('star-rain', x, CB.H / 2 + 20, { delay: 400 });
     let extra = 0;
     const comet = e => {
       if (!e || e.dead) return;

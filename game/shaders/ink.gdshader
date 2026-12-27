@@ -1,15 +1,17 @@
 shader_type canvas_item;
-// All the ink that Shadow Lio throws, and a stroke of it, over the ground along any line, pixel by pixel (bargain.gd: Ink). As a warning it is red, its edge solid, filling from him on in a checker, as marker.gdshader;
+// The strokes that the Book writes for Shadow Lio, and those with his sword, over the ground along any line, pixel by pixel (bargain.gd: Ink). As a warning it is red, its edge solid, filling from him on in a checker, as marker.gdshader;
 // as it lies there it is black, and wet: it runs out in streaks from where he stands, and light lies along its edge. It is as wide here as Ink.half_at has it.
 const float LEAN = 0.62;                               // the ground is this flat
-const float NARROW = 17.0;
+const float NARROW = 26.0;
 
 uniform vec4 colour : source_color;
 uniform vec2 line = vec2(0.0, 1.0);                    // to its end, over the ground
 uniform float broad = 0.0;
 uniform float fill = 0.0;                              // so far it has come
 uniform float dried = 0.0;                             // and so much of it is gone
-uniform int kind = 0;                                  // 0 a warning, 1 all of it, 2 a stroke
+uniform int kind = 0;                                  // 0 a warning, 1 a stroke of the Book's, with all its ink, 2 one with his sword
+uniform float top = -10000.0;                          // the floor ends there
+uniform float odd = 0.0;                               // the checker is the ground's, not its own (marker.gdshader)
 
 varying vec2 at;
 
@@ -35,7 +37,7 @@ void fragment() {
 	float along = dot(p, way);
 	float across = p.x * way.y - p.y * way.x;
 	float t = along / far;
-	if (t < 0.0 || t > 1.0) {
+	if (t < 0.0 || t > 1.0 || px.y < top) {
 		discard;
 	}
 	float off;
@@ -58,7 +60,7 @@ void fragment() {
 		}
 	}
 	if (kind == 0) {
-		if (off > 1.7 && (t > fill || mod(px.x + px.y, 2.0) > 0.5)) {
+		if (off > 1.7 && (t > fill || mod(px.x + px.y + odd, 2.0) > 0.5)) {
 			discard;
 		}
 		COLOR = colour;
@@ -77,8 +79,8 @@ void fragment() {
 			c = lit ? vec3(0.329, 0.259, 0.525) : vec3(0.196, 0.118, 0.384);
 		} else if (kind == 2 && hash(vec2(floor(across / 1.5), 11.0)) > 0.78 && hash(vec2(floor(along / 38.0 + across), 5.0)) > 0.3) {
 			c = vec3(0.282, 0.165, 0.549);             // the hairs of the brush
-		} else if (hash(vec2(floor(along / 7.0), floor(across / 5.0))) > 0.66) {
-			c = vec3(0.121, 0.075, 0.21);
+		} else if (hash(vec2(floor(across / 2.3), floor(along / 31.0 + 5.0 * hash(vec2(floor(across / 2.3), 17.0))))) > 0.7) {
+			c = vec3(0.121, 0.075, 0.21);              // long hairs, no bricks
 		}
 		if (kind == 2 && off < 2.4) {
 			c = lit ? vec3(0.573, 0.376, 0.902) : vec3(0.282, 0.165, 0.549);

@@ -117,20 +117,6 @@ class Wall extends Node2D:
 			great[i].frame = t / 167 % 8
 
 
-class Frame extends Node2D:
-	## The dark round an arena that is still laid out for a narrow screen, over everything (hollow_vanguard.gd, shadow_lio.gd).
-	const FAR := 1400.0
-	var low := 306.0                                   # there the picture ends
-
-	func _init() -> void:
-		z_index = 90
-
-	func _draw() -> void:
-		var dark: Color = ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color")
-		for r: Rect2 in [Rect2(-FAR, -FAR, FAR * 2.0, FAR), Rect2(-FAR, low, FAR * 2.0, FAR), Rect2(-FAR, -FAR, FAR, FAR * 2.0), Rect2(240, -FAR, FAR, FAR * 2.0)]:
-			draw_rect(r, dark)
-
-
 class Host extends Node2D:
 	## The black army, twenty px of it at a time. When all that it hears is "fall", it does: from where he hangs, outwards.
 	const FIRST := Stage.LEFT - 80

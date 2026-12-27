@@ -927,24 +927,32 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - **Paving is polygons.** Courses of blocks, foreshortened under an arch, were a wall. The black road is laid like the Via Appia, blocks of lava with many corners fitted into one another (`slabs` in `road.py`).
 - **A way of no length strikes everywhere.** At the edge of the land his charge had nowhere to go, its direction was 0, 0, and the band along it held for every place. Look for the shortest way a move can have.
 
-## The hero himself, if he had said yes (Shadow Lio, 2026-12-26)
-`src/handdrawn/shadowlio/`: `drawing.py` the figure, `place.py` the round place and its dome, `things.py` the Book's button, the red name, the numbers, the ink.
+## The hero himself, if he had said yes (Shadow Lio, 2026-12-26; his fight reworked 2026-12-28)
+`src/handdrawn/shadowlio/`: `drawing.py` the figure, `place.py` the round place and its dome, `things.py` the Book, the ink, the black fire, his six shadows.
+- **A fight asks nothing.** His signature was a button as wide as the floor, ACCEPT THE BOOK, with a small NO somewhere on it, a talk at half his strength, numbers over his head, and three blows on a last button instead of an end. "I don't
+  like the accept the book or similar skills of shadow lio. The fight should be pure hitting and running, not answering some cliche questions." So no move of a boss is a question, a choice, a joke with numbers or a pause for talk: each
+  is something that comes at Lio, that he runs from, steps through or strikes. What a scene has to say it says before the fight and after it. The last blow is the end.
 - **The same person, not a recolour.** Lio's face and hair by the pixel, on a grown body with a bearing of its own: he stands still where Lio bobs. What is missing says who he is (no scarf), so nothing red comes near his neck.
 - **Ask what he is made of, and make everything of that.** A book: ink for the coat, written pages for its lining, the silver corners of the cover on the coat's corners, a pen's nib for a sword. One idea in five places
-  holds a figure together better than five ornaments.
-- **The rule of a fight can be a drawing on the floor.** Six lamps throw six shadows of him, and to stand in one of them is to have a friend on the other side of him. Nobody has to be told where to go: the two that count are
-  long and dark, with an edge that runs in the light's colour, and once one is inside, it stands still and shines.
-- **Say what the others are for.** The friends round the ring don't cheer. They strike, each in turn, and rest for longer than the others; a crack in the colour of their light stays in him, so one sees who has been.
-- **A copy that mirrors the player is led, not dodged.** Whoever only does as Lio does goes where Lio sends him. The way there has to be short: the lamp across from the nearest one.
-- **What follows Lio stops before it strikes.** The mark turns with him while the number runs, and then lies still for a second. The number stands beside the sword, on the side where there is room, never over it.
-- **An effect never shows another size of what he holds.** While the number ran, a sword of ink grew over his own, up to four times as long: "the sword when bigger is mismatched with the sword on his hand". Who gets stronger keeps his
-  sword, and the strength is shown by what gives it to him: the Book comes to his side and writes, its pages turn from white to black in four steps, and its sentence winds round him, one turn more with each number. When he strikes, the
+  holds a figure together better than five ornaments. His attacks are made of it, too: ink that he runs through, flings, sinks into, and that rains down.
+- **What a theme is said with, let it attack.** "He throws six shadows, because six lamps stand round him" was a drawing on the floor that one had to read. Now the six tear loose and run through Lio, and nobody has to have it explained.
+- **Say what the others are for.** The friends round the ring don't cheer. They strike when he strikes, whoever stands behind him first, and rest for longer than the others; a crack in the colour of their light stays in him, so one sees who
+  has been. What each does for the player is small (0.5 % of his HP), so that it is still Lio's fight.
+- **What chases along the player's own steps is always fair**: a shadow of Lio 0.75 s behind him, on the trail that he has run. Whoever keeps going is never touched, whoever turns back is. Record the trail with a clock that stands
+  still when the fight does, show red before it and wet ink behind it, and let one blow fell it for a while.
+- **Fire over the whole place needs a way out for everybody.** The free strips are the shadows that he throws himself, and they lie the further apart the further off one is: whoever stands at the edge couldn't have reached the next one. So
+  the game measures how far Lio has to go, and beyond 92 px the shadow in which he stands stays his. Test it with random places over the whole field, not from the middle.
+- **Black fire is single whole tongues**, broad and few, each with one violet edge. Many small ones are nothing but edge. Right in front of Lio they stay low.
+- **A creature turned to ink** is made from the drawings one has: each colour by its brightness into four tones of ink with one lit edge (`twin` in `things.py`, `inky.gdshader` for Lio's own shadow). It lies on the floor as a small pool of
+  about 50 px first; a pool as broad as his coat was a lake.
+- **What follows Lio stops before it strikes.** The mark turns with him, and then lies still for the last half of its time.
+- **An effect never shows another size of what he holds.** While he gathered strength, a sword of ink grew over his own, up to four times as long: "the sword when bigger is mismatched with the sword on his hand". Who gets stronger keeps his
+  sword, and the strength is shown by what gives it to him: the Book comes to his side and writes, its pages turn from white to black in four steps, and its sentence winds round him, one turn more with each stroke. When he strikes, the
   ink is flung (a broad flood, not a blade), two words stand in it, and the pages are white again. Rings of writing: three at the most, 23 px apart, without an outline, or they hide him.
-- **A temptation must be tempting.** The great button is the loveliest thing in the game, and it lies under one's feet; NO is small and plain and a walk away. Under the red name one can hardly read it. What one gets for YES is shown
-  (the vision), and what it costs is felt (the lamps are out). It never kills outright: one may try it.
-- **Words need a calm ground**, once more. A white page behind them, a gold button under them, or a sword through them, and they are gone. While the button lies there, all that is said stands at the top edge.
+- **Words need a calm ground**, once more. A white page behind them, or a sword through them, and they are gone. The names of his moves stand at the top edge, over the Book.
 - **Where a thing sits in each drawing is written down by the rig** (`marks` in `bosses.json`: eight numbers a drawing). The cracks, the flame and the sword's point are laid over him in the game, so they needn't be drawn 101 times six.
-- **Shapes that turn are computed, not turned.** The long shadows and the flood of ink are worked out per pixel from two directions (`lane.gdshader`, `ink.gdshader`), lit from one side like all the rest, with hard edges.
+- **Shapes that turn are computed, not turned.** The strokes of ink, the fan of his sword, the lanes and the long shadows are worked out per pixel from two directions (`ink`, `swipe`, `lanes`, `sea.gdshader`), lit from one side like all the
+  rest, with hard edges.
 - **A test that breaks off has not failed.** One counter-test let a fault through because the check read from a thing that was already gone: the group stopped there, and no line said FAIL. Ask whether it is there first, and count the
   checks of a group. Another looked at the middle of the floor only, and the fault was at its edge.
 
@@ -1163,6 +1171,7 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
   staff and no; the dwarf's dig 5 and out 5, the orc's horns 3 and charge 6, the queen's tide 6, the chief's howl 3 and leap 5, the king's decree 4, the elf's still 6 and stamp 4), in the game and on the page (cell 140,
   twenty pages). A fight of its own: We Said No, Tunnels, Dwarves, Marsh, Treaty, We Need No One, and a way up the road with old Ithiel. "The Hollow Vanguard abilities radius needs to be increased. The abilities are also not
   intense enough for a boss battle" (2026-12-27): a dozen NOs at once over a land that goes on to both edges of the screen, seven times as much ground struck in a second as before. Waiting for the verdict.
-- 2026-12-26: Shadow Lio drawn anew: 101 drawings a view, 808 in all (idle 8, walk 8, dash 3, cut_windup 3, cut 5, back_windup 1, back 5, swing 6, pour_windup 3, pour 4, raise 4, hold 4, fell 6, offer 4, offered 4,
-  refused 3, reel 4, dazed 4, kneel 4, form 8, crumble 10), in the game and on the page (cell 168, seven pages). A fight of its own round one rule (whoever has done it all alone has nobody behind him): No More Waiting, Your
-  Friends Will Fall, Just Like You, I Can End This Now, The Offer, and three blows that are each a NO. The user on I Can End This Now: "the sword when bigger is mismatched with the sword on his hand": the Book writes him strong now.
+- 2026-12-26: Shadow Lio drawn anew, in the game and on the page (cell 168, seven pages). A fight of its own round one rule (whoever has done it all alone has nobody behind him). The user on I Can End This Now: "the sword when bigger is
+  mismatched with the sword on his hand": the Book writes him strong now. 2026-12-28: "The fight should be pure hitting and running, not answering some cliche questions": the offer and everything like it is out, with its eleven drawings a
+  view, and nine new ones are in (split 4, drop 5). 99 a view, 792 in all: idle 8, walk 8, dash 3, cut_windup 3, cut 5, back_windup 1, back 5, swing 6, pour_windup 3, pour 4, raise 4, hold 4, fell 6, split 4, drop 5, reel 4, dazed 4,
+  kneel 4, form 8, crumble 10. No More Waiting, Your Friends Will Fall, Just Like You, I Can End This Now, I Am Enough.

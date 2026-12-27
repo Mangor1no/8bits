@@ -8,17 +8,15 @@
 // ring), the pillars (broken columns on temple ground) and the arena edge are walls. Attack J/Space (hold to charge), Step K/Shift, Arts 1-4. The demo plays a bot.
 //
 // The arena lies on its side, as the game's screen does, and its ground is all that the stage shows: from x = -150 to 390, with its middle at
-// x = 120, and from y = 0 to 304. Lio can walk to both edges, and nothing stands there. (narrow: a fight still laid out for the upright arena,
-// x = 0 to 240.)
+// x = 120, and from y = 0 to 304. Lio can walk to both edges, and nothing stands there.
 const STAGE = { X: -150, W: 540, H: 304 };          // 16:9, and always shown whole (ui.js: fitStage)
-const CB = { H: 304, TOP: 22, MID: 120, get L() { return cb?.narrow ? 0 : STAGE.X; }, get R() { return cb?.narrow ? 240 : STAGE.X + STAGE.W; }, get W() { return this.R - this.L; } };
+const CB = { H: STAGE.H, TOP: 22, MID: 120, L: STAGE.X, R: STAGE.X + STAGE.W, W: STAGE.W };
 const cbWide = x => 120 + (x - 120) * STAGE.W / 400;          // places that were laid out for a ground of 400 px, spread over this one (stage.gd: wide)
-const CB_NARROW = new Set(['shadow-lio']);
 const cbFill = ctx => ctx.fillRect(STAGE.X - 8, -8, STAGE.W + 16, STAGE.H + 16);          // all that is seen, a shake of it included
 const cbPic = (ctx, path, i = 0, j = 0) => blit(ctx, path, i * 800, j * 400, 800, 400, -280, -48);          // an arena's picture, or one of several on a sheet (art/src/lib/wide.py)
 const cbSheetOf = () => Object.assign(document.createElement('canvas'), { width: STAGE.W, height: STAGE.H }).getContext('2d');
 const PILLARS = [];                                      // x, y (the foot), w, h
-const cbPillars = () => { PILLARS.length = 0; PILLARS.push(...CB_NARROW.has(cbFoe()) ? [[40, 108, 24, 14], [176, 196, 24, 14]] : [[-5, 108, 24, 14], [221, 196, 24, 14]]); };          // (a boss may have others: the Drake's rubble, the Echo's hall; or none: the Vanguard's street, the square of the Shadows of Despair, the Thornwall's road, the library, and the field before the Hollow Gate)
+const cbPillars = () => { PILLARS.length = 0; PILLARS.push([-5, 108, 24, 14], [221, 196, 24, 14]); };          // (a boss may have others: the Drake's rubble, the Echo's hall; or none: the Vanguard's street, the square of the Shadows of Despair, the Thornwall's road, the library, and the field before the Hollow Gate)
 const DIGITS = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'],
   3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
   6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'],
@@ -95,7 +93,7 @@ function cbEnemy(i) {
 function cbReset() {
   const M = cbMoves(); cbPillars();
   cb = { g: 0, real: 0, stopUntil: 0, slowUntil: 0, shake: null, tint: null, flash: null, moment: null, timestopUntil: 0,
-    dark: null, moon: null, move: [0, 0], narrow: CB_NARROW.has(cbFoe()),
+    dark: null, moon: null, move: [0, 0],
     hero: { x: 120, y: 262, aim: -90, face: 'up', seq: null, t0: 0, busyUntil: 0, rootUntil: 0, slide: null, hidden: null,
       hurtAt: -1e9, inv: 0, mode: null, modeUntil: 0, ride: null, moving: false, spinDir: 0 },
     enemies: BOSSES[cbFoe()] ? [cbBoss(cbFoe())] : cbShadowGroup() ? cbShadowGroup().map(([k, el], i) => cbShadow(k, i, el)) : [0, 1, 2, 3, 4].map(cbEnemy),
@@ -292,7 +290,7 @@ function cbHit(e, h) {
   if (e.boss && BOSSES[e.boss].thousand) { gcHad(e, h); return; }                      // (nor all of them)
   if (e.boss && BOSSES[e.boss].rampart) { nhHad(e, h); return; }                       // (nor him: he says it once more)
   if (e.boss && BOSSES[e.boss].veto) { hvHad(e); return; }                             // (nor them: they are answered)
-  if (e.boss && BOSSES[e.boss].bargain) { slHad(e, h); return; }                       // (nor him: it takes a NO)
+  if (e.boss && BOSSES[e.boss].bargain) { slHad(e, h); return; }                       // (nor him: slEndsSo)
   if (e.boss && BOSSES[e.boss].script && !e.scripted && e.hp <= e.max * BOSSES[e.boss].script.at) gbScripted(e);
   if (e.hp <= 0) cbKill(e, h);
 }

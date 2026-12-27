@@ -170,7 +170,7 @@ function cbField(ctx) {
   ctx.fillStyle = '#14101a'; cbFill(ctx);
   if (g.startsWith('temple')) {                     // baked from the CraftPix Ruined Temple pack (build.py craftpix), with what stands round it (art/src/lib/wide.py)
     const im = img(`arena/${g === 'temple' ? 'temple' : 'temple-dusk'}.png`);
-    if (ready(im)) { if (cb.narrow) ctx.drawImage(im, 280, 48, 240, 304, 0, 0, 240, 304); else ctx.drawImage(im, -280, -48); return; }
+    if (ready(im)) { ctx.drawImage(im, -280, -48); return; }
   }
   ctx.fillStyle = g === 'grass' ? '#627c54' : g === 'dark' ? '#2c2436' : '#c8d0c4';
   ctx.fillRect(L, 0, R - L, CB.H);

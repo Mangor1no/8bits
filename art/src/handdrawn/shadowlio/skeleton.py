@@ -12,7 +12,7 @@ SHOULDER = -.6, 9.8, 16.6                           # in his chest's frame
 NECK = 1.0, 0.0, 19.6
 POMMEL, GUARD, BLADE = 9.4, 5.6, 45.0               # his sword, from the middle of his fist
 
-PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, lean=1.0, tilt=0.0, twist=0.0, nod=3.0, look=0.0, cock=0.0, lift=0, rise=0, hang=0, flow=0.0, late=2.2, flame=1.0, trail=0.0, dip=0.0, flare=0.0, bell=0.0, drip=1.0, wet=0.0, shut=0.0)
+PARAMS = dict(at=(0.0, 0.0, 0.0), turn=0.0, lean=1.0, tilt=0.0, twist=0.0, nod=3.0, look=0.0, cock=0.0, lift=0, rise=0, hang=0, flow=0.0, late=2.2, flame=1.0, trail=0.0, dip=0.0, flare=0.0, bell=0.0, soar=0.0, drip=1.0, wet=0.0, shut=0.0)
 STANCE = {1: (-5.2, 5.6, 0.0, 0.0, 32.0), -1: (5.6, -4.4, 0.0, 0.0, -8.0)}                  # (f, r, z, toes up, toes out to his right)
 SWORD, LAMP = (4.6, 15.4, -3.4), (8.6, -15.6, 1.6)                                            # his fists at rest, in his chest's frame
 RESTS = {'side': dict(twist=10.0, look=-8.0, lh=(17.0, -11.0, 37.4)), 'side-left': dict(twist=-16.0, look=12.0, rh=(13.0, 13.0, 31.4), blade=(22, -42)),
@@ -24,7 +24,7 @@ class Pose:
     """at: how far his hips are from where he stands; turn: they turn to his right, in degrees. lean, tilt, twist: his chest on them: bowed forward, to his right, turned to his right. nod, look, cock: his head: down, to his
     right, tilted. rf, lf: his feet (f, r, z, toes up, toes out), or None: as he stands. rh, lh: his fists, or None: at rest. blade: the way his sword points (to his right, up). swing: the way the lantern is flung from where
     it would hang (to his right, how far: 0 plumb, 90 level); flame: how high its flame burns. lift, rise, hang: his chest, his head and his fists ride up or down with his breath, by whole pixels. flow: where his coat is in
-    its sway, 0 to 1; flare: how far it streams out behind him; bell: how far it stands out all round him, as he spins; late: how many drawings behind him its hem follows. eye: 'rest', 'wide', 'shut', 'tight', 'down'; mouth: 'calm', 'smile', 'open', 'grim'. sweep: the way his blade
+    its sway, 0 to 1; flare: how far it streams out behind him; bell: how far it stands out all round him, as he spins; soar: how far it stands up round him, as he falls; late: how many drawings behind him its hem follows. eye: 'rest', 'wide', 'shut', 'tight', 'down'; mouth: 'calm', 'smile', 'open', 'grim'. sweep: the way his blade
     has just come: [(fist, the way it pointed), ...]; dip: how far a level cut leans towards each view; trail: how far round him the flame of the lantern is still to be seen behind it, in degrees. palm: the way the fingers of his right hand point, when there is no
     sword in it. drip: how much ink runs off him, upwards. wet: he isn't done yet: so much of him, from the top down, is only ink, 0 to 1. shut: how far his coat is closed. knee: he is down on his right one. dust: how far he has crumbled, 0 to 1.
     seen: what a view shows otherwise. gone: what isn't there. before: the poses that led here. rests: he holds sword and lantern as he does when he stands (RESTS)."""

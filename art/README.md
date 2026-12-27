@@ -180,10 +180,10 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   in the size of each copy of the game, and lying across the land) and their bits, shafts and the mound, the stones that fly, how the ground breaks up in two sizes, reeds, the waves and where they break, the border and its posts, the lamps and their light, the ON as it goes up, and the six lanterns: `python3 -m handdrawn.hollow.things`
   writes `sprites/enemies/hollow-vanguard-{seat,road,dome,word,chip,wall,giant,shaft,mound,rock,crash,quake,reed,wave,crest,foam,border,post,lamp,glow,lantern,light,spark}.png`. The six share one entry in `bosses.json`: the king's
   actions have plain names, those of the others begin with who it is (`dwarf_`, `orc_`, `queen_`, `chief_`, `elf_`).
-  The round place of Shadow Lio, its dome as it opens, the Book as it flutters off, the great button in three sizes, the small one, the name in red paint stroke by stroke, a crack and bits of gold, the numbers from
-  9% to 9,999% (and 0%), the Book as its pages turn black, the lines that wind round him, the two words in the ink (`writing.py`), his fire, the lantern's swing, ink that runs, blots, the six cracks, flakes of dried ink, and what Lio would have had: `python3 -m handdrawn.shadowlio.things` writes
-  `sprites/enemies/shadow-lio-{plaza,dome,bird,button,tile,paint,crackle,chunk,number,writes,lines,end,flame,whirl,stream,blot,crack,flake,name,vision}.png`. His long shadows and the sword of ink where it comes down are
-  computed (`game/shaders/lane.gdshader`, `nib.gdshader`; `slShadows`, `SlInk` on the page). Where his cracks are in each drawing stands in `bosses.json` (`marks`), written by the rig.
+  The round place of Shadow Lio, its dome as it opens, the Book as it flutters off, the Book as its pages turn black, the lines that wind round him, the two words in the ink, his black fire, his six shadows as they lie on the
+  floor, get up and run (eight directions, made of his own drawings), the lantern's swing, ink that runs, blots, the six cracks and flakes of dried ink: `python3 -m handdrawn.shadowlio.things` writes
+  `sprites/enemies/shadow-lio-{plaza,dome,bird,writes,lines,end,blaze,twin,whirl,stream,blot,crack,flake,name}.png`. The strokes of ink, the wet ink, his long shadows, the lanes and Lio's own shadow are
+  computed (`game/shaders/ink.gdshader`, `wet.gdshader`, `sea.gdshader`, `lanes.gdshader`, `inky.gdshader`; on the page in `combat-bargain.js`). Where his cracks are in each drawing stands in `bosses.json` (`marks`), written by the rig.
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
   nobody any more; the Gloom Colossus was the last.

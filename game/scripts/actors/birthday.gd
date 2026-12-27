@@ -50,8 +50,7 @@ static func say(parent: Node, at: Vector2, what: String, holds := 1100, theirs :
 	var y := maxf(16.0, at.y)
 	if y > 43.0 and y < 88.0:                          # (on the white cloth nobody could read it)
 		y = 88.0 if y > 77.0 else 43.0
-	var room := Stage.of((parent.get_parent() as Level).get("area_id"))
-	var free_ := func(left: float) -> float: return clampf(left, room.position.x + 6.0, maxf(room.position.x + 6.0, room.end.x - 6.0 - x))
+	var free_ := func(left: float) -> float: return clampf(left, Stage.LEFT + 6.0, maxf(Stage.LEFT + 6.0, Stage.RIGHT - 6.0 - x))
 	var x0: float = free_.call(at.x - x / 2.0)
 	if y == 43.0:                                      # nor does it stand in the face of whoever sits there
 		var sit := parent.get_tree().get_nodes_in_group("guests").filter(func(g: Guest) -> bool: return g.does == Guest.SITS).map(func(g: Guest) -> float: return g.position.x)

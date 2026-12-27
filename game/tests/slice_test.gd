@@ -367,7 +367,6 @@ func places() -> void:
 func bosses() -> void:
 	# every boss: into the arena from a lair, a few seconds of fight, then the phases and a win
 	var bosses: Dictionary = Game.data("enemies/bosses.json")
-	check(Stage.NARROW.all(func(b): return bosses.has(b)), "every arena still laid out upright belongs to a boss")
 	var struck := 0
 	for bid in bosses:
 		Game.return_area = "saltmere"
@@ -5761,7 +5760,7 @@ func gate() -> void:
 	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
 	var all := func(kind) -> Array: return get_tree().get_nodes_in_group("burden").filter(func(n): return not n.is_queued_for_deletion() and is_instance_of(n, kind))
 	var pools := func() -> Array: return Burden.Pool.all(he)
-	check(Stage.of("keeper-21") == Stage.WIDE and he.field.texture.get_size() == Vector2(800, 800) and he.field.position + he.field.offset == Stage.PICTURE, "his field lies on its side, as the screen does,")
+	check(he.field.texture.get_size() == Vector2(800, 800) and he.field.position + he.field.offset == Stage.PICTURE, "his field lies on its side, as the screen does,")
 	check(Drift.columns(here).all(func(c): return c.size.x > 32 or c.size.y > 32), "and it has no broken columns")
 	await until(func(): return he.state_at >= 0, 300)
 	await frames(2)
@@ -6284,7 +6283,7 @@ func doubt() -> void:
 		await frames(1)
 
 	# the table and the houses
-	check(Stage.of("lios-doubt") == Stage.WIDE and he.field.ground.texture.get_size() == Vector2(800, 800) and he.field.ground.offset == Stage.PICTURE and he.field.windows.size() == Birthday.EYES.size(), "the square lies on its side, as the screen does, and has %d windows" % he.field.windows.size())
+	check(he.field.ground.texture.get_size() == Vector2(800, 800) and he.field.ground.offset == Stage.PICTURE and he.field.windows.size() == Birthday.EYES.size(), "the square lies on its side, as the screen does, and has %d windows" % he.field.windows.size())
 	for at: Vector2 in [Vector2(120, 100), Vector2(30, 100), Vector2(210, 100), Vector2(-50, 100), Vector2(290, 100)]:
 		stands.call(at)
 		hero.touch_move = Vector2.UP
@@ -6697,7 +6696,7 @@ func colossus() -> void:
 	check(level().blocks.get_children().all(func(s): return s.shape.size.x > 32 or s.shape.size.y > 32), "in a wheat field stands nothing that he could walk into")
 	await until(func(): return it.state == "waits", 300)
 	await frames(2)
-	check(Stage.of("colossus") == Stage.WIDE and it.field.ground.region_rect.size == Vector2(800, 400) and GloomColossus.LANDS_IN.size.x > 360.0, "the Eclipse Fields lie on their side, too,")
+	check(it.field.ground.region_rect.size == Vector2(800, 400) and GloomColossus.LANDS_IN.size.x > 360.0, "the Eclipse Fields lie on their side, too,")
 	check(not it.is_in_group("foe") and small.call(Crowd.Small.HOLDS).size() == 10 and it.count.shown == 1000.0 and it.field.gold() == 0, "a thousand of them, five at each foot, and it is dark over all the fields")
 	await until(func(): return things.call(Crowd.Bubble).size() == 1, 100)
 	check(things.call(Crowd.Bubble).size() == 1, "it opens its mouth, and there is nothing in it")
@@ -7873,7 +7872,7 @@ func council() -> void:
 	await until(func(): return it.state == "waits", 300)
 	await frames(2)
 	check(level().blocks.get_children().filter(func(s): return s.shape.size.x <= 32 and s.shape.size.y <= 32).is_empty(), "there are no broken columns on a road")
-	check(Stage.of("hollow-vanguard") == Stage.WIDE and it.ground.sheet.get_size() == Vector2(2400, 400) and it.ground.is_inside_tree(), "the land beside the road goes on to both edges of the screen,")
+	check(it.ground.sheet.get_size() == Vector2(2400, 400) and it.ground.is_inside_tree(), "the land beside the road goes on to both edges of the screen,")
 	var row: Array = [it] + group.call("figures")
 	check(row.size() == 6 and row.all(func(f): return f.dir == 6 and f.position.y == HollowVanguard.ROW_Y) and not it.is_in_group("foe"), "six of them stand across it with their backs to us,")
 	full = it.hp
@@ -8713,14 +8712,13 @@ func council() -> void:
 
 
 func bargain() -> void:
-	# a fight of its own: he has done it all by himself, so there is nobody behind him. Behind Lio there are six, each with a lamp; whoever strikes from a shadow that one of them throws has that one on the other side of him.
-	# And the Book makes an offer, as wide as the floor
+	# a fight of its own: he has done it all by himself, so there is nobody behind him. Behind Lio there are six, each with a lamp, and they strike when he strikes. Nothing in it asks for an answer: he hits and runs, and so does Lio
 	Game.return_area = "mae-house"
 	Game.go("arena", "start", "shadow-lio")
 	await wait_for("arena.gd", 900)
 	hero = get_tree().get_first_node_in_group("hero")
-	var it: ShadowLio = get_tree().get_first_node_in_group("boss")
-	check(it != null and it.title == "Shadow Lio" and it.max_hp == ShadowLio.HP, "Shadow Lio has a fight of its own")
+	var it: ShadowLio = get_tree().root.find_children("*", "", true, false).filter(func(n): return n is ShadowLio)[0]
+	check(it.title == "Shadow Lio" and it.max_hp == ShadowLio.HP, "Shadow Lio has a fight of its own")
 	hero.max_hp = 1000
 	hero.hp = 1000
 	var lies := Vector2(1, Lesson.FLAT)
@@ -8728,12 +8726,10 @@ func bargain() -> void:
 	var part := func(share: float) -> int: return roundi(it.max_hp * share)
 	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
 	var group := func(name_: String) -> Array: return get_tree().get_nodes_in_group(name_).filter(func(n): return not n.is_queued_for_deletion())
-	var beside := func(i: int, far := 26.0, side := 0.0) -> Vector2:                         # in the shadow that this one throws of him; or so far to its side
-		var w := Bargain.away(it.position, Bargain.LAMPS[i])
-		return (it.position + (w * far + w.orthogonal() * side) * lies).round()
 	await until(func(): return it.state == "waits", 300)
 	await frames(2)
-	check(level().blocks.get_children().filter(func(s): return s.shape.size.x <= 32 and s.shape.size.y <= 32).is_empty() and it._shut(Vector2(120, 86)) and not it._shut(Vector2(120, 98)), "there are no broken columns here, and from the dome on nobody goes")
+	check(level().blocks.get_children().filter(func(s): return s.shape.size.x <= 32 and s.shape.size.y <= 32).is_empty() and it._shut(Vector2(120, 90)) and not it._shut(Vector2(120, 102)), "there are no broken columns here, and from the dome on nobody goes")
+	check(ShadowLio.ROOM.size.x == Stage.BROAD - 40 and level().blocks.get_children().all(func(s): return s.position.y - s.shape.size.y / 2.0 >= Stage.FOOT or s.position.y + s.shape.size.y / 2.0 <= Bargain.TOP or absf(s.position.x - Stage.MIDDLE) > Stage.BROAD / 2.0), "and to both sides the ground is open, to the edge of the screen")
 	full = it.hp
 	it.take_hit(40, hero.position, blow)
 	check(it.hp == full and not it.is_in_group("foe") and not it.sprite.visible and it.lamps.all(func(l): return not l.lit()), "at first there is only the dark, and six of ours,")
@@ -8744,15 +8740,15 @@ func bargain() -> void:
 	check(order == [1, 2, 3, 4, 5, 6], "one light after the other,")
 	await until(func(): return it.book.visible, 60)
 	check(it.book.visible and not it.sprite.visible, "then it comes down, and turns its own pages:")
-	for what: String in ["HELLO,", "ONLY YOU.", "NO."]:
-		await until(func(): return said.call(what), 150)
-		check(said.call(what), what)
-	await until(func(): return it.sprite.visible, 60)
-	check(it.anim == "form" and it._drawing(false) == 0, "what then runs off the pages stands up")
-	await until(func(): return it.state == "rest", 120)
-	check(it.is_in_group("foe") and it.sprite.visible and it.shadow.visible and Game.now() - it.state_at < 400 and hero.hp == 1000, "and is Lio, if he had said yes")
+	await until(func(): return said.call("HELLO,"), 90)
+	check(said.call("HELLO,") and it.get_parent().get_children().any(func(n): return n is Bargain.Name), "HELLO, and his name in red.")
+	await until(func(): return it.sprite.visible, 90)
+	check(it.anim == "form" and it._drawing(false) == 0, "What then runs off the pages stands up")
+	var began := Game.now()
+	await until(func(): return it.state == "rest", 200)
+	check(it.is_in_group("foe") and it.sprite.visible and it.shadow.visible and Game.now() - began < 1800 and hero.hp == 1000, "and is Lio, if he had said yes")
 	it._rest(1000000)
-	it.ready_at = 1 << 40
+	it.help_at = 1 << 40
 	hero.safe_until = never
 	var kinds := {}
 	for tex: Texture2D in [it.base_sheet] + it.pages.filter(func(p): return p.resource_path.contains("shadow-lio")):
@@ -8761,44 +8757,36 @@ func bargain() -> void:
 			for x in range(0, img.get_width(), 11):
 				kinds[roundi(img.get_pixel(x, y).a * 255.0)] = true
 	check(kinds.size() == 2 and kinds.has(0) and kinds.has(255), "none of his pictures is half there %s" % [kinds.keys()])
-	var all_said := "".join(ShadowLio.SAID.values()) + "".join(ShadowLio.NAMES.values()) + Bargain.No.TEXT
+	var all_said := "".join(ShadowLio.SAID.values()) + "".join(ShadowLio.NAMES.values())
 	check(Array(all_said.replace(" ", "").split("")).all(func(ch): return ch in Birthday.LETTERS) and Game.tex(Birthday.SHEET % "word").get_width() == 12 * Birthday.LETTERS.length(), "there is a letter for all that is said")
 	var marks: Dictionary = it.info["marks"]
 	check(marks.keys().all(func(a): return marks[a].size() == 8 and marks[a].all(func(d): return d.split(" ").size() == int(it.info["anims"][a][1]))) and range(6).all(func(i): return marks["idle"].any(func(d): return not d.substr(i * 4, 4).begins_with("."))), "every drawing says where his cracks are")
+	check(ShadowLio.OWN.values().all(func(o): return it.info["anims"].has(o[2]) and o[3].all(func(f): return f < int(it.info["anims"][o[2]][1]))), "and whatever he does is drawn")
+	check(ShadowLio.NAMES.size() == 5 and ShadowLio.TURNS.all(func(t): return ShadowLio.NAMES.keys().all(func(m): return m in t)) and ["button", "tile", "number", "vision", "paint"].all(func(p): return not ResourceLoader.exists("res://assets/sprites/" + Bargain.SHEET % p)), "five moves, and all of them come in both halves; there is no button to press, and nothing to answer")
 
-	var stands := func(his: Vector2, at := Vector2(120, 180), second := false) -> void:       # as at the beginning of a move
+	var stands := func(his: Vector2, at := Vector2(120, 180), second := false) -> void:       # as at the beginning of a move; and none of the six comes
 		it._off()
-		it._lowers()
-		for g: String in ["words", "offers", "strokes", "flames", "blots", "bits"]:
+		for g: String in ["words", "inks", "rains", "volleys", "twins", "doubles", "seas", "flames"]:
 			for n in get_tree().get_nodes_in_group(g):
 				n.remove_from_group(g)
+				n.remove_from_group("foe")
 				n.queue_free()
-		it.flood.visible = false
-		it.number.visible = false
 		for i in 6:
-			it.rests[i] = 0
-			it.lamps[i].out_from = 0
-			it.lamps[i].out_until = 0
+			it.rests[i] = 1 << 40
 			it.lamps[i].bends_until = 0
 			it.mates[i].position = it.mates[i].home
 			it.mates[i].turns("stands")
 			it.cracks.since[i] = -1
-		it.asked = second
+		it.second = second
 		it.ending = false
-		it.deals = 0
-		it.blows = 0
-		it.last_row = 0
 		it.times = 0
-		it.poured = -1
+		it.count = 0
+		it.help_at = 0
 		it.stop_until = 0
-		it.ready_at = 1 << 40
 		it.hp = it.max_hp / 2 if second else it.max_hp
 		it.position = at
 		it.velocity = Vector2.ZERO
-		it.sprite.visible = true
-		it.shadow.visible = true
 		it._rest(1000000)
-		it.add_to_group("foe")
 		hero.set_physics_process(true)
 		hero.position = his
 		hero.velocity = Vector2.ZERO
@@ -8825,426 +8813,443 @@ func bargain() -> void:
 		hero.kb_px = 0
 		hero.hurt_until = 0
 		hero.hp = 1000
+	var friends := func() -> void:                                                              # and now they can
+		it.help_at = 0
+		for i in 6:
+			it.rests[i] = 0
 
-	# the one rule
-	stands.call(Vector2(120, 240))
-	var him := Vector2(120, 180)
-	check(range(6).all(func(i): return Bargain.shades(him, Bargain.LAMPS[i], beside.call(i)) and not Bargain.shades(him, Bargain.LAMPS[i], beside.call(i, -26.0)) and not Bargain.shades(him, Bargain.LAMPS[i], beside.call(i, 26.0, 19.0)) and Bargain.shades(him, Bargain.LAMPS[i], beside.call(i, 26.0, 13.0))), "whoever stands in a light throws a shadow, away from it")
-	check(range(6).all(func(i): return Bargain.OPPOSITE[Bargain.OPPOSITE[i]] == i and Bargain.LAMPS[i] + Bargain.LAMPS[Bargain.OPPOSITE[i]] == Bargain.MID * 2.0 and Bargain.apart(i, Bargain.OPPOSITE[i]) == 3), "(the six stand opposite each other)")
-	var pairs := {}
-	var fair := true
-	seed(5)
-	for n in 120:
-		it.position = Vector2(randf_range(40, 200), randf_range(112, 280)).round()
-		for i in 6:
-			it.rests[i] = randi() % 1000 - 1000
-		var two: Array = it._two()
-		pairs[two] = true
-		fair = fair and two.size() == 2 and Bargain.apart(two[0], two[1]) >= 2 and two.all(func(i): return Rect2(5, 88, 230, 216).has_point(beside.call(i, 24.0)))
-	check(fair and pairs.size() > 12, "wherever he is, there are two who can: never two beside each other, and Lio can get into both shadows (%d pairs)" % pairs.size())
-	var use := true
-	for n in 240:                                                                            # (at the very edge there may be only one who is of use)
-		it.position = Vector2(randf_range(16, 224), randf_range(94, 296)).round()
-		for i in 6:
-			it.rests[i] = randi() % 1000 - 1000
-		var those: Array = it._two()
-		use = use and (those.size() == 2 or not Rect2(24, 110, 193, 169).has_point(it.position)) and those.all(func(i): return Rect2(5, 88, 230, 216).has_point(beside.call(i, 24.0)))
-	check(use, "and nobody ever raises an arm for a shadow that lies beyond the edge")
-	it.position = him
-	await frames(1)
-	it.take_hit(10, hero.position, blow)
-	check(it.hp == full - 10 and it.state == "rest" and it.raised.is_empty(), "a blow is a blow;")
-	stands.call(beside.call(0))
-	it.take_hit(10, hero.position, blow)
-	await frames(2)
-	check(it.state == "rest" and it.lio_in == -1, "nor does a shadow alone do anything:")
-	it.ready_at = Game.now()
-	await until(func(): return it.raised.size() == 2, 5)
-	check(it.raised.size() == 2 and it.raised.all(func(i): return it.mates[i].does == "raised" and it.lamps[i].high) and range(6).filter(func(i): return it.mates[i].does == "raised").size() == 2, "two of the six have to have an arm raised")
-	await until(func(): return said.call(ShadowLio.SAID["nobody"]), 5)
-	check(said.call(ShadowLio.SAID["nobody"]) or it.told.has("nobody"), "(and Flick has seen it)")
-	var one: int = it.raised[0]
-	var other: int = it.raised[1]
-	hero.position = beside.call(one, 26.0, 40.0)
-	await frames(2)
-	check(it.lio_in == -1, "Lio beside it: nothing;")
-	hero.position = beside.call(one)
-	await frames(2)
-	check(it.lio_in == one and it.shadow_of(hero.position) == one, "Lio in it: its edge shines.")
-	it._rest(0)
-	it.turn_i = ShadowLio.TURNS[0].find("end")
-	await until(func(): return it.state == "counts", 90)
-	hero.position = beside.call(one)
+	# behind Lio there are six
+	stands.call(Vector2(120, 206))
+	friends.call()
 	full = it.hp
 	it.take_hit(10, hero.position, blow)
-	check(it.state == "caught" and it.hp == full - 10 and not it.flood.visible and not it.marker.visible and it.mates[one].does == "comes" and it.raised == [one], "And now he strikes: whatever that one was doing, he breaks it off,")
-	await until(func(): return it.state == "reels", 60)
-	var took: int = Game.now() - it.state_at
-	check(it.state == "reels" and it.hp == full - 10 - part.call(ShadowLio.SHARE) and Lesson.far(it.mates[one].position, it.position) < 27.0 and (it.mates[one].position - it.from).dot(hero.position - it.from) < 0.0 and took < 40,
-			"for there is somebody behind him, on the other side, and he strikes, too (%d)" % [it.hp])
-	await frames(8)
-	check(it.cracks.since[one] >= 0 and range(6).filter(func(i): return it.cracks.since[i] >= 0) == [one] and it.mark_of(one) != Vector2.ZERO, "and leaves a crack in him, in the colour of his light")
+	var who := range(6).filter(func(i): return it.mates[i].does != "stands")
+	check(it.hp == full - 10 and who.size() == 1 and who[0] in [2, 5] and it.mates[who[0]].does == "comes", "Lio strikes him; and whoever of the six stands behind him comes running,")
+	var one: int = who[0]
+	await until(func(): return it.mates[one].struck, 60)
+	check(it.hp == full - 10 - part.call(ShadowLio.SHARE) and it.cracks.since[one] >= 0 and absf(Lesson.far(it.mates[one].position, it.position) - Bargain.Mate.BESIDE) < 2.0 and it.mates[one].position.y < it.position.y and it.state == "rest", "and strikes, too, on the other side of him, and leaves a crack in the colour of that light")
+	it.take_hit(10, hero.position, blow)
+	check(range(6).filter(func(i): return it.mates[i].does != "stands") == [one], "(not all of them at once:)")
+	await until(func(): return it.mates[one].does == "stands", 200)
+	check(it.mates[one].position == Bargain.HOMES[one] and int(it.rests[one]) - Game.now() > 5000, "then back to the lamp, to get his breath.")
+	stands.call(Vector2(300, 250), Vector2(0, 212))
+	await frames(2)
+	check(it.mates.all(func(m): return m.does == "stands"), "(none of them comes while he is out of breath)")
+	friends.call()
+	await frames(2)
+	check(it.mates[0].does == "comes", "Whom he himself comes too near strikes without being asked")
+
+	# where he is open
+	for g: String in ShadowLio.GAPES:
+		stands.call(Vector2(120, 206))
+		friends.call()
+		it.help_at = 1 << 40
+		it.attack = "end"
+		it._enter(g)
+		await frames(1)
+		it.take_hit(10, hero.position, blow)
+		check(it.mates.any(func(m): return m.does == "comes"), "(%s)" % g)
+		await until(func(): return it.state == "reels", 60)
+		check(it.state == "reels", "where his sword is stuck, or his lantern empty, that is too much for him: he reels")
 	await until(func(): return it.state == "dazed", 60)
 	full = it.hp
+	for i in 6:
+		it.rests[i] = 1 << 40
 	it.take_hit(10, hero.position, blow)
-	check(it.hp == full - 14 and it.raised.is_empty(), "as long as he reels a blow is worth more,")
-	await until(func(): return it.state == "rest", 150)
-	check(it.ready_at - Game.now() > 3000 and it.rests[one] - Game.now() > 7000, "then all of them are quiet for a while, and that one for longer.")
-	await until(func(): return it.mates[one].does == "stands", 200)
-	check(it.mates[one].position == Bargain.HOMES[one] and hero.hp == 1000, "He has gone back to his lamp")
-	stands.call(Vector2(120, 240))
-	it._raises(other)
-	for g: String in ["rest", "pour_up", "mirror_up", "back_up"]:
-		stands.call(beside.call(other))
-		it._raises(other)
-		if g != "rest":
-			it._enter(g)
-		it.take_hit(10, hero.position, blow)
-		check(it.state == "caught", "(so it is whatever he does: %s)" % g)
-
+	check(it.hp == full - 14, "and as long as he does, a blow is worth more.")
+	await until(func(): return it.marker.visible, 90)
+	var red_at := Game.now()
+	check(it.marker.visible and it.marker.radius == ShadowLio.BURST and it.marker.holds(hero.position), "But then it boils in his cracks,")
+	again.call(it.position + Vector2(40, 10))
+	await until(func(): return it.state == "rest", 90)
+	check(Game.now() - red_at > 780 and hero.hp == 1000 - harm.call("burst"), "and out of them, all round him")
 	stands.call(Vector2(120, 206))
-	it.ours("YOU DO.", hero)
-	check(group.call("words").size() == 1 and group.call("words")[0].position.y > hero.position.y + 6.0, "(what Lio says right before him stands below, and not across his legs)")
-	stands.call(Vector2(120, 290))
-	it.ours("YOU DO.", hero)
-	check(group.call("words").size() == 1 and group.call("words")[0].position.y < hero.position.y - 40.0, "(else over his own head)")
+	it._enter("dazed")
+	await until(func(): return it.marker.visible, 90)
+	hero.position = it.position + Vector2(ShadowLio.BURST + 6.0, 0)
+	await until(func(): return it.state == "rest", 90)
+	check(hero.hp == 1000, "(whoever is off by then is well)")
 
 	# No More Waiting
-	await does.call("waiting", Vector2(180, 262))
-	await until(func(): return it.state == "dash", 120)
-	check(it.state == "dash" and Lesson.far(it.goal, hero.position) < ShadowLio.HALT + 2.0, "No more waiting: he is there at once,")
-	await until(func(): return it.state == "cut", 90)
-	hero.position = (it.goal + it.way * 40.0 * lies).round()
+	await does.call("waiting", Vector2(260, 262))
+	check(it.state == "stalk", "No more waiting: he comes,")
+	await until(func(): return it.state == "gathers", 60)
+	await until(func(): return Game.now() - it.state_at > 0.32 * float(ShadowLio.OWN["gathers"][0]), 30)
+	var run_way := it.way
+	red_at = Game.now()
+	var there := it.marker
+	check(there.visible and there.radius == ShadowLio.RUSH and there.holds(hero.position) and there.line.length() > (hero.position - it.position).length() + 20.0, "and all the way through where Lio stands, and on, is red.")
+	await until(func(): return it.state == "dash", 60)
+	await until(func(): return hero.hp < 1000, 30)
+	check(it.way == run_way and Game.now() - red_at > 380 and hero.hp == 1000 - harm.call("rush"), "He runs there;")
+	var ran: Array = group.call("inks").filter(func(n): return n is Bargain.Ink)
+	check(ran.size() == 1 and ran[0].brush and ran[0].broad == ShadowLio.RUSH and ran[0].way.dot(run_way) > 0.999, "and what he leaves behind him is ink.")
+	await until(func(): return it.state == "cut", 120)
+	again.call((it.goal + it.way * 80.0 * lies).round())
 	await until(func(): return it.struck, 20)
-	check(hero.hp == 1000 - harm.call("cut") and Lesson.far(it.position, it.marker.position) < 1.5 and is_equal_approx(it.marker.radius, ShadowLio.CUT[0]), "cuts,")
+	check(hero.hp == 1000 - harm.call("cut") and is_equal_approx(there.radius, ShadowLio.CUT[0]) and is_equal_approx(there.wide, deg_to_rad(ShadowLio.CUT_WIDE)), "There he cuts, as far as three steps,")
 	again.call((it.position - it.way * 30.0 * lies).round())
 	var first_way := it.way
 	await until(func(): return it.state == "back", 60)
-	check(it.way.dot(first_way) < -0.5 and it.marker.visible and is_equal_approx(it.marker.radius, ShadowLio.CUT[1]), "and cuts back, at where Lio is by now;")
+	check(it.way.dot(first_way) < -0.5 and there.visible and is_equal_approx(there.radius, ShadowLio.CUT[1]), "and cuts back, at where Lio is by now;")
 	hero.position = (it.position - it.way * 30.0 * lies).round()
 	await until(func(): return it.struck, 20)
 	check(hero.hp == 1000, "whoever is behind him is not hit,")
 	await until(func(): return it.state == "swing", 60)
 	hero.position = it.position + Vector2(9, 6)
 	await until(func(): return it.struck, 20)
-	check(hero.hp == 1000 and it.marker.hole == ShadowLio.RING[0], "then he swings the lantern once round himself: at his feet it goes over one's head,")
-	await does.call("waiting", Vector2(120, 216))
+	check(hero.hp == 1000 and there.hole == ShadowLio.RING[0] and there.radius == ShadowLio.RING[1], "then he swings the lantern once round himself: at his feet it goes over one's head,")
+	stands.call(Vector2(120, 216))
 	it._enter("swing_up")
-	it.marker.mark(it.position, ShadowLio.RING[1])
-	it.marker.hole = ShadowLio.RING[0]
+	there.mark(it.position, ShadowLio.RING[1])
+	there.hole = ShadowLio.RING[0]
 	await until(func(): return it.state == "swing", 40)
-	hero.position = it.position + Vector2(-50, 0)
+	hero.position = it.position + Vector2(-120, 0)
 	await until(func(): return it.struck, 20)
-	check(hero.hp == 1000 - harm.call("swing"), "a step away it doesn't")
+	check(hero.hp == 1000 - harm.call("swing"), "four steps away it doesn't")
 	await until(func(): return it.state == "rest", 60)
 	check(it.state == "rest", "(that is all, at first:)")
 	await does.call("waiting", Vector2(150, 262), Vector2(120, 180), true)
 	hero.safe_until = never
-	var cuts := 0
-	var was_ := ""
-	for n in 600:
+	var seen_ := []
+	for n in 700:
 		await frames(1)
-		if it.state != was_:
-			was_ = it.state
-			cuts += int(was_ == "cut")
+		if seen_.is_empty() or seen_[-1] != it.state:
+			seen_.append(it.state)
 		if it.state == "rest":
 			break
-	check(cuts == 2, "later on he begins again at once")
+	check(seen_.count("cut") == 2 and seen_.count("back") == 2 and seen_.count("swing") == 2 and seen_.count("dash") >= 1, "later on he does all of it once more")
 
 	# Your Friends Will Fall
-	stands.call(Vector2(160, 246))
-	it._raises(0)
-	it._raises(1)
-	it.turn_i = ShadowLio.TURNS[0].find("fall")
-	it._next(hero)
-	check(it.poured == 4 and it.raised == [4] and it.mates[0].does == "stands" and it.mates[4].does == "holds" and is_equal_approx(it.marker.wide, deg_to_rad(ShadowLio.POUR_WIDE)), "Your friends will fall: over the one next to Lio, as he sees it,")
-	var lamp: Vector2 = Bargain.LAMPS[4]
-	check(it.marker.holds(lamp) and it.marker.holds(lamp + Vector2(12, 12)) and not it.marker.holds(Bargain.LAMPS[1]) and not it.marker.holds(Bargain.LAMPS[3]), "over her and her lamp, and nobody else;")
-	await until(func(): return it.struck, 90)
+	await does.call("fall", Vector2(160, 246))
+	await until(func(): return it.state == "pour_up", 60)
 	await frames(1)
-	check(hero.hp == 1000 - harm.call("fire") and it.lamps[4].bent(), "it is black fire, and Lio is in it. The lamp bends,")
-	var fires: Array = group.call("flames")
+	var fire := it.sea
+	check(it.position == Bargain.MID and it.raised.size() == 3 and it.raised.all(func(i): return it.mates[i].does == "holds" and it.lamps[i].high) and fire.ways.size() == 3, "Your friends will fall: he stands in the middle, and three hold their lamps up against it.")
+	var spared := 0
+	var red_ := 0
+	var right := true
+	for y in range(95, 304, 6):
+		for x in range(Stage.LEFT + 2, Stage.RIGHT, 6):
+			var p := Vector2(x, y)
+			spared += int(fire.spared(p))
+			red_ += int(fire.holds(p))
+			right = right and fire.holds(p) != it.raised.any(func(i): return Bargain.shades(it.position, Bargain.LAMPS[i], p)) and not fire.holds(Vector2(x, 90))
+	check(right and spared > 200 and red_ > 2 * spared, "The whole place is red, but for the long shadows that he throws himself (%d of %d)" % [red_, red_ + spared])
+	hero.position = Vector2(-150, 270) if fire.holds(Vector2(-150, 270)) else Vector2(-150, 130)
+	check(fire.holds(hero.position), "(Lio is in none of them)")
+	red_at = Game.now()
+	await until(func(): return hero.hp < 1000, 120)
+	var ran_for := Game.now() - fire.landed_at
+	check(hero.hp == 1000 - harm.call("fire") and absf(ran_for - Lesson.far(it.position, hero.position) / Bargain.Sea.RUNS) < 40.0, "It is black fire, and it runs out from him over all there is,")
+	var all_flames: Array = group.call("flames").reduce(func(sum, f): return sum + f.those, [])
 	var bare := 0
-	for y in range(94, 300, 5):
-		for x in range(6, 234, 5):
-			if it.marker.holds(Vector2(x, y)) and Lesson.far(Vector2(x, y), it.position) > 30.0 and not fires.any(func(f): return Lesson.far(f.position, Vector2(x, y)) < 24.0):
+	for y in range(108, 296, 12):
+		for x in range(Stage.LEFT + 12, Stage.RIGHT - 10, 12):
+			var p := Vector2(x, y)
+			if fire.holds(p) and not [Vector2(12, 0), Vector2(-12, 0), Vector2(0, 8), Vector2(0, -8)].any(func(o): return fire.spared(p + o)) and Lesson.far(p, it.position) > 34.0 and not all_flames.any(func(f): return absf(f[0].x - p.x) < 22.0 and absf(f[0].y - p.y) < 17.0):
 				bare += 1
-	check(fires.size() > 25 and fires.all(func(f): return it.marker.holds(f.position)) and bare == 0, "all that was red burns, and nothing else (%d flames)" % fires.size())
-	again.call(it.position + (Bargain.LAMPS[3] - it.position).normalized() * 40.0)
-	await until(func(): return it.times == 2 and not it.lamps[4].bent(), 60)
-	check(it.poured == 3 and not it.lamps[4].bent() and it.lamps[4].lit() and hero.hp == 1000, "and holds. Then over the next one, on the side to which Lio has gone,")
-	await until(func(): return it.times == 3, 120)
-	check(it.poured == 0 and it.marker.holds(Bargain.LAMPS[0]), "and on round the ring.")
-	hero.position = beside.call(0)
+	check(all_flames.size() > 250 and all_flames.all(func(f): return fire.holds(f[0])) and bare == 0, "all that was red burns, and nothing else (%d flames)" % all_flames.size())
+	check(it.lamps.all(func(l): return l.bends_until > Game.now() - 400) and it.lamps.all(func(l): return l.lit()), "the six lights bend, and hold.")
+	await until(func(): return it.times == 2 and it.sea != null, 90)
+	check(it.raised.size() == 2 and it.sea.ways.size() == 2, "Then two of them hold,")
+	hero.position = Vector2(Bargain.MID + it.sea.ways[0] * 60.0 * lies).round()
 	hero.safe_until = 0
 	hero.hp = 1000
-	await frames(2)
-	full = it.hp
-	it.take_hit(10, hero.position, blow)
-	await until(func(): return it.state == "reels", 60)
-	check(it.state == "reels" and it.by == 0 and hero.hp == 1000 and not it.marker.visible, "Lio has gone on ahead; he stands behind him, and he over whom it was to come strikes back")
+	await until(func(): return it.times == 3 and it.sea != null, 150)
+	check(it.raised.size() == 1 and it.sea.ways.size() == 1 and it.sea.holds(hero.position), "then one: and never the one in whose shadow Lio stands.")
+	hero.position = Vector2(Bargain.MID + it.sea.ways[0] * 60.0 * lies).round()
+	await until(func(): return it.state == "empty", 150)
+	check(it.state == "empty" and hero.hp == 1000 and it.lio_in < 0 and it.raised.is_empty(), "Whoever is in the right one each time is well; and then his lantern is empty")
+	seed(3)
+	for second: bool in [false, true]:
+		stands.call(Vector2(120, 250), Bargain.MID, second)
+		var far_ := 0.0
+		var still_ := 0
+		for n in 160:
+			it.times = randi() % int(ShadowLio.HOLDS[int(second)])
+			it.place_i = randi() % 6
+			hero.position = Vector2(randf_range(Stage.LEFT + 6, Stage.RIGHT - 6), randf_range(96, 298)) if it.times == 0 else (Bargain.MID + Bargain.way_to(Bargain.LAMPS[randi() % 6], Bargain.MID) * randf_range(8, 230) * lies)
+			it._pours(hero)
+			far_ = maxf(far_, it.sea.ways.map(func(w): return Bargain.to_shade(it.position, w, hero.position)).min())
+			still_ += int(it.sea.spared(hero.position))
+			it.sea.queue_free()
+		check(far_ <= float(ShadowLio.WALKS[int(second)]) + 24.0 and still_ < 70, "wherever Lio is, there is one that he can get to in time (%.0f px; %d of 160 times it is his own)" % [far_, still_])
+	it._rest(1000000)
 	for second: bool in [false, true]:
 		await does.call("fall", Vector2(160, 246), Vector2(120, 180), second)
 		hero.safe_until = never
-		await until(func(): return it.state == "rest", 600)
-		check(it.times == ShadowLio.POURS[int(second)], "(%d times)" % it.times)
+		await until(func(): return it.state == "empty", 600)
+		check(it.times == ShadowLio.HOLDS[int(second)], "(%d times)" % it.times)
 
 	# Just Like You
-	await does.call("mirror", Vector2(150, 250))
+	await does.call("mirror", Vector2(170, 250))
 	await until(func(): return it.state == "mirrors", 60)
 	await frames(1)
-	check(it.position.distance_to(Vector2(90, 130)) < 2.0 and it.marker.aims, "Just like you: he stands where Lio stands, on the other side of the middle,")
+	check(it.position.distance_to(Vector2(70, 130)) < 2.0 and it.marker.aims and it.marker.radius == ShadowLio.BAND, "Just like you: he stands where Lio stands, on the other side of the middle,")
 	hero.touch_move = Vector2.RIGHT
 	await frames(24)
 	hero.touch_move = Vector2.ZERO
-	check(hero.position.x > 170.0 and it.position.distance_to(Bargain.MID * 2.0 - hero.position) < 4.0 and it.aim == posmod(hero.dir + 4, 8), "and goes as he goes.")
-	await until(func(): return it.state == "mirror_up", 60)
-	var line := it.marker.line
-	var from_ := it.position
-	check(not it.marker.aims and it.marker.radius >= 17.0 and it.marker.holds(hero.position) and it.marker.holds(Bargain.MID), "What lies between them he marks,")
-	var rests_ := Game.now()
-	await until(func(): return it.struck, 90)
-	check(Game.now() - rests_ > 700 and it.marker.line == line and it.position == from_ and hero.hp == 1000 - harm.call("mirror") and it.ink.visible and it.ink.brush, "and cuts, with a stroke of ink")
-	await until(func(): return it.state == "mirror_up", 90)
-	var aside := it.way.orthogonal() * 22.0 * lies
-	again.call((hero.position + (aside if Rect2(8, 92, 224, 206).has_point(hero.position + aside) else -aside)).round())
-	await until(func(): return it.struck, 90)
-	check(hero.hp == 1000, "a step to the side and he misses.")
-	for j: int in [1, 4, 5]:
-		await does.call("mirror", Bargain.MID + (Bargain.LAMPS[j] - Bargain.MID) * 0.5)
-		await until(func(): return it.state == "mirrors", 60)
-		full = it.hp
-		hero.position = Bargain.LAMPS[j]
-		hero.safe_until = never
-		await until(func(): return it.state == "reels", 200)
-		check(it.state == "reels" and it.by == Bargain.OPPOSITE[j] and it.hp == full - part.call(ShadowLio.SHARE), "Lio goes to %s, so he runs into %s" % [Bargain.WHO[j], Bargain.WHO[Bargain.OPPOSITE[j]]])
-	await does.call("mirror", Vector2(150, 250))
+	check(hero.position.x > 190.0 and it.position.distance_to(Bargain.MID * 2.0 - hero.position) < 6.0, "and goes as he goes.")
+	var his: Array = group.call("doubles")
+	check(his.size() == 1, "And Lio's own shadow gets up where he stood,")
+	await until(func(): return his[0].up(), 60)
+	check(his[0].up() and his[0].is_in_group("foe") and his[0].position == it.then_at(Game.now() - his[0].late)[1] and his[0].sprite.texture == hero.sprite.texture, "and runs after him, in his own steps;")
 	hero.safe_until = never
-	await until(func(): return it.state == "rest", 600)
-	check(it.times == ShadowLio.CUTS, "(three times)")
-	check(it.mirrored(Bargain.MID).distance_to(Bargain.MID) > 15.0, "(in the very middle they don't stand in each other)")
+	await until(func(): return it.state == "mirror_up", 60)
+	again.call(hero.position)
+	hero.safe_until = never
+	var from_ := it.position
+	var to_ := from_ + it.way * it.run * lies
+	check(not it.marker.aims and it.marker.holds(hero.position) and it.marker.holds(Bargain.MID) and (to_.x < Stage.LEFT + 24.0 or to_.x > Stage.RIGHT - 24.0 or to_.y < 98.0 or to_.y > 288.0), "what lies between them, and on to the edge of the place, he marks,")
+	red_at = Game.now()
+	await until(func(): return it.struck, 90)
+	var cut_: Array = group.call("inks").filter(func(n): return n is Bargain.Ink)
+	check(Game.now() - red_at > 640 and it.position == from_ and cut_.size() == 1 and cut_[0].broad == ShadowLio.BAND and cut_[0].holds(hero.position), "and cuts, with a stroke of ink")
+	stands.call(Vector2(170, 250), Vector2(70, 130))
+	it.attack = "mirror"
+	it._enter("mirrors")
+	await until(func(): return it.state == "mirror_up", 60)
+	await until(func(): return it.struck, 90)
+	check(hero.hp == 1000 - harm.call("mirror"), "whoever stays there is struck;")
+	await until(func(): return it.state == "mirror_up", 90)
+	var aside: Vector2 = it.way.orthogonal() * (ShadowLio.BAND + 3.0) * lies
+	again.call((hero.position + (aside if Rect2(Stage.LEFT + 8, 96, Stage.BROAD - 16, 200).has_point(hero.position + aside) else -aside)).round())
+	await until(func(): return it.struck, 90)
+	check(hero.hp == 1000, "a step to the side and he misses")
+	for second: bool in [false, true]:
+		await does.call("mirror", Vector2(150, 250), Vector2(120, 180), second)
+		hero.safe_until = never
+		await until(func(): return group.call("doubles").all(func(d): return d.up()), 120)
+		check(group.call("doubles").size() == int(second) + 1 and group.call("doubles").all(func(d): return d.up()), "(%d of them on his heels)" % (int(second) + 1))
+		await until(func(): return it.state == "rest", 900)
+		check(it.times == ShadowLio.CUTS[int(second)], "(%d times)" % it.times)
+		await frames(20)
+		check(group.call("doubles").is_empty(), "(and then it is gone)")
+	check(Lesson.far(it.mirrored(Bargain.MID), Bargain.MID) > 26.0, "(in the very middle they don't stand in each other)")
+	stands.call(Vector2(60, 240), Vector2(330, 130))
+	it.trails = true
+	Bargain.Double.follows(it, 740, 0)
+	var d: Bargain.Double = group.call("doubles")[0]
+	hero.touch_move = Vector2.RIGHT
+	await frames(100)
+	check(hero.hp == 1000 and d.up() and absf(hero.position.x - d.position.x - 0.74 * Hero.SPEED) < 5.0 and d.wet.holds(d.position - Vector2(20, 0)) and d.reds.holds(d.position + Vector2(24, 0)) and not d.reds.holds(hero.position + Vector2(8, 0)), "As long as Lio runs it doesn't reach him; what lies before it is red, and behind it the ink is wet.")
+	hero.touch_move = Vector2.LEFT
+	await until(func(): return hero.hp < 1000, 60)
+	hero.touch_move = Vector2.ZERO
+	check(hero.hp == 1000 - harm.call("double") and d.wet.holds(hero.position), "Back the way he came he runs into it")
+	again.call(d.position + Vector2(70, 20))
+	hero.safe_until = never
+	d.take_hit(4, hero.position, blow)
+	check(d.born < 0 and not d.visible and not d.is_in_group("foe") and d.reds.at.is_empty() and d.wet.at.is_empty(), "One blow, and it is a spot on the floor;")
+	red_at = Game.now()
+	await until(func(): return d.up(), 160)
+	check(d.up() and Game.now() - red_at > 1600, "but it gets up again")
 
 	# I Can End This Now
 	await does.call("end", Vector2(120, 262), Vector2(120, 170))
-	var shown := []
-	await until(func(): return it.raised.size() == 2, 5)
-	check(it.raised.size() == 2, "(the greater the move, the sooner two of them have an arm raised)")
-	await until(func(): return it.state == "counts" and it.count == 0, 90)
-	var grows := true
+	hero.safe_until = never
 	var last_ := 0.0
-	while it.state == "counts":
-		if shown.is_empty() or shown[-1] != it.number.frame:
-			shown.append(it.number.frame)
-			grows = grows and it.flood.long > last_ and it.book.page == it.number.frame and it.lines.level == it.number.frame
-			last_ = it.flood.long
-		await frames(1)
-	check(it.book.at == it.position + Vector2(Bargain.Book.NEAR, 0) and it.number.position.x > it.position.x + 10.0, "I can end this now: the Book comes to his side,")
-	check(shown == [0, 1, 2, 3] and grows and it.number.visible and it.lines.visible, "and writes: 9%, 99%, 999%, 9,999%; and with each the lines go once more round him")
+	for n in 4:
+		await until(func(): return it.state == "counts" and it.count == n, 120)
+		await frames(4)
+		check(it.flood.long > last_ and it.flood.long == Bargain.Ink.LONG[n] and it.flood.broad == Bargain.Ink.WIDE[n] and it.book.page == n and it.lines.level == n and it.flood.visible, "I can end this now: the Book writes, and he strikes; further each time (%d px)" % int(it.flood.long))
+		last_ = it.flood.long
+		if n == 1:
+			check(it.book.goal == it.position + Vector2(Bargain.Book.NEAR, 0), "(it is at his side)")
+		await until(func(): return it.struck and it.state == "fell", 200)
+		check(it.book.page == 5 and it.lines.level < 0 and group.call("inks").any(func(i): return i is Bargain.Ink and not i.brush and i.long == Bargain.Ink.LONG[n] and i.broad == Bargain.Ink.WIDE[n]), "then the page is white, and all that was written on it runs over the floor;")
+	var words_: Array = group.call("inks").reduce(func(sum, i): return sum + i.get_children().filter(func(q): return q is Bargain.End), [])
+	check(words_.size() == 1, "and in the last one lie two words")
+	check(range(32).all(func(a):
+		var w := Vector2.from_angle(a * TAU / 32.0)
+		var at := range(7).filter(func(k): return k != 3).map(func(k): return Bargain.End.place(w, k))
+		return range(5).all(func(k): return at[k + 1].x > at[k].x + 14.0 or at[k + 1].y > at[k].y + 14.0) and at.all(func(p): return Bargain.Ink.half_at(((p / lies) as Vector2).dot(w), 480.0, 98.0) > absf(((p / lies) as Vector2).cross(w)))), "(which lie in the ink, and can be read, whichever way it runs)")
+	await until(func(): return it.state == "stuck", 60)
+	check(it.state == "stuck" and group.call("rains").size() == 2, "His sword is stuck; and what was flung up comes down again")
+	await until(func(): return it.state == "rest", 120)
 	var pages_ := Game.tex(Bargain.SHEET % "writes").get_image()
 	var light := range(4).map(func(n): return range(24, 32).reduce(func(sum, x): return sum + pages_.get_pixel(72 + x, n * 80 + 34).get_luminance() / 8.0, 0.0))        # (before it writes)
-	check(light[0] > light[1] and light[1] > light[2] and light[2] > light[3] and light[0] > 5.0 * light[3], "and its pages are darker each time (%s)" % [light.map(func(q): return snappedf(q, 0.01))])
+	check(light[0] > light[1] and light[1] > light[2] and light[2] > light[3] and light[0] > 5.0 * light[3], "(the pages are darker each time: %s)" % [light.map(func(q): return snappedf(q, 0.01))])
 	check(not ResourceLoader.exists("res://assets/sprites/" + Bargain.SHEET % "blade"), "(his sword stays as long as it is in his hand)")
-	check(it.state == "full" and it.book.page == 4 and it.flood.holds(hero.position) and it.flood.landed_at < 0, "Now they are black, and Lio sees where all of it will run")
-	var held := it.flood.way
-	hero.position = Vector2(170, 240)
-	rests_ = Game.now()
-	await until(func(): return it.struck, 120)
-	check(Game.now() - rests_ > 850 and it.flood.way == held and hero.hp == 1000, "from now on it no longer turns: one can go,")
-	check(is_equal_approx(Bargain.Ink.half_at(0.0, 262.0, 43.0), 17.0) and Bargain.Ink.half_at(131.0, 262.0, 43.0) == 30.0 and Bargain.Ink.half_at(236.0, 262.0, 43.0) > 40.0 and Bargain.Ink.half_at(262.0, 262.0, 43.0) < 0.01, "(it is a broad row where it leaves him, and broader and broader)")
-	var words_ := it.flood.get_children().filter(func(n): return n is Bargain.End)
-	check(words_.size() == 1 and words_[0].way == held and it.book.page == 5 and it.lines.level < 0, "And it is all gone: the pages are white, and on the floor lie two words")
-	check(Bargain.End.backwards(Vector2(-1, 0.2)) and Bargain.End.backwards(Vector2(0, -1)) and not Bargain.End.backwards(Vector2(0.2, 1)) and not Bargain.End.backwards(Vector2(1, -0.5)), "(that one can read from left to right, or down, whichever way they run)")
+	check(is_equal_approx(Bargain.Ink.half_at(0.0, 480.0, 98.0), 26.0) and Bargain.Ink.half_at(240.0, 480.0, 98.0) == 62.0 and Bargain.Ink.half_at(450.0, 480.0, 98.0) > 90.0 and Bargain.Ink.half_at(480.0, 480.0, 98.0) < 0.01, "(a stroke is a broad row where it leaves him, and broader and broader)")
 	await until(func(): return it.book.page < 0 and it.book.at.y == Bargain.Book.AT.y, 160)
-	check(it.book.page < 0 and it.book.at.y == Bargain.Book.AT.y, "(and it goes back to its place)")
-	await does.call("end", Vector2(120, 262), Vector2(120, 170))
-	await until(func(): return it.struck, 400)
-	check(hero.hp == 1000 - harm.call("fell"), "or not")
-	await until(func(): return it.state == "rest", 120)
-	await does.call("end", Vector2(120, 250), Vector2(120, 170))
-	it._raises(2)
-	await until(func(): return it.state == "full", 300)
-	hero.position = beside.call(2, 26.0, 30.0)
-	await frames(2)
-	it.take_hit(10, hero.position, blow)
-	check(it.state == "full" and it.number.frame == 3, "a blow from anywhere doesn't stop it,")
-	hero.position = beside.call(2)
-	await frames(2)
-	it.take_hit(10, hero.position, blow)
-	check(it.state == "caught" and it.number.frame == 4 and not it.flood.visible and it.lines.level < 0 and it.book.page == 5, "but with one of us behind him it is 0%, and the ink runs off the pages")
+	check(it.book.page < 0 and it.book.at.y == Bargain.Book.AT.y, "(and the Book goes back to its place)")
+	await does.call("end", Vector2(120, 240), Vector2(120, 170))
+	await until(func(): return it.struck and it.state == "fell", 200)
+	check(hero.hp == 1000 - harm.call("thrown"), "whoever stands in it is struck,")
+	for n in 3:
+		await until(func(): return it.state == "counts" and it.count == n + 1, 120)
+	again.call(it.position + it.way * 60.0 * lies)
+	await until(func(): return it.state == "full", 90)
+	var held := it.flood.way
+	red_at = Game.now()
+	await until(func(): return it.struck, 120)
+	check(it.flood.way == held and Game.now() - red_at > 800 and hero.hp == 1000 - harm.call("fell"), "by the last one harder;")
+	await does.call("end", Vector2(120, 240), Vector2(120, 170))
+	await until(func(): return it.state == "counts" and Game.now() - it.state_at > 330, 90)
+	held = it.flood.way
+	hero.position = (it.position + it.flood.way.orthogonal() * 60.0 * lies).round()
+	await until(func(): return it.struck and it.state == "fell", 200)
+	check(it.flood.way == held and hero.hp == 1000, "but from half its time on it no longer turns: one can go")
+	await does.call("end", Vector2(330, 262), Vector2(-60, 130))
+	await until(func(): return it.state == "closes", 60)
+	from_ = it.position
+	await until(func(): return it.state == "counts", 60)
+	check(it.position.distance_to(from_) > 80.0 and Lesson.far(it.position, hero.position) > 55.0, "and whoever is too far off has him near first")
 
-	# The Offer
-	await does.call("offer", Vector2(170, 260))
-	check(it.state == "sinks", "The offer: he sinks into his own ink")
-	await until(func(): return it.state == "offered", 200)
+	# what comes down
+	stands.call(Vector2(200, 240))
+	seed(11)
+	var fair := true
+	var least_ := 99
+	var way_out := 0.0
+	for n in 60:
+		hero.position = Vector2(randf_range(Stage.LEFT + 10, Stage.RIGHT - 10), randf_range(98, 296)).round()
+		var at: Array = it.shower(9)
+		least_ = mini(least_, at.size())
+		fair = fair and at[0] == hero.position and range(at.size()).all(func(i): return range(i).all(func(j): return Lesson.far(at[i], at[j]) > 77.0))
+		var best := INF
+		for a in 24:
+			for r in [16.0, 28.0, 41.0, 54.0, 68.0]:
+				var p: Vector2 = hero.position + Vector2.from_angle(a * TAU / 24.0) * r * lies
+				if Rect2(Stage.LEFT + 5, 94, Stage.BROAD - 10, 208).has_point(p) and not at.any(func(q): return Lesson.far(p, q) <= ShadowLio.DROP):
+					best = minf(best, p.distance_to(hero.position))
+		way_out = maxf(way_out, best)
+	check(fair and least_ >= 6 and way_out < 45.0, "One drop comes down where Lio is, others all round him, and there is always a way out (%d, %.0f px)" % [least_, way_out])
+	hero.position = Vector2(200, 240)
+	Bargain.Rain.comes(it, func(): return [Vector2(200, 240), Vector2(60, 200), Vector2(120, 60)], 100, 700, 40.0)
+	var r: Bargain.Rain = group.call("rains")[0]
+	await until(func(): return not r.reds.at.is_empty(), 30)
+	red_at = Game.now()
+	check(r.reds.at.size() == 2 and r.reds.holds(Vector2(236, 240)) and not r.reds.holds(Vector2(243, 240)) and not r.reds.holds(Vector2(120, 92)), "(none of them beyond the floor)")
+	hero.position = Vector2(236, 240)
+	await until(func(): return r.done_at >= 0, 90)
 	await frames(1)
-	var o := it.offer
-	check(it.position == ShadowLio.STAGE and o.rect() == Rect2(4, 86, 232, 218) and it.is_in_group("foe"), "and stands at the head of a button that is as wide as the floor.")
-	var at_no := o.no
-	check(at_no.distance_to(hero.position) > 90.0 and Bargain.Offer.SPOTS.all(func(s): return s.distance_to(hero.position) <= at_no.distance_to(hero.position)) and Bargain.Offer.SPOTS.all(func(s): return Bargain.HOMES.all(func(h): return not Rect2(s - Vector2(22, 15), Vector2(44, 30)).grow(6).has_point(h))),
-			"There is another one, small and plain, as far from him as it can be; none of ours stands on it")
-	for s in 3:
-		await until(func(): return not it.strokes.is_empty(), 60)
-		var ways: Array = it.strokes.duplicate()
-		var on_: Vector2 = [Vector2(50, 200), Vector2(128, 170), Vector2(212, 200)][s]
-		again.call(on_)
-		check(ways.any(func(w): return w.holds(on_)) and ways.all(func(w): return not w.holds(Vector2(156, 130))), "(letter %d)" % s)
-		await until(func(): return o.signed.size() == s + 1, 90)
-		check(hero.hp == 1000 - harm.call("paint"), "A name writes itself on it, as broad as a brush:")
-		again.call(on_)
-		hero.position = on_
-		await frames(8)
-		check(hero.hp == 1000, "dry paint does nothing.")
-	await until(func(): return it.closing != null, 60)
-	check(it.closing != null and it.strokes.is_empty(), "Three letters, and that is his name:")
-	var all_ := 0
-	for y in range(92, 304, 6):
-		for x in range(8, 234, 6):
-			all_ += int(o.holds(Vector2(x, y)) == not Rect2(at_no - Vector2(22, 15), Vector2(44, 30)).grow(1).has_point(Vector2(x, y)))
-	check(all_ == 36 * 38, "Then it holds: everywhere, but on the small one")
-	again.call(Vector2(120, 200))
-	await until(func(): return it.state == "signed", 90)
-	check(hero.hp == 1000 - harm.call("accept") and it.deals == 1 and it.offer == null, "whoever stands on it has signed,")
-	await until(func(): return it.lamps.all(func(l): return not l.lit()), 90)
-	check(it.lamps.all(func(l): return not l.lit()) and it.raised.is_empty(), "and for a while he is alone.")
-	var alone := Game.now()
-	hero.safe_until = never
-	it._rest(1000000)
-	it.ready_at = Game.now()
-	await frames(20)
-	check(it.raised.is_empty(), "(there is nobody who could raise an arm)")
-	it.turn_i = ShadowLio.TURNS[0].find("fall")
-	it._next(hero)
-	check(it.attack == "waiting" and it.state == "stalk", "(nor anybody who could fall)")
-	it._rest(1000000)
-	await until(func(): return it.lamps.all(func(l): return l.lit()), 480)
-	check(it.lamps.all(func(l): return l.lit()) and Game.now() - alone < 7000, "Then they are back")
-	hero.position = Vector2(120, 250)
-	it.turn_i = ShadowLio.TURNS[0].find("offer")
-	it._next(hero)
-	await until(func(): return it.state == "offered", 200)
-	await frames(1)
-	check(it.offer.rect().size == Bargain.Offer.SIZES[1] and it.offer.rect().get_center() == o_middle(), "the next offer is a little smaller:")
-	hero.position = Vector2(10, 200)
-	hero.safe_until = 0
-	hero.hp = 1000
-	await until(func(): return it.state == "rest" or it.state == "signed", 400)
-	check(it.state == "rest" and hero.hp == 1000 and it.deals == 1, "whoever stands beside it has signed nothing,")
-	await does.call("offer", Vector2(170, 260))
-	await until(func(): return it.state == "offered", 200)
-	await until(func(): return not it.strokes.is_empty() and it.strokes[0].progress > 0.85, 90)
-	hero.position = it.offer.no
-	check(it.strokes[0].holds(hero.position), "The small one lies under the name:")
-	await until(func(): return it.offer.signed.size() == 1, 30)
-	await frames(1)
-	check(it.state == "offered" and it.offer.pressed > 60 and hero.hp == 1000 and hero.position == it.offer.no, "whoever is on it has not been written over, and whoever stands on the small one for a moment")
+	check(Game.now() - red_at > 660 and hero.hp == 1000 - harm.call("rain"), "whoever is in the red is struck")
+	Bargain.Rain.comes(it, func(): return [Vector2(200, 240)], 0, 700, 40.0)
+	again.call(Vector2(243, 240))
+	await frames(60)
+	check(hero.hp == 1000 and group.call("rains").is_empty(), "and nobody else")
+
+	# I Am Enough
+	await does.call("enough", Vector2(120, 250))
+	await until(func(): return group.call("twins").size() == 6, 90)
+	var six: Array = group.call("twins")
+	check(six.size() == 6 and six.all(func(o): return ShadowLio.ROOM.grow(1).has_point(o.at) and Lesson.far(o.at, hero.position) > 60.0), "I am enough: his six shadows tear loose, and run to six places round Lio,")
+	await until(func(): return it.state == "gone", 60)
 	full = it.hp
-	await until(func(): return it.state == "refused", 40)
-	check(it.state == "refused" and said.call("NO.") and it.hp == full - part.call(ShadowLio.REFUSED) and hero.hp == 1000, "has said no.")
-	check(group.call("words").all(func(w): return w.position.y < 44.0), "(and that stands above the white of the button, or nobody could read it)")
-	await until(func(): return it.state == "dazed", 60)
-	check(it.state == "dazed" and it.offer == null and group.call("bits").size() > 20 and hero.hp == 1000, "It goes to pieces, and he with it")
-	await does.call("offer", Vector2(170, 260), Vector2(120, 180), true)
-	await until(func(): return it.state == "offered", 200)
-	await frames(1)
-	at_no = it.offer.no
-	hero.position = at_no
-	await until(func(): return it.hopped, 40)
-	var left_: int = 150 + 3 * (int(ShadowLio.WRITES[1]) + ShadowLio.BETWEEN) + it.grace + int(ShadowLio.CLOSES[1]) - (Game.now() - it.state_at)
-	check(it.hopped and it.state == "offered" and it.offer.no.distance_to(at_no) > 60.0 and said.call("SORRY. TERMS CHANGED.") and left_ >= it.offer.no.distance_to(hero.position) / Hero.SPEED * 1000.0 + 900, "Later on the terms are changed: the small one hops off, once; there is time to get there (%d ms)" % left_)
-	hero.position = it.offer.no
-	await until(func(): return it.state == "refused", 60)
-	check(it.state == "refused", "and it helps him nothing")
-	await does.call("offer", Vector2(170, 260), Vector2(120, 180), true)
+	it.take_hit(40, hero.position, blow)
+	check(not it.sprite.visible and not it.is_in_group("foe") and it.hp == full and not it.casts(), "he himself is gone;")
+	await until(func(): return six.any(func(o): return is_instance_valid(o) and o.up()), 60)
+	var up_: Array = six.filter(func(o): return o.up())
+	check(up_.size() == 2 and up_.all(func(o): return o.is_in_group("foe")) and six.filter(func(o): return o.does == "lies").size() >= 2, "two of them get up,")
+	var volley: Bargain.Volley = group.call("volleys").filter(func(v): return v.stands and v.ran_at < 0)[0]
+	check(volley.lanes.ways.size() == 2 and volley.lanes.holds(hero.position) and up_.all(func(o): return o.reach >= Lesson.far(o.at, hero.position) - 1.0 or not Rect2(ShadowLio.ROOM.grow(-2)).has_point(o.at + o.way * (o.reach + 4.0) * lies)), "and their ways, right through where Lio stands, are red")
+	up_[0].take_hit(10, hero.position, blow)
+	check(it.hp == full - part.call(ShadowLio.PART) and up_[0].dead, "One blow and such a one falls apart; and it costs him something.")
+	await frames(2)
+	check(volley.lanes.ways.size() == 1, "(Then its way is no longer red)")
+	hero.safe_until = 0
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("twin") and up_[1].does == "runs", "The other one runs, and strikes")
+	again.call(hero.position)
 	hero.safe_until = never
-	await until(func(): return it.closing != null and it.closing.progress > 0.2, 600)
-	hero.position = it.offer.no
-	await until(func(): return it.hopped, 40)
-	left_ = 150 + 3 * (int(ShadowLio.WRITES[1]) + ShadowLio.BETWEEN) + it.grace + int(ShadowLio.CLOSES[1]) - (Game.now() - it.state_at)
-	check(it.hopped and it.offer != null and left_ > ShadowLio.TERMS - 60, "even if it was about to close: then it waits for so long (%d ms)" % left_)
+	await until(func(): return it.state == "plunges", 260)
+	check(it.state == "plunges" and six.all(func(o): return not is_instance_valid(o) or o.dead or o.does != "lies"), "and two more, and two more;")
+	await until(func(): return Game.now() - it.state_at > 0.24 * float(ShadowLio.OWN["plunges"][0]), 30)
+	var under := it.marker.position
+	red_at = Game.now()
+	check(it.marker.radius == ShadowLio.PLUNGE and Lesson.far(under, it.kept(hero.position)) < 2.0 and not it.sprite.visible, "last he himself, from above.")
+	await until(func(): return group.call("volleys").is_empty(), 40)
+	again.call(Vector2(under + Vector2(ShadowLio.PLUNGE - 4.0, 0)))
+	await until(func(): return it.sprite.visible, 60)
+	check(it.sprite.position.y < -100.0 or it.sprite.offset.y < -100.0 or it.sprite.global_position.y < it.global_position.y - 100.0, "One sees him come,")
+	await until(func(): return it.state == "crashes" and it.struck, 60)
+	check(Game.now() - red_at > 560 and it.position == under and hero.hp == 1000 - harm.call("plunge"), "and where he comes down it splashes far round him")
+	await until(func(): return it.state == "plunged", 60)
+	check(it.state == "plunged" and it.is_in_group("foe") and group.call("rains").size() == 1, "And then he has to get his sword out of the ground")
+	await does.call("enough", Vector2(120, 210), Vector2(120, 140), true)
+	hero.safe_until = never
+	await until(func(): return it.state == "gone" and it.times == 1, 400)
+	var star: Bargain.Volley = group.call("volleys")[-1]
+	await until(func(): return star.lanes.ways.size() == 6, 60)
+	await until(func(): return Game.now() - star.born > 0.25 * star.takes, 40)
+	var gaps := range(48).filter(func(a): return not star.lanes.holds(hero.position + Vector2.from_angle(a * TAU / 48.0) * 62.0 * lies)).size()
+	check(star.lanes.ways.size() == 6 and star.takes == ShadowLio.STAR and star.lanes.holds(hero.position) and gaps >= 6, "Later on all six of them run at once; two steps off one is between them (%d of 48)" % gaps)
+	await until(func(): return it.state == "crashes" and it.struck, 300)
+	await frames(2)
+	var flung: Array = group.call("rains").filter(func(q): return not q.falls)
+	check(flung.size() == 1 and flung[0].reds.at.size() >= 5 and flung[0].reds.at.all(func(p): return absf(Lesson.far(p, it.position) - ShadowLio.FLUNG[0]) < 1.0), "and where he comes down it bursts up all round him, once more")
+
+	# what is red and what is struck are the same
+	stands.call(Vector2(120, 240))
+	var lanes := Bargain.Lanes.new()
+	lanes.lies([[Vector2(20, 200), Vector2(1, 0), 200.0], [Vector2(120, 110), Vector2(0, 1), 200.0]])
+	check(lanes.holds(Vector2(20, 200)) and lanes.holds(Vector2(219, 200)) and not lanes.holds(Vector2(222, 200)) and lanes.holds(Vector2(60, 200 + 16)) and not lanes.holds(Vector2(60, 200 + 18)) and lanes.holds(Vector2(146, 130)) and not lanes.holds(Vector2(149, 130)), "a way is 54 px broad, and flat, as the ground is")
+	lanes.free()
+	check([Bargain.Ink.NARROW, ShadowLio.RUSH, ShadowLio.BAND, Bargain.Lanes.BROAD, Bargain.Double.STEPS].all(func(w): return 2.0 * w >= 32.0), "(nothing of his strikes along a thin line)")
 
 	# if Lio is beaten
-	for m: Array in [["end", "counts"], ["offer", "offered"], ["fall", "pour_up"], ["mirror", "mirror_up"]]:
+	for m: Array in [["end", "counts"], ["enough", "gone"], ["fall", "pour_up"], ["mirror", "mirror_up"]]:
 		await does.call(m[0], Vector2(150, 262))
-		it.ready_at = Game.now()
+		hero.safe_until = never
 		await until(func(): return it.state == m[1], 400)
 		await frames(12)
+		hero.safe_until = 0
 		hero.hp = 1
 		hero.take_hit(5, Vector2(120, 220), ShadowLio.HEAVY, 0)
 		await frames(30)
-		check(hero.dead and it.raised.is_empty() and it.offer == null and group.call("offers").is_empty() and not it.flood.visible and it.lines.level < 0 and not it.marker.visible and it.strokes.is_empty(), "if he is beaten it is over (%s)" % m[0])
+		check(hero.dead and it.raised.is_empty() and not it.flood.visible and it.lines.level < 0 and not it.marker.visible and ["seas", "rains", "volleys", "twins", "doubles", "flames"].all(func(g): return group.call(g).is_empty()), "if he is beaten it is over (%s)" % m[0])
 		hero.dead = false
 		hero.play("idle")
 
-	# at half his strength: it asks the six
-	stands.call(Vector2(150, 250))
+	# at half his strength
+	stands.call(Vector2(170, 240))
 	it.hp = it.max_hp / 2 + 5
 	it.take_hit(40, hero.position, blow)
 	check(it.hp == it.max_hp / 2, "At half his strength it is enough for now:")
-	await until(func(): return said.call("THEY'LL FAIL YOU."), 90)
-	check(it.position == Bargain.MID and not it.is_in_group("foe") and said.call("THEY'LL FAIL YOU."), "THEY'LL FAIL YOU.")
-	await until(func(): return it.lamps.any(func(l): return l.bent()), 120)
-	check(it.lamps.any(func(l): return l.bent()), "The dark leans on the ring, and it bends,")
-	await until(func(): return it.raised.size() == 6, 200)
-	check(it.raised.size() == 6 and it.lamps.all(func(l): return not l.bent() and l.lit()) and hero.hp == 1000, "and it holds: each of the six says NO")
-	await until(func(): return it.state == "rest", 200)
-	check(it.asked and it.is_in_group("foe") and it.half() == 1 and it.raised.is_empty() and it.hp == it.max_hp / 2, "and it goes on")
+	await until(func(): return it.state == "swells", 90)
+	await frames(1)
+	check(it.position == Bargain.MID and said.call("NO MORE ASKING.") and it.second and it.is_in_group("foe"), "NO MORE ASKING.")
+	var bursts: Array = group.call("rains")
+	check(bursts.size() == 4 and bursts.all(func(b): return not b.falls and b.move == "swell"), "All his ink bursts out of him,")
+	hero.position = Vector2(150, 195)
+	hero.safe_until = 0
+	hero.hp = 1000
+	var landed := []
+	var rings := []
+	for n in 130:
+		await frames(1)
+		for b in bursts:
+			if is_instance_valid(b) and b.done_at >= 0 and not b in landed:
+				landed.append(b)
+				rings.append([b.reds.at.size(), roundi(Lesson.far(b.reds.at[0], it.position)), b.done_at - b.born])
+				if landed.size() == 1:
+					check(hero.hp == 1000 - harm.call("swell"), "first where he stands,")
+					hero.safe_until = never
+	check(rings.size() == 4 and rings.all(func(q): return q[2] >= 600) and range(4).all(func(i): return absf(rings[i][1] - float(ShadowLio.SWELLS[i][1])) < 1.5) and rings[1][0] == 8 and rings[3][0] >= 5, "then ring by ring, to the edge of the place %s" % [rings])
+	await until(func(): return it.state == "rest", 90)
+	check(it.half() == 1 and it.turn_i == 0 and it.hp == it.max_hp / 2 and ShadowLio.TURNS[1][0] == "enough", "and it goes on: he is enough")
 
-	# the end: there is no small button any more
+	# the end: nobody has to say anything
 	stands.call(Vector2(150, 220), Vector2(120, 180), true)
 	it.hp = 6
 	it.take_hit(40, hero.position, blow)
-	check(it.hp == 1 and not it.dead, "No blow ends it.")
-	await until(func(): return it.state == "last" and it.offer.open(), 150)
-	check(it.state == "last" and not it.offer.no.is_finite() and it.offer.rect() == Rect2(4, 86, 232, 218) and not it.is_in_group("foe") and said.call("YOU. ALONE."), "YOU. ALONE. And there is no small button any more,")
-	for n in 2:
-		hero.touch_attack = true
-		await until(func(): return it.blows == n + 1, 60)
-		await until(func(): return hero.swing.is_empty(), 90)
-	check(it.blows == 2 and it.state == "last" and it.offer != null and it.offer.breaks.size() == 2 and hero.hp == 1000, "but each blow of his is a NO, and the big one has a crack for it,")
-	hero.touch_attack = true
-	await until(func(): return it.state == "ends", 60)
-	check(it.state == "ends" and it.offer == null and it.hp == 0 and group.call("bits").size() > 30, "and at the third it goes to pieces")
-	for what: String in ["THEY WILL FAIL YOU.", "THEY CARRIED ME DOWN A MOUNTAIN."]:
-		await until(func(): return said.call(what), 240)
-		check(said.call(what), what)
-	check(it.cracks.since.all(func(s): return s >= 0) and it.anim == "kneel", "On his knees he cracks, in the light of all six,")
-	await until(func(): return it.anim == "crumble", 240)
-	check(it.anim == "crumble" and it.mates.all(func(m): return m.does == "stands"), "and crumbles like dried ink")
+	await frames(2)
+	check(it.ending and it.hp == 0 and it.state == "ends" and not it.is_in_group("foe") and not it.dead, "The last blow ends it.")
+	await until(func(): return it.cracks.since.all(func(s): return s >= 0), 120)
+	check(it.cracks.since.all(func(s): return s >= 0) and it.anim == "kneel" and it.mates.all(func(m): return m.does == "raised"), "On his knees he cracks, in the light of all six,")
+	await until(func(): return it.anim == "crumble", 90)
+	check(it.anim == "crumble" and it.mates.all(func(m): return m.does == "stands") and group.call("words").all(func(w): return not w.theirs), "and crumbles like dried ink")
 	await until(func(): return not it.book.visible, 200)
 	check(not it.book.visible and it.get_parent().get_children().any(func(n): return n is Bargain.Bird), "The Book shuts, and flutters off into the dark")
-	for what: String in ["DID WE BEAT A BOOK?", "WE SAID NO TO ONE."]:
-		await until(func(): return said.call(what), 240)
-		check(said.call(what), what)
 	var over_ := [false]
 	it.died.connect(func(): over_[0] = true)
 	await until(func(): return it.place.opens >= 0, 240)
 	check(it.place.opens >= 0 and not over_[0], "Then the dome opens")
 	await until(func(): return over_[0], 240)
 	check(over_[0] and it.dead and it.place.seen >= 10 and hero.hp == 1000, "and there he sits.")
-
-	# and whoever doesn't lift a finger gets through, too
-	await wait_for("overworld.gd", 900)
-	Game.go("arena", "start", "shadow-lio")
-	await wait_for("arena.gd", 900)
-	hero = get_tree().get_first_node_in_group("hero")
-	it = get_tree().get_first_node_in_group("boss")
-	hero.max_hp = 1000
-	hero.hp = 1000
-	await until(func(): return it.state == "rest", 600)
-	it.asked = true
-	it.hp = 1
-	var sizes := []
-	for n in 1500:
-		await frames(1)
-		if is_instance_valid(it.offer) and not it.offer.rect().size in sizes:
-			sizes.append(it.offer.rect().size)
-		if it.state == "ends":
-			break
-	check(it.state == "ends" and sizes == Bargain.Offer.SIZES and hero.hp == 1000, "(whoever says nothing sees what he would have had; it runs back, and the button gets smaller, till there is none)")
-
-
-func o_middle() -> Vector2:
-	return Bargain.Offer.AT + Bargain.Offer.ALL / 2.0
 
 
 func look() -> void:

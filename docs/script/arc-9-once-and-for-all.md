@@ -77,15 +77,12 @@
 > **LIO**: And the price?
 > *BOOK:* ***Only you.***
 
-### The Offer *(gameplay)*
-`[SHOW]` The screen dims. Two buttons appear.
-- A huge, glowing button: **ACCEPT THE BOOK** — *"+9,999% Attack. Win instantly."*
-- A small, plain button: **Refuse**
-
-`[SHOW]` **If the player taps ACCEPT:** Lio's light turns grey-violet. One by one, the companion portraits **fade out** of the party screen. A vision plays: Wickhaven in daylight, saved, cheering — and a new bronze statue of Lio, alone, a pigeon on its head. Mae lighting a candle in her window that no one comes home to. Then the screen rewinds to the choice. The ACCEPT button is a little smaller now.
-`[SHOW]` **When the player taps Refuse:**
+### Lio's answer *(gameplay)*
+`[SHOW]` No buttons and no choice on the screen. Lio draws his sword, and behind him six lamps light up, one after the other.
 
 > **LIO**: No.
+
+*(The fight asks nothing, and nobody stops it to talk. It is hitting and running from the first blow to the last, and the last blow ends it.)*
 
 ### Battle banter — Stages 3 and 7
 > *BOOK (stage 3):* ***They'll fail you. Just like they failed him.***

@@ -190,8 +190,8 @@ def hung(pose, h, c, s, t, r):
     beat = TAU * pose.flow
     k = 1 + .10 * t * math.sin(5 * a + .5 + .5 * math.sin(beat)) + .05 * t * math.sin(beat + 2 * a)
     x, y = (ahead if c >= 0 else back) * c * k, side * s * k
-    wide = 1 + .62 * pose.bell * t
-    q = h(x * wide - 17 * pose.flare * t ** 1.4 * (1 if c < .3 else .5), y * wide * (1 + .16 * pose.flare * t), -1.2 - LONG * t + (9 * pose.flare * (.6 - .4 * c) + 12 * pose.bell) * t * t)
+    wide = 1 + .62 * pose.bell * t + .5 * pose.soar * math.sin(math.pi * min(1, .15 + .8 * t))
+    q = h(x * wide - 17 * pose.flare * t ** 1.4 * (1 if c < .3 else .5), y * wide * (1 + .16 * pose.flare * t), -1.2 - LONG * t * (1 - 1.62 * pose.soar) + (9 * pose.flare * (.6 - .4 * c) + 12 * pose.bell) * t * t)
     lag = pose.lag(pose.late, lambda p: p.hips().o, 12)
     lag = lag[0], lag[1], clamp(lag[2], -2, 7)
     return tuple(p + d * t ** 1.3 for p, d in zip(q, lag))

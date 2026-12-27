@@ -114,26 +114,21 @@ FELL = [
     dict(at=(12, 0, -11), lean=32, nod=13, twist=-14, look=10, rh=(28, 5, 25), blade=(0, -21), lh=(-9, -17, 38), swing=(180, 14), lf=(21, -5, 0, 0, -6), rf=(-9, 5.4, 0, -34, 26), flow=.55, flare=.3, seen=_DOWN),
     dict(at=(5, 0, -5), lean=14, nod=8, twist=0, rh=(15, 14, 30), blade=(26, -28), lh=(3, -16, 38), lf=(12, -5, 0, 0, -6), flow=.7)]
 
-# ---- The Offer: no sword any more. He bows a little, and there is his hand
-_NONE = ('sword',)
-OFFER = [
-    dict(at=(0, 0, 0), lean=0, nod=0, rh=(6, 16, 32), palm=(.4, .2, -.9), lh=(7, -16, 33), gone=_NONE, mouth='smile', flow=.1),
-    dict(at=(1, 0, -1), lean=4, nod=2, twist=-6, look=6, rh=(12, 14, 38), palm=(.8, .1, .3), lh=(3, -17, 32), swing=(180, 8), gone=_NONE, mouth='open', flow=.25),
-    dict(at=(3, 0, -3), lean=13, nod=9, twist=-14, look=12, rh=(20, 9, 38), palm=(1, -.1, .1), lh=(-1, -16, 30), swing=(180, 14), gone=_NONE, mouth='open', flow=.4, lf=(9, -4.6, 0, 0, -6)),
-    dict(at=(4, 0, -4), lean=16, nod=11, twist=-16, look=14, rh=(22, 8, 37), palm=(1, -.1, .0), lh=(-2, -16, 29), swing=(180, 5), gone=_NONE, mouth='smile', flow=.55, lf=(10, -4.6, 0, 0, -6))]
-
-
-def offered(i):
-    """And he can wait after all, if it is for that."""
-    b = (0, 1, 1, 0)[i]
-    return dict(OFFER[3], lift=b, rh=(22, 8, 37 + b), flow=.55 + i / 4, swing=(180, 4 * math.sin(TAU * i / 4)), eye='rest')
-
-
-# "No." His hand is still there; then he takes it back
-REFUSED = [
-    dict(at=(2, 0, -2), lean=8, nod=0, twist=-12, look=12, rh=(20, 9, 39), palm=(.9, -.1, .4), lh=(-1, -16, 31), gone=_NONE, eye='wide', mouth='open', flow=.1),
-    dict(at=(0, 0, 0), lean=0, nod=6, twist=-6, look=6, rh=(13, 12, 36), palm=(.7, -.1, .6), lh=(3, -16, 32), gone=_NONE, eye='down', mouth='grim', flow=.3),
-    dict(at=(0, 0, 0), lean=-1, nod=2, rh=(8, 15, 32), palm=(.5, .1, -.8), lh=(7, -16, 33), gone=_NONE, mouth='grim', flow=.5)]
+# ---- I Am Enough: he draws it all in, and throws it from him; and his six shadows tear loose from his feet
+_WIDE = dict(at=(1, 0, 0), lean=-9, nod=-9, lift=1, rh=(-1, 28, 46), blade=(94, 24), lh=(-1, -28, 46), mouth='open', eye='wide', rf=(-6, 8, 0, 0, 34), lf=(6, -8, 0, 0, -22))
+SPLIT = [
+    dict(at=(0, 0, -5), lean=17, nod=16, rh=(14, 4, 35), blade=(-34, -38), lh=(11, -8, 34), swing=(180, 12), eye='shut', mouth='grim', flow=.1, shut=.5, drip=0),
+    dict(_WIDE, rh=(-3, 29, 50), blade=(98, 34), lh=(-3, -29, 50), swing=(-90, 78), bell=.95, flame=1.5, flow=.25, drip=2.2, sweep=[((13, 14, 38), (10, -10)), ((8, 24, 44), (58, 14))]),
+    dict(_WIDE, swing=(-90, 44), bell=.6, flame=1.4, flow=.4, drip=2.4),
+    dict(_WIDE, rh=(-1, 28, 45), lh=(-1, -28, 45), swing=(-90, 22), bell=.42, flame=1.3, flow=.55, drip=2.2)]
+# and then he comes down on Lio himself, from above, with the pen ahead of him
+_STUCK = dict(rf=(-8, 7, 0, -8, 34), lf=(13, -7, 0, 0, -14), eye='tight', drip=0)
+DROP = [
+    dict(at=(0, 0, 4), lean=6, nod=10, rh=(15, 9, 66), blade=(6, -80), lh=(-3, -23, 58), swing=(180, 118), rf=(-7, 6, 15, -34, 18), lf=(10, -5, 19, 6, -6), soar=.8, bell=.3, flow=.1, eye='wide', mouth='open', drip=0),
+    dict(at=(1, 0, 2), lean=12, nod=14, rh=(17, 9, 60), blade=(6, -84), lh=(-6, -22, 62), swing=(180, 150), rf=(-12, 6, 10, -58, 18), lf=(3, -5, 13, -24, -6), soar=1.05, bell=.1, flow=.3, eye='wide', mouth='open', drip=0),
+    dict(_STUCK, at=(3, 0, -17), lean=33, nod=15, rh=(21, 13, 38), blade=(10, -80), lh=(-4, -25, 45), swing=(180, 104), soar=.72, bell=.5, flow=.45, mouth='open'),
+    dict(_STUCK, at=(3, 0, -16), lean=31, nod=18, rh=(21, 13, 39), blade=(10, -80), lh=(2, -22, 33), swing=(180, 34), soar=.24, bell=.5, flow=.6, mouth='grim'),
+    dict(_STUCK, at=(3, 0, -14), lean=28, nod=18, rh=(21, 13, 40), blade=(11, -79), lh=(8, -18, 30), swing=(180, 8), flow=.75, mouth='open')]
 
 # ---- somebody strikes him from behind: he is thrown forward, over his own feet
 REEL = [
@@ -179,7 +174,7 @@ ACTIONS = {'idle': (idle, 8, 2, True, None), 'walk': (walk, 8, 1, True, None), '
            'cut_windup': (CUT_UP.__getitem__, 3, 2, False, 'idle'), 'cut': (CUT.__getitem__, 5, 1, False, 'cut_windup'), 'back_windup': (BACK_UP.__getitem__, 1, 2, False, 'cut'), 'back': (BACK.__getitem__, 5, 1, False, 'back_windup'),
            'swing': (swing, 6, 1, False, None), 'pour_windup': (POUR_UP.__getitem__, 3, 2, False, 'idle'), 'pour': (POUR.__getitem__, 4, 1, False, 'pour_windup'),
            'raise': (RAISE.__getitem__, 4, 2, False, 'idle'), 'hold': (hold, 4, 1, True, None), 'fell': (FELL.__getitem__, 6, 1, False, 'raise'),
-           'offer': (OFFER.__getitem__, 4, 2, False, 'idle'), 'offered': (offered, 4, 3, True, None), 'refused': (REFUSED.__getitem__, 3, 2, False, 'offer'),
+           'split': (SPLIT.__getitem__, 4, 2, False, 'idle'), 'drop': (DROP.__getitem__, 5, 1, False, None),
            'reel': (REEL.__getitem__, 4, 1, False, 'idle'), 'dazed': (dazed, 4, 2, True, None), 'kneel': (KNEEL.__getitem__, 4, 2, False, 'dazed'),
            'form': (form, 8, 2, False, None), 'crumble': (crumble, 10, 2, False, 'kneel')}
 _made = {}
