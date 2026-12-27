@@ -1,6 +1,7 @@
 shader_type canvas_item;
 // One looks through him into the Night (hollow_keeper.gd, burden.gd). In his sheets, and in those of his things, a window has an alpha of one half, and nothing else has: there the
-// stars are, and they stand still, whatever goes by in front of them. With `flood` it is not a sheet at all, but the Night that runs together on the ground, out of all its pools.
+// stars are, and they stand still, whatever goes by in front of them. With `flood` it is not a sheet at all, but the Night that runs together on the ground, out of all its pools; with `rush`
+// a ring of it that runs out from the first of them.
 // The rest is flash.gdshader: the white of a blow, and red.
 // COLOR already holds texture x modulate here: don't sample and multiply again.
 uniform float amount : hint_range(0.0, 1.0) = 0.0;
@@ -14,14 +15,18 @@ uniform int sky = 0;                                   // which of its six drawi
 uniform vec2 drift = vec2(0.0);                        // px: it goes by, very slowly
 uniform vec2 pools[6];                                 // where it comes out of the ground,
 uniform float flood = -1.0;                            // and how far it has run by now (px over the ground); below 0 there is none
+uniform vec2 rush = vec2(-1.0);                        // the front of that ring, and its back
+uniform float above = -100000.0;                       // nothing of it lies above this row of the world
 uniform vec3 left_free = vec3(0.0);                    // where there still is ground: its middle, and how far round it
 
 varying float down;
+varying float row;
 varying vec2 spot;
 
 void vertex() {
 	down = VERTEX.y;
 	spot = VERTEX;
+	row = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).y;
 }
 
 vec3 stars(vec2 at) {
@@ -30,7 +35,7 @@ vec3 stars(vec2 at) {
 }
 
 void fragment() {
-	if (down > cut) {
+	if (down > cut || row < above) {
 		discard;
 	}
 	if (gone > 0.0) {
@@ -41,7 +46,18 @@ void fragment() {
 		}
 	}
 	vec3 c = COLOR.rgb;
-	if (flood >= 0.0) {
+	if (rush.x >= 0.0) {
+		vec2 at = floor(spot) + 0.5;
+		vec2 to = (at - pools[0]) * vec2(1.0, 2.0);
+		float a = atan(to.y, to.x);
+		float far = length(to) * (1.0 + 0.06 * sin(5.0 * a) + 0.035 * sin(11.0 * a + 1.0) + 0.02 * sin(23.0 * a));
+		float before = rush.x - far;
+		float behind = far - rush.y;
+		if (before < 0.0 || behind < 0.0 || length((at - left_free.xy) / vec2(1.0, 0.62)) < left_free.z) {
+			discard;
+		}
+		COLOR = vec4(min(before, behind) >= 5.0 ? stars(FRAGCOORD.xy) : behind < before ? vec3(56.0, 41.0, 106.0) / 255.0 : before < 1.7 ? vec3(206.0, 192.0, 236.0) / 255.0 : vec3(146.0, 96.0, 230.0) / 255.0, 1.0);
+	} else if (flood >= 0.0) {
 		vec2 at = floor(spot) + 0.5;
 		float far = 1000.0;
 		for (int i = 0; i < 6; i++) {

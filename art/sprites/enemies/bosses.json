@@ -1454,10 +1454,10 @@
   "cell": 168,
   "anchor": [
    84,
-   145
+   137
   ],
-  "top": 63,
-  "shadowW": 39,
+  "top": 55,
+  "shadowW": 41,
   "dirs": [
    "east",
    "south-east",
@@ -1476,12 +1476,12 @@
    ],
    "walk": [
     8,
-    12,
+    10,
     83
    ],
    "bare_walk": [
     16,
-    12,
+    10,
     83
    ],
    "split": [
@@ -1627,6 +1627,54 @@
     3,
     167,
     "enemies/keeper-21-9.png"
+   ],
+   "run": [
+    0,
+    6,
+    83,
+    "enemies/keeper-21-10.png"
+   ],
+   "bare_run": [
+    8,
+    6,
+    83,
+    "enemies/keeper-21-10.png"
+   ],
+   "back": [
+    16,
+    4,
+    83,
+    "enemies/keeper-21-10.png"
+   ],
+   "bare_back": [
+    0,
+    4,
+    83,
+    "enemies/keeper-21-11.png"
+   ],
+   "chop": [
+    8,
+    4,
+    83,
+    "enemies/keeper-21-11.png"
+   ],
+   "chop_windup": [
+    16,
+    2,
+    167,
+    "enemies/keeper-21-11.png"
+   ],
+   "brake": [
+    0,
+    2,
+    167,
+    "enemies/keeper-21-12.png"
+   ],
+   "bare_brake": [
+    8,
+    2,
+    167,
+    "enemies/keeper-21-12.png"
    ],
    "dissolve": [
     0,

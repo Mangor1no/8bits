@@ -304,7 +304,25 @@ def helm(e, pose):
     return snap
 
 
-# ---- his sword: where it goes into the ground it ends
+# ---- his sword: where it goes into the ground it ends, and there the earth has broken up round it
+HEAP = [(-9.4, -2.4), (-10, .4), (-7, 2.2), (-5.4, 5), (-3, 3.4), (-.6, 5.6), (1.8, 4.4), (3.6, 6), (6, 2.8), (8.4, 2), (9.8, -.8), (6.6, -3.4), (1, -4.6), (-5, -4)]
+CLODS = [(-13, 0, 2), (12.4, -2, 2), (14, 2.6, 1), (-11, -4.6, 1), (4, -7, 1)]                                     # what has rolled off it: across, down the picture, how big
+FLIES = [(-9, 13, 2), (-4, 19, 1), (3, 17, 2), (8, 12, 1), (13, 8, 2), (-14, 7, 1), (6, 23, 1)]
+
+
+def heap(e, pose, x, z, depth):
+    k, high = pose.heap
+    p = Part(e.cv, 'sword')
+    p.fill([(x + a * k * 1.14, z + b * k * 1.1 - .3) for a, b in HEAP], '@')
+    p.fill([(x + a * k * .96, z + b * k * .9) for a, b in HEAP], '$')
+    p.tone([(x + a * k, z + b * k) for a, b in ((2.4, 9), (12, 5), (12, -6), (-2, -7), (2.6, -1.6), (4.4, 1.4))], '#')
+    p.tone([(x + a * k, z + b * k) for a, b in ((-11, .6), (-6, 7), (-3.8, 5), (-6.4, 1.2))], '&')
+    p.tone([(x + a * k, z + b * k) for a, b in ((-2.6, 3.6), (-.6, 7), (1.2, 6), (-.4, 2.6))], '&')
+    for a, b, big in CLODS + ([(a, b * high, big) for a, b, big in FLIES] if high else []):
+        p.stamp(['&$', '#@'] if big > 1 else ['$'], near(x + a * k), near(z + b * k))
+    e.pen('sword', p, depth)
+
+
 def sword(e, pose):
     at, way = pose.sword()
     if pose.stuck:
@@ -329,9 +347,12 @@ def sword(e, pose):
         pen(part, drawn, depth, kept)
     e.pen = above
     try:
-        return knight.sword(e, pose)
+        res = knight.sword(e, pose)
     finally:
         del e.pen
+    d = e.depth(tuple(a + t * w for a, w in zip(at, way))) + 3
+    heap(e, pose, bx, bz, lambda X, Y: d)
+    return res
 
 
 # ---- Aldric's head. It turns by eighths (mirrorknight.head_frame), so in each view it is always the same drawing: the face of the statue, and nothing warm left in it but the last of two embers

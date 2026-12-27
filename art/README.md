@@ -162,7 +162,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   The Codex Guardian's vault and the two pages that lie on its floor later (`vault.py`), the pedestal, the quill, drops, blots, strokes, boot prints, the hand it writes, loose pages, the snail, moths, the holes
   they eat, the dust of its clap and the letters: `python3 -m handdrawn.codex.things` writes `sprites/enemies/codex-{ground,pedestal,quill,drop,blot,stroke,splat,print,script,leaf,dart,snail,moth,hole,dust,word}.png`.
   The Hollow Keeper's dead field with the gate, full of the Night and empty, the stars, the pieces that break off, how they are smashed, the pools they leave, his sword as it comes out of them, what
-  Lio has on his back, the halves of the helm, the leaf and the letters: `python3 -m handdrawn.hollowkeeper.things` writes `sprites/enemies/keeper-21-{ground,stars,shard,smash,pool,blade,load,helm,page,word}.png`.
+  Lio has on his back, the halves of the helm, the leaf and the letters: `python3 -m handdrawn.hollowkeeper.things` writes `sprites/enemies/keeper-21-{ground,stars,shard,smash,pool,blade,sweep,quake,load,helm,page,word}.png`.
   **Windows:** in these sheets and in his own a pixel with an alpha of one half is a hole into the Night. Game and page show the same stars there, where they stand on the field (`game/shaders/window.gdshader`,
   `kgSees` in `page/js/combat-gate.js`); `src/builders/windows.py` keeps the build from dithering them.
   The square of Wickhaven as Lio's Doubt dreams it and as it is, the banner, the table, the statue's boots, candles, the five friends as shadows, the cake and how it goes off, the windows' eyes and

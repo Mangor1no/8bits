@@ -41,9 +41,13 @@ def draw(name, pose, cv=None):
         on['smear'].edge = 'W'
     air = swoosh(cv, v, pose, at) if pose.sweep and at else None
     parts = [behind, *(on[n] for n in order if n in on), before]
-    if air:                                         # it lies over him where his sword is on our side of him
+    if air:                                         # it lies over him where his sword is on our side of him, and his sword over it: one sees which of it is steel
         way = pose.way()
-        parts.insert(len(parts) if v.near(at[0] + 30 * way[0], at[1] + 30 * way[1]) > -2 else 0, air)
+        if v.near(at[0] + 30 * way[0], at[1] + 30 * way[1]) > -2:
+            held = [p for p in parts if p.name in ('sword', 'right hand')]
+            parts = [p for p in parts if p not in held] + [air, *held]
+        else:
+            parts.insert(0, air)
     parts = [p for p in parts if p.mask.getbbox() and p.name not in pose.gone]
     for p in parts:
         p.view = v

@@ -2,12 +2,14 @@
 
     python3 -m handdrawn.hollowkeeper.things [sheet ...]      writes art/sprites/enemies/keeper-21-<sheet>.png
 
-    ground    the dead field, 240 x 304, one below the other: the Hollow Gate at its far edge, full of the Night; and at the end, with nothing in it. One man's footprints lead there, and none back
+    ground    the dead field, 800 x 400, one below the other (field.py): the Hollow Gate at its far edge, full of the Night; and at the end, with nothing in it
     stars     the Night itself, 256 x 256, and it goes on over every edge: 2 it twinkles; then the stars go out (3), and at last there are none
-    shard     what breaks off it: 8 it turns as it falls, one kind a row (3)
-    smash     8 it comes down, and nobody has caught it
-    pool      what is left of it on the ground, one kind a row (2): 4 it runs out, 4 it lies, 4 it dries up
-    blade     his sword, as it comes out of every pool there is: sixteen ways, from the right clockwise; rows: its point, all of it, a little further, it stands, it goes back
+    shard     what breaks off it: 8 it turns as it falls, one kind a row (3); and two that are only splinters
+    smash     8 it comes down, and nobody has caught it; and a splinter, a row below
+    pool      what is left of it on the ground, one kind a row (2): 4 it runs out, 4 it lies, 4 it dries up; and then only their insides, a row each: where several lie in a line those go over all rims, and it is one crack
+    blade     his sword, as it comes up out of the Night: sixteen ways, from the right clockwise; rows: its point, all of it, a little further, it stands, it goes back
+    sweep     what his cut leaves in the air, eight ways, one below the other: 5 as he cuts, 5 as he cuts back
+    quake     the field, where all that he carries comes down on one foot of his; 8 drawings; rows: 44 px, 92 px
     load      on Lio's back: eight views, from the right clockwise; rows: one, two
     helm      his helm in two: 4 it turns over, 2 it comes to rest; rows: its right half, its left one
     page      what Aldric wrote on it: 2 it opens, 3 the pen draws, 1 it is all there: six pairs of footprints, round one light
@@ -33,15 +35,21 @@ from lib.pen import Canvas, Part, compose, curve, flat, ribbon
 from lib.plate import Frame, unit
 
 from . import drawing as D
+from . import field
 from .palette import DARK, PAL
 from .skeleton import clamp, heading, near
 from .views import VIEWS
 
 TAU = math.tau
 RIM = 14                                            # px of canvas round a cell, so that the pen has room at its edges
-W, H = 240, 304                                     # the arena
-FAR, GATE = 44, 88                                  # the rows where the field begins, and where the gate stands on it
 NIGHT = PAL['n']
+
+
+def mess(*n):
+    k = 7
+    for q in n:
+        k = (k * 1103515245 + int(q) * 12345 + 1013) & 0x7fffffff
+    return (k >> 8) % 10007 / 10007
 
 
 def window(im):
@@ -118,7 +126,7 @@ def stars(i):
 
 
 # ---- the pieces of it: what breaks off is a piece of what lies on him
-PIECES = [(k, .92) for k in (0, 4, 1)]
+PIECES = [(k, .92) for k in (0, 4, 1)] + [(4, .5), (0, .4)]
 
 
 def piece(e, kind, at, yaw=0.0, pitch=0.0, roll=0.0, part='slab'):
@@ -155,32 +163,32 @@ def load(row, k):
     return seen(cv, e)
 
 
-def smash(i):
+def smash(small, i):
     """The ground rings, its splinters fly, and the Night that was in it leaps up and falls back."""
     cv = room(112, 72, 56, 46)
-    parts = []
-    r = (12, 24, 34, 42, 48, 0, 0, 0)[i]
+    parts, K = [], .5 if small else 1
+    r = (12, 24, 34, 42, 48, 0, 0, 0)[i] * K
     if r:
         p = Part(cv, 'ring', edge=None, crease=False)
         for m in range(400):
             a = TAU * m / 400
-            if i < 3 or int(m / 400 * 22) % (2 if i == 3 else 3) == 0:
+            if i < 3 or int(m / 400 * (12 if small else 22)) % (2 if i == 3 else 3) == 0:
                 x, z = r * math.cos(a), .5 * r * math.sin(a)
-                p.stamp(['WmmlQ'[i] * (2 if i < 2 else 1)], near(x), near(z))
+                p.stamp(['WmmlQ'[i] * (2 if i < 2 and not small else 1)], near(x), near(z))
         parts.append(p)
     p = Part(cv, 'leaps', edge='l')
     if i < 5:                                           # a crown of it
-        high, wide = (9, 19, 22, 14, 5)[i], (10, 14, 18, 21, 22)[i]
-        tips = []
-        for m in range(9):
-            a = math.pi * (1 - m / 8)
+        high, wide = (9, 19, 22, 14, 5)[i] * (.62 if small else 1), (10, 14, 18, 21, 22)[i] * (.52 if small else 1)
+        tips, n = [], 5 if small else 9
+        for m in range(n):
+            a = math.pi * (1 - m / (n - 1))
             k = high * (1 if m % 2 else .5) * (.55 + .45 * math.sin(a)) * (1 + .16 * math.sin(m * 5 + i))
             tips += [(wide * math.cos(a) * (1 + .16 * (m % 2)), k + 2.4 * math.sin(a), True)]
-        p.fill(curve([*tips, (wide * .9, -4), (0, -.42 * wide), (-wide * .9, -4)], n=3), 'n')
+        p.fill(curve([*tips, (wide * .9, -4 * K), (0, -.42 * wide), (-wide * .9, -4 * K)], n=3), 'n')
     parts.append(p)
     rnd = random.Random(6)
-    for n in range(13):
-        a, v, up, big = TAU * (n + rnd.random() * .7) / 13, rnd.uniform(4.4, 8.2), rnd.uniform(5.5, 10), rnd.choice((2, 3, 3, 4))
+    for n in range(7 if small else 13):
+        a, v, up, big = TAU * (n + rnd.random() * .7) / (7 if small else 13), rnd.uniform(4.4, 8.2) * (.6 if small else 1), rnd.uniform(5.5, 10) * (.7 if small else 1), rnd.choice((2, 3, 3, 4)) * (.8 if small else 1)
         t = i + .7
         x, y, z = v * t * math.cos(a), v * t * math.sin(a), up * t - 1.45 * t * t
         if z < 0:
@@ -202,68 +210,207 @@ def shore(rx, ry, seed, k=1.0, n=34):
              ry * k * math.sin(TAU * m / n) * (1 + .09 * math.sin(3 * TAU * m / n + seed) + .05 * math.sin(7 * TAU * m / n + 2 * seed))) for m in range(n)]
 
 
-POOL = 18.0, 9.0
+POOL = 26.0, 13.0
 
 
-def pool(kind, i):
-    cv = room(52, 32, 26, 16)
-    k = (.42, .84, 1.12, 1.04, 1, 1, 1, 1, .86, .62, .36, .16)[i]
+def pool(kind, i, inside=False):
+    cv = room(72, 44, 36, 22)
+    k = (.42, .84, 1.1, 1.04, 1, 1, 1, 1, .86, .62, .36, .16)[i]
     seed = 1.2 + 2.6 * kind
-    pts = shore(*POOL, seed, k)
+    pts = shore(*POOL, seed, k, n=44)
     rim, p = Part(cv, 'rim', edge='m' if i < 4 else 'l', crease=False), Part(cv, 'pool', edge=None, crease=False)
     rim.fill(curve([(x * 1.0, y) for x, y in pts], n=2), 'P')
-    p.fill(curve([(x * .95, y * .94 - (1.5 if k > .5 else .6)) for x, y in pts], n=2), 'n')                                                 # (one sees how thick the ground is, at its far edge)
+    p.fill(curve([(x * .955, y * .94 - (1.6 if k > .5 else .6)) for x, y in pts], n=2), 'n')                                                # (one sees how thick the ground is, at its far edge)
     if 4 <= i < 8:                                      # its light goes round
         a = TAU * (i - 4) / 4 + kind
-        for m in range(9):
-            b = a + m * .09
+        for m in range(12):
+            b = a + m * .07
             q = pts[int(b / TAU * len(pts)) % len(pts)]
             rim.dot(q[0] * .985, q[1] * .985, 'm')
-    return cell(cv, [rim, p], least=((3, 'n'),))
+    return cell(cv, [p] if inside else [rim, p], least=((3, 'n'),))
 
 
 # ---- his sword, where it comes out of them
-REACH = 84.0
+REACH, BROAD = 47.0, 3.3                            # px: as long and as broad as the one in his hand
 
 
 def blade(i, k):
-    """Its middle is the pool; what one sees of it lies over the ground, and its point is up."""
-    cv = room(216, 140, 108, 74)
+    """Its middle is where it comes up; what one sees of it lies over the ground, that way, and its point is up."""
+    cv = room(132, 104, 66, 66)
     a = TAU * k / 16
-    ux, uz = math.cos(a), -.5 * math.sin(a)
-    out_ = (.36, 1, 1.05, .98, .5)[i] * REACH
-    rise = 11 * out_ / REACH
-    x1, z1 = ux * out_, uz * out_ + rise + 2
+    out_ = (.4, 1.04, 1.1, 1, .5)[i] * REACH
+    steep = math.radians(40 + 28 * max(0, math.sin(a)))     # (one that points at us would be a stump: it stands up)
+    x1, z1 = math.cos(a) * math.cos(steep) * out_, (-.5 * math.sin(a) * math.cos(steep) + .87 * math.sin(steep)) * out_
     long = math.hypot(x1, z1) or 1
     x, z = x1 / long, z1 / long
     left = (-z, x) if -z * -.56 + x * .62 > 0 else (z, -x)
-    shown = clamp(long / (REACH * .98), .3, 1)
-    broad = math.hypot(math.sin(a), .5 * math.cos(a))       # it lies as flat as the ground does: up or down the picture one sees all its breadth
 
     def b(t, side):
         return x * long * t + left[0] * side, z * long * t + left[1] * side
     parts = []
-    if i in (1, 2):                                     # black fire goes ahead of it, and stays behind where it has been
+    if i in (1, 2):                                     # black fire goes up with it
         s = Part(cv, 'smear', edge='W')
-        wide = (max(13, 19.5 * broad), max(9, 14 * broad))[i - 1]
-        s.fill(curve([b(.08, 2), b(.4, wide * .72), b(.78, wide), (*b(1.02, wide * .52), True), b(.93, 0), (*b(1.02, -wide * .52), True), b(.78, -wide), b(.4, -wide * .72), b(.08, -2)], n=5), 'V')
-        s.tone(curve([b(.1, 1), b(.4, wide * .5), b(.8, wide * .66), b(.9, 0), b(.8, -wide * .66), b(.4, -wide * .5), b(.1, -1)], n=5), 'B')
+        wide = (9.5, 7)[i - 1]
+        s.fill(curve([b(-.02, 6), b(.3, wide), (*b(.74, wide * 1.12), True), b(.7, wide * .4), (*b(1.12, 1.4), True), b(.8, -wide * .5), (*b(.9, -wide * 1.05), True), b(.34, -wide), b(-.02, -6)], n=4), 'V')
+        s.tone(curve([b(0, 4), b(.3, wide * .6), b(.62, wide * .5), b(.9, 0), b(.62, -wide * .6), b(.3, -wide * .6), b(0, -4)], n=4), 'B')
         parts.append(s)
     p = Part(cv, 'sword')
-    w = max(6.6, 10.4 * broad)
-    tip = 1 - .2 / shown
-    p.fill([b(0, w * .92), b(tip, w * .84), b(1, 0), b(tip, -w * .84), b(0, -w * .92)], 'v')
-    p.tone([b(0, w * 1.2), b(tip, w), b(1.01, .4), b(1.01, 0), b(tip, w * .5), b(0, w * .56)], 'x')
-    p.tone([b(0, w * .56), b(tip, w * .5), b(1, .1), b(tip, w * .2), b(0, w * .22)], 'w')
-    p.tone([b(0, -w * .3), b(tip, -w * .3), b(1, -.1), b(tip, -w * 1.2), b(0, -w * 1.2)], 'u')
-    p.tone([b(0, w * .2), b(tip * .94, w * .15), b(tip * .97, 0), b(tip * .94, -w * .15), b(0, -w * .2)], 'q' if i != 1 else 's')
+    w = BROAD + .5
+    tip = 1 - 8 / max(16, long)
+    p.fill([b(-.04, w), b(tip, w * .84), b(1, 0), b(tip, -w * .84), b(-.04, -w)], 'v')
+    p.tone([b(-.04, w * 1.3), b(tip, w * 1.1), b(1.01, .4), b(1.01, 0), b(tip, w * .5), b(-.04, w * .56)], 'x')
+    p.tone([b(-.04, w * .56), b(tip, w * .5), b(1, .1), b(tip, w * .2), b(-.04, w * .2)], 'w')
+    p.tone([b(-.04, -w * .34), b(tip, -w * .34), b(1, -.1), b(tip, -w * 1.3), b(-.04, -w * 1.3)], 'u')
+    if i in (1, 2, 3):
+        p.tone([b(0, .6), b(tip * .9, .5), b(tip * .94, 0), b(tip * .9, -.5), b(0, -.6)], 's' if i == 1 else 'q')
     parts.append(p)
-    q = Part(cv, 'mouth', edge=None, crease=False)      # where it comes from it is dark
-    q.fill(curve([(11 * math.cos(TAU * m / 12), 5.6 * math.sin(TAU * m / 12) - 1) for m in range(12)], n=2), 'n')
-    ox = [(xx, yy) for xx in range(cv.w) for yy in range(cv.h) if parts[-1].mask.getpixel((xx, yy)) and (xx + .5 - cv.cx) * x + (cv.gy - .5 - yy) * z < 3]
-    for xy in ox:                                       # (its root is under the ground)
-        parts[-1].mask.putpixel(xy, 0)
+    q = Part(cv, 'mouth', edge='l', crease=False)       # where it comes from the ground has broken, and it is dark in there
+    q.fill([(9.4 * c * math.cos(TAU * m / 11), 4.7 * c * math.sin(TAU * m / 11) - 1) for m, c in enumerate((1.1, .74, 1, .8, 1.16, .78, 1.05, .72, 1.12, .84, .96))], 'n')
+    for xx in range(cv.w):                              # (its root is under the ground)
+        for yy in range(cv.h):
+            X, Z = xx + .5 - cv.cx, cv.gy - .5 - yy
+            for m in parts:
+                if m.mask.getpixel((xx, yy)) and Z < -1.6 * math.sqrt(max(0, 1 - (X / 9) ** 2)) - (0 if abs(X) < 9 else -3):
+                    m.mask.putpixel((xx, yy), 0)
     return cell(cv, [q, *parts], least=())
+
+
+# ---- what his cut leaves in the air
+SWEEP, ROUND, LIES = 100, 75, .62                   # px over the ground; degrees to each side; so flat lies the ground there
+FRONTS = (-.12, .5), (-.06, .9), (.08, 1.03), (.2, 1.04), (.34, 1.04)                      # where on its way it begins, and how far it has come
+DEEP = 78, 80, 66, 48, 30
+
+
+def splits(x, y, w, h, seed):
+    """Which piece of it that place is on, and how far from where that ends."""
+    gx, gy, best = int(x // w), int(y // h), []
+    for a in range(-2, 3):
+        for b in range(-2, 3):
+            sx, sy = (gx + a + mess(gx + a, gy + b, seed)) * w, (gy + b + mess(gx + a, gy + b, seed + 1)) * h
+            best.append((math.hypot(x - sx, (y - sy) * w / h), gx + a, gy + b))
+    best.sort()
+    return (best[0][1], best[0][2]), best[1][0] - best[0][0]
+
+
+def sweep(k, back, i):
+    """It tears the air open, from his right to his left (and back again): black fire along its edge, and behind that one looks into the Night. Then it breaks, as all of it does."""
+    w, h, cx, cy = 232, 152, 116, 80
+    im = Image.new('RGBA', (w, h))
+    way, half, (t0, t1), deep = TAU * k / 8, math.radians(ROUND), FRONTS[i], DEEP[i]
+    rnd = random.Random(k * 5 + back)
+    licks, at = [], .02
+    while at < 1:                                       # tongues that stand off its edge, and lean back
+        licks.append((at, rnd.choice((5, 7, 10, 11.5)), rnd.uniform(.022, .034)))
+        at += rnd.uniform(.05, .11)
+    there = {}
+    for y in range(h):
+        for x in range(w):
+            gx, gy = x + .5 - cx, (y + .5 - cy) / LIES
+            r = math.hypot(gx, gy)
+            if r > SWEEP + 11 or r < 12:
+                continue
+            a = (math.atan2(gy, gx) - way + math.pi) % TAU - math.pi
+            u = (1 + (a if back else -a) / half) / 2
+            v = (u - t0) / (t1 - t0)
+            if not 0 <= u <= 1 or not 0 <= v <= 1:
+                continue
+            body = deep * v ** .75 * (min(1, (1 - v) / .05 + .9) if i < 2 else min(1, (1 - v) / .3 + .25))
+            d = SWEEP - 8 - r
+            if d < 0:                                   # its edge burns
+                for p, long, wide in licks if i < 4 else ():
+                    q = -d / (long * min(1, v * 2.4 + .1))
+                    if q < 1 and abs(u - p + q * q * .075) < wide * (1 - q) ** .7:
+                        there[x, y] = 'V' if q > .25 else 'B'
+                        break
+                continue
+            if d > body:
+                continue
+            if i >= 2:
+                piece, gap = splits(gx + 400, gy + 400, 19 + 2 * i, 19 + 2 * i, 3 + k)
+                if gap < (0, 0, 1.4, 4.6, 8)[i] or i > 2 and mess(*piece, 9) < (.18, .5)[i - 3]:
+                    continue
+            there[x, y] = 'X' if d < 1.6 and v > .25 and i < 3 else 'W' if d < 3.4 and i < 4 else 'V' if d < 6.6 * (.4 + .6 * v) and i < 3 else 'W' if body - d < 1.8 and i < 3 else 'n'
+    px = im.load()
+    for (x, y), ch in there.items():
+        if ch in 'nV' and any((x + p, y + q) not in there for p, q in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            ch = 'W' if i < 3 else 'l' if i == 3 else 'R'
+        px[x, y] = (*PAL[ch], 255)
+    return window(im)
+
+
+# ---- his foot, with all that weighs on him
+BREAKS = 44, 92                                     # px over the ground
+
+
+def quake(k, i):
+    """The field breaks up along lines that were in it: slab by slab it leaps, those further out later, and between them one sees into the Night. They fall back into their places; the cracks stay."""
+    w, h, cx, cy, far, size = 232, 152, 116, 98, BREAKS[k], (17, 25)[k]
+    im = Image.new('RGBA', (w, h))
+    px, cells = im.load(), {}
+    for y in range(cy - far // 2 - 14, cy + far // 2 + 15):
+        for x in range(cx - far - 14, cx + far + 14):
+            piece, gap = splits(x + .5 - cx + 400, (y + .5 - cy) * 2 + 400, size, size, 5 + k)
+            cells.setdefault(piece, []).append((x, y, gap))
+
+    def put(x, y, ch):
+        if 0 <= x < w and 0 <= y < h:
+            px[x, y] = (*PAL[ch], 255)
+    slabs, open_ = [], set()
+    for piece, all_ in cells.items():
+        mx, my = sum(q[0] for q in all_) / len(all_) - cx, (sum(q[1] for q in all_) / len(all_) - cy) * 2
+        r = math.hypot(mx, my) / far
+        if r > .93:
+            continue
+        t = i + .6 - 2.3 * r                            # (its own time)
+        up = (13, 23)[k] * (.7 + .7 * mess(*piece, 31)) * math.sin(math.pi * clamp(t / 4.8, 0, 1)) * (.3 + .8 * math.sin(math.pi * .85 * r))                  # (round him, and not so much where he stands)
+        if t > 0:
+            slabs.append((my, mx, all_, up, t))
+        if up > 1:
+            open_ |= {(x, y) for x, y, _ in all_}
+    for x, y in open_:                                  # what is under it
+        put(x, y, 'n')
+    for x, y in open_:
+        if any((x + a, y + b) not in open_ for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            put(x, y, 'X' if i < 1 else 'W' if i < 3 else 'l')
+    for my, mx, all_, up, t in sorted(slabs, key=lambda q: q[0]):
+        if up <= 1:                                     # it lies there again, a little askew
+            for x, y, gap in all_:
+                if gap < (1.5 if i < 7 else .9):
+                    put(x, y, 'n' if i < 7 else 'P')
+                elif gap < 2.6 and mess(x // 5, y // 3, 2) < .6:
+                    put(x, y, '&' if (x - cx - mx) + (y - cy - my / 2) < 0 else '#')
+            continue
+        d = math.hypot(mx, my) or 1
+        lean = up * .9 / size * (1 if t < 3 else .5)
+        own, top = {(x, y) for x, y, gap in all_ if gap > 1.4}, set()
+
+        def lifted(x, y):                               # (its inner edge goes up first)
+            return y - near(up - lean * ((x - cx - mx) * mx + ((y - cy) * 2 - my) * my) / d)
+        for x, y in own:
+            to = lifted(x, y)
+            top |= {(x, q) for q in range(to, max(to + 1, lifted(x, y + 1) if (x, y + 1) in own else 0))}
+        rows = {}
+        for x, y in top:
+            rows.setdefault(x, []).append(y)
+        for x, ys in rows.items():                      # how thick it is
+            for q in range(1, 6):
+                put(x, max(ys) + q, 'o' if q == 5 else ('W' if i < 3 else 'Q') if q == 4 and up > 5 and i < 5 else '@')
+        flat_ = '$' if mx * .6 + my * .8 > 0 else '#'   # (tipped towards the light, or away from it)
+        edge_on = sum(max(ys) - min(ys) + 1 for ys in rows.values()) < 3.4 * len(rows)
+        for x, ys in rows.items():
+            for y in range(min(ys), max(ys) + 1):
+                put(x, y, '&' if y == min(ys) or (x - 1) not in rows and not edge_on else '@' if edge_on or y == max(ys) or (x + 1) not in rows else flat_)
+    rnd = random.Random(9 + k)
+    for n in range((12, 30)[k]):                        # crumbs of it, and splinters of the Night
+        a, v, high = TAU * (n + rnd.random() * .7) / (12, 30)[k], rnd.uniform(.08, .2) * far, rnd.uniform(6, 11) * (.8 + .25 * k)
+        t, b = i + .5, rnd.choice((1, 2, 2, 3))
+        x, y, z = v * t * math.cos(a), v * t * math.sin(a), high * t - 1.5 * t * t
+        if z < 0 or math.hypot(x, y) > far * 1.1:
+            continue
+        for q in range(b):
+            for p in range(b):
+                put(near(cx + x) + p, near(cy + .5 * y - z) + q, ('m' if p + q == 0 else 'R' if p + q < b else 'Q') if n % 2 else ('&' if q == 0 else '#'))
+    return window(im)
 
 
 # ---- the helm in two
@@ -308,175 +455,6 @@ def helm(row, i):
     return cell(cv, [p], least=())
 
 
-# ---- the field
-EARTH = {'0': (52, 46, 66), '1': (68, 61, 82), '2': (82, 75, 95), '3': (94, 86, 106), '4': (111, 102, 121), '5': (134, 124, 140), '6': (158, 148, 158)}
-STONE = {'0': (14, 11, 23), '1': (25, 20, 38), '2': (39, 33, 56), '3': (58, 50, 80), '4': (86, 76, 112), '5': (124, 112, 154)}
-AIR = [(34, 30, 46), (43, 38, 56), (54, 48, 68), (66, 59, 80), (79, 71, 91)]
-
-
-def mess(*n):
-    k = 7
-    for q in n:
-        k = (k * 1103515245 + int(q) * 12345 + 1013) & 0x7fffffff
-    return (k >> 8) % 10007 / 10007
-
-
-def swell(x, y):
-    return math.sin(x * .031 + y * .022 + 1) + .8 * math.sin(x * .017 - y * .051 + 2.2) + .5 * math.sin(x * .061 + y * .083)
-
-
-def split(x, y):
-    """How near that place is to where the ground has cracked: 0 on the line."""
-    gx, gy, best = x // 34, y // 17, []
-    for a in range(-2, 3):
-        for b in range(-2, 3):
-            sx, sy = (gx + a + .5 * ((gy + b) % 2) + .9 * mess(gx + a, gy + b, 1)) * 34, (gy + b + .95 * mess(gx + a, gy + b, 2)) * 17
-            best.append(math.hypot(x - sx, (y - sy) * 2))
-    best.sort()
-    return best[1] - best[0]
-
-
-TREES = [(18, 1.0, 1), (43, .7, 2), (196, .8, 3), (222, 1.15, 4), (61, .5, 5), (180, .46, 6)]
-
-
-def tree(px, x, big, seed):
-    """Far away, and bare."""
-    rnd = random.Random(seed)
-
-    def grow(x, y, a, long, thick):
-        for m in range(int(long)):
-            X, Y = near(x + m * math.cos(a)), near(y - m * math.sin(a))
-            for t in range(thick):
-                if 0 <= X + t < W and 0 <= Y < H:
-                    px[X + t, Y] = (*(36, 31, 48), 255)
-        if long > 3:
-            for s in (-1, 1):
-                grow(x + long * math.cos(a), y - long * math.sin(a), a + s * rnd.uniform(.3, .8), long * rnd.uniform(.55, .75), 1)
-    grow(x, FAR + 1, math.pi / 2 + rnd.uniform(-.12, .12), 9 * big, 2 if big > .8 else 1)
-
-
-BOOT = ['.111.', '11111', '11111', '11111', '.1111', '..44.', '.111.', '.111.', '..44.']
-OLD = [(120 + 9 * math.sin(m * .42) * min(1, m / 5), 98 + m * 12.4, m % 2) for m in range(17)]                                                     # his steps, on his way there: the left, the right
-
-
-def ground(k):
-    im = Image.new('RGBA', (W, H))
-    px = im.load()
-    for y in range(H):
-        for x in range(W):
-            lip = FAR + near(1.2 * math.sin(x * .06 + 1) + .7 * math.sin(x * .17))
-            if y < lip:
-                hill = FAR - 9 - 4 * math.sin(x * .024 + .6) - 2 * math.sin(x * .071)
-                if y >= hill:
-                    c = (47, 42, 60) if y > hill + 1 else (60, 53, 74)
-                else:
-                    j = y / 34 * 4.6 + .7 * math.sin(x * .021 + y * .06) + .3 * math.sin(x * .05 + 2)
-                    c = AIR[clamp(int(j), 0, 4)]
-                px[x, y] = (*c, 255)
-                continue
-            s = swell(x, y)
-            ch = '3' if s > .75 else '2' if s > -1.05 else '1'
-            if y < lip + 2:
-                ch = '4' if y == lip else '3'
-            if math.sin(x * .043 + 2) + math.sin(y * .067 + x * .02) + .4 * s > -.1:                                                               # it has dried up, and cracked
-                d = split(x, y)
-                if d < 1.5:
-                    ch = '0' if d < .7 and s < .2 else '1'
-                elif split(x, y - 1) < 1.5 and y > lip + 3:
-                    ch = {'1': '2', '2': '3', '3': '4'}[ch]
-            px[x, y] = (*EARTH[ch], 255)
-    for x, big, seed in TREES:
-        tree(px, x, big, seed)
-    for x, y, left in OLD:                              # one man went there
-        for b, line in enumerate(BOOT):
-            for a, ch in enumerate(line[::-1] if left else line):
-                q = near(x + (-7 if left else 3)) + a, near(y) + b
-                if ch in EARTH and q[1] < H:
-                    px[q] = (*EARTH[ch], 255)
-    rnd = random.Random(8)
-    for n in range(64):                                 # what is left of the grass
-        x, y = rnd.randrange(6, W - 6), rnd.randrange(FAR + 8, H - 2)
-        if abs(x - 120) < 62 and y < GATE + 8 or any(abs(x - a) < 11 and abs(y - b) < 8 for a, b, _ in OLD):
-            continue
-        for m in range(rnd.choice((2, 3, 4, 5))):
-            lean, high = rnd.uniform(-.7, .7), rnd.randrange(3, 7)
-            for h in range(high):
-                q = near(x + m * 1.6 - 3 + lean * h * h / high), y - h
-                if 0 <= q[0] < W and q[1] > 0:
-                    px[q] = (*EARTH['6' if h > high - 2 else '5' if h else '1'], 255)
-    for n in range(26):                                 # and stones
-        x, y, r = rnd.randrange(4, W - 6), rnd.randrange(FAR + 14, H - 4), rnd.choice((1.6, 2.2, 3))
-        if abs(x - 120) < 56 and y < GATE + 6 or any(abs(x - a) < 11 and abs(y - b) < 8 for a, b, _ in OLD):
-            continue
-        for a in range(-4, 5):
-            for b in range(-3, 4):
-                if math.hypot(a / 1.4, b) < r and 0 <= x + a < W and 0 <= y + b < H:
-                    px[x + a, y + b] = (*EARTH['5' if a + b < -r * .7 else '4' if a + b < r * .4 else '1'], 255)
-    if k == 0:                                          # what light there is comes out of the gate
-        for y in range(GATE - 3, GATE + 40):
-            for x in range(50, 190):
-                d = math.hypot((x - 120) / (24 + (y - GATE) * .8), (y - GATE) / 36) + .07 * math.sin(x * .19 + y * .1) + .05 * math.sin(x * .43 - y * .3)
-                if d < 1:
-                    r, g, b, _ = px[x, y]
-                    much = 1 if d < .45 else .62 if d < .74 else .3
-                    px[x, y] = (near(r * (1 - .1 * much)), near(g * (1 - .13 * much)), min(255, near(b * (1 + .17 * much))), 255)
-    gate(im, k)
-    return im
-
-
-def gate(im, k):
-    """Black stone, older than the field: two that stand, one that lies on them. It has a sun on it, and that has gone down."""
-    cv = Canvas(W, H + 40, 0, H)
-    ink = {**{a: STONE[b] for a, b in zip('abcdef', '012345')}, 'n': NIGHT, 'l': PAL['l'], 'm': PAL['m'], 'o': (9, 7, 16), 'P': PAL['P'], 'Q': PAL['Q']}
-
-    def z(pts):
-        return [(x, H - y) for x, y in pts]
-    parts = []
-    if k == 0:
-        p = Part(cv, 'mouth', edge='l', crease=False)
-        p.fill(z([(94, 90), (92, 60), (95, 34), (97, 18), (143, 18), (146, 36), (148, 62), (146, 90)]), 'n')
-        parts.append(p)
-        p = Part(cv, 'spill', edge='l', crease=False)
-        p.fill(curve(z([(90, 88), (102, 84), (138, 84), (151, 88), (146, 93), (132, 95), (124, 98), (112, 95), (98, 94)]), n=4), 'n')
-        parts.append(p)
-
-    def stone(name, whole, lights):
-        p = Part(cv, name, edge='o')
-        p.fill(z(whole), 'c')
-        for ch, pts in lights:
-            p.tone(z(pts), ch)
-        parts.append(p)
-        return p
-    left = stone('left', [(69, 92), (72, 64), (70, 40), (76, 14), (95, 13), (98, 38), (95, 62), (98, 92)],
-                 [('d', [(66, 94), (70, 62), (67, 40), (74, 10), (84, 10), (80, 40), (83, 62), (79, 94)]), ('e', [(66, 60), (69, 40), (73, 10), (77, 10), (73, 40), (75, 58), (70, 64)]), ('b', [(92, 10), (89, 40), (92, 64), (90, 94), (101, 94), (101, 10)]),
-                  ('b', [(79, 94), (83, 80), (91, 76), (91, 94)])])
-    right = stone('right', [(143, 92), (146, 62), (142, 38), (145, 13), (164, 14), (170, 42), (167, 66), (172, 92)],
-                  [('d', [(140, 94), (143, 62), (139, 38), (142, 10), (150, 10), (148, 38), (152, 64), (149, 94)]), ('e', [(140, 38), (143, 12), (146, 12), (144, 38), (147, 62), (143, 62)]), ('b', [(160, 10), (161, 42), (158, 66), (162, 94), (176, 94), (176, 10)]),
-                   ('a', [(166, 40), (163, 66), (168, 94), (176, 94), (176, 40)])])
-    for p, lines in ((left, [[(80, 30), (86, 36), (83, 46), (90, 52)], [(74, 70), (81, 74), (80, 84)]]), (right, [[(156, 24), (152, 34), (158, 42)], [(150, 70), (157, 72), (161, 80), (156, 88)]])):
-        for ln in lines:
-            p.line(z(ln), 'a')
-    top = stone('lintel', [(60, 20), (57, 9), (64, 2), (92, 3), (112, -1), (150, 1), (176, 4), (184, 11), (180, 21), (150, 19), (122, 22), (90, 19)],
-                [('d', [(54, 12), (56, -4), (190, -4), (188, 8), (150, 7), (112, 6), (90, 10), (66, 9)]), ('e', [(54, 6), (56, -6), (170, -6), (168, 3), (112, 2), (92, 6), (66, 5)]), ('b', [(56, 22), (90, 15), (122, 18), (150, 15), (184, 16), (184, 26), (56, 26)])])
-    for ln in ([(134, 0), (131, 7), (136, 12), (132, 21)], [(76, 3), (79, 10), (75, 19)]):
-        top.line(z(ln), 'a')
-    for m in range(26):                                 # the sun on it is carved, and it hangs down
-        a = math.pi * m / 25
-        top.dot(108 + 7 * math.cos(a), H - (8 + 5 * math.sin(a)), 'b')
-        top.dot(108 + 7 * math.cos(a), H - (9 + 5 * math.sin(a)), 'e')
-    for a in (0, .52, 1.05, 1.57, 2.09, 2.62, 3.14):
-        for r in (9, 10):
-            top.dot(108 + r * math.cos(a), H - (8 + .72 * r * math.sin(a)), 'b')
-    for x, y, r in ((64, 92, 5), (76, 95, 3.4), (175, 93, 4.6), (166, 96, 3), (182, 95, 2.6), (99, 94, 2.6)):                                            # what has come off it
-        p = Part(cv, 'rubble', edge='o')
-        p.fill(z([(x - r * 1.2, y + r * .5), (x - r * .9, y - r * .6), (x + r * .1, y - r), (x + r * 1.1, y - r * .2), (x + r, y + r * .6)]), 'c')
-        p.tone(z([(x - r * 1.4, y - r * .1), (x - r * .9, y - r), (x + r * .2, y - r * 1.4), (x + r * .3, y - r * .4), (x - r * .3, y)]), 'e')
-        parts.append(p)
-    got = flat(compose(parts, {**{a: b for a, b in zip('bcdef', 'aabcd')}, 'a': 'o', 'n': 'n', 'l': 'l'}, least=()), ink).crop((0, 0, W, H))
-    im.alpha_composite(got)
-    window(im)
-
-
 # ---- his page, and his words
 def six():
     """What he found out too late: six pairs of footprints, round one light."""
@@ -509,12 +487,14 @@ def word(row, i):
 
 
 ROWS = {
-    'ground': [[(ground, k)] for k in range(2)],
+    'ground': [[(field.ground, k)] for k in range(2)],
     'stars': [[(stars, i) for i in range(6)]],
-    'shard': [[(shard, r, i) for i in range(8)] for r in range(3)],
-    'smash': [[(smash, i) for i in range(8)]],
-    'pool': [[(pool, r, i) for i in range(12)] for r in range(2)],
+    'shard': [[(shard, r, i) for i in range(8)] for r in range(5)],
+    'smash': [[(smash, r, i) for i in range(8)] for r in range(2)],
+    'pool': [[(pool, r % 2, i, r > 1) for i in range(12)] for r in range(4)],
     'blade': [[(blade, i, k) for k in range(16)] for i in range(5)],
+    'sweep': [[(sweep, k, b, i) for b in range(2) for i in range(5)] for k in range(8)],
+    'quake': [[(quake, k, i) for i in range(8)] for k in range(2)],
     'load': [[(load, r, k) for k in range(8)] for r in range(2)],
     'helm': [[(helm, r, i) for i in range(6)] for r in range(2)],
     'page': [[(page, i) for i in range(6)]],

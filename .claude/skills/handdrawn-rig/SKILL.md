@@ -817,6 +817,9 @@ glass and all the rest of its fight, `freed.py` the small one.
   and his gait, and sees what has changed.
 - **Weight is a posture.** His back is bent, his head pushed forward by what lies on his neck, his feet wide apart, one hand up at the edge. Atlas and the porters of Nepal stand like that. Drawn upright
   with the same crag over him, he only wore a hat.
+- **A sword that drags on the ground lies on it.** Its point went below his feet, and the ground's line cut it flat; planted, it ended in a straight edge; in a wind-up it vanished behind his back or was seen edge-on. Count
+  in every drawing how much of the blade one sees (its own mask, against its full length), and give each view its own angle where that falls: the point lies on the ground, broken earth stands round what is stuck in it.
+- **More of it, not a bigger one.** A sword three times as long as his came out of the pools at first. Ten of the true size, one after the other along the same strip, are stronger, and it is still his.
 - **A window is a rule, not a colour.** A pixel with an alpha of one half is a hole, and in every hole one sees the same stars, by where it is on the *screen*, so they stand still while he walks by.
   That alone says that the pieces, the pools, the gate and he are one. Everything drawn has an alpha of 0 or 255, and a test counts it. On the page `getImageData` throws when the page is opened from
   the disk: a cell drawn onto itself four times with `destination-in` keeps what is solid, with `source-over` it fills up, and the difference is the holes.
@@ -1118,9 +1121,10 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - 2026-12-25: the Codex Guardian drawn anew: 104 drawings a view, 832 in all (idle 8, glide 8, bid_windup 4, bid 5, write 6, read_windup 3, read 6, melt 5, pool 6, rise 6, turn_windup 4, turn 6,
   clap_windup 4, clap 6, jab_windup 2, jab 3, slap_windup 3, slap 5, death 14), in the game and on the page (cell 144, seven pages), with the Empty Pedestal (idle 16, shake 20). A fight of its own: Dot Dot Dot, Crossed Out,
   Between the Lines, In the Margin, Paper Cut, Turn the Page. "Has big hands but no melee attacks?", "the snail is quite useless" (2026-12-27): now it jabs, slaps and claps, and the snails roll.
-- 2026-12-25: the Hollow Keeper of Chapter 21 drawn anew: 139 drawings a view, 1112 in all (idle 8, walk 12, kneel 6, shrug_windup 3, shrug 5, cut_windup 3, cut 5, stab_windup 3, stab 4, reel 4,
-  all of these also with his head bare, split 8, lift_windup 4, lift 4, fell 5, burst 4, lamp_windup 4, lamp 4), in the game and on the page (cell 168, nine pages). A fight of his own: Pieces of the
-  Night, Flare Slash, The Hollow Gate, A Heavy Step, Carry This, and it takes six. Waiting for the verdict.
+- 2026-12-25: the Hollow Keeper of Chapter 21 drawn anew: 165 drawings a view, 1320 in all (idle 8, walk 10, run 6, brake 2, kneel 6, shrug_windup 3, shrug 5, cut_windup 3, cut 5, back 4, stab_windup 3, stab 4,
+  reel 4, all of these also with his head bare, chop_windup 2, chop 4, split 8, lift_windup 4, lift 4, fell 5, burst 4, lamp_windup 4, lamp 4), in the game and on the page (cell 168, twelve pages). A fight of his
+  own: Pieces of the Night, Flare Slash, The Hollow Gate, A Heavy Step, Carry This, and it takes six. "In some frames his blade is being cut off", "his moves are too slow" (2026-12-27): now he runs, cuts
+  back and splits the ground, and his blade is whole in every drawing.
 - 2026-12-25: Lio's Doubt drawn anew, in three sizes: 240 drawings a view, 1920 in all (big, and smaller as `mid_`: idle 8, walk 8, okay 7, second 11, other 11, toss 8, go 16, trip 11, hide 7, leave 7,
   reel 6; swell 4, grow 6, mid_shrink 6, small_shrink 6; small_idle 8, small_walk 6, small_offer 4), in the game and on the page (cell 140, ten pages), with Lio at Sixteen (idle 16, shake 26).
   A fight of his own: They'll Leave, Okay Okay Okay, Second Thoughts, Burnt Cake, Don't Go, Don't Look, and it ends with a hug. Waiting for the verdict.

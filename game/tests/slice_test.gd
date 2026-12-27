@@ -4262,21 +4262,24 @@ func vanguard() -> void:
 	await frames(2)
 	check(golden.call().size() == 1 and v.rows.size() == 1, "one half goes down, and the other comes on")
 	golden.call()[0].take_hit(10, hero.position, blow)
-	await until(func(): return there.call().is_empty(), 140)
-	await until(func(): return golden.call().size() == 2 and there.call().size() == Ranks.Waves.PLACES - Ranks.Waves.GAP, 260)
+	await until(func(): return v.came >= 2 and golden.call().size() == 2, 260)
+	var far := absf((gap.call()[0] + gap.call()[1]) / 2.0 - was)
+	await until(func(): return it.hp == 1, 90)
 	check(it.hp == 1 and not it.dead, "(he doesn't die down there)")
 	it.hp = it.max_hp / 2
-	var far := absf((gap.call()[0] + gap.call()[1]) / 2.0 - was)
 	check(far >= 48.0 and far <= 112.0, "in the next one it is somewhere else, but not too far (%d px)" % far)
+	var came := 0                                      # (when he comes they may be gone already)
 	for i in 700:                                      # (all but the last of them)
 		await get_tree().physics_frame
+		if is_instance_valid(v):
+			came = v.came
 		for m in golden.call():
 			if not m.rank.to_him:
 				m.take_hit(10, hero.position, blow)
 		if it.state == "comes":
 			break
 	check(it.position.x == 120.0 and it.position.y >= Ranks.Waves.RISES and it.sprite.visible, "out of the last of them he comes up")
-	check(v.came == 4 and it.marker.holds(it.position + Vector2(50, 0)), "(there were four; and round him it is red)")
+	check(came == 4 and it.marker.holds(it.position + Vector2(50, 0)), "(there were four; and round him it is red)")
 	hero.position = it.position + Vector2(40, 8)
 	hero.safe_until = 0
 	hero.hp = 1000
@@ -5754,7 +5757,8 @@ func gate() -> void:
 	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
 	var all := func(kind) -> Array: return get_tree().get_nodes_in_group("burden").filter(func(n): return not n.is_queued_for_deletion() and is_instance_of(n, kind))
 	var pools := func() -> Array: return Burden.Pool.all(he)
-	check(Drift.columns(here).all(func(c): return c.size.x > 32 or c.size.y > 32), "a dead field has no broken columns")
+	check(Stage.of("keeper-21") == Stage.WIDE and he.field.texture.get_size() == Vector2(800, 800) and he.field.position + he.field.offset == Stage.PICTURE, "his field lies on its side, as the screen does,")
+	check(Drift.columns(here).all(func(c): return c.size.x > 32 or c.size.y > 32), "and it has no broken columns")
 	await until(func(): return he.state_at >= 0, 300)
 	await frames(2)
 	check(he.state == "waits" and not he.sprite.visible and not he.is_in_group("foe") and he.field.frame == 0, "a gate that is full of the Night, and nobody there")
@@ -5779,13 +5783,14 @@ func gate() -> void:
 
 	var stands := func(his: Vector2, half := 0) -> void:   # as at the beginning of a move
 		he._clears()
-		for g in ["burden", "pools", "halves"]:
+		for g in ["burden", "pools", "halves", "cracks"]:
 			for n in get_tree().get_nodes_in_group(g):
 				n.remove_from_group(g)
 				n.queue_free()
 		he.back.gives()
 		he.position = Vector2(120, 170)
 		he.bare = half == 1
+		he.rest_ms = HollowKeeper.RESTS[half]
 		he.hp = he.max_hp if half == 0 else roundi(he.max_hp * 0.55)
 		he.turn_i = 0
 		he.near_for = 0.0
@@ -5837,42 +5842,48 @@ func gate() -> void:
 
 	# Pieces of the Night
 	does.call("shrug", Vector2(120, 235))
-	await until(func(): return all.call(Burden.Piece).size() == 2, 90)
+	await until(func(): return all.call(Burden.Piece).size() == 5, 90)
 	var p: Array = all.call(Burden.Piece)
 	var at0: Vector2 = p[0].position
-	var at1: Vector2 = p[1].position
-	check(p.size() == HollowKeeper.PIECES[0] and p[0].ring.holds(hero.position) and p[1].due - p[0].due == HollowKeeper.NEXT[0] and hero.hp == 1000, "two come loose, and one sees where they will fall")
-	check(Lesson.far(at0, at1) > 30.0 and at0.distance_to(at1) < 54.0 and not p[0].feet.live, "not far from each other (%d px)" % at0.distance_to(at1))
+	check(p.size() == HollowKeeper.PIECES[0] and p[0].ring.holds(hero.position) and p[1].due - p[0].due == HollowKeeper.NEXT[0] and hero.hp == 1000 and p[0].ring.radius >= 46.0, "five come loose, and one sees where they will fall")
+	check(p.all(func(x): return x.bits.size() == 5 and x.bits.all(func(b): return x.ring.holds(b.position))) and not p[0].feet.live, "each with splinters all over its ring")
 	check(Lesson.far(at0, hero.position) > Lesson.Feet.ROOM and Lesson.far(at0, hero.position) < 26.0, "the first of them a step from Lio: he can't just stand there (%d px)" % Lesson.far(at0, hero.position))
-	hero.position = at0 + Vector2(20 if at1.x < at0.x else -20, 0)
+	hero.position = at0 + Vector2(20 if at0.x < 120.0 else -20, 0)
 	await until(func(): return hero.hp < 1000, 120)
 	check(hero.hp == 1000 - harm.call("piece") and pools.call().size() == 1 and pools.call()[0].position == at0, "beside the footprints it hits him (%d), and it leaves a pool," % (1000 - hero.hp))
-	hero.position = Vector2(30, 140)
 	hero.safe_until = never
-	await until(func(): return all.call(Burden.Piece).is_empty(), 90)
-	check(pools.call().size() == 2 and pools.call()[1].position == at1, "and so does the other one")
+	await until(func(): return all.call(Burden.Piece).is_empty(), 200)
+	check(pools.call().size() == 5, "and so does every other one (%d)" % pools.call().size())
 	var bad := []
 	for i in 40:
-		stands.call(Vector2(randf_range(6, 234), randf_range(96, 302)))
-		he.position = Vector2(randf_range(30, 210), randf_range(120, 284)).round()
+		stands.call(Vector2(randf_range(-74, 314), randf_range(96, 302)))
+		he.position = Vector2(randf_range(-52, 292), randf_range(106, 284)).round()
 		he.bare = i % 2 == 1
 		he._throws_off(hero)
 		p = all.call(Burden.Piece)
+		if p.size() != HollowKeeper.PIECES[i % 2] or Lesson.far(p[0].position, p[-1].position) > 76.0:
+			bad.append([p.size(), Lesson.far(p[0].position, p[-1].position)])
 		for k in p.size():
-			if not Burden.FALLS.grow(1).has_point(p[k].position) or Lesson.far(p[k].position, he.position) < 24.0 or k > 0 and (Lesson.far(p[k].position, p[k - 1].position) < 28.0 or p[k].position.distance_to(p[k - 1].position) > [54.0, 60.0][i % 2]):
-				bad.append([p[k].position, p[k - 1].position, he.position])
-	check(bad.is_empty(), "wherever the two of them stand: on the field, not under him, and never too far to walk from one to the next %s" % [bad.slice(0, 4)])
+			if not Burden.FALLS.grow(1).has_point(p[k].position) or Lesson.far(p[k].position, he.position) < 24.0:
+				bad.append([p[k].position, he.position])
+			for q in k:
+				if Lesson.far(p[k].position, p[q].position) < 34.0:
+					bad.append([p[k].position, p[q].position])
+	check(bad.is_empty(), "wherever the two of them stand: on the field, not under him, not on one another, and the last one near the first %s" % [bad.slice(0, 4)])
 	does.call("shrug", Vector2(120, 235))
-	await until(func(): return all.call(Burden.Piece).size() == 2, 90)
+	await until(func(): return all.call(Burden.Piece).size() == 5, 90)
 	p = all.call(Burden.Piece)
-	at1 = p[1].position
+	var at1: Vector2 = p[-1].position
+	he._rest(1000000)
 	hero.position = p[0].position
+	for x in p.slice(1, 4):
+		x.calls_off()
 	await until(func(): return he.back.many == 1, 120)
 	await frames(2)
 	check(he.back.many == 1 and he.back.visible and hero.hp == 1000 and pools.call().is_empty(), "whoever stands in them has it on his own back,")
 	await walks.call(at1)
-	await until(func(): return he.back.many == 2, 60)
-	check(he.back.many == 2 and hero.hp == 1000 and pools.call().is_empty(), "there is time to walk to the next one, and he can carry two;")
+	await until(func(): return he.back.many == 2, 90)
+	check(he.back.many == 2 and hero.hp == 1000 and pools.call().is_empty(), "there is time to walk to the last one, and he can carry two;")
 	he._breaks_off()
 	he._rest(1000000)
 	await frames(20)
@@ -5892,24 +5903,37 @@ func gate() -> void:
 		if n == 2:
 			await until(func(): return he.state == "kneels", 60)
 			hero.hp = 1000
+			hero.position = Vector2(120, 198)
 		full = he.hp
 		he.take_hit(40, hero.position, blow)
 		check(full - he.hp == [50, 64][n - 1], "%s it hurts him more (%d)" % [["as he staggers", "on his knee"][n - 1], full - he.hp])
 		var t0 := Game.now()
 		await until(func(): return he.state == "rest", 240)
-		check(Game.now() - t0 > [500, 1900][n - 1], "(for %d ms)" % (Game.now() - t0))
+		check(Game.now() - t0 > [500, 1600][n - 1], "(for %d ms)" % (Game.now() - t0))
+		if n == 2:
+			check(hero.hp == 1000 - harm.call("step"), "and as he gets up his foot comes down (%d)" % (1000 - hero.hp))
 	does.call("cut", Vector2(120, 198))
 	await frames(10)
-	check(he.marker.visible and all.call(Burden.Wave).size() == 1, "(he is about to strike)")
+	check(he.red.visible and all.call(Burden.Wave).size() == 1, "(he is about to strike)")
 	he.back.takes()
 	he.take_hit(40, hero.position, blow)
-	check(he.state == "reels" and not he.marker.visible and all.call(Burden.Wave).is_empty(), "what he was about to do is off")
+	check(he.state == "reels" and not he.red.visible and all.call(Burden.Wave).is_empty(), "what he was about to do is off")
+	does.call("cut", Vector2(120, 210))
+	hero.safe_until = never
+	await until(func(): return he.state in ["follows", "back_waits"], 90)
+	he.back.takes()
+	he.take_hit(40, hero.position, blow)
+	check(he.state in ["follows", "back_waits"] and he.back.many == 0, "but once he has begun one of them doesn't stop him (%s):" % he.state)
+	he.back.takes()
+	he.back.takes()
+	he.take_hit(40, hero.position, blow)
+	check(he.state == "gives_way" and not he.red.visible and all.call(Burden.Wave).all(func(w): return w.shown.visible), "two of them do")
 
 	# the pools
 	stands.call(Vector2(120, 235))
-	for i in 7:
-		Burden.Pool.opens(here, Vector2(30 + 28 * i, 130 + 40 * (i % 3)))
-	check(pools.call().size() == Burden.Pool.MOST and pools.call()[0].position == Vector2(58, 170), "six pools at the most: the oldest closes")
+	for i in 10:
+		Burden.Pool.opens(here, Vector2(-60 + 38 * i, 130 + 40 * (i % 3)))
+	check(pools.call().size() == Burden.Pool.MOST and Burden.Pool.MOST == 8 and pools.call()[0].position == Vector2(16, 210), "eight pools at the most: the oldest closes (%d)" % pools.call().size())
 	var last: Burden.Pool = pools.call()[-1]
 	check(Burden.Pool.opens(here, last.position + Vector2(8, 4)) == last and pools.call().size() == Burden.Pool.MOST, "what falls into one is one with it")
 	await until(func(): return pools.call().is_empty(), 900)
@@ -5917,41 +5941,54 @@ func gate() -> void:
 
 	# The Hollow Gate
 	stands.call(Vector2(110, 230))
-	Burden.Pool.opens(here, Vector2(60, 230))
-	Burden.Pool.opens(here, Vector2(165, 230))
+	Burden.Pool.opens(here, Vector2(20, 230))
+	Burden.Pool.opens(here, Vector2(205, 230))
 	begins.call("stab")
 	var b: Array = all.call(Burden.Blade)
-	check(b.size() == 2 and b.all(func(x): return x.lane.holds(hero.position)) and not he.marker.visible and hero.hp == 1000, "out of every pool his sword will come, and one sees where")
-	check(b[0].lane.holds(Vector2(60 + 82, 230)) and not b[0].lane.holds(Vector2(60 + 98, 230)) and not b.any(func(x): return x.lane.holds(Vector2(110, 240))), "so far, and no further, and nowhere else")
+	check(b.size() == 2 and b.all(func(x): return x.lane.holds(hero.position)) and he.red.visible and not he.red.holds(hero.position) and hero.hp == 1000, "out of both pools his sword will come, and one sees where")
+	check(b[0].lane.holds(Vector2(20 + 150, 230)) and not b[0].lane.holds(Vector2(20 + 155, 230)) and not b.any(func(x): return x.lane.holds(Vector2(110, 245))) and b[0].lane.radius >= 26.0, "so far, and no further, and nowhere else")
 	await until(func(): return hero.hp < 1000, 90)
-	check(hero.hp == 1000 - harm.call("blade") and he.state == "stabs", "(%d)" % (1000 - hero.hp))
+	var swords := here.get_children().filter(func(n): return n is Burden.Sword and not n.is_queued_for_deletion())
+	check(hero.hp == 1000 - harm.call("blade") and he.state == "stabs" and swords.size() == 2 * Burden.Blade.MANY and swords.all(func(n): return n.hframes == 16 and n.scale == Vector2.ONE), "(%d) again and again: %d swords, and each as long as his" % [1000 - hero.hp, swords.size()])
 	hero.safe_until = never
 	await until(func(): return he.state == "pulls", 60)
 	check(pools.call().size() == 2, "(his own is none of them)")
-	await until(func(): return he.state == "rest", 90)
+	await until(func(): return he.state == "stab_more", 60)
+	check(all.call(Burden.Blade).size() == 2, "and once more")
+	await until(func(): return he.state == "rest", 120)
 	check(pools.call().is_empty(), "and behind it they close")
-	stands.call(Vector2(110, 240))
-	Burden.Pool.opens(here, Vector2(60, 230))
+	stands.call(Vector2(110, 230))
+	Burden.Pool.opens(here, Vector2(20, 230))
 	begins.call("stab")
-	b = all.call(Burden.Blade)
-	hero.position = Vector2(110, 256)
-	await until(func(): return he.state == "rest", 200)
+	hero.position = Vector2(110, 246)
+	await until(func(): return he.state == "pulls", 200)
 	check(hero.hp == 1000, "beside it he is safe")
-	does.call("stab", Vector2(120, 235))
-	check(all.call(Burden.Blade).is_empty() and he.marker.visible and he.marker.holds(he.position + Vector2(0, 16)), "when there is none there is only the ground before him")
+	stands.call(Vector2(120, 240))
+	for i in 7:
+		Burden.Pool.opens(here, Vector2(18 + 34 * i, 250 if i % 2 else 210))
+	begins.call("stab")
+	hero.safe_until = never
+	var first_ones: Array = all.call(Burden.Blade).map(func(x): return x.position)
+	await until(func(): return he.state == "stab_more", 120)
+	check(first_ones.size() == HollowKeeper.LEAST[0] and all.call(Burden.Blade).filter(func(x): return not x.position in first_ones).size() == 3, "out of four at a time, and the next time out of the others")
+	does.call("stab", Vector2(120, 250))
+	check(all.call(Burden.Blade).is_empty() and he.red.visible and he.red.holds(he.position + Vector2(0, 16)), "when there is none there is only the ground before him")
 	await until(func(): return he.state == "sticks", 120)
 	full = he.hp
 	he.take_hit(40, hero.position, blow)
 	check(he.state == "sticks" and hero.hp == 1000 and full - he.hp == 60, "and in that it sticks (%d)," % (full - he.hp))
+	he.back.takes()
+	he.take_hit(40, hero.position, blow)
+	check(he.state == "sticks", "(and he can't stagger, then)")
 	var t1 := Game.now()
 	await until(func(): return he.state == "rest", 200)
-	check(Game.now() - t1 > 1300, "for a while (%d ms)" % (Game.now() - t1))
+	check(Game.now() - t1 > 1200, "for a while (%d ms)" % (Game.now() - t1))
 	does.call("stab", Vector2(120, 187))
 	await until(func(): return hero.hp < 1000, 120)
 	check(hero.hp == 1000 - harm.call("stab"), "whoever stands there is hurt (%d)" % (1000 - hero.hp))
 	stands.call(Vector2(110, 230), 1)
-	Burden.Pool.opens(here, Vector2(60, 230))
-	Burden.Pool.opens(here, Vector2(165, 230))
+	Burden.Pool.opens(here, Vector2(20, 230))
+	Burden.Pool.opens(here, Vector2(205, 230))
 	begins.call("stab")
 	hero.safe_until = never
 	var seen := {}
@@ -5961,35 +5998,64 @@ func gate() -> void:
 		if he.state == "rest":
 			break
 		await frames(1)
-	check(seen.size() == 4, "in the second half he does it twice (%d blades)" % seen.size())
+	check(seen.size() == 6, "in the second half he does it three times (%d rows)" % seen.size())
 
 	# Flare Slash
 	stands.call(Vector2(120, 196))
-	Burden.Pool.opens(here, Vector2(60, 250))
-	Burden.Pool.opens(here, Vector2(190, 250))
+	Burden.Pool.opens(here, Vector2(0, 250))
+	Burden.Pool.opens(here, Vector2(240, 250))
 	begins.call("cut")
-	check(he.marker.holds(hero.position) and hero.hp == 1000, "one sees his cut")
+	check(he.red.holds(hero.position) and he.red.radius >= 96.0 and hero.hp == 1000, "one sees his cut")
 	await until(func(): return hero.hp < 1000, 90)
-	check(hero.hp == 1000 - harm.call("cut"), "(%d)" % (1000 - hero.hp))
-	hero.position = Vector2(120, 250)
+	check(hero.hp == 1000 - harm.call("cut") and here.get_children().any(func(n): return n is Burden.Low), "(%d)" % (1000 - hero.hp))
+	await frames(1)
+	check(he.red.visible and he.red.landed_at < 0 and he.red.holds(hero.position), "and at once where the next one goes")
+	hero.position = Vector2(120, 290)
+	hero.velocity = Vector2.ZERO
+	hero.kb_px = 0
 	hero.hp = 1000
 	hero.safe_until = never
-	await until(func(): return all.call(Burden.Wave).any(func(n): return n.position == Vector2(60, 250)), 90)
-	check(all.call(Burden.Wave).any(func(n): return n.position == Vector2(60, 250) and n.lane.holds(hero.position) and n.born - Game.now() > 300), "out of the first pool comes another; one sees which way")
-	hero.position = Vector2(120, 250)
-	hero.safe_until = 0
-	hero.hurt_until = 0
+	await until(func(): return all.call(Burden.Wave).any(func(n): return n.position == Vector2(0, 250)), 90)
+	check(all.call(Burden.Wave).any(func(n): return n.position == Vector2(0, 250) and n.lane.holds(hero.position) and n.born - Game.now() > 300), "out of the first pool comes another; one sees which way")
+	await until(func(): return he.state == "backs", 90)
+	await until(func(): return all.call(Burden.Wave).any(func(n): return n.position == Vector2(240, 250)), 60)
+	check(all.call(Burden.Wave).any(func(n): return n.position == Vector2(240, 250)), "he cuts back, and there is one out of the second")
+	await until(func(): return he.state == "rest", 90)
+	check(he.state == "rest", "(and that was all)")
+	stands.call(Vector2(120, 285))
+	Burden.Wave.goes(he, Vector2(20, 285), hero.position, 100)
 	await until(func(): return hero.hp < 1000, 90)
-	check(hero.hp == 1000 - harm.call("wave"), "(%d)" % (1000 - hero.hp))
-	await until(func(): return all.call(Burden.Wave).any(func(n): return n.position == Vector2(190, 250)), 60)
-	check(all.call(Burden.Wave).any(func(n): return n.position == Vector2(190, 250)), "and then one out of the second")
+	check(hero.hp == 1000 - harm.call("wave"), "each of them hurts (%d)" % (1000 - hero.hp))
+	does.call("cut", Vector2(200, 170))
+	hero.safe_until = never
+	await until(func(): return he.state == "follows", 90)
+	hero.position = Vector2(290, 170)
+	await until(func(): return he.state == "back_up", 60)
+	check(he.position.x > 130.0 and he.position.x <= 121.0 + HollowKeeper.PULLED and he.position == he.next_at, "it pulls him after Lio, but only so far (%s)" % he.position)
+	does.call("cut", Vector2(120, 210), 1)
+	hero.safe_until = never
+	await until(func(): return he.state == "chop_up", 120)
+	check(he.state == "chop_up" and he.red.visible and he.red.line != Vector2.ZERO and he.red.holds(hero.position) and he.red.radius >= 28.0, "in the second half he brings it down as well: a strip of red, right across the field")
+	hero.hp = 1000
+	hero.velocity = Vector2.ZERO
+	hero.kb_px = 0
+	hero.safe_until = 0
+	hero.position = he.position + he.red.line * 0.5
+	for w in all.call(Burden.Wave):
+		w.harmless = true
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("chop") and get_tree().get_nodes_in_group("cracks").size() >= 3, "and the ground splits (%d)" % (1000 - hero.hp))
+	await until(func(): return he.state == "chopped", 60)
+	full = he.hp
+	he.take_hit(40, hero.position, blow)
+	check(full - he.hp == 60 and he.state == "chopped", "and there his sword sticks (%d)" % (full - he.hp))
 
 	# A Heavy Step
 	stands.call(Vector2(136, 176))
 	he.stepped_at = -10000
 	he._rest(1500)
 	await until(func(): return he.state != "rest", 120)
-	check(he.state == "step_up" and he.marker.holds(hero.position) and hero.hp == 1000, "whoever stays too near to him is there when his knee gives way")
+	check(he.state == "step_up" and he.red.holds(hero.position) and he.red.radius >= 92.0 and hero.hp == 1000, "whoever stays too near to him is there when his foot comes down")
 	await until(func(): return hero.hp < 1000, 60)
 	check(hero.hp == 1000 - harm.call("step"), "(%d)" % (1000 - hero.hp))
 	he.near_for = 5000.0
@@ -6001,15 +6067,41 @@ func gate() -> void:
 	he._rest(1500)
 	await until(func(): return he.state != "rest", 120)
 	check(he.state == "shrug_up", "nor when he keeps away (%s)" % he.state)
+	does.call("step", Vector2(-20, 200))
+	var goal_: Vector2 = he.goal
+	check(he.marker.holds(goal_) and he.twin.holds((he.position + hero.position) / 2.0) and Lesson.far(goal_, he.position) > Lesson.far(hero.position, he.position) and he.marker.holds(hero.position), "it goes ahead of him, and he will run right through Lio, and further")
+	await until(func(): return hero.hp < 1000, 120)
+	check(hero.hp in [1000 - harm.call("run"), 1000 - harm.call("step")], "whoever stands there is run down (%d)" % (1000 - hero.hp))
+	hero.safe_until = never
+	await until(func(): return he.state == "stomps", 120)
+	check(he.position == goal_ and all.call(Burden.Piece).size() == HollowKeeper.AHEAD[0], "and as he comes to a stand two pieces fall")
+	await until(func(): return he.state == "rest", 60)
+	does.call("step", Vector2(-20, 200))
+	hero.position = Vector2(150, 285)
+	await until(func(): return he.state == "stomps", 200)
+	check(hero.hp == 1000, "beside his way nobody is hurt")
+	for q in [Vector2(-74, 60), Vector2(314, 60), Vector2(-74, 302), Vector2(314, 302), Vector2(120, 302), Vector2(120, 100)]:
+		does.call("step", q)
+		check(he.marker.holds(q) or Lesson.far(he.goal, he.position) > 220.0, "wherever Lio keeps to he can come: %s" % q)
+	does.call("step", Vector2(-20, 200), 1)
+	hero.safe_until = never
+	var often := {}
+	for i in 400:
+		if he.state == "runs":
+			often[he.goal] = true
+		if he.state == "rest":
+			break
+		await frames(1)
+	check(often.size() == 2, "in the second half there and back (%d)" % often.size())
 
 	# Carry This
-	for at in [Vector2(6, 60), Vector2(234, 60), Vector2(6, 302), Vector2(234, 302), Vector2(120, 302), Vector2(120, 100), Vector2(6, 190), Vector2(234, 190)]:
+	for at in [Vector2(-74, 60), Vector2(314, 60), Vector2(-74, 302), Vector2(314, 302), Vector2(120, 302), Vector2(120, 100), Vector2(-74, 190), Vector2(314, 190)]:
 		stands.call(at, 1)
-		he.position = Vector2(60, 130)
+		he.position = Vector2(120 if at.x != 120.0 else 200, 200)
 		begins.call("lift")
 		await until(func(): return he.state == "lift_up", 240)
 		var place: Vector2 = he.place.position
-		check(he.ban.holds(hero.position) and not he.ban.holds(place) and Lesson.far(place, he.position) < 30.0 and (at.x == 120.0 or signf(place.x - he.position.x) == signf(at.x - 120.0)), "all of the field but one place beside him: %s," % place)
+		check(he.ban.holds(hero.position) and not he.ban.holds(place) and Lesson.far(place, he.position) < 30.0 and Lesson.far(at, he.position) < 170.0, "he runs to him, and then: all of the field but one place beside him: %s," % place)
 		await walks.call(place, 160)
 		await until(func(): return he.state == "lies", 200)
 		check(he.back.many == 1 and hero.hp == 1000 and pools.call().size() == 1, "and from %s he can walk there" % at)
@@ -6017,9 +6109,12 @@ func gate() -> void:
 	he.back.gives()
 	he.take_hit(40, hero.position, blow)
 	check(full - he.hp == 60, "and he lies under the rest of it (%d)" % (full - he.hp))
-	for at in [Vector2(6, 60), Vector2(234, 302), Vector2(120, 100)]:
+	for at in [Vector2(-74, 60), Vector2(314, 302), Vector2(120, 100)]:
 		does.call("lift", at, 1)
+		await until(func(): return not all.call(Burden.Rain).is_empty(), 200)
+		check(all.call(Burden.Rain).all(func(x): return not x.ring.holds(he.place.position) and not x.ring.holds(hero.position)), "splinters come down, but not where one has to go;")
 		await until(func(): return hero.hp < 1000 or he.state == "lies", 400)
+		check(here.get_children().any(func(n): return n is Burden.Rush), "all of it runs over the field,")
 		check(hero.hp == 1000 - harm.call("night") and hero.toss_from > 0, "it falls on everybody else, at %s, too (%d)" % [at, 1000 - hero.hp])
 		await frames(3)
 	check(pools.call().size() == 3, "and leaves three pools")
@@ -6030,7 +6125,7 @@ func gate() -> void:
 	# when Lio is down
 	does.call("shrug", Vector2(120, 235), 1)
 	await until(func(): return not all.call(Burden.Piece).is_empty(), 90)
-	check(all.call(Burden.Piece).size() == HollowKeeper.PIECES[1], "three pieces in the second half")
+	check(all.call(Burden.Piece).size() == HollowKeeper.PIECES[1], "seven pieces in the second half")
 	he.back.takes()
 	hero.set_physics_process(false)                    # (he would be taken home)
 	hero.dead = true

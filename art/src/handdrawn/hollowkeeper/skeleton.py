@@ -14,20 +14,26 @@ STANCE = {1: (-9.4, 9.6, 0.0, 0.0, 44.0), -1: (8.4, -8.6, 0.0, 0.0, -10.0)}
 LOAD = -1.0, 0.0, 26.2                              # where the Night lies on him, in his chest's frame
 HOLD = -2.0, -30.6, 4.6                             # and where his left hand has hold of it, in its frame
 HOOK = 6.0, -18.4, 9.0                              # the lantern's, at his belt
-UPRIGHT, DEEP = (20, -84), 13.0                    # how his sword stands in the ground, and how deep
-RESTS = {'side': dict(twist=6.0), 'side-left': dict(twist=-10.0, rh=(15.0, 19.0, 28.5), blade=(66, -30))}         # as he stands, so that the hand behind him is seen, too
+UPRIGHT, DEEP = (20, -84), 9.0                     # how his sword stands in the ground, and how deep
+RESTS = {'side': dict(twist=6.0), 'side-left': dict(twist=-10.0)}                                                  # as he stands, so that the hand behind him is seen, too
+# He drags his sword, and its point lies on the ground. From some sides it would point away from us, and be a stump: so each view has its own way for it, and shows it whole; and how far
+# ahead of him his hand is then, or his body would hide it
+DRAGS = 118
+TRAIL = {'down': (98, 0), 'down-side': (128, 0), 'side': (144, 0), 'up-side': (150, 0), 'up': (116, 0), 'up-side-left': (144, 0), 'side-left': (12, 15), 'down-side-left': (44, 7)}
 
 
 class Pose(knight.Pose):
     """As the Black Knight's, and: load: where the Night is moved to from where it lies (f, r, z), and how it is turned there (pitch, roll, yaw), or None: he doesn't carry it. apart: how far its six
     shards have come away from each other, 0 to 1. bare: his helm is off; face: which one he makes then. halves: his helm in two, on its way down: how far apart they are, how far they have fallen,
     how far each has turned. crack: how much of the line shows along which it breaks, 0 to 1. hung: the lantern hangs from his belt (or he has it in his left hand). both: his right hand is at the
-    Night, too. stuck: his sword stands in the ground there (f, r), and nobody holds it. knee: he is down on his right one."""
+    Night, too. stuck: his sword stands in the ground there (f, r), and nobody holds it. knee: he is down on his right one. trail: he drags his sword (or he isn't using it): TRAIL. into: he
+    has put it into the ground; else its point never goes under it. heap: how much earth lies round it there, and how high the clods still fly."""
 
-    def __init__(self, load=(0, 0, 0, 0, 0, 0), apart=0.0, bare=False, face='tired', hung=True, halves=None, crack=0.0, both=False, stuck=None, knee=False, **kw):
-        kw = {**PARAMS, 'blade': (118, -33), **kw}
+    def __init__(self, load=(0, 0, 0, 0, 0, 0), apart=0.0, bare=False, face='tired', hung=True, halves=None, crack=0.0, both=False, stuck=None, knee=False, trail=False, into=False, heap=(1.0, 0), **kw):
+        kw = {**PARAMS, 'blade': (DRAGS, -33), **kw}
         super().__init__(**kw)
         self.load, self.apart, self.bare, self.face, self.hung, self.halves, self.crack, self.both, self.stuck, self.knee = load, apart, bare, face, hung, halves, crack, both, stuck, knee
+        self.trail, self.into, self.heap = trail, into, heap
 
     def leg(self, side):
         if self.knee and side > 0:
@@ -55,6 +61,13 @@ class Pose(knight.Pose):
             return self.rh or (self.slab()(HOLD[0], -HOLD[1], HOLD[2]) if self.both and self.load else self.chest()(f, r, z + self.hang))
         return self.lh or (self.slab()(*HOLD) if self.load else self.chest()(12, -18.6, 13))
 
+    def way(self):
+        """Which way his sword points. Its point lies on the ground, it doesn't sink into it."""
+        to, up = self.blade
+        if not self.into:
+            up = max(up, -math.degrees(math.asin(clamp((self.arm(1)[2][2] - 1.8) / (GUARD + BLADE), 0, 1))))
+        return heading(to, up)
+
     def sword(self):
         """Where its grip is, and which way it points."""
         if self.stuck:
@@ -78,6 +91,12 @@ def staged(name, pose):
     pose = copy.copy(pose)
     for n, q in (RESTS.get(name, {}) if pose.rests else {}).items():
         setattr(pose, n, tuple(a + b for a, b in zip(q, (*pose.at[:2], pose.at[2] + pose.lift + pose.hang))) if n in ('rh', 'lh') else q)
+    if pose.trail:
+        to, ahead = TRAIL[name]
+        pose.blade = to + pose.blade[0] - DRAGS, pose.blade[1]
+        if ahead:
+            f, r, z = pose.fist(1)
+            pose.rh = f + ahead, r, z
     vars(pose).update(pose.seen.get(name, {}))
     away = AWAY.get(name, 0)
     if pose.twist * away > 14:
