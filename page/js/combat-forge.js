@@ -250,7 +250,7 @@ function fgCharge(ctx, x, y, at, held, g, dir) {
     const t = ((g / 230 + i / 9) % 1), a = Math.atan2(-u[1], -u[0]) + (hash01(i * 3.1 + Math.floor(g / 230 + i / 9)) - 0.5) * 2, r = 4 + 15 * t; if (hash01(i * 1.9 + slot) > 0.5 + 0.5 * k) continue;
     ctx.fillStyle = C[Math.max(1, Math.round(6 - t * 4))]; ctx.fillRect(Math.round(bx + Math.cos(a) * r), Math.round(by + Math.sin(a) * r * 0.8 + 12 * t * t), t < 0.4 ? 2 : 1, 1);
   }
-  for (let i = 0; i < 1 + Math.floor(k * 2.4); i++) fgFlame(ctx, hx - u[0] * (1 + i * 4), hy - u[1] * (1 + i * 4) + 1, (3.5 + 6.5 * k) * (1 - i * 0.2), slot + i * 3, C);
-  for (let i = 0; i < 5; i++) { const t = (g / 420 + hash01(i * 3.7)) % 1, a = i * 1.26 + g / 300, d = 18 * (1 - t) + 2; ctx.fillStyle = C[t > 0.6 ? 5 : 3]; ctx.fillRect(Math.round(hx + Math.cos(a) * d), Math.round(hy + Math.sin(a) * d * 0.8), 1, 1); }          // heat that is drawn in
-  if (full) stStar(ctx, hx, hy, 6.5 + 1.8 * hash01(slot * 2.3), C); stGlow(ctx, hx, hy, 8 + 14 * k, C[3], (0.26 + 0.34 * k) * much);
+  for (let i = 0; i < 1 + Math.round(k); i++) fgFlame(ctx, hx - u[0] * i * 4, hy - u[1] * i * 4 + 1, (3 + 5.5 * k) * (1 - i * 0.35), slot + i * 3, C);          // (at the bolt's head alone: his face is close behind it)
+  for (let i = 0; i < 5; i++) { const t = (g / 420 + hash01(i * 3.7)) % 1, a = i * 1.26 + g / 300, d = 14 * (1 - t) + 2; ctx.fillStyle = C[t > 0.6 ? 5 : 3]; ctx.fillRect(Math.round(hx + Math.cos(a) * d), Math.round(hy + Math.sin(a) * d * 0.8), 1, 1); }          // heat that is drawn in
+  if (full) stStar(ctx, hx, hy, 5.8 + 1.6 * hash01(slot * 2.3), C); stGlow(ctx, hx, hy, 4 + 3 * k, C[3], 0.36 * much);
 }

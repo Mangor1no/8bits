@@ -45,7 +45,7 @@ export function billow(p, live, t, C, o = {}) {
 }
 /** Lobes that melt into one mass, instead of lying one over the other: a stream of fire, or dust that rolls. Each is { x, y, R, heat, w: how much of it is left (1; towards 0 it tears) }. up: how much longer a lobe is upwards (fire licks up); S: what it is made of where it is cold; thin: how much of a lobe's edge is torn away. */
 export function mass(p, live, t, C, o = {}) {
-  const { seed = 1, S = SOOT, up = 1.5, thin = 0.1, flow = 90, wild = 3, light = 0, keep } = o; if (!live.length) return;
+  const { seed = 1, S = SOOT, up = 1.5, thin = 0.1, flow = 90, wild = 3, light = 0, relief = 2.7, keep } = o; if (!live.length) return;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const l of live) { x0 = Math.min(x0, l.x - l.R); y0 = Math.min(y0, l.y - l.R * up); x1 = Math.max(x1, l.x + l.R); y1 = Math.max(y1, l.y + l.R); }
   p.shade(x0 - wild, y0 - wild, x1 + wild, y1 + wild, (px, py) => {
@@ -53,7 +53,7 @@ export function mass(p, live, t, C, o = {}) {
     for (const l of live) { const dx = (X - l.x) / l.R, dy = (Y - l.y) / (l.R * (Y < l.y ? up : 1)), q = dx * dx + dy * dy; if (q >= 1) continue; const v = (1 - q) * (1 - q), w = v * (l.w ?? 1); W += v; D += w; H += w * l.heat; nx += w * dx; ny += w * dy; }
     if (D < thin + m * thin * 0.7 + (1 - D / Math.max(W, 1e-6)) * (0.16 + 0.5 * n + 0.3 * m) || D <= 0 || (keep && !keep(px, py))) return;
     const heat = H / D, tone = heat * 0.8 + Math.min(1.3, D) * 2.3 - 1.7 + m * 0.45, lit = (-nx * 0.7 - ny * 0.9) / D;
-    return tone > 1.3 && heat > 0.4 ? C[clamp(Math.round(tone), 2, 6)] : S[clamp(Math.round(1.7 + lit * 2.7 + m * 0.35), 0, 4)];
+    return tone > 1.3 && heat > 0.4 ? C[clamp(Math.round(tone), 2, 6)] : S[clamp(Math.round(1.7 + (2.7 - relief) * 0.4 + lit * relief + m * 0.35), 0, 4)];
   });
   if (light) for (const l of live) if (l.heat > 1.8) p.glow(l.x, l.y, l.R * 2 + 3, C[3], light * clamp(l.heat / 6));
 }

@@ -13,7 +13,7 @@ from lib.plate import Frame, dot, ring, step, turned, unit
 from . import heads
 from .outfits import SKIRTS
 from .palette import DARK, FAR, PAL
-from .skeleton import DEPTH, clamp, mix, near
+from .skeleton import DEPTH, K, clamp, mix, near
 
 W, H, CX, GY = 128, 112, 64, 78                     # what he is drawn on: more than his cell on the sheets, so that no blade is cut off
 TAU = math.tau
@@ -25,7 +25,7 @@ def canvas():
 
 
 class Eye(Base):
-    dark, deep, k = DARK, FAR, 1.0
+    dark, deep, k = DARK, FAR, K
     wears, hair, face, bow = 'wick', 'short', 'male', False
 
 
@@ -33,9 +33,9 @@ TUNIC = tones('abcde', -.3, .06, .5, .87)
 SKIN = tones('jklm', -.1, .22, .82)
 WOOL = tones('tuvwx', -.45, -.04, .42, .84)
 NAVY = tones('GHIJK', -.3, .1, .52, .86)
-MOSS = tones('7890', -.1, .38, .84)
+MOSS = tones('7890', -.42, .2, .76)
 LEATHER = tones('CDEF', -.1, .4, .8)
-BOOT = tones('yzAB', -.12, .38, .78)
+BOOT = tones('yzAB', -.5, .1, .66)                             # (legs this short are all edge: any darker they are one blot with their line)
 GOLD = tones('fgh', .1, .72)
 FUR = tones('ÀÁÂÃ', -.2, .16, .74)
 IRON = tones('ÈÉÊË', -.02, .38, .8)
@@ -325,7 +325,9 @@ def scarf(e, pose):
     snap = e.scarf_snap = e.spot(f.o)
     e.lay('scarf', loft(e, f, WRAP, snap), lambda s: 'u' if -.1 < s.t < .45 and s.light < .8 else WOOL(s, .14 * math.sin(math.radians(s.a) * 9 + s.t)))
     e.lay('scarf', ball(e, f(1.4, -4.4, -.5), 1.7, snap), WOOL)                                # its knot, on his left
-    pts = rope(pose)
+    if 'scarf end' in pose.gone:                    # it is behind his head, all but a crumb (tucked.json)
+        return
+    pts = past_his_head(e, pose, rope(pose))
     n = len(pts) - 1
     aside = []
     for i, q in enumerate(pts):
@@ -371,6 +373,23 @@ def rope(pose):
     return pts
 
 
+def past_his_head(e, pose, pts):
+    """Where the end of it flies up between us and his head, it goes round it: over his hair it would be a red patch there, and no scarf."""
+    o, v = pose.head().o, e.v
+    (x0, y0), d, big = e.px(o), e.far(o), heads.ROUND + 1.6
+    y0 += heads.MIDDLE - heads.HIGH - 1
+    over = [(*e.px(q), e.far(q) > d) for q in pts]
+    if pose.lies or not any(near and math.hypot(x - x0, y - y0) < big for x, y, near in over[3:]):
+        return pts
+    side = 1 if over[2][0] + sum(x - x0 for x, _, _ in over[3:]) / 9 > x0 else -1
+    out = []
+    for i, (q, (x, y, near)) in enumerate(zip(pts, over)):
+        edge = math.sqrt(max(0, big * big - (y - y0) ** 2)) if i > 2 and near else 0
+        by = max(0, edge - side * (x - x0)) * side / e.k if edge else 0
+        out.append((q[0] + by * v.c, q[1] + by * v.s, q[2]))
+    return out
+
+
 # ---- his head. It turns by eighths, so in each view it is always the same drawing
 def head_frame(e, pose):
     """His head as this view shows it, and which eighth of a turn from us it looks: 0 at us, 1 to 3 to our right, 4 away, -1 to -3 to our left; how far it is bowed, in steps."""
@@ -410,7 +429,7 @@ LEAST = (3, 'edcba'), (3, 'srqpn'), (3, 'KJIHG'), (3, 'xwvut'), (2, 'mlkj'), (3,
 
 
 def layers(draw, pose, dark=DARK):
-    got = compose([p for p in draw(pose) if p], dark, seal=6, least=LEAST, open=('string',) if pose.kit == 'crossbow' else ())
+    got = compose([p for p in draw(pose) if p], dark, seal=4, shade='o', least=LEAST, open=('string',) if pose.kit == 'crossbow' else ())
     solid = Image.new('L', got[0][1].size)
     for _, _, mk in got:
         solid = ImageChops.lighter(solid, mk)

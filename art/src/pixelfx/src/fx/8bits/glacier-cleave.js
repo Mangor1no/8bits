@@ -7,7 +7,7 @@ const fan = (deg) => plans[deg] ??= (() => {           // five that break, each 
   return out;
 })();
 const W = cut({
-  name: "Glacier cleave", desc: "The axe goes round with all he has: a great crescent of ice, and the ground freezes and cracks as far as it strikes.", palette: FROSTED, sparks: ["#ffffff", "#dcfbff", "#a6ecff", "#62c8f4"], seed: 14, size: [196, 160], origin: [98, 92], duration: 0.7,
+  area: true, name: "Glacier cleave", desc: "The axe goes round with all he has: a great crescent of ice, and the ground freezes and cracks as far as it strikes.", palette: FROSTED, sparks: ["#ffffff", "#dcfbff", "#a6ecff", "#62c8f4"], seed: 14, size: [196, 160], origin: [98, 92], duration: 0.7,
   round: true, glint: 12, flicks: 16, shavings: 34,
   arcs: (deg, C) => [round(deg, { true: true, from: -86, to: 92, R: 35, W: 7, t0: 0.02, sweep: SWEEP, trail: 0.16, ramp: C.slice(0, 6), up: 10, k: 0.05 }),
     round(deg, { true: true, from: -102, to: 104, R: 61, W: 27, t0: -0.005, sweep: SWEEP, hold: 0.07, trail: 0.24, hot: 0.36, ramp: C, up: 8, k: 0.04, lines: [[9, 0.2, 0.95, 0.06], [17, 0.35, 0.99, 0.02], [25, 0.45, 0.9, 0.06]] })],

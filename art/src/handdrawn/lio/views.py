@@ -5,7 +5,7 @@ import copy
 from . import gear
 from .drawing import Eye, arm, body, canvas, cape, head, leg, scarf
 from .skeleton import VIEWS as YAWS
-from .skeleton import View, staged
+from .skeleton import K, View, staged
 
 VIEWS = {name: View(yaw) for name, yaw in YAWS.items()}
 FRONT = ['scarf end', 'satchel', 'left leg', 'right leg', 'skirt', 'body', 'lantern', 'hood', 'left arm', 'right arm', 'cape', 'left pad', 'right pad', 'mantle', 'scarf', 'head', 'hair', 'blade', 'guard', 'grip', 'left blade', 'left guard', 'left grip', 'left hand', 'shield', 'point', 'right hand', 'string', 'arrow']
@@ -75,7 +75,8 @@ def draw(name, pose, cv=None, wears='wick', style='short', looks='male', only=No
     return parts
 
 
-CRUMB = 6                                           # fewer pixels than that are no haft, and no dagger
+MANY = K * K                                        # (these were counted at a pixel to a unit)
+CRUMB = 6 * MANY                                    # fewer pixels than that are no haft, and no dagger
 
 
 def fitted(name, pose):
@@ -92,8 +93,8 @@ def fitted(name, pose):
     keep = {}
     draw(name, pose, keep=keep)
     at, v, way, palm = keep['at'], VIEWS[name], q.blade(), q.palm()
-    x0, y0 = v.at(*palm)
-    x1, y1 = v.at(*(p + d for p, d in zip(palm, way)))
+    x0, y0 = v.at(*(K * p for p in palm))
+    x1, y1 = v.at(*(K * (p + d) for p, d in zip(palm, way)))
     dx, dy = x1 - x0, y1 - y0
     if dx * dx + dy * dy < .04:
         return pose
@@ -136,7 +137,7 @@ def one_piece(name, pose):
         bits.append(bit)
     limbs = lambda b: sum(at[c][2] in ('blade', 'grip') for c in b)
     most = max(bits, key=limbs, default=None)
-    bare = [c for b in bits if b is not most and len(b) < 9 for c in b if at[c][2] not in ('left hand', 'right hand')]
+    bare = [c for b in bits if b is not most and len(b) < 9 * MANY for c in b if at[c][2] not in ('left hand', 'right hand')]
     if not bare:
         return pose
     out = copy.copy(pose)
@@ -151,7 +152,7 @@ def hidden(name, pose):
     gone = ()
     for n, side in (('', 'right '), ('left ', 'left ')):
         mine = [s[2] for s in keep['at'].values() if s[2] in (n + 'blade', n + 'guard', n + 'grip', side + 'hand')]
-        if mine.count(n + 'blade') <= 2 * CRUMB and len(mine) - mine.count(n + 'blade') < 4 or mine.count(n + 'blade') < 3:
+        if mine.count(n + 'blade') <= 2 * CRUMB and len(mine) - mine.count(n + 'blade') < 4 * MANY or mine.count(n + 'blade') < 3 * MANY:
             gone += (n + 'blade', n + 'guard', n + 'grip')
     if not gone:
         return pose

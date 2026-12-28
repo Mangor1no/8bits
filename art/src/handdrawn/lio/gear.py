@@ -244,7 +244,7 @@ def dagger(e, pose, kind, side):
 
 # ---- a bow in his left hand, and an arrow on it
 BOWS = {                                            # how long a limb is, how far the string is from the grip at rest, how thick a limb is there and at its tip, how far its ends turn ahead again, its wood, what the grip is wound with
-    'shortbow': (9.6, 4.6, 1.0, .7, 0, 'äåæ', 'tu'), 'recurve-bow': (11.4, 4.6, 1.05, .75, 130, 'èéê', 'CD'), 'longbow': (13.0, 4.6, 1.0, .66, 0, 'ìíî', 'GH')}
+    'shortbow': (11.0, 5.0, 1.2, .85, 0, 'äåæ', 'tu'), 'recurve-bow': (12.7, 5.0, 1.25, .9, 130, 'èéê', 'CD'), 'longbow': (14.0, 5.0, 1.2, .8, 0, 'ìíî', 'GH')}
 ARROW = 13.4                                        # from its nock to its point
 OVER = 1.7                                          # how far over his fist it lies
 
@@ -290,7 +290,7 @@ def bent(kind, pull):
 
 def thread(e, a, b, part, paint, snap, over=.4):
     """A line a pixel wide from a to b, for what is too thin for a solid. paint: its tone, so far along it (0 to 1)."""
-    (x0, y0), (x1, y1), (d0, d1) = e.px(a), e.px(b), (e.v.near(*q[:2]) + DEPTH * q[2] for q in (a, b))
+    (x0, y0), (x1, y1), (d0, d1) = e.px(a), e.px(b), (e.far(q) for q in (a, b))
     n = max(1, math.ceil(max(abs(x1 - x0), abs(y1 - y0))))
     for i in range(n + 1):
         t = i / n

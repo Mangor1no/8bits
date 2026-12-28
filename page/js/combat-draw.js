@@ -261,18 +261,17 @@ function cbDrawDummy(ctx, e) {
   if (g < e.tauntUntil) { ctx.fillStyle = '#ffd45a'; ctx.fillRect(x + w + 2, y - 3, 1, 3); ctx.fillRect(x + w + 2, y + 1, 1, 1); }
 }
 function cbHeroPose() {
-  const h = cb.hero, g = h.held?.by.still ?? cb.g, M = cbMoves(), all = DRAWN.has(cbStance());         // (frozen in ice he doesn't stir). all: he has a drawing for everything
+  const h = cb.hero, g = h.held?.by.still ?? cb.g, M = cbMoves();         // (frozen in ice he doesn't stir)
   let action = h.moving ? 'run' : 'idle', f = Math.floor(g / (h.moving ? 90 : 140)) % (h.moving ? 8 : 10), dir = h.face;
   if (cb.charging) {
     const e = g - cb.charging.t0; action = M.charge.action;
-    if (!all) f = e < 360 ? Math.floor(e / 90) : 2 + Math.floor((e - 360) / 90) % 2;
-    else if (h.moving) { action = 'hold'; f = Math.floor(g / 90) % 8; } else f = e < 180 ? Math.floor(e / 90) : 2 + Math.floor((e - 180) / 167) % 2;
+    if (h.moving) { action = 'hold'; f = Math.floor(g / 90) % 8; } else f = e < 180 ? Math.floor(e / 90) : 2 + Math.floor((e - 180) / 167) % 2;
   } else if (h.seq) {
     let acc = h.t0, done = true, turn = 0;
     for (const [a, i, ms, by = 0] of h.seq) { if (g < acc + ms) { action = a; f = i; turn = by; done = false; break; } acc += ms; }
     if (done) h.seq = null; else if (turn) dir = dirOf8(DEG[dir] + 45 * turn);
-    if (h.moving && ACT['run_' + action] && (all || action === 'attack')) action = 'run_' + action;
-  } else if (all && g - cb.lastStep < (h.moving ? 220 : 300)) { const s = g - cb.lastStep; action = 'step'; f = s < 40 ? 0 : s < 110 ? 1 : s < 180 ? 2 : s < 240 ? 3 : 4; }
+    if (h.moving && ACT['run_' + action]) action = 'run_' + action;
+  } else if (g - cb.lastStep < (h.moving ? 220 : 300)) { const s = g - cb.lastStep; action = 'step'; f = s < 40 ? 0 : s < 110 ? 1 : s < 180 ? 2 : s < 240 ? 3 : 4; }
   if (h.mode === 'blizzard') { action = h.moving ? 'run_back' : 'back'; f = 4; dir = DIR8[Math.floor(Math.max(0, g - h.stormAt) / 40) % 8]; }      // (one eighth of his turn to a drawing of the storm)
   if (g - h.hurtAt < 300) { action = 'hurt'; f = Math.min(4, Math.floor((g - h.hurtAt) / 60)); }
   return [action, f, dir];
@@ -280,10 +279,11 @@ function cbHeroPose() {
 function cbDrawHero(ctx, x, y, alpha = 1, tint = null, pose = null) {
   const T = pose ? null : cb.titan; if (T && T.act !== 'falls') { T.draws(ctx, x, y, alpha, tint); return; }          // he drives his Titan (combat-titan.js)
   const h = cb.hero, [action, f, dir] = pose ?? cbHeroPose(), aloft = h.toss && cb.g - h.toss.g0 < h.toss.ms; T?.shade(ctx, x, y);          // (aloft: his shadow stays on the ground)
-  if (!tint && alpha === 1) { drawHero(ctx, cbWeapon(), action, dir, f, x, y, { aura: $('aura').checked && !h.held?.by.out, power: $('power').checked && !h.held?.by.out, noShadow: !!(sgDeep() || bwDeep() || aloft) }); T?.comes(ctx, x, y); return; }
+  if (cb.charging && !tint && !pose && POINTS[cbWeapon()]?.[dir] && ['staff', 'crossbow'].includes(cbStance())) cbHalo(ctx, x, y, POINTS[cbWeapon()][dir], cb.g - cb.charging.from, cbStance() === 'crossbow');
+  if (!tint && alpha === 1) { drawHero(ctx, cbWeapon(), action, dir, f, x, y, { aura: $('aura').checked && !h.held?.by.out, noShadow: !!(sgDeep() || bwDeep() || aloft) }); T?.comes(ctx, x, y); return; }
   const oc = cbOff.getContext('2d');
   oc.clearRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
-  drawHero(oc, cbWeapon(), action, dir, f, AX, AY, { aura: false, power: false, noShadow: true });
+  drawHero(oc, cbWeapon(), action, dir, f, AX, AY, { aura: false, noShadow: true });
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, W, H); oc.globalAlpha = 1; oc.globalCompositeOperation = 'source-over'; }
   if (alpha === 1 && !aloft) groundShadow(ctx, x, y);
   ctx.globalAlpha = alpha; ctx.drawImage(cbOff, Math.round(x - AX), Math.round(y - AY)); ctx.globalAlpha = 1;
@@ -312,7 +312,7 @@ function cbAnimFrame(a) {
 function cbShows(ctx, on, x, y, light) {                  // Lio's edge in Flick's warm light, on the boss that hides him: as in the game (outline.gdshader)
   if (!cb.heroAt || Math.abs(cb.heroAt[0] - x - on.width / 2) > (on.width + W) / 2 || Math.abs(cb.heroAt[1] - AY + H / 2 - y - on.height / 2) > (on.height + H) / 2) return;
   const hx = cb.heroAt[0] - AX, hy = cb.heroAt[1] - AY, oc = cbOff.getContext('2d'), [action, f, dir] = cbHeroPose(), p = glPad('edge', W, H);
-  oc.globalCompositeOperation = 'source-over'; oc.globalAlpha = 1; oc.clearRect(0, 0, W, H); drawHero(oc, cbWeapon(), action, dir, f, AX, AY, { aura: false, power: false, noShadow: true });
+  oc.globalCompositeOperation = 'source-over'; oc.globalAlpha = 1; oc.clearRect(0, 0, W, H); drawHero(oc, cbWeapon(), action, dir, f, AX, AY, { aura: false, noShadow: true });
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.drawImage(cbOff, dx, dy);
   p.globalCompositeOperation = 'destination-out'; p.drawImage(cbOff, 0, 0); p.globalCompositeOperation = 'source-in'; p.fillStyle = light; p.fillRect(0, 0, W, H);
   p.globalCompositeOperation = 'destination-in'; p.drawImage(on, x - hx, y - hy); ctx.drawImage(p.canvas, hx, hy);

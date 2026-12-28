@@ -4,9 +4,8 @@ import os
 from PIL import Image, ImageDraw
 
 from lib.px import font
-from hero.figure import HERO_ACTIONS as ACTIONS, DIRS, DIRS8, W, H, frames, image, layer_frames
-from hero import armory
-from hero.aura import aura, AURA_RANKS
+from hero.figure import W, H
+from hero.aura import AURA_RANKS
 
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..'))     # art/
@@ -24,47 +23,13 @@ DUSK = dict(bg='#2C2436', cell_bg='#4E465C', ink=('#F3EDE0', '#B8B2A6', '#E8B04B
 REF_BG = (190, 200, 192, 255)
 
 
-COLS = max(n for _, n, _ in ACTIONS)
+COLS = 10                                            # as many drawings as the longest action of a companion has
 
 
 def out(*parts):
     p = os.path.join(ROOT, *parts)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     return p
-
-
-def on_aura(rank, f, cells):
-    im = aura(rank, f).image(1) if rank in AURA_RANKS else Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    im.alpha_composite(image(cells))
-    return im
-
-
-def hero_frames(look, rank, kit=None, layer=None):
-    """Every frame of the sheet: [(column, row, cells)]: the whole hero, or one layer of him
-    ('back', 'body', 'front')."""
-    got, r = [], 0
-    for act, n, _ in ACTIONS:
-        for d in DIRS8:
-            if layer is None:
-                fr = frames(look, rank, act, d, kit)
-            else:
-                fr = [L[layer] for L in layer_frames(look, rank, act, d, kit)]
-            got += [(c, r, cells) for c, cells in enumerate(fr)]
-            r += 1
-    return got
-
-
-def sheet_img(cells_list):
-    img = Image.new('RGBA', (W * COLS, H * len(DIRS8) * len(ACTIONS)), (0, 0, 0, 0))
-    for c, r, cells in cells_list:
-        img.alpha_composite(image(cells), (c * W, r * H))
-    return img
-
-
-def stances():
-    """[(stance name, its weapons)]: the plain sword (figure.py's own), then the class stances."""
-    return [('sword', [None])] + [(st.name, [w for w in armory.WEAPONS.values() if w.stance is st])
-                                  for st in armory.STANCES]
 
 
 def label_sheet(path, title, rows, scale, bg=REF_BG):

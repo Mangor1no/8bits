@@ -4,7 +4,7 @@
 
 // Browsers may keep index.html for 10 minutes after a release, too. If it is older than these scripts, open it at an address that no
 // cache has seen. Raise the number here and in <html data-page> when a release changes what the scripts find in index.html.
-const PAGE = '54', FRESH = '?page=' + PAGE;
+const PAGE = '55', FRESH = '?page=' + PAGE;
 const STALE = document.documentElement.dataset.page !== PAGE && location.search !== FRESH;
 if (STALE) location.replace(location.pathname + FRESH + location.hash);
 else if (location.search === FRESH) history.replaceState(null, '', location.pathname + location.hash);
@@ -19,21 +19,18 @@ const R2 = Math.SQRT1_2;
 Object.assign(VEC, { 'down-right': [R2, R2], 'down-left': [-R2, R2], 'up-right': [R2, -R2], 'up-left': [-R2, -R2] });
 const DEG = { right: 0, down: 90, left: 180, up: 270 };
 Object.assign(DEG, { 'down-right': 45, 'down-left': 135, 'up-left': 225, 'up-right': 315 });
-// what he does: its drawings, ms to each, where it stands on his sheet [its block of eight rows, the first drawing in them], what a button says, and what
-// a stance shows instead that isn't drawn anew yet (art/src/handdrawn/lio): the older sheets have only the first drawings of each block
-const DRAWN = new Set(['knight', 'heavy', 'daggers', 'bow', 'staff', 'crossbow']);
-const ACTIONS = [['idle', 10, 140, [0, 0], 'Idle'], ['run', 8, 90, [1, 0], 'Run'], ['step', 5, 60, [0, 10], 'Step', 'run'],
-  ['attack', 8, 80, [2, 0], 'Attack 1'], ['back', 8, 80, [1, 10], 'Attack 2', 'attack'], ['third', 8, 80, [2, 10], 'Attack 3', 'attack'],
-  ['run_attack', 8, 80, [3, 0], 'Running attack 1'], ['run_back', 8, 80, [3, 10], 'Running attack 2', 'run_attack'], ['run_third', 8, 80, [4, 10], 'Running attack 3', 'run_attack'],
-  ['cast', 8, 90, [6, 0], 'Charge'], ['hold', 8, 90, [5, 10], 'Charge, walking', 'cast'], ['run_cast', 8, 90, [6, 10], 'Charge, on the move', 'cast'],
+// what he does (art/src/handdrawn/lio): its drawings, ms to each, where it stands on his sheet [its block of eight rows, the first drawing in them], and what a button says
+const ACTIONS = [['idle', 10, 140, [0, 0], 'Idle'], ['run', 8, 90, [1, 0], 'Run'], ['step', 5, 60, [0, 10], 'Step'],
+  ['attack', 8, 80, [2, 0], 'Attack 1'], ['back', 8, 80, [1, 10], 'Attack 2'], ['third', 8, 80, [2, 10], 'Attack 3'],
+  ['run_attack', 8, 80, [3, 0], 'Running attack 1'], ['run_back', 8, 80, [3, 10], 'Running attack 2'], ['run_third', 8, 80, [4, 10], 'Running attack 3'],
+  ['cast', 8, 90, [6, 0], 'Charge'], ['hold', 8, 90, [5, 10], 'Charge, walking'], ['run_cast', 8, 90, [6, 10], 'Charge, on the move'],
   ['hurt', 5, 100, [4, 0], 'Hurt'], ['death', 7, 140, [5, 0], 'Fall']];
-const ACT = Object.fromEntries(ACTIONS.map(([a, n, ms, at, title, like]) => [a, { n, ms, at, title, like }]));
-const actOf = (st, action) => DRAWN.has(st) ? action : ACT[action].like || action;
-const heroCell = (st, action, dir, f) => { const [block, first] = ACT[actOf(st, action)].at; return [(first + f) * W, (block * HERO_DIRS.length + Math.max(0, HERO_DIRS.indexOf(dir))) * H]; };
-const heroHair = (st, L) => `hero/${st}/hair/${L.hair}${DRAWN.has(st) ? '' : '-' + L.rank}.png`;
+const ACT = Object.fromEntries(ACTIONS.map(([a, n, ms, at, title]) => [a, { n, ms, at, title }]));
+const heroCell = (action, dir, f) => { const [block, first] = ACT[action].at; return [(first + f) * W, (block * HERO_DIRS.length + Math.max(0, HERO_DIRS.indexOf(dir))) * H]; };
+const heroHair = (st, L) => `hero/${st}/hair/${L.hair}.png`;
 const RANKS = ['Wick', 'Spark', 'Flame', 'Blaze', 'Torch', 'Flickering', 'Beacon', 'Keeper'];
 const AURA = ['Blaze', 'Torch', 'Flickering', 'Beacon', 'Keeper'];
-const HAIRS = ['short', 'long', 'bob', 'buzz', 'ponytail', 'spiky'];
+const HAIRS = ['short', 'long', 'bob', 'buzz', 'ponytail', 'spiky', 'bald'];
 const CLASSES = [
   ['No class', 'sword', ['plain-sword']],
   ['Knight', 'knight', ['arming-sword', 'broadsword', 'longsword']],
@@ -116,19 +113,18 @@ function look() {
 }
 // the hero: aura, weapon back, body, hair, weapon front, rank power
 function heroSheets(weapon) {                          // what drawHero can't do without
-  const L = look(), st = STANCE[weapon]; return [`hero/weapons/${weapon}-back.png`, `hero/${st}/base/${L.face}-${L.rank}.png`, ...(L.hair === 'none' ? [] : [heroHair(st, L)]), `hero/weapons/${weapon}-front.png`];
+  const L = look(), st = STANCE[weapon]; return [`hero/weapons/${weapon}-back.png`, `hero/${st}/base/${L.face}-${L.rank}.png`, heroHair(st, L), `hero/weapons/${weapon}-front.png`];
 }
 function drawHero(ctx, weapon, action, dir, f, x, y, opts, between) {
-  const L = look(), st = STANCE[weapon], [sx, sy] = heroCell(st, action, dir, f), dx = x - AX, dy = y - AY;
+  const L = look(), st = STANCE[weapon], [sx, sy] = heroCell(action, dir, f), dx = x - AX, dy = y - AY;
   const rank = $('rank').value;
   if (!opts.noShadow) groundShadow(ctx, x, y);
   if (opts.aura && AURA.includes(rank)) blit(ctx, `hero/aura/${L.rank}.png`, (Math.floor(state.clock / 140) % 3) * W, 0, W, H, dx, dy);
   if (between) between('under');
   blit(ctx, `hero/weapons/${weapon}-back.png`, sx, sy, W, H, dx, dy);
   blit(ctx, `hero/${st}/base/${L.face}-${L.rank}.png`, sx, sy, W, H, dx, dy);
-  if (L.hair !== 'none') blit(ctx, heroHair(st, L), sx, sy, W, H, dx, dy);
+  blit(ctx, heroHair(st, L), sx, sy, W, H, dx, dy);
   blit(ctx, `hero/weapons/${weapon}-front.png`, sx, sy, W, H, dx, dy);
-  if (opts.power && rank !== 'Wick' && !DRAWN.has(st)) blit(ctx, `hero/power/${weapon}/${L.rank}.png`, sx, sy, W, H, dx, dy);
 }
 function drawDummy(ctx, x, y, hitAt, t, dir) {
   // rows: idle 4, hit-right, hit-left, hit-up, hit-down (6 each)
@@ -240,7 +236,7 @@ const RANK_LIGHT = { Wick: [0, '#c6d2e6'], Spark: [0.3], Flame: [0.5], Blaze: [0
 const ICE_TONE = { Wick: '#86c2ee', Keeper: '#dcf3ff' };       // the Breaker strikes ice out of the ground, and ice is blue before he has any light: only its shine comes with his rank
 const FIRE_TONE = { Flickering: '#a060ff', Keeper: '#ffd488' }, FIRE_LIFT = { Keeper: '#c07818' };    // the Assassin's fire is red before he has any light, too, and the Archer's stars are blue, and the Mage's lightning is violet, and so is the Artificer's fire orange; a Keeper's are gold down to their darkest (dark gold is mud). Stars, lightning and his fire have some light of their own, whoever flings them
 function rankLight(name = '') {
-  const rank = $('power').checked ? $('rank').value : 'Wick', [much, own] = RANK_LIGHT[rank], tone = /^forge-(puff|tread)$/.test(name) ? null : name.startsWith('frost') ? ICE_TONE[rank] ?? own : /^(fang|fox|sky|volt|forge)-/.test(name) ? FIRE_TONE[rank] : name.startsWith('shade') ? (rank === 'Flickering' ? own : null) : own;      // (what he leaves behind is a shadow, a Keeper's too; and smoke is smoke, and dust is dust)
+  const rank = $('power').checked ? $('rank').value : 'Wick', [much, own] = RANK_LIGHT[rank], tone = /^(forge-(puff|tread)|plain-(cut|whirl|chop|hop))$/.test(name) ? null : name.startsWith('frost') ? ICE_TONE[rank] ?? own : /^(fang|fox|sky|volt|forge)-/.test(name) ? FIRE_TONE[rank] : name.startsWith('shade') ? (rank === 'Flickering' ? own : null) : own;      // (what he leaves behind is a shadow, a Keeper's too; and smoke is smoke, and dust is dust)
   return [rank === 'Flickering' && hash01(Math.floor(state.clock / 70)) < 0.3 ? 0.15 : /^(sky|volt|forge)/.test(name) ? Math.max(0.5, much) : much, tone, tone && tone === FIRE_TONE[rank] ? FIRE_LIFT[rank] : null];      // (it keeps failing)
 }
 // a drawing in another tone, as light and as dark as it was (on a pad as big as the biggest drawing of all effects)

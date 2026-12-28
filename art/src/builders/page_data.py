@@ -12,7 +12,7 @@ def build():
     path = out('sprites', 'fx', 'arts.json')
     with open(path) as fh:
         arts = json.load(fh)
-    arts.update(flow=moves.FLOW, moves=moves.MOVES, hit_tiers=moves.HIT_TIERS)
+    arts.update(flow=moves.FLOW, moves=moves.MOVES, untaught=moves.UNTAUGHT, hit_tiers=moves.HIT_TIERS)
     with open(path, 'w') as fh:
         fh.write(compact(arts))
     with open(out('sprites', 'fx', 'projectiles.json'), 'w') as fh:

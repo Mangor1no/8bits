@@ -42,9 +42,14 @@ function foxNew(x, y, deg, mind) {
 }
 const foxHits = (f, e, name) => { const q = nearOn(e, f); cbVfx(name, q.x, q.y, { dir: VFX[name].dirs ? dir8(f.deg) : null }); };
 
-// ---- Red Fox: beside him and a little behind, never over his feet. It stands when he stands, and runs when he runs
+// ---- Red Fox: beside him and a little behind, never over his feet nor behind his head (its ears would be his). It stands when he stands, and runs when he runs
 function foxAtHisSide(k) {
-  const h = cb.hero, place = () => { const [ux, uy] = uv(h.aim), s = k ? -1 : 1; return [Math.max(CB.L + 14, Math.min(CB.R - 14, h.x - ux * 28 - uy * 24 * s)), h.y - uy * 6 - 5 + (k ? 15 * Math.abs(ux) : 0)]; };
+  const h = cb.hero; let back = -1, wide = false;             // which side of him lies behind him; and does one of two foxes stand on either side of him? (Not if he looks to the side: then both follow him)
+  const place = () => {
+    const [ux, uy] = uv(h.aim); if (Math.abs(ux) > 0.35) back = -Math.sign(ux); if (Math.abs(uy) > 0.6) wide = true; else if (Math.abs(uy) < 0.35) wide = false;
+    const side = s => { const x = h.x + s * 28; return x < CB.L + 14 || x > CB.R - 14 ? -s : s; }, s = side(k && wide ? -back : back);
+    return [h.x + s * 28, h.y - uy * 6 - 5 + (k && s === side(back) ? 15 : 0)];
+  };
   const [px, py] = place(), x = h.x + (px - h.x) * 1.5, y = h.y + (py - h.y) * 1.5; cbVfx('fox-comes', x, y);
   return foxNew(x, y, h.aim, (f, step) => {
     if (!cb.redFox || cb.g >= cb.redFox.until) { f.goes(); return; }

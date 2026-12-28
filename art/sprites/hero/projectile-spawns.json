@@ -5,64 +5,64 @@
    "attack": {
     "down": {
      "frame": 3,
-     "x": 28,
-     "y": 45,
+     "x": 29,
+     "y": 46,
      "dx": 0,
      "dy": 1,
      "shot": "arrow"
     },
     "left": {
      "frame": 3,
-     "x": 17,
-     "y": 35,
+     "x": 20,
+     "y": 37,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 45,
-     "y": 37,
+     "x": 43,
+     "y": 38,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 23,
+     "x": 40,
+     "y": 26,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 21,
-     "y": 42,
+     "x": 22,
+     "y": 43,
      "dx": -1,
      "dy": 1,
      "shot": "arrow"
     },
     "down-right": {
      "frame": 3,
-     "x": 38,
-     "y": 42,
+     "x": 37,
+     "y": 43,
      "dx": 1,
      "dy": 1,
      "shot": "arrow"
     },
     "up-left": {
      "frame": 3,
-     "x": 20,
-     "y": 27,
+     "x": 23,
+     "y": 31,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 44,
-     "y": 28,
+     "x": 42,
+     "y": 31,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -72,38 +72,38 @@
     "down": {
      "frame": 3,
      "x": 29,
-     "y": 50,
+     "y": 49,
      "dx": 0,
      "dy": 1,
      "shot": "arrow"
     },
     "left": {
      "frame": 3,
-     "x": 13,
-     "y": 38,
+     "x": 17,
+     "y": 40,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 50,
-     "y": 40,
+     "x": 46,
+     "y": 42,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 24,
+     "x": 39,
+     "y": 28,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 19,
+     "x": 21,
      "y": 47,
      "dx": -1,
      "dy": 1,
@@ -111,7 +111,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 42,
+     "x": 40,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -119,16 +119,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 17,
-     "y": 30,
+     "x": 19,
+     "y": 33,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 47,
-     "y": 30,
+     "x": 45,
+     "y": 34,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -137,39 +137,39 @@
    "third": {
     "down": {
      "frame": 4,
-     "x": 29,
-     "y": 50,
+     "x": 30,
+     "y": 49,
      "dx": 0,
      "dy": 1,
      "shot": "starshot"
     },
     "left": {
      "frame": 4,
-     "x": 8,
-     "y": 36,
+     "x": 12,
+     "y": 38,
      "dx": -1,
      "dy": 0,
      "shot": "starshot"
     },
     "right": {
      "frame": 4,
-     "x": 54,
-     "y": 38,
+     "x": 50,
+     "y": 39,
      "dx": 1,
      "dy": 0,
      "shot": "starshot"
     },
     "up": {
      "frame": 4,
-     "x": 39,
-     "y": 15,
+     "x": 38,
+     "y": 20,
      "dx": 0,
      "dy": -1,
      "shot": "starshot"
     },
     "down-left": {
      "frame": 4,
-     "x": 16,
+     "x": 19,
      "y": 47,
      "dx": -1,
      "dy": 1,
@@ -177,24 +177,24 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 43,
-     "y": 48,
+     "x": 41,
+     "y": 47,
      "dx": 1,
      "dy": 1,
      "shot": "starshot"
     },
     "up-left": {
      "frame": 4,
-     "x": 14,
-     "y": 24,
+     "x": 17,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "starshot"
     },
     "up-right": {
      "frame": 4,
-     "x": 50,
-     "y": 25,
+     "x": 46,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "starshot"
@@ -203,7 +203,7 @@
    "cast": {
     "down": {
      "frame": 4,
-     "x": 27,
+     "x": 28,
      "y": 46,
      "dx": 0,
      "dy": 1,
@@ -211,39 +211,39 @@
     },
     "left": {
      "frame": 4,
-     "x": 19,
-     "y": 37,
+     "x": 21,
+     "y": 38,
      "dx": -1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "right": {
      "frame": 4,
-     "x": 44,
-     "y": 38,
+     "x": 41,
+     "y": 39,
      "dx": 1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "up": {
      "frame": 4,
-     "x": 41,
-     "y": 24,
+     "x": 40,
+     "y": 29,
      "dx": 0,
      "dy": -1,
      "shot": "comet-draw"
     },
     "down-left": {
      "frame": 4,
-     "x": 22,
-     "y": 43,
+     "x": 24,
+     "y": 44,
      "dx": -1,
      "dy": 1,
      "shot": "comet-draw"
     },
     "down-right": {
      "frame": 4,
-     "x": 37,
+     "x": 36,
      "y": 44,
      "dx": 1,
      "dy": 1,
@@ -251,16 +251,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 23,
-     "y": 29,
+     "x": 24,
+     "y": 32,
      "dx": -1,
      "dy": -1,
      "shot": "comet-draw"
     },
     "up-right": {
      "frame": 4,
-     "x": 42,
-     "y": 30,
+     "x": 40,
+     "y": 33,
      "dx": 1,
      "dy": -1,
      "shot": "comet-draw"
@@ -269,64 +269,64 @@
    "run_attack": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 42,
+     "x": 28,
+     "y": 43,
      "dx": 0,
      "dy": 1,
      "shot": "arrow"
     },
     "left": {
      "frame": 3,
-     "x": 16,
-     "y": 32,
+     "x": 20,
+     "y": 34,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 46,
-     "y": 34,
+     "x": 43,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 19,
+     "x": 40,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 21,
-     "y": 39,
+     "x": 23,
+     "y": 41,
      "dx": -1,
      "dy": 1,
      "shot": "arrow"
     },
     "down-right": {
      "frame": 3,
-     "x": 39,
-     "y": 40,
+     "x": 37,
+     "y": 41,
      "dx": 1,
      "dy": 1,
      "shot": "arrow"
     },
     "up-left": {
      "frame": 3,
-     "x": 20,
-     "y": 24,
+     "x": 23,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 44,
-     "y": 25,
+     "x": 42,
+     "y": 28,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -343,56 +343,56 @@
     },
     "left": {
      "frame": 3,
-     "x": 14,
-     "y": 33,
+     "x": 16,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 49,
-     "y": 34,
+     "x": 46,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 19,
+     "x": 39,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 19,
-     "y": 41,
+     "x": 22,
+     "y": 42,
      "dx": -1,
      "dy": 1,
      "shot": "arrow"
     },
     "down-right": {
      "frame": 3,
-     "x": 40,
-     "y": 42,
+     "x": 39,
+     "y": 43,
      "dx": 1,
      "dy": 1,
      "shot": "arrow"
     },
     "up-left": {
      "frame": 3,
-     "x": 17,
-     "y": 25,
+     "x": 20,
+     "y": 29,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 47,
-     "y": 25,
+     "x": 44,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -402,38 +402,38 @@
     "down": {
      "frame": 4,
      "x": 29,
-     "y": 49,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "starshot"
     },
     "left": {
      "frame": 4,
-     "x": 8,
-     "y": 35,
+     "x": 12,
+     "y": 37,
      "dx": -1,
      "dy": 0,
      "shot": "starshot"
     },
     "right": {
      "frame": 4,
-     "x": 54,
-     "y": 36,
+     "x": 50,
+     "y": 38,
      "dx": 1,
      "dy": 0,
      "shot": "starshot"
     },
     "up": {
      "frame": 4,
-     "x": 39,
-     "y": 14,
+     "x": 38,
+     "y": 19,
      "dx": 0,
      "dy": -1,
      "shot": "starshot"
     },
     "down-left": {
      "frame": 4,
-     "x": 16,
+     "x": 19,
      "y": 46,
      "dx": -1,
      "dy": 1,
@@ -441,24 +441,24 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 43,
-     "y": 47,
+     "x": 41,
+     "y": 46,
      "dx": 1,
      "dy": 1,
      "shot": "starshot"
     },
     "up-left": {
      "frame": 4,
-     "x": 14,
-     "y": 22,
+     "x": 17,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "starshot"
     },
     "up-right": {
      "frame": 4,
-     "x": 50,
-     "y": 24,
+     "x": 46,
+     "y": 28,
      "dx": 1,
      "dy": -1,
      "shot": "starshot"
@@ -467,64 +467,64 @@
    "run_cast": {
     "down": {
      "frame": 4,
-     "x": 27,
-     "y": 42,
+     "x": 28,
+     "y": 43,
      "dx": 0,
      "dy": 1,
      "shot": "comet-draw"
     },
     "left": {
      "frame": 4,
-     "x": 18,
-     "y": 33,
+     "x": 20,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "right": {
      "frame": 4,
-     "x": 44,
-     "y": 34,
+     "x": 42,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "up": {
      "frame": 4,
-     "x": 41,
-     "y": 20,
+     "x": 40,
+     "y": 25,
      "dx": 0,
      "dy": -1,
      "shot": "comet-draw"
     },
     "down-left": {
      "frame": 4,
-     "x": 21,
-     "y": 39,
+     "x": 24,
+     "y": 41,
      "dx": -1,
      "dy": 1,
      "shot": "comet-draw"
     },
     "down-right": {
      "frame": 4,
-     "x": 38,
-     "y": 40,
+     "x": 37,
+     "y": 41,
      "dx": 1,
      "dy": 1,
      "shot": "comet-draw"
     },
     "up-left": {
      "frame": 4,
-     "x": 22,
-     "y": 25,
+     "x": 23,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "comet-draw"
     },
     "up-right": {
      "frame": 4,
-     "x": 43,
-     "y": 25,
+     "x": 41,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "comet-draw"
@@ -535,64 +535,64 @@
    "attack": {
     "down": {
      "frame": 3,
-     "x": 28,
-     "y": 45,
+     "x": 29,
+     "y": 46,
      "dx": 0,
      "dy": 1,
      "shot": "arrow"
     },
     "left": {
      "frame": 3,
-     "x": 17,
-     "y": 35,
+     "x": 20,
+     "y": 37,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 45,
-     "y": 37,
+     "x": 43,
+     "y": 38,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 23,
+     "x": 40,
+     "y": 26,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 21,
-     "y": 42,
+     "x": 22,
+     "y": 43,
      "dx": -1,
      "dy": 1,
      "shot": "arrow"
     },
     "down-right": {
      "frame": 3,
-     "x": 38,
-     "y": 42,
+     "x": 37,
+     "y": 43,
      "dx": 1,
      "dy": 1,
      "shot": "arrow"
     },
     "up-left": {
      "frame": 3,
-     "x": 20,
-     "y": 27,
+     "x": 23,
+     "y": 31,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 44,
-     "y": 28,
+     "x": 42,
+     "y": 31,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -602,38 +602,38 @@
     "down": {
      "frame": 3,
      "x": 29,
-     "y": 50,
+     "y": 49,
      "dx": 0,
      "dy": 1,
      "shot": "arrow"
     },
     "left": {
      "frame": 3,
-     "x": 13,
-     "y": 38,
+     "x": 17,
+     "y": 40,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 50,
-     "y": 40,
+     "x": 46,
+     "y": 42,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 24,
+     "x": 39,
+     "y": 28,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 19,
+     "x": 21,
      "y": 47,
      "dx": -1,
      "dy": 1,
@@ -641,7 +641,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 42,
+     "x": 40,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -649,16 +649,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 17,
-     "y": 30,
+     "x": 19,
+     "y": 33,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 47,
-     "y": 30,
+     "x": 45,
+     "y": 34,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -667,39 +667,39 @@
    "third": {
     "down": {
      "frame": 4,
-     "x": 29,
-     "y": 50,
+     "x": 30,
+     "y": 49,
      "dx": 0,
      "dy": 1,
      "shot": "starshot"
     },
     "left": {
      "frame": 4,
-     "x": 8,
-     "y": 36,
+     "x": 12,
+     "y": 38,
      "dx": -1,
      "dy": 0,
      "shot": "starshot"
     },
     "right": {
      "frame": 4,
-     "x": 54,
-     "y": 38,
+     "x": 50,
+     "y": 39,
      "dx": 1,
      "dy": 0,
      "shot": "starshot"
     },
     "up": {
      "frame": 4,
-     "x": 39,
-     "y": 15,
+     "x": 38,
+     "y": 20,
      "dx": 0,
      "dy": -1,
      "shot": "starshot"
     },
     "down-left": {
      "frame": 4,
-     "x": 16,
+     "x": 19,
      "y": 47,
      "dx": -1,
      "dy": 1,
@@ -707,24 +707,24 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 43,
-     "y": 48,
+     "x": 41,
+     "y": 47,
      "dx": 1,
      "dy": 1,
      "shot": "starshot"
     },
     "up-left": {
      "frame": 4,
-     "x": 14,
-     "y": 24,
+     "x": 17,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "starshot"
     },
     "up-right": {
      "frame": 4,
-     "x": 50,
-     "y": 25,
+     "x": 46,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "starshot"
@@ -733,7 +733,7 @@
    "cast": {
     "down": {
      "frame": 4,
-     "x": 27,
+     "x": 28,
      "y": 46,
      "dx": 0,
      "dy": 1,
@@ -741,39 +741,39 @@
     },
     "left": {
      "frame": 4,
-     "x": 19,
-     "y": 37,
+     "x": 21,
+     "y": 38,
      "dx": -1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "right": {
      "frame": 4,
-     "x": 44,
-     "y": 38,
+     "x": 41,
+     "y": 39,
      "dx": 1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "up": {
      "frame": 4,
-     "x": 41,
-     "y": 24,
+     "x": 40,
+     "y": 29,
      "dx": 0,
      "dy": -1,
      "shot": "comet-draw"
     },
     "down-left": {
      "frame": 4,
-     "x": 22,
-     "y": 43,
+     "x": 24,
+     "y": 44,
      "dx": -1,
      "dy": 1,
      "shot": "comet-draw"
     },
     "down-right": {
      "frame": 4,
-     "x": 37,
+     "x": 36,
      "y": 44,
      "dx": 1,
      "dy": 1,
@@ -781,16 +781,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 23,
-     "y": 29,
+     "x": 24,
+     "y": 32,
      "dx": -1,
      "dy": -1,
      "shot": "comet-draw"
     },
     "up-right": {
      "frame": 4,
-     "x": 42,
-     "y": 30,
+     "x": 40,
+     "y": 33,
      "dx": 1,
      "dy": -1,
      "shot": "comet-draw"
@@ -799,64 +799,64 @@
    "run_attack": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 42,
+     "x": 28,
+     "y": 43,
      "dx": 0,
      "dy": 1,
      "shot": "arrow"
     },
     "left": {
      "frame": 3,
-     "x": 16,
-     "y": 32,
+     "x": 20,
+     "y": 34,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 46,
-     "y": 34,
+     "x": 43,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 19,
+     "x": 40,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 21,
-     "y": 39,
+     "x": 23,
+     "y": 41,
      "dx": -1,
      "dy": 1,
      "shot": "arrow"
     },
     "down-right": {
      "frame": 3,
-     "x": 39,
-     "y": 40,
+     "x": 37,
+     "y": 41,
      "dx": 1,
      "dy": 1,
      "shot": "arrow"
     },
     "up-left": {
      "frame": 3,
-     "x": 20,
-     "y": 24,
+     "x": 23,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 44,
-     "y": 25,
+     "x": 42,
+     "y": 28,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -873,56 +873,56 @@
     },
     "left": {
      "frame": 3,
-     "x": 14,
-     "y": 33,
+     "x": 16,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 49,
-     "y": 34,
+     "x": 46,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 19,
+     "x": 39,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 19,
-     "y": 41,
+     "x": 22,
+     "y": 42,
      "dx": -1,
      "dy": 1,
      "shot": "arrow"
     },
     "down-right": {
      "frame": 3,
-     "x": 40,
-     "y": 42,
+     "x": 39,
+     "y": 43,
      "dx": 1,
      "dy": 1,
      "shot": "arrow"
     },
     "up-left": {
      "frame": 3,
-     "x": 17,
-     "y": 25,
+     "x": 20,
+     "y": 29,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 47,
-     "y": 25,
+     "x": 44,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -932,38 +932,38 @@
     "down": {
      "frame": 4,
      "x": 29,
-     "y": 49,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "starshot"
     },
     "left": {
      "frame": 4,
-     "x": 8,
-     "y": 35,
+     "x": 12,
+     "y": 37,
      "dx": -1,
      "dy": 0,
      "shot": "starshot"
     },
     "right": {
      "frame": 4,
-     "x": 54,
-     "y": 36,
+     "x": 50,
+     "y": 38,
      "dx": 1,
      "dy": 0,
      "shot": "starshot"
     },
     "up": {
      "frame": 4,
-     "x": 39,
-     "y": 14,
+     "x": 38,
+     "y": 19,
      "dx": 0,
      "dy": -1,
      "shot": "starshot"
     },
     "down-left": {
      "frame": 4,
-     "x": 16,
+     "x": 19,
      "y": 46,
      "dx": -1,
      "dy": 1,
@@ -971,24 +971,24 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 43,
-     "y": 47,
+     "x": 41,
+     "y": 46,
      "dx": 1,
      "dy": 1,
      "shot": "starshot"
     },
     "up-left": {
      "frame": 4,
-     "x": 14,
-     "y": 22,
+     "x": 17,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "starshot"
     },
     "up-right": {
      "frame": 4,
-     "x": 50,
-     "y": 24,
+     "x": 46,
+     "y": 28,
      "dx": 1,
      "dy": -1,
      "shot": "starshot"
@@ -997,64 +997,64 @@
    "run_cast": {
     "down": {
      "frame": 4,
-     "x": 27,
-     "y": 42,
+     "x": 28,
+     "y": 43,
      "dx": 0,
      "dy": 1,
      "shot": "comet-draw"
     },
     "left": {
      "frame": 4,
-     "x": 18,
-     "y": 33,
+     "x": 20,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "right": {
      "frame": 4,
-     "x": 44,
-     "y": 34,
+     "x": 42,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "up": {
      "frame": 4,
-     "x": 41,
-     "y": 20,
+     "x": 40,
+     "y": 25,
      "dx": 0,
      "dy": -1,
      "shot": "comet-draw"
     },
     "down-left": {
      "frame": 4,
-     "x": 21,
-     "y": 39,
+     "x": 24,
+     "y": 41,
      "dx": -1,
      "dy": 1,
      "shot": "comet-draw"
     },
     "down-right": {
      "frame": 4,
-     "x": 38,
-     "y": 40,
+     "x": 37,
+     "y": 41,
      "dx": 1,
      "dy": 1,
      "shot": "comet-draw"
     },
     "up-left": {
      "frame": 4,
-     "x": 22,
-     "y": 25,
+     "x": 23,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "comet-draw"
     },
     "up-right": {
      "frame": 4,
-     "x": 43,
-     "y": 25,
+     "x": 41,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "comet-draw"
@@ -1065,64 +1065,64 @@
    "attack": {
     "down": {
      "frame": 3,
-     "x": 28,
-     "y": 45,
+     "x": 29,
+     "y": 46,
      "dx": 0,
      "dy": 1,
      "shot": "arrow"
     },
     "left": {
      "frame": 3,
-     "x": 17,
-     "y": 35,
+     "x": 20,
+     "y": 37,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 45,
-     "y": 37,
+     "x": 43,
+     "y": 38,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 23,
+     "x": 40,
+     "y": 26,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 21,
-     "y": 42,
+     "x": 22,
+     "y": 43,
      "dx": -1,
      "dy": 1,
      "shot": "arrow"
     },
     "down-right": {
      "frame": 3,
-     "x": 38,
-     "y": 42,
+     "x": 37,
+     "y": 43,
      "dx": 1,
      "dy": 1,
      "shot": "arrow"
     },
     "up-left": {
      "frame": 3,
-     "x": 20,
-     "y": 27,
+     "x": 23,
+     "y": 31,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 44,
-     "y": 28,
+     "x": 42,
+     "y": 31,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -1132,38 +1132,38 @@
     "down": {
      "frame": 3,
      "x": 29,
-     "y": 50,
+     "y": 49,
      "dx": 0,
      "dy": 1,
      "shot": "arrow"
     },
     "left": {
      "frame": 3,
-     "x": 13,
-     "y": 38,
+     "x": 17,
+     "y": 40,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 50,
-     "y": 40,
+     "x": 46,
+     "y": 42,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 24,
+     "x": 39,
+     "y": 28,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 19,
+     "x": 21,
      "y": 47,
      "dx": -1,
      "dy": 1,
@@ -1171,7 +1171,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 42,
+     "x": 40,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -1179,16 +1179,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 17,
-     "y": 30,
+     "x": 19,
+     "y": 33,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 47,
-     "y": 30,
+     "x": 45,
+     "y": 34,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -1197,39 +1197,39 @@
    "third": {
     "down": {
      "frame": 4,
-     "x": 29,
-     "y": 50,
+     "x": 30,
+     "y": 49,
      "dx": 0,
      "dy": 1,
      "shot": "starshot"
     },
     "left": {
      "frame": 4,
-     "x": 8,
-     "y": 36,
+     "x": 12,
+     "y": 38,
      "dx": -1,
      "dy": 0,
      "shot": "starshot"
     },
     "right": {
      "frame": 4,
-     "x": 54,
-     "y": 38,
+     "x": 50,
+     "y": 39,
      "dx": 1,
      "dy": 0,
      "shot": "starshot"
     },
     "up": {
      "frame": 4,
-     "x": 39,
-     "y": 15,
+     "x": 38,
+     "y": 20,
      "dx": 0,
      "dy": -1,
      "shot": "starshot"
     },
     "down-left": {
      "frame": 4,
-     "x": 16,
+     "x": 19,
      "y": 47,
      "dx": -1,
      "dy": 1,
@@ -1237,24 +1237,24 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 43,
-     "y": 48,
+     "x": 41,
+     "y": 47,
      "dx": 1,
      "dy": 1,
      "shot": "starshot"
     },
     "up-left": {
      "frame": 4,
-     "x": 14,
-     "y": 24,
+     "x": 17,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "starshot"
     },
     "up-right": {
      "frame": 4,
-     "x": 50,
-     "y": 25,
+     "x": 46,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "starshot"
@@ -1263,7 +1263,7 @@
    "cast": {
     "down": {
      "frame": 4,
-     "x": 27,
+     "x": 28,
      "y": 46,
      "dx": 0,
      "dy": 1,
@@ -1271,39 +1271,39 @@
     },
     "left": {
      "frame": 4,
-     "x": 19,
-     "y": 37,
+     "x": 21,
+     "y": 38,
      "dx": -1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "right": {
      "frame": 4,
-     "x": 44,
-     "y": 38,
+     "x": 41,
+     "y": 39,
      "dx": 1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "up": {
      "frame": 4,
-     "x": 41,
-     "y": 24,
+     "x": 40,
+     "y": 29,
      "dx": 0,
      "dy": -1,
      "shot": "comet-draw"
     },
     "down-left": {
      "frame": 4,
-     "x": 22,
-     "y": 43,
+     "x": 24,
+     "y": 44,
      "dx": -1,
      "dy": 1,
      "shot": "comet-draw"
     },
     "down-right": {
      "frame": 4,
-     "x": 37,
+     "x": 36,
      "y": 44,
      "dx": 1,
      "dy": 1,
@@ -1311,16 +1311,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 23,
-     "y": 29,
+     "x": 24,
+     "y": 32,
      "dx": -1,
      "dy": -1,
      "shot": "comet-draw"
     },
     "up-right": {
      "frame": 4,
-     "x": 42,
-     "y": 30,
+     "x": 40,
+     "y": 33,
      "dx": 1,
      "dy": -1,
      "shot": "comet-draw"
@@ -1329,64 +1329,64 @@
    "run_attack": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 42,
+     "x": 28,
+     "y": 43,
      "dx": 0,
      "dy": 1,
      "shot": "arrow"
     },
     "left": {
      "frame": 3,
-     "x": 16,
-     "y": 32,
+     "x": 20,
+     "y": 34,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 46,
-     "y": 34,
+     "x": 43,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 19,
+     "x": 40,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 21,
-     "y": 39,
+     "x": 23,
+     "y": 41,
      "dx": -1,
      "dy": 1,
      "shot": "arrow"
     },
     "down-right": {
      "frame": 3,
-     "x": 39,
-     "y": 40,
+     "x": 37,
+     "y": 41,
      "dx": 1,
      "dy": 1,
      "shot": "arrow"
     },
     "up-left": {
      "frame": 3,
-     "x": 20,
-     "y": 24,
+     "x": 23,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 44,
-     "y": 25,
+     "x": 42,
+     "y": 28,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -1403,56 +1403,56 @@
     },
     "left": {
      "frame": 3,
-     "x": 14,
-     "y": 33,
+     "x": 16,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "arrow"
     },
     "right": {
      "frame": 3,
-     "x": 49,
-     "y": 34,
+     "x": 46,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "arrow"
     },
     "up": {
      "frame": 3,
-     "x": 41,
-     "y": 19,
+     "x": 39,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "arrow"
     },
     "down-left": {
      "frame": 3,
-     "x": 19,
-     "y": 41,
+     "x": 22,
+     "y": 42,
      "dx": -1,
      "dy": 1,
      "shot": "arrow"
     },
     "down-right": {
      "frame": 3,
-     "x": 40,
-     "y": 42,
+     "x": 39,
+     "y": 43,
      "dx": 1,
      "dy": 1,
      "shot": "arrow"
     },
     "up-left": {
      "frame": 3,
-     "x": 17,
-     "y": 25,
+     "x": 20,
+     "y": 29,
      "dx": -1,
      "dy": -1,
      "shot": "arrow"
     },
     "up-right": {
      "frame": 3,
-     "x": 47,
-     "y": 25,
+     "x": 44,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "arrow"
@@ -1462,38 +1462,38 @@
     "down": {
      "frame": 4,
      "x": 29,
-     "y": 49,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "starshot"
     },
     "left": {
      "frame": 4,
-     "x": 8,
-     "y": 35,
+     "x": 12,
+     "y": 37,
      "dx": -1,
      "dy": 0,
      "shot": "starshot"
     },
     "right": {
      "frame": 4,
-     "x": 54,
-     "y": 36,
+     "x": 50,
+     "y": 38,
      "dx": 1,
      "dy": 0,
      "shot": "starshot"
     },
     "up": {
      "frame": 4,
-     "x": 39,
-     "y": 14,
+     "x": 38,
+     "y": 19,
      "dx": 0,
      "dy": -1,
      "shot": "starshot"
     },
     "down-left": {
      "frame": 4,
-     "x": 16,
+     "x": 19,
      "y": 46,
      "dx": -1,
      "dy": 1,
@@ -1501,24 +1501,24 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 43,
-     "y": 47,
+     "x": 41,
+     "y": 46,
      "dx": 1,
      "dy": 1,
      "shot": "starshot"
     },
     "up-left": {
      "frame": 4,
-     "x": 14,
-     "y": 22,
+     "x": 17,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "starshot"
     },
     "up-right": {
      "frame": 4,
-     "x": 50,
-     "y": 24,
+     "x": 46,
+     "y": 28,
      "dx": 1,
      "dy": -1,
      "shot": "starshot"
@@ -1527,64 +1527,64 @@
    "run_cast": {
     "down": {
      "frame": 4,
-     "x": 27,
-     "y": 42,
+     "x": 28,
+     "y": 43,
      "dx": 0,
      "dy": 1,
      "shot": "comet-draw"
     },
     "left": {
      "frame": 4,
-     "x": 18,
-     "y": 33,
+     "x": 20,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "right": {
      "frame": 4,
-     "x": 44,
-     "y": 34,
+     "x": 42,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "comet-draw"
     },
     "up": {
      "frame": 4,
-     "x": 41,
-     "y": 20,
+     "x": 40,
+     "y": 25,
      "dx": 0,
      "dy": -1,
      "shot": "comet-draw"
     },
     "down-left": {
      "frame": 4,
-     "x": 21,
-     "y": 39,
+     "x": 24,
+     "y": 41,
      "dx": -1,
      "dy": 1,
      "shot": "comet-draw"
     },
     "down-right": {
      "frame": 4,
-     "x": 38,
-     "y": 40,
+     "x": 37,
+     "y": 41,
      "dx": 1,
      "dy": 1,
      "shot": "comet-draw"
     },
     "up-left": {
      "frame": 4,
-     "x": 22,
-     "y": 25,
+     "x": 23,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "comet-draw"
     },
     "up-right": {
      "frame": 4,
-     "x": 43,
-     "y": 25,
+     "x": 41,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "comet-draw"
@@ -1595,39 +1595,39 @@
    "attack": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 49,
+     "x": 28,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
      "frame": 3,
-     "x": 6,
-     "y": 33,
+     "x": 11,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
      "frame": 3,
-     "x": 58,
-     "y": 34,
+     "x": 53,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 16,
+     "x": 43,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 12,
+     "x": 15,
      "y": 45,
      "dx": -1,
      "dy": 1,
@@ -1635,7 +1635,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 50,
+     "x": 47,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -1643,16 +1643,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 10,
-     "y": 23,
+     "x": 14,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 55,
-     "y": 23,
+     "x": 51,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-bolt"
@@ -1661,39 +1661,39 @@
    "back": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 49,
+     "x": 28,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-spark"
     },
     "left": {
      "frame": 3,
-     "x": 5,
-     "y": 33,
+     "x": 10,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "right": {
      "frame": 3,
-     "x": 58,
-     "y": 34,
+     "x": 54,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 16,
+     "x": 43,
+     "y": 21,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "down-left": {
      "frame": 3,
-     "x": 11,
+     "x": 15,
      "y": 45,
      "dx": -1,
      "dy": 1,
@@ -1701,7 +1701,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 50,
+     "x": 47,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -1709,16 +1709,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 10,
-     "y": 23,
+     "x": 14,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "up-right": {
      "frame": 3,
-     "x": 55,
-     "y": 23,
+     "x": 51,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-spark"
@@ -1727,64 +1727,64 @@
    "third": {
     "down": {
      "frame": 4,
-     "x": 15,
-     "y": 22,
+     "x": 18,
+     "y": 26,
      "dx": 0,
      "dy": 1,
      "shot": "rune-burst"
     },
     "left": {
      "frame": 4,
-     "x": 12,
-     "y": 21,
+     "x": 16,
+     "y": 26,
      "dx": -1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "right": {
      "frame": 4,
-     "x": 51,
-     "y": 23,
+     "x": 48,
+     "y": 27,
      "dx": 1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "up": {
      "frame": 4,
-     "x": 49,
-     "y": 21,
+     "x": 46,
+     "y": 26,
      "dx": 0,
      "dy": -1,
      "shot": "rune-burst"
     },
     "down-left": {
      "frame": 4,
-     "x": 14,
-     "y": 22,
+     "x": 17,
+     "y": 26,
      "dx": -1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "down-right": {
      "frame": 4,
-     "x": 15,
-     "y": 23,
+     "x": 18,
+     "y": 27,
      "dx": 1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "up-left": {
      "frame": 4,
-     "x": 49,
-     "y": 20,
+     "x": 46,
+     "y": 25,
      "dx": -1,
      "dy": -1,
      "shot": "rune-burst"
     },
     "up-right": {
      "frame": 4,
-     "x": 51,
-     "y": 23,
+     "x": 47,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "rune-burst"
@@ -1793,7 +1793,7 @@
    "cast": {
     "down": {
      "frame": 4,
-     "x": 27,
+     "x": 28,
      "y": 47,
      "dx": 0,
      "dy": 1,
@@ -1801,31 +1801,31 @@
     },
     "left": {
      "frame": 4,
-     "x": 7,
-     "y": 33,
+     "x": 12,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "right": {
      "frame": 4,
-     "x": 57,
-     "y": 34,
+     "x": 52,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "up": {
      "frame": 4,
-     "x": 45,
-     "y": 18,
+     "x": 42,
+     "y": 23,
      "dx": 0,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "down-left": {
      "frame": 4,
-     "x": 12,
+     "x": 16,
      "y": 44,
      "dx": -1,
      "dy": 1,
@@ -1833,7 +1833,7 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 49,
+     "x": 46,
      "y": 46,
      "dx": 1,
      "dy": 1,
@@ -1841,16 +1841,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 11,
-     "y": 24,
+     "x": 15,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "up-right": {
      "frame": 4,
-     "x": 54,
-     "y": 24,
+     "x": 50,
+     "y": 28,
      "dx": 1,
      "dy": -1,
      "shot": "lightning-lance"
@@ -1859,47 +1859,47 @@
    "run_attack": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 48,
+     "x": 28,
+     "y": 47,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
      "frame": 3,
-     "x": 8,
-     "y": 33,
+     "x": 12,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
      "frame": 3,
-     "x": 56,
-     "y": 34,
+     "x": 52,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 17,
+     "x": 43,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 13,
-     "y": 44,
+     "x": 16,
+     "y": 45,
      "dx": -1,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "down-right": {
      "frame": 3,
-     "x": 49,
+     "x": 46,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -1907,16 +1907,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 11,
-     "y": 23,
+     "x": 14,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 54,
-     "y": 23,
+     "x": 50,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-bolt"
@@ -1925,7 +1925,7 @@
    "run_back": {
     "down": {
      "frame": 3,
-     "x": 27,
+     "x": 28,
      "y": 48,
      "dx": 0,
      "dy": 1,
@@ -1933,39 +1933,39 @@
     },
     "left": {
      "frame": 3,
-     "x": 7,
-     "y": 33,
+     "x": 12,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "right": {
      "frame": 3,
-     "x": 57,
-     "y": 34,
+     "x": 52,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 17,
+     "x": 43,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "down-left": {
      "frame": 3,
-     "x": 12,
-     "y": 44,
+     "x": 16,
+     "y": 45,
      "dx": -1,
      "dy": 1,
      "shot": "arcane-spark"
     },
     "down-right": {
      "frame": 3,
-     "x": 49,
+     "x": 46,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -1973,16 +1973,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 11,
-     "y": 23,
+     "x": 15,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "up-right": {
      "frame": 3,
-     "x": 54,
-     "y": 23,
+     "x": 50,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-spark"
@@ -1991,64 +1991,64 @@
    "run_third": {
     "down": {
      "frame": 4,
-     "x": 15,
-     "y": 19,
+     "x": 18,
+     "y": 24,
      "dx": 0,
      "dy": 1,
      "shot": "rune-burst"
     },
     "left": {
      "frame": 4,
-     "x": 13,
-     "y": 18,
+     "x": 16,
+     "y": 23,
      "dx": -1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "right": {
      "frame": 4,
-     "x": 51,
-     "y": 20,
+     "x": 48,
+     "y": 25,
      "dx": 1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "up": {
      "frame": 4,
-     "x": 49,
-     "y": 18,
+     "x": 46,
+     "y": 23,
      "dx": 0,
      "dy": -1,
      "shot": "rune-burst"
     },
     "down-left": {
      "frame": 4,
-     "x": 14,
-     "y": 19,
+     "x": 17,
+     "y": 24,
      "dx": -1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "down-right": {
      "frame": 4,
-     "x": 15,
-     "y": 20,
+     "x": 18,
+     "y": 25,
      "dx": 1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "up-left": {
      "frame": 4,
-     "x": 49,
-     "y": 17,
+     "x": 46,
+     "y": 22,
      "dx": -1,
      "dy": -1,
      "shot": "rune-burst"
     },
     "up-right": {
      "frame": 4,
-     "x": 50,
-     "y": 20,
+     "x": 47,
+     "y": 24,
      "dx": 1,
      "dy": -1,
      "shot": "rune-burst"
@@ -2057,7 +2057,7 @@
    "run_cast": {
     "down": {
      "frame": 4,
-     "x": 27,
+     "x": 28,
      "y": 47,
      "dx": 0,
      "dy": 1,
@@ -2065,31 +2065,31 @@
     },
     "left": {
      "frame": 4,
-     "x": 9,
-     "y": 33,
+     "x": 13,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "right": {
      "frame": 4,
-     "x": 55,
-     "y": 35,
+     "x": 51,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "up": {
      "frame": 4,
-     "x": 45,
-     "y": 19,
+     "x": 42,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "down-left": {
      "frame": 4,
-     "x": 13,
+     "x": 17,
      "y": 44,
      "dx": -1,
      "dy": 1,
@@ -2097,7 +2097,7 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 48,
+     "x": 45,
      "y": 46,
      "dx": 1,
      "dy": 1,
@@ -2105,16 +2105,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 12,
-     "y": 25,
+     "x": 15,
+     "y": 29,
      "dx": -1,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "up-right": {
      "frame": 4,
-     "x": 53,
-     "y": 25,
+     "x": 49,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "lightning-lance"
@@ -2125,39 +2125,39 @@
    "attack": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 49,
+     "x": 28,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
      "frame": 3,
-     "x": 6,
-     "y": 33,
+     "x": 11,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
      "frame": 3,
-     "x": 58,
-     "y": 34,
+     "x": 53,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 16,
+     "x": 43,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 12,
+     "x": 15,
      "y": 45,
      "dx": -1,
      "dy": 1,
@@ -2165,7 +2165,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 50,
+     "x": 47,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -2173,16 +2173,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 10,
-     "y": 23,
+     "x": 14,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 55,
-     "y": 23,
+     "x": 51,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-bolt"
@@ -2191,39 +2191,39 @@
    "back": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 49,
+     "x": 28,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-spark"
     },
     "left": {
      "frame": 3,
-     "x": 5,
-     "y": 33,
+     "x": 10,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "right": {
      "frame": 3,
-     "x": 58,
-     "y": 34,
+     "x": 54,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 16,
+     "x": 43,
+     "y": 21,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "down-left": {
      "frame": 3,
-     "x": 11,
+     "x": 15,
      "y": 45,
      "dx": -1,
      "dy": 1,
@@ -2231,7 +2231,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 50,
+     "x": 47,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -2239,16 +2239,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 10,
-     "y": 23,
+     "x": 14,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "up-right": {
      "frame": 3,
-     "x": 55,
-     "y": 23,
+     "x": 51,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-spark"
@@ -2257,64 +2257,64 @@
    "third": {
     "down": {
      "frame": 4,
-     "x": 15,
-     "y": 22,
+     "x": 18,
+     "y": 26,
      "dx": 0,
      "dy": 1,
      "shot": "rune-burst"
     },
     "left": {
      "frame": 4,
-     "x": 12,
-     "y": 21,
+     "x": 16,
+     "y": 26,
      "dx": -1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "right": {
      "frame": 4,
-     "x": 51,
-     "y": 23,
+     "x": 48,
+     "y": 27,
      "dx": 1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "up": {
      "frame": 4,
-     "x": 49,
-     "y": 21,
+     "x": 46,
+     "y": 26,
      "dx": 0,
      "dy": -1,
      "shot": "rune-burst"
     },
     "down-left": {
      "frame": 4,
-     "x": 14,
-     "y": 22,
+     "x": 17,
+     "y": 26,
      "dx": -1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "down-right": {
      "frame": 4,
-     "x": 15,
-     "y": 23,
+     "x": 18,
+     "y": 27,
      "dx": 1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "up-left": {
      "frame": 4,
-     "x": 49,
-     "y": 20,
+     "x": 46,
+     "y": 25,
      "dx": -1,
      "dy": -1,
      "shot": "rune-burst"
     },
     "up-right": {
      "frame": 4,
-     "x": 51,
-     "y": 23,
+     "x": 47,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "rune-burst"
@@ -2323,7 +2323,7 @@
    "cast": {
     "down": {
      "frame": 4,
-     "x": 27,
+     "x": 28,
      "y": 47,
      "dx": 0,
      "dy": 1,
@@ -2331,31 +2331,31 @@
     },
     "left": {
      "frame": 4,
-     "x": 7,
-     "y": 33,
+     "x": 12,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "right": {
      "frame": 4,
-     "x": 57,
-     "y": 34,
+     "x": 52,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "up": {
      "frame": 4,
-     "x": 45,
-     "y": 18,
+     "x": 42,
+     "y": 23,
      "dx": 0,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "down-left": {
      "frame": 4,
-     "x": 12,
+     "x": 16,
      "y": 44,
      "dx": -1,
      "dy": 1,
@@ -2363,7 +2363,7 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 49,
+     "x": 46,
      "y": 46,
      "dx": 1,
      "dy": 1,
@@ -2371,16 +2371,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 11,
-     "y": 24,
+     "x": 15,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "up-right": {
      "frame": 4,
-     "x": 54,
-     "y": 24,
+     "x": 50,
+     "y": 28,
      "dx": 1,
      "dy": -1,
      "shot": "lightning-lance"
@@ -2389,47 +2389,47 @@
    "run_attack": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 48,
+     "x": 28,
+     "y": 47,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
      "frame": 3,
-     "x": 8,
-     "y": 33,
+     "x": 12,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
      "frame": 3,
-     "x": 56,
-     "y": 34,
+     "x": 52,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 17,
+     "x": 43,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 13,
-     "y": 44,
+     "x": 16,
+     "y": 45,
      "dx": -1,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "down-right": {
      "frame": 3,
-     "x": 49,
+     "x": 46,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -2437,16 +2437,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 11,
-     "y": 23,
+     "x": 14,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 54,
-     "y": 23,
+     "x": 50,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-bolt"
@@ -2455,7 +2455,7 @@
    "run_back": {
     "down": {
      "frame": 3,
-     "x": 27,
+     "x": 28,
      "y": 48,
      "dx": 0,
      "dy": 1,
@@ -2463,39 +2463,39 @@
     },
     "left": {
      "frame": 3,
-     "x": 7,
-     "y": 33,
+     "x": 12,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "right": {
      "frame": 3,
-     "x": 57,
-     "y": 34,
+     "x": 52,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 17,
+     "x": 43,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "down-left": {
      "frame": 3,
-     "x": 12,
-     "y": 44,
+     "x": 16,
+     "y": 45,
      "dx": -1,
      "dy": 1,
      "shot": "arcane-spark"
     },
     "down-right": {
      "frame": 3,
-     "x": 49,
+     "x": 46,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -2503,16 +2503,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 11,
-     "y": 23,
+     "x": 15,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "up-right": {
      "frame": 3,
-     "x": 54,
-     "y": 23,
+     "x": 50,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-spark"
@@ -2521,64 +2521,64 @@
    "run_third": {
     "down": {
      "frame": 4,
-     "x": 15,
-     "y": 19,
+     "x": 18,
+     "y": 24,
      "dx": 0,
      "dy": 1,
      "shot": "rune-burst"
     },
     "left": {
      "frame": 4,
-     "x": 13,
-     "y": 18,
+     "x": 16,
+     "y": 23,
      "dx": -1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "right": {
      "frame": 4,
-     "x": 51,
-     "y": 20,
+     "x": 48,
+     "y": 25,
      "dx": 1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "up": {
      "frame": 4,
-     "x": 49,
-     "y": 18,
+     "x": 46,
+     "y": 23,
      "dx": 0,
      "dy": -1,
      "shot": "rune-burst"
     },
     "down-left": {
      "frame": 4,
-     "x": 14,
-     "y": 19,
+     "x": 17,
+     "y": 24,
      "dx": -1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "down-right": {
      "frame": 4,
-     "x": 15,
-     "y": 20,
+     "x": 18,
+     "y": 25,
      "dx": 1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "up-left": {
      "frame": 4,
-     "x": 49,
-     "y": 17,
+     "x": 46,
+     "y": 22,
      "dx": -1,
      "dy": -1,
      "shot": "rune-burst"
     },
     "up-right": {
      "frame": 4,
-     "x": 50,
-     "y": 20,
+     "x": 47,
+     "y": 24,
      "dx": 1,
      "dy": -1,
      "shot": "rune-burst"
@@ -2587,7 +2587,7 @@
    "run_cast": {
     "down": {
      "frame": 4,
-     "x": 27,
+     "x": 28,
      "y": 47,
      "dx": 0,
      "dy": 1,
@@ -2595,31 +2595,31 @@
     },
     "left": {
      "frame": 4,
-     "x": 9,
-     "y": 33,
+     "x": 13,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "right": {
      "frame": 4,
-     "x": 55,
-     "y": 35,
+     "x": 51,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "up": {
      "frame": 4,
-     "x": 45,
-     "y": 19,
+     "x": 42,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "down-left": {
      "frame": 4,
-     "x": 13,
+     "x": 17,
      "y": 44,
      "dx": -1,
      "dy": 1,
@@ -2627,7 +2627,7 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 48,
+     "x": 45,
      "y": 46,
      "dx": 1,
      "dy": 1,
@@ -2635,16 +2635,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 12,
-     "y": 25,
+     "x": 15,
+     "y": 29,
      "dx": -1,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "up-right": {
      "frame": 4,
-     "x": 53,
-     "y": 25,
+     "x": 49,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "lightning-lance"
@@ -2655,39 +2655,39 @@
    "attack": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 49,
+     "x": 28,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
      "frame": 3,
-     "x": 6,
-     "y": 33,
+     "x": 11,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
      "frame": 3,
-     "x": 58,
-     "y": 34,
+     "x": 53,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 16,
+     "x": 43,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 12,
+     "x": 15,
      "y": 45,
      "dx": -1,
      "dy": 1,
@@ -2695,7 +2695,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 50,
+     "x": 47,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -2703,16 +2703,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 10,
-     "y": 23,
+     "x": 14,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 55,
-     "y": 23,
+     "x": 51,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-bolt"
@@ -2721,39 +2721,39 @@
    "back": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 49,
+     "x": 28,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-spark"
     },
     "left": {
      "frame": 3,
-     "x": 5,
-     "y": 33,
+     "x": 10,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "right": {
      "frame": 3,
-     "x": 58,
-     "y": 34,
+     "x": 54,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 16,
+     "x": 43,
+     "y": 21,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "down-left": {
      "frame": 3,
-     "x": 11,
+     "x": 15,
      "y": 45,
      "dx": -1,
      "dy": 1,
@@ -2761,7 +2761,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 50,
+     "x": 47,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -2769,16 +2769,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 10,
-     "y": 23,
+     "x": 14,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "up-right": {
      "frame": 3,
-     "x": 55,
-     "y": 23,
+     "x": 51,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-spark"
@@ -2787,64 +2787,64 @@
    "third": {
     "down": {
      "frame": 4,
-     "x": 15,
-     "y": 22,
+     "x": 18,
+     "y": 26,
      "dx": 0,
      "dy": 1,
      "shot": "rune-burst"
     },
     "left": {
      "frame": 4,
-     "x": 12,
-     "y": 21,
+     "x": 16,
+     "y": 26,
      "dx": -1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "right": {
      "frame": 4,
-     "x": 51,
-     "y": 23,
+     "x": 48,
+     "y": 27,
      "dx": 1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "up": {
      "frame": 4,
-     "x": 49,
-     "y": 21,
+     "x": 46,
+     "y": 26,
      "dx": 0,
      "dy": -1,
      "shot": "rune-burst"
     },
     "down-left": {
      "frame": 4,
-     "x": 14,
-     "y": 22,
+     "x": 17,
+     "y": 26,
      "dx": -1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "down-right": {
      "frame": 4,
-     "x": 15,
-     "y": 23,
+     "x": 18,
+     "y": 27,
      "dx": 1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "up-left": {
      "frame": 4,
-     "x": 49,
-     "y": 20,
+     "x": 46,
+     "y": 25,
      "dx": -1,
      "dy": -1,
      "shot": "rune-burst"
     },
     "up-right": {
      "frame": 4,
-     "x": 51,
-     "y": 23,
+     "x": 47,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "rune-burst"
@@ -2853,7 +2853,7 @@
    "cast": {
     "down": {
      "frame": 4,
-     "x": 27,
+     "x": 28,
      "y": 47,
      "dx": 0,
      "dy": 1,
@@ -2861,31 +2861,31 @@
     },
     "left": {
      "frame": 4,
-     "x": 7,
-     "y": 33,
+     "x": 12,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "right": {
      "frame": 4,
-     "x": 57,
-     "y": 34,
+     "x": 52,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "up": {
      "frame": 4,
-     "x": 45,
-     "y": 18,
+     "x": 42,
+     "y": 23,
      "dx": 0,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "down-left": {
      "frame": 4,
-     "x": 12,
+     "x": 16,
      "y": 44,
      "dx": -1,
      "dy": 1,
@@ -2893,7 +2893,7 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 49,
+     "x": 46,
      "y": 46,
      "dx": 1,
      "dy": 1,
@@ -2901,16 +2901,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 11,
-     "y": 24,
+     "x": 15,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "up-right": {
      "frame": 4,
-     "x": 54,
-     "y": 24,
+     "x": 50,
+     "y": 28,
      "dx": 1,
      "dy": -1,
      "shot": "lightning-lance"
@@ -2919,47 +2919,47 @@
    "run_attack": {
     "down": {
      "frame": 3,
-     "x": 27,
-     "y": 48,
+     "x": 28,
+     "y": 47,
      "dx": 0,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "left": {
      "frame": 3,
-     "x": 8,
-     "y": 33,
+     "x": 12,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "right": {
      "frame": 3,
-     "x": 56,
-     "y": 34,
+     "x": 52,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-bolt"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 17,
+     "x": 43,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 13,
-     "y": 44,
+     "x": 16,
+     "y": 45,
      "dx": -1,
      "dy": 1,
      "shot": "arcane-bolt"
     },
     "down-right": {
      "frame": 3,
-     "x": 49,
+     "x": 46,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -2967,16 +2967,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 11,
-     "y": 23,
+     "x": 14,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 54,
-     "y": 23,
+     "x": 50,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-bolt"
@@ -2985,7 +2985,7 @@
    "run_back": {
     "down": {
      "frame": 3,
-     "x": 27,
+     "x": 28,
      "y": 48,
      "dx": 0,
      "dy": 1,
@@ -2993,39 +2993,39 @@
     },
     "left": {
      "frame": 3,
-     "x": 7,
-     "y": 33,
+     "x": 12,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "right": {
      "frame": 3,
-     "x": 57,
-     "y": 34,
+     "x": 52,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "arcane-spark"
     },
     "up": {
      "frame": 3,
-     "x": 45,
-     "y": 17,
+     "x": 43,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "down-left": {
      "frame": 3,
-     "x": 12,
-     "y": 44,
+     "x": 16,
+     "y": 45,
      "dx": -1,
      "dy": 1,
      "shot": "arcane-spark"
     },
     "down-right": {
      "frame": 3,
-     "x": 49,
+     "x": 46,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -3033,16 +3033,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 11,
-     "y": 23,
+     "x": 15,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "arcane-spark"
     },
     "up-right": {
      "frame": 3,
-     "x": 54,
-     "y": 23,
+     "x": 50,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "arcane-spark"
@@ -3051,64 +3051,64 @@
    "run_third": {
     "down": {
      "frame": 4,
-     "x": 15,
-     "y": 19,
+     "x": 18,
+     "y": 24,
      "dx": 0,
      "dy": 1,
      "shot": "rune-burst"
     },
     "left": {
      "frame": 4,
-     "x": 13,
-     "y": 18,
+     "x": 16,
+     "y": 23,
      "dx": -1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "right": {
      "frame": 4,
-     "x": 51,
-     "y": 20,
+     "x": 48,
+     "y": 25,
      "dx": 1,
      "dy": 0,
      "shot": "rune-burst"
     },
     "up": {
      "frame": 4,
-     "x": 49,
-     "y": 18,
+     "x": 46,
+     "y": 23,
      "dx": 0,
      "dy": -1,
      "shot": "rune-burst"
     },
     "down-left": {
      "frame": 4,
-     "x": 14,
-     "y": 19,
+     "x": 17,
+     "y": 24,
      "dx": -1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "down-right": {
      "frame": 4,
-     "x": 15,
-     "y": 20,
+     "x": 18,
+     "y": 25,
      "dx": 1,
      "dy": 1,
      "shot": "rune-burst"
     },
     "up-left": {
      "frame": 4,
-     "x": 49,
-     "y": 17,
+     "x": 46,
+     "y": 22,
      "dx": -1,
      "dy": -1,
      "shot": "rune-burst"
     },
     "up-right": {
      "frame": 4,
-     "x": 50,
-     "y": 20,
+     "x": 47,
+     "y": 24,
      "dx": 1,
      "dy": -1,
      "shot": "rune-burst"
@@ -3117,7 +3117,7 @@
    "run_cast": {
     "down": {
      "frame": 4,
-     "x": 27,
+     "x": 28,
      "y": 47,
      "dx": 0,
      "dy": 1,
@@ -3125,31 +3125,31 @@
     },
     "left": {
      "frame": 4,
-     "x": 9,
-     "y": 33,
+     "x": 13,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "right": {
      "frame": 4,
-     "x": 55,
-     "y": 35,
+     "x": 51,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "lightning-lance"
     },
     "up": {
      "frame": 4,
-     "x": 45,
-     "y": 19,
+     "x": 42,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "down-left": {
      "frame": 4,
-     "x": 13,
+     "x": 17,
      "y": 44,
      "dx": -1,
      "dy": 1,
@@ -3157,7 +3157,7 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 48,
+     "x": 45,
      "y": 46,
      "dx": 1,
      "dy": 1,
@@ -3165,16 +3165,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 12,
-     "y": 25,
+     "x": 15,
+     "y": 29,
      "dx": -1,
      "dy": -1,
      "shot": "lightning-lance"
     },
     "up-right": {
      "frame": 4,
-     "x": 53,
-     "y": 25,
+     "x": 49,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "lightning-lance"
@@ -3186,63 +3186,63 @@
     "down": {
      "frame": 3,
      "x": 30,
-     "y": 42,
+     "y": 43,
      "dx": 0,
      "dy": 1,
      "shot": "bolt"
     },
     "left": {
      "frame": 3,
-     "x": 16,
-     "y": 34,
+     "x": 19,
+     "y": 37,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 47,
-     "y": 35,
+     "x": 44,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 47,
-     "y": 25,
+     "x": 44,
+     "y": 29,
      "dx": 0,
      "dy": -1,
      "shot": "bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 19,
-     "y": 41,
+     "x": 22,
+     "y": 42,
      "dx": -1,
      "dy": 1,
      "shot": "bolt"
     },
     "down-right": {
      "frame": 3,
-     "x": 42,
-     "y": 42,
+     "x": 41,
+     "y": 43,
      "dx": 1,
      "dy": 1,
      "shot": "bolt"
     },
     "up-left": {
      "frame": 3,
-     "x": 19,
-     "y": 28,
+     "x": 21,
+     "y": 31,
      "dx": -1,
      "dy": -1,
      "shot": "bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 48,
-     "y": 29,
+     "x": 44,
+     "y": 31,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -3251,47 +3251,47 @@
    "back": {
     "down": {
      "frame": 3,
-     "x": 28,
-     "y": 46,
+     "x": 29,
+     "y": 45,
      "dx": 0,
      "dy": 1,
      "shot": "bolt"
     },
     "left": {
      "frame": 3,
-     "x": 7,
-     "y": 34,
+     "x": 11,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 56,
-     "y": 35,
+     "x": 52,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 44,
-     "y": 19,
+     "x": 41,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 13,
-     "y": 44,
+     "x": 16,
+     "y": 45,
      "dx": -1,
      "dy": 1,
      "shot": "bolt"
     },
     "down-right": {
      "frame": 3,
-     "x": 49,
+     "x": 46,
      "y": 46,
      "dx": 1,
      "dy": 1,
@@ -3299,16 +3299,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 12,
-     "y": 22,
+     "x": 16,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 52,
-     "y": 24,
+     "x": 49,
+     "y": 28,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -3325,31 +3325,31 @@
     },
     "left": {
      "frame": 4,
-     "x": 12,
-     "y": 37,
+     "x": 15,
+     "y": 39,
      "dx": -1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "right": {
      "frame": 4,
-     "x": 51,
-     "y": 38,
+     "x": 48,
+     "y": 39,
      "dx": 1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "up": {
      "frame": 4,
-     "x": 48,
-     "y": 25,
+     "x": 45,
+     "y": 29,
      "dx": 0,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "down-left": {
      "frame": 4,
-     "x": 16,
+     "x": 19,
      "y": 46,
      "dx": -1,
      "dy": 1,
@@ -3357,7 +3357,7 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 45,
+     "x": 43,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -3365,16 +3365,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 16,
-     "y": 29,
+     "x": 18,
+     "y": 32,
      "dx": -1,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "up-right": {
      "frame": 4,
-     "x": 51,
-     "y": 30,
+     "x": 47,
+     "y": 32,
      "dx": 1,
      "dy": -1,
      "shot": "scatter-charge"
@@ -3384,63 +3384,63 @@
     "down": {
      "frame": 4,
      "x": 30,
-     "y": 42,
+     "y": 43,
      "dx": 0,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "left": {
      "frame": 4,
-     "x": 17,
-     "y": 35,
+     "x": 20,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "right": {
      "frame": 4,
-     "x": 46,
-     "y": 35,
+     "x": 44,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "up": {
      "frame": 4,
-     "x": 46,
-     "y": 27,
+     "x": 43,
+     "y": 30,
      "dx": 0,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "down-left": {
      "frame": 4,
-     "x": 20,
-     "y": 42,
+     "x": 21,
+     "y": 43,
      "dx": -1,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "down-right": {
      "frame": 4,
-     "x": 41,
-     "y": 42,
+     "x": 40,
+     "y": 43,
      "dx": 1,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "up-left": {
      "frame": 4,
-     "x": 20,
-     "y": 29,
+     "x": 21,
+     "y": 32,
      "dx": -1,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "up-right": {
      "frame": 4,
-     "x": 46,
-     "y": 30,
+     "x": 44,
+     "y": 33,
      "dx": 1,
      "dy": -1,
      "shot": "firebrand-bolt"
@@ -3450,63 +3450,63 @@
     "down": {
      "frame": 3,
      "x": 30,
-     "y": 41,
+     "y": 42,
      "dx": 0,
      "dy": 1,
      "shot": "bolt"
     },
     "left": {
      "frame": 3,
-     "x": 16,
-     "y": 34,
+     "x": 19,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 47,
-     "y": 34,
+     "x": 44,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 47,
-     "y": 24,
+     "x": 44,
+     "y": 28,
      "dx": 0,
      "dy": -1,
      "shot": "bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 19,
-     "y": 40,
+     "x": 22,
+     "y": 41,
      "dx": -1,
      "dy": 1,
      "shot": "bolt"
     },
     "down-right": {
      "frame": 3,
-     "x": 42,
-     "y": 41,
+     "x": 41,
+     "y": 42,
      "dx": 1,
      "dy": 1,
      "shot": "bolt"
     },
     "up-left": {
      "frame": 3,
-     "x": 19,
-     "y": 27,
+     "x": 21,
+     "y": 30,
      "dx": -1,
      "dy": -1,
      "shot": "bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 48,
-     "y": 28,
+     "x": 44,
+     "y": 31,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -3515,47 +3515,47 @@
    "run_back": {
     "down": {
      "frame": 3,
-     "x": 28,
-     "y": 45,
+     "x": 29,
+     "y": 44,
      "dx": 0,
      "dy": 1,
      "shot": "bolt"
     },
     "left": {
      "frame": 3,
-     "x": 9,
-     "y": 33,
+     "x": 13,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 55,
-     "y": 34,
+     "x": 50,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 44,
-     "y": 19,
+     "x": 41,
+     "y": 24,
      "dx": 0,
      "dy": -1,
      "shot": "bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 14,
-     "y": 43,
+     "x": 17,
+     "y": 44,
      "dx": -1,
      "dy": 1,
      "shot": "bolt"
     },
     "down-right": {
      "frame": 3,
-     "x": 48,
+     "x": 46,
      "y": 45,
      "dx": 1,
      "dy": 1,
@@ -3563,16 +3563,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 13,
-     "y": 22,
+     "x": 17,
+     "y": 27,
      "dx": -1,
      "dy": -1,
      "shot": "bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 51,
-     "y": 24,
+     "x": 48,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -3582,63 +3582,63 @@
     "down": {
      "frame": 4,
      "x": 30,
-     "y": 43,
+     "y": 44,
      "dx": 0,
      "dy": 1,
      "shot": "scatter-charge"
     },
     "left": {
      "frame": 4,
-     "x": 13,
-     "y": 34,
+     "x": 16,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "right": {
      "frame": 4,
-     "x": 50,
-     "y": 34,
+     "x": 47,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "up": {
      "frame": 4,
-     "x": 48,
-     "y": 22,
+     "x": 45,
+     "y": 27,
      "dx": 0,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "down-left": {
      "frame": 4,
-     "x": 17,
-     "y": 42,
+     "x": 20,
+     "y": 43,
      "dx": -1,
      "dy": 1,
      "shot": "scatter-charge"
     },
     "down-right": {
      "frame": 4,
-     "x": 44,
-     "y": 43,
+     "x": 43,
+     "y": 44,
      "dx": 1,
      "dy": 1,
      "shot": "scatter-charge"
     },
     "up-left": {
      "frame": 4,
-     "x": 16,
-     "y": 26,
+     "x": 19,
+     "y": 29,
      "dx": -1,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "up-right": {
      "frame": 4,
-     "x": 50,
-     "y": 26,
+     "x": 46,
+     "y": 30,
      "dx": 1,
      "dy": -1,
      "shot": "scatter-charge"
@@ -3648,63 +3648,63 @@
     "down": {
      "frame": 4,
      "x": 30,
-     "y": 41,
+     "y": 42,
      "dx": 0,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "left": {
      "frame": 4,
-     "x": 16,
-     "y": 33,
+     "x": 19,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "right": {
      "frame": 4,
-     "x": 47,
-     "y": 34,
+     "x": 44,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "up": {
      "frame": 4,
-     "x": 46,
-     "y": 25,
+     "x": 43,
+     "y": 29,
      "dx": 0,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "down-left": {
      "frame": 4,
-     "x": 19,
-     "y": 41,
+     "x": 21,
+     "y": 42,
      "dx": -1,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "down-right": {
      "frame": 4,
-     "x": 42,
-     "y": 41,
+     "x": 40,
+     "y": 42,
      "dx": 1,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "up-left": {
      "frame": 4,
-     "x": 19,
-     "y": 27,
+     "x": 21,
+     "y": 31,
      "dx": -1,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "up-right": {
      "frame": 4,
-     "x": 47,
-     "y": 28,
+     "x": 44,
+     "y": 31,
      "dx": 1,
      "dy": -1,
      "shot": "firebrand-bolt"
@@ -3723,31 +3723,31 @@
     },
     "left": {
      "frame": 3,
-     "x": 14,
-     "y": 34,
+     "x": 18,
+     "y": 37,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 49,
-     "y": 35,
+     "x": 45,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 47,
-     "y": 24,
+     "x": 45,
+     "y": 28,
      "dx": 0,
      "dy": -1,
      "shot": "bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 18,
+     "x": 20,
      "y": 43,
      "dx": -1,
      "dy": 1,
@@ -3755,24 +3755,24 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 44,
-     "y": 43,
+     "x": 42,
+     "y": 44,
      "dx": 1,
      "dy": 1,
      "shot": "bolt"
     },
     "up-left": {
      "frame": 3,
-     "x": 17,
-     "y": 27,
+     "x": 20,
+     "y": 30,
      "dx": -1,
      "dy": -1,
      "shot": "bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 49,
-     "y": 28,
+     "x": 46,
+     "y": 30,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -3781,7 +3781,7 @@
    "back": {
     "down": {
      "frame": 3,
-     "x": 28,
+     "x": 29,
      "y": 47,
      "dx": 0,
      "dy": 1,
@@ -3789,31 +3789,31 @@
     },
     "left": {
      "frame": 3,
-     "x": 5,
-     "y": 34,
+     "x": 10,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 58,
-     "y": 35,
+     "x": 53,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 44,
-     "y": 17,
+     "x": 42,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 12,
+     "x": 15,
      "y": 46,
      "dx": -1,
      "dy": 1,
@@ -3821,7 +3821,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 51,
+     "x": 47,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -3829,16 +3829,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 11,
-     "y": 21,
+     "x": 14,
+     "y": 26,
      "dx": -1,
      "dy": -1,
      "shot": "bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 54,
-     "y": 23,
+     "x": 50,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -3848,46 +3848,46 @@
     "down": {
      "frame": 4,
      "x": 30,
-     "y": 49,
+     "y": 48,
      "dx": 0,
      "dy": 1,
      "shot": "scatter-charge"
     },
     "left": {
      "frame": 4,
-     "x": 10,
-     "y": 37,
+     "x": 14,
+     "y": 39,
      "dx": -1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "right": {
      "frame": 4,
-     "x": 53,
-     "y": 38,
+     "x": 49,
+     "y": 39,
      "dx": 1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "up": {
      "frame": 4,
-     "x": 48,
-     "y": 24,
+     "x": 46,
+     "y": 28,
      "dx": 0,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "down-left": {
      "frame": 4,
-     "x": 15,
-     "y": 48,
+     "x": 17,
+     "y": 47,
      "dx": -1,
      "dy": 1,
      "shot": "scatter-charge"
     },
     "down-right": {
      "frame": 4,
-     "x": 47,
+     "x": 44,
      "y": 48,
      "dx": 1,
      "dy": 1,
@@ -3895,16 +3895,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 14,
-     "y": 28,
+     "x": 17,
+     "y": 31,
      "dx": -1,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "up-right": {
      "frame": 4,
-     "x": 52,
-     "y": 29,
+     "x": 49,
+     "y": 31,
      "dx": 1,
      "dy": -1,
      "shot": "scatter-charge"
@@ -3921,56 +3921,56 @@
     },
     "left": {
      "frame": 4,
-     "x": 15,
-     "y": 35,
+     "x": 19,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "right": {
      "frame": 4,
-     "x": 48,
-     "y": 35,
+     "x": 45,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "up": {
      "frame": 4,
-     "x": 47,
-     "y": 25,
+     "x": 44,
+     "y": 29,
      "dx": 0,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "down-left": {
      "frame": 4,
-     "x": 18,
-     "y": 43,
+     "x": 20,
+     "y": 44,
      "dx": -1,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "down-right": {
      "frame": 4,
-     "x": 43,
-     "y": 43,
+     "x": 41,
+     "y": 44,
      "dx": 1,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "up-left": {
      "frame": 4,
-     "x": 18,
-     "y": 27,
+     "x": 20,
+     "y": 31,
      "dx": -1,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "up-right": {
      "frame": 4,
-     "x": 48,
-     "y": 28,
+     "x": 45,
+     "y": 32,
      "dx": 1,
      "dy": -1,
      "shot": "firebrand-bolt"
@@ -3987,31 +3987,31 @@
     },
     "left": {
      "frame": 3,
-     "x": 14,
-     "y": 34,
+     "x": 18,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 49,
-     "y": 34,
+     "x": 45,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 47,
-     "y": 23,
+     "x": 45,
+     "y": 27,
      "dx": 0,
      "dy": -1,
      "shot": "bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 18,
+     "x": 20,
      "y": 42,
      "dx": -1,
      "dy": 1,
@@ -4019,24 +4019,24 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 44,
-     "y": 42,
+     "x": 42,
+     "y": 43,
      "dx": 1,
      "dy": 1,
      "shot": "bolt"
     },
     "up-left": {
      "frame": 3,
-     "x": 17,
-     "y": 26,
+     "x": 20,
+     "y": 29,
      "dx": -1,
      "dy": -1,
      "shot": "bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 49,
-     "y": 27,
+     "x": 46,
+     "y": 30,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -4045,7 +4045,7 @@
    "run_back": {
     "down": {
      "frame": 3,
-     "x": 28,
+     "x": 29,
      "y": 46,
      "dx": 0,
      "dy": 1,
@@ -4053,31 +4053,31 @@
     },
     "left": {
      "frame": 3,
-     "x": 7,
-     "y": 33,
+     "x": 12,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 57,
-     "y": 34,
+     "x": 51,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 44,
-     "y": 17,
+     "x": 42,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 13,
+     "x": 16,
      "y": 45,
      "dx": -1,
      "dy": 1,
@@ -4085,7 +4085,7 @@
     },
     "down-right": {
      "frame": 3,
-     "x": 50,
+     "x": 47,
      "y": 46,
      "dx": 1,
      "dy": 1,
@@ -4093,16 +4093,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 12,
-     "y": 21,
+     "x": 15,
+     "y": 26,
      "dx": -1,
      "dy": -1,
      "shot": "bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 53,
-     "y": 23,
+     "x": 49,
+     "y": 26,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -4119,31 +4119,31 @@
     },
     "left": {
      "frame": 4,
-     "x": 11,
-     "y": 34,
+     "x": 15,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "right": {
      "frame": 4,
-     "x": 52,
-     "y": 34,
+     "x": 48,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "up": {
      "frame": 4,
-     "x": 48,
-     "y": 21,
+     "x": 46,
+     "y": 26,
      "dx": 0,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "down-left": {
      "frame": 4,
-     "x": 16,
+     "x": 18,
      "y": 44,
      "dx": -1,
      "dy": 1,
@@ -4151,24 +4151,24 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 46,
-     "y": 44,
+     "x": 44,
+     "y": 45,
      "dx": 1,
      "dy": 1,
      "shot": "scatter-charge"
     },
     "up-left": {
      "frame": 4,
-     "x": 14,
-     "y": 25,
+     "x": 18,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "up-right": {
      "frame": 4,
-     "x": 51,
-     "y": 25,
+     "x": 48,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "scatter-charge"
@@ -4185,56 +4185,56 @@
     },
     "left": {
      "frame": 4,
-     "x": 14,
-     "y": 33,
+     "x": 18,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "right": {
      "frame": 4,
-     "x": 49,
-     "y": 34,
+     "x": 45,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "up": {
      "frame": 4,
-     "x": 47,
-     "y": 23,
+     "x": 44,
+     "y": 28,
      "dx": 0,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "down-left": {
      "frame": 4,
-     "x": 17,
-     "y": 42,
+     "x": 20,
+     "y": 43,
      "dx": -1,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "down-right": {
      "frame": 4,
-     "x": 44,
-     "y": 42,
+     "x": 41,
+     "y": 43,
      "dx": 1,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "up-left": {
      "frame": 4,
-     "x": 17,
-     "y": 25,
+     "x": 20,
+     "y": 30,
      "dx": -1,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "up-right": {
      "frame": 4,
-     "x": 49,
-     "y": 26,
+     "x": 45,
+     "y": 30,
      "dx": 1,
      "dy": -1,
      "shot": "firebrand-bolt"
@@ -4246,63 +4246,63 @@
     "down": {
      "frame": 3,
      "x": 30,
-     "y": 44,
+     "y": 45,
      "dx": 0,
      "dy": 1,
      "shot": "bolt"
     },
     "left": {
      "frame": 3,
-     "x": 14,
-     "y": 34,
+     "x": 17,
+     "y": 37,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 50,
-     "y": 35,
+     "x": 46,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 48,
-     "y": 23,
+     "x": 45,
+     "y": 27,
      "dx": 0,
      "dy": -1,
      "shot": "bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 17,
-     "y": 43,
+     "x": 20,
+     "y": 44,
      "dx": -1,
      "dy": 1,
      "shot": "bolt"
     },
     "down-right": {
      "frame": 3,
-     "x": 44,
-     "y": 43,
+     "x": 42,
+     "y": 44,
      "dx": 1,
      "dy": 1,
      "shot": "bolt"
     },
     "up-left": {
      "frame": 3,
-     "x": 16,
-     "y": 26,
+     "x": 19,
+     "y": 30,
      "dx": -1,
      "dy": -1,
      "shot": "bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 50,
-     "y": 27,
+     "x": 46,
+     "y": 30,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -4311,47 +4311,47 @@
    "back": {
     "down": {
      "frame": 3,
-     "x": 28,
-     "y": 48,
+     "x": 29,
+     "y": 47,
      "dx": 0,
      "dy": 1,
      "shot": "bolt"
     },
     "left": {
      "frame": 3,
-     "x": 5,
-     "y": 34,
+     "x": 9,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 59,
-     "y": 35,
+     "x": 54,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 44,
-     "y": 16,
+     "x": 42,
+     "y": 22,
      "dx": 0,
      "dy": -1,
      "shot": "bolt"
     },
     "down-left": {
      "frame": 3,
-     "x": 11,
-     "y": 46,
+     "x": 14,
+     "y": 47,
      "dx": -1,
      "dy": 1,
      "shot": "bolt"
     },
     "down-right": {
      "frame": 3,
-     "x": 51,
+     "x": 47,
      "y": 47,
      "dx": 1,
      "dy": 1,
@@ -4359,16 +4359,16 @@
     },
     "up-left": {
      "frame": 3,
-     "x": 10,
-     "y": 21,
+     "x": 14,
+     "y": 25,
      "dx": -1,
      "dy": -1,
      "shot": "bolt"
     },
     "up-right": {
      "frame": 3,
-     "x": 55,
-     "y": 22,
+     "x": 51,
+     "y": 27,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -4385,31 +4385,31 @@
     },
     "left": {
      "frame": 4,
-     "x": 10,
-     "y": 37,
+     "x": 13,
+     "y": 39,
      "dx": -1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "right": {
      "frame": 4,
-     "x": 54,
-     "y": 38,
+     "x": 50,
+     "y": 39,
      "dx": 1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "up": {
      "frame": 4,
-     "x": 49,
-     "y": 23,
+     "x": 46,
+     "y": 27,
      "dx": 0,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "down-left": {
      "frame": 4,
-     "x": 14,
+     "x": 17,
      "y": 48,
      "dx": -1,
      "dy": 1,
@@ -4417,7 +4417,7 @@
     },
     "down-right": {
      "frame": 4,
-     "x": 47,
+     "x": 44,
      "y": 48,
      "dx": 1,
      "dy": 1,
@@ -4425,16 +4425,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 13,
-     "y": 27,
+     "x": 16,
+     "y": 31,
      "dx": -1,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "up-right": {
      "frame": 4,
-     "x": 53,
-     "y": 28,
+     "x": 49,
+     "y": 31,
      "dx": 1,
      "dy": -1,
      "shot": "scatter-charge"
@@ -4444,46 +4444,46 @@
     "down": {
      "frame": 4,
      "x": 30,
-     "y": 44,
+     "y": 45,
      "dx": 0,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "left": {
      "frame": 4,
-     "x": 15,
-     "y": 35,
+     "x": 18,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "right": {
      "frame": 4,
-     "x": 48,
-     "y": 35,
+     "x": 46,
+     "y": 37,
      "dx": 1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "up": {
      "frame": 4,
-     "x": 47,
-     "y": 25,
+     "x": 44,
+     "y": 28,
      "dx": 0,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "down-left": {
      "frame": 4,
-     "x": 18,
-     "y": 43,
+     "x": 20,
+     "y": 44,
      "dx": -1,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "down-right": {
      "frame": 4,
-     "x": 44,
+     "x": 42,
      "y": 44,
      "dx": 1,
      "dy": 1,
@@ -4491,16 +4491,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 18,
-     "y": 27,
+     "x": 20,
+     "y": 30,
      "dx": -1,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "up-right": {
      "frame": 4,
-     "x": 48,
-     "y": 28,
+     "x": 46,
+     "y": 32,
      "dx": 1,
      "dy": -1,
      "shot": "firebrand-bolt"
@@ -4510,30 +4510,96 @@
     "down": {
      "frame": 3,
      "x": 30,
-     "y": 43,
+     "y": 44,
      "dx": 0,
      "dy": 1,
      "shot": "bolt"
     },
     "left": {
      "frame": 3,
-     "x": 14,
-     "y": 34,
+     "x": 17,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "bolt"
     },
     "right": {
      "frame": 3,
-     "x": 50,
-     "y": 34,
+     "x": 46,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "bolt"
     },
     "up": {
      "frame": 3,
-     "x": 48,
+     "x": 45,
+     "y": 26,
+     "dx": 0,
+     "dy": -1,
+     "shot": "bolt"
+    },
+    "down-left": {
+     "frame": 3,
+     "x": 20,
+     "y": 43,
+     "dx": -1,
+     "dy": 1,
+     "shot": "bolt"
+    },
+    "down-right": {
+     "frame": 3,
+     "x": 42,
+     "y": 43,
+     "dx": 1,
+     "dy": 1,
+     "shot": "bolt"
+    },
+    "up-left": {
+     "frame": 3,
+     "x": 19,
+     "y": 29,
+     "dx": -1,
+     "dy": -1,
+     "shot": "bolt"
+    },
+    "up-right": {
+     "frame": 3,
+     "x": 46,
+     "y": 30,
+     "dx": 1,
+     "dy": -1,
+     "shot": "bolt"
+    }
+   },
+   "run_back": {
+    "down": {
+     "frame": 3,
+     "x": 29,
+     "y": 46,
+     "dx": 0,
+     "dy": 1,
+     "shot": "bolt"
+    },
+    "left": {
+     "frame": 3,
+     "x": 11,
+     "y": 35,
+     "dx": -1,
+     "dy": 0,
+     "shot": "bolt"
+    },
+    "right": {
+     "frame": 3,
+     "x": 52,
+     "y": 36,
+     "dx": 1,
+     "dy": 0,
+     "shot": "bolt"
+    },
+    "up": {
+     "frame": 3,
+     "x": 42,
      "y": 22,
      "dx": 0,
      "dy": -1,
@@ -4541,23 +4607,23 @@
     },
     "down-left": {
      "frame": 3,
-     "x": 17,
-     "y": 42,
+     "x": 15,
+     "y": 46,
      "dx": -1,
      "dy": 1,
      "shot": "bolt"
     },
     "down-right": {
      "frame": 3,
-     "x": 44,
-     "y": 42,
+     "x": 47,
+     "y": 46,
      "dx": 1,
      "dy": 1,
      "shot": "bolt"
     },
     "up-left": {
      "frame": 3,
-     "x": 16,
+     "x": 15,
      "y": 25,
      "dx": -1,
      "dy": -1,
@@ -4567,72 +4633,6 @@
      "frame": 3,
      "x": 50,
      "y": 26,
-     "dx": 1,
-     "dy": -1,
-     "shot": "bolt"
-    }
-   },
-   "run_back": {
-    "down": {
-     "frame": 3,
-     "x": 28,
-     "y": 47,
-     "dx": 0,
-     "dy": 1,
-     "shot": "bolt"
-    },
-    "left": {
-     "frame": 3,
-     "x": 7,
-     "y": 33,
-     "dx": -1,
-     "dy": 0,
-     "shot": "bolt"
-    },
-    "right": {
-     "frame": 3,
-     "x": 58,
-     "y": 34,
-     "dx": 1,
-     "dy": 0,
-     "shot": "bolt"
-    },
-    "up": {
-     "frame": 3,
-     "x": 44,
-     "y": 16,
-     "dx": 0,
-     "dy": -1,
-     "shot": "bolt"
-    },
-    "down-left": {
-     "frame": 3,
-     "x": 12,
-     "y": 45,
-     "dx": -1,
-     "dy": 1,
-     "shot": "bolt"
-    },
-    "down-right": {
-     "frame": 3,
-     "x": 50,
-     "y": 46,
-     "dx": 1,
-     "dy": 1,
-     "shot": "bolt"
-    },
-    "up-left": {
-     "frame": 3,
-     "x": 11,
-     "y": 21,
-     "dx": -1,
-     "dy": -1,
-     "shot": "bolt"
-    },
-    "up-right": {
-     "frame": 3,
-     "x": 54,
-     "y": 22,
      "dx": 1,
      "dy": -1,
      "shot": "bolt"
@@ -4642,63 +4642,63 @@
     "down": {
      "frame": 4,
      "x": 30,
-     "y": 45,
+     "y": 46,
      "dx": 0,
      "dy": 1,
      "shot": "scatter-charge"
     },
     "left": {
      "frame": 4,
-     "x": 11,
-     "y": 34,
+     "x": 14,
+     "y": 36,
      "dx": -1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "right": {
      "frame": 4,
-     "x": 53,
-     "y": 34,
+     "x": 49,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "scatter-charge"
     },
     "up": {
      "frame": 4,
-     "x": 49,
-     "y": 20,
+     "x": 46,
+     "y": 25,
      "dx": 0,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "down-left": {
      "frame": 4,
-     "x": 15,
-     "y": 44,
+     "x": 18,
+     "y": 45,
      "dx": -1,
      "dy": 1,
      "shot": "scatter-charge"
     },
     "down-right": {
      "frame": 4,
-     "x": 46,
-     "y": 44,
+     "x": 44,
+     "y": 45,
      "dx": 1,
      "dy": 1,
      "shot": "scatter-charge"
     },
     "up-left": {
      "frame": 4,
-     "x": 13,
-     "y": 24,
+     "x": 17,
+     "y": 28,
      "dx": -1,
      "dy": -1,
      "shot": "scatter-charge"
     },
     "up-right": {
      "frame": 4,
-     "x": 52,
-     "y": 24,
+     "x": 48,
+     "y": 29,
      "dx": 1,
      "dy": -1,
      "shot": "scatter-charge"
@@ -4708,46 +4708,46 @@
     "down": {
      "frame": 4,
      "x": 30,
-     "y": 43,
+     "y": 44,
      "dx": 0,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "left": {
      "frame": 4,
-     "x": 14,
-     "y": 33,
+     "x": 17,
+     "y": 35,
      "dx": -1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "right": {
      "frame": 4,
-     "x": 49,
-     "y": 34,
+     "x": 46,
+     "y": 36,
      "dx": 1,
      "dy": 0,
      "shot": "firebrand-bolt"
     },
     "up": {
      "frame": 4,
-     "x": 47,
-     "y": 23,
+     "x": 44,
+     "y": 27,
      "dx": 0,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "down-left": {
      "frame": 4,
-     "x": 17,
-     "y": 42,
+     "x": 20,
+     "y": 43,
      "dx": -1,
      "dy": 1,
      "shot": "firebrand-bolt"
     },
     "down-right": {
      "frame": 4,
-     "x": 45,
+     "x": 42,
      "y": 43,
      "dx": 1,
      "dy": 1,
@@ -4755,16 +4755,16 @@
     },
     "up-left": {
      "frame": 4,
-     "x": 17,
-     "y": 25,
+     "x": 20,
+     "y": 29,
      "dx": -1,
      "dy": -1,
      "shot": "firebrand-bolt"
     },
     "up-right": {
      "frame": 4,
-     "x": 49,
-     "y": 26,
+     "x": 46,
+     "y": 30,
      "dx": 1,
      "dy": -1,
      "shot": "firebrand-bolt"

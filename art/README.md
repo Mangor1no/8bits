@@ -239,16 +239,15 @@ give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of 
 | `lib/` | `px.py` | Pixel tools: sprites, palettes, labelled preview sheets, fonts |
 | | `pixellab.py` | Reads the PixelLab exports in `pixellab/`; turns and places their frames |
 | | `tables.py` | Writes a catalogue as JSON with short rows of numbers on one line |
-| `handdrawn/lio/` | `heads.py`, `drawing.py`, `outfits.py`, `gear.py`, `poses.py`, `breaker.py`, `assassin.py`, `archer.py`, `mage.py`, `artificer.py`, `views.py`, `sheets.py`, `order.py`, `points.py` | **The hero, drawn anew** (all six classes; the plain sword follows): his head by the pixel, his body, clothes and arms, every action planned once for eight views; `order.py` finds drawings in which a blade goes through him; `points.py` says where the point of what he holds is, and where his arrows and bolts leave |
+| `handdrawn/lio/` | `heads.py`, `drawing.py`, `outfits.py`, `gear.py`, `poses.py`, `breaker.py`, `assassin.py`, `archer.py`, `mage.py`, `artificer.py`, `novice.py`, `views.py`, `sheets.py`, `order.py`, `points.py` | **The hero**, with every class's weapons and with the plain sword (`novice.py`): his head by the pixel, his body, clothes and arms, every action planned once for eight views; `order.py` finds drawings in which a blade goes through him; `points.py` says where the point of what he holds is, and where his arrows and bolts leave |
 | `handdrawn/fox.py` | | The Assassin's fox: one body, eight true views, a run, a stand and a bite. It writes the drawings that the effects `fox-*` and `shade-leap` are made of |
 | `handdrawn/forge.py` | | What the Artificer builds: the turret (eight views; it builds itself, stands, shoots, folds up), the mine, the bouncing bomb, the Scatter Charge. `python3 -m handdrawn.forge` writes their sheets (`sprites/summons/`) and their entries in `arts.json` |
 | `handdrawn/titan.py` | | The Forge Titan he drives: 67 drawings a view in eight true views, each in two halves, what is behind Lio and what before him. `python3 -m handdrawn.titan` (7 s) writes them, trimmed and packed, to `sprites/summons/forge-titan.png`, and where each one is to `arts.json` (`titan`) |
-| `hero/` | `outfits.py` | The old hero, for the stances not redone yet, and the skeleton of the companions. Facing down: the scarf and every rank's outfit |
+| `hero/` | `outfits.py` | The old hero: the skeleton of the companions and townsfolk. Facing down: the scarf and every rank's outfit |
 | | `hair.py` | Bald heads in every view; the hair styles and colours drawn over them |
 | | `figure.py` | The hero in 4 directions (front from `outfits.py`, side and back views), every action, the capelet and scarf; the shared skeleton, canvas and pose tools |
-| | `armory.py` | The 21 class weapons and a stance per weapon type: poses, effects, where shots leave |
+| | `armory.py` | The 21 class weapons' names, and the poses the companions still take from them |
 | | `aura.py` | The rank aura circles under his feet |
-| | `power.py` | Rank power: each rank's light over the attacks, under the shots, on the hits |
 | `effects/` | `projectiles.py` | Every projectile and its impact |
 | | `arts.py` | The Light Arts: every Art's effects (swings, rifts, auras, the whirlpool, the wave...) and the list of what each Art plays |
 | | `summons.py` | The old turret, before it was drawn by hand |
@@ -258,16 +257,15 @@ give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of 
 | | `beasts.py` | Animals and riders: Flick, Biscuit, Truffle, Sal, Old Mother Oak |
 | | `cleansed.py` | The cleansed creatures: those drawn by hand: Old Grumbles, the Marshmother, the Forge Warden, Ember |
 | `cast/regions/` | `mossback.py`, `saltmere.py`, `frostpeak.py`, `embermines.py`, `sylvanreach.py`, `aldric.py` | Each region's people and rides |
-| `builders/` | `hero_assets.py`, `weapon_assets.py`, `fx_assets.py`, `prop_assets.py`, `cast_assets.py`, `art_assets.py` | Turn the drawings into sheets and previews; `common.py` holds the shared grid and preview tools |
+| `builders/` | `hero_assets.py`, `hero_previews.py`, `fx_assets.py`, `prop_assets.py`, `cast_assets.py`, `art_assets.py` | Turn the drawings into sheets and previews; `common.py` holds the shared grid and preview tools |
 
 ## Previews (`previews/`)
 
 | Folder | What |
 |---|---|
-| `hero/` | `ranks.png` (every rank on its aura), `hair.png` (styles and colours), `aura.png`, `actions/<rank>.png` (every action, 4 directions), `anim/<action>.gif` (one action, every rank) |
-| `weapons/` | `lineup.png` (every weapon in his hands), `<stance>.gif` (one stance, every action, shots flying) |
-| `fx/` | `projectiles.png` and `.gif` (every projectile and its impact), `rank-power.png` and `.gif` (the same attacks at every rank) |
-| `props/` | `training-dummy.png`, `dummy-attacks.gif` (every class hitting the dummy, at Wick and Keeper) |
-| `arts/` | `<class>.gif` (each class's Light Arts used on the dummy: `knight`, `breaker`, `assassin`, `archer`, `mage`, `artificer`, `story`), `effects.png` (every Art effect), `summons.png` |
+| `hero/` | `ranks.png` (every rank on its aura), `hair.png` (every hair style, from every side), `aura.png`, `actions/<rank>.png` (every action, 4 directions), `anim/<action>.gif` (one action, every rank) |
+| `weapons/` | `lineup.png` (every weapon in his hands), `<stance>.gif` (one stance, every action, from every side) |
+| `fx/` | `projectiles.png` and `.gif` (every projectile and its impact) |
+| `props/` | `training-dummy.png` |
 | `companions/` | `<name>.gif`: every action, 4 directions |
 | `npc/` | `<region>.png` (everyone in the region), `<region>/<name>.gif` |

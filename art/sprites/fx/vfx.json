@@ -265,11 +265,11 @@
    "name": "Dawn cleave",
    "frame": [
     144,
-    122
+    114
    ],
    "anchor": [
     75,
-    79
+    71
    ],
    "frames": 18,
    "fps": 24,
@@ -300,12 +300,12 @@
   "dawn-cut": {
    "name": "Dawn cut",
    "frame": [
-    122,
-    92
+    115,
+    87
    ],
    "anchor": [
-    63,
-    58
+    60,
+    54
    ],
    "frames": 12,
    "fps": 24,
@@ -336,12 +336,12 @@
   "dawn-cut-back": {
    "name": "Dawn cut, back",
    "frame": [
-    127,
-    90
+    116,
+    82
    ],
    "anchor": [
-    61,
-    61
+    55,
+    54
    ],
    "frames": 13,
    "fps": 24,
@@ -645,11 +645,11 @@
    "name": "Dawn wheel",
    "frame": [
     148,
-    96
+    91
    ],
    "anchor": [
     74,
-    60
+    55
    ],
    "frames": 19,
    "fps": 24,
@@ -680,12 +680,12 @@
   "fang-bite": {
    "name": "Fang bite",
    "frame": [
-    126,
-    79
+    120,
+    75
    ],
    "anchor": [
-    61,
-    51
+    58,
+    47
    ],
    "frames": 10,
    "fps": 24,
@@ -716,12 +716,12 @@
   "fang-bite-far": {
    "name": "Fang bite, wide",
    "frame": [
-    149,
-    97
+    142,
+    89
    ],
    "anchor": [
-    76,
-    65
+    73,
+    59
    ],
    "frames": 10,
    "fps": 24,
@@ -752,12 +752,12 @@
   "fang-cut": {
    "name": "Fang cut",
    "frame": [
-    118,
-    83
+    115,
+    78
    ],
    "anchor": [
     60,
-    53
+    49
    ],
    "frames": 9,
    "fps": 24,
@@ -788,12 +788,12 @@
   "fang-cut-back": {
    "name": "Fang cut, back",
    "frame": [
-    114,
-    82
+    108,
+    79
    ],
    "anchor": [
-    58,
-    55
+    55,
+    51
    ],
    "frames": 9,
    "fps": 24,
@@ -1197,12 +1197,12 @@
   "fang-wings": {
    "name": "Fang wings",
    "frame": [
-    124,
-    77
+    115,
+    72
    ],
    "anchor": [
-    66,
-    49
+    62,
+    44
    ],
    "frames": 10,
    "fps": 24,
@@ -2711,12 +2711,12 @@
   "frost-chop": {
    "name": "Frost chop",
    "frame": [
-    117,
-    110
+    113,
+    103
    ],
    "anchor": [
-    58,
-    73
+    57,
+    66
    ],
    "frames": 16,
    "fps": 24,
@@ -2748,11 +2748,11 @@
    "name": "Frost cleave",
    "frame": [
     136,
-    123
+    116
    ],
    "anchor": [
     63,
-    80
+    73
    ],
    "frames": 21,
    "fps": 24,
@@ -3511,12 +3511,12 @@
   "frost-sweep": {
    "name": "Frost sweep",
    "frame": [
-    136,
-    97
+    125,
+    88
    ],
    "anchor": [
-    68,
-    60
+    62,
+    54
    ],
    "frames": 15,
    "fps": 24,
@@ -3649,11 +3649,11 @@
    "name": "Guard step",
    "frame": [
     106,
-    80
+    78
    ],
    "anchor": [
     53,
-    46
+    44
    ],
    "frames": 13,
    "fps": 24,
@@ -3797,6 +3797,249 @@
    "cues": {},
    "place": "ground",
    "desc": "Two blades clash: their edges flash in an X, a white four-point star rings out, a ring breaks into arcs and a fan of gold sparks sprays up and rains down."
+  },
+  "plain-chop": {
+   "name": "Plain chop",
+   "frame": [
+    154,
+    113
+   ],
+   "anchor": [
+    72,
+    76
+   ],
+   "frames": 20,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.8,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 20,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/plain-chop-back.png",
+    "front": "vfx/plain-chop-front.png",
+    "light": "vfx/plain-chop-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Straight down from as high as he can jump, and into the ground: it cracks, earth rolls away to both sides and clods fly."
+  },
+  "plain-cut": {
+   "name": "Plain cut",
+   "frame": [
+    104,
+    77
+   ],
+   "anchor": [
+    52,
+    46
+   ],
+   "frames": 14,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.56,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 14,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/plain-cut-back.png",
+    "front": "vfx/plain-cut-front.png",
+    "light": "vfx/plain-cut-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Plain steel in daylight: a wide, thin crescent that goes much further round him than it should."
+  },
+  "plain-gather": {
+   "name": "Plain gather",
+   "frame": [
+    93,
+    69
+   ],
+   "anchor": [
+    46,
+    54
+   ],
+   "frames": 24,
+   "fps": 20,
+   "loop": true,
+   "duration": 1.2,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 24,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/plain-gather-back.png",
+    "front": null,
+    "light": "vfx/plain-gather-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Little lights drift in from all around, up to the blade that he holds over his head, and it begins to glow."
+  },
+  "plain-hop": {
+   "name": "Plain hop",
+   "frame": [
+    139,
+    80
+   ],
+   "anchor": [
+    67,
+    47
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.72,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/plain-hop-back.png",
+    "front": "vfx/plain-hop-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Earth flies back from under both feet as he jumps, and rolls up ahead of them where he lands and slides."
+  },
+  "plain-ready": {
+   "name": "Plain ready",
+   "frame": [
+    72,
+    77
+   ],
+   "anchor": [
+    35,
+    35
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/plain-ready-front.png",
+    "light": "vfx/plain-ready-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The plain sword shines, up to its point."
+  },
+  "plain-spill": {
+   "name": "Plain spill",
+   "frame": [
+    156,
+    147
+   ],
+   "anchor": [
+    78,
+    81
+   ],
+   "frames": 25,
+   "fps": 24,
+   "loop": false,
+   "duration": 1,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 25,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/plain-spill-back.png",
+    "front": "vfx/plain-spill-front.png",
+    "light": "vfx/plain-spill-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The sword comes down and its light falls out of it: a flash, a ring that runs over the ground, and a swarm of little lights that hang in the air and go out."
+  },
+  "plain-whirl": {
+   "name": "Plain whirl",
+   "frame": [
+    118,
+    86
+   ],
+   "anchor": [
+    56,
+    57
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/plain-whirl-back.png",
+    "front": "vfx/plain-whirl-front.png",
+    "light": "vfx/plain-whirl-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The sword takes him once round himself: a ring of steel light, and earth ground up by his heel."
   },
   "red-moon": {
    "name": "Pack Hunt, the red moon",
@@ -3956,12 +4199,12 @@
   "shield-burst": {
    "name": "Shield burst",
    "frame": [
-    151,
-    85
+    149,
+    82
    ],
    "anchor": [
     78,
-    54
+    51
    ],
    "frames": 14,
    "fps": 24,
@@ -5056,12 +5299,12 @@
   "volt-fan": {
    "name": "Spark Fan",
    "frame": [
-    138,
-    105
+    130,
+    101
    ],
    "anchor": [
-    68,
-    57
+    64,
+    53
    ],
    "frames": 11,
    "fps": 24,

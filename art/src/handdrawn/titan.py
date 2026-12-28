@@ -18,14 +18,15 @@ from handdrawn.lio.drawing import Eye, layers
 from handdrawn.lio.gear import brass, iron
 from handdrawn.lio.palette import DARK, PAL
 from handdrawn.lio.sheets import exact
-from handdrawn.lio.skeleton import DEPTH, VIEWS, View, clamp, mix
+from handdrawn.lio.skeleton import DEPTH, K, VIEWS, View, clamp, mix
 from handdrawn.sentinel.skeleton import joint
 from lib.pen import Canvas, flat
 from lib.plate import Frame, along, ring, turned, unit
 from lib.tables import compact
 
 W, H, CX, GY = 208, 176, 104, 128                    # what it is drawn on
-HIP, RIM, FLOOR = 15.0, 27.0, 15.5                   # how high its hips are; in its trunk's frame, how high its rim is, and what Lio stands on
+HIP, RIM = 15.0, 27.0                                # how high its hips are; in its trunk's frame, how high its rim is
+FLOOR = RIM - 11.5 * K                               # and what Lio stands on: the rim is at his waist
 SHOULDER, UPPER, LOWER = (-1.0, 21.0, 19.5), 13.5, 13.0
 THIGH, SHIN = 7.2, 7.0
 
@@ -45,14 +46,16 @@ class Titan(Thing):
 
     def seat(self):
         """Where Lio stands in it."""
-        return self.trunk()(-1.5, 0, FLOOR)
+        return self.trunk()(-1.0, 0, FLOOR)
 
 
 HEAT = ['¡¬¯¨', '°°±²', '°±²³', '±²³N']              # black iron, and what a fire that is too big makes of it
 
 
 def eye(name):
-    return Eye(Canvas(W, H, CX, GY), View(VIEWS[name]))
+    e = Eye(Canvas(W, H, CX, GY), View(VIEWS[name]))
+    e.k = 1.0                                        # (its measures are pixels; Lio's are his own: K)
+    return e
 
 
 def shaded(ramp, *at):
@@ -127,8 +130,8 @@ def titan(name, p):
     # its levers
     seat = p.seat()
     for k, hand in zip((1, -1), LEVERS.get(p.drives, (None, None))):
-        foot = b(5.0, k * 6.6, 20)
-        way = unit(tuple(s + h - o for s, h, o in zip(seat, hand, foot))) if hand else b.way(.5, k * .1, 1)
+        foot = b(5.0, k * 5.8, 20)
+        way = unit(tuple(s + K * h - o for s, h, o in zip(seat, hand, foot))) if hand else b.way(.5, k * .1, 1)
         top = tuple(o + 13.2 * v for o, v in zip(foot, way))
         e.lay('levers', rod(e, foot, top, ((0, .8), (1, .8)), snap, n=8), lambda s: '¯' if s.light > .2 else '¬')
         e.lay('knobs', ball(e, top, 1.75, snap, n=10), lambda s: '^' if s.light > .6 else '>' if s.light > .0 else '<')

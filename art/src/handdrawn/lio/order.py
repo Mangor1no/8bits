@@ -14,7 +14,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 
 from . import drawing, gear, poses, sheets, views
-from .skeleton import DEPTH, heading, staged
+from .skeleton import DEPTH, K, heading, staged
 
 HAIR, REACH = 8.0, 8.5                              # how far from the middle of his skull his hair ends; how far his fist comes from his shoulder
 LONGEST = {'sword': 'plain-sword', 'knight': 'longsword', 'heavy': 'great-axe', 'daggers': 'kris-pair', 'bow': 'longbow', 'staff': 'crook-staff', 'crossbow': 'arbalest'}
@@ -23,6 +23,16 @@ ARM = {'right arm', 'right hand', 'right pad'}
 sub = lambda a, b: tuple(p - q for p, q in zip(a, b))
 on = lambda a, d, k: tuple(p + k * q for p, q in zip(a, d))
 size = lambda a: math.sqrt(sum(v * v for v in a))
+MANY = K * K                                        # numbers of pixels are for him at a pixel to a unit: at his size he has so many of them
+
+
+def unarmed(pose, view):
+    """He without what he holds."""
+    out, mine = copy.copy(pose), pose.seen.get(view, {})
+    out.gone = (*pose.gone, 'blade')
+    if 'gone' in mine:
+        out.seen = {**pose.seen, view: {**mine, 'gone': (*mine['gone'], 'blade')}}
+    return out
 
 
 def apart(p, a, b):
@@ -88,19 +98,18 @@ BOW = {'blade', 'grip', 'string', 'arrow', 'point'}
 
 def in_bow(q, e, at, view, pose):
     """What is wrong with his bow. It may stand behind him, and then he hides some of it; but it goes through nothing of him, nothing of it lies over his face, his left fist is on its grip and his right one on the string."""
-    without, bare = copy.copy(pose), {}
-    without.gone = (*pose.gone, 'blade')
-    views.draw(view, without, keep=bare)
+    bare = {}
+    views.draw(view, unarmed(pose, view), keep=bare)
     him, v, said = bare['at'], e.v, []
     mine = {c for c, s in at.items() if s[2] in BOW}
     mid = e.px(q.head().o)
-    face = [c for c in mine if him.get(c, (0, 0, ''))[2] == 'head' or c in him and him[c][2] == 'hair' and math.dist(c, mid) < 6.5]
+    face = [c for c in mine if him.get(c, (0, 0, ''))[2] == 'head' or c in him and him[c][2] == 'hair' and math.dist(c, mid) < 6.5 * K]
     if len(face) > 1:
         said.append(f'{len(face)} px of it over his head ({", ".join(sorted({at[c][2] for c in face}))})')
     skull, spine = q.head().o, (q.hips()(0, 0, 0), q.chest()(0, 0, 6))
     snap, pts, ends, middle, nock, aim, x = gear.curve(e, q, q.holds)
     behind = sum(at.get(c, (0, 0, ''))[2] in ('head', 'hair') for c, s in e.at.items() if s[2] in BOW)
-    if behind > 3 and v.s < .3:
+    if behind > 3 * MANY and v.s < .3:
         said.append(f'{behind} px of it behind his head')
     near = min(math.dist(p, skull) for p in pts)
     if near < 5.4 and not q.lies and v.s < .3:
@@ -119,28 +128,27 @@ def in_bow(q, e, at, view, pose):
     fist = sum(s[2] == 'left hand' for s in at.values())
     grip = e.px(q.palm(-1))
     hid = him.get((round(grip[0]), round(grip[1])))
-    if len(limbs) > 5 and fist < 4 and v.s < .3:
+    if len(limbs) > 5 * MANY and fist < 4 * MANY and v.s < .3:
         said.append(f'his left fist is not seen on it ({fist} px)')
-    if q.pull is True and sum(s[2] == 'right hand' for s in at.values()) < 3 and v.s < .3 and v.c > -.3:          # (from his left his chest is before it)
+    if q.pull is True and sum(s[2] == 'right hand' for s in at.values()) < 3 * MANY and v.s < .3 and v.c > -.3:          # (from his left his chest is before it)
         said.append('his right fist is not seen on the string')
     bits = pieces([c for c in limbs] + [c for c, s in at.items() if s[2] in ('left hand', 'string')])
-    small = [len(b) for b in bits[1:] if sum(at[c][2] in ('blade', 'grip') for c in b) and len(b) < 6]
+    small = [len(b) for b in bits[1:] if sum(at[c][2] in ('blade', 'grip') for c in b) and len(b) < 6 * MANY]
     if small:
         said.append(f'crumbs of it: {small}')
-    if 0 < len(limbs) < 12:
+    if 0 < len(limbs) < 12 * MANY:
         said.append(f'only {len(limbs)} px of its limbs are seen')
     return said
 
 
 def in_crossbow(q, e, at, view, pose):
     """What is wrong with his crossbow: it goes through nothing of him (its butt may lean on him), nothing of it lies over his face, his right fist is seen behind its trigger, and enough of its bow is seen to know it for one."""
-    without, bare = copy.copy(pose), {}
-    without.gone = (*pose.gone, 'blade')
-    views.draw(view, without, keep=bare)
+    bare = {}
+    views.draw(view, unarmed(pose, view), keep=bare)
     him, v, said = bare['at'], e.v, []
     ours = BOW | {'guard'}
     mine, mid = {c for c, s in at.items() if s[2] in ours}, e.px(q.head().o)
-    face = [c for c in mine if him.get(c, (0, 0, ''))[2] == 'head' or c in him and him[c][2] == 'hair' and math.dist(c, mid) < 6.5]
+    face = [c for c in mine if him.get(c, (0, 0, ''))[2] == 'head' or c in him and him[c][2] == 'hair' and math.dist(c, mid) < 6.5 * K]
     if len(face) > 1:
         said.append(f'{len(face)} px of it over his head ({", ".join(sorted({at[c][2] for c in face}))})')
     skull, spine = q.head().o, (q.hips()(0, 0, 0), q.chest()(0, 0, 6))
@@ -154,12 +162,12 @@ def in_crossbow(q, e, at, view, pose):
                 said.append(f'its {name} {near:.1f} from his spine')
     limbs, all_ = [c for c in mine if at[c][2] == 'blade'], [c for c, s in e.at.items() if s[2] == 'blade']
     fist = sum(s[2] == 'right hand' for s in at.values())
-    if len(mine) > 5 and fist < 3 and v.s < .3 and v.c > -.3:
+    if len(mine) > 5 * MANY and fist < 3 * MANY and v.s < .3 and v.c > -.3:
         said.append(f'his fist is not seen on it ({fist} px)')
     if len(limbs) < .55 * len(all_):
         said.append(f'only {len(limbs)} of {len(all_)} px of its bow are seen')
     bits = pieces(mine | {c for c, s in at.items() if s[2] in ('left hand', 'right hand')})
-    small = [len(b) for b in bits[1:] if any(at[c][2] in ours for c in b) and len(b) < 9]
+    small = [len(b) for b in bits[1:] if any(at[c][2] in ours for c in b) and len(b) < 9 * MANY]
     if small:
         said.append(f'crumbs of it: {small}')
     return said
@@ -177,7 +185,7 @@ def in_hand(q, e, at, side=1, n=''):
     head = sum(part(c) in HEAD for c in blade)
     fist = sum(s[2] in ((n or 'right ') + 'hand', n + 'grip', n + 'guard') for s in at.values())
     mid = e.px(skull)
-    over = sum(math.dist(c, mid) < 6 for c in seen)
+    over = sum(math.dist(c, mid) < 6 * K for c in seen)
     bits = pieces(seen)
     said = []
     spine = q.hips()(0, 0, 0), q.chest()(0, 0, 6)
@@ -204,9 +212,9 @@ def in_hand(q, e, at, side=1, n=''):
             said.append(f'it goes into him and comes out again ({inside} px)')
         if 0 < len(seen) < .4 * len(blade):
             said.append(f'only {len(seen)} of {len(blade)} px of its head are seen')
-    if 0 < len(seen) < 7 and fist < 4:
+    if 0 < len(seen) < 7 * MANY and fist < 4 * MANY:
         said.append(f'only a crumb of blade: {len(seen)} px')
-    elif len(seen) > 3 and fist < 4 and head > max(3, .2 * len(seen)):
+    elif len(seen) > 3 * MANY and fist < 4 * MANY and head > max(3 * MANY, .2 * len(seen)):
         said.append(f'comes out from behind his head without a hand: {len(seen)} px of blade, {head} hidden')
     if len(bits) > 1 and len(bits[1]) > 1 and not any(part((x + dx, y + dy)) == 'shield' for x, y in bits[1] for dx in (-1, 0, 1) for dy in (-1, 0, 1)):          # (it may well go behind his shield)
         said.append(f'the blade in pieces of {[len(b) for b in bits]}')
@@ -240,7 +248,7 @@ class Scene:
         self.left = q.arm(-1)[0] if q.grip is not None else None
         self.e = e
         self.face = v.s < .3
-        self.head_px = v.at(*self.skull)
+        self.head_px = v.at(*(K * c for c in self.skull))
 
     def cost(self, hand, way):
         v, at, d = self.v, self.at, heading(way[0] + self.pose.turn, way[1])
@@ -260,13 +268,13 @@ class Scene:
         ks = (-2.4, -.4, 1.8, *(3.4 + 1.3 * i for i in range(int((self.long - 3.4) / 1.3) + 1)))
         for i, k in enumerate(ks):
             p = on(hand, d, k)
-            x, y = v.at(*p)
-            near = -v.s * p[0] + v.c * p[1] + DEPTH * p[2] + .4
+            x, y = v.at(*(K * c for c in p))
+            near = K * (-v.s * p[0] + v.c * p[1] + DEPTH * p[2]) + .4
             by = at.get((round(x), round(y)))
             hid.append(0 if not by or by[0] < near else 2 if by[1] else 1)
             if not hid[-1]:
                 last = i
-                if math.dist((x, y), self.head_px) < 7:
+                if math.dist((x, y), self.head_px) < 7 * K:
                     c += .34 if self.face else .16
             if not (-31 < x < 30 and -8.5 < y < 44.5):
                 c += 1.2
@@ -284,10 +292,10 @@ class Scene:
     def head(self, m):
         """What a heavy head costs at m: it wants to be seen, all of it, and not before his face."""
         v, c = self.v, 0.0
-        x, y = v.at(*m)
-        near = -v.s * m[0] + v.c * m[1] + DEPTH * m[2]
+        x, y = v.at(*(K * c for c in m))
+        near = K * (-v.s * m[0] + v.c * m[1] + DEPTH * m[2])
         c += 1.4 * max(0, HAIR + 2.4 - math.dist(m, self.skull))
-        r, hid, n = self.wide * .75, 0, 0
+        r, hid, n = K * self.wide * .75, 0, 0
         for i in range(-2, 3):
             for j in range(-2, 3):
                 if i * i + j * j < 6:
@@ -295,7 +303,7 @@ class Scene:
                     by, n = self.at.get(q), n + 1
                     if by and by[0] > near + 1:
                         hid += 1
-                    elif math.dist(q, self.head_px) < 7:
+                    elif math.dist(q, self.head_px) < 7 * K:
                         c += .12 if self.face else .05
         if not (-31 + r < x < 30 - r and -8.5 + r < y < 44.5 - r):
             c += 1.6

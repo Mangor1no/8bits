@@ -5,9 +5,10 @@ import json
 import math
 from pathlib import Path
 
-from . import archer, artificer, assassin, breaker, mage
+from . import archer, artificer, assassin, breaker, mage, novice
 from .skeleton import VIEWS, Pose, View, staged
 
+TUCKED_FILE = Path(__file__).with_name('tucked.json')
 HOLDS_FILE = Path(__file__).with_name('holds.json')                                           # how a view holds the sword where it would go through him, or seem to: {kit: {action: {view: {drawing: (f, r, z, to his right, up)}}}} (order.py)
 
 TAU = math.tau
@@ -22,13 +23,13 @@ def ease(t):
 REST = {'down-side': dict(way=(84, -36)), 'up': dict(way=(72, -34)), 'up-side-left': dict(way=(116, -34)), 'up-side': dict(way=(40, -34)), 'side-left': dict(way=(16, -34))}
 
 
-OTHERS = {'heavy': breaker, 'daggers': assassin, 'bow': archer, 'staff': mage, 'crossbow': artificer}                         # the classes that move their own way: stand, carried, and their blows (BLOWS)
+OTHERS = {'sword': novice, 'heavy': breaker, 'daggers': assassin, 'bow': archer, 'staff': mage, 'crossbow': artificer}                         # the classes that move their own way: stand, carried, and their blows (BLOWS)
 
 
 def idle(i, kit):
     up = (0, 0, 1, 1, 1, 1, 0, 0, 0, 0)
     head = up[i - 1]                                # his head comes after his chest
-    hold = OTHERS[kit].stand(up[i - 2]) if kit in OTHERS else dict(way=(24, -38 + 2 * up[i - 2]), shield=(-34, 4 + 2 * up[i], 0), seen=REST)
+    hold = novice.stand(up[i - 2], i) if kit == 'sword' else OTHERS[kit].stand(up[i - 2]) if kit in OTHERS else dict(way=(24, -38 + 2 * up[i - 2]), shield=(-34, 4 + 2 * up[i], 0), seen=REST)
     return Pose(kit=kit, lift=up[i], rise=head - up[i], flow=i / 10, face='blink' if i == 8 else 'calm', rests=True, swing=3 * math.sin(TAU * i / 10), **hold)
 
 
@@ -159,9 +160,10 @@ def step(kit):
 def hurt(kit):
     g = dict(kit=kit, face='hurt')
     struck = {'up-side-left': dict(rh=(-1.0, 10.8, 13.6), way=(100, 20))}
+    ahead = {'side-left': dict(rh=(2.5, 8.5, 11.5), way=(30, -20))} if kit == 'sword' else {}          # (upright, it was a crumb of steel at his forehead)
     return [
         Pose(**g, at=(-2.4, 0, .4), lean=-18, nod=-14, twist=10, rh=(3.0, 9.4, 14.0), way=(60, 26), lh=(4.0, -9.0, 13.4), shield=(-60, 20, 14), wind=(.8, 0, .4), rf=(-3.6, 3.6, 0, 14, 20), lf=(1.6, -3.4, 1.6, 26, -10), seen=struck),
-        Pose(**g, at=(-3.6, 0, -.8), lean=-14, nod=10, twist=16, rh=(1.0, 9.6, 12.6), way=(74, 10), lh=(2.2, -9.0, 12.0), shield=(-66, 12, 10), wind=(.6, 0, .3), rf=(-6.0, 3.6, 0, 0, 22), lf=(-.6, -3.2, 0, 12, -10), seen={'up-side-left': dict(rh=(-1.4, 10.6, 12.0), way=(104, 4))}),
+        Pose(**g, at=(-3.6, 0, -.8), lean=-14, nod=10, twist=16, rh=(1.0, 9.6, 12.6), way=(74, 10), lh=(2.2, -9.0, 12.0), shield=(-66, 12, 10), wind=(.6, 0, .3), rf=(-6.0, 3.6, 0, 0, 22), lf=(-.6, -3.2, 0, 12, -10), seen={'up-side-left': dict(rh=(-1.4, 10.6, 12.0), way=(104, 4)), **ahead}),
         Pose(**g, at=(-3.2, 0, -1.8), lean=8, nod=20, twist=10, rh=(1.8, 8.6, 9.4), way=(58, -20), lh=(2.6, -7.8, 10.0), shield=(-50, 2, 4), wind=(.2, 0, -.4), rf=(-5.8, 3.4, 0, 0, 22), lf=(-.2, -3.2, 0, 0, -10), seen={'up-side-left': dict(rh=(.4, 9.4, 9.8), way=(108, -24))}),
         Pose(kit=kit, at=(-1.8, 0, -1.6), lean=10, nod=14, twist=6, face='grit', rf=(-3.4, 3.2, 0, 0, 22), lf=(.6, -3.0, 0, 0, -10), seen=REST),
         Pose(kit=kit, at=(-.6, 0, -.8), lean=6, nod=8, twist=2, face='firm', seen=REST),
@@ -222,9 +224,9 @@ def chain(name, ps, lead=None):
     return ps
 
 
-BLOWS = {'sword': (slash, backslash, slash), 'knight': (slash, backslash, bash), 'heavy': (breaker.chop, breaker.sweep, breaker.charge), 'daggers': (assassin.cut, assassin.recut, assassin.dash), 'bow': archer.BLOWS, 'staff': mage.BLOWS, 'crossbow': artificer.BLOWS}
-CAST = {'heavy': breaker.slam, 'daggers': assassin.pounce, 'bow': archer.draw, 'staff': mage.call, 'crossbow': artificer.wind}                      # the blow he holds back, and his Step, where they are not the Knight's
-STEPS = {'heavy': breaker.check, 'daggers': assassin.vanish, 'bow': archer.flip, 'staff': mage.blink, 'crossbow': artificer.hop}
+BLOWS = {'sword': novice.BLOWS, 'knight': (slash, backslash, bash), 'heavy': (breaker.chop, breaker.sweep, breaker.charge), 'daggers': (assassin.cut, assassin.recut, assassin.dash), 'bow': archer.BLOWS, 'staff': mage.BLOWS, 'crossbow': artificer.BLOWS}
+CAST = {'sword': novice.lift, 'heavy': breaker.slam, 'daggers': assassin.pounce, 'bow': archer.draw, 'staff': mage.call, 'crossbow': artificer.wind}                      # the blow he holds back, and his Step, where they are not the Knight's
+STEPS = {'sword': novice.leap, 'heavy': breaker.check, 'daggers': assassin.vanish, 'bow': archer.flip, 'staff': mage.blink, 'crossbow': artificer.hop}
 
 
 def actions(kit='knight'):
@@ -247,12 +249,20 @@ def actions(kit='knight'):
         got['drive'] = artificer.drives()
     lead = {'back': a[6], 'run_back': a[6], 'third': b[6], 'run_third': b[6]}
     stand = Pose(kit=kit, rests=True, **(OTHERS[kit].stand() if kit in OTHERS else {}))
-    return {k: chain(k, held(k, v, kit), lead.get(k, stand)) for k, v in got.items()}
+    return {k: chain(k, tucked(k, held(k, v, kit), kit), lead.get(k, stand)) for k, v in got.items()}
 
 
 def after(action):
     """The same blow that he strikes standing, or nothing."""
     return action[4:] if action.startswith('run_') else 'cast' if action == 'hold' else None
+
+
+def tucked(action, ps, kit):
+    """The poses without the end of his scarf in the views where it is behind his head, all but a crumb that would look out beside his hair as a black lump: {kit: {action: {drawing: [views]}}}."""
+    for i, names in json.loads(TUCKED_FILE.read_text()).get(kit, {}).get(action, {}).items():
+        p = ps[int(i)]
+        p.seen = {**p.seen, **{v: {**p.seen.get(v, {}), 'gone': (*p.seen.get(v, {}).get('gone', p.gone), 'scarf end')} for v in names}}
+    return ps
 
 
 def held(action, ps, kit):

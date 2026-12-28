@@ -20,7 +20,7 @@ function ttPaints(ctx, name, i, view, x, y) {
   part(0);
   if (f >= 0) {
     const L = look(), at = [f * W, (TT_LEVERS * HERO_DIRS.length + HERO_DIRS.indexOf(DIR8[view])) * H, W, H, x + q[12] - AX, y + q[13] - AY];
-    blit(ctx, `hero/crossbow/base/${L.face}-${L.rank}.png`, ...at); if (L.hair !== 'none') blit(ctx, heroHair('crossbow', L), ...at);
+    blit(ctx, `hero/crossbow/base/${L.face}-${L.rank}.png`, ...at); blit(ctx, heroHair('crossbow', L), ...at);
   }
   part(6);
 }

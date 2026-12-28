@@ -1,5 +1,5 @@
 // Let go of half-way: the sword comes down from over his head, and a crack of light runs on along the ground.
-import { cut, over, dust, DAWN, P, clamp, smooth, ease } from "./_lio.js";
+import { cut, over, dust, DAWN, P, clamp, smooth, ease, beside } from "./_lio.js";
 const CRACK = 0.055, ZIG = [0, 2.6, -1.4, 3.2, -2.6, 0.8, -3, 1.8, -0.6, 2.2, 0], TALL = [0, 9, 0, 15, 0, 0, 12, 0, 8, 0, 5];   // no two teeth of it alike
 const W = cut({
   name: "Dawn cleave", desc: "The sword comes down with all the light it had gathered; the ground opens ahead of it in a crack of light.", palette: DAWN, seed: 7, upright: true, size: [164, 156], origin: [82, 96], duration: 0.72, glint: 11, flicks: 14, shavings: 14,
@@ -8,7 +8,7 @@ const W = cut({
     for (const d of f.hidden ? [] : [20, 32, 44]) lights.add(f.x * d, f.y * d, f.away ? 15 : 24, C[3], f.away ? 0.2 : 0.45, 0.32);
     for (let i = 0; i < 24; i++) {
       const d = R.range(16, 48), v = R.range(60, 200);
-      ps.spawn(P.SPARK, f.x * d, f.y * d, f.x * R.range(0, 90) + R.range(-50, 50), -v, R.range(0.2, 0.46));
+      ps.spawn(P.SPARK, beside(R, f, f.x * d), f.y * d, f.x * R.range(0, 90) + R.range(-50, 50), -v, R.range(0.2, 0.46));
     }
     dust(R, ps, 9, f.x * 24, f.y * 24, 13, 0, 0, 3.8);
   },
@@ -24,7 +24,7 @@ const W = cut({
       const [x, y, q] = pts[i];
       if (q > run + 0.05) continue;
       if (!f.away || q > 0.35 && !f.hidden) p.glow(x, y, f.away ? 7 : 10, C[3], 0.24 * heat);
-      for (let h = 0, top = TALL[i] * heat * Math.min(1, u / 0.08); h < top; h++) for (let e = 0; e < (h < top * 0.45 ? 2 : 1); e++) p.px(x + e, y - h - 2, C[clamp(Math.round(6 - (h / top) * 4), 1, 6)]);   // light stands up out of it
+      for (let h = 0, top = f.hidden ? 0 : TALL[i] * heat * Math.min(1, u / 0.08); h < top; h++) for (let e = 0; e < (h < top * 0.45 ? 2 : 1); e++) p.px(x + e, y - h - 2, C[clamp(Math.round(6 - (h / top) * 4), 1, 6)]);   // light stands up out of it
     }
     for (const [i, side, long] of [[3, 1, 9], [6, -1, 8], [8, 1, 6]]) {              // and it forks
       const [x, y, q] = pts[i];

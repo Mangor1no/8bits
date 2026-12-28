@@ -36,6 +36,7 @@ const timed = (o) => ({ W: o.W, t0: o.t0 ?? 0, sweep: o.sweep ?? 0.05, hold: o.h
  * right. Where his sword hand is the far one it stands out before him; from the other side it would cross his face, so there
  * it is mirrored. End-on it would be only a line: there it goes down round his sword hand's side. */
 export function over(deg, o) {
+  if ((deg === 0 || deg === 180) && !o.high) return over(deg, { ...o, high: true, up: (o.up ?? 12) + 4, to: o.to - 6 });          // (from his side it goes by over his head, not over his brow)
   if (deg === 45 || deg === 315) return flip(over(180 - deg, o));
   if (deg === 90) return swing({ cx: -3, cy: -17, R: o.R * 0.9, sy: 0.72, rot: rad(78), a0: rad(o.from + 14), dir: -1, span: rad(Math.abs(o.to - o.from) - 22), ...timed({ ...o, W: o.W * 0.86 }) });
   if (deg === 270) return swing({ cx: 2, cy: -38, R: o.R * 0.62, sy: 0.96, rot: rad(100), a0: -rad(o.from + 14), dir: 1, span: rad(Math.abs(o.to - o.from) - 22), ...timed({ ...o, W: o.W * 0.7 }) });
@@ -47,10 +48,16 @@ export function over(deg, o) {
   return swing({ cx: f.x * (o.ahead ?? 6), cy: f.y * (o.ahead ?? 6) - (o.up ?? 12), R: o.R * big, sy: Math.max(0.12, Math.abs(small) / big), rot: phi, a0: sg * (rad(o.from) + th), dir: sg * (o.to < o.from ? -1 : 1), span: rad(Math.abs(o.to - o.from)), ...timed(o) });
 }
 
+/** A swing is laid out for an arm that measures a pixel to a unit. His is shorter (K in handdrawn/lio/skeleton.py): here it comes in to where his blade is, and stays a little broader than that, so that it is no less light. */
+const ARM = 0.86, BROAD = 0.93;
+export const fitted = (s) => ({ ...s, cx: s.cx * ARM, cy: s.cy * ARM, R: s.R * ARM, W: s.W * BROAD, lines: s.lines.map(([at, ...more]) => [at * BROAD, ...more]) });
+
 /** The blade's light: one smooth crescent, a hair where the blade came from and broad where it is; white at the edge,
  * then its colours in bands. It whips out, stands for a drawing or two, and its tail runs after it while it cools.
- * What is left then are lines: s.lines = [[how far inside the edge, from, to (of the swing)], ...]. */
-export function crescent(p, s, t, half = 0) {
+ * What is left then are lines: s.lines = [[how far inside the edge, from, to (of the swing)], ...].
+ * behind: it is beyond him, and he stands dark before it: near him it gives no light. */
+const clearOf = (x, y) => clamp((Math.hypot(Math.max(0, Math.abs(x) - 10), Math.max(0, -34 - y, y)) - 7) / 11);
+export function crescent(p, s, t, half = 0, behind = half < 0) {
   const u = t - s.t0;
   if (u < 0) return;
   const R = s.ramp, n = R.length, life = s.sweep + s.hold + s.trail, head = s.even ? clamp(u / s.sweep) : ease.outExpo(clamp(u / s.sweep)), tail = smooth(s.sweep + s.hold, life, u), age = clamp(u / life);      // (even: he turns with it, so it goes no faster than he does)
@@ -75,7 +82,7 @@ export function crescent(p, s, t, half = 0) {
       out.c = R[n - 1 - (rim ? 0 : clamp(Math.round(q * (n - 2) * 0.86 + cool * 2.2 - v * 0.7 + 0.7 - s.hot * 1.2 * (1 - cool)), 1, n - 1))];
       out.a = Math.min(1, v / (s.lens ? 0.06 : 0.22));
     }, half);
-    glowAlong(p, s, s.R - W * 0.35, T, U, 5 + W * 0.9, R[n - 4], (uu) => (0.2 + s.hot * 0.22) * (1 - age) * ((uu - T) / (U - T)), half, 0.3);
+    glowAlong(p, s, s.R - W * 0.35, T, U, 5 + W * 0.9, R[n - 4], (uu) => (0.2 + s.hot * 0.22) * (1 - age) * ((uu - T) / (U - T)) * (behind ? clearOf(...onSwing(s, s.R - W * 0.35, uu)) : 1), half, 0.3);
   }
 }
 
@@ -100,6 +107,8 @@ export function teeth(p, list, t, half = 0) {
 }
 /** Seen from behind he hides what stands up before him, and its tips over his head would be horns: there it stands to both sides of him. s: how far aside, i: which one. */
 export const clear = (f, s, i) => (f.hidden ? (s || (i % 2 ? 1 : -1)) / Math.abs(s || 1) * (13 + ((i * 5) % 9)) : s);
+/** The same for what flies up there: beside him, or it is hair that stands on end. */
+export const beside = (R, f, x) => (f.hidden ? (R.range(0, 1) < 0.5 ? -1 : 1) * R.range(14, 27) : x);
 /** Cracks in the ground: lines of [x, y] points, the first the oldest; run: how far they have got, gone: how much of them has closed again. */
 export function cracks(p, lines, run, gone, C) {
   for (const pts of lines) {
@@ -152,20 +161,21 @@ export function loop(p, at, r, th, C, heat, keep = () => true) {
   }
 }
 
-/** One cut or more: the blade's light in the air, its glint where it stops, and what flies off it. arcs(deg, ramp): the swings, the main one last. ground: what it leaves on the ground, ahead of him, or round him (round: then it lies under him). */
+/** One cut or more: the blade's light in the air, its glint where it stops, and what flies off it. arcs(deg, ramp): the swings, the main one last. ground: what it leaves on the ground, ahead of him, or round him (round: then it lies under him). area: its arcs say how far it reaches over the ground, and don't come in to his blade. */
 export function cut(w) {
   const meta = { name: w.name, desc: w.desc, tags: ["melee", "slash", "8bits"], size: w.size ?? [132, 116], origin: w.origin ?? [66, 70], duration: w.duration ?? 0.46, loop: false, fps: 30, exportFps: 24, bg: "ground",
     views: true, dirs: 8, cues: w.cues ?? {}, options: { palette: w.palette, sparks: w.sparks ?? WARM, deg: 0, seed: w.seed ?? 3 } };
   const create = (o) => {
     const C = fit(o.palette, 7), R = new Rng(o.seed + Math.round(o.deg)), ps = new Particles({ rng: R, ground: () => 26, sparks: o.sparks }), lights = new Lights();
-    const f = facing(o.deg), arcs = w.arcs(o.deg, C), main = arcs[arcs.length - 1], end = travel({ ...main, R: main.R - main.W * 0.3 }, main.span), flat = !w.upright;
+    const f = facing(o.deg), arcs = w.arcs(o.deg, C).map((s) => (w.area ? s : fitted(s))), main = arcs[arcs.length - 1], end = travel({ ...main, R: main.R - main.W * 0.3 }, main.span), flat = !w.upright;
     const spawn = ps.spawn.bind(ps);                // what flies off beyond him flies behind him
     ps.spawn = (k, x, y, vx, vy, life, col, size, delay = 0, flag = 0) => spawn(k, x, y, vx, vy, life, col, size, delay, flag | ((flat ? y < main.cy : f.away) ? PF.BACK : 0));
-    const beyond = flat && !!w.deep && end.y < main.cy;            // (deep: where it stops lies behind him, so its glint does too)
+    const beyond = flat && !!w.deep && end.y < main.cy;            // (deep: where it stops lies behind him, so its glint does too; apart: so near the middle of him that no light of it may lie on his hair)
+    const close = beyond && Math.abs(end.x) < (w.apart ?? 14);
     let t = 0, landed = false;
     const glint = (p) => {
       const g = t - main.t0 - main.sweep * 0.7;
-      if (g > 0 && g < 0.14) sparkle(p, end.x, end.y, (w.glint ?? 7) * ease.outBack(Math.min(1, g / 0.05)) * (1 - g / 0.14), C[6], C[4], !flat && f.away ? 0.2 : 0.45);
+      if (g > 0 && g < 0.14) sparkle(p, end.x, end.y, (w.glint ?? 7) * ease.outBack(Math.min(1, g / 0.05)) * (1 - g / 0.14), C[6], C[4], !flat && f.away ? (f.hidden ? 0 : 0.2) : beyond && Math.abs(end.x) < (w.apart ?? 0) ? 0 : 0.45);
     };
     return {
       update(dt) {
@@ -177,7 +187,7 @@ export function cut(w) {
             const [x, y] = onSwing(main, main.R, main.span * R.range(0.35, 1)), ox = x - main.cx, oy = y - main.cy, l = Math.hypot(ox, oy) || 1, v = R.range(24, 90);
             ps.spawn(P.MOTE, x, y, (ox / l) * v, (oy / l) * v - 8, R.range(0.18, 0.36), C[4 + R.int(0, 1)], 0.6);
           }
-          if ((flat || !f.hidden) && !(beyond && Math.abs(end.x) < 14)) lights.add(end.x, end.y, f.away ? 18 : 26, C[3], !flat && f.away ? 0.2 : 0.4, 0.18);
+          if ((flat || !f.hidden) && !close) lights.add(end.x, end.y, f.away ? 18 : 26, C[3], !flat && f.away ? 0.2 : 0.4, 0.18);
           w.land?.({ ps, lights, R, C, f, end, main });
         }
         ps.update(dt); lights.update(dt);
@@ -185,8 +195,8 @@ export function cut(w) {
       drawBack(p) {
         if (f.away || w.round) w.ground?.(p, { t, C, f });
         if (beyond) glint(p);
-        if (flat) for (const s of arcs) crescent(p, s, t, -1); else if (f.away) { for (const s of arcs) crescent(p, s, t); glint(p); }
-        if (f.hidden) p.glow = () => {};
+        if (flat) for (const s of arcs) crescent(p, s, t, -1); else if (f.away) { for (const s of arcs) crescent(p, s, t, 0, true); glint(p); }
+        if (f.hidden || close) p.glow = () => {};
         ps.draw(p, "back");
         delete p.glow;
       },

@@ -5,7 +5,7 @@ import json
 import math
 
 from . import drawing, gear, poses, sheets, views
-from .skeleton import lying_open, staged
+from .skeleton import K, lying_open, staged
 
 NAMES = dict(zip(sheets.ROWS, ('down', 'left', 'right', 'up', 'down-left', 'down-right', 'up-left', 'up-right')))
 SHOTS = {'bow': {'attack': ('arrow', 3), 'back': ('arrow', 3), 'third': ('starshot', 4), 'cast': ('comet-draw', 4)},          # what he looses in each action, and in which drawing it is off the string,
@@ -29,7 +29,7 @@ def tip(view, pose):
         return [math.floor(x + snap[0]), -math.floor(y + snap[1])]
     hand, way = q.arm(1)[2], q.blade()
     far = gear.TOP - q.slide if q.holds in gear.STAVES else gear.SWORDS[q.holds][0] + 1 if q.holds in gear.SWORDS else gear.DAGGERS[q.holds][0] + 1.6 if q.holds in gear.DAGGERS else gear.HEAVY[q.holds][0] + .5       # (of an axe or a hammer: its head)
-    x, y = views.VIEWS[view].at(*(h + far * w for h, w in zip(hand, way)))
+    x, y = views.VIEWS[view].at(*(K * (h + far * w) for h, w in zip(hand, way)))
     return [round(x), -round(y)]
 
 
@@ -48,7 +48,7 @@ def spawns(stance='bow'):
     return got
 
 
-if __name__ == '__main__':
+def write():
     got = {}
     for stance, weapons in sheets.WEAPONS.items():
         held = poses.actions(stance)['cast'][2]
@@ -61,4 +61,7 @@ if __name__ == '__main__':
     for stance in SHOTS:
         doc['weapons'].update(spawns(stance))
     path.write_text(json.dumps(doc, indent=1))
-    print({w: got[w] for w in sheets.WEAPONS['staff']})
+
+
+if __name__ == '__main__':
+    write()

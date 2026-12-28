@@ -149,9 +149,11 @@ function vtCharge(ctx, x, y, at, held, g) {
   const k = Math.min(1, held / 600), full = held >= 600, C = vtTones(), much = vtShine(), hx = x + at[0], hy = y + at[1], side = Math.sign(at[0]) || 1, lines = [], slot = Math.floor(g / 60);
   if (held > 120) for (let i = 0; i < (full ? 3 : 1 + Math.floor(k * 1.9)); i++) { const R = vtRnd(slot * 11 + i * 517); if (R() < 0.2) continue; const a = (R() - 0.35) * 2, fx = x + Math.cos(a) * 27 * side, fy = y + Math.sin(a) * 27 * 0.6; lines.push(...vtLines(vtPath(R, fx, fy, hx, hy, { step: 8, forks: 0.3 }), full ? 2.4 : 1.5, 1)); }
   if (lines.length) vtInk(ctx, vtRuns(lines), C, full ? 0 : 0.6);
-  for (let i = 0; i < 7; i++) { const t = (g / 380 + hash01(i * 3.7)) % 1, a = i * 0.9 + g / 260, d = 22 * (1 - t) + 3; ctx.fillStyle = C[t > 0.6 ? 6 : 4]; ctx.fillRect(Math.round(hx + Math.cos(a) * d), Math.round(hy + Math.sin(a) * d * 0.8), 1, 1); }          // light that is drawn in
-  const beat = 0.85 + 0.3 * hash01(slot * 2.3); stStar(ctx, hx, hy, (2.4 + 5.2 * k + (full ? 2 : 0)) * beat, C); stGlow(ctx, hx, hy, 8 + 14 * k, C[3], (0.3 + 0.3 * k) * much);
+  for (let i = 0; i < 7; i++) { const t = (g / 380 + hash01(i * 3.7)) % 1, a = i * 0.9 + g / 260, d = 17 * (1 - t) + 3; ctx.fillStyle = C[t > 0.6 ? 6 : 4]; ctx.fillRect(Math.round(hx + Math.cos(a) * d), Math.round(hy + Math.sin(a) * d * 0.8), 1, 1); }          // light that is drawn in
+  const beat = 0.85 + 0.3 * hash01(slot * 2.3); stStar(ctx, hx, hy, (2.2 + 4.2 * k + (full ? 1.6 : 0)) * beat, C); stGlow(ctx, hx, hy, 4 + 3 * k, C[3], 0.4 * much);
 }
+// The wide light round what he gathers (the head of his staff, or of his bolt) is drawn before he is: it lies round him, not on his hair and face. (x, y): his feet, at: the point from there
+function cbHalo(ctx, x, y, at, held, forge) { const k = Math.min(1, held / 600); stGlow(ctx, x + at[0], y + at[1], 8 + 14 * k, (forge ? fgTones() : vtTones())[3], (0.32 + 0.34 * k) * (forge ? fgShine() : vtShine())); }
 
 // ---- the Blink: he is lightning, along the ground, from where he was to where he comes out
 function vtBlinks(from, ms) {

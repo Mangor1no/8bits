@@ -218,12 +218,12 @@ function glPane(e, x, y, born) {                       // a mirror: Lio is in it
 function glLio(p, turned) {                            // Lio, as he is; turned: seen from the other side, as a mirror has him
   if (cb.titan) { cb.titan.paints(p, AX, AY, turned); return; }
   const [action, f, dir] = cbHeroPose(), d = Math.max(0, GL_DIRS.indexOf(dir));
-  drawHero(p, cbWeapon(), action, turned ? GL_DIRS[(d + 4) % 8] : dir, f, AX, AY, { aura: false, power: false, noShadow: true });
+  drawHero(p, cbWeapon(), action, turned ? GL_DIRS[(d + 4) % 8] : dir, f, AX, AY, { aura: false, noShadow: true });
 }
 function glEcho(e, A) {                                // Lio, all glass: it goes where he went and strikes where he struck, a second later. Who is there then is hit
   const h = cb.hero, o = { lio: true, x: h.x, y: h.y, born: cb.g, path: [], blows: [], w: W, h: H, ax: AX, ay: AY };
   const now = () => o.path.push({ g: cb.g, x: h.x, y: h.y, pose: cbHeroPose(), hurt: cb.g - h.hurtAt < 300 }); now(); let at = o.path[0];
-  o.paint = p => { const [action, f, dir] = at.pose, d = Math.max(0, GL_DIRS.indexOf(dir)); p.setTransform(-1, 0, 0, 1, W, 0); drawHero(p, cbWeapon(), action, GL_DIRS[glFlip(d)], f, AX, AY, { aura: false, power: false, noShadow: true }); p.setTransform(1, 0, 0, 1, 0, 0); };
+  o.paint = p => { const [action, f, dir] = at.pose, d = Math.max(0, GL_DIRS.indexOf(dir)); p.setTransform(-1, 0, 0, 1, W, 0); drawHero(p, cbWeapon(), action, GL_DIRS[glFlip(d)], f, AX, AY, { aura: false, noShadow: true }); p.setTransform(1, 0, 0, 1, 0, 0); };
   o.update = () => {
     if (e.dead || cb.g - o.born > 8000) { glBreak(o); return; }
     now(); const t = cb.g - GL_LAG, [x, y] = [o.x, o.y]; while (o.path.length > 1 && o.path[1].g <= t) o.path.shift(); at = o.path[0]; o.x = at.x; o.y = at.y;

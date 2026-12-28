@@ -35,6 +35,7 @@ const TABS = ['chars', 'hero', 'arts', 'combat', 'foes', 'maps', 'gallery'];
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { saved = {}; }
 saved.controls = saved.controls || {}; saved.scroll = saved.scroll || {};
+if (saved.controls.hair === 'none') saved.controls.hair = 'bald';      // (its name until it was a drawing of its own)
 function save() {
   if (!showTab.done) return;                             // still starting: what was saved is yet to be read
   for (const id of SAVED_IDS) { const el = $(id); if (el) saved.controls[id] = el.type === 'checkbox' ? el.checked : el.value; }
@@ -103,7 +104,7 @@ async function main() {
     $('cbBosses').insertAdjacentHTML('beforeend', `<option value="${k}">${B.name} (Ch ${B.chapter})</option>`);
     FOES.push({ id: k, boss: true, where: B.where, look: B.look, moves: B.abilities.map(A => [A.name, A.tell, A.hits ?? String(A.dmg), A.beat]) });
   }
-  fillSelect($('hair'), [['Hair', [...HAIRS, 'none'].map(h => [h, h === 'none' ? 'Bald' : titled(h)])]], 'short');
+  fillSelect($('hair'), [['Hair', HAIRS.map(h => [h, titled(h)])]], 'short');
   fillSelect($('rank'), [['Rank', RANKS.map(r => [r, r])]], 'Torch');
   fillSelect($('weapon'), CLASSES.map(([l, , ws]) => [l, ws.map(w => [w, titled(w)])]), 'broadsword');
   for (const id of ['face', 'hair', 'rank', 'zoom', 'speed', 'ground', 'weapon', 'aura', 'power', 'shots', 'dummyOn', 'cbFeel', 'cbFoe', 'cbSwings', 'cbFast']) restore(id);

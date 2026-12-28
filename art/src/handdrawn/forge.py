@@ -20,6 +20,7 @@ from lib.plate import Frame, dot, ring, turned, unit
 from lib.tables import compact
 
 W, H, CX, GY = 96, 96, 48, 72
+SIZE = .9                                            # pixels to a unit: the turret comes up to his eyes (he has .82 of them himself, and at that its bow was a tangle)
 OUT = Path(__file__).resolve().parents[2] / 'sprites'
 DIRS = {'down': 'down', 'left': 'side-left', 'right': 'side', 'up': 'up', 'down-left': 'down-side-left', 'down-right': 'down-side', 'up-left': 'up-side-left', 'up-right': 'up-side'}
 FIRE = '°±²³N'                                       # what glows: from a dull red to white
@@ -75,7 +76,9 @@ def round_off(e, part):
 
 
 def eye(name):
-    return Eye(Canvas(W, H, CX, GY), View(VIEWS[name]))
+    e = Eye(Canvas(W, H, CX, GY), View(VIEWS[name]))
+    e.k = SIZE
+    return e
 
 
 class Thing:
@@ -99,7 +102,7 @@ def head_of(p, z):
 def spots(name):
     """Where its bolt leaves it, and where its chimney ends: in the picture, from the ground under it."""
     v, f = View(VIEWS[name]), head_of(Turret(), 12.4)
-    return [[round(x), round(-y)] for x, y in (v.at(*f(*q)) for q in ((13.0, 0, 1.7), (-7.6, 0, 9.8)))]
+    return [[round(x), round(-y)] for x, y in (v.at(*(SIZE * c for c in f(*q))) for q in ((13.0, 0, 1.7), (-7.6, 0, 9.8)))]
 
 
 def turret(name, p):
@@ -252,7 +255,7 @@ def bomb(name, p, only=None):
         q = [cap(0, 0, 1.2 * r), cap(.1 * r, 0, 1.24 * r + .5 * end), cap(.35 * r * p.fuse, 0, 1.24 * r + end)]
         e.lay('fuse', hose(e, q, [(.75, .75)] * 3, (0, 1, 0), snap, n=8), lambda s: 'E' if s.light > .1 else 'C')
         if only == 'spark':
-            x, y = e.v.at(*q[-1])
+            x, y = e.px(q[-1])
             return [round(x), round(-y), int(e.v.near(q[-1][0], q[-1][1]) > -.35 * r)]
         e.lay('spark', ball(e, q[-1], (1.5 if small else 1.9) + .35 * (p.spark % 2), snap, n=8), lambda s: 'N' if s.light > (.0 if p.spark % 2 else .35) else 'M')
     return composed(e)

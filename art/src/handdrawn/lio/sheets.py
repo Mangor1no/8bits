@@ -1,4 +1,4 @@
-"""Lio's sheets, for the page and the game. From art/src: python3 -m handdrawn.lio.sheets [stance ...] (or build.py hero, with the stances not drawn anew yet and the previews)
+"""Lio's sheets, for the page and the game. From art/src: python3 -m handdrawn.lio.sheets [stance ...] (or build.py hero, with the points of his weapons and the previews)
 
 He comes in layers, so that any hair goes with any rank and any weapon of a stance: sprites/hero/<stance>/base/<face>-<rank>.png (bald), <stance>/hair/<style>.png, weapons/<weapon>-back.png (all of what he holds) and
 -front.png (only what is nearer than he is). hero/full/<face>-<rank>.png has all four in one, for the game: the Knight with his broadsword.
@@ -24,8 +24,7 @@ COLS = 20
 ROWS = ['down', 'side-left', 'side', 'up', 'down-side-left', 'down-side', 'up-side-left', 'up-side']
 WHERE = {'idle': (0, 0), 'step': (0, 10), 'run': (1, 0), 'back': (1, 10), 'attack': (2, 0), 'third': (2, 10), 'run_attack': (3, 0), 'run_back': (3, 10), 'hurt': (4, 0), 'run_third': (4, 10), 'death': (5, 0), 'hold': (5, 10), 'cast': (6, 0), 'run_cast': (6, 10), 'drive': (7, 0)}
 WEAPONS = {'sword': ['plain-sword'], 'knight': ['arming-sword', 'broadsword', 'longsword'], 'heavy': list(gear.HEAVY), 'daggers': list(gear.DAGGERS), 'bow': list(gear.BOWS), 'staff': list(gear.STAVES), 'crossbow': list(gear.CROSSBOWS)}
-DONE = ('knight', 'heavy', 'daggers', 'bow', 'staff', 'crossbow')                                # drawn anew; the old hero (art/src/hero) still has the others
-FACES, STYLES = ('male', 'female'), ('short', 'long', 'bob', 'buzz', 'ponytail', 'spiky')
+FACES, STYLES = ('male', 'female'), ('short', 'long', 'bob', 'buzz', 'ponytail', 'spiky', 'bald')
 HELD = {'blade', 'guard', 'grip', 'shield', 'left blade', 'left guard', 'left grip', *gear.BITS}
 SAME = set('oijklmnpqrstuvwx')                      # tones that no rank changes: his skin, his hair, the scarf
 BOX = (drawing.CX - AX, drawing.GY - AY, drawing.CX - AX + W, drawing.GY - AY + H)
@@ -200,7 +199,7 @@ def exact(im):
     return out
 
 
-def make(stances=DONE):
+def make(stances=tuple(WEAPONS)):
     with ProcessPoolExecutor(8) as ex:
         for stance in stances:
             print(stance, len(build(stance, ex)), 'layers')
@@ -209,4 +208,4 @@ def make(stances=DONE):
 
 
 if __name__ == '__main__':
-    make(sys.argv[1:] or DONE)
+    make(sys.argv[1:] or tuple(WEAPONS))

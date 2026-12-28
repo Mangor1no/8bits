@@ -1,11 +1,12 @@
 """Lio's skeleton: hips, a chest, a head, two legs, two arms, and what he holds. A pose is set once, in his own frame (f forward, r to his right, z up), in pixels, and every view is that same pose turned and
-projected. All eight views are drawn, none is mirrored: his sword is in his right hand, his shield on his left arm, the scarf's end hangs over his left shoulder, wherever one sees him from."""
+projected; K says how many pixels one of his is on the sheets. All eight views are drawn, none is mirrored: his sword is in his right hand, his shield on his left arm, the scarf's end hangs over his left shoulder, wherever one sees him from."""
 import copy
 import math
 
 from handdrawn.sentinel.skeleton import DEPTH, View, clamp, heading, joint, mix, near  # noqa: F401 (the drawing takes them from here)
 from lib.plate import Frame, cross, dot, unit
 
+K = .82                                             # his size: 33 pixels from his crown to his soles, as the companions and the townsfolk have (at 1.0 he was a head taller than all of them)
 HIP = 8.8                                           # how high his hips are
 THIGH, SHIN, ANKLE = 4.1, 4.1, 1.7
 UPPER, LOWER = 4.3, 4.3                             # his arms, to the elbow and to the wrist

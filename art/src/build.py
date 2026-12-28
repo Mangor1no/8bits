@@ -4,10 +4,9 @@
     python3 build.py hero weapons    # only some parts
 
 Parts (each writes game-ready sheets to art/sprites/ and review sheets to art/previews/):
-  hero      the hero: full sheets, the layers (base, hair, weapon back and front), aura rings
-  weapons   shot spawn points, rank power over the attacks, weapon and rank-power previews
+  hero      the hero: the layers of every stance (base, hair, weapon back and front), the game's sheet, the points of his weapons, aura rings, previews
   fx        projectiles and impacts, projectiles.json
-  props     the training dummy, and the hero attacking it
+  props     the training dummy
   cast      companions, and every region's people and creatures
   arts      the Light Arts: effect sheets, the summons, arts.json, every Art used on the dummy
   page      the moves and projectiles in their catalogues, and the preview page's data file (a second; run it after editing effects/moves.py)
@@ -30,7 +29,7 @@ import time
 
 import importlib
 
-PARTS = {'hero': 'hero_assets', 'weapons': 'weapon_assets', 'fx': 'fx_assets', 'props': 'prop_assets',
+PARTS = {'hero': 'hero_assets', 'fx': 'fx_assets', 'props': 'prop_assets',
          'cast': 'cast_assets', 'arts': 'art_assets', 'page': 'page_data', 'vfx': 'vfx_assets', 'craftpix': 'craftpix_assets',
          'mobs': 'creatures:build_all', 'bosses': 'boss_assets', 'lpc': 'lpc_assets', 'creatures': 'creatures',
          'overworld': 'overworld_assets', 'regions': 'regions', 'extras': 'extras', 'reprocess': 'reprocess',

@@ -1,5 +1,5 @@
 // The Breaker's first blow: the axe comes down from over his shoulder, and the ground breaks where it lands.
-import { cut, over, dust, teeth, tooth, clear, cracks, crack, FROSTED, P, Rng, clamp, smooth, ease } from "./_lio.js";
+import { cut, over, dust, teeth, tooth, clear, cracks, crack, FROSTED, P, Rng, clamp, smooth, ease, beside } from "./_lio.js";
 const HIT = 0.05, OUT = { sparks: ["#ffffff", "#dcfbff", "#a6ecff", "#62c8f4"] };
 const plans = {};
 const plan = (f, o) => {                            // where the ice stands up: not two of it alike, the tallest where he struck
@@ -13,7 +13,7 @@ const W = cut({
   land({ ps, lights, R, C, f }) {
     const x = f.x * 27, y = f.y * 27;
     if (!f.hidden) lights.add(x, y, f.away ? 16 : 30, C[4], f.away ? 0.2 : 0.5, 0.2);
-    for (let i = 0; i < 15; i++) ps.spawn(P.SPARK, x + R.range(-6, 6), y, f.x * R.range(-20, 90) + R.range(-70, 70), -R.range(60, 190), R.range(0.18, 0.4));
+    for (let i = 0; i < 15; i++) ps.spawn(P.SPARK, beside(R, f, x + R.range(-6, 6)), y, f.x * R.range(-20, 90) + R.range(-70, 70), -R.range(60, 190), R.range(0.18, 0.4));
     dust(R, ps, 8, x, y, 10, 0, 0, 3.6);
   },
   ground(p, { t, C, f }) {

@@ -156,7 +156,7 @@ def snap(kit):
     return [
         aimed(dict(**g, at=(.4, 0, -1.8), tilt=-4, face='firm', **low(.3)), pull=5.4, views=across(3.2, -4.4, 40, .4, 16)),
         aimed(dict(**g, at=(1.4, 0, -3.2), tilt=-9, face='firm', stretch=1.08, wind=(.2, 0, -.2), **low(.8)), pull=7.8, views=across(2.6, -4.0, 68, .8, 36)),
-        aimed(dict(**g, at=(1.8, 0, -4.0), tilt=-12, face='grit', stretch=1.14, wind=(.2, 0, -.2), **low(1)), pull=10.2, views=across(1.4, -3.8, 84, 1, 44)),
+        aimed(dict(**g, at=(1.8, 0, -4.0), tilt=-12, face='grit', stretch=1.14, wind=(.2, 0, -.2), **low(1)), pull=10.2, views=across(1.4, -3.8, 84, 1, 52)),
         aimed(dict(**g, at=(2.8, 0, -4.0), tilt=-15, face='shout', stretch=1.16, wind=(-.8, .2, .1), flap=.9, **low(1.1)), hand=(-6.2, 5.2, -.6), push=1.8, roll=4, views=across(1.4, -3.8, 86, 1, 42)),
         aimed(dict(**g, at=(1.8, 0, -3.8), tilt=-10, face='grit', stretch=1.12, wind=(-.5, .4, .2), flap=.7, **low(1.05)), hand=(-7.2, 5.6, .4), push=.6, roll=26, views=across(1.4, -3.8, 86, 1, 34)),
         aimed(dict(**g, at=(1.0, 0, -2.8), tilt=-5, face='firm', wind=(-.2, .2, -.1), flap=.3, **low(.8)), hand=(-5.6, 5.2, 2.6), roll=30, views=across(2.0, -4.6, 64, .7, 20)),

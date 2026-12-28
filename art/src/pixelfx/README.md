@@ -30,7 +30,9 @@ Ours:
     clicks round notch by notch), and `shot`, `struck`, `blast`, which make whole effects of them: the `forge-*`. `mass` lets lobes of fire, smoke or dust
     melt into one body with one light on it. `_titan.js`: what the Forge Titan does with that fire (`weight`: all its weight comes down on the ground,
     `rolls` and `dusty`: the dust it drives out, and its breath): `forge-fall`, `-stomp`, `-slam`, `-fist`, `-breath*`, `-lift`, `-boots`, `-flue`, `-puff`,
-    `-tread`, `-husk`, `-ruin`.
+    `-tread`, `-husk`, `-ruin`. `relief` says how strongly a mass is lit (2.7; less for flying earth, or its lumps are potatoes).
+  - `_plain.js`: what Lio does with the plain sword, before anybody has taught him: pale steel, dust and grass, and a light in the blade that he didn't
+    know of. The `plain-*`. `apart: n` in `cut` (`_lio.js`) keeps a glint that many pixels away from the middle of him, so that none lies on his hair.
   - Drawn for the top-down camera:
     `_front` (a front as wide as the arena: `snow-front`, `wave-front`), `bell-ring`.
 - `tools/export.mjs`: renders every effect in `src/fx/8bits` into the game's sheets

@@ -7,10 +7,10 @@ export const meta = { name: "Shield burst", desc: "Rings of light burst off the 
 
 export function create(o) {
   const C = fit(o.palette, 7), R = new Rng(o.seed + Math.round(o.deg)), f = facing(o.deg), ps = new Particles({ rng: R, ground: () => 4, sparks: WARM }), lights = new Lights();
-  const at = (d) => [f.x * d, f.y * d - 12], [x0, y0] = at(20);
+  const at = (d) => [f.x * d, f.y * d - 10], [x0, y0] = at(17);
   // end-on the rings would be lines: from the side they are turned a little towards us
   const turn = f.side ? rad(34) : 0, w = [f.rx * Math.cos(turn) + f.x * Math.sin(turn) * f.side * f.side, f.ry * Math.cos(turn) + f.y * Math.sin(turn)];
-  if (!f.hidden) { lights.add(x0, y0, f.away ? 16 : 34, C[3], f.away ? 0.16 : 0.5, 0.26); if (!f.away) lights.add(x0, y0, 12, C[5], 0.7, 0.1); }      // (seen from behind he stands before it)
+  if (!f.hidden) { lights.add(x0, y0, f.away ? 14 : 27, C[3], f.away ? 0.16 : 0.5, 0.26); if (!f.away) lights.add(x0, y0, 12, C[5], 0.7, 0.1); }      // (seen from behind he stands before it)
   const rays = Array.from({ length: 11 }, (_, i) => ({ a: ((i - 5) / 5) * 0.95 + R.range(-0.06, 0.06), len: R.range(16, 28) * (i % 2 ? 0.7 : 1), t0: R.range(0, 0.025), fat: i % 2 === 0 }));
   for (let i = 0; i < 18; i++) {
     const a = R.range(-0.9, 0.9), v = R.range(120, 320), c = Math.cos(a), s = Math.sin(a);
@@ -22,7 +22,7 @@ export function create(o) {
     for (const [t0, r0, r1, d1, th, life] of [[0.07, 3, 11, 50, 2, 0.26], [0.035, 5, 17, 42, 2.6, 0.28], [0, 8, 24, 32, 3.8, 0.3]]) {
       const u = (t - t0) / life;
       if (u <= 0 || u >= 1) continue;
-      const e = ease.outCubic ? ease.outCubic(u) : 1 - Math.pow(1 - u, 3), r = r0 + (r1 - r0) * e, [cx, cy] = at(20 + (d1 - 20) * e);
+      const e = ease.outCubic ? ease.outCubic(u) : 1 - Math.pow(1 - u, 3), r = r0 + (r1 - r0) * e, [cx, cy] = at(17 + (d1 - 17) * e);
       loop(p, (a, q) => [cx + w[0] * q * Math.cos(a), cy + w[1] * q * Math.cos(a) - Math.sin(a) * q * 0.9], r, Math.max(1, th * (1 - u * 0.8)), C, 6.4 - u * 4.2,
         (a) => (Math.cos(a) * w[1] - Math.sin(a) * 0.3 > 0) === keep && (u < 0.62 || Math.sin(a * 5 + t0 * 40) > (u - 0.62) * 4 - 1));
       p.glow(cx, cy, r * 1.1, C[3], 0.12 * (1 - u));
@@ -37,7 +37,7 @@ export function create(o) {
       p.line(x0 + dx * (5 + q), y0 + dy * (5 + q), x0 + dx * (5 + h), y0 + dy * (5 + h), col);
       if (r.fat && u < 0.5) p.line(x0 + dx * (5 + q), y0 + dy * (5 + q) + 1, x0 + dx * (5 + h * 0.7), y0 + dy * (5 + h * 0.7) + 1, C[4]);
     }
-    if (t < 0.12) { const k = 1 - t / 0.12; sparkle(p, x0, y0, 11 * k + 2, C[6], C[4], f.away ? 0.12 : 0.5); }
+    if (t < 0.12) { const k = 1 - t / 0.12; sparkle(p, x0, y0 + (f.y > 0.5 ? 2 : 0), (f.y > 0.5 ? 8 : 11) * k + 2, C[6], C[4], f.away ? 0.12 : 0.5); }          // (towards us: its ray stays off his mouth)
   };
   return {
     update(dt) { t += dt; ps.update(dt); lights.update(dt); },

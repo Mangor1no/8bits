@@ -69,6 +69,23 @@ def _shot(name, dmg, projectile, **kw):
             'tier': 'light', 'projectiles': [projectile], 'fan': [0], **kw}
 
 
+# Before he has a class (stance `sword`, the plain sword): nobody has taught him yet. Three blows, a charge and his Step, and nothing else: no gauge, no Arts, no reaction. The Characters
+# tab plays them (`untaught` in arts.json).
+UNTAUGHT = {
+    'class': 'No class',
+    'combo': [
+        _melee('Swing', 1.0, 1.5, 150, 'slash-hit', swing=['plain-cut', 3]),
+        _melee('Round', 1.0, 1.7, 360, 'slash-hit', action='back', swing=['plain-whirl', 3], notes='the sword takes him once round himself, and he is dizzy after it'),
+        _melee('Jump', 1.6, 1.5, 90, 'smash-hit', action='third', from_frame=0, ms=70, tier='heavy', swing=['plain-chop', 3], finisher=True,
+               notes='with both feet, and the sword sticks in the ground: he has to pull it out'),
+    ],
+    'combo_window_ms': 450,
+    'charge': {**CHARGE, 'effect': None, 'gather': 'plain-gather', 'ready': 'plain-ready',
+               'full': {'name': 'Spilled Light', 'kind': 'melee', 'at_ms': 600, 'damage': 2.0, 'tier': 'heavy', 'swing': ['plain-spill', 4], 'lands_ms': 70, 'reach_tiles': 2.5, 'arc_deg': 150,
+                        'impact_on_target': 'smash-hit', 'notes': 'light comes to the sword that he holds up, unasked, and falls out of it as he brings it down'}},
+    'step': {**STEP, 'name': 'Hop', 'tiles': 2, 'trail': 'plain-hop'},
+}
+
 MOVES = {
     'knight': {
         'class': 'Knight',
