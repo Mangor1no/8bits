@@ -12,7 +12,7 @@ has) plus effect sheets the game lays over him, where he aims, or on a target:
 - A few have **segments**: `start` plays once, `loop` repeats while the Art lasts, `end` once.
 
 Projectiles the Arts fire (Dawn Shield, Venom Arrow, the spirit foxes...) are
-in `projectiles.py`; the turret and the golem are in `summons.py`.
+in `projectiles.py`; what the Artificer builds is in `handdrawn/forge.py` and `handdrawn/titan.py`.
 """
 import math
 
@@ -386,8 +386,9 @@ ARTS = [
         notes='on the release frame 5 mines fly out of the crossbow in a lob (toss), a cluster on the target; each lands '
               '(land), waits (idle), and when it goes its lid springs up (blow): forge-mine, and fuses run along the '
               'ground to the ones next to it'),
-    Art('forge-golem', 'Forge Golem', 'Artificer Affinity (Dwarves)', 'crossbow', 'cast', summon='forge-golem',
-        notes='rises out of a molten pool beside Lio, fights for 15 s, then crumbles'),
+    Art('forge-titan', 'Forge Titan', 'Artificer Affinity (Dwarves)', 'crossbow', 'cast',
+        notes='falls out of the sky over Lio, who drives it for 10 s (handdrawn/titan.py; `titan` in arts.json; what it does '
+              'is in page/js/combat-titan.js)'),
     # Story Arts (any weapon)
     Art('flare-slash', 'Flare Slash', 'Story Art (Ch 5)', 'any', 'attack', ['flare-slash'],
         ['flare-arrow', 'flare-bolt'],

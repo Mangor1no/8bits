@@ -15,7 +15,7 @@ function cbBot(onlyStep) {
   if (glBot(h) || bdBot(h) || lcBot(h) || sgBot(h) || bwBot(h) || avBot(h) || iwBot(h) || bkBot(h) || ssBot(h) || cgBot(h) || mdBot(h) || lnBot(h) || vgBot(h) || dsBot(h) || twBot(h) || cdBot(h) || kgBot(h) || ldBot(h) || gcBot(h) || nhBot(h) || hvBot(h) || slBot(h) || htBot(h)) return;
   const e = cbNearest(h, 999);
   if (!e) { cb.move = [0, 0]; return; }
-  const want = (h.mode === 'titan' ? 20 : melee ? 18 : 72) + (e.r || 0), d = dist(h, e), [ux, uy] = uv(angTo(h, e));
+  const want = (cb.titan ? 45 : melee ? 18 : 72) + (e.r || 0), d = dist(h, e), [ux, uy] = uv(angTo(h, e));
   const strafe = Math.sin(cb.g / 900) * 0.6;
   cb.move = d > want + 8 ? [ux - uy * strafe * 0.4, uy + ux * strafe * 0.4] : d < want - 16 ? [-ux + -uy * strafe, -uy + ux * strafe] : [-uy * strafe * 0.5, ux * strafe * 0.5];
   if (cb.g >= cb.botArtAt && !h.mode) {             // the four Arts in turn, skipping any still cooling down
@@ -23,9 +23,9 @@ function cbBot(onlyStep) {
     if (!ready) cb.botArt++;
     else if (d < T(5) || !melee) { cb.botArt++; cb.botArtAt = cb.g + 2600; cbArt(i); return; }
   }
-  if (d <= (melee ? 34 : T(7)) + (e.r || 0) && cb.g >= cb.botNext) {
+  if (d <= (cb.titan ? 84 : melee ? 34 : T(7)) + (e.r || 0) && cb.g >= cb.botNext) {
     cb.botNext = cb.g + 230;
-    if (++cb.botCharge % 7 === 0) { cbDown(); cbAt(cb.g + 640, cbUp); cb.botNext = cb.g + 900; }
+    if (++cb.botCharge % 7 === 0) { const ms = cb.titan ? 1100 : 640; cbDown(); cbAt(cb.g + ms, cbUp); cb.botNext = cb.g + ms + 260; }
     else if (!cb.down) cbTap();
   }
 }
@@ -62,14 +62,14 @@ function cbFrame(dt) {
   // Lio moves: full speed, 70% in a combo, 50% charging, still while an Art roots him
   if (h.slide) { cbSettle(); if (cb.dashTick) cb.dashTick(); } else cb.dashTick = null;
   const run = 64 / 1000;
-  let sp = h.mode === 'titan' ? 0.8 : h.mode === 'blizzard' ? 0.8 : cb.charging ? cbFlow().move_while_charging : h.seq ? cbFlow().move_while_attacking : 1;
+  let sp = cb.titan ? cb.titan.pace : h.mode === 'blizzard' ? 0.8 : cb.charging ? cbFlow().move_while_charging : h.seq ? cbFlow().move_while_attacking : 1;
   if (cb.g < h.rootUntil || h.slide || cb.g < cb.timestopUntil) sp = 0;
   if (cb.real < (h.stopUntil || 0)) sp = 0;         // his own hit stop
   if (h.held && cb.g < h.held.until) { h.x = h.held.by.x; h.y = h.held.by.y + 2; sp = 0; }
   if (cb.current && cb.g >= cb.current.from && cb.g < cb.current.until && !h.held) {
     const [ux, uy] = uv(cb.current.ang), v = cb.current.v * step; cbClampMove(h, h.x + ux * v, h.y + uy * v, (x, y) => blocked(x, y, 4));
   }
-  if (h.knock && cb.g < h.knock.until) {              // thrown back by a boss's hit: fast, then easing off; he can't steer until it ends
+  if (h.knock && cb.g < h.knock.until && !cb.titan) {  // (nothing throws a Titan) thrown back by a boss's hit: fast, then easing off; he can't steer until it ends
     const K = h.knock, k = (K.until - cb.g) / K.ms, v = K.v * k * k * 2 * step / K.ms, [ux, uy] = uv(K.ang);
     cbClampMove(h, h.x + ux * v, h.y + uy * v, (x, y) => blocked(x, y, 4)); sp = 0;
   }
@@ -77,13 +77,9 @@ function cbFrame(dt) {
   h.moving = sp > 0 && Math.hypot(mx, my) > 0.2;
   if (h.moving) {
     const walled = (x, y) => avWalled(x, y) || cgWalled(x, y), heaped = walled(h.x, h.y); cbClampMove(h, h.x + mx * run * sp * step, h.y + my * run * sp * step, (x, y) => blocked(x, y, 4) || !heaped && walled(x, y));       // (nor through the Troll's heaps of snow, or the Golem's anvil)
-    if (!h.seq && !cb.charging) { h.aim = Math.atan2(my, mx) * 180 / Math.PI; h.face = dirOf8(h.aim); }
+    if (!h.seq && !cb.charging && !(cb.titan && cb.g < h.busyUntil)) { h.aim = Math.atan2(my, mx) * 180 / Math.PI; h.face = dirOf8(h.aim); }
   }
-  if (h.mode === 'titan' && cb.g >= h.modeUntil) {
-    h.mode = null; cbLog('  the mech crumbles');
-    if (h.titanSurged) { cbImpact('titan-drop', h.x, h.y - 14); cb.shake = { from: cb.real, ms: 300, amp: 5 }; for (const e of alive()) if (dist(e, h) < T(3)) cbHit(e, { what: 'Titan blows up', dmg: 300, tier: 'crushing', el: 'ember', kb: 1.5, src: [h.x, h.y] }); }
-    h.crumble = cb.g;
-  }
+  cb.titan?.steps(step);
   // the dummies
   const frozenTime = cb.g < cb.timestopUntil;
   if (cb.g >= (cb.tokensAt || 0)) {                 // fair crowds: the three nearest shadows may attack (five of those that a boss has called), the rest circle
@@ -140,7 +136,7 @@ function cbFrame(dt) {
   for (const o of cb.objs) if (o.update && cb.g < o.until && !frozenTime) o.update(step);
   if (cb.charging && !cb.fullShown && cb.g - cb.charging.from >= cbMoves().charge.full.at_ms) {
     const [sx, sy] = cbHand(), C = cbMoves().charge, at = POINTS[cbWeapon()]?.[h.face]; cb.fullShown = true;
-    if (C.ready && at && h.mode !== 'titan') { cbVfx(C.ready, h.x + at[0], h.y + at[1], { his: true }); if (cbStance() === 'staff') vtSky(h.x + at[0], h.y + at[1], { w: 4.6, ms: 340 }); } else cbImpact('light-hit', sx, sy);          // a star at the point of his sword
+    if (C.ready && at) { cbVfx(C.ready, h.x + at[0], h.y + at[1], { his: true }); if (cbStance() === 'staff') vtSky(h.x + at[0], h.y + at[1], { w: 4.6, ms: 340 }); } else cbImpact('light-hit', sx, sy);          // a star at the point of his sword
   }
   for (const s of cb.shots) if (s.done && s.doneAt == null) s.doneAt = cb.g;
   cb.shots = cb.shots.filter(s => !s.done || (shotLooks(s) ? cb.g - s.doneAt < stStays(shotLooks(s)) : (SHOT_FX[s.look || s.name] || PROJ.projectiles[s.name].vfx) && cb.g - s.doneAt < SHOT_FADE_MS));   // a tail draws in after it stops, and an arrow's stars or a bolt's way through the air go on for a while

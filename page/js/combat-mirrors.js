@@ -216,6 +216,7 @@ function glPane(e, x, y, born) {                       // a mirror: Lio is in it
   o.struck = () => { if (glUp(o)) glStruck(e, o); }; return glAdd(e, o);
 }
 function glLio(p, turned) {                            // Lio, as he is; turned: seen from the other side, as a mirror has him
+  if (cb.titan) { cb.titan.paints(p, AX, AY, turned); return; }
   const [action, f, dir] = cbHeroPose(), d = Math.max(0, GL_DIRS.indexOf(dir));
   drawHero(p, cbWeapon(), action, turned ? GL_DIRS[(d + 4) % 8] : dir, f, AX, AY, { aura: false, power: false, noShadow: true });
 }
@@ -298,7 +299,7 @@ function glPool(ctx) {                                 // still water over the w
   const G = glOf(), B = BOSSES[e.boss], h = cb.hero, a = e.act, im = img(GL_PIC.pool), out = GL_FAR * Math.min(1, (cb.g - G.born) / 1100); G.at ??= [e.x, e.y]; if (!ready(im)) { G.born = cb.g; return; }
   const oc = glStage('pool'), X = STAGE.X; glBands(CB.H, (y, n, s) => oc.drawImage(im, X + 280, y + 48, STAGE.W, n, X + s, y, STAGE.W, n)); oc.globalCompositeOperation = 'source-atop';
   const who = cb.objs.filter(o => o.glass && o.paint && cb.g < o.until && cb.g >= o.born), under = a?.kind === 'glass' && e.away && ['under', 'lock'].includes(a.st), his = a?.kind === 'glass' ? glPose(e, a) : null;
-  if (!h.hidden && !G.echo && !(under && a.with)) who.push({ x: h.x, y: h.y, w: W, h: H, ax: AX, ay: AY, paint: p => glLio(p) });
+  if (!h.hidden && !G.echo && !(under && a.with)) who.push(cb.titan ? { x: h.x, y: h.y, w: 176, h: 116, ax: 88, ay: 96, paint: p => cb.titan.paints(p, 88, 96) } : { x: h.x, y: h.y, w: W, h: H, ax: AX, ay: AY, paint: p => glLio(p) });
   if (!e.away || under) who.push({ x: e.x, y: e.y, w: B.cell, h: B.cell, ax: B.ax, ay: B.ay, lift: e.gbLift || 0, him: true, paint: p => { if (e.dead) glFallen(p, e, B); else if (his) { const v = under ? glDir(e.aim) : e.view ?? 2; glHim(p, B, ...[his[0], v, his[1]]); } else if (gbOff[B.cell]) p.drawImage(gbOff[B.cell], 0, 0); } });
   for (const o of who) { const key = o.him ? e : o.paint === undefined ? o : o.pane || o.act || o.lio ? o : h, was = G.last.get(key); if (!was || Math.hypot(was[0] - o.x, was[1] - o.y) > 13) { G.last.set(key, [o.x, o.y]); glRing(o.x, o.y); } glWet(oc, o, under && o.him); }
   if (G.cracked !== null) { const k = Math.min(1, (cb.g - (G.healed ?? G.cracked)) / 420); oc.save(); glEdge(oc, 118, 160, GL_FAR * (G.healed === null ? k : 1 - k)); oc.clip(); cbPic(oc, GL_PIC.cracks); oc.restore(); }

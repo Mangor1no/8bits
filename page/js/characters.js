@@ -16,7 +16,7 @@ const COMPASS = ['down', 'down-right', 'right', 'up-right', 'up', 'up-left', 'le
 const COMPASS_ALIAS = { south: 'down', 'south-east': 'down-right', east: 'right', 'north-east': 'up-right', north: 'up',
                         'north-west': 'up-left', west: 'left', 'south-west': 'down-left' };
 const compassOf = d => COMPASS.indexOf(COMPASS_ALIAS[d] || d);
-const ONE_SHOT = /death|dissolve|knockdown|hurt|cleansed|break|crumble|build|rise|shake/;
+const ONE_SHOT = /death|dissolve|knockdown|hurt|cleansed|break|crumble|build|rise|shake|drop|spent|burn|burst/;
 
 const about = (name, text) => text.replace(name + ': ', '').replace(/^./, c => c.toUpperCase());      // its name is over it already
 const brief = text => (text.match(/^.{40,}?[.!:;](?= |$)/) || [text])[0].replace(/[:;]$/, '.');        // the Foes tab tells the rest
@@ -60,10 +60,10 @@ function buildRoster(D) {
     return { key: 'boss-' + k, name: b.name, sub: `Chapter ${b.chapter}`, sheet: b.sheet, fw: b.cell, fh: b.cell, ax: b.anchor[0], ay: b.anchor[1],
       dirs: b.dirs, front: 'south', anims: B && B.veto ? hvSorted(b.anims) : b.anims, foe: B ? k : null, top: b.top, shadowL: b.shadowL, shadowW: b.shadowW, low: B && B.low, ahead: B && B.ahead, under: B && B.under, seat: B && B.sea && SG_PIC.rock, night: B && B.burden, hole: B && B.mire, feet: B && (B.winter || B.watch || B.duel || B.desert || B.forge || B.lava || B.council || B.crowd || B.square || B.wattle || B.library || B.burden || B.party || B.thousand || B.rampart || B.veto || B.bargain || B.throne) && [[0, 0, b.shadowW, b.shadowW * 0.3]], info: B && B.look ? `${brief(about(b.name, B.look))}${B.where ? ` <i>${B.where}.</i>` : ''}` : '' };
   }));
-  add('Summons', Object.entries(ARTS.summons || {}).map(([k, s]) => ({
+  add('Summons', [ttCard(), ...Object.entries(ARTS.summons || {}).map(([k, s]) => ({
     key: 'summon-' + k, name: s.title || titled(k), sub: 'Summoned by a Light Art', sheet: FX(s.sheet), fw: s.frame[0], fh: s.frame[1],
     ax: s.anchor[0], ay: s.anchor[1], dirs: s.directions, front: 'down',
-    anims: Object.fromEntries(s.actions.map(a => [a.action, [a.first_row, a.frames, 110]])), info: '' })));
+    anims: Object.fromEntries(s.actions.map(a => [a.action, [a.first_row, a.frames, 110]])), info: '' }))]);
   const R = D.maps && D.maps.react && D.maps.react.rooster;
   if (R) add('Critters', [{ key: 'critter-rooster', name: 'Rooster', sub: "Mae's yard", sheet: R.sheet, fw: R.cell, fh: R.cell, ax: R.cell / 2, ay: R.cell - 4,
     dirs: R.dirs, front: 'down', anims: { idle: [R.idle, 6, 160], walk: [R.walk, 6, 110] }, info: 'It runs from Lio when he comes close.' }]);
@@ -84,6 +84,7 @@ const charShadow = (ctx, e, anim, dir, t, x, y) => e.feet ? e.feet.forEach(([ox,
 function drawChar(ctx, e, anim, dir, t, x, y) {
   const A = e.anims[anim] || e.anims.idle || Object.values(e.anims)[0];
   const [r0, , , other, c0 = 0] = A, col = c0 + charCol(A, anim, t);
+  if (e.paints) { e.paints(ctx, anim, dir, col, x, y); return; }             // (its drawings are not in rows)
   const path = other || (typeof e.sheet === 'function' ? e.sheet() : e.sheet), im = img(path);
   if (!ready(im)) return;
   let row = r0 + Math.max(0, e.dirs.indexOf(dir));
@@ -148,7 +149,7 @@ function drawRoster() {
 }
 // who it is, over the views; what there is to say of them comes last, where its length moves nothing
 const charHead = e => `<h2>${e.name}</h2><div class="from">${e.sub}</div>${e.foe ? chip(['foe', e.foe], e.key.startsWith('npc-') ? 'Fight the boss' : 'Fight') : ''}`;
-const charAbout = e => `${e.info ? `<p>${e.info}</p>` : ''}<div class="tags"><span>${typeof e.sheet === 'function' ? e.sheet() : e.sheet}</span><span>${e.fw} x ${e.fh} px</span></div>`;
+const charAbout = e => `${e.info ? `<p>${e.info}</p>` : ''}<div class="tags"><span>${(typeof e.sheet === 'function' ? e.sheet() : e.sheet).replace('fx/../', '')}</span><span>${e.fw} x ${e.fh} px</span></div>`;
 function selectChar(key) {
   const e = charFind(key);
   if (!e) return;

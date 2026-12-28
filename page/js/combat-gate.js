@@ -237,12 +237,14 @@ function kgFallsOn(e, a) {                             // it goes ahead of him, 
   a.mark = kgMark(avMark([Math.min(x - Q.half, goal[0] - Q.r), Math.min(y - Q.half, goal[1] - Q.r * BK_FLAT), Math.max(x + Q.half, goal[0] + Q.r), Math.max(y + Q.half, goal[1] + Q.r * BK_FLAT)], (px, py) => { const s = on(px, py); return s >= 0 && s <= len && off(px, py) <= Q.half || in_(px, py); }, (px, py, q) => on(px, py) <= (len + Q.r) * q));
 }
 function kgThrowsOff(e, ahead = 0) {                   // the first a step from where Lio is going, so in its ring he has to do something; the others round about, and the last one so near to the first that he can be there, too. ahead: so many, over his head and before his feet
-  const K = kgOf(), h = cb.hero, Q = KG_PIECES, had = [], [ux, uy] = bkToward(e.aim); for (let i = 0, n = ahead || Q.many[K.half]; i < n; i++) { const last = !ahead && i === n - 1, from = last ? had[0] : i ? had[i - 1] : ahead ? [e.x + ux * 84, e.y + uy * 84] : bdAhead(h, 400), at = kgSpot(e, ...from, had, last ? Q.back : i ? Q.away : Q.near); had.push(at); new KgPiece(e, ...at, i % 3, Q.first[K.half] + i * Q.next[K.half]); }
+  const K = kgOf(), h = cb.hero, Q = KG_PIECES, [ux, uy] = bkToward(e.aim), n = ahead || Q.many[K.half]; let at = kgSpot(e, ...(ahead ? [e.x + ux * 84, e.y + uy * 84] : bdAhead(h, 400)), [], Q.near); const had = [at]; if (!ahead) had.push(kgSpot(e, ...at, had, Q.back));          // (the last one has its place before the others do: soon there is none left so near to the first)
+  for (let i = 0; i < n; i++) { if (i === n - 1 && !ahead) at = had[1]; else if (i) had.push(at = kgSpot(e, ...at, had, Q.away)); new KgPiece(e, ...at, i % 3, Q.first[K.half] + i * Q.next[K.half]); }
 }
-function kgSpot(e, x, y, had, [a, b]) {                        // not under him, not in the gate, not on another one
+const kgCrowds = by => by > 0 ? 3 * by + (by > 15 ? 400 : 0) : 0;                      // px: so much too near. 15 of them, and they lie on one another: better anywhere else
+function kgSpot(e, x, y, had, [a, b]) {                        // not under him, not in the gate, not on another one. If there is no room so near, further off
   let best = kgKept(x, y), most = -Infinity; for (let i = 0; i < 120; i++) {
-    const far = a + Math.random() * (b - a), [ux, uy] = uv(Math.random() * 360), p = [x + ux * far, y + uy * far * BK_FLAT], q = kgKept(...p), good = -2 * Math.hypot(p[0] - q[0], p[1] - q[1]) - 3 * Math.max(0, 40 - lcFar(...q, e.x, e.y)) - had.reduce((s, h) => s + 3 * Math.max(0, 56 - lcFar(...q, ...h)), 0); if (good > most) { most = good; best = q; }
-  } return best;
+    const far = a + Math.random() * (b - a), [ux, uy] = uv(Math.random() * 360), p = [x + ux * far, y + uy * far * BK_FLAT], q = kgKept(...p), good = -2 * Math.hypot(p[0] - q[0], p[1] - q[1]) - kgCrowds(40 - lcFar(...q, e.x, e.y)) - had.reduce((s, h) => s + kgCrowds(56 - lcFar(...q, ...h)), 0); if (good > most) { most = good; best = q; }
+  } return most > -400 || b > 400 ? best : kgSpot(e, x, y, had, [a, b * 2]);
 }
 function kgAims(e, a, st) {                            // his sword goes into the dark at his feet, and comes out of theirs: of those that lie nearest to Lio, and with the next stroke of others. If there is none, only into the ground
   const K = kgOf(), h = cb.hero, Q = KG_BLADE, there = kgPools(), ms = KG_OWN[st][K.half] + KG_STEP; kgEnter(e, a, st); const [ux, uy] = bkToward(e.aim); a.at = [e.x + ux * KG_STICKS.far, e.y + uy * KG_STICKS.far]; a.mark = kgMark(avDisc(...a.at, KG_STICKS.r)); a.stuck = !there.length; if (a.stuck) { K.strokes = 0; return; }

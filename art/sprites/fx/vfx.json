@@ -207,33 +207,6 @@
    "place": "ground",
    "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch."
   },
-  "bomb-pop": {
-   "name": "Bomb pop",
-   "frame": [
-    129,
-    130
-   ],
-   "anchor": [
-    78,
-    107
-   ],
-   "frames": 17,
-   "fps": 20,
-   "loop": false,
-   "duration": 0.8,
-   "dirs": null,
-   "cols": 17,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": "vfx/bomb-pop-back.png",
-    "front": "vfx/bomb-pop-front.png",
-    "light": "vfx/bomb-pop-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch."
-  },
   "crash": {
    "name": "Crash",
    "frame": [
@@ -1313,6 +1286,43 @@
    "place": "ground",
    "desc": "A great ball of fire, tongues shooting up out of it; the ground breaks, burning nails come down all round."
   },
+  "forge-boots": {
+   "name": "Under its feet",
+   "frame": [
+    48,
+    53
+   ],
+   "anchor": [
+    24,
+    28
+   ],
+   "frames": 7,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.25,
+   "soft_end": false,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 7,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-boots-back.png",
+    "front": "vfx/forge-boots-front.png",
+    "light": "vfx/forge-boots-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Two jets, straight down."
+  },
   "forge-bounce": {
    "name": "Bomb, bounced",
    "frame": [
@@ -1341,6 +1351,117 @@
    },
    "place": "ground",
    "desc": "Fire shoots out flat over the ground."
+  },
+  "forge-breath": {
+   "name": "The Titan's breath",
+   "frame": [
+    280,
+    233
+   ],
+   "anchor": [
+    140,
+    141
+   ],
+   "frames": 6,
+   "fps": 16,
+   "loop": true,
+   "duration": 0.375,
+   "soft_end": false,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 6,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/forge-breath-front.png",
+    "light": "vfx/forge-breath-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "It goes on for as long as he pulls the cord."
+  },
+  "forge-breath-open": {
+   "name": "The Titan's breath, begun",
+   "frame": [
+    269,
+    218
+   ],
+   "anchor": [
+    133,
+    126
+   ],
+   "frames": 7,
+   "fps": 16,
+   "loop": false,
+   "duration": 0.375,
+   "soft_end": false,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 7,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/forge-breath-open-front.png",
+    "light": "vfx/forge-breath-open-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "All of its fire comes out of the grate."
+  },
+  "forge-breath-out": {
+   "name": "The Titan's breath, ended",
+   "frame": [
+    280,
+    233
+   ],
+   "anchor": [
+    140,
+    141
+   ],
+   "frames": 7,
+   "fps": 16,
+   "loop": false,
+   "duration": 0.375,
+   "soft_end": false,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 7,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/forge-breath-out-front.png",
+    "light": "vfx/forge-breath-out-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "What is under way burns out, nothing comes after it."
   },
   "forge-burst": {
    "name": "Scatter Charge, shot",
@@ -1456,6 +1577,101 @@
    "place": "ground",
    "desc": "Fire bursts out of them behind, a ring round them and one on the ground."
   },
+  "forge-fall": {
+   "name": "The Titan comes down",
+   "frame": [
+    154,
+    124
+   ],
+   "anchor": [
+    77,
+    51
+   ],
+   "frames": 23,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.9199999999999999,
+   "dirs": null,
+   "cols": 23,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-fall-back.png",
+    "front": "vfx/forge-fall-front.png",
+    "light": "vfx/forge-fall-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "The ground breaks into a star, two rings run out over it, and the earth rolls after them."
+  },
+  "forge-fist": {
+   "name": "The Titan's blow",
+   "frame": [
+    171,
+    152
+   ],
+   "anchor": [
+    78,
+    61
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-fist-back.png",
+    "front": "vfx/forge-fist-front.png",
+    "light": "vfx/forge-fist-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "shoots": 0
+   },
+   "place": "ground",
+   "desc": "Fire and three rings of heat out of the front of its hammer, a ring over the ground below."
+  },
+  "forge-flue": {
+   "name": "Out of a chimney",
+   "frame": [
+    25,
+    61
+   ],
+   "anchor": [
+    11,
+    53
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/forge-flue-front.png",
+    "light": "vfx/forge-flue-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A flame shoots up, comes off, and goes out in embers."
+  },
   "forge-gather": {
    "name": "Forge gather",
    "frame": [
@@ -1550,6 +1766,34 @@
    "place": "ground",
    "desc": "Fire under his feet, and a ring of smoke that rolls out from there."
   },
+  "forge-husk": {
+   "name": "Its husk burns away",
+   "frame": [
+    63,
+    105
+   ],
+   "anchor": [
+    31,
+    88
+   ],
+   "frames": 19,
+   "fps": 16,
+   "loop": false,
+   "duration": 1.1,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-husk-back.png",
+    "front": "vfx/forge-husk-front.png",
+    "light": "vfx/forge-husk-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Small flames at its feet, embers up out of it, scorched earth."
+  },
   "forge-land": {
    "name": "Smoke Hop, there",
    "frame": [
@@ -1576,6 +1820,35 @@
    "cues": {},
    "place": "ground",
    "desc": "Dust to all sides, a thin ring, sparks."
+  },
+  "forge-lift": {
+   "name": "The Titan's hop",
+   "frame": [
+    110,
+    96
+   ],
+   "anchor": [
+    55,
+    60
+   ],
+   "frames": 17,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.66,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-lift-back.png",
+    "front": "vfx/forge-lift-front.png",
+    "light": "vfx/forge-lift-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "Fire strikes the ground and runs out over it on all sides."
   },
   "forge-line": {
    "name": "Burning ground",
@@ -1889,6 +2162,34 @@
    "place": "ground",
    "desc": "A red-hot cog springs open round them, whirls, and flies to pieces."
   },
+  "forge-puff": {
+   "name": "A puff",
+   "frame": [
+    27,
+    43
+   ],
+   "anchor": [
+    6,
+    42
+   ],
+   "frames": 11,
+   "fps": 12,
+   "loop": false,
+   "duration": 0.84,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/forge-puff-front.png",
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "It comes out hot, swells as it rises, leans with the wind and tears."
+  },
   "forge-ready": {
    "name": "Forge ready",
    "frame": [
@@ -1915,6 +2216,35 @@
    "cues": {},
    "place": "ground",
    "desc": "The point of his bolt turns white-hot, and fire jumps off it."
+  },
+  "forge-ruin": {
+   "name": "The Titan goes up",
+   "frame": [
+    244,
+    251
+   ],
+   "anchor": [
+    113,
+    164
+   ],
+   "frames": 28,
+   "fps": 24,
+   "loop": false,
+   "duration": 1.12,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/forge-ruin-back.png",
+    "front": "vfx/forge-ruin-front.png",
+    "light": "vfx/forge-ruin-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "All of its fire at once: a pillar that stands as high as a house, fire that rolls out over the ground, burning iron all round."
   },
   "forge-scatter": {
    "name": "Scatter Charge",
@@ -1944,6 +2274,35 @@
    },
    "place": "ground",
    "desc": "Fire boils up, and burning nails rain down all round."
+  },
+  "forge-slam": {
+   "name": "The Titan's slam",
+   "frame": [
+    186,
+    123
+   ],
+   "anchor": [
+    82,
+    51
+   ],
+   "frames": 22,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.86,
+   "dirs": null,
+   "cols": 22,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-slam-back.png",
+    "front": "vfx/forge-slam-front.png",
+    "light": "vfx/forge-slam-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "Nine cracks run out, and along each of them flames shoot up, one after the other."
   },
   "forge-snap": {
    "name": "Turret, shot",
@@ -2020,6 +2379,63 @@
    },
    "place": "ground",
    "desc": "A small flash, a few sparks."
+  },
+  "forge-stomp": {
+   "name": "The Titan lands",
+   "frame": [
+    112,
+    75
+   ],
+   "anchor": [
+    56,
+    33
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-stomp-back.png",
+    "front": "vfx/forge-stomp-front.png",
+    "light": "vfx/forge-stomp-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A star of short cracks, a ring, earth that rolls out."
+  },
+  "forge-tread": {
+   "name": "The Titan's tread",
+   "frame": [
+    47,
+    14
+   ],
+   "anchor": [
+    24,
+    10
+   ],
+   "frames": 7,
+   "fps": 12,
+   "loop": false,
+   "duration": 0.5,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 7,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-tread-back.png",
+    "front": null,
+    "light": null
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Earth rolls out from under its sole to both sides, low, and settles."
   },
   "fox-bite": {
    "name": "Fox, biting",
@@ -4253,69 +4669,6 @@
    "cues": {},
    "place": "ground",
    "desc": "A wall of churning snow as wide as the arena, chunks of ice tumbling ahead of it."
-  },
-  "titan-breath": {
-   "name": "Titan breath",
-   "frame": [
-    166,
-    136
-   ],
-   "anchor": [
-    23,
-    80
-   ],
-   "frames": 30,
-   "fps": 20,
-   "loop": true,
-   "duration": 1.5,
-   "dirs": [
-    "right",
-    "down-right",
-    "down",
-    "down-left",
-    "left",
-    "up-left",
-    "up",
-    "up-right"
-   ],
-   "cols": 24,
-   "rows_per_dir": 2,
-   "sheets": {
-    "back": null,
-    "front": "vfx/titan-breath-front.png",
-    "light": "vfx/titan-breath-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A roaring cone of fire streaming right from the mouth: white-hot at the lips, billowing out and cooling to red and smoke at its edges, sparks thrown out ahead."
-  },
-  "titan-drop": {
-   "name": "Titan drop",
-   "frame": [
-    216,
-    195
-   ],
-   "anchor": [
-    106,
-    151
-   ],
-   "frames": 27,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.3,
-   "dirs": null,
-   "cols": 18,
-   "rows_per_dir": 2,
-   "sheets": {
-    "back": "vfx/titan-drop-back.png",
-    "front": "vfx/titan-drop-front.png",
-    "light": "vfx/titan-drop-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch."
   },
   "venom-breath": {
    "name": "Venom Bloom, a breath",

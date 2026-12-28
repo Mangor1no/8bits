@@ -57,7 +57,7 @@ function artShowCast(a) {
     Object.assign(e, { x: h.x + ux * f + px * sd, y: h.y + uy * f + py * sd, hp: 1e6, max: 1e6, nextSwing: 1e12, face: [-ux, -uy] });
   });
   if ($('artSurge').checked) cb.gauge = 3;
-  cbCastArt(a);
+  cbCastArt(a); if (a.id === 'forge-titan') ttShows();
   if (a.recast) cbAt(cb.g + 1400, () => { if (cb.recast[a.id]) cbCastArt(a); });
   artShow.next = cb.g + (a.lasts_s ? Math.min(7000, a.lasts_s * 1000 + 1000) : 4200);
 }

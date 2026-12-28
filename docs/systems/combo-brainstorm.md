@@ -377,7 +377,7 @@ in matters.
 
 - **New art, small** (PixelLab effects, as before): bell, chain, ice wall, crack lines, storm,
   after-images, pin, flower, beam, comets, wave crest, mech blast.
-- **New art, large:** the **Forge Titan mech** (a full sprite sheet) and the **mentor spirits**
+- **New art, large:** the **Forge Titan mech** (a full sprite sheet; drawn by hand on 2026-12-28, `art/src/handdrawn/titan.py`) and the **mentor spirits**
   (one pose each, tinted, no animation beyond a fade). Spirits could be the existing portraits
   traced as glowing silhouettes.
 - **Engine:** the Art moment (freeze, dim, outline, name banner), recast slots, statues, walls

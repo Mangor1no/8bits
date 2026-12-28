@@ -122,8 +122,8 @@ frames. The game dims the field while an Art plays, so their light reads.
 ## `summons/`
 
 What the Arts put on the field, laid out like the townsfolk: one block of rows per action, one row
-per direction. Frame size, anchor, directions, fps and actions are in `fx/arts.json`. All but the golem are
-drawn by hand (`src/handdrawn/forge.py`).
+per direction. Frame size, anchor, directions, fps and actions are in `fx/arts.json`. All are drawn by hand
+(`src/handdrawn/forge.py`, `src/handdrawn/titan.py`).
 
 | Sheet | Frame | Actions |
 |---|---|---|
@@ -131,7 +131,7 @@ drawn by hand (`src/handdrawn/forge.py`).
 | `forge-mine.png` | 32 × 32, one direction | toss 8 (it turns over), land 3, idle 8 (its eye blinks), blow 2 |
 | `forge-bomb.png` | 36 × 36, one direction | spin 8 and bounce 2, each at three heats (cold iron, red-hot, white-hot); `spark` says where its fuse burns |
 | `forge-charge.png` | 24 × 24, one direction | spin 8: the Scatter Charge as it flies |
-| `forge-golem.png` | 64 × 64 | rise 6 (out of a molten pool), idle 4, walk 6, smash 6 (the blow on frame 2), crumble 6 |
+| `forge-titan.png` | cut out, 8 directions | drop 7, idle 6, walk 8 (a foot lands on frames 0 and 4), punch 8, left 8 and slam 8 (the blows on frames 3, 3 and 4), breath 8 (frames 2 to 5 go round), hop 6, spent 4, bursts 4, burns 6. `titan` in `fx/arts.json` says of every drawing where it lies in the sheet, what of it is behind Lio and what before him, which of his `drive` drawings goes with it (none: -1), where he stands in it, and where its two chimneys are |
 
 ## `companions/`
 

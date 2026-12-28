@@ -4,7 +4,7 @@
 
 // Browsers may keep index.html for 10 minutes after a release, too. If it is older than these scripts, open it at an address that no
 // cache has seen. Raise the number here and in <html data-page> when a release changes what the scripts find in index.html.
-const PAGE = '53', FRESH = '?page=' + PAGE;
+const PAGE = '54', FRESH = '?page=' + PAGE;
 const STALE = document.documentElement.dataset.page !== PAGE && location.search !== FRESH;
 if (STALE) location.replace(location.pathname + FRESH + location.hash);
 else if (location.search === FRESH) history.replaceState(null, '', location.pathname + location.hash);
@@ -240,12 +240,13 @@ const RANK_LIGHT = { Wick: [0, '#c6d2e6'], Spark: [0.3], Flame: [0.5], Blaze: [0
 const ICE_TONE = { Wick: '#86c2ee', Keeper: '#dcf3ff' };       // the Breaker strikes ice out of the ground, and ice is blue before he has any light: only its shine comes with his rank
 const FIRE_TONE = { Flickering: '#a060ff', Keeper: '#ffd488' }, FIRE_LIFT = { Keeper: '#c07818' };    // the Assassin's fire is red before he has any light, too, and the Archer's stars are blue, and the Mage's lightning is violet, and so is the Artificer's fire orange; a Keeper's are gold down to their darkest (dark gold is mud). Stars, lightning and his fire have some light of their own, whoever flings them
 function rankLight(name = '') {
-  const rank = $('power').checked ? $('rank').value : 'Wick', [much, own] = RANK_LIGHT[rank], tone = name.startsWith('frost') ? ICE_TONE[rank] ?? own : /^(fang|fox|sky|volt|forge)-/.test(name) ? FIRE_TONE[rank] : name.startsWith('shade') ? (rank === 'Flickering' ? own : null) : own;      // (what he leaves behind is a shadow, a Keeper's too)
+  const rank = $('power').checked ? $('rank').value : 'Wick', [much, own] = RANK_LIGHT[rank], tone = /^forge-(puff|tread)$/.test(name) ? null : name.startsWith('frost') ? ICE_TONE[rank] ?? own : /^(fang|fox|sky|volt|forge)-/.test(name) ? FIRE_TONE[rank] : name.startsWith('shade') ? (rank === 'Flickering' ? own : null) : own;      // (what he leaves behind is a shadow, a Keeper's too; and smoke is smoke, and dust is dust)
   return [rank === 'Flickering' && hash01(Math.floor(state.clock / 70)) < 0.3 ? 0.15 : /^(sky|volt|forge)/.test(name) ? Math.max(0.5, much) : much, tone, tone && tone === FIRE_TONE[rank] ? FIRE_LIFT[rank] : null];      // (it keeps failing)
 }
-// a drawing in another tone, as light and as dark as it was
+// a drawing in another tone, as light and as dark as it was (on a pad as big as the biggest drawing of all effects)
+let toneSide = 0;
 function inTone(im, sx, sy, w, h, tone, lift) {
-  const p = glPad('tone', 256, 256);
+  toneSide ||= Math.max(...Object.values(VFX).flatMap(v => v.frame)); const p = glPad('tone', toneSide, toneSide);
   p.drawImage(im, sx, sy, w, h, 0, 0, w, h); p.globalCompositeOperation = 'color'; p.fillStyle = tone; p.fillRect(0, 0, w, h);
   if (lift) { p.globalCompositeOperation = 'screen'; p.fillStyle = lift; p.fillRect(0, 0, w, h); }
   p.globalCompositeOperation = 'destination-in'; p.drawImage(im, sx, sy, w, h, 0, 0, w, h);

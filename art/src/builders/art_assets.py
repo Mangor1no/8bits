@@ -19,7 +19,7 @@ from builders.prop_assets import _grass, _number
 from builders.weapon_assets import spawn_points
 
 CAST_MS = 90
-SUMMON_FPS = {'ballista-turret': 10, 'forge-golem': 8}
+SUMMON_FPS = {'ballista-turret': 10}
 
 
 def slug(b):
@@ -127,7 +127,7 @@ SHOW = {
     'piercing-shot': (120, None, None, 420), 'volley': (120, None, None, 190), 'venom-arrow': (120, None, None, 240),
     'starfall-volley': (110, None, None, 150), 'bellows-bomb': (120, None, None, 400),
     'ballista-turret': (130, None, None, 260), 'clockwork-mines': (110, None, None, 220),
-    'forge-golem': (110, None, None, 450), 'flare-slash': (28, 'flare-hit', 4, 350),
+    'flare-slash': (28, 'flare-hit', 4, 350),
     'dawnbreaker-cut': (30, 'flare-hit', 4, 820), 'beacon': (40, None, None, None),
     'chain-lightning': (110, None, None, 240), 'storm-rune': (100, None, None, 300),
     'ball-lightning': (110, None, None, 280), 'tempest': (60, None, None, 520),
@@ -357,19 +357,6 @@ def art_scene(a):
             _effect_at(sc, e, seq, land, x1, y1)
             if boom:
                 sc.hit(end, projectiles.IMPACTS['mine-blast'], (x1, y1 - 6), dmg)
-    if a.summon == 'forge-golem':
-        b = SUMMONS['forge-golem']
-        x = HX + 22
-        plan = [(t, 'rise', t - 4, x) for t in range(4, 10)]
-        stop = dx - 30
-        for t in range(10, T):
-            if x < stop and t < 17:
-                x = min(stop, x + 5)
-                plan.append((t, 'walk', t, x))
-            else:
-                plan.append((t, 'smash', t - 17, x) if 17 <= t < 23 else (t, 'idle', t, x))
-        _beast(sc, b, plan, GROUND)
-        sc.hit(19, projectiles.IMPACTS['smash-hit'], (dx - 4, top + 34), dmg)
     return sc, dx, top
 
 

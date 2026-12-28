@@ -2,7 +2,7 @@
 
 He comes in layers, so that any hair goes with any rank and any weapon of a stance: sprites/hero/<stance>/base/<face>-<rank>.png (bald), <stance>/hair/<style>.png, weapons/<weapon>-back.png (all of what he holds) and
 -front.png (only what is nearer than he is). hero/full/<face>-<rank>.png has all four in one, for the game: the Knight with his broadsword.
-Cells of 64 x 56, the ground under him at (32, 46); seven blocks of eight rows, one row a direction (ROWS), and in each block two actions side by side (WHERE).
+Cells of 64 x 56, the ground under him at (32, 46); seven blocks of eight rows, one row a direction (ROWS), and in each block two actions side by side (WHERE). The Artificer has an eighth: at the levers of his Titan.
 Only what has changed since the last time is drawn (CACHE): all of it takes about a minute, a pose a few seconds."""
 import copy
 import hashlib
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[4] / 'art/sprites/hero'
 W, H, AX, AY = 64, 56, 32, 46
 COLS = 20
 ROWS = ['down', 'side-left', 'side', 'up', 'down-side-left', 'down-side', 'up-side-left', 'up-side']
-WHERE = {'idle': (0, 0), 'step': (0, 10), 'run': (1, 0), 'back': (1, 10), 'attack': (2, 0), 'third': (2, 10), 'run_attack': (3, 0), 'run_back': (3, 10), 'hurt': (4, 0), 'run_third': (4, 10), 'death': (5, 0), 'hold': (5, 10), 'cast': (6, 0), 'run_cast': (6, 10)}
+WHERE = {'idle': (0, 0), 'step': (0, 10), 'run': (1, 0), 'back': (1, 10), 'attack': (2, 0), 'third': (2, 10), 'run_attack': (3, 0), 'run_back': (3, 10), 'hurt': (4, 0), 'run_third': (4, 10), 'death': (5, 0), 'hold': (5, 10), 'cast': (6, 0), 'run_cast': (6, 10), 'drive': (7, 0)}
 WEAPONS = {'sword': ['plain-sword'], 'knight': ['arming-sword', 'broadsword', 'longsword'], 'heavy': list(gear.HEAVY), 'daggers': list(gear.DAGGERS), 'bow': list(gear.BOWS), 'staff': list(gear.STAVES), 'crossbow': list(gear.CROSSBOWS)}
 DONE = ('knight', 'heavy', 'daggers', 'bow', 'staff', 'crossbow')                                # drawn anew; the old hero (art/src/hero) still has the others
 FACES, STYLES = ('male', 'female'), ('short', 'long', 'bob', 'buzz', 'ponytail', 'spiky')
@@ -104,7 +104,7 @@ def one(job):
 
 def painted(cells, pal):
     """A sheet of letters as a picture with a palette."""
-    im = Image.new('P', (W * COLS, H * 8 * 7), 0)
+    im = Image.new('P', (W * COLS, H * 8 * (1 + max(WHERE[a][0] for a, _, _ in cells))), 0)
     for (action, i, view), data in cells.items():
         b, c = WHERE[action]
         im.paste(Image.frombytes('L', (W, H), data), ((c + i) * W, (b * 8 + ROWS.index(view)) * H))
@@ -135,6 +135,7 @@ def mark(pose, view):
 
 def build(stance, ex, only=None):
     acts = [(a, i, v) for a, ps in poses.actions(stance).items() for i in range(len(ps)) for v in ROWS]
+    cells = lambda kind: [c for c in acts if kind != 'held' or c[0] != 'drive']                  # (there he holds nothing)
     kinds = [('base', s, f) for s in dict.fromkeys(SHAPE.values()) for f in FACES] + [('hair', s) for s in STYLES] + [('held', w) for w in WEAPONS[stance]]
     if only:
         kinds = [k for k in kinds if only(k)]
@@ -144,16 +145,16 @@ def build(stance, ex, only=None):
         path = CACHE / f'{stance}-{"-".join(k)}.pickle'
         old = pickle.loads(path.read_bytes()) if path.exists() else {}
         was[k] = path, old if old.get('code') == this else {'code': this}
-        jobs += [((k[0], stance, a, i, v, *k[1:]), k, m) for a, i, v in acts for m in [mark(pose_of(stance, a, i, k[1] if k[0] == 'held' else None), v)] if was[k][1].get((a, i, v), ('',))[0] != m]
+        jobs += [((k[0], stance, a, i, v, *k[1:]), k, m) for a, i, v in cells(k[0]) for m in [mark(pose_of(stance, a, i, k[1] if k[0] == 'held' else None), v)] if was[k][1].get((a, i, v), ('',))[0] != m]
     for ((_, _, *cell), k, m), data in zip([((j[0], j[1], *j[2:5]), k, m) for j, k, m in jobs], ex.map(one, [j for j, _, _ in jobs], chunksize=max(1, min(24, len(jobs) // 64)))):
         was[k][1][tuple(cell)] = m, data
     got = {}
     for k, (path, now) in was.items():
         path.write_bytes(pickle.dumps(now))
-        for cell in acts:
+        for cell in cells(k[0]):
             for n, d in enumerate(now[cell][1]):
                 got.setdefault((*k, n), {})[cell] = d
-    print(f'{stance}: {len(jobs)} of {len(kinds) * len(acts)} drawn')
+    print(f'{stance}: {len(jobs)} of {sum(len(cells(k[0])) for k in kinds)} drawn')
     todo = []
     for k, cells in got.items():
         if k[0] == 'base':

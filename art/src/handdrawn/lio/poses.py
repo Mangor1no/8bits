@@ -244,6 +244,7 @@ def actions(kit='knight'):
         mage.struck(got)
     if kit == 'crossbow':
         artificer.struck(got)
+        got['drive'] = artificer.drives()
     lead = {'back': a[6], 'run_back': a[6], 'third': b[6], 'run_third': b[6]}
     stand = Pose(kit=kit, rests=True, **(OTHERS[kit].stand() if kit in OTHERS else {}))
     return {k: chain(k, held(k, v, kit), lead.get(k, stand)) for k, v in got.items()}

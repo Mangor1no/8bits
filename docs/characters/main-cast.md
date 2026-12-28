@@ -131,6 +131,18 @@ The Artificer has the fourteen as well. Whatever he shoots kicks: he leans into 
 
 **What he builds** (the turret, the mines, the bouncing bomb, the Scatter Charge) is drawn by hand as he is ([`art/src/handdrawn/forge.py`](../../art/src/handdrawn/forge.py)): dark iron and brass, and only the heat in it is red. The bomb glows hotter with every bounce, till it is white.
 
+**The Forge Titan** ([`art/src/handdrawn/titan.py`](../../art/src/handdrawn/titan.py)), which Kara's spirit lets fall out of the sky for him, is a small Forge Warden, built by the same dwarves: a stove of black iron on two short legs, a fire behind the grate of its belly, domes for shoulders, two chimneys, a hammer for a right hand and a fist like an anvil for a left one. It has no head: Lio stands there himself, at two levers, in his own clothes and with his own hair, and works them, in ten drawings a view. Nothing of it is mirrored: the hammer is in its right hand from all eight sides.
+
+| Action | Drawings | What happens | a second |
+|---|---|---|---|
+| Falls, lands | 7 | Out of the sky with nobody in it, and down on one fist; its fire takes, and he shoots up out of the hole at its top | 12 |
+| Idle, walk | 6, 8 | Its bellows go, its fire with them, and the wheel on its back turns; a heavy tread every fourth drawing, and one chimney at a time | 7, 9 |
+| Hammer, fist | 8 each | The arm goes back, shoots out on its piston past where it should stop, and is pulled home. It lands on drawing 3 | 18 |
+| Slam | 8 | Both of them up over his head, and through the floor on drawing 4 | 16 |
+| Breath | 8 | The grate opens (2 drawings), it breathes (4, as long as he holds), the grate shuts (2) | 12 |
+| Hop | 6 | It crouches, goes up on two jets, and lands on whoever is there | 16 |
+| Its end | 4 or 4 | The fire goes out and it sinks down, a husk that burns away; Surged it glows white and blows up, and he leaps out | 12 |
+
 **Weapons** ([`art/src/hero/armory.py`](../../art/src/hero/armory.py)): every weapon type has its own **stance**, a full set of his actions with the same frame counts, rows and anchor, so the game swaps a stance's sheets as a whole when the weapon type changes ([`hero-builds.md`](../systems/hero-builds.md#how-each-class-looks-in-battle)). All **21 base silhouettes** of [`items.md`](../systems/items.md#3-weapons) are drawn:
 
 | Stance (folder) | Class | Weapons (slug) | How it moves |

@@ -162,3 +162,19 @@ def struck(got):
         p.seen = {v: {**w, 'dropped': (-x, -3.0, hop_, 180 - deg) if math.cos(math.radians(w['dropped'][3])) > 0 else (x, -3.0, hop_, deg)} if 'dropped' in w else w for v, w in p.seen.items()}
     for p in got['hurt'][3:]:
         p.arrow, p.seen = 'string', see((p.at[0] * .5, 0, p.at[2] * .5), *HIP)
+
+
+# ---- in the Forge Titan (handdrawn/titan.py), where he stands at two levers and is seen from the waist up
+# where his fists are in each drawing, from between his feet (ahead, to his right, up); None: not at a lever
+LEVERS = {0: ((6.8, 6.4, 13.4), (6.8, -6.4, 13.4)), 1: ((6.8, 6.4, 13.4), (6.8, -6.4, 13.4)), 2: ((9.4, 6.0, 12.6), (4.0, -6.4, 13.6)), 3: ((4.0, 6.4, 13.6), (9.4, -6.0, 12.6)), 4: ((3.6, 6.6, 13.8), (3.6, -6.6, 13.8)),
+          5: ((9.6, 5.8, 11.6), (9.6, -5.8, 11.6)), 6: ((6.4, 6.2, 14.4), (6.4, -6.2, 14.4)), 7: ((7.2, 6.4, 13.2), None), 8: ((6.6, 6.4, 13.6), None), 9: ((6.0, 6.4, 13.2), None)}
+
+
+def drives():
+    """0, 1: he breathes; 2: his right lever forward, his left one back; 3: the other way round; 4: both back, and up he looks; 5: both down, all of him on them; 6: thrown back; 7: he pulls the cord of its
+    whistle; 8: he shoots up out of the hole, a fist in the air; 9: what is it doing now?"""
+    back = {'side-left': {'lh': (-7.0, -7.6, 21.6)}}          # (from that side his fist would be over his cheek)
+    how = [dict(lean=6, nod=2), dict(lean=6, nod=2, lift=1), dict(lean=14, twist=-16, look=5, nod=4, face='firm'), dict(lean=14, twist=16, look=-5, nod=4, face='firm'), dict(lean=-9, nod=-9, at=(-.6, 0, .4), face='grit', wind=(-2.0, 0, 0)),
+           dict(lean=27, nod=5, at=(1.6, 0, -.8), face='shout', wind=(-3.2, 0, .7)), dict(lean=-7, nod=-5, at=(-.8, 0, .6), face='grit', wind=(-3.4, 0, 1.6)), dict(lean=4, tilt=-3, nod=-3, lh=(1.6, -11.6, 22.4), stretch=1.25, face='shout', seen=back),
+           dict(lean=-3, nod=-6, at=(0, 0, 2.4), rf=(-1.4, 3, 2.4, -20, 14), lf=(1.4, -3, 2.4, -20, -14), lh=(1.6, -11.0, 25.4), stretch=1.3, face='shout', wind=(-1.0, 0, 3.0), seen=back), dict(lean=-2, tilt=-8, cock=-7, nod=2, look=-14, lh=(-.4, -12.6, 15.6), stretch=1.15, face='oh')]
+    return [Pose(kit='crossbow', gone=('blade', 'lantern'), **{'rh': LEVERS[i][0], 'lh': LEVERS[i][1], 'rf': (-1.4, 3.0, 0, 0, 14), 'lf': (1.4, -3.0, 0, 0, -14), 'flow': i / 10, **kw}) for i, kw in enumerate(how)]

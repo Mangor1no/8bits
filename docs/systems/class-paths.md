@@ -35,7 +35,7 @@ Every class leans on one job, so its Arts, notables and Capstones pull the same 
 | | Assassin | **Attack speed and damage**: fast hands, crits, bleeds, executes | Fox Step · Thousand Cuts · Red Fox · Pack Hunt |
 | **Ranged** | Archer | **Projectile effects and poison**: pierce, fan, ricochet, split; Venom | Pinning Shot · Split Arrow · Venom Bloom · Starfall |
 | | Mage | **Projectiles and area spells**: arcane bolts, runes, lightning that leaps, falls and gathers | Chain Lightning · Storm Rune · Ball Lightning · Tempest |
-| | Artificer | **Burning and summoned minions**: bombs, mines and Burn; turrets, golems | Bouncing Bomb · Ballista Turret · Chain Mines · Forge Titan |
+| | Artificer | **Burning and summoned minions**: bombs, mines and Burn; turrets, and a Titan he drives himself | Bouncing Bomb · Ballista Turret · Chain Mines · Forge Titan |
 
 **Venom** is the Archer's poison: an ailment, not an element. **Arcane** is the Mage's own element, tied to no race ([`hero-builds.md`](hero-builds.md#8-elements-reactions-lenses)).
 
@@ -391,7 +391,7 @@ Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 
 
 > **INT / DEX** · Crossbow + contraptions · Ember · Major race: Dwarves · Minor: Merfolk · Mentor: Kara
 > *Lio builds the army and sets the field alight. The crossbow is just for emergencies.*
-> **Focus: burning and summoned minions.** Bombs, mines and Burn; turrets and golems.
+> **Focus: burning and summoned minions.** Bombs, mines and Burn; turrets, and a Titan he drives himself.
 > **The loop:** stack Burn with bolts and blasts, keep them off you with mines, then make them Overheat.
 
 ### Basics: combo, charge, Step, Heat
@@ -417,7 +417,7 @@ Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 
 | I | **Bouncing Bomb** | 6 s | The bomb bounces 3 times, hotter each time: a small blast on each bounce (2 tiles) and a big one at the end (3.5 tiles); it bounces off walls | It splits into 3 bombs at the last bounce |
 | II | **Ballista Turret** | 6 s | A turret builds itself and fires piercing bolts (1 Burn) for 12 s, 9 tiles far; place two and a rope of fire joins them, burning what crosses it | The rope pulses and burns twice as fast |
 | III | **Chain Mines** | 10 s | Five mines in a cluster on the target (one on it, four round it); when one blows, its fuses run to the ones next to it: a chain of blasts (2 tiles each) rippling through the cluster | The chain runs back once more |
-| Affinity | **Forge Titan** | 24 s | Art moment; Kara's spirit throws a lever and a forge mech drops from the top of the screen; he pilots it for 10 s: huge punches, a rocket hop for his Step, fire breath for his charge | It ends by blowing up |
+| Affinity | **Forge Titan** | 24 s | Art moment; Kara's spirit whistles, and a stove on two legs falls out of the sky over him (200%, 2 Burn, 4.25 tiles). He drives it for 10 s: tap for its hammer and its fist (200%, 2 Burn, all that is before it) and then both of them through the floor (300%, 3 Burn, 4 tiles; it sets off Overheat); hold, and it breathes fire for as long as he holds (75% and 1 Burn every 0.2 s; the ground under it goes on burning); his Step is a hop on two jets that lands on them (3 tiles, 150%, 1 Burn, 2.75 tiles). Nothing throws it back | There is too much fire in it: he leaps out, and it blows up (300%, 2 Burn, 5.25 tiles) |
 
 | Tier | Node | Type | Ranks | Per rank | At max |
 |---|---|---|---|---|---|
@@ -449,7 +449,7 @@ Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 
 | **Siegewright** | +1 construct limit; constructs +20% damage; **Lio's own bolts −40%** | +7.5% construct damage; rank 5 adds +1 more limit | +2 limit (4 total), +50% construct damage |
 | **Forgemaster** | Lio's and his constructs' hits apply Burn; Burn deals 20% more damage; forging costs 20% less | +10% Burn damage, −7.5% forging cost | +60% Burn damage, forging costs halved |
 
-**Affinity Art (Dwarves, Trusted):** **Forge Titan** (Construct): Art moment; Kara's spirit throws a lever and a forge mech drops from the top of the screen; he pilots it for 10 s: huge punches, a rocket hop for his Step, fire breath for his charge. *Taught by Kara.*
+**Affinity Art (Dwarves, Trusted):** **Forge Titan** (Construct): Art moment; Kara's spirit whistles, and a stove on two legs falls out of the sky over him. He drives it for 10 s: its hammer, its fist and both of them through the floor for his combo, fire breath for as long as he holds, a hop on two jets for his Step. *Taught by Kara.*
 **Flick's Pick:** Bouncing Bomb → Schematics → Repeater Mechanism → Ballista Turret → Riveted → Firebrand Crew → Chain Mines → Precision Tools → Wildfire → Siegewright.
 
 ---

@@ -4,6 +4,7 @@ import json
 import os
 
 from builders.common import out
+from lib.tables import compact
 
 
 def build():
@@ -13,7 +14,7 @@ def build():
         arts = json.load(fh)
     arts.update(flow=moves.FLOW, moves=moves.MOVES, hit_tiers=moves.HIT_TIERS)
     with open(path, 'w') as fh:
-        json.dump(arts, fh, indent=1)
+        fh.write(compact(arts))
     with open(out('sprites', 'fx', 'projectiles.json'), 'w') as fh:
         json.dump(projectiles.catalogue(), fh, indent=1)
     page_data()

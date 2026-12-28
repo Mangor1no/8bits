@@ -18,13 +18,19 @@ export const MOUTH = {
 // ---- a ball of fire
 /** Lobes: [x, y, r, when, how long, vx, vy, how hot]. Each shoves out and cools; rise: how far they go up in the end (px); keep(x, y): where fire may be. */
 export function boil(p, lobes, t, C, o = {}) {
-  const { seed = 1, rise = 14, keep, light = 0.3, grain = 4.4, S = SOOT } = o, live = [];
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const { rise = 14 } = o, live = [];
   lobes.forEach(([x, y, r, t0, life, vx = 0, vy = 0, hot = 7.2], i) => {
     const u = (t - t0) / life; if (u < 0 || u >= 1) return;
     const go = 1 - (1 - u) ** 3, R = r * (0.55 + 0.45 * ease.outExpo(clamp(u / 0.16))) * (1 + 0.12 * u), l = { x: x + vx * go, y: y + vy * go - rise * u * u, R, z: (i % 3) * r * 0.16, heat: hot * (1 - clamp(u / 0.62)) - 0.4, wear: smooth(0.4, 0.98, u) };
-    live.push(l); x0 = Math.min(x0, l.x - R); y0 = Math.min(y0, l.y - R); x1 = Math.max(x1, l.x + R); y1 = Math.max(y1, l.y + R);
+    live.push(l);
   });
+  billow(p, live, t, C, o);
+}
+/** The lobes as they are right now: { x, y, R, z: which lies over which, heat, wear: how much of it is gone }. */
+export function billow(p, live, t, C, o = {}) {
+  const { seed = 1, keep, light = 0.3, grain = 4.4, S = SOOT } = o;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const l of live) { x0 = Math.min(x0, l.x - l.R); y0 = Math.min(y0, l.y - l.R); x1 = Math.max(x1, l.x + l.R); y1 = Math.max(y1, l.y + l.R); }
   if (!live.length) return;
   p.shade(x0, y0, x1, y1, (px, py) => {
     let l = null, z = -1e9, bx = 0, by = 0;
@@ -36,6 +42,20 @@ export function boil(p, lobes, t, C, o = {}) {
     return tone > 1.35 ? C[Math.min(6, Math.round(tone))] : S[clamp(Math.round(0.9 + lit * 2.9 + n * 0.5), 0, 4)];
   });
   if (light) for (const l of live) if (l.heat > 1.6) p.glow(l.x, l.y, l.R * 2.2 + 3, C[3], light * clamp(l.heat / 6));
+}
+/** Lobes that melt into one mass, instead of lying one over the other: a stream of fire, or dust that rolls. Each is { x, y, R, heat, w: how much of it is left (1; towards 0 it tears) }. up: how much longer a lobe is upwards (fire licks up); S: what it is made of where it is cold; thin: how much of a lobe's edge is torn away. */
+export function mass(p, live, t, C, o = {}) {
+  const { seed = 1, S = SOOT, up = 1.5, thin = 0.1, flow = 90, wild = 3, light = 0, keep } = o; if (!live.length) return;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const l of live) { x0 = Math.min(x0, l.x - l.R); y0 = Math.min(y0, l.y - l.R * up); x1 = Math.max(x1, l.x + l.R); y1 = Math.max(y1, l.y + l.R); }
+  p.shade(x0 - wild, y0 - wild, x1 + wild, y1 + wild, (px, py) => {
+    const n = noise2(px / 6.4, (py + t * flow) / 7, seed), m = noise2(px / 3.1, (py + t * flow * 1.4) / 4.2, seed + 5), X = px + n * wild, Y = py + m * wild * 0.5; let D = 0, H = 0, nx = 0, ny = 0, W = 0;
+    for (const l of live) { const dx = (X - l.x) / l.R, dy = (Y - l.y) / (l.R * (Y < l.y ? up : 1)), q = dx * dx + dy * dy; if (q >= 1) continue; const v = (1 - q) * (1 - q), w = v * (l.w ?? 1); W += v; D += w; H += w * l.heat; nx += w * dx; ny += w * dy; }
+    if (D < thin + m * thin * 0.7 + (1 - D / Math.max(W, 1e-6)) * (0.16 + 0.5 * n + 0.3 * m) || D <= 0 || (keep && !keep(px, py))) return;
+    const heat = H / D, tone = heat * 0.8 + Math.min(1.3, D) * 2.3 - 1.7 + m * 0.45, lit = (-nx * 0.7 - ny * 0.9) / D;
+    return tone > 1.3 && heat > 0.4 ? C[clamp(Math.round(tone), 2, 6)] : S[clamp(Math.round(1.7 + lit * 2.7 + m * 0.35), 0, 4)];
+  });
+  if (light) for (const l of live) if (l.heat > 1.8) p.glow(l.x, l.y, l.R * 2 + 3, C[3], light * clamp(l.heat / 6));
 }
 /** The lobes of a blast, r px wide, its middle at (x, y): one in the middle, n round it, some that go up. high: how much further up than to the sides. */
 export function ball(R, x, y, r, n, life, o = {}) {
@@ -202,7 +222,7 @@ export function blast(w) {
   const meta = { name: w.name, desc: w.desc, tags: ["ground", "explosion", "fire", "8bits"], size: w.size, origin: w.origin, duration: w.duration ?? life + 0.17, loop: false, fps: 30, exportFps: 24, bg: "ground", cues: { hit: 0 }, options: { palette: w.palette ?? FORGE, seed: w.seed ?? 5 } };
   function create(o) {
     const C = fit(o.palette, 7), R = new Rng(o.seed), ps = new Particles({ rng: R, ground: (x) => 2 + h01(Math.round(x)) * r * 0.5, sparks: FSPARK }), lights = new Lights(); let t = 0;
-    const fire = ball(R, 0, -up, r, lobes, life, { high }), burning = nails(R, n, reach, up), cr = Array.from({ length: chinks }, (_, i) => { const a = ((i + R.range(-0.3, 0.3)) / chinks) * TAU; return crack(R, Math.cos(a) * 4, Math.sin(a) * 4 * LIE, Math.cos(a), Math.sin(a) * LIE, r * R.range(1.2, 1.9), 5); });
+    const fire = lobes ? ball(R, 0, -up, r, lobes, life, { high }) : [], burning = nails(R, n, reach, up), cr = Array.from({ length: chinks }, (_, i) => { const a = ((i + R.range(-0.3, 0.3)) / chinks) * TAU; return crack(R, Math.cos(a) * 4, Math.sin(a) * 4 * LIE, Math.cos(a), Math.sin(a) * LIE, r * R.range(1.2, 1.9), 5); });
     const tongues = tower ? Array.from({ length: crown }, (_, i) => { const s = i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) : 0, far = Math.abs(s); return [-Math.PI / 2 + s * R.range(0.23, 0.33) + 0.05, (r * 0.7 + tower * (1 - far * 0.21)) * R.range(0.92, 1.06), r * (0.42 - far * 0.045), far * 0.014, s]; }).sort((a, b) => Math.abs(b[4]) - Math.abs(a[4])) : [];
     lights.add(0, -up, r * 2.4 + 14, C[3], 0.8, 0.26); lights.add(0, -up, r * 1.4 + 8, C[5], 0.5, 0.12);
     for (let i = 0; i < sparks; i++) { const a = R.range(0, TAU), v = R.range(60, 90 + r * 7); ps.spawn(P.SPARK, 0, -up, Math.cos(a) * v, Math.sin(a) * v * 0.7 - R.range(40, 150), R.range(0.24, 0.55)); }

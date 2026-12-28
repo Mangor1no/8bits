@@ -395,11 +395,20 @@ MOVES = {
                      'to the ones next to it: a chain of blasts rippling through the cluster',
              'surged': 'the chain runs back once more'},
             {'id': 'forge-titan', 'name': 'Forge Titan', 'slot': 'Affinity', 'cooldown_s': 24, 'action': 'cast',
-             'summon': 'forge-golem', 'mentor': 'companions/kara.png', 'lasts_s': 10, 'damage': 2.0,
-             'tier': 'heavy',
-             'does': "Art moment; Kara's spirit throws a lever and a forge mech drops from the top of the screen; "
-                     'he pilots it for 10 s: huge punches, a rocket hop for his Step, fire breath for his charge',
-             'surged': 'it ends by blowing up'},
+             'mentor': 'companions/kara.png', 'lasts_s': 10,
+             'vfx': ['forge-fall', 'forge-fist', 'forge-slam', 'forge-breath', 'forge-stomp', 'forge-ruin'],
+             # what it does (page/js/combat-titan.js). An area is as wide to each side as it says, and about two thirds as deep: it lies on the ground
+             'fall': {'name': 'Titan lands', 'ms': 230, 'damage': 2.0, 'tier': 'crushing', 'area_tiles': 4.25, 'applies': '2 Burn'},
+             'blows': [{'name': 'Titan hammer', 'action': 'punch', 'acts_ms': 167, 'busy_ms': 350, 'damage': 2.0, 'tier': 'heavy', 'applies': '2 Burn'},
+                       {'name': 'Titan fist', 'action': 'left', 'acts_ms': 167, 'busy_ms': 350, 'damage': 2.0, 'tier': 'heavy', 'applies': '2 Burn'},
+                       {'name': 'Titan slam', 'action': 'slam', 'acts_ms': 250, 'busy_ms': 440, 'damage': 3.0, 'tier': 'crushing', 'area_tiles': 4, 'applies': '3 Burn', 'finisher': True}],
+             'resets_ms': 700,
+             'breath': {'name': 'Fire breath', 'tick_ms': 200, 'damage': 0.75, 'tier': 'light', 'applies': '1 Burn', 'leave_ms': 2600},
+             'hop': {'name': 'Rocket hop', 'ms': 300, 'tiles': 3, 'damage': 1.5, 'tier': 'heavy', 'area_tiles': 2.75, 'applies': '1 Burn'},
+             'bursts': {'name': 'Titan blows up', 'after_ms': 330, 'damage': 3.0, 'tier': 'crushing', 'area_tiles': 5.25, 'applies': '2 Burn'},
+             'does': "Art moment; Kara's spirit whistles, and a stove on two legs falls out of the sky over him. He drives it for 10 s: tap for "
+                     'its hammer, its fist, and both of them through the floor; hold, and it breathes fire for as long as he holds; his Step is a hop on two jets that lands on them',
+             'surged': 'there is too much fire in it: he leaps out, and it blows up'},
         ],
     },
 }

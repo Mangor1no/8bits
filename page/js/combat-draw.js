@@ -277,24 +277,15 @@ function cbHeroPose() {
   if (g - h.hurtAt < 300) { action = 'hurt'; f = Math.min(4, Math.floor((g - h.hurtAt) / 60)); }
   return [action, f, dir];
 }
-function cbDrawHero(ctx, x, y, alpha = 1, tint = null, pose = cbHeroPose()) {
-  const h = cb.hero, [action, f, dir] = pose;
-  const d4 = dirOf(h.aim);                           // the mech has four directions
-  if (h.mode === 'titan') {                          // the forge mech instead of him
-    const e = cb.g - h.titan0;
-    if (e < 600) { summonFrame(ctx, 'forge-golem', 'rise', Math.floor(e / 100), d4, x, y); return; }
-    const sm = cb.g - h.titanSmash;
-    if (sm < 420) summonFrame(ctx, 'forge-golem', 'smash', Math.floor(sm / 70), d4, x, y);
-    else summonFrame(ctx, 'forge-golem', h.moving ? 'walk' : 'idle', Math.floor(cb.g / 110), d4, x, y);
-    return;
-  }
-  if (h.crumble && cb.g - h.crumble < 600) summonFrame(ctx, 'forge-golem', 'crumble', Math.floor((cb.g - h.crumble) / 100), d4, x - 14, y);
-  if (!tint && alpha === 1) { drawHero(ctx, cbWeapon(), action, dir, f, x, y, { aura: $('aura').checked && !h.held?.by.out, power: $('power').checked && !h.held?.by.out, noShadow: !!(sgDeep() || bwDeep()) }); return; }
+function cbDrawHero(ctx, x, y, alpha = 1, tint = null, pose = null) {
+  const T = pose ? null : cb.titan; if (T && T.act !== 'falls') { T.draws(ctx, x, y, alpha, tint); return; }          // he drives his Titan (combat-titan.js)
+  const h = cb.hero, [action, f, dir] = pose ?? cbHeroPose(), aloft = h.toss && cb.g - h.toss.g0 < h.toss.ms; T?.shade(ctx, x, y);          // (aloft: his shadow stays on the ground)
+  if (!tint && alpha === 1) { drawHero(ctx, cbWeapon(), action, dir, f, x, y, { aura: $('aura').checked && !h.held?.by.out, power: $('power').checked && !h.held?.by.out, noShadow: !!(sgDeep() || bwDeep() || aloft) }); T?.comes(ctx, x, y); return; }
   const oc = cbOff.getContext('2d');
   oc.clearRect(0, 0, W, H); oc.globalCompositeOperation = 'source-over';
   drawHero(oc, cbWeapon(), action, dir, f, AX, AY, { aura: false, power: false, noShadow: true });
   if (tint) { oc.globalCompositeOperation = 'source-atop'; oc.globalAlpha = tint[1]; oc.fillStyle = tint[0]; oc.fillRect(0, 0, W, H); oc.globalAlpha = 1; oc.globalCompositeOperation = 'source-over'; }
-  if (alpha === 1) groundShadow(ctx, x, y);
+  if (alpha === 1 && !aloft) groundShadow(ctx, x, y);
   ctx.globalAlpha = alpha; ctx.drawImage(cbOff, Math.round(x - AX), Math.round(y - AY)); ctx.globalAlpha = 1;
 }
 function cbSpirit(ctx, sp) {                         // a mentor's spirit: their own idle frames, as a glowing silhouette
@@ -391,9 +382,9 @@ function cbDraw() {
   for (const e of cb.enemies) list.push({ y: e.y + (e.before || 0), draw: c => cbDrawDummy(c, e) });          // (before: it is in front of who stands so much nearer)
   stStands(list); fgStands(list);
   const past = a => a.vfx && a.his && !a.under && !a.follow && a.foot < h.y - 6;                 // one of his own that goes off further back than he stands: he is in front of it
-  list.push({ y: h.y - 0.01, hero: true, draw: c => { for (const a of cb.anims) if (past(a)) vfxFrame(c, a.name, 'front', cbVfxK(a), a.dir, vx(a), vy(a), a); } });
+  list.push({ y: h.y - 0.01, hero: true, draw: c => { for (const l of ['front', 'light']) for (const a of cb.anims) if (past(a)) vfxFrame(c, a.name, l, cbVfxK(a), a.dir, vx(a), vy(a), a); } });          // (its light, too: he stands dark before it)
   for (const o of cb.objs) { if (o.drawList) list.push(...o.drawList()); else if (o.sortY && o.draw) list.push({ y: o.sortY(), draw: c => o.draw(c) }); }
-  const tk = h.toss && g - h.toss.g0 < h.toss.ms ? (g - h.toss.g0) / h.toss.ms : -1;
+  const tk = h.toss && !cb.titan && g - h.toss.g0 < h.toss.ms ? (g - h.toss.g0) / h.toss.ms : -1;
   const ride = (h.ride && g - h.ride.g0 < h.ride.ms ? 10 : 0) + (tk >= 0 ? Math.round(h.toss.hgt * 4 * tk * (1 - tk) + (h.toss.low ?? 0) * (1 - tk) + (h.toss.up ?? 0) * tk) : 0);          // (low, up: he sets off, or arrives, on something: mdThrows)
   const hidden = h.hidden && g >= h.hidden.from && g < h.hidden.to;
   list.push({ y: h.y, hero: true, draw: c => {
@@ -401,7 +392,7 @@ function cbDraw() {
     if (tk >= 0 && !hidden) groundShadow(c, h.x, h.y, Math.round(7 - 3 * Math.sin(tk * Math.PI)), 2.5);   // in the air: his shadow stays on the ground
     const deep = sgDeep(ride) || bwDeep(ride);       // in the Siren's water, or the marsh's: so much lower, and cut off at its line
     if (deep && !hidden) { c.save(); c.beginPath(); c.rect(Math.round(h.x) - 70, Math.round(h.y) - 100, 140, 103); c.clip(); cbDrawHero(c, Math.round(h.x), Math.round(h.y) + deep); c.restore(); }
-    else if (!hidden) { bdDim(c, h.x, h.y, q => cbDrawHero(q, Math.round(h.x), Math.round(h.y - ride))); if (h.mode !== 'titan') cb.heroAt = [Math.round(h.x), Math.round(h.y - ride)]; }
+    else if (!hidden) { bdDim(c, h.x, h.y, q => cbDrawHero(q, Math.round(h.x), Math.round(h.y - ride)), cb.titan ? 80 : 60); if (!cb.titan) cb.heroAt = [Math.round(h.x), Math.round(h.y - ride)]; }
     for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'front', f, a.row, h.x, h.y); }
   } });
   for (const gh of cb.ghosts) list.push({ y: gh.y, ghost: true, draw: c => { const k = (g - gh.g0) / gh.ms; if (k >= 0) cbDrawHero(c, gh.x, gh.y, k < 0.6 ? 0.8 : 0.8 * Math.ceil((1 - k) * 7.5) / 3, ['#e8402c', 0.8], gh.pose); } });
@@ -447,9 +438,9 @@ function cbDraw() {
   }
   stMarks(ctx, 'front'); stMarks(ctx, 'light');
   for (const a of cb.anims) if (a.vfx && !a.under && !past(a)) vfxFrame(ctx, a.name, 'front', cbVfxK(a), a.dir, vx(a), vy(a), a);
-  for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a), a);
+  for (const a of cb.anims) if (a.vfx && !past(a)) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a), a);
   for (const o of cb.objs) if (o.lights) for (const [n, k, x, y, d = null] of o.lights()) vfxFrame(ctx, n, 'light', k, d, x, y, { his: o.his });
-  if (cb.charging && ['staff', 'crossbow'].includes(cbStance()) && h.mode !== 'titan' && POINTS[cbWeapon()]?.[h.face]) (cbStance() === 'staff' ? vtCharge : fgCharge)(ctx, h.x, h.y, POINTS[cbWeapon()][h.face], g - cb.charging.from, g, h.face);
+  if (cb.charging && ['staff', 'crossbow'].includes(cbStance()) && POINTS[cbWeapon()]?.[h.face]) (cbStance() === 'staff' ? vtCharge : fgCharge)(ctx, h.x, h.y, POINTS[cbWeapon()][h.face], g - cb.charging.from, g, h.face);
   else if (cb.charging && M.charge.effect) { const [sx, sy] = cbHand(); effectFrame(ctx, M.charge.effect, 'front', Math.floor(g / 66) % 8, 0, sx, sy); }
   for (const n of cb.nums) {
     const e = g - n.g0; if (e > 800) continue;

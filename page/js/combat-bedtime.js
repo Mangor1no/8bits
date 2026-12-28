@@ -387,7 +387,7 @@ function bdTint(ctx, x, y, w, h, tone, paint) {        // what paint draws there
   ctx.drawImage(p.canvas, 0, 0, w, h, x, y, w, h);
 }
 const bdInDark = (x, y) => !!cb.bed && bdNightAt(x, y) && !bdLight(x, y);
-function bdDim(ctx, x, y, paint) { if (bdInDark(x, y)) bdTint(ctx, Math.round(x) - 60, Math.round(y) - 90, 120, 130, '#8f8cc6', paint); else paint(ctx); }      // Lio, and the columns, in the dark
+function bdDim(ctx, x, y, paint, wide = 60) { if (bdInDark(x, y)) bdTint(ctx, Math.round(x) - wide, Math.round(y) - 90, 2 * wide, 130, '#8f8cc6', paint); else paint(ctx); }      // Lio, and the columns, in the dark
 function bdCircle(ctx, x, y, r, tone) {                // a ring on the floor, a pixel wide (mirrors.gd: ring)
   let last = Math.round(r); ctx.fillStyle = tone;
   for (let j = 0; j <= Math.floor(r * 0.5); j++) { const out = Math.round(Math.sqrt(Math.max(0, r * r - 4 * j * j))), w = Math.max(1, last - out); for (const up of j ? [1, -1] : [1]) { ctx.fillRect(x + out, y + j * up, w, 1); ctx.fillRect(x - out - Math.max(0, w - 1), y + j * up, w, 1); } last = out; }

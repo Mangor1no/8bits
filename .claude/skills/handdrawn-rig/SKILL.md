@@ -1052,6 +1052,18 @@ a change of the drawing code, seconds after one of a pose), `python3 -m handdraw
   - Fire at a muzzle goes only forward (`flash(…, keep)`): a star has points that go back over his face.
   - **Red is heat, never paint.** A bomb in the red of his scarf was a pink balloon, a mine with a red lid and brass teeth a flower. Cold iron, red-hot, white-hot (`HOT`): so a bomb also says which bounce it is at.
   - Fires in a row up the picture are a ladder: there they stand half as far apart and by turns left and right. One line of fire burns as one thing (its fires share `next`), or whoever stands between two burns twice.
+- **A machine that he drives** (the Forge Titan, `handdrawn/titan.py`, `page/js/combat-titan.js`). It has no head, for he is its head: he stands in it with his own sheets, in any rank and hair, so each of its drawings comes in two halves, behind him and before
+  him, and says where he stands and which of his drawings at the levers goes with it (`drives`). A pose is planned once, for the machine; his hands follow the levers.
+  - It is heavier than he is in every move: it comes down on one fist, a punch goes out on a piston past its end and is pulled home, a foot stays where it stands (5.5 px a drawing). But it obeys at once: a Step cancels anything, a hold is a breath from the first drawing.
+  - **Fire, breath and dust are one mass that melts together** (`mass` in `_forge.js`), lit once. Lobes laid over one another are popcorn; dust of them is a heap of potatoes.
+  - **Smoke tears, it doesn't shrink.** What shrinks to bits looks like stones. As thin as over a chimney it goes up as a string of beads: leave it out, let the flame end in embers.
+  - The dust of a tread is one low, flat roll to each side of the sole, under the figure. The old step dust, two outlined puffs, looked like pebbles hanging at its grate.
+  - Two puffs at once out of two chimneys are a pair of feelers: one chimney at a time. A flame right before or behind his head sets his hair on fire: then the other chimney has it, or none (`clear`).
+  - Going up the picture nobody gets away from his own smoke: it goes along with him, and lies behind him from all sides.
+  - **What goes off behind him is drawn before he is, its light as well**, so he stands dark against the fire and isn't washed out by it.
+  - What a class strikes with is fetched as soon as the class is picked (`cbFetches`): the first blows of a fight had been without their light.
+  - An effect that is recoloured for a rank goes through a pad, and a pad smaller than its picture cuts it off straight (`toneSide` in `core.js`). It showed in two ranks of eight: look at Flickering and Keeper, too.
+  - One who is thrown up into the air has his shadow on the ground, not another one under his feet (`aloft`).
 - **What goes off behind him is drawn before he is** (`past` in `combat-draw.js`, the same in `hero.js`). An effect of his whose foot on the ground is further up the picture than his own lies behind him, whatever class he is; `foot` says so when the effect's anchor is not on the ground
   (a turret's muzzle, the smoke of a hop). Before that a blast behind him lay on his hair, and the star of a full charge over his face.
 - **Names in `cb.objs`**: the arenas ask things there for `goes`, `stands`, `burst`, `ring`, `born`, `lights`, `over` … and call them. Before a thing of the hero's gets a new function or mark, `grep` the page for that name: `o.goes` broke the Bog Wyrm's end.
@@ -1290,4 +1302,4 @@ a change of the drawing code, seconds after one of a pose), `python3 -m handdraw
   (idle 10, step 5, run 8, attack 8, back 8, third 8, run_attack 8, run_back 8, run_third 8, hold 8, cast 8, run_cast 8, hurt 5, death 7), nine new effects. The face was turned down twice and painted anew by hand, then the side view's eye and hair, then
   the whole head, "flat like a rectangle", as a ball with one light on it, in all six kinds of hair. Then the Breaker (page 49): the same 107 drawings with six weapons in two hands, thirteen effects of ice. Then the Assassin (page 50): three pairs of blades, thirty effects of fire, claws and shadow, and
   a fox of 112 drawings that runs beside him. Then the Archer (page 51): three bows, twenty-four effects of starlight and nightshade, and arrows that leave stars behind them. Then the Mage (page 52): three staves, twenty-eight effects of lightning and cloud, and bolts drawn as they fall. Then the Artificer (page 53):
-  three crossbows, twenty-three effects of fire, and a turret, mines and a bomb drawn by hand. The plain sword is still the old hero, and the Forge Titan the old golem.
+  three crossbows, twenty-three effects of fire, and a turret, mines and a bomb drawn by hand. Then the Forge Titan (page 54), the Artificer's last Art: 67 drawings a view with Lio at its levers, fourteen effects. The plain sword is still the old hero.

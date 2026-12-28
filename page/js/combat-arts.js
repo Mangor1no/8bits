@@ -512,12 +512,10 @@ const ART = {
     };
     spots.forEach(([dx, dy], i) => { if (!blocked(cx + dx, cy + dy, 2)) lay(cx + dx, cy + dy, { from: [hx, hy + 14, 14], after: i * 45, i }); });
   },
-  'forge-titan'(a, s) {
-    const h = cb.hero;
-    h.mode = 'titan'; h.modeUntil = cb.g + a.lasts_s * 1000; h.titan0 = cb.g; h.titanSmash = -1e9; h.titanSurged = s;
-    cb.shake = { from: cb.real, ms: 250, amp: 4 };
-    cbImpact('titan-drop', h.x, h.y - 14); cbDim(1400, 0.4);
-    cbLog('  he climbs into the forge mech (10 s): tap = punch, hold = fire breath, Step = rocket hop');
+  'forge-titan'(a, s) {                               // (combat-titan.js)
+    const h = cb.hero, T = cb.titan; if (T && !T.over) { T.until = cb.g + a.lasts_s * 1000; T.surged ||= s; for (const k of [0, 1]) T.flares(k); return; }          // (he is in it already: it has its fire back)
+    T?.leaves(); h.mode = 'titan'; cb.titan = new ForgeTitan(a, s); cbDim(1000, 0.45);
+    cbLog(`  a Forge Titan (${a.lasts_s} s): tap = hammer, fist, both; hold = fire breath; Step = rocket hop`);
   },
   // the Story Arts (any weapon)
   'flare-slash'(a, s) {
@@ -574,31 +572,4 @@ function cbIcePillar(x, y, g0, a, deg) {
     for (const l of ['back', 'front']) vfxFrame(ctx, 'frost-wall', l, Math.min(left, k < n ? k : n + (k - n) % (v.frames - n)), dir8(deg), x, y);
   };
   return p;
-}
-// the Forge Titan's own verbs
-function cbTitanPunch() {
-  const h = cb.hero; if (cb.g < h.busyUntil) return;
-  cbAim(3); h.titanSmash = cb.g; h.busyUntil = cb.g + 420;
-  cbAt(cb.g + 210, () => {
-    cb.shake = { from: cb.real, ms: 120, amp: 2 };
-    cbImpact('bomb-pop', h.x + uv(h.aim)[0] * 18, h.y + uv(h.aim)[1] * 14 - 14);
-    for (const e of alive()) if (dist(h, e) <= T(2) + 6 && Math.abs(angDiff(angTo(h, e), h.aim)) <= 100) cbHit(e, { what: 'Titan punch', dmg: 200, tier: 'heavy', el: 'ember', m: { applies: '2 Burn' }, src: [h.x, h.y], kb: 1 });
-    for (const o of cb.objs) if (o.struck && apart(cbAtObj(o, h.x, h.y), h) <= T(2) + 6) o.struck();
-  });
-}
-function cbTitanBreath() {
-  const h = cb.hero; cbAim(6);
-  cbVfx('titan-breath', h.x, h.y - 2, { dir: dir8(h.aim), follow: true, until: cb.g + 700 });
-  cbDo({ name: 'Fire breath', kind: 'shot', damage: 2.3, tier: 'crushing', projectiles: ['firebrand-bolt'], impact: 'forge-crash', fan: [0], pierce: true, range_tiles: 6, leave: 'forge-line', leave_ms: 3000 });
-  h.titanSmash = cb.g; h.busyUntil = cb.g + 300;
-}
-function cbTitanHop() {
-  const h = cb.hero, mv = cb.move, moving = Math.hypot(mv[0], mv[1]) > 0.2;
-  const deg = moving ? Math.atan2(mv[1], mv[0]) * 180 / Math.PI : h.aim;
-  const [ux, uy] = uv(deg);
-  cbImpact('smoke-hop', h.x, h.y - 10); h.inv = cb.g + 300;
-  cbSlide(h.x + ux * T(3), h.y + uy * T(3), 300, { onEnd: () => {
-    cbImpact('bomb-pop', h.x, h.y - 14); cb.shake = { from: cb.real, ms: 150, amp: 3 };
-    for (const e of alive()) if (dist(e, h) < 26) cbHit(e, { what: 'Rocket hop', dmg: 100, tier: 'heavy', el: 'ember', src: [h.x, h.y], kb: 1 });
-  } });
 }

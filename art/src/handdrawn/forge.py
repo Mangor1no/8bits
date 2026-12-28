@@ -17,6 +17,7 @@ from handdrawn.lio.palette import DARK, PAL
 from handdrawn.lio.skeleton import VIEWS, View, clamp, mix
 from lib.pen import Canvas, flat
 from lib.plate import Frame, dot, ring, turned, unit
+from lib.tables import compact
 
 W, H, CX, GY = 96, 96, 48, 72
 OUT = Path(__file__).resolve().parents[2] / 'sprites'
@@ -335,7 +336,7 @@ def write(got):
         if draw is turret:
             data['summons'][name].update(zip(('muzzle', 'chimney'), ({d: spots(DIRS[d])[k] for d in dirs} for k in (0, 1))))
         print(name, sheet.size)
-    book.write_text(json.dumps(data, indent=1))
+    book.write_text(compact(data))
 
 
 if __name__ == '__main__':

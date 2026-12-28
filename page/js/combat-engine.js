@@ -91,7 +91,7 @@ function cbEnemy(i) {
     nextSwing: 1800 + i * 700, slowUntil: 0, lift: null, yank: null, carried: null, lastVenomTick: 0 };
 }
 function cbReset() {
-  const M = cbMoves(); cbPillars();
+  const M = cbMoves(); cbPillars(); cbFetches(cbStance());
   cb = { g: 0, real: 0, stopUntil: 0, slowUntil: 0, shake: null, tint: null, flash: null, moment: null, timestopUntil: 0,
     dark: null, move: [0, 0],
     hero: { x: 120, y: 262, aim: -90, face: 'up', seq: null, t0: 0, busyUntil: 0, rootUntil: 0, slide: null, hidden: null,
@@ -101,6 +101,15 @@ function cbReset() {
     queued: false, cds: {}, recast: {}, events: [], anims: [], shots: [], nums: [], objs: [], bolts: [], ghosts: [], spirits: [],
     redFox: null, foxFreeUntil: 0, lastStep: -1e9, lastMine: null, mines: [], turrets: [], botNext: 0, botArt: 0, botArtAt: 1500,
     botCharge: 0, log: cb ? cb.log : [] };
+}
+
+// What a class makes light with is fetched as soon as it is picked, six pictures at a time: a first blow whose picture is still on its way is a blow without its light
+const CB_OWN = { knight: /^(dawn|light)/, heavy: /^(frost|ice|blizzard)/, daggers: /^(shade|fang|fox)/, bow: /^sky/, staff: /^volt/, crossbow: /^forge/ }, cbFetched = new Set();
+function cbFetches(st) {
+  if (cbFetched.has(st) || !CB_OWN[st]) return; cbFetched.add(st);
+  const all = Object.entries(VFX).filter(([n]) => CB_OWN[st].test(n)).flatMap(([, v]) => Object.values(v.sheets)).filter(Boolean); if (st === 'crossbow') all.unshift(ARTS.titan.sheet);
+  const next = () => { while (all.length) { const im = img(FX(all.shift())); if (!im.complete) { im.addEventListener('load', next, { once: true }); im.addEventListener('error', next, { once: true }); return; } } };
+  for (let i = 0; i < 6; i++) next();
 }
 
 // ---- small helpers
@@ -119,8 +128,8 @@ function cbMark(tiles, e) {                          // a thing that wants to be
   return best;
 }
 function cbAim(tiles) {                              // auto-aim: the nearest enemy in range, or thing to strike, else his facing
-  const h = cb.hero, e = cbNearest(h, T(tiles)), to = cbMark(tiles, e) ?? e;
-  if (to) { h.aim = angTo(h, to); h.face = dirOf8(h.aim); }
+  const h = cb.hero, e = cbNearest(h, T(tiles)), to = cbMark(tiles, e) ?? e, q = to && (to.x === undefined ? cbAtObj(to, h.x, h.y) : to);          // (the Wyrm's whole length and the Codex's page have no place of their own: there he aims at where he meets them)
+  if (q && (q.x !== h.x || q.y !== h.y)) { h.aim = angTo(h, q); h.face = dirOf8(h.aim); }
   return e;
 }
 // the angle from the weapon (hx, hy) to the nearest enemy's body in range, else his aim: shots leave the hand, not his feet
@@ -253,7 +262,7 @@ const REACT = {
       for (const o of alive()) if (o !== e && dist(o, e) < T(R.area_tiles)) fgLeaps(e, o, () => { if (o.dead) return; fgBurns(o, half); cbHit(o, { what: 'Overheat', dmg: R.damage * 100, tier: 'heavy', src: [e.x, e.y], quiet: true }); });
       return;
     }
-    const add = has(h.m, '2 Burn') ? 2 : has(h.m, '1 Burn') ? 1 : 0; if (add) { fgBurns(e, add); n.push(`Burn ${e.burn}`); }
+    const add = has(h.m, '3 Burn') ? 3 : has(h.m, '2 Burn') ? 2 : has(h.m, '1 Burn') ? 1 : 0; if (add) { fgBurns(e, add); n.push(`Burn ${e.burn}`); }
   },
 };
 // one hit on one enemy. h: { what, dmg (in % of a weapon hit), tier, el, m (for `applies`), src [x, y], kb (tiles),
@@ -512,7 +521,7 @@ function cbDash(m, base) {
 const cbCuts = h => { if (!h.held?.by.cuts) return false; h.held.by.cuts(); return true; };      // rolled up in a snowball, or frozen in a block of ice: a blow gets him out of it
 function cbTap() {
   const h = cb.hero, M = cbMoves(); if (cbCuts(h)) return;
-  if (h.mode === 'titan') { cbTitanPunch(); return; }
+  if (cb.titan) { cb.titan.tap(); return; }
   if (h.mode === 'blizzard') return;
   if (cb.g < h.busyUntil) { if (!cb.queued) { cb.queued = true; cbAt(h.busyUntil, () => { cb.queued = false; cbTap(); }); } return; }
   if (cb.counter) { cb.counter = false; cbCounter(); return; }
@@ -543,8 +552,9 @@ function cbDown() {
   const start = () => {
     if (!cb.down || cb.charging) return;
     if (cb.g < cb.hero.busyUntil) { cbAt(cb.hero.busyUntil, start); return; }
+    if (cb.titan) { cb.titan.breathes(); return; }
     const c = cb.charging = { t0: cb.g, from: cb.down.g }, { gather: G, opens: O } = cbMoves().charge, first = O ? VFX[O].frames * 1000 / VFX[O].fps : 0; cb.hero.seq = null;
-    if (G && cb.hero.mode !== 'titan') for (const [n, delay, until] of [...(O ? [[O, 0, cb.g + first]] : []), [G, first, 1e9 + cb.g]]) cbVfx(n, cb.hero.x, cb.hero.y, { his: true, follow: true, delay, until, while: () => cb.charging === c });          // (opens: what writes itself first)
+    if (G) for (const [n, delay, until] of [...(O ? [[O, 0, cb.g + first]] : []), [G, first, 1e9 + cb.g]]) cbVfx(n, cb.hero.x, cb.hero.y, { his: true, follow: true, delay, until, while: () => cb.charging === c });          // (opens: what writes itself first)
   };
   cbAt(cb.g + cbFlow().tap_or_hold_ms, start);
 }
@@ -554,7 +564,6 @@ function cbUp() {
   const h = cb.hero, C = cbMoves().charge;
   if (!cb.charging || held < C.half.at_ms) { cb.charging = null; cbTap(); return; }
   cb.charging = null;
-  if (h.mode === 'titan') { cbTitanBreath(); return; }
   if (C.half.swing) cbAim(C.full.range_tiles || 3);           // (where he looks as he lets go: the light goes that way)
   h.busyUntil = cb.g + 120; cb.comboUntil = -1; cb.combo = 0; cbLetsGo(held >= C.full.at_ms ? C.full : C.half, { full: held >= C.full.at_ms });
 }
@@ -564,7 +573,7 @@ function cbLetsGo(m, opt) {                          // a blow that he held back
 }
 function cbStep() {
   const h = cb.hero, M = cbMoves(), S = M.step, st = cbStance(); if (h.held) return;       // (no room for it in there)
-  if (h.mode === 'titan') { cbTitanHop(); return; }
+  if (cb.titan) { cb.titan.hop(); return; }
   if (cb.steps <= 0) { cbLog(`${S.name}: no charges`); return; }
   cb.steps--; cbAt(cb.g + S.recharge_ms, () => { cb.steps = Math.min(S.charges, cb.steps + 1); });
   const mv = cb.move, moving = Math.hypot(mv[0], mv[1]) > 0.2; if (S.backwards) cbAim(8);          // (the Archer throws himself back from whoever is nearest, with his eyes on them)
@@ -668,7 +677,7 @@ function cbCastArt(a) {
   if (cb.recast[a.id]) { const f = cb.recast[a.id]; delete cb.recast[a.id]; f(); return; }
   const free = a.id === 'fox-step' && cb.g < cb.foxFreeUntil;
   if (cb.g < (cb.cds[a.id] || 0) && !free) { cbLog(`${a.name}: ready in ${((cb.cds[a.id] - cb.g) / 1000).toFixed(1)} s`); return; }
-  if (h.mode === 'titan' && a.id !== 'forge-titan') { cbLog(`${a.name}: not from the mech`); return; }
+  if (cb.titan && a.id !== 'forge-titan') { cbLog(`${a.name}: not out of the Titan`); return; }
   const surged = cb.gauge >= 3;
   if (surged) { cb.gauge = 0; cb.flash = { until: cb.real + cbFlow().surge_flash_ms }; }
   cb.cds[a.id] = cb.g + a.cooldown_s * 1000 * cbCd();
@@ -681,8 +690,8 @@ function cbCastArt(a) {
     cb.stopUntil = Math.max(cb.stopUntil, cb.real + cbFlow().art_moment_ms);
     cb.moment = { until: cb.real + cbFlow().art_moment_ms, name: a.name };
     cbAt(cb.g + 1, () => { cb.dim = { from: cb.g - 200, until: cb.g + rel + 400, amt: 0.6 }; });          // (it stays as dark as the moment was, until the Art itself has begun)
-    const top = a.id === 'avalanche';
-    if (a.id !== 'pack-hunt') cb.spirits.push({ path: a.mentor, x: top ? CB.MID : h.x - 14, y: top ? CB.TOP + 40 : h.y - 6, real0: cb.real, ms: 2200 });
+    const top = a.id === 'avalanche', drops = a.id === 'forge-titan'; if (drops) img(FX(ARTS.titan.sheet)).decode?.().catch(() => {});          // (the big sheet, unpacked while the moment stands still)
+    if (a.id !== 'pack-hunt') cb.spirits.push({ path: a.mentor, x: top ? CB.MID : h.x + (drops ? (Math.cos(h.aim * Math.PI / 180) < 0 ? 50 : -50) : -14), y: top ? CB.TOP + 40 : h.y - 6, real0: cb.real, ms: drops ? 1500 : 2200 });          // (she stands behind the Titan, not on it)
   }
   cbAt(cb.g + rel, () => ART[a.id](a, surged));
 }

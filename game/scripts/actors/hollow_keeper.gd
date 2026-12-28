@@ -556,31 +556,41 @@ func _own(t: int, hero: Hero) -> void:
 
 func _throws_off(hero: Hero, ahead := 0) -> void:
 	## The first a step from where Lio is going, so in its ring he has to do something; the others round about. ahead: so many, over his head and before his feet.
-	var had: Array[Vector2] = []
 	var at := global_position + Lesson.toward(aim * PI / 4.0) * 84.0 if ahead else hero.global_position + hero.velocity.limit_length(76.0) * 0.35
 	var n := ahead if ahead else int(PIECES[int(bare)])
+	at = _room_for(at, [], NEAR)
+	var had: Array[Vector2] = [at]
+	if not ahead:
+		had.append(_room_for(at, had, BACK))           # (the last one has its place before the others do: soon there is none left so near to the first)
 	for i in n:
-		var last := i == n - 1 and not ahead
-		at = _room_for(at if i == 0 else had[0] if last else had[-1], had, NEAR if i == 0 else BACK if last else AWAY)
-		had.append(at)
+		if i == n - 1 and not ahead:
+			at = had[1]
+		elif i:
+			at = _room_for(at, had, AWAY)
+			had.append(at)
 		Burden.Piece.breaks_off(self, shoulders(), at, i % 3, int(FIRST[int(bare)]) + i * int(NEXT[int(bare)]))
 
 
 func _room_for(at: Vector2, had: Array[Vector2], off: Array) -> Vector2:
-	## Not under him, not in the gate, not on another one.
+	## Not under him, not in the gate, not on another one. If there is no room so near, further off.
 	var best := at.clamp(Burden.FALLS.position, Burden.FALLS.end)
 	var most := -INF
 	for i in 240:
 		var p := (at + Lesson.toward(randf() * TAU) * randf_range(off[0], off[1])).round()
 		var q := p.clamp(Burden.FALLS.position, Burden.FALLS.end)
 		var good := -p.distance_to(q) * 2.0
-		good -= maxf(0.0, 40.0 - Lesson.far(q, global_position)) * 3.0
+		good -= _crowds(40.0 - Lesson.far(q, global_position))
 		for h in had:
-			good -= maxf(0.0, 56.0 - Lesson.far(q, h)) * 3.0
+			good -= _crowds(56.0 - Lesson.far(q, h))
 		if good > most:
 			most = good
 			best = q
-	return best
+	return best if most > -400.0 or off[1] > 400.0 else _room_for(at, had, [off[0], off[1] * 2.0])
+
+
+static func _crowds(by: float) -> float:
+	## by: px, so much too near. 15 of them, and they lie on one another: better anywhere else.
+	return maxf(0.0, by) * 3.0 + (400.0 if by > 15.0 else 0.0)
 
 
 # ---- Flare Slash

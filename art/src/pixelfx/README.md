@@ -27,7 +27,10 @@ Ours:
     `_cloud.js`: the storm cloud over the Tempest.
   - `_forge.js`: the Artificer's fire (`ball`: a ball of fire that boils, cools and leaves curls of dark smoke with a lit rim, `tongue`: a flame with a point,
     `flash`: the star at a muzzle, only forward, `nails`: iron that flies off red-hot, `scorch`: ground that glows and goes black, `cog`: a wheel of light that
-    clicks round notch by notch), and `shot`, `struck`, `blast`, which make whole effects of them: the `forge-*`.
+    clicks round notch by notch), and `shot`, `struck`, `blast`, which make whole effects of them: the `forge-*`. `mass` lets lobes of fire, smoke or dust
+    melt into one body with one light on it. `_titan.js`: what the Forge Titan does with that fire (`weight`: all its weight comes down on the ground,
+    `rolls` and `dusty`: the dust it drives out, and its breath): `forge-fall`, `-stomp`, `-slam`, `-fist`, `-breath*`, `-lift`, `-boots`, `-flue`, `-puff`,
+    `-tread`, `-husk`, `-ruin`.
   - Drawn for the top-down camera:
     `_front` (a front as wide as the arena: `snow-front`, `wave-front`), `bell-ring`.
 - `tools/export.mjs`: renders every effect in `src/fx/8bits` into the game's sheets

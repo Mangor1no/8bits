@@ -218,7 +218,7 @@ The **weapon** decides which class is active in battle. Lio carries the weapons 
 | **Assassin** | Twin daggers | DEX / INT | **Attack speed and damage**: fast hits, crits, bleeds, executes | Wild | **Beastkin** (fox- and wolf-folk) | Elves | Chief Ashfang |
 | **Archer** | Bow | DEX / WIS | **Projectile effects and poison**: pierce, fan, ricochet, split; Venom | Star | **Elves** | Humans (Aurel longbows) | Captain Rusk, then Ithiel |
 | **Mage** | Staff | WIS / CHA | **Area spells and healing**: arcane bolts, chain and falling lightning, a pulling orb; healing song | Arcane (its own) | **Merfolk** | Orcs (storm shamans) | Teacher Maris and Coralie |
-| **Artificer** | Crossbow + contraptions | INT / DEX | **Burning and minions**: bombs, mines and Burn; a turret and a golem fight with Lio | Ember | **Dwarves** | Merfolk (sea-glass and brass) | Kara |
+| **Artificer** | Crossbow + contraptions | INT / DEX | **Burning and minions**: bombs, mines and Burn; a turret fights with Lio, and he drives a Titan himself | Ember | **Dwarves** | Merfolk (sea-glass and brass) | Kara |
 
 Each race is the **major** race of one class and the **minor** race of another, so every race matters to exactly two classes.
 
@@ -330,7 +330,7 @@ Each class gets an **affinity bonus** from its two races. It scales with that ra
 | **Assassin** | Beastkin: +15% Dodge, +30% Rend damage | Elves: +10% crit chance | **Pack Hunt**: three spirit foxes dash through, executing enemies under 15% HP. *Taught by Ashfang.* |
 | **Archer** | Elves: +15% crit chance, +40% crit damage | Humans: +10% attack speed | **Starfall**: a rain of silver arrows; every crit spawns another arrow. *Taught by Ithiel.* |
 | **Mage** | Merfolk: +25% skill damage, −15% cooldowns | Orcs: +20% Arcane damage | **Tempest**: the sky goes black and lightning hammers the whole field, a bolt on every enemy (3 Static, stunned); always double-casts. *Taught by Teacher Maris.* |
-| **Artificer** | Dwarves: +30% construct damage, +1 construct limit | Merfolk: −15% construct cooldowns | **Forge Titan**: summons a small Forge Warden for 15 s. *Taught by Kara.* |
+| **Artificer** | Dwarves: +30% construct damage, +1 construct limit | Merfolk: −15% construct cooldowns | **Forge Titan**: a small Forge Warden, a stove on two legs, falls out of the sky, and he drives it for 10 s. *Taught by Kara.* |
 
 **Affinity Arts** are learned through a short mentor quest when the major race reaches **Trusted (60)**. They're the strongest Art each class gets.
 
