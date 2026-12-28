@@ -3,7 +3,7 @@ extends Node
 ## `-- --test` plays all of PARTS, `-- --test pip siren` only those; scripts/godot test runs them side by side. It prints PASS and FAIL
 ## lines, and quits with the number of failures.
 
-const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain"]
+const PARTS := ["road", "places", "bosses", "hound", "thornmother", "sentinel", "bramblebeast", "mirror", "pip", "caravan", "siren", "wyrm", "troll", "warden", "knight", "scorpion", "golem", "drake", "echo", "vanguard", "despair", "thornwall", "codex", "gate", "doubt", "colossus", "look", "herald", "council", "bargain", "throne"]
 
 var fails := 0
 var l: Node
@@ -382,10 +382,6 @@ func bosses() -> void:
 			struck += 1
 		else:
 			print("  %s: state %s" % [bid, boss.state])
-		if bid == "hollow-keeper":
-			boss.safe_until = 0
-			boss.take_hit(int(boss.max_hp * 0.55), hero.position, {"hitstop_ms": 0}, 0)
-			check(boss.phase == 1 and boss._name("idle") != "idle", "%s changes form (%s)" % [boss.title, boss._name("idle")])
 	check(struck == bosses.size(), "all %d bosses fight in the arena (%d did)" % [bosses.size(), struck])
 	var broad := {"lunge": Mirrors.Lunge.WIDE, "light": Mirrors.Ray.WIDE, "the lesson's wave": Lesson.Flare.BROAD, "his medals": Whispers.Medals.WIDE, "the anvil's fire": CinderGolem.RAY_WIDE,
 			"lava": MagmaDrake.BROAD, "a swoop": MagmaDrake.WINGED, "a hook": Wattle.Hook.LANE, "roots": Wattle.Foot.UP, "ink": Unwritten.Cross.HALF, "pages": Unwritten.Leaf.HALF,
@@ -9266,6 +9262,514 @@ func bargain() -> void:
 	check(it.place.opens >= 0 and not over_[0], "Then the dome opens")
 	await until(func(): return over_[0], 240)
 	check(over_[0] and it.dead and it.place.seen >= 10 and hero.hp == 1000, "and there he sits.")
+
+
+func throne() -> void:
+	# the last fight. Nothing in it asks for an answer: he strikes and runs, and so does Lio. Lio's six friends run behind him, one after the other, and with his blows their lights come, too
+	Game.return_area = "mae-house"
+	Game.go("arena", "start", "hollow-keeper")
+	await wait_for("arena.gd", 900)
+	hero = get_tree().get_first_node_in_group("hero")
+	var it: LastKeeper = get_tree().root.find_children("*", "", true, false).filter(func(n): return n is LastKeeper)[0]
+	check(it.title == "The Hollow Keeper" and it.max_hp == LastKeeper.HP, "the Hollow Keeper has a last fight of his own")
+	hero.max_hp = 1000
+	hero.hp = 1000
+	var lies := Throne.LIES
+	var harm := func(move: String) -> int: return roundi(it.damage * float(LastKeeper.HARM[move]))
+	var said := func(what: String) -> bool: return get_tree().get_nodes_in_group("words").any(func(n): return not n.is_queued_for_deletion() and n.text == what)
+	var group := func(name_: String) -> Array: return get_tree().get_nodes_in_group(name_).filter(func(n): return not n.is_queued_for_deletion())
+	var since := func() -> int: return Game.now() - it.state_at
+	await until(func(): return it.state_at >= 0 and it.state == "sits", 300)
+	await frames(4)
+	var began := Game.now()
+	check(level().blocks.get_children().filter(func(s): return s.shape.size.x <= 32 and s.shape.size.y <= 32).is_empty() and it._shut(Vector2(120, 94)) and not it._shut(Vector2(120, 108)), "there are no broken columns here, and up the steps to his throne nobody goes")
+	check(LastKeeper.ROOM.size.x == Stage.BROAD - 44 and level().blocks.get_children().all(func(s): return s.position.y - s.shape.size.y / 2.0 >= Stage.FOOT or s.position.y + s.shape.size.y / 2.0 <= Throne.TOP or absf(s.position.x - Stage.MIDDLE) > Stage.BROAD / 2.0), "and to both sides the ground is open, to the edge of the screen")
+	full = it.hp
+	it.take_hit(40, hero.position, blow)
+	check(it.hp == full and not it.is_in_group("foe") and not it.sprite.visible and it.seat.how == "sits" and it.mates.size() == 6 and it.mates.all(func(m): return m.does == "waits"), "He sits on his throne, and the six are here.")
+	await until(func(): return said.call("YOU CAME BACK."), 60)
+	check(said.call("YOU CAME BACK."), "YOU CAME BACK.")
+	await until(func(): return said.call("I BROUGHT EVERYONE."), 120)
+	check(it.seat.how == "looks" and group.call("words").any(func(w): return w.text == "I BROUGHT EVERYONE." and w.theirs), "I BROUGHT EVERYONE.")
+	await until(func(): return it.state == "comes", 200)
+	check(it.seat.how == "empty" and it.sprite.visible and it.mates.all(func(m): return m.does == "runs"), "He gets up,")
+	await until(func(): return it.state == "rest", 120)
+	check(it.position == Throne.DOWN and it.is_in_group("foe") and Game.now() - began < 4600 and hero.hp == 1000, "and comes down the steps")
+	it._rest(1000000)
+	hero.safe_until = never
+
+	# how he is drawn
+	var kinds := {}
+	for tex: Texture2D in [it.base_sheet] + it.pages.filter(func(p): return p.resource_path.contains("hollow-keeper")):
+		var img: Image = tex.get_image()
+		for y in range(0, img.get_height(), 23):
+			for x in range(0, img.get_width(), 23):
+				kinds[roundi(img.get_pixel(x, y).a * 255.0)] = true
+	check(it.pages.size() > 30 and kinds.size() == 2 and kinds.has(0) and kinds.has(255), "none of his pictures is half there %s" % [kinds.keys()])
+	check(Array(("".join(LastKeeper.SAID.values()) + "".join(LastKeeper.NAMES.values())).replace(" ", "").split("")).all(func(ch): return ch in Birthday.LETTERS), "there is a letter for all that is said")
+	var marks: Dictionary = it.info["marks"]
+	check(marks.keys().all(func(a): return marks[a].size() == 8 and marks[a].all(func(d): return d.split(" ").size() == int(it.info["anims"][a][1]))), "every drawing says where his hands are, and his lantern")
+	check(LastKeeper.OWN.values().all(func(o): return [o[1], "b_" + o[1]].all(func(a): return a.begins_with("b_") and not it.info["anims"].has(a) or o[2].all(func(f): return f < int(it.info["anims"][a][1])))), "whatever he does is drawn, in his armour and without it")
+	check(LastKeeper.NAMES.size() == 6 and LastKeeper.NAMES.keys().all(func(m): return LastKeeper.TURNS.any(func(t): return m in t)) and LastKeeper.TURNS.all(func(t): return "home" in t), "six moves; his sword comes in every third of the fight")
+
+	var stands := func(his: Vector2, at := Vector2(120, 180), third := 0) -> void:              # as at the beginning of a move; and none of the six comes
+		it._off()
+		for g: String in ["words", "halves", "onces", "arcs"]:
+			for n in get_tree().get_nodes_in_group(g):
+				n.remove_from_group(g)
+				n.queue_free()
+		it.third = third
+		it.ending = false
+		it.round_him = {}
+		it.times = 0
+		it.chain_i = 0
+		it.help_at = 0
+		it.stop_until = 0
+		it.hp = roundi(it.max_hp * [1.0, 0.75, 0.4][third])
+		it.position = at
+		it.velocity = Vector2.ZERO
+		it.hall.turns([Throne.Hall.ECLIPSE, Throne.Hall.DARK, Throne.Hall.GOLD][third])
+		it.sky.turns(["eclipse", "dark", "gold"][third])
+		for m in it.mates:
+			m.lasts = 0
+			m.at = Throne.HOMES[m.who]
+			m.rests = 1 << 40
+			m.joined = m.who
+			m.turns("waits")
+		it._rest(1000000)
+		hero.set_physics_process(true)
+		hero.position = his
+		hero.velocity = Vector2.ZERO
+		hero.touch_move = Vector2.ZERO
+		hero.touch_attack = false
+		hero.swing = {}
+		hero.step_until = 0
+		hero.safe_until = 0
+		hero.hurt_until = 0
+		hero.stop_until = 0
+		hero.kb_px = 0
+		hero.hp = 1000
+		it._face((his - at) / lies)
+		it.dir = it.aim
+	var does := func(move: String, his: Vector2, at := Vector2(120, 180), third := 0) -> void:
+		stands.call(his, at, third)
+		await frames(1)
+		it.turn_i = LastKeeper.TURNS[third].find(move)
+		it._next(hero)
+		check(it.attack == move and it.state != "rest", "(%s)" % LastKeeper.NAMES[move])
+	var again := func(his: Vector2) -> void:                                                   # Lio is well again, and there
+		hero.position = his
+		hero.safe_until = 0
+		hero.kb_px = 0
+		hero.hurt_until = 0
+		hero.hp = 1000
+	var friends := func() -> void:                                                              # and now they run behind him
+		it.help_at = 0
+		for m in it.mates:
+			m.rests = 0
+			m.turns("runs")
+
+	# Lio's friends run behind him
+	stands.call(Vector2(-100, 250), Vector2(330, 130))
+	friends.call()
+	hero.safe_until = never
+	await frames(150)
+	hero.touch_move = Vector2.RIGHT
+	var near := INF
+	var close := INF
+	var far := 0.0
+	for n in 180:
+		await frames(1)
+		for m in it.mates:
+			near = minf(near, m.position.distance_to(hero.position))
+			far = maxf(far, m.position.distance_to(hero.position))
+			close = minf(close, it.mates.filter(func(o): return o != m).map(func(o): return o.position.distance_to(m.position)).min())
+	check(it.line.size() == 6 and near > 17.0 and close > 11.0 and far < 175.0, "Lio's friends run behind him, one after the other; none of them on top of him, nor of another (%.0f, %.0f, %.0f px)" % [near, close, far])
+	check(it.line[0].position.x < hero.position.x - 20.0 and it.line[5].position.x < it.line[0].position.x - 40.0 and it.mates.all(func(m): return m.look == 2 and m.goes), "all of them the way he runs")
+	hero.touch_move = Vector2.ZERO
+	await frames(90)
+	var there_ := it.mates.map(func(m): return m.position)
+	var moved := false
+	for n in 60:
+		await frames(1)
+		moved = moved or range(6).any(func(i): return it.mates[i].position != there_[i] or it.mates[i].goes)
+	check(not moved, "and stand as soon as he stands")
+	check(is_equal_approx(it.light, LastKeeper.LIGHT[0] + 6.0 * LastKeeper.LIGHT[1]), "(and with each of them it is lighter round Lio)")
+
+	# and with his blows theirs come, too
+	stands.call(Vector2(120, 206))
+	friends.call()
+	await frames(60)
+	full = it.hp
+	it.take_hit(10, hero.position, blow)
+	var one: Array = it.mates.filter(func(m): return m.does == "gives")
+	check(it.hp == full - 10 and one.size() == 1 and one[0] == it.line[0], "Lio strikes him, and the first behind him raises an arm:")
+	await until(func(): return it.hp < full - 10, 60)
+	var share := roundi(it.max_hp * LastKeeper.SHARE)
+	check(it.hp == full - 10 - share, "his light goes after Lio's blow (%d)" % share)
+	it.take_hit(10, hero.position, blow)
+	check(it.mates.all(func(m): return m == one[0] or m.does == "runs"), "(not all of them at once:)")
+	await until(func(): return Game.now() >= it.help_at, 60)
+	it.take_hit(10, hero.position, blow)
+	check(it.mates.filter(func(m): return m.does == "gives").size() == 1 and it.mates.filter(func(m): return m.does == "gives")[0] == it.line[1], "then the next one's")
+	stands.call(Vector2(120, 206))
+	it.hp = it.least() + 3
+	it.lit_by(1)
+	check(it.hp == it.least(), "(his last strength only Lio takes)")
+
+	# Go Home
+	await does.call("home", Vector2(120, 216))
+	await frames(1)
+	check(it.state == "cut_up" and it.stroke.shown() and it.stroke.holds(hero.position) and it.stroke.lanes.size() == 1 and it.stroke.broad >= 38.0, "Go home: a red fan, and from it a broad way to the very edge,")
+	var red_at := it.state_at
+	await until(func(): return Game.now() - red_at > 0.3 * 592.0, 60)
+	var his_way := it.way
+	await until(func(): return hero.hp < 1000, 60)
+	check(it.way == his_way and Game.now() - red_at > 560 and hero.hp == 1000 - harm.call("cut"), "and there his sword comes down;")
+	var flew: Array = group.call("crescents")
+	check(flew.size() == 1 and flew[0].way.dot(his_way) > 0.999, "and off it flies a black crescent, out over the edge.")
+	stands.call(Vector2(-170, 200), Vector2(60, 200))
+	it.attack = "none"
+	it._enter("cut_up")
+	await until(func(): return it.state == "cut" and it.struck, 90)
+	check(hero.hp == 1000 and not it.stroke.in_fan(hero.position) and it.stroke.holds(hero.position), "Far away one sees it come,")
+	await until(func(): return hero.hp < 1000, 90)
+	check(hero.hp == 1000 - harm.call("crescent"), "and whoever stands in its way is struck.")
+	await does.call("home", Vector2(120, 216))
+	await until(func(): return since.call() > 0.4 * 592.0, 60)
+	hero.position = (it.position - it.way * 30.0 * lies).round()
+	await until(func(): return it.struck and it.state == "cut", 60)
+	check(hero.hp == 1000, "Close behind him there is neither blade nor crescent")
+	for third in 3:
+		await does.call("home", Vector2(120, 220), Vector2(120, 180), third)
+		hero.safe_until = never
+		var seen_ := []
+		var least_ := 99999
+		var from_ := {}
+		for n in 700:
+			await frames(1)
+			if it.red != "" and not from_.has(it.red):
+				from_[it.red] = Game.now()
+			if it.struck and (seen_.is_empty() or seen_[-1] != [it.state, it.chain_i]) and it.state in ["cut", "back", "fall", "dawn"]:
+				seen_.append([it.state, it.chain_i])
+				least_ = mini(least_, Game.now() - int(from_[it.state]))
+				from_.erase(it.state)
+			if it.state == "rest":
+				break
+		check(seen_.map(func(q): return q[0]) == LastKeeper.CHAINS[third] and least_ >= 480, "(%s, and each is red for %.2f s or longer)" % [seen_.map(func(q): return q[0]), least_ / 1000.0])
+	await does.call("home", Vector2(120, 236), Vector2(120, 180))
+	hero.safe_until = never
+	await until(func(): return it.state == "dawn_up", 260)
+	await frames(2)
+	check(it.stroke.lanes.size() == 3 and it.stroke.r == LastKeeper.BLADE["dawn"][0], "The last one goes all round before him, with three ways")
+	await does.call("home", Vector2(400, 270), Vector2(-150, 130))
+	check(it.state == "runs", "Whoever is far off, him he runs after,")
+	await until(func(): return it.state == "cut_up", 120)
+	await frames(2)
+	check(it.state == "cut_up" and it.position.x > 40.0 and it.stroke.holds(hero.position), "and if he is still too far for his blade it is the crescent that gets there")
+
+	# Stay Behind Me
+	await does.call("behind", Vector2(120, 250), Vector2(120, 150))
+	await frames(2)
+	check(it.state == "throw_up" and it.stroke.shown() and it.stroke.broad == Throne.Sword.HALF and it.stroke.holds(hero.position), "Stay behind me: a way right through Lio is red,")
+	await until(func(): return it.sword != null, 60)
+	var sword_: Throne.Sword = it.sword
+	await until(func(): return hero.hp < 1000, 60)
+	check(hero.hp == 1000 - harm.call("sword") and sword_.does == "flies", "and through it flies his sword.")
+	hero.safe_until = never
+	await until(func(): return sword_.does == "spins", 90)
+	check(absf(sword_.at.y - 298.0) < 3.0 or sword_.at.x < Stage.LEFT + 20.0 or sword_.at.x > Stage.RIGHT - 20.0, "At the edge it spins, and is red where it goes next,")
+	hero.position = Vector2(-60, 200)
+	await frames(6)
+	check(sword_.red.shown() and sword_.red.holds(hero.position), "after Lio;")
+	await until(func(): return Game.now() - sword_.since > 0.45 * sword_.waits, 90)
+	hero.position = Vector2(300, 150)
+	his_way = sword_.way
+	await until(func(): return sword_.does == "flies", 90)
+	check(sword_.way == his_way and not sword_.holds(hero.position), "but not till the last moment.")
+	await does.call("behind", Vector2(120, 250), Vector2(120, 150))
+	hero.safe_until = never
+	await until(func(): return it.sword != null, 60)
+	sword_ = it.sword
+	sword_.legs = Throne.Sword.LEGS                       # (its last way, home to his hand)
+	sword_.home = true
+	sword_.leaves(sword_.way, 60.0)
+	var hand := sword_.from + sword_.way * LastKeeper.LIES * 60.0
+	var past := [hand + sword_.way * 20.0, hand - sword_.way * 20.0]
+	await until(func(): return not is_instance_valid(sword_) or sword_.long - sword_.run < 14.0, 30)
+	check(is_instance_valid(sword_) and not sword_.holds(past[0]) and sword_.holds(past[1]) and not sword_.red.holds(past[0]), "(On its way home it goes as far as his hand, and strikes nobody behind him)")
+	await does.call("behind", Vector2(120, 250), Vector2(120, 150))
+	hero.safe_until = never
+	await until(func(): return it.sword != null, 60)
+	sword_ = it.sword
+	var fists := []
+	var passes := []
+	var legs := 0
+	var state_ := ""
+	for n in 1500:
+		await frames(1)
+		hero.position = Vector2(120 + 60.0 * sin(n / 40.0), 230 + 20.0 * cos(n / 30.0)).round()
+		if is_instance_valid(sword_) and not sword_.is_queued_for_deletion():
+			legs = sword_.legs
+			if passes.is_empty() or passes[-1] != sword_.by_at:
+				passes.append(sword_.by_at)
+		if it.state == "punch" and it.struck and state_ != "punch":
+			fists.append(Game.now())
+			state_ = "punch"
+		elif it.state != "punch":
+			state_ = it.state
+		if it.state == "rest":
+			break
+	passes = passes.filter(func(p): return p > 0)
+	var apart: int = fists.map(func(f): return passes.map(func(p): return absi(f - p)).min()).min()
+	check(legs == Throne.Sword.LEGS and passes.size() >= Throne.Sword.LEGS, "Six times it goes from edge to edge,")
+	check(fists.size() >= 3 and apart > 220, "and he comes after Lio with his bare fists: %d times, and never as his sword does (%.2f s apart)" % [fists.size(), apart / 1000.0])
+	check(group.call("swords").is_empty() and it.state == "rest", "Then it is back in his hand")
+	stands.call(Vector2(120, 210))
+	it.attack = "behind"
+	it._enter("punch_up")
+	await until(func(): return it.state == "punch" and it.struck, 90)
+	check(hero.hp == 1000 - harm.call("fist") and it.marker.radius == LastKeeper.FIST[0], "(his fist is cold)")
+
+	# at three quarters: the throne
+	stands.call(Vector2(210, 230))
+	it.hp = it.least() + 5
+	it.take_hit(40, hero.position, blow)
+	check(it.hp == roundi(it.max_hp * 0.75), "At three quarters of his strength it is enough for now:")
+	await frames(2)
+	check(it.state == "climbs" and said.call("ENOUGH.") and not it.is_in_group("foe"), "ENOUGH.")
+	await until(func(): return it.held != null, 200)
+	check(it.position == Vector2(120, 108) and it.seat.how == "stump" and it.state == "heaves", "He tears his own throne out of the floor,")
+	await until(func(): return it.marker.visible, 60)
+	red_at = Game.now()
+	friends.call()
+	await until(func(): return since.call() > 0.34 * 522.0, 60)
+	there_ = [it.marker.position]
+	check(it.marker.radius == Throne.Thrown.R and it.marker.holds(hero.position), "where it comes down is red,")
+	await until(func(): return it.third == 1, 120)
+	check(Game.now() - red_at > 960 and it.marker.position == there_[0] and hero.hp == 1000 - harm.call("throne"), "and there it comes down.")
+	check(it.hall.state == Throne.Hall.DARK and it.sky.how == "dark" and it.mates.all(func(m): return m.does == "flung") and group.call("thrown").is_empty(), "It is dark, and Lio's friends are thrown far apart;")
+	var bits_: Array = group.call("bits")
+	check(bits_.size() == 1 and bits_[0].reds.at.size() >= 10 and bits_[0].takes >= 600, "and its pieces fly on (%d)" % bits_[0].reds.at.size())
+	hero.safe_until = never
+	await until(func(): return it.state == "rest", 120)
+	check(it.state == "rest" and it.turn_i == 0 and it.hp == it.max_hp * 3 / 4, "and he draws his sword out of the floor.")
+	it._rest(1000000)
+	await until(func(): return it.mates.all(func(m): return m.does == "lost"), 60)
+	check(it.mates.all(func(m): return m.does == "lost" and m.position.distance_to(Throne.FAR[m.who]) < 3.0) and it.line.is_empty(), "Whoever stands alone out there waits,")
+	check(it.mates[2].stays < 4000 and it.mates.all(func(m): return m.stays < 30000), "(or he finds the way himself; Coralie first)")
+	for m in it.mates:
+		m.stays = 1 << 40
+	hero.position = Vector2(120, 230)
+	await until(func(): return is_equal_approx(it.light, LastKeeper.LIGHT[0]), 200)
+	check(is_equal_approx(it.light, LastKeeper.LIGHT[0]), "(round Lio it is dark)")
+	await frames(20)
+	hero.position = Vector2(it.mates[4].position + Vector2(20, 10))
+	await frames(3)
+	check(it.mates[4].does == "runs" and it.line.size() == 1, "till Lio comes by")
+	await until(func(): return is_equal_approx(it.light, LastKeeper.LIGHT[0] + LastKeeper.LIGHT[1]), 60)
+	check(is_equal_approx(it.light, LastKeeper.LIGHT[0] + LastKeeper.LIGHT[1]) and it.hall.lights().size() == 6, "(and with him it grows lighter)")
+
+	# Enough Light
+	await does.call("enough", Vector2(200, 230), Throne.MID, 1)
+	await until(func(): return it.spiral != null, 60)
+	var turns_: Throne.Spiral = it.spiral
+	check(turns_.when(hero.position) >= 0.0 and not turns_.back, "Enough light: the way of his lantern, round and round him, leads right through where Lio stands,")
+	await until(func(): return hero.hp < 1000, 400)
+	check(hero.hp == 1000 - harm.call("lantern") and absf(turns_.ms() - turns_.when(Vector2(200, 230))) < 60.0, "and there it comes")
+	hero.safe_until = never
+	var beside := 0.0
+	for n in 60:
+		await frames(1)
+		if it.state == "whirls":
+			beside = maxf(beside, minf(it.lamp.position.distance_to(turns_.spot(turns_.ms())[0]), it.lamp.position.distance_to(turns_.spot(turns_.ms() - 1000.0 / 60.0)[0])))
+	check(beside < 3.0, "(his lantern is where its way is: %.1f px)" % beside)
+	var room_ := 0
+	var on_it := 0
+	for r in range(20, 300, 2):
+		for a in 12:
+			var p := turns_.position + Vector2.from_angle(a * TAU / 12.0) * r * lies
+			if p.y > Throne.GROUND and p.y < 300 and p.x > Stage.LEFT and p.x < Stage.RIGHT:
+				on_it += int(turns_.when(p) >= 0.0)
+				room_ += int(turns_.when(p) < 0.0)
+	check(Throne.Spiral.GROWS - 2.0 * Throne.Spiral.HALF >= 24.0 and room_ > on_it / 3, "Between two of its rounds there is room for one (%d of 100)" % (100 * room_ / (room_ + on_it)))
+	await until(func(): return it.state == "swings", 400)
+	again.call(Vector2(170, 240))
+	await until(func(): return it.state == "slams", 90)
+	check(it.marker.radius == LastKeeper.SLAM and it.marker.holds(hero.position), "Then it comes down from above,")
+	await until(func(): return it.struck, 30)
+	check(hero.hp == 1000 - harm.call("slam") and it.is_in_group("foe"), "a hundred px round,")
+	hero.safe_until = never
+	await until(func(): return it.state == "tugs", 30)
+	check(it.state == "tugs", "and is stuck.")
+	await until(func(): return it.spiral != null and it.spiral != turns_ and it.state == "whirl_up", 90)
+	check(it.spiral.back and it.spiral.dir == -1.0 and it.spiral.spot(0.0)[2] > 290.0 and it.spiral.spot(it.spiral.ends())[2] < 20.0, "Once more, from outside in,")
+	await until(func(): return it.state == "rest", 700)
+	check(it.state == "rest" and it.times == 2, "and that is all")
+
+	# It's Late
+	await does.call("late", Throne.MID + Vector2(34, 6), Throne.MID, 1)
+	await until(func(): return it.state == "lights_up", 200)
+	await frames(2)
+	red_at = Game.now()
+	check(it.marker.visible and it.marker.radius == Throne.Lights.OPENS and it.marker.holds(hero.position), "It's late: first it is red all round him,")
+	await until(func(): return hero.hp < 1000, 90)
+	check(hero.hp == 1000 - harm.call("light") and Game.now() - red_at > 620 and it.lights != null, "and they burst out of his lantern (%.2f s);" % ((Game.now() - red_at) / 1000.0))
+	hero.position = Vector2(190, 240)
+	hero.safe_until = never
+	var suns: Throne.Lights = it.lights
+	await until(func(): return suns.beat == Throne.Lights.BEATS, 200)
+	check(suns.all.size() == 72 and suns.is_in_group("foe"), "seventy-two small black suns stream out into the hall,")
+	await until(func(): return suns.does == "hangs", 90)
+	var most: float = suns.all.map(func(q): return q[1]).max()
+	check(most > 200.0 and it.marker.visible and it.marker.radius == Throne.Lights.BURST, "far out, and hang there; and round him it is red.")
+	red_at = Game.now()
+	hero.position = suns.at(suns.all[40]).round()
+	suns.take_hit(10, hero.position, blow)
+	check(suns.all.size() < 72 and suns.all.size() >= 60, "One blow puts out some of them (%d)" % (72 - suns.all.size()))
+	var on_: Array = suns.all.filter(func(q): return Rect2(Stage.LEFT + 10, 120, Stage.BROAD - 20, 170).has_point(suns.at(q)) and q[1] > 120.0)
+	again.call(suns.at(on_[0]).round())
+	await frames(2)
+	check(hero.hp == 1000 - harm.call("light"), "Whoever is in the way of one is struck;")
+	again.call(Vector2(120, 210))
+	hero.safe_until = never
+	await until(func(): return suns.does == "home", 60)
+	await frames(6)
+	check(suns.all.map(func(q): return q[1]).max() < most - 15.0 and it.state in ["lights", "pulls"], "he calls them home, and all of them fly back,")
+	await until(func(): return Game.now() - suns.since > Throne.Lights.BACK - 90, 90)
+	again.call(it.position + Vector2(90, 8))
+	await until(func(): return it.lights == null, 60)
+	check(Game.now() - red_at > 1400 and hero.hp == 1000 - harm.call("burst"), "and burst, all at once")
+	await until(func(): return it.state == "rest", 90)
+
+	# at two fifths his armour bursts
+	stands.call(Vector2(160, 214), Throne.MID, 1)
+	for m in it.mates:
+		m.stays = 1 << 40
+		m.at = Throne.FAR[m.who]
+		m.turns("lost")
+	it.hp = it.least() + 5
+	it.take_hit(40, hero.position, blow)
+	check(it.hp == roundi(it.max_hp * 0.4), "At two fifths of his strength it is enough again:")
+	await frames(2)
+	check(it.state == "breaks" and not it.is_in_group("foe"), "his armour bursts,")
+	await until(func(): return it.struck, 60)
+	var rings: Array = group.call("bits")
+	check(rings.size() == 4 and rings.all(func(b): return b.takes >= 540 and b.move == "breaks") and range(3).all(func(i): return rings[i + 1].takes - rings[i].takes > 300), "and its pieces come down round him, ring by ring,")
+	var landed := 0
+	for n in 160:
+		await frames(1)
+		for b in rings:
+			if is_instance_valid(b) and b.reds.landed_at >= 0 and Game.now() - b.reds.landed_at < 20:
+				landed += 1
+		if it.state == "rest":
+			break
+	check(it.third == 2 and it.anim == "b_idle" and it.hall.state == Throne.Hall.GOLD and it.sky.how == "gold" and landed >= 3, "to the edge of the hall. Then the first light;")
+	check(it.mates.all(func(m): return m.does in ["runs", "thrown"]) and said.call("NOW, LIO!"), "and all six have found Lio. NOW, LIO!")
+	stands.call(Vector2(120, 214), Vector2(120, 180), 2)
+	it.take_hit(10, hero.position, blow)
+	check(group.call("arcs").size() == 1 and it.anim == "b_idle", "From now on light flies off Lio's own sword")
+
+	# No More Mornings
+	await does.call("mornings", Vector2(260, 230), Vector2(120, 180), 2)
+	hero.safe_until = never
+	await until(func(): return it.net != null, 60)
+	red_at = Game.now()
+	var cuts_: Throne.Net = it.net
+	await until(func(): return cuts_.many == 5, 60)
+	check(not it.sprite.visible and not it.is_in_group("foe"), "No more mornings: he is gone,")
+	await until(func(): return it.state == "sheathes", 90)
+	var spot_ := cuts_.spot
+	check(it.sprite.visible and it.is_in_group("foe") and cuts_.many == Throne.Net.MANY[0] and absf(Lesson.far(it.position, spot_) - 44.0) < 2.0 and LastKeeper.ROOM.has_point(it.position), "stroke upon stroke lies in the air, and there he stands, beside the one free place.")
+	again.call((cuts_.cuts[0][0] as Vector2).round())
+	check(cuts_.holds(hero.position) and not cuts_.holds(spot_), "(Lio stands in one of them)")
+	await until(func(): return it.struck, 60)
+	check(Game.now() - red_at > 1300 and hero.hp == 1000 - harm.call("gash") and it.net == null, "He sheathes his sword, and all of them burst.")
+	hero.safe_until = never
+	await until(func(): return it.net != null, 90)
+	check(it.times == 1 and it.net.cuts.size() == Throne.Net.MANY[1] and Lesson.far(it.net.spot, spot_) > 20.0 and Lesson.far(it.net.spot, spot_) < 96.0, "And once more, and more of them; and the next free place is two steps from the last")
+	await until(func(): return it.state == "rest", 200)
+	seed(7)
+	var walk := 0.0
+	var narrow := 0
+	var red_ := 0
+	var all_ := 0
+	stands.call(Vector2(200, 240), Vector2(120, 180), 2)
+	for n in 120:
+		hero.position = Vector2(randf_range(Stage.LEFT + 10, Stage.RIGHT - 10), randf_range(112, 292)).round()
+		var o := Throne.Net.lies(it.get_parent(), hero, n % 2)
+		o.many = o.cuts.size()
+		walk = maxf(walk, Lesson.far(o.spot, hero.position))
+		narrow += int(range(16).any(func(a): return o.holds(o.spot + Vector2.from_angle(a * TAU / 16.0) * (Throne.Net.FREE - 1.0) * lies)))
+		for a in 16:
+			for r in [40.0, 60.0, 80.0]:
+				all_ += 1
+				red_ += int(o.holds(o.spot + Vector2.from_angle(a * TAU / 16.0) * r * lies) or (o.spot + Vector2.from_angle(a * TAU / 16.0) * r * lies).y < Throne.GROUND)
+		o.queue_free()
+	check(narrow == 0 and walk < 75.0 and red_ > all_ * 8 / 10, "There always is one near Lio (%.0f px at the most), and round it all is red (%d of 100)" % [walk, 100 * red_ / all_])
+
+	# I'll Carry It
+	await does.call("carry", Vector2(260, 240), Throne.MID, 2)
+	await until(func(): return it.black != null, 60)
+	check(it.sky.how == "sun" and it.hall.state == Throne.Hall.MORNING, "I'll carry it: he takes the black sun out of the sky, and behind it is the morning.")
+	var sun_: Throne.Black = it.black
+	await until(func(): return hero.hp < 1000, 200)
+	check(hero.hp == 1000 - harm.call("sun") and it.marker.radius == Throne.Black.R and group.call("bits").size() == 1 and group.call("bits")[0].black, "It bounds after Lio, and where it comes down sparks of it fly out,")
+	hero.safe_until = never
+	hero.position = sun_.position + Vector2(10, -30)
+	await frames(2)
+	check(sun_.ghost.visible and sun_.ghost.texture == hero.sprite.texture and sun_.ball.clip_children == CanvasItem.CLIP_CHILDREN_AND_DRAW, "(and one sees Lio's edge on it, where it hides him)")
+	var bounds := []
+	var open_ := true
+	for n in 900:
+		await frames(1)
+		if not is_instance_valid(sun_) or sun_.is_queued_for_deletion():
+			break
+		if bounds.size() <= sun_.n and sun_.does == "flies" and Game.now() - sun_.since < 20:
+			bounds.append([it.marker.radius, sun_.left()])
+			hero.position = Vector2(randf_range(-100, 340), randf_range(150, 280)).round()
+		open_ = open_ and it.is_in_group("foe")
+	check(bounds.size() == 5 and bounds.all(func(b): return b[1] > 780) and bounds[-1][0] == Throne.Black.LAST and open_, "six times, and the last time wider; and as long as he carries it, he is open %s" % [bounds.map(func(b): return b[1])])
+	check(it.black == null and it.hall.state == Throne.Hall.GOLD and it.state in ["brings", "carried"], "(then it is broken, and he has only the first light again)")
+	await until(func(): return it.state == "takes", 60)
+	await frames(2)
+	check(it.state == "takes" and it.anim == "b_cut_windup", "He pulls his sword out of the floor,")
+	await until(func(): return it.state == "rest", 90)
+	check(it.state == "rest", "and he rests")
+
+	# if Lio is beaten
+	for m: Array in [["home", "cut_up", 0], ["behind", "stalks", 0], ["enough", "whirls", 1], ["late", "lights", 1], ["mornings", "gone", 2], ["carry", "calls", 2]]:
+		await does.call(m[0], Vector2(120, 226), Vector2(120, 180), m[2])
+		hero.safe_until = never
+		await until(func(): return it.state == m[1], 400)
+		await frames(20)
+		hero.safe_until = 0
+		hero.hp = 1
+		hero.take_hit(5, Vector2(120, 220), LastKeeper.HEAVY, 0)
+		await frames(30)
+		check(hero.dead and it.state == "rest" and not it.marker.visible and not it.stroke.visible and not it.lamp.visible and ["crescents", "bits", "swords", "spirals", "lights", "nets", "blacks"].all(func(g): return group.call(g).is_empty()), "if he is beaten it is over (%s)" % m[0])
+		hero.dead = false
+		hero.play("idle")
+
+	# the end: nobody has to say anything
+	stands.call(Vector2(60, 240), Vector2(120, 170), 2)
+	friends.call()
+	await frames(60)
+	it.hp = 6
+	it.take_hit(40, hero.position, blow)
+	await frames(2)
+	check(it.ending and it.hp == 0 and it.state == "ends" and not it.is_in_group("foe") and not it.dead, "The last blow ends it.")
+	var over_ := [false]
+	it.died.connect(func(): over_[0] = true)
+	await until(func(): return said.call("YOUR HANDS ARE WARM."), 400)
+	var kneels: Array = it.get_parent().get_children().filter(func(n): return n is Throne.Kneels)
+	check(kneels.size() == 1 and not it.sprite.visible and hero.position.distance_to(it.position + Vector2(35, 3)) < 2.0 and it.sky.how == "breaks" and it.hall.state == Throne.Hall.MORNING, "He is on his knees, and Lio holds his hand. YOUR HANDS ARE WARM.")
+	check(it.mates.all(func(m): return m.position.distance_to(it.position + LastKeeper.ROUND[range(6).filter(func(i): return it.round_him[m.who] == it.goal + LastKeeper.ROUND[i])[0]]) < 6.0), "All six stand round them,")
+	check(it.mates.all(func(m): return absf(m.position.x - it.position.x - 18.0) > 20.0 or m.position.y > it.position.y + 50.0), "and nobody before their faces")
+	await until(func(): return said.call("I'LL TELL HER YOU CAME HOME."), 400)
+	check(said.call("I'LL TELL HER YOU CAME HOME.") and not over_[0], "I'LL TELL HER YOU CAME HOME.")
+	await until(func(): return over_[0], 400)
+	check(over_[0] and it.dead and hero.hp == 1000 and it.farewell == "Night, Aldric.", "And from his feet up he turns to light.")
 
 
 func look() -> void:

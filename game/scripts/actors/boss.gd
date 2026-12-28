@@ -4,9 +4,8 @@ extends Actor
 ## boss that can walk or run closes in and strikes in front of itself; one that can't strikes where Lio
 ## stands; howls, weeps and songs hit all round it. Every strike is telegraphed by a ground marker that
 ## fills in hard steps (combat-hit-feel: readable, then heavy), while the boss plays "<strike>_windup" or, with
-## no such drawings, holds the strike's first. Bosses with phase sheets (the Keeper at
-## chapter 21, the Hollow Keeper) change form at their HP thresholds. They die by their baked dissolve; one whose
-## fall is drawn falls first, and is cleansed as it lies: what it was is left standing there.
+## no such drawings, holds the strike's first. They die by their baked dissolve; one whose fall is drawn falls
+## first, and is cleansed as it lies: what it was is left standing there.
 
 signal hp_changed
 
@@ -30,8 +29,6 @@ var chapter := 1
 var cell := 64
 var base_sheet: Texture2D
 var pages: Array[Texture2D] = []                       # its other sheets, kept: loading one halts the fight for a moment
-var suffixes := [""]
-var phase := 0
 var state := "rest"
 var state_at := 0
 var attack_i := 0
@@ -92,12 +89,7 @@ func _ready() -> void:
 	ghost.material.shader = preload("res://shaders/outline.gdshader")
 	sprite.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	sprite.add_child(ghost)
-	var anims: Dictionary = info["anims"]
-	if anims.has("idle2"):
-		suffixes = ["", "2", "3"]
-	elif anims.has("idleX"):
-		suffixes = ["", "X"]
-	speed = STALK if _name("walk") != "" or _name("run") != "" else 0.0
+	speed = STALK if info["anims"].has("walk") or info["anims"].has("run") else 0.0
 	add_box(Vector2(clampi(cell / 4, 12, 40), 8), FOES)
 	marker = Marker.new()
 	marker.z_index = -1
@@ -127,25 +119,16 @@ func nearest(from: Vector2) -> Vector2:
 
 
 func _name(base: String) -> String:
-	## The anim for this phase: walk -> walk2 / walkX in later phases, when the sheet has them.
-	var n: String = base + suffixes[phase]
-	if info["anims"].has(n):
-		return n
-	return base if info["anims"].has(base) and suffixes[phase] == "" else ""
+	## What these drawings of it are called just now; "" when there are none. (Once it is roused the Drake has others.)
+	return base if info["anims"].has(base) else ""
 
 
 func _attacks() -> Array:
-	var out := []
-	for k in info["anims"]:
-		var root: String = k.rstrip("23X") if suffixes.size() > 1 else k
-		if root in NOT_ATTACKS or k.ends_with("_windup") or (suffixes.size() > 1 and k != root + suffixes[phase]):
-			continue
-		out.append(k)
-	return out
+	return info["anims"].keys().filter(func(k: String) -> bool: return not k in NOT_ATTACKS and not k.ends_with("_windup"))
 
 
 func _gait(far: float) -> bool:
-	## Takes the gait for this distance; false when it has none in this phase.
+	## Takes the gait for this distance; false when it has none.
 	var walk := _name("walk")
 	var run := _name("run")
 	var gallop: bool = walk != "" and run != "" and far > FAR[1 if anim == run else 0]
@@ -237,7 +220,7 @@ func _turn() -> void:
 func _rest(ms: int) -> void:
 	state = "rest"
 	state_at = Game.now() + ms
-	play(_name("idle") if _name("idle") != "" else "idle")
+	play(_name("idle"))
 
 
 func _physics_process(_dt: float) -> void:
@@ -341,8 +324,7 @@ func _begin(strike: String, hero: Hero) -> void:
 	struck = false
 	var to := hero.global_position - global_position
 	aim = dir8(to / reach)
-	var root := attack.rstrip("23X")
-	if root in SPECIAL:
+	if attack in SPECIAL:
 		marker.mark(global_position, maxf(maxf(34.0, cell * 0.32), reach.x * 1.1))
 	elif speed > 0.0:
 		var ahead := clampf((to / reach).length(), 0.4, 0.8) if length > 0.0 else 0.8        # no safe spot under its chin
@@ -406,13 +388,6 @@ func take_hit(dmg: int, from: Vector2, tier: Dictionary, _stun_ms := 0) -> void:
 	t2["knockback_px"] = 0                             # bosses don't get pushed around
 	super(dmg, from, t2, 0)
 	hp_changed.emit()
-	var next_phase := int(floor((1.0 - float(hp) / max_hp) * suffixes.size()))
-	if not dead and next_phase > phase and next_phase < suffixes.size():
-		phase = next_phase
-		safe_until = Game.now() + 700
-		Game.shake(4, 300)
-		marker.visible = false
-		_rest(700)
 
 
 func _knows(kind: String) -> void:
@@ -468,7 +443,7 @@ func on_death() -> void:
 		anim_from = stop_until                         # the freeze holds the blow, the first drawing of its fall
 		_frame(false)
 		return
-	play("dissolve" if info["anims"].has("dissolve") else _name("idle"))
+	play("dissolve" if info["anims"].has("dissolve") else "idle")
 	if shadow:
 		shadow.visible = false
 

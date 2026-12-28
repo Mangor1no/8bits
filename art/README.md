@@ -110,7 +110,7 @@ Every boss (`docs/characters/villains-and-bosses.md` §4) faces 8 directions. `p
 `sprites/enemies/bosses.json` (cell, feet anchor, top, ground-shadow width, the 8 directions,
 `{animation: [first row, frames, ms]}`), plus `previews/enemies/<boss>.gif`. Each attack animation has its strike in the
 middle (the game holds the wind-up while the telegraph fills, `hitFrame` in `BOSS_FIGHT` where it differs). A boss can
-have rows per stage of its fight: `<anim>2` and `<anim>3` in its phases, `<anim>X` once its script has played. A big
+have rows per stage of its fight (the Magma Drake's `<anim>2`, without its mountain; `b_<anim>`, the last Hollow Keeper without his armour; `mid_` and `small_`, Lio's Doubt). A big
 boss is split over several sheets of at most ~8 MP (`<boss>-2.png`, …; the row's 4th entry names its sheet). LPC art may
 be changed and redrawn (its authors stay credited): `boss_people.redraw` draws a figure 1.5x larger and crisp (Scale3x,
 then each 2 x 2 block takes its most common colour), no blur and no new colours. They come from four places:
@@ -119,7 +119,7 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   `handdrawn-rig` skill): Gloomhound Alpha, the Thornmother and Old Mother Oak, who she was, the Shade Sentinel and the
   empty armour he leaves, the Bramblebeast and Truffle, who he was, the Mirror Knight, who leaves nobody, Shadowed Pip and
   the boy he was, the Lost Caravan and its crew, the Siren of Grey Water and Teacher
-  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, the Codex Guardian and the Empty Pedestal, the Hollow Keeper of Chapter 21, who leaves a leaf of the journal, Lio's Doubt, in three sizes, and Lio at Sixteen, the Gloom Colossus, which was nobody but a thousand small ones, the Night Herald, in whose robe there was nobody at all, the six of the Hollow Vanguard, in the night's colours and in their own, and Shadow Lio, who is made out of the Book. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
+  Maris, who she was, the Bog Wyrm and the Marshmother, the Avalanche Troll and Old Grumbles, the Ice Warden and the old runner, the Black Knight, who leaves a page of the journal, the Sandshade Scorpion and the small one that it was, the Cinder Golem and the Forge Warden, the Magma Drake and Ember, the Echo of the Last Night and the Council Stone, the Long Night's Vanguard and the Banner of Concord, the Shadows of Despair and the Book, the Thornwall Sentinel and the Gate of Sylvanreach, the Codex Guardian and the Empty Pedestal, the Hollow Keeper of Chapter 21, who leaves a leaf of the journal, Lio's Doubt, in three sizes, and Lio at Sixteen, the Gloom Colossus, which was nobody but a thousand small ones, the Night Herald, in whose robe there was nobody at all, the six of the Hollow Vanguard, in the night's colours and in their own, Shadow Lio, who is made out of the Book, and the Hollow Keeper for the last time, old Aldric with a black sun behind his head. The Mirror Knight's pool, its cracks, his mirrors, their shards and the blow his shield throws back:
   The Shade Sentinel's blade as it whirls: `python3 -m handdrawn.sentinel.blade` (from `src/`) writes `sprites/enemies/sentinel-blade.png`.
   `python3 -m handdrawn.mirrorknight.glass` (from `src/`) writes `sprites/enemies/mirror-knight-{pool,cracks,mirror,shards,blow}.png`.
   Pip's candles, hands, empty blankets, BOO!, the eyes and the outlines of the shadows he throws:
@@ -184,14 +184,16 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   floor, get up and run (eight directions, made of his own drawings), the lantern's swing, ink that runs, blots, the six cracks and flakes of dried ink: `python3 -m handdrawn.shadowlio.things` writes
   `sprites/enemies/shadow-lio-{plaza,dome,bird,writes,lines,end,blaze,twin,whirl,stream,blot,crack,flake,name}.png`. The strokes of ink, the wet ink, his long shadows, the lanes and Lio's own shadow are
   computed (`game/shaders/ink.gdshader`, `wet.gdshader`, `sea.gdshader`, `lanes.gdshader`, `inky.gdshader`; on the page in `combat-bargain.js`). Where his cracks are in each drawing stands in `bosses.json` (`marks`), written by the rig.
+  The last Hollow Keeper's hall in four lights, the eclipse and how the sun comes back, his throne with him on it and without, the throne as it is thrown, its pieces and those of his armour, his sword as it spins, the lantern on its chain, the black suns that it leaves, the
+  crescents off his blade (thirty-two ways) and the gold ones off Lio's (sixteen), his small suns and the great one, frost, the eclipse that lies on the floor, the flagstones as they leap, and his end: `python3 -m handdrawn.aldric.things` writes
+  `sprites/enemies/hollow-keeper-{ground,sun,throne,thrown,shard,sword,lantern,halfsun,crescent,arc,eclipse,blacksun,frost,blast,quake,end}.png`. How the hall turns from one light into another, the red areas, the lantern's way and the strokes that lie in the air are computed
+  (`game/shaders/hall.gdshader`, `stroke.gdshader`, `spiral.gdshader`, `cuts.gdshader`; on the page in `combat-throne.js`).
 - **Modelled in 3D** ([src/builders/boss_models.py](src/builders/boss_models.py), on `src/lib/sculpt.py`: ellipsoids,
   boxes, cylinders and limbs, rendered from any angle in flat light bands with coloured outlines):
   nobody any more; the Gloom Colossus was the last.
 - **From LPC layers** ([src/builders/boss_people.py](src/builders/boss_people.py), credited in
-  [LPC-CREDITS.md](LPC-CREDITS.md)): the Hollow Keeper in his last stage
-  (villains-and-bosses.md §2; T-visor, frosted gauntlets, the black lantern, the black greatsword, light through the
-  cracks): `hollow-keeper` (Ch 27, helmetless, redrawn 1.5x as the final boss; `…2`
-  rows flaking in phase 2, `…3` barely holding, the light flickering violet and gold).
+  [LPC-CREDITS.md](LPC-CREDITS.md)): nobody any more; the Hollow Keeper of Chapter 27 was the last. All 27 bosses are
+  drawn by hand now.
 
 ## PixelLab pieces
 

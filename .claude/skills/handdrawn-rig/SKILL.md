@@ -956,6 +956,25 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
 - **A test that breaks off has not failed.** One counter-test let a fault through because the check read from a thing that was already gone: the group stopped there, and no line said FAIL. Ask whether it is there first, and count the
   checks of a group. Another looked at the middle of the floor only, and the fault was at its edge.
 
+## Six who run behind Lio, and an old man under his armour (the last Hollow Keeper, 2026-12-28)
+`src/handdrawn/aldric/`: `drawing.py` the figure (the plate of Chapter 12, the face of Chapter 21), `place.py` the hall in four lights, `things.py` the throne, the suns, the sword as it spins, the lantern on its chain, the crescents, the end.
+- **Two figures on one skeleton.** In the last third his armour is gone, so the same poses are drawn once more without it (`b_<action>`), and what he does only then is drawn only so. The coat was under the plate from the first drawing on: one sees its red
+  through the gaps, and nobody has to wonder where it comes from.
+- **A corona is long thin streams of unequal length**, each of them out of a rim of white light. Broad short rays, all alike, were petals. On a dark ground a black thing is its bright rim and nothing else, so his suns, his crescents and the black
+  sun behind his head all have the same: black, white-hot, violet.
+- **Frost is ferns**: branches out of branches, of very different length. As even as a star it was a doily.
+- **Followers are beads on a string.** Each keeps so far behind the one ahead of him; then he is pushed off Lio, off the boss and off his neighbours, and moves only when he is more than 3 px off his place, or all of them tremble. Nobody stands right before
+  Lio. They do one thing one sees and would miss: with Lio's blow a light of theirs flies along, one at a time.
+- **Two things that both aim at Lio take turns.** His sword flies through the hall, and he comes with his fists. Left to chance they came together, and near an edge the sword was back in 0.8 s. Now the sword waits at the edge for as long as his fist needs
+  (`Sword.GAP`), and he lifts his fist only if there is time for it (`back_in`).
+- **Ask of every hit how long it had been red there.** A simple simulated player fights six whole fights, and each hit is logged with that number. A hundred and twenty checks had passed, and the log still showed three faults: the sword on its way home struck whoever
+  stood behind its master, where nothing was red; the first throw left less than half a second; the first black suns burst out of his lantern with no warning at all. Let that player stop striking and run when it is red under him, or he says nothing about the warning.
+- **What is big hides Lio.** The black sun is as wide as three of him. Behind it his outline is drawn on it, as on a boss (`Mirrors.outline`, `cbShows`).
+- **What leaves the field leaves the picture.** The crescents stopped at the hall's lower edge, and the game shows 28 px more below it. Let things fly on until nobody sees them.
+- **Dark is a light that goes along with Lio**, and a small one for each thing that he has to find. What is red is never darkened.
+- **Words stand beside him, on the calm floor**, and at the end over the two of them. The six stand round them in half a circle, open towards us, so that nobody is before the two faces.
+- **Read the story again before you write a number down.** "For three hundred years he has carried all of it" stood in three files. The story says that he died fifty years ago.
+
 ## The fall and the cleansing (gloomhound)
 - **`death`, 8 drawings on ones**: the blow (head snapped up), thrown highest, a hang, one smear down, the crash (chest flat, rump
   and tail still up), the hips slam while the chest bounces, a settle, at rest. The front goes down first, and the forepaws stay
@@ -1175,3 +1194,7 @@ letters, the portcullis, the night, fires, flags and the sound, `poses.rig` tell
   mismatched with the sword on his hand": the Book writes him strong now. 2026-12-28: "The fight should be pure hitting and running, not answering some cliche questions": the offer and everything like it is out, with its eleven drawings a
   view, and nine new ones are in (split 4, drop 5). 99 a view, 792 in all: idle 8, walk 8, dash 3, cut_windup 3, cut 5, back_windup 1, back 5, swing 6, pour_windup 3, pour 4, raise 4, hold 4, fell 6, split 4, drop 5, reel 4, dazed 4,
   kneel 4, form 8, crumble 10. No More Waiting, Your Friends Will Fall, Just Like You, I Can End This Now, I Am Enough.
+- 2026-12-28: the Hollow Keeper of Chapter 27 drawn anew, the last of the 27: 186 drawings a view, 1488 in all (idle 8, walk 8, run 6, cut_windup 2, cut 4, back_windup 1, back 4, fall_windup 2, fall 4, dawn_windup 3, dawn 6, reel 4, all of these also
+  without his armour as `b_`; throw_windup 3, throw 4, e_walk 8, punch_windup 2, punch 4, catch 2, whirl_windup 3, whirl 8, slam 4, lights_windup 3, lights 4, home 3, tear 3, heave 3, hurl 4, break 4; only without it net_windup 3, net 2, sheath 4,
+  call_windup 3, call 4, bring 4), in the game and on the page (cell 168, sixteen pages), and from the front alone as he sits on his throne and as he kneels. A fight of his own: Go Home, Stay Behind Me, Enough Light, It's Late, No More Mornings, I'll Carry
+  It, and six friends who run behind Lio. Waiting for the verdict.

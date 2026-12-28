@@ -137,7 +137,6 @@ var shades: Array = []                                 # its shadow: in its coat
 
 func _ready() -> void:
 	super()
-	suffixes = [""]                                    # (its second half isn't a sheet of its own)
 	speed = 0.0
 	high = 24.0
 	lingers = 5.2                                      # (Ember tries its wings, and lands)

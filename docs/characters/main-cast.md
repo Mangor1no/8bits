@@ -213,7 +213,7 @@ Aldric appears in four forms. They should all read as **the same man**: big fram
 | **Playable notes** | Memory-mode hero. Sprite 26 × 34 (bigger than Lio). Only Human gear equippable until after the ending. After touching the Book (Ch 18), his light changes from gold to **grey-violet** `#8A7AA8`. |
 
 ### Old Aldric — journal and the epilogue light
-- Seen only in Mae's memories and as the freed soul at the end of Arc 9: an old man in a plain brown coat, white beard, the warm face under the statue's idealized one.
+- Seen only in Mae's memories (an old man in a plain brown coat, white beard, the warm face under the statue's idealized one) and as the freed soul at the end of Arc 9, in the Keeper's burgundy coat that he wore under the black armor all along.
 
 ### Aldric's walking sprites
 **`art/src/cast/regions/aldric.py`** (`art/sprites/npc/aldric/young-aldric.png`, `old-aldric.png`; line-up `art/previews/npc/aldric.png`). Same skeleton and actions as the townsfolk (idle, walk, talk in 4 directions).

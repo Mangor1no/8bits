@@ -79,10 +79,10 @@ function ldLoses(e, part) {
   const much = Math.min(Math.round(e.max * part), e.hp - ldLeast(e)); if (much > 0) { e.hp -= much; cb.nums.push({ v: much, x: e.x, y: e.y - 84 * ldTall(), g0: cb.g, el: 'gold', big: true }); } e.flashUntil = cb.g + 66;
 }
 
-// ---- what is said: letter by letter. theirs: that is not him
-function ldSays(x, y, text, holds = 1000, theirs = false) {
+// ---- what is said: letter by letter. theirs: that is not him; there: at just this height
+function ldSays(x, y, text, holds = 1000, theirs = false, there = false) {
   for (const o of ldAll('words')) o.until = cb.g; let w = 0; const at = [...text].map(c => { const q = w; w += c === ' ' ? 4 : LD_LONG[LD_LETTERS.indexOf(c)] + 2; return q; }), g0 = cb.g, n = text.length;
-  const free = q => Math.round(bdHeld(q, CB.L + 6, Math.max(CB.L + 6, CB.R - 6 - w))), y0 = Math.round(y > 43 && y < 88 ? y > 77 ? 88 : 43 : Math.max(16, y)); let x0 = free(x - w / 2);             // (on the white cloth nobody could read it)
+  const free = q => Math.round(bdHeld(q, CB.L + 6, Math.max(CB.L + 6, CB.R - 6 - w))), y0 = Math.round(!there && y > 43 && y < 88 ? y > 77 ? 88 : 43 : Math.max(16, y)); let x0 = free(x - w / 2);             // (on the white cloth nobody could read it)
   if (y0 === 43) { const sit = (cb.party?.there ?? []).map(i => LD_CHAIRS[i]), over = q => sit.some(c => q < c + 11 && q + w > c - 11); if (over(x0)) x0 = sit.flatMap(c => [c + 11, c - 11 - w]).map(free).filter(q => !over(q)).sort((p, q) => Math.abs(p - x0) - Math.abs(q - x0))[0] ?? x0; }                    // and not in the face of whoever sits there
   bdAdd({ party: 'words', text, over: true, until: g0 + n * 90 + holds, draw: ctx => { for (let i = 0; i < n; i++) { const ms = cb.g - g0 - i * 45; if (ms >= 0 && ms <= holds + n * 45 && text[i] !== ' ') blit(ctx, LD_PIC.word, LD_LETTERS.indexOf(text[i]) * 12, theirs ? 14 : 0, 12, 14, x0 + at[i] - 2, y0 + (ms < 60 ? 2 : 0)); } } });
 }

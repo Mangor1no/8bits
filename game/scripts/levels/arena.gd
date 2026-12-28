@@ -90,6 +90,8 @@ func _ready() -> void:
 				boss = HollowVanguard.new()
 			"shadow-lio":
 				boss = ShadowLio.new()
+			"hollow-keeper":
+				boss = LastKeeper.new()
 			_:
 				boss = Boss.new()
 		boss.id = area_id

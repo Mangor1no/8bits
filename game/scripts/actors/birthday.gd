@@ -35,7 +35,7 @@ static func dress(s: Sprite2D, name: String, cell: Vector2i, foot: Vector2i) -> 
 	return s
 
 
-static func say(parent: Node, at: Vector2, what: String, holds := 1100, theirs := false) -> void:
+static func say(parent: Node, at: Vector2, what: String, holds := 1100, theirs := false, there := false) -> void:
 	for w in parent.get_tree().get_nodes_in_group("words"):
 		w.queue_free()
 	var w := Words.new()
@@ -48,7 +48,7 @@ static func say(parent: Node, at: Vector2, what: String, holds := 1100, theirs :
 		w.at.append(x)
 		x += 4 if ch == " " else int(LONG[LETTERS.find(ch)]) + 2
 	var y := maxf(16.0, at.y)
-	if y > 43.0 and y < 88.0:                          # (on the white cloth nobody could read it)
+	if y > 43.0 and y < 88.0 and not there:            # (on the white cloth nobody could read it)
 		y = 88.0 if y > 77.0 else 43.0
 	var free_ := func(left: float) -> float: return clampf(left, Stage.LEFT + 6.0, maxf(Stage.LEFT + 6.0, Stage.RIGHT - 6.0 - x))
 	var x0: float = free_.call(at.x - x / 2.0)

@@ -9,8 +9,8 @@
 | Story idea | How the game shows it |
 |---|---|
 | Aldric walked this road alone; Lio doesn't | The march into the Night: the camera pulls back and back to show **thousands** of lanterns behind Lio. |
-| The Book's offer is real temptation | The player gets an actual choice: a huge button **ACCEPT THE BOOK** with an absurd power boost. Pressing it plays a vision and then rewinds. Only **Refuse** moves forward. |
-| Together is stronger than any deal | In the final fight, every Beacon, companion passive and the full Concord bonus stack up on screen into the **biggest number in the game**, bigger than the Book's offer. |
+| The Book's offer is real temptation | It takes the shape of what Lio would be: grown up, strong, in black, and alone. No button and no question; Lio answers with his sword, and six lamps behind him. |
+| Together is stronger than any deal | In the final fight six friends run behind Lio, and **with each of his blows one of their lights flies along**. In the dark he finds them again, one after the other, and with each it grows lighter. |
 | Aldric is warm again | Lio takes his hand at the end, and the frost on Aldric's gauntlet **melts**. |
 | Aldric finally belongs | After the credits, Memory-mode Aldric's companion slots unlock: *"Everyone offered."* |
 
@@ -127,22 +127,25 @@
 > **LIO**: I know. I'm asking for you.
 
 ### Boss — The Hollow Keeper (three phases)
-**Phase 1 — The Sword (100–66%)**
-`[SHOW]` He uses the Dawnbreaker Cut. Lio answers with the same move. Two arcs, black and gold.
+*(Hitting and running from the first blow to the last. Nobody stops it to talk, and nothing in it is a question. Every move is something he says: GO HOME. STAY BEHIND ME. ENOUGH LIGHT. IT'S LATE. NO MORE MORNINGS. I'LL CARRY IT.)*
 
-> **THORGA**: Shields!
+**Phase 1 — The Sword (100–75%)**
+`[SHOW]` He gets up from the throne and comes down the steps. Lio's six friends run behind him in a line, one after the other, and with Lio's blows their lights fly, too. Black crescents off the old man's blade cut right through the hall. Then he throws the sword, and it flies on from edge to edge by itself, and he comes with his bare fists. Where they come down it is white with frost.
 
-**Phase 2 — The Black Lantern (66–33%)**
-`[SHOW]` The arena goes dark. Only Flick's light remains. Then Coralie starts to sing, and light returns around her, then around everyone.
+**Phase 2 — The Black Lantern (75–40%)**
+> **HOLLOW KEEPER**: Enough.
 
-**Phase 3 — The Concord Light (33–0%)**
-`[SHOW]` Six Beacon beams pour into Flick. On screen, every bonus stacks up one by one — six Beacons, six companions, the Concord Set — into a single number. It's **bigger than the Book's +9,999%**.
+`[SHOW]` He tears his own throne out of the floor and throws it. The sun goes out. Only Flick's light remains, and somewhere in the dark lie six small ones. Lio runs, and whoever he runs past is behind him again; with each it grows lighter. The black lantern goes round on its long chain.
+
+**Phase 3 — The Concord Light (40–0%)**
+`[SHOW]` His armor bursts, and under it is an old man in a Keeper's coat. From all round the hall the Six Peoples send their light into Flick.
 
 > **WREN**: Now, Lio!
-> **LIO**: Left foot forward.
+
+`[SHOW]` Two arcs, black and gold: from here on light flies off Lio's sword as well. At last the old man brings the black sun down out of the sky, to carry it himself, as he has always done. Behind it is the morning.
 
 ### After the boss
-`[SHOW]` The black armor cracks and falls away like burnt paper. Kneeling in the light: an old man in a plain coat, the statue's face, but warm. His light flickers between grey-violet and gold.
+`[SHOW]` He goes down on his knee, and the black sun breaks. Kneeling in the light: an old man in a Keeper's worn coat, the statue's face, but warm. His light flickers between grey-violet and gold. The six stand round the two of them.
 
 > **ALDRIC**: …Flick.
 > **FLICK**: Hey, big guy. You took your time.

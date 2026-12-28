@@ -10,8 +10,8 @@
     previews/enemies/<boss>.gif  every animation (columns) in every direction (rows)
 
 Where they come from (docs/characters/bestiary-art.md has every boss's references, design and animations):
-  art/handdrawn/      drawn by hand in Pixelorama (handdrawn_assets.py): the Gloomhound, the Thornmother, the Shade Sentinel, the
-                      Bramblebeast, the Mirror Knight, Shadowed Pip, the Lost Caravan and the Siren, ahead of any below
+  art/handdrawn/      drawn by hand in Pixelorama (handdrawn_assets.py): all 27 of them since 2026-12-28, ahead of any below, which
+                      is what they were before
   boss_rig.py         drawn on the rig (parts placed in 3D, turned to each view, drawn back to front at the cast's
                       pixel size): the Gloomhound, the Thornmother, the Bramblebeast, the Avalanche Troll, the Cinder
                       Golem, the Echo, the Thornwall, the Codex, the Night Herald, the Shade Sentinel, Shadowed Pip,
