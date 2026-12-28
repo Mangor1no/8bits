@@ -278,13 +278,6 @@ EFFECTS = [
            segments={'loop': [0, 6]}, notes='on the ground where the arrows fall, while they fall'),
     Effect('venom-cloud', 'Venom cloud', 'pixellab', 0, (96, 72), (48, 48), place='target-ground', fps=10,
            notes='on the ground where the Venom Arrow hit: loop for 4 s, then the end'),
-    Effect('mine-armed', 'Clockwork mine (armed)', 'pixellab', 0, (32, 24), (16, 18), place='target-ground',
-           fps=8,
-           notes='where each clockwork mine lands: the start once, then the loop until it blows up '
-                 '(projectiles.json: mine-blast)'),
-    Effect('fire-line', 'Firebrand fire line', 'pixellab', 0, (40, 28), (20, 22), place='left-behind', fps=12,
-           notes="along the Firebrand Bolt's path, one every 2 tiles (each is a 1 tile strip): loop for 3 s; "
-                 'enemies in it take Burn'),
     Effect('sanctuary-bell', 'Sanctuary Bell', 'pixellab', 0, (112, 136), (56, 110), place='target-ground', fps=16,
            notes='frames 0-3 the bell falls, 4-9 it lands and rings (play these again for every ring), 10-13 it '
                  'stands: hold the last frame while it lasts'),
@@ -379,17 +372,20 @@ ARTS = [
     Art('tempest', 'Tempest', 'Mage Affinity (Merfolk)', 'staff', 'cast',
         notes='the field goes dark, a storm cloud comes in over it (volt-cloud-*); bolts on every enemy and round '
               'them over 1.6 s, volt-land where each comes down'),
-    # Artificer (crossbow): burning and minions
-    Art('bellows-bomb', 'Bellows Bomb', 'Artificer I', 'crossbow', 'attack', projectiles=['bellows-bomb'],
-        notes='lobbed from the crossbow (its spawn point); bomb-blast, 3 Burn'),
+    # Artificer (crossbow): burning and minions. His fire is pixelfx's (forge-*); what he builds is drawn by
+    # handdrawn/forge.py (the summons in arts.json); bolts and flames on whoever burns by the game (page/js/combat-forge.js)
+    Art('bouncing-bomb', 'Bouncing Bomb', 'Artificer I', 'crossbow', 'third', summon='forge-bomb',
+        notes='shot out of the crossbow in a lob (forge-burst); spin-0, then a spin and a bounce hotter each time '
+              '(forge-bounce on the ground), forge-boom where it goes off'),
     Art('ballista-turret', 'Ballista Turret', 'Artificer II', 'crossbow', 'cast', projectiles=['ballista-bolt'],
         summon='ballista-turret',
-        notes='built 1 tile in front of Lio; turns to face its target and fires a ballista-bolt every 1.5 s '
-              'for 12 s (each bolt applies 1 Burn), then breaks'),
-    Art('clockwork-mines', 'Clockwork Mines', 'Artificer III', 'crossbow', 'cast', ['mine-armed'], ['clockwork-mine'],
-        notes='on the release frame Lio tosses 5 mines from his hand, a spread over the target area (2.5 tiles); '
-              'each plays mine-armed where it lands and blows up (mine-blast: 2 Burn within 1 tile) when an '
-              'enemy comes within half a tile, or after 10 s'),
+        notes='builds itself (build) 1.5 tiles in front of Lio; turns to face its target and fires a ballista-bolt '
+              'every 0.8 s for 12 s (fire: the bolt leaves with its first drawing, forge-snap at its muzzle; each bolt '
+              'applies 1 Burn), then folds up (fold). A rope of fire, drawn by the game, joins two'),
+    Art('chain-mines', 'Chain Mines', 'Artificer III', 'crossbow', 'back', summon='forge-mine',
+        notes='on the release frame 5 mines fly out of the crossbow in a lob (toss), a cluster on the target; each lands '
+              '(land), waits (idle), and when it goes its lid springs up (blow): forge-mine, and fuses run along the '
+              'ground to the ones next to it'),
     Art('forge-golem', 'Forge Golem', 'Artificer Affinity (Dwarves)', 'crossbow', 'cast', summon='forge-golem',
         notes='rises out of a molten pool beside Lio, fights for 15 s, then crumbles'),
     # Story Arts (any weapon)

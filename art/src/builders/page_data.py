@@ -29,8 +29,6 @@ def page_data():
             'spawns': load('hero', 'projectile-spawns.json'), 'points': load('hero', 'points.json')}
     if os.path.exists(out('sprites', 'fx', 'vfx.json')):
         data['vfx'] = load('fx', 'vfx.json')
-    if os.path.exists(out('sprites', 'fx', 'craftpix.json')):          # CraftPix effects (build.py craftpix)
-        data.setdefault('vfx', {'effects': {}})['effects'].update(load('fx', 'craftpix.json')['effects'])
     if os.path.exists(out('sprites', 'enemies', 'shadows.json')):       # the shadows (build.py craftpix)
         data['shadows'] = load('enemies', 'shadows.json')
     if os.path.exists(out('sprites', 'enemies', 'bosses.json')):        # the bosses (build.py bosses)

@@ -223,7 +223,8 @@ want the Archer to move even less, it becomes a **Sidestep** (a short roll sidew
   starlight, with the stars it leaves behind on its way (`sky-*`, `page/js/combat-stars.js`).
 - **Mage:** Undertow and Tidal Ring are new effects (Maelstrom's pool could be a base). (Of the time before he was Arcane. Since 2026-12-28 all he does is
   lightning with a look of its own: `volt-*`, `page/js/combat-volt.js`.)
-- **Artificer:** the mine reuses `clockwork-mine`; a reload "crank" needs only a sound and a pause.
+- **Artificer:** the mine reuses `clockwork-mine`; a reload "crank" needs only a sound and a pause. Since 2026-12-28 he winds the string back himself, his
+  mine, bomb, charge and turret are drawn by hand (`handdrawn/forge.py`), and all he shoots is fire with a look of its own: `forge-*`, `page/js/combat-forge.js`.
 - **Sandbox:** melee classes no longer step in on their own. Only the Assassin and the Breaker
   move in a combo.
 

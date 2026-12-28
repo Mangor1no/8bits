@@ -5,7 +5,7 @@ import math
 from handdrawn.doubt.drawing import ball, hose, loft, rod
 from lib.plate import Frame, cross, dot, ring, turned, unit
 
-from .skeleton import DEPTH, VIEWS, heading, staged
+from .skeleton import CRANK, DEPTH, VIEWS, heading, lying_open, staged
 
 BITS = 'string', 'arrow', 'point'                    # of a bow, besides its limbs and its grip: the string and an arrow's shaft are a pixel thin and have no line round them
 
@@ -439,6 +439,79 @@ def ribbon_(e, pose, name, q, snap):
         e.lay('guard', hose(e, pts, [(.45, .8), (.45, .95), (.45, .9), (.4, .6)], side, snap, n=8), lambda s: 'uvw'[sum(s.light > t for t in (0, .5))])
 
 
+# ---- a crossbow: his right fist is behind its trigger, the left one under its front, at its string or on its winch
+CROSSBOWS = {                                       # from his fist to the bow at its front, and to its butt; half its span; how far its tips lie back; how thick a limb is in the middle and at its tip; how far ahead of his fist the nut is
+    'hand-crossbow': (7.8, 3.2, 7.0, 3.4, 1.05, .7, 1.7), 'windlass-crossbow': (9.8, 6.2, 8.2, 3.8, 1.15, .75, 2.0), 'arbalest': (10.6, 6.8, 8.8, 4.1, 1.4, .9, 2.2)}
+STOCK = {'hand-crossbow': '-=+', 'windlass-crossbow': 'äåæ', 'arbalest': '¡¬¯'}
+brass = lambda s: '^' if s.light > .45 else '>' if s.light > -.15 else '<'
+iron = lambda s: '¡¬¯¨'[sum(s.light > t for t in (-.1, .3, .76))]
+ember = lambda s: '°±²³'[sum(s.light > t for t in (-.4, -.05, .4))]
+
+
+def crossbow(e, pose, kind):
+    front, butt, half, back, thick, thin, nut = CROSSBOWS[kind]
+    if pose.dropped:                                # on the ground, its upper side up
+        snap, at, way, g = lying(e, pose, 1.3)
+        g, n = tuple((-1.35 if dot(g, (e.v.s, -e.v.c, 0)) < 0 else 1.35) * v for v in g), (0, 0, 1)
+    else:
+        q, way = pose.palm(), pose.blade()
+        (g, n), snap = lying_open(pose.yaw, way), e.spot(q)
+        at = lambda d: tuple(p + d * v for p, v in zip(q, way))
+    off = lambda d, k, up=0.0: tuple(p + k * a + up * b for p, a, b in zip(at(d), g, n))
+    wood, end = STOCK[kind], front + butt
+
+    def stock(s):
+        k = s.t - butt                              # from his fist
+        if abs(k - front + 2.2) < .65:
+            return brass(s)
+        if kind == 'arbalest' and -2.6 < k < 2.2:   # its grip is wound with red leather
+            return 'tu'[s.light > .1]
+        return wood[sum(s.light > t for t in (-.15, .4))]
+    pose.lines = [(at(-butt), at(front + .3))]
+    e.lay('grip', rod(e, at(-butt), at(front + .3), ((0, 1.3), (.45 * butt / end, 1.7), ((butt - 1.7) / end, .85), ((butt + 1.3) / end, .85), ((butt + 2.4) / end, 1.15), (.92, 1.1), (1, .95)), snap, n=10), stock)
+    # its bow, bent back; the more so when the string is drawn
+    pull, tight = pose.span, 1 - .06 * pose.span
+    pts = [off(front - (back + 1.2 * pull) * abs(u) ** 1.9, u * half * tight) for u in (i / 7 - 1 for i in range(15))]
+    paint = {'hand-crossbow': lambda s: 'äåæ'[sum(s.light > t for t in (-.4, .05))], 'windlass-crossbow': iron, 'arbalest': lambda s: '^' if s.t < .07 or s.t > .93 else iron(s)}[kind]
+    e.lay('blade', hose(e, pts, [(r, r) for u in (abs(i / 7 - 1) for i in range(15)) for r in [thick + (thin - thick) * u]], n, snap, n=8), paint)
+    e.lay('guard', rod(e, off(front - .9, -1.2), off(front - .9, 1.2), ((0, 1.35), (1, 1.35)), snap, n=8), brass)               # and what binds it to the stock
+    if kind == 'arbalest':
+        loop = [(-.2, -2.0), (1.6, -2.1), (2.9, -1.2), (3.2, 0), (2.9, 1.2), (1.6, 2.1), (-.2, 2.0)]
+        e.lay('guard', hose(e, [off(front + a, b) for a, b in loop], [(.55, .55)] * 7, n, snap, n=8), iron)
+    winch(e, pose, kind, off, snap)
+    rest = front - back - 1.2 * pull
+    middle = off((front - back) + (nut - front + back) * pull, 0, 1.0)
+    pose.lines += [*zip(pts, pts[1:])]
+    for tip in (pts[0], pts[-1]):
+        pose.lines.append((tip, middle if pull > .05 else off(rest, 0, 1.0)))
+        thread(e, *pose.lines[-1], 'string', lambda t: 'ã', snap)
+    if pose.arrow in ('string', 'brand'):
+        bolt(e, lambda d: off(d, 0, 1.05), nut + .4, front + 3.0, snap, pose.glow)
+    if pose.arrow == 'charge':                      # a round charge sits on its front: red, a band of brass, and a fuse
+        c = off(front + .8, 0, 1.4)
+        e.lay('point', ball(e, c, 2.75, snap), lambda s: brass(s) if abs(dot(s.n, way)) < .24 else 'óô'[s.light > .1] if s.light < .72 else 'Y')
+        e.lay('point', rod(e, tuple(p + 2.3 * u for p, u in zip(c, unit(tuple(a + b for a, b in zip(g, n))))), tuple(p + 4.0 * u for p, u in zip(c, unit(tuple(a + .8 * b + .3 * w for a, b, w in zip(g, n, way))))), ((0, .6), (.6, .6), (.62, .9 + .5 * pose.glow), (1, .7 + .4 * pose.glow)), snap, n=8), lambda s: 'E' if s.t < 1.0 else '³' if s.light > -.2 else '²')
+
+
+def bolt(e, at, a, b, snap, glow=0.0):
+    """What it shoots is short and stout: a steel head, a shaft, and two red vanes. As he winds it, it begins to glow, from its head on."""
+    hot = lambda s, ch, k: ember(s) if glow > k else ch
+    e.lay('point', rod(e, at(a + 1.6), at(b - 2.2), ((0, .62), (1, .62)), snap, n=8), lambda s: hot(s, 'ñò'[s.light > .1], .8))
+    e.lay('point', rod(e, at(b - 3.0), at(b + .5), ((0, .9), (.25, 1.3), (.6, .95), (1, .1)), snap, n=8), lambda s: hot(s, '{' if s.light > .4 else ']' if s.light > -.1 else '(', .2))
+    e.lay('point', rod(e, at(a), at(a + 2.6), ((0, 1.15), (.7, 1.15), (1, .5)), snap, n=8), lambda s: 'õ' if 1.0 < s.t < 1.6 else 'ô' if s.light > .1 else 'ó')
+
+
+def winch(e, pose, kind, off, snap):
+    """A wheel of brass by its butt, and a crank that he turns to draw it."""
+    back, long = CRANK[kind]
+    t = math.radians(205 if pose.crank is None else pose.crank)
+    e.lay('guard', rod(e, off(-back, 0, .7), off(-back, 0, 1.75), ((0, 1.7), (.6, 1.85), (1, 1.5)), snap, n=10), lambda s: brass(s) if s.cap and math.hypot(s.p[0], s.p[1]) < .8 else iron(s))
+    a, b = off(-back, 0, 2.0), off(-back + long * math.cos(t), long * math.sin(t), 2.0)
+    e.lay('guard', rod(e, a, b, ((0, .6), (1, .6)), snap, n=8), iron)
+    if pose.crank is None:
+        e.lay('guard', ball(e, b, .95, snap, n=8), lambda s: 'w' if s.light > .3 else 'v' if s.light > -.3 else 'u')
+
+
 def mid(a, b, t=.72):
     return tuple(p + (q - p) * t for p, q in zip(a, b))
 
@@ -451,6 +524,8 @@ def stick(kind):
         return 2.6, DAGGERS[kind][0] + 2.1, 0, 0
     if kind in STAVES:
         return FOOT, TOP + 2.6, TOP, 2.4
+    if kind in CROSSBOWS:
+        return CROSSBOWS[kind][1], CROSSBOWS[kind][0] + 3.4, CROSSBOWS[kind][0], CROSSBOWS[kind][2]
     long, butt, past, _ = HEAVY[kind]
     return butt, long + past, long, {'mallet': 4.4, 'warhammer': 5.0, 'great-maul': 5.4, 'great-axe': 7.0}.get(kind, 6.0)
 
@@ -468,5 +543,7 @@ def lay(e, pose):
                 dagger(e, pose, pose.holds, side)
     if pose.holds in BOWS and 'blade' not in pose.gone:
         bow(e, pose, pose.holds)
+    if pose.holds in CROSSBOWS and 'blade' not in pose.gone:
+        crossbow(e, pose, pose.holds)
     if pose.holds in SHIELDS:
         shield(e, pose)

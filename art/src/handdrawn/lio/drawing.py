@@ -410,7 +410,7 @@ LEAST = (3, 'edcba'), (3, 'srqpn'), (3, 'KJIHG'), (3, 'xwvut'), (2, 'mlkj'), (3,
 
 
 def layers(draw, pose, dark=DARK):
-    got = compose([p for p in draw(pose) if p], dark, seal=6, least=LEAST)
+    got = compose([p for p in draw(pose) if p], dark, seal=6, least=LEAST, open=('string',) if pose.kit == 'crossbow' else ())
     solid = Image.new('L', got[0][1].size)
     for _, _, mk in got:
         solid = ImageChops.lighter(solid, mk)

@@ -212,10 +212,10 @@ def orb(f, o, r, cols, ink=None):
 # ---------------------------------------------------------------------------
 class Projectile:
     def __init__(self, name, title, owner, draw, frames, size=32, lead=0, dirs=16, fps=12,
-                 speed=10, impact=None, pierce=False, arc=0.0, fixed_dir=None, notes='', chain=0, vfx=None):
-        # draw is a drawing function, or 'pixellab': the frames come from src/pixellab/<name>
+                 speed=10, impact=None, pierce=False, arc=0.0, fixed_dir=None, notes='', chain=0, vfx=None, sheet=None):
+        # draw is a drawing function, or 'pixellab': the frames come from src/pixellab/<name>; or 'drawn': they lie on that sheet (handdrawn/forge.py)
         self.name, self.title, self.owner, self.draw = name, title, owner, draw
-        self.chain, self.vfx = chain, vfx          # vfx: an effect of vfx.json that runs along the ground in place of the sheet
+        self.chain, self.vfx, self.sheet = chain, vfx, sheet          # vfx: an effect of vfx.json that runs along the ground in place of the sheet
         self.frames, self.size, self.lead, self.dirs, self.fps = frames, size, lead, dirs, fps
         self.speed, self.impact, self.pierce, self.arc = speed, impact, pierce, arc
         self.fixed_dir, self.notes = fixed_dir, notes
@@ -224,6 +224,9 @@ class Projectile:
         return DIRS16 if self.dirs == 16 else [self.fixed_dir or 0.0]
 
     def frame(self, deg, i):
+        if self.sheet:
+            from builders.common import out
+            return Image.open(out('sprites', 'fx', self.sheet)).convert('RGBA').crop((i * self.size, 0, (i + 1) * self.size, self.size))
         if self.draw == 'pixellab':
             return pixellab.projectile_frame(self.name, i, deg, self.size, self.lead)
         f = Frame((self.size, self.size))
@@ -373,8 +376,11 @@ IMPACTS = {imp.name: imp for imp in [
 PROJECTILES = [
     Projectile('arrow', 'Arrow', 'Archer: basic attack (bow)', 'pixellab', 2, lead=7, speed=18,
                impact='arrow-hit'),
-    Projectile('bolt', 'Crossbow bolt', 'Artificer: basic attack (crossbow)', 'pixellab', 2, lead=6,
-               speed=14, impact='bolt-hit'),
+    Projectile('bolt', 'Crossbow bolt', 'Artificer: combo hits 1 and 2, half charge (crossbow)', 'pixellab', 2, lead=6,
+               speed=20, impact='bolt-hit'),
+    Projectile('scatter-charge', 'Scatter Charge', 'Artificer: combo finisher (crossbow)', 'drawn', 8, size=24, lead=0, dirs=1,
+               fps=16, speed=15, impact='bomb-blast', sheet='../summons/forge-charge.png',
+               notes='it turns over on a burning fuse, and goes off on whoever it meets or where it comes down'),
     Projectile('arcane-bolt', 'Arcane bolt', 'Mage: combo hit 1 and half charge (staff)', draw_arcane_bolt, 4,
                lead=6, speed=20, impact='arcane-hit'),
     Projectile('arcane-spark', 'Spark Fan', 'Mage: combo hit 2 (staff)', draw_arcane_spark, 2, lead=4, speed=18,
@@ -407,8 +413,8 @@ PROJECTILES = [
                speed=26, impact='comet-burst', pierce=True,
                notes='across the whole screen, through everything'),
     Projectile('firebrand-bolt', 'Firebrand Bolt', 'Artificer: full charge (crossbow)', 'pixellab', 12, size=72,
-               lead=33, speed=14, fps=15, impact='flare-hit', pierce=True,
-               notes='6 tiles through everything; fire-line (arts.json) burns along its path for 3 s'),
+               lead=33, speed=20, fps=15, impact='flare-hit', pierce=True,
+               notes='8 tiles through everything; the ground catches fire under it and burns for 3 s (forge-line)'),
     Projectile('dawn-hook', 'Chain of Dawn', 'Knight Art I', 'pixellab', 4, size=32, lead=12, fps=15, speed=20,
                impact='light-hit',
                notes='the barbed head of a chain of light: 5 tiles, hooks the first enemy and yanks it to him (a big '
@@ -417,18 +423,11 @@ PROJECTILES = [
                impact='light-hit',
                notes='thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies '
                      'back to him; it spins, so it looks the same every way it flies'),
-    Projectile('clockwork-mine', 'Clockwork mine', 'Artificer Art III', 'pixellab', 6, size=24, lead=0, dirs=1,
-               speed=9, arc=1.5, impact='mine-blast',
-               notes='5 tossed from his hand in a lob, a spread over the target area; where each lands the game '
-                     'plays mine-armed (arts.json); it blows up in a mine-blast when an enemy comes within half a tile'),
-    Projectile('bellows-bomb', 'Bellows Bomb', 'Artificer Art I', 'pixellab', 8, lead=0, dirs=1, speed=7,
-               impact='bomb-blast', arc=1.5,
-               notes='lobbed: rises about 1.5 tiles and lands on the target; the game draws its ground shadow'),
     Projectile('spirit-fox', 'Spirit fox', 'Assassin Affinity Art (Beastkin): Pack Hunt', 'pixellab', 4,
                size=48, lead=10, speed=13, impact='fox-hit', pierce=True,
                notes='three dash through, a beat apart, from behind Lio along the aim'),
     Projectile('ballista-bolt', 'Ballista bolt', 'Artificer Art II (the turret fires it)', 'pixellab', 2,
-               size=48, lead=9, speed=15, impact='ballista-hit', pierce=True),
+               size=48, lead=9, speed=20, impact='ballista-hit', pierce=True),
 ]
 BY_NAME = {p.name: p for p in PROJECTILES}
 
@@ -459,7 +458,7 @@ def catalogue():
         'anchor': 'frame centre = the projectile position; the head is `lead` px ahead of it',
         'speed_units': 'tiles per second (a tile is 16 px)',
         'projectiles': {p.name: {
-            'title': p.title, 'used_by': p.owner, 'sheet': f'projectiles/{p.name}.png',
+            'title': p.title, 'used_by': p.owner, 'sheet': p.sheet or f'projectiles/{p.name}.png',
             'frame': [p.size, p.size], 'frames': p.frames, 'fps': p.fps, 'rows': len(p.angles()),
             'fixed_dir': p.fixed_dir, 'lead': p.lead, 'speed': p.speed, 'pierce': p.pierce,
             'chain': p.chain or None, **({'vfx': p.vfx} if p.vfx else {}),

@@ -7,6 +7,8 @@ from builders.common import out
 
 def build():
     for p in projectiles.PROJECTILES:
+        if p.sheet:                                 # it lies on one that is drawn already
+            continue
         projectiles.projectile_sheet(p).save(out('sprites', 'fx', 'projectiles', f'{p.name}.png'))
     for imp in projectiles.IMPACTS.values():
         projectiles.impact_sheet(imp).save(out('sprites', 'fx', 'impacts', f'{imp.name}.png'))

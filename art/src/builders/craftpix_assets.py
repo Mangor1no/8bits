@@ -1,20 +1,14 @@
-"""Art built from CraftPix freebie packs: the temple arena and some effects.
+"""Art built from a CraftPix freebie pack: the temple arena.
 
 The packs themselves stay out of the repo (their licence forbids handing the raw files on): they live, unzipped,
 in the git-ignored art/vendor/craftpix/ (see art/README.md). This builds only finished game art from them:
   sprites/arena/temple.png, temple-dusk.png         the arena: floor, back wall and what stands round it (lib/wide.py)
   sprites/arena/column-{a,b}[-dusk].png             the two broken columns that stand in for the pillars
-  sprites/fx/craftpix/*.png, sprites/fx/craftpix.json   effects from the explosion pack, halved to our scale,
-                                                    in vfx.json's format (the page plays them like pixelfx's):
-                                                    the bomb and venom bursts
 """
 import colorsys
-import glob
-import json
 import math
 import os
 import random
-import re
 
 from PIL import Image
 
@@ -135,78 +129,8 @@ def _temple():
         _dusk(col).save(out('sprites', 'arena', f'column-{n}-dusk.png'))
 
 
-FX = [
-    ('cp-bomb', 'Circle_explosion', 16, None,
-     'The Artificer\'s big bomb: a star flash, a fireball that cools to a ring of smoke (CraftPix explosion pack).'),
-    ('cp-venom-burst', 'Explosion_gas_circle', 14, 0.21,
-     'Venom Bloom contagion: a ring of venom gas bursting out of the fallen enemy (CraftPix explosion pack).'),
-]
-
-
-def _half(im):
-    """Half size, keeping it pixel art: each 2 x 2 block becomes its commonest opaque colour, else its
-    darkest (so outlines survive); a block that is mostly clear stays clear."""
-    w, h = im.width // 2, im.height // 2
-    src, res = im.load(), Image.new('RGBA', (w, h))
-    px = res.load()
-    for y in range(h):
-        for x in range(w):
-            op = [c for c in (src[2 * x + i, 2 * y + j] for i in (0, 1) for j in (0, 1)) if c[3] > 40]
-            if len(op) < 2:
-                continue
-            px[x, y] = max(set(op), key=op.count) if len(set(op)) < len(op) else min(op, key=lambda c: sum(c[:3]))
-    return res
-
-
-def _hue(im, target, amt=0.85):
-    im = im.copy()
-    px = im.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b, a = px[x, y]
-            if a:
-                h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-                h = (h + (((target - h + 0.5) % 1) - 0.5) * amt) % 1
-                r, g, b = colorsys.hsv_to_rgb(h, s, v)
-                px[x, y] = (round(r * 255), round(g * 255), round(b * 255), a)
-    return im
-
-
-def _effects():
-    src = os.path.join(VENDOR, 'explosions', 'PNG')
-    effects = {}
-    for name, folder, fps, hue, desc in FX:
-        files = sorted(glob.glob(os.path.join(src, folder, folder + '[0-9]*.png')),
-                       key=lambda f: int(re.findall(r'(\d+)\.png$', f)[0]))
-        frames = [_half(Image.open(f).convert('RGBA')) for f in files]
-        if hue is not None:
-            frames = [_hue(f, hue) for f in frames]
-        box = None
-        for f in frames:
-            b = f.getbbox()
-            if b:
-                box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
-        fw, fh = box[2] - box[0], box[3] - box[1]
-        sheet = Image.new('RGBA', (fw * len(frames), fh))
-        for k, f in enumerate(frames):
-            sheet.alpha_composite(f.crop(box), (k * fw, 0))
-        sheet.save(out('sprites', 'fx', 'craftpix', f'{name}-front.png'))
-        cx, cy = frames[0].width // 2, frames[0].height // 2       # the blast's middle: on the ground point
-        effects[name] = {'name': name, 'frame': [fw, fh], 'anchor': [cx - box[0], cy - box[1]],
-                         'frames': len(frames), 'fps': fps, 'loop': False, 'duration': len(frames) / fps,
-                         'dirs': None, 'cols': len(frames), 'rows_per_dir': 1,
-                         'sheets': {'front': f'craftpix/{name}-front.png'}, 'light_scale': 1, 'cues': {},
-                         'place': 'ground', 'desc': desc}
-    with open(out('sprites', 'fx', 'craftpix.json'), 'w') as fh:
-        json.dump({'effects': effects}, fh, indent=1)
-
-
 def build():
     if not os.path.isdir(os.path.join(VENDOR, 'ruined-temple')):
         print(f'craftpix: skipped, the packs are not in {VENDOR} (see art/README.md)')
         return
     _temple()
-    if os.path.isdir(os.path.join(VENDOR, 'explosions')):
-        _effects()
-        from builders import page_data
-        page_data.page_data()                       # the page reads the effects from page-data.js

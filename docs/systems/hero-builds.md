@@ -232,7 +232,7 @@ Each class changes Lio's battle stance and attack animation, and his overworld s
 | Assassin | Low stance, dashes through enemies, orange bleed slashes; red flames when the rush is on |
 | Archer | Stands back, fires silver arrows, crits leave star sparkles; green venom clouds |
 | Mage | Staff raised, violet bolts and sparks, lightning leaping between enemies, bolts falling out of the sky onto rune rings, a crackling orb dragging them in, a black sky full of lightning |
-| Artificer | Crossbow bolts, a turret beside him, ember bombs, brass mines blinking on the ground, burning ground |
+| Artificer | Bolts that burn as they fly, a turret that builds itself beside him, a bomb that glows hotter with every bounce, iron mines ticking on the ground, burning ground |
 
 ---
 
@@ -437,7 +437,7 @@ Static hit **Overloads** it (the Mage's reaction, below). Element damage and Ele
 | **Crash** | A Breaker knockback drives an enemy into another enemy or a wall | Both take 60% of the hit again and are stunned 0.5 s |
 | **Bloodlet** | An Assassin finisher or Pounce hits an enemy with 5 Rend | All its Rend bursts at once, +50% |
 | **Starburst** | Starshot or Comet Draw hits a Marked enemy | +60% damage, consumes Mark; 3 starlight shards split off (60% each) |
-| **Overheat** | An Artificer finisher or Firebrand Bolt hits an enemy with 8+ Burn | It explodes (200% within 1.5 tiles); half its Burn jumps to everything caught |
+| **Overheat** | An Artificer finisher or Firebrand Bolt hits an enemy with 8+ Burn | It explodes (200% within 3 tiles); half its Burn jumps to everything caught |
 | **Floe** | Frost hits a Soaked enemy | Freezes at 2 Chill stacks instead of 5 |
 | **Conduct** | Arcane hits a Soaked enemy | Lightning runs through the water: every Soaked enemy within 3 tiles takes 40% of the hit and 1 Static |
 | **Steam** | Ember + Soak | Area cloud that Dazzles |

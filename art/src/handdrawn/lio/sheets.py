@@ -23,8 +23,8 @@ W, H, AX, AY = 64, 56, 32, 46
 COLS = 20
 ROWS = ['down', 'side-left', 'side', 'up', 'down-side-left', 'down-side', 'up-side-left', 'up-side']
 WHERE = {'idle': (0, 0), 'step': (0, 10), 'run': (1, 0), 'back': (1, 10), 'attack': (2, 0), 'third': (2, 10), 'run_attack': (3, 0), 'run_back': (3, 10), 'hurt': (4, 0), 'run_third': (4, 10), 'death': (5, 0), 'hold': (5, 10), 'cast': (6, 0), 'run_cast': (6, 10)}
-WEAPONS = {'sword': ['plain-sword'], 'knight': ['arming-sword', 'broadsword', 'longsword'], 'heavy': list(gear.HEAVY), 'daggers': list(gear.DAGGERS), 'bow': list(gear.BOWS), 'staff': list(gear.STAVES)}
-DONE = ('knight', 'heavy', 'daggers', 'bow', 'staff')                                # drawn anew; the old hero (art/src/hero) still has the others
+WEAPONS = {'sword': ['plain-sword'], 'knight': ['arming-sword', 'broadsword', 'longsword'], 'heavy': list(gear.HEAVY), 'daggers': list(gear.DAGGERS), 'bow': list(gear.BOWS), 'staff': list(gear.STAVES), 'crossbow': list(gear.CROSSBOWS)}
+DONE = ('knight', 'heavy', 'daggers', 'bow', 'staff', 'crossbow')                                # drawn anew; the old hero (art/src/hero) still has the others
 FACES, STYLES = ('male', 'female'), ('short', 'long', 'bob', 'buzz', 'ponytail', 'spiky')
 HELD = {'blade', 'guard', 'grip', 'shield', 'left blade', 'left guard', 'left grip', *gear.BITS}
 SAME = set('oijklmnpqrstuvwx')                      # tones that no rank changes: his skin, his hair, the scarf
@@ -70,7 +70,7 @@ def hair(view, pose, style):
 def held(view, pose):
     """What he holds: all of it, and what of it is before him."""
     pose = views.fitted(view, pose)
-    tones = set('()[]{<>^-=+!@#$%tuGHoàáâãäåæèéêìíîðñòóôõ' + 'çëïöøùúûü¢£¤¥¦§©ª«®»vw' * (pose.holds in gear.STAVES) + 'CDEF' * (gear.SHIELDS.get(pose.holds) == 'tower' or pose.holds in ('fang-daggers', 'recurve-bow')))
+    tones = set('()[]{<>^-=+!@#$%tuGHoàáâãäåæèéêìíîðñòóôõ' + 'çëïöøùúûü¢£¤¥¦§©ª«®»vw' * (pose.holds in gear.STAVES) + 'äåæìíîñòóôõ¡¬¯¨°±²³tuvwE' * (pose.holds in gear.CROSSBOWS) + 'CDEF' * (gear.SHIELDS.get(pose.holds) == 'tower' or pose.holds in ('fang-daggers', 'recurve-bow')))
     whole = plane(drawing.layers(lambda p: views.draw(view, p, only='held'), pose))
     eye = {}
     parts = views.draw(view, pose, keep=eye)

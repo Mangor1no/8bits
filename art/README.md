@@ -67,17 +67,17 @@ dash and the bell ring are drawn for the game's top-down camera (areas on the fl
 `python3 build.py vfx` (needs Node 18+) exports them to `sprites/fx/vfx/` (see
 [sprites/README.md](sprites/README.md#fxvfx-effects-drawn-with-pixelfx)).
 
-## CraftPix packs (the temple arena, effects)
+## CraftPix packs (the temple arena)
 
-The arena floor and some effects come from [CraftPix](https://craftpix.net/freebies/) freebie packs, picked to match
-our look (the benchmark is the *Free Ruined Temple Top-Down Location* pack). Their licence lets us use and change them
+The temple arena comes from a [CraftPix](https://craftpix.net/freebies/) freebie pack, picked to match
+our look (the benchmark is that *Free Ruined Temple Top-Down Location* pack). Their licence lets us use and change them
 in the game but not hand the raw files on, so the packs are **not in the repo**: download them (a free CraftPix account)
-and unzip each into the git-ignored `vendor/craftpix/<pack>/` (`ruined-temple/`, `explosions/`, …). `python3 build.py craftpix`
-then bakes only finished game art from them: `sprites/arena/`, `sprites/enemies/` and `sprites/fx/craftpix/`
+and unzip each into the git-ignored `vendor/craftpix/<pack>/` (`ruined-temple/`, …). `python3 build.py craftpix`
+then bakes only finished game art from them: `sprites/arena/`
 ([src/builders/craftpix_assets.py](src/builders/craftpix_assets.py)). Without the packs that part is skipped and the
 committed sheets stay as they are.
 
-(The Mage's Arcane effects and rune circles came from here and from `effects/runes.py` until 2026-12-28; now they are pixelfx's `volt-*`.)
+(The Mage's Arcane effects and the bomb's blast came from here, too, until 2026-12-28; now they are pixelfx's `volt-*` and `forge-*`.)
 
 ## LPC (the shadow people and the orcs, in 8 directions)
 
@@ -215,20 +215,18 @@ each frame's anchor on the cell's. It draws nothing.
 | `hallowed-ground-<start\|loop\|end>/` | `fx/arts/hallowed-ground-back.png`, `-front.png` |
 | `wickhaven-stand-<start\|loop\|end>/` | `fx/arts/wickhaven-stand-back.png`, `-front.png` |
 | `arrow`, `volley-arrow`, `venom-arrow`, `flare-arrow`, `piercing-shot`, `starfall-arrow`, `bolt`, `ballista-bolt`, `shadow-bolt`, `flare-bolt`, `spirit-fox` | `fx/projectiles/<name>.png`, drawn pointing right and turned to 16 directions |
-| `clockwork-mine`, `bellows-bomb` | `fx/projectiles/<name>.png` (tossed in an arc: centred, not turned) |
 | `cleave-<right\|down\|up>/`, `flare-slash-…/`, `dawnbreaker-cut-…/` | `fx/arts/<name>-back.png`, `-front.png`; made round his attack facing right, down and up turned a quarter turn |
 | `ground-slam/`, `whirlwind/`, `blood-rush-<start\|loop>/`, `beacon-<start\|loop>/` | `fx/arts/<name>-back.png`, `-front.png` |
 | `icebreak` | `fx/impacts/icebreak.png`: ice shattering (the Breaker's pillars and statues) |
 | `dawn-thrust`, `starshot`, `comet-draw`, `firebrand-bolt` | `fx/projectiles/<name>.png`: the Knight's and Archer's and Artificer's full charges, the Archer's finisher, turned to 16 directions |
 | `shield-bash`, `judgement`, `parry`, `avalanche-drop`, `glacier-breaker`, `crash`, `step-dust`, `fang-cross`, `shadow-step`, `bloodlet`, `starburst`, `smoke-hop`, `overheat` | `fx/impacts/<name>.png`: the other five classes' finishers, full charges, Steps, Perfect Steps and reactions (`moves` in `fx/arts.json` says which is which) |
-| `fire-line` | `fx/arts/fire-line.png`: the burning strip Firebrand Bolt leaves on the ground (a loop) |
 | `dawn-hook` | `fx/projectiles/dawn-hook.png`: Chain of Dawn's barbed hook of light (the engine draws the chain back to his hand), 16 directions |
 | `sanctuary-bell` | `fx/arts/sanctuary-bell.png`: the bell falls (frames 0–3), lands and rings (4–9, replayed for each ring), then stands (10–13, hold the last); anchor on the ground under it |
 | `ghost-shield` | `fx/arts/ghost-shield.png`: one ghostly gold shield, a loop; Wickhaven Stand sets a row of seven |
 | `ice-pillar` | `fx/arts/ice-pillar.png`: Glacier Cleave's pillar rising out of the ground (hold the last frame) |
 | `avalanche-front` | `fx/arts/avalanche-front.png`: a loop of rolling snow; Avalanche tiles copies every ~40 px into a front that sweeps the screen |
 | `venom-flower` | `fx/arts/venom-flower.png`: Venom Bloom's flower, a loop on the ground |
-| `starfall-zone`, `venom-cloud-<start\|loop\|end>`, `mine-armed-<start\|loop>`, `rend-flurry` | `fx/arts/<name>.png` |
+| `starfall-zone`, `venom-cloud-<start\|loop\|end>`, `rend-flurry` | `fx/arts/<name>.png` |
 | `arrow-hit`, `arrow-stuck`, `bolt-hit`, `light-hit`, `shadow-hit`, `flare-hit`, `pierce-hit`, `venom-hit`, `starfall-hit`, `ballista-hit`, `bomb-blast`, `mine-blast`, `slash-hit`, `smash-hit`, `fox-hit` | `fx/impacts/<name>.png` |
 
 To use a PixelLab export for another sheet, drop it in `src/pixellab/` under the sheet's name and
@@ -240,8 +238,9 @@ give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of 
 |---|---|---|
 | `lib/` | `px.py` | Pixel tools: sprites, palettes, labelled preview sheets, fonts |
 | | `pixellab.py` | Reads the PixelLab exports in `pixellab/`; turns and places their frames |
-| `handdrawn/lio/` | `heads.py`, `drawing.py`, `outfits.py`, `gear.py`, `poses.py`, `breaker.py`, `assassin.py`, `archer.py`, `mage.py`, `views.py`, `sheets.py`, `order.py`, `points.py` | **The hero, drawn anew** (the Knight, the Breaker, the Assassin, the Archer and the Mage so far): his head by the pixel, his body, clothes and arms, every action planned once for eight views; `order.py` finds drawings in which a blade goes through him; `points.py` says where the point of what he holds is, and where his arrows and bolts leave |
+| `handdrawn/lio/` | `heads.py`, `drawing.py`, `outfits.py`, `gear.py`, `poses.py`, `breaker.py`, `assassin.py`, `archer.py`, `mage.py`, `artificer.py`, `views.py`, `sheets.py`, `order.py`, `points.py` | **The hero, drawn anew** (all six classes; the plain sword follows): his head by the pixel, his body, clothes and arms, every action planned once for eight views; `order.py` finds drawings in which a blade goes through him; `points.py` says where the point of what he holds is, and where his arrows and bolts leave |
 | `handdrawn/fox.py` | | The Assassin's fox: one body, eight true views, a run, a stand and a bite. It writes the drawings that the effects `fox-*` and `shade-leap` are made of |
+| `handdrawn/forge.py` | | What the Artificer builds: the turret (eight views; it builds itself, stands, shoots, folds up), the mine, the bouncing bomb, the Scatter Charge. `python3 -m handdrawn.forge` writes their sheets (`sprites/summons/`) and their entries in `arts.json` |
 | `hero/` | `outfits.py` | The old hero, for the stances not redone yet, and the skeleton of the companions. Facing down: the scarf and every rank's outfit |
 | | `hair.py` | Bald heads in every view; the hair styles and colours drawn over them |
 | | `figure.py` | The hero in 4 directions (front from `outfits.py`, side and back views), every action, the capelet and scarf; the shared skeleton, canvas and pose tools |
@@ -250,7 +249,7 @@ give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of 
 | | `power.py` | Rank power: each rank's light over the attacks, under the shots, on the hits |
 | `effects/` | `projectiles.py` | Every projectile and its impact |
 | | `arts.py` | The Light Arts: every Art's effects (swings, rifts, auras, the whirlpool, the wave...) and the list of what each Art plays |
-| | `summons.py` | What the Arts summon: the Ballista Turret, the Forge Golem |
+| | `summons.py` | What the Arts summon: the Forge Golem |
 | `props/` | `dummy.py` | The training dummy |
 | `cast/` | `companions.py` | The companions, on the hero's skeleton and actions |
 | | `npc.py` | Townsfolk on the same skeleton (idle, walk, talk); Wickhaven's people |

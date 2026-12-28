@@ -25,7 +25,7 @@
   },
   "bolt": {
    "title": "Crossbow bolt",
-   "used_by": "Artificer: basic attack (crossbow)",
+   "used_by": "Artificer: combo hits 1 and 2, half charge (crossbow)",
    "sheet": "projectiles/bolt.png",
    "frame": [
     32,
@@ -36,12 +36,32 @@
    "rows": 16,
    "fixed_dir": null,
    "lead": 6,
-   "speed": 14,
+   "speed": 20,
    "pierce": false,
    "chain": null,
    "lob_height_tiles": null,
    "impact": "bolt-hit",
    "notes": null
+  },
+  "scatter-charge": {
+   "title": "Scatter Charge",
+   "used_by": "Artificer: combo finisher (crossbow)",
+   "sheet": "../summons/forge-charge.png",
+   "frame": [
+    24,
+    24
+   ],
+   "frames": 8,
+   "fps": 16,
+   "rows": 1,
+   "fixed_dir": null,
+   "lead": 0,
+   "speed": 15,
+   "pierce": false,
+   "chain": null,
+   "lob_height_tiles": null,
+   "impact": "bomb-blast",
+   "notes": "it turns over on a burning fuse, and goes off on whoever it meets or where it comes down"
   },
   "arcane-bolt": {
    "title": "Arcane bolt",
@@ -317,12 +337,12 @@
    "rows": 16,
    "fixed_dir": null,
    "lead": 33,
-   "speed": 14,
+   "speed": 20,
    "pierce": true,
    "chain": null,
    "lob_height_tiles": null,
    "impact": "flare-hit",
-   "notes": "6 tiles through everything; fire-line (arts.json) burns along its path for 3 s"
+   "notes": "8 tiles through everything; the ground catches fire under it and burns for 3 s (forge-line)"
   },
   "dawn-hook": {
    "title": "Chain of Dawn",
@@ -364,46 +384,6 @@
    "impact": "light-hit",
    "notes": "thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies back to him; it spins, so it looks the same every way it flies"
   },
-  "clockwork-mine": {
-   "title": "Clockwork mine",
-   "used_by": "Artificer Art III",
-   "sheet": "projectiles/clockwork-mine.png",
-   "frame": [
-    24,
-    24
-   ],
-   "frames": 6,
-   "fps": 12,
-   "rows": 1,
-   "fixed_dir": null,
-   "lead": 0,
-   "speed": 9,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": 1.5,
-   "impact": "mine-blast",
-   "notes": "5 tossed from his hand in a lob, a spread over the target area; where each lands the game plays mine-armed (arts.json); it blows up in a mine-blast when an enemy comes within half a tile"
-  },
-  "bellows-bomb": {
-   "title": "Bellows Bomb",
-   "used_by": "Artificer Art I",
-   "sheet": "projectiles/bellows-bomb.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 8,
-   "fps": 12,
-   "rows": 1,
-   "fixed_dir": null,
-   "lead": 0,
-   "speed": 7,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": 1.5,
-   "impact": "bomb-blast",
-   "notes": "lobbed: rises about 1.5 tiles and lands on the target; the game draws its ground shadow"
-  },
   "spirit-fox": {
    "title": "Spirit fox",
    "used_by": "Assassin Affinity Art (Beastkin): Pack Hunt",
@@ -437,7 +417,7 @@
    "rows": 16,
    "fixed_dir": null,
    "lead": 9,
-   "speed": 15,
+   "speed": 20,
    "pierce": true,
    "chain": null,
    "lob_height_tiles": null,

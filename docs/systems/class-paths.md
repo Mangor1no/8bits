@@ -399,24 +399,24 @@ Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 
 | Verb | Name | What it does | Hit feel |
 |---|---|---|---|
 | Combo 1 | Bolt | A shot, 6 tiles, 100% | Light |
-| Combo 2 | Bolt | A shot, 6 tiles, 100% | Light |
-| Combo 3 | **Scatter Charge** (finisher) | A shot, 6 tiles, 170%, 2 Burn, +1 gauge if it hits | Heavy |
+| Combo 2 | Bolt | A shot from the hip, 6 tiles, 100% | Light |
+| Combo 3 | **Scatter Charge** (finisher) | A charge on a burning fuse, 6 tiles. It goes off on whoever it meets, or where it comes down: 170% and 2 Burn within 2 tiles, +1 gauge if it hits | Heavy |
 | Charge, half (250 ms) | Cranked bolt | A shot, pierces, 150% | Heavy |
-| Charge, full (600 ms) | **Firebrand Bolt** | A shot, 6 tiles, pierces, 230%, 1 Burn every 0.5 s in the fire, +1 gauge if it hits | Crushing |
-| Step | **Smoke Hop** | 2.5 tiles, untouchable 0.2 s, 2 charges; cancels anything and the combo carries on. It attacks: mine, 120%, 2 Burn | — |
+| Charge, full (600 ms) | **Firebrand Bolt** | A shot, 8 tiles, pierces, 230%, 1 Burn. The ground burns for 3 s where it flew: 1 more Burn every 0.5 s in the fire. +1 gauge if it hits | Crushing |
+| Step | **Smoke Hop** | 2.5 tiles, untouchable 0.2 s, 2 charges; cancels anything and the combo carries on. It attacks: a mine stays where he was (live after 0.4 s, three at most), 120% and 2 Burn within 2 tiles | — |
 | Perfect Step | **Countermeasure** | Slow time; +1 Heat; the next tap is the **counter**: the mine blows at once | — |
 | Position | — | Enemies that chase him walk into his mines and fire lines | — |
 | Gauge | **Heat** (3 pips) | At 3, the next Art is **Surged** | — |
 
-**Overheat** (the Artificer's reaction): a finisher or Firebrand Bolt on an enemy with **8+ Burn**: it explodes (200%, within 1.5 tiles) and half its Burn jumps to everything caught. Crushing feel.
+**Overheat** (the Artificer's reaction): a finisher or Firebrand Bolt on an enemy with **8+ Burn**: it explodes (200%, within 3 tiles) and half its Burn jumps to everything caught, in leaps of fire one can see. Crushing feel. An enemy that burns shows it: the more Burn, the higher the flames on it.
 
 ### Arts
 
 | Slot | Art | Cooldown | What it does | Surged (3 Heat) |
 |---|---|---|---|---|
-| I | **Bouncing Bomb** | 6 s | The bomb bounces 3 times, a small blast on each bounce and a big one at the end; it bounces off walls | It splits into 3 bombs at the last bounce |
-| II | **Ballista Turret** | 6 s | A turret fires piercing bolts (1 Burn); place two and a beam of fire joins them, burning what crosses it | The beam pulses and burns twice as fast |
-| III | **Chain Mines** | 10 s | Five mines in a cluster on the target (one on it, four round it); when one blows it sets off the ones next to it: a chain of blasts rippling through the cluster | The chain runs back once more |
+| I | **Bouncing Bomb** | 6 s | The bomb bounces 3 times, hotter each time: a small blast on each bounce (2 tiles) and a big one at the end (3.5 tiles); it bounces off walls | It splits into 3 bombs at the last bounce |
+| II | **Ballista Turret** | 6 s | A turret builds itself and fires piercing bolts (1 Burn) for 12 s, 9 tiles far; place two and a rope of fire joins them, burning what crosses it | The rope pulses and burns twice as fast |
+| III | **Chain Mines** | 10 s | Five mines in a cluster on the target (one on it, four round it); when one blows, its fuses run to the ones next to it: a chain of blasts (2 tiles each) rippling through the cluster | The chain runs back once more |
 | Affinity | **Forge Titan** | 24 s | Art moment; Kara's spirit throws a lever and a forge mech drops from the top of the screen; he pilots it for 10 s: huge punches, a rocket hop for his Step, fire breath for his charge | It ends by blowing up |
 
 | Tier | Node | Type | Ranks | Per rank | At max |
@@ -427,7 +427,7 @@ Charged enemy discharges it: +120% damage, lightning arcs to every enemy within 
 | I | **Bouncing Bomb** | Art · Construct | 1 | The bomb bounces 3 times, a small blast on each bounce and a big one at the end; it bounces off walls | |
 | I | Short Fuse | Stat | 2 | −10% Bouncing Bomb cooldown | −20% |
 | | | | **14** | | |
-| II | **Ballista Turret** | Art · Construct | 1 | A turret fires piercing bolts (1 Burn); place two and a beam of fire joins them, burning what crosses it | |
+| II | **Ballista Turret** | Art · Construct | 1 | A turret fires piercing bolts (1 Burn); place two and a rope of fire joins them, burning what crosses it | |
 | II | Tinker's Eye | Attr | 2 | +5 DEX | +10 DEX |
 | II | Gearwork | Stat | 4 | +6% construct damage | +24% |
 | II | Hot Coals | Stat | 4 | +6% Ember damage | +24% |

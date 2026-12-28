@@ -53,7 +53,7 @@ def draw(name, pose, cv=None, wears='wick', style='short', looks='male', only=No
     under = dict(e.at) if pose.bare else {}
     gear.lay(e, pose)
     for q in pose.bare:                             # crumbs of it (fitted)
-        if e.at.get(q, ('', '', ''))[2] in ('grip', 'blade', 'string'):
+        if e.at.get(q, ('', '', ''))[2] in ('grip', 'blade', 'guard', 'string', 'arrow', 'point'):
             if q in under:
                 e.at[q] = under[q]
             else:
@@ -82,7 +82,7 @@ def fitted(name, pose):
     """The pose with the haft of what he holds cut off behind him, where so little of its end would look out on the other side of him that it is a crumb; and without the crumbs of it that show between his arm and his hair."""
     if pose.holds in gear.DAGGERS:
         return hidden(name, pose)
-    if pose.holds in gear.BOWS:
+    if pose.holds in gear.BOWS or pose.holds in gear.CROSSBOWS:
         return one_piece(name, pose)
     if pose.holds not in gear.HEAVY and pose.holds not in gear.STAVES or pose.dropped or pose.butt is not None:
         return pose
@@ -118,13 +118,14 @@ def fitted(name, pose):
 
 
 def one_piece(name, pose):
-    """The pose without the crumbs of a bow that show between his legs, or on the other side of his head."""
-    if pose.let_go or 'blade' in pose.gone:
+    """The pose without the crumbs of a bow or a crossbow that show between his legs, or on the other side of his head."""
+    if pose.let_go or pose.dropped or 'blade' in pose.gone:
         return pose
     keep = {}
     draw(name, pose, keep=keep)
     at = keep['at']
-    left, bits = {c for c, s in at.items() if s[2] in ('blade', 'grip', 'string', 'left hand')}, []
+    ours = ('blade', 'grip', 'string', 'left hand') if pose.holds in gear.BOWS else ('blade', 'grip', 'guard', 'string', 'arrow', 'point', 'left hand', 'right hand')
+    left, bits = {c for c, s in at.items() if s[2] in ours}, []
     while left:
         bit = [left.pop()]
         for x, y in bit:
@@ -135,7 +136,7 @@ def one_piece(name, pose):
         bits.append(bit)
     limbs = lambda b: sum(at[c][2] in ('blade', 'grip') for c in b)
     most = max(bits, key=limbs, default=None)
-    bare = [c for b in bits if b is not most and len(b) < 9 for c in b if at[c][2] != 'left hand']
+    bare = [c for b in bits if b is not most and len(b) < 9 for c in b if at[c][2] not in ('left hand', 'right hand')]
     if not bare:
         return pose
     out = copy.copy(pose)

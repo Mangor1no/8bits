@@ -25,6 +25,9 @@ Ours:
   - `_volt.js`: the Mage's lightning (`bolt`: a way between two points that no two times is the same, `strike`: painted along it, `circle`: a rune
     circle that writes itself, and `fling`, `shocked`, `risen`: it leaves his staff, meets somebody, stands up out of the ground): the `volt-*`.
     `_cloud.js`: the storm cloud over the Tempest.
+  - `_forge.js`: the Artificer's fire (`ball`: a ball of fire that boils, cools and leaves curls of dark smoke with a lit rim, `tongue`: a flame with a point,
+    `flash`: the star at a muzzle, only forward, `nails`: iron that flies off red-hot, `scorch`: ground that glows and goes black, `cog`: a wheel of light that
+    clicks round notch by notch), and `shot`, `struck`, `blast`, which make whole effects of them: the `forge-*`.
   - Drawn for the top-down camera:
     `_front` (a front as wide as the arena: `snow-front`, `wave-front`), `bell-ring`.
 - `tools/export.mjs`: renders every effect in `src/fx/8bits` into the game's sheets

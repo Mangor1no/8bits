@@ -86,7 +86,6 @@ const VT_SHOTS = {
   'charged-bolt':    { long: 84, w: 3.4, star: 10, hangs: 420, trail: 2.2, kink: 11, wander: 5, belly: 6, core: 4.6, forks: 2, rings: 44 },
   'lightning-lance': { long: 150, w: 4.4, star: 17, hangs: 620, trail: 3, kink: 14, wander: 8, belly: 10, core: 8.5, forks: 5, rings: 50 },
 };
-const shotLooks = s => ST_SHOTS[s.name] ?? VT_SHOTS[s.look || s.name];          // one that is drawn on the page, and leaves something behind
 const vtKept = new Map();
 function vtShape(name, S, turn, L, slot) {              // a flying bolt as it is for the next 45 ms, its point at 0, 0
   const key = `${name}|${turn}|${L}|${slot}`; let runs = vtKept.get(key); if (runs) return runs;

@@ -704,42 +704,6 @@
    "place": "ground",
    "desc": "The blade goes once round him at full stretch; its light closes to a ring, bursts outward over the ground and breaks up into sparks."
   },
-  "ember-hit": {
-   "name": "Ember hit",
-   "frame": [
-    114,
-    70
-   ],
-   "anchor": [
-    26,
-    55
-   ],
-   "frames": 11,
-   "fps": 20,
-   "loop": false,
-   "duration": 0.5,
-   "dirs": [
-    "right",
-    "down-right",
-    "down",
-    "down-left",
-    "left",
-    "up-left",
-    "up",
-    "up-right"
-   ],
-   "cols": 11,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": null,
-    "front": "vfx/ember-hit-front.png",
-    "light": "vfx/ember-hit-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
-  },
   "fang-bite": {
    "name": "Fang bite",
    "frame": [
@@ -1319,6 +1283,743 @@
    "cues": {},
    "place": "ground",
    "desc": "Two long cuts cross on the one he went through, one after the other; a ring jumps out of the X, and it burns."
+  },
+  "forge-boom": {
+   "name": "Bomb, gone off",
+   "frame": [
+    154,
+    158
+   ],
+   "anchor": [
+    76,
+    98
+   ],
+   "frames": 24,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.9500000000000001,
+   "dirs": null,
+   "cols": 24,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-boom-back.png",
+    "front": "vfx/forge-boom-front.png",
+    "light": "vfx/forge-boom-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A great ball of fire, tongues shooting up out of it; the ground breaks, burning nails come down all round."
+  },
+  "forge-bounce": {
+   "name": "Bomb, bounced",
+   "frame": [
+    92,
+    84
+   ],
+   "anchor": [
+    43,
+    49
+   ],
+   "frames": 17,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.67,
+   "dirs": null,
+   "cols": 17,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-bounce-back.png",
+    "front": "vfx/forge-bounce-front.png",
+    "light": "vfx/forge-bounce-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "Fire shoots out flat over the ground."
+  },
+  "forge-burst": {
+   "name": "Scatter Charge, shot",
+   "frame": [
+    197,
+    151
+   ],
+   "anchor": [
+    97,
+    87
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-burst-back.png",
+    "front": "vfx/forge-burst-front.png",
+    "light": "vfx/forge-burst-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "shoots": 0
+   },
+   "place": "ground",
+   "desc": "Fire ahead and to all sides, a ring on the ground, dust."
+  },
+  "forge-cast": {
+   "name": "Firebrand, shot",
+   "frame": [
+    232,
+    156
+   ],
+   "anchor": [
+    116,
+    93
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-cast-back.png",
+    "front": "vfx/forge-cast-front.png",
+    "light": "vfx/forge-cast-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "shoots": 0
+   },
+   "place": "ground",
+   "desc": "All the heat that he has wound up goes at once."
+  },
+  "forge-crash": {
+   "name": "Firebrand hit",
+   "frame": [
+    156,
+    138
+   ],
+   "anchor": [
+    73,
+    73
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-crash-back.png",
+    "front": "vfx/forge-crash-front.png",
+    "light": "vfx/forge-crash-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "Fire bursts out of them behind, a ring round them and one on the ground."
+  },
+  "forge-gather": {
+   "name": "Forge gather",
+   "frame": [
+    81,
+    60
+   ],
+   "anchor": [
+    34,
+    32
+   ],
+   "frames": 16,
+   "fps": 20,
+   "loop": true,
+   "duration": 0.8,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-gather-back.png",
+    "front": "vfx/forge-gather-front.png",
+    "light": "vfx/forge-gather-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The cogs turn tooth by tooth, sparks fly, heat goes up."
+  },
+  "forge-hit": {
+   "name": "Bolt hit",
+   "frame": [
+    111,
+    97
+   ],
+   "anchor": [
+    55,
+    59
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/forge-hit-front.png",
+    "light": "vfx/forge-hit-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A flash with uneven points, fire that goes on the way it flew, sparks and iron."
+  },
+  "forge-hop": {
+   "name": "Smoke Hop",
+   "frame": [
+    83,
+    80
+   ],
+   "anchor": [
+    41,
+    49
+   ],
+   "frames": 18,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.7,
+   "dirs": null,
+   "cols": 18,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-hop-back.png",
+    "front": "vfx/forge-hop-front.png",
+    "light": "vfx/forge-hop-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "Fire under his feet, and a ring of smoke that rolls out from there."
+  },
+  "forge-land": {
+   "name": "Smoke Hop, there",
+   "frame": [
+    66,
+    37
+   ],
+   "anchor": [
+    33,
+    18
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-land-back.png",
+    "front": "vfx/forge-land-front.png",
+    "light": "vfx/forge-land-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Dust to all sides, a thin ring, sparks."
+  },
+  "forge-line": {
+   "name": "Burning ground",
+   "frame": [
+    45,
+    37
+   ],
+   "anchor": [
+    24,
+    25
+   ],
+   "frames": 8,
+   "fps": 12,
+   "loop": true,
+   "duration": 0.6666666666666666,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-line-back.png",
+    "front": "vfx/forge-line-front.png",
+    "light": "vfx/forge-line-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Tongues of fire lick up out of scorched earth, sparks rise."
+  },
+  "forge-line-open": {
+   "name": "Fire, caught",
+   "frame": [
+    47,
+    40
+   ],
+   "anchor": [
+    25,
+    27
+   ],
+   "frames": 8,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.3,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-line-open-back.png",
+    "front": "vfx/forge-line-open-front.png",
+    "light": "vfx/forge-line-open-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Tongues of fire shoot up."
+  },
+  "forge-line-out": {
+   "name": "Fire, burnt down",
+   "frame": [
+    45,
+    35
+   ],
+   "anchor": [
+    24,
+    23
+   ],
+   "frames": 9,
+   "fps": 16,
+   "loop": false,
+   "duration": 0.5,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 9,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-line-out-back.png",
+    "front": "vfx/forge-line-out-front.png",
+    "light": "vfx/forge-line-out-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The tongues sink, the black blows away."
+  },
+  "forge-loose": {
+   "name": "Bolt, shot",
+   "frame": [
+    136,
+    111
+   ],
+   "anchor": [
+    62,
+    59
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.38,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-loose-back.png",
+    "front": "vfx/forge-loose-front.png",
+    "light": "vfx/forge-loose-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "shoots": 0
+   },
+   "place": "ground",
+   "desc": "Fire jumps out of the front of his crossbow, sparks fly, his heels dig in."
+  },
+  "forge-low": {
+   "name": "Bolt, from the hip",
+   "frame": [
+    173,
+    138
+   ],
+   "anchor": [
+    85,
+    78
+   ],
+   "frames": 10,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.38,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 10,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-low-back.png",
+    "front": "vfx/forge-low-front.png",
+    "light": "vfx/forge-low-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "shoots": 0
+   },
+   "place": "ground",
+   "desc": "More fire, and to both sides as well."
+  },
+  "forge-mine": {
+   "name": "Mine",
+   "frame": [
+    99,
+    100
+   ],
+   "anchor": [
+    53,
+    59
+   ],
+   "frames": 21,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.8300000000000001,
+   "dirs": null,
+   "cols": 21,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-mine-back.png",
+    "front": "vfx/forge-mine-front.png",
+    "light": "vfx/forge-mine-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "It goes up more than out."
+  },
+  "forge-open": {
+   "name": "Cogs, forged",
+   "frame": [
+    82,
+    56
+   ],
+   "anchor": [
+    39,
+    28
+   ],
+   "frames": 8,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.3,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-open-back.png",
+    "front": null,
+    "light": "vfx/forge-open-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Their teeth spring out."
+  },
+  "forge-over": {
+   "name": "Overheat",
+   "frame": [
+    117,
+    143
+   ],
+   "anchor": [
+    58,
+    105
+   ],
+   "frames": 22,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.87,
+   "dirs": null,
+   "cols": 22,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-over-back.png",
+    "front": "vfx/forge-over-front.png",
+    "light": "vfx/forge-over-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "All of it comes out of them at once, as high as a tree."
+  },
+  "forge-pierce": {
+   "name": "Cranked Bolt hit",
+   "frame": [
+    135,
+    105
+   ],
+   "anchor": [
+    63,
+    55
+   ],
+   "frames": 12,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.46,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 12,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/forge-pierce-front.png",
+    "light": "vfx/forge-pierce-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "It comes out of them behind, and fire with it."
+  },
+  "forge-primed": {
+   "name": "Countermeasure",
+   "frame": [
+    91,
+    76
+   ],
+   "anchor": [
+    44,
+    52
+   ],
+   "frames": 13,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.5,
+   "dirs": null,
+   "cols": 13,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/forge-primed-front.png",
+    "light": "vfx/forge-primed-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A red-hot cog springs open round them, whirls, and flies to pieces."
+  },
+  "forge-ready": {
+   "name": "Forge ready",
+   "frame": [
+    69,
+    71
+   ],
+   "anchor": [
+    37,
+    32
+   ],
+   "frames": 11,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.42,
+   "dirs": null,
+   "cols": 11,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-ready-back.png",
+    "front": "vfx/forge-ready-front.png",
+    "light": "vfx/forge-ready-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The point of his bolt turns white-hot, and fire jumps off it."
+  },
+  "forge-scatter": {
+   "name": "Scatter Charge",
+   "frame": [
+    107,
+    104
+   ],
+   "anchor": [
+    57,
+    60
+   ],
+   "frames": 21,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.8300000000000001,
+   "dirs": null,
+   "cols": 21,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-scatter-back.png",
+    "front": "vfx/forge-scatter-front.png",
+    "light": "vfx/forge-scatter-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "Fire boils up, and burning nails rain down all round."
+  },
+  "forge-snap": {
+   "name": "Turret, shot",
+   "frame": [
+    92,
+    90
+   ],
+   "anchor": [
+    48,
+    42
+   ],
+   "frames": 8,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.3,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/forge-snap-back.png",
+    "front": "vfx/forge-snap-front.png",
+    "light": "vfx/forge-snap-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "shoots": 0
+   },
+   "place": "ground",
+   "desc": "A tongue of fire out of its front."
+  },
+  "forge-spark": {
+   "name": "Bolt, spent",
+   "frame": [
+    80,
+    79
+   ],
+   "anchor": [
+    40,
+    51
+   ],
+   "frames": 9,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.33,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 9,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": null,
+    "front": "vfx/forge-spark-front.png",
+    "light": "vfx/forge-spark-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0
+   },
+   "place": "ground",
+   "desc": "A small flash, a few sparks."
   },
   "fox-bite": {
    "name": "Fox, biting",
@@ -2653,33 +3354,6 @@
    "cues": {},
    "place": "ground",
    "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
-  },
-  "overheat": {
-   "name": "Overheat",
-   "frame": [
-    167,
-    167
-   ],
-   "anchor": [
-    87,
-    134
-   ],
-   "frames": 23,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.1,
-   "dirs": null,
-   "cols": 23,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": "vfx/overheat-back.png",
-    "front": "vfx/overheat-front.png",
-    "light": "vfx/overheat-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch."
   },
   "parry": {
    "name": "Parry",

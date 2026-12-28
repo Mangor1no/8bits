@@ -23,8 +23,8 @@ Previews of all of it are in [`../previews/`](../previews/).
   crouches, rises onto his toes with his weapon up, a ball of light gathering over his head, and
   releases it on frame index 4 (like an attack's hit) with a ring of light on the ground. Every
   stance has it. Companions keep the 24 rows.
-- **The Knight, the Breaker, the Assassin, the Archer and the Mage are drawn anew** (2026-12-28, `src/handdrawn/lio`; the other two follow) and have 14
-  actions: `knight/`, `heavy/`, `daggers/`, `bow/`, `staff/`, their eighteen weapons in `weapons/` and `full/` are 20 columns wide, 7 blocks of 8 rows,
+- **The Knight, the Breaker, the Assassin, the Archer, the Mage and the Artificer are drawn anew** (2026-12-28, `src/handdrawn/lio`; the plain sword follows) and have 14
+  actions: `knight/`, `heavy/`, `daggers/`, `bow/`, `staff/`, `crossbow/`, their twenty-one weapons in `weapons/` and `full/` are 20 columns wide, 7 blocks of 8 rows,
   two actions side by side in a block, the second from column 10: idle 10 + step 5, run 8 + back 8,
   attack 8 + third 8, run attack 8 + run back 8, hurt 5 + run third 8, death 7 + hold 8, cast 8 + run cast 8.
 - **Suggested frame times (ms):** idle 140, run 90, attack 80, run attack 80, hurt 100, death 140,
@@ -36,12 +36,12 @@ Previews of all of it are in [`../previews/`](../previews/).
 |---|---|
 | `full/<face>-<rank>.png` | The whole hero as a Knight with his broadsword and his face's starting hair, all in one sheet (`male-wick` … `female-keeper`): the game plays these. |
 | `<stance>/base/<face>-<rank>.png` | The body and that rank's outfit: no hair, no weapon. Stances: `sword` (no class), `knight`, `heavy`, `daggers`, `bow`, `staff`, `crossbow`. |
-| `<stance>/hair/<style>-<rank>.png` | One hair style alone, for either face. That of the five redrawn classes goes with every rank: `<stance>/hair/<style>.png`. |
+| `<stance>/hair/<style>-<rank>.png` | One hair style alone, for either face. That of the six redrawn classes goes with every rank: `<stance>/hair/<style>.png`. |
 | `weapons/<weapon>-back.png`, `weapons/<weapon>-front.png` | The weapon behind him and in front of him, with its own effects (slash arcs, cracks, the release of a shot). The same for every face, rank and hair. |
-| `power/<weapon>/<rank>.png` | Rank power over the attack and run-attack rows, from Spark up (Wick has none). Laid out like the hero sheets (56 rows). Not for the five redrawn classes: their rank is in the light of their effects. |
-| `points.json` | The five redrawn classes: where the tip of each sword or dagger, the head of each axe, hammer and staff, or the point of the arrow on each bow is while he holds a charge, per direction, from the anchor: the star that says it is full sits there. |
+| `power/<weapon>/<rank>.png` | Rank power over the attack and run-attack rows, from Spark up (Wick has none). Laid out like the hero sheets (56 rows). Not for the six redrawn classes: their rank is in the light of their effects. |
+| `points.json` | The six redrawn classes: where the tip of each sword or dagger, the head of each axe, hammer and staff, or the point of the arrow or bolt on each bow and crossbow is while he holds a charge, per direction, from the anchor: the star that says it is full sits there. |
 | `aura/<rank>.png` | The aura circle, Blaze up: 3 frames of 64 × 56, looping, drawn under the hero at the same anchor. |
-| `projectile-spawns.json` | For each ranged weapon, action and direction: the frame the shot leaves on, where its head starts (x, y in the cell) and which way it flies. The bows' and the staves' come from `handdrawn/lio/points.py`: the point of the arrow as it was on the string, the head of the staff as it stops. |
+| `projectile-spawns.json` | For each ranged weapon, action and direction: the frame the shot leaves on, where its head starts (x, y in the cell) and which way it flies. The bows', the staves' and the crossbows' come from `handdrawn/lio/points.py`: the point of the arrow or bolt as it was on the string, the head of the staff as it stops. |
 
 **Draw order:** aura → weapon back → base → hair → weapon front → rank power. Any weapon goes with
 any face, rank and hair.
@@ -69,11 +69,11 @@ effect's frame size, anchor, rows, fps and segments.
 | Path | What |
 |---|---|
 | `arts/<name>-back.png`, `arts/<name>-front.png` | An effect round the hero, drawn under him (back) and over him (front), its anchor on his. **Swings** (`shield-charge`, `cleave`, `flare-slash`, `dawnbreaker-cut`): 192 × 160, one row per direction, played frame for frame with his attack (Shield Charge with his run attack, the game sliding him). **Avalanche Rift** (`avalanche-rift`): 224 × 224, one row per direction, from his frame index 4; the rift runs 5 tiles along his aim. **Round him** (`ground-slam`, `whirlwind`, `blood-rush`, `hallowed-ground`, `wickhaven-stand`, `beacon`): one row, starting on his frame index 4. |
-| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `venom-cloud` (on the ground where the Venom Arrow hit), `mine-armed` (a Clockwork Mine where it landed: start, then blinking till it goes off), `rend-flurry` (over the target). |
+| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `venom-cloud` (on the ground where the Venom Arrow hit), `rend-flurry` (over the target). |
 | `arts/fox-step.png` | The Fox Step streak under him while he dashes: 16 directions × 4 frames, 96 × 96, centred on his anchor. |
 
 Some effects have **segments** (`start`, `loop`, `end`): play the start once, loop while the Art
-lasts, then the end. The Arts' projectiles (Dawn Shield, Piercing Shot, Volley, Venom Arrow, Starfall, Bellows Bomb, the Clockwork mine (and its mine-blast), the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
+lasts, then the end. The Arts' projectiles (Dawn Shield, Piercing Shot, Volley, Venom Arrow, Starfall, the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
 `fx/projectiles/` with the others.
 
 ### The class basics: combo, charge, Step
@@ -85,10 +85,10 @@ tint and damage-number size the game applies on a hit). Every stance has its set
 charge has a `kind`: `shot` (projectiles from the weapon's spawn point), `melee` (a reach and an arc;
 its impact plays on each enemy hit), `ground` (an impact on the ground under the target, or a set
 distance ahead) or `dash` (he moves along the aim and hits what he passes). The Mage's
-are pixelfx's (`volt-*`), and the bolts themselves are drawn by the page (`page/js/combat-volt.js`). The other classes' are named in
+are pixelfx's (`volt-*`), and the bolts themselves are drawn by the page (`page/js/combat-volt.js`). So are the Artificer's
+(`forge-*`; his shots, flames and fuses: `page/js/combat-forge.js`). The other classes' are named in
 their `moves` (impacts placed with their anchor on the cell centre: on the target's body for hits,
-on the ground for `judgement`, `avalanche-drop`, `glacier-breaker` and `step-dust`), plus
-`arts/fire-line.png`. The preview page's Combat tab plays every class (pick it in Class).
+on the ground for `judgement`, `avalanche-drop`, `glacier-breaker` and `step-dust`). The preview page's Combat tab plays every class (pick it in Class).
 
 `fx/arts.json` also has `flow`: the rules every class shares (he moves at `move_while_attacking` and
 `move_while_charging` of his speed, no root longer than `max_root_ms`, the Step cancels anything and
@@ -122,11 +122,15 @@ frames. The game dims the field while an Art plays, so their light reads.
 ## `summons/`
 
 What the Arts put on the field, laid out like the townsfolk: one block of rows per action, one row
-per direction (down, left, right, up). Frame size, anchor, fps and actions are in `fx/arts.json`.
+per direction. Frame size, anchor, directions, fps and actions are in `fx/arts.json`. All but the golem are
+drawn by hand (`src/handdrawn/forge.py`).
 
 | Sheet | Frame | Actions |
 |---|---|---|
-| `ballista-turret.png` | 48 × 48 | build 6, idle 4, fire 4 (the bolt leaves on frame 0, from `bolt_spawn`), break 6 |
+| `ballista-turret.png` | 56 × 56, 8 directions | build 7, idle 4, fire 6 (the bolt leaves on frame 0, from `muzzle`), fold 4 |
+| `forge-mine.png` | 32 × 32, one direction | toss 8 (it turns over), land 3, idle 8 (its eye blinks), blow 2 |
+| `forge-bomb.png` | 36 × 36, one direction | spin 8 and bounce 2, each at three heats (cold iron, red-hot, white-hot); `spark` says where its fuse burns |
+| `forge-charge.png` | 24 × 24, one direction | spin 8: the Scatter Charge as it flies |
 | `forge-golem.png` | 64 × 64 | rise 6 (out of a molten pool), idle 4, walk 6, smash 6 (the blow on frame 2), crumble 6 |
 
 ## `companions/`
@@ -144,20 +148,12 @@ idle 10, walk 8, talk 6. `wickhaven/old-mother-oak.png` is the exception: 96 × 
 anchor (48, 74), one row each for idle 8 and talk 6. Riders and large creatures use their own
 frame size and anchor (see `art/src/cast/beasts.py`).
 
-## `arena/` (from CraftPix, see [art/README.md](../README.md#craftpix-packs-the-temple-arena-the-orcs))
+## `arena/` (from CraftPix, see [art/README.md](../README.md#craftpix-packs-the-temple-arena))
 
 `temple.png`, `temple-dusk.png`: the whole arena, 240 × 304 (the page's `CB`), baked from the Ruined Temple pack:
 paving worn to sand at the edges, the back wall with its foot at y = 32, banners, pots, a tree. The dusk one is the
 same pixels pulled toward violet and darkened. `column-a.png`, `column-b.png` (and `-dusk`): the broken columns
 drawn on the two pillar spots, their foot on the spot; on temple ground a pillar blocks only the column's 12 × 6 foot.
-
-## `fx/craftpix/` (from CraftPix)
-
-Two effects from the *11 Free Pixel Art Explosion Sprites* pack, halved to our scale (each 2 × 2 block becomes its
-commonest colour, so it stays pixel art) and listed in `fx/craftpix.json` in `vfx.json`'s format; the page plays them
-like the pixelfx ones (`page-data.js` merges both). `cp-bomb` (Circle_explosion): the Bouncing Bomb's last, big
-blast. `cp-venom-burst` (Explosion_gas_circle, pulled to our venom green): Venom Bloom's contagion when an
-Envenomed enemy dies. The small bounces and every other effect stay pixelfx.
 
 ## `enemies/` (every foe faces 8 ways)
 

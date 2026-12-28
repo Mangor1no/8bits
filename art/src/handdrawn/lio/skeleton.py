@@ -4,7 +4,7 @@ import copy
 import math
 
 from handdrawn.sentinel.skeleton import DEPTH, View, clamp, heading, joint, mix, near  # noqa: F401 (the drawing takes them from here)
-from lib.plate import Frame, unit
+from lib.plate import Frame, cross, dot, unit
 
 HIP = 8.8                                           # how high his hips are
 THIGH, SHIN, ANKLE = 4.1, 4.1, 1.7
@@ -20,7 +20,7 @@ STANCE = {1: (-1.5, 3.0, 0.0, 0.0, 24.0), -1: (1.4, -2.9, 0.0, 0.0, -10.0)}     
 HANDS = {1: (2.4, 6.0, -.6), -1: (2.8, -6.0, .2)}                                             # his fists at rest, in his chest's frame
 
 
-HOLDS = {'sword': 'plain-sword', 'knight': 'broadsword', 'heavy': 'bearded-axe', 'daggers': 'twin-knives', 'bow': 'recurve-bow', 'staff': 'orb-staff'}             # what he holds, unless a pose says otherwise
+HOLDS = {'sword': 'plain-sword', 'knight': 'broadsword', 'heavy': 'bearded-axe', 'daggers': 'twin-knives', 'bow': 'recurve-bow', 'staff': 'orb-staff', 'crossbow': 'windlass-crossbow'}             # what he holds, unless a pose says otherwise
 REACH = 8.4                                         # how far a fist gets from its shoulder
 
 
@@ -34,14 +34,15 @@ class Pose:
     off: the way the dagger in his left hand points; None: as the right one does, on his other side. let_go: as dropped, of that one.
     pull: a bow's string is in his right hand (True), or so far behind the bow (a number), or as it hangs (None); arrow: on the string ('string') or in his right hand ('hand', pointing `off`). Of a bow, `way` is the
     way it is held out to, `edge` the way of its upper limb. elbow: where that of his right arm is (ahead, to his right, up). stretch: how much longer his left arm is, for the drawing in which he is all stretched out.
-    glow: how much light there is in the head of his staff, 0 to 1.
+    glow: how much light there is in the head of his staff, or on the bolt of his crossbow, 0 to 1.
+    span: how far the string of his crossbow is drawn, 0 to 1; crank: how far its winch has been turned, in degrees, with his left hand on its handle; None: that hand is elsewhere.
     grip: how far along what he holds his left hand is from his right one, if it needs both (it slides as far as it has to); slide: how far his right hand has gone up the haft; edge: the way its edge looks (to his right, up); butt: how far the haft
     goes on behind that hand, where it isn't its whole length (views.fitted)."""
 
-    def __init__(self, rf=None, lf=None, rh=None, lh=None, way=(24, -38), shield=(-34, 4, 0), face='calm', sweep=(), before=(), rests=False, seen=None, sure=False, gone=(), dropped=None, kit='sword', holds=None, grip=None, edge=None, butt=None, bare=(), off=None, let_go=None, pull=None, arrow=None, elbow=None, **kw):
+    def __init__(self, rf=None, lf=None, rh=None, lh=None, way=(24, -38), shield=(-34, 4, 0), face='calm', sweep=(), before=(), rests=False, seen=None, sure=False, gone=(), dropped=None, kit='sword', holds=None, grip=None, edge=None, butt=None, bare=(), off=None, let_go=None, pull=None, arrow=None, elbow=None, span=1.0, crank=None, **kw):
         self.rf, self.lf, self.rh, self.lh, self.way, self.shield, self.face, self.sweep, self.before = rf, lf, rh, lh, way, shield, face, sweep, before
         self.rests, self.seen, self.sure, self.gone, self.dropped, self.kit, self.holds = rests, seen or {}, sure, gone, dropped, kit, holds or HOLDS.get(kit)
-        self.grip, self.edge, self.butt, self.bare, self.off, self.let_go, self.pull, self.arrow, self.elbow = grip, edge, butt, bare, off, let_go, pull, arrow, elbow
+        self.grip, self.edge, self.butt, self.bare, self.off, self.let_go, self.pull, self.arrow, self.elbow, self.span, self.crank, self.yaw = grip, edge, butt, bare, off, let_go, pull, arrow, elbow, span, crank, 0.0
         for n, v in PARAMS.items():
             setattr(self, n, kw.pop(n, v))
         if kw:
@@ -79,6 +80,8 @@ class Pose:
 
     def fist(self, side):
         q = self.rh if side > 0 else self.lh
+        if side < 0 and self.crank is not None:
+            return self.wrist(self.handle())
         if side < 0 and self.grip is not None:
             both = self.second()
             if both:
@@ -118,6 +121,20 @@ class Pose:
             w = tuple(b - .9 * v for b, v in zip(p, unit(tuple(b - c for c, b in zip(el, p)))))
         return w
 
+    def handle(self):
+        """Where the handle of its winch is: it goes round beside the butt, and one sees it go round."""
+        way = self.blade()
+        g, k, t = lying_open(self.yaw, way)[0], CRANK[self.holds], math.radians(self.crank)
+        return tuple(p + (k[1] * math.cos(t) - k[0]) * w + k[1] * math.sin(t) * v for p, w, v in zip(self.palm(), way, g))
+
+    def wrist(self, p):
+        """Where his left wrist is when the middle of his fist is at p."""
+        a, w = self.chest()(SHOULDER[0], -SHOULDER[1], SHOULDER[2]), p
+        for _ in range(3):
+            el = joint(a, w, self.stretch * UPPER, self.stretch * LOWER, self.ground().way(-.8, -.7, -.6))[0]
+            w = tuple(b - .9 * v for b, v in zip(p, unit(tuple(b - c for c, b in zip(el, p)))))
+        return w
+
     def past(self, n, of):
         """Where a place of his was n drawings ago, between two of them if need be."""
         if not self.before or n <= 0:
@@ -131,6 +148,26 @@ class Pose:
         d = tuple(p - q for p, q in zip(self.past(n, of), of(self)))
         far = math.sqrt(sum(v * v for v in d))
         return tuple(v * min(1, most / far) for v in d) if far > .01 else (0.0, 0.0, 0.0)
+
+
+CRANK = {'hand-crossbow': (2.6, 2.2), 'windlass-crossbow': (4.2, 2.6), 'arbalest': (4.6, 2.8)}              # how far behind his right fist the axle of its winch is, and how long its crank
+
+
+def lying_open(yaw, way):
+    """How a crossbow lies in his hands, seen from there: the way of the limb that is higher in the picture, and which way its upper side looks. One looks down at it, so one sees that side; and from beside him he
+    leans it towards us, or its bow would be a stick."""
+    a = math.radians(yaw)
+    c, s = math.cos(a), math.sin(a)
+    eye = unit((-s, c, .5))
+    g = cross(way, eye)
+    g = unit(g) if dot(g, g) > .02 else (0.0, 0.0, 1.0)
+    x, y = way[0] * c + way[1] * s, way[2] + DEPTH * (way[0] * s - way[1] * c)
+    if g[2] + DEPTH * (g[0] * s - g[1] * c) < 0:
+        g = tuple(-v for v in g)
+    t = math.radians(34) * abs(x) / (math.hypot(x, y) or 1)
+    g = unit(tuple(math.cos(t) * p - math.sin(t) * q for p, q in zip(g, eye)))
+    n = unit(cross(g, way))
+    return g, n if dot(n, eye) > 0 else tuple(-v for v in n)
 
 
 def shown(name, x, y, d, deg, away=0.0, edge=None, left=False):
@@ -152,6 +189,7 @@ def staged(name, pose):
     """The pose as this view shows it."""
     pose, mine = copy.copy(pose), pose.seen.get(name, {})
     vars(pose).update(mine)
+    pose.yaw = VIEWS[name]
     if pose.kit == 'daggers':                       # a dagger that points at us is a stump
         if 'way' not in mine:
             pose.way = openly(VIEWS[name], pose.way, pose.turn)

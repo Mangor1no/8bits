@@ -463,101 +463,54 @@ const ART = {
     });
     storm(cb.g); if (s) storm(cb.g + a.storm_ms + 500);
   },
-  // Artificer
+  // Artificer: fire, and what he builds (combat-forge.js)
   'bouncing-bomb'(a, s) {
-    const h = cb.hero, [hx, hy] = cbHand();
-    const hop = (x, y, deg, len, n, last, child) => {
-      let [ux, uy] = uv(deg);
-      let tx = x + ux * len, ty = y + uy * len;
-      if (blocked(tx, ty, 4)) {                       // bounce off the wall
+    const h = cb.hero, [hx, hy] = cbHand(), len = T(a.hop_tiles), tgt = cbNearest(h, T(7)); stLooses('forge-burst');
+    const hop = (x, y, deg, far, n, o = {}) => {       // n: how often it has bounced; from the last bounce on it is white-hot
+      let [ux, uy] = uv(deg), tx = x + ux * far, ty = y + uy * far;
+      if (blocked(tx, ty, 4)) {                       // off the wall
         if (blocked(tx, y, 4)) ux = -ux; if (blocked(x, ty, 4)) uy = -uy;
-        deg = Math.atan2(uy, ux) * 180 / Math.PI; tx = x + ux * len; ty = y + uy * len;
+        deg = Math.atan2(uy, ux) * 180 / Math.PI; tx = x + ux * far; ty = y + uy * far;
         if (blocked(tx, ty, 4)) { tx = x; ty = y; }
       }
-      const g0 = cb.g, ms = 260;
-      cb.objs.push({ until: g0 + ms, over: true, draw(ctx) {
-        const k = Math.min(1, (cb.g - g0) / ms);
-        projFrame(ctx, 'bellows-bomb', 0, Math.floor(cb.g / 60) % 8, x + (tx - x) * k, y + (ty - y) * k - 10 - 22 * 4 * k * (1 - k));
-      } });
-      cbAt(g0 + ms, () => {
-        const big = n === last;
-        cbImpact(big ? 'cp-bomb' : 'bomb-pop', tx, ty - 14);     // the last bounce: the CraftPix circle blast
-        if (big) cb.shake = { from: cb.real, ms: 200, amp: 3 };
-        for (const e of alive()) if (Math.hypot(e.x - tx, e.y - ty) < T(big ? a.final_blast_tiles : a.blast_tiles) + (e.r || 0)) cbHit(e, { what: big ? `${a.name} blast` : 'Bomb bounce', dmg: (big ? a.final_damage : a.damage) * 100, tier: big ? 'heavy' : 'light', m: { applies: big ? '2 Burn' : '' }, src: [tx, ty] });
-        if (!big) hop(tx, ty, deg, T(a.hop_tiles), n + 1, last, child);
-        else if (s && !child) for (const off of [-50, 0, 50]) hop(tx, ty, deg + off, T(1.2), 0, 0, true);
+      const last = o.child || n === a.bounces, ms = fgBomb(x, y, tx, ty, o.from ? 300 : 230, o.child ? 2 : Math.min(2, n), { from: o.from, high: o.child ? 20 : o.from ? 24 : 30 - 3 * n });
+      cbAt(cb.g + ms, () => {
+        cbVfx(last ? 'forge-boom' : 'forge-bounce', tx, ty); cb.shake = { from: cb.real, ms: last ? 220 : 90, amp: last ? 4 : 1.5 };
+        for (const e of alive()) if (Math.hypot(nearOn(e, { x: tx, y: ty }).x - tx, nearOn(e, { x: tx, y: ty }).y - ty) < T(last ? a.final_blast_tiles : a.blast_tiles) + (e.r || 0)) cbHit(e, { what: last ? `${a.name} blast` : 'Bomb bounce', dmg: (last ? a.final_damage : a.damage) * 100, tier: last ? 'heavy' : 'light', m: { applies: last ? '2 Burn' : '1 Burn' }, src: [tx, ty], quiet: !!o.child });
+        if (!last) hop(tx, ty, deg, len, n + 1);
+        else if (s && !o.child) for (const off of [-70, 0, 70]) hop(tx, ty, deg + off, T(2.6), 0, { child: true });
       });
     };
-    hop(hx, hy + 14, h.aim, T(3), 0, a.bounces);
+    const near = tgt ? Math.max(T(1.5), Math.min(T(4), dist(h, tgt))) : T(3); hop(hx, hy + 14, h.aim, Math.max(10, near - Math.hypot(hx - h.x, hy + 14 - h.y)), 0, { from: 14 });          // (it comes down first where the nearest stands)
   },
   'ballista-turret'(a, s) {
     const h = cb.hero, [ux, uy] = uv(h.aim);
-    let x = h.x + ux * 20, y = h.y + uy * 20; if (blocked(x, y, 6)) { x = h.x; y = h.y + 2; }
-    const live = cb.turrets.filter(t => cb.g < t.until);
-    if (live.length >= a.max) live[0].until = cb.g;
-    const g0 = cb.g;
-    const t = { x, y, g0, until: g0 + a.lasts_s * 1000, next: g0 + 600, dir: 'down', firing: -1e9, surged: s };
-    t.update = () => {
-      if (cb.g < t.next) return; t.next = cb.g + a.fire_ms;
-      const e = cbNearest(t, T(7)); if (!e) return;
-      const deg = Math.atan2(e.y - 14 - (y - 18), e.x - x) * 180 / Math.PI; t.dir = dirOf(deg); t.firing = cb.g;
-      const sp = ARTS.summons['ballista-turret'].bolt_spawn[t.dir];
-      cbShot({ name: 'ballista-bolt', x: x - 24 + sp[0], y: y - 42 + sp[1], deg, range: T(7), pierce: true, onHit: (o, sh) => { cbImpact('ember-hit', o.x, o.y - 14); o.burn++; cbHit(o, { what: 'Turret bolt', dmg: a.damage * 100, tier: 'light', src: [x, y], quiet: true }); } });
-    };
-    t.blocks = (px, py, e) => e && Math.hypot(px - x, py - y) < 9;
-    t.draw = ctx => {
-      const e = cb.g - g0;
-      if (e < 600) summonFrame(ctx, 'ballista-turret', 'build', Math.floor(e / 100), t.dir, x, y);
-      else if (cb.g - t.firing < 400) summonFrame(ctx, 'ballista-turret', 'fire', Math.floor((cb.g - t.firing) / 100), t.dir, x, y);
-      else summonFrame(ctx, 'ballista-turret', 'idle', Math.floor(cb.g / 150), t.dir, x, y);
-    };
-    t.sortY = () => y;
-    cb.turrets.push(t); cb.objs.push(t);
-    if (cb.turrets.filter(q => cb.g < q.until).length === 2 && !cb.beam) {   // the fire beam between two turrets
-      cb.beam = { until: 1e12, over: true, next: 0, update() {
-        const [p, q] = cb.turrets.filter(z => cb.g < z.until);
-        if (!q) { this.until = 0; cb.beam = null; return; }
-        if (cb.g < this.next) return; this.next = cb.g + a.beam_tick_ms / (p.surged || q.surged ? 2 : 1);
-        for (const e of alive()) if (segDist(e, p, q)[0] < 7) { e.burn++; cbHit(e, { what: 'Fire beam', dmg: 20, tier: 'light', src: [e.x, e.y - 4], quiet: true }); }
-      }, draw(ctx) {
-        const [p, q] = cb.turrets.filter(z => cb.g < z.until); if (!q) return;
-        const n = Math.ceil(dist(p, q) / 2);
-        for (let i = 0; i <= n; i++) {
-          const k = i / n, x2 = Math.round(p.x + (q.x - p.x) * k), y2 = Math.round(p.y - 16 + (q.y - p.y) * k + Math.sin(cb.g / 60 + i) * 0.8);
-          ctx.fillStyle = (i + Math.floor(cb.g / 70)) % 3 ? '#ff9a2a' : '#ffe08a'; ctx.fillRect(x2, y2 - 1, 2, 3);
-          if (i % 2) { ctx.fillStyle = '#c8401a'; ctx.fillRect(x2, y2 + 2, 2, 1); }
-        }
-      } };
-      cb.objs.push(cb.beam); cbLog('  two turrets: a beam of fire joins them');
-    }
+    let x = h.x + ux * 24, y = h.y + uy * 20; if (blocked(x, y, 6)) { x = h.x; y = h.y + 2; }
+    const stood = cb.turrets.filter(t => t.up && cb.g < t.until); if (stood.length >= a.max) stood[0].shuts();
+    const t = new FgTurret(x, y, a, s); cb.turrets.push(t); cb.objs.push(t); cbVfx('forge-land', x, y);
+    if (cb.turrets.filter(q => q.up && cb.g < q.until).length === 2 && !cb.beam) { cb.beam = new FgRope(a.beam_tick_ms); cb.objs.push(cb.beam); cbLog('  two turrets: a rope of fire joins them'); }
   },
   'chain-mines'(a, s) {
     // a cluster on the ground: one on the target (the nearest enemy, or 3 tiles ahead) and the rest round it; a blast
-    // sets off the mines next to it, so the chain ripples out through the cluster
-    const h = cb.hero, [ux, uy] = uv(h.aim), tgt = cbNearest(h, T(6)), mines = [];
-    const cx = tgt ? tgt.x : h.x + ux * T(3), cy = tgt ? tgt.y : h.y + uy * T(3), R = T(a.spread_tiles);
-    const spots = [[0, 0], ...Array.from({ length: a.mines - 1 }, (_, k) => { const [rx, ry] = uv(h.aim + 45 + k * 360 / (a.mines - 1)); return [rx * R, ry * R * 0.7]; })];
-    spots.forEach(([dx, dy], i) => {
-      const x = cx + dx, y = cy + dy;
-      if (blocked(x, y, 2)) return;
-      const g0 = cb.g + i * 60, m = { x, y, i: mines.length, ground: true, until: g0 + 20000, blown: 0 }, x0 = h.x, y0 = h.y;
-      m.update = () => { if (cb.g < g0 + 500 || m.blown) return; if (alive().some(e => dist(e, m) < 14 + (e.r || 0))) chain(m, 0); };
-      m.draw = ctx => { if (cb.g < g0 + 300) { const k = (cb.g - g0) / 300; if (k > 0) projFrame(ctx, 'clockwork-mine', 0, 0, x0 + (x - x0) * k, y0 + (y - y0) * k - 4 - 20 * 4 * k * (1 - k)); } else if (!m.blown || m.blown < (s ? 2 : 1)) effectFrame(ctx, 'mine-armed', 'front', Math.floor(cb.g / 125) % 8, 0, x, y); };
-      mines.push(m); cb.objs.push(m);
-    });
-    const blast = m => {
-      m.blown++; cbImpact('bomb-pop', m.x, m.y - 14);
-      for (const e of alive()) if (dist(e, m) < T(a.blast_tiles) + (e.r || 0)) cbHit(e, { what: `Chain mine ${m.i + 1}`, dmg: a.damage * 100, tier: a.tier, m: { applies: '2 Burn' }, src: [m.x, m.y] });
+    // lights the fuses to the mines next to it, so the chain ripples out through the cluster
+    const h = cb.hero, [ux, uy] = uv(h.aim), tgt = cbNearest(h, T(7)), mines = [], [hx, hy] = cbHand(); stLooses('forge-low');
+    const cx = tgt ? tgt.x : h.x + ux * T(3), cy = tgt ? tgt.y : h.y + uy * T(3), wide = T(a.spread_tiles); let back = false;
+    const spots = [[0, 0], ...Array.from({ length: a.mines - 1 }, (_, k) => { const [rx, ry] = uv(h.aim + 45 + k * 360 / (a.mines - 1)); return [rx * wide, ry * wide * 0.7]; })];
+    const chain = m => {                             // it goes off, and the fuses to its neighbours burn
+      if (m.done) return; m.blow();
+      const next = mines.filter(q => !q.done && !q.lit && dist(q, m) <= wide * 1.45);
+      for (const q of next) { q.lit = true; fgRuns(m, q, a.chain_ms); cbAt(cb.g + a.chain_ms - 60, () => q.springs()); cbAt(cb.g + a.chain_ms, () => chain(q)); }
+      if (s && !back && mines.every(q => q.done)) {    // the chain runs back: they spring up once more where they were, the last one first
+        back = true; cbLog('  the chain runs back'); const old = mines.splice(0).reverse(); old.forEach((q, i) => lay(q.x, q.y, { after: 180 + i * 40, i: q.i })); cbAt(cb.g + 180 + 40 * old.length + 200, () => { if (mines[0]) { mines[0].lit = true; mines[0].springs(); cbAt(cb.g + 80, () => chain(mines[0])); } });
+      }
     };
-    let loops = 0;
-    const chain = (m, pass) => {                     // it blows, then its neighbours, then theirs
-      if (m.blown !== pass) return;
-      blast(m);
-      const next = mines.filter(q => q.blown === pass && dist(q, m) <= R * 1.45);
-      cbAt(cb.g + a.chain_ms, () => next.forEach(q => chain(q, pass)));
-      if (s && loops === 0 && mines.every(q => q.blown)) { loops = 1; cbLog('  the chain runs back'); cbAt(cb.g + 300, () => chain(m, 1)); }
-      if (mines.every(q => q.blown > loops)) for (const q of mines) q.until = cb.g + 100;
+    const lay = (x, y, o) => {
+      const m = fgMine(x, y, { near: 14, trips: q => { if (q.lit) return; q.lit = true; q.springs(); cbAt(cb.g + 80, () => chain(q)); }, ...o, blows(q) {
+        cbVfx('forge-mine', x, y); cb.shake = { from: cb.real, ms: 110, amp: 2.5 };
+        for (const e of alive()) if (dist(e, q) < T(a.blast_tiles) + (e.r || 0)) cbHit(e, { what: `Chain mine ${o.i + 1}`, dmg: a.damage * 100, tier: a.tier, m: { applies: '2 Burn' }, src: [x, y] });
+      } }); m.i = o.i; mines.push(m); cb.objs.push(m);
     };
+    spots.forEach(([dx, dy], i) => { if (!blocked(cx + dx, cy + dy, 2)) lay(cx + dx, cy + dy, { from: [hx, hy + 14, 14], after: i * 45, i }); });
   },
   'forge-titan'(a, s) {
     const h = cb.hero;
@@ -636,7 +589,7 @@ function cbTitanPunch() {
 function cbTitanBreath() {
   const h = cb.hero; cbAim(6);
   cbVfx('titan-breath', h.x, h.y - 2, { dir: dir8(h.aim), follow: true, until: cb.g + 700 });
-  cbDo({ name: 'Fire breath', kind: 'shot', damage: 2.3, tier: 'crushing', projectiles: ['firebrand-bolt'], fan: [0], pierce: true, range_tiles: 6, leave: 'fire-line', leave_ms: 3000 });
+  cbDo({ name: 'Fire breath', kind: 'shot', damage: 2.3, tier: 'crushing', projectiles: ['firebrand-bolt'], impact: 'forge-crash', fan: [0], pierce: true, range_tiles: 6, leave: 'forge-line', leave_ms: 3000 });
   h.titanSmash = cb.g; h.busyUntil = cb.g + 300;
 }
 function cbTitanHop() {

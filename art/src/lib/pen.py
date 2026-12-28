@@ -405,11 +405,12 @@ def faults(im):
     return out + [f'a hole of {len(p)} px at {min(p)}' for p in pinholes(solid, 12)]
 
 
-def compose(parts, darker, seal=12, shade='1', least=()):
+def compose(parts, darker, seal=12, shade='1', least=(), open=()):
     """The parts, back to front -> [(name, ink, mask)], each with its own share of the lines. darker: {tone: the tone a
     step darker}, for the lines where parts meet. Specks of up to `seal` pixels left see-through between parts are closed,
     in the line's tone or, from three pixels up, in the `shade`, or in the `gap` tone of the parts most of it lies between.
-    least: [(the smallest cluster there may be, of these tones)] (settle)."""
+    least: [(the smallest cluster there may be, of these tones)] (settle). open: beside parts of these names a speck of four
+    pixels or more stays see-through (between a bow and its string)."""
     cv = parts[0].cv
     under = Image.new('L', (cv.w, cv.h))            # the ink so far
     filled = Image.new('L', (cv.w, cv.h))
@@ -440,6 +441,8 @@ def compose(parts, darker, seal=12, shade='1', least=()):
         solid = ImageChops.lighter(solid, mk)
     for patch in pinholes(solid, seal):
         rim = {(x + i, y + j) for x, y in patch for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(patch)
+        if len(patch) > 3 and any(mk.getpixel(q) for p, _, mk in layers if p.name in open for q in rim):
+            continue
         beside = [next((p for p, _, mk in reversed(layers) if p.edge and mk.getpixel(q)), None) for q in rim]
         own = [p.gap for p in beside if p and p.gap]
         own = own[0] if 2 * len(own) >= len(beside) else None

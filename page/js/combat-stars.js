@@ -49,10 +49,10 @@ function stArrow(ctx, x, y, u) {
   for (const [d, s, c] of [[2.6, -1.2, '#7f93b4'], [2.6, 1.2, '#7f93b4'], [1.6, 0, '#c6d4ea'], [2.4, 0, '#a8b8d4'], [0.6, 0, '#ffffff'], [0, 0, '#ffffff']]) at(d, s, c);
 }
 // its streak: column by column along its longer way, white in the middle, blue at the edges, crumbling at its end
-function stStreak(ctx, x, y, u, L, wide, C, ms, cool = 0) {
+function stStreak(ctx, x, y, u, L, wide, C, ms, cool = 0, rough = 0.16) {
   const flat = Math.abs(u[0]) >= Math.abs(u[1]), big = Math.max(Math.abs(u[0]), Math.abs(u[1]));
   for (let m = 0; m <= L * big; m++) {
-    const along = m / big, q = along / L, hw = wide / 2 * Math.min(1, Math.sqrt((along + 1) / 4)) * Math.pow(1 - q, 0.75) * (1 + 0.16 * Math.sin(along * 0.55 - ms / 28)); if (hw < 0.3) continue;
+    const along = m / big, q = along / L, hw = wide / 2 * Math.min(1, Math.sqrt((along + 1) / 4)) * Math.pow(1 - q, 0.75) * (1 + rough * Math.sin(along * 0.55 - ms / 28)); if (hw < 0.3) continue;
     const cx = x - u[0] * along, cy = y - u[1] * along, mid = flat ? cy : cx, line = Math.round(flat ? cx : cy), n = Math.ceil(hw / big);
     let from = null, tone = -1; const c0 = Math.round(mid);
     for (let j = -n; j <= n + 1; j++) {
