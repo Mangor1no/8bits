@@ -1,4 +1,4 @@
-"""What the preview page plays from, in one script. It needs none of the other builders, nor their sources: `python3 build.py page` puts the moves (effects/moves.py) and the
+"""What the preview page plays from, in one script. It needs none of the other builders: `python3 build.py page` puts the moves (effects/moves.py) and the
 projectiles as they are now into their catalogues, and writes art/previews/page-data.js anew."""
 import json
 import os
@@ -11,7 +11,7 @@ def build():
     from effects import moves, projectiles
     path = out('sprites', 'fx', 'arts.json')
     with open(path) as fh:
-        arts = json.load(fh)
+        arts = {k: v for k, v in json.load(fh).items() if k in ('paths', 'summons', 'titan')}          # (those two are handdrawn/forge.py's and titan.py's)
     arts.update(flow=moves.FLOW, moves=moves.MOVES, untaught=moves.UNTAUGHT, hit_tiers=moves.HIT_TIERS)
     with open(path, 'w') as fh:
         fh.write(compact(arts))
@@ -49,5 +49,5 @@ def page_data():
                 shots.append(os.path.relpath(os.path.join(dirpath, f), root).replace(os.sep, '/'))
     data['previews'] = shots
     with open(out('previews', 'page-data.js'), 'w') as fh:
-        fh.write('// Written by art/src/build.py (arts): the catalogues index.html plays from.\n')
+        fh.write('// Written by art/src/build.py (page): the catalogues index.html plays from.\n')
         fh.write('window.PAGE_DATA = ' + json.dumps(data, separators=(',', ':')) + ';\n')

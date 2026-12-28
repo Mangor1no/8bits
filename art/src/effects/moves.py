@@ -25,7 +25,7 @@ there are such, for a short and a long way), `runs` is what he is for as long as
 drawings until a blow does what it does (otherwise 3, a finisher 4); `release_ms`: when an Art does (otherwise 200); `lands_ms`: the same for a blow that was held back,
 `frames_ms`: how long its drawings stand; `faces`: the way he looks for an Art, whoever is there.
 
-Each Art: `slot` (I, II, III, Affinity), `cooldown_s`, what it looks like (`effects`, `projectiles`,
+Each Art: `slot` (I, II, III, Affinity), `cooldown_s`, what it looks like (`vfx`, `projectiles`,
 `summon`), its numbers, `recast` (press again for its second act; it happens by itself after
 `auto_ms`), `surged` (what 3 gauge pips add) and, for the Affinity Art, the `mentor` whose spirit shows.
 The preview page's Combat tab plays every one; the behaviour is described in `does`.
@@ -80,7 +80,7 @@ UNTAUGHT = {
                notes='with both feet, and the sword sticks in the ground: he has to pull it out'),
     ],
     'combo_window_ms': 450,
-    'charge': {**CHARGE, 'effect': None, 'gather': 'plain-gather', 'ready': 'plain-ready',
+    'charge': {**CHARGE, 'gather': 'plain-gather', 'ready': 'plain-ready',
                'full': {'name': 'Spilled Light', 'kind': 'melee', 'at_ms': 600, 'damage': 2.0, 'tier': 'heavy', 'swing': ['plain-spill', 4], 'lands_ms': 70, 'reach_tiles': 2.5, 'arc_deg': 150,
                         'impact_on_target': 'smash-hit', 'notes': 'light comes to the sword that he holds up, unasked, and falls out of it as he brings it down'}},
     'step': {**STEP, 'name': 'Hop', 'tiles': 2, 'trail': 'plain-hop'},
@@ -101,7 +101,7 @@ MOVES = {
                          'in reach'),
         ],
         'combo_window_ms': 450,
-        'charge': {**CHARGE, 'effect': None, 'gather': 'dawn-gather', 'ready': 'dawn-ready',
+        'charge': {**CHARGE, 'gather': 'dawn-gather', 'ready': 'dawn-ready',
                    'half': {'name': 'Dawn Cleave', 'kind': 'melee', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
                             'swing': ['dawn-cleave', 4], 'reach_tiles': 2.2, 'arc_deg': 90, 'impact_on_target': 'smash-hit'},
                    'full': {'name': 'Dawn Burst', 'kind': 'shot', 'at_ms': 600, 'damage': 2.4,
@@ -125,14 +125,14 @@ MOVES = {
                      'to it instead): the set-up for a Dawn Wheel',
              'surged': 'five chains'},
             {'id': 'dawn-shield', 'name': 'Dawn Shield', 'slot': 'II', 'cooldown_s': 8, 'action': 'third',
-             'projectiles': ['dawn-shield'], 'vfx': ['dawn-disc', 'dawn-hit'], 'bounces': 5, 'damage': 1.2,
+             'vfx': ['dawn-disc', 'dawn-hit'], 'bounces': 5, 'damage': 1.2,
              'return_damage': 0.9, 'recast': True, 'auto_ms': 2000,
              'does': 'his shield flies as a spinning disc of sunlight, bouncing between 5 enemies (Dazzle, '
                      'taunt), then hangs where it stopped; recast (or 2 s later) it flies home through everything '
                      'on the way',
              'surged': 'it hangs for 4 s spinning like a saw, then comes home'},
             {'id': 'sanctuary-bell', 'name': 'Sanctuary Bell', 'slot': 'III', 'cooldown_s': 12, 'action': 'cast',
-             'effects': ['sanctuary-bell'], 'vfx': ['dawn-bell', 'dawn-pillar', 'judgement', 'bell-ring', 'dawn-ground'],
+             'vfx': ['dawn-bell', 'dawn-pillar', 'judgement', 'bell-ring', 'dawn-ground'],
              'at_tiles': 3, 'area_tiles': 3, 'crush_tiles': 1.5, 'crush_damage': 1.6, 'stun_ms': 600,
              'damage': 1.2, 'ring_damage': 0.6, 'lasts_s': 6, 'tier': 'heavy',
              'does': 'a bell of light crashes down on the nearest enemy in a pillar of light (crushing, stuns '
@@ -140,7 +140,7 @@ MOVES = {
                      'it; every blow on it rings it again',
              'surged': 'it rings by itself every second, and each ring heals Lio 3%'},
             {'id': 'wickhaven-stand', 'name': 'Wickhaven Stand', 'slot': 'Affinity', 'cooldown_s': 20,
-             'action': 'cast', 'effects': ['ghost-shield'], 'vfx': ['dawn-pane', 'dawn-smite', 'dawn-hit'],
+             'action': 'cast', 'vfx': ['dawn-pane', 'dawn-smite', 'dawn-hit'],
              'mentor': 'companions/wren.png', 'shields': 7, 'hold_ms': 2500, 'march_tiles': 3, 'damage': 1.8,
              'tier': 'crushing',
              'does': "Art moment; Wren's spirit raises a wall of seven shields of light across his facing: "
@@ -161,7 +161,7 @@ MOVES = {
                       'another enemy Crashes'},
         ],
         'combo_window_ms': 450,
-        'charge': {**CHARGE, 'effect': None, 'unstoppable': True, 'gather': 'frost-gather', 'ready': 'frost-ready',
+        'charge': {**CHARGE, 'unstoppable': True, 'gather': 'frost-gather', 'ready': 'frost-ready',
                    'half': {'name': 'Heavy chop', 'kind': 'melee', 'at_ms': 250, 'damage': 1.6, 'tier': 'heavy',
                             'action': 'attack', 'from_frame': 3, 'lands_ms': 55, 'swing': ['frost-cleave', 3],
                             'reach_tiles': 2.2, 'arc_deg': 90, 'impact_on_target': 'frost-hit',
@@ -217,7 +217,7 @@ MOVES = {
              'notes': 'through the target to its back, cutting an X; hits from behind always crit'},
         ],
         'combo_window_ms': 450,
-        'charge': {**CHARGE, 'effect': None, 'gather': 'fang-gather', 'ready': 'fang-ready',
+        'charge': {**CHARGE, 'gather': 'fang-gather', 'ready': 'fang-ready',
                    'half': {'name': 'Lunge', 'kind': 'dash', 'at_ms': 250, 'damage': 1.4, 'tier': 'heavy',
                             'tiles': 1.5, 'trail': 'fang-dash', 'frames_ms': [110, 30, 80, 80], 'swing': ['fang-bite', 4],
                             'impact_on_target': 'fang-hit'},
@@ -266,7 +266,7 @@ MOVES = {
                   gauge=1, finisher=True, range_tiles=9, swing=['sky-star', 0], impact='sky-pierce'),
         ],
         'combo_window_ms': 450,
-        'charge': {**CHARGE, 'effect': None, 'gather': 'sky-gather', 'ready': 'sky-ready',
+        'charge': {**CHARGE, 'gather': 'sky-gather', 'ready': 'sky-ready',
                    'half': {'name': 'Drawn arrow', 'kind': 'shot', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
                             'projectiles': ['piercing-shot'], 'fan': [0], 'pierce': True, 'swing': ['sky-loose', 4], 'impact': 'sky-pierce'},
                    'full': {'name': 'Comet Draw', 'kind': 'shot', 'at_ms': 600, 'damage': 2.6, 'tier': 'crushing',
@@ -321,7 +321,7 @@ MOVES = {
              'knockback_tiles': 1},
         ],
         'combo_window_ms': 450,
-        'charge': {**CHARGE, 'effect': None, 'opens': 'volt-open', 'gather': 'volt-gather', 'ready': 'volt-ready',
+        'charge': {**CHARGE, 'opens': 'volt-open', 'gather': 'volt-gather', 'ready': 'volt-ready',
                    'half': {'name': 'Charged bolt', 'kind': 'shot', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
                             'projectiles': ['arcane-bolt'], 'fan': [0], 'pierce': True, 'swing': ['volt-loose', 4], 'impact': 'volt-pierce'},
                    'full': {'name': 'Lightning Lance', 'kind': 'shot', 'at_ms': 600, 'damage': 2.5, 'tier': 'crushing',
@@ -376,7 +376,7 @@ MOVES = {
                   finisher=True, range_tiles=6),
         ],
         'combo_window_ms': 450,
-        'charge': {**CHARGE, 'effect': None, 'opens': 'forge-open', 'gather': 'forge-gather', 'ready': 'forge-ready',
+        'charge': {**CHARGE, 'opens': 'forge-open', 'gather': 'forge-gather', 'ready': 'forge-ready',
                    'half': {'name': 'Cranked bolt', 'kind': 'shot', 'at_ms': 250, 'damage': 1.5, 'tier': 'heavy',
                             'projectiles': ['bolt'], 'fan': [0], 'pierce': True, 'swing': ['forge-loose', 4], 'impact': 'forge-pierce'},
                    'full': {'name': 'Firebrand Bolt', 'kind': 'shot', 'at_ms': 600, 'damage': 2.3,

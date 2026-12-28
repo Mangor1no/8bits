@@ -36,6 +36,90 @@
    "place": "ground",
    "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
   },
+  "beacon-home": {
+   "name": "Beacon, the six fly home",
+   "frame": [
+    205,
+    187
+   ],
+   "anchor": [
+    104,
+    159
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.75,
+   "soft_end": false,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/beacon-home-back.png",
+    "front": "vfx/beacon-home-front.png",
+    "light": "vfx/beacon-home-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The six lights flare up, part to their own sides and shoot home like falling stars, each to its own Beacon; the ring runs out."
+  },
+  "beacon-ring": {
+   "name": "Beacon, the six lights",
+   "frame": [
+    78,
+    59
+   ],
+   "anchor": [
+    39,
+    33
+   ],
+   "frames": 72,
+   "fps": 12,
+   "loop": true,
+   "duration": 6,
+   "dirs": null,
+   "cols": 52,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/beacon-ring-back.png",
+    "front": "vfx/beacon-ring-front.png",
+    "light": "vfx/beacon-ring-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "Six lights, one of each Beacon, go round him on a ring over the ground, and small bits of their light rise and come to him."
+  },
+  "beacon-rise": {
+   "name": "Beacon, the six beams",
+   "frame": [
+    197,
+    187
+   ],
+   "anchor": [
+    99,
+    151
+   ],
+   "frames": 25,
+   "fps": 24,
+   "loop": false,
+   "duration": 1,
+   "dirs": null,
+   "cols": 20,
+   "rows_per_dir": 2,
+   "sheets": {
+    "back": "vfx/beacon-rise-back.png",
+    "front": "vfx/beacon-rise-front.png",
+    "light": "vfx/beacon-rise-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "meet": 0.26
+   },
+   "place": "ground",
+   "desc": "Six beams of six colours come down from all round and meet over him; his own light answers with a pillar, and a ring with six lights opens at his feet."
+  },
   "bell-ring": {
    "name": "Bell ring",
    "frame": [
@@ -143,69 +227,6 @@
    "cues": {},
    "place": "ground",
    "desc": "He turns as a storm: two arms of snow on the ground, the light of the axe round him, wind and broken ice over it."
-  },
-  "bolt-hit": {
-   "name": "Bolt hit",
-   "frame": [
-    114,
-    70
-   ],
-   "anchor": [
-    26,
-    55
-   ],
-   "frames": 11,
-   "fps": 20,
-   "loop": false,
-   "duration": 0.5,
-   "dirs": [
-    "right",
-    "down-right",
-    "down",
-    "down-left",
-    "left",
-    "up-left",
-    "up",
-    "up-right"
-   ],
-   "cols": 11,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": null,
-    "front": "vfx/bolt-hit-front.png",
-    "light": "vfx/bolt-hit-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce."
-  },
-  "bomb-blast": {
-   "name": "Bomb blast",
-   "frame": [
-    177,
-    175
-   ],
-   "anchor": [
-    89,
-    137
-   ],
-   "frames": 23,
-   "fps": 20,
-   "loop": false,
-   "duration": 1.1,
-   "dirs": null,
-   "cols": 23,
-   "rows_per_dir": 1,
-   "sheets": {
-    "back": "vfx/bomb-blast-back.png",
-    "front": "vfx/bomb-blast-front.png",
-    "light": "vfx/bomb-blast-light.png"
-   },
-   "light_scale": 2,
-   "cues": {},
-   "place": "ground",
-   "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch."
   },
   "crash": {
    "name": "Crash",
@@ -676,6 +697,158 @@
    "cues": {},
    "place": "ground",
    "desc": "The blade goes once round him at full stretch; its light closes to a ring, bursts outward over the ground and breaks up into sparks."
+  },
+  "dawnbreak-1": {
+   "name": "Dawnbreaker, sunrise 1",
+   "frame": [
+    98,
+    70
+   ],
+   "anchor": [
+    49,
+    54
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.74,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/dawnbreak-1-back.png",
+    "front": null,
+    "light": "vfx/dawnbreak-1-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.08
+   },
+   "place": "ground",
+   "desc": "A sun shoots up out of the ground with all its flames, stands for a moment and burns out from its middle."
+  },
+  "dawnbreak-2": {
+   "name": "Dawnbreaker, sunrise 2",
+   "frame": [
+    108,
+    83
+   ],
+   "anchor": [
+    54,
+    67
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.74,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/dawnbreak-2-back.png",
+    "front": null,
+    "light": "vfx/dawnbreak-2-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.08
+   },
+   "place": "ground",
+   "desc": "A sun shoots up out of the ground with all its flames, stands for a moment and burns out from its middle."
+  },
+  "dawnbreak-3": {
+   "name": "Dawnbreaker, sunrise 3",
+   "frame": [
+    118,
+    90
+   ],
+   "anchor": [
+    59,
+    74
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.74,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/dawnbreak-3-back.png",
+    "front": null,
+    "light": "vfx/dawnbreak-3-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.08
+   },
+   "place": "ground",
+   "desc": "A sun shoots up out of the ground with all its flames, stands for a moment and burns out from its middle."
+  },
+  "dawnbreak-4": {
+   "name": "Dawnbreaker, sunrise 4",
+   "frame": [
+    130,
+    102
+   ],
+   "anchor": [
+    65,
+    86
+   ],
+   "frames": 19,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.74,
+   "dirs": null,
+   "cols": 19,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/dawnbreak-4-back.png",
+    "front": null,
+    "light": "vfx/dawnbreak-4-light.png"
+   },
+   "light_scale": 2,
+   "cues": {
+    "hit": 0.08
+   },
+   "place": "ground",
+   "desc": "A sun shoots up out of the ground with all its flames, stands for a moment and burns out from its middle."
+  },
+  "dawnbreak-cut": {
+   "name": "Dawnbreaker Cut",
+   "frame": [
+    114,
+    99
+   ],
+   "anchor": [
+    58,
+    76
+   ],
+   "frames": 15,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.6,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 15,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/dawnbreak-cut-back.png",
+    "front": "vfx/dawnbreak-cut-front.png",
+    "light": "vfx/dawnbreak-cut-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A stroke from the ground up over his head, white-hot at its edge, and the light of a morning flies up from it."
   },
   "fang-bite": {
    "name": "Fang bite",
@@ -1256,6 +1429,105 @@
    "cues": {},
    "place": "ground",
    "desc": "Two long cuts cross on the one he went through, one after the other; a ring jumps out of the X, and it burns."
+  },
+  "flare-ring": {
+   "name": "Flare Slash, full circle",
+   "frame": [
+    148,
+    98
+   ],
+   "anchor": [
+    73,
+    55
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": null,
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/flare-ring-back.png",
+    "front": "vfx/flare-ring-front.png",
+    "light": "vfx/flare-ring-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A whole sun flares up round him: its flames shoot out to all sides, tear off and fly on, and gold rings stay in the air."
+  },
+  "flare-shot": {
+   "name": "Flare shot",
+   "frame": [
+    88,
+    68
+   ],
+   "anchor": [
+    44,
+    53
+   ],
+   "frames": 8,
+   "fps": 20,
+   "loop": true,
+   "duration": 0.4,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 8,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/flare-shot-back.png",
+    "front": "vfx/flare-shot-front.png",
+    "light": "vfx/flare-shot-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "A crescent of the sun's edge flies ahead, white-hot in front, with flames streaming back from it and two thin arcs after it."
+  },
+  "flare-slash": {
+   "name": "Flare Slash",
+   "frame": [
+    150,
+    128
+   ],
+   "anchor": [
+    75,
+    78
+   ],
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "duration": 0.62,
+   "dirs": [
+    "right",
+    "down-right",
+    "down",
+    "down-left",
+    "left",
+    "up-left",
+    "up",
+    "up-right"
+   ],
+   "cols": 16,
+   "rows_per_dir": 1,
+   "sheets": {
+    "back": "vfx/flare-slash-back.png",
+    "front": "vfx/flare-slash-front.png",
+    "light": "vfx/flare-slash-light.png"
+   },
+   "light_scale": 2,
+   "cues": {},
+   "place": "ground",
+   "desc": "The edge of a sun flares up along his stroke: its flames shoot out, tear off and fly on, and a gold arc stays in the air."
   },
   "forge-boom": {
    "name": "Bomb, gone off",

@@ -76,9 +76,8 @@ async function main() {
   // the catalogues come in a static script (art/previews/page-data.js), so this page needs no server
   const D = window.PAGE_DATA;
   if (STALE) return new Promise(() => {});              // the new index.html is on its way (core.js)
-  if (!D) throw new Error('art/previews/page-data.js is missing: rebuild the art (python3 build.py arts)');
+  if (!D) throw new Error('art/previews/page-data.js is missing: rebuild it (python3 build.py page)');
   [ARTS, PROJ, SPAWN, POINTS] = [D.arts, D.projectiles, D.spawns, D.points];
-  PROJ.projectiles['star-shard'] = { ...PROJ.projectiles.arrow, speed: 20 };          // (Starburst's three: nobody shoots them, and they have no sheet)
   VFX = D.vfx ? D.vfx.effects : {};
   SHADOWS = D.shadows || {};
   if (!Object.keys(SHADOWS).length) for (const k of Object.keys(SHADOW_GROUPS)) $('cbFoe').querySelector(`[value=${k}]`).remove();

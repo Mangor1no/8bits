@@ -76,9 +76,9 @@ function glStep(e) {                                   // one step of a move; at
     if (over) glEnter(e, a, A.shape === 'hall' ? 'enter' : 'lift');
   } else if (a.st === 'enter') {
     if (over) {                                        // he is in all of them. In which one he is himself, its gold says
-      cbImpact('flare-hit', e.x, e.y - 26); glGoes(e, true); G.turns = [...G.panes].sort(() => Math.random() - 0.5);
+      cbImpact('dawn-hit', e.x, e.y - 26); glGoes(e, true); G.turns = [...G.panes].sort(() => Math.random() - 0.5);
       for (const o of G.turns) o.holds = true;
-      const his = G.turns.at(-1); if (his) { his.gold = cb.g; cbImpact('flare-hit', his.x, his.y - 56); e.x = his.x; e.y = his.y + 6; }
+      const his = G.turns.at(-1); if (his) { his.gold = cb.g; cbImpact('dawn-hit', his.x, his.y - 56); e.x = his.x; e.y = his.y + 6; }
       a.next = cb.g + 280; glEnter(e, a, 'inside');
     }
   } else if (a.st === 'inside') glHall(e, a);
@@ -87,7 +87,7 @@ function glStep(e) {                                   // one step of a move; at
   } else if (a.st === 'lift') { if (over) { a.way = glPath(e, a); glEnter(e, a, 'gather'); } }
   else if (a.st === 'gather') {
     if (k < 0.45 || a.way.length - 2 !== G.panes.filter(glUp).length && k < 0.8) { a.way = glPath(e, a); e.aim = Math.atan2(a.way[1][1] - a.way[0][1], a.way[1][0] - a.way[0][0]) * 180 / Math.PI; }       // it follows him, then it stands
-    if (over) { a.done = false; cb.shake = { from: cb.real, ms: 220, amp: 3 }; for (const o of G.panes) cbImpact('flare-hit', o.x, o.y - 20); glEnter(e, a, 'ray'); }
+    if (over) { a.done = false; cb.shake = { from: cb.real, ms: 220, amp: 3 }; for (const o of G.panes) cbImpact('dawn-hit', o.x, o.y - 20); glEnter(e, a, 'ray'); }
   } else if (a.st === 'ray') {
     if (!a.done && ms < 332 && glOnWay(a.way, h.x, h.y)) { const [p, q] = a.way.slice(-2); a.done = glHits(e, (x, y) => glOnWay(a.way, x, y), A.name, A.dmg, { x: p[0], y: p[1], ang: Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI }); }
     if (over && --a.more > 0 && G.panes.length) { a.way = glPath(e, a); glEnter(e, a, 'gather'); } else if (over) rests();
@@ -116,7 +116,7 @@ function glAim(e, a) {                                 // towards him, and a ste
   a.begun = true; G.twin ??= glDouble(e, to.x, to.y, 0);
   Object.assign(G.twin, { fx: G.twin.x, fy: G.twin.y, tx: to.x, ty: to.y, face: glDir(angTo(to, h)) });
 }
-function glSinks(e, a) { cbImpact('flare-hit', e.x, e.y - 20); glRing(e.x, e.y, 34); glEnter(e, a, 'sink'); }
+function glSinks(e, a) { cbImpact('dawn-hit', e.x, e.y - 20); glRing(e.x, e.y, 34); glEnter(e, a, 'sink'); }
 function glGoes(e, off) { e.away = off; e.gbDown = e.gbLift = 0; }      // out of this world, or back into it. While he is away no blow finds him
 function glLetGo(e) {                                  // all that stands there for a move goes to pieces
   const G = glOf(); if (G.twin) glBreak(G.twin); for (const o of [...G.panes]) glBreak(o); G.aims = []; G.turns = []; e.guardUntil = 0;
@@ -252,7 +252,7 @@ function glShatter(x, y, n, wide, high, ang) {         // glass on its way throu
   const bits = Array.from({ length: n }, (_, i) => { const off = r(-wide, wide), v = r(20, 95); return { x: off, y: 0, up: r(4, high), vx: off / wide * 55 + r(-28, 28) + ux * v, vy: r(-30, 42) + uy * v, vu: r(20, 120), row: Math.floor(r(0, i % 3 ? 5 : 2)), turn: Math.floor(r(0, 4)), down: 0 }; });
   const o = { until: cb.g + 1500, sortY: () => y + 1, update: step => { const s = step / 1000; for (const b of bits) if (!b.down) { b.x += b.vx * s; b.y += b.vy * s; b.up += b.vu * s; b.vu -= 420 * s; if (b.up <= 0) { b.up = 0; b.down = cb.g; } } },
     draw: ctx => { for (const b of bits) { const since = b.down ? cb.g - b.down : -1; if (since >= 260 || since > 130 && Math.floor(since / 33) % 2) continue; blit(ctx, GL_PIC.shards, (b.turn + (b.down ? 0 : Math.floor((cb.g - g0) / 60))) % 4 * 15, b.row * 15, 15, 15, Math.round(x + b.x) - 7, Math.round(y + b.y - b.up) - 7); } } };
-  cb.objs.push(o); cbImpact('flare-hit', x, y - high / 2); cb.shake = { from: cb.real, ms: 120, amp: 2 };
+  cb.objs.push(o); cbImpact('dawn-hit', x, y - high / 2); cb.shake = { from: cb.real, ms: 120, amp: 2 };
 }
 function glEnd(e) {                                    // beaten: all of it goes to pieces, and the pool is whole again
   const G = cb.glass; if (!G) return; glLetGo(e); if (G.echo) glBreak(G.echo); for (const o of cb.objs) if (o.glass) o.until = Math.min(o.until, cb.g); e.away = false; e.gbDown = e.gbLift = 0;

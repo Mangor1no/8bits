@@ -301,14 +301,6 @@ function cbSpirit(ctx, sp) {                         // a mentor's spirit: their
   ctx.drawImage(cbOff, x, y);
   ctx.globalAlpha = 1;
 }
-function cbAnimFrame(a) {
-  const ms = 1000 / a.fps, k = Math.floor((cb.g - a.g0) / ms);
-  if (k < 0) return -1;
-  const n = a.to - a.from + 1;
-  if (a.loop) return a.from + k % n;
-  if (k >= n) return a.hold ? a.to : -1;
-  return a.from + k;
-}
 function cbShows(ctx, on, x, y, light) {                  // Lio's edge in Flick's warm light, on the boss that hides him: as in the game (outline.gdshader)
   if (!cb.heroAt || Math.abs(cb.heroAt[0] - x - on.width / 2) > (on.width + W) / 2 || Math.abs(cb.heroAt[1] - AY + H / 2 - y - on.height / 2) > (on.height + H) / 2) return;
   const hx = cb.heroAt[0] - AX, hy = cb.heroAt[1] - AY, oc = cbOff.getContext('2d'), [action, f, dir] = cbHeroPose(), p = glPad('edge', W, H);
@@ -365,8 +357,6 @@ function cbDraw() {
   const vx = a => a.follow ? h.x : a.x, vy = a => a.follow ? h.y : a.y;
   for (const a of cb.anims) if (a.vfx) vfxFrame(ctx, a.name, 'back', cbVfxK(a), a.dir, vx(a), vy(a), a);
   for (const s of cb.shots) { const p = PROJ.projectiles[s.name]; if (p.vfx) waveFrame(ctx, p, ['back'], s.deg, s.x, s.y, g - s.t0, s.doneAt ? 1 - (g - s.doneAt) / SHOT_FADE_MS : 1); }
-  // on the ground
-  for (const a of cb.anims) if (!a.imp && !a.vfx && a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(ctx, a.name, 'front', f, a.row, a.follow ? h.x : a.x, a.follow ? h.y : a.y); }
   for (const o of cb.objs) if (o.ground && o.draw) o.draw(ctx);
   glGround(ctx);
   for (const e of cb.enemies) if (e.swing && !e.dead) {                  // the telegraph: a ring filling in
@@ -381,19 +371,17 @@ function cbDraw() {
   for (const p of PILLARS) if (!p.lava && !p.hall) list.push({ y: p[1], draw: c => (cb.trek ? lcDim : bdDim)(c, p[0] + 12, p[1], q => cbPillar(q, p)) });
   for (const e of cb.enemies) list.push({ y: e.y + (e.before || 0), draw: c => cbDrawDummy(c, e) });          // (before: it is in front of who stands so much nearer)
   stStands(list); fgStands(list);
-  const past = a => a.vfx && a.his && !a.under && !a.follow && a.foot < h.y - 6;                 // one of his own that goes off further back than he stands: he is in front of it
+  const past = a => a.vfx && (a.his || a.gold) && !a.under && !a.follow && a.foot < h.y - 6;                 // one of his own that goes off further back than he stands: he is in front of it
   list.push({ y: h.y - 0.01, hero: true, draw: c => { for (const l of ['front', 'light']) for (const a of cb.anims) if (past(a)) vfxFrame(c, a.name, l, cbVfxK(a), a.dir, vx(a), vy(a), a); } });          // (its light, too: he stands dark before it)
   for (const o of cb.objs) { if (o.drawList) list.push(...o.drawList()); else if (o.sortY && o.draw) list.push({ y: o.sortY(), draw: c => o.draw(c) }); }
   const tk = h.toss && !cb.titan && g - h.toss.g0 < h.toss.ms ? (g - h.toss.g0) / h.toss.ms : -1;
   const ride = (h.ride && g - h.ride.g0 < h.ride.ms ? 10 : 0) + (tk >= 0 ? Math.round(h.toss.hgt * 4 * tk * (1 - tk) + (h.toss.low ?? 0) * (1 - tk) + (h.toss.up ?? 0) * tk) : 0);          // (low, up: he sets off, or arrives, on something: mdThrows)
   const hidden = h.hidden && g >= h.hidden.from && g < h.hidden.to;
   list.push({ y: h.y, hero: true, draw: c => {
-    for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'back', f, a.row, h.x, h.y); }
     if (tk >= 0 && !hidden) groundShadow(c, h.x, h.y, Math.round(7 - 3 * Math.sin(tk * Math.PI)), 2.5);   // in the air: his shadow stays on the ground
     const deep = sgDeep(ride) || bwDeep(ride);       // in the Siren's water, or the marsh's: so much lower, and cut off at its line
     if (deep && !hidden) { c.save(); c.beginPath(); c.rect(Math.round(h.x) - 70, Math.round(h.y) - 100, 140, 103); c.clip(); cbDrawHero(c, Math.round(h.x), Math.round(h.y) + deep); c.restore(); }
     else if (!hidden) { bdDim(c, h.x, h.y, q => cbDrawHero(q, Math.round(h.x), Math.round(h.y - ride)), cb.titan ? 80 : 60); if (!cb.titan) cb.heroAt = [Math.round(h.x), Math.round(h.y - ride)]; }
-    for (const a of cb.anims) if (!a.imp && !a.vfx && a.follow && !a.ground) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(c, a.name, 'front', f, a.row, h.x, h.y); }
   } });
   for (const gh of cb.ghosts) list.push({ y: gh.y, ghost: true, draw: c => { const k = (g - gh.g0) / gh.ms; if (k >= 0) cbDrawHero(c, gh.x, gh.y, k < 0.6 ? 0.8 : 0.8 * Math.ceil((1 - k) * 7.5) / 3, ['#e8402c', 0.8], gh.pose); } });
   list.sort((a, b) => a.y - b.y);
@@ -408,7 +396,6 @@ function cbDraw() {
   sgOver(ctx);
   dsOver(ctx);
   for (const sp of cb.spirits) cbSpirit(ctx, sp);
-  for (const a of cb.anims) if (!a.imp && !a.vfx && !a.ground && !a.follow) { const f = cbAnimFrame(a); if (f >= 0) effectFrame(ctx, a.name, 'front', f, a.row, a.x, a.y); }
   for (const o of cb.objs) if (o.over && o.draw) o.draw(ctx);
   glOver(ctx);
   // the Chain of Dawn's links, back to his shield hand
@@ -427,7 +414,7 @@ function cbDraw() {
     const fd = p.rows === 1 ? (p.fixed_dir ?? 0) : s.deg, [fx, fy] = uv(fd);
     if (shotLooks(s)) shotDraws(ST_SHOTS[s.name] ? s.name : s.look || s.name)(ctx, ST_SHOTS[s.name] ? s.name : s.look || s.name, s.deg, s.x, s.y, Math.max(0, s.travelled - (s.late || 0)), g - s.t0, s.v, s.doneAt ? g - s.doneAt : null, s.flash);
     else if (p.rows === 1) projFrame(ctx, s.name, fd, k, s.x - fx * p.lead, s.y - fy * p.lead);
-    else shotFrame(ctx, s.name, s.deg, k, s.x, s.y, s.travelled, g - s.t0, s.look, s.doneAt ? 1 - (g - s.doneAt) / SHOT_FADE_MS : 1);
+    else shotFrame(ctx, s.name, s.deg, k, s.x, s.y, g - s.t0, s.doneAt ? 1 - (g - s.doneAt) / SHOT_FADE_MS : 1);
     void ux; void uy;
   }
   vtStatics(ctx);
@@ -441,7 +428,6 @@ function cbDraw() {
   for (const a of cb.anims) if (a.vfx && !past(a)) vfxFrame(ctx, a.name, 'light', cbVfxK(a), a.dir, vx(a), vy(a), a);
   for (const o of cb.objs) if (o.lights) for (const [n, k, x, y, d = null] of o.lights()) vfxFrame(ctx, n, 'light', k, d, x, y, { his: o.his });
   if (cb.charging && ['staff', 'crossbow'].includes(cbStance()) && POINTS[cbWeapon()]?.[h.face]) (cbStance() === 'staff' ? vtCharge : fgCharge)(ctx, h.x, h.y, POINTS[cbWeapon()][h.face], g - cb.charging.from, g, h.face);
-  else if (cb.charging && M.charge.effect) { const [sx, sy] = cbHand(); effectFrame(ctx, M.charge.effect, 'front', Math.floor(g / 66) % 8, 0, sx, sy); }
   for (const n of cb.nums) {
     const e = g - n.g0; if (e > 800) continue;
     const s = n.big && $('cbFeel').value === 'new' ? 2 : 1, pop = e < 80 && s === 2 ? 3 : s;
@@ -482,7 +468,9 @@ function cbDraw() {
     ctx.fillStyle = '#0c1529'; ctx.fillRect(x, y, 14, 14);
     ctx.fillStyle = cb.recast[a.id] ? '#ffffff' : left ? '#2e3a48' : M.gauge.colour; ctx.fillRect(x + 1, y + 1, 12, 12);
     if (left) { ctx.fillStyle = '#5a6478'; ctx.fillRect(x + 1, y + 1 + Math.round(12 * (1 - left / full)), 12, Math.round(12 * left / full)); }
-    ctx.font = 'bold 7px ui-monospace, monospace'; ctx.fillStyle = '#0c1529'; ctx.fillText(['I', 'II', 'III', 'A'][i], x + (i === 2 ? 2 : i === 1 ? 4 : 5), y + 10);
+    ctx.fillStyle = '#0c1529';                       // I, II, III between their two lines, or an A
+    if (i < 3) { const w = i * 3 + 4, x0 = x + 7 - Math.ceil(w / 2); for (const at of [3, 10]) ctx.fillRect(x0, y + at, w, 1); for (let k = 0; k <= i; k++) ctx.fillRect(x0 + 1 + k * 3, y + 4, 2, 6); }
+    else for (const [dx, dy, w, h] of [[6, 3, 2, 2], [5, 5, 1, 3], [8, 5, 1, 3], [4, 8, 6, 1], [4, 9, 2, 2], [8, 9, 2, 2]]) ctx.fillRect(x + dx, y + dy, w, h);
   });
   cbBossBar(ctx);
   ctx.restore();

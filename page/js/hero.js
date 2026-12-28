@@ -74,7 +74,6 @@ function heroScene(ctx, w, h, dir, t, R) {
   const wave = layers => { const m = heroMoves(STANCE[weapon]).charge.full, p = PROJ.projectiles[m.projectiles[0]], ms = loopT - R.wave, d = ms * p.speed * 16 / 1000, far = T(m.range_tiles);
     if (ms >= 0 && d < far + 20 && $('shots').checked) waveFrame(ctx, p, layers, DEG[dir], x0 + u[0] * (10 + d), y0 - 14 + u[1] * (7 + d), ms, Math.min(1, (far + 20 - d) / 20)); };
   const hits = [];
-  let shot = null;
   const flies = R.shot && $('shots').checked && (() => {           // an arrow of the bow's: from its point on the string, or from just before the middle of him as he turns over; through the dummy, or as far as it goes. (Or a bolt off the head of his staff, or off his crossbow.)
     const [name, from, reach, does, fan = [0]] = R.shot, flown = shotDraws(name), S = PROJ.projectiles[name], at = sp ? [sp.x - AX, sp.y - AY] : [u[0] * (21 + far * 0.8), -20 + u[1] * (15 + far * 0.8)], ms = loopT - from, v = S.speed * 16 / 1000;
     const deg = showDummy ? Math.atan2(ty - 14 - y0 - at[1], tx - x0 - at[0]) * 180 / Math.PI : DEG[dir], way = Math.hypot(tx - x0 - at[0], ty - 14 - y0 - at[1]), ends = showDummy && !S.pierce ? way : reach, met = from + way / v;
@@ -82,13 +81,7 @@ function heroScene(ctx, w, h, dir, t, R) {
     return { draw() { if (ms < 0) return; for (const by of fan) { const end = by ? reach : ends, d = Math.min(end, ms * v), a = (deg + by) * Math.PI / 180, x = x0 + at[0] + Math.cos(a) * d, y = y0 + at[1] + Math.sin(a) * d; flown(ctx, name, deg + by, x, y, d, ms, v, ms * v > end ? ms - end / v : null, sp ? 0 : 10); } },
       light(layer) { if (showDummy && does && loopT >= met) vfxFrame(ctx, does, layer, Math.floor((loopT - met) * VFX[does].fps / 1000), dir, tx, ty, { his: true }); } };
   })();
-  if (sp && !R.shot && !R.stands && $('shots').checked) {
-    const sx = hx - AX + sp.x, sy = hy - AY + sp.y, start = sp.frame * a.ms;
-    const dist = Math.max(10, Math.abs((tx - sx) * u[0] + (ty - 18 - sy) * u[1]) - 4);
-    const travel = dist / (PROJ.projectiles[sp.shot].speed * 16 / 1000);
-    shot = { x0: sx, y0: sy, start, dist, name: sp.shot };
-    hits.push(start + travel);
-  } else if ((!sp || R.stands) && !R.shot && R.at != null) hits.push(R.at);
+  if ((!sp || R.stands) && !R.shot && R.at != null) hits.push(R.at);
   const dummy = () => drawDummy(ctx, tx, ty, hits, loopT, dir.includes('-') ? dir.split('-')[1] : dir);   // its hit rows are four-way
   light('back'); if (flies) flies.light('back'); if (R.wave != null) wave(['back']);
   if (showDummy && ty < hy) dummy();
@@ -100,10 +93,4 @@ function heroScene(ctx, w, h, dir, t, R) {
   if (showDummy && ty >= hy) dummy(); if (R.mine && hy < y0) left();
   if (gathers) (STANCE[weapon] === 'staff' ? vtCharge : fgCharge)(ctx, hx, hy, gathers, held, state.clock, dir);
   if (flies) flies.draw(); light('front', false); light('light'); if (R.wave != null) wave(['front', 'light']); if (flies) { flies.light('front'); flies.light('light'); }
-  if (shot) {
-    const q = flight(shot.name, shot.x0, shot.y0, DEG[dir], loopT - shot.start, shot.dist);
-    if (q) shotFrame(ctx, shot.name, q.deg, q.k, q.x, q.y, q.d, q.ms);
-    const p = PROJ.projectiles[shot.name], ix = shot.x0 + u[0] * shot.dist, iy = shot.y0 + u[1] * shot.dist;
-    impactFrame(ctx, p.impact, Math.floor((loopT - hits[0]) / (1000 / PROJ.impacts[p.impact].fps)), ix, iy);
-  }
 }

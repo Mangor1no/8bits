@@ -15,8 +15,7 @@ import math
 
 from PIL import Image
 
-from hero.figure import OUT
-from effects.projectiles import Frame, disc, line, px, fade, rgba
+from hero.figure import OUT, _line
 
 W, H = 64, 56
 AX, AY = 32, 46
@@ -27,6 +26,85 @@ ROPE = ('#E8D8A8', '#B89C68')
 RED, CREAM = '#D04848', '#F0E6D0'
 DIRT = ('#7A5E44', '#5E4632')
 ACTIONS = [('idle', 4), ('hit-right', 6), ('hit-left', 6), ('hit-up', 6), ('hit-down', 6)]
+
+
+def rgba(c, a=255):
+    if isinstance(c, tuple):
+        return c if len(c) == 4 else c + (a,)
+    c = c.lstrip('#')
+    return (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), a)
+
+
+def fade(c, a):
+    """The colour at alpha a (0..255): for glows and trails."""
+    return rgba(c)[:3] + (max(0, min(255, int(a))),)
+
+
+def px(p):
+    return (math.floor(p[0] + 0.5), math.floor(p[1] + 0.5))
+
+
+def line(cells, p0, p1, col):
+    for q in _line(px(p0), px(p1)):
+        cells[q] = col
+    return cells
+
+
+def disc(cells, o, r, col, squash=1.0):
+    for y in range(math.floor(o[1] - r - 1), math.ceil(o[1] + r + 1) + 1):
+        for x in range(math.floor(o[0] - r - 1), math.ceil(o[0] + r + 1) + 1):
+            if (x - o[0]) ** 2 + ((y - o[1]) / squash) ** 2 <= r * r + 0.3:
+                cells[(x, y)] = col
+    return cells
+
+
+def outline(cells, col=OUT):
+    """An ink outline round a piece (4-neighbours), like Canvas.part."""
+    out = {}
+    for (x, y) in cells:
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q not in cells:
+                out[q] = col
+    return out
+
+
+class Frame:
+    """One frame: layers painted in order (later wins), with an optional outline per piece."""
+
+    def __init__(self, size):
+        self.size = size
+        self.px = {}
+
+    def piece(self, cells, ink=OUT):
+        if ink:
+            for q, c in outline(cells, ink).items():
+                self.px[q] = rgba(c)
+        for q, c in cells.items():
+            self.px[q] = rgba(c)
+
+    def glow(self, cells):
+        """Unoutlined, maybe see-through pixels (trails, sparks, light): blended over what is there."""
+        for q, c in cells.items():
+            c = rgba(c)
+            if c[3] < 255 and q in self.px:
+                b = self.px[q]
+                a = c[3] / 255
+                c = tuple(int(b[k] * (1 - a) + c[k] * a) for k in range(3)) + (max(b[3], c[3]),)
+            self.px[q] = c
+
+    def under(self, cells):
+        """Painted only where nothing is yet (a trail behind the body)."""
+        for q, c in cells.items():
+            if q not in self.px:
+                self.px[q] = rgba(c)
+
+    def image(self):
+        w, h = self.size
+        im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        for (x, y), c in self.px.items():
+            if 0 <= x < w and 0 <= y < h and c[3] > 0:
+                im.putpixel((x, y), c)
+        return im
 
 
 def _tuft(cells, o, way, i, n=4):

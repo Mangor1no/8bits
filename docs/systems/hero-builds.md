@@ -391,17 +391,17 @@ Lio has up to **4 Light Arts**, plus his basic attack. Each Art has a button nex
 | 4 | Torch (Arc 5) |
 
 - **Class Arts** (3 per class from the tree + 1 Affinity Art) need that class's weapon equipped.
-- **Story Arts** work with any weapon and change shape to match it:
+- **Story Arts** work with any weapon and change shape to match it. They are gold in every rank, for this light was given to him:
 
 | Story Art | Learned | Effect |
 |---|---|---|
-| **Flare Slash** | Ch 5 | A gold arc (a sweep for melee, a flare arrow for the bow, a light bolt for staff and crossbow) |
-| **Dawnbreaker Cut** | Arc 4 (journal page, after the black knight duel) | Huge arc of light; the move Lio answers Aldric with in Ch 27 |
-| **Beacon** | Arc 8 | Aura: +10% damage and regen |
+| **Flare Slash** | Ch 5 | The edge of a sun flares up along his blade, 2.5 tiles out, and its flames fly on (160%, heavy). From the bow, the staff or the crossbow a slice of it flies off by itself, 7 tiles, through everything. *Surged:* all the way round him, or three of them in a fan |
+| **Dawnbreaker Cut** | Arc 4 (journal page, after the black knight duel) | He cuts upward, and the sun rises out of the ground before him, a bigger one behind it, and a bigger one still: 4.5 tiles, 260%, crushing. The move Lio answers Aldric with in Ch 27. *Surged:* a fourth sun, the biggest |
+| **Beacon** | Arc 8 | The six Beacons answer him: their beams meet over his head, and six lights go round him for 8 s: +10% damage and regen. Then they fly home. *Surged:* 12 s |
 
 Light Arts level up with **Art Pages** (monster drops, the Vigil, chests), max level 30.
 
-What each Art looks like on screen (the hero's cast, the swings, novas, auras and summons): [`combat.md` §8](combat.md#8-art-and-animation-work-list) and `art/previews/arts/`.
+What each Art looks like on screen (the hero's cast, the swings, novas, auras and summons): [`combat.md` §8](combat.md#8-art-and-animation-work-list), and all of them at play in the preview page's **Light Arts** tab.
 
 ---
 

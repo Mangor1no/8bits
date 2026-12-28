@@ -104,7 +104,7 @@ function cbReset() {
 }
 
 // What a class makes light with is fetched as soon as it is picked, six pictures at a time: a first blow whose picture is still on its way is a blow without its light
-const CB_OWN = { knight: /^(dawn|light)/, heavy: /^(frost|ice|blizzard)/, daggers: /^(shade|fang|fox)/, bow: /^sky/, staff: /^volt/, crossbow: /^forge/ }, cbFetched = new Set();
+const CB_OWN = { knight: /^(dawn|light)/, heavy: /^(frost|ice|blizzard)/, daggers: /^(shade|fang|fox)/, bow: /^sky/, staff: /^volt/, crossbow: /^forge/, story: /^(flare|dawnbreak|beacon)/ }, cbFetched = new Set();
 function cbFetches(st) {
   if (cbFetched.has(st) || !CB_OWN[st]) return; cbFetched.add(st);
   const all = Object.entries(VFX).filter(([n]) => CB_OWN[st].test(n)).flatMap(([, v]) => Object.values(v.sheets)).filter(Boolean); if (st === 'crossbow') all.unshift(ARTS.titan.sheet);
@@ -147,16 +147,12 @@ function cbHand() {                               // shots leave from just in fr
   }
   return [h.x + ux * 10, h.y - 14 + uy * 7];
 }
-// older impact names that a pixelfx effect now plays
-const VFX_ALIAS = { 'shield-bash': 'dawn-hit', 'icebreak': 'ice-burst',
-  'arcane-hit': 'volt-hit', 'flare-hit': 'dawn-hit' };
 function cbImpact(name, x, y, delay = 0) {        // a pixelfx effect when one has the name (placed on the ground below the hit)
-  const v = VFX[name] ? name : VFX[VFX_ALIAS[name]] ? VFX_ALIAS[name] : null;
-  if (v) { cbVfx(v, x, y + 14, { delay, dir: VFX[v].dirs ? dir8(Math.atan2(y - (cb.hero.y - 14), x - cb.hero.x) * 180 / Math.PI) : null }); return; }
+  if (VFX[name]) { cbVfx(name, x, y + 14, { delay, dir: VFX[name].dirs ? dir8(Math.atan2(y - (cb.hero.y - 14), x - cb.hero.x) * 180 / Math.PI) : null }); return; }
   if (PROJ.impacts[name]) cb.anims.push({ imp: true, name, x, y, g0: cb.g + delay }); }
 function cbVfx(name, x, y, o = {}) {           // a pixelfx effect at (x, y) on the ground; returns its anim
   const v = VFX[name]; if (!v) return null;
-  const a = { vfx: true, name, x, y, foot: o.foot ?? y, g0: cb.g + (o.delay || 0), dir: o.dir || null, follow: !!o.follow, hold: !!o.hold, under: !!o.under, his: !!o.his || /^(sky|volt|forge)-/.test(name), while: o.while,
+  const a = { vfx: true, name, x, y, foot: o.foot ?? y, g0: cb.g + (o.delay || 0), dir: o.dir || null, follow: !!o.follow, hold: !!o.hold, under: !!o.under, his: !!o.his || /^(sky|volt|forge)-/.test(name), gold: !!o.gold, while: o.while,
     until: o.until ?? cb.g + (o.delay || 0) + (v.loop ? 1e9 : v.frames * 1000 / v.fps) };
   cb.anims.push(a); return a;
 }
@@ -165,12 +161,6 @@ const cbVfxK = a => { const v = VFX[a.name], k = Math.floor((cb.g - a.g0) * v.fp
 function cbDim(ms, amt = 0.5) {                      // one that takes over from another goes on from where that one is, or the field would light up between the two
   const d = cb.dim, now = d && cb.g < d.until ? d.amt * Math.max(0, Math.min(1, (cb.g - d.from) / 200, (d.until - cb.g) / 300)) : 0;
   cb.dim = { from: cb.g - 200 * Math.min(1, now / amt), until: cb.g + ms, amt };
-}
-function cbEffect(name, x, y, o = {}) {
-  const e = ARTS.effects[name]; if (!e) return null;
-  const a = { name, x, y, g0: cb.g + (o.delay || 0), fps: o.fps || e.fps, from: o.from || 0, to: o.to ?? e.frames - 1,
-    loop: !!o.loop, until: o.until, row: o.row || 0, ground: !!o.ground, follow: !!o.follow, hold: !!o.hold, layer: o.layer || 'both' };
-  cb.anims.push(a); return a;
 }
 function cbPlay(action, from, to, ms) {
   const seq = [];                                    // ms: how long each stands, or a list of it
@@ -284,7 +274,7 @@ function cbHit(e, h) {
   if (h.crit) { h.dmg *= 2; notes.push('CRIT (counter)'); }
   if (cb.g < e.statueUntil) {                        // Avalanche statues shatter, and break their neighbours
     e.statueUntil = 0; e.frozenUntil = 0; h.tier = 'crushing'; h.dmg += 150;
-    cbImpact('icebreak', e.x, e.y - 14); notes.push('SHATTER');
+    cbImpact('ice-burst', e.x, e.y - 14); notes.push('SHATTER');
     cbAt(cb.g + 90, () => { for (const o of alive()) if (o !== e && dist(o, e) < 34) cbHit(o, { what: 'Shatter', dmg: 150, tier: 'heavy', el: 'frost', src: [e.x, e.y] }); });
   }
   if (h.basic && (h.finisher || h.full)) for (const o of cb.objs) if (o.rune && !o.done && o.inside(e)) o.fire('set off by ' + h.what);
@@ -447,7 +437,6 @@ function cbDo(m, opt = {}) {
   } else if (m.kind === 'melee') {
     cbAim(3);
     const reach = T(m.reach_tiles) + 8, arc = m.arc_deg;
-    if (m.effect && VFX[m.effect]) cbVfx(m.effect, h.x, h.y, { follow: true }); else if (m.effect) cbEffect(m.effect, h.x, h.y, { follow: true, fps: 24, to: 5 });
     let n = 0;
     for (const e of alive()) {
       const d = dist(h, e);
@@ -489,7 +478,6 @@ function cbDash(m, base) {
   const hit = new Set(), carried = [];
   if (m.leave) cbImpact(m.leave, h.x, h.y - 6);
   if (VFX[m.trail]) cbVfx(cbTrail(m.trail, len), h.x, h.y, { his: true, dir: dir8(h.aim) });
-  else if (m.trail) cbEffect(m.trail, h.x, h.y, { follow: true, loop: true, until: cb.g + ms + 40, row: Math.round(((h.aim % 360) + 360) % 360 / 22.5) % 16, ground: true });
   h.inv = Math.max(h.inv, cb.g + ms);
   cbSlide(b.x, b.y, ms, { ease: false, onEnd: () => {
     for (const e of carried) { e.carried = null; if (!e.dead) { e.kb = { vx: ux * 90, vy: uy * 90, until: cb.g + 170, crash: true, from: base }; } }
@@ -684,7 +672,7 @@ function cbCastArt(a) {
   h.seq = null; cb.charging = null; cb.down = null; cb.combo = 0; cb.comboUntil = -1;
   cbAim(a.range_tiles || a.reach_tiles || 7); if (a.faces) h.face = a.faces;
   const rel = a.release_ms ?? 200;
-  cbPlay(a.action, 0, a.last_frame ?? 7, a.frames_ms ?? 50); h.busyUntil = cb.g + rel + 60; h.rootUntil = cb.g + Math.min(rel, cbFlow().max_root_ms);
+  cbPlay(a.acts?.[cbStance()] ?? a.action, 0, a.last_frame ?? 7, a.frames_ms ?? 50); h.busyUntil = cb.g + rel + 60; h.rootUntil = cb.g + Math.min(rel, cbFlow().max_root_ms);
   cbLog(`★ ${a.name}${surged ? ' (SURGED)' : ''}`);
   if (a.slot === 'Affinity') {                       // the Art moment, and the mentor's spirit
     cb.stopUntil = Math.max(cb.stopUntil, cb.real + cbFlow().art_moment_ms);

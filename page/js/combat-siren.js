@@ -212,7 +212,7 @@ function sgNote(e, x0, y0, high, due, goal) {          // it hangs over its ring
   };
   return bdAdd(o);
 }
-function sgFlare(x, y) { cbImpact('flare-hit', x - 3, y + 12); }   // (its light lies so far above the place it is given)
+function sgFlare(x, y) { cbImpact('dawn-hit', x - 3, y + 12); }   // (its light lies so far above the place it is given)
 function sgStung(e) {                                  // one of her notes comes back
   if (e.dead || e.outside) return; const K = sgOf(); K.off++; sgFlare(e.x, e.y - SG_THROAT); cbHit(e, { what: 'Her own note', dmg: e.max * SG_STINGS, tier: 'light', el: CB_EL[cbStance()], src: [e.x, e.y + 6] });
   if (!e.dead && K.off >= SG_OFF_KEY[sgHalf(e)] && (!e.act || e.act.st === 'sings')) sgBreaks(e);

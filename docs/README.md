@@ -1,6 +1,7 @@
 # Design docs
 
 Start with the [**project overview**](overview.md): the pillars and every decision so far.
+What is being worked on right now: [**working-on.md**](working-on.md).
 
 ## Story
 

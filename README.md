@@ -6,7 +6,7 @@ keeps earning while the app is closed. Fully offline.
 
 ```
 docs/        the design: overview, story and script, characters and art direction, game systems
-art/         the pixel art (PixelLab and code): game-ready sprites, review previews, and the source
+art/         the pixel art (drawn by hand and by code): game-ready sprites, review previews, and the source
 game/        the game, in Godot 4.7.2 (run headless in Docker by scripts/godot)
 play/        the game's web build (gh-pages serves it at /play/)
 index.html   the preview page (its code in page/): every character, map, Light Art and fight, from the sprites

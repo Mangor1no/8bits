@@ -42,28 +42,12 @@ any face, rank and hair.
 
 | Path | What |
 |---|---|
-| `projectiles/<name>.png` | A projectile in flight. One row per direction: 16 rows in steps of 22.5°, from east (right), clockwise on screen. A projectile that only flies one way, or looks the same every way, has one row. The frame's centre is the projectile's position; its head is `lead` px ahead of it. |
-| `impacts/<name>.png` | Played once on the point of impact, centred on it. `slash-hit` and `smash-hit` are the plain melee hits. |
-| `projectiles.json` | Per projectile: frame size, frames, fps, speed (tiles/s, 16 px tiles), lead, piercing, lob height, which impact. Per impact: frame size, frames, fps. |
+| `projectiles/<name>.png` | A projectile in flight, for the two that have a sheet (`dawn-hook`, `shadow-bolt`). One row per direction: 16 rows in steps of 22.5°, from east (right), clockwise on screen. The frame's centre is the projectile's position; its head is `lead` px ahead of it. |
+| `impacts/<name>.png` | Played once on the point of impact, centred on it. The game plays them; the page has an effect of `vfx.json` for most of them by the same name. |
+| `projectiles.json` | Per projectile: speed (tiles/s, 16 px tiles), whether it goes through, what it is for, and frame size, frames, fps and lead if it has a sheet, or `vfx`, the effect that it is. Per impact: frame size, frames, fps. |
 
-The game spawns the projectile at the point in
-`hero/projectile-spawns.json` and flies it itself.
-
-### `fx/arts/`: the Light Arts
-
-`fx/arts.json` (sheet paths relative to `fx/`) lists all 27 Arts: which hero action plays (his weapon's `attack`, `run_attack` or
-the `cast`), with which weapon, and which effects, projectiles and summons go with it. Then each
-effect's frame size, anchor, rows, fps and segments.
-
-| Path | What |
-|---|---|
-| `arts/<name>-back.png`, `arts/<name>-front.png` | An effect round the hero, drawn under him (back) and over him (front), its anchor on his. **Swings** (`shield-charge`, `cleave`, `flare-slash`, `dawnbreaker-cut`): 192 × 160, one row per direction, played frame for frame with his attack (Shield Charge with his run attack, the game sliding him). **Avalanche Rift** (`avalanche-rift`): 224 × 224, one row per direction, from his frame index 4; the rift runs 5 tiles along his aim. **Round him** (`ground-slam`, `whirlwind`, `blood-rush`, `hallowed-ground`, `wickhaven-stand`, `beacon`): one row, starting on his frame index 4. |
-| `arts/<name>.png` | An effect that is not on him: `starfall-zone` (on the ground where the arrows fall), `venom-cloud` (on the ground where the Venom Arrow hit), `rend-flurry` (over the target). |
-| `arts/fox-step.png` | The Fox Step streak under him while he dashes: 16 directions × 4 frames, 96 × 96, centred on his anchor. |
-
-Some effects have **segments** (`start`, `loop`, `end`): play the start once, loop while the Art
-lasts, then the end. The Arts' projectiles (Dawn Shield, Piercing Shot, Volley, Venom Arrow, Starfall, the Ballista bolt, Pack Hunt's spirit fox, the Flare arrow and bolt) are in
-`fx/projectiles/` with the others.
+A shot sets off at the point in `hero/projectile-spawns.json`. The page draws his arrows, his lightning and his bolts itself
+(`page/js/combat-stars.js`, `combat-volt.js`, `combat-forge.js`).
 
 ### The class basics: combo, charge, Step
 
@@ -84,11 +68,10 @@ on the ground for `judgement`, `avalanche-drop`, `glacier-breaker` and `step-dus
 the combo carries on for `combo_carries_ms`, the Art moment's and Surge flash's lengths, the auto-aim
 reach). Each stance's `step` has an `attack` (what the Step itself hits with) and each finisher may
 have a `crowd` version it swaps to. Each stance's `arts` lists its four Arts (I, II, III, Affinity):
-the action he plays, the effects, projectiles and summons used, the numbers, `does` and `surged`
+the action he plays, the effects (`vfx`), projectiles and summons used, the numbers, `does` and `surged`
 (the text), `recast`/`auto_ms` for Arts with an optional second press, and `mentor` (the sheet whose
-idle frame is drawn as the mentor's spirit) for the Affinity Art. New effects for them:
-`projectiles/dawn-hook.png`, `arts/sanctuary-bell.png`, `arts/ghost-shield.png`, `arts/ice-pillar.png`,
-`arts/avalanche-front.png` and `arts/venom-flower.png`.
+idle frame is drawn as the mentor's spirit) for the Affinity Art. The three Story Arts, which any weapon can cast, are in the page
+(`STORY_ARTS` in `page/js/combat-arts.js`).
 
 ### `fx/vfx/`: effects drawn with pixelfx
 

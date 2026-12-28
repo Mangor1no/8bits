@@ -4,7 +4,7 @@
 
 // Browsers may keep index.html for 10 minutes after a release, too. If it is older than these scripts, open it at an address that no
 // cache has seen. Raise the number here and in <html data-page> when a release changes what the scripts find in index.html.
-const PAGE = '55', FRESH = '?page=' + PAGE;
+const PAGE = '56', FRESH = '?page=' + PAGE;
 const STALE = document.documentElement.dataset.page !== PAGE && location.search !== FRESH;
 if (STALE) location.replace(location.pathname + FRESH + location.hash);
 else if (location.search === FRESH) history.replaceState(null, '', location.pathname + location.hash);
@@ -139,91 +139,24 @@ function projFrame(ctx, name, deg, k, cx, cy) {
   const r = p.rows === 1 ? 0 : Math.round(((deg % 360) + 360) % 360 / 22.5) % 16;
   blit(ctx, FX(p.sheet), (k % p.frames) * s, r * s, s, s, cx - s / 2, cy - s / 2);
 }
-// Special shots fly as a small head with a code-drawn tail instead of their long sprites: the tail grows out of the hand
-// instead of a long sprite sliding through Lio, it tapers and fades, and the shots shed sparks, embers or speed
-// lines that stay where they were dropped, so the flight has life without the shape going stiff. The head is the plain
-// bolt (it reads well at this size), or a ball of fire.
-const SHOT_FX = {
-  // the Story Arts' shots (the bow's fly as stars, the staff's as lightning, the crossbow's as fire: combat-stars.js, combat-volt.js, combat-forge.js)
-  'flare-arrow':    { head: 'flare-arrow', len: 30, w: 2, core: [255, 252, 225], glow: [255, 190, 70], spark: [255, 232, 150], flare: 2, sparks: true },
-  'flare-bolt':     { head: 'flare-bolt', back: 6, len: 24, w: 2, glowA: 1.4, core: [255, 244, 200], glow: [250, 140, 40], spark: [255, 200, 90], embers: true },
-  'spirit-fox':     { head: 'spirit-fox', side: true, ghosts: 3, back: 10, len: 26, w: 2, core: [255, 245, 225], glow: [255, 170, 90], spark: [255, 225, 170], sparks: true },
-};
 // the charged shots that share a projectile with the combo fly with their own look
 const SHOT_LOOK = { 'Charged bolt': 'charged-bolt', 'Cranked bolt': 'cranked-bolt' };
 const hash01 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-// a shot by its tip (x, y): `d` is how far it has flown, `ms` how long; `fade` (1 to 0) once it has stopped
 // a shot that runs along the ground, as wide as it is drawn: the far half of it under who stands there, the near one over him
 function waveFrame(ctx, p, layers, deg, x, y, ms, fade = 1) {
   const v = VFX[p.vfx], dir = dir8(deg), k = Math.max(0, Math.floor(ms * v.fps / 1000));
-  for (const l of layers) vfxFrame(ctx, p.vfx, l, k, dir, x, y + 14, { his: true, fade });
+  for (const l of layers) vfxFrame(ctx, p.vfx, l, k, dir, x, y + 14, { his: !p.gold, fade });          // (gold: a Story Art's, the same in every rank)
 }
-function shotFrame(ctx, name, deg, k, x, y, d, ms, look, fade = 1) {
-  const p = PROJ.projectiles[name], fx = SHOT_FX[look || name];
-  if (p.vfx) { waveFrame(ctx, p, ['front', 'light'], deg, x, y, ms, fade); return; }
-  const u = [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
-  if (!fx) { projFrame(ctx, name, deg, k, x - u[0] * p.lead, y - u[1] * p.lead); return; }
-  const n = [-u[1], u[0]], L = Math.min(fx.len, d) * fade, v = p.speed * 16 / 1000;
-  const dot = (px, py, c, a, sz = 1) => { ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`; ctx.fillRect(Math.round(px), Math.round(py), sz, sz); };
-  ctx.save();
-  for (let i = 2 + (fx.back || 0); i < L; i++) {    // the tail: glow, then the core, both tapering and fading
-    const f = (1 - i / fx.len) * fade, bx = x - u[0] * i, by = y - u[1] * i;
-    const w = Math.max(0, fx.w * (1 - i / fx.len) * (fx.flicker ? 0.75 + 0.4 * Math.sin(ms / 45 + i * 0.6) : 1));
-    for (let j = -Math.ceil(w) - 1; j <= Math.ceil(w) + 1; j++) {
-      const a = Math.abs(j) <= w * 0.5 ? 0.9 * f : Math.abs(j) <= w + 1 ? 0.45 * f : 0;
-      if (a <= 0.04) continue;
-      const core = Math.abs(j) <= w * 0.5;          // the glow keeps its colour on pale ground; only the core adds light
-      ctx.globalCompositeOperation = core ? 'lighter' : 'source-over';
-      dot(bx + n[0] * j, by + n[1] * j, core ? fx.core : fx.glow, core ? a : Math.min(1, a * 0.8 * (fx.glowA || 1)));
-    }
-  }
-  ctx.globalCompositeOperation = 'lighter';
-  if (fx.sparks || fx.embers) {                     // dropped every 5 px of flight; each lives 300 ms where it fell
-    for (let a = Math.floor(d / 5) * 5; a > 0; a -= 5) {
-      const age = ms - a / v, life = 1 - age / 300, h = hash01(a + deg);
-      if (life <= 0) break;
-      if (age < 0) continue;
-      const side = (h - 0.5) * 2 * (fx.w + 2), bx = x - u[0] * (d - a) + n[0] * side, by = y - u[1] * (d - a) + n[1] * side;
-      if (fx.embers) dot(bx + Math.sin(age / 40 + h * 6) * 1.2, by - age * 0.03, h > 0.6 ? fx.core : fx.spark, life, h > 0.8 ? 2 : 1);
-      else dot(bx + n[0] * side * age / 300, by + n[1] * side * age / 300, h > 0.7 ? fx.core : fx.spark, life, h > 0.85 ? 2 : 1);
-    }
-  }
-  if (fx.lines && d > 12 && fade === 1) for (const j of [-3, 3]) {  // two speed lines beside the shaft
-    const off = (Math.floor(ms / 40) + (j > 0 ? 2 : 0)) % 4;
-    for (let i = 8 + off; i < Math.min(L, 22 + off); i++) dot(x - u[0] * i + n[0] * j, y - u[1] * i + n[1] * j, fx.glow, 0.5 * (1 - i / 24));
-  }
-  ctx.restore();
-  if (fade < 1) return;                             // stopped: only the tail is left, drawing in to the tip
-  const head = fx.head || 'arrow';
-  const hp = PROJ.projectiles[head];
-  // a running animal keeps to its sideways rows (tilted at most a step) instead of turning on its nose
-  const hd = fx.side ? (u[0] >= 0 ? Math.max(-22.5, Math.min(22.5, deg)) : 180 + Math.max(-22.5, Math.min(22.5, angDiff(deg, 180)))) : deg;
-  for (let gi = fx.ghosts || 0; gi > 0; gi--) {   // its after-images, fading behind it
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.32 / gi;   // spirit light, not a smear
-    projFrame(ctx, head, hd, k + gi, x - u[0] * (hp.lead + gi * 9), y - u[1] * (hp.lead + gi * 9));
-    ctx.restore();
-  }
-  projFrame(ctx, head, hd, k, x - u[0] * hp.lead, y - u[1] * hp.lead);
-  if (fx.flare) {                                   // a twinkle on the head
-    const r = fx.flare + (Math.floor(ms / 60) % 2), hx = x - u[0], hy = y - u[1];
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (let i = -r; i <= r; i++) { const a = 1 - Math.abs(i) / (r + 1); dot(hx + i, hy, fx.core, a); if (i) dot(hx, hy + i, fx.core, a); }
-    dot(hx - 1, hy - 1, fx.glow, 0.6, 3);
-    ctx.restore();
-  }
+// a shot by its tip (x, y): `ms` is how long it has flown, `fade` (1 to 0) once it has stopped
+function shotFrame(ctx, name, deg, k, x, y, ms, fade = 1) {
+  const p = PROJ.projectiles[name];
+  if (p.vfx) waveFrame(ctx, p, ['front', 'light'], deg, x, y, ms, fade); else projFrame(ctx, name, deg, k, x - Math.cos(deg * Math.PI / 180) * p.lead, y - Math.sin(deg * Math.PI / 180) * p.lead);
 }
 function impactFrame(ctx, name, k, x, y) {
   const im = PROJ.impacts[name];
   if (!im || k < 0 || k >= im.frames) return;
   const [s] = im.frame;
   blit(ctx, FX(im.sheet), k * s, 0, s, s, x - s / 2, y - s / 2);
-}
-function effectFrame(ctx, name, layer, i, row, x, y) {
-  const e = ARTS.effects[name];
-  const [w, h] = e.frame, [ax, ay] = e.anchor;
-  const sheet = e.sheets.length === 2 ? e.sheets[layer === 'back' ? 0 : 1] : (layer === 'front' ? e.sheets[0] : null);
-  if (!sheet) return;
-  blit(ctx, FX(sheet), i * w, row * h, w, h, x - ax, y - ay);
 }
 // an effect drawn with pixelfx (sprites/fx/vfx.json): layer back (behind characters), front (over them) or light
 // (added on top of the finished scene). k = frame; dir = one of its eight directions when it has them.
@@ -275,18 +208,4 @@ function summonFrame(ctx, name, action, i, dir, x, y) {
   const [w, h] = s.frame, [ax, ay] = s.anchor;
   const row = a.first_row + (s.directions.length > 1 ? s.directions.indexOf(dir) : 0);
   blit(ctx, FX(s.sheet), (i % a.frames) * w, row * h, w, h, x - ax, y - ay);
-}
-
-// a projectile flying from (x, y) along deg at its speed; returns where it is at time dt, or null
-function flight(name, x, y, deg, dt, maxDist, lobTo) {
-  const p = PROJ.projectiles[name];
-  const v = p.speed * 16 / 1000, d = v * dt;
-  if (dt < 0) return null;
-  const u = [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
-  if (d > maxDist) return null;
-  let hx = x + u[0] * d, hy = y + u[1] * d;
-  if (p.lob_height_tiles) { const f = d / maxDist; hy -= 4 * p.lob_height_tiles * 16 * f * (1 - f); }
-  const fd = p.rows === 1 ? (p.fixed_dir ?? 0) : deg;
-  const fu = [Math.cos(fd * Math.PI / 180), Math.sin(fd * Math.PI / 180)];
-  return { cx: hx - fu[0] * p.lead, cy: hy - fu[1] * p.lead, deg: fd, k: Math.floor(dt / (1000 / p.fps)), x: hx, y: hy, d, ms: dt };
 }

@@ -59,14 +59,14 @@ function artShowCast(a) {
   if ($('artSurge').checked) cb.gauge = 3;
   cbCastArt(a); if (a.id === 'forge-titan') ttShows();
   if (a.recast) cbAt(cb.g + 1400, () => { if (cb.recast[a.id]) cbCastArt(a); });
-  artShow.next = cb.g + (a.lasts_s ? Math.min(7000, a.lasts_s * 1000 + 1000) : 4200);
+  artShow.next = cb.g + (a.whole ? a.lasts_s * ($('artSurge').checked ? 1500 : 1000) + 1500 : a.lasts_s ? Math.min(7000, a.lasts_s * 1000 + 1000) : 4200);          // (whole: its end is worth seeing, too)
 }
 function artShowFrame(dt) {
   const [st0, a] = artFind(state.art), w = $('artWeapon').value, st = st0 === 'any' ? STANCE[w] : st0;
   const outer = [cb, cbCtx, cbEnv];
   cbEnv = { stance: st, weapon: w, foe: $('artFoe').value, log: 'artLog' }; cbCtx = artCtx;
   const key = `${state.art}|${w}|${cbEnv.foe}|${$('artSurge').checked}`;
-  if (artShow.key !== key) { artShow.key = key; cb = null; cbReset(); artShow.cb = cb; artShow.next = 300; artShow.n = 0; cbLog(`—— ${a.name} ——`); }
+  if (artShow.key !== key) { artShow.key = key; cb = null; cbReset(); if (st0 === 'any') cbFetches('story'); artShow.cb = cb; artShow.next = 300; artShow.n = 0; cbLog(`—— ${a.name} ——`); }
   cb = artShow.cb;
   try {
     if (cb.g >= artShow.next) artShowCast(a);

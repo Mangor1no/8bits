@@ -2,11 +2,11 @@
 // Plain scripts sharing one global scope, loaded in order by index.html (no server or bundler needed).
 'use strict';
 
-const GALLERY_GROUPS = [['hero', 'The hero'], ['weapons', 'Weapons'], ['arts', 'Light Arts'], ['fx', 'Effects'], ['props', 'Props'],
+const GALLERY_GROUPS = [['hero', 'The hero'], ['weapons', 'Weapons'], ['props', 'Props'],
                         ['companions', 'Companions'], ['npc', 'Townsfolk and the cleansed'], ['handdrawn', 'Hand-drawn foes'], ['enemies', 'Shadows and bosses'], ['overworld', 'Maps']];
 const GALLERY_NAMES = {                              // the captions that say more than the file name
   ...Object.fromEntries(ACTIONS.map(([a, , , , name]) => [`hero/anim/${a}.gif`, `${name}, every rank`])), 'weapons/knight.gif': 'The Knight, every action',
-  'weapons/sword.gif': 'Before he has a class, every action', 'fx/projectiles.gif': 'Projectiles and impacts', 'hero/ranks.png': 'Every rank',
+  'weapons/sword.gif': 'Before he has a class, every action', 'hero/ranks.png': 'Every rank',
   'hero/hair.png': 'Hair styles', 'weapons/lineup.png': 'Every weapon', 'enemies/deaths.png': 'How each one dies',
   'overworld/mae-house-times.png': "Mae's Cottage through the day",
 };

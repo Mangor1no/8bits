@@ -1,352 +1,105 @@
 {
- "directions": "rows: 16 steps of 22.5 degrees from right (east), clockwise on screen; one-row sheets fly one way (fixed_dir) or look the same every way",
- "anchor": "frame centre = the projectile position; the head is `lead` px ahead of it",
+ "directions": "rows: 16 steps of 22.5 degrees from right (east), clockwise on screen",
+ "anchor": "the middle of a cell is where the projectile is; its head is `lead` px ahead of it",
  "speed_units": "tiles per second (a tile is 16 px)",
  "projectiles": {
   "arrow": {
    "title": "Arrow",
-   "used_by": "Archer: basic attack (bow)",
-   "sheet": "projectiles/arrow.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 2,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 7,
-   "speed": 18,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "arrow-hit",
-   "notes": null
+   "used_by": "Archer: the first two shots",
+   "speed": 18
   },
-  "bolt": {
-   "title": "Crossbow bolt",
-   "used_by": "Artificer: combo hits 1 and 2, half charge (crossbow)",
-   "sheet": "projectiles/bolt.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 2,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 6,
-   "speed": 20,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "bolt-hit",
-   "notes": null
-  },
-  "scatter-charge": {
-   "title": "Scatter Charge",
-   "used_by": "Artificer: combo finisher (crossbow)",
-   "sheet": "../summons/forge-charge.png",
-   "frame": [
-    24,
-    24
-   ],
-   "frames": 8,
-   "fps": 16,
-   "rows": 1,
-   "fixed_dir": null,
-   "lead": 0,
-   "speed": 15,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "bomb-blast",
-   "notes": "it turns over on a burning fuse, and goes off on whoever it meets or where it comes down"
-  },
-  "arcane-bolt": {
-   "title": "Arcane bolt",
-   "used_by": "Mage: combo hit 1 and half charge (staff)",
-   "sheet": "projectiles/arcane-bolt.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 4,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 6,
-   "speed": 20,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "arcane-hit",
-   "notes": null
-  },
-  "arcane-spark": {
-   "title": "Spark Fan",
-   "used_by": "Mage: combo hit 2 (staff)",
-   "sheet": "projectiles/arcane-spark.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 2,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 4,
-   "speed": 18,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "arcane-hit",
-   "notes": "three in a 30 degree fan from the staff, 4 tiles; 1 Static each"
-  },
-  "lightning-lance": {
-   "title": "Lightning Lance",
-   "used_by": "Mage: full charge (staff)",
-   "sheet": "projectiles/lightning-lance.png",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 4,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 14,
-   "speed": 34,
+  "starshot": {
+   "title": "Starshot",
+   "used_by": "Archer: combo finisher",
+   "speed": 21,
    "pierce": true,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "arcane-hit",
-   "notes": "a spear of lightning from the staff along 12 tiles, through everything; 2 Static on each"
+   "notes": "Marks each enemy it passes"
   },
-  "shadow-bolt": {
-   "title": "Shadow bolt",
-   "used_by": "Shadows: the Shooter archetype",
-   "sheet": "projectiles/shadow-bolt.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 8,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 4,
-   "speed": 4.5,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "shadow-hit",
-   "notes": "slower than Lio runs, so it can be walked out of"
-  },
-  "flare-arrow": {
-   "title": "Flare arrow",
-   "used_by": "Story Art Flare Slash, with a bow",
-   "sheet": "projectiles/flare-arrow.png",
-   "frame": [
-    40,
-    40
-   ],
-   "frames": 2,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 8,
-   "speed": 13,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "flare-hit",
-   "notes": null
-  },
-  "flare-bolt": {
-   "title": "Flare bolt",
-   "used_by": "Story Art Flare Slash, with a staff or crossbow",
-   "sheet": "projectiles/flare-bolt.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 8,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 6,
-   "speed": 11,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "flare-hit",
-   "notes": null
+  "comet-draw": {
+   "title": "Comet Draw",
+   "used_by": "Archer: full charge",
+   "speed": 26,
+   "pierce": true,
+   "notes": "across the whole screen"
   },
   "piercing-shot": {
    "title": "Piercing Shot",
-   "used_by": "Archer Art I",
-   "sheet": "projectiles/piercing-shot.png",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 2,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 10,
+   "used_by": "Archer: half charge and Art I",
    "speed": 22,
-   "pierce": true,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "pierce-hit",
-   "notes": "passes through every enemy in a line"
-  },
-  "venom-arrow": {
-   "title": "Venom Arrow",
-   "used_by": "Archer Art III",
-   "sheet": "projectiles/venom-arrow.png",
-   "frame": [
-    40,
-    40
-   ],
-   "frames": 2,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 8,
-   "speed": 17,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "venom-hit",
-   "notes": "where it goes into the ground, a nightshade comes up"
+   "pierce": true
   },
   "volley-arrow": {
    "title": "Volley arrow",
    "used_by": "Archer Art II",
-   "sheet": "projectiles/volley-arrow.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 2,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 6,
    "speed": 18,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "arrow-hit",
    "notes": "on its first hit it splits into three, 30 degrees apart, and each of those again"
   },
-  "starfall-arrow": {
-   "title": "Starfall arrow",
-   "used_by": "Archer Affinity Art (Elves): Starfall Volley",
-   "sheet": "projectiles/starfall-arrow.png",
-   "frame": [
-    40,
-    40
-   ],
-   "frames": 2,
-   "fps": 12,
-   "rows": 1,
-   "fixed_dir": 90.0,
-   "lead": 8,
-   "speed": 14,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "starfall-hit",
-   "notes": "falls straight down from the sky; every crit spawns another"
+  "venom-arrow": {
+   "title": "Venom Arrow",
+   "used_by": "Archer Art III",
+   "speed": 17,
+   "notes": "where it goes into the ground, a nightshade comes up"
   },
-  "dawn-thrust": {
-   "title": "Dawn Wave",
-   "used_by": "Knight: full charge (sword)",
-   "sheet": "projectiles/dawn-thrust.png",
-   "frame": [
-    64,
-    64
-   ],
-   "frames": 4,
-   "fps": 15,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 30,
-   "speed": 12,
-   "pierce": true,
-   "chain": null,
-   "vfx": "dawn-wave",
-   "lob_height_tiles": null,
-   "impact": "light-hit",
-   "notes": "a wave of morning light, more than 3 tiles wide, 5 tiles along the ground; Dazzles and taunts what it passes"
+  "star-shard": {
+   "title": "Star splinter",
+   "used_by": "Archer: Starburst throws three",
+   "speed": 20
   },
-  "starshot": {
-   "title": "Starshot",
-   "used_by": "Archer: combo finisher (bow)",
-   "sheet": "projectiles/starshot.png",
-   "frame": [
-    44,
-    44
-   ],
-   "frames": 4,
-   "fps": 15,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 18,
-   "speed": 21,
-   "pierce": true,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "starfall-hit",
-   "notes": "pierces the line; Marks each enemy it passes"
+  "arcane-bolt": {
+   "title": "Arcane bolt",
+   "used_by": "Mage: the first shot and half charge",
+   "speed": 20
   },
-  "comet-draw": {
-   "title": "Comet Draw",
-   "used_by": "Archer: full charge (bow)",
-   "sheet": "projectiles/comet-draw.png",
-   "frame": [
-    104,
-    104
-   ],
-   "frames": 6,
-   "fps": 15,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 48,
-   "speed": 26,
+  "arcane-spark": {
+   "title": "Spark Fan",
+   "used_by": "Mage: the second shot",
+   "speed": 18,
+   "notes": "three in a 30 degree fan, 4 tiles; 1 Static each"
+  },
+  "lightning-lance": {
+   "title": "Lightning Lance",
+   "used_by": "Mage: full charge",
+   "speed": 34,
    "pierce": true,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "comet-burst",
-   "notes": "across the whole screen, through everything"
+   "notes": "14 tiles, through everything; 2 Static on each"
+  },
+  "bolt": {
+   "title": "Crossbow bolt",
+   "used_by": "Artificer: the first two shots and half charge",
+   "speed": 20
+  },
+  "scatter-charge": {
+   "title": "Scatter Charge",
+   "used_by": "Artificer: combo finisher",
+   "speed": 15,
+   "notes": "it turns over on a burning fuse, and goes off on whoever it meets or where it comes down"
   },
   "firebrand-bolt": {
    "title": "Firebrand Bolt",
-   "used_by": "Artificer: full charge (crossbow)",
-   "sheet": "projectiles/firebrand-bolt.png",
-   "frame": [
-    72,
-    72
-   ],
-   "frames": 12,
-   "fps": 15,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 33,
+   "used_by": "Artificer: full charge",
    "speed": 20,
    "pierce": true,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "flare-hit",
-   "notes": "8 tiles through everything; the ground catches fire under it and burns for 3 s (forge-line)"
+   "notes": "8 tiles, through everything; the ground catches fire under it and burns for 3 s"
+  },
+  "ballista-bolt": {
+   "title": "Ballista bolt",
+   "used_by": "Artificer Art II (the turret fires it)",
+   "speed": 20,
+   "pierce": true
+  },
+  "dawn-thrust": {
+   "title": "Dawn Wave",
+   "used_by": "Knight: full charge",
+   "speed": 12,
+   "pierce": true,
+   "vfx": "dawn-wave",
+   "impact": "light-hit",
+   "notes": "a wave of morning light, more than 3 tiles wide, 5 tiles along the ground; Dazzles and taunts what it passes"
   },
   "dawn-hook": {
    "title": "Chain of Dawn",
    "used_by": "Knight Art I",
+   "speed": 20,
    "sheet": "projectiles/dawn-hook.png",
    "frame": [
     32,
@@ -355,95 +108,36 @@
    "frames": 4,
    "fps": 15,
    "rows": 16,
-   "fixed_dir": null,
    "lead": 12,
-   "speed": 20,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "light-hit",
-   "notes": "the barbed head of a chain of light: 5 tiles, hooks the first enemy and yanks it to him (a big one pulls him to it); the game draws the chain links back to his shield hand"
+   "notes": "the barbed head of a chain of light; the page draws the links back to his shield hand"
   },
-  "dawn-shield": {
-   "title": "Dawn Shield",
-   "used_by": "Knight Art II",
-   "sheet": "projectiles/dawn-shield.png",
+  "flare-shot": {
+   "title": "Flare",
+   "used_by": "Story Art Flare Slash, with the bow, the staff or the crossbow",
+   "speed": 16,
+   "pierce": true,
+   "vfx": "flare-shot",
+   "gold": true,
+   "notes": "a slice of the sun, 7 tiles through everything"
+  },
+  "shadow-bolt": {
+   "title": "Shadow bolt",
+   "used_by": "Shadows: the Shooter archetype",
+   "speed": 4.5,
+   "sheet": "projectiles/shadow-bolt.png",
    "frame": [
-    40,
-    40
+    32,
+    32
    ],
    "frames": 8,
    "fps": 12,
-   "rows": 1,
-   "fixed_dir": null,
-   "lead": 0,
-   "speed": 13,
-   "pierce": false,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "light-hit",
-   "notes": "thrown from his shield arm: bounces from enemy to enemy (up to 4, within 4 tiles), then flies back to him; it spins, so it looks the same every way it flies"
-  },
-  "spirit-fox": {
-   "title": "Spirit fox",
-   "used_by": "Assassin Affinity Art (Beastkin): Pack Hunt",
-   "sheet": "projectiles/spirit-fox.png",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 4,
-   "fps": 12,
    "rows": 16,
-   "fixed_dir": null,
-   "lead": 10,
-   "speed": 13,
-   "pierce": true,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "fox-hit",
-   "notes": "three dash through, a beat apart, from behind Lio along the aim"
-  },
-  "ballista-bolt": {
-   "title": "Ballista bolt",
-   "used_by": "Artificer Art II (the turret fires it)",
-   "sheet": "projectiles/ballista-bolt.png",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 2,
-   "fps": 12,
-   "rows": 16,
-   "fixed_dir": null,
-   "lead": 9,
-   "speed": 20,
-   "pierce": true,
-   "chain": null,
-   "lob_height_tiles": null,
-   "impact": "ballista-hit",
-   "notes": null
+   "lead": 4,
+   "impact": "shadow-hit",
+   "notes": "slower than Lio runs, so it can be walked out of"
   }
  },
  "impacts": {
-  "arrow-hit": {
-   "sheet": "impacts/arrow-hit.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 6,
-   "fps": 16
-  },
-  "bolt-hit": {
-   "sheet": "impacts/bolt-hit.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 8,
-   "fps": 16
-  },
   "light-hit": {
    "sheet": "impacts/light-hit.png",
    "frame": [
@@ -471,78 +165,6 @@
    "frames": 8,
    "fps": 16
   },
-  "pierce-hit": {
-   "sheet": "impacts/pierce-hit.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "venom-hit": {
-   "sheet": "impacts/venom-hit.png",
-   "frame": [
-    40,
-    40
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "arrow-stuck": {
-   "sheet": "impacts/arrow-stuck.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 8,
-   "fps": 10
-  },
-  "starfall-hit": {
-   "sheet": "impacts/starfall-hit.png",
-   "frame": [
-    40,
-    40
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "bomb-blast": {
-   "sheet": "impacts/bomb-blast.png",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 10,
-   "fps": 12
-  },
-  "comet-burst": {
-   "sheet": "impacts/comet-burst.png",
-   "frame": [
-    96,
-    96
-   ],
-   "frames": 14,
-   "fps": 14
-  },
-  "ballista-hit": {
-   "sheet": "impacts/ballista-hit.png",
-   "frame": [
-    40,
-    40
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "mine-blast": {
-   "sheet": "impacts/mine-blast.png",
-   "frame": [
-    48,
-    48
-   ],
-   "frames": 12,
-   "fps": 14
-  },
   "slash-hit": {
    "sheet": "impacts/slash-hit.png",
    "frame": [
@@ -559,78 +181,6 @@
     40
    ],
    "frames": 8,
-   "fps": 16
-  },
-  "fox-hit": {
-   "sheet": "impacts/fox-hit.png",
-   "frame": [
-    40,
-    40
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "arcane-hit": {
-   "sheet": "impacts/arcane-hit.png",
-   "frame": [
-    32,
-    32
-   ],
-   "frames": 6,
-   "fps": 16
-  },
-  "icebreak": {
-   "sheet": "impacts/icebreak.png",
-   "frame": [
-    112,
-    112
-   ],
-   "frames": 12,
-   "fps": 20
-  },
-  "shield-bash": {
-   "sheet": "impacts/shield-bash.png",
-   "frame": [
-    80,
-    80
-   ],
-   "frames": 8,
-   "fps": 16
-  },
-  "judgement": {
-   "sheet": "impacts/judgement.png",
-   "frame": [
-    216,
-    216
-   ],
-   "frames": 10,
-   "fps": 18
-  },
-  "parry": {
-   "sheet": "impacts/parry.png",
-   "frame": [
-    72,
-    72
-   ],
-   "frames": 9,
-   "fps": 20
-  },
-  "avalanche-drop": {
-   "sheet": "impacts/avalanche-drop.png",
-   "frame": [
-    96,
-    96
-   ],
-   "frames": 12,
-   "fps": 18
-  },
-  "glacier-breaker": {
-   "sheet": "impacts/glacier-breaker.png",
-   "frame": [
-    152,
-    152
-   ],
-   "frames": 12,
    "fps": 16
   },
   "crash": {
@@ -651,42 +201,6 @@
    "frames": 8,
    "fps": 14
   },
-  "fang-cross": {
-   "sheet": "impacts/fang-cross.png",
-   "frame": [
-    80,
-    80
-   ],
-   "frames": 10,
-   "fps": 18
-  },
-  "shadow-step": {
-   "sheet": "impacts/shadow-step.png",
-   "frame": [
-    72,
-    72
-   ],
-   "frames": 7,
-   "fps": 16
-  },
-  "bloodlet": {
-   "sheet": "impacts/bloodlet.png",
-   "frame": [
-    80,
-    80
-   ],
-   "frames": 8,
-   "fps": 20
-  },
-  "starburst": {
-   "sheet": "impacts/starburst.png",
-   "frame": [
-    80,
-    80
-   ],
-   "frames": 9,
-   "fps": 20
-  },
   "smoke-hop": {
    "sheet": "impacts/smoke-hop.png",
    "frame": [
@@ -695,15 +209,6 @@
    ],
    "frames": 7,
    "fps": 16
-  },
-  "overheat": {
-   "sheet": "impacts/overheat.png",
-   "frame": [
-    80,
-    80
-   ],
-   "frames": 10,
-   "fps": 18
   }
  }
 }

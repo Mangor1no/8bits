@@ -70,7 +70,6 @@ const ART = {
       }
     };
     sh.hang = () => { sh.state = 'hang'; sh.hangUntil = cb.g + (s ? 4000 : a.auto_ms); cb.recast['dawn-shield'] = goHome; cbLog('  the shield hangs: Art II again calls it home'); };
-    if (!sh.fx) sh.draw = ctx => projFrame(ctx, 'dawn-shield', 0, Math.floor(cb.g / 60) % 8, sh.x, sh.y - 14);
     sh.sortY = () => sh.y;
     cb.objs.push(sh);
   },
@@ -102,14 +101,9 @@ const ART = {
       const fall = Math.max(0, 1 - (cb.g - g0) / (4 * ms)), r = cb.g - bell.ringG;
       return [x + (r >= 0 && r < 300 ? Math.round(Math.sin(r / 25) * 2 * (1 - r / 300)) : 0), y - Math.round(160 * fall * fall)];
     };
-    const bk = () => Math.floor((cb.g - g0) * (bv ? bv.fps : 16) / 1000);
-    bell.draw = ctx => {
-      if (bv) { const [bx, by] = bellAt(); vfxFrame(ctx, 'dawn-bell', 'back', bk(), null, bx, by); vfxFrame(ctx, 'dawn-bell', 'front', bk(), null, bx, by); return; }
-      let f = Math.floor((cb.g - g0) / ms);
-      if (f > 9) { const r = Math.floor((cb.g - bell.ringG) / ms); f = r >= 0 && r < 6 ? 4 + r : 13; }
-      effectFrame(ctx, 'sanctuary-bell', 'front', f, 0, x, y);
-    };
-    bell.lights = () => bv ? [['dawn-bell', bk(), ...bellAt()]] : [];
+    const bk = () => Math.floor((cb.g - g0) * bv.fps / 1000);
+    bell.draw = ctx => { const [bx, by] = bellAt(); vfxFrame(ctx, 'dawn-bell', 'back', bk(), null, bx, by); vfxFrame(ctx, 'dawn-bell', 'front', bk(), null, bx, by); };
+    bell.lights = () => [['dawn-bell', bk(), ...bellAt()]];
     bell.sortY = () => y;
     cb.objs.push(bell);
   },
@@ -141,12 +135,11 @@ const ART = {
       }
     };
     w.shields = () => Array.from({ length: a.shields }, (_, i) => [w.cx + ux * w.off + px * (i * GAP - half), w.cy + uy * w.off + py * (i * GAP - half), i]);
-    const pane = VFX['dawn-pane'], pk = i => Math.floor(cb.g * (pane ? pane.fps : 10) / 1000) + i * 5;
+    const pk = i => Math.floor(cb.g * VFX['dawn-pane'].fps / 1000) + i * 5;
     w.drawList = () => w.until - cb.g < 150 ? [] : w.shields().map(([x, y, i]) => ({ y, draw: ctx => {
-      if (!pane) { effectFrame(ctx, 'ghost-shield', 'front', (Math.floor(cb.g / 100) + i * 3) % 8, 0, x, y); return; }
       vfxFrame(ctx, 'dawn-pane', 'back', pk(i), null, x, y); vfxFrame(ctx, 'dawn-pane', 'front', pk(i), null, x, y);
     } }));
-    w.lights = () => !pane || w.until - cb.g < 150 ? [] : w.shields().map(([x, y, i]) => ['dawn-pane', pk(i), x, y]);
+    w.lights = () => w.until - cb.g < 150 ? [] : w.shields().map(([x, y, i]) => ['dawn-pane', pk(i), x, y]);
     cb.objs.push(w);
   },
   // Breaker
@@ -215,7 +208,7 @@ const ART = {
     const roll = (from, to, t0, set, row) => ({ until: t0 + a.roll_ms + 100, over: true, update() {
       const k = (cb.g - t0) / a.roll_ms; if (k < 0) return;
       this.fy = from + (to - from) * Math.min(1, k);
-      if (VFX['snow-front']) { this.fx ??= [CB.MID - 190, CB.MID + 190, CB.MID].map(x => cbVfx('snow-front', x, this.fy, { until: t0 + a.roll_ms + 100 })); this.fx.forEach((f, i) => { f.y = this.fy + (to > from ? 0 : 20) + (i === 2 ? 4 : 0); }); }          // (they overlap, or there is a gap in it)
+      { this.fx ??= [CB.MID - 190, CB.MID + 190, CB.MID].map(x => cbVfx('snow-front', x, this.fy, { until: t0 + a.roll_ms + 100 })); this.fx.forEach((f, i) => { f.y = this.fy + (to > from ? 0 : 20) + (i === 2 ? 4 : 0); }); }          // (they overlap, or there is a gap in it)
       for (const e of alive()) if (!set.has(e) && Math.abs(e.y - this.fy) < 10) {
         set.add(e);
         cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'frost', src: [e.x, e.y - (to - from) * 0.1], note: 'buried: a statue', kb: 0 });
@@ -223,12 +216,9 @@ const ART = {
       }
     }, draw(ctx) {
       if (this.fy === undefined) return;
-      const f = Math.floor(cb.g / 83) % 8;
       const [L, W, T] = [STAGE.X, STAGE.W, 0]; ctx.globalAlpha = 0.3; ctx.fillStyle = '#eef8ff';          // (snow in the air, over all that is seen)
       if (to > from) ctx.fillRect(L, T, W, Math.max(0, this.fy - T - 20)); else ctx.fillRect(L, this.fy, W, CB.H - this.fy);
       ctx.globalAlpha = 1;
-      if (!VFX['snow-front']) for (let x = CB.L + 12; x < CB.R + 20; x += 38) effectFrame(ctx, 'avalanche-front', 'front', (f + x) % 8, 0, x, Math.round(this.fy));
-      void row;
     } });
     cb.objs.push(roll(CB.TOP, CB.H + 30, g0, hitDown));
     cb.shake = { from: cb.real, ms: a.roll_ms, amp: 2 };
@@ -517,47 +507,47 @@ const ART = {
     T?.leaves(); h.mode = 'titan'; cb.titan = new ForgeTitan(a, s); cbDim(1000, 0.45);
     cbLog(`  a Forge Titan (${a.lasts_s} s): tap = hammer, fist, both; hold = fire breath; Step = rocket hop`);
   },
-  // the Story Arts (any weapon)
-  'flare-slash'(a, s) {
-    const h = cb.hero;
-    if (!cbMelee()) {                                // a flare arrow from the bow, a flare bolt from the staff or crossbow
+  // the Story Arts (any weapon). They are gold in every rank: this light was given to him
+  'flare-slash'(a, s) {                              // the edge of a sun flares up along his blade; from the bow, the staff or the crossbow a slice of it flies off by itself
+    const h = cb.hero, lit = new Map(), hits = (e, x, y, o) => { if (cb.g - (lit.get(e) ?? -1e9) > 120) { cbImpact('dawn-hit', x, y); lit.set(e, cb.g); } cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', src: [h.x, h.y], ...o }); };
+    if (!cbMelee()) {
       const [hx, hy] = cbHand(), deg = cbShotDeg(hx, hy, a.range_tiles), n = s ? 3 : 1;
-      for (let k = 0; k < n; k++) cbShot({ name: cbStance() === 'bow' ? 'flare-arrow' : 'flare-bolt', x: hx, y: hy, deg: deg + (k - (n - 1) / 2) * 14,
-        range: T(a.range_tiles), pierce: true, onHit: (e, sh) => { cbImpact('dawn-hit', sh.x, sh.y); cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', src: [h.x, h.y] }); } });
+      for (let k = 0; k < n; k++) cbShot({ name: 'flare-shot', x: hx, y: hy, deg: deg + (k - (n - 1) / 2) * 18, radius: 16, range: T(a.range_tiles), pierce: true, onHit: (e, sh) => hits(e, sh.x, sh.y) });
       return;
     }
-    cbEffect('flare-slash', h.x, h.y, { follow: true, fps: 24, row: ['down', 'left', 'right', 'up'].indexOf(dirOf(h.aim)) });
-    let n = 0;
-    for (const e of alive()) if (dist(h, e) <= T(a.reach_tiles) + 8 + (e.r || 0) && Math.abs(angDiff(angTo(h, e), h.aim)) <= (s ? 180 : 75)) {
-      cbImpact('dawn-hit', e.x, e.y - 14); cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', src: [h.x, h.y], gauge: n++ === 0 });
-    }
+    cbVfx(s ? 'flare-ring' : 'flare-slash', h.x, h.y, { follow: true, dir: dir8(h.aim) });
+    let n = 0; const there = q => dist(h, q) <= T(a.reach_tiles) + 8 + (q.r || 0) && Math.abs(angDiff(angTo(h, q), h.aim)) <= (s ? 180 : 75);
+    for (const e of alive()) if (there(e)) hits(e, e.x, e.y - 14, { gauge: n++ === 0 });
+    for (const o of [...cb.objs]) if (o.struck && there(cbAtObj(o, h.x, h.y))) o.struck();
   },
-  'dawnbreaker-cut'(a, s) {
-    const h = cb.hero, [ux, uy] = uv(h.aim);
-    cbDim(900, 0.45); cb.shake = { from: cb.real, ms: 260, amp: 4 };
-    cbEffect('dawnbreaker-cut', h.x, h.y, { follow: true, fps: 18, row: ['down', 'left', 'right', 'up'].indexOf(dirOf(h.aim)) });
-    for (let k = 1; k <= (s ? 4 : 3); k++) cbAt(cb.g + k * 70, () => cbVfx('dawn-smite', h.x + ux * T(k * 0.9), h.y + uy * T(k * 0.9)));   // the light rolls on ahead
-    for (const e of alive()) {
-      const [dl, t] = segDist(e, h, { x: h.x + ux * T(a.reach_tiles), y: h.y + uy * T(a.reach_tiles) });
-      if (dl <= 22 + (e.r || 0)) cbAt(cb.g + 70 + t * 210, () => { if (!e.dead) cbHit(e, { what: a.name, dmg: a.damage * 100, tier: 'crushing', el: 'gold', src: [h.x, h.y], kb: 1 }); });
-    }
+  'dawnbreaker-cut'(a, s) {                          // "step in, turn the wrist, cut upward like the sun rising": and it rises out of the ground before him, and a bigger one behind it, and a bigger one still
+    const h = cb.hero, [ux, uy] = uv(h.aim), { x, y } = h, got = new Set();
+    cbDim(900, 0.45); cb.shake = { from: cb.real, ms: 300, amp: 4 };
+    if (cbMelee()) cbVfx('dawnbreak-cut', x, y, { follow: true, dir: dir8(h.aim) });
+    for (let k = 0; k < (s ? 4 : 3); k++) cbAt(cb.g + 30 + k * 70, () => {
+      const q = { x: x + ux * (18 + 16 * k), y: y + uy * (18 + 16 * k) }, r = [15, 20, 25, 31][k] + 8, there = o => Math.hypot(o.x - q.x, (o.y - q.y) / 0.8) <= r + (o.r || 0);
+      cbVfx(`dawnbreak-${k + 1}`, q.x, q.y, { gold: true });          // (gold: his, and the same light in every rank)
+      for (const e of alive()) if (!got.has(e) && there(e)) { got.add(e); cbHit(e, { what: a.name, dmg: a.damage * 100, tier: a.tier, el: 'gold', src: [x, y], kb: 1 }); }
+      for (const o of [...cb.objs]) if (o.struck && !got.has(o) && there(cbAtObj(o, q.x, q.y))) { got.add(o); o.struck(); }
+    });
   },
-  beacon(a, s) {
-    const h = cb.hero, ms = a.lasts_s * 1000 * (s ? 1.5 : 1);
-    cb.beaconUntil = cb.g + ms;
-    cbVfx('dawn-pillar', h.x, h.y); cbDim(700, 0.35);
-    cbEffect('beacon', h.x, h.y, { follow: true, loop: true, until: cb.g + ms, from: 0 });
-    cbLog(`  his light flares: +10% damage and regen for ${ms / 1000} s`);
+  beacon(a, s) {                                     // "all six Beacons blaze, and their beams meet": over him, and six lights go round him for as long as it lasts; then they fly home
+    const h = cb.hero, ms = a.lasts_s * 1000 * (s ? 1.5 : 1), g0 = cb.g, rise = VFX['beacon-rise'].frames * 1000 / VFX['beacon-rise'].fps, me = cb.sixLights = {}, on = () => cb.sixLights === me;          // (called again before they have gone home, the ones of before are taken up in the new light)
+    cb.beaconUntil = g0 + ms; cbDim(900, 0.45);
+    cbVfx('beacon-rise', h.x, h.y, { follow: true });
+    cbVfx('beacon-ring', h.x, h.y, { follow: true, delay: rise, until: g0 + ms, while: on });
+    cbAt(g0 + ms, () => { if (on()) cbVfx('beacon-home', h.x, h.y, { follow: true }); });
+    cbLog(`  the six Beacons answer: +10% damage and regen for ${ms / 1000} s`);
   },
 };
-// the Story Arts, learned in the story and usable with any weapon (hero-builds.md: Story Arts); the showcase casts them
+// the Story Arts, learned in the story and usable with any weapon (hero-builds.md: Story Arts); the showcase casts them. acts: what he does with a weapon that isn't swung
 const STORY_ARTS = [
-  { id: 'flare-slash', name: 'Flare Slash', slot: 'Story (Ch 5)', cooldown_s: 6, action: 'attack', reach_tiles: 2, range_tiles: 7, damage: 1.6, tier: 'heavy',
-    does: 'a gold arc of light: a sweep in front of him with a melee weapon, a piercing flare arrow from the bow, a flare bolt from the staff or crossbow', surged: 'a full circle, or three shots in a fan' },
-  { id: 'dawnbreaker-cut', name: 'Dawnbreaker Cut', slot: 'Story (Arc 4)', cooldown_s: 12, action: 'attack', reach_tiles: 3.5, damage: 2.6, tier: 'crushing',
-    does: "a huge arc of light that rolls on ahead of him, smiting everything in its path: the move he answers Aldric with", surged: 'it rolls a tile further' },
-  { id: 'beacon', name: 'Beacon', slot: 'Story (Arc 8)', cooldown_s: 20, action: 'cast', lasts_s: 8,
-    does: 'his light flares into a pillar and stays round him as an aura: +10% damage and regen while it lasts', surged: 'it lasts half as long again' },
+  { id: 'flare-slash', name: 'Flare Slash', slot: 'Story, Ch 5', cooldown_s: 6, action: 'attack', release_ms: 150, reach_tiles: 2.5, range_tiles: 7, damage: 1.6, tier: 'heavy', vfx: ['flare-slash', 'flare-ring'], projectiles: ['flare-shot'],
+    does: 'the edge of a sun flares up along his blade, and its flames fly on; from the bow, the staff or the crossbow a slice of it flies off by itself, through everything', surged: 'all the way round him, or three of them in a fan' },
+  { id: 'dawnbreaker-cut', name: 'Dawnbreaker Cut', slot: 'Story, Arc 4', cooldown_s: 12, action: 'back', acts: { bow: 'third', staff: 'third', crossbow: 'third' }, release_ms: 150, reach_tiles: 4.5, damage: 2.6, tier: 'crushing', vfx: ['dawnbreak-cut', 'dawnbreak-1', 'dawnbreak-2', 'dawnbreak-3', 'dawnbreak-4'],
+    does: 'he cuts upward, and the sun rises out of the ground before him, a bigger one behind it, and a bigger one still: the move he answers Aldric with', surged: 'a fourth sun, the biggest' },
+  { id: 'beacon', name: 'Beacon', slot: 'Story, Arc 8', cooldown_s: 20, action: 'cast', last_frame: 3, frames_ms: [60, 80, 160, 260], release_ms: 140, lasts_s: 8, whole: true, vfx: ['beacon-rise', 'beacon-ring', 'beacon-home'],
+    does: 'the six Beacons answer him: their beams meet over his head, and six lights go round him: +10% damage and regen while they last', surged: 'they stay half as long again' },
 ];
 function cbIcePillar(x, y, g0, a, deg) {
   const p = { x, y, until: g0 + a.wall_s * 1000, sortY: () => y };

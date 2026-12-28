@@ -65,7 +65,7 @@ function bdBites(by, inside, A) {                       // by: where from
   const N = bdOf(), h = cb.hero, was = h.hurtAt; if (cb.g < N.spared || !inside(h.x, h.y) && !cb.stepFrom) return false;
   const c = bdLight(h.x, h.y);
   if (c && inside(h.x, h.y) && cb.g - cb.lastStep > cbMoves().step.untouchable_ms) {
-    N.spared = cb.g + 260; cbImpact('flare-hit', c.x, c.y - 22); bdRound(c.x, c.y, BD_POOL, BD_FIRE[1]); bdSparks(c.x, c.y, 12, 14, 26); cb.shake = { from: cb.real, ms: 120, amp: 2 }; bdOut(c);
+    N.spared = cb.g + 260; cbImpact('dawn-hit', c.x, c.y - 22); bdRound(c.x, c.y, BD_POOL, BD_FIRE[1]); bdSparks(c.x, c.y, 12, 14, 26); cb.shake = { from: cb.real, ms: 120, amp: 2 }; bdOut(c);
     cbLog(`${A.name.padEnd(15)}  the candle takes it for Lio, and goes out`); return true;
   }
   if (!cbStrikeHero(cb.enemies.find(o => o.boss), inside, A.name, A.dmg)) return false;
@@ -73,7 +73,7 @@ function bdBites(by, inside, A) {                       // by: where from
   return true;
 }
 const bdOut = c => { if (c.lit) { c.lit = false; c.since = cb.g; } };
-function bdBurns(c) { if (c.lit) return; c.lit = true; c.since = cb.g; cbImpact('flare-hit', c.x, c.y - 22); bdSparks(c.x, c.y, 9, 4, 22); }
+function bdBurns(c) { if (c.lit) return; c.lit = true; c.since = cb.g; cbImpact('dawn-hit', c.x, c.y - 22); bdSparks(c.x, c.y, 9, 4, 22); }
 function bdHurt(e, h, notes) {                         // a blow on him (cbHit): found, it counts twice; in the light the dark burns
   if (!cb.bed || BOSSES[e.boss]?.night !== true) return; const a = e.act;
   if (a?.kind === 'bed' && a.st === 'hidden') {

@@ -1,709 +1,5 @@
 {
  "paths": "every sheet path is relative to this file (sprites/fx/)",
- "layers": "an effect with -back and -front sheets wraps round the hero: back under him, front over him",
- "anchor": "the effect cell's anchor goes on the hero's anchor (his feet), or on the spot named by place",
- "hero": {
-  "cast": "every stance has a cast action (rows 25-28 of the hero sheets), 8 frames at 90 ms, released on frame index 4",
-  "attack": "the weapon's own attack, its hit on frame index 4"
- },
- "arts": {
-  "shield-charge": {
-   "title": "Shield Charge",
-   "from": "Knight I",
-   "weapon": "knight",
-   "hero_action": "run_attack",
-   "effects": [
-    "shield-charge"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "the game slides Lio 3 tiles along the aim over his run attack; enemies in the way are knocked aside and taunted for 3 s (light-hit on each), the first one is stunned for 1 s"
-  },
-  "dawn-shield": {
-   "title": "Dawn Shield",
-   "from": "Knight II",
-   "weapon": "knight",
-   "hero_action": "attack",
-   "effects": [],
-   "projectiles": [
-    "dawn-shield"
-   ],
-   "summon": null,
-   "notes": "thrown from his shield arm on the hit frame: it bounces between up to 4 enemies (taunts and Dazzles each, light-hit), then flies back to him"
-  },
-  "hallowed-ground": {
-   "title": "Hallowed Ground",
-   "from": "Knight III",
-   "weapon": "knight",
-   "hero_action": "attack",
-   "effects": [
-    "hallowed-ground"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "his sword goes into the ground on the hit frame: the circle (2.5 tiles) stays for 8 s; enemies inside are taunted and take Light damage every 0.5 s; Lio inside takes 25% less damage"
-  },
-  "wickhaven-stand": {
-   "title": "Wickhaven Stand",
-   "from": "Knight Affinity (Humans)",
-   "weapon": "knight",
-   "hero_action": "cast",
-   "effects": [
-    "wickhaven-stand"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "the game lifts Lio into a leap over his cast (frames 0-3) and he lands on the release frame: every enemy within 4 tiles is dragged in to him; he holds the last cast frame while the dome loops (3 s of total Block), then the end bursts and hits everything within 3 tiles"
-  },
-  "cleave": {
-   "title": "Cleave",
-   "from": "Breaker I",
-   "weapon": "heavy",
-   "hero_action": "attack",
-   "effects": [
-    "cleave"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "smash-hit on every enemy in front"
-  },
-  "ground-slam": {
-   "title": "Ground Slam",
-   "from": "Breaker II",
-   "weapon": "heavy",
-   "hero_action": "attack",
-   "effects": [
-    "ground-slam"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "the shockwave starts on the hit frame round Lio; 2 Chill on everything within 2.5 tiles"
-  },
-  "whirlwind": {
-   "title": "Whirlwind",
-   "from": "Breaker III",
-   "weapon": "heavy",
-   "hero_action": "attack",
-   "effects": [
-    "whirlwind"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "after his wind-up (attack frames 0-3) Lio spins for 2 s: he holds his swing frame (index 4) and turns a quarter every attack frame (from his aim, clockwise) while the whirlwind loops round him; he can walk at half speed; everything within 1.5 tiles takes a hit every 0.4 s (smash-hit); then frames 5-7 to finish"
-  },
-  "avalanche-rift": {
-   "title": "Avalanche Rift",
-   "from": "Breaker Affinity (Orcs)",
-   "weapon": "heavy",
-   "hero_action": "attack",
-   "effects": [
-    "avalanche-rift"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "from the hit frame the rift tears 5 tiles along the aim, a spike every half tile; every enemy on the line is Frozen as its spike bursts up (smash-hit), then the spikes shatter"
-  },
-  "fox-step": {
-   "title": "Fox Step",
-   "from": "Assassin I",
-   "weapon": "daggers",
-   "hero_action": "run_attack",
-   "effects": [
-    "fox-step"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "the game slides Lio 4 tiles along the aim over the 8 frames, the fox-step streak under him and his after-images behind; slash-hit on every enemy he passes"
-  },
-  "rend-flurry": {
-   "title": "Rend Flurry",
-   "from": "Assassin II",
-   "weapon": "daggers",
-   "hero_action": "attack",
-   "effects": [
-    "rend-flurry"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "play his attack twice, fast (60 ms frames); the flurry plays on the target from his first hit frame"
-  },
-  "blood-rush": {
-   "title": "Blood Rush",
-   "from": "Assassin III",
-   "weapon": "daggers",
-   "hero_action": "cast",
-   "effects": [
-    "blood-rush"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "+40% attack speed and +20% damage for 6 s (each kill adds 1 s): the loop stays on him and his attacks play that much faster"
-  },
-  "pack-hunt": {
-   "title": "Pack Hunt",
-   "from": "Assassin Affinity (Beastkin)",
-   "weapon": "daggers",
-   "hero_action": "cast",
-   "effects": [],
-   "projectiles": [
-    "spirit-fox"
-   ],
-   "summon": null,
-   "notes": "three spirit foxes run out from behind Lio along the aim, 150 ms apart, through every enemy in the line"
-  },
-  "piercing-shot": {
-   "title": "Piercing Shot",
-   "from": "Archer I",
-   "weapon": "bow",
-   "hero_action": "attack",
-   "effects": [],
-   "projectiles": [
-    "piercing-shot"
-   ],
-   "summon": null,
-   "notes": "leaves from the bow, like his arrows (projectile-spawns.json)"
-  },
-  "volley": {
-   "title": "Volley",
-   "from": "Archer II",
-   "weapon": "bow",
-   "hero_action": "attack",
-   "effects": [],
-   "projectiles": [
-    "volley-arrow"
-   ],
-   "summon": null,
-   "notes": "5 arrows from the bow in a fan, 15 degrees apart"
-  },
-  "venom-arrow": {
-   "title": "Venom Arrow",
-   "from": "Archer III",
-   "weapon": "bow",
-   "hero_action": "attack",
-   "effects": [
-    "venom-cloud"
-   ],
-   "projectiles": [
-    "venom-arrow"
-   ],
-   "summon": null,
-   "notes": "leaves from the bow; where it hits, the venom cloud opens on the ground for 4 s: 3 Venom on the target, then 1 more every 0.5 s on everything inside"
-  },
-  "starfall-volley": {
-   "title": "Starfall Volley",
-   "from": "Archer Affinity (Elves)",
-   "weapon": "bow",
-   "hero_action": "cast",
-   "effects": [
-    "starfall-zone"
-   ],
-   "projectiles": [
-    "starfall-arrow"
-   ],
-   "summon": null,
-   "notes": "the circle opens on the target area; silver arrows fall into it for 3 s, about 5 a second"
-  },
-  "chain-lightning": {
-   "title": "Chain Lightning",
-   "from": "Mage I",
-   "weapon": "staff",
-   "hero_action": "attack",
-   "effects": [],
-   "projectiles": [],
-   "summon": null,
-   "notes": "volt-cast at the head of his staff, a bolt to the nearest enemy, then from each one hit to the next (chain 3), 90 ms apart, each thicker than the last; volt-pierce on each"
-  },
-  "storm-rune": {
-   "title": "Storm Rune",
-   "from": "Mage II",
-   "weapon": "staff",
-   "hero_action": "cast",
-   "effects": [],
-   "projectiles": [],
-   "summon": null,
-   "notes": "volt-seal-open under the target, then volt-seal turning for 2.5 s (volt-seal-hot for the last 0.5 s), then a bolt out of the sky and volt-boom"
-  },
-  "ball-lightning": {
-   "title": "Ball Lightning",
-   "from": "Mage III",
-   "weapon": "staff",
-   "hero_action": "cast",
-   "effects": [],
-   "projectiles": [],
-   "summon": null,
-   "notes": "volt-ball drifts out to the target area and hangs there for 4 s, pulling and zapping; then volt-ball-burst"
-  },
-  "tempest": {
-   "title": "Tempest",
-   "from": "Mage Affinity (Merfolk)",
-   "weapon": "staff",
-   "hero_action": "cast",
-   "effects": [],
-   "projectiles": [],
-   "summon": null,
-   "notes": "the field goes dark, a storm cloud comes in over it (volt-cloud-*); bolts on every enemy and round them over 1.6 s, volt-land where each comes down"
-  },
-  "bouncing-bomb": {
-   "title": "Bouncing Bomb",
-   "from": "Artificer I",
-   "weapon": "crossbow",
-   "hero_action": "third",
-   "effects": [],
-   "projectiles": [],
-   "summon": "forge-bomb",
-   "notes": "shot out of the crossbow in a lob (forge-burst); spin-0, then a spin and a bounce hotter each time (forge-bounce on the ground), forge-boom where it goes off"
-  },
-  "ballista-turret": {
-   "title": "Ballista Turret",
-   "from": "Artificer II",
-   "weapon": "crossbow",
-   "hero_action": "cast",
-   "effects": [],
-   "projectiles": [
-    "ballista-bolt"
-   ],
-   "summon": "ballista-turret",
-   "notes": "builds itself (build) 1.5 tiles in front of Lio; turns to face its target and fires a ballista-bolt every 0.8 s for 12 s (fire: the bolt leaves with its first drawing, forge-snap at its muzzle; each bolt applies 1 Burn), then folds up (fold). A rope of fire, drawn by the game, joins two"
-  },
-  "chain-mines": {
-   "title": "Chain Mines",
-   "from": "Artificer III",
-   "weapon": "crossbow",
-   "hero_action": "back",
-   "effects": [],
-   "projectiles": [],
-   "summon": "forge-mine",
-   "notes": "on the release frame 5 mines fly out of the crossbow in a lob (toss), a cluster on the target; each lands (land), waits (idle), and when it goes its lid springs up (blow): forge-mine, and fuses run along the ground to the ones next to it"
-  },
-  "forge-titan": {
-   "title": "Forge Titan",
-   "from": "Artificer Affinity (Dwarves)",
-   "weapon": "crossbow",
-   "hero_action": "cast",
-   "effects": [],
-   "projectiles": [],
-   "summon": null,
-   "notes": "falls out of the sky over Lio, who drives it for 10 s (handdrawn/titan.py; `titan` in arts.json; what it does is in page/js/combat-titan.js)"
-  },
-  "flare-slash": {
-   "title": "Flare Slash",
-   "from": "Story Art (Ch 5)",
-   "weapon": "any",
-   "hero_action": "attack",
-   "effects": [
-    "flare-slash"
-   ],
-   "projectiles": [
-    "flare-arrow",
-    "flare-bolt"
-   ],
-   "summon": null,
-   "notes": "its shape follows the weapon: the gold arc with a melee weapon, a flare-arrow from the bow, a flare-bolt from the staff or crossbow (from their spawn points)"
-  },
-  "dawnbreaker-cut": {
-   "title": "Dawnbreaker Cut",
-   "from": "Story Art (Arc 4)",
-   "weapon": "any",
-   "hero_action": "attack",
-   "effects": [
-    "dawnbreaker-cut"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "the arc rolls on 2.5 tiles in front of him; flare-hit on everything it crosses"
-  },
-  "beacon": {
-   "title": "Beacon",
-   "from": "Story Art (Arc 8)",
-   "weapon": "any",
-   "hero_action": "cast",
-   "effects": [
-    "beacon"
-   ],
-   "projectiles": [],
-   "summon": null,
-   "notes": "the aura loop stays on him while it lasts: +10% damage, regen"
-  }
- },
- "effects": {
-  "shield-charge": {
-   "title": "Shield Charge",
-   "sheets": [
-    "arts/shield-charge-back.png",
-    "arts/shield-charge-front.png"
-   ],
-   "frame": [192, 160],
-   "anchor": [96, 104],
-   "frames": 8,
-   "fps": 12,
-   "rows": [
-    "down",
-    "left",
-    "right",
-    "up"
-   ],
-   "place": "hero",
-   "plays": "with the hero action, frame for frame",
-   "starts": 0,
-   "segments": null,
-   "notes": "frame for frame with his run attack; the game slides him and it with him"
-  },
-  "cleave": {
-   "title": "Cleave",
-   "sheets": [
-    "arts/cleave-back.png",
-    "arts/cleave-front.png"
-   ],
-   "frame": [192, 160],
-   "anchor": [96, 104],
-   "frames": 8,
-   "fps": 12,
-   "rows": [
-    "down",
-    "left",
-    "right",
-    "up"
-   ],
-   "place": "hero",
-   "plays": "with the hero action, frame for frame",
-   "starts": 0,
-   "segments": null,
-   "notes": null
-  },
-  "flare-slash": {
-   "title": "Flare Slash",
-   "sheets": [
-    "arts/flare-slash-back.png",
-    "arts/flare-slash-front.png"
-   ],
-   "frame": [192, 160],
-   "anchor": [96, 104],
-   "frames": 8,
-   "fps": 12,
-   "rows": [
-    "down",
-    "left",
-    "right",
-    "up"
-   ],
-   "place": "hero",
-   "plays": "with the hero action, frame for frame",
-   "starts": 0,
-   "segments": null,
-   "notes": null
-  },
-  "dawnbreaker-cut": {
-   "title": "Dawnbreaker Cut",
-   "sheets": [
-    "arts/dawnbreaker-cut-back.png",
-    "arts/dawnbreaker-cut-front.png"
-   ],
-   "frame": [192, 160],
-   "anchor": [96, 104],
-   "frames": 8,
-   "fps": 12,
-   "rows": [
-    "down",
-    "left",
-    "right",
-    "up"
-   ],
-   "place": "hero",
-   "plays": "with the hero action, frame for frame",
-   "starts": 0,
-   "segments": null,
-   "notes": null
-  },
-  "avalanche-rift": {
-   "title": "Avalanche Rift",
-   "sheets": [
-    "arts/avalanche-rift-back.png",
-    "arts/avalanche-rift-front.png"
-   ],
-   "frame": [224, 224],
-   "anchor": [112, 120],
-   "frames": 12,
-   "fps": 12,
-   "rows": [
-    "down",
-    "left",
-    "right",
-    "up"
-   ],
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "starts": 4,
-   "segments": null,
-   "notes": "from his hit frame, one row per direction: the rift runs 5 tiles along his aim"
-  },
-  "hallowed-ground": {
-   "title": "Hallowed Ground",
-   "sheets": [
-    "arts/hallowed-ground-back.png",
-    "arts/hallowed-ground-front.png"
-   ],
-   "frame": [112, 80],
-   "anchor": [56, 50],
-   "frames": 22,
-   "fps": 12,
-   "rows": 1,
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "starts": 4,
-   "segments": {
-    "start": [0, 5],
-    "loop": [5, 17],
-    "end": [17, 22]
-   },
-   "notes": "stays where it was cast: loop for the 8 s it lasts, then the end"
-  },
-  "ground-slam": {
-   "title": "Ground Slam",
-   "sheets": [
-    "arts/ground-slam-back.png",
-    "arts/ground-slam-front.png"
-   ],
-   "frame": [144, 96],
-   "anchor": [72, 62],
-   "frames": 8,
-   "fps": 12,
-   "rows": 1,
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "starts": 4,
-   "segments": null,
-   "notes": null
-  },
-  "whirlwind": {
-   "title": "Whirlwind",
-   "sheets": [
-    "arts/whirlwind-back.png",
-    "arts/whirlwind-front.png"
-   ],
-   "frame": [128, 96],
-   "anchor": [64, 70],
-   "frames": 6,
-   "fps": 16,
-   "rows": 1,
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "starts": 4,
-   "segments": {
-    "loop": [0, 6]
-   },
-   "notes": "loop while he spins (2 s); the hero turns a quarter every attack frame under it"
-  },
-  "blood-rush": {
-   "title": "Blood Rush",
-   "sheets": [
-    "arts/blood-rush-back.png",
-    "arts/blood-rush-front.png"
-   ],
-   "frame": [112, 112],
-   "anchor": [56, 88],
-   "frames": 12,
-   "fps": 12,
-   "rows": 1,
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "starts": 4,
-   "segments": {
-    "start": [0, 4],
-    "loop": [4, 12]
-   },
-   "notes": "the loop stays on him for the 6 s of the rush"
-  },
-  "wickhaven-stand": {
-   "title": "Wickhaven Stand",
-   "sheets": [
-    "arts/wickhaven-stand-back.png",
-    "arts/wickhaven-stand-front.png"
-   ],
-   "frame": [128, 112],
-   "anchor": [64, 84],
-   "frames": 30,
-   "fps": 12,
-   "rows": 1,
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "starts": 4,
-   "segments": {
-    "start": [0, 6],
-    "loop": [6, 22],
-    "end": [22, 30]
-   },
-   "notes": "starts as he lands from his leap: loop for the 3 s of Block, then play the end"
-  },
-  "beacon": {
-   "title": "Beacon",
-   "sheets": [
-    "arts/beacon-back.png",
-    "arts/beacon-front.png"
-   ],
-   "frame": [112, 160],
-   "anchor": [56, 136],
-   "frames": 12,
-   "fps": 12,
-   "rows": 1,
-   "place": "hero",
-   "plays": "from hero frame 4",
-   "starts": 4,
-   "segments": {
-    "start": [0, 6],
-    "loop": [6, 12]
-   },
-   "notes": "the loop is the aura: keep it on him while it lasts"
-  },
-  "starfall-zone": {
-   "title": "Starfall circle",
-   "sheets": [
-    "arts/starfall-zone.png"
-   ],
-   "frame": [96, 64],
-   "anchor": [48, 38],
-   "frames": 6,
-   "fps": 10,
-   "rows": 1,
-   "place": "target-ground",
-   "plays": null,
-   "starts": null,
-   "segments": {
-    "loop": [0, 6]
-   },
-   "notes": "on the ground where the arrows fall, while they fall"
-  },
-  "venom-cloud": {
-   "title": "Venom cloud",
-   "sheets": [
-    "arts/venom-cloud.png"
-   ],
-   "frame": [96, 72],
-   "anchor": [48, 48],
-   "frames": 18,
-   "fps": 10,
-   "rows": 1,
-   "place": "target-ground",
-   "plays": null,
-   "starts": null,
-   "segments": {
-    "start": [0, 3],
-    "loop": [3, 15],
-    "end": [15, 18]
-   },
-   "notes": "on the ground where the Venom Arrow hit: loop for 4 s, then the end"
-  },
-  "sanctuary-bell": {
-   "title": "Sanctuary Bell",
-   "sheets": [
-    "arts/sanctuary-bell.png"
-   ],
-   "frame": [112, 136],
-   "anchor": [56, 110],
-   "frames": 14,
-   "fps": 16,
-   "rows": 1,
-   "place": "target-ground",
-   "plays": null,
-   "starts": null,
-   "segments": null,
-   "notes": "frames 0-3 the bell falls, 4-9 it lands and rings (play these again for every ring), 10-13 it stands: hold the last frame while it lasts"
-  },
-  "ghost-shield": {
-   "title": "Wickhaven Stand ghost shield",
-   "sheets": [
-    "arts/ghost-shield.png"
-   ],
-   "frame": [32, 44],
-   "anchor": [16, 40],
-   "frames": 8,
-   "fps": 10,
-   "rows": 1,
-   "place": "target-ground",
-   "plays": null,
-   "starts": null,
-   "segments": null,
-   "notes": "one shield of the ghostly wall: the game sets 7 in a row across his facing, a loop each, and marches the row forward"
-  },
-  "ice-pillar": {
-   "title": "Glacier Cleave ice",
-   "sheets": [
-    "arts/ice-pillar.png"
-   ],
-   "frame": [36, 56],
-   "anchor": [18, 46],
-   "frames": 8,
-   "fps": 16,
-   "rows": 1,
-   "place": "target-ground",
-   "plays": null,
-   "starts": null,
-   "segments": null,
-   "notes": "one piece of the ice wall his swing leaves: the game sets 5 along the arc; hold the last frame for 4 s; icebreak when it shatters"
-  },
-  "avalanche-front": {
-   "title": "Avalanche front",
-   "sheets": [
-    "arts/avalanche-front.png"
-   ],
-   "frame": [64, 56],
-   "anchor": [32, 44],
-   "frames": 8,
-   "fps": 12,
-   "rows": 1,
-   "place": "moving",
-   "plays": null,
-   "starts": null,
-   "segments": null,
-   "notes": "the rolling front of the avalanche, a loop: the game lays copies every 40 px across the screen (they overlap) and rolls the row down from the top"
-  },
-  "venom-flower": {
-   "title": "Venom Bloom flower",
-   "sheets": [
-    "arts/venom-flower.png"
-   ],
-   "frame": [48, 44],
-   "anchor": [24, 30],
-   "frames": 6,
-   "fps": 12,
-   "rows": 1,
-   "place": "target-ground",
-   "plays": null,
-   "starts": null,
-   "segments": null,
-   "notes": "a loop where the arrow landed, for 5 s; it spits Venom at enemies within 2 tiles"
-  },
-  "rend-flurry": {
-   "title": "Rend Flurry",
-   "sheets": [
-    "arts/rend-flurry.png"
-   ],
-   "frame": [48, 48],
-   "anchor": [24, 24],
-   "frames": 12,
-   "fps": 20,
-   "rows": 1,
-   "place": "target",
-   "plays": null,
-   "starts": null,
-   "segments": null,
-   "notes": "over the target: three quick cuts, each with a spark pop"
-  },
-  "fox-step": {
-   "title": "Fox Step streak",
-   "sheets": [
-    "arts/fox-step.png"
-   ],
-   "frame": [96, 96],
-   "anchor": [48, 48],
-   "frames": 4,
-   "fps": 12,
-   "rows": "16 directions from east, clockwise",
-   "place": "under-hero",
-   "plays": "looping under him while he dashes",
-   "segments": null,
-   "notes": "centred on his anchor, drawn under him"
-  }
- },
  "summons": {
   "ballista-turret": {
    "title": "Ballista Turret",
@@ -917,1536 +213,6 @@
      ]
     }
    ]
-  }
- },
- "flow": {
-  "move_while_attacking": 0.7,
-  "move_while_charging": 0.5,
-  "max_root_ms": 300,
-  "step_cancels": true,
-  "combo_carries_ms": 400,
-  "tap_or_hold_ms": 150,
-  "perfect_counter": "his next tap comes out at once as his finisher (Mage and Archer: their full charge) and crits",
-  "art_moment_ms": 250,
-  "surge_flash_ms": 100,
-  "auto_aim_tiles": {
-   "melee": 3,
-   "ranged": 7
-  }
- },
- "moves": {
-  "knight": {
-   "class": "Knight",
-   "combo": [
-    {
-     "name": "Slash",
-     "kind": "melee",
-     "action": "attack",
-     "from_frame": 1,
-     "ms": 55,
-     "damage": 1.0,
-     "tier": "light",
-     "reach_tiles": 1.5,
-     "arc_deg": 150,
-     "impact_on_target": "slash-hit",
-     "swing": [
-      "dawn-cut",
-      3
-     ]
-    },
-    {
-     "name": "Backslash",
-     "kind": "melee",
-     "action": "back",
-     "from_frame": 1,
-     "ms": 55,
-     "damage": 1.0,
-     "tier": "light",
-     "reach_tiles": 1.5,
-     "arc_deg": 150,
-     "impact_on_target": "slash-hit",
-     "swing": [
-      "dawn-cut-back",
-      3
-     ]
-    },
-    {
-     "name": "Shield Bash",
-     "kind": "melee",
-     "action": "third",
-     "from_frame": 0,
-     "ms": 70,
-     "damage": 1.8,
-     "tier": "heavy",
-     "reach_tiles": 1.5,
-     "arc_deg": 120,
-     "impact_on_target": "slash-hit",
-     "swing": [
-      "shield-burst",
-      4
-     ],
-     "knockback_tiles": 1,
-     "stun_ms": 500,
-     "applies": "Dazzle",
-     "gauge": 1,
-     "finisher": true,
-     "crowd": {
-      "min_enemies": 3,
-      "name": "Dawn Wheel",
-      "action": "wheel",
-      "arc_deg": 360,
-      "reach_tiles": 1.9,
-      "damage": 1.5,
-      "swing": [
-       "dawn-wheel",
-       2
-      ],
-      "impact_on_target": "slash-hit",
-      "applies": "Dazzle"
-     },
-     "notes": "picks itself: Shield Bash on one enemy, Dawn Wheel (a full circle cut) with 3 or more in reach"
-    }
-   ],
-   "combo_window_ms": 450,
-   "charge": {
-    "action": "cast",
-    "hold_frames": [0, 3],
-    "loop_frames": [2, 3],
-    "release_frame": 4,
-    "effect": null,
-    "gather": "dawn-gather",
-    "ready": "dawn-ready",
-    "half": {
-     "name": "Dawn Cleave",
-     "kind": "melee",
-     "at_ms": 250,
-     "damage": 1.5,
-     "tier": "heavy",
-     "swing": [
-      "dawn-cleave",
-      4
-     ],
-     "reach_tiles": 2.2,
-     "arc_deg": 90,
-     "impact_on_target": "smash-hit"
-    },
-    "full": {
-     "name": "Dawn Burst",
-     "kind": "shot",
-     "at_ms": 600,
-     "damage": 2.4,
-     "tier": "crushing",
-     "swing": [
-      "dawn-cleave",
-      4
-     ],
-     "projectiles": [
-      "dawn-thrust"
-     ],
-     "fan": [0],
-     "pierce": true,
-     "range_tiles": 5,
-     "width_px": 26,
-     "impact": "light-hit",
-     "applies": "Dazzle, taunt 3 s",
-     "gauge": 1,
-     "notes": "the cleave throws a wave of morning light 5 tiles along the ground, more than 3 tiles wide, through everything: no lunge"
-    }
-   },
-   "step": {
-    "ms": 220,
-    "untouchable_ms": 200,
-    "charges": 2,
-    "recharge_ms": 1500,
-    "perfect_window_ms": 150,
-    "name": "Guard Step",
-    "tiles": 2,
-    "trail": "guard-step",
-    "attack": {
-     "what": "shield clip",
-     "damage": 0.4,
-     "applies": "Dazzle",
-     "width_px": 14
-    },
-    "perfect": "Parry",
-    "perfect_effect": "parry",
-    "stagger_ms": 1000
-   },
-   "position": "crits on Dazzled enemies",
-   "gauge": {
-    "name": "Vow",
-    "pips": 3,
-    "colour": "#ffd45a"
-   },
-   "reaction": {
-    "name": "Judgement",
-    "trigger": "finisher or Dawn Burst on a Dazzled enemy",
-    "impact": "judgement",
-    "tier": "crushing",
-    "damage_bonus": 0.8,
-    "stun_ms": 1000
-   },
-   "arts": [
-    {
-     "id": "chain-of-dawn",
-     "name": "Chain of Dawn",
-     "slot": "I",
-     "cooldown_s": 6,
-     "action": "cast",
-     "projectiles": [
-      "dawn-hook"
-     ],
-     "vfx": [
-      "dawn-hit",
-      "bell-ring"
-     ],
-     "range_tiles": 7,
-     "damage": 0.8,
-     "slam_damage": 0.6,
-     "tier": "heavy",
-     "does": "three chains of light, each locking onto an enemy in front of him, drag them into a pile at his feet, Dazzled and taunted 3 s; they land in a shockwave of light (a big enemy pulls him to it instead): the set-up for a Dawn Wheel",
-     "surged": "five chains"
-    },
-    {
-     "id": "dawn-shield",
-     "name": "Dawn Shield",
-     "slot": "II",
-     "cooldown_s": 8,
-     "action": "third",
-     "projectiles": [
-      "dawn-shield"
-     ],
-     "vfx": [
-      "dawn-disc",
-      "dawn-hit"
-     ],
-     "bounces": 5,
-     "damage": 1.2,
-     "return_damage": 0.9,
-     "recast": true,
-     "auto_ms": 2000,
-     "does": "his shield flies as a spinning disc of sunlight, bouncing between 5 enemies (Dazzle, taunt), then hangs where it stopped; recast (or 2 s later) it flies home through everything on the way",
-     "surged": "it hangs for 4 s spinning like a saw, then comes home"
-    },
-    {
-     "id": "sanctuary-bell",
-     "name": "Sanctuary Bell",
-     "slot": "III",
-     "cooldown_s": 12,
-     "action": "cast",
-     "effects": [
-      "sanctuary-bell"
-     ],
-     "vfx": [
-      "dawn-bell",
-      "dawn-pillar",
-      "judgement",
-      "bell-ring",
-      "dawn-ground"
-     ],
-     "at_tiles": 3,
-     "area_tiles": 3,
-     "crush_tiles": 1.5,
-     "crush_damage": 1.6,
-     "stun_ms": 600,
-     "damage": 1.2,
-     "ring_damage": 0.6,
-     "lasts_s": 6,
-     "tier": "heavy",
-     "does": "a bell of light crashes down on the nearest enemy in a pillar of light (crushing, stuns 0.6 s) and rings: taunts everything within 3 tiles to it while a sun turns on the floor under it; every blow on it rings it again",
-     "surged": "it rings by itself every second, and each ring heals Lio 3%"
-    },
-    {
-     "id": "wickhaven-stand",
-     "name": "Wickhaven Stand",
-     "slot": "Affinity",
-     "cooldown_s": 20,
-     "action": "cast",
-     "effects": [
-      "ghost-shield"
-     ],
-     "vfx": [
-      "dawn-pane",
-      "dawn-smite",
-      "dawn-hit"
-     ],
-     "mentor": "companions/wren.png",
-     "shields": 7,
-     "hold_ms": 2500,
-     "march_tiles": 3,
-     "damage": 1.8,
-     "tier": "crushing",
-     "does": "Art moment; Wren's spirit raises a wall of seven shields of light across his facing: nothing gets through for 2.5 s, then the wall marches 3 tiles, pushing every enemy (into walls: Crash), and pillars of light fall on it as it bursts",
-     "surged": "the wall marches twice"
-    }
-   ]
-  },
-  "heavy": {
-   "class": "Breaker",
-   "combo": [
-    {
-     "name": "Chop",
-     "kind": "melee",
-     "action": "attack",
-     "from_frame": 1,
-     "ms": 55,
-     "damage": 1.0,
-     "tier": "light",
-     "reach_tiles": 1.7,
-     "arc_deg": 90,
-     "impact_on_target": "frost-hit",
-     "swing": [
-      "frost-chop",
-      3
-     ]
-    },
-    {
-     "name": "Sweep",
-     "kind": "melee",
-     "action": "back",
-     "from_frame": 1,
-     "ms": 55,
-     "damage": 1.0,
-     "tier": "light",
-     "reach_tiles": 1.9,
-     "arc_deg": 200,
-     "impact_on_target": "frost-hit",
-     "swing": [
-      "frost-sweep",
-      3
-     ],
-     "knockback_tiles": 0.5
-    },
-    {
-     "name": "Shoulder Charge",
-     "kind": "dash",
-     "action": "third",
-     "from_frame": 0,
-     "ms": 50,
-     "acts_on": 2,
-     "damage": 1.8,
-     "tier": "heavy",
-     "tiles": 2,
-     "carry": true,
-     "impact_on_target": "frost-hit",
-     "trail": "frost-ram",
-     "applies": "1 Chill",
-     "gauge": 1,
-     "finisher": true,
-     "notes": "dashes 2 tiles shoulder first, carrying what he hits; what he slams into a wall or another enemy Crashes"
-    }
-   ],
-   "combo_window_ms": 450,
-   "charge": {
-    "action": "cast",
-    "hold_frames": [0, 3],
-    "loop_frames": [2, 3],
-    "release_frame": 4,
-    "effect": null,
-    "unstoppable": true,
-    "gather": "frost-gather",
-    "ready": "frost-ready",
-    "half": {
-     "name": "Heavy chop",
-     "kind": "melee",
-     "at_ms": 250,
-     "damage": 1.6,
-     "tier": "heavy",
-     "action": "attack",
-     "from_frame": 3,
-     "lands_ms": 55,
-     "swing": [
-      "frost-cleave",
-      3
-     ],
-     "reach_tiles": 2.2,
-     "arc_deg": 90,
-     "impact_on_target": "frost-hit",
-     "knockback_tiles": 1
-    },
-    "full": {
-     "name": "Glacier Breaker",
-     "kind": "ground",
-     "at_ms": 600,
-     "damage": 2.6,
-     "frames_ms": [150, 70, 90, 90],
-     "swing": [
-      "frost-cleave",
-      4
-     ],
-     "swing_ms": 110,
-     "tier": "crushing",
-     "leap_tiles": 1.5,
-     "impact_on_target": "glacier-breaker",
-     "area_tiles": 2,
-     "knockback_tiles": 1.5,
-     "applies": "3 Chill (Chilled: Freeze)",
-     "gauge": 1
-    }
-   },
-   "step": {
-    "ms": 220,
-    "untouchable_ms": 200,
-    "charges": 2,
-    "recharge_ms": 1500,
-    "perfect_window_ms": 150,
-    "name": "Shoulder Check",
-    "tiles": 2,
-    "trail": "frost-check",
-    "attack": {
-     "what": "shoulder check",
-     "damage": 0.5,
-     "knock_aside_tiles": 0.75,
-     "width_px": 16
-    },
-    "perfect": "Brace",
-    "perfect_effect": "frost-hit",
-    "counter": "a free Heavy chop at once"
-   },
-   "position": "anything carried or knocked into a wall or another enemy Crashes, and a Crash always crits",
-   "gauge": {
-    "name": "Rime",
-    "pips": 3,
-    "colour": "#5cc8f0"
-   },
-   "reaction": {
-    "name": "Crash",
-    "trigger": "an enemy he knocks back hits another enemy or a wall",
-    "impact": "crash",
-    "tier": "crushing",
-    "damage_again": 0.6,
-    "stun_ms": 500
-   },
-   "arts": [
-    {
-     "id": "glacier-cleave",
-     "name": "Glacier Cleave",
-     "slot": "I",
-     "cooldown_s": 6,
-     "action": "back",
-     "release_ms": 150,
-     "vfx": [
-      "glacier-cleave",
-      "frost-wall",
-      "ice-burst"
-     ],
-     "reach_tiles": 3.5,
-     "arc_deg": 180,
-     "damage": 1.6,
-     "tier": "heavy",
-     "pillars": 5,
-     "wall_s": 4,
-     "shatter_damage": 0.8,
-     "does": "a huge swing; its arc freezes into a wall of ice for 4 s that blocks enemies; hit a pillar and it shatters outward in shards",
-     "surged": "the wall is a full half ring (9 pillars)"
-    },
-    {
-     "id": "frost-quake",
-     "name": "Frost Quake",
-     "slot": "II",
-     "cooldown_s": 8,
-     "action": "cast",
-     "frames_ms": [50, 50, 50, 50, 180, 70, 90, 90],
-     "vfx": [
-      "frost-quake",
-      "frost-quake-12"
-     ],
-     "leap_tiles": 1.5,
-     "area_tiles": 3,
-     "damage": 1.4,
-     "cracks": 6,
-     "crack_tiles": 4,
-     "erupt_ms": 500,
-     "erupt_damage": 1.0,
-     "tier": "heavy",
-     "does": "he leaps and lands (3 tiles round him); cracks race out in a 6-point star, and 0.5 s later spikes burst all along them (2 Chill)",
-     "surged": "twelve cracks"
-    },
-    {
-     "id": "blizzard",
-     "name": "Blizzard",
-     "slot": "III",
-     "cooldown_s": 12,
-     "action": "back",
-     "vfx": [
-      "blizzard-1",
-      "blizzard-2",
-      "blizzard-3",
-      "glacier-breaker"
-     ],
-     "lasts_s": 4,
-     "tick_ms": 300,
-     "damage": 0.4,
-     "sizes_px": [28, 38, 48],
-     "grow_every": 4,
-     "end_damage": 1.5,
-     "tier": "heavy",
-     "does": "a transform: he spins as a storm that moves with him and pulls enemies in; it grows with every few hits (3 sizes) and ends by hurling everything outward",
-     "surged": "starts at the biggest size"
-    },
-    {
-     "id": "avalanche",
-     "name": "Avalanche",
-     "slot": "Affinity",
-     "cooldown_s": 20,
-     "action": "cast",
-     "release_ms": 240,
-     "frames_ms": [50, 50, 50, 50, 80, 70, 110, 110],
-     "vfx": [
-      "frost-cleave",
-      "snow-front",
-      "ice-burst"
-     ],
-     "mentor": "companions/thorga.png",
-     "roll_ms": 1600,
-     "damage": 2.0,
-     "statue_s": 4,
-     "shatter_damage": 1.5,
-     "tier": "crushing",
-     "does": "Art moment; Thorga's spirit roars at the top of the screen and a wall of snow rolls down the whole field: everything it buries is a frozen statue that shatters when hit, breaking its neighbours too",
-     "surged": "a second avalanche rolls back up"
-    }
-   ]
-  },
-  "daggers": {
-   "class": "Assassin",
-   "combo": [
-    {
-     "name": "Cut",
-     "kind": "melee",
-     "action": "attack",
-     "from_frame": 1,
-     "ms": 45,
-     "damage": 0.7,
-     "tier": "light",
-     "reach_tiles": 1.4,
-     "arc_deg": 120,
-     "impact_on_target": "fang-hit",
-     "swing": [
-      "fang-cut",
-      3
-     ]
-    },
-    {
-     "name": "Cut",
-     "kind": "melee",
-     "action": "back",
-     "from_frame": 1,
-     "ms": 45,
-     "damage": 0.7,
-     "tier": "light",
-     "reach_tiles": 1.4,
-     "arc_deg": 120,
-     "impact_on_target": "fang-hit-back",
-     "swing": [
-      "fang-cut-back",
-      3
-     ]
-    },
-    {
-     "name": "Fang Dash",
-     "kind": "dash",
-     "action": "third",
-     "from_frame": 0,
-     "ms": 45,
-     "acts_on": 2,
-     "damage": 1.6,
-     "tier": "heavy",
-     "tiles": 2,
-     "through": true,
-     "trail": "fang-dash",
-     "swing": [
-      "fang-wings",
-      2
-     ],
-     "impact_on_target": "fang-x",
-     "applies": "2 Rend",
-     "gauge": 1,
-     "finisher": true,
-     "notes": "through the target to its back, cutting an X; hits from behind always crit"
-    }
-   ],
-   "combo_window_ms": 450,
-   "charge": {
-    "action": "cast",
-    "hold_frames": [0, 3],
-    "loop_frames": [2, 3],
-    "release_frame": 4,
-    "effect": null,
-    "gather": "fang-gather",
-    "ready": "fang-ready",
-    "half": {
-     "name": "Lunge",
-     "kind": "dash",
-     "at_ms": 250,
-     "damage": 1.4,
-     "tier": "heavy",
-     "tiles": 1.5,
-     "trail": "fang-dash",
-     "frames_ms": [110, 30, 80, 80],
-     "swing": [
-      "fang-bite",
-      4
-     ],
-     "impact_on_target": "fang-hit"
-    },
-    "full": {
-     "name": "Pounce",
-     "kind": "dash",
-     "at_ms": 600,
-     "damage": 2.4,
-     "tier": "crushing",
-     "tiles": 3,
-     "through": true,
-     "trail": "fang-dash",
-     "frames_ms": [170, 70, 90, 90],
-     "swing": [
-      "fang-bite-far",
-      4
-     ],
-     "swing_ms": 60,
-     "impact_on_target": "fang-maul",
-     "gauge": 1
-    }
-   },
-   "step": {
-    "ms": 220,
-    "untouchable_ms": 200,
-    "charges": 3,
-    "recharge_ms": 1500,
-    "perfect_window_ms": 150,
-    "name": "Shadow Step",
-    "tiles": 3,
-    "leave": "shade-puff",
-    "arrive": "shade-out",
-    "runs": "shade-leap",
-    "trail": "shade-trail",
-    "attack": {
-     "what": "shadow puff",
-     "damage": 0.4,
-     "applies": "1 Rend",
-     "radius_px": 18
-    },
-    "perfect": "Ghost",
-    "perfect_effect": "fang-x",
-    "counter": "he reappears behind the attacker"
-   },
-   "position": "hits from behind always crit",
-   "gauge": {
-    "name": "Frenzy",
-    "pips": 3,
-    "colour": "#ff9a3a"
-   },
-   "reaction": {
-    "name": "Bloodlet",
-    "trigger": "finisher or Pounce on an enemy with 5 Rend",
-    "impact": "fang-rend",
-    "tier": "crushing",
-    "damage": "all remaining Rend at once, +50%"
-   },
-   "arts": [
-    {
-     "id": "fox-step",
-     "name": "Fox Step",
-     "slot": "I",
-     "cooldown_s": 5,
-     "action": "cast",
-     "release_ms": 120,
-     "frames_ms": [40, 40, 40, 180, 40, 90, 80, 80],
-     "vfx": [
-      "fox-comes",
-      "fox-leap",
-      "fox-blaze",
-      "fang-x"
-     ],
-     "tiles": 4,
-     "damage": 1.5,
-     "tier": "heavy",
-     "does": "he turns into a fox of fire and runs 4 tiles through the line, clawing each; the ground burns behind him; a kill resets it",
-     "surged": "no cooldown for 4 s"
-    },
-    {
-     "id": "thousand-cuts",
-     "name": "Thousand Cuts",
-     "slot": "II",
-     "cooldown_s": 10,
-     "action": "attack",
-     "vfx": [
-      "fang-cut",
-      "fang-lines",
-      "fang-open"
-     ],
-     "reach_tiles": 3,
-     "stop_ms": 500,
-     "cuts": 3,
-     "damage": 0.6,
-     "tier": "crushing",
-     "does": "time stops (0.5 s, the field goes grey): he blinks between all enemies within 3 tiles, leaving red after-images and lines of light that hang on them, then every cut opens at once (1 Rend each)",
-     "surged": "twice the cuts, and the after-images strike once more"
-    },
-    {
-     "id": "red-fox",
-     "name": "Red Fox",
-     "slot": "III",
-     "cooldown_s": 14,
-     "action": "cast",
-     "vfx": [
-      "fox-comes",
-      "fox-run",
-      "fox-stand",
-      "fox-bite",
-      "fox-goes"
-     ],
-     "lasts_s": 6,
-     "echo": 0.6,
-     "kill_adds_s": 1,
-     "does": "a fox of fire runs beside him and leaps at whoever he hits (60% of the blow again); a kill adds 1 s",
-     "surged": "two foxes"
-    },
-    {
-     "id": "pack-hunt",
-     "name": "Pack Hunt",
-     "slot": "Affinity",
-     "cooldown_s": 20,
-     "action": "cast",
-     "vfx": [
-      "red-moon",
-      "fox-comes",
-      "fox-run",
-      "fox-bite",
-      "fang-maul",
-      "fang-jaws"
-     ],
-     "mentor": "npc/mossback/ashfang.png",
-     "foxes": 3,
-     "max_foxes": 8,
-     "damage": 1.5,
-     "execute_below": 0.15,
-     "tier": "crushing",
-     "does": "Art moment; a red moon rises, Ashfang howls before it and foxes of fire run for the enemies; each ends one under 15% HP between its jaws, with its own freeze, and every kill sends another fox",
-     "surged": "five foxes"
-    }
-   ]
-  },
-  "bow": {
-   "class": "Archer",
-   "combo": [
-    {
-     "name": "Arrow",
-     "kind": "shot",
-     "action": "attack",
-     "from_frame": 1,
-     "ms": 55,
-     "damage": 1.0,
-     "tier": "light",
-     "projectiles": [
-      "arrow"
-     ],
-     "fan": [0],
-     "range_tiles": 7,
-     "swing": [
-      "sky-loose",
-      3
-     ],
-     "impact": "sky-hit"
-    },
-    {
-     "name": "Arrow",
-     "kind": "shot",
-     "action": "back",
-     "from_frame": 1,
-     "ms": 55,
-     "damage": 1.0,
-     "tier": "light",
-     "projectiles": [
-      "arrow"
-     ],
-     "fan": [0],
-     "range_tiles": 7,
-     "swing": [
-      "sky-low",
-      3
-     ],
-     "impact": "sky-hit"
-    },
-    {
-     "name": "Starshot",
-     "kind": "shot",
-     "action": "third",
-     "from_frame": 0,
-     "ms": 70,
-     "damage": 1.7,
-     "tier": "heavy",
-     "projectiles": [
-      "starshot"
-     ],
-     "fan": [0],
-     "pierce": true,
-     "applies": "Mark",
-     "gauge": 1,
-     "finisher": true,
-     "range_tiles": 9,
-     "swing": [
-      "sky-star",
-      0
-     ],
-     "impact": "sky-pierce"
-    }
-   ],
-   "combo_window_ms": 450,
-   "charge": {
-    "action": "cast",
-    "hold_frames": [0, 3],
-    "loop_frames": [2, 3],
-    "release_frame": 4,
-    "effect": null,
-    "gather": "sky-gather",
-    "ready": "sky-ready",
-    "half": {
-     "name": "Drawn arrow",
-     "kind": "shot",
-     "at_ms": 250,
-     "damage": 1.5,
-     "tier": "heavy",
-     "projectiles": [
-      "piercing-shot"
-     ],
-     "fan": [0],
-     "pierce": true,
-     "swing": [
-      "sky-loose",
-      4
-     ],
-     "impact": "sky-pierce"
-    },
-    "full": {
-     "name": "Comet Draw",
-     "kind": "shot",
-     "at_ms": 600,
-     "damage": 2.6,
-     "tier": "crushing",
-     "projectiles": [
-      "comet-draw"
-     ],
-     "fan": [0],
-     "pierce": true,
-     "range_tiles": 14,
-     "gauge": 1,
-     "swing": [
-      "sky-comet",
-      4
-     ],
-     "frames_ms": [110, 80, 80, 80],
-     "impact": "sky-crash"
-    }
-   },
-   "step": {
-    "ms": 220,
-    "untouchable_ms": 200,
-    "charges": 2,
-    "recharge_ms": 1500,
-    "perfect_window_ms": 150,
-    "name": "Backflip",
-    "tiles": 2.5,
-    "backwards": true,
-    "trail": "sky-flip",
-    "arrive": "sky-land",
-    "attack": {
-     "what": "backflip arrow",
-     "damage": 0.5,
-     "projectile": "arrow"
-    },
-    "perfect": "Hawk Eye",
-    "perfect_effect": "sky-eye",
-    "counter": "a Comet Draw at once"
-   },
-   "position": "arrows fire at full power on the run; a piercing shot crits every enemy after the first; Marked enemies crit",
-   "gauge": {
-    "name": "Focus",
-    "pips": 3,
-    "colour": "#c8e0ff"
-   },
-   "reaction": {
-    "name": "Starburst",
-    "trigger": "Comet Draw or Starshot on a Marked enemy",
-    "impact": "sky-burst",
-    "tier": "crushing",
-    "damage_bonus": 0.6,
-    "shards": 3,
-    "shard_damage": 0.6
-   },
-   "arts": [
-    {
-     "id": "pinning-shot",
-     "name": "Pinning Shot",
-     "slot": "I",
-     "cooldown_s": 6,
-     "action": "third",
-     "projectiles": [
-      "piercing-shot"
-     ],
-     "vfx": [
-      "sky-loose",
-      "sky-pierce",
-      "sky-nail"
-     ],
-     "range_tiles": 9,
-     "damage": 1.6,
-     "pin_ms": 1500,
-     "tier": "heavy",
-     "does": "a heavy arrow pierces the line and carries the first enemy back until it hits a wall: pinned by its shadow (stunned 1.5 s); hits on a pinned enemy count as a Crash",
-     "surged": "carries every enemy on the line"
-    },
-    {
-     "id": "split-arrow",
-     "name": "Split Arrow",
-     "slot": "II",
-     "cooldown_s": 7,
-     "action": "attack",
-     "release_ms": 150,
-     "projectiles": [
-      "volley-arrow"
-     ],
-     "vfx": [
-      "sky-loose",
-      "sky-split",
-      "sky-hit"
-     ],
-     "splits": 3,
-     "generations": 2,
-     "damage": 0.9,
-     "tier": "light",
-     "does": "one arrow; on its first hit it splits into 3, and each of those splits again",
-     "surged": "one more generation"
-    },
-    {
-     "id": "venom-bloom",
-     "name": "Venom Bloom",
-     "slot": "III",
-     "cooldown_s": 10,
-     "action": "back",
-     "release_ms": 150,
-     "projectiles": [
-      "venom-arrow"
-     ],
-     "vfx": [
-      "sky-low",
-      "venom-seed",
-      "venom-field",
-      "venom-breath",
-      "venom-wither",
-      "venom-hit",
-      "venom-spread"
-     ],
-     "lasts_s": 5,
-     "spit_ms": 600,
-     "reach_tiles": 3.25,
-     "damage": 0.3,
-     "does": "where the arrow goes into the ground a nightshade comes up, its vines 6.5 tiles wide: for 5 s it breathes every 0.6 s, and everything on them takes Venom; an enemy that dies Envenomed bursts, and its neighbours have it (contagion)",
-     "surged": "two flowers"
-    },
-    {
-     "id": "starfall",
-     "name": "Starfall",
-     "slot": "Affinity",
-     "cooldown_s": 20,
-     "action": "cast",
-     "faces": "up",
-     "projectiles": [
-      "comet-draw"
-     ],
-     "vfx": [
-      "sky-comet",
-      "sky-hunter",
-      "sky-fall"
-     ],
-     "mentor": "companions/ithiel.png",
-     "delay_ms": 900,
-     "damage": 1.8,
-     "tier": "crushing",
-     "does": "Art moment; one arrow straight up out of the screen, Ithiel's spirit beside him; the Hunter stands up in the sky, star by star, draws his bow, and a star falls on every enemy on screen (Marked ones first, +60%); every crit sends another",
-     "surged": "a second wave"
-    }
-   ]
-  },
-  "staff": {
-   "class": "Mage",
-   "combo": [
-    {
-     "name": "Arcane bolt",
-     "kind": "shot",
-     "action": "attack",
-     "from_frame": 1,
-     "ms": 55,
-     "damage": 1.0,
-     "tier": "light",
-     "projectiles": [
-      "arcane-bolt"
-     ],
-     "fan": [0],
-     "range_tiles": 7,
-     "swing": [
-      "volt-loose",
-      3
-     ],
-     "impact": "volt-hit"
-    },
-    {
-     "name": "Spark Fan",
-     "kind": "shot",
-     "action": "back",
-     "from_frame": 1,
-     "ms": 55,
-     "damage": 0.4,
-     "tier": "light",
-     "projectiles": [
-      "arcane-spark"
-     ],
-     "fan": [-15, 0, 15],
-     "range_tiles": 4,
-     "applies": "1 Static",
-     "swing": [
-      "volt-fan",
-      3
-     ],
-     "impact": "volt-spark"
-    },
-    {
-     "name": "Rune Burst",
-     "kind": "ground",
-     "action": "third",
-     "from_frame": 0,
-     "ms": 70,
-     "damage": 1.8,
-     "tier": "heavy",
-     "swing": [
-      "volt-stamp",
-      4
-     ],
-     "impact_on_target": "volt-rise",
-     "tells": true,
-     "under_target": true,
-     "area_tiles": 1.5,
-     "ahead_tiles": 3,
-     "applies": "2 Static",
-     "gauge": 1,
-     "finisher": true,
-     "knockback_tiles": 1
-    }
-   ],
-   "combo_window_ms": 450,
-   "charge": {
-    "action": "cast",
-    "hold_frames": [0, 3],
-    "loop_frames": [2, 3],
-    "release_frame": 4,
-    "effect": null,
-    "opens": "volt-open",
-    "gather": "volt-gather",
-    "ready": "volt-ready",
-    "half": {
-     "name": "Charged bolt",
-     "kind": "shot",
-     "at_ms": 250,
-     "damage": 1.5,
-     "tier": "heavy",
-     "projectiles": [
-      "arcane-bolt"
-     ],
-     "fan": [0],
-     "pierce": true,
-     "swing": [
-      "volt-loose",
-      4
-     ],
-     "impact": "volt-pierce"
-    },
-    "full": {
-     "name": "Lightning Lance",
-     "kind": "shot",
-     "at_ms": 600,
-     "damage": 2.5,
-     "tier": "crushing",
-     "projectiles": [
-      "lightning-lance"
-     ],
-     "fan": [0],
-     "pierce": true,
-     "range_tiles": 14,
-     "applies": "2 Static",
-     "gauge": 1,
-     "swing": [
-      "volt-cast",
-      4
-     ],
-     "frames_ms": [110, 80, 80, 80],
-     "impact": "volt-crash"
-    }
-   },
-   "step": {
-    "ms": 220,
-    "untouchable_ms": 200,
-    "charges": 2,
-    "recharge_ms": 1500,
-    "perfect_window_ms": 150,
-    "name": "Blink",
-    "tiles": 2.5,
-    "leave": "volt-out",
-    "arrive": "volt-in",
-    "attack": {
-     "what": "rune",
-     "rune": "volt-trap",
-     "rune_ms": 3000,
-     "applies": "1 Static, slow"
-    },
-    "perfect": "Primed",
-    "perfect_effect": "volt-primed",
-    "counter": "an instant Lightning Lance"
-   },
-   "position": "reactions: 5 Static, then any Static hit is Overload",
-   "gauge": {
-    "name": "Arcana",
-    "pips": 3,
-    "colour": "#c684ff"
-   },
-   "reaction": {
-    "name": "Overload",
-    "trigger": "a Static hit on an enemy already at 5 Static",
-    "impact": "volt-over",
-    "tier": "crushing",
-    "damage_bonus": 1.2,
-    "arc_tiles": 2,
-    "arc_damage": 0.5,
-    "stun_ms": 500
-   },
-   "arts": [
-    {
-     "id": "chain-lightning",
-     "name": "Chain Lightning",
-     "slot": "I",
-     "cooldown_s": 5,
-     "action": "attack",
-     "release_ms": 150,
-     "vfx": [
-      "volt-cast",
-      "volt-pierce"
-     ],
-     "leaps": 3,
-     "reach_tiles": 7,
-     "leap_tiles": 4,
-     "leap_ms": 90,
-     "damage": 1.3,
-     "grows": 0.3,
-     "tier": "heavy",
-     "does": "a bolt from the staff strikes the nearest enemy and leaps on to the next, up to 3, growing +30% each leap (1 Static each); cast at a Ball Lightning, it leaps to everything the ball holds",
-     "surged": "leaps 6 times"
-    },
-    {
-     "id": "storm-rune",
-     "name": "Storm Rune",
-     "slot": "II",
-     "cooldown_s": 8,
-     "action": "third",
-     "vfx": [
-      "volt-stamp",
-      "volt-seal-open",
-      "volt-seal",
-      "volt-seal-hot",
-      "volt-boom"
-     ],
-     "area_tiles": 2,
-     "arm_ms": 2500,
-     "tick_ms": 1000,
-     "tick_damage": 0.2,
-     "damage": 1.8,
-     "stun_ms": 1000,
-     "tier": "crushing",
-     "does": "a rune circle writes itself on the floor under the target; for 2.5 s it slows what stands on it and adds 1 Static a second, then it goes off and lightning falls into it: 180% to everything on it, stunned 1 s (2 Static). Rune Burst or Lightning Lance landing on it sets it off at once; going off under a Ball Lightning, it bursts the orb in a ring of lightning",
-     "surged": "three runes in a row, going off one after another"
-    },
-    {
-     "id": "ball-lightning",
-     "name": "Ball Lightning",
-     "slot": "III",
-     "cooldown_s": 12,
-     "action": "back",
-     "release_ms": 150,
-     "vfx": [
-      "volt-fan",
-      "volt-ball",
-      "volt-ball-burst"
-     ],
-     "lasts_s": 4,
-     "pull_tiles": 2.5,
-     "tick_ms": 400,
-     "zaps": 3,
-     "damage": 0.35,
-     "burst_damage": 1.5,
-     "tier": "heavy",
-     "does": "a crackling orb drifts out and hangs in the air, pulling enemies in and zapping the three nearest (1 Static); then it bursts",
-     "surged": "two orbs that pull toward each other, lightning arcing between them"
-    },
-    {
-     "id": "tempest",
-     "name": "Tempest",
-     "slot": "Affinity",
-     "cooldown_s": 20,
-     "action": "cast",
-     "frames_ms": [60, 60, 340, 340, 80, 80, 80, 80],
-     "vfx": [
-      "volt-cloud-far",
-      "volt-cloud-near",
-      "volt-land"
-     ],
-     "mentor": "npc/saltmere/maris.png",
-     "storm_ms": 1600,
-     "strikes": 12,
-     "area_tiles": 1.9,
-     "damage": 1.5,
-     "stun_ms": 500,
-     "tier": "crushing",
-     "does": "Art moment; Maris's spirit raises both hands, a storm cloud comes in over the field and lightning hammers it: a bolt on every enemy and more around them (3 Static, stunned 0.5 s)",
-     "surged": "a second storm"
-    }
-   ]
-  },
-  "crossbow": {
-   "class": "Artificer",
-   "combo": [
-    {
-     "name": "Bolt",
-     "kind": "shot",
-     "action": "attack",
-     "from_frame": 1,
-     "ms": 55,
-     "damage": 1.0,
-     "tier": "light",
-     "projectiles": [
-      "bolt"
-     ],
-     "fan": [0],
-     "range_tiles": 6,
-     "swing": [
-      "forge-loose",
-      3
-     ],
-     "impact": "forge-hit"
-    },
-    {
-     "name": "Bolt",
-     "kind": "shot",
-     "action": "back",
-     "from_frame": 1,
-     "ms": 55,
-     "damage": 1.0,
-     "tier": "light",
-     "projectiles": [
-      "bolt"
-     ],
-     "fan": [0],
-     "range_tiles": 6,
-     "swing": [
-      "forge-low",
-      3
-     ],
-     "impact": "forge-hit"
-    },
-    {
-     "name": "Scatter Charge",
-     "kind": "shot",
-     "action": "third",
-     "from_frame": 0,
-     "ms": 70,
-     "damage": 1.7,
-     "tier": "heavy",
-     "projectiles": [
-      "scatter-charge"
-     ],
-     "fan": [0],
-     "swing": [
-      "forge-burst",
-      4
-     ],
-     "impact": "forge-scatter",
-     "bursts": true,
-     "area_tiles": 2,
-     "applies": "2 Burn",
-     "gauge": 1,
-     "finisher": true,
-     "range_tiles": 6
-    }
-   ],
-   "combo_window_ms": 450,
-   "charge": {
-    "action": "cast",
-    "hold_frames": [0, 3],
-    "loop_frames": [2, 3],
-    "release_frame": 4,
-    "effect": null,
-    "opens": "forge-open",
-    "gather": "forge-gather",
-    "ready": "forge-ready",
-    "half": {
-     "name": "Cranked bolt",
-     "kind": "shot",
-     "at_ms": 250,
-     "damage": 1.5,
-     "tier": "heavy",
-     "projectiles": [
-      "bolt"
-     ],
-     "fan": [0],
-     "pierce": true,
-     "swing": [
-      "forge-loose",
-      4
-     ],
-     "impact": "forge-pierce"
-    },
-    "full": {
-     "name": "Firebrand Bolt",
-     "kind": "shot",
-     "at_ms": 600,
-     "damage": 2.3,
-     "tier": "crushing",
-     "projectiles": [
-      "firebrand-bolt"
-     ],
-     "fan": [0],
-     "pierce": true,
-     "range_tiles": 8,
-     "swing": [
-      "forge-cast",
-      4
-     ],
-     "frames_ms": [80, 90, 80, 80],
-     "impact": "forge-crash",
-     "leave": "forge-line",
-     "leave_ms": 3000,
-     "applies": "1 Burn, and 1 more every 0.5 s in the fire",
-     "gauge": 1
-    }
-   },
-   "step": {
-    "ms": 220,
-    "untouchable_ms": 200,
-    "charges": 2,
-    "recharge_ms": 1500,
-    "perfect_window_ms": 150,
-    "name": "Smoke Hop",
-    "tiles": 2.5,
-    "leave": "forge-hop",
-    "arrive": "forge-land",
-    "attack": {
-     "what": "mine",
-     "drop": "forge-mine",
-     "arm_ms": 400,
-     "damage": 1.2,
-     "applies": "2 Burn",
-     "area_tiles": 2,
-     "max": 3
-    },
-    "perfect": "Countermeasure",
-    "perfect_effect": "forge-primed",
-    "counter": "the mine blows at once"
-   },
-   "position": "enemies that chase him walk into his mines and fire lines",
-   "gauge": {
-    "name": "Heat",
-    "pips": 3,
-    "colour": "#f05a1c"
-   },
-   "reaction": {
-    "name": "Overheat",
-    "trigger": "finisher or Firebrand Bolt on an enemy with 8+ Burn",
-    "impact": "forge-over",
-    "tier": "crushing",
-    "damage": 2.0,
-    "area_tiles": 3
-   },
-   "arts": [
-    {
-     "id": "bouncing-bomb",
-     "name": "Bouncing Bomb",
-     "slot": "I",
-     "cooldown_s": 6,
-     "action": "third",
-     "summon": "forge-bomb",
-     "vfx": [
-      "forge-burst",
-      "forge-bounce",
-      "forge-boom"
-     ],
-     "bounces": 3,
-     "hop_tiles": 1.5,
-     "damage": 0.6,
-     "final_damage": 1.5,
-     "blast_tiles": 2,
-     "final_blast_tiles": 3.5,
-     "tier": "heavy",
-     "does": "the bomb bounces 3 times, hotter each time, a small blast on each bounce and a big one at the end; it bounces off walls",
-     "surged": "it splits into 3 bombs at the last bounce"
-    },
-    {
-     "id": "ballista-turret",
-     "name": "Ballista Turret",
-     "slot": "II",
-     "cooldown_s": 6,
-     "action": "cast",
-     "frames_ms": [50, 90, 110, 110],
-     "last_frame": 3,
-     "summon": "ballista-turret",
-     "projectiles": [
-      "ballista-bolt"
-     ],
-     "vfx": [
-      "forge-land",
-      "forge-snap",
-      "forge-hit"
-     ],
-     "lasts_s": 12,
-     "fire_ms": 800,
-     "damage": 0.6,
-     "max": 2,
-     "beam_tick_ms": 300,
-     "does": "a turret builds itself and fires piercing bolts (1 Burn), 9 tiles; place two and a rope of fire joins them, burning what crosses it",
-     "surged": "the rope pulses and burns twice as fast"
-    },
-    {
-     "id": "chain-mines",
-     "name": "Chain Mines",
-     "slot": "III",
-     "cooldown_s": 10,
-     "action": "back",
-     "release_ms": 150,
-     "summon": "forge-mine",
-     "vfx": [
-      "forge-low",
-      "forge-mine"
-     ],
-     "mines": 5,
-     "damage": 1.5,
-     "chain_ms": 120,
-     "blast_tiles": 2,
-     "spread_tiles": 2.25,
-     "tier": "heavy",
-     "does": "five mines in a cluster on the target (one on it, four round it); when one blows its fuses run to the ones next to it: a chain of blasts rippling through the cluster",
-     "surged": "the chain runs back once more"
-    },
-    {
-     "id": "forge-titan",
-     "name": "Forge Titan",
-     "slot": "Affinity",
-     "cooldown_s": 24,
-     "action": "cast",
-     "mentor": "companions/kara.png",
-     "lasts_s": 10,
-     "vfx": [
-      "forge-fall",
-      "forge-fist",
-      "forge-slam",
-      "forge-breath",
-      "forge-stomp",
-      "forge-ruin"
-     ],
-     "fall": {
-      "name": "Titan lands",
-      "ms": 230,
-      "damage": 2.0,
-      "tier": "crushing",
-      "area_tiles": 4.25,
-      "applies": "2 Burn"
-     },
-     "blows": [
-      {
-       "name": "Titan hammer",
-       "action": "punch",
-       "acts_ms": 167,
-       "busy_ms": 350,
-       "damage": 2.0,
-       "tier": "heavy",
-       "applies": "2 Burn"
-      },
-      {
-       "name": "Titan fist",
-       "action": "left",
-       "acts_ms": 167,
-       "busy_ms": 350,
-       "damage": 2.0,
-       "tier": "heavy",
-       "applies": "2 Burn"
-      },
-      {
-       "name": "Titan slam",
-       "action": "slam",
-       "acts_ms": 250,
-       "busy_ms": 440,
-       "damage": 3.0,
-       "tier": "crushing",
-       "area_tiles": 4,
-       "applies": "3 Burn",
-       "finisher": true
-      }
-     ],
-     "resets_ms": 700,
-     "breath": {
-      "name": "Fire breath",
-      "tick_ms": 200,
-      "damage": 0.75,
-      "tier": "light",
-      "applies": "1 Burn",
-      "leave_ms": 2600
-     },
-     "hop": {
-      "name": "Rocket hop",
-      "ms": 300,
-      "tiles": 3,
-      "damage": 1.5,
-      "tier": "heavy",
-      "area_tiles": 2.75,
-      "applies": "1 Burn"
-     },
-     "bursts": {
-      "name": "Titan blows up",
-      "after_ms": 330,
-      "damage": 3.0,
-      "tier": "crushing",
-      "area_tiles": 5.25,
-      "applies": "2 Burn"
-     },
-     "does": "Art moment; Kara's spirit whistles, and a stove on two legs falls out of the sky over him. He drives it for 10 s: tap for its hammer, its fist, and both of them through the floor; hold, and it breathes fire for as long as he holds; his Step is a hop on two jets that lands on them",
-     "surged": "there is too much fire in it: he leaps out, and it blows up"
-    }
-   ]
-  }
- },
- "hit_tiers": {
-  "light": {
-   "flash_frames": 1,
-   "knockback_px": 2,
-   "hitstop_ms": 33,
-   "shake_px": 0,
-   "shake_ms": 0,
-   "screen_tint": null,
-   "number_scale": 1.0
-  },
-  "heavy": {
-   "flash_frames": 2,
-   "knockback_px": 10,
-   "hitstop_ms": 50,
-   "shake_px": 2,
-   "shake_ms": 120,
-   "screen_tint": null,
-   "number_scale": 1.2
-  },
-  "crushing": {
-   "flash_frames": 2,
-   "knockback_px": 16,
-   "hitstop_ms": 80,
-   "shake_px": 4,
-   "shake_ms": 200,
-   "screen_tint": "element",
-   "number_scale": 1.4
   }
  },
  "titan": {
@@ -3281,6 +1047,1492 @@
    }
   }
  },
+ "flow": {
+  "move_while_attacking": 0.7,
+  "move_while_charging": 0.5,
+  "max_root_ms": 300,
+  "step_cancels": true,
+  "combo_carries_ms": 400,
+  "tap_or_hold_ms": 150,
+  "perfect_counter": "his next tap comes out at once as his finisher (Mage and Archer: their full charge) and crits",
+  "art_moment_ms": 250,
+  "surge_flash_ms": 100,
+  "auto_aim_tiles": {
+   "melee": 3,
+   "ranged": 7
+  }
+ },
+ "moves": {
+  "knight": {
+   "class": "Knight",
+   "combo": [
+    {
+     "name": "Slash",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 55,
+     "damage": 1.0,
+     "tier": "light",
+     "reach_tiles": 1.5,
+     "arc_deg": 150,
+     "impact_on_target": "slash-hit",
+     "swing": [
+      "dawn-cut",
+      3
+     ]
+    },
+    {
+     "name": "Backslash",
+     "kind": "melee",
+     "action": "back",
+     "from_frame": 1,
+     "ms": 55,
+     "damage": 1.0,
+     "tier": "light",
+     "reach_tiles": 1.5,
+     "arc_deg": 150,
+     "impact_on_target": "slash-hit",
+     "swing": [
+      "dawn-cut-back",
+      3
+     ]
+    },
+    {
+     "name": "Shield Bash",
+     "kind": "melee",
+     "action": "third",
+     "from_frame": 0,
+     "ms": 70,
+     "damage": 1.8,
+     "tier": "heavy",
+     "reach_tiles": 1.5,
+     "arc_deg": 120,
+     "impact_on_target": "slash-hit",
+     "swing": [
+      "shield-burst",
+      4
+     ],
+     "knockback_tiles": 1,
+     "stun_ms": 500,
+     "applies": "Dazzle",
+     "gauge": 1,
+     "finisher": true,
+     "crowd": {
+      "min_enemies": 3,
+      "name": "Dawn Wheel",
+      "action": "wheel",
+      "arc_deg": 360,
+      "reach_tiles": 1.9,
+      "damage": 1.5,
+      "swing": [
+       "dawn-wheel",
+       2
+      ],
+      "impact_on_target": "slash-hit",
+      "applies": "Dazzle"
+     },
+     "notes": "picks itself: Shield Bash on one enemy, Dawn Wheel (a full circle cut) with 3 or more in reach"
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [0, 3],
+    "loop_frames": [2, 3],
+    "release_frame": 4,
+    "gather": "dawn-gather",
+    "ready": "dawn-ready",
+    "half": {
+     "name": "Dawn Cleave",
+     "kind": "melee",
+     "at_ms": 250,
+     "damage": 1.5,
+     "tier": "heavy",
+     "swing": [
+      "dawn-cleave",
+      4
+     ],
+     "reach_tiles": 2.2,
+     "arc_deg": 90,
+     "impact_on_target": "smash-hit"
+    },
+    "full": {
+     "name": "Dawn Burst",
+     "kind": "shot",
+     "at_ms": 600,
+     "damage": 2.4,
+     "tier": "crushing",
+     "swing": [
+      "dawn-cleave",
+      4
+     ],
+     "projectiles": [
+      "dawn-thrust"
+     ],
+     "fan": [0],
+     "pierce": true,
+     "range_tiles": 5,
+     "width_px": 26,
+     "impact": "light-hit",
+     "applies": "Dazzle, taunt 3 s",
+     "gauge": 1,
+     "notes": "the cleave throws a wave of morning light 5 tiles along the ground, more than 3 tiles wide, through everything: no lunge"
+    }
+   },
+   "step": {
+    "ms": 220,
+    "untouchable_ms": 200,
+    "charges": 2,
+    "recharge_ms": 1500,
+    "perfect_window_ms": 150,
+    "name": "Guard Step",
+    "tiles": 2,
+    "trail": "guard-step",
+    "attack": {
+     "what": "shield clip",
+     "damage": 0.4,
+     "applies": "Dazzle",
+     "width_px": 14
+    },
+    "perfect": "Parry",
+    "perfect_effect": "parry",
+    "stagger_ms": 1000
+   },
+   "position": "crits on Dazzled enemies",
+   "gauge": {
+    "name": "Vow",
+    "pips": 3,
+    "colour": "#ffd45a"
+   },
+   "reaction": {
+    "name": "Judgement",
+    "trigger": "finisher or Dawn Burst on a Dazzled enemy",
+    "impact": "judgement",
+    "tier": "crushing",
+    "damage_bonus": 0.8,
+    "stun_ms": 1000
+   },
+   "arts": [
+    {
+     "id": "chain-of-dawn",
+     "name": "Chain of Dawn",
+     "slot": "I",
+     "cooldown_s": 6,
+     "action": "cast",
+     "projectiles": [
+      "dawn-hook"
+     ],
+     "vfx": [
+      "dawn-hit",
+      "bell-ring"
+     ],
+     "range_tiles": 7,
+     "damage": 0.8,
+     "slam_damage": 0.6,
+     "tier": "heavy",
+     "does": "three chains of light, each locking onto an enemy in front of him, drag them into a pile at his feet, Dazzled and taunted 3 s; they land in a shockwave of light (a big enemy pulls him to it instead): the set-up for a Dawn Wheel",
+     "surged": "five chains"
+    },
+    {
+     "id": "dawn-shield",
+     "name": "Dawn Shield",
+     "slot": "II",
+     "cooldown_s": 8,
+     "action": "third",
+     "vfx": [
+      "dawn-disc",
+      "dawn-hit"
+     ],
+     "bounces": 5,
+     "damage": 1.2,
+     "return_damage": 0.9,
+     "recast": true,
+     "auto_ms": 2000,
+     "does": "his shield flies as a spinning disc of sunlight, bouncing between 5 enemies (Dazzle, taunt), then hangs where it stopped; recast (or 2 s later) it flies home through everything on the way",
+     "surged": "it hangs for 4 s spinning like a saw, then comes home"
+    },
+    {
+     "id": "sanctuary-bell",
+     "name": "Sanctuary Bell",
+     "slot": "III",
+     "cooldown_s": 12,
+     "action": "cast",
+     "vfx": [
+      "dawn-bell",
+      "dawn-pillar",
+      "judgement",
+      "bell-ring",
+      "dawn-ground"
+     ],
+     "at_tiles": 3,
+     "area_tiles": 3,
+     "crush_tiles": 1.5,
+     "crush_damage": 1.6,
+     "stun_ms": 600,
+     "damage": 1.2,
+     "ring_damage": 0.6,
+     "lasts_s": 6,
+     "tier": "heavy",
+     "does": "a bell of light crashes down on the nearest enemy in a pillar of light (crushing, stuns 0.6 s) and rings: taunts everything within 3 tiles to it while a sun turns on the floor under it; every blow on it rings it again",
+     "surged": "it rings by itself every second, and each ring heals Lio 3%"
+    },
+    {
+     "id": "wickhaven-stand",
+     "name": "Wickhaven Stand",
+     "slot": "Affinity",
+     "cooldown_s": 20,
+     "action": "cast",
+     "vfx": [
+      "dawn-pane",
+      "dawn-smite",
+      "dawn-hit"
+     ],
+     "mentor": "companions/wren.png",
+     "shields": 7,
+     "hold_ms": 2500,
+     "march_tiles": 3,
+     "damage": 1.8,
+     "tier": "crushing",
+     "does": "Art moment; Wren's spirit raises a wall of seven shields of light across his facing: nothing gets through for 2.5 s, then the wall marches 3 tiles, pushing every enemy (into walls: Crash), and pillars of light fall on it as it bursts",
+     "surged": "the wall marches twice"
+    }
+   ]
+  },
+  "heavy": {
+   "class": "Breaker",
+   "combo": [
+    {
+     "name": "Chop",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 55,
+     "damage": 1.0,
+     "tier": "light",
+     "reach_tiles": 1.7,
+     "arc_deg": 90,
+     "impact_on_target": "frost-hit",
+     "swing": [
+      "frost-chop",
+      3
+     ]
+    },
+    {
+     "name": "Sweep",
+     "kind": "melee",
+     "action": "back",
+     "from_frame": 1,
+     "ms": 55,
+     "damage": 1.0,
+     "tier": "light",
+     "reach_tiles": 1.9,
+     "arc_deg": 200,
+     "impact_on_target": "frost-hit",
+     "swing": [
+      "frost-sweep",
+      3
+     ],
+     "knockback_tiles": 0.5
+    },
+    {
+     "name": "Shoulder Charge",
+     "kind": "dash",
+     "action": "third",
+     "from_frame": 0,
+     "ms": 50,
+     "acts_on": 2,
+     "damage": 1.8,
+     "tier": "heavy",
+     "tiles": 2,
+     "carry": true,
+     "impact_on_target": "frost-hit",
+     "trail": "frost-ram",
+     "applies": "1 Chill",
+     "gauge": 1,
+     "finisher": true,
+     "notes": "dashes 2 tiles shoulder first, carrying what he hits; what he slams into a wall or another enemy Crashes"
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [0, 3],
+    "loop_frames": [2, 3],
+    "release_frame": 4,
+    "unstoppable": true,
+    "gather": "frost-gather",
+    "ready": "frost-ready",
+    "half": {
+     "name": "Heavy chop",
+     "kind": "melee",
+     "at_ms": 250,
+     "damage": 1.6,
+     "tier": "heavy",
+     "action": "attack",
+     "from_frame": 3,
+     "lands_ms": 55,
+     "swing": [
+      "frost-cleave",
+      3
+     ],
+     "reach_tiles": 2.2,
+     "arc_deg": 90,
+     "impact_on_target": "frost-hit",
+     "knockback_tiles": 1
+    },
+    "full": {
+     "name": "Glacier Breaker",
+     "kind": "ground",
+     "at_ms": 600,
+     "damage": 2.6,
+     "frames_ms": [150, 70, 90, 90],
+     "swing": [
+      "frost-cleave",
+      4
+     ],
+     "swing_ms": 110,
+     "tier": "crushing",
+     "leap_tiles": 1.5,
+     "impact_on_target": "glacier-breaker",
+     "area_tiles": 2,
+     "knockback_tiles": 1.5,
+     "applies": "3 Chill (Chilled: Freeze)",
+     "gauge": 1
+    }
+   },
+   "step": {
+    "ms": 220,
+    "untouchable_ms": 200,
+    "charges": 2,
+    "recharge_ms": 1500,
+    "perfect_window_ms": 150,
+    "name": "Shoulder Check",
+    "tiles": 2,
+    "trail": "frost-check",
+    "attack": {
+     "what": "shoulder check",
+     "damage": 0.5,
+     "knock_aside_tiles": 0.75,
+     "width_px": 16
+    },
+    "perfect": "Brace",
+    "perfect_effect": "frost-hit",
+    "counter": "a free Heavy chop at once"
+   },
+   "position": "anything carried or knocked into a wall or another enemy Crashes, and a Crash always crits",
+   "gauge": {
+    "name": "Rime",
+    "pips": 3,
+    "colour": "#5cc8f0"
+   },
+   "reaction": {
+    "name": "Crash",
+    "trigger": "an enemy he knocks back hits another enemy or a wall",
+    "impact": "crash",
+    "tier": "crushing",
+    "damage_again": 0.6,
+    "stun_ms": 500
+   },
+   "arts": [
+    {
+     "id": "glacier-cleave",
+     "name": "Glacier Cleave",
+     "slot": "I",
+     "cooldown_s": 6,
+     "action": "back",
+     "release_ms": 150,
+     "vfx": [
+      "glacier-cleave",
+      "frost-wall",
+      "ice-burst"
+     ],
+     "reach_tiles": 3.5,
+     "arc_deg": 180,
+     "damage": 1.6,
+     "tier": "heavy",
+     "pillars": 5,
+     "wall_s": 4,
+     "shatter_damage": 0.8,
+     "does": "a huge swing; its arc freezes into a wall of ice for 4 s that blocks enemies; hit a pillar and it shatters outward in shards",
+     "surged": "the wall is a full half ring (9 pillars)"
+    },
+    {
+     "id": "frost-quake",
+     "name": "Frost Quake",
+     "slot": "II",
+     "cooldown_s": 8,
+     "action": "cast",
+     "frames_ms": [50, 50, 50, 50, 180, 70, 90, 90],
+     "vfx": [
+      "frost-quake",
+      "frost-quake-12"
+     ],
+     "leap_tiles": 1.5,
+     "area_tiles": 3,
+     "damage": 1.4,
+     "cracks": 6,
+     "crack_tiles": 4,
+     "erupt_ms": 500,
+     "erupt_damage": 1.0,
+     "tier": "heavy",
+     "does": "he leaps and lands (3 tiles round him); cracks race out in a 6-point star, and 0.5 s later spikes burst all along them (2 Chill)",
+     "surged": "twelve cracks"
+    },
+    {
+     "id": "blizzard",
+     "name": "Blizzard",
+     "slot": "III",
+     "cooldown_s": 12,
+     "action": "back",
+     "vfx": [
+      "blizzard-1",
+      "blizzard-2",
+      "blizzard-3",
+      "glacier-breaker"
+     ],
+     "lasts_s": 4,
+     "tick_ms": 300,
+     "damage": 0.4,
+     "sizes_px": [28, 38, 48],
+     "grow_every": 4,
+     "end_damage": 1.5,
+     "tier": "heavy",
+     "does": "a transform: he spins as a storm that moves with him and pulls enemies in; it grows with every few hits (3 sizes) and ends by hurling everything outward",
+     "surged": "starts at the biggest size"
+    },
+    {
+     "id": "avalanche",
+     "name": "Avalanche",
+     "slot": "Affinity",
+     "cooldown_s": 20,
+     "action": "cast",
+     "release_ms": 240,
+     "frames_ms": [50, 50, 50, 50, 80, 70, 110, 110],
+     "vfx": [
+      "frost-cleave",
+      "snow-front",
+      "ice-burst"
+     ],
+     "mentor": "companions/thorga.png",
+     "roll_ms": 1600,
+     "damage": 2.0,
+     "statue_s": 4,
+     "shatter_damage": 1.5,
+     "tier": "crushing",
+     "does": "Art moment; Thorga's spirit roars at the top of the screen and a wall of snow rolls down the whole field: everything it buries is a frozen statue that shatters when hit, breaking its neighbours too",
+     "surged": "a second avalanche rolls back up"
+    }
+   ]
+  },
+  "daggers": {
+   "class": "Assassin",
+   "combo": [
+    {
+     "name": "Cut",
+     "kind": "melee",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 45,
+     "damage": 0.7,
+     "tier": "light",
+     "reach_tiles": 1.4,
+     "arc_deg": 120,
+     "impact_on_target": "fang-hit",
+     "swing": [
+      "fang-cut",
+      3
+     ]
+    },
+    {
+     "name": "Cut",
+     "kind": "melee",
+     "action": "back",
+     "from_frame": 1,
+     "ms": 45,
+     "damage": 0.7,
+     "tier": "light",
+     "reach_tiles": 1.4,
+     "arc_deg": 120,
+     "impact_on_target": "fang-hit-back",
+     "swing": [
+      "fang-cut-back",
+      3
+     ]
+    },
+    {
+     "name": "Fang Dash",
+     "kind": "dash",
+     "action": "third",
+     "from_frame": 0,
+     "ms": 45,
+     "acts_on": 2,
+     "damage": 1.6,
+     "tier": "heavy",
+     "tiles": 2,
+     "through": true,
+     "trail": "fang-dash",
+     "swing": [
+      "fang-wings",
+      2
+     ],
+     "impact_on_target": "fang-x",
+     "applies": "2 Rend",
+     "gauge": 1,
+     "finisher": true,
+     "notes": "through the target to its back, cutting an X; hits from behind always crit"
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [0, 3],
+    "loop_frames": [2, 3],
+    "release_frame": 4,
+    "gather": "fang-gather",
+    "ready": "fang-ready",
+    "half": {
+     "name": "Lunge",
+     "kind": "dash",
+     "at_ms": 250,
+     "damage": 1.4,
+     "tier": "heavy",
+     "tiles": 1.5,
+     "trail": "fang-dash",
+     "frames_ms": [110, 30, 80, 80],
+     "swing": [
+      "fang-bite",
+      4
+     ],
+     "impact_on_target": "fang-hit"
+    },
+    "full": {
+     "name": "Pounce",
+     "kind": "dash",
+     "at_ms": 600,
+     "damage": 2.4,
+     "tier": "crushing",
+     "tiles": 3,
+     "through": true,
+     "trail": "fang-dash",
+     "frames_ms": [170, 70, 90, 90],
+     "swing": [
+      "fang-bite-far",
+      4
+     ],
+     "swing_ms": 60,
+     "impact_on_target": "fang-maul",
+     "gauge": 1
+    }
+   },
+   "step": {
+    "ms": 220,
+    "untouchable_ms": 200,
+    "charges": 3,
+    "recharge_ms": 1500,
+    "perfect_window_ms": 150,
+    "name": "Shadow Step",
+    "tiles": 3,
+    "leave": "shade-puff",
+    "arrive": "shade-out",
+    "runs": "shade-leap",
+    "trail": "shade-trail",
+    "attack": {
+     "what": "shadow puff",
+     "damage": 0.4,
+     "applies": "1 Rend",
+     "radius_px": 18
+    },
+    "perfect": "Ghost",
+    "perfect_effect": "fang-x",
+    "counter": "he reappears behind the attacker"
+   },
+   "position": "hits from behind always crit",
+   "gauge": {
+    "name": "Frenzy",
+    "pips": 3,
+    "colour": "#ff9a3a"
+   },
+   "reaction": {
+    "name": "Bloodlet",
+    "trigger": "finisher or Pounce on an enemy with 5 Rend",
+    "impact": "fang-rend",
+    "tier": "crushing",
+    "damage": "all remaining Rend at once, +50%"
+   },
+   "arts": [
+    {
+     "id": "fox-step",
+     "name": "Fox Step",
+     "slot": "I",
+     "cooldown_s": 5,
+     "action": "cast",
+     "release_ms": 120,
+     "frames_ms": [40, 40, 40, 180, 40, 90, 80, 80],
+     "vfx": [
+      "fox-comes",
+      "fox-leap",
+      "fox-blaze",
+      "fang-x"
+     ],
+     "tiles": 4,
+     "damage": 1.5,
+     "tier": "heavy",
+     "does": "he turns into a fox of fire and runs 4 tiles through the line, clawing each; the ground burns behind him; a kill resets it",
+     "surged": "no cooldown for 4 s"
+    },
+    {
+     "id": "thousand-cuts",
+     "name": "Thousand Cuts",
+     "slot": "II",
+     "cooldown_s": 10,
+     "action": "attack",
+     "vfx": [
+      "fang-cut",
+      "fang-lines",
+      "fang-open"
+     ],
+     "reach_tiles": 3,
+     "stop_ms": 500,
+     "cuts": 3,
+     "damage": 0.6,
+     "tier": "crushing",
+     "does": "time stops (0.5 s, the field goes grey): he blinks between all enemies within 3 tiles, leaving red after-images and lines of light that hang on them, then every cut opens at once (1 Rend each)",
+     "surged": "twice the cuts, and the after-images strike once more"
+    },
+    {
+     "id": "red-fox",
+     "name": "Red Fox",
+     "slot": "III",
+     "cooldown_s": 14,
+     "action": "cast",
+     "vfx": [
+      "fox-comes",
+      "fox-run",
+      "fox-stand",
+      "fox-bite",
+      "fox-goes"
+     ],
+     "lasts_s": 6,
+     "echo": 0.6,
+     "kill_adds_s": 1,
+     "does": "a fox of fire runs beside him and leaps at whoever he hits (60% of the blow again); a kill adds 1 s",
+     "surged": "two foxes"
+    },
+    {
+     "id": "pack-hunt",
+     "name": "Pack Hunt",
+     "slot": "Affinity",
+     "cooldown_s": 20,
+     "action": "cast",
+     "vfx": [
+      "red-moon",
+      "fox-comes",
+      "fox-run",
+      "fox-bite",
+      "fang-maul",
+      "fang-jaws"
+     ],
+     "mentor": "npc/mossback/ashfang.png",
+     "foxes": 3,
+     "max_foxes": 8,
+     "damage": 1.5,
+     "execute_below": 0.15,
+     "tier": "crushing",
+     "does": "Art moment; a red moon rises, Ashfang howls before it and foxes of fire run for the enemies; each ends one under 15% HP between its jaws, with its own freeze, and every kill sends another fox",
+     "surged": "five foxes"
+    }
+   ]
+  },
+  "bow": {
+   "class": "Archer",
+   "combo": [
+    {
+     "name": "Arrow",
+     "kind": "shot",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 55,
+     "damage": 1.0,
+     "tier": "light",
+     "projectiles": [
+      "arrow"
+     ],
+     "fan": [0],
+     "range_tiles": 7,
+     "swing": [
+      "sky-loose",
+      3
+     ],
+     "impact": "sky-hit"
+    },
+    {
+     "name": "Arrow",
+     "kind": "shot",
+     "action": "back",
+     "from_frame": 1,
+     "ms": 55,
+     "damage": 1.0,
+     "tier": "light",
+     "projectiles": [
+      "arrow"
+     ],
+     "fan": [0],
+     "range_tiles": 7,
+     "swing": [
+      "sky-low",
+      3
+     ],
+     "impact": "sky-hit"
+    },
+    {
+     "name": "Starshot",
+     "kind": "shot",
+     "action": "third",
+     "from_frame": 0,
+     "ms": 70,
+     "damage": 1.7,
+     "tier": "heavy",
+     "projectiles": [
+      "starshot"
+     ],
+     "fan": [0],
+     "pierce": true,
+     "applies": "Mark",
+     "gauge": 1,
+     "finisher": true,
+     "range_tiles": 9,
+     "swing": [
+      "sky-star",
+      0
+     ],
+     "impact": "sky-pierce"
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [0, 3],
+    "loop_frames": [2, 3],
+    "release_frame": 4,
+    "gather": "sky-gather",
+    "ready": "sky-ready",
+    "half": {
+     "name": "Drawn arrow",
+     "kind": "shot",
+     "at_ms": 250,
+     "damage": 1.5,
+     "tier": "heavy",
+     "projectiles": [
+      "piercing-shot"
+     ],
+     "fan": [0],
+     "pierce": true,
+     "swing": [
+      "sky-loose",
+      4
+     ],
+     "impact": "sky-pierce"
+    },
+    "full": {
+     "name": "Comet Draw",
+     "kind": "shot",
+     "at_ms": 600,
+     "damage": 2.6,
+     "tier": "crushing",
+     "projectiles": [
+      "comet-draw"
+     ],
+     "fan": [0],
+     "pierce": true,
+     "range_tiles": 14,
+     "gauge": 1,
+     "swing": [
+      "sky-comet",
+      4
+     ],
+     "frames_ms": [110, 80, 80, 80],
+     "impact": "sky-crash"
+    }
+   },
+   "step": {
+    "ms": 220,
+    "untouchable_ms": 200,
+    "charges": 2,
+    "recharge_ms": 1500,
+    "perfect_window_ms": 150,
+    "name": "Backflip",
+    "tiles": 2.5,
+    "backwards": true,
+    "trail": "sky-flip",
+    "arrive": "sky-land",
+    "attack": {
+     "what": "backflip arrow",
+     "damage": 0.5,
+     "projectile": "arrow"
+    },
+    "perfect": "Hawk Eye",
+    "perfect_effect": "sky-eye",
+    "counter": "a Comet Draw at once"
+   },
+   "position": "arrows fire at full power on the run; a piercing shot crits every enemy after the first; Marked enemies crit",
+   "gauge": {
+    "name": "Focus",
+    "pips": 3,
+    "colour": "#c8e0ff"
+   },
+   "reaction": {
+    "name": "Starburst",
+    "trigger": "Comet Draw or Starshot on a Marked enemy",
+    "impact": "sky-burst",
+    "tier": "crushing",
+    "damage_bonus": 0.6,
+    "shards": 3,
+    "shard_damage": 0.6
+   },
+   "arts": [
+    {
+     "id": "pinning-shot",
+     "name": "Pinning Shot",
+     "slot": "I",
+     "cooldown_s": 6,
+     "action": "third",
+     "projectiles": [
+      "piercing-shot"
+     ],
+     "vfx": [
+      "sky-loose",
+      "sky-pierce",
+      "sky-nail"
+     ],
+     "range_tiles": 9,
+     "damage": 1.6,
+     "pin_ms": 1500,
+     "tier": "heavy",
+     "does": "a heavy arrow pierces the line and carries the first enemy back until it hits a wall: pinned by its shadow (stunned 1.5 s); hits on a pinned enemy count as a Crash",
+     "surged": "carries every enemy on the line"
+    },
+    {
+     "id": "split-arrow",
+     "name": "Split Arrow",
+     "slot": "II",
+     "cooldown_s": 7,
+     "action": "attack",
+     "release_ms": 150,
+     "projectiles": [
+      "volley-arrow"
+     ],
+     "vfx": [
+      "sky-loose",
+      "sky-split",
+      "sky-hit"
+     ],
+     "splits": 3,
+     "generations": 2,
+     "damage": 0.9,
+     "tier": "light",
+     "does": "one arrow; on its first hit it splits into 3, and each of those splits again",
+     "surged": "one more generation"
+    },
+    {
+     "id": "venom-bloom",
+     "name": "Venom Bloom",
+     "slot": "III",
+     "cooldown_s": 10,
+     "action": "back",
+     "release_ms": 150,
+     "projectiles": [
+      "venom-arrow"
+     ],
+     "vfx": [
+      "sky-low",
+      "venom-seed",
+      "venom-field",
+      "venom-breath",
+      "venom-wither",
+      "venom-hit",
+      "venom-spread"
+     ],
+     "lasts_s": 5,
+     "spit_ms": 600,
+     "reach_tiles": 3.25,
+     "damage": 0.3,
+     "does": "where the arrow goes into the ground a nightshade comes up, its vines 6.5 tiles wide: for 5 s it breathes every 0.6 s, and everything on them takes Venom; an enemy that dies Envenomed bursts, and its neighbours have it (contagion)",
+     "surged": "two flowers"
+    },
+    {
+     "id": "starfall",
+     "name": "Starfall",
+     "slot": "Affinity",
+     "cooldown_s": 20,
+     "action": "cast",
+     "faces": "up",
+     "projectiles": [
+      "comet-draw"
+     ],
+     "vfx": [
+      "sky-comet",
+      "sky-hunter",
+      "sky-fall"
+     ],
+     "mentor": "companions/ithiel.png",
+     "delay_ms": 900,
+     "damage": 1.8,
+     "tier": "crushing",
+     "does": "Art moment; one arrow straight up out of the screen, Ithiel's spirit beside him; the Hunter stands up in the sky, star by star, draws his bow, and a star falls on every enemy on screen (Marked ones first, +60%); every crit sends another",
+     "surged": "a second wave"
+    }
+   ]
+  },
+  "staff": {
+   "class": "Mage",
+   "combo": [
+    {
+     "name": "Arcane bolt",
+     "kind": "shot",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 55,
+     "damage": 1.0,
+     "tier": "light",
+     "projectiles": [
+      "arcane-bolt"
+     ],
+     "fan": [0],
+     "range_tiles": 7,
+     "swing": [
+      "volt-loose",
+      3
+     ],
+     "impact": "volt-hit"
+    },
+    {
+     "name": "Spark Fan",
+     "kind": "shot",
+     "action": "back",
+     "from_frame": 1,
+     "ms": 55,
+     "damage": 0.4,
+     "tier": "light",
+     "projectiles": [
+      "arcane-spark"
+     ],
+     "fan": [-15, 0, 15],
+     "range_tiles": 4,
+     "applies": "1 Static",
+     "swing": [
+      "volt-fan",
+      3
+     ],
+     "impact": "volt-spark"
+    },
+    {
+     "name": "Rune Burst",
+     "kind": "ground",
+     "action": "third",
+     "from_frame": 0,
+     "ms": 70,
+     "damage": 1.8,
+     "tier": "heavy",
+     "swing": [
+      "volt-stamp",
+      4
+     ],
+     "impact_on_target": "volt-rise",
+     "tells": true,
+     "under_target": true,
+     "area_tiles": 1.5,
+     "ahead_tiles": 3,
+     "applies": "2 Static",
+     "gauge": 1,
+     "finisher": true,
+     "knockback_tiles": 1
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [0, 3],
+    "loop_frames": [2, 3],
+    "release_frame": 4,
+    "opens": "volt-open",
+    "gather": "volt-gather",
+    "ready": "volt-ready",
+    "half": {
+     "name": "Charged bolt",
+     "kind": "shot",
+     "at_ms": 250,
+     "damage": 1.5,
+     "tier": "heavy",
+     "projectiles": [
+      "arcane-bolt"
+     ],
+     "fan": [0],
+     "pierce": true,
+     "swing": [
+      "volt-loose",
+      4
+     ],
+     "impact": "volt-pierce"
+    },
+    "full": {
+     "name": "Lightning Lance",
+     "kind": "shot",
+     "at_ms": 600,
+     "damage": 2.5,
+     "tier": "crushing",
+     "projectiles": [
+      "lightning-lance"
+     ],
+     "fan": [0],
+     "pierce": true,
+     "range_tiles": 14,
+     "applies": "2 Static",
+     "gauge": 1,
+     "swing": [
+      "volt-cast",
+      4
+     ],
+     "frames_ms": [110, 80, 80, 80],
+     "impact": "volt-crash"
+    }
+   },
+   "step": {
+    "ms": 220,
+    "untouchable_ms": 200,
+    "charges": 2,
+    "recharge_ms": 1500,
+    "perfect_window_ms": 150,
+    "name": "Blink",
+    "tiles": 2.5,
+    "leave": "volt-out",
+    "arrive": "volt-in",
+    "attack": {
+     "what": "rune",
+     "rune": "volt-trap",
+     "rune_ms": 3000,
+     "applies": "1 Static, slow"
+    },
+    "perfect": "Primed",
+    "perfect_effect": "volt-primed",
+    "counter": "an instant Lightning Lance"
+   },
+   "position": "reactions: 5 Static, then any Static hit is Overload",
+   "gauge": {
+    "name": "Arcana",
+    "pips": 3,
+    "colour": "#c684ff"
+   },
+   "reaction": {
+    "name": "Overload",
+    "trigger": "a Static hit on an enemy already at 5 Static",
+    "impact": "volt-over",
+    "tier": "crushing",
+    "damage_bonus": 1.2,
+    "arc_tiles": 2,
+    "arc_damage": 0.5,
+    "stun_ms": 500
+   },
+   "arts": [
+    {
+     "id": "chain-lightning",
+     "name": "Chain Lightning",
+     "slot": "I",
+     "cooldown_s": 5,
+     "action": "attack",
+     "release_ms": 150,
+     "vfx": [
+      "volt-cast",
+      "volt-pierce"
+     ],
+     "leaps": 3,
+     "reach_tiles": 7,
+     "leap_tiles": 4,
+     "leap_ms": 90,
+     "damage": 1.3,
+     "grows": 0.3,
+     "tier": "heavy",
+     "does": "a bolt from the staff strikes the nearest enemy and leaps on to the next, up to 3, growing +30% each leap (1 Static each); cast at a Ball Lightning, it leaps to everything the ball holds",
+     "surged": "leaps 6 times"
+    },
+    {
+     "id": "storm-rune",
+     "name": "Storm Rune",
+     "slot": "II",
+     "cooldown_s": 8,
+     "action": "third",
+     "vfx": [
+      "volt-stamp",
+      "volt-seal-open",
+      "volt-seal",
+      "volt-seal-hot",
+      "volt-boom"
+     ],
+     "area_tiles": 2,
+     "arm_ms": 2500,
+     "tick_ms": 1000,
+     "tick_damage": 0.2,
+     "damage": 1.8,
+     "stun_ms": 1000,
+     "tier": "crushing",
+     "does": "a rune circle writes itself on the floor under the target; for 2.5 s it slows what stands on it and adds 1 Static a second, then it goes off and lightning falls into it: 180% to everything on it, stunned 1 s (2 Static). Rune Burst or Lightning Lance landing on it sets it off at once; going off under a Ball Lightning, it bursts the orb in a ring of lightning",
+     "surged": "three runes in a row, going off one after another"
+    },
+    {
+     "id": "ball-lightning",
+     "name": "Ball Lightning",
+     "slot": "III",
+     "cooldown_s": 12,
+     "action": "back",
+     "release_ms": 150,
+     "vfx": [
+      "volt-fan",
+      "volt-ball",
+      "volt-ball-burst"
+     ],
+     "lasts_s": 4,
+     "pull_tiles": 2.5,
+     "tick_ms": 400,
+     "zaps": 3,
+     "damage": 0.35,
+     "burst_damage": 1.5,
+     "tier": "heavy",
+     "does": "a crackling orb drifts out and hangs in the air, pulling enemies in and zapping the three nearest (1 Static); then it bursts",
+     "surged": "two orbs that pull toward each other, lightning arcing between them"
+    },
+    {
+     "id": "tempest",
+     "name": "Tempest",
+     "slot": "Affinity",
+     "cooldown_s": 20,
+     "action": "cast",
+     "frames_ms": [60, 60, 340, 340, 80, 80, 80, 80],
+     "vfx": [
+      "volt-cloud-far",
+      "volt-cloud-near",
+      "volt-land"
+     ],
+     "mentor": "npc/saltmere/maris.png",
+     "storm_ms": 1600,
+     "strikes": 12,
+     "area_tiles": 1.9,
+     "damage": 1.5,
+     "stun_ms": 500,
+     "tier": "crushing",
+     "does": "Art moment; Maris's spirit raises both hands, a storm cloud comes in over the field and lightning hammers it: a bolt on every enemy and more around them (3 Static, stunned 0.5 s)",
+     "surged": "a second storm"
+    }
+   ]
+  },
+  "crossbow": {
+   "class": "Artificer",
+   "combo": [
+    {
+     "name": "Bolt",
+     "kind": "shot",
+     "action": "attack",
+     "from_frame": 1,
+     "ms": 55,
+     "damage": 1.0,
+     "tier": "light",
+     "projectiles": [
+      "bolt"
+     ],
+     "fan": [0],
+     "range_tiles": 6,
+     "swing": [
+      "forge-loose",
+      3
+     ],
+     "impact": "forge-hit"
+    },
+    {
+     "name": "Bolt",
+     "kind": "shot",
+     "action": "back",
+     "from_frame": 1,
+     "ms": 55,
+     "damage": 1.0,
+     "tier": "light",
+     "projectiles": [
+      "bolt"
+     ],
+     "fan": [0],
+     "range_tiles": 6,
+     "swing": [
+      "forge-low",
+      3
+     ],
+     "impact": "forge-hit"
+    },
+    {
+     "name": "Scatter Charge",
+     "kind": "shot",
+     "action": "third",
+     "from_frame": 0,
+     "ms": 70,
+     "damage": 1.7,
+     "tier": "heavy",
+     "projectiles": [
+      "scatter-charge"
+     ],
+     "fan": [0],
+     "swing": [
+      "forge-burst",
+      4
+     ],
+     "impact": "forge-scatter",
+     "bursts": true,
+     "area_tiles": 2,
+     "applies": "2 Burn",
+     "gauge": 1,
+     "finisher": true,
+     "range_tiles": 6
+    }
+   ],
+   "combo_window_ms": 450,
+   "charge": {
+    "action": "cast",
+    "hold_frames": [0, 3],
+    "loop_frames": [2, 3],
+    "release_frame": 4,
+    "opens": "forge-open",
+    "gather": "forge-gather",
+    "ready": "forge-ready",
+    "half": {
+     "name": "Cranked bolt",
+     "kind": "shot",
+     "at_ms": 250,
+     "damage": 1.5,
+     "tier": "heavy",
+     "projectiles": [
+      "bolt"
+     ],
+     "fan": [0],
+     "pierce": true,
+     "swing": [
+      "forge-loose",
+      4
+     ],
+     "impact": "forge-pierce"
+    },
+    "full": {
+     "name": "Firebrand Bolt",
+     "kind": "shot",
+     "at_ms": 600,
+     "damage": 2.3,
+     "tier": "crushing",
+     "projectiles": [
+      "firebrand-bolt"
+     ],
+     "fan": [0],
+     "pierce": true,
+     "range_tiles": 8,
+     "swing": [
+      "forge-cast",
+      4
+     ],
+     "frames_ms": [80, 90, 80, 80],
+     "impact": "forge-crash",
+     "leave": "forge-line",
+     "leave_ms": 3000,
+     "applies": "1 Burn, and 1 more every 0.5 s in the fire",
+     "gauge": 1
+    }
+   },
+   "step": {
+    "ms": 220,
+    "untouchable_ms": 200,
+    "charges": 2,
+    "recharge_ms": 1500,
+    "perfect_window_ms": 150,
+    "name": "Smoke Hop",
+    "tiles": 2.5,
+    "leave": "forge-hop",
+    "arrive": "forge-land",
+    "attack": {
+     "what": "mine",
+     "drop": "forge-mine",
+     "arm_ms": 400,
+     "damage": 1.2,
+     "applies": "2 Burn",
+     "area_tiles": 2,
+     "max": 3
+    },
+    "perfect": "Countermeasure",
+    "perfect_effect": "forge-primed",
+    "counter": "the mine blows at once"
+   },
+   "position": "enemies that chase him walk into his mines and fire lines",
+   "gauge": {
+    "name": "Heat",
+    "pips": 3,
+    "colour": "#f05a1c"
+   },
+   "reaction": {
+    "name": "Overheat",
+    "trigger": "finisher or Firebrand Bolt on an enemy with 8+ Burn",
+    "impact": "forge-over",
+    "tier": "crushing",
+    "damage": 2.0,
+    "area_tiles": 3
+   },
+   "arts": [
+    {
+     "id": "bouncing-bomb",
+     "name": "Bouncing Bomb",
+     "slot": "I",
+     "cooldown_s": 6,
+     "action": "third",
+     "summon": "forge-bomb",
+     "vfx": [
+      "forge-burst",
+      "forge-bounce",
+      "forge-boom"
+     ],
+     "bounces": 3,
+     "hop_tiles": 1.5,
+     "damage": 0.6,
+     "final_damage": 1.5,
+     "blast_tiles": 2,
+     "final_blast_tiles": 3.5,
+     "tier": "heavy",
+     "does": "the bomb bounces 3 times, hotter each time, a small blast on each bounce and a big one at the end; it bounces off walls",
+     "surged": "it splits into 3 bombs at the last bounce"
+    },
+    {
+     "id": "ballista-turret",
+     "name": "Ballista Turret",
+     "slot": "II",
+     "cooldown_s": 6,
+     "action": "cast",
+     "frames_ms": [50, 90, 110, 110],
+     "last_frame": 3,
+     "summon": "ballista-turret",
+     "projectiles": [
+      "ballista-bolt"
+     ],
+     "vfx": [
+      "forge-land",
+      "forge-snap",
+      "forge-hit"
+     ],
+     "lasts_s": 12,
+     "fire_ms": 800,
+     "damage": 0.6,
+     "max": 2,
+     "beam_tick_ms": 300,
+     "does": "a turret builds itself and fires piercing bolts (1 Burn), 9 tiles; place two and a rope of fire joins them, burning what crosses it",
+     "surged": "the rope pulses and burns twice as fast"
+    },
+    {
+     "id": "chain-mines",
+     "name": "Chain Mines",
+     "slot": "III",
+     "cooldown_s": 10,
+     "action": "back",
+     "release_ms": 150,
+     "summon": "forge-mine",
+     "vfx": [
+      "forge-low",
+      "forge-mine"
+     ],
+     "mines": 5,
+     "damage": 1.5,
+     "chain_ms": 120,
+     "blast_tiles": 2,
+     "spread_tiles": 2.25,
+     "tier": "heavy",
+     "does": "five mines in a cluster on the target (one on it, four round it); when one blows its fuses run to the ones next to it: a chain of blasts rippling through the cluster",
+     "surged": "the chain runs back once more"
+    },
+    {
+     "id": "forge-titan",
+     "name": "Forge Titan",
+     "slot": "Affinity",
+     "cooldown_s": 24,
+     "action": "cast",
+     "mentor": "companions/kara.png",
+     "lasts_s": 10,
+     "vfx": [
+      "forge-fall",
+      "forge-fist",
+      "forge-slam",
+      "forge-breath",
+      "forge-stomp",
+      "forge-ruin"
+     ],
+     "fall": {
+      "name": "Titan lands",
+      "ms": 230,
+      "damage": 2.0,
+      "tier": "crushing",
+      "area_tiles": 4.25,
+      "applies": "2 Burn"
+     },
+     "blows": [
+      {
+       "name": "Titan hammer",
+       "action": "punch",
+       "acts_ms": 167,
+       "busy_ms": 350,
+       "damage": 2.0,
+       "tier": "heavy",
+       "applies": "2 Burn"
+      },
+      {
+       "name": "Titan fist",
+       "action": "left",
+       "acts_ms": 167,
+       "busy_ms": 350,
+       "damage": 2.0,
+       "tier": "heavy",
+       "applies": "2 Burn"
+      },
+      {
+       "name": "Titan slam",
+       "action": "slam",
+       "acts_ms": 250,
+       "busy_ms": 440,
+       "damage": 3.0,
+       "tier": "crushing",
+       "area_tiles": 4,
+       "applies": "3 Burn",
+       "finisher": true
+      }
+     ],
+     "resets_ms": 700,
+     "breath": {
+      "name": "Fire breath",
+      "tick_ms": 200,
+      "damage": 0.75,
+      "tier": "light",
+      "applies": "1 Burn",
+      "leave_ms": 2600
+     },
+     "hop": {
+      "name": "Rocket hop",
+      "ms": 300,
+      "tiles": 3,
+      "damage": 1.5,
+      "tier": "heavy",
+      "area_tiles": 2.75,
+      "applies": "1 Burn"
+     },
+     "bursts": {
+      "name": "Titan blows up",
+      "after_ms": 330,
+      "damage": 3.0,
+      "tier": "crushing",
+      "area_tiles": 5.25,
+      "applies": "2 Burn"
+     },
+     "does": "Art moment; Kara's spirit whistles, and a stove on two legs falls out of the sky over him. He drives it for 10 s: tap for its hammer, its fist, and both of them through the floor; hold, and it breathes fire for as long as he holds; his Step is a hop on two jets that lands on them",
+     "surged": "there is too much fire in it: he leaps out, and it blows up"
+    }
+   ]
+  }
+ },
  "untaught": {
   "class": "No class",
   "combo": [
@@ -3342,7 +2594,6 @@
    "hold_frames": [0, 3],
    "loop_frames": [2, 3],
    "release_frame": 4,
-   "effect": null,
    "gather": "plain-gather",
    "ready": "plain-ready",
    "full": {
@@ -3371,6 +2622,35 @@
    "name": "Hop",
    "tiles": 2,
    "trail": "plain-hop"
+  }
+ },
+ "hit_tiers": {
+  "light": {
+   "flash_frames": 1,
+   "knockback_px": 2,
+   "hitstop_ms": 33,
+   "shake_px": 0,
+   "shake_ms": 0,
+   "screen_tint": null,
+   "number_scale": 1.0
+  },
+  "heavy": {
+   "flash_frames": 2,
+   "knockback_px": 10,
+   "hitstop_ms": 50,
+   "shake_px": 2,
+   "shake_ms": 120,
+   "screen_tint": null,
+   "number_scale": 1.2
+  },
+  "crushing": {
+   "flash_frames": 2,
+   "knockback_px": 16,
+   "hitstop_ms": 80,
+   "shake_px": 4,
+   "shake_ms": 200,
+   "screen_tint": "element",
+   "number_scale": 1.4
   }
  }
 }

@@ -2,7 +2,7 @@
 
 Pixel art for *Keeper of the Light*. Most of it is drawn in code; the foes and bosses are modelled in 3D in code
 (`src/lib/sculpt.py`) or built from the LPC generator's layers (see [LPC](#lpc-the-shadow-people-and-the-orcs-in-8-directions)),
-and some older effects came from PixelLab (see [PixelLab pieces](#pixellab-pieces)). Every sheet is rebuilt by
+and ten small old effects came from PixelLab (see [PixelLab pieces](#pixellab-pieces)). Every other sheet is rebuilt by
 `src/build.py`. Style, proportions and palettes: [`docs/characters/README.md`](../docs/characters/README.md).
 
 ```
@@ -18,7 +18,7 @@ From `art/src` (needs Pillow):
 
 ```
 python3 build.py                 # everything, a few minutes
-python3 build.py hero weapons    # only some parts: hero, weapons, fx, props, cast, arts, vfx, craftpix, bosses
+python3 build.py hero page       # only some parts: hero, props, cast, page, vfx, craftpix, bosses (all of them: build.py's first lines)
 ```
 
 Parts that need numpy and scipy (`mobs`, `bosses`, `regions`, `reprocess`) run in Docker from the repo root:
@@ -45,7 +45,7 @@ and a lantern post. Previews in `previews/overworld/`.
 
 Everything in `sprites/` and `previews/` comes out of the build, apart from one hand-kept file,
 `previews/hero/style-options.png` (the early style test that locked the look). Don't edit
-generated files by hand: change the drawing in `src/` (or the PixelLab export) and rebuild.
+generated files by hand: change the drawing in `src/` and rebuild.
 
 ## Hand-drawn creatures (Pixelorama + Skeletor)
 
@@ -189,7 +189,11 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
 
 ## PixelLab pieces
 
-**Rules for every PixelLab generation** (checked frame by frame at 3x before anything is packed):
+Nothing new is made there any more. Ten small sheets from there are still played: the shadow bolt and the hook of Chain of Dawn
+(`sprites/fx/projectiles/`) and the hits `light-hit`, `shadow-hit`, `flare-hit`, `slash-hit`, `smash-hit`, `crash`, `step-dust` and `smoke-hop`
+(`sprites/fx/impacts/`). Their exports are gone, so these sheets are the masters.
+
+**Rules for every drawing** (they were made for those pieces and hold for all: checked frame by frame at 3x before anything is packed):
 
 - **No blurry assets.** No smeared, mushy or anti-aliased frames, no motion-smear blobs, no
   half-transparent ghosting. A frame that is not clean pixel art is re-rolled or replaced.
@@ -197,47 +201,11 @@ then each 2 x 2 block takes its most common colour), no blur and no new colours.
   size, colour and hand in every frame: it never vanishes, flips end for end, changes hands, floats
   free of the hand, melts into the body or changes length.
 
-`src/pixellab/<name>.png` + `<name>.json` are effects made on PixelLab (the VFX Creator, through
-the PixelLab MCP's `vfx_workbench`) and exported as they are: frames plus the anchor. They are saved
-in My effects on pixellab.ai under the same title, so they can be opened there and changed. Effects
-that wrap round the hero are exported with `--game-pack` around his sprite and kept as a folder
-`src/pixellab/<name>/` (`manifest.json` plus the `whole`, `behind` and `front` sheets), which gives
-the `-back` and `-front` sheets. An effect in parts is `<name>-start`, `<name>-loop` and
-`<name>-end`, played one after the other; the sheet's frames and segments come from them. The
-build only places them (`src/lib/pixellab.py`): it turns a projectile to its 16 directions, puts
-each frame's anchor on the cell's. It draws nothing.
-
-| Export | Becomes |
-|---|---|
-| `comet-burst` | `fx/impacts/comet-burst.png` (the Archer's Comet Draw) |
-| `shield-charge-right/`; `-down/`, `-up/` | `fx/arts/shield-charge-back.png`, `-front.png`. Down and up are the side view turned a quarter turn about his body (the part can't be aimed) |
-| `dawn-shield` | `fx/projectiles/dawn-shield.png` (looks the same every way: centred, not turned to a head) |
-| `hallowed-ground-<start\|loop\|end>/` | `fx/arts/hallowed-ground-back.png`, `-front.png` |
-| `wickhaven-stand-<start\|loop\|end>/` | `fx/arts/wickhaven-stand-back.png`, `-front.png` |
-| `arrow`, `volley-arrow`, `venom-arrow`, `flare-arrow`, `piercing-shot`, `starfall-arrow`, `bolt`, `ballista-bolt`, `shadow-bolt`, `flare-bolt`, `spirit-fox` | `fx/projectiles/<name>.png`, drawn pointing right and turned to 16 directions |
-| `cleave-<right\|down\|up>/`, `flare-slash-…/`, `dawnbreaker-cut-…/` | `fx/arts/<name>-back.png`, `-front.png`; made round his attack facing right, down and up turned a quarter turn |
-| `ground-slam/`, `whirlwind/`, `blood-rush-<start\|loop>/`, `beacon-<start\|loop>/` | `fx/arts/<name>-back.png`, `-front.png` |
-| `icebreak` | `fx/impacts/icebreak.png`: ice shattering (the Breaker's pillars and statues) |
-| `dawn-thrust`, `starshot`, `comet-draw`, `firebrand-bolt` | `fx/projectiles/<name>.png`: the Knight's and Archer's and Artificer's full charges, the Archer's finisher, turned to 16 directions |
-| `shield-bash`, `judgement`, `parry`, `avalanche-drop`, `glacier-breaker`, `crash`, `step-dust`, `fang-cross`, `shadow-step`, `bloodlet`, `starburst`, `smoke-hop`, `overheat` | `fx/impacts/<name>.png`: the other five classes' finishers, full charges, Steps, Perfect Steps and reactions (`moves` in `fx/arts.json` says which is which) |
-| `dawn-hook` | `fx/projectiles/dawn-hook.png`: Chain of Dawn's barbed hook of light (the engine draws the chain back to his hand), 16 directions |
-| `sanctuary-bell` | `fx/arts/sanctuary-bell.png`: the bell falls (frames 0–3), lands and rings (4–9, replayed for each ring), then stands (10–13, hold the last); anchor on the ground under it |
-| `ghost-shield` | `fx/arts/ghost-shield.png`: one ghostly gold shield, a loop; Wickhaven Stand sets a row of seven |
-| `ice-pillar` | `fx/arts/ice-pillar.png`: Glacier Cleave's pillar rising out of the ground (hold the last frame) |
-| `avalanche-front` | `fx/arts/avalanche-front.png`: a loop of rolling snow; Avalanche tiles copies every ~40 px into a front that sweeps the screen |
-| `venom-flower` | `fx/arts/venom-flower.png`: Venom Bloom's flower, a loop on the ground |
-| `starfall-zone`, `venom-cloud-<start\|loop\|end>`, `rend-flurry` | `fx/arts/<name>.png` |
-| `arrow-hit`, `arrow-stuck`, `bolt-hit`, `light-hit`, `shadow-hit`, `flare-hit`, `pierce-hit`, `venom-hit`, `starfall-hit`, `ballista-hit`, `bomb-blast`, `mine-blast`, `slash-hit`, `smash-hit`, `fox-hit` | `fx/impacts/<name>.png` |
-
-To use a PixelLab export for another sheet, drop it in `src/pixellab/` under the sheet's name and
-give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of a draw function.
-
 ## Source map (`src/`)
 
 | Folder | Module | What it draws |
 |---|---|---|
 | `lib/` | `px.py` | Pixel tools: sprites, palettes, labelled preview sheets, fonts |
-| | `pixellab.py` | Reads the PixelLab exports in `pixellab/`; turns and places their frames |
 | | `tables.py` | Writes a catalogue as JSON with short rows of numbers on one line |
 | `handdrawn/lio/` | `heads.py`, `drawing.py`, `outfits.py`, `gear.py`, `poses.py`, `breaker.py`, `assassin.py`, `archer.py`, `mage.py`, `artificer.py`, `novice.py`, `views.py`, `sheets.py`, `order.py`, `points.py` | **The hero**, with every class's weapons and with the plain sword (`novice.py`): his head by the pixel, his body, clothes and arms, every action planned once for eight views; `order.py` finds drawings in which a blade goes through him; `points.py` says where the point of what he holds is, and where his arrows and bolts leave |
 | `handdrawn/fox.py` | | The Assassin's fox: one body, eight true views, a run, a stand and a bite. It writes the drawings that the effects `fox-*` and `shade-leap` are made of |
@@ -248,16 +216,15 @@ give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of 
 | | `figure.py` | The hero in 4 directions (front from `outfits.py`, side and back views), every action, the capelet and scarf; the shared skeleton, canvas and pose tools |
 | | `armory.py` | The 21 class weapons' names, and the poses the companions still take from them |
 | | `aura.py` | The rank aura circles under his feet |
-| `effects/` | `projectiles.py` | Every projectile and its impact |
-| | `arts.py` | The Light Arts: every Art's effects (swings, rifts, auras, the whirlpool, the wave...) and the list of what each Art plays |
-| | `summons.py` | The old turret, before it was drawn by hand |
+| `effects/` | `moves.py` | Every class's blows, charge, Step, gauge, reaction and Arts: all their numbers and texts (`arts.json`; `python3 build.py page` writes it) |
+| | `projectiles.py` | What flies and the small hits: their numbers (`projectiles.json`) |
 | `props/` | `dummy.py` | The training dummy |
 | `cast/` | `companions.py` | The companions, on the hero's skeleton and actions |
 | | `npc.py` | Townsfolk on the same skeleton (idle, walk, talk); Wickhaven's people |
 | | `beasts.py` | Animals and riders: Flick, Biscuit, Truffle, Sal, Old Mother Oak |
 | | `cleansed.py` | The cleansed creatures: those drawn by hand: Old Grumbles, the Marshmother, the Forge Warden, Ember |
 | `cast/regions/` | `mossback.py`, `saltmere.py`, `frostpeak.py`, `embermines.py`, `sylvanreach.py`, `aldric.py` | Each region's people and rides |
-| `builders/` | `hero_assets.py`, `hero_previews.py`, `fx_assets.py`, `prop_assets.py`, `cast_assets.py`, `art_assets.py` | Turn the drawings into sheets and previews; `common.py` holds the shared grid and preview tools |
+| `builders/` | `hero_assets.py`, `hero_previews.py`, `prop_assets.py`, `cast_assets.py`, `page_data.py` | Turn the drawings into sheets and previews; `common.py` holds the shared grid and preview tools |
 
 ## Previews (`previews/`)
 
@@ -265,7 +232,6 @@ give its `Projectile`, `Impact` or `Effect` the drawing `'pixellab'` instead of 
 |---|---|
 | `hero/` | `ranks.png` (every rank on its aura), `hair.png` (every hair style, from every side), `aura.png`, `actions/<rank>.png` (every action, 4 directions), `anim/<action>.gif` (one action, every rank) |
 | `weapons/` | `lineup.png` (every weapon in his hands), `<stance>.gif` (one stance, every action, from every side) |
-| `fx/` | `projectiles.png` and `.gif` (every projectile and its impact) |
 | `props/` | `training-dummy.png` |
 | `companions/` | `<name>.gif`: every action, 4 directions |
 | `npc/` | `<region>.png` (everyone in the region), `<region>/<name>.gif` |

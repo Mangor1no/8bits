@@ -92,15 +92,29 @@ class Page(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def written(command):
+    """The page as the browser writes it out, or None after PATIENCE seconds. Now and then Chrome writes all of it and then never quits: it isn't waited for."""
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as browser:
+        hung = threading.Timer(PATIENCE, browser.kill); hung.start(); dom = b''
+        while b'</html>' not in dom[-70000:]:
+            more = os.read(browser.stdout.fileno(), 65536)
+            if not more:
+                break
+            dom += more
+        hung.cancel()
+        try:
+            browser.wait(3)
+        except subprocess.TimeoutExpired:
+            browser.kill()
+    return dom.decode('utf8', 'replace') if dom else None
+
+
 def fight(boss, port, again=True):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) else tempfile.TemporaryDirectory() as profile:
-        try:
-            dom = subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--user-data-dir=' + profile + '/p', '--virtual-time-budget=400000',
-                                  '--dump-dom', f'http://127.0.0.1:{port}/probe?{boss}#foes'], capture_output=True, text=True, timeout=PATIENCE).stdout
-        except subprocess.TimeoutExpired:
-            if again:                                # (now and then it is Chrome's own counted clock that stands still)
-                return fight(boss, port, False)
-            return boss, f'{boss}: IT HANGS (no answer for {PATIENCE} s)'
+        dom = written([CHROME, '--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--user-data-dir=' + profile + '/p', '--virtual-time-budget=400000',
+                       '--dump-dom', f'http://127.0.0.1:{port}/probe?{boss}#foes'])
+    if dom is None:
+        return fight(boss, port, False) if again else (boss, f'{boss}: IT HANGS (no answer for {PATIENCE} s)')
     found = re.search(r'<pre id="log">(.*?)</pre>', dom, re.S)
     return boss, found[1].replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&') if found else f'{boss}: no answer from the page'
 
